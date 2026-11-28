@@ -347,8 +347,11 @@ void GameObjectOrigin(GAMEOBJECT *object) {
     } else {
         object->flags_1f8 ^= 0x100;
         object->collision_position.x = object->position.x + object->previous_velocity.x * FRAMETIME;
-        object->collision_position.y = (f32)((f64)(object->position.y + object->previous_velocity.y * FRAMETIME) +
-                                             (f64)((object->character_bottom + object->character_top) * object->origin_scale) * 0.5);
+        f32 frame_time = FRAMETIME;
+        f32 bottom = object->character_bottom;
+        f32 origin_y = (f32)((f64)(object->position.y + object->previous_velocity.y * frame_time) +
+                             (f64)((bottom + object->character_top) * object->origin_scale) * 0.5);
+        object->collision_position.y = origin_y;
         object->collision_position.z = object->position.z + object->previous_velocity.z * FRAMETIME;
     }
     object->collision_min.x = object->collision_position.x - object->bounds_radius;
