@@ -417,3 +417,6 @@ config/castscan-budget.json signedness 1817 fun_005e8510 reads ANI3 node counts 
 config/castscan-budget.json void-pointer-cpp 1302 fun_005e8510 converts the NuAlloc result to the NUMTX matrix palette pointer stored by the native geometry cache.
 config/oddscan-budget.json address-name 4698 Recover fun_005c6640, fun_005e8510 and the missing renderer flag dat_00806b98, preserving unknown native names and the flag binding.
 config/oddscan-budget.json dense-function 1182 fun_005e8510 is the single native 577-byte palette builder; preserve its allocation, animation extraction and three-axis basis construction together.
+config/castscan-budget.json void-pointer-cpp 1311 fun_00602a90 converts the native untyped geometry allocation and eight NuAlloc results to the recovered geometry, skin, matrix-index and morph-target pointer types.
+config/oddscan-budget.json address-name 4701 Recover the missing recursive fun_00602a90 geometry clone routine while retaining unknown native names in its definition, recursion and call to the existing auxiliary clone.
+config/oddscan-budget.json dense-function 1183 fun_00602a90 is one native 712-byte geometry clone; preserve its recursive ownership transfer, nested skin copies and morph-target row reconstruction together.

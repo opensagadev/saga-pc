@@ -328,13 +328,27 @@ extern "C" {
     extern struct PC_TEXTURE_RESOURCE *NuDisplayMaterialDefaultDeclaration;
 
     typedef struct PC_GOBJ_NATIVE_RESOURCE {  // size 0x14
-        u8 unknown_00[0x10];                  // 0x00
+        i32 target_count;                     // 0x00
+        NUVEC **targets;                      // 0x04
+        f32 *weights;                         // 0x08
+        NUVEC *vertices;                      // 0x0c
         struct PC_TEXTURE_RESOURCE *resource; // 0x10
     } PC_GOBJ_NATIVE_RESOURCE;
 
+    typedef struct PC_GOBJ_SKIN_RECORD {  // size 0x18
+        struct PC_GOBJ_SKIN_RECORD *next; // 0x00
+        i32 unknown_04;                   // 0x04
+        i32 weight_count;                 // 0x08
+        i32 matrix_count;                 // 0x0c
+        i32 *matrix_indices;              // 0x10
+        f32 *weights;                     // 0x14
+    } PC_GOBJ_SKIN_RECORD;
+
     typedef struct PC_GOBJ_REGISTRY_CHILD {       // size 0x98
         struct PC_GOBJ_REGISTRY_CHILD *next;      // 0x00
-        u8 unknown_04[0xc];                       // 0x04
+        i32 owns_vertices;                        // 0x04
+        i32 vertex_buffer_index;                  // 0x08
+        u8 unknown_0c[4];                         // 0x0c
         i32 vertex_count;                         // 0x10
         u8 unknown_14[4];                         // 0x14
         i32 base_vertex;                          // 0x18
@@ -342,7 +356,8 @@ extern "C" {
         void *owned_buffer;                       // 0x20
         u8 unknown_24[8];                         // 0x24
         PC_GOBJ_REGISTRY_AUX *auxiliary;          // 0x2c
-        u8 unknown_30[8];                         // 0x30
+        PC_GOBJ_SKIN_RECORD *skin;                // 0x30
+        NUVEC4 *skin_weights;                     // 0x34
         PC_GOBJ_NATIVE_RESOURCE *native_resource; // 0x38
         u8 unknown_3c[0xc];                       // 0x3c
         struct PC_BUFFER_RESOURCE *vertex_buffer; // 0x48

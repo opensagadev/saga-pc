@@ -18,7 +18,7 @@
   "scalar-pun": 292,
   "int-pointer": 642,
   "const": 982,
-  "void-pointer-cpp": 1302,
+  "void-pointer-cpp": 1311,
   "unprototyped-argument": 0,
   "vararg": 26,
   "enum": 4,

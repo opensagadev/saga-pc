@@ -6798,7 +6798,7 @@ extern "C" {
         return block;
     }
 
-    PC_GOBJ_REGISTRY_AUX *fun_00602a10(PC_GOBJ_REGISTRY_AUX *source, void *context) {
+    PC_GOBJ_REGISTRY_AUX *fun_00602a10(PC_GOBJ_REGISTRY_AUX *source, i32 context) {
         PC_GOBJ_REGISTRY_AUX *copy =
             (PC_GOBJ_REGISTRY_AUX *)NuAlloc(sizeof(PC_GOBJ_REGISTRY_AUX), "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 180);
         *copy = *source;
@@ -6810,6 +6810,68 @@ extern "C" {
             memcpy(copy->payload, source->payload, copy->index_capacity * 2);
         }
         source->payload = NULL;
+        return copy;
+    }
+
+    PC_GOBJ_REGISTRY_CHILD *fun_00602a90(PC_GOBJ_REGISTRY_CHILD *source) {
+        PC_GOBJ_REGISTRY_CHILD *copy = (PC_GOBJ_REGISTRY_CHILD *)NuGobjAllocBlock();
+        *copy = *source;
+        if (source->next != NULL) {
+            copy->next = fun_00602a90(source->next);
+        }
+        if (copy->owns_vertices != 0) {
+            source->owns_vertices = 0;
+            source->vertex_buffer_index = -1;
+        }
+        if (copy->auxiliary != NULL) {
+            copy->auxiliary = fun_00602a10(source->auxiliary, copy->vertex_count);
+        }
+        if (copy->skin != NULL) {
+            copy->skin = (PC_GOBJ_SKIN_RECORD *)NuAlloc(source->vertex_count * sizeof(PC_GOBJ_SKIN_RECORD),
+                                                        "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 258);
+            memcpy(copy->skin, source->skin, source->vertex_count * sizeof(PC_GOBJ_SKIN_RECORD));
+            for (i32 i = 0; i < source->vertex_count; ++i) {
+                copy->skin[i].matrix_indices = (i32 *)NuAlloc(source->skin[i].matrix_count * sizeof(i32),
+                                                              "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 262);
+                memcpy(copy->skin[i].matrix_indices, source->skin[i].matrix_indices, source->skin[i].matrix_count * sizeof(i32));
+                copy->skin[i].weights = (f32 *)NuAlloc(source->skin[i].weight_count * sizeof(f32),
+                                                       "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 265);
+                memcpy(copy->skin[i].weights, source->skin[i].weights, source->skin[i].weight_count * sizeof(f32));
+                if (i < source->vertex_count - 1) {
+                    copy->skin[i].next = &copy->skin[i + 1];
+                } else {
+                    copy->skin[i].next = NULL;
+                }
+            }
+        }
+        if (copy->skin_weights != NULL) {
+            copy->skin_weights =
+                (NUVEC4 *)NuAlloc(copy->vertex_count * sizeof(NUVEC4), "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 284);
+            memcpy(copy->skin_weights, source->skin_weights, copy->vertex_count * sizeof(NUVEC4));
+        }
+        if (copy->native_resource != NULL) {
+            copy->native_resource = (PC_GOBJ_NATIVE_RESOURCE *)NuAlloc(sizeof(PC_GOBJ_NATIVE_RESOURCE),
+                                                                       "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 292);
+            *copy->native_resource = *source->native_resource;
+            copy->native_resource->weights = (f32 *)NuAlloc(copy->native_resource->target_count * sizeof(f32),
+                                                            "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 295);
+            memcpy(copy->native_resource->weights, source->native_resource->weights, copy->native_resource->target_count * sizeof(f32));
+            copy->native_resource->vertices = (NUVEC *)NuAlloc(copy->native_resource->target_count * copy->vertex_count * sizeof(NUVEC),
+                                                               "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 299);
+            memcpy(copy->native_resource->vertices, source->native_resource->vertices,
+                   copy->native_resource->target_count * copy->vertex_count * sizeof(NUVEC));
+            copy->native_resource->targets = (NUVEC **)NuAlloc(copy->native_resource->target_count * sizeof(NUVEC *),
+                                                               "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 302);
+            i32 offset = 0;
+            for (i32 i = 0; i < copy->native_resource->target_count; ++i) {
+                copy->native_resource->targets[i] = &copy->native_resource->vertices[offset];
+                offset += copy->vertex_count;
+            }
+        }
+        source->vertex_buffer = NULL;
+        source->base_vertex = 0;
+        source->locked_vertices = NULL;
+        source->owned_buffer = NULL;
         return copy;
     }
 
