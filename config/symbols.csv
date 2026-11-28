@@ -1425,7 +1425,7 @@ address,symbol,size,ctype
 0x470290,?Grab_type@@YAXPAUnufpar_s@@@Z,131,
 0x470320,?Grab_shadow@@YAXPAUnufpar_s@@@Z,68,
 0x470370,_Grabber_Configure,691,"void __cdecl(WORLDINFO *,char *)"
-0x470630,?GrabberFindShadow@@YAHPAUnuvec_s@@PAUgrabber_s@@@Z,224,"static i32 (NUVEC *, GRABBER *)"
+0x470630,?GrabberFindShadow@@YAHPAUgrabber_s@@PAUnuvec_s@@@Z,224,"static i32 (GRABBER *, NUVEC *)"
 0x470710,?GrabberGrabVictim@@YAXPAUgameobject_s@@@Z,144,static void (GAMEOBJECT *)
 0x4707a0,_Grabber_GetGrabPos,84,"NUVEC *__cdecl(void *,NUMTX *)"
 0x470800,_PartKill_Grabber,275,
