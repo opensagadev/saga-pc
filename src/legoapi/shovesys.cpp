@@ -9,8 +9,8 @@
 extern "C" void ShovesysNuError(void) {
 }
 
-f32 ShoveMaximumSpeed = 2.0f;
-f32 ShoveMaximumPenetration = 0.1f;
+static f32 ShoveMaximumSpeed = 2.0f;
+static f32 ShoveMaximumPenetration = 0.1f;
 static f32 ShoveCollisionExpansion = 0.1f;
 
 typedef struct shove_object_s { // size 0x18
