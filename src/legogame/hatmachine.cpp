@@ -642,11 +642,7 @@ extern "C" void HatMachine_Draw(void *world_ptr, void *, f32) {
         }
         NUMTX matrix;
         NUVEC offset;
-
-        union {
-            f32 value;
-            u32 bits;
-        } magnitude;
+        f32 hat_scale;
 
         if ((machine->flags & HATMACHINE_FLAG_HIDE_TARGET) == 0 && machine->target_offset.y != 2000000.0f &&
             world->level_objects[85].active != 0) {
@@ -675,7 +671,7 @@ extern "C" void HatMachine_Draw(void *world_ptr, void *, f32) {
                         machine->state_duration = 2.0f;
                     }
                     frame = (f64)animations[0]->tfactor * machine->animation_time * 60.0;
-                    if (end_frames[0] <= frame) {
+                    if (frame >= end_frames[0]) {
                         frame = end_frames[0];
                     }
                 } else {
@@ -690,8 +686,7 @@ extern "C" void HatMachine_Draw(void *world_ptr, void *, f32) {
                             } else {
                                 frame =
                                     NuTrigTable[((i32)((f64)machine->idle_bounce_timer / (f64)0.15f * 32768.0 + 16384.0) >> 1) & 0x7fff];
-                                magnitude.value = HatmachineFabs(frame);
-                                frame = (1.0 - magnitude.value) * 1.5 + 16.0;
+                                frame = (1.0 - HatmachineFabs(frame)) * 1.5 + 16.0;
                             }
                         } else if (qrand() < 0x800) {
                             machine->idle_bounce_timer = 0.15f;
@@ -713,7 +708,7 @@ extern "C" void HatMachine_Draw(void *world_ptr, void *, f32) {
             for (i32 effect = 1; effect < 4; ++effect) {
                 if (specials[effect] != NULL && animations[effect] != NULL) {
                     frame = (f64)machine->animation_time * animations[0]->tfactor * 60.0;
-                    if (end_frames[effect] <= frame) {
+                    if (frame >= end_frames[effect]) {
                         frame = end_frames[effect];
                     }
                     EvalAnim(specials[effect], frame, &matrix, 0);
@@ -728,25 +723,26 @@ extern "C" void HatMachine_Draw(void *world_ptr, void *, f32) {
             if ((machine->flags & HATMACHINE_FLAG_ENABLED) != 0 && machine->displayed_hat != 0 &&
                 world->level_objects[machine->displayed_hat + 249].active != 0) {
                 offset = HatMachine_HatOffset;
-                if (machine->animation_time < 2.35f) {
-                    f32 hat_scale =
-                        1.0 - (1.0 - ((f64)NuTrigTable[((i32)((f64)machine->hat_delay * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) * 0.5);
-                    offset.y = (1.0 - hat_scale) * (f64)0.1f + HatMachine_HatOffset.y;
-                    if (machine->animation_state < HATMACHINE_ANIM_HAT_DOWN) {
-                        frame = NuFdiv(frame, 50.0f);
-                        if (frame > 1.0f) {
-                            frame = 1.0f;
-                        }
-                        f32 bob = (1.0 - frame) * (f64)0.01f;
-                        offset.y += NuTrigTable[((i32)((f64)GameTimer.time_elapsed * 32768.0) >> 1) & 0x7fff] * bob;
-                    }
-                    NuVecRotateY(&offset, &offset, machine->yaw);
-                    NuMtxSetRotationY(&matrix, machine->yaw + 0x8000);
-                    NuMtxTranslate(&matrix, &draw_position);
-                    NuMtxTranslate(&matrix, &offset);
-                    NuMtxPreScaleU(&matrix, hat_scale);
-                    NuSpecialDrawAt(&world->level_objects[machine->displayed_hat + 249].special, &matrix);
+                if (machine->animation_time >= 2.35f) {
+                    continue;
                 }
+                hat_scale =
+                    1.0 - (1.0 - ((f64)NuTrigTable[((i32)((f64)machine->hat_delay * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) * 0.5);
+                offset.y = (1.0 - hat_scale) * (f64)0.1f + HatMachine_HatOffset.y;
+                if (machine->animation_state < HATMACHINE_ANIM_HAT_DOWN) {
+                    frame = NuFdiv(frame, 50.0f);
+                    if (frame > 1.0f) {
+                        frame = 1.0f;
+                    }
+                    f32 bob = (1.0 - frame) * (f64)0.01f;
+                    offset.y += NuTrigTable[((i32)((f64)GameTimer.time_elapsed * 32768.0) >> 1) & 0x7fff] * bob;
+                }
+                NuVecRotateY(&offset, &offset, machine->yaw);
+                NuMtxSetRotationY(&matrix, machine->yaw + 0x8000);
+                NuMtxTranslate(&matrix, &draw_position);
+                NuMtxTranslate(&matrix, &offset);
+                NuMtxPreScaleU(&matrix, hat_scale);
+                NuSpecialDrawAt(&world->level_objects[machine->displayed_hat + 249].special, &matrix);
             }
         } else {
             if (world->level_objects[30].active != 0) {
@@ -868,7 +864,7 @@ extern "C" void HatMachine_Draw(void *world_ptr, void *, f32) {
                     case HATMACHINE_ANIM_ARMS_IN:
                         continue;
                 }
-                f32 hat_scale =
+                hat_scale =
                     1.0 - (1.0 - ((f64)NuTrigTable[((i32)((f64)machine->hat_delay * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) * 0.5);
                 offset.y += (1.0 - hat_scale) * (f64)0.1f;
                 NuVecRotateY(&offset, &offset, machine->yaw);

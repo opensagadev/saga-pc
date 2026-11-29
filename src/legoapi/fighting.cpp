@@ -106,10 +106,10 @@ void SlowWeaponOut(GAMEOBJECT *object) {
             }
             if (start >= 1.0f && start < end) {
                 finish = AnimListFrame(object->character_model, action, 1);
-                if (end > finish) {
-                    end = finish;
+                if (finish > end) {
+                    finish = end;
                 }
-                if (end > start) {
+                if (finish > start) {
                     object->player.character_context = (i8)LEGOCONTEXT_WEAPONOUT;
                     object->player.context_animation = (i16)action;
                     object->player.context_timer = AnimDuration((i16)object->id, (i16)action, 0.0f, 0.0f, 1);
@@ -232,10 +232,10 @@ void SlowWeaponIn(GAMEOBJECT *object) {
             }
             if (start >= 1.0f && start < end) {
                 finish = AnimListFrame(object->character_model, action, 1);
-                if (end > finish) {
-                    end = finish;
+                if (finish > end) {
+                    finish = end;
                 }
-                if (end > start) {
+                if (finish > start) {
                     object->player.character_context = (i8)LEGOCONTEXT_WEAPONIN;
                     object->player.context_animation = (i16)action;
                     object->player.context_timer = AnimDuration((i16)object->id, (i16)action, 0.0f, 0.0f, 1);

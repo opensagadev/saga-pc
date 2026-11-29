@@ -138,7 +138,7 @@ static void StatusMiniKitRotateZ(NUMTX *m, i32 a) {
 }
 
 extern "C" {
-    i32 DrawGoldBrick_Stage = 0;
+    static i32 DrawGoldBrick_Stage = 0;
     i32 DrawGoldBrick_Phase = 0;
 
     void SetDrawGoldBrick(STATUSPACKET_s *packet, i32 unused) {
@@ -1342,10 +1342,10 @@ extern "C" void DrawStatusScreen(WORLDINFO *) {
             StatusPacket.current_gold_brick == DrawGoldBrick_Stage) {
             f32 duration;
             if (DrawGoldBrick_Phase == 4) {
-                duration = 5.5f;
-                if (StatusPacket.stage->step_time >= duration) {
+                if (StatusPacket.stage->step_time >= 5.5f) {
                     goto draw_stages;
                 }
+                duration = 5.5f;
             } else {
                 duration = StatusPacket.stage->step_duration;
             }

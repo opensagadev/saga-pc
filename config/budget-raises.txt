@@ -427,3 +427,4 @@ config/oddscan-budget.json address-name 4704 Recover the unknown fun_005ef490 sc
 config/oddscan-budget.json comment-retail 19 Explain the scene relocation routine's native two copy passes and partial backward-chunk behavior.
 config/oddscan-budget.json dense-function 1184 fun_005ef490 is one native 853-byte scene relocation routine; preserve the renderer-state snapshot, move, pointer rebasing and texture/animation lifecycles together.
 config/oddscan-budget.json match-exception 83 Preserve the native chunked-copy pass, final PCByteCopy pass and backward pointer updates when the last chunk is short.
+config/oddscan-budget.json volatile-other 53 SoundQueue stream_state, requested_volume and applied_volume are written by the stream worker thread; retail reads them at every use (I66)

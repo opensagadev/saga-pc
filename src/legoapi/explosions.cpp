@@ -26,7 +26,7 @@
 #include <string.h>
 
 EXPLOSION Explosions[8] = {0};
-i32 i_explosion = 0;
+static i32 i_explosion = 0;
 
 EXPLOSION *AddExplosion(NUVEC *position, f32 radius, f32 duration, GAMEOBJECT *owner, i32 effect, u32 flags) {
     EXPLOSION *explosion = &Explosions[i_explosion];
@@ -68,7 +68,7 @@ static void Explosion_Feedback(EXPLOSION *explosion) {
     }
 }
 
-f32 ExplosionKnockbackScale = 2.0f;
+static f32 ExplosionKnockbackScale = 2.0f;
 
 void UpdateExplosion_Generic(EXPLOSION *explosion) {
     f32 progress;

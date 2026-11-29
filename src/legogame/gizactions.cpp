@@ -385,7 +385,8 @@ extern "C" void GizAction_SetAIMessage(GIZFLOW *unused0, FLOWBOX *unused1, char 
         if (argument != NULL) {
             name = argument + NuStrLen("Name") + 1;
         } else if ((argument = NuStrIStr(params[index], "Val")) != NULL) {
-            value = NuAToF(argument + NuStrLen("Val") + 1);
+            argument += NuStrLen("Val") + 1;
+            value = NuAToF(argument);
         } else if ((argument = NuStrIStr(params[index], "increment=")) != NULL) {
             value = NuAToF(argument + 10);
             mode = 1;

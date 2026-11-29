@@ -9674,6 +9674,7 @@ extern "C" {
 }
 
 i32 NuRndrBeginScene(i32 begin_flags) {
+    currentScene.scene_id = -1;
     currentScene.clear_alpha_4c = 0.0f;
     currentScene.clear_flags_08 = 0;
     currentScene.clear_flags = 0;
@@ -9691,7 +9692,6 @@ i32 NuRndrBeginScene(i32 begin_flags) {
     currentScene.accumulation_params_set = 0;
     currentScene.speed_blur.enabled = 0;
     currentScene.backbuffer_copy_texture = 0;
-    currentScene.scene_id = -1;
     currentScene.light_render_set = -1;
     return 1;
 }
