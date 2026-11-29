@@ -1210,10 +1210,12 @@ void MenuUpdateCustomiser(MENU *menu) {
     }
     quit = CustomiserMenu_Update();
     customiser_changed =
-        memcmp(Game.customiser_start, OldCustomiseGame.customiser_start, sizeof(Game.customiser_start)) != 0 ||
-        memcmp(Game.customiser_start[0].name, OldCustomiseGame.customiser_start[0].name, sizeof(Game.customiser_start[0].name)) != 0 ||
-        Game.customiser_start[0].use_saved_name != OldCustomiseGame.customiser_start[0].use_saved_name ||
-        Game.customiser_start[1].use_saved_name != OldCustomiseGame.customiser_start[1].use_saved_name;
+        memcmp(Game.customiser_start, OldCustomiseGame.customiser_start, sizeof(Game.customiser_start)) != 0 ? 1
+        : memcmp(Game.customiser_start[0].name, OldCustomiseGame.customiser_start[0].name, sizeof(Game.customiser_start[0].name)) != 0 ? 1
+        : (Game.customiser_start[0].use_saved_name != OldCustomiseGame.customiser_start[0].use_saved_name ||
+           Game.customiser_start[1].use_saved_name != OldCustomiseGame.customiser_start[1].use_saved_name)
+              ? 1
+              : 0;
     if (quit == 0) {
         return;
     }
