@@ -12180,14 +12180,16 @@ extern "C" {
         if (terrain->normals[1].y > 65535.0) {
             for (i = 0; i <= 1; ++i) {
                 t = (f32)i;
-                NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x, CurrentTerrain->groups[index].origin.y + points[0].y, CurrentTerrain->groups[index].origin.z + points[0].z,
+                NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x, CurrentTerrain->groups[index].origin.y + points[0].y,
+                                CurrentTerrain->groups[index].origin.z + points[0].z,
                                 CurrentTerrain->groups[index].origin.x + points[1].x + (points[2].x - points[1].x) * t,
                                 CurrentTerrain->groups[index].origin.y + points[1].y + (points[2].y - points[1].y) * t,
                                 CurrentTerrain->groups[index].origin.z + points[1].z + (points[2].z - points[1].z) * t, colour);
             }
             for (i = 0; i <= 1; ++i) {
                 t = (f32)i;
-                NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[1].x, CurrentTerrain->groups[index].origin.y + points[1].y, CurrentTerrain->groups[index].origin.z + points[1].z,
+                NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[1].x, CurrentTerrain->groups[index].origin.y + points[1].y,
+                                CurrentTerrain->groups[index].origin.z + points[1].z,
                                 CurrentTerrain->groups[index].origin.x + points[0].x + (points[2].x - points[0].x) * t,
                                 CurrentTerrain->groups[index].origin.y + points[0].y + (points[2].y - points[0].y) * t,
                                 CurrentTerrain->groups[index].origin.z + points[0].z + (points[2].z - points[0].z) * t, colour);
@@ -12212,8 +12214,11 @@ extern "C" {
                                 CurrentTerrain->groups[index].origin.z + points[1].z + (points[3].z - points[1].z) * t, colour);
             }
         }
-        NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x, CurrentTerrain->groups[index].origin.y + points[0].y, CurrentTerrain->groups[index].origin.z + points[0].z, CurrentTerrain->groups[index].origin.x + points[0].x + normal->x,
-                        CurrentTerrain->groups[index].origin.y + points[0].y + normal->y, CurrentTerrain->groups[index].origin.z + points[0].z + normal->z, (green << 8) + blue);
+        NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x, CurrentTerrain->groups[index].origin.y + points[0].y,
+                        CurrentTerrain->groups[index].origin.z + points[0].z,
+                        CurrentTerrain->groups[index].origin.x + points[0].x + normal->x,
+                        CurrentTerrain->groups[index].origin.y + points[0].y + normal->y,
+                        CurrentTerrain->groups[index].origin.z + points[0].z + normal->z, (green << 8) + blue);
     }
 
     void TerrDrawPlatCol(TERRAIN_POLYGON_INFO *terrain, i16 index, i32 colour) {
@@ -12256,14 +12261,16 @@ extern "C" {
         if (terrain->normals[1].y > 65535.0) {
             for (i = 0; i <= 1; ++i) {
                 t = (f32)i;
-                NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x, CurrentTerrain->groups[index].origin.y + points[0].y, CurrentTerrain->groups[index].origin.z + points[0].z,
+                NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x, CurrentTerrain->groups[index].origin.y + points[0].y,
+                                CurrentTerrain->groups[index].origin.z + points[0].z,
                                 CurrentTerrain->groups[index].origin.x + points[1].x + (points[2].x - points[1].x) * t,
                                 CurrentTerrain->groups[index].origin.y + points[1].y + (points[2].y - points[1].y) * t,
                                 CurrentTerrain->groups[index].origin.z + points[1].z + (points[2].z - points[1].z) * t, colour);
             }
             for (i = 0; i <= 1; ++i) {
                 t = (f32)i;
-                NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[1].x, CurrentTerrain->groups[index].origin.y + points[1].y, CurrentTerrain->groups[index].origin.z + points[1].z,
+                NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[1].x, CurrentTerrain->groups[index].origin.y + points[1].y,
+                                CurrentTerrain->groups[index].origin.z + points[1].z,
                                 CurrentTerrain->groups[index].origin.x + points[0].x + (points[2].x - points[0].x) * t,
                                 CurrentTerrain->groups[index].origin.y + points[0].y + (points[2].y - points[0].y) * t,
                                 CurrentTerrain->groups[index].origin.z + points[0].z + (points[2].z - points[0].z) * t, colour);
@@ -12299,12 +12306,17 @@ extern "C" {
                                 CurrentTerrain->groups[index].origin.y + points[1].y + (points[3].y - points[1].y) * t,
                                 CurrentTerrain->groups[index].origin.z + points[1].z + (points[3].z - points[1].z) * t, colour);
             }
-            NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[3].x, CurrentTerrain->groups[index].origin.y + points[3].y, CurrentTerrain->groups[index].origin.z + points[3].z,
-                            CurrentTerrain->groups[index].origin.x + points[3].x + points[5].x, CurrentTerrain->groups[index].origin.y + points[3].y + points[5].y,
+            NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[3].x, CurrentTerrain->groups[index].origin.y + points[3].y,
+                            CurrentTerrain->groups[index].origin.z + points[3].z,
+                            CurrentTerrain->groups[index].origin.x + points[3].x + points[5].x,
+                            CurrentTerrain->groups[index].origin.y + points[3].y + points[5].y,
                             CurrentTerrain->groups[index].origin.z + points[3].z + points[5].z, 0xff);
         }
-        NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x, CurrentTerrain->groups[index].origin.y + points[0].y, CurrentTerrain->groups[index].origin.z + points[0].z, CurrentTerrain->groups[index].origin.x + points[0].x + points[4].x,
-                        CurrentTerrain->groups[index].origin.y + points[0].y + points[4].y, CurrentTerrain->groups[index].origin.z + points[0].z + points[4].z, 0xff);
+        NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x, CurrentTerrain->groups[index].origin.y + points[0].y,
+                        CurrentTerrain->groups[index].origin.z + points[0].z,
+                        CurrentTerrain->groups[index].origin.x + points[0].x + points[4].x,
+                        CurrentTerrain->groups[index].origin.y + points[0].y + points[4].y,
+                        CurrentTerrain->groups[index].origin.z + points[0].z + points[4].z, 0xff);
     }
 
     TERRAIN_POLYGON_INFO *ScaleTerrain = 0;

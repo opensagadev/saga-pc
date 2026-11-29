@@ -4804,8 +4804,7 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
                         target->player.external_force.x = NU_SIN_LUT(angle) * speed;
                         target->player.external_force.z = NU_COS_LUT(angle) * speed;
                         target->player.context_variant_flags &= ~0x100u;
-                        target->velocity.y =
-                            (f32)((qrand() * (1.0f / 65535.0f) * 0.4f + 0.8f) * CombatReactionVerticalScale);
+                        target->velocity.y = (f32)((qrand() * (1.0f / 65535.0f) * 0.4f + 0.8f) * CombatReactionVerticalScale);
                         if (object->player_slot != 0 && object->player_slot != 1) {
                             target->player.hit_variant = -1;
                         } else {
@@ -6776,8 +6775,8 @@ void PooCode(GAMEOBJECT *object) {
                 PlaySfx("Lego_Poo", &position);
                 velocity.x = (f32)(qrand() * (f64)(1.0f / 65535.0f) - 0.5 - (f64)NuTrigTable[object->movement_angle >> 1]);
                 velocity.y = (f32)(qrand() * (f64)(1.0f / 65535.0f) - 0.5);
-                velocity.z = (f32)(qrand() * (f64)(1.0f / 65535.0f) - 0.5 -
-                                   (f64)NuTrigTable[((object->movement_angle + 0x4000) >> 1) & 0x7fff]);
+                velocity.z =
+                    (f32)(qrand() * (f64)(1.0f / 65535.0f) - 0.5 - (f64)NuTrigTable[((object->movement_angle + 0x4000) >> 1) & 0x7fff]);
                 if (Cheat_IsOn(9)) {
                     NUVEC direction;
                     f32 random;
@@ -11112,8 +11111,7 @@ void GameObjectStuffAfterAnimation(void) {
                             PlaySabreSfx("SaberSparks", object, &points[blade], 1);
                             SaberSparksTimer = (f32)((qrand() * (1.0f / 65535.0f)) * 0.3f + 0.3f);
                             if (GetMenuID() == -1) {
-                                NewRumble(object->player.pad->bound_pad, (f32)((qrand() * (1.0f / 65535.0f)) * 0.2f + 0.2f),
-                                          0);
+                                NewRumble(object->player.pad->bound_pad, (f32)((qrand() * (1.0f / 65535.0f)) * 0.2f + 0.2f), 0);
                             }
                         }
                     }

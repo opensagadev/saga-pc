@@ -408,3 +408,5 @@ config/castscan-budget.json void-pointer-cpp 1300 gameliball is a C++ unity: the
 config/oddscan-budget.json noinline 63 nu3d_includes.cpp: NuHtmlEnd is called out of line from NuDisplayListHtmlEnd but inlined into NuDisplayListDrawRenderScenes; VC8 inlines it at both once nuhtml shares the unity
 config/declscan-budget.json C 466 nu3d_includes is one retail unity now: the nurndr, nucamera, nutexanim and nuhtml parts it gathers keep forward declarations of helpers defined later in address order
 config/oddscan-budget.json volatile-other 53 SoundQueue stream_state, requested_volume and applied_volume are written by the stream worker thread; retail reads them at every use (I66)
+config/oddscan-budget.json volatile-other 61 bgproc: the request block and the freeze flags are shared with the background worker thread; retail reads them through a register at every use and reloads the block pointer after each (bgProcWorker exact)
+config/oddscan-budget.json magic-state 4312 GizmoBlowUp_AddEffects: retail's byte test needs the explosion flags chosen by if/else, which puts the two values on two lines

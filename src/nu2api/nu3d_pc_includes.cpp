@@ -8030,9 +8030,8 @@ extern "C" {
     // View of the first sampler word in which the magnification and mip filters are one field,
     // the way the setter stores them.
     struct GRAPHICS_SAMPLER_FILTER_PAIR { // size 0x4
-        u32 unknown_0 : 20;     // 0x0:0
-        u32 mag_mip_filter : 6; // 0x0:20
-        u32 unknown_26 : 6;     // 0x0:26
+        u32 : 20;                         // 0x0:0
+        u32 mag_mip_filter : 6;           // 0x0:20
     };
 
     static inline void PCGraphicsSetTextureFilter(GRAPHICS_RENDER_TEXTURE *texture, u32 min_filter, u32 mag_filter) {
@@ -9291,7 +9290,7 @@ extern "C" {
             if (vertices[4].w < 0.5f) {
                 if (NuLgtLaserData[i].arc == 0) {
                     colour = NuLgtLaserData[i].colour;
-                bytes = (u8 *)&colour;
+                    bytes = (u8 *)&colour;
                     red = colour & 0xff;
                     green = (colour >> 8) & 0xff;
                     blue = bytes[2];
