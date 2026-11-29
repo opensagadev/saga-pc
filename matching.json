@@ -1106,7 +1106,7 @@
     "build/obj/legogame/camera.obj": "0f547f8df443cbc4c7ed788aa93093433be28a394864f94658917e675757eb42",
     "build/obj/legogame/chris.obj": "e580031186c8c6c48ff4ed07dde8a48497832bd7906cba9830727d6fb4367ed6",
     "build/obj/legogame/config.obj": "642c5b5cd454469b952dcbc6a93e63733a38e9f1f8b076b51bfa9d4aef25ca80",
-    "build/obj/legogame/creature.obj": "024ca5602980c4d37fd66b093e3b57f3af963040de30dee1f4e75280ca63e44f",
+    "build/obj/legogame/creature.obj": "0f19ae16693d1dca2d20f8cf77e2363a82c11a8ada4b1b9387490d52bf3a71d3",
     "build/obj/legogame/customise.obj": "3f4b0e2b3833098d3b435a533d44ec623e5ef70c22b413503b9695983c197f83",
     "build/obj/legogame/detonator.obj": "5ddb1b77c5b7be7c5183adac765cfe5ceeac04cb226a6fc620a71e4e1f226708",
     "build/obj/legogame/dropinout.obj": "568394199a1ff64f6a11207a5b0f64cb6fdc3fe93d7919c33835cd5e72546370",
@@ -898155,7 +898155,7 @@
       "metadata_sha256": "8db2c5d8c2d3384c4236322649d7430677ce4d2be2f3ef6e366518ce0af3fd9c",
       "header_path": "build/data-members/all_headers.h",
       "header_sha256": "b58dae3564d22c79f01f0eeed195498c4c83b1078a3e14fe9584774fe85e8c42",
-      "geometry_object_sha256": "46d6329bd1b5d2567c99c6653eadc19d0e2da95293464bcb021690eaac1ef527",
+      "geometry_object_sha256": "f3fe87be5d85d6d171aab42ffa9adaca259f4e70e8a0da8433f7145dd04fccd3",
       "toolchain_sha256": "c4a1b51fa201190a0f051049684f4203be44a19e5a9c5b6265e7c14a0d5311bc",
       "implementation_sha256": "09a234779457c340c9a6154c36d7236aa389cd92724de84a1a1f2d726d3da4f5",
       "headers": {
