@@ -1642,10 +1642,10 @@ i32 PC_INPUT_RUNTIME::FindAxisCommand(i32 axis, i32 active) {
 
 /* Clears the pad direction bits that the first four bindings map to joystick buttons 0x80-0x83. */
 u32 PC_INPUT_RUNTIME::fun_006d4a80(i32 port, u32 buttons) {
-    for (i32 i = 0; i < 4; ++i) {
-        PC_INPUT_BINDING *binding = &devices[port].bindings[i];
+    PC_INPUT_BINDING *binding = devices[port].bindings;
+    for (i32 i = 0; i < 4; ++i, ++binding) {
+        i32 button = binding->value;
         if (binding->kind == PC_BINDING_JOYSTICK_BUTTON) {
-            i32 button = binding->value;
             if (button == 0x80) {
                 buttons &= ~0x1000;
             }
