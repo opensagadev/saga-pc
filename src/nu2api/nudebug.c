@@ -12,13 +12,7 @@
 #include "nu2api/nuwin32/Stubs.h"
 #include <math.h>
 
-void PCAnimationLoadFailureNoOp(char *path) {
-}
-
 void CutSceneLoadDiagnostic(void *unused, ...) {
-}
-
-void CutSceneConfigMissing(char *unused) {
 }
 
 void NuFileRetry(void) {

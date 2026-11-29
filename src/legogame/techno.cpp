@@ -34,6 +34,20 @@
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
 
+/* The techno target reports (one function in the shipped build). Its print is compiled out of the shipped build; what is left stores
+ * through a pointer to its own local, which emits nothing but keeps every call. */
+extern "C" void TechnoTargetDiagnostic(char *name, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
+extern "C" void TechnoMoveSpecialTarget(...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
 i32 Techno_FindOperator(void *target, GAMEPAD **pad, GAMEOBJECT **operator_object) {
     i32 index;
     TECHNO *techno;

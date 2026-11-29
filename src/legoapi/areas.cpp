@@ -37,6 +37,14 @@
 #include "nu2api/nusound/nusound.h"
 #include <string.h>
 
+/* The area list report. Its print is compiled out of the shipped build; what is left stores through a pointer to its own local,
+ * which emits nothing but keeps every call. */
+extern "C" void AreasConfigDiagnostic(char *message, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
 extern "C" {
     APICHARACTERMODELLIST Area_StoryModelList[49] = {0};
     i32 BonusArea = 0;
