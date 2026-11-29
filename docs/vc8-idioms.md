@@ -274,9 +274,12 @@ retail                                   ours
   fadd  dword ptr [esi+0x88]               fadd  dword ptr [esi+0x1dc]
 ```
 
-Unlike integer code, VC8 loads the left operand of a float `+`/`*` first and
-uses the right one as the memory operand. Swap the operands (`b + a`); IEEE
-addition and multiplication are commutative, so behaviour does not change.
+VC8 does not simply load the left operand first: the written order matters
+only between two operands of the same kind (two globals, two members of one
+local), and there the right one is loaded. Otherwise the kind decides (field
+through a pointer, global, local, parameter, in that order), and a field read
+more than once in the function becomes the memory operand against a
+parameter. See docs/vc8-register-allocation.md, section 9.
 Mechanical rule in `tools/idiomfix.py I25`.
 
 ### I26: field width (byte vs dword access, bitfield store)
@@ -953,17 +956,27 @@ as recorded differences.
 - U8 an immediate replaced by a register known to hold the value:
   `or eax, eax` after `memset(..., 0xff, ...)` instead of `or eax, -1`,
   `lea ebp, [edi+1]`, `lea edx, [ecx+0xe]`. Micro-tests with many memset and
-  flag variants never reproduced it. `GizForces_ClearProgress`,
+  flag variants never reproduced it. Explained as a register lifetime
+  difference (docs/vc8-register-allocation.md, section 8): the constant was
+  first used earlier in the retail source (`NuRndrBeginScene`, closed), or the
+  register survives a call to a function of the same unit (`fun_005fe910`).
+  `GizForces_ClearProgress`,
   `DrawShopPrompts`, `LoadAnimFromPAK`, `Ledges_StoreProgress`,
   `RecomputeHighGameObject`.
 - U9 operand order of a commutative `fadd`/`fmul` not controlled by source
-  order. `EduiExpanderOverButton`, `MiniTrooperMove` (`NuMtxOrth`, once
-  listed here, closed with I31 parentheses).
+  order. Partly explained in docs/vc8-register-allocation.md, section 9.
+  `EduiExpanderOverButton`, `MiniTrooperMove` (`NuMtxOrth`, once listed here,
+  closed with I31 parentheses).
 - U10 argument evaluation order. `GizObstacle_PlayForwards`.
 - U11 scheduling of a global store. `InitStillRender`.
 - U12 a call to an empty function in another unit kept although the caller
   relies on eax surviving it; moving the callee into the unit inlines it away
-  (and breaks ten exact functions). `NuFParResume`.
+  (and breaks ten exact functions). The callee was in the caller's unit: VC8
+  keeps registers across calls to functions of the same unit
+  (docs/vc8-register-allocation.md, section 7). A naked `ret` stub in the
+  unit keeps the call and `ECX`/`EDX` (`NuFParResume` exact in the test) but
+  loses `EAX` (`NuFParSuspend`), so it is not the original form and is not in
+  the source.
 - U13 hoisting of a return constant / epilogue sharing. `Action_ReleaseLocator`.
 - U14 jump threading of a `break` into the post-loop test: retail re-tests
   `distance <= 0` after the loop, ours jumps straight to `return 0` and needs
@@ -979,7 +992,10 @@ as recorded differences.
 - U18 the last `if (c) return 1; return 0;` pair: ours is if-converted to
   `neg/sbb/neg` (or `sbb/and`), retail branches to an earlier shared
   `return 1`. Separate guards, `||`, `!=`/`==` spellings and a result variable
-  did not change it. `Text_IsOtherPlatformWord`, `CanWearHatsInFreePlay`,
+  did not change it. The branch stays when the final `return` is shared with
+  another source path, for example through an `else if` chain
+  (docs/vc8-register-allocation.md, section 10; `Text_IsOtherPlatformWord`
+  closed). `CanWearHatsInFreePlay`,
   `PcInputSetDeadzone`.
 - U19 the `else` block of a float `||` test placed before the `then` block
   (or the reverse); every if/else/return arrangement compiled the same.

@@ -240,12 +240,9 @@ static i32 Text_IsOtherPlatformWord(NUFPAR *parser) {
     }
     if (NuStrICmp(parser->word_buffer_ptr, "pc") == 0) {
         NuFParGetWord(parser);
-        return 0;
-    }
-    if (NuStrICmp(parser->word_buffer_ptr, "wii") == 0) {
+    } else if (NuStrICmp(parser->word_buffer_ptr, "wii") == 0) {
         return 1;
-    }
-    if (NuStrICmp(parser->word_buffer_ptr, "xbox") == 0) {
+    } else if (NuStrICmp(parser->word_buffer_ptr, "xbox") == 0) {
         return 1;
     }
     return 0;

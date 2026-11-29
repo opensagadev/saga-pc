@@ -1,6 +1,7 @@
 # How VC8 picks registers
 
-What decides which register a value gets in Visual C++ 2005 SP1 (`c2.dll` 14.00.50727.762) with the
+What decides which register a value gets, and a few neighbouring code generation choices
+(sections 7 to 10), in Visual C++ 2005 SP1 (`c2.dll` 14.00.50727.762) with the
 project flags (`/O2 /Gy /GS /MT`), and which ordinary source differences move it. Everything here was
 measured with the real compiler on small test functions, one property varied at a time, and then
 checked against functions that differed from retail only in registers. There is no compiler switch
@@ -224,10 +225,182 @@ base/index swaps, about 15 callee-saved or mixed): seven were tried with these r
 (`Arcade_CoinCollected`, `GizAction_SetAIMessage`, `SecurityDoors_AddGizmos`, `GizBuildItMul`,
 `SetDrawGoldBrick`); `NuSpecialGetOnScreenFn` and the operand order in `Action_FaceLocator` stay open.
 
-## 7. Not explained
+## 7. Registers that survive a call
+
+A caller normally loses `EAX`, `ECX` and `EDX` at a call. VC8 makes an exception without any
+link-time code generation: when the callee is defined in the **same translation unit** (before or
+after the caller, `static` or not), the caller knows which registers the callee leaves alone and
+keeps values in them across the call.
+
+```c
+__declspec(noinline) void note(void) { Counter = 1; }   /* touches no register */
+
+int f(void *owner, int value, void *items) {
+    if (Owner != 0) note();        /* xor ecx, ecx / cmp Owner, ecx / je / call note  */
+    Owner = owner; A = value;      /* ...                                             */
+    B = 0; C = 0;                  /* mov B, ecx / mov C, ecx   <- ECX still zero     */
+    return 1;
+}
+```
+
+With the callee in another unit the same source reloads everything after the call and uses
+immediates (`mov B, 0`). So in retail code:
+
+- a scratch register read after a call without being written again proves that the callee's body
+  was in the caller's unit. It is unit-membership evidence that does not depend on addresses;
+- the reverse also holds: if we keep a value in `ECX` across a call and retail moves it to `ESI`
+  or reloads it, retail's callee was in another unit.
+
+### The empty hooks
+
+Retail calls several one-byte functions (`ret`) and keeps registers live across those calls
+(`NuFParSuspend` pushes the `EAX` it loaded before the call; `fun_005fe910` keeps a zero in `ECX`
+across two calls). The bodies were therefore visible, yet the calls are still there. That rules out
+every ordinary empty function: VC8 drops a call to a visible empty body whether the function is
+`static` or not, variadic or not, `__declspec(noinline)`, defined before or after the caller,
+called through an inline function that returns its address, under `/Ob0`, `/Ob1` or `/Ob2`, with
+`#pragma auto_inline(off)` or `inline_depth(0)`, with a non-void return type and no `return`, or
+with a body of statements that compile to nothing. (`#pragma optimize("g", off)` keeps the call but
+gives the stub a frame and tells the caller nothing.) A C++ `void f(...)` without a named parameter
+keeps calls that pass arguments and drops calls that pass none.
+
+The only form found that keeps a zero-argument call *and* tells the caller that `ECX`/`EDX`
+survive is a naked body:
+
+```c
+__declspec(naked) void NuFileError(void) {
+    __asm ret
+}
+```
+
+It is not the original form: after a naked callee VC8 still treats `EAX` as lost, and retail keeps
+`EAX` too (`NuFParSuspend` differs for that reason). As a measurement, with the hooks at 0x4ef790
+and 0x5f7490/0x5f74a0 written this way inside `nucore_includes.c` and `nu3d_pc_includes.cpp`, seven
+callers became exact and none was lost (`NuFParResume`, `NuMemFileClose`, `fun_005fe910`,
+`NuDisplayListSkinPalette`, `PCGraphicsCreateColourTarget`, `...Format`, `...Size`), and five more
+moved closer. The stubs are not in the source: the cleanup scans allow no naked functions, and the
+form is known not to be the original. The hooks stay in their separate files until the real
+mechanism is found; what is settled is that they belong to the unit of their callers. The five
+names at 0x5f7490 take zero or two arguments, so they are one retail function.
+
+Sites where retail keeps `ECX` across a direct call although our callee sits in another unit
+(found by scanning retail for a read of `ECX` after a call, before any write):
+
+| callee (our unit) | caller (our unit) |
+|---|---|
+| `TerrainDivideNonzeroPC`, `TerrainDiagnosticNoOpPC` (`terrain_diagnostic.c`) | `CheckCylinder` (3 sites), `CheckSphere`, `NewRayCastSetHandel`, `ReadTerrain` (`gameliball.cpp`) |
+| `EpisodesConfigDiagnostic` (`episodes_diagnostic.cpp`) | `Episodes_ConfigureList` (`episodes.cpp`) |
+| `FmvOptionError` (`pc_fmv_leaves.cpp`) | `NuFmvPlayV` (`nufmv_gen.cpp`) |
+| `PCCharacterModelDiagnosticNoOp` (`nudebug.c`) | `APILoadCharacterModels` (`apiobject.c`) |
+
+These callees belong in the caller's unit. `TerrainDivideNonzeroPC` is 54 bytes and retail calls it
+instead of inlining it, so something in its original definition also blocked inlining. Moving
+`TerrainDiagnosticNoOpPC` into `gameliball.cpp` as `void f(...)` raised `ReadTerrain` from 89.0% to
+93.9%; it is not in this change because removing its prototype from the shared header flipped two
+fragile functions (section 5).
+
+## 8. Constants in registers (U8)
+
+A constant used two or more times becomes a variable like any other (section 2): it gets a register
+from its first use to its last, and stores of it are grouped where VC8 schedules them. At the end
+VC8 also knows what every register holds, and it uses that:
+
+- an immediate equal to a value some register is known to hold becomes that register
+  (`push eax` for `push 0` after `test eax, eax / jne`);
+- a constant close to one is built from it (`lea eax, [ecx+2]` for `return 1` while `ECX` is -1,
+  `lea ebp, [edi+1]`).
+
+So a U8 difference is a lifetime difference. Two causes were found:
+
+1. **Statement order.** `NuRndrBeginScene` returns with `lea eax, [ecx+2]` and has `or ecx, -1` at
+   its top, before fifteen stores of zero from `EAX`. The -1 was live from the start, so the first
+   `= -1` assignment came first in the source (it is the first member of the struct). VC8 emitted
+   that store later, next to the other -1 store, but the register was already taken:
+
+   ```c
+   currentScene.scene_id = -1;          /* first statement */
+   currentScene.clear_alpha_4c = 0.0f;
+   ...                                  /* the stores of 0 */
+   currentScene.light_render_set = -1;
+   return 1;
+   ```
+
+   With both -1 stores at the end the zero is dead by then, -1 reuses `EAX` and the return is
+   `mov eax, 1`.
+2. **A register that survives a call** (section 7). `fun_005fe910` holds zero in `ECX` across two
+   calls to an empty hook; with the hook in another unit, as in our build, the three stores use
+   immediates.
+
+A value tested for zero and still in a register on the fall-through path is known to be zero
+there, which gives `push eax` for a literal `0`. That needs the tested value in a register, which a
+global read once for the test never is (`cmp mem, 0`); only a local copy read before the test
+reproduced it. `CutScenes_BGLoadManager` stays open.
+
+## 9. x87 operand order (U9, I25) and pops (U16)
+
+`fld A / fmul B` against `fld B / fmul A`. Measured for one commutative `+` or `*`:
+
+- The order the operands are written in has **no effect** when they are of different kinds. `a * b`
+  and `b * a` compile the same, in C and C++, with or without casts to `double`, inside an inline
+  member function or not. I25 as written (left operand first) is wrong for this case.
+- By kind, the first one in this list is loaded and the other becomes the memory operand: a field
+  through a pointer, a global, a local, a parameter. Two fields of the same pointer: the higher
+  offset is loaded. Two parameters: the earlier one.
+- Two operands of the same kind and rank (two globals, two members of one local): the **right**
+  operand is loaded first, and here swapping the source does change the code.
+- A field through a pointer that is read **more than once** in the function (before or after, any
+  distance) changes sides against a parameter: it becomes the memory operand and the parameter is
+  loaded. The number of uses of the parameter does not matter.
+
+  ```c
+  r = this->opacity * brightness;               /* fld opacity / fmul brightness */
+  r = this->opacity * brightness; g(opacity);   /* fld brightness / fmul opacity */
+  ```
+- Against a local the same field mostly stays first, and in an expression like
+  `m->pos.x + right->x * m->scale` the first line can change with what the function did with `m`
+  before it (a read of another field, an early `return`). That part is not explained; it behaves
+  like an ordering by an internal number, not by anything in the expression. `DrawBarMeter`,
+  `GenLinearPoints` and `TransformGameMessages` differ from retail only there and stay open.
+
+What to try on a U9 difference: count how often the field expression occurs in the function (a
+local read once in retail where we read the field twice, or the reverse); for two operands of the
+same kind swap them; parentheses (I31) for longer expressions.
+
+When two values on the x87 stack die at the same branch, ours pops the one that has been on the
+stack longer first (`fstp st(1)` then `fstp st(0)`), retail in `LevelComplete_LSW_Update` the newer
+one (`fstp st(0)` twice). Declaration order, a named local for either value, the order of the later
+compares and nesting did not change it. Not explained.
+
+## 10. The last `if (c) return 1; return 0;` (U18)
+
+VC8 turns the final pair into arithmetic (`neg / sbb / add 1`) when the `return` after the `if` is
+reached only by falling out of that one `if`. It keeps the compare and branch when that `return` is
+shared with another path. Tail merging of equal `return` statements happens later and does not
+count; the sharing has to be in the source:
+
+```c
+if (NuStrICmp(word, "pc") == 0) {          /* retail: test eax, eax / je <return 1> / xor eax, eax */
+    NuFParGetWord(parser);
+} else if (NuStrICmp(word, "wii") == 0) {
+    return 1;
+} else if (NuStrICmp(word, "xbox") == 0) {
+    return 1;
+}
+return 0;                                  /* reached from the "pc" arm and from the last test */
+```
+
+With `return 0;` inside the "pc" arm and a second `return 0;` at the end, the last test is
+converted. `Text_IsOtherPlatformWord` is exact this way. A `&&` or `||` of two tests in the last
+`if` has the same effect, because both tests jump to one block. `CanWearHatsInFreePlay` needs the
+opposite shape (one merged mask test that still branches) and stays open.
+
+## 11. Not explained
 
 - The exact form of the loop weight (4, 12, 16 per use for depths 1 to 3, plus half a use per loop) is
   measured, not derived; a use under an `if` inside a loop weighed 6.
 - The ordering key behind section 4 for compiler-derived offsets.
 - What breaks an exact priority tie (section 5).
-- U8 (an immediate replaced by a register known to hold the value) was not studied here.
+- The natural form of the empty hooks (section 7): visible to the caller, not inlined, not dropped,
+  `EAX` preserved.
+- The context effect on x87 operand order and the x87 pop order (section 9).
+- Instruction order (I4) and block placement (U13 to U15, U19, U21) were not studied.
