@@ -7728,7 +7728,8 @@ void Animate_SUPERBATTLEDROID(GAMEOBJECT *object) {
             object->anim_packet.requested_animation = ACTION_FALL;
         } else if (object->anim_packet.requested_animation != ACTION_FALL) {
             if ((object->player.pad->runtime_flags & GAMEPAD_AI_ATTACK) == 0 && object->player.pad->input_magnitude > 0.0f) {
-                if (object->player.pad->input_magnitude <=
+                f32 magnitude = object->player.pad->input_magnitude;
+                if (magnitude <=
                     ((f64)object->character_data->game_character->walk_speed + object->character_data->game_character->run_speed) * 0.5) {
                     if ((object->player.weapon_flags & 1) != 0 || object->player.weapon_scale > 0.0f) {
                         object->anim_packet.requested_animation = ACTION_WALK2;
@@ -7936,7 +7937,8 @@ void Animate_DROIDEKA(GAMEOBJECT *object) {
         if (UseFallAnim(object) || (object->player.character_context == CHARACTER_CONTEXT_NONE && object->ground_flags == 0)) {
             object->anim_packet.requested_animation = ACTION_FALL;
         } else if ((object->player.pad->runtime_flags & GAMEPAD_AI_ATTACK) == 0 && object->player.pad->input_magnitude > 0.0f) {
-            if (object->player.pad->input_magnitude <=
+            f32 magnitude = object->player.pad->input_magnitude;
+            if (magnitude <=
                 ((f64)object->character_data->game_character->tiptoe_speed + object->character_data->game_character->walk_speed) * 0.5) {
                 object->anim_packet.requested_animation = ACTION_TIPTOE;
             } else {
