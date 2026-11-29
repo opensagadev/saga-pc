@@ -79,14 +79,6 @@
 #include "nu2api/nucore/NuMainFilter.h"
 #include "nu2api/nucore/NuMainFilterGen.h"
 
-/* The animation load failure report. Its print is compiled out of the shipped build; what is left stores through a pointer to its own
- * local, which emits nothing but keeps every call. */
-extern "C" void PCAnimationLoadFailureNoOp(char *path, ...) {
-    i32 length;
-    i32 *out = &length;
-    *out = 0;
-}
-
 #include "nu2api/nucore/NuMotionAccumFilter.h"
 #include "nu2api/nucore/NuMotionAccumFilterGen.h"
 #include "nu2api/nucore/NuMotionFilter.h"
@@ -140,6 +132,14 @@ extern "C" void PCAnimationLoadFailureNoOp(char *path, ...) {
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+/* The animation load failure report. Its print is compiled out of the shipped build; what is left stores through a pointer to its own
+ * local, which emits nothing but keeps every call. */
+extern "C" void PCAnimationLoadFailureNoOp(char *path, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
 
 static f32 NuFdiv(f32 a, f32 b) {
     if (a == 0.0f || b == 0.0f) {

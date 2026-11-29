@@ -2719,7 +2719,7 @@ void AIScriptClearInterrupt(AISCRIPTPROCESS *processor, char *state_name) {
 }
 
 // One inline function: the compiler expands it at some sites and calls the standalone copy at others.
-__inline void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, u32 size) {
+void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, u32 size) {
     void *result = NULL;
 
     if (cursor != NULL && end != NULL) {
