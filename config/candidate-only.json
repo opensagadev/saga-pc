@@ -387,11 +387,6 @@
    "kind": "function"
   },
   {
-   "unit": "src/gameapi/gameliball.cpp",
-   "symbol": "_TerrDrawEdgeLines",
-   "kind": "function"
-  },
-  {
    "unit": "src/nu2api/VertexDeclarations.cpp",
    "symbol": "_PCVertexElementSet",
    "kind": "function"
