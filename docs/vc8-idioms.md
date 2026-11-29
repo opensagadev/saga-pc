@@ -894,6 +894,37 @@ variable (`Signals_Draw` reuses `distance` for the overshoot,
 in x, y, z order are one `NUVEC` (`Tag_DrawIcon_Batman` sums its locators
 into one vector).
 
+### I72: scratch registers rotate per temporary, so a shifted tail names an earlier value
+
+`EAX`/`ECX`/`EDX` permuted from one instruction to the end of the function: VC8
+gives each single-use temporary the next register of the cycle `EAX`, `ECX`,
+`EDX`, and gives values with two uses or two assignments the first free one
+without taking a turn (docs/vc8-register-allocation.md, section 3). The cause
+is the last value before the first differing instruction that is a temporary
+on one side and a variable on the other. `Arcade_CoinCollected`: the other
+player's index is a variable assigned in `if`/`else`, not a ternary.
+`SetDrawGoldBrick`: `DrawGoldBrick_Stage` is `static`, so the stage pointer
+loaded before its store is a temporary. Sample: 2.
+
+### I73: callee-saved registers follow reference counts and overlap
+
+`ESI`, `EDI`, `EBX`, `EBP` are handed out in that order to the variables with
+the most references (a use in a loop counts 4), ties to the first in the code;
+two variables share a register only if one is dead before the other is
+assigned (docs/vc8-register-allocation.md, section 2). `GizBuildItMul`:
+`amount` is read before the build-it pointer, so it overlaps the player
+pointer and the player moves to `EDI`. The emitted load order is the same
+either way. Sample: 1.
+
+### I74: base and index of an address follow the operands' identity
+
+`[eax+esi+N]` against `[esi+eax+N]` (U1) does not follow the written operand
+order. `p += f() + 1; use(p);` gives `[p + result]`, `use(p + f() + 1)` gives
+`[result + p]`; a pointer field read through a local copy of a parameter
+orders differently from one read through the parameter
+(docs/vc8-register-allocation.md, section 4). `GizAction_SetAIMessage`,
+`SecurityDoors_AddGizmos`. Sample: 2.
+
 ## Unexplained (no natural source change found)
 
 Patterns where only an unnatural change (dummy locals, reordered unrelated
@@ -901,12 +932,13 @@ declarations without effect, volatile) might help, or nothing did. These stay
 as recorded differences.
 
 - U1 SIB base/index order: retail `[ebx+eax]`, ours `[eax+ebx]` with the same
-  registers. `Customiser_FindPieceByName`.
+  registers. `Customiser_FindPieceByName`. Partly explained by I74.
 - U2 a copy-propagated equal value stored from a different register.
   `ResetStreaks`.
 - U3 register choice with identical instruction shape (sometimes a different
   encoding size, so short/near branches and alignment change). Declaration
-  order, statement order and permute.py did not move it (but see I41).
+  order, statement order and permute.py did not move it (but see I41). Explained
+  by I72 and I73 for the functions tried since (`Arcade_CoinCollected` closed).
   `TextureAnimationCrossReferencePrivate`, `NuTexAnimEnvCreate`,
   `Arcade_CoinCollected`, `antinodeEditor_UpdateAntiNodesOnPlatforms`,
   `NuPadRecordSave`.

@@ -138,7 +138,7 @@ static void StatusMiniKitRotateZ(NUMTX *m, i32 a) {
 }
 
 extern "C" {
-    i32 DrawGoldBrick_Stage = 0;
+    static i32 DrawGoldBrick_Stage = 0;
     i32 DrawGoldBrick_Phase = 0;
 
     void SetDrawGoldBrick(STATUSPACKET_s *packet, i32 unused) {
