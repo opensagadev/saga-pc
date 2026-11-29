@@ -263,7 +263,8 @@ extern "C" i32 SecurityDoors_GetMaxGizmos(WORLDINFO *world) {
     return world != NULL ? world->current_level->max_securitydoors : 0;
 }
 
-extern "C" void SecurityDoors_AddGizmos(GIZMOSYS *system, i32 type_id, WORLDINFO *world, void *unused) {
+extern "C" void SecurityDoors_AddGizmos(GIZMOSYS *system, i32 type_id, WORLDINFO *world_ptr, void *unused) {
+    WORLDINFO *world = world_ptr;
     i32 index;
     for (index = 0; index < world->security_door_count; ++index) {
         if (NuStrLen(world->security_doors[index].name) != 0) {

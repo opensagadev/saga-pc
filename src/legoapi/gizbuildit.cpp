@@ -542,9 +542,9 @@ extern "C" {
         if ((player->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && Player_HasFastBuild(player)) {
             return 3.0f;
         }
-        buildit = player->player.buildit;
-        completed = buildit->built_object_count - player->player.big_jump_animation;
         amount = player->player.big_jump_animation;
+        buildit = player->player.buildit;
+        completed = buildit->built_object_count - amount;
         total = buildit->anim_object_count;
         if (completed + amount >= (total + completed) / 2) {
             amount = total - completed - amount;
