@@ -362,6 +362,26 @@ reproduced it. `CutScenes_BGLoadManager` stays open.
   like an ordering by an internal number, not by anything in the expression. `DrawBarMeter`,
   `GenLinearPoints` and `TransformGameMessages` differ from retail only there and stay open.
 
+A second round of micro-tests on `p->field += G` (a global `G`, the shape of the 24 functions whose
+only difference is one swapped `fld` / `fadd` pair) narrows the unexplained part:
+
+- The written form never matters: `p->a += G`, `p->a = p->a + G`, `p->a = G + p->a`, a named local
+  for either side, an inline function or a macro all give the same pair.
+- Alone in a function the global is loaded first (`fld G / fadd [eax+12]`), except for the field at
+  offset 0, which is loaded first itself.
+- In a run of such statements on one global only the first loads the global first; the later ones
+  load the field first. With two globals or the offset-0 field in the run the choice alternates by
+  position, not by which global is used.
+- Statements elsewhere in the function change the pair, before it and after it. Two forms that emit
+  the same instructions can leave a different pair later on: `p->i = p->j; p->i++;` against
+  `p->i = p->j + 1;`, and `p->k = p->i = p->j;` against the two assignments written apart. Repeating
+  an expression against naming it in a local never changed it.
+
+So a lone swapped pair is not a statement about that expression. It says that the original function
+had a different statement structure somewhere, in a form that leaves no other trace. `ForcedBackCode`
+shows it: the micro-test gives retail's `fld FRAMETIME` when the float store before the statement is
+removed and ours when it is there, and retail has both.
+
 What to try on a U9 difference: count how often the field expression occurs in the function (a
 local read once in retail where we read the field twice, or the reverse); for two operands of the
 same kind swap them; parentheses (I31) for longer expressions.
