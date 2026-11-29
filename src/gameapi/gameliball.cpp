@@ -1992,7 +1992,7 @@ extern "C" {
         return 1;
     }
 
-    volatile i32 debris_control_stack_lock = 0;
+    static volatile i32 debris_control_stack_lock = 0;
 
     void DebrisGetControlStackLock(void) {
         while (debris_control_stack_lock != 0) {

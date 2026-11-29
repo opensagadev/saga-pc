@@ -422,7 +422,6 @@ extern "C" {
     void DebrisReflectionOrientation(i32, i16, i16, f32, f32);
     void DebrisSetTrigger(i32, i32, i32, f32);
     void edgraCalculatePage(i8, i32);
-    extern volatile i32 debris_control_stack_lock;
     i32 SolveQuadratic(f32, f32, f32, f32 *, f32 *);
     void DebrisGetControlStackLock(void);
     void DebrisReleaseControlStackLock(void);
