@@ -17458,11 +17458,10 @@ void OcclusionManager::EndFrame() {
 
 void OcclusionManager::BeginFrame() {
     if (initialized && enabled) {
-        OccluderSet *previous = current_set;
-        current_set = building_set;
-        building_set = previous;
-        building_set->count = 0;
-        building_set->queries_prepared = false;
+        OccluderSet *previous = building_set;
+        building_set = current_set;
+        current_set = previous;
+        building_set->Clear();
         occluded_count = 0;
         query_count = 0;
     }
