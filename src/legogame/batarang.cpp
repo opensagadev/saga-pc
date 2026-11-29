@@ -80,7 +80,7 @@ static i16 BatarangASin(f32 sin) {
     range_sign = MAX(MIN((abs - 0.70710677f) * 3.40282e+38f, 1.0f), -1.0f);
 
     value_sign = MIN(sin * 3.40282e+38f, 1.0f);
-    value_sign = MAX(value_sign, -1.0f);
+    value_sign = -1.0f < value_sign ? value_sign : -1.0f;
 
     octant = range_sign * value_sign + value_sign;
 
