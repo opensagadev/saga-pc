@@ -699,22 +699,21 @@ extern "C" void UpdatePushBlocks(void *world_ptr, void *, f32) {
                 PushSeekComplete(p, p->snap_index);
             } else {
                 for (i32 j = 1; j < static_cast<i32>(p->animation_positions); ++j) {
-                    NUVEC *target = &p->snap_positions[j];
                     NUVEC *position = p->position;
-                    f32 x = target->x - position->x;
-                    f32 y = target->y - position->y;
-                    f32 z = target->z - position->z;
+                    f32 x = p->snap_positions[j].x - position->x;
+                    f32 y = p->snap_positions[j].y - position->y;
+                    f32 z = p->snap_positions[j].z - position->z;
                     f32 y_squared = y * y;
 
                     if (!(static_cast<f64>(x) * x + y_squared + static_cast<f64>(z) * z <
                           static_cast<f64>(p->snap_distance) * p->snap_distance)) {
                         continue;
                     }
-                    if (SnapPosTaken(world, p, target, index) != 0) {
+                    if (SnapPosTaken(world, p, &p->snap_positions[j], index) != 0) {
                         continue;
                     }
                     target_seen = 1;
-                    if ((p->packed_state_flags & 0x10000000u) != 0 || OtherBlockInRange(world, p, target, index) != 0) {
+                    if ((p->packed_state_flags & 0x10000000u) != 0 || OtherBlockInRange(world, p, &p->snap_positions[j], index) != 0) {
                         continue;
                     }
                     p->packed_state_flags |= 0x200u;

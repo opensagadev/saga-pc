@@ -1146,7 +1146,6 @@ void MovePlayer(GAMEOBJECT *object) {
     i32 menu_id;
     i32 index;
     i32 waggle;
-    u32 buttons;
     f32 x;
     f32 z;
     f32 magnitude;
@@ -1198,10 +1197,9 @@ void MovePlayer(GAMEOBJECT *object) {
                 } else if (object->player.pad == ViewCamGetGamePad()) {
                     pad->input_magnitude = 0.0f;
                 } else {
-                    buttons = pad->buttons_held;
-                    if ((buttons & (GAMEPAD_DUP | GAMEPAD_DDOWN | GAMEPAD_DLEFT | GAMEPAD_DRIGHT)) != 0) {
-                        x = (buttons & GAMEPAD_DLEFT) != 0 ? -127.5f : (buttons & GAMEPAD_DRIGHT) != 0 ? 127.5f : 0.0f;
-                        z = (buttons & GAMEPAD_DDOWN) != 0 ? -127.5f : (buttons & GAMEPAD_DUP) != 0 ? 127.5f : 0.0f;
+                    if ((pad->buttons_held & (GAMEPAD_DUP | GAMEPAD_DDOWN | GAMEPAD_DLEFT | GAMEPAD_DRIGHT)) != 0) {
+                        x = (pad->buttons_held & GAMEPAD_DLEFT) != 0 ? -127.5f : (pad->buttons_held & GAMEPAD_DRIGHT) != 0 ? 127.5f : 0.0f;
+                        z = (pad->buttons_held & GAMEPAD_DDOWN) != 0 ? -127.5f : (pad->buttons_held & GAMEPAD_DUP) != 0 ? 127.5f : 0.0f;
                         if (x != 0.0f || z != 0.0f) {
                             pad->input_mode = 1;
                         }

@@ -357,9 +357,9 @@ void DeathStarEscapeB_Draw(WORLDINFO *world) {
 void DeathStarEscapeA_Update(WORLDINFO *world) {
     if (GameCam->sock == 2) {
         NUVEC position;
-        position.x = (f32)((f64)qrand() * PlayerRandomScale * 2.0 + 36.5);
+        position.x = (f32)(qrand() * (1.0f / 65535.0f) * 2.0 + 36.5);
         position.y = -5.5f;
-        position.z = (f32)((f64)qrand() * PlayerRandomScale * 2.0 + 8.5);
+        position.z = (f32)(qrand() * (1.0f / 65535.0f) * 2.0 + 8.5);
         LevChatterSfx("Dianoga_Groan", &position);
     }
 }
@@ -390,9 +390,9 @@ void DeathStarEscapeC_Update(WORLDINFO *world) {
 
 void DeathStarEscapeD_Update(WORLDINFO *world) {
     NUVEC position;
-    position.x = (f32)((f64)qrand() * PlayerRandomScale * 4.0 + 32.5);
+    position.x = (f32)(qrand() * (1.0f / 65535.0f) * 4.0 + 32.5);
     position.y = -5.5f;
-    position.z = (f32)((f64)qrand() * PlayerRandomScale * 4.0 + 12.5);
+    position.z = (f32)(qrand() * (1.0f / 65535.0f) * 4.0 + 12.5);
     LevChatterSfx("Dianoga_Groan", &position);
 }
 

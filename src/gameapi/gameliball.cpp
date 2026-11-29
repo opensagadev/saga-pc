@@ -12131,20 +12131,6 @@ extern "C" {
         }
     }
 
-    /* Debug lines between the a..b and c..d edges of a platform shape, at both edge ends (a == b fans from one corner). */
-    static __forceinline void TerrDrawEdgeLines(const NUVEC4 *points, i16 index, i32 a, i32 b, i32 c, i32 d, i32 colour) {
-        i32 i;
-        for (i = 0; i <= 1; ++i) {
-            f32 t = (f32)i;
-            const NUVEC *origin = &CurrentTerrain->groups[index].origin;
-            NuRndrLine3dDbg(
-                origin->x + points[a].x + (points[b].x - points[a].x) * t, origin->y + points[a].y + (points[b].y - points[a].y) * t,
-                origin->z + points[a].z + (points[b].z - points[a].z) * t, origin->x + points[c].x + (points[d].x - points[c].x) * t,
-                origin->y + points[c].y + (points[d].y - points[c].y) * t, origin->z + points[c].z + (points[d].z - points[c].z) * t,
-                colour);
-        }
-    }
-
     void TerrDrawPlat(TERRAIN_POLYGON_INFO *terrain, i16 index) {
         TERRAIN_PLATFORM *platform;
         i32 i;
@@ -12156,13 +12142,12 @@ extern "C" {
         i8 blue = (i8)(index & 0xf0);
         i8 green = (i8)(index << 4);
 
-        platform = &CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index];
-        if (platform->instance_flags != NULL) {
-            if (platform->flags & TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED) {
-                if (!(*platform->instance_flags & 2)) {
+        if (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags != NULL) {
+            if (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].flags & TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED) {
+                if (!(*CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags & 2)) {
                     return;
                 }
-            } else if (!(*platform->instance_flags & 1)) {
+            } else if (!(*CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags & 1)) {
                 return;
             }
         }
@@ -12193,32 +12178,55 @@ extern "C" {
         }
 
         if (terrain->normals[1].y > 65535.0) {
-            TerrDrawEdgeLines(points, index, 0, 0, 1, 2, colour);
-            TerrDrawEdgeLines(points, index, 1, 1, 0, 2, colour);
+            for (i = 0; i <= 1; ++i) {
+                t = (f32)i;
+                NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x, CurrentTerrain->groups[index].origin.y + points[0].y, CurrentTerrain->groups[index].origin.z + points[0].z,
+                                CurrentTerrain->groups[index].origin.x + points[1].x + (points[2].x - points[1].x) * t,
+                                CurrentTerrain->groups[index].origin.y + points[1].y + (points[2].y - points[1].y) * t,
+                                CurrentTerrain->groups[index].origin.z + points[1].z + (points[2].z - points[1].z) * t, colour);
+            }
+            for (i = 0; i <= 1; ++i) {
+                t = (f32)i;
+                NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[1].x, CurrentTerrain->groups[index].origin.y + points[1].y, CurrentTerrain->groups[index].origin.z + points[1].z,
+                                CurrentTerrain->groups[index].origin.x + points[0].x + (points[2].x - points[0].x) * t,
+                                CurrentTerrain->groups[index].origin.y + points[0].y + (points[2].y - points[0].y) * t,
+                                CurrentTerrain->groups[index].origin.z + points[0].z + (points[2].z - points[0].z) * t, colour);
+            }
         } else {
-            TerrDrawEdgeLines(points, index, 0, 1, 2, 3, colour);
-            TerrDrawEdgeLines(points, index, 0, 2, 1, 3, colour);
+            for (i = 0; i <= 1; ++i) {
+                t = (f32)i;
+                NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x + (points[1].x - points[0].x) * t,
+                                CurrentTerrain->groups[index].origin.y + points[0].y + (points[1].y - points[0].y) * t,
+                                CurrentTerrain->groups[index].origin.z + points[0].z + (points[1].z - points[0].z) * t,
+                                CurrentTerrain->groups[index].origin.x + points[2].x + (points[3].x - points[2].x) * t,
+                                CurrentTerrain->groups[index].origin.y + points[2].y + (points[3].y - points[2].y) * t,
+                                CurrentTerrain->groups[index].origin.z + points[2].z + (points[3].z - points[2].z) * t, colour);
+            }
+            for (i = 0; i <= 1; ++i) {
+                t = (f32)i;
+                NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x + (points[2].x - points[0].x) * t,
+                                CurrentTerrain->groups[index].origin.y + points[0].y + (points[2].y - points[0].y) * t,
+                                CurrentTerrain->groups[index].origin.z + points[0].z + (points[2].z - points[0].z) * t,
+                                CurrentTerrain->groups[index].origin.x + points[1].x + (points[3].x - points[1].x) * t,
+                                CurrentTerrain->groups[index].origin.y + points[1].y + (points[3].y - points[1].y) * t,
+                                CurrentTerrain->groups[index].origin.z + points[1].z + (points[3].z - points[1].z) * t, colour);
+            }
         }
-        origin = &CurrentTerrain->groups[index].origin;
-        NuRndrLine3dDbg(origin->x + points[0].x, origin->y + points[0].y, origin->z + points[0].z, origin->x + points[0].x + normal->x,
-                        origin->y + points[0].y + normal->y, origin->z + points[0].z + normal->z, (green << 8) + blue);
+        NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x, CurrentTerrain->groups[index].origin.y + points[0].y, CurrentTerrain->groups[index].origin.z + points[0].z, CurrentTerrain->groups[index].origin.x + points[0].x + normal->x,
+                        CurrentTerrain->groups[index].origin.y + points[0].y + normal->y, CurrentTerrain->groups[index].origin.z + points[0].z + normal->z, (green << 8) + blue);
     }
 
     void TerrDrawPlatCol(TERRAIN_POLYGON_INFO *terrain, i16 index, i32 colour) {
-        TERRAIN_PLATFORM *platform;
-        NUVEC4 points[4];
-        NUVEC4 normals[2];
-        const NUVEC *origin;
+        NUVEC4 points[6];
         i32 i;
         f32 t;
 
-        platform = &CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index];
-        if (platform->instance_flags != NULL) {
-            if (platform->flags & TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED) {
-                if ((*platform->instance_flags & 2) == 0) {
+        if (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags != NULL) {
+            if (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].flags & TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED) {
+                if ((*CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags & 2) == 0) {
                     return;
                 }
-            } else if ((*platform->instance_flags & 1) == 0) {
+            } else if ((*CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags & 1) == 0) {
                 return;
             }
         }
@@ -12229,10 +12237,10 @@ extern "C" {
             points[i].z = terrain->vertices[i].z;
             points[i].w = 0.0f;
         }
-        normals[0].x = terrain->normals[0].x * (f64)0.4f;
-        normals[0].y = terrain->normals[0].y * (f64)0.4f;
-        normals[0].z = terrain->normals[0].z * (f64)0.4f;
-        normals[0].w = 0.0f;
+        points[4].x = terrain->normals[0].x * (f64)0.4f;
+        points[4].y = terrain->normals[0].y * (f64)0.4f;
+        points[4].z = terrain->normals[0].z * (f64)0.4f;
+        points[4].w = 0.0f;
 
         if (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].flags & TERRAIN_PLATFORM_FLAG_ROTATING) {
             NuVec4MtxTransformVU0(&points[0], &points[0],
@@ -12241,13 +12249,25 @@ extern "C" {
                                   (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].scene_object));
             NuVec4MtxTransformVU0(&points[2], &points[2],
                                   (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].scene_object));
-            NuVec4MtxTransformVU0(&normals[0], &normals[0],
+            NuVec4MtxTransformVU0(&points[4], &points[4],
                                   (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].scene_object));
         }
 
         if (terrain->normals[1].y > 65535.0) {
-            TerrDrawEdgeLines(points, index, 0, 0, 1, 2, colour);
-            TerrDrawEdgeLines(points, index, 1, 1, 0, 2, colour);
+            for (i = 0; i <= 1; ++i) {
+                t = (f32)i;
+                NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x, CurrentTerrain->groups[index].origin.y + points[0].y, CurrentTerrain->groups[index].origin.z + points[0].z,
+                                CurrentTerrain->groups[index].origin.x + points[1].x + (points[2].x - points[1].x) * t,
+                                CurrentTerrain->groups[index].origin.y + points[1].y + (points[2].y - points[1].y) * t,
+                                CurrentTerrain->groups[index].origin.z + points[1].z + (points[2].z - points[1].z) * t, colour);
+            }
+            for (i = 0; i <= 1; ++i) {
+                t = (f32)i;
+                NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[1].x, CurrentTerrain->groups[index].origin.y + points[1].y, CurrentTerrain->groups[index].origin.z + points[1].z,
+                                CurrentTerrain->groups[index].origin.x + points[0].x + (points[2].x - points[0].x) * t,
+                                CurrentTerrain->groups[index].origin.y + points[0].y + (points[2].y - points[0].y) * t,
+                                CurrentTerrain->groups[index].origin.z + points[0].z + (points[2].z - points[0].z) * t, colour);
+            }
         } else {
             points[3].x = terrain->vertices[3].x;
             points[3].y = terrain->vertices[3].y;
@@ -12255,22 +12275,36 @@ extern "C" {
             points[3].w = 0.0f;
             NuVec4MtxTransformVU0(&points[3], &points[3],
                                   (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].scene_object));
-            normals[1].x = terrain->normals[1].x * (f64)0.4f;
-            normals[1].y = terrain->normals[1].y * (f64)0.4f;
-            normals[1].z = terrain->normals[1].z * (f64)0.4f;
-            normals[1].w = 0.0f;
-            NuVec4MtxTransformVU0(&normals[0], &normals[0],
+            points[5].x = terrain->normals[1].x * (f64)0.4f;
+            points[5].y = terrain->normals[1].y * (f64)0.4f;
+            points[5].z = terrain->normals[1].z * (f64)0.4f;
+            points[5].w = 0.0f;
+            NuVec4MtxTransformVU0(&points[4], &points[4],
                                   (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].scene_object));
-            TerrDrawEdgeLines(points, index, 0, 1, 2, 3, colour);
-            TerrDrawEdgeLines(points, index, 0, 2, 1, 3, colour);
-            origin = &CurrentTerrain->groups[index].origin;
-            NuRndrLine3dDbg(origin->x + points[3].x, origin->y + points[3].y, origin->z + points[3].z,
-                            origin->x + points[3].x + normals[1].x, origin->y + points[3].y + normals[1].y,
-                            origin->z + points[3].z + normals[1].z, 0xff);
+            for (i = 0; i <= 1; ++i) {
+                t = (f32)i;
+                NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x + (points[1].x - points[0].x) * t,
+                                CurrentTerrain->groups[index].origin.y + points[0].y + (points[1].y - points[0].y) * t,
+                                CurrentTerrain->groups[index].origin.z + points[0].z + (points[1].z - points[0].z) * t,
+                                CurrentTerrain->groups[index].origin.x + points[2].x + (points[3].x - points[2].x) * t,
+                                CurrentTerrain->groups[index].origin.y + points[2].y + (points[3].y - points[2].y) * t,
+                                CurrentTerrain->groups[index].origin.z + points[2].z + (points[3].z - points[2].z) * t, colour);
+            }
+            for (i = 0; i <= 1; ++i) {
+                t = (f32)i;
+                NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x + (points[2].x - points[0].x) * t,
+                                CurrentTerrain->groups[index].origin.y + points[0].y + (points[2].y - points[0].y) * t,
+                                CurrentTerrain->groups[index].origin.z + points[0].z + (points[2].z - points[0].z) * t,
+                                CurrentTerrain->groups[index].origin.x + points[1].x + (points[3].x - points[1].x) * t,
+                                CurrentTerrain->groups[index].origin.y + points[1].y + (points[3].y - points[1].y) * t,
+                                CurrentTerrain->groups[index].origin.z + points[1].z + (points[3].z - points[1].z) * t, colour);
+            }
+            NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[3].x, CurrentTerrain->groups[index].origin.y + points[3].y, CurrentTerrain->groups[index].origin.z + points[3].z,
+                            CurrentTerrain->groups[index].origin.x + points[3].x + points[5].x, CurrentTerrain->groups[index].origin.y + points[3].y + points[5].y,
+                            CurrentTerrain->groups[index].origin.z + points[3].z + points[5].z, 0xff);
         }
-        origin = &CurrentTerrain->groups[index].origin;
-        NuRndrLine3dDbg(origin->x + points[0].x, origin->y + points[0].y, origin->z + points[0].z, origin->x + points[0].x + normals[0].x,
-                        origin->y + points[0].y + normals[0].y, origin->z + points[0].z + normals[0].z, 0xff);
+        NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x, CurrentTerrain->groups[index].origin.y + points[0].y, CurrentTerrain->groups[index].origin.z + points[0].z, CurrentTerrain->groups[index].origin.x + points[0].x + points[4].x,
+                        CurrentTerrain->groups[index].origin.y + points[0].y + points[4].y, CurrentTerrain->groups[index].origin.z + points[0].z + points[4].z, 0xff);
     }
 
     TERRAIN_POLYGON_INFO *ScaleTerrain = 0;
@@ -18104,7 +18138,6 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
         scan_radius = ((min_x - max_x) * (min_x - max_x) + (min_y - max_y) * (min_y - max_y) + (min_z - max_z) * (min_z - max_z)) + 0.05f;
     }
     while (subset[0] > 0) {
-        const i32 count = subset[0];
         const i32 group_index = subset[1];
         TERRAIN_SCAN_WORD *shapes = reinterpret_cast<TERRAIN_SCAN_WORD *>(subset) + 1;
         TERRAIN_GROUP *group = &CurrentTerrain->groups[group_index];
@@ -18146,7 +18179,7 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
             if ((platform->flags & TERRAIN_PLATFORM_FLAG_ROTATING) == 0) {
                 if ((local_max_x >= group->bounds_min.x && local_max_y >= group->bounds_min.y && local_max_z >= group->bounds_min.z &&
                      group->bounds_max.x >= local_min_x && group->bounds_max.y > local_min_y && group->bounds_max.z > local_min_z)) {
-                    for (i32 remaining = count; remaining > 0; --remaining, ++shapes) {
+                    for (i32 remaining = subset[0]; remaining > 0; --remaining, ++shapes) {
                         TERRAIN_POLYGON_INFO *shape = shapes->shape;
                         if ((local_max_x >= shape->min_x && shape->max_x > local_min_x && local_max_z >= shape->min_z &&
                              shape->max_z > local_min_z && local_max_y >= shape->min_y && shape->max_y > local_min_y) &&
@@ -18163,14 +18196,15 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
                         shape_count = 0;
                     }
                 } else {
-                    shapes += count;
+                    shapes += subset[0];
                 }
             } else {
                 const f64 dy = ((min_y + max_y) * 0.5 - group->origin.y) * TerI->inverse_object_scale;
                 const f64 dx = (min_x + max_x) * 0.5 - group->origin.x;
                 const f64 dz = (min_z + max_z) * 0.5 - group->origin.z;
-                if ((dx * dx + dy * dy + dz * dz) < (group->radius + scan_radius) * (group->radius + scan_radius)) {
-                    for (i32 remaining = count; remaining > 0; --remaining, ++shapes) {
+                const f32 distance_sq = dx * dx + dy * dy + dz * dz;
+                if (distance_sq < (group->radius + scan_radius) * (group->radius + scan_radius)) {
+                    for (i32 remaining = subset[0]; remaining > 0; --remaining, ++shapes) {
                         TERRAIN_POLYGON_INFO *shape = shapes->shape;
                         if (cursor < limit && TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask) &&
                             ((shape->vertices[0].x > local_min_x || shape->vertices[1].x > local_min_x ||
@@ -18193,7 +18227,7 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
                         shape_count = 0;
                     }
                 } else {
-                    shapes += count;
+                    shapes += subset[0];
                 }
             }
         } else if ((max_x >= group->bounds_min.x && max_y >= group->bounds_min.y && max_z >= group->bounds_min.z &&
@@ -18204,7 +18238,7 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
             local_min_y = min_y - group->origin.y;
             local_max_z = max_z - group->origin.z;
             local_min_z = min_z - group->origin.z;
-            for (i32 remaining = count; remaining > 0; --remaining, ++shapes) {
+            for (i32 remaining = subset[0]; remaining > 0; --remaining, ++shapes) {
                 TERRAIN_POLYGON_INFO *shape = shapes->shape;
                 if ((local_max_x >= shape->min_x && shape->max_x > local_min_x && local_max_z >= shape->min_z &&
                      shape->max_z > local_min_z && local_max_y >= shape->min_y && shape->max_y > local_min_y) &&
@@ -18222,7 +18256,7 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
             }
         } else {
             // Skips one extra word after a rejected static group.
-            shapes += count + 1;
+            shapes += subset[0] + 1;
         }
         subset = reinterpret_cast<i16 *>(shapes);
     }

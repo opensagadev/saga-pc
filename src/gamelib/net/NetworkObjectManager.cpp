@@ -1064,8 +1064,7 @@ void NetworkObjectManager::NotifyCreateObject(void *object, EdClass *object_clas
 }
 
 void NetworkObjectManager::Init() {
-    guid_peers[0] = NULL;
-    guid_peers[1] = NULL;
+    memset(guid_peers, 0, sizeof(guid_peers));
     memset(objects, 0, sizeof(objects));
     memset(local_objects, 0, sizeof(local_objects));
     theTTNetwork.AddListener(this, 3, "NOS");

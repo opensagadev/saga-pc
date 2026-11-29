@@ -2258,20 +2258,21 @@ extern "C" {
                     EdFileWriteChar((u8)part_types[index].effect_pages[variant]);
                 }
                 for (variant = 0; variant < 8; ++variant) {
-                    i16 effect_id = part_types[index].effect_ids[variant];
                     nuhspecial_s special;
-                    if (effect_id == -1) {
-                        EdFileWrite(empty_name, 16);
-                    } else if (effect_id == 9999) {
-                        EdFileWrite(PartNullInstanceName, 16);
-                    } else if (effect_id == 9998) {
-                        EdFileWrite(part_types[index].object_names[variant], 16);
-                    } else if (part_types[index].effect_pages[variant] == 0) {
-                        NuGScnGetSpecial(&special, edbits_base_scene, effect_id);
-                        EdFileWrite(NuSpecialGetName(&special), 16);
-                    } else if (part_types[index].effect_pages[variant] == 1) {
-                        NuGScnGetSpecial(&special, edbits_things_scene, effect_id);
-                        EdFileWrite(NuSpecialGetName(&special), 16);
+                    if (part_types[index].effect_ids[variant] != -1) {
+                        if (part_types[index].effect_ids[variant] == 9999) {
+                            EdFileWrite(PartNullInstanceName, 16);
+                        } else if (part_types[index].effect_ids[variant] == 9998) {
+                            EdFileWrite(part_types[index].object_names[variant], 16);
+                        } else if (part_types[index].effect_pages[variant] == 0) {
+                            NuGScnGetSpecial(&special, edbits_base_scene, part_types[index].effect_ids[variant]);
+                            EdFileWrite(NuSpecialGetName(&special), 16);
+                        } else if (part_types[index].effect_pages[variant] == 1) {
+                            NuGScnGetSpecial(&special, edbits_things_scene, part_types[index].effect_ids[variant]);
+                            EdFileWrite(NuSpecialGetName(&special), 16);
+                        } else {
+                            EdFileWrite(empty_name, 16);
+                        }
                     } else {
                         EdFileWrite(empty_name, 16);
                     }

@@ -194,7 +194,7 @@ void Tag_NewTransfer(GAMEOBJECT *source, GAMEOBJECT *target) {
         TagTransfers[target->player_index].elapsed = 0.0f;
         for (particle = 0; particle < 3; ++particle) {
             height = TagTransfers[target->player_index].height_fraction[particle] =
-                (f32)((f64)qrand() * PlayerRandomScale * (f64)0.4f + (f64)0.4f);
+                (f32)(qrand() * (1.0f / 65535.0f) * 0.4f + 0.4f);
             previous = &TagTransfers[target->player_index].previous[particle];
             TagGetPoint(source, previous, height);
         }
@@ -278,7 +278,7 @@ f32 BUCK_RIDERJUMPCLEARANCE = 1.0f;
 
 void Buck_StartRiderJump(GAMEOBJECT *rider, GAMEOBJECT *mount) {
     u16 angle = (u16)qrand();
-    f32 speed = (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) * (f64)0.09f + (f64)0.01f);
+    f32 speed = (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.09f + 0.01f);
     f32 clearance;
     PLAYERCHARACTERCONFIG *character;
     rider->velocity.x = NuTrigTable[angle >> 1] * speed;

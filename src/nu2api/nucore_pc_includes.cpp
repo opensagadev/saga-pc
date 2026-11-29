@@ -258,6 +258,7 @@ extern "C" {
     }
 
     NULSTHDR *bgproc_procinfo_pool = 0;
+    static BGPROCINFO *bgproc_active = 0;
 
     BGPROCINFO *bgGetProcActive(void) {
         if (bgproc_active != NULL) {

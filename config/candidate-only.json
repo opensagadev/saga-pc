@@ -387,8 +387,13 @@
    "kind": "function"
   },
   {
-   "unit": "src/gameapi/gameliball.cpp",
-   "symbol": "_TerrDrawEdgeLines",
+   "unit": "src/nu2api/nu3d_pc_includes.cpp",
+   "symbol": "_PCGraphicsSetTextureFilter",
+   "kind": "function"
+  },
+  {
+   "unit": "src/nu2api/nu3d_pc_includes.cpp",
+   "symbol": "_PCGraphicsSetTextureAddress",
    "kind": "function"
   },
   {

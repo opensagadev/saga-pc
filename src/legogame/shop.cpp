@@ -1700,7 +1700,6 @@ void DrawSubItems(void) {
     i32 area;
     i32 episode;
     u16 rotation;
-    i32 angle;
     nuhspecial_s *blank;
     nuhspecial_s *film;
     LEVELDATA *level;
@@ -1795,12 +1794,15 @@ void DrawSubItems(void) {
                         rotation = (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25 * 65536.0);
                     }
                 }
-                angle = shelfang + (item->unlocked == 1 ? rotation : 0);
+                if (item->unlocked != 1) {
+                    rotation = 0;
+                }
+                rotation += shelfang;
                 if (items[shelf_ids[slot]].unlocked == 1) {
-                    DrawItem(&TopShelf[0].special, &positions[slot], scale, 1.0f, ypush, 0, angle, 0);
+                    DrawItem(&TopShelf[0].special, &positions[slot], scale, 1.0f, ypush, 0, rotation, 0);
                 } else {
-                    DrawItem(&infoblank, &positions[slot], scale, 1.0f, ypush, 0, angle, 0);
-                    DrawItem(&TopShelf[3].special, &positions[slot], scale, 1.0f, ypush, 0, angle, 0);
+                    DrawItem(&infoblank, &positions[slot], scale, 1.0f, ypush, 0, rotation, 0);
+                    DrawItem(&TopShelf[3].special, &positions[slot], scale, 1.0f, ypush, 0, rotation, 0);
                 }
                 break;
             case SHOP_SHELF_CHARACTERS:
@@ -1813,8 +1815,8 @@ void DrawSubItems(void) {
                 if (item->unlocked != 1) {
                     rotation = 0;
                 }
-                angle = shelfang + rotation;
-                Shop_DrawCharacter(&items[shelf_ids[slot]], &positions[slot], scale, ypush, 0, angle, 0);
+                rotation += shelfang;
+                Shop_DrawCharacter(&items[shelf_ids[slot]], &positions[slot], scale, ypush, 0, rotation, 0);
                 break;
             case SHOP_SHELF_EXTRAS:
                 if (item->unlocked == 1) {
@@ -1827,19 +1829,25 @@ void DrawSubItems(void) {
                     } else {
                         rotation = (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25 * 65536.0);
                     }
-                    angle = shelfang + (item->unlocked == 1 ? rotation : 0);
-                    DrawItem(&toolblank, &positions[slot], scale, 1.0f, ypush, 0, angle, 0);
-                    Shop_DrawItem(&items[shelf_ids[slot]], &positions[slot], scale, 1.0f, 1, ypush, 0, angle, 0);
+                    if (item->unlocked != 1) {
+                        rotation = 0;
+                    }
+                    rotation += shelfang;
+                    DrawItem(&toolblank, &positions[slot], scale, 1.0f, ypush, 0, rotation, 0);
+                    Shop_DrawItem(&items[shelf_ids[slot]], &positions[slot], scale, 1.0f, 1, ypush, 0, rotation, 0);
                 } else {
-                    angle = shelfang + (item->unlocked == 1 ? rotation : 0);
-                    DrawItem(&toolblank, &positions[slot], scale, 1.0f, ypush, 0, angle, 0);
+                    if (item->unlocked != 1) {
+                        rotation = 0;
+                    }
+                    rotation += shelfang;
+                    DrawItem(&toolblank, &positions[slot], scale, 1.0f, ypush, 0, rotation, 0);
                     item = &items[shelf_ids[slot]];
                     id = item->item_id;
                     if ((save->extra_purchased_bits[id / 32] & (1u << (id & 31))) != 0 || id < 8 || ExtrasCheats[id].area_index == -1 ||
                         Game.area_save[ExtrasCheats[id].area_index].red_brick_collected != 0) {
-                        Shop_DrawItem(item, &positions[slot], scale, 1.0f, 1, ypush, 0, angle, 0);
+                        Shop_DrawItem(item, &positions[slot], scale, 1.0f, 1, ypush, 0, rotation, 0);
                     } else if (NuSpecialExistsFn(&extrasils[shelf_ids[slot]]) != 0) {
-                        DrawItem(&extrasils[shelf_ids[slot]], &positions[slot], scale, 1.0f, ypush, 0, angle, 0);
+                        DrawItem(&extrasils[shelf_ids[slot]], &positions[slot], scale, 1.0f, ypush, 0, rotation, 0);
                     }
                 }
                 break;
@@ -1857,8 +1865,11 @@ void DrawSubItems(void) {
                     rotation =
                         (u16)(rotation + (u16)(items[shelf_ids[slot]].item_id * 0x1249) + (i32)((u32)ShopBrickRotationDegrees << 16) / 360);
                 }
-                angle = shelfang + (item->unlocked == 1 ? rotation : 0);
-                Shop_DrawBrick(&items[shelf_ids[slot]], &positions[slot], scale, ypush, 0, angle, 0);
+                if (item->unlocked != 1) {
+                    rotation = 0;
+                }
+                rotation += shelfang;
+                Shop_DrawBrick(&items[shelf_ids[slot]], &positions[slot], scale, ypush, 0, rotation, 0);
                 break;
             case SHOP_SHELF_CUTSCENES:
                 blank = &cutblank;
@@ -1883,9 +1894,12 @@ void DrawSubItems(void) {
                     rotation = (u16)(id * 0x1555 - (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25 * -65536.0));
                     film = &cutfilm_unlocked;
                 }
-                angle = shelfang + (item->unlocked == 1 ? rotation : 0);
-                DrawItem(blank, &positions[slot], scale, 1.0f, ypush, 0, angle, 0);
-                DrawItem(film, &positions[slot], scale, 1.0f, ypush, 0, angle, 0);
+                if (item->unlocked != 1) {
+                    rotation = 0;
+                }
+                rotation += shelfang;
+                DrawItem(blank, &positions[slot], scale, 1.0f, ypush, 0, rotation, 0);
+                DrawItem(film, &positions[slot], scale, 1.0f, ypush, 0, rotation, 0);
                 break;
         }
     }

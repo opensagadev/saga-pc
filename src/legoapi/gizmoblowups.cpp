@@ -509,7 +509,6 @@ void GizmoBlowUp_AddEffects(NUVEC *position, GIZMOBLOWUP *blowup, i32 offset, i3
     i32 count;
     i32 key;
     i32 hearts;
-    i32 random;
     i32 explosion_flags;
     NUVEC direction;
     NUVEC velocity;
@@ -557,12 +556,10 @@ void GizmoBlowUp_AddEffects(NUVEC *position, GIZMOBLOWUP *blowup, i32 offset, i3
                 NuMtxSetIdentity(&matrix);
                 matrix.translation = *position;
                 velocity = v010;
-                random =
-                    (i16)(qrand() * PlayerRandomScale * ((MAXBLOWUPRANDSPANG << 16) / 360) - ((i16)(MAXBLOWUPRANDSPANG * 0.5) << 16) / 360);
-                NuVecRotateX(&velocity, &velocity, blowup->pickup_x_rotation + random);
-                random =
-                    (i16)(qrand() * PlayerRandomScale * ((MAXBLOWUPRANDSPANG << 16) / 360) - ((i16)(MAXBLOWUPRANDSPANG * 0.5) << 16) / 360);
-                NuVecRotateY(&velocity, &velocity, blowup->pickup_y_rotation + random);
+                NuVecRotateX(&velocity, &velocity,
+                             blowup->pickup_x_rotation + (i16)(qrand() * (1.0f / 65535.0f) * ((MAXBLOWUPRANDSPANG << 16) / 360) - ((i16)(MAXBLOWUPRANDSPANG * 0.5) << 16) / 360));
+                NuVecRotateY(&velocity, &velocity,
+                             blowup->pickup_y_rotation + (i16)(qrand() * (1.0f / 65535.0f) * ((MAXBLOWUPRANDSPANG << 16) / 360) - ((i16)(MAXBLOWUPRANDSPANG * 0.5) << 16) / 360));
                 NuVecScale(&velocity, &velocity, type->fragment_speed);
                 if (object != NULL) {
                     velocity.x += 0.75 * object->velocity.x;
@@ -574,10 +571,10 @@ void GizmoBlowUp_AddEffects(NUVEC *position, GIZMOBLOWUP *blowup, i32 offset, i3
                 part.matrix = &matrix;
                 part.velocity = &velocity;
                 part.flicker_flags = 1;
-                part.stop_fn = PartStop_Flickerer;
                 part.draw_fn = PartDraw_Flickerer;
-                part.flags |= PART_FLAG_ROTATE_RANDOMLY;
+                part.stop_fn = PartStop_Flickerer;
                 part.gravity = type->fragment_gravity;
+                part.flags |= PART_FLAG_ROTATE_RANDOMLY;
                 part.special = &type->alternate_specials[i];
                 AddPart(&part);
             }
@@ -589,7 +586,11 @@ void GizmoBlowUp_AddEffects(NUVEC *position, GIZMOBLOWUP *blowup, i32 offset, i3
         GameAudio_PlaySfx(0x33, position, 0, 0);
     }
     if (flags & BLOWUP_EFFECT_EXPLOSION) {
-        explosion_flags = (blowup->draw_flags & BLOWUP_OPTION_CARRIED_ONLY) ? 0x122 : 0x27;
+        if (blowup->draw_flags & BLOWUP_OPTION_CARRIED_ONLY) {
+            explosion_flags = 0x122;
+        } else {
+            explosion_flags = 0x27;
+        }
         if (blowup->draw_flags & BLOWUP_OPTION_KNOCKBACK) {
             explosion_flags |= 8;
         }

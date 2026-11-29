@@ -8027,6 +8027,24 @@ extern "C" {
         PCGraphicsResizeEffectTexture(texture, width, height, format);
     }
 
+    // View of the first sampler word in which the magnification and mip filters are one field,
+    // the way the setter stores them.
+    struct GRAPHICS_SAMPLER_FILTER_PAIR { // size 0x4
+        u32 unknown_0 : 20;     // 0x0:0
+        u32 mag_mip_filter : 6; // 0x0:20
+        u32 unknown_26 : 6;     // 0x0:26
+    };
+
+    static inline void PCGraphicsSetTextureFilter(GRAPHICS_RENDER_TEXTURE *texture, u32 min_filter, u32 mag_filter) {
+        texture->min_filter = min_filter;
+        ((GRAPHICS_SAMPLER_FILTER_PAIR *)&texture->flags)->mag_mip_filter = mag_filter;
+    }
+
+    static inline void PCGraphicsSetTextureAddress(GRAPHICS_RENDER_TEXTURE *texture, u32 address_u, u32 address_v) {
+        texture->address_u = address_u;
+        texture->address_v = address_v;
+    }
+
     static void PCGraphicsBindStageTexture(u32 stage, GRAPHICS_RENDER_TEXTURE *texture) {
         if (texture != NULL) {
             const u32 *tuple = &texture->flags;
@@ -8371,10 +8389,8 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             PCDeviceSetVertexShaderConstantsF(4, output_bias, 1);
             PCDeviceSetPixelShaderConstantsF(0, weights, 1);
             output->flags = (((output->flags & 0xfca5dbf0) | (output_lod & 15)) & 0xffffff0f) | ((output_lod & 15) << 4) | 0xa41b00;
-            PCGraphicsPostEffectWorkTexture->flags =
-                (((PCGraphicsPostEffectWorkTexture->flags & 0xfffffbff) | 0x300) & 0xffffdfff) | 0x1800;
-            PCGraphicsPostEffectWorkTexture->flags =
-                (((PCGraphicsPostEffectWorkTexture->flags & 0xfff5ffff) | 0x40000) & 0xfc2fffff) | 0x200000;
+            PCGraphicsSetTextureAddress(PCGraphicsPostEffectWorkTexture, 3, 3);
+            PCGraphicsSetTextureFilter(PCGraphicsPostEffectWorkTexture, 2, 2);
             PCGraphicsBindStageTexture(0, PCGraphicsPostEffectWorkTexture);
             PCGraphicsBindStageTexture(1, PCGraphicsPostEffectWorkTexture);
             PCGraphicsBindStageTexture(2, PCGraphicsPostEffectWorkTexture);
@@ -8455,10 +8471,8 @@ void NuSpeedBlurFilter::render() {
     }
     PCDisplayHandlerBindPrograms(programs[0]);
     PCDeviceSetVertexShaderConstantsF(platform_uniform, constants, 2);
-    PCGraphicsPostEffectBackBufferTexture->flags =
-        ((PCGraphicsPostEffectBackBufferTexture->flags & 0xfff5ffff) | 0x40000) & 0xfc2fffff | 0x200000;
-    PCGraphicsPostEffectBackBufferTexture->flags =
-        ((PCGraphicsPostEffectBackBufferTexture->flags & 0xfffffbff) | 0x300) & 0xffffdfff | 0x1800;
+    PCGraphicsSetTextureFilter(PCGraphicsPostEffectBackBufferTexture, 2, 2);
+    PCGraphicsSetTextureAddress(PCGraphicsPostEffectBackBufferTexture, 3, 3);
     PCGraphicsBindStageTexture(0, PCGraphicsPostEffectBackBufferTexture);
     if (PCDeviceHardwareVertexProcessingPC <= 1) {
         PCGraphicsBindStageTexture(1, PCGraphicsPostEffectBackBufferTexture);
@@ -9206,6 +9220,7 @@ extern "C" {
     i32 NuLgtLaserOldCnt = 0;
 
     void NuLgtLaserDraw(i32 paused) {
+        u8 *bytes;
         i32 i;
         i32 k;
         f32 tex_v[4];
@@ -9276,10 +9291,11 @@ extern "C" {
             if (vertices[4].w < 0.5f) {
                 if (NuLgtLaserData[i].arc == 0) {
                     colour = NuLgtLaserData[i].colour;
+                bytes = (u8 *)&colour;
                     red = colour & 0xff;
                     green = (colour >> 8) & 0xff;
-                    blue = (u8)(colour >> 16);
-                    alpha = (u8)(colour >> 24);
+                    blue = bytes[2];
+                    alpha = bytes[3];
                 } else {
                     red = (i32)((i32)(NuLgtLaserData[i].colour & 0xff) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
                     green = (i32)((((i32)NuLgtLaserData[i].colour >> 8) & 0xff) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
@@ -9296,14 +9312,15 @@ extern "C" {
                     (NuLgtLaserData[i].start.z - NuLgtLaserData[i].end.z) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w) +
                     NuLgtLaserData[i].end.z;
             } else {
+                colour = NuLgtLaserData[i].colour;
+                bytes = (u8 *)&colour;
+                red = colour & 0xff;
+                green = (colour >> 8) & 0xff;
+                blue = bytes[2];
+                alpha = bytes[3];
                 vertices[6].x = NuLgtLaserData[i].start.x;
                 vertices[6].y = NuLgtLaserData[i].start.y;
                 vertices[6].z = NuLgtLaserData[i].start.z;
-                colour = NuLgtLaserData[i].colour;
-                red = colour & 0xff;
-                green = (colour >> 8) & 0xff;
-                blue = (u8)(colour >> 16);
-                alpha = (u8)(colour >> 24);
             }
             vertices[6].w = 1.0f;
 
@@ -10050,10 +10067,8 @@ void NuMainFilter::RenderBloom() {
         color_texture->flags = (color_texture->flags & 0xfc25ffff) | 0x240000;
         PCGraphicsBindStageTexture(0, color_texture);
     }
-    PCGraphicsPostEffectBackBufferTexture->flags =
-        ((PCGraphicsPostEffectBackBufferTexture->flags & 0xfff5ffff) | 0x40000) & 0xfc2fffff | 0x200000;
-    PCGraphicsPostEffectBackBufferTexture->flags =
-        ((PCGraphicsPostEffectBackBufferTexture->flags & 0xfffffbff) | 0x300) & 0xffffdfff | 0x1800;
+    PCGraphicsSetTextureFilter(PCGraphicsPostEffectBackBufferTexture, 2, 2);
+    PCGraphicsSetTextureAddress(PCGraphicsPostEffectBackBufferTexture, 3, 3);
     PCGraphicsBindStageTexture(3, PCGraphicsPostEffectBackBufferTexture);
     PCDeviceSetRenderState(D3DRS_CULLMODE, 1);
     PCDeviceSetRenderState(D3DRS_ALPHATESTENABLE, 0);
