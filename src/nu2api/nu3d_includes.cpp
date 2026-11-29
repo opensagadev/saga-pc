@@ -24454,9 +24454,7 @@ static void PostFilterBindProgram(const POST_SHADER_PROGRAM *program) {
 /* Frees a post filter's textures and resources and clears the pointer to it. */
 template <class FILTER> static void NuPostFilterRelease(FILTER *&filter) {
     if (filter != NULL) {
-        NuPostFilterGen *released = (NuPostFilterGen *)filter;
-        released->destroyTextureResources();
-        released->destroyResources();
+        ((NuPostFilterGen *)filter)->releaseAllResources();
         filter = NULL;
     }
 }
