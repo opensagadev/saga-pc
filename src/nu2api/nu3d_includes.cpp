@@ -78,6 +78,7 @@
 #include "nu2api/nucore/NuDynamicLight.h"
 #include "nu2api/nucore/NuMainFilter.h"
 #include "nu2api/nucore/NuMainFilterGen.h"
+
 #include "nu2api/nucore/NuMotionAccumFilter.h"
 #include "nu2api/nucore/NuMotionAccumFilterGen.h"
 #include "nu2api/nucore/NuMotionFilter.h"
@@ -131,6 +132,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+/* The animation load failure report. Its print is compiled out of the shipped build; what is left stores through a pointer to its own
+ * local, which emits nothing but keeps every call. */
+extern "C" void PCAnimationLoadFailureNoOp(char *path, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
 
 static f32 NuFdiv(f32 a, f32 b) {
     if (a == 0.0f || b == 0.0f) {
@@ -2773,8 +2782,7 @@ bool OccluderSet::IsOccludedOBB(NUVEC const *minimum, NUVEC const *maximum, NUMT
                 delta.x = corners[corner].x - first.x;
                 delta.y = corners[corner].y - first.y;
                 delta.z = 0.0f;
-                f32 distance = delta.y * normal.y + normal.x * delta.x + delta.z * normal.z;
-                if (distance < 0.01f) {
+                if ((delta.y * normal.y + normal.x * delta.x + delta.z * normal.z) < 0.01f) {
                     goto next_occluder;
                 }
             }
@@ -3451,8 +3459,7 @@ extern "C" i32 rawClip(const NUVEC4 *input, NUVEC4 *output, i32, const NUVEC4 *p
     for (i32 edge = 0; edge < 12; ++edge) {
         const NUVEC4 *a = &input[cubeEdgeIndices[edge][0]];
         const NUVEC4 *b = &input[cubeEdgeIndices[edge][1]];
-        f32 dot_a = a->x * plane->x + a->y * plane->y + a->z * plane->z;
-        f32 da = dot_a + plane->w;
+        f32 da = (a->x * plane->x + a->y * plane->y + a->z * plane->z) + plane->w;
         f32 dot_b = plane->x * b->x + plane->y * b->y + b->z * plane->z;
         f32 db = dot_b + plane->w;
         if (da > 0.0f) {
@@ -3767,8 +3774,7 @@ static i32 ShadowSegmentClip(const NUVEC *point, const NUVEC *end, const NUVEC *
     f32 distance = (delta.x * delta.x + delta.y * delta.y) + delta.z * delta.z;
     distance = distance + projection * projection * length - (dot + dot) * projection;
     f64 sum = (f64)radius0 + radius1;
-    f32 sum_squared = sum * sum;
-    if (sum_squared < distance) {
+    if ((sum * sum) < distance) {
         return 0;
     }
     f64 difference = (f64)radius0 - radius1;
@@ -12054,8 +12060,6 @@ extern "C" {
         i32 i;
         for (i = 0; i < frustum->plane_count; ++i) {
             const NUPLANE *plane = &frustum->planes[i];
-            f32 distance;
-            f32 radius;
             f32 value;
             f32 abs_a;
             f32 abs_b;
@@ -12067,9 +12071,8 @@ extern "C" {
             *(i32 *)&abs_b = *(i32 *)&value & 0x7fffffff;
             value = plane->c;
             *(i32 *)&abs_c = *(i32 *)&value & 0x7fffffff;
-            distance = plane->a * center->x + plane->b * center->y + plane->c * center->z + plane->d;
-            radius = abs_a * extent->x + abs_b * extent->y + abs_c * extent->z;
-            if (distance < -radius) {
+            if ((plane->a * center->x + plane->b * center->y + plane->c * center->z + plane->d) <
+                -(abs_a * extent->x + abs_b * extent->y + abs_c * extent->z)) {
                 return 0;
             }
         }
@@ -13021,15 +13024,10 @@ i32 NuRndrLineStrip2d(NURND_VERTEX2D *vertices, NUMTL *material, i32 count) {
 }
 
 void NuRndrLineRect2di(i32 x, i32 y, i32 width, i32 height, i32 colour, NUMTL *material) {
-    struct {
-        f32 x;
-        f32 y;
-        f32 width;
-        f32 height;
-    } rectangle = {(f32)((f64)x * 0.0625), (f32)((f64)y * 0.0625), (f32)((f64)width * 0.0625), (f32)((f64)height * 0.0625)};
-
-    f32 ex;
-    f32 ey;
+    f32 fx = (f32)((f64)x * 0.0625);
+    f32 fy = (f32)((f64)y * 0.0625);
+    f32 fwidth = (f32)((f64)width * 0.0625);
+    f32 fheight = (f32)((f64)height * 0.0625);
     NULGTVERTEX *vertex;
     ++NuPrimCSPos;
     NuPrimSetCoordinateSystem(0);
@@ -13038,29 +13036,27 @@ void NuRndrLineRect2di(i32 x, i32 y, i32 width, i32 height, i32 colour, NUMTL *m
     vertex = NuPrimStreamBufferPointer->vertex_ptr;
     vertex->u = 0.0f;
     vertex->v = 0.0f;
-    NuPrim2DAddXYZ(rectangle.x, rectangle.y, 0.0f);
+    NuPrim2DAddXYZ(fx, fy, 0.0f);
     NuRndrPrimSetColourLocal(colour);
     vertex = NuPrimStreamBufferPointer->vertex_ptr;
     vertex->u = 1.0f;
     vertex->v = 0.0f;
-    ex = rectangle.x + rectangle.width;
-    NuPrim2DAddXYZ(ex, rectangle.y, 0.0f);
+    NuPrim2DAddXYZ(fx + fwidth, fy, 0.0f);
     NuRndrPrimSetColourLocal(colour);
     vertex = NuPrimStreamBufferPointer->vertex_ptr;
     vertex->u = 1.0f;
     vertex->v = 1.0f;
-    ey = rectangle.y + rectangle.height;
-    NuPrim2DAddXYZ(ex, ey, 0.0f);
+    NuPrim2DAddXYZ(fx + fwidth, fy + fheight, 0.0f);
     NuRndrPrimSetColourLocal(colour);
     vertex = NuPrimStreamBufferPointer->vertex_ptr;
     vertex->u = 0.0f;
     vertex->v = 1.0f;
-    NuPrim2DAddXYZ(rectangle.x, ey, 0.0f);
+    NuPrim2DAddXYZ(fx, fy + fheight, 0.0f);
     NuRndrPrimSetColourLocal(colour);
     vertex = NuPrimStreamBufferPointer->vertex_ptr;
     vertex->u = 0.0f;
     vertex->v = 0.0f;
-    NuPrim2DAddXYZ(rectangle.x, rectangle.y, 0.0f);
+    NuPrim2DAddXYZ(fx, fy, 0.0f);
     NuPrim2DEnd();
     --NuPrimCSPos;
     NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[NuPrimCSPos]);
@@ -17452,11 +17448,10 @@ void OcclusionManager::EndFrame() {
 
 void OcclusionManager::BeginFrame() {
     if (initialized && enabled) {
-        OccluderSet *previous = current_set;
-        current_set = building_set;
-        building_set = previous;
-        building_set->count = 0;
-        building_set->queries_prepared = false;
+        OccluderSet *previous = building_set;
+        building_set = current_set;
+        current_set = previous;
+        building_set->Clear();
         occluded_count = 0;
         query_count = 0;
     }
@@ -24450,9 +24445,7 @@ static void PostFilterBindProgram(const POST_SHADER_PROGRAM *program) {
 /* Frees a post filter's textures and resources and clears the pointer to it. */
 template <class FILTER> static void NuPostFilterRelease(FILTER *&filter) {
     if (filter != NULL) {
-        NuPostFilterGen *released = (NuPostFilterGen *)filter;
-        released->destroyTextureResources();
-        released->destroyResources();
+        ((NuPostFilterGen *)filter)->releaseAllResources();
         filter = NULL;
     }
 }
@@ -24535,10 +24528,12 @@ template <typename T> i32 LightObjectPool<T>::IsOccupied(i32 index) {
 }
 
 template <typename T> void LightObjectPool<T>::SetOccupied(i32 index, bool used) {
+    i32 bit = index & 7;
+
     if (used) {
-        occupied[index >> 3] |= 1 << (index & 7);
+        occupied[index >> 3] |= 1 << bit;
     } else {
-        occupied[index >> 3] &= ~(1 << (index & 7));
+        occupied[index >> 3] &= ~(1 << bit);
     }
 }
 

@@ -557,9 +557,11 @@ void GizmoBlowUp_AddEffects(NUVEC *position, GIZMOBLOWUP *blowup, i32 offset, i3
                 matrix.translation = *position;
                 velocity = v010;
                 NuVecRotateX(&velocity, &velocity,
-                             blowup->pickup_x_rotation + (i16)(qrand() * (1.0f / 65535.0f) * ((MAXBLOWUPRANDSPANG << 16) / 360) - ((i16)(MAXBLOWUPRANDSPANG * 0.5) << 16) / 360));
+                             blowup->pickup_x_rotation + (i16)(qrand() * (1.0f / 65535.0f) * ((MAXBLOWUPRANDSPANG << 16) / 360) -
+                                                               ((i16)(MAXBLOWUPRANDSPANG * 0.5) << 16) / 360));
                 NuVecRotateY(&velocity, &velocity,
-                             blowup->pickup_y_rotation + (i16)(qrand() * (1.0f / 65535.0f) * ((MAXBLOWUPRANDSPANG << 16) / 360) - ((i16)(MAXBLOWUPRANDSPANG * 0.5) << 16) / 360));
+                             blowup->pickup_y_rotation + (i16)(qrand() * (1.0f / 65535.0f) * ((MAXBLOWUPRANDSPANG << 16) / 360) -
+                                                               ((i16)(MAXBLOWUPRANDSPANG * 0.5) << 16) / 360));
                 NuVecScale(&velocity, &velocity, type->fragment_speed);
                 if (object != NULL) {
                     velocity.x += 0.75 * object->velocity.x;

@@ -17,6 +17,14 @@ typedef i32 (*FMV_INPUT_CALLBACK)(void);
 typedef void (*FMV_DRAW_CALLBACK)(void);
 extern "C" i32 dat_0080fbf0;
 
+/* The report for an unknown play option. Its print is compiled out of the shipped build; what is left stores through a pointer to
+ * its own local, which emits nothing but keeps every call. */
+extern "C" void FmvOptionError(i32 count, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
 extern "C" void FmvDrawOverlay(void) {
     if (FmvDrawCallback != NULL && NuRndrBeginScene(1)) {
         NuFntSet(0);
@@ -59,13 +67,13 @@ extern "C" void fun_00630de0(void) {
 
 extern "C" i32 NuFmvPlayV(i32 option, ...) {
     va_list args;
-    i32 count = 0;
-    i32 stop_sound = 1;
-    i32 result = 0;
-    i32 mode = 0;
     f32 volume = 1.0f;
     char *name = NULL;
     i32 (*callback)(void) = NULL;
+    i32 stop_sound = 1;
+    i32 mode = 0;
+    i32 count = 0;
+    i32 result = 0;
     char path[256];
     va_start(args, option);
     while (option != NUFMV_END) {

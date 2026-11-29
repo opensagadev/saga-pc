@@ -17,8 +17,3 @@
 #include "nu2api/nusound/nusound3_include.h"
 
 const char *SfxMusicExtension = ".vag";
-
-/* Sound error report, compiled empty. It lives outside the sound voice code so its callers keep their
- * failure tests and calls; they pass a path, an index, an HRESULT or nothing. */
-void PCSoundFailure(const char *format, ...) {
-}

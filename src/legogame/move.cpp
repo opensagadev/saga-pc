@@ -4804,8 +4804,7 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
                         target->player.external_force.x = NU_SIN_LUT(angle) * speed;
                         target->player.external_force.z = NU_COS_LUT(angle) * speed;
                         target->player.context_variant_flags &= ~0x100u;
-                        target->velocity.y =
-                            (f32)((qrand() * (1.0f / 65535.0f) * 0.4f + 0.8f) * CombatReactionVerticalScale);
+                        target->velocity.y = (f32)((qrand() * (1.0f / 65535.0f) * 0.4f + 0.8f) * CombatReactionVerticalScale);
                         if (object->player_slot != 0 && object->player_slot != 1) {
                             target->player.hit_variant = -1;
                         } else {
@@ -6776,8 +6775,8 @@ void PooCode(GAMEOBJECT *object) {
                 PlaySfx("Lego_Poo", &position);
                 velocity.x = (f32)(qrand() * (f64)(1.0f / 65535.0f) - 0.5 - (f64)NuTrigTable[object->movement_angle >> 1]);
                 velocity.y = (f32)(qrand() * (f64)(1.0f / 65535.0f) - 0.5);
-                velocity.z = (f32)(qrand() * (f64)(1.0f / 65535.0f) - 0.5 -
-                                   (f64)NuTrigTable[((object->movement_angle + 0x4000) >> 1) & 0x7fff]);
+                velocity.z =
+                    (f32)(qrand() * (f64)(1.0f / 65535.0f) - 0.5 - (f64)NuTrigTable[((object->movement_angle + 0x4000) >> 1) & 0x7fff]);
                 if (Cheat_IsOn(9)) {
                     NUVEC direction;
                     f32 random;
@@ -7729,7 +7728,8 @@ void Animate_SUPERBATTLEDROID(GAMEOBJECT *object) {
             object->anim_packet.requested_animation = ACTION_FALL;
         } else if (object->anim_packet.requested_animation != ACTION_FALL) {
             if ((object->player.pad->runtime_flags & GAMEPAD_AI_ATTACK) == 0 && object->player.pad->input_magnitude > 0.0f) {
-                if (object->player.pad->input_magnitude <=
+                f32 magnitude = object->player.pad->input_magnitude;
+                if (magnitude <=
                     ((f64)object->character_data->game_character->walk_speed + object->character_data->game_character->run_speed) * 0.5) {
                     if ((object->player.weapon_flags & 1) != 0 || object->player.weapon_scale > 0.0f) {
                         object->anim_packet.requested_animation = ACTION_WALK2;
@@ -7937,7 +7937,8 @@ void Animate_DROIDEKA(GAMEOBJECT *object) {
         if (UseFallAnim(object) || (object->player.character_context == CHARACTER_CONTEXT_NONE && object->ground_flags == 0)) {
             object->anim_packet.requested_animation = ACTION_FALL;
         } else if ((object->player.pad->runtime_flags & GAMEPAD_AI_ATTACK) == 0 && object->player.pad->input_magnitude > 0.0f) {
-            if (object->player.pad->input_magnitude <=
+            f32 magnitude = object->player.pad->input_magnitude;
+            if (magnitude <=
                 ((f64)object->character_data->game_character->tiptoe_speed + object->character_data->game_character->walk_speed) * 0.5) {
                 object->anim_packet.requested_animation = ACTION_TIPTOE;
             } else {
@@ -8955,7 +8956,6 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
     i32 move_vertical;
     i32 separate_seek_rates;
     NUVEC seek_rates;
-    i32 seek_vertical;
     i32 secondary_lean;
     f32 turn_rate;
     f32 stop_frame;
@@ -9017,16 +9017,12 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
             object->movement_facing_angle = object->player.delayed_turn_target_angle;
         }
     } else {
-        i32 has_turn_animation;
-        has_turn_animation = object->character_model != NULL &&
-                             (object->character_model->model_data_b[12] != NULL || object->character_model->model_data_b[119] != NULL);
-        if (has_turn_animation &&
+        if ((object->character_model != NULL &&
+             (object->character_model->model_data_b[12] != NULL || object->character_model->model_data_b[119] != NULL)) &&
             (object->player.character_context == CHARACTER_CONTEXT_NONE ||
              object->player.character_context == CHARACTER_CONTEXT_LAND_JUMP) &&
             pad->input_magnitude > 0.0f) {
-            i32 difference;
-            difference = abs(RotDiff(object->movement_facing_angle, input_angle));
-            if (difference > 0x6aaa) {
+            if (abs(RotDiff(object->movement_facing_angle, input_angle)) > 0x6aaa) {
                 object->player.delayed_turn_timer = 0.2f;
                 object->player.delayed_turn_target_angle = input_angle;
             }
@@ -9811,8 +9807,7 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
         Conveyor_AdjustSpeed(&object->target_velocity);
     }
 
-    seek_vertical = move_vertical != 0 || ObjInTube(object);
-    if (!seek_vertical) {
+    if (!(move_vertical != 0 || ObjInTube(object))) {
         if ((object->player.flags_e20 & 8) != 0 && object->ground_flags != 0) {
             f32 current_speed;
             f32 target_speed;
@@ -11116,8 +11111,7 @@ void GameObjectStuffAfterAnimation(void) {
                             PlaySabreSfx("SaberSparks", object, &points[blade], 1);
                             SaberSparksTimer = (f32)((qrand() * (1.0f / 65535.0f)) * 0.3f + 0.3f);
                             if (GetMenuID() == -1) {
-                                NewRumble(object->player.pad->bound_pad, (f32)((qrand() * (1.0f / 65535.0f)) * 0.2f + 0.2f),
-                                          0);
+                                NewRumble(object->player.pad->bound_pad, (f32)((qrand() * (1.0f / 65535.0f)) * 0.2f + 0.2f), 0);
                             }
                         }
                     }

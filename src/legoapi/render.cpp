@@ -21,8 +21,3 @@ void TakeOverReleaseDiagnostic(char *rider_name, char *object_name) {
  * special whose animation has no frames. */
 void GameAnimMissingAnimDiagnostic(char *name) {
 }
-
-/* Original source name unknown. The native entry is exactly RET; LoadGizmoSys passes it each gizmo type name it
- * reads, loads or skips. */
-void GizmoNameDiagnostic(char *name) {
-}

@@ -2,6 +2,7 @@
 #include "nu2api/huffdecode.h"
 #include "nu2api/nu3d/nu3d_includes.h"
 #include "nu2api/nualloc.h"
+#include "nu2api/nucore/numem.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -426,4 +427,18 @@ void NuAllocFreeRecords(void) {
         free(record);
         record = next;
     }
+}
+
+/* The allocator's two reports. Its print is compiled out of the shipped build; what is left stores through a pointer to its own local,
+ * which emits nothing but keeps every call. */
+void NuAllocBadPointer(const char *format, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
+void NuAllocReport(const void *message, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
 }

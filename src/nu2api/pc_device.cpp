@@ -29,10 +29,7 @@ extern "C" {
     HRESULT PCDeviceLastResult = 0;
 }
 
-// noinline: the original calls PCDeviceCreateVertexBuffer out of line from
-// PC_DEVICE_BACKEND::BuildDefaultPoolResources; VC8 would inline it there.
-extern "C" __declspec(noinline) void PCDeviceCreateVertexBuffer(u32 size, u32 usage, u32 vertex_format, i32 pool,
-                                                                PC_BUFFER_RESOURCE **resource) {
+extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage, u32 vertex_format, i32 pool, PC_BUFFER_RESOURCE **resource) {
     if (PCDeviceHardwareVertexProcessingPC == 0) {
         usage |= 0x10;
     }
@@ -40,10 +37,7 @@ extern "C" __declspec(noinline) void PCDeviceCreateVertexBuffer(u32 size, u32 us
         PCDeviceBackend.device->methods->create_vertex_buffer(PCDeviceBackend.device, size, usage, vertex_format, pool, resource, NULL);
 }
 
-// noinline: the original calls PCDeviceCreateIndexBuffer out of line from
-// PC_DEVICE_BACKEND::BuildDefaultPoolResources; VC8 would inline it there.
-extern "C" __declspec(noinline) void PCDeviceCreateIndexBuffer(u32 size, u32 usage, i32 format, i32 pool, PC_BUFFER_RESOURCE **resource,
-                                                               HANDLE *shared_handle) {
+extern "C" void PCDeviceCreateIndexBuffer(u32 size, u32 usage, i32 format, i32 pool, PC_BUFFER_RESOURCE **resource, HANDLE *shared_handle) {
     if (PCDeviceHardwareVertexProcessingPC == 0) {
         usage |= 0x10;
     }
@@ -75,11 +69,8 @@ extern "C" void fun_006e49f0(void) {
 extern "C" void fun_006e4a00(void) {
 }
 
-// noinline: the original calls PCDeviceDrawIndexedPrimitiveUPPc out of line from PCGraphicsDrawUnitBox; VC8 would
-// inline it there.
-extern "C" __declspec(noinline) void PCDeviceDrawIndexedPrimitiveUPPc(i32 type, u32 minimum_vertex, u32 vertex_count, u32 primitive_count,
-                                                                      const void *indices, i32 index_format, const void *vertices,
-                                                                      u32 stride) {
+extern "C" void PCDeviceDrawIndexedPrimitiveUPPc(i32 type, u32 minimum_vertex, u32 vertex_count, u32 primitive_count, const void *indices,
+                                                 i32 index_format, const void *vertices, u32 stride) {
     ++PcFrameStats.indexed_primitive_up_calls;
     PCDeviceStateCache.vertex_buffer = NULL;
     PCDeviceStateCache.index_buffer = NULL;
@@ -92,9 +83,7 @@ PC_DEVICE_BACKEND::~PC_DEVICE_BACKEND() {
     Shutdown();
 }
 
-// noinline: the original calls PCDeviceClear out of line from PC_DEVICE_BACKEND::CreateOrResetDevice; VC8 would
-// inline it there.
-extern "C" __declspec(noinline) void PCDeviceClear(u32 count, const RECT *rectangles, u32 flags, u32 colour, f32 depth, u32 stencil) {
+extern "C" void PCDeviceClear(u32 count, const RECT *rectangles, u32 flags, u32 colour, f32 depth, u32 stencil) {
     PC_D3D9_DEVICE *device = PCDeviceBackend.device;
     PCDeviceLastResult = device->methods->clear(device, count, rectangles, flags, colour, depth, stencil);
 }
@@ -149,9 +138,7 @@ extern "C" void PCDeviceCreateTexture(u32 width, u32 height, u32 levels, u32 usa
     PCDeviceLastResult = device->methods->create_texture(device, width, height, levels, usage, format, pool, texture, NULL);
 }
 
-// noinline: the original calls PCDeviceEvictManagedResources out of line from
-// PC_DEVICE_BACKEND::CreateOrResetDevice; VC8 would inline it there.
-__declspec(noinline) void PCDeviceEvictManagedResources() {
+void PCDeviceEvictManagedResources() {
     PC_D3D9_DEVICE *view = PCDeviceBackend.device;
     PCDeviceLastResult = view->methods->evict_managed_resources(view);
 }
@@ -175,17 +162,13 @@ extern "C" HRESULT PCDeviceEndScene(void) {
     return PCDeviceBackend.EndScene();
 }
 
-// noinline: the original calls PCDeviceDrawPrimitive out of line from PC_DEVICE_BACKEND::DrawPostEffectQuad; VC8
-// would inline it there.
-extern "C" __declspec(noinline) void PCDeviceDrawPrimitive(i32 type, u32 start, u32 count) {
+extern "C" void PCDeviceDrawPrimitive(i32 type, u32 start, u32 count) {
     ++PcFrameStats.primitive_calls;
     PCDeviceLastResult = PCDeviceBackend.device->methods->draw_primitive(PCDeviceBackend.device, type, start, count);
 }
 
-// noinline: the original calls PCDeviceDrawIndexedPrimitive out of line from
-// PC_DEVICE_BACKEND::DrawPostEffectIndexed; VC8 would inline it there.
-extern "C" __declspec(noinline) void PCDeviceDrawIndexedPrimitive(i32 type, i32 base_vertex, u32 minimum_vertex, u32 vertex_count,
-                                                                  u32 start_index, u32 primitive_count) {
+extern "C" void PCDeviceDrawIndexedPrimitive(i32 type, i32 base_vertex, u32 minimum_vertex, u32 vertex_count, u32 start_index,
+                                             u32 primitive_count) {
     ++PcFrameStats.indexed_primitive_calls;
     PCDeviceLastResult = PCDeviceBackend.device->methods->draw_indexed_primitive(PCDeviceBackend.device, type, base_vertex, minimum_vertex,
                                                                                  vertex_count, start_index, primitive_count);

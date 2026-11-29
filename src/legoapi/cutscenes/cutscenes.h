@@ -35,7 +35,7 @@ extern "C" {
     extern CUT_LOAD_LIST_ENTRY *CutList;
     extern i32 CUTCOUNT;
     extern void (*CutScene_OverrideConfigFileNameFn)(char *, i32, i32);
-    void CutSceneConfigMissing(char *);
+    void CutSceneConfigMissing(char *path, ...);
     extern CUT_DRAW_SETTINGS CutSceneDrawSettings;
     extern CUT_DRAW_SETTINGS *CutSceneSys;
     void CutScenes_InitSystem(CUT_DRAW_SETTINGS *);

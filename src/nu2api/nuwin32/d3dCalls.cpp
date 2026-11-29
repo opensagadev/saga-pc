@@ -88,8 +88,7 @@ extern "C" void PCDeviceSetDialogBoxMode(BOOL enable) {
     PCDeviceLastResult = PCDeviceBackend.device->methods->set_dialog_box_mode(PCDeviceBackend.device, enable);
 }
 
-// noinline: the original calls PCDeviceSetFVFPc out of line from PCGraphicsDrawUnitBox; VC8 would inline it there.
-extern "C" __declspec(noinline) void PCDeviceSetFVFPc(u32 fvf) {
+extern "C" void PCDeviceSetFVFPc(u32 fvf) {
     PCDeviceStateCache.vertex_declaration = NULL;
     PC_D3D9_DEVICE *device = PCDeviceBackend.device;
     PCDeviceLastResult = device->methods->set_fvf(device, fvf);
@@ -99,9 +98,7 @@ extern "C" {
     u8 PCDeviceStateCacheEnabled = 1;
 }
 
-// noinline: the original calls PCDeviceSetIndices out of line from PC_DEVICE_BACKEND::DrawPostEffectIndexed; VC8
-// would inline it there.
-extern "C" __declspec(noinline) void PCDeviceSetIndices(PC_BUFFER_RESOURCE *buffer) {
+extern "C" void PCDeviceSetIndices(PC_BUFFER_RESOURCE *buffer) {
     if (PCDeviceStateCacheEnabled != 0) {
         if (PCDeviceStateCache.index_buffer == buffer) {
             return;
@@ -145,9 +142,7 @@ extern "C" void PCDeviceSetPixelShaderConstantIPc(u32 start, const i32 *data, u3
     PCDeviceLastResult = PCDeviceBackend.device->methods->set_pixel_shader_constant_i(PCDeviceBackend.device, start, data, count);
 }
 
-// noinline: the original calls PCDeviceSetRenderState out of line from PC_DEVICE_BACKEND::SetColorWriteMask; VC8
-// would inline it there.
-extern "C" __declspec(noinline) void PCDeviceSetRenderState(i32 state, u32 value) {
+extern "C" void PCDeviceSetRenderState(i32 state, u32 value) {
     i16 cache_index;
 
     if (PCDeviceStateCacheEnabled != 0) {
@@ -202,9 +197,7 @@ submit:
     PCDeviceLastResult = PCDeviceBackend.device->methods->set_render_state(PCDeviceBackend.device, state, value);
 }
 
-// noinline: the original calls PCDeviceSetSamplerState out of line from PC_DEVICE_BACKEND::CreateOrResetDevice; VC8
-// would inline it there.
-extern "C" __declspec(noinline) void PCDeviceSetSamplerState(u32 stage, i32 state, u32 value) {
+extern "C" void PCDeviceSetSamplerState(u32 stage, i32 state, u32 value) {
     PCDeviceSamplerInvalidation[stage][0] = -1;
     PCDeviceSamplerInvalidation[stage][1] = -1;
     if (PCDeviceStateCacheEnabled != 0 && stage < 8 && state < 14 && state != D3DSAMP_BORDERCOLOR) {
@@ -220,9 +213,7 @@ extern "C" void PCDeviceSetScissorRect(const RECT *rect) {
     PCDeviceLastResult = PCDeviceBackend.device->methods->set_scissor_rect(PCDeviceBackend.device, rect);
 }
 
-// noinline: the original calls PCDeviceSetSoftwareVertexProcessing out of line from
-// PC_DEVICE_BACKEND::CreateOrResetDevice; VC8 would inline it there.
-__declspec(noinline) void PCDeviceSetSoftwareVertexProcessing(BOOL enabled) {
+void PCDeviceSetSoftwareVertexProcessing(BOOL enabled) {
     PC_D3D9_DEVICE *view = PCDeviceBackend.device;
     PCDeviceLastResult = view->methods->set_software_vertex_processing(view, enabled);
 }
@@ -266,9 +257,7 @@ extern "C" HRESULT PCDeviceSetTransform(i32 state, const NUMTX *matrix) {
     return result;
 }
 
-// noinline: the original calls PCDeviceSetVertexDeclaration out of line from
-// PC_DEVICE_BACKEND::DrawPostEffectQuad; VC8 would inline it there.
-extern "C" __declspec(noinline) void PCDeviceSetVertexDeclaration(PC_TEXTURE_RESOURCE *declaration) {
+extern "C" void PCDeviceSetVertexDeclaration(PC_TEXTURE_RESOURCE *declaration) {
     if (PCDeviceStateCacheEnabled != 0) {
         if (PCDeviceStateCache.vertex_declaration == declaration) {
             return;
@@ -296,9 +285,7 @@ extern "C" void PCDeviceSetVertexShaderConstantIPc(u32 start, const i32 *data, u
     PCDeviceLastResult = PCDeviceBackend.device->methods->set_vertex_shader_constant_i(PCDeviceBackend.device, start, data, count);
 }
 
-// noinline: the original calls NuVpSubmit out of line from PC_DEVICE_BACKEND::ResetViewport; VC8 would inline it
-// there.
-extern "C" __declspec(noinline) void NuVpSubmit(const PC_VIEWPORT *viewport) {
+extern "C" void NuVpSubmit(const PC_VIEWPORT *viewport) {
     if (viewport != NULL) {
         PCDeviceBackend.ApplyViewport(viewport);
     }
@@ -324,9 +311,7 @@ extern "C" void PCDeviceStretchRect(PC_TEXTURE_RESOURCE *source, const RECT *sou
         PCDeviceBackend.device->methods->stretch_rect(PCDeviceBackend.device, source, source_rect, destination, destination_rect, filter);
 }
 
-// noinline: the original calls PCDeviceTestCooperativeLevel out of line from PC_DEVICE_BACKEND::CreateOrResetDevice;
-// VC8 would inline it there.
-extern "C" __declspec(noinline) HRESULT PCDeviceTestCooperativeLevel() {
+extern "C" HRESULT PCDeviceTestCooperativeLevel() {
     PC_D3D9_DEVICE *device = PCDeviceBackend.device;
     return device->methods->test_cooperative_level(device);
 }
@@ -431,27 +416,19 @@ extern "C" void PCDeviceReleaseTexture(PC_TEXTURE_RESOURCE **texture) {
     }
 }
 
-// noinline: the original calls PCDeviceLockVertexBuffer out of line from
-// PC_DEVICE_BACKEND::BuildDefaultPoolResources; VC8 would inline it there.
-extern "C" __declspec(noinline) void PCDeviceLockVertexBuffer(u32 offset, u32 size, void **data, u32 flags, PC_BUFFER_RESOURCE *resource) {
+extern "C" void PCDeviceLockVertexBuffer(u32 offset, u32 size, void **data, u32 flags, PC_BUFFER_RESOURCE *resource) {
     PCDeviceLastResult = resource->methods->lock(resource, offset, size, data, flags);
 }
 
-// noinline: the original calls PCDeviceUnlockVertexBuffer out of line from
-// PC_DEVICE_BACKEND::BuildDefaultPoolResources; VC8 would inline it there.
-extern "C" __declspec(noinline) HRESULT PCDeviceUnlockVertexBuffer(PC_BUFFER_RESOURCE *resource) {
+extern "C" HRESULT PCDeviceUnlockVertexBuffer(PC_BUFFER_RESOURCE *resource) {
     return resource->methods->unlock(resource);
 }
 
-// noinline: the original calls PCDeviceLockIndexBuffer out of line from
-// PC_DEVICE_BACKEND::BuildDefaultPoolResources; VC8 would inline it there.
-extern "C" __declspec(noinline) void PCDeviceLockIndexBuffer(u32 offset, u32 size, void **data, u32 flags, PC_BUFFER_RESOURCE *resource) {
+extern "C" void PCDeviceLockIndexBuffer(u32 offset, u32 size, void **data, u32 flags, PC_BUFFER_RESOURCE *resource) {
     PCDeviceLastResult = resource->methods->lock(resource, offset, size, data, flags);
 }
 
-// noinline: the original calls PCDeviceUnlockIndexBuffer out of line from
-// PC_DEVICE_BACKEND::BuildDefaultPoolResources; VC8 would inline it there.
-extern "C" __declspec(noinline) HRESULT PCDeviceUnlockIndexBuffer(PC_BUFFER_RESOURCE *resource) {
+extern "C" HRESULT PCDeviceUnlockIndexBuffer(PC_BUFFER_RESOURCE *resource) {
     return resource->methods->unlock(resource);
 }
 

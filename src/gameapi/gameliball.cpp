@@ -8160,7 +8160,9 @@ extern "C" {
     }
 
     void cbPtlChangeCutOff(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
+        edui_slider_s *slider = (edui_slider_s *)item;
         DEBRIS_INFO *effect;
+        f32 value;
         if (edpp_nearest == -1) {
             return;
         }
@@ -8168,14 +8170,17 @@ extern "C" {
             return;
         }
         effect = debtab[debkeydata[edpp_ptls[edpp_nearest].instance_id].effect_index];
-        effect->clip_extent = ((edui_slider_s *)item)->value;
-        if (((edui_slider_s *)item)->value < effect->cut_on) {
-            effect->cut_on = ((edui_slider_s *)item)->value;
+        value = slider->value;
+        effect->clip_extent = value;
+        if (value < effect->cut_on) {
+            effect->cut_on = value;
         }
     }
 
     void cbPtlChangeCutOn(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
+        edui_slider_s *slider = (edui_slider_s *)item;
         DEBRIS_INFO *effect;
+        f32 value;
         if (edpp_nearest == -1) {
             return;
         }
@@ -8183,9 +8188,10 @@ extern "C" {
             return;
         }
         effect = debtab[debkeydata[edpp_ptls[edpp_nearest].instance_id].effect_index];
-        effect->cut_on = ((edui_slider_s *)item)->value;
-        if (((edui_slider_s *)item)->value > effect->clip_extent) {
-            effect->clip_extent = ((edui_slider_s *)item)->value;
+        value = slider->value;
+        effect->cut_on = value;
+        if (value > effect->clip_extent) {
+            effect->clip_extent = value;
         }
     }
 
@@ -12174,14 +12180,16 @@ extern "C" {
         if (terrain->normals[1].y > 65535.0) {
             for (i = 0; i <= 1; ++i) {
                 t = (f32)i;
-                NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x, CurrentTerrain->groups[index].origin.y + points[0].y, CurrentTerrain->groups[index].origin.z + points[0].z,
+                NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x, CurrentTerrain->groups[index].origin.y + points[0].y,
+                                CurrentTerrain->groups[index].origin.z + points[0].z,
                                 CurrentTerrain->groups[index].origin.x + points[1].x + (points[2].x - points[1].x) * t,
                                 CurrentTerrain->groups[index].origin.y + points[1].y + (points[2].y - points[1].y) * t,
                                 CurrentTerrain->groups[index].origin.z + points[1].z + (points[2].z - points[1].z) * t, colour);
             }
             for (i = 0; i <= 1; ++i) {
                 t = (f32)i;
-                NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[1].x, CurrentTerrain->groups[index].origin.y + points[1].y, CurrentTerrain->groups[index].origin.z + points[1].z,
+                NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[1].x, CurrentTerrain->groups[index].origin.y + points[1].y,
+                                CurrentTerrain->groups[index].origin.z + points[1].z,
                                 CurrentTerrain->groups[index].origin.x + points[0].x + (points[2].x - points[0].x) * t,
                                 CurrentTerrain->groups[index].origin.y + points[0].y + (points[2].y - points[0].y) * t,
                                 CurrentTerrain->groups[index].origin.z + points[0].z + (points[2].z - points[0].z) * t, colour);
@@ -12206,8 +12214,11 @@ extern "C" {
                                 CurrentTerrain->groups[index].origin.z + points[1].z + (points[3].z - points[1].z) * t, colour);
             }
         }
-        NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x, CurrentTerrain->groups[index].origin.y + points[0].y, CurrentTerrain->groups[index].origin.z + points[0].z, CurrentTerrain->groups[index].origin.x + points[0].x + normal->x,
-                        CurrentTerrain->groups[index].origin.y + points[0].y + normal->y, CurrentTerrain->groups[index].origin.z + points[0].z + normal->z, (green << 8) + blue);
+        NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x, CurrentTerrain->groups[index].origin.y + points[0].y,
+                        CurrentTerrain->groups[index].origin.z + points[0].z,
+                        CurrentTerrain->groups[index].origin.x + points[0].x + normal->x,
+                        CurrentTerrain->groups[index].origin.y + points[0].y + normal->y,
+                        CurrentTerrain->groups[index].origin.z + points[0].z + normal->z, (green << 8) + blue);
     }
 
     void TerrDrawPlatCol(TERRAIN_POLYGON_INFO *terrain, i16 index, i32 colour) {
@@ -12250,14 +12261,16 @@ extern "C" {
         if (terrain->normals[1].y > 65535.0) {
             for (i = 0; i <= 1; ++i) {
                 t = (f32)i;
-                NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x, CurrentTerrain->groups[index].origin.y + points[0].y, CurrentTerrain->groups[index].origin.z + points[0].z,
+                NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x, CurrentTerrain->groups[index].origin.y + points[0].y,
+                                CurrentTerrain->groups[index].origin.z + points[0].z,
                                 CurrentTerrain->groups[index].origin.x + points[1].x + (points[2].x - points[1].x) * t,
                                 CurrentTerrain->groups[index].origin.y + points[1].y + (points[2].y - points[1].y) * t,
                                 CurrentTerrain->groups[index].origin.z + points[1].z + (points[2].z - points[1].z) * t, colour);
             }
             for (i = 0; i <= 1; ++i) {
                 t = (f32)i;
-                NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[1].x, CurrentTerrain->groups[index].origin.y + points[1].y, CurrentTerrain->groups[index].origin.z + points[1].z,
+                NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[1].x, CurrentTerrain->groups[index].origin.y + points[1].y,
+                                CurrentTerrain->groups[index].origin.z + points[1].z,
                                 CurrentTerrain->groups[index].origin.x + points[0].x + (points[2].x - points[0].x) * t,
                                 CurrentTerrain->groups[index].origin.y + points[0].y + (points[2].y - points[0].y) * t,
                                 CurrentTerrain->groups[index].origin.z + points[0].z + (points[2].z - points[0].z) * t, colour);
@@ -12293,12 +12306,17 @@ extern "C" {
                                 CurrentTerrain->groups[index].origin.y + points[1].y + (points[3].y - points[1].y) * t,
                                 CurrentTerrain->groups[index].origin.z + points[1].z + (points[3].z - points[1].z) * t, colour);
             }
-            NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[3].x, CurrentTerrain->groups[index].origin.y + points[3].y, CurrentTerrain->groups[index].origin.z + points[3].z,
-                            CurrentTerrain->groups[index].origin.x + points[3].x + points[5].x, CurrentTerrain->groups[index].origin.y + points[3].y + points[5].y,
+            NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[3].x, CurrentTerrain->groups[index].origin.y + points[3].y,
+                            CurrentTerrain->groups[index].origin.z + points[3].z,
+                            CurrentTerrain->groups[index].origin.x + points[3].x + points[5].x,
+                            CurrentTerrain->groups[index].origin.y + points[3].y + points[5].y,
                             CurrentTerrain->groups[index].origin.z + points[3].z + points[5].z, 0xff);
         }
-        NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x, CurrentTerrain->groups[index].origin.y + points[0].y, CurrentTerrain->groups[index].origin.z + points[0].z, CurrentTerrain->groups[index].origin.x + points[0].x + points[4].x,
-                        CurrentTerrain->groups[index].origin.y + points[0].y + points[4].y, CurrentTerrain->groups[index].origin.z + points[0].z + points[4].z, 0xff);
+        NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x, CurrentTerrain->groups[index].origin.y + points[0].y,
+                        CurrentTerrain->groups[index].origin.z + points[0].z,
+                        CurrentTerrain->groups[index].origin.x + points[0].x + points[4].x,
+                        CurrentTerrain->groups[index].origin.y + points[0].y + points[4].y,
+                        CurrentTerrain->groups[index].origin.z + points[0].z + points[4].z, 0xff);
     }
 
     TERRAIN_POLYGON_INFO *ScaleTerrain = 0;
@@ -12970,11 +12988,11 @@ extern "C" {
 
 extern "C" i32 TerrainFreeId(void *id) {
     TERRAIN_SET *terrain = CurrentTerrain;
-    i32 i = 0;
+    i32 i;
     if (terrain == NULL) {
         return 0;
     }
-    for (; i < 64; ++i) {
+    for (i = 0; i < 64; ++i) {
         if (terrain->track_slots[i].id == id) {
             terrain->track_slots[i].id = NULL;
             return 1;
@@ -14615,10 +14633,10 @@ extern "C" {
                   NU_FABS_COPY(WallSplList[i].position.z - query->position.z, temp, absolute_z) < 64.0f)) {
                 continue;
             }
-            const f32 reach_sq = (query->collision_radius + 0.005f + query->horizontal_movement_length) *
-                                 (query->collision_radius + 0.005f + query->horizontal_movement_length);
-            if (!(reach_sq > (WallSplList[i].position.x - query->position.x) * (WallSplList[i].position.x - query->position.x) +
-                                 (WallSplList[i].position.z - query->position.z) * (WallSplList[i].position.z - query->position.z))) {
+            if (!(((query->collision_radius + 0.005f + query->horizontal_movement_length) *
+                   (query->collision_radius + 0.005f + query->horizontal_movement_length)) >
+                  (WallSplList[i].position.x - query->position.x) * (WallSplList[i].position.x - query->position.x) +
+                      (WallSplList[i].position.z - query->position.z) * (WallSplList[i].position.z - query->position.z))) {
                 continue;
             }
             edge.x = query->movement.x;
@@ -17710,7 +17728,6 @@ i16 *NewScanHandelFull(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_ty
     i32 scaled_count;
     TerrainScanBounds bounds;
     TerrainScanBounds *const scan = &bounds;
-    f32 extent_sq;
     f32 scan_radius;
     NUVEC4 *vertices;
     TERRAIN_HANDLE_END *end_header;
@@ -17751,9 +17768,10 @@ i16 *NewScanHandelFull(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_ty
         scan->min_z = (f32)(position->z + movement->z - 0.02f - radius);
         scan->max_z = (f32)(position->z + 0.02f + radius);
     }
-    extent_sq = (scan->min_x - scan->max_x) * (scan->min_x - scan->max_x) + (scan->min_y - scan->max_y) * (scan->min_y - scan->max_y) +
-                (scan->min_z - scan->max_z) * (scan->min_z - scan->max_z);
-    scan_radius = NuFsqrt((f32)(extent_sq + 0.05f));
+    scan_radius = NuFsqrt(
+        (f32)(((scan->min_x - scan->max_x) * (scan->min_x - scan->max_x) + (scan->min_y - scan->max_y) * (scan->min_y - scan->max_y) +
+               (scan->min_z - scan->max_z) * (scan->min_z - scan->max_z)) +
+              0.05f));
     for (i32 cell_index = 0; cell_index < CurrentTerrain->used_cell_count; ++cell_index) {
         TERRAIN_CELL *cell = &CurrentTerrain->cells[cell_index];
         if (!(scan->max_x >= cell->min_x && scan->max_z >= cell->min_z && cell->max_x >= scan->min_x && cell->max_z >= scan->min_z)) {
@@ -18128,9 +18146,8 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
     }
     shape_count = 0;
     {
-        const f32 extent_sq = (min_x - max_x) * (min_x - max_x) + (min_y - max_y) * (min_y - max_y) + (min_z - max_z) * (min_z - max_z);
         // Uses the squared extent plus the margin directly as the sphere radius.
-        scan_radius = extent_sq + 0.05f;
+        scan_radius = ((min_x - max_x) * (min_x - max_x) + (min_y - max_y) * (min_y - max_y) + (min_z - max_z) * (min_z - max_z)) + 0.05f;
     }
     while (subset[0] > 0) {
         const i32 group_index = subset[1];
@@ -18371,7 +18388,6 @@ extern "C" {
                 break;
             }
             case 1: {
-                f32 extent_sq;
                 if (query->movement.x > 0.0f) {
                     min_x = query->position.x - 0.02f - query->collision_radius;
                     max_x = query->movement.x + query->position.x + 0.02f + query->collision_radius;
@@ -18393,8 +18409,9 @@ extern "C" {
                     min_z = query->movement.z + query->position.z - 0.02f - query->collision_radius;
                     max_z = query->position.z + 0.02f + query->collision_radius;
                 }
-                extent_sq = (min_x - max_x) * (min_x - max_x) + (min_y - max_y) * (min_y - max_y) + (min_z - max_z) * (min_z - max_z);
-                scan_radius = NuFsqrt((f32)(extent_sq + (f64)1.02f));
+                scan_radius = NuFsqrt(
+                    (f32)(((min_x - max_x) * (min_x - max_x) + (min_y - max_y) * (min_y - max_y) + (min_z - max_z) * (min_z - max_z)) +
+                          (f64)1.02f));
                 break;
             }
         }
@@ -18466,8 +18483,7 @@ extern "C" {
                     const f64 dy = ((min_y + max_y) * NuQFntHalfScale - group->origin.y) * TerI->inverse_object_scale;
                     const f64 dx = (min_x + max_x) * NuQFntHalfScale - group->origin.x;
                     const f64 dz = (min_z + max_z) * NuQFntHalfScale - group->origin.z;
-                    const f32 distance_sq = dx * dx + dy * dy + dz * dz;
-                    if (distance_sq < (group->radius + scan_radius) * (group->radius + scan_radius)) {
+                    if ((dx * dx + dy * dy + dz * dz) < (group->radius + scan_radius) * (group->radius + scan_radius)) {
                         for (i32 remaining = handle[0]; remaining > 0; --remaining, ++shapes) {
                             TERRAIN_POLYGON_INFO *shape = shapes->shape;
                             if (cursor < limit && TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask) &&

@@ -2631,8 +2631,7 @@ extern "C" {
         part_page_on[signed_page] = 1;
     }
 
-    // noinline: the original calls edpartStopPage out of line from Parts_Stop; VC8 would inline it there.
-    __declspec(noinline) void edpartStopPage(u8 page) {
+    void edpartStopPage(u8 page) {
         part_page_on[(i8)page] = 0;
     }
 
@@ -2877,11 +2876,12 @@ extern "C" {
     }
 
     void edpartChangeDebrisPerSec(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
+        edui_slider_s *slider = (edui_slider_s *)item;
         if (edpart_nearest_type != NULL) {
             if (edpart_set_debris == 0) {
-                edpart_nearest_type->trail_rates[0] = (f32)(i32)((edui_slider_s *)item)->value;
+                edpart_nearest_type->trail_rates[0] = (f32)(i32)slider->value;
             } else if (edpart_set_debris == 1) {
-                edpart_nearest_type->trail_rates[1] = (f32)(i32)((edui_slider_s *)item)->value;
+                edpart_nearest_type->trail_rates[1] = (f32)(i32)slider->value;
             }
         }
     }

@@ -689,8 +689,7 @@ extern "C" void UpdatePushBlocks(void *world_ptr, void *, f32) {
                         NUVEC *translation = &NuSpecialGetInstanceMtx(&p->end_position_specials[j])->translation;
                         NUVEC *target = &p->snap_positions[p->snap_index];
                         f32 z_product = (target->z - p->end_position_origins[j].z) * fraction;
-                        f32 x_product = (target->x - p->end_position_origins[j].x) * fraction;
-                        translation->x = p->end_position_origins[j].x + x_product;
+                        translation->x = p->end_position_origins[j].x + ((target->x - p->end_position_origins[j].x) * fraction);
                         translation->z = p->end_position_origins[j].z + z_product;
                         NuSpecialUpdate(&p->end_position_specials[j]);
                     }

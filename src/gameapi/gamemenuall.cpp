@@ -2115,8 +2115,7 @@ void Text3DStringEncodeFont(u8 *source, u16 *destination, VUFNT *font) {
 VUFNT *QFont2D = 0;
 VUFNT *SmartTextFont = 0;
 
-// noinline: the original calls Text3DStringEncode out of line from IntroText_Draw; VC8 would inline it there.
-__declspec(noinline) void Text3DStringEncode(char *source, u16 *destination) {
+void Text3DStringEncode(char *source, u16 *destination) {
     Text3DStringEncodeFont((u8 *)source, destination, SmartTextFont != NULL ? SmartTextFont : QFont2D);
 }
 
@@ -3056,8 +3055,7 @@ void UnloadGameFont(i32 unused) {
     NuQFntDestroy(QFont2D);
 }
 
-// noinline: the original calls SetQFont2D out of line from IntroText_Draw; VC8 would inline it there.
-__declspec(noinline) void SetQFont2D(void) {
+void SetQFont2D(void) {
     NuQFntSetCoordinateSystem(NUQFNT_CS_640X224);
     NuQFntSet(QFont2D);
     NuQFntSetSpaceWidth(QFont2D, 12.0f);
@@ -3566,8 +3564,7 @@ void DrawMenuEntryEx(MENU *menu, char *text, u8 alpha) {
     scale = (view->item_scale_x == 0.0f ? MenuTextScale : view->item_scale_x) * dme_sy;
     spacing = (view->item_spacing == 0.0f ? MENUDY : view->item_spacing) * dme_sy;
     if (view->item_offsets != NULL) {
-        f32 offset_x = view->item_offsets[0];
-        Text3DEx2(text, (f32)(view->draw_x + (f64)offset_x * view->item_offset_scale),
+        Text3DEx2(text, (f32)(view->draw_x + (f64)view->item_offsets[0] * view->item_offset_scale),
                   (f32)(view->draw_y + (f64)view->item_offsets[1] * view->item_offset_scale), view->draw_z, (f32)((f64)scale * dme_sx),
                   scale, scale, dme_align, 0, 0, 0, alpha >> 2);
     }

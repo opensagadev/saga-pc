@@ -108,13 +108,8 @@ void MenuDrawMissions(MENU *menu) {
     f32 alpha;
     f32 opacity;
     f32 size;
-    f32 x;
     f32 absolute_x;
-    f32 highlight;
-    f32 icon_size;
     i32 i;
-    i32 appearance;
-    MISSIONSYS *system;
     char time[64];
     char text[64];
     i32 select0;
@@ -127,8 +122,7 @@ void MenuDrawMissions(MENU *menu) {
         return;
     }
     alpha = MenuAlpha;
-    system = MissionSys;
-    SmartTextEx(TTab[system->missions[MissionMenuSelection].name_id], 0.0f, MissionNameY, 1.0f, MissionNameScale, MissionNameScale,
+    SmartTextEx(TTab[MissionSys->missions[MissionMenuSelection].name_id], 0.0f, MissionNameY, 1.0f, MissionNameScale, MissionNameScale,
                 MissionNameScale, 0, 255, 191, 0, 1.7f, 1, NULL, 0, (u32)(i32)(128.0f * MissionsAlpha * alpha));
     SmartTextEx(TTab[MissionMenuInstructionText], 0.0f, 0.525f, 1.0f, MissionNameScale, MissionNameScale, MissionNameScale, 0, 255, 255,
                 255, 1.25f, 1, NULL, 0, (u32)(i32)(96.0f * alpha));
@@ -144,18 +138,16 @@ void MenuDrawMissions(MENU *menu) {
     }
     for (i = 0; i < MissionSys->count; ++i) {
         opacity = (MissionIconScale[i] * 0.3f + 0.7f) * alpha;
-        x = MissionIconX[i] - 0.0f;
-        absolute_x = MissionsFabs(x);
+        absolute_x = MissionsFabs(MissionIconX[i] - 0.0f);
         if (!(absolute_x > 1.0f)) {
             if (absolute_x > 0.5f) {
                 opacity *= 1.0f - (absolute_x - 0.5f) * 2.0f;
             }
             if (opacity > 0.0f) {
-                highlight = i == MissionMenuSelection && menu_flash ? 0.7f : 1.0f;
-                icon_size = MissionIconBaseSize + MissionIconScale[i] * (MissionIconSelectedSize - MissionIconBaseSize);
-                appearance = Game.mission_save.completed[i] != 0 ? 168 : 167;
-                DrawCharIcon(MissionSys->missions[i].find_character, MissionIconX[i], MissionIconY, 0.0f, icon_size, appearance, opacity,
-                             highlight * opacity, 1, NULL);
+                DrawCharIcon(MissionSys->missions[i].find_character, MissionIconX[i], MissionIconY, 0.0f,
+                             MissionIconBaseSize + MissionIconScale[i] * (MissionIconSelectedSize - MissionIconBaseSize),
+                             Game.mission_save.completed[i] != 0 ? 168 : 167, opacity,
+                             (i == MissionMenuSelection && menu_flash ? 0.7f : 1.0f) * opacity, 1, NULL);
             }
         }
     }

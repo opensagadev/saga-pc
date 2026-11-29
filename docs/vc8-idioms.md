@@ -881,8 +881,10 @@ Write the tests one by one in retail's order (`LightSabreStreakCode`,
 
 ### I71: stack slots follow reference counts, so a slot swap names a variable swap
 
-VC8 orders the frame's local slots by how often each local is referenced,
-the most referenced at the lowest address (ties go to the first use);
+VC8 orders the frame's local slots by size and then by how often each local
+is referenced, the most referenced at the lowest address; ties go to the local
+whose last reference comes earlier. The full algorithm, with slot sharing and
+parameter home slots, is in docs/vc8-register-allocation.md, section 12;
 declaration order and names have no effect. Read our slots from the `/FAsc`
 listing (`_end$ = -12`, block locals as `_alpha$106101`, temporaries as
 `tvNNN`) and name each retail access with them. If retail stores a value to
@@ -970,13 +972,8 @@ as recorded differences.
 - U10 argument evaluation order. `GizObstacle_PlayForwards`.
 - U11 scheduling of a global store. `InitStillRender`.
 - U12 a call to an empty function in another unit kept although the caller
-  relies on eax surviving it; moving the callee into the unit inlines it away
-  (and breaks ten exact functions). The callee was in the caller's unit: VC8
-  keeps registers across calls to functions of the same unit
-  (docs/vc8-register-allocation.md, section 7). A naked `ret` stub in the
-  unit keeps the call and `ECX`/`EDX` (`NuFParResume` exact in the test) but
-  loses `EAX` (`NuFParSuspend`), so it is not the original form and is not in
-  the source.
+  relies on eax surviving it. Solved: the callee is a variadic report function
+  in the caller's own unit (docs/vc8-register-allocation.md, section 7).
 - U13 hoisting of a return constant / epilogue sharing. `Action_ReleaseLocator`.
 - U14 jump threading of a `break` into the post-loop test: retail re-tests
   `distance <= 0` after the loop, ours jumps straight to `return 0` and needs

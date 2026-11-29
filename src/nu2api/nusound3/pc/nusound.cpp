@@ -30,6 +30,14 @@
 static i32 PCSoundLoopVoiceCount = 0;
 static i32 PCSoundOneShotVoiceCount = 0;
 extern "C" {
+    /* The sound error report; callers pass a path, an index, an HRESULT or nothing. Its print is compiled out of the shipped build; what is
+     * left stores through a pointer to its own local, which emits nothing but keeps every call. */
+    void PCSoundFailure(...) {
+        i32 length;
+        i32 *out = &length;
+        *out = 0;
+    }
+
     HANDLE PCSoundMixEvent = 0;
     HANDLE PCSoundSampleWorkerHandle = 0;
     volatile u8 PCSoundSampleWorkerStop = 0;

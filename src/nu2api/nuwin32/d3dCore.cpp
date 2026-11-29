@@ -432,8 +432,7 @@ void PC_DEVICE_BACKEND::ReleaseDefaultPoolResources() {
     }
 }
 
-// noinline: the original calls EndScene out of line from PCDeviceEndScene; VC8 would inline it there.
-__declspec(noinline) HRESULT PC_DEVICE_BACKEND::EndScene() {
+HRESULT PC_DEVICE_BACKEND::EndScene() {
     PC_D3D9_DEVICE *view = device;
     return view->methods->end_scene(view);
 }
@@ -493,17 +492,13 @@ void PC_DEVICE_BACKEND::DrawScreenTriangle(u8 without_pixel_shader) {
     PCDeviceDrawPrimitive(4, 0, 1);
 }
 
-// noinline: the original calls DrawPostEffectQuad out of line from PCGraphicsDrawPostEffectQuad; VC8 would inline
-// it there.
-__declspec(noinline) void PC_DEVICE_BACKEND::DrawPostEffectQuad() {
+void PC_DEVICE_BACKEND::DrawPostEffectQuad() {
     PCDeviceSetVertexDeclaration(position_uv_declaration);
     PCDeviceSetStreamSource(0, quad_buffer, 0, 20);
     PCDeviceDrawPrimitive(5, 0, 2);
 }
 
-// noinline: the original calls DrawPostEffectIndexed out of line from PCGraphicsDrawPostEffectIndexed; VC8 would
-// inline it there.
-__declspec(noinline) void PC_DEVICE_BACKEND::DrawPostEffectIndexed() {
+void PC_DEVICE_BACKEND::DrawPostEffectIndexed() {
     PCDeviceSetVertexDeclaration(position_uv_declaration);
     PCDeviceSetStreamSource(0, grid_vertex_buffer, 0, 20);
     PCDeviceSetIndices(grid_index_buffer);
@@ -1305,8 +1300,7 @@ void PC_DEVICE_BACKEND::CreateOrResetDevice(i32 reposition_window) {
     NudxFw_D3DEndCriticalSection();
 }
 
-// noinline: the original calls BeginScene out of line from PCDeviceBeginScene; VC8 would inline it there.
-__declspec(noinline) void PC_DEVICE_BACKEND::BeginScene() {
+void PC_DEVICE_BACKEND::BeginScene() {
     PCGraphicsFrameScratchCount.reset_word = 0;
     PCGraphicsBoundShader = -1;
     PCGraphicsFrameState = -1;

@@ -2917,3 +2917,17 @@ void APICharacterSysInit(VARIPTR *cursor, VARIPTR end, i32 character_count, i32 
 /* Table sine and cosine of an angle in radians; the cosine negates the angle. */
 
 // extern "C"
+
+/* The character model load report. Its print is compiled out of the shipped build; what is left stores through a pointer to
+ * its own local, which emits nothing but keeps every call. */
+void PCCharacterModelDiagnosticNoOp(const char *format, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
+void PCCharacterSystemExistingNoOp(const char *format, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
