@@ -8011,6 +8011,16 @@ extern "C" {
         PCGraphicsResizeEffectTexture(texture, width, height, format);
     }
 
+    static inline void PCGraphicsSetTextureFilter(GRAPHICS_RENDER_TEXTURE *texture, u32 min_filter, u32 mag_filter) {
+        texture->min_filter = min_filter;
+        texture->mag_mip_filter = mag_filter;
+    }
+
+    static inline void PCGraphicsSetTextureAddress(GRAPHICS_RENDER_TEXTURE *texture, u32 address_u, u32 address_v) {
+        texture->address_u = address_u;
+        texture->address_v = address_v;
+    }
+
     static void PCGraphicsBindStageTexture(u32 stage, GRAPHICS_RENDER_TEXTURE *texture) {
         if (texture != NULL) {
             const u32 *tuple = &texture->flags;
@@ -8355,10 +8365,8 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             PCDeviceSetVertexShaderConstantsF(4, output_bias, 1);
             PCDeviceSetPixelShaderConstantsF(0, weights, 1);
             output->flags = (((output->flags & 0xfca5dbf0) | (output_lod & 15)) & 0xffffff0f) | ((output_lod & 15) << 4) | 0xa41b00;
-            PCGraphicsPostEffectWorkTexture->flags =
-                (((PCGraphicsPostEffectWorkTexture->flags & 0xfffffbff) | 0x300) & 0xffffdfff) | 0x1800;
-            PCGraphicsPostEffectWorkTexture->flags =
-                (((PCGraphicsPostEffectWorkTexture->flags & 0xfff5ffff) | 0x40000) & 0xfc2fffff) | 0x200000;
+            PCGraphicsSetTextureAddress(PCGraphicsPostEffectWorkTexture, 3, 3);
+            PCGraphicsSetTextureFilter(PCGraphicsPostEffectWorkTexture, 2, 2);
             PCGraphicsBindStageTexture(0, PCGraphicsPostEffectWorkTexture);
             PCGraphicsBindStageTexture(1, PCGraphicsPostEffectWorkTexture);
             PCGraphicsBindStageTexture(2, PCGraphicsPostEffectWorkTexture);
@@ -8439,10 +8447,8 @@ void NuSpeedBlurFilter::render() {
     }
     PCDisplayHandlerBindPrograms(programs[0]);
     PCDeviceSetVertexShaderConstantsF(platform_uniform, constants, 2);
-    PCGraphicsPostEffectBackBufferTexture->flags =
-        ((PCGraphicsPostEffectBackBufferTexture->flags & 0xfff5ffff) | 0x40000) & 0xfc2fffff | 0x200000;
-    PCGraphicsPostEffectBackBufferTexture->flags =
-        ((PCGraphicsPostEffectBackBufferTexture->flags & 0xfffffbff) | 0x300) & 0xffffdfff | 0x1800;
+    PCGraphicsSetTextureFilter(PCGraphicsPostEffectBackBufferTexture, 2, 2);
+    PCGraphicsSetTextureAddress(PCGraphicsPostEffectBackBufferTexture, 3, 3);
     PCGraphicsBindStageTexture(0, PCGraphicsPostEffectBackBufferTexture);
     if (PCDeviceHardwareVertexProcessingPC <= 1) {
         PCGraphicsBindStageTexture(1, PCGraphicsPostEffectBackBufferTexture);
@@ -10036,10 +10042,8 @@ void NuMainFilter::RenderBloom() {
         color_texture->flags = (color_texture->flags & 0xfc25ffff) | 0x240000;
         PCGraphicsBindStageTexture(0, color_texture);
     }
-    PCGraphicsPostEffectBackBufferTexture->flags =
-        ((PCGraphicsPostEffectBackBufferTexture->flags & 0xfff5ffff) | 0x40000) & 0xfc2fffff | 0x200000;
-    PCGraphicsPostEffectBackBufferTexture->flags =
-        ((PCGraphicsPostEffectBackBufferTexture->flags & 0xfffffbff) | 0x300) & 0xffffdfff | 0x1800;
+    PCGraphicsSetTextureFilter(PCGraphicsPostEffectBackBufferTexture, 2, 2);
+    PCGraphicsSetTextureAddress(PCGraphicsPostEffectBackBufferTexture, 3, 3);
     PCGraphicsBindStageTexture(3, PCGraphicsPostEffectBackBufferTexture);
     PCDeviceSetRenderState(D3DRS_CULLMODE, 1);
     PCDeviceSetRenderState(D3DRS_ALPHATESTENABLE, 0);
