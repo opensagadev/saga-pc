@@ -137,13 +137,10 @@ i32 SoundQueue::IsStreamIdle() {
     if (this == NULL) {
         return 1;
     }
-    if (count != 0) {
-        return 0;
+    if (count == 0 && (stream_state == SOUNDQUEUE_STATE_STOPPED || stream_state == SOUNDQUEUE_STATE_PAUSED)) {
+        return 1;
     }
-    if (stream_state != SOUNDQUEUE_STATE_STOPPED && (stream_state != SOUNDQUEUE_STATE_PAUSED || stream_flags == 0)) {
-        return 0;
-    }
-    return 1;
+    return 0;
 }
 
 i32 SoundQueue::GetStatus() {

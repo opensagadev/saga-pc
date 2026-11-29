@@ -1342,10 +1342,10 @@ extern "C" void DrawStatusScreen(WORLDINFO *) {
             StatusPacket.current_gold_brick == DrawGoldBrick_Stage) {
             f32 duration;
             if (DrawGoldBrick_Phase == 4) {
-                duration = 5.5f;
-                if (StatusPacket.stage->step_time >= duration) {
+                if (StatusPacket.stage->step_time >= 5.5f) {
                     goto draw_stages;
                 }
+                duration = 5.5f;
             } else {
                 duration = StatusPacket.stage->step_duration;
             }

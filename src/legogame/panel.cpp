@@ -1334,22 +1334,25 @@ extern "C" {
         if (HUB_ADATA != NULL && WORLD->area == HUB_ADATA) {
             Customiser_TransformToPanel(CharacterCustomiser);
         }
-        paused = screendump != 0 ? save_paused : Paused;
+        if (screendump != 0) {
+            paused = save_paused;
+        } else {
+            paused = Paused;
+        }
         if (NuMainSkipCutBorders != 0 && paused == 0 && (WORLD->current_level->flags & LEVEL_GAMEPLAY) != 0) {
             return;
         }
         const i32 loading_level = waiting_for_level;
         if (loading_level != -1) {
             if (DRAWBGLOAD != 0 && bgGetProcActive() != NULL) {
-                char *loading_name = LDataList[loading_level].name;
-                i32 red;
-                i32 green;
+                u8 red;
+                u8 green;
                 if (abort_load != 0) {
-                    sprintf(bonus_score, "Aborting ''%s''", loading_name);
+                    sprintf(bonus_score, "Aborting ''%s''", LDataList[loading_level].name);
                     red = 255;
                     green = 0;
                 } else {
-                    sprintf(bonus_score, "Loading ''%s''", loading_name);
+                    sprintf(bonus_score, "Loading ''%s''", LDataList[loading_level].name);
                     red = 0;
                     green = 255;
                 }
