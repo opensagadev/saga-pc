@@ -2774,8 +2774,7 @@ bool OccluderSet::IsOccludedOBB(NUVEC const *minimum, NUVEC const *maximum, NUMT
                 delta.x = corners[corner].x - first.x;
                 delta.y = corners[corner].y - first.y;
                 delta.z = 0.0f;
-                f32 distance = delta.y * normal.y + normal.x * delta.x + delta.z * normal.z;
-                if (distance < 0.01f) {
+                if ((delta.y * normal.y + normal.x * delta.x + delta.z * normal.z) < 0.01f) {
                     goto next_occluder;
                 }
             }
@@ -3452,8 +3451,7 @@ extern "C" i32 rawClip(const NUVEC4 *input, NUVEC4 *output, i32, const NUVEC4 *p
     for (i32 edge = 0; edge < 12; ++edge) {
         const NUVEC4 *a = &input[cubeEdgeIndices[edge][0]];
         const NUVEC4 *b = &input[cubeEdgeIndices[edge][1]];
-        f32 dot_a = a->x * plane->x + a->y * plane->y + a->z * plane->z;
-        f32 da = dot_a + plane->w;
+        f32 da = (a->x * plane->x + a->y * plane->y + a->z * plane->z) + plane->w;
         f32 dot_b = plane->x * b->x + plane->y * b->y + b->z * plane->z;
         f32 db = dot_b + plane->w;
         if (da > 0.0f) {
@@ -3768,8 +3766,7 @@ static i32 ShadowSegmentClip(const NUVEC *point, const NUVEC *end, const NUVEC *
     f32 distance = (delta.x * delta.x + delta.y * delta.y) + delta.z * delta.z;
     distance = distance + projection * projection * length - (dot + dot) * projection;
     f64 sum = (f64)radius0 + radius1;
-    f32 sum_squared = sum * sum;
-    if (sum_squared < distance) {
+    if ((sum * sum) < distance) {
         return 0;
     }
     f64 difference = (f64)radius0 - radius1;
@@ -12058,8 +12055,6 @@ extern "C" {
         i32 i;
         for (i = 0; i < frustum->plane_count; ++i) {
             const NUPLANE *plane = &frustum->planes[i];
-            f32 distance;
-            f32 radius;
             f32 value;
             f32 abs_a;
             f32 abs_b;
@@ -12071,9 +12066,8 @@ extern "C" {
             *(i32 *)&abs_b = *(i32 *)&value & 0x7fffffff;
             value = plane->c;
             *(i32 *)&abs_c = *(i32 *)&value & 0x7fffffff;
-            distance = plane->a * center->x + plane->b * center->y + plane->c * center->z + plane->d;
-            radius = abs_a * extent->x + abs_b * extent->y + abs_c * extent->z;
-            if (distance < -radius) {
+            if ((plane->a * center->x + plane->b * center->y + plane->c * center->z + plane->d) <
+                -(abs_a * extent->x + abs_b * extent->y + abs_c * extent->z)) {
                 return 0;
             }
         }

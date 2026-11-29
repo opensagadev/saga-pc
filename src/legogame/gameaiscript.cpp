@@ -4325,14 +4325,11 @@ i32 Action_AttackOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *p
     GAMEOBJECT *object;
     GAMEOBJECT *target;
     APIOBJECT *opponent;
-    APIOBJECT *reloaded_opponent;
     i32 index;
     i32 fire;
     char *value;
     f32 distance_squared;
-    f32 goal_range;
     f32 attack_range;
-    f32 attack_squared;
     NUVEC delta;
     if (packet == NULL || packet->owner == NULL || ((APIOBJECT *)packet->owner)->owner == NULL) {
         return 1;
@@ -4387,8 +4384,7 @@ i32 Action_AttackOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *p
     }
     distance_squared = NuVecDistSqr(&target->position, &((APIOBJECT *)packet->owner)->position, &delta);
     if ((object->flags_ef4 & APIOBJECT_USE_ONE_AT_ONCE) != 0) {
-        reloaded_opponent = object->ai_packet.opponent;
-        if (oneAtOnce_CanAttack(object, reloaded_opponent->owner) != 0) {
+        if (oneAtOnce_CanAttack(object, object->ai_packet.opponent->owner) != 0) {
             packet->movement_instruction_parameter = 0.0f;
             processor->action_data_1 &= ~AIENGAGE_KEEP_RANGE;
         } else {
@@ -4409,9 +4405,8 @@ i32 Action_AttackOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *p
             packet->movement_look_target = &target->position;
         }
     } else {
-        goal_range = target->ai_packet.mover_height + packet->movement_instruction_parameter + packet->mover_height;
         AIMoveInstruction(packet, &target->ai_packet.last_path_position, 0.0f, &target->ai_packet.path_info, AIMOVE_TO_DESTINATION,
-                          goal_range);
+                          target->ai_packet.mover_height + packet->movement_instruction_parameter + packet->mover_height);
         packet->goal_speed_mode = 0;
     }
     fire = 0;
@@ -4421,8 +4416,7 @@ i32 Action_AttackOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *p
         }
         distance_squared = NuVecDistSqr(&target->position, &((APIOBJECT *)packet->owner)->position, &delta);
         attack_range = target->ai_packet.mover_height + processor->action_data_4 + object->ai_packet.mover_height;
-        attack_squared = attack_range * attack_range;
-        if (distance_squared < attack_squared) {
+        if (distance_squared < (attack_range * attack_range)) {
             fire = 1;
         }
     } else {
@@ -4682,9 +4676,7 @@ extern "C" i32 Action_ShootAtOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AI
     f32 distance;
     i32 outside_arc;
     NUVEC relative;
-    f32 interval;
     f32 interval_2;
-    f32 random;
 
     explicit_range = 0;
     if (packet == NULL || packet->owner == NULL || ((APIOBJECT *)packet->owner)->owner == NULL) {
@@ -4756,15 +4748,13 @@ extern "C" i32 Action_ShootAtOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AI
     }
     packet->movement_look_target = &opponent->position;
     if (MiniCutCam != 0 && (processor->action_data_1 & AIENGAGE_NO_FIRE_IN_MINICUT) != 0) {
-        interval = processor->action_data_5;
-        processor->action_timer = (f32)(NuRandFloat() * interval + 2.0);
+        processor->action_timer = (f32)(NuRandFloat() * processor->action_data_5 + 2.0);
     } else {
         processor->action_timer -= param_6;
     }
     if (opponent->dead == 0 && processor->action_timer <= 0.0f) {
         interval_2 = processor->action_data_5;
-        random = NuRandFloat();
-        processor->action_timer = (f32)(random * interval_2 + 0.5 * interval_2);
+        processor->action_timer = (f32)(NuRandFloat() * interval_2 + 0.5 * interval_2);
         if (PartyMemberInWay(object, opponent) == 0) {
             object->player.pad->buttons_pressed |= GAMEPAD_ACTION;
             object->script_fire_target = opponent;

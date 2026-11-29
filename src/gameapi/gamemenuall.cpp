@@ -3566,8 +3566,7 @@ void DrawMenuEntryEx(MENU *menu, char *text, u8 alpha) {
     scale = (view->item_scale_x == 0.0f ? MenuTextScale : view->item_scale_x) * dme_sy;
     spacing = (view->item_spacing == 0.0f ? MENUDY : view->item_spacing) * dme_sy;
     if (view->item_offsets != NULL) {
-        f32 offset_x = view->item_offsets[0];
-        Text3DEx2(text, (f32)(view->draw_x + (f64)offset_x * view->item_offset_scale),
+        Text3DEx2(text, (f32)(view->draw_x + (f64)view->item_offsets[0] * view->item_offset_scale),
                   (f32)(view->draw_y + (f64)view->item_offsets[1] * view->item_offset_scale), view->draw_z, (f32)((f64)scale * dme_sx),
                   scale, scale, dme_align, 0, 0, 0, alpha >> 2);
     }

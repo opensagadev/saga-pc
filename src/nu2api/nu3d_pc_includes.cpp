@@ -2334,9 +2334,7 @@ extern "C" {
             u32 cell_x = (u32)x;
             u32 cell_z = (u32)z;
             u32 seed = ((cell_z << 2 ^ cell_x) << 3) ^ (cell_z * cell_x);
-            i32 first = (i32)(NuRandFloatSeeded(&seed) * 1.5 + z);
-            i32 second = (i32)(NuRandFloatSeeded(&seed) * 1.5 + x);
-            indices[i] = (f32)((first + second) & 0x1f);
+            indices[i] = (f32)((((i32)(NuRandFloatSeeded(&seed) * 1.5 + z)) + ((i32)(NuRandFloatSeeded(&seed) * 1.5 + x))) & 0x1f);
         }
         PCDeviceUnlockVertexBuffer(child->vertex_buffer);
         PCDeviceUnlockVertexBuffer(NuWaterVertexBuffer);
@@ -9521,7 +9519,6 @@ extern "C" {
         f32 progress;
         f64 next;
         f64 wobble_limit;
-        i32 angle;
         f32 *trig;
         f32 reciprocal;
         f32 jitter_x;
@@ -9663,8 +9660,7 @@ extern "C" {
                     vertices[5].z = vertices[6].z + vertices[7].z;
                     u = NuLgtArcMtl[0].u1 + (1.0f - progress) * (NuLgtArcMtl[0].u0 - NuLgtArcMtl[0].u1) / step;
                 } else {
-                    angle = ((i32)(next * 32768.0) >> 1) & 0x7fff;
-                    trig = &NuTrigTable[angle];
+                    trig = &NuTrigTable[((i32)(next * 32768.0) >> 1) & 0x7fff];
                     vertices[5].x = vertices[7].x * next + vertices[6].x + vertices[10].x * *trig;
                     vertices[5].y = vertices[7].y * next + vertices[6].y + vertices[10].y * *trig;
                     vertices[5].z = vertices[7].z * next + vertices[6].z + *trig * vertices[10].z;
