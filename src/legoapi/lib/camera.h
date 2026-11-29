@@ -29,7 +29,6 @@ extern "C" {
 
     extern i32 GUNSHIPAHACK;
 
-    extern NARROWSOCKEXCEPTION *NarrowSockException;
     i32 ObjInNarrowSock(GAMEOBJECT *, SOCKSYS *, i32);
     void SetCameraMatrices(void);
 

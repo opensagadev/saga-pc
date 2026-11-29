@@ -316,10 +316,10 @@ extern "C" {
 struct SoundQueue {                  // size 0x400
     i32 active;                      // 0x000
     u32 decoder_state;               // 0x004
-    i32 stream_state;                // 0x008
+    volatile i32 stream_state;       // 0x008
     i32 stream_flags;                // 0x00c
-    i32 requested_volume;            // 0x010
-    i32 applied_volume;              // 0x014
+    volatile i32 requested_volume;   // 0x010
+    volatile i32 applied_volume;     // 0x014
     i32 format_mode;                 // 0x018
     WAVEFORMATEX wave_format;        // 0x01c
     u8 unknown_02e[2];               // 0x02e
