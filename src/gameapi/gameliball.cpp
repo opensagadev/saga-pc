@@ -336,7 +336,7 @@ extern "C" {
 }
 
 // The unit normal of a shape with its y stretched by the object scale.
-static inline void TerrainScaleNormal(NUVEC &out, const NUVEC &normal) {
+static __forceinline void TerrainScaleNormal(NUVEC &out, const NUVEC &normal) {
     TerrainQuery_s *query = TerI;
     const f32 inverse_length =
         TerrainDivideNonzeroPC(1.0f, NuFsqrt(normal.x * normal.x + normal.y * normal.y * query->object_scale_sq + normal.z * normal.z));
@@ -2859,7 +2859,8 @@ extern "C" {
         }
     }
 
-    void DebrisEmitterPos(i32 handle, f32 x, f32 y, f32 z) {
+    // MATCH-EXCEPTION: noinline; the original calls this out of line from UpdateParts.
+    __declspec(noinline) void DebrisEmitterPos(i32 handle, f32 x, f32 y, f32 z) {
         if (handle != -1) {
             debkeydata[handle].position.x = x;
             debkeydata[handle].position.y = y;
@@ -2897,7 +2898,8 @@ extern "C" {
         }
     }
 
-    void DebrisOrientationMtx(i32 handle, NUMTX *source) {
+    // MATCH-EXCEPTION: noinline; the original calls this out of line from UpdateParts.
+    __declspec(noinline) void DebrisOrientationMtx(i32 handle, NUMTX *source) {
         if (handle != -1) {
             debkeydata[handle].effect_orientation = *source;
             debkeydata[handle].effect_orientation.m30 = 0.0f;
@@ -12124,7 +12126,7 @@ extern "C" {
     }
 
     /* Debug lines between the a..b and c..d edges of a platform shape, at both edge ends (a == b fans from one corner). */
-    static inline void TerrDrawEdgeLines(const NUVEC4 *points, i16 index, i32 a, i32 b, i32 c, i32 d, i32 colour) {
+    static __forceinline void TerrDrawEdgeLines(const NUVEC4 *points, i16 index, i32 a, i32 b, i32 c, i32 d, i32 colour) {
         i32 i;
         for (i = 0; i <= 1; ++i) {
             f32 t = (f32)i;
@@ -14828,7 +14830,7 @@ extern "C" {
 
 // The scan box around the query's sweep; returns the scan radius. Scan result 1 boxes the swept segment, the others a
 // sphere around the start position.
-static inline f32 TerrainComputeScanBounds(f32 &min_x, f32 &min_y, f32 &min_z, f32 &max_x, f32 &max_y, f32 &max_z) {
+static __forceinline f32 TerrainComputeScanBounds(f32 &min_x, f32 &min_y, f32 &min_z, f32 &max_x, f32 &max_y, f32 &max_z) {
     TerrainQuery_s *query = TerI;
     f32 scan_radius;
     if (query->scan_result != 1) {
@@ -14949,7 +14951,8 @@ extern "C" void ScanWallSplineTerrain(i32 scan_type, i32 terrain_mask, i32 scan_
 }
 
 // Closes the open scan group: writes its shape count and group index into the header slot and opens the next one.
-static inline void TerrainFinishScanGroup(u8 *&group_header, TERRAIN_POLYGON_INFO **&cursor, i32 &group_shape_count, i32 group_index) {
+static __forceinline void TerrainFinishScanGroup(u8 *&group_header, TERRAIN_POLYGON_INFO **&cursor, i32 &group_shape_count,
+                                                 i32 group_index) {
     if (group_shape_count != 0) {
         i16 *header = reinterpret_cast<i16 *>(group_header);
         header[0] = static_cast<i16>(group_shape_count);
@@ -14961,8 +14964,8 @@ static inline void TerrainFinishScanGroup(u8 *&group_header, TERRAIN_POLYGON_INF
 }
 
 // Appends a candidate shape to the scan list; under a non-unit object scale it appends a scaled copy from ScaleTerrain.
-static inline void TerrainStoreScanShape(TERRAIN_POLYGON_INFO **&cursor, i32 &group_shape_count, i32 &scaled_shape_count,
-                                         TERRAIN_POLYGON_INFO *source, const TERRAIN_GROUP &group) {
+static __forceinline void TerrainStoreScanShape(TERRAIN_POLYGON_INFO **&cursor, i32 &group_shape_count, i32 &scaled_shape_count,
+                                                TERRAIN_POLYGON_INFO *source, const TERRAIN_GROUP &group) {
     TerrainQuery_s *query = TerI;
     if (query->object_scale == 1.0f) {
         *cursor++ = source;
@@ -20604,8 +20607,9 @@ extern "C" {
         return scaled;
     }
 
-    i32 AddScaledVariableShotDebrisEffect1(i32 effect, NUVEC *position, i32 count, f32 time, i16 z_rotation, i16 y_rotation,
-                                           NUMTX *orientation, f32 scale) {
+    // MATCH-EXCEPTION: noinline; the original calls this out of line from UpdateParts.
+    __declspec(noinline) i32 AddScaledVariableShotDebrisEffect1(i32 effect, NUVEC *position, i32 count, f32 time, i16 z_rotation,
+                                                                i16 y_rotation, NUMTX *orientation, f32 scale) {
         i32 scaled = CreateScaledEffect(effect, scale);
         if (scaled != -1) {
             AddVariableShotDebrisEffectTimed1(scaled, position, count, time, z_rotation, y_rotation, orientation);

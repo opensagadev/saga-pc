@@ -847,7 +847,7 @@ extern "C" {
     }
 }
 
-static inline void PostBlurLowSetOffset(POST_BLUR_LOW_OFFSET &offset, f32 x, f32 y) {
+static __forceinline void PostBlurLowSetOffset(POST_BLUR_LOW_OFFSET &offset, f32 x, f32 y) {
     offset.x = x;
     offset.y = y;
 }
@@ -1202,7 +1202,10 @@ extern "C" {
     void fun_005f81e0(void) {
     }
 
-    void PCGraphicsInitRenderTexture(GRAPHICS_RENDER_TEXTURE *texture, i32 width, i32 height, i32 levels, i32 usage, i32 pool, i32 format) {
+    // noinline: the original calls PCGraphicsInitRenderTexture out of line from PCGraphicsCreatePostEffectTextures; VC8
+    // would inline it there.
+    __declspec(noinline) void PCGraphicsInitRenderTexture(GRAPHICS_RENDER_TEXTURE *texture, i32 width, i32 height, i32 levels, i32 usage,
+                                                          i32 pool, i32 format) {
         u32 d3d_usage;
         i32 memory_delta;
         f32 multiplier;

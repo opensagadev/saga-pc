@@ -349,7 +349,7 @@ extern "C" {
     static DOGFIGHT_FIGHTER *QueuedFighterSelector(DOGFIGHT_SPACE *space);
     static void DogfightResetSplineHistory(FLIGHT_SPLINE_RESOURCE *records, i32 count);
     static void DogfightResetWorldRecords(WORLDINFO *world, DOGFIGHT_SPACE *space);
-    static void DogfightResetGroup(DOGFIGHT_GROUP *group);
+    static __declspec(noinline) void DogfightResetGroup(DOGFIGHT_GROUP *group);
     static void StarFighterAlign(starfighter_s *fighter, NUVEC4 *direction, f32 distance, i32 mode);
     static i32 StarFighterFire(starfighter_s *fighter, NUVEC4 *velocity, NUMTX *aim_matrix, f32 shot_speed);
     static void StarFighterTarget(starfighter_s *fighter);

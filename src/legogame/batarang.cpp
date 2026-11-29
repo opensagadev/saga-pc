@@ -96,7 +96,9 @@ static i16 BatarangACos(f32 cos) {
     return 0x4000 - BatarangASin(cos);
 }
 
-static i32 BatarangContainsTarget(BATARANG_NATIVE *batarang, void *target) {
+// noinline: the original calls BatarangContainsTarget out of line from Batarang_FindTarget; VC8 would inline it
+// there.
+static __declspec(noinline) i32 BatarangContainsTarget(BATARANG_NATIVE *batarang, void *target) {
     i32 index = 0;
     for (; index < batarang->active; ++index) {
         if (batarang->targets[index].object == target) {

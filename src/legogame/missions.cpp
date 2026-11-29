@@ -33,7 +33,8 @@
 #include "nu2api/nucore/nucore_includes.h"
 #include "nu2api/numath/nufloat.h"
 
-void EndMissionsMenu(void) {
+// noinline: the original calls EndMissionsMenu out of line from MenuUpdateMissions; VC8 would inline it there.
+__declspec(noinline) void EndMissionsMenu(void) {
     LevLock[3] = 1;
     LevTime[3] = 0.6f;
     MenuRememberCursor(&GameMenu[GameMenuLevel]);
