@@ -6938,7 +6938,6 @@ extern "C" {
 
     void NuSpecialSetVisibility(nuhspecial_s *handle, i32 visible) {
         NUDISPLAY_SPECIAL *display;
-        NUDISPLAY_LIST *display_list;
 
         if (handle == NULL || handle->scene == NULL) {
             return;
@@ -6954,22 +6953,20 @@ extern "C" {
             }
             return;
         }
-        display = (handle->display_special);
+        display = handle->display_special;
         if (display == NULL) {
             return;
         }
         if (visible != 0) {
             display->flags |= 0x202;
-            display_list = handle->scene->display_list;
-            if ((display_list->instance_visibility_enabled & 1) != 0) {
-                display_list->visibility_flags[display->instance_ix] |= 1;
+            if ((handle->scene->display_list->instance_visibility_enabled & 1) != 0) {
+                handle->scene->display_list->visibility_flags[display->instance_ix] |= 1;
             }
         } else {
             display->flags &= ~0x2;
             handle->display_special->flags &= ~0x200;
-            display_list = handle->scene->display_list;
-            if ((display_list->instance_visibility_enabled & 1) != 0) {
-                display_list->visibility_flags[display->instance_ix] &= ~1;
+            if ((handle->scene->display_list->instance_visibility_enabled & 1) != 0) {
+                handle->scene->display_list->visibility_flags[display->instance_ix] &= ~1;
             }
         }
     }
