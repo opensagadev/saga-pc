@@ -10749,12 +10749,12 @@ extern "C" i32 Action_WalkBackwards(AISYS *sys, AISCRIPTPROCESS *processor, AIPA
 
 extern "C" i32 Action_AddScriptProcessor(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, i32 count,
                                          i32 first_time, f32 elapsed) {
+    i32 set = 0;
     char *script_name = NULL;
     char *name = NULL;
-    AIAREA *area = NULL;
     AILOCATORSET *locator_set = NULL;
     AILOCATOR *locator = NULL;
-    i32 set = 0;
+    AIAREA *area = NULL;
     NUGSPLINE *spline = NULL;
     i32 override_count = 0;
     char override_names[4][32];
@@ -10806,8 +10806,7 @@ extern "C" i32 Action_AddScriptProcessor(AISYS *system, AISCRIPTPROCESS *process
             created->creature_set = (u8)set;
             created->myspline = spline;
             if (name != NULL) {
-                world = WORLD;
-                NuStrCpy(world->script_processors[world->script_processor_count].name, name);
+                NuStrCpy(WORLD->script_processors[WORLD->script_processor_count].name, name);
             }
             world = WORLD;
             LevelScriptReStoreProgress(WORLD, &world->script_processors[world->script_processor_count]);
