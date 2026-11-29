@@ -8011,9 +8011,17 @@ extern "C" {
         PCGraphicsResizeEffectTexture(texture, width, height, format);
     }
 
+    // View of the first sampler word in which the magnification and mip filters are one field,
+    // the way the setter stores them.
+    struct GRAPHICS_SAMPLER_FILTER_PAIR { // size 0x4
+        u32 unknown_0 : 20;     // 0x0:0
+        u32 mag_mip_filter : 6; // 0x0:20
+        u32 unknown_26 : 6;     // 0x0:26
+    };
+
     static inline void PCGraphicsSetTextureFilter(GRAPHICS_RENDER_TEXTURE *texture, u32 min_filter, u32 mag_filter) {
         texture->min_filter = min_filter;
-        texture->mag_mip_filter = mag_filter;
+        ((GRAPHICS_SAMPLER_FILTER_PAIR *)&texture->flags)->mag_mip_filter = mag_filter;
     }
 
     static inline void PCGraphicsSetTextureAddress(GRAPHICS_RENDER_TEXTURE *texture, u32 address_u, u32 address_v) {

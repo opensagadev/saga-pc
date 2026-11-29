@@ -59,7 +59,7 @@ void GizRandom_Activate(GIZMO *gizmo, i32 active) {
     if (active != 0) {
         random->flags |= 1;
         random->selected_output = -1;
-        roll = 1 - (i32)(qrand() * (1.0f / 65535.0f) * -100.0);
+        roll = 1 - (i32)((f64)qrand() * PlayerRandomScale * -100.0);
         for (i = 0; i < random->output_count; ++i) {
             if (roll >= cumulative_weight && roll <= cumulative_weight + random->output_weights[i]) {
                 random->selected_output = i;

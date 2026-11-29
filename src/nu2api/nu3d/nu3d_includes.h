@@ -1275,13 +1275,6 @@ struct GRAPHICS_RENDER_TEXTURE {   // size 0x30
                     u32 mip_filter : 3;         // 0x20:23
                     u32 sampler_unknown_26 : 6; // 0x20:26
                 };
-
-                // The magnification and mip filters are stored as one field by the inline setters.
-                struct {                        // size 0x4
-                    u32 sampler_unknown_0_ : 20; // 0x20:0
-                    u32 mag_mip_filter : 6;      // 0x20:20
-                    u32 sampler_unknown_26_ : 6; // 0x20:26
-                };
             }; // 0x20
 
             // Second word of the sampler tuple.
