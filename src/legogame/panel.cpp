@@ -1577,27 +1577,28 @@ void Tag_DrawIcon_Batman(GAMEOBJECT *object) {
     position.y = (f32)((f64)object->character_top * object->origin_scale + object->position.y + (f64)0.05f);
     position.z = object->upper_position.z;
     if ((object->player.flags_e24 & APIOBJECT_LOCATORS_VALID) != 0) {
-        f32 x_sum = 0.0f;
-        f32 z_sum = 0.0f;
-        f32 max_y = object->collision_position.y;
+        NUVEC sum;
         i32 count = 0;
         i32 index;
+        sum.z = 0.0f;
+        sum.x = 0.0f;
+        sum.y = object->collision_position.y;
         for (index = 0; index < 16; ++index) {
             if (object->character_model->points_of_interest[index] != NULL) {
                 NUMTX *matrix = &object->player.locator_matrices[index];
                 ++count;
-                x_sum += matrix->m30;
-                z_sum += matrix->m32;
-                if (matrix->m31 > max_y) {
-                    max_y = matrix->m31;
+                sum.x += matrix->m30;
+                sum.z += matrix->m32;
+                if (matrix->m31 > sum.y) {
+                    sum.y = matrix->m31;
                 }
             }
         }
         if (count > 0) {
             f32 inverse_count = 1.0f / (f32)count;
-            position.x = (f32)(((f64)inverse_count * x_sum + position.x) * 0.5);
-            position.z = (f32)(((f64)inverse_count * z_sum + position.z) * 0.5);
-            position.y = (f32)(((f64)max_y + (f64)0.05f + position.y) * 0.5);
+            position.x = (f32)(((f64)inverse_count * sum.x + position.x) * 0.5);
+            position.z = (f32)(((f64)inverse_count * sum.z + position.z) * 0.5);
+            position.y = (f32)(((f64)sum.y + (f64)0.05f + position.y) * 0.5);
         }
     }
     message = AddGameMsg_Default;
