@@ -1529,6 +1529,17 @@ extern "C" {
     f32 NuMainFilterDofBlurScale = 1.5f;
 }
 
+static inline void PostFilterBindTexture(i32 stage, GRAPHICS_RENDER_TEXTURE *texture) {
+    if (texture != NULL) {
+        u32 *sampler_tuple = PCGraphicsEffectTextureSampler(texture);
+        if ((u32)PCDeviceSamplerInvalidation[stage][0] != sampler_tuple[0] ||
+            (u32)PCDeviceSamplerInvalidation[stage][1] != sampler_tuple[1]) {
+            PCGraphicsSetSamplerTuple(stage, PCGraphicsEffectTextureSampler(texture));
+        }
+    }
+    PCGraphicsBindEffectTexture(texture, stage);
+}
+
 void NuMainFilterGen::preprocessDofMotionBlur(GRAPHICS_RENDER_TEXTURE *depth) {
     POST_SHADER_PROGRAM *program;
     if (dof_enabled) {
@@ -1575,7 +1586,7 @@ void NuMainFilterGen::preprocessDofMotionBlur(GRAPHICS_RENDER_TEXTURE *depth) {
         i32 height;
         PCGraphicsEffectTextureDimensions(blur_texture, 0, &width, &height);
         PCGraphicsEffectTextureSetFilterFields(depth, 2, 2, 0);
-        POST_FILTER_BIND_TEXTURE(2, depth);
+        PostFilterBindTexture(2, depth);
         PCGraphicsAttachFramebuffer(blur_fbo, 0, blur_texture, 0);
         PCGraphicsBindFramebuffer(blur_fbo);
         PCGraphicsSubmitViewport(0, 0, width, height);
@@ -2043,7 +2054,7 @@ extern "C" void PostFilterCopyTexturePass(GRAPHICS_RENDER_TEXTURE *texture, PC_F
     PCGraphicsBindFramebuffer(framebuffer);
     NuShaderProgramMakeCurrent(PostCopyTexProgram);
     PCGraphicsEffectTextureSetFilterFields(texture, 2, 2, 0);
-    POST_FILTER_BIND_TEXTURE(0, texture);
+    PostFilterBindTexture(0, texture);
     PCGraphicsDrawPostEffectQuad();
 }
 
@@ -2058,8 +2069,8 @@ extern "C" void PostFilterDepthResolve(GRAPHICS_RENDER_TEXTURE *color, GRAPHICS_
     i32 filter = NuFramebufferGetWidth(framebuffer) == width && NuFramebufferGetHeight(framebuffer) == height ? 1 : 2;
     PCGraphicsEffectTextureSetFilterFields(color, filter, filter, 0);
     PCGraphicsEffectTextureSetFilterFields(depth, filter, filter, 0);
-    POST_FILTER_BIND_TEXTURE(0, color);
-    POST_FILTER_BIND_TEXTURE(5, depth);
+    PostFilterBindTexture(0, color);
+    PostFilterBindTexture(5, depth);
     PostFilterSetDepthMode(1);
     PCGraphicsDrawPostEffectQuad();
     PostFilterSetDepthMode(0);
@@ -2080,9 +2091,9 @@ extern "C" void PostFilterBlitTexture(GRAPHICS_RENDER_TEXTURE *destination, i32 
     NuShaderProgramMakeCurrent(program);
     PCGraphicsEffectTextureSetFilterFields(source, 2, 2, 1);
     PCGraphicsEffectTextureSetLowNibbles(source, source_level, source_level);
-    POST_FILTER_BIND_TEXTURE(0, source);
+    PostFilterBindTexture(0, source);
     if (extra != NULL) {
-        POST_FILTER_BIND_TEXTURE(1, extra);
+        PostFilterBindTexture(1, extra);
     }
     PostFilterSetDepthMode(0);
     PCGraphicsDrawPostEffectQuad();
@@ -2092,8 +2103,8 @@ extern "C" void PostFilterBlitTexture(GRAPHICS_RENDER_TEXTURE *destination, i32 
 extern "C" void PostFilterCombineTextures(GRAPHICS_RENDER_TEXTURE *first, GRAPHICS_RENDER_TEXTURE *second, PC_FRAMEBUFFER *framebuffer) {
     PCGraphicsBindFramebuffer(framebuffer);
     NuShaderProgramMakeCurrent(PostCombineProgram);
-    POST_FILTER_BIND_TEXTURE(0, first);
-    POST_FILTER_BIND_TEXTURE(1, second);
+    PostFilterBindTexture(0, first);
+    PostFilterBindTexture(1, second);
     PCGraphicsDrawPostEffectQuad();
 }
 
@@ -2103,6 +2114,24 @@ extern "C" {
     f32 PostBlurHighInputBias = -0.5f;
     PC_FRAMEBUFFER *PostBlurFramebuffer = 0;
     f32 dx;
+}
+
+static inline void PostBlurBindProgram(POST_SHADER_PROGRAM *program) {
+    if (program != NULL) {
+        if (NuDisplayHandlerVertexShaderCache != program->vertex_shader) {
+            PCDeviceSetVertexShader(program->vertex_shader);
+            NuDisplayHandlerVertexShaderCache = program->vertex_shader;
+        }
+        if (NuDisplayHandlerPixelShaderCache != program->pixel_shader) {
+            PCDeviceSetPixelShader(program->pixel_shader);
+            NuDisplayHandlerPixelShaderCache = program->pixel_shader;
+        }
+    } else {
+        PCDeviceSetVertexShader(NULL);
+        PCDeviceSetPixelShader(NULL);
+        NuDisplayHandlerVertexShaderCache = NULL;
+        NuDisplayHandlerPixelShaderCache = NULL;
+    }
 }
 
 extern "C" void PostBlur7x7High(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, GRAPHICS_RENDER_TEXTURE *textures, i32 first_lod,
@@ -2169,45 +2198,10 @@ extern "C" void PostBlur7x7High(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod,
                 PCGraphicsEffectTextureSetFilterFields(input, 2, 2, 1);
             }
             PCGraphicsEffectTextureSetLowNibbles(input, input_lod, input_lod);
-            {
-                GRAPHICS_RENDER_TEXTURE *texture = input;
-                if (texture != NULL) {
-                    u32 *tuple = PCGraphicsEffectTextureSampler(texture);
-                    if ((u32)PCDeviceSamplerInvalidation[0][0] != tuple[0] || (u32)PCDeviceSamplerInvalidation[0][1] != tuple[1]) {
-                        PCGraphicsSetSamplerTuple(0, PCGraphicsEffectTextureSampler(texture));
-                    }
-                }
-                PCGraphicsBindEffectTexture(texture, 0);
-            }
+            PostFilterBindTexture(0, input);
             PCGraphicsDrawPostEffectQuad();
-            {
-                POST_SHADER_PROGRAM *bound = (PostBlur7x7Program);
-                if (bound != NULL) {
-                    if (NuDisplayHandlerVertexShaderCache != bound->vertex_shader) {
-                        PCDeviceSetVertexShader(bound->vertex_shader);
-                        NuDisplayHandlerVertexShaderCache = bound->vertex_shader;
-                    }
-                    if (NuDisplayHandlerPixelShaderCache != bound->pixel_shader) {
-                        PCDeviceSetPixelShader(bound->pixel_shader);
-                        NuDisplayHandlerPixelShaderCache = bound->pixel_shader;
-                    }
-                } else {
-                    PCDeviceSetVertexShader(NULL);
-                    PCDeviceSetPixelShader(NULL);
-                    NuDisplayHandlerVertexShaderCache = NULL;
-                    NuDisplayHandlerPixelShaderCache = NULL;
-                }
-            }
-            {
-                GRAPHICS_RENDER_TEXTURE *texture = input;
-                if (texture != NULL) {
-                    u32 *tuple = PCGraphicsEffectTextureSampler(texture);
-                    if ((u32)PCDeviceSamplerInvalidation[0][0] != tuple[0] || (u32)PCDeviceSamplerInvalidation[0][1] != tuple[1]) {
-                        PCGraphicsSetSamplerTuple(0, PCGraphicsEffectTextureSampler(texture));
-                    }
-                }
-                PCGraphicsBindEffectTexture(texture, 0);
-            }
+            PostBlurBindProgram(PostBlur7x7Program);
+            PostFilterBindTexture(0, input);
             if (output_height < work_height) {
                 f32 edge[4] = {1, 0, 0, 1};
                 PCDeviceSetVertexShaderConstantsF(0x80, edge, 1);
@@ -2224,24 +2218,7 @@ extern "C" void PostBlur7x7High(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod,
             PCGraphicsAttachFramebuffer(PostBlurFramebuffer, 0, output, output_lod);
             PCGraphicsBindFramebuffer(PostBlurFramebuffer);
             PCGraphicsSubmitViewport(0, 0, output_width, output_height);
-            {
-                POST_SHADER_PROGRAM *bound = program;
-                if (bound != NULL) {
-                    if (NuDisplayHandlerVertexShaderCache != bound->vertex_shader) {
-                        PCDeviceSetVertexShader(bound->vertex_shader);
-                        NuDisplayHandlerVertexShaderCache = bound->vertex_shader;
-                    }
-                    if (NuDisplayHandlerPixelShaderCache != bound->pixel_shader) {
-                        PCDeviceSetPixelShader(bound->pixel_shader);
-                        NuDisplayHandlerPixelShaderCache = bound->pixel_shader;
-                    }
-                } else {
-                    PCDeviceSetVertexShader(NULL);
-                    PCDeviceSetPixelShader(NULL);
-                    NuDisplayHandlerVertexShaderCache = NULL;
-                    NuDisplayHandlerPixelShaderCache = NULL;
-                }
-            }
+            PostBlurBindProgram(program);
             PCDeviceSetVertexShaderConstantsF(0xa0, &vertical[0].x, 7);
             PCDeviceSetVertexShaderConstantsF(0xad, output_bias, 1);
             PCGraphicsEffectTextureSetWrapFields(output, 2, 2);
@@ -2249,16 +2226,7 @@ extern "C" void PostBlur7x7High(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod,
             PCGraphicsEffectTextureSetLowNibbles(output, output_lod, output_lod);
             PCGraphicsEffectTextureSetWrapFields(PCGraphicsPostEffectWorkTexture, 2, 2);
             PCGraphicsEffectTextureSetFilterFields(PCGraphicsPostEffectWorkTexture, 1, 1, 0);
-            {
-                GRAPHICS_RENDER_TEXTURE *texture = PCGraphicsPostEffectWorkTexture;
-                if (texture != NULL) {
-                    u32 *tuple = PCGraphicsEffectTextureSampler(texture);
-                    if ((u32)PCDeviceSamplerInvalidation[0][0] != tuple[0] || (u32)PCDeviceSamplerInvalidation[0][1] != tuple[1]) {
-                        PCGraphicsSetSamplerTuple(0, PCGraphicsEffectTextureSampler(texture));
-                    }
-                }
-                PCGraphicsBindEffectTexture(texture, 0);
-            }
+            PostFilterBindTexture(0, PCGraphicsPostEffectWorkTexture);
             PCGraphicsDrawPostEffectQuad();
             PCGraphicsFramebufferBarrier(0, 1);
             input = output;
@@ -2324,16 +2292,7 @@ extern "C" void PostBlur7x7Direct(GRAPHICS_RENDER_TEXTURE *source, i32 source_lo
                 PCGraphicsEffectTextureSetFilterFields(input, 2, 2, 1);
             }
             PCGraphicsEffectTextureSetLowNibbles(input, input_lod, input_lod);
-            {
-                GRAPHICS_RENDER_TEXTURE *texture = input;
-                if (texture != NULL) {
-                    u32 *tuple = PCGraphicsEffectTextureSampler(texture);
-                    if ((u32)PCDeviceSamplerInvalidation[0][0] != tuple[0] || (u32)PCDeviceSamplerInvalidation[0][1] != tuple[1]) {
-                        PCGraphicsSetSamplerTuple(0, PCGraphicsEffectTextureSampler(texture));
-                    }
-                }
-                PCGraphicsBindEffectTexture(texture, 0);
-            }
+            PostFilterBindTexture(0, input);
             PCDeviceSetVertexShaderConstantsF(0xa0, &horizontal[0].x, 7);
             PCDeviceSetVertexShaderConstantsF(0xad, bias, 1);
             PCGraphicsDrawPostEffectQuad();
@@ -2344,16 +2303,7 @@ extern "C" void PostBlur7x7Direct(GRAPHICS_RENDER_TEXTURE *source, i32 source_lo
             PCGraphicsEffectTextureSetWrapFields(output, 2, 2);
             PCGraphicsEffectTextureSetFilterFields(output, 1, 1, 1);
             PCGraphicsEffectTextureSetLowNibbles(output, output_lod, output_lod);
-            {
-                GRAPHICS_RENDER_TEXTURE *texture = output;
-                if (texture != NULL) {
-                    u32 *tuple = PCGraphicsEffectTextureSampler(texture);
-                    if ((u32)PCDeviceSamplerInvalidation[0][0] != tuple[0] || (u32)PCDeviceSamplerInvalidation[0][1] != tuple[1]) {
-                        PCGraphicsSetSamplerTuple(0, PCGraphicsEffectTextureSampler(texture));
-                    }
-                }
-                PCGraphicsBindEffectTexture(texture, 0);
-            }
+            PostFilterBindTexture(0, output);
             PCDeviceSetVertexShaderConstantsF(0xa0, &vertical[0].x, 7);
             PCDeviceSetVertexShaderConstantsF(0xad, output_bias, 1);
             PCGraphicsDrawPostEffectQuad();
@@ -16987,7 +16937,7 @@ void NuMainFilterGen::render() {
         PCGraphicsEffectTextureSetFilterFields(blur_texture, 2, 2, 2);
         PCGraphicsEffectTextureSetWrapFields(blur_texture, 2, 2);
         PCGraphicsEffectTextureSetLowNibbles(blur_texture, 0, 13);
-        POST_FILTER_BIND_TEXTURE(1, blur_texture);
+        PostFilterBindTexture(1, blur_texture);
     }
     if (bloom_enabled) {
         f32 blend = bloom->blend;
@@ -17015,15 +16965,15 @@ void NuMainFilterGen::render() {
         }
         PCGraphicsEffectTextureSetFilterFields(downsample_texture, 2, 2, 0);
         PCGraphicsEffectTextureSetWrapFields(downsample_texture, 2, 2);
-        POST_FILTER_BIND_TEXTURE(3, downsample_texture);
+        PostFilterBindTexture(3, downsample_texture);
     }
     PCGraphicsEffectTextureSetFilterFields(color_texture, 2, 2, 2);
     PCGraphicsEffectTextureSetWrapFields(color_texture, 2, 2);
     PCGraphicsEffectTextureSetLowNibbles(color_texture, 0, 13);
-    POST_FILTER_BIND_TEXTURE(0, color_texture);
+    PostFilterBindTexture(0, color_texture);
     if (depth_destination != NULL) {
         PCGraphicsEffectTextureSetFilterFields(depth_texture, 2, 2, 0);
-        POST_FILTER_BIND_TEXTURE(2, depth_texture);
+        PostFilterBindTexture(2, depth_texture);
         PostFilterSetDepthMode(1);
     } else {
         PostFilterSetDepthMode(0);
@@ -17083,10 +17033,10 @@ void NuMotionFilterGen::render() {
     PostSetPixelShaderFloats(0x8b, &weights[0][0], sizeof(weights) / sizeof(f32));
     PCGraphicsEffectTextureSetFilterFields(color_texture, 2, 2, 2);
     PCGraphicsEffectTextureSetWrapFields(color_texture, 2, 2);
-    POST_FILTER_BIND_TEXTURE(0, color_texture);
+    PostFilterBindTexture(0, color_texture);
     PCGraphicsEffectTextureSetFilterFields(velocity_texture, 2, 2, 0);
     PCGraphicsEffectTextureSetWrapFields(velocity_texture, 2, 2);
-    POST_FILTER_BIND_TEXTURE(2, velocity_texture);
+    PostFilterBindTexture(2, velocity_texture);
     PostFilterSetDepthMode(0);
     PCGraphicsBindFramebuffer(output);
     PCGraphicsDrawPostEffectQuad();
@@ -17319,7 +17269,7 @@ extern "C" void PostBlurGaussianChain(GRAPHICS_RENDER_TEXTURE *source, i32 sourc
                 PCGraphicsEffectTextureSetFilterFields(input, 2, 2, 1);
             }
             PCGraphicsEffectTextureSetLowNibbles(input, input_lod, input_lod);
-            POST_FILTER_BIND_TEXTURE(0, input);
+            PostFilterBindTexture(0, input);
             PostSetVertexShaderFloats(0xa0, &taps[0].x, 13 * 4);
             PCDeviceSetVertexShaderConstantsF(0xad, bias, 1);
             PCGraphicsDrawPostEffectQuad();
@@ -17369,10 +17319,10 @@ void NuMotionAccumFilterGen::render() {
     PCDeviceSetPixelShaderConstantsF(0x8a, params, 1);
     PCGraphicsEffectTextureSetFilterFields(color_texture, 1, 1, 0);
     PCGraphicsEffectTextureSetWrapFields(color_texture, 2, 2);
-    POST_FILTER_BIND_TEXTURE(0, color_texture);
+    PostFilterBindTexture(0, color_texture);
     PCGraphicsEffectTextureSetFilterFields(accumulation_texture, 1, 1, 0);
     PCGraphicsEffectTextureSetWrapFields(accumulation_texture, 2, 2);
-    POST_FILTER_BIND_TEXTURE(1, accumulation_texture);
+    PostFilterBindTexture(1, accumulation_texture);
     i32 width;
     i32 height;
     PCGraphicsEffectTextureDimensions(accumulation_texture, 0, &width, &height);
@@ -17385,10 +17335,10 @@ void NuMotionAccumFilterGen::render() {
     PCDeviceSetPixelShaderConstantsF(0x8a, params, 1);
     PCGraphicsEffectTextureSetFilterFields(color_texture, 1, 1, 0);
     PCGraphicsEffectTextureSetWrapFields(color_texture, 2, 2);
-    POST_FILTER_BIND_TEXTURE(0, accumulation_texture);
+    PostFilterBindTexture(0, accumulation_texture);
     PCGraphicsEffectTextureSetFilterFields(accumulation_texture, 1, 1, 0);
     PCGraphicsEffectTextureSetWrapFields(accumulation_texture, 2, 2);
-    POST_FILTER_BIND_TEXTURE(1, accumulation_texture);
+    PostFilterBindTexture(1, accumulation_texture);
     PCGraphicsBindFramebuffer(output);
     PostFilterSetDepthMode(0);
     PCGraphicsDrawPostEffectQuad();
@@ -17432,11 +17382,11 @@ void NuSpeedBlurFilterGen::render() {
     PCGraphicsEffectTextureSetFilterFields(color_texture, 2, 2, 1);
     PCGraphicsEffectTextureSetLowNibbles(color_texture, 0, 2);
     PCGraphicsEffectTextureSetWrapFields(color_texture, 2, 2);
-    POST_FILTER_BIND_TEXTURE(0, color_texture);
+    PostFilterBindTexture(0, color_texture);
     PCGraphicsEffectTextureSetFilterFields(depth_texture, 2, 2, 1);
     PCGraphicsEffectTextureSetWrapFields(depth_texture, 2, 2);
-    POST_FILTER_BIND_TEXTURE(4, depth_texture);
-    POST_FILTER_BIND_TEXTURE(9, texture != NULL ? texture : color_texture);
+    PostFilterBindTexture(4, depth_texture);
+    PostFilterBindTexture(9, texture != NULL ? texture : color_texture);
     PCGraphicsBindFramebuffer(output);
     PCGraphicsDrawPostEffectIndexed();
     color->texture = destination;
@@ -24285,18 +24235,7 @@ void NuDeferredFilterGen::render() {
         Nu3dIncludesBindEffectTexture(textures[5], 4);
         if (normal_texture != NULL) {
             PCGraphicsEffectTextureSetFilterFields(normal_texture, 1, 1, 0);
-            {
-                const u32 bound_stage = 2;
-                GRAPHICS_RENDER_TEXTURE *bound_texture = normal_texture;
-                if (bound_texture != NULL) {
-                    u32 *sampler_tuple = PCGraphicsEffectTextureSampler(bound_texture);
-                    if ((u32)PCDeviceSamplerInvalidation[bound_stage][0] != sampler_tuple[0] ||
-                        (u32)PCDeviceSamplerInvalidation[bound_stage][1] != sampler_tuple[1]) {
-                        PCGraphicsSetSamplerTuple(bound_stage, PCGraphicsEffectTextureSampler(bound_texture));
-                    }
-                }
-                PCGraphicsBindEffectTexture(bound_texture, bound_stage);
-            }
+            PostFilterBindTexture(2, normal_texture);
         }
         PostFilterSetDepthMode(0);
         PCGraphicsDrawPostEffectQuad();
@@ -24338,18 +24277,7 @@ void NuDeferredFilterGen::render() {
     PCDeviceSetRenderState(D3DRS_COLORWRITEENABLE3, 0);
     PCGraphicsEffectTextureSetFilterFields(textures[0], 2, 2, 2);
     PCGraphicsEffectTextureSetLowNibbles(textures[0], 0, (i32)last_sample + 1);
-    {
-        const u32 bound_stage = 5;
-        GRAPHICS_RENDER_TEXTURE *bound_texture = textures[0];
-        if (bound_texture != NULL) {
-            u32 *sampler_tuple = PCGraphicsEffectTextureSampler(bound_texture);
-            if ((u32)PCDeviceSamplerInvalidation[bound_stage][0] != sampler_tuple[0] ||
-                (u32)PCDeviceSamplerInvalidation[bound_stage][1] != sampler_tuple[1]) {
-                PCGraphicsSetSamplerTuple(bound_stage, PCGraphicsEffectTextureSampler(bound_texture));
-            }
-        }
-        PCGraphicsBindEffectTexture(bound_texture, bound_stage);
-    }
+    PostFilterBindTexture(5, textures[0]);
     PCGraphicsDrawPostEffectQuad();
     color->texture = destination;
     color->kind = 0;
