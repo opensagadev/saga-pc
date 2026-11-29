@@ -1751,7 +1751,6 @@ extern "C" void KaminoE_UpdateSlave1(WORLDINFO *world) {
             if (have_target != 0) {
                 NUVEC offset;
                 f32 z = aim.z - KaminoShipCentre.z;
-                f32 horizontal;
                 if (z > 2.5f) {
                     z = 2.5f;
                 } else if (z < -2.5f) {
@@ -1767,8 +1766,8 @@ extern "C" void KaminoE_UpdateSlave1(WORLDINFO *world) {
                 NuVecAdd(&offset, &offset, &aim);
                 NuVecSub(&delta, &offset, &kamino_e.position);
                 target_yaw = (i32)((f64)NuAtan2(delta.x, delta.z) * 10430.3779296875);
-                horizontal = NuFsqrt(delta.z * delta.z + delta.x * delta.x);
-                target_pitch = (i32)((f64)NuAtan2(-delta.y, horizontal) * 10430.3779296875);
+                distance = NuFsqrt(delta.z * delta.z + delta.x * delta.x);
+                target_pitch = (i32)((f64)NuAtan2(-delta.y, distance) * 10430.3779296875);
                 kamino_e.departure_timer += FRAMETIME;
                 if (kamino_e.departure_timer > KaminoShipFireInterval) {
                     NUMTX bolt_matrix;

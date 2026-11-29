@@ -263,6 +263,7 @@ void Torpedo_UpdateJobbies(GAMEOBJECT *object) {
     NUVEC position;
     NUVEC direction;
     f32 distance;
+    f32 distance_squared;
     f32 scale;
     f32 cos_y;
     u16 target_z;
@@ -304,10 +305,10 @@ void Torpedo_UpdateJobbies(GAMEOBJECT *object) {
         object->player.torpedo->pickup_flags[index] = SeekRot((u16)object->player.torpedo->pickup_flags[index], target_y, 5.0f);
         if (index != 0) {
             NuVecSub(&direction, &object->player.torpedo->pickup_positions[index], &object->player.torpedo->pickup_positions[index - 1]);
-            GetRotationAngles(&direction, &target_z, &target_y);
+            GetRotationAngles(&direction, &target_y, &target_z);
             AddVariableShotDebrisEffectTimed1(WORLD->game_debris_sys->entries[129].effect,
-                                              &object->player.torpedo->pickup_positions[index - 1], 90, FRAMETIME, (i16)target_z,
-                                              (i16)target_y, NULL);
+                                              &object->player.torpedo->pickup_positions[index - 1], 90, FRAMETIME, (i16)target_y,
+                                              (i16)target_z, NULL);
         } else {
             AddVariableShotDebrisEffectTimed1(WORLD->game_debris_sys->entries[129].effect, &object->position, 90, FRAMETIME,
                                               (i16)(object->player.torpedo->pickup_flags[0] - 0x4000),
@@ -326,9 +327,9 @@ void Torpedo_UpdateJobbies(GAMEOBJECT *object) {
         if (player->player.torpedo->count >= 5 || player->player.torpedo->steal_timer != 0.0f) {
             continue;
         }
-        distance = NuVecXZDistSqr(&object->player.torpedo->pickup_positions[object->player.torpedo->count - 1], &player->collision_position,
-                                  &direction);
-        if (distance < TorpedoStealRange * TorpedoStealRange) {
+        distance_squared = NuVecXZDistSqr(&object->player.torpedo->pickup_positions[object->player.torpedo->count - 1],
+                                          &player->collision_position, &direction);
+        if (distance_squared < TorpedoStealRange * TorpedoStealRange) {
             Player[index]->player.torpedo->pickup_positions[Player[index]->player.torpedo->count] =
                 object->player.torpedo->pickup_positions[object->player.torpedo->count - 1];
             Player[index]->player.torpedo->pickup_data[Player[index]->player.torpedo->count] =
@@ -351,6 +352,7 @@ void *FindNearestTorpTarget(WORLDINFO *world, NUVEC *position, f32 distance_squa
     f32 best;
     NUVEC delta;
     i32 index;
+    f32 distance;
     if (world->gizmo_blowup_count == 0) {
         return NULL;
     }
@@ -359,7 +361,6 @@ void *FindNearestTorpTarget(WORLDINFO *world, NUVEC *position, f32 distance_squa
     type = TORPEDO_TARGET_BLOWUP;
     for (index = 0; index < world->gizmo_blowup_count; ++index) {
         GIZMOBLOWUP *blowup = &world->gizmo_blowups[index];
-        f32 distance;
         if ((blowup->status_flags & BLOWUP_STATUS_VISIBLE) == 0 || (blowup->status_flags & BLOWUP_STATUS_DRAWN) == 0 ||
             (blowup->status_flags & BLOWUP_STATUS_BLOWN_UP) != 0 || (blowup->status_flags & BLOWUP_STATUS_ACTIVE) == 0 ||
             (blowup->draw_flags & BLOWUP_OPTION_TORPEDO_TARGET) == 0) {
@@ -380,7 +381,7 @@ void *FindNearestTorpTarget(WORLDINFO *world, NUVEC *position, f32 distance_squa
                 turret->primary_anim_obj != NULL) {
                 NUVEC *draw_position = NuSpecialGetDrawPos(&turret->primary_anim_obj->special);
                 if (draw_position != NULL) {
-                    f32 distance = NuVecDistSqr(draw_position, position, &delta);
+                    distance = NuVecDistSqr(draw_position, position, &delta);
                     if (distance < best) {
                         best = distance;
                         nearest = turret;
@@ -395,7 +396,7 @@ void *FindNearestTorpTarget(WORLDINFO *world, NUVEC *position, f32 distance_squa
             GIZOBSTACLE *obstacle = world->giz_obstacle_sys->active_gizmos[index]->obstacle;
             if ((obstacle->progress_flags & OBSTACLE_VISIBLE) != 0 && (obstacle->progress_flags & OBSTACLE_ACTIVE) != 0 &&
                 (obstacle->runtime_flags & 0x80) == 0) {
-                f32 distance = NuVecDistSqr(&obstacle->evaluated_position, position, &delta);
+                distance = NuVecDistSqr(&obstacle->evaluated_position, position, &delta);
                 if (distance < best) {
                     best = distance;
                     nearest = obstacle;

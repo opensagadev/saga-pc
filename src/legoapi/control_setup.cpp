@@ -1102,10 +1102,12 @@ extern "C" {
 }
 
 f32 PC_CONTROL_SCREEN::DrawText(char *string, f32 x, f32 y, f32 z, i32 alignment, f32 sx, f32 sy, u32 colour, i32 mode, f32 wrap) {
+    f32 scale_x;
+    f32 scale_y;
     NuQFntSet(font);
-    PcControlFontScale(font, x_scale * sx, y_scale * sy, &sx, &sy);
-    NuQFntSetScale(font, sx, sy);
-    NuQFntSetScale2d(font, sx, sy);
+    PcControlFontScale(font, x_scale * sx, y_scale * sy, &scale_x, &scale_y);
+    NuQFntSetScale(font, scale_x, scale_y);
+    NuQFntSetScale2d(font, scale_x, scale_y);
     f32 height = NuQFntHeight(font);
     f32 baseline = NuQFntBaseline(font);
     y += baseline;
@@ -1113,11 +1115,11 @@ f32 PC_CONTROL_SCREEN::DrawText(char *string, f32 x, f32 y, f32 z, i32 alignment
     if (wrap != 0.0f) {
         f32 length = NuQFntPrintLenU(font, string);
         if (length > wrap) {
-            sx = wrap * sx / length;
+            scale_x = wrap * scale_x / length;
         }
     }
     colour = ScaleAlpha(opacity, colour);
-    Text3DEx(string, x, y, z, sx, sy, 1.0f, alignment, colour, colour >> 8, colour >> 16, colour >> 24);
+    Text3DEx(string, x, y, z, scale_x, scale_y, 1.0f, alignment, colour, colour >> 8, colour >> 16, colour >> 24);
     return height;
 }
 
