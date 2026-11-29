@@ -970,10 +970,9 @@ static void AnimQuatNegate(f32 *quat) {
 
 static f32 AnimQuatDot(const f32 *a, const f32 *b) {
     __m128 products = _mm_mul_ps(_mm_load_ps(b), _mm_load_ps(a));
-    f32 dot;
     products = _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
-    _mm_store_ss(&dot, _mm_add_ss(_mm_shuffle_ps(products, products, 0xb1), products));
-    return dot;
+    products = _mm_add_ss(_mm_shuffle_ps(products, products, 0xb1), products);
+    return products.m128_f32[0];
 }
 
 /* Flips quat onto the hemisphere of reference, so the blend takes the short way. */
