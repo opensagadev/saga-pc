@@ -9578,9 +9578,10 @@ i32 ImplodeMakeTree(i32 symbols, u16 *frequencies, u8 *lengths, u16 *codes) {
     return root;
 }
 
-/* The file and parser error report. Its print is compiled out of the shipped build; what is left stores through a
- * pointer to its own local, which emits nothing but keeps every call. Callers know it preserves all registers. */
-void NuFileError(const char *format, ...) {
+/* The file and parser error report: a format and up to two values, of which callers pass none, one or two. Its
+ * print is compiled out of the shipped build; what is left stores through a pointer to its own local, which emits
+ * nothing but keeps every call. Callers know it preserves all registers. */
+void NuFileError(const char *format, i32 value0, i32 value1) {
     i32 length;
     i32 *out = &length;
     *out = 0;
