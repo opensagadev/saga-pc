@@ -8178,24 +8178,6 @@ extern "C" {
     POST_SHADER_PROGRAM *PostBlurAuxProgram = 0;
 }
 
-static inline void PostBlurBindProgram(POST_SHADER_PROGRAM *program) {
-    if (program != NULL) {
-        if (NuDisplayHandlerVertexShaderCache != program->vertex_shader) {
-            PCDeviceSetVertexShader(program->vertex_shader);
-            NuDisplayHandlerVertexShaderCache = program->vertex_shader;
-        }
-        if (NuDisplayHandlerPixelShaderCache != program->pixel_shader) {
-            PCDeviceSetPixelShader(program->pixel_shader);
-            NuDisplayHandlerPixelShaderCache = program->pixel_shader;
-        }
-    } else {
-        PCDeviceSetVertexShader(NULL);
-        PCDeviceSetPixelShader(NULL);
-        NuDisplayHandlerVertexShaderCache = NULL;
-        NuDisplayHandlerPixelShaderCache = NULL;
-    }
-}
-
 extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, GRAPHICS_RENDER_TEXTURE *textures, i32 first_lod,
                                i32 iterations, i32 levels, bool mip_chain, f32 radius, POST_SHADER_PROGRAM *program) {
     f32 weights[4] = {.25f, .25f, .25f, .25f};
@@ -8292,7 +8274,24 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             }
             PCDeviceSetTexture(3, input->resource);
             PCDeviceBackend.DrawPostEffectQuad();
-            PostBlurBindProgram(PostBlurAuxProgram);
+            {
+                POST_SHADER_PROGRAM *bound = (PostBlurAuxProgram);
+                if (bound != NULL) {
+                    if (NuDisplayHandlerVertexShaderCache != bound->vertex_shader) {
+                        PCDeviceSetVertexShader(bound->vertex_shader);
+                        NuDisplayHandlerVertexShaderCache = bound->vertex_shader;
+                    }
+                    if (NuDisplayHandlerPixelShaderCache != bound->pixel_shader) {
+                        PCDeviceSetPixelShader(bound->pixel_shader);
+                        NuDisplayHandlerPixelShaderCache = bound->pixel_shader;
+                    }
+                } else {
+                    PCDeviceSetVertexShader(NULL);
+                    PCDeviceSetPixelShader(NULL);
+                    NuDisplayHandlerVertexShaderCache = NULL;
+                    NuDisplayHandlerPixelShaderCache = NULL;
+                }
+            }
             if ((u32)PCDeviceSamplerInvalidation[0][0] != input->flags || (u32)PCDeviceSamplerInvalidation[0][1] != input->sampler_extra) {
                 PCGraphicsSetSamplerTuple(0, &input->flags);
             }
@@ -8334,7 +8333,24 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             viewport.min_z = 0;
             viewport.max_z = 1;
             NuVpSubmit(&viewport);
-            PostBlurBindProgram(program);
+            {
+                POST_SHADER_PROGRAM *bound = program;
+                if (bound != NULL) {
+                    if (NuDisplayHandlerVertexShaderCache != bound->vertex_shader) {
+                        PCDeviceSetVertexShader(bound->vertex_shader);
+                        NuDisplayHandlerVertexShaderCache = bound->vertex_shader;
+                    }
+                    if (NuDisplayHandlerPixelShaderCache != bound->pixel_shader) {
+                        PCDeviceSetPixelShader(bound->pixel_shader);
+                        NuDisplayHandlerPixelShaderCache = bound->pixel_shader;
+                    }
+                } else {
+                    PCDeviceSetVertexShader(NULL);
+                    PCDeviceSetPixelShader(NULL);
+                    NuDisplayHandlerVertexShaderCache = NULL;
+                    NuDisplayHandlerPixelShaderCache = NULL;
+                }
+            }
             PCDeviceSetVertexShaderConstantsF(0, &vertical[0].x, 4);
             PCDeviceSetVertexShaderConstantsF(4, output_bias, 1);
             PCDeviceSetPixelShaderConstantsF(0, weights, 1);
