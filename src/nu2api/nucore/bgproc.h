@@ -37,8 +37,8 @@ extern "C" {
     void PcDebugPrintLock(void);
     void PcDebugPrintUnlock(void);
     extern const char GetSfxSwPPadName[7];
-    extern i32 bgproc_frozen;
-    extern i32 bgproc_freeze;
+    extern volatile i32 bgproc_frozen;
+    extern volatile i32 bgproc_freeze;
     extern const char bgproc_resume_event_name[9];
     extern const char bgproc_work_event_name[11];
     void bgProcInit(void);
