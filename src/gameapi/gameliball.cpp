@@ -8160,7 +8160,9 @@ extern "C" {
     }
 
     void cbPtlChangeCutOff(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
+        edui_slider_s *slider = (edui_slider_s *)item;
         DEBRIS_INFO *effect;
+        f32 value;
         if (edpp_nearest == -1) {
             return;
         }
@@ -8168,14 +8170,17 @@ extern "C" {
             return;
         }
         effect = debtab[debkeydata[edpp_ptls[edpp_nearest].instance_id].effect_index];
-        effect->clip_extent = ((edui_slider_s *)item)->value;
-        if (((edui_slider_s *)item)->value < effect->cut_on) {
-            effect->cut_on = ((edui_slider_s *)item)->value;
+        value = slider->value;
+        effect->clip_extent = value;
+        if (value < effect->cut_on) {
+            effect->cut_on = value;
         }
     }
 
     void cbPtlChangeCutOn(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
+        edui_slider_s *slider = (edui_slider_s *)item;
         DEBRIS_INFO *effect;
+        f32 value;
         if (edpp_nearest == -1) {
             return;
         }
@@ -8183,9 +8188,10 @@ extern "C" {
             return;
         }
         effect = debtab[debkeydata[edpp_ptls[edpp_nearest].instance_id].effect_index];
-        effect->cut_on = ((edui_slider_s *)item)->value;
-        if (((edui_slider_s *)item)->value > effect->clip_extent) {
-            effect->clip_extent = ((edui_slider_s *)item)->value;
+        value = slider->value;
+        effect->cut_on = value;
+        if (value > effect->clip_extent) {
+            effect->clip_extent = value;
         }
     }
 
