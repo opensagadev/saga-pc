@@ -533,9 +533,10 @@ void DrawOffsetCode(GAMEOBJECT *object, i32 reset) {
             target.y = MAGNETOFFSET;
         }
     }
-    if ((object->player.character_context == CHARACTER_CONTEXT_TIGHTROPE && object->player.context_animation != ACTION_JUMP &&
-         object->player.context_animation != ACTION_FALL) ||
-        (object->player.character_context == CHARACTER_CONTEXT_CLIMB && object->player.context_variant == 5)) {
+    if (object->player.character_context == CHARACTER_CONTEXT_TIGHTROPE && object->player.context_animation != ACTION_JUMP &&
+        object->player.context_animation != ACTION_FALL) {
+        target = object->player.context_position_offset;
+    } else if (object->player.character_context == CHARACTER_CONTEXT_CLIMB && object->player.context_variant == 5) {
         target = object->player.context_position_offset;
     }
     if (reset != 0) {
