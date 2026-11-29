@@ -717,7 +717,7 @@ typedef struct NULINEVERTEX2D { // size 0x1c
 } NULINEVERTEX2D;
 
 // Writes the texture coordinates of the current primitive vertex.
-static __forceinline void NuRndrPrimUV(f32 u, f32 v) {
+static inline void NuRndrPrimUV(f32 u, f32 v) {
     NULGTVERTEX *uv_vertex = NuPrimStreamBufferPointer->vertex_ptr;
     uv_vertex->u = u;
     uv_vertex->v = v;
