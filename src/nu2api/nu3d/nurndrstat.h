@@ -11,15 +11,18 @@
 /* The first 0x34 bytes hold the current ids in NURNDRLIBSTATE's layout; a display list's state is brought up
    to date by comparing its ids with these. */
 typedef struct nuglobalrndrstate_s { // size 0x1a4
-    u8 unknown_0000[8];              // 0x000
+    u32 unknown_0000[2];             // 0x000
     i32 mtl;                         // 0x008
-    u8 unknown_000c[8];              // 0x00c
+    u32 unknown_000c[2];             // 0x00c
     i32 tex_id;                      // 0x014
-    u8 unknown_0018[6];              // 0x018
+    i32 global_state_ptr;            // 0x018
+    u16 texture_slots;               // 0x01c
     u16 konst_id;                    // 0x01e
     u32 global_id;                   // 0x020
     u16 lights_id;                   // 0x024
-    u16 unknown_0026[3];             // 0x026
+    i16 lights_type;                 // 0x026
+    i16 lights_specular_id;          // 0x028
+    i16 lights_fx_id;                // 0x02a
     u16 camera_id;                   // 0x02c
     u16 fog_id;                      // 0x02e
     u16 vertex_groups_id;            // 0x030
@@ -32,12 +35,14 @@ typedef struct nuglobalrndrstate_s { // size 0x1a4
     NUMTX specular_mtx;              // 0x090
     NUVEC specular_colour;           // 0x0d0
     NUVEC specular_direction;        // 0x0dc
-    u8 unknown_00e8[0xc];            // 0x0e8
+    void *lights_state_diffuse;      // 0x0e8
+    void *lights_state_specular;     // 0x0ec
+    void *lights_state_fx;           // 0x0f0
     i32 const_alpha_enabled;         // 0x0f4
     f32 const_alpha;                 // 0x0f8
     NUMTL *const_alpha_material;     // 0x0fc
     i32 state_0100;                  // 0x100
-    u8 unknown_0104[0x0c];           // 0x104
+    NUVEC const_tint;                // 0x104
     void *camera_packet_cache;       // 0x110
     NUMTX camera_matrix;             // 0x114
     f32 projection_0154;             // 0x154
@@ -58,7 +63,8 @@ typedef struct nuglobalrndrstate_s { // size 0x1a4
     f32 viewport_height;             // 0x190
     u32 reflection_state;            // 0x194
     void *reflection_packet_cache;   // 0x198
-    u8 unknown_019c[8];              // 0x19c
+    f32 projection_m20;              // 0x19c
+    f32 projection_m21;              // 0x1a0
 } NUGLOBALRNDRSTATE;
 
 #ifdef __cplusplus

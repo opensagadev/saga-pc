@@ -120,3 +120,7 @@ during the cleanup; each flip is logged here and they get one tuning pass once t
 | call prototypes for legoapi and legogame | DebrisSetup2 | legoapi/parts.c | exact | 99.95 % |
 | call prototypes for legoapi and legogame | BoltTypes_Configure | legoapi/bolts.cpp | 99.88 % | exact |
 | match/nu2api rebased onto main 836c77eb7 (prototype headers) | BoulderSpawn | legogame/episodeIII.c | exact | 83.28 % |
+| scene resource and visibility fields in NUGSCN (episodeIV.cpp unchanged; restoring only the prior scene header restores exact code) | BlockadeRunnerDEjectCreature | legogame/episodeIV.cpp | exact | 95.18 % |
+| unused capacity argument in NuFileExtConvert's declaration (levels.cpp unchanged; restoring only the prior declaration restores exact code) | FixUpLevels | legogame/levels.cpp | exact | 99.992 % (newly fragile) |
+| visibility result in the owning scene header (function source unchanged) | DisplaySceneRndrSpecials | nu2api/nu3d_includes.cpp | 95.11 % | 88.28 % |
+| scene resource and visibility fields (NetStats.cpp unchanged) | NetStats::Draw | gamelib/net/NetStats.cpp | 99.97 % | 99.94 % |

@@ -21,6 +21,24 @@ typedef struct nugscn_instance_bounds_s { // size 0x20
     NUVEC4 extent;                        // 0x10
 } NUGSCN_INSTANCE_BOUNDS;
 
+struct NUGSCN_s;
+
+/* A scene's visibility result: NuVisiEvaluate fills it, the walkers write two bits per instance into
+ * clip_results (1 inside, 2 partial) and set their bit in flags (1 instance tree, 4 octree). */
+typedef struct nuvisibilityresult_s {                   // size 0x2c
+    i32 instance_count;                                 // 0x00
+    struct nuvisioctree_s *octree;                      // 0x04
+    struct NUGSCN_s *source_scene;                      // 0x08
+    struct visibility_occlusion_grid_s *occlusion_data; // 0x0c
+    u8 unknown_10[4];                                   // 0x10
+    struct visibility_instance_tree_s *instance_tree;   // 0x14
+    void *portal_marker;                                // 0x18
+    u8 *portal_bits;                                    // 0x1c
+    u8 *clip_results;                                   // 0x20
+    u8 *instance_tree_bits;                             // 0x24
+    u32 flags;                                          // 0x28
+} NUVISIBILITYRESULT;
+
 typedef struct NUGSCN_s {                                      // size 0x20c
     i32 *texture_ids;                                          // 0x000
     i32 texture_count;                                         // 0x004
@@ -65,15 +83,17 @@ typedef struct NUGSCN_s {                                      // size 0x20c
     NUGSCN_INSTANCE_BOUNDS *portal_boxes;                      // 0x0fc
     u32 unknown_100[4];                                        // 0x100
     struct nudisplay_list_s *display_list;                     // 0x110
-    u32 unknown_0114[10];                                      // 0x114
-    u8 *instance_visibility_flags;                             // 0x13c
-    u32 unknown_0140[6];                                       // 0x140
+    u32 unknown_0114[3];                                       // 0x114
+    NUVISIBILITYRESULT visibility;                             // 0x120
+    u32 unknown_014c[3];                                       // 0x14c
     i32 shader_texture_animation_enabled;                      // 0x158
     u32 unknown_015c[3];                                       // 0x15c
     i32 character_version_selector;                            // 0x168
     u32 unknown_016c[0x19];                                    // 0x16c
     struct SCENE_FIXUP_NATIVE *native_scene;                   // 0x1d0
-    u32 unknown_01d4[3];                                       // 0x1d4
+    u8 *resource_data;                                         // 0x1d4
+    u32 resource_size;                                         // 0x1d8
+    u32 unknown_01dc;                                          // 0x1dc
     struct nugscn_anim_lookup_s *end_frame_lookup;             // 0x1e0
     u32 unknown_01e4[4];                                       // 0x1e4
     u32 legacy_format;                                         // 0x1f4

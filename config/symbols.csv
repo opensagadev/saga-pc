@@ -3265,7 +3265,7 @@ address,symbol,size,ctype
 0x004f78b0,_NuFileExtInit,954,void __cdecl (i32)
 0x004f7c70,_NuFileExtGetInfoPC,84,
 0x004f7cd0,_NuFileExtGetType,26,"i32 __cdecl (char *, i32)"
-0x004f7cf0,_NuFileExtConvert,153,"i32 __cdecl (char *, char *)"
+0x004f7cf0,_NuFileExtConvert,153,"i32 __cdecl (char *, char *, i32)"
 0x004f7d90,_NuFileExtRemove,84,"i32 __cdecl (char *, char *)"
 0x004f7df0,_NuFParGetWordW,434,i32 __cdecl (NUFPAR *)
 0x004f7fb0,_NuFParGetWord,335,i32 __cdecl (NUFPAR *)
@@ -8287,7 +8287,7 @@ address,symbol,size,ctype
 0x5eef80,_NuGScnRestoreTID,193,"i32 __cdecl(NUGSCN *,i32)"
 0x5ef050,_NuGScnRestoreTIDs,371,void __cdecl(NUGSCN *)
 0x5ef1d0,_NuReadGraphicsData,699,"GHG_GRAPHICS_SCENE_PC* private(VARIPTR*,VARIPTR*,char*,char*,void*)"
-0x5ef490,_fun_005ef490,853,
+0x5ef490,_fun_005ef490,853,"NUGSCN *(NUGSCN *, VARIPTR *)"
 0x5ef7f0,_NuGScnRead,26,"NUGSCN *__cdecl(VARIPTR *,VARIPTR,char *)"
 0x5ef810,_NuGHGRead,101,"NUHGOBJ_EVAL *__cdecl(char *,VARIPTR *,VARIPTR)"
 0x5ef880,_NuGScnRemove,200,void __cdecl(NUGSCN *)
@@ -8825,7 +8825,7 @@ address,symbol,size,ctype
 0x602480,_NuGScnRestoreTIDsPS,205,void __cdecl(NUGSCN *)
 0x602550,_NuGScnFixupPS,329,void __cdecl(NUGSCN*)
 0x6026a0,_NuGScnDestroyPS,350,void __cdecl(NUGSCN *)
-0x602800,_fun_00602800,1,
+0x602800,_fun_00602800,1,void (NUGSCN *)
 0x602810,_PCRebaseNativeScene,42,
 0x602840,_NuGScnReleaseDynamicBuffers,101,void __cdecl(void)
 0x6028b0,_NuGScnRestoreDynamicBuffers,120,void __cdecl(void)

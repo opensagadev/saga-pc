@@ -5822,7 +5822,7 @@ extern "C" {
     u8 NuPortalVisibilityBits[625] = {0};
 
     void Initialise_PS(NUGSCN *scene) {
-        scene->instance_visibility_flags = NuPortalVisibilityBits;
+        scene->visibility.portal_bits = NuPortalVisibilityBits;
     }
 
     void PortalFlagRoomVisible(NUGSCNROOM *room, NUGSCN *scene) {
@@ -6695,7 +6695,7 @@ extern "C" {
         }
     }
 
-    void fun_00602800(void) {
+    void fun_00602800(NUGSCN *) {
     }
 
     void PCRebaseNativeScene(NUGSCN *scene, u32 delta) {

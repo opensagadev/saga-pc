@@ -5319,7 +5319,7 @@ extern "C" {
             }
         }
         if (file_name[0] != '\0') {
-            ((i32(*)(char *, char *, i32))(&NuFileExtConvert))(FS_LastFileName, file_name, 255);
+            NuFileExtConvert(FS_LastFileName, file_name, 255);
         } else {
             FS_LastFileName[0] = '\0';
         }

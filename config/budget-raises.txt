@@ -420,3 +420,10 @@ config/oddscan-budget.json dense-function 1182 fun_005e8510 is the single native
 config/castscan-budget.json void-pointer-cpp 1311 fun_00602a90 converts the native untyped geometry allocation and eight NuAlloc results to the recovered geometry, skin, matrix-index and morph-target pointer types.
 config/oddscan-budget.json address-name 4701 Recover the missing recursive fun_00602a90 geometry clone routine while retaining unknown native names in its definition, recursion and call to the existing auxiliary clone.
 config/oddscan-budget.json dense-function 1183 fun_00602a90 is one native 712-byte geometry clone; preserve its recursive ownership transfer, nested skin copies and morph-target row reconstruction together.
+config/castscan-budget.json raw-offset 364 fun_005ef490 moves the whole scene/file allocation by a byte delta and rebases the existing animation material, environment and linked-list pointers using that native delta.
+config/castscan-budget.json int-pointer 644 fun_005ef490 uses the original buffer address to compute the 32-bit relocation delta and places the saved renderer state at the native 16-byte-aligned arena address.
+config/castscan-budget.json signedness 1821 fun_005ef490 retains the native signed direction test and unsigned byte-count clamps in the backward-copy branch.
+config/oddscan-budget.json address-name 4704 Recover the unknown fun_005ef490 scene relocation routine and retain the unknown fun_00602800 pre-relocation hook name in its owner declaration and native call.
+config/oddscan-budget.json comment-retail 19 Explain the scene relocation routine's native two copy passes and partial backward-chunk behavior.
+config/oddscan-budget.json dense-function 1184 fun_005ef490 is one native 853-byte scene relocation routine; preserve the renderer-state snapshot, move, pointer rebasing and texture/animation lifecycles together.
+config/oddscan-budget.json match-exception 83 Preserve the native chunked-copy pass, final PCByteCopy pass and backward pointer updates when the last chunk is short.

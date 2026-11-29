@@ -512,13 +512,6 @@ extern "C" {
         char name[32];                                 // 0x08
     } SCENE_INGEST_TEXTURE_PROGRAM;
 
-    typedef struct visibility_scene_reader_s { // size 0x14c
-        u8 unknown_00[0x1c];                   // 0x000
-        i32 instance_count;                    // 0x01c
-        u8 unknown_20[0x100];                  // 0x020
-        NUVISIBILITYRESULT result;             // 0x120
-    } VISIBILITY_SCENE_READER;
-
     typedef struct visibility_occlusion_grid_s { // size 0x30
         u32 unknown_00;                          // 0x00
         i32 width;                               // 0x04
@@ -16730,8 +16723,10 @@ extern "C" {
         }
         for (index = 0; index < NuTextureCapacityPC; ++index) {
             if (NuTextureDimensions[index] == NULL) {
+                i32 load_order = NuTextureLoadCountPC;
                 NuTextureDimensions[index] = texture;
-                NuTextureLoadOrderPC[index] = NuTextureLoadCountPC++;
+                NuTextureLoadOrderPC[index] = load_order;
+                NuTextureLoadCountPC = load_order + 1;
                 NuTexCreatePS(texture);
                 return index + 1;
             }
@@ -21465,7 +21460,7 @@ extern "C" {
             NUFILE file;
             i32 remaining;
             i32 uploaded;
-            NuFileExtConvert(converted_path, path);
+            NuFileExtConvert(converted_path, path, sizeof(converted_path));
             file = NuFileOpen(converted_path, 0);
             if (file == 0) {
                 PCAnimationLoadFailureNoOp(path);
@@ -21545,6 +21540,92 @@ extern "C" {
         scene->additional_scenes = NULL;
         scene->frame_reset_marker = 0;
         return scene;
+    }
+
+    NUGSCN *fun_005ef490(NUGSCN *scene, VARIPTR *buffer) {
+        u8 *original_data = scene->resource_data;
+        u32 size = scene->resource_size;
+        i32 delta;
+        NUGLOBALRNDRSTATE state;
+        i32 i;
+        buffer->addr = (buffer->addr + 31) & ~31u;
+        delta = buffer->addr - (u32)original_data;
+        if (delta == 0) {
+            return scene;
+        }
+        if (size == 0 || original_data == NULL) {
+            AnimationDiagnosticNoOp();
+            return NULL;
+        }
+        PCByteCopy(&state, scene->display_list->local_state, sizeof(state));
+        NuGScnRestoreTIDs(scene);
+        NuTexAnimRemoveList(scene->texture_animations);
+        NuDisplaySceneDestroy(scene->display_list);
+        for (i = 0; i < scene->texture_count; ++i) {
+            NuTexDestroy(scene->texture_ids[i]);
+        }
+        fun_00602800(scene);
+        // MATCH-EXCEPTION: retail keeps the chunk copies and the final PCByteCopy, including the backward-loop updates for a short final
+        // chunk.
+        if (delta > 0) {
+            u32 remaining = size;
+            u32 count = (u32)delta < size ? (u32)delta : size;
+            u8 *source = original_data + size - count;
+            u8 *destination = buffer->u8_ptr + size - count;
+            do {
+                memcpy(destination, source, count);
+                remaining -= count;
+                source -= count;
+                destination -= count;
+                count = (u32)delta < remaining ? (u32)delta : remaining;
+            } while (remaining != 0);
+        } else {
+            u32 remaining = size;
+            u32 distance = -delta;
+            u32 count = distance < remaining ? distance : remaining;
+            u8 *source = original_data;
+            u8 *destination = buffer->u8_ptr;
+            do {
+                memcpy(destination, source, count);
+                source += count;
+                destination += count;
+                remaining -= count;
+                count = distance < remaining ? distance : remaining;
+            } while (remaining != 0);
+        }
+        PCSpecialEmptyHandler(original_data, buffer->void_ptr);
+        PCByteCopy(buffer->void_ptr, original_data, size);
+        NUGSCN *relocated_scene = (NUGSCN *)((u8 *)scene + delta);
+        u8 *relocated_data = relocated_scene->resource_data + delta;
+        NuRelocateTable(&((SCENE_INGEST_FILE *)(original_data + delta))->pointer_block, delta);
+        relocated_scene->resource_data = relocated_data;
+        buffer->addr += size;
+        PCRebaseNativeScene(relocated_scene, delta);
+        for (i = 0; i != relocated_scene->num_texture_anims; ++i) {
+            SCENE_INGEST_TEXTURE_ANIMATION *animation = &relocated_scene->texture_animations[i];
+            animation->material = (NUMTL *)((u32)animation->material + delta);
+            animation->environment = (PC_TEXTURE_ANIM_ENV *)((u32)animation->environment + delta);
+        }
+        for (i = 0; i < relocated_scene->num_texture_anims - 1; ++i) {
+            relocated_scene->texture_animations[i].next =
+                (SCENE_INGEST_TEXTURE_ANIMATION *)((u32)relocated_scene->texture_animations[i].next + delta);
+            relocated_scene->texture_animations[i + 1].previous =
+                (SCENE_INGEST_TEXTURE_ANIMATION *)((u32)relocated_scene->texture_animations[i + 1].previous + delta);
+        }
+        for (i = 0; i < relocated_scene->texture_count; ++i) {
+            relocated_scene->texture_ids[i] = NuTexCreateNative(relocated_scene->textures[i]);
+        }
+        NuGScnFixupTIDs(relocated_scene);
+        NuTexAnimAddList(relocated_scene->texture_animations);
+        relocated_scene->display_list->local_state = (NUGLOBALRNDRSTATE *)((buffer->addr + 15) & ~15u);
+        buffer->addr = ((buffer->addr + 15) & ~15u) + sizeof(state);
+        PCByteCopy(relocated_scene->display_list->local_state, &state, sizeof(state));
+        relocated_scene->additional_scenes = NULL;
+        relocated_scene->frame_reset_marker = 0;
+        if (relocated_scene->display_list != NULL) {
+            NuDisplaySceneAdd(relocated_scene->display_list);
+        }
+        return relocated_scene;
     }
 
     NUGSCN *NuGScnRead(VARIPTR *buffer, VARIPTR buffer_end, char *path) {
@@ -23187,19 +23268,18 @@ extern "C" {
     i32 VisibilityOcclusionEnabled = 1;
 
     NUVISIBILITYRESULT *NuVisiEvaluate(NUGSCN *scene, void *context) {
-        VISIBILITY_SCENE_READER *view = (VISIBILITY_SCENE_READER *)scene;
         NUVISIBILITYRESULT *result;
         if (context == NULL || VisibilityEvaluateEnabled == 0) {
             return NULL;
         }
         NuCameraLock(VisibilityCameraLock);
-        result = &view->result;
+        result = &scene->visibility;
         result->clip_results = NULL;
         result->instance_tree_bits = NULL;
         if (result->source_scene != NULL) {
-            result->instance_count = ((VISIBILITY_SCENE_READER *)result->source_scene)->instance_count;
+            result->instance_count = result->source_scene->num_instances;
         } else {
-            result->instance_count = view->instance_count;
+            result->instance_count = scene->num_instances;
         }
         result->flags &= ~0x15u;
         VisibilityLoadedOcclusion = 1;
