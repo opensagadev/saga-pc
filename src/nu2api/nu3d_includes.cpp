@@ -24539,10 +24539,12 @@ template <typename T> i32 LightObjectPool<T>::IsOccupied(i32 index) {
 }
 
 template <typename T> void LightObjectPool<T>::SetOccupied(i32 index, bool used) {
+    i32 bit = index & 7;
+
     if (used) {
-        occupied[index >> 3] |= 1 << (index & 7);
+        occupied[index >> 3] |= 1 << bit;
     } else {
-        occupied[index >> 3] &= ~(1 << (index & 7));
+        occupied[index >> 3] &= ~(1 << bit);
     }
 }
 

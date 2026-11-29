@@ -7880,10 +7880,12 @@ POST_SHADER_PROGRAM_POOL *POST_SHADER_PROGRAM_POOL::ResetPrograms() {
 }
 
 void FRAME_NATIVE_TEXTURE_POOL::SetTextureOccupied(i32 index, bool set) {
+    i32 bit = index & 7;
+
     if (set) {
-        occupied[index >> 3] |= 1 << (index & 7);
+        occupied[index >> 3] |= 1 << bit;
     } else {
-        occupied[index >> 3] &= ~(1 << (index & 7));
+        occupied[index >> 3] &= ~(1 << bit);
     }
 }
 
@@ -7896,10 +7898,12 @@ i32 POST_SHADER_PROGRAM_POOL::IsProgramOccupied(i32 index) {
 }
 
 void POST_SHADER_PROGRAM_POOL::SetProgramOccupied(i32 index, bool set) {
+    i32 bit = index & 7;
+
     if (set) {
-        occupied[index >> 3] |= 1 << (index & 7);
+        occupied[index >> 3] |= 1 << bit;
     } else {
-        occupied[index >> 3] &= ~(1 << (index & 7));
+        occupied[index >> 3] &= ~(1 << bit);
     }
 }
 
