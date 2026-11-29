@@ -9196,6 +9196,7 @@ extern "C" {
     i32 NuLgtLaserOldCnt = 0;
 
     void NuLgtLaserDraw(i32 paused) {
+        u8 *bytes;
         i32 i;
         i32 k;
         f32 tex_v[4];
@@ -9266,10 +9267,11 @@ extern "C" {
             if (vertices[4].w < 0.5f) {
                 if (NuLgtLaserData[i].arc == 0) {
                     colour = NuLgtLaserData[i].colour;
+                bytes = (u8 *)&colour;
                     red = colour & 0xff;
                     green = (colour >> 8) & 0xff;
-                    blue = (u8)(colour >> 16);
-                    alpha = (u8)(colour >> 24);
+                    blue = bytes[2];
+                    alpha = bytes[3];
                 } else {
                     red = (i32)((i32)(NuLgtLaserData[i].colour & 0xff) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
                     green = (i32)((((i32)NuLgtLaserData[i].colour >> 8) & 0xff) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
@@ -9286,14 +9288,15 @@ extern "C" {
                     (NuLgtLaserData[i].start.z - NuLgtLaserData[i].end.z) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w) +
                     NuLgtLaserData[i].end.z;
             } else {
+                colour = NuLgtLaserData[i].colour;
+                bytes = (u8 *)&colour;
+                red = colour & 0xff;
+                green = (colour >> 8) & 0xff;
+                blue = bytes[2];
+                alpha = bytes[3];
                 vertices[6].x = NuLgtLaserData[i].start.x;
                 vertices[6].y = NuLgtLaserData[i].start.y;
                 vertices[6].z = NuLgtLaserData[i].start.z;
-                colour = NuLgtLaserData[i].colour;
-                red = colour & 0xff;
-                green = (colour >> 8) & 0xff;
-                blue = (u8)(colour >> 16);
-                alpha = (u8)(colour >> 24);
             }
             vertices[6].w = 1.0f;
 
