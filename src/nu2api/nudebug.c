@@ -48,9 +48,6 @@ void CutSceneConfigMissing(char *unused) {
 void CutSceneStreamDiagnostic(char *unused) {
 }
 
-void NuFileError(void) {
-}
-
 void NuFileRetry(void) {
 }
 

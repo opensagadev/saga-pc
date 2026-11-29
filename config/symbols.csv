@@ -2916,8 +2916,6 @@ address,symbol,size,ctype
 0x4ef720,_NuMemBufAlloc,65,
 0x4ef770,_NuMemFreeBuffer,24,
 0x004ef790,_NuFileError,1,void __cdecl (void)
-0x004ef790,_NuRDPFNumberError,1,void __cdecl (void)
-0x004ef790,_NuRDPFVariableError,1,void __cdecl (char *)
 0x004ef790,_NuRDPIVariableError,1,void __cdecl (char *)
 0x4ef7a0,_fun_004ef7a0,1,
 0x004ef7b0,_NuFileRetry,1,void __cdecl (void)

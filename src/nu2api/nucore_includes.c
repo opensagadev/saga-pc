@@ -3504,7 +3504,7 @@ static void NuRDPIGetToken(NURDPICTX *context) {
             }
             variable[length] = '\0';
             if (context->get_variable == NULL) {
-                NuRDPIVariableError(variable);
+                NuFileError(variable);
             }
             context->value = 0;
             context->token = RDPI_NUMBER;
@@ -3786,13 +3786,6 @@ i32 NuFParInterpretWordCTX(NUFPAR *parser, void *context) {
     return 0;
 }
 
-/* Empty release diagnostics; the linker folds them into NuFileError. */
-void NuRDPFNumberError(void) {
-}
-
-void NuRDPFVariableError(char *name) {
-}
-
 static i32 NuRDPFIsNumberChar(char c) {
     if ((c >= '0' && c <= '9') || c == '.') {
         return 1;
@@ -3867,7 +3860,7 @@ static void NuRDPFGetToken(NURDPFCTX *context) {
             while (NuRDPFIsNumberChar(context->input[context->position])) {
                 if (context->input[context->position] == '.') {
                     if (multiplier != 0.0f) {
-                        NuRDPFNumberError();
+                        NuFileError();
                     }
                     multiplier = 0.1f;
                 } else if (multiplier != 0.0f) {
@@ -3939,7 +3932,7 @@ static void NuRDPFGetToken(NURDPFCTX *context) {
             }
             variable[length] = '\0';
             if (context->get_variable == NULL) {
-                NuRDPFVariableError(variable);
+                NuFileError(variable);
             }
             context->value = 0.0f;
             context->token = RDPF_NUMBER;
@@ -4025,15 +4018,16 @@ NUFPCOMFN NuFParSetInterpreterErrorHandler(NUFPCOMFN handler) {
 }
 
 void NuFParSuspend(NUFPAR *parser) {
-    if (parser->file_handle >= 0x400 && parser->file_handle < 0x800) {
+    NUFILE file_handle = parser->file_handle;
+    if (file_handle >= 0x400 && file_handle < 0x800) {
         return;
     }
 
-    if (parser->file_name[0] == '\0' || parser->file_handle == 0) {
+    if (parser->file_name[0] == '\0' || file_handle == 0) {
         NuFileError();
     }
 
-    NuFileClose(parser->file_handle);
+    NuFileClose(file_handle);
     parser->file_handle = 0;
 }
 
@@ -7452,7 +7446,7 @@ i32 NuPPLoadBuffer(NUFILE file, void *buf, i32 buf_size) {
     } else {
         size = (i32)NuFileOpenSize(file);
         if (size > buf_size) {
-            ((void (*)(i32, i32))NuFileError)(buf_size, size);
+            NuFileError(buf_size, size);
         }
         do {
             while (NuFileSeek(file, 0, 0) < 0) {
@@ -7483,7 +7477,7 @@ static void NuFileAddExtensionPC(const char *extension, i32 type, i32 platform) 
     next->len = (char)len;
     if (len >= 13) {
         /* The no-op diagnostic accepts and ignores this stack argument. */
-        ((void (*)(i32))NuFileError)(13);
+        NuFileError(13);
     }
     ext = next->extension;
     while (len != 0) {
@@ -9582,4 +9576,12 @@ i32 ImplodeMakeTree(i32 symbols, u16 *frequencies, u8 *lengths, u16 *codes) {
     make_len(root);
     make_code(symbols, lengths, codes);
     return root;
+}
+
+/* The file and parser error report. Its print is compiled out of the shipped build; what is left stores through a
+ * pointer to its own local, which emits nothing but keeps every call. Callers know it preserves all registers. */
+void NuFileError(const char *format, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
 }

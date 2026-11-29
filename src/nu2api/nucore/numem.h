@@ -5,7 +5,8 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-    void NuFileError(void);
+    /* Release remainder of a debug print: callers pass nothing, a name or a format with values. */
+    void NuFileError();
     void NuFileRetry(void);
     void *NuScratchAlloc32(i32);
     void NuScratchRelease(void);
