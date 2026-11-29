@@ -888,6 +888,11 @@ one variable's slot and later loads it from another's, the roles differ:
 `finish > start`, not the reverse. If only the order differs, the counts
 differ: `CutScene_DrawSubtitles` reuses one `fade` local for both fade
 bounds, which outweighs `alpha`.
+Packing follows the same names: values that share a retail slot are one
+variable (`Signals_Draw` reuses `distance` for the overshoot,
+`KaminoE_UpdateSlave1` for the horizontal length), and three adjacent slots
+in x, y, z order are one `NUVEC` (`Tag_DrawIcon_Batman` sums its locators
+into one vector).
 
 ## Unexplained (no natural source change found)
 
