@@ -263,6 +263,7 @@ void Torpedo_UpdateJobbies(GAMEOBJECT *object) {
     NUVEC position;
     NUVEC direction;
     f32 distance;
+    f32 distance_squared;
     f32 scale;
     f32 cos_y;
     u16 target_z;
@@ -304,10 +305,10 @@ void Torpedo_UpdateJobbies(GAMEOBJECT *object) {
         object->player.torpedo->pickup_flags[index] = SeekRot((u16)object->player.torpedo->pickup_flags[index], target_y, 5.0f);
         if (index != 0) {
             NuVecSub(&direction, &object->player.torpedo->pickup_positions[index], &object->player.torpedo->pickup_positions[index - 1]);
-            GetRotationAngles(&direction, &target_z, &target_y);
+            GetRotationAngles(&direction, &target_y, &target_z);
             AddVariableShotDebrisEffectTimed1(WORLD->game_debris_sys->entries[129].effect,
-                                              &object->player.torpedo->pickup_positions[index - 1], 90, FRAMETIME, (i16)target_z,
-                                              (i16)target_y, NULL);
+                                              &object->player.torpedo->pickup_positions[index - 1], 90, FRAMETIME, (i16)target_y,
+                                              (i16)target_z, NULL);
         } else {
             AddVariableShotDebrisEffectTimed1(WORLD->game_debris_sys->entries[129].effect, &object->position, 90, FRAMETIME,
                                               (i16)(object->player.torpedo->pickup_flags[0] - 0x4000),
@@ -326,9 +327,9 @@ void Torpedo_UpdateJobbies(GAMEOBJECT *object) {
         if (player->player.torpedo->count >= 5 || player->player.torpedo->steal_timer != 0.0f) {
             continue;
         }
-        distance = NuVecXZDistSqr(&object->player.torpedo->pickup_positions[object->player.torpedo->count - 1], &player->collision_position,
+        distance_squared = NuVecXZDistSqr(&object->player.torpedo->pickup_positions[object->player.torpedo->count - 1], &player->collision_position,
                                   &direction);
-        if (distance < TorpedoStealRange * TorpedoStealRange) {
+        if (distance_squared < TorpedoStealRange * TorpedoStealRange) {
             Player[index]->player.torpedo->pickup_positions[Player[index]->player.torpedo->count] =
                 object->player.torpedo->pickup_positions[object->player.torpedo->count - 1];
             Player[index]->player.torpedo->pickup_data[Player[index]->player.torpedo->count] =
