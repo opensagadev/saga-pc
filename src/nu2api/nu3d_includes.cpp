@@ -13025,15 +13025,10 @@ i32 NuRndrLineStrip2d(NURND_VERTEX2D *vertices, NUMTL *material, i32 count) {
 }
 
 void NuRndrLineRect2di(i32 x, i32 y, i32 width, i32 height, i32 colour, NUMTL *material) {
-    struct {
-        f32 x;
-        f32 y;
-        f32 width;
-        f32 height;
-    } rectangle = {(f32)((f64)x * 0.0625), (f32)((f64)y * 0.0625), (f32)((f64)width * 0.0625), (f32)((f64)height * 0.0625)};
-
-    f32 ex;
-    f32 ey;
+    f32 fx = (f32)((f64)x * 0.0625);
+    f32 fy = (f32)((f64)y * 0.0625);
+    f32 fwidth = (f32)((f64)width * 0.0625);
+    f32 fheight = (f32)((f64)height * 0.0625);
     NULGTVERTEX *vertex;
     ++NuPrimCSPos;
     NuPrimSetCoordinateSystem(0);
@@ -13042,29 +13037,27 @@ void NuRndrLineRect2di(i32 x, i32 y, i32 width, i32 height, i32 colour, NUMTL *m
     vertex = NuPrimStreamBufferPointer->vertex_ptr;
     vertex->u = 0.0f;
     vertex->v = 0.0f;
-    NuPrim2DAddXYZ(rectangle.x, rectangle.y, 0.0f);
+    NuPrim2DAddXYZ(fx, fy, 0.0f);
     NuRndrPrimSetColourLocal(colour);
     vertex = NuPrimStreamBufferPointer->vertex_ptr;
     vertex->u = 1.0f;
     vertex->v = 0.0f;
-    ex = rectangle.x + rectangle.width;
-    NuPrim2DAddXYZ(ex, rectangle.y, 0.0f);
+    NuPrim2DAddXYZ(fx + fwidth, fy, 0.0f);
     NuRndrPrimSetColourLocal(colour);
     vertex = NuPrimStreamBufferPointer->vertex_ptr;
     vertex->u = 1.0f;
     vertex->v = 1.0f;
-    ey = rectangle.y + rectangle.height;
-    NuPrim2DAddXYZ(ex, ey, 0.0f);
+    NuPrim2DAddXYZ(fx + fwidth, fy + fheight, 0.0f);
     NuRndrPrimSetColourLocal(colour);
     vertex = NuPrimStreamBufferPointer->vertex_ptr;
     vertex->u = 0.0f;
     vertex->v = 1.0f;
-    NuPrim2DAddXYZ(rectangle.x, ey, 0.0f);
+    NuPrim2DAddXYZ(fx, fy + fheight, 0.0f);
     NuRndrPrimSetColourLocal(colour);
     vertex = NuPrimStreamBufferPointer->vertex_ptr;
     vertex->u = 0.0f;
     vertex->v = 0.0f;
-    NuPrim2DAddXYZ(rectangle.x, rectangle.y, 0.0f);
+    NuPrim2DAddXYZ(fx, fy, 0.0f);
     NuPrim2DEnd();
     --NuPrimCSPos;
     NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[NuPrimCSPos]);
