@@ -588,7 +588,7 @@ extern "C" {
                     if (player->dead || !(player->invulnerable_timer <= 0.0f) || !(emperorfighta_netpacket->player_floor_mask & (1 << i))) {
                         continue;
                     }
-                    if ((i8)player->flags_1fc_word < 0) {
+                    if (player->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) {
                         i32 invincible;
                         invincible = Player_HasInvincibility(player);
                         radius = EmperorFloorRadius;
