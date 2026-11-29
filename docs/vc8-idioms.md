@@ -876,6 +876,19 @@ Write the tests one by one in retail's order (`LightSabreStreakCode`,
 `UpdateGameObjects`). The mask form is still right where retail has the
 `and`/`cmp` pair (`TightRope_InRange`).
 
+### I71: stack slots follow reference counts, so a slot swap names a variable swap
+
+VC8 orders the frame's local slots by how often each local is referenced,
+the most referenced at the lowest address (ties go to the first use);
+declaration order and names have no effect. Read our slots from the `/FAsc`
+listing (`_end$ = -12`, block locals as `_alpha$106101`, temporaries as
+`tvNNN`) and name each retail access with them. If retail stores a value to
+one variable's slot and later loads it from another's, the roles differ:
+`SlowWeaponIn` and `SlowWeaponOut` clamp `finish` to `end` and test
+`finish > start`, not the reverse. If only the order differs, the counts
+differ: `CutScene_DrawSubtitles` reuses one `fade` local for both fade
+bounds, which outweighs `alpha`.
+
 ## Unexplained (no natural source change found)
 
 Patterns where only an unnatural change (dummy locals, reordered unrelated
