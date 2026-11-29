@@ -151,8 +151,8 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
                 x = object->collision_position.x - explosion->position.x;
                 z = object->collision_position.z - explosion->position.z;
                 if (z == 0.0f && x == 0.0f) {
-                    x = (f64)qrand() * PlayerRandomScale - 0.5;
-                    z = (f64)qrand() * PlayerRandomScale - 0.5;
+                    x = qrand() * (1.0f / 65535.0f) - 0.5;
+                    z = qrand() * (1.0f / 65535.0f) - 0.5;
                 }
                 squared = x * x + z * z;
                 inverse = 1.0f / NuFsqrt(squared);

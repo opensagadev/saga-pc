@@ -316,7 +316,7 @@ extern "C" void Asteroid_AddParts(GIZMOBLOWUP *blowup) {
         AsteroidMtxSetRotateXYZ(&matrix, qrand(), qrand(), qrand());
         NuMtxTranslate(&matrix, &blowup->position);
         velocity.x = velocity.y = 0.0f;
-        velocity.z = (f32)(qrand() * PlayerRandomScale * NuTimeBarColumnStep + 2.0);
+        velocity.z = (f32)(qrand() * (1.0f / 65535.0f) * NuTimeBarColumnStep + 2.0);
         NuVecRotateY(&velocity, &velocity, qrand());
         params = Default_ADDPART;
         params.matrix = &matrix;
@@ -332,7 +332,7 @@ extern "C" void Asteroid_AddParts(GIZMOBLOWUP *blowup) {
         params.time_step = FRAMETIME;
         params.collision_fn = (PART_ACTION)PartCollide_3D;
         params.kill_fn = (PART_KILL)Asteroid_PartKill;
-        params.fade_time = (f32)(qrand() * PlayerRandomScale * NuTimeBarColumnStep + 7.0);
+        params.fade_time = (f32)(qrand() * (1.0f / 65535.0f) * NuTimeBarColumnStep + 7.0);
         part = AddPart(&params);
         if (part != NULL) {
             part->player_mask = (index != 0) + 1;

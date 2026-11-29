@@ -211,7 +211,7 @@ extern "C" {
             object->player.character_context == CHARACTER_CONTEXT_NONE) {
             if (sound != TerrainLastChatterSfx || !(interval > 0.0f)) {
                 PlaySfxById(sound, &object->collision_position);
-                TerrainChatterWait = (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) * 2.0 + 3.0);
+                TerrainChatterWait = (f32)(qrand() * (f64)(1.0f / 65535.0f) * 2.0 + 3.0);
                 TerrainLastChatterSfx = sound;
             } else {
                 TerrainChatterWait = interval;
@@ -223,7 +223,7 @@ extern "C" {
     void LevChatterSfx(char *name, NUVEC *position) {
         if (TerrainChatterWait <= 0.0f && qrand() < 0x400) {
             PlaySfx(name, position);
-            TerrainChatterWait = (f32)((f64)qrand() * PlayerRandomScale * 2.0 + NuTimeBarColumnStep);
+            TerrainChatterWait = (f32)(qrand() * (1.0f / 65535.0f) * 2.0 + NuTimeBarColumnStep);
         }
     }
 

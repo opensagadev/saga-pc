@@ -2033,9 +2033,9 @@ void UpdateGameObjects(WORLDINFO *world) {
                 AIFireIntervalMul = (f64)AIFireIntervalMul * 2.0;
             }
         }
-        GhostLightMul = SeekLinearF(GhostLightMul, (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) * 0.5 + 0.75), (f32)((f64)FRAMETIME * 2.0));
+        GhostLightMul = SeekLinearF(GhostLightMul, (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.5 + 0.75), (f32)((f64)FRAMETIME * 2.0));
         if (GhostLightMul == GhostLightTargetMul) {
-            GhostLightTargetMul = (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) * 0.5 + 0.75);
+            GhostLightTargetMul = (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.5 + 0.75);
         }
         object = Obj;
         for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
@@ -2150,11 +2150,11 @@ void UpdateGameObjects(WORLDINFO *world) {
             if (object->model_draw_result != 0) {
                 if ((object->flags_ef4 & 0x100) == 0 && tieonsfxwait <= 0.0f) {
                     PlaySfx("veh_tie_by", &object->collision_position);
-                    tieonsfxwait = ((f64)qrand() * ((f64)(1.0f / 65535.0f))) * 0.5f + 0.5f;
+                    tieonsfxwait = (qrand() * ((f64)(1.0f / 65535.0f))) * 0.5f + 0.5f;
                 }
             } else if ((object->flags_ef4 & 0x100) != 0 && tieoffsfxwait <= 0.0f) {
                 PlaySfx("veh_tie_by", &object->collision_position);
-                tieoffsfxwait = ((f64)qrand() * ((f64)(1.0f / 65535.0f))) * 0.5f + 0.5f;
+                tieoffsfxwait = (qrand() * ((f64)(1.0f / 65535.0f))) * 0.5f + 0.5f;
             }
         }
     }
@@ -2954,7 +2954,7 @@ i32 KillGameObject(GAMEOBJECT *object, i32 reason, i32 unused) {
                 if (creature->min_respawn_time > 0.0f && creature->max_respawn_time > 0.0f) {
                     object->ai_packet.spawn_delay = creature->max_respawn_time * delay + creature->min_respawn_time * (1.0f - delay);
                 } else {
-                    object->ai_packet.spawn_delay = (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) * 2.0 * (f64)object->ai_packet.spawn_delay);
+                    object->ai_packet.spawn_delay = (f32)(qrand() * (f64)(1.0f / 65535.0f) * 2.0 * (f64)object->ai_packet.spawn_delay);
                 }
             } else {
                 object->invulnerable_timer = 1.0f;
@@ -3124,14 +3124,14 @@ void KillParts(GAMEOBJECT *object, i32 animation, i32 excluded_layer, i32 mode, 
             params.impact_fn = PartImpact_Brick;
             part = AddPart(&params);
             if (part != NULL) {
-                part->time_remaining = ((f64)(qrand())) * PlayerRandomScale * 2.0f + 7.0f;
+                part->time_remaining = qrand() * (1.0f / 65535.0f) * 2.0f + 7.0f;
             }
         }
         return;
     }
 
-    random_rotation_a = ((u16)(((i32)(((f64)(qrand())) * PlayerRandomScale * 25486.0f - 12743.0f))));
-    random_rotation_b = ((u16)(((i32)(((f64)(qrand())) * PlayerRandomScale * 16384.0f - 8192.0f))));
+    random_rotation_a = ((u16)(((i32)(qrand() * (1.0f / 65535.0f) * 25486.0f - 12743.0f))));
+    random_rotation_b = ((u16)(((i32)(qrand() * (1.0f / 65535.0f) * 16384.0f - 8192.0f))));
 
     do {
         random_variant = qrand() / 21846;
@@ -3225,7 +3225,7 @@ void KillParts(GAMEOBJECT *object, i32 animation, i32 excluded_layer, i32 mode, 
                 params.flicker_flags = 1;
                 part = AddPart(&params);
                 if (part != NULL) {
-                    part->time_remaining = ((f64)(qrand())) * PlayerRandomScale * 2.0f + 7.0f;
+                    part->time_remaining = qrand() * (1.0f / 65535.0f) * 2.0f + 7.0f;
                 }
             }
         }
@@ -3262,7 +3262,7 @@ void KillParts(GAMEOBJECT *object, i32 animation, i32 excluded_layer, i32 mode, 
             params.impact_fn = PartImpact_Brick;
             part = AddPart(&params);
             if (part != NULL) {
-                part->time_remaining = ((f64)(qrand())) * PlayerRandomScale * 2.0f + 3.0f;
+                part->time_remaining = qrand() * (1.0f / 65535.0f) * 2.0f + 3.0f;
             }
         }
     }

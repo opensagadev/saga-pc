@@ -571,9 +571,9 @@ void PreResetCode(GAMEOBJECT *object) {
         return;
     }
     object->player.flags_e20 &= 0xfff7ffff;
-    object->player.weapon_trail_offset.x = (f32)qrand() * (f64)(1.0f / 65535.0f) * (f64)0.03f - (f64)0.015f;
-    object->player.weapon_trail_offset.y = (f32)qrand() * (f64)(1.0f / 65535.0f) * (f64)0.03f - (f64)0.015f;
-    object->player.weapon_trail_offset.z = (f32)qrand() * (f64)(1.0f / 65535.0f) * (f64)0.03f - (f64)0.015f;
+    object->player.weapon_trail_offset.x = (f32)qrand() * (f64)(1.0f / 65535.0f) * 0.03f - 0.015f;
+    object->player.weapon_trail_offset.y = (f32)qrand() * (f64)(1.0f / 65535.0f) * 0.03f - 0.015f;
+    object->player.weapon_trail_offset.z = (f32)qrand() * (f64)(1.0f / 65535.0f) * 0.03f - 0.015f;
     object->player.flags_e20 &= ~4u;
     object->player.incoming_bolt = NULL;
     object->player.incoming_melee = NULL;
@@ -1927,7 +1927,7 @@ void FlattenCode(GAMEOBJECT *object) {
             }
         }
     } else {
-        NewRumble(object->player.pad->bound_pad, (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) * (f64)0.4f), 0);
+        NewRumble(object->player.pad->bound_pad, (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.4f), 0);
     }
 }
 
@@ -3803,8 +3803,8 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
                     f32 magnitude_squared;
                     NuVecSub(&reaction, &target->collision_position, &object->collision_position);
                     if (reaction.x == 0.0f && reaction.z == 0.0f) {
-                        reaction.x = (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) - 0.5);
-                        reaction.z = (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) - 0.5);
+                        reaction.x = (f32)(qrand() * (f64)(1.0f / 65535.0f) - 0.5);
+                        reaction.z = (f32)(qrand() * (f64)(1.0f / 65535.0f) - 0.5);
                     }
                     NuVecNorm(&reaction, &reaction);
                     target->movement_direction_x = target->character_data->game_character->walk_speed * reaction.x + target->velocity.x;
@@ -3837,9 +3837,9 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
                     ((CInfo[target->player.character_context].flags & 0x08000000) == 0 ||
                      (target->player.context_variant_flags & APIOBJECT_CONTEXT_INVULNERABLE) == 0)) {
                     PlaySfx("SaberSparks", &points[point]);
-                    SaberSparksTimer = (f32)(((f64)qrand() * (f64)(1.0f / 65535.0f)) * (f64)0.3f + (f64)0.3f);
-                    NewRumble(object->player.pad->bound_pad, (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) * (f64)0.2f + (f64)0.2f), 0);
-                    NewRumble(target->player.pad->bound_pad, (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) * (f64)0.2f + (f64)0.2f), 0);
+                    SaberSparksTimer = (f32)((qrand() * (f64)(1.0f / 65535.0f)) * 0.3f + 0.3f);
+                    NewRumble(object->player.pad->bound_pad, (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.2f + 0.2f), 0);
+                    NewRumble(target->player.pad->bound_pad, (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.2f + 0.2f), 0);
                 }
             }
             distance = NuVecDistSqr(&object->collision_position, &target->collision_position, NULL);
@@ -4660,7 +4660,7 @@ static void DrawLightningBolts(GAMEOBJECT *object, GAMEOBJECT *target, i32 light
         if ((f64)origins[index].y != 1000000000.0) {
             random = qrand();
             target_position.y =
-                (f32)((f64)target->lower_position.y + (f64)height * 0.25 + ((f64)height * 0.5) * ((f64)random * PlayerRandomScale));
+                (f32)((f64)target->lower_position.y + (f64)height * 0.25 + ((f64)height * 0.5) * (random * (1.0f / 65535.0f)));
             distance = NuVecDist(&target_position, &origins[index], &delta);
             NuLgtLaser(lightning_type, lightning_sizew[lightning_index], lightning_sizel[lightning_index],
                        lightning_sizewab[lightning_index], &origins[index], &delta, lightning_col[lightning_index],
@@ -4724,7 +4724,7 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
             f32 duration;
             i32 throw_target;
             i32 complete;
-            NewRumble(target->player.pad->bound_pad, (f32)((f64)qrand() * PlayerRandomScale * (f64)0.4f), 0);
+            NewRumble(target->player.pad->bound_pad, (f32)(qrand() * (1.0f / 65535.0f) * 0.4f), 0);
             if ((object->player.flags_e20 & APIOBJECT_FORCE_LIGHTNING) != 0) {
                 DrawLightningBolts(object, target, 1);
             }
@@ -4736,7 +4736,7 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
                 CurrentAnim(&target->anim_packet) == target->player.context_animation) {
                 object->player.context_timer = FRAMETIME + object->player.context_timer;
             }
-            NewRumble(object->player.pad->bound_pad, (f32)((f64)qrand() * PlayerRandomScale * (f64)0.4f), 0);
+            NewRumble(object->player.pad->bound_pad, (f32)(qrand() * (1.0f / 65535.0f) * 0.4f), 0);
             if ((object->player.flags_e20 & APIOBJECT_FORCE_TAKE_OVER) != 0) {
                 duration = ForcePushMindTrickDuration;
             } else if ((object->player.flags_e20 & APIOBJECT_FORCE_CHOKE) != 0 ||
@@ -4800,12 +4800,12 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
                         target->player.context_duration = 2.0f;
                         angle = NuAtan2D(target->collision_position.x - object->collision_position.x,
                                          target->collision_position.z - object->collision_position.z);
-                        speed = (f32)(((f64)qrand() * PlayerRandomScale * (f64)0.4f + (f64)0.8f) * CombatReactionHorizontalScale);
+                        speed = (f32)((qrand() * (1.0f / 65535.0f) * 0.4f + 0.8f) * CombatReactionHorizontalScale);
                         target->player.external_force.x = NU_SIN_LUT(angle) * speed;
                         target->player.external_force.z = NU_COS_LUT(angle) * speed;
                         target->player.context_variant_flags &= ~0x100u;
                         target->velocity.y =
-                            (f32)(((f64)qrand() * PlayerRandomScale * (f64)0.4f + (f64)0.8f) * CombatReactionVerticalScale);
+                            (f32)((qrand() * (1.0f / 65535.0f) * 0.4f + 0.8f) * CombatReactionVerticalScale);
                         if (object->player_slot != 0 && object->player_slot != 1) {
                             target->player.hit_variant = -1;
                         } else {
@@ -4843,7 +4843,7 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
                         if (mind_trick != 0) {
                             if (DeactivatePlayer(target, 5.0f, NULL) != 0) {
                                 target->player.action_movement_state = 1;
-                                target->player.context_hover_target_y = (f32)((f64)qrand() * PlayerRandomScale * (f64)0.3f + (f64)0.2f);
+                                target->player.context_hover_target_y = (f32)(qrand() * (1.0f / 65535.0f) * 0.3f + 0.2f);
                                 if (target->id == (u16)id_JAWA) {
                                     PlaySfx("Jawa_Dizzy", &target->collision_position);
                                 }
@@ -5382,7 +5382,7 @@ static void ForceThrowCode(GAMEOBJECT *object, i32 pressed) {
             object->gizforce_target = NULL;
             return;
         }
-        NewRumble(object->player.pad->bound_pad, (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) * 0.5), 0);
+        NewRumble(object->player.pad->bound_pad, (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.5), 0);
         part = object->player.force_throw_part;
         if (part != NULL) {
             if ((part->active & PART_IN_USE) != 0) {
@@ -5578,7 +5578,7 @@ void ForcedBackCode(GAMEOBJECT *object) {
             AddVariableShotDebrisEffectTimed1(WORLD->game_debris_sys->entries[111].effect, &object->collision_position, 50, FRAMETIME, 0, 0,
                                               NULL);
         }
-        NewRumble(object->player.pad->bound_pad, (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) * (f64)0.6f), 0);
+        NewRumble(object->player.pad->bound_pad, (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.6f), 0);
     } else if (ForceBackPos != NULL && object != ForceBackObj &&
                (ForceBackType != 2 || (object->character_data->model_flags & CHARACTER_MODEL_DROID) != 0) &&
                !MosEisleyC_PastBarrier(object) &&
@@ -6154,7 +6154,7 @@ static void ZapCode(GAMEOBJECT *object, i32 pressed, i32 retract_weapon) {
                         if (Cheat_IsOn(0x15) != 0 && (target->character_data->model_flags & CHARACTER_MODEL_DROID) != 0 &&
                             (target->character_data->game_character->flags_090 & CHARACTER_RUNTIME_CAN_TAKE_OVER) == 0) {
                             target->player.action_movement_state = 2;
-                            target->player.context_hover_target_y = (f32)(qrand() * (f64)(1.0f / 65535.0f) * (f64)0.3f + (f64)0.2f);
+                            target->player.context_hover_target_y = (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.3f + 0.2f);
                             target->player.r2q5_zapped = object->id == (u16)id_R2Q5;
                         }
                     }
@@ -6774,16 +6774,16 @@ void PooCode(GAMEOBJECT *object) {
             if (previous < halfway && time >= halfway) {
                 NUVEC velocity;
                 PlaySfx("Lego_Poo", &position);
-                velocity.x = (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) - 0.5 - (f64)NuTrigTable[object->movement_angle >> 1]);
-                velocity.y = (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) - 0.5);
-                velocity.z = (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) - 0.5 -
+                velocity.x = (f32)(qrand() * (f64)(1.0f / 65535.0f) - 0.5 - (f64)NuTrigTable[object->movement_angle >> 1]);
+                velocity.y = (f32)(qrand() * (f64)(1.0f / 65535.0f) - 0.5);
+                velocity.z = (f32)(qrand() * (f64)(1.0f / 65535.0f) - 0.5 -
                                    (f64)NuTrigTable[((object->movement_angle + 0x4000) >> 1) & 0x7fff]);
                 if (Cheat_IsOn(9)) {
                     NUVEC direction;
                     f32 random;
                     i32 count;
                     NuVecNorm(&direction, &velocity);
-                    random = (f32)((f64)qrand() * (f64)(1.0f / 65535.0f));
+                    random = (f32)(qrand() * (f64)(1.0f / 65535.0f));
                     count = (f64)random < (f64)0.2f ? 1000 : (f64)random < (f64)0.8f ? 100 : 10;
                     AddPickups(count, 0, 0, 0, &position, &direction, 0.0f, -1, 1.0f, 2000000.0f, NULL, 0, 0);
                 }
@@ -7032,7 +7032,7 @@ static void DodgemCode(GAMEOBJECT *object) {
     }
     count = ParticlesPerSecond(5.0f, FRAMETIME);
     while (count > 0) {
-        random = (f32)((f64)qrand() * (f64)(1.0f / 65535.0f));
+        random = (f32)(qrand() * (f64)(1.0f / 65535.0f));
         position.x = object->collision_position.x + (object->initial_position.x - object->collision_position.x) * random;
         position.y = object->collision_position.y + (object->initial_position.y - object->collision_position.y) * random;
         position.z = object->collision_position.z + (object->initial_position.z - object->collision_position.z) * random;
@@ -9792,7 +9792,7 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
         }
         if (object->player.wall_run_state == 2 || object->player.wall_run_state == 4) {
             i32 effect;
-            NewRumble(pad->bound_pad, qrand() * PlayerRandomScale * 0.25, 0);
+            NewRumble(pad->bound_pad, qrand() * (1.0f / 65535.0f) * 0.25, 0);
             effect = WORLD->game_debris_sys->entries[58].effect;
             if (effect != -1) {
                 i32 count;
@@ -10653,7 +10653,7 @@ static void DeactivatedCode(GAMEOBJECT *object) {
                           &target->collision_position);
             GameCam_HitJudder();
         }
-        target->player.context_hover_target_y = (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) * (f64)0.3f + (f64)0.2f);
+        target->player.context_hover_target_y = (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.3f + 0.2f);
         if (target->id == (u16)id_JAWA) {
             PlaySfx("Jawa_Dizzy", &target->collision_position);
         }
@@ -10770,7 +10770,7 @@ static void ForceDeflectCode(GAMEOBJECT *object, i32 pressed, i32 held) {
         object->player.flags_e20 |= 0x20000;
         object->player.context_timer += FRAMETIME;
         if (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) {
-            NewRumble(object->player.pad->bound_pad, (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) * (f64)0.6f), 0);
+            NewRumble(object->player.pad->bound_pad, (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.6f), 0);
         }
         if (object->player.force_part != NULL) {
             NUVEC direction;
@@ -10921,8 +10921,8 @@ void GameObjectStuffAfterAnimation(void) {
                         matrix.m32 = object->collision_position.z;
                     }
                     scratch.motion.velocity.x = 0.0f;
-                    scratch.motion.velocity.y = (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) * 2.0);
-                    scratch.motion.velocity.z = (f32)(-((f64)qrand() * (f64)(1.0f / 65535.0f) * 2.0 + 3.0));
+                    scratch.motion.velocity.y = (f32)(qrand() * (f64)(1.0f / 65535.0f) * 2.0);
+                    scratch.motion.velocity.z = (f32)(-(qrand() * (f64)(1.0f / 65535.0f) * 2.0 + 3.0));
                     NuVecMtxRotate(&scratch.motion.velocity, &scratch.motion.velocity, &matrix);
                     {
                         part = Default_ADDPART;
@@ -11020,7 +11020,7 @@ void GameObjectStuffAfterAnimation(void) {
                 part.deflect_fn = BobaRocket_Deflect;
                 part.time_step = FRAMETIME;
                 part.gravity = 0.0f;
-                part.fade_time = (f32)(player ? 4.0 + 2.0 * ((f64)qrand() * (f64)(1.0f / 65535.0f)) : 10.0);
+                part.fade_time = (f32)(player ? 4.0 + 2.0 * (qrand() * (f64)(1.0f / 65535.0f)) : 10.0);
                 BoltSys->shoot_direction(object, &direction);
                 range = part.fade_time * rocket_speed;
                 part.recipient = TargetGameObject(object, &object->collision_position, &direction, range, range * range, 0, 1, 0, -1);
@@ -11059,7 +11059,7 @@ void GameObjectStuffAfterAnimation(void) {
                         if (effect != -1) {
                             count = ParticlesPerSecond(100.0f, FRAMETIME);
                             if (count > 0) {
-                                f32 fraction = (f32)((f64)qrand() * PlayerRandomScale);
+                                f32 fraction = (f32)(qrand() * (1.0f / 65535.0f));
                                 NUVEC *position = &scratch.shared.position;
                                 position->x = (f32)((f64)points[0].x + ((f64)points[1].x - points[0].x) * fraction);
                                 position->y = (f32)((f64)points[0].y + ((f64)points[1].y - points[0].y) * fraction);
@@ -11114,9 +11114,9 @@ void GameObjectStuffAfterAnimation(void) {
                             ((CInfo[object->player.character_context].flags & 0x08000000) == 0 ||
                              (object->player.context_variant_flags & APIOBJECT_CONTEXT_INVULNERABLE) == 0)) {
                             PlaySabreSfx("SaberSparks", object, &points[blade], 1);
-                            SaberSparksTimer = (f32)(((f64)qrand() * PlayerRandomScale) * (f64)0.3f + (f64)0.3f);
+                            SaberSparksTimer = (f32)((qrand() * (1.0f / 65535.0f)) * 0.3f + 0.3f);
                             if (GetMenuID() == -1) {
-                                NewRumble(object->player.pad->bound_pad, (f32)(((f64)qrand() * PlayerRandomScale) * (f64)0.2f + (f64)0.2f),
+                                NewRumble(object->player.pad->bound_pad, (f32)((qrand() * (1.0f / 65535.0f)) * 0.2f + 0.2f),
                                           0);
                             }
                         }
@@ -11184,7 +11184,7 @@ void GameObjectStuffAfterAnimation(void) {
         }
         if (object->player.powerup_time > 0.0f && object->dead == 0) {
             NUVEC position;
-            f32 radius = (f32)((f64)object->bounds_radius * (0.5 + (f64)qrand() * (f64)(1.0f / 65535.0f) * 0.5));
+            f32 radius = (f32)((f64)object->bounds_radius * (0.5 + qrand() * (f64)(1.0f / 65535.0f) * 0.5));
             u16 angle = (u16)qrand();
             position.x = object->position.x + radius * NuTrigTable[angle >> 1];
             position.y = (f32)((f64)(object->position.y + object->character_bottom * object->origin_scale) + (f64)0.05f);
@@ -11239,7 +11239,7 @@ static void CommunicateCode(GAMEOBJECT *object, i32 pressed, i32 mode) {
                         target->player.action_movement_state = 2;
                         random = qrand();
                         target->player.context_variant_flags |= 0x100;
-                        target->player.context_hover_target_y = (f32)((f64)random * PlayerRandomScale * (f64)0.3f + (f64)0.2f);
+                        target->player.context_hover_target_y = (f32)(random * (1.0f / 65535.0f) * 0.3f + 0.2f);
                         return;
                     }
                 }
@@ -11304,7 +11304,7 @@ void Move_SPEEDERBIKE(GAMEOBJECT *object) {
             if (effect != -1) {
                 count = ParticlesPerSecond(speeder_smoke_rate, FRAMETIME) * (3 - object->current_hp);
                 while (count > 0) {
-                    random = (f32)((f64)qrand() * (f64)(1.0f / 65535.0f));
+                    random = (f32)(qrand() * (f64)(1.0f / 65535.0f));
                     position.x = (f32)((f64)object->collision_position.x +
                                        ((f64)object->initial_position.x - object->collision_position.x) * random);
                     position.y = (f32)((f64)object->collision_position.y +
@@ -11549,7 +11549,7 @@ void Move_JEDI(GAMEOBJECT *object) {
     }
     if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && force_volume == 1.0f && !Cheat_PowerUpActive(object->player_index)) {
         /* Computes and pushes object_id*.3f before qrand; qrand reads no arguments. */
-        ConstantRumble(object, (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) * (f64)0.5f), (f32)((f64)object->object_id * (f64)0.3f));
+        ConstantRumble(object, (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.5f), (f32)((f64)object->object_id * 0.3f));
     }
 }
 
@@ -11934,7 +11934,7 @@ immediate_shot:
     }
 cooldown:
     if (object->player.quick_shoot_timer <= 0.0f) {
-        f32 cooldown = (f32)(qrand() * (f64)(1.0f / 65535.0f) * (f64)0.2f + (f64)0.2f);
+        f32 cooldown = (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.2f + 0.2f);
         object->player.quick_shoot_timer = cooldown;
         if (object->id == (u16)id_SENTRYDROID) {
             object->player.quick_shoot_timer = cooldown * 5.0;
@@ -12205,7 +12205,7 @@ gravity_done:
         if (effect != -1) {
             count = ParticlesPerSecond(VehicleZamSmokeRate, FRAMETIME) * ((object->max_hitpoints - object->current_hp) / 2);
             while (count > 0) {
-                random = (f32)((f64)qrand() * (f64)(1.0f / 65535.0f));
+                random = (f32)(qrand() * (f64)(1.0f / 65535.0f));
                 position.x = object->collision_position.x + (object->initial_position.x - object->collision_position.x) * random;
                 position.y = object->collision_position.y + (object->initial_position.y - object->collision_position.y) * random;
                 position.z = object->collision_position.z + (object->initial_position.z - object->collision_position.z) * random;
@@ -12258,7 +12258,7 @@ gravity_done:
         if (effect != -1) {
             count = ParticlesPerSecond(50.0f, FRAMETIME);
             while (count > 0) {
-                random = (f32)((f64)qrand() * (f64)(1.0f / 65535.0f));
+                random = (f32)(qrand() * (f64)(1.0f / 65535.0f));
                 position.x = object->collision_position.x + (object->initial_position.x - object->collision_position.x) * random;
                 position.y = object->collision_position.y + (object->initial_position.y - object->collision_position.y) * random;
                 position.z = object->collision_position.z + (object->initial_position.z - object->collision_position.z) * random;
