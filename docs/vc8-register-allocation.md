@@ -1,7 +1,7 @@
 # How VC8 picks registers
 
 What decides which register a value gets, and a few neighbouring code generation choices
-(sections 7 to 10), in Visual C++ 2005 SP1 (`c2.dll` 14.00.50727.762) with the
+(sections 7 to 11), in Visual C++ 2005 SP1 (`c2.dll` 14.00.50727.762) with the
 project flags (`/O2 /Gy /GS /MT`), and which ordinary source differences move it. Everything here was
 measured with the real compiler on small test functions, one property varied at a time, and then
 checked against functions that differed from retail only in registers. There is no compiler switch
@@ -414,7 +414,43 @@ converted. `Text_IsOtherPlatformWord` is exact this way. A `&&` or `||` of two t
 `if` has the same effect, because both tests jump to one block. `CanWearHatsInFreePlay` needs the
 opposite shape (one merged mask test that still branches) and stays open.
 
-## 11. Not explained
+## 11. Instructions that move (I4)
+
+About 1,300 instructions sit at another place in our build than in retail, and 100 functions
+(55 KB) differ in nothing else. Two mechanisms are measured.
+
+**A test moves up.** The `test` or `cmp` of an `if` is emitted as early as possible: directly after
+the last instruction that changes the flags, in front of all the `mov`, `fld` and `fstp` of the
+statements between. It keeps its place next to the jump when one of these lies between:
+
+- a loop, also one that VC8 unrolls completely (`for (i = 0; i < 5; ++i) p->v[i] = 0;`),
+- a call or another branch,
+- a store that may change the tested value: through another pointer, to a global, through a local
+  pointer. Stores to other members through the same pointer do not stop it, also not `memcpy` or a
+  struct copy into a member.
+
+```c
+p->g &= ~0x15;                 /* and  [eax+28], ~0x15                       */
+p->a = q->a - p->d;            /* test byte ptr [eax+24], 0x80   <- moved up */
+p->b = q->b + p->d;            /* fld / fsub / fstp ...                      */
+if (p->fl & 0x80) k(p);        /* je                                         */
+```
+
+So a `test` that retail has early and we have late names a barrier in our source that the original
+did not have, and the reverse. `AddPart`: retail tests `part->flags` more than 50 instructions before the jump;
+our five zero stores were a loop. Written as five statements the test moves up (99.51% to 99.94%).
+
+**Two bitfield stores merge late.** `p->b13 = 0; p->b15 = 0;` becomes one `and` with both bits, and
+it is placed where the second statement is, after the first instruction of the statement that
+follows: `fld [eax+12] / and [eax+16], 0xffff5fff / fadd G`. The same mask written as
+`p->flags &= 0xffff5fff;` gives `and` first. An `and` or `or` with several bits that has one
+instruction of the next statement in front of it is therefore the mark of a bitfield in the
+original. `PreResetCode` has it on the player flags at `0xe24`.
+
+The other moved instructions seen in the sample are statements in another source order (I4, move the
+statement) and the place of a `pop` in the epilogue, which was not studied.
+
+## 12. Not explained
 
 - The exact form of the loop weight (4, 12, 16 per use for depths 1 to 3, plus half a use per loop) is
   measured, not derived; a use under an `if` inside a loop weighed 6.

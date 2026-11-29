@@ -4357,7 +4357,6 @@ extern "C" {
         NUVEC forward = {0.0f, 0.0f, -1.0f};
         PART *part;
         i32 scanned;
-        i32 index;
         u8 hostility_group;
 
         if (parameters->special == NULL && parameters->part_id != -1 && parameters->part_id != 9999) {
@@ -4463,9 +4462,11 @@ extern "C" {
         part->destroy_fn = parameters->destroy_fn;
         part->draw_fn = parameters->draw_fn;
         memcpy(part->pickup_data, parameters->rotation_parameters, sizeof(part->pickup_data));
-        for (index = 0; index < 5; ++index) {
-            part->spin_rates[index] = 0;
-        }
+        part->spin_rates[0] = 0;
+        part->spin_rates[1] = 0;
+        part->spin_rates[2] = 0;
+        part->spin_rates[3] = 0;
+        part->spin_rates[4] = 0;
         if ((part->flags & PART_FLAG_ROTATE_RANDOMLY) != 0) {
             NewPartRotation(part);
         }

@@ -371,10 +371,10 @@ extern "C" {
         memset(LevSfxFlag.words, 0, 3 * sizeof(LevSfxFlag.words[0]));
     }
 
-    u64 routemask_efloor_on = 0;
+    static u64 routemask_efloor_on = 0;
     nuhspecial_s *hspecial_efloor = 0;
     f32 eFloor_timer = 0;
-    u64 routemask_efloor_off = 0;
+    static u64 routemask_efloor_off = 0;
 
     void EmperorFightA_Reset(WORLDINFO *world) {
         GIZMO *gizmo;
