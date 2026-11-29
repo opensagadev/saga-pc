@@ -456,6 +456,16 @@ well and is the common case. All 2,886 globals that a single file uses were made
 whose users only improved are static now (14 more functions exact, none lost); 2,477 changed nothing
 and stay as they were.
 
+The reverse was tested as well: `static` removed from our 873 static file-scope variables loses 190
+exact functions and gains one, so the statics we have are right.
+
+**Members of one global struct block each other, separate globals do not.** With a variable index a
+store to `State.b[i]` may change `State.a[i]`, so a compare of `State.a[i]` stays behind the store.
+Two separate global arrays never alias and the compare moves in front of the store.
+`LSW_Hub_InitAI` shows it for the counter locator arrays at `0x87b49c` and `0x87b4ac`: retail
+compares the first before it stores the second, so they are two globals in the original and not
+members of our `HubAiMusicState`. Not changed here (37 uses).
+
 The other moved instructions seen in the sample are statements in another source order (I4, move the
 statement) and the place of a `pop` in the epilogue, which was not studied.
 
