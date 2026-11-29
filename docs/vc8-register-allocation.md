@@ -341,23 +341,34 @@ but loses `EAX`, so it was not the original either.
 
 What reproduces retail is a function that
 
-1. cannot be inlined, because it is **variadic**, and
+1. cannot be inlined at the call, and
 2. has a body with one side effect that exists in the intermediate code and vanishes later: a
    store through a pointer to its own local.
 
 ```c
-void NuFileError(const char *format, ...) {
+void PCGraphicsError(...) {
     i32 length;
     i32 *out = &length;
     *out = 0;
 }
 ```
 
-The body compiles to `ret`, calls with any number of arguments stay, and the caller knows that
-`EAX`, `ECX` and `EDX` survive. It reads as what is left of a report function whose print was
-compiled out of the shipped build (the formatted length written through an out pointer). The exact
-original statement is not known; this stand-in was accepted by the project owner. A definition
-with a fixed parameter list fails: a call with exactly that many arguments is inlined and deleted.
+The body compiles to `ret`, the calls stay, and the caller knows that `EAX`, `ECX` and `EDX`
+survive. It reads as what is left of a report function whose print was compiled out of the shipped
+build (the formatted length written through an out pointer). The exact original statement is not
+known; this stand-in was accepted by the project owner.
+
+What keeps the call out of line differs by language:
+
+- **C++ units, and C hooks whose header has a variadic prototype**: the function is variadic,
+  defined before its callers. Calls with any number of arguments stay.
+- **C hooks declared without a prototype** (`void NuFileError();` in the header): VC8 keeps a call
+  out of line whenever its argument count differs from the definition's, and inlines and deletes
+  it when the count matches. The definition therefore takes the format and the values of a full
+  call, one parameter more than any caller in the shipped build passes:
+  `void NuFileError(const char *format, i32 value0, i32 value1)` for callers that pass 0, 1 or 2
+  arguments. A variadic definition behind an unprototyped declaration compiles under VC8 but is
+  not valid C (other compilers reject it), so it is not used.
 
 The rule that goes with it is predictive: **a one-byte function called from one unit only, at or
 directly before that unit's address range, is that unit's own report function.** Our tree had
