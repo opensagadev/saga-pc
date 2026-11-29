@@ -105,7 +105,7 @@ void GameCam_HitRoll(void) {
     GameCam_Judder(GameCam, amount, 2, NULL);
 }
 
-NARROWSOCKEXCEPTION *NarrowSockException = 0;
+static NARROWSOCKEXCEPTION *NarrowSockException = 0;
 
 void NarrowSockExceptions_Init(NARROWSOCKEXCEPTION *exceptions) {
     i32 level_index;
