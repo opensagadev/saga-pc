@@ -6299,11 +6299,10 @@ extern "C" i32 Action_SetMaxMovementRange(AISYS *system, AISCRIPTPROCESS *proces
     i32 all_non_party;
     GAMEOBJECT *object;
     range = 0.0f;
-    index = 0;
     all_non_party = 0;
     range_type = AIRANGE_CREATURE;
     if (first_time != 0) {
-        for (; index < count; index++) {
+        for (index = 0; index < count; index++) {
             if (NuStrICmp("Default", params[index]) == 0) {
                 range = DEFAULT_MOVE_RANGE;
             } else if (NuStrICmp("All_Non_Party", params[index]) == 0) {
