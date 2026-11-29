@@ -3850,21 +3850,21 @@ extern "C" void PostShadowComputeCapsule(const NUVEC4 *direction, const NUVEC4 *
     OccluderVertexSet(endpoint, delta.x, delta.y, delta.z, delta.w);
 }
 
-/* The local helper's compiler ABI uses ECX, EDX and three caller-clean stack words. */
-static i32 ShadowSegmentClip(const NUVEC *point, const NUVEC *end, const NUVEC *start, f32 radius0, f32 radius1) {
+/* The private compiler ABI uses ECX for point, EDX for end and three caller-clean stack words. */
+static i32 ShadowSegmentClip(const NUVEC *start, const NUVEC *end, const NUVEC *point, f32 radius0, f32 radius1) {
     __declspec(align(16)) NUVEC segment = {end->x - start->x, end->y - start->y, end->z - start->z};
     f32 length = (segment.x * segment.x + segment.y * segment.y) + segment.z * segment.z;
     NUVEC delta = {point->x - start->x, point->y - start->y, point->z - start->z};
     f32 dot = (segment.x * delta.x + segment.y * delta.y) + segment.z * delta.z;
     f32 inverse = 1.0f / length;
     f32 projection = inverse * dot;
-    projection *= projection >= 0.0f;
-    projection = projection * (projection <= 1.0f) + (projection > 1.0f);
+    projection *= projection > 0.0f;
+    projection = (projection > 1.0f) + projection * (projection <= 1.0f);
     f32 distance = (delta.x * delta.x + delta.y * delta.y) + delta.z * delta.z;
-    distance = distance + projection * projection * length - (dot + dot) * projection;
+    distance = length * projection * projection + distance - 2.0f * dot * projection;
     f64 sum = (f64)radius0 + radius1;
     f32 sum_squared = sum * sum;
-    if (sum_squared < distance) {
+    if (distance > sum_squared) {
         return 0;
     }
     f64 difference = (f64)radius0 - radius1;
@@ -3874,7 +3874,7 @@ static i32 ShadowSegmentClip(const NUVEC *point, const NUVEC *end, const NUVEC *
 
 /* Uncalled: how a sphere meets the shadow segment of one render set (0 outside, 1 inside, 2 touching). */
 i32 PC_SPECIAL_SHADOW_LIGHT::TestSphere(const NUVEC *centre, f32 radius, i32 set) {
-    return ShadowSegmentClip(centre, &render_sets[set].endpoint1.xyz, &render_sets[set].endpoint0.xyz, render_sets[set].shadow_radius,
+    return ShadowSegmentClip(&render_sets[set].endpoint0.xyz, &render_sets[set].endpoint1.xyz, centre, render_sets[set].shadow_radius,
                              radius);
 }
 
