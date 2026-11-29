@@ -572,16 +572,14 @@ mode_selected:
             i32 vehicle_count = 0;
             for (i = 0; i < 2; i++) {
                 struct nuvec_s *source_position;
-                i32 counts_as_vehicle;
                 GAMEOBJECT *object = Player[i];
                 if (object == NULL || ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 && !LookAtBoth) ||
                     (netcamera && (object->flags_1f8 & 0x40000) != 0) || (BonusWinner != -1 && BonusWinner != i)) {
                     continue;
                 }
                 vehicle_player[i] = object->character_data->model_flags & CHARACTER_MODEL_VEHICLE;
-                counts_as_vehicle = !(SPEEDERCHASEA_LDATA != NULL && WORLD->current_level == SPEEDERCHASEA_LDATA &&
-                                      (i16)object->id == id_SPEEDERBIKE && disable_narrow_socks);
-                if (vehicle_player[i] && counts_as_vehicle) {
+                if (vehicle_player[i] && (!(SPEEDERCHASEA_LDATA != NULL && WORLD->current_level == SPEEDERCHASEA_LDATA &&
+                                            (i16)object->id == id_SPEEDERBIKE && disable_narrow_socks))) {
                     vehicle_count++;
                     if ((i16)object->id == id_LANDSPEEDER) {
                         if (landspeeder_lookahead != 0.0f) {
@@ -1221,15 +1219,13 @@ mode_selected:
         camera->roll = roll;
     } else {
         if (pitch_override == -1) {
-            f32 pitch_seek;
             if (CameraVuAngleDifference(camera->pitch, pitch) < 0) {
                 CamStopBlend += FRAMETIME;
                 if (CamStopBlend > 1.0f) {
                     CamStopBlend = 1.0f;
                 }
             }
-            pitch_seek = camera->angle_seek;
-            camera->pitch = SeekRot(camera->pitch, pitch, NuFsqrt(CamStopBlend) * pitch_seek);
+            camera->pitch = SeekRot(camera->pitch, pitch, NuFsqrt(CamStopBlend) * camera->angle_seek);
         } else {
             camera->pitch = pitch_override;
         }
@@ -1304,9 +1300,8 @@ mode_selected:
         if (camera->judder_time > 0.0f) {
             camera->judder_time -= FRAMETIME;
             if (camera->judder_time > 0.0f) {
-                i32 degrees = (((i32)(camera->judder_duration / 0.333f)) + 1) * 360;
-                i32 phase =
-                    ((i32)(((degrees * 0x10000) / 360) * ((camera->judder_duration - camera->judder_time) / camera->judder_duration)));
+                i32 phase = ((i32)(((((((i32)(camera->judder_duration / 0.333f)) + 1) * 360) * 0x10000) / 360) *
+                                   ((camera->judder_duration - camera->judder_time) / camera->judder_duration)));
                 f32 amount = (camera->judder_time / camera->judder_duration) * ((546.0f * camera->judder_duration) * NU_SIN_LUT(phase));
                 if (camera->judder_reverse) {
                     amount = -amount;

@@ -1465,7 +1465,6 @@ void TerrainPlayer(GAMEOBJECT *object) {
             NUVEC incoming_velocity;
             i32 player_edge_probe;
             f32 movement_threshold;
-            f32 speed_squared;
 
             api = object;
             terrain_mask = GetSurfaceInfoDefaultMask.word;
@@ -1537,12 +1536,11 @@ void TerrainPlayer(GAMEOBJECT *object) {
             if (VehicleArea == 0 && api->dead == 0 &&
                 (api->ground_flags != 0 || (player_edge_probe && object->player.character_context == CHARACTER_CONTEXT_NONE &&
                                             object->player.jump_variant_state != 1))) {
-                i32 walkable_floor;
                 i32 probe_edge;
 
-                walkable_floor = api->floor_height != 2000000.0f && object->surface_normal.y > NuTrigTable[0x238e];
-                probe_edge =
-                    walkable_floor ? (player_edge_probe || 0 != ((CInfo[object->player.character_context].flags & 0x100000000ULL))) : 0;
+                probe_edge = (api->floor_height != 2000000.0f && object->surface_normal.y > NuTrigTable[0x238e])
+                                 ? (player_edge_probe || 0 != ((CInfo[object->player.character_context].flags & 0x100000000ULL)))
+                                 : 0;
                 if (probe_edge && api->movement_direction_x == 0.0f && api->movement_direction_z == 0.0f &&
                     (api->velocity.x != 0.0f || api->velocity.z != 0.0f)) {
                     NUVEC next_position;
@@ -1569,7 +1567,6 @@ void TerrainPlayer(GAMEOBJECT *object) {
                 movement_threshold = 0.0f;
             }
 
-            speed_squared = (api->velocity.x * api->velocity.x + api->velocity.y * api->velocity.y) + api->velocity.z * api->velocity.z;
             if ((object->flags_ef0 & APIOBJECT_DONT_SET_STOPPED_FLAG) == 0 && (object->flags_ef4 & 0x400000) != 0 &&
                 !special_path_endpoints && object->ai_packet.path_target == NULL &&
                 !((api->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) && (object->player.flags_e20 & 0x10000000) == 0 &&
@@ -1577,7 +1574,8 @@ void TerrainPlayer(GAMEOBJECT *object) {
                 object->player.character_context != CHARACTER_CONTEXT_FORCE_PUSHED && api->jump_animation_state != 8 &&
                 (GameTimer.update_count >= 2 || (api->flags_1f8 & (APIOBJECT_SIDE_BADDIE | APIOBJECT_SIDE_NEUTRAL)) != 0) &&
                 (api->ground_flags & (GROUND_CONTACT | GROUND_NEAR)) != 0 && api->supporting_platform_id == -1 &&
-                movement_threshold * movement_threshold >= speed_squared &&
+                movement_threshold * movement_threshold >=
+                    ((api->velocity.x * api->velocity.x + api->velocity.y * api->velocity.y) + api->velocity.z * api->velocity.z) &&
                 object->player.character_context != CHARACTER_CONTEXT_TELEPORT &&
                 object->player.character_context != CHARACTER_CONTEXT_INTERFACE &&
                 object->player.character_context != CHARACTER_CONTEXT_FORCE_FROZEN) {

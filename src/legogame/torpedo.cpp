@@ -566,8 +566,9 @@ void TorpedoHitTarget(BOLT *bolt) {
 }
 
 void DrawGameMessage_Targets(GAME_MESSAGE *message, NUVEC *position, f32 scale) {
-    u32 phase = (u16)((f64)NuFmod(GameTimer.time_elapsed_mod_seconds, 0.25f) * 4.0 * 65536.0);
-    i32 alpha = (i32)(((f64)NuTrigTable[phase >> 1] * (f64)0.2f + (f64)0.8f) * message->alpha);
+    i32 alpha = (i32)(((f64)NuTrigTable[((u16)((f64)NuFmod(GameTimer.time_elapsed_mod_seconds, 0.25f) * 4.0 * 65536.0)) >> 1] * (f64)0.2f +
+                       (f64)0.8f) *
+                      message->alpha);
     char vertical[3];
     vertical[0] = (char)0xc2;
     vertical[1] = (char)0xa3;

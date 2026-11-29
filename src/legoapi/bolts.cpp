@@ -2453,9 +2453,8 @@ extern "C" void Bolt_Init(void *storage, NETMESSAGE &message) {
     bolt->bounds_max.y = bolt->position.y + bolt->radius;
     bolt->bounds_max.z = bolt->position.z + bolt->radius;
     f32 initial_distance = bolt->speed * bolt->lifetime;
-    f32 initial_speed = bolt->speed;
     NUVEC movement;
-    NuVecScale(&movement, &bolt->direction, (f32)((f64)initial_speed * (f64)0.2f));
+    NuVecScale(&movement, &bolt->direction, (f32)((f64)bolt->speed * (f64)0.2f));
     if (bolt->acceleration_y != 0.0f) {
         movement.y = (f32)((f64)bolt->velocity.y * (f64)0.2f + (f64)bolt->acceleration_y * .5 * (f64)0.040000003f);
     }

@@ -14587,10 +14587,10 @@ extern "C" {
                   NU_FABS_COPY(WallSplList[i].position.z - query->position.z, temp, absolute_z) < 64.0f)) {
                 continue;
             }
-            const f32 reach_sq = (query->collision_radius + 0.005f + query->horizontal_movement_length) *
-                                 (query->collision_radius + 0.005f + query->horizontal_movement_length);
-            if (!(reach_sq > (WallSplList[i].position.x - query->position.x) * (WallSplList[i].position.x - query->position.x) +
-                                 (WallSplList[i].position.z - query->position.z) * (WallSplList[i].position.z - query->position.z))) {
+            if (!(((query->collision_radius + 0.005f + query->horizontal_movement_length) *
+                   (query->collision_radius + 0.005f + query->horizontal_movement_length)) >
+                  (WallSplList[i].position.x - query->position.x) * (WallSplList[i].position.x - query->position.x) +
+                      (WallSplList[i].position.z - query->position.z) * (WallSplList[i].position.z - query->position.z))) {
                 continue;
             }
             edge.x = query->movement.x;
@@ -17682,7 +17682,6 @@ i16 *NewScanHandelFull(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_ty
     i32 scaled_count;
     TerrainScanBounds bounds;
     TerrainScanBounds *const scan = &bounds;
-    f32 extent_sq;
     f32 scan_radius;
     NUVEC4 *vertices;
     TERRAIN_HANDLE_END *end_header;
@@ -17723,9 +17722,10 @@ i16 *NewScanHandelFull(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_ty
         scan->min_z = (f32)(position->z + movement->z - 0.02f - radius);
         scan->max_z = (f32)(position->z + 0.02f + radius);
     }
-    extent_sq = (scan->min_x - scan->max_x) * (scan->min_x - scan->max_x) + (scan->min_y - scan->max_y) * (scan->min_y - scan->max_y) +
-                (scan->min_z - scan->max_z) * (scan->min_z - scan->max_z);
-    scan_radius = NuFsqrt((f32)(extent_sq + 0.05f));
+    scan_radius = NuFsqrt(
+        (f32)(((scan->min_x - scan->max_x) * (scan->min_x - scan->max_x) + (scan->min_y - scan->max_y) * (scan->min_y - scan->max_y) +
+               (scan->min_z - scan->max_z) * (scan->min_z - scan->max_z)) +
+              0.05f));
     for (i32 cell_index = 0; cell_index < CurrentTerrain->used_cell_count; ++cell_index) {
         TERRAIN_CELL *cell = &CurrentTerrain->cells[cell_index];
         if (!(scan->max_x >= cell->min_x && scan->max_z >= cell->min_z && cell->max_x >= scan->min_x && cell->max_z >= scan->min_z)) {
@@ -18100,9 +18100,8 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
     }
     shape_count = 0;
     {
-        const f32 extent_sq = (min_x - max_x) * (min_x - max_x) + (min_y - max_y) * (min_y - max_y) + (min_z - max_z) * (min_z - max_z);
         // Uses the squared extent plus the margin directly as the sphere radius.
-        scan_radius = extent_sq + 0.05f;
+        scan_radius = ((min_x - max_x) * (min_x - max_x) + (min_y - max_y) * (min_y - max_y) + (min_z - max_z) * (min_z - max_z)) + 0.05f;
     }
     while (subset[0] > 0) {
         const i32 count = subset[0];
@@ -18170,8 +18169,7 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
                 const f64 dy = ((min_y + max_y) * 0.5 - group->origin.y) * TerI->inverse_object_scale;
                 const f64 dx = (min_x + max_x) * 0.5 - group->origin.x;
                 const f64 dz = (min_z + max_z) * 0.5 - group->origin.z;
-                const f32 distance_sq = dx * dx + dy * dy + dz * dz;
-                if (distance_sq < (group->radius + scan_radius) * (group->radius + scan_radius)) {
+                if ((dx * dx + dy * dy + dz * dz) < (group->radius + scan_radius) * (group->radius + scan_radius)) {
                     for (i32 remaining = count; remaining > 0; --remaining, ++shapes) {
                         TERRAIN_POLYGON_INFO *shape = shapes->shape;
                         if (cursor < limit && TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask) &&
@@ -18344,7 +18342,6 @@ extern "C" {
                 break;
             }
             case 1: {
-                f32 extent_sq;
                 if (query->movement.x > 0.0f) {
                     min_x = query->position.x - 0.02f - query->collision_radius;
                     max_x = query->movement.x + query->position.x + 0.02f + query->collision_radius;
@@ -18366,8 +18363,9 @@ extern "C" {
                     min_z = query->movement.z + query->position.z - 0.02f - query->collision_radius;
                     max_z = query->position.z + 0.02f + query->collision_radius;
                 }
-                extent_sq = (min_x - max_x) * (min_x - max_x) + (min_y - max_y) * (min_y - max_y) + (min_z - max_z) * (min_z - max_z);
-                scan_radius = NuFsqrt((f32)(extent_sq + (f64)1.02f));
+                scan_radius = NuFsqrt(
+                    (f32)(((min_x - max_x) * (min_x - max_x) + (min_y - max_y) * (min_y - max_y) + (min_z - max_z) * (min_z - max_z)) +
+                          (f64)1.02f));
                 break;
             }
         }
@@ -18439,8 +18437,7 @@ extern "C" {
                     const f64 dy = ((min_y + max_y) * NuQFntHalfScale - group->origin.y) * TerI->inverse_object_scale;
                     const f64 dx = (min_x + max_x) * NuQFntHalfScale - group->origin.x;
                     const f64 dz = (min_z + max_z) * NuQFntHalfScale - group->origin.z;
-                    const f32 distance_sq = dx * dx + dy * dy + dz * dz;
-                    if (distance_sq < (group->radius + scan_radius) * (group->radius + scan_radius)) {
+                    if ((dx * dx + dy * dy + dz * dz) < (group->radius + scan_radius) * (group->radius + scan_radius)) {
                         for (i32 remaining = handle[0]; remaining > 0; --remaining, ++shapes) {
                             TERRAIN_POLYGON_INFO *shape = shapes->shape;
                             if (cursor < limit && TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask) &&

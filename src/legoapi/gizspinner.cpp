@@ -428,7 +428,6 @@ extern "C" void GizSpinner_Draw(WORLDINFO *world_pointer, void *data, f32 frame_
     GIZSPINNERARM_s *arm;
     NUMTX reflection;
     f32 ground_height;
-    f32 override_height;
     i32 index;
     i32 arm_index;
     if (world->spinners == NULL || world->current_level->max_spinners == 0) {
@@ -456,8 +455,7 @@ extern "C" void GizSpinner_Draw(WORLDINFO *world_pointer, void *data, f32 frame_
             continue;
         }
         ground_height = spinner->ground_height;
-        override_height = WORLD->current_level->reflection_y;
-        if (!MatrixReflectionVU0_AXISY(&spinner->matrix, ground_height, override_height, &reflection)) {
+        if (!MatrixReflectionVU0_AXISY(&spinner->matrix, ground_height, WORLD->current_level->reflection_y, &reflection)) {
             continue;
         }
         NuRndrStartReflectionRender(0);

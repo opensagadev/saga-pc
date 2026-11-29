@@ -8954,7 +8954,6 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
     i32 move_vertical;
     i32 separate_seek_rates;
     NUVEC seek_rates;
-    i32 seek_vertical;
     i32 secondary_lean;
     f32 turn_rate;
     f32 stop_frame;
@@ -9016,16 +9015,12 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
             object->movement_facing_angle = object->player.delayed_turn_target_angle;
         }
     } else {
-        i32 has_turn_animation;
-        has_turn_animation = object->character_model != NULL &&
-                             (object->character_model->model_data_b[12] != NULL || object->character_model->model_data_b[119] != NULL);
-        if (has_turn_animation &&
+        if ((object->character_model != NULL &&
+             (object->character_model->model_data_b[12] != NULL || object->character_model->model_data_b[119] != NULL)) &&
             (object->player.character_context == CHARACTER_CONTEXT_NONE ||
              object->player.character_context == CHARACTER_CONTEXT_LAND_JUMP) &&
             pad->input_magnitude > 0.0f) {
-            i32 difference;
-            difference = abs(RotDiff(object->movement_facing_angle, input_angle));
-            if (difference > 0x6aaa) {
+            if (abs(RotDiff(object->movement_facing_angle, input_angle)) > 0x6aaa) {
                 object->player.delayed_turn_timer = 0.2f;
                 object->player.delayed_turn_target_angle = input_angle;
             }
@@ -9810,8 +9805,7 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
         Conveyor_AdjustSpeed(&object->target_velocity);
     }
 
-    seek_vertical = move_vertical != 0 || ObjInTube(object);
-    if (!seek_vertical) {
+    if (!(move_vertical != 0 || ObjInTube(object))) {
         if ((object->player.flags_e20 & 8) != 0 && object->ground_flags != 0) {
             f32 current_speed;
             f32 target_speed;
