@@ -7393,10 +7393,10 @@ i32 Action_GoToOriginalPath(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pa
             if (node->runtime_flags & 1) {
                 processor->action_data_3 = node;
                 AISysCharacterSetPath(packet, packet->path_info.path);
-                connection = &sys->path_sys->active_path->connections[(u16)node->path_flags];
+                processor->path_info.connection = &sys->path_sys->active_path->connections[(u16)node->path_flags];
                 processor->path_info.on_path = 1;
-                processor->path_info.connection = connection;
                 processor->path_info.direction = 0;
+                connection = processor->path_info.connection;
                 target_node = &processor->path_info.path->nodes[connection->node_indices[0]];
                 difference.x = node->position.x - target_node->position.x;
                 difference.z = node->position.z - target_node->position.z;
