@@ -1588,7 +1588,7 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
         if (!force->destroyed && (force->config_flags & (GIZFORCE_CONFIG_BOLT_MOVES | GIZFORCE_CONFIG_BOLT_DESTROYS)) != 0) {
             system->hit_test_gizmos[system->hit_test_gizmo_count++] = gizmo;
         }
-        if ((i8)force->runtime_flags < 0 && !GizForce_Complete(force)) {
+        if ((force->runtime_flags & GIZFORCE_ON_SCREEN) && !GizForce_Complete(force)) {
             if ((force->config_flags & GIZFORCE_CONFIG_PER_OBJECT) != 0) {
                 for (object = force->anim_set->objects; object != NULL; object = object->next) {
                     GIZFORCEANIMDATA_s *data = (GIZFORCEANIMDATA_s *)object->object_data;

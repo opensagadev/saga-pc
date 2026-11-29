@@ -733,7 +733,7 @@
     "src/legogame/episodeIII.cpp": "1669f0823b0f6c610f3e546024be19368e6b2619268af4cac49c991533790139",
     "src/legogame/episodeIV.cpp": "f46afcad63c1270e776069b9510f6df7119d61be58dc8533c7457a99b7ca214a",
     "src/legogame/episodeV.cpp": "7aa13233e86d7de956a01f4af73e70bd596252fc9ad54b70b25db4b18b189c4e",
-    "src/legogame/episodeVI.cpp": "b988ab381f9a56986b033fcd91a92567d1be8df38883679b869cc3a934f99649",
+    "src/legogame/episodeVI.cpp": "24de2bb4586b00d154312b3503491e69357013c0217ad442b21661681c513b93",
     "src/legogame/game.cpp": "a5f334ea470c4157deb70a674f08767d216ae0e3678e74dce3d338999a5464bb",
     "src/legogame/game_deb.cpp": "0ba2620d8ee653d52871f93765ab458c2ab9b75e453f16a4394df33745ed5222",
     "src/legogame/game_obj.cpp": "ff6bf7c28a05e5d8412bac8459f868bec5dfb523a18c62894f49bfd3a5f84ce6",
@@ -743,7 +743,7 @@
     "src/legogame/gamestatus.cpp": "b1308120e5c3adebe8f6215d7b27616f0b2ee96790956b968d96ecbb4fc74784",
     "src/legogame/gizactions.cpp": "f54d97aa6aacff50fab070c232ebd8bdaa33f45ef36246166813f50ae6037674",
     "src/legogame/gizbombgen.cpp": "8e89691324dfd3719e9e19bad9c6a292cd32391881f09ef88684830a96028bf0",
-    "src/legogame/gizforce.cpp": "2e2d8d472de859d3b289db7f5ddd6be15372cfed5b558850bb4a2d6bfb35a52c",
+    "src/legogame/gizforce.cpp": "a6d47db83812fb325c0eb965a96d057dae0e4f9563945949697d368eb5f25dd5",
     "src/legogame/gizgame.cpp": "c7767777321576db3a386009b280b68e2b4464146fce80abfd5aade8694a9430",
     "src/legogame/gizmopickup.cpp": "7fb198420cca4ba3bd09f4df39f6111c47b589164120dd66ef32e582089cbc39",
     "src/legogame/gizpanel.cpp": "04a0d60cd721815a892976c7d59f4e626113c4bc6b3b51b8da7b66b074ad6c2c",
@@ -1115,7 +1115,7 @@
     "build/obj/legogame/episodeIII.obj": "df080b2ad780ee9d06545143f1b68b7907692bbffeb89d2dafc6e1be876bd831",
     "build/obj/legogame/episodeIV.obj": "be350ae3b9b5a3adcfd5aed65fbf571f24f2a1ca6d968f5efc2cee2f497901fd",
     "build/obj/legogame/episodeV.obj": "d75b7d51f14052777f35d7a57f0e843e8534ae75143b77da294cf1a333a9c990",
-    "build/obj/legogame/episodeVI.obj": "9e1ee03efa0298cad87018bbcb2cb95c2f9b7d1e552b1412d5a3a9031620c7b5",
+    "build/obj/legogame/episodeVI.obj": "0453c5cdc869aa6cabaf1ad00810f6dff577dadf392382e0fe58e64fa98da810",
     "build/obj/legogame/game.obj": "af6dfbae4b6c06c6c211739aad10d51af2488aad624a726fdf005679b91818c7",
     "build/obj/legogame/game_deb.obj": "8512bdbb24531553cc61d882d99be711ed86763ca46de07e6ebcef8bc324d02e",
     "build/obj/legogame/game_obj.obj": "cc3e8c39d2ef7526689286f6acb59e4d6480b3f52d0b98bf3af2d3873cf63003",
@@ -1125,7 +1125,7 @@
     "build/obj/legogame/gamestatus.obj": "1ec92152be71744db4314fc80894a1f3cf1e89d0c129d12d85340901fb016e3f",
     "build/obj/legogame/gizactions.obj": "05ad50d86a21ef024c0e30af102cf62151489a17dfcf96cada4c7f6932c955c8",
     "build/obj/legogame/gizbombgen.obj": "fd1c07ba43b17907658b842ae2dfb143c7d08fb25a69264c2e12b129b45a31df",
-    "build/obj/legogame/gizforce.obj": "1f968a59f643ad968a14203d7dfbd2ad01605fc00043fa6ed1c1fb7eff3159f4",
+    "build/obj/legogame/gizforce.obj": "3a81fdd37d5431cd7a98e291d9c93be4c3e8d31eddf034afd9600e95371efa6f",
     "build/obj/legogame/gizgame.obj": "7bc3e8649338263d20eece52d86c2ecbbd8997fcc29462db3ae3959599080786",
     "build/obj/legogame/gizmopickup.obj": "e7aff65f524b04c535cff3ccda1aaa3f2c2fc33f3bf41dae871c14e45fb792fd",
     "build/obj/legogame/gizpanel.obj": "983931dca054705090d188790e786814a85ad1b7d25b20564b412b9f4c9c0c0f",
@@ -1139,7 +1139,7 @@
     "build/obj/legogame/levels.obj": "e09ca8a8a6b211608005f2c21956cd70fa1e95faf546245c3739672e4294fb09",
     "build/obj/legogame/lever.obj": "a562af06c29c8f4c5613080e374213a7e38971a8b8f0fc89ab8388098e116d20",
     "build/obj/legogame/lsw_hub_ai.obj": "5e2f00ee0fa08fc7c4b10c31dc66cf4010b91fe620e8ec21f3b913c2b0d94ec0",
-    "build/obj/legogame/menu.obj": "007433cf543114f6a4b129d43c492a817f5f30e20cc1fc87cc19de2ddb7a0f17",
+    "build/obj/legogame/menu.obj": "89cf9dcb33b9cecce55a82aaf32285a819cfd3540fe1f3fd453fd3e85b13c89e",
     "build/obj/legogame/missions.obj": "baf462aaf24e6b33e66211dde27d98242cdde3750e74fe0ee64db8c56114b513",
     "build/obj/legogame/move.obj": "ffdd06ed341f718a6355987b2ebae5c9364ab66e123ace4bec716e7ccff3ce01",
     "build/obj/legogame/panel.obj": "8631b732217dc256ed12bb84b2d43aa6a546d7eae812d5816c7bf238e006f166",
@@ -33369,26 +33369,25 @@
       "objects": [
         {
           "unit": "src/legogame/gizforce.cpp",
-          "base_size": 3270,
+          "base_size": 3266,
           "exact_match": false,
           "target_sha256": "1d1ff7de261b84dba35ba45748a7cf5d9f5a545b74e35bcc25de4c081dfe7821",
-          "base_sha256": "1e36b8592df5bdc2b2422181f7fe69a01a96e977a55c12dcb35d270bc205791d",
+          "base_sha256": "d9156969f74b570d823d4d23d36963d65a904a3bb63b46b0ef6d657d0c8b6adc",
           "relocation_count": 103,
           "comparison_unit": "00468b50-aadc1c62f381",
-          "objdiff_percent": 96.42797
+          "objdiff_percent": 97.03155
         }
       ],
       "diff_class": "structural",
-      "diff_hunks": 31,
+      "diff_hunks": 29,
       "idioms": [
         "I4",
-        "I24",
         "U3",
         "U8",
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 96.42797
+      "objdiff_percent": 97.03155
     },
     {
       "name": "GizForce_FindBestForceTarget",
@@ -71444,14 +71443,14 @@
           "base_size": 3096,
           "exact_match": false,
           "target_sha256": "41c633e51ffa62f551f34983eacd8399d696c6e6cb2f6e231e76258e3544a404",
-          "base_sha256": "961a48ecd4bb973333c455e2cde777694d9ed546d89c89fdc74dfc1f1bfd43e7",
+          "base_sha256": "67571fd212aac227ef5d72a1f366baa4d36968a2398591815032d8b960e1084f",
           "relocation_count": 154,
           "comparison_unit": "004eaf30-a23ba7987a67",
-          "objdiff_percent": 91.24331
+          "objdiff_percent": 91.3893
         }
       ],
       "diff_class": "structural",
-      "diff_hunks": 51,
+      "diff_hunks": 50,
       "idioms": [
         "I4",
         "I8",
@@ -71461,7 +71460,7 @@
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 91.24331
+      "objdiff_percent": 91.3893
     },
     {
       "name": "EmperorFightA_Panel",
@@ -896924,10 +896923,10 @@
     "matching_with_padding_percent": 64.67974323917117,
     "fuzzy_text_data_bytes": 6896,
     "fuzzy_denominator_bytes": 3349891,
-    "fuzzy_coverage_percent": 96.51458319096608,
+    "fuzzy_coverage_percent": 96.51530709797679,
     "mapped_functions": 15913,
     "matched_functions": 13996,
-    "objdiff_fuzzy_percent": 97.009605,
+    "objdiff_fuzzy_percent": 97.01034,
     "objdiff_total_code": 3338585,
     "image_bytes": 40067072,
     "mapped_bytes": 38533384,
@@ -898332,7 +898331,7 @@
       "metadata_sha256": "8db2c5d8c2d3384c4236322649d7430677ce4d2be2f3ef6e366518ce0af3fd9c",
       "header_path": "build/data-members/all_headers.h",
       "header_sha256": "b58dae3564d22c79f01f0eeed195498c4c83b1078a3e14fe9584774fe85e8c42",
-      "geometry_object_sha256": "f502447a2b9d03ca6b34997947689b90a75d22a1dc31c1e2da8d245782f9e2a3",
+      "geometry_object_sha256": "8c770cc8152f7f8889e353dddb72a427a21c95132d6a79ccafcff7a39711e675",
       "toolchain_sha256": "c4a1b51fa201190a0f051049684f4203be44a19e5a9c5b6265e7c14a0d5311bc",
       "implementation_sha256": "09a234779457c340c9a6154c36d7236aa389cd92724de84a1a1f2d726d3da4f5",
       "headers": {
