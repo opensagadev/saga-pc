@@ -12936,11 +12936,11 @@ extern "C" {
 
 extern "C" i32 TerrainFreeId(void *id) {
     TERRAIN_SET *terrain = CurrentTerrain;
-    i32 i = 0;
+    i32 i;
     if (terrain == NULL) {
         return 0;
     }
-    for (; i < 64; ++i) {
+    for (i = 0; i < 64; ++i) {
         if (terrain->track_slots[i].id == id) {
             terrain->track_slots[i].id = NULL;
             return 1;
