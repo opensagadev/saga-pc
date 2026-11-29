@@ -298,14 +298,13 @@ extern "C" void Signals_Draw(WORLDINFO *world, void *unused, f32 unused_time) {
                         fade = (f32)(((f64)NuFsqrt(lateral_squared) - 0.75) / 0.75);
                     }
                     if (along_normal < 0.0f || along_normal > 2.0f) {
-                        f32 overshoot;
                         if (along_normal >= 0.0f) {
-                            overshoot = (f32)((f64)along_normal - 2.0);
+                            distance = (f32)((f64)along_normal - 2.0);
                         } else {
-                            overshoot = -along_normal;
+                            distance = -along_normal;
                         }
-                        if (overshoot < 0.75f) {
-                            fade = (f32)((f64)fade + (1.0 - (f64)fade) * ((f64)overshoot / 0.75));
+                        if (distance < 0.75f) {
+                            fade = (f32)((f64)fade + (1.0 - (f64)fade) * ((f64)distance / 0.75));
                         } else {
                             fade = 1.0f;
                         }

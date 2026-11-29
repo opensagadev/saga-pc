@@ -84,7 +84,7 @@ static i16 ZipUpArcSine(f32 sin) {
     upper_sign = MAX(MIN((abs - 0.70710677f) * 3.40282e+38f, 1.0f), -1.0f);
 
     sign = MIN(sin * 3.40282e+38f, 1.0f);
-    sign = MAX(sign, -1.0f);
+    sign = -1.0f < sign ? sign : -1.0f;
 
     base = upper_sign * sign + sign;
 

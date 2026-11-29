@@ -1411,7 +1411,7 @@ void SpeederPart_Update(PART *part) {
             pitch = -pitch;
         }
         tilt_angle = ((u16)(((i32)(-((1.0f - (NU_SIN_LUT(((i32)(time * 32768.0f + 16384.0f))) + 1.0f) * 0.5f) * 5461.0f)))));
-        tilt = NU_SIN_LUT(((i32)(time * 32768.0f + 16384.0f)));
+        tilt = NU_COS_LUT_F(time * 32768.0f);
         tilt_magnitude = GameObjFabs(tilt);
         spin = ((u16)(((i32)((NU_SIN_LUT(((i32)(time * 16384.0f + 32768.0f + 16384.0f))) + 1.0f) * 196608.0f))));
         part->rotation_x = SeekRot(part->rotation_x, tilt_angle - pitch, 10.0f);
@@ -1434,23 +1434,19 @@ void SpeederPart_Update(PART *part) {
         u16 spin;
         u16 turn;
 
-        union {
-            u32 bits;
-            f32 value;
-        } tilt;
+        f32 tilt;
 
         previous_position.x = part->position.x;
         previous_position.y = part->position.y;
         previous_position.z = part->position.z;
-        tilt.value = NU_SIN_LUT(((i32)(time * 32768.0f + 16384.0f)));
-        tilt.bits &= 0x7fffffff;
+        tilt = GameObjFabs(NU_SIN_LUT(((i32)(time * 32768.0f + 16384.0f))));
         spin = ((u16)(((i32)((NU_SIN_LUT(((i32)(time * 16384.0f + 32768.0f + 16384.0f))) + 1.0f) * 196608.0f))));
         part->rotation_x = SeekRot(part->rotation_x, 0xd556, 10.0f);
         part->rotation_y = SeekRot(part->rotation_y, Player[0]->movement_angle + 0x4000, 10.0f);
         part->rotation_z = SeekRot(part->rotation_z, spin, 10.0f);
         GameShadow(NULL, &previous_position, 3.0f, 0);
         velocity = v001;
-        turn = ((u16)(((i32)(2730.0f - (1.0f - tilt.value) * 5461.0f))));
+        turn = ((u16)(((i32)(2730.0f - (1.0f - tilt) * 5461.0f))));
         NuVecRotateY(&velocity, &velocity, turn);
         NuVecScale(&velocity, &velocity, Player[0]->horizontal_velocity_magnitude / FRAMETIME);
         velocity.y = 1.0f / NU_COS_LUT(part->rotation_x);
@@ -1467,29 +1463,28 @@ void SpeederPart_Update(PART *part) {
         AddVariableShotDebrisEffectTimed1(WORLD->game_debris_sys->entries[96].effect, &position, 5, FRAMETIME, part->rotation_z,
                                           part->rotation_x, NULL);
     }
-    if (bike->rider != NULL) {
-        if ((bike->rider->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 && (bike->rider->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0) {
-            bike->rider->flags_ef0 |= 0x400000;
-            bike->rider->flags_1fc_word |= 0x20;
-            bike->rider->flags_ef4 |= APIOBJECT_NO_TIME_BASED_UPDATE;
-            bike->rider_position.x = SeekLinearF(bike->rider_position.x, camera->x, FRAMETIME);
-            bike->rider_position.y = SeekLinearF(bike->rider_position.y, camera->y - 2.0f, FRAMETIME * 1.5f);
-            bike->rider_position.z = SeekLinearF(bike->rider_position.z, camera->z, FRAMETIME);
-            bike->rider->position = bike->rider_position;
-            bike->rider->ai_update_position = bike->rider_position;
-            bike->rider->velocity = velocity;
-            bike->rider->pitch_angle += ((i32)(NuFloatRand(&GAMERAND) * 2730.0f));
-            bike->rider->movement_angle += ((i32)(NuFloatRand(&GAMERAND) * 2730.0f));
-            bike->rider->roll_angle += ((i32)(NuFloatRand(&GAMERAND) * 2730.0f));
-            bike->rider->light_intensity[0].x = 1.0f;
-            bike->rider->light_intensity[0].y = 1.0f;
-            bike->rider->light_intensity[0].z = 1.0f;
-            bike->rider->light_intensity[1].x = 1.0f;
-            bike->rider->light_intensity[1].y = 1.0f;
-            bike->rider->light_intensity[1].z = 1.0f;
-        } else {
-            bike->rider = NULL;
-        }
+    if (bike->rider != NULL && (bike->rider->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 &&
+        (bike->rider->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0) {
+        bike->rider->flags_ef0 |= 0x400000;
+        bike->rider->flags_1fc_word |= 0x20;
+        bike->rider->flags_ef4 |= APIOBJECT_NO_TIME_BASED_UPDATE;
+        bike->rider_position.x = SeekLinearF(bike->rider_position.x, camera->x, FRAMETIME);
+        bike->rider_position.y = SeekLinearF(bike->rider_position.y, camera->y - 2.0f, FRAMETIME * 1.5f);
+        bike->rider_position.z = SeekLinearF(bike->rider_position.z, camera->z, FRAMETIME);
+        bike->rider->position = bike->rider_position;
+        bike->rider->ai_update_position = bike->rider->position;
+        bike->rider->velocity = velocity;
+        bike->rider->pitch_angle += ((i32)(NuFloatRand(&GAMERAND) * 2730.0f));
+        bike->rider->movement_angle += ((i32)(NuFloatRand(&GAMERAND) * 2730.0f));
+        bike->rider->roll_angle += ((i32)(NuFloatRand(&GAMERAND) * 2730.0f));
+        bike->rider->light_intensity[0].x = 1.0f;
+        bike->rider->light_intensity[0].y = 1.0f;
+        bike->rider->light_intensity[0].z = 1.0f;
+        bike->rider->light_intensity[1].x = 1.0f;
+        bike->rider->light_intensity[1].y = 1.0f;
+        bike->rider->light_intensity[1].z = 1.0f;
+    } else if (bike->rider != NULL) {
+        bike->rider = NULL;
     }
 }
 

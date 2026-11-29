@@ -584,8 +584,6 @@ void Doors_Check(WORLDINFO *world, GAMEOBJECT *object) {
     i32 index;
     i32 direction;
     i32 two_players;
-    f32 previous_abs;
-    f32 current_abs;
     if (object->dead != 0 || (LEGOCONTEXT_DOOMED != -1 && object->player.character_context == LEGOCONTEXT_DOOMED) || NewLData != NULL) {
         return;
     }
@@ -622,9 +620,9 @@ void Doors_Check(WORLDINFO *world, GAMEOBJECT *object) {
         if (direction == 0) {
             continue;
         }
-        previous_abs = DoorsFabs(previous_distance);
-        current_abs = DoorsFabs(current_distance);
-        ratio = (f32)((f64)previous_abs / ((f64)current_abs + previous_abs));
+        previous_distance = DoorsFabs(previous_distance);
+        current_distance = DoorsFabs(current_distance);
+        ratio = (f32)((f64)previous_distance / ((f64)current_distance + previous_distance));
         intersection.x = (f32)((f64)previous.x + ((f64)current.x - previous.x) * ratio);
         intersection.y = (f32)((f64)previous.y + ((f64)current.y - previous.y) * ratio);
         intersection.z = (f32)((f64)previous.z + ((f64)current.z - previous.z) * ratio);

@@ -898,6 +898,7 @@ extern "C" {
     void Arcade_CoinCollected(i32 player_index, u32 *score, u32 previous_score) {
         GAMEOBJECT *object;
         PLAYER_COIN_PACKET *packet;
+        i32 other;
         if ((player_index != 0 && player_index != 1) || (Arcade_Mode[ArcadeItem.mode].flags & 4) == 0) {
             return;
         }
@@ -919,7 +920,12 @@ extern "C" {
             if (object != NULL && object->player.coin_packet != NULL) {
                 object->player.coin_packet->coins = 0;
             }
-            object = Player[player_index == 0 ? 1 : 0];
+            if (player_index == 0) {
+                other = 1;
+            } else {
+                other = 0;
+            }
+            object = Player[other];
             if (object != NULL && object->player.coin_packet != NULL) {
                 object->player.coin_packet->scale = 1.5f;
             }

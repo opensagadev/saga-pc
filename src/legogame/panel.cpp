@@ -1334,22 +1334,25 @@ extern "C" {
         if (HUB_ADATA != NULL && WORLD->area == HUB_ADATA) {
             Customiser_TransformToPanel(CharacterCustomiser);
         }
-        paused = screendump != 0 ? save_paused : Paused;
+        if (screendump != 0) {
+            paused = save_paused;
+        } else {
+            paused = Paused;
+        }
         if (NuMainSkipCutBorders != 0 && paused == 0 && (WORLD->current_level->flags & LEVEL_GAMEPLAY) != 0) {
             return;
         }
         const i32 loading_level = waiting_for_level;
         if (loading_level != -1) {
             if (DRAWBGLOAD != 0 && bgGetProcActive() != NULL) {
-                char *loading_name = LDataList[loading_level].name;
-                i32 red;
-                i32 green;
+                u8 red;
+                u8 green;
                 if (abort_load != 0) {
-                    sprintf(bonus_score, "Aborting ''%s''", loading_name);
+                    sprintf(bonus_score, "Aborting ''%s''", LDataList[loading_level].name);
                     red = 255;
                     green = 0;
                 } else {
-                    sprintf(bonus_score, "Loading ''%s''", loading_name);
+                    sprintf(bonus_score, "Loading ''%s''", LDataList[loading_level].name);
                     red = 0;
                     green = 255;
                 }
@@ -1577,27 +1580,28 @@ void Tag_DrawIcon_Batman(GAMEOBJECT *object) {
     position.y = (f32)((f64)object->character_top * object->origin_scale + object->position.y + (f64)0.05f);
     position.z = object->upper_position.z;
     if ((object->player.flags_e24 & APIOBJECT_LOCATORS_VALID) != 0) {
-        f32 x_sum = 0.0f;
-        f32 z_sum = 0.0f;
-        f32 max_y = object->collision_position.y;
+        NUVEC sum;
         i32 count = 0;
         i32 index;
+        sum.z = 0.0f;
+        sum.x = 0.0f;
+        sum.y = object->collision_position.y;
         for (index = 0; index < 16; ++index) {
             if (object->character_model->points_of_interest[index] != NULL) {
                 NUMTX *matrix = &object->player.locator_matrices[index];
                 ++count;
-                x_sum += matrix->m30;
-                z_sum += matrix->m32;
-                if (matrix->m31 > max_y) {
-                    max_y = matrix->m31;
+                sum.x += matrix->m30;
+                sum.z += matrix->m32;
+                if (matrix->m31 > sum.y) {
+                    sum.y = matrix->m31;
                 }
             }
         }
         if (count > 0) {
             f32 inverse_count = 1.0f / (f32)count;
-            position.x = (f32)(((f64)inverse_count * x_sum + position.x) * 0.5);
-            position.z = (f32)(((f64)inverse_count * z_sum + position.z) * 0.5);
-            position.y = (f32)(((f64)max_y + (f64)0.05f + position.y) * 0.5);
+            position.x = (f32)(((f64)inverse_count * sum.x + position.x) * 0.5);
+            position.z = (f32)(((f64)inverse_count * sum.z + position.z) * 0.5);
+            position.y = (f32)(((f64)sum.y + (f64)0.05f + position.y) * 0.5);
         }
     }
     message = AddGameMsg_Default;

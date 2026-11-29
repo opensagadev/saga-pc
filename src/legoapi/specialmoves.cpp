@@ -33,8 +33,8 @@ static void SpecialMove_ConfigParticipant(NUFPAR *parser, i16 *character, i8 *va
     }
 }
 
-struct specialmove_s *SpecialMove = 0;
-i32 SpecialMoveCount = 0;
+static struct specialmove_s *SpecialMove = 0;
+static i32 SpecialMoveCount = 0;
 
 void SpecialMoves_Configure(char *filename, VARIPTR *buffer, VARIPTR *end) {
     NUFPAR *parser;

@@ -443,7 +443,6 @@ void MoveGameCamera(GAMECAMERA *camera) {
         if (ObstacleCamTime >= ObstacleCamEnd) {
             ObstacleCamTime = ObstacleCamEnd;
             if (ObstacleCamHoldUntilPlayersMove) {
-                i32 i;
                 camera->mode = GAMECAM_MODE_OBSTACLE;
                 for (i = 0; ObstacleCamHoldUntilPlayersMove && i < 2; i++) {
                     GAMEOBJECT *object = Player[i];
@@ -567,7 +566,6 @@ mode_selected:
         i32 index;
 
         case GAMECAM_MODE_SOCKS: {
-            i32 i;
             // Case 1 prefix. Original 0x111314..0x1129bf and its child branches.
 
             i32 player_count = 0;
@@ -1332,7 +1330,6 @@ mode_selected:
             } else if (WORLD->current_level == DEATHSTAR2BATTLED_LDATA && LevFlag.bytes[0] > 0) {
                 camera_shake = 1.5f;
             } else {
-                i32 i;
                 for (i = 0; i < 2; i++) {
                     GAMEOBJECT *object = Player[i];
                     if (object != NULL && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
