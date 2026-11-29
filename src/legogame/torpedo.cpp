@@ -327,8 +327,8 @@ void Torpedo_UpdateJobbies(GAMEOBJECT *object) {
         if (player->player.torpedo->count >= 5 || player->player.torpedo->steal_timer != 0.0f) {
             continue;
         }
-        distance_squared = NuVecXZDistSqr(&object->player.torpedo->pickup_positions[object->player.torpedo->count - 1], &player->collision_position,
-                                  &direction);
+        distance_squared = NuVecXZDistSqr(&object->player.torpedo->pickup_positions[object->player.torpedo->count - 1],
+                                          &player->collision_position, &direction);
         if (distance_squared < TorpedoStealRange * TorpedoStealRange) {
             Player[index]->player.torpedo->pickup_positions[Player[index]->player.torpedo->count] =
                 object->player.torpedo->pickup_positions[object->player.torpedo->count - 1];
