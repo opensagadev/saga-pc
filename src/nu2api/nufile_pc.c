@@ -34,7 +34,6 @@ CRITICAL_SECTION bgproc_critical_section = {0};
 char err_msg_filter[32] = {0};
 i32 DisableDebugMsg = 0;
 i32 bHaveErr = 0;
-BGPROCINFO *bgproc_active = 0;
 HANDLE bgproc_thread_handle = NULL;
 DWORD bgproc_thread_id = 0;
 volatile i32 bgproc_frozen = 0;
