@@ -713,7 +713,7 @@ extern "C" {
         LOG_INFO("Stream level complete: next_level=%d world=%p loaded=%d", next_level, LWORLD, LWORLD->loaded);
     }
 
-    volatile i32 abort_load = 0;
+    i32 abort_load = 0;
     f32 WaitingForLevelTime = 0;
     i32 no_more_loads = 0;
     WORLDINFO WorldInfo[2] = {0};
