@@ -7239,42 +7239,34 @@ i32 Action_SetPath(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, cha
 
     path = NULL;
     object = NULL;
-    if (param_5 == 0) {
-        return 1;
-    }
-    if (sys == NULL) {
-        return 1;
-    }
-    if (sys->path_sys == NULL) {
-        return 1;
-    }
-
-    path_system = sys->path_sys;
-    if (packet != NULL && packet->owner != NULL) {
-        object = packet->owner->objptr;
-    }
-    if (param_4 != 0) {
-        for (index = 0; index < param_4; ++index) {
-            value = NuStrIStr(params[index], "character=");
-            if (value != NULL) {
-                named = GetNamedGameObjectCallback != NULL ? GetNamedGameObjectCallback(sys, value + 10) : NULL;
-                object = named != NULL ? named->owner : NULL;
-            } else if (NuStrIStr(params[index], "path=LevelPath") != NULL) {
-                path = sys->path_sys->active_path;
-            } else if ((value = NuStrIStr(params[index], "path")) != NULL) {
-                value += 5;
-                for (path_index = 0; path_index < path_system->path_count; ++path_index) {
-                    if (NuStrICmp(path_system->paths[path_index]->name, value) == 0) {
-                        path = path_system->paths[path_index];
-                        break;
+    if (param_5 != 0 && sys != NULL && sys->path_sys != NULL) {
+        path_system = sys->path_sys;
+        if (packet != NULL && packet->owner != NULL) {
+            object = packet->owner->objptr;
+        }
+        if (param_4 != 0) {
+            for (index = 0; index < param_4; ++index) {
+                value = NuStrIStr(params[index], "character=");
+                if (value != NULL) {
+                    named = GetNamedGameObjectCallback != NULL ? GetNamedGameObjectCallback(sys, value + 10) : NULL;
+                    object = named != NULL ? named->owner : NULL;
+                } else if (NuStrIStr(params[index], "path=LevelPath") != NULL) {
+                    path = sys->path_sys->active_path;
+                } else if ((value = NuStrIStr(params[index], "path")) != NULL) {
+                    value += 5;
+                    for (path_index = 0; path_index < path_system->path_count; ++path_index) {
+                        if (NuStrICmp(path_system->paths[path_index]->name, value) == 0) {
+                            path = path_system->paths[path_index];
+                            break;
+                        }
                     }
                 }
             }
         }
-    }
-    if (object != NULL && path != NULL) {
-        AISysCharacterSetPath(&object->ai_packet, path);
-        AISysGetCharacterPathPos(WORLD->ai_sys, (APIOBJECT *)object, &object->ai_packet, 0xff, 1);
+        if (object != NULL && path != NULL) {
+            AISysCharacterSetPath(&object->ai_packet, path);
+            AISysGetCharacterPathPos(WORLD->ai_sys, (APIOBJECT *)object, &object->ai_packet, 0xff, 1);
+        }
     }
     return 1;
 }
