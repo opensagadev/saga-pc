@@ -36,9 +36,6 @@ void NuTexBmpUnsupportedDepth(i32 bit_count, const char *path) {
 void DisplayListSpecialTransformNoOp(nuhspecial_s *special, NUMTX *matrix) {
 }
 
-void PCCharacterModelDiagnosticNoOp() {
-}
-
 void CutSceneLoadDiagnostic(void *unused, ...) {
 }
 
