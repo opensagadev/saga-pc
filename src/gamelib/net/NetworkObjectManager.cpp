@@ -1708,10 +1708,7 @@ void NetChangedReplicator::CheckSumObject(const EdClass *object_class, const voi
             }
         } else if (member->replication_group == id) {
             EdType *type = theRegistry.GetType(member->type_id);
-            i32 size = member->size;
-            if (size <= 0) {
-                size = type->size;
-            }
+            i32 size = member->size > 0 ? member->size : type->size;
             u8 member_data[256];
             member->GetMemberData((void *)object, member->type_id, member_data, sizeof(member_data));
             CheckSum(member_data, size, checksum);
