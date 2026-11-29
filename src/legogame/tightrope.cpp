@@ -209,22 +209,11 @@ extern "C" {
             GAMEOBJECT *object;
             for (endpoint = 0; endpoint < 2; ++endpoint) {
                 if (rope->visible != 0 || (rope->show_start_post != 0 && endpoint < 1)) {
-                    i32 model;
-                    u16 angle_x;
-                    NUVEC *position;
-                    if (endpoint == 0) {
-                        model = rope->start_post_variant != 0 ? 64 : 63;
-                        angle_x = rope->start_pitch;
-                        position = &rope->start_position;
-                    } else {
-                        model = rope->end_post_variant != 0 ? 64 : 63;
-                        angle_x = rope->end_pitch;
-                        position = &rope->end_position;
-                    }
+                    i32 model = rope->post_variant[endpoint] != 0 ? 64 : 63;
                     if (WORLD->level_objects[model].active != 0) {
-                        NuMtxSetRotationX(&matrix, angle_x);
-                        NuMtxRotateY(&matrix, endpoint == 0 ? rope->start_yaw : rope->end_yaw);
-                        NuMtxTranslate(&matrix, position);
+                        NuMtxSetRotationX(&matrix, rope->pitch[endpoint]);
+                        NuMtxRotateY(&matrix, rope->yaw[endpoint]);
+                        NuMtxTranslate(&matrix, &rope->positions[endpoint]);
                         NuSpecialDrawAt(&WORLD->level_objects[model].special, &matrix);
                     }
                 }
@@ -235,8 +224,7 @@ extern "C" {
             count = 0;
             object = Obj;
             for (object_index = 0; object_index < HIGHGAMEOBJECT; ++object_index, ++object) {
-                if ((object->flags_1fc_word & (APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER)) !=
-                        (APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER) ||
+                if ((object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 || (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0 ||
                     object->player.character_context != CHARACTER_CONTEXT_TIGHTROPE || object->player.context_animation == ACTION_JUMP ||
                     object->player.context_animation == ACTION_FALL || object->player.grapple != rope) {
                     continue;
@@ -250,15 +238,17 @@ extern "C" {
                     break;
                 }
             }
-            for (pass = 0; pass < count - 1; ++pass) {
-                for (point = 0; point < count - 1; ++point) {
-                    if (distances[point] > distances[point + 1]) {
-                        NUVEC *position = positions[point];
-                        f32 distance = distances[point];
-                        positions[point] = positions[point + 1];
-                        positions[point + 1] = position;
-                        distances[point] = distances[point + 1];
-                        distances[point + 1] = distance;
+            if (count > 1) {
+                for (pass = 0; pass < count - 1; ++pass) {
+                    for (point = 0; point < count - 1; ++point) {
+                        if (distances[point] > distances[point + 1]) {
+                            NUVEC *position = positions[point];
+                            f32 distance = distances[point];
+                            positions[point] = positions[point + 1];
+                            positions[point + 1] = position;
+                            distances[point] = distances[point + 1];
+                            distances[point + 1] = distance;
+                        }
                     }
                 }
             }
