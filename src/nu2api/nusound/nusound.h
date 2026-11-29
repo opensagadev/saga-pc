@@ -154,7 +154,6 @@ extern "C" {
     extern i32 SoundVoiceVolumeOffset;
     extern const char PCSoundOggExtensionText[5];
     extern const char *PCSoundOggExtension;
-    extern i32 PCSoundVolumeMultiplier;
     extern const IID PCSoundListenerIID;
     extern const GUID PCSampleBufferAlgorithm;
     extern i32 PCSampleLoadEnabled;

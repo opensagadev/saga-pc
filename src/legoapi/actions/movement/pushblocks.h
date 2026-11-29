@@ -31,7 +31,6 @@ extern "C" {
     extern f32 PushGroundOffset;
     extern f32 PushRumblePeriod;
     extern f32 PushRumbleWindow;
-    extern f32 PushBlockOverlapShrink;
     extern i32 PushBlockHintId;
     void KnockPushBlock(PUSH_BLOCK *, NUVEC *);
     PUSH_BLOCK *NearestPushBlock(WORLDINFO *, NUVEC *, f32);
@@ -43,7 +42,6 @@ extern "C" {
     extern f32 PushGroundOffset;
     extern f32 PushCornerInset;
     extern i32 PushBlockHintId;
-    extern f32 PushBlockOverlapShrink;
     extern char *PushBlocksName;
     extern u32 (*CanPushBlocksFn)(GAMEOBJECT *);
     extern i32 runoutofpostabspace;

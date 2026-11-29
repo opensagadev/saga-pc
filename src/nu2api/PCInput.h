@@ -156,10 +156,7 @@ extern "C" {
     void MenuSetPlatformState(i32 state);
     extern PC_NATIVE_DEBUG_STATE PCNativeWarningDebugState;
     extern NUFILE_DEVICE devices[16];
-    extern struct PC_INPUT_RUNTIME *nu_input_state;
     extern NuKeyboardOwner nu_keyboard_owner;
-    extern u8 nu_keyboard_pages[0x200];
-    extern i8 nu_keyboard_page_index;
     extern i32 nu_keyboard_device_flags;
     extern i32 nu_keyboard_key_index;
     extern i32 nu_keyboard_repeat_countdown;
@@ -281,7 +278,6 @@ extern const GUID PcSystemKeyboardId;
 extern const PC_DI_DATA_FORMAT PcMouseDataFormat;
 extern const PC_DI_DATA_FORMAT PcKeyboardDataFormat;
 extern const PC_DI_DATA_FORMAT PcJoystickDataFormat;
-extern i32 PcInputSelectedPort;
 extern "C" BOOL __stdcall InputEnumDevices(const PC_DI_INSTANCE *, void *);
 
 struct PC_INPUT_SAMPLE { // size 0xc

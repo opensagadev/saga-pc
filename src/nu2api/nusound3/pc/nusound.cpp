@@ -111,7 +111,7 @@ extern "C" void fun_006988f0(void) {
 }
 
 extern "C" {
-    i32 PCSoundVolumeMultiplier = 0x4000;
+    static i32 PCSoundVolumeMultiplier = 0x4000;
 }
 
 extern "C" {

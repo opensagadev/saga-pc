@@ -43,7 +43,7 @@ extern "C" {
         return 0;
     }
 
-    GAMEAUDIO *GameAudio = &GameAudioStorage;
+    static GAMEAUDIO *GameAudio = &GameAudioStorage;
 
     void GameAudio_Reset(void) {
         i32 i;
@@ -552,7 +552,7 @@ extern "C" {
 extern "C" {
     i32 MusicPlrsUnderAttack = 0;
     i32 PlayersUnderAttack = 0;
-    PC_MUSIC_ACTION_PAIR *ActionPairTab = 0;
+    static PC_MUSIC_ACTION_PAIR *ActionPairTab = 0;
     f32 MusicSwapDelay = 0;
     i32 MusicPlrsHoldAttack = 0;
     GAMEAUDIO GameAudioStorage = {0};

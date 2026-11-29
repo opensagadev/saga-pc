@@ -362,9 +362,6 @@ extern "C" {
     extern i32 *TerImpactDataCount;
     extern NUVEC PlatImpactNorm;
     extern void *TerImpactData;
-    extern i32 WallSplCount;
-    extern i32 curPickInst;
-    extern void *TerrOverRideScan;
     void ScanTerrain(i32, i32, i32);
     void ScanWallSplineTerrain(i32, i32, i32);
     f32 TerrainDivideNonzeroPC(f32, f32);
@@ -375,7 +372,6 @@ extern "C" {
     extern const f32 TerrainBoundsMinimum;
     extern const f32 TerrainBoundsMaximum;
     extern const f32 TerrainSteepNormalY;
-    extern void *ScaleTerrainT2;
     extern void *TempScanStack;
     extern struct TERRAIN_WALL_POINT *WallSplList;
     extern TERRAIN_POLYGON_INFO *ScaleTerrainT1;
@@ -636,7 +632,6 @@ extern "C" {
     void NewTerrAxisFreedom(TERRAIN_AXIS_FREEDOM_SHAPE *, NUVEC *);
     extern TERRAIN_SPHERE SphereData[16];
     extern TERRAIN_AXIS_FREEDOM_SHAPE *TerrShape;
-    extern TERRAIN_TRACK_SLOT *CurTrackInfo;
     void DebrisReserveTrashableSpace(VARIPTR *, VARIPTR, i32, i32);
     void DebrisTrashableSetup(VARIPTR *, VARIPTR *);
     void SfxBitsRestore(struct SoundTable *table);
@@ -976,7 +971,6 @@ extern "C" {
     i32 edbriProc(f32 delta_time, struct FRAME_PAD *pad);
     extern f32 DebrisGlassU1;
     extern f32 DebrisGlassV1;
-    extern i32 DebrisGlassInitialized;
     extern void *DebrisGlassCopyMaterial;
     void DebrisReleaseResources(void);
     void DebrisRestoreResources(void);

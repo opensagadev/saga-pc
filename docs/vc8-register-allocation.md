@@ -447,6 +447,15 @@ follows: `fld [eax+12] / and [eax+16], 0xffff5fff / fadd G`. The same mask writt
 instruction of the next statement in front of it is therefore the mark of a bitfield in the
 original. `PreResetCode` has it on the player flags at `0xe24`.
 
+**A static global can be moved past anything.** A store to a global that only its own file can see
+(`static`, address never taken) cannot be changed through a pointer, so VC8 moves it past loads and
+calls that an ordinary global blocks. `EmperorFightA_Reset`: retail stores the two route masks after
+the first loads of the loop that follows; with the masks `static` it is exact. The reverse holds as
+well and is the common case. All 2,886 globals that a single file uses were made static in one run:
+365 exact functions were lost and 24 gained, so most of them are ordinary globals in retail. The 54
+whose users only improved are static now (14 more functions exact, none lost); 2,477 changed nothing
+and stay as they were.
+
 The other moved instructions seen in the sample are statements in another source order (I4, move the
 statement) and the place of a `pop` in the epilogue, which was not studied.
 

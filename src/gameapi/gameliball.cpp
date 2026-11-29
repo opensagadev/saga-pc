@@ -4211,7 +4211,7 @@ extern "C" {
 
     i32 debris_rt = 0;
     void *DebrisGlassCopyMaterial = 0;
-    i32 DebrisGlassInitialized = 0;
+    static i32 DebrisGlassInitialized = 0;
 
     void DebrisGlassClose(void) {
         if (DebrisGlassInitialized != 0) {
@@ -11105,7 +11105,7 @@ extern "C" {
         TerrShapeAdjCnt = 0;
     }
 
-    void *ScaleTerrainT2 = 0;
+    static void *ScaleTerrainT2 = 0;
     TERRAIN_WALL_POINT *WallSplList = 0;
     void *TempScanStack = 0;
     TERRAIN_POLYGON_INFO *ScaleTerrainT1 = 0;
@@ -11681,7 +11681,7 @@ extern "C" {
         return group_count;
     }
 
-    i32 curPickInst = 0;
+    static i32 curPickInst = 0;
     static TERRAIN_PICKUP_SET *PickupTerr = 0;
 
     void terrainpickupinit(char *path, void **buffer) {
@@ -12371,7 +12371,7 @@ extern "C" {
         SphereDrawEx(centre, radius, vertical_scale, 0x00400000);
     }
 
-    i32 WallSplCount = 0;
+    static i32 WallSplCount = 0;
 
     void DrawWallSpline(f32 height) {
         i32 i;
@@ -14660,7 +14660,7 @@ extern "C" {
     TERRAIN_SPHERE SphereData[16] = {0};
     i32 PlatCrush = 0;
     i32 plathitid = 0;
-    void *TerrOverRideScan = 0;
+    static void *TerrOverRideScan = 0;
 
     i32 HitTerrain() {
         f32 primary_start_distance = 0.0f;
@@ -15753,7 +15753,7 @@ extern "C" void RayImpact(NUVEC *movement) {
 }
 
 extern "C" {
-    TERRAIN_TRACK_SLOT *CurTrackInfo = 0;
+    static TERRAIN_TRACK_SLOT *CurTrackInfo = 0;
 
     void PlatformConnect(char *track_id, NUVEC *position_delta, NUVEC *movement_delta, i32 platform_index) {
         TERRAIN_TRACK_SLOT *track = CurTrackInfo;

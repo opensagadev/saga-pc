@@ -45,7 +45,6 @@ extern "C" {
 }
 #endif
 #ifdef __cplusplus
-extern NuMusic *the_music_player;
 #endif
 
 typedef struct PC_SOUND_INIT_CONFIG {     // size 0x28

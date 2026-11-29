@@ -469,7 +469,7 @@ void PC_INPUT_RUNTIME::SetMouseAxisModes(u8 x_mode, u8 y_mode, u8 wheel_mode) {
 }
 
 extern "C" {
-    PC_INPUT_RUNTIME *nu_input_state = 0;
+    static PC_INPUT_RUNTIME *nu_input_state = 0;
 }
 
 extern "C" void fun_006d3560(void) {
@@ -2078,8 +2078,8 @@ extern "C" void ConfigureJoystickRanges(NuKeyboardDevice *device) {
 }
 
 extern "C" {
-    u8 nu_keyboard_pages[0x200] = {0};
-    i8 nu_keyboard_page_index = 0;
+    static u8 nu_keyboard_pages[0x200] = {0};
+    static i8 nu_keyboard_page_index = 0;
 }
 
 NuKeyboardOwner::NuKeyboardOwner() {
@@ -2959,8 +2959,8 @@ extern "C" {
     }
 
     i32 PcKeyboardPressedKey = 0;
-    i32 PcKeyboardPreviousKey = 0;
-    i32 PcKeyboardHeldKey = 0;
+    static i32 PcKeyboardPreviousKey = 0;
+    static i32 PcKeyboardHeldKey = 0;
 
     void PcKeyboardReadKey(i32 *key, i32 *pressed, i32 *shift, i32 *repeat) {
         i32 page = nu_keyboard_page_index << 8;
@@ -4493,7 +4493,7 @@ i32 PC_INPUT_RUNTIME::ButtonNameDefault(i32 device, i32 button, char *destinatio
 
 static i32 PcXInputDeviceCount; // XInput pads found by the current device enumeration
 PC_DI_CAPS PcKeyboardCapabilities = {0};
-i32 PcInputSelectedPort = -1;
+static i32 PcInputSelectedPort = -1;
 
 extern "C" BOOL __stdcall InputEnumDevices(const PC_DI_INSTANCE *instance, void *unused) {
     PC_INPUT_RUNTIME *state = nu_input_state;

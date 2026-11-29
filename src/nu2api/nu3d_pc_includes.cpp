@@ -1449,7 +1449,7 @@ extern "C" void NuDisplayListPerfEndEvent(void) {
 }
 
 extern "C" {
-    PC_FRAMEBUFFER *PcDefaultFramebuffer = NULL;
+    static PC_FRAMEBUFFER *PcDefaultFramebuffer = NULL;
 }
 
 extern "C" PC_FRAMEBUFFER *PcGetDefaultFramebuffer(void) {

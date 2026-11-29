@@ -46,7 +46,6 @@
 #endif
 extern "C" {
     static eduimenu_s *EduiDeepestChild(eduimenu_s *menu);
-    extern struct FILE_DIRECTORY_ENTRY *dir_list;
     extern f32 EduiScaleX;
     extern f32 EduiScaleY;
     void edmainRender(void);
@@ -175,11 +174,7 @@ typedef struct edui_colour_pick_flags_s { // size 0x74
     void (*changed)(eduimenu_s *, eduiitem_s *, u32); // 0x70
 } EDUI_COLOUR_PICK_FLAGS;
 
-extern "C" {
-    extern i32 show_x_scale_help;
-    extern i32 show_y_scale_help;
-}
-extern "C" i32 EduiRenderWidth;
+extern "C" {}
 extern "C" i32 near_clip_at_cursor;
 
 /* PC Maya drag angles are observed through DWORD reads and low-WORD writes.
@@ -493,7 +488,7 @@ static void eduiHSVToRGB(f32 hue, f32 saturation, f32 value, f32 &red, f32 &gree
 }
 
 extern "C" {
-    i32 edui_donotdraw = 0;
+    static i32 edui_donotdraw = 0;
 }
 
 /* The drawing calls of the menu renderers, skipped while edui_donotdraw is set. */
@@ -1123,7 +1118,7 @@ extern "C" {
     }
 
     u32 edui_cursor_buttons = 0;
-    u32 edui_cursor_buttons_db = 0;
+    static u32 edui_cursor_buttons_db = 0;
 
     i32 eduicbInteractSel(edui_interact_s *interact) {
         edui_sel_s *item = (edui_sel_s *)interact->item;
@@ -1159,7 +1154,7 @@ extern "C" {
         }
     }
 
-    VUFNT *edui_font = 0;
+    static VUFNT *edui_font = 0;
 }
 
 i32 eduicbRenderSel(eduimenu_s *unused_menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32 unused_height) {
@@ -1414,7 +1409,7 @@ static void EduiRenderTextCursor(char *value, i32 position, i32 x, i32 y, u32 co
 }
 
 extern "C" {
-    struct FILE_DIRECTORY_ENTRY *dir_list = 0;
+    static struct FILE_DIRECTORY_ENTRY *dir_list = 0;
     i32 edui_filepick_listsize = 8;
 
     static void eduiFilePickAllocDirList(void) {
@@ -1796,7 +1791,7 @@ extern "C" i32 eduicbProcessGreyPick(eduimenu_s *menu, eduiitem_s *item, f32 del
 }
 
 extern "C" {
-    f32 edui_cursor_x = 50.0f;
+    static f32 edui_cursor_x = 50.0f;
     f32 edui_cursor_y = 50.0f;
 }
 
@@ -2102,8 +2097,8 @@ extern "C" void eduiItemGraphSetLabels(eduiitem_s *item, char *x_label, char *y_
 }
 
 extern "C" {
-    i32 show_x_scale_help = 0;
-    i32 show_y_scale_help = 0;
+    static i32 show_x_scale_help = 0;
+    static i32 show_y_scale_help = 0;
 }
 
 /* Moves the graph cursor with the left stick, scales the axes with the shoulder buttons and edits points. */
@@ -3100,9 +3095,9 @@ extern "C" {
         eduicbItemDestroyProp(menu, item);
     }
 
-    i32 EduiRenderWidth = 0;
+    static i32 EduiRenderWidth = 0;
     u32 EduiItemOutlineColour = 0x80ffffff;
-    u32 EduiMarkedItemOutlineColour = 0x0000ff00;
+    static u32 EduiMarkedItemOutlineColour = 0x0000ff00;
 
     i32 EduiRenderItem(eduiitem_s *item, eduimenu_s *menu, i32 x, i32 y, i32 width, i32 selected) {
         i32 height;

@@ -278,8 +278,6 @@ extern "C" {
     extern struct area_data_s *BONUSKAMINO_ADATA;
     extern struct area_data_s *BONUSKASHYYYK_ADATA;
     void NewGame(void);
-    extern ANIM_REDIRECT AnimRedirectList_LSW[41];
-    extern ANIM_REDIRECT AnimRedirectList_Batman[1];
 
     extern u8 CheatC3poBitsEnabled;
     extern i32 deathstar_hold_count;
@@ -292,22 +290,14 @@ extern "C" {
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern i32 CompletionPointInfo[7];
     void InitGameAfterConfig(void);
-    extern i32 LEGOMENU_TITLES;
-    extern i32 LegoGameDebrisSplash;
     extern i16 ShopHintIds[24];
-    extern i16 ShopHintTextIds[];
     extern i32 PlayerHitPointsTwoHearts;
-    extern i32 ConvertOldPickups;
     extern i32 GrabScreenWhenFading;
     extern i32 TrooperGameDebris[4];
     extern i32 SuperCarryEnable;
     extern i32 CombatRollEnable;
-    extern i16 TechnoDefaultObject;
     extern i32 LEGOHINT_PUNCH;
-    extern const char *InitAsciiRight;
-    extern const char *InitAsciiBigArrow;
     extern const char *LEGOASCII_LEFT;
     extern const char *LEGOASCII_RIGHT;
     extern struct area_data_s *ASTEROIDCHASE_ADATA;
@@ -336,8 +326,6 @@ extern "C" {
         i16 sfx_ids[84];                                         // 0x158
     } GAMEAUDIO;
 
-    extern GAMEAUDIO GameAudioLsw;
-    extern GAMEAUDIO GameAudioAlternate;
     extern struct area_data_s *UTAPAU_ADATA;
     extern struct area_data_s *HOTH_ADATA;
     extern struct area_data_s *BONUSDAGOBAH_ADATA;

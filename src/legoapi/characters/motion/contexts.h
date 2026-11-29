@@ -54,7 +54,6 @@ extern "C" {
     extern i32 LEGOCONTEXT_PUSH;
     extern i32 LEGOCONTEXT_WALLJUMPWAIT;
     extern i32 LEGOCONTEXT_DROPIN;
-    extern i32 LEGOCONTEXT_LAND_SPECIAL;
 #ifdef __cplusplus
 }
 #endif

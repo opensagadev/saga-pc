@@ -186,7 +186,7 @@ extern "C" {
     i16 id_CANTINABAND = -1;
     i16 id_ANAKINSPODGREEN = -1;
     i16 id_ANAKINSNEWPODGREEN = -1;
-    ANIM_REDIRECT AnimRedirectList_LSW[41] = {
+    static ANIM_REDIRECT AnimRedirectList_LSW[41] = {
         {"ride_bantha_new_blasterchar", 112, {0, 0}},
         {"ride_bantha_new_jedichar", 112, {0, 0}},
         {"ride_bantha_old_blasterchar", 112, {0, 0}},
@@ -231,8 +231,8 @@ extern "C" {
     };
     const char *InitAsciiUp = "\xC2\xAC";
     const char *InitAsciiLeft = "<";
-    const char *InitAsciiRight = ">";
-    const char *InitAsciiBigArrow = "\xC2\xA4";
+    static const char *InitAsciiRight = ">";
+    static const char *InitAsciiBigArrow = "\xC2\xA4";
 }
 
 extern "C" {
@@ -357,7 +357,7 @@ static i32 MakeSaveHash(void) {
 
 extern "C" {
     i32 DefaultMotionLedgeTerrainEnabled = 0;
-    i32 ConvertOldPickups = 0;
+    static i32 ConvertOldPickups = 0;
     struct LEVELSAVE_s *Game_LevelSave = 0;
     GAMEOBJECT *CutDeadVehiclePlayer = 0;
     // Hub arrays are two-entry source views; full original capacities remain unknown.
@@ -375,190 +375,190 @@ extern "C" {
     i32 LookAtBoth = 0;
     i32 GameDrawCharacterModelFlag = 1;
     i32 CanPunchGirls = 1;
-    i32 LegoGameDebrisSplash = -1;
+    static i32 LegoGameDebrisSplash = -1;
     char *partdebris_name[] = {"TRAINING_P",   "PART_MOUSE", "PART_BLACK_3", "DRAG_PART_1", "SMALL_PART_2", "RAT_PART",
                                "BOULDER_PART", "POPCORN",    "PART_THROW",   "ENG_POP",     "DOOKU_PART",   "MAUL_P_1",
                                "MAUL_P_2",     "MAUL_P_3",   "SPEAR_HIT",    "RED_BRICK",   "POD_ROCK",     NULL};
-    i16 TechnoDefaultObject = 85;
-    GAMEAUDIO GameAudioLsw = {GameAudio_OverrideFootStep_LSW,
-                              GameAudio_CheckReverb_LSW,
-                              {"Jp_Ami_Jump",
-                               NULL,
-                               "Jp_OQ_Jump",
-                               "Jp_OQ_DJump",
-                               "JumpLunge",
-                               "JumpSlam",
-                               "Jp_OQ_BackF",
-                               "FS_JLandS",
-                               "FS_JLandM",
-                               "FS_DLandS",
-                               "FS_DLandM",
-                               "JediLunge",
-                               "JediSlam",
-                               "Grv_GrievAngryJump",
-                               NULL,
-                               "FS_JWalkS",
-                               "FS_JWalkM",
-                               "FS_DWalkS",
-                               "FS_DWalkM",
-                               "FS_WaterWade",
-                               "Leia_grunt",
-                               "Rebel_grunt",
-                               "Leia_Hurt",
-                               "Luke_Hurt",
-                               "Explode1",
-                               "exp_thermalDet",
-                               "DroidDie01",
-                               "Leia_Death",
-                               "Luke_Death",
-                               "CountdownTimerTick",
-                               "CountdownTimerTock",
-                               "SwChar",
-                               NULL,
-                               "SwChar",
-                               "SwChar",
-                               "ToggleChar",
-                               "ToggleChar",
-                               "MK-Loop",
-                               "MK-Panel",
-                               "PickupHeart",
-                               "BlastHit",
-                               "BlastRic",
-                               "SabDefBlas",
-                               "StatusAward",
-                               "TrueJedi_100pc",
-                               "WipeScreen",
-                               "NegC_MagnetCoil",
-                               "MenuMove",
-                               "MenuSelect",
-                               "MenuBack",
-                               "MenuNoEntry",
-                               "Explode1",
-                               "imp_punch",
-                               "ui_DoubleScoreText",
-                               "MenuSelect",
-                               "MenuBack",
-                               "fly_paddle_rotate_lp",
-                               "fly_paddle_stuck",
-                               "MK-Pickup",
-                               "LegoForm",
-                               "LegoSingle",
-                               "SaberOff",
-                               "SaberOn",
-                               "SaberSaber01",
-                               "SaberMove01",
-                               "SaberSmack01",
-                               "BlasterHolster",
-                               "BlasterDraw",
-                               NULL,
-                               NULL,
-                               "FS_WaterOut",
-                               "Block_Shove",
-                               "Block_Push_Lp",
-                               "Blaster",
-                               "wpn_punch",
-                               "Honk",
-                               "WhipSwish",
-                               "WhipHit",
-                               "WhipNowt",
-                               "FallApart01",
-                               "PowerUp_On",
-                               "PowerUp_Loop",
-                               "PowerUp_Off",
-                               "env_padLight_on"},
-                              {-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                               0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                               0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}};
-    GAMEAUDIO GameAudioAlternate = {NULL,
-                                    NULL,
-                                    {"Jump",
-                                     NULL,
-                                     NULL,
-                                     NULL,
-                                     NULL,
-                                     NULL,
-                                     NULL,
-                                     "Land",
-                                     "Land",
-                                     "Land",
-                                     "Land",
-                                     "Land",
-                                     "Land",
-                                     "Land",
-                                     "Land",
-                                     "FS_JWalkS",
-                                     "FS_JWalkM",
-                                     "FS_DWalkS",
-                                     "FS_DWalkM",
-                                     "FS_WaterWade",
-                                     "Girl_Grunt",
-                                     "Boy_Grunt",
-                                     "Girl_Hurt",
-                                     "Boy_Hurt",
-                                     "Explode1",
-                                     "exp_thermalDet",
-                                     "DroidDie01",
-                                     "Girl_Death",
-                                     "Boy_Death",
-                                     NULL,
-                                     NULL,
-                                     "SwChar",
-                                     "MenuNoEntry",
-                                     "SwChar",
-                                     "SwChar",
-                                     "ToggleChar",
-                                     "ToggleChar",
-                                     "MK-Loop",
-                                     "MK-Panel",
-                                     "PickupHeart",
-                                     "BlastHit",
-                                     "ricochet",
-                                     "SabDefBlas",
-                                     "StatusAward",
-                                     "TrueJedi_100pc",
-                                     "WipeScreen",
-                                     "NegC_MagnetCoil",
-                                     "MenuMove",
-                                     "MenuSelect",
-                                     "MenuBack",
-                                     "MenuNoEntry",
-                                     "Explode1",
-                                     "imp_punch",
-                                     "ui_DoubleScoreText",
-                                     "MenuSelect",
-                                     "MenuBack",
-                                     "fly_paddle_rotate_lp",
-                                     "fly_paddle_stuck",
-                                     "MK-Pickup",
-                                     "LegoForm",
-                                     "SaberOff",
-                                     "SaberOn",
-                                     "SaberSaber01",
-                                     "SaberMove01",
-                                     "SaberSmack01",
-                                     "BlasterHolster",
-                                     "BlasterDraw",
-                                     "GrapAttach",
-                                     "GrapDetach",
-                                     "FS_WaterOut",
-                                     "Block_Shove",
-                                     "Block_Push_Lp",
-                                     "Blaster",
-                                     "Punch",
-                                     "Honk",
-                                     "WhipSwish",
-                                     "WhipHit",
-                                     "WhipNowt",
-                                     "FallApart01",
-                                     "PowerUp_On",
-                                     "PowerUp_Loop",
-                                     "PowerUp_Off",
-                                     "env_padLight_on",
-                                     NULL},
-                                    {-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                                     0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                                     0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}};
-    i16 ShopHintTextIds[15] = {630, 631, 632, 633, 634, 635, 636, 637, 638, 639, 640, 641, 642, 643, -1};
+    static i16 TechnoDefaultObject = 85;
+    static GAMEAUDIO GameAudioLsw = {GameAudio_OverrideFootStep_LSW,
+                                     GameAudio_CheckReverb_LSW,
+                                     {"Jp_Ami_Jump",
+                                      NULL,
+                                      "Jp_OQ_Jump",
+                                      "Jp_OQ_DJump",
+                                      "JumpLunge",
+                                      "JumpSlam",
+                                      "Jp_OQ_BackF",
+                                      "FS_JLandS",
+                                      "FS_JLandM",
+                                      "FS_DLandS",
+                                      "FS_DLandM",
+                                      "JediLunge",
+                                      "JediSlam",
+                                      "Grv_GrievAngryJump",
+                                      NULL,
+                                      "FS_JWalkS",
+                                      "FS_JWalkM",
+                                      "FS_DWalkS",
+                                      "FS_DWalkM",
+                                      "FS_WaterWade",
+                                      "Leia_grunt",
+                                      "Rebel_grunt",
+                                      "Leia_Hurt",
+                                      "Luke_Hurt",
+                                      "Explode1",
+                                      "exp_thermalDet",
+                                      "DroidDie01",
+                                      "Leia_Death",
+                                      "Luke_Death",
+                                      "CountdownTimerTick",
+                                      "CountdownTimerTock",
+                                      "SwChar",
+                                      NULL,
+                                      "SwChar",
+                                      "SwChar",
+                                      "ToggleChar",
+                                      "ToggleChar",
+                                      "MK-Loop",
+                                      "MK-Panel",
+                                      "PickupHeart",
+                                      "BlastHit",
+                                      "BlastRic",
+                                      "SabDefBlas",
+                                      "StatusAward",
+                                      "TrueJedi_100pc",
+                                      "WipeScreen",
+                                      "NegC_MagnetCoil",
+                                      "MenuMove",
+                                      "MenuSelect",
+                                      "MenuBack",
+                                      "MenuNoEntry",
+                                      "Explode1",
+                                      "imp_punch",
+                                      "ui_DoubleScoreText",
+                                      "MenuSelect",
+                                      "MenuBack",
+                                      "fly_paddle_rotate_lp",
+                                      "fly_paddle_stuck",
+                                      "MK-Pickup",
+                                      "LegoForm",
+                                      "LegoSingle",
+                                      "SaberOff",
+                                      "SaberOn",
+                                      "SaberSaber01",
+                                      "SaberMove01",
+                                      "SaberSmack01",
+                                      "BlasterHolster",
+                                      "BlasterDraw",
+                                      NULL,
+                                      NULL,
+                                      "FS_WaterOut",
+                                      "Block_Shove",
+                                      "Block_Push_Lp",
+                                      "Blaster",
+                                      "wpn_punch",
+                                      "Honk",
+                                      "WhipSwish",
+                                      "WhipHit",
+                                      "WhipNowt",
+                                      "FallApart01",
+                                      "PowerUp_On",
+                                      "PowerUp_Loop",
+                                      "PowerUp_Off",
+                                      "env_padLight_on"},
+                                     {-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                                      0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                                      0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}};
+    static GAMEAUDIO GameAudioAlternate = {NULL,
+                                           NULL,
+                                           {"Jump",
+                                            NULL,
+                                            NULL,
+                                            NULL,
+                                            NULL,
+                                            NULL,
+                                            NULL,
+                                            "Land",
+                                            "Land",
+                                            "Land",
+                                            "Land",
+                                            "Land",
+                                            "Land",
+                                            "Land",
+                                            "Land",
+                                            "FS_JWalkS",
+                                            "FS_JWalkM",
+                                            "FS_DWalkS",
+                                            "FS_DWalkM",
+                                            "FS_WaterWade",
+                                            "Girl_Grunt",
+                                            "Boy_Grunt",
+                                            "Girl_Hurt",
+                                            "Boy_Hurt",
+                                            "Explode1",
+                                            "exp_thermalDet",
+                                            "DroidDie01",
+                                            "Girl_Death",
+                                            "Boy_Death",
+                                            NULL,
+                                            NULL,
+                                            "SwChar",
+                                            "MenuNoEntry",
+                                            "SwChar",
+                                            "SwChar",
+                                            "ToggleChar",
+                                            "ToggleChar",
+                                            "MK-Loop",
+                                            "MK-Panel",
+                                            "PickupHeart",
+                                            "BlastHit",
+                                            "ricochet",
+                                            "SabDefBlas",
+                                            "StatusAward",
+                                            "TrueJedi_100pc",
+                                            "WipeScreen",
+                                            "NegC_MagnetCoil",
+                                            "MenuMove",
+                                            "MenuSelect",
+                                            "MenuBack",
+                                            "MenuNoEntry",
+                                            "Explode1",
+                                            "imp_punch",
+                                            "ui_DoubleScoreText",
+                                            "MenuSelect",
+                                            "MenuBack",
+                                            "fly_paddle_rotate_lp",
+                                            "fly_paddle_stuck",
+                                            "MK-Pickup",
+                                            "LegoForm",
+                                            "SaberOff",
+                                            "SaberOn",
+                                            "SaberSaber01",
+                                            "SaberMove01",
+                                            "SaberSmack01",
+                                            "BlasterHolster",
+                                            "BlasterDraw",
+                                            "GrapAttach",
+                                            "GrapDetach",
+                                            "FS_WaterOut",
+                                            "Block_Shove",
+                                            "Block_Push_Lp",
+                                            "Blaster",
+                                            "Punch",
+                                            "Honk",
+                                            "WhipSwish",
+                                            "WhipHit",
+                                            "WhipNowt",
+                                            "FallApart01",
+                                            "PowerUp_On",
+                                            "PowerUp_Loop",
+                                            "PowerUp_Off",
+                                            "env_padLight_on",
+                                            NULL},
+                                           {-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                                            0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                                            0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}};
+    static i16 ShopHintTextIds[15] = {630, 631, 632, 633, 634, 635, 636, 637, 638, 639, 640, 641, 642, 643, -1};
     i32 LEGOCONTEXT_TUBE = -1;
     i32 LEGOCONTEXT_GLIDE = -1;
     i32 BoltBlockContext = -1;
@@ -591,7 +591,7 @@ extern "C" {
     i32 LEGOCONTEXT_LAND_COMBOJUMP = -1;
     i32 LEGOCONTEXT_LAND_LUNGE = -1;
     i32 LEGOCONTEXT_LAND_SLAM = -1;
-    i32 LEGOCONTEXT_LAND_SPECIAL = -1;
+    static i32 LEGOCONTEXT_LAND_SPECIAL = -1;
     i32 ZipUpLandCombatRollContext = -1;
     i32 LEGOCONTEXT_EATEN = -1;
     i32 LEGOCONTEXT_SPECIALMOVE_ATTACKER = -1;
@@ -599,7 +599,7 @@ extern "C" {
     i32 LEGOCONTEXT_BUCK = -1;
     i32 LEGOCONTEXT_WHIP = -1;
     i32 LegoContextNetWait = -1;
-    i32 LEGOMENU_TITLES = -1;
+    static i32 LEGOMENU_TITLES = -1;
     i32 LEGOMENU_NEWGAME = -1;
     i16 LEGOACT_IDLE = -1;
     i16 LEGOACT_WALK = -1;
@@ -657,11 +657,11 @@ extern "C" {
     i16 LEGOACT_SUPERCARRY_LAND = -1;
     i16 LEGOACT_SUPERCARRY_FALLLAND = -1;
     i16 LEGOACT_MAGNET_WALK_METAL = -1;
-    i16 LEGOACT_MAGNET_TIPTOE = -1;
-    i16 LEGOACT_MAGNET_WALK = -1;
-    i16 LEGOACT_MAGNET_RUN = -1;
+    static i16 LEGOACT_MAGNET_TIPTOE = -1;
+    static i16 LEGOACT_MAGNET_WALK = -1;
+    static i16 LEGOACT_MAGNET_RUN = -1;
     i16 LEGOACT_MAGNET_JUMP = -1;
-    i16 LEGOACT_MAGNET_LAND = -1;
+    static i16 LEGOACT_MAGNET_LAND = -1;
     i16 LEGOACT_LUNGE = 1;
     i16 LEGOACT_LUNGELAND = -1;
     i16 JumpSlamAction = -1;
@@ -675,7 +675,7 @@ extern "C" {
     i16 LEGOACT_EXTRA_LAND = -1;
     i16 LEGOACT_EXTRA_LAND2 = -1;
     i16 LEGOACT_BUCK = -1;
-    i16 LEGOACT_TEETER = -1;
+    static i16 LEGOACT_TEETER = -1;
     i16 LEGOACT_WHIP_START = -1;
     i16 LEGOACT_WHIP_CRACK = -1;
     i16 LEGOACT_WHIP_GRAB = -1;
@@ -2984,11 +2984,11 @@ extern "C" {
 }
 
 extern "C" {
-    ANIM_REDIRECT AnimRedirectList_Batman[1] = {
+    static ANIM_REDIRECT AnimRedirectList_Batman[1] = {
         {NULL, 0, {0, 0}},
     };
     ADAPTIVEDIFFICULTY adaptivedifficulty = {0};
-    i32 CompletionPointInfo[7] = {0};
+    static i32 CompletionPointInfo[7] = {0};
 }
 
 void InitGameAfterConfig(void) {

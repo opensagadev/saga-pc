@@ -340,7 +340,7 @@ extern "C" i32 PushBlock(GAMEOBJECT *object) {
 
 extern "C" {
 
-    f32 PushBlockOverlapShrink = 0.0f;
+    static f32 PushBlockOverlapShrink = 0.0f;
 
     PUSH_BLOCK *BlockInBlock(WORLDINFO *opaque_world, PUSH_BLOCK *opaque_block, i32 excluded, PUSH_BLOCK **support) {
         WORLDINFO *world = opaque_world;

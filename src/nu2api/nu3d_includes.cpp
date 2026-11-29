@@ -11187,7 +11187,7 @@ extern "C" {
         NuHtmlWrite("</TABLE></TD></tr></TABLE>\r\n");
     }
 
-    f32 curx;
+    static f32 curx;
     f32 cury;
 
     static void setpoint(f32 x) {
@@ -11302,7 +11302,7 @@ extern "C" {
         NuHtmlWrite(text);
     }
 
-    TimeBarSet *NuTimeBar_SetList[16] = {0};
+    static TimeBarSet *NuTimeBar_SetList[16] = {0};
 
     static i32 TimeBarAddSet(TimeBarSet *timebar) {
         i32 index;
@@ -11425,7 +11425,7 @@ extern "C" {
         TimeBarRemoveSet(set);
     }
 
-    i32 NuTimeBar_Initialised = 0;
+    static i32 NuTimeBar_Initialised = 0;
 
     void NuTimeBarSlotReset(i32 set, i32 slot) {
         TimeBarSet *timebar;
@@ -16598,7 +16598,7 @@ extern "C" {
         desc->vertex_format |= 0x101;
     }
 
-    i32 NuTextureCapacityPC = 0;
+    static i32 NuTextureCapacityPC = 0;
     i32 *NuTextureLoadOrderPC = 0;
     i32 NuTextureLoadCountPC = 0;
 }
