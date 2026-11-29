@@ -711,7 +711,7 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
     i32 magnet;
     i32 sliding;
     i32 grapple;
-    i32 alignment = 0;
+    i32 alignment;
     i32 reflection;
     NUVEC direction;
 
@@ -808,16 +808,17 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
         }
     }
 
-    x = object->surface_pitch;
-    temp_zrot = x;
-    z = object->surface_roll;
-    temp_xrot = z;
+    temp_zrot = object->surface_pitch;
+    temp_xrot = object->surface_roll;
+    x = temp_zrot;
+    z = temp_xrot;
     game = object->character_data->game_character;
     flags = game->flags_090;
     sliding = (flags & CHARACTER_RUNTIME_SLIDE_ORIENTATION) != 0 && object->player.character_context == CHARACTER_CONTEXT_SLIDE;
     magnet = (flags & CHARACTER_RUNTIME_TIGHTROPE_TILT) != 0 && object->player.character_context == CHARACTER_CONTEXT_TIGHTROPE;
     grapple = object->player.character_context == CHARACTER_CONTEXT_GRAPPLE && object->player.context_phase == 0;
 
+    alignment = 0;
     if (object->movement_mode == 2 && ((object->character_data->model_flags & CHARACTER_MODEL_ORIENTATE) != 0 ||
                                        (flags & CHARACTER_RUNTIME_SHADOW_ORIENTATION) != 0 || sliding)) {
         f32 hover =
