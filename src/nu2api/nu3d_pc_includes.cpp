@@ -113,6 +113,20 @@
 
 extern "C" {
     // @@PREAMBLE
+    /* The unit's two error reports. Their prints are compiled out of the shipped build; what is left stores through
+     * a pointer to its own local, which emits nothing but keeps every call. */
+    void PCGraphicsError(...) {
+        i32 length;
+        i32 *out = &length;
+        *out = 0;
+    }
+
+    void NuPtlDmaSlotsExhausted(...) {
+        i32 length;
+        i32 *out = &length;
+        *out = 0;
+    }
+
     struct POST_SHADER_PROGRAM;
 
     typedef struct SCENE_TEXTURE_PACKET_B0 { // size 0x14
@@ -842,7 +856,7 @@ extern "C" {
                 return &PCGraphicsRenderTextures[i];
             }
         }
-        PCGraphicsRenderTextureAllocationError();
+        PCGraphicsError();
         return NULL;
     }
 }
@@ -2182,7 +2196,7 @@ extern "C" {
                         }
                         break;
                     default:
-                        NuTexBmpUnsupportedDepth(info_header.bit_count, path);
+                        PCGraphicsError(info_header.bit_count, path);
                         break;
                 }
                 bitmap->width = width = info_header.width;
@@ -2510,15 +2524,15 @@ extern "C" {
     }
 
     void fun_005f9ea0(void) {
-        PCGraphicsRenderTextureAllocationError();
+        PCGraphicsError();
     }
 
     void fun_005f9eb0(void) {
-        PCGraphicsRenderTextureAllocationError();
+        PCGraphicsError();
     }
 
     void fun_005f9ec0(void) {
-        PCGraphicsRenderTextureAllocationError();
+        PCGraphicsError();
     }
 
     void PCEnqueueHierarchyShadowGroup(NUMTX *matrix, void *ellipse, i32 ellipse_count, void *cylinder, i32 cylinder_count, void *third,
@@ -2726,7 +2740,7 @@ extern "C" void PCDisplayHandlerSetZModeHook(i32 mode) {
 extern "C" {
 
     void fun_005fa630(void) {
-        PCGraphicsRenderTextureAllocationError();
+        PCGraphicsError();
     }
 
     /* Converts a byte string into glyph indices of the font. */
@@ -2879,7 +2893,7 @@ extern "C" {
 
     i32 NuQFntMapAdd(VUCHARIDX *map, i32 slot, u16 unicode, u16 index) {
         if (slot > 808 || slot < 0) {
-            NuQFntAtlasError();
+            PCGraphicsError();
         }
         map[slot].unicode = unicode;
         map[slot].index = index;
@@ -2988,7 +3002,7 @@ extern "C" {
         }
         if (bitmap->type != 5) {
             if (bitmap->type != 3) {
-                NuQFntAtlasError();
+                PCGraphicsError();
             }
         } else {
             for (c = 0; c < 256; c++) {
@@ -3123,7 +3137,7 @@ extern "C" {
         PCDeviceCreateTexture(bitmap->width, bitmap->height, bitmap->mips, 0, 0x15, 1, &texture->resource);
         texture_id = NuTexCreateNative(texture);
         if (texture_id == 0) {
-            NuQFntAtlasError();
+            PCGraphicsError();
         }
         resource = NuTextureGetDimensions(texture_id)->resource;
         if (resource->methods->lock_rect(resource, 0, &locked, NULL, 0) >= 0) {
@@ -3238,7 +3252,7 @@ extern "C" {
     /* After a D3D reset, rebinds each live frame texture's resource and clears it to opaque black. */
     /* The colour+depth copy has no PC implementation; its only call is to the shared empty function. */
     void NuPostFilterGen::copy(GRAPHICS_RENDER_TEXTURE *, GRAPHICS_RENDER_TEXTURE *, PC_FRAMEBUFFER *) {
-        NuQFntAtlasError();
+        PCGraphicsError();
     }
 
     /* Non-virtual post-filter resize members; NuPostEffectResize calls them after a device reset. */
@@ -4117,7 +4131,7 @@ extern "C" {
             rndrstream_max_used = rndrstream_used;
         }
         if (rndrstream_used > (u32)nurndr_maxstreamsize) {
-            PCGraphicsRenderTextureAllocationError();
+            PCGraphicsError();
             DebugBreak();
         }
         rndrstream_buffid = (rndrstream_buffid + 1) % 2;
@@ -4693,7 +4707,7 @@ extern "C" {
     }
 
     i32 fun_005fe560(void) {
-        PCGraphicsRenderTextureAllocationError();
+        PCGraphicsError();
         return 0;
     }
 
@@ -4713,7 +4727,7 @@ extern "C" {
         DWA_WEIGHT_BLOCK *result;
         rndr_blend_shape_deformer_wt_cnt -= clear_bytes;
         if (rndr_blend_shape_deformer_wt_cnt < 0) {
-            PCClipScreenUnsupported();
+            PCGraphicsError();
             return NULL;
         }
         result = &DwaWeightPool[rndr_blend_shape_deformer_wt_cnt];
@@ -4726,7 +4740,7 @@ extern "C" {
     DWA_WEIGHT_BLOCK **NuRndrCreateBlendShapeDWAPointers(i32 count) {
         rndr_blend_shape_deformer_wt_ptrs_cnt -= count;
         if (rndr_blend_shape_deformer_wt_cnt < 0) {
-            PCClipScreenUnsupported();
+            PCGraphicsError();
             return NULL;
         }
         return &DwaPointerPool[rndr_blend_shape_deformer_wt_ptrs_cnt];
@@ -4838,7 +4852,7 @@ extern "C" {
 
     i32 fun_005fe8b0(void *owner, i32 value) {
         if (dat_02854cf0 != NULL) {
-            PCGraphicsRenderTextureAllocationError();
+            PCGraphicsError();
         }
         dat_02854cf0 = owner;
         dat_0280d824 = dat_0097fc60;
@@ -4855,7 +4869,7 @@ extern "C" {
 
     i32 fun_005fe910(void *owner, i32 value, void *items, void *packets) {
         if (dat_02854cf0 != NULL) {
-            PCGraphicsRenderTextureAllocationError();
+            PCGraphicsError();
         }
         dat_02854cf0 = owner;
         dat_02854cf4 = value;
@@ -4864,7 +4878,7 @@ extern "C" {
         dat_0097fa5c = items;
         dat_0097c1c0 = NULL;
         dat_0097c1c8 = NULL;
-        PCGraphicsRenderTextureAllocationError();
+        PCGraphicsError();
         dat_02854bcc = packets;
         dat_02849100 = packets;
         return 1;
@@ -4872,7 +4886,7 @@ extern "C" {
 
     /* Direct object rendering is not supported on PC: it is reported and nothing is drawn. */
     i32 NuRndrGobj(void *object, NUMTX *matrix) {
-        PCClipScreenUnsupported();
+        PCGraphicsError();
         return 0;
     }
 
@@ -4993,12 +5007,12 @@ extern "C" {
     }
 
     i32 fun_005fec90(void) {
-        PCGraphicsRenderTextureAllocationError();
+        PCGraphicsError();
         return 0;
     }
 
     void fun_005feca0(void) {
-        PCGraphicsRenderTextureAllocationError();
+        PCGraphicsError();
     }
 
     /* The debug 3D line batch is not drawn on PC. */
@@ -5006,11 +5020,11 @@ extern "C" {
     }
 
     void fun_005fecc0(void) {
-        PCGraphicsRenderTextureAllocationError();
+        PCGraphicsError();
     }
 
     void fun_005fecd0(void) {
-        PCGraphicsRenderTextureAllocationError();
+        PCGraphicsError();
     }
 
     i32 NuHGobjRndrMtxSimple(NUHGOBJ_EVAL *eval, NUMTX *world, i32 count, i16 *indices, NUMTX *matrices) {
@@ -5086,7 +5100,7 @@ extern "C" {
     }
 
     void fun_005fef00(void) {
-        PCGraphicsRenderTextureAllocationError();
+        PCGraphicsError();
     }
 
     void fun_005fef10(void) {
@@ -5502,7 +5516,7 @@ extern "C" {
         }
         if (NuDebrisUseSystemMemory != 0) {
             if (NuDebrisCurrentBufferIndex + 1 >= 8) {
-                PCClipScreenUnsupported();
+                PCGraphicsError();
                 return 0;
             }
             NuDebrisCurrentBufferIndex = (NuDebrisCurrentBufferIndex + 1) & 7;
@@ -6878,7 +6892,7 @@ extern "C" {
         PC_GOBJ_REGISTRY_CHILD *next = child->next;
         memcpy(child, source, 0x1c);
         child->next = next;
-        PCGraphicsRenderTextureAllocationError();
+        PCGraphicsError();
         return child;
     }
 
@@ -6909,7 +6923,7 @@ extern "C" {
     }
 
     void fun_00602e80(void) {
-        PCGraphicsRenderTextureAllocationError();
+        PCGraphicsError();
     }
 
     void fun_00602e90(void) {
@@ -6976,7 +6990,7 @@ extern "C" {
             case 0:
                 break;
             default:
-                PCGraphicsRenderTextureAllocationError();
+                PCGraphicsError();
                 break;
         }
         return 0;
@@ -7339,7 +7353,7 @@ extern "C" {
     /* The PC backend has no special-transform work: the leaf forwards to the shared empty
      * diagnostic. */
     void DisplayListUpdateSpecialTransformPS(nuhspecial_s *special, NUMTX *matrix) {
-        DisplayListSpecialTransformNoOp(special, matrix);
+        PCGraphicsError(special, matrix);
     }
 
     void NuDisplayListVertexGroups(void *arg) {
@@ -7371,7 +7385,7 @@ extern "C" {
                 CurrentItemTable = PCDisplayShadowItemHandlers;
                 break;
             default:
-                PCGraphicsRenderTextureAllocationError();
+                PCGraphicsError();
                 break;
         }
     }
@@ -7488,7 +7502,7 @@ extern "C" {
             NuCameraStackTop->camera_id = (i16)render_state.camera_id;
             NuCameraStackTop++;
         } else {
-            PCGraphicsRenderTextureAllocationError();
+            PCGraphicsError();
         }
     }
 
@@ -7500,7 +7514,7 @@ extern "C" {
                 render_state.camera_id = NuCameraStackTop->camera_id;
             }
         } else {
-            PCGraphicsRenderTextureAllocationError();
+            PCGraphicsError();
         }
     }
 
@@ -7671,7 +7685,7 @@ extern "C" {
             return 1;
         }
         if (clip_screen != 0) {
-            PCClipScreenUnsupported();
+            PCGraphicsError();
             for (;;) {
             }
         }
@@ -7950,7 +7964,7 @@ extern "C" {
             case 1:
                 break;
             default:
-                PCGraphicsRenderTextureAllocationError();
+                PCGraphicsError();
                 return NULL;
         }
         PCGraphicsInitRenderTexture(texture, width, height, levels, usage, 0, format);
@@ -8033,7 +8047,7 @@ extern "C" {
                 PcFramebufferActive[index] = 1;
                 PC_FRAMEBUFFER *frame = &PcFramebufferPool[index];
                 if (frame == NULL) {
-                    PCGraphicsRenderTextureAllocationError();
+                    PCGraphicsError();
                     return NULL;
                 }
                 for (index = 0; index != 5; ++index) {
@@ -8044,7 +8058,7 @@ extern "C" {
                 return frame;
             }
         }
-        PCGraphicsRenderTextureAllocationError();
+        PCGraphicsError();
         return NULL;
     }
 
@@ -8468,7 +8482,7 @@ extern "C" {
         NUMTX identity;
         i32 morph_count;
         if (source->record_count > PcGeometryMatrixCapacity || PcGeometryTransforms == NULL) {
-            PCClipScreenUnsupported();
+            PCGraphicsError();
             return 0;
         }
         PcGeometrySetIdentity(&identity);
@@ -9100,7 +9114,7 @@ extern "C" void NuDisplayListMaterial(void *arg) {
                 PCDeviceSetPixelShader(NULL);
             }
         } else {
-            PCGraphicsRenderTextureAllocationError();
+            PCGraphicsError();
             NuShaderManagerBindShader(NULL);
         }
     } else if (shader != NULL) {
@@ -9761,7 +9775,7 @@ extern "C" {
             if (child->locked_vertices == NULL) {
                 PCDeviceLockVertexBuffer(0, 0, &child->locked_vertices, 0, child->vertex_buffer);
                 if (child->locked_vertices == NULL) {
-                    PCGraphicsRenderTextureAllocationError();
+                    PCGraphicsError();
                 }
             }
             memcpy(child->locked_vertices, child->owned_buffer, fun_00602f50(child->vertex_type) * child->vertex_count);
@@ -9894,7 +9908,7 @@ extern "C" void PCGraphicsCopyFramebufferTex2D(i32 attachment, GRAPHICS_RENDER_T
         PCDeviceBackend.CopySurfaceTarget(&target, resize ? 2 : 1, 0);
     } else {
         /* An empty operation; no argument is read. */
-        PCGraphicsRenderTextureAllocationError();
+        PCGraphicsError();
     }
 }
 

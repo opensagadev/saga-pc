@@ -8387,11 +8387,7 @@ address,symbol,size,ctype
 0x5f7460,_fun_005f7460,3,
 0x5f7470,_fun_005f7470,3,
 0x5f7480,_fun_005f7480,14,
-0x005f7490,_DisplayListSpecialTransformNoOp,1,"void __cdecl (nuhspecial_s *, NUMTX *)"
-0x005f7490,_PCClipScreenUnsupported,1,void __cdecl (void)
-0x5f7490,_PCGraphicsRenderTextureAllocationError,1,void __cdecl(void)
-0x5f7490,_NuTexBmpUnsupportedDepth,1,"void __cdecl (i32, const char *)"
-0x5f7490,_NuQFntAtlasError,1,void __cdecl (void)
+0x005f7490,_PCGraphicsError,1,void __cdecl (...)
 0x5f74a0,_NuPtlDmaSlotsExhausted,1,void __cdecl(void)
 0x5f74b0,_Nu3dPlatformIncludesNuError,1,
 0x5f74c0,?Nu3dPcIncludesVuVecMake@@YA?AUVuVec@@MMMM@Z,28,

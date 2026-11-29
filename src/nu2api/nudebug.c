@@ -18,24 +18,6 @@ void PCAnimationLoadFailureNoOp(char *path) {
 void PCCharacterSystemExistingNoOp() {
 }
 
-void NuPtlDmaSlotsExhausted(void) {
-}
-
-void PCClipScreenUnsupported(void) {
-}
-
-void NuQFntAtlasError(void) {
-}
-
-void PCGraphicsRenderTextureAllocationError(void) {
-}
-
-void NuTexBmpUnsupportedDepth(i32 bit_count, const char *path) {
-}
-
-void DisplayListSpecialTransformNoOp(nuhspecial_s *special, NUMTX *matrix) {
-}
-
 void CutSceneLoadDiagnostic(void *unused, ...) {
 }
 
