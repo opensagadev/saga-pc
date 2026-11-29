@@ -2607,3 +2607,11 @@ void *instNuGCutSceneCleanUp(void) {
     }
     return cursor.void_ptr;
 }
+
+/* The cutscene stream report. Its print is compiled out of the shipped build; what is left stores through a pointer to its own local,
+ * which emits nothing but keeps every call. */
+void CutSceneStreamDiagnostic(char *format, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}

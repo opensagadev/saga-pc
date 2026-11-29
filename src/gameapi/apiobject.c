@@ -2925,3 +2925,9 @@ void PCCharacterModelDiagnosticNoOp(const char *format, ...) {
     i32 *out = &length;
     *out = 0;
 }
+
+void PCCharacterSystemExistingNoOp(const char *format, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}

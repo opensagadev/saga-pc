@@ -15,16 +15,10 @@
 void PCAnimationLoadFailureNoOp(char *path) {
 }
 
-void PCCharacterSystemExistingNoOp() {
-}
-
 void CutSceneLoadDiagnostic(void *unused, ...) {
 }
 
 void CutSceneConfigMissing(char *unused) {
-}
-
-void CutSceneStreamDiagnostic(char *unused) {
 }
 
 void NuFileRetry(void) {
@@ -38,13 +32,7 @@ void NuRDPIVariableError(char *name) {
 void NuDatFileMissing(char *filepath) {
 }
 
-void NuAllocBadPointer(void) {
-}
-
 void fun_004eedb0(void) {
-}
-
-void NuAllocReport(const void *message, ...) {
 }
 
 /* Two uncalled copies of the SDK's NuFabs (nufloat.h). */
