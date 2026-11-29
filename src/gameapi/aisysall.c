@@ -2718,8 +2718,7 @@ void AIScriptClearInterrupt(AISCRIPTPROCESS *processor, char *state_name) {
     }
 }
 
-// noinline: the original calls AISysBufferAlloc out of line from pathEditorCreateData; VC8 would inline it there.
-__declspec(noinline) void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, u32 size) {
+void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, u32 size) {
     void *result = NULL;
 
     if (cursor != NULL && end != NULL) {
@@ -8728,9 +8727,7 @@ static void pathEditor_DestroySharedNode(EDAISHAREDPATHNODE_s *shared) {
     NuLinkedListAppend(&aieditor->free_shared_nodes, &shared->link);
 }
 
-// noinline: the original calls pathEditor_ReleaseSharedNode out of line from pathEditor_cbSetShareNode; VC8 would
-// inline it there.
-static __declspec(noinline) void pathEditor_ReleaseSharedNode(EDAIPATHNODE_s *node) {
+static void pathEditor_ReleaseSharedNode(EDAIPATHNODE_s *node) {
     if (node != NULL && node->shared_node != NULL) {
         --node->shared_node->reference_count;
         if (node->shared_node->reference_count < 2) {
@@ -8740,9 +8737,7 @@ static __declspec(noinline) void pathEditor_ReleaseSharedNode(EDAIPATHNODE_s *no
     }
 }
 
-// noinline: the original calls pathEditor_SetSharedNode out of line from pathEditor_cbSetShareNode; VC8 would inline it
-// there.
-static __declspec(noinline) void pathEditor_SetSharedNode(EDAIPATHNODE_s *node, EDAISHAREDPATHNODE_s *shared) {
+static void pathEditor_SetSharedNode(EDAIPATHNODE_s *node, EDAISHAREDPATHNODE_s *shared) {
     if (shared == NULL || node == NULL) {
         return;
     }

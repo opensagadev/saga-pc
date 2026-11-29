@@ -1202,10 +1202,7 @@ extern "C" {
     void fun_005f81e0(void) {
     }
 
-    // noinline: the original calls PCGraphicsInitRenderTexture out of line from PCGraphicsCreatePostEffectTextures; VC8
-    // would inline it there.
-    __declspec(noinline) void PCGraphicsInitRenderTexture(GRAPHICS_RENDER_TEXTURE *texture, i32 width, i32 height, i32 levels, i32 usage,
-                                                          i32 pool, i32 format) {
+    void PCGraphicsInitRenderTexture(GRAPHICS_RENDER_TEXTURE *texture, i32 width, i32 height, i32 levels, i32 usage, i32 pool, i32 format) {
         u32 d3d_usage;
         i32 memory_delta;
         f32 multiplier;

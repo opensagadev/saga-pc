@@ -2115,8 +2115,7 @@ void Text3DStringEncodeFont(u8 *source, u16 *destination, VUFNT *font) {
 VUFNT *QFont2D = 0;
 VUFNT *SmartTextFont = 0;
 
-// noinline: the original calls Text3DStringEncode out of line from IntroText_Draw; VC8 would inline it there.
-__declspec(noinline) void Text3DStringEncode(char *source, u16 *destination) {
+void Text3DStringEncode(char *source, u16 *destination) {
     Text3DStringEncodeFont((u8 *)source, destination, SmartTextFont != NULL ? SmartTextFont : QFont2D);
 }
 
@@ -3056,8 +3055,7 @@ void UnloadGameFont(i32 unused) {
     NuQFntDestroy(QFont2D);
 }
 
-// noinline: the original calls SetQFont2D out of line from IntroText_Draw; VC8 would inline it there.
-__declspec(noinline) void SetQFont2D(void) {
+void SetQFont2D(void) {
     NuQFntSetCoordinateSystem(NUQFNT_CS_640X224);
     NuQFntSet(QFont2D);
     NuQFntSetSpaceWidth(QFont2D, 12.0f);

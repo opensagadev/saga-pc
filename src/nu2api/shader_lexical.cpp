@@ -139,9 +139,7 @@ char *ShaderLexicalSlice::HeapCopy() {
     return result;
 }
 
-// noinline: the original calls ArenaCopy out of line from ShaderCompilerParser::ParseExpression; VC8 would inline it
-// there.
-__declspec(noinline) char *ShaderLexicalSlice::ArenaCopy(VirtualStackAllocator *arena) {
+char *ShaderLexicalSlice::ArenaCopy(VirtualStackAllocator *arena) {
     char *result = reinterpret_cast<char *>(arena->cursor);
     arena->cursor += length + 1;
     memcpy(result, begin, length);
@@ -276,9 +274,7 @@ ShaderConditionNode::ShaderConditionNode(const char *token, ShaderConditionNode 
     : left(left), right(right), token(token) {
 }
 
-// noinline: the original calls AppendOperand out of line from ShaderCompilerParser::ParseExpression; VC8 would inline
-// it there.
-__declspec(noinline) ShaderConditionNode *ShaderConditionNode::AppendOperand(ShaderConditionNode *operand) {
+ShaderConditionNode *ShaderConditionNode::AppendOperand(ShaderConditionNode *operand) {
     if (left != NULL) {
         if (right != NULL) {
             return NULL;

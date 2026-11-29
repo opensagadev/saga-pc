@@ -2859,8 +2859,7 @@ extern "C" {
         }
     }
 
-    // MATCH-EXCEPTION: noinline; the original calls this out of line from UpdateParts.
-    __declspec(noinline) void DebrisEmitterPos(i32 handle, f32 x, f32 y, f32 z) {
+    void DebrisEmitterPos(i32 handle, f32 x, f32 y, f32 z) {
         if (handle != -1) {
             debkeydata[handle].position.x = x;
             debkeydata[handle].position.y = y;
@@ -2898,8 +2897,7 @@ extern "C" {
         }
     }
 
-    // MATCH-EXCEPTION: noinline; the original calls this out of line from UpdateParts.
-    __declspec(noinline) void DebrisOrientationMtx(i32 handle, NUMTX *source) {
+    void DebrisOrientationMtx(i32 handle, NUMTX *source) {
         if (handle != -1) {
             debkeydata[handle].effect_orientation = *source;
             debkeydata[handle].effect_orientation.m30 = 0.0f;
@@ -20607,9 +20605,8 @@ extern "C" {
         return scaled;
     }
 
-    // MATCH-EXCEPTION: noinline; the original calls this out of line from UpdateParts.
-    __declspec(noinline) i32 AddScaledVariableShotDebrisEffect1(i32 effect, NUVEC *position, i32 count, f32 time, i16 z_rotation,
-                                                                i16 y_rotation, NUMTX *orientation, f32 scale) {
+    i32 AddScaledVariableShotDebrisEffect1(i32 effect, NUVEC *position, i32 count, f32 time, i16 z_rotation, i16 y_rotation,
+                                           NUMTX *orientation, f32 scale) {
         i32 scaled = CreateScaledEffect(effect, scale);
         if (scaled != -1) {
             AddVariableShotDebrisEffectTimed1(scaled, position, count, time, z_rotation, y_rotation, orientation);

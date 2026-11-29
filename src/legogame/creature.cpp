@@ -570,8 +570,7 @@ void SetGameObjectCharacterData(GAMEOBJECT *object) {
     ScaleGameObject(object);
 }
 
-// noinline: the original calls InitCreatureModelFlags out of line from InitCreature; VC8 would inline it there.
-static __declspec(noinline) void InitCreatureModelFlags(GAMEOBJECT *object) {
+static void InitCreatureModelFlags(GAMEOBJECT *object) {
     if ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_GHOST) != 0) {
         object->flags_1f8 |= 0x20000;
     } else {

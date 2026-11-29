@@ -6656,9 +6656,7 @@ extern "C" {
         return NULL;
     }
 
-    // noinline: the original calls cbInteractMenuKeySelect out of line from eduiMenuProcessInput; VC8 would inline it
-    // there.
-    __declspec(noinline) void cbInteractMenuKeySelect(eduimenu_s *menu) {
+    void cbInteractMenuKeySelect(eduimenu_s *menu) {
         u32 modifiers;
         char text[2];
         i32 key = NuKeyGet(&modifiers);

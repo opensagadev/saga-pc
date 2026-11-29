@@ -807,17 +807,13 @@ extern "C" {
     void PCThreadCriticalSectionDeleteNoOp(i32 index) {
     }
 
-    // noinline: the original calls NuThreadCriticalSectionBegin out of line from
-    // PCDisplayListCriticalSectionEnter; VC8 would inline it there.
-    __declspec(noinline) void NuThreadCriticalSectionBegin(i32 section_index) {
+    void NuThreadCriticalSectionBegin(i32 section_index) {
         if (section_index >= 1 && section_index <= 12) {
             EnterCriticalSection(&PCThreadCriticalSections[section_index - 1]);
         }
     }
 
-    // noinline: the original calls NuThreadCriticalSectionEnd out of line from
-    // PCDisplayListCriticalSectionLeave; VC8 would inline it there.
-    __declspec(noinline) void NuThreadCriticalSectionEnd(i32 section_index) {
+    void NuThreadCriticalSectionEnd(i32 section_index) {
         if (section_index >= 1 && section_index <= 12) {
             LeaveCriticalSection(&PCThreadCriticalSections[section_index - 1]);
         }

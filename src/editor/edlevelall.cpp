@@ -5081,7 +5081,7 @@ void SplineKnotList::Clear() {
 }
 
 /* Kept out of line: KnotHelper::CreateObject calls it. */
-__declspec(noinline) void SplineKnotList::InsertAfter(SplineKnot *knot, SplineKnot *after) {
+void SplineKnotList::InsertAfter(SplineKnot *knot, SplineKnot *after) {
     if (after != NULL) {
         knot->previous = after;
         knot->next = after->next;

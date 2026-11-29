@@ -923,9 +923,7 @@ static void Nu3dIncludesMtxFlipZ(NUMTX *matrix) {
 
 extern "C" {
 
-    // noinline: the original calls VisibilityAbsoluteFour out of line from NuCameraBuildClipPlanes; VC8 would inline
-    // it there.
-    static __declspec(noinline) void VisibilityAbsoluteFour(NUVEC4 *destination, NUVEC4 *source) {
+    static void VisibilityAbsoluteFour(NUVEC4 *destination, NUVEC4 *source) {
         NU_FABS_STORE(destination->x, source->x);
         NU_FABS_STORE(destination->y, source->y);
         NU_FABS_STORE(destination->z, source->z);
@@ -1038,9 +1036,7 @@ static f32 Nu3dIncludesVuVecDot(const VuVec &a, const VuVec &b) {
 extern "C" {
 
     /* Shared private helper (source in EAX, destination in ECX): component-wise |v|. */
-    // noinline: the original calls NuVec4AbsPrivate out of line from NuDisplayListUpdateSpecial; VC8 would inline it
-    // there.
-    static __declspec(noinline) void NuVec4AbsPrivate(NUVEC4 *out, const NUVEC4 *in) {
+    static void NuVec4AbsPrivate(NUVEC4 *out, const NUVEC4 *in) {
         f32 value;
         u32 bits;
         value = in->x;
@@ -1068,9 +1064,7 @@ static void Nu3dIncludesVecMax(NUVEC *result, const NUVEC *a, const NUVEC *b) {
 
 extern "C" {
 
-    // noinline: the original calls NuAnimMtxCopyPrivate out of line from NuAnimBuffEvaluate_3; VC8 would inline it
-    // there.
-    static __declspec(noinline) void NuAnimMtxCopyPrivate(NUMTX *destination, const NUMTX *source) {
+    static void NuAnimMtxCopyPrivate(NUMTX *destination, const NUMTX *source) {
         destination->m00 = source->m00;
         destination->m01 = source->m01;
         destination->m02 = source->m02;
@@ -1126,9 +1120,7 @@ extern "C" {
     void fun_005c1f60(void) {
     }
 
-    // noinline: the original calls NuRndrPrimSetColourPrivate out of line from NuQFntPrintCharW; VC8 would inline it
-    // there.
-    static __declspec(noinline) void NuRndrPrimSetColourPrivate(i32 colour) {
+    static void NuRndrPrimSetColourPrivate(i32 colour) {
         i32 converted;
         if (NuPrimNeedsOverbrightening != 0) {
             converted = ((colour & 0xff) << 16) + ((colour >> 16) & 0xff) + (colour & 0xff00) + (colour & 0xff000000);
@@ -16506,9 +16498,7 @@ extern "C" {
         g_overrideList = NuLstCreateBuff(count, sizeof(PC_MATERIAL_VARIANT_RECORD), buffer, *end, 0x10);
     }
 
-    // noinline: the original calls NuMtlLookupVariantPC out of line from NuMtlRegisterForOverride; VC8 would inline it
-    // there.
-    static __declspec(noinline) NUMTL *NuMtlLookupVariantPC(NUMTL *original, u32 descriptor) {
+    static NUMTL *NuMtlLookupVariantPC(NUMTL *original, u32 descriptor) {
         NULNKHDR *node;
         for (node = NuLstGetNext(g_overrideList, NULL); node != NULL; node = NuLstGetNext(g_overrideList, node)) {
             PC_MATERIAL_VARIANT_RECORD *entry = ((PC_MATERIAL_VARIANT_RECORD *)(node));

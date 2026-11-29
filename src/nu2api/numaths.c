@@ -120,8 +120,7 @@ void NuMtxScaleVU0(NUMTX *matrix, NUVEC *scale) {
     NuMtxScale(matrix, scale);
 }
 
-// noinline: the original calls NuMtxMulArrayVU0 out of line from NuHGobjRndrMtxDwa; VC8 would inline it there.
-__declspec(noinline) void NuMtxMulArrayVU0(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
+void NuMtxMulArrayVU0(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
     while (count-- != 0) {
         D3DXMatrixMultiply(((D3DXMATRIX *)(out)), ((D3DXMATRIX *)(left)), ((D3DXMATRIX *)(right)));
         ++out;
