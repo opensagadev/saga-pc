@@ -10,8 +10,6 @@ extern "C" {
     void AddShoveObject(nuhspecial_s *, i16);
     void ShoveObjectSysReset(void);
     void ShoveSystemCheckGameObject(GAMEOBJECT *);
-    extern f32 ShoveMaximumSpeed;
-    extern f32 ShoveMaximumPenetration;
 #ifdef __cplusplus
 }
 #endif

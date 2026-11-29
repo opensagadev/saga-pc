@@ -22,9 +22,9 @@
 
 static f32 HairMovementFallAngle = -1.8325958f;
 static f32 HairMovementFallRate = 2.0f;
-f32 HeadMovementThreshold = 0.0017453294f;
-f32 CloakMovementRecoverRate = 2.0f;
-f32 CloakMovementFallRate = 2.0f;
+static f32 HeadMovementThreshold = 0.0017453294f;
+static f32 CloakMovementRecoverRate = 2.0f;
+static f32 CloakMovementFallRate = 2.0f;
 static f32 HairMovementRecoverRate = 2.0f;
 
 void AddFootSteps(GAMEOBJECT *object) {
@@ -538,7 +538,7 @@ void CloakMovement(GAMEOBJECT *object) {
     object->joint_override_count++;
 }
 
-f32 HairMovementRestAngle = 0.0f;
+static f32 HairMovementRestAngle = 0.0f;
 
 void HairMovement(GAMEOBJECT *object) {
     f32 phase;
