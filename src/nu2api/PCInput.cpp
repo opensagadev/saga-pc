@@ -4329,7 +4329,11 @@ void PcInput_EnableKeyboards(const i16 *keys, i32 count) {
         }
     }
     if (!recognized) {
-        state->records[state->fallback_action != 0 ? 11 : 10].active = 1;
+        i32 key = 10;
+        if (state->fallback_action != 0) {
+            key = 11;
+        }
+        state->records[key].active = 1;
     }
 }
 
