@@ -156,7 +156,7 @@ i32 gExplodeInitialised = 1;
 static i32 FramePadDirectMapping = 0;
 static i32 FramePadActivated = 0;
 
-i32 num_extensions = 0;
+static i32 num_extensions = 0;
 static i32 ImplodePendingCopy = 0;
 i64 unpack_file_pos = 0;
 i32 file_criticalsection = 0;
