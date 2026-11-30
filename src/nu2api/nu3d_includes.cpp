@@ -17786,31 +17786,21 @@ extern "C" i32 PCFrustumClipSetTestBoxes(PCFrustumClipSet *clip_set, const NUVEC
     return clip_set->TestBoxes(minimum, maximum);
 }
 
+static inline void PostShadowSetPoint(NUVEC4 *out, f32 x, f32 y, f32 z) {
+    out->x = x;
+    out->y = y;
+    out->z = z;
+    out->w = 1.0f;
+}
+
 void PC_SPECIAL_SHADOW_LIGHT::SetupCustomCameraFrustum(NUCAMERA *camera, const f32 *splits, i32 split_count) {
     f32 aspect = 1.0f / camera->aspect;
     f32 fov = ((f64)camera->fov * 180.0) / 3.1415927410125732;
     NuMtxSetPerspectiveD3D(&PostShadowProjection, fov, aspect, camera->near_clip, camera->far_clip);
     NuMtxInv(&PostShadowView, &camera->mtx);
-    // MATCH-EXCEPTION: the original reads each row into temporaries before storing, as an inlined
-    // vec4 setter would (it also keeps that setter's redundant w stores, which a helper here
-    // would reproduce but only with an out-of-line copy the original does not have).
-    {
-        f32 x = camera->mtx.m30;
-        f32 y = camera->mtx.m31;
-        f32 z = camera->mtx.m32;
-        eye_position.x = x;
-        eye_position.y = y;
-        eye_position.z = z;
-        eye_position.w = 1.0f;
-    }
-    {
-        f32 x = camera->mtx.m20;
-        f32 y = camera->mtx.m21;
-        f32 z = camera->mtx.m22;
-        camera_forward.x = x;
-        camera_forward.y = y;
-        camera_forward.z = z;
-    }
+    PostShadowSetPoint(&eye_position, camera->mtx.m30, camera->mtx.m31, camera->mtx.m32);
+    eye_position.w = 1.0f;
+    PostShadowSetPoint(&camera_forward, camera->mtx.m20, camera->mtx.m21, camera->mtx.m22);
     i32 set_count = split_count - 1;
     active_render_set_count = set_count;
     camera_forward.w = 0.0f;
