@@ -588,21 +588,21 @@ void FogHelper::Render(void *object, i32 selected) {
     }
 }
 
-/* A new fog zone in the first free slot of the current set. */
-void *FogHelper::CreateObject(void *, i32, i32) {
-    RTL_FOG_MIGRATION *fog;
-    i32 i;
-    /* fogAlloc, inlined here in the single C++ rtl unit. */
+/* Same as fogAlloc in rtl.c; this unit has its own copy so it can be inlined. */
+static RTL_FOG_MIGRATION *RtlHelperFogAlloc() {
     if (curr_set != NULL) {
-        for (i = 0; i < 32; i++) {
+        for (i32 i = 0; i < 32; i++) {
             if (curr_set->fog[i].type == 0) {
-                goto found;
+                return &curr_set->fog[i];
             }
         }
     }
     return NULL;
-found:
-    fog = &curr_set->fog[i];
+}
+
+/* A new fog zone in the first free slot of the current set. */
+void *FogHelper::CreateObject(void *, i32, i32) {
+    RTL_FOG_MIGRATION *fog = RtlHelperFogAlloc();
     if (fog != NULL) {
         fog->type = 1;
         fog->position = APIObjectZeroMomentumPC;

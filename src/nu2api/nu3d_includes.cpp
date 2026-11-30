@@ -11854,17 +11854,19 @@ extern "C" {
 
     static NUPORTAL_FRUSTUM *allocateFrustrum(i32 plane_count) {
         NUPORTAL_FRUSTUM *frustum = (NUPORTAL_FRUSTUM *)fstack_top.void_ptr;
-        u32 planes_address = ((fstack_top.addr + 15) & ~15U) + sizeof(*frustum);
-        if (planes_address >= fstack_limit.addr) {
+        u32 limit = fstack_limit.addr;
+        u32 top = ((fstack_top.addr + 15) & ~15U) + sizeof(*frustum);
+        if (top >= limit) {
             AnimationDiagnosticNoOp();
         }
-        frustum->planes = (NUPLANE *)planes_address;
-        fstack_top.addr = planes_address + plane_count * sizeof(NUPLANE);
-        if (fstack_top.addr >= fstack_limit.addr) {
+        frustum->planes = (NUPLANE *)top;
+        top += plane_count * sizeof(NUPLANE);
+        fstack_top.addr = top;
+        if (top >= limit) {
             AnimationDiagnosticNoOp();
         }
-        frustum->plane_count = plane_count;
         i32 *count = NuPortalFrustumCount;
+        frustum->plane_count = plane_count;
         NuPortalFrusta[*count] = frustum;
         ++*count;
         if (*count >= 16) {
@@ -14635,11 +14637,17 @@ extern "C" {
 extern "C" void NuDisplayListFlagScenes(void) {
     i32 i;
     NuThreadCriticalSectionBegin(nudlist_field_fc4);
-    for (i = 0; i < nudlist_field_9d8; ++i) {
-        NUDISPLAY_LIST *scene = PCDisplayScenes[i];
-        if ((scene->render_flags & 6) != 0) {
-            scene->render_flags |= NUDISPLAY_RENDER_MARKED;
-        }
+    i = 0;
+    if (nudlist_field_9d8 > 0) {
+        NUDISPLAY_LIST **scenes = PCDisplayScenes;
+        do {
+            NUDISPLAY_LIST *scene = *scenes;
+            if ((scene->render_flags & 6) != 0) {
+                scene->render_flags |= NUDISPLAY_RENDER_MARKED;
+            }
+            ++i;
+            ++scenes;
+        } while (i < nudlist_field_9d8);
     }
     if ((PCDynamicDisplayScene.render_flags & NUDISPLAY_RENDER_MATERIAL_ADDED) != 0) {
         PCDynamicDisplayScene.render_flags |= NUDISPLAY_RENDER_MARKED;
