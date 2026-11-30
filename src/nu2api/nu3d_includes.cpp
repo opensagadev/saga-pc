@@ -16169,12 +16169,11 @@ extern "C" void NuRndrArenaAddEllipsoidVolume(NUVEC *axes, PC_HG_SHADOW_PACKET *
 
 extern "C" void NuRndrArenaAddEdgeVolumes(PC_HG_SHADOW_PACKET *packet, PC_SHADOW_EDGE *groups, PC_SHADOW_EDGE *points, NUVEC *offset) {
     f32 buffer[256];
-    NUVEC4 *v = (NUVEC4 *)(((u32)buffer + 15) & ~15u);
-    NUMTX *matrix;
+    NUMTX *matrix = (NUMTX *)(((u32)buffer + 15) & ~15u);
+    NUVEC4 *v;
     i32 group_count;
-    matrix = (NUMTX *)v;
-    v += 4;
     *matrix = packet->matrix;
+    v = matrix[1].rows;
     for (group_count = points->count; group_count > 0; group_count--) {
         v[0].xyz = groups->v;
         v[0].w = 1.0f;
