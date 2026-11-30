@@ -6,7 +6,7 @@ whatever the table contains. `tools/datadiff.py` compares the data itself.
 
 ## Method
 
-```
+```sh
 python3 tools/datadiff.py                     # ranked report (about 80 s)
 python3 tools/datadiff.py --symbol MenuInfo --slots
 python3 tools/datadiff.py --json report.json
@@ -97,47 +97,24 @@ changing code; each was moved and its proof failed:
 | `debris_box_corners` | nu2api/nuparticle_state.c | NuRndrSetDebBox compiles differently |
 | `id_GRABCONTROL`, `id_GRABR2CONTROL` | legogame/game_obj.c | Tag_UpdateHint compiles differently with either one in its unit |
 
-They belong to the tuning pass at the end of the cleanup (docs/fragile-flips.md).
+They belong to the tuning of the fragile functions ([fragile-flips.md](fragile-flips.md)).
 
 ### What `matching.json` covers
 
 `tools/match.py` compares each mapped data symbol with a known size as one
 blob after relocation and records only `exact` or `different`. It does not
-say why: of its 2,610 `different` data rows, 2,568 differ only by alignment
-padding in the extent. It does not compare the 9,333 rows without a size (33
-of them have a definition), and it compares a C tentative definition as zero
+say why; most `different` rows differ only by alignment padding in the
+extent. It does not compare rows without a size, and it compares a C tentative definition as zero
 bytes. Two names mapped to one address hide a value difference completely:
 `__real@3fb999999999999a` (0.1) and `__real@3fb99999a0000000` (0.1f widened)
 shared one address, so five of the seven functions that used the wrong
 constant were reported exact.
 
-## Current numbers
-
-27,759 mapped data symbols, 17,263 with a definition (21,778 object
-comparisons): 19,209 identical, 2,568 padding only, 1 real difference.
-No unresolved references, no unmapped initialised definitions.
-
-Fixed in this pass:
-
-| symbol | file | class | effect |
-|---|---|---|---|
-| `GameMenuInfo` | src/data.cpp | a | 8 PC menus had no callbacks (Bounty Hunter Missions, end screens, credits, minikits) |
-| `MenuInfo` 1007, 1019, 1021 | src/data.cpp | a | save/card menus: Formatting update, CardWarning enter/exit, HeaderSave enter |
-| `PS2_VCNTR_X`, `PS2_VCNTR_Y` | src/data.cpp | f | screen centre starts at 320, 240 instead of 0 |
-| `NuPrimCurrentPrimitiveType` | src/data.cpp | f | starts at 10000 (no primitive) instead of 0 |
-| `nudlist_frame_active` | src/data.cpp | f | starts at 2 instead of 0 |
-| `__real@3fb999999999999a`, `__real@bfb999999999999a` | editor, gizbuildit, rtlhelper | d | 0.1 constants are 0.1f in retail (build-it piece bob, editor nudges, duplicate and smoothing thresholds) |
-| `??_R2AINet@@8` | src/gameapi/message.cpp | c | AINet's base is private in retail (RTTI only) |
-| `??_7EdRefRTL@@6B@`, `??_7EdRefFog@@6B@` | config/symbols.csv | e | size included the next vtable's locator |
-
 ## Open items
 
-`MenuInfo` (src/data.cpp, class a): nine slots point to functions that are not
-ported, so these menus still have no draw or update step:
+When this page was last measured, one real data difference was left; every other difference was
+alignment padding. `python3 tools/datadiff.py` gives the current list. Known open:
 
-| menu | slot | retail function |
-|---|---|---|
-| 1001 | draw, update | 0x50a7f0 (empty), 0x50a910 |
-| 1007 | draw | 0x5110d0 |
-| 1019 | draw, update | 0x511e80 (empty), 0x50b270 |
-| 1024 | enter, draw, update, exit | 0x509470, 0x509480, 0x509490, 0x5094a0 (all empty) |
+- `MenuInfo` (`src/gameapi/gamemenuall.cpp`, class a): slots whose retail functions are not ported yet,
+  so those menus have no enter, draw or update step (`--symbol MenuInfo --slots` lists them).
+- The nine globals still in `src/data.cpp` (above).

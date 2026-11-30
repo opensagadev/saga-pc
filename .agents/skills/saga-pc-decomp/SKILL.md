@@ -5,17 +5,20 @@ description: Work on the saga-pc matching decompilation (MSVC 2005 PC build of L
 
 # saga-pc decompilation
 
-Read [CONTRIBUTING.md](../../../CONTRIBUTING.md) first; it covers setup, the
-workflow, the VC8 source-shape lessons and the automated search.
+Follow [AGENTS.md](../../../AGENTS.md) (rules and commit trailer) and
+[CONTRIBUTING.md](../../../CONTRIBUTING.md) (setup, workflow, CI rules). Before
+matching work read [docs/vc8-codegen.md](../../../docs/vc8-codegen.md) and
+[docs/vc8-idioms.md](../../../docs/vc8-idioms.md);
+[docs/tools.md](../../../docs/tools.md) describes every tool.
 
 - Measure before and after every change: `make -j"$(nproc)" diff FUNC=<name>`
-  for one function, `make -j"$(nproc)" match` for the report.
-- Try `python3 tools/permute.py <name>` before hand-tuning a function; spend
-  model effort only on what the search cannot fix.
+  for one function, `make proof` for the whole tree.
+- `python3 tools/matching/whyline.py <name>` shows each differing spot with the
+  source lines behind it; start there.
+- `python3 tools/matching/permute2.py <name> --minutes 3` searches source
+  mutations and writes a patch to `build/permute2/` for review only; apply a
+  result by hand and only when it is natural source.
 - Port Android bodies, then apply PC evidence: layouts, constants, ABI and
   translation-unit placement come from the PC executable.
 - Keep notes short. Git history and `matching.json` are the record; do not add
-  per-function prose journals or checkpoint documents.
-- Every commit Codex creates in this repository, including merge commits, must
-  include exactly one `Co-authored-by: Codex <267193182+codex@users.noreply.github.com>`
-  trailer. Preserve the author and any other co-author trailers.
+  per-function journals or checkpoint documents.

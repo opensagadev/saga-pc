@@ -88,14 +88,14 @@ def matching_digest():
     return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
 CHECKS = [
     ("format", ["tools/check.py", "--format"]),
-    ("budget", ["tools/budget.py", "--guard"]),
-    ("oddscan", ["tools/oddscan.py", "--check"]),
-    ("declscan", ["tools/declscan.py", "--check"]),
-    ("castscan", ["tools/castscan.py", "--check"]),
-    ("literalscan", ["tools/literalscan.py", "--check"]),
-    ("floatlit", ["tools/floatlit.py", "--check"]),
-    ("layoutcheck", ["tools/layoutcheck.py"]),
-    ("standalone", ["tools/standalone.py", "--check"]),
+    ("budget", ["tools/scan/budget.py", "--guard"]),
+    ("oddscan", ["tools/scan/oddscan.py", "--check"]),
+    ("declscan", ["tools/scan/declscan.py", "--check"]),
+    ("castscan", ["tools/scan/castscan.py", "--check"]),
+    ("literalscan", ["tools/scan/literalscan.py", "--check"]),
+    ("floatlit", ["tools/scan/floatlit.py", "--check"]),
+    ("layoutcheck", ["tools/scan/layoutcheck.py"]),
+    ("standalone", ["tools/scan/standalone.py", "--check"]),
 ]
 # The scans read sources through libclang; SAGA_CLANG_PYTHON names an interpreter whose libclang is the
 # pinned version when the default one has another.
@@ -138,7 +138,7 @@ def checks_only(args):
     """Scans and tool tests of the working tree, no build or match: run before taking the shared push lock."""
     logs = ROOT / "build/proof"
     logs.mkdir(parents=True, exist_ok=True)
-    env = dict(os.environ, PYTHONPATH=os.pathsep.join(filter(None, [str(ROOT / "tools"), str(ROOT),
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join(filter(None, [str(ROOT / "tools/tests"), str(ROOT / "tools"), str(ROOT),
                                                                  os.environ.get("PYTHONPATH")])))
     failures, total = [], time.monotonic()
     for name, command in [("check", ["tools/check.py"])] + CHECKS + ([] if args.no_tests else test_groups()):
@@ -157,12 +157,12 @@ def checks_only(args):
 
 def test_groups(count=2):
     """The tool tests in `count` groups of about equal size, run side by side."""
-    files = sorted((ROOT / "tools").glob("test_*.py"), key=lambda p: -p.stat().st_size)
+    files = sorted((ROOT / "tools/tests").glob("test_*.py"), key=lambda p: -p.stat().st_size)
     groups = [[] for _ in range(count)]
     sizes = [0] * count
     for path in files:
         i = sizes.index(min(sizes))
-        groups[i].append(path.stem)  # imported the way `discover -s tools` imports them
+        groups[i].append(path.stem)  # imported the way `discover -s tools/tests` imports them
         sizes[i] += path.stat().st_size
     return [(f"tests{i + 1}", ["-m", "unittest", *group]) for i, group in enumerate(groups) if group]
 
@@ -290,7 +290,7 @@ def main(argv=None):
             print(f"  changed {path}")
         logs = ROOT / "build/proof"
         logs.mkdir(parents=True, exist_ok=True)
-        env = dict(os.environ, PYTHONPATH=os.pathsep.join(filter(None, [str(ROOT / "tools"), str(ROOT),
+        env = dict(os.environ, PYTHONPATH=os.pathsep.join(filter(None, [str(ROOT / "tools/tests"), str(ROOT / "tools"), str(ROOT),
                                                                      os.environ.get("PYTHONPATH")])))
         # Three lanes beside the match, each running its commands one after another: the libclang scans
         # (each holds parses of the module headers, about 1 GB per worker), the other checks, and the tool tests. A lane

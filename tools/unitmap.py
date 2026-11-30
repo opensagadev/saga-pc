@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Unit table: one row per retail compiland, with measures of our sources.
 
-Names and boundaries come from config/layout-target.csv (tools/layoutscan.py,
+Names and boundaries come from config/layout-target.csv (tools/mapping/layoutscan.py,
 docs/source-layout.md); this tool only groups that table into one row per
 compiland and measures our current sources against it:
 
@@ -246,7 +246,7 @@ def read_csv(path):
 
 def placeholder(start):
     """Stable name of an undetermined compiland: area directory and start VA."""
-    from tools.layoutscan import area_of
+    from tools.mapping.layoutscan import area_of
     return f"src/{area_of(start)}/?0x{start:06x}"
 
 
@@ -260,7 +260,7 @@ def unity_review(name, low, start):
     and the first included file's first function `start`. The table rows of a
     unity begin at that function; the compiland begins at the decision, which
     is its unit-start marker when there is one."""
-    from tools.layoutscan import REVIEW
+    from tools.mapping.layoutscan import REVIEW
     stem = Path(name).stem
     hits = [(va, r) for va, r in sorted(REVIEW.items())
             if low <= va <= start and r.get("name") == stem and not r.get("join")]
@@ -423,8 +423,8 @@ def print_progress(stats, comps, verbose=False):
 # ---------------------------------------------------------------- driver
 
 def load_functions():
-    """Mapped .text functions with our files and scores (tools/layoutscan.py)."""
-    from tools.layoutscan import load_functions as load
+    """Mapped .text functions with our files and scores (tools/mapping/layoutscan.py)."""
+    from tools.mapping.layoutscan import load_functions as load
     from tools.lib import number, project
     target = project()["target"]
     start = number(target["text_va"])
@@ -488,7 +488,7 @@ def main(argv=None):
                 return 0
         print("no compiland contains", args.show)
         return 1
-    from tools.layoutscan import ANDROID_UNITS, unit_markers
+    from tools.mapping.layoutscan import ANDROID_UNITS, unit_markers
     markers, from_exe = unit_markers(functions, read_csv(ANDROID_UNITS))
     rows = [measure(c, markers) for c in comps]
     with open(args.csv, "w", newline="") as stream:

@@ -61,10 +61,12 @@ import re
 import sys
 
 if __package__:
-    from . import diffclass, whyline
+    from . import diffclass
+    from .matching import whyline
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from tools import diffclass, whyline
+    from tools import diffclass
+    from tools.matching import whyline
 
 ROOT = Path(__file__).resolve().parents[1]
 UNKNOWN = "?"

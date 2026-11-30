@@ -686,7 +686,7 @@ def input_hashes(config):
     """Hashes of every file a report depends on (matching.json "inputs")."""
     inputs = [ROOT / "Makefile", *sorted((ROOT / "src").rglob("*.h")),
               *sorted((ROOT / "config").glob("*")),
-              *sorted((ROOT / "tools").glob("*.py")), *sorted((ROOT / "tools").glob("*.def")),
+              *sorted((ROOT / "tools").rglob("*.py")), *sorted((ROOT / "tools").rglob("*.def")),
               *sorted((ROOT / "src").rglob("*.cpp")),
               *sorted((ROOT / "src").rglob("*.c"))]
     inputs.extend(dependency_files(ROOT))

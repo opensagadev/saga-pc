@@ -42,7 +42,7 @@ bytes cannot tell a pooled literal from a `const char name[]` array.
 Every derivable name is checked against the bytes it names: a ??_C@ name carries
 the literal's length and CRC, a __real@ name its value. Names that already map
 elsewhere are never added again (one linker name, one address). Nothing here
-names a function: unmapped code is bounded here and identified by tools/codemap.py
+names a function: unmapped code is bounded here and identified by tools/mapping/codemap.py
 (see docs/mapping-status.md).
 """
 import argparse

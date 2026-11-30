@@ -79,7 +79,7 @@ def libclang_identity():
     the shared library this process loaded: the parse result depends on them, and two libclangs never share
     an entry."""
     if "id" not in _library:
-        from tools import declscan  # noqa: PLC0415
+        from tools.scan import declscan  # noqa: PLC0415
         ci = declscan.cindex()
         ci.conf.lib  # noqa: B018 (loads the library)
         path = None
@@ -92,7 +92,7 @@ def libclang_identity():
         except OSError:
             pass
         path = path or ci.conf.get_filename()
-        from tools.standalone import clang_version  # noqa: PLC0415
+        from tools.scan.standalone import clang_version  # noqa: PLC0415
         try:
             with open(path, "rb") as stream:
                 library = hashlib.file_digest(stream, "sha256").hexdigest()

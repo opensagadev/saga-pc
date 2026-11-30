@@ -1,6 +1,6 @@
 # Magic values: what is named, and what is still a literal
 
-`python3 tools/oddscan.py --magic` ranks the fields that are compared with,
+`python3 tools/scan/oddscan.py --magic` ranks the fields that are compared with,
 assigned or masked by integer literals. The values of a field get names when
 the game itself says what they mean: a config keyword that sets the bit, a
 name table indexed by the value, an editor menu label, a Windows SDK constant,
@@ -9,7 +9,7 @@ from the use where the use makes the meaning plain. Values whose meaning is
 not known keep their literal; they are listed here so the next pass knows
 where to look.
 
-`python3 tools/magicnames.py FIELD --names PREFIX` writes the names at every
+`python3 tools/fix/magicnames.py FIELD --names PREFIX` writes the names at every
 literal of a field once they are chosen: comparisons, assignments, `case`
 labels and masks, also through locals, parameters and function results that
 only carry the field (`--dry-run` lists the edits and the values left without
@@ -17,18 +17,18 @@ a name). Prove the result like any change.
 
 Bare `type`, `state`, `mode` and `flags` locals and parameters of unrelated
 functions share a name, so a ranking by name pools them. `python3
-tools/magicnames.py --locals type,state,mode,flags` lists their literals per
+tools/fix/magicnames.py --locals type,state,mode,flags` lists their literals per
 `Function:name` (the declaration keys of the carrier analysis: a local by its
 declaration, a parameter by its function and position), with the fields each
 one is stored from, into or compared with, also through other locals. A local
 that only carries a named field is named with it already; for the others the
-same `Function:name` is a field argument: `magicnames.py
+same `Function:name` is a field argument: `tools/fix/magicnames.py
 GizmoBlowupBlowup:hit_type --names BLOWUP_HIT_` names the literals of that
 parameter, the arguments passed for it and the locals and parameters that
 carry it.
 
 Before a number is named, check whether it is a size or a count:
-`python3 tools/sizeofnames.py --dry-run` lists the literals that equal the size
+`python3 tools/fix/sizeofnames.py --dry-run` lists the literals that equal the size
 or element count of the object they act on (the length of `memset`, `memcpy`,
 `NuStrNCpy` and friends, an allocator's size, a `for` bound over arrays indexed
 by the counter, an offset past a record) and without `--dry-run` writes
@@ -37,10 +37,10 @@ by the counter, an offset past a record) and without `--dry-run` writes
 would make the comparison unsigned). The 957 bounds of signed loop counters
 that stay literal this way are decided: they are matched code with signed
 counters, so they are not rewritten and not listed as open.
-tools/castscan.py counts the sites left as `size-literal` (budget 0);
+tools/scan/castscan.py counts the sites left as `size-literal` (its budget only goes down);
 `--list-multiples` shows sizes that are a multiple of an element size, whose
 count still needs a name. Loop counters and sizes are not magic values:
-`oddscan --magic` leaves out the literals of a variable that a `for` of the
+`oddscan.py --magic` leaves out the literals of a variable that a `for` of the
 same function initialises and steps (its values are indexes).
 
 ## Named
@@ -212,7 +212,7 @@ same function initialises and steps (its values are indexes).
 | `AIPACKET.path_connection_state`, other handlers | ~20 | 0..2 | the tube, door and lift connection handlers count their own steps |
 | `gameobject_s.unknown_7b3` | 57 | 0..7 | a per-context sub-state; named in the super carry and whip contexts, the others (zip-up, grapple, ledge, jump, batarang) mostly use 0 and 1 |
 | `gameobject_s.flags_1fc`, other bits | 45 | 0x4, 0x10, 0x20, 0x40, 0x100, 0x400, 0x2000, 0x10000, 0x40000 | 0x4 is set by the player movement update under many conditions, 0x20 when riding a bike (with 0x400 for a cheap zip), 0x2000 when a respawn position is saved off a path; not settled |
-| `gameobject_s.flags_1f8`, other bits | ~70 | 0x2, 0x40, 0x80, 0x100, 0x200, 0x800, 0x1000, 0x4000, 0x20000, 0x40000 | 0x40000 is tested by the pause menu, the network camera and the game update; the sibling build's `APIOBJECT_STATE_FLAG_IGNORE_DOORS` (transitional/unused.h) is unverified |
+| `gameobject_s.flags_1f8`, other bits | ~70 | 0x2, 0x40, 0x80, 0x100, 0x200, 0x800, 0x1000, 0x4000, 0x20000, 0x40000 | 0x40000 is tested by the pause menu, the network camera and the game update; the sibling build's name `APIOBJECT_STATE_FLAG_IGNORE_DOORS` is unverified |
 | `gameobject_s.flags_e20`, other bits | ~130 | 0x20 (tested to skip an object almost everywhere, cleared by `UpdateGameObjects`; its setter is not in the source yet), 0x1000 (`GizPanel_MoveCode`), 0x1-0x8, 0x4000, 0x20000, 0x80000-0x80000000 | runtime state bits set in code; read each setter |
 | `gameobject_s.context_variant_flags`, other bits | ~60 | 0x8-0x1000 | the jump, punch and combo bits are named; left: 0x100 in the whip, zip-up and dying contexts (the grapple's is `APIOBJECT_GRAPPLE_CLIMB`; the teleport's 0x400 is `APIOBJECT_TELEPORT_REVERSE`), 0x20 (security door, zip-up), 0x1000 (jump, sets flags_e24 0x8000), 0x8 and 0x10 (the combo's second event frame) |
 | `gameobject_s.flags_ef0`, `flags_ef4`, other bits | 30-90 each | bit sets | runtime state bits set in code, no keywords; the sibling build's names are guesses |
@@ -229,58 +229,11 @@ same function initialises and steps (its values are indexes).
 | `mode`, `state`, `type`, `kind`, `index` (locals and parameters) | 50-150 each | | many unrelated locals share these names; name per function where the callee says what it takes |
 | `pushblock_s.packed_state_flags`, other bits | ~50 | 0x1-0x800, 0x38000 (a 3-bit snap index), 0x4000000, 0x8000000, 0x10000000-0x40000000 | 0x4000000, 0x8000000, 0x20000000 and 0x40000000 are editor booleans `edpush_Load` reads without labels; the low bits are push and snap state in `UpdatePushBlocks` |
 
-## Every field with 20 or more literal sites
+## Fields with many literals
 
-Counted like the magic-state and magic-flag classes of `oddscan.py --magic` (a
-comparison, assignment or `case` with a value other than 0, 1 and -1, or a
-one-bit mask), per field. On 16 November 2026 the named constants stood at 27369 sites and the literals at 6770 (80.2 % named); the 46 fields below hold 1890 of the literals, and 1603 more fields have fewer than 20 sites each (4880 in all;
-`oddscan.py --magic` lists them by use).
-
-| Field | Sites | Values | Where | What is known |
-|---|---:|---|---|---|
-| `flags` | 145 | 0x0 0x1 0x2 0x3 0x4 0x8 0x10 0x17 ... | nu2api/nu3d_includes.cpp, gamelib/net/NetworkObjectManager.cpp | bare `flags` locals and parameters of many functions; `magicnames.py --locals flags` lists them per function (GizSpinner_*, ObjHitObj, NuAnimBuff*, UpdateGameMessages) |
-| `gameobject_s.flags_e20` | 135 | 0x1 0x2 0x4 0x8 0x20 0x1000 0x4000 0x20000 ... | legogame/move.c, legogame/creature.c | runtime bits; 0x20 is tested to skip an object almost everywhere and cleared by UpdateGameObjects, its setter is not in the source yet |
-| `*.flags` | 132 | 0x1 0x2 0x3 0x4 0x8 0x10 0x11 0x20 ... | nu2api/nu3d_includes.cpp, gameapi/aisysall.c | `.flags` members whose record the scan cannot resolve (unions, views, casts); name them through their record |
-| `mode` | 94 | -1 0 1 2 3 4 5 6 ... | nu2api/nucore_includes.c, nu2api/nu3d_platform.cpp | bare `mode` locals and parameters; NuQFntPushPrintMode/NuQFntSetCoordinateSystem modes, EdFileOpen and NuFileOpenDF open modes |
-| `gameobject_s.flags_ef0` | 93 | 0x4 0x40 0x80 0x200 0x400 0x1000 0x2000 0x4000 ... | legogame/creature.c, legogame/move.c | runtime bits set in code, no keyword |
-| `nurnd_vertex3d_s.colour` | 72 | 32768 842150450 4278190080 4278190335 4278255360 4294901760 4294967295 | legoapi/parts.c, gameapi/edbri.c | the editors' debug line colours: 0xffffffff, 0xff00ff00 and 0xff0000ff repeat, but the vertex colour's channel order (which of 0xff0000ff and 0xffff0000 is red) is not settled, so they stay hex |
-| `gameobject_s.flags_1f8` | 70 | 0x2 0x40 0x80 0x100 0x200 0x800 0x1000 0x4000 ... | gameapi/apiobject.c, legogame/creature.c | 0x40000 tested by the pause menu, network camera and game update |
-| `count` | 51 | -2 1 2 3 4 5 6 8 ... | legogame/hub.cpp, nu2api/shader_dictionary.cpp | bare `count` locals and parameters of many functions: element counts, list sizes and retry limits, not states; a name would only restate the number |
-| `parameter` | 49 | 0 1 2 3 4 5 6 7 ... | nu2api/nu3d_includes.cpp, legoapi/lighting_unit.cpp | the `parameter` locals of `NuInitHardware` (the values of tags it skips) and the parameter index of the lighting unit's per-light switch, which no table or text names |
-| `pushblock_s.packed_state_flags` | 49 | 0x1 0x2 0x4 0x8 0x20 0x40 0x80 0x100 ... | legoapi/pushblocks.cpp | push and snap state in UpdatePushBlocks; 0x4000000, 0x8000000, 0x20000000, 0x40000000 are unlabelled editor booleans |
-| `result` | 44 | 1 2 3 4 5 6 7 8 ... | nu2api/nushadermanager.cpp, legogame/game_obj.c | bare `result` locals: return codes of unrelated functions (shader manager, NuMath, the control setup); each needs its callee's meaning first |
-| `gameobject_s.flags_ef4` | 42 | 0x4 0x40 0x100 0x200 0x4000 0x8000 0x10000 0x100000 ... | legogame/creature.c, legogame/move.c | runtime bits set in code |
-| `GIZMOBLOWUP.status_flags` | 40 | 0x400 0x1000 0x10000 0x20000 0x40000 0x80000 0x100000 0x400000 ... | legoapi/gizmoblowups.c, legoapi/episodeV.c | 0x400 and 0x1000 are hit types 10 and 12; 0x80000 waits for the animation end frame |
-| `colours` | 40 | 8421504 2147483648 2147483776 2147532800 2155839359 2155872256 2155905152 2164260863 | legoapi/objectsall.c, legoapi/screen.cpp | ARGB colour constants of the screen and object tables; they are colours, written in hex, not states |
-| `*.device_id` | 39 | 243 335 353 354 355 479 545 785 ... | nu2api/hardware_dispatch.cpp, nu2api/input_runtime.cpp | USB vendor and product ids of the pads `hardware_dispatch.cpp` recognises; numbers from the hardware, kept as data |
-| `selector` | 37 | 5 9 19 20 21 25 27 30 ... | nu2api/hardware_dispatch.cpp | the `NuInitHardware` tags whose values the function skips or keeps in unnamed `parameter_*` locals; the tags it uses are `NUHW_*` |
-| `type` | 36 | 0 1 2 3 4 5 6 7 ... | legoapi/audio.cpp, nu2api/bgproc.c | bare `type` locals and parameters; per function in `--locals type` (CutScriptNodeAlloc, PC_INPUT_RUNTIME::ButtonName, ShaderCompilerParser::ParseDeclaration) |
-| `gameobject_s.context_variant_flags` | 34 | 0x8 0x10 0x20 0x100 0x800 0x1000 0x2000 0x8000 | legogame/move.c, legogame/zipup.c | per character context: 0x8000 the jump hold time ran out / the carry throw timer ended, 0x100 grapple, whip and zip-up, 0x80 and 0x1-0x10 sabre combo |
-| `value` | 34 | -32768 -32767 1 6 7 10 12 13 ... | nu2api/input_runtime.cpp, legogame/gizpanel.c | bare `value` locals: input axis limits (-32768, -32767), key codes and editor values; unrelated per function |
-| `axis` | 31 | 0 1 2 3 4 5 6 7 | editor/edlevelall.cpp, legoapi/utilities.c | the editor's axis selector (0-2 x, y, z and their combinations up to 7); the editor menus give no labels |
-| `NUSHADERMTLDESC.flags` | 30 | 0x1 0x2 0x8 0x20 0x80 0x100 0x400 0x4000 ... | nu2api/nushadermanager.cpp, nu2api/shader_compiler.cpp | shader feature bits the shader manager derives from material attributes; no string or table names them |
-| `gameobject_s.flags_1fc_word` | 30 | 0x4 0x10 0x20 0x40 0x100 0x2000 0x10000 0x40000 | legogame/creature.c, legogame/game_obj.c | the named bits are `APIOBJECT_FLAG_*`; the rest (0x4, 0x10, 0x40, 0x100, 0x2000) are set by the player movement under many conditions and not settled |
-| `animpacket_s.flags` | 29 | 0x1 0x2 0x4 0x8 0x10 0x20 0x40 0x80 | gameapi/apiobject.c, legogame/move.c | animation playback bits of `apiobject.c` (0x2 and 0x8 pick the end-of-animation test); their setters do not settle a meaning |
-| `gameobject_s.unknown_283` | 29 | 3 5 6 7 9 16 | legogame/move.c, legogame/creature.c | the character's medium or surface state (`surfaces.c` tests 1 and 9 with the water height); the field itself has no name yet |
-| `JEDIB_STATE.phase` | 28 | 1 2 3 4 5 6 7 | legogame/episodeII.c | the steps of the Jedi battle in `JediBStartPhase`; numbered steps without text |
-| `*.type` | 27 | 0 1 2 3 4 12 13 14 ... | nu2api/nu3d_platform.cpp, gameapi/aisysall.c | `.type` members whose record the scan cannot resolve (unions, views, casts); name them through their record |
-| `APIOBJECT.flags_low` | 25 | 0x1 0x4 0x80 0x100 0x800 0x1000 0x40000 0x80000 | gameapi/aisysall.c, legogame/gameai.c | AI object bits (0x1 is tested before an object is taken as an opponent, 0x80 marks players for PrefersPlayers, 0x80000 turns the path position checks off); their setters are spread over the AI update, none is a keyword |
-| `index` | 25 | 0 1 2 3 4 8 15 32 ... | nu2api/nu3d_includes.cpp, nu2api/nurndr.c | bare `index` locals; indexes into tables, not states |
-| `models` | 25 | 12 13 89 101 102 103 104 105 ... | legogame/creature.c | fixed character model indices the creature set-ups pass; the character list is loaded at run time, so the source has no table to name them from |
-| `source` | 25 | 2 128 129 130 133 159 188 227 ... | legoapi/text.c, nu2api/nucore_includes.c | UTF-8 bytes and Unicode code points of the text conversions; character codes, not magic values |
-| `debris` | 24 | 34 38 44 45 52 69 73 74 ... | legogame/game_obj.c, legogame/game.cpp | debris type indices of the loaded debris table; no table in the source names them |
-| `eduiitem_s.data` | 24 | 0 1 2 3 9999 99999 | gameapi/aisysall.c, gameapi/edpart.c | editor menu item values (9999 and 99999 are the editors' unset markers); the menus that carry labels are named |
-| `gameobject_s.movement_mode` | 24 | 0 1 2 3 4 5 | legogame/move.c, legogame/creature.c | the character movement mode of `move.c` and `creature.c` (0-5); not settled |
-| `numtlattrib_u.word` | 24 | 0x10 0x20 0x200 0x800 0x1000 0x8000 0x10000 0x40000 ... | nu2api/nu3d_platform.cpp, nu2api/nu3d_includes.cpp | material attribute bits; the material attribute layout is not named yet |
-| `panel_movement_s.flags` | 24 | 0x1 0x2 0x4 0x8 0x10 0x20 0x40 0x80 | legogame/gizpanel.c, legogame/gameaiscript.c | panel movement state bits of `gizpanel.c`; no keyword, not settled |
-| `starfighter_s.model_id` | 24 | -307 -300 -299 -298 -297 54 | legogame/chris.cpp | fixed model ids of the space level (negative ids pick built-in models); no table |
-| `*.flags_low` | 22 | 0x1 0x80 0x100 0x200 0x400 0x4000 0x100000 | gameapi/apiobject.c, gameapi/aisysall.c | `.flags_low` through views and casts; the `APIOBJECT` row is the same field |
-| `green` | 22 | 31 63 143 191 223 255 65280 | legogame/panel.cpp, legogame/menu.cpp | colour components (0-255); not magic values |
-| `*.kind` | 21 | 2 3 6 12 13 14 15 17 ... | nu2api/nu3d_platform.cpp, gameapi/edbits.c | `.kind` members whose record the scan cannot resolve |
-| `model` | 21 | -307 14 25 53 54 84 85 86 ... | legogame/chris.cpp, legogame/creature.c | fixed model ids, as `models` and `starfighter_s.model_id` |
-| `*.active` | 20 | 2 3 5 6 7 9 | nu2api/input_runtime.cpp, legoapi/debris_engine.c | `.active` counters of unrelated records (debris chunk controls, input commands); per record |
-| `buildit_reset_s.availability_flags` | 20 | 0x1 0x2 0x4 0x80 0x200 | legoapi/gizbuildit.cpp | build-it availability bits of `gizbuildit.cpp`; the editor reads them without labels |
-| `buildit_reset_s.state_flags` | 20 | 0x2 0x4 0x8 0x10 0x40 0x80 0x100 0x200 ... | legoapi/gizbuildit.cpp | the named bits are `GIZBUILDIT_STATE_*`; the rest are build progress bits without a keyword |
-| `gameobject_s.action_movement_state` | 20 | 2 3 4 5 7 | legogame/move.c, legoapi/jumping.c | jump and movement mode of the jump code (JumpCode states 2-9) |
-| `mask` | 20 | 0x1 0x2 0x4 0x8 0x10 0x20 0x40 0x100 ... | nu2api/pc_input.cpp, editor/edlevelall.cpp | bare `mask` locals: input and editor masks; the post effect masks are named |
-| `red` | 20 | 63 191 255 | legogame/menu.cpp, legogame/panel.cpp | colour components (0-255); not magic values |
+`python3 tools/scan/oddscan.py --magic` lists every field and bare local with its literal sites, values and
+files, most used first. The largest groups of what is left are runtime state bits of `gameobject_s`
+(`flags_e20`, `flags_ef0`, `flags_ef4`, `flags_1f8`) set in code without a keyword; bare `flags`, `mode`,
+`type`, `result` and `index` locals of unrelated functions (`tools/fix/magicnames.py --locals` lists them per
+function); and values that are not magic: colours and colour components, USB device ids, character codes,
+model and debris indices of tables loaded at run time, and element counts.

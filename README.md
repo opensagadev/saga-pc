@@ -28,8 +28,8 @@ compiler (MSVC 2005) into the same x86 code as the retail executable. Most game
 code comes from the [Android decompilation](https://github.com/opensagadev/saga)
 and is adapted to the PC build.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, the workflow and the automated
-source-shape search (`tools/permute.py`).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and the workflow, and
+[docs/README.md](docs/README.md) for the documentation and the tools.
 
 `make Matching` (the default) builds the matching executable. `make Debug`
 builds a separate executable with diagnostics and symbols. Both share the same
