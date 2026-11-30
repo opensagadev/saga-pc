@@ -1378,8 +1378,22 @@ static i32 ActionMusicFn(void) {
             return 1;
         }
     } else {
-        if (Arcade != 0 || DoubleScore != 0 || Cheat_PowerUpActive(-1) != 0 || (WORLD->current_level == dat_0087b164 && MiniCutCam != 0) ||
-            (WORLD->current_level == CRUISERD_LDATA && CruiserD_LiftChase != 0) || WORLD->current_level == DEATHSTARRESCUEE_LDATA) {
+        if (Arcade != 0) {
+            return 1;
+        }
+        if (DoubleScore != 0) {
+            return 1;
+        }
+        if (Cheat_PowerUpActive(-1) != 0) {
+            return 1;
+        }
+        if (WORLD->current_level == dat_0087b164 && MiniCutCam != 0) {
+            return 1;
+        }
+        if (WORLD->current_level == CRUISERD_LDATA && CruiserD_LiftChase != 0) {
+            return 1;
+        }
+        if (WORLD->current_level == DEATHSTARRESCUEE_LDATA) {
             return 1;
         }
         if (WORLD->current_level == dat_0087b1bc && CheckMusicOther() != 0) {

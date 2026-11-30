@@ -2591,13 +2591,21 @@ extern "C" {
         while (text[index] >= 0x80 && text[index] <= 0xbf) {
             --index;
         }
-        if (((text[index] == ' ' && text[index + 1] != '!' && text[index + 1] != '?' && text[index + 1] != ';' && text[index + 1] != ':') ||
-             (text[index] == '.' && text[index + 1] != '.') || text[index] == '-' || text[index] == ',')) {
+        if (text[index] == ' ' && text[index + 1] != '!' && text[index + 1] != '?' && text[index + 1] != ';' && text[index + 1] != ':') {
             return index;
         }
-        ascii_start = text[index] <= 0x7f;
-        forward = backward = index;
+        if (text[index] == '.' && text[index + 1] != '.') {
+            return index;
+        }
+        if (text[index] == '-') {
+            return index;
+        }
+        if (text[index] == ',') {
+            return index;
+        }
+        backward = forward = index;
         count = 0;
+        ascii_start = text[index] <= 0x7f;
         length = NuStrLen((char *)text);
         for (;;) {
             ++count;
@@ -2616,9 +2624,17 @@ extern "C" {
             while (text[backward] >= 0x80 && text[backward] <= 0xbf) {
                 --backward;
             }
-            if (((text[forward] == ' ' && text[forward + 1] != '!' && text[forward + 1] != '?' && text[forward + 1] != ';' &&
-                  text[forward + 1] != ':') ||
-                 (text[forward] == '.' && text[forward + 1] != '.') || text[forward] == '-' || text[forward] == ',')) {
+            if (text[forward] == ' ' && text[forward + 1] != '!' && text[forward + 1] != '?' && text[forward + 1] != ';' &&
+                text[forward + 1] != ':') {
+                return forward;
+            }
+            if (text[forward] == '.' && text[forward + 1] != '.') {
+                return forward;
+            }
+            if (text[forward] == '-') {
+                return forward;
+            }
+            if (text[forward] == ',') {
                 return forward;
             }
             if (japanese && ((text[forward] <= 0x7f && !ascii_start) || (text[forward] >= 0x80 && ascii_start))) {

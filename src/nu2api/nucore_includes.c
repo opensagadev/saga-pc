@@ -7015,10 +7015,16 @@ u16 *NuStringTableGetById(i32 id) {
         bank = (u32)id >> 24;
         id &= 0xffffff;
     }
-    if (bank < 3 && id >= 0 && id < StringBank[bank].string_count) {
-        return StringBank[bank].strings[id].str_utf16;
+    if (bank >= 3) {
+        return NULL;
     }
-    return NULL;
+    if (id < 0) {
+        return NULL;
+    }
+    if (id >= StringBank[bank].string_count) {
+        return NULL;
+    }
+    return StringBank[bank].strings[id].str_utf16;
 }
 
 /* The menus load their tables in format 0, so the strings they look up by name are UTF-8. */

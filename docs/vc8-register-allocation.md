@@ -774,3 +774,48 @@ shape 8%.
   functions), the position of a shared return block in the middle of a function
   (`NuStringTableGetById`), and slot order in frames above 0x80 bytes where the sort permutes ties.
 - Why `TerrainDivideNonzeroPC` (54 bytes) is called and not inlined.
+
+## 17. Where EBX, EBP, ESI and EDI are pushed (shrink wrap)
+
+Read from the compiler's `MscShrinkWrap`, which runs when the prologue is generated. It is skipped for
+functions with a `/GS` cookie or an aligned frame; those push everything at entry.
+
+For each of the four registers the compiler builds a region: the blocks where the register is mentioned
+on some path before and on some path after. The push goes to the region's entry. If the region has more
+than one entry, or is entered through a jump, the push moves up to the common dominator, usually the
+function entry. The pops start at the region's exits and are widened round by round (the successors of
+an exit join the region) until every pop site jumps straight to the exit block.
+
+At this stage every `return` statement, and falling off the end, is its own block that sets the result
+and jumps to the exit. That gives the source reading:
+
+| retail | our build | the original source |
+|---|---|---|
+| pushes at entry | pushes late, behind the guards | the guards do not return on their own: `if (ok) { body } return k;`, or shared closing statements behind the `if` |
+| pushes late | pushes at entry | early guards with their own `return` |
+
+`eduiMenuProcessInput` is the model case. The push position often follows from another difference
+(a value in another register, an inlined helper, a different loop shape); check the first differing
+instruction before applying this.
+
+## 18. Which return block a jump lands on
+
+Found by experiment, not read from the compiler.
+
+- Separate statements `if (a) return k; if (b) return k;` keep the first return block right behind its
+  test. Later identical returns jump backward to it.
+- One chain `if (a || b) return k;`, and a `return` in a `switch` case, put the return block out of line
+  at the end, reached by forward jumps. The function's exit sits behind the block laid out last.
+- If that out-of-line block equals an earlier `return k`, the exit ends up behind the earliest one.
+- Return blocks inside loops are moved behind the exit later and do not count.
+
+So backward jumps to an early return block in retail mean separate guards (`ActionMusicFn`,
+`NuStringTableGetById`, `FindNearestBreak`), and forward jumps to one block at the end mean one chain.
+The rule is per function: `FindNextBreak` matches with the chain its sibling had to give up.
+
+## 19. Order of two stores of the same value
+
+`a = b = 0;` stores `b` first and leaves the stack slots where the packing rule of section 12 puts them.
+Two separate statements store in statement order. Use the chain when retail stores the second variable
+first with unchanged slots (`AITriggerSetSysProcess`). Not explained: a copy of a loop bound that retail
+emits behind the zero-trip test.

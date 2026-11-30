@@ -9921,11 +9921,9 @@ extern "C" i32 Action_GetLocatorFromSet(AISYS *sys, AISCRIPTPROCESS *processor, 
             furthest = 1;
         } else if (NuStrICmp(params[index], "furthest_from_either_player") == 0) {
             furthest = 1;
-            use_player = 1;
-            use_second_player = 1;
+            use_player = use_second_player = 1;
         } else if (NuStrICmp(params[index], "nearest_either_player") == 0) {
-            use_player = 1;
-            use_second_player = 1;
+            use_player = use_second_player = 1;
         }
     }
 
