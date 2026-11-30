@@ -3635,7 +3635,7 @@ i32 eduicbRenderColourSlider(eduimenu_s *unused_menu, eduiitem_s *item, i32 x, i
 }
 
 extern "C" {
-    edcam_s *gp_cam = &edcam_default;
+    static edcam_s *gp_cam = &edcam_default;
 
     void edcamSetSpeedPos(f32 position_x, f32 position_y, f32 position_z) {
         edcam_s *camera = gp_cam;
@@ -3668,13 +3668,12 @@ extern "C" {
     }
 
     void edcamSetAdjustFreedom(i32 position_x, i32 position_y, i32 position_z, i32 pitch, i32 yaw, i32 distance) {
-        edcam_s *camera = gp_cam;
-        camera->allow_position_x = position_x;
-        camera->allow_position_y = position_y;
-        camera->allow_position_z = position_z;
-        camera->allow_pitch = pitch;
-        camera->allow_yaw = yaw;
-        camera->allow_distance = distance;
+        gp_cam->allow_position_x = position_x;
+        gp_cam->allow_position_y = position_y;
+        gp_cam->allow_position_z = position_z;
+        gp_cam->allow_pitch = pitch;
+        gp_cam->allow_yaw = yaw;
+        gp_cam->allow_distance = distance;
     }
 
     /* Private Source proposal; append in keyboard_read.c after old source. */
