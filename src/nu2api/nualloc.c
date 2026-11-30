@@ -153,15 +153,11 @@ void *NuAlloc(i32 size, const char *file, i32 line) {
     NUALLOC_MANAGER_PREFIX *manager;
     void *user_data;
     void *allocation_end;
-    u32 allocation_size;
     u32 i;
     u32 serial;
-    char *filename_copy;
-    const char *filename_read;
-    char byte;
 
     if (size <= 0) {
-        NuAllocBadPointer();
+        NuAllocBadPointer(size, file, line);
     }
     arena = NuAllocArena;
     if (arena != NULL) {
@@ -171,7 +167,7 @@ void *NuAlloc(i32 size, const char *file, i32 line) {
             *arena->cursor += (u32)size;
             return user_data;
         }
-        NuAllocBadPointer();
+        NuAllocBadPointer(size, file, line);
         return NULL;
     }
     pool = NuAllocPool;
@@ -186,23 +182,19 @@ void *NuAlloc(i32 size, const char *file, i32 line) {
         return NULL;
     }
     manager = NuAllocManager;
-    allocation_size = strlen(file) + (u32)size + 0x2d;
     if (manager != NULL) {
-        record = NuAllocManagerAllocateAligned(manager, allocation_size, 4);
+        record = NuAllocManagerAllocateAligned(manager, strlen(file) + (u32)size + 0x2d, 4);
     } else {
-        record = malloc(allocation_size);
+        record = malloc(strlen(file) + (u32)size + 0x2d);
         if (record != NULL) {
-            allocation_size = strlen(file) + (u32)size + 0x2d;
-            memset(record, 0, allocation_size);
+            memset(record, 0, strlen(file) + (u32)size + 0x2d);
         }
     }
-    user_data = record;
     if (record == NULL) {
         NuAllocReport((const void *)(u32)size, file, line);
-        NuAllocBadPointer();
+        NuAllocBadPointer(size, file, line);
     } else {
-        allocation_size = strlen(file) + (u32)size + 0x2d;
-        memset(record, 0, allocation_size);
+        memset(record, 0, strlen(file) + (u32)size + 0x2d);
         NuAllocTrackedBytes += (u32)size;
         record->requested_size = (u32)size;
         for (i = 0; i < sizeof(record->header_metadata) / sizeof(record->header_metadata[0]); ++i) {
@@ -212,12 +204,7 @@ void *NuAlloc(i32 size, const char *file, i32 line) {
         for (i = 0; i < sizeof(tail->metadata) / sizeof(tail->metadata[0]); ++i) {
             tail->metadata[i] = NuAllocTailMetadata[i];
         }
-        filename_copy = (char *)(tail + 1);
-        filename_read = file;
-        do {
-            byte = *filename_read++;
-            *filename_copy++ = byte;
-        } while (byte != 0);
+        strcpy((char *)(tail + 1), file);
         serial = NuAllocRecordSerial;
         record->serial = serial;
         NuAllocRecordSerial = serial + 1;
@@ -229,21 +216,22 @@ void *NuAlloc(i32 size, const char *file, i32 line) {
         }
         record->previous = NULL;
         NuAllocRecordHead = record;
-        user_data = record + 1;
+        record++;
     }
-    allocation_end = (u8 *)user_data + size;
+    allocation_end = (u8 *)record + size;
     if ((i32)allocation_end > (i32)NuAllocPeakEnd0) {
         NuAllocPeakEnd0 = allocation_end;
     }
     if ((i32)allocation_end > (i32)NuAllocPeakEnd1) {
         NuAllocPeakEnd1 = allocation_end;
     }
-    return user_data;
+    return record;
 }
 
 void NuFree(void *user_data, const char *file, i32 line) {
     NUALLOC_RECORD *record;
     NUALLOC_TAIL *tail;
+    i32 different;
 
     if (NuAllocArena != NULL) {
         NuAllocBadPointer();
@@ -256,19 +244,21 @@ void NuFree(void *user_data, const char *file, i32 line) {
 
     record = (NUALLOC_RECORD *)user_data - 1;
     tail = (NUALLOC_TAIL *)((char *)user_data + record->requested_size);
-    if (memcmp(tail, NuAllocTailMetadata, sizeof(*tail)) != 0) {
+    different = memcmp(tail, NuAllocTailMetadata, sizeof(*tail));
+    if (different != 0) {
         NuAllocReport(file, line, tail);
     }
-    if (memcmp(record->header_metadata, NuAllocHeaderMetadata, sizeof(record->header_metadata)) != 0) {
+    different = memcmp(record->header_metadata, NuAllocHeaderMetadata, sizeof(record->header_metadata));
+    if (different != 0) {
         NuAllocReport(file, line, record->header_metadata);
     }
 
-    if (record->next != NULL) {
-        record->next->previous = record->previous;
-    } else if (record->previous == NULL) {
+    if (record->next == NULL && record->previous == NULL) {
         NuAllocReport(file, line);
     }
-
+    if (record->next != NULL) {
+        record->next->previous = record->previous;
+    }
     if (record->previous != NULL) {
         record->previous->next = record->next;
     } else {
@@ -296,9 +286,6 @@ void *NuReAlloc(void *user_data, u32 size, const char *file, i32 line) {
     NUALLOC_POOL *pool;
     void *allocation_end;
     u32 i;
-    char *filename_copy;
-    const char *filename_read;
-    char byte;
 
     arena = NuAllocArena;
     if (arena != NULL) {
@@ -328,8 +315,8 @@ void *NuReAlloc(void *user_data, u32 size, const char *file, i32 line) {
         record->next->previous = record->previous;
     }
     if (record->previous != NULL) {
-        record->previous->next = record->next;
         old_head = NuAllocRecordHead;
+        record->previous->next = record->next;
     } else {
         old_head = record->next;
         NuAllocRecordHead = old_head;
@@ -338,7 +325,6 @@ void *NuReAlloc(void *user_data, u32 size, const char *file, i32 line) {
     record = realloc(record, strlen(file) + size + 0x2d);
     if (record == NULL) {
         NuAllocReport((const void *)size, file, line);
-        user_data = NULL;
     } else {
         NuAllocTrackedBytes += size - record->requested_size;
         record->requested_size = size;
@@ -346,29 +332,24 @@ void *NuReAlloc(void *user_data, u32 size, const char *file, i32 line) {
         for (i = 0; i < sizeof(tail->metadata) / sizeof(tail->metadata[0]); ++i) {
             tail->metadata[i] = NuAllocTailMetadata[i];
         }
-        filename_copy = (char *)(tail + 1);
-        filename_read = file;
-        do {
-            byte = *filename_read++;
-            *filename_copy++ = byte;
-        } while (byte != 0);
+        strcpy((char *)(tail + 1), file);
         record->source_line = line;
         record->next = old_head;
-        if (old_head != NULL) {
-            old_head->previous = record;
+        if (record->next != NULL) {
+            record->next->previous = record;
         }
         record->previous = NULL;
         NuAllocRecordHead = record;
-        user_data = record + 1;
+        record++;
     }
-    allocation_end = (u8 *)user_data + size;
+    allocation_end = (u8 *)record + size;
     if ((i32)allocation_end > (i32)NuAllocPeakEnd0) {
         NuAllocPeakEnd0 = allocation_end;
     }
     if ((i32)allocation_end > (i32)NuAllocPeakEnd1) {
         NuAllocPeakEnd1 = allocation_end;
     }
-    return user_data;
+    return record;
 }
 
 /* Walks every tracked allocation and returns the first guard block that no longer matches. */
@@ -376,16 +357,19 @@ void *NuAllocCheckRecords(void) {
     NUALLOC_RECORD *record;
     NUALLOC_TAIL *tail;
     char *file;
+    i32 different;
 
     record = NuAllocRecordHead;
     while (record != NULL) {
         tail = (NUALLOC_TAIL *)((char *)(record + 1) + record->requested_size);
         file = (char *)(tail + 1);
-        if (memcmp(record->header_metadata, NuAllocHeaderMetadata, sizeof(record->header_metadata)) != 0) {
+        different = memcmp(record->header_metadata, NuAllocHeaderMetadata, sizeof(record->header_metadata));
+        if (different != 0) {
             NuAllocReport(record, file, record->source_line);
             return record;
         }
-        if (memcmp(tail, NuAllocTailMetadata, sizeof(*tail)) != 0) {
+        different = memcmp(tail, NuAllocTailMetadata, sizeof(*tail));
+        if (different != 0) {
             NuAllocReport(tail, file, record->source_line);
             return tail;
         }
