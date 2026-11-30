@@ -2493,7 +2493,9 @@ static i32 NuFileMatchExtensionPC(char *extension, char *path_end, i32 path_len)
             return 0;
         }
         value = (u8)*path_end;
-        if ((value >= 'A' && value <= 'Z') || (value >= 0xc0 && value <= 0xdf)) {
+        if (value >= 'A' && value <= 'Z') {
+            value += 0x20;
+        } else if (value >= 0xc0 && value <= 0xdf) {
             value += 0x20;
         }
         if (*extension != (char)value) {
