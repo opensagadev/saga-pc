@@ -372,11 +372,9 @@ extern "C" {
     extern const f32 TerrainBoundsMinimum;
     extern const f32 TerrainBoundsMaximum;
     extern const f32 TerrainSteepNormalY;
-    extern void *TempScanStack;
     extern struct TERRAIN_WALL_POINT *WallSplList;
     extern TERRAIN_POLYGON_INFO *ScaleTerrainT1;
     extern i32 terraincnt;
-    extern i32 curSphereter;
     extern i32 platinrange;
     extern i32 PlatImpactId;
     extern i32 TerrShapeAdjCnt;
@@ -630,7 +628,6 @@ extern "C" {
     void SfxBitsStore(struct SoundTable *);
     void NewTerrAxisFreedom(TERRAIN_AXIS_FREEDOM_SHAPE *, NUVEC *);
     extern TERRAIN_SPHERE SphereData[16];
-    extern TERRAIN_AXIS_FREEDOM_SHAPE *TerrShape;
     void DebrisReserveTrashableSpace(VARIPTR *, VARIPTR, i32, i32);
     void DebrisTrashableSetup(VARIPTR *, VARIPTR *);
     void SfxBitsRestore(struct SoundTable *table);
