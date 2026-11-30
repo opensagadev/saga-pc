@@ -24840,7 +24840,16 @@ extern "C" i32 AddMSituExtraTerrRot(i32 source_index, NUMTX *matrix, NUMTX *prev
     if (terrain->group_count >= terrain->max_groups) {
         return -1;
     }
-    if (matrix == NULL || (previous == NULL && rotating) || source->removed_platform_count >= 32 || source_index >= source->group_count) {
+    if (matrix == NULL) {
+        return -1;
+    }
+    if (previous == NULL && rotating) {
+        return -1;
+    }
+    if (source->removed_platform_count >= 32) {
+        return -1;
+    }
+    if (source_index >= source->group_count) {
         return -1;
     }
     index = -1;
