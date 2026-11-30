@@ -719,16 +719,17 @@ i32 SuperCarry_SetTargetMom(GAMEOBJECT *object, f32 input_speed) {
     object->target_velocity.x = 0.0f;
     object->target_velocity.z = 0.0f;
     if (input_speed > 0.0f) {
-        if ((object->player.context_phase == SUPERCARRY_WALK || object->player.context_phase == SUPERCARRY_PUTDOWN) &&
+        u8 phase = object->player.context_phase;
+        if ((phase == SUPERCARRY_WALK || phase == SUPERCARRY_PUTDOWN) &&
             object->player.context_animation != ACTION_NONE &&
             object->character_model->model_data_b[object->player.context_animation] != NULL) {
             speed = AnimSpeed(object->character_model, object->player.context_animation);
-        } else if (object->player.context_phase == SUPERCARRY_WALK || object->player.context_phase == SUPERCARRY_JUMP) {
-            if (object->player.context_phase == SUPERCARRY_JUMP && LEGOACT_SUPERCARRY_WALK != 0 &&
-                object->character_model->model_data_b[LEGOACT_SUPERCARRY_WALK] != NULL) {
-                speed = AnimSpeed(object->character_model, LEGOACT_SUPERCARRY_WALK);
-            } else {
+        } else if (phase == SUPERCARRY_WALK || phase == SUPERCARRY_JUMP) {
+            if (phase != SUPERCARRY_JUMP || LEGOACT_SUPERCARRY_WALK == 0 ||
+                object->character_model->model_data_b[LEGOACT_SUPERCARRY_WALK] == NULL) {
                 speed = NuQFntHalfScale * object->character_data->game_character->run_speed;
+            } else {
+                speed = AnimSpeed(object->character_model, LEGOACT_SUPERCARRY_WALK);
             }
         }
         if (speed > 0.0f) {
