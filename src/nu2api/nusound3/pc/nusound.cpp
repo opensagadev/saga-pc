@@ -30,6 +30,14 @@
 static i32 PCSoundLoopVoiceCount = 0;
 static i32 PCSoundOneShotVoiceCount = 0;
 extern "C" {
+    /* The sound error report; callers pass a path, an index, an HRESULT or nothing. Its print is compiled out of the shipped build; what is
+     * left stores through a pointer to its own local, which emits nothing but keeps every call. */
+    void PCSoundFailure(...) {
+        i32 length;
+        i32 *out = &length;
+        *out = 0;
+    }
+
     HANDLE PCSoundMixEvent = 0;
     HANDLE PCSoundSampleWorkerHandle = 0;
     volatile u8 PCSoundSampleWorkerStop = 0;
@@ -111,7 +119,7 @@ extern "C" void fun_006988f0(void) {
 }
 
 extern "C" {
-    i32 PCSoundVolumeMultiplier = 0x4000;
+    static i32 PCSoundVolumeMultiplier = 0x4000;
 }
 
 extern "C" {
@@ -165,7 +173,7 @@ extern "C" {
             volume = -10000;
         }
 
-        return buffer->vtable->set_volume(buffer, volume);
+        return buffer->SetVolume(volume);
     }
 
     HRESULT PCSoundSetLinearVolume(IDirectSoundBuffer *buffer, f32 volume) {
@@ -176,7 +184,7 @@ extern "C" {
             raw_volume = -10000;
         }
 
-        return buffer->vtable->set_volume(buffer, raw_volume);
+        return buffer->SetVolume(raw_volume);
     }
 }
 
@@ -218,7 +226,7 @@ SoundVoiceManagerPC::SoundVoiceManagerPC() {
 void SoundVoiceManagerPC::UnloadSample(i32 index) {
     EnterCriticalSection(&SoundVoiceCriticalSection);
     if (samples[index].buffer != NULL) {
-        samples[index].buffer->vtable->release(samples[index].buffer);
+        samples[index].buffer->Release();
         samples[index].buffer = NULL;
     }
     samples[index].buffer = NULL;
@@ -235,16 +243,16 @@ void SoundVoiceManagerPC::Init(i32 unused, u8 option5_value, u8 option6_value) {
     if (FAILED(DirectSoundCreate8(NULL, &factory, NULL))) {
         return;
     }
-    factory->vtable->set_cooperative_level(factory, PCInputInstance, 2);
+    factory->SetCooperativeLevel(PCInputInstance, 2);
     caps.size = sizeof(caps);
-    factory->vtable->get_caps(factory, &caps);
-    factory->vtable->get_speaker_config(factory, &speaker_config);
+    factory->GetCaps(&caps);
+    factory->GetSpeakerConfig(&speaker_config);
     memset(&primary_desc, 0, sizeof(primary_desc));
     primary_desc.size = sizeof(primary_desc);
     primary_desc.bytes = 0;
     primary_desc.format = NULL;
     primary_desc.flags = 0x11;
-    factory->vtable->create_sound_buffer(factory, &primary_desc, &primary_buffer, NULL);
+    factory->CreateSoundBuffer(&primary_desc, &primary_buffer, NULL);
     if (primary_buffer != NULL) {
         WAVEFORMATEX format;
         format.wFormatTag = 1;
@@ -254,18 +262,18 @@ void SoundVoiceManagerPC::Init(i32 unused, u8 option5_value, u8 option6_value) {
         format.nBlockAlign = 4;
         format.nAvgBytesPerSec = 176400;
         format.cbSize = 0;
-        primary_buffer->vtable->set_format(primary_buffer, &format);
+        primary_buffer->SetFormat(&format);
     }
-    primary_buffer->vtable->query_interface(primary_buffer, PCSoundListenerIID, (void **)&PCSoundCommitTarget);
+    primary_buffer->QueryInterface(PCSoundListenerIID, (void **)&PCSoundCommitTarget);
     if (PCSoundCommitTarget != NULL) {
         PC_SOUND_COMMIT *listener = PCSoundCommitTarget;
-        listener->vtable->set_position(listener, 0, 0, 0, 1);
+        listener->SetPosition(0, 0, 0, 1);
         listener = PCSoundCommitTarget;
-        listener->vtable->set_orientation(listener, 0, 0, 1, 0, 1, 0, 1);
+        listener->SetOrientation(0, 0, 1, 0, 1, 0, 1);
         listener = PCSoundCommitTarget;
-        listener->vtable->set_rolloff_factor(listener, 0, 1);
+        listener->SetRolloffFactor(0, 1);
         listener = PCSoundCommitTarget;
-        listener->vtable->commit_deferred_settings(listener);
+        listener->CommitDeferredSettings();
     }
     memset(voices, 0, sizeof(voices));
     NuSound3StereoStreams[0] = new SoundQueue(SoundVoiceManager.factory, 6);
@@ -332,22 +340,21 @@ i32 SoundVoiceManagerPC::LoadWavSample(const char *name, i32 index) {
                 PCSoundAlreadyPlayingHook(path, 4);
             }
             samples[index].frequency = format.nSamplesPerSec;
-            HRESULT result = factory->vtable->create_sound_buffer(factory, &descriptor, &samples[index].buffer, NULL);
+            HRESULT result = factory->CreateSoundBuffer(&descriptor, &samples[index].buffer, NULL);
             if (result < 0) {
                 PCSoundFailure(path);
                 reader.Close();
                 samples[index].failed_byte = 1;
                 return 0;
             }
-            result = samples[index].buffer->vtable->lock(samples[index].buffer, 0, descriptor.bytes, &first, &first_bytes, &second,
-                                                         &second_bytes, 0);
+            result = samples[index].buffer->Lock(0, descriptor.bytes, &first, &first_bytes, &second, &second_bytes, 0);
             if (result >= 0) {
                 result = reader.Read(first, first_bytes, &read_bytes);
                 if (result < 0 || read_bytes != descriptor.bytes) {
                     PCSoundFailure(path);
                     samples[index].failed_byte = 1;
                 }
-                samples[index].buffer->vtable->unlock(samples[index].buffer, first, first_bytes, second, second_bytes);
+                samples[index].buffer->Unlock(first, first_bytes, second, second_bytes);
                 reader.Close();
                 samples[index].valid_byte = 1;
                 return 1;
@@ -378,8 +385,7 @@ void SoundVoiceManagerPC::PlaySample(i32 sample_index, u8 loop) {
     if (loop) {
         flags = 1;
     }
-    SoundSamplePC *sample = &samples[sample_index];
-    sample->buffer->vtable->play(sample->buffer, 0, 0, flags);
+    samples[sample_index].buffer->Play(0, 0, flags);
 }
 
 u8 SoundVoiceManagerPC::IsSampleValid(i32 sample_index) {
@@ -401,13 +407,13 @@ void SoundVoiceManagerPC::ClearSamples(void) {
     EnterCriticalSection(&SoundSampleCriticalSection);
     for (i = 0; i < 64; ++i) {
         if (voices[i].voice != NULL) {
-            voices[i].voice->vtable->release(voices[i].voice);
+            voices[i].voice->Release();
             voices[i].voice = NULL;
         }
     }
     for (i = 0; i < PCSoundSampleLimit; ++i) {
         if (samples[i].buffer != NULL) {
-            samples[i].buffer->vtable->release(samples[i].buffer);
+            samples[i].buffer->Release();
             samples[i].buffer = NULL;
         }
         samples[i].valid_byte = 0;
@@ -430,10 +436,7 @@ i32 SoundVoiceManagerPC::AllocateVoice(i32 sample_id, i32 bank) {
     if (SoundVoiceEnabledGate == 0) {
         return -1;
     }
-    if (samples == NULL) {
-        return -1;
-    }
-    if (samples[sample_id].valid_byte == 0) {
+    if (!IsSampleValid(sample_id)) {
         return -1;
     }
 
@@ -449,7 +452,7 @@ i32 SoundVoiceManagerPC::AllocateVoice(i32 sample_id, i32 bank) {
             result = E_FAIL;
             EnterCriticalSection(&SoundVoiceCriticalSection);
             if (samples[sample_id].buffer != NULL) {
-                result = factory->vtable->duplicate_sound_buffer(factory, samples[sample_id].buffer, &voices[voice_id].voice);
+                result = factory->DuplicateSoundBuffer(samples[sample_id].buffer, &voices[voice_id].voice);
             }
             LeaveCriticalSection(&SoundVoiceCriticalSection);
             if (result >= 0) {
@@ -488,7 +491,7 @@ void SoundVoiceManagerPC::SetVoice(i32 voice_id, i32 spatial, f32 volume, i32 pa
     if (volume_level < -10000) {
         volume_level = -10000;
     }
-    result = voice->vtable->set_volume(voice, volume_level);
+    result = voice->SetVolume(volume_level);
     if (result < 0) {
         PCSoundFailure(result);
     }
@@ -496,11 +499,11 @@ void SoundVoiceManagerPC::SetVoice(i32 voice_id, i32 spatial, f32 volume, i32 pa
     voices[voice_id].parameter = parameter;
     sample_frequency = samples[voices[voice_id].sample_id].frequency;
     frequency = PCSoundVoiceFrequency(parameter, sample_frequency);
-    voices[voice_id].voice->vtable->set_frequency(voices[voice_id].voice, (DWORD)frequency);
+    voices[voice_id].voice->SetFrequency((DWORD)frequency);
 
-    voices[voice_id].voice->vtable->get_status(voices[voice_id].voice, (DWORD *)&status);
+    voices[voice_id].voice->GetStatus((DWORD *)&status);
     if ((status & 1) == 0) {
-        voices[voice_id].voice->vtable->play(voices[voice_id].voice, 0, 0, voices[voice_id].is_spatial);
+        voices[voice_id].voice->Play(0, 0, voices[voice_id].is_spatial);
     } else {
         PCSoundAlreadyPlayingHook();
     }
@@ -509,10 +512,10 @@ void SoundVoiceManagerPC::SetVoice(i32 voice_id, i32 spatial, f32 volume, i32 pa
 void SoundVoiceManagerPC::StopVoice(i32 voice_id) {
     if (voices[voice_id].voice != NULL) {
         if (voices[voice_id].aux != NULL) {
-            voices[voice_id].aux->vtable->release(voices[voice_id].aux);
+            voices[voice_id].aux->Release();
         }
-        voices[voice_id].voice->vtable->stop(voices[voice_id].voice);
-        voices[voice_id].voice->vtable->release(voices[voice_id].voice);
+        voices[voice_id].voice->Stop();
+        voices[voice_id].voice->Release();
         voices[voice_id].voice = NULL;
         voices[voice_id].aux = NULL;
         --active_count;
@@ -522,7 +525,7 @@ void SoundVoiceManagerPC::StopVoice(i32 voice_id) {
 
 extern "C" {
     // PC NuSound3 state and loop-hold conversion constants.
-    i32 NuSound3LoopHoldTime = 133;
+    static i32 NuSound3LoopHoldTime = 133;
 }
 
 void SoundVoiceManagerPC::StartFade(i32 voice_id, i32 sound_key, i32, f32 unknown_1c, f32 unknown_20, i32 volume_index) {
@@ -588,16 +591,16 @@ void SoundVoiceManagerPC::Setup3DVoice(i32 voice_id, const NUVEC *position, i32 
     HRESULT result;
 
     if (slot->aux == NULL) {
-        result = slot->voice->vtable->query_interface(slot->voice, SoundVoice3DBufferIID, (void **)&slot->aux);
+        result = slot->voice->QueryInterface(SoundVoice3DBufferIID, (void **)&slot->aux);
         if (result < 0) {
             return;
         }
-        slot->aux->vtable->set_max_distance(slot->aux, 1.0e9f, update_flag);
-        slot->aux->vtable->set_min_distance(slot->aux, 1.0e9f, update_flag);
-        slot->aux->vtable->set_mode(slot->aux, 1, update_flag);
+        slot->aux->SetMaxDistance(1.0e9f, update_flag);
+        slot->aux->SetMinDistance(1.0e9f, update_flag);
+        slot->aux->SetMode(1, update_flag);
     }
 
-    slot->aux->vtable->set_position(slot->aux, position->x, position->y, position->z, update_flag);
+    slot->aux->SetPosition(position->x, position->y, position->z, update_flag);
 }
 
 void SoundVoiceManagerPC::SetVolumeTableIndex(i32 voice_id, i32 volume_index) {
@@ -620,7 +623,7 @@ void SoundVoiceManagerPC::SetVolumeTableIndex(i32 voice_id, i32 volume_index) {
         volume_level = -10000;
     }
 
-    result = voice->vtable->set_volume(voice, volume_level);
+    result = voice->SetVolume(volume_level);
     if (result < 0) {
         PCSoundFailure(result);
     }
@@ -643,7 +646,7 @@ void SoundVoiceManagerPC::SetFrequencyParameter(i32 voice_id, i32 parameter) {
     voices[voice_id].parameter = parameter;
     sample_frequency = samples[voices[voice_id].sample_id].frequency;
     frequency = PCSoundVoiceFrequency(parameter, sample_frequency);
-    voices[voice_id].voice->vtable->set_frequency(voices[voice_id].voice, (DWORD)frequency);
+    voices[voice_id].voice->SetFrequency((DWORD)frequency);
 }
 
 extern "C" IDirectSound8 *NuFmvGetSoundFactory(void) {
@@ -716,7 +719,7 @@ extern "C" {
                         break;
                     }
                     requested = (((u16 *)PCSoundMixDestination)[i / 16] & (1 << (i & 15))) != 0;
-                    loaded = SoundVoiceManager.samples != NULL ? SoundVoiceManager.samples[i].valid_byte : 0;
+                    loaded = SoundVoiceManager.IsSampleValid(i);
                     if (requested == loaded) {
                         continue;
                     }
@@ -809,14 +812,7 @@ extern "C" void NuSound3ShutdownStreams(void) {
 
 /* Uncalled: the sound master volume, 0 to 1, as the 1.15 fixed-point multiplier of every voice volume. */
 extern "C" void PCSoundSetMasterVolume(f32 volume) {
-    if (volume > 1.0f) {
-        volume = 1.0f;
-    }
-    if (volume < 0.0) {
-        volume = 0.0f;
-    } else if (volume > 1.0f) {
-        volume = 1.0f;
-    }
+    volume = MAX(0.0f, MIN(1.0f, volume));
     PCSoundVolumeMultiplier = volume * 16384.0;
 }
 
@@ -877,10 +873,7 @@ extern "C" void PCSoundPlayPositioned(NUVEC *position, i32 sample_id, i32 volume
     i32 table_index;
     i32 voice_id;
 
-    if (SoundVoiceManager.samples == NULL) {
-        return;
-    }
-    if (SoundVoiceManager.samples[sample_id].valid_byte == 0) {
+    if (!SoundVoiceManager.IsSampleValid(sample_id)) {
         return;
     }
     if (position >= &nusound_special_positions[1] && position <= &nusound_special_positions[4] &&
@@ -926,10 +919,7 @@ extern "C" void PCSoundPlayPositionedLoop(NUVEC *position, i32 sample_id, i32 vo
     bool reused;
     SoundVoiceSlotPC *slot;
 
-    if (SoundVoiceManager.samples == NULL) {
-        return;
-    }
-    if (SoundVoiceManager.samples[sample_id].valid_byte == 0) {
+    if (!SoundVoiceManager.IsSampleValid(sample_id)) {
         return;
     }
     if (position >= &nusound_special_positions[1] && position <= &nusound_special_positions[4] &&
@@ -1313,10 +1303,10 @@ void SoundVoiceManagerPC::StopAllVoices(void) {
     do {
         if (slot->voice != NULL) {
             if (slot->aux != NULL) {
-                slot->aux->vtable->release(slot->aux);
+                slot->aux->Release();
             }
-            slot->voice->vtable->stop(slot->voice);
-            slot->voice->vtable->release(slot->voice);
+            slot->voice->Stop();
+            slot->voice->Release();
             slot->voice = NULL;
             slot->aux = NULL;
             --active_count;
@@ -1338,7 +1328,7 @@ void SoundVoiceManagerPC::UpdateVoices(void) {
     for (voice_id = 32; voice_id < 64; ++voice_id) {
         if (voices[voice_id].voice != NULL) {
             ++PCSoundLoopVoiceCount;
-            voices[voice_id].voice->vtable->get_status(voices[voice_id].voice, &status);
+            voices[voice_id].voice->GetStatus(&status);
             if (voices[voice_id].sound_key != 0 && (status & 4) != 0) {
                 i32 elapsed = (i32)((u32)PCSoundUpdateClock - (u32)voices[voice_id].start_clock);
                 if (elapsed < 0) {
@@ -1347,7 +1337,7 @@ void SoundVoiceManagerPC::UpdateVoices(void) {
                 voices[voice_id].hold_expired = elapsed > voices[voice_id].hold_time;
                 if (voices[voice_id].hold_expired != 0) {
                     LONG volume = 0;
-                    voices[voice_id].voice->vtable->get_volume(voices[voice_id].voice, &volume);
+                    voices[voice_id].voice->GetVolume(&volume);
                     volume += (i32)(nuapi.frame_time * -3500.0);
                     if (volume < -7000) {
                         StopVoice(voice_id);
@@ -1363,7 +1353,7 @@ void SoundVoiceManagerPC::UpdateVoices(void) {
     for (voice_id = 0; voice_id < 32; ++voice_id) {
         if (voices[voice_id].voice != NULL) {
             ++PCSoundOneShotVoiceCount;
-            voices[voice_id].voice->vtable->get_status(voices[voice_id].voice, &status);
+            voices[voice_id].voice->GetStatus(&status);
             if ((status & 1) == 0) {
                 StopVoice(voice_id);
             }
@@ -1380,7 +1370,7 @@ extern "C" void PCSoundMixCopy(i32 signal) {
             SetEvent(PCSoundMixEvent);
         }
         if (PCSoundCommitTarget != NULL) {
-            PCSoundCommitTarget->vtable->commit_deferred_settings(PCSoundCommitTarget);
+            PCSoundCommitTarget->CommitDeferredSettings();
         }
         SoundVoiceManager.UpdateVoices();
     }
@@ -1396,7 +1386,7 @@ extern "C" void NuSound3Update(void) {
             SetEvent(PCSoundMixEvent);
         }
         if (PCSoundCommitTarget != NULL) {
-            PCSoundCommitTarget->vtable->commit_deferred_settings(PCSoundCommitTarget);
+            PCSoundCommitTarget->CommitDeferredSettings();
         }
         SoundVoiceManager.UpdateVoices();
     }

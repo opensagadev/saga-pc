@@ -18,14 +18,8 @@ extern "C" {
     void *DisplayListBuildReflectionPacket(NUGLOBALRNDRSTATE *state);
     void *DisplayListBuildFogPacket(NUGLOBALRNDRSTATE *state);
     void *DisplayListBuildVertexGroupPacket(NUGLOBALRNDRSTATE *);
-    void NuPtlDmaSlotsExhausted(void);
-    void DisplayListSpecialTransformNoOp(nuhspecial_s *special, NUMTX *matrix);
     void NuVpBuildScalingTemplate(void);
-    void PCClipScreenUnsupported(void);
-    void NuTexBmpUnsupportedDepth(i32 bit_count, const char *path);
-    void NuQFntAtlasError(void);
 
-    void PCGraphicsRenderTextureAllocationError(void);
     void NuRndrStateGetTransform(NUMTX *, const NUMTL *);
     void NuRndrStateSetTransform(const NUMTX *);
     void NuRndrInit(VARIPTR *, VARIPTR);

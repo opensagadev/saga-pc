@@ -44,6 +44,12 @@ typedef struct NuKeyboardActionRecord { // size 0x17c
     u8 unknown_29_to_17b[0x17c - 0x29]; // 0x029
 } NuKeyboardActionRecord;
 
+/* Records 10 to 13 are the keyboards; the names are guesses. */
+enum NuKeyboardActionSlot {
+    NUKEYBOARDACTION_PRIMARY = 10,
+    NUKEYBOARDACTION_SECONDARY = 11,
+};
+
 typedef struct NuKeyboardActionState {        // size 0x660c
     u8 unknown_0000_to_4e33[0x4e34];          // 0x0000
     NuKeyboardActionRecord records[14];       // 0x4e34
@@ -469,7 +475,7 @@ void PC_INPUT_RUNTIME::SetMouseAxisModes(u8 x_mode, u8 y_mode, u8 wheel_mode) {
 }
 
 extern "C" {
-    PC_INPUT_RUNTIME *nu_input_state = 0;
+    static PC_INPUT_RUNTIME *nu_input_state = 0;
 }
 
 extern "C" void fun_006d3560(void) {
@@ -536,7 +542,7 @@ i32 PC_INPUT_RUNTIME::FindPrimaryConfig(PC_INPUT_CONFIG *config) {
 void PC_INPUT_RUNTIME::PromoteConfig(PC_INPUT_CONFIG *records, i32 count, PC_INPUT_CONFIG *config) {
     i32 index = 0;
     for (; index < count; ++index) {
-        if (config->product_id == records[index].product_id && records[index].key == config->key) {
+        if (config->product_id == records[index].product_id && config->key == records[index].key) {
             break;
         }
     }
@@ -2078,8 +2084,8 @@ extern "C" void ConfigureJoystickRanges(NuKeyboardDevice *device) {
 }
 
 extern "C" {
-    u8 nu_keyboard_pages[0x200] = {0};
-    i8 nu_keyboard_page_index = 0;
+    static u8 nu_keyboard_pages[0x200] = {0};
+    static i8 nu_keyboard_page_index = 0;
 }
 
 NuKeyboardOwner::NuKeyboardOwner() {
@@ -2683,8 +2689,7 @@ extern "C" {
 
 static void PcMouseUpdateInterpolation(void) {
     f32 elapsed = NuTimeGetFrameTime();
-    f32 exponent = (f32)(elapsed * 4.0);
-    PcMouseInterpolation = 1.0f - 1.0f / NuPow(2.0f, exponent);
+    PcMouseInterpolation = 1.0f - 1.0f / NuPow(2.0f, (f32)(elapsed * 4.0));
 }
 
 extern "C" {
@@ -2701,7 +2706,7 @@ void PC_INPUT_RUNTIME::ApplyMouseAxis(PC_INPUT_SAMPLE *sample) {
     f32 y = (f32)(runtime->mouse.delta[1] * -4.0);
     f32 square = x * x + y * y;
     if (square > 100000.0f) {
-        PcMouseTargetAngle = NuAtan2D(y, x);
+        PcMouseTargetAngle = NuAtan2D(x, y);
         i32 difference = PcMouseTargetAngle - PcMouseCurrentAngle;
         if (difference > 32768) {
             PcMouseCurrentAngle += 65536;
@@ -2736,10 +2741,10 @@ void PC_INPUT_RUNTIME::ApplyMouseAxis(PC_INPUT_SAMPLE *sample) {
     i32 sine = (PcMouseCurrentAngle >> 1) & 32767;
     f32 fx = -NuTrigTable[cosine] * PcMouseRadius;
     fx += 1.0f;
+    f32 scaled_x = (f32)(fx * 127.5);
     f32 fy = -NuTrigTable[sine] * PcMouseRadius;
     fy += 1.0f;
     sample->analog[0] = (u8)(i32)(fy * 127.5);
-    f32 scaled_x = (f32)(fx * 127.5);
     sample->analog[1] = (u8)(i32)scaled_x;
 }
 
@@ -2959,8 +2964,8 @@ extern "C" {
     }
 
     i32 PcKeyboardPressedKey = 0;
-    i32 PcKeyboardPreviousKey = 0;
-    i32 PcKeyboardHeldKey = 0;
+    static i32 PcKeyboardPreviousKey = 0;
+    static i32 PcKeyboardHeldKey = 0;
 
     void PcKeyboardReadKey(i32 *key, i32 *pressed, i32 *shift, i32 *repeat) {
         i32 page = nu_keyboard_page_index << 8;
@@ -3072,7 +3077,7 @@ i32 PC_INPUT_RUNTIME::BindingAvailable(i32 bank, i32 bank_count, i32 kind, i32 v
     i32 action;
 
     port = auxiliary_ports[bank];
-    if (port < 10 || port > 13) {
+    if (!PcInput_PortIsKeyboard(port)) {
         return 1;
     }
     if (kind == PC_BINDING_KEY) {
@@ -3169,19 +3174,21 @@ i32 PC_INPUT_RUNTIME::ResolveAuxiliaryConflicts(i32 auxiliary_index, i32 bank_co
 
 i32 PC_INPUT_RUNTIME::SelectConfiguration(i32 port, i32 key, i32 auxiliary_index) {
     PC_INPUT_CONFIG *config = NULL;
+    i32 search_key = key;
     for (i32 attempt = 0; attempt < 3; ++attempt) {
-        config = FindConfig(3, port, key);
+        config = FindConfig(3, port, search_key);
         if (config != NULL) {
             break;
         }
-        if (++key == 3) {
-            key = 0;
+        if (++search_key == 3) {
+            search_key = 0;
         }
     }
     InstallConfig(config, port, key, auxiliary_index >= 0, auxiliary_index);
     if (auxiliary_index >= 0 && (u32)(port - 10) <= 3) {
+        i32 ports[4];
         for (i32 device = 0; device < 3; ++device) {
-            (void)NuPadGetPort(device);
+            ports[device] = NuPadGetPort(device);
         }
         if (ResolveAuxiliaryConflicts(auxiliary_index, 4)) {
             config = NULL;
@@ -3191,11 +3198,12 @@ i32 PC_INPUT_RUNTIME::SelectConfiguration(i32 port, i32 key, i32 auxiliary_index
 }
 
 u8 PC_INPUT_RUNTIME::InstallDropInConfiguration(i32 port, i32 player_index) {
+    i32 ports[4];
     for (i32 bank = 0; bank < 3; ++bank) {
         if (bank == player_index) {
             continue;
         }
-        i32 linked_port = NuPadGetPort(bank);
+        i32 linked_port = ports[bank] = NuPadGetPort(bank);
         if (linked_port < 0) {
             continue;
         }
@@ -3204,20 +3212,21 @@ u8 PC_INPUT_RUNTIME::InstallDropInConfiguration(i32 port, i32 player_index) {
     }
     i32 key = player_index;
     PC_INPUT_CONFIG *config = NULL;
+    i32 search_key = key;
     for (i32 attempt = 0; attempt < 3; ++attempt) {
-        config = FindConfig(3, port, key);
+        config = FindConfig(3, port, search_key);
         if (config != NULL) {
             break;
         }
-        if (++key == 3) {
-            key = 0;
+        if (++search_key == 3) {
+            search_key = 0;
         }
     }
     if (config == NULL) {
         return 0;
     }
     InstallConfig(config, port, player_index, 1, player_index);
-    return ResolveAuxiliaryConflicts(player_index, 3) == 0;
+    return ResolveAuxiliaryConflicts(player_index, 3) ? 0 : 1;
 }
 
 i32 PC_INPUT_RUNTIME::SelectConfigurationKey(i32 key, i32 port) {
@@ -3637,17 +3646,16 @@ u32 PC_INPUT_RUNTIME::CombineUiButtons(i32 port, u32 buttons) {
     if ((u32)(port - 10) <= 3) {
         buttons = 0;
     }
-    const u8 *keys = nu_keyboard_pages + nu_keyboard_page_index * 256;
-    if (keys[0x1c]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0x1c]) {
         buttons |= PAD_BUTTON_CROSS;
     }
     if (mouse.buttons[0]) {
         buttons |= PAD_BUTTON_CROSS;
     }
-    if (keys[0x9c]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0x9c]) {
         buttons |= PAD_BUTTON_CROSS;
     }
-    if (keys[0x39]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0x39]) {
         buttons |= PAD_BUTTON_CROSS;
     }
     if (mouse.buttons[2]) {
@@ -3657,35 +3665,35 @@ u32 PC_INPUT_RUNTIME::CombineUiButtons(i32 port, u32 buttons) {
         if ((u32)(port - 10) <= 3) {
             buttons &= ~PAD_BUTTON_START;
         }
-        if (keys[1]) {
+        if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 1]) {
             buttons |= PAD_BUTTON_CIRCLE;
         }
     }
-    if (keys[0xe]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0xe]) {
         buttons |= PAD_BUTTON_CIRCLE;
     }
     if (mouse.buttons[1]) {
         buttons |= PAD_BUTTON_CIRCLE;
     }
-    if (keys[0x3b]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0x3b]) {
         buttons |= PAD_BUTTON_SQUARE;
     }
-    if (keys[0x3c]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0x3c]) {
         buttons |= PAD_BUTTON_TRIANGLE;
     }
-    if (keys[0xcd]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0xcd]) {
         buttons |= PAD_BUTTON_RIGHT;
     }
-    if (keys[0xcb]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0xcb]) {
         buttons |= PAD_BUTTON_LEFT;
     }
-    if (keys[0xd0]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0xd0]) {
         buttons |= PAD_BUTTON_DOWN;
     }
     if (mouse.delta[2] < 0.0f) {
         buttons |= PAD_BUTTON_DOWN;
     }
-    if (keys[0xc8]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0xc8]) {
         buttons |= PAD_BUTTON_UP;
     }
     if (mouse.delta[2] > 0.0f) {
@@ -3808,10 +3816,10 @@ void PC_INPUT_RUNTIME::ServicePendingCapture() {
     }
     UpdateMouse();
     for (i32 port = 0; port < 14; ++port) {
-        u32 mask = 1u << port;
         // Native 6d87a7 JNE skips SET bits: preserve this condition, even though
         // CaptureBinding then sees a clear bit and returns without recording.
-        if (!(action_mask & mask)) {
+        if (!(action_mask & (1u << port))) {
+            u32 mask = 1u << port;
             read_mask |= mask;
             action_mask &= ~mask;
             i32 valid = SampleDevice(port, &raw_sample);
@@ -4329,7 +4337,11 @@ void PcInput_EnableKeyboards(const i16 *keys, i32 count) {
         }
     }
     if (!recognized) {
-        state->records[state->fallback_action != 0 ? 11 : 10].active = 1;
+        i32 key = NUKEYBOARDACTION_PRIMARY;
+        if (state->fallback_action != 0) {
+            key = NUKEYBOARDACTION_SECONDARY;
+        }
+        state->records[key].active = 1;
     }
 }
 
@@ -4493,7 +4505,7 @@ i32 PC_INPUT_RUNTIME::ButtonNameDefault(i32 device, i32 button, char *destinatio
 
 static i32 PcXInputDeviceCount; // XInput pads found by the current device enumeration
 PC_DI_CAPS PcKeyboardCapabilities = {0};
-i32 PcInputSelectedPort = -1;
+static i32 PcInputSelectedPort = -1;
 
 extern "C" BOOL __stdcall InputEnumDevices(const PC_DI_INSTANCE *instance, void *unused) {
     PC_INPUT_RUNTIME *state = nu_input_state;

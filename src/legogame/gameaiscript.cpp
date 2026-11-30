@@ -1063,18 +1063,17 @@ extern "C" void *Condition_IsAliveInit(AISYS *system, char *name, AISCRIPT *scri
 
 extern "C" f32 Condition_IsAlive(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
     APIOBJECT *object = (APIOBJECT *)argument;
-    AIGROUP *group;
     GAMEOBJECT *member;
     i32 index;
     i32 count;
     if (object != NULL) {
-        group = object->ai->group;
-        if (group != NULL) {
-            count = group->member_count;
+        if (object->ai->group != NULL) {
+            count = object->ai->group->member_count;
             for (index = 0; index < count; ++index) {
-                member = (GAMEOBJECT *)group->members[index];
-                if (member != NULL && (member->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 &&
-                    (member->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 && member->dead == 0) {
+                if (object->ai->group->members[index] != NULL &&
+                    (((GAMEOBJECT *)object->ai->group->members[index])->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 &&
+                    (((GAMEOBJECT *)object->ai->group->members[index])->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 &&
+                    ((GAMEOBJECT *)object->ai->group->members[index])->dead == 0) {
                     return 1.0f;
                 }
             }
@@ -1766,7 +1765,7 @@ extern "C" void *Condition_PlayerInSockInit(AISYS *system, char *name, AISCRIPT 
 }
 
 extern "C" f32 Condition_PlayerInSock(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
-    if (argument != NULL && WORLD->sock_sys != NULL && &WORLD->sock_sys->socks[(i8)player->sock_index] == argument) {
+    if (argument != NULL && WORLD->sock_sys != NULL && &WORLD->sock_sys->socks[player->sock_index] == argument) {
         return 1.0f;
     }
     return 0.0f;
@@ -2089,27 +2088,17 @@ extern "C" f32 Condition_TakeOverTargetInTriggerArea(AISYS *system, AISCRIPTPROC
 
 extern "C" f32 Condition_EitherPlayerInMyTriggerArea(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name,
                                                      void *argument) {
-    AIAREA *area;
-    GAMEOBJECT *object;
-    i32 index;
-    i64 mask;
     if (system != NULL) {
-        area = process->trigger_area;
-        if (area != NULL) {
-            if (system->player_1 != NULL && area->system != NULL) {
-                object = (GAMEOBJECT *)system->player_1;
-                index = area - area->system->areas;
-                /* Wraps the 32-bit shift and sign-extends bit 31. */
-                mask = (i32)(1u << ((u32)index & 31));
-                if ((((CONDITION_TRIGGER_PLAYER_READER *)object)->membership & mask) != 0) {
+        if (process->trigger_area != NULL) {
+            if (system->player_1 != NULL && process->trigger_area->system != NULL) {
+                if ((((CONDITION_TRIGGER_PLAYER_READER *)system->player_1)->membership &
+                     (1 << (process->trigger_area - process->trigger_area->system->areas))) != 0) {
                     return 1.0f;
                 }
             }
-            if (system->player_2 != NULL && area->system != NULL) {
-                object = (GAMEOBJECT *)system->player_2;
-                index = area - area->system->areas;
-                mask = (i32)(1u << ((u32)index & 31));
-                if ((((CONDITION_TRIGGER_PLAYER_READER *)object)->membership & mask) != 0) {
+            if (system->player_2 != NULL && process->trigger_area->system != NULL) {
+                if ((((CONDITION_TRIGGER_PLAYER_READER *)system->player_2)->membership &
+                     (1 << (process->trigger_area - process->trigger_area->system->areas))) != 0) {
                     return 1.0f;
                 }
             }
@@ -2676,14 +2665,13 @@ extern "C" f32 Condition_AreaComplete(AISYS *system, AISCRIPTPROCESS *process, A
 
 extern "C" f32 Condition_ShouldAttackOpponent(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
     GAMEOBJECT *object;
-    APIOBJECT *opponent;
     if (packet == NULL || packet->owner == NULL || packet->owner->objptr == NULL) {
         return 0.0f;
     }
     object = packet->owner->objptr;
-    opponent = object->ai_packet.opponent;
-    if (opponent != NULL && opponent->owner != NULL && (object->ai_packet.flags & AIPACKET_OPPONENT_IS_A_THREAT) != 0 &&
-        object->ai_packet.opponent_metric < 1.0f && (opponent->owner->id == (u16)id_BAT || opponent->owner->id == (u16)id_SNAKE)) {
+    if (object->ai_packet.opponent != NULL && object->ai_packet.opponent->owner != NULL &&
+        (object->ai_packet.flags & AIPACKET_OPPONENT_IS_A_THREAT) != 0 && object->ai_packet.opponent_metric < 1.0f &&
+        (object->ai_packet.opponent->owner->id == (u16)id_BAT || object->ai_packet.opponent->owner->id == (u16)id_SNAKE)) {
         return 1.0f;
     }
     return 0.0f;
@@ -4325,14 +4313,11 @@ i32 Action_AttackOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *p
     GAMEOBJECT *object;
     GAMEOBJECT *target;
     APIOBJECT *opponent;
-    APIOBJECT *reloaded_opponent;
     i32 index;
     i32 fire;
     char *value;
     f32 distance_squared;
-    f32 goal_range;
     f32 attack_range;
-    f32 attack_squared;
     NUVEC delta;
     if (packet == NULL || packet->owner == NULL || ((APIOBJECT *)packet->owner)->owner == NULL) {
         return 1;
@@ -4387,8 +4372,7 @@ i32 Action_AttackOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *p
     }
     distance_squared = NuVecDistSqr(&target->position, &((APIOBJECT *)packet->owner)->position, &delta);
     if ((object->flags_ef4 & APIOBJECT_USE_ONE_AT_ONCE) != 0) {
-        reloaded_opponent = object->ai_packet.opponent;
-        if (oneAtOnce_CanAttack(object, reloaded_opponent->owner) != 0) {
+        if (oneAtOnce_CanAttack(object, object->ai_packet.opponent->owner) != 0) {
             packet->movement_instruction_parameter = 0.0f;
             processor->action_data_1 &= ~AIENGAGE_KEEP_RANGE;
         } else {
@@ -4409,9 +4393,8 @@ i32 Action_AttackOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *p
             packet->movement_look_target = &target->position;
         }
     } else {
-        goal_range = target->ai_packet.mover_height + packet->movement_instruction_parameter + packet->mover_height;
         AIMoveInstruction(packet, &target->ai_packet.last_path_position, 0.0f, &target->ai_packet.path_info, AIMOVE_TO_DESTINATION,
-                          goal_range);
+                          target->ai_packet.mover_height + packet->movement_instruction_parameter + packet->mover_height);
         packet->goal_speed_mode = 0;
     }
     fire = 0;
@@ -4421,8 +4404,7 @@ i32 Action_AttackOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *p
         }
         distance_squared = NuVecDistSqr(&target->position, &((APIOBJECT *)packet->owner)->position, &delta);
         attack_range = target->ai_packet.mover_height + processor->action_data_4 + object->ai_packet.mover_height;
-        attack_squared = attack_range * attack_range;
-        if (distance_squared < attack_squared) {
+        if (distance_squared < (attack_range * attack_range)) {
             fire = 1;
         }
     } else {
@@ -4682,9 +4664,7 @@ extern "C" i32 Action_ShootAtOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AI
     f32 distance;
     i32 outside_arc;
     NUVEC relative;
-    f32 interval;
     f32 interval_2;
-    f32 random;
 
     explicit_range = 0;
     if (packet == NULL || packet->owner == NULL || ((APIOBJECT *)packet->owner)->owner == NULL) {
@@ -4756,15 +4736,13 @@ extern "C" i32 Action_ShootAtOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AI
     }
     packet->movement_look_target = &opponent->position;
     if (MiniCutCam != 0 && (processor->action_data_1 & AIENGAGE_NO_FIRE_IN_MINICUT) != 0) {
-        interval = processor->action_data_5;
-        processor->action_timer = (f32)(NuRandFloat() * interval + 2.0);
+        processor->action_timer = (f32)(NuRandFloat() * processor->action_data_5 + 2.0);
     } else {
         processor->action_timer -= param_6;
     }
     if (opponent->dead == 0 && processor->action_timer <= 0.0f) {
         interval_2 = processor->action_data_5;
-        random = NuRandFloat();
-        processor->action_timer = (f32)(random * interval_2 + 0.5 * interval_2);
+        processor->action_timer = (f32)(NuRandFloat() * interval_2 + 0.5 * interval_2);
         if (PartyMemberInWay(object, opponent) == 0) {
             object->player.pad->buttons_pressed |= GAMEPAD_ACTION;
             object->script_fire_target = opponent;
@@ -6259,31 +6237,29 @@ i32 Action_UseCurrentSpeed(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *
     index = 0;
     if (packet != NULL && packet->owner != NULL && ((APIOBJECT *)packet->owner)->owner != NULL) {
         object = ((APIOBJECT *)packet->owner)->owner;
-        if (!first_time) {
-            return 1;
-        }
-        object->flags_ef4 |= APIOBJECT_USE_CURRENT_SPEED;
-        object->movement_speed_scale = 1.0f;
-        for (; index < num_params; index++) {
-            if (NuStrICmp(params[index], "FALSE") == 0) {
-                object->flags_ef4 &= ~APIOBJECT_USE_CURRENT_SPEED;
-            } else if ((value = NuStrIStr(params[index], "multiplier")) != NULL) {
-                object->movement_speed_scale = AIParamToFloat(processor, value + 11);
-            } else if (NuStrICmp(params[index], "snaptospeed") == 0) {
-                snap = 1;
+        if (first_time) {
+            object->flags_ef4 |= APIOBJECT_USE_CURRENT_SPEED;
+            object->movement_speed_scale = 1.0f;
+            for (; index < num_params; index++) {
+                if (NuStrICmp(params[index], "FALSE") == 0) {
+                    object->flags_ef4 &= ~APIOBJECT_USE_CURRENT_SPEED;
+                } else if ((value = NuStrIStr(params[index], "multiplier")) != NULL) {
+                    object->movement_speed_scale = AIParamToFloat(processor, value + 11);
+                } else if (NuStrICmp(params[index], "snaptospeed") == 0) {
+                    snap = 1;
+                }
             }
-        }
-        if ((object->flags_ef4 & APIOBJECT_USE_CURRENT_SPEED) != 0 && (object->portal_flags & APIOBJECT_UPDATE_SOCK_POS) == 0) {
-            object->portal_flags |= APIOBJECT_UPDATE_SOCK_POS;
-            if (!snap) {
-                return 1;
+            if ((object->flags_ef4 & APIOBJECT_USE_CURRENT_SPEED) != 0 && (object->portal_flags & APIOBJECT_UPDATE_SOCK_POS) == 0) {
+                object->portal_flags |= APIOBJECT_UPDATE_SOCK_POS;
+                if (snap) {
+                    ComplexSockPosition(WORLD->sock_sys, &object->position, object->sock_position.sock_index, object->sock_position.segment,
+                                        &object->sock_position);
+                    ComplexSockAngles(&object->player.sock_angles);
+                }
             }
-            ComplexSockPosition(WORLD->sock_sys, &object->position, object->sock_position.sock_index, object->sock_position.segment,
-                                &object->sock_position);
-            ComplexSockAngles(&object->player.sock_angles);
-        }
-        if (snap) {
-            CurrentStart(object, 1, 1);
+            if (snap) {
+                CurrentStart(object, 1, 1);
+            }
         }
     }
     return 1;
@@ -6299,11 +6275,10 @@ extern "C" i32 Action_SetMaxMovementRange(AISYS *system, AISCRIPTPROCESS *proces
     i32 all_non_party;
     GAMEOBJECT *object;
     range = 0.0f;
-    index = 0;
     all_non_party = 0;
     range_type = AIRANGE_CREATURE;
     if (first_time != 0) {
-        for (; index < count; index++) {
+        for (index = 0; index < count; index++) {
             if (NuStrICmp("Default", params[index]) == 0) {
                 range = DEFAULT_MOVE_RANGE;
             } else if (NuStrICmp("All_Non_Party", params[index]) == 0) {
@@ -7239,42 +7214,34 @@ i32 Action_SetPath(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, cha
 
     path = NULL;
     object = NULL;
-    if (param_5 == 0) {
-        return 1;
-    }
-    if (sys == NULL) {
-        return 1;
-    }
-    if (sys->path_sys == NULL) {
-        return 1;
-    }
-
-    path_system = sys->path_sys;
-    if (packet != NULL && packet->owner != NULL) {
-        object = packet->owner->objptr;
-    }
-    if (param_4 != 0) {
-        for (index = 0; index < param_4; ++index) {
-            value = NuStrIStr(params[index], "character=");
-            if (value != NULL) {
-                named = GetNamedGameObjectCallback != NULL ? GetNamedGameObjectCallback(sys, value + 10) : NULL;
-                object = named != NULL ? named->owner : NULL;
-            } else if (NuStrIStr(params[index], "path=LevelPath") != NULL) {
-                path = sys->path_sys->active_path;
-            } else if ((value = NuStrIStr(params[index], "path")) != NULL) {
-                value += 5;
-                for (path_index = 0; path_index < path_system->path_count; ++path_index) {
-                    if (NuStrICmp(path_system->paths[path_index]->name, value) == 0) {
-                        path = path_system->paths[path_index];
-                        break;
+    if (param_5 != 0 && sys != NULL && sys->path_sys != NULL) {
+        path_system = sys->path_sys;
+        if (packet != NULL && packet->owner != NULL) {
+            object = packet->owner->objptr;
+        }
+        if (param_4 != 0) {
+            for (index = 0; index < param_4; ++index) {
+                value = NuStrIStr(params[index], "character=");
+                if (value != NULL) {
+                    named = GetNamedGameObjectCallback != NULL ? GetNamedGameObjectCallback(sys, value + 10) : NULL;
+                    object = named != NULL ? named->owner : NULL;
+                } else if (NuStrIStr(params[index], "path=LevelPath") != NULL) {
+                    path = sys->path_sys->active_path;
+                } else if ((value = NuStrIStr(params[index], "path")) != NULL) {
+                    value += 5;
+                    for (path_index = 0; path_index < path_system->path_count; ++path_index) {
+                        if (NuStrICmp(path_system->paths[path_index]->name, value) == 0) {
+                            path = path_system->paths[path_index];
+                            break;
+                        }
                     }
                 }
             }
         }
-    }
-    if (object != NULL && path != NULL) {
-        AISysCharacterSetPath(&object->ai_packet, path);
-        AISysGetCharacterPathPos(WORLD->ai_sys, (APIOBJECT *)object, &object->ai_packet, 0xff, 1);
+        if (object != NULL && path != NULL) {
+            AISysCharacterSetPath(&object->ai_packet, path);
+            AISysGetCharacterPathPos(WORLD->ai_sys, (APIOBJECT *)object, &object->ai_packet, 0xff, 1);
+        }
     }
     return 1;
 }
@@ -7393,10 +7360,10 @@ i32 Action_GoToOriginalPath(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pa
             if (node->runtime_flags & 1) {
                 processor->action_data_3 = node;
                 AISysCharacterSetPath(packet, packet->path_info.path);
-                connection = &sys->path_sys->active_path->connections[(u16)node->path_flags];
+                processor->path_info.connection = &sys->path_sys->active_path->connections[(u16)node->path_flags];
                 processor->path_info.on_path = 1;
-                processor->path_info.connection = connection;
                 processor->path_info.direction = 0;
+                connection = processor->path_info.connection;
                 target_node = &processor->path_info.path->nodes[connection->node_indices[0]];
                 difference.x = node->position.x - target_node->position.x;
                 difference.z = node->position.z - target_node->position.z;
@@ -9954,11 +9921,9 @@ extern "C" i32 Action_GetLocatorFromSet(AISYS *sys, AISCRIPTPROCESS *processor, 
             furthest = 1;
         } else if (NuStrICmp(params[index], "furthest_from_either_player") == 0) {
             furthest = 1;
-            use_player = 1;
-            use_second_player = 1;
+            use_player = use_second_player = 1;
         } else if (NuStrICmp(params[index], "nearest_either_player") == 0) {
-            use_player = 1;
-            use_second_player = 1;
+            use_player = use_second_player = 1;
         }
     }
 
@@ -10027,9 +9992,11 @@ i32 Action_ProbeDroid(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packe
         return 1;
     }
     object = packet->owner->objptr;
-    if (player->cable != NULL && (bomb = player->cable->target) != NULL && bomb->id == id_DRAGBOMB) {
+    if (player->cable != NULL && player->cable->target != NULL && player->cable->target->id == id_DRAGBOMB) {
+        bomb = player->cable->target;
         towing_player = player;
-    } else if (player2 != NULL && player2->cable != NULL && (bomb = player2->cable->target) != NULL && bomb->id == id_DRAGBOMB) {
+    } else if (player2 != NULL && player2->cable != NULL && player2->cable->target != NULL && player2->cable->target->id == id_DRAGBOMB) {
+        bomb = player2->cable->target;
         towing_player = player2;
     } else {
         bomb = NULL;
@@ -10749,12 +10716,12 @@ extern "C" i32 Action_WalkBackwards(AISYS *sys, AISCRIPTPROCESS *processor, AIPA
 
 extern "C" i32 Action_AddScriptProcessor(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, i32 count,
                                          i32 first_time, f32 elapsed) {
+    i32 set = 0;
     char *script_name = NULL;
     char *name = NULL;
-    AIAREA *area = NULL;
     AILOCATORSET *locator_set = NULL;
     AILOCATOR *locator = NULL;
-    i32 set = 0;
+    AIAREA *area = NULL;
     NUGSPLINE *spline = NULL;
     i32 override_count = 0;
     char override_names[4][32];
@@ -10806,8 +10773,7 @@ extern "C" i32 Action_AddScriptProcessor(AISYS *system, AISCRIPTPROCESS *process
             created->creature_set = (u8)set;
             created->myspline = spline;
             if (name != NULL) {
-                world = WORLD;
-                NuStrCpy(world->script_processors[world->script_processor_count].name, name);
+                NuStrCpy(WORLD->script_processors[WORLD->script_processor_count].name, name);
             }
             world = WORLD;
             LevelScriptReStoreProgress(WORLD, &world->script_processors[world->script_processor_count]);
@@ -11387,8 +11353,8 @@ i32 Action_RaceOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pac
     GAMEOBJECT *actor;
     GAMEOBJECT *opponent;
     SOCKPOSITION projected_position;
-    NUVEC opponent_offset;
     NUVEC actor_offset;
+    NUVEC opponent_offset;
     NUVEC destination;
     f64 actor_distance;
     f32 distance_delta;

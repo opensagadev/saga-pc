@@ -5,7 +5,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-    void PCAnimationLoadFailureNoOp(char *);
+    void PCAnimationLoadFailureNoOp(char *path, ...);
     /* An empty diagnostic hook the callers pass their arguments to; C callers see it unprototyped. */
 #ifdef __cplusplus
     void AnimationDiagnosticNoOp(...);

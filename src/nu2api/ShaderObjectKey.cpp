@@ -48,7 +48,7 @@ void PC_SHADER_MATERIAL_FILTER::Initialize(const NUSHADERMTLDESC *desc, const NU
     }
 }
 
-bool PC_SHADER_MATERIAL_FILTER::UnfilteredHasLayer(i32 which) const {
+inline bool PC_SHADER_MATERIAL_FILTER::UnfilteredHasLayer(i32 which) const {
     switch (which) {
         case 0:
             return true;
@@ -97,7 +97,8 @@ bool PC_SHADER_MATERIAL_FILTER::HasLayerVertexFlag8(i32 layer) const {
 
 bool PC_SHADER_MATERIAL_FILTER::HasLayer(i32 which) const {
     if (variant != 0) {
-        return UnfilteredHasLayer(which) && which == 0 && (descriptor->shadow_set & 1) != 0;
+        /* HasShadowSetLayer(which), expanded in place */
+        return UnfilteredHasLayer(which) && (which == 0 ? descriptor->shadow_set & 1 : 0);
     }
     return UnfilteredHasLayer(which);
 }

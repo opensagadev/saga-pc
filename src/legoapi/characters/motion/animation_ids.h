@@ -90,14 +90,9 @@ extern "C" {
     extern i16 LEGOACT_SUPERCARRY_LAND;
     extern i16 LEGOACT_SUPERCARRY_FALLLAND;
     extern i16 LEGOACT_MAGNET_WALK_METAL;
-    extern i16 LEGOACT_MAGNET_TIPTOE;
-    extern i16 LEGOACT_MAGNET_WALK;
-    extern i16 LEGOACT_MAGNET_RUN;
-    extern i16 LEGOACT_MAGNET_LAND;
     extern i16 LEGOACT_WHIP_CRACK;
     extern i16 LEGOACT_WHIP_GRAB;
     extern i16 LEGOACT_WHIP_BREAK;
-    extern i16 LEGOACT_TEETER;
     extern i16 LEGOACT_WHIP_START;
 #ifdef __cplusplus
 }

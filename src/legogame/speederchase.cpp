@@ -72,8 +72,7 @@ void SpeederChaseA_Init(WORLDINFO *world) {
     NuSpecialFind(world->current_gscn, &LevHSpecial[7], "clear4_ffield1", 1);
     NuSpecialFind(world->current_gscn, &LevHSpecial[8], "clear4_ffield2", 1);
     SpeederChaseTime0 = SpeederChaseTime1 = 0.0f;
-    LevSfxFlag.words[1] = LevSfxFlag.words[0] = 0;
-    LevSfxFlag.playing[8] = 0;
+    memset(LevSfxFlag.playing, 0, 9);
     SpeederChaseState0 = SpeederChaseState1 = 0;
 }
 

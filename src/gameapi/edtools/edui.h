@@ -232,8 +232,6 @@ extern "C" {
     extern f32 FS_Width;
     extern struct eduiitem_s *edui_last_item;
     struct eduiitem_s *eduiItemGreyPickCreate(u32 data, void *colours, void *callback, char *text);
-    extern i32 edui_donotdraw;
-    extern struct vufnt_s *edui_font;
     extern u32 eduimenu_outline_colour;
     extern u32 eduimenu_selected_outline_colour;
     struct eduiitem_s *eduiItemColourPickCreate(u32 arg0, void *arg1, void *arg2, char *arg3);
@@ -259,8 +257,6 @@ extern "C" {
     extern char *textrow[4];
     extern i32 numInteracts;
     extern u32 edui_cursor_buttons;
-    extern u32 edui_cursor_buttons_db;
-    extern f32 edui_cursor_x;
     extern f32 edui_cursor_y;
     extern i32 selection_value;
     extern char FS_ParentEntry[8];
@@ -308,7 +304,7 @@ struct eduimenu_s {                                                     // size 
         struct {                // size 0x4
             u32 : 1;            // 0x38:0
             i32 horizontal : 1; // 0x38:1
-            u32 pinned : 1;     // 0x38:2
+            i32 pinned : 1;     // 0x38:2
             u32 : 29;           // 0x38:3
         };
     }; // 0x38

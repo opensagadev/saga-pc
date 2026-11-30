@@ -107,7 +107,12 @@ struct MemoryBuffer { // size 0x10
 };
 
 template <class T> T *CreateObject(MemoryBuffer *buffer) {
-    return new (buffer->Allocate(sizeof(T))) T();
+    T *object = NULL;
+    void *memory = buffer->Allocate(sizeof(T));
+    if (memory != NULL) {
+        object = new (memory) T();
+    }
+    return object;
 }
 
 /* Fixed-size stack of the open stream blocks. Like CSListLink, the
@@ -4605,8 +4610,7 @@ void DrawBezierLine(VuVec &start, VuVec &start_control, VuVec &end, VuVec &end_c
         distance = 5.5f;
     }
     VuVec chord = end - start;
-    f32 length = chord.x * chord.x + chord.y * chord.y + chord.z * chord.z;
-    if (BezierDrawTolerance * distance < length && bezierdraw_depth < 16) {
+    if (BezierDrawTolerance * distance < (chord.x * chord.x + chord.y * chord.y + chord.z * chord.z) && bezierdraw_depth < 16) {
         bezierdraw_depth++;
         __declspec(align(16)) VuVec points[6];
         VuVecCopy(points[0], (start_control + end_control) * 0.5);
@@ -5368,9 +5372,9 @@ void ClassEditor::cbEdFilterLED(eduimenu_s *, eduiitem_s *item, u32) {
 
 /* Pinning keeps the menu open when it loses the focus; unpinning closes it. */
 void ClassEditor::cbEdClassSetPinned(eduimenu_s *menu, eduiitem_s *item, u32) {
-    menu->flags ^= EDUI_MENU_PINNED;
+    menu->pinned = !menu->pinned;
     item->highlighted = !item->highlighted;
-    if (menu->flags & EDUI_MENU_PINNED) {
+    if (menu->pinned) {
         eduiMenuDetach(menu);
         edLevelPinnedMenu = menu;
     } else {
@@ -7770,9 +7774,10 @@ i32 ClassEditor::FindNearestObject(VuVec &origin, VuVec &direction, ClassObject 
         if (candidates[i].object == after.object) {
             if (i < count - 1) {
                 nearest = candidates[i + 1];
-                return 1;
+            } else {
+                nearest = candidates[0];
             }
-            break;
+            return 1;
         }
     }
     nearest = candidates[0];
@@ -9776,12 +9781,11 @@ void *KnotHelper::CreateObject(void *, i32, i32) {
         theSplineHelper.objects.InsertAfter(spline, NULL);
     }
     SplineKnot *knot = new SplineKnot;
-    if (knot == NULL) {
-        return NULL;
+    if (knot != NULL) {
+        knot->spline = spline;
+        spline->knots.InsertAfter(knot, selected_knot);
+        knot->Smooth();
     }
-    knot->spline = spline;
-    spline->knots.InsertAfter(knot, selected_knot);
-    knot->Smooth();
     return knot;
 }
 
@@ -9808,8 +9812,8 @@ void ClassEditor::FocusSelected() {
         NUCAMERA *camera = edmainGetCamera();
         f32 half_fov = camera->fov * 0.5;
         i32 angle = static_cast<i32>(half_fov * 10430.3779296875);
-        radius = radius * static_cast<f64>(1.2f) * (NuTrigTable[(angle + 0x4000) >> 1 & 0x7fff] / NuTrigTable[angle >> 1 & 0x7fff]);
-        edcamSetDist(-radius);
+        f32 distance = radius * static_cast<f64>(1.2f) * (NuTrigTable[(angle + 0x4000) >> 1 & 0x7fff] / NuTrigTable[angle >> 1 & 0x7fff]);
+        edcamSetDist(-distance);
     }
 }
 

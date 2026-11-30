@@ -201,7 +201,7 @@ extern "C" {
     void IndexLights(RTL_SET *, VARIPTR *, i32);
     void rtlProcessLights(void *, f32);
     void rtlSwapSetEndianess(void *);
-    RTL_SET *rtlLoadSet(char *, VARIPTR *, i32);
+    RTL_SET *rtlLoadSet(char *, VARIPTR *, VARIPTR);
     i32 rtlInitDynamic(VARIPTR *, VARIPTR, i32);
 
     typedef struct BURN_SET {            // size 0x564

@@ -741,7 +741,7 @@ void Grabber_Update(WORLDINFO *world) {
             grabber->grab_position.z = next.z;
             if ((grabber->target_velocity.x != 0.0f || grabber->target_velocity.y != 0.0f || grabber->target_velocity.z != 0.0f) &&
                 Cheat_PowerUpActive(-1) == 0) {
-                ConstantRumble(NULL, (f32)qrand() * PlayerRandomScale * 0.4f * (NuVecMag(&grabber->velocity) / grabber->speed), 0.15f);
+                ConstantRumble(NULL, (f32)qrand() * (1.0f / 65535.0f) * 0.4f * (NuVecMag(&grabber->velocity) / grabber->speed), 0.15f);
             }
         } else {
             grabber->target_velocity = v000;

@@ -33,7 +33,7 @@ extern "C" {
     extern LANGUAGEDATA Game_LanguageList[7];
     extern i32 SuperStory;
     extern i32 reset_area;
-    extern volatile i32 abort_load;
+    extern i32 abort_load;
     extern i32 NewMode;
     extern i32 frameout;
     extern i32 screendump;

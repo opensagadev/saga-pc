@@ -264,8 +264,6 @@ extern "C" {
         i32 visible;             // 0x28
     } TimeBarSet;
 
-    extern TimeBarSet *NuTimeBar_SetList[16];
-    extern i32 NuTimeBar_Initialised;
     extern i32 NuTimeBar_PeakReset;
     extern i32 NuTimeBar_EngineEnabled;
     extern i32 NuTimeBar_GpuFrameOutEnabled;
@@ -335,7 +333,6 @@ extern "C" {
 #define AxisClipAbsFrustumPlanes CameraClipPlanes.abs_frustum
 // NOLINTNEXTLINE(readability-identifier-naming)
 #define AxisClipAbsScissorPlanes CameraClipPlanes.abs_scissor
-    extern i32 NuTextureCapacityPC;
     extern i32 NuTextureLoadCountPC;
     extern i32 *NuTextureLoadOrderPC;
     extern i32 nuspecial_draw_state;

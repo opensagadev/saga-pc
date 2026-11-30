@@ -258,6 +258,7 @@ extern "C" {
     }
 
     NULSTHDR *bgproc_procinfo_pool = 0;
+    static BGPROCINFO *bgproc_active = 0;
 
     BGPROCINFO *bgGetProcActive(void) {
         if (bgproc_active != NULL) {
@@ -412,15 +413,21 @@ extern "C" {
 
     void bgProcCancelPending(void) {
         BGPROCINFO *info = (BGPROCINFO *)NuLstGetNext(bgproc_procinfo_pool, (NULNKHDR *)bgproc_active);
-        while (info != NULL) {
-            BGPROCINFO *next = (BGPROCINFO *)NuLstGetNext(bgproc_procinfo_pool, (NULNKHDR *)info);
+        do {
+            BGPROCINFO *next;
+            bgprocdofn *ack_fn;
+            if (info == NULL) {
+                break;
+            }
+            next = (BGPROCINFO *)NuLstGetNext(bgproc_procinfo_pool, (NULNKHDR *)info);
             info->work_finished = 1;
-            if (info->ack_fn != NULL) {
-                info->ack_fn(info);
+            ack_fn = info->ack_fn;
+            if (ack_fn != NULL) {
+                ack_fn(info);
             }
             NuLstFree((NULNKHDR *)info);
             info = next;
-        }
+        } while (info != NULL);
         if (bgproc_active != NULL) {
             bgproc_active->work_finished = 1;
         }
@@ -807,17 +814,13 @@ extern "C" {
     void PCThreadCriticalSectionDeleteNoOp(i32 index) {
     }
 
-    // noinline: the original calls NuThreadCriticalSectionBegin out of line from
-    // PCDisplayListCriticalSectionEnter; VC8 would inline it there.
-    __declspec(noinline) void NuThreadCriticalSectionBegin(i32 section_index) {
+    void NuThreadCriticalSectionBegin(i32 section_index) {
         if (section_index >= 1 && section_index <= 12) {
             EnterCriticalSection(&PCThreadCriticalSections[section_index - 1]);
         }
     }
 
-    // noinline: the original calls NuThreadCriticalSectionEnd out of line from
-    // PCDisplayListCriticalSectionLeave; VC8 would inline it there.
-    __declspec(noinline) void NuThreadCriticalSectionEnd(i32 section_index) {
+    void NuThreadCriticalSectionEnd(i32 section_index) {
         if (section_index >= 1 && section_index <= 12) {
             LeaveCriticalSection(&PCThreadCriticalSections[section_index - 1]);
         }

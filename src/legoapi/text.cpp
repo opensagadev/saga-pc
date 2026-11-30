@@ -463,10 +463,7 @@ void TextCrawl_Draw(f32 dt, i32 paragraphs, f32 alpha, char *text) {
     i32 area_index;
     i32 paragraph_count;
     i8 crawl_area;
-    char *episode_name;
-    char *episode_text;
-    char *chapter_text;
-    char *area_name;
+    char *lines[4];
     char chapter_buffer[0x40];
     NUMTX matrix;
     f32 colour_scale = 1.0f;
@@ -499,59 +496,59 @@ void TextCrawl_Draw(f32 dt, i32 paragraphs, f32 alpha, char *text) {
         area_index = -1;
     }
     paragraph_count = 0;
-    episode_name = NULL;
-    episode_text = NULL;
-    chapter_text = NULL;
-    area_name = NULL;
+    lines[0] = NULL;
+    lines[1] = NULL;
+    lines[2] = NULL;
+    lines[3] = NULL;
     if (text != NULL) {
-        episode_name = text;
+        lines[0] = text;
         body_text_id = -1;
     } else {
         mission = Mission_Active(NULL);
         if (mission != NULL) {
             i32 name_id = mission->name_id;
             if (name_id != -1 && TTab[name_id] != NULL) {
-                area_name = TTab[name_id];
+                lines[3] = TTab[name_id];
             }
             body_text_id = mission->text_id;
             paragraph_count = 3;
         } else if (Arcade != 0) {
             if (area != NULL && area->name_id != -1) {
-                area_name = TTab[area->name_id];
+                lines[3] = TTab[area->name_id];
             }
             body_text_id = Arcade_TextCrawlID;
             paragraph_count = Arcade_TextCrawlParagraphs;
         } else if (episode_index != -1) {
             if (EDataList[episode_index].name_id != -1) {
-                episode_name = TTab[EDataList[episode_index].name_id];
+                lines[0] = TTab[EDataList[episode_index].name_id];
             }
             if (EDataList[episode_index].text_id != -1) {
-                episode_text = TTab[EDataList[episode_index].text_id];
+                lines[1] = TTab[EDataList[episode_index].text_id];
             }
             if (area_index != -1) {
                 if (area->flags & AREAFLAG_BONUS_AREA) {
                     if (area->flags & AREAFLAG_VEHICLE_AREA) {
                         if (TextCrawlCurrent->vehicle_bonus_text != NULL) {
-                            chapter_text = TTab[*TextCrawlCurrent->vehicle_bonus_text];
+                            lines[2] = TTab[*TextCrawlCurrent->vehicle_bonus_text];
                         }
                     } else {
                         if (TextCrawlCurrent->character_bonus_text != NULL) {
-                            chapter_text = TTab[*TextCrawlCurrent->character_bonus_text];
+                            lines[2] = TTab[*TextCrawlCurrent->character_bonus_text];
                         }
                     }
                 } else {
                     if (TextCrawlCurrent->heading_text != NULL) {
                         sprintf(chapter_buffer, "%s %i", TTab[*TextCrawlCurrent->heading_text], area_index + 1);
-                        chapter_text = chapter_buffer;
+                        lines[2] = chapter_buffer;
                     }
                 }
                 if (area->name_id != -1) {
-                    area_name = TTab[area->name_id];
+                    lines[3] = TTab[area->name_id];
                 }
             }
         } else {
             if (area != NULL && area->name_id != -1) {
-                area_name = TTab[area->name_id];
+                lines[3] = TTab[area->name_id];
             }
         }
     }
@@ -581,34 +578,34 @@ void TextCrawl_Draw(f32 dt, i32 paragraphs, f32 alpha, char *text) {
     y = (f32)(TextCrawlTime * (f64)0.4f - 4.5);
     x_scale = TextCrawlScaleX * TextScaleX;
     y_scale = TextCrawlScaleY * TextScaleY;
-    if (episode_name != NULL) {
+    if (lines[0] != NULL) {
         if (text != NULL && NuStrCmp(text, "?") == 0) {
             NuQFntSetScale(QFont3DZ, (f32)(x_scale * 2.0), (f32)(y_scale * 3.0));
         } else {
             NuQFntSetScale(QFont3DZ, x_scale, y_scale);
         }
-        Text3DStringEncode(episode_name, encoded);
+        Text3DStringEncode(lines[0], encoded);
         NuQFntMove(QFont3DZ, (f32)(-NuQFntPrintLenW(QFont3DZ, encoded) * 0.5), y, 0.0f);
         NuQFntPrintW(QFont3DZ, encoded);
         y = (f32)(y + NuQFntHeight(QFont3DZ) * 1.5);
     }
-    if (episode_text != NULL) {
+    if (lines[1] != NULL) {
         NuQFntSetScale(QFont3DZ, x_scale, (f32)(y_scale * 2.0));
-        Text3DStringEncode(episode_text, encoded);
+        Text3DStringEncode(lines[1], encoded);
         NuQFntMove(QFont3DZ, (f32)(-NuQFntPrintLenW(QFont3DZ, encoded) * 0.5), y, 0.0f);
         NuQFntPrintW(QFont3DZ, encoded);
         y = (f32)(y + NuQFntHeight(QFont3DZ) * 1.5);
     }
-    if (chapter_text != NULL) {
+    if (lines[2] != NULL) {
         NuQFntSetScale(QFont3DZ, x_scale, y_scale);
-        Text3DStringEncode(chapter_text, encoded);
+        Text3DStringEncode(lines[2], encoded);
         NuQFntMove(QFont3DZ, (f32)(-NuQFntPrintLenW(QFont3DZ, encoded) * 0.5), y, 0.0f);
         NuQFntPrintW(QFont3DZ, encoded);
         y = (f32)(y + NuQFntHeight(QFont3DZ) * 1.5);
     }
-    if (area_name != NULL) {
+    if (lines[3] != NULL) {
         NuQFntSetScale(QFont3DZ, x_scale, (f32)(y_scale * 2.0));
-        Text3DStringEncode(area_name, encoded);
+        Text3DStringEncode(lines[3], encoded);
         NuQFntMove(QFont3DZ, (f32)(-NuQFntPrintLenW(QFont3DZ, encoded) * 0.5), y, 0.0f);
         NuQFntPrintW(QFont3DZ, encoded);
         y = (f32)(y + NuQFntHeight(QFont3DZ) * 1.5);
@@ -616,14 +613,17 @@ void TextCrawl_Draw(f32 dt, i32 paragraphs, f32 alpha, char *text) {
     if (body_text_id != -1) {
         NuQFntSetScale(QFont3DZ, x_scale, y_scale);
         if (paragraph_count == 0) {
-            paragraph_count = area == NULL ? TextCrawlCurrent->paragraph_count : area->text_id_value;
+            if (area != NULL) {
+                paragraph_count = area->text_id_value;
+            } else {
+                paragraph_count = TextCrawlCurrent->paragraph_count;
+            }
         }
         for (i = 0; i < paragraph_count; ++i) {
-            char *paragraph = TTab[body_text_id + i];
-            if (paragraph == NULL || *paragraph == '\0') {
+            if (TTab[body_text_id + i] == NULL || *TTab[body_text_id + i] == '\0') {
                 break;
             }
-            Text3DStringEncode(paragraph, encoded);
+            Text3DStringEncode(TTab[body_text_id + i], encoded);
             y += NuQFntPrintJustifiedW(QFont3DZ, encoded, (f32)(-TextCrawlLineWidth * 0.5), y, 0.0f, x_scale, y_scale, TextCrawlLineWidth,
                                        TextCrawlLineSpacing, colour, &matrix);
             y += NuQFntHeight(QFont3DZ);

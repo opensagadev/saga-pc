@@ -69,7 +69,6 @@
 
 extern "C" {
     extern f32 HudBossIconScale;
-    extern f32 MeleeRowsSpacing;
     extern f32 MeleeRowsScale;
     extern f32 MeleeRowsYOffset;
 }
@@ -968,7 +967,7 @@ extern "C" {
         drawbosshitpoints = object;
     }
 
-    f32 MeleeRowsSpacing = 0.15f;
+    static f32 MeleeRowsSpacing = 0.15f;
 
     void DrawMeleeTargets(i16 *targets, u8 *status, i32 count) {
         f32 alpha;

@@ -9,6 +9,14 @@
 
 extern "C" {
 
+    /* The episode list load report. Its print is compiled out of the shipped build; what is left stores through a pointer to
+     * its own local, which emits nothing but keeps every call. */
+    void EpisodesConfigDiagnostic(const char *format, ...) {
+        i32 length;
+        i32 *out = &length;
+        *out = 0;
+    }
+
     EPISODEDATA *Episodes_ConfigureList(char *path, VARIPTR *buffer, VARIPTR *buffer_end, i32 max_count, i32 *count_out) {
         NUFPAR *parser = NuFParCreate(path);
         EPISODEDATA *episode_base;

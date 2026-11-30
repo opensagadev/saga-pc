@@ -2718,8 +2718,8 @@ void AIScriptClearInterrupt(AISCRIPTPROCESS *processor, char *state_name) {
     }
 }
 
-// noinline: the original calls AISysBufferAlloc out of line from pathEditorCreateData; VC8 would inline it there.
-__declspec(noinline) void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, u32 size) {
+// One inline function: the compiler expands it at some sites and calls the standalone copy at others.
+void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, u32 size) {
     void *result = NULL;
 
     if (cursor != NULL && end != NULL) {
@@ -2821,13 +2821,13 @@ static AIPATHSYS *AISysLoadPaths(VARIPTR *cursor, i32 version, NUGSCN *scene, VA
     i32 character_count;
     char special_name[256];
     if (count != 0) {
-        AISYS_BUFFER_ALLOCATE(AIPATHSYS *, system, cursor, end, sizeof(*system));
+        system = AISysBufferAlloc(cursor, end, sizeof(*system));
         if (system != NULL) {
             system->path_count = (u8)count;
             system->paths = AISysBufferAlloc(cursor, end, system->path_count * sizeof(AIPATH *));
             for (path_index = 0; path_index < system->path_count; ++path_index) {
                 AIPATH *path;
-                AISYS_BUFFER_ALLOCATE(AIPATH *, system->paths[path_index], cursor, end, sizeof(AIPATH));
+                system->paths[path_index] = AISysBufferAlloc(cursor, end, sizeof(AIPATH));
                 path = system->paths[path_index];
                 EdFileRead(path->name, 16);
                 path->node_count = (u8)EdFileReadChar();
@@ -2839,7 +2839,7 @@ static AIPATHSYS *AISysLoadPaths(VARIPTR *cursor, i32 version, NUGSCN *scene, VA
                     path->connection_count = EdFileReadShort();
                 }
                 if (path->connection_count != 0) {
-                    AISYS_BUFFER_ALLOCATE(AIPATHCNX *, path->connections, cursor, end, path->connection_count * sizeof(AIPATHCNX));
+                    path->connections = AISysBufferAlloc(cursor, end, path->connection_count * sizeof(AIPATHCNX));
                     for (index = 0; index < path->connection_count; ++index) {
                         AIPATHCNX *connection = &path->connections[index];
                         connection->node_indices[0] = (u8)EdFileReadChar();
@@ -2869,12 +2869,12 @@ static AIPATHSYS *AISysLoadPaths(VARIPTR *cursor, i32 version, NUGSCN *scene, VA
                     EdFileReadChar();
                 }
                 if (path->node_count != 0) {
-                    AISYS_BUFFER_ALLOCATE(AIPATHNODE *, path->nodes, cursor, end, path->node_count * sizeof(AIPATHNODE));
+                    path->nodes = AISysBufferAlloc(cursor, end, path->node_count * sizeof(AIPATHNODE));
                     for (index = 0; index < path->node_count; ++index) {
                         AIPATHNODE *node = &path->nodes[index];
                         length = EdFileReadInt();
                         if (length != 0) {
-                            AISYS_BUFFER_ALLOCATE(char *, node->name, cursor, end, length + 1);
+                            node->name = AISysBufferAlloc(cursor, end, length + 1);
                             EdFileRead(node->name, length);
                         }
                         node->position.x = EdFileReadFloat();
@@ -2911,8 +2911,7 @@ static AIPATHSYS *AISysLoadPaths(VARIPTR *cursor, i32 version, NUGSCN *scene, VA
                             node->special_position.z = EdFileReadFloat();
                         }
                         if (path->connections != NULL && node->connection_count != 0) {
-                            AISYS_BUFFER_ALLOCATE(AIPATHCNX **, node->connections, cursor, end,
-                                                  node->connection_count * sizeof(AIPATHCNX *));
+                            node->connections = AISysBufferAlloc(cursor, end, node->connection_count * sizeof(AIPATHCNX *));
                             for (row = 0; row < node->connection_count; ++row) {
                                 node->connections[row] = &path->connections[EdFileReadShort()];
                             }
@@ -2929,37 +2928,37 @@ static AIPATHSYS *AISysLoadPaths(VARIPTR *cursor, i32 version, NUGSCN *scene, VA
                     }
                     AIPathCalcExtents(path);
                 }
-                AISYS_BUFFER_ALLOCATE(u8 **, path->route_matrix, cursor, end, path->node_count * sizeof(u8 *));
+                path->route_matrix = AISysBufferAlloc(cursor, end, path->node_count * sizeof(u8 *));
                 for (index = 0; index < path->node_count; ++index) {
-                    AISYS_BUFFER_ALLOCATE(u8 *, path->route_matrix[index], cursor, end, path->node_count);
+                    path->route_matrix[index] = AISysBufferAlloc(cursor, end, path->node_count);
                     EdFileRead(path->route_matrix[index], path->node_count);
                 }
                 if (version >= 5) {
                     path->route_count = (u8)EdFileReadChar();
                     if (path->route_count != 0) {
-                        AISYS_BUFFER_ALLOCATE(AIPATHROUTE *, path->routes, cursor, end, path->route_count * sizeof(AIPATHROUTE));
+                        path->routes = AISysBufferAlloc(cursor, end, path->route_count * sizeof(AIPATHROUTE));
                         for (route_index = 0; route_index < path->route_count; ++route_index) {
                             AIPATHROUTE *route = &path->routes[route_index];
                             length = EdFileReadChar();
                             if (length != 0) {
-                                AISYS_BUFFER_ALLOCATE(char *, route->name, cursor, end, length);
+                                route->name = AISysBufferAlloc(cursor, end, length);
                                 EdFileRead(route->name, length);
                                 route->route_count = (u8)EdFileReadChar();
                                 route->exit_node_count = (u8)EdFileReadChar();
                                 EdFileReadChar();
                                 EdFileReadChar();
                                 if (path->node_count != 0 && route->route_count != 0) {
-                                    AISYS_BUFFER_ALLOCATE(u8 *, route->node_routes, cursor, end, path->node_count);
+                                    route->node_routes = AISysBufferAlloc(cursor, end, path->node_count);
                                     EdFileRead(route->node_routes, path->node_count);
-                                    AISYS_BUFFER_ALLOCATE(u8 *, route->node_directions, cursor, end, route->route_count);
+                                    route->node_directions = AISysBufferAlloc(cursor, end, route->route_count);
                                     EdFileRead(route->node_directions, route->route_count);
-                                    AISYS_BUFFER_ALLOCATE(u8 **, route->route_nodes, cursor, end, route->route_count * sizeof(u8 *));
+                                    route->route_nodes = AISysBufferAlloc(cursor, end, route->route_count * sizeof(u8 *));
                                     for (row = 0; row < route->route_count; ++row) {
-                                        AISYS_BUFFER_ALLOCATE(u8 *, route->route_nodes[row], cursor, end, route->route_count);
+                                        route->route_nodes[row] = AISysBufferAlloc(cursor, end, route->route_count);
                                         EdFileRead(route->route_nodes[row], route->route_count);
                                     }
                                     if (route->exit_node_count != 0) {
-                                        AISYS_BUFFER_ALLOCATE(u8 *, route->exit_nodes, cursor, end, route->exit_node_count);
+                                        route->exit_nodes = AISysBufferAlloc(cursor, end, route->exit_node_count);
                                         EdFileRead(route->exit_nodes, route->exit_node_count);
                                     }
                                 }
@@ -2988,8 +2987,7 @@ static AIPATHSYS *AISysLoadPaths(VARIPTR *cursor, i32 version, NUGSCN *scene, VA
                     path->special_route_count = (u8)EdFileReadChar();
                     if (path->special_route_count != 0) {
                         AIPATHNODELINK *link;
-                        AISYS_BUFFER_ALLOCATE(AIPATHNODELINK *, path->special_routes, cursor, end,
-                                              path->special_route_count * sizeof(AIPATHNODELINK));
+                        path->special_routes = AISysBufferAlloc(cursor, end, path->special_route_count * sizeof(AIPATHNODELINK));
                         link = path->special_routes;
                         for (index = 0; index < path->special_route_count; ++index, ++link) {
                             link->node_index = EdFileReadUnsignedChar();
@@ -3007,7 +3005,7 @@ static AIPATHSYS *AISysLoadPaths(VARIPTR *cursor, i32 version, NUGSCN *scene, VA
                     for (index = 0; index < system->special_route_count; ++index, ++route) {
                         route->path_count = (u8)EdFileReadChar();
                         if (route->path_count != 0) {
-                            AISYS_BUFFER_ALLOCATE(AIPATH **, route->paths, cursor, end, route->path_count * sizeof(AIPATH *));
+                            route->paths = AISysBufferAlloc(cursor, end, route->path_count * sizeof(AIPATH *));
                             for (row = 0; row < route->path_count; ++row) {
                                 i32 path_index = EdFileReadChar();
                                 route->paths[row] = system->paths[path_index];
@@ -9079,7 +9077,7 @@ static void pathEditorCreateSpecialRouteData(AIPATH *path, EDAIPATH_s *editor_pa
     } else {
         EDAIPATHNODE_s *editor_node;
         i32 route_index;
-        AISYS_BUFFER_ALLOCATE(AIPATHROUTE *, path->routes, cursor, end, path->route_count * sizeof(AIPATHROUTE));
+        path->routes = AISysBufferAlloc(cursor, end, path->route_count * sizeof(AIPATHROUTE));
         memset(path->routes, 0, path->route_count * sizeof(AIPATHROUTE));
         for (slot = 0; slot < 16; ++slot) {
             AIPATHROUTE *route;
@@ -9091,7 +9089,7 @@ static void pathEditorCreateSpecialRouteData(AIPATH *path, EDAIPATH_s *editor_pa
             route = &path->routes[route_indices[slot]];
             name_length = strlen(editor_path->routes[slot].name);
             if ((name_length != 0)) {
-                AISYS_BUFFER_ALLOCATE(char *, route->name, cursor, end, name_length + 1);
+                route->name = AISysBufferAlloc(cursor, end, name_length + 1);
                 strcpy(route->name, editor_path->routes[slot].name);
             }
             user_mask = (u32 *)&editor_path->routes[slot].user_mask;
@@ -9162,15 +9160,15 @@ static void pathEditorCreateSpecialRouteData(AIPATH *path, EDAIPATH_s *editor_pa
                 }
             }
             if (path->node_count != 0) {
-                AISYS_BUFFER_ALLOCATE(u8 *, route->node_routes, cursor, end, path->node_count);
+                route->node_routes = AISysBufferAlloc(cursor, end, path->node_count);
                 memset(route->node_routes, 0, path->node_count);
             }
             if (route->route_count != 0) {
-                AISYS_BUFFER_ALLOCATE(u8 *, route->node_directions, cursor, end, route->route_count);
+                route->node_directions = AISysBufferAlloc(cursor, end, route->route_count);
                 memset(route->node_directions, 0, route->route_count);
             }
             if (route->exit_node_count != 0) {
-                AISYS_BUFFER_ALLOCATE(u8 *, route->exit_nodes, cursor, end, route->exit_node_count);
+                route->exit_nodes = AISysBufferAlloc(cursor, end, route->exit_node_count);
                 memset(route->exit_nodes, 0, route->exit_node_count);
             }
             member_index = 0;
@@ -9191,10 +9189,10 @@ static void pathEditorCreateSpecialRouteData(AIPATH *path, EDAIPATH_s *editor_pa
             if (route->route_count == 0) {
                 continue;
             }
-            AISYS_BUFFER_ALLOCATE(u8 **, route->route_nodes, cursor, end, route->route_count * sizeof(u8 *));
+            route->route_nodes = AISysBufferAlloc(cursor, end, route->route_count * sizeof(u8 *));
             memset(route->route_nodes, 0, route->route_count * sizeof(u8 *));
             for (source = 0; source < route->route_count; ++source) {
-                AISYS_BUFFER_ALLOCATE(u8 *, route->route_nodes[source], cursor, end, route->route_count);
+                route->route_nodes[source] = AISysBufferAlloc(cursor, end, route->route_count);
                 memset(route->route_nodes[source], 0, route->route_count);
             }
             // The distance and full-node next-hop tables are temporary. Keep their
@@ -9204,10 +9202,10 @@ static void pathEditorCreateSpecialRouteData(AIPATH *path, EDAIPATH_s *editor_pa
             if (distances == NULL) {
                 continue;
             }
-            AISYS_BUFFER_ALLOCATE(u8 **, next_hops, &scratch, end, path->node_count * sizeof(u8 *));
+            next_hops = AISysBufferAlloc(&scratch, end, path->node_count * sizeof(u8 *));
             memset(next_hops, 0, path->node_count * sizeof(u8 *));
             for (next_source = 0; next_source < path->node_count; ++next_source) {
-                AISYS_BUFFER_ALLOCATE(u8 *, next_hops[next_source], &scratch, end, path->node_count);
+                next_hops[next_source] = AISysBufferAlloc(&scratch, end, path->node_count);
                 memset(next_hops[next_source], 0, path->node_count);
             }
             pathEditorPopulateRouteMatrix(path, (i32)(((u64)1) << route_index), distances, next_hops);
@@ -11187,7 +11185,7 @@ void AIScriptOpenPakFileParse(AISCRIPT **script_ref, void *pak, char *filename, 
     AISCRIPT *script;
     if (parser != NULL) {
         if (*script_ref == NULL) {
-            AISYS_BUFFER_ALLOCATE(AISCRIPT *, script, buffer, end, sizeof(AISCRIPT));
+            script = AISysBufferAlloc(buffer, end, sizeof(AISCRIPT));
             *script_ref = script;
             if (script != NULL) {
                 memset(script, 0, sizeof(AISCRIPT));
@@ -12177,7 +12175,7 @@ static AISYS *AISysLoadPrivate(void *pak, NUGSCN *scene, char *directory, VARIPT
     i32 search;
     u16 connection_index;
     sprintf(ai2_path, "%sLevels\\%s\\%s\\%s.ai2", AiLevelPathName, load_directory, parameter, name);
-    AISYS_BUFFER_ALLOCATE(AISYS *, system, buffer, buffer_end, sizeof(AISYS));
+    system = AISysBufferAlloc(buffer, buffer_end, sizeof(AISYS));
     if (system != NULL) {
         memset(system, 0, sizeof(*system));
         system->storage_size = storage_size;
@@ -12262,8 +12260,7 @@ static AISYS *AISysLoadPrivate(void *pak, NUGSCN *scene, char *directory, VARIPT
                                 for (search = 0; search < set->locator_count; ++search) {
                                     set->locator_entries[search] = (u8)EdFileReadChar();
                                 }
-                                AISYS_BUFFER_ALLOCATE(u8 *, set->assigned, &system->storage_cursor, &system->storage_end,
-                                                      set->locator_count);
+                                set->assigned = AISysBufferAlloc(&system->storage_cursor, &system->storage_end, set->locator_count);
                                 memset(set->assigned, 0, set->locator_count);
                             }
                         }
@@ -12417,8 +12414,8 @@ static AISYS *AISysLoadPrivate(void *pak, NUGSCN *scene, char *directory, VARIPT
                 if (version > 12) {
                     system->antinode_count = EdFileReadInt();
                     if (system->antinode_count != 0) {
-                        AISYS_BUFFER_ALLOCATE(AIANTINODE *, system->antinodes, &system->storage_cursor, &system->storage_end,
-                                              system->antinode_count * sizeof(AIANTINODE));
+                        system->antinodes =
+                            AISysBufferAlloc(&system->storage_cursor, &system->storage_end, system->antinode_count * sizeof(AIANTINODE));
                         for (index = 0; index < system->antinode_count; ++index) {
                             AIANTINODE *antinode = &system->antinodes[index];
                             i32 length;
@@ -13162,7 +13159,7 @@ void AISysCharacterMovement(AISYS *system, AIPACKET *packet, APIOBJECT *object, 
 
 AIMESSAGESYS *CreateAIMessageSys(VARIPTR *cursor, VARIPTR *end, i32 count) {
     AIMESSAGESYS *sys;
-    AISYS_BUFFER_ALLOCATE(AIMESSAGESYS *, sys, cursor, end, sizeof(AIMESSAGESYS));
+    sys = AISysBufferAlloc(cursor, end, sizeof(AIMESSAGESYS));
     if (sys != NULL) {
         memset(sys, 0, sizeof(*sys));
         sys->messages = AISysBufferAlloc(cursor, end, count * sizeof(AIMESSAGE));
@@ -13915,7 +13912,7 @@ AIPATHSYS *pathEditorCreateData(VARIPTR *cursor, VARIPTR *end, void **scratch_cu
                     for (shared = (EDAISHAREDPATHNODE_s *)NuLinkedListGetHead(&aieditor->shared_path_nodes); shared != NULL;
                          shared = (EDAISHAREDPATHNODE_s *)NuLinkedListGetNext(&aieditor->shared_path_nodes, &shared->link)) {
                         AIPATHSPECIALROUTE *route = &system->special_routes[shared->runtime_index];
-                        AISYS_BUFFER_ALLOCATE(AIPATH **, route->paths, &scratch, scratch_limit, shared->reference_count * sizeof(AIPATH));
+                        route->paths = AISysBufferAlloc(&scratch, scratch_limit, shared->reference_count * sizeof(AIPATH));
                         memset(route->paths, 0, shared->reference_count * sizeof(AIPATH));
                     }
                 }
@@ -13999,8 +13996,8 @@ AIPATHSYS *pathEditorCreateData(VARIPTR *cursor, VARIPTR *end, void **scratch_cu
                                     if ((path->connections != NULL)) {
                                         if (runtime->connection_count != 0) {
                                             i32 next;
-                                            AISYS_BUFFER_ALLOCATE(AIPATHCNX **, runtime->connections, cursor, end,
-                                                                  runtime->connection_count * sizeof(AIPATHCNX *));
+                                            runtime->connections =
+                                                AISysBufferAlloc(cursor, end, runtime->connection_count * sizeof(AIPATHCNX *));
                                             if (runtime->connections != NULL) {
                                                 memset(runtime->connections, 0, runtime->connection_count * sizeof(AIPATHCNX *));
                                             }
@@ -14067,10 +14064,10 @@ AIPATHSYS *pathEditorCreateData(VARIPTR *cursor, VARIPTR *end, void **scratch_cu
                             u8 **route_matrix;
                             f32 **distances;
                             i32 source;
-                            AISYS_BUFFER_ALLOCATE(u8 **, path->route_matrix, cursor, end, path->node_count * sizeof(u8 *));
+                            path->route_matrix = AISysBufferAlloc(cursor, end, path->node_count * sizeof(u8 *));
                             memset(path->route_matrix, 0, path->node_count * sizeof(u8 *));
                             for (source = 0; source < path->node_count; ++source) {
-                                AISYS_BUFFER_ALLOCATE(u8 *, path->route_matrix[source], cursor, end, path->node_count);
+                                path->route_matrix[source] = AISysBufferAlloc(cursor, end, path->node_count);
                                 memset(path->route_matrix[source], 0, path->node_count);
                             }
                             route_matrix = path->route_matrix;
@@ -15962,15 +15959,15 @@ void AISYSRebuildFromEditorData(void) {
                         }
                     }
                     if (runtime->locator_count != 0) {
-                        AISYS_BUFFER_ALLOCATE(u8 *, runtime->locator_entries, &aieditor->ai_system->storage_cursor,
-                                              &aieditor->ai_system->storage_end, runtime->locator_count);
+                        runtime->locator_entries = AISysBufferAlloc(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,
+                                                                    runtime->locator_count);
                         for (member = 0; member < runtime->locator_count; ++member) {
                             if (set->locators[member]->runtime_index != 0xff) {
                                 runtime->locator_entries[member] = set->locators[member]->runtime_index;
                             }
                         }
-                        AISYS_BUFFER_ALLOCATE(u8 *, runtime->assigned, &aieditor->ai_system->storage_cursor,
-                                              &aieditor->ai_system->storage_end, runtime->locator_count);
+                        runtime->assigned = AISysBufferAlloc(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,
+                                                             runtime->locator_count);
                         memset(runtime->assigned, 0, runtime->locator_count);
                     }
                 }
@@ -15982,8 +15979,8 @@ void AISYSRebuildFromEditorData(void) {
             ++aieditor->ai_system->creature_count;
         }
         if (aieditor->ai_system->creature_count != 0) {
-            AISYS_BUFFER_ALLOCATE(AICREATURE *, aieditor->ai_system->creatures, &aieditor->ai_system->storage_cursor,
-                                  &aieditor->ai_system->storage_end, aieditor->ai_system->creature_count * sizeof(AICREATURE));
+            aieditor->ai_system->creatures = AISysBufferAlloc(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,
+                                                              aieditor->ai_system->creature_count * sizeof(AICREATURE));
             index = 0;
             for (creature = (EDAICREATURE_s *)NuLinkedListGetHead(&aieditor->creatures); creature != NULL;
                  creature = (EDAICREATURE_s *)NuLinkedListGetNext(&aieditor->creatures, &creature->link)) {
@@ -16093,8 +16090,8 @@ void AISYSRebuildFromEditorData(void) {
         ++aieditor->ai_system->antinode_count;
     }
     if (aieditor->ai_system->antinode_count != 0) {
-        AISYS_BUFFER_ALLOCATE(AIANTINODE *, aieditor->ai_system->antinodes, &aieditor->ai_system->storage_cursor,
-                              &aieditor->ai_system->storage_end, aieditor->ai_system->antinode_count * sizeof(AIANTINODE));
+        aieditor->ai_system->antinodes = AISysBufferAlloc(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,
+                                                          aieditor->ai_system->antinode_count * sizeof(AIANTINODE));
         index = 0;
         for (node = (EDANTINODE_s *)NuLinkedListGetHead(&aieditor->antinodes); node != NULL;
              node = (EDANTINODE_s *)NuLinkedListGetNext(&aieditor->antinodes, &node->link)) {
@@ -16346,7 +16343,8 @@ eduimenu_s *antinodeEditor_MainMenu(void) {
         eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, (i32)(aieditorsettings.display_options << 27) >> 31, 3,
                                                    AiEditorDisplayBit4, "Snap Height"));
         if (aieditor->selected_antinode != NULL) {
-            eduiMenuAddItem(menu, eduiItemToggleCreate(0x80, &AiEditorSaveMessageColours, aieditor->selected_antinode->game_flags >> 7, 4,
+            EDANTINODE_s *antinode = aieditor->selected_antinode;
+            eduiMenuAddItem(menu, eduiItemToggleCreate(0x80, &AiEditorSaveMessageColours, antinode->game_flags >> 7, 4,
                                                        AiEditorAntinodeGameFlags, "Never On A Platform"));
             eduiMenuAddItem(menu, eduiItemToggleCreate(2, &AiEditorSaveMessageColours, (aieditor->selected_antinode->game_flags >> 1) & 1,
                                                        5, AiEditorAntinodeGameFlags, "Disbale direction memory"));
@@ -16564,6 +16562,7 @@ nearest:
 eduimenu_s *creatureEditorOptionsMenu(void) {
     eduimenu_s *menu;
     i32 group;
+    i32 flags;
     menu = eduiMenuCreate(200, 70, 240, 330, ed_fnt, AiEditorMessageCloseMenu, "Options");
     group = 1;
     if (menu != NULL) {
@@ -16589,8 +16588,9 @@ eduimenu_s *creatureEditorOptionsMenu(void) {
             eduiMenuAddItem(menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, creatureEditor_cbRespawnMenu, "Respawn Values"));
             eduiMenuAddItem(menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, creatureEditor_cbGroupMenu, "Group Values"));
             eduiMenuAddItem(menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, creatureEditor_cbVisionMenu, "Vision"));
-            eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditor->selected_creature->flags & 1, 1,
-                                                       creatureEditor_cbFlagsToggle, "Ignore Wall Splines"));
+            flags = aieditor->selected_creature->flags;
+            eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, flags & 1, 1, creatureEditor_cbFlagsToggle,
+                                                       "Ignore Wall Splines"));
             group = 2;
         }
         eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, (i32)(aieditorsettings.display_options << 25) >> 31,

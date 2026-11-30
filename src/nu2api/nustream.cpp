@@ -18,26 +18,26 @@ SoundVoiceManagerPC::~SoundVoiceManagerPC() {
     NuSound3ShutdownStreams();
     for (i = 0; i < 64; i++) {
         if (voices[i].voice != NULL) {
-            voices[i].voice->vtable->release(voices[i].voice);
+            voices[i].voice->Release();
             voices[i].voice = NULL;
         }
     }
     for (i = 0; i < PCSoundSampleLimit; i++) {
         if (samples[i].buffer != NULL) {
-            samples[i].buffer->vtable->release(samples[i].buffer);
+            samples[i].buffer->Release();
             samples[i].buffer = NULL;
         }
     }
     if (PCSoundCommitTarget != NULL) {
-        PCSoundCommitTarget->vtable->release(PCSoundCommitTarget);
+        PCSoundCommitTarget->Release();
         PCSoundCommitTarget = NULL;
     }
     if (primary_buffer != NULL) {
-        primary_buffer->vtable->release(primary_buffer);
+        primary_buffer->Release();
         primary_buffer = NULL;
     }
     if (factory != NULL) {
-        factory->vtable->release(factory);
+        factory->Release();
         factory = NULL;
     }
 }
@@ -113,7 +113,7 @@ i32 SoundQueue::SetVolume(i32 volume) {
     EnterCriticalSection(&volume_lock);
     requested_volume = volume;
     if (volume_sink != NULL) {
-        volume_sink->vtable->set_volume(volume_sink, requested_volume);
+        volume_sink->SetVolume(requested_volume);
         applied_volume = requested_volume;
     }
     LeaveCriticalSection(&volume_lock);
@@ -198,7 +198,7 @@ void SoundQueue::CancelPause(void) {
     }
     EnterCriticalSection(&volume_lock);
     if (stream_state == SOUNDQUEUE_STATE_PLAYING && volume_sink != NULL) {
-        volume_sink->vtable->play(volume_sink, 0, 0, 1);
+        volume_sink->Play(0, 0, 1);
     }
     LeaveCriticalSection(&volume_lock);
     stream_running = 0;
@@ -241,7 +241,7 @@ SoundQueue::~SoundQueue(void) {
     }
     timer_id = 0;
     if (volume_sink != NULL) {
-        volume_sink->vtable->release(volume_sink);
+        volume_sink->Release();
     }
     volume_sink = NULL;
     active = 0;
@@ -254,7 +254,7 @@ extern "C" {
 i32 SoundQueue::SetFormat(const WAVEFORMATEX *format) {
     if (volume_sink != NULL) {
         EnterCriticalSection(&volume_lock);
-        volume_sink->vtable->release(volume_sink);
+        volume_sink->Release();
         volume_sink = NULL;
         wave_format.nSamplesPerSec = format->nSamplesPerSec;
         wave_format.nChannels = format->nChannels;
@@ -269,12 +269,12 @@ i32 SoundQueue::SetFormat(const WAVEFORMATEX *format) {
         descriptor.format = &wave_format;
         IDirectSoundBuffer *temporary = NULL;
         volume_sink = NULL;
-        if (SUCCEEDED(factory->vtable->create_sound_buffer(factory, &descriptor, &temporary, NULL))) {
-            if (SUCCEEDED(temporary->vtable->query_interface(temporary, PCSoundBuffer8IID, (void **)&volume_sink))) {
-                volume_sink->vtable->set_volume(volume_sink, requested_volume);
+        if (SUCCEEDED(factory->CreateSoundBuffer(&descriptor, &temporary, NULL))) {
+            if (SUCCEEDED(temporary->QueryInterface(PCSoundBuffer8IID, (void **)&volume_sink))) {
+                volume_sink->SetVolume(requested_volume);
                 applied_volume = requested_volume;
             }
-            temporary->vtable->release(temporary);
+            temporary->Release();
         }
         LeaveCriticalSection(&volume_lock);
     }
@@ -294,7 +294,7 @@ i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
         return 0;
     }
     DWORD play_cursor;
-    HRESULT result = volume_sink->vtable->get_current_position(volume_sink, &play_cursor, NULL);
+    HRESULT result = volume_sink->GetCurrentPosition(&play_cursor, NULL);
     i32 requested = bytes;
     i32 total = buffer_seconds * wave_format.nAvgBytesPerSec;
     if (SUCCEEDED(result)) {
@@ -326,18 +326,18 @@ i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
     void *second;
     DWORD data_bytes;
     DWORD second_bytes;
-    result = volume_sink->vtable->lock(volume_sink, buffer_write_position, requested, &data, &data_bytes, &second, &second_bytes, 0);
+    result = volume_sink->Lock(buffer_write_position, requested, &data, &data_bytes, &second, &second_bytes, 0);
     if (result == (HRESULT)0x88780096) {
-        if (FAILED(volume_sink->vtable->restore(volume_sink))) {
+        if (FAILED(volume_sink->Restore())) {
             return 0;
         }
-        result = volume_sink->vtable->lock(volume_sink, buffer_write_position, requested, &data, &data_bytes, &second, &second_bytes, 0);
+        result = volume_sink->Lock(buffer_write_position, requested, &data, &data_bytes, &second, &second_bytes, 0);
     }
     if (FAILED(result)) {
         return 0;
     }
     if (data_bytes < (u32)requested) {
-        volume_sink->vtable->unlock(volume_sink, data, 0, second, 0);
+        volume_sink->Unlock(data, 0, second, 0);
     } else {
         if ((flags & 1) != 0) {
             decoded = 0;
@@ -346,7 +346,7 @@ i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
             if (FAILED(decoder->Read(data, decoded, &read_count)) || read_count != (u32)decoded) {
                 decoded_bytes = decoder->GetSize();
                 decoded = 0;
-                if (SUCCEEDED(volume_sink->vtable->stop(volume_sink))) {
+                if (SUCCEEDED(volume_sink->Stop())) {
                     stream_state = SOUNDQUEUE_STATE_STOPPED;
                 }
             }
@@ -366,7 +366,7 @@ i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
                     if (FAILED(decoder->Read((u8 *)data + decoded, block, &read_count)) || read_count != (u32)block) {
                         decoded_bytes = decoder->GetSize();
                         memset(data, 0, requested);
-                        if (SUCCEEDED(volume_sink->vtable->stop(volume_sink))) {
+                        if (SUCCEEDED(volume_sink->Stop())) {
                             stream_state = SOUNDQUEUE_STATE_STOPPED;
                         }
                         decoded = block;
@@ -399,7 +399,7 @@ i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
                 }
             }
         }
-        volume_sink->vtable->unlock(volume_sink, data, requested, second, 0);
+        volume_sink->Unlock(data, requested, second, 0);
         decoded_bytes += decoded;
         buffer_write_position = (u32)(buffer_write_position + requested) % (u32)(buffer_seconds * wave_format.nAvgBytesPerSec);
     }
@@ -436,7 +436,7 @@ DWORD SoundQueue::Run(void) {
                             timer_id = 0;
                             buffer = volume_sink;
                             if (buffer != NULL) {
-                                buffer->vtable->stop(buffer);
+                                buffer->Stop();
                             }
                         }
                         stream_flags = 0;
@@ -477,11 +477,11 @@ DWORD SoundQueue::Run(void) {
                             decoded_bytes = decoder->SeekTime(current_offset);
                             buffer = volume_sink;
                             if (buffer != NULL) {
-                                buffer->vtable->set_current_position(buffer, 0);
+                                buffer->SetCurrentPosition(0);
                             }
                             FillBuffer(preload, 2);
                             buffer = volume_sink;
-                            if (buffer != NULL && SUCCEEDED(buffer->vtable->set_current_position(buffer, 0))) {
+                            if (buffer != NULL && SUCCEEDED(buffer->SetCurrentPosition(0))) {
                                 if ((command_arg & 2) != 0) {
                                     stream_state = SOUNDQUEUE_STATE_PAUSED;
                                     loop_flags = command_arg;
@@ -489,7 +489,7 @@ DWORD SoundQueue::Run(void) {
                                     break;
                                 }
                                 buffer = volume_sink;
-                                if (SUCCEEDED(buffer->vtable->play(buffer, 0, 0, 1))) {
+                                if (SUCCEEDED(buffer->Play(0, 0, 1))) {
                                     stream_flags = 1;
                                     stream_state = SOUNDQUEUE_STATE_PLAYING;
                                     loop_flags = command_arg;
@@ -509,7 +509,7 @@ DWORD SoundQueue::Run(void) {
                         }
                         timer_id = 0;
                         buffer = volume_sink;
-                        if (buffer != NULL && SUCCEEDED(buffer->vtable->stop(buffer))) {
+                        if (buffer != NULL && SUCCEEDED(buffer->Stop())) {
                             buffer_write_position = 0;
                             FillBuffer(buffer_seconds * wave_format.nAvgBytesPerSec, 3);
                         }
@@ -522,13 +522,13 @@ DWORD SoundQueue::Run(void) {
                             }
                             timer_id = 0;
                             buffer = volume_sink;
-                            if (buffer != NULL && SUCCEEDED(buffer->vtable->stop(buffer))) {
+                            if (buffer != NULL && SUCCEEDED(buffer->Stop())) {
                                 stream_state = SOUNDQUEUE_STATE_PAUSED;
                             }
                         }
                         break;
                     case SOUNDQUEUE_CMD_RESUME:
-                        if (stream_state == SOUNDQUEUE_STATE_PAUSED && buffer != NULL && SUCCEEDED(buffer->vtable->play(buffer, 0, 0, 1))) {
+                        if (stream_state == SOUNDQUEUE_STATE_PAUSED && buffer != NULL && SUCCEEDED(buffer->Play(0, 0, 1))) {
                             stream_state = SOUNDQUEUE_STATE_PLAYING;
                             stream_flags = 1;
                             if (timer_id != 0) {
@@ -556,7 +556,7 @@ DWORD SoundQueue::Run(void) {
                     EnterCriticalSection(&volume_lock);
                     buffer = volume_sink;
                     if (buffer != NULL) {
-                        buffer->vtable->set_volume(buffer, requested_volume);
+                        buffer->SetVolume(requested_volume);
                         applied_volume = requested_volume;
                     }
                     LeaveCriticalSection(&volume_lock);
@@ -566,7 +566,7 @@ DWORD SoundQueue::Run(void) {
             FillBuffer((u32)(buffer_seconds * wave_format.nAvgBytesPerSec) >> 2, 0);
             if (pending_bytes > 0 && stream_state == SOUNDQUEUE_STATE_PLAYING) {
                 if (volume_sink != NULL) {
-                    volume_sink->vtable->stop(volume_sink);
+                    volume_sink->Stop();
                 }
                 stream_state = SOUNDQUEUE_STATE_STOPPED;
                 if (timer_id != 0) {
@@ -578,7 +578,7 @@ DWORD SoundQueue::Run(void) {
         if (applied_volume != requested_volume || applied_volume == 1) {
             EnterCriticalSection(&volume_lock);
             if (volume_sink != NULL) {
-                volume_sink->vtable->set_volume(volume_sink, requested_volume);
+                volume_sink->SetVolume(requested_volume);
                 applied_volume = requested_volume;
             }
             LeaveCriticalSection(&volume_lock);
@@ -685,8 +685,8 @@ SoundQueue::SoundQueue(IDirectSound8 *factory_value, i32 mode) {
     InitializeCriticalSection(&lock);
     InitializeCriticalSection(&operation_lock);
     InitializeCriticalSection(&volume_lock);
-    if (SUCCEEDED(factory_value->vtable->create_sound_buffer(factory_value, &descriptor, &temporary, NULL))) {
-        if (SUCCEEDED(temporary->vtable->query_interface(temporary, PCSoundBuffer8IID, (void **)&volume_sink))) {
+    if (SUCCEEDED(factory_value->CreateSoundBuffer(&descriptor, &temporary, NULL))) {
+        if (SUCCEEDED(temporary->QueryInterface(PCSoundBuffer8IID, (void **)&volume_sink))) {
             timer_callback = (LPTIMECALLBACK)CreateEvent(NULL, FALSE, FALSE, NULL);
             event = CreateEvent(NULL, TRUE, FALSE, NULL);
             if ((HANDLE)timer_callback != INVALID_HANDLE_VALUE && event != INVALID_HANDLE_VALUE) {
@@ -697,7 +697,7 @@ SoundQueue::SoundQueue(IDirectSound8 *factory_value, i32 mode) {
                 }
             }
         }
-        temporary->vtable->release(temporary);
+        temporary->Release();
     }
 }
 
@@ -708,7 +708,7 @@ void SoundQueue::SuspendForFocus(void) {
     EnterCriticalSection(&operation_lock);
     EnterCriticalSection(&volume_lock);
     if (stream_state == SOUNDQUEUE_STATE_PLAYING && volume_sink != NULL) {
-        volume_sink->vtable->stop(volume_sink);
+        volume_sink->Stop();
     }
     LeaveCriticalSection(&volume_lock);
     stream_running = 1;

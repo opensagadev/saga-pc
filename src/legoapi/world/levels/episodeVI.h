@@ -27,8 +27,6 @@ extern "C" {
     extern const char EpisodeVI_lift_force_rnull1[18];
     extern const char EpisodeVI_lift_main1[11];
     extern const char EpisodeVI_electric_on[12];
-    extern u64 routemask_efloor_on;
-    extern u64 routemask_efloor_off;
     extern f32 eFloor_timer;
     extern nuhspecial_s *hspecial_efloor;
     extern i32 SarlaccPower;

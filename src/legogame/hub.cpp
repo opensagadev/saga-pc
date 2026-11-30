@@ -1156,8 +1156,8 @@ static void HubUpdateIconWibble(void) {
         const f32 remaining = HubIconWibbleTime[i] - FRAMETIME;
         HubIconWibbleTime[i] = remaining;
         if (remaining <= 0) {
-            HubIconWibbleRate[i] = (i32)((f64)qrand() * PlayerRandomScale * 262144.0 - 131072.0);
-            HubIconWibbleTime[i] = (f32)((f64)qrand() * PlayerRandomScale * 2.0 + 1.0);
+            HubIconWibbleRate[i] = (i32)(qrand() * (1.0f / 65535.0f) * 262144.0 - 131072.0);
+            HubIconWibbleTime[i] = (f32)(qrand() * (1.0f / 65535.0f) * 2.0 + 1.0);
         }
         HubIconWibbleAngle[i] = (u16)(i32)((f64)HubIconWibbleAngle[i] + (f64)HubIconWibbleRate[i] * FRAMETIME);
     }
@@ -1206,10 +1206,10 @@ static i32 HubMoveFreePlayCursor(COLLECTION_BUILD *collection, i32 player, i32 d
             if (column >= columns) {
                 column -= columns;
             }
-            const i32 row = index / columns * columns;
-            index = row + column;
+            const i32 row = index / columns;
+            index = row * columns + column;
             if (index >= count) {
-                index = row;
+                index = row * columns;
             }
         } while (collection->list[index].id == MissionMenuPacket.player_model[other]);
     }
@@ -1577,10 +1577,10 @@ extern "C" void Hub_InitMiniKits(WORLDINFO *world) {
             kit->phase_y = qrand();
             kit->phase_z = qrand();
             kit->phase_rotation = qrand();
-            kit->rate_x = (i32)((f64)qrand() * (f64)(1.0f / 65535.0f) * 5461.0 + 5461.0);
-            kit->rate_y = (i32)((f64)qrand() * (f64)(1.0f / 65535.0f) * 5461.0 + 5461.0);
-            kit->rate_z = (i32)((f64)qrand() * (f64)(1.0f / 65535.0f) * 5461.0 + 5461.0);
-            kit->rate_rotation = (i32)((f64)qrand() * (f64)(1.0f / 65535.0f) * 10922.0 + 10922.0);
+            kit->rate_x = (i32)(qrand() * (f64)(1.0f / 65535.0f) * 5461.0 + 5461.0);
+            kit->rate_y = (i32)(qrand() * (f64)(1.0f / 65535.0f) * 5461.0 + 5461.0);
+            kit->rate_z = (i32)(qrand() * (f64)(1.0f / 65535.0f) * 5461.0 + 5461.0);
+            kit->rate_rotation = (i32)(qrand() * (f64)(1.0f / 65535.0f) * 10922.0 + 10922.0);
             kit->velocity_x = 0;
             kit->offset_x = 0;
             kit->velocity_z = 0;
@@ -3120,7 +3120,7 @@ extern "C" void Hub_Update(WORLDINFO *world) {
     }
     HubHologramAlpha = SeekLinearF(HubHologramAlpha, HubHologramTargetAlpha, FRAMETIME * 20.0f);
     if (HubHologramAlpha == HubHologramTargetAlpha) {
-        HubHologramTargetAlpha = (f32)((f64)qrand() * PlayerRandomScale * 2.0 - 1.0);
+        HubHologramTargetAlpha = (f32)(qrand() * (1.0f / 65535.0f) * 2.0 - 1.0);
     }
     if (HubPreventDropOutTime > 0) {
         HubPreventDropOutTime -= FRAMETIME;

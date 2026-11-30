@@ -362,9 +362,6 @@ extern "C" {
     extern i32 *TerImpactDataCount;
     extern NUVEC PlatImpactNorm;
     extern void *TerImpactData;
-    extern i32 WallSplCount;
-    extern i32 curPickInst;
-    extern void *TerrOverRideScan;
     void ScanTerrain(i32, i32, i32);
     void ScanWallSplineTerrain(i32, i32, i32);
     f32 TerrainDivideNonzeroPC(f32, f32);
@@ -375,12 +372,9 @@ extern "C" {
     extern const f32 TerrainBoundsMinimum;
     extern const f32 TerrainBoundsMaximum;
     extern const f32 TerrainSteepNormalY;
-    extern void *ScaleTerrainT2;
-    extern void *TempScanStack;
     extern struct TERRAIN_WALL_POINT *WallSplList;
     extern TERRAIN_POLYGON_INFO *ScaleTerrainT1;
     extern i32 terraincnt;
-    extern i32 curSphereter;
     extern i32 platinrange;
     extern i32 PlatImpactId;
     extern i32 TerrShapeAdjCnt;
@@ -426,7 +420,6 @@ extern "C" {
     void DebrisReflectionOrientation(i32, i16, i16, f32, f32);
     void DebrisSetTrigger(i32, i32, i32, f32);
     void edgraCalculatePage(i8, i32);
-    extern volatile i32 debris_control_stack_lock;
     i32 SolveQuadratic(f32, f32, f32, f32 *, f32 *);
     void DebrisGetControlStackLock(void);
     void DebrisReleaseControlStackLock(void);
@@ -635,8 +628,6 @@ extern "C" {
     void SfxBitsStore(struct SoundTable *);
     void NewTerrAxisFreedom(TERRAIN_AXIS_FREEDOM_SHAPE *, NUVEC *);
     extern TERRAIN_SPHERE SphereData[16];
-    extern TERRAIN_AXIS_FREEDOM_SHAPE *TerrShape;
-    extern TERRAIN_TRACK_SLOT *CurTrackInfo;
     void DebrisReserveTrashableSpace(VARIPTR *, VARIPTR, i32, i32);
     void DebrisTrashableSetup(VARIPTR *, VARIPTR *);
     void SfxBitsRestore(struct SoundTable *table);
@@ -976,7 +967,6 @@ extern "C" {
     i32 edbriProc(f32 delta_time, struct FRAME_PAD *pad);
     extern f32 DebrisGlassU1;
     extern f32 DebrisGlassV1;
-    extern i32 DebrisGlassInitialized;
     void DebrisReleaseResources(void);
     void DebrisRestoreResources(void);
     void DebrisDrawGlass(void);

@@ -515,9 +515,10 @@ const char *ShaderRegisterComponents(i32 first, i32 count) {
 }
 
 void ShaderCompilerDictionary::EmitAttribute(ShaderCompilerBufferAllocator *output) {
-    i32 allocated = 0;
-    i32 colors = 0;
+    i32 allocated;
+    i32 colors;
     bool overflow = false;
+    allocated = colors = 0;
     i32 used[16] = {0};
     const char *names[16] = {"texcoord0", "texcoord1", "texcoord2",  "texcoord3",  "texcoord4",  "texcoord5",  "texcoord6",  "texcoord7",
                              "texcoord8", "texcoord9", "texcoord10", "texcoord11", "texcoord12", "texcoord13", "texcoord14", "texcoord15"};

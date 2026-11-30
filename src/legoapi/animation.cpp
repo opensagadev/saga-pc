@@ -521,16 +521,16 @@ void CloakMovement(GAMEOBJECT *object) {
     object->joint_overrides[object->joint_override_count].rotation.z = phase;
     if (object->joint_overrides[object->joint_override_count].rotation.z != 0.0f) {
         object->joint_overrides[object->joint_override_count].flags = NUJOINT_OVERRIDE_ROTATE | NUJOINT_OVERRIDE_LIMIT_Z;
-        if (object->character_data->game_character->lean_max < object->character_data->game_character->lean_min) {
+        if (object->character_data->game_character->lean_min > object->character_data->game_character->lean_max) {
             object->joint_overrides[object->joint_override_count].rotation_max[2] =
-                (i32)((f64)object->character_data->game_character->lean_min * AIPathAngularScale);
+                (i32)((f64)object->character_data->game_character->lean_min * PC_NUANG_PER_RADIAN);
             object->joint_overrides[object->joint_override_count].rotation_min[2] =
-                (i32)((f64)object->character_data->game_character->lean_max * AIPathAngularScale);
+                (i32)((f64)object->character_data->game_character->lean_max * PC_NUANG_PER_RADIAN);
         } else {
             object->joint_overrides[object->joint_override_count].rotation_max[2] =
-                (i32)((f64)object->character_data->game_character->lean_max * AIPathAngularScale);
+                (i32)((f64)object->character_data->game_character->lean_max * PC_NUANG_PER_RADIAN);
             object->joint_overrides[object->joint_override_count].rotation_min[2] =
-                (i32)((f64)object->character_data->game_character->lean_min * AIPathAngularScale);
+                (i32)((f64)object->character_data->game_character->lean_min * PC_NUANG_PER_RADIAN);
         }
     } else {
         object->joint_overrides[object->joint_override_count].flags = 0;
@@ -567,11 +567,11 @@ void HairMovement(GAMEOBJECT *object) {
     if (object->joint_overrides[object->joint_override_count].rotation.z != 0.0f) {
         object->joint_overrides[object->joint_override_count].flags = NUJOINT_OVERRIDE_ROTATE | NUJOINT_OVERRIDE_LIMIT_Z;
         if (HairMovementRestAngle > HairMovementFallAngle) {
-            object->joint_overrides[object->joint_override_count].rotation_max[2] = (i32)((f64)HairMovementRestAngle * AIPathAngularScale);
-            object->joint_overrides[object->joint_override_count].rotation_min[2] = (i32)((f64)HairMovementFallAngle * AIPathAngularScale);
+            object->joint_overrides[object->joint_override_count].rotation_max[2] = (i32)((f64)HairMovementRestAngle * PC_NUANG_PER_RADIAN);
+            object->joint_overrides[object->joint_override_count].rotation_min[2] = (i32)((f64)HairMovementFallAngle * PC_NUANG_PER_RADIAN);
         } else {
-            object->joint_overrides[object->joint_override_count].rotation_max[2] = (i32)((f64)HairMovementFallAngle * AIPathAngularScale);
-            object->joint_overrides[object->joint_override_count].rotation_min[2] = (i32)((f64)HairMovementRestAngle * AIPathAngularScale);
+            object->joint_overrides[object->joint_override_count].rotation_max[2] = (i32)((f64)HairMovementFallAngle * PC_NUANG_PER_RADIAN);
+            object->joint_overrides[object->joint_override_count].rotation_min[2] = (i32)((f64)HairMovementRestAngle * PC_NUANG_PER_RADIAN);
         }
     }
     object->joint_override_count++;

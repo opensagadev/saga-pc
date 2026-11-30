@@ -1146,7 +1146,6 @@ void MovePlayer(GAMEOBJECT *object) {
     i32 menu_id;
     i32 index;
     i32 waggle;
-    u32 buttons;
     f32 x;
     f32 z;
     f32 magnitude;
@@ -1184,7 +1183,10 @@ void MovePlayer(GAMEOBJECT *object) {
         object->player.turn_braking += FRAMETIME;
     }
     if ((object->flags_ef4 & 0x4000000) == 0) {
-        if (!object->dead) {
+        if (object->dead) {
+            return;
+        }
+        {
             pad->runtime_flags &= ~GAMEPAD_WAGGLE;
             pad->waggle_magnitude = 0.0f;
             object->excluded_platform_id = -1;
@@ -1198,10 +1200,9 @@ void MovePlayer(GAMEOBJECT *object) {
                 } else if (object->player.pad == ViewCamGetGamePad()) {
                     pad->input_magnitude = 0.0f;
                 } else {
-                    buttons = pad->buttons_held;
-                    if ((buttons & (GAMEPAD_DUP | GAMEPAD_DDOWN | GAMEPAD_DLEFT | GAMEPAD_DRIGHT)) != 0) {
-                        x = (buttons & GAMEPAD_DLEFT) != 0 ? -127.5f : (buttons & GAMEPAD_DRIGHT) != 0 ? 127.5f : 0.0f;
-                        z = (buttons & GAMEPAD_DDOWN) != 0 ? -127.5f : (buttons & GAMEPAD_DUP) != 0 ? 127.5f : 0.0f;
+                    if ((pad->buttons_held & (GAMEPAD_DUP | GAMEPAD_DDOWN | GAMEPAD_DLEFT | GAMEPAD_DRIGHT)) != 0) {
+                        x = (pad->buttons_held & GAMEPAD_DLEFT) != 0 ? -127.5f : (pad->buttons_held & GAMEPAD_DRIGHT) != 0 ? 127.5f : 0.0f;
+                        z = (pad->buttons_held & GAMEPAD_DDOWN) != 0 ? -127.5f : (pad->buttons_held & GAMEPAD_DUP) != 0 ? 127.5f : 0.0f;
                         if (x != 0.0f || z != 0.0f) {
                             pad->input_mode = 1;
                         }
@@ -1382,13 +1383,10 @@ void MovePlayer(GAMEOBJECT *object) {
             object->previous_velocity.x = object->velocity.x;
             object->previous_velocity.y = object->velocity.y;
             object->previous_velocity.z = object->velocity.z;
-            APIObjectVelocities(object);
-            GameObjectOrigin(object);
         }
-    } else {
-        APIObjectVelocities(object);
-        GameObjectOrigin(object);
     }
+    APIObjectVelocities(object);
+    GameObjectOrigin(object);
 }
 
 static void TerrainPlayerResetContact(GAMEOBJECT *object) {
@@ -1465,7 +1463,6 @@ void TerrainPlayer(GAMEOBJECT *object) {
             NUVEC incoming_velocity;
             i32 player_edge_probe;
             f32 movement_threshold;
-            f32 speed_squared;
 
             api = object;
             terrain_mask = GetSurfaceInfoDefaultMask.word;
@@ -1537,12 +1534,11 @@ void TerrainPlayer(GAMEOBJECT *object) {
             if (VehicleArea == 0 && api->dead == 0 &&
                 (api->ground_flags != 0 || (player_edge_probe && object->player.character_context == CHARACTER_CONTEXT_NONE &&
                                             object->player.jump_variant_state != 1))) {
-                i32 walkable_floor;
                 i32 probe_edge;
 
-                walkable_floor = api->floor_height != 2000000.0f && object->surface_normal.y > NuTrigTable[0x238e];
-                probe_edge =
-                    walkable_floor ? (player_edge_probe || 0 != ((CInfo[object->player.character_context].flags & 0x100000000ULL))) : 0;
+                probe_edge = (api->floor_height != 2000000.0f && object->surface_normal.y > NuTrigTable[0x238e])
+                                 ? (player_edge_probe || 0 != ((CInfo[object->player.character_context].flags & 0x100000000ULL)))
+                                 : 0;
                 if (probe_edge && api->movement_direction_x == 0.0f && api->movement_direction_z == 0.0f &&
                     (api->velocity.x != 0.0f || api->velocity.z != 0.0f)) {
                     NUVEC next_position;
@@ -1569,7 +1565,6 @@ void TerrainPlayer(GAMEOBJECT *object) {
                 movement_threshold = 0.0f;
             }
 
-            speed_squared = (api->velocity.x * api->velocity.x + api->velocity.y * api->velocity.y) + api->velocity.z * api->velocity.z;
             if ((object->flags_ef0 & APIOBJECT_DONT_SET_STOPPED_FLAG) == 0 && (object->flags_ef4 & 0x400000) != 0 &&
                 !special_path_endpoints && object->ai_packet.path_target == NULL &&
                 !((api->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) && (object->player.flags_e20 & 0x10000000) == 0 &&
@@ -1577,7 +1572,8 @@ void TerrainPlayer(GAMEOBJECT *object) {
                 object->player.character_context != CHARACTER_CONTEXT_FORCE_PUSHED && api->jump_animation_state != 8 &&
                 (GameTimer.update_count >= 2 || (api->flags_1f8 & (APIOBJECT_SIDE_BADDIE | APIOBJECT_SIDE_NEUTRAL)) != 0) &&
                 (api->ground_flags & (GROUND_CONTACT | GROUND_NEAR)) != 0 && api->supporting_platform_id == -1 &&
-                movement_threshold * movement_threshold >= speed_squared &&
+                movement_threshold * movement_threshold >=
+                    ((api->velocity.x * api->velocity.x + api->velocity.y * api->velocity.y) + api->velocity.z * api->velocity.z) &&
                 object->player.character_context != CHARACTER_CONTEXT_TELEPORT &&
                 object->player.character_context != CHARACTER_CONTEXT_INTERFACE &&
                 object->player.character_context != CHARACTER_CONTEXT_FORCE_FROZEN) {
@@ -3755,7 +3751,7 @@ i32 InitCreature(GAMEOBJECT *object, i32 id, i32 parameter) {
     object->flags_1f8 = 0;
     object->level_object_index = -1;
     memset(&object->player, 0, sizeof(object->player));
-    object->player_slot = -1;
+    object->player_index = -1;
     start = *Player_StartPos(object);
     object->flags_1f8 |= 2;
     if (parameter != 0) {

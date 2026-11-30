@@ -38,9 +38,8 @@ void ShaderCompilerBufferAllocator::Resize(i32 size) {
 }
 
 void ShaderCompilerBufferAllocator::AppendBytes(const char *source, i32 count) {
-    i32 required = length + count;
-    if (required > capacity) {
-        Resize((3 * required) / 2);
+    if (length + count > capacity) {
+        Resize((3 * (length + count)) / 2);
     }
     strncpy(data + length, source, count);
     length += count;
