@@ -11132,7 +11132,7 @@ extern "C" {
 
     static void *ScaleTerrainT2 = 0;
     TERRAIN_WALL_POINT *WallSplList = 0;
-    void *TempScanStack = 0;
+    static void *TempScanStack = 0;
     TERRAIN_POLYGON_INFO *ScaleTerrainT1 = 0;
 
     void TerrTempMemory(VARIPTR *buffer) {
@@ -11169,7 +11169,7 @@ extern "C" {
     i32 PlatImpactId = 0;
     i32 terraincnt = 0;
     TERRAIN_POLYGON_INFO *ShadPoly = 0;
-    i32 curSphereter = 0;
+    static i32 curSphereter = 0;
     TERRAIN_POLYGON_INFO *TerrPoly = 0;
 
     void *TerrainInitEx(i32 level_num, void *buf, void *buf_end, i32 options, char *path, void *gscn, i32 scene_id, u32 max_group_indices,
@@ -16825,7 +16825,7 @@ extern "C" void NewTerrHitInfo(u8 *info) {
 }
 
 extern "C" {
-    TERRAIN_AXIS_FREEDOM_SHAPE *TerrShape = 0;
+    static TERRAIN_AXIS_FREEDOM_SHAPE *TerrShape = 0;
 
     void TerrainSideClamp(NUVEC *axis, NUVEC *position) {
         f32 forward = axis->x * TerrShape->offset.x + TerrShape->offset.z * axis->z;
