@@ -8044,6 +8044,7 @@ extern "C" {
     struct eduimenu_s *ptlvaremitmenu = 0;
 
     static void cbPtlChangeX(eduimenu_s *menu, eduiitem_s *item, u32 unused2) {
+        edui_slider_s *slider = (edui_slider_s *)item;
         DEBRIS_INFO *effect;
         i32 instance_id;
         if (edpp_nearest == -1) {
@@ -8056,16 +8057,17 @@ extern "C" {
         effect = debtab[debkeydata[instance_id].effect_index];
         if (menu != NULL) {
             if (menu == ptlvaremitmenu) {
-                effect->momentum_random_x = ((edui_slider_s *)item)->value;
+                effect->momentum_random_x = slider->value;
             } else if (menu == ptlvarstartmenu) {
-                effect->emitter_random_extent.x = ((edui_slider_s *)item)->value;
+                effect->emitter_random_extent.x = slider->value;
             } else if (menu == ptlstartvelmenu) {
-                effect->emitter_velocity.x = ((edui_slider_s *)item)->value;
+                effect->emitter_velocity.x = slider->value;
             }
         }
     }
 
     static void cbPtlChangeY(eduimenu_s *menu, eduiitem_s *item, u32 unused2) {
+        edui_slider_s *slider = (edui_slider_s *)item;
         DEBRIS_INFO *effect;
         i32 instance_id;
 
@@ -8082,35 +8084,36 @@ extern "C" {
             if (menu == ptlvaremitmenu) {
                 if (effect->generator_type == DEBRIS_GENERATOR_NORMAL || effect->generator_type == DEBRIS_GENERATOR_SPHEROID ||
                     effect->generator_type == DEBRIS_GENERATOR_BOUNCE_Y || effect->generator_type == DEBRIS_GENERATOR_BOUNCE_XZ) {
-                    effect->rotor_speed_x = ((edui_slider_s *)item)->value;
+                    effect->rotor_speed_x = slider->value;
                 } else if (effect->generator_type == DEBRIS_GENERATOR_RADIAL || effect->generator_type == DEBRIS_GENERATOR_RADIAL_ROTOR ||
                            effect->generator_type == DEBRIS_GENERATOR_IMPROVED_RADIAL ||
                            effect->generator_type == DEBRIS_GENERATOR_STAR_RADIAL) {
-                    effect->rotor_speed_x = (f32)(i32)((65536.0f / 360.0f) * ((edui_slider_s *)item)->value);
+                    effect->rotor_speed_x = (f32)(i32)((65536.0f / 360.0f) * slider->value);
                 }
             } else if (menu == ptlvarstartmenu) {
                 if (effect->generator_type == DEBRIS_GENERATOR_NORMAL || effect->generator_type == DEBRIS_GENERATOR_SPHEROID ||
                     effect->generator_type == DEBRIS_GENERATOR_BOUNCE_Y || effect->generator_type == DEBRIS_GENERATOR_BOUNCE_XZ) {
-                    effect->emitter_random_extent.y = ((edui_slider_s *)item)->value;
+                    effect->emitter_random_extent.y = slider->value;
                 } else if (effect->generator_type == DEBRIS_GENERATOR_RADIAL || effect->generator_type == DEBRIS_GENERATOR_RADIAL_ROTOR ||
                            effect->generator_type == DEBRIS_GENERATOR_IMPROVED_RADIAL ||
                            effect->generator_type == DEBRIS_GENERATOR_STAR_RADIAL) {
-                    effect->emitter_random_extent.y = (f32)(i32)((65536.0f / 360.0f) * ((edui_slider_s *)item)->value);
+                    effect->emitter_random_extent.y = (f32)(i32)((65536.0f / 360.0f) * slider->value);
                 }
             } else if (menu == ptlstartvelmenu) {
                 if (effect->generator_type == DEBRIS_GENERATOR_NORMAL || effect->generator_type == DEBRIS_GENERATOR_SPHEROID ||
                     effect->generator_type == DEBRIS_GENERATOR_BOUNCE_Y || effect->generator_type == DEBRIS_GENERATOR_BOUNCE_XZ) {
-                    effect->emitter_velocity.y = ((edui_slider_s *)item)->value;
+                    effect->emitter_velocity.y = slider->value;
                 } else if (effect->generator_type == DEBRIS_GENERATOR_RADIAL || effect->generator_type == DEBRIS_GENERATOR_RADIAL_ROTOR ||
                            effect->generator_type == DEBRIS_GENERATOR_IMPROVED_RADIAL ||
                            effect->generator_type == DEBRIS_GENERATOR_STAR_RADIAL) {
-                    effect->emitter_velocity.y = (f32)(i32)((65536.0f / 360.0f) * ((edui_slider_s *)item)->value);
+                    effect->emitter_velocity.y = (f32)(i32)((65536.0f / 360.0f) * slider->value);
                 }
             }
         }
     }
 
     static void cbPtlChangeZ(eduimenu_s *menu, eduiitem_s *item, u32 unused2) {
+        edui_slider_s *slider = (edui_slider_s *)item;
         DEBRIS_INFO *effect;
         i32 instance_id;
         if (edpp_nearest == -1) {
@@ -8125,35 +8128,35 @@ extern "C" {
             if (menu == ptlvaremitmenu) {
                 if (effect->generator_type == DEBRIS_GENERATOR_NORMAL || effect->generator_type == DEBRIS_GENERATOR_SPHEROID ||
                     effect->generator_type == DEBRIS_GENERATOR_BOUNCE_Y || effect->generator_type == DEBRIS_GENERATOR_BOUNCE_XZ) {
-                    effect->rotor_speed_y = ((edui_slider_s *)item)->value;
+                    effect->rotor_speed_y = slider->value;
                 } else if (effect->generator_type == DEBRIS_GENERATOR_RADIAL || effect->generator_type == DEBRIS_GENERATOR_RADIAL_ROTOR ||
                            effect->generator_type == DEBRIS_GENERATOR_STAR_RADIAL) {
-                    effect->rotor_speed_y = (f32)(i32)((65536.0f / 360.0f) * ((edui_slider_s *)item)->value);
+                    effect->rotor_speed_y = (f32)(i32)((65536.0f / 360.0f) * slider->value);
                 } else if (effect->generator_type == DEBRIS_GENERATOR_IMPROVED_RADIAL) {
-                    effect->rotor_speed_y = (f32)(i32)((65536.0f / 360.0f) * ((edui_slider_s *)item)->value);
+                    effect->rotor_speed_y = (f32)(i32)((65536.0f / 360.0f) * slider->value);
                     effect->emitter_random_extent.z = MIN(effect->emitter_random_extent.z, 16384.0f - effect->rotor_speed_y);
                     effect->emitter_random_extent.z = MAX(effect->emitter_random_extent.z, -(16384.0f - effect->rotor_speed_y));
                 }
             } else if (menu == ptlvarstartmenu) {
                 if (effect->generator_type == DEBRIS_GENERATOR_NORMAL || effect->generator_type == DEBRIS_GENERATOR_SPHEROID ||
                     effect->generator_type == DEBRIS_GENERATOR_BOUNCE_Y || effect->generator_type == DEBRIS_GENERATOR_BOUNCE_XZ) {
-                    effect->emitter_random_extent.z = ((edui_slider_s *)item)->value;
+                    effect->emitter_random_extent.z = slider->value;
                 } else if (effect->generator_type == DEBRIS_GENERATOR_RADIAL || effect->generator_type == DEBRIS_GENERATOR_RADIAL_ROTOR ||
                            effect->generator_type == DEBRIS_GENERATOR_STAR_RADIAL) {
-                    effect->emitter_random_extent.z = (f32)(i32)((65536.0f / 360.0f) * ((edui_slider_s *)item)->value);
+                    effect->emitter_random_extent.z = (f32)(i32)((65536.0f / 360.0f) * slider->value);
                 } else if (effect->generator_type == DEBRIS_GENERATOR_IMPROVED_RADIAL) {
-                    effect->emitter_random_extent.z = (f32)(i32)((65536.0f / 360.0f) * ((edui_slider_s *)item)->value);
+                    effect->emitter_random_extent.z = (f32)(i32)((65536.0f / 360.0f) * slider->value);
                     effect->rotor_speed_y = MIN(effect->rotor_speed_y, 16384.0f - effect->emitter_random_extent.z);
                     effect->rotor_speed_y = MAX(effect->rotor_speed_y, -(16384.0f - effect->emitter_random_extent.z));
                 }
             } else if (menu == ptlstartvelmenu) {
                 if (effect->generator_type == DEBRIS_GENERATOR_NORMAL || effect->generator_type == DEBRIS_GENERATOR_SPHEROID ||
                     effect->generator_type == DEBRIS_GENERATOR_BOUNCE_Y || effect->generator_type == DEBRIS_GENERATOR_BOUNCE_XZ) {
-                    effect->emitter_velocity.z = ((edui_slider_s *)item)->value;
+                    effect->emitter_velocity.z = slider->value;
                 } else if (effect->generator_type == DEBRIS_GENERATOR_RADIAL || effect->generator_type == DEBRIS_GENERATOR_RADIAL_ROTOR ||
                            effect->generator_type == DEBRIS_GENERATOR_IMPROVED_RADIAL ||
                            effect->generator_type == DEBRIS_GENERATOR_STAR_RADIAL) {
-                    effect->emitter_velocity.z = (f32)(i32)((65536.0f / 360.0f) * ((edui_slider_s *)item)->value);
+                    effect->emitter_velocity.z = (f32)(i32)((65536.0f / 360.0f) * slider->value);
                 }
             }
         }
@@ -9629,6 +9632,7 @@ extern "C" {
     static edui_slider_s *ptlrepeatbox_x_slider = NULL;
 
     static void cbPtlChangeRepeatBox(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
+        edui_slider_s *slider = (edui_slider_s *)item;
         f32 value;
         DEBRIS_INFO *effect;
         if (edpp_nearest == -1) {
@@ -9639,7 +9643,7 @@ extern "C" {
         }
         effect = debtab[debkeydata[edpp_ptls[edpp_nearest].instance_id].effect_index];
         if (item->data == 0) {
-            value = ((edui_slider_s *)item)->value;
+            value = slider->value;
             effect->particle_box.x = value;
             if (ptlrepeatbox_xz_lock != 0 && ptlrepeatbox_z_slider != NULL) {
                 effect->particle_box.z = value;
@@ -9647,9 +9651,9 @@ extern "C" {
                 ptlrepeatbox_z_slider->normalized_value = (value - ptlrepeatbox_z_slider->minimum) / ptlrepeatbox_z_slider->range;
             }
         } else if (item->data == 1) {
-            effect->particle_box.y = ((edui_slider_s *)item)->value;
+            effect->particle_box.y = slider->value;
         } else if (item->data == 2) {
-            value = ((edui_slider_s *)item)->value;
+            value = slider->value;
             effect->particle_box.z = value;
             if (ptlrepeatbox_xz_lock != 0 && ptlrepeatbox_x_slider != NULL) {
                 effect->particle_box.x = value;
@@ -22885,24 +22889,26 @@ extern "C" {
     }
 
     static void edgracbSetClumpFadeIn(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
+        edui_slider_s *slider = (edui_slider_s *)item;
         if (edgra_nearest != -1) {
-            GrassClumps[edgra_nearest].near_distance = ((edui_slider_s *)(item))->value;
-            if (((edui_slider_s *)(item))->value > GrassClumps[edgra_nearest].far_distance) {
-                edui_slider_s *slider = fadeoutitem;
-                GrassClumps[edgra_nearest].far_distance = ((edui_slider_s *)(item))->value;
-                edgrassSliderSetValue(slider, ((edui_slider_s *)(item))->value);
+            GrassClumps[edgra_nearest].near_distance = slider->value;
+            if (slider->value > GrassClumps[edgra_nearest].far_distance) {
+                edui_slider_s *other = fadeoutitem;
+                GrassClumps[edgra_nearest].far_distance = slider->value;
+                edgrassSliderSetValue(other, slider->value);
             }
         }
         edgraInitAllClumps();
     }
 
     static void edgracbSetClumpFadeOut(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
+        edui_slider_s *slider = (edui_slider_s *)item;
         if (edgra_nearest != -1) {
-            GrassClumps[edgra_nearest].far_distance = ((edui_slider_s *)(item))->value;
-            if (((edui_slider_s *)(item))->value < GrassClumps[edgra_nearest].near_distance) {
-                edui_slider_s *slider = fadeinitem;
-                GrassClumps[edgra_nearest].near_distance = ((edui_slider_s *)(item))->value;
-                edgrassSliderSetValue(slider, ((edui_slider_s *)(item))->value);
+            GrassClumps[edgra_nearest].far_distance = slider->value;
+            if (slider->value < GrassClumps[edgra_nearest].near_distance) {
+                edui_slider_s *other = fadeinitem;
+                GrassClumps[edgra_nearest].near_distance = slider->value;
+                edgrassSliderSetValue(other, slider->value);
             }
         }
         edgraInitAllClumps();
