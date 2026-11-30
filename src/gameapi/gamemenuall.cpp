@@ -226,11 +226,11 @@ extern "C" {
 void PC_DEVICE_BACKEND::ApplyAspectMode(i32 mode) {
     PcWindowOptions.SetAspectMode(mode);
     PcWindowOptions.Save();
-    if (PcWindowOptions.aspect_mode == PC_ASPECT_AUTO) {
-        MenuAppliedAspect = active_aspect_mode;
-    } else {
-        MenuAppliedAspect = PcWindowOptions.aspect_mode;
+    i32 aspect = PcWindowOptions.aspect_mode;
+    if (aspect == PC_ASPECT_AUTO) {
+        aspect = active_aspect_mode;
     }
+    MenuAppliedAspect = aspect;
 }
 
 u8 MENU_VIDEO_OPTIONS::Changed() {

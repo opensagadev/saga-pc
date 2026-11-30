@@ -8219,8 +8219,9 @@ TEXTURE_ANIM_PROGRAM *NuTexAnimProgRead(VARIPTR *buffer, char *path) {
     if (file != 0) {
         u32 size = NuFileOpenSize(file);
         if (buffer != NULL) {
-            program = (TEXTURE_ANIM_PROGRAM *)((buffer->addr + 3) & ~3u);
-            buffer->addr = (u32)program + size;
+            buffer->addr = (buffer->addr + 3) & ~3u;
+            program = (TEXTURE_ANIM_PROGRAM *)buffer->void_ptr;
+            buffer->addr += size;
         } else {
             program = (TEXTURE_ANIM_PROGRAM *)NuAlloc(size, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\nutexanm.c", 444);
         }
@@ -11014,7 +11015,7 @@ extern "C" {
     void NuHtmlBitmap(char *filename, i32 width, i32 height, char *caption, char *source) {
         char tag[256];
         NuHtmlWrite("<P>");
-        if (height != 0 && width != 0) {
+        if (width != 0 && height != 0) {
             sprintf(tag, "<IMG ALIGN=\"left\" HEIGHT=\"%d\" WIDTH=\"%d\" SRC=\"%s\">", height, width, filename);
         } else {
             sprintf(tag, "<IMG ALIGN=\"left\" SRC=\"%s\">", filename);
@@ -14451,7 +14452,7 @@ extern "C" {
         NUMTX draw_matrix = *NuSpecialGetDrawMtx(special);
         NUVEC4 extent;
         __declspec(align(16)) NUVEC4 center;
-        NUVEC4 abs_row[3];
+        NUMTX absolute;
 
         extent.x = display->bounds_max.x - display->bounds_min.x;
         extent.y = display->bounds_max.y - display->bounds_min.y;
@@ -14471,19 +14472,19 @@ extern "C" {
             u32 bits;
             value = draw_matrix.m00;
             bits = *(u32 *)&value & 0x7fffffff;
-            abs_row[0].x = *(f32 *)&bits;
+            absolute.rows[0].x = *(f32 *)&bits;
             value = draw_matrix.m01;
             bits = *(u32 *)&value & 0x7fffffff;
-            abs_row[0].y = *(f32 *)&bits;
+            absolute.rows[0].y = *(f32 *)&bits;
             value = draw_matrix.m02;
             bits = *(u32 *)&value & 0x7fffffff;
-            abs_row[0].z = *(f32 *)&bits;
+            absolute.rows[0].z = *(f32 *)&bits;
         }
-        NuVec4AbsPrivate(&abs_row[1], &draw_matrix.rows[1]);
-        NuVec4AbsPrivate(&abs_row[2], &draw_matrix.rows[2]);
-        f32 extent_x = abs_row[0].x * extent.x + abs_row[1].x * extent.y + abs_row[2].x * extent.z;
-        f32 extent_y = abs_row[0].y * extent.x + abs_row[1].y * extent.y + abs_row[2].y * extent.z;
-        extent.z = abs_row[0].z * extent.x + abs_row[1].z * extent.y + abs_row[2].z * extent.z;
+        NuVec4AbsPrivate(&absolute.rows[1], &draw_matrix.rows[1]);
+        NuVec4AbsPrivate(&absolute.rows[2], &draw_matrix.rows[2]);
+        f32 extent_x = absolute.rows[0].x * extent.x + absolute.rows[1].x * extent.y + absolute.rows[2].x * extent.z;
+        f32 extent_y = absolute.rows[0].y * extent.x + absolute.rows[1].y * extent.y + absolute.rows[2].y * extent.z;
+        extent.z = absolute.rows[0].z * extent.x + absolute.rows[1].z * extent.y + absolute.rows[2].z * extent.z;
         extent.x = extent_x;
         extent.y = extent_y;
         NuVecMtxTransform(&center.xyz, &center.xyz, &draw_matrix);
@@ -17530,66 +17531,77 @@ void OcclusionManager::AddOccluder(const NUVEC *center, f32 radius) {
         return;
     }
     __declspec(align(16)) NUMTX view;
-    NuAnimMtxCopyPrivate(&view, &vmtx);
-    NUVEC right = {view.m00 * radius, view.m10 * radius, view.m20 * radius};
-    NUVEC up = {view.m01 * radius, view.m11 * radius, view.m21 * radius};
-    NUVEC forward = {view.m02 * radius, view.m12 * radius, view.m22 * radius};
-    NUVEC4 a = {center->x, center->y, center->z, 1.0f};
-    NUVEC4 b = {center->x, center->y, center->z, 1.0f};
-    NUVEC4 c = {center->x, center->y, center->z, 1.0f};
-    NUVEC4 d = {center->x, center->y, center->z, 1.0f};
-    a.x += up.x;
-    a.y += up.y;
-    a.z += up.z;
-    a.x -= right.x;
-    a.y -= right.y;
-    a.z -= right.z;
-    a.x -= forward.x;
-    a.y -= forward.y;
-    a.z -= forward.z;
-    b.x += up.x;
-    b.y += up.y;
-    b.z += up.z;
-    b.x += right.x;
-    b.y += right.y;
-    b.z += right.z;
-    b.x += forward.x;
-    b.y += forward.y;
-    b.z += forward.z;
-    c.x -= up.x;
-    c.y -= up.y;
-    c.z -= up.z;
-    c.x += right.x;
-    c.y += right.y;
-    c.z += right.z;
-    c.x += forward.x;
-    c.y += forward.y;
-    c.z += forward.z;
-    d.x -= up.x;
-    d.y -= up.y;
-    d.z -= up.z;
-    d.x -= right.x;
-    d.y -= right.y;
-    d.z -= right.z;
-    d.x -= forward.x;
-    d.y -= forward.y;
-    d.z -= forward.z;
-    AddOccluder(&a.xyz, &b.xyz, &c.xyz, &d.xyz);
+    PostShadowMtxCopy(&view, &vmtx);
+    NUVEC4 right;
+    NUVEC4 up;
+    NUVEC4 forward;
+    right.x = view.m00 * radius;
+    right.y = view.m10 * radius;
+    right.z = view.m20 * radius;
+    up.x = view.m01 * radius;
+    up.y = view.m11 * radius;
+    up.z = view.m21 * radius;
+    forward.x = view.m02 * radius;
+    forward.y = view.m12 * radius;
+    forward.z = view.m22 * radius;
+    NUVEC4 corners[4] = {{center->x, center->y, center->z, 1.0f},
+                         {center->x, center->y, center->z, 1.0f},
+                         {center->x, center->y, center->z, 1.0f},
+                         {center->x, center->y, center->z, 1.0f}};
+    corners[0].x += up.x;
+    corners[0].y += up.y;
+    corners[0].z += up.z;
+    corners[0].x -= right.x;
+    corners[0].y -= right.y;
+    corners[0].z -= right.z;
+    corners[0].x -= forward.x;
+    corners[0].y -= forward.y;
+    corners[0].z -= forward.z;
+    corners[1].x += up.x;
+    corners[1].y += up.y;
+    corners[1].z += up.z;
+    corners[1].x += right.x;
+    corners[1].y += right.y;
+    corners[1].z += right.z;
+    corners[1].x += forward.x;
+    corners[1].y += forward.y;
+    corners[1].z += forward.z;
+    corners[2].x -= up.x;
+    corners[2].y -= up.y;
+    corners[2].z -= up.z;
+    corners[2].x += right.x;
+    corners[2].y += right.y;
+    corners[2].z += right.z;
+    corners[2].x += forward.x;
+    corners[2].y += forward.y;
+    corners[2].z += forward.z;
+    corners[3].x -= up.x;
+    corners[3].y -= up.y;
+    corners[3].z -= up.z;
+    corners[3].x -= right.x;
+    corners[3].y -= right.y;
+    corners[3].z -= right.z;
+    corners[3].x -= forward.x;
+    corners[3].y -= forward.y;
+    corners[3].z -= forward.z;
+    AddOccluder(&corners[0].xyz, &corners[1].xyz, &corners[2].xyz, &corners[3].xyz);
 }
 
 void OcclusionManager::AddOccluder(const NUVEC *minimum, const NUVEC *maximum, const NUMTX *matrix) {
     if (!initialized || !enabled) {
         return;
     }
-    const f32 min_x = minimum->x;
-    const f32 min_y = minimum->y;
-    const f32 min_z = minimum->z;
-    const f32 max_x = maximum->x;
-    const f32 max_y = maximum->y;
-    const f32 max_z = maximum->z;
-    __declspec(align(16)) NUVEC4 corners[8] = {{min_x, max_y, min_z, 1.0f}, {max_x, max_y, max_z, 1.0f}, {max_x, min_y, max_z, 1.0f},
-                                               {min_x, min_y, min_z, 1.0f}, {min_x, max_y, max_z, 1.0f}, {max_x, max_y, min_z, 1.0f},
-                                               {max_x, min_y, min_z, 1.0f}, {min_x, min_y, max_z, 1.0f}};
+    NUVEC4 low;
+    NUVEC4 high;
+    low.x = minimum->x;
+    low.y = minimum->y;
+    low.z = minimum->z;
+    high.x = maximum->x;
+    high.y = maximum->y;
+    high.z = maximum->z;
+    __declspec(align(16)) NUVEC4 corners[8] = {{low.x, high.y, low.z, 1.0f}, {high.x, high.y, high.z, 1.0f}, {high.x, low.y, high.z, 1.0f},
+                                               {low.x, low.y, low.z, 1.0f},  {low.x, high.y, high.z, 1.0f},  {high.x, high.y, low.z, 1.0f},
+                                               {high.x, low.y, low.z, 1.0f}, {low.x, low.y, high.z, 1.0f}};
     for (i32 i = 0; i < 8; ++i) {
         NUVEC *vertex = &corners[i].xyz;
         Nu3dIncludesVecMtxTransform(vertex, vertex, matrix);
@@ -20607,7 +20619,7 @@ void NuCameraSetEx(NUCAMERA *camera, i32 fast) {
         NUMTX mirror;
         NUMTX camera_inverse;
         NUMTX reflection_inverse;
-        mirror = ANI3_EVAL_IDENTITY_MATRIX;
+        NuAnimMtxCopyPrivate(&mirror, &ANI3_EVAL_IDENTITY_MATRIX);
         mirror.m11 = -1.0f;
         NuMtxInv(&camera_inverse, &global_camera.mtx);
         NuMtxInv(&reflection_inverse, &global_reflect.mtx);
@@ -20619,14 +20631,15 @@ void NuCameraSetEx(NUCAMERA *camera, i32 fast) {
         NuMtxMul(&vmtx, &vmtx, &camera_inverse);
     }
     if (fast == 0) {
+        f32 aspect = global_camera.aspect;
         if (NuCameraOrthographic == 0) {
-            NuCameraSetProjectionMtx(&pmtx, global_camera.fov, global_camera.aspect, global_camera.near_clip, global_camera.far_clip);
+            NuCameraSetProjectionMtx(&pmtx, global_camera.fov, aspect, global_camera.near_clip, global_camera.far_clip);
             pmtx.m00 *= global_camera.projection_scale_x;
             pmtx.m11 *= global_camera.projection_scale_y;
             pmtx.m20 += global_camera.projection_offset_x;
             pmtx.m21 += global_camera.projection_offset_y;
         } else {
-            NuCameraSetOrthoMtx(&pmtx, global_camera.aspect);
+            NuCameraSetOrthoMtx(&pmtx, aspect);
         }
     }
     NuCameraSetVPortClipMtx(&vpc_vport_mtx, &vmtx, &global_camera, fast);

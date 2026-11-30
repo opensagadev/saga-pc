@@ -3077,7 +3077,7 @@ i32 PC_INPUT_RUNTIME::BindingAvailable(i32 bank, i32 bank_count, i32 kind, i32 v
     i32 action;
 
     port = auxiliary_ports[bank];
-    if (port < 10 || port > 13) {
+    if (!PcInput_PortIsKeyboard(port)) {
         return 1;
     }
     if (kind == PC_BINDING_KEY) {
@@ -3816,10 +3816,10 @@ void PC_INPUT_RUNTIME::ServicePendingCapture() {
     }
     UpdateMouse();
     for (i32 port = 0; port < 14; ++port) {
-        u32 mask = 1u << port;
         // Native 6d87a7 JNE skips SET bits: preserve this condition, even though
         // CaptureBinding then sees a clear bit and returns without recording.
-        if (!(action_mask & mask)) {
+        if (!(action_mask & (1u << port))) {
+            u32 mask = 1u << port;
             read_mask |= mask;
             action_mask &= ~mask;
             i32 valid = SampleDevice(port, &raw_sample);
