@@ -13,20 +13,3 @@ extern "C" {
     PC_TEXTURE_RESOURCE *NuDisplayHandlerPixelShaderCache = NULL;
 }
 
-extern "C" void NuShaderProgramMakeCurrent(POST_SHADER_PROGRAM *program) {
-    if (program != NULL) {
-        if (NuDisplayHandlerVertexShaderCache != program->vertex_shader) {
-            PCDeviceSetVertexShader(program->vertex_shader);
-            NuDisplayHandlerVertexShaderCache = program->vertex_shader;
-        }
-        if (NuDisplayHandlerPixelShaderCache != program->pixel_shader) {
-            PCDeviceSetPixelShader(program->pixel_shader);
-            NuDisplayHandlerPixelShaderCache = program->pixel_shader;
-        }
-    } else {
-        PCDeviceSetVertexShader(NULL);
-        PCDeviceSetPixelShader(NULL);
-        NuDisplayHandlerVertexShaderCache = NULL;
-        NuDisplayHandlerPixelShaderCache = NULL;
-    }
-}
