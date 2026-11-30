@@ -726,7 +726,7 @@ typedef struct NULINEVERTEX2D { // size 0x1c
 } NULINEVERTEX2D;
 
 // Writes the texture coordinates of the current primitive vertex.
-static __forceinline void NuRndrPrimUV(f32 u, f32 v) {
+static void NuRndrPrimUV(f32 u, f32 v) {
     NULGTVERTEX *uv_vertex = NuPrimStreamBufferPointer->vertex_ptr;
     uv_vertex->u = u;
     uv_vertex->v = v;
@@ -932,9 +932,7 @@ static void Nu3dIncludesMtxFlipZ(NUMTX *matrix) {
 
 extern "C" {
 
-    // noinline: the original calls VisibilityAbsoluteFour out of line from NuCameraBuildClipPlanes; VC8 would inline
-    // it there.
-    static __declspec(noinline) void VisibilityAbsoluteFour(NUVEC4 *destination, NUVEC4 *source) {
+    static void VisibilityAbsoluteFour(NUVEC4 *destination, NUVEC4 *source) {
         NU_FABS_STORE(destination->x, source->x);
         NU_FABS_STORE(destination->y, source->y);
         NU_FABS_STORE(destination->z, source->z);
@@ -1046,9 +1044,7 @@ static f32 Nu3dIncludesVuVecDot(const VuVec &a, const VuVec &b) {
 extern "C" {
 
     /* Shared private helper (source in EAX, destination in ECX): component-wise |v|. */
-    // noinline: the original calls NuVec4AbsPrivate out of line from NuDisplayListUpdateSpecial; VC8 would inline it
-    // there.
-    static __declspec(noinline) void NuVec4AbsPrivate(NUVEC4 *out, const NUVEC4 *in) {
+    static void NuVec4AbsPrivate(NUVEC4 *out, const NUVEC4 *in) {
         f32 value;
         u32 bits;
         value = in->x;

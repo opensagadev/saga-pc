@@ -847,7 +847,7 @@ extern "C" {
     }
 }
 
-static __forceinline void PostBlurLowSetOffset(POST_BLUR_LOW_OFFSET &offset, f32 x, f32 y) {
+static void PostBlurLowSetOffset(POST_BLUR_LOW_OFFSET &offset, f32 x, f32 y) {
     offset.x = x;
     offset.y = y;
 }
