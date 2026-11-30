@@ -154,7 +154,6 @@ extern "C" {
     extern i32 PCStereoChannel0B;
     extern i32 PCStereoChannel1A;
     extern i32 PCStereoChannel1B;
-    extern i32 NuSound3LoopHoldTime;
     i32 NuSound3SetReverb(i32 enable);
     void NuSound3SetLoopHoldTime(f32 time);
     void NuSound3FlushLoops(void);

@@ -1765,7 +1765,7 @@ extern "C" void *Condition_PlayerInSockInit(AISYS *system, char *name, AISCRIPT 
 }
 
 extern "C" f32 Condition_PlayerInSock(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
-    if (argument != NULL && WORLD->sock_sys != NULL && &WORLD->sock_sys->socks[(i8)player->sock_index] == argument) {
+    if (argument != NULL && WORLD->sock_sys != NULL && &WORLD->sock_sys->socks[player->sock_index] == argument) {
         return 1.0f;
     }
     return 0.0f;

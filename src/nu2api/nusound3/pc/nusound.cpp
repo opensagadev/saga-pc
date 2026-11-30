@@ -525,7 +525,7 @@ void SoundVoiceManagerPC::StopVoice(i32 voice_id) {
 
 extern "C" {
     // PC NuSound3 state and loop-hold conversion constants.
-    i32 NuSound3LoopHoldTime = 133;
+    static i32 NuSound3LoopHoldTime = 133;
 }
 
 void SoundVoiceManagerPC::StartFade(i32 voice_id, i32 sound_key, i32, f32 unknown_1c, f32 unknown_20, i32 volume_index) {

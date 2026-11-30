@@ -11205,7 +11205,7 @@ extern "C" {
         size = (i32)y;
     }
 
-    static i32 getnextdatapoint(f32 *x, i32 *xsize) {
+    i32 getnextdatapoint(f32 *x, i32 *xsize) {
         f32 cx;
         cx = *x = curx;
         size--;
@@ -11863,9 +11863,10 @@ extern "C" {
             AnimationDiagnosticNoOp();
         }
         frustum->plane_count = plane_count;
-        NuPortalFrusta[*NuPortalFrustumCount] = frustum;
-        ++*NuPortalFrustumCount;
-        if (*NuPortalFrustumCount >= 16) {
+        i32 *count = NuPortalFrustumCount;
+        NuPortalFrusta[*count] = frustum;
+        ++*count;
+        if (*count >= 16) {
             AnimationDiagnosticNoOp();
         }
         return frustum;
@@ -16805,9 +16806,9 @@ extern "C" {
     /* The grid cell under a position: the cell coordinates, their whole and fractional parts. */
     void fun_005e56b0(NUVEC *cell, NUVEC *fraction, i32 *cell_x, i32 *cell_z, NUVEC *position, NUGRIDINFO *grid) {
         f32 limit;
-        cell->x = (position->x - grid->min_x + grid->cell_x * NuQFntHalfScale) * (grid->count_x / grid->cell_x);
+        cell->x = (position->x - grid->min_x + grid->cell_x * 0.5) * (grid->count_x / grid->cell_x);
         cell->y = 0.0f;
-        cell->z = (position->z - grid->min_z + grid->cell_z * NuQFntHalfScale) * (grid->count_z / grid->cell_z);
+        cell->z = (position->z - grid->min_z + grid->cell_z * 0.5) * (grid->count_z / grid->cell_z);
         if (cell->x < 0.0f) {
             cell->x = 0.0f;
         }
@@ -16815,11 +16816,11 @@ extern "C" {
             cell->z = 0.0f;
         }
         limit = grid->count_x;
-        if (cell->x >= limit) {
+        if (cell->x > limit) {
             cell->x = limit - (f64)0.001f;
         }
         limit = grid->count_z;
-        if (cell->z >= limit) {
+        if (cell->z > limit) {
             cell->z = limit - (f64)0.001f;
         }
         fraction->x = NuFloor(cell->x);
@@ -17791,26 +17792,9 @@ void PC_SPECIAL_SHADOW_LIGHT::SetupCustomCameraFrustum(NUCAMERA *camera, const f
     f32 fov = ((f64)camera->fov * 180.0) / 3.1415927410125732;
     NuMtxSetPerspectiveD3D(&PostShadowProjection, fov, aspect, camera->near_clip, camera->far_clip);
     NuMtxInv(&PostShadowView, &camera->mtx);
-    // MATCH-EXCEPTION: the original reads each row into temporaries before storing, as an inlined
-    // vec4 setter would (it also keeps that setter's redundant w stores, which a helper here
-    // would reproduce but only with an out-of-line copy the original does not have).
-    {
-        f32 x = camera->mtx.m30;
-        f32 y = camera->mtx.m31;
-        f32 z = camera->mtx.m32;
-        eye_position.x = x;
-        eye_position.y = y;
-        eye_position.z = z;
-        eye_position.w = 1.0f;
-    }
-    {
-        f32 x = camera->mtx.m20;
-        f32 y = camera->mtx.m21;
-        f32 z = camera->mtx.m22;
-        camera_forward.x = x;
-        camera_forward.y = y;
-        camera_forward.z = z;
-    }
+    OccluderVertexSet(&eye_position, camera->mtx.m30, camera->mtx.m31, camera->mtx.m32, 1.0f);
+    eye_position.w = 1.0f;
+    OccluderVertexSet(&camera_forward, camera->mtx.m20, camera->mtx.m21, camera->mtx.m22, 1.0f);
     i32 set_count = split_count - 1;
     active_render_set_count = set_count;
     camera_forward.w = 0.0f;
@@ -18016,8 +18000,8 @@ extern "C" {
         if (NuAnimDataBitCountInitialized == 0) {
             buildBitCountTable();
         }
+        data = data != NULL ? (void *)((u32)data + (u32)delta) : NULL;
         anim = (NuAnimData2RelocHeader *)data;
-        anim = anim != NULL ? (NuAnimData2RelocHeader *)((u32)anim + (u32)delta) : NULL;
         if (anim != NULL) {
             if ((i32)anim->magic >= 0x414e4934 && (i32)anim->magic <= 0x414e4935) {
                 if (external_delta != 0) {
@@ -18642,33 +18626,34 @@ extern "C" i32 NuSpecialClipTestShadowLights(NUVEC *minimum, NUVEC *maximum, i32
     if (PCSpecialShadowClipResultsPresent) {
         for (i32 light = 0; light != PCSpecialActiveShadowLights; ++light) {
             if (static_cast<i32>(PCSpecialShadowClipResults[light]) > 0) {
-                return 1;
+                any = 1;
+                break;
             }
         }
-        return 0;
-    }
-    for (i32 light = 0; light != PCSpecialActiveShadowLights; ++light) {
-        VuVec min_copy;
-        VuVec max_copy;
-        min_copy.xyz = *minimum;
-        max_copy.xyz = *maximum;
-        NUVEC4 min_box;
-        __declspec(align(16)) NUVEC4 max_box;
-        max_box.x = max_copy.x;
-        max_box.y = max_copy.y;
-        max_box.z = max_copy.z;
-        max_box.w = max_copy.w;
-        min_box.x = min_copy.x;
-        min_box.y = min_copy.y;
-        min_box.z = min_copy.z;
-        min_box.w = min_copy.w;
-        i32 result = reinterpret_cast<PCFrustumClipSet *>(PCSpecialShadowLights[light])->TestBoxes(&min_box.xyz, &max_box.xyz);
-        PCSpecialShadowClipResults[light] = static_cast<u32>(result);
-        if (result > 0) {
-            any = 1;
+    } else {
+        for (i32 light = 0; light != PCSpecialActiveShadowLights; ++light) {
+            VuVec min_copy;
+            VuVec max_copy;
+            min_copy.xyz = *minimum;
+            max_copy.xyz = *maximum;
+            NUVEC4 min_box;
+            __declspec(align(16)) NUVEC4 max_box;
+            max_box.x = max_copy.x;
+            max_box.y = max_copy.y;
+            max_box.z = max_copy.z;
+            max_box.w = max_copy.w;
+            min_box.x = min_copy.x;
+            min_box.y = min_copy.y;
+            min_box.z = min_copy.z;
+            min_box.w = min_copy.w;
+            i32 result = reinterpret_cast<PCFrustumClipSet *>(PCSpecialShadowLights[light])->TestBoxes(&min_box.xyz, &max_box.xyz);
+            PCSpecialShadowClipResults[light] = static_cast<u32>(result);
+            if (result > 0) {
+                any = 1;
+            }
         }
+        PCSpecialShadowClipResultsPresent = 1;
     }
-    PCSpecialShadowClipResultsPresent = 1;
     return any;
 }
 

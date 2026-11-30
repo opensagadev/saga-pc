@@ -3198,11 +3198,12 @@ i32 PC_INPUT_RUNTIME::SelectConfiguration(i32 port, i32 key, i32 auxiliary_index
 }
 
 u8 PC_INPUT_RUNTIME::InstallDropInConfiguration(i32 port, i32 player_index) {
+    i32 ports[4];
     for (i32 bank = 0; bank < 3; ++bank) {
         if (bank == player_index) {
             continue;
         }
-        i32 linked_port = NuPadGetPort(bank);
+        i32 linked_port = ports[bank] = NuPadGetPort(bank);
         if (linked_port < 0) {
             continue;
         }
@@ -3225,7 +3226,7 @@ u8 PC_INPUT_RUNTIME::InstallDropInConfiguration(i32 port, i32 player_index) {
         return 0;
     }
     InstallConfig(config, port, player_index, 1, player_index);
-    return ResolveAuxiliaryConflicts(player_index, 3) == 0;
+    return ResolveAuxiliaryConflicts(player_index, 3) ? 0 : 1;
 }
 
 i32 PC_INPUT_RUNTIME::SelectConfigurationKey(i32 key, i32 port) {
@@ -3645,17 +3646,16 @@ u32 PC_INPUT_RUNTIME::CombineUiButtons(i32 port, u32 buttons) {
     if ((u32)(port - 10) <= 3) {
         buttons = 0;
     }
-    const u8 *keys = nu_keyboard_pages + nu_keyboard_page_index * 256;
-    if (keys[0x1c]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0x1c]) {
         buttons |= PAD_BUTTON_CROSS;
     }
     if (mouse.buttons[0]) {
         buttons |= PAD_BUTTON_CROSS;
     }
-    if (keys[0x9c]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0x9c]) {
         buttons |= PAD_BUTTON_CROSS;
     }
-    if (keys[0x39]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0x39]) {
         buttons |= PAD_BUTTON_CROSS;
     }
     if (mouse.buttons[2]) {
@@ -3665,35 +3665,35 @@ u32 PC_INPUT_RUNTIME::CombineUiButtons(i32 port, u32 buttons) {
         if ((u32)(port - 10) <= 3) {
             buttons &= ~PAD_BUTTON_START;
         }
-        if (keys[1]) {
+        if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 1]) {
             buttons |= PAD_BUTTON_CIRCLE;
         }
     }
-    if (keys[0xe]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0xe]) {
         buttons |= PAD_BUTTON_CIRCLE;
     }
     if (mouse.buttons[1]) {
         buttons |= PAD_BUTTON_CIRCLE;
     }
-    if (keys[0x3b]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0x3b]) {
         buttons |= PAD_BUTTON_SQUARE;
     }
-    if (keys[0x3c]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0x3c]) {
         buttons |= PAD_BUTTON_TRIANGLE;
     }
-    if (keys[0xcd]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0xcd]) {
         buttons |= PAD_BUTTON_RIGHT;
     }
-    if (keys[0xcb]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0xcb]) {
         buttons |= PAD_BUTTON_LEFT;
     }
-    if (keys[0xd0]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0xd0]) {
         buttons |= PAD_BUTTON_DOWN;
     }
     if (mouse.delta[2] < 0.0f) {
         buttons |= PAD_BUTTON_DOWN;
     }
-    if (keys[0xc8]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0xc8]) {
         buttons |= PAD_BUTTON_UP;
     }
     if (mouse.delta[2] > 0.0f) {
