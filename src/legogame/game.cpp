@@ -2932,26 +2932,23 @@ extern "C" {
 
     void SpeedBlur_Apply(WORLDINFO *world) {
         struct level_data_s *level;
-        if (editor_active != 0 || CUTSTOPGAME != 0 || MiniCutCam != 0) {
-            return;
+        if (editor_active == 0 && CUTSTOPGAME == 0 && MiniCutCam == 0) {
+            level = world->current_level;
+            if (level == PODRACEA_LDATA || level == PODRACEB_LDATA || level == dat_0087b0b4) {
+                if (PodRace_InStartCountdown(WORLD) != 0) {
+                    return;
+                }
+                NuSpeedBlurSetMotionFactors(0.01f, -0.024f, 0.02f);
+            } else if (level == PODSPRINTA_LDATA) {
+                if (!(PodSprint_InStartCountdown(WORLD) <= 0.0f)) {
+                    return;
+                }
+                NuSpeedBlurSetMotionFactors(0.01f, -0.024f, 0.02f);
+            } else {
+                return;
+            }
+            NuLightSpeedBlur(Paused, SpeedBlurScale);
         }
-        level = world->current_level;
-        if (level == PODRACEA_LDATA || level == PODRACEB_LDATA || level == dat_0087b0b4) {
-            if (PodRace_InStartCountdown(WORLD) != 0) {
-                return;
-            }
-        } else {
-            f32 countdown;
-            if (level != PODSPRINTA_LDATA) {
-                return;
-            }
-            countdown = PodSprint_InStartCountdown(WORLD);
-            if (!(countdown <= 0.0f)) {
-                return;
-            }
-        }
-        NuSpeedBlurSetMotionFactors(0.01f, -0.024f, 0.02f);
-        NuLightSpeedBlur(Paused, SpeedBlurScale);
     }
 }
 
