@@ -1015,7 +1015,7 @@ extern "C" {
         }
         return value;
     }
-    struct eduimenu_s *active_menu = 0;
+    static struct eduimenu_s *active_menu = 0;
 
     eduimenu_s *eduiMenuCreate(i32 x, i32 y, i32 width, i32 height, struct vufnt_s *font, void *callback, char *title) {
         u32 bytes;
