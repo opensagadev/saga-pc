@@ -1381,7 +1381,11 @@ void PC_DEVICE_BACKEND::InitializeAdapter() {
         PcWindowOptions.SetMultisample(0);
     }
     u32 selected = FindMode(PcWindowOptions.device_width, PcWindowOptions.device_height, PcWindowOptions.refresh_rate);
-    requested_mode = selected < mode_count ? selected : active_mode;
+    if (selected < mode_count) {
+        requested_mode = selected;
+    } else {
+        requested_mode = active_mode;
+    }
     requested_multisample = PcWindowOptions.multisample;
     CreateOrResetDevice(1);
     PCDeviceSetRenderState(D3DRS_ZENABLE, 1);
