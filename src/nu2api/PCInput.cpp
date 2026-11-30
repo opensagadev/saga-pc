@@ -536,7 +536,7 @@ i32 PC_INPUT_RUNTIME::FindPrimaryConfig(PC_INPUT_CONFIG *config) {
 void PC_INPUT_RUNTIME::PromoteConfig(PC_INPUT_CONFIG *records, i32 count, PC_INPUT_CONFIG *config) {
     i32 index = 0;
     for (; index < count; ++index) {
-        if (config->product_id == records[index].product_id && records[index].key == config->key) {
+        if (config->product_id == records[index].product_id && config->key == records[index].key) {
             break;
         }
     }
