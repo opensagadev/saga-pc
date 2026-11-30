@@ -14635,11 +14635,17 @@ extern "C" {
 extern "C" void NuDisplayListFlagScenes(void) {
     i32 i;
     NuThreadCriticalSectionBegin(nudlist_field_fc4);
-    for (i = 0; i < nudlist_field_9d8; ++i) {
-        NUDISPLAY_LIST *scene = PCDisplayScenes[i];
-        if ((scene->render_flags & 6) != 0) {
-            scene->render_flags |= NUDISPLAY_RENDER_MARKED;
-        }
+    i = 0;
+    if (nudlist_field_9d8 > 0) {
+        NUDISPLAY_LIST **scenes = PCDisplayScenes;
+        do {
+            NUDISPLAY_LIST *scene = *scenes;
+            if ((scene->render_flags & 6) != 0) {
+                scene->render_flags |= NUDISPLAY_RENDER_MARKED;
+            }
+            ++i;
+            ++scenes;
+        } while (i < nudlist_field_9d8);
     }
     if ((PCDynamicDisplayScene.render_flags & NUDISPLAY_RENDER_MATERIAL_ADDED) != 0) {
         PCDynamicDisplayScene.render_flags |= NUDISPLAY_RENDER_MARKED;
