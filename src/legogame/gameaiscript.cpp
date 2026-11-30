@@ -2088,27 +2088,17 @@ extern "C" f32 Condition_TakeOverTargetInTriggerArea(AISYS *system, AISCRIPTPROC
 
 extern "C" f32 Condition_EitherPlayerInMyTriggerArea(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name,
                                                      void *argument) {
-    AIAREA *area;
-    GAMEOBJECT *object;
-    i32 index;
-    i64 mask;
     if (system != NULL) {
-        area = process->trigger_area;
-        if (area != NULL) {
-            if (system->player_1 != NULL && area->system != NULL) {
-                object = (GAMEOBJECT *)system->player_1;
-                index = area - area->system->areas;
-                /* Wraps the 32-bit shift and sign-extends bit 31. */
-                mask = (i32)(1u << ((u32)index & 31));
-                if ((((CONDITION_TRIGGER_PLAYER_READER *)object)->membership & mask) != 0) {
+        if (process->trigger_area != NULL) {
+            if (system->player_1 != NULL && process->trigger_area->system != NULL) {
+                if ((((CONDITION_TRIGGER_PLAYER_READER *)system->player_1)->membership &
+                     (1 << (process->trigger_area - process->trigger_area->system->areas))) != 0) {
                     return 1.0f;
                 }
             }
-            if (system->player_2 != NULL && area->system != NULL) {
-                object = (GAMEOBJECT *)system->player_2;
-                index = area - area->system->areas;
-                mask = (i32)(1u << ((u32)index & 31));
-                if ((((CONDITION_TRIGGER_PLAYER_READER *)object)->membership & mask) != 0) {
+            if (system->player_2 != NULL && process->trigger_area->system != NULL) {
+                if ((((CONDITION_TRIGGER_PLAYER_READER *)system->player_2)->membership &
+                     (1 << (process->trigger_area - process->trigger_area->system->areas))) != 0) {
                     return 1.0f;
                 }
             }
