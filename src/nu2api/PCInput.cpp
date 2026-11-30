@@ -2683,8 +2683,7 @@ extern "C" {
 
 static void PcMouseUpdateInterpolation(void) {
     f32 elapsed = NuTimeGetFrameTime();
-    f32 exponent = (f32)(elapsed * 4.0);
-    PcMouseInterpolation = 1.0f - 1.0f / NuPow(2.0f, exponent);
+    PcMouseInterpolation = 1.0f - 1.0f / NuPow(2.0f, (f32)(elapsed * 4.0));
 }
 
 extern "C" {
