@@ -8009,7 +8009,7 @@ extern "C" {
         return eduiProcessInteracts(menu, pad);
     }
 
-    eduimenu_s *submenu0 = NULL;
+    static eduimenu_s *submenu0 = NULL;
     static struct eduimenu_s *submenu1 = 0;
     static struct eduimenu_s *testmenu0 = 0;
 

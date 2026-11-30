@@ -1495,7 +1495,7 @@ extern "C" {
         return texture;
     }
 
-    PC_FRAMEBUFFER *PcSecondaryFramebuffer = NULL;
+    static PC_FRAMEBUFFER *PcSecondaryFramebuffer = NULL;
 
     i32 NuFramebufferGetWidth(PC_FRAMEBUFFER *framebuffer) {
         if (framebuffer == PcDefaultFramebuffer || framebuffer == PcSecondaryFramebuffer) {
