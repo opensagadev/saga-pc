@@ -9996,9 +9996,11 @@ i32 Action_ProbeDroid(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packe
         return 1;
     }
     object = packet->owner->objptr;
-    if (player->cable != NULL && (bomb = player->cable->target) != NULL && bomb->id == id_DRAGBOMB) {
+    if (player->cable != NULL && player->cable->target != NULL && player->cable->target->id == id_DRAGBOMB) {
+        bomb = player->cable->target;
         towing_player = player;
-    } else if (player2 != NULL && player2->cable != NULL && (bomb = player2->cable->target) != NULL && bomb->id == id_DRAGBOMB) {
+    } else if (player2 != NULL && player2->cable != NULL && player2->cable->target != NULL && player2->cable->target->id == id_DRAGBOMB) {
+        bomb = player2->cable->target;
         towing_player = player2;
     } else {
         bomb = NULL;
