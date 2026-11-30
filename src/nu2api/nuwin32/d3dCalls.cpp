@@ -47,51 +47,50 @@ extern "C" void NuPs2GetViewport(NUVPCURRENT *viewport) {
 
 // Platform aspect supplier.
 extern "C" void PCDeviceLightEnable(u32 index, BOOL enable) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->light_enable(PCDeviceBackend.device, index, enable);
+    PCDeviceLastResult = PCDeviceBackend.device->LightEnable(index, enable);
 }
 
 extern "C" void PCDeviceMultiplyTransform(i32 state, const NUMTX *matrix) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->multiply_transform(PCDeviceBackend.device, state, matrix);
+    PCDeviceLastResult = PCDeviceBackend.device->MultiplyTransform(state, matrix);
 }
 
 extern "C" void PCDeviceProcessVertices(u32 source_start, u32 destination_index, u32 count, PC_BUFFER_RESOURCE *destination,
                                         PC_TEXTURE_RESOURCE *declaration, u32 flags) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->process_vertices(PCDeviceBackend.device, source_start, destination_index, count,
-                                                                           destination, declaration, flags);
+    PCDeviceLastResult = PCDeviceBackend.device->ProcessVertices(source_start, destination_index, count, destination, declaration, flags);
 }
 
 extern "C" void PCDeviceSetClipPlane(u32 index, const f32 *plane) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_clip_plane(PCDeviceBackend.device, index, plane);
+    PCDeviceLastResult = PCDeviceBackend.device->SetClipPlane(index, plane);
 }
 
 extern "C" void PCDeviceSetClipStatus(const void *status) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_clip_status(PCDeviceBackend.device, status);
+    PCDeviceLastResult = PCDeviceBackend.device->SetClipStatus(status);
 }
 
 extern "C" void PCDeviceSetCurrentTexturePalette(u32 palette) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_current_texture_palette(PCDeviceBackend.device, palette);
+    PCDeviceLastResult = PCDeviceBackend.device->SetCurrentTexturePalette(palette);
 }
 
 extern "C" void PCDeviceSetCursorPositionEx(i32 x, i32 y, u32 flags) {
-    PCDeviceBackend.device->methods->set_cursor_position(PCDeviceBackend.device, x, y, flags);
+    PCDeviceBackend.device->SetCursorPosition(x, y, flags);
 }
 
 extern "C" void PCDeviceSetCursorProperties(u32 x, u32 y, PC_TEXTURE_RESOURCE *bitmap) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_cursor_properties(PCDeviceBackend.device, x, y, bitmap);
+    PCDeviceLastResult = PCDeviceBackend.device->SetCursorProperties(x, y, bitmap);
 }
 
 extern "C" void PCDeviceSetDepthStencilSurface(PC_TEXTURE_RESOURCE *surface) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_depth_stencil_surface(PCDeviceBackend.device, surface);
+    PCDeviceLastResult = PCDeviceBackend.device->SetDepthStencilSurface(surface);
 }
 
 extern "C" void PCDeviceSetDialogBoxMode(BOOL enable) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_dialog_box_mode(PCDeviceBackend.device, enable);
+    PCDeviceLastResult = PCDeviceBackend.device->SetDialogBoxMode(enable);
 }
 
 extern "C" void PCDeviceSetFVFPc(u32 fvf) {
     PCDeviceStateCache.vertex_declaration = NULL;
     PC_D3D9_DEVICE *device = PCDeviceBackend.device;
-    PCDeviceLastResult = device->methods->set_fvf(device, fvf);
+    PCDeviceLastResult = device->SetFVF(fvf);
 }
 
 extern "C" {
@@ -105,41 +104,41 @@ extern "C" void PCDeviceSetIndices(PC_BUFFER_RESOURCE *buffer) {
         }
         PCDeviceStateCache.index_buffer = buffer;
     }
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_indices(PCDeviceBackend.device, buffer);
+    PCDeviceLastResult = PCDeviceBackend.device->SetIndices(buffer);
 }
 
 extern "C" void PCDeviceSetLight(u32 index, const void *light) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_light(PCDeviceBackend.device, index, light);
+    PCDeviceLastResult = PCDeviceBackend.device->SetLight(index, light);
 }
 
 extern "C" void PCDeviceSetMaterial(const void *material) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_material(PCDeviceBackend.device, material);
+    PCDeviceLastResult = PCDeviceBackend.device->SetMaterial(material);
 }
 
 extern "C" void PCDeviceSetNPatchMode(f32 segments) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_n_patch_mode(PCDeviceBackend.device, segments);
+    PCDeviceLastResult = PCDeviceBackend.device->SetNPatchMode(segments);
 }
 
 extern "C" void PCDeviceSetPaletteEntries(u32 palette, const PALETTEENTRY *entries) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_palette_entries(PCDeviceBackend.device, palette, entries);
+    PCDeviceLastResult = PCDeviceBackend.device->SetPaletteEntries(palette, entries);
 }
 
 extern "C" void PCDeviceSetPixelShader(PC_TEXTURE_RESOURCE *shader) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_pixel_shader(PCDeviceBackend.device, shader);
+    PCDeviceLastResult = PCDeviceBackend.device->SetPixelShader(shader);
     SAGA_SKIN_CALL(skin_trace_bind, 1, (unsigned)shader, PCDeviceLastResult);
 }
 
 extern "C" void PCDeviceSetPixelShaderConstantBPc(u32 start, const BOOL *data, u32 count) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_pixel_shader_constant_b(PCDeviceBackend.device, start, data, count);
+    PCDeviceLastResult = PCDeviceBackend.device->SetPixelShaderConstantB(start, data, count);
 }
 
 extern "C" void PCDeviceSetPixelShaderConstantsF(UINT start, const f32 *values, UINT count) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_pixel_shader_constant_f(PCDeviceBackend.device, start, values, count);
+    PCDeviceLastResult = PCDeviceBackend.device->SetPixelShaderConstantF(start, values, count);
     SAGA_SKIN_CALL(skin_trace_upload, 1, start, count, values, PCDeviceLastResult);
 }
 
 extern "C" void PCDeviceSetPixelShaderConstantIPc(u32 start, const i32 *data, u32 count) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_pixel_shader_constant_i(PCDeviceBackend.device, start, data, count);
+    PCDeviceLastResult = PCDeviceBackend.device->SetPixelShaderConstantI(start, data, count);
 }
 
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value) {
@@ -194,7 +193,7 @@ extern "C" void PCDeviceSetRenderState(i32 state, u32 value) {
 
 submit:
     PCDeviceStateCache.state_key = -1;
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_render_state(PCDeviceBackend.device, state, value);
+    PCDeviceLastResult = PCDeviceBackend.device->SetRenderState(state, value);
 }
 
 extern "C" void PCDeviceSetSamplerState(u32 stage, i32 state, u32 value) {
@@ -206,16 +205,16 @@ extern "C" void PCDeviceSetSamplerState(u32 stage, i32 state, u32 value) {
         }
         PCDeviceStateCache.sampler_states[stage][state] = (i32)value;
     }
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_sampler_state(PCDeviceBackend.device, stage, state, value);
+    PCDeviceLastResult = PCDeviceBackend.device->SetSamplerState(stage, state, value);
 }
 
 extern "C" void PCDeviceSetScissorRect(const RECT *rect) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_scissor_rect(PCDeviceBackend.device, rect);
+    PCDeviceLastResult = PCDeviceBackend.device->SetScissorRect(rect);
 }
 
 void PCDeviceSetSoftwareVertexProcessing(BOOL enabled) {
     PC_D3D9_DEVICE *view = PCDeviceBackend.device;
-    PCDeviceLastResult = view->methods->set_software_vertex_processing(view, enabled);
+    PCDeviceLastResult = view->SetSoftwareVertexProcessing(enabled);
 }
 
 extern "C" void PCDeviceSetStreamSource(u32 stream, PC_BUFFER_RESOURCE *buffer, u32 offset, u32 stride) {
@@ -229,11 +228,11 @@ extern "C" void PCDeviceSetStreamSource(u32 stream, PC_BUFFER_RESOURCE *buffer, 
         PCDeviceStateCache.stream_stride = stride;
         PCDeviceStateCache.stream_offset = offset;
     }
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_stream_source(PCDeviceBackend.device, stream, buffer, offset, stride);
+    PCDeviceLastResult = PCDeviceBackend.device->SetStreamSource(stream, buffer, offset, stride);
 }
 
 extern "C" void PCDeviceSetStreamSourceFreq(u32 stream, u32 setting) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_stream_source_freq(PCDeviceBackend.device, stream, setting);
+    PCDeviceLastResult = PCDeviceBackend.device->SetStreamSourceFreq(stream, setting);
 }
 
 extern "C" void PCDeviceSetTexture(u32 stage, void *texture) {
@@ -244,15 +243,15 @@ extern "C" void PCDeviceSetTexture(u32 stage, void *texture) {
         PCDeviceStateCache.textures[stage] = texture;
     }
     PC_D3D9_DEVICE *device = PCDeviceBackend.device;
-    PCDeviceLastResult = device->methods->set_texture(device, stage, texture);
+    PCDeviceLastResult = device->SetTexture(stage, texture);
 }
 
 extern "C" void PCDeviceSetTextureStageState(u32 stage, i32 state, u32 value) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_texture_stage_state(PCDeviceBackend.device, stage, state, value);
+    PCDeviceLastResult = PCDeviceBackend.device->SetTextureStageState(stage, state, value);
 }
 
 extern "C" HRESULT PCDeviceSetTransform(i32 state, const NUMTX *matrix) {
-    HRESULT result = PCDeviceBackend.device->methods->set_transform(PCDeviceBackend.device, state, matrix);
+    HRESULT result = PCDeviceBackend.device->SetTransform(state, matrix);
     PCDeviceLastResult = result;
     return result;
 }
@@ -264,25 +263,25 @@ extern "C" void PCDeviceSetVertexDeclaration(PC_TEXTURE_RESOURCE *declaration) {
         }
         PCDeviceStateCache.vertex_declaration = declaration;
     }
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_vertex_declaration(PCDeviceBackend.device, declaration);
+    PCDeviceLastResult = PCDeviceBackend.device->SetVertexDeclaration(declaration);
 }
 
 extern "C" void PCDeviceSetVertexShader(PC_TEXTURE_RESOURCE *shader) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_vertex_shader(PCDeviceBackend.device, shader);
+    PCDeviceLastResult = PCDeviceBackend.device->SetVertexShader(shader);
     SAGA_SKIN_CALL(skin_trace_bind, 0, (unsigned)shader, PCDeviceLastResult);
 }
 
 extern "C" void PCDeviceSetVertexShaderConstantBPc(u32 start, const BOOL *data, u32 count) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_vertex_shader_constant_b(PCDeviceBackend.device, start, data, count);
+    PCDeviceLastResult = PCDeviceBackend.device->SetVertexShaderConstantB(start, data, count);
 }
 
 extern "C" void PCDeviceSetVertexShaderConstantsF(UINT start, const f32 *values, UINT count) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_vertex_shader_constant_f(PCDeviceBackend.device, start, values, count);
+    PCDeviceLastResult = PCDeviceBackend.device->SetVertexShaderConstantF(start, values, count);
     SAGA_SKIN_CALL(skin_trace_upload, 0, start, count, values, PCDeviceLastResult);
 }
 
 extern "C" void PCDeviceSetVertexShaderConstantIPc(u32 start, const i32 *data, u32 count) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_vertex_shader_constant_i(PCDeviceBackend.device, start, data, count);
+    PCDeviceLastResult = PCDeviceBackend.device->SetVertexShaderConstantI(start, data, count);
 }
 
 extern "C" void NuVpSubmit(const PC_VIEWPORT *viewport) {
@@ -294,40 +293,38 @@ extern "C" void NuVpSubmit(const PC_VIEWPORT *viewport) {
 extern "C" i32 PCDeviceShowCursor(i32 show) {
     if (PCDeviceBackend.device != NULL) {
         NudxFw_D3DBeginCriticalSection();
-        PCDeviceLastResult = PCDeviceBackend.device->methods->show_cursor(PCDeviceBackend.device, show);
+        PCDeviceLastResult = PCDeviceBackend.device->ShowCursor(show);
         NudxFw_D3DEndCriticalSection();
     }
     return 0;
 }
 
 extern "C" i32 PCDeviceSetCursorPosition(i32 x, i32 y) {
-    PCDeviceBackend.device->methods->set_cursor_position(PCDeviceBackend.device, x, y, 0);
+    PCDeviceBackend.device->SetCursorPosition(x, y, 0);
     return 0;
 }
 
 extern "C" void PCDeviceStretchRect(PC_TEXTURE_RESOURCE *source, const RECT *source_rect, PC_TEXTURE_RESOURCE *destination,
                                     const RECT *destination_rect, i32 filter) {
-    PCDeviceLastResult =
-        PCDeviceBackend.device->methods->stretch_rect(PCDeviceBackend.device, source, source_rect, destination, destination_rect, filter);
+    PCDeviceLastResult = PCDeviceBackend.device->StretchRect(source, source_rect, destination, destination_rect, filter);
 }
 
 extern "C" HRESULT PCDeviceTestCooperativeLevel() {
     PC_D3D9_DEVICE *device = PCDeviceBackend.device;
-    return device->methods->test_cooperative_level(device);
+    return device->TestCooperativeLevel();
 }
 
 extern "C" void PCDeviceUpdateSurface(PC_TEXTURE_RESOURCE *source, const RECT *source_rect, PC_TEXTURE_RESOURCE *destination,
                                       const POINT *destination_point) {
-    PCDeviceLastResult =
-        PCDeviceBackend.device->methods->update_surface(PCDeviceBackend.device, source, source_rect, destination, destination_point);
+    PCDeviceLastResult = PCDeviceBackend.device->UpdateSurface(source, source_rect, destination, destination_point);
 }
 
 extern "C" void PCDeviceUpdateTexture(PC_TEXTURE_RESOURCE *source, PC_TEXTURE_RESOURCE *destination) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->update_texture(PCDeviceBackend.device, source, destination);
+    PCDeviceLastResult = PCDeviceBackend.device->UpdateTexture(source, destination);
 }
 
 extern "C" void PCDeviceValidateDevice(u32 *passes) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->validate_device(PCDeviceBackend.device, passes);
+    PCDeviceLastResult = PCDeviceBackend.device->ValidateDevice(passes);
 }
 
 extern "C" void PCDeviceCreateTextureFromFile(char *path, PC_TEXTURE_RESOURCE **texture) {
@@ -436,21 +433,21 @@ extern "C" void fun_006e5c10(void) {
 }
 
 extern "C" void PCDeviceSetVertexShaderMatrix(u32 start, const f32 *matrix) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_vertex_shader_constant_f(PCDeviceBackend.device, start, matrix, 4);
+    PCDeviceLastResult = PCDeviceBackend.device->SetVertexShaderConstantF(start, matrix, 4);
 }
 
 extern "C" void PCDeviceSetVertexShaderRows(u32 start, const f32 *rows) {
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_vertex_shader_constant_f(PCDeviceBackend.device, start, rows, 1);
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_vertex_shader_constant_f(PCDeviceBackend.device, start + 1, rows + 3, 1);
-    PCDeviceLastResult = PCDeviceBackend.device->methods->set_vertex_shader_constant_f(PCDeviceBackend.device, start + 2, rows + 6, 1);
+    PCDeviceLastResult = PCDeviceBackend.device->SetVertexShaderConstantF(start, rows, 1);
+    PCDeviceLastResult = PCDeviceBackend.device->SetVertexShaderConstantF(start + 1, rows + 3, 1);
+    PCDeviceLastResult = PCDeviceBackend.device->SetVertexShaderConstantF(start + 2, rows + 6, 1);
 }
 
 extern "C" void PCDeviceSetGammaRamp(const void *ramp) {
-    PCDeviceBackend.device->methods->set_gamma_ramp(PCDeviceBackend.device, 0, 1, ramp);
+    PCDeviceBackend.device->SetGammaRamp(0, 1, ramp);
 }
 
 extern "C" void PCDeviceGetGammaRamp(void *ramp) {
-    PCDeviceBackend.device->methods->get_gamma_ramp(PCDeviceBackend.device, 0, ramp);
+    PCDeviceBackend.device->GetGammaRamp(0, ramp);
 }
 
 extern "C" void PCDeviceToggleStateCache(void) {
@@ -460,7 +457,6 @@ extern "C" void PCDeviceToggleStateCache(void) {
 /* Copies a render-target surface to system memory and writes it as the first free "<prefix>_pcNNN.bmp".
    No caller. */
 extern "C" void PCDeviceSaveSurfaceBmp(const char *prefix, PC_SURFACE *surface) {
-    typedef HRESULT(__stdcall * CREATE_TEXTURE)(PC_D3D9_DEVICE *, u32, u32, u32, u32, u32, i32, PC_TEXTURE_RESOURCE **, HANDLE *);
     PC_SURFACE *copy;
     PC_TEXTURE_RESOURCE *texture;
     PC_TEXTURE_LEVEL_DESC desc;
@@ -482,8 +478,7 @@ extern "C" void PCDeviceSaveSurfaceBmp(const char *prefix, PC_SURFACE *surface) 
     width = desc.width;
     height = desc.height;
     device = PCDeviceBackend.device;
-    PCDeviceLastResult =
-        reinterpret_cast<CREATE_TEXTURE>(device->methods->create_texture)(device, width, height, 1, 0, desc.format, 2, &texture, NULL);
+    PCDeviceLastResult = device->CreateTexture(width, height, 1, 0, desc.format, 2, reinterpret_cast<RADFMV_TEXTURE **>(&texture), NULL);
     texture->methods->get_surface_level(texture, 0, reinterpret_cast<PC_TEXTURE_RESOURCE **>(&copy));
     index = 0;
     sprintf(path, "%s_pc%03d.bmp", prefix, index++);
@@ -491,8 +486,8 @@ extern "C" void PCDeviceSaveSurfaceBmp(const char *prefix, PC_SURFACE *surface) 
         sprintf(path, "%s_pc%03d.bmp", prefix, index++);
     }
     device = PCDeviceBackend.device;
-    DXGetErrorString9A(device->methods->get_render_target_data(device, reinterpret_cast<PC_TEXTURE_RESOURCE *>(surface),
-                                                               reinterpret_cast<PC_TEXTURE_RESOURCE *>(copy)));
+    DXGetErrorString9A(
+        device->GetRenderTargetData(reinterpret_cast<PC_TEXTURE_RESOURCE *>(surface), reinterpret_cast<PC_TEXTURE_RESOURCE *>(copy)));
     file_header.bfType = 0x4d42;
     file_header.bfSize = width * height * 4 + 0x36;
     file_header.bfReserved1 = 0;

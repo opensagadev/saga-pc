@@ -15,7 +15,7 @@
   "field-address": 106,
   "byte-pointer": 228,
   "record-pun": 358,
-  "scalar-pun": 292,
+  "scalar-pun": 293,
   "int-pointer": 641,
   "const": 982,
   "void-pointer-cpp": 1300,

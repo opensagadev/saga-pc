@@ -434,30 +434,30 @@ void PC_DEVICE_BACKEND::ReleaseDefaultPoolResources() {
 
 HRESULT PC_DEVICE_BACKEND::EndScene() {
     PC_D3D9_DEVICE *view = device;
-    return view->methods->end_scene(view);
+    return view->EndScene();
 }
 
 void PC_DEVICE_BACKEND::SetDepthStencilSurface(PC_EFFECT_SURFACE *target) {
     if (target != NULL && target->surface != NULL) {
         PC_D3D9_DEVICE *view = device;
-        view->methods->set_depth_stencil_surface(view, target->surface);
+        view->SetDepthStencilSurface(target->surface);
     } else if (multisample_index != 0) {
         /* Keeps a separate multisample branch that binds the same depth surface. */
         PC_D3D9_DEVICE *view = device;
-        view->methods->set_depth_stencil_surface(view, depth_surface);
+        view->SetDepthStencilSurface(depth_surface);
     } else {
         PC_D3D9_DEVICE *view = device;
-        view->methods->set_depth_stencil_surface(view, depth_surface);
+        view->SetDepthStencilSurface(depth_surface);
     }
 }
 
 void PC_DEVICE_BACKEND::ClearDepthStencilSurface() {
     PC_D3D9_DEVICE *view = device;
-    view->methods->set_depth_stencil_surface(view, NULL);
+    view->SetDepthStencilSurface(NULL);
 }
 
 void PC_DEVICE_BACKEND::RestoreDepthStencil() {
-    device->methods->set_depth_stencil_surface(device, depth_surface);
+    device->SetDepthStencilSurface(depth_surface);
 }
 
 HRESULT PC_DEVICE_BACKEND::CopyBackBufferTo(PC_EFFECT_SURFACE *target, i32 filter) {
@@ -465,12 +465,12 @@ HRESULT PC_DEVICE_BACKEND::CopyBackBufferTo(PC_EFFECT_SURFACE *target, i32 filte
     if (multisample_index != 0 || source == NULL) {
         source = back_buffer;
     }
-    return device->methods->stretch_rect(device, source, NULL, target->surface, NULL, filter);
+    return device->StretchRect(source, NULL, target->surface, NULL, filter);
 }
 
 HRESULT PC_DEVICE_BACKEND::CopySurfaceTarget(PC_EFFECT_SURFACE *target, i32 filter, i32 unused) {
     PC_D3D9_DEVICE *view = device;
-    return view->methods->stretch_rect(view, current_surface, NULL, target->surface, NULL, filter);
+    return view->StretchRect(current_surface, NULL, target->surface, NULL, filter);
 }
 
 void PC_DEVICE_BACKEND::SwapTargets() {
@@ -513,7 +513,7 @@ void PC_DEVICE_BACKEND::ApplyViewport(const PC_VIEWPORT *viewport) {
     if (applied.height >= (u32)PS2_REZ_H) {
         applied.height = (u32)PS2_REZ_H;
     }
-    device->methods->set_viewport(device, &applied);
+    device->SetViewport(&applied);
     requested_viewport.x = viewport->x;
     requested_viewport.y = viewport->y;
     requested_viewport.width = viewport->width;
@@ -650,7 +650,7 @@ void PC_DEVICE_BACKEND::SetRenderTarget(i32 index, PC_TEXTURE_RESOURCE *surface)
     if (index <= limit - 1 && target_cache[index] != surface) {
         target_cache[index] = surface;
         PC_D3D9_DEVICE *view = device;
-        view->methods->set_render_target(view, index, surface);
+        view->SetRenderTarget(index, surface);
     }
 }
 
@@ -686,14 +686,11 @@ u32 PC_DEVICE_BACKEND::CaptureScreenshot(u32 width, u32 height, void **data) {
     }
     target = NULL;
     copy = NULL;
-    // Typing this slot in the header perturbs unrelated C units (episodeIII BoulderSpawn), so it is typed here.
-    typedef HRESULT(__stdcall * CREATE_RENDER_TARGET)(PC_D3D9_DEVICE *, u32, u32, i32, i32, u32, BOOL, PC_TEXTURE_RESOURCE **, HANDLE *);
-    if (SUCCEEDED(reinterpret_cast<CREATE_RENDER_TARGET>(device->methods->create_render_target)(device, width, height, 0x15, 0, 0, FALSE,
-                                                                                                &target, NULL))) {
+    if (SUCCEEDED(device->CreateRenderTarget(width, height, 0x15, 0, 0, FALSE, &target, NULL))) {
         if (target != NULL) {
-            if (SUCCEEDED(device->methods->create_offscreen_plain_surface(device, width, height, 0x15, 2, &copy, NULL)) && copy != NULL &&
-                SUCCEEDED(device->methods->stretch_rect(device, current_surface, NULL, target, NULL, 2)) &&
-                SUCCEEDED(device->methods->get_render_target_data(device, target, copy))) {
+            if (SUCCEEDED(device->CreateOffscreenPlainSurface(width, height, 0x15, 2, &copy, NULL)) && copy != NULL &&
+                SUCCEEDED(device->StretchRect(current_surface, NULL, target, NULL, 2)) &&
+                SUCCEEDED(device->GetRenderTargetData(target, copy))) {
                 buffer = NULL;
                 if (SUCCEEDED(
                         D3DXSaveSurfaceToFileInMemory(&buffer, D3DXIFF_BMP, reinterpret_cast<IDirect3DSurface9 *>(copy), NULL, NULL))) {
@@ -761,7 +758,7 @@ void PC_DEVICE_BACKEND::Shutdown() {
         screen_colour_uv_declaration = NULL;
     }
     if (device != NULL) {
-        device->methods->release(device);
+        device->Release();
         device = NULL;
     }
     if (factory != NULL) {
@@ -804,9 +801,9 @@ void PC_DEVICE_BACKEND::BuildDefaultPoolResources() {
         triangle_buffer = NULL;
     }
     PC_D3D9_DEVICE *view = device;
-    view->methods->get_back_buffer(view, 0, 0, 0, &back_buffer);
+    view->GetBackBuffer(0, 0, 0, &back_buffer);
     view = device;
-    view->methods->get_depth_stencil_surface(view, &depth_surface);
+    view->GetDepthStencilSurface(&depth_surface);
     ConfigureTargetKinds();
     for (i32 i = 0; i != 4; ++i) {
         if (target_surfaces[i] != NULL) {
@@ -904,7 +901,7 @@ void PC_DEVICE_BACKEND::ConfigureCurrentTargets() {
         SetRenderTarget(0, back_buffer);
         current_surface = back_buffer;
         view = device;
-        view->methods->set_depth_stencil_surface(view, depth_surface);
+        view->SetDepthStencilSurface(depth_surface);
     } else {
         for (i32 i = 0; i != 4; ++i) {
             if (i != 0) {
@@ -927,7 +924,7 @@ void PC_DEVICE_BACKEND::ConfigureCurrentTargets() {
             }
         }
         view = device;
-        view->methods->set_depth_stencil_surface(view, depth_surface);
+        view->SetDepthStencilSurface(depth_surface);
     }
     PS2_REZ_W = parameters.width;
     PS2_REZ_H = parameters.height;
@@ -941,20 +938,20 @@ void PC_DEVICE_BACKEND::BeginDefaultTargets() {
     if (multisample_index != 0) {
         SetRenderTarget(0, back_buffer);
         view = device;
-        view->methods->set_depth_stencil_surface(view, depth_surface);
+        view->SetDepthStencilSurface(depth_surface);
         view = device;
-        view->methods->clear(view, 0, NULL, 7, 0, 1.0f, 0);
+        view->Clear(0, NULL, 7, 0, 1.0f, 0);
         ConfigureCurrentTargets();
         return;
     }
     SetRenderTarget(0, back_buffer);
     view = device;
-    view->methods->set_depth_stencil_surface(view, depth_surface);
+    view->SetDepthStencilSurface(depth_surface);
     view = device;
     if (depth_surface != NULL) {
-        view->methods->clear(view, 0, NULL, 7, 0, 1.0f, 0xc0);
+        view->Clear(0, NULL, 7, 0, 1.0f, 0xc0);
     } else {
-        view->methods->clear(view, 0, NULL, 1, 0, 1.0f, 0);
+        view->Clear(0, NULL, 1, 0, 1.0f, 0);
     }
     for (i32 i = 0; i != 4; ++i) {
         switch (i) {
@@ -965,16 +962,16 @@ void PC_DEVICE_BACKEND::BeginDefaultTargets() {
                     SetRenderTarget(0, back_buffer);
                 }
                 view = device;
-                view->methods->set_depth_stencil_surface(view, depth_surface);
+                view->SetDepthStencilSurface(depth_surface);
                 view = device;
-                view->methods->clear(view, 0, NULL, 1, 0, 1.0f, 0);
+                view->Clear(0, NULL, 1, 0, 1.0f, 0);
                 break;
             case 1:
                 if (target_surfaces[1] != NULL) {
                     SetRenderTarget(1, NULL);
                     SetRenderTarget(0, target_surfaces[1]);
                     view = device;
-                    view->methods->clear(view, 0, NULL, 1, 0xff000000, 1.0f, 0);
+                    view->Clear(0, NULL, 1, 0xff000000, 1.0f, 0);
                 }
                 break;
             case 2:
@@ -982,7 +979,7 @@ void PC_DEVICE_BACKEND::BeginDefaultTargets() {
                     SetRenderTarget(2, NULL);
                     SetRenderTarget(0, target_surfaces[2]);
                     view = device;
-                    view->methods->clear(view, 0, NULL, 1, 0, 1.0f, 0);
+                    view->Clear(0, NULL, 1, 0, 1.0f, 0);
                 }
                 break;
         }
@@ -998,11 +995,11 @@ void PC_DEVICE_BACKEND::ResetTargets() {
         if (i <= limit - 1 && target_cache[i] != NULL) {
             target_cache[i] = NULL;
             PC_D3D9_DEVICE *view = device;
-            view->methods->set_render_target(view, i, NULL);
+            view->SetRenderTarget(i, NULL);
         }
     }
     PC_D3D9_DEVICE *view = device;
-    view->methods->set_depth_stencil_surface(view, depth_surface);
+    view->SetDepthStencilSurface(depth_surface);
     PS2_REZ_W = parameters.width;
     PS2_REZ_H = parameters.height;
     PS2_VCNTR_X = PS2_REZ_W / 2;
@@ -1050,7 +1047,7 @@ void PC_DEVICE_BACKEND::CopyBackBuffer(GRAPHICS_RENDER_TEXTURE *texture) {
         source = back_buffer;
     }
     PC_D3D9_DEVICE *view = device;
-    view->methods->stretch_rect(view, source, NULL, target.surface, NULL, resize ? 2 : 1);
+    view->StretchRect(source, NULL, target.surface, NULL, resize ? 2 : 1);
 }
 
 void PC_DEVICE_BACKEND::CopyCurrentSurface(GRAPHICS_RENDER_TEXTURE *texture) {
@@ -1058,7 +1055,7 @@ void PC_DEVICE_BACKEND::CopyCurrentSurface(GRAPHICS_RENDER_TEXTURE *texture) {
     target.Attach(texture, 0, false);
     bool resize = PCGraphicsEffectTextureWidth(texture) != PS2_REZ_W || PCGraphicsEffectTextureHeight(texture) != PS2_REZ_H;
     PC_D3D9_DEVICE *view = device;
-    view->methods->stretch_rect(view, current_surface, NULL, target.surface, NULL, resize ? 2 : 1);
+    view->StretchRect(current_surface, NULL, target.surface, NULL, resize ? 2 : 1);
 }
 
 extern "C" {
@@ -1217,7 +1214,7 @@ void PC_DEVICE_BACKEND::CreateOrResetDevice(i32 reposition_window) {
                     PcRendererShutdown(0);
                     SAGA_SKIN_CALL(skin_trace_reset_begin, (unsigned)device);
                     view = device;
-                    if (view->methods->reset(view, &parameters) >= 0) {
+                    if (view->Reset(&parameters) >= 0) {
                         SAGA_SKIN_CALL(skin_trace_reset_end, (unsigned)device);
                         PCGraphicsRecreateResources(0);
                         rebuild_resources = false;
@@ -1236,7 +1233,7 @@ void PC_DEVICE_BACKEND::CreateOrResetDevice(i32 reposition_window) {
             PcRendererShutdown(1);
             SAGA_SKIN_CALL(skin_trace_reset_begin, (unsigned)device);
             view = device;
-            view->methods->reset(view, &parameters);
+            view->Reset(&parameters);
             SAGA_SKIN_CALL(skin_trace_reset_end, (unsigned)device);
             PS2_REZ_W = parameters.width;
             PS2_REZ_H = parameters.height;
@@ -1259,14 +1256,14 @@ void PC_DEVICE_BACKEND::CreateOrResetDevice(i32 reposition_window) {
     u32 refresh = parameters.windowed != 0 ? modes[requested_mode].refresh_rate : parameters.refresh_rate;
     active_mode = FindMode(parameters.width, parameters.height, refresh);
     PC_D3D9_DEVICE *view = device;
-    view->methods->get_device_caps(view, &caps);
+    view->GetDeviceCaps(&caps);
     if (rebuild_resources) {
         BuildDefaultPoolResources();
     }
     ResetTargets();
     PCDeviceClear(0, NULL, 1, 0, 1.0f, 0);
     view = device;
-    present_result = view->methods->present(view, NULL, NULL, NULL, NULL);
+    present_result = view->Present(NULL, NULL, NULL, NULL);
     for (i32 i = 0; i != 8; ++i) {
         PCDeviceSetSamplerState(i, D3DSAMP_MAGFILTER, 2);
         PCDeviceSetSamplerState(i, D3DSAMP_MINFILTER, 2);
@@ -1305,13 +1302,13 @@ void PC_DEVICE_BACKEND::BeginScene() {
     PCGraphicsBoundShader = -1;
     PCGraphicsFrameState = -1;
     PC_D3D9_DEVICE *view = device;
-    view->methods->begin_scene(view);
+    view->BeginScene();
     BeginDefaultTargets();
 }
 
 void PC_DEVICE_BACKEND::Present(const RECT *source, const RECT *destination, HWND window, const RGNDATA *region) {
     PC_D3D9_DEVICE *view = device;
-    present_result = view->methods->present(view, source, destination, window, region);
+    present_result = view->Present(source, destination, window, region);
     if (present_result < 0) {
         if (present_result == static_cast<HRESULT>(0x88760868)) {
             if (PCDeviceTestCooperativeLevel() == static_cast<HRESULT>(0x88760869)) {
