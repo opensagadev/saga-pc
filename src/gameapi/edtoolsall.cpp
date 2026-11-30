@@ -4558,17 +4558,16 @@ extern "C" {
     char FS_FileList[65536] = {0};
 
     i32 FS_PrevNameLen(char *name) {
-        char *previous;
         i32 length = 0;
         if (name == FS_FileList) {
             return 0;
         }
-        previous = name - 2;
-        while (*previous != '\0') {
-            if (previous == FS_FileList) {
+        name -= 2;
+        while (*name != '\0') {
+            if (name == FS_FileList) {
                 return length + 2;
             }
-            --previous;
+            --name;
             ++length;
         }
         return length + 1;

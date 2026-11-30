@@ -8639,8 +8639,8 @@ void NuPadRecordSave(char *filepath) {
         if (filepath != NULL) {
             file = NuFileOpenDF(filepath, 1, curr_dat, 0);
             if (file != 0) {
+                size = (u32)(record->record.u8_ptr - record->buf_start);
                 start = record->buf_start;
-                size = (u32)(record->record.u8_ptr - start);
                 NuFileWriteInt(file, (i32)size);
                 NuFileWrite(file, start, (i32)size);
                 NuFileWriteUnsignedInt(file, 0xe0fu);
