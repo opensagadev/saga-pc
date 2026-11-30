@@ -11854,17 +11854,19 @@ extern "C" {
 
     static NUPORTAL_FRUSTUM *allocateFrustrum(i32 plane_count) {
         NUPORTAL_FRUSTUM *frustum = (NUPORTAL_FRUSTUM *)fstack_top.void_ptr;
-        u32 planes_address = ((fstack_top.addr + 15) & ~15U) + sizeof(*frustum);
-        if (planes_address >= fstack_limit.addr) {
+        u32 limit = fstack_limit.addr;
+        u32 top = ((fstack_top.addr + 15) & ~15U) + sizeof(*frustum);
+        if (top >= limit) {
             AnimationDiagnosticNoOp();
         }
-        frustum->planes = (NUPLANE *)planes_address;
-        fstack_top.addr = planes_address + plane_count * sizeof(NUPLANE);
-        if (fstack_top.addr >= fstack_limit.addr) {
+        frustum->planes = (NUPLANE *)top;
+        top += plane_count * sizeof(NUPLANE);
+        fstack_top.addr = top;
+        if (top >= limit) {
             AnimationDiagnosticNoOp();
         }
-        frustum->plane_count = plane_count;
         i32 *count = NuPortalFrustumCount;
+        frustum->plane_count = plane_count;
         NuPortalFrusta[*count] = frustum;
         ++*count;
         if (*count >= 16) {
