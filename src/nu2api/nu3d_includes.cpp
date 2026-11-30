@@ -12859,14 +12859,15 @@ extern "C" {
     }
 
     void OccluderDrawTriangleOutline(NUVEC *a, NUVEC *b, NUVEC *c, i32 colour) {
+        i32 packed = colour;
         NuPrim3DBegin(15, 5, NULL, NULL);
-        NuRndrPrimSetColourPrivate(colour);
+        NuRndrPrimSetColourPrivate(packed);
         OCCLUDER_PRIM_POSITION(*a);
-        NuRndrPrimSetColourPrivate(colour);
+        NuRndrPrimSetColourPrivate(packed);
         OCCLUDER_PRIM_POSITION(*b);
-        NuRndrPrimSetColourPrivate(colour);
+        NuRndrPrimSetColourPrivate(packed);
         OCCLUDER_PRIM_POSITION(*c);
-        NuRndrPrimSetColourPrivate(colour);
+        NuRndrPrimSetColourPrivate(packed);
         OCCLUDER_PRIM_POSITION(*a);
         NuPrim3DEnd();
     }
