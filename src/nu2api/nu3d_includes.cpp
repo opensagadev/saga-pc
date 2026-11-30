@@ -16805,9 +16805,9 @@ extern "C" {
     /* The grid cell under a position: the cell coordinates, their whole and fractional parts. */
     void fun_005e56b0(NUVEC *cell, NUVEC *fraction, i32 *cell_x, i32 *cell_z, NUVEC *position, NUGRIDINFO *grid) {
         f32 limit;
-        cell->x = (position->x - grid->min_x + grid->cell_x * NuQFntHalfScale) * (grid->count_x / grid->cell_x);
+        cell->x = (position->x - grid->min_x + grid->cell_x * 0.5) * (grid->count_x / grid->cell_x);
         cell->y = 0.0f;
-        cell->z = (position->z - grid->min_z + grid->cell_z * NuQFntHalfScale) * (grid->count_z / grid->cell_z);
+        cell->z = (position->z - grid->min_z + grid->cell_z * 0.5) * (grid->count_z / grid->cell_z);
         if (cell->x < 0.0f) {
             cell->x = 0.0f;
         }
@@ -16815,11 +16815,11 @@ extern "C" {
             cell->z = 0.0f;
         }
         limit = grid->count_x;
-        if (cell->x >= limit) {
+        if (cell->x > limit) {
             cell->x = limit - (f64)0.001f;
         }
         limit = grid->count_z;
-        if (cell->z >= limit) {
+        if (cell->z > limit) {
             cell->z = limit - (f64)0.001f;
         }
         fraction->x = NuFloor(cell->x);
