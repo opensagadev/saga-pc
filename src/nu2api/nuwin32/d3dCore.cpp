@@ -170,12 +170,12 @@ PC_DEVICE_BACKEND::PC_DEVICE_BACKEND() {
     memset(&identifier, 0, sizeof(identifier));
     memset(&caps, 0, sizeof(caps));
     memset(&parameters, 0, sizeof(parameters));
-    requested_viewport.x = requested_viewport.y = requested_viewport.width = requested_viewport.height = 0;
-    requested_viewport.min_z = requested_viewport.max_z = 0.0f;
-    desktop_mode.width = desktop_mode.height = desktop_mode.refresh_rate = 0;
-    desktop_mode.format = 0;
+    memset(&requested_viewport, 0, sizeof(requested_viewport));
+    memset(&desktop_mode, 0, sizeof(desktop_mode));
     parameters.windowed = requested_windowed;
-    quality[1] = quality[2] = quality[3] = quality[4] = -1;
+    for (i32 i = 1; i != 5; ++i) {
+        quality[i] = -1;
+    }
     quality[0] = 0;
     render_target_flags = 0;
     for (i32 i = 0; i != 4; ++i) {
@@ -1363,6 +1363,7 @@ void PC_DEVICE_BACKEND::InitializeAdapter() {
         minimum_width = 800;
         minimum_height = 600;
     }
+
     mode_count = 0;
     for (u32 i = 0; i != total; ++i) {
         factory->methods->enum_adapter_modes(factory, 0, 22, i, &all_modes[i]);
@@ -1373,6 +1374,7 @@ void PC_DEVICE_BACKEND::InitializeAdapter() {
             memset(&all_modes[i], 0, sizeof(GRAPHICS_DISPLAY_MODE));
         }
     }
+
     qsort(all_modes, total, sizeof(GRAPHICS_DISPLAY_MODE), PCGraphicsModeCompare);
     modes = new GRAPHICS_DISPLAY_MODE[mode_count];
     PCByteCopy(modes, all_modes, mode_count * sizeof(GRAPHICS_DISPLAY_MODE));
@@ -1381,7 +1383,11 @@ void PC_DEVICE_BACKEND::InitializeAdapter() {
         PcWindowOptions.SetMultisample(0);
     }
     u32 selected = FindMode(PcWindowOptions.device_width, PcWindowOptions.device_height, PcWindowOptions.refresh_rate);
-    requested_mode = selected < mode_count ? selected : active_mode;
+    if (selected < mode_count) {
+        requested_mode = selected;
+    } else {
+        requested_mode = active_mode;
+    }
     requested_multisample = PcWindowOptions.multisample;
     CreateOrResetDevice(1);
     PCDeviceSetRenderState(D3DRS_ZENABLE, 1);

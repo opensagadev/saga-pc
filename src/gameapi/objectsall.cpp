@@ -1655,8 +1655,7 @@ extern "C" {
                     NuStrNCpy(effect_name, edpart_nearest_type->object_names[index], 17);
                     sprintf(label, "Remove - %s", effect_name);
                     eduiMenuAddItem(edpart_instanceorphans_menu,
-                                    eduiItemSelCreate(index, edblack, 0, group, edpartDeleteInstanceOrphan, label));
-                    ++group;
+                                    eduiItemSelCreate(index, edblack, 0, group++, edpartDeleteInstanceOrphan, label));
                 }
             }
             if (edpart_nearest_orphans) {

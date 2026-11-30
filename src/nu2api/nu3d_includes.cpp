@@ -12847,25 +12847,27 @@ extern "C" {
     }
 
     void OccluderDrawTriangle(NUVEC *a, NUVEC *b, NUVEC *c, i32 colour) {
+        i32 packed = colour;
         NuPrim3DBegin(12, 5, NULL, NULL);
-        NuRndrPrimSetColourPrivate(colour);
+        NuRndrPrimSetColourPrivate(packed);
         OCCLUDER_PRIM_POSITION(*a);
-        NuRndrPrimSetColourPrivate(colour);
+        NuRndrPrimSetColourPrivate(packed);
         OCCLUDER_PRIM_POSITION(*b);
-        NuRndrPrimSetColourPrivate(colour);
+        NuRndrPrimSetColourPrivate(packed);
         OCCLUDER_PRIM_POSITION(*c);
         NuPrim3DEnd();
     }
 
     void OccluderDrawTriangleOutline(NUVEC *a, NUVEC *b, NUVEC *c, i32 colour) {
+        i32 packed = colour;
         NuPrim3DBegin(15, 5, NULL, NULL);
-        NuRndrPrimSetColourPrivate(colour);
+        NuRndrPrimSetColourPrivate(packed);
         OCCLUDER_PRIM_POSITION(*a);
-        NuRndrPrimSetColourPrivate(colour);
+        NuRndrPrimSetColourPrivate(packed);
         OCCLUDER_PRIM_POSITION(*b);
-        NuRndrPrimSetColourPrivate(colour);
+        NuRndrPrimSetColourPrivate(packed);
         OCCLUDER_PRIM_POSITION(*c);
-        NuRndrPrimSetColourPrivate(colour);
+        NuRndrPrimSetColourPrivate(packed);
         OCCLUDER_PRIM_POSITION(*a);
         NuPrim3DEnd();
     }
@@ -13353,40 +13355,41 @@ void NuRndrSphereMtx(NUMTX *matrix, i32 colour, i32 segments, NUMTL *material) {
 }
 
 void NuRndrBoundingBox(NUVEC *minimum, NUVEC *maximum, NUMTX *matrix, i32 colour) {
+    i32 packed = colour;
     NuPrim3DBegin(15, 5, NULL, matrix);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(minimum->x, minimum->y, minimum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(minimum->x, maximum->y, minimum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(maximum->x, maximum->y, minimum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(maximum->x, minimum->y, minimum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(minimum->x, minimum->y, minimum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(minimum->x, minimum->y, maximum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(minimum->x, maximum->y, maximum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(maximum->x, maximum->y, maximum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(maximum->x, minimum->y, maximum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(minimum->x, minimum->y, maximum->z);
     NuPrim3DEnd();
     NuPrim3DBegin(14, 5, NULL, matrix);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(minimum->x, maximum->y, minimum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(minimum->x, maximum->y, maximum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(maximum->x, maximum->y, minimum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(maximum->x, maximum->y, maximum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(maximum->x, minimum->y, minimum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(maximum->x, minimum->y, maximum->z);
     NuPrim3DEnd();
 }
@@ -17485,9 +17488,9 @@ void OcclusionManager::AddOccluder(const NUVEC *a, const NUVEC *b, const NUVEC *
         NuVec4MtxTransform(&projected[3], d, &vpmtx);
         f32 min_x = 1000000.0f;
         f32 min_y = 1000000.0f;
-        f32 min_depth = 1000000.0f;
         f32 max_x = -1000000.0f;
         f32 max_y = -1000000.0f;
+        f32 min_depth = 1000000.0f;
         for (u32 i = 0; i != sizeof(projected) / sizeof(projected[0]); ++i) {
             if (projected[i].w < 0.001f) {
                 return;
@@ -23822,16 +23825,17 @@ nurndrlightrecord_s::nurndrlightrecord_s() {
     for (i32 i = 0; i < 2; ++i) {
         list_items[i] = dlistItemPool.allocate();
         render_states[i] = rndrStatePool.allocate();
-        memset(&shadow_lists[i], 0, sizeof(shadow_lists[i]));
+        NUDISPLAYLIST *list = &shadow_lists[i];
+        memset(list, 0, sizeof(*list));
         NUDISPLAYLISTITEM *item = list_items[i];
-        shadow_lists[i].first = item;
+        list->first = item;
         item->type = NUDLIST_NEXT;
         item->next = NULL;
         item->id = NUDLISTITEM_JUMP;
-        shadow_lists[i].mtl_last = shadow_lists[i].first;
-        shadow_lists[i].state = render_states[i];
+        list->mtl_last = list->first;
+        list->state = render_states[i];
         NuDisplayListResetStateCache(render_states[i]);
-        shadow_lists[i].mtl_last = shadow_lists[i].first;
+        list->mtl_last = list->first;
     }
 }
 

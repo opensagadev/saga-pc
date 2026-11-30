@@ -39,9 +39,7 @@ GIZAIMESSAGE *CheckGizAIMessage(GIZAIMESSAGESYS *sys, const char *name, GIZAIMES
     if (sys != NULL) {
         if (message != NULL) {
             node = &message->links;
-            return (GIZAIMESSAGE *)node;
-        }
-        if (name != NULL) {
+        } else if (name != NULL) {
             if (NuStrIStr((char *)name, gizaimessage_prefix) != NULL) {
                 sprintf(local, "%s", name);
             } else {
