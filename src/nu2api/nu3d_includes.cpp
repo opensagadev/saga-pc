@@ -19650,7 +19650,7 @@ extern "C" {
             font = system_qfont;
         }
         if (font != NULL) {
-            stream = (NuQFntMode & 2) != 0 ? NULL : (void *)font->material->print_stream;
+            stream = (NuQFntMode & 2) != 0 ? NULL : (void *)&font->material->print_stream;
             NuQFntMoveRS(stream, font, x, y, z);
         }
     }
