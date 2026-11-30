@@ -720,8 +720,7 @@ i32 SuperCarry_SetTargetMom(GAMEOBJECT *object, f32 input_speed) {
     object->target_velocity.z = 0.0f;
     if (input_speed > 0.0f) {
         u8 phase = object->player.context_phase;
-        if ((phase == SUPERCARRY_WALK || phase == SUPERCARRY_PUTDOWN) &&
-            object->player.context_animation != ACTION_NONE &&
+        if ((phase == SUPERCARRY_WALK || phase == SUPERCARRY_PUTDOWN) && object->player.context_animation != ACTION_NONE &&
             object->character_model->model_data_b[object->player.context_animation] != NULL) {
             speed = AnimSpeed(object->character_model, object->player.context_animation);
         } else if (phase == SUPERCARRY_WALK || phase == SUPERCARRY_JUMP) {

@@ -6252,8 +6252,8 @@ i32 Action_UseCurrentSpeed(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *
             if ((object->flags_ef4 & APIOBJECT_USE_CURRENT_SPEED) != 0 && (object->portal_flags & APIOBJECT_UPDATE_SOCK_POS) == 0) {
                 object->portal_flags |= APIOBJECT_UPDATE_SOCK_POS;
                 if (snap) {
-                    ComplexSockPosition(WORLD->sock_sys, &object->position, object->sock_position.sock_index,
-                                        object->sock_position.segment, &object->sock_position);
+                    ComplexSockPosition(WORLD->sock_sys, &object->position, object->sock_position.sock_index, object->sock_position.segment,
+                                        &object->sock_position);
                     ComplexSockAngles(&object->player.sock_angles);
                 }
             }
