@@ -156,7 +156,7 @@ i32 gExplodeInitialised = 1;
 static i32 FramePadDirectMapping = 0;
 static i32 FramePadActivated = 0;
 
-i32 num_extensions = 0;
+static i32 num_extensions = 0;
 static i32 ImplodePendingCopy = 0;
 i64 unpack_file_pos = 0;
 i32 file_criticalsection = 0;
@@ -1633,7 +1633,7 @@ static NUFILE_WRITEBLOCK nufile_wblkinfo[1024];
 PC_NUDATFILEINFO *unpack_file_info = 0;
 static i32 ref_count;
 i32 DontDoFileUpperCaseHack = 0;
-NUDATHDR *curr_dat = 0;
+static NUDATHDR *curr_dat = 0;
 static i32 pos_count;
 static i32 MAX_FILE_ADDRESS;
 static NUFILE_ADDRESS *addr_ref;
