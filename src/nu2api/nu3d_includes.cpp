@@ -23822,16 +23822,17 @@ nurndrlightrecord_s::nurndrlightrecord_s() {
     for (i32 i = 0; i < 2; ++i) {
         list_items[i] = dlistItemPool.allocate();
         render_states[i] = rndrStatePool.allocate();
-        memset(&shadow_lists[i], 0, sizeof(shadow_lists[i]));
+        NUDISPLAYLIST *list = &shadow_lists[i];
+        memset(list, 0, sizeof(*list));
         NUDISPLAYLISTITEM *item = list_items[i];
-        shadow_lists[i].first = item;
+        list->first = item;
         item->type = NUDLIST_NEXT;
         item->next = NULL;
         item->id = NUDLISTITEM_JUMP;
-        shadow_lists[i].mtl_last = shadow_lists[i].first;
-        shadow_lists[i].state = render_states[i];
+        list->mtl_last = list->first;
+        list->state = render_states[i];
         NuDisplayListResetStateCache(render_states[i]);
-        shadow_lists[i].mtl_last = shadow_lists[i].first;
+        list->mtl_last = list->first;
     }
 }
 
