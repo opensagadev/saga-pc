@@ -9775,12 +9775,11 @@ void *KnotHelper::CreateObject(void *, i32, i32) {
         theSplineHelper.objects.InsertAfter(spline, NULL);
     }
     SplineKnot *knot = new SplineKnot;
-    if (knot == NULL) {
-        return NULL;
+    if (knot != NULL) {
+        knot->spline = spline;
+        spline->knots.InsertAfter(knot, selected_knot);
+        knot->Smooth();
     }
-    knot->spline = spline;
-    spline->knots.InsertAfter(knot, selected_knot);
-    knot->Smooth();
     return knot;
 }
 
