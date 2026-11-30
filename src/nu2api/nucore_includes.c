@@ -858,9 +858,12 @@ NUFILE NuFileOpen(const char *filepath, i32 mode) {
 }
 
 static void DecryptData(PC_FILEPAKHDR *header, u32 length, const u8 *key, i32 key_length) {
-    u8 *bytes = (u8 *)(header + 1);
-    i32 index = 0;
+    u8 *bytes;
+    i32 index;
+
     length -= sizeof(PC_FILEPAKHDR);
+    index = 0;
+    bytes = (u8 *)(header + 1);
     while (length != 0) {
         --length;
         *bytes -= key[index++];
@@ -2490,7 +2493,9 @@ static i32 NuFileMatchExtensionPC(char *extension, char *path_end, i32 path_len)
             return 0;
         }
         value = (u8)*path_end;
-        if ((value >= 'A' && value <= 'Z') || (value >= 0xc0 && value <= 0xdf)) {
+        if (value >= 'A' && value <= 'Z') {
+            value += 0x20;
+        } else if (value >= 0xc0 && value <= 0xdf) {
             value += 0x20;
         }
         if (*extension != (char)value) {
@@ -8636,8 +8641,8 @@ void NuPadRecordSave(char *filepath) {
         if (filepath != NULL) {
             file = NuFileOpenDF(filepath, 1, curr_dat, 0);
             if (file != 0) {
+                size = (u32)(record->record.u8_ptr - record->buf_start);
                 start = record->buf_start;
-                size = (u32)(record->record.u8_ptr - start);
                 NuFileWriteInt(file, (i32)size);
                 NuFileWrite(file, start, (i32)size);
                 NuFileWriteUnsignedInt(file, 0xe0fu);
@@ -9149,7 +9154,7 @@ static void ImplodeReadOffsetLengthsPrivate(i32 table_size, i32 bit_count, i32 z
             }
         }
 
-        ImplodeFillBuf(value >= 7 ? value - 3 : 3);
+        ImplodeFillBuf(value < 7 ? 3 : value - 3);
 
         ImplodeOffsetLengths[i] = value;
         i++;
@@ -9226,7 +9231,7 @@ static void ImplodeReadLiteralLengthsPrivate() {
         }
     }
 
-    for (; i < sizeof(ImplodeLiteralLengths); i++) {
+    for (; i < (i32)sizeof(ImplodeLiteralLengths); i++) {
         ImplodeLiteralLengths[i] = 0;
     }
 
@@ -9578,9 +9583,10 @@ i32 ImplodeMakeTree(i32 symbols, u16 *frequencies, u8 *lengths, u16 *codes) {
     return root;
 }
 
-/* The file and parser error report. Its print is compiled out of the shipped build; what is left stores through a
- * pointer to its own local, which emits nothing but keeps every call. Callers know it preserves all registers. */
-void NuFileError(const char *format, ...) {
+/* The file and parser error report: a format and up to two values, of which callers pass none, one or two. Its
+ * print is compiled out of the shipped build; what is left stores through a pointer to its own local, which emits
+ * nothing but keeps every call. Callers know it preserves all registers. */
+void NuFileError(const char *format, i32 value0, i32 value1) {
     i32 length;
     i32 *out = &length;
     *out = 0;

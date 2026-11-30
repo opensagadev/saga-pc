@@ -4724,7 +4724,7 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
             f32 duration;
             i32 throw_target;
             i32 complete;
-            NewRumble(target->player.pad->bound_pad, (f32)(qrand() * (1.0f / 65535.0f) * 0.4f), 0);
+            NewRumble(target->player.pad->bound_pad, (f32)((f64)qrand() * PlayerRandomScale * (f64)0.4f), 0);
             if ((object->player.flags_e20 & APIOBJECT_FORCE_LIGHTNING) != 0) {
                 DrawLightningBolts(object, target, 1);
             }
@@ -4736,7 +4736,7 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
                 CurrentAnim(&target->anim_packet) == target->player.context_animation) {
                 object->player.context_timer = FRAMETIME + object->player.context_timer;
             }
-            NewRumble(object->player.pad->bound_pad, (f32)(qrand() * (1.0f / 65535.0f) * 0.4f), 0);
+            NewRumble(object->player.pad->bound_pad, (f32)((f64)qrand() * PlayerRandomScale * (f64)0.4f), 0);
             if ((object->player.flags_e20 & APIOBJECT_FORCE_TAKE_OVER) != 0) {
                 duration = ForcePushMindTrickDuration;
             } else if ((object->player.flags_e20 & APIOBJECT_FORCE_CHOKE) != 0 ||
@@ -4800,11 +4800,11 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
                         target->player.context_duration = 2.0f;
                         angle = NuAtan2D(target->collision_position.x - object->collision_position.x,
                                          target->collision_position.z - object->collision_position.z);
-                        speed = (f32)((qrand() * (1.0f / 65535.0f) * 0.4f + 0.8f) * CombatReactionHorizontalScale);
+                        speed = (qrand() * (1.0f / 65535.0f) * 0.4f + 0.8f) * CombatReactionHorizontalScale;
                         target->player.external_force.x = NU_SIN_LUT(angle) * speed;
                         target->player.external_force.z = NU_COS_LUT(angle) * speed;
                         target->player.context_variant_flags &= ~0x100u;
-                        target->velocity.y = (f32)((qrand() * (1.0f / 65535.0f) * 0.4f + 0.8f) * CombatReactionVerticalScale);
+                        target->velocity.y = (qrand() * (1.0f / 65535.0f) * 0.4f + 0.8f) * CombatReactionVerticalScale;
                         if (object->player_slot != 0 && object->player_slot != 1) {
                             target->player.hit_variant = -1;
                         } else {
@@ -4842,7 +4842,7 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
                         if (mind_trick != 0) {
                             if (DeactivatePlayer(target, 5.0f, NULL) != 0) {
                                 target->player.action_movement_state = 1;
-                                target->player.context_hover_target_y = (f32)(qrand() * (1.0f / 65535.0f) * 0.3f + 0.2f);
+                                target->player.context_hover_target_y = qrand() * (1.0f / 65535.0f) * 0.3f + 0.2f;
                                 if (target->id == (u16)id_JAWA) {
                                     PlaySfx("Jawa_Dizzy", &target->collision_position);
                                 }
@@ -6594,14 +6594,7 @@ i32 Slide_SetTargetMom(GAMEOBJECT *object, u16 input_angle, f32 input_speed) {
     u16 direction;
     NUVEC lateral;
 
-    union {
-        f32 value;
-        u32 bits;
-    } magnitude, absolute;
-
-    if (object->ground_flags != 0 &&
-        ((magnitude.value = object->surface_normal.x, absolute.bits = magnitude.bits & 0x7fffffff, absolute.value > 0.001f) ||
-         (magnitude.value = object->surface_normal.z, absolute.bits = magnitude.bits & 0x7fffffff, absolute.value > 0.001f))) {
+    if (object->ground_flags != 0 && (MoveFabs(object->surface_normal.x) > 0.001f || MoveFabs(object->surface_normal.z) > 0.001f)) {
         direction = NuAtan2D(object->surface_normal.x, object->surface_normal.z);
     } else {
         direction = object->movement_facing_angle;
@@ -11054,7 +11047,7 @@ void GameObjectStuffAfterAnimation(void) {
                         if (effect != -1) {
                             count = ParticlesPerSecond(100.0f, FRAMETIME);
                             if (count > 0) {
-                                f32 fraction = (f32)(qrand() * (1.0f / 65535.0f));
+                                f32 fraction = qrand() * (1.0f / 65535.0f);
                                 NUVEC *position = &scratch.shared.position;
                                 position->x = (f32)((f64)points[0].x + ((f64)points[1].x - points[0].x) * fraction);
                                 position->y = (f32)((f64)points[0].y + ((f64)points[1].y - points[0].y) * fraction);
@@ -11109,9 +11102,9 @@ void GameObjectStuffAfterAnimation(void) {
                             ((CInfo[object->player.character_context].flags & 0x08000000) == 0 ||
                              (object->player.context_variant_flags & APIOBJECT_CONTEXT_INVULNERABLE) == 0)) {
                             PlaySabreSfx("SaberSparks", object, &points[blade], 1);
-                            SaberSparksTimer = (f32)((qrand() * (1.0f / 65535.0f)) * 0.3f + 0.3f);
+                            SaberSparksTimer = (qrand() * (1.0f / 65535.0f)) * 0.3f + 0.3f;
                             if (GetMenuID() == -1) {
-                                NewRumble(object->player.pad->bound_pad, (f32)((qrand() * (1.0f / 65535.0f)) * 0.2f + 0.2f), 0);
+                                NewRumble(object->player.pad->bound_pad, (qrand() * (1.0f / 65535.0f)) * 0.2f + 0.2f, 0);
                             }
                         }
                     }
@@ -11233,7 +11226,7 @@ static void CommunicateCode(GAMEOBJECT *object, i32 pressed, i32 mode) {
                         target->player.action_movement_state = 2;
                         random = qrand();
                         target->player.context_variant_flags |= 0x100;
-                        target->player.context_hover_target_y = (f32)(random * (1.0f / 65535.0f) * 0.3f + 0.2f);
+                        target->player.context_hover_target_y = random * (1.0f / 65535.0f) * 0.3f + 0.2f;
                         return;
                     }
                 }
