@@ -1063,18 +1063,17 @@ extern "C" void *Condition_IsAliveInit(AISYS *system, char *name, AISCRIPT *scri
 
 extern "C" f32 Condition_IsAlive(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
     APIOBJECT *object = (APIOBJECT *)argument;
-    AIGROUP *group;
     GAMEOBJECT *member;
     i32 index;
     i32 count;
     if (object != NULL) {
-        group = object->ai->group;
-        if (group != NULL) {
-            count = group->member_count;
+        if (object->ai->group != NULL) {
+            count = object->ai->group->member_count;
             for (index = 0; index < count; ++index) {
-                member = (GAMEOBJECT *)group->members[index];
-                if (member != NULL && (member->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 &&
-                    (member->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 && member->dead == 0) {
+                if (object->ai->group->members[index] != NULL &&
+                    (((GAMEOBJECT *)object->ai->group->members[index])->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 &&
+                    (((GAMEOBJECT *)object->ai->group->members[index])->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 &&
+                    ((GAMEOBJECT *)object->ai->group->members[index])->dead == 0) {
                     return 1.0f;
                 }
             }
