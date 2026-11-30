@@ -6594,14 +6594,7 @@ i32 Slide_SetTargetMom(GAMEOBJECT *object, u16 input_angle, f32 input_speed) {
     u16 direction;
     NUVEC lateral;
 
-    union {
-        f32 value;
-        u32 bits;
-    } magnitude, absolute;
-
-    if (object->ground_flags != 0 &&
-        ((magnitude.value = object->surface_normal.x, absolute.bits = magnitude.bits & 0x7fffffff, absolute.value > 0.001f) ||
-         (magnitude.value = object->surface_normal.z, absolute.bits = magnitude.bits & 0x7fffffff, absolute.value > 0.001f))) {
+    if (object->ground_flags != 0 && (MoveFabs(object->surface_normal.x) > 0.001f || MoveFabs(object->surface_normal.z) > 0.001f)) {
         direction = NuAtan2D(object->surface_normal.x, object->surface_normal.z);
     } else {
         direction = object->movement_facing_angle;

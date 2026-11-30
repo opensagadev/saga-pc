@@ -7769,9 +7769,10 @@ i32 ClassEditor::FindNearestObject(VuVec &origin, VuVec &direction, ClassObject 
         if (candidates[i].object == after.object) {
             if (i < count - 1) {
                 nearest = candidates[i + 1];
-                return 1;
+            } else {
+                nearest = candidates[0];
             }
-            break;
+            return 1;
         }
     }
     nearest = candidates[0];
@@ -9775,12 +9776,11 @@ void *KnotHelper::CreateObject(void *, i32, i32) {
         theSplineHelper.objects.InsertAfter(spline, NULL);
     }
     SplineKnot *knot = new SplineKnot;
-    if (knot == NULL) {
-        return NULL;
+    if (knot != NULL) {
+        knot->spline = spline;
+        spline->knots.InsertAfter(knot, selected_knot);
+        knot->Smooth();
     }
-    knot->spline = spline;
-    spline->knots.InsertAfter(knot, selected_knot);
-    knot->Smooth();
     return knot;
 }
 
@@ -9807,8 +9807,8 @@ void ClassEditor::FocusSelected() {
         NUCAMERA *camera = edmainGetCamera();
         f32 half_fov = camera->fov * 0.5;
         i32 angle = static_cast<i32>(half_fov * 10430.3779296875);
-        radius = radius * static_cast<f64>(1.2f) * (NuTrigTable[(angle + 0x4000) >> 1 & 0x7fff] / NuTrigTable[angle >> 1 & 0x7fff]);
-        edcamSetDist(-radius);
+        f32 distance = radius * static_cast<f64>(1.2f) * (NuTrigTable[(angle + 0x4000) >> 1 & 0x7fff] / NuTrigTable[angle >> 1 & 0x7fff]);
+        edcamSetDist(-distance);
     }
 }
 
