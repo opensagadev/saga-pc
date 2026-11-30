@@ -2146,7 +2146,7 @@ extern "C" void PostBlur7x7High(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod,
             PCGraphicsEffectTextureDimensions(output, (u16)output_lod, &output_width, &output_height);
             f32 dx = radius / (f32)width;
             f32 dy = radius / (f32)height;
-            NUVEC4 horizontal[7];
+            __declspec(align(16)) NUVEC4 horizontal[7];
             NUVEC4 vertical[7];
             OccluderVertexSet(&horizontal[0], dx * offset, 0, .34f, 0);
             OccluderVertexSet(&vertical[0], 0, dy * offset, .34f, 0);
