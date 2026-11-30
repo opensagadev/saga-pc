@@ -571,8 +571,8 @@ void DrawGameMessage_Targets(GAME_MESSAGE *message, NUVEC *position, f32 scale) 
                       message->alpha);
     char vertical[3];
     vertical[0] = (char)0xc2;
-    vertical[1] = (char)0xa3;
     vertical[2] = 0;
+    vertical[1] = (char)0xa3;
     Text3DEx(vertical, position->x, position->y + scale * 0.3f, position->z, scale, scale, scale, 0, message->red, message->green,
              message->blue, alpha);
     vertical[1] = (char)0xac;
