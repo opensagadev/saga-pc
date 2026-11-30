@@ -1633,7 +1633,7 @@ static NUFILE_WRITEBLOCK nufile_wblkinfo[1024];
 PC_NUDATFILEINFO *unpack_file_info = 0;
 static i32 ref_count;
 i32 DontDoFileUpperCaseHack = 0;
-NUDATHDR *curr_dat = 0;
+static NUDATHDR *curr_dat = 0;
 static i32 pos_count;
 static i32 MAX_FILE_ADDRESS;
 static NUFILE_ADDRESS *addr_ref;
