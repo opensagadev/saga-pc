@@ -233,7 +233,8 @@ void InitSurfaceInfo(GAMEOBJECT *object) {
         object->surface_normal = v010;
     }
 
-    object->in_water = ((object->ground_layer == 1 || object->ground_layer == 9) && object->collision_position.y <= object->water_height) ? 1 : 0;
+    object->in_water =
+        ((object->ground_layer == 1 || object->ground_layer == 9) && object->collision_position.y <= object->water_height) ? 1 : 0;
     object->water_intersects = SurfaceWaterIntersects(object);
 
     object->water_height = 2000000.0f;
