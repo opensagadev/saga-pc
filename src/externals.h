@@ -50,6 +50,69 @@ typedef struct PC_DS_BUFFER_DESC { // size 0x24
     GUID algorithm;                // 0x14
 } PC_DS_BUFFER_DESC;
 
+#ifdef __cplusplus
+// DirectSound's COM interfaces as dsound.h declares them for C++. Methods the game never calls keep their slot
+// with pointer arguments left untyped.
+struct IDirectSound8 {
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(REFIID, void **) = 0;                                                 // 0x00
+    virtual ULONG STDMETHODCALLTYPE AddRef() = 0;                                                                          // 0x04
+    virtual ULONG STDMETHODCALLTYPE Release() = 0;                                                                         // 0x08
+    virtual HRESULT STDMETHODCALLTYPE CreateSoundBuffer(const PC_DS_BUFFER_DESC *, IDirectSoundBuffer **, IUnknown *) = 0; // 0x0c
+    virtual HRESULT STDMETHODCALLTYPE GetCaps(PC_DS_CAPS *) = 0;                                                           // 0x10
+    virtual HRESULT STDMETHODCALLTYPE DuplicateSoundBuffer(IDirectSoundBuffer *, IDirectSoundBuffer **) = 0;               // 0x14
+    virtual HRESULT STDMETHODCALLTYPE SetCooperativeLevel(HWND, DWORD) = 0;                                                // 0x18
+    virtual HRESULT STDMETHODCALLTYPE Compact() = 0;                                                                       // 0x1c
+    virtual HRESULT STDMETHODCALLTYPE GetSpeakerConfig(DWORD *) = 0;                                                       // 0x20
+};
+
+struct IDirectSoundBuffer {
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(REFIID, void **) = 0;                               // 0x00
+    virtual ULONG STDMETHODCALLTYPE AddRef() = 0;                                                        // 0x04
+    virtual ULONG STDMETHODCALLTYPE Release() = 0;                                                       // 0x08
+    virtual HRESULT STDMETHODCALLTYPE GetCaps(void *) = 0;                                               // 0x0c
+    virtual HRESULT STDMETHODCALLTYPE GetCurrentPosition(DWORD *, DWORD *) = 0;                          // 0x10
+    virtual HRESULT STDMETHODCALLTYPE GetFormat(WAVEFORMATEX *, DWORD, DWORD *) = 0;                     // 0x14
+    virtual HRESULT STDMETHODCALLTYPE GetVolume(LONG *) = 0;                                             // 0x18
+    virtual HRESULT STDMETHODCALLTYPE GetPan(LONG *) = 0;                                                // 0x1c
+    virtual HRESULT STDMETHODCALLTYPE GetFrequency(DWORD *) = 0;                                         // 0x20
+    virtual HRESULT STDMETHODCALLTYPE GetStatus(DWORD *) = 0;                                            // 0x24
+    virtual HRESULT STDMETHODCALLTYPE Initialize(IDirectSound8 *, const PC_DS_BUFFER_DESC *) = 0;        // 0x28
+    virtual HRESULT STDMETHODCALLTYPE Lock(DWORD, DWORD, void **, DWORD *, void **, DWORD *, DWORD) = 0; // 0x2c
+    virtual HRESULT STDMETHODCALLTYPE Play(DWORD, DWORD, DWORD) = 0;                                     // 0x30
+    virtual HRESULT STDMETHODCALLTYPE SetCurrentPosition(DWORD) = 0;                                     // 0x34
+    virtual HRESULT STDMETHODCALLTYPE SetFormat(const WAVEFORMATEX *) = 0;                               // 0x38
+    virtual HRESULT STDMETHODCALLTYPE SetVolume(LONG) = 0;                                               // 0x3c
+    virtual HRESULT STDMETHODCALLTYPE SetPan(LONG) = 0;                                                  // 0x40
+    virtual HRESULT STDMETHODCALLTYPE SetFrequency(DWORD) = 0;                                           // 0x44
+    virtual HRESULT STDMETHODCALLTYPE Stop() = 0;                                                        // 0x48
+    virtual HRESULT STDMETHODCALLTYPE Unlock(void *, DWORD, void *, DWORD) = 0;                          // 0x4c
+    virtual HRESULT STDMETHODCALLTYPE Restore() = 0;                                                     // 0x50
+};
+
+struct IDirectSound3DBuffer {
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(REFIID, void **) = 0;                // 0x00
+    virtual ULONG STDMETHODCALLTYPE AddRef() = 0;                                         // 0x04
+    virtual ULONG STDMETHODCALLTYPE Release() = 0;                                        // 0x08
+    virtual HRESULT STDMETHODCALLTYPE GetAllParameters(void *) = 0;                       // 0x0c
+    virtual HRESULT STDMETHODCALLTYPE GetConeAngles(DWORD *, DWORD *) = 0;                // 0x10
+    virtual HRESULT STDMETHODCALLTYPE GetConeOrientation(void *) = 0;                     // 0x14
+    virtual HRESULT STDMETHODCALLTYPE GetConeOutsideVolume(LONG *) = 0;                   // 0x18
+    virtual HRESULT STDMETHODCALLTYPE GetMaxDistance(float *) = 0;                        // 0x1c
+    virtual HRESULT STDMETHODCALLTYPE GetMinDistance(float *) = 0;                        // 0x20
+    virtual HRESULT STDMETHODCALLTYPE GetMode(DWORD *) = 0;                               // 0x24
+    virtual HRESULT STDMETHODCALLTYPE GetPosition(void *) = 0;                            // 0x28
+    virtual HRESULT STDMETHODCALLTYPE GetVelocity(void *) = 0;                            // 0x2c
+    virtual HRESULT STDMETHODCALLTYPE SetAllParameters(const void *, DWORD) = 0;          // 0x30
+    virtual HRESULT STDMETHODCALLTYPE SetConeAngles(DWORD, DWORD, DWORD) = 0;             // 0x34
+    virtual HRESULT STDMETHODCALLTYPE SetConeOrientation(float, float, float, DWORD) = 0; // 0x38
+    virtual HRESULT STDMETHODCALLTYPE SetConeOutsideVolume(LONG, DWORD) = 0;              // 0x3c
+    virtual HRESULT STDMETHODCALLTYPE SetMaxDistance(float, DWORD) = 0;                   // 0x40
+    virtual HRESULT STDMETHODCALLTYPE SetMinDistance(float, DWORD) = 0;                   // 0x44
+    virtual HRESULT STDMETHODCALLTYPE SetMode(DWORD, DWORD) = 0;                          // 0x48
+    virtual HRESULT STDMETHODCALLTYPE SetPosition(float, float, float, DWORD) = 0;        // 0x4c
+    virtual HRESULT STDMETHODCALLTYPE SetVelocity(float, float, float, DWORD) = 0;        // 0x50
+};
+#else
 struct IDirectSound8 {
     const IDirectSound8Vtbl *vtable;
 };
@@ -121,6 +184,7 @@ struct IDirectSound3DBufferVtbl {                                               
     HRESULT(__stdcall *set_mode)(IDirectSound3DBuffer *, DWORD, DWORD);                   // 0x48
     HRESULT(__stdcall *set_position)(IDirectSound3DBuffer *, float, float, float, DWORD); // 0x4c
 };
+#endif
 
 typedef struct _XINPUT_STATE XINPUT_STATE;
 

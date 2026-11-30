@@ -193,7 +193,7 @@ void Tag_NewTransfer(GAMEOBJECT *source, GAMEOBJECT *target) {
         TagTransfers[target->player_index].source = source;
         TagTransfers[target->player_index].elapsed = 0.0f;
         for (particle = 0; particle < 3; ++particle) {
-            height = TagTransfers[target->player_index].height_fraction[particle] = (f32)(qrand() * (1.0f / 65535.0f) * 0.4f + 0.4f);
+            height = TagTransfers[target->player_index].height_fraction[particle] = qrand() * (1.0f / 65535.0f) * 0.4f + 0.4f;
             previous = &TagTransfers[target->player_index].previous[particle];
             TagGetPoint(source, previous, height);
         }
