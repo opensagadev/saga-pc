@@ -136,7 +136,7 @@ static void PCShaderSamplerWrap(i32 u_mode, u32 stage, i32 v_mode) {
 static const char *PCShaderFindConstant(ShaderUniformRecord *uniform, ID3DXConstantTable *table, const char *name, i32 stage) {
     const char *handle;
     if (name != NULL && table != NULL) {
-        handle = table->methods->get_constant_by_name(table, NULL, name);
+        handle = table->GetConstantByName(NULL, name);
     } else {
         handle = NULL;
     }
@@ -235,7 +235,7 @@ void PCShaderProbeHLSLConstants(NuShaderObject *shader, ID3DXConstantTable *vert
         }
         parameter = PCShaderAllocateParameter(shader, i);
         parameter->metadata = (parameter->metadata & 0x0fffffff) | ((u32)stage << 28);
-        table->methods->get_constant_description(table, handle, &description, &description_count);
+        table->GetConstantDesc(handle, &description, &description_count);
         if (description.type_kind == D3DXPT_FLOAT) {
             if (description.class_kind == D3DXPC_SCALAR) {
                 parameter->metadata = (parameter->metadata & 0xf1ffffff) | 0x01000000;
