@@ -17476,7 +17476,7 @@ void OcclusionManager::AddOccluder(const NUVEC *a, const NUVEC *b, const NUVEC *
         NuVec4MtxTransform(&projected[1], b, &vpmtx);
         NuVec4MtxTransform(&projected[2], c, &vpmtx);
         if (occluder_dot_threshold > 0.0f) {
-            NUVEC normal;
+            __declspec(align(16)) NUVEC normal;
             OccluderCross(&normal, projected[1] - projected[0], projected[2] - projected[0]);
             NuVecNorm(&normal, &normal);
             f32 z = normal.z;
@@ -17488,9 +17488,9 @@ void OcclusionManager::AddOccluder(const NUVEC *a, const NUVEC *b, const NUVEC *
         NuVec4MtxTransform(&projected[3], d, &vpmtx);
         f32 min_x = 1000000.0f;
         f32 min_y = 1000000.0f;
-        f32 min_depth = 1000000.0f;
         f32 max_x = -1000000.0f;
         f32 max_y = -1000000.0f;
+        f32 min_depth = 1000000.0f;
         for (u32 i = 0; i != sizeof(projected) / sizeof(projected[0]); ++i) {
             if (projected[i].w < 0.001f) {
                 return;
