@@ -20617,7 +20617,7 @@ void NuCameraSetEx(NUCAMERA *camera, i32 fast) {
         NUMTX mirror;
         NUMTX camera_inverse;
         NUMTX reflection_inverse;
-        mirror = ANI3_EVAL_IDENTITY_MATRIX;
+        NuAnimMtxCopyPrivate(&mirror, &ANI3_EVAL_IDENTITY_MATRIX);
         mirror.m11 = -1.0f;
         NuMtxInv(&camera_inverse, &global_camera.mtx);
         NuMtxInv(&reflection_inverse, &global_reflect.mtx);
@@ -20629,14 +20629,15 @@ void NuCameraSetEx(NUCAMERA *camera, i32 fast) {
         NuMtxMul(&vmtx, &vmtx, &camera_inverse);
     }
     if (fast == 0) {
+        f32 aspect = global_camera.aspect;
         if (NuCameraOrthographic == 0) {
-            NuCameraSetProjectionMtx(&pmtx, global_camera.fov, global_camera.aspect, global_camera.near_clip, global_camera.far_clip);
+            NuCameraSetProjectionMtx(&pmtx, global_camera.fov, aspect, global_camera.near_clip, global_camera.far_clip);
             pmtx.m00 *= global_camera.projection_scale_x;
             pmtx.m11 *= global_camera.projection_scale_y;
             pmtx.m20 += global_camera.projection_offset_x;
             pmtx.m21 += global_camera.projection_offset_y;
         } else {
-            NuCameraSetOrthoMtx(&pmtx, global_camera.aspect);
+            NuCameraSetOrthoMtx(&pmtx, aspect);
         }
     }
     NuCameraSetVPortClipMtx(&vpc_vport_mtx, &vmtx, &global_camera, fast);
