@@ -13,7 +13,7 @@
   "layout-compatible": 48,
   "function-pointer": 516,
   "field-address": 106,
-  "byte-pointer": 226,
+  "byte-pointer": 228,
   "record-pun": 358,
   "scalar-pun": 292,
   "int-pointer": 641,
