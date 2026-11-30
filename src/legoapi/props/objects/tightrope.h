@@ -26,14 +26,14 @@ struct TIGHTROPE_s { // size 0x48
 
     union { // size 0x18
 
-        struct {
-            NUVEC start_position;
-            NUVEC end_position;
+        struct {                  // size 0x18
+            NUVEC start_position; // 0x10
+            NUVEC end_position;   // 0x1c
         };
 
-        struct {
-            NUVEC start;
-            NUVEC end;
+        struct {         // size 0x18
+            NUVEC start; // 0x10
+            NUVEC end;   // 0x1c
         };
 
         NUVEC positions[2];
@@ -41,7 +41,7 @@ struct TIGHTROPE_s { // size 0x48
 
     union { // size 0x4
 
-        struct {
+        struct {             // size 0x4
             u16 start_pitch; // 0x28
             u16 end_pitch;   // 0x2a
         };
@@ -51,7 +51,7 @@ struct TIGHTROPE_s { // size 0x48
 
     union { // size 0x4
 
-        struct {
+        struct {           // size 0x4
             u16 start_yaw; // 0x2c
             u16 end_yaw;   // 0x2e
         };
@@ -61,7 +61,7 @@ struct TIGHTROPE_s { // size 0x48
 
     union { // size 0x2
 
-        struct {
+        struct {                   // size 0x2
             u8 start_post_variant; // 0x30
             u8 end_post_variant;   // 0x31
         };
