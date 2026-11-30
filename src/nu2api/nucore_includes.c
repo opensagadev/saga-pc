@@ -1328,10 +1328,9 @@ i32 NuFileRead(NUFILE file, void *destination, i32 size) {
                 info->file_pos += info->buf_len;
             }
 
-            available = info->buf_len + (i32)(info->buf_start - info->read_pos);
-            if (available >= size) {
-                available = size;
-            }
+            available = info->buf_len + (i32)(info->buf_start - info->read_pos) < size
+                            ? info->buf_len + (i32)(info->buf_start - info->read_pos)
+                            : size;
             if (available != 0) {
                 memcpy(output, info->buf->data + (i32)(info->read_pos - info->buf_start), available);
             }
