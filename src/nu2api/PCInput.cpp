@@ -3168,19 +3168,21 @@ i32 PC_INPUT_RUNTIME::ResolveAuxiliaryConflicts(i32 auxiliary_index, i32 bank_co
 
 i32 PC_INPUT_RUNTIME::SelectConfiguration(i32 port, i32 key, i32 auxiliary_index) {
     PC_INPUT_CONFIG *config = NULL;
+    i32 search_key = key;
     for (i32 attempt = 0; attempt < 3; ++attempt) {
-        config = FindConfig(3, port, key);
+        config = FindConfig(3, port, search_key);
         if (config != NULL) {
             break;
         }
-        if (++key == 3) {
-            key = 0;
+        if (++search_key == 3) {
+            search_key = 0;
         }
     }
     InstallConfig(config, port, key, auxiliary_index >= 0, auxiliary_index);
     if (auxiliary_index >= 0 && (u32)(port - 10) <= 3) {
+        i32 ports[4];
         for (i32 device = 0; device < 3; ++device) {
-            (void)NuPadGetPort(device);
+            ports[device] = NuPadGetPort(device);
         }
         if (ResolveAuxiliaryConflicts(auxiliary_index, 4)) {
             config = NULL;
@@ -3203,13 +3205,14 @@ u8 PC_INPUT_RUNTIME::InstallDropInConfiguration(i32 port, i32 player_index) {
     }
     i32 key = player_index;
     PC_INPUT_CONFIG *config = NULL;
+    i32 search_key = key;
     for (i32 attempt = 0; attempt < 3; ++attempt) {
-        config = FindConfig(3, port, key);
+        config = FindConfig(3, port, search_key);
         if (config != NULL) {
             break;
         }
-        if (++key == 3) {
-            key = 0;
+        if (++search_key == 3) {
+            search_key = 0;
         }
     }
     if (config == NULL) {
