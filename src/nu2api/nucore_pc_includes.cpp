@@ -413,15 +413,21 @@ extern "C" {
 
     void bgProcCancelPending(void) {
         BGPROCINFO *info = (BGPROCINFO *)NuLstGetNext(bgproc_procinfo_pool, (NULNKHDR *)bgproc_active);
-        while (info != NULL) {
-            BGPROCINFO *next = (BGPROCINFO *)NuLstGetNext(bgproc_procinfo_pool, (NULNKHDR *)info);
+        do {
+            BGPROCINFO *next;
+            bgprocdofn *ack_fn;
+            if (info == NULL) {
+                break;
+            }
+            next = (BGPROCINFO *)NuLstGetNext(bgproc_procinfo_pool, (NULNKHDR *)info);
             info->work_finished = 1;
-            if (info->ack_fn != NULL) {
-                info->ack_fn(info);
+            ack_fn = info->ack_fn;
+            if (ack_fn != NULL) {
+                ack_fn(info);
             }
             NuLstFree((NULNKHDR *)info);
             info = next;
-        }
+        } while (info != NULL);
         if (bgproc_active != NULL) {
             bgproc_active->work_finished = 1;
         }
