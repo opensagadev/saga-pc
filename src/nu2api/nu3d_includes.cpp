@@ -14452,7 +14452,8 @@ extern "C" {
         NUMTX draw_matrix = *NuSpecialGetDrawMtx(special);
         NUVEC4 extent;
         __declspec(align(16)) NUVEC4 center;
-        NUVEC4 abs_row[3];
+        NUMTX absolute;
+        f32 value;
 
         extent.x = display->bounds_max.x - display->bounds_min.x;
         extent.y = display->bounds_max.y - display->bounds_min.y;
@@ -14468,25 +14469,24 @@ extern "C" {
         center.z *= 0.5;
 
         {
-            f32 value;
             u32 bits;
             value = draw_matrix.m00;
             bits = *(u32 *)&value & 0x7fffffff;
-            abs_row[0].x = *(f32 *)&bits;
+            absolute.rows[0].x = *(f32 *)&bits;
             value = draw_matrix.m01;
             bits = *(u32 *)&value & 0x7fffffff;
-            abs_row[0].y = *(f32 *)&bits;
+            absolute.rows[0].y = *(f32 *)&bits;
             value = draw_matrix.m02;
             bits = *(u32 *)&value & 0x7fffffff;
-            abs_row[0].z = *(f32 *)&bits;
+            absolute.rows[0].z = *(f32 *)&bits;
         }
-        NuVec4AbsPrivate(&abs_row[1], &draw_matrix.rows[1]);
-        NuVec4AbsPrivate(&abs_row[2], &draw_matrix.rows[2]);
-        f32 extent_x = abs_row[0].x * extent.x + abs_row[1].x * extent.y + abs_row[2].x * extent.z;
-        f32 extent_y = abs_row[0].y * extent.x + abs_row[1].y * extent.y + abs_row[2].y * extent.z;
-        extent.z = abs_row[0].z * extent.x + abs_row[1].z * extent.y + abs_row[2].z * extent.z;
+        NuVec4AbsPrivate(&absolute.rows[1], &draw_matrix.rows[1]);
+        NuVec4AbsPrivate(&absolute.rows[2], &draw_matrix.rows[2]);
+        f32 extent_x = absolute.rows[0].x * extent.x + absolute.rows[1].x * extent.y + absolute.rows[2].x * extent.z;
+        value = absolute.rows[0].y * extent.x + absolute.rows[1].y * extent.y + absolute.rows[2].y * extent.z;
+        extent.z = absolute.rows[0].z * extent.x + absolute.rows[1].z * extent.y + absolute.rows[2].z * extent.z;
         extent.x = extent_x;
-        extent.y = extent_y;
+        extent.y = value;
         NuVecMtxTransform(&center.xyz, &center.xyz, &draw_matrix);
         center.w = NuFsqrt(extent.x + extent.y + extent.z);
         if ((display_scene->render_flags & 0x4000) != 0) {
