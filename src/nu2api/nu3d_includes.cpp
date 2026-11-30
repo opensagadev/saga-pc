@@ -18632,33 +18632,34 @@ extern "C" i32 NuSpecialClipTestShadowLights(NUVEC *minimum, NUVEC *maximum, i32
     if (PCSpecialShadowClipResultsPresent) {
         for (i32 light = 0; light != PCSpecialActiveShadowLights; ++light) {
             if (static_cast<i32>(PCSpecialShadowClipResults[light]) > 0) {
-                return 1;
+                any = 1;
+                break;
             }
         }
-        return 0;
-    }
-    for (i32 light = 0; light != PCSpecialActiveShadowLights; ++light) {
-        VuVec min_copy;
-        VuVec max_copy;
-        min_copy.xyz = *minimum;
-        max_copy.xyz = *maximum;
-        NUVEC4 min_box;
-        __declspec(align(16)) NUVEC4 max_box;
-        max_box.x = max_copy.x;
-        max_box.y = max_copy.y;
-        max_box.z = max_copy.z;
-        max_box.w = max_copy.w;
-        min_box.x = min_copy.x;
-        min_box.y = min_copy.y;
-        min_box.z = min_copy.z;
-        min_box.w = min_copy.w;
-        i32 result = reinterpret_cast<PCFrustumClipSet *>(PCSpecialShadowLights[light])->TestBoxes(&min_box.xyz, &max_box.xyz);
-        PCSpecialShadowClipResults[light] = static_cast<u32>(result);
-        if (result > 0) {
-            any = 1;
+    } else {
+        for (i32 light = 0; light != PCSpecialActiveShadowLights; ++light) {
+            VuVec min_copy;
+            VuVec max_copy;
+            min_copy.xyz = *minimum;
+            max_copy.xyz = *maximum;
+            NUVEC4 min_box;
+            __declspec(align(16)) NUVEC4 max_box;
+            max_box.x = max_copy.x;
+            max_box.y = max_copy.y;
+            max_box.z = max_copy.z;
+            max_box.w = max_copy.w;
+            min_box.x = min_copy.x;
+            min_box.y = min_copy.y;
+            min_box.z = min_copy.z;
+            min_box.w = min_copy.w;
+            i32 result = reinterpret_cast<PCFrustumClipSet *>(PCSpecialShadowLights[light])->TestBoxes(&min_box.xyz, &max_box.xyz);
+            PCSpecialShadowClipResults[light] = static_cast<u32>(result);
+            if (result > 0) {
+                any = 1;
+            }
         }
+        PCSpecialShadowClipResultsPresent = 1;
     }
-    PCSpecialShadowClipResultsPresent = 1;
     return any;
 }
 
