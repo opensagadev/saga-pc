@@ -815,14 +815,7 @@ extern "C" void NuSound3ShutdownStreams(void) {
 
 /* Uncalled: the sound master volume, 0 to 1, as the 1.15 fixed-point multiplier of every voice volume. */
 extern "C" void PCSoundSetMasterVolume(f32 volume) {
-    if (volume > 1.0f) {
-        volume = 1.0f;
-    }
-    if (volume < 0.0) {
-        volume = 0.0f;
-    } else if (volume > 1.0f) {
-        volume = 1.0f;
-    }
+    volume = MAX(0.0f, MIN(1.0f, volume));
     PCSoundVolumeMultiplier = volume * 16384.0;
 }
 
