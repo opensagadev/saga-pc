@@ -6668,24 +6668,23 @@ extern "C" {
 
     static i32 EduiProcessMenuInteract(eduimenu_s *menu, edui_interact_s *interact) {
         i32 result = 0;
-        if (interact->menu == menu) {
+        if (menu == interact->menu) {
             if (EduiInteractPressed(interact) && EduiInteractionContainsCursor(interact)) {
                 result = 1;
                 EduiInteractSelectItem(interact);
                 if (interact->needs_debounce != 0) {
-                    if ((interact->buttons & edui_cursor_buttons_db) == 0) {
-                        return result;
+                    if ((interact->buttons & edui_cursor_buttons_db) != 0) {
+                        if (interact->callback != NULL && interact->callback(interact)) {
+                            eduiInteractLocked = interact;
+                        }
                     }
-                } else {
-                    if ((interact->buttons & edui_cursor_buttons) == 0) {
-                        return result;
-                    }
+                } else if ((interact->buttons & edui_cursor_buttons) != 0) {
                     if (menu != active_menu) {
                         eduiSetActiveMenu(menu);
                     }
-                }
-                if (interact->callback != NULL && interact->callback(interact)) {
-                    eduiInteractLocked = interact;
+                    if (interact->callback != NULL && interact->callback(interact)) {
+                        eduiInteractLocked = interact;
+                    }
                 }
             }
         }
