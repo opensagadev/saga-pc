@@ -170,12 +170,12 @@ PC_DEVICE_BACKEND::PC_DEVICE_BACKEND() {
     memset(&identifier, 0, sizeof(identifier));
     memset(&caps, 0, sizeof(caps));
     memset(&parameters, 0, sizeof(parameters));
-    requested_viewport.x = requested_viewport.y = requested_viewport.width = requested_viewport.height = 0;
-    requested_viewport.min_z = requested_viewport.max_z = 0.0f;
-    desktop_mode.width = desktop_mode.height = desktop_mode.refresh_rate = 0;
-    desktop_mode.format = 0;
+    memset(&requested_viewport, 0, sizeof(requested_viewport));
+    memset(&desktop_mode, 0, sizeof(desktop_mode));
     parameters.windowed = requested_windowed;
-    quality[1] = quality[2] = quality[3] = quality[4] = -1;
+    for (i32 i = 1; i != 5; ++i) {
+        quality[i] = -1;
+    }
     quality[0] = 0;
     render_target_flags = 0;
     for (i32 i = 0; i != 4; ++i) {
