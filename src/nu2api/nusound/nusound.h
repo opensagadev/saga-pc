@@ -88,6 +88,29 @@ typedef struct SoundVoiceManagerPC { // size 0xda8
 #endif
 } SoundVoiceManagerPC;
 
+#ifdef __cplusplus
+// DirectSound's 3D listener interface as dsound.h declares it for C++; the listener settings are committed through it.
+typedef struct PC_SOUND_COMMIT {
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(REFIID, void **) = 0;                                 // 0x00
+    virtual ULONG STDMETHODCALLTYPE AddRef() = 0;                                                          // 0x04
+    virtual ULONG STDMETHODCALLTYPE Release() = 0;                                                         // 0x08
+    virtual HRESULT STDMETHODCALLTYPE GetAllParameters(void *) = 0;                                        // 0x0c
+    virtual HRESULT STDMETHODCALLTYPE GetDistanceFactor(float *) = 0;                                      // 0x10
+    virtual HRESULT STDMETHODCALLTYPE GetDopplerFactor(float *) = 0;                                       // 0x14
+    virtual HRESULT STDMETHODCALLTYPE GetOrientation(void *, void *) = 0;                                  // 0x18
+    virtual HRESULT STDMETHODCALLTYPE GetPosition(void *) = 0;                                             // 0x1c
+    virtual HRESULT STDMETHODCALLTYPE GetRolloffFactor(float *) = 0;                                       // 0x20
+    virtual HRESULT STDMETHODCALLTYPE GetVelocity(void *) = 0;                                             // 0x24
+    virtual HRESULT STDMETHODCALLTYPE SetAllParameters(const void *, DWORD) = 0;                           // 0x28
+    virtual HRESULT STDMETHODCALLTYPE SetDistanceFactor(float, DWORD) = 0;                                 // 0x2c
+    virtual HRESULT STDMETHODCALLTYPE SetDopplerFactor(float, DWORD) = 0;                                  // 0x30
+    virtual HRESULT STDMETHODCALLTYPE SetOrientation(float, float, float, float, float, float, DWORD) = 0; // 0x34
+    virtual HRESULT STDMETHODCALLTYPE SetPosition(float, float, float, DWORD) = 0;                         // 0x38
+    virtual HRESULT STDMETHODCALLTYPE SetRolloffFactor(float, DWORD) = 0;                                  // 0x3c
+    virtual HRESULT STDMETHODCALLTYPE SetVelocity(float, float, float, DWORD) = 0;                         // 0x40
+    virtual HRESULT STDMETHODCALLTYPE CommitDeferredSettings() = 0;                                        // 0x44
+} PC_SOUND_COMMIT;
+#else
 typedef struct PC_SOUND_COMMIT PC_SOUND_COMMIT;
 
 typedef struct PC_SOUND_COMMIT_METHODS {                                                                     // size 0x48
@@ -104,6 +127,7 @@ typedef struct PC_SOUND_COMMIT_METHODS {                                        
 struct PC_SOUND_COMMIT {
     const PC_SOUND_COMMIT_METHODS *vtable;
 };
+#endif
 
 struct nusound_filename_info_s;
 #ifdef __cplusplus

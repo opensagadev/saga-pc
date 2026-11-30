@@ -78,16 +78,15 @@ extern "C" void NuShaderObjectBaseUpdateWaterTable(NuShaderObject *shader, NUMTL
             NUVEC displacement;
             f64 phase = (NuRandFloatSeeded(&seed) * (f64)0.4f + (f64)0.8f) * PCShaderWaterTheta;
             displacement.x = NuRandFloatSeeded(&seed) * 6.283f + phase;
-            i32 angle = (i32)(displacement.x * 10430.3779296875);
-            displacement.x = amplitude * NuTrigTable[(angle >> 1) & 0x7fff] * PCShaderWaterAmplitudeScale;
+            displacement.x =
+                amplitude * NuTrigTable[((i32)(displacement.x * 10430.3779296875) >> 1) & 0x7fff] * PCShaderWaterAmplitudeScale;
             phase = (NuRandFloatSeeded(&seed) * (f64)0.8f + (f64)0.6f) * PCShaderWaterTheta;
             displacement.y = NuRandFloatSeeded(&seed) * 5.717f + phase;
-            angle = (i32)(displacement.y * -10430.3779296875);
-            displacement.y = amplitude * NuTrigTable[((0x4000 - angle) >> 1) & 0x7fff] * PCShaderWaterAmplitudeScale;
+            displacement.y =
+                amplitude * NuTrigTable[((0x4000 - (i32)(displacement.y * -10430.3779296875)) >> 1) & 0x7fff] * PCShaderWaterAmplitudeScale;
             phase = (NuRandFloatSeeded(&seed) * (f64)0.4f + (f64)0.7f) * PCShaderWaterTheta;
             displacement.z = NuRandFloatSeeded(&seed) * 6.283f + phase;
-            angle = (i32)(displacement.z * 10430.3779296875);
-            displacement.z = amplitude * NuTrigTable[(angle >> 1) & 0x7fff];
+            displacement.z = amplitude * NuTrigTable[((i32)(displacement.z * 10430.3779296875) >> 1) & 0x7fff];
             PCShaderWaterTable[i].w = displacement.x / PCShaderWaterAmplitudeScale;
             NuVecMtxTransformH(&PCShaderWaterTable[i].xyz, &displacement, &inverse);
         }

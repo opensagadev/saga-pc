@@ -429,9 +429,10 @@ void NuAllocFreeRecords(void) {
     }
 }
 
-/* The allocator's two reports. Its print is compiled out of the shipped build; what is left stores through a pointer to its own local,
- * which emits nothing but keeps every call. */
-void NuAllocBadPointer(const char *format, ...) {
+/* The allocator's two reports; the bad pointer report is called without its format. Their prints are compiled out
+ * of the shipped build; what is left stores through a pointer to its own local, which emits nothing but keeps every
+ * call. */
+void NuAllocBadPointer(const char *format) {
     i32 length;
     i32 *out = &length;
     *out = 0;
