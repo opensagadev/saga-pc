@@ -967,7 +967,6 @@ extern "C" {
     i32 edbriProc(f32 delta_time, struct FRAME_PAD *pad);
     extern f32 DebrisGlassU1;
     extern f32 DebrisGlassV1;
-    extern void *DebrisGlassCopyMaterial;
     void DebrisReleaseResources(void);
     void DebrisRestoreResources(void);
     void DebrisDrawGlass(void);

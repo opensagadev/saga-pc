@@ -1,0 +1,82 @@
+name: Matching report
+
+# Comments on each pull request with the matching changes in its committed matching.json, against the
+# one at its merge base with main. CI has no original executable, so the report compares the files the
+# contributor produced with tools/match.py --update rather than building anything.
+#
+# pull_request_target runs this file and tools/matching_diff.py as they are on the base branch, with a
+# token that may comment on pull requests from forks. Never check out or run code from the pull request
+# here: its matching.json is only read from Git as data.
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize]
+    paths:
+      - matching.json
+      - tools/matching_diff.py
+      - .github/workflows/matching-diff.yml
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: matching-report-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  report:
+    name: Compare matching
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out the trusted report script
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 1
+
+      - name: Read both matching reports
+        # The base is the merge base, so commits on main that the pull request does not have yet are
+        # not counted against it. Commits only are fetched; git show reads the two files on demand.
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          git fetch --no-tags --filter=blob:none --unshallow origin "$BASE_SHA" "pull/$PR_NUMBER/head"
+          merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+          echo "MERGE_BASE=$merge_base" >> "$GITHUB_ENV"
+          git show "$merge_base:matching.json" > "$RUNNER_TEMP/matching-base.json"
+          git show "$HEAD_SHA:matching.json" > "$RUNNER_TEMP/matching-head.json"
+
+      - name: Build the Markdown report
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 tools/matching_diff.py \
+            --old-label "${MERGE_BASE:0:7}" --new-label "${HEAD_SHA:0:7}" \
+            "$RUNNER_TEMP/matching-base.json" "$RUNNER_TEMP/matching-head.json" \
+            > "$RUNNER_TEMP/matching-report.md"
+          cat "$RUNNER_TEMP/matching-report.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Create or update the pull request comment
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        env:
+          REPORT_PATH: ${{ runner.temp }}/matching-report.md
+        with:
+          script: |
+            const fs = require("fs");
+            const marker = "<!-- saga-pc-matching-report -->";
+            const body = fs.readFileSync(process.env.REPORT_PATH, "utf8");
+            const {owner, repo} = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments,
+              {owner, repo, issue_number, per_page: 100});
+            const previous = comments.find((comment) =>
+              comment.user?.login === "github-actions[bot]" && comment.body?.includes(marker));
+            if (previous) {
+              await github.rest.issues.updateComment({owner, repo, comment_id: previous.id, body});
+            } else {
+              await github.rest.issues.createComment({owner, repo, issue_number, body});
+            }

@@ -12,7 +12,7 @@
   "naked": 0,
   "asm": 3,
   "volatile-local": 3,
-  "volatile-other": 58,
+  "volatile-other": 59,
   "register": 0,
   "fastcall": 2,
   "thiscall": 0,
