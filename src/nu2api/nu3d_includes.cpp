@@ -13355,40 +13355,41 @@ void NuRndrSphereMtx(NUMTX *matrix, i32 colour, i32 segments, NUMTL *material) {
 }
 
 void NuRndrBoundingBox(NUVEC *minimum, NUVEC *maximum, NUMTX *matrix, i32 colour) {
+    i32 packed = colour;
     NuPrim3DBegin(15, 5, NULL, matrix);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(minimum->x, minimum->y, minimum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(minimum->x, maximum->y, minimum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(maximum->x, maximum->y, minimum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(maximum->x, minimum->y, minimum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(minimum->x, minimum->y, minimum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(minimum->x, minimum->y, maximum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(minimum->x, maximum->y, maximum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(maximum->x, maximum->y, maximum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(maximum->x, minimum->y, maximum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(minimum->x, minimum->y, maximum->z);
     NuPrim3DEnd();
     NuPrim3DBegin(14, 5, NULL, matrix);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(minimum->x, maximum->y, minimum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(minimum->x, maximum->y, maximum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(maximum->x, maximum->y, minimum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(maximum->x, maximum->y, maximum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(maximum->x, minimum->y, minimum->z);
-    NuRndrPrimSetColourLocal(colour);
+    NuRndrPrimSetColourLocal(packed);
     NuRndrPrimPosition(maximum->x, minimum->y, maximum->z);
     NuPrim3DEnd();
 }
