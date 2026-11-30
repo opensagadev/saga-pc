@@ -11015,7 +11015,7 @@ extern "C" {
     void NuHtmlBitmap(char *filename, i32 width, i32 height, char *caption, char *source) {
         char tag[256];
         NuHtmlWrite("<P>");
-        if (height != 0 && width != 0) {
+        if (width != 0 && height != 0) {
             sprintf(tag, "<IMG ALIGN=\"left\" HEIGHT=\"%d\" WIDTH=\"%d\" SRC=\"%s\">", height, width, filename);
         } else {
             sprintf(tag, "<IMG ALIGN=\"left\" SRC=\"%s\">", filename);
