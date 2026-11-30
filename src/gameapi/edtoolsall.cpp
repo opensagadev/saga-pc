@@ -1135,21 +1135,21 @@ extern "C" {
 
     static void EduiDrawDisabledItem(eduiitem_s *item, i32 x, i32 y, i32 width, i32 height) {
         if (item->disabled) {
-            i32 left = x << 4;
-            i32 top = y << 3;
-            i32 span = width << 4;
-            i32 bottom = top + (height << 3);
+            x *= 16;
+            y *= 8;
+            width *= 16;
+            height *= 8;
             if (!edui_donotdraw) {
-                NuRndrLine2di(left, top, left + span / 4, bottom, item->colours[0], uimtls[ui_bgmtl]);
+                NuRndrLine2di(x, y, x + width / 4, y + height, item->colours[0], uimtls[ui_bgmtl]);
             }
             if (!edui_donotdraw) {
-                NuRndrLine2di(left + span / 4, top, left + span / 2, bottom, item->colours[0], uimtls[ui_bgmtl]);
+                NuRndrLine2di(x + width / 4, y, x + width / 2, y + height, item->colours[0], uimtls[ui_bgmtl]);
             }
             if (!edui_donotdraw) {
-                NuRndrLine2di(left + span / 2, top, left + span * 3 / 4, bottom, item->colours[0], uimtls[ui_bgmtl]);
+                NuRndrLine2di(x + width / 2, y, x + width * 3 / 4, y + height, item->colours[0], uimtls[ui_bgmtl]);
             }
             if (!edui_donotdraw) {
-                NuRndrLine2di(left + span * 3 / 4, top, left + span, bottom, item->colours[0], uimtls[ui_bgmtl]);
+                NuRndrLine2di(x + width * 3 / 4, y, x + width, y + height, item->colours[0], uimtls[ui_bgmtl]);
             }
         }
     }
