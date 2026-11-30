@@ -1209,7 +1209,6 @@ extern "C" {
         GIZTURRET_s *turret;
         GAMEANIMOBJ *animation;
         BOLTTYPE *type;
-        GAMEOBJECT *owner;
         i32 count;
         i32 index;
         i32 damage;
@@ -1228,16 +1227,15 @@ extern "C" {
                 while (animation != NULL) {
                     if (animation->turret_data->platform_id == bolt->hit_platform) {
                         type = BoltType_FindByID(bolt->type_id, world);
-                        owner = bolt->owner;
-                        if (owner != NULL && (turret->behavior_flags & TURRET_RIDER_BOLTS_ONLY) != 0 && owner->player.rider == NULL) {
+                        if (bolt->owner != NULL && (turret->behavior_flags & TURRET_RIDER_BOLTS_ONLY) != 0 && bolt->owner->player.rider == NULL) {
                             damage = 0;
-                        } else if (owner != NULL && (turret->behavior_flags & TURRET_PLAYER_BOLTS_ONLY) != 0 &&
-                                   (owner->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
+                        } else if (bolt->owner != NULL && (turret->behavior_flags & TURRET_PLAYER_BOLTS_ONLY) != 0 &&
+                                   (bolt->owner->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
                             damage = 0;
                         } else {
                             damage = type->damage;
                         }
-                        player = owner != NULL ? owner->player_index : -1;
+                        player = bolt->owner != NULL ? bolt->owner->player_index : -1;
                         GizTurrets_Hit(world, turret, &bolt->position, player, damage);
                         return 1;
                     }
