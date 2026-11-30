@@ -2676,14 +2676,13 @@ extern "C" f32 Condition_AreaComplete(AISYS *system, AISCRIPTPROCESS *process, A
 
 extern "C" f32 Condition_ShouldAttackOpponent(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
     GAMEOBJECT *object;
-    APIOBJECT *opponent;
     if (packet == NULL || packet->owner == NULL || packet->owner->objptr == NULL) {
         return 0.0f;
     }
     object = packet->owner->objptr;
-    opponent = object->ai_packet.opponent;
-    if (opponent != NULL && opponent->owner != NULL && (object->ai_packet.flags & AIPACKET_OPPONENT_IS_A_THREAT) != 0 &&
-        object->ai_packet.opponent_metric < 1.0f && (opponent->owner->id == (u16)id_BAT || opponent->owner->id == (u16)id_SNAKE)) {
+    if (object->ai_packet.opponent != NULL && object->ai_packet.opponent->owner != NULL &&
+        (object->ai_packet.flags & AIPACKET_OPPONENT_IS_A_THREAT) != 0 && object->ai_packet.opponent_metric < 1.0f &&
+        (object->ai_packet.opponent->owner->id == (u16)id_BAT || object->ai_packet.opponent->owner->id == (u16)id_SNAKE)) {
         return 1.0f;
     }
     return 0.0f;
