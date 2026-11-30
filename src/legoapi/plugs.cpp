@@ -50,17 +50,17 @@ typedef struct plug_progress_s { // size 0xc
 
 static void *Plugs_ReserveBufferSpace(void *world_ptr) {
     WORLDINFO *world = (WORLDINFO *)world_ptr;
-    CARRY_PLUG *plugs;
     world->plug_sys = NULL;
     if (world->current_level->max_plugs > 0) {
+        CARRY_PLUG_SYS sys;
+        memset(&sys, 0, sizeof(sys));
         world->giz_buffer.addr = (world->giz_buffer.addr + 3) & ~3u;
-        plugs = (CARRY_PLUG *)world->giz_buffer.addr;
+        sys.plugs = (CARRY_PLUG *)world->giz_buffer.addr;
         world->giz_buffer.addr += world->current_level->max_plugs * sizeof(CARRY_PLUG);
         world->giz_buffer.addr = (world->giz_buffer.addr + 3) & ~3u;
         world->plug_sys = (CARRY_PLUG_SYS *)world->giz_buffer.addr;
         world->giz_buffer.addr += sizeof(CARRY_PLUG_SYS);
-        world->plug_sys->plugs = plugs;
-        world->plug_sys->count = 0;
+        *world->plug_sys = sys;
     }
     return world->plug_sys;
 }
