@@ -758,12 +758,11 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
                 CoinTotalScale = 1.5f;
                 return -1;
             }
-            if (AddToCollection(id) != 0) {
-                AddToCompletionPoints(POINTS_PER_CHARACTER);
-            buy:
-                BuyShopItem(items, index, 1);
+            if (AddToCollection(id) == 0) {
+                return 1;
             }
-            return 1;
+            AddToCompletionPoints(POINTS_PER_CHARACTER);
+            break;
         case SHOP_SHELF_HINTS:
             id = items[index].item_id;
             if (items[index].unlocked == 1 || items[index].price == 0) {
@@ -778,7 +777,7 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
             if (hint != NULL) {
                 hint->flags |= 2;
             }
-            goto buy;
+            break;
         case SHOP_SHELF_EXTRAS:
             id = items[index].item_id;
             if (items[index].unlocked == 1 || (save->extra_purchased_bits[id / 32] & (1u << (id & 31))) != 0) {
@@ -795,7 +794,7 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
             }
             save->extra_purchased_bits[id / 32] |= 1u << (id & 31);
             AddToCompletionPoints(POINTS_PER_CHEAT);
-            goto buy;
+            break;
         case SHOP_SHELF_GOLD_BRICKS:
             if (items[index].unlocked == 1 || items[index].price == 0) {
                 return 0;
@@ -811,7 +810,7 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
             }
             AddToCompletionPoints(POINTS_PER_GOLDBRICK);
             AddToGoldBricks();
-            goto buy;
+            break;
         case SHOP_SHELF_CUTSCENES:
             if (CutScenePlayer_CanStart(index) == 0) {
                 PlaySfx("MenuNoEntry", NULL);
@@ -849,6 +848,8 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
         default:
             return -1;
     }
+    BuyShopItem(items, index, 1);
+    return 1;
 }
 
 /* Right moves IDs toward index zero, interpolates slots 1..6 toward their

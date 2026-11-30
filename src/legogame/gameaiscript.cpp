@@ -6237,31 +6237,29 @@ i32 Action_UseCurrentSpeed(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *
     index = 0;
     if (packet != NULL && packet->owner != NULL && ((APIOBJECT *)packet->owner)->owner != NULL) {
         object = ((APIOBJECT *)packet->owner)->owner;
-        if (!first_time) {
-            return 1;
-        }
-        object->flags_ef4 |= APIOBJECT_USE_CURRENT_SPEED;
-        object->movement_speed_scale = 1.0f;
-        for (; index < num_params; index++) {
-            if (NuStrICmp(params[index], "FALSE") == 0) {
-                object->flags_ef4 &= ~APIOBJECT_USE_CURRENT_SPEED;
-            } else if ((value = NuStrIStr(params[index], "multiplier")) != NULL) {
-                object->movement_speed_scale = AIParamToFloat(processor, value + 11);
-            } else if (NuStrICmp(params[index], "snaptospeed") == 0) {
-                snap = 1;
+        if (first_time) {
+            object->flags_ef4 |= APIOBJECT_USE_CURRENT_SPEED;
+            object->movement_speed_scale = 1.0f;
+            for (; index < num_params; index++) {
+                if (NuStrICmp(params[index], "FALSE") == 0) {
+                    object->flags_ef4 &= ~APIOBJECT_USE_CURRENT_SPEED;
+                } else if ((value = NuStrIStr(params[index], "multiplier")) != NULL) {
+                    object->movement_speed_scale = AIParamToFloat(processor, value + 11);
+                } else if (NuStrICmp(params[index], "snaptospeed") == 0) {
+                    snap = 1;
+                }
             }
-        }
-        if ((object->flags_ef4 & APIOBJECT_USE_CURRENT_SPEED) != 0 && (object->portal_flags & APIOBJECT_UPDATE_SOCK_POS) == 0) {
-            object->portal_flags |= APIOBJECT_UPDATE_SOCK_POS;
-            if (!snap) {
-                return 1;
+            if ((object->flags_ef4 & APIOBJECT_USE_CURRENT_SPEED) != 0 && (object->portal_flags & APIOBJECT_UPDATE_SOCK_POS) == 0) {
+                object->portal_flags |= APIOBJECT_UPDATE_SOCK_POS;
+                if (snap) {
+                    ComplexSockPosition(WORLD->sock_sys, &object->position, object->sock_position.sock_index, object->sock_position.segment,
+                                        &object->sock_position);
+                    ComplexSockAngles(&object->player.sock_angles);
+                }
             }
-            ComplexSockPosition(WORLD->sock_sys, &object->position, object->sock_position.sock_index, object->sock_position.segment,
-                                &object->sock_position);
-            ComplexSockAngles(&object->player.sock_angles);
-        }
-        if (snap) {
-            CurrentStart(object, 1, 1);
+            if (snap) {
+                CurrentStart(object, 1, 1);
+            }
         }
     }
     return 1;

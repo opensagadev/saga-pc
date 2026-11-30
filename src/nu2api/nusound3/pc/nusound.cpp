@@ -436,10 +436,7 @@ i32 SoundVoiceManagerPC::AllocateVoice(i32 sample_id, i32 bank) {
     if (SoundVoiceEnabledGate == 0) {
         return -1;
     }
-    if (samples == NULL) {
-        return -1;
-    }
-    if (samples[sample_id].valid_byte == 0) {
+    if (!IsSampleValid(sample_id)) {
         return -1;
     }
 
@@ -722,7 +719,7 @@ extern "C" {
                         break;
                     }
                     requested = (((u16 *)PCSoundMixDestination)[i / 16] & (1 << (i & 15))) != 0;
-                    loaded = SoundVoiceManager.samples != NULL ? SoundVoiceManager.samples[i].valid_byte : 0;
+                    loaded = SoundVoiceManager.IsSampleValid(i);
                     if (requested == loaded) {
                         continue;
                     }
@@ -815,14 +812,7 @@ extern "C" void NuSound3ShutdownStreams(void) {
 
 /* Uncalled: the sound master volume, 0 to 1, as the 1.15 fixed-point multiplier of every voice volume. */
 extern "C" void PCSoundSetMasterVolume(f32 volume) {
-    if (volume > 1.0f) {
-        volume = 1.0f;
-    }
-    if (volume < 0.0) {
-        volume = 0.0f;
-    } else if (volume > 1.0f) {
-        volume = 1.0f;
-    }
+    volume = MAX(0.0f, MIN(1.0f, volume));
     PCSoundVolumeMultiplier = volume * 16384.0;
 }
 
@@ -883,10 +873,7 @@ extern "C" void PCSoundPlayPositioned(NUVEC *position, i32 sample_id, i32 volume
     i32 table_index;
     i32 voice_id;
 
-    if (SoundVoiceManager.samples == NULL) {
-        return;
-    }
-    if (SoundVoiceManager.samples[sample_id].valid_byte == 0) {
+    if (!SoundVoiceManager.IsSampleValid(sample_id)) {
         return;
     }
     if (position >= &nusound_special_positions[1] && position <= &nusound_special_positions[4] &&
@@ -932,10 +919,7 @@ extern "C" void PCSoundPlayPositionedLoop(NUVEC *position, i32 sample_id, i32 vo
     bool reused;
     SoundVoiceSlotPC *slot;
 
-    if (SoundVoiceManager.samples == NULL) {
-        return;
-    }
-    if (SoundVoiceManager.samples[sample_id].valid_byte == 0) {
+    if (!SoundVoiceManager.IsSampleValid(sample_id)) {
         return;
     }
     if (position >= &nusound_special_positions[1] && position <= &nusound_special_positions[4] &&
