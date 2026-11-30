@@ -5499,9 +5499,9 @@ extern "C" {
         return -1;
     }
 
-    void edbitsVector2YZRot(i16 *rotation_y, i16 *rotation_z, f32 x, f32 y, f32 z) {
-        *rotation_y = -NuAtan2DA(z, x);
-        *rotation_z = NuAtan2DA(y, NuFsqrt(x * x + z * z));
+    void edbitsVector2YZRot(i16 *rotation_y, i16 *rotation_z, NUVEC vector) {
+        *rotation_y = -NuAtan2DA(vector.z, vector.x);
+        *rotation_z = NuAtan2DA(vector.y, NuFsqrt(vector.x * vector.x + vector.z * vector.z));
     }
 
     i32 edbits_numsounds = 0;
