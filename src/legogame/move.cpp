@@ -1010,7 +1010,7 @@ void AveragePlayerCurrentSpeedMul(void) {
 extern "C" f32 ForceAlongSock(GAMEOBJECT *object) {
     NUVEC force;
     f32 speed = 0.0f;
-    if (object->sock_index != 0xff && CurrentSpeed != 0.0f) {
+    if (object->sock_index != -1 && CurrentSpeed != 0.0f) {
         speed = CurrentSpeed * avg_currentspeed_mul;
         speed = (f32)((1.0 + object->player.current_speed_bias) * speed);
         force.x = force.y = 0.0f;
@@ -1099,7 +1099,7 @@ i32 MovePlayer_GUNSHIPIN(GAMEOBJECT *object) {
         return 0;
     }
     if (BONUS_GUNSHIPA_LDATA == NULL || world->current_level != BONUS_GUNSHIPA_LDATA || world->sock_sys == NULL ||
-        object->sock_index == 0xff) {
+        object->sock_index == -1) {
         return 0;
     }
     object->movement_mode = 3;
@@ -1355,7 +1355,7 @@ i32 MovePlayer_POD(GAMEOBJECT *object) {
         return 1;
     }
     if (WORLD->current_level == PODRACEB_LDATA && podrace_section != 1 && (FadeSys.fade != 0.0f || MiniCutCam != 0) &&
-        object->sock_index != 0xff && object->sock_position.distance < 20.0f) {
+        object->sock_index != -1 && object->sock_position.distance < 20.0f) {
         input = -0.625f;
     }
     index = object->player_index;
@@ -1365,7 +1365,7 @@ i32 MovePlayer_POD(GAMEOBJECT *object) {
         pod_roll[index] = SeekValF(pod_roll[index], pod_roll_target[index], 8.0f);
     }
     object->movement_mode = 2;
-    if (object->sock_index != 0xff) {
+    if (object->sock_index != -1) {
         heading = object->player.sock_body_heading;
     }
     if (object->floor_height != 2000000.0f) {
@@ -1389,7 +1389,7 @@ i32 MovePlayer_POD(GAMEOBJECT *object) {
         MoveInactiveVehicle(object, 1, NULL);
     } else {
         object->target_velocity.x = object->target_velocity.y = object->target_velocity.z = 0.0f;
-        if (object->sock_index != 0xff) {
+        if (object->sock_index != -1) {
             if (index < 2) {
                 object->target_velocity.x = object->character_data->game_character->run_speed * pod_roll[index];
             } else {
@@ -1401,7 +1401,7 @@ i32 MovePlayer_POD(GAMEOBJECT *object) {
         if (object->target_velocity.x != 0.0f || object->target_velocity.y != 0.0f || object->target_velocity.z != 0.0f) {
             NuVecRotateY(&object->target_velocity, &object->target_velocity, heading);
         }
-        if (object->sock_index != 0xff) {
+        if (object->sock_index != -1) {
             ForceAlongSock(object);
         }
         seek_rate = object->character_data->game_character->velocity_seek_rate;
@@ -7973,7 +7973,7 @@ void CatchUpCode(GAMEOBJECT *object, f32 divisor, f32 maximum, i32 mode) {
     if (object->player_index == -1) {
         return;
     }
-    socket_index = (i8)object->sock_index;
+    socket_index = object->sock_index;
     object->player.current_speed_bias = 0.0f;
     if (socket_index == -1 || WORLD->sock_sys == NULL) {
         return;
@@ -7991,7 +7991,7 @@ void CatchUpCode(GAMEOBJECT *object, f32 divisor, f32 maximum, i32 mode) {
     }
     if (other != NULL &&
         ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 || (other->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) &&
-        (i8)other->sock_index == socket_index && (mode == 0 || (other->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0)) {
+        other->sock_index == socket_index && (mode == 0 || (other->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0)) {
         distance = object->sock_position.normalized_distance - other->sock_position.normalized_distance;
         if (looping) {
             if (distance >= 0.5f) {

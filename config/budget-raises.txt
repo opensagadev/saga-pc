@@ -413,3 +413,4 @@ config/oddscan-budget.json magic-state 4312 GizmoBlowUp_AddEffects: retail's byt
 config/castscan-budget.json field-address 106 PCGraphicsSetTextureFilter: the sampler filter pair view of the texture flags stays local to the setter; declared as a header view it cost BoulderSpawn its exact match
 config/castscan-budget.json record-pun 358 AI group members are stored as untyped object pointers; retail reads the member at each use (Condition_ShouldAttackOpponent and siblings exact), so the cast repeats where a pointer local held it once
 config/castscan-budget.json signedness 1815 ImplodeReadLiteralLengthsPrivate: retail compares the int counter signed against the table size (exact)
+config/castscan-budget.json truncation 2182 NuFileRead: the chunk length is a minimum written as one conditional with the pointer difference on both sides (exact), which repeats its int cast
