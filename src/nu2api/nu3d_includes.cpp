@@ -8219,8 +8219,9 @@ TEXTURE_ANIM_PROGRAM *NuTexAnimProgRead(VARIPTR *buffer, char *path) {
     if (file != 0) {
         u32 size = NuFileOpenSize(file);
         if (buffer != NULL) {
-            program = (TEXTURE_ANIM_PROGRAM *)((buffer->addr + 3) & ~3u);
-            buffer->addr = (u32)program + size;
+            buffer->addr = (buffer->addr + 3) & ~3u;
+            program = (TEXTURE_ANIM_PROGRAM *)buffer->void_ptr;
+            buffer->addr += size;
         } else {
             program = (TEXTURE_ANIM_PROGRAM *)NuAlloc(size, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\nutexanm.c", 444);
         }
