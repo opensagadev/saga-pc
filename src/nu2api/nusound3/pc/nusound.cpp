@@ -436,10 +436,7 @@ i32 SoundVoiceManagerPC::AllocateVoice(i32 sample_id, i32 bank) {
     if (SoundVoiceEnabledGate == 0) {
         return -1;
     }
-    if (samples == NULL) {
-        return -1;
-    }
-    if (samples[sample_id].valid_byte == 0) {
+    if (!IsSampleValid(sample_id)) {
         return -1;
     }
 
