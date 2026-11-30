@@ -20675,8 +20675,8 @@ extern "C" {
         return scaled;
     }
 
-    i32 AddScaledVariableShotDebrisEffect1(i32 effect, NUVEC *position, i32 count, f32 time, i16 z_rotation,
-                                                                i16 y_rotation, NUMTX *orientation, f32 scale) {
+    i32 AddScaledVariableShotDebrisEffect1(i32 effect, NUVEC *position, i32 count, f32 time, i16 z_rotation, i16 y_rotation,
+                                           NUMTX *orientation, f32 scale) {
         i32 scaled = CreateScaledEffect(effect, scale);
         if (scaled != -1) {
             AddVariableShotDebrisEffectTimed1(scaled, position, count, time, z_rotation, y_rotation, orientation);

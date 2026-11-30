@@ -1219,8 +1219,7 @@ extern "C" {
             turret = system->turrets;
             for (index = 0; index < count; ++index, ++turret) {
                 if (!turret->visible || !turret->active ||
-                    (turret->flags & (TURRET_FLAG_AIM_AT_FIXED_ANGLES | TURRET_FLAG_UPDATE_DISABLED)) != 0 ||
-                    !turret->has_platform) {
+                    (turret->flags & (TURRET_FLAG_AIM_AT_FIXED_ANGLES | TURRET_FLAG_UPDATE_DISABLED)) != 0 || !turret->has_platform) {
                     continue;
                 }
                 animation = turret->anim_set->objects;

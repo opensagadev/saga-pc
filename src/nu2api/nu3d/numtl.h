@@ -146,7 +146,7 @@ typedef union numtlattrib_u { // size 0x4
 
 /* The font print stream a material carries; copied as a whole. */
 typedef struct nuqfntstream_s { // size 0x24
-    u32 words[9];
+    u32 words[9];               // 0x00
 } NUQFNTSTREAM;
 
 typedef struct numtl_s { // size 0x2c4
