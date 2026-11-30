@@ -16343,7 +16343,8 @@ eduimenu_s *antinodeEditor_MainMenu(void) {
         eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, (i32)(aieditorsettings.display_options << 27) >> 31, 3,
                                                    AiEditorDisplayBit4, "Snap Height"));
         if (aieditor->selected_antinode != NULL) {
-            eduiMenuAddItem(menu, eduiItemToggleCreate(0x80, &AiEditorSaveMessageColours, aieditor->selected_antinode->game_flags >> 7, 4,
+            EDANTINODE_s *antinode = aieditor->selected_antinode;
+            eduiMenuAddItem(menu, eduiItemToggleCreate(0x80, &AiEditorSaveMessageColours, antinode->game_flags >> 7, 4,
                                                        AiEditorAntinodeGameFlags, "Never On A Platform"));
             eduiMenuAddItem(menu, eduiItemToggleCreate(2, &AiEditorSaveMessageColours, (aieditor->selected_antinode->game_flags >> 1) & 1,
                                                        5, AiEditorAntinodeGameFlags, "Disbale direction memory"));
@@ -16561,6 +16562,7 @@ nearest:
 eduimenu_s *creatureEditorOptionsMenu(void) {
     eduimenu_s *menu;
     i32 group;
+    i32 flags;
     menu = eduiMenuCreate(200, 70, 240, 330, ed_fnt, AiEditorMessageCloseMenu, "Options");
     group = 1;
     if (menu != NULL) {
@@ -16586,8 +16588,9 @@ eduimenu_s *creatureEditorOptionsMenu(void) {
             eduiMenuAddItem(menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, creatureEditor_cbRespawnMenu, "Respawn Values"));
             eduiMenuAddItem(menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, creatureEditor_cbGroupMenu, "Group Values"));
             eduiMenuAddItem(menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, creatureEditor_cbVisionMenu, "Vision"));
-            eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditor->selected_creature->flags & 1, 1,
-                                                       creatureEditor_cbFlagsToggle, "Ignore Wall Splines"));
+            flags = aieditor->selected_creature->flags;
+            eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, flags & 1, 1, creatureEditor_cbFlagsToggle,
+                                                       "Ignore Wall Splines"));
             group = 2;
         }
         eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, (i32)(aieditorsettings.display_options << 25) >> 31,

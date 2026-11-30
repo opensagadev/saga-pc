@@ -9913,7 +9913,7 @@ extern "C" {
         PcSecondaryFramebuffer = PCGraphicsCreateFramebuffer();
         PCGraphicsAttachFramebuffer(PcSecondaryFramebuffer, 0, PCDeviceBackend.textures[0], 0);
         PcSecondaryFramebuffer->clear_colour[0] = 0;
-        PcBootDefaultFramebuffer = PcBootSecondaryFramebuffer = NULL;
+        memset(&PcBootFramebuffers, 0, sizeof(PcBootFramebuffers));
         PcBootDefaultFramebuffer = PcDefaultFramebuffer;
         PcBootSecondaryFramebuffer = PcSecondaryFramebuffer;
         PCGraphicsBindFramebuffer(PcDefaultFramebuffer);
