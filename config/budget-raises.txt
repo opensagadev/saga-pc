@@ -410,5 +410,4 @@ config/declscan-budget.json C 462 nu3d_includes is one retail unity now: the nur
 config/oddscan-budget.json volatile-other 53 SoundQueue stream_state, requested_volume and applied_volume are written by the stream worker thread; retail reads them at every use (I66)
 config/oddscan-budget.json volatile-other 58 bgproc: the request block and the freeze flags are shared with the background worker thread; retail reads them through a register at every use and reloads the block pointer after each (bgProcWorker exact)
 config/oddscan-budget.json magic-state 4312 GizmoBlowUp_AddEffects: retail's byte test needs the explosion flags chosen by if/else, which puts the two values on two lines
-config/castscan-budget.json codegen-steering 54 ForcePushCode: the two rumble strengths are float casts of a float expression; without them the function's x87 code changes (96.74 to 96.55 %)
 config/castscan-budget.json field-address 106 PCGraphicsSetTextureFilter: the sampler filter pair view of the texture flags stays local to the setter; declared as a header view it cost BoulderSpawn its exact match

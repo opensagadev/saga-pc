@@ -51,5 +51,3 @@ src/gameapi/gameliball.cpp,NewScanHandelFull,(f32)(scan->max_y + 0.05f),1,float 
 src/gameapi/gameliball.cpp,NewScanHandelFull,(f32)(scan->min_z - 0.05f),1,float cast of a float expression: without it the function's x87 code changes (score drops)
 src/gameapi/gameliball.cpp,NewScanHandelFull,(f32)(scan->max_z + 0.05f),1,float cast of a float expression: without it the function's x87 code changes (score drops)
 src/legoapi/control_setup.cpp,PC_CONTROL_SCREEN::DrawBarMeter,(f32)(height - base),1,float cast of a float difference: without it the bar meter drops from 99.94 % to 98.99 %
-src/legogame/move.cpp,ForcePushCode,(f32)(qrand() * (1.0f / 65535.0f) * 0.4f),1,float cast of a float expression: without it the function's x87 code changes (score drops)
-src/legogame/move.cpp,ForcePushCode,(f32)(qrand() * (1.0f / 65535.0f) * 0.4f),2,float cast of a float expression: without it the function's x87 code changes (score drops)

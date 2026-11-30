@@ -4724,7 +4724,7 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
             f32 duration;
             i32 throw_target;
             i32 complete;
-            NewRumble(target->player.pad->bound_pad, (f32)(qrand() * (1.0f / 65535.0f) * 0.4f), 0);
+            NewRumble(target->player.pad->bound_pad, (f32)((f64)qrand() * PlayerRandomScale * (f64)0.4f), 0);
             if ((object->player.flags_e20 & APIOBJECT_FORCE_LIGHTNING) != 0) {
                 DrawLightningBolts(object, target, 1);
             }
@@ -4736,7 +4736,7 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
                 CurrentAnim(&target->anim_packet) == target->player.context_animation) {
                 object->player.context_timer = FRAMETIME + object->player.context_timer;
             }
-            NewRumble(object->player.pad->bound_pad, (f32)(qrand() * (1.0f / 65535.0f) * 0.4f), 0);
+            NewRumble(object->player.pad->bound_pad, (f32)((f64)qrand() * PlayerRandomScale * (f64)0.4f), 0);
             if ((object->player.flags_e20 & APIOBJECT_FORCE_TAKE_OVER) != 0) {
                 duration = ForcePushMindTrickDuration;
             } else if ((object->player.flags_e20 & APIOBJECT_FORCE_CHOKE) != 0 ||
