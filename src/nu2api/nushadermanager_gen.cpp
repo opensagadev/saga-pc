@@ -136,20 +136,21 @@ template <> NuShaderObject *ShaderManagerTemplate<NuShaderObject>::AllocateSlot(
     i32 i;
     for (i = last_allocated + 1; i < 400; ++i) {
         if (slots[i].ref_count <= 0) {
-            goto found;
+            last_allocated = i;
+            PCShaderNativeUnInit(&slots[i]);
+            *index = i;
+            return &slots[i];
         }
     }
     for (i = 0; i < last_allocated; ++i) {
         if (slots[i].ref_count <= 0) {
-            goto found;
+            last_allocated = i;
+            PCShaderNativeUnInit(&slots[i]);
+            *index = i;
+            return &slots[i];
         }
     }
     return NULL;
-found:
-    last_allocated = i;
-    PCShaderNativeUnInit(&slots[i]);
-    *index = i;
-    return &slots[i];
 }
 
 extern "C" void NuShaderManagerDestroy(void) {

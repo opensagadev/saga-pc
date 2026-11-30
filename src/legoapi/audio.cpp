@@ -43,7 +43,7 @@ extern "C" {
         return 0;
     }
 
-    GAMEAUDIO *GameAudio = &GameAudioStorage;
+    static GAMEAUDIO *GameAudio = &GameAudioStorage;
 
     void GameAudio_Reset(void) {
         i32 i;
@@ -211,7 +211,7 @@ extern "C" {
             object->player.character_context == CHARACTER_CONTEXT_NONE) {
             if (sound != TerrainLastChatterSfx || !(interval > 0.0f)) {
                 PlaySfxById(sound, &object->collision_position);
-                TerrainChatterWait = (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) * 2.0 + 3.0);
+                TerrainChatterWait = (f32)(qrand() * (f64)(1.0f / 65535.0f) * 2.0 + 3.0);
                 TerrainLastChatterSfx = sound;
             } else {
                 TerrainChatterWait = interval;
@@ -223,7 +223,7 @@ extern "C" {
     void LevChatterSfx(char *name, NUVEC *position) {
         if (TerrainChatterWait <= 0.0f && qrand() < 0x400) {
             PlaySfx(name, position);
-            TerrainChatterWait = (f32)((f64)qrand() * PlayerRandomScale * 2.0 + NuTimeBarColumnStep);
+            TerrainChatterWait = (f32)(qrand() * (1.0f / 65535.0f) * 2.0 + NuTimeBarColumnStep);
         }
     }
 
@@ -252,8 +252,7 @@ extern "C" {
         if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
             volume = (f32)((f64)volume * (f64).6f);
         }
-        pitch = (f32)((f64)object->player.engine_level * (f64).4f + (f64).6f);
-        pitch += (f32)(((f64)object->object_id / 63.0) * (f64).05f - (f64).025f);
+        pitch = (f32)((f64)object->player.engine_level * (f64).4f + (f64).6f) + (((f64)object->object_id / 63.0) * (f64).05f - (f64).025f);
         pitch = (f32)(((f64)qrand() * (f64)1.5259022e-5f * (f64).03f + (f64).985f) * (f64)pitch);
         PlaySfxByIdAndSetVolumeAndPitch(sfx_id, &object->collision_position, volume, pitch);
     }
@@ -552,7 +551,7 @@ extern "C" {
 extern "C" {
     i32 MusicPlrsUnderAttack = 0;
     i32 PlayersUnderAttack = 0;
-    PC_MUSIC_ACTION_PAIR *ActionPairTab = 0;
+    static PC_MUSIC_ACTION_PAIR *ActionPairTab = 0;
     f32 MusicSwapDelay = 0;
     i32 MusicPlrsHoldAttack = 0;
     GAMEAUDIO GameAudioStorage = {0};

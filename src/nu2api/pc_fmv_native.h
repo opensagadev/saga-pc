@@ -142,7 +142,7 @@ extern "C" {
     void FmvRestoreImage(PC_FMV_MOVIE *);
     void FmvRelease(void);
     void FmvRestore(void);
-    void FmvOptionError(i32, const char *, i32);
+    void FmvOptionError(i32 count, ...);
     void FmvPlatformUpdate(void);
     void FmvPlatformFinish(void);
     i32 FmvStart(const char *, f32, i32);

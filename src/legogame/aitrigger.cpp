@@ -226,8 +226,7 @@ void AITriggerSetSysProcess(AITRIGGERSETSYS_s *system) {
         if ((set->flags_word & 1) == 0) {
             continue;
         }
-        complete = 0;
-        has_assignments = 0;
+        complete = has_assignments = 0;
         if (set->flowbox != NULL && (set->flowbox->state_flags_low & 2) != 0) {
             complete = 1;
         }

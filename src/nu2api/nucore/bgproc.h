@@ -19,15 +19,15 @@ typedef struct bgvar_s { // size 0x8
     } value; // 0x4
 } BGVAR;
 
-struct bgprocinfo_s {      // size 0x118
-    bgprocdofn *do_fn;     // 0x000
-    bgprocdofn *ack_fn;    // 0x004
-    i32 work_started : 1;  // 0x008:0
-    i32 work_finished : 1; // 0x008:1
-    i32 padding;           // 0x00c
-    u8 data[0x100];        // 0x010
-    BGVAR *vars;           // 0x110
-    i32 var_count;         // 0x114
+struct bgprocinfo_s {               // size 0x118
+    bgprocdofn *volatile do_fn;     // 0x000
+    bgprocdofn *volatile ack_fn;    // 0x004
+    volatile i32 work_started : 1;  // 0x008:0
+    volatile i32 work_finished : 1; // 0x008:1
+    i32 padding;                    // 0x00c
+    u8 data[0x100];                 // 0x010
+    BGVAR *vars;                    // 0x110
+    i32 var_count;                  // 0x114
 };
 
 #ifdef __cplusplus
@@ -37,8 +37,8 @@ extern "C" {
     void PcDebugPrintLock(void);
     void PcDebugPrintUnlock(void);
     extern const char GetSfxSwPPadName[7];
-    extern i32 bgproc_frozen;
-    extern i32 bgproc_freeze;
+    extern volatile i32 bgproc_frozen;
+    extern volatile i32 bgproc_freeze;
     extern const char bgproc_resume_event_name[9];
     extern const char bgproc_work_event_name[11];
     void bgProcInit(void);

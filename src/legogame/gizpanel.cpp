@@ -223,14 +223,18 @@ void GizPanel_GetAbsTargetPos(void *context, NUVEC *target, i32 player_position)
     if (panel == NULL || target == NULL) {
         return;
     }
-    if (player_position != 0 && panel->model_variant == PANEL_VARIANT_ASTROMECH) {
-        offset.x = -0.04f;
-        offset.y = panel->target_offset.y;
-        offset.z = -0.3f;
-    } else if (player_position != 0 && panel->model_variant == PANEL_VARIANT_PROTOCOL_DROID) {
-        offset.x = 0.035f;
-        offset.y = panel->target_offset.y;
-        offset.z = -0.25f;
+    if (player_position != 0) {
+        if (panel->model_variant == PANEL_VARIANT_ASTROMECH) {
+            offset.x = -0.04f;
+            offset.y = panel->target_offset.y;
+            offset.z = -0.3f;
+        } else if (panel->model_variant == PANEL_VARIANT_PROTOCOL_DROID) {
+            offset.x = 0.035f;
+            offset.y = panel->target_offset.y;
+            offset.z = -0.25f;
+        } else {
+            offset = panel->target_offset;
+        }
     } else {
         offset = panel->target_offset;
     }

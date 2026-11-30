@@ -16,7 +16,7 @@
 #include <float.h>
 #include <stdarg.h>
 
-NuMusic *the_music_player = 0;
+static NuMusic *the_music_player = 0;
 
 void NuMusic::SetFader(f32 target, f32 fade_seconds) {
     if (this == NULL || the_music_player == NULL) {

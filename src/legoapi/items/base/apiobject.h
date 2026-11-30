@@ -1493,7 +1493,7 @@ typedef struct gameobject_s { // size 0x10d8
 
         struct {                  // size 0x30
             u8 unknown_0670;      // 0x0670
-            u8 sock_index;        // 0x0671
+            i8 sock_index;        // 0x0671
             u8 unknown_672[0x14]; // 0x0672
             u16 yrot;             // 0x0686
             u8 unknown_688[0x4];  // 0x0688

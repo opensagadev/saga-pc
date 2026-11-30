@@ -575,7 +575,6 @@ extern "C" {
     } FRAME_NATIVE_TEXTURE_POOL;
 
     extern FRAME_NATIVE_TEXTURE_POOL FrameNativeTexturePool;
-    extern PC_FRAMEBUFFER *PcDefaultFramebuffer;
     extern PC_BOOT_FRAMEBUFFERS PcBootFramebuffers;
 #ifdef __cplusplus
 }

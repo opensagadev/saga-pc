@@ -865,7 +865,7 @@ extern "C" void ResetPodStuff(void) {
         pod_roll[i] = 0.0f;
         pod_animtime[i] = 1.0f;
         if (duration > 0.0f) {
-            pod_animtime[i] = (f32)(qrand() * PlayerRandomScale * (duration - 1.0) + pod_animtime[i]);
+            pod_animtime[i] = (f32)(qrand() * (1.0f / 65535.0f) * (duration - 1.0) + pod_animtime[i]);
         }
     }
 }
@@ -1516,7 +1516,7 @@ void PodDust(WORLDINFO *world, GAMEOBJECT *object) {
         NuVecAdd(&previous[i], &positions[i], &delta);
         particles = ParticlesPerSecond(rate, FRAMETIME);
         for (; particles > 0; --particles) {
-            fraction = (f32)((f64)qrand() * (f64)(1.0f / 65535.0f));
+            fraction = (f32)(qrand() * (f64)(1.0f / 65535.0f));
             position.x = (f32)((((f64)positions[i].x - (f64)previous[i].x) * (f64)fraction) + (f64)previous[i].x);
             position.y = (f32)((((f64)positions[i].y - (f64)previous[i].y) * (f64)fraction) + (f64)previous[i].y);
             position.z = (f32)((((f64)positions[i].z - (f64)previous[i].z) * (f64)fraction) + (f64)previous[i].z);

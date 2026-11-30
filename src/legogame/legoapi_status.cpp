@@ -1016,25 +1016,24 @@ void DrawStatusMiniKit(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale, i32 
             NuMtxScale(&matrix, &growing);
             f32 reveal = index == currentminikit ? slideseek : 1.0f;
             reveal = NuTrigTable[((i32)(reveal * 16384.0 + 49152.0 + 16384.0) >> 1) & 0x7fff];
-            MINIKIT_PIECE *piece = &WORLD->minikit.pieces[index];
-            switch ((i8)piece->direction) {
+            switch ((i8)WORLD->minikit.pieces[index].direction) {
                 case MINIKIT_PIECE_NEG_X:
-                    matrix.m30 -= (piece->direction_index * 0.025f + 0.25) * reveal;
+                    matrix.m30 -= (WORLD->minikit.pieces[index].direction_index * 0.025f + 0.25) * reveal;
                     break;
                 case MINIKIT_PIECE_POS_X:
-                    matrix.m30 += (piece->direction_index * 0.025f + 0.25) * reveal;
+                    matrix.m30 += (WORLD->minikit.pieces[index].direction_index * 0.025f + 0.25) * reveal;
                     break;
                 case MINIKIT_PIECE_NEG_Y:
-                    matrix.m31 -= (piece->direction_index * 0.025f + 0.25) * reveal;
+                    matrix.m31 -= (WORLD->minikit.pieces[index].direction_index * 0.025f + 0.25) * reveal;
                     break;
                 case MINIKIT_PIECE_POS_Y:
-                    matrix.m31 += (piece->direction_index * 0.025f + 0.25) * reveal;
+                    matrix.m31 += (WORLD->minikit.pieces[index].direction_index * 0.025f + 0.25) * reveal;
                     break;
                 case MINIKIT_PIECE_NEG_Z:
-                    matrix.m32 += (piece->direction_index * 0.025f + 0.25) * reveal;
+                    matrix.m32 += (WORLD->minikit.pieces[index].direction_index * 0.025f + 0.25) * reveal;
                     break;
                 case MINIKIT_PIECE_POS_Z:
-                    matrix.m32 -= (piece->direction_index * 0.025f + 0.25) * reveal;
+                    matrix.m32 -= (WORLD->minikit.pieces[index].direction_index * 0.025f + 0.25) * reveal;
                     break;
             }
         } else {

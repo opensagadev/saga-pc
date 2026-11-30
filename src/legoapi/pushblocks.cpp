@@ -340,7 +340,7 @@ extern "C" i32 PushBlock(GAMEOBJECT *object) {
 
 extern "C" {
 
-    f32 PushBlockOverlapShrink = 0.0f;
+    static f32 PushBlockOverlapShrink = 0.0f;
 
     PUSH_BLOCK *BlockInBlock(WORLDINFO *opaque_world, PUSH_BLOCK *opaque_block, i32 excluded, PUSH_BLOCK **support) {
         WORLDINFO *world = opaque_world;
@@ -689,8 +689,7 @@ extern "C" void UpdatePushBlocks(void *world_ptr, void *, f32) {
                         NUVEC *translation = &NuSpecialGetInstanceMtx(&p->end_position_specials[j])->translation;
                         NUVEC *target = &p->snap_positions[p->snap_index];
                         f32 z_product = (target->z - p->end_position_origins[j].z) * fraction;
-                        f32 x_product = (target->x - p->end_position_origins[j].x) * fraction;
-                        translation->x = p->end_position_origins[j].x + x_product;
+                        translation->x = p->end_position_origins[j].x + ((target->x - p->end_position_origins[j].x) * fraction);
                         translation->z = p->end_position_origins[j].z + z_product;
                         NuSpecialUpdate(&p->end_position_specials[j]);
                     }
@@ -700,22 +699,21 @@ extern "C" void UpdatePushBlocks(void *world_ptr, void *, f32) {
                 PushSeekComplete(p, p->snap_index);
             } else {
                 for (i32 j = 1; j < static_cast<i32>(p->animation_positions); ++j) {
-                    NUVEC *target = &p->snap_positions[j];
                     NUVEC *position = p->position;
-                    f32 x = target->x - position->x;
-                    f32 y = target->y - position->y;
-                    f32 z = target->z - position->z;
+                    f32 x = p->snap_positions[j].x - position->x;
+                    f32 y = p->snap_positions[j].y - position->y;
+                    f32 z = p->snap_positions[j].z - position->z;
                     f32 y_squared = y * y;
 
                     if (!(static_cast<f64>(x) * x + y_squared + static_cast<f64>(z) * z <
                           static_cast<f64>(p->snap_distance) * p->snap_distance)) {
                         continue;
                     }
-                    if (SnapPosTaken(world, p, target, index) != 0) {
+                    if (SnapPosTaken(world, p, &p->snap_positions[j], index) != 0) {
                         continue;
                     }
                     target_seen = 1;
-                    if ((p->packed_state_flags & 0x10000000u) != 0 || OtherBlockInRange(world, p, target, index) != 0) {
+                    if ((p->packed_state_flags & 0x10000000u) != 0 || OtherBlockInRange(world, p, &p->snap_positions[j], index) != 0) {
                         continue;
                     }
                     p->packed_state_flags |= 0x200u;

@@ -7,7 +7,7 @@ extern "C" {
 #endif
     void CutSceneLoadDiagnostic(void *unused, ...);
     void CutSceneMissingObjectDiagnostic(char *format, ...);
-    void CutSceneStreamDiagnostic(char *);
+    void CutSceneStreamDiagnostic(char *format, ...);
 #ifdef __cplusplus
 }
 #endif

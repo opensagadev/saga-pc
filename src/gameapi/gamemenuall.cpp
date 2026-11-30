@@ -226,11 +226,11 @@ extern "C" {
 void PC_DEVICE_BACKEND::ApplyAspectMode(i32 mode) {
     PcWindowOptions.SetAspectMode(mode);
     PcWindowOptions.Save();
-    if (PcWindowOptions.aspect_mode == PC_ASPECT_AUTO) {
-        MenuAppliedAspect = active_aspect_mode;
-    } else {
-        MenuAppliedAspect = PcWindowOptions.aspect_mode;
+    i32 aspect = PcWindowOptions.aspect_mode;
+    if (aspect == PC_ASPECT_AUTO) {
+        aspect = active_aspect_mode;
     }
+    MenuAppliedAspect = aspect;
 }
 
 u8 MENU_VIDEO_OPTIONS::Changed() {
@@ -2115,8 +2115,7 @@ void Text3DStringEncodeFont(u8 *source, u16 *destination, VUFNT *font) {
 VUFNT *QFont2D = 0;
 VUFNT *SmartTextFont = 0;
 
-// noinline: the original calls Text3DStringEncode out of line from IntroText_Draw; VC8 would inline it there.
-__declspec(noinline) void Text3DStringEncode(char *source, u16 *destination) {
+void Text3DStringEncode(char *source, u16 *destination) {
     Text3DStringEncodeFont((u8 *)source, destination, SmartTextFont != NULL ? SmartTextFont : QFont2D);
 }
 
@@ -2592,13 +2591,21 @@ extern "C" {
         while (text[index] >= 0x80 && text[index] <= 0xbf) {
             --index;
         }
-        if (((text[index] == ' ' && text[index + 1] != '!' && text[index + 1] != '?' && text[index + 1] != ';' && text[index + 1] != ':') ||
-             (text[index] == '.' && text[index + 1] != '.') || text[index] == '-' || text[index] == ',')) {
+        if (text[index] == ' ' && text[index + 1] != '!' && text[index + 1] != '?' && text[index + 1] != ';' && text[index + 1] != ':') {
             return index;
         }
-        ascii_start = text[index] <= 0x7f;
-        forward = backward = index;
+        if (text[index] == '.' && text[index + 1] != '.') {
+            return index;
+        }
+        if (text[index] == '-') {
+            return index;
+        }
+        if (text[index] == ',') {
+            return index;
+        }
+        backward = forward = index;
         count = 0;
+        ascii_start = text[index] <= 0x7f;
         length = NuStrLen((char *)text);
         for (;;) {
             ++count;
@@ -2617,9 +2624,17 @@ extern "C" {
             while (text[backward] >= 0x80 && text[backward] <= 0xbf) {
                 --backward;
             }
-            if (((text[forward] == ' ' && text[forward + 1] != '!' && text[forward + 1] != '?' && text[forward + 1] != ';' &&
-                  text[forward + 1] != ':') ||
-                 (text[forward] == '.' && text[forward + 1] != '.') || text[forward] == '-' || text[forward] == ',')) {
+            if (text[forward] == ' ' && text[forward + 1] != '!' && text[forward + 1] != '?' && text[forward + 1] != ';' &&
+                text[forward + 1] != ':') {
+                return forward;
+            }
+            if (text[forward] == '.' && text[forward + 1] != '.') {
+                return forward;
+            }
+            if (text[forward] == '-') {
+                return forward;
+            }
+            if (text[forward] == ',') {
                 return forward;
             }
             if (japanese && ((text[forward] <= 0x7f && !ascii_start) || (text[forward] >= 0x80 && ascii_start))) {
@@ -3056,8 +3071,7 @@ void UnloadGameFont(i32 unused) {
     NuQFntDestroy(QFont2D);
 }
 
-// noinline: the original calls SetQFont2D out of line from IntroText_Draw; VC8 would inline it there.
-__declspec(noinline) void SetQFont2D(void) {
+void SetQFont2D(void) {
     NuQFntSetCoordinateSystem(NUQFNT_CS_640X224);
     NuQFntSet(QFont2D);
     NuQFntSetSpaceWidth(QFont2D, 12.0f);
@@ -3566,8 +3580,7 @@ void DrawMenuEntryEx(MENU *menu, char *text, u8 alpha) {
     scale = (view->item_scale_x == 0.0f ? MenuTextScale : view->item_scale_x) * dme_sy;
     spacing = (view->item_spacing == 0.0f ? MENUDY : view->item_spacing) * dme_sy;
     if (view->item_offsets != NULL) {
-        f32 offset_x = view->item_offsets[0];
-        Text3DEx2(text, (f32)(view->draw_x + (f64)offset_x * view->item_offset_scale),
+        Text3DEx2(text, (f32)(view->draw_x + (f64)view->item_offsets[0] * view->item_offset_scale),
                   (f32)(view->draw_y + (f64)view->item_offsets[1] * view->item_offset_scale), view->draw_z, (f32)((f64)scale * dme_sx),
                   scale, scale, dme_align, 0, 0, 0, alpha >> 2);
     }

@@ -737,8 +737,8 @@ void NetworkObjectManager::Term() {
 }
 
 i32 NetworkObjectManager::SendPushMessage(NETMESSAGE *message, const NetPeerPush *push, i32 flags) {
-    V2Peer *peer = (V2Peer *)push->peer;
     i32 available = 1;
+    V2Peer *peer = (V2Peer *)push->peer;
     if (message == NULL || message->data == NULL || (i32)(message->write_offset - message->read_offset) <= 0) {
         return 1;
     }
@@ -1064,8 +1064,7 @@ void NetworkObjectManager::NotifyCreateObject(void *object, EdClass *object_clas
 }
 
 void NetworkObjectManager::Init() {
-    guid_peers[0] = NULL;
-    guid_peers[1] = NULL;
+    memset(guid_peers, 0, sizeof(guid_peers));
     memset(objects, 0, sizeof(objects));
     memset(local_objects, 0, sizeof(local_objects));
     theTTNetwork.AddListener(this, 3, "NOS");
@@ -1628,10 +1627,10 @@ NetReplicator::NetReplicator(i32 group, f32 minimum_seconds, f32 maximum_seconds
     }
     id = smNextId++;
     replication_group = group;
-    data_size = 0;
-    message_size = 0;
     minimum_interval = (u16)(minimum_seconds * 1000.0);
     maximum_interval = (u16)(maximum_seconds * 1000.0);
+    data_size = 0;
+    message_size = 0;
 }
 
 i32 NetReplicator::SerialiseObject(EdStream &stream, V2Peer *peer, const EdClass *object_class, void *object, ReplicatorData &data,
@@ -1708,10 +1707,7 @@ void NetChangedReplicator::CheckSumObject(const EdClass *object_class, const voi
             }
         } else if (member->replication_group == id) {
             EdType *type = theRegistry.GetType(member->type_id);
-            i32 size = member->size;
-            if (size <= 0) {
-                size = type->size;
-            }
+            i32 size = member->size > 0 ? member->size : type->size;
             u8 member_data[256];
             member->GetMemberData((void *)object, member->type_id, member_data, sizeof(member_data));
             CheckSum(member_data, size, checksum);

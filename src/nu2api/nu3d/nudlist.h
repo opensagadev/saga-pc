@@ -144,7 +144,7 @@ typedef struct nudisplaylistrenderscene_s { // size 0x18
 #ifdef __cplusplus
 extern "C" {
 #endif
-    struct nudisplay_list_s *NuDisplaySceneClone(struct nudisplay_list_s *, VARIPTR *);
+    struct nudisplay_list_s *NuDisplaySceneClone(struct nudisplay_list_s *, VARIPTR *, VARIPTR);
     void NuDisplaySceneClonePS(struct nudisplay_list_s *, struct nudisplay_list_s *, VARIPTR *);
     void NuDisplaySceneDestroy(struct nudisplay_list_s *);
     void NuDisplaySceneDestroyPS(struct nudisplay_list_s *);

@@ -11,10 +11,8 @@ void ResetGizAIMessageSys(GIZAIMESSAGESYS *sys) {
     if (sys == NULL) {
         return;
     }
-    sys->free_list.head = NULL;
-    sys->free_list.tail = NULL;
-    sys->active_list.head = NULL;
-    sys->active_list.tail = NULL;
+    memset(&sys->free_list, 0, sizeof(sys->free_list));
+    memset(&sys->active_list, 0, sizeof(sys->active_list));
     memset(sys->messages, 0, (u32)sys->count * sizeof(GIZAIMESSAGE));
     for (i = 0; i < sys->count; ++i) {
         NuLinkedListAppend(&sys->free_list, &sys->messages[i].links);
@@ -39,9 +37,7 @@ GIZAIMESSAGE *CheckGizAIMessage(GIZAIMESSAGESYS *sys, const char *name, GIZAIMES
     if (sys != NULL) {
         if (message != NULL) {
             node = &message->links;
-            return (GIZAIMESSAGE *)node;
-        }
-        if (name != NULL) {
+        } else if (name != NULL) {
             if (NuStrIStr((char *)name, gizaimessage_prefix) != NULL) {
                 sprintf(local, "%s", name);
             } else {

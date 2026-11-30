@@ -12,6 +12,14 @@
 #include "legoapi/core/input/gamepads.h"
 #include "nu2api/pc_fmv_native.h"
 
+/* The movie list report. Its print is compiled out of the shipped build; what is left stores through a pointer to its own local,
+ * which emits nothing but keeps every call. */
+extern "C" void MoviesListNoOp(char *path, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
 extern "C" {
     extern i32 movie_skipped;
     extern f32 MoviePlayTime;
@@ -24,7 +32,7 @@ extern "C" {
     f32 MoviePlayTime = 0;
     i32 movie_skipped = 0;
     i32 (*MovieInputFn)(void) = 0;
-    i32 MovieCount = 0;
+    static i32 MovieCount = 0;
     f32 MovieFrameTime = 0;
     char (*MovieList)[32] = NULL;
 

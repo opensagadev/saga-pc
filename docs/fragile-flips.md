@@ -126,3 +126,4 @@ during the cleanup; each flip is logged here and they get one tuning pass once t
 | scene resource and visibility fields (NetStats.cpp unchanged) | NetStats::Draw | gamelib/net/NetStats.cpp | 99.97 % | 99.94 % |
 | shadow segment clipping arithmetic and private argument order (RenderSceneShadow body unchanged) | PC_SPECIAL_SHADOW_LIGHT::RenderSceneShadow | nu2api/nu3d_includes.cpp | 70.36061 % | 70.002556 % |
 | scene resource/visibility and file API headers on df23fc373 (game.cpp unchanged) | InitGameAfterConfig | legogame/game.cpp | 85.457695 % | 85.46026 % |
+| PR #14 merged with main eae463551; no function-source tuning | BlockadeRunnerDEjectCreature | legogame/episodeIV.cpp | 95.17544 % | exact |

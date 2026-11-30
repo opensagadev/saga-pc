@@ -85,7 +85,7 @@ extern "C" {
     void DrawStillScreen(i32 clear);
     void GameAnimMissingAnimDiagnostic(char *name);
     void GameFog_Reset(void);
-    void GizmoNameDiagnostic(char *name);
+    void GizmoNameDiagnostic(char *name, ...);
     void DrawPauseFade(void);
     void TakeOverReleaseDiagnostic(char *rider_name, char *object_name);
     u8 IsGrabbingScreen(void);

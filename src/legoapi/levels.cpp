@@ -41,6 +41,20 @@
 #include <string.h>
 #include <stdio.h>
 
+/* The level list and level object reports (one function in the shipped build). Its print is compiled out of the shipped build; what is left
+ * stores through a pointer to its own local, which emits nothing but keeps every call. */
+extern "C" void LevelsConfigDiagnostic(char *message, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
+extern "C" void LevelObjectsArenaDiagnostic(i32 size, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
 typedef void (*LEVELSETDEFAULTS)(LEVELDATA *level);
 
 extern "C" {

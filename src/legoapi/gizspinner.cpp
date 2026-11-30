@@ -71,12 +71,6 @@ static i32 SpinnerFindSpecial(WORLDINFO *world, nuhspecial_s *special, char *nam
     return NuSpecialExistsFn(special) != 0;
 }
 
-// Private helper; receives spinner in EAX, bolt in ESI, and flags on the stack.
-// A four-byte aggregate preserves that stack slot under VC8's private argument optimization.
-struct SPINNER_HIT_FLAGS_STACK { // size 0x4
-    u8 *value;                   // 0x0
-};
-
 extern "C" {
     nuhspecial_s thingsSceneArm = {0};
     nuhspecial_s thingsSceneBase = {0};
@@ -428,7 +422,6 @@ extern "C" void GizSpinner_Draw(WORLDINFO *world_pointer, void *data, f32 frame_
     GIZSPINNERARM_s *arm;
     NUMTX reflection;
     f32 ground_height;
-    f32 override_height;
     i32 index;
     i32 arm_index;
     if (world->spinners == NULL || world->current_level->max_spinners == 0) {
@@ -456,8 +449,7 @@ extern "C" void GizSpinner_Draw(WORLDINFO *world_pointer, void *data, f32 frame_
             continue;
         }
         ground_height = spinner->ground_height;
-        override_height = WORLD->current_level->reflection_y;
-        if (!MatrixReflectionVU0_AXISY(&spinner->matrix, ground_height, override_height, &reflection)) {
+        if (!MatrixReflectionVU0_AXISY(&spinner->matrix, ground_height, WORLD->current_level->reflection_y, &reflection)) {
             continue;
         }
         NuRndrStartReflectionRender(0);
@@ -997,8 +989,7 @@ extern "C" i32 GizSpinner_UsingSpecial(void *results_ptr, WORLDINFO *world_ptr, 
 }
 
 extern "C" {
-    static void GizSpinner_BoltHitPlat(GIZSPINNER_s *spinner, BOLT *bolt, SPINNER_HIT_FLAGS_STACK argument) {
-        u8 *hit_flags = argument.value;
+    static void GizSpinner_BoltHitPlat(GIZSPINNER_s *spinner, BOLT *bolt, u8 *hit_flags) {
         GAMEOBJECT *owner = bolt->owner;
         if (spinner == NULL || (spinner->state_flags & SPINNER_STATE_PUSHABLE) != 0) {
             return;
@@ -1021,14 +1012,13 @@ extern "C" i32 GizSpinner_BoltHitPlatAll(WORLDINFO *, void *spinner_ptr, BOLT *b
     if ((spinner->flags & (GIZSPINNER_FLAG_INACTIVE | GIZSPINNER_FLAG_INVISIBLE)) != 0 && spinner->platform_id == bolt->hit_platform) {
         return 1;
     }
-    SPINNER_HIT_FLAGS_STACK argument = {hit_flags};
     if (spinner->platform_id == bolt->hit_platform) {
-        GizSpinner_BoltHitPlat(spinner, bolt, argument);
+        GizSpinner_BoltHitPlat(spinner, bolt, hit_flags);
         return 1;
     }
     for (i32 arm = 0; arm < spinner->type; ++arm) {
         if (spinner->arms[arm].platform_id == bolt->hit_platform) {
-            GizSpinner_BoltHitPlat(spinner, bolt, argument);
+            GizSpinner_BoltHitPlat(spinner, bolt, hit_flags);
             return 1;
         }
     }
