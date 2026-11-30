@@ -755,7 +755,7 @@ static void TextureAnimationUntilPrivate(NUFPAR *parser);
 static void TextureAnimationWaitPrivate(NUFPAR *parser);
 extern "C" {
     static void *NuAnimRebaseChar(void *pointer, i32 amount);
-    static void NuShaderProgramMakeCurrent(POST_SHADER_PROGRAM *program);
+    void NuShaderProgramMakeCurrent(POST_SHADER_PROGRAM *program);
 }
 static void PostFilterBindProgram(const POST_SHADER_PROGRAM *program);
 template <class FILTER> static void NuPostFilterRelease(FILTER *&filter);
@@ -24400,7 +24400,7 @@ extern "C" {
 
 /* Bound by the post filters only; private to this unit, so the program is passed in ESI. */
 extern "C" {
-    static void NuShaderProgramMakeCurrent(POST_SHADER_PROGRAM *program) {
+    void NuShaderProgramMakeCurrent(POST_SHADER_PROGRAM *program) {
         if (program != NULL) {
             if (NuDisplayHandlerVertexShaderCache != program->vertex_shader) {
                 PCDeviceSetVertexShader(program->vertex_shader);
