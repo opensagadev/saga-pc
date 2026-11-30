@@ -7769,9 +7769,10 @@ i32 ClassEditor::FindNearestObject(VuVec &origin, VuVec &direction, ClassObject 
         if (candidates[i].object == after.object) {
             if (i < count - 1) {
                 nearest = candidates[i + 1];
-                return 1;
+            } else {
+                nearest = candidates[0];
             }
-            break;
+            return 1;
         }
     }
     nearest = candidates[0];
