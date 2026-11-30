@@ -16343,7 +16343,8 @@ eduimenu_s *antinodeEditor_MainMenu(void) {
         eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, (i32)(aieditorsettings.display_options << 27) >> 31, 3,
                                                    AiEditorDisplayBit4, "Snap Height"));
         if (aieditor->selected_antinode != NULL) {
-            eduiMenuAddItem(menu, eduiItemToggleCreate(0x80, &AiEditorSaveMessageColours, aieditor->selected_antinode->game_flags >> 7, 4,
+            EDANTINODE_s *antinode = aieditor->selected_antinode;
+            eduiMenuAddItem(menu, eduiItemToggleCreate(0x80, &AiEditorSaveMessageColours, antinode->game_flags >> 7, 4,
                                                        AiEditorAntinodeGameFlags, "Never On A Platform"));
             eduiMenuAddItem(menu, eduiItemToggleCreate(2, &AiEditorSaveMessageColours, (aieditor->selected_antinode->game_flags >> 1) & 1,
                                                        5, AiEditorAntinodeGameFlags, "Disbale direction memory"));
