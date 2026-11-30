@@ -3198,11 +3198,12 @@ i32 PC_INPUT_RUNTIME::SelectConfiguration(i32 port, i32 key, i32 auxiliary_index
 }
 
 u8 PC_INPUT_RUNTIME::InstallDropInConfiguration(i32 port, i32 player_index) {
+    i32 ports[4];
     for (i32 bank = 0; bank < 3; ++bank) {
         if (bank == player_index) {
             continue;
         }
-        i32 linked_port = NuPadGetPort(bank);
+        i32 linked_port = ports[bank] = NuPadGetPort(bank);
         if (linked_port < 0) {
             continue;
         }
@@ -3225,7 +3226,7 @@ u8 PC_INPUT_RUNTIME::InstallDropInConfiguration(i32 port, i32 player_index) {
         return 0;
     }
     InstallConfig(config, port, player_index, 1, player_index);
-    return ResolveAuxiliaryConflicts(player_index, 3) == 0;
+    return ResolveAuxiliaryConflicts(player_index, 3) ? 0 : 1;
 }
 
 i32 PC_INPUT_RUNTIME::SelectConfigurationKey(i32 key, i32 port) {
