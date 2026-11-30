@@ -118,6 +118,13 @@ extern "C" {
         *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
         return rv;
     }
+
+    f32 TerrainDivideNonzeroPC(f32 numerator, f32 denominator) {
+        if (numerator == 0.0f || denominator == 0.0f) {
+            return 0.0f;
+        }
+        return numerator / denominator;
+    }
 }
 
 extern "C" {
@@ -14323,7 +14330,7 @@ extern "C" {
             return 0;
         }
 
-        const f32 radial_extent = NuFsqrt(query->collision_radius_sq - distance_sq);
+        f32 radial_extent = NuFsqrt(query->collision_radius_sq - distance_sq);
         query = TerI;
         if (query->transformed_vertices[vertex_index].z - radial_extent < 0.0f ||
             query->transformed_vertices[vertex_index].z - radial_extent > query->movement_length) {
@@ -14333,18 +14340,18 @@ extern "C" {
                 query = TerI;
                 const f64 overlap_time = distance - query->collision_radius;
                 if (overlap_time < query->hit_time) {
-                    TERRAIN_POLYGON_INFO *surface = query->working_surface;
-                    const f32 primary_distance = (query->local_start.x - surface->vertices[vertex_index].x) * surface->normals[0].x +
-                                                 (query->local_start.y - surface->vertices[vertex_index].y) * surface->normals[0].y +
-                                                 (query->local_start.z - surface->vertices[vertex_index].z) * surface->normals[0].z;
+                    const f32 primary_distance =
+                        (query->local_start.x - query->working_surface->vertices[vertex_index].x) * query->working_surface->normals[0].x +
+                        (query->local_start.y - query->working_surface->vertices[vertex_index].y) * query->working_surface->normals[0].y +
+                        (query->local_start.z - query->working_surface->vertices[vertex_index].z) * query->working_surface->normals[0].z;
                     if (primary_distance > 0.0f) {
                         query->hit_time = overlap_time;
-                        const f32 inverse_distance = TerrainDivideNonzeroPC(1.0f, distance);
-                        query = TerI;
+                        /* the extent variable is reused for the inverse distance */
+                        radial_extent = TerrainDivideNonzeroPC(1.0f, distance);
                         query->hit_type = TERRAIN_HIT_TYPE_VERTEX | TERRAIN_HIT_TYPE_SECOND_NORMAL;
-                        query->movement_normal.x = -query->transformed_vertices[vertex_index].x * inverse_distance;
-                        query->movement_normal.y = -query->transformed_vertices[vertex_index].y * inverse_distance;
-                        query->movement_normal.z = -query->transformed_vertices[vertex_index].z * inverse_distance;
+                        query->movement_normal.x = -query->transformed_vertices[vertex_index].x * radial_extent;
+                        query->movement_normal.y = -query->transformed_vertices[vertex_index].y * radial_extent;
+                        query->movement_normal.z = -query->transformed_vertices[vertex_index].z * radial_extent;
                         return 1;
                     }
                 }
