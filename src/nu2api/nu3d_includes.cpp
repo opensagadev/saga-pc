@@ -17589,15 +17589,17 @@ void OcclusionManager::AddOccluder(const NUVEC *minimum, const NUVEC *maximum, c
     if (!initialized || !enabled) {
         return;
     }
-    const f32 min_x = minimum->x;
-    const f32 min_y = minimum->y;
-    const f32 min_z = minimum->z;
-    const f32 max_x = maximum->x;
-    const f32 max_y = maximum->y;
-    const f32 max_z = maximum->z;
-    __declspec(align(16)) NUVEC4 corners[8] = {{min_x, max_y, min_z, 1.0f}, {max_x, max_y, max_z, 1.0f}, {max_x, min_y, max_z, 1.0f},
-                                               {min_x, min_y, min_z, 1.0f}, {min_x, max_y, max_z, 1.0f}, {max_x, max_y, min_z, 1.0f},
-                                               {max_x, min_y, min_z, 1.0f}, {min_x, min_y, max_z, 1.0f}};
+    NUVEC4 low;
+    NUVEC4 high;
+    low.x = minimum->x;
+    low.y = minimum->y;
+    low.z = minimum->z;
+    high.x = maximum->x;
+    high.y = maximum->y;
+    high.z = maximum->z;
+    __declspec(align(16)) NUVEC4 corners[8] = {{low.x, high.y, low.z, 1.0f}, {high.x, high.y, high.z, 1.0f}, {high.x, low.y, high.z, 1.0f},
+                                               {low.x, low.y, low.z, 1.0f}, {low.x, high.y, high.z, 1.0f}, {high.x, high.y, low.z, 1.0f},
+                                               {high.x, low.y, low.z, 1.0f}, {low.x, low.y, high.z, 1.0f}};
     for (i32 i = 0; i < 8; ++i) {
         NUVEC *vertex = &corners[i].xyz;
         Nu3dIncludesVecMtxTransform(vertex, vertex, matrix);
