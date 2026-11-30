@@ -53,7 +53,8 @@ extern "C" i32 PcConfigureInputGraphicsCaps() {
         } else if (PCDeviceBackend.identifier.vendor == 0x8086) {
             PCDeviceBackend.force_software = 1;
             PCDeviceHardwareVertexProcessingPC = PC_SHADER_MODEL_1_1;
-            if (PCDeviceBackend.identifier.device_id == 0x2572 || PCDeviceBackend.identifier.device_id == 0x3582 || PCDeviceBackend.identifier.device_id == 0x2562 || PCDeviceBackend.identifier.device_id == 0x3577) {
+            if (PCDeviceBackend.identifier.device_id == 0x2572 || PCDeviceBackend.identifier.device_id == 0x3582 ||
+                PCDeviceBackend.identifier.device_id == 0x2562 || PCDeviceBackend.identifier.device_id == 0x3577) {
                 PcIntelShaderFallback = 1;
             }
         }
@@ -77,7 +78,8 @@ extern "C" i32 PcConfigureInputGraphicsCaps() {
                 break;
         }
     } else if (PCDeviceBackend.identifier.vendor == 0x8086) {
-        if (PCDeviceBackend.identifier.device_id == 0x2582 || PCDeviceBackend.identifier.device_id == 0x2772 || PCDeviceBackend.identifier.device_id == 0x29b2) {
+        if (PCDeviceBackend.identifier.device_id == 0x2582 || PCDeviceBackend.identifier.device_id == 0x2772 ||
+            PCDeviceBackend.identifier.device_id == 0x29b2) {
             PCDeviceHardwareVertexProcessingPC = PC_SHADER_MODEL_1_1;
         }
     }
