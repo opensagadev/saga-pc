@@ -9778,13 +9778,13 @@ extern "C" {
             return child->owned_buffer;
         }
         PC_BUFFER_RESOURCE *vertex_buffer = child->vertex_buffer;
-        if (vertex_buffer == NULL) {
-            return NULL;
+        if (vertex_buffer != NULL) {
+            i32 stride = fun_00602f50(child->vertex_type);
+            PCDeviceLockVertexBuffer(child->base_vertex * stride, child->vertex_count * stride, &data, 0, vertex_buffer);
+            child->locked_vertices = data;
+            return data;
         }
-        i32 stride = fun_00602f50(child->vertex_type);
-        PCDeviceLockVertexBuffer(child->base_vertex * stride, child->vertex_count * stride, &data, 0, vertex_buffer);
-        child->locked_vertices = data;
-        return data;
+        return NULL;
     }
 
     void fun_00609c40(PC_GOBJ_REGISTRY_CHILD *child, i32 use_copy) {
