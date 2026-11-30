@@ -11367,8 +11367,8 @@ i32 Action_RaceOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pac
     GAMEOBJECT *actor;
     GAMEOBJECT *opponent;
     SOCKPOSITION projected_position;
-    NUVEC opponent_offset;
     NUVEC actor_offset;
+    NUVEC opponent_offset;
     NUVEC destination;
     f64 actor_distance;
     f32 distance_delta;
@@ -11414,7 +11414,7 @@ i32 Action_RaceOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pac
         NuVecRotateY(&actor_offset, &actor_offset, -actor->sock_position.heading);
         destination.z = 0.0f;
         destination.y = 0.0f;
-        destination.x = (f32)((f64)opponent_offset.x * 0.5 + (f64)actor_offset.x * 0.5);
+        destination.x = (f32)((f64)actor_offset.x * 0.5 + (f64)opponent_offset.x * 0.5);
         NuVecAdd(&destination, &destination, &projected_position.midpoint);
     } else {
         actor->movement_speed_scale = 1.0f;
