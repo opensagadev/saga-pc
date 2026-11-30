@@ -2102,8 +2102,7 @@ i32 Action_SetCircleDirection(AISYS *system, AISCRIPTPROCESS *processor, AIPACKE
         } else if (NuStrICmp(params[i], "AntiClockwise") == 0) {
             packet->flags &= ~AIPACKET_CIRCLE_CLOCKWISE;
         } else if (NuStrICmp(params[i], "Reverse") == 0) {
-            packet->flags = (packet->flags & ~AIPACKET_CIRCLE_CLOCKWISE) |
-                            (~packet->flags & AIPACKET_CIRCLE_CLOCKWISE); // MATCH-EXCEPTION: toggles a one-bit bitfield
+            packet->flags ^= AIPACKET_CIRCLE_CLOCKWISE;
         } else if (NuStrICmp(params[i], "Random") == 0) {
             if (NuRandFloat() > 0.5f) {
                 packet->flags |= AIPACKET_CIRCLE_CLOCKWISE;
