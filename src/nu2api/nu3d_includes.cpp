@@ -17545,7 +17545,10 @@ void OcclusionManager::AddOccluder(const NUVEC *center, f32 radius) {
     forward.x = view.m02 * radius;
     forward.y = view.m12 * radius;
     forward.z = view.m22 * radius;
-    NUVEC4 corners[4] = {{center->x, center->y, center->z, 1.0f}, {center->x, center->y, center->z, 1.0f}, {center->x, center->y, center->z, 1.0f}, {center->x, center->y, center->z, 1.0f}};
+    NUVEC4 corners[4] = {{center->x, center->y, center->z, 1.0f},
+                         {center->x, center->y, center->z, 1.0f},
+                         {center->x, center->y, center->z, 1.0f},
+                         {center->x, center->y, center->z, 1.0f}};
     corners[0].x += up.x;
     corners[0].y += up.y;
     corners[0].z += up.z;
@@ -17598,7 +17601,7 @@ void OcclusionManager::AddOccluder(const NUVEC *minimum, const NUVEC *maximum, c
     high.y = maximum->y;
     high.z = maximum->z;
     __declspec(align(16)) NUVEC4 corners[8] = {{low.x, high.y, low.z, 1.0f}, {high.x, high.y, high.z, 1.0f}, {high.x, low.y, high.z, 1.0f},
-                                               {low.x, low.y, low.z, 1.0f}, {low.x, high.y, high.z, 1.0f}, {high.x, high.y, low.z, 1.0f},
+                                               {low.x, low.y, low.z, 1.0f},  {low.x, high.y, high.z, 1.0f},  {high.x, high.y, low.z, 1.0f},
                                                {high.x, low.y, low.z, 1.0f}, {low.x, low.y, high.z, 1.0f}};
     for (i32 i = 0; i < 8; ++i) {
         NUVEC *vertex = &corners[i].xyz;

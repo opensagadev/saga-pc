@@ -12,4 +12,3 @@ extern "C" {
     PC_TEXTURE_RESOURCE *NuDisplayHandlerVertexShaderCache = NULL;
     PC_TEXTURE_RESOURCE *NuDisplayHandlerPixelShaderCache = NULL;
 }
-
