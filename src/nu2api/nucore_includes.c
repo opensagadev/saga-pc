@@ -9231,7 +9231,7 @@ static void ImplodeReadLiteralLengthsPrivate() {
         }
     }
 
-    for (; i < sizeof(ImplodeLiteralLengths); i++) {
+    for (; i < (i32)sizeof(ImplodeLiteralLengths); i++) {
         ImplodeLiteralLengths[i] = 0;
     }
 
