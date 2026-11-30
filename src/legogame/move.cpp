@@ -11374,8 +11374,7 @@ void Move_CANNON(GAMEOBJECT *object) {
 
 void Move_DRAGBOMB(GAMEOBJECT *object) {
     f32 timer;
-    u32 player_mask0;
-    u32 player_mask1;
+    u64 player_mask;
     DropInOutCode(object);
     if ((object->player.flags_e20 & APIOBJECT_UPDATE_SKIPPED) != 0) {
         return;
@@ -11386,14 +11385,13 @@ void Move_DRAGBOMB(GAMEOBJECT *object) {
     }
     if (object->supporting_platform_id != -1) {
         KillGameObject(object, KILL_REASON_KILLED, 0);
-    } else if ((object->collision_contact_mask[0] | object->collision_contact_mask[1]) != 0) {
-        player_mask0 = player->collision_identity_mask[0];
-        player_mask1 = player->collision_identity_mask[1];
+    } else if (U64_PAIR(object->collision_contact_mask) != 0) {
         if (player2 != NULL) {
-            player_mask0 |= player2->collision_identity_mask[0];
-            player_mask1 |= player2->collision_identity_mask[1];
+            player_mask = U64_PAIR(player->collision_identity_mask) | U64_PAIR(player2->collision_identity_mask);
+        } else {
+            player_mask = U64_PAIR(player->collision_identity_mask);
         }
-        if (((object->collision_contact_mask[0] & ~player_mask0) | (object->collision_contact_mask[1] & ~player_mask1)) != 0) {
+        if ((U64_PAIR(object->collision_contact_mask) & ~player_mask) != 0) {
             KillGameObject(object, KILL_REASON_KILLED, 0);
         }
     }
