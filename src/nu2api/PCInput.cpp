@@ -3643,7 +3643,7 @@ u32 PC_INPUT_RUNTIME::MergeKeyMouseButton(i32, u32 buttons, i32 key, i32 mouse_b
 }
 
 u32 PC_INPUT_RUNTIME::CombineUiButtons(i32 port, u32 buttons) {
-    if (port >= 10 && port <= 13) {
+    if ((u32)(port - 10) <= 3) {
         buttons = 0;
     }
     if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0x1c]) {
@@ -3662,7 +3662,7 @@ u32 PC_INPUT_RUNTIME::CombineUiButtons(i32 port, u32 buttons) {
         buttons |= PAD_BUTTON_CROSS;
     }
     if (!suppress_key_1) {
-        if (port >= 10 && port <= 13) {
+        if ((u32)(port - 10) <= 3) {
             buttons &= ~PAD_BUTTON_START;
         }
         if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 1]) {
