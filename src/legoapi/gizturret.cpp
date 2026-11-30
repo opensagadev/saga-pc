@@ -1227,7 +1227,8 @@ extern "C" {
                 while (animation != NULL) {
                     if (animation->turret_data->platform_id == bolt->hit_platform) {
                         type = BoltType_FindByID(bolt->type_id, world);
-                        if (bolt->owner != NULL && (turret->behavior_flags & TURRET_RIDER_BOLTS_ONLY) != 0 && bolt->owner->player.rider == NULL) {
+                        if (bolt->owner != NULL && (turret->behavior_flags & TURRET_RIDER_BOLTS_ONLY) != 0 &&
+                            bolt->owner->player.rider == NULL) {
                             damage = 0;
                         } else if (bolt->owner != NULL && (turret->behavior_flags & TURRET_PLAYER_BOLTS_ONLY) != 0 &&
                                    (bolt->owner->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
