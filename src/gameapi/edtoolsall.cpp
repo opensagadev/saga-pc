@@ -7561,9 +7561,7 @@ extern "C" {
         i32 to_last;
         i32 page_up;
         cbInteractMenuKeySelect(menu);
-        if (!pad || item_result) {
-            return 0;
-        }
+        if (pad && !item_result) {
         to_last = 0;
         to_first = 0;
         down = 0;
@@ -7691,6 +7689,7 @@ extern "C" {
             return 0;
         }
         eduiCheckForPadMenuCancel(menu, pad);
+        }
         return 0;
     }
 

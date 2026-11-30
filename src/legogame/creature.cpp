@@ -1183,7 +1183,10 @@ void MovePlayer(GAMEOBJECT *object) {
         object->player.turn_braking += FRAMETIME;
     }
     if ((object->flags_ef4 & 0x4000000) == 0) {
-        if (!object->dead) {
+        if (object->dead) {
+            return;
+        }
+        {
             pad->runtime_flags &= ~GAMEPAD_WAGGLE;
             pad->waggle_magnitude = 0.0f;
             object->excluded_platform_id = -1;
@@ -1380,13 +1383,10 @@ void MovePlayer(GAMEOBJECT *object) {
             object->previous_velocity.x = object->velocity.x;
             object->previous_velocity.y = object->velocity.y;
             object->previous_velocity.z = object->velocity.z;
-            APIObjectVelocities(object);
-            GameObjectOrigin(object);
         }
-    } else {
-        APIObjectVelocities(object);
-        GameObjectOrigin(object);
     }
+    APIObjectVelocities(object);
+    GameObjectOrigin(object);
 }
 
 static void TerrainPlayerResetContact(GAMEOBJECT *object) {
