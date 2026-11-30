@@ -385,7 +385,11 @@ static void CutCharacterFixPtrs(CUT_SCENE_LOAD *scene, i32 string_delta, i32 rel
             for (i = 0; i < system->count; ++i) {
                 CUT_LOAD_CHARACTER *character = &system->characters[i];
                 if (character->name != NULL) {
-                    character->name = mode == 0 ? scene->strings + (u32)character->name - 1 : (char *)((u32)character->name + string_delta);
+                    if (mode == 0) {
+                        character->name = scene->strings + (u32)character->name - 1;
+                    } else {
+                        character->name = (char *)((u32)character->name + string_delta);
+                    }
                 }
                 if (relocation_delta != 0) {
                     if (character->animation != NULL) {
