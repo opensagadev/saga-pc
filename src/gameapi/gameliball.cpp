@@ -17716,13 +17716,15 @@ extern "C" {
     void fun_0067cab0(void) {
     }
 
-    void PlatImpactInfo(NUVEC *normal, i32 *material0, i32 *material1) {
-        if (PlatImpactId != -1) {
+    i32 PlatImpactInfo(NUVEC *normal, i32 *material0, i32 *material1) {
+        i32 id = PlatImpactId;
+        if (id != -1) {
             *normal = PlatImpactNorm;
             *material0 = PlatImpactTer.material[0];
             *material1 = PlatImpactTer.material[1];
+            PlatImpactId = -1;
         }
-        PlatImpactId = -1;
+        return id;
     }
 
     i32 PlatformCrush(void) {

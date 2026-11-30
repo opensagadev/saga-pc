@@ -304,7 +304,7 @@ struct eduimenu_s {                                                     // size 
         struct {                // size 0x4
             u32 : 1;            // 0x38:0
             i32 horizontal : 1; // 0x38:1
-            u32 pinned : 1;     // 0x38:2
+            i32 pinned : 1;     // 0x38:2
             u32 : 29;           // 0x38:3
         };
     }; // 0x38

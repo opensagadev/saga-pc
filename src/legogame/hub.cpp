@@ -1206,10 +1206,10 @@ static i32 HubMoveFreePlayCursor(COLLECTION_BUILD *collection, i32 player, i32 d
             if (column >= columns) {
                 column -= columns;
             }
-            const i32 row = index / columns * columns;
-            index = row + column;
+            const i32 row = index / columns;
+            index = row * columns + column;
             if (index >= count) {
-                index = row;
+                index = row * columns;
             }
         } while (collection->list[index].id == MissionMenuPacket.player_model[other]);
     }

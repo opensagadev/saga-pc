@@ -107,7 +107,12 @@ struct MemoryBuffer { // size 0x10
 };
 
 template <class T> T *CreateObject(MemoryBuffer *buffer) {
-    return new (buffer->Allocate(sizeof(T))) T();
+    T *object = NULL;
+    void *memory = buffer->Allocate(sizeof(T));
+    if (memory != NULL) {
+        object = new (memory) T();
+    }
+    return object;
 }
 
 /* Fixed-size stack of the open stream blocks. Like CSListLink, the
@@ -5367,9 +5372,9 @@ void ClassEditor::cbEdFilterLED(eduimenu_s *, eduiitem_s *item, u32) {
 
 /* Pinning keeps the menu open when it loses the focus; unpinning closes it. */
 void ClassEditor::cbEdClassSetPinned(eduimenu_s *menu, eduiitem_s *item, u32) {
-    menu->flags ^= EDUI_MENU_PINNED;
+    menu->pinned = !menu->pinned;
     item->highlighted = !item->highlighted;
-    if (menu->flags & EDUI_MENU_PINNED) {
+    if (menu->pinned) {
         eduiMenuDetach(menu);
         edLevelPinnedMenu = menu;
     } else {
