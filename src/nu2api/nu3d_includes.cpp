@@ -11863,9 +11863,10 @@ extern "C" {
             AnimationDiagnosticNoOp();
         }
         frustum->plane_count = plane_count;
-        NuPortalFrusta[*NuPortalFrustumCount] = frustum;
-        ++*NuPortalFrustumCount;
-        if (*NuPortalFrustumCount >= 16) {
+        i32 *count = NuPortalFrustumCount;
+        NuPortalFrusta[*count] = frustum;
+        ++*count;
+        if (*count >= 16) {
             AnimationDiagnosticNoOp();
         }
         return frustum;
