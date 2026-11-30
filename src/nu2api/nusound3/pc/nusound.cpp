@@ -719,7 +719,7 @@ extern "C" {
                         break;
                     }
                     requested = (((u16 *)PCSoundMixDestination)[i / 16] & (1 << (i & 15))) != 0;
-                    loaded = SoundVoiceManager.samples != NULL ? SoundVoiceManager.samples[i].valid_byte : 0;
+                    loaded = SoundVoiceManager.IsSampleValid(i);
                     if (requested == loaded) {
                         continue;
                     }
@@ -873,10 +873,7 @@ extern "C" void PCSoundPlayPositioned(NUVEC *position, i32 sample_id, i32 volume
     i32 table_index;
     i32 voice_id;
 
-    if (SoundVoiceManager.samples == NULL) {
-        return;
-    }
-    if (SoundVoiceManager.samples[sample_id].valid_byte == 0) {
+    if (!SoundVoiceManager.IsSampleValid(sample_id)) {
         return;
     }
     if (position >= &nusound_special_positions[1] && position <= &nusound_special_positions[4] &&
@@ -922,10 +919,7 @@ extern "C" void PCSoundPlayPositionedLoop(NUVEC *position, i32 sample_id, i32 vo
     bool reused;
     SoundVoiceSlotPC *slot;
 
-    if (SoundVoiceManager.samples == NULL) {
-        return;
-    }
-    if (SoundVoiceManager.samples[sample_id].valid_byte == 0) {
+    if (!SoundVoiceManager.IsSampleValid(sample_id)) {
         return;
     }
     if (position >= &nusound_special_positions[1] && position <= &nusound_special_positions[4] &&
