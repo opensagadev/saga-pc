@@ -17787,21 +17787,14 @@ extern "C" i32 PCFrustumClipSetTestBoxes(PCFrustumClipSet *clip_set, const NUVEC
     return clip_set->TestBoxes(minimum, maximum);
 }
 
-static inline void PostShadowSetPoint(NUVEC4 *out, f32 x, f32 y, f32 z) {
-    out->x = x;
-    out->y = y;
-    out->z = z;
-    out->w = 1.0f;
-}
-
 void PC_SPECIAL_SHADOW_LIGHT::SetupCustomCameraFrustum(NUCAMERA *camera, const f32 *splits, i32 split_count) {
     f32 aspect = 1.0f / camera->aspect;
     f32 fov = ((f64)camera->fov * 180.0) / 3.1415927410125732;
     NuMtxSetPerspectiveD3D(&PostShadowProjection, fov, aspect, camera->near_clip, camera->far_clip);
     NuMtxInv(&PostShadowView, &camera->mtx);
-    PostShadowSetPoint(&eye_position, camera->mtx.m30, camera->mtx.m31, camera->mtx.m32);
+    OccluderVertexSet(&eye_position, camera->mtx.m30, camera->mtx.m31, camera->mtx.m32, 1.0f);
     eye_position.w = 1.0f;
-    PostShadowSetPoint(&camera_forward, camera->mtx.m20, camera->mtx.m21, camera->mtx.m22);
+    OccluderVertexSet(&camera_forward, camera->mtx.m20, camera->mtx.m21, camera->mtx.m22, 1.0f);
     i32 set_count = split_count - 1;
     active_render_set_count = set_count;
     camera_forward.w = 0.0f;
