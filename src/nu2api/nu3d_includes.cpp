@@ -18006,8 +18006,8 @@ extern "C" {
         if (NuAnimDataBitCountInitialized == 0) {
             buildBitCountTable();
         }
+        data = data != NULL ? (void *)((u32)data + (u32)delta) : NULL;
         anim = (NuAnimData2RelocHeader *)data;
-        anim = anim != NULL ? (NuAnimData2RelocHeader *)((u32)anim + (u32)delta) : NULL;
         if (anim != NULL) {
             if ((i32)anim->magic >= 0x414e4934 && (i32)anim->magic <= 0x414e4935) {
                 if (external_delta != 0) {
