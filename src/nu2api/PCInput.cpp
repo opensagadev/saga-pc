@@ -3077,7 +3077,7 @@ i32 PC_INPUT_RUNTIME::BindingAvailable(i32 bank, i32 bank_count, i32 kind, i32 v
     i32 action;
 
     port = auxiliary_ports[bank];
-    if (port < 10 || port > 13) {
+    if (!PcInput_PortIsKeyboard(port)) {
         return 1;
     }
     if (kind == PC_BINDING_KEY) {
