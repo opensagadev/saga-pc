@@ -639,10 +639,10 @@ ShaderCompilerParser::ShaderCompilerParser() : text((ShaderLexicalClassesInit(),
 }
 
 void ShaderCompilerParser::ClearIncludes() {
-    for (std::vector<ShaderParserInclude *>::iterator i = includes.begin(); i != includes.end(); ++i) {
+    for (std::vector<ShaderParserInclude *>::iterator i = includes.begin(); i < includes.end(); ++i) {
         delete *i;
     }
-    includes.erase(includes.begin(), includes.end());
+    includes.clear();
 }
 
 /* Out-of-line copies of the include-list members the parser's loops inline. */
@@ -713,9 +713,10 @@ extern "C" void ShaderParserNuError(void) {
 }
 
 ShaderCompilerBufferAllocator *ShaderCompilerParser::LoadInclude(const char *name) {
-    for (std::vector<ShaderParserInclude *>::iterator i = includes.begin(); i != includes.end(); ++i) {
-        if (strcmp((*i)->name, name) == 0) {
-            return &(*i)->buffer;
+    for (std::vector<ShaderParserInclude *>::iterator i = includes.begin(); i < includes.end(); ++i) {
+        ShaderParserInclude *include = *i;
+        if (strcmp(include->name, name) == 0) {
+            return &include->buffer;
         }
     }
     char directory[256];
