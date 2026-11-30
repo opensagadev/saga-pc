@@ -834,20 +834,6 @@ struct POST_SHADER_PROGRAM_POOL {     // size 0x40c
 extern "C" {
     /* Nonzero when any texel of the 32-bit column at (x, y) has a nonzero alpha. */
     // forceinline: the original inlines this into NuQFntColumnOpaque32, which VC8's own heuristics do not.
-    static __forceinline i32 NuQFntColumnOpaque32Inline(NUTEXBMP *bitmap, i32 x, i32 y, i32 count) {
-        i32 width = bitmap->width;
-        u8 *alpha = bitmap->data + (width * y + x) * 4 + 3;
-        i32 i;
-
-        for (i = 0; i < count && y + i < bitmap->height; i++) {
-            if (*alpha != 0) {
-                return 1;
-            }
-            alpha += width * 4;
-        }
-        return 0;
-    }
-
     /* Claims a free render-texture slot; inlined into each creator. */
     static GRAPHICS_RENDER_TEXTURE *PCGraphicsAllocRenderTexture(void) {
         for (i32 i = 0; i != 32; ++i) {
@@ -2767,63 +2753,81 @@ extern "C" {
     }
 
     static i32 NuQFntColumnOpaque32(NUTEXBMP *bitmap, i32 x, i32 y, i32 count) {
-        return NuQFntColumnOpaque32Inline(bitmap, x, y, count);
+        i32 width = bitmap->width;
+        u8 *alpha = bitmap->data + (width * y + x) * 4 + 3;
+        i32 i;
+
+        for (i = 0; i < count && y + i < bitmap->height; i++) {
+            if (*alpha != 0) {
+                return 1;
+            }
+            alpha += width * 4;
+        }
+        return 0;
     }
 
     static i32 NuQFntFindGlyphStart8(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y, i32 value) {
-        do {
-            do {
-                if (NuQFntColumnDiffers8(bitmap, *x, *y, count, value)) {
-                    return 1;
+        while (1) {
+            if (NuQFntColumnDiffers8(bitmap, *x, *y, count, value)) {
+                return 1;
+            }
+            (*x)++;
+            if (*x >= bitmap->width) {
+                *x = 0;
+                *y += count;
+                if (*y + count >= bitmap->height) {
+                    return 0;
                 }
-                (*x)++;
-            } while (*x < bitmap->width);
-            *x = 0;
-            *y += count;
-        } while (*y + count < bitmap->height);
-        return 0;
+            }
+        }
     }
 
     static i32 NuQFntFindGlyphEnd8(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y, i32 value) {
-        do {
-            do {
-                if (!NuQFntColumnDiffers8(bitmap, *x, *y, count, value)) {
-                    return 1;
+        while (1) {
+            if (!NuQFntColumnDiffers8(bitmap, *x, *y, count, value)) {
+                return 1;
+            }
+            (*x)++;
+            if (*x >= bitmap->width) {
+                *x = 0;
+                *y += count;
+                if (*y + count >= bitmap->height) {
+                    return 0;
                 }
-                (*x)++;
-            } while (*x < bitmap->width);
-            *x = 0;
-            *y += count;
-        } while (*y + count < bitmap->height);
-        return 0;
+            }
+        }
     }
 
     static i32 NuQFntFindGlyphStart32(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y) {
-        do {
-            do {
-                if (NuQFntColumnOpaque32(bitmap, *x, *y, count)) {
-                    return 1;
+        while (1) {
+            if (NuQFntColumnOpaque32(bitmap, *x, *y, count)) {
+                return 1;
+            }
+            (*x)++;
+            if (*x >= bitmap->width) {
+                *x = 0;
+                *y += count;
+                if (*y + count >= bitmap->height) {
+                    return 0;
                 }
-                (*x)++;
-            } while (*x < bitmap->width);
-            *x = 0;
-            *y += count;
-        } while (*y + count < bitmap->height);
-        return 0;
+            }
+        }
     }
 
     static i32 NuQFntFindGlyphEnd32(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y) {
-        do {
-            do {
-                if (!NuQFntColumnOpaque32(bitmap, *x, *y, count)) {
-                    return 1;
+        while (1) {
+            if (!NuQFntColumnOpaque32(bitmap, *x, *y, count)) {
+                return 1;
+            }
+            (*x)++;
+            if (*x >= bitmap->width) {
+                *x = 0;
+                *y += count;
+                if (*y + count >= bitmap->height) {
+                    return 0;
                 }
-                (*x)++;
-            } while (*x < bitmap->width);
-            *x = 0;
-            *y += count;
-        } while (*y + count < bitmap->height);
-        return 0;
+            }
+        }
     }
 
     i32 NuQFntScanX = 0;
