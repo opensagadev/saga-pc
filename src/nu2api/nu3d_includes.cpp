@@ -2146,7 +2146,7 @@ extern "C" void PostBlur7x7High(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod,
             PCGraphicsEffectTextureDimensions(output, (u16)output_lod, &output_width, &output_height);
             f32 dx = radius / (f32)width;
             f32 dy = radius / (f32)height;
-            __declspec(align(16)) NUVEC4 horizontal[7];
+            NUVEC4 horizontal[7];
             NUVEC4 vertical[7];
             OccluderVertexSet(&horizontal[0], dx * offset, 0, .34f, 0);
             OccluderVertexSet(&vertical[0], 0, dy * offset, .34f, 0);
@@ -17476,7 +17476,7 @@ void OcclusionManager::AddOccluder(const NUVEC *a, const NUVEC *b, const NUVEC *
         NuVec4MtxTransform(&projected[1], b, &vpmtx);
         NuVec4MtxTransform(&projected[2], c, &vpmtx);
         if (occluder_dot_threshold > 0.0f) {
-            __declspec(align(16)) NUVEC normal;
+            NUVEC normal;
             OccluderCross(&normal, projected[1] - projected[0], projected[2] - projected[0]);
             NuVecNorm(&normal, &normal);
             f32 z = normal.z;

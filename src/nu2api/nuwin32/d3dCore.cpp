@@ -1363,6 +1363,7 @@ void PC_DEVICE_BACKEND::InitializeAdapter() {
         minimum_width = 800;
         minimum_height = 600;
     }
+
     mode_count = 0;
     for (u32 i = 0; i != total; ++i) {
         factory->methods->enum_adapter_modes(factory, 0, 22, i, &all_modes[i]);
@@ -1373,6 +1374,7 @@ void PC_DEVICE_BACKEND::InitializeAdapter() {
             memset(&all_modes[i], 0, sizeof(GRAPHICS_DISPLAY_MODE));
         }
     }
+
     qsort(all_modes, total, sizeof(GRAPHICS_DISPLAY_MODE), PCGraphicsModeCompare);
     modes = new GRAPHICS_DISPLAY_MODE[mode_count];
     PCByteCopy(modes, all_modes, mode_count * sizeof(GRAPHICS_DISPLAY_MODE));

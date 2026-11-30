@@ -44,6 +44,12 @@ typedef struct NuKeyboardActionRecord { // size 0x17c
     u8 unknown_29_to_17b[0x17c - 0x29]; // 0x029
 } NuKeyboardActionRecord;
 
+/* Records 10 to 13 are the keyboards; the names are guesses. */
+enum NuKeyboardActionSlot {
+    NUKEYBOARDACTION_PRIMARY = 10,
+    NUKEYBOARDACTION_SECONDARY = 11,
+};
+
 typedef struct NuKeyboardActionState {        // size 0x660c
     u8 unknown_0000_to_4e33[0x4e34];          // 0x0000
     NuKeyboardActionRecord records[14];       // 0x4e34
@@ -4331,9 +4337,9 @@ void PcInput_EnableKeyboards(const i16 *keys, i32 count) {
         }
     }
     if (!recognized) {
-        i32 key = 10;
+        i32 key = NUKEYBOARDACTION_PRIMARY;
         if (state->fallback_action != 0) {
-            key = 11;
+            key = NUKEYBOARDACTION_SECONDARY;
         }
         state->records[key].active = 1;
     }
