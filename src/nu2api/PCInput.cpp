@@ -3816,10 +3816,10 @@ void PC_INPUT_RUNTIME::ServicePendingCapture() {
     }
     UpdateMouse();
     for (i32 port = 0; port < 14; ++port) {
-        u32 mask = 1u << port;
         // Native 6d87a7 JNE skips SET bits: preserve this condition, even though
         // CaptureBinding then sees a clear bit and returns without recording.
-        if (!(action_mask & mask)) {
+        if (!(action_mask & (1u << port))) {
+            u32 mask = 1u << port;
             read_mask |= mask;
             action_mask &= ~mask;
             i32 valid = SampleDevice(port, &raw_sample);
