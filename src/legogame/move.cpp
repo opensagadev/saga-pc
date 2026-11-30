@@ -11180,12 +11180,12 @@ void GameObjectStuffAfterAnimation(void) {
 }
 
 static void CommunicateCode(GAMEOBJECT *object, i32 pressed, i32 mode) {
-    GAMEOBJECT *target;
     f32 *frame;
     f32 *events;
     f32 elapsed;
-    i32 i;
     i32 random;
+    GAMEOBJECT *target;
+    i32 i;
     if (object->player.character_context == CHARACTER_CONTEXT_COMMUNICATE) {
         frame = AnimPlaying(&object->anim_packet, object->player.context_animation, 1, 0);
         if (frame == NULL) {
@@ -11197,7 +11197,7 @@ static void CommunicateCode(GAMEOBJECT *object, i32 pressed, i32 mode) {
                 if (*frame <= events[0]) {
                     object->player.communicate_blend = 0.0f;
                 } else if (*frame < events[1]) {
-                    object->player.communicate_blend = (*frame - events[0]) / (events[1] - events[0]);
+                    object->player.communicate_blend = ((*frame - events[0]) / (events[1] - events[0]));
                 } else if (*frame < events[2]) {
                     object->player.communicate_blend = 1.0f;
                 } else if (*frame < events[3]) {
