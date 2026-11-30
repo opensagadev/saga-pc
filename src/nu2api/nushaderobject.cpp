@@ -229,12 +229,12 @@ void PCShaderProbeHLSLConstants(NuShaderObject *shader, ID3DXConstantTable *vert
         if (handle == NULL) {
             continue;
         }
-        description_count = 1;
         if (PCDeviceHardwareVertexProcessingPC == PC_SHADER_MODEL_3_0 && uniform->register_index >= 0) {
             continue;
         }
         parameter = PCShaderAllocateParameter(shader, i);
         parameter->metadata = (parameter->metadata & 0x0fffffff) | ((u32)stage << 28);
+        description_count = 1;
         table->GetConstantDesc(handle, &description, &description_count);
         if (description.type_kind == D3DXPT_FLOAT) {
             if (description.class_kind == D3DXPC_SCALAR) {
