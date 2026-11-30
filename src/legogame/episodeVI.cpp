@@ -1751,7 +1751,7 @@ extern "C" {
 
         DeathStar2BattleFire_UpdateSlowDownMul(FRAMETIME);
         if (Player[0] != NULL) {
-            FireDeltaPosition = (f32)((f64)Player[0]->character_data->game_character->run_speed * 1.25);
+            FireDeltaPosition = Player[0]->character_data->game_character->run_speed * 1.25;
         } else {
             FireDeltaPosition = 30.0f;
         }
