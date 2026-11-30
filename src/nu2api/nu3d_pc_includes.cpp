@@ -8061,24 +8061,25 @@ extern "C" {
 
     PC_FRAMEBUFFER *PCGraphicsCreateFramebuffer(void) {
         i32 index;
+        PC_FRAMEBUFFER *frame = NULL;
+
         for (index = 0; index != 32; ++index) {
             if (PcFramebufferActive[index] == 0) {
                 PcFramebufferActive[index] = 1;
-                PC_FRAMEBUFFER *frame = &PcFramebufferPool[index];
-                if (frame == NULL) {
-                    PCGraphicsError();
-                    return NULL;
-                }
-                for (index = 0; index != 5; ++index) {
-                    frame->targets[index].Reset();
-                    frame->clear_colour[index] = 0xffffffff;
-                }
-                frame->changed = 1;
-                return frame;
+                frame = &PcFramebufferPool[index];
+                break;
             }
         }
-        PCGraphicsError();
-        return NULL;
+        if (frame == NULL) {
+            PCGraphicsError();
+            return NULL;
+        }
+        for (index = 0; index != 5; ++index) {
+            frame->targets[index].Reset();
+            frame->clear_colour[index] = 0xffffffff;
+        }
+        frame->changed = 1;
+        return frame;
     }
 
     void PCGraphicsDestroyFramebuffer(PC_FRAMEBUFFER *frame) {
