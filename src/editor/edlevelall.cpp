@@ -5367,9 +5367,9 @@ void ClassEditor::cbEdFilterLED(eduimenu_s *, eduiitem_s *item, u32) {
 
 /* Pinning keeps the menu open when it loses the focus; unpinning closes it. */
 void ClassEditor::cbEdClassSetPinned(eduimenu_s *menu, eduiitem_s *item, u32) {
-    menu->flags ^= EDUI_MENU_PINNED;
+    menu->pinned = !menu->pinned;
     item->highlighted = !item->highlighted;
-    if (menu->flags & EDUI_MENU_PINNED) {
+    if (menu->pinned) {
         eduiMenuDetach(menu);
         edLevelPinnedMenu = menu;
     } else {
