@@ -44,6 +44,12 @@ typedef struct NuKeyboardActionRecord { // size 0x17c
     u8 unknown_29_to_17b[0x17c - 0x29]; // 0x029
 } NuKeyboardActionRecord;
 
+/* Records 10 to 13 are the keyboards; the names are guesses. */
+enum NuKeyboardActionSlot {
+    NUKEYBOARDACTION_PRIMARY = 10,
+    NUKEYBOARDACTION_SECONDARY = 11,
+};
+
 typedef struct NuKeyboardActionState {        // size 0x660c
     u8 unknown_0000_to_4e33[0x4e34];          // 0x0000
     NuKeyboardActionRecord records[14];       // 0x4e34
@@ -536,7 +542,7 @@ i32 PC_INPUT_RUNTIME::FindPrimaryConfig(PC_INPUT_CONFIG *config) {
 void PC_INPUT_RUNTIME::PromoteConfig(PC_INPUT_CONFIG *records, i32 count, PC_INPUT_CONFIG *config) {
     i32 index = 0;
     for (; index < count; ++index) {
-        if (config->product_id == records[index].product_id && records[index].key == config->key) {
+        if (config->product_id == records[index].product_id && config->key == records[index].key) {
             break;
         }
     }
@@ -2683,8 +2689,7 @@ extern "C" {
 
 static void PcMouseUpdateInterpolation(void) {
     f32 elapsed = NuTimeGetFrameTime();
-    f32 exponent = (f32)(elapsed * 4.0);
-    PcMouseInterpolation = 1.0f - 1.0f / NuPow(2.0f, exponent);
+    PcMouseInterpolation = 1.0f - 1.0f / NuPow(2.0f, (f32)(elapsed * 4.0));
 }
 
 extern "C" {
@@ -2701,7 +2706,7 @@ void PC_INPUT_RUNTIME::ApplyMouseAxis(PC_INPUT_SAMPLE *sample) {
     f32 y = (f32)(runtime->mouse.delta[1] * -4.0);
     f32 square = x * x + y * y;
     if (square > 100000.0f) {
-        PcMouseTargetAngle = NuAtan2D(y, x);
+        PcMouseTargetAngle = NuAtan2D(x, y);
         i32 difference = PcMouseTargetAngle - PcMouseCurrentAngle;
         if (difference > 32768) {
             PcMouseCurrentAngle += 65536;
@@ -2736,10 +2741,10 @@ void PC_INPUT_RUNTIME::ApplyMouseAxis(PC_INPUT_SAMPLE *sample) {
     i32 sine = (PcMouseCurrentAngle >> 1) & 32767;
     f32 fx = -NuTrigTable[cosine] * PcMouseRadius;
     fx += 1.0f;
+    f32 scaled_x = (f32)(fx * 127.5);
     f32 fy = -NuTrigTable[sine] * PcMouseRadius;
     fy += 1.0f;
     sample->analog[0] = (u8)(i32)(fy * 127.5);
-    f32 scaled_x = (f32)(fx * 127.5);
     sample->analog[1] = (u8)(i32)scaled_x;
 }
 
@@ -3169,19 +3174,21 @@ i32 PC_INPUT_RUNTIME::ResolveAuxiliaryConflicts(i32 auxiliary_index, i32 bank_co
 
 i32 PC_INPUT_RUNTIME::SelectConfiguration(i32 port, i32 key, i32 auxiliary_index) {
     PC_INPUT_CONFIG *config = NULL;
+    i32 search_key = key;
     for (i32 attempt = 0; attempt < 3; ++attempt) {
-        config = FindConfig(3, port, key);
+        config = FindConfig(3, port, search_key);
         if (config != NULL) {
             break;
         }
-        if (++key == 3) {
-            key = 0;
+        if (++search_key == 3) {
+            search_key = 0;
         }
     }
     InstallConfig(config, port, key, auxiliary_index >= 0, auxiliary_index);
     if (auxiliary_index >= 0 && (u32)(port - 10) <= 3) {
+        i32 ports[4];
         for (i32 device = 0; device < 3; ++device) {
-            (void)NuPadGetPort(device);
+            ports[device] = NuPadGetPort(device);
         }
         if (ResolveAuxiliaryConflicts(auxiliary_index, 4)) {
             config = NULL;
@@ -3204,13 +3211,14 @@ u8 PC_INPUT_RUNTIME::InstallDropInConfiguration(i32 port, i32 player_index) {
     }
     i32 key = player_index;
     PC_INPUT_CONFIG *config = NULL;
+    i32 search_key = key;
     for (i32 attempt = 0; attempt < 3; ++attempt) {
-        config = FindConfig(3, port, key);
+        config = FindConfig(3, port, search_key);
         if (config != NULL) {
             break;
         }
-        if (++key == 3) {
-            key = 0;
+        if (++search_key == 3) {
+            search_key = 0;
         }
     }
     if (config == NULL) {
@@ -4329,7 +4337,11 @@ void PcInput_EnableKeyboards(const i16 *keys, i32 count) {
         }
     }
     if (!recognized) {
-        state->records[state->fallback_action != 0 ? 11 : 10].active = 1;
+        i32 key = NUKEYBOARDACTION_PRIMARY;
+        if (state->fallback_action != 0) {
+            key = NUKEYBOARDACTION_SECONDARY;
+        }
+        state->records[key].active = 1;
     }
 }
 

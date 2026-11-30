@@ -260,10 +260,11 @@ i32 NuNetEmu::SplitSendPacket(EmuPacket *packet) {
 i32 NuNetEmu::SendTo(void *data, i32 size, u32 *address, i32 flags) {
     if (enabled) {
         i32 sent = size;
+        bool lost = false;
         switch (loss_mode) {
             case 1:
                 if (NuRandFloat() < loss_chance) {
-                    return sent;
+                    lost = true;
                 }
                 break;
             case 2:
@@ -272,38 +273,40 @@ i32 NuNetEmu::SendTo(void *data, i32 size, u32 *address, i32 flags) {
                 }
                 if (burst_remaining > 0) {
                     burst_remaining--;
-                    return sent;
+                    lost = true;
                 }
                 break;
         }
 
-        if (packet_count < max_packets) {
-            EmuPacket *packet = FindPacket(address, size);
-            if (packet == NULL) {
-                packet = new EmuPacket(address);
-                u32 now = UtilGetFrameStartTime();
-                if (max_latency > 0) {
-                    packet->send_time = (u32)(NuRandFloat() * (max_latency - min_latency)) + min_latency + now;
-                } else {
-                    packet->send_time = 0;
+        if (!lost) {
+            if (packet_count < max_packets) {
+                EmuPacket *packet = FindPacket(address, size);
+                if (packet == NULL) {
+                    packet = new EmuPacket(address);
+                    u32 now = UtilGetFrameStartTime();
+                    if (max_latency > 0) {
+                        packet->send_time = (u32)(NuRandFloat() * (max_latency - min_latency)) + min_latency + now;
+                    } else {
+                        packet->send_time = 0;
+                    }
+                    packet->creation_time = now;
+                    packet->flush_time = now + flush_delay;
+                    packet->next = NULL;
+                    packet->previous = last_packet;
+                    if (last_packet != NULL) {
+                        last_packet->next = packet;
+                    }
+                    last_packet = packet;
+                    if (first_packet == NULL) {
+                        first_packet = packet;
+                    }
+                    packet_count++;
                 }
-                packet->creation_time = now;
-                packet->flush_time = now + flush_delay;
-                packet->next = NULL;
-                packet->previous = last_packet;
-                if (last_packet != NULL) {
-                    last_packet->next = packet;
-                }
-                last_packet = packet;
-                if (first_packet == NULL) {
-                    first_packet = packet;
-                }
-                packet_count++;
+                packet->AddPayload(data, size);
+                queued_bytes += size;
+            } else {
+                sent = 0;
             }
-            packet->AddPayload(data, size);
-            queued_bytes += size;
-        } else {
-            sent = 0;
         }
         return sent;
     }

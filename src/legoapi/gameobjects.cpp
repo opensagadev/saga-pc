@@ -58,7 +58,7 @@ GAMEOBJECT *AddGameObject(void) {
         object->origin_scale = 1.0f;
         object->collision_scale = 1.0f;
         object->reflection_height = 2000000.0f;
-        object->sock_index = 0xff;
+        object->sock_index = -1;
         object->movement_mode = 2;
         identity = (u64)1 << object->object_id;
         object->collision_identity_mask[0] = (u32)identity;
@@ -67,9 +67,9 @@ GAMEOBJECT *AddGameObject(void) {
         object->water_height = 2000000.0f;
         object->layer_mask = 1;
         object->floor_height = 2000000.0f;
-        object->roof_surface_id = 0xff;
+        object->roof_surface_id = -1;
         object->ground_layer = -1;
-        object->jump_animation_state = 0xff;
+        object->floor_surface = -1;
         RecomputeHighGameObject();
         ((APIOBJECT *)object)->owner = object;
         object->ai_packet.owner = object;
@@ -501,7 +501,7 @@ void UpdateLastSafePosition(GAMEOBJECT *object) {
                 object->flags_1fc_word |= 0x2000;
             }
             if ((object->player_slot == 0 || object->player_slot == 1) && object->player.keep_time <= 0.0f &&
-                GameCam->blend_time >= GameCam->blend_duration && object->sock_index != 0xff) {
+                GameCam->blend_time >= GameCam->blend_duration && object->sock_index != -1) {
                 if (object->player.takeover_owner != NULL &&
                     (LEGOCONTEXT_GETIN == -1 || object->player.character_context != LEGOCONTEXT_GETIN) &&
                     (LEGOCONTEXT_BEENTAKENOVER == -1 || object->player.character_context != LEGOCONTEXT_BEENTAKENOVER)) {

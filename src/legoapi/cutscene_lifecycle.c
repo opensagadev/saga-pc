@@ -343,7 +343,11 @@ static void CutLocatorFixPtrs(CUT_SCENE_LOAD *scene, i32 string_delta, i32 reloc
             for (i = 0; i < system->type_count; ++i) {
                 CUT_LOAD_LOCATOR_TYPE *type = &system->types[i];
                 if (type->name != NULL) {
-                    type->name = mode == 0 ? scene->strings + (u32)type->name - 1 : (char *)((u32)type->name + string_delta);
+                    if (mode == 0) {
+                        type->name = scene->strings + (u32)type->name - 1;
+                    } else {
+                        type->name = (char *)((u32)type->name + string_delta);
+                    }
                 }
             }
         }
@@ -385,7 +389,11 @@ static void CutCharacterFixPtrs(CUT_SCENE_LOAD *scene, i32 string_delta, i32 rel
             for (i = 0; i < system->count; ++i) {
                 CUT_LOAD_CHARACTER *character = &system->characters[i];
                 if (character->name != NULL) {
-                    character->name = mode == 0 ? scene->strings + (u32)character->name - 1 : (char *)((u32)character->name + string_delta);
+                    if (mode == 0) {
+                        character->name = scene->strings + (u32)character->name - 1;
+                    } else {
+                        character->name = (char *)((u32)character->name + string_delta);
+                    }
                 }
                 if (relocation_delta != 0) {
                     if (character->animation != NULL) {

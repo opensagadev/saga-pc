@@ -310,7 +310,7 @@ extern "C" {
         WORLDINFO *world = world_ptr;
         char filename[256];
         sprintf(filename, "%s.rtl", path);
-        world->rtl_set = rtlLoadSet(filename, &world->giz_buffer, world->buffer_end.addr);
+        world->rtl_set = rtlLoadSet(filename, &world->giz_buffer, world->buffer_end);
         sprintf(filename, "%s.bur", path);
         world->burnset = edrtlBurnoutLoad(filename, &world->giz_buffer, world->buffer_end.addr);
     }

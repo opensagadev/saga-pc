@@ -385,8 +385,7 @@ void SoundVoiceManagerPC::PlaySample(i32 sample_index, u8 loop) {
     if (loop) {
         flags = 1;
     }
-    SoundSamplePC *sample = &samples[sample_index];
-    sample->buffer->Play(0, 0, flags);
+    samples[sample_index].buffer->Play(0, 0, flags);
 }
 
 u8 SoundVoiceManagerPC::IsSampleValid(i32 sample_index) {
