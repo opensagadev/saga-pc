@@ -9152,7 +9152,7 @@ static void ImplodeReadOffsetLengthsPrivate(i32 table_size, i32 bit_count, i32 z
             }
         }
 
-        ImplodeFillBuf(value >= 7 ? value - 3 : 3);
+        ImplodeFillBuf(value < 7 ? 3 : value - 3);
 
         ImplodeOffsetLengths[i] = value;
         i++;
