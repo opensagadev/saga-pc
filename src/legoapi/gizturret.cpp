@@ -886,11 +886,11 @@ extern "C" {
             return;
         }
         if (turret->behavior_flags & TURRET_TARGETS_BADDIES) {
-            candidates = baddies;
             count = baddy_count;
+            candidates = baddies;
         } else {
-            candidates = goodies;
             count = goody_count;
+            candidates = goodies;
         }
         if (count == 0 || candidates == NULL) {
             return;
@@ -914,32 +914,32 @@ extern "C" {
             }
             flags = turret->behavior_flags;
             if (flags & 0x10) {
-                if (selected == NULL) {
-                    goto select;
-                }
-                candidate_flag = candidate->character_data->model_flags & CHARACTER_MODEL_DROID;
-                if (candidate_flag && !(selected->character_data->model_flags & CHARACTER_MODEL_DROID)) {
-                    goto select;
-                }
-                if (candidate_flag != (selected->character_data->model_flags & CHARACTER_MODEL_DROID)) {
-                    continue;
+                if (selected != NULL) {
+                    candidate_flag = candidate->character_data->model_flags & CHARACTER_MODEL_DROID;
+                    if (!candidate_flag || (selected->character_data->model_flags & CHARACTER_MODEL_DROID)) {
+                        if (candidate_flag != (selected->character_data->model_flags & CHARACTER_MODEL_DROID)) {
+                            continue;
+                        }
+                        if (!(distance < selected_distance)) {
+                            continue;
+                        }
+                    }
                 }
             } else if (flags & 8) {
-                if (selected == NULL) {
-                    goto select;
+                if (selected != NULL) {
+                    candidate_flag = (candidate->flags_1fc_word >> 7) & 1;
+                    if (!candidate_flag || (selected->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
+                        if (candidate_flag != ((selected->flags_1fc_word >> 7) & 1)) {
+                            continue;
+                        }
+                        if (!(distance < selected_distance)) {
+                            continue;
+                        }
+                    }
                 }
-                candidate_flag = (candidate->flags_1fc_word >> 7) & 1;
-                if (candidate_flag && !(selected->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
-                    goto select;
-                }
-                if (candidate_flag != ((selected->flags_1fc_word >> 7) & 1)) {
-                    continue;
-                }
-            }
-            if (!(distance < selected_distance)) {
+            } else if (!(distance < selected_distance)) {
                 continue;
             }
-        select:
             selected = candidate;
             selected_distance = distance;
         }
