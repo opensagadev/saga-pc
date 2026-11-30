@@ -104,6 +104,14 @@
 #include "legoapi/render/core/terrain_internal.h"
 #include "nu2api/numath/nuang.h"
 
+/* The unit's report function. Its print is compiled out of the shipped build; what is left stores through a pointer to its own
+ * local, which emits nothing but keeps every call. */
+extern "C" void TerrainDiagnosticNoOpPC(const void *context, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
 extern "C" {
     static f32 DebrisFabs(f32 f) {
         f32 rv;
