@@ -858,9 +858,12 @@ NUFILE NuFileOpen(const char *filepath, i32 mode) {
 }
 
 static void DecryptData(PC_FILEPAKHDR *header, u32 length, const u8 *key, i32 key_length) {
-    u8 *bytes = (u8 *)(header + 1);
-    i32 index = 0;
+    u8 *bytes;
+    i32 index;
+
     length -= sizeof(PC_FILEPAKHDR);
+    index = 0;
+    bytes = (u8 *)(header + 1);
     while (length != 0) {
         --length;
         *bytes -= key[index++];
