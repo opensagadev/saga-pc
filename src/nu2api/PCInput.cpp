@@ -2700,7 +2700,7 @@ void PC_INPUT_RUNTIME::ApplyMouseAxis(PC_INPUT_SAMPLE *sample) {
     f32 y = (f32)(runtime->mouse.delta[1] * -4.0);
     f32 square = x * x + y * y;
     if (square > 100000.0f) {
-        PcMouseTargetAngle = NuAtan2D(y, x);
+        PcMouseTargetAngle = NuAtan2D(x, y);
         i32 difference = PcMouseTargetAngle - PcMouseCurrentAngle;
         if (difference > 32768) {
             PcMouseCurrentAngle += 65536;
@@ -2735,10 +2735,10 @@ void PC_INPUT_RUNTIME::ApplyMouseAxis(PC_INPUT_SAMPLE *sample) {
     i32 sine = (PcMouseCurrentAngle >> 1) & 32767;
     f32 fx = -NuTrigTable[cosine] * PcMouseRadius;
     fx += 1.0f;
+    f32 scaled_x = (f32)(fx * 127.5);
     f32 fy = -NuTrigTable[sine] * PcMouseRadius;
     fy += 1.0f;
     sample->analog[0] = (u8)(i32)(fy * 127.5);
-    f32 scaled_x = (f32)(fx * 127.5);
     sample->analog[1] = (u8)(i32)scaled_x;
 }
 
