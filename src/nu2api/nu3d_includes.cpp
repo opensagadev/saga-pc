@@ -14453,7 +14453,6 @@ extern "C" {
         NUVEC4 extent;
         __declspec(align(16)) NUVEC4 center;
         NUMTX absolute;
-        f32 value;
 
         extent.x = display->bounds_max.x - display->bounds_min.x;
         extent.y = display->bounds_max.y - display->bounds_min.y;
@@ -14469,6 +14468,7 @@ extern "C" {
         center.z *= 0.5;
 
         {
+            f32 value;
             u32 bits;
             value = draw_matrix.m00;
             bits = *(u32 *)&value & 0x7fffffff;
@@ -14483,10 +14483,10 @@ extern "C" {
         NuVec4AbsPrivate(&absolute.rows[1], &draw_matrix.rows[1]);
         NuVec4AbsPrivate(&absolute.rows[2], &draw_matrix.rows[2]);
         f32 extent_x = absolute.rows[0].x * extent.x + absolute.rows[1].x * extent.y + absolute.rows[2].x * extent.z;
-        value = absolute.rows[0].y * extent.x + absolute.rows[1].y * extent.y + absolute.rows[2].y * extent.z;
+        f32 extent_y = absolute.rows[0].y * extent.x + absolute.rows[1].y * extent.y + absolute.rows[2].y * extent.z;
         extent.z = absolute.rows[0].z * extent.x + absolute.rows[1].z * extent.y + absolute.rows[2].z * extent.z;
         extent.x = extent_x;
-        extent.y = value;
+        extent.y = extent_y;
         NuVecMtxTransform(&center.xyz, &center.xyz, &draw_matrix);
         center.w = NuFsqrt(extent.x + extent.y + extent.z);
         if ((display_scene->render_flags & 0x4000) != 0) {
