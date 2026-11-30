@@ -7562,133 +7562,133 @@ extern "C" {
         i32 page_up;
         cbInteractMenuKeySelect(menu);
         if (pad && !item_result) {
-        to_last = 0;
-        to_first = 0;
-        down = 0;
-        up = 0;
-        page_up = 0;
-        if (menu && menu->selected && menu->selected->input && !menu->selected->disabled && pad->digital_buttons) {
-            if (menu->selected->input(menu, menu->selected, pad->digital_buttons, pad->digital_buttons_pressed)) {
-                return 0;
+            to_last = 0;
+            to_first = 0;
+            down = 0;
+            up = 0;
+            page_up = 0;
+            if (menu && menu->selected && menu->selected->input && !menu->selected->disabled && pad->digital_buttons) {
+                if (menu->selected->input(menu, menu->selected, pad->digital_buttons, pad->digital_buttons_pressed)) {
+                    return 0;
+                }
             }
-        }
-        if (menu->horizontal) {
-            down_button = PAD_BUTTON_RIGHT;
-            up_button = PAD_BUTTON_LEFT;
-        } else {
-            down_button = PAD_BUTTON_DOWN;
-            up_button = PAD_BUTTON_UP;
-        }
-        if (pad->digital_buttons_pressed & up_button) {
-            up_rept = 1.0f / 3.0f;
-            up = 1;
-        }
-        if ((pad->digital_buttons & up_button) && up_rept > 0.0f) {
-            up_rept -= delta_time;
-            if (up_rept <= 0.0f) {
-                up_rept = 1.0f / 6.0f;
+            if (menu->horizontal) {
+                down_button = PAD_BUTTON_RIGHT;
+                up_button = PAD_BUTTON_LEFT;
+            } else {
+                down_button = PAD_BUTTON_DOWN;
+                up_button = PAD_BUTTON_UP;
+            }
+            if (pad->digital_buttons_pressed & up_button) {
+                up_rept = 1.0f / 3.0f;
                 up = 1;
             }
-        }
-        if (!menu->pinned && !menu->horizontal) {
-            if ((pad->digital_buttons & PAD_BUTTON_LEFT) && !(menu->flags & EDUI_MENU_FIXED)) {
-                i32 distance = (i32)(delta_time * 1500.0f);
-                if (distance < 1) {
-                    distance = 1;
+            if ((pad->digital_buttons & up_button) && up_rept > 0.0f) {
+                up_rept -= delta_time;
+                if (up_rept <= 0.0f) {
+                    up_rept = 1.0f / 6.0f;
+                    up = 1;
                 }
-                menu->x -= distance;
             }
-            if ((pad->digital_buttons & PAD_BUTTON_RIGHT) && !(menu->flags & EDUI_MENU_FIXED)) {
-                i32 distance = (i32)(delta_time * 1500.0f);
-                if (distance < 1) {
-                    distance = 1;
+            if (!menu->pinned && !menu->horizontal) {
+                if ((pad->digital_buttons & PAD_BUTTON_LEFT) && !(menu->flags & EDUI_MENU_FIXED)) {
+                    i32 distance = (i32)(delta_time * 1500.0f);
+                    if (distance < 1) {
+                        distance = 1;
+                    }
+                    menu->x -= distance;
                 }
-                menu->x += distance;
+                if ((pad->digital_buttons & PAD_BUTTON_RIGHT) && !(menu->flags & EDUI_MENU_FIXED)) {
+                    i32 distance = (i32)(delta_time * 1500.0f);
+                    if (distance < 1) {
+                        distance = 1;
+                    }
+                    menu->x += distance;
+                }
             }
-        }
-        if (pad->digital_buttons_pressed & down_button) {
-            down_rept = 1.0f / 3.0f;
-            down = 1;
-        }
-        if ((pad->digital_buttons & down_button) && down_rept > 0.0f) {
-            down_rept -= delta_time;
-            if (down_rept <= 0.0f) {
-                down_rept = 1.0f / 6.0f;
+            if (pad->digital_buttons_pressed & down_button) {
+                down_rept = 1.0f / 3.0f;
                 down = 1;
             }
-        }
-        if (up && (pad->digital_buttons & PAD_BUTTON_L2)) {
-            to_first = 1;
-        }
-        if (down && (pad->digital_buttons & PAD_BUTTON_L2)) {
-            to_last = 1;
-        }
-        if (up && (pad->digital_buttons & PAD_BUTTON_R2)) {
-            page_up = 1;
-        }
-        if (down && (pad->digital_buttons & PAD_BUTTON_R2) && menu->last_visible) {
-            eduiitem_s *item;
-            i32 count = 1;
-            for (item = menu->first_visible; item && item != menu->last_visible; item = item->next) {
-                ++count;
-            }
-            while (count && menu->selected->next) {
-                --count;
-                menu->selected = menu->selected->next;
-            }
-            return 0;
-        }
-        if (page_up && menu->last_visible) {
-            eduiitem_s *item;
-            i32 count = 1;
-            for (item = menu->first_visible; item && item != menu->last_visible; item = item->next) {
-                ++count;
-            }
-            menu->selected = menu->first_visible;
-            while (count && menu->selected->previous) {
-                --count;
-                menu->selected = menu->selected->previous;
-                menu->first_visible = menu->selected;
-            }
-            return 0;
-        }
-        if (up && menu->selected && menu->selected->previous) {
-            do {
-                eduiitem_s *item;
-                if (menu->selected == menu->first_visible) {
-                    menu->first_visible = menu->selected->previous;
+            if ((pad->digital_buttons & down_button) && down_rept > 0.0f) {
+                down_rept -= delta_time;
+                if (down_rept <= 0.0f) {
+                    down_rept = 1.0f / 6.0f;
+                    down = 1;
                 }
-                item = menu->selected->previous;
-                while (item->type == EDUIITEM_SEPARATOR) {
-                    item = item->previous;
-                }
-                menu->selected = item;
-            } while (menu->selected->previous && to_first);
-            return 0;
-        }
-        if (down && menu->selected && menu->selected->next) {
-            do {
-                eduiitem_s *item = menu->selected->next;
-                while (item->type == EDUIITEM_SEPARATOR) {
-                    item = item->next;
-                }
-                menu->selected = item;
-            } while (menu->selected->next && to_last);
-            if (to_last) {
+            }
+            if (up && (pad->digital_buttons & PAD_BUTTON_L2)) {
+                to_first = 1;
+            }
+            if (down && (pad->digital_buttons & PAD_BUTTON_L2)) {
+                to_last = 1;
+            }
+            if (up && (pad->digital_buttons & PAD_BUTTON_R2)) {
+                page_up = 1;
+            }
+            if (down && (pad->digital_buttons & PAD_BUTTON_R2) && menu->last_visible) {
                 eduiitem_s *item;
                 i32 count = 1;
                 for (item = menu->first_visible; item && item != menu->last_visible; item = item->next) {
                     ++count;
                 }
-                menu->first_visible = menu->selected;
-                while (count && menu->first_visible->previous) {
+                while (count && menu->selected->next) {
                     --count;
-                    menu->first_visible = menu->first_visible->previous;
+                    menu->selected = menu->selected->next;
                 }
+                return 0;
             }
-            return 0;
-        }
-        eduiCheckForPadMenuCancel(menu, pad);
+            if (page_up && menu->last_visible) {
+                eduiitem_s *item;
+                i32 count = 1;
+                for (item = menu->first_visible; item && item != menu->last_visible; item = item->next) {
+                    ++count;
+                }
+                menu->selected = menu->first_visible;
+                while (count && menu->selected->previous) {
+                    --count;
+                    menu->selected = menu->selected->previous;
+                    menu->first_visible = menu->selected;
+                }
+                return 0;
+            }
+            if (up && menu->selected && menu->selected->previous) {
+                do {
+                    eduiitem_s *item;
+                    if (menu->selected == menu->first_visible) {
+                        menu->first_visible = menu->selected->previous;
+                    }
+                    item = menu->selected->previous;
+                    while (item->type == EDUIITEM_SEPARATOR) {
+                        item = item->previous;
+                    }
+                    menu->selected = item;
+                } while (menu->selected->previous && to_first);
+                return 0;
+            }
+            if (down && menu->selected && menu->selected->next) {
+                do {
+                    eduiitem_s *item = menu->selected->next;
+                    while (item->type == EDUIITEM_SEPARATOR) {
+                        item = item->next;
+                    }
+                    menu->selected = item;
+                } while (menu->selected->next && to_last);
+                if (to_last) {
+                    eduiitem_s *item;
+                    i32 count = 1;
+                    for (item = menu->first_visible; item && item != menu->last_visible; item = item->next) {
+                        ++count;
+                    }
+                    menu->first_visible = menu->selected;
+                    while (count && menu->first_visible->previous) {
+                        --count;
+                        menu->first_visible = menu->first_visible->previous;
+                    }
+                }
+                return 0;
+            }
+            eduiCheckForPadMenuCancel(menu, pad);
         }
         return 0;
     }
