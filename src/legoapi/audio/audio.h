@@ -89,7 +89,6 @@ extern "C" {
     void PlayRepeatSfx(char *, i32, f32, char, f32, NUVEC *);
     void UpdateRepeatSfx(void);
     extern struct GAMEAUDIO GameAudioStorage;
-    extern struct GAMEAUDIO *GameAudio;
     void SfxSetFileTable(struct sfx_file_info_s *records);
     extern i16 *AmbientPairTab;
     void PlayFootStepSfx(struct gameobject_s *);
@@ -100,7 +99,6 @@ extern "C" {
         u8 unknown_004[0x18];             // 0x04
     } PC_MUSIC_ACTION_PAIR;
 
-    extern PC_MUSIC_ACTION_PAIR *ActionPairTab;
     extern i32 (*CheckMusicOtherFn)(void);
     extern i32 (*GameAudio_ActionMusicFn)(void);
     void GameAudio_PlaySfxAndSetVolume(i32 sfx, NUVEC *position, f32 volume);

@@ -24,25 +24,54 @@ typedef struct TIGHTROPE_s TIGHTROPE_s;
 struct TIGHTROPE_s { // size 0x48
     char name[16];   // 0x00
 
-    union { // size 0xc
-        NUVEC start_position;
-        NUVEC start;
+    union { // size 0x18
+
+        struct {                  // size 0x18
+            NUVEC start_position; // 0x10
+            NUVEC end_position;   // 0x1c
+        };
+
+        struct {         // size 0x18
+            NUVEC start; // 0x10
+            NUVEC end;   // 0x1c
+        };
+
+        NUVEC positions[2];
     }; // 0x10
 
-    union { // size 0xc
-        NUVEC end_position;
-        NUVEC end;
-    }; // 0x1c
+    union { // size 0x4
 
-    u16 start_pitch;       // 0x28
-    u16 end_pitch;         // 0x2a
-    u16 start_yaw;         // 0x2c
-    u16 end_yaw;           // 0x2e
-    u8 start_post_variant; // 0x30
-    u8 end_post_variant;   // 0x31
-    i8 show_start_post;    // 0x32
-    u8 pad_33;             // 0x33
-    NUVEC direction;       // 0x34
+        struct {             // size 0x4
+            u16 start_pitch; // 0x28
+            u16 end_pitch;   // 0x2a
+        };
+
+        u16 pitch[2];
+    }; // 0x28
+
+    union { // size 0x4
+
+        struct {           // size 0x4
+            u16 start_yaw; // 0x2c
+            u16 end_yaw;   // 0x2e
+        };
+
+        u16 yaw[2];
+    }; // 0x2c
+
+    union { // size 0x2
+
+        struct {                   // size 0x2
+            u8 start_post_variant; // 0x30
+            u8 end_post_variant;   // 0x31
+        };
+
+        u8 post_variant[2];
+    }; // 0x30
+
+    i8 show_start_post; // 0x32
+    u8 pad_33;          // 0x33
+    NUVEC direction;    // 0x34
 
     union { // size 0x4
         f32 length;

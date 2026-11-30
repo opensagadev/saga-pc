@@ -11,7 +11,7 @@ extern "C" {
 
 extern "C" {
     // Fills one vertex element of stream 0 at the given byte offset; returns the offset after it.
-    static __forceinline i32 PCVertexElementSet(PC_VERTEX_ELEMENT *element, i32 offset, u8 type, u8 usage, u8 usage_index, i32 byte_count) {
+    static inline i32 PCVertexElementSet(PC_VERTEX_ELEMENT *element, i32 offset, u8 type, u8 usage, u8 usage_index, i32 byte_count) {
         element->stream = 0;
         element->offset = (u16)offset;
         element->type = type;

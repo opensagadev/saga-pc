@@ -5,8 +5,5 @@
 #include "nu2api/nucore/nutime.h"
 #include "pc_fmv_native.h"
 
-extern "C" void FmvOptionError(i32, const char *, i32) {
-}
-
 extern "C" void FmvPlatformUpdate(void) {
 }

@@ -1655,8 +1655,7 @@ extern "C" {
                     NuStrNCpy(effect_name, edpart_nearest_type->object_names[index], 17);
                     sprintf(label, "Remove - %s", effect_name);
                     eduiMenuAddItem(edpart_instanceorphans_menu,
-                                    eduiItemSelCreate(index, edblack, 0, group, edpartDeleteInstanceOrphan, label));
-                    ++group;
+                                    eduiItemSelCreate(index, edblack, 0, group++, edpartDeleteInstanceOrphan, label));
                 }
             }
             if (edpart_nearest_orphans) {
@@ -2258,20 +2257,21 @@ extern "C" {
                     EdFileWriteChar((u8)part_types[index].effect_pages[variant]);
                 }
                 for (variant = 0; variant < 8; ++variant) {
-                    i16 effect_id = part_types[index].effect_ids[variant];
                     nuhspecial_s special;
-                    if (effect_id == -1) {
-                        EdFileWrite(empty_name, 16);
-                    } else if (effect_id == 9999) {
-                        EdFileWrite(PartNullInstanceName, 16);
-                    } else if (effect_id == 9998) {
-                        EdFileWrite(part_types[index].object_names[variant], 16);
-                    } else if (part_types[index].effect_pages[variant] == 0) {
-                        NuGScnGetSpecial(&special, edbits_base_scene, effect_id);
-                        EdFileWrite(NuSpecialGetName(&special), 16);
-                    } else if (part_types[index].effect_pages[variant] == 1) {
-                        NuGScnGetSpecial(&special, edbits_things_scene, effect_id);
-                        EdFileWrite(NuSpecialGetName(&special), 16);
+                    if (part_types[index].effect_ids[variant] != -1) {
+                        if (part_types[index].effect_ids[variant] == 9999) {
+                            EdFileWrite(PartNullInstanceName, 16);
+                        } else if (part_types[index].effect_ids[variant] == 9998) {
+                            EdFileWrite(part_types[index].object_names[variant], 16);
+                        } else if (part_types[index].effect_pages[variant] == 0) {
+                            NuGScnGetSpecial(&special, edbits_base_scene, part_types[index].effect_ids[variant]);
+                            EdFileWrite(NuSpecialGetName(&special), 16);
+                        } else if (part_types[index].effect_pages[variant] == 1) {
+                            NuGScnGetSpecial(&special, edbits_things_scene, part_types[index].effect_ids[variant]);
+                            EdFileWrite(NuSpecialGetName(&special), 16);
+                        } else {
+                            EdFileWrite(empty_name, 16);
+                        }
                     } else {
                         EdFileWrite(empty_name, 16);
                     }
@@ -2630,8 +2630,7 @@ extern "C" {
         part_page_on[signed_page] = 1;
     }
 
-    // noinline: the original calls edpartStopPage out of line from Parts_Stop; VC8 would inline it there.
-    __declspec(noinline) void edpartStopPage(u8 page) {
+    void edpartStopPage(u8 page) {
         part_page_on[(i8)page] = 0;
     }
 
@@ -2876,11 +2875,12 @@ extern "C" {
     }
 
     void edpartChangeDebrisPerSec(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
+        edui_slider_s *slider = (edui_slider_s *)item;
         if (edpart_nearest_type != NULL) {
             if (edpart_set_debris == 0) {
-                edpart_nearest_type->trail_rates[0] = (f32)(i32)((edui_slider_s *)item)->value;
+                edpart_nearest_type->trail_rates[0] = (f32)(i32)slider->value;
             } else if (edpart_set_debris == 1) {
-                edpart_nearest_type->trail_rates[1] = (f32)(i32)((edui_slider_s *)item)->value;
+                edpart_nearest_type->trail_rates[1] = (f32)(i32)slider->value;
             }
         }
     }
@@ -4357,7 +4357,6 @@ extern "C" {
         NUVEC forward = {0.0f, 0.0f, -1.0f};
         PART *part;
         i32 scanned;
-        i32 index;
         u8 hostility_group;
 
         if (parameters->special == NULL && parameters->part_id != -1 && parameters->part_id != 9999) {
@@ -4463,9 +4462,11 @@ extern "C" {
         part->destroy_fn = parameters->destroy_fn;
         part->draw_fn = parameters->draw_fn;
         memcpy(part->pickup_data, parameters->rotation_parameters, sizeof(part->pickup_data));
-        for (index = 0; index < 5; ++index) {
-            part->spin_rates[index] = 0;
-        }
+        part->spin_rates[0] = 0;
+        part->spin_rates[1] = 0;
+        part->spin_rates[2] = 0;
+        part->spin_rates[3] = 0;
+        part->spin_rates[4] = 0;
         if ((part->flags & PART_FLAG_ROTATE_RANDOMLY) != 0) {
             NewPartRotation(part);
         }

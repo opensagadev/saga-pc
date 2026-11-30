@@ -46,7 +46,6 @@
 #endif
 extern "C" {
     static eduimenu_s *EduiDeepestChild(eduimenu_s *menu);
-    extern struct FILE_DIRECTORY_ENTRY *dir_list;
     extern f32 EduiScaleX;
     extern f32 EduiScaleY;
     void edmainRender(void);
@@ -175,11 +174,7 @@ typedef struct edui_colour_pick_flags_s { // size 0x74
     void (*changed)(eduimenu_s *, eduiitem_s *, u32); // 0x70
 } EDUI_COLOUR_PICK_FLAGS;
 
-extern "C" {
-    extern i32 show_x_scale_help;
-    extern i32 show_y_scale_help;
-}
-extern "C" i32 EduiRenderWidth;
+extern "C" {}
 extern "C" i32 near_clip_at_cursor;
 
 /* PC Maya drag angles are observed through DWORD reads and low-WORD writes.
@@ -493,7 +488,7 @@ static void eduiHSVToRGB(f32 hue, f32 saturation, f32 value, f32 &red, f32 &gree
 }
 
 extern "C" {
-    i32 edui_donotdraw = 0;
+    static i32 edui_donotdraw = 0;
 }
 
 /* The drawing calls of the menu renderers, skipped while edui_donotdraw is set. */
@@ -1020,7 +1015,7 @@ extern "C" {
         }
         return value;
     }
-    struct eduimenu_s *active_menu = 0;
+    static struct eduimenu_s *active_menu = 0;
 
     eduimenu_s *eduiMenuCreate(i32 x, i32 y, i32 width, i32 height, struct vufnt_s *font, void *callback, char *title) {
         u32 bytes;
@@ -1123,7 +1118,7 @@ extern "C" {
     }
 
     u32 edui_cursor_buttons = 0;
-    u32 edui_cursor_buttons_db = 0;
+    static u32 edui_cursor_buttons_db = 0;
 
     i32 eduicbInteractSel(edui_interact_s *interact) {
         edui_sel_s *item = (edui_sel_s *)interact->item;
@@ -1140,26 +1135,26 @@ extern "C" {
 
     static void EduiDrawDisabledItem(eduiitem_s *item, i32 x, i32 y, i32 width, i32 height) {
         if (item->disabled) {
-            i32 left = x << 4;
-            i32 top = y << 3;
-            i32 span = width << 4;
-            i32 bottom = top + (height << 3);
+            x *= 16;
+            y *= 8;
+            width *= 16;
+            height *= 8;
             if (!edui_donotdraw) {
-                NuRndrLine2di(left, top, left + span / 4, bottom, item->colours[0], uimtls[ui_bgmtl]);
+                NuRndrLine2di(x, y, x + width / 4, y + height, item->colours[0], uimtls[ui_bgmtl]);
             }
             if (!edui_donotdraw) {
-                NuRndrLine2di(left + span / 4, top, left + span / 2, bottom, item->colours[0], uimtls[ui_bgmtl]);
+                NuRndrLine2di(x + width / 4, y, x + width / 2, y + height, item->colours[0], uimtls[ui_bgmtl]);
             }
             if (!edui_donotdraw) {
-                NuRndrLine2di(left + span / 2, top, left + span * 3 / 4, bottom, item->colours[0], uimtls[ui_bgmtl]);
+                NuRndrLine2di(x + width / 2, y, x + width * 3 / 4, y + height, item->colours[0], uimtls[ui_bgmtl]);
             }
             if (!edui_donotdraw) {
-                NuRndrLine2di(left + span * 3 / 4, top, left + span, bottom, item->colours[0], uimtls[ui_bgmtl]);
+                NuRndrLine2di(x + width * 3 / 4, y, x + width, y + height, item->colours[0], uimtls[ui_bgmtl]);
             }
         }
     }
 
-    VUFNT *edui_font = 0;
+    static VUFNT *edui_font = 0;
 }
 
 i32 eduicbRenderSel(eduimenu_s *unused_menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32 unused_height) {
@@ -1414,7 +1409,7 @@ static void EduiRenderTextCursor(char *value, i32 position, i32 x, i32 y, u32 co
 }
 
 extern "C" {
-    struct FILE_DIRECTORY_ENTRY *dir_list = 0;
+    static struct FILE_DIRECTORY_ENTRY *dir_list = 0;
     i32 edui_filepick_listsize = 8;
 
     static void eduiFilePickAllocDirList(void) {
@@ -1796,7 +1791,7 @@ extern "C" i32 eduicbProcessGreyPick(eduimenu_s *menu, eduiitem_s *item, f32 del
 }
 
 extern "C" {
-    f32 edui_cursor_x = 50.0f;
+    static f32 edui_cursor_x = 50.0f;
     f32 edui_cursor_y = 50.0f;
 }
 
@@ -2102,8 +2097,8 @@ extern "C" void eduiItemGraphSetLabels(eduiitem_s *item, char *x_label, char *y_
 }
 
 extern "C" {
-    i32 show_x_scale_help = 0;
-    i32 show_y_scale_help = 0;
+    static i32 show_x_scale_help = 0;
+    static i32 show_y_scale_help = 0;
 }
 
 /* Moves the graph cursor with the left stick, scales the axes with the shoulder buttons and edits points. */
@@ -3100,9 +3095,9 @@ extern "C" {
         eduicbItemDestroyProp(menu, item);
     }
 
-    i32 EduiRenderWidth = 0;
+    static i32 EduiRenderWidth = 0;
     u32 EduiItemOutlineColour = 0x80ffffff;
-    u32 EduiMarkedItemOutlineColour = 0x0000ff00;
+    static u32 EduiMarkedItemOutlineColour = 0x0000ff00;
 
     i32 EduiRenderItem(eduiitem_s *item, eduimenu_s *menu, i32 x, i32 y, i32 width, i32 selected) {
         i32 height;
@@ -3640,7 +3635,7 @@ i32 eduicbRenderColourSlider(eduimenu_s *unused_menu, eduiitem_s *item, i32 x, i
 }
 
 extern "C" {
-    edcam_s *gp_cam = &edcam_default;
+    static edcam_s *gp_cam = &edcam_default;
 
     void edcamSetSpeedPos(f32 position_x, f32 position_y, f32 position_z) {
         edcam_s *camera = gp_cam;
@@ -3673,13 +3668,12 @@ extern "C" {
     }
 
     void edcamSetAdjustFreedom(i32 position_x, i32 position_y, i32 position_z, i32 pitch, i32 yaw, i32 distance) {
-        edcam_s *camera = gp_cam;
-        camera->allow_position_x = position_x;
-        camera->allow_position_y = position_y;
-        camera->allow_position_z = position_z;
-        camera->allow_pitch = pitch;
-        camera->allow_yaw = yaw;
-        camera->allow_distance = distance;
+        gp_cam->allow_position_x = position_x;
+        gp_cam->allow_position_y = position_y;
+        gp_cam->allow_position_z = position_z;
+        gp_cam->allow_pitch = pitch;
+        gp_cam->allow_yaw = yaw;
+        gp_cam->allow_distance = distance;
     }
 
     /* Private Source proposal; append in keyboard_read.c after old source. */
@@ -4563,17 +4557,16 @@ extern "C" {
     char FS_FileList[65536] = {0};
 
     i32 FS_PrevNameLen(char *name) {
-        char *previous;
         i32 length = 0;
         if (name == FS_FileList) {
             return 0;
         }
-        previous = name - 2;
-        while (*previous != '\0') {
-            if (previous == FS_FileList) {
+        name -= 2;
+        while (*name != '\0') {
+            if (name == FS_FileList) {
                 return length + 2;
             }
-            --previous;
+            --name;
             ++length;
         }
         return length + 1;
@@ -6661,9 +6654,7 @@ extern "C" {
         return NULL;
     }
 
-    // noinline: the original calls cbInteractMenuKeySelect out of line from eduiMenuProcessInput; VC8 would inline it
-    // there.
-    __declspec(noinline) void cbInteractMenuKeySelect(eduimenu_s *menu) {
+    void cbInteractMenuKeySelect(eduimenu_s *menu) {
         u32 modifiers;
         char text[2];
         i32 key = NuKeyGet(&modifiers);
@@ -6676,24 +6667,23 @@ extern "C" {
 
     static i32 EduiProcessMenuInteract(eduimenu_s *menu, edui_interact_s *interact) {
         i32 result = 0;
-        if (interact->menu == menu) {
+        if (menu == interact->menu) {
             if (EduiInteractPressed(interact) && EduiInteractionContainsCursor(interact)) {
                 result = 1;
                 EduiInteractSelectItem(interact);
                 if (interact->needs_debounce != 0) {
-                    if ((interact->buttons & edui_cursor_buttons_db) == 0) {
-                        return result;
+                    if ((interact->buttons & edui_cursor_buttons_db) != 0) {
+                        if (interact->callback != NULL && interact->callback(interact)) {
+                            eduiInteractLocked = interact;
+                        }
                     }
-                } else {
-                    if ((interact->buttons & edui_cursor_buttons) == 0) {
-                        return result;
-                    }
+                } else if ((interact->buttons & edui_cursor_buttons) != 0) {
                     if (menu != active_menu) {
                         eduiSetActiveMenu(menu);
                     }
-                }
-                if (interact->callback != NULL && interact->callback(interact)) {
-                    eduiInteractLocked = interact;
+                    if (interact->callback != NULL && interact->callback(interact)) {
+                        eduiInteractLocked = interact;
+                    }
                 }
             }
         }
@@ -8018,7 +8008,7 @@ extern "C" {
         return eduiProcessInteracts(menu, pad);
     }
 
-    eduimenu_s *submenu0 = NULL;
+    static eduimenu_s *submenu0 = NULL;
     static struct eduimenu_s *submenu1 = 0;
     static struct eduimenu_s *testmenu0 = 0;
 

@@ -12,9 +12,9 @@ extern "C" void fun_005b1ea0(void) {
 static void EdsplinesNuError(const char *format, ...) {
 }
 
-const char *EDSPLINE_FILECHECK = "EDSPLINE v. ";
-NUGSPLINE *splineStore = 0;
-i32 numSplinesLoaded = 0;
+static const char *EDSPLINE_FILECHECK = "EDSPLINE v. ";
+static NUGSPLINE *splineStore = 0;
+static i32 numSplinesLoaded = 0;
 
 i32 LoadEditorSplines(char *path, VARIPTR *buffer, VARIPTR *end) {
     i32 count;

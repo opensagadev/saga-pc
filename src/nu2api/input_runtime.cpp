@@ -45,22 +45,21 @@ extern "C" i32 PcConfigureInputGraphicsCaps() {
     if (vertex >= 0xfffe0300 && pixel >= 0xffff0300) {
         PCDeviceHardwareVertexProcessingPC = PC_SHADER_MODEL_3_0;
     }
-    u32 device = PCDeviceBackend.identifier.device_id;
-    u32 vendor = PCDeviceBackend.identifier.vendor;
     i32 original_class = PCDeviceHardwareVertexProcessingPC;
     if (!original_class) {
         if (pixel >= 0xffff0100) {
             PCDeviceBackend.force_software = 1;
             PCDeviceHardwareVertexProcessingPC = PC_SHADER_MODEL_1_1;
-        } else if (vendor == 0x8086) {
+        } else if (PCDeviceBackend.identifier.vendor == 0x8086) {
             PCDeviceBackend.force_software = 1;
             PCDeviceHardwareVertexProcessingPC = PC_SHADER_MODEL_1_1;
-            if (device == 0x2572 || device == 0x3582 || device == 0x2562 || device == 0x3577) {
+            if (PCDeviceBackend.identifier.device_id == 0x2572 || PCDeviceBackend.identifier.device_id == 0x3582 ||
+                PCDeviceBackend.identifier.device_id == 0x2562 || PCDeviceBackend.identifier.device_id == 0x3577) {
                 PcIntelShaderFallback = 1;
             }
         }
     }
-    if (vendor == 0x10de) {
+    if (PCDeviceBackend.identifier.vendor == 0x10de) {
         switch (PCDeviceBackend.identifier.device_id) {
             case 0x311:
             case 0x312:
@@ -78,8 +77,9 @@ extern "C" i32 PcConfigureInputGraphicsCaps() {
                 }
                 break;
         }
-    } else if (vendor == 0x8086) {
-        if (device == 0x2582 || device == 0x2772 || device == 0x29b2) {
+    } else if (PCDeviceBackend.identifier.vendor == 0x8086) {
+        if (PCDeviceBackend.identifier.device_id == 0x2582 || PCDeviceBackend.identifier.device_id == 0x2772 ||
+            PCDeviceBackend.identifier.device_id == 0x29b2) {
             PCDeviceHardwareVertexProcessingPC = PC_SHADER_MODEL_1_1;
         }
     }

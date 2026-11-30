@@ -654,11 +654,9 @@ extern "C" void Grapples_Update(WORLDINFO *world_pointer, void *unused_system, f
     f32 slack;
     f32 segment;
     f32 offset;
-    f32 wave_base;
     f32 wave_scale;
     i32 index;
     i32 point;
-    i32 count;
     i32 context;
     for (index = 0; index < world->grapple_count; ++index, ++grapple) {
         if (!grapple->active || !grapple->visible) {
@@ -686,8 +684,7 @@ extern "C" void Grapples_Update(WORLDINFO *world_pointer, void *unused_system, f
         }
         occupant = Grapple_Occupied(grapple, NULL, NULL);
         if (occupant != NULL) {
-            count = GrappleAttachmentPositions(occupant, positions);
-            attachment = *(count == 2 ? positions[1] : positions[0]);
+            attachment = *(GrappleAttachmentPositions(occupant, positions) == 2 ? positions[1] : positions[0]);
         } else {
             y_offset = (f64)grapple->rope_length * (f64)0.333f;
             sway = (f64)grapple->rope_length * (f64)0.0125f;
@@ -716,8 +713,7 @@ extern "C" void Grapples_Update(WORLDINFO *world_pointer, void *unused_system, f
             grapple->target_rope_points[point].y = (f64)direction.y * offset + attachment.y;
             grapple->target_rope_points[point].z = (f64)direction.z * offset + attachment.z;
             if (occupant != NULL && slack > 0.0f) {
-                wave_base = (f64)slack * (f64)0.1f;
-                wave_scale = ((f64)(point + 1) / 6.0) * wave_base;
+                wave_scale = ((f64)(point + 1) / 6.0) * ((f64)slack * (f64)0.1f);
                 grapple->target_rope_points[point].x +=
                     (f64)NU_SIN_LUT((u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 1.5f) / 1.5 * 65536.0) + index * 0x2000) * wave_scale;
                 grapple->target_rope_points[point].z +=

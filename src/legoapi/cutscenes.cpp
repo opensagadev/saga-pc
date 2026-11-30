@@ -59,6 +59,14 @@
 #include <stdio.h>
 #include "legoapi/menus/screens/gamestatus_lsw.h"
 
+/* The cutscene list report. Its print is compiled out of the shipped build; what is left stores through a pointer to its own local,
+ * which emits nothing but keeps every call. */
+extern "C" void CutSceneConfigMissing(char *path, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
 static i32 CS_area = 0;
 static i32 CS_fadefogcount = 0;
 extern "C" {
@@ -1876,7 +1884,6 @@ extern "C" {
     /* Mode is only a boolean controlling the type suffix. */
     void CutScenePlayer_GetText(i32 id, char *title, char *subtitle, i32 mode) {
         CUT_PLAYER_CLIP_CONFIG *clips;
-        LEVELDATA *level;
         i32 area_id;
         i32 episode;
         if (CutScenePlayer == NULL) {
@@ -1925,15 +1932,13 @@ extern "C" {
             }
         }
         if (subtitle != NULL) {
-            clips = CutScenePlayer->clips;
-            level = &LDataList[clips[id].level_id];
-            area_id = level->area_index;
+            area_id = LDataList[CutScenePlayer->clips[id].level_id].area_index;
             if (area_id == -1) {
                 NuStrCpy(subtitle, "?");
                 return;
             }
             if ((ADataList[area_id].flags & AREAFLAG_ENDING_AREA) != 0) {
-                episode = (i8)level->episode;
+                episode = (i8)LDataList[CutScenePlayer->clips[id].level_id].episode;
                 if (episode == -1) {
                     NuStrCpy(subtitle, "?");
                     return;

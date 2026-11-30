@@ -763,9 +763,10 @@ void GizObstacles_Update(void *world_ptr, void *data, f32 time) {
             } else {
                 GizObstacle_Stop(obstacle);
             }
-        } else if ((obstacle->progress_flags & OBSTACLE_TECHNO_CONTROLLED) && obstacle->animation_speed != 0.0f) {
+        } else if (((obstacle->progress_flags >> 2) & 1) && obstacle->animation_speed != 0.0f) {
+            /* Bit 2 is OBSTACLE_TECHNO_CONTROLLED, read here as a one-bit value. */
             GizObstacle_PlayForwards(obstacle);
-        } else if ((obstacle->progress_flags & OBSTACLE_TECHNO_CONTROLLED) && obstacle->animation_speed == 0.0f) {
+        } else if (((obstacle->progress_flags >> 2) & 1) && obstacle->animation_speed == 0.0f) {
             GizObstacle_Stop(obstacle);
         } else if (GizObstacleUpdateFns[obstacle->mode]) {
             GizObstacleUpdateFns[obstacle->mode](obstacle);

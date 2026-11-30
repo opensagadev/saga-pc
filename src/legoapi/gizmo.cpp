@@ -20,6 +20,14 @@
 #include <stdio.h>
 #include "legoapi/menus/screens/gamestatus_lsw.h"
 
+/* The gizmo type name report. Its print is compiled out of the shipped build; what is left stores through a pointer to its own local,
+ * which emits nothing but keeps every call. */
+extern "C" void GizmoNameDiagnostic(char *name, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
 /* One empty diagnostic entry is called with varying arguments (none, or the clashing prefix names); it is
  * defined varargs at the end of this unit, so VC8 keeps the calls but knows they preserve every register. */
 

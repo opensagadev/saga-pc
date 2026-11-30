@@ -12,45 +12,6 @@
 #include "nu2api/nuwin32/Stubs.h"
 #include <math.h>
 
-void PCAnimationLoadFailureNoOp(char *path) {
-}
-
-void PCCharacterSystemExistingNoOp() {
-}
-
-void NuPtlDmaSlotsExhausted(void) {
-}
-
-void PCClipScreenUnsupported(void) {
-}
-
-void NuQFntAtlasError(void) {
-}
-
-void PCGraphicsRenderTextureAllocationError(void) {
-}
-
-void NuTexBmpUnsupportedDepth(i32 bit_count, const char *path) {
-}
-
-void DisplayListSpecialTransformNoOp(nuhspecial_s *special, NUMTX *matrix) {
-}
-
-void PCCharacterModelDiagnosticNoOp() {
-}
-
-void CutSceneLoadDiagnostic(void *unused, ...) {
-}
-
-void CutSceneConfigMissing(char *unused) {
-}
-
-void CutSceneStreamDiagnostic(char *unused) {
-}
-
-void NuFileError(void) {
-}
-
 void NuFileRetry(void) {
 }
 
@@ -62,13 +23,7 @@ void NuRDPIVariableError(char *name) {
 void NuDatFileMissing(char *filepath) {
 }
 
-void NuAllocBadPointer(void) {
-}
-
 void fun_004eedb0(void) {
-}
-
-void NuAllocReport(const void *message, ...) {
 }
 
 /* Two uncalled copies of the SDK's NuFabs (nufloat.h). */

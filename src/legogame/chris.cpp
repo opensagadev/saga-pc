@@ -1352,6 +1352,8 @@ extern "C" {
         f64 dz;
         i32 finished;
         i32 fire_result;
+        NUVEC *target;
+        NUVEC *position;
         if (Player[0] != NULL && Player[0]->sock_position.distance > 435.0) {
             MissileDist = 2.0f;
         }
@@ -1437,9 +1439,11 @@ extern "C" {
             return 0;
         }
         finished = 0;
-        direction.x = fighter->target_position.x - fighter->matrix.m30;
-        direction.y = fighter->target_position.y - fighter->matrix.m31;
-        direction.z = fighter->target_position.z - fighter->matrix.m32;
+        target = &fighter->target_position.xyz;
+        position = &fighter->matrix.translation;
+        direction.x = target->x - position->x;
+        direction.y = target->y - position->y;
+        direction.z = target->z - position->z;
         distance_squared = (f64)direction.y * direction.y + (f64)direction.x * direction.x + (f64)direction.z * direction.z;
         if (fighter->death_timer >= 0.0f) {
             fighter->death_timer -= FRAMETIME;
@@ -1458,9 +1462,9 @@ extern "C" {
                 fighter->target_position.y += (f64)fighter->matrix.m11 * MissileDist;
                 fighter->target_position.z += (f64)fighter->matrix.m12 * MissileDist;
             }
-            direction.x = fighter->target_position.x - fighter->matrix.m30;
-            direction.y = fighter->target_position.y - fighter->matrix.m31;
-            direction.z = fighter->target_position.z - fighter->matrix.m32;
+            direction.x = target->x - position->x;
+            direction.y = target->y - position->y;
+            direction.z = target->z - position->z;
             distance_squared = (f64)direction.y * direction.y + (f64)direction.x * direction.x + (f64)direction.z * direction.z;
         }
         camera_distance = ((f64)fighter->matrix.m31 - global_camera.mtx.m31) * global_camera.mtx.m21 +
@@ -1502,9 +1506,9 @@ extern "C" {
                 direction.x = (f64)fighter->velocity.x * FRAMETIME;
                 direction.y = (f64)fighter->velocity.y * FRAMETIME;
                 direction.z = (f64)fighter->velocity.z * FRAMETIME;
-                fighter->matrix.m30 += direction.x;
-                fighter->matrix.m31 += direction.y;
-                fighter->matrix.m32 += direction.z;
+                position->x += direction.x;
+                position->y += direction.y;
+                position->z += direction.z;
                 StarFighterAlign(fighter, &direction, (f64)distance / 5.0, fighter->death_timer > 0.0f);
                 fighter->movement = direction;
             }

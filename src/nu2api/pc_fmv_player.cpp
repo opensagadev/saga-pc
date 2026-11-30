@@ -85,44 +85,44 @@ extern "C" void FmvDraw(PC_FMV_MOVIE *movie) {
     }
     RadFmvBeginScene(FmvContext);
     SAGA_SKIN_CALL(skin_trace_invalidate, (unsigned)device);
-    device->methods->set_vertex_shader(device, NULL);
-    device->methods->set_pixel_shader(device, NULL);
-    device->methods->set_render_state(device, 22, 1);
-    device->methods->set_render_state(device, 14, 0);
-    device->methods->set_render_state(device, 7, 0);
-    device->methods->set_render_state(device, 137, 0);
-    device->methods->set_render_state(device, 27, 0);
-    device->methods->set_render_state(device, 19, 5);
-    device->methods->set_render_state(device, 20, 6);
-    device->methods->set_render_state(device, 15, 0);
-    device->methods->set_render_state(device, 24, 16);
-    device->methods->set_render_state(device, 25, 5);
-    device->methods->set_sampler_state(device, 0, 1, 3);
-    device->methods->set_sampler_state(device, 0, 2, 3);
-    device->methods->set_sampler_state(device, 0, 5, 2);
-    device->methods->set_sampler_state(device, 0, 6, 2);
-    device->methods->set_sampler_state(device, 0, 7, 2);
-    device->methods->set_texture_stage_state(device, 0, 4, 4);
-    device->methods->set_texture_stage_state(device, 0, 5, 2);
-    device->methods->set_texture_stage_state(device, 0, 6, 0);
-    device->methods->set_texture_stage_state(device, 0, 1, 5);
-    device->methods->set_texture_stage_state(device, 0, 2, 2);
-    device->methods->set_texture_stage_state(device, 0, 3, 0);
+    device->SetVertexShader(NULL);
+    device->SetPixelShader(NULL);
+    device->SetRenderState(22, 1);
+    device->SetRenderState(14, 0);
+    device->SetRenderState(7, 0);
+    device->SetRenderState(137, 0);
+    device->SetRenderState(27, 0);
+    device->SetRenderState(19, 5);
+    device->SetRenderState(20, 6);
+    device->SetRenderState(15, 0);
+    device->SetRenderState(24, 16);
+    device->SetRenderState(25, 5);
+    device->SetSamplerState(0, 1, 3);
+    device->SetSamplerState(0, 2, 3);
+    device->SetSamplerState(0, 5, 2);
+    device->SetSamplerState(0, 6, 2);
+    device->SetSamplerState(0, 7, 2);
+    device->SetTextureStageState(0, 4, 4);
+    device->SetTextureStageState(0, 5, 2);
+    device->SetTextureStageState(0, 6, 0);
+    device->SetTextureStageState(0, 1, 5);
+    device->SetTextureStageState(0, 2, 2);
+    device->SetTextureStageState(0, 3, 0);
     world.m01 = world.m02 = world.m03 = world.m10 = world.m12 = world.m13 = world.m20 = world.m21 = world.m23 = world.m30 = world.m31 =
         world.m32 = 0.0f;
     world.m00 = world.m11 = world.m22 = world.m33 = 1.0f;
-    device->methods->set_transform(device, 256, &world);
+    device->SetTransform(256, &world);
     D3DXMatrixOrthoLH((D3DXMATRIX *)&projection, 2.0f, 2.0f, 1.0f, 10.0f);
-    device->methods->set_transform(device, 3, &projection);
+    device->SetTransform(3, &projection);
     view.m01 = view.m02 = view.m03 = view.m10 = view.m12 = view.m13 = view.m20 = view.m21 = view.m23 = view.m30 = view.m31 = view.m32 =
         0.0f;
     view.m00 = view.m11 = view.m22 = view.m33 = 1.0f;
-    device->methods->set_transform(device, 2, &view);
+    device->SetTransform(2, &view);
     RadFmvBlitImage(movie->image, movie->x, movie->y, movie->x_scale, movie->y_scale, opacity);
     if (movie->target == NULL) {
         RadFmvEndScene(FmvContext);
     } else {
-        device->methods->end_scene(device);
+        device->EndScene();
     }
     if (movie->fading != 0) {
         movie->fade_remaining = (f32)(movie->fade_remaining - 33.333335876464844);
@@ -283,7 +283,7 @@ extern "C" void FmvClose(PC_FMV_MOVIE *movie) {
     if (FmvContext != NULL) {
         PC_D3D9_DEVICE *device = FmvContext->device;
         if (device != NULL) {
-            ((HRESULT(__stdcall *)(PC_D3D9_DEVICE *, u32, void *))device->methods->set_texture)(device, 0, NULL);
+            device->SetTexture(0, NULL);
         }
         PCDeviceBackend.ResetTargets();
     }
@@ -311,7 +311,7 @@ extern "C" void FmvReleaseImage(PC_FMV_MOVIE *movie) {
         if (FmvContext != NULL) {
             PC_D3D9_DEVICE *device = FmvContext->device;
             if (device != NULL) {
-                device->methods->set_texture(device, 0, NULL);
+                device->SetTexture(0, NULL);
             }
         }
         RadFmvDestroyImage(movie->image);

@@ -156,7 +156,7 @@ i32 gExplodeInitialised = 1;
 static i32 FramePadDirectMapping = 0;
 static i32 FramePadActivated = 0;
 
-i32 num_extensions = 0;
+static i32 num_extensions = 0;
 static i32 ImplodePendingCopy = 0;
 i64 unpack_file_pos = 0;
 i32 file_criticalsection = 0;
@@ -581,7 +581,7 @@ void NuFileInit(i32 device_id) {
 }
 
 // Fetch one control bit; the marker bit refills the buffer from the next input byte.
-static __forceinline u32 NuPPGetBit(u32 *bits, u8 **src) {
+static u32 NuPPGetBit(u32 *bits, u8 **src) {
     u32 bit;
     *bits += *bits;
     bit = (*bits >> 8) & 1;
@@ -858,9 +858,12 @@ NUFILE NuFileOpen(const char *filepath, i32 mode) {
 }
 
 static void DecryptData(PC_FILEPAKHDR *header, u32 length, const u8 *key, i32 key_length) {
-    u8 *bytes = (u8 *)(header + 1);
-    i32 index = 0;
+    u8 *bytes;
+    i32 index;
+
     length -= sizeof(PC_FILEPAKHDR);
+    index = 0;
+    bytes = (u8 *)(header + 1);
     while (length != 0) {
         --length;
         *bytes -= key[index++];
@@ -1325,10 +1328,9 @@ i32 NuFileRead(NUFILE file, void *destination, i32 size) {
                 info->file_pos += info->buf_len;
             }
 
-            available = info->buf_len + (i32)(info->buf_start - info->read_pos);
-            if (available >= size) {
-                available = size;
-            }
+            available = info->buf_len + (i32)(info->buf_start - info->read_pos) < size
+                            ? info->buf_len + (i32)(info->buf_start - info->read_pos)
+                            : size;
             if (available != 0) {
                 memcpy(output, info->buf->data + (i32)(info->read_pos - info->buf_start), available);
             }
@@ -1631,7 +1633,7 @@ static NUFILE_WRITEBLOCK nufile_wblkinfo[1024];
 PC_NUDATFILEINFO *unpack_file_info = 0;
 static i32 ref_count;
 i32 DontDoFileUpperCaseHack = 0;
-NUDATHDR *curr_dat = 0;
+static NUDATHDR *curr_dat = 0;
 static i32 pos_count;
 static i32 MAX_FILE_ADDRESS;
 static NUFILE_ADDRESS *addr_ref;
@@ -2490,7 +2492,9 @@ static i32 NuFileMatchExtensionPC(char *extension, char *path_end, i32 path_len)
             return 0;
         }
         value = (u8)*path_end;
-        if ((value >= 'A' && value <= 'Z') || (value >= 0xc0 && value <= 0xdf)) {
+        if (value >= 'A' && value <= 'Z') {
+            value += 0x20;
+        } else if (value >= 0xc0 && value <= 0xdf) {
             value += 0x20;
         }
         if (*extension != (char)value) {
@@ -3504,7 +3508,7 @@ static void NuRDPIGetToken(NURDPICTX *context) {
             }
             variable[length] = '\0';
             if (context->get_variable == NULL) {
-                NuRDPIVariableError(variable);
+                NuFileError(variable);
             }
             context->value = 0;
             context->token = RDPI_NUMBER;
@@ -3786,13 +3790,6 @@ i32 NuFParInterpretWordCTX(NUFPAR *parser, void *context) {
     return 0;
 }
 
-/* Empty release diagnostics; the linker folds them into NuFileError. */
-void NuRDPFNumberError(void) {
-}
-
-void NuRDPFVariableError(char *name) {
-}
-
 static i32 NuRDPFIsNumberChar(char c) {
     if ((c >= '0' && c <= '9') || c == '.') {
         return 1;
@@ -3867,7 +3864,7 @@ static void NuRDPFGetToken(NURDPFCTX *context) {
             while (NuRDPFIsNumberChar(context->input[context->position])) {
                 if (context->input[context->position] == '.') {
                     if (multiplier != 0.0f) {
-                        NuRDPFNumberError();
+                        NuFileError();
                     }
                     multiplier = 0.1f;
                 } else if (multiplier != 0.0f) {
@@ -3939,7 +3936,7 @@ static void NuRDPFGetToken(NURDPFCTX *context) {
             }
             variable[length] = '\0';
             if (context->get_variable == NULL) {
-                NuRDPFVariableError(variable);
+                NuFileError(variable);
             }
             context->value = 0.0f;
             context->token = RDPF_NUMBER;
@@ -4025,15 +4022,16 @@ NUFPCOMFN NuFParSetInterpreterErrorHandler(NUFPCOMFN handler) {
 }
 
 void NuFParSuspend(NUFPAR *parser) {
-    if (parser->file_handle >= 0x400 && parser->file_handle < 0x800) {
+    NUFILE file_handle = parser->file_handle;
+    if (file_handle >= 0x400 && file_handle < 0x800) {
         return;
     }
 
-    if (parser->file_name[0] == '\0' || parser->file_handle == 0) {
+    if (parser->file_name[0] == '\0' || file_handle == 0) {
         NuFileError();
     }
 
-    NuFileClose(parser->file_handle);
+    NuFileClose(file_handle);
     parser->file_handle = 0;
 }
 
@@ -7452,7 +7450,7 @@ i32 NuPPLoadBuffer(NUFILE file, void *buf, i32 buf_size) {
     } else {
         size = (i32)NuFileOpenSize(file);
         if (size > buf_size) {
-            ((void (*)(i32, i32))NuFileError)(buf_size, size);
+            NuFileError(buf_size, size);
         }
         do {
             while (NuFileSeek(file, 0, 0) < 0) {
@@ -7483,7 +7481,7 @@ static void NuFileAddExtensionPC(const char *extension, i32 type, i32 platform) 
     next->len = (char)len;
     if (len >= 13) {
         /* The no-op diagnostic accepts and ignores this stack argument. */
-        ((void (*)(i32))NuFileError)(13);
+        NuFileError(13);
     }
     ext = next->extension;
     while (len != 0) {
@@ -8642,8 +8640,8 @@ void NuPadRecordSave(char *filepath) {
         if (filepath != NULL) {
             file = NuFileOpenDF(filepath, 1, curr_dat, 0);
             if (file != 0) {
+                size = (u32)(record->record.u8_ptr - record->buf_start);
                 start = record->buf_start;
-                size = (u32)(record->record.u8_ptr - start);
                 NuFileWriteInt(file, (i32)size);
                 NuFileWrite(file, start, (i32)size);
                 NuFileWriteUnsignedInt(file, 0xe0fu);
@@ -9155,7 +9153,7 @@ static void ImplodeReadOffsetLengthsPrivate(i32 table_size, i32 bit_count, i32 z
             }
         }
 
-        ImplodeFillBuf(value >= 7 ? value - 3 : 3);
+        ImplodeFillBuf(value < 7 ? 3 : value - 3);
 
         ImplodeOffsetLengths[i] = value;
         i++;
@@ -9232,7 +9230,7 @@ static void ImplodeReadLiteralLengthsPrivate() {
         }
     }
 
-    for (; i < sizeof(ImplodeLiteralLengths); i++) {
+    for (; i < (i32)sizeof(ImplodeLiteralLengths); i++) {
         ImplodeLiteralLengths[i] = 0;
     }
 
@@ -9582,4 +9580,13 @@ i32 ImplodeMakeTree(i32 symbols, u16 *frequencies, u8 *lengths, u16 *codes) {
     make_len(root);
     make_code(symbols, lengths, codes);
     return root;
+}
+
+/* The file and parser error report: a format and up to two values, of which callers pass none, one or two. Its
+ * print is compiled out of the shipped build; what is left stores through a pointer to its own local, which emits
+ * nothing but keeps every call. Callers know it preserves all registers. */
+void NuFileError(const char *format, i32 value0, i32 value1) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
 }
