@@ -737,8 +737,8 @@ void NetworkObjectManager::Term() {
 }
 
 i32 NetworkObjectManager::SendPushMessage(NETMESSAGE *message, const NetPeerPush *push, i32 flags) {
-    V2Peer *peer = (V2Peer *)push->peer;
     i32 available = 1;
+    V2Peer *peer = (V2Peer *)push->peer;
     if (message == NULL || message->data == NULL || (i32)(message->write_offset - message->read_offset) <= 0) {
         return 1;
     }
