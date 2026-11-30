@@ -11384,8 +11384,8 @@ i32 Action_RaceOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pac
     opponent = (GAMEOBJECT *)packet->opponent;
     if (opponent != NULL && opponent->ai != NULL) {
         actor_distance = MidDistanceFromSockStart(WORLD->sock_sys, &actor->sock_position);
-        distance_delta = (f32)(actor_distance - MidDistanceFromSockStart(WORLD->sock_sys, &opponent->sock_position));
-        distance_delta = distance_delta - processor->action_data_4;
+        distance_delta =
+            (f32)(actor_distance - MidDistanceFromSockStart(WORLD->sock_sys, &opponent->sock_position)) - processor->action_data_4;
         if ((f64)distance_delta > (f64)processor->action_data_4 * 0.5) {
             actor->movement_speed_scale = 0.9f;
         } else if ((f64)distance_delta < -((f64)processor->action_data_4 * 0.5)) {

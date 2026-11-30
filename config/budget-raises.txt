@@ -417,3 +417,6 @@ config/castscan-budget.json truncation 2182 NuFileRead: the chunk length is a mi
 config/castscan-budget.json byte-pointer 228 UpdateRippleSet: the two colour byte views are unchanged old source; the scan counts them since ripples.cpp parses again after the DrawRipple rewrite
 config/castscan-budget.json scalar-pun 293 d3dCalls.cpp surface copy: IDirect3DDevice9::CreateTexture is a real virtual call now; the function-pointer cast it replaces became a cast of the texture out-pointer (two texture record names for one interface)
 config/castscan-budget.json void-pointer-cpp 1301 NuTexAnimProgRead: retail aligns the buffer cursor in place, reads the pointer back and then advances it (exact), so the program pointer is cast from the cursor's void member
+config/oddscan-budget.json volatile-other 51 Keep PC_NUDATFILEINFO.is_used volatile to preserve the retail reloads in NuDatFileGetFreeInfo (0x4f0bd0) after the translation-unit restoration.
+config/oddscan-budget.json volatile-other 54 PR #9 merged with df23fc373: retain PC_NUDATFILEINFO.is_used retail reloads alongside main's stream-worker volatile fields.
+config/oddscan-budget.json volatile-other 59 PR #9 merged with eae463551: retain the PC_NUDATFILEINFO.is_used reloads alongside main's worker-shared volatile fields.
