@@ -1659,7 +1659,7 @@ extern "C" void KaminoE_UpdateSlave1(WORLDINFO *world) {
             kamino_e.departure_timer += FRAMETIME;
             if (kamino_e.departure_timer < KaminoShipLiftTime) {
                 phase = kamino_e.departure_timer / KaminoShipLiftTime;
-                phase = (f32)((f64)phase * 180.0 - 90.0);
+                phase = phase * 180.0 - 90.0;
                 angle = (i32)((f64)phase * 182.04444885253906);
                 ratio = (f32)(((f64)NuTrigTable[(angle >> 1) & 0x7fff] + 1.0) * 0.5);
             } else {
@@ -1696,7 +1696,7 @@ extern "C" void KaminoE_UpdateSlave1(WORLDINFO *world) {
             kamino_e.departure_timer += FRAMETIME;
             if (kamino_e.departure_timer < KaminoShipLiftTime) {
                 phase = kamino_e.departure_timer / KaminoShipLiftTime;
-                phase = (f32)((f64)phase * 180.0 - 90.0);
+                phase = phase * 180.0 - 90.0;
                 angle = (i32)((f64)phase * 182.04444885253906);
                 ratio = (f32)(((f64)NuTrigTable[(angle >> 1) & 0x7fff] + 1.0) * 0.5);
             } else {
@@ -1742,7 +1742,7 @@ extern "C" void KaminoE_UpdateSlave1(WORLDINFO *world) {
                 }
                 if (nearest != NULL) {
                     aim.x = nearest->collision_position.x;
-                    aim.y = (f32)((f64)nearest->floor_height + (f64)0.1f);
+                    aim.y = nearest->floor_height + 0.1f;
                     aim.z = nearest->collision_position.z;
                     have_target = 1;
                 }
@@ -1756,7 +1756,7 @@ extern "C" void KaminoE_UpdateSlave1(WORLDINFO *world) {
                 } else if (z < -2.5f) {
                     z = -2.5f;
                 }
-                phase = (f32)((f64)z / 2.5);
+                phase = z / 2.5;
                 phase = phase * KaminoShipAimScale;
                 kamino_e.orbit_yaw = KaminoShipOrbitYaw - (i32)(phase * -182.04445f);
                 offset.x = 0.0f;

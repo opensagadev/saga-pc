@@ -279,10 +279,10 @@ void Torpedo_UpdateJobbies(GAMEOBJECT *object) {
     for (index = 0; index < object->player.torpedo->count; ++index) {
         cos_y = NuTrigTable[(((i32)object->player.torpedo->pickup_flags[index] + 0x4000) >> 1) & 0x7fff];
         distance = (f32)(index * object->bounds_radius * 1.25 + object->bounds_radius * 1.5);
-        position.x = (f32)((f64)NuTrigTable[((i32)object->player.torpedo->pickup_data[index] >> 1) & 0x7fff] * cos_y * distance +
-                           (f64)object->collision_position.x);
-        position.y = (f32)((f64)NuTrigTable[((i32)object->player.torpedo->pickup_flags[index] >> 1) & 0x7fff] * distance +
-                           (f64)object->collision_position.y);
+        position.x =
+            NuTrigTable[((i32)object->player.torpedo->pickup_data[index] >> 1) & 0x7fff] * cos_y * distance + object->collision_position.x;
+        position.y =
+            NuTrigTable[((i32)object->player.torpedo->pickup_flags[index] >> 1) & 0x7fff] * distance + object->collision_position.y;
         position.z = (f32)(NuTrigTable[(((i32)object->player.torpedo->pickup_data[index] + 0x4000) >> 1) & 0x7fff] * (f64)cos_y * distance +
                            (f64)object->collision_position.z);
         if (object->player.torpedo->pickup_timer < 0.8f && index + 1 == object->player.torpedo->count) {
@@ -663,7 +663,7 @@ i32 PartDraw_Torp(PART *part) {
     i32 draw = PartDraw_Flickerer(part);
     if (draw != 0 && WORLD->level_objects[0x7b].active != 0) {
         NUMTX matrix = part->transform;
-        NuMtxPreScaleU(&matrix, (f32)((f64)WORLD->torpedo_machine_sys->scale * 4.0));
+        NuMtxPreScaleU(&matrix, WORLD->torpedo_machine_sys->scale * 4.0);
         NuSpecialDrawAt(&WORLD->level_objects[0x7b].special, &matrix);
     }
     return draw;
@@ -752,7 +752,7 @@ void TorpedoCode(GAMEOBJECT *object, i32 fire, f32 fire_cooldown) {
         } else if (object->player.torpedo->count < maximum) {
             machine = (GIZTORPMACHINE_s *)GizTorpMachine_FindNearest(WORLD, &object->collision_position, &distance);
             if (machine != NULL && (machine->flags & 1) != 0 && distance < TorpedoGrabRangeSquared) {
-                NewRumble(object->player.pad->bound_pad, (f32)((f64)qrand() * PlayerRandomScale * (f64)0.4f), 0);
+                NewRumble(object->player.pad->bound_pad, (f64)qrand() * PlayerRandomScale * 0.4f, 0);
                 if (object->player.torpedo->count < maximum) {
                     NewBuzz(object->player.pad->bound_pad, 0.1f, 0);
                     object->player.torpedo->pickup_positions[object->player.torpedo->count] = machine->position;
@@ -823,7 +823,7 @@ void TorpedoCode(GAMEOBJECT *object, i32 fire, f32 fire_cooldown) {
         }
         if (target_position != NULL) {
             message = AddGameMessage(
-                "X", target_position, (f32)((f64)AreaPickupScale * 5.0), NULL, 0.0f, 255, 0, 255,
+                "X", target_position, AreaPickupScale * 5.0, NULL, 0.0f, 255, 0, 255,
                 GAMEMSG_WORLD_POSITION | GAMEMSG_FOLLOW | GAMEMSG_WORLD_SCALE | GAMEMSG_SCALE | GAMEMSG_ONE_FRAME | GAMEMSG_KEEP, 0.0f);
             if (message != NULL) {
                 message->target_is_coin_total = 4;

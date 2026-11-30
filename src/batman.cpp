@@ -471,7 +471,7 @@ static void NuMainUpdateFrame(WORLDINFO *world, i32 *frame_flag) {
     if (Paused != 0 && editor_active == 0) {
         NuWaterSpeed(0.0f);
     } else {
-        NuWaterSpeed((f32)((f64)FRAMETIME / (f64)(1.0f / 60.0f)));
+        NuWaterSpeed(FRAMETIME / (1.0f / 60.0f));
     }
     NuWaterReset();
     GameTiming(world, &Game.game_time);

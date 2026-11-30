@@ -3453,7 +3453,7 @@ extern "C" {
         if (extent.z < 0.0f) {
             extent.z = -extent.z;
         }
-        padding = (f32)((f64)0.0001f * effect->max_size);
+        padding = 0.0001f * effect->max_size;
         /* Rounds after each padding pass. */
         extent.x += padding;
         extent.y += padding;
@@ -21294,7 +21294,7 @@ extern "C" {
                                 handle = key->allocation_index;
                                 DebFree(&handle);
                                 key->process_collision_sound = 0;
-                                emission_time = (f32)((f64)emission_time + 99999.0);
+                                emission_time = emission_time + 99999.0;
                             }
                         }
                         if (key->finite_count < 0 && ++key->finite_count == 0) {

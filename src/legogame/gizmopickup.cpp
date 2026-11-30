@@ -160,7 +160,7 @@ void PowerUp_Update(GAMEOBJECT *object) {
             GameAudio_PlaySfx(0x52, NULL, 0, 0);
         } else {
             GameAudio_PlaySfx(0x51, NULL, 0, 0);
-            ConstantRumble(object, (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) * .5), 0.0f);
+            ConstantRumble(object, (f64)qrand() * (1.0f / 65535.0f) * .5, 0.0f);
         }
     }
 }
@@ -662,8 +662,8 @@ void AddTorpedoAsPart(NUVEC *position, NUVEC *velocity, f32 scale, f32 lifetime)
     PART *part;
     params.position = position;
     params.velocity = velocity;
-    params.start_radius = (f32)((f64)WORLD->torpedo_machine_sys->scale * 4.0 * (f64)GizmoPickupType[8].shadow_radius_x);
-    params.end_radius = (f32)((f64)WORLD->torpedo_machine_sys->scale * 4.0 * (f64)GizmoPickupType[8].shadow_extent_x);
+    params.start_radius = WORLD->torpedo_machine_sys->scale * 4.0 * GizmoPickupType[8].shadow_radius_x;
+    params.end_radius = WORLD->torpedo_machine_sys->scale * 4.0 * GizmoPickupType[8].shadow_extent_x;
     params.part_id = 0x79;
     params.special = &world->level_objects[0x79].special;
     params.gravity = AreaPickupGravity;
@@ -687,7 +687,7 @@ void AddTorpedoAsPart(NUVEC *position, NUVEC *velocity, f32 scale, f32 lifetime)
     if (part != NULL) {
         part->rotation_y = (u16)qrand();
         part->player_mask = 3;
-        part->particle_scale = (f32)((f64)WORLD->torpedo_machine_sys->scale * 4.0 * (f64)NuTrigTable[0x2000]);
+        part->particle_scale = WORLD->torpedo_machine_sys->scale * 4.0 * NuTrigTable[0x2000];
     }
 }
 
@@ -733,7 +733,7 @@ void AddHeartAsPart(GAMEOBJECT *recipient, NUVEC *position, NUVEC *velocity, f32
 
 static void PowerUp_ImpactPart(PART *part) {
     f32 minimum = (f32)((f64)AreaPickupScale * (f64)0.1f);
-    f32 maximum = (f32)((f64)AreaPickupScale * 2.5);
+    f32 maximum = AreaPickupScale * 2.5;
     f32 speed = NuVecMag(&part->velocity);
     f32 volume;
     if (speed >= maximum) {
@@ -1147,7 +1147,7 @@ void AddCoinsAsParts(i32 type_id, NUVEC *position, NUVEC *velocity, f32 lifetime
         part->time_remaining = 30.0f;
         if (params.gravity == 0.0f) {
             part->move_fn = PartMove_VehiclePickup;
-            part->initial_time = (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) + 4.0);
+            part->initial_time = (f64)qrand() * (1.0f / 65535.0f) + 4.0;
         }
     }
 }

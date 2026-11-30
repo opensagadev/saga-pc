@@ -1810,7 +1810,7 @@ f32 Condition_YawToOpponent(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *p
         difference.z = packet->opponent->position.z - packet->owner->position.z;
         /* difference.y is left unwritten before this in-place rotation. */
         NuVecRotateY(&difference, &difference, -packet->owner->movement_angle);
-        return (f32)((f64)NuAtan2D(difference.x, difference.z) * (360.0 / 65536.0));
+        return (f64)NuAtan2D(difference.x, difference.z) * (360.0 / 65536.0);
     }
     return -180.0f;
 }

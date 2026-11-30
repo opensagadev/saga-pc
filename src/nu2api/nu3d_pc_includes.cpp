@@ -3556,7 +3556,7 @@ extern "C" {
                             i32 index = input->skin_indices[j];
                             if (index >= 0 && index < (i32)skin->matrix_group_count) {
                                 NUVEC transformed;
-                                f32 weight = (f32)((f64)input->skin_weights[j] * (f64)(1.0f / 255.0f));
+                                f32 weight = (f64)input->skin_weights[j] * (1.0f / 255.0f);
                                 PcVecMtxTransform(&transformed, &delta, &skin->matrices[index * 3 + corner - 1]);
                                 NuVecScale(&transformed, &transformed, weight);
                                 NuVecAdd(&corners[corner].position, &corners[corner].position, &transformed);
@@ -5199,7 +5199,7 @@ extern "C" {
         f32 width = (f32)PS2_REZ_W;
         f32 height = (f32)PS2_REZ_H;
         f32 min_z = vpCurrent.min_z;
-        NuCameraScalingTemplate.m00 = (f32)((f64)width * NuQFntHalfScale);
+        NuCameraScalingTemplate.m00 = width * NuQFntHalfScale;
         NuCameraScalingTemplate.m01 = 0.0f;
         NuCameraScalingTemplate.m02 = 0.0f;
         NuCameraScalingTemplate.m03 = 0.0f;
@@ -5211,7 +5211,7 @@ extern "C" {
         NuCameraScalingTemplate.m21 = 0.0f;
         NuCameraScalingTemplate.m22 = (f32)(16777215.0 - (f64)min_z);
         NuCameraScalingTemplate.m23 = 0.0f;
-        NuCameraScalingTemplate.m30 = (f32)((f64)width * NuQFntHalfScale + 0.0);
+        NuCameraScalingTemplate.m30 = width * NuQFntHalfScale + 0.0;
         NuCameraScalingTemplate.m31 = (f32)(0.0 + (f64)height * NuQFntHalfScale);
         NuCameraScalingTemplate.m32 = min_z;
         NuCameraScalingTemplate.m33 = 1.0f;
@@ -5278,10 +5278,10 @@ extern "C" {
             goto empty;
         }
         rounded_width = (f32)width;
-        NuCameraProjectionGlobalScaleX = (f32)((f64)vpCurrent.width / (f64)rounded_width);
+        NuCameraProjectionGlobalScaleX = (f64)vpCurrent.width / rounded_width;
         rounded_height = (f32)height;
-        NuCameraProjectionGlobalScaleY = (f32)((f64)vpCurrent.height / (f64)rounded_height);
-        NuCameraProjectionGlobalOffsetX = (f32)((f64)(i32)((u32)vpCurrent.width - (u32)width) / (f64)rounded_width);
+        NuCameraProjectionGlobalScaleY = (f64)vpCurrent.height / rounded_height;
+        NuCameraProjectionGlobalOffsetX = (f64)(i32)((u32)vpCurrent.width - (u32)width) / rounded_width;
         NuCameraProjectionGlobalOffsetY = (f32)(-(f64)(i32)((u32)vpCurrent.height - (u32)height) / (f64)rounded_height);
         if (clipped_left != 0) {
             NuCameraProjectionGlobalOffsetX = -NuCameraProjectionGlobalOffsetX;
@@ -5303,7 +5303,7 @@ extern "C" {
         NuVpBuildScalingTemplate();
         if (vpCurrent.clip_min_x == 0.0f && vpCurrent.clip_max_x == 1.0f) {
             vpCurrent.projection_scale_x = 1.0f;
-            vpCurrent.scissor_scale_x = (f32)((f64)vpCurrent.width * NuVpFixed16Scale);
+            vpCurrent.scissor_scale_x = (f64)vpCurrent.width * NuVpFixed16Scale;
         } else {
             reciprocal = (f32)(1.0 / ((f64)vpCurrent.clip_max_x - (f64)vpCurrent.clip_min_x));
             vpCurrent.scissor_scale_x = reciprocal;
@@ -5311,7 +5311,7 @@ extern "C" {
         }
         if (vpCurrent.clip_min_y == 0.0f && vpCurrent.clip_max_y == 1.0f) {
             vpCurrent.projection_scale_y = 1.0f;
-            vpCurrent.scissor_scale_y = (f32)((f64)vpCurrent.height * NuVpFixed16Scale);
+            vpCurrent.scissor_scale_y = (f64)vpCurrent.height * NuVpFixed16Scale;
         } else {
             reciprocal = (f32)(1.0 / ((f64)vpCurrent.clip_max_y - (f64)vpCurrent.clip_min_y));
             vpCurrent.scissor_scale_y = reciprocal;

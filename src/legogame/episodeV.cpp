@@ -1672,7 +1672,7 @@ void HothBattleE_UpdateWave(void) {
         radius = (f32)((f64)melee.waves[0].creatures[type]->bounds_radius * 3.0);
         node = AIAntinodeCreateSingleFrame(&melee.waves[0].creatures[0]->position, radius);
         node->object_mask = (i32) ~(1u << melee.waves[0].creatures[1]->object_id);
-        radius = (f32)((f64)melee.waves[0].creatures[type]->bounds_radius * 3.0);
+        radius = melee.waves[0].creatures[type]->bounds_radius * 3.0;
         node = AIAntinodeCreateSingleFrame(&melee.waves[0].creatures[1]->position, radius);
         node->object_mask = (i32) ~(1u << melee.waves[0].creatures[0]->object_id);
     }

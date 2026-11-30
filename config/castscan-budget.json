@@ -24,7 +24,7 @@
   "enum": 4,
   "bool": 6,
   "float-int": 3022,
-  "float-width": 3876,
+  "float-width": 3197,
   "truncation": 2182,
   "signedness": 1810,
   "widening": 189,
