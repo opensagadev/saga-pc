@@ -1627,10 +1627,10 @@ NetReplicator::NetReplicator(i32 group, f32 minimum_seconds, f32 maximum_seconds
     }
     id = smNextId++;
     replication_group = group;
-    data_size = 0;
-    message_size = 0;
     minimum_interval = (u16)(minimum_seconds * 1000.0);
     maximum_interval = (u16)(maximum_seconds * 1000.0);
+    data_size = 0;
+    message_size = 0;
 }
 
 i32 NetReplicator::SerialiseObject(EdStream &stream, V2Peer *peer, const EdClass *object_class, void *object, ReplicatorData &data,
