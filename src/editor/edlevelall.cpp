@@ -9807,8 +9807,8 @@ void ClassEditor::FocusSelected() {
         NUCAMERA *camera = edmainGetCamera();
         f32 half_fov = camera->fov * 0.5;
         i32 angle = static_cast<i32>(half_fov * 10430.3779296875);
-        radius = radius * static_cast<f64>(1.2f) * (NuTrigTable[(angle + 0x4000) >> 1 & 0x7fff] / NuTrigTable[angle >> 1 & 0x7fff]);
-        edcamSetDist(-radius);
+        f32 distance = radius * static_cast<f64>(1.2f) * (NuTrigTable[(angle + 0x4000) >> 1 & 0x7fff] / NuTrigTable[angle >> 1 & 0x7fff]);
+        edcamSetDist(-distance);
     }
 }
 
