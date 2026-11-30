@@ -107,7 +107,12 @@ struct MemoryBuffer { // size 0x10
 };
 
 template <class T> T *CreateObject(MemoryBuffer *buffer) {
-    return new (buffer->Allocate(sizeof(T))) T();
+    T *object = NULL;
+    void *memory = buffer->Allocate(sizeof(T));
+    if (memory != NULL) {
+        object = new (memory) T();
+    }
+    return object;
 }
 
 /* Fixed-size stack of the open stream blocks. Like CSListLink, the
