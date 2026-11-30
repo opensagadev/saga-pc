@@ -343,7 +343,11 @@ static void CutLocatorFixPtrs(CUT_SCENE_LOAD *scene, i32 string_delta, i32 reloc
             for (i = 0; i < system->type_count; ++i) {
                 CUT_LOAD_LOCATOR_TYPE *type = &system->types[i];
                 if (type->name != NULL) {
-                    type->name = mode == 0 ? scene->strings + (u32)type->name - 1 : (char *)((u32)type->name + string_delta);
+                    if (mode == 0) {
+                        type->name = scene->strings + (u32)type->name - 1;
+                    } else {
+                        type->name = (char *)((u32)type->name + string_delta);
+                    }
                 }
             }
         }
