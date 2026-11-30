@@ -11205,7 +11205,7 @@ extern "C" {
         size = (i32)y;
     }
 
-    static i32 getnextdatapoint(f32 *x, i32 *xsize) {
+    i32 getnextdatapoint(f32 *x, i32 *xsize) {
         f32 cx;
         cx = *x = curx;
         size--;
