@@ -16,6 +16,14 @@
 #include "nu2api/nustencilshadows_PC.h"
 #include <stdio.h>
 
+/* Compiled-out load diagnostic of the cutscene unit; its callers keep their
+   scratch registers across the call. */
+void CutSceneLoadDiagnostic(void *unused, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
 void instNuGCutSceneEndButNotSystems(INSTNUGCUTSCENE *instance) {
     instance->current_frame = instance->scene->duration;
     instance->render_frame = instance->scene->duration;

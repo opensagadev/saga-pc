@@ -104,11 +104,26 @@
 #include "legoapi/render/core/terrain_internal.h"
 #include "nu2api/numath/nuang.h"
 
+/* The unit's report function. Its print is compiled out of the shipped build; what is left stores through a pointer to its own
+ * local, which emits nothing but keeps every call. */
+extern "C" void TerrainDiagnosticNoOpPC(const void *context, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
 extern "C" {
     static f32 DebrisFabs(f32 f) {
         f32 rv;
         *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
         return rv;
+    }
+
+    f32 TerrainDivideNonzeroPC(f32 numerator, f32 denominator) {
+        if (numerator == 0.0f || denominator == 0.0f) {
+            return 0.0f;
+        }
+        return numerator / denominator;
     }
 }
 
@@ -11117,7 +11132,7 @@ extern "C" {
 
     static void *ScaleTerrainT2 = 0;
     TERRAIN_WALL_POINT *WallSplList = 0;
-    void *TempScanStack = 0;
+    static void *TempScanStack = 0;
     TERRAIN_POLYGON_INFO *ScaleTerrainT1 = 0;
 
     void TerrTempMemory(VARIPTR *buffer) {
@@ -11154,7 +11169,7 @@ extern "C" {
     i32 PlatImpactId = 0;
     i32 terraincnt = 0;
     TERRAIN_POLYGON_INFO *ShadPoly = 0;
-    i32 curSphereter = 0;
+    static i32 curSphereter = 0;
     TERRAIN_POLYGON_INFO *TerrPoly = 0;
 
     void *TerrainInitEx(i32 level_num, void *buf, void *buf_end, i32 options, char *path, void *gscn, i32 scene_id, u32 max_group_indices,
@@ -14315,7 +14330,7 @@ extern "C" {
             return 0;
         }
 
-        const f32 radial_extent = NuFsqrt(query->collision_radius_sq - distance_sq);
+        f32 radial_extent = NuFsqrt(query->collision_radius_sq - distance_sq);
         query = TerI;
         if (query->transformed_vertices[vertex_index].z - radial_extent < 0.0f ||
             query->transformed_vertices[vertex_index].z - radial_extent > query->movement_length) {
@@ -14325,18 +14340,18 @@ extern "C" {
                 query = TerI;
                 const f64 overlap_time = distance - query->collision_radius;
                 if (overlap_time < query->hit_time) {
-                    TERRAIN_POLYGON_INFO *surface = query->working_surface;
-                    const f32 primary_distance = (query->local_start.x - surface->vertices[vertex_index].x) * surface->normals[0].x +
-                                                 (query->local_start.y - surface->vertices[vertex_index].y) * surface->normals[0].y +
-                                                 (query->local_start.z - surface->vertices[vertex_index].z) * surface->normals[0].z;
+                    const f32 primary_distance =
+                        (query->local_start.x - query->working_surface->vertices[vertex_index].x) * query->working_surface->normals[0].x +
+                        (query->local_start.y - query->working_surface->vertices[vertex_index].y) * query->working_surface->normals[0].y +
+                        (query->local_start.z - query->working_surface->vertices[vertex_index].z) * query->working_surface->normals[0].z;
                     if (primary_distance > 0.0f) {
                         query->hit_time = overlap_time;
-                        const f32 inverse_distance = TerrainDivideNonzeroPC(1.0f, distance);
-                        query = TerI;
+                        /* the extent variable is reused for the inverse distance */
+                        radial_extent = TerrainDivideNonzeroPC(1.0f, distance);
                         query->hit_type = TERRAIN_HIT_TYPE_VERTEX | TERRAIN_HIT_TYPE_SECOND_NORMAL;
-                        query->movement_normal.x = -query->transformed_vertices[vertex_index].x * inverse_distance;
-                        query->movement_normal.y = -query->transformed_vertices[vertex_index].y * inverse_distance;
-                        query->movement_normal.z = -query->transformed_vertices[vertex_index].z * inverse_distance;
+                        query->movement_normal.x = -query->transformed_vertices[vertex_index].x * radial_extent;
+                        query->movement_normal.y = -query->transformed_vertices[vertex_index].y * radial_extent;
+                        query->movement_normal.z = -query->transformed_vertices[vertex_index].z * radial_extent;
                         return 1;
                     }
                 }
@@ -16810,7 +16825,7 @@ extern "C" void NewTerrHitInfo(u8 *info) {
 }
 
 extern "C" {
-    TERRAIN_AXIS_FREEDOM_SHAPE *TerrShape = 0;
+    static TERRAIN_AXIS_FREEDOM_SHAPE *TerrShape = 0;
 
     void TerrainSideClamp(NUVEC *axis, NUVEC *position) {
         f32 forward = axis->x * TerrShape->offset.x + TerrShape->offset.z * axis->z;

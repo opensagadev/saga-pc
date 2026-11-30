@@ -25,7 +25,6 @@ NUFILE_DEVICE *default_device = &host_device;
 NUFILE_DEVICE devices[16];
 i32 numdevices;
 i32 DontDoFileUpperCaseHack;
-NUDATHDR *curr_dat;
 i32 datsys_offset;
 PC_NUDATFILEINFO pc_dat_file_infos[20];
 PC_NUMEMFILE pc_memfiles[20];
@@ -45,7 +44,6 @@ i32 nufile_lasterror;
 i32 nufile_try_packed;
 i32 nufile_lsn_allowed = 1;
 PC_FILEEXTINFO extensions[64];
-i32 num_extensions;
 PC_WINDOW_OPTIONS PcWindowOptions;
 i32 PCThreadCriticalSectionCount_candidate;
 CRITICAL_SECTION PCThreadCriticalSections_candidate[13];
@@ -122,7 +120,7 @@ static int exercise_members(NUDATHDR *header, i32 base_offset) {
 
 static int exercise_loaders(NUDATHDR *header) {
     static const char host_payload[8] = {'h', 'o', 's', 't', 0, 'i', 'o', '!'};
-    NUDATHDR *previous = curr_dat;
+    NUDATHDR *previous = NuDatGet();
     char output[16];
     VARIPTR buffer, end;
     i32 index;
@@ -138,7 +136,7 @@ static int exercise_loaders(NUDATHDR *header) {
     REQUIRE(NuDatFileLoadBuffer(header, "ABSENT.BIN", output, sizeof(output)) == 0);
     REQUIRE(nufile_lasterror == 0);
 
-    curr_dat = header;
+    NuDatSet(header);
     header->mode = 3;
     REQUIRE(NuFileLoadBuffer("D\\B.BIN", output, sizeof(output)) == 4);
     REQUIRE(nufile_lasterror == 0 && memcmp(output, "wxyz", 4) == 0);
@@ -183,13 +181,13 @@ static int exercise_loaders(NUDATHDR *header) {
         }
     }
     nufile_try_packed = 0;
-    curr_dat = NULL;
+    NuDatSet(NULL);
     REQUIRE(NuFileLoadBuffer("HOST.BIN", output, sizeof(output)) == sizeof(host_payload));
     REQUIRE(nufile_lasterror == 0 && memcmp(output, host_payload, sizeof(host_payload)) == 0);
     allocated = NuFileLoad("HOST.BIN");
     REQUIRE(allocated != NULL && memcmp(allocated, host_payload, sizeof(host_payload)) == 0);
     free(allocated);
-    curr_dat = previous;
+    NuDatSet(previous);
 
     for (index = 0; index < 20; ++index)
         REQUIRE(pc_dat_file_infos[index].is_used == 0);
@@ -227,11 +225,11 @@ static int exercise_metadata(const char *path, i32 base_offset, i32 buffered, in
     size_out = -777;
     datsys_offset = base_offset;
     nufile_buffering_enabled = buffered;
-    curr_dat = &previous;
+    NuDatSet(&previous);
 
     header = NuDatOpenEx(path, &arena, want_size ? &size_out : NULL, 0);
     REQUIRE(header == (NUDATHDR *)start);
-    REQUIRE(curr_dat == &previous);
+    REQUIRE(NuDatGet() == &previous);
     REQUIRE(nufile_buffering_enabled == buffered);
     REQUIRE(size_out == (want_size ? allocation : -777));
     REQUIRE(header->version == -3 && header->file_count == 2);
@@ -277,7 +275,7 @@ static int exercise_metadata(const char *path, i32 base_offset, i32 buffered, in
     }
     REQUIRE(pc_file_handles[0] == INVALID_HANDLE_VALUE);
     REQUIRE(file_info[0].buf == NULL);
-    curr_dat = NULL;
+    NuDatSet(NULL);
     printf("PASS %s buffered=%d size_out=%d\n", path, buffered, want_size);
     return 0;
 }
@@ -321,7 +319,7 @@ static int exercise_compressed(i32 buffered) {
         if (header->open_files[i].dat_file != 0)
             NuFileClose(header->open_files[i].dat_file);
     }
-    curr_dat = NULL;
+    NuDatSet(NULL);
     printf("PASS mode-2 block stream buffered=%d\n", buffered);
     return 0;
 }
@@ -451,7 +449,7 @@ int main(int argc, char **argv) {
     REQUIRE(NuFileInitEx(7, 1, 0) == 7);
     REQUIRE(file_criticalsection == 1);
     REQUIRE(unpack_file_info == NULL && unpack_file_odi == NULL && unpack_file_pos == -1);
-    REQUIRE(num_extensions == 63);
+    REQUIRE(extensions[62].len != 0 && extensions[63].len == 0);
     for (i = 0; i < sizeof(pc_memfiles); ++i)
         REQUIRE(((const u8 *)pc_memfiles)[i] == 0);
     for (i = 0; i < sizeof(pc_dat_file_infos); ++i)
@@ -459,7 +457,7 @@ int main(int argc, char **argv) {
     DeleteCriticalSection(&PCThreadCriticalSections_candidate[file_criticalsection]);
     PcWindowOptions.usehires = 1;
     NuFileInit(0);
-    REQUIRE(file_criticalsection == 2 && num_extensions == 63);
+    REQUIRE(file_criticalsection == 2 && extensions[62].len != 0 && extensions[63].len == 0);
     REQUIRE(NuFileUseHiresPC() == 1);
     for (buffered = 0; buffered < 2; ++buffered) {
         for (i = 0; i < 4; ++i)

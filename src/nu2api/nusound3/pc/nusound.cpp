@@ -385,8 +385,7 @@ void SoundVoiceManagerPC::PlaySample(i32 sample_index, u8 loop) {
     if (loop) {
         flags = 1;
     }
-    SoundSamplePC *sample = &samples[sample_index];
-    sample->buffer->Play(0, 0, flags);
+    samples[sample_index].buffer->Play(0, 0, flags);
 }
 
 u8 SoundVoiceManagerPC::IsSampleValid(i32 sample_index) {
@@ -529,7 +528,7 @@ void SoundVoiceManagerPC::StopVoice(i32 voice_id) {
 
 extern "C" {
     // PC NuSound3 state and loop-hold conversion constants.
-    i32 NuSound3LoopHoldTime = 133;
+    static i32 NuSound3LoopHoldTime = 133;
 }
 
 void SoundVoiceManagerPC::StartFade(i32 voice_id, i32 sound_key, i32, f32 unknown_1c, f32 unknown_20, i32 volume_index) {

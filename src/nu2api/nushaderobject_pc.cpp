@@ -90,7 +90,7 @@ void PCShaderObjectInitHLSLPc(NuShaderObject *shader, const u32 *key, i32 index,
             errors = NULL;
         }
         if (vertex_constants != NULL) {
-            vertex_constants->methods->release(vertex_constants);
+            vertex_constants->Release();
         }
         return;
     }
@@ -112,7 +112,7 @@ void PCShaderObjectInitHLSLPc(NuShaderObject *shader, const u32 *key, i32 index,
                 errors = NULL;
             }
             if (pixel_constants != NULL) {
-                pixel_constants->methods->release(pixel_constants);
+                pixel_constants->Release();
             }
             /* Native failure tail skips releasing vertex_constants. */
             return;
@@ -139,11 +139,11 @@ void PCShaderObjectInitHLSLPc(NuShaderObject *shader, const u32 *key, i32 index,
         errors = NULL;
     }
     if (vertex_constants != NULL) {
-        vertex_constants->methods->release(vertex_constants);
+        vertex_constants->Release();
         vertex_constants = NULL;
     }
     if (pixel_constants != NULL) {
-        pixel_constants->methods->release(pixel_constants);
+        pixel_constants->Release();
         pixel_constants = NULL;
     }
 }

@@ -12,9 +12,6 @@
 #include "nu2api/nuwin32/Stubs.h"
 #include <math.h>
 
-void CutSceneLoadDiagnostic(void *unused, ...) {
-}
-
 void NuFileRetry(void) {
 }
 

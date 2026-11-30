@@ -317,7 +317,7 @@ void Buck_Start(GAMEOBJECT *object, GAMEOBJECT *rider) {
     }
     object->player.character_context = (i8)LEGOCONTEXT_BUCK;
     object->player.context_animation = LEGOACT_BUCK;
-    object->player.context_timer = AnimDuration((i16)object->id, LEGOACT_BUCK, 0.0f, 0.0f, 1);
+    object->player.context_timer = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
     if (BuckStartExtraFn != NULL) {
         BuckStartExtraFn(object);
     }

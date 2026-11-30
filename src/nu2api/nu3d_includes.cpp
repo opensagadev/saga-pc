@@ -21714,7 +21714,7 @@ extern "C" void NuDisplayListDrawRenderScenes(void) {
     NuDisplayListHtmlEnd();
 }
 
-extern "C" NUDISPLAY_LIST *NuDisplaySceneClone(NUDISPLAY_LIST *source, VARIPTR *buffer) {
+extern "C" NUDISPLAY_LIST *NuDisplaySceneClone(NUDISPLAY_LIST *source, VARIPTR *buffer, VARIPTR buffer_end) {
     NUDISPLAY_LIST *scene;
     NUDISPLAYLIST *first_list;
     NURNDRLIBSTATE *states;
@@ -23435,7 +23435,7 @@ extern "C" {
                 clones[i] = (NUGSCN *)((buffer->addr + 31) & ~31u);
                 buffer->addr = ((buffer->addr + 31) & ~31u) + sizeof(*clones[i]);
                 memcpy(clones[i], scene, sizeof(*clones[i]));
-                clones[i]->display_list = NuDisplaySceneClone(scene->display_list, buffer);
+                clones[i]->display_list = NuDisplaySceneClone(scene->display_list, buffer, buffer_end);
                 clones[i]->display_list->gscene = clones[i];
             }
             clones[count - 1] = NULL;

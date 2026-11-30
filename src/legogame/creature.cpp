@@ -3751,7 +3751,7 @@ i32 InitCreature(GAMEOBJECT *object, i32 id, i32 parameter) {
     object->flags_1f8 = 0;
     object->level_object_index = -1;
     memset(&object->player, 0, sizeof(object->player));
-    object->player_slot = -1;
+    object->player_index = -1;
     start = *Player_StartPos(object);
     object->flags_1f8 |= 2;
     if (parameter != 0) {

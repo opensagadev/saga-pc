@@ -1765,7 +1765,7 @@ extern "C" void *Condition_PlayerInSockInit(AISYS *system, char *name, AISCRIPT 
 }
 
 extern "C" f32 Condition_PlayerInSock(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
-    if (argument != NULL && WORLD->sock_sys != NULL && &WORLD->sock_sys->socks[(i8)player->sock_index] == argument) {
+    if (argument != NULL && WORLD->sock_sys != NULL && &WORLD->sock_sys->socks[player->sock_index] == argument) {
         return 1.0f;
     }
     return 0.0f;
@@ -2088,27 +2088,17 @@ extern "C" f32 Condition_TakeOverTargetInTriggerArea(AISYS *system, AISCRIPTPROC
 
 extern "C" f32 Condition_EitherPlayerInMyTriggerArea(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name,
                                                      void *argument) {
-    AIAREA *area;
-    GAMEOBJECT *object;
-    i32 index;
-    i64 mask;
     if (system != NULL) {
-        area = process->trigger_area;
-        if (area != NULL) {
-            if (system->player_1 != NULL && area->system != NULL) {
-                object = (GAMEOBJECT *)system->player_1;
-                index = area - area->system->areas;
-                /* Wraps the 32-bit shift and sign-extends bit 31. */
-                mask = (i32)(1u << ((u32)index & 31));
-                if ((((CONDITION_TRIGGER_PLAYER_READER *)object)->membership & mask) != 0) {
+        if (process->trigger_area != NULL) {
+            if (system->player_1 != NULL && process->trigger_area->system != NULL) {
+                if ((((CONDITION_TRIGGER_PLAYER_READER *)system->player_1)->membership &
+                     (1 << (process->trigger_area - process->trigger_area->system->areas))) != 0) {
                     return 1.0f;
                 }
             }
-            if (system->player_2 != NULL && area->system != NULL) {
-                object = (GAMEOBJECT *)system->player_2;
-                index = area - area->system->areas;
-                mask = (i32)(1u << ((u32)index & 31));
-                if ((((CONDITION_TRIGGER_PLAYER_READER *)object)->membership & mask) != 0) {
+            if (system->player_2 != NULL && process->trigger_area->system != NULL) {
+                if ((((CONDITION_TRIGGER_PLAYER_READER *)system->player_2)->membership &
+                     (1 << (process->trigger_area - process->trigger_area->system->areas))) != 0) {
                     return 1.0f;
                 }
             }
@@ -10006,9 +9996,11 @@ i32 Action_ProbeDroid(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packe
         return 1;
     }
     object = packet->owner->objptr;
-    if (player->cable != NULL && (bomb = player->cable->target) != NULL && bomb->id == id_DRAGBOMB) {
+    if (player->cable != NULL && player->cable->target != NULL && player->cable->target->id == id_DRAGBOMB) {
+        bomb = player->cable->target;
         towing_player = player;
-    } else if (player2 != NULL && player2->cable != NULL && (bomb = player2->cable->target) != NULL && bomb->id == id_DRAGBOMB) {
+    } else if (player2 != NULL && player2->cable != NULL && player2->cable->target != NULL && player2->cable->target->id == id_DRAGBOMB) {
+        bomb = player2->cable->target;
         towing_player = player2;
     } else {
         bomb = NULL;

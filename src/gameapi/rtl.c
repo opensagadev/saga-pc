@@ -985,13 +985,13 @@ i32 rtlDynamicSetDirection(i32 id, NUVEC *direction) {
     return 0;
 }
 
-RTL_SET *rtlLoadSet(char *path, VARIPTR *buffer, i32 buffer_end) {
+RTL_SET *rtlLoadSet(char *path, VARIPTR *buffer, VARIPTR buffer_end) {
     RTL_SET *set;
     i32 i;
     buffer->addr = (buffer->addr + 3) & ~3u;
     set = buffer->void_ptr;
     memset(set, 0, sizeof(*set));
-    NuFileLoadBuffer(path, buffer->void_ptr, buffer_end - buffer->addr);
+    NuFileLoadBuffer(path, buffer->void_ptr, buffer_end.addr - buffer->addr);
     switch (set->header) {
         case 1:
             rtlSwapSetEndianess(path);
@@ -1030,7 +1030,7 @@ RTL_SET *rtlLoadSet(char *path, VARIPTR *buffer, i32 buffer_end) {
     }
     set->header = curr_version;
     buffer->addr += sizeof(*set);
-    IndexLights(set, buffer, buffer_end);
+    IndexLights(set, buffer, buffer_end.addr);
     return set;
 }
 
@@ -3692,9 +3692,11 @@ void rtlSetExt(char *extension) {
 void cbLoad(eduimenu_s *menu, eduiitem_s *item, u32 buttons) {
     char path[256];
     VARIPTR buffer;
+    VARIPTR end;
+    end.addr = 0x7fffffff;
     buffer.void_ptr = curr_set;
     sprintf(path, "%s%s%s", rtlGetEnvPath(), rtlGetEnvSceneName(), rtl_ext);
-    curr_set = rtlLoadSet(path, &buffer, 0x7fffffff);
+    curr_set = rtlLoadSet(path, &buffer, end);
     curr_rtl = NULL;
     base_rtl = NULL;
     edrtlInvalidateUndo();
