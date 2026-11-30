@@ -195,7 +195,7 @@ extern "C" {
             if (GizmoFileReadName(name)) {
                 turret->blowup_type = (i16)GizmoBlowupGetNameTableId(name);
                 if (turret->blowup_type != -1) {
-                    turret->flags |= TURRET_FLAG_BLOWUP_PENDING;
+                    turret->blowup_pending = 1;
                 }
             }
             turret->y_rotation = (u16)EdFileReadShort();
@@ -225,9 +225,9 @@ extern "C" {
         }
         turret = system->turrets;
         for (i = 0; i < system->count; ++i, ++turret) {
-            if (turret->flags & TURRET_FLAG_BLOWUP_PENDING) {
+            if (turret->blowup_pending) {
                 i32 type_id = GizmoBlowupGetTypeFromNameTableId(world, turret->blowup_type);
-                turret->flags &= ~TURRET_FLAG_BLOWUP_PENDING;
+                turret->blowup_pending = 0;
                 turret->blowup_type = (i16)type_id;
             }
         }
@@ -344,7 +344,7 @@ extern "C" {
             if (world->terrain != NULL && NuSpecialExistsFn(&object->special)) {
                 data->platform_id = (i16)FindPlatInst(NuSpecialGetInstanceix(&object->special));
                 if (data->platform_id != -1) {
-                    turret->flags |= TURRET_FLAG_HAS_PLATFORM;
+                    turret->has_platform = 1;
                 }
             }
         }
@@ -881,7 +881,7 @@ extern "C" {
             return;
         }
         turret->opponent = NULL;
-        if (!(turret->flags & TURRET_FLAG_VISIBLE) || !(turret->flags & TURRET_FLAG_ACTIVE) ||
+        if (!turret->visible || !turret->active ||
             (turret->flags & (TURRET_FLAG_AIM_LOCKED | TURRET_FLAG_AIM_AT_FIXED_ANGLES | TURRET_FLAG_UPDATE_DISABLED))) {
             return;
         }
@@ -956,10 +956,10 @@ extern "C" {
             f32 best_distance = 1000000000.0f;
             f32 distance;
             for (i32 i = 0; i < system->count; ++i, ++turret) {
-                if ((turret->flags & TURRET_FLAG_VISIBLE) == 0) {
+                if (!turret->visible) {
                     continue;
                 }
-                if ((turret->flags & TURRET_FLAG_ACTIVE) == 0) {
+                if (!turret->active) {
                     continue;
                 }
                 distance = NuVecDistSqr(position, &turret->position, NULL);
@@ -986,7 +986,7 @@ extern "C" {
         }
         turret = system->turrets;
         for (index = 0; index < system->count; ++index, ++turret) {
-            if (!(turret->flags & TURRET_FLAG_VISIBLE) || (turret->room_id >= 0 && world->rooms_visible_ptr[turret->room_id] == 0)) {
+            if (!turret->visible || (turret->room_id >= 0 && world->rooms_visible_ptr[turret->room_id] == 0)) {
                 continue;
             }
             if (turret->behavior_flags & TURRET_REFLECTION) {
@@ -1032,7 +1032,7 @@ extern "C" {
                 }
                 break;
             case TURRET_OUTPUT_FIRED:
-                if ((turret->flags & TURRET_FLAG_FIRED_THIS_FRAME) != 0) {
+                if (turret->fired_this_frame) {
                     return 1;
                 }
                 break;
@@ -1122,22 +1122,22 @@ extern "C" {
             }
             word = index / 32;
             bit = 1u << (index & 31);
-            if (!(record->flags & TURRET_FLAG_VISIBLE)) {
+            if (!record->visible) {
                 progress->visible[word] &= ~bit;
             }
-            if (!(record->flags & TURRET_FLAG_ACTIVE)) {
+            if (!record->active) {
                 progress->enabled[word] &= ~bit;
             }
-            if (record->flags & TURRET_FLAG_AIM_LOCKED) {
+            if (record->aim_locked) {
                 progress->reward[word] |= bit;
             }
-            if (record->flags & TURRET_FLAG_AIM_AT_FIXED_ANGLES) {
+            if (record->aim_at_fixed_angles) {
                 progress->fired[word] |= bit;
             }
-            if (record->flags & TURRET_FLAG_UPDATE_DISABLED) {
+            if (record->update_disabled) {
                 progress->stopped[word] |= bit;
             }
-            if (record->flags & TURRET_FLAG_REWARD_RELEASED) {
+            if (record->reward_released) {
                 progress->completed[word] |= bit;
             }
             progress->timers[index] = record->state;
@@ -1163,9 +1163,9 @@ extern "C" {
                 GameCam_Judder(GameCam, judder, 2, NULL);
                 NewRumbleAllPlayers(1.0f, 0.0f, 0, 0);
                 if (turret->behavior_flags & TURRET_STAYS_WHEN_DESTROYED) {
-                    turret->flags |= TURRET_FLAG_AIM_AT_FIXED_ANGLES;
+                    turret->aim_at_fixed_angles = 1;
                 } else {
-                    turret->flags |= TURRET_FLAG_UPDATE_DISABLED;
+                    turret->update_disabled = 1;
                     GameAnimSet_SetVisibility(turret->anim_set, 0);
                     if (turret->anim_set != NULL) {
                         for (object = turret->anim_set->objects; object != NULL; object = object->next) {
@@ -1185,13 +1185,13 @@ extern "C" {
                     GameAudio_PlaySfxById(turret->destroy_sfx, &centre, 0, 0);
                 }
                 if (turret->completion_score != 0 &&
-                    ((turret->flags & TURRET_FLAG_REWARD_RELEASED) == 0 || (turret->behavior_flags & TURRET_REWARD_EVERY_TIME) != 0)) {
+                    (!turret->reward_released || (turret->behavior_flags & TURRET_REWARD_EVERY_TIME) != 0)) {
                     NuVecAdd(&position, &centre, &turret->pickup_offset);
                     NuVecRotateX(&direction, &v010, (u16)turret->pickup_pitch);
                     NuVecRotateY(&direction, &direction, (u16)turret->pickup_yaw);
                     AddPickups(turret->completion_score, 0, 0, 0, &position, &direction, 2.0f, -1, turret->pickup_radius, 2000000.0f, NULL,
                                1, 0);
-                    turret->flags |= TURRET_FLAG_REWARD_RELEASED;
+                    turret->reward_released = 1;
                 }
                 if ((turret->behavior_flags & TURRET_CAMERA) && !(turret->behavior_flags & 0x10) && LEGOHINT_SHOOTCAMERAS != -1) {
                     Hint_SetComplete(LEGOHINT_SHOOTCAMERAS);
@@ -1218,9 +1218,9 @@ extern "C" {
             count = system->count;
             turret = system->turrets;
             for (index = 0; index < count; ++index, ++turret) {
-                if ((turret->flags & TURRET_FLAG_VISIBLE) == 0 || (turret->flags & TURRET_FLAG_ACTIVE) == 0 ||
+                if (!turret->visible || !turret->active ||
                     (turret->flags & (TURRET_FLAG_AIM_AT_FIXED_ANGLES | TURRET_FLAG_UPDATE_DISABLED)) != 0 ||
-                    (turret->flags & TURRET_FLAG_HAS_PLATFORM) == 0) {
+                    !turret->has_platform) {
                     continue;
                 }
                 animation = turret->anim_set->objects;
@@ -1291,7 +1291,7 @@ extern "C" {
             gizmo = set->gizmos;
             for (index = 0; index < set->count; ++index, ++gizmo) {
                 turret = gizmo->turret;
-                if ((turret->flags & TURRET_FLAG_VISIBLE) == 0 || (turret->flags & TURRET_FLAG_ACTIVE) == 0 ||
+                if (!turret->visible || !turret->active ||
                     (turret->flags & (TURRET_FLAG_AIM_AT_FIXED_ANGLES | TURRET_FLAG_UPDATE_DISABLED)) != 0 ||
                     turret->primary_anim_obj == NULL) {
                     continue;
@@ -1377,9 +1377,9 @@ extern "C" {
         if (system != NULL) {
             turret = system->turrets;
             for (index = 0; index < system->count; ++index, ++turret) {
-                if ((turret->flags & TURRET_FLAG_VISIBLE) == 0 || (turret->flags & TURRET_FLAG_ACTIVE) == 0 ||
+                if (!turret->visible || !turret->active ||
                     (turret->flags & (TURRET_FLAG_AIM_AT_FIXED_ANGLES | TURRET_FLAG_UPDATE_DISABLED)) != 0 ||
-                    turret->primary_anim_obj == NULL || (turret->flags & TURRET_FLAG_HAS_PLATFORM) != 0) {
+                    turret->primary_anim_obj == NULL || turret->has_platform) {
                     continue;
                 }
                 turret_radius = NuSpecialGetOriginRadius(&turret->primary_anim_obj->special);
