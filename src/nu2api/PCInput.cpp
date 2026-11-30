@@ -1647,23 +1647,22 @@ i32 PC_INPUT_RUNTIME::FindAxisCommand(i32 axis, i32 active) {
 }
 
 /* Clears the pad direction bits that the first four bindings map to joystick buttons 0x80-0x83. */
+static inline u32 PcInputMaskButton(u32 buttons, i32 button, i32 code, u32 mask) {
+    if (button == code) {
+        buttons &= ~mask;
+    }
+    return buttons;
+}
+
 u32 PC_INPUT_RUNTIME::fun_006d4a80(i32 port, u32 buttons) {
     PC_INPUT_BINDING *binding = devices[port].bindings;
     for (i32 i = 0; i < 4; ++i, ++binding) {
         i32 button = binding->value;
         if (binding->kind == PC_BINDING_JOYSTICK_BUTTON) {
-            if (button == 0x80) {
-                buttons &= ~0x1000;
-            }
-            if (button == 0x82) {
-                buttons &= ~0x4000;
-            }
-            if (button == 0x83) {
-                buttons &= ~0x8000;
-            }
-            if (button == 0x81) {
-                buttons &= ~0x2000;
-            }
+            buttons = PcInputMaskButton(buttons, button, 0x80, 0x1000);
+            buttons = PcInputMaskButton(buttons, button, 0x82, 0x4000);
+            buttons = PcInputMaskButton(buttons, button, 0x83, 0x8000);
+            buttons = PcInputMaskButton(buttons, button, 0x81, 0x2000);
         }
     }
     return buttons;
@@ -3643,58 +3642,57 @@ u32 PC_INPUT_RUNTIME::MergeKeyMouseButton(i32, u32 buttons, i32 key, i32 mouse_b
 }
 
 u32 PC_INPUT_RUNTIME::CombineUiButtons(i32 port, u32 buttons) {
-    if ((u32)(port - 10) <= 3) {
+    if (port >= 10 && port <= 13) {
         buttons = 0;
     }
-    const u8 *keys = nu_keyboard_pages + nu_keyboard_page_index * 256;
-    if (keys[0x1c]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0x1c]) {
         buttons |= PAD_BUTTON_CROSS;
     }
     if (mouse.buttons[0]) {
         buttons |= PAD_BUTTON_CROSS;
     }
-    if (keys[0x9c]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0x9c]) {
         buttons |= PAD_BUTTON_CROSS;
     }
-    if (keys[0x39]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0x39]) {
         buttons |= PAD_BUTTON_CROSS;
     }
     if (mouse.buttons[2]) {
         buttons |= PAD_BUTTON_CROSS;
     }
     if (!suppress_key_1) {
-        if ((u32)(port - 10) <= 3) {
+        if (port >= 10 && port <= 13) {
             buttons &= ~PAD_BUTTON_START;
         }
-        if (keys[1]) {
+        if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 1]) {
             buttons |= PAD_BUTTON_CIRCLE;
         }
     }
-    if (keys[0xe]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0xe]) {
         buttons |= PAD_BUTTON_CIRCLE;
     }
     if (mouse.buttons[1]) {
         buttons |= PAD_BUTTON_CIRCLE;
     }
-    if (keys[0x3b]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0x3b]) {
         buttons |= PAD_BUTTON_SQUARE;
     }
-    if (keys[0x3c]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0x3c]) {
         buttons |= PAD_BUTTON_TRIANGLE;
     }
-    if (keys[0xcd]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0xcd]) {
         buttons |= PAD_BUTTON_RIGHT;
     }
-    if (keys[0xcb]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0xcb]) {
         buttons |= PAD_BUTTON_LEFT;
     }
-    if (keys[0xd0]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0xd0]) {
         buttons |= PAD_BUTTON_DOWN;
     }
     if (mouse.delta[2] < 0.0f) {
         buttons |= PAD_BUTTON_DOWN;
     }
-    if (keys[0xc8]) {
+    if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0xc8]) {
         buttons |= PAD_BUTTON_UP;
     }
     if (mouse.delta[2] > 0.0f) {
