@@ -220,12 +220,11 @@ void InitSurfaceInfo(GAMEOBJECT *object) {
         object->surface_normal = v010;
     }
 
-    object->in_water = (object->ground_layer == 1 || object->ground_layer == 9) && object->collision_position.y <= object->water_height;
-    object->water_intersects = (object->ground_layer == 1 || object->ground_layer == 9) &&
-                               object->water_height <= object->collision_max.y && object->water_height >= object->collision_min.y;
+    object->in_water = UnderWater(object);
+    object->water_intersects = IntersectWater(object);
 
-    object->water_height = LevelConfigFarDistance;
-    object->roof_height = LevelConfigFarDistance;
+    object->water_height = 2000000.0f;
+    object->roof_height = 2000000.0f;
     object->ground_layer = -1;
     object->roof_surface_id = 0xff;
     GetSurfaceInfo(object, 1, object->floor_height);
