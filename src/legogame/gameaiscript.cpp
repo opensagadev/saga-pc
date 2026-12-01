@@ -11109,12 +11109,11 @@ i32 Action_CircleLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packe
                     value += NuStrLen("goalrange") + 1;
                     packet->movement_instruction_parameter = AIParamToFloatEx(packet, processor, value);
                 } else if (NuStrICmp(params[index], "reverse") == 0) {
-                    packet->flags = (packet->flags & ~AIPACKET_CIRCLE_CLOCKWISE) |
-                                    (~packet->flags & AIPACKET_CIRCLE_CLOCKWISE); // MATCH-EXCEPTION: toggles a one-bit bitfield
+                    packet->circle_clockwise = !packet->circle_clockwise;
                 } else if (NuStrICmp(params[index], "anticlockwise") == 0) {
-                    packet->flags &= ~AIPACKET_CIRCLE_CLOCKWISE;
+                    packet->circle_clockwise = 0;
                 } else if (NuStrICmp(params[index], "clockwise") == 0) {
-                    packet->flags |= AIPACKET_CIRCLE_CLOCKWISE;
+                    packet->circle_clockwise = 1;
                 } else {
                     packet->movement_instruction_parameter = AIParamToFloatEx(packet, processor, params[index]);
                 }

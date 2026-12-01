@@ -616,10 +616,19 @@ def render_badges(stats, content):
             (1, "Fuzzy match", "fuzzy_coverage_percent", "fuzzy",
              "objdiff's fuzzy match over all original code, by size "
              "([details](docs/mapping-status.md#what-the-readme-numbers-measure))."),
-            (1, "Exact match", exact[0], "exact", exact[1]),
-            (1, "Mapped", "mapping_code_with_padding_percent" if padded else "mapping_code_percent", "mapped-code",
-             f"known code, with the padding between functions ({padding:.1f}%)." if padded
-             else "known code extents.")]
+            (1, "Exact match", exact[0], "exact", exact[1])]
+    # The exact badge is byte weighted and all or nothing per function: one differing instruction in a
+    # 6 KB function costs all 6 KB. Two finer views of the same state sit under it.
+    if stats.get("mapped_functions") and "matched_functions" in stats:
+        stats = {**stats, "functions_exact_percent": 100 * stats["matched_functions"] / stats["mapped_functions"]}
+        rows.append((2, "Functions", "functions_exact_percent", "functions-exact",
+                     f"{stats['matched_functions']:,} of {stats['mapped_functions']:,} functions byte-identical."))
+    if "objdiff_fuzzy_percent" in stats:
+        rows.append((2, "Instructions", "objdiff_fuzzy_percent", "instructions",
+                     "objdiff's instruction match over the compiled functions, by size."))
+    rows.append((1, "Mapped", "mapping_code_with_padding_percent" if padded else "mapping_code_percent", "mapped-code",
+                 f"known code, with the padding between functions ({padding:.1f}%)." if padded
+                 else "known code extents."))
     if "mapping_code_named_percent" in stats:
         share = stats["mapping_code_named_share_percent"]
         rows.append((2, "Named", "mapping_code_named_share_percent", "named-code",

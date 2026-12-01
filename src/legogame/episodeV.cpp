@@ -748,7 +748,7 @@ void AsteroidChaseD_Update(WORLDINFO *unused0) {
         melee_wavePhase = 2;
     }
     for (index = 0; index < 16; ++index) {
-        if (StarDestroyerTurrets[index] != NULL && (StarDestroyerTurrets[index]->flags & TURRET_FLAG_UPDATE_DISABLED) != 0) {
+        if (StarDestroyerTurrets[index] != NULL && StarDestroyerTurrets[index]->update_disabled) {
             --turretAliveCount;
             StarDestroyerTurrets[index] = NULL;
         }

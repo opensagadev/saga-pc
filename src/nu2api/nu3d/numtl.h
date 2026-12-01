@@ -144,6 +144,11 @@ typedef union numtlattrib_u { // size 0x4
 /* The PC renderer never reads lighting or vertex_colour (the shader descriptor decides both). Every writer that sets
    NUMTL_LIGHTING_NONE also sets vertex_colour (fonts, fades, overlays, and NuRndrParticleGroup for debris). */
 
+/* The font print stream a material carries; copied as a whole. */
+typedef struct nuqfntstream_s { // size 0x24
+    u32 words[9];               // 0x00
+} NUQFNTSTREAM;
+
 typedef struct numtl_s { // size 0x2c4
 
     union { // size 0x2
@@ -158,12 +163,13 @@ typedef struct numtl_s { // size 0x2c4
         };
     }; // 0x000
 
-    u8 unknown_002[2];                    // 0x002
-    u8 print_stream[0x24];                // 0x004 the font print stream NuQFntMove hands on
+    u16 unknown_002;                      // 0x002
+    NUQFNTSTREAM print_stream;            // 0x004 the font print stream NuQFntMove hands on
     u32 retained_28;                      // 0x028
     u32 retained_2c;                      // 0x02c
     struct numtl_s *next;                 // 0x030
-    u8 unknown_034[0x8];                  // 0x034
+    u32 unknown_034;                      // 0x034
+    u32 unknown_038;                      // 0x038
     struct nudisplaylist_s *display_list; // 0x03c
     NUMTLATTRIB attribs;                  // 0x040
 

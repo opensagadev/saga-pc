@@ -297,7 +297,7 @@ void UpdatePlayerCameraOcclusion(void) {
                     sample.x = sample.y = 0.0f;
                     sample.z = (qrand() * (1.0f / 65535.0f)) * object->bounds_radius;
                     NuVecRotateX(&sample, &sample, ((i32)((qrand() * (1.0f / 65535.0f)) * -16384.0f)));
-                    sample.y *= object->bounds_half_height / object->bounds_radius;
+                    sample.y = sample.y * (object->bounds_half_height / object->bounds_radius);
                     NuVecRotateY(&sample, &sample, qrand());
                     NuVecAdd(&sample, &sample, &object->collision_position);
 

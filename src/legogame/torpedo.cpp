@@ -376,7 +376,7 @@ void *FindNearestTorpTarget(WORLDINFO *world, NUVEC *position, f32 distance_squa
     if (WORLD->area != NULL && WORLD->area == BOUNTYHUNTERPURSUIT_ADATA && world->giz_turret_sys != NULL) {
         GIZTURRET_s *turret = world->giz_turret_sys->turrets;
         for (index = 0; index < world->giz_turret_sys->count; ++index, ++turret) {
-            if ((turret->flags & TURRET_FLAG_VISIBLE) != 0 && (turret->flags & TURRET_FLAG_ACTIVE) != 0 &&
+            if (turret->visible && turret->active &&
                 (turret->flags & (TURRET_FLAG_AIM_AT_FIXED_ANGLES | TURRET_FLAG_UPDATE_DISABLED)) == 0 &&
                 turret->primary_anim_obj != NULL) {
                 NUVEC *draw_position = NuSpecialGetDrawPos(&turret->primary_anim_obj->special);
@@ -571,8 +571,8 @@ void DrawGameMessage_Targets(GAME_MESSAGE *message, NUVEC *position, f32 scale) 
                       message->alpha);
     char vertical[3];
     vertical[0] = (char)0xc2;
-    vertical[1] = (char)0xa3;
     vertical[2] = 0;
+    vertical[1] = (char)0xa3;
     Text3DEx(vertical, position->x, position->y + scale * 0.3f, position->z, scale, scale, scale, 0, message->red, message->green,
              message->blue, alpha);
     vertical[1] = (char)0xac;
