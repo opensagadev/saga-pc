@@ -4576,31 +4576,41 @@ static i32 AddNode(NUQTHDR *header, i32 parent) {
 }
 
 static i32 AddElementR(NUQTHDR *header, i32 index, NUQTDIM *bounds, NUQTDIM *item_bounds, void *item, i32 depth) {
+    // MATCH-EXCEPTION: item and bounds copied to locals, and the fourth child read into a local below;
+    // VC8 register choice (U20).
+    void *item_local = item;
     i32 result = 0;
-    NUQTDIM q0 = {bounds->x0, (bounds->x0 + bounds->x1) * 0.5, bounds->y0, (bounds->y1 + bounds->y0) * 0.5};
-    NUQTDIM q1 = {(bounds->x0 + bounds->x1) * 0.5, bounds->x1, bounds->y0, (bounds->y1 + bounds->y0) * 0.5};
-    NUQTDIM q2 = {bounds->x0, (bounds->x0 + bounds->x1) * 0.5, (bounds->y1 + bounds->y0) * 0.5, bounds->y1};
-    NUQTDIM q3 = {(bounds->x0 + bounds->x1) * 0.5, bounds->x1, (bounds->y0 + bounds->y1) * 0.5, bounds->y1};
+    NUQTDIM *bounds_local = bounds;
+    NUQTDIM q0 = {bounds_local->x0, (bounds_local->x0 + bounds_local->x1) * 0.5, bounds_local->y0,
+                  (bounds_local->y1 + bounds_local->y0) * 0.5};
+    NUQTDIM q1 = {(bounds_local->x0 + bounds_local->x1) * 0.5, bounds_local->x1, bounds_local->y0,
+                  (bounds_local->y1 + bounds_local->y0) * 0.5};
+    NUQTDIM q2 = {bounds_local->x0, (bounds_local->x0 + bounds_local->x1) * 0.5, (bounds_local->y1 + bounds_local->y0) * 0.5,
+                  bounds_local->y1};
+    NUQTDIM q3 = {(bounds_local->x0 + bounds_local->x1) * 0.5, bounds_local->x1, (bounds_local->y0 + bounds_local->y1) * 0.5,
+                  bounds_local->y1};
 
     --depth;
     if (header->entries[index].count >= 0) {
         u8 *old_data;
         u8 *old_item;
         i32 i;
+        i32 child;
 
         if (header->entries[index].count < header->split_count || depth == 0) {
-            return InsertData(header, index, item);
+            return InsertData(header, index, item_local);
         }
 
         old_data = header->entries[index].u.data;
         header->entries[index].u.children[0] = (u16)AddNode(header, index);
         header->entries[index].u.children[1] = (u16)AddNode(header, index);
         header->entries[index].u.children[2] = (u16)AddNode(header, index);
-        header->entries[index].u.children[3] = (u16)AddNode(header, index);
+        child = AddNode(header, index);
+        header->entries[index].u.children[3] = (u16)child;
         if (header->entries[index].u.children[0] != 0 || header->entries[index].u.children[1] == 0 ||
             header->entries[index].u.children[2] == 0 || header->entries[index].u.children[3] == 0) {
             header->entries[index].u.data = old_data;
-            return InsertData(header, index, item);
+            return InsertData(header, index, item_local);
         }
         old_item = old_data;
         for (i = 0; i < header->entries[index].count; ++i) {
@@ -4624,22 +4634,22 @@ static i32 AddElementR(NUQTHDR *header, i32 index, NUQTDIM *bounds, NUQTDIM *ite
     if (header->entries[index].count < 0) {
         if (ElOverlaps(&q0, item_bounds)) {
             if (header->entries[index].u.children[0] != 0) {
-                result = AddElementR(header, header->entries[index].u.children[0], &q0, item_bounds, item, depth);
+                result = AddElementR(header, header->entries[index].u.children[0], &q0, item_bounds, item_local, depth);
             }
         }
         if (ElOverlaps(&q1, item_bounds)) {
             if (header->entries[index].u.children[1] != 0) {
-                result = AddElementR(header, header->entries[index].u.children[1], &q1, item_bounds, item, depth);
+                result = AddElementR(header, header->entries[index].u.children[1], &q1, item_bounds, item_local, depth);
             }
         }
         if (ElOverlaps(&q2, item_bounds)) {
             if (header->entries[index].u.children[2] != 0) {
-                result = AddElementR(header, header->entries[index].u.children[2], &q2, item_bounds, item, depth);
+                result = AddElementR(header, header->entries[index].u.children[2], &q2, item_bounds, item_local, depth);
             }
         }
         if (ElOverlaps(&q3, item_bounds)) {
             if (header->entries[index].u.children[3] != 0) {
-                result = AddElementR(header, header->entries[index].u.children[3], &q3, item_bounds, item, depth);
+                result = AddElementR(header, header->entries[index].u.children[3], &q3, item_bounds, item_local, depth);
             }
         }
     }

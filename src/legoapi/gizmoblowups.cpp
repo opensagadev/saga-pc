@@ -1612,15 +1612,17 @@ u32 GetLevelExBlowupFlags(void) {
 
 GIZMOBLOWUP *GizmoBlowUp_Hit(GAMEOBJECT *object, NUVEC *points, i32 point_count, f32 radius, NUVEC *minimum, NUVEC *maximum, BOLT *bolt,
                              u32 hit_type, u8 *flags) {
+    NUVEC *maximum_local = maximum; // MATCH-EXCEPTION: parameter copied to a local; VC8 register choice (U20)
+    GIZMOBLOWUP *nearest;
     i32 airborne_damage = 0;
     u32 exclude_flag_2 = EXBLOWUPFLAGS & 2;
-    u32 exclude_flag_1 = EXBLOWUPFLAGS & 1;
-    GIZMOBLOWUP *nearest;
+    i32 damage;
+    u32 exclude_flag_1;
     f32 nearest_distance;
     GIZMOBLOWUP *blowup;
     i32 index;
-    i32 damage;
     i32 cause;
+    exclude_flag_1 = EXBLOWUPFLAGS & 1;
     if (object != NULL) {
         airborne_damage = object->character_data->game_character->hover_height > 0.0f;
     }
@@ -1632,8 +1634,13 @@ GIZMOBLOWUP *GizmoBlowUp_Hit(GAMEOBJECT *object, NUVEC *points, i32 point_count,
     nearest = NULL;
     for (index = 0; index < WORLD->gizmo_blowup_count; ++index, ++blowup) {
         i32 point;
-        if ((blowup->status_flags & BLOWUP_STATUS_BLOWN_UP) || !(blowup->status_flags & BLOWUP_STATUS_ACTIVE) ||
-            !(blowup->status_flags & BLOWUP_STATUS_VISIBLE) ||
+        u32 shadow_only;
+        u32 status_flags;
+        f32 target_scale;
+        // MATCH-EXCEPTION: the status flags, the shadow flag and the target scale are read into locals
+        // before their tests; this reproduces the original register use and x87 operand order.
+        status_flags = blowup->status_flags;
+        if ((status_flags & BLOWUP_STATUS_BLOWN_UP) || !(status_flags & BLOWUP_STATUS_ACTIVE) || !(status_flags & BLOWUP_STATUS_VISIBLE) ||
             (exclude_flag_1 && (blowup->draw_flags & BLOWUP_OPTION_RIDER_BOLTS_ONLY) && airborne_damage)) {
             continue;
         }
@@ -1653,13 +1660,17 @@ GIZMOBLOWUP *GizmoBlowUp_Hit(GAMEOBJECT *object, NUVEC *points, i32 point_count,
         } else if (hit_type == BLOWUP_HIT_BOLT && (blowup->draw_flags & BLOWUP_OPTION_EX_FUNC)) {
             continue;
         }
-        if (((blowup->draw_flags & BLOWUP_OPTION_SHADOW_MODE_ONLY) && ShadowMode == 0) ||
+        shadow_only = BLOWUP_OPTION_SHADOW_MODE_ONLY & blowup->draw_flags;
+        if ((shadow_only && ShadowMode == 0) ||
             (hit_type == BLOWUP_HIT_CARRIED) != ((blowup->draw_flags & BLOWUP_OPTION_CARRIED_ONLY) != 0)) {
             continue;
         }
-        if (maximum->x < blowup->mid_position.x - blowup->target_scale || minimum->x > blowup->target_scale + blowup->mid_position.x ||
-            maximum->z < blowup->mid_position.z - blowup->target_scale || minimum->z > blowup->mid_position.z + blowup->target_scale ||
-            maximum->y < blowup->mid_position.y - blowup->target_scale || minimum->y > blowup->mid_position.y + blowup->target_scale) {
+        target_scale = blowup->target_scale;
+        if (maximum_local->x < blowup->mid_position.x - target_scale || minimum->x > blowup->target_scale + blowup->mid_position.x ||
+            maximum_local->z < blowup->mid_position.z - blowup->target_scale ||
+            minimum->z > blowup->mid_position.z + blowup->target_scale ||
+            maximum_local->y < blowup->mid_position.y - blowup->target_scale ||
+            minimum->y > blowup->mid_position.y + blowup->target_scale) {
             continue;
         }
         for (point = point_count - 1; point >= 0; --point) {

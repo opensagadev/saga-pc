@@ -2451,6 +2451,7 @@ void EdDrawLineCircleY(VuVec *centre, f32 radius, i32 colour, i32 segments) {
 }
 
 void EdDrawLineCircleZ(VuVec *centre, f32 radius, i32 colour, i32 segments) {
+    i32 colour_local = colour; // MATCH-EXCEPTION: parameter copied to a local; VC8 register choice (U20)
     VuVec &origin = *centre;
     VuVec base;
     VuVec point;
@@ -2464,7 +2465,7 @@ void EdDrawLineCircleZ(VuVec *centre, f32 radius, i32 colour, i32 segments) {
         VuVecCopy(previous, point);
         NuVecRotateZ(&point.xyz, &base.xyz, i * (0x10000 / segments));
         VuVecCopy(point, point + origin);
-        EdDrawLineSegment(&previous.xyz, &point.xyz, colour);
+        EdDrawLineSegment(&previous.xyz, &point.xyz, colour_local);
     }
 }
 

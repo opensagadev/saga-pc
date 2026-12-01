@@ -12492,8 +12492,11 @@ extern "C" void ReadInstAnimBlockDlist(NUFILE file, NUGSCN *scene) {
         for (i = 0; i < display_list->special_count; i++) {
             i32 index = (i32)display_list->specials[i].instance_animation;
             if (index != -1) {
+                NUDISPLAY_SPECIAL *specials;
                 display_list->specials[i].instance_animation = &animations[index];
-                display_list->specials[i].instance_animation->matrix = display_list->specials[i].instance_matrix;
+                // MATCH-EXCEPTION: the specials array reloaded into a local; reproduces the register use of the original.
+                specials = display_list->specials;
+                display_list->specials[i].instance_animation->matrix = specials[i].instance_matrix;
                 display_list->specials[i].instance_animation->instance_index = i;
             } else {
                 display_list->specials[i].instance_animation = NULL;

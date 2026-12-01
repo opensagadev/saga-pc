@@ -5845,8 +5845,11 @@ void BobaRocket_Move(PART *part, f32 elapsed) {
     if ((part->active & 0x80) != 0) {
         i32 yaw;
         i32 pitch;
+        f32 delta_x;
         NuVecSub(&delta, &part->guided_target, &part->position);
-        yaw = NuAtan2D(delta.x, delta.z);
+        // MATCH-EXCEPTION: delta.x read into a local first; reproduces the x87 load order of the call arguments.
+        delta_x = delta.x;
+        yaw = NuAtan2D(delta_x, delta.z);
         NuVecRotateY(&delta, &delta, -yaw);
         pitch = -NuAtan2D(delta.y, delta.z);
         part->rotation_x = SeekRot(part->rotation_x, (u16)pitch, 8.0f);

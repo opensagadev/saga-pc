@@ -16911,8 +16911,11 @@ extern "C" {
         query->movement.y = 0.0f;
 
         if (push == 1) {
+            f32 normal_z;
             query->movement.x = query->movement_normal.x * shape->radius * (f64)0.15f;
-            query->movement.z = query->movement_normal.z * shape->radius * (f64)0.15f;
+            // MATCH-EXCEPTION: the z normal read into a local first; reproduces the x87 operand order.
+            normal_z = query->movement_normal.z;
+            query->movement.z = normal_z * shape->radius * (f64)0.15f;
             shape->offset.x += query->movement_normal.x * shape->radius * (f64)0.05f;
             shape->offset.z += query->movement_normal.z * shape->radius * (f64)0.05f;
         } else {

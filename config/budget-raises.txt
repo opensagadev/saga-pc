@@ -420,3 +420,4 @@ config/castscan-budget.json void-pointer-cpp 1301 NuTexAnimProgRead: retail alig
 config/oddscan-budget.json volatile-other 51 Keep PC_NUDATFILEINFO.is_used volatile to preserve the retail reloads in NuDatFileGetFreeInfo (0x4f0bd0) after the translation-unit restoration.
 config/oddscan-budget.json volatile-other 54 PR #9 merged with df23fc373: retain PC_NUDATFILEINFO.is_used retail reloads alongside main's stream-worker volatile fields.
 config/oddscan-budget.json volatile-other 59 PR #9 merged with eae463551: retain the PC_NUDATFILEINFO.is_used reloads alongside main's worker-shared volatile fields.
+config/oddscan-budget.json match-exception 90 pilot of marked exceptions on near-exact functions: 12 functions exact through local copies and reads into locals (draft PR, Fabus to decide)
