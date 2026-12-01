@@ -13,7 +13,7 @@ same-unit helper that the sibling still calls), which constants are used and
 whether arithmetic is float or double, and which field offsets are touched. The
 reference directory (default build/reference/batman-mac, git-ignored) holds the
 executable and its `debugmap.tsv.gz` name map; without it the tool prints a
-notice and exits 0. See docs/reference-symbols.md.
+notice and exits 0. See docs/mapping/reference-symbols.md.
 
 Summaries: calls in order (helpers by name), float constants, integer
 immediates, and field offsets `[reg + N]` (stack frame accesses excluded). The

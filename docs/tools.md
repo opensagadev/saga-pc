@@ -3,7 +3,7 @@
 Every tool is a Python script run from the repository root (`python3 tools/<folder>/<tool>.py`); each one
 prints its own options with `--help`, and most explain themselves in their opening docstring. The tests of
 all of them are in `tools/tests/` (`make test`). Tools that need the original executable read it from
-`res/` (see [CONTRIBUTING.md](../CONTRIBUTING.md#original-executable)); tools that need a private reference
+`res/` (see [setup.md](setup.md#original-executable)); tools that need a private reference
 dump read it from `build/reference/` and print a notice without it.
 
 ## tools/: build, checks and the matching pipeline
@@ -24,14 +24,14 @@ The Makefile, CI and `make proof` call these.
 | `match.py` | Compares every mapped function and data symbol with retail (exact bytes and objdiff). `--update` rewrites the report and the README badges, `--function NAME` shows one function. | `make match`, `make diff FUNC=NuRand` | `matching.json`, `README.md` badges, `docs/badges/*.svg`, `build/objdiff/` |
 | `matching_diff.py` | Markdown report of the per-function matching changes between two `matching.json` files; the pull request workflow posts it. | `python3 tools/matching_diff.py OLD.json NEW.json` | standard output |
 | `diffclass.py` | Classifies why a function differs (`operands`, `registers`, `stack`, `reordered`, `structural`, ...) for `matching.json`; run alone it summarises the classes. | `python3 tools/diffclass.py` | nothing |
-| `idiomscan.py` | Tags each differing spot with the idiom signatures of [vc8-idioms.md](vc8-idioms.md); `--list` prints the near-exact work queue. | `python3 tools/idiomscan.py --list`, `python3 tools/idiomscan.py NuStrToL` | nothing (`--save` writes a scan) |
-| `datadiff.py` | Classifies each data difference slot by slot ([data-status.md](data-status.md)). | `python3 tools/datadiff.py --symbol MenuInfo --slots` | `--json FILE` |
-| `unmapped.py` | Classifies every unmapped byte of the executable; `--write KIND` adds provable map rows, `--markdown` gives the table of [mapping-status.md](mapping-status.md). | `python3 tools/unmapped.py` | `config/symbols.csv` with `--write` |
+| `idiomscan.py` | Tags each differing spot with the idiom signatures of [the idiom catalogue](compiler/idioms.md); `--list` prints the near-exact work queue. | `python3 tools/idiomscan.py --list`, `python3 tools/idiomscan.py NuStrToL` | nothing (`--save` writes a scan) |
+| `datadiff.py` | Classifies each data difference slot by slot ([data.md](codebase/data.md)). | `python3 tools/datadiff.py --symbol MenuInfo --slots` | `--json FILE` |
+| `unmapped.py` | Classifies every unmapped byte of the executable; `--write KIND` adds provable map rows, `--markdown` gives the table of [status.md](mapping/status.md). | `python3 tools/unmapped.py` | `config/symbols.csv` with `--write` |
 | `unitmap.py` | Builds `config/units.csv` (one row per retail compiland) from `config/layout-target.csv` and measures our sources against it; `--progress` shows how many compilands are in their target file. | `python3 tools/unitmap.py --progress` | `config/units.csv` |
 | `proof.py` | Builds, compares every object with the last proven build, runs the match only when an object changed, the scans, the tests and `sse_align.py`, and prints one verdict line. `--smoke` adds `smoke.py`. | `make proof` | `build/proof/`, `matching.json` |
 | `sse_align.py` | Fails when a global that an aligned SSE instruction touches is not 16-aligned in the link or not declared `__declspec(align(16))`. | `python3 tools/sse_align.py --list` | nothing |
 | `smoke.py` | Starts the Debug build under Wine and checks that it reaches the title screen without a fault record. Skips without game data, a display or Wine. | `python3 tools/proof.py --smoke` | `build/smoke/`, `build/log/` |
-| `crash_symbols.py` | Resolves Debug fault addresses offline with the exact build's linker map ([CONTRIBUTING.md](../CONTRIBUTING.md#debugging-crashes)). | `python3 tools/crash_symbols.py resolve ...` | the manifest given to `capture` |
+| `crash_symbols.py` | Resolves Debug fault addresses offline with the exact build's linker map ([build-kinds.md](build-kinds.md#debugging-crashes)). | `python3 tools/crash_symbols.py resolve ...` | the manifest given to `capture` |
 
 Libraries used by the tools above: `lib.py` (project configuration, symbol inventory, file verification),
 `binary.py` (PE and COFF reading, relocation and exact comparison), `candidate_only.py`
@@ -48,9 +48,9 @@ findings.
 | tool | what it counts | typical command | budget |
 |---|---|---|---|
 | `budget.py` | `--guard` fails when a budget file went up against the merge base with `origin/main`, unless `config/budget-raises.txt` has a reviewed line for it. | `python3 tools/scan/budget.py --guard` | all |
-| `oddscan.py` | Textual oddity classes ([cleanup-audit.md](cleanup-audit.md)): pragmas, steering keywords, address names, magic numbers, layout asserts, other-platform names and more. `--magic` ranks enum and flag candidates. | `python3 tools/scan/oddscan.py --list --class noinline` | `oddscan-budget.json` |
-| `declscan.py` | File-scope prototypes and `extern`s in units, classes A to E ([declarations.md](declarations.md)); `--fix` deletes class A. | `python3 tools/scan/declscan.py --list --classes D` | `declscan-budget.json` |
-| `castscan.py` | Every explicit cast, by the reason it is there ([cast-audit.md](cast-audit.md)); `--fix` removes redundant ones. | `python3 tools/scan/castscan.py --stats` | `castscan-budget.json` |
+| `oddscan.py` | Textual oddity classes ([cleanup.md](codebase/cleanup.md)): pragmas, steering keywords, address names, magic numbers, layout asserts, other-platform names and more. `--magic` ranks enum and flag candidates. | `python3 tools/scan/oddscan.py --list --class noinline` | `oddscan-budget.json` |
+| `declscan.py` | File-scope prototypes and `extern`s in units, classes A to E ([declarations.md](codebase/declarations.md)); `--fix` deletes class A. | `python3 tools/scan/declscan.py --list --classes D` | `declscan-budget.json` |
+| `castscan.py` | Every explicit cast, by the reason it is there ([casts.md](codebase/casts.md)); `--fix` removes redundant ones. | `python3 tools/scan/castscan.py --stats` | `castscan-budget.json` |
 | `literalscan.py` | Named constants that only name their literal; `--fix` writes the literal at each use. | `python3 tools/scan/literalscan.py --list` | `literalscan-budget.json` |
 | `floatlit.py` | Floating literals longer than their shortest form; `--fix` rewrites them. | `python3 tools/scan/floatlit.py --list` | none (must be zero) |
 | `layoutcheck.py` | Checks struct layout comments against the MSVC x86 layout; `--fix` rewrites the old form, `--convert` turns asserts into comments. | `python3 tools/scan/layoutcheck.py` | none |
@@ -63,7 +63,7 @@ Each one edits `src/` (and the config it affects). Run `make format` afterwards 
 
 | tool | what it does | typical command | writes |
 |---|---|---|---|
-| `magicnames.py` | Writes the named constants of a field at every literal of that field, also through locals and parameters that carry it ([magic-values.md](magic-values.md)). | `python3 tools/fix/magicnames.py area_data_s.flags --names AREAFLAG_ --dry-run` | `src/` |
+| `magicnames.py` | Writes the named constants of a field at every literal of that field, also through locals and parameters that carry it ([magic-values.md](codebase/magic-values.md)). | `python3 tools/fix/magicnames.py area_data_s.flags --names AREAFLAG_ --dry-run` | `src/` |
 | `sizeofnames.py` | Writes `sizeof(x)`, `sizeof(T)` or `sizeof(a) / sizeof(a[0])` where a literal is the size or count of the object it acts on. | `python3 tools/fix/sizeofnames.py --dry-run` | `src/` |
 | `onedecl.py` | Splits declarations with several declarators. | `python3 tools/fix/onedecl.py --fix` | `src/` |
 | `rename.py` | Renames identifiers across sources, symbol map, tools and docs from CSV lists (`old,new`). | `python3 tools/fix/rename.py --apply LIST.csv` | `src/`, `config/`, docs |
@@ -72,8 +72,8 @@ Each one edits `src/` (and the config it affects). Run `make format` afterwards 
 
 ## tools/matching/: per-function matching aids
 
-How to read a difference and what to change is in [vc8-codegen.md](vc8-codegen.md) and
-[vc8-idioms.md](vc8-idioms.md). None of these tools changes `src/` unless stated.
+How to read a difference and what to change is in [the compiler notes](compiler/README.md) and
+[the idiom catalogue](compiler/idioms.md). None of these tools changes `src/` unless stated.
 
 | tool | what it does | typical command | writes |
 |---|---|---|---|
@@ -104,9 +104,9 @@ These fill `config/symbols.csv` and the layout tables, or draft ports from the
 | `libmatch.py` | Identifies statically linked runtime and DirectX SDK functions in retail; rerun after mapping changes. | `python3 tools/mapping/libmatch.py --write` | `config/symbols.csv`, `config/library-objects.json` |
 | `datasizes.py` | Fills blank data sizes in the map from the compiled declarations. | `python3 tools/mapping/datasizes.py --write` | `config/symbols.csv` |
 | `discover_missing.py` | Read-only, bounded discovery of what selected retail functions reach and what our objects lack; options add call, storage and immediate inventories. | `python3 tools/mapping/discover_missing.py --root _AnimPlaying --depth 1 --output build/missing-code.json` | `--output FILE` |
-| `layoutscan.py` | Derives the original compiland layout of `.text` ([source-layout.md](source-layout.md)). | `python3 tools/mapping/layoutscan.py --batman build/reference/batman-mac --write` | `config/layout-target.csv` |
+| `layoutscan.py` | Derives the original compiland layout of `.text` ([units.md](codebase/units.md)). | `python3 tools/mapping/layoutscan.py --batman build/reference/batman-mac --write` | `config/layout-target.csv` |
 | `langscan.py` | Language (C or C++) of each compiland from the Rich header and common symbols. | `python3 tools/mapping/langscan.py` | `config/layout-target.csv` with `--apply` |
-| `refsyms.py` | Compares our functions and structs with the private PS2 symbol dump ([reference-symbols.md](reference-symbols.md)). | `python3 tools/mapping/refsyms.py NuAllocFPar` | nothing |
+| `refsyms.py` | Compares our functions and structs with the private PS2 symbol dump ([reference-symbols.md](mapping/reference-symbols.md)). | `python3 tools/mapping/refsyms.py NuAllocFPar` | nothing |
 | `sibling.py` | Shows a function as the private sibling build compiled it, next to retail and ours. | `python3 tools/mapping/sibling.py NuPortalWhichRoom --summary` | nothing |
 | `sibscan.py` | Ranks non-exact functions by differences the sibling build suggests; `--all --names` proposes original names. | `python3 tools/mapping/sibscan.py --detector calls` | `--names FILE` |
 | `port.py` | Drafts a PC port of an Android function with PC types and field offsets; `--insert` places it after its address neighbour. | `python3 tools/mapping/port.py Batarang_GetSightInfo --android ../saga` | `src/` with `--insert` |

@@ -3,7 +3,7 @@
 
 A struct, union or class whose `{` line carries a size comment is *converted*;
 its layout is then stated by trailing comments instead of
-`STATIC_ASSERT(sizeof/offsetof ...)` lines (docs/cleanup-audit.md, section 6):
+`STATIC_ASSERT(sizeof/offsetof ...)` lines (docs/codebase/layout-comments.md):
 
     typedef struct EXAMPLE_PC { // size 0x18
         i32 id;                 // 0x00

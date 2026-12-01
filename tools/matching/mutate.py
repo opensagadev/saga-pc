@@ -11,7 +11,7 @@ three labels:
   comparisons) exist only to measure what the compiler is sensitive to; their
   results are never committed.
 
-The rules aim at the unexplained patterns of docs/vc8-idioms.md: declaration
+The rules aim at the unexplained patterns of docs/compiler/idioms.md: declaration
 order and local/parameter copies (register choice, U3), temporaries and
 loads (stack slots, U7; known-register reuse, U8), operand order and
 association (x87 order, U9), statement order, loop and guard forms (tail

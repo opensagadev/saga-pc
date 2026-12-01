@@ -97,7 +97,7 @@ changing code; each was moved and its proof failed:
 | `debris_box_corners` | nu2api/nuparticle_state.c | NuRndrSetDebBox compiles differently |
 | `id_GRABCONTROL`, `id_GRABR2CONTROL` | legogame/game_obj.c | Tag_UpdateHint compiles differently with either one in its unit |
 
-They belong to the tuning of the fragile functions ([fragile-flips.md](fragile-flips.md)).
+They belong to the tuning of the fragile functions ([fragile-flips.md](../compiler/fragile-flips.md)).
 
 ### What `matching.json` covers
 

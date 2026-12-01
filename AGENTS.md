@@ -15,9 +15,9 @@ looked like; do not game the compiler or the metrics.
 - Never push to `main`. Work on a branch and land it through a pull request,
   with the `matching.json` that `make proof` or `make match` wrote; other
   people work on this repository too. Do not rewrite others' history.
-- Before matching work, read [docs/vc8-codegen.md](docs/vc8-codegen.md) and
-  [docs/vc8-idioms.md](docs/vc8-idioms.md). Empty debug hooks are written in
-  the form described there.
+- Before matching work, read [the compiler notes](docs/compiler/README.md) and
+  [the idiom catalogue](docs/compiler/idioms.md). Empty debug hooks are written in
+  the form of [calls-and-hooks.md](docs/compiler/calls-and-hooks.md#the-empty-hooks).
 - Write natural source. No `goto`, branch hints, dummy locals or other
   constructs the original plausibly did not have, just to coax a match.
   Unavoidable unnatural source is marked with a `// MATCH-EXCEPTION:` comment

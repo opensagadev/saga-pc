@@ -1,4 +1,4 @@
-"""Tag the differing spots of a function with the idiom signatures of docs/vc8-idioms.md."""
+"""Tag the differing spots of a function with the idiom signatures of docs/compiler/idioms.md."""
 import unittest
 
 from tools import diffclass, idiomscan

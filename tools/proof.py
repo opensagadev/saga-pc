@@ -17,7 +17,7 @@ Steps, each timed:
             that it reaches the title screen without a fault (skips without game data, a display or under CI)
 
 The verdict compares matching.json with the committed one (HEAD): exact functions and data
-gained and lost by address, losses of functions listed in docs/fragile-flips.md counted apart, and
+gained and lost by address, losses of functions listed in docs/compiler/fragile-flips.md counted apart, and
 the reproduced-data bytes. A passing run records the build as the new proven state.
 
     python3 tools/proof.py            # everything
@@ -209,7 +209,7 @@ def object_digests():
 
 
 def fragile_names():
-    path = ROOT / "docs/fragile-flips.md"
+    path = ROOT / "docs/compiler/fragile-flips.md"
     if not path.is_file():
         return set()
     return {m[1] for m in re.finditer(r"^\|[^|]*\|\s*([A-Za-z_]\w*)\s*\|", path.read_text(), re.M)}

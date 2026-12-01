@@ -2,7 +2,7 @@
 """Unit table: one row per retail compiland, with measures of our sources.
 
 Names and boundaries come from config/layout-target.csv (tools/mapping/layoutscan.py,
-docs/source-layout.md); this tool only groups that table into one row per
+docs/codebase/units.md); this tool only groups that table into one row per
 compiland and measures our current sources against it:
 
   unit         the target source path (src/...). A unity compiland is one row;

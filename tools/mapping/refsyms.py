@@ -481,7 +481,7 @@ def unit_stem(path):
 
 
 def layout_targets(path=ROOT / "config/layout-target.csv"):
-    """[(start, end, file)] of the target layout (docs/source-layout.md): the
+    """[(start, end, file)] of the target layout (docs/codebase/units.md): the
     included file inside a unity compiland, else the compiland's file name
     ('' when undetermined)."""
     import csv

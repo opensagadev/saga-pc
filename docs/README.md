@@ -1,36 +1,52 @@
 # Documentation
 
-Start with [CONTRIBUTING.md](../CONTRIBUTING.md) (setup, build, workflow, CI rules) and, for AI agents,
+[CONTRIBUTING.md](../CONTRIBUTING.md) is the entry point; AI agents also follow
 [AGENTS.md](../AGENTS.md).
 
-**Matching**
+## Getting started
 
-- [vc8-codegen.md](vc8-codegen.md): how VC8 allocates registers, orders code and inlines, and how to read a
-  difference; read it before matching work.
-- [vc8-idioms.md](vc8-idioms.md): the source idioms behind near-exact functions, with their `I` and `U`
-  signatures.
-- [fragile-flips.md](fragile-flips.md): the functions that move with unrelated changes, and their state.
+- [setup.md](setup.md): system packages, `make setup`, the retail executable you supply, the pinned toolchain
+  and the repository layout.
+- [build-kinds.md](build-kinds.md): the Matching and Debug builds, logging, and resolving crash addresses.
+- [workflow.md](workflow.md): the steps for one function, proving a change with `make proof`, the matching
+  comment on pull requests and what the README numbers measure.
+- [ci-checks.md](ci-checks.md): every house rule CI enforces, with the command that checks it.
 - [tools.md](tools.md): every tool, what it does and how to run it.
 
-**Mapping and layout**
+## Compiler: why code matches or not
 
-- [mapping-status.md](mapping-status.md): what the README numbers count, and every byte they do not cover.
-- [source-layout.md](source-layout.md): the original compilands, the rules that place a function in a unit,
-  and the progress of the move to them.
-- [data-status.md](data-status.md): how initialised data is compared, where a global is defined, and what
-  differs.
-- [reference-symbols.md](reference-symbols.md): the private sibling references in `build/reference/` and the
-  tools that read them.
+Read these before matching work. [compiler/README.md](compiler/README.md) is the overview and working method.
 
-**Source rules and their state**
+- [registers.md](compiler/registers.md): variables and temporaries, register order, address operands,
+  constants in registers.
+- [symbol-ids.md](compiler/symbol-ids.md) and [fragile-flips.md](compiler/fragile-flips.md): why unrelated edits
+  flip a few functions, and which ones do.
+- [calls-and-hooks.md](compiler/calls-and-hooks.md): registers that survive a call, and the empty debug hooks.
+- [x87.md](compiler/x87.md): float operand order and other float differences.
+- [instruction-order.md](compiler/instruction-order.md), [stack-frames.md](compiler/stack-frames.md),
+  [inlining.md](compiler/inlining.md), [control-flow.md](compiler/control-flow.md): instruction motion, stack
+  slots, inlining, and return blocks, shrink wrap and loops.
+- [idioms.md](compiler/idioms.md): the catalogue of source idioms (`I` and `U` numbers) behind near-exact
+  functions.
 
-- [cleanup-audit.md](cleanup-audit.md): what a hand-written codebase would not have, what is left, and the
-  rules for enums, flags and layout comments.
-- [header-plan.md](header-plan.md): the module headers that replaced saga.h, and where a declaration goes.
-- [declarations.md](declarations.md): file-scope declarations in units (declscan classes A to E).
-- [cast-audit.md](cast-audit.md): the cast classes, the kept casts and what is open.
-- [magic-values.md](magic-values.md): which field values are named, from what evidence, and which are still
-  literal.
-- [pc-names.md](pc-names.md): where a PC marker belongs in a name, and the kept names.
+## Codebase: how the source is written
+
+[codebase/README.md](codebase/README.md) gives the overview.
+
+- [cleanup.md](codebase/cleanup.md): what a hand-written codebase would not have, what is left, and the rules
+  for enums, flags and bitfields.
+- [layout-comments.md](codebase/layout-comments.md): struct layouts stated in comments, and the asserts that stay.
+- [headers.md](codebase/headers.md) and [declarations.md](codebase/declarations.md): module headers, where a
+  declaration goes, and file-scope declarations in units.
+- [units.md](codebase/units.md): the original compilands and the rules that place a function in a unit.
+- [data.md](codebase/data.md): where a global is defined and how initialised data is compared.
+- [casts.md](codebase/casts.md), [magic-values.md](codebase/magic-values.md), [names.md](codebase/names.md): cast
+  classes, named field values, and PC markers in names.
+
+## Mapping: what the symbol map covers
+
+- [mapping/status.md](mapping/status.md): what the README numbers count, and every byte they do not cover.
+- [mapping/reference-symbols.md](mapping/reference-symbols.md): the private sibling references in
+  `build/reference/` and the tools that read them.
 
 [DEPENDENCIES.md](../DEPENDENCIES.md) describes the fetched Ogg/Vorbis sources.

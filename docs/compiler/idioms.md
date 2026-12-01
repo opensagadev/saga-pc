@@ -5,7 +5,7 @@ A catalogue of source spellings that VC8 (`/O2 /Gy /GS /MT`) turns into recognis
 exact or closer with it. `U` entries are shapes without a known natural source change. The numbers are
 stable and cited from source comments, `matching.json` tags and other notes. Why the compiler behaves
 this way (registers, x87 order, statement motion, stack slots, inlining, block layout) is explained in
-[vc8-codegen.md](vc8-codegen.md), which also has the working method.
+[the compiler notes](../README.md), which also has the working method.
 
 "Ours" is our build before the fix; "retail" is the shipped code.
 
@@ -22,7 +22,7 @@ this way (registers, x87 order, statement motion, stack slots, inlining, block l
   - structs, arrays and frames: I6, I12, I15, I18, I28, I34, I59, I71, I75, I84
   - helpers, inlining and units: I32, I33, I35, I39, I40, I48, I50, I51, I52, I53, I54, I55, I65, I67,
     I78, I79, I80, I82
-  - register and slot rules (pointers to vc8-codegen.md): I71, I72, I73, I74
+  - register and slot rules (pointers to the compiler notes): I71, I72, I73, I74
 - [Explained idioms](#explained-idioms)
 - [Unexplained (U1 to U21)](#unexplained)
 
@@ -42,7 +42,7 @@ rules for I3 (swap `==`/`!=` operands), I10, I17 (guard against wrapped body, sw
 return), I20 (ternary or boolean return to if/return), I23, I25, I31 and I43. I17 and I23 paid most; I20
 and I25 rarely. Results that read unnaturally are dropped by hand before committing.
 `tools/matching/mutate.py` holds the same rewrites as random mutations for `tools/matching/permute2.py`
-(see vc8-codegen.md, section 1, on what its finds are worth).
+(see [Working method](README.md#working-method), on what its finds are worth).
 
 ## Explained idioms
 
@@ -52,7 +52,7 @@ not tail-merge the two copies. `NuTexAnimRemoveList`.
 
 **I2: declaration order and register choice.** Two callee-saved registers swapped. Declaration order
 alone has no effect (the first version of this entry said it had); what decides is the order of the
-first assignments (vc8-codegen.md, section 4), so declare without initialiser and assign where retail
+first assignments ([Variables: priority, then a fixed register order](registers.md#variables-priority-then-a-fixed-register-order)), so declare without initialiser and assign where retail
 does (`cbmcfgCameraSpeed`: `edcam_s *cam; cam = gp_cam;`; `NuFileReldirFix`).
 
 **I3: compare operand order follows the source.** VC8 keeps `a == b` as `cmp a, b`, the left operand in
@@ -63,7 +63,7 @@ the register. Write `object->field == GLOBAL` or `GLOBAL == object->field` as re
 fields in another order, or a local initialised in its declaration (`GAMEOBJECT *object = Obj;`) where
 retail loads it after the guard, show as `reordered`. Move the statement to where retail does it
 (`StartHold`, `StoreProgressAICharacter`, `AIScriptNameFromIx`, `cbSetAutoSpeed`). What moves and what
-never does: vc8-codegen.md, section 11.
+never does: [Instruction order (I4)](instruction-order.md).
 
 **I5: use the global or field, not a cached local.** A local copy of a value that is also stored to a
 global, or of a field read before a NULL test, gets its own register (`mov esi, eax / test esi, esi`).
@@ -82,7 +82,7 @@ field and reloads; retail computes `x = expr; y = expr;` into locals and multipl
 **I8: reuse one variable instead of a new temporary.** Retail reuses the parameter or one handle
 variable (`count = 1.0f / count;`, one `handle` for both tangents) where we declared a fresh local; the
 extra local shifts stack slots (`instNuGCutSceneCalculateAverageCentre`,
-`KnotHelper::DistanceToObject`). The reverse also occurs (vc8-codegen.md, section 12).
+`KnotHelper::DistanceToObject`). The reverse also occurs ([Stack slots and frame size](stack-frames.md)).
 
 **I10: `x * 2.0f` is not `x + x`.** VC8 turns a multiply by 2.0 into `fadd st(0), st(1)`; a written `x +
 x` gives `fadd st(1), st(0)` (`CharConfig_CalculateJumpStats`).
@@ -91,8 +91,7 @@ x` gives `fadd st(1), st(0)` (`CharConfig_CalculateJumpStats`).
 0xffff` (`66 81 /0`); on an `i16` field `add word [m], -1` (`83 /0`). Byte stores of -1 through `or al,
 -1` mean a signed `char` field. Examples: `NuLstFree` (`NULSTHDR.used_count` to `i16`),
 `MAINFRAMECOUNTERS` to `i8` (`ResetFrameCounters`, `UpdateFrameCounters`), a signed `i32` local in
-`CRC16::CRC16`. Signedness also decides whether -1 constants share a register (vc8-codegen.md, section
-9).
+`CRC16::CRC16`. Signedness also decides whether -1 constants share a register ([Constants in registers (U8)](registers.md#constants-in-registers-u8)).
 
 **I12: a natural `for` loop with `&array[index]`.** A decompiler-shaped `if (n > 0) { p = Obj; i = 0; do
 { ...; ++i; ++p; } while (i < n); }` compiles differently from `for (i = 0; i < HIGHGAMEOBJECT; ++i) {
@@ -117,7 +116,7 @@ I57.
 **I17: an early-return guard shares one epilogue.** `if (!x) return; body;` against `if (x) { body; }`
 with a second return path: the guard form jumps to the common epilogue (`Action_CanSeeBehind` and eight
 siblings in `aisysall.c`). Which form retail has follows from its return blocks and push positions
-(vc8-codegen.md, section 15).
+([Returns, guards and loops](control-flow.md)).
 
 **I18: struct assignment instead of word copy loops.** Retail's `mov ecx, 0x23 / rep movsd` is a struct
 assignment (`saved = *curr; *curr = undo; ...`); explicit word loops compile to counted loops
@@ -149,7 +148,7 @@ so an inverted jump with the blocks swapped means the original wrote the branche
 which of `<`, `<=`, `>`, `>=` the source wrote and which operand was loaded first. Signature only.
 
 **I25: float operand order.** The first version of this entry (left operand loaded first) was wrong.
-Operand order is a sort by an internal key (vc8-codegen.md, section 10): the written order matters only
+Operand order is a sort by an internal key ([x87 code](x87.md)): the written order matters only
 between equal keys. Rule in `idiomfix.py I25`.
 
 **I26: field width (byte against dword access, bitfield store).** `xor r8, [m]; and r8, 1; xor [m], r8`
@@ -166,7 +165,7 @@ field or a bitfield of a smaller unit. Signature only; more in I81.
 to one return at the end; two guards keep the first return inline and send the second test back to it.
 The reverse occurs too (`Teleport_UpdateHints`, `ShinyMetal_UpdateHint`). Examples:
 `SoundQueue::SetStreamFlags`, `Teleport_ActivateRev`, `createGizRandom`, `CoinsGoToMainTotal`,
-`AddMSituExtraTerrRot`. The block rule is in vc8-codegen.md, section 15.
+`AddMSituExtraTerrRot`. The block rule is in [Returns, guards and loops](control-flow.md).
 
 **I30: `switch` instead of an if chain.** `sub eax, 0; je; sub eax, 1; je` is a small `switch` lowered
 as a decrement chain; an if chain gives `test`/`cmp` pairs. A jump table over `0..3` whose entry 0 is
@@ -183,7 +182,7 @@ I31`.
 **I32: a file-static global lets VC8 move loads above its store.** `ed_curr = module; if
 (module->reserved == NULL)`: retail tests through `module` before the store to `ed_curr`, which VC8 does
 only for a `static` global whose address is never taken. The rule and how to decide per global are in
-vc8-codegen.md, section 11. Globals a `data.cpp` table takes the address of cannot be static.
+[Instruction order (I4)](instruction-order.md). Globals a `data.cpp` table takes the address of cannot be static.
 `FixUpLevels` shows the converse: retail reloads its level globals after every store through the
 pointer, so they have external linkage.
 
@@ -191,7 +190,7 @@ pointer, so they have external linkage.
 function (even an empty one) where ours inlines it means the caller's unit had only a declaration; the
 caller's retail neighbours name its unit (`PCDevicePostEffectBarrier` to `nuwin32/d3dApiCalls.cpp`,
 `ShaderCompilerBufferAllocator::operator<<` to `shader_dictionary.cpp`). `tools/matching/callset.py`
-lists such mismatches. Register evidence for the same question: vc8-codegen.md, section 8.
+lists such mismatches. Register evidence for the same question: [Registers that survive a call, and the empty hooks](calls-and-hooks.md).
 
 **I34: indexed loop instead of a pointer walk.** `for (record = Records; record->id != -1; ++record)`
 loads the start address before the first test; `for (i = 0; Records[i].id != -1; ++i)` tests first and
@@ -201,8 +200,7 @@ materialises the pointer in the preheader (`PCGraphicsPrepareVendor`, `Technos_F
 
 **I35: empty hooks and their unit.** An ordinary empty function visible in the caller's unit loses its
 calls, often with the test that guarded them. Retail keeping the calls means either the variadic
-report-function form in the same unit (callers keep `EAX`/`ECX`/`EDX` across the call; vc8-codegen.md,
-section 8) or a hook in another unit (callers reload). Moved by the second reading: `PCSoundFailure` (to
+report-function form in the same unit (callers keep `EAX`/`ECX`/`EDX` across the call; [Registers that survive a call, and the empty hooks](calls-and-hooks.md)) or a hook in another unit (callers reload). Moved by the second reading: `PCSoundFailure` (to
 `nusound.c`), `MoviesListNoOp` (to `movies.cpp`), `FileDirectoryError` (to `nuvideo.c`),
 `SaveCreateDirectory` (to `nufile_pc.c`). The same holds for x87 values: `StateAnimEvaluate` keeps the
 frame value on the x87 stack across its hook call because it is defined in `nu3d_includes.cpp` with
@@ -261,7 +259,7 @@ pointers). Rule in `idiomfix.py I43`. The order of plain initialisations at the 
 *)param)->field` at each use give another register (U3) or base/index order (U1). A cast used once reads
 naturally inline (`DisplayListCreateSkinTransformPS`); a cast repeated at several uses is committed as a
 `MATCH-EXCEPTION` (`DestroyRippleMtls`, `Customiser_Set100PercentPieces`, `Animate_BEAST`). The cast
-local at the top also decides whether a parameter lends its home slot (vc8-codegen.md, section 12).
+local at the top also decides whether a parameter lends its home slot ([Stack slots and frame size](stack-frames.md)).
 `mutate.py` rule `inline_cast`.
 
 **I46: a second `if` after the block instead of `else if`.** `if (busy || delay > 0.0f) { result_delay =
@@ -315,7 +313,7 @@ three stores.
 
 **I55: a static helper's parameter order picks its argument registers.** `SockAngleDifference(u16 to,
 u16 from)` zero-extended `ax` before `cx`; declaring `(u16 from, u16 to)` and swapping the call sites
-made it exact with both callers unchanged (U5; vc8-codegen.md, section 4).
+made it exact with both callers unchanged (U5; [Variables: priority, then a fixed register order](registers.md#variables-priority-then-a-fixed-register-order)).
 
 **I56: `memset` of a one-word array keeps its store in place.** An expanded `memset(a, 0, sizeof(a))`
 store stays where it is; a plain element store may sink below later loads (`Levers_StoreProgress`,
@@ -331,7 +329,7 @@ the unit's abs helper inlined (`Slide_SetTargetMom`: `MoveFabs(x) > K`).
 guard's target shows which one VC8 merged it into, which follows the source around the returns: a `do {
 } while (i < 8)` search loop instead of `for` (`edbriLoadPage`), one `return 0` at the end of an `if
 (first_time) ... else if` chain (`Action_Idle`), a search helper with its own `return NULL`
-(`FogHelper::CreateObject`). Rules: vc8-codegen.md, section 15.
+(`FogHelper::CreateObject`). Rules: [Returns, guards and loops](control-flow.md).
 
 **I59: a vector local keeps its own stack slots.** Scalar `f32` locals of disjoint scopes share slots;
 struct members do not. A frame 12 bytes larger with three slots no other value uses is a `NUVEC` filled
@@ -377,7 +375,7 @@ and reads it again at every use: `mov edx, [AreaDataLoaded] / test edx, edx` aga
 [AreaDataLoaded], ebx`; `return g != 0;` gives `mov eax, [g] / neg / sbb / neg`. Only for flags set by a
 background job (`LoadAreaCharacters`, `bgproc_frozen`); a global retail compares in memory elsewhere is
 not volatile. Fields of a structure shared with a worker thread were volatile as well (`bgProcWorker`).
-For volatile stores before a call see vc8-codegen.md, section 11.
+For volatile stores before a call see [Instruction order (I4)](instruction-order.md).
 
 **I67: a helper inlined in retail but called in ours lives in another unit here.** A retail function
 with no calls where ours calls a small helper means the helper was visible in the original unit. If the
@@ -405,20 +403,20 @@ a scratch register and moved into the variable with the last step is `n = a + b 
 (`LightSabreStreakCode`, `UpdateGameObjects`). The mask form is right where retail has the `and`/`cmp`
 pair (`TightRope_InRange`).
 
-**I71: stack slots name variables.** Replaced by the stack-slot algorithm in vc8-codegen.md, section 12
+**I71: stack slots name variables.** Replaced by the stack-slot algorithm in [Stack slots and frame size](stack-frames.md)
 (the old wording, slots ordered by reference count, was incomplete). Its examples still hold:
 `CutScene_DrawSubtitles` reuses one `fade` local for both fade bounds, which then outweighs `alpha`;
 three adjacent slots in x, y, z order are one `NUVEC` (`Tag_DrawIcon_Batman` sums its locators into one
 vector).
 
 **I72: scratch registers rotate per temporary.** Rule and examples (`Arcade_CoinCollected`,
-`SetDrawGoldBrick`): vc8-codegen.md, section 5.
+`SetDrawGoldBrick`): [Temporaries: the rotation EAX, ECX, EDX](registers.md#temporaries-the-rotation-eax-ecx-edx).
 
 **I73: callee-saved registers follow priority and overlap.** Rule and example (`GizBuildItMul`):
-vc8-codegen.md, section 4.
+[Variables: priority, then a fixed register order](registers.md#variables-priority-then-a-fixed-register-order).
 
 **I74: base and index of an address follow the operands' identity.** Rule and examples
-(`GizAction_SetAIMessage`, `SecurityDoors_AddGizmos`): vc8-codegen.md, section 6.
+(`GizAction_SetAIMessage`, `SecurityDoors_AddGizmos`): [Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1).
 
 **I75: memset and runs of stores.**
 
@@ -433,7 +431,7 @@ vc8-codegen.md, section 4.
 - A dead zero store into an otherwise unused slot is a small struct built in a local: `SYS sys;
   memset(&sys, 0, sizeof(sys)); sys.first = ...; *world->sys = sys;` (`Plugs_ReserveBufferSpace`; `SYS
   sys = {0};` loses the slot).
-- `memset` before a base-class pointer adjustment keeps its null test (vc8-codegen.md, section 14).
+- `memset` before a base-class pointer adjustment keeps its null test ([Marks of an inlined helper or a second variable](inlining.md#marks-of-an-inlined-helper-or-a-second-variable)).
 
 **I76: a pointer chain written out at each use (memory operand folding).**
 
@@ -465,7 +463,7 @@ vc8-codegen.md, section 4.
 - A `return result;` read from the stack slot inside a switch or loop: the branch set a flag (`lost =
   true; break;`), the rest sits under `if (!lost)`, and there is one `return result;`
   (`NuNetEmu::SendTo`).
-- Exit-block shapes of result variables: vc8-codegen.md, section 15.
+- Exit-block shapes of result variables: [Returns, guards and loops](control-flow.md).
 
 **I78: inline string and memory intrinsics.**
 
@@ -493,7 +491,7 @@ vc8-codegen.md, section 4.
 - A store repeated in both arms (`lea; mov [m], r; jmp` plus a second store) where ours has one store
   after the join: `if (c) x = a; else x = b;`, not `x = c ? a : b` (`CutCharacterFixPtrs`).
 - A call written in both arms is merged by VC8 but leaves its stack cleanup apart; a reversed struct
-  copy is two identical assignments (vc8-codegen.md, sections 14 and 15).
+  copy is two identical assignments ([Marks of an inlined helper or a second variable](inlining.md#marks-of-an-inlined-helper-or-a-second-variable) and [Returns, guards and loops](control-flow.md)).
 - `v < 7 ? 3 : v - 3` against `v >= 7 ? v - 3 : 3` decides which arm is computed before the branch
   (`ImplodeReadOffsetLengthsPrivate`).
 - An `if`/`else` storing one of two values to a global, with retail loading the second value into a dead
@@ -533,8 +531,7 @@ vc8-codegen.md, section 4.
   `AllocateVoice`). Look for an existing accessor before combining tests by hand.
 - A matrix assignment done as `mov eax, src; lea ecx, dst; call` is a call of the unit's
   register-argument copy helper (`NuAnimMtxCopyPrivate` in `NuCameraSetEx`).
-- Every such helper has an out-of-line copy in retail (I48); find it before writing one (vc8-codegen.md,
-  section 1).
+- Every such helper has an out-of-line copy in retail (I48); find it before writing one ([Working method](README.md#working-method)).
 
 **I83: small spellings of locals and values.**
 
@@ -573,29 +570,27 @@ variable reused (`NuDisplayListUpdateSpecial`).
 Shapes where no natural source change was found, or only an unnatural one. Entries marked *closed* or
 *explained* keep their number for citations.
 
-- U1 base/index order with the same registers. Explained by vc8-codegen.md, section 6;
+- U1 base/index order with the same registers. Explained by [Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1);
   `Customiser_FindPieceByName` still open.
 - U2 a copy-propagated equal value stored from another register (`ResetStreaks`).
-- U3 register choice with identical instruction shape. Explained by the allocator rules (vc8-codegen.md,
-  sections 4 and 5) for the functions tried since; still open: `TextureAnimationCrossReferencePrivate`,
+- U3 register choice with identical instruction shape. Explained by the allocator rules ([Variables: priority, then a fixed register order](registers.md#variables-priority-then-a-fixed-register-order) and [Temporaries: the rotation EAX, ECX, EDX](registers.md#temporaries-the-rotation-eax-ecx-edx)) for the functions tried since; still open: `TextureAnimationCrossReferencePrivate`,
   `NuTexAnimEnvCreate`, `antinodeEditor_UpdateAntiNodesOnPlatforms`, `NuPadRecordSave`,
   `IconScenes_Dump`. Declaration order, block scope, dead initialisers, loop form, signedness and no-op
   casts have no effect; parameter copies and statement order do.
 - U4 a store sunk past a load that may alias (`MaulF_Init`).
-- U5 register parameters of a static callee: explained by vc8-codegen.md, section 4, and I55;
+- U5 register parameters of a static callee: explained by [Variables: priority, then a fixed register order](registers.md#variables-priority-then-a-fixed-register-order), and I55;
   `GetBladeJoints` open.
 - U6 the register of an outgoing argument: closed (`GoingForwardsAlongNarrowSock`, I41).
-- U7 stack-slot assignment and packing into a dead parameter slot: explained by vc8-codegen.md, section
-  12; open: `SplinePointAngles`, `NuRndrLine2di`, `FindIncomingBolt`, `AiEditorRespawnMinCount`.
+- U7 stack-slot assignment and packing into a dead parameter slot: explained by [Stack slots and frame size](stack-frames.md); open: `SplinePointAngles`, `NuRndrLine2di`, `FindIncomingBolt`, `AiEditorRespawnMinCount`.
 - U8 an immediate replaced by a register known to hold it: explained as a lifetime or use-count
-  difference (vc8-codegen.md, section 9); open: `GizForces_ClearProgress`, `DrawShopPrompts`,
+  difference ([Constants in registers (U8)](registers.md#constants-in-registers-u8)); open: `GizForces_ClearProgress`, `DrawShopPrompts`,
   `LoadAnimFromPAK`, `Ledges_StoreProgress`, `RecomputeHighGameObject`, `CutScenes_BGLoadManager`.
-- U9 operand order of a commutative `fadd`/`fmul`: explained (vc8-codegen.md, section 10); open:
+- U9 operand order of a commutative `fadd`/`fmul`: explained ([x87 code](x87.md)); open:
   `EduiExpanderOverButton`, `MiniTrooperMove`, `ForcedBackCode`, `Attracto_MoveCode`.
 - U10 argument evaluation order (`GizObstacle_PlayForwards`).
 - U11 scheduling of a global store (`InitStillRender`).
 - U12 a call to an empty function kept although the caller relies on `EAX` surviving it: solved, the
-  variadic report function of the caller's own unit (vc8-codegen.md, section 8).
+  variadic report function of the caller's own unit ([Registers that survive a call, and the empty hooks](calls-and-hooks.md)).
 - U13 hoisting of a return constant or epilogue sharing (`Action_ReleaseLocator`,
   `Action_SetInvulnerable`).
 - U14 jump threading of a `break` into the post-loop test: retail re-tests `distance <= 0` after the
@@ -603,11 +598,10 @@ Shapes where no natural source change was found, or only an unnatural one. Entri
 - U15 placement of a tail-merged return block shared by two cases
   (`TextureAnimationReadComparisonPrivate`, `BoltType_FindIDByCreature`).
 - U16 which dead x87 value is popped with `fstp st(0)` and which with `fstp st(1)`: explained by the pop
-  order (vc8-codegen.md, section 10); `LevelComplete_LSW_Update` open.
+  order ([x87 code](x87.md)); `LevelComplete_LSW_Update` open.
 - U17 a loop over a known-range `u32` compiled with `jl` in ours and `jb` in retail; signedness of
   counter and bound did not move it (`SfxBuildCRCTable`).
-- U18 the last `if (c) return 1; return 0;` pair if-converted in ours: explained (vc8-codegen.md,
-  section 15); open: `CanWearHatsInFreePlay` (needs one merged mask test that still branches),
+- U18 the last `if (c) return 1; return 0;` pair if-converted in ours: explained ([Returns, guards and loops](control-flow.md)); open: `CanWearHatsInFreePlay` (needs one merged mask test that still branches),
   `PcInputSetDeadzone`, `Grapple_GetOutput`.
 - U19 the `else` block of a float `||` test placed first: closed for the memory card menus by I46;
   `MenuUpdateExtras` not tried.

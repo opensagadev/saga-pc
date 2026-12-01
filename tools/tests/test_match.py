@@ -105,7 +105,7 @@ class ProgressTests(unittest.TestCase):
                                       "mapped-code.svg", "mapped-data.svg"])
             self.assertIn(">0.013%</text>", (Path(temp) / "docs/badges/exact.svg").read_text())
             self.assertIn("| &nbsp;&nbsp;↳ **Fuzzy match**: objdiff's fuzzy match over all original code, by "
-                          "size ([details](docs/mapping-status.md#what-the-readme-numbers-measure)). | ", updated)
+                          "size ([details](docs/mapping/status.md#what-the-readme-numbers-measure)). | ", updated)
             self.assertIn(build_badge, updated)
             self.assertIn("| Metric | Coverage" + "&nbsp;" * 10 + " |" + "\n| --- | --- |\n", updated)
             # Short meanings keep the table narrow enough that GitHub does not shrink the badges.

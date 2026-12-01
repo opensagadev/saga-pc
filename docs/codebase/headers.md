@@ -17,7 +17,7 @@ still open; git history has the measurements of each step.
 - `src/decomp.h` holds the diagnostic and logging macros only. `src/externals.h` holds the DirectX, D3DX
   and DirectSound declarations whose SDK headers the build does not extract.
 - The Ogg/Vorbis sources get their API from the library headers that `config/ogg-vorbis.patch` restores
-  ([DEPENDENCIES.md](../DEPENDENCIES.md)).
+  ([DEPENDENCIES.md](../../DEPENDENCIES.md)).
 
 ## Where a declaration goes
 
@@ -59,7 +59,7 @@ without an include cycle. What made that possible:
    by value across a cycle next to its user.
 
 Units were then narrowed in batches, the units of the fragile functions last and each alone
-([fragile-flips.md](fragile-flips.md) has their rows).
+([fragile-flips.md](../compiler/fragile-flips.md) has their rows).
 
 ## Step 3: delete the shim (done)
 
@@ -85,4 +85,4 @@ one typedef, in C and C++). Unused `#define`s, `#line`, guards, `#pragma once`, 
 an already opened file cost nothing. A few fragile functions depend on the id count before them, modulo
 about 64. So any header change that adds or removes a declaration or a file before them can move them;
 that is expected, they are retuned honestly under the exact-set check, and padding declarations or files
-to hold a count is steering ([cleanup-audit.md](cleanup-audit.md), section 6).
+to hold a count is steering ([Layout comments instead of STATIC_ASSERT](layout-comments.md#layout-comments-instead-of-static_assert)).

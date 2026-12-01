@@ -109,7 +109,7 @@ class Android:
 
 
 def project_header_text():
-    """The project headers (docs/header-plan.md)."""
+    """The project headers (docs/codebase/headers.md)."""
     return "\n".join(path.read_text(encoding="latin-1") for path in sorted((ROOT / "src").rglob("*.h")))
 
 

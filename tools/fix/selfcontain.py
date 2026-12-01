@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make module headers compile on their own (docs/header-plan.md, step 2), to a fixpoint.
+"""Make module headers compile on their own (docs/codebase/headers.md, step 2), to a fixpoint.
 
 tools/scan/standalone.py counts the module headers that do not compile alone. This tool fixes what it can:
 

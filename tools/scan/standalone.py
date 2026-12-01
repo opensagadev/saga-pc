@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Module headers that do not compile on their own (docs/header-plan.md, step 2).
+"""Module headers that do not compile on their own (docs/codebase/headers.md, step 2).
 
 A unit includes the module headers it uses, so each of them has to compile
 alone. This tool compiles every module header (the

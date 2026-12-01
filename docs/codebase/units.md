@@ -5,9 +5,9 @@ together, in source order. The retail `.text` is therefore a sequence of contigu
 source file (or per unity file that `#include`s several). This page says how those blocks are named, the
 codegen rules that place a function in a unit, and how far `src/` follows the layout.
 
-- Table: [`config/layout-target.csv`](../config/layout-target.csv), one row per compiland, and one row per
+- Table: [`config/layout-target.csv`](../../config/layout-target.csv), one row per compiland, and one row per
   included file inside a unity compiland.
-- Unit table: [`config/units.csv`](../config/units.csv), one row per compiland, derived from it by
+- Unit table: [`config/units.csv`](../../config/units.csv), one row per compiland, derived from it by
   `tools/unitmap.py`.
 
 ```sh
@@ -78,7 +78,7 @@ score changed):
   after it goes to a function the compiler could not see.
 - **Empty hooks.** VC8 drops a call to an empty body it can see, so a retail call to an empty function means
   the body was in another compiland. Such hooks stay in their own `*_diagnostic` files; the form they are
-  written in is in [vc8-codegen.md](vc8-codegen.md).
+  written in is in [the compiler notes](../compiler/README.md).
 - **Unit openers.** Bare-`ret` stubs, the copies of header statics and a COMDAT only one unit calls (the
   `strstr` C++ overload of `nucore_pc_includes.cpp`) open a unit.
 - **Same name, two ranges.** When Batman names two ranges after one file and a marker separates them, they
@@ -90,7 +90,7 @@ score changed):
   `__declspec(noinline)`, or a second static copy for the callers that inline it.
 - **No ICF.** Retail keeps identical bodies at separate addresses, so two equal bodies are two definitions.
 - **Single-user types stay local.** Moving a type or prototype into a widely included header changes
-  unrelated functions ([header-plan.md](header-plan.md)).
+  unrelated functions ([headers.md](headers.md)).
 - **C and C++.** A C file gathered into a C++ unity takes casts on `void *` results and string literals, and
   its function-local statics take C++ names in `config/symbols.csv`. A C `const` moved into C++ gets
   internal linkage; write it `extern const`. A `?:` between two `short` lvalues is a `short` lvalue in C++,

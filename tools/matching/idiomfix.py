@@ -14,7 +14,7 @@ function scores higher and no other function of the unit scores lower.
 After a kept rewrite the rules run again on the new text, so nested guards
 unwind one level per round.
 
-Rules per idiom (docs/vc8-idioms.md):
+Rules per idiom (docs/compiler/idioms.md):
 
   I3   mirror an `==`/`!=` whose left operand would not become a constant
        (only on source lines behind the function's I3 spots)

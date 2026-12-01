@@ -4,10 +4,10 @@
 These tools count things a real codebase should have less of and compare the
 counts with a budget file; a count above its budget fails CI:
 
-    config/oddscan-budget.json   tools/scan/oddscan.py --check    oddity classes (docs/cleanup-audit.md)
-    config/declscan-budget.json  tools/scan/declscan.py --check   unit declaration classes A-E (docs/declarations.md)
+    config/oddscan-budget.json   tools/scan/oddscan.py --check    oddity classes (docs/codebase/cleanup.md)
+    config/declscan-budget.json  tools/scan/declscan.py --check   unit declaration classes A-E (docs/codebase/declarations.md)
     config/warning-budget.json   tools/msvcwarn.py --check   MSVC warning codes per build kind
-    config/castscan-budget.json  tools/scan/castscan.py --check   explicit casts per cause class (docs/cast-audit.md)
+    config/castscan-budget.json  tools/scan/castscan.py --check   explicit casts per cause class (docs/codebase/casts.md)
     config/literalscan-budget.json  tools/scan/literalscan.py --check  constants that only name their literal
     config/standalone-budget.json   tools/scan/standalone.py --check   module headers that do not compile alone
 

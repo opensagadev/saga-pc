@@ -100,7 +100,7 @@ CLASSES = [
                           "(config/symbols.md): shrinks by naming"),
     ("candidate-name", "c", "identifiers with a _candidate suffix"),
     ("pc-suffix", "c", "identifiers with a pc platform marker (FooPc, FOO_PC, foo_pc, foo_pc_s) in code; the kept "
-                       "names are listed in docs/pc-names.md"),
+                       "names are listed in docs/codebase/names.md"),
     ("comment-draft", "c", "SOURCE DRAFT ONLY comments"),
     ("comment-todo", "c", "TODO/FIXME/XXX/HACK comments"),
     ("comment-retail", "c", "comments that mention retail"),
@@ -1379,7 +1379,7 @@ def main(argv=None):
         status = budget.report("oddscan", over, under, "python3 tools/scan/oddscan.py --write-budget")
         if over:
             print("oddscan: list a class with python3 tools/scan/oddscan.py --list --class NAME "
-                  "(docs/cleanup-audit.md)", file=sys.stderr)
+                  "(docs/codebase/cleanup.md)", file=sys.stderr)
         else:
             print(f"oddscan: all {len(result['classes'])} classes within budget")
         return status

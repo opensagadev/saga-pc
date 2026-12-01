@@ -35,15 +35,15 @@ else:
 K = ci.CursorKind
 T = ci.TypeKind
 HEADER = ROOT / "src/saga.h"
-# The module headers (docs/header-plan.md) hold the PC types.
+# The module headers (docs/codebase/headers.md) hold the PC types.
 PROJECT_HEADERS = str(ROOT / "src") + "/"
 
 
 def require_unsplit(tool):
     """Stop a tool that edits declarations in place in the old monolithic saga.h: the declarations live in the
-    module headers now (docs/header-plan.md, step 3), and the tool has not learned them yet."""
+    module headers now (docs/codebase/headers.md, step 3), and the tool has not learned them yet."""
     raise SystemExit(f"{tool}: this tool edits declarations in place in the old monolithic src/saga.h; they live in "
-                     "the module headers now (docs/header-plan.md, step 3)")
+                     "the module headers now (docs/codebase/headers.md, step 3)")
 PADDING = re.compile(r"^(unknown|opaque|reserved|padding|pad)(_[0-9a-fA-Fx]+)?$|^unknown_")
 ANDROID_PLACEHOLDER = re.compile(r"^(pad|padding|unknown|unk|field|reserved|dummy|spare)(_?(0x)?[0-9a-fA-F]+)?$|^(field|unk|unknown|pad)_")
 PRIMITIVE_NAMES = {"i8", "u8", "i16", "u16", "i32", "u32", "i64", "u64", "f32", "f64", "char"}

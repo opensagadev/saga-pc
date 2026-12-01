@@ -1,11 +1,11 @@
 # Mapping status: what the map covers and what is left
 
 The README's three mapping badges count bytes of the original sections that a
-sized row of [`config/symbols.csv`](../config/symbols.csv) (or a typed data
+sized row of [`config/symbols.csv`](../../config/symbols.csv) (or a typed data
 member in `matching.json`) covers. This page says what the numbers measure,
 classifies every byte they do not cover, and lists the work that remains.
 The classes come from `tools/unmapped.py` (stdlib only, test in
-`tools/test_unmapped.py`), which reads only the retail executable, the map and
+`tools/tests/test_unmapped.py`), which reads only the retail executable, the map and
 the pinned runtime/SDK archives:
 
 ```sh
@@ -139,7 +139,7 @@ mapped file-backed data **93.371 %** symbol-only, **95.636 %** with padding
 
 Nothing here names a function. Unmapped functions need names from source,
 reference symbol data or sibling builds; the cleanup plan removes address
-names rather than adding them (docs/cleanup-audit.md, batch 8).
+names rather than adding them (docs/codebase/cleanup.md, batch 8).
 
 ## Code: every `.text` byte, by evidence class
 
@@ -147,8 +147,8 @@ names rather than adding them (docs/cleanup-audit.md, batch 8).
 alignment padding: 100 % of the section, with no unknown remainder. The bytes
 that had no row were bounded and named by these steps, strongest evidence
 first. Every row they add is recorded with its evidence in
-[`config/code-evidence.csv`](../config/code-evidence.csv) (`tools/codemap.py`;
-the format and naming rules are in [`config/symbols.md`](../config/symbols.md)).
+[`config/code-evidence.csv`](../../config/code-evidence.csv) (`tools/mapping/codemap.py`;
+the format and naming rules are in [`config/symbols.md`](../../config/symbols.md)).
 
 | Step / class | Functions | Bytes | Named | Address-named | Evidence |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -167,7 +167,7 @@ start it ends on (runtime assembler sections and import thunks start on 4- or
 
 **Compiland boundaries.** A second copy of one header-static helper inside one
 layout row proves a compiland boundary (each TU emits its own copy once). Fed
-into `tools/layoutscan.py` (`--batman`, marker `second VuVecMake`), the layout
+into `tools/mapping/layoutscan.py` (`--batman`, marker `second VuVecMake`), the layout
 went from 243 to 274 compilands: 31 new boundaries, 1 more named compiland
 (201) and 30 more undetermined (73); compiland starts moved onto the copy run
 that opens them. The undetermined ones are small (one copy plus a few
@@ -178,7 +178,7 @@ the same files.
 
 `config/code-evidence.csv` is the machine-readable worklist: one row per new
 function with its compiland, evidence and, where the Android port defines the
-same name, the port source (`port`, 26 rows). `python3 tools/codemap.py
+same name, the port source (`port`, 26 rows). `python3 tools/mapping/codemap.py
 --worklist` summarises it per compiland: 192 compiland rows (191 compilands
 plus "undetermined", 343 functions / 8,810 bytes). The largest:
 

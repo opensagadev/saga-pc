@@ -6,7 +6,7 @@ recorded in matching.json) covers it, exactly as tools/match.py counts it. This
 tool explains the rest, one class per byte, from the retail executable alone:
 
   python3 tools/unmapped.py                 # bytes per class and section
-  python3 tools/unmapped.py --markdown      # the same table for docs/mapping-status.md
+  python3 tools/unmapped.py --markdown      # the same table for docs/mapping/status.md
   python3 tools/unmapped.py --list CLASS    # the ranges of one class (worklists)
   python3 tools/unmapped.py --check         # verify every derivable map row against retail
   python3 tools/unmapped.py --write KIND    # add the mechanically provable rows of one kind
@@ -43,7 +43,7 @@ Every derivable name is checked against the bytes it names: a ??_C@ name carries
 the literal's length and CRC, a __real@ name its value. Names that already map
 elsewhere are never added again (one linker name, one address). Nothing here
 names a function: unmapped code is bounded here and identified by tools/mapping/codemap.py
-(see docs/mapping-status.md).
+(see docs/mapping/status.md).
 """
 import argparse
 import bisect

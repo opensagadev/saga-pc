@@ -39,7 +39,7 @@ The same walk collects the literals that equal the size or element count of the
 object they act on (tools/fix/sizeofnames.py); `--check` budgets them as `size-literal`.
 
 The scan is cached per unit (tools/unitcache.py) and runs four parses at a
-time (`--jobs`, SAGA_CLANG_JOBS). docs/cast-audit.md explains the classes and the cleanup plan.
+time (`--jobs`, SAGA_CLANG_JOBS). docs/codebase/casts.md explains the classes and the cleanup plan.
 """
 import argparse
 import csv
@@ -61,7 +61,7 @@ from tools.lib import ROOT, clang_jobs  # noqa: E402
 VERSION = 10
 OUTPUT = ROOT / "build/castscan"
 BUDGET = ROOT / "config/castscan-budget.json"
-# Casts that the C rules call redundant but that the exact build needs (docs/cast-audit.md, "Kept casts").
+# Casts that the C rules call redundant but that the exact build needs (docs/codebase/casts.md, "Kept casts").
 KEEP = ROOT / "config/castscan-keep.csv"
 DEBUG_DEFINE = "-DSAGA_DEBUG"
 # Units that use a macro whose arguments only the Debug build kind expands get the second parse.
@@ -1421,7 +1421,7 @@ def check_budget(args, casts, sizes=()):
     if over:
         names = ",".join(name for name, _, _ in over)
         print(f"castscan: new casts; list them with python3 tools/scan/castscan.py --list {names} "
-              f"(docs/cast-audit.md)", file=sys.stderr)
+              f"(docs/codebase/casts.md)", file=sys.stderr)
     else:
         print(f"castscan: {sum(counts.values()) - counts['size-literal']} casts in {len(counts) - 1} classes and "
               f"{counts['size-literal']} size literals within budget")

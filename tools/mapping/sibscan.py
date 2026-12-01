@@ -9,7 +9,7 @@
     python3 tools/mapping/sibscan.py --reference DIR ...  # reference in another directory
 
 For every function it disassembles three versions (the sibling build's, retail's
-and ours; see tools/mapping/sibling.py and docs/reference-symbols.md) and runs these
+and ours; see tools/mapping/sibling.py and docs/mapping/reference-symbols.md) and runs these
 detectors, each printing one line per hit, ranked by expected payoff (larger
 differences in lower-matching functions first):
 

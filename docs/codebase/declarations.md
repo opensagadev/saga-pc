@@ -21,7 +21,7 @@ python3 tools/scan/declscan.py --write-budget        # lower the budget after re
 ```
 
 `make check-core` runs `--check`, so a unit that adds a declaration fails; declare it in the owner's header
-instead ([header-plan.md](header-plan.md) says which header owns what). `--fix` deletes only whole-line
+instead ([headers.md](headers.md) says which header owns what). `--fix` deletes only whole-line
 declarations without a comment of their own: a comment above, a trailing comment or a nearby
 `MATCH-EXCEPTION` keeps a declaration.
 
@@ -32,7 +32,7 @@ declarations without a comment of their own: a comment above, a trailing comment
 - A declaration that has to stay for matching (unprototyped `()`, a different local type, declaration
   noise) gets a comment that says why; the comment makes `--fix` keep it.
 - Deleting a redundant declaration is not always codegen-neutral: it changes the symbol-id count of the
-  unit ([cleanup-audit.md](cleanup-audit.md), section 6). Prove every removal with `make proof`, bisect a
+  unit ([Layout comments instead of STATIC_ASSERT](layout-comments.md#layout-comments-instead-of-static_assert)). Prove every removal with `make proof`, bisect a
   change to the declaration that causes it, and keep that declaration with a comment. The first pass found
   two such cases: `ShaderLexicalClassesInit` in `shader_dictionary.cpp` (it moved
   `ShaderCompilerDictionary::EmitAttribute`) and five declarations in `nu3d_includes.cpp` (they moved
@@ -43,7 +43,7 @@ declarations without a comment of their own: a comment above, a trailing comment
 ## Classes C and D wait for the layout move
 
 Classes C and D depend on which unit holds which function, so they are left alone until the move to the
-retail compilands ([source-layout.md](source-layout.md)) is finished. The budgets in
+retail compilands ([units.md](units.md)) is finished. The budgets in
 `config/declscan-budget.json` have their current counts (2026-11-30: A 20, B 1, C 462, D 32, E 5).
 
 1. Re-run the scan after each move: moving functions into their original units turns class D declarations

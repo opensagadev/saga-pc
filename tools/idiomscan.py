@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tag differing functions with the VC8 idiom signatures of docs/vc8-idioms.md.
+"""Tag differing functions with the VC8 idiom signatures of docs/compiler/idioms.md.
 
 Every differing spot (`whyline.spots`: difflib blocks of the register- and
 stack-normalised instructions, plus register/stack-only differences inside equal

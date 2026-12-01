@@ -1,7 +1,7 @@
 # Fragile function flips during the cleanup
 
 Some functions change code generation with the set of identifiers and files their unit sees, without any
-change to their own source or types (docs/header-plan.md, cleanup-audit section 6). They are not tuned
+change to their own source or types ([headers.md](../codebase/headers.md), [Layout comments instead of STATIC_ASSERT](../codebase/layout-comments.md#layout-comments-instead-of-static_assert)). They are not tuned
 during the cleanup; each flip is logged here and they get one tuning pass once the headers are final.
 
 | push | function | unit | before | after |

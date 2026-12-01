@@ -7,8 +7,8 @@ description: Work on the saga-pc matching decompilation (MSVC 2005 PC build of L
 
 Follow [AGENTS.md](../../../AGENTS.md) (rules and commit trailer) and
 [CONTRIBUTING.md](../../../CONTRIBUTING.md) (setup, workflow, CI rules). Before
-matching work read [docs/vc8-codegen.md](../../../docs/vc8-codegen.md) and
-[docs/vc8-idioms.md](../../../docs/vc8-idioms.md);
+matching work read [docs/compiler/README.md](../../../docs/compiler/README.md) and
+[docs/compiler/idioms.md](../../../docs/compiler/idioms.md);
 [docs/tools.md](../../../docs/tools.md) describes every tool.
 
 - Measure before and after every change: `make -j"$(nproc)" diff FUNC=<name>`

@@ -491,7 +491,7 @@ def check_budget(args):
     if over:
         classes = "".join(cls for cls, _, _ in over)
         print(f"declscan: new file-scope declarations in units; list them with "
-              f"python3 tools/scan/declscan.py --list --classes {classes} (docs/declarations.md)", file=sys.stderr)
+              f"python3 tools/scan/declscan.py --list --classes {classes} (docs/codebase/declarations.md)", file=sys.stderr)
     else:
         print(f"declscan: classes {' '.join(f'{c}={n}' for c, n in counts.items())} within budget")
     return status
