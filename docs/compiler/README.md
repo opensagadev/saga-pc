@@ -1,0 +1,109 @@
+# How VC8 generates code
+
+How Visual C++ 2005 SP1 (`c2.dll` 14.00.50727.762, project flags `/O2 /Gy /GS /MT`) chooses
+registers, operand order, instruction order, stack slots, inlining and block layout, and which
+ordinary source differences move each choice. The catalogue of source spellings (I and U numbers)
+is [idioms.md](idioms.md); this note explains the mechanisms behind it.
+
+Rules marked *read from c2.dll* were read from the compiler's code generator and confirmed by
+tracing the compiler under a debugger on micro-tests and real units; the internal routine names are
+given so that a rule can be found again. The other rules were measured with the real compiler on
+small test functions, one property varied at a time, and checked on real functions. No compiler
+switch prints these decisions.
+
+The short version: a difference is rarely arbitrary. It says that a value in our source has another
+use count, lifetime or kind than in the original, or that a statement, local or block is shaped
+differently, usually a little *before* the first differing instruction.
+
+## Pages
+
+- [Registers](registers.md): variables and temporaries, register order, address operands, constants in registers
+- [Symbol ids and fragile functions](symbol-ids.md), and the list of [fragile functions](fragile-flips.md)
+- [Registers that survive a call, and the empty hooks](calls-and-hooks.md)
+- [x87 code](x87.md): operand order and other float differences
+- [Instruction order](instruction-order.md)
+- [Stack slots and frame size](stack-frames.md)
+- [Inlining](inlining.md), with the marks an inlined helper leaves
+- [Returns, guards and loops](control-flow.md): return blocks, shrink wrap, merged tails
+- [Source idioms](idioms.md): the catalogue of I and U numbers
+
+## Working method
+
+1. `python3 tools/matching/whyline.py <function>` lists each differing spot with the source lines
+   behind our side. Read the **first** spot only; later spots are usually the same shift carried
+   forward.
+2. Look at the diff class (`diff_class` in `matching.json`, summary with `python3 tools/diffclass.py`)
+   and the idiom tags (`python3 tools/idiomscan.py <function>`). The class names the section to read:
+   - `registers`: [Registers](registers.md) and [Symbol ids and fragile functions](symbol-ids.md). Classify the swap: `EAX`/`ECX`/`EDX` among themselves is a
+     rotation out of step ([Temporaries: the rotation EAX, ECX, EDX](registers.md#temporaries-the-rotation-eax-ecx-edx)); `ESI`/`EDI`/`EBX`/`EBP` among themselves is priority or
+     interference ([Variables: priority, then a fixed register order](registers.md#variables-priority-then-a-fixed-register-order)); scratch against callee-saved is a value live across a call on one
+     side only, or all three scratch registers busy on one side; same registers with base and
+     index exchanged is [Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1).
+   - `stack`: [Stack slots and frame size](stack-frames.md). `registers+stack`: often one local too many or too few ([Two kinds of values](registers.md#two-kinds-of-values) and [Stack slots and frame size](stack-frames.md)).
+   - `operands`: branch targets and encodings, mostly block layout ([Returns, guards and loops](control-flow.md)) or an immediate
+     replaced by a register ([Constants in registers (U8)](registers.md#constants-in-registers-u8)).
+   - `operand-shape`: a memory operand folded on one side (I76), signedness or width (I11, I26).
+   - `reordered`: [Instruction order (I4)](instruction-order.md). `structural`: source structure; start with the idiom catalogue.
+3. `python3 tools/matching/callset.py <function>` shows calls that only one side makes: a helper
+   inlined on one side ([Inlining](inlining.md#inlining)), a callee in another unit ([Registers that survive a call, and the empty hooks](calls-and-hooks.md), I33, I67), a stub.
+   `python3 tools/matching/refscan.py <unit>` shows data, literals and conversion constants that
+   only one side reads (I64).
+4. Form one hypothesis from the rule, write that spelling, rebuild the one object and compare. Each
+   rule here closed its examples in one to five compiles once it was known.
+5. If the natural spellings of that spot do not match, leave the function. Dummy locals, repeated
+   stores, casts to steer a register and reordered unrelated declarations are not the original code.
+
+`python3 tools/matching/permute2.py <function>` tries random natural rewrites
+(`tools/matching/mutate.py`). Nearly all its exact finds rely on a compiler-steering temporary (the x87
+key of [x87 code](x87.md)), which is not allowed source: use it to **locate** the deciding expression, then look
+for the natural statement with the same effect. `tools/matching/idiomfix.py` applies one idiom's
+rewrite to every tagged function. After a header change, a unit move or a removed `noinline` mark, run
+a full match and compare per-function percent (`tools/matching/unitscore.py`), not only the exact count.
+
+Pitfalls that look like code differences: a wrong size in `config/symbols.csv`; a call to the wrong one
+of two byte-identical helper copies (retail has one matrix copy per unit, for example); a second
+definition of the symbol in another unit (`tools/match.py --function` prints two pairs, and does not
+rebuild the object); a helper invented to explain an inlined shape. Retail keeps an out-of-line copy of
+every inline helper ([Inlining](inlining.md#inlining)), so find it in `config/symbols.csv` or by its bytes in the retail
+image; a helper with no copy did not exist.
+
+The Android build of the same engine (GCC) is evidence for control structure, locals and helper calls,
+but GCC removes null tests after a dereference, folds float against double literals, and does not
+distinguish `x op= y` from `x = x op y` or `for` from `while`. A low match of the Android body predicts
+a decompiler-shaped body here.
+
+To measure something new, compile a C file of small functions that differ in one property with the
+project flags. A probe for the rotation is a pair of `if (A) B = a;` statements around the construct:
+the registers of the two parameter loads show how many turns it took.
+
+## Build environment
+
+Tested tree-wide, so not a cause of any open difference: `/O2 /Gy /GS /MT` hold for every unit (about
+170 option and pragma variants per unit gained nothing); the compiler revision (no retail shape asks for
+another); link-time code generation (none: the Rich header lists 199 C and 282 C++ objects of build
+50727); a precompiled header (any PCH changes the register-argument convention of static functions and
+loses exact functions, so that convention depends on front-end state); wrong types and struct layouts
+(under 5% of the differing functions); bitfields against masks, bulk `static`, helper macros, folding
+single-use locals and declaration counts in headers. A single function that reacts to a pragma
+(`strict_gs_check`, `check_stack`) points at a source cause: a character buffer, a frame of a page or
+more. Never commit a pragma.
+
+## Not explained
+
+- The ordering key behind [Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1) for compiler-derived offsets.
+- The exact original statement in the empty report functions. A store to a function-level static makes
+  some callers of `NuFileError` exact but leaves a body that is no longer a lone `ret`; the wanted form
+  is a store the optimiser cannot see through in the caller that is still dead in the hook.
+- The swapped pairs of `ForcedBackCode` (needs +2) and `Attracto_MoveCode`, and the remaining decisions
+  of the x87 stack mapper on equal input.
+- A store that retail emits later than every source order gives (store sinking in large functions), a
+  copy of a loop bound that retail emits behind the zero-trip test (`AITriggerSetSysProcess`), and
+  slot order in frames above 0x80 bytes where the sort permutes ties.
+- Block placement: a shared return block in the middle of a function (`AddGameMsg`,
+  `Stage5_Alt_Update`), and a join block with several predecessors laid out behind its first
+  predecessor in retail and its last in ours (`SelectShopItem`, `TakeHitCode`).
+- Why `TerrainDivideNonzeroPC` (54 bytes) is called and not inlined, and the inline cost of the
+  `NETMESSAGE` constructor (the original was at least 8 nodes heavier than a pool helper plus four
+  stores).
+- `NuTexDestroy`: a register copy between two inlined helpers that twelve helper spellings did not
+  place.

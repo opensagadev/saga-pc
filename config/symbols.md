@@ -32,7 +32,7 @@ compared independently, and all must match for that entry to count. A linker nam
 mapped to multiple original addresses produces an ambiguous relocation binding;
 comparison rejects a reference that needs it instead of choosing an address.
 Compiled data may retain a blank original size while its complete PC extent is
-being recovered. `python3 tools/datasizes.py --write` fills such sizes from the
+being recovered. `python3 tools/mapping/datasizes.py --write` fills such sizes from the
 declared C/C++ size when it agrees with the compiled COFF extent (which may only
 add alignment padding) and fits before the next known original address; larger
 declarations are reported as conflicts and stay blank. The object check still requires its address binding and checks
@@ -48,8 +48,8 @@ C and C++ linkage are supported: `_NuRand` and `?SetSampleName@SoundVoiceManager
 MSVC decoration styles. `make -j"$(nproc)" diff FUNC=NuRand` accepts a simple undecorated C
 name. For C++, use the exact mapped linker symbol or its original address.
 
-[`src/saga.h`](../src/saga.h) owns compilable type definitions, calling conventions,
-and layout checks. The map's `ctype` is useful during inspection, including before
+The module headers under `src/` own compilable type definitions, calling conventions
+and layout comments. The map's `ctype` is useful during inspection, including before
 source exists; update it together with the header when revising a declaration.
 Matching bytes do not prove the exact original typedef spelling, signedness,
 source name, or prototype.
@@ -59,7 +59,7 @@ source name, or prototype.
 A row in this file claims an address, a linker name and an extent. Rows added
 since the code-mapping pass also record why, in
 [`code-evidence.csv`](code-evidence.csv) (written and checked by
-`tools/codemap.py`; extents from `tools/unmapped.py --functions`). Its columns:
+`tools/mapping/codemap.py`; extents from `tools/unmapped.py --functions`). Its columns:
 
 | Column | Meaning |
 | --- | --- |
@@ -77,7 +77,7 @@ since the code-mapping pass also record why, in
 | `sibling` | the sibling build has a function of that name between the same two named neighbours of the same source file, and its named callees, float constants or named globals agree; it is the only candidate there with an agreeing signal, and this the only unmapped function there that agrees with it | the C name in a C compiland; in a C++ compiland an address name with the name in `proposed` |
 | `extent` | only the decoded extent | address name |
 
-Runtime and SDK library functions are named by `tools/libmatch.py` and recorded
+Runtime and SDK library functions are named by `tools/mapping/libmatch.py` and recorded
 in [`library-objects.json`](library-objects.json); they are not repeated in
 the ledger. Rows older than the ledger carry no recorded evidence (most come
 from reference symbol data).
@@ -91,7 +91,7 @@ digits or shortened addresses. The analogous form for data is `dat_` plus
 eight hex digits (`dat_007facf0`, linker name `_dat_007facf0`); no row uses it
 yet. Address names are counted separately from identified names
 (`matching.json` `mapping_code_address_named_bytes`; README) and by
-`tools/oddscan.py` (class `address-name`, over `src/` and the map rows), as a
+`tools/scan/oddscan.py` (class `address-name`, over `src/` and the map rows), as a
 class that shrinks through real names, not as a violation: naming a row lowers
 the count, and a new address name (in the map or ported under that name) raises
 it above the budget on purpose.
@@ -110,7 +110,7 @@ older address form any more. They are not renamed here. A later rename batch:
    object comparison keep resolving the same addresses;
 3. leaves rows with any source evidence (a string they hold, a Batman or Android
    name) to be named from that evidence instead;
-4. reruns `tools/oddscan.py --write-budget` (hex-name falls, address-name rises
+4. reruns `tools/scan/oddscan.py --write-budget` (hex-name falls, address-name rises
    by the same amount) and `tools/match.py --update`, whose exact and fuzzy
    numbers must not change.
 

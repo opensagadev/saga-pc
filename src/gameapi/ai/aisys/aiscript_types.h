@@ -24,7 +24,7 @@ typedef struct AISCRIPTPROCESSSTACK { // size 0x14
     u8 unknown_12[2];                 // 0x12
 } AISCRIPTPROCESSSTACK;
 
-/* Not converted: these asserts balance VC8 symbol ids for fragile functions (docs/cleanup-audit.md, section 6). */
+/* Not converted: these asserts balance VC8 symbol ids for fragile functions (docs/codebase/layout-comments.md). */
 
 struct AISCRIPTPROCESS {                 // size 0xc8
     AISCRIPT *base_script;               // 0x00

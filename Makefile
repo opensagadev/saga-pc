@@ -32,7 +32,7 @@ SOURCES := $(filter-out src/debug/sound_monitor.c src/debug/stream_capture.c src
 DEPENDENCY_SOURCES := $(shell $(PYTHON) tools/dependencies.py --sources)
 DEPENDENCY_FILES := $(shell $(PYTHON) -c 'import json; print(" ".join("lib/ogg-vorbis/"+p for p in json.load(open("config/ogg-vorbis.json"))["files"]))')
 SOURCE_DIRS := $(shell find src -type d)
-# The module headers (docs/header-plan.md), with the src/debug headers.
+# The module headers (docs/codebase/headers.md), with the src/debug headers.
 PROJECT_HEADERS := $(shell find src -type f -name '*.h' | LC_ALL=C sort)
 OBJECTS := $(patsubst src/%,$(OBJ_DIR)/%,$(SOURCES:.cpp=.obj))
 OBJECTS := $(OBJECTS:.c=.obj)
@@ -125,22 +125,22 @@ link-strict: $(DEBUG_STRICT_CAPTURE_HELPER) $(OBJECTS) $(DIAGNOSTIC_OBJECTS) $(D
 build/Debug/log.obj: src/debug/log.c src/debug/diagnostics.h src/debug/support.h config/toolchain.json Makefile tools/cc.py tools/debug_identity.py debug-identity | build/tools/wine/.ready
 	$(PYTHON) tools/cc.py $< $@ $(CPPFLAGS) $(CXXFLAGS)
 
-$(D3DX_LIB): tools/d3dx9_35.def tools/cc.py Makefile
+$(D3DX_LIB): tools/imports/d3dx9_35.def tools/cc.py Makefile
 	$(PYTHON) tools/cc.py --implib $@ $<
 
-$(DSOUND_LIB): tools/dsound.def tools/cc.py Makefile
+$(DSOUND_LIB): tools/imports/dsound.def tools/cc.py Makefile
 	$(PYTHON) tools/cc.py --implib $@ $<
 
-$(D3D9_LIB): tools/d3d9.def tools/cc.py Makefile
+$(D3D9_LIB): tools/imports/d3d9.def tools/cc.py Makefile
 	$(PYTHON) tools/cc.py --implib $@ $<
 
-$(BINK_LIB): tools/binkw32.def tools/cc.py Makefile
+$(BINK_LIB): tools/imports/binkw32.def tools/cc.py Makefile
 	$(PYTHON) tools/cc.py --implib --decorated-exports $@ $<
 
-$(DINPUT8_LIB): tools/dinput8.def tools/cc.py Makefile
+$(DINPUT8_LIB): tools/imports/dinput8.def tools/cc.py Makefile
 	$(PYTHON) tools/cc.py --implib $@ $<
 
-$(XINPUT_LIB): tools/xinput1_3.def tools/cc.py Makefile
+$(XINPUT_LIB): tools/imports/xinput1_3.def tools/cc.py Makefile
 	$(PYTHON) tools/cc.py --implib $@ $<
 
 # Each object depends on the headers it read (its .d file, written by cl /showIncludes through tools/cc.py),
@@ -191,22 +191,22 @@ lint: dependencies
 format:
 	$(PYTHON) tools/check.py --format-fix
 
-# Counts that may only go down (tools/budget.py): oddities, unit declarations, casts, single-use string
+# Counts that may only go down (tools/scan/budget.py): oddities, unit declarations, casts, single-use string
 # constants, module headers that do not compile alone; warnings: check-warnings. check-scans is check-core
 # without the tool tests.
 check-core: check-scans
-	$(PYTHON) -m unittest discover -s tools -p 'test_*.py'
+	$(PYTHON) -m unittest discover -s tools/tests -p 'test_*.py'
 
 check-scans: dependencies
 	$(PYTHON) tools/check.py
-	$(PYTHON) tools/budget.py --guard
-	$(PYTHON) tools/oddscan.py --check
-	$(CLANG_PYTHON) tools/declscan.py --check
-	$(CLANG_PYTHON) tools/castscan.py --check
-	$(PYTHON) tools/literalscan.py --check
-	$(PYTHON) tools/floatlit.py --check
-	$(CLANG_PYTHON) tools/layoutcheck.py
-	$(CLANG_PYTHON) tools/standalone.py --check
+	$(PYTHON) tools/scan/budget.py --guard
+	$(PYTHON) tools/scan/oddscan.py --check
+	$(CLANG_PYTHON) tools/scan/declscan.py --check
+	$(CLANG_PYTHON) tools/scan/castscan.py --check
+	$(PYTHON) tools/scan/literalscan.py --check
+	$(PYTHON) tools/scan/floatlit.py --check
+	$(CLANG_PYTHON) tools/scan/layoutcheck.py
+	$(CLANG_PYTHON) tools/scan/standalone.py --check
 
 
 check-objects: objects
@@ -220,7 +220,7 @@ lower-warning-budget: objects
 	@$(PYTHON) tools/msvcwarn.py --write-budget $(BUILD_KIND) $(OBJECTS) $(DIAGNOSTIC_OBJECTS)
 
 test:
-	$(PYTHON) -m unittest discover -s tools -p 'test_*.py'
+	$(PYTHON) -m unittest discover -s tools/tests -p 'test_*.py'
 
 # Build, object identity against the last proven build, match only when code or data changed, scans and
 # tool tests; one verdict line (tools/proof.py).

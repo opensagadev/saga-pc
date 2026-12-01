@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tag differing functions with the VC8 idiom signatures of docs/vc8-idioms.md.
+"""Tag differing functions with the VC8 idiom signatures of docs/compiler/idioms.md.
 
 Every differing spot (`whyline.spots`: difflib blocks of the register- and
 stack-normalised instructions, plus register/stack-only differences inside equal
@@ -61,10 +61,12 @@ import re
 import sys
 
 if __package__:
-    from . import diffclass, whyline
+    from . import diffclass
+    from .matching import whyline
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from tools import diffclass, whyline
+    from tools import diffclass
+    from tools.matching import whyline
 
 ROOT = Path(__file__).resolve().parents[1]
 UNKNOWN = "?"

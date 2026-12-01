@@ -244,7 +244,7 @@ def check_header_guards(root=None):
 
 
 def split_headers():
-    """The module headers (docs/header-plan.md): the targets of config/header-map.csv."""
+    """The module headers (docs/codebase/headers.md): the targets of config/header-map.csv."""
     path = ROOT / HEADER_MAP
     if not path.is_file():
         return set()

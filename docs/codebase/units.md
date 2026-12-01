@@ -1,0 +1,132 @@
+# Original source-file layout
+
+The retail EXE was linked from one object file per compiland, and the linker keeps every object's code
+together, in source order. The retail `.text` is therefore a sequence of contiguous blocks, one per original
+source file (or per unity file that `#include`s several). This page says how those blocks are named, the
+codegen rules that place a function in a unit, and how far `src/` follows the layout.
+
+- Table: [`config/layout-target.csv`](../../config/layout-target.csv), one row per compiland, and one row per
+  included file inside a unity compiland.
+- Unit table: [`config/units.csv`](../../config/units.csv), one row per compiland, derived from it by
+  `tools/unitmap.py`.
+
+```sh
+python3 tools/mapping/layoutscan.py --batman build/reference/batman-mac --write   # regenerate the table
+python3 tools/mapping/layoutscan.py --batman DIR --show 0x497c10                   # one compiland, function by function
+python3 tools/mapping/layoutscan.py --batman DIR --plan                            # action per current file
+python3 tools/unitmap.py                         # rewrite config/units.csv (needs res/ for the marker column)
+python3 tools/unitmap.py --progress              # compilands whose code is in their target file
+python3 tools/unitmap.py --show 0x497c10         # one compiland
+```
+
+The Batman map is private and never committed. Without it `layoutscan.py` still runs, but only reviewed
+decisions and Android hints name the rows. `tools/check.py` fails when the names or boundaries of
+`config/units.csv` differ from the layout table (`unitmap.py --check`).
+
+## Table columns
+
+| column | meaning |
+|---|---|
+| `start`, `end` | retail VA range (end = end of the last mapped function) |
+| `compiland` | path under `src/`; empty = undetermined |
+| `inner_file` | for a unity compiland: the `#include`d file of this block (`?` = undetermined) |
+| `language` | `c`/`cpp` = evidence, `c?`/`cpp?` = default without evidence |
+| `evidence` | `file`, `marker`, `batman`, `batman-sol`, `review`, `android`, `section`, `file-conflict` |
+| `confidence` | `high`, `medium`, `low`, `none` |
+| `android_unit` | the Android-port unit rows the compiland covers (`config/layout-android-units.csv`; a hint only) |
+| `current_source_files` | our files holding its functions today, with bytes |
+| `note` | reasons, conflicts and the language evidence |
+
+`config/units.csv` has one row per compiland in address order; a unity is one row with its `inner_files`,
+and an undetermined compiland gets the placeholder `src/<area>/?0x<start>`, never a real file. Its measured
+columns (`functions`, `bytes`, `implemented`, `exact_bytes`, ...) change with every build and are not checked.
+
+## Evidence, strongest first
+
+1. **Retail `__FILE__` strings** (`file`): 41 source paths in engine code. A relative path (`.\pcapi.cpp`) is
+   the primary file of a compiland.
+2. **Unit-start markers** (`marker`): VC8 emits the non-inlined copies of a unit's header statics (an 18-byte
+   fabs, NuFdiv, vector set and copy, `ret`) at the start of each compiland. A marker proves a start; its
+   absence proves nothing, and a long marker-free stretch that Batman spreads over many files is a unity.
+3. **Link order**: one compiland is one contiguous range. Exceptions are the EH handlers and dynamic
+   initializers at the end of `.text` and COMDAT inline members, which land with the first object that emits
+   them.
+4. **The LEGO Batman Mac debug map** (`batman`, `batman-sol`): every function has its source file, and STABS
+   `SOL` entries name the files `#include`d into a unity. Batman renamed some files (`techno` to `technos`,
+   `ledge` to `ledges`, `hub` to `hub_batman`); The Complete Saga keeps the older name.
+5. **Reviewed decisions** (`review`, the `REVIEW` table in the tool, each with its reason).
+6. **Android names** (`android`), only as a hint for undetermined rows.
+
+Retail strings win over Batman's names, and Batman's over Android's.
+
+**Language.** Our mangled names are our own choice, not evidence. `cpp`: thiscall members, constructors,
+C++ EH, `operator new`/`delete`, a vtable operand or a retail `.cpp` path in the block, or the COMDAT copies
+of the `<math.h>` C++ inlines (`ceilf` plus `float ceil(float)`) at its start. `c`: a retail `.c` path, or
+the only reader of a C communal (an uninitialised file-scope variable in a C file becomes a COFF common,
+which the linker places after every `.bss`). The Rich header (`tools/mapping/langscan.py`) leaves 39 C game
+objects, 22 of them Ogg Vorbis; no game or legoapi global is a communal, so every game and legoapi compiland
+is C++.
+
+## Codegen rules that place a function
+
+Found while gathering each compiland into its target file (kept only when no function was lost and no
+score changed):
+
+- **Register-convention statics.** A `static` function that takes arguments in ECX/EAX was compiled in the
+  unit of its caller; a boundary between the two is wrong.
+- **Calls into another unit.** A call that keeps the full thiscall register save and does not reuse ECX
+  after it goes to a function the compiler could not see.
+- **Empty hooks.** VC8 drops a call to an empty body it can see, so a retail call to an empty function means
+  the body was in another compiland. Such hooks stay in their own `*_diagnostic` files; the form they are
+  written in is in [the compiler notes](../compiler/README.md).
+- **Unit openers.** Bare-`ret` stubs, the copies of header statics and a COMDAT only one unit calls (the
+  `strstr` C++ overload of `nucore_pc_includes.cpp`) open a unit.
+- **Same name, two ranges.** When Batman names two ranges after one file and a marker separates them, they
+  are two compilands; the PC-only half takes a `_pc` suffix (`nushaderobject_pc.cpp`).
+- **COMDAT members and register choice.** VC8 does not use the register usage of an `inline` member when it
+  allocates the caller's callee-saved registers, but it does for a plain member in the same unit.
+- **Per-call inlining.** VC8 inlines a visible helper at every call site, while retail sometimes calls it
+  out of line from one caller and inlines it into another (`NuHtmlEnd`). Such helpers keep a commented
+  `__declspec(noinline)`, or a second static copy for the callers that inline it.
+- **No ICF.** Retail keeps identical bodies at separate addresses, so two equal bodies are two definitions.
+- **Single-user types stay local.** Moving a type or prototype into a widely included header changes
+  unrelated functions ([headers.md](headers.md)).
+- **C and C++.** A C file gathered into a C++ unity takes casts on `void *` results and string literals, and
+  its function-local statics take C++ names in `config/symbols.csv`. A C `const` moved into C++ gets
+  internal linkage; write it `extern const`. A `?:` between two `short` lvalues is a `short` lvalue in C++,
+  so retail code that widens in each branch was an `if`/`else`.
+
+**Link order.** The Makefile links in `config/units.csv` order (`tools/linkorder.py`), so inline class
+members land in the same object as in retail. `match.py` scores the least similar copy of a COMDAT that
+several objects emit, so a unit whose discarded copy differs can read as a loss although the linked code is
+unchanged.
+
+## Progress and open work
+
+`python3 tools/unitmap.py --progress` on 2026-11-30: of 273 compilands, 165 have all their code in the
+target file, 34 are still split over several files, 2 need only a rename or an extension change, and 72 are
+undetermined. 12,021 of 13,592 implemented functions are in their target file.
+
+A move between compilands changes inlining, header-static copies, data and string order and COMDAT
+placement, so every move is its own change: `tools/fix/unitize.py plan|apply ADDRESS` moves a range into its
+target file in retail order, `tools/fix/unitize.py fixconfig` re-keys the config owners,
+`tools/matching/unitscore.py` scores the objects involved, and `make proof` checks the exact set. Grep for a
+file's old path before renaming it (the Makefile and a few tools name files).
+
+Open:
+
+- The split compilands (`--progress --verbose` lists them). Moves deferred during the gathering because
+  they lost an exact function: `ResetPlayer` (needs
+  `Player_StartPos` in view), `LoadPartFile` (after the `parts` split), `StreakBezierPointPrivate` (the
+  pulses/streaks boundary), the FMV player and control files into `dsplay_bink`, `memorymanager.cpp` into
+  `supportall`, the register-ABI statics of `VertexDeclarations`, `WinMain` and `PcArgc` in
+  `nuwin32/windows.cpp`, and C++ pieces of C compilands (`rtlhelper.cpp` into `rtl.c`, the FMV texture
+  functions into `nurain.c`).
+- Undetermined compilands: the network library (0x60dee0-0x617c10), the shader compiler and parser
+  (0x7493e0, 0x74bae0), nusound3 PC (0x698fe0-0x69a180), input and options (0x6d3070, 0x6dafa0-0x6dbab0),
+  0x401810, 0x458470, 0x4200c0 and 0x491b90.
+- nucore and edtools have retail asserts that place one file in two ranges (`file-conflict`): either the
+  unity nests includes or the block is several marker-free compilands.
+- Which C++ compiland emitted the COMDAT inline members at 0x564310 (Fade), 0x580d50 (`NETMESSAGE`) and
+  0x60ed30.
+- Static data order per compiland is not used yet; it would confirm boundaries without markers.
