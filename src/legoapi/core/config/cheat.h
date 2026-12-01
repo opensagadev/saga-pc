@@ -7,7 +7,7 @@
 
 /* cheat_s.flags and cheatsystem_s.flags (the flags of the enabled cheats, Cheats_SetFlags): what each cheat does,
  * from the code that tests it with Cheats_CheckFlags and the Player_Has* functions; the bits left without a name
- * are listed in docs/magic-values.md. */
+ * are listed in docs/codebase/magic-values.md. */
 #define CHEAT_ZERO_LIGHTING 0x1      /* characters drawn with zero lights (SetZeroLights, KillPartsZeroLighting) */
 #define CHEAT_DOUBLE_BOLT_DAMAGE 0x2 /* Player_HasDoubleBoltDamage_FromBolt */
 #define CHEAT_SCORE_X2 0x4           /* Cheat_MultiplyScore */

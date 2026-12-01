@@ -1,4 +1,4 @@
-/* The prelude every header may include first (docs/header-plan.md, step 2): the platform headers, externals.h, the
+/* The prelude every header may include first (docs/codebase/headers.md, step 2): the platform headers, externals.h, the
  * scaffolding macros (STATIC_ASSERT, STUBBED, U64_PAIR), the fixed-width types and the engine's basic types. */
 
 #pragma once
