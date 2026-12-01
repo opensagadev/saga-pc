@@ -75,7 +75,7 @@ is that number.
 
 ## Classification after this change
 
-Retail executable, map at this commit. "Referenced" counts byte-pattern
+Retail executable, map at this commit (after `src/unreferenced_data.c`, below). "Referenced" counts byte-pattern
 candidates: absolute dwords and rel32 call targets inside mapped code, and
 aligned pointers in initialized data. They are not decoded instructions.
 
@@ -84,33 +84,28 @@ aligned pointers in initialized data. They are not decoded instructions.
 | .text | **mapped** (sized map rows) | | 3,356,783 |
 | .text | alignment padding (match.py rule) | 13,758 | 114,463 |
 | .text | **section total** | | 3,471,246 |
-| .rdata | **mapped** (sized map rows) | | 608,318 |
-| .rdata | alignment padding (match.py rule) | 11,750 | 23,297 |
-| .rdata | zero fill (unreferenced) | 863 | 4,275 |
-| .rdata | unknown data, unreferenced | 222 | 3,594 |
-| .rdata | string (unnamed, referenced) | 277 | 3,347 |
-| .rdata | unknown data, referenced | 120 | 2,972 |
-| .rdata | zero fill after an unnamed string, to 4-byte alignment | 260 | 495 |
-| .rdata | string bytes (unnamed, unreferenced) | 69 | 388 |
-| .rdata | x87 constant (unnamed, FPU operand in mapped code) | 7 | 48 |
-| .rdata | named, extent unknown | 4 | 32 |
+| .rdata | **mapped** (sized map rows) | | 614,053 |
+| .rdata | alignment padding (match.py rule) | 11,817 | 23,422 |
+| .rdata | zero fill (unreferenced) | 863 | 4,285 |
+| .rdata | string (unnamed, referenced) | 253 | 2,884 |
+| .rdata | unknown data, referenced | 62 | 1,072 |
+| .rdata | unknown data, unreferenced | 136 | 696 |
+| .rdata | zero fill after an unnamed string, to 4-byte alignment | 176 | 334 |
+| .rdata | string bytes (unnamed, unreferenced) | 2 | 20 |
 | .rdata | **section total** | | 646,766 |
-| .data (file-backed) | **mapped** (sized map rows) | | 385,699 |
-| .data (file-backed) | unknown data, unreferenced | 317 | 24,080 |
-| .data (file-backed) | unknown data, referenced | 115 | 3,568 |
-| .data (file-backed) | named, extent unknown | 11 | 1,676 |
-| .data (file-backed) | zero fill (unreferenced) | 54 | 1,617 |
-| .data (file-backed) | alignment padding (match.py rule) | 413 | 816 |
-| .data (file-backed) | string bytes (unnamed, unreferenced) | 64 | 234 |
-| .data (file-backed) | x87 constant (unnamed, FPU operand in mapped code) | 13 | 52 |
-| .data (file-backed) | zero fill after an unnamed string, to 4-byte alignment | 20 | 38 |
-| .data (file-backed) | string (unnamed, referenced) | 4 | 12 |
+| .data (file-backed) | **mapped** (sized map rows) | | 412,481 |
+| .data (file-backed) | zero fill (unreferenced) | 61 | 1,649 |
+| .data (file-backed) | unknown data, unreferenced | 33 | 1,527 |
+| .data (file-backed) | unknown data, referenced | 19 | 1,140 |
+| .data (file-backed) | alignment padding (match.py rule) | 429 | 847 |
+| .data (file-backed) | string bytes (unnamed, unreferenced) | 34 | 140 |
+| .data (file-backed) | string (unnamed, referenced) | 1 | 5 |
+| .data (file-backed) | zero fill after an unnamed string, to 4-byte alignment | 1 | 3 |
 | .data (file-backed) | **section total** | | 417,792 |
-| .data (zero-fill) | **mapped** (sized map rows) | | 34,154,793 |
-| .data (zero-fill) | zero-fill/BSS, referenced | 99 | 787,763 |
-| .data (zero-fill) | zero-fill/BSS, unreferenced | 1,061 | 7,336 |
+| .data (zero-fill) | **mapped** (sized map rows) | | 34,946,453 |
 | .data (zero-fill) | named library data (archive member) | 21 | 4,480 |
-| .data (zero-fill) | named, extent unknown | 9 | 36 |
+| .data (zero-fill) | zero-fill/BSS, unreferenced | 1,045 | 3,016 |
+| .data (zero-fill) | zero-fill/BSS, referenced | 25 | 459 |
 | .data (zero-fill) | **section total** | | 34,954,408 |
 
 Before this change the same tool reported, for `.rdata`: 156,308 mapped,
@@ -253,80 +248,33 @@ their rows reflect the last build.
 | --- | --- | ---: | --- |
 | .text | address-named functions (`extent`, `copy`, `compiler`, `sibling` rows without a real name) | 83,906 | 2,262 functions bounded but not identified: names from reference data or the Android/sibling builds (23 proposals are recorded), then source; 34.7 k of the ledger bytes lie in `nu3d_includes.cpp` and `nu3d_pc_includes.cpp` |
 | .text | undetermined compilands | 8,810 | 343 ledger functions in 73 compilands without a name; each needs a reference build that has the file |
-| .rdata | unnamed strings and their fill | 4,222 | referenced only from unmapped code or tables; literal or `const char[]` cannot be told apart from bytes (`--dry-run literals` lists the code-referenced ones with the literal name) |
-| .rdata | unknown data and zero fill | 10,921 | game tables and runtime data without anchor: typed globals in their owning compilands |
-| .data file-backed | unknown initialized data, zero fill and stray strings | 29,601 | game globals not yet declared; see the worklist |
-| .data file-backed | named rows without extent | 1,676 | vorbis tables (`_ATH`, `_COS_LOOKUP`, ...) and five `LEGO_AIPATHCNX_*`: `datasizes.py --write` against a full build |
-| .data zero-fill | BSS arrays | 795,099 | 42 referenced ranges hold 777,363 bytes; mostly a handful of large pools (below) |
-| .data zero-fill | named library data / named without extent | 4,516 | runtime BSS whose section has no unique anchor; size them from the member once one name of the section is bound |
+| .rdata | unnamed strings and their fill | 3,238 | referenced only from unmapped code or tables; literal or `const char[]` cannot be told apart from bytes (`--dry-run literals` lists the code-referenced ones with the literal name) |
+| .rdata | unknown data and zero fill | 6,053 | mostly short zero fill that may be padding, and pieces that mapped code reads: typed globals in their owning compilands |
+| .data file-backed | unknown initialized data, zero fill and stray strings | 4,464 | pieces that mapped code reads, and unreferenced tables that point to unmapped data or code |
+| .data zero-fill | BSS | 3,475 | short gaps, most of them alignment between globals |
+| .data zero-fill | named library data | 4,480 | runtime BSS whose section has no unique anchor; size them from the member once one name of the section is bound |
+
+### Unreferenced data: `src/unreferenced_data.c`
+
+Ranges that no mapped function reads (no decoded operand of mapped code points
+into them) and no mapped table points into have nothing that tells their type,
+name or owning unit. `src/unreferenced_data.c` defines each of them once under
+its original address (`dat_XXXXXXXX`) with the original bytes: 885 ranges, about
+527 KB, almost all of it zero-fill pools in the renderer's part of `.data`.
+Zero-fill ranges shorter than 16 bytes stay out (they are probably padding). A
+pointer to a string literal is its own `const char *` variable, so the literal
+is shared with the code that owns it; tables that point to anything else stay
+unmapped. The byte-pattern "referenced" class above also counts float and
+integer constants that happen to look like addresses, so ranges were selected
+by decoded references instead. Move a range to its real unit, with its name and
+type, once a function that uses it is recovered.
+
+DwaWeightPool is the one large range that did have a reader: its real size is
+`0xef00` blocks (NuRndrDwaInit's counter), which closes the 268 KB after it.
 
 ### Worklist for "data into owning compilands"
 
-The largest unmapped zero-fill and data ranges, with the compilands whose
-mapped code references them (candidate references, by count) and the
-preceding map row:
-
-| Address | Bytes | Class | Referencing compilands (mapped code) | Preceding map row |
-| --- | ---: | --- | --- | --- |
-| `0x027a84a0` | 267,800 | zero-fill/BSS, referenced | src/legogame/move.c (69), (runtime/SDK) (42) | `_DwaWeightPool` |
-| `0x0280d8c0` | 163,840 | zero-fill/BSS, referenced | src/legogame/move.c (64), src/legogame/creature.c (30) | `_PcGeometryInverseViewProjectionMatrix` |
-| `0x027e9eb8` | 132,096 | zero-fill/BSS, referenced | src/gameapi/rtl.c (38), (runtime/SDK) (36) | `_DwaBlockTable` |
-| `0x028368d0` | 75,776 | zero-fill/BSS, referenced | (runtime/SDK) (17), src/legogame/move.c (13) | `_NuLgtLaserData` |
-| `0x0284931c` | 47,176 | zero-fill/BSS, referenced | src/gameapi/gameliball.cpp (9), (runtime/SDK) (8) | `_NuCameraProjectionGlobalScaleX` |
-| `0x00987530` | 43,152 | zero-fill/BSS, referenced | src/gameapi/gameliball.cpp (71), (runtime/SDK) (66) | `_NuRndr_DebrisPlane` |
-| `0x009821c0` | 17,088 | zero-fill/BSS, referenced | (runtime/SDK) (29), src/editor/edlevelall.cpp (27) | `_RendererClearRecords` |
-| `0x0097fa58` | 8,720 | zero-fill/BSS, referenced | (runtime/SDK) (14), src/legoapi/lighting.c (6) | `_PCDeviceSamplerInvalidation` |
-| `0x0280a581` | 7,967 | zero-fill/BSS, referenced | src/legogame/move.c (43), src/legogame/game_obj.c (19) | `_NuPortalVisibilityBits` |
-| `0x029231d8` | 6,400 | zero-fill/BSS, unreferenced | - | `_TerrWallNorm` |
-| `0x0097e290` | 5,892 | zero-fill/BSS, referenced | src/gamelib/net/?0x6133e0 (1), src/legogame/game.c (1) | `_PcGeometryViewProjectionMatrix` |
-| `0x00856064` | 2,052 | zero-fill/BSS, referenced | (runtime/SDK) (2), src/nu2api/nu3d_includes.cpp (2) | `_PcControlText` |
-| `0x007e815c` | 1,932 | unknown data, unreferenced | src/gameapi/aisysall.cpp (4), src/legoapi/gizspinner.c (2) | `?PcMouseDataFormat@@3UPC_DI_DATA_FORMAT_PC@@B` |
-| `0x0097bb58` | 1,652 | zero-fill/BSS, referenced | src/gameapi/gameliball.cpp (1), (runtime/SDK) (1) | `_nurndr_tritot_this_frame` |
-| `0x00973160` | 1,440 | zero-fill/BSS, referenced | - | `_zy` |
-| `0x02974d51` | 1,031 | zero-fill/BSS, unreferenced | - | `_PcCapsConfigured` |
-| `0x0280d400` | 1,024 | zero-fill/BSS, unreferenced | - | `_NuRndrFxColour` |
-| `0x029896a4` | 764 | zero-fill/BSS, referenced | src/gameapi/gameliball.cpp (1) | `_PcExecutableFilename` |
-| `0x02920b10` | 640 | zero-fill/BSS, unreferenced | - | `_edptl_torus_menu` |
-| `0x0280c4e0` | 640 | zero-fill/BSS, referenced | src/legogame/levels.c (1) | `_clip_test_mtx` |
-| `0x02989358` | 520 | zero-fill/BSS, unreferenced | - | `_saveload_slotcode` |
-| `0x028358c8` | 520 | zero-fill/BSS, unreferenced | - | `_NuLgtArcLaserCnt` |
-| `0x0081f4a8` | 520 | named, extent unknown | (runtime/SDK) (7), src/legogame/game.c (1) | `_floor0_exportbundle` |
-| `0x029753c0` | 512 | zero-fill/BSS, unreferenced | - | `_nu_keyboard_pages` |
-
-Unmapped code and data per original compiland (top rows; the full table is
-`python3 tools/unmapped.py --worklist`):
-
-| Compiland | Unmapped code bytes (chunks) | Unmapped data bytes (ranges) | Unmapped zero-fill bytes (ranges) |
-| --- | ---: | ---: | ---: |
-| src/legogame/move.c | 406 (15) | 56 (4) | 439,735 (4) |
-| src/gameapi/rtl.c | 337 (20) | 0 (0) | 132,096 (1) |
-| (code outside config/units.csv: runtime and SDK) | 5,849 (283) | 6,603 (83) | 103,852 (7) |
-| src/gameapi/gameliball.cpp | 5,161 (83) | 324 (5) | 92,752 (6) |
-| (no mapped-code reference) | 0 (0) | 26,699 (1029) | 19,180 (1120) |
-| src/nu2api/nu3d_includes.cpp | 21,224 (413) | 408 (7) | 36 (6) |
-| src/nu2api/nu3d_pc_includes.cpp | 13,480 (300) | 4 (1) | 4 (1) |
-| src/gamelib/net/?0x6133e0 | 490 (4) | 0 (0) | 5,892 (1) |
-| src/nu2api/PCInput.cpp | 4,896 (107) | 0 (0) | 0 (0) |
-| src/editor/edlevelall.cpp | 3,480 (152) | 472 (1) | 0 (0) |
-| src/gameapi/aisysall.cpp | 1,376 (10) | 1,940 (2) | 0 (0) |
-| src/gameapi/edtoolsall.cpp | 2,636 (54) | 4 (1) | 37 (2) |
-| src/gameapi/gamemenuall.cpp | 2,513 (65) | 0 (0) | 0 (0) |
-| src/nu2api/nuwin32/d3dApiCalls.cpp | 2,215 (29) | 0 (0) | 0 (0) |
-| src/nu2api/nucore_includes.cpp | 1,746 (59) | 135 (3) | 0 (0) |
-| src/nu2api/nuwin32/pcapi.cpp | 1,498 (28) | 0 (0) | 0 (0) |
-| src/nu2api/nusound3/pc/nusound.cpp | 1,482 (71) | 0 (0) | 0 (0) |
-| src/legogame/chris.c | 1,326 (42) | 108 (1) | 0 (0) |
-| src/legogame/?0x4200c0 | 1,109 (16) | 0 (0) | 0 (0) |
-| src/nu2api/?0x7493e0 | 755 (23) | 14 (1) | 0 (0) |
-| src/nu2api/CRC16.cpp | 743 (25) | 0 (0) | 0 (0) |
-| src/legogame/episodeI.c | 591 (15) | 104 (3) | 0 (0) |
-| src/nu2api/socksysall.cpp | 353 (9) | 268 (2) | 56 (1) |
-| src/legogame/levels.c | 33 (3) | 0 (0) | 640 (1) |
-| src/nu2api/nurain.c | 639 (5) | 0 (0) | 0 (0) |
-| src/nu2api/nuwin32/d3dCore.cpp | 530 (30) | 108 (1) | 0 (0) |
-| src/nu2api/ShaderObjectKey.cpp | 608 (38) | 0 (0) | 0 (0) |
-| src/nu2api/numath_includes.cpp | 545 (16) | 16 (1) | 4 (1) |
-| src/nu2api/?0x6dff30 | 42 (4) | 0 (0) | 512 (1) |
-| src/nu2api/nuwin32/Stubs.cpp | 537 (57) | 0 (0) | 0 (0) |
-| src/legoapi/gameantinode.c | 527 (4) | 0 (0) | 0 (0) |
-| src/gameapi/apiobject.c | 493 (11) | 8 (1) | 0 (0) |
+`python3 tools/unmapped.py --worklist` lists the unmapped code and data bytes
+per original compiland, with the compilands whose mapped code references each
+range; `--list "unknown data, referenced"` and `--list "zero-fill/BSS, referenced"`
+give the ranges themselves.

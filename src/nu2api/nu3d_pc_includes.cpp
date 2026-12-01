@@ -4722,7 +4722,7 @@ extern "C" {
     void fun_005fe590(void) {
     }
 
-    DWA_WEIGHT_BLOCK DwaWeightPool[60669] = {0};
+    DWA_WEIGHT_BLOCK DwaWeightPool[0xef00] = {0};
 
     DWA_WEIGHT_BLOCK *NuRndrCreateBlendShapeDeformerWeightsArray(i32 count) {
         i32 clear_bytes = count * 4 + 0x204;
