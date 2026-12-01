@@ -240,7 +240,7 @@ static void GizmoPickups_DrawList(WORLDINFO *world, GIZMOPICKUP *pickup, i32 cou
         }
         if (VehicleArea == 0 && (f64)pickup->floor != GameObjectNearFloorNoFloorHeight && distance_squared < shadow_distance_squared) {
             shadow_position.x = pickup->position.x;
-            shadow_position.y = (f32)((f64)pickup->floor + (f64)0.005f);
+            shadow_position.y = pickup->floor + 0.005f;
             shadow_position.z = pickup->position.z;
             factor = (f32)(1.0 - (f64)distance_squared / shadow_distance_squared);
             opacity = (i32)((f64)factor * world->current_level->blob_shadow_alpha);
@@ -938,7 +938,7 @@ void UpdateCoinPacket(PLAYER_COIN_PACKET *packet, i32 active, i32 player_index) 
         return;
     }
     if (active != 0) {
-        packet->scale = SeekLinearF(packet->scale, 1.0f, (f32)((f64)FRAMETIME * 3.0));
+        packet->scale = SeekLinearF(packet->scale, 1.0f, FRAMETIME * 3.0);
         if ((DoubleScore & (1 << player_index)) != 0) {
             if (packet->multiplier_time > 0.0f) {
                 packet->multiplier_time -= FRAMETIME;

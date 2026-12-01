@@ -1949,14 +1949,14 @@ extern "C" f32 Condition_MaulShouldRunAway(AISYS *system, AISCRIPTPROCESS *proce
     i32 i;
     if (packet->owner != NULL) {
         delta.x = (f32)((f64)packet->owner->collision_position.x - 5.5);
-        delta.z = (f32)((f64)packet->owner->collision_position.z - (f64)3.65f);
+        delta.z = packet->owner->collision_position.z - 3.65f;
         owner_angle = NuAtan2D(delta.x, delta.z);
         for (i = 0; i < 2; i++) {
             player = Player[i];
             if (player != NULL && (player->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 &&
                 (player->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0) {
                 delta.x = (f32)((f64)player->collision_position.x - 5.5);
-                delta.z = (f32)((f64)player->collision_position.z - (f64)3.65f);
+                delta.z = player->collision_position.z - 3.65f;
                 if ((f64)delta.x * delta.x + (f64)delta.z * delta.z < 25.0) {
                     angle = NuAtan2D(delta.x, delta.z);
                     if (NuAngSub(angle, owner_angle) < 0xe38) {
@@ -4191,9 +4191,9 @@ i32 Action_SnapToSockPosition(AISYS *system, AISCRIPTPROCESS *processor, AIPACKE
         }
         MoveSockPosition(WORLD->sock_sys, &sock_position, distance, &sock_position);
         weighted_term = (1.0 - (f64)NuRandFloat()) * ActionSnapWeightedRandomZero;
-        base_dx = (f32)((f64)NuRandFloat() * ActionSnapWeightedRandomZero + weighted_term);
+        base_dx = NuRandFloat() * ActionSnapWeightedRandomZero + weighted_term;
         weighted_term = (1.0 - (f64)NuRandFloat()) * ActionSnapWeightedRandomZero;
-        base_dy = (f32)((f64)NuRandFloat() * ActionSnapWeightedRandomZero + weighted_term);
+        base_dy = NuRandFloat() * ActionSnapWeightedRandomZero + weighted_term;
         heading = sock_position.heading;
         random_angle = NuRand(NULL) % 65536;
         spread = 0;
@@ -4210,8 +4210,8 @@ i32 Action_SnapToSockPosition(AISYS *system, AISCRIPTPROCESS *processor, AIPACKE
                     ring_offset.y = 0.0f;
                     ring_offset.z = 0.0f;
                     NuVecRotateZ(&ring_offset, &ring_offset, NuAngAdd(random_angle, spread / 3));
-                    dx = (f32)((f64)ring_offset.x + (f64)base_dx);
-                    dy = (f32)((f64)ring_offset.y + (f64)base_dy);
+                    dx = ring_offset.x + base_dx;
+                    dy = ring_offset.y + base_dy;
                 }
                 if (dx != 0.0f || dy != 0.0f) {
                     offset.x = dx;
@@ -11109,12 +11109,11 @@ i32 Action_CircleLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packe
                     value += NuStrLen("goalrange") + 1;
                     packet->movement_instruction_parameter = AIParamToFloatEx(packet, processor, value);
                 } else if (NuStrICmp(params[index], "reverse") == 0) {
-                    packet->flags = (packet->flags & ~AIPACKET_CIRCLE_CLOCKWISE) |
-                                    (~packet->flags & AIPACKET_CIRCLE_CLOCKWISE); // MATCH-EXCEPTION: toggles a one-bit bitfield
+                    packet->circle_clockwise = !packet->circle_clockwise;
                 } else if (NuStrICmp(params[index], "anticlockwise") == 0) {
-                    packet->flags &= ~AIPACKET_CIRCLE_CLOCKWISE;
+                    packet->circle_clockwise = 0;
                 } else if (NuStrICmp(params[index], "clockwise") == 0) {
-                    packet->flags |= AIPACKET_CIRCLE_CLOCKWISE;
+                    packet->circle_clockwise = 1;
                 } else {
                     packet->movement_instruction_parameter = AIParamToFloatEx(packet, processor, params[index]);
                 }
@@ -11400,7 +11399,7 @@ i32 Action_RaceOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pac
         NuVecRotateY(&actor_offset, &actor_offset, -actor->sock_position.heading);
         destination.z = 0.0f;
         destination.y = 0.0f;
-        destination.x = (f32)((f64)actor_offset.x * 0.5 + (f64)opponent_offset.x * 0.5);
+        destination.x = actor_offset.x * 0.5 + opponent_offset.x * 0.5;
         NuVecAdd(&destination, &destination, &projected_position.midpoint);
     } else {
         actor->movement_speed_scale = 1.0f;

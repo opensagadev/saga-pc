@@ -546,7 +546,7 @@ i32 APIObjectCollision(APIOBJECT *first_input, APIOBJECT *second_input) {
             value = MAXFORCEAPART;
         }
         force = 3.0f;
-        value = (f32)((f64)value * (3.0 / (f64)2.1f));
+        value = value * (3.0 / 2.1f);
         NuVecScale(&normal, &normal, value);
         if (first->flags_1fc_bit_1 != 0 && second->flags_1fc_bit_1 == 0) {
             NuVecAdd(&second->velocity, &average, &normal);
@@ -725,7 +725,7 @@ i32 APIObjectCollision2D(APIOBJECT *first_input, APIOBJECT *second_input) {
             value = MAXFORCEAPART;
         }
         force = 3.0f;
-        value = (f32)((f64)value * (3.0 / (f64)2.1f));
+        value = value * (3.0 / 2.1f);
         normal.x *= value;
         normal.z *= value;
         if (first->flags_1fc_bit_1 != 0 && second->flags_1fc_bit_1 == 0) {
@@ -822,7 +822,7 @@ i32 ParticlesPerFrame(f32 rate, f32 frame_time) {
 }
 
 i32 ParticlesPerSecond(f32 rate, f32 frame_time) {
-    f32 particles_per_frame = (f32)((f64)rate / 60.0);
+    f32 particles_per_frame = rate / 60.0;
     i32 scaled_count = (i32)((f64)particles_per_frame * 65536.0 * ((f64)frame_time * 60.0));
     i32 count = 0;
     if (scaled_count >= 0x10000) {
@@ -1754,7 +1754,7 @@ void SetAnimTimeRandom(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *packet) {
     }
     if (model->action_animations[packet->requested_animation] != NULL) {
         duration = (f64)NuAnimEndFrame(model->action_animations[packet->requested_animation]) - 1.0;
-        packet->current_time = (f32)((f64)NuRandFloat() * duration + 1.0);
+        packet->current_time = NuRandFloat() * duration + 1.0;
     }
 }
 

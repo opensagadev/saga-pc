@@ -329,6 +329,6 @@ extern "C" void Credits_UpdateMenu(MENU *menu) {
         } else if ((menu->buttons_pressed & GAMEPAD_SKIP) != 0 || CreditsTime >= Credits_Duration) {
             CreditsFinishedTime = 0.001f;
         }
-        legoSetMusicVolume((f32)((f64)CreditsAlpha * volume));
+        legoSetMusicVolume(CreditsAlpha * volume);
     }
 }

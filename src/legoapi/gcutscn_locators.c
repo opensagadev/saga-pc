@@ -322,8 +322,8 @@ static void CutSceneLocatorLookAtUpdate(CUT_LOAD_LOCATOR_INSTANCE *instance, CUT
             NuVec4MtxRotateVU0(&local_direction, &direction, &inverse);
             NuVecNorm(&local_direction.xyz, &local_direction.xyz);
             if ((f64)local_direction.z > 0.10000000149011612) {
-                x = (f32)((f64)local_direction.x * 0.5);
-                y = (f32)((f64)local_direction.y * 0.5);
+                x = local_direction.x * 0.5;
+                y = local_direction.y * 0.5;
             }
         }
         eye_material = hierarchy->materials[state->secondary_material - 1];
@@ -355,12 +355,12 @@ static void CutSceneLocatorLookAtUpdate(CUT_LOAD_LOCATOR_INSTANCE *instance, CUT
         return;
     }
     if (second != 0) {
-        state->blend = (f32)((f64)owner->elapsed * 30.0 + state->blend);
+        state->blend = owner->elapsed * 30.0 + state->blend;
         if (state->blend > 3.0f) {
             state->blend = 3.0f;
         }
     } else {
-        state->blend = (f32)((f64)state->blend - (f64)owner->elapsed * 10.0);
+        state->blend = state->blend - owner->elapsed * 10.0;
         if (state->blend < 0.0f) {
             state->blend = 0.0f;
         }

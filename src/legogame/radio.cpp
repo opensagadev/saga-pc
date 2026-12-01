@@ -56,7 +56,7 @@ extern "C" void UpdateRadios(void) {
         i32 angle = (i32)((f64)phase * 65536.0);
         if (radio->blowup != NULL) {
             GizmoBlowupUpdateMatrix(radio->blowup);
-            scale.x = (f32)((f64)NuTrigTable[(angle >> 1) & 0x7fff] * (f64)RadioScaleFactor + 1.0);
+            scale.x = NuTrigTable[(angle >> 1) & 0x7fff] * RadioScaleFactor + 1.0;
             scale.y = scale.z = scale.x;
             NuMtxPreScale(&radio->blowup->transform, &scale);
             radio->blowup->status_flags |= 0x10000;

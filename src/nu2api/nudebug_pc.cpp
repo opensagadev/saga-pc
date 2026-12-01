@@ -151,7 +151,7 @@ struct PC_NATIVE_DEBUG_POSITION {
     f32 w;
 };
 
-static __forceinline void DebugPoint(PC_NATIVE_DEBUG_VERTEX *vertex, f32 x, f32 y) {
+static void DebugPoint(PC_NATIVE_DEBUG_VERTEX *vertex, f32 x, f32 y) {
     PC_NATIVE_DEBUG_POSITION position;
     position.x = x;
     position.y = y;

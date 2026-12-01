@@ -187,7 +187,7 @@ extern "C" void Signals_Update(WORLDINFO *world, void *unused, f32 unused_time) 
     i32 index;
     for (index = 0; index < world->signal_count; ++index, ++signal) {
         f32 target_scale;
-        signal->radius = (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) * (f64)0.1f + (f64)0.8f);
+        signal->radius = (f64)qrand() * (1.0f / 65535.0f) * 0.1f + 0.8f;
         if (signal->visible && signal->active) {
             if (signal->in_use) {
                 i32 player_index;
@@ -204,8 +204,8 @@ extern "C" void Signals_Update(WORLDINFO *world, void *unused, f32 unused_time) 
                         NuVecSub(&offset, &player->collision_position, &signal->position);
                         along_normal = NuVecDot(&offset, &signal->normal);
                         distance = NuVecMag(&offset);
-                        radius = (f32)((f64)player->bounds_radius + (f64)0.3f);
-                        lateral_squared = (f32)((f64)distance * distance - (f64)along_normal * along_normal);
+                        radius = player->bounds_radius + 0.3f;
+                        lateral_squared = distance * distance - along_normal * along_normal;
                         if ((f64)lateral_squared < (f64)radius * radius) {
                             break;
                         }
@@ -289,7 +289,7 @@ extern "C" void Signals_Draw(WORLDINFO *world, void *unused, f32 unused_time) {
                 NuVecSub(&offset, &GameCam->position, &signal->position);
                 along_normal = NuVecDot(&offset, &signal->normal);
                 distance = NuVecMag(&offset);
-                lateral_squared = (f32)((f64)distance * distance - (f64)along_normal * along_normal);
+                lateral_squared = distance * distance - along_normal * along_normal;
                 if (lateral_squared < 2.25f) {
                     f32 fade;
                     if (lateral_squared <= 0.5625f) {
@@ -440,7 +440,7 @@ void Signal_MoveCode(WORLDINFO *world, GAMEOBJECT *object) {
             }
         }
         exchange = 0;
-        elapsed = (f32)((f64)object->player.context_timer + (f64)FRAMETIME);
+        elapsed = object->player.context_timer + FRAMETIME;
         object->player.context_timer = elapsed;
         if (elapsed >= object->player.context_duration) {
             object->player.character_context = CHARACTER_CONTEXT_NONE;
@@ -485,7 +485,7 @@ void Signal_MoveCode(WORLDINFO *world, GAMEOBJECT *object) {
             NewRumble(object->player.pad->bound_pad, 0.6f, 0);
         }
         if ((object->player.context_variant_flags & APIOBJECT_CONTEXT_EVENT_DONE) == 0) {
-            NewRumble(object->player.pad->bound_pad, (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) * (f64)0.4f), 0);
+            NewRumble(object->player.pad->bound_pad, (f64)qrand() * (1.0f / 65535.0f) * 0.4f, 0);
         }
         return;
     }

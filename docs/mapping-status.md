@@ -23,6 +23,8 @@ python3 tools/unmapped.py --write KIND    # add the provable rows of one kind (s
 | --- | --- | --- |
 | fuzzy code match | objdiff's fuzzy match of each original function, weighted by its original size; unported and unidentified code count as 0 (the same definition as the Android decompilation's whole-binary objdiff fuzzy match) | all original code: `.text` without alignment padding and without the data stored in it |
 | exact code match | byte-identical functions after relocation, plus the alignment padding that follows an exact function | original `.text` |
+| functions (under exact) | byte-identical functions (`matched_functions`) | all mapped functions (`mapped_functions`); counts functions, not bytes, so a large function with one differing instruction costs as much as a small one |
+| instructions (under exact) | objdiff's fuzzy match of each compiled function, weighted by its size (`objdiff_fuzzy_percent`); about the share of instructions that line up | the original code of the functions we compile (`objdiff_total_code`) |
 | mapped code | union of sized map rows in `.text`, plus proven alignment padding between known extents (the padding is about 3.3 % of the section; the README row says so) | original `.text` (VirtualSize) |
 | mapped file-backed data | union of sized map rows and typed data members in the raw-data part of `.rdata` and `.data`, plus proven zero padding between known extents | file-backed `.rdata` + `.data` |
 | mapped zero-fill/BSS | the same union in the zero-filled tail of `.data` | VirtualSize minus raw size of `.data` |

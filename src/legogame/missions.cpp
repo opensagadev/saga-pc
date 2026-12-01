@@ -129,7 +129,7 @@ void MenuDrawMissions(MENU *menu) {
     if (Game.mission_save.completed[MissionMenuSelection] != 0) {
         opacity = alpha * MissionsAlpha;
         if (opacity > 0.0f) {
-            Hub_DrawImportantBrick(211, MissionBestBrickX, (f32)((f64)HubEpisodeTitleY + (f64)0.1f), opacity, -1, -1);
+            Hub_DrawImportantBrick(211, MissionBestBrickX, HubEpisodeTitleY + 0.1f, opacity, -1, -1);
             Text_MakeTime(Game.mission_save.best_times[MissionMenuSelection], 0, 1, 1, time);
             NuSPrintf(text, "~0(~2%s~0)", time);
             Text3DEx(text, MissionBestTimeX, MissionBestTimeY, 1.0f, MissionBestTimeScale, MissionBestTimeScale, MissionBestTimeScale, 0, 0,

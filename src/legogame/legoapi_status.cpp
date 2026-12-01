@@ -1119,7 +1119,7 @@ void AddStatusMiniKitParts(void) {
                 NewStatusRumbleBuzz(-1, 0.0f, 0.0f, 1);
                 AddGameDebris(WORLD->game_debris_sys, 0x38, &position);
             }
-            delay = (f32)((f64)delay + (f64)0.1f);
+            delay = delay + 0.1f;
         }
     }
     SetPanelLights(1.0f);

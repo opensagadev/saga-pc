@@ -1810,7 +1810,7 @@ f32 Condition_YawToOpponent(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *p
         difference.z = packet->opponent->position.z - packet->owner->position.z;
         /* difference.y is left unwritten before this in-place rotation. */
         NuVecRotateY(&difference, &difference, -packet->owner->movement_angle);
-        return (f32)((f64)NuAtan2D(difference.x, difference.z) * (360.0 / 65536.0));
+        return (f64)NuAtan2D(difference.x, difference.z) * (360.0 / 65536.0);
     }
     return -180.0f;
 }
@@ -2098,16 +2098,16 @@ i32 Action_SetCircleDirection(AISYS *system, AISCRIPTPROCESS *processor, AIPACKE
     }
     for (i = 0; i < param_count; i++) {
         if (NuStrICmp(params[i], "Clockwise") == 0) {
-            packet->flags |= AIPACKET_CIRCLE_CLOCKWISE;
+            packet->circle_clockwise = 1;
         } else if (NuStrICmp(params[i], "AntiClockwise") == 0) {
-            packet->flags &= ~AIPACKET_CIRCLE_CLOCKWISE;
+            packet->circle_clockwise = 0;
         } else if (NuStrICmp(params[i], "Reverse") == 0) {
-            packet->flags ^= AIPACKET_CIRCLE_CLOCKWISE;
+            packet->circle_clockwise = !packet->circle_clockwise;
         } else if (NuStrICmp(params[i], "Random") == 0) {
             if (NuRandFloat() > 0.5f) {
-                packet->flags |= AIPACKET_CIRCLE_CLOCKWISE;
+                packet->circle_clockwise = 1;
             } else {
-                packet->flags &= ~AIPACKET_CIRCLE_CLOCKWISE;
+                packet->circle_clockwise = 0;
             }
         }
     }
@@ -6024,7 +6024,7 @@ void AICircle(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32 checks) {
     difference.z = radius;
     NuVecRotateY(&difference, &difference, angle);
     NuVecAdd(&circle_position, &packet->fallback_destination, &difference);
-    if ((packet->flags & AIPACKET_CIRCLE_CLOCKWISE) != 0) {
+    if (packet->circle_clockwise) {
         angle = NuAngSub(angle, 0x4000);
     } else {
         angle = NuAngAdd(angle, 0x4000);
@@ -14902,13 +14902,13 @@ i32 Action_Circle(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char
             }
 
             if (NuStrICmp(params[i], "ANTICLOCKWISE") == 0) {
-                packet->flags &= ~AIPACKET_CIRCLE_CLOCKWISE;
+                packet->circle_clockwise = 0;
             } else if (NuStrICmp(params[i], "CLOCKWISE") == 0) {
-                packet->flags |= AIPACKET_CIRCLE_CLOCKWISE;
+                packet->circle_clockwise = 1;
             } else if (NuStrICmp(params[i], "REVERSE") == 0) {
                 // MATCH-EXCEPTION: the original flips the clockwise bit as a 1-bit field (x ^ ((~x ^ x) & 0x200));
                 // flags has no bitfield view, so the flip is a masked merge.
-                packet->flags = (packet->flags & ~AIPACKET_CIRCLE_CLOCKWISE) | (~packet->flags & AIPACKET_CIRCLE_CLOCKWISE);
+                packet->circle_clockwise = !packet->circle_clockwise;
             } else if (NuStrICmp(params[i], "facing") == 0) {
                 processor->action_data_1 |= AICIRCLE_FACING;
             } else if (NuStrICmp(params[i], "currentdist") == 0) {
@@ -14978,13 +14978,13 @@ i32 Action_CirclePlayer(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet
                 continue;
             }
             if (NuStrICmp(params[i], "ANTICLOCKWISE") == 0) {
-                packet->flags &= ~AIPACKET_CIRCLE_CLOCKWISE;
+                packet->circle_clockwise = 0;
             } else if (NuStrICmp(params[i], "CLOCKWISE") == 0) {
-                packet->flags |= AIPACKET_CIRCLE_CLOCKWISE;
+                packet->circle_clockwise = 1;
             } else if (NuStrICmp(params[i], "REVERSE") == 0) {
                 // MATCH-EXCEPTION: the original flips the clockwise bit as a 1-bit field (x ^ ((~x ^ x) & 0x200));
                 // flags has no bitfield view, so the flip is a masked merge.
-                packet->flags = (packet->flags & ~AIPACKET_CIRCLE_CLOCKWISE) | (~packet->flags & AIPACKET_CIRCLE_CLOCKWISE);
+                packet->circle_clockwise = !packet->circle_clockwise;
             } else if (NuStrICmp(params[i], "facing") == 0) {
                 processor->action_data_1 |= AICIRCLE_FACING;
             } else if (NuStrICmp(params[i], "can_go_off_path") == 0) {
@@ -15027,18 +15027,18 @@ i32 Action_CircleOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *p
                 continue;
             }
             if (NuStrICmp(params[i], "ANTICLOCKWISE") == 0) {
-                packet->flags &= ~AIPACKET_CIRCLE_CLOCKWISE;
+                packet->circle_clockwise = 0;
             } else if (NuStrICmp(params[i], "CLOCKWISE") == 0) {
-                packet->flags |= AIPACKET_CIRCLE_CLOCKWISE;
+                packet->circle_clockwise = 1;
             } else if (NuStrICmp(params[i], "REVERSE") == 0) {
                 // MATCH-EXCEPTION: the original flips the clockwise bit as a 1-bit field (x ^ ((~x ^ x) & 0x200));
                 // flags has no bitfield view, so the flip is a masked merge.
-                packet->flags = (packet->flags & ~AIPACKET_CIRCLE_CLOCKWISE) | (~packet->flags & AIPACKET_CIRCLE_CLOCKWISE);
+                packet->circle_clockwise = !packet->circle_clockwise;
             } else if (NuStrICmp(params[i], "RANDOM") == 0) {
                 if (NuRandFloat() < 0.5f) {
-                    packet->flags &= ~AIPACKET_CIRCLE_CLOCKWISE;
+                    packet->circle_clockwise = 0;
                 } else {
-                    packet->flags |= AIPACKET_CIRCLE_CLOCKWISE;
+                    packet->circle_clockwise = 1;
                 }
             } else if (NuStrICmp(params[i], "facing") == 0) {
                 processor->action_data_1 |= AICIRCLE_FACING;

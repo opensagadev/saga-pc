@@ -811,7 +811,7 @@ extern "C" {
                 difference.y = current.y - previous.y;
                 difference.z = current.z - previous.z;
                 squared = ChrisVuVecLengthSq(difference);
-                distance = (f32)((f64)NuFsqrt(squared) + distance);
+                distance = NuFsqrt(squared) + distance;
             } while (along > 0.0f);
         }
         return distance;
@@ -829,7 +829,7 @@ extern "C" {
         __declspec(align(16)) NUVEC4 difference;
         for (point = 0; point < spline->point_count; ++point) {
             point_value = (f32)point;
-            along = (f32)((f64)point_value / spline->point_count);
+            along = point_value / spline->point_count;
             CalcSplinePoint(spline, &previous, along);
             for (sample = 0; sample < 10; ++sample) {
                 along = (f32)(((f64)(sample + 1) / 10.0 + point_value) / spline->point_count);
@@ -837,8 +837,8 @@ extern "C" {
                 difference.x = current.x - previous.x;
                 difference.y = current.y - previous.y;
                 difference.z = current.z - previous.z;
-                squared = (f32)((f64)difference.x * difference.x + (f64)difference.y * difference.y + (f64)difference.z * difference.z);
-                distance = (f32)((f64)NuFsqrt(squared) + distance);
+                squared = difference.x * difference.x + difference.y * difference.y + difference.z * difference.z;
+                distance = NuFsqrt(squared) + distance;
                 previous = current;
             }
             spline->cumulative_distances[point] = distance;
@@ -1719,8 +1719,7 @@ extern "C" {
         space->origin_end.x = space->direction.x + space->origin_start.x;
         space->origin_end.y = space->origin_start.y + space->direction.y;
         space->origin_end.z = space->origin_start.z + space->direction.z;
-        value = (f32)((f64)space->direction.x * space->direction.x + (f64)space->direction.y * space->direction.y +
-                      (f64)space->direction.z * space->direction.z);
+        value = space->direction.x * space->direction.x + space->direction.y * space->direction.y + space->direction.z * space->direction.z;
         value = NuFsqrt(value);
         space->direction_length = value;
         space->inverse_direction_length = (f32)(1.0 / value);
@@ -1737,7 +1736,7 @@ extern "C" {
         // Computes the door times first and clears them when no door was found.
         value = DogfightDoors[i].timer;
         space->door_time = value;
-        value = (f32)((f64)value * (f64)94.977417f / (f64)59.449684f);
+        value = value * 94.977417f / 59.449684f;
         space->door_countdown = value;
         space->door_elapsed = (f32)(((f64)value - FRAMETIME) * (f64)94.977417f / (f64)59.449684f);
         if (i == -1) {
@@ -1752,7 +1751,7 @@ extern "C" {
         DogfightResetCrosses(space->crosses, 2);
         DogfightResetFighters(space->queued_fighters, 96);
         DogfightResetSplineHistory(space->splines, 256);
-        DogfightResetTimer = (f32)((f64)NuRandFloat() * 10.0 + 3.0);
+        DogfightResetTimer = NuRandFloat() * 10.0 + 3.0;
     }
 
     void SpaceRumbleProcess(void) {
@@ -1828,7 +1827,7 @@ extern "C" {
         if (nearest < 35.0f) {
             f64 amount = 1.0 - (f64)nearest / 35.0;
             f32 strength;
-            GameCam_NewShake(GameCam, (f32)((f64)MulDist * amount + MulAdd), 0.2f, (f32)((f64)SpeedDist * amount + SpeedAdd));
+            GameCam_NewShake(GameCam, MulDist * amount + MulAdd, 0.2f, SpeedDist * amount + SpeedAdd);
             strength = (f32)(amount * 0.5);
             if (strength > 0.35f) {
                 strength = 0.35f;
@@ -1839,7 +1838,7 @@ extern "C" {
         if (DogfightResetTimer < 0.0f) {
             GameCam_Judder(GameCam, 0.2f, 2, NULL);
             NewRumbleAllPlayers(0.3f, 0.0f, 0, 0);
-            DogfightResetTimer = (f32)((f64)NuRandFloat() * 10.0 + 3.0);
+            DogfightResetTimer = NuRandFloat() * 10.0 + 3.0;
         }
     }
 
