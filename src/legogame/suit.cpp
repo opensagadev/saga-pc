@@ -53,7 +53,7 @@ SUIT_INITIALIZER_RECORD *Suit_FindFromLetter(char letter) {
     return NULL;
 }
 
-extern "C" SUIT_INITIALIZER_RECORD *fun_004cc980(SUIT_INITIALIZER_RECORD *suit) {
+extern "C" SUIT_INITIALIZER_RECORD *Suit_GetNext(SUIT_INITIALIZER_RECORD *suit) {
     return &SuitRecordInit[(suit->index + 1) % 10];
 }
 

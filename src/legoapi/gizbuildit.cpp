@@ -192,7 +192,7 @@ extern "C" {
         return NULL;
     }
 
-    i32 fun_0058ecd0(GIZBUILDIT *buildit) {
+    i32 GizBuildIt_AtStart(GIZBUILDIT *buildit) {
         if (buildit != NULL && buildit->built_object_count == 0 && buildit->builders_active == 0) {
             return 1;
         }
@@ -207,7 +207,7 @@ extern "C" {
         return 0;
     }
 
-    void fun_0058ed10(GIZBUILDIT *buildit) {
+    void GizBuildIt_TurnOff(GIZBUILDIT *buildit) {
         if (buildit != NULL) {
             if (buildit->linked_buildit == NULL) {
                 GameAnimSet_SetVisibility(buildit->anim_set, 0);

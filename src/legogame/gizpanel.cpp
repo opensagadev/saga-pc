@@ -647,7 +647,7 @@ char *GizPanel_GetGizmoName(void *input) {
     return NULL;
 }
 
-extern "C" i32 fun_0046eb50(PANEL_MOVEMENT *panel) {
+extern "C" i32 GizPanel_BeingUsed(PANEL_MOVEMENT *panel) {
     return panel->flags & PANEL_IN_USE;
 }
 

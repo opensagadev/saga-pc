@@ -1353,13 +1353,13 @@ mode_selected:
     }
 }
 
-void fun_0040e660(void) {
+void InitCameraTargetMaterial(void) {
 }
 
-void fun_0040e670(void) {
+void DrawCameraTarget(void) {
 }
 
-void fun_0040e680(void) {
+void DrawCameraTarget2(void) {
 }
 
 i32 GoingForwardsAlongNarrowSock(GAMEOBJECT *object) {

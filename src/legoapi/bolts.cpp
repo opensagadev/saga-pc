@@ -1361,7 +1361,7 @@ extern "C" {
         return bolt;
     }
 
-    void fun_0057fc20(BOLT *bolt) {
+    void Bolt_Free(BOLT *bolt) {
         bolt->active = 0;
     }
 }
@@ -1728,7 +1728,7 @@ extern "C" {
         }
     }
 
-    void fun_00580900(WORLDINFO *world) {
+    void BoltTypes_Reset(WORLDINFO *world) {
         memset(world->bolt_types, 0, sizeof(world->bolt_types));
     }
 

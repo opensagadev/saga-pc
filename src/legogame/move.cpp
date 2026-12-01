@@ -1057,21 +1057,21 @@ void CurrentStart(GAMEOBJECT *object, i32 allow_any_level, i32 use_socket_rotati
     object->target_velocity = object->velocity;
 }
 
-extern "C" i32 fun_00499dc0(LEVELDATA *level) {
+extern "C" i32 GunshipInLevel(LEVELDATA *level) {
     if (BONUS_GUNSHIPA_LDATA != NULL && level == BONUS_GUNSHIPA_LDATA) {
         return 1;
     }
     return 0;
 }
 
-extern "C" i32 fun_00499de0(LEVELDATA *level) {
+extern "C" i32 CircleLevel(LEVELDATA *level) {
     if (BONUS_GUNSHIPB_LDATA != NULL && level == BONUS_GUNSHIPB_LDATA) {
         return 1;
     }
     return 0;
 }
 
-extern "C" i32 fun_00499e00(AREA_DATA *area) {
+extern "C" i32 PodLevel(AREA_DATA *area) {
     if (PODRACE_ADATA != NULL && area == PODRACE_ADATA) {
         return 1;
     }

@@ -80,7 +80,7 @@ extern "C" {
         }
     }
 
-    i32 fun_005644f0() {
+    i32 FadeLoop_UsingObj() {
         return FadeLoop_ObjScene != NULL;
     }
 
@@ -663,7 +663,7 @@ extern "C" void DrawPauseScreenWipe(void) {
     NuRndrEndScene();
 }
 
-extern "C" void fun_00565b90() {
+extern "C" void StillMemRestore() {
 }
 
 extern "C" void GrabStillScreen(void) {

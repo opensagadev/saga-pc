@@ -1061,7 +1061,7 @@ void rtlSetShadowFlickerBlendTime(f32 time) {
     }
 }
 
-void fun_00635b00(void) {
+void rtlSwapEndianess32(void) {
 }
 
 static NUVEC burn_editor_position = {0};

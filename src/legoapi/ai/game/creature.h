@@ -73,7 +73,7 @@ extern "C" {
     void InitAICreatures(AISYS *);
     extern i16 id_HENCHMAN;
     extern i16 id_TWOFACE;
-    i32 fun_0041aec0(GAMEOBJECT *object);
+    i32 ObjLookingWithLeftStick(GAMEOBJECT *object);
     void ClearAICreatures(void);
     void PlayerSetCurrentHp(GAMEOBJECT *object, i8 hitpoints);
     i32 DrawGameObjectsProcess(void);

@@ -1081,7 +1081,7 @@ extern "C" void UpdatePacemakerDisplay(WORLDINFO *world) {
     }
 }
 
-void fun_004daa50(WORLDINFO *world) {
+void PodRaceAlwasyUpdate(WORLDINFO *world) {
     UpdatePodRaceLapDisplay(FRAMETIME);
 }
 
@@ -1411,7 +1411,7 @@ i32 Action_Sebulba(AISYS *unused0, AISCRIPTPROCESS *process, AIPACKET *packet, c
 
 extern "C" i32 PodRaceKey[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
 
-extern "C" void fun_004db710(void) {
+extern "C" void PodKeyReset(void) {
     PodRaceKey[0] = -1;
     PodRaceKey[1] = -1;
     PodRaceKey[2] = -1;

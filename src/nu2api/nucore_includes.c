@@ -2227,7 +2227,7 @@ i32 NuDatFileOpenSize(NUFILE file) {
     return info->file_length;
 }
 
-void fun_004f0d30(void) {
+void APIEndianSwap(void) {
 }
 
 i32 NuFileGetLastError(void) {

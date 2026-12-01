@@ -5413,7 +5413,7 @@ extern "C" {
     void edbitsSoundPlay(NUVEC *position, i32 id) {
     }
 
-    i32 fun_0065c150(void) {
+    i32 edbitsGetSoundName(void) {
         return 0;
     }
 
@@ -17737,7 +17737,7 @@ extern "C" {
         }
     }
 
-    void fun_0067cab0(void) {
+    void OffPlat(void) {
     }
 
     i32 PlatImpactInfo(NUVEC *normal, i32 *material0, i32 *material1) {
@@ -18345,7 +18345,7 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
     return reinterpret_cast<i16 *>(result);
 }
 
-extern "C" void fun_0067e980(void) {
+extern "C" void RenderQuads(void) {
 }
 
 extern "C" i16 *NewScanHandel(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_type, i16 *subset) {

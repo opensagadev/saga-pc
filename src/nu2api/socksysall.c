@@ -503,7 +503,7 @@ SOCKROT *SockRailAngles(SOCK *sock, NUGSPLINE *spline, SOCKROT *rotations) {
     return rotations;
 }
 
-void fun_0053e800(void) {
+void SockDataError(void) {
 }
 
 void SockSysPointAlongSpline(NUVEC *result, NUGSPLINE *spline, i32 segment, i32 next_segment, f32 ratio) {
