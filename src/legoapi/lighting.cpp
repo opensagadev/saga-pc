@@ -354,7 +354,7 @@ extern "C" {
         if (object->flags_ef0 & 0x80) {
             object->player.surface_flag8_scale = surface_fade;
         } else {
-            object->player.surface_flag8_scale = SeekLinearF(object->player.surface_flag8_scale, surface_fade, (f32)((f64)FRAMETIME * 3.0));
+            object->player.surface_flag8_scale = SeekLinearF(object->player.surface_flag8_scale, surface_fade, FRAMETIME * 3.0);
         }
         if (object->flags_ef0 & 0x80) {
             object->lighting_state.ambient = object->lighting_packet.ambient;

@@ -157,7 +157,7 @@ void CharShadows_Draw(void) {
             if ((f64)slot->position.y != 2000000.0 && slot->opacity > 0.0f &&
                 (f64)slot->position.y <= (f64)object->player.locator_matrices[locator].m31 + (f64)0.025f) {
                 position.x = slot->position.x;
-                position.y = (f32)((f64)slot->position.y + (f64)0.005f);
+                position.y = slot->position.y + 0.005f;
                 position.z = slot->position.z;
                 NuRndrAddShadow(&position, radius, (i32)(slot->opacity * alpha), slot->x_rotation, 0, slot->z_rotation);
             }

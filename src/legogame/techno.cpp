@@ -257,7 +257,7 @@ static void Technos_LateUpdate(void *world_ptr, void *data, f32 delta_time) {
     techno = world->technos;
     for (index = 0; index < world->techno_count; ++index, ++techno) {
         target = (techno->flags & TECHNO_FLAG_USED_THIS_FRAME) != 0 ? 1.0f : 0.0f;
-        rate = (f32)((f64)FRAMETIME * 2.5);
+        rate = FRAMETIME * 2.5;
         techno->ground_offset = SeekLinearF(techno->ground_offset, target, rate);
     }
 }
@@ -280,7 +280,7 @@ static void Technos_Draw(void *world_ptr, void *data, f32 delta_time) {
     }
     spin_angle = (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 5.0f) / 5.0 * 65536.0);
     index = (i32)((f64)NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0 * 65536.0);
-    pulse = (f32)((f64)NuTrigTable[(index >> 1) & 0x7fff] * (f64)0.2f + (f64)0.8f);
+    pulse = NuTrigTable[(index >> 1) & 0x7fff] * 0.2f + 0.8f;
     for (index = 0; index < world->techno_count; ++index, ++techno) {
         if ((techno->flags & TECHNO_FLAG_VISIBLE) == 0) {
             continue;
@@ -673,8 +673,8 @@ void Techno_MoveCode(WORLDINFO *world, GAMEOBJECT *object) {
         if (techno == NULL) {
             return;
         }
-        range = (f32)((f64)object->bounds_radius + 0.25);
-        hint_range = (f32)((f64)range * 2.5);
+        range = object->bounds_radius + 0.25;
+        hint_range = range * 2.5;
         if (distance < (f64)hint_range * hint_range) {
             techno->flags |= TECHNO_FLAG_USED_THIS_FRAME;
         }

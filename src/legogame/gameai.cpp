@@ -733,7 +733,7 @@ static i32 GameAIWallShuffle(GAMEOBJECT *object) {
     distance = NuVecMag(&movement);
     if (distance > ai_moveradius) {
         scale = ai_moveradius / distance;
-        scale = (f32)((f64)scale * 2.0);
+        scale = scale * 2.0;
         NuVecScale(&movement, &movement, scale);
     }
     NuVecRotateY(&movement, &movement, -angle);

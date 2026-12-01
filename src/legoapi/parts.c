@@ -231,7 +231,7 @@ PART *FindIncomingPart(void *owner, NUVEC *position, f32 radius, u32 flags, f32 
                 f32 half_speed;
                 f32 limit;
                 NuVecScale(&direction, &part->velocity, reciprocal);
-                half_speed = (f32)((f64)speed * 0.5);
+                half_speed = speed * 0.5;
                 distance = NuVecDistSqr(&part->position, position, NULL);
                 limit = half_speed * half_speed;
                 if (distance < limit && LineIntersectSphere(&part->position, &direction, position, radius_squared, NULL)) {
@@ -260,7 +260,7 @@ void MakePartVector(NUVEC *velocity, NUVEC *direction, f32 scale) {
     } else {
         f64 random = (f64)qrand() * (f64)(1.0f / 65535.0f);
         velocity->x = (f32)(random + random - 1.0);
-        velocity->y = AreaPickupGravity == 0.0f ? 0.0f : (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) + 1.0);
+        velocity->y = AreaPickupGravity == 0.0f ? 0.0f : (f64)qrand() * (1.0f / 65535.0f) + 1.0;
         random = (f64)qrand() * (f64)(1.0f / 65535.0f);
         velocity->z = (f32)(random + random - 1.0);
         NuVecScale(velocity, velocity, AreaPickupScale);

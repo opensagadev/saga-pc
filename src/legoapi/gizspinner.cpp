@@ -162,8 +162,8 @@ extern "C" {
         spinner->angle_offset = 0;
         spinner->rotation = spinner->initial_rotation;
         spinner->output_count = 1;
-        spinner->half_extent = (f32)((f64)spinner->radius * 0.5);
-        spinner->radius = (f32)((f64)spinner->radius * (f64)0.4f);
+        spinner->half_extent = spinner->radius * 0.5;
+        spinner->radius = spinner->radius * 0.4f;
         spinner->height_offset = 0.0f;
     }
 }

@@ -544,7 +544,7 @@ extern "C" void Titles_Init(WORLDINFO *world) {
         NuSpecialSetVisibility(&LevHSpecial[0], 0);
         TitlesStartPosition.x = LevMtx.m30;
         TitlesStartPosition.y = 0.0f;
-        TitlesStartPosition.z = (f32)((f64)LevMtx.m32 - 0.5);
+        TitlesStartPosition.z = LevMtx.m32 - 0.5;
     }
     TitlesAlpha = 1.0f;
     if (GAMEDEMO != 0) {
@@ -662,7 +662,7 @@ extern "C" void Titles_Draw(WORLDINFO *world) {
     matrix = LevMtx;
     for (i32 index = 0; index < 8; ++index) {
         f32 start = (f32)(4.0 + (f64)4.1666665f * index);
-        f32 hold_end = (f32)((f64)start + (f64)4.1666665f);
+        f32 hold_end = start + 4.1666665f;
         if (time > start) {
             f32 alpha;
             f32 fade_in_end = start + 1.0f;
@@ -680,7 +680,7 @@ extern "C" void Titles_Draw(WORLDINFO *world) {
             }
             if (alpha > 0.0f && NuSpecialExistsFn(&LevHSpecial[10 + index]) != 0) {
                 matrix.m31 = TitlePictureY;
-                NuSpecialDrawAtAlpha(&LevHSpecial[10 + index], &matrix, (f32)((f64)newgamealpha * 0.5 * alpha * LevTime[0]));
+                NuSpecialDrawAtAlpha(&LevHSpecial[10 + index], &matrix, newgamealpha * 0.5 * alpha * LevTime[0]);
             }
         }
     }
@@ -1356,7 +1356,7 @@ void LoadAreaCharacters(void) {
             }
             if (LoadWait == LOADWAITTIME) {
                 i32 bob_angle = (i32)((f64)NuFmod(LoadTime, 1.0f) * 65536.0);
-                f32 bob = (f32)((f64)NuTrigTable[(bob_angle >> 1) & 0x7fff] * 0.15000000596046448);
+                f32 bob = NuTrigTable[(bob_angle >> 1) & 0x7fff] * 0.15000000596046448;
                 if (HUB_ADATA != NULL && Area == HUB_ADATA->index) {
                     if (CharacterDataLoad != 0 && icon_time > 0.0f && (f64)icon_time < (f64)3.9499998f) {
                         f32 base_x = 0.1425f;
@@ -1382,9 +1382,9 @@ void LoadAreaCharacters(void) {
                                 f32 alpha;
                                 if (phase < 0.6f) {
                                     alpha = (f32)((f64)phase / 0.6000000238418579);
-                                    f32 start_x = (f32)((f64)base_x + 0.30000001192092896);
+                                    f32 start_x = base_x + 0.30000001192092896;
                                     i32 angle = (i32)((f64)alpha * 16384.0);
-                                    x = (f32)((f64)start_x + ((f64)base_x - start_x) * NuTrigTable[(angle >> 1) & 0x7fff]);
+                                    x = start_x + (base_x - start_x) * NuTrigTable[(angle >> 1) & 0x7fff];
                                 } else {
                                     x = base_x;
                                     if (phase < 3.1f) {
@@ -2199,14 +2199,14 @@ extern "C" void Credits_Draw_Game(WORLDINFO *world) {
         f32 duration;
         f32 alpha;
         Credits_GetInfo(&duration, NULL, &alpha);
-        alpha = (f32)((f64)CreditsPictureAlpha * LevTime[0] * alpha);
+        alpha = CreditsPictureAlpha * LevTime[0] * alpha;
         duration -= 1.0f;
         f32 interval = (f32)(((f64)duration - 1.0) / PicturesNumLevels);
         f32 picture_duration = interval + 1.0f;
         for (i32 index = 0; index < PicturesNumLevels; ++index) {
             f64 hold_duration = (f64)picture_duration - 1.0;
-            f32 start = (f32)((f64)interval * index + 1.0);
-            f32 hold_end = (f32)((f64)start + hold_duration);
+            f32 start = interval * index + 1.0;
+            f32 hold_end = start + hold_duration;
             f32 end = start + picture_duration;
             if (time > start) {
                 f32 fade;
@@ -2224,10 +2224,10 @@ extern "C" void Credits_Draw_Game(WORLDINFO *world) {
                     f32 progress = (f32)(((f64)time - start) / ((f64)end - start));
                     NUMTX matrix = LevMtx;
                     NUVEC scale;
-                    scale.x = scale.y = scale.z = (f32)((f64)progress * (f64)0.2f + (f64)0.9f);
+                    scale.x = scale.y = scale.z = progress * 0.2f + 0.9f;
                     NuMtxPreScale(&matrix, &scale);
                     NuMtxPreRotateZ(&matrix, (i32)(546.0 - 1092.0 * progress));
-                    matrix.m31 = (f32)((f64)progress * (f64)0.15f - (f64)0.075f);
+                    matrix.m31 = progress * 0.15f - 0.075f;
                     NuSpecialDrawAtAlpha(&LevHSpecial[20 + index], &matrix, fade * alpha);
                 }
             }

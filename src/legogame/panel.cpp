@@ -639,8 +639,8 @@ extern "C" {
                 draw_alpha = 1.0f;
                 if (pulse_enabled != 0 && transitioning == 0 && current_hp > 0 && i == current_hp - 1) {
                     pulse = i == 0 && current_hp == 1 ? 0.5f : 0.2f;
-                    pulse = (f32)((f64)pulse - (f64)(NuFmod(GlobalTimer.time_elapsed, 0.5f) * 2.0f) * (f64)pulse);
-                    pulse = (f32)((f64)pulse + 1.0);
+                    pulse = pulse - (NuFmod(GlobalTimer.time_elapsed, 0.5f) * 2.0f) * pulse;
+                    pulse = pulse + 1.0;
                     object_scale.x *= pulse;
                     object_scale.y *= pulse;
                     translation.z = 0.999f;
@@ -710,7 +710,7 @@ extern "C" {
 
     f32 DoubleScoreAlpha(void) {
         i32 angle = (i32)((f64)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f) * 65536.0);
-        return (f32)((f64)NuTrigTable[(angle >> 1) & 0x7fff] * (f64)0.2f + 0.5);
+        return NuTrigTable[(angle >> 1) & 0x7fff] * 0.2f + 0.5;
     }
 
     void DrawInDoubleScoreZone(f32 time) {
@@ -992,7 +992,7 @@ extern "C" {
         wave = ((f64)NU_SIN_LUT((i32)((f64)time * 32768.0 + 16384.0)) + 1.0) * 0.5;
         if ((count & 1) != 0) {
             left = (f32)(0.0 - ((f64)0.4f + 0.5 * (f64)spacing - (f64)0.05f * half_count) * (1.0 - wave));
-            half_count = (f32)((f64)half_count - 1.0);
+            half_count = half_count - 1.0;
             right = (f32)(((f64)0.4f - 0.5 * (f64)spacing - (f64)0.05f * half_count) * (1.0 - wave) + spacing);
         } else {
             left = (f32)((f32)(-(0.5 * (f64)spacing)) - ((f64)0.4f - (f64)0.05f * half_count) * (1.0 - wave));
@@ -1185,9 +1185,9 @@ extern "C" {
             return;
         }
         size = HudBossIconScale * MeleeRowsScale;
-        spacing = (f32)((f64)MeleeRowsSpacing * 0.5 * (f64)MeleeRowsScale);
-        offset = (f32)((f64)MeleeRowsYOffset * 0.5 * (f64)MeleeRowsScale);
-        x = (f32)((f64)(1 - count) * (f64)spacing * 0.5);
+        spacing = MeleeRowsSpacing * 0.5 * MeleeRowsScale;
+        offset = MeleeRowsYOffset * 0.5 * MeleeRowsScale;
+        x = (f64)(1 - count) * spacing * 0.5;
         for (i = 0; i < count; ++i) {
             f32 y = (i & 1) != 0 ? offset + MeleeRowsY : MeleeRowsY - offset;
             if (values != NULL) {
@@ -1355,11 +1355,9 @@ extern "C" {
                     red = 0;
                     green = 255;
                 }
-                Text3D(bonus_score,
-                       (f32)((f64)NuTrigTable[(u16)(NuFmod(WaitingForLevelTime, 0.479f) / (f64)0.479f * 65536.0) >> 1] * (f64)0.035f),
-                       (f32)((f64)NuTrigTable[(u16)(NuFmod(WaitingForLevelTime, 0.430f) / (f64)0.430f * 65536.0) >> 1] * (f64)0.035f -
-                             (f64)STATSPOSY),
-                       1.0f, 0.3f, 0.3f, 0.3f, 0, red, green, 0);
+                Text3D(bonus_score, NuTrigTable[(u16)(NuFmod(WaitingForLevelTime, 0.479f) / 0.479f * 65536.0) >> 1] * 0.035f,
+                       NuTrigTable[(u16)(NuFmod(WaitingForLevelTime, 0.430f) / 0.430f * 65536.0) >> 1] * 0.035f - STATSPOSY, 1.0f, 0.3f,
+                       0.3f, 0.3f, 0, red, green, 0);
             }
             if (gone_through_door_to_new_level != 0) {
                 if (menu == -1 && editor_active == 0) {
@@ -1467,8 +1465,8 @@ extern "C" {
                                 distance = 10.0f;
                             }
                             f32 alpha = (f32)((1.0 - (f64)distance / 10.0) * (f64)pulse);
-                            DrawCharIcon(MissionSys->missions[MissionSys->active_mission->index].find_character, 0.0f,
-                                         (f32)((f64)0.055f - (f64)mission_y), 0.0f, 0.25f, 167, alpha, alpha, 1, NULL);
+                            DrawCharIcon(MissionSys->missions[MissionSys->active_mission->index].find_character, 0.0f, 0.055f - mission_y,
+                                         0.0f, 0.25f, 167, alpha, alpha, 1, NULL);
                         }
                     }
                 }
@@ -1507,10 +1505,8 @@ extern "C" {
     finish:
         if (drawautosaveicon != 0 && WORLD->level_objects[0].active != 0) {
             DrawPanel3DObject(
-                (f32)((f64)NuTrigTable[(u16)(NuFmod(GlobalTimer.time_elapsed, 1.1f) / (f64)1.1f * 65536.0) >> 1] * (f64)0.01f),
-                (f32)((f64)NuTrigTable[(((u16)(NuFmod(GlobalTimer.time_elapsed, 0.77f) / (f64)0.77f * 65536.0) + 0x4000) >> 1) & 0x7fff] *
-                          (f64)0.01f -
-                      (f64)0.05f),
+                NuTrigTable[(u16)(NuFmod(GlobalTimer.time_elapsed, 1.1f) / 1.1f * 65536.0) >> 1] * 0.01f,
+                NuTrigTable[(((u16)(NuFmod(GlobalTimer.time_elapsed, 0.77f) / 0.77f * 65536.0) + 0x4000) >> 1) & 0x7fff] * 0.01f - 0.05f,
                 1.0f, HudAutoSaveScale, HudAutoSaveScale, HudAutoSaveScale, 0, 0, 0, &WORLD->level_objects[0].special, 0, 1.0f);
         }
         drawautosaveicon = 0;
@@ -1576,7 +1572,7 @@ void Tag_DrawIcon_Batman(GAMEOBJECT *object) {
     }
     alpha = (i32)(((f64)game_pulse * (f64)0.2f + (f64)0.8f) * 128.0 * object->pause_context_state);
     position.x = object->upper_position.x;
-    position.y = (f32)((f64)object->character_top * object->origin_scale + object->position.y + (f64)0.05f);
+    position.y = object->character_top * object->origin_scale + object->position.y + 0.05f;
     position.z = object->upper_position.z;
     if ((object->player.flags_e24 & APIOBJECT_LOCATORS_VALID) != 0) {
         NUVEC sum;
@@ -1618,7 +1614,7 @@ void Tag_DrawIcon_Batman(GAMEOBJECT *object) {
     message.scale = 2.0f;
     message.flags = GAMEMSG_WORLD_POSITION | GAMEMSG_FOLLOW | GAMEMSG_WORLD_SCALE | GAMEMSG_ONE_FRAME | GAMEMSG_KEEP;
     AddGameMsg(&message);
-    position.y = (f32)((f64)position.y + (f64)0.1175f);
+    position.y = position.y + 0.1175f;
     message.scale = MissionPlayerIconSize + MissionPlayerIconSize;
     message.text = NULL;
     message.flags = GAMEMSG_WORLD_POSITION | GAMEMSG_FOLLOW | GAMEMSG_WORLD_SCALE | GAMEMSG_ONE_FRAME | GAMEMSG_KEEP | GAMEMSG_OBJECT_ALPHA;
@@ -1651,7 +1647,7 @@ void Tag_DrawIcon_LSW(GAMEOBJECT *object) {
     }
     message = AddGameMsg_Default;
     position.x = object->collision_position.x;
-    position.y = (f32)((f64)object->character_top * object->origin_scale + object->position.y + (f64)0.1f);
+    position.y = object->character_top * object->origin_scale + object->position.y + 0.1f;
     position.z = object->collision_position.z;
     message.position = &position;
     message.scale = MissionPlayerIconSize + MissionPlayerIconSize;

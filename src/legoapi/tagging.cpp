@@ -244,12 +244,12 @@ void Tag_UpdateTransfers(i32 effect0, i32 effect1, i32 count) {
             from.z = source->collision_position.z;
             lower = source->collision_min.y;
             height = transfer->height_fraction[particle];
-            from.y = (f32)((f64)lower + ((f64)source->collision_max.y - lower) * height);
+            from.y = lower + (source->collision_max.y - lower) * height;
             target = Player[player];
             to.x = target->collision_position.x;
             to.z = target->collision_position.z;
             lower = target->collision_min.y;
-            to.y = (f32)((f64)lower + ((f64)target->collision_max.y - lower) * height);
+            to.y = lower + (target->collision_max.y - lower) * height;
             if (particle == 1) {
                 angle = (i32)((f64)phase * 16384.0);
                 phase = NuTrigTable[(angle >> 1) & 0x7fff];
@@ -257,15 +257,15 @@ void Tag_UpdateTransfers(i32 effect0, i32 effect1, i32 count) {
                 angle = (i32)((f64)phase * 16384.0 + 16384.0);
                 phase = 1.0f - NuTrigTable[(angle >> 1) & 0x7fff];
             }
-            position.x = (f32)((f64)from.x + ((f64)to.x - from.x) * phase);
-            position.y = (f32)((f64)from.y + ((f64)to.y - from.y) * phase);
-            position.z = (f32)((f64)from.z + ((f64)to.z - from.z) * phase);
+            position.x = from.x + (to.x - from.x) * phase;
+            position.y = from.y + (to.y - from.y) * phase;
+            position.z = from.z + (to.z - from.z) * phase;
             if (particle == 1) {
                 angle = (i32)((f64)phase * 65536.0);
-                position.y = (f32)((f64)position.y + NuTrigTable[(angle >> 1) & 0x7fff] * (f64)0.005f);
+                position.y = position.y + NuTrigTable[(angle >> 1) & 0x7fff] * 0.005f;
             } else if (particle == 2) {
                 angle = (i32)((f64)phase * 32768.0 + 16384.0);
-                position.y = (f32)((f64)position.y + NuTrigTable[(angle >> 1) & 0x7fff] * (f64)0.01f);
+                position.y = position.y + NuTrigTable[(angle >> 1) & 0x7fff] * 0.01f;
             }
             AddVariableShotDebrisEffectTimed1(player == 0 ? effect0 : effect1, &position, count, FRAMETIME, 0, 0, NULL);
             transfer->previous[particle] = position;
@@ -294,7 +294,7 @@ void Buck_StartRiderJump(GAMEOBJECT *rider, GAMEOBJECT *mount) {
         clearance += BUCK_RIDERJUMPCLEARANCE;
     }
     clearance -= rider->lower_position.y;
-    clearance = (f32)((f64)clearance + (f64)0.1f);
+    clearance = clearance + 0.1f;
     character = rider->character_data->game_character;
     if (clearance > character->jump_height) {
         rider->velocity.y = NuFsqrt((f32)(-2.0 * (f64)character->gravity * clearance));

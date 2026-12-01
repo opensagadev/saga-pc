@@ -1452,7 +1452,7 @@ void PodDust(WORLDINFO *world, GAMEOBJECT *object) {
             continue;
         }
         positions[count].x = object->player.locator_matrices[locator].m30;
-        positions[count].y = (f32)((f64)object->floor_height + (f64).1f);
+        positions[count].y = object->floor_height + .1f;
         positions[count].z = object->player.locator_matrices[locator].m32;
         ++count;
         if (!(object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
@@ -1495,7 +1495,7 @@ void PodDust(WORLDINFO *world, GAMEOBJECT *object) {
             matrix.m20 = 0;
             matrix.m21 = 1;
             matrix.m22 = 0;
-            matrix.m31 = (f32)((f64)object->floor_height + (f64).1f);
+            matrix.m31 = object->floor_height + .1f;
             DebrisPosOrientationMtx(PodRaceKey[key + 2], &matrix);
         }
     }

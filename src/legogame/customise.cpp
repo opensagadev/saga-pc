@@ -578,9 +578,8 @@ i32 CustomiserMenu_Update(void) {
         GAMEPAD *pad = &GamePadStorage[player];
         select[player] = 0;
         CustomiseNameBoardTMul[player] = CustomiseMode[player] == 1 ? 1.0f : 0.0f;
-        CustomiseNameBoardMul[player] =
-            SeekLinearF(CustomiseNameBoardMul[player], CustomiseNameBoardTMul[player], (f32)((f64)FRAMETIME * 4.0));
-        CustomiseNameLetterBlipScale[player] = SeekLinearF(CustomiseNameLetterBlipScale[player], 1.0f, (f32)((f64)FRAMETIME * 5.0));
+        CustomiseNameBoardMul[player] = SeekLinearF(CustomiseNameBoardMul[player], CustomiseNameBoardTMul[player], FRAMETIME * 4.0);
+        CustomiseNameLetterBlipScale[player] = SeekLinearF(CustomiseNameLetterBlipScale[player], 1.0f, FRAMETIME * 5.0);
         if (MissionMenuPacket.active_player[player] != 0) {
             if ((pad->buttons_pressed & GAMEPAD_MENUSELECT) != 0) {
                 select[player] = 1;

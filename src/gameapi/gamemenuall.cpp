@@ -2367,7 +2367,7 @@ void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_s
     height = text3d_height;
     half_height = (f64)height * 0.5;
     baseline_y = NuQFntBaseline((SmartTextFont != NULL ? SmartTextFont : QFont2D)) + y;
-    y = (f32)((f64)baseline_y - half_height);
+    y = baseline_y - half_height;
     if (y_scale != x_scale) {
         button_width = 0.0f;
         normal_width = 0.0f;
@@ -2379,7 +2379,7 @@ void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_s
                 button_scale = y_scale;
                 break;
             default:
-                button_scale = (f32)((f64)(y_scale + x_scale) * 0.5);
+                button_scale = (y_scale + x_scale) * 0.5;
                 break;
         }
 
@@ -3519,7 +3519,7 @@ void MenuSmartTextEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u3
                      i32 max_lines, void *box, i32 suppress, i32 alpha) {
     if (MenuDrawDropShadows != 0) {
         f32 shadow_x = (f32)((f64)x + (f64)sx * (f64)0.015f);
-        f32 shadow_y = (f32)((f64)y - (f64)sy * (f64)0.015f);
+        f32 shadow_y = y - sy * 0.015f;
         SmartTextEx2(text, shadow_x, shadow_y, z, sx, sy, sz, alignment, 0, 0, 0, max_width, max_lines, box, suppress, alpha >> 2);
     }
     SmartTextEx(text, x, y, z, sx, sy, sz, alignment, red, green, blue, max_width, max_lines, box, suppress, alpha);
@@ -3528,7 +3528,7 @@ void MenuSmartTextEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u3
 void MenuText3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, i32 alpha) {
     if (MenuDrawDropShadows != 0) {
         f32 shadow_x = (f32)((f64)x + (f64)sx * (f64)0.015f);
-        f32 shadow_y = (f32)((f64)y - (f64)sy * (f64)0.015f);
+        f32 shadow_y = y - sy * 0.015f;
         Text3DEx2(text, shadow_x, shadow_y, z, sx, sy, sz, alignment, 0, 0, 0, (u8)alpha >> 2);
     }
     Text3DEx(text, x, y, z, sx, sy, sz, alignment, red, green, blue, alpha);
@@ -3662,8 +3662,8 @@ void DrawMenuButtonPromptsEx(i32 confirm, i32 cancel, i32 flags, i32 enabled, u3
 
     row_delta = (f64)MENUDY * (f64)0.8f * MenuPromptPositionScale;
     y = (f32)(row_delta - (f64)0.85f);
-    y = (f32)((f64)y + row_delta);
-    y = (f32)((f64)y - (f64)0.05f);
+    y = y + row_delta;
+    y = y - 0.05f;
     if (confirm) {
         y = (f32)((f64)y - row_delta);
     }
@@ -3675,21 +3675,21 @@ void DrawMenuButtonPromptsEx(i32 confirm, i32 cancel, i32 flags, i32 enabled, u3
     }
     if (confirm) {
         x = enabled ? 0.85f : -0.85f;
-        scale = (f32)((f64)0.8f * MenuTextScale);
+        scale = 0.8f * MenuTextScale;
         MenuText3DEx(accept_text, x, y, 1, scale, scale, scale, enabled ? 12 : 6, red, green, blue, alpha);
         row_delta = (f64)MENUDY * (f64)0.8f * MenuPromptPositionScale;
-        y = (f32)((f64)y + row_delta);
+        y = y + row_delta;
     }
     if (cancel) {
         x = enabled ? 0.85f : -0.85f;
-        scale = (f32)((f64)0.8f * MenuTextScale);
+        scale = 0.8f * MenuTextScale;
         MenuText3DEx(cancel_text, x, y, 1, scale, scale, scale, enabled ? 12 : 6, red, green, blue, alpha);
         row_delta = (f64)MENUDY * (f64)0.8f * MenuPromptPositionScale;
-        y = (f32)((f64)y + row_delta);
+        y = y + row_delta;
     }
     if (flags) {
         x = enabled ? 0.85f : -0.85f;
-        scale = (f32)((f64)0.8f * MenuTextScale);
+        scale = 0.8f * MenuTextScale;
         MenuText3DEx(axes_text, x, y, 1, scale, scale, scale, enabled ? 12 : 6, red, green, blue, alpha);
     }
 }
@@ -3726,7 +3726,7 @@ void DrawMenu(i32 paused) {
     menu->draw_item = menu->first_row;
     menu->item_scale = 1.0f;
     menu->draw_offset = 0.0f;
-    centre = (f32)((f64)(menu->last_row - menu->first_row) * (f64)MENUDY * 0.5);
+    centre = (f64)(menu->last_row - menu->first_row) * MENUDY * 0.5;
     menu->centre_offset = centre;
     menu->draw_x = 0.0f;
     menu->draw_y = -centre;

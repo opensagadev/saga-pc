@@ -271,7 +271,7 @@ i32 GameObjectNearFloor(GAMEOBJECT *object, f32 height, f32 *distance) {
     if (!(height > 0.0f)) {
         height = 0.0f;
     }
-    height = (f32)((f64)height * NuTimeBarSlotWidth);
+    height = height * NuTimeBarSlotWidth;
     if ((f64)object->floor_height != GameObjectNearFloorNoFloorHeight) {
         tolerance = height;
         height = (f32)(((f64)object->collision_radius / 0.22499999403953552) * tolerance);

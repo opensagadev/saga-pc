@@ -594,12 +594,8 @@ static void Levers_Draw(void *world_ptr, void *data, f32 delta_time) {
     }
     lever = world->levers;
     target_spin_angle = (u16)((f64)NuFmod(GameTimer.time_elapsed, 5.0f) / 5.0 * 65536.0);
-    target_pulse =
-        (f32)((f64)NuTrigTable[((i32)((f64)NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0 * 65536.0) >> 1) & 0x7fff] * (f64)0.2f +
-              (f64)0.8f);
-    ready_alpha =
-        (f32)((f64)NuTrigTable[((i32)((f64)NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0 * 65536.0) >> 1) & 0x7fff] * (f64)0.15f +
-              (f64)0.85f);
+    target_pulse = NuTrigTable[((i32)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0 * 65536.0) >> 1) & 0x7fff] * 0.2f + 0.8f;
+    ready_alpha = NuTrigTable[((i32)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0 * 65536.0) >> 1) & 0x7fff] * 0.15f + 0.85f;
     EnableShadowMapRendering(0);
     if (StartupGameFlag1 != 0 && world->level_objects[30].active != 0) {
         NUINSTANIM *animation;

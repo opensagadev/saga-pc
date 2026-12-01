@@ -136,7 +136,7 @@ void SetHeadTarget(GAMEOBJECT *object, NUVEC *position, i8 priority, f32 time, f
             random = qrand();
             object->head_target = position;
             object->head_target_priority = priority;
-            fraction = (f32)((f64)random * (f64)(1.0f / 65535.0f));
+            fraction = (f64)random * (1.0f / 65535.0f);
             delay = (1.0f - fraction) * minimum_delay + maximum_delay * fraction;
             object->head_target_timer = time + delay;
             object->head_target_delay = delay;

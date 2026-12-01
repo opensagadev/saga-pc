@@ -547,7 +547,7 @@ void DrawOffsetCode(GAMEOBJECT *object, i32 reset) {
         return;
     }
     distance = NuVecDist(&target, &object->render_offset, &delta);
-    step = (f32)((f64)FRAMETIME * (f64)0.4f);
+    step = FRAMETIME * 0.4f;
     if (step >= distance) {
         object->render_offset = target;
         return;
@@ -726,7 +726,7 @@ f32 ForceTowardsMid(GAMEOBJECT *object) {
         }
         if ((sock->flags & SOCK_FLAG_MID_FORCE_DOWN) != 0 && object->position.y >= object->sock_position.midpoint.y) {
             CHARACTERDATA *data = object->character_data;
-            f32 ceiling = (f32)((f64)data->model_scale * data->collision_radius * 3.0 + object->sock_position.midpoint.y);
+            f32 ceiling = data->model_scale * data->collision_radius * 3.0 + object->sock_position.midpoint.y;
             f32 vertical;
             if (object->position.y < ceiling) {
                 vertical = (object->position.y - object->sock_position.midpoint.y) / (ceiling - object->sock_position.midpoint.y);
@@ -1755,7 +1755,7 @@ static void VehicleThrust(GAMEOBJECT *object) {
     if (speed > 1.0f) {
         speed = 1.0f;
     }
-    target = (f32)((f64)speed * 0.75 + 0.75);
+    target = speed * 0.75 + 0.75;
     object->player.thrust_effect_scale =
         SeekValF(object->player.thrust_effect_scale, target, object->player.thrust_effect_scale < target ? 8.0f : 3.0f);
     for (i = 0; i < 4; ++i) {
@@ -1899,7 +1899,7 @@ void FlattenCode(GAMEOBJECT *object) {
             (CInfo[candidate->player.character_context].flags & 0x8000) != 0) {
             continue;
         }
-        radius = (f32)((f64)object->bounds_radius + (f64)candidate->bounds_radius + (f64)0.1f);
+        radius = object->bounds_radius + candidate->bounds_radius + 0.1f;
         distance = NuVecDistSqr(&object->collision_position, &candidate->collision_position, NULL);
         if (distance < radius * radius && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
             object->player.context_timer = 0.0f;
@@ -3533,7 +3533,7 @@ void MakeThrowVector(NUVEC *result, NUVEC *origin, NUVEC *target, NUVEC *target_
     }
     time = NuVecXZDist(&predicted, origin, NULL) / speed;
     vertical_delta = predicted.y - origin->y;
-    vertical_speed = (f32)((f64)vertical_delta / ((f64)FRAMETIME + (f64)time) - (f64)gravity * 0.5 * (f64)time);
+    vertical_speed = vertical_delta / (FRAMETIME + time) - gravity * 0.5 * time;
     angle = (u16)NuAtan2D(predicted.x - origin->x, predicted.z - origin->z);
     result->x = speed * NuTrigTable[angle >> 1];
     result->y = vertical_speed;
@@ -4657,8 +4657,7 @@ static void DrawLightningBolts(GAMEOBJECT *object, GAMEOBJECT *target, i32 light
     for (index = 0; index < 2; index++) {
         if ((f64)origins[index].y != 1000000000.0) {
             random = qrand();
-            target_position.y =
-                (f32)((f64)target->lower_position.y + (f64)height * 0.25 + ((f64)height * 0.5) * (random * (1.0f / 65535.0f)));
+            target_position.y = target->lower_position.y + height * 0.25 + (height * 0.5) * (random * (1.0f / 65535.0f));
             distance = NuVecDist(&target_position, &origins[index], &delta);
             NuLgtLaser(lightning_type, lightning_sizew[lightning_index], lightning_sizel[lightning_index],
                        lightning_sizewab[lightning_index], &origins[index], &delta, lightning_col[lightning_index],
@@ -4722,7 +4721,7 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
             f32 duration;
             i32 throw_target;
             i32 complete;
-            NewRumble(target->player.pad->bound_pad, (f32)((f64)qrand() * PlayerRandomScale * (f64)0.4f), 0);
+            NewRumble(target->player.pad->bound_pad, (f64)qrand() * PlayerRandomScale * 0.4f, 0);
             if ((object->player.flags_e20 & APIOBJECT_FORCE_LIGHTNING) != 0) {
                 DrawLightningBolts(object, target, 1);
             }
@@ -4734,7 +4733,7 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
                 CurrentAnim(&target->anim_packet) == target->player.context_animation) {
                 object->player.context_timer = FRAMETIME + object->player.context_timer;
             }
-            NewRumble(object->player.pad->bound_pad, (f32)((f64)qrand() * PlayerRandomScale * (f64)0.4f), 0);
+            NewRumble(object->player.pad->bound_pad, (f64)qrand() * PlayerRandomScale * 0.4f, 0);
             if ((object->player.flags_e20 & APIOBJECT_FORCE_TAKE_OVER) != 0) {
                 duration = ForcePushMindTrickDuration;
             } else if ((object->player.flags_e20 & APIOBJECT_FORCE_CHOKE) != 0 ||
@@ -4753,10 +4752,10 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
                 ((object->player.flags_e20 & APIOBJECT_FORCE_CHOKE) != 0 || ((object->player.flags_e20 >> 8) & 1) != 0)) {
                 i32 difference;
                 object->player.context_phase = 1;
-                object->player.external_force.x = (f32)((f64)NU_SIN_LUT(object->facing_angle) * 0.5 + object->position.x);
+                object->player.external_force.x = NU_SIN_LUT(object->facing_angle) * 0.5 + object->position.x;
                 object->player.external_force.y =
                     (f32)(((f64)object->collision_max.y - object->collision_min.y) * 0.75 + object->collision_min.y);
-                object->player.external_force.z = (f32)((f64)NU_COS_LUT(object->facing_angle) * 0.5 + object->position.z);
+                object->player.external_force.z = NU_COS_LUT(object->facing_angle) * 0.5 + object->position.z;
                 difference = RotDiff(GamePad_InputAngle(object, object->player.pad),
                                      NuAtan2D(target->position.x - object->position.x, target->position.z - object->position.z));
                 if (abs(difference) < 0xaaa) {
@@ -4872,7 +4871,7 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
                 target->dead == 0 &&
                 (target->character_data->game_character->variant == CHARVARIANT_BATTLEDROID || target->id == (u16)id_BATTLEDROIDSECURITY ||
                  target->id == id_GONKDROID || target->id == (u16)id_PKDROID || target->id == (u16)id_PITDROID)) {
-                DeactivatePlayer(target, (f32)((f64)DEACTIVATEDTIME * 0.5), NULL);
+                DeactivatePlayer(target, DEACTIVATEDTIME * 0.5, NULL);
                 NewRumble(object->player.pad->bound_pad, 0.5f, 0);
             }
             ReleaseForce(object, 0);
@@ -5561,7 +5560,7 @@ void ForcedBackCode(GAMEOBJECT *object) {
                 object->player.context_timer = 0.0f;
             }
         }
-        if (ForceBackPos == NULL || distance > (radius = (f32)((f64)ForceBackRadius + (f64)0.2f)) * radius) {
+        if (ForceBackPos == NULL || distance > (radius = ForceBackRadius + 0.2f) * radius) {
             if (object->player.context_timer <= 0.0f) {
                 object->player.character_context = CHARACTER_CONTEXT_NONE;
                 object->flags_ef0 &= ~0x02000000;
@@ -6418,7 +6417,7 @@ static void FireCode(GAMEOBJECT *object, i32 pressed, i32 held, f32 fire_delay, 
                 SetObjTarget(object, target);
                 if (VehicleArea != 0 && (target->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0) {
                     NuVecRotateY(&lateral, &v001, NuAtan2D(target->velocity.x, target->velocity.z) + 0x4000);
-                    lead = (f32)((f64)MoveFabs(lateral.x * direction.x + lateral.z * direction.z) * 0.5 * bolt->lifetime);
+                    lead = MoveFabs(lateral.x * direction.x + lateral.z * direction.z) * 0.5 * bolt->lifetime;
                     position.x = target->collision_position.x + target->velocity.x * lead;
                     position.y = target->collision_position.y + target->velocity.y * lead;
                     position.z = target->collision_position.z + target->velocity.z * lead;
@@ -6459,7 +6458,7 @@ void CableCode(GAMEOBJECT *object, i32 special_pressed, f32 unused) {
     GAME_MESSAGE *message;
     if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && object->player.character_context == CHARACTER_CONTEXT_NONE &&
         object->cable == NULL) {
-        target = CableTargetGameObject(object, &object->collision_position, (f32)((f64)max_cable_length * (f64)0.9f));
+        target = CableTargetGameObject(object, &object->collision_position, max_cable_length * 0.9f);
         if (target != NULL) {
             object->player.flags_e24 |= APIOBJECT_CABLE_TARGET_FOUND;
             if (special_pressed) {
@@ -7179,8 +7178,7 @@ void Animate_CHARACTER(GAMEOBJECT *object) {
         } else {
             object->player.mini_anim_packet.requested_animation = 1;
         }
-        UpdateMiniAnimPacket(&apicharsys->models[model_id], &object->player.mini_anim_packet, (f32)((f64)FRAMETIME * 30.0), 0.0f,
-                             FRAMETIME);
+        UpdateMiniAnimPacket(&apicharsys->models[model_id], &object->player.mini_anim_packet, FRAMETIME * 30.0, 0.0f, FRAMETIME);
     } else if (object->player.suit != NULL && (object->player.suit->flags & SUIT_GLIDE) != 0) {
         model_id = apicharsys->playermodelids[id_GLIDEPACK];
         if (model_id == -1) {
@@ -7193,8 +7191,7 @@ void Animate_CHARACTER(GAMEOBJECT *object) {
         } else {
             object->player.mini_anim_packet.requested_animation = object->player.character_context == CHARACTER_CONTEXT_LAND_SLAM ? 34 : 44;
         }
-        UpdateMiniAnimPacket(&apicharsys->models[model_id], &object->player.mini_anim_packet, (f32)((f64)FRAMETIME * 30.0), 0.0f,
-                             FRAMETIME);
+        UpdateMiniAnimPacket(&apicharsys->models[model_id], &object->player.mini_anim_packet, FRAMETIME * 30.0, 0.0f, FRAMETIME);
     }
 }
 
@@ -7914,7 +7911,7 @@ static void ShieldCode(GAMEOBJECT *object) {
         }
     }
     previous = object->player.shield_scale;
-    object->player.shield_scale = SeekLinearF(object->player.shield_scale, target, (f32)((f64)FRAMETIME * 5.0));
+    object->player.shield_scale = SeekLinearF(object->player.shield_scale, target, FRAMETIME * 5.0);
     if ((previous == 0.0f && object->player.shield_scale > 0.0f) || (previous == 1.0f && object->player.shield_scale < 1.0f)) {
         PlaySfx("DDekaShOn", &object->collision_position);
     }
@@ -8036,7 +8033,7 @@ static void PodBoostCode(GAMEOBJECT *object) {
         }
     }
     if (object->player.current_speed_mul > 1.0f) {
-        NewRumble(object->player.pad->bound_pad, (f32)((f64)object->player.current_speed_mul - 1.0), 0);
+        NewRumble(object->player.pad->bound_pad, object->player.current_speed_mul - 1.0, 0);
     }
 }
 
@@ -8046,7 +8043,7 @@ static void PodSpeedCode(GAMEOBJECT *object, i32 jump_held) {
     if (object->player_index == -1) {
         return;
     }
-    rate = (f32)((f64)FRAMETIME * 3.0);
+    rate = FRAMETIME * 3.0;
     if (WORLD->area == PODRACE_ADATA) {
         f32 base;
         if (jump_held != 0) {
@@ -8111,7 +8108,7 @@ f32 FindPodHoverHeight(GAMEOBJECT *object) {
         if (distance_squared < 4.0f) {
             f32 distance = NuFsqrt(distance_squared);
             i32 angle = (i32)((1.0 - (f64)distance * 0.5) * 16384.0);
-            height = (f32)((f64)NuTrigTable[(angle >> 1) & 0x7fff] * 0.5 + (f64)0.15f);
+            height = NuTrigTable[(angle >> 1) & 0x7fff] * 0.5 + 0.15f;
         }
     }
     if (PODSPRINT_ADATA != NULL && WORLD->area == PODSPRINT_ADATA && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
@@ -10764,8 +10761,8 @@ static void ForceDeflectCode(GAMEOBJECT *object, i32 pressed, i32 held) {
             object->player.force_part->force_flags |= 1;
             object->player.force_part->flags &= ~PART_FLAG_IGNORE_CREATURE;
             if ((f64)object->player.context_timer < (f64)0.2f) {
-                object->player.force_part->velocity.y = SeekValF(object->player.force_part->velocity.y, (f32)((f64)ForceDeflectSpeed * 0.5),
-                                                                 ForceDeflectSeekRate + ForceDeflectSeekRate);
+                object->player.force_part->velocity.y =
+                    SeekValF(object->player.force_part->velocity.y, ForceDeflectSpeed * 0.5, ForceDeflectSeekRate + ForceDeflectSeekRate);
             }
             part = object->player.force_part;
             if (part->owner != NULL && part->owner->player_index == -1) {
@@ -11047,9 +11044,9 @@ void GameObjectStuffAfterAnimation(void) {
                             if (count > 0) {
                                 f32 fraction = qrand() * (1.0f / 65535.0f);
                                 NUVEC *position = &scratch.shared.position;
-                                position->x = (f32)((f64)points[0].x + ((f64)points[1].x - points[0].x) * fraction);
-                                position->y = (f32)((f64)points[0].y + ((f64)points[1].y - points[0].y) * fraction);
-                                position->z = (f32)((f64)points[0].z + ((f64)points[1].z - points[0].z) * fraction);
+                                position->x = points[0].x + (points[1].x - points[0].x) * fraction;
+                                position->y = points[0].y + (points[1].y - points[0].y) * fraction;
+                                position->z = points[0].z + (points[1].z - points[0].z) * fraction;
                                 AddVariableShotDebrisEffect(effect, position, count, 0, 0);
                             }
                         }
@@ -11065,9 +11062,9 @@ void GameObjectStuffAfterAnimation(void) {
                             if (NewRayCastScaleYMask(first, &delta, 0.0f, 1.0f, 0, GetSurfaceInfoDefaultMask.word | 0x1f) != 0) {
                                 f32 fraction = NewRayCastGetTOFI();
                                 NUVEC *position = &scratch.shared.position;
-                                position->x = (f32)((f64)first->x + ((f64)second->x - first->x) * fraction);
-                                position->y = (f32)((f64)first->y + ((f64)second->y - first->y) * fraction);
-                                position->z = (f32)((f64)first->z + ((f64)second->z - first->z) * fraction);
+                                position->x = first->x + (second->x - first->x) * fraction;
+                                position->y = first->y + (second->y - first->y) * fraction;
+                                position->z = first->z + (second->z - first->z) * fraction;
                                 if (object->id == (u16)id_GRIEVOUS && (blade == 1 || blade == 2) &&
                                     (object->player_index == -1 ||
                                      (!Cheat_IsOn(25) && (object->player_index == -1 || !Player_HasPurpleForce(object))))) {
@@ -11169,10 +11166,10 @@ void GameObjectStuffAfterAnimation(void) {
         }
         if (object->player.powerup_time > 0.0f && object->dead == 0) {
             NUVEC position;
-            f32 radius = (f32)((f64)object->bounds_radius * (0.5 + qrand() * (f64)(1.0f / 65535.0f) * 0.5));
+            f32 radius = object->bounds_radius * (0.5 + qrand() * (1.0f / 65535.0f) * 0.5);
             u16 angle = (u16)qrand();
             position.x = object->position.x + radius * NuTrigTable[angle >> 1];
-            position.y = (f32)((f64)(object->position.y + object->character_bottom * object->origin_scale) + (f64)0.05f);
+            position.y = (object->position.y + object->character_bottom * object->origin_scale) + 0.05f;
             position.z = object->position.z + radius * NuTrigTable[((u16)(angle + 0x4000) >> 1) & 0x7fff];
             PowerUp_Particles(WORLD, &position);
         }
@@ -11290,12 +11287,9 @@ void Move_SPEEDERBIKE(GAMEOBJECT *object) {
                 count = ParticlesPerSecond(speeder_smoke_rate, FRAMETIME) * (3 - object->current_hp);
                 while (count > 0) {
                     random = (f32)(qrand() * (f64)(1.0f / 65535.0f));
-                    position.x = (f32)((f64)object->collision_position.x +
-                                       ((f64)object->initial_position.x - object->collision_position.x) * random);
-                    position.y = (f32)((f64)object->collision_position.y +
-                                       ((f64)object->initial_position.y - object->collision_position.y) * random);
-                    position.z = (f32)((f64)object->collision_position.z +
-                                       ((f64)object->initial_position.z - object->collision_position.z) * random);
+                    position.x = object->collision_position.x + (object->initial_position.x - object->collision_position.x) * random;
+                    position.y = object->collision_position.y + (object->initial_position.y - object->collision_position.y) * random;
+                    position.z = object->collision_position.z + (object->initial_position.z - object->collision_position.z) * random;
                     AddVariableShotDebrisEffect(effect, &position, 1, 0, 0);
                     --count;
                 }
@@ -11532,7 +11526,7 @@ void Move_JEDI(GAMEOBJECT *object) {
     }
     if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && force_volume == 1.0f && !Cheat_PowerUpActive(object->player_index)) {
         /* Computes and pushes object_id*.3f before qrand; qrand reads no arguments. */
-        ConstantRumble(object, (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.5f), (f32)((f64)object->object_id * 0.3f));
+        ConstantRumble(object, (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.5f), (f64)object->object_id * 0.3f);
     }
 }
 
@@ -12708,8 +12702,7 @@ void Move_POD(GAMEOBJECT *object) {
             } else {
                 f32 pitch;
                 f32 target;
-                target =
-                    (f32)((f64)object->velocity_magnitude / object->character_data->game_character->run_speed * (f64)0.35f + (f64)0.65f);
+                target = object->velocity_magnitude / object->character_data->game_character->run_speed * 0.35f + 0.65f;
                 player_index = object != Player[0];
                 pitch = SeekLinearF(PodPitchHistory[player_index], target, FRAMETIME);
                 PodPitchHistory[player_index] = pitch;
