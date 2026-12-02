@@ -25,30 +25,40 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
+      - name: Cache build dependency packages
+        # Holds the apt package lists, the .deb files and the Python wheels, so a
+        # cache hit installs without reaching any package mirror.
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ~/.cache/build-deps
+          key: build-deps-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.github/ci-packages.txt') }}
       - name: Install build dependencies
         timeout-minutes: 10
         run: |
-          sudo dpkg --add-architecture i386
-          for apt_source_file in /etc/apt/sources.list /etc/apt/sources.list.d/*.list \
-            /etc/apt/sources.list.d/*.sources /etc/apt/apt-mirrors.txt /etc/apt/apt-mirrors-security.txt; do
-            if [[ -f "$apt_source_file" ]]; then
-              sudo sed -i -E \
-                -e 's|mirror[+]file:/+etc/apt/apt-mirrors[.]txt|https://archive.ubuntu.com/ubuntu|g' \
-                -e 's|mirror[+]file:/+etc/apt/apt-mirrors-security[.]txt|https://security.ubuntu.com/ubuntu|g' \
-                -e 's|https?://azure[.]archive[.]ubuntu[.]com/ubuntu|https://archive.ubuntu.com/ubuntu|g' \
-                "$apt_source_file"
-            fi
-          done
+          cache="$HOME/.cache/build-deps"
+          mkdir -p "$cache/lists/partial" "$cache/archives/partial" "$cache/wheels"
+          mapfile -t apt_packages < <(sed -n 's/^apt: *//p' .github/ci-packages.txt)
+          mapfile -t pip_packages < <(sed -n 's/^pip: *//p' .github/ci-packages.txt)
           apt_options=(
+            -o Dir::State::Lists="$cache/lists"
+            -o Dir::Cache::Archives="$cache/archives"
+            -o APT::Keep-Downloaded-Packages=true
             -o Acquire::http::Timeout=30
             -o Acquire::https::Timeout=30
-            -o Acquire::http::Dl-Limit=0
-            -o Acquire::https::Dl-Limit=0
-            -o Acquire::Retries=1
+            -o Acquire::Retries=3
           )
-          sudo apt-get "${apt_options[@]}" update
-          sudo apt-get "${apt_options[@]}" install -y --no-install-recommends ca-certificates make wine wine64 wine32:i386 winbind clang-format-18 clang-tidy-18 llvm-18 7zip
-          python3 -m pip install --timeout 30 --retries 1 capstone==5.0.9 libclang==18.1.1
+          sudo dpkg --add-architecture i386
+          # Offline first from the cache; on a miss (or an image update the cached
+          # lists no longer fit) fetch from the runner's default (Azure) mirror.
+          if ! sudo apt-get "${apt_options[@]}" install -y --no-install-recommends --no-download "${apt_packages[@]}"; then
+            sudo apt-get "${apt_options[@]}" update
+            sudo apt-get "${apt_options[@]}" install -y --no-install-recommends "${apt_packages[@]}"
+          fi
+          if ! python3 -m pip install --no-index --find-links "$cache/wheels" "${pip_packages[@]}"; then
+            python3 -m pip download --timeout 30 --retries 3 -d "$cache/wheels" "${pip_packages[@]}"
+            python3 -m pip install --no-index --find-links "$cache/wheels" "${pip_packages[@]}"
+          fi
+          sudo chown -R "$(id -u):$(id -g)" "$cache"
       - name: Cache pinned compilers, linker, SDK and objdiff
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:

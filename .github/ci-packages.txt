@@ -1,0 +1,14 @@
+# Packages the CI build job installs. Changing this file renews the
+# "build-deps" cache in .github/workflows/build.yml.
+apt: ca-certificates
+apt: make
+apt: wine
+apt: wine64
+apt: wine32:i386
+apt: winbind
+apt: clang-format-18
+apt: clang-tidy-18
+apt: llvm-18
+apt: 7zip
+pip: capstone==5.0.9
+pip: libclang==18.1.1
