@@ -164,9 +164,11 @@ extern "C" {
                     break;
                 case 2:
                     if (PCDeviceHardwareVertexProcessingPC > 1) {
-                        offset = PCVertexElementSet(&elements[element_count++], offset, D3DDECLTYPE_UBYTE4N, D3DDECLUSAGE_BLENDWEIGHT, 0, 4);
+                        offset =
+                            PCVertexElementSet(&elements[element_count++], offset, D3DDECLTYPE_UBYTE4N, D3DDECLUSAGE_BLENDWEIGHT, 0, 4);
                     } else {
-                        offset = PCVertexElementSet(&elements[element_count++], offset, D3DDECLTYPE_D3DCOLOR, D3DDECLUSAGE_BLENDWEIGHT, 0, 4);
+                        offset =
+                            PCVertexElementSet(&elements[element_count++], offset, D3DDECLTYPE_D3DCOLOR, D3DDECLUSAGE_BLENDWEIGHT, 0, 4);
                     }
                     break;
             }

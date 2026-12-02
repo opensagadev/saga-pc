@@ -161,7 +161,7 @@ static void DebugPoint(PC_NATIVE_DEBUG_VERTEX *vertex, f32 x, f32 y) {
 }
 
 // Two triangles covering the rectangle, from vertex[0] on.
-#define DEBUG_RECT(vertex, left, top, right, bottom)                                                                                      \
+#define DEBUG_RECT(vertex, left, top, right, bottom)                                                                                       \
     DebugPoint(&(vertex)[0], left, top);                                                                                                   \
     DebugPoint(&(vertex)[1], right, top);                                                                                                  \
     DebugPoint(&(vertex)[2], right, bottom);                                                                                               \

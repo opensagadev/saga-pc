@@ -15022,42 +15022,45 @@ static __forceinline void TerrainFinishScanGroup(u8 *&group_header, TERRAIN_POLY
 }
 
 // Appends a candidate shape to the scan list; under a non-unit object scale it appends a scaled copy from ScaleTerrain.
-#define TERRAIN_STORE_SCAN_SHAPE(source, group)\
-    if (TerI->object_scale == 1.0f) {\
-        *cursor++ = source;\
-        ++group_shape_count;\
-    } else {\
-        ScaleTerrain[scaled_shape_count].material[0] = source->material[0];\
-        ScaleTerrain[scaled_shape_count].material[1] = source->material[1];\
-        ScaleTerrain[scaled_shape_count].flags = source->flags;\
-        ScaleTerrain[scaled_shape_count].normal_flags = source->normal_flags;\
-        for (i32 i = 0; i < 3; i++) {\
-            ScaleTerrain[scaled_shape_count].vertices[i].x = source->vertices[i].x;\
-            ScaleTerrain[scaled_shape_count].vertices[i].z = source->vertices[i].z;\
-            ScaleTerrain[scaled_shape_count].vertices[i].y = (source->vertices[i].y + group.origin.y) * TerI->inverse_object_scale - group.origin.y;\
-        }\
-        if (source->normals[1].y < 65535.0f) {\
-            ScaleTerrain[scaled_shape_count].vertices[3].x = source->vertices[3].x;\
-            ScaleTerrain[scaled_shape_count].vertices[3].z = source->vertices[3].z;\
-            ScaleTerrain[scaled_shape_count].vertices[3].y = (source->vertices[3].y + group.origin.y) * TerI->inverse_object_scale - group.origin.y;\
-            f32 inverse_length = TerrainDivideNonzeroPC(1.0f, NuFsqrt(source->normals[1].x * source->normals[1].x +\
-                                                                        source->normals[1].y * source->normals[1].y * TerI->object_scale_sq +\
-                                                                        source->normals[1].z * source->normals[1].z));\
-            ScaleTerrain[scaled_shape_count].normals[1].x = source->normals[1].x * inverse_length;\
-            ScaleTerrain[scaled_shape_count].normals[1].y = TerI->object_scale * source->normals[1].y * inverse_length;\
-            ScaleTerrain[scaled_shape_count].normals[1].z = source->normals[1].z * inverse_length;\
-        } else {\
-            ScaleTerrain[scaled_shape_count].normals[1].y = 65536.0f;\
-        }\
-        f32 inverse_length = TerrainDivideNonzeroPC(1.0f, NuFsqrt(source->normals[0].x * source->normals[0].x +\
-                                                                    source->normals[0].y * source->normals[0].y * TerI->object_scale_sq +\
-                                                                    source->normals[0].z * source->normals[0].z));\
-        ScaleTerrain[scaled_shape_count].normals[0].x = source->normals[0].x * inverse_length;\
-        ScaleTerrain[scaled_shape_count].normals[0].y = TerI->object_scale * source->normals[0].y * inverse_length;\
-        ScaleTerrain[scaled_shape_count].normals[0].z = source->normals[0].z * inverse_length;\
-        *cursor++ = &ScaleTerrain[scaled_shape_count];\
-        ++group_shape_count;\
-        ++scaled_shape_count;\
+#define TERRAIN_STORE_SCAN_SHAPE(source, group)                                                                                            \
+    if (TerI->object_scale == 1.0f) {                                                                                                      \
+        *cursor++ = source;                                                                                                                \
+        ++group_shape_count;                                                                                                               \
+    } else {                                                                                                                               \
+        ScaleTerrain[scaled_shape_count].material[0] = source->material[0];                                                                \
+        ScaleTerrain[scaled_shape_count].material[1] = source->material[1];                                                                \
+        ScaleTerrain[scaled_shape_count].flags = source->flags;                                                                            \
+        ScaleTerrain[scaled_shape_count].normal_flags = source->normal_flags;                                                              \
+        for (i32 i = 0; i < 3; i++) {                                                                                                      \
+            ScaleTerrain[scaled_shape_count].vertices[i].x = source->vertices[i].x;                                                        \
+            ScaleTerrain[scaled_shape_count].vertices[i].z = source->vertices[i].z;                                                        \
+            ScaleTerrain[scaled_shape_count].vertices[i].y =                                                                               \
+                (source->vertices[i].y + group.origin.y) * TerI->inverse_object_scale - group.origin.y;                                    \
+        }                                                                                                                                  \
+        if (source->normals[1].y < 65535.0f) {                                                                                             \
+            ScaleTerrain[scaled_shape_count].vertices[3].x = source->vertices[3].x;                                                        \
+            ScaleTerrain[scaled_shape_count].vertices[3].z = source->vertices[3].z;                                                        \
+            ScaleTerrain[scaled_shape_count].vertices[3].y =                                                                               \
+                (source->vertices[3].y + group.origin.y) * TerI->inverse_object_scale - group.origin.y;                                    \
+            f32 inverse_length =                                                                                                           \
+                TerrainDivideNonzeroPC(1.0f, NuFsqrt(source->normals[1].x * source->normals[1].x +                                         \
+                                                     source->normals[1].y * source->normals[1].y * TerI->object_scale_sq +                 \
+                                                     source->normals[1].z * source->normals[1].z));                                        \
+            ScaleTerrain[scaled_shape_count].normals[1].x = source->normals[1].x * inverse_length;                                         \
+            ScaleTerrain[scaled_shape_count].normals[1].y = TerI->object_scale * source->normals[1].y * inverse_length;                    \
+            ScaleTerrain[scaled_shape_count].normals[1].z = source->normals[1].z * inverse_length;                                         \
+        } else {                                                                                                                           \
+            ScaleTerrain[scaled_shape_count].normals[1].y = 65536.0f;                                                                      \
+        }                                                                                                                                  \
+        f32 inverse_length = TerrainDivideNonzeroPC(1.0f, NuFsqrt(source->normals[0].x * source->normals[0].x +                            \
+                                                                  source->normals[0].y * source->normals[0].y * TerI->object_scale_sq +    \
+                                                                  source->normals[0].z * source->normals[0].z));                           \
+        ScaleTerrain[scaled_shape_count].normals[0].x = source->normals[0].x * inverse_length;                                             \
+        ScaleTerrain[scaled_shape_count].normals[0].y = TerI->object_scale * source->normals[0].y * inverse_length;                        \
+        ScaleTerrain[scaled_shape_count].normals[0].z = source->normals[0].z * inverse_length;                                             \
+        *cursor++ = &ScaleTerrain[scaled_shape_count];                                                                                     \
+        ++group_shape_count;                                                                                                               \
+        ++scaled_shape_count;                                                                                                              \
     }
 
 extern "C" {
