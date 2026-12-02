@@ -16911,8 +16911,10 @@ extern "C" {
         query->movement.y = 0.0f;
 
         if (push == 1) {
+            f32 normal_z;
             query->movement.x = query->movement_normal.x * shape->radius * (f64)0.15f;
-            query->movement.z = query->movement_normal.z * shape->radius * (f64)0.15f;
+            normal_z = query->movement_normal.z;
+            query->movement.z = normal_z * shape->radius * (f64)0.15f;
             shape->offset.x += query->movement_normal.x * shape->radius * (f64)0.05f;
             shape->offset.z += query->movement_normal.z * shape->radius * (f64)0.05f;
         } else {
@@ -25200,56 +25202,60 @@ extern "C" {
         f32 range;
         f32 volume;
         if (debris_suspended != 0 || update_debris_enabled == 0) {
-            return;
-        }
-        AddDebrisEffect(handle, effect, position->x, position->y, position->z);
-        if (*handle == -1) {
-            return;
-        }
-        debkeydata[*handle].finite_count = count;
-        now = debtab[effect]->time_group == DEBRIS_DRAW_PANEL ? panelglobaltime : globaltime;
-        debkeydata[*handle].emission_disabled = 0;
-        offset = debkeydata[*handle].emission_time - now;
-        debkeydata[*handle].emission_time -= offset;
-        debkeydata[*handle].emission_end_time -= offset;
-        debkeydata[*handle].emission_epoch = debkeydata[*handle].last_update_time;
-        debkeydata[*handle].finite = 1;
-        debkeydata[*handle].cutoff_distance =
-            (debris_cutoff_camera_vec == NULL ? 0.0f : NuVecDist(position, (NUVEC *)debris_cutoff_camera_vec, NULL));
-        if (debkeydata[*handle].process_collision_sound != 0) {
-            DEBRIS_INFO **effects = debtab;
-            volume = 0.0f;
-            if (effects[effect]->sound_range_override == 0.0f) {
-                if (effects[effect]->sound_range == 0.0f) {
-                    range = effects[effect]->clip_extent;
+        } else {
+            f32 y;
+            f32 emission_time;
+            y = position->y;
+            AddDebrisEffect(handle, effect, position->x, y, position->z);
+            if (*handle == -1) {
+                return;
+            }
+            debkeydata[*handle].finite_count = count;
+            now = debtab[effect]->time_group == DEBRIS_DRAW_PANEL ? panelglobaltime : globaltime;
+            debkeydata[*handle].emission_disabled = 0;
+            emission_time = debkeydata[*handle].emission_time;
+            offset = emission_time - now;
+            debkeydata[*handle].emission_time -= offset;
+            debkeydata[*handle].emission_end_time -= offset;
+            debkeydata[*handle].emission_epoch = debkeydata[*handle].last_update_time;
+            debkeydata[*handle].finite = 1;
+            debkeydata[*handle].cutoff_distance =
+                (debris_cutoff_camera_vec == NULL ? 0.0f : NuVecDist(position, (NUVEC *)debris_cutoff_camera_vec, NULL));
+            if (debkeydata[*handle].process_collision_sound != 0) {
+                DEBRIS_INFO **effects = debtab;
+                volume = 0.0f;
+                if (effects[effect]->sound_range_override == 0.0f) {
+                    if (effects[effect]->sound_range == 0.0f) {
+                        range = effects[effect]->clip_extent;
+                    } else {
+                        range = effects[effect]->sound_range;
+                    }
                 } else {
-                    range = effects[effect]->sound_range;
+                    range = effects[effect]->sound_range_override;
                 }
-            } else {
-                range = effects[effect]->sound_range_override;
-            }
-            if (debkeydata[*handle].cutoff_distance < range) {
-                for (sound = 0; sound < 4; ++sound) {
-                    if (effects[effect]->sound_data[sound * 3] != -1) {
-                        SetSfxBit_On(effects[effect]->sound_data[sound * 3]);
+                if (debkeydata[*handle].cutoff_distance < range) {
+                    for (sound = 0; sound < 4; ++sound) {
+                        if (effects[effect]->sound_data[sound * 3] != -1) {
+                            SetSfxBit_On(effects[effect]->sound_data[sound * 3]);
+                        }
+                    }
+                    volume = (range - debkeydata[*handle].cutoff_distance) / range;
+                }
+                if (debkeydata[*handle].cutoff_distance < range) {
+                    for (sound = 0; sound < 4; ++sound) {
+                        if (effects[effect]->sound_data[sound * 3] != -1 && effects[effect]->sound_data[sound * 3 + 1] == 1) {
+                            PlaySfxByIdEx(effects[effect]->sound_data[sound * 3], position, volume, 1.0f);
+                            effects = debtab;
+                        }
                     }
                 }
-                volume = (range - debkeydata[*handle].cutoff_distance) / range;
             }
-            if (debkeydata[*handle].cutoff_distance < range) {
-                for (sound = 0; sound < 4; ++sound) {
-                    if (effects[effect]->sound_data[sound * 3] != -1 && effects[effect]->sound_data[sound * 3 + 1] == 1) {
-                        PlaySfxByIdEx(effects[effect]->sound_data[sound * 3], position, volume, 1.0f);
-                        effects = debtab;
-                    }
-                }
+            if (emitter_momentum != NULL) {
+                DebrisEmitterMomentum(*handle, emitter_momentum->x, emitter_momentum->y, emitter_momentum->z);
             }
-        }
-        if (emitter_momentum != NULL) {
-            DebrisEmitterMomentum(*handle, emitter_momentum->x, emitter_momentum->y, emitter_momentum->z);
-        }
-        if (particle_momentum != NULL) {
-            DebrisParticleMomentum(*handle, particle_momentum->x, particle_momentum->y, particle_momentum->z);
+            if (particle_momentum != NULL) {
+                DebrisParticleMomentum(*handle, particle_momentum->x, particle_momentum->y, particle_momentum->z);
+            }
         }
     }
 

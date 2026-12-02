@@ -12492,8 +12492,10 @@ extern "C" void ReadInstAnimBlockDlist(NUFILE file, NUGSCN *scene) {
         for (i = 0; i < display_list->special_count; i++) {
             i32 index = (i32)display_list->specials[i].instance_animation;
             if (index != -1) {
+                NUDISPLAY_SPECIAL *specials;
                 display_list->specials[i].instance_animation = &animations[index];
-                display_list->specials[i].instance_animation->matrix = display_list->specials[i].instance_matrix;
+                specials = display_list->specials;
+                display_list->specials[i].instance_animation->matrix = specials[i].instance_matrix;
                 display_list->specials[i].instance_animation->instance_index = i;
             } else {
                 display_list->specials[i].instance_animation = NULL;
@@ -12874,7 +12876,7 @@ extern "C" {
 }
 
 void NuRndrLine2di(i32 x0, i32 y0, i32 x1, i32 y1, i32 colour, NUMTL *material) {
-    i32 colour_local = colour; // MATCH-EXCEPTION: parameter copied to a local; VC8 register choice (U20)
+    i32 colour_local = colour;
     NULGTVERTEX *vertex;
     ++NuPrimCSPos;
     NuPrimSetCoordinateSystem(0);
@@ -19788,25 +19790,32 @@ extern "C" {
     }
 
     VUFNT *NuQFntLoadPtr(char *path, char *texture_path, i32 flags, i32 plane, VARIPTR *buffer, VARIPTR *end) {
-        VUFNT *font = NuQFntRead(path, buffer, *end);
         VARIPTR saved;
-        char filename[1024];
-        VUFNT *reader;
-        NUQFNT_RENDER_DATA *platform;
-        i32 size;
         i32 texture_id;
+        char filename[1024];
+        NUQFNT_RENDER_DATA *platform;
+        VUFNT *reader;
+        i32 size;
+        VUFNT *font = NuQFntRead(path, buffer, *end);
+        u32 address;
+        char unused;
         if (font != NULL) {
             return font;
         }
         saved = *buffer;
         buffer->addr = (buffer->addr + 15) & ~15U;
         sprintf(filename, "%s.qfn", path);
-        size = NuFileLoadBuffer(filename, buffer->void_ptr, end->addr - buffer->addr);
+        address = buffer->addr;
+        size = NuFileLoadBuffer(filename, buffer->void_ptr, end->addr - address);
         if (size != 0) {
+            VUCHARIDX *unicode_map;
+            VUCHARIDX *relocated;
             font = (VUFNT *)buffer->void_ptr;
             reader = font;
             reader->glyphs = (VUFNTCHAR *)((u32)reader->glyphs + (u32)font);
-            reader->unicode_map = (VUCHARIDX *)((u32)reader->unicode_map + (u32)font);
+            relocated = (VUCHARIDX *)((u32)reader->unicode_map + (u32)font);
+            unicode_map = relocated;
+            reader->unicode_map = unicode_map;
             buffer->addr = (buffer->addr + size + 15) & ~15U;
             platform = (NUQFNT_RENDER_DATA *)buffer->void_ptr;
             reader->platform_data = platform;
@@ -19824,11 +19833,15 @@ extern "C" {
             if (texture_id != 0) {
                 font->material = NuMtlCreate(1);
                 if (font->material != NULL) {
+                    u32 attribs;
+                    NUMTL *material;
                     font->material->diffuse_r = 1.0f;
                     font->material->diffuse_g = 1.0f;
                     font->material->diffuse_b = 1.0f;
-                    font->material->attribs.word = (font->material->attribs.word & ~0x1000U) | 0x2000U;
-                    font->material->attribs.word |= 0xc000U;
+                    material = font->material;
+                    material->attribs.word = (font->material->attribs.word & ~0x1000U) | 0x2000U;
+                    attribs = font->material->attribs.word;
+                    font->material->attribs.word = attribs | 0xc000U;
                     font->material->opacity = 1.0f;
                     font->material->attribs.word = (font->material->attribs.word & ~14U) | 1U;
                     font->material->attribs.word |= 0x40000U;
@@ -21541,9 +21554,10 @@ extern "C" {
 }
 
 extern "C" void NuDisplayListCreateDynMtlList_candidate(VARIPTR *buffer, VARIPTR end) {
+    VARIPTR *buffer_local = buffer;
     i32 i;
     NUDISPLAYLISTITEM *first;
-    NuDisplayListCreate(&PCDynamicDisplayScene, buffer, end, PCMaterialBlockItemCount * 600, 600, 0, 0, 600, 0, 0);
+    NuDisplayListCreate(&PCDynamicDisplayScene, buffer_local, end, PCMaterialBlockItemCount * 600, 600, 0, 0, 600, 0, 0);
     i32 geometry = PCMaterialGeometryItemIndex;
     i32 block = PCMaterialBlockItemCount;
     PCDynamicDisplayScene.sort_count = 0;
@@ -21574,29 +21588,29 @@ extern "C" void NuDisplayListCreateDynMtlList_candidate(VARIPTR *buffer, VARIPTR
         PCDynamicDisplayScene.material_lists[i + 5]->scene = &PCDynamicDisplayScene;
         PCDynamicDisplayScene.material_lists[i + 5]->material_id = i + 5;
     }
-    buffer->addr = (buffer->addr + 15) & ~15u;
+    buffer_local->addr = (buffer_local->addr + 15) & ~15u;
     PCDisplayMaterialAddCount = 0;
-    PCDisplayMaterialAddQueue = (NUMTL **)buffer->void_ptr;
-    buffer->addr += 600 * sizeof(NUMTL *);
+    PCDisplayMaterialAddQueue = (NUMTL **)buffer_local->void_ptr;
+    buffer_local->addr += 600 * sizeof(NUMTL *);
     PCDisplayMaterialDeleteCount = 0;
-    PCDisplayMaterialDeleteQueue = (NUMTL **)buffer->void_ptr;
-    buffer->addr += 600 * sizeof(NUMTL *);
-    PCDisplayMaterialReferenceCounts = buffer->u8_ptr;
-    buffer->addr += 600;
-    PCDisplayMaterialStreamUsed = buffer->u8_ptr;
-    buffer->addr += 600;
+    PCDisplayMaterialDeleteQueue = (NUMTL **)buffer_local->void_ptr;
+    buffer_local->addr += 600 * sizeof(NUMTL *);
+    PCDisplayMaterialReferenceCounts = buffer_local->u8_ptr;
+    buffer_local->addr += 600;
+    PCDisplayMaterialStreamUsed = buffer_local->u8_ptr;
+    buffer_local->addr += 600;
     memset(PCDisplayMaterialReferenceCounts, 0, 600);
     memset(PCDisplayMaterialStreamUsed, 0, 600);
-    PCDisplayMaterialStreamStart.addr = (buffer->addr + 15) & ~15u;
-    buffer->addr = ((buffer->addr + 15) & ~15u) + 0x12c00;
-    PCDisplayMaterialStreamEnd = *buffer;
+    PCDisplayMaterialStreamStart.addr = (buffer_local->addr + 15) & ~15u;
+    buffer_local->addr = ((buffer_local->addr + 15) & ~15u) + 0x12c00;
+    PCDisplayMaterialStreamEnd = *buffer_local;
     first = PCDisplayList2d.first;
     first->type = NUDLIST_NEXT;
     first->next = NULL;
     first->id = NUDLISTITEM_JUMP;
     PCDisplayList2d.mtl_last = PCDisplayList2d.first;
-    PCDisplayList2d.state = (NURNDRLIBSTATE *)((buffer->addr + 3) & ~3u);
-    buffer->addr = ((buffer->addr + 3) & ~3u) + sizeof(NURNDRLIBSTATE);
+    PCDisplayList2d.state = (NURNDRLIBSTATE *)((buffer_local->addr + 3) & ~3u);
+    buffer_local->addr = ((buffer_local->addr + 3) & ~3u) + sizeof(NURNDRLIBSTATE);
     NuDisplayListResetStateCache(PCDisplayList2d.state);
     PCDynamicDisplayScene.render_flags |= 0x10;
     PCDisplayList2d.mtl_last = PCDisplayList2d.first;
@@ -21613,7 +21627,7 @@ i32 NuDisplayListAddRenderScene(void) {
     NUDISPLAYLIST *dlist;
     NUDISPLAYLISTITEM *item;
     i32 count;
-    i32 n;
+    i32 n = 0;
     i32 m;
     i32 result;
 

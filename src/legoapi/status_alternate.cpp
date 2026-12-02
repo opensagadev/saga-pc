@@ -595,7 +595,9 @@ extern "C" {
                     if (StatusAltZoom == 1.1f) {
                         stage->step_time = 3.1f;
                     } else {
-                        speed = 1.0 - ((f64)NuTrigTable[((i32)((f64)speed * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) * 0.5;
+                        f64 wave;
+                        wave = ((f64)NuTrigTable[((i32)((f64)speed * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) * 0.5;
+                        speed = 1.0 - wave;
                         speed = (f64)speed * 0.25;
                         StatusAltZoom = SeekLinearF(StatusAltZoom, 1.1f, speed);
                     }

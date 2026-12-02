@@ -1152,8 +1152,6 @@ static i32 GizObstacles_BoltHit(void *world, void *data, GAMEOBJECT *attacker, N
                 (obstacle->runtime_flags & GIZOBSTACLE_DESTROYED)) {
                 continue;
             }
-            // MATCH-EXCEPTION: the radius local feeds only the first bound; the original then loads the position
-            // before the radius in the z and y "+" bounds, which no other form of this test reproduces.
             obstacle_radius = obstacle->evaluated_radius;
             if (maximum->x < obstacle->evaluated_position.x - obstacle_radius ||
                 minimum->x > obstacle->evaluated_position.x + obstacle->evaluated_radius ||

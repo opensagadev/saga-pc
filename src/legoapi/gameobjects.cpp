@@ -456,14 +456,19 @@ void UpdateLastSafePosition(GAMEOBJECT *object) {
             unsafe = 0;
         }
         do {
-            if ((object->flags_ef4 & 4) != 0) {
+            u32 no_safe_position;
+            u32 ground_flags;
+            f32 floor_height;
+            no_safe_position = object->flags_ef4 & 4;
+            if (no_safe_position != 0) {
                 break;
             }
             context = object->player.character_context;
             if ((CInfo[context].flags & 0x800000000ULL) != 0) {
                 break;
             }
-            if (object->ground_flags == 0 &&
+            ground_flags = object->ground_flags;
+            if (ground_flags == 0 &&
                 (context == CHARACTER_CONTEXT_NONE ||
                  (context != LEGOCONTEXT_BEENTAKENOVER && context != LEGOCONTEXT_EATEN && context != LEGOCONTEXT_GETIN)) &&
                 !VehicleArea) {
@@ -473,7 +478,8 @@ void UpdateLastSafePosition(GAMEOBJECT *object) {
                     break;
                 }
             }
-            if (object->floor_height == 2000000.0f) {
+            floor_height = object->floor_height;
+            if (floor_height == 2000000.0f) {
                 break;
             }
             platform = object->terrain_platform_id;

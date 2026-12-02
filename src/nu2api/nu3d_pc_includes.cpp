@@ -9888,14 +9888,15 @@ extern "C" {
     }
 
     void PCGraphicsInitializeFramebuffers(u32 flags, i32 unused, VARIPTR *buffer, VARIPTR end) {
+        u32 flags_local = flags;
         memset(PcFramebufferPool, 0, sizeof(PcFramebufferPool));
         memset(PcFramebufferActive, 0, sizeof(PcFramebufferActive));
         PcBoundFramebuffer = NULL;
         PcDefaultFramebuffer = NULL;
         PcSecondaryFramebuffer = NULL;
         bool multi = PCDeviceBackend.caps.simultaneous_render_targets > 1;
-        bool second = multi && (flags & 2);
-        bool third = multi && (flags & 4);
+        bool second = multi && (flags_local & 2);
+        bool third = multi && (flags_local & 4);
         PcDefaultFramebuffer = PCGraphicsCreateFramebuffer();
         PCGraphicsAttachFramebuffer(PcDefaultFramebuffer, 0, PCDeviceBackend.textures[0], 0);
         PcDefaultFramebuffer->clear_colour[0] = 0;

@@ -50,13 +50,19 @@ differently, usually a little *before* the first differing instruction.
    only one side reads (I64).
 4. Form one hypothesis from the rule, write that spelling, rebuild the one object and compare. Each
    rule here closed its examples in one to five compiles once it was known.
-5. If the natural spellings of that spot do not match, leave the function. Dummy locals, repeated
-   stores, casts to steer a register and reordered unrelated declarations are not the original code.
+5. If the natural spellings of that spot do not match, try a local: a parameter copied to a local, a
+   field or pointer read into a local just before its use, or a second pointer to the same global.
+   Such locals are ordinary source the original programmers wrote often, so they need no marker
+   (decided 2026-12-02). Also ordinary source: any order of local declarations, a dead
+   initialiser (`f32 distance = 0.0f;`), an unused local, an `else` instead of an early `return`, a loop written as
+   `while`, and a cast that changes the code. Not the original code: `register`, extra `{ }`
+   blocks around statements, doubled parentheses, pragmas, branch hints, per-function flags and
+   casts that change nothing. Constant-first comparisons are not used (no function needed them alone).
 
 `python3 tools/matching/permute2.py <function>` tries random natural rewrites
-(`tools/matching/mutate.py`). Nearly all its exact finds rely on a compiler-steering temporary (the x87
-key of [x87 code](x87.md)), which is not allowed source: use it to **locate** the deciding expression, then look
-for the natural statement with the same effect. `tools/matching/idiomfix.py` applies one idiom's
+(`tools/matching/mutate.py`). Nearly all its exact finds rely on a temporary local (the x87
+key of [x87 code](x87.md)). A temporary is allowed source: give it a real name and keep the smallest
+form. Finds that need `--unnatural` probes (`register`, extra blocks, constant-first comparisons) are not. `tools/matching/idiomfix.py` applies one idiom's
 rewrite to every tagged function. After a header change, a unit move or a removed `noinline` mark, run
 a full match and compare per-function percent (`tools/matching/unitscore.py`), not only the exact count.
 
