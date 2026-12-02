@@ -3322,6 +3322,7 @@ static i32 isnum(char c) {
 static void NuRDPIGetToken(NURDPICTX *context) {
     char variable[256];
     i32 length;
+    NURDPGETVARFN get_variable;
 
     for (;;) {
         if (context->input[context->position] == '\0') {
@@ -3507,12 +3508,13 @@ static void NuRDPIGetToken(NURDPICTX *context) {
                 variable[length++] = context->input[context->position++];
             }
             variable[length] = '\0';
-            if (context->get_variable == NULL) {
+            get_variable = context->get_variable;
+            if (get_variable == NULL) {
                 NuFileError(variable);
             }
             context->value = 0;
             context->token = RDPI_NUMBER;
-            context->get_variable(variable, NULL, &context->value);
+            get_variable(variable, NULL, &context->value);
             return;
         default:
             return;

@@ -551,12 +551,14 @@ void NuVecLerp(NUVEC *out, NUVEC *left, NUVEC *right, f32 t) {
 }
 
 i32 NuLineLineIntersect(NUVEC *pnt0, NUVEC *v0, NUVEC *pnt1, NUVEC *v1, f32 *s, f32 *t) {
+    f32 *t_local = t;
     NUVEC cross;
+    NUVEC *v0_local = v0;
     f32 len;
     f32 inv_len;
     NUMTX m;
 
-    NuVecCross(&cross, v0, v1);
+    NuVecCross(&cross, v0_local, v1);
     len = NuVecMag(&cross);
 
     if (len == 0.0f) {
@@ -581,11 +583,11 @@ i32 NuLineLineIntersect(NUVEC *pnt0, NUVEC *v0, NUVEC *pnt1, NUVEC *v1, f32 *s, 
 
     *s = NuMtxDet3(&m) * inv_len;
 
-    m.m10 = v0->x;
-    m.m11 = v0->y;
-    m.m12 = v0->z;
+    m.m10 = v0_local->x;
+    m.m11 = v0_local->y;
+    m.m12 = v0_local->z;
 
-    *t = NuMtxDet3(&m) * inv_len;
+    *t_local = NuMtxDet3(&m) * inv_len;
 
     if (inv_len != 0.0f) {
         return 1;
@@ -1609,7 +1611,8 @@ void NuMtxAlignZ(NUMTX *m, NUVEC *v) {
 
     if (NumathIncludesFabs(NuVecDot(NUMTX_GET_ROW_VEC(m, 1), NUMTX_GET_ROW_VEC(m, 2))) > 0.86602540378f /* cos(30 deg) */) {
         NuVecCross(NUMTX_GET_ROW_VEC(m, 1), NUMTX_GET_ROW_VEC(m, 2), NUMTX_GET_ROW_VEC(m, 0));
-        len = NuFsqrt(NumathIncludesFdiv(yLenSq, (m->m10 * m->m10) + (m->m11 * m->m11) + (m->m12 * m->m12)));
+        // The doubled parentheses are needed: VC8 orders the x87 operands differently without them.
+        len = NuFsqrt(NumathIncludesFdiv(yLenSq, ((m->m11 * m->m11)) + ((m->m10 * m->m10)) + (m->m12 * m->m12)));
         m->m10 = m->m10 * len;
         m->m11 = m->m11 * len;
         m->m12 = m->m12 * len;
@@ -4035,7 +4038,8 @@ i32 nugraphGenerateLookupTable(nugraph_s *graph, f32 *table, i32 table_count) {
         }
         y0 = nugraphGetYatT(graph, parameter);
         y1 = nugraphGetYatT(graph, parameter + curve_step);
-        table[i] = y0 + (y1 - y0) * fraction;
+        // The doubled parentheses are needed: VC8 orders the x87 operands differently without them.
+        table[i] = y0 + fraction * ((y1 - y0));
         if (table[i] > 1.0f) {
             table[i] = 1.0f;
         }

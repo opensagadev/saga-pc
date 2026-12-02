@@ -592,17 +592,14 @@ static void GameObjectForceApart2D(GAMEOBJECT *first, GAMEOBJECT *second) {
 }
 
 i32 APIObjectCollision2D(APIOBJECT *first_input, APIOBJECT *second_input) {
-    GAMEOBJECT *first = (GAMEOBJECT *)first_input;
     GAMEOBJECT *second = (GAMEOBJECT *)second_input;
     f32 value;
-    f32 first_weight;
-    f32 second_weight;
+    f32 distance = 0.0f;
     i32 already_touching;
+    GAMEOBJECT *first = (GAMEOBJECT *)first_input;
+    f32 first_weight = 0.0f;
     NUVEC *first_position = &first->initial_position;
     NUVEC *second_position = &second->initial_position;
-    f32 distance;
-    f32 first_speed;
-    f32 second_speed;
     f32 first_dot;
     f32 second_dot;
     f32 force;
@@ -610,6 +607,9 @@ i32 APIObjectCollision2D(APIOBJECT *first_input, APIOBJECT *second_input) {
     NUVEC first_component;
     NUVEC second_component;
     NUVEC average;
+    f32 second_speed;
+    f32 first_speed;
+    f32 second_weight;
     if ((U64_PAIR(first->collision_contact_mask) & U64_PAIR(second->collision_identity_mask)) != 0 ||
         (U64_PAIR(second->collision_contact_mask) & U64_PAIR(first->collision_identity_mask)) != 0) {
         already_touching = 1;

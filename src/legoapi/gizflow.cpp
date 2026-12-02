@@ -390,54 +390,57 @@ void ProcessFlowBox(GIZFLOW *system, FLOWBOX *box, u8 frame) {
         FlowBoxActivationFeedback(system, box);
     }
     if ((box->state_flags_low & FLOWBOX_ENABLED) == 0 || !flowbox_callbacks[box->type].process(system, box, frame)) {
-        return;
-    }
-
-    if ((box->state_flags & 0x400) != 0 && (box->state_flags & 0x800) != 0) {
-        box->state_flags &= (u16)~0x400;
-    }
-    box->state_flags = (u16)((box->state_flags & (u16)~FLOWBOX_ENABLED) | 0x802);
-
-    if (box->type == 0) {
-        u16 set_visibility = (box->state_flags >> 3) & 1;
-        if (set_visibility || (box->state_flags & FLOWBOX_END_DEACTIVATED) != 0) {
-            if (box->child_count == 0) {
-                data = (FLOWBOXGIZMODATA *)box->data;
-                if (set_visibility) {
-                    for (i = 0; i < data->gizmo_count; ++i) {
-                        GizmoSetVisibility(system->gizmo_sys, data->gizmos[i]->gizmo, 0, 1);
-                    }
-                } else if ((box->state_flags & FLOWBOX_END_DEACTIVATED) != 0) {
-                    for (i = 0; i < data->gizmo_count; ++i) {
-                        GizmoActivate(system->gizmo_sys, data->gizmos[i]->gizmo, 0, 1);
-                    }
-                }
-                box->state_flags &= (u16)~0x20;
-            } else {
-                box->state_flags |= 0x20;
-            }
+    } else {
+        u16 state_flags;
+        state_flags = box->state_flags;
+        if ((state_flags & 0x400) != 0 && (box->state_flags & 0x800) != 0) {
+            box->state_flags &= (u16)~0x400;
         }
-        if ((box->state_flags & (FLOWBOX_REVERSE | FLOWBOX_REVERSE_INVISIBLE)) != 0) {
-            box->state_flags |= 0x120;
-            for (i = 0; i < box->parent_count; ++i) {
-                if (box->parents[i]->type == 1) {
-                    box->parents[i]->state_flags |= 0x200;
-                }
-                if (box->parents[i]->type == 0 && (box->parents[i]->state_flags_low & FLOWBOX_REVERSE) != 0) {
-                    box->parents[i]->state_flags |= 0x100;
-                    box->parents[i]->state_flags |= 0x20;
+        box->state_flags = (u16)((box->state_flags & (u16)~FLOWBOX_ENABLED) | 0x802);
+
+        if (box->type == 0) {
+            u16 set_visibility = (box->state_flags >> 3) & 1;
+            if (set_visibility || (box->state_flags & FLOWBOX_END_DEACTIVATED) != 0) {
+                if (box->child_count == 0) {
+                    data = (FLOWBOXGIZMODATA *)box->data;
+                    if ((box->state_flags >> 3) & 1) {
+                        for (i = 0; i < data->gizmo_count; ++i) {
+                            GizmoSetVisibility(system->gizmo_sys, data->gizmos[i]->gizmo, 0, 1);
+                        }
+                    } else if ((box->state_flags & FLOWBOX_END_DEACTIVATED) != 0) {
+                        i = 0;
+                        while (i < data->gizmo_count) {
+                            GizmoActivate(system->gizmo_sys, data->gizmos[i]->gizmo, 0, 1);
+                            i += 1;
+                        }
+                    }
+                    box->state_flags &= (u16)~0x20;
+                } else {
+                    box->state_flags |= 0x20;
                 }
             }
+            if ((box->state_flags & (FLOWBOX_REVERSE | FLOWBOX_REVERSE_INVISIBLE)) != 0) {
+                box->state_flags |= 0x120;
+                for (i = 0; i < box->parent_count; ++i) {
+                    if (box->parents[i]->type == 1) {
+                        box->parents[i]->state_flags |= 0x200;
+                    }
+                    if (box->parents[i]->type == 0 && (box->parents[i]->state_flags_low & FLOWBOX_REVERSE) != 0) {
+                        box->parents[i]->state_flags |= 0x100;
+                        box->parents[i]->state_flags |= 0x20;
+                    }
+                }
+            }
         }
-    }
-    if (box->type != 0) {
-        CheckIfParentsFinished(system, box);
-    }
-    for (i = 0; i < box->child_count; ++i) {
-        box->children[i]->state_flags |= FLOWBOX_ENABLED;
-        if (box->children[i]->last_process_frame != frame || box->type == 1) {
-            box->children[i]->last_process_frame = frame;
-            ProcessFlowBox(system, box->children[i], frame);
+        if (box->type != 0) {
+            CheckIfParentsFinished(system, box);
+        }
+        for (i = 0; i < box->child_count; ++i) {
+            box->children[i]->state_flags |= FLOWBOX_ENABLED;
+            if (box->children[i]->last_process_frame != frame || box->type == 1) {
+                box->children[i]->last_process_frame = frame;
+                ProcessFlowBox(system, box->children[i], frame);
+            }
         }
     }
 }

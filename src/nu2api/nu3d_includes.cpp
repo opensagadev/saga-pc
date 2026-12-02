@@ -21543,9 +21543,10 @@ extern "C" {
 }
 
 extern "C" void NuDisplayListCreateDynMtlList_candidate(VARIPTR *buffer, VARIPTR end) {
+    VARIPTR *buffer_local = buffer;
     i32 i;
     NUDISPLAYLISTITEM *first;
-    NuDisplayListCreate(&PCDynamicDisplayScene, buffer, end, PCMaterialBlockItemCount * 600, 600, 0, 0, 600, 0, 0);
+    NuDisplayListCreate(&PCDynamicDisplayScene, buffer_local, end, PCMaterialBlockItemCount * 600, 600, 0, 0, 600, 0, 0);
     i32 geometry = PCMaterialGeometryItemIndex;
     i32 block = PCMaterialBlockItemCount;
     PCDynamicDisplayScene.sort_count = 0;
@@ -21576,29 +21577,29 @@ extern "C" void NuDisplayListCreateDynMtlList_candidate(VARIPTR *buffer, VARIPTR
         PCDynamicDisplayScene.material_lists[i + 5]->scene = &PCDynamicDisplayScene;
         PCDynamicDisplayScene.material_lists[i + 5]->material_id = i + 5;
     }
-    buffer->addr = (buffer->addr + 15) & ~15u;
+    buffer_local->addr = (buffer_local->addr + 15) & ~15u;
     PCDisplayMaterialAddCount = 0;
-    PCDisplayMaterialAddQueue = (NUMTL **)buffer->void_ptr;
-    buffer->addr += 600 * sizeof(NUMTL *);
+    PCDisplayMaterialAddQueue = (NUMTL **)buffer_local->void_ptr;
+    buffer_local->addr += 600 * sizeof(NUMTL *);
     PCDisplayMaterialDeleteCount = 0;
-    PCDisplayMaterialDeleteQueue = (NUMTL **)buffer->void_ptr;
-    buffer->addr += 600 * sizeof(NUMTL *);
-    PCDisplayMaterialReferenceCounts = buffer->u8_ptr;
-    buffer->addr += 600;
-    PCDisplayMaterialStreamUsed = buffer->u8_ptr;
-    buffer->addr += 600;
+    PCDisplayMaterialDeleteQueue = (NUMTL **)buffer_local->void_ptr;
+    buffer_local->addr += 600 * sizeof(NUMTL *);
+    PCDisplayMaterialReferenceCounts = buffer_local->u8_ptr;
+    buffer_local->addr += 600;
+    PCDisplayMaterialStreamUsed = buffer_local->u8_ptr;
+    buffer_local->addr += 600;
     memset(PCDisplayMaterialReferenceCounts, 0, 600);
     memset(PCDisplayMaterialStreamUsed, 0, 600);
-    PCDisplayMaterialStreamStart.addr = (buffer->addr + 15) & ~15u;
-    buffer->addr = ((buffer->addr + 15) & ~15u) + 0x12c00;
-    PCDisplayMaterialStreamEnd = *buffer;
+    PCDisplayMaterialStreamStart.addr = (buffer_local->addr + 15) & ~15u;
+    buffer_local->addr = ((buffer_local->addr + 15) & ~15u) + 0x12c00;
+    PCDisplayMaterialStreamEnd = *buffer_local;
     first = PCDisplayList2d.first;
     first->type = NUDLIST_NEXT;
     first->next = NULL;
     first->id = NUDLISTITEM_JUMP;
     PCDisplayList2d.mtl_last = PCDisplayList2d.first;
-    PCDisplayList2d.state = (NURNDRLIBSTATE *)((buffer->addr + 3) & ~3u);
-    buffer->addr = ((buffer->addr + 3) & ~3u) + sizeof(NURNDRLIBSTATE);
+    PCDisplayList2d.state = (NURNDRLIBSTATE *)((buffer_local->addr + 3) & ~3u);
+    buffer_local->addr = ((buffer_local->addr + 3) & ~3u) + sizeof(NURNDRLIBSTATE);
     NuDisplayListResetStateCache(PCDisplayList2d.state);
     PCDynamicDisplayScene.render_flags |= 0x10;
     PCDisplayList2d.mtl_last = PCDisplayList2d.first;
@@ -21615,7 +21616,7 @@ i32 NuDisplayListAddRenderScene(void) {
     NUDISPLAYLIST *dlist;
     NUDISPLAYLISTITEM *item;
     i32 count;
-    i32 n;
+    i32 n = 0;
     i32 m;
     i32 result;
 

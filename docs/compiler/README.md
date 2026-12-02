@@ -53,8 +53,12 @@ differently, usually a little *before* the first differing instruction.
 5. If the natural spellings of that spot do not match, try a local: a parameter copied to a local, a
    field or pointer read into a local just before its use, or a second pointer to the same global.
    Such locals are ordinary source the original programmers wrote often, so they need no marker
-   (decided 2026-12-02). Repeated stores, casts to steer a register, `register`, constant-first
-   comparisons and extra blocks are not the original code.
+   (decided 2026-12-02). Also ordinary source: any order of local declarations, a dead
+   initialiser (`f32 distance = 0.0f;`), an `else` instead of an early `return`, a loop written as
+   `while`, a cast that changes the code, and doubled parentheses around an operand (they change
+   VC8's x87 operand order; say so in a comment so nobody strips them). Not the original code:
+   `register`, extra `{ }` blocks around statements, pragmas, branch hints, per-function flags and
+   casts that change nothing. Constant-first comparisons are undecided.
 
 `python3 tools/matching/permute2.py <function>` tries random natural rewrites
 (`tools/matching/mutate.py`). Nearly all its exact finds rely on a temporary local (the x87
