@@ -2630,7 +2630,7 @@ extern "C" void FixUpLevels(struct level_fixup_s *fixup) {
                 PODRACEB_LDATA->init = PodRaceBInit;
                 PODRACEB_LDATA->reset = PodRaceBReset;
                 PODRACEB_LDATA->update = PodRaceBUpdate;
-                PODRACEB_LDATA->always_update = fun_004daa50;
+                PODRACEB_LDATA->always_update = PodRaceAlwasyUpdate;
                 PODRACEB_LDATA->draw_panel = PodRacePanel;
             }
             level = Level_FindByName("podrace_a", NULL);
@@ -2649,7 +2649,7 @@ extern "C" void FixUpLevels(struct level_fixup_s *fixup) {
                 dat_0087b0b4->init = PodRaceCInit;
                 dat_0087b0b4->reset = PodRaceCReset;
                 dat_0087b0b4->update = PodRaceCUpdate;
-                dat_0087b0b4->always_update = fun_004daa50;
+                dat_0087b0b4->always_update = PodRaceAlwasyUpdate;
                 dat_0087b0b4->draw_panel = PodRacePanel;
             }
             level = Level_FindByName("PodRace_Outro1", NULL);

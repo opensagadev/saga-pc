@@ -472,11 +472,11 @@ extern "C" {
         }
     }
 
-    i32 fun_0040eb70() {
+    i32 DidBoltHitChrisJobby() {
         return 0;
     }
 
-    void fun_0040eb80(GAMEOBJECT *object, NUMTX *matrix) {
+    void ChrisGetTargetedSpaceShipMatrix(GAMEOBJECT *object, NUMTX *matrix) {
         *matrix = object->transform;
         NuMtxPreRotateY(matrix, 0x8000);
     }
@@ -1962,11 +1962,11 @@ extern "C" {
         DogfightResetSpace(world, world->dogfight_space);
     }
 
-    void fun_00412370() {
+    void ChrisAnakinADraw() {
         DrawSpaceLevel(WORLD->dogfight_space);
     }
 
-    void fun_00412390(WORLDINFO *world) {
+    void ChrisAnakinAReset(WORLDINFO *world) {
         DogfightResetSpace(world, world->dogfight_space);
     }
 
@@ -1982,28 +1982,28 @@ extern "C" {
         }
     }
 
-    void fun_00412450() {
+    void ChrisAnakinBUpdate() {
     }
 
-    void fun_00412460() {
+    void ChrisAnakinBDraw() {
     }
 
-    void fun_00412470() {
+    void ChrisAnakinBReset() {
     }
 
-    void fun_00412480() {
+    void ChrisAnakinDDraw() {
         DrawSpaceLevel(WORLD->dogfight_space);
     }
 
-    void fun_004124a0(WORLDINFO *world) {
+    void ChrisAnakinDReset(WORLDINFO *world) {
         DogfightResetSpace(world, world->dogfight_space);
     }
 
-    void fun_004124c0(WORLDINFO *world) {
+    void ChrisAnakinDInit(WORLDINFO *world) {
         DogfightResetSpace(world, world->dogfight_space);
     }
 
-    void fun_004124e0() {
+    void ChrisAnakinDUpdate() {
     }
 
     void ChrisDogFightAReset(WORLDINFO *world) {
@@ -2019,10 +2019,10 @@ extern "C" {
         music_man.StopTrack(0x20, 0);
     }
 
-    void fun_00412560() {
+    void ChrisDogFightAPanel() {
     }
 
-    void fun_00412570() {
+    void ChrisAnakinAPanel() {
     }
 
     void ChrisAllocLevelStuff(WORLDINFO *world) {
@@ -2045,7 +2045,7 @@ extern "C" {
         }
     }
 
-    void fun_00412680(WORLDINFO *world) {
+    void ChrisUnallocLevelStuff(WORLDINFO *world) {
         world->level_specific_data = NULL;
         if (AnakinC == NULL) {
             AnakinC = NULL;
@@ -2559,7 +2559,7 @@ extern "C" {
         }
     }
 
-    void fun_00413a10() {
+    void ChrisAnakinAUpdate() {
         ProcessSpaceLevel(WORLD->dogfight_space);
     }
 

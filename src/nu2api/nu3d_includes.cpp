@@ -4360,7 +4360,7 @@ extern "C" {
         NuFree(set, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\nuanim.c", 0x51e);
     }
 
-    i32 fun_005c9fe0(void) {
+    i32 NuAnimCurveCreate(void) {
         return 0;
     }
 
@@ -6576,8 +6576,8 @@ extern "C" {
         Nu3dIncludesMtxFlipZ(matrix);
     }
 
-    void fun_005cf460(DWA_CURVE_CELL *curves, i8 *formats, u8 node_flags, NUANIM_TIME2 *time, NUHGOBJ_EVAL_JOINT *joint, NUVEC *scale,
-                      NUVEC *parent_scale, NUMTX *matrix, NUHGOBJ_JOINT_OVERRIDE *joint_override) {
+    void NuAnimCurve2SetApplyToJoint(DWA_CURVE_CELL *curves, i8 *formats, u8 node_flags, NUANIM_TIME2 *time, NUHGOBJ_EVAL_JOINT *joint,
+                                     NUVEC *scale, NUVEC *parent_scale, NUMTX *matrix, NUHGOBJ_JOINT_OVERRIDE *joint_override) {
         PCBuildLegacySkeletalJoint(curves, formats, node_flags, time, joint, scale, parent_scale, matrix, joint_override, NULL, NULL);
     }
 
@@ -9258,7 +9258,7 @@ extern "C" {
         }
     }
 
-    void fun_005d38a0(void) {
+    void NuHGobjEvalAnim(void) {
         AnimationDiagnosticNoOp();
     }
 
@@ -9699,34 +9699,34 @@ void NuRndrEndReflectionRender(void) {
 
 extern "C" i32 dat_00973934 = 0;
 
-extern "C" i32 fun_005d46d0(void) {
+extern "C" i32 NuRndIsReflectionGobj(void) {
     return dat_00973934;
 }
 
 extern "C" i32 dat_0097393c = 0;
 
-extern "C" i32 fun_005d46e0(void) {
+extern "C" i32 NuRndrWasDrawnUnreflectedGobj(void) {
     return dat_0097393c;
 }
 
 extern "C" i32 dat_00973938 = 0;
 
-extern "C" void fun_005d46f0(void) {
+extern "C" void NuRndrStartShadowReceiveRender(void) {
     dat_00973938 = 1;
 }
 
-extern "C" void fun_005d4700(void) {
+extern "C" void NuRndrEndShadowReceiveRender(void) {
     dat_00973938 = 0;
 }
 
-extern "C" i32 fun_005d4710(void) {
+extern "C" i32 NuRndIsShadowReceiveRenderGobj(void) {
     return dat_00973938;
 }
 
-extern "C" void fun_005d4720(void) {
+extern "C" void NuRndrSetCullDebug(void) {
 }
 
-extern "C" i32 fun_005d4730(void) {
+extern "C" i32 NuRndrGetCullDebug(void) {
     return 0;
 }
 
@@ -11533,7 +11533,7 @@ extern "C" {
         NuTimeBar_PeakReset = 1;
     }
 
-    void fun_005d86c0(void) {
+    void NuTimeBarSetScaleY(void) {
     }
 
     i32 NuTimeBar_EngineEnabled = 0;
@@ -11829,7 +11829,7 @@ extern "C" {
         }
     }
 
-    void fun_005d90e0(NUGSCN *scene) {
+    void NuPortalResetActive(NUGSCN *scene) {
         u32 index;
         for (index = 0; index < (u32)scene->max_portals; ++index) {
             scene->portals[index].flags |= 2;
@@ -12348,7 +12348,7 @@ extern "C" {
     }
 
     /* Marks the rooms the camera can see: its own room and the room of every portal frustum. */
-    void fun_005da330(NUGSCN *scene, u8 *visible) {
+    void NuPortalRoomClipTestAll(NUGSCN *scene, u8 *visible) {
         if (scene == NULL || scene->max_portals == 0) {
             return;
         }
@@ -12634,25 +12634,25 @@ extern "C" {
 
     i32 dat_009739b4 = 0;
 
-    void fun_005dab30(i32 value) {
+    void NuGScnToVideoMem(i32 value) {
         dat_009739b4 = value;
     }
 
     i32 dat_009739b8 = 0;
 
-    void fun_005dab40(i32 value) {
+    void NuGScnFromVideoMem(i32 value) {
         dat_009739b8 = value;
     }
 
     i32 dat_009739bc = 0;
 
-    void fun_005dab50(i32 value) {
+    void NuHGobjToVideoMem(i32 value) {
         dat_009739bc = value;
     }
 
     i32 dat_009739c0 = 0;
 
-    void fun_005dab60(i32 value) {
+    void NuHGobjFromVideoMem(i32 value) {
         dat_009739c0 = value;
     }
 
@@ -16774,7 +16774,7 @@ extern "C" {
         NuStrCat(filename, ".tex");
     }
 
-    i32 fun_005e55c0(void) {
+    i32 NuTexSwapHires(void) {
         return 0;
     }
 
@@ -16785,7 +16785,7 @@ extern "C" {
         return 0;
     }
 
-    void fun_005e5620(void) {
+    void NuTexUnloadHires(void) {
     }
 
     void NuTexDestroy(i32 texture_id) {

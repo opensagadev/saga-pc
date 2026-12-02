@@ -1648,7 +1648,7 @@ extern "C" {
         }
     }
 
-    i32 fun_005f8f00(void) {
+    i32 NuTexDisplayTexturePage(void) {
         return 0;
     }
 
@@ -4722,7 +4722,7 @@ extern "C" {
     void fun_005fe590(void) {
     }
 
-    DWA_WEIGHT_BLOCK DwaWeightPool[60669] = {0};
+    DWA_WEIGHT_BLOCK DwaWeightPool[0xef00] = {0};
 
     DWA_WEIGHT_BLOCK *NuRndrCreateBlendShapeDeformerWeightsArray(i32 count) {
         i32 clear_bytes = count * 4 + 0x204;
@@ -5101,23 +5101,23 @@ extern "C" {
         NuPtlDmaSlotsExhausted();
     }
 
-    void fun_005fef00(void) {
+    void NuRndrTrailEx(void) {
         PCGraphicsError();
     }
 
-    void fun_005fef10(void) {
+    void NuLightMatInit(void) {
     }
 
-    void fun_005fef20(void) {
+    void NuRndrAddFootPrint(void) {
     }
 
-    void fun_005fef30(void) {
+    void NuLightFogG(void) {
     }
 
-    void fun_005fef40(void) {
+    void NuRndrFlickerBeginScene(void) {
     }
 
-    void fun_005fef50(void) {
+    void NuRndrFlickerEnd(void) {
     }
 
     void NuLightSpotFadeSet(u32 fade) {
@@ -5636,8 +5636,8 @@ extern "C" {
 
     /* Places the 32 particles of a launch set at time and blends their shape keys; the PC build no longer draws the
      * blended points. */
-    void fun_005fffd0(i32 unused0, PC_PARTICLE_SHAPE *shape, PC_PARTICLE_LAUNCH *launches, f32 time, NUMTX *matrix, i32 unused1,
-                      f32 plane_limit, i32 type) {
+    void NuRndrParticleDraw(i32 unused0, PC_PARTICLE_SHAPE *shape, PC_PARTICLE_LAUNCH *launches, f32 time, NUMTX *matrix, i32 unused1,
+                            f32 plane_limit, i32 type) {
         PC_PARTICLE_LAUNCH *launch = &launches[1];
         for (i32 i = 0x20; i != 0; --i, ++launch) {
             f32 age = time - launch->start_time;
@@ -7238,7 +7238,7 @@ extern "C" {
         return result;
     }
 
-    i32 fun_00603700(void) {
+    i32 DisplayListCreateGeomItemPS(void) {
         return 0;
     }
 
@@ -7850,7 +7850,7 @@ extern "C" {
         }
     }
 
-    void fun_00604bf0(void) {
+    void NuHGobjPOIMtxFromIX(void) {
     }
 }
 

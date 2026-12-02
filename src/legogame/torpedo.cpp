@@ -160,7 +160,7 @@ static void TorpedoRotateY(NUMTX *m, NUANG angle) {
 static TORPEDOPACKET TorpedoPackets[16] = {0};
 u8 TorpedoFillEnabled = 0;
 
-extern "C" void fun_004d2290(void) {
+extern "C" void InitTorpedoPackets(void) {
     memset(TorpedoPackets, 0, sizeof(TorpedoPackets));
 }
 

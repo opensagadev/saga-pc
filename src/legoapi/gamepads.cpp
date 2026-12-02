@@ -96,13 +96,13 @@ void GamePads_Init(void) {
     }
 }
 
-extern "C" void fun_0054a660(void) {
+extern "C" void GamePads_NetClient(void) {
 }
 
-extern "C" void fun_0054a670(void) {
+extern "C" void GamePads_NetHost(void) {
 }
 
-extern "C" void fun_0054a680(void) {
+extern "C" void GamePads_NetReset(void) {
 }
 
 u16 PlayerPadCurrentAngle[2] = {0};

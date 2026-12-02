@@ -420,3 +420,5 @@ config/castscan-budget.json void-pointer-cpp 1301 NuTexAnimProgRead: retail alig
 config/oddscan-budget.json volatile-other 51 Keep PC_NUDATFILEINFO.is_used volatile to preserve the retail reloads in NuDatFileGetFreeInfo (0x4f0bd0) after the translation-unit restoration.
 config/oddscan-budget.json volatile-other 54 PR #9 merged with df23fc373: retain PC_NUDATFILEINFO.is_used retail reloads alongside main's stream-worker volatile fields.
 config/oddscan-budget.json volatile-other 59 PR #9 merged with eae463551: retain the PC_NUDATFILEINFO.is_used reloads alongside main's worker-shared volatile fields.
+config/oddscan-budget.json address-name 6296 src/unreferenced_data.c: 885 unreferenced data ranges (no mapped code or table reads them) defined under their original addresses so the data coverage counts them; each takes its real name once a reader is recovered; 81 fun_ functions renamed from Android order, identical bodies and the Chris space-level order lower it again
+config/oddscan-budget.json data-file 7 src/unreferenced_data.c holds the unreferenced data ranges as byte tables

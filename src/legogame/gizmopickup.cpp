@@ -948,7 +948,7 @@ i32 GetRandomCoinType() {
     return CoinTab[qrand() / 16384];
 }
 
-extern "C" i32 fun_0046c6b0(i32 type) {
+extern "C" i32 IsACoinType(i32 type) {
     i32 i;
     for (i = 0; i < 4; ++i) {
         if (CoinTab[i] == type) {

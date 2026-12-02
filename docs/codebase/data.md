@@ -62,7 +62,10 @@ move out by this rule, applied by script from the build objects' relocations:
    units, rule 2 or 3 picks among those units. A `static` string stays
    `static`; no static is shared by tables of two units.
 5. Used by nothing: defined in the unit its retail address lies among (the
-   original object order), or by the subsystem its name gives.
+   original object order), or by the subsystem its name gives. A range with
+   no name, type or reader at all (`dat_XXXXXXXX`) waits in
+   `src/unreferenced_data.c` ([mapping status](../mapping/status.md#unreferenced-data-srcunreferenced_datac))
+   until code that uses it is recovered.
 
 Two refinements keep the code identical and the files readable:
 

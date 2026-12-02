@@ -3091,7 +3091,7 @@ void SmartTextGetWidescreen(f32 *font_scale_x, f32 *coordinate_scale) {
     }
 }
 
-extern "C" void fun_0050e720(void) {
+extern "C" void Debug_Print(void) {
 }
 
 i32 SplitTextFindNextWS(u8 *text, i32 position) {

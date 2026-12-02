@@ -647,7 +647,7 @@ i32 MakePlayerList(i32 count) {
     return player_count;
 }
 
-extern "C" void fun_00414ea0(GAMEOBJECT *source, GAMEOBJECT *target) {
+extern "C" void Player_CopyEssentials(GAMEOBJECT *source, GAMEOBJECT *target) {
     target->player.pad = source->player.pad;
     target->player.coin_packet = source->player.coin_packet;
     target->player.gizforce_los_info = source->player.gizforce_los_info;
@@ -3105,7 +3105,7 @@ void FixUpLayers(void) {
     }
 }
 
-i32 fun_0041aec0(GAMEOBJECT *object) {
+i32 ObjLookingWithLeftStick(GAMEOBJECT *object) {
     u8 context = (u8)object->player.character_context;
     if (context == CHARACTER_CONTEXT_BATARANG && object->player.context_phase == 0) {
         return 2;

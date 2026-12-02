@@ -1909,7 +1909,7 @@ i32 KaminoInside(void) {
     return 0;
 }
 
-extern "C" i32 fun_004e2370(void) {
+extern "C" i32 KaminoInDiscoRoom(void) {
     if (WORLD->current_level == KAMINOC_LDATA && GameCam->sock == 0x15) {
         return 1;
     }
