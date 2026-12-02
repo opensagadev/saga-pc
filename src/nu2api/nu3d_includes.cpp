@@ -19790,25 +19790,32 @@ extern "C" {
     }
 
     VUFNT *NuQFntLoadPtr(char *path, char *texture_path, i32 flags, i32 plane, VARIPTR *buffer, VARIPTR *end) {
-        VUFNT *font = NuQFntRead(path, buffer, *end);
         VARIPTR saved;
-        char filename[1024];
-        VUFNT *reader;
-        NUQFNT_RENDER_DATA *platform;
-        i32 size;
         i32 texture_id;
+        char filename[1024];
+        NUQFNT_RENDER_DATA *platform;
+        VUFNT *reader;
+        i32 size;
+        VUFNT *font = NuQFntRead(path, buffer, *end);
+        u32 address;
+        char unused;
         if (font != NULL) {
             return font;
         }
         saved = *buffer;
         buffer->addr = (buffer->addr + 15) & ~15U;
         sprintf(filename, "%s.qfn", path);
-        size = NuFileLoadBuffer(filename, buffer->void_ptr, end->addr - buffer->addr);
+        address = buffer->addr;
+        size = NuFileLoadBuffer(filename, buffer->void_ptr, end->addr - address);
         if (size != 0) {
+            VUCHARIDX *unicode_map;
+            VUCHARIDX *relocated;
             font = (VUFNT *)buffer->void_ptr;
             reader = font;
             reader->glyphs = (VUFNTCHAR *)((u32)reader->glyphs + (u32)font);
-            reader->unicode_map = (VUCHARIDX *)((u32)reader->unicode_map + (u32)font);
+            relocated = (VUCHARIDX *)((u32)reader->unicode_map + (u32)font);
+            unicode_map = relocated;
+            reader->unicode_map = unicode_map;
             buffer->addr = (buffer->addr + size + 15) & ~15U;
             platform = (NUQFNT_RENDER_DATA *)buffer->void_ptr;
             reader->platform_data = platform;
@@ -19826,11 +19833,15 @@ extern "C" {
             if (texture_id != 0) {
                 font->material = NuMtlCreate(1);
                 if (font->material != NULL) {
+                    u32 attribs;
+                    NUMTL *material;
                     font->material->diffuse_r = 1.0f;
                     font->material->diffuse_g = 1.0f;
                     font->material->diffuse_b = 1.0f;
-                    font->material->attribs.word = (font->material->attribs.word & ~0x1000U) | 0x2000U;
-                    font->material->attribs.word |= 0xc000U;
+                    material = font->material;
+                    material->attribs.word = (font->material->attribs.word & ~0x1000U) | 0x2000U;
+                    attribs = font->material->attribs.word;
+                    font->material->attribs.word = attribs | 0xc000U;
                     font->material->opacity = 1.0f;
                     font->material->attribs.word = (font->material->attribs.word & ~14U) | 1U;
                     font->material->attribs.word |= 0x40000U;

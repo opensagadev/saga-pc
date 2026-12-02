@@ -9,7 +9,7 @@
 | --- | --- |
 | **Code** | |
 | &nbsp;&nbsp;↳ **Fuzzy match**: objdiff's fuzzy match over all original code, by size ([details](docs/mapping/status.md#what-the-readme-numbers-measure)). | <img src="docs/badges/fuzzy.svg" alt="96.710%" width="84" height="28"> |
-| &nbsp;&nbsp;↳ **Exact match**: byte-identical code, with the padding after it. | <img src="docs/badges/exact.svg" alt="67.428%" width="84" height="28"> |
+| &nbsp;&nbsp;↳ **Exact match**: byte-identical code, with the padding after it. | <img src="docs/badges/exact.svg" alt="67.433%" width="84" height="28"> |
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↳ **Functions**: 14,230 of 15,907 functions byte-identical. | <img src="docs/badges/functions-exact.svg" alt="89.457%" width="84" height="28"> |
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↳ **Instructions**: objdiff's instruction match over the compiled functions, by size. | <img src="docs/badges/instructions.svg" alt="97.203%" width="84" height="28"> |
 | &nbsp;&nbsp;↳ **Mapped**: known code, with the padding between functions (3.3%). | <img src="docs/badges/mapped-code.svg" alt="100.000%" width="92" height="28"> |

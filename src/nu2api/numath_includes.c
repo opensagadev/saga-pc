@@ -1611,8 +1611,7 @@ void NuMtxAlignZ(NUMTX *m, NUVEC *v) {
 
     if (NumathIncludesFabs(NuVecDot(NUMTX_GET_ROW_VEC(m, 1), NUMTX_GET_ROW_VEC(m, 2))) > 0.86602540378f /* cos(30 deg) */) {
         NuVecCross(NUMTX_GET_ROW_VEC(m, 1), NUMTX_GET_ROW_VEC(m, 2), NUMTX_GET_ROW_VEC(m, 0));
-        // The doubled parentheses are needed: VC8 orders the x87 operands differently without them.
-        len = NuFsqrt(NumathIncludesFdiv(yLenSq, ((m->m11 * m->m11)) + ((m->m10 * m->m10)) + (m->m12 * m->m12)));
+        len = NuFsqrt(NumathIncludesFdiv(yLenSq, (m->m10 * m->m10) + (m->m11 * m->m11) + (m->m12 * m->m12)));
         m->m10 = m->m10 * len;
         m->m11 = m->m11 * len;
         m->m12 = m->m12 * len;
@@ -4038,8 +4037,7 @@ i32 nugraphGenerateLookupTable(nugraph_s *graph, f32 *table, i32 table_count) {
         }
         y0 = nugraphGetYatT(graph, parameter);
         y1 = nugraphGetYatT(graph, parameter + curve_step);
-        // The doubled parentheses are needed: VC8 orders the x87 operands differently without them.
-        table[i] = y0 + fraction * ((y1 - y0));
+        table[i] = y0 + (y1 - y0) * fraction;
         if (table[i] > 1.0f) {
             table[i] = 1.0f;
         }
