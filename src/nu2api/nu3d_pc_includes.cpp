@@ -847,11 +847,6 @@ extern "C" {
     }
 }
 
-static void PostBlurLowSetOffset(POST_BLUR_LOW_OFFSET &offset, f32 x, f32 y) {
-    offset.x = x;
-    offset.y = y;
-}
-
 AI_CHARACTER_NAME LevelCharacterNameFn = 0;
 AI_CHARACTER_NAME SpecialRouteCharacterNameFn = 0;
 AI_LEVEL_CHARACTER_GLOBAL_ID LevelCharacterGlobalIDFn = 0;
@@ -8265,14 +8260,22 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             vertical[2].w = 0;
             vertical[3].z = 0;
             vertical[3].w = 0;
-            PostBlurLowSetOffset(horizontal[0], dx * -.5, dy);
-            PostBlurLowSetOffset(vertical[0], dx * .5, dy);
-            PostBlurLowSetOffset(horizontal[1], dx, dy * .5);
-            PostBlurLowSetOffset(vertical[1], dx, dy * -.5);
-            PostBlurLowSetOffset(horizontal[2], dx * .5, dy * -1.0);
-            PostBlurLowSetOffset(vertical[2], dx * -.5, dy * -1.0);
-            PostBlurLowSetOffset(horizontal[3], dx * -1.0, dy * .5);
-            PostBlurLowSetOffset(vertical[3], dx * -1.0, dy * -.5);
+            horizontal[0].x = dx * -.5;
+            horizontal[0].y = dy;
+            vertical[0].x = dx * .5;
+            vertical[0].y = dy;
+            horizontal[1].x = dx;
+            horizontal[1].y = dy * .5;
+            vertical[1].x = dx;
+            vertical[1].y = dy * -.5;
+            horizontal[2].x = dx * .5;
+            horizontal[2].y = dy * -1.0;
+            vertical[2].x = dx * -.5;
+            vertical[2].y = dy * -1.0;
+            horizontal[3].x = dx * -1.0;
+            horizontal[3].y = dy * .5;
+            vertical[3].x = dx * -1.0;
+            vertical[3].y = dy * -.5;
             f32 bias[4] = {1, 1, PostBlurInputBias / (f32)width, PostBlurInputBias / (f32)height};
             f32 output_bias[4] = {(f32)output_width / (f32)work_width, (f32)output_height / (f32)work_height,
                                   PostBlurOutputBias / (f32)work_width, PostBlurOutputBias / (f32)work_height};
