@@ -89,9 +89,10 @@ extern "C" {
                     offset = PCVertexElementSet(&elements[element_count++], offset, D3DDECLTYPE_FLOAT3, D3DDECLUSAGE_NORMAL, 0, 12);
                     break;
                 case 2:
-                    offset = PCVertexElementSet(&elements[element_count++], offset, D3DDECLTYPE_UBYTE4N, D3DDECLUSAGE_NORMAL, 0, 4);
-                    if (PCDeviceHardwareVertexProcessingPC <= 1) {
-                        elements[element_count - 1].type = D3DDECLTYPE_D3DCOLOR;
+                    if (PCDeviceHardwareVertexProcessingPC > 1) {
+                        offset = PCVertexElementSet(&elements[element_count++], offset, D3DDECLTYPE_UBYTE4N, D3DDECLUSAGE_NORMAL, 0, 4);
+                    } else {
+                        offset = PCVertexElementSet(&elements[element_count++], offset, D3DDECLTYPE_D3DCOLOR, D3DDECLUSAGE_NORMAL, 0, 4);
                     }
                     break;
             }
@@ -100,9 +101,10 @@ extern "C" {
                     offset = PCVertexElementSet(&elements[element_count++], offset, D3DDECLTYPE_FLOAT3, D3DDECLUSAGE_TANGENT, 0, 12);
                     break;
                 case 2:
-                    offset = PCVertexElementSet(&elements[element_count++], offset, D3DDECLTYPE_UBYTE4N, D3DDECLUSAGE_TANGENT, 0, 4);
-                    if (PCDeviceHardwareVertexProcessingPC <= 1) {
-                        elements[element_count - 1].type = D3DDECLTYPE_D3DCOLOR;
+                    if (PCDeviceHardwareVertexProcessingPC > 1) {
+                        offset = PCVertexElementSet(&elements[element_count++], offset, D3DDECLTYPE_UBYTE4N, D3DDECLUSAGE_TANGENT, 0, 4);
+                    } else {
+                        offset = PCVertexElementSet(&elements[element_count++], offset, D3DDECLTYPE_D3DCOLOR, D3DDECLUSAGE_TANGENT, 0, 4);
                     }
                     break;
             }
@@ -111,9 +113,10 @@ extern "C" {
                     offset = PCVertexElementSet(&elements[element_count++], offset, D3DDECLTYPE_FLOAT3, D3DDECLUSAGE_TANGENT, 1, 12);
                     break;
                 case 2:
-                    offset = PCVertexElementSet(&elements[element_count++], offset, D3DDECLTYPE_UBYTE4N, D3DDECLUSAGE_TANGENT, 1, 4);
-                    if (PCDeviceHardwareVertexProcessingPC <= 1) {
-                        elements[element_count - 1].type = D3DDECLTYPE_D3DCOLOR;
+                    if (PCDeviceHardwareVertexProcessingPC > 1) {
+                        offset = PCVertexElementSet(&elements[element_count++], offset, D3DDECLTYPE_UBYTE4N, D3DDECLUSAGE_TANGENT, 1, 4);
+                    } else {
+                        offset = PCVertexElementSet(&elements[element_count++], offset, D3DDECLTYPE_D3DCOLOR, D3DDECLUSAGE_TANGENT, 1, 4);
                     }
                     break;
             }
@@ -160,9 +163,10 @@ extern "C" {
                     offset = PCVertexElementSet(&elements[element_count++], offset, D3DDECLTYPE_FLOAT2, D3DDECLUSAGE_BLENDWEIGHT, 0, 8);
                     break;
                 case 2:
-                    offset = PCVertexElementSet(&elements[element_count++], offset, D3DDECLTYPE_UBYTE4N, D3DDECLUSAGE_BLENDWEIGHT, 0, 4);
-                    if (PCDeviceHardwareVertexProcessingPC <= 1) {
-                        elements[element_count - 1].type = D3DDECLTYPE_D3DCOLOR;
+                    if (PCDeviceHardwareVertexProcessingPC > 1) {
+                        offset = PCVertexElementSet(&elements[element_count++], offset, D3DDECLTYPE_UBYTE4N, D3DDECLUSAGE_BLENDWEIGHT, 0, 4);
+                    } else {
+                        offset = PCVertexElementSet(&elements[element_count++], offset, D3DDECLTYPE_D3DCOLOR, D3DDECLUSAGE_BLENDWEIGHT, 0, 4);
                     }
                     break;
             }
@@ -178,9 +182,10 @@ extern "C" {
                     break;
             }
             if (skinned) {
-                offset = PCVertexElementSet(&elements[element_count++], offset, D3DDECLTYPE_UBYTE4N, D3DDECLUSAGE_TEXCOORD, 6, 4);
-                if (PCDeviceHardwareVertexProcessingPC <= 1) {
-                    elements[element_count - 1].type = D3DDECLTYPE_D3DCOLOR;
+                if (PCDeviceHardwareVertexProcessingPC > 1) {
+                    offset = PCVertexElementSet(&elements[element_count++], offset, D3DDECLTYPE_UBYTE4N, D3DDECLUSAGE_TEXCOORD, 6, 4);
+                } else {
+                    offset = PCVertexElementSet(&elements[element_count++], offset, D3DDECLTYPE_D3DCOLOR, D3DDECLUSAGE_TEXCOORD, 6, 4);
                 }
                 offset = PCVertexElementSet(&elements[element_count++], offset, D3DDECLTYPE_D3DCOLOR, D3DDECLUSAGE_TEXCOORD, 7, 0);
             }
