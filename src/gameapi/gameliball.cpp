@@ -350,17 +350,6 @@ extern "C" {
     const f32 TerrainCastLowerSentinel = -2000000.0f;
 }
 
-// The unit normal of a shape with its y stretched by the object scale.
-static __forceinline void TerrainScaleNormal(NUVEC &out, const NUVEC &normal) {
-    TerrainQuery_s *query = TerI;
-    const f32 inverse_length =
-        TerrainDivideNonzeroPC(1.0f, NuFsqrt(normal.x * normal.x + normal.y * normal.y * query->object_scale_sq + normal.z * normal.z));
-    query = TerI;
-    out.x = normal.x * inverse_length;
-    out.y = query->object_scale * normal.y * inverse_length;
-    out.z = normal.z * inverse_length;
-}
-
 extern "C" {
 
     static void DebrisMtxCopyPrivate(NUMTX *destination, const NUMTX *source) {
@@ -15033,37 +15022,43 @@ static __forceinline void TerrainFinishScanGroup(u8 *&group_header, TERRAIN_POLY
 }
 
 // Appends a candidate shape to the scan list; under a non-unit object scale it appends a scaled copy from ScaleTerrain.
-static __forceinline void TerrainStoreScanShape(TERRAIN_POLYGON_INFO **&cursor, i32 &group_shape_count, i32 &scaled_shape_count,
-                                                TERRAIN_POLYGON_INFO *source, const TERRAIN_GROUP &group) {
-    TerrainQuery_s *query = TerI;
-    if (query->object_scale == 1.0f) {
-        *cursor++ = source;
-        ++group_shape_count;
-        return;
+#define TERRAIN_STORE_SCAN_SHAPE(source, group)\
+    if (TerI->object_scale == 1.0f) {\
+        *cursor++ = source;\
+        ++group_shape_count;\
+    } else {\
+        ScaleTerrain[scaled_shape_count].material[0] = source->material[0];\
+        ScaleTerrain[scaled_shape_count].material[1] = source->material[1];\
+        ScaleTerrain[scaled_shape_count].flags = source->flags;\
+        ScaleTerrain[scaled_shape_count].normal_flags = source->normal_flags;\
+        for (i32 i = 0; i < 3; i++) {\
+            ScaleTerrain[scaled_shape_count].vertices[i].x = source->vertices[i].x;\
+            ScaleTerrain[scaled_shape_count].vertices[i].z = source->vertices[i].z;\
+            ScaleTerrain[scaled_shape_count].vertices[i].y = (source->vertices[i].y + group.origin.y) * TerI->inverse_object_scale - group.origin.y;\
+        }\
+        if (source->normals[1].y < 65535.0f) {\
+            ScaleTerrain[scaled_shape_count].vertices[3].x = source->vertices[3].x;\
+            ScaleTerrain[scaled_shape_count].vertices[3].z = source->vertices[3].z;\
+            ScaleTerrain[scaled_shape_count].vertices[3].y = (source->vertices[3].y + group.origin.y) * TerI->inverse_object_scale - group.origin.y;\
+            f32 inverse_length = TerrainDivideNonzeroPC(1.0f, NuFsqrt(source->normals[1].x * source->normals[1].x +\
+                                                                        source->normals[1].y * source->normals[1].y * TerI->object_scale_sq +\
+                                                                        source->normals[1].z * source->normals[1].z));\
+            ScaleTerrain[scaled_shape_count].normals[1].x = source->normals[1].x * inverse_length;\
+            ScaleTerrain[scaled_shape_count].normals[1].y = TerI->object_scale * source->normals[1].y * inverse_length;\
+            ScaleTerrain[scaled_shape_count].normals[1].z = source->normals[1].z * inverse_length;\
+        } else {\
+            ScaleTerrain[scaled_shape_count].normals[1].y = 65536.0f;\
+        }\
+        f32 inverse_length = TerrainDivideNonzeroPC(1.0f, NuFsqrt(source->normals[0].x * source->normals[0].x +\
+                                                                    source->normals[0].y * source->normals[0].y * TerI->object_scale_sq +\
+                                                                    source->normals[0].z * source->normals[0].z));\
+        ScaleTerrain[scaled_shape_count].normals[0].x = source->normals[0].x * inverse_length;\
+        ScaleTerrain[scaled_shape_count].normals[0].y = TerI->object_scale * source->normals[0].y * inverse_length;\
+        ScaleTerrain[scaled_shape_count].normals[0].z = source->normals[0].z * inverse_length;\
+        *cursor++ = &ScaleTerrain[scaled_shape_count];\
+        ++group_shape_count;\
+        ++scaled_shape_count;\
     }
-    TERRAIN_POLYGON_INFO *scaled = &ScaleTerrain[scaled_shape_count];
-    scaled->material[0] = source->material[0];
-    scaled->material[1] = source->material[1];
-    scaled->flags = source->flags;
-    scaled->normal_flags = source->normal_flags;
-    for (i32 i = 0; i < 3; i++) {
-        scaled->vertices[i].x = source->vertices[i].x;
-        scaled->vertices[i].z = source->vertices[i].z;
-        scaled->vertices[i].y = (source->vertices[i].y + group.origin.y) * query->inverse_object_scale - group.origin.y;
-    }
-    if (source->normals[1].y < 65535.0f) {
-        scaled->vertices[3].x = source->vertices[3].x;
-        scaled->vertices[3].z = source->vertices[3].z;
-        scaled->vertices[3].y = (source->vertices[3].y + group.origin.y) * query->inverse_object_scale - group.origin.y;
-        TerrainScaleNormal(scaled->normals[1], source->normals[1]);
-    } else {
-        scaled->normals[1].y = 65536.0f;
-    }
-    TerrainScaleNormal(scaled->normals[0], source->normals[0]);
-    *cursor++ = scaled;
-    ++group_shape_count;
-    ++scaled_shape_count;
-}
 
 extern "C" {
     i32 IgnoreWallSplines = 0;
@@ -15152,7 +15147,7 @@ extern "C" void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                         }
 
                         TERRAIN_POLYGON_INFO *shape = candidate;
-                        TerrainStoreScanShape(cursor, group_shape_count, scaled_shape_count, shape, group);
+                        TERRAIN_STORE_SCAN_SHAPE(shape, group);
                     }
                 }
                 batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(shapes + shape_count);
@@ -15198,7 +15193,7 @@ extern "C" void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                         }
 
                         TERRAIN_POLYGON_INFO *shape = candidate;
-                        TerrainStoreScanShape(cursor, group_shape_count, scaled_shape_count, shape, group);
+                        TERRAIN_STORE_SCAN_SHAPE(shape, group);
                     }
                 }
                 batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(shapes + shape_count);
@@ -15463,7 +15458,7 @@ extern "C" void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
 
                             platinrange = 1;
                             TERRAIN_POLYGON_INFO *shape = candidate;
-                            TerrainStoreScanShape(cursor, group_shape_count, scaled_shape_count, shape, group);
+                            TERRAIN_STORE_SCAN_SHAPE(shape, group);
                         }
                     }
                     batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(shapes + shape_count);

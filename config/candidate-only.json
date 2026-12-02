@@ -413,15 +413,6 @@
   },
   {
    "unit": "src/gameapi/gameliball.cpp",
-   "symbol": "?TerrainScaleNormal@@YAXAAUnuvec_s@@ABU1@@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/gameapi/gameliball.cpp",
-   "symbol": "?TerrainStoreScanShape@@YAXAAPAPAUTERRAIN_POLYGON_INFO@@AAH1PAU1@ABUTERRAIN_GROUP@@@Z",
-   "kind": "function"
-  },
-  {
    "unit": "src/nu2api/shader_dictionary.cpp",
    "symbol": "?ShaderAddDefinition@@YAXPAUShaderCompilerDictionary@@PBD1H@Z",
    "kind": "function"
