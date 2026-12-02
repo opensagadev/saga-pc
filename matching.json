@@ -782,7 +782,7 @@
     "src/nu2api/ShaderManagerHLSL.cpp": "06e4d9e1cdf8ced83fe734dfe7e457304e407e2e040552b7dfb3c809c912b9ab",
     "src/nu2api/ShaderObjectKey.cpp": "8f45029dc996e17f5b603e840f8ac414a35c61b88beb7e7924d0afcc8fbdfed5",
     "src/nu2api/ShaderObjectKey_pc.cpp": "a66a468c6c5b11ed5ff900001bd89efc8bf07e1a59a3d2e250c0ea14f1205d29",
-    "src/nu2api/VertexDeclarations.cpp": "f8e496527d1316f129101f256843c21a533397300999ee94faf6c93d0fe6c780",
+    "src/nu2api/VertexDeclarations.cpp": "2f982c97b576f67de3d0706b23254ef8dab75f2aa062eb6fa09d69443fb004fc",
     "src/nu2api/hardware_dispatch.cpp": "dd3b62d00932e7a95b35ed9afce9a083b157d17afc960b0be9469b2589e7086d",
     "src/nu2api/input_key_names.cpp": "d5c56461939ab99148f65dfa871160c848f96265fdb71bc365e13ea81fb27375",
     "src/nu2api/input_runtime.cpp": "6974660987b976f1f0fa79bef5b40a6bd23266b957910f43fc1df4f0c1838ea6",
@@ -1159,7 +1159,7 @@
     "build/obj/nu2api/ShaderManagerHLSL.obj": "9a69f3fc457f9a09b9d7294279af09ffe992b8fa08cdbb05f34d4b39b7883085",
     "build/obj/nu2api/ShaderObjectKey.obj": "93688e5c1fa2b2bf55b17234e187d6dca2e521c9417af95ae5c017a26e6d7e8d",
     "build/obj/nu2api/ShaderObjectKey_pc.obj": "9896ecff136365591ca0ac1def1a8c034fc952e9a5b1b88458271f96edd44c16",
-    "build/obj/nu2api/VertexDeclarations.obj": "8f3b5d1966a59bd240caf975d6058f5c3b21e4f8a8bfca20a0b2f8e7bd97ab65",
+    "build/obj/nu2api/VertexDeclarations.obj": "d5be81d2a531063d2dcc38079914c369acb3f75bfba35fd265db41e942551f55",
     "build/obj/nu2api/glutils.obj": "7b2039bafbb83e45c0522895321c9b2c1bf4d732de2726d8f02db3f5ba640686",
     "build/obj/nu2api/hardware_dispatch.obj": "2560d966ce291fc59cad3945bcdabc7a193c43bc8260474e63e9df5cf50b3d9f",
     "build/obj/nu2api/input_key_names.obj": "7816cfba45ee6b67deeb109712ab6302e0ec9bdccb5c57bce2af2da4c694caee",
@@ -372294,30 +372294,31 @@
       "objects": [
         {
           "unit": "src/nu2api/VertexDeclarations.cpp",
-          "base_size": 1588,
+          "base_size": 1604,
           "exact_match": false,
           "target_sha256": "e0c05ce1b8d2d391d0ce6a354c299d6e421d124954130f65f44034b304f3b263",
-          "base_sha256": "13071eeb088d28ee866d6cc57ece0d4204d60137d54f89de212bae071aa1ad20",
-          "relocation_count": 23,
+          "base_sha256": "1867fd74bb49e86d901d9257165babcbbae86afdc7044652874a00a1dd7c5ef3",
+          "relocation_count": 18,
           "comparison_unit": "00741970-4640f6ed0cc2",
-          "objdiff_percent": 0.0
+          "objdiff_percent": 76.02217
         }
       ],
       "diff_class": "structural",
-      "diff_hunks": 68,
+      "diff_hunks": 85,
       "idioms": [
         "C",
         "I4",
         "I8",
         "I20",
         "I26",
+        "I30",
         "U3",
         "U7",
         "U8",
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 0.0
+      "objdiff_percent": 76.02217
     },
     {
       "name": "fun_00742010",
@@ -914350,10 +914351,10 @@
     "matching_with_padding_percent": 67.43333661745667,
     "fuzzy_text_data_bytes": 6896,
     "fuzzy_denominator_bytes": 3349891,
-    "fuzzy_coverage_percent": 96.76452225805515,
+    "fuzzy_coverage_percent": 96.80273882518523,
     "mapped_functions": 15907,
     "matched_functions": 14230,
-    "objdiff_fuzzy_percent": 97.2571,
+    "objdiff_fuzzy_percent": 97.29544,
     "objdiff_total_code": 3338597,
     "image_bytes": 40067072,
     "mapped_bytes": 39329770,
@@ -915758,7 +915759,7 @@
       "metadata_sha256": "8db2c5d8c2d3384c4236322649d7430677ce4d2be2f3ef6e366518ce0af3fd9c",
       "header_path": "build/data-members/all_headers.h",
       "header_sha256": "b58dae3564d22c79f01f0eeed195498c4c83b1078a3e14fe9584774fe85e8c42",
-      "geometry_object_sha256": "f2ed9416530688f83ceda8d93c1bac5a1cfd7a988620d676786d89434d68902d",
+      "geometry_object_sha256": "2ff8d0d9039e5e009d23b2afbb160091d461592c10b3e6923a271b04d6cba03d",
       "toolchain_sha256": "c4a1b51fa201190a0f051049684f4203be44a19e5a9c5b6265e7c14a0d5311bc",
       "implementation_sha256": "941b8181556e6adcbe797a3f61b214c13f3898135d7e5f3c7a769e309fd081a8",
       "headers": {
