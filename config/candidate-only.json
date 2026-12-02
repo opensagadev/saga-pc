@@ -352,11 +352,6 @@
    "kind": "function"
   },
   {
-   "unit": "src/nu2api/nudebug_pc.cpp",
-   "symbol": "?DebugRect@@YAXPAUPC_NATIVE_DEBUG_VERTEX@@MMMM@Z",
-   "kind": "function"
-  },
-  {
    "unit": "src/nu2api/nu3d_pc_includes.cpp",
    "symbol": "?PostBlurLowSetOffset@@YAXAAUPOST_BLUR_LOW_OFFSET@@MM@Z",
    "kind": "function"

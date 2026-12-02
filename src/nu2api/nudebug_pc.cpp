@@ -161,19 +161,19 @@ static void DebugPoint(PC_NATIVE_DEBUG_VERTEX *vertex, f32 x, f32 y) {
 }
 
 // Two triangles covering the rectangle, from vertex[0] on.
-static __forceinline void DebugRect(PC_NATIVE_DEBUG_VERTEX *vertex, f32 left, f32 top, f32 right, f32 bottom) {
-    DebugPoint(&vertex[0], left, top);
-    DebugPoint(&vertex[1], right, top);
-    DebugPoint(&vertex[2], right, bottom);
-    DebugPoint(&vertex[3], left, top);
-    DebugPoint(&vertex[4], right, bottom);
-    DebugPoint(&vertex[5], left, bottom);
-}
+#define DEBUG_RECT(vertex, left, top, right, bottom)                                                                                      \
+    DebugPoint(&(vertex)[0], left, top);                                                                                                   \
+    DebugPoint(&(vertex)[1], right, top);                                                                                                  \
+    DebugPoint(&(vertex)[2], right, bottom);                                                                                               \
+    DebugPoint(&(vertex)[3], left, top);                                                                                                   \
+    DebugPoint(&(vertex)[4], right, bottom);                                                                                               \
+    DebugPoint(&(vertex)[5], left, bottom)
 
 void PC_NATIVE_DEBUG_STATE::UpdateGeometry() {
-    DebugRect(&vertices[0], left + 1, top + 1, right, bottom);
-    DebugRect(&vertices[6], left, top, right - 1, bottom - 1);
-    DebugRect(&vertices[12], left + 1, top + 1, right - 1, bottom - 1);
+    PC_NATIVE_DEBUG_VERTEX *vertex = vertices;
+    DEBUG_RECT(&vertex[0], left + 1, top + 1, right, bottom);
+    DEBUG_RECT(&vertex[6], left, top, right - 1, bottom - 1);
+    DEBUG_RECT(&vertex[12], left + 1, top + 1, right - 1, bottom - 1);
     for (i32 i = 0; i < 6; i++) {
         vertices[i].colour = current_header->low_colour;
     }
@@ -183,9 +183,9 @@ void PC_NATIVE_DEBUG_STATE::UpdateGeometry() {
     for (i32 i = 12; i < 18; i++) {
         vertices[i].colour = current_header->face_colour;
     }
-    DebugRect(&vertices[18], left + 5, top + 15, (right - 5) - 1, (bottom - 40) - 1);
-    DebugRect(&vertices[24], (left + 5) + 1, (top + 15) + 1, right - 5, bottom - 40);
-    DebugRect(&vertices[30], (left + 5) + 1, (top + 15) + 1, (right - 5) - 1, (bottom - 40) - 1);
+    DEBUG_RECT(&vertex[18], left + 5, top + 15, (right - 5) - 1, (bottom - 40) - 1);
+    DEBUG_RECT(&vertex[24], (left + 5) + 1, (top + 15) + 1, right - 5, bottom - 40);
+    DEBUG_RECT(&vertex[30], (left + 5) + 1, (top + 15) + 1, (right - 5) - 1, (bottom - 40) - 1);
     for (i32 i = 18; i < 24; i++) {
         vertices[i].colour = current_header->low_colour;
     }
@@ -195,9 +195,9 @@ void PC_NATIVE_DEBUG_STATE::UpdateGeometry() {
     for (i32 i = 30; i < 36; i++) {
         vertices[i].colour = current_header->inner_colour;
     }
-    DebugRect(&vertices[36], (left + 5) + 1, (bottom - 35) + 1, right - 5, bottom - 5);
-    DebugRect(&vertices[42], left + 5, bottom - 35, (right - 5) - 1, (bottom - 5) - 1);
-    DebugRect(&vertices[48], (left + 5) + 1, (bottom - 35) + 1, (right - 5) - 1, (bottom - 5) - 1);
+    DEBUG_RECT(&vertex[36], (left + 5) + 1, (bottom - 35) + 1, right - 5, bottom - 5);
+    DEBUG_RECT(&vertex[42], left + 5, bottom - 35, (right - 5) - 1, (bottom - 5) - 1);
+    DEBUG_RECT(&vertex[48], (left + 5) + 1, (bottom - 35) + 1, (right - 5) - 1, (bottom - 5) - 1);
     for (i32 i = 36; i < 42; i++) {
         vertices[i].colour = current_header->high_colour;
     }
