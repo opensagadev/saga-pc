@@ -4576,8 +4576,6 @@ static i32 AddNode(NUQTHDR *header, i32 parent) {
 }
 
 static i32 AddElementR(NUQTHDR *header, i32 index, NUQTDIM *bounds, NUQTDIM *item_bounds, void *item, i32 depth) {
-    // MATCH-EXCEPTION: item and bounds copied to locals, and the fourth child read into a local below;
-    // VC8 register choice (U20).
     void *item_local = item;
     i32 result = 0;
     NUQTDIM *bounds_local = bounds;

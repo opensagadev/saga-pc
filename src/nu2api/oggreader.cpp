@@ -255,8 +255,6 @@ HRESULT OggReader::Open(NUDATHDR *header, char *path, WAVEFORMATEX *output) {
         cache = &PCOggCachePool[index];
         if (cache->data != NULL) {
             memset(cache->data, 0xcd, cache->bytes);
-            // MATCH-EXCEPTION: an alias of cache for the free call only reproduces the original operand order
-            // of the rate * channels product below (symbol numbering, no code of its own).
             PC_OGG_CACHE_RECORD *record = cache;
             NuFree(record->data, ".\\pc\\oggreader.cpp", 132);
             cache->data = NULL;

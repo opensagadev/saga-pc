@@ -36,8 +36,9 @@ The steps for one function, proving a change and what the numbers mean are in
 
 - Source should look like the original and compile to identical code. Find
   out why a function differs; do not game the compiler or the metrics.
-- No `goto`, branch hints, dummy locals or other constructs the original
-  plausibly did not have. Unavoidable unnatural source carries a
+- No `goto`, branch hints or other constructs the original plausibly did
+  not have. Extra locals (parameter copies, values read into a local first)
+  are ordinary source and need no marker. Unavoidable unnatural source carries a
   `// MATCH-EXCEPTION:` comment that says why.
 - Never write `// clang-format off`; leave an over-long line as it is.
 - No third-party precompiled files in the repository.

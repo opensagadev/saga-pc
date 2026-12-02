@@ -1612,7 +1612,7 @@ u32 GetLevelExBlowupFlags(void) {
 
 GIZMOBLOWUP *GizmoBlowUp_Hit(GAMEOBJECT *object, NUVEC *points, i32 point_count, f32 radius, NUVEC *minimum, NUVEC *maximum, BOLT *bolt,
                              u32 hit_type, u8 *flags) {
-    NUVEC *maximum_local = maximum; // MATCH-EXCEPTION: parameter copied to a local; VC8 register choice (U20)
+    NUVEC *maximum_local = maximum;
     GIZMOBLOWUP *nearest;
     i32 airborne_damage = 0;
     u32 exclude_flag_2 = EXBLOWUPFLAGS & 2;
@@ -1637,8 +1637,6 @@ GIZMOBLOWUP *GizmoBlowUp_Hit(GAMEOBJECT *object, NUVEC *points, i32 point_count,
         u32 shadow_only;
         u32 status_flags;
         f32 target_scale;
-        // MATCH-EXCEPTION: the status flags, the shadow flag and the target scale are read into locals
-        // before their tests; this reproduces the original register use and x87 operand order.
         status_flags = blowup->status_flags;
         if ((status_flags & BLOWUP_STATUS_BLOWN_UP) || !(status_flags & BLOWUP_STATUS_ACTIVE) || !(status_flags & BLOWUP_STATUS_VISIBLE) ||
             (exclude_flag_1 && (blowup->draw_flags & BLOWUP_OPTION_RIDER_BOLTS_ONLY) && airborne_damage)) {

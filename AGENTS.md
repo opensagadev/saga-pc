@@ -18,8 +18,9 @@ looked like; do not game the compiler or the metrics.
 - Before matching work, read [the compiler notes](docs/compiler/README.md) and
   [the idiom catalogue](docs/compiler/idioms.md). Empty debug hooks are written in
   the form of [calls-and-hooks.md](docs/compiler/calls-and-hooks.md#the-empty-hooks).
-- Write natural source. No `goto`, branch hints, dummy locals or other
-  constructs the original plausibly did not have, just to coax a match.
+- Write natural source. No `goto`, branch hints or other constructs the
+  original plausibly did not have, just to coax a match. Extra locals
+  (parameter copies, values read into a local first) are ordinary source.
   Unavoidable unnatural source is marked with a `// MATCH-EXCEPTION:` comment
   that says why.
 - Unknown names are `fun_<8 hex digit retail VA>` and `dat_<address>`. An

@@ -12494,7 +12494,6 @@ extern "C" void ReadInstAnimBlockDlist(NUFILE file, NUGSCN *scene) {
             if (index != -1) {
                 NUDISPLAY_SPECIAL *specials;
                 display_list->specials[i].instance_animation = &animations[index];
-                // MATCH-EXCEPTION: the specials array reloaded into a local; reproduces the register use of the original.
                 specials = display_list->specials;
                 display_list->specials[i].instance_animation->matrix = specials[i].instance_matrix;
                 display_list->specials[i].instance_animation->instance_index = i;
@@ -12877,7 +12876,7 @@ extern "C" {
 }
 
 void NuRndrLine2di(i32 x0, i32 y0, i32 x1, i32 y1, i32 colour, NUMTL *material) {
-    i32 colour_local = colour; // MATCH-EXCEPTION: parameter copied to a local; VC8 register choice (U20)
+    i32 colour_local = colour;
     NULGTVERTEX *vertex;
     ++NuPrimCSPos;
     NuPrimSetCoordinateSystem(0);

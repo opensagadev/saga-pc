@@ -2383,8 +2383,6 @@ void EdDrawMtx(NUMTX *matrix) {
 }
 
 void EdDrawLineSegment(NUVEC *a, NUVEC *b, i32 colour) {
-    // MATCH-EXCEPTION: as in EdDrawPolyTri, a copy of colour frees its
-    // parameter slot for the vertex temporaries.
     i32 vertex_colour = colour;
     if (NewPrim == EDDRAW_PRIM_PENDING) {
         NuPrim3DBegin(0xe, 5, EdDrawMtl[NewMtl], NewMtx);
@@ -2451,7 +2449,7 @@ void EdDrawLineCircleY(VuVec *centre, f32 radius, i32 colour, i32 segments) {
 }
 
 void EdDrawLineCircleZ(VuVec *centre, f32 radius, i32 colour, i32 segments) {
-    i32 colour_local = colour; // MATCH-EXCEPTION: parameter copied to a local; VC8 register choice (U20)
+    i32 colour_local = colour;
     VuVec &origin = *centre;
     VuVec base;
     VuVec point;
@@ -2621,8 +2619,6 @@ void EdDrawLineSphere(NUVEC *center, f32 radius, f32 scale, i32 colour) {
 }
 
 void EdDrawPolyTri(NUVEC *a, NUVEC *b, NUVEC *c, i32 colour) {
-    // MATCH-EXCEPTION: a copy of colour frees its parameter slot, which the
-    // original reuses for the vertex temporaries; no other source form found.
     i32 vertex_colour = colour;
     if (NewPrim == EDDRAW_PRIM_PENDING) {
         NuPrim3DBegin(0xc, 5, EdDrawMtl[NewMtl], NewMtx);

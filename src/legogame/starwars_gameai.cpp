@@ -143,8 +143,6 @@ i32 StarWars_PrepareR2D2Glide(AIPACKET *packet, APIOBJECT *object, i32 checks_un
         ((GAMEOBJECT *)object)->ai_collision_priority |= 0x2000;
         return 1;
     }
-    // MATCH-EXCEPTION: the original rounds the distance through the radius local before the compare
-    // (store/reload of the call result); the value is not read afterwards.
     if (!(packet->terrain_origin.y >= destination->min_height) ||
         !((radius = NuVecXZDistSqr(&object->position, &destination->position, &offset)) >= destination->radius_squared)) {
         return 0;

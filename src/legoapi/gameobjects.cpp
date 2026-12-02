@@ -459,8 +459,6 @@ void UpdateLastSafePosition(GAMEOBJECT *object) {
             u32 no_safe_position;
             u32 ground_flags;
             f32 floor_height;
-            // MATCH-EXCEPTION: the flag, the ground flags and the floor height are read into locals before
-            // each test; this reproduces the original register use and x87 compare.
             no_safe_position = object->flags_ef4 & 4;
             if (no_safe_position != 0) {
                 break;

@@ -3392,8 +3392,6 @@ static void AISysCheckAntinode_Rectangle(APIOBJECT *object, AIANTINODE *antinode
         return;
     }
     NuVecRotateY(difference, difference, -antinode->rotation);
-    // MATCH-EXCEPTION: the distance, the radius, z and the flags below are read into locals first; this
-    // reproduces the x87 operand order and register use of the original.
     distance_x = AIPathFabs(difference->x);
     base_radius = antinode->base_radius;
     if (distance_x < base_radius + object->ai->mover_height &&
@@ -13238,7 +13236,6 @@ i32 aieditor_Proc(f32 menu_delta_time, FRAME_PAD *pad, f32 frame_delta_time, u32
     NuVecSub(&aieditor->cursor_movement, &aieditor->cursor_position, &previous_position);
     aieditor->flags &= ~4;
     memset(&aieditor->cursor_platform, 0, sizeof(aieditor->cursor_platform));
-    // MATCH-EXCEPTION: a second pointer to aieditor; reproduces the original load order of the copy.
     editor = aieditor;
     editor->camera_position = aieditor->cursor_position;
     terrain_height = AITerrShadow(&aieditor->cursor_position, 0.0f, 5.0f, -1);
@@ -16397,7 +16394,6 @@ eduimenu_s *antinodeEditor_Process(FRAME_PAD *pad) {
                         if (pad->digital_buttons & PAD_BUTTON_LEFT) {
                             EDANTINODE_s *antinode;
                             aieditor->selected_antinode->base_radius = aieditor->selected_antinode->base_radius * ((double)0.99f);
-                            // MATCH-EXCEPTION: the antinode pointer reloaded into a local; reproduces the original x87 compare.
                             antinode = aieditor->selected_antinode;
                             if (antinode->base_radius < ((double)0.05f)) {
                                 aieditor->selected_antinode->base_radius = 0.05f;
@@ -16472,7 +16468,6 @@ eduimenu_s *antinodeEditor_Process(FRAME_PAD *pad) {
                 aieditor->selected_antinode = (EDANTINODE_s *)NuLinkedListGetPrev(&aieditor->antinodes, &aieditor->selected_antinode->link);
             }
             if (aieditor->selected_antinode == NULL) {
-                // MATCH-EXCEPTION: a second pointer to aieditor; reproduces the original register use.
                 AIEDITOR_RENDER_STATE *editor = aieditor;
                 aieditor->selected_antinode = (EDANTINODE_s *)NuLinkedListGetTail(&editor->antinodes);
             }
@@ -17228,7 +17223,6 @@ eduimenu_s *locatorEditor_Process(FRAME_PAD *pad) {
                 goto refresh_hover;
             }
             current = aieditor->current_locator;
-            // MATCH-EXCEPTION: the nearest locator read into a local first; reproduces the original argument load order.
             nearest_locator = aieditor->nearest_locator;
             added = AiEditorAddLocatorToSet(aieditor->current_locator_set, nearest_locator, current);
         } else {

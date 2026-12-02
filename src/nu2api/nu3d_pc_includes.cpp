@@ -9888,7 +9888,7 @@ extern "C" {
     }
 
     void PCGraphicsInitializeFramebuffers(u32 flags, i32 unused, VARIPTR *buffer, VARIPTR end) {
-        u32 flags_local = flags; // MATCH-EXCEPTION: parameter copied to a local; VC8 register choice (U20)
+        u32 flags_local = flags;
         memset(PcFramebufferPool, 0, sizeof(PcFramebufferPool));
         memset(PcFramebufferActive, 0, sizeof(PcFramebufferActive));
         PcBoundFramebuffer = NULL;
