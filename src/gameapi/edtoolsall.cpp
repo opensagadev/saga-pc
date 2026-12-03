@@ -6076,6 +6076,9 @@ extern "C" {
                 if (property->changed) {
                     property->changed(menu, &property->base, 0);
                 }
+                property->editing = 0;
+                eduiPropTextPos = -1;
+                return 0;
             case DIK_ESCAPE:
                 property->editing = 0;
                 eduiPropTextPos = -1;
