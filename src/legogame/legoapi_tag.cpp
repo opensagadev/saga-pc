@@ -41,7 +41,13 @@
 /* A copy of the 33-DWORD script cohort (script processor plus takeover link), without extending the
    packet. Held as words so the copy is one block move and the local is not treated as a /GS buffer. */
 
-/* Defined in render.c; an empty body in this unit would let the call be dropped. */
+/* Original source name unknown. ReleaseTakeOver passes it the rider and vehicle character names; its print is compiled
+ * out, and what is left stores through a pointer to its own local, which emits nothing but keeps the call. */
+extern "C" void TakeOverReleaseDiagnostic(char *rider_name, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
 
 static i32 Tag_Mode = 2;
 
