@@ -775,19 +775,7 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
         if (shader->version != 4) {
             ShaderUniformRecord *uniform = &ShaderUniformRecords[semantic];
             if (uniform->binding_scope != 0) {
-                switch ((i32)(parameter->metadata << 4) >> 28) {
-                    case 1:
-                        parameter->SetValues(0, 1, uniform->values);
-                        break;
-                    case 2:
-                        parameter->SetVectorElement(0, uniform->values);
-                        break;
-                    case 3:
-                        parameter->SetMatrixValues(0, 1, uniform->values);
-                        break;
-                    case 4:
-                        break;
-                }
+                parameter->SetElementValues(0, uniform->values);
             }
         }
         parameter = parameter->next;
