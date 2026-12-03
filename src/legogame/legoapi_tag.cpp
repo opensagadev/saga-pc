@@ -843,8 +843,7 @@ void TakeOverCode(GAMEOBJECT *object, i32 tag_pressed) {
         GAMEOBJECT *nearest = NULL;
         GAMEOBJECT *candidate;
         i32 index;
-        f32 dx;
-        f32 dz;
+        NUVEC delta;
         f32 range;
         f32 range_squared;
         f32 distance;
@@ -873,10 +872,10 @@ void TakeOverCode(GAMEOBJECT *object, i32 tag_pressed) {
                 continue;
             }
             range = (f64)candidate->bounds_radius * 2.0 + object->bounds_radius;
-            dx = candidate->collision_position.x - object->collision_position.x;
-            dz = candidate->collision_position.z - object->collision_position.z;
-            if (object->facing_direction.x * dx + object->facing_direction.z * dz > 0.0f) {
-                distance = dx * dx + dz * dz;
+            delta.x = candidate->collision_position.x - object->collision_position.x;
+            delta.z = candidate->collision_position.z - object->collision_position.z;
+            if (object->facing_direction.x * delta.x + object->facing_direction.z * delta.z > 0.0f) {
+                distance = delta.x * delta.x + delta.z * delta.z;
                 range_squared = range * range;
                 if (distance < range_squared && nearest_distance > distance) {
                     nearest_distance = distance;
