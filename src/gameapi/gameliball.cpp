@@ -12145,11 +12145,13 @@ extern "C" {
         i8 green = (i8)(index << 4);
 
         if (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags != NULL) {
+            i32 visible;
             if (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].flags & TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED) {
-                if (!(*CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags & 2)) {
-                    return;
-                }
-            } else if (!(*CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags & 1)) {
+                visible = *CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags & 2;
+            } else {
+                visible = *CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags & 1;
+            }
+            if (!visible) {
                 return;
             }
         }
@@ -12229,11 +12231,13 @@ extern "C" {
         f32 t;
 
         if (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags != NULL) {
+            i32 visible;
             if (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].flags & TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED) {
-                if ((*CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags & 2) == 0) {
-                    return;
-                }
-            } else if ((*CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags & 1) == 0) {
+                visible = *CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags & 2;
+            } else {
+                visible = *CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags & 1;
+            }
+            if (!visible) {
                 return;
             }
         }
