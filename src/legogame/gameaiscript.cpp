@@ -5596,7 +5596,7 @@ extern "C" i32 Action_CreateSplineCreatures(AISYS *system, AISCRIPTPROCESS *proc
             object->initial_position = position;
             object->collision_position = position;
             plr_lastpos = position;
-            object->start_position = position;
+            object->start_position = plr_lastpos;
             GameObjectOrigin(object);
             object->last_safe_position = object->position;
             object->ai_update_position = object->position;
