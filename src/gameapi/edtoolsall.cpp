@@ -5783,9 +5783,9 @@ extern "C" i32 eduicbRenderTextPick(eduimenu_s *unused_menu, eduiitem_s *item, i
     i32 height = (i32)(NuQFntHeight(edui_font) * 1.25) >> 3;
     f64 font_height = NuQFntHeight(edui_font) * 0.125;
     i32 baseline = (i32)(font_height + NuQFntBaseline(edui_font));
+    char letter[2] = "0";
     item->x = x;
     item->y = y;
-    char letter[2] = "0";
     if (picker->editing) {
         EduiRenderWidth = MAX(height * 10, width);
         if (picker->keyboard_flags & 2) {
