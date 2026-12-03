@@ -16177,9 +16177,7 @@ i32 aieditor_Save(void) {
         NuFileCopy(backup, filename);
     }
     EdFileSetMedia(1);
-    if (EdFileOpen(filename, 1) == 0) {
-        result = 0;
-    } else {
+    if (EdFileOpen(filename, 1) != 0) {
         EdFileWriteInt(aidata_version);
         pathEditorSaveData(paths);
         areaEditorSaveData();
@@ -16190,8 +16188,9 @@ i32 aieditor_Save(void) {
             GameAISaveFn(paths);
         }
         EdFileClose();
+        return result;
     }
-    return result;
+    return 0;
 }
 
 void aieditor_Leave(void) {
