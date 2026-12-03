@@ -802,22 +802,21 @@ void Coins_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed
         case COINS_STEP_COUNT: {
             i32 player;
             for (player = 0; player < 2; ++player) {
-                u32 remaining = packet->coins_remaining[player];
-                if (remaining > 0) {
+                if (packet->coins_remaining[player] > 0) {
                     u32 threshold = 100;
                     u32 rate = 35;
                     u32 amount;
-                    while (remaining >= threshold) {
+                    while (packet->coins_remaining[player] >= threshold) {
                         threshold *= 10u;
                         rate *= 10u;
                     }
                     amount = (u32)(rate * elapsed);
-                    if (amount > remaining) {
-                        amount = remaining;
+                    if (amount > packet->coins_remaining[player]) {
+                        amount = packet->coins_remaining[player];
                     } else if (amount < 1) {
                         amount = 1;
                     }
-                    packet->coins_remaining[player] = remaining - amount;
+                    packet->coins_remaining[player] -= amount;
                     IncreaseScore(packet->score, amount, 0);
                 }
                 if (packet->coins_remaining[player] == 0) {
