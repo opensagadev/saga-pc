@@ -565,8 +565,8 @@ static void HubDrawArcadeMenu(i32 selected, f32 alpha) {
     f32 y = (f32)(HubArcadeMenuY - -0.3499999940395355);
     for (i32 i = 0; i < 5; ++i) {
         i32 opacity = full_opacity;
-        char text[128];
-        char number[16];
+        char text[100];
+        char number[32];
         if (ArcadeItem.entries[i].text != NULL) {
             NuStrCpy(text, TTab[*ArcadeItem.entries[i].text]);
         } else {
@@ -592,8 +592,9 @@ static void HubDrawArcadeMenu(i32 selected, f32 alpha) {
                 if (text[0] != 0) {
                     NuStrCat(text, ": ");
                 }
-                if (TTab[*Arcade_Mode[ArcadeItem.entries[i].index].text] != NULL) {
-                    NuStrCat(text, TTab[*Arcade_Mode[ArcadeItem.entries[i].index].text]);
+                char *mode_name = TTab[*Arcade_Mode[ArcadeItem.entries[i].index].text];
+                if (mode_name != NULL) {
+                    NuStrCat(text, mode_name);
                 } else {
                     NuStrCat(text, "?");
                 }
@@ -622,7 +623,7 @@ static void HubDrawArcadeMenu(i32 selected, f32 alpha) {
             }
             case 3:
                 NuStrCat(text, ": ");
-                NuStrCat(text, TTab[ArcadeItem.entries[i].index != 0 ? dat_00880864 : dat_00880874]);
+                NuStrCat(text, TTab[ArcadeItem.entries[i].index == 0 ? dat_00880874 : dat_00880864]);
                 if (Arcade_Score[0] == 0 && Arcade_Score[1] == 0) {
                     opacity /= 3;
                 }

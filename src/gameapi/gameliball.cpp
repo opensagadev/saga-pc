@@ -24764,10 +24764,9 @@ extern "C" {
         }
         current->platform_position.y = current->position.y - current->collision_radius;
         TerI = old_query;
-        TERRAIN_FLOAT_BITS absolute_4;
-        absolute_4.value = query->platform_normal.y - query->platform_position.y - old_query->collision_radius;
-        absolute_4.bits &= 0x7fffffff;
-        if (query->hit_type == 0 || absolute_4.value > TerConTol * 0.5 || query->movement_normal.y < 0.707f) {
+        if (query->hit_type == 0 ||
+            DebrisFabs(query->platform_normal.y - query->platform_position.y - old_query->collision_radius) > TerConTol * 0.5 ||
+            query->movement_normal.y < 0.707f) {
             NuScratchRelease();
             return count;
         }
