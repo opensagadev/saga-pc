@@ -87,34 +87,33 @@ void DrawStatusBG_LSW(STATUSPACKET_s *packet) {
 }
 
 f32 getFinishedStatusAlpha(STATUSPACKET_s *packet) {
-    STATUS_STAGE_s *stage = packet->stage;
-    if (stage->type == STATUS_STAGE_FADE || stage->type == STATUS_STAGE_SAVE) {
+    if (packet->stage->type == STATUS_STAGE_FADE || packet->stage->type == STATUS_STAGE_SAVE) {
         return 0.0f;
     }
-    if (stage->type == STATUS_STAGE_EXIT) {
-        if (stage->step_time < 1.0f) {
-            f32 alpha = 1.0 - (f64)stage->step_time;
+    if (packet->stage->type == STATUS_STAGE_EXIT) {
+        if (packet->stage->step_time < 1.0f) {
+            f32 alpha = 1.0 - (f64)packet->stage->step_time;
             return alpha;
         }
         return 0.0f;
     }
-    if (stage->type == STATUS_STAGE_GOLD_BRICK) {
-        if (stage->step == STATUS_STEP_START) {
+    if (packet->stage->type == STATUS_STAGE_GOLD_BRICK) {
+        if (packet->stage->step == STATUS_STEP_START) {
             return 1.0f;
         }
-        if (stage->step_time < 1.0f) {
-            f32 alpha = 1.0 - (f64)stage->step_time;
+        if (packet->stage->step_time < 1.0f) {
+            f32 alpha = 1.0 - (f64)packet->stage->step_time;
             return alpha;
         } else {
-            f32 fade_start = (f64)stage->step_duration - 1.0;
-            if (stage->step_time >= fade_start) {
-                f32 alpha = ((f64)stage->step_time - (f64)fade_start) / ((f64)stage->step_duration - (f64)fade_start);
+            f32 fade_start = (f64)packet->stage->step_duration - 1.0;
+            if (packet->stage->step_time >= fade_start) {
+                f32 alpha = ((f64)packet->stage->step_time - (f64)fade_start) / ((f64)packet->stage->step_duration - (f64)fade_start);
                 return alpha;
             }
             return 0.0f;
         }
     }
-    if (stage == NULL) {
+    if (packet->stage == NULL) {
         return 0.0f;
     }
     return 1.0f;
