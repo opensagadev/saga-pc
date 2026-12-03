@@ -2249,7 +2249,7 @@ struct GIZSPINNER_s {                       // size 0x304
     f32 ground_height;              // 0x0a0
     u8 output_count;                // 0x0a4
     u8 unknown_0a5[7];              // 0x0a5
-    u8 flags;                       // 0x0ac
+    i8 flags;                       // 0x0ac
     u8 unknown_0ad;                 // 0x0ad
     i16 platform_id;                // 0x0ae
     u8 unknown_0b0[4];              // 0x0b0
