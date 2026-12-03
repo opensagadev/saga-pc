@@ -12667,7 +12667,7 @@ extern "C" {
                         polygon->normals[1] = cross;
                         length = NuFsqrt(polygon->normals[1].x * polygon->normals[1].x + polygon->normals[1].y * polygon->normals[1].y +
                                          polygon->normals[1].z * polygon->normals[1].z);
-                        inverse = length != 0.0f ? 1.0f / length : 0.0f;
+                        inverse = TerrainDivideNonzeroPC(1.0f, length);
                         polygon->normals[1].x = polygon->normals[1].x * inverse;
                         polygon->normals[1].y = polygon->normals[1].y * inverse;
                         polygon->normals[1].z = polygon->normals[1].z * inverse;
@@ -12689,7 +12689,7 @@ extern "C" {
                     polygon->normals[0] = cross;
                     length = NuFsqrt(polygon->normals[0].x * polygon->normals[0].x + polygon->normals[0].y * polygon->normals[0].y +
                                      polygon->normals[0].z * polygon->normals[0].z);
-                    inverse = length != 0.0f ? 1.0f / length : 0.0f;
+                    inverse = TerrainDivideNonzeroPC(1.0f, length);
                     polygon->normals[0].x = polygon->normals[0].x * inverse;
                     polygon->normals[0].y = polygon->normals[0].y * inverse;
                     polygon->normals[0].z = polygon->normals[0].z * inverse;
@@ -17064,7 +17064,7 @@ extern "C" i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 scan
     if (radius == 0.0f) {
         query->inverse_collision_radius = 0.0f;
     } else {
-        query->inverse_collision_radius = 1.0f / radius;
+        query->inverse_collision_radius = TerrainDivideNonzeroPC(1.0f, radius);
     }
     query->collision_radius_sq = radius * radius;
     query->start_position.x = query->position.x = position->x;
@@ -17122,7 +17122,7 @@ extern "C" i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius
     if (radius == 0.0f) {
         query->inverse_collision_radius = 0.0f;
     } else {
-        query->inverse_collision_radius = 1.0f / radius;
+        query->inverse_collision_radius = TerrainDivideNonzeroPC(1.0f, radius);
     }
     query->collision_radius_sq = radius * radius;
     query->start_position.x = query->position.x = position->x;
@@ -17234,7 +17234,7 @@ extern "C" i32 NewRayCastMask(NUVEC *position, NUVEC *movement, f32 radius, i32 
     if (radius == 0.0f) {
         query->inverse_collision_radius = 0.0f;
     } else {
-        query->inverse_collision_radius = 1.0f / radius;
+        query->inverse_collision_radius = TerrainDivideNonzeroPC(1.0f, radius);
     }
     query->collision_radius_sq = radius * radius;
     query->start_position.x = query->position.x = position->x;
@@ -17283,7 +17283,7 @@ extern "C" i32 NewRayCastSet(NUVEC *position, NUVEC *movement, f32 radius, f32 s
     if (radius == 0.0f) {
         query->inverse_collision_radius = 0.0f;
     } else {
-        query->inverse_collision_radius = 1.0f / radius;
+        query->inverse_collision_radius = TerrainDivideNonzeroPC(1.0f, radius);
     }
     query->collision_radius_sq = radius * radius;
     query->start_position.x = query->position.x = position->x;
@@ -17331,7 +17331,7 @@ extern "C" i32 NewRayCastSetMask(NUVEC *position, NUVEC *movement, f32 radius, f
     if (radius == 0.0f) {
         query->inverse_collision_radius = 0.0f;
     } else {
-        query->inverse_collision_radius = 1.0f / radius;
+        query->inverse_collision_radius = TerrainDivideNonzeroPC(1.0f, radius);
     }
     query->collision_radius_sq = radius * radius;
     query->start_position.x = query->position.x = position->x;
@@ -19134,8 +19134,7 @@ extern "C" i32 NewRayCastPlatForm(NUVEC *position, NUVEC *movement, f32 radius, 
     if (radius == 0.0f) {
         query->inverse_collision_radius = 0.0f;
     } else {
-        f32 inverse_radius = 1.0f / radius;
-        query->inverse_collision_radius = inverse_radius;
+        query->inverse_collision_radius = TerrainDivideNonzeroPC(1.0f, radius);
     }
     query->collision_radius_sq = radius * radius;
     query->start_position.x = query->position.x = position->x;
@@ -24974,11 +24973,11 @@ found_track:
     query->object_scale = object_scale;
     TerI = query;
     query->object_scale_sq = object_scale * object_scale;
-    f32 inverse = object_scale != 0.0f ? 1.0f / object_scale : 0.0f;
+    f32 inverse = TerrainDivideNonzeroPC(1.0f, object_scale);
     query->inverse_object_scale = inverse;
     query->inverse_object_scale_sq = inverse * inverse;
     query->collision_radius = collision_radius;
-    inverse = collision_radius != 0.0f ? 1.0f / collision_radius : 0.0f;
+    inverse = TerrainDivideNonzeroPC(1.0f, collision_radius);
     query->inverse_collision_radius = inverse;
     query->collision_radius_sq = collision_radius * collision_radius;
     castnum = -1;
