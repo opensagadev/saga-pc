@@ -69,24 +69,33 @@ static i32 Plugs_Load(void *world_ptr, void *data) {
     WORLDINFO *world = (WORLDINFO *)world_ptr;
     CARRY_PLUG *plug;
     i32 i;
-    i32 version;
+    i32 version = 0;
+    CARRY_PLUG *plugs;
+    i32 count;
     if (world == NULL || world->plug_sys == NULL || world->plug_sys->count != 0) {
         return 0;
     }
     version = EdFileReadInt();
-    world->plug_sys->count = EdFileReadInt();
-    plug = world->plug_sys->plugs;
-    for (i = 0; i < world->plug_sys->count; ++i, ++plug) {
-        EdFileRead(plug->name, 16);
-        EdFileReadNuVec(&plug->position);
-        plug->rotation_x = EdFileReadUnsignedShort();
-        plug->rotation_y = EdFileReadUnsignedShort();
-        plug->enabled = EdFileReadUnsignedChar();
-        if (version >= 2) {
-            plug->rotation_z = EdFileReadUnsignedShort();
-        } else {
-            plug->rotation_z = 0;
-        }
+    count = EdFileReadInt();
+    world->plug_sys->count = count;
+    plugs = world->plug_sys->plugs;
+    plug = plugs;
+    i = 0;
+    if (i < world->plug_sys->count) {
+        do {
+            EdFileRead(plug->name, 16);
+            EdFileReadNuVec(&plug->position);
+            plug->rotation_x = EdFileReadUnsignedShort();
+            plug->rotation_y = EdFileReadUnsignedShort();
+            plug->enabled = EdFileReadUnsignedChar();
+            if (version >= 2) {
+                plug->rotation_z = EdFileReadUnsignedShort();
+            } else {
+                plug->rotation_z = 0;
+            }
+            ++i;
+            ++plug;
+        } while (i < world->plug_sys->count);
     }
     return 1;
 }

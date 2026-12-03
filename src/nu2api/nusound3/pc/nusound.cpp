@@ -567,7 +567,7 @@ extern "C" {
         if (NuSound3Listener == NULL) {
             NuSound3Listener = &global_camera.mtx;
         }
-        if (nusound_fade_start >= nusound_fade_end) {
+        if (nusound_fade_end <= nusound_fade_start) {
             nusound_fade_end = nusound_fade_start;
         }
         NuVecInvMtxTransform(relative, position, NuSound3Listener);
