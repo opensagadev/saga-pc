@@ -561,7 +561,7 @@ void Player_ToggleCharacter(GAMEOBJECT *object, i32 direction, i32 sound) {
         id = apicharsys->models[index].model_id;
         ++attempts;
         collected = InCollectList_Index(id, NULL, 0);
-        if ((apicharsys->models[index].flags & 1) == 0) {
+        if (apicharsys->models[index].area == 0) {
             goto next_character;
         }
         if (collected == -1 && (GCDataList[id].flags_090 & CHARACTER_RUNTIME_EXTRA_TOGGLE) == 0 &&

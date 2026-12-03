@@ -1218,7 +1218,7 @@ void AddAnimEffects(CHARACTER_MODEL_LAYERS *model, APICHARACTERDATA *character_d
 }
 
 void APICharacterModelReset(CHARACTER_MODEL_LAYERS *model) {
-    model->flags &= 0xfe;
+    model->area = 0;
     model->model_id = 0;
     model->state = 0;
     model->hierarchy = NULL;
@@ -1508,7 +1508,7 @@ void APILoadCharacterModels(APICHARACTERMODELLIST *list, i32 area_animation, VAR
         }
         if (loaded != 0) {
             model->model_id = (i16)model_id;
-            model->flags = (model->flags & ~1) | (area_models != 0 && list->count != 0 ? 1 : 0);
+            model->area = area_models != 0 && list->count != 0;
             apicharsys->playermodelids[model_id] = (i16)apicharsys->loaded_model_count;
             if (area_animation != 0) {
                 ++apicharsys->permanent_model_count;

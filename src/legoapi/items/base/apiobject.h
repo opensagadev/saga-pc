@@ -792,7 +792,7 @@ typedef struct CHARACTERANIM_CONFIG { // size 0x4c
 
 typedef struct CHARACTER_MODEL_LAYERS { // size 0x54
     i16 model_id;                       // 0x00
-    u8 flags;                           // 0x02
+    u8 area : 1;                        // 0x02
     u8 state;                           // 0x03
     struct NUHGOBJ_EVAL *hierarchy;     // 0x04
 
