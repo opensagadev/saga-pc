@@ -4670,7 +4670,6 @@ extern "C" i32 Action_ShootAtOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AI
     f32 distance;
     i32 outside_arc;
     NUVEC relative;
-    f32 interval_2;
 
     explicit_range = 0;
     if (packet == NULL || packet->owner == NULL || ((APIOBJECT *)packet->owner)->owner == NULL) {
@@ -4747,8 +4746,7 @@ extern "C" i32 Action_ShootAtOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AI
         processor->action_timer -= param_6;
     }
     if (opponent->dead == 0 && processor->action_timer <= 0.0f) {
-        interval_2 = processor->action_data_5;
-        processor->action_timer = (f32)(NuRandFloat() * interval_2 + 0.5 * interval_2);
+        processor->action_timer = (f32)(NuRandFloat() * processor->action_data_5 + processor->action_data_5 * 0.5);
         if (PartyMemberInWay(object, opponent) == 0) {
             object->player.pad->buttons_pressed |= GAMEPAD_ACTION;
             object->script_fire_target = opponent;
