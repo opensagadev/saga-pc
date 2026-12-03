@@ -17477,7 +17477,7 @@ void OcclusionManager::AddOccluder(const NUVEC *a, const NUVEC *b, const NUVEC *
             if (min_x > projected[i].x) {
                 min_x = projected[i].x;
             }
-            if (min_y > projected[i].y) {
+            if (projected[i].y < min_y) {
                 min_y = projected[i].y;
             }
             if (max_x < projected[i].x) {
