@@ -1131,12 +1131,10 @@ extern "C" {
     f32 StatusPromptStepY = -0.2f;
 
     void Status_DrawPromptMenu(STATUSPACKET_s *packet, i32 selected, f32 alpha) {
-        AREA_DATA *areas = ADataList;
         i32 labels[2];
         i32 locked = 0;
         i32 count;
         i32 row;
-        f32 title;
         f32 step;
         f32 y;
         labels[1] = -1;
@@ -1151,16 +1149,16 @@ extern "C" {
             labels[1] = dat_008806f8;
         } else if ((packet->flags_word & STATUSPACKET_FREE_PLAY) != 0) {
             labels[0] = dat_008806f8;
-        } else if (packet->area_id != -1 && (u8)areas[packet->area_id].episode_index == 0xff) {
+        } else if (packet->area_id != -1 && (u8)ADataList[packet->area_id].episode_index == 0xff) {
             labels[0] = dat_008806f8;
         } else {
             u32 chapter = (packet->flags_word >> 3) & 1;
-            if (chapter != 0 && packet->next_area != -1 && (areas[packet->next_area].flags & AREAFLAG_ENDING_AREA) == 0 &&
+            if (chapter != 0 && packet->next_area != -1 && (ADataList[packet->next_area].flags & AREAFLAG_ENDING_AREA) == 0 &&
                 Game.area_save[packet->next_area].complete == 0) {
                 labels[0] = dat_008806f8;
                 locked = 1;
             } else {
-                if (packet->next_area != -1 && (areas[packet->next_area].flags & AREAFLAG_ENDING_AREA) != 0) {
+                if (packet->next_area != -1 && (ADataList[packet->next_area].flags & AREAFLAG_ENDING_AREA) != 0) {
                     labels[0] = dat_00880744;
                 } else {
                     labels[0] = dat_00880704;
@@ -1170,18 +1168,17 @@ extern "C" {
                 }
             }
         }
-        title = StatusCoinsTitleY;
         if (StartupGameFlag1 != 0) {
             step = StatusPromptStepY;
         } else {
-            step = -(title + title);
+            step = -(StatusCoinsTitleY * 2.0f);
         }
         if (labels[1] == -1) {
             i16 label;
+            y = StartupGameFlag1 != 0 ? StatusPromptSingleY : StatusCoinsTitleY;
             count = 1;
-            y = StartupGameFlag1 != 0 ? StatusPromptSingleY : title;
             if (locked != 0) {
-                label = areas[packet->next_area].area_index == 5 ? dat_0088078c : dat_00880790;
+                label = ADataList[packet->next_area].area_index == 5 ? dat_0088078c : dat_00880790;
                 SmartTextEx(TTab[label], 0.0f, 0.325f, 1.0f, 0.5f, 0.5f, 0.5f, 0, 255, 63, 0, 1.7f, 1, NULL, 0, (i32)((f64)alpha * 128.0));
             }
         } else {
