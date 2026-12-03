@@ -876,6 +876,7 @@ void Coins_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) 
             case COINS_STEP_COUNT:
                 total_y = StatusCoinsTotalY;
                 coin_y = STATSPOSY;
+                scale = StatusCoinsScale;
                 break;
             case COINS_STEP_HOLD: {
                 f32 ratio;
