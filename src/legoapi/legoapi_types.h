@@ -399,7 +399,15 @@ struct AREASAVE_s {           // size 0xc
 };
 
 struct STATUSPACKET_LSW_s { // size 0x4
-    i32 flags;              // 0x0
+
+    union {
+        i32 flags; // 0x0
+
+        struct {
+            u8 unknown_0[3];    // 0x0
+            u8 character_flags; // 0x3
+        };
+    };
 };
 
 /* GIZFORCEANIMDATA_s.glow_flags */

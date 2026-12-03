@@ -377,7 +377,7 @@ extern "C" {
     i32 newCharactersCollected(STATUSPACKET_s *packet) {
         i32 count = 0;
         if (StartupGameFlag1 == 0) {
-            if ((packet->lsw_packet->flags & 0x01000000u) != 0 && Game.initial_store_pack_flags != areaSuitBits) {
+            if ((packet->lsw_packet->character_flags & 1) != 0 && Game.initial_store_pack_flags != areaSuitBits) {
                 return 1;
             }
         } else {
@@ -839,7 +839,7 @@ extern "C" {
         }
         if (p->newly_completed != 0 && newCharactersCollected(p) > 0) {
             if (StartupGameFlag1 == 0) {
-                if ((p->lsw_packet->flags & 0x01000000u) != 0) {
+                if ((p->lsw_packet->character_flags & 1) != 0) {
                     AddStatusStage(p, 5, 0);
                 } else {
                     AddStatusStage(p, 6, 0);

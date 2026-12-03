@@ -53,7 +53,7 @@ during the cleanup; each flip is logged here and they get one tuning pass once t
 | one MISSIONSYS record (0x30) | BlockadeRunnerDEjectCreature | legogame/episodeIV.c | exact | 90.96 % |
 | one MISSIONSYS record (0x30) | BoltTypes_Configure | legoapi/bolts.cpp | exact | 99.88 % |
 | one MISSIONSYS record (0x30) | SubItemMenu | legogame/shop.c | 98.31 % | 97.72 % |
-| one MISSIONSYS record (0x30) | NuRndrParticleGroup | nu2api/nu3d_platform.cpp | 94.56 % | 95.37 % |
+| one MISSIONSYS record (0x30) | NuRndrParticleGroup | nu2api/nu3d_pc_includes.cpp | 94.56 % | 95.37 % |
 | one MISSIONSYS record (0x30) | InitGameAfterConfig | legogame/game.cpp | 82.2372 % | 82.2397 % |
 | data-move declarations into headers | BlockadeRunnerDEjectCreature | legogame/episodeIV.c | 90.96 % | exact |
 | PANEL_MOVEMENT/PANEL_SYSTEM in gizpanel.h | BlockadeRunnerDEjectCreature | legogame/episodeIV.c | exact | 95.18 % |
@@ -128,3 +128,6 @@ during the cleanup; each flip is logged here and they get one tuning pass once t
 | NUVERTEXDESCRIPTOR struct in numtl.h (plain struct; the typedef form also flips FixUpLevels) | BlockadeRunnerDEjectCreature | legogame/episodeIV.cpp | exact | 95.18 % |
 | CUT_PLAYER_STATE without its unused u8 unknown_0d[3] tail (legoapi_types.h; no /GS cookie in CutScene_Configure) | BoulderSpawn | legogame/episodeIII.cpp | 83.28 % | exact |
 | NuTextureLoadOrderPC and NuTextureLoadCountPC file static in nu3d_includes.cpp (externs left nu3d_includes.h) | FixUpLevels | legogame/levels.cpp | 99.99 % | exact |
+| STATUSPACKET_LSW_s.flags as a union with its top byte (legoapi_types.h) | SubItemMenu | legogame/shop.cpp | 98.31 % | 97.72 % |
+| STATUSPACKET_LSW_s.flags as a union with its top byte (legoapi_types.h) | do_maya_mouse_camera | gameapi/edtoolsall.cpp | 98.15 % | 98.11 % |
+| STATUSPACKET_LSW_s.flags as a union with its top byte (legoapi_types.h) | NuRndrParticleGroup | nu2api/nu3d_pc_includes.cpp | 94.56 % | 95.37 % |
