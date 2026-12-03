@@ -9155,8 +9155,7 @@ extern "C" void NuDisplayListMaterial(void *arg) {
         PCDeviceBackend.SetColorWriteMask(0, 0, 1);
     }
     u32 write_mask = ~shader->stage_flags & 8;
-    write_mask >>= 3;
-    PCDeviceBackend.SetColorWriteMask(write_mask, write_mask, 3);
+    PCDeviceBackend.SetColorWriteMask(write_mask >> 3, write_mask >> 3, 3);
     if (PCDeviceHardwareVertexProcessingPC != PC_SHADER_MODEL_3_0 && PCShaderCurrentObject() != NULL) {
         if (PCShaderCurrentObject() != NULL && (PCShaderCurrentObject())->parameters[0x4f].register_index >= 0) {
             for (i32 i = 0; i < 32; ++i) {
