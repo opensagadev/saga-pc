@@ -17735,13 +17735,13 @@ extern "C" {
     }
 
     i32 PlatImpactInfo(NUVEC *normal, i32 *material0, i32 *material1) {
-        i32 id = PlatImpactId;
-        if (id != -1) {
+        if (PlatImpactId != -1) {
             *normal = PlatImpactNorm;
             *material0 = PlatImpactTer.material[0];
             *material1 = PlatImpactTer.material[1];
-            PlatImpactId = -1;
         }
+        i32 id = PlatImpactId;
+        PlatImpactId = -1;
         return id;
     }
 
