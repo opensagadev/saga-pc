@@ -55,10 +55,7 @@ extern "C" GAMEOBJECT *AddCreature(i32 model, i32 mode);
 typedef union player_position_sock_u { // size 0x38
     SOCKPOSITION sock;
 
-    struct {          // size 0x8
-        i32 location; // 0x00
-        f32 ratio;    // 0x04
-    } start;
+    PLAYER_SOCK_START start;
 } PLAYER_POSITION_SOCK;
 
 PLAYER_POSITION_RECORD PlayerStart[8] = {0};
@@ -151,8 +148,7 @@ void Players_InitPositions(WORLDINFO *world) {
     for (index = 0; index < 8; ++index) {
         PLAYER_POSITION_SOCK position;
         ComplexSockPosition(world->sock_sys, PlayerStart[index].position, -1, -1, &position.sock);
-        PlayerStart[index].sock_location = position.start.location;
-        PlayerStart[index].sock_ratio = position.start.ratio;
+        PlayerStart[index].sock = position.start;
     }
     if (HUB_ADATA != NULL && world->area == HUB_ADATA) {
         hub_from_superstory = -1;
