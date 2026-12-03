@@ -1101,7 +1101,7 @@ void CutScriptExecute(CUT_SCRIPT_NODE *node, NUGSCN *scene, CUT_TRIGGER_SET *set
                         ((void (*)(i32))CutSceneMissingObjectDiagnostic)(count);
                         count = 31;
                     }
-                    instance->flags_88 ^= ((u32)(count << 13) ^ instance->flags_88) & 0x3e000;
+                    instance->repeat_count = count;
                     done = 1;
                 }
                 CutSceneMissingObjectDiagnostic(node->a.name, node->b.value);
@@ -1126,12 +1126,10 @@ void CutScriptExecute(CUT_SCRIPT_NODE *node, NUGSCN *scene, CUT_TRIGGER_SET *set
                 }
                 break;
             case CUTSCRIPT_RESET_TRIGGER:
-                if (set == NULL) {
-                    CutSceneMissingObjectDiagnostic(node->a.name);
-                    break;
+                if (set != NULL) {
+                    CutTriggerReset(set, node->a.name);
+                    done = 1;
                 }
-                CutTriggerReset(set, node->a.name);
-                done = 1;
                 CutSceneMissingObjectDiagnostic(node->a.name);
                 break;
             case CUTSCRIPT_SET_VISIBILITY:
