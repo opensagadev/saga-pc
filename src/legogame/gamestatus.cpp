@@ -1434,21 +1434,21 @@ void LevelComplete_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 c
                     SmartTextEx(TTab[label], 0.0f, 0.0f, 1.0f, StatusTextScale, StatusTextScale, StatusTextScale, 0, red, green, blue, 1.7f,
                                 1, NULL, 0, opacity);
                 } else {
-                    i16 label;
+                    char *title;
                     if (stage->type == 29) {
-                        label = dat_00881014;
+                        title = TTab[dat_00881014];
                     } else if (stage->type == 30) {
-                        label = dat_0088101c;
+                        title = TTab[dat_0088101c];
                     } else if (stage->type == 31) {
-                        label = dat_00881024;
+                        title = TTab[dat_00881024];
                     } else if (stage->type == 32) {
-                        label = dat_0088102c;
+                        title = TTab[dat_0088102c];
                     } else if (stage->type == 33) {
-                        label = dat_00881034;
+                        title = TTab[dat_00881034];
                     } else {
-                        label = dat_0088103c;
+                        title = TTab[dat_0088103c];
                     }
-                    SmartTextEx(TTab[label], 0.0f, StatusTitleY, 1.0f, StatusTextScale, StatusTextScale, StatusTextScale, 0, (u8)StatusRed,
+                    SmartTextEx(title, 0.0f, StatusTitleY, 1.0f, StatusTextScale, StatusTextScale, StatusTextScale, 0, (u8)StatusRed,
                                 (u8)StatusGreen, (u8)StatusBlue, 1.7f, 1, NULL, 0, opacity);
                     SmartTextEx(TTab[dat_00880730], 0.0f, StatusSecondaryTitleY, 1.0f, StatusTextScale, StatusTextScale, StatusTextScale, 0,
                                 (u8)StatusRed, (u8)StatusGreen, (u8)StatusBlue, 1.7f, 1, NULL, 0, opacity);

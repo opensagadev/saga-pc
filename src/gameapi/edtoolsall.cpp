@@ -53,10 +53,10 @@ extern "C" {
     i32 eduicbProcessGradPickItem(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, FRAME_PAD *pad);
     static void EduiClearInteractions(eduimenu_s *menu, eduiitem_s *item);
     extern NUMTL *uimtls[5];
-    f32 edui_cursor_dx;
-    f32 edui_cursor_dy;
-    u32 edui_cursor_buttons_old;
-    i32 edui_cursor_locked;
+    static f32 edui_cursor_dx;
+    static f32 edui_cursor_dy;
+    static u32 edui_cursor_buttons_old;
+    static i32 edui_cursor_locked;
 }
 
 typedef struct EDUI_EXPANDER {                                        // size 0x6c
@@ -260,7 +260,7 @@ extern "C" {
         NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[--NuPrimCSPos]);
     }
 
-    i32 editor_return = 0;
+    static i32 editor_return = 0;
 
     void edmainSetReturn(i32 result) {
         editor_return = result;
@@ -330,7 +330,7 @@ extern "C" {
         return edmain_cursor_enabled;
     }
 
-    char ed_levelfile[256] = {0};
+    static char ed_levelfile[256] = {0};
 
     void edmainReadConfig(void) {
         NUFILE file;
@@ -382,7 +382,7 @@ extern "C" {
         return ed_main_menu;
     }
 
-    NUVEC *ed_loc = 0;
+    static NUVEC *ed_loc = 0;
 
     void edmainSetLocVec(NUVEC *location) {
         ed_loc = location;
@@ -1121,7 +1121,7 @@ extern "C" {
         return 0;
     }
 
-    u32 edui_cursor_buttons = 0;
+    static u32 edui_cursor_buttons = 0;
     static u32 edui_cursor_buttons_db = 0;
 
     i32 eduicbInteractSel(edui_interact_s *interact) {
@@ -1291,7 +1291,7 @@ extern "C" {
         }
     }
 
-    char *textrow[4] = {0};
+    static char *textrow[4] = {0};
 
     static void EduiTextPickPreviousColumn(edui_textpicker_s *picker) {
         if (picker->keyboard_row >= 4) {
@@ -1796,7 +1796,7 @@ extern "C" i32 eduicbProcessGreyPick(eduimenu_s *menu, eduiitem_s *item, f32 del
 
 extern "C" {
     static f32 edui_cursor_x = 50.0f;
-    f32 edui_cursor_y = 50.0f;
+    static f32 edui_cursor_y = 50.0f;
 }
 
 static i32 EduiColourPickWithinHue(edui_interact_s *interact) {
@@ -3130,7 +3130,7 @@ extern "C" {
     i32 eduiGetUsingMenuFocus(void) {
         return EduiUsingMenuFocus;
     }
-    struct eduimenu_s *default_active_menu = 0;
+    static struct eduimenu_s *default_active_menu = 0;
 
     void eduiSetDefaultActiveMenu(eduimenu_s *menu) {
         default_active_menu = menu;
@@ -3200,7 +3200,7 @@ extern "C" {
         return 0;
     }
 
-    i32 selection_value = 0;
+    static i32 selection_value = 0;
 
     void cbSel(eduimenu_s *unused0, eduiitem_s *item) {
         selection_value = item->data;
@@ -3283,7 +3283,7 @@ extern "C" {
     }
 
     i32 numInteracts = 0;
-    edui_interact_s eduiInteracts[64] = {0};
+    static edui_interact_s eduiInteracts[64] = {0};
 }
 
 static void EduiAddInteraction(f32 x, f32 y, f32 width, f32 height, eduimenu_s *menu, eduiitem_s *item, i32 (*callback)(edui_interact_s *),
@@ -3491,8 +3491,8 @@ extern "C" {
         edui_font = font;
     }
 
-    f32 edui_font_scale_x = 0.9f;
-    f32 edui_font_scale_y = 0.9f;
+    static f32 edui_font_scale_x = 0.9f;
+    static f32 edui_font_scale_y = 0.9f;
 
     void eduiSetFontScale(f32 x, f32 y) {
         edui_font_scale_x = x;
@@ -6836,7 +6836,7 @@ extern "C" {
         return NULL;
     }
     static struct eduimenu_s *ed_cfg_menu = 0;
-    i32 ed_init = 0;
+    static i32 ed_init = 0;
 
     void edmainClose(void) {
         if (ed_init != 0) {
