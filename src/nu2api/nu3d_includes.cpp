@@ -12280,26 +12280,31 @@ extern "C" {
     static NUPORTAL_FRUSTUM *buildPortalFrustrum(NUPORTAL *portal, i32 room_id) {
         NUPORTAL_FRUSTUM *frustum = allocateFrustrum(portal->vertex_count);
         NUVEC camera_position;
+        frustum->room_id = room_id;
         camera_position.x = NuPortalLocalView.m30;
         camera_position.y = NuPortalLocalView.m31;
         camera_position.z = NuPortalLocalView.m32;
-        f32 camera_side = portal->plane.a * camera_position.x + portal->plane.b * camera_position.y + portal->plane.c * camera_position.z +
-                          portal->plane.d;
+        f32 camera_side = portal->plane.a * NuPortalLocalView.m30 + portal->plane.b * NuPortalLocalView.m31 +
+                          portal->plane.c * NuPortalLocalView.m32 + portal->plane.d;
         i32 i;
-        frustum->room_id = room_id;
         for (i = 0; i < portal->vertex_count; ++i) {
-            NUVEC first;
-            NUVEC second;
             NUVEC normal;
-            NuVecSub(&first, &camera_position, &portal->vertices[i]);
+            NUVEC second;
+            NuVecSub(&normal, &camera_position, &portal->vertices[i]);
             NuVecSub(&second, &camera_position, &portal->vertices[(i + 1) % portal->vertex_count]);
-            NuVecCross(&normal, &first, &second);
+            NuVecCross(&normal, &normal, &second);
             NuVecNorm(&normal, &normal);
-            if (!(camera_side < 0.0f)) {
-                Nu3dIncludesVecNeg(&normal, &normal);
+            if (camera_side < 0.0f) {
+                frustum->planes[i].normal.x = normal.x;
+                frustum->planes[i].normal.y = normal.y;
+                frustum->planes[i].normal.z = normal.z;
+                frustum->planes[i].d = -(normal.x * camera_position.x + normal.y * camera_position.y + normal.z * camera_position.z);
+            } else {
+                frustum->planes[i].normal.x = -normal.x;
+                frustum->planes[i].normal.y = -normal.y;
+                frustum->planes[i].normal.z = -normal.z;
+                frustum->planes[i].d = normal.x * camera_position.x + normal.y * camera_position.y + normal.z * camera_position.z;
             }
-            frustum->planes[i].normal = normal;
-            frustum->planes[i].d = -(normal.x * camera_position.x + normal.y * camera_position.y + normal.z * camera_position.z);
         }
         /* Argument order is portal, maximum, minimum. */
         computePortalExtents(portal, &frustum->maximum, &frustum->minimum);
