@@ -367,7 +367,7 @@ extern "C" {
     static i32 CollideBoltStarFighter(BOLT *bolt, starfighter_s *fighter, NUVEC *position, NUVEC *velocity);
     static void DrawSelectedSock(SOCKSYS *system, i32 radius, SOCKPOSITION *position, i32 mode, i32 count);
     void ChrisAnakinCInit();
-    static void SpawnFlightFighter(FLIGHT_SPLINE_RESOURCE *spline, DOGFIGHT_FIGHTER *record);
+    static void SpawnFlightFighter(DOGFIGHT_FIGHTER *record, FLIGHT_SPLINE_RESOURCE *spline);
     static void ProcessFlightSpline(FLIGHT_SPLINE_RESOURCE *spline, DOGFIGHT_SPACE *space);
     void MakeWingFormation(NUVEC4 *start, NUVEC4 *target, f32 duration, i32 mode);
     static void ProcessFormationActions(DOGFIGHT_ACTION_STATE *state);
@@ -2324,7 +2324,7 @@ extern "C" {
         NuMtxPreRotateY(matrix, 0x8000);
     }
 
-    static void SpawnFlightFighter(FLIGHT_SPLINE_RESOURCE *spline, DOGFIGHT_FIGHTER *record) {
+    static void SpawnFlightFighter(DOGFIGHT_FIGHTER *record, FLIGHT_SPLINE_RESOURCE *spline) {
         starfighter_s *fighter = &record->fields;
         __declspec(align(16)) NUVEC4 direction;
         i32 model;
@@ -2395,7 +2395,7 @@ extern "C" {
         }
         fighter = QueuedFighterSelector(space);
         fighter->fields.spawn_time = spline->next_spawn;
-        SpawnFlightFighter(spline, fighter);
+        SpawnFlightFighter(fighter, spline);
         if (spline->spawn_interval != 0.0f) {
             if (spline->repeat_limit != 0) {
                 --spline->remaining;
