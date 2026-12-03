@@ -16350,21 +16350,18 @@ extern "C" {
     }
 
     NUMTL *PCMaterialPool = 0;
-    i32 PCMaterialPoolCount = 0;
+    static i32 PCMaterialPoolCount = 0;
 
     static NUMTL *NuMtlCreatePoolPC(i32 count, u32 render_plane, i32 is_3d) {
         NUMTL *next = NULL;
         NUMTL *mtl;
         i32 i;
-        render_plane &= 0xff;
         for (i = 0; i < count; ++i) {
-            NUMTL *pool;
             i32 j;
             mtl = NULL;
-            pool = PCMaterialPool;
             for (j = 0; j < PCMaterialPoolCount; ++j) {
-                if ((pool[j].flags & 1) == 0 && pool[j].display_list == NULL) {
-                    mtl = &pool[j];
+                if ((PCMaterialPool[j].flags & 1) == 0 && PCMaterialPool[j].display_list == NULL) {
+                    mtl = &PCMaterialPool[j];
                     break;
                 }
             }
@@ -16373,7 +16370,9 @@ extern "C" {
             }
             memset(mtl, 0, sizeof(*mtl));
             Nu3dIncludesMtlSetDefaults(mtl);
-            mtl->flags = (mtl->flags & 0xf00f) | (render_plane << 4) | 5;
+            mtl->sort_layer = render_plane;
+            mtl->in_use = 1;
+            mtl->flag_04 = 1;
             if (is_3d != 0) {
                 NuThreadCriticalSectionBegin(nudlist_field_fc4);
                 if (PCDisplayMaterialAddCount == 600) {

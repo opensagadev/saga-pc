@@ -233,7 +233,6 @@ extern "C" {
 
     i32 NuSpecialClipTestShadowLights(NUVEC *, NUVEC *, i32);
     /* Forward view remains local to the original material group. */
-    extern i32 PCMaterialPoolCount;
     extern i32 PCShadowSurfaceSamplingEnabled;
     extern i32 PCSpecialForceMaterialCount;
     extern u8 CutSceneBoundingBoxTrackRoot;
