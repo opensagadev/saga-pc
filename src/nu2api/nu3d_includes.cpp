@@ -1045,20 +1045,10 @@ extern "C" {
 
     /* Shared private helper (source in EAX, destination in ECX): component-wise |v|. */
     static void NuVec4AbsPrivate(NUVEC4 *out, const NUVEC4 *in) {
-        f32 value;
-        u32 bits;
-        value = in->x;
-        bits = *(u32 *)&value & 0x7fffffff;
-        out->x = *(f32 *)&bits;
-        value = in->y;
-        bits = *(u32 *)&value & 0x7fffffff;
-        out->y = *(f32 *)&bits;
-        value = in->z;
-        bits = *(u32 *)&value & 0x7fffffff;
-        out->z = *(f32 *)&bits;
-        value = in->w;
-        bits = *(u32 *)&value & 0x7fffffff;
-        out->w = *(f32 *)&bits;
+        out->x = Nu3dIncludesFabs(in->x);
+        out->y = Nu3dIncludesFabs(in->y);
+        out->z = Nu3dIncludesFabs(in->z);
+        out->w = Nu3dIncludesFabs(in->w);
     }
 }
 
