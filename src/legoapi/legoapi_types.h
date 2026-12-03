@@ -158,8 +158,6 @@ typedef struct cut_player_state_s { // size 0x10
             u8 unused_bits : 5; // 0xc:3
         };
     }; // 0xc
-
-    u8 unknown_0d[3]; // 0xd
 } CUT_PLAYER_STATE;
 
 /* A cut scene's sound cue, texture animation cue, fog fade key and subtitle (the cutscene config). */
