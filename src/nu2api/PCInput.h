@@ -296,7 +296,7 @@ struct PC_DI_MOUSE_STATE { // size 0x14
 };
 
 struct PC_INPUT_CAPTURE { // size 0xa
-    u8 kind[3];           // 0x0
+    i8 kind[3];           // 0x0
     u8 unknown_03;        // 0x3
     i16 value[3];         // 0x4
 };
