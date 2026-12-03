@@ -1096,12 +1096,12 @@ static void Hub_MakeFreePlayList(i32 first_model, i32 second_model) {
     fplist[fpcount].model_id = -1;
     if (fpcount > 3) {
         for (i32 shuffle = 0; shuffle < 64; ++shuffle) {
-            const i32 first = qrand() / (0xffff / (fpcount - 2) + 1);
+            i32 first = qrand() / (0xffff / (fpcount - 2) + 1);
             const i32 second = qrand() / (0xffff / (fpcount - 3) + 1);
             const i32 second_index = (second + first) % (fpcount - 2) + 2;
-            const i32 first_index = first + 2;
-            const APICHARACTERMODELLIST saved = fplist[first_index];
-            fplist[first_index] = fplist[second_index];
+            first += 2;
+            const APICHARACTERMODELLIST saved = fplist[first];
+            fplist[first] = fplist[second_index];
             fplist[second_index] = saved;
         }
     }
@@ -1121,12 +1121,12 @@ static i32 HubCopyNetworkFreePlayList(void) {
     fplist[fpcount].model_id = -1;
     if (fpcount > 3) {
         for (i32 shuffle = 0; shuffle < 64; ++shuffle) {
-            const i32 first = qrand() / (0xffff / (fpcount - 2) + 1);
+            i32 first = qrand() / (0xffff / (fpcount - 2) + 1);
             const i32 second = qrand() / (0xffff / (fpcount - 3) + 1);
             const i32 second_index = (second + first) % (fpcount - 2) + 2;
-            const i32 first_index = first + 2;
-            const APICHARACTERMODELLIST saved = fplist[first_index];
-            fplist[first_index] = fplist[second_index];
+            first += 2;
+            const APICHARACTERMODELLIST saved = fplist[first];
+            fplist[first] = fplist[second_index];
             fplist[second_index] = saved;
         }
     }
