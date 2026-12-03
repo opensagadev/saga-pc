@@ -352,16 +352,6 @@
    "kind": "function"
   },
   {
-   "unit": "src/nu2api/nudebug_pc.cpp",
-   "symbol": "?DebugRect@@YAXPAUPC_NATIVE_DEBUG_VERTEX@@MMMM@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "?PostBlurLowSetOffset@@YAXAAUPOST_BLUR_LOW_OFFSET@@MM@Z",
-   "kind": "function"
-  },
-  {
    "unit": "src/nu2api/nu3d_includes.cpp",
    "symbol": "?NuRndrPrimUV@@YAXMM@Z",
    "kind": "function"
@@ -418,15 +408,6 @@
   },
   {
    "unit": "src/gameapi/gameliball.cpp",
-   "symbol": "?TerrainScaleNormal@@YAXAAUnuvec_s@@ABU1@@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/gameapi/gameliball.cpp",
-   "symbol": "?TerrainStoreScanShape@@YAXAAPAPAUTERRAIN_POLYGON_INFO@@AAH1PAU1@ABUTERRAIN_GROUP@@@Z",
-   "kind": "function"
-  },
-  {
    "unit": "src/nu2api/shader_dictionary.cpp",
    "symbol": "?ShaderAddDefinition@@YAXPAUShaderCompilerDictionary@@PBD1H@Z",
    "kind": "function"
