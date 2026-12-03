@@ -458,13 +458,14 @@ static u32 CustomiserPreviewLayerMask(CUSTOMISER_CONFIG *customiser, const u16 *
 /* 00424500 / 491: applies both saved customisations to their characters'
  * layer masks, model and gameplay flags, weapon and blade colour. */
 void Customiser_SetUpCharacterData(CUSTOMISER_CONFIG *customiser) {
+    GAME_CUSTOMISER_START *start = Game.customiser_start;
     u32 side;
     i32 category;
     if (customiser == NULL) {
         return;
     }
-    for (side = 0; side < sizeof(Game.customiser_start) / sizeof(Game.customiser_start[0]); ++side) {
-        const u16 *selection = Game.customiser_start[side].pieces;
+    for (side = 0; side < sizeof(Game.customiser_start) / sizeof(Game.customiser_start[0]); ++side, ++start) {
+        const u16 *selection = start->pieces;
         CHARACTERDATA *character = &CDataList[customiser->character_ids[side]];
         PLAYERCHARACTERCONFIG *config = character->game_character;
         u32 mask;
