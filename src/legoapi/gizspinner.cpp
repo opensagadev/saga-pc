@@ -427,7 +427,7 @@ extern "C" void GizSpinner_Draw(WORLDINFO *world_pointer, void *data, f32 frame_
     f32 ground_height;
     i32 index;
     i32 arm_index;
-    if (world->spinners == NULL || world->current_level->max_spinners == 0) {
+    if (world->spinners == NULL) {
         return;
     }
     for (index = 0; index < world->current_level->max_spinners; ++index) {
