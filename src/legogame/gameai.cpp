@@ -2285,7 +2285,7 @@ void GameAIProcess(void) {
         object = Player[index];
         if (object != NULL && (object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 &&
             (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 && (object->dead == 0 || object->invulnerable_timer > 0.0f) &&
-            (object->flags_ef3 & 1) == 0 && StartupGameFlag1 != 0 && (NULL == VADER_ADATA || WORLD->area != VADER_ADATA) &&
+            (object->flags_ef3 & 1) == 0 && StartupGameFlag1 != 0 && (VADER_ADATA == NULL || WORLD->area != VADER_ADATA) &&
             party_cant_be_under_cover == 0) {
             if (object->helmet == HELMET_STORMTROOPER ||
                 ((FreePlay != 0 || WORLD->current_level == HUB_LDATA) &&
@@ -2347,7 +2347,7 @@ void GameAIProcess(void) {
         object = Player[index];
         if (object != NULL && (object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 &&
             (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 && (object->dead == 0 || object->invulnerable_timer > 0.0f) &&
-            0 == (object->flags_ef3 & 1) && (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
+            (object->flags_ef3 & 1) == 0 && (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
             party_follow_offsets[object->player_index] = follow_offset;
             follow_offset += GameAiPartyFollowSpacing;
         }
@@ -2637,7 +2637,7 @@ void GameAIProcess(void) {
                     object->combat_flags4 &= ~0x20;
                 }
             }
-            if (0 != (object->combat_flags & APIOBJECT_CAN_USE_WEAPON) &&
+            if ((object->combat_flags & APIOBJECT_CAN_USE_WEAPON) != 0 &&
                 (defend || (object->combat_flags & 0x30) != 0 ||
                  ((object->id == (u16)id_YODA || object->id == (u16)id_YODAGHOST) &&
                   (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 && object->player_index != -1))) {

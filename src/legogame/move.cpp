@@ -3678,7 +3678,7 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
         }
         rgb = BladeTab[object->player.blade_states[blade]].colour;
         packed = 0xff000000u | rgb[0] | (rgb[1] << 8) | (rgb[2] << 16);
-        if (0 != object->model_draw_result) {
+        if (object->model_draw_result != 0) {
             AddStreakPoints(points, 0.25f, packed, &object->player.sabre_streaks[streak_blade][0], 0, object);
             if (object->reflection_enabled != 0 && object->reflection_height != 2000000.0f) {
                 f32 plane = object->reflection_height;
@@ -3706,7 +3706,7 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
     }
     data = object->character_data->game_character;
     if (data->variant == CHARVARIANT_LUKE && object->player.character_context == CHARACTER_CONTEXT_COMBO &&
-        2 == object->player.combo_stage && object->player.context_animation == ACTION_COMBO1_3D &&
+        object->player.combo_stage == 2 && object->player.context_animation == ACTION_COMBO1_3D &&
         object->character_model->points_of_interest[4] != NULL) {
         memcpy(&points[0], &object->player.locator_matrices[4].m30, sizeof(points[0]));
         NuVecAdd(&points[1], &points[0], &object->collision_position);
@@ -3787,7 +3787,7 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
                                            object->player.sabre_collision_radius, object->player.sabre_collision_radius)) {
                 continue;
             }
-            if (0 != (object->player.sabre_flags & SABRE_PUSH)) {
+            if ((object->player.sabre_flags & SABRE_PUSH) != 0) {
                 if ((target->flags_1fc_word & APIOBJECT_FLAG_DONT_PUSH) == 0 &&
                     (target->character_data->game_character->flags_090 &
                      (CHARACTER_RUNTIME_CAN_TAKE_OVER | CHARACTER_RUNTIME_CAN_FLATTEN)) == 0) {
@@ -5281,7 +5281,7 @@ i32 ForcePushed_SetTargetMom(GAMEOBJECT *object, f32 *seek_rate) {
                     }
                     direction.x = candidate->position.x - object->position.x;
                     direction.z = candidate->position.z - object->position.z;
-                    if (!(0.0 > target.x * direction.x + target.z * direction.z)) {
+                    if (!(target.x * direction.x + target.z * direction.z < 0.0)) {
                         distance_squared = direction.x * direction.x + direction.z * direction.z;
                         if (distance_squared < nearest_distance_squared) {
                             nearest_distance_squared = distance_squared;
@@ -10184,7 +10184,7 @@ void MovePlayer_VEHICLEDIRECTIONAL(GAMEOBJECT *object) {
                 water_mul = 1.0f;
             } else {
                 water_mul = 1.0f;
-                if (object->player_index != -1 && FadeSys.fade > 0.0f && (MiniCutCam == 0 || 0 == ((object->flags_1fc_word & 0x100)))) {
+                if (object->player_index != -1 && FadeSys.fade > 0.0f && (MiniCutCam == 0 || (object->flags_1fc_word & 0x100) == 0)) {
                     object->player.speed_boost = VehicleAreaRememberSpeed;
                 } else {
                     decel = (PODSPRINT_ADATA != NULL && WORLD->area == PODSPRINT_ADATA)
@@ -10557,7 +10557,7 @@ static void DeactivatedCode(GAMEOBJECT *object) {
                     return;
                 }
                 object->player.context_animation = ACTION_DEACTIVATED;
-                if (1000000000.0 != object->player.context_timer) {
+                if (object->player.context_timer != 1000000000.0) {
                     object->player.context_timer -= object->player.context_duration;
                 }
                 object->player.context_duration = 0.0f;
@@ -10568,7 +10568,7 @@ static void DeactivatedCode(GAMEOBJECT *object) {
             return;
         }
     }
-    if (1000000000.0 != object->player.context_timer && object->player.context_duration > object->player.context_timer) {
+    if (object->player.context_timer != 1000000000.0 && object->player.context_duration > object->player.context_timer) {
         ActivatePlayer(object);
     } else if ((object->character_data->model_flags & CHARACTER_MODEL_PROTOCOL) != 0) {
         SetProtocolDroidDeactivatedAction(object);
@@ -10964,7 +10964,7 @@ void GameObjectStuffAfterAnimation(void) {
         }
         if ((object->player.flags_e20 & APIOBJECT_LAUNCH_ROCKET) != 0) {
             i32 joint = drawn ? object->character_data->game_character->rocket_joint : -1;
-            if (-1 != joint && object->character_model->points_of_interest[joint] != NULL) {
+            if (joint != -1 && object->character_model->points_of_interest[joint] != NULL) {
                 matrix = object->player.locator_matrices[joint];
             } else {
                 NuMtxSetRotationX(&matrix, 0x1555);

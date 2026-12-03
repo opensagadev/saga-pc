@@ -1517,7 +1517,7 @@ void TerrainPlayer(GAMEOBJECT *object) {
                     shadow_grounding = 1;
                 } else {
                     retain_floor = ai_controlled ? 0 : (0x10 & api->flags_1fc_word) != 0;
-                    if (0 != (object->flags_ef4 & 0x40)) {
+                    if ((object->flags_ef4 & 0x40) != 0) {
                         object->flags_ef4 &= ~0x40u;
                         shadow_grounding = 1;
                     } else {
@@ -1537,7 +1537,7 @@ void TerrainPlayer(GAMEOBJECT *object) {
                 i32 probe_edge;
 
                 probe_edge = (api->floor_height != 2000000.0f && object->surface_normal.y > NuTrigTable[0x238e])
-                                 ? (player_edge_probe || 0 != ((CInfo[object->player.character_context].flags & 0x100000000ULL)))
+                                 ? (player_edge_probe || (CInfo[object->player.character_context].flags & 0x100000000ULL) != 0)
                                  : 0;
                 if (probe_edge && api->movement_direction_x == 0.0f && api->movement_direction_z == 0.0f &&
                     (api->velocity.x != 0.0f || api->velocity.z != 0.0f)) {
@@ -1842,7 +1842,7 @@ void TerrainPlayer(GAMEOBJECT *object) {
                         i32 wall_impact;
 
                         wall_impact = 0;
-                        if (object->contact_count != 0 && 0 == (api->flags_1fc_word & 0x84) &&
+                        if (object->contact_count != 0 && (api->flags_1fc_word & 0x84) == 0 &&
                             object->player.character_context != CHARACTER_CONTEXT_JUMP &&
                             object->player.character_context != CHARACTER_CONTEXT_CLIMB &&
                             object->player.character_context != CHARACTER_CONTEXT_WALL_SHUFFLE && (object->flags_ef4 & 0x10000) == 0) {
@@ -2393,7 +2393,7 @@ static f32 ParaphernaliaWeaponScale(GAMEOBJECT *object) {
             if (*frame <= 27.0) {
                 return (f32)(((f64)*frame - 18.0) / 9.0);
             }
-            if (55.0 > *frame) {
+            if (*frame < 55.0) {
                 return 1.0f;
             }
             return (f32)(1.0 - ((f64)*frame - 55.0) / 10.0);

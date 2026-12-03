@@ -797,8 +797,8 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
         }
     }
 
-    if (0 == ((object->flags_1fc & 4))) {
-        if (0 != ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_SHADOW_ORIENTATION))) {
+    if ((object->flags_1fc & 4) == 0) {
+        if ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_SHADOW_ORIENTATION) != 0) {
             FindAnglesZX(&object->player.suspension_normal, &object->surface_pitch, &object->surface_roll);
         } else if (object->surface_normal.x != 0.0f || object->surface_normal.y != 1.0f || object->surface_normal.z != 0.0f) {
             FindAnglesZX(&object->surface_normal, &object->surface_pitch, &object->surface_roll);
@@ -861,7 +861,7 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
         }
     }
 
-    reflection = 0 != (CHARACTER_MODEL_VEHICLE & object->character_data->model_flags) &&
+    reflection = (object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0 &&
                  object->character_data->game_character->hover_height > 0.0f &&
                  (object->ground_layer == 7 || object->ground_layer == 0x10) && object->player_index == -1;
 
@@ -2045,14 +2045,14 @@ void UpdateGameObjects(WORLDINFO *world) {
             if ((object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 || (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0) {
                 continue;
             }
-            if (0 != (object->flags_ef4 & APIOBJECT_AI_UPDATE_NOW)) {
+            if ((object->flags_ef4 & APIOBJECT_AI_UPDATE_NOW) != 0) {
                 object->ai_elapsed_time = 0.0f;
             }
             object->ai_elapsed_time += FRAMETIME;
             interval = 1;
             if (timebase_updates != 0 && (object->flags_1f8 & APIOBJECT_CREATURE) != 0) {
                 if ((object->portal_flags & APIOBJECT_BOSS) != 0 || (APIOBJECT_NO_TIME_BASED_UPDATE & object->flags_ef4) != 0 ||
-                    0 != (CInfo[object->player.character_context].flags & 0x200) || object->supporting_platform_id != -1 ||
+                    (CInfo[object->player.character_context].flags & 0x200) != 0 || object->supporting_platform_id != -1 ||
                     (object->player.rider != NULL && object->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER)) {
                     object->flags_ef4 |= APIOBJECT_AI_EVERY_FRAME;
                     interval = 1;
@@ -2062,7 +2062,7 @@ void UpdateGameObjects(WORLDINFO *world) {
                 } else if (object->active_trigger_set != NULL && (object->active_trigger_set->flags & 2) != 0) {
                     object->flags_ef4 |= APIOBJECT_AI_EVERY_FRAME;
                     interval = 1;
-                } else if (object->ai_packet.group != NULL && 0 != (object->ai_packet.group->flags & AIGROUP_FORMATION)) {
+                } else if (object->ai_packet.group != NULL && (object->ai_packet.group->flags & AIGROUP_FORMATION) != 0) {
                     object->flags_ef4 |= APIOBJECT_AI_EVERY_FRAME;
                     interval = 1;
                 } else if (world->rooms_visible_ptr[object->portal_room] == 0 || object->model_draw_result == 0) {
@@ -2779,7 +2779,7 @@ i32 KillGameObject(GAMEOBJECT *object, i32 reason, i32 unused) {
     if (object->dead != 2) {
         object->dead = 1;
     }
-    if (1 == object->dead) {
+    if (object->dead == 1) {
         object->start_position = object->position;
     }
     switch ((i8)object->dead) {
@@ -2914,10 +2914,10 @@ i32 KillGameObject(GAMEOBJECT *object, i32 reason, i32 unused) {
         }
     }
     if (DOGFIGHTA_LDATA != NULL && WorldInfo_CurrentlyActive()->current_level == DOGFIGHTA_LDATA && BonusWinner == -1 &&
-        (0x40000 & object->flags_1f8) == 0) {
+        (object->flags_1f8 & 0x40000) == 0) {
         ResetLevel(WorldInfo_CurrentlyActive(), "EP3_DOGFIGHT_DIE", 1);
     }
-    if (0 != terminal_kill && object->player_index == -1) {
+    if (terminal_kill != 0 && object->player_index == -1) {
         AICREATURE *creature;
         i32 persistent;
         i32 respawn;
@@ -3466,7 +3466,7 @@ i32 ObjHitObj(GAMEOBJECT *attacker, GAMEOBJECT *target, i32 damage, u16 flags, i
             goto attributed_hit;
         }
         if ((flags & OBJHIT_FROM_GOODIE) && !(flags & OBJHIT_FROM_PLAYER) && ((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) &&
-            WORLD->current_level != HUB_LDATA && VADERC_LDATA != WORLD->current_level) {
+            WORLD->current_level != HUB_LDATA && WORLD->current_level != VADERC_LDATA) {
             damage = 0;
             goto attributed_hit;
         }
@@ -3617,7 +3617,7 @@ impact:
                 }
             }
             if (StartupGameFlag1 || (flags & OBJHIT_EXPLOSION) || attacker == NULL || target->player_index != -1 ||
-                (target->portal_flags & APIOBJECT_BOSS) || 0x8000 <= qrand() || (target->flags_1fc_word & APIOBJECT_FLAG_DONT_PUSH)) {
+                (target->portal_flags & APIOBJECT_BOSS) || qrand() >= 0x8000 || (target->flags_1fc_word & APIOBJECT_FLAG_DONT_PUSH)) {
                 goto ordinary_death;
             }
             target->player.character_context = CHARACTER_CONTEXT_DIE_AIR;

@@ -692,7 +692,7 @@ extern "C" void Batarang_MoveCode(GAMEOBJECT *object) {
                 object->player.landing_followup = 1;
             }
             u32 released = (object->player.context_variant_flags >> 6) & 1;
-            if (released && object->player.landing_followup == 1 && 0.2f <= object->player.context_timer) {
+            if (released && object->player.landing_followup == 1 && object->player.context_timer >= 0.2f) {
                 StartJump(object, 0);
                 object->player.flags_e24 |= APIOBJECT_NO_JUMP;
                 goto finish;
@@ -745,7 +745,7 @@ extern "C" void Batarang_MoveCode(GAMEOBJECT *object) {
             return;
         }
         object->player.flags_e20 |= 0x00400000;
-        if (0.25f <= object->player.hold_timer - FRAMETIME) {
+        if (object->player.hold_timer - FRAMETIME >= 0.25f) {
             return;
         }
         Batarang_StartTargetting(object);
