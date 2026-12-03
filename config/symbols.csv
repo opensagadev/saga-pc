@@ -3263,7 +3263,7 @@ address,symbol,size,ctype
 0x004f78b0,_NuFileExtInit,954,void __cdecl (i32)
 0x004f7c70,_NuFileExtGetInfoPC,84,
 0x004f7cd0,_NuFileExtGetType,26,"i32 __cdecl (char *, i32)"
-0x004f7cf0,_NuFileExtConvert,153,"i32 __cdecl (char *, char *)"
+0x004f7cf0,_NuFileExtConvert,153,"i32 __cdecl (char *, char *, i32)"
 0x004f7d90,_NuFileExtRemove,84,"i32 __cdecl (char *, char *)"
 0x004f7df0,_NuFParGetWordW,434,i32 __cdecl (NUFPAR *)
 0x004f7fb0,_NuFParGetWord,335,i32 __cdecl (NUFPAR *)

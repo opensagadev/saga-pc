@@ -1403,9 +1403,9 @@ static void EduiRenderTextCursor(char *value, i32 position, i32 x, i32 y, u32 co
         }
         at_cursor[0] = position < length ? value[position] : 'A';
         i32 width = (i32)NuQFntPrintLenU(edui_font, at_cursor);
-        i32 top = y - (i32)NuQFntBaseline(edui_font);
+        y -= (i32)NuQFntBaseline(edui_font);
         i32 height = (i32)NuQFntHeight(edui_font);
-        EduiRndrRect2di(x + offset, top, width, height, colour, NULL);
+        EduiRndrRect2di(x + offset, y, width, height, colour, NULL);
     }
 }
 
@@ -5312,7 +5312,7 @@ extern "C" {
             }
         }
         if (file_name[0] != '\0') {
-            ((i32(*)(char *, char *, i32))(&NuFileExtConvert))(FS_LastFileName, file_name, 255);
+            NuFileExtConvert(FS_LastFileName, file_name, 255);
         } else {
             FS_LastFileName[0] = '\0';
         }

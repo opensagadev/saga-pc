@@ -21360,7 +21360,7 @@ extern "C" {
             NUFILE file;
             i32 remaining;
             i32 uploaded;
-            NuFileExtConvert(converted_path, path);
+            NuFileExtConvert(converted_path, path, sizeof(converted_path));
             file = NuFileOpen(converted_path, 0);
             if (file == 0) {
                 PCAnimationLoadFailureNoOp(path);

@@ -2531,7 +2531,7 @@ i32 NuFileExtGetType(char *path, i32 path_len) {
     return -1;
 }
 
-i32 NuFileExtConvert(char *dest, char *path) {
+i32 NuFileExtConvert(char *dest, char *path, i32 size) {
     i32 path_len;
     char *out = dest;
     const char *in = path;

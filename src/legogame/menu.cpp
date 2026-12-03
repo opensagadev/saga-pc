@@ -208,7 +208,7 @@ extern "C" void DrawGameState(f32 x, f32 y, i32 highlight, i32 slot) {
     if (slot == -1 || saveload_slotused[slot] != 0) {
         i32 completion = slot == -1 ? Game.completion_points : saveload_slotcode[slot];
         sprintf(progress, "%.1f%%", (f64)(completion * 100) / HubCompletionPoints);
-        spacing = (f32)(spacing * 1.5);
+        scale = (f32)(scale * 1.5);
         Text3DEx(progress, x, (f32)(y + spacing * 0.5), 1.0f, scale, scale, scale, 0, 255, 191, 0, (u8)MenuA);
     } else if (saveload_freespace >= SAVESIZE_ADDITIONAL) {
         SmartTextEx(TTab[dat_008809ec], x, (f32)(y + spacing * 0.5), 1.0f, scale, scale, scale, 0, 0, 255, 0, 0.45f, 2, NULL, 0, MenuA);
