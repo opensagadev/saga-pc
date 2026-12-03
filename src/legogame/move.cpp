@@ -1086,7 +1086,7 @@ i32 MovePlayer_GUNSHIPIN(GAMEOBJECT *object) {
     f32 input_x = pad->input_direction_z;
     f32 input_z = pad->input_direction_x;
     f32 magnitude = pad->input_magnitude;
-    f32 seek_rate;
+    NUVEC seek_rates;
     f32 maximum;
     f32 fraction;
     f32 half_speed;
@@ -1119,7 +1119,7 @@ i32 MovePlayer_GUNSHIPIN(GAMEOBJECT *object) {
     } else {
         object->target_velocity.y = 0.0f;
         data = object->character_data->game_character;
-        seek_rate = data->velocity_seek_rate;
+        seek_rates.x = seek_rates.z = data->velocity_seek_rate;
         if (object->movement_direction_x != 0.0f || object->movement_direction_z != 0.0f) {
             object->target_velocity.x = object->movement_direction_x;
             object->target_velocity.z = object->movement_direction_z;
@@ -1158,8 +1158,8 @@ i32 MovePlayer_GUNSHIPIN(GAMEOBJECT *object) {
             NuVecRotateY(&object->target_velocity, &object->target_velocity, heading);
             ForceAlongSock(object);
         }
-        object->velocity.x = SeekValF(object->velocity.x, object->target_velocity.x, seek_rate);
-        object->velocity.z = SeekValF(object->velocity.z, object->target_velocity.z, seek_rate);
+        object->velocity.x = SeekValF(object->velocity.x, object->target_velocity.x, seek_rates.x);
+        object->velocity.z = SeekValF(object->velocity.z, object->target_velocity.z, seek_rates.z);
     }
     object->movement_facing_angle = heading;
     object->facing_angle = object->movement_angle = SeekRot(object->facing_angle, heading, 8.0f);
@@ -1177,7 +1177,7 @@ i32 MovePlayer_CIRCLE(GAMEOBJECT *object) {
     GAMEOBJECT *vehicle;
     u16 heading;
     u16 facing;
-    f32 seek_rate;
+    NUVEC seek_rates;
     f32 maximum;
     f32 fraction;
     f32 half_speed;
@@ -1186,8 +1186,7 @@ i32 MovePlayer_CIRCLE(GAMEOBJECT *object) {
     if (object->player_index == -1) {
         return 0;
     }
-    if (BONUS_GUNSHIPB_LDATA == NULL || world->current_level != BONUS_GUNSHIPB_LDATA || world->sock_sys == NULL ||
-        object->sock_position.sock_index == -1) {
+    if (!CircleLevel(world->current_level) || world->sock_sys == NULL || object->sock_position.sock_index == -1) {
         return 0;
     }
     object->movement_mode = 3;
@@ -1200,7 +1199,7 @@ i32 MovePlayer_CIRCLE(GAMEOBJECT *object) {
     object->movement_angle = object->facing_angle = facing;
     lean = (i32)((lean / 360) * pad->input_direction_z);
     object->player.movement_lean_angle = SeekRot(object->player.movement_lean_angle, lean, 8.0f);
-    seek_rate = object->character_data->game_character->velocity_seek_rate;
+    seek_rates.x = seek_rates.z = object->character_data->game_character->velocity_seek_rate;
     if (object->player.character_context == CHARACTER_CONTEXT_DROP_IN || object->player.character_context == CHARACTER_CONTEXT_DROP_OUT) {
         object->target_velocity.x = object->target_velocity.y = object->target_velocity.z = 0.0f;
     } else if ((object->player.flags_e20 & APIOBJECT_UPDATE_SKIPPED) != 0) {
@@ -1248,13 +1247,13 @@ i32 MovePlayer_CIRCLE(GAMEOBJECT *object) {
         }
         ForceTowardsMid(object);
     }
-    object->velocity.x = SeekValF(object->velocity.x, object->target_velocity.x, seek_rate);
-    object->velocity.z = SeekValF(object->velocity.z, object->target_velocity.z, seek_rate);
+    object->velocity.x = SeekValF(object->velocity.x, object->target_velocity.x, seek_rates.x);
+    object->velocity.z = SeekValF(object->velocity.z, object->target_velocity.z, seek_rates.z);
     return 1;
 }
 
 void MovePlayer_ROLLING(GAMEOBJECT *object) {
-    f32 seek_rate;
+    NUVEC seek_rates;
     f32 displacement;
     i32 effect;
     i32 count;
@@ -1271,19 +1270,17 @@ void MovePlayer_ROLLING(GAMEOBJECT *object) {
         object->target_velocity.y = 0.0f;
     }
     if (object->id == id_DRAGBOMB && (object->flags_ef4 & 0x200) != 0) {
-        seek_rate = 1.0f;
+        seek_rates.x = 1.0f;
     } else {
-        seek_rate = object->character_data->game_character->velocity_seek_rate;
+        seek_rates.x = object->character_data->game_character->velocity_seek_rate;
     }
     object->target_velocity.z = object->target_velocity.x = 0.0f;
     if (object->player.character_context == CHARACTER_CONTEXT_DOOMED) {
         if (object->player.turn_braking < 1.0f) {
             displacement = 1.0f - object->player.turn_braking;
-            displacement = displacement * 0.0;
-            object->target_velocity.z = object->target_velocity.x = displacement;
+            object->target_velocity.z = object->target_velocity.x = displacement * 0.0;
             if (object->player.wall_run_state == 2) {
-                displacement = displacement * 0.5;
-                object->target_velocity.z = object->target_velocity.x = displacement;
+                object->target_velocity.z = object->target_velocity.x = object->target_velocity.x * 0.5;
             }
         } else {
             object->target_velocity.x = object->target_velocity.z = 0.0f;
@@ -1302,8 +1299,8 @@ void MovePlayer_ROLLING(GAMEOBJECT *object) {
             }
         }
     }
-    object->velocity.x = SeekValF(object->velocity.x, object->target_velocity.x, seek_rate);
-    object->velocity.z = SeekValF(object->velocity.z, object->target_velocity.z, seek_rate);
+    object->velocity.x = SeekValF(object->velocity.x, object->target_velocity.x, seek_rates.x);
+    object->velocity.z = SeekValF(object->velocity.z, object->target_velocity.z, seek_rates.x);
     if (WORLD->area != NULL && WORLD->area == GUNSHIP_ADATA) {
         GunShip_DragBombSeekBlowUp(object);
     }
@@ -1334,8 +1331,7 @@ i32 MovePlayer_POD(GAMEOBJECT *object) {
     GAMEPAD *pad = object->player.pad;
     f32 input = pad->input_direction_z;
     f32 height;
-    f32 blend;
-    f32 seek_rate;
+    NUVEC seek_rates;
     u16 heading = 0;
     u16 pitch;
     u16 roll;
@@ -1369,15 +1365,15 @@ i32 MovePlayer_POD(GAMEOBJECT *object) {
     if (object->floor_height != 2000000.0f) {
         height = object->collision_min.y - object->floor_height;
         if (height < 0.5f) {
-            blend = 1.0f;
+            height = 1.0f;
         } else if (height < 1.5f) {
-            blend = (f32)(1.0 - (height - 0.5));
+            height = (f32)(1.0 - (height - 0.5));
         } else {
-            blend = 0.0f;
+            height = 0.0f;
         }
         FindAnglesZX(&object->surface_normal, NULL, NULL);
-        pitch = (u16)(i32)((f64)RotDiff(0, temp_zrot) * blend);
-        roll = (u16)(i32)((f64)RotDiff(0, temp_xrot) * blend);
+        pitch = (u16)(i32)((f64)RotDiff(0, temp_zrot) * height);
+        roll = (u16)(i32)((f64)RotDiff(0, temp_xrot) * height);
     } else {
         pitch = roll = 0;
     }
@@ -1402,9 +1398,9 @@ i32 MovePlayer_POD(GAMEOBJECT *object) {
         if (object->sock_index != -1) {
             ForceAlongSock(object);
         }
-        seek_rate = object->character_data->game_character->velocity_seek_rate;
-        object->velocity.x = SeekValF(object->velocity.x, object->target_velocity.x, seek_rate);
-        object->velocity.z = SeekValF(object->velocity.z, object->target_velocity.z, seek_rate);
+        seek_rates.x = seek_rates.z = object->character_data->game_character->velocity_seek_rate;
+        object->velocity.x = SeekValF(object->velocity.x, object->target_velocity.x, seek_rates.x);
+        object->velocity.z = SeekValF(object->velocity.z, object->target_velocity.z, seek_rates.z);
     }
     object->movement_facing_angle = NuAtan2D(object->target_velocity.x, object->target_velocity.z);
     object->facing_angle = object->movement_angle = SeekRot(object->facing_angle, object->movement_facing_angle, PodFacingSeekRate);
