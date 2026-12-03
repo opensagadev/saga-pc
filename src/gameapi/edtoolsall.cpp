@@ -420,8 +420,14 @@ extern "C" {
         f32 maximum = red > (green > blue ? green : blue) ? red : (green > blue ? green : blue);
         f32 minimum = red < (green < blue ? green : blue) ? red : (green < blue ? green : blue);
         *value = maximum;
-        *saturation = maximum != 0.0f ? (maximum - minimum) / maximum : 0.0f;
-        if (*saturation != 0.0f) {
+        if (maximum != 0.0f) {
+            *saturation = (maximum - minimum) / maximum;
+        } else {
+            *saturation = 0.0f;
+        }
+        if (*saturation == 0.0f) {
+            *hue = 0.0f;
+        } else {
             f32 delta = maximum - minimum;
             if (red == maximum) {
                 *hue = (green - blue) / delta;
@@ -434,8 +440,6 @@ extern "C" {
             if (*hue < 0.0f) {
                 *hue = (f32)(*hue + 360.0);
             }
-        } else {
-            *hue = 0.0f;
         }
     }
 }
