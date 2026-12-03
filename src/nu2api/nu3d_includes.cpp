@@ -24278,18 +24278,7 @@ void NuDeferredFilterGen::render() {
         Nu3dIncludesBindEffectTexture(textures[5], 4);
         if (normal_texture != NULL) {
             PCGraphicsEffectTextureSetFilterFields(normal_texture, 1, 1, 0);
-            {
-                const u32 bound_stage = 2;
-                GRAPHICS_RENDER_TEXTURE *bound_texture = normal_texture;
-                if (bound_texture != NULL) {
-                    u32 *sampler_tuple = PCGraphicsEffectTextureSampler(bound_texture);
-                    if ((u32)PCDeviceSamplerInvalidation[bound_stage][0] != sampler_tuple[0] ||
-                        (u32)PCDeviceSamplerInvalidation[bound_stage][1] != sampler_tuple[1]) {
-                        PCGraphicsSetSamplerTuple(bound_stage, PCGraphicsEffectTextureSampler(bound_texture));
-                    }
-                }
-                PCGraphicsBindEffectTexture(bound_texture, bound_stage);
-            }
+            Nu3dIncludesBindEffectTexture(normal_texture, 2);
         }
         PostFilterSetDepthMode(0);
         PCGraphicsDrawPostEffectQuad();
