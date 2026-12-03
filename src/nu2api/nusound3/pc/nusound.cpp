@@ -498,7 +498,7 @@ void SoundVoiceManagerPC::SetVoice(i32 voice_id, i32 spatial, f32 volume, i32 pa
 
     voices[voice_id].parameter = parameter;
     sample_frequency = samples[voices[voice_id].sample_id].frequency;
-    frequency = PCSoundVoiceFrequency(parameter, sample_frequency);
+    frequency = PCSoundVoiceFrequency(abs(parameter), sample_frequency);
     voices[voice_id].voice->SetFrequency((DWORD)frequency);
 
     voices[voice_id].voice->GetStatus((DWORD *)&status);
