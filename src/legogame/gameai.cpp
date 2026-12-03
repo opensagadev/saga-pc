@@ -772,26 +772,26 @@ extern "C" void GameAIResetPathConnections(AISYS *system) {
 
 static void GameAIUpdateArea(AIAREA *area) {
     i32 area_index = area - WORLD->ai_sys->areas;
-    GAMEOBJECT *object = Obj;
+    GAMEOBJECT *object;
     i32 index;
     NUVEC local;
     u64 outside_bit;
     i32 inside_low;
     area->runtime_flags &= ~7u;
+    object = Obj;
     for (index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
         if ((object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 || (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0) {
             continue;
         }
-        if (object->dead != 0 && !(object->invulnerable_timer > 0.0f) && (i8)object->flags_1fc_half >= 0) {
+        if (object->dead != 0 && !(object->invulnerable_timer > 0.0f) && (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
             continue;
         }
         NuVecSub(&local, &object->position, &area->position);
         NuVecRotateY(&local, &local, -area->rotation);
         if (local.x >= -area->half_width && (f64)local.y >= (f64)-0.1f && local.z >= -area->half_depth && local.x <= area->half_width &&
             local.y <= area->height && local.z <= area->half_depth) {
-            inside_low = (i32)(1u << (area_index & 31));
-            object->ai_area_mask[0] |= (u32)inside_low;
-            object->ai_area_mask[1] |= (u32)((i64)inside_low >> 32);
+            inside_low = 1 << area_index;
+            U64_PAIR(object->ai_area_mask) |= inside_low;
             if ((object->flags_1fc_half & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
                 area->runtime_flags |= 1;
             }
