@@ -7234,7 +7234,7 @@ extern "C" {
             }
             if (directory_menu->first == NULL) {
                 eduiMenuAddItem(directory_menu,
-                                eduiItemSelCreate(dir_size, picker->base.colours, 0, 1, eduicbSelectDirectoryExit, "No Files"));
+                                eduiItemSelCreate(index, picker->base.colours, 0, 1, eduicbSelectDirectoryExit, "No Files"));
             }
             NuFileCloseDir(directory);
         }
