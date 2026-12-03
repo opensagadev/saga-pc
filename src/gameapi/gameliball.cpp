@@ -11865,8 +11865,6 @@ extern "C" {
         f32 negative_distance;
         f32 x;
         f32 z;
-        f32 offset;
-        u32 offset_bits;
         f64 back_x;
         f64 back_z;
         f64 product_x;
@@ -11992,10 +11990,8 @@ extern "C" {
                             CurrentTerrain->platforms[index].bounce_velocity -
                             CurrentTerrain->platforms[index].bounce_damping * CurrentTerrain->platforms[index].bounce_velocity;
                     }
-                    offset = CurrentTerrain->platforms[index].bounce_offset;
-                    offset_bits = *(u32 *)&offset & 0x7fffffff;
                     CurrentTerrain->platforms[index].bounce_velocity =
-                        (-CurrentTerrain->platforms[index].bounce_offset * *(f32 *)&offset_bits *
+                        (-CurrentTerrain->platforms[index].bounce_offset * DebrisFabs(CurrentTerrain->platforms[index].bounce_offset) *
                              CurrentTerrain->platforms[index].bounce_spring * 0.5 -
                          CurrentTerrain->platforms[index].bounce_offset * CurrentTerrain->platforms[index].bounce_spring) +
                         CurrentTerrain->platforms[index].bounce_velocity;

@@ -14455,19 +14455,9 @@ extern "C" {
         center.y *= 0.5;
         center.z *= 0.5;
 
-        {
-            f32 value;
-            u32 bits;
-            value = draw_matrix.m00;
-            bits = *(u32 *)&value & 0x7fffffff;
-            absolute.rows[0].x = *(f32 *)&bits;
-            value = draw_matrix.m01;
-            bits = *(u32 *)&value & 0x7fffffff;
-            absolute.rows[0].y = *(f32 *)&bits;
-            value = draw_matrix.m02;
-            bits = *(u32 *)&value & 0x7fffffff;
-            absolute.rows[0].z = *(f32 *)&bits;
-        }
+        absolute.rows[0].x = Nu3dIncludesFabs(draw_matrix.m00);
+        absolute.rows[0].y = Nu3dIncludesFabs(draw_matrix.m01);
+        absolute.rows[0].z = Nu3dIncludesFabs(draw_matrix.m02);
         NuVec4AbsPrivate(&absolute.rows[1], &draw_matrix.rows[1]);
         NuVec4AbsPrivate(&absolute.rows[2], &draw_matrix.rows[2]);
         f32 extent_x = absolute.rows[0].x * extent.x + absolute.rows[1].x * extent.y + absolute.rows[2].x * extent.z;
