@@ -260,7 +260,11 @@ void MakePartVector(NUVEC *velocity, NUVEC *direction, f32 scale) {
     } else {
         f64 random = (f64)qrand() * (f64)(1.0f / 65535.0f);
         velocity->x = (f32)(random + random - 1.0);
-        velocity->y = AreaPickupGravity == 0.0f ? 0.0f : (f64)qrand() * (1.0f / 65535.0f) + 1.0;
+        if (AreaPickupGravity == 0.0f) {
+            velocity->y = 0.0f;
+        } else {
+            velocity->y = (f64)qrand() * (1.0f / 65535.0f) + 1.0;
+        }
         random = (f64)qrand() * (f64)(1.0f / 65535.0f);
         velocity->z = (f32)(random + random - 1.0);
         NuVecScale(velocity, velocity, AreaPickupScale);
