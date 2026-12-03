@@ -1030,14 +1030,10 @@ extern "C" GIZMO *GizForces_GetBestBoltTarget(GIZMOSET *set, f32 *output_distanc
     f32 best_distance;
     NUVEC direction_copy;
     NUVEC delta;
-    f32 minimum_x;
-    f32 minimum_z;
-    f32 maximum_x;
-    f32 maximum_z;
+    NUVEC minimum;
+    NUVEC maximum;
     f32 distance_spill;
     f32 dot_spill;
-    f32 dx_spill;
-    f32 dz_spill;
     f32 distance;
     f32 dot;
     u16 target_angle;
@@ -1052,10 +1048,10 @@ extern "C" GIZMO *GizForces_GetBestBoltTarget(GIZMOSET *set, f32 *output_distanc
     best_position = NULL;
     previous_position = NULL;
     direction_copy = *direction;
-    minimum_x = (f64)origin->x - (f64)radius;
-    minimum_z = (f64)origin->z - (f64)radius;
-    maximum_x = (f64)origin->x + (f64)radius;
-    maximum_z = (f64)radius + (f64)origin->z;
+    minimum.x = (f64)origin->x - (f64)radius;
+    minimum.z = (f64)origin->z - (f64)radius;
+    maximum.x = (f64)origin->x + (f64)radius;
+    maximum.z = (f64)radius + (f64)origin->z;
     if (directional != 0 && (type->flags_60 & 0x20000) != 0) {
         direction_copy.y = 0.0f;
         NuVecNorm(&direction_copy, &direction_copy);
@@ -1068,8 +1064,8 @@ extern "C" GIZMO *GizForces_GetBestBoltTarget(GIZMOSET *set, f32 *output_distanc
             (force->runtime_flags & GIZFORCE_DESTROYED) != 0) {
             continue;
         }
-        if (force->position.x < minimum_x || force->position.x > maximum_x || force->position.z < minimum_z ||
-            force->position.z > maximum_z) {
+        if (force->position.x < minimum.x || force->position.x > maximum.x || force->position.z < minimum.z ||
+            force->position.z > maximum.z) {
             continue;
         }
         if (planar == 0) {
@@ -1082,9 +1078,7 @@ extern "C" GIZMO *GizForces_GetBestBoltTarget(GIZMOSET *set, f32 *output_distanc
             continue;
         }
         if (directional == 0) {
-            dz_spill = (f64)force->position.z - (f64)origin->z;
-            dx_spill = (f64)force->position.x - (f64)origin->x;
-            angle = NuAtan2D(dx_spill, dz_spill);
+            angle = NuAtan2D(force->position.x - origin->x, force->position.z - origin->z);
             NuVecRotateY(&delta, &v001, angle);
         }
         if ((type->flags_60 & 0x20000) != 0) {

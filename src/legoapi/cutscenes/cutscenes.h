@@ -41,7 +41,6 @@ extern "C" {
     void CutScenes_InitSystem(CUT_DRAW_SETTINGS *);
     i32 CutScene_PlayingOrRequested(struct cutinfo_s *cut);
     struct cutinfo_s *CutScene_Find(struct cutsys_s *system, char *name);
-    extern struct cutinfo_s *NewCutInfo[8];
     extern i32 NewCutInfoCount;
     extern i32 (*CutScene_StartFn)(struct cutinfo_s *cut);
     extern void (*CutScene_PreUpdateFn)(struct cutinfo_s *cut);
@@ -118,7 +117,6 @@ struct cut_player_clip_config_s;
 extern "C" {
 #endif
     extern i32 (*CutScenePlayer_AcceptFn)(struct cut_player_clip_config_s *);
-    extern i32 stream_cut_issued;
     void CutScene_SnapToEnd(void *cut);
     i32 CutScene_IsSkippable(struct cutinfo_s *cut);
     i32 CutScene_HasPlayed(struct cutinfo_s *cutscene);

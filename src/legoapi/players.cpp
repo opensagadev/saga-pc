@@ -55,10 +55,7 @@ extern "C" GAMEOBJECT *AddCreature(i32 model, i32 mode);
 typedef union player_position_sock_u { // size 0x38
     SOCKPOSITION sock;
 
-    struct {          // size 0x8
-        i32 location; // 0x00
-        f32 ratio;    // 0x04
-    } start;
+    PLAYER_SOCK_START start;
 } PLAYER_POSITION_SOCK;
 
 PLAYER_POSITION_RECORD PlayerStart[8] = {0};
@@ -151,8 +148,7 @@ void Players_InitPositions(WORLDINFO *world) {
     for (index = 0; index < 8; ++index) {
         PLAYER_POSITION_SOCK position;
         ComplexSockPosition(world->sock_sys, PlayerStart[index].position, -1, -1, &position.sock);
-        PlayerStart[index].sock_location = position.start.location;
-        PlayerStart[index].sock_ratio = position.start.ratio;
+        PlayerStart[index].sock = position.start;
     }
     if (HUB_ADATA != NULL && world->area == HUB_ADATA) {
         hub_from_superstory = -1;
@@ -189,8 +185,9 @@ void RememberPlayerIDs(i32 force, i32 first_id, i32 second_id) {
     ids[1] = second_id;
     for (index = 0; index < 2; ++index) {
         i32 id = ids[index];
-        if (id != -1 && (CDataList[id].model_flags & CHARACTER_MODEL_VEHICLE) == 0 && id != PlayerID[index] && Collection_Got(id) == 1 &&
-            GCDataList[id].hover_fall_mode != 0 && id != PlayerID[(index - 1) & 1]) {
+        i32 got;
+        if (id != -1 && (CDataList[id].model_flags & CHARACTER_MODEL_VEHICLE) == 0 && id != PlayerID[index] &&
+            (got = Collection_Got(id)) != 0 && got == 1 && GCDataList[id].hover_fall_mode != 0 && id != PlayerID[(index - 1) & 1]) {
             PlayerID[index] = id;
         }
     }
@@ -561,7 +558,7 @@ void Player_ToggleCharacter(GAMEOBJECT *object, i32 direction, i32 sound) {
         id = apicharsys->models[index].model_id;
         ++attempts;
         collected = InCollectList_Index(id, NULL, 0);
-        if ((apicharsys->models[index].flags & 1) == 0) {
+        if (apicharsys->models[index].area == 0) {
             goto next_character;
         }
         if (collected == -1 && (GCDataList[id].flags_090 & CHARACTER_RUNTIME_EXTRA_TOGGLE) == 0 &&

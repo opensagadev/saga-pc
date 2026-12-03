@@ -296,7 +296,7 @@ struct PC_DI_MOUSE_STATE { // size 0x14
 };
 
 struct PC_INPUT_CAPTURE { // size 0xa
-    u8 kind[3];           // 0x0
+    i8 kind[3];           // 0x0
     u8 unknown_03;        // 0x3
     i16 value[3];         // 0x4
 };
@@ -334,12 +334,10 @@ struct PC_INPUT_CONFIG { // size 0x9c
         };
     }; // 0x44
 
-    u8 deadzone;                // 0x5a
-    u8 deadzone_high;           // 0x5b
-    u8 alternate_deadzone;      // 0x5c
-    u8 alternate_deadzone_high; // 0x5d
-    i16 key;                    // 0x5e
-    u8 unknown_60[4];           // 0x60
+    i16 deadzone;           // 0x5a
+    i16 alternate_deadzone; // 0x5c
+    i16 key;                // 0x5e
+    u8 unknown_60[4];       // 0x60
 
     union { // size 0x18
 
@@ -725,7 +723,7 @@ extern "C" {
     i32 GamePadReadBackend(struct FRAME_PAD *pad, i32 ignored);
     i32 NuPadReadOutputs(i32 port, u8 *, u8 *, u8 *, u8 *, u8 *, u8 *, u8 *, u8 *, u32 *, u8 *, i32 *);
     void PcInputEndFrame(void);
-    extern const u8 PcInputPovBits[8];
+    extern u8 PcInputPovBits[8];
     extern u8 PcMouseAxisModes[8];
     extern u32 mbuttons;
     extern f32 PcMouseAxisIdle[3];

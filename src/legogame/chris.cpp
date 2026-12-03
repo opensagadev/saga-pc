@@ -367,7 +367,7 @@ extern "C" {
     static i32 CollideBoltStarFighter(BOLT *bolt, starfighter_s *fighter, NUVEC *position, NUVEC *velocity);
     static void DrawSelectedSock(SOCKSYS *system, i32 radius, SOCKPOSITION *position, i32 mode, i32 count);
     void ChrisAnakinCInit();
-    static void SpawnFlightFighter(FLIGHT_SPLINE_RESOURCE *spline, DOGFIGHT_FIGHTER *record);
+    static void SpawnFlightFighter(DOGFIGHT_FIGHTER *record, FLIGHT_SPLINE_RESOURCE *spline);
     static void ProcessFlightSpline(FLIGHT_SPLINE_RESOURCE *spline, DOGFIGHT_SPACE *space);
     void MakeWingFormation(NUVEC4 *start, NUVEC4 *target, f32 duration, i32 mode);
     static void ProcessFormationActions(DOGFIGHT_ACTION_STATE *state);
@@ -2324,7 +2324,7 @@ extern "C" {
         NuMtxPreRotateY(matrix, 0x8000);
     }
 
-    static void SpawnFlightFighter(FLIGHT_SPLINE_RESOURCE *spline, DOGFIGHT_FIGHTER *record) {
+    static void SpawnFlightFighter(DOGFIGHT_FIGHTER *record, FLIGHT_SPLINE_RESOURCE *spline) {
         starfighter_s *fighter = &record->fields;
         __declspec(align(16)) NUVEC4 direction;
         i32 model;
@@ -2395,7 +2395,7 @@ extern "C" {
         }
         fighter = QueuedFighterSelector(space);
         fighter->fields.spawn_time = spline->next_spawn;
-        SpawnFlightFighter(spline, fighter);
+        SpawnFlightFighter(fighter, spline);
         if (spline->spawn_interval != 0.0f) {
             if (spline->repeat_limit != 0) {
                 --spline->remaining;
@@ -2493,13 +2493,13 @@ extern "C" {
                     state->command = 4;
                     break;
                 case 1:
-                    *&target.xyz = *&GameCam->render_mtx.translation;
-                    start.x = 0.0f;
-                    start.y = 0.0f;
-                    start.z = 300.0f;
-                    start.w = 1.0f;
-                    ChrisVuVecMtxTransform(&start, &start, &GameCam->render_mtx);
-                    MakeWingFormation(&start, &target, state->current->value, 1);
+                    *&start.xyz = *&GameCam->render_mtx.translation;
+                    target.x = 0.0f;
+                    target.y = 0.0f;
+                    target.z = 300.0f;
+                    target.w = 1.0f;
+                    ChrisVuVecMtxTransform(&target, &target, &GameCam->render_mtx);
+                    MakeWingFormation(&target, &start, state->current->value, 1);
                     state->command = 4;
                     break;
                 case 0:

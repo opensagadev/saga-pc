@@ -190,7 +190,7 @@ extern "C" {
     i32 NuFileExtGetType(char *path, i32 path_len);
     i32 NuFileExtRemove(char *destination, char *path);
     i32 NuFileExtGetExt(char *destination, i32 capacity, i32 type);
-    i32 NuFileExtConvert(char *destination, char *path);
+    i32 NuFileExtConvert(char *destination, char *path, i32 size);
     void NuPPUnpack(void *, void *);
     i32 NuPPLoadBuffer(NUFILE file, void *buffer, i32 capacity);
     void *NuFileLoad(char *);

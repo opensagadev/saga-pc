@@ -198,6 +198,7 @@ extern "C" {
                     NuFParInterpretWord(parser);
                 }
             } else if (NuStrICmp(parser->word_buffer_ptr, "teleport_start") == 0) {
+                active = 1;
                 Tel_worldinfo = world;
                 Tel_teleport = teleport;
                 NuStrCpy(teleport->name, "");
@@ -207,16 +208,15 @@ extern "C" {
                 teleport->range_squared = 0;
                 teleport->flags = 0;
                 teleport->active = 0;
-                teleport->blocking_special.special = NULL;
                 teleport->blocking_special.scene = NULL;
+                teleport->blocking_special.special = NULL;
                 teleport->blocking_special.display_special = NULL;
-                teleport->flap1_special.special = NULL;
                 teleport->flap1_special.scene = NULL;
+                teleport->flap1_special.special = NULL;
                 teleport->flap1_special.display_special = NULL;
-                teleport->flap2_special.special = NULL;
                 teleport->flap2_special.scene = NULL;
+                teleport->flap2_special.special = NULL;
                 teleport->flap2_special.display_special = NULL;
-                active = 1;
             }
         }
         NuFParDestroy(parser);
@@ -289,7 +289,7 @@ extern "C" TELEPORT_CONFIG *Teleport_Find(GAMEOBJECT *object, f32 range_squared)
     return NULL;
 }
 
-static void TeleportGetSegment(i32 *start, i32 *end, GAMEOBJECT *object) {
+static void TeleportGetSegment(GAMEOBJECT *object, i32 *start, i32 *end) {
     TELEPORT_CONFIG *teleport = object->player.teleport;
     if ((teleport->flags & TELEPORT_CRAWL) != 0) {
         if ((object->player.context_variant_flags & APIOBJECT_TELEPORT_REVERSE) != 0) {
@@ -444,7 +444,7 @@ extern "C" void Teleport_MoveCode(GAMEOBJECT *object, i32 start_immediately) {
                     }
                 }
                 f32 progress = 1.0f - object->player.context_timer / object->player.context_duration;
-                TeleportGetSegment(&start_index, &end_index, object);
+                TeleportGetSegment(object, &start_index, &end_index);
                 teleport = object->player.teleport;
                 NUVEC *segment_start = &teleport->path->pts[start_index];
                 NUVEC *segment_end = &teleport->path->pts[end_index];
@@ -490,7 +490,7 @@ extern "C" void Teleport_MoveCode(GAMEOBJECT *object, i32 start_immediately) {
                 if (object->player.context_timer <= 0.0f) {
                     progress = 1.0f;
                     object->player.context_phase = 0;
-                    TeleportGetSegment(&start_index, &end_index, object);
+                    TeleportGetSegment(object, &start_index, &end_index);
                     Teleport_SetCrawlTime(object, start_index, end_index);
                     object->player.context_timer = object->player.context_duration;
                     teleport = object->player.teleport;
@@ -568,7 +568,7 @@ extern "C" void Teleport_MoveCode(GAMEOBJECT *object, i32 start_immediately) {
         object->player.context_animation = ACTION_CRAWL;
         object->player.context_phase = 0;
         object->player.big_jump_animation = 0;
-        TeleportGetSegment(&start_index, &end_index, object);
+        TeleportGetSegment(object, &start_index, &end_index);
         Teleport_SetCrawlTime(object, start_index, end_index);
         object->player.context_timer = object->player.context_duration;
         teleport = object->player.teleport;

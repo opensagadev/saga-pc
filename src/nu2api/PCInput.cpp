@@ -62,7 +62,7 @@ extern "C" char TextInputActionLabelBuffer[128]; /*2975970..29759ef*/
 extern const GUID PcWbemClassId = {0x4590f811, 0x1d3a, 0x11d0, {0x89, 0x1f, 0x00, 0xaa, 0x00, 0x4b, 0x2e, 0x24}};
 extern const GUID PcWbemInterfaceId = {0xdc12a687, 0x737f, 0x11cf, {0x88, 0x4d, 0x00, 0xaa, 0x00, 0x4b, 0x2e, 0x24}};
 extern "C" {
-    extern const u8 PcInputPovBits[8] = {1, 3, 2, 6, 4, 12, 8, 9};
+    u8 PcInputPovBits[8] = {1, 3, 2, 6, 4, 12, 8, 9};
 }
 
 struct PC_DI_JOYSTICK_STATE { // size 0x110
@@ -620,24 +620,28 @@ const char *PcInputBindingKindNames[14] = {"NOTSET",          "PADDIGITAL",     
 void PC_INPUT_RUNTIME::FormatConfigText(char *destination, PC_INPUT_CONFIG *config) {
     char text[256];
     char part[256];
-    char character[4];
+    char character[2];
     sprintf(text, "\t\"%s\",\t0x%x,%d,%d, {", config->name, config->product_id, config->guid_data2, config->guid_data3);
     for (i32 i = 0; i < 8; ++i) {
-        u32 c = config->guid_data4[i];
+        i32 c = config->guid_data4[i];
         if (c < 32) {
             sprintf(part, "%d", c);
+            strcat(text, part);
         } else {
             character[0] = (char)c;
             character[1] = 0;
             sprintf(part, "'%s'", character);
+            strcat(text, part);
         }
-        strcat(text, part);
-        strcat(text, i < 7 ? "," : "}, //Guid stuff\n");
+        if (i < 7) {
+            strcat(text, ",");
+        } else {
+            strcat(text, "}, //Guid stuff\n");
+        }
     }
     NuStrCpy(destination, text);
     sprintf(text, "\t%d,%d,%d,%d,%d,%d,0,0,\t//NumButtons etc.\n", config->button_count, config->pov_count, config->axis_count,
-            (i16)((u16)config->deadzone | ((u16)config->deadzone_high << 8)),
-            (i16)((u16)config->alternate_deadzone | ((u16)config->alternate_deadzone_high << 8)), config->key);
+            config->deadzone, config->alternate_deadzone, config->key);
     NuStrCat(destination, text);
     NuStrCpy(text, "\t");
     for (i32 i = 0; i < 4; ++i) {
@@ -784,8 +788,6 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
      32,
      0,
      0,
-     0,
-     0,
      {0x00, 0x00, 0x00, 0x00},
      {{{{0x02, 0x00, 0x00}, {0x02, 0x01, 0x01}, {0x02, 0x05, 0x05}, {0x02, 0x02, 0x02}},
        {{0x00, 0x00, 0x00}, {0x00, 0x00, 0x00}, {0x00, 0x00, 0x00}, {0x00, 0x00, 0x00}}}},
@@ -809,8 +811,6 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
      0x28e045e,
      {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x50, 0x49, 0x44, 0x56, 0x49, 0x44, 0x0a, 0x00, 0x01, 0x00, 0x05, 0x00},
      16,
-     0,
-     0,
      0,
      0,
      {0x00, 0x00, 0x00, 0x00},
@@ -838,8 +838,6 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
      16,
      0,
      0,
-     0,
-     0,
      {0x00, 0x00, 0x00, 0x00},
      {{{{0x02, 0x00, 0x00}, {0x02, 0x01, 0x01}, {0x02, 0x03, 0x03}, {0x02, 0x04, 0x04}},
        {{0x00, 0x00, 0x00}, {0x02, 0x06, 0x06}, {0x00, 0x00, 0x00}, {0x02, 0x07, 0x07}}}},
@@ -863,8 +861,6 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
      0x50c12,
      {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x50, 0x49, 0x44, 0x56, 0x49, 0x44, 0x0c, 0x00, 0x01, 0x00, 0x04, 0x00},
      32,
-     0,
-     0,
      0,
      0,
      {0x00, 0x00, 0x00, 0x00},
@@ -892,8 +888,6 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
      32,
      0,
      0,
-     0,
-     0,
      {0x00, 0x00, 0x00, 0x00},
      {{{{0x02, 0x00, 0x00}, {0x02, 0x01, 0x01}, {0x02, 0x05, 0x05}, {0x02, 0x06, 0x06}},
        {{0x00, 0x00, 0x00}, {0x00, 0x00, 0x00}, {0x00, 0x00, 0x00}, {0x00, 0x00, 0x00}}}},
@@ -917,8 +911,6 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
      0x31207b5,
      {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x50, 0x49, 0x44, 0x56, 0x49, 0x44, 0x0c, 0x00, 0x01, 0x00, 0x04, 0x00},
      32,
-     0,
-     0,
      0,
      0,
      {0x00, 0x00, 0x00, 0x00},
@@ -946,8 +938,6 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
      32,
      0,
      0,
-     0,
-     0,
      {0x00, 0x00, 0x00, 0x00},
      {{{{0x02, 0x00, 0x00}, {0x02, 0x01, 0x01}, {0x02, 0x02, 0x02}, {0x02, 0x05, 0x05}},
        {{0x00, 0x00, 0x00}, {0x00, 0x00, 0x00}, {0x00, 0x00, 0x00}, {0x00, 0x00, 0x00}}}},
@@ -971,9 +961,7 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
      0x1,
      {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x50, 0x49, 0x44, 0x56, 0x49, 0x44, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00},
      0,
-     0,
      5,
-     0,
      0,
      {0x00, 0x00, 0x00, 0x00},
      {{{{0x0a, 0x1e, 0x20}, {0x0a, 0x11, 0x1f}, {0x0a, 0xcb, 0xcd}, {0x0a, 0xd0, 0xc8}},
@@ -998,9 +986,7 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
      0x2,
      {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x50, 0x49, 0x44, 0x56, 0x49, 0x44, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00},
      0,
-     0,
      5,
-     0,
      1,
      {0x00, 0x00, 0x00, 0x00},
      {{{{0x0a, 0x1e, 0x20}, {0x0a, 0x11, 0x1f}, {0x0a, 0xcb, 0xcd}, {0x0a, 0xd0, 0xc8}},
@@ -1025,9 +1011,7 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
      0x3,
      {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x50, 0x49, 0x44, 0x56, 0x49, 0x44, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00},
      0,
-     0,
      5,
-     0,
      0,
      {0x00, 0x00, 0x00, 0x00},
      {{{{0x0a, 0x1e, 0x20}, {0x0a, 0x11, 0x1f}, {0x0a, 0xcb, 0xcd}, {0x0a, 0xd0, 0xc8}},
@@ -1052,9 +1036,7 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
      0x4,
      {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x50, 0x49, 0x44, 0x56, 0x49, 0x44, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00},
      0,
-     0,
      5,
-     0,
      1,
      {0x00, 0x00, 0x00, 0x00},
      {{{{0x0a, 0x1e, 0x20}, {0x0a, 0x11, 0x1f}, {0x0a, 0xcb, 0xcd}, {0x0a, 0xd0, 0xc8}},
@@ -1079,8 +1061,6 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
      0x268054c,
      {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x50, 0x49, 0x44, 0x56, 0x49, 0x44, 0x0c, 0x00, 0x01, 0x00, 0x02, 0x00},
      32,
-     0,
-     0,
      0,
      0,
      {0x00, 0x00, 0x00, 0x00},
@@ -1108,8 +1088,6 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
      32,
      0,
      0,
-     0,
-     0,
      {0x00, 0x00, 0x00, 0x00},
      {{{{0x02, 0x00, 0x00}, {0x02, 0x01, 0x01}, {0x02, 0x05, 0x05}, {0x02, 0x02, 0x02}},
        {{0x00, 0x00, 0x00}, {0x00, 0x00, 0x00}, {0x00, 0x00, 0x00}, {0x00, 0x00, 0x00}}}},
@@ -1133,8 +1111,6 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
      0x6676666,
      {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x50, 0x49, 0x44, 0x56, 0x49, 0x44, 0x10, 0x00, 0x00, 0x00, 0x04, 0x00},
      32,
-     0,
-     0,
      0,
      0,
      {0x00, 0x00, 0x00, 0x00},
@@ -1162,8 +1138,6 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
      32,
      0,
      0,
-     0,
-     0,
      {0x00, 0x00, 0x00, 0x00},
      {{{{0x02, 0x00, 0x00}, {0x02, 0x01, 0x01}, {0x02, 0x02, 0x02}, {0x02, 0x05, 0x05}},
        {{0x00, 0x00, 0x00}, {0x00, 0x00, 0x00}, {0x00, 0x00, 0x00}, {0x00, 0x00, 0x00}}}},
@@ -1187,8 +1161,6 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
      0xb320044f,
      {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x50, 0x49, 0x44, 0x56, 0x49, 0x44, 0x0c, 0x00, 0x01, 0x00, 0x04, 0x00},
      32,
-     0,
-     0,
      0,
      0,
      {0x00, 0x00, 0x00, 0x00},
@@ -1216,8 +1188,6 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
      10,
      0,
      0,
-     0,
-     0,
      {0x00, 0x00, 0x00, 0x00},
      {{{{0x02, 0x00, 0x00}, {0x02, 0x01, 0x01}, {0x02, 0x02, 0x02}, {0x02, 0x05, 0x05}},
        {{0x00, 0x00, 0x00}, {0x00, 0x00, 0x00}, {0x00, 0x00, 0x00}, {0x00, 0x00, 0x00}}}},
@@ -1241,8 +1211,6 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
      0xc216046d,
      {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x50, 0x49, 0x44, 0x56, 0x49, 0x44, 0x0c, 0x00, 0x01, 0x00, 0x04, 0x00},
      8,
-     0,
-     0,
      0,
      0,
      {0x00, 0x00, 0x00, 0x00},
@@ -1270,8 +1238,6 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
      16,
      0,
      0,
-     0,
-     0,
      {0x00, 0x00, 0x00, 0x00},
      {{{{0x02, 0x00, 0x00}, {0x02, 0x01, 0x01}, {0x02, 0x05, 0x05}, {0x02, 0x02, 0x02}},
        {{0x00, 0x00, 0x00}, {0x00, 0x00, 0x00}, {0x00, 0x00, 0x00}, {0x00, 0x00, 0x00}}}},
@@ -1295,8 +1261,6 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
      0xb312044f,
      {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x50, 0x49, 0x44, 0x56, 0x49, 0x44, 0x0c, 0x00, 0x01, 0x00, 0x04, 0x00},
      32,
-     0,
-     0,
      0,
      0,
      {0x00, 0x00, 0x00, 0x00},
@@ -1324,8 +1288,6 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
      32,
      0,
      0,
-     0,
-     0,
      {0x00, 0x00, 0x00, 0x00},
      {{{{0x02, 0x00, 0x00}, {0x02, 0x01, 0x01}, {0x02, 0x05, 0x05}, {0x02, 0x06, 0x06}},
        {{0x00, 0x00, 0x00}, {0x00, 0x00, 0x00}, {0x00, 0x00, 0x00}, {0x00, 0x00, 0x00}}}},
@@ -1349,8 +1311,6 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
      0x5f0d06a3,
      {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x50, 0x49, 0x44, 0x56, 0x49, 0x44, 0x0c, 0x00, 0x01, 0x00, 0x04, 0x00},
      32,
-     0,
-     0,
      0,
      0,
      {0x00, 0x00, 0x00, 0x00},
@@ -1378,8 +1338,6 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
      32,
      0,
      0,
-     0,
-     0,
      {0x00, 0x00, 0x00, 0x00},
      {{{{0x02, 0x00, 0x00}, {0x02, 0x01, 0x01}, {0x02, 0x05, 0x05}, {0x02, 0x06, 0x06}},
        {{0x00, 0x00, 0x00}, {0x00, 0x00, 0x00}, {0x00, 0x00, 0x00}, {0x00, 0x00, 0x00}}}},
@@ -1403,8 +1361,6 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
      0x1120f30,
      {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x50, 0x49, 0x44, 0x56, 0x49, 0x44, 0x0c, 0x00, 0x01, 0x00, 0x04, 0x00},
      32,
-     0,
-     0,
      0,
      0,
      {0x00, 0x00, 0x00, 0x00},
@@ -3031,7 +2987,7 @@ i32 PC_INPUT_RUNTIME::KeyboardPortFor(i32 port, i32 index) {
 void PC_INPUT_RUNTIME::WriteConfigText(const char *directory, PC_INPUT_CONFIG *config) {
     char name[64];
     char path[1024];
-    char text[2036];
+    char text[2048];
     if (!config->name[0]) {
         return;
     }
@@ -3040,7 +2996,8 @@ void PC_INPUT_RUNTIME::WriteConfigText(const char *directory, PC_INPUT_CONFIG *c
     FILE *file = PcOpenPlatformFile(path, "", 0, "w");
     if (file != NULL) {
         FormatConfigText(text, config);
-        fwrite(text, NuStrLen(text), 1, file);
+        i32 length = NuStrLen(text);
+        fwrite(text, length, 1, file);
         fclose(file);
     }
 }
@@ -3366,10 +3323,11 @@ i32 PC_INPUT_RUNTIME::SampleDevice(i32 port, PC_INPUT_RAW_SAMPLE *sample) {
         sample->axes[31] = state.extended_axes[23];
         PCByteCopy(sample->buttons, state.buttons, devices[port].button_count);
         if (state.pov[3] >= 0) {
-            sample->buttons[128] = PcInputPovBits[state.pov[3] / 4500] & 1;
-            sample->buttons[129] = (PcInputPovBits[state.pov[3] / 4500] >> 1) & 1;
-            sample->buttons[130] = (PcInputPovBits[state.pov[3] / 4500] >> 2) & 1;
-            sample->buttons[131] = (PcInputPovBits[state.pov[3] / 4500] >> 3) & 1;
+            i32 direction = state.pov[3] / 4500;
+            sample->buttons[128] = PcInputPovBits[direction] & 1;
+            sample->buttons[129] = (PcInputPovBits[direction] >> 1) & 1;
+            sample->buttons[130] = (PcInputPovBits[direction] >> 2) & 1;
+            sample->buttons[131] = (PcInputPovBits[direction] >> 3) & 1;
         } else {
             sample->buttons[131] = 0;
             sample->buttons[130] = 0;
@@ -3718,8 +3676,8 @@ void PC_INPUT_RUNTIME::CaptureBinding(i32 port) {
         i32 key_count = nu_keyboard_owner.key_count;
         i32 groups = (key_count + 3) / 4;
         const u32 *words = (const u32 *)keyboard_state;
-        for (i32 group = 0; group < groups; ++group) {
-            if (words[group] != 0) {
+        for (i32 group = 0; group < groups; ++group, ++words) {
+            if (*words != 0) {
                 i32 key = group * 4;
                 for (i32 lane = 0; lane < 4; ++lane, ++key) {
                     if (key >= key_count) {
@@ -4169,28 +4127,28 @@ extern "C" i32 PcInput_ScanForAnyInput(u32 excluded, u8 kinds, i32 *kind, i32 *v
             continue;
         }
         PC_INPUT_CAPTURE *capture = &runtime->staged_capture[port];
-        i8 selected_kind;
+        i32 selected_kind;
         i32 selected_value;
         if ((u32)(port - 10) <= 3) {
             if ((kinds & 16) && capture->kind[0]) {
-                selected_kind = capture->kind[0];
-                selected_value = capture->value[0];
+                selected_kind = runtime->staged_capture[port].kind[0];
+                selected_value = runtime->staged_capture[port].value[0];
             } else if ((kinds & 8) && capture->kind[1]) {
-                selected_kind = capture->kind[1];
-                selected_value = capture->value[1];
+                selected_kind = runtime->staged_capture[port].kind[1];
+                selected_value = runtime->staged_capture[port].value[1];
             } else if ((kinds & 4) && capture->kind[2]) {
-                selected_kind = capture->kind[2];
-                selected_value = capture->value[2];
+                selected_kind = runtime->staged_capture[port].kind[2];
+                selected_value = runtime->staged_capture[port].value[2];
             } else {
                 continue;
             }
         } else {
             if ((kinds & 2) && capture->kind[0]) {
-                selected_kind = capture->kind[0];
-                selected_value = capture->value[0];
+                selected_kind = runtime->staged_capture[port].kind[0];
+                selected_value = runtime->staged_capture[port].value[0];
             } else if ((kinds & 1) && capture->kind[2]) {
-                selected_kind = capture->kind[2];
-                selected_value = capture->value[2];
+                selected_kind = runtime->staged_capture[port].kind[2];
+                selected_value = runtime->staged_capture[port].value[2];
             } else {
                 continue;
             }
@@ -4405,18 +4363,19 @@ u8 PcInputWriteTextProfiles = 0;
 
 void PC_INPUT_RUNTIME::WriteConfiguration(PC_INPUT_CONFIG *records, i32 count, const char *directory) {
     char path[1024];
+    i32 i;
     NuStrCpy(path, directory);
     NuStrCat(path, "Mappings.dat");
     FILE *file = PcOpenPlatformFile(path, "", 0, "wb");
     if (file != NULL) {
-        u32 word = 0x4d415056;
-        fwrite(&word, 4, 1, file);
-        word = 19;
-        fwrite(&word, 4, 1, file);
+        i = 0x4d415056;
+        fwrite(&i, 4, 1, file);
+        i = 19;
+        fwrite(&i, 4, 1, file);
         fwrite(records, count * sizeof(*records), 1, file);
         fclose(file);
     }
-    for (i32 i = 0; i < count; ++i) {
+    for (i = 0; i < count; ++i) {
         if (records[i].name[0] && PcInputWriteTextProfiles) {
             WriteConfigText(directory, &records[i]);
         }

@@ -28,7 +28,7 @@ extern "C" {
     NUMTL *FadeMtl2 = 0;
     NUMTL *ScreenFadeMtl = 0;
     i32 wait_till_next_frame = 0;
-    i32 FRAMES_TO_WAIT = 1;
+    static i32 FRAMES_TO_WAIT = 1;
 }
 i32 fade_draw_suppressed = 0;
 

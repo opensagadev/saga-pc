@@ -70,7 +70,7 @@ static VARIPTR *aiscript_load_end_buffer = 0;
 AISCRIPT *aiscript_load_script = 0;
 AISTATE *aiscript_load_state = 0;
 
-/* Script diagnostics, defined variadic at the end of this unit and in aisys_empty.c (no header declares them). */
+/* Script diagnostics, defined variadic at the end of this unit (no header declares them). */
 void AIScriptMissingStateDiagnostic(const char *format, ...);
 void AIScriptMissingStateDiagnosticAlternate(const char *format, ...);
 void AIScriptMissingConditionDiagnostic(const char *format, ...);
@@ -222,7 +222,7 @@ extern i32 AIPathConnectionTypeCount;
 
 extern AI_PATH_CONNECTION_TYPE AIPathConnectionTypes[32];
 
-i16 disable_cylinder_check = 0;
+static i16 disable_cylinder_check = 0;
 i32 AIPathConnectionTypeCount = 0;
 AI_PATH_CONNECTION_TYPE AIPathConnectionTypes[32] = {0};
 f32 AiEditorUpperHeightOverride = 0;
@@ -342,8 +342,8 @@ AIACTIONDEF *game_aiactiondefs = 0;
 NULISTHDR *aiscript_load_refs = 0;
 NULISTHDR *aiscript_load_conditions = 0;
 NULISTHDR *aiscript_load_actions = 0;
-i32 condition_has_no_goto = 0;
-AICONDITIONDEF *game_aiconditiondefs = 0;
+static i32 condition_has_no_goto = 0;
+static AICONDITIONDEF *game_aiconditiondefs = 0;
 
 extern AICONDITIONDEF api_aiconditiondefs[];
 
@@ -11193,7 +11193,7 @@ void AIScriptOpenPakFileParse(AISCRIPT **script_ref, void *pak, char *filename, 
     AISCRIPT *script;
     if (parser != NULL) {
         if (*script_ref == NULL) {
-            script = AISysBufferAlloc(buffer, end, sizeof(AISCRIPT));
+            script = AIScriptBufferAllocOrWarn(buffer, end, sizeof(AISCRIPT));
             *script_ref = script;
             if (script != NULL) {
                 memset(script, 0, sizeof(AISCRIPT));
@@ -16177,9 +16177,7 @@ i32 aieditor_Save(void) {
         NuFileCopy(backup, filename);
     }
     EdFileSetMedia(1);
-    if (EdFileOpen(filename, 1) == 0) {
-        result = 0;
-    } else {
+    if (EdFileOpen(filename, 1) != 0) {
         EdFileWriteInt(aidata_version);
         pathEditorSaveData(paths);
         areaEditorSaveData();
@@ -16190,8 +16188,9 @@ i32 aieditor_Save(void) {
             GameAISaveFn(paths);
         }
         EdFileClose();
+        return result;
     }
-    return result;
+    return 0;
 }
 
 void aieditor_Leave(void) {
@@ -17761,11 +17760,21 @@ i32 fun_0053d170(i32 first, i32 second) {
 
 /* Script diagnostics, compiled empty in the shipped build. They take a format and its arguments; callers pass
  * anything from nothing to a format with two values. Defined variadic after their last argument-less caller, so
- * the calls stay out of line while callers still know they preserve every register. */
+ * the calls stay out of line while callers still know they preserve every register. The first keeps an empty body:
+ * with the stand-in store below, VC8 would stop inlining AIScriptBufferAllocOrWarn into its callers. */
 void AIScriptMissingStateDiagnostic(const char *format, ...) {
 }
 
 void AIScriptMissingStateDiagnosticAlternate(const char *format, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
+void AIScriptMissingConditionDiagnostic(const char *format, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
 }
 
 AIACTIONDEF api_aiactiondefs[55] = {

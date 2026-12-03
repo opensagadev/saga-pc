@@ -540,7 +540,7 @@ i32 Action_BoulderSection(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *p
     return 0;
 }
 
-NUVEC TempleC_StreamStatusPos = {52.57f, 0.76f, -16.54f};
+static NUVEC TempleC_StreamStatusPos = {52.57f, 0.76f, -16.54f};
 
 void TempleC_AlwaysUpdate(WORLDINFO *unused0) {
     NUVEC position;
@@ -556,8 +556,8 @@ struct gameobject_s *Grievous_obj = 0;
 struct gizaimessage_s *KashyyykA_msg_TotalWookies = 0;
 struct gizaimessage_s *KashyyykA_msg_WookiesToRescue = 0;
 extern "C" i32 i_boulder = 0;
-struct gizaimessage_s *vader_b_complete_msg = 0;
-u8 vader_b_playersDead = 0;
+static struct gizaimessage_s *vader_b_complete_msg = 0;
+static u8 vader_b_playersDead = 0;
 
 static void VaderA_StartCollapseStage(WORLDINFO *world) {
     i32 path_index;

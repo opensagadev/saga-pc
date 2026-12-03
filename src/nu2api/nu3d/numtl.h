@@ -18,6 +18,12 @@ typedef struct numtluvanim_s { // size 0x14
     f32 v_frequency;           // 0x10
 } NUMTLUVANIM;
 
+/* The vertex format word of a shader material as the structure the override list passes by value
+ * (NuMtlLookupVariantPC). */
+struct NUVERTEXDESCRIPTOR { // size 0x4
+    u32 flags;              // 0x0
+};
+
 /* Shader description of a material: filled by NuShaderMtlDescInit and NuMtlSetShaderDescPS, read by the shader
    selection in NuMtlUpdatePS. Embedded in NUMTL at 0xb4. */
 typedef struct nushadermtldesc_s { // size 0x208
@@ -70,30 +76,35 @@ typedef struct nushadermtldesc_s { // size 0x208
     f32 parameter_108;             // 0x108
     i32 animation_ids[4];          // 0x10c -1: layer not animated
     f32 animation_offsets[4][2];   // 0x11c
-    u32 vertex_format;             // 0x13c
-    i16 shader_handles[2];         // 0x140 base shader, shadow/variant shader
-    NUMTLUVANIM uv_animations[4];  // 0x144
-    f32 parameter_194;             // 0x194
-    i32 clamp_map_tid;             // 0x198
-    u32 palette_colours[4];        // 0x19c
-    f32 parameter_1ac;             // 0x1ac
-    f32 parameter_1b0;             // 0x1b0
-    u8 shadow_set;                 // 0x1b4
-    u8 unknown_1b5[3];             // 0x1b5
-    u32 layer_flags;               // 0x1b8 PC_SHADER_LAYER_*
-    u32 selectors;                 // 0x1bc
-    f32 parameter_1c0;             // 0x1c0
-    f32 parameter_1c4;             // 0x1c4
-    f32 parameter_1c8;             // 0x1c8
-    f32 parameter_1cc;             // 0x1cc
-    f32 parameter_1d0;             // 0x1d0
-    f32 parameter_1d4;             // 0x1d4
-    f32 parameter_1d8;             // 0x1d8
-    f32 parameter_1dc;             // 0x1dc
-    f32 parameter_1e0;             // 0x1e0
-    i32 extra_texture;             // 0x1e4
-    i32 environment_texture;       // 0x1e8
-    u8 unknown_1ec[0x1c];          // 0x1ec
+
+    union { // size 0x4
+        u32 vertex_format;
+        struct NUVERTEXDESCRIPTOR vertex_descriptor;
+    }; // 0x13c
+
+    i16 shader_handles[2];        // 0x140 base shader, shadow/variant shader
+    NUMTLUVANIM uv_animations[4]; // 0x144
+    f32 parameter_194;            // 0x194
+    i32 clamp_map_tid;            // 0x198
+    u32 palette_colours[4];       // 0x19c
+    f32 parameter_1ac;            // 0x1ac
+    f32 parameter_1b0;            // 0x1b0
+    u8 shadow_set;                // 0x1b4
+    u8 unknown_1b5[3];            // 0x1b5
+    u32 layer_flags;              // 0x1b8 PC_SHADER_LAYER_*
+    u32 selectors;                // 0x1bc
+    f32 parameter_1c0;            // 0x1c0
+    f32 parameter_1c4;            // 0x1c4
+    f32 parameter_1c8;            // 0x1c8
+    f32 parameter_1cc;            // 0x1cc
+    f32 parameter_1d0;            // 0x1d0
+    f32 parameter_1d4;            // 0x1d4
+    f32 parameter_1d8;            // 0x1d8
+    f32 parameter_1dc;            // 0x1dc
+    f32 parameter_1e0;            // 0x1e0
+    i32 extra_texture;            // 0x1e4
+    i32 environment_texture;      // 0x1e8
+    u8 unknown_1ec[0x1c];         // 0x1ec
 } NUSHADERMTLDESC;
 
 typedef union numtlattrib_u { // size 0x4
@@ -233,7 +244,7 @@ extern "C" {
     NUMTL *NuMtlCreate3D(i32);
     NUMTL *NuMtlCreateEx(i32, u32);
     NUMTL *NuMtlCreateEx3D(i32, u32);
-    void NuMtlRegisterForOverride(NUMTL *, u32 *, i32);
+    void NuMtlRegisterForOverride(NUMTL *, struct NUVERTEXDESCRIPTOR *, i32);
     NUMTL *NuMtlFindVariantMtl(NUMTL *, NUMTL *);
 
     void NuMtlSetRenderPlaneUi(NUMTL *, i32);

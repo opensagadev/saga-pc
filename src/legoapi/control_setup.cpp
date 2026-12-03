@@ -311,10 +311,10 @@ i32 PC_CONTROL_SCREEN::HashConfiguration(void) {
 void PC_CONTROL_SCREEN::SaveConfiguration(void) {
     i32 changed = 0;
     for (i32 i = 0; i < player_count; ++i) {
-        i32 port = ports[i];
-        if (port < 0) {
+        if (ports[i] < 0) {
             continue;
         }
+        i32 port = ports[i];
         changed = 1;
         PcInputSetDeadzone(port, (i32)deadzone[i]);
         if (PcInput_PortIsKeyboard(port)) {
@@ -946,12 +946,12 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
 // Private source; sole integration owner installs.
 extern char *PcControlText[45];
 
-static void PcControlPrimColour(u32 colour) {
-    u32 converted;
+static void PcControlPrimColour(i32 colour) {
+    i32 converted;
     if (NuPrimNeedsOverbrightening) {
-        converted = ((colour >> 16) & 0xff) + ((colour & 0xff) << 16) + (colour & 0xff000000) + (colour & 0xff00);
+        converted = ((colour & 0xff) << 16) + ((colour >> 16) & 0xff) + (colour & 0xff00) + (colour & 0xff000000);
     } else {
-        converted = ((colour >> 1) & 0x7f00) + ((colour & 0xfe) << 15) + ((colour >> 17) & 0x7f) + (colour & 0xff000000);
+        converted = ((colour & 0xfe) << 15) + ((colour >> 1) & 0x7f00) + ((colour >> 17) & 0x7f) + (colour & 0xff000000);
     }
     NuPrimStreamBufferPointer->vertex_ptr->colour = converted;
 }

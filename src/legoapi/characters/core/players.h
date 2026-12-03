@@ -120,11 +120,16 @@ extern "C" {
     void InitPlayerAI(GAMEOBJECT *);
     GAMEOBJECT *AddCreature(i32, i32);
 
+    /* The head of a SOCKPOSITION: its packed location and ratio. */
+    typedef struct player_sock_start_s { // size 0x8
+        i32 location;                    // 0x0
+        f32 ratio;                       // 0x4
+    } PLAYER_SOCK_START;
+
     /* Where a player starts: a position, or a sock location and ratio, and a heading. */
     typedef struct player_position_record_s { // size 0x10
         NUVEC *position;                      // 0x0
-        i32 sock_location;                    // 0x4
-        f32 sock_ratio;                       // 0x8
+        PLAYER_SOCK_START sock;               // 0x4
         i16 angle;                            // 0xc
         u8 unknown_0e[2];                     // 0xe
     } PLAYER_POSITION_RECORD;

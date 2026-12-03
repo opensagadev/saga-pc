@@ -85,22 +85,71 @@ post-incremented inside the call argument (`f(..., group++, ...)`), not by a `++
 
 ### Static functions
 
-A static function that VC8 calls with register arguments gets them from the same rules applied inside
-the callee: the parameters are variables there. With equal counts the last parameter gets `EAX`, the
-one before it `ECX`, then `EDX`; a returned struct's hidden pointer prefers `EAX`.
-`void f(V *out, const V *a, const V *b)` receives `a` in `ECX`, `b` in `EAX`, `out` in `EDX`;
-`V f(const V &a, const V &b)` receives `a` in `EDX`, `b` in `ECX`, the result pointer in `EAX`. So the
-registers of a static helper show its parameter list and whether it returns by value (I55, U5).
+VC8 gives a function its own calling convention when it has internal linkage, its address is never
+taken and its body is compiled in the unit. The convention is decided in the **callee**, after the
+callee's own register allocation, and every caller follows it. Measured with probe files and confirmed
+on `GizActionNextLocator`, `ShadowSegmentClip` and `NuMtlLookupVariantPC`:
+
+1. **Candidates.** A parameter is a candidate when the allocator keeps it in one register from the
+   function's entry: the parameters are ordinary variables there ([Variables: priority, then a fixed
+   register order](#variables-priority-then-a-fixed-register-order)), so the register is the one the
+   priorities of the callee's body give it. A parameter used once is a candidate too if a register is
+   free from the entry to that use.
+2. **Eligible registers.** `ESI`, `EDI`, and **two** of `EAX`, `ECX`, `EDX`. Never `EBP`. `EBX` and the
+   third scratch register carry arguments only in a unit that compiles no function with an aligned frame
+   (`and esp, -16`); there the limit is four register arguments in all. One aligned-frame function
+   anywhere in the unit, before or after, switches the whole unit, and `<xmmintrin.h>` (included by
+   `common.h`) compiles such functions into every engine unit. So in practice: at most `ESI`, `EDI` and
+   two scratch registers.
+3. **Who gets the two scratch registers.** The parameters are walked from the **last to the first**;
+   the first two that live in a scratch register keep it. An earlier parameter that the allocator also
+   put in a scratch register is pushed by the caller and loaded into that register at the callee's
+   entry (`mov eax, [esp+4]`). The same walk applies the limit of four in a unit without aligned frames.
+4. **Always on the stack**: `float` and `double`; a structure passed by value, whatever its size; an
+   8-bit parameter that lives across a call (`ESI`/`EDI` have no byte half); a parameter whose address
+   is taken; a parameter that ends in `EBX` or `EBP`; a parameter that is not in its register at entry
+   (first used behind a call in a scratch register, split, or sharing its register with a value that is
+   live earlier). A 16-bit parameter arrives in the register and is extended in the callee
+   (`movsx esi, si`).
+5. **Not passed at all**: a parameter the callee never uses. The caller neither pushes nor loads it.
+
+What has no influence: the callers (their number, their argument expressions, which registers they
+have free), pointer against integer types, and the position of a parameter in the list beyond rule 3
+(a self tail call becomes a loop and changes nothing). Taking the function's address anywhere in the
+unit gives it the plain stack convention.
+
+`void f(V *out, const V *a, const V *b)` with equal use counts keeps `b` in `EAX` and `a` in `ECX`;
+`out` lives in `EDX` but arrives on the stack. `V f(const V &a, const V &b)` receives `a` in `EDX`, `b`
+in `ECX`; the hidden result pointer counts as the first parameter and is loaded from the stack into
+`EAX` (I55, U5).
+
+**Reading a difference in the convention:**
+
+| retail against ours | cause | fix |
+|---|---|---|
+| another parameter in the same callee-saved register, ours loads retail's from the stack into `EBX`/`EBP` | the two parameters have the other priority order in the callee | the callee's body: reference counts per block. `GizActionNextLocator`: retail has `object` in `EDI` and `set` in `EBP`, because the loop reads `set->locator_count` once into a local (`lea ecx, [edx-2]` behind a store shows the reuse) |
+| the parameters in `EAX`/`ECX`/`EDX` are the same, but another one of them is pushed | parameter order (rule 3) | reorder the parameter list and the calls: retail's pushed one is the earliest of the three. `ShadowSegmentClip(start, end, point, ...)` |
+| a scalar that retail pushes and loads in front of the loop (`push esi` at entry, `mov esi, [esp+8]` behind the first call), ours passes in `ESI`/`EDI` | the parameter is a structure passed by value | a one-member struct type for it. `NuMtlLookupVariantPC(NUMTL *, NUVERTEXDESCRIPTOR)`; there VC8 also stopped inlining the helper, so a `noinline` mark on such a helper is a hint |
+| a small vector helper: retail has `a` in `ECX`, `b` in `EAX`, the destination loaded from the stack into `EDX` and no pointer returned; ours has `a` in `EDX`, `b` in `ECX`, the destination in `EAX` | ours returns the struct by value (the hidden result pointer prefers `EAX`); retail's is `void f(V &out, const V &a, const V &b)` | the signature. `RtlVuVecAdd`/`Sub`/`Scale`; the same 29-byte copies exist in `edlevelall.cpp` (as `operator+`, `-`, `*`), `nu3d_includes.cpp` and `nu3d_pc_includes.cpp` |
+| every argument pushed, callee reads the stack | the function is not `static`, or its address is taken | linkage (`getnextdatapoint`) |
+| the same registers, another assignment among `EAX`/`ECX`/`EDX` | allocation order of the callee's variables, locals included | the callee's body, as for any register swap; with equal counts the last parameter gets `EAX`, the one before it `ECX`. `NuAllocManagerSplit`: `allocated` in `EAX` once an inlined helper was two statements (`&=`, `|=`) and two updates were in retail's order; the parameter order had no effect |
 
 - The convention follows the callee's body. A caller that pushes an argument retail passes in a
   register is fixed in the **callee**: a callee with the wrong block structure takes that parameter
   on the stack and every caller differs. Fix the callee first; the callers follow
   (`EduiProcessMenuInteract` made `eduiProcessInteracts` exact unchanged).
+- A local that reuses a dead parameter's stack slot (`mov ebp, [esp+14h]` / `mov [esp+14h], 0`) shows
+  that this parameter came on the stack although it lives in a register, so it lost against another
+  parameter: one stack slot less in the frame than ours is the visible sign (`sub esp, 8` against
+  `sub esp, 0Ch`).
 - Parameters modified in place keep their incoming register: `x <<= 4; y <<= 3;` on the parameters
   shifts the argument registers (`EduiDrawDisabledItem`); copies (`i32 left = x << 4;`) do not.
   `name -= 2` gives `sub eax, 2`, a copy `p = name - 2` gives `add eax, -2` (`FS_PrevNameLen`).
 - A small file-local helper whose pointer parameter arrives in `EAX` in ours, while retail reads it
   from the stack, is not `static` in retail (`getnextdatapoint`).
+- To measure: a C file that includes `nu2api/nucore/common.h` (for the aligned-frame regime), static
+  `__declspec(noinline)` callees that store each parameter to a different global, and one caller each
+  that loads the arguments from globals; the caller shows which arguments are pushed.
 
 ## Temporaries: the rotation EAX, ECX, EDX
 

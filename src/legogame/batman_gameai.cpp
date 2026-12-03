@@ -146,7 +146,6 @@ extern "C" {
         f32 jump_distance;
         i32 skip_ahead;
         GAMEOBJECT *other;
-        f32 height;
         f64 tolerance;
         f32 clearance;
 
@@ -245,10 +244,10 @@ extern "C" {
                         if (((destination->runtime_flags | source->runtime_flags) & 2) == 0 ||
                             (f64)distance - destination->radius > jump_distance) {
                             packet->path_connection_state = AIJUMP_RUN_UP;
-                            if ((destination->runtime_flags & 2) != 0) {
-                                owner->ai_jump_destination_distance = 0.0f;
-                            } else {
+                            if ((destination->runtime_flags & 2) == 0) {
                                 owner->ai_jump_destination_distance = distance;
+                            } else {
+                                owner->ai_jump_destination_distance = 0.0f;
                             }
                         }
                     }
@@ -258,10 +257,12 @@ extern "C" {
                         packet->path_connection_state = AIJUMP_TAKE_OFF;
                     } else {
                         distance = NuVecDist(&object->position, &destination->position, &offset);
+                        if (((destination->runtime_flags | source->runtime_flags) & 2) != 0 &&
+                            !((f64)distance - destination->radius < jump_distance)) {
+                            break;
+                        }
                         if (((destination->runtime_flags | source->runtime_flags) & 2) == 0) {
                             owner->ai_jump_destination_distance = 0.0f;
-                        } else if (!((f64)distance - destination->radius < jump_distance)) {
-                            break;
                         }
                         if (!(distance > owner->ai_jump_destination_distance)) {
                             owner->ai_jump_destination_distance = distance;
@@ -299,13 +300,13 @@ extern "C" {
                                 other->ai_packet.path_update_flag < packet->path_connection_state) {
                                 continue;
                             }
-                            height = destination->position.y;
                             tolerance = 0.5 * ai_moveradius;
-                            if (owner->collision_min.y > height + tolerance) {
-                                if (other->collision_min.y > height + tolerance) {
+                            if (owner->collision_min.y > destination->position.y + tolerance) {
+                                if (other->collision_min.y > destination->position.y + tolerance) {
                                     continue;
                                 }
-                            } else if (height - tolerance > owner->collision_min.y && height - tolerance > other->collision_min.y) {
+                            } else if (destination->position.y - tolerance > owner->collision_min.y &&
+                                       destination->position.y - tolerance > other->collision_min.y) {
                                 continue;
                             }
                             clearance = other->ai_packet.mover_height + other->ai_packet.mover_height + packet->mover_height;
@@ -314,8 +315,11 @@ extern "C" {
                                 continue;
                             }
                             offset.z = other->position.z - destination->position.z;
-                            if (!(clearance > offset.z) || !(other->collision_max.y >= height) ||
-                                !((f64)height + owner->scaled_height >= other->collision_min.y)) {
+                            if (!(clearance > offset.z && offset.z > -clearance)) {
+                                continue;
+                            }
+                            if (!(other->collision_max.y >= destination->position.y) ||
+                                other->collision_min.y > owner->scaled_height + destination->position.y) {
                                 continue;
                             }
                             distance = offset.x * offset.x + offset.z * offset.z;

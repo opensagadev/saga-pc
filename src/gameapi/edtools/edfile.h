@@ -43,8 +43,6 @@ extern "C" {
     void EdFileWriteNuVec(NUVEC *value);
     void edmainSetLocVec(NUVEC *location);
     struct eduiitem_s *eduiItemTexturePickCreate(u32 data, void *colours, void *callback, char *text);
-    extern f32 edui_font_scale_x;
-    extern f32 edui_font_scale_y;
     void EdFileWriteUnsignedChar(u8);
     i32 EdFileBackup(char *source, char *destination);
     i32 EduiRenderItem(struct eduiitem_s *, struct eduimenu_s *, i32, i32, i32, i32);

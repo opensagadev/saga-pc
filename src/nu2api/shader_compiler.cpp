@@ -196,11 +196,11 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
                                        0);
             definitions->AddDefinition("WIND", NULL, 0);
         }
-        if ((filter->descriptor->selectors & 1) && (filter->descriptor->vertex_format & 0x2000000)) {
+        if (filter->HasSelector0() && (filter->descriptor->vertex_format & 0x2000000)) {
             definitions->AddDefinition("FUNC_pipePosition", "VERTEX_TRANSFORM_PLANT2", 0);
             definitions->AddDefinition("WIND", NULL, 0);
         }
-        if ((filter->descriptor->selectors & 2) && (filter->descriptor->vertex_format & 0x2000000)) {
+        if (filter->HasSelector1() && (filter->descriptor->vertex_format & 0x2000000)) {
             definitions->AddDefinition("WIND", NULL, 0);
         }
         if (filter->variant == 0 && (filter->descriptor->layer_flags & PC_SHADER_LAYER_VERTEX_DISPLACEMENT)) {
@@ -308,12 +308,12 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
             definitions->AddDefinition("LAYER3_DIFFUSEENABLE", NULL, 0);
         }
     }
-    if (filter->variant == 0 && !(filter->descriptor->layer_flags & 0x1000)) {
-        if (filter->descriptor->layer_flags & PC_SHADER_LAYER_GOOCH) {
+    if (!filter->IsVariantOrLayerFlag12()) {
+        if (filter->HasLayerFlag17()) {
             definitions->AddDefinition("LIGHTING_STAGE", "LIGHTING_GOOCH", 0);
-        } else if (filter->descriptor->layer_flags & PC_SHADER_LAYER_ENVMAP_LIGHTING) {
+        } else if (filter->HasLayerFlag19()) {
             definitions->AddDefinition("LIGHTING_STAGE", "LIGHTING_ENVMAP", 0);
-        } else if (filter->descriptor->layer_flags & PC_SHADER_LAYER_ANISO) {
+        } else if (filter->HasLayerFlag4()) {
             definitions->AddDefinition("LIGHTING_STAGE", "LIGHTING_ANISO", 0);
             if (filter->HasAnisoFlip()) {
                 definitions->AddDefinition("ANISO_FLIP", NULL, 0);
@@ -323,17 +323,16 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
         }
     } else if (filter->variant == 0 && (filter->descriptor->layer_flags & PC_SHADER_LAYER_PRELIGHT_FX)) {
         definitions->AddDefinition("PRELIGHT_FX", NULL, 0);
-        if (filter->variant == 0 && (filter->descriptor->layer_flags & (PC_SHADER_LAYER_PHONG | PC_SHADER_LAYER_ANISO))) {
+        if (filter->HasPhongLighting() || filter->HasLayerFlag4()) {
             definitions->AddDefinition("PRELIGHT_FX_LIVE_SPECULAR", NULL, 0);
         }
-        if (filter->variant == 0 && !(filter->descriptor->layer_flags & (PC_SHADER_LAYER_GOOCH | PC_SHADER_LAYER_ENVMAP_LIGHTING)) &&
-            (filter->descriptor->layer_flags & PC_SHADER_LAYER_ANISO)) {
+        if (filter->HasLayerFlag17() || filter->HasLayerFlag19()) {
+            definitions->AddDefinition("LIGHTING_STAGE", "DISABLE", 0);
+        } else if (filter->HasLayerFlag4()) {
             definitions->AddDefinition("LIGHTING_STAGE", "LIGHTING_ANISO", 0);
             if (filter->HasAnisoFlip()) {
                 definitions->AddDefinition("ANISO_FLIP", NULL, 0);
             }
-        } else if (filter->variant == 0 && (filter->descriptor->layer_flags & (PC_SHADER_LAYER_GOOCH | PC_SHADER_LAYER_ENVMAP_LIGHTING))) {
-            definitions->AddDefinition("LIGHTING_STAGE", "DISABLE", 0);
         } else {
             definitions->AddDefinition("LIGHTING_STAGE", filter->HasPhongLighting() ? "LIGHTING_PHONG" : "LIGHTING_LAMBERT", 0);
         }
@@ -368,9 +367,7 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
         definitions->AddDefinition("LIGHTMAP_STAGE", "DISABLE", 0);
     }
     bool environment = false;
-    if (filter->variant == 0 && ((filter->descriptor->layer_flags & PC_SHADER_LAYER_ENVMAP_CUBE) ||
-                                 ((filter->descriptor->layer_flags & (PC_SHADER_LAYER_REFRACTED_GLASS | PC_SHADER_LAYER_LEGO)) &&
-                                  profile != PC_SHADER_MODEL_1_1))) {
+    if (filter->HasLayerFlag5() || ((filter->HasLayerFlag29() || filter->HasLayerFlag30()) && profile != PC_SHADER_MODEL_1_1)) {
         environment = true;
         definitions->AddDefinition("ENVMAP_STAGE", "ENVMAP_CUBE", 0);
         if (filter->HasLayerFlag29() && profile != PC_SHADER_MODEL_1_1) {
@@ -380,7 +377,7 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
         environment = true;
         definitions->AddDefinition("ENVMAP_STAGE", "PS2_SHINEMAP", 0);
     }
-    const bool lighting = filter->variant == 0 && (filter->descriptor->layer_flags & (PC_SHADER_LAYER_PHONG | PC_SHADER_LAYER_ANISO)) != 0;
+    const bool lighting = filter->HasPhongLighting() || filter->HasLayerFlag4();
     if (environment || lighting) {
         if (profile != PC_SHADER_MODEL_1_1) {
             definitions->AddDefinition("REFLECTIVITY_STAGE", NULL, 0);
@@ -400,15 +397,15 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
             }
         }
     }
-    if (filter->variant == 0 && (environment || lighting || (filter->descriptor->layer_flags & PC_SHADER_LAYER_REFRACTION))) {
-        if (filter->descriptor->layer_flags & PC_SHADER_LAYER_FRESNEL) {
+    if (environment || lighting || filter->HasLayerFlag10()) {
+        if (filter->HasLayerFlag2()) {
             definitions->AddDefinition("FRESNEL_STAGE", NULL, 0);
         }
         if (filter->HasLayerFlag10()) {
             definitions->AddDefinition("REFRACTION_STAGE",
-                                       filter->descriptor->layer_flags & PC_SHADER_LAYER_WATER             ? "REFRACTION_WATER"
-                                       : filter->descriptor->layer_flags & PC_SHADER_LAYER_REFRACTED_GLASS ? "REFRACTION_GLASS"
-                                                                                                           : "REFRACTION_DEFAULT",
+                                       filter->HasLayerFlag9()    ? "REFRACTION_WATER"
+                                       : filter->HasLayerFlag29() ? "REFRACTION_GLASS"
+                                                                  : "REFRACTION_DEFAULT",
                                        0);
         }
     }

@@ -545,8 +545,7 @@ extern "C" {
     }
 
     i32 InitStatusScreen_Alt(WORLDINFO *world, STATUSPACKET_s *packet) {
-        /* Sets bit 24 of the packet word with a byte OR on its top byte. */
-        ((u8 *)&packet->lsw_packet->flags)[3] |= 1;
+        packet->lsw_packet->character_flags |= 1;
         StatusAltBgPos.x = -StatusAltGridStepX;
         StatusAltBgPos.y = -StatusAltGridStepY * 2.0f;
         StatusAltBgPos.z = -3.0f;

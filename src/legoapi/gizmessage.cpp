@@ -29,7 +29,7 @@ void ClearGizAIMessageSys(GIZAIMESSAGESYS *sys) {
     }
 }
 
-char gizaimessage_prefix[5] = "msg_";
+static char gizaimessage_prefix[5] = "msg_";
 
 GIZAIMESSAGE *CheckGizAIMessage(GIZAIMESSAGESYS *sys, const char *name, GIZAIMESSAGE *message) {
     char local[32];

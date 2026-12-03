@@ -6,7 +6,9 @@ among them the **address** of every global or function used more than once. They
 address in bucket `symbol id & 63`. Candidates are numbered in bucket order, and the numbers break
 every full tie. The symbol id is one counter per translation unit: a global, function, string
 literal, float constant or static local gets the next id when the unit first uses or defines it.
-Types, prototypes, unused declarations and macros create no symbol.
+Prototypes, unused declarations and macros create no symbol. A new `typedef struct` in a shared header
+is not neutral: one added four-byte struct typedef in `numtl.h`, used nowhere, flipped
+`BlockadeRunnerDEjectCreature`, while added comment lines did not.
 
 So everything the unit uses before a function shifts later ids, and a function flips when two of its
 address constants change order modulo 64 (`BoulderSpawn` is exact for 0 to 5 extra referenced externs

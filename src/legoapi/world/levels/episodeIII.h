@@ -29,9 +29,6 @@ extern "C" {
     extern struct gameobject_s *Grievous_obj;
     extern struct gizaimessage_s *KashyyykA_msg_TotalWookies;
     extern struct gizaimessage_s *KashyyykA_msg_WookiesToRescue;
-    extern struct gizaimessage_s *vader_b_complete_msg;
-    extern u8 vader_b_playersDead;
-    extern NUVEC TempleC_StreamStatusPos;
     extern struct PART *boulder_part[2];
     void Boulder_Move(PART *, f32);
     void Boulder_Kill(PART *, i32);

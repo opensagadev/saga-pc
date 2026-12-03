@@ -172,12 +172,9 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
                 continue;
             }
             if (explosion->owner != NULL && !(Arcade_GetMode(NULL) == 0 && (explosion->flags & 0x10010) != 0)) {
-                if (object->player_index == -1) {
-                    if (explosion->owner->player_index == -1 && ((explosion->owner->flags_1f8 ^ object->flags_1f8) & 1) == 0) {
-                        continue;
-                    }
-                } else if (explosion->owner->player_index != -1 && target->player.shield_scale != 1.0f &&
-                           ((explosion->owner->flags_1f8 ^ object->flags_1f8) & 1) == 0) {
+                if (((object->player_index == -1 && explosion->owner->player_index == -1) ||
+                     (object->player_index != -1 && explosion->owner->player_index != -1 && target->player.shield_scale != 1.0f)) &&
+                    ((explosion->owner->flags_1f8 ^ object->flags_1f8) & 1) == 0) {
                     continue;
                 }
             }

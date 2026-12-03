@@ -90,7 +90,6 @@ extern "C" {
     void UpdateRepeatSfx(void);
     extern struct GAMEAUDIO GameAudioStorage;
     void SfxSetFileTable(struct sfx_file_info_s *records);
-    extern i16 *AmbientPairTab;
     void PlayFootStepSfx(struct gameobject_s *);
 
     typedef struct PC_MUSIC_ACTION_PAIR { // size 0x1c
@@ -108,29 +107,14 @@ extern "C" {
     void GameAudio_SetActionMusicTimes(f32 initial_delay, f32 hold_time);
     extern const char *SfxMusicExtension;
 
-    extern i32 CurrentMusicPair_Quiet;
-    extern i32 MusicActive;
-    extern i32 MusicActiveReset;
-    extern i32 MusicFindCut;
-    extern i32 MusicInside;
-    extern i32 MusicOnFlag;
-    extern i32 MusicPlrsHoldAttack;
-    extern i32 MusicPlrsUnderAttack;
-    extern i32 MusicRestoreTrack;
-    extern i32 MusicSeekIndex;
-    extern f32 MusicSwapDelay;
     extern i32 PlayersUnderAttack;
-    extern f32 sticky_attack_time;
 
     // Project diagnostics are selected at the end of this header; see debug/diagnostics.h.
     // Kept at the end so Matching line numbers and native declarations stay unchanged.
 
     void GameAudio_Init(struct GAMEAUDIO *audio);
-    extern i32 ticktock;
     void TickTockSfx(void);
     extern i32 MusicOther;
-    extern i32 last_currentmusicpair_quiet;
-    extern i32 sticky_attack;
     i32 AmbientFromQuiet(i32);
     void MusicClearAll(void);
     void GameAudio_Reset(void);

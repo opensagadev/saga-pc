@@ -1862,10 +1862,10 @@ void CutSceneSwapStreamAsset(INSTNUGCUTSCENE *instance) {
     if (triggers != NULL) {
         CUT_LOAD_TRIGGER_EVENT *from = saved->trigger_system->events;
         CUT_LOAD_TRIGGER_EVENT *to = triggers->events;
-        for (i = 0; i < triggers->count; ++i, ++from, ++to) {
-            STATE_ANIM *animation = to->state_animation;
-            *to = *from;
-            to->state_animation = animation;
+        for (i = 0; i < triggers->count; ++i) {
+            STATE_ANIM *animation = to[i].state_animation;
+            to[i] = from[i];
+            to[i].state_animation = animation;
         }
     }
 }
@@ -2357,22 +2357,15 @@ void instNuGCutScenePause(INSTNUGCUTSCENE *owner, i32 paused) {
 }
 
 void NuGCutSceneSysPostBackgroundLoad(void) {
-    INSTNUGCUTSCENE *next = CutSceneBackgroundInstances;
-    INSTNUGCUTSCENE *active;
-    if (next != NULL) {
-        active = active_cutscene_instances;
-        while (next != NULL) {
-            INSTNUGCUTSCENE *owner = next;
-            next = owner->next;
-            owner->next = active;
-            if (active != NULL) {
-                active->previous = owner;
-            }
-            owner->previous = NULL;
-            active = owner;
+    while (CutSceneBackgroundInstances != NULL) {
+        INSTNUGCUTSCENE *owner = CutSceneBackgroundInstances;
+        CutSceneBackgroundInstances = owner->next;
+        owner->next = active_cutscene_instances;
+        if (active_cutscene_instances != NULL) {
+            active_cutscene_instances->previous = owner;
         }
-        active_cutscene_instances = active;
-        CutSceneBackgroundInstances = NULL;
+        owner->previous = NULL;
+        active_cutscene_instances = owner;
     }
 }
 

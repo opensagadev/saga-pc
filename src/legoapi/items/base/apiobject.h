@@ -133,8 +133,6 @@ extern "C" {
     void APIObjectDestroyAll(APIOBJECTSYS *system);
     extern void (*APIObjPlaySfxByIdFn)(i32, NUVEC *);
     extern const char WorldGrassFormat[7];
-    extern void *RedirectAnimList;
-    extern char RedirectAnimDir[64];
     void PCCharacterSystemExistingNoOp();
     void SetAPIObjPlaySfxByIdFn(void (*)(i32, NUVEC *));
     void APIDumpCharacterModels(i32 mode);
@@ -794,7 +792,7 @@ typedef struct CHARACTERANIM_CONFIG { // size 0x4c
 
 typedef struct CHARACTER_MODEL_LAYERS { // size 0x54
     i16 model_id;                       // 0x00
-    u8 flags;                           // 0x02
+    u8 area : 1;                        // 0x02:0
     u8 state;                           // 0x03
     struct NUHGOBJ_EVAL *hierarchy;     // 0x04
 
@@ -1565,7 +1563,9 @@ typedef struct gameobject_s { // size 0x10d8
             u32 portal_bits_0_19 : 20;  // 0x0eec:0
             u32 respawnable : 1;        // 0x0eec:20
             u32 respawn_at_origin : 1;  // 0x0eec:21
-            u32 portal_bits_22_31 : 10; // 0x0eec:22
+            u32 portal : 1;             // 0x0eec:22
+            u32 portal_update_room : 1; // 0x0eec:23
+            u32 portal_bits_24_31 : 8;  // 0x0eec:24
         };
 
         struct {              // size 0x4

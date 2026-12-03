@@ -135,11 +135,6 @@ extern "C" {
 extern "C" i32 Batarang_FindTarget(WORLDINFO *world, GAMEOBJECT *object, i32 automatic) {
     NUVEC delta;
 
-    union {
-        f32 value;
-        u32 bits;
-    } absolute, absolute_result;
-
     BATARANG_NATIVE *batarang = object->player.batarang;
     i32 platform = -1;
     i32 selected_type = -1;
@@ -186,10 +181,8 @@ extern "C" i32 Batarang_FindTarget(WORLDINFO *world, GAMEOBJECT *object, i32 aut
                 nearest_object = candidate;
             }
         } else {
-            if (((absolute.value = (candidate->player.camera_screen_position.x - batarang->sight_position.x)),
-                 (absolute_result.bits = absolute.bits & 0x7fffffff), absolute_result.value) < (f64)0.1f &&
-                ((absolute.value = (candidate->player.camera_screen_position.y - batarang->sight_position.y)),
-                 (absolute_result.bits = absolute.bits & 0x7fffffff), absolute_result.value) < (f64)0.2f &&
+            if (BatarangFabs(candidate->player.camera_screen_position.x - batarang->sight_position.x) < (f64)0.1f &&
+                BatarangFabs(candidate->player.camera_screen_position.y - batarang->sight_position.y) < (f64)0.2f &&
                 NuVecDistSqr(&candidate->collision_position, &object->collision_position, &delta) < 64.0f) {
                 first_object = candidate;
                 break;
@@ -223,10 +216,8 @@ extern "C" i32 Batarang_FindTarget(WORLDINFO *world, GAMEOBJECT *object, i32 aut
             if (target < batarang->active) {
                 continue;
             }
-            if (((absolute.value = (detonator->screen_position.x - batarang->sight_position.x)),
-                 (absolute_result.bits = absolute.bits & 0x7fffffff), absolute_result.value) < (f64)0.1f &&
-                ((absolute.value = (detonator->screen_position.y - batarang->sight_position.y)),
-                 (absolute_result.bits = absolute.bits & 0x7fffffff), absolute_result.value) < (f64)0.1f) {
+            if (BatarangFabs(detonator->screen_position.x - batarang->sight_position.x) < (f64)0.1f &&
+                BatarangFabs(detonator->screen_position.y - batarang->sight_position.y) < (f64)0.1f) {
                 distance = NuVecDistSqr(&detonator->detonate_position, &object->collision_position, NULL);
                 if (distance < selected_distance) {
                     selected_distance = distance;
@@ -269,10 +260,8 @@ extern "C" i32 Batarang_FindTarget(WORLDINFO *world, GAMEOBJECT *object, i32 aut
                 nearest_blowup = candidate_blowup;
             }
         } else {
-            if (((absolute.value = (candidate_blowup->screen_position.x - batarang->sight_position.x)),
-                 (absolute_result.bits = absolute.bits & 0x7fffffff), absolute_result.value) < (f64)0.1f &&
-                ((absolute.value = (candidate_blowup->screen_position.y - batarang->sight_position.y)),
-                 (absolute_result.bits = absolute.bits & 0x7fffffff), absolute_result.value) < (f64)0.1f &&
+            if (BatarangFabs(candidate_blowup->screen_position.x - batarang->sight_position.x) < (f64)0.1f &&
+                BatarangFabs(candidate_blowup->screen_position.y - batarang->sight_position.y) < (f64)0.1f &&
                 NuVecDistSqr(&candidate_blowup->mid_position, &object->collision_position, &delta) < selected_distance) {
                 blowup = candidate_blowup;
                 break;
@@ -703,7 +692,7 @@ extern "C" void Batarang_MoveCode(GAMEOBJECT *object) {
                 object->player.landing_followup = 1;
             }
             u32 released = (object->player.context_variant_flags >> 6) & 1;
-            if (released && object->player.landing_followup == 1 && 0.2f <= object->player.context_timer) {
+            if (released && object->player.landing_followup == 1 && object->player.context_timer >= 0.2f) {
                 StartJump(object, 0);
                 object->player.flags_e24 |= APIOBJECT_NO_JUMP;
                 goto finish;
@@ -756,7 +745,7 @@ extern "C" void Batarang_MoveCode(GAMEOBJECT *object) {
             return;
         }
         object->player.flags_e20 |= 0x00400000;
-        if (0.25f <= object->player.hold_timer - FRAMETIME) {
+        if (object->player.hold_timer - FRAMETIME >= 0.25f) {
             return;
         }
         Batarang_StartTargetting(object);

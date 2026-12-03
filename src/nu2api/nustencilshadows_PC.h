@@ -84,8 +84,6 @@ extern "C" {
         f32 y_offset;                             // 0xc
     } PC_SPECIAL_PROJECTION_ADJUST;
 
-    extern PC_SPECIAL_PROJECTION_ADJUST PCSpecialProjectionAdjust;
-
     extern i32 PCShadowSubmissionEnabled;
     extern i32 dat_0097391c;
     extern u32 PCFogColour;
@@ -142,13 +140,13 @@ extern "C" {
     extern f32 NuCameraProjectionGlobalOffsetX;
     extern f32 NuCameraProjectionGlobalOffsetY;
     extern i32 PCClipExtentsEnabled;
-    extern const u32 ClipOutcodeMask32[4];
-    extern const u32 ClipOutcodeMask16[4];
-    extern const u32 ClipOutcodeMask1[4];
-    extern const u32 ClipOutcodeMask2[4];
-    extern const u32 ClipOutcodeMask8[4];
-    extern const u32 ClipOutcodeMask4[4];
-    extern const f32 ClipOutcodeMinusOne[4];
+    extern u32 ClipOutcodeMask32[4];
+    extern u32 ClipOutcodeMask16[4];
+    extern u32 ClipOutcodeMask1[4];
+    extern u32 ClipOutcodeMask2[4];
+    extern u32 ClipOutcodeMask8[4];
+    extern u32 ClipOutcodeMask4[4];
+    extern f32 ClipOutcodeMinusOne[4];
     extern f32 ClipFarLimits[4];
     extern u32 clip_outcode_workspace_prefix[8];
     extern NUVEC4BLOCK ClipCornerBlocks[2];
@@ -170,19 +168,20 @@ extern "C" {
     void PCDeviceDrawPrimitiveUPPc(i32, u32, const void *, u32);
     extern const char NuTexturePhongCubePath[];
 
-    typedef struct render_post_viewport_prefix_s { // size 0x30
-        f32 source_x;                              // 0x00
-        f32 source_y;                              // 0x04
-        f32 source_right;                          // 0x08
-        f32 source_bottom;                         // 0x0c
-        f32 dest_x;                                // 0x10
-        f32 dest_y;                                // 0x14
-        f32 dest_right;                            // 0x18
-        f32 dest_bottom;                           // 0x1c
-        f32 width_scale;                           // 0x20
-        f32 height_scale;                          // 0x24
-        f32 x_offset;                              // 0x28
-        f32 y_offset;                              // 0x2c
+    typedef struct render_post_viewport_prefix_s {      // size 0x40
+        f32 source_x;                                   // 0x00
+        f32 source_y;                                   // 0x04
+        f32 source_right;                               // 0x08
+        f32 source_bottom;                              // 0x0c
+        f32 dest_x;                                     // 0x10
+        f32 dest_y;                                     // 0x14
+        f32 dest_right;                                 // 0x18
+        f32 dest_bottom;                                // 0x1c
+        f32 width_scale;                                // 0x20
+        f32 height_scale;                               // 0x24
+        f32 x_offset;                                   // 0x28
+        f32 y_offset;                                   // 0x2c
+        PC_SPECIAL_PROJECTION_ADJUST projection_adjust; // 0x30
     } RENDER_POST_VIEWPORT_PREFIX;
 
     extern RENDER_POST_VIEWPORT_PREFIX RenderPostViewportPrefix;
@@ -227,7 +226,6 @@ extern "C" {
     typedef void (*PC_DISPLAY_ITEM_HANDLER)(void *);
 
     extern PC_DISPLAY_ITEM_HANDLER PCDisplayItemHandlerPrefix[49];
-    extern PC_DISPLAY_ITEM_HANDLER *CurrentItemTable;
     extern PC_DISPLAY_ITEM_HANDLER PCDisplayShadowItemHandlers[49];
 #ifdef __cplusplus
 }
@@ -435,9 +433,7 @@ extern "C" {
     extern NU_CAMERA_STACK_ENTRY NuCameraStack[64];
     extern NU_CAMERA_STACK_ENTRY *NuCameraStackTop;
     void PCEnqueueHierarchyShadowGroup(NUMTX *, void *, i32, void *, i32, void *, i32);
-    extern NUMTX NuRndr_DebrisMtx;
     extern NUVEC4 NuRndr_DebrisPlane;
-    extern NUMTX *NuRndr_DebrisRotMtxPtr;
     extern NUMTX NuCameraScalingTemplate;
     extern NUVEC4 PcGeometryDistanceOrigin;
     void PcUpdateGeometryCameraOrigin(NUMTX *, NUMTX *);

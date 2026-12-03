@@ -115,11 +115,11 @@ typedef struct CPU_VENDOR_WORDS { // size 0x10
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern const CPU_VENDOR_WORDS CpuVendorAmd;
-    extern const CPU_VENDOR_WORDS CpuVendorCyrix;
+    extern CPU_VENDOR_WORDS CpuVendorAmd;
+    extern CPU_VENDOR_WORDS CpuVendorCyrix;
     extern CPU_VENDOR_WORDS CpuVendorName;
-    extern const CPU_VENDOR_WORDS CpuVendorNoCpuid;
-    extern const CPU_VENDOR_WORDS CpuVendorIntel;
+    extern CPU_VENDOR_WORDS CpuVendorNoCpuid;
+    extern CPU_VENDOR_WORDS CpuVendorIntel;
     extern u32 CpuVendor;
     extern u32 CpuHas3dnow;
     extern u32 CpuHasSse2;

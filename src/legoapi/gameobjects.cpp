@@ -271,9 +271,8 @@ i32 GameObjectNearFloor(GAMEOBJECT *object, f32 height, f32 *distance) {
     if (!(height > 0.0f)) {
         height = 0.0f;
     }
-    height = height * NuTimeBarSlotWidth;
+    tolerance = height * NuTimeBarSlotWidth;
     if ((f64)object->floor_height != GameObjectNearFloorNoFloorHeight) {
-        tolerance = height;
         height = (f32)(((f64)object->collision_radius / 0.22499999403953552) * tolerance);
         if (height < tolerance) {
             height = tolerance;
@@ -383,16 +382,13 @@ void GameObjectOrigin(GAMEOBJECT *object) {
 
 void PortalGameObject(GAMEOBJECT *object, i32 enabled, i32 update_room, i16 room, NUGSCN *scene) {
     if (enabled != 0) {
-        object->portal_flags = ((object->portal_flags ^ ((update_room & 1) << 23)) & 0x00800000) ^ object->portal_flags;
+        object->portal_update_room = update_room;
         object->portal_flags |= APIOBJECT_PORTAL;
-        if (room == -1) {
-            if (scene != NULL) {
-                room = NuPortalWhichRoom(scene, &object->collision_position);
-            } else {
-                room = -1;
-            }
+        if (room != -1) {
+            object->portal_room = room;
+        } else {
+            object->portal_room = scene != NULL ? NuPortalWhichRoom(scene, &object->collision_position) : -1;
         }
-        object->portal_room = room;
     } else {
         object->portal_flags &= ~APIOBJECT_PORTAL;
     }

@@ -772,26 +772,26 @@ extern "C" void GameAIResetPathConnections(AISYS *system) {
 
 static void GameAIUpdateArea(AIAREA *area) {
     i32 area_index = area - WORLD->ai_sys->areas;
-    GAMEOBJECT *object = Obj;
+    GAMEOBJECT *object;
     i32 index;
     NUVEC local;
     u64 outside_bit;
     i32 inside_low;
     area->runtime_flags &= ~7u;
+    object = Obj;
     for (index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
         if ((object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 || (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0) {
             continue;
         }
-        if (object->dead != 0 && !(object->invulnerable_timer > 0.0f) && (i8)object->flags_1fc_half >= 0) {
+        if (object->dead != 0 && !(object->invulnerable_timer > 0.0f) && (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
             continue;
         }
         NuVecSub(&local, &object->position, &area->position);
         NuVecRotateY(&local, &local, -area->rotation);
         if (local.x >= -area->half_width && (f64)local.y >= (f64)-0.1f && local.z >= -area->half_depth && local.x <= area->half_width &&
             local.y <= area->height && local.z <= area->half_depth) {
-            inside_low = (i32)(1u << (area_index & 31));
-            object->ai_area_mask[0] |= (u32)inside_low;
-            object->ai_area_mask[1] |= (u32)((i64)inside_low >> 32);
+            inside_low = 1 << area_index;
+            U64_PAIR(object->ai_area_mask) |= inside_low;
             if ((object->flags_1fc_half & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
                 area->runtime_flags |= 1;
             }
@@ -1581,12 +1581,10 @@ void AIPathCnxControlSysUpdate(AI_CONTROL_SYSTEM *system) {
                     end = 1024;
                 }
                 frame = (i32)cut->current_frame;
-                if (frame >= 1) {
-                    if (frame > end) {
-                        frame = end;
-                    }
-                } else {
+                if (frame < 1) {
                     frame = 1;
+                } else if (frame > end) {
+                    frame = end;
                 }
                 --frame;
                 active = controller->on_frames[frame / 32] & (1 << (frame % 32));
@@ -2287,7 +2285,7 @@ void GameAIProcess(void) {
         object = Player[index];
         if (object != NULL && (object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 &&
             (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 && (object->dead == 0 || object->invulnerable_timer > 0.0f) &&
-            (object->flags_ef3 & 1) == 0 && StartupGameFlag1 != 0 && (NULL == VADER_ADATA || WORLD->area != VADER_ADATA) &&
+            (object->flags_ef3 & 1) == 0 && StartupGameFlag1 != 0 && (VADER_ADATA == NULL || WORLD->area != VADER_ADATA) &&
             party_cant_be_under_cover == 0) {
             if (object->helmet == HELMET_STORMTROOPER ||
                 ((FreePlay != 0 || WORLD->current_level == HUB_LDATA) &&
@@ -2349,7 +2347,7 @@ void GameAIProcess(void) {
         object = Player[index];
         if (object != NULL && (object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 &&
             (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 && (object->dead == 0 || object->invulnerable_timer > 0.0f) &&
-            0 == (object->flags_ef3 & 1) && (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
+            (object->flags_ef3 & 1) == 0 && (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
             party_follow_offsets[object->player_index] = follow_offset;
             follow_offset += GameAiPartyFollowSpacing;
         }
@@ -2639,7 +2637,7 @@ void GameAIProcess(void) {
                     object->combat_flags4 &= ~0x20;
                 }
             }
-            if (0 != (object->combat_flags & APIOBJECT_CAN_USE_WEAPON) &&
+            if ((object->combat_flags & APIOBJECT_CAN_USE_WEAPON) != 0 &&
                 (defend || (object->combat_flags & 0x30) != 0 ||
                  ((object->id == (u16)id_YODA || object->id == (u16)id_YODAGHOST) &&
                   (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 && object->player_index != -1))) {

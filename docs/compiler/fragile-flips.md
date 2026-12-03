@@ -53,7 +53,7 @@ during the cleanup; each flip is logged here and they get one tuning pass once t
 | one MISSIONSYS record (0x30) | BlockadeRunnerDEjectCreature | legogame/episodeIV.c | exact | 90.96 % |
 | one MISSIONSYS record (0x30) | BoltTypes_Configure | legoapi/bolts.cpp | exact | 99.88 % |
 | one MISSIONSYS record (0x30) | SubItemMenu | legogame/shop.c | 98.31 % | 97.72 % |
-| one MISSIONSYS record (0x30) | NuRndrParticleGroup | nu2api/nu3d_platform.cpp | 94.56 % | 95.37 % |
+| one MISSIONSYS record (0x30) | NuRndrParticleGroup | nu2api/nu3d_pc_includes.cpp | 94.56 % | 95.37 % |
 | one MISSIONSYS record (0x30) | InitGameAfterConfig | legogame/game.cpp | 82.2372 % | 82.2397 % |
 | data-move declarations into headers | BlockadeRunnerDEjectCreature | legogame/episodeIV.c | 90.96 % | exact |
 | PANEL_MOVEMENT/PANEL_SYSTEM in gizpanel.h | BlockadeRunnerDEjectCreature | legogame/episodeIV.c | exact | 95.18 % |
@@ -124,3 +124,10 @@ during the cleanup; each flip is logged here and they get one tuning pass once t
 | PR #9 merged with restored translation units (5b0d0aca); private typed DebrisGlassCopyMaterial removes its unused public declaration; only the independent UpdateStatusScreen/LEVEL_STATUS constant loads exchange order | FixUpLevels | legogame/levels.cpp | exact | 99.99197 % |
 | PR #9 merged with main df23fc373; episodeIV.cpp unchanged from both parents | BlockadeRunnerDEjectCreature | legogame/episodeIV.cpp | exact | 90.96491 % |
 | PR #9 merged with main eae463551; no function-source tuning | BlockadeRunnerDEjectCreature | legogame/episodeIV.cpp | 90.96491 % | exact |
+| globals made static as in the Android source (about 220, removed header declarations) | BoulderSpawn | legogame/episodeIII.cpp | exact | 83.28 % |
+| NUVERTEXDESCRIPTOR struct in numtl.h (plain struct; the typedef form also flips FixUpLevels) | BlockadeRunnerDEjectCreature | legogame/episodeIV.cpp | exact | 95.18 % |
+| CUT_PLAYER_STATE without its unused u8 unknown_0d[3] tail (legoapi_types.h; no /GS cookie in CutScene_Configure) | BoulderSpawn | legogame/episodeIII.cpp | 83.28 % | exact |
+| NuTextureLoadOrderPC and NuTextureLoadCountPC file static in nu3d_includes.cpp (externs left nu3d_includes.h) | FixUpLevels | legogame/levels.cpp | 99.99 % | exact |
+| STATUSPACKET_LSW_s.flags as a union with its top byte (legoapi_types.h) | SubItemMenu | legogame/shop.cpp | 98.31 % | 97.72 % |
+| STATUSPACKET_LSW_s.flags as a union with its top byte (legoapi_types.h) | do_maya_mouse_camera | gameapi/edtoolsall.cpp | 98.15 % | 98.11 % |
+| STATUSPACKET_LSW_s.flags as a union with its top byte (legoapi_types.h) | NuRndrParticleGroup | nu2api/nu3d_pc_includes.cpp | 94.56 % | 95.37 % |

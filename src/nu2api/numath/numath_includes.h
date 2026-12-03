@@ -12,7 +12,7 @@ extern "C" {
 #endif
     extern NUMTX NuMtxSetIdentityTemplate;
     void VisibilityZeroMatrix(NUMTX *);
-    extern const NUMTX ANI3_EVAL_IDENTITY_MATRIX;
+    extern NUMTX ANI3_EVAL_IDENTITY_MATRIX;
     extern u16 ang[513];
 
     extern u32 NuWindQS;

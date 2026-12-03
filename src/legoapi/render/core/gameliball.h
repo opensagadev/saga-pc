@@ -305,9 +305,7 @@ extern "C" {
     } TERRAIN_CALLBACK_LIFECYCLE;
 
     extern f32 TerrPlatScanDist;
-    extern i32 PlatCodeCallback;
     extern i32 cntrots;
-    extern TERRAIN_CALLBACK_LIFECYCLE PlatCallback[8];
     extern i32 DEBPAGE_GENERAL;
     extern i32 DEBPAGE_CHARACTER;
     extern i32 DEBPAGE_AREA;
@@ -320,12 +318,10 @@ extern "C" {
     void AddScaledFiniteShotDebrisEffect(i32 *, i32, NUVEC *, NUVEC *, NUVEC *, i32, f32);
     extern i32 EDPP_SCALE_TYPES;
     void ScanTerrainPlatform(i32 group_index, i32 terrain_mask);
-    extern i32 TerrPlatDis;
     void SetSoundVolume(f32 volume);
     f32 GetSoundVolume(void);
     extern f32 debris_render_global_time;
     extern f32 debris_render_panel_time;
-    extern u8 TerrWallTab[4];
     void RotateTerrain(TERRAIN_POLYGON_INFO *);
     void FullDeflectSize(NUVEC *, NUVEC *, NUVEC *);
     void FullReflectTest(NUVEC *, NUVEC *, NUVEC *);
@@ -334,7 +330,6 @@ extern "C" {
     i16 InsideLineF(f32, f32, f32, f32, f32, f32);
     i16 InsidePolLines(f32, f32, f32, f32, f32, f32, f32, f32, f32, NUVEC *);
     i32 HitWallSpline(void);
-    extern i32 TerrPolyObj;
     i32 TerrainPlatformEmbedded(NUVEC *);
     void TerrainImpact(NUVEC *, NUVEC *, u8 *);
     i32 PlatformChecks(i32, NUVEC *);
@@ -350,18 +345,7 @@ extern "C" {
     extern const f64 TerrainOpposingContactThreshold;
     /* The shared 0.0 double of float_constants.c: reading it keeps a subtraction or comparison from being folded. */
     extern const f64 ActionSnapWeightedRandomZero;
-    extern f32 TerConTol;
-    extern f32 TerrWallDeflectYScale;
-    extern i32 PlatCrush;
     extern NUVEC TerrWallNorm;
-    extern i32 plathitid;
-    extern TERRAIN_POLYGON_INFO PlatImpactTer;
-    extern TERRAIN_POLYGON_INFO TerrPolyInfo;
-    extern f32 wallover;
-    extern i32 TerImpactDataMax;
-    extern i32 *TerImpactDataCount;
-    extern NUVEC PlatImpactNorm;
-    extern void *TerImpactData;
     void ScanTerrain(i32, i32, i32);
     void ScanWallSplineTerrain(i32, i32, i32);
     f32 TerrainDivideNonzeroPC(f32, f32);
@@ -372,21 +356,9 @@ extern "C" {
     extern const f32 TerrainBoundsMinimum;
     extern const f32 TerrainBoundsMaximum;
     extern const f32 TerrainSteepNormalY;
-    extern struct TERRAIN_WALL_POINT *WallSplList;
-    extern TERRAIN_POLYGON_INFO *ScaleTerrainT1;
-    extern i32 terraincnt;
-    extern i32 platinrange;
-    extern i32 PlatImpactId;
-    extern i32 TerrShapeAdjCnt;
-    extern TERRAIN_POLYGON_INFO *TerrPoly;
-    extern u8 TerrWallInfo;
     extern GAMEANIMPROGRESS gameanimsysprogress;
     i32 ShadowRoofInfo(void);
     i32 NewShadowOnPlatform(void);
-    extern TERRAIN_POLYGON_INFO *ShadPoly;
-    extern TERRAIN_POLYGON_INFO *EShadPoly;
-    extern TERRAIN_POLYGON_INFO *ShadRoofPoly;
-    extern i16 castnum;
     extern f32 GetSurfaceInfoRoofHeight;
     extern NUVEC GetSurfaceInfoWaterNormal;
     void edanimStartPage(i32 page);
@@ -574,8 +546,6 @@ extern "C" {
 
     extern SFX_FILE_INFO *SfxFileInfo;
     extern SFX_RECORD *SfxRevertInfo;
-    extern i32 NumSfx;
-    extern i32 NumSfxNames;
     extern char SfxNameSlots[1601][32];
     extern char SfxFilenameSlots[1601][64];
     extern i32 SfxRefCounts[1601];
@@ -627,7 +597,6 @@ extern "C" {
 #endif
     void SfxBitsStore(struct SoundTable *);
     void NewTerrAxisFreedom(TERRAIN_AXIS_FREEDOM_SHAPE *, NUVEC *);
-    extern TERRAIN_SPHERE SphereData[16];
     void DebrisReserveTrashableSpace(VARIPTR *, VARIPTR, i32, i32);
     void DebrisTrashableSetup(VARIPTR *, VARIPTR *);
     void SfxBitsRestore(struct SoundTable *table);
@@ -680,8 +649,6 @@ extern "C" {
     void AddVariableShotDebrisEffectTimed3(i32, NUVEC *, NUVEC *, i32, f32, NUMTX *, NUMTX *);
     void AddVariableShotDebrisEffectTimed3(i32, NUVEC *, NUVEC *, i32, f32, NUMTX *, NUMTX *);
     struct TERRAIN_SET;
-    extern NUVEC4 tertempvec4;
-    extern NUMTX tertempmat;
     extern struct APIDEBRISSYS *perm_debrissys;
     void DebrisEmitterOrientationMtx(i32, NUMTX *);
     void DebrisShift(NUMTX *);
@@ -952,15 +919,9 @@ extern "C" {
     extern NUVEC TerrainCastAuxNormal;
     extern i16 TerrainRoofIndex;
     extern i16 TerrainShadowFloorIndex;
-    extern i32 PlatSkinCnt;
-    extern i32 PlatSkinMaxSize;
-    extern i32 PlatSkinMaxStore;
-    extern u16 NuTerrPlatsOff;
     extern u16 TerrainRoofValid;
     extern u16 TerrainSurfaceClass;
     extern u16 TerrainWaterCastIndex;
-    extern u32 TerrainUpadteCnt;
-    extern u8 *PlatSkinMem;
     f32 NewCast(NUVEC *, f32, f32);
     void InitSoundInfo(i32);
     void LoadSfx(const char *, VARIPTR *, VARIPTR);

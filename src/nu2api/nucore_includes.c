@@ -1629,6 +1629,11 @@ i32 nufile_lsn_allowed = 1;
 NUFILE_DEVICE *default_device = &host_device;
 u32 nustring_format = 1;
 char *NuBlankString = " ";
+// PC reads pairs of 16-bit code points, ending with a zero pair.
+u16 bad_equiv[8][2] = {{'a', '@'}, {'a', '4'}, {'e', '3'}, {'i', '1'}, {'l', '1'}, {'o', '0'}, {'t', '7'}, {0, 0}};
+u16 bad_fluff[26] = {
+    '!', '$', '%', '^', '&', '*', '(', ')', '_', '+', '-', '=', '{', '}', '[', ']', '@', '~', '#', '?', '<', '>', ',', '.', ' ', 0,
+};
 static NUFILE_WRITEBLOCK nufile_wblkinfo[1024];
 PC_NUDATFILEINFO *unpack_file_info = 0;
 static i32 ref_count;
@@ -2531,7 +2536,7 @@ i32 NuFileExtGetType(char *path, i32 path_len) {
     return -1;
 }
 
-i32 NuFileExtConvert(char *dest, char *path) {
+i32 NuFileExtConvert(char *dest, char *path, i32 size) {
     i32 path_len;
     char *out = dest;
     const char *in = path;
@@ -4829,7 +4834,8 @@ static u32 NuAllocManagerIsUsed(NUALLOC_MANAGER_BLOCK *block) {
 }
 
 static void NuAllocManagerSetSize(NUALLOC_MANAGER_BLOCK *block, u32 size) {
-    block->size_flags = (block->size_flags & 0x80000000U) | size;
+    block->size_flags &= 0x80000000U;
+    block->size_flags |= size;
 }
 
 static u32 NuAllocManagerGetSize(NUALLOC_MANAGER_BLOCK *block) {
@@ -4878,8 +4884,8 @@ static void NuAllocManagerSplit(NUALLOC_MANAGER_BLOCK **allocated, NUALLOC_MANAG
         u32 payload = (u32)(*allocated + 1);
         u32 aligned_payload = (payload + alignment - 1) & ~(alignment - 1);
         *allocated = (NUALLOC_MANAGER_BLOCK *)((u8 *)*allocated + aligned_payload - payload);
-        *size -= aligned_payload - payload;
         remainder_size += aligned_payload - payload;
+        *size -= aligned_payload - payload;
     }
     NuAllocManagerSetUsed(*allocated, 1);
     NuAllocManagerSetSize(*allocated, *size);

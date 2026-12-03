@@ -87,34 +87,33 @@ void DrawStatusBG_LSW(STATUSPACKET_s *packet) {
 }
 
 f32 getFinishedStatusAlpha(STATUSPACKET_s *packet) {
-    STATUS_STAGE_s *stage = packet->stage;
-    if (stage->type == STATUS_STAGE_FADE || stage->type == STATUS_STAGE_SAVE) {
+    if (packet->stage->type == STATUS_STAGE_FADE || packet->stage->type == STATUS_STAGE_SAVE) {
         return 0.0f;
     }
-    if (stage->type == STATUS_STAGE_EXIT) {
-        if (stage->step_time < 1.0f) {
-            f32 alpha = 1.0 - (f64)stage->step_time;
+    if (packet->stage->type == STATUS_STAGE_EXIT) {
+        if (packet->stage->step_time < 1.0f) {
+            f32 alpha = 1.0 - (f64)packet->stage->step_time;
             return alpha;
         }
         return 0.0f;
     }
-    if (stage->type == STATUS_STAGE_GOLD_BRICK) {
-        if (stage->step == STATUS_STEP_START) {
+    if (packet->stage->type == STATUS_STAGE_GOLD_BRICK) {
+        if (packet->stage->step == STATUS_STEP_START) {
             return 1.0f;
         }
-        if (stage->step_time < 1.0f) {
-            f32 alpha = 1.0 - (f64)stage->step_time;
+        if (packet->stage->step_time < 1.0f) {
+            f32 alpha = 1.0 - (f64)packet->stage->step_time;
             return alpha;
         } else {
-            f32 fade_start = (f64)stage->step_duration - 1.0;
-            if (stage->step_time >= fade_start) {
-                f32 alpha = ((f64)stage->step_time - (f64)fade_start) / ((f64)stage->step_duration - (f64)fade_start);
+            f32 fade_start = (f64)packet->stage->step_duration - 1.0;
+            if (packet->stage->step_time >= fade_start) {
+                f32 alpha = ((f64)packet->stage->step_time - (f64)fade_start) / ((f64)packet->stage->step_duration - (f64)fade_start);
                 return alpha;
             }
             return 0.0f;
         }
     }
-    if (stage == NULL) {
+    if (packet->stage == NULL) {
         return 0.0f;
     }
     return 1.0f;
@@ -803,22 +802,21 @@ void Coins_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed
         case COINS_STEP_COUNT: {
             i32 player;
             for (player = 0; player < 2; ++player) {
-                u32 remaining = packet->coins_remaining[player];
-                if (remaining > 0) {
+                if (packet->coins_remaining[player] > 0) {
                     u32 threshold = 100;
                     u32 rate = 35;
                     u32 amount;
-                    while (remaining >= threshold) {
+                    while (packet->coins_remaining[player] >= threshold) {
                         threshold *= 10u;
                         rate *= 10u;
                     }
                     amount = (u32)(rate * elapsed);
-                    if (amount > remaining) {
-                        amount = remaining;
+                    if (amount > packet->coins_remaining[player]) {
+                        amount = packet->coins_remaining[player];
                     } else if (amount < 1) {
                         amount = 1;
                     }
-                    packet->coins_remaining[player] = remaining - amount;
+                    packet->coins_remaining[player] -= amount;
                     IncreaseScore(packet->score, amount, 0);
                 }
                 if (packet->coins_remaining[player] == 0) {
@@ -877,6 +875,7 @@ void Coins_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) 
             case COINS_STEP_COUNT:
                 total_y = StatusCoinsTotalY;
                 coin_y = STATSPOSY;
+                scale = StatusCoinsScale;
                 break;
             case COINS_STEP_HOLD: {
                 f32 ratio;
@@ -1434,21 +1433,21 @@ void LevelComplete_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 c
                     SmartTextEx(TTab[label], 0.0f, 0.0f, 1.0f, StatusTextScale, StatusTextScale, StatusTextScale, 0, red, green, blue, 1.7f,
                                 1, NULL, 0, opacity);
                 } else {
-                    i16 label;
+                    char *title;
                     if (stage->type == 29) {
-                        label = dat_00881014;
+                        title = TTab[dat_00881014];
                     } else if (stage->type == 30) {
-                        label = dat_0088101c;
+                        title = TTab[dat_0088101c];
                     } else if (stage->type == 31) {
-                        label = dat_00881024;
+                        title = TTab[dat_00881024];
                     } else if (stage->type == 32) {
-                        label = dat_0088102c;
+                        title = TTab[dat_0088102c];
                     } else if (stage->type == 33) {
-                        label = dat_00881034;
+                        title = TTab[dat_00881034];
                     } else {
-                        label = dat_0088103c;
+                        title = TTab[dat_0088103c];
                     }
-                    SmartTextEx(TTab[label], 0.0f, StatusTitleY, 1.0f, StatusTextScale, StatusTextScale, StatusTextScale, 0, (u8)StatusRed,
+                    SmartTextEx(title, 0.0f, StatusTitleY, 1.0f, StatusTextScale, StatusTextScale, StatusTextScale, 0, (u8)StatusRed,
                                 (u8)StatusGreen, (u8)StatusBlue, 1.7f, 1, NULL, 0, opacity);
                     SmartTextEx(TTab[dat_00880730], 0.0f, StatusSecondaryTitleY, 1.0f, StatusTextScale, StatusTextScale, StatusTextScale, 0,
                                 (u8)StatusRed, (u8)StatusGreen, (u8)StatusBlue, 1.7f, 1, NULL, 0, opacity);
@@ -1622,10 +1621,9 @@ void BonusTime_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 curre
     if (current != 0) {
         if (stage->step > STATUS_STEP_START) {
             f32 alpha;
-            f32 time;
+            f32 time = 0.0f;
             if (stage->step_time < 0.5f) {
                 alpha = (f64)stage->step_time + (f64)stage->step_time;
-                time = 0.0f;
             } else {
                 alpha = 1.0f;
                 if (stage->step_time < 3.0f) {
@@ -1967,6 +1965,7 @@ void ChallangeCash_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
 }
 
 void ChallangeCash_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
+    f32 delay = 0.0f;
     NUVEC target = {0.0f, STATSPOSY, 1.0f};
     switch (stage->step) {
         case STATUS_STEP_START:
@@ -1985,7 +1984,6 @@ void ChallangeCash_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 ela
             }
             if (previous < 1.0f && stage->step_time >= 1.0f) {
                 i32 coin;
-                f32 delay = 0.0f;
                 for (coin = 0; coin < 50; ++coin) {
                     ADD_GAME_MESSAGE message;
                     NUVEC position = {0.0f, (f32)(((f64)qrand() * (f64)(1.0f / 65535.0f)) * (f64)0.1f), 1.0f};
@@ -2005,8 +2003,8 @@ void ChallangeCash_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 ela
                     message.duration = COINMSGTIME;
                     message.score = GizmoPickupType[2].score;
                     message.delay = delay;
-                    message.update_fn = GameMsg_DrawAdjustNewPos_CoinToTotal;
                     message.end_fn = EndScoreMessage;
+                    message.update_fn = GameMsg_DrawAdjustNewPos_CoinToTotal;
                     AddGameMsg(&message);
                     if (delay == 0.0f) {
                         NewStatusRumbleBuzz(-1, 0.0f, 0.0f, 1);

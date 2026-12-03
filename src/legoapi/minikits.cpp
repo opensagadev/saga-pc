@@ -141,7 +141,7 @@ void CharMiniKit_Draw(i32 id, NUMTX *matrix, i32 reflection_axis, f32 reflection
     }
 }
 
-VARIPTR minikits_savecharacterbufferptr = {0};
+static VARIPTR minikits_savecharacterbufferptr = {0};
 
 void CharacterMiniKits_Load(COLLECTION_BUILD *collection, WORLDINFO *world, VARIPTR *buffer, VARIPTR *end) {
     i32 i;

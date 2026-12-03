@@ -1439,7 +1439,7 @@ void MenuUpdateAutoSaveWarning(MENU *menu) {
 }
 
 f32 memcard_autosavecanceldelay = 1.5f;
-i32 g_enableButtonPrompts = 1;
+static i32 g_enableButtonPrompts = 1;
 extern "C" {
     u8 MenuAutoSaveCancelFirst = 1;
 
@@ -2270,8 +2270,8 @@ void TextDecode(char *text, u8 *destination) {
 }
 
 VUFNT *QFont2DButtons = 0;
-f32 QFONTSCALEX = 1.0f;
-f32 QFONTSCALEY = 1.0f;
+static f32 QFONTSCALEX = 1.0f;
+static f32 QFONTSCALEY = 1.0f;
 
 f32 TextPrintSubstring(u8 *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, i32 colour, i32 button_font) {
     VUFNT *base_font = SmartTextFont != NULL ? SmartTextFont : QFont2D;
@@ -2302,14 +2302,14 @@ void SmartTextSetFWNMode(i32 mode) {
     smarttext_fwn = mode;
 }
 
-i32 followon_line = 0;
+static i32 followon_line = 0;
 i32 TextPrintMode = 0;
 f32 text3d_height = 0;
 f32 text3d_width = 0;
 u8 text_preset_r[10] = {128, 128, 0, 0, 0, 128, 128, 128, 0, 0};
 u8 text_preset_g[10] = {128, 0, 128, 0, 128, 0, 128, 96, 0, 0};
 u8 text_preset_b[10] = {128, 0, 0, 128, 128, 128, 0, 0, 0, 0};
-u32 current_rgba = 0x80808080;
+static u32 current_rgba = 0x80808080;
 i32 apitext_half_rgb = 1;
 
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green, u8 blue, u8 alpha) {
@@ -2733,7 +2733,7 @@ extern "C" {
 }
 f32 SmartTextLongestWidth = 0;
 f32 SmartTextDefaultWidth = 1.5f;
-f32 STCOORDSCALE = 1.0f;
+static f32 STCOORDSCALE = 1.0f;
 
 void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green, u8 blue,
                  f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw, i32 alpha) {

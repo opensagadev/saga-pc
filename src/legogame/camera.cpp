@@ -211,7 +211,7 @@ static void PlayerCamPos(GAMEOBJECT *object, NUVEC *position, NUVEC *reference) 
 
 f32 CamStopBlend = 1.0f;
 f32 CamTitlesSplineEnd = 0.95f;
-NUVEC GunshipAOffset = {12.0f, 22.5f, -12.0f};
+static NUVEC GunshipAOffset = {12.0f, 22.5f, -12.0f};
 f32 CamTitlesBonusTime = 51.0f;
 f32 CamShopBlendTime = 1.0f;
 f32 CamNewGameDuration = 10.0f;
@@ -572,14 +572,19 @@ mode_selected:
             i32 vehicle_count = 0;
             for (i = 0; i < 2; i++) {
                 struct nuvec_s *source_position;
+                i32 counts;
                 GAMEOBJECT *object = Player[i];
                 if (object == NULL || ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 && !LookAtBoth) ||
                     (netcamera && (object->flags_1f8 & 0x40000) != 0) || (BonusWinner != -1 && BonusWinner != i)) {
                     continue;
                 }
                 vehicle_player[i] = object->character_data->model_flags & CHARACTER_MODEL_VEHICLE;
-                if (vehicle_player[i] && (!(SPEEDERCHASEA_LDATA != NULL && WORLD->current_level == SPEEDERCHASEA_LDATA &&
-                                            (i16)object->id == id_SPEEDERBIKE && disable_narrow_socks))) {
+                counts = 1;
+                if (SPEEDERCHASEA_LDATA != NULL && WORLD->current_level == SPEEDERCHASEA_LDATA && (i16)object->id == id_SPEEDERBIKE &&
+                    disable_narrow_socks) {
+                    counts = 0;
+                }
+                if (vehicle_player[i] && counts) {
                     vehicle_count++;
                     if ((i16)object->id == id_LANDSPEEDER) {
                         if (landspeeder_lookahead != 0.0f) {
@@ -587,9 +592,9 @@ mode_selected:
                             landspeeder_yaw = (landspeeder_yaw + object->movement_angle) * 0.5f;
                             landspeeder_speed = (landspeeder_speed + object->horizontal_velocity_magnitude) * 0.5f;
                         } else {
-                            landspeeder_speed = object->horizontal_velocity_magnitude;
                             landspeeder_lookahead = object->horizontal_velocity_magnitude * 0.6f;
                             landspeeder_yaw = object->movement_angle;
+                            landspeeder_speed = object->horizontal_velocity_magnitude;
                         }
                     }
                 }

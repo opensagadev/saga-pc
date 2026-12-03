@@ -87,7 +87,7 @@ extern "C" {
     void GameFog_Reset(void);
     void GizmoNameDiagnostic(char *name, ...);
     void DrawPauseFade(void);
-    void TakeOverReleaseDiagnostic(char *rider_name, char *object_name);
+    void TakeOverReleaseDiagnostic(char *rider_name, ...);
     u8 IsGrabbingScreen(void);
     void DrawCutBorders(i32 widescreen);
     void HandleStillRender(void);

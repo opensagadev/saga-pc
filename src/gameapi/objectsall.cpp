@@ -958,7 +958,7 @@ extern "C" {
         edpart_changegenrate_menu = NULL;
     }
 
-    i32 edpart_superscale = 1;
+    static i32 edpart_superscale = 1;
 
     void edpartChangeGenRateMenu(eduimenu_s *menu, eduiitem_s *unused1, u32 unused2) {
         if (edpart_nearest_type == NULL) {
@@ -3721,7 +3721,7 @@ extern "C" {
     }
 
     static void PartRuntimeMatrixSetIdentity(NUMTX *matrix) {
-        PartRuntimeMatrixCopyPrivate(matrix, (NUMTX *)&ANI3_EVAL_IDENTITY_MATRIX);
+        PartRuntimeMatrixCopyPrivate(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
     }
 
     void edpartDestroy(i32 index) {
@@ -5422,7 +5422,7 @@ extern "C" {
         }
     }
 
-    i32 edpart_count = 0;
+    static i32 edpart_count = 0;
 
     i32 edpartProc(float delta_time, FRAME_PAD *pad) {
         edpart_count += 5;

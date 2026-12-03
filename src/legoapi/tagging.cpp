@@ -214,16 +214,11 @@ void Tag_UpdateTransfers(i32 effect0, i32 effect1, i32 count) {
     i32 angle;
     f32 elapsed;
     f32 phase;
-    f32 height;
-    f32 lower;
     TAG_TRANSFER *transfer;
-    GAMEOBJECT *source;
-    GAMEOBJECT *target;
     NUVEC from;
     NUVEC to;
-    NUVEC position;
-    for (player = 0; player < 2; ++player) {
-        transfer = &TagTransfers[player];
+    transfer = TagTransfers;
+    for (player = 0; player < 2; ++player, ++transfer) {
         if (Player[player] == NULL) {
             transfer->elapsed = 0.5f;
             continue;
@@ -231,25 +226,16 @@ void Tag_UpdateTransfers(i32 effect0, i32 effect1, i32 count) {
         if (!(transfer->elapsed < 0.5f)) {
             continue;
         }
-        elapsed = transfer->elapsed + FRAMETIME;
-        transfer->elapsed = elapsed;
+        transfer->elapsed += FRAMETIME;
+        elapsed = transfer->elapsed;
         if (elapsed > 0.5f) {
             transfer->elapsed = 0.5f;
             continue;
         }
         phase = elapsed + elapsed;
         for (particle = 0; particle < 3; ++particle) {
-            source = transfer->source;
-            from.x = source->collision_position.x;
-            from.z = source->collision_position.z;
-            lower = source->collision_min.y;
-            height = transfer->height_fraction[particle];
-            from.y = lower + (source->collision_max.y - lower) * height;
-            target = Player[player];
-            to.x = target->collision_position.x;
-            to.z = target->collision_position.z;
-            lower = target->collision_min.y;
-            to.y = lower + (target->collision_max.y - lower) * height;
+            TagGetPoint(transfer->source, &from, transfer->height_fraction[particle]);
+            TagGetPoint(Player[player], &to, transfer->height_fraction[particle]);
             if (particle == 1) {
                 angle = (i32)((f64)phase * 16384.0);
                 phase = NuTrigTable[(angle >> 1) & 0x7fff];
@@ -257,18 +243,18 @@ void Tag_UpdateTransfers(i32 effect0, i32 effect1, i32 count) {
                 angle = (i32)((f64)phase * 16384.0 + 16384.0);
                 phase = 1.0f - NuTrigTable[(angle >> 1) & 0x7fff];
             }
-            position.x = from.x + (to.x - from.x) * phase;
-            position.y = from.y + (to.y - from.y) * phase;
-            position.z = from.z + (to.z - from.z) * phase;
+            to.x = from.x + (to.x - from.x) * phase;
+            to.y = from.y + (to.y - from.y) * phase;
+            to.z = from.z + (to.z - from.z) * phase;
             if (particle == 1) {
                 angle = (i32)((f64)phase * 65536.0);
-                position.y = position.y + NuTrigTable[(angle >> 1) & 0x7fff] * 0.005f;
+                to.y = to.y + NuTrigTable[(angle >> 1) & 0x7fff] * 0.005f;
             } else if (particle == 2) {
                 angle = (i32)((f64)phase * 32768.0 + 16384.0);
-                position.y = position.y + NuTrigTable[(angle >> 1) & 0x7fff] * 0.01f;
+                to.y = to.y + NuTrigTable[(angle >> 1) & 0x7fff] * 0.01f;
             }
-            AddVariableShotDebrisEffectTimed1(player == 0 ? effect0 : effect1, &position, count, FRAMETIME, 0, 0, NULL);
-            transfer->previous[particle] = position;
+            AddVariableShotDebrisEffectTimed1(player == 0 ? effect0 : effect1, &to, count, FRAMETIME, 0, 0, NULL);
+            transfer->previous[particle] = to;
         }
     }
 }

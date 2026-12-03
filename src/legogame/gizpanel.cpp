@@ -951,8 +951,9 @@ void GizPanel_Reset(void *context) {
     NuVecAdd(&panel->floor_position, &panel->floor_position, &panel->position);
     offset = panel->target_offset;
     NuVecRotateY(&offset, &offset, panel->y_rotation);
-    probe_position.x = panel->position.x + offset.x;
-    probe_position.z = panel->position.z + offset.z;
+    offset.x = panel->position.x + offset.x;
+    offset.z = panel->position.z + offset.z;
+    probe_position = offset;
     probe_position.y = panel->position.y;
     panel->floor_position.y = GameShadow(NULL, &panel->floor_position, 0.2f, -1);
     height = GameShadow(NULL, &probe_position, 0.2f, -1);

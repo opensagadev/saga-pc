@@ -21,7 +21,6 @@ extern "C" {
     extern void (*RenderBackdropAlphaFn)(f32 *);
     void UpdateCutBorders(void);
     void GrabStillScreen(void);
-    extern u8 ScreenGrabNeeded;
     extern f32 pause_fade;
     extern u32 LevelCompletionFallbackFlagPC;
     extern i32 clear_screen_onstill;
@@ -53,10 +52,8 @@ extern "C" {
     } GAMEFOG_STATE;
 
     extern GAMEFOG_STATE GameFog;
-    extern GAMEFOG_STATE GameFogOld;
     void GameFog_Update(struct WORLDINFO_s *world);
     extern i32 back_rgba[2];
-    extern i32 old_pause_state;
     void NeedScreenGrab(i32);
     void ResizeStillRender(i32, i32);
 #ifdef __cplusplus

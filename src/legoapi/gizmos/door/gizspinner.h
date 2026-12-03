@@ -40,8 +40,6 @@ extern "C" {
     void GizSpinner_StoreProgressData(struct WORLDINFO_s *world_ptr, void *arg1, void *progress_ptr);
     i32 GizSpinner_UsingSpecial(void *results, struct WORLDINFO_s *world_ptr, i32 capacity, char *name);
     void GizSpinners_Update(struct WORLDINFO_s *world_ptr, void *arg1, f32 arg2);
-    extern nuhspecial_s thingsSceneBase;
-    extern nuhspecial_s thingsSceneArm;
 #ifdef __cplusplus
 }
 #endif

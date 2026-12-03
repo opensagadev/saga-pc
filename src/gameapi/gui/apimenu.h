@@ -154,7 +154,6 @@ extern "C" {
     extern f32 MenuPromptPositionScale;
     extern f32 MENUDY;
     void DrawMenuHeader(void);
-    extern i32 g_enableButtonPrompts;
     extern f32 MenuTopY;
     extern u8 MENUNORMALR;
     extern u8 MENUNORMALG;

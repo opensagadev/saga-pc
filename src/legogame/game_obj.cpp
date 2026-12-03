@@ -707,6 +707,8 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
     PLAYERCHARACTERCONFIG *game;
     u16 x;
     u16 z;
+    u16 target_x;
+    u16 target_z;
     u32 flags;
     i32 magnet;
     i32 sliding;
@@ -717,9 +719,7 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
 
     if ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_SHADOW_ORIENTATION) != 0) {
         NUVEC normal;
-        NUVEC corner;
-        NUVEC next;
-        NUVEC after;
+        NUVEC corner[3];
         NUVEC first_edge;
         NUVEC second_edge;
         NUVEC points[4];
@@ -768,25 +768,25 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
                     }
                 }
             }
-            corner.x = points[index].x;
-            corner.y = object->player.suspension[index].height;
-            corner.z = points[index].z;
+            corner[0].x = points[index].x;
+            corner[0].y = object->player.suspension[index].height;
+            corner[0].z = points[index].z;
         }
         normal = v000;
         for (index = 0; index < 4;) {
             i32 next_index = (index + 1) % 4;
             i32 after_index = (next_index + 1) % 4;
-            corner.x = points[index].x;
-            corner.y = object->player.suspension[index].height;
-            corner.z = points[index].z;
-            next.x = points[next_index].x;
-            next.y = object->player.suspension[next_index].height;
-            next.z = points[next_index].z;
-            after.x = points[after_index].x;
-            after.y = object->player.suspension[after_index].height;
-            after.z = points[after_index].z;
-            NuVecSub(&first_edge, &next, &corner);
-            NuVecSub(&second_edge, &after, &corner);
+            corner[0].x = points[index].x;
+            corner[0].y = object->player.suspension[index].height;
+            corner[0].z = points[index].z;
+            corner[1].x = points[next_index].x;
+            corner[1].y = object->player.suspension[next_index].height;
+            corner[1].z = points[next_index].z;
+            corner[2].x = points[after_index].x;
+            corner[2].y = object->player.suspension[after_index].height;
+            corner[2].z = points[after_index].z;
+            NuVecSub(&first_edge, &corner[1], &corner[0]);
+            NuVecSub(&second_edge, &corner[2], &corner[0]);
             NuVecCross(&first_edge, &first_edge, &second_edge);
             NuVecAdd(&normal, &normal, &first_edge);
             index++;
@@ -797,8 +797,8 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
         }
     }
 
-    if (0 == ((object->flags_1fc & 4))) {
-        if (0 != ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_SHADOW_ORIENTATION))) {
+    if ((object->flags_1fc & 4) == 0) {
+        if ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_SHADOW_ORIENTATION) != 0) {
             FindAnglesZX(&object->player.suspension_normal, &object->surface_pitch, &object->surface_roll);
         } else if (object->surface_normal.x != 0.0f || object->surface_normal.y != 1.0f || object->surface_normal.z != 0.0f) {
             FindAnglesZX(&object->surface_normal, &object->surface_pitch, &object->surface_roll);
@@ -861,7 +861,7 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
         }
     }
 
-    reflection = 0 != (CHARACTER_MODEL_VEHICLE & object->character_data->model_flags) &&
+    reflection = (object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0 &&
                  object->character_data->game_character->hover_height > 0.0f &&
                  (object->ground_layer == 7 || object->ground_layer == 0x10) && object->player_index == -1;
 
@@ -900,8 +900,6 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
         }
         if (object->movement_mode == 2) {
             f32 speed;
-            u16 target_x;
-            u16 target_z;
             if (magnet) {
                 if (object->player.context_animation == ACTION_JUMP || object->player.context_animation == ACTION_FALL) {
                     object->pitch_angle = 0;
@@ -1258,31 +1256,31 @@ i8 adtabentries[9][4] = {{-1, -1, -1, -1}, {-1, -1, -1, 0}, {-1, -1, 0, 0}, {-1,
 i8 (*adtab)[4] = &adtabentries[4];
 i32 timebase_updates = 1;
 f32 InteractionArrowScale = 0.7f;
-const NUVEC GAMEOBJECT_ROTATION_BUGGY_OFFSETS[4] = {
+NUVEC GAMEOBJECT_ROTATION_BUGGY_OFFSETS[4] = {
     {-0.1175f, 0.0f, 0.1575f},
     {0.1175f, 0.0f, 0.1575f},
     {0.1175f, 0.0f, -0.1575f},
     {-0.1175f, 0.0f, -0.1575f},
 };
-const NUVEC GAMEOBJECT_ROTATION_RADIOCAR_OFFSETS[4] = {
+NUVEC GAMEOBJECT_ROTATION_RADIOCAR_OFFSETS[4] = {
     {-0.12f, 0.0f, 0.08f},
     {0.12f, 0.0f, 0.08f},
     {0.12f, 0.0f, -0.08f},
     {-0.12f, 0.0f, -0.08f},
 };
-const NUVEC GAMEOBJECT_ROTATION_POLICECAR_OFFSETS[4] = {
+NUVEC GAMEOBJECT_ROTATION_POLICECAR_OFFSETS[4] = {
     {-0.19f, 0.0f, 0.31f},
     {0.19f, 0.0f, 0.31f},
     {0.19f, 0.0f, -0.31f},
     {-0.19f, 0.0f, -0.31f},
 };
-const NUVEC GAMEOBJECT_ROTATION_MOWER_OFFSETS[4] = {
+NUVEC GAMEOBJECT_ROTATION_MOWER_OFFSETS[4] = {
     {-0.1175f, 0.0f, 0.155f},
     {0.1175f, 0.0f, 0.155f},
     {0.1175f, 0.0f, -0.155f},
     {-0.1175f, 0.0f, -0.155f},
 };
-const NUVEC GAMEOBJECT_ROTATION_DEFAULT_OFFSETS[4] = {
+NUVEC GAMEOBJECT_ROTATION_DEFAULT_OFFSETS[4] = {
     {-0.2f, 0.0f, 0.2f},
     {0.2f, 0.0f, 0.2f},
     {0.2f, 0.0f, -0.2f},
@@ -1293,7 +1291,7 @@ i32 CombatHitReactionInterval = 3;
 f32 CombatReactionDuration = 3.0f;
 f32 KillPartsTieTrailScale = 0.1f;
 NUVEC KillPartsTieSpinTranslation = {0.0f, 0.0f, -0.05f};
-u8 objhit_damage_joints[3] = {6, 8, 7};
+static u8 objhit_damage_joints[3] = {6, 8, 7};
 f32 AIFireIntervalMul = 1.0f;
 
 void TieSpinZPart_Move(PART *part, f32 time) {
@@ -1606,20 +1604,19 @@ void ObjHitShield(GAMEOBJECT *attacker, GAMEOBJECT *target, i32 damage, void *un
 GAMEOBJECT *TargetGameObject(GAMEOBJECT *object, NUVEC *position, NUVEC *direction, f32 radius, f32 range_squared, u32 model_mask,
                              i32 directional, i32 require_drawn, i32 bolt_id) {
     NUVEC aim = *direction;
+    GAMEOBJECT *previous = NULL;
     BOLTTYPE *bolt = BoltType_FindByID(bolt_id, WORLD);
     u16 near_angle = TargetDeg_Near;
     u16 mid_angle = TargetDeg_Mid;
     u16 far_angle = TargetDeg_Far;
     f32 near_distance = TargetDist_Near2;
     f32 mid_distance = TargetDist_Mid2;
-    f32 min_x;
-    f32 max_x;
-    f32 min_z;
-    f32 max_z;
+    NUVEC min;
+    NUVEC max;
     i32 arcade;
     GAMEOBJECT *target;
-    GAMEOBJECT *best = NULL;
-    GAMEOBJECT *previous = NULL;
+    GAMEOBJECT *best;
+    f32 best_distance;
     i32 i;
     if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
         (WORLD->current_level == DEATHSTAR2BATTLEA_LDATA || WORLD->current_level == ASTEROIDCHASED_LDATA)) {
@@ -1629,10 +1626,12 @@ GAMEOBJECT *TargetGameObject(GAMEOBJECT *object, NUVEC *position, NUVEC *directi
         near_distance = 6.25f;
         mid_distance = 100.0f;
     }
-    min_x = position->x - radius;
-    min_z = position->z - radius;
-    max_x = radius + position->x;
-    max_z = radius + position->z;
+    best_distance = range_squared;
+    best = NULL;
+    min.x = position->x - radius;
+    min.z = position->z - radius;
+    max.x = radius + position->x;
+    max.z = radius + position->z;
     if (directional != 0) {
         aim = *direction;
         if (bolt != NULL && (bolt->flags_60 & 0x20000) != 0) {
@@ -1670,8 +1669,8 @@ GAMEOBJECT *TargetGameObject(GAMEOBJECT *object, NUVEC *position, NUVEC *directi
                 continue;
             }
         }
-        if (target->collision_position.x < min_x || target->collision_position.x > max_x || target->collision_position.z < min_z ||
-            target->collision_position.z > max_z) {
+        if (target->collision_position.x < min.x || target->collision_position.x > max.x || target->collision_position.z < min.z ||
+            target->collision_position.z > max.z) {
             continue;
         }
         if (WORLD->current_level == DEATHSTARRESCUEA_LDATA && target->player_index == -1 && target->position.y < -1.5f &&
@@ -1679,7 +1678,7 @@ GAMEOBJECT *TargetGameObject(GAMEOBJECT *object, NUVEC *position, NUVEC *directi
             continue;
         }
         distance = NuVecDistSqr(&target->collision_position, position, &delta);
-        if (distance < range_squared) {
+        if (distance < best_distance) {
             f32 dot;
             u16 angle;
             if (directional == 0) {
@@ -1690,18 +1689,21 @@ GAMEOBJECT *TargetGameObject(GAMEOBJECT *object, NUVEC *position, NUVEC *directi
             }
             NuVecNorm(&delta, &delta);
             dot = NuVecDot(&delta, &aim);
-            angle = near_distance > distance && directional != 0 ? near_angle : (mid_distance > distance ? mid_angle : far_angle);
+            angle = distance < near_distance && directional != 0 ? near_angle : (mid_distance > distance ? mid_angle : far_angle);
             if (dot > NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff]) {
                 if (target == object->player.collision_target) {
                     previous = target;
                 } else {
-                    range_squared = distance;
+                    best_distance = distance;
                     best = target;
                 }
             }
         }
     }
-    return best != NULL ? best : previous;
+    if (best == NULL && previous != NULL) {
+        best = previous;
+    }
+    return best;
 }
 
 void ClearLastSafeTakeOver(GAMEOBJECT *object) {
@@ -2043,14 +2045,14 @@ void UpdateGameObjects(WORLDINFO *world) {
             if ((object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 || (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0) {
                 continue;
             }
-            if (0 != (object->flags_ef4 & APIOBJECT_AI_UPDATE_NOW)) {
+            if ((object->flags_ef4 & APIOBJECT_AI_UPDATE_NOW) != 0) {
                 object->ai_elapsed_time = 0.0f;
             }
             object->ai_elapsed_time += FRAMETIME;
             interval = 1;
             if (timebase_updates != 0 && (object->flags_1f8 & APIOBJECT_CREATURE) != 0) {
                 if ((object->portal_flags & APIOBJECT_BOSS) != 0 || (APIOBJECT_NO_TIME_BASED_UPDATE & object->flags_ef4) != 0 ||
-                    0 != (CInfo[object->player.character_context].flags & 0x200) || object->supporting_platform_id != -1 ||
+                    (CInfo[object->player.character_context].flags & 0x200) != 0 || object->supporting_platform_id != -1 ||
                     (object->player.rider != NULL && object->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER)) {
                     object->flags_ef4 |= APIOBJECT_AI_EVERY_FRAME;
                     interval = 1;
@@ -2060,7 +2062,7 @@ void UpdateGameObjects(WORLDINFO *world) {
                 } else if (object->active_trigger_set != NULL && (object->active_trigger_set->flags & 2) != 0) {
                     object->flags_ef4 |= APIOBJECT_AI_EVERY_FRAME;
                     interval = 1;
-                } else if (object->ai_packet.group != NULL && 0 != (object->ai_packet.group->flags & AIGROUP_FORMATION)) {
+                } else if (object->ai_packet.group != NULL && (object->ai_packet.group->flags & AIGROUP_FORMATION) != 0) {
                     object->flags_ef4 |= APIOBJECT_AI_EVERY_FRAME;
                     interval = 1;
                 } else if (world->rooms_visible_ptr[object->portal_room] == 0 || object->model_draw_result == 0) {
@@ -2706,8 +2708,8 @@ i32 KillGameObject(GAMEOBJECT *object, i32 reason, i32 unused) {
         }
     }
     if (reason == KILL_REASON_REMOVED) {
-        terminal_kill = 1;
         reason = KILL_REASON_KILLED;
+        terminal_kill = 1;
     } else if (WORLD->current_level == SPEEDERCHASEA_LDATA && object->ai_packet.creature_set == 2) {
         GIZAIMESSAGE *message = CheckGizAIMessage(gizaimessagesys, "SpeedersKilled", NULL);
         if (message != NULL) {
@@ -2738,14 +2740,14 @@ i32 KillGameObject(GAMEOBJECT *object, i32 reason, i32 unused) {
     }
     rider = object->player.rider;
     Player_ClearContext(object, 1);
-    if (terminal_kill != 0 && NULL != rider) {
+    if (rider != NULL && terminal_kill != 0) {
         KillGameObject(rider, KILL_REASON_REMOVED, 0);
     }
     ReleaseLever(object);
     Player_ResetContexts(&object->player);
     if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
         if (object->player.torpedo != NULL) {
-            while (object->player.torpedo->count != 0) {
+            while (object->player.torpedo->count > 0) {
                 AddVariableShotDebrisEffect(WORLD->game_debris_sys->entries[71].effect,
                                             &object->player.torpedo->pickup_positions[object->player.torpedo->count], 30, 0, 0);
                 --object->player.torpedo->count;
@@ -2758,7 +2760,7 @@ i32 KillGameObject(GAMEOBJECT *object, i32 reason, i32 unused) {
         }
         if ((object->flags_1f8 & 0x40000) == 0) {
             if ((object->player.takeover_owner != NULL &&
-                 (object->player.takeover_owner->player.rider == NULL || object == object->player.takeover_owner->player.rider))) {
+                 (object->player.takeover_owner->player.rider == NULL || object->player.takeover_owner->player.rider == object))) {
                 GetTakeOverPos(object->player.takeover_owner, &position);
                 object->start_position = position;
                 object->position = position;
@@ -2777,7 +2779,7 @@ i32 KillGameObject(GAMEOBJECT *object, i32 reason, i32 unused) {
     if (object->dead != 2) {
         object->dead = 1;
     }
-    if (1 == object->dead) {
+    if (object->dead == 1) {
         object->start_position = object->position;
     }
     switch ((i8)object->dead) {
@@ -2912,10 +2914,10 @@ i32 KillGameObject(GAMEOBJECT *object, i32 reason, i32 unused) {
         }
     }
     if (DOGFIGHTA_LDATA != NULL && WorldInfo_CurrentlyActive()->current_level == DOGFIGHTA_LDATA && BonusWinner == -1 &&
-        (0x40000 & object->flags_1f8) == 0) {
+        (object->flags_1f8 & 0x40000) == 0) {
         ResetLevel(WorldInfo_CurrentlyActive(), "EP3_DOGFIGHT_DIE", 1);
     }
-    if (0 != terminal_kill && object->player_index == -1) {
+    if (terminal_kill != 0 && object->player_index == -1) {
         AICREATURE *creature;
         i32 persistent;
         i32 respawn;
@@ -3464,7 +3466,7 @@ i32 ObjHitObj(GAMEOBJECT *attacker, GAMEOBJECT *target, i32 damage, u16 flags, i
             goto attributed_hit;
         }
         if ((flags & OBJHIT_FROM_GOODIE) && !(flags & OBJHIT_FROM_PLAYER) && ((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) &&
-            WORLD->current_level != HUB_LDATA && VADERC_LDATA != WORLD->current_level) {
+            WORLD->current_level != HUB_LDATA && WORLD->current_level != VADERC_LDATA) {
             damage = 0;
             goto attributed_hit;
         }
@@ -3615,7 +3617,7 @@ impact:
                 }
             }
             if (StartupGameFlag1 || (flags & OBJHIT_EXPLOSION) || attacker == NULL || target->player_index != -1 ||
-                (target->portal_flags & APIOBJECT_BOSS) || 0x8000 <= qrand() || (target->flags_1fc_word & APIOBJECT_FLAG_DONT_PUSH)) {
+                (target->portal_flags & APIOBJECT_BOSS) || qrand() >= 0x8000 || (target->flags_1fc_word & APIOBJECT_FLAG_DONT_PUSH)) {
                 goto ordinary_death;
             }
             target->player.character_context = CHARACTER_CONTEXT_DIE_AIR;

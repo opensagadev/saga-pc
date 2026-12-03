@@ -1176,8 +1176,8 @@ static i32 edBitIndex;
 static EdColourControl *edColourControl;
 extern "C" {
     i32 NewPrim = 0;
-    i32 NewMtl = 0;
-    NUMTX *NewMtx = 0;
+    static i32 NewMtl = 0;
+    static NUMTX *NewMtx = 0;
     NUMTL *edLevel2dMtl = 0;
     NUMTL *edLevel3dMtl = 0;
     NUMTL *edLevelTexMtl = 0;
@@ -1318,7 +1318,7 @@ static inline void VuVecMtxTransform(VuVec &result, VuVec &v, NUMTX *matrix) {
 }
 
 /* Rotates a direction by the matrix's 3x3 part. */
-static inline void VuMtxRotateVec(const VuMtx &matrix, const VuVec &v, VuVec &result) {
+static inline void VuMtxRotateVec(VuVec &result, const VuVec &v, const VuMtx &matrix) {
     f32 x = v.x * matrix.matrix.m00 + v.y * matrix.matrix.m10 + v.z * matrix.matrix.m20;
     f32 y = v.x * matrix.matrix.m01 + v.y * matrix.matrix.m11 + v.z * matrix.matrix.m21;
     result.z = v.x * matrix.matrix.m02 + v.y * matrix.matrix.m12 + v.z * matrix.matrix.m22;
@@ -3316,7 +3316,7 @@ void EdManipulator::GetAxisLocators(VuVec &origin, VuVec *points, VuMtx *matrix)
     VuVecCopy(points[6], (points[2] + points[3]) * 0.5f);
     if (matrix != NULL) {
         for (i32 index = 0; index < 8; index++) {
-            VuMtxRotateVec(*matrix, points[index], points[index]);
+            VuMtxRotateVec(points[index], points[index], *matrix);
         }
     }
     for (i32 index = 0; index < 8; index++) {
@@ -5930,8 +5930,8 @@ i32 EdManipulator::SelectAxis(EdInputContext &input, VuVec &origin, VuVec &first
             break;
     }
     if (matrix != NULL) {
-        VuMtxRotateVec(*matrix, first, first);
-        VuMtxRotateVec(*matrix, second, second);
+        VuMtxRotateVec(first, first, *matrix);
+        VuMtxRotateVec(second, second, *matrix);
         VuVecNormalise(first, first);
         VuVecNormalise(second, second);
     }
@@ -7475,7 +7475,7 @@ i32 EdTerrRay(VuVec &, VuVec &) {
 i32 EdClass::GetAttributeData(void *object, i32 attribute, i32 requested_type, void *data, i32 data_size) {
     EdMember member;
     if (FindMember(&member, object, attribute, 1)) {
-        return member.reference->GetAttributeData(member.object, attribute, requested_type, data, data_size);
+        return member.GetAttributeValue(attribute, requested_type, data, data_size);
     }
     return 0;
 }
@@ -7483,7 +7483,7 @@ i32 EdClass::GetAttributeData(void *object, i32 attribute, i32 requested_type, v
 i32 EdClass::SetAttributeData(void *object, i32 attribute, i32 requested_type, void *data, i32 data_size) {
     EdMember member;
     if (FindMember(&member, object, attribute, 1)) {
-        return member.reference->SetAttributeData(member.object, attribute, requested_type, data, data_size);
+        return member.SetAttributeValue(attribute, requested_type, data, data_size);
     }
     return 0;
 }
@@ -7618,7 +7618,7 @@ i32 ClassEditor::FindNearestObject(VuVec &point, ClassObject &nearest, i32 filte
                 continue;
             }
             VuVec position;
-            member.reference->GetAttributeData(member.object, 8, EdType_VuVec, &position, 0);
+            member.GetAttributeValue(8, EdType_VuVec, &position, 0);
             VuVec delta;
             delta.x = position.x - point.x;
             delta.y = position.y - point.y;
@@ -7671,7 +7671,7 @@ i32 ClassEditor::FindNearestObject(VuVec &point, ClassObject &nearest, ClassObje
                 continue;
             }
             VuVec position;
-            member.reference->GetAttributeData(member.object, 8, EdType_VuVec, &position, 0);
+            member.GetAttributeValue(8, EdType_VuVec, &position, 0);
             VuVec delta;
             delta.x = position.x - point.x;
             delta.y = position.y - point.y;
@@ -7679,7 +7679,7 @@ i32 ClassEditor::FindNearestObject(VuVec &point, ClassObject &nearest, ClassObje
             f32 distance = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
             f32 radius = 1.0f;
             if (object_class->FindMember(&member, object, EDREF_ATTR_RADIUS, 1)) {
-                member.reference->GetAttributeData(member.object, 0x40, EdType_Float, &radius, 0);
+                member.GetAttributeValue(0x40, EdType_Float, &radius, 0);
             }
             if (distance < radius * radius && count < 16) {
                 candidate_objects[count] = object;
@@ -7844,7 +7844,7 @@ i32 ClassEditor::IsUniqueName(char *name) {
         for (void *object = object_class->object_interface->GetNextObject(NULL); object != NULL;
              object = object_class->object_interface->GetNextObject(object)) {
             if (object_class->FindMember(&member, object, EDREF_ATTR_NAME, 1)) {
-                member.reference->GetAttributeData(member.object, 2, EdType_String, object_name, sizeof(object_name));
+                member.GetAttributeValue(2, EdType_String, object_name, sizeof(object_name));
                 if (NuStrICmp(name, object_name) == 0) {
                     return 0;
                 }
@@ -7890,12 +7890,12 @@ void ClassEditor::InitialiseObject(ClassObject &object) {
     if (object.ed_class->FindMember(&member, object.object, EDREF_ATTR_NAME, 1)) {
         char name[128];
         char unique_name[128];
-        member.reference->GetAttributeData(member.object, 2, EdType_String, name, sizeof(name));
+        member.GetAttributeValue(2, EdType_String, name, sizeof(name));
         MakeUniqueName(name, unique_name, sizeof(unique_name));
-        member.reference->SetAttributeData(member.object, 2, EdType_String, unique_name, 0);
+        member.SetAttributeValue(2, EdType_String, unique_name, 0);
     }
     if (object.ed_class->FindMember(&member, object.object, EDREF_ATTR_POSITION, 1)) {
-        member.reference->SetAttributeData(member.object, 8, EdType_VuVec, &manipulator->cursor, 0);
+        member.SetAttributeValue(8, EdType_VuVec, &manipulator->cursor, 0);
     }
 }
 
@@ -8922,7 +8922,7 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
             case 1:
             case 2:
             case 3: {
-                VuMtxRotateVec(transform, first, projected);
+                VuMtxRotateVec(projected, first, transform);
                 f32 length = VuVecLength(projected);
                 length = Scale * length;
                 f32 movement = VuVecDot(delta, first);
@@ -8946,7 +8946,7 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
             case 4:
             case 5:
             case 6: {
-                VuMtxRotateVec(transform, first, projected);
+                VuMtxRotateVec(projected, first, transform);
                 f32 length = Scale * VuVecLength(projected);
                 f32 movement = VuVecDot(delta, second) + VuVecDot(delta, first);
                 if (movement == 0.0f) {
@@ -9184,9 +9184,9 @@ f32 EdClassInterface::DistanceToObject(VuVec &origin, VuVec &direction, void *ob
     EdMember member;
     f32 distance = 3.402823466e38f;
     if (object_class->FindMember(&member, object, EDREF_ATTR_POSITION, 1)) {
-        member.reference->GetAttributeData(member.object, 8, EdType_VuVec, &position, 0);
+        member.GetAttributeValue(8, EdType_VuVec, &position, 0);
         if (object_class->FindMember(&member, object, EDREF_ATTR_RADIUS, 1)) {
-            member.reference->GetAttributeData(member.object, 0x40, EdType_Float, &radius, 0);
+            member.GetAttributeValue(0x40, EdType_Float, &radius, 0);
         }
         f32 line_distance = LineToPointDistance(origin, direction, position, NULL);
         distance = line_distance - radius;
@@ -9208,9 +9208,9 @@ f32 EdClassInterface::DistanceToObject(VuVec &point, void *object, EdRef **refer
     f32 distance = 3.402823466e38f;
     if (object_class->FindMember(&member, object, EDREF_ATTR_POSITION, 1)) {
         VuVec delta;
-        member.reference->GetAttributeData(member.object, 8, EdType_VuVec, &position, 0);
+        member.GetAttributeValue(8, EdType_VuVec, &position, 0);
         if (object_class->FindMember(&member, object, EDREF_ATTR_RADIUS, 1)) {
-            member.reference->GetAttributeData(member.object, 0x40, EdType_Float, &radius, 0);
+            member.GetAttributeValue(0x40, EdType_Float, &radius, 0);
         }
         delta.x = point.x - position.x;
         delta.y = point.y - position.y;

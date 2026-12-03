@@ -549,33 +549,33 @@ extern "C" {
     }
 }
 extern "C" {
-    i32 MusicPlrsUnderAttack = 0;
+    static i32 MusicPlrsUnderAttack = 0;
     i32 PlayersUnderAttack = 0;
     static PC_MUSIC_ACTION_PAIR *ActionPairTab = 0;
-    f32 MusicSwapDelay = 0;
-    i32 MusicPlrsHoldAttack = 0;
+    static f32 MusicSwapDelay = 0;
+    static i32 MusicPlrsHoldAttack = 0;
     GAMEAUDIO GameAudioStorage = {0};
-    i32 MusicRestoreTrack = 0;
+    static i32 MusicRestoreTrack = 0;
     i32 RepeatSfxQueueHead = 0;
-    i32 MusicFindCut = 0;
+    static i32 MusicFindCut = 0;
     i32 MusicOther = 0;
-    i32 MusicSeekIndex = 0;
-    i32 MusicActiveReset = 0;
+    static i32 MusicSeekIndex = 0;
+    static i32 MusicActiveReset = 0;
     REPEAT_SFX_ENTRY RepeatSfxQueue[32] = {0};
     SoundTable CurrentSFXTAB = {0};
-    i16 *AmbientPairTab = 0;
+    static i16 *AmbientPairTab = 0;
     i32 (*SetSoundFadeDistCallBackFn)(WORLDINFO *) = NULL;
-    i32 sticky_attack = 0;
-    f32 sticky_attack_time = 0;
+    static i32 sticky_attack = 0;
+    static f32 sticky_attack_time = 0;
     i32 (*GameAudio_ActionMusicFn)(void) = NULL;
     f32 TerrainChatterWait = 0;
     void (*ExtraHurtSfxFn)(GAMEOBJECT *) = 0;
     void (*ExtraDieSfxFn)(GAMEOBJECT *) = 0;
 }
-i32 ticktock = 0;
+static i32 ticktock = 0;
 extern "C" {
     i32 BeenAttacked = 0;
-    i32 MusicInside = 0;
+    static i32 MusicInside = 0;
     i32 (*CheckMusicOtherFn)(void) = NULL;
 }
 NuMusic music_man;
@@ -701,14 +701,13 @@ extern "C" {
 
     i32 AmbientFromQuiet(i32 quiet_index) {
         i32 pair_index;
-        i16 id;
 
         if (quiet_index == -1) {
             return -1;
         }
 
-        for (pair_index = 0; (id = AmbientPairTab[pair_index * 2]) != -1; pair_index++) {
-            if (id == quiet_index) {
+        for (pair_index = 0; AmbientPairTab[pair_index * 2] != -1; pair_index++) {
+            if (AmbientPairTab[pair_index * 2] == quiet_index) {
                 return AmbientPairTab[pair_index * 2 + 1];
             }
         }
@@ -740,8 +739,8 @@ extern "C" nusound_filename_info_s *ConfigureMusic(char *ignored_file, VARIPTR *
 }
 
 extern "C" {
-    i32 CurrentMusicPair_Quiet = -1;
-    i32 last_currentmusicpair_quiet = -1;
+    static i32 CurrentMusicPair_Quiet = -1;
+    static i32 last_currentmusicpair_quiet = -1;
 }
 
 extern "C" void GamePlayMusic(LEVELDATA *level, i32 check, OPTIONSSAVE *options) {
@@ -863,8 +862,8 @@ extern "C" void ProcessMusicChanges(LEVELDATA *level, OPTIONSSAVE *options) {
 }
 
 extern "C" {
-    i32 MusicActive = -1;
-    i32 MusicOnFlag = 1;
+    static i32 MusicActive = -1;
+    static i32 MusicOnFlag = 1;
 }
 
 extern "C" void MusicClearAll() {

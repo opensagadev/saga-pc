@@ -3483,7 +3483,6 @@ function:DisplayListCreateSkinTransformPS,function,DisplayListCreateSkinTransfor
 function:NuDisplayListPrepareFaceonPS,function,NuDisplayListPrepareFaceonPS,11124,11124,1,nu2api/nu3d/nudlist.h,android,NuDisplayListPrepareFaceonPS
 function:DisplayListSetShadowCasterFlagPS,function,DisplayListSetShadowCasterFlagPS,11125,11125,1,nu2api/nu3d/nudlist.h,android,DisplayListSetShadowCasterFlagPS
 function:DisplayListUpdateRenderStateShadow,function,DisplayListUpdateRenderStateShadow,11126,11126,1,nu2api/nu3d/nurndrstat.h,android,DisplayListUpdateRenderStateShadow
-variable:PCSpecialProjectionAdjust,variable,PCSpecialProjectionAdjust,11127,11127,1,nu2api/nustencilshadows_PC.h,data-order,retail 0x80e258 between 0x80e21c and 0x80e268
 variable:PCSpecialProjectionTranslate,variable,PCSpecialProjectionTranslate,11128,11128,1,nu2api/nustencilshadows_PC.h,users,PCSpecialProjectionTranslate: only nu2api/nu3d_pc_includes.cpp[nustencilshadows_PC.cpp] pc-path
 variable:PCSpecialProjectionScale,variable,PCSpecialProjectionScale,11129,11129,1,nu2api/nustencilshadows_PC.h,users,PCSpecialProjectionScale: only nu2api/nu3d_pc_includes.cpp[nustencilshadows_PC.cpp] pc-path
 variable:PCSpecialClipState,variable,PCSpecialClipState,11130,11130,1,nu2api/nu3d/nu3d_includes.h,users,PCSpecialClipState: only nu2api/nu3d_includes.cpp android-path

@@ -1121,10 +1121,10 @@ void PodRaceA_Draw(WORLDINFO *world) {
 f32 mushroom0_along = 65.0f;
 f32 mushroom2_along = 85.0f;
 /* Mushroom collapse retry window. */
-f32 mushroom_time_available = 15.0f;
+static f32 mushroom_time_available = 15.0f;
 f32 mushroom_max_time_available = 15.0f;
-i32 mushroom_nattempts_per_increment = 0;
-i32 mushroom_collapse = 0;
+static i32 mushroom_nattempts_per_increment = 0;
+static i32 mushroom_collapse = 0;
 f32 mushroom_time_increment = 1.0f;
 
 i32 Action_MushroomCollapse(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, i32 count, i32 first_time,
@@ -1299,7 +1299,7 @@ extern "C" nuhspecial_s SebulbaMineSpecial = {0};
    so it is not always an alias of the packet's own timer. */
 i32 Action_Sebulba(AISYS *unused0, AISCRIPTPROCESS *process, AIPACKET *packet, char **unused3, i32 unused4, i32 first_time, float unused6) {
     struct gameobject_s *object;
-    struct gameobject_s *target;
+    struct gameobject_s *target = NULL;
     SOCKSYS *sock;
     SOCKPOSITION ahead;
     NUVEC goal;
@@ -1317,7 +1317,6 @@ i32 Action_Sebulba(AISYS *unused0, AISCRIPTPROCESS *process, AIPACKET *packet, c
         object->movement_speed_scale = 1.0f;
     }
 
-    target = NULL;
     if (player != NULL) {
         target = player2;
         if (target != NULL) {
@@ -1341,6 +1340,7 @@ i32 Action_Sebulba(AISYS *unused0, AISCRIPTPROCESS *process, AIPACKET *packet, c
         f32 speed;
         NUVEC target_offset;
         NUVEC object_offset;
+        NUVEC origin;
         f64 target_distance = MidDistanceFromSockStart(WORLD->sock_sys, &target->sock_position);
         f64 object_distance = MidDistanceFromSockStart(WORLD->sock_sys, &object->sock_position);
         float difference = target_distance - object_distance;
@@ -1376,7 +1376,6 @@ i32 Action_Sebulba(AISYS *unused0, AISCRIPTPROCESS *process, AIPACKET *packet, c
                 NUVEC throw_velocity;
                 NUMTX matrix;
                 ADDPART part;
-                NUVEC origin;
                 origin.x = object->position.x;
                 origin.y = object->position.y + 1.0f;
                 origin.z = object->position.z;
@@ -2057,7 +2056,7 @@ void MaulA_Init(WORLDINFO *world) {
     NuSpecialFind(world->current_gscn, &LevHSpecial[6], "engine_1d", 1);
     NuSpecialFind(world->current_gscn, &LevHSpecial[7], "engine_2d", 1);
 }
-struct gameobject_s *Maul_obj = 0;
+static struct gameobject_s *Maul_obj = 0;
 
 void MaulA_Reset(WORLDINFO *world) {
     nuhspecial_s *slots = LevHSpecial;

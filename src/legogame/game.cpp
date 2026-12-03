@@ -934,17 +934,17 @@ static void Player_ToggledCharacter_Game(GAMEOBJECT *object, i32 owned) {
     }
     if (previous != object->player.suit) {
         u32 toggled = object->character_toggled;
+        u8 current_route = object->ai_packet.current_route;
         u8 next_route = object->ai_packet.next_route;
-        u32 current_route = object->ai_packet.current_route;
         AILOCATOR *escape_locator = object->doomed_escape_locator;
         AIPATHINFO path_info = object->ai_packet.path_info;
         i32 route_frame_state = object->route_frame_state;
         i32 frame_state = object->ai_packet.frame_state;
         InitPlayerAI(object);
-        object->ai_packet.path_info = path_info;
-        object->ai_packet.next_route = next_route;
-        object->doomed_escape_locator = escape_locator;
         object->character_toggled = toggled;
+        object->ai_packet.next_route = next_route;
+        object->ai_packet.path_info = path_info;
+        object->doomed_escape_locator = escape_locator;
         object->ai_packet.current_route = current_route;
         object->route_frame_state = route_frame_state;
         object->ai_packet.frame_state = frame_state;
@@ -2983,7 +2983,7 @@ extern "C" {
     i32 BonusWinner = -1;
     u8 CheatC3poBitsEnabled = 0;
     f32 PodAvalancheShakeFrames = 111.0f;
-    NUVEC PodAvalanchePeakPos = {-110.0f, -10.0f, -455.0f};
+    static NUVEC PodAvalanchePeakPos = {-110.0f, -10.0f, -455.0f};
     f32 PodAvalancheShakeRange = 750.0f;
     NUVEC PodRaceADiePos = {350.0f, 0.25f, -15.0f};
     NUVEC PodRaceBDiePos = {138.0f, 0.15f, 178.0f};

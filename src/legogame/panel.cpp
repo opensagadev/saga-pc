@@ -1065,7 +1065,7 @@ extern "C" {
     f32 statstime = 0;
     f32 BuildUpScale = 0;
     /* Melee target counter state. */
-    i8 meleeTarg_maxCount[4] = {0};
+    static i8 meleeTarg_maxCount[4] = {0};
     f32 DrawMiniKitTime = 0;
     f32 PANEL3DMULX = 0;
     f32 CoinTotalScale = 0;
@@ -1073,14 +1073,14 @@ extern "C" {
     f32 DrawRedBrickTime = 0;
     f32 RedBrickScale = 0;
     f32 DrawBuildUpTime = 0;
-    f32 meleeTarg_alpha[4] = {0};
-    f32 meleeTarg_flashTime[4] = {0};
+    static f32 meleeTarg_alpha[4] = {0};
+    static f32 meleeTarg_flashTime[4] = {0};
     f32 cointotaltime = 0;
     f32 redbrickslidetime = 0;
     f32 builduptime = 0;
-    i8 meleeTarg_localCount[4] = {0};
+    static i8 meleeTarg_localCount[4] = {0};
     i32 BuildUpTotal = 0;
-    f32 meleeTarg_scaleSize[4] = {0};
+    static f32 meleeTarg_scaleSize[4] = {0};
     i32 BuildUpDone = 0;
     f32 PANEL3DMULY = 0;
     f32 minikittime = 0.0f;
@@ -1306,7 +1306,7 @@ extern "C" {
     f32 CoinTotalScoreOffsetY = -0.005f;
     i32 cointotal_i_obj[2] = {187, 187};
     f32 CoinTotalTargetOffsetY = -0.1f;
-    f32 DrawCoinTotalY = 2000000.0f;
+    static f32 DrawCoinTotalY = 2000000.0f;
     i32 HubBuildBarSegments = 10;
     f32 HubBuildBarSpacing = 0.035f;
     f32 HubBuildBarScale = 0.1f;

@@ -138,7 +138,7 @@ extern "C" {
     u8 leftrepeatcount[2] = {0};
     u8 uprepeatcount[2] = {0};
     f32 leftrepeattime[2] = {0};
-    f32 newgamewait = 0.0f;
+    static f32 newgamewait = 0.0f;
     MISSION_MENU_PACKET MissionMenuPacket = {0};
     u8 downrepeatcount[2] = {0};
     f32 newgamealpha = 0.0f;
@@ -147,7 +147,7 @@ extern "C" {
     i32 PauseSaveAndExit = 0;
     u8 AlternateHudRgb[3] = {0, 0, 0};
     f32 MenuSaveSlotsStepY = 0;
-    i32 opts_sfx_i = 0;
+    static i32 opts_sfx_i = 0;
     i32 newgame_menudrawoff = 0;
     i32 newgamecam = 0;
     f32 newgamecamtime = 0;
@@ -208,7 +208,7 @@ extern "C" void DrawGameState(f32 x, f32 y, i32 highlight, i32 slot) {
     if (slot == -1 || saveload_slotused[slot] != 0) {
         i32 completion = slot == -1 ? Game.completion_points : saveload_slotcode[slot];
         sprintf(progress, "%.1f%%", (f64)(completion * 100) / HubCompletionPoints);
-        spacing = (f32)(spacing * 1.5);
+        scale = (f32)(scale * 1.5);
         Text3DEx(progress, x, (f32)(y + spacing * 0.5), 1.0f, scale, scale, scale, 0, 255, 191, 0, (u8)MenuA);
     } else if (saveload_freespace >= SAVESIZE_ADDITIONAL) {
         SmartTextEx(TTab[dat_008809ec], x, (f32)(y + spacing * 0.5), 1.0f, scale, scale, scale, 0, 0, 255, 0, 0.45f, 2, NULL, 0, MenuA);
