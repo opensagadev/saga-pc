@@ -17762,7 +17762,7 @@ i32 fun_0053d170(i32 first, i32 second) {
 /* Script diagnostics, compiled empty in the shipped build. They take a format and its arguments; callers pass
  * anything from nothing to a format with two values. Defined variadic after their last argument-less caller, so
  * the calls stay out of line while callers still know they preserve every register. The first keeps an empty body:
- * with the stand-in store below, VC8 stops inlining AIScriptBufferAllocOrWarn, which retail inlines. */
+ * with the stand-in store below, VC8 would stop inlining AIScriptBufferAllocOrWarn into its callers. */
 void AIScriptMissingStateDiagnostic(const char *format, ...) {
 }
 

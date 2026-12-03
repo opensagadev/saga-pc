@@ -3747,7 +3747,7 @@ extern "C" void PostShadowComputeCapsule(const NUVEC4 *direction, const NUVEC4 *
     OccluderVertexSet(endpoint, delta.x, delta.y, delta.z, delta.w);
 }
 
-/* Retail passes point in ECX and end in EDX; start and the radii are on the stack. Only two of EAX, ECX and EDX carry
+/* point arrives in ECX and end in EDX; start and the radii are on the stack. Only two of EAX, ECX and EDX carry
  * arguments of a static function, taken from the last parameter backwards (docs/compiler/registers.md). */
 static i32 ShadowSegmentClip(const NUVEC *start, const NUVEC *end, const NUVEC *point, f32 radius0, f32 radius1) {
     __declspec(align(16)) NUVEC segment = {end->x - start->x, end->y - start->y, end->z - start->z};
@@ -16478,7 +16478,7 @@ extern "C" {
         g_overrideList = NuLstCreateBuff(count, sizeof(PC_MATERIAL_VARIANT_RECORD), buffer, *end, 0x10);
     }
 
-    /* descriptor is a structure passed by value: retail leaves it on the stack and gives only original a register. */
+    /* descriptor is a structure passed by value, so it stays on the stack and only original gets a register. */
     static NUMTL *NuMtlLookupVariantPC(NUMTL *original, NUVERTEXDESCRIPTOR descriptor) {
         NULNKHDR *node;
         for (node = NuLstGetNext(g_overrideList, NULL); node != NULL; node = NuLstGetNext(g_overrideList, node)) {

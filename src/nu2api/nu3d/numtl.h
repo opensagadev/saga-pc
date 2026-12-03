@@ -77,10 +77,10 @@ typedef struct nushadermtldesc_s { // size 0x208
     i32 animation_ids[4];          // 0x10c -1: layer not animated
     f32 animation_offsets[4][2];   // 0x11c
 
-    union { // 0x13c
+    union { // size 0x4
         u32 vertex_format;
         struct NUVERTEXDESCRIPTOR vertex_descriptor;
-    };
+    }; // 0x13c
 
     i16 shader_handles[2];        // 0x140 base shader, shadow/variant shader
     NUMTLUVANIM uv_animations[4]; // 0x144

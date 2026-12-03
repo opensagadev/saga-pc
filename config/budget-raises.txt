@@ -425,3 +425,4 @@ config/oddscan-budget.json data-file 7 src/unreferenced_data.c holds the unrefer
 config/oddscan-budget.json define-in-unit 23 retail has no out-of-line copy of the invented DebugRect (nudebug_pc.cpp) and TerrainStoreScanShape (gameliball.cpp) helpers, so their bodies are now macros expanded at each site (UpdateGeometry 44.9% to 98.6%, ScanTerrain 70.9% to 75.7%)
 config/oddscan-budget.json declspec-align 197 retail aligns the clip boxes in DisplayClipMaterialsPC (16-byte slots in an and esp,-16 frame)
 config/oddscan-budget.json magic-flag 2556 SampleDevice reads the POV direction bits as (PcInputPovBits[direction] >> n) & 1, bit 0 included, as retail indexes the table per read
+config/declscan-budget.json C 463 the AI script diagnostic hooks are defined in aisysall.c after their argument-less callers (an earlier definition drops those calls), so the unit declares them first
