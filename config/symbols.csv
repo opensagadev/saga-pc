@@ -9394,8 +9394,8 @@ address,symbol,size,ctype
 0x611a00,?SkipWrite@NETMESSAGE@@QAEXI@Z,16,
 0x611a10,?SkipRead@NETMESSAGE@@QAEXI@Z,16,
 0x611a20,?IsLocalPeer@V2Peer@@QBEEXZ,4,
-0x611a30,_fun_00611a30,22,
-0x611a50,_fun_00611a50,7,
+0x611a30,?fun_00611a30@V2SessionManager@@QAEHXZ,22,i32 V2SessionManager::fun_00611a30(); native state 4/3 accessor
+0x611a50,?fun_00611a50@V2SessionManager@@QAEPAVV2Peer@@XZ,7,V2Peer *V2SessionManager::fun_00611a50(); native local peer accessor
 0x611a60,?ToLocalTime@V2Peer@@QBEHH@Z,13,
 0x611a70,??0NetInputStream@@QAE@XZ,32,
 0x611a90,?SetMessage@NetInputStream@@QAEXPAUNETMESSAGE@@@Z,10,

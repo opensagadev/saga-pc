@@ -133,3 +133,5 @@ during the cleanup; each flip is logged here and they get one tuning pass once t
 | PR #14 merged with main eae463551; no function-source tuning | BlockadeRunnerDEjectCreature | legogame/episodeIV.cpp | 95.17544 % | exact |
 | PR #14 merged with 4021a0d90; bolts.cpp unchanged from main; isolated two-argument NuFileExtConvert control restores exact, three-argument control reproduces the build | BoltTypes_Configure | legoapi/bolts.cpp | exact | 99.88461 % |
 | PR #14 merged with 4021a0d90; gameliball.cpp unchanged from main; file-API declaration control has no effect | DebrisSetup2 | gameapi/gameliball.cpp | exact | 99.9529 % |
+| recover the two native V2SessionManager accessors in gamelib_util_types.h; bolts.cpp unchanged; corrected three-argument file API retained | BoltTypes_Configure | legoapi/bolts.cpp | 99.88461 % | exact |
+| recover the two native V2SessionManager accessors in gamelib_util_types.h; game.cpp unchanged; relocated function bytes differ | InitGameAfterConfig | legogame/game.cpp | 85.457695 % | 85.42051 % |

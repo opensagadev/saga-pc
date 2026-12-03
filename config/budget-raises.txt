@@ -449,3 +449,5 @@ config/oddscan-budget.json match-exception 72 Retain the two documented native b
 
 config/castscan-budget.json const 981 inherit upstream 4021a0d90: the gameliball C++ unity conversion requires explicit literal/const conversions (upstream lowered its 982 allowance to 981); the fork CI merge base predates that conversion.
 config/castscan-budget.json declaration-type 848 inherit upstream 4021a0d90: the gameliball C++ unity conversion requires explicit pointer conversions (upstream lowered its 853 allowance to 848); the fork CI merge base predates that conversion.
+
+config/oddscan-budget.json address-name 6314 two recovered V2SessionManager accessors retain their unknown native-address names at the definitions and call sites; their original source names are unavailable.
