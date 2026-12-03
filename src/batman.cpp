@@ -231,7 +231,6 @@ static void NuMainDrawSplines(NUGSCN *gscn) {
 static void NuMainUpdateFrame(WORLDINFO *world, i32 *frame_flag) {
     GAMEOBJECT *object;
     LEVELDATA *level;
-    FADETYPE fade_type;
     i32 i;
     void (*callback)(WORLDINFO *);
     NUVEC *wind_objects[8];
@@ -489,12 +488,14 @@ static void NuMainUpdateFrame(WORLDINFO *world, i32 *frame_flag) {
         return;
     }
     if (FadeSys.pending_type == FADE_TYPE_NONE || (NewLData != NULL && WORLD->current_level != NewLData && NewLData == HUB_LDATA)) {
+        FADETYPE fade_type;
+
         level = WORLD->current_level;
         if (level != NULL) {
             if (NewLData == NULL) {
                 goto fade_still;
             }
-            if (NewLData != level) {
+            if (level != NewLData) {
                 if (NewLData == HUB_LDATA || level == HUB_LDATA || NewLData == TITLES_LDATA || level == TITLES_LDATA ||
                     NewLData == CREDITS_LDATA) {
                     goto fade_wipe;
