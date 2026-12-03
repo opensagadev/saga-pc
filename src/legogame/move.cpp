@@ -8677,21 +8677,20 @@ void ApplyGravity(GAMEOBJECT *object, f32 *gravity, f32 hover_height, f32 seek_r
     } else if (object->player.character_context == CHARACTER_CONTEXT_ZAPPED_BY_FLOOR) {
         hover_height = ApplyGravityContext42HoverHeight;
         seek_rate = 8.0f;
-    } else if (object->player.character_context == CHARACTER_CONTEXT_FORCE_PUSHED) {
+    } else if (object->player.character_context == CHARACTER_CONTEXT_FORCE_PUSHED && object->player.force_target != NULL &&
+               ((object->player.force_target->player.flags_e20 & APIOBJECT_FORCE_CHOKE) != 0 ||
+                (object->player.force_target->player.flags_e20 & APIOBJECT_FORCE_LIGHTNING) != 0)) {
         target = object->player.force_target;
-        if (target != NULL &&
-            ((target->player.flags_e20 & APIOBJECT_FORCE_CHOKE) != 0 || (target->player.flags_e20 & APIOBJECT_FORCE_LIGHTNING) != 0)) {
-            if (target->player.context_phase == 1) {
-                return;
-            }
-            if ((target->player.flags_e20 & APIOBJECT_FORCE_HIGHLIGHT_ONLY) == 0 &&
-                ((target->player.flags_e20 & APIOBJECT_FORCE_LIGHTNING) == 0 ||
-                 (character->game_character->flags_090 & CHARACTER_RUNTIME_RESIST_ZAP) == 0)) {
-                target_ground_height = target->lower_position.y;
-                ground_height = &target_ground_height;
-                hover_height = (target->upper_position.y - target->lower_position.y) * 0.75;
-                seek_rate = 8.0f;
-            }
+        if (target->player.context_phase == 1) {
+            return;
+        }
+        if ((target->player.flags_e20 & APIOBJECT_FORCE_HIGHLIGHT_ONLY) == 0 &&
+            ((target->player.flags_e20 & APIOBJECT_FORCE_LIGHTNING) == 0 ||
+             (character->game_character->flags_090 & CHARACTER_RUNTIME_RESIST_ZAP) == 0)) {
+            target_ground_height = target->lower_position.y;
+            ground_height = &target_ground_height;
+            hover_height = (target->upper_position.y - target->lower_position.y) * 0.75;
+            seek_rate = 8.0f;
         }
     } else if (object->player.character_context == CHARACTER_CONTEXT_BALLOONING && object->player.context_hover_target_y != 1.0e9) {
         target_velocity =
