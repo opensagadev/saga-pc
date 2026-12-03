@@ -10996,13 +10996,8 @@ extern "C" void NuHtmlBanner(void) {
     NuHtmlWrite("<table   width=100%c height=20 bgcolor=#FF0000><tr><td><font face=arial size=+2></font></table>", 0x25);
 }
 
-// noinline: the original calls NuHtmlEnd out of line from NuDisplayListHtmlEnd; VC8 would inline it there.
-__declspec(noinline) void NuHtmlEnd(void) {
-    if (PCDisplayCaptureFlushLimit != PCDisplayCaptureCursor) {
-        NuFileWriteString(NuHtmlFile, PCDisplayCaptureBuffer);
-        PCDisplayCaptureCursor = PCDisplayCaptureBuffer;
-        PCDisplayCaptureFlushLimit = PCDisplayCaptureBuffer + 0xc00;
-    }
+void NuHtmlEnd(void) {
+    NuHtmlFlush(1);
     NuHtmlFile = 0;
 }
 
