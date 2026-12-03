@@ -1065,18 +1065,19 @@ extern "C" {
             InitPanel(Game.options_save.widescreen);
             NuQFntSetCoordinateSystem(NUQFNT_CS_640X224);
             nuhspecial_s special = {};
-            NUVEC scale_vec = {0.125f, 0.125f, 0.125f};
+            NUVEC scale_vec;
+            scale_vec.x = scale_vec.y = scale_vec.z = 0.125f;
             NuMtxSetScale(&scale, &scale_vec);
             scale.m32 = 1.0f;
             language_timer = 3.3f;
             if (PAL == 0) {
                 LoadPerm_LanguageSelect = 3;
             }
-            legal_timer = 0.0f;
-            ready_timer = 0.0f;
-            intro_timer = 0.0f;
-            menu_alpha = 0.0f;
             menu_timer = 0.0f;
+            menu_alpha = 0.0f;
+            ready_timer = 0.0f;
+            legal_timer = 0.0f;
+            intro_timer = 0.0f;
             bgPostRequest((bgprocdofn *)LoadPermData, NULL, NULL, 0);
 
             while (PermDataLoaded == 0 || tail_timer > 0.0f) {
@@ -1124,7 +1125,7 @@ extern "C" {
                 if (ready_timer < 1.0f && language_timer >= 3.3f && LoadPerm_LanguageSelect == 3 && LoadPerm_StringsLoaded != 0 &&
                     saveload_status == 1 && GameMenuLevel == 0) {
                     ready_timer += FRAMETIME;
-                    if (ready_timer > 1.0f) {
+                    if (ready_timer >= 1.0f) {
                         ready_timer = 1.0f;
                     }
                 }
@@ -1132,12 +1133,8 @@ extern "C" {
                 if (legal_timer < 5.8f && language_timer >= 3.3f && LoadPerm_LanguageSelect == 3 && ready_timer >= 1.0f &&
                     loadlegal_done != 0) {
                     if (legal_timer == 0.0f && legal_mtl == NULL) {
-                        if (legal_tid == 0) {
+                        if (legal_tid == 0 || LoadPermCreateLegalMtl(&legal_mtl, legal_tid) == 0) {
                             legal_timer = 5.8f;
-                        } else {
-                            if (LoadPermCreateLegalMtl(&legal_mtl, legal_tid) == 0) {
-                                legal_timer = 5.8f;
-                            }
                         }
                     } else {
                         legal_timer += FRAMETIME;
@@ -1157,7 +1154,7 @@ extern "C" {
                     }
                 }
 
-                if (PermDataLoaded != 0 && LoadPerm_LanguageSelect == 3 && language_timer >= 3.3f && ready_timer >= 1.0f &&
+                if (PermDataLoaded != 0 && language_timer >= 3.3f && LoadPerm_LanguageSelect == 3 && ready_timer >= 1.0f &&
                     legal_timer >= 5.8f && intro_timer >= 3.8f) {
                     tail_timer -= FRAMETIME;
                     if (tail_timer < 0.0f) {
