@@ -786,7 +786,7 @@
     "src/nu2api/hardware_dispatch.cpp": "dd3b62d00932e7a95b35ed9afce9a083b157d17afc960b0be9469b2589e7086d",
     "src/nu2api/input_key_names.cpp": "d5c56461939ab99148f65dfa871160c848f96265fdb71bc365e13ea81fb27375",
     "src/nu2api/input_runtime.cpp": "6974660987b976f1f0fa79bef5b40a6bd23266b957910f43fc1df4f0c1838ea6",
-    "src/nu2api/nu3d_includes.cpp": "d2b4f53fd605850ede51861bb20d77717294f38a03de7915eafab40350629cd0",
+    "src/nu2api/nu3d_includes.cpp": "54bfa1df68b3b69df4c6394f053cb1d6cbeb6a23de1b9af18b6bc3a3642ecb22",
     "src/nu2api/nu3d_pc_includes.cpp": "8d901984106d015a9c594de718757d1cf4d429359909c17e85d224469954fa39",
     "src/nu2api/nu3d_platform.cpp": "7751c66169c2e1276ccf0001f9eb73c7f1eb53788ebef0953b8854ceaad1c04a",
     "src/nu2api/nucore_pc_includes.cpp": "c22ad1fc9786518be5b3a51460ea7b0c15bbcc35fb3aefb74456d8e3d0393082",
@@ -1166,7 +1166,7 @@
     "build/obj/nu2api/input_runtime.obj": "29fdde8e1a69d4fb83284b0dfbed1ea0fc4ea3a175de2c4ded5d21ac3739804d",
     "build/obj/nu2api/keyboard_read.obj": "3d3fb8d9243920e031f10fe5c8e597772527a90c923967410c5ba419623103e1",
     "build/obj/nu2api/listman.obj": "3cd2786d553d011e64277b57800dd9b626470b4d795c2d91ef9fce900d02353f",
-    "build/obj/nu2api/nu3d_includes.obj": "82a8bbf795eef14cf8600683cce66e1f52ec657c3d010992a7b2aedd3152716f",
+    "build/obj/nu2api/nu3d_includes.obj": "07a2cf76f6141e614119d1a519940132bd460947add111869007cf7d2cfd0c6b",
     "build/obj/nu2api/nu3d_pc_includes.obj": "30e326fa45039e4cb4841907361f1578e527c2e3f2162b731d1c2746f1efbbb9",
     "build/obj/nu2api/nu3d_platform.obj": "c11e41477a089d46a5ab7284be6a1d439d54376b9efee3a537dc6131e9d26a6a",
     "build/obj/nu2api/nualloc.obj": "e673d91f5f4597fafe3db1a8c1753e5695a0f3ecb0025708a05802fc9f64656c",
@@ -193464,23 +193464,25 @@
       "objects": [
         {
           "unit": "src/nu2api/nu3d_includes.cpp",
-          "base_size": 208,
+          "base_size": 216,
           "exact_match": false,
           "target_sha256": "725c2194962bfcc9354431cc16800f9c603084b611f39becc529cdc2c0128d28",
-          "base_sha256": "5cf1538b16997c833354e2e663395ff4c2c6434b90e6f9059f140aae20c7049c",
+          "base_sha256": "dcb2d0125c7f1122e48d94fd9b7812810c607a625e520443b83a7a4937154820",
           "relocation_count": 0,
           "comparison_unit": "005d9770-671c4f91057d",
-          "objdiff_percent": 89.42857
+          "objdiff_percent": 97.85714
         }
       ],
-      "diff_class": "structural",
-      "diff_hunks": 2,
+      "diff_class": "operand-shape",
+      "diff_hunks": 3,
       "idioms": [
-        "U7",
-        "?"
+        "I25",
+        "I31",
+        "U3",
+        "U7"
       ],
       "status": "different",
-      "objdiff_percent": 89.42857
+      "objdiff_percent": 97.85714
     },
     {
       "name": "transposeClipPlanes",
@@ -914256,10 +914258,10 @@
     "matching_with_padding_percent": 67.48265608372326,
     "fuzzy_text_data_bytes": 6896,
     "fuzzy_denominator_bytes": 3349891,
-    "fuzzy_coverage_percent": 96.82344921992701,
+    "fuzzy_coverage_percent": 96.82399269167581,
     "mapped_functions": 15907,
     "matched_functions": 14242,
-    "objdiff_fuzzy_percent": 97.31624,
+    "objdiff_fuzzy_percent": 97.316795,
     "objdiff_total_code": 3338597,
     "image_bytes": 40067072,
     "mapped_bytes": 39329770,
@@ -915664,7 +915666,7 @@
       "metadata_sha256": "8db2c5d8c2d3384c4236322649d7430677ce4d2be2f3ef6e366518ce0af3fd9c",
       "header_path": "build/data-members/all_headers.h",
       "header_sha256": "b58dae3564d22c79f01f0eeed195498c4c83b1078a3e14fe9584774fe85e8c42",
-      "geometry_object_sha256": "b7e5bcc6bebe2daef84d3282e259f3bed2fd02d22b91feb1272e6b6474a22739",
+      "geometry_object_sha256": "98b8b28fc381bbd49cc2866e2f02ef0f24c893ce616ae42c1196d732d41bcdce",
       "toolchain_sha256": "c4a1b51fa201190a0f051049684f4203be44a19e5a9c5b6265e7c14a0d5311bc",
       "implementation_sha256": "941b8181556e6adcbe797a3f61b214c13f3898135d7e5f3c7a769e309fd081a8",
       "headers": {
@@ -916106,8 +916108,8 @@
           "object_sha256": "6fd53086ddf55c883ffc48b6adf0b198ab43cd4b019e20fee125662594368512"
         },
         "src/nu2api/nu3d_includes.cpp": {
-          "source_sha256": "d2b4f53fd605850ede51861bb20d77717294f38a03de7915eafab40350629cd0",
-          "object_sha256": "82a8bbf795eef14cf8600683cce66e1f52ec657c3d010992a7b2aedd3152716f"
+          "source_sha256": "54bfa1df68b3b69df4c6394f053cb1d6cbeb6a23de1b9af18b6bc3a3642ecb22",
+          "object_sha256": "07a2cf76f6141e614119d1a519940132bd460947add111869007cf7d2cfd0c6b"
         },
         "src/nu2api/nu3d_pc_includes.cpp": {
           "source_sha256": "8d901984106d015a9c594de718757d1cf4d429359909c17e85d224469954fa39",

@@ -12055,19 +12055,10 @@ extern "C" {
         i32 i;
         for (i = 0; i < frustum->plane_count; ++i) {
             const NUPLANE *plane = &frustum->planes[i];
-            f32 value;
-            f32 abs_a;
-            f32 abs_b;
-            f32 abs_c;
-            /* NuFabs: clear the sign bit through memory. */
-            value = plane->a;
-            *(i32 *)&abs_a = *(i32 *)&value & 0x7fffffff;
-            value = plane->b;
-            *(i32 *)&abs_b = *(i32 *)&value & 0x7fffffff;
-            value = plane->c;
-            *(i32 *)&abs_c = *(i32 *)&value & 0x7fffffff;
-            if ((plane->a * center->x + plane->b * center->y + plane->c * center->z + plane->d) <
-                -(abs_a * extent->x + abs_b * extent->y + abs_c * extent->z)) {
+            f32 distance = plane->a * center->x + plane->b * center->y + plane->c * center->z + plane->d;
+            f32 radius = Nu3dIncludesFabs(plane->a) * extent->x + Nu3dIncludesFabs(plane->b) * extent->y +
+                         Nu3dIncludesFabs(plane->c) * extent->z;
+            if (distance < -radius) {
                 return 0;
             }
         }
