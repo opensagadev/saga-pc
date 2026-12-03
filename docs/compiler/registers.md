@@ -131,7 +131,7 @@ in `ECX`; the hidden result pointer counts as the first parameter and is loaded 
 | the parameters in `EAX`/`ECX`/`EDX` are the same, but another one of them is pushed | parameter order (rule 3) | reorder the parameter list and the calls: retail's pushed one is the earliest of the three. `ShadowSegmentClip(start, end, point, ...)` |
 | a scalar that retail pushes and loads in front of the loop (`push esi` at entry, `mov esi, [esp+8]` behind the first call), ours passes in `ESI`/`EDI` | the parameter is a structure passed by value | a one-member struct type for it. `NuMtlLookupVariantPC(NUMTL *, NUVERTEXDESCRIPTOR)`; there VC8 also stopped inlining the helper, so a `noinline` mark on such a helper is a hint |
 | every argument pushed, callee reads the stack | the function is not `static`, or its address is taken | linkage (`getnextdatapoint`) |
-| the same registers, another assignment among `EAX`/`ECX`/`EDX` | allocation order of the callee's variables, locals included | the callee's body, as for any register swap; with equal counts the last parameter gets `EAX`, the one before it `ECX` |
+| the same registers, another assignment among `EAX`/`ECX`/`EDX` | allocation order of the callee's variables, locals included | the callee's body, as for any register swap; with equal counts the last parameter gets `EAX`, the one before it `ECX`. `NuAllocManagerSplit`: `allocated` in `EAX` once an inlined helper was two statements (`&=`, `|=`) and two updates were in retail's order; the parameter order had no effect |
 
 - The convention follows the callee's body. A caller that pushes an argument retail passes in a
   register is fixed in the **callee**: a callee with the wrong block structure takes that parameter
