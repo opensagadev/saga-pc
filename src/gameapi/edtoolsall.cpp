@@ -1139,10 +1139,10 @@ extern "C" {
 
     static void EduiDrawDisabledItem(eduiitem_s *item, i32 x, i32 y, i32 width, i32 height) {
         if (item->disabled) {
-            x *= 16;
-            y *= 8;
-            width *= 16;
-            height *= 8;
+            x <<= 4;
+            y <<= 3;
+            width <<= 4;
+            height <<= 3;
             if (!edui_donotdraw) {
                 NuRndrLine2di(x, y, x + width / 4, y + height, item->colours[0], uimtls[ui_bgmtl]);
             }
