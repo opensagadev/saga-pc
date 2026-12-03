@@ -440,7 +440,6 @@ extern "C" {
         if (p->lsw_packet == NULL) {
             return;
         }
-        episode = -1;
         for (i = 0; StatusStages[i].type != -1; ++i) {
             StatusStage_Reset(&StatusStages[i]);
         }
@@ -518,6 +517,7 @@ extern "C" {
                 p->flags_word |= STATUSPACKET_SUPER_BONUS_MODE;
             }
         } else {
+            episode = -1;
             p->area = NULL;
             p->episode = NULL;
             p->chapter = -1;
