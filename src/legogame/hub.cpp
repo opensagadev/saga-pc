@@ -1059,10 +1059,11 @@ static inline COLLECTION_BUILD *HubFreePlayCollection(i32 area) {
 
 static void Hub_MakeFreePlayList(i32 first_model, i32 second_model) {
     const i32 area = LDataList[HubDoorNewLevel].area_index;
+    i32 index = 0;
     fpcount = 0;
     MakeFreePlayModelList(first_model, second_model, area, -1, 1);
     if ((ADataList[area].flags & (AREAFLAG_VEHICLE_AREA | AREAFLAG_BONUS_AREA)) == 5) {
-        for (i32 index = 0; index < FreePlayModelCount; ++index) {
+        for (; index < FreePlayModelCount; ++index) {
             const i32 model = FreePlayModelList[index].model_id;
             if ((CDataList[model].model_flags & CHARACTER_MODEL_MINIKIT) == 0 ||
                 InCollectList_Index(model, MiniKitCollection.list, MiniKitCollection.count) == -1 || PlayerList[0] == model ||
@@ -1074,7 +1075,7 @@ static void Hub_MakeFreePlayList(i32 first_model, i32 second_model) {
     } else {
         const i32 count = FreePlayResidentCount + FreePlayBonusCount;
         APICHARACTERMODELLIST *entry = &FreePlayModelList[2];
-        for (i32 index = 0; index < count; ++index, ++entry) {
+        for (index = 0; index < count; ++index, ++entry) {
             const i32 model = entry->model_id;
             if (model == -1) {
                 break;
