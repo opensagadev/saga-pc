@@ -6535,8 +6535,8 @@ extern "C" {
         edgra_clumpdist_menu = NULL;
     }
     struct eduimenu_s *edgra_clumpfade_menu = 0;
-    struct edui_slider_s *fadeinitem = 0;
-    struct edui_slider_s *fadeoutitem = 0;
+    static struct edui_slider_s *fadeinitem = 0;
+    static struct edui_slider_s *fadeoutitem = 0;
 
     void edgracbCancelClumpFadeMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
         eduiMenuDestroy(edgra_clumpfade_menu);
