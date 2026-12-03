@@ -107,10 +107,11 @@ i32 StartDoorPositions(void) {
             for (index = 0; index < WORLD->door_count; ++index, ++door) {
                 if (door->spline != NULL && NuStrICmp(door->name, DoorExitName) == 0) {
                     for (player = 0; player < 8; ++player) {
-                        if (door->spline->length > player * 2 + 5) {
+                        i32 point = player * 2 + 4;
+                        if (door->spline->length > point + 1) {
                             NUVEC direction;
-                            PlayerStart[player].position = &door->spline->pts[player * 2 + 4];
-                            NuVecSub(&direction, &door->spline->pts[player * 2 + 5], PlayerStart[player].position);
+                            PlayerStart[player].position = &door->spline->pts[point];
+                            NuVecSub(&direction, &door->spline->pts[point + 1], PlayerStart[player].position);
                             PlayerStart[player].angle = NuAtan2D(direction.x, direction.z);
                         } else {
                             /* A spline too short for the first start reads PlayerStart[-1], the
