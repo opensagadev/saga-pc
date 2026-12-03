@@ -803,22 +803,25 @@ void TakeOverCode(GAMEOBJECT *object, i32 tag_pressed) {
     target = object->player.rider;
     if (target != NULL) {
         if (object->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER) {
-            if (!(players_cannot_exit_speeder != 0 && target->id == (u16)id_SPEEDERBIKE)) {
-                u32 buttons = target->player.pad->buttons_pressed;
-                if ((object->flags_ef4 & APIOBJECT_CAN_BE_CARRIED) != 0) {
-                    buttons &= ~GAMEPAD_JUMP;
-                }
-                if (target->player.character_context != CHARACTER_CONTEXT_TURN && (buttons & (GAMEPAD_JUMP | GAMEPAD_TAG)) != 0) {
-                    ReleaseTakeOver(object, 1);
-                    if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
-                        if (StartupGameFlag1 != 0) {
-                            Hint_SetComplete(0x25e);
-                        } else {
-                            Hint_SetComplete(5);
-                        }
+            if (players_cannot_exit_speeder != 0 && target->id == (u16)id_SPEEDERBIKE) {
+                SetRiderPos(object, NULL);
+                object->player.takeover_timer = 1.0f;
+                return;
+            }
+            u32 buttons = target->player.pad->buttons_pressed;
+            if ((object->flags_ef4 & APIOBJECT_CAN_BE_CARRIED) != 0) {
+                buttons &= ~GAMEPAD_JUMP;
+            }
+            if (target->player.character_context != CHARACTER_CONTEXT_TURN && (buttons & (GAMEPAD_JUMP | GAMEPAD_TAG)) != 0) {
+                ReleaseTakeOver(object, 1);
+                if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
+                    if (StartupGameFlag1 != 0) {
+                        Hint_SetComplete(0x25e);
+                    } else {
+                        Hint_SetComplete(5);
                     }
-                    return;
                 }
+                return;
             }
             SetRiderPos(object, NULL);
             object->player.takeover_timer = 1.0f;
