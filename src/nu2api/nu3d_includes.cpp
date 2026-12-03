@@ -6304,16 +6304,10 @@ extern "C" {
         i32 component;
         if ((first->flags & ANI3_NODE_ROTATION) || (second->flags & ANI3_NODE_ROTATION) || (flags & NUJOINT_OVERRIDE_ROTATE)) {
             for (component = 0; component < 3; ++component) {
-                if (first->curves[component + 3] != NULL) {
-                    r0[component] = NuAnimCurveCalcVal2(first->curves[component + 3], first_time);
-                } else {
-                    r0[component] = first->constants[component + 3];
-                }
-                if (second->curves[component + 3] != NULL) {
-                    r1[component] = NuAnimCurveCalcVal2(second->curves[component + 3], second_time);
-                } else {
-                    r1[component] = second->constants[component + 3];
-                }
+                r0[component] = first->curves[component + 3] != NULL ? NuAnimCurveCalcVal2(first->curves[component + 3], first_time)
+                                                                     : first->constants[component + 3];
+                r1[component] = second->curves[component + 3] != NULL ? NuAnimCurveCalcVal2(second->curves[component + 3], second_time)
+                                                                      : second->constants[component + 3];
             }
             r0[0] -= ((f64)r0[0] - r1[0] > 3.1415927410125732) * 6.2831854820251465;
             r1[0] -= ((f64)r1[0] - r0[0] > 3.1415927410125732) * 6.2831854820251465;
