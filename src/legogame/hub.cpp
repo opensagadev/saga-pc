@@ -1687,10 +1687,11 @@ extern "C" void Hub_UpdateMiniKits(WORLDINFO *world) {
             count[i] = pieces->piece_count;
         }
         kit->scale = 1.0f;
-        const f32 vx = (0.0 - kit->offset_x) * 5.0;
-        const f32 vz = (0.0 - kit->offset_z) * 5.0;
-        kit->velocity_x = SeekValF(kit->velocity_x, vx, 10.0f);
-        kit->velocity_z = SeekValF(kit->velocity_z, vz, 10.0f);
+        NUVEC target_velocity;
+        target_velocity.x = (0.0 - kit->offset_x) * 5.0;
+        target_velocity.z = (0.0 - kit->offset_z) * 5.0;
+        kit->velocity_x = SeekValF(kit->velocity_x, target_velocity.x, 10.0f);
+        kit->velocity_z = SeekValF(kit->velocity_z, target_velocity.z, 10.0f);
         const u16 old_rotation = kit->rotation;
         kit->offset_x += kit->velocity_x * FRAMETIME;
         kit->offset_z += kit->velocity_z * FRAMETIME;
