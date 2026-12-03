@@ -406,11 +406,6 @@ extern "C" {
     typedef NURND_VERTEX2D PORTAL_LINE_VERTEX;
     typedef struct PC_MATERIAL_VARIANT_RECORD PC_MATERIAL_VARIANT_RECORD;
 
-    /* NUSHADERMTLDESC.vertex_format as the structure the override list passes by value (NuMtlLookupVariantPC). */
-    typedef struct nuvertexdescriptor_s { // size 0x4
-        u32 flags;                        // 0x0
-    } NUVERTEXDESCRIPTOR;
-
     struct PC_MATERIAL_VARIANT_RECORD {       // size 0xc
         NUMTL *material;                      // 0x0
         NUMTL *original;                      // 0x4
@@ -16495,18 +16490,16 @@ extern "C" {
         return NULL;
     }
 
-    void NuMtlRegisterForOverride(NUMTL *original, u32 *descriptors, i32 count) {
+    void NuMtlRegisterForOverride(NUMTL *original, NUVERTEXDESCRIPTOR *descriptors, i32 count) {
         i32 i;
         for (i = 0; i < count; ++i, ++descriptors) {
-            NUVERTEXDESCRIPTOR descriptor;
-            descriptor.flags = *descriptors;
-            if (NuMtlLookupVariantPC(original, descriptor) == NULL) {
+            if (NuMtlLookupVariantPC(original, *descriptors) == NULL) {
                 PC_MATERIAL_VARIANT_RECORD *entry = ((PC_MATERIAL_VARIANT_RECORD *)(NuLstAlloc(g_overrideList)));
                 u32 retained_28;
                 u32 retained_2c;
                 entry->material = NuMtlCreatePoolPC(1, numtl_renderplane, 1);
                 entry->original = original;
-                entry->vertex_descriptor.flags = *descriptors;
+                entry->vertex_descriptor = *descriptors;
                 retained_2c = entry->material->retained_2c;
                 retained_28 = entry->material->retained_28;
                 *entry->material = *original;
@@ -16514,7 +16507,7 @@ extern "C" {
                 entry->material->retained_2c = retained_2c;
                 entry->material->retained_28 = retained_28;
                 entry->material->flags |= 1;
-                entry->material->shader.vertex_format = *descriptors;
+                entry->material->shader.vertex_descriptor = *descriptors;
                 entry->material->vertex_declaration = NuGetVertexDeclaration(entry->material->shader.vertex_format);
                 NuMtlUpdate(entry->material);
             }
@@ -16523,16 +16516,14 @@ extern "C" {
 
     NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original) {
         NULNKHDR *node;
-        NUVERTEXDESCRIPTOR descriptor;
         for (node = NuLstGetNext(g_overrideList, NULL); node != NULL; node = NuLstGetNext(g_overrideList, node)) {
             PC_MATERIAL_VARIANT_RECORD *entry = ((PC_MATERIAL_VARIANT_RECORD *)(node));
             if (entry->original == original && entry->material->shader.vertex_format == source->shader.vertex_format) {
                 return entry->material;
             }
         }
-        NuMtlRegisterForOverride(original, &source->shader.vertex_format, 1);
-        descriptor.flags = source->shader.vertex_format;
-        return NuMtlLookupVariantPC(original, descriptor);
+        NuMtlRegisterForOverride(original, &source->shader.vertex_descriptor, 1);
+        return NuMtlLookupVariantPC(original, source->shader.vertex_descriptor);
     }
 
     NUMTL *NuMtlFindVariant(NUMTL *original, u32 descriptor) {
