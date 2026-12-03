@@ -1622,10 +1622,9 @@ void BonusTime_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 curre
     if (current != 0) {
         if (stage->step > STATUS_STEP_START) {
             f32 alpha;
-            f32 time;
+            f32 time = 0.0f;
             if (stage->step_time < 0.5f) {
                 alpha = (f64)stage->step_time + (f64)stage->step_time;
-                time = 0.0f;
             } else {
                 alpha = 1.0f;
                 if (stage->step_time < 3.0f) {
