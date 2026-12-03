@@ -186,7 +186,11 @@ void NetStats::Draw(f32 x, f32 y, f32 width, f32 height, eInfo info) {
                 sample_y = y - height + (f32)history[sample].values[2] * packet_scale;
                 break;
         }
-        NetPrimSetColour(0x80008000);
+        if (NuPrimNeedsOverbrightening != 0) {
+            NuPrimStreamBufferPointer->vertex_ptr->colour = 0x80008000;
+        } else {
+            NuPrimStreamBufferPointer->vertex_ptr->colour = 0x80004000;
+        }
         NetPrimPosition(sample_x, sample_y, 0.0f);
         ++sample;
     }
@@ -207,7 +211,11 @@ void NetStats::Draw(f32 x, f32 y, f32 width, f32 height, eInfo info) {
                 sample_y = y - height + (f32)history[sample].values[3] * packet_scale;
                 break;
         }
-        NetPrimSetColour(0x80008080);
+        if (NuPrimNeedsOverbrightening != 0) {
+            NuPrimStreamBufferPointer->vertex_ptr->colour = 0x80808000;
+        } else {
+            NuPrimStreamBufferPointer->vertex_ptr->colour = 0x80404000;
+        }
         NetPrimPosition(sample_x, sample_y, 0.0f);
         ++sample;
     }
