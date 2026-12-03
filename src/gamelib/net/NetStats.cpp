@@ -8,13 +8,13 @@
 /* Network statistics overlays: NetSmallStats::Draw and NetStats::Draw. */
 
 static void NetPrimSetColour(i32 colour) {
+    i32 converted;
     if (NuPrimNeedsOverbrightening != 0) {
-        NuPrimStreamBufferPointer->vertex_ptr->colour =
-            ((colour >> 16) & 0xff) + ((colour & 0xff) << 16) + (colour & 0xff000000u) + (colour & 0xff00u);
+        converted = ((colour & 0xff) << 16) + ((colour >> 16) & 0xff) + (colour & 0xff00) + (colour & 0xff000000);
     } else {
-        NuPrimStreamBufferPointer->vertex_ptr->colour =
-            (((colour & 0xff) >> 1) << 16) + ((((colour >> 8) & 0xff) >> 1) << 8) + (((colour >> 16) & 0xff) >> 1) + (colour & 0xff000000);
+        converted = ((colour & 0xfe) << 15) + ((colour >> 1) & 0x7f00) + ((colour >> 17) & 0x7f) + (colour & 0xff000000);
     }
+    NuPrimStreamBufferPointer->vertex_ptr->colour = converted;
 }
 
 static void NetPrimPosition(f32 x, f32 y, f32 z) {
