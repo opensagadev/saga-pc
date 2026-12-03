@@ -1121,10 +1121,10 @@ void PodRaceA_Draw(WORLDINFO *world) {
 f32 mushroom0_along = 65.0f;
 f32 mushroom2_along = 85.0f;
 /* Mushroom collapse retry window. */
-f32 mushroom_time_available = 15.0f;
+static f32 mushroom_time_available = 15.0f;
 f32 mushroom_max_time_available = 15.0f;
-i32 mushroom_nattempts_per_increment = 0;
-i32 mushroom_collapse = 0;
+static i32 mushroom_nattempts_per_increment = 0;
+static i32 mushroom_collapse = 0;
 f32 mushroom_time_increment = 1.0f;
 
 i32 Action_MushroomCollapse(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, i32 count, i32 first_time,
@@ -2057,7 +2057,7 @@ void MaulA_Init(WORLDINFO *world) {
     NuSpecialFind(world->current_gscn, &LevHSpecial[6], "engine_1d", 1);
     NuSpecialFind(world->current_gscn, &LevHSpecial[7], "engine_2d", 1);
 }
-struct gameobject_s *Maul_obj = 0;
+static struct gameobject_s *Maul_obj = 0;
 
 void MaulA_Reset(WORLDINFO *world) {
     nuhspecial_s *slots = LevHSpecial;

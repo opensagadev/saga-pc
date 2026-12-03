@@ -138,7 +138,7 @@ extern "C" {
     u8 leftrepeatcount[2] = {0};
     u8 uprepeatcount[2] = {0};
     f32 leftrepeattime[2] = {0};
-    f32 newgamewait = 0.0f;
+    static f32 newgamewait = 0.0f;
     MISSION_MENU_PACKET MissionMenuPacket = {0};
     u8 downrepeatcount[2] = {0};
     f32 newgamealpha = 0.0f;
@@ -147,7 +147,7 @@ extern "C" {
     i32 PauseSaveAndExit = 0;
     u8 AlternateHudRgb[3] = {0, 0, 0};
     f32 MenuSaveSlotsStepY = 0;
-    i32 opts_sfx_i = 0;
+    static i32 opts_sfx_i = 0;
     i32 newgame_menudrawoff = 0;
     i32 newgamecam = 0;
     f32 newgamecamtime = 0;

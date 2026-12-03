@@ -192,7 +192,7 @@ class NetRotator2 : public NetPredictor {
                               i32 count);
 };
 
-i32 ForceDummySerialise = 0;
+static i32 ForceDummySerialise = 0;
 NetworkObjectManager *theNos = NULL;
 
 void ReplicatorData::SetMemory(u8 *memory, u32 size) {

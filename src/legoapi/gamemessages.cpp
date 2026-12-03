@@ -43,7 +43,7 @@ void ResetGameMessages(void) {
     }
 }
 
-i32 GameMessageIndex = 0;
+static i32 GameMessageIndex = 0;
 
 GAME_MESSAGE *AddGameMsg(ADD_GAME_MESSAGE *message) {
     GAME_MESSAGE *slot;

@@ -1225,9 +1225,9 @@ extern "C" {
     u16 Hub_PadAngle[2] = {0};
     i32 hub_bonusepisode = 0;
     i32 HubIconWibbleRate[4] = {0};
-    f32 selectmodeduration = 0;
+    static f32 selectmodeduration = 0;
     i32 bonusmodemode = 0;
-    f32 bonusmodeduration = 0;
+    static f32 bonusmodeduration = 0;
     u8 HubEpisodeBlue = 0;
     f32 HubHologramAlpha = 0.0f;
     f32 HubHologramTargetAlpha = 0.0f;
@@ -1238,7 +1238,7 @@ static f32 freeplayduration = 0;
 extern "C" {
     f32 HubEpisodeTime = 0.0f;
     i32 bonusmodearcade = 0;
-    f32 bonusmodetime = 0;
+    static f32 bonusmodetime = 0;
     i32 selectmodemode = 0;
     f32 HubMiniKitPanelTime = 0.0f;
     i32 hub_selectmode = 0;
@@ -2191,7 +2191,7 @@ extern "C" void Hub_ClearStats(void) {
 }
 
 extern "C" {
-    NUVEC PercentHint_TriggerPos = {-28.421f, 0.0f, -52.462f};
+    static NUVEC PercentHint_TriggerPos = {-28.421f, 0.0f, -52.462f};
     i32 HubCompletedAreas = 6;
     i32 HubAreasPerEpisode = 7;
 
@@ -3030,7 +3030,7 @@ extern "C" {
     i32 HubDoorNewLevel = 0;
     i32 freeplay_i[2] = {0};
     f32 HubStatsTime = 0.0f;
-    i32 fpcount = 0;
+    static i32 fpcount = 0;
     f32 selectmodetime = 0.0f;
     i32 HubDoorArea = 0;
     i32 hub_freeplaysource = 0;

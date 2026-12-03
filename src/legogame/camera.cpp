@@ -211,7 +211,7 @@ static void PlayerCamPos(GAMEOBJECT *object, NUVEC *position, NUVEC *reference) 
 
 f32 CamStopBlend = 1.0f;
 f32 CamTitlesSplineEnd = 0.95f;
-NUVEC GunshipAOffset = {12.0f, 22.5f, -12.0f};
+static NUVEC GunshipAOffset = {12.0f, 22.5f, -12.0f};
 f32 CamTitlesBonusTime = 51.0f;
 f32 CamShopBlendTime = 1.0f;
 f32 CamNewGameDuration = 10.0f;

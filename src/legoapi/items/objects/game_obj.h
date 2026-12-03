@@ -33,7 +33,6 @@ extern "C" {
     extern i32 objhitobj_noimpactsfx;
     extern i32 objhitobj_noattackerrumble;
     extern i32 objhitobj_throwkillpartsup;
-    extern u8 objhit_damage_joints[3];
     extern i32 CombatHitReactionInterval;
     extern f32 CombatReactionVerticalScale;
     extern f32 CombatReactionDuration;

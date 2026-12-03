@@ -238,7 +238,6 @@ extern "C" {
     struct eduiitem_s *eduiItemSelWithClipColourCreate(u32 data, void *colours, i32 selected, i32 group, void *callback, char *text);
     extern struct edcam_s *gp_cam;
     void edmainClose(void);
-    extern struct nucamera_s *edinternalcam;
     void eduiInit(void);
     void eduiInitMaterials(void);
     void cbGradChange(void);

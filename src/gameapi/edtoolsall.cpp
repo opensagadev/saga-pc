@@ -313,7 +313,7 @@ extern "C" {
     }
 
     NUCAMERA *EdMainCurrentCamera = 0;
-    NUCAMERA *edinternalcam = 0;
+    static NUCAMERA *edinternalcam = 0;
 
     void edmainExtCamera(NUCAMERA *camera) {
         EdMainCurrentCamera = camera != NULL ? camera : edinternalcam;
@@ -3473,7 +3473,7 @@ extern "C" {
         }
     }
 
-    u32 edui_cursor_colour = 0xff000000;
+    static u32 edui_cursor_colour = 0xff000000;
 
     void eduiSetCursorColour(u32 colour) {
         edui_cursor_colour = colour;

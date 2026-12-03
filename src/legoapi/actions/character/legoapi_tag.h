@@ -9,12 +9,10 @@
 extern "C" {
 #endif
     typedef void (*TAG_DRAW_ICON)(GAMEOBJECT *);
-    extern i32 Tag_Mode;
     extern TAG_DRAW_ICON Tag_DrawIconFn;
     extern f32 TakeOverATATJumpScale;
     extern f32 SpeederChaseATATExitSpeed;
     extern f32 SpeederChaseATATExitHeight;
-    extern NUVEC SpeederChaseATATExitLandPos;
     extern i16 id_TROOPERCANNON;
     extern i16 id_HEAVYREPEATINGCANNON;
     extern i16 id_BOMARRMONK;

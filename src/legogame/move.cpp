@@ -5498,7 +5498,7 @@ AREA_DATA *ANAKINSFLIGHT_ADATA = 0;
 f32 avg_currentspeed_mul = 0;
 f32 PlayerOpponent_Range2 = 0.0f;
 static f32 ForceBackRadius = 0;
-f32 ForceBackRadius2 = 0;
+static f32 ForceBackRadius2 = 0;
 i32 ComboOpponent_Behind = 0;
 f32 ComboOpponent_Range2 = 0;
 NUVEC PooPosition[2] = {0};
@@ -6487,12 +6487,12 @@ void CableCode(GAMEOBJECT *object, i32 special_pressed, f32 unused) {
 }
 
 static f32 JumpAnimHoldTime = 0.100000001f;
-AWKWARD_SHAPE_SPHERE AwkwardShapeSphere[14] = {{&id_RANCOR, 4, 0, 0.3f},    {&id_DEWBACK, 1, 1, 0.2f},   {&id_DEWBACK, 2, 0, 0.125f},
-                                               {&id_DEWBACK, 3, 0, 0.1f},   {&id_DEWBACK, 4, 0, 0.075f}, {&id_BIGGUN, 3, 0, 0.175f},
-                                               {&id_BIGGUN, 4, 0, 0.175f},  {&id_BIGGUN, 5, 0, 0.175f},  {&id_BANTHA, 1, 1, 0.25f},
-                                               {&id_ATAT, 7, 1, 1.2f},      {&id_CATAPULT, 1, 0, 0.25f}, {&id_FIRETRUCK, 1, 1, 0.3f},
-                                               {&id_FIRETRUCK, 2, 1, 0.3f}, {NULL, 0, 0, 0.0f}};
-u8 disorientAxis = 7;
+static AWKWARD_SHAPE_SPHERE AwkwardShapeSphere[14] = {{&id_RANCOR, 4, 0, 0.3f},    {&id_DEWBACK, 1, 1, 0.2f},   {&id_DEWBACK, 2, 0, 0.125f},
+                                                      {&id_DEWBACK, 3, 0, 0.1f},   {&id_DEWBACK, 4, 0, 0.075f}, {&id_BIGGUN, 3, 0, 0.175f},
+                                                      {&id_BIGGUN, 4, 0, 0.175f},  {&id_BIGGUN, 5, 0, 0.175f},  {&id_BANTHA, 1, 1, 0.25f},
+                                                      {&id_ATAT, 7, 1, 1.2f},      {&id_CATAPULT, 1, 0, 0.25f}, {&id_FIRETRUCK, 1, 1, 0.3f},
+                                                      {&id_FIRETRUCK, 2, 1, 0.3f}, {NULL, 0, 0, 0.0f}};
+static u8 disorientAxis = 7;
 
 static void JumpAnimCode(GAMEOBJECT *object) {
     i32 landing = (object->player.context_variant_flags >> 15) & 1;

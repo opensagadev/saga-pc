@@ -32,8 +32,6 @@ struct eduimenu_s;
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern i32 edgra_clumpthin;
-    extern i32 edgra_elementthin;
     i32 edgraLoadPage(char *path, void *scene, i32 terrain, VARIPTR *buffer, VARIPTR *end);
     void edgraStartPage(i8 page);
     void edgraStopPage(i8 page);
@@ -90,7 +88,6 @@ extern "C" {
     void cbPtlRepeatBoxMenu(struct eduimenu_s *arg0, struct eduiitem_s *arg1, u32 arg2);
     void cbPtlTorusMenu(struct eduimenu_s *arg0, struct eduiitem_s *arg1, u32 arg2);
     void cbSelEffectList(struct eduimenu_s *menu, struct eduiitem_s *item, u32 arg2);
-    extern i32 edptl_count;
     void edptlcbApplyBounceFactor(struct eduimenu_s *arg0, struct eduiitem_s *item, u32 arg2);
     void edptlcbApplyBounceOffset(struct eduimenu_s *arg0, struct eduiitem_s *item, u32 arg2);
     void edptlcbApplyStarPoints(struct eduimenu_s *arg0, struct eduiitem_s *item, u32 arg2);
@@ -126,7 +123,6 @@ extern "C" {
     void edgracbCancelClumpSizesMenu(struct eduimenu_s *arg0, struct eduimenu_s *arg1);
     void edgracbCancelChangeInstanceMenu(struct eduimenu_s *arg0, struct eduimenu_s *arg1);
     void cbCancelMessageMenu(struct eduimenu_s *arg0, struct eduimenu_s *arg1);
-    extern char *edpp_save_names[6];
     void edptlcbCutClipboard(struct eduimenu_s *arg0, struct eduiitem_s *arg1, u32 arg2);
     void edptlcbPasteClipboard(struct eduimenu_s *arg0, struct eduiitem_s *arg1, u32 arg2);
     void cbPtlCancelInstanceSettingsMenu(struct eduimenu_s *arg0, struct eduimenu_s *arg1);

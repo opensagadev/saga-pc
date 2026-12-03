@@ -53,8 +53,6 @@ extern "C" {
     extern struct eduimenu_s *edgra_globals_menu;
     extern struct edui_slider_s *fadeinitem;
     extern struct edui_slider_s *fadeoutitem;
-    extern struct edui_slider_s *globalfadeinitem;
-    extern struct edui_slider_s *globalfadeoutitem;
     extern i32 edgra_cam_ax;
     extern i32 edgra_cam_ay;
     extern i32 edgra_clump_size;

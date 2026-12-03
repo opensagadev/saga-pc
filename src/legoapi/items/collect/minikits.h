@@ -19,7 +19,6 @@ extern "C" {
     void MiniKit_GameMsg_End(GAME_MESSAGE *);
     void CharacterMiniKits_Dump(WORLDINFO *);
     extern MINIKIT **Char_MiniKit;
-    extern VARIPTR minikits_savecharacterbufferptr;
     extern const char GizmoConfigPathFormat[7];
     void ResetMinikitCounter(void);
     void CharMiniKit_Draw(i32, NUMTX *, i32, f32, f32);

@@ -14,7 +14,6 @@ extern "C" {
 #endif
     void AddGameMsgCount(NUVEC *position, i32 count, i32 total, u8 red, u8 green, u8 blue, f32 value);
     void AddFancyMessage(char *text, f32 x, f32 y, f32 scale, f32 duration, i32 message_id, i32 colour_type);
-    extern i32 GameMessageIndex;
     void ResetGameMessages(void);
     void AddFancyMessageRGB(char *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, i32 arg5, u8 arg6, u8 arg7, u8 arg8);
     void UpdateGameMessages(void);

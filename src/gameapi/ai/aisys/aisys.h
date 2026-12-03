@@ -200,7 +200,6 @@ extern "C" {
     extern NULISTHDR *aiscript_load_refs;
     extern NULISTHDR *aiscript_load_conditions;
     extern NULISTHDR *aiscript_load_actions;
-    extern i32 condition_has_no_goto;
     extern f32 AIPathConnectionMargin;
     extern f32 antinode_time;
     extern f32 antinode_reverse_time;

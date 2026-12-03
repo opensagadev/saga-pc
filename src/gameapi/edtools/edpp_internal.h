@@ -40,7 +40,6 @@ extern "C" {
     extern f32 edpp_copy_size;
     extern i32 edpp_dpad_mode;
     extern struct eduimenu_s *edptl_star_menu;
-    extern i32 edptl_superscale;
     extern i32 edptl_clipboard_entry;
 #ifdef __cplusplus
 }

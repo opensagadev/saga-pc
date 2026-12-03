@@ -5533,7 +5533,7 @@ extern "C" {
         return 1;
     }
 
-    NUMTX *NuRndr_DebrisRotMtxPtr = 0;
+    static NUMTX *NuRndr_DebrisRotMtxPtr = 0;
 }
 
 void NuRndrSetParticleRotation(NUMTX *rotation) {
@@ -5626,7 +5626,7 @@ extern "C" {
         position->z = NuRndrDebBase.z + repeat.z * NuRndrDebRange.z;
     }
 
-    NUMTX NuRndr_DebrisMtx = {0};
+    static NUMTX NuRndr_DebrisMtx = {0};
     __declspec(align(16)) NUVEC4 NuRndr_DebrisPlane = {0};
 
     /* Places the 32 particles of a launch set at time and blends their shape keys; the PC build no longer draws the
@@ -7096,7 +7096,7 @@ extern "C" {
         NuDisplayListBeginFrame();
     }
 
-    PC_DISPLAY_ITEM_HANDLER *CurrentItemTable = PCDisplayItemHandlerPrefix;
+    static PC_DISPLAY_ITEM_HANDLER *CurrentItemTable = PCDisplayItemHandlerPrefix;
 
     void NuDisplayListDrawItems(NUDISPLAYLISTITEM *items) {
         NuDisplayListExecute(items, CurrentItemTable);

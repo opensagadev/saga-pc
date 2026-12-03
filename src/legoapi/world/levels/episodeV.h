@@ -99,23 +99,14 @@ extern "C" {
 #endif
     extern i16 gunship_bolts[2];
     void InitTrooperCannons(struct WORLDINFO_s *arg0);
-    extern f32 spotLightA_yrot[2];
-    extern f32 spotLightA_zrot[2];
-    extern f32 spotLightB_yrot[2];
-    extern f32 spotLightB_zrot[2];
     extern HOTHBATTLE_MELEE_s melee;
-    extern u8 drawLights;
     extern struct GIZBOMBGEN_s *HothBattleC_BombGenerator;
     void HothBattleE_UpdateWave(void);
     void AsteroidChaseD_SetTurretTarget(i32 index, struct nuvec_s *position);
     extern struct GIZTURRET_s *StarDestroyerTurrets[16];
     extern nuhspecial_s escape[8];
-    extern f32 melee_waveDelay;
-    extern i8 melee_wavePhase;
-    extern u8 turretAliveCount;
     void ResetTrooperCannons(struct WORLDINFO_s *arg0, i32 arg1);
     void UpdateTrooperCannons(struct WORLDINFO_s *arg0);
-    extern struct gameobject_s *Vader_obj;
 #ifdef __cplusplus
 }
 #endif

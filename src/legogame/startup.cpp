@@ -164,8 +164,8 @@ extern "C" {
             }
         }
 
-        i32 legal_tid = 0;
-        i32 loadlegal_done = 0;
+        static i32 legal_tid = 0;
+        static i32 loadlegal_done = 0;
 
         void LoadPermLoadLegalTexture(void) {
             VARIPTR texture_base;
@@ -217,7 +217,7 @@ extern "C" {
             return 1;
         }
 
-        NUMTL *legal_mtl = 0;
+        static NUMTL *legal_mtl = 0;
 
         void LoadPermDestroyLegalMtl(void) {
             if (legal_mtl != NULL) {

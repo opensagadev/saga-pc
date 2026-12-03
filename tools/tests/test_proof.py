@@ -24,6 +24,12 @@ class VerdictTests(unittest.TestCase):
             lost, _ = proof.verdict(before, report([("0x1", "Fragile")]))
         self.assertEqual(lost, 1)
 
+    def test_fragile_cplusplus_functions_match_by_plain_name(self):
+        before = report([("0x1", "?Fragile@@YAXH@Z")])
+        with mock.patch.object(proof, "fragile_names", return_value={"Fragile"}):
+            lost, _ = proof.verdict(before, report([]))
+        self.assertEqual(lost, 0)
+
 
 class ProvenStateTests(unittest.TestCase):
     def test_a_report_proven_in_another_worktree_supplies_its_objects(self):

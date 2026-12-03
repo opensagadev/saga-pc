@@ -21,7 +21,6 @@ extern "C" {
     extern const char *TagAsciiDown;
     extern const char *InitAsciiUp;
     extern const char *InitAsciiLeft;
-    extern i32 CustomiseMode[2];
     extern char CustomiseLetter[39];
     void Customiser_Update(struct customiser_config_s *, struct WORLDINFO_s *);
     i32 Customiser_MenuAvailable(struct customiser_config_s *);

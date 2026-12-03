@@ -795,7 +795,7 @@ extern "C" void GizActions_EnableSock(GIZFLOW *unused0, FLOWBOX *unused1, char *
     }
 }
 
-GIZACTIONDEF game_gizactiondefs[24] = {
+static GIZACTIONDEF game_gizactiondefs[24] = {
     {"SetVisibility", GizActions_SetVisibility},
     {"SetGizmoVisibility", GizActions_SetGizmoVisibility},
     {"SetPickupVisibility", GizActions_SetPickupVisibility},

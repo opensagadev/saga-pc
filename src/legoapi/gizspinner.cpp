@@ -75,8 +75,8 @@ static i32 SpinnerFindSpecial(WORLDINFO *world, nuhspecial_s *special, char *nam
 }
 
 extern "C" {
-    nuhspecial_s thingsSceneArm = {0};
-    nuhspecial_s thingsSceneBase = {0};
+    static nuhspecial_s thingsSceneArm = {0};
+    static nuhspecial_s thingsSceneBase = {0};
     static ADDGIZMOTYPE GizmoRegistrySpinnerAddType = {0};
 }
 

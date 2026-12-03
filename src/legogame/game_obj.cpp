@@ -1293,7 +1293,7 @@ i32 CombatHitReactionInterval = 3;
 f32 CombatReactionDuration = 3.0f;
 f32 KillPartsTieTrailScale = 0.1f;
 NUVEC KillPartsTieSpinTranslation = {0.0f, 0.0f, -0.05f};
-u8 objhit_damage_joints[3] = {6, 8, 7};
+static u8 objhit_damage_joints[3] = {6, 8, 7};
 f32 AIFireIntervalMul = 1.0f;
 
 void TieSpinZPart_Move(PART *part, f32 time) {

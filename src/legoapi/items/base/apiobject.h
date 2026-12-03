@@ -133,8 +133,6 @@ extern "C" {
     void APIObjectDestroyAll(APIOBJECTSYS *system);
     extern void (*APIObjPlaySfxByIdFn)(i32, NUVEC *);
     extern const char WorldGrassFormat[7];
-    extern void *RedirectAnimList;
-    extern char RedirectAnimDir[64];
     void PCCharacterSystemExistingNoOp();
     void SetAPIObjPlaySfxByIdFn(void (*)(i32, NUVEC *));
     void APIDumpCharacterModels(i32 mode);

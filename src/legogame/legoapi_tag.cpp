@@ -43,7 +43,7 @@
 
 /* Defined in render.c; an empty body in this unit would let the call be dropped. */
 
-i32 Tag_Mode = 2;
+static i32 Tag_Mode = 2;
 
 void Tag_SetMode(i32 mode) {
     Tag_Mode = mode;
@@ -608,7 +608,7 @@ draw_icon:
 
 f32 SpeederChaseATATExitSpeed = 4.0f;
 f32 SpeederChaseATATExitHeight = 2.5f;
-NUVEC SpeederChaseATATExitLandPos = {-159.0f, 6.87f, -17.6f};
+static NUVEC SpeederChaseATATExitLandPos = {-159.0f, 6.87f, -17.6f};
 
 void ReleaseTakeOver(GAMEOBJECT *target, i32 unused) {
     GAMEOBJECT *rider;

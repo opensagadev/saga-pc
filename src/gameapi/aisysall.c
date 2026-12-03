@@ -222,7 +222,7 @@ extern i32 AIPathConnectionTypeCount;
 
 extern AI_PATH_CONNECTION_TYPE AIPathConnectionTypes[32];
 
-i16 disable_cylinder_check = 0;
+static i16 disable_cylinder_check = 0;
 i32 AIPathConnectionTypeCount = 0;
 AI_PATH_CONNECTION_TYPE AIPathConnectionTypes[32] = {0};
 f32 AiEditorUpperHeightOverride = 0;
@@ -342,8 +342,8 @@ AIACTIONDEF *game_aiactiondefs = 0;
 NULISTHDR *aiscript_load_refs = 0;
 NULISTHDR *aiscript_load_conditions = 0;
 NULISTHDR *aiscript_load_actions = 0;
-i32 condition_has_no_goto = 0;
-AICONDITIONDEF *game_aiconditiondefs = 0;
+static i32 condition_has_no_goto = 0;
+static AICONDITIONDEF *game_aiconditiondefs = 0;
 
 extern AICONDITIONDEF api_aiconditiondefs[];
 

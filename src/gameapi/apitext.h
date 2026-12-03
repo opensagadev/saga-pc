@@ -12,13 +12,10 @@ struct vufnt_s;
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern f32 QFONTSCALEY;
     extern u8 text_preset_r[10];
     extern u8 text_preset_g[10];
     extern u8 text_preset_b[10];
-    extern u32 current_rgba;
     extern i32 apitext_half_rgb;
-    extern i32 followon_line;
     extern i32 TextPrintMode;
     extern i32 create_qfont2dlower;
     extern i32 create_qfont2dz;
@@ -57,8 +54,6 @@ extern "C" {
     extern i32 smarttext_fwn;
     extern struct vufnt_s *SmartTextFont;
     extern struct vufnt_s *QFont3DZ;
-    extern f32 QFONTSCALEX;
-    extern f32 STCOORDSCALE;
     extern const char Text_WibbleCodeword[7];
 #ifdef __cplusplus
 }

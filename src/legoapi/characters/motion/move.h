@@ -76,7 +76,6 @@ extern "C" {
     extern f32 VehicleGunshipHoverBase;
     extern f32 VehicleGunshipHoverOther;
     extern f32 VehicleGunshipHoverSeparation;
-    extern u8 disorientAxis;
     extern u8 TractorBeamEnabled;
     extern i32 VehicleGunshipAngleADefault;
     extern i32 VehicleGunshipAngleAPlayer1;
@@ -109,7 +108,6 @@ extern "C" {
     extern f32 ComboOpponent_Range2;
     extern NUVEC PooPosition[2];
 
-    extern AWKWARD_SHAPE_SPHERE AwkwardShapeSphere[14];
     void ResetForceGlow(struct PLAYERPACKET *packet);
     i32 Dodge_UpdateHint(HINT *);
     extern i16 id_SNAKE;
@@ -155,7 +153,6 @@ extern "C" {
     extern i32 getvehiclehoverheight_hothbattlehack;
     extern const f64 VehicleHoverHeightSeparationScale;
     void ResetForceBack(void);
-    extern f32 ForceBackRadius2;
 
     void AveragePlayerCurrentSpeedMul(void);
 

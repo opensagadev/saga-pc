@@ -38,7 +38,6 @@ extern "C" {
     extern struct eduimenu_s *edpart_partindex_menu;
     extern struct eduimenu_s *edpart_grav_menu;
     extern struct eduimenu_s *edpart_instorient_menu;
-    extern i32 edpart_superscale;
     extern struct eduimenu_s *edpart_thingsinstance_menu;
     extern i32 edpart_which_scene;
     void edpartCancelChangeGenRateMenu(struct eduimenu_s *arg0, struct eduimenu_s *arg1);

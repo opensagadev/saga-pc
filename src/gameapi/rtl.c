@@ -34,9 +34,9 @@ void RtlNuError(void) {
 
 NUVEC LightingUnitDirection = {1.0f, 0.0f, 0.0f};
 NUVEC RtlUnitDirectionYPc = {0.0f, 1.0f, 0.0f};
-i32 rtl_dynamic_lights_enabled = 1;
+static i32 rtl_dynamic_lights_enabled = 1;
 static i32 curr_version = 5;
-f32 rtl_shadow_blend_rate = 2.0f;
+static f32 rtl_shadow_blend_rate = 2.0f;
 static NUVEC rtl_shadow_flicker = {0.1f, 0.1f, 0.1f};
 static u16 rtl_uid = 1;
 static i32 rtl_dynamic_cnt = 0;
@@ -1393,7 +1393,7 @@ void rtlSetSpecularLight(RTL_DATA *data) {
 
 f32 edrtl_text_scale = 1.0f;
 f32 RtlModifierIndexZero = 1.0f;
-i32 rtl_debug = 0;
+static i32 rtl_debug = 0;
 RTL_SET *curr_set = NULL;
 
 RTL_SET *rtlGetCurrentSet(void) {
@@ -1403,7 +1403,7 @@ RTL_SET *rtlGetCurrentSet(void) {
 RTL_LIGHT *curr_rtl = NULL;
 RTL_LIGHT *base_rtl = NULL;
 RTL_LIGHT *rtl_locked = NULL;
-NUMTL *mtls[3] = {0};
+static NUMTL *mtls[3] = {0};
 i32 modifier_cnt = 1;
 static char *default_modifier_names[1] = {"default"};
 f32 *modifiers = &RtlModifierIndexZero;
@@ -1415,16 +1415,16 @@ void rtlSetModifiers(f32 *values, char **names, i32 count) {
     modifier_cnt = count > 32 ? 32 : count;
 }
 
-f32 lockflash = 0.0f;
-f32 lockflash_rate = 0.7f;
+static f32 lockflash = 0.0f;
+static f32 lockflash_rate = 0.7f;
 static i32 maxundo = 0;
 static i32 rtl_undo_cnt = 0;
 static i32 rtl_undo_maxcnt = 0;
-i32 ctl_ix = 1;
+static i32 ctl_ix = 1;
 static i32 helpmode = 0;
-i32 help_line = 190;
-char *userid_names[16] = {"NO ID", "ID 1", "ID 2",  "ID 3",  "ID 4",  "ID 5",  "ID 6",  "ID 7",
-                          "ID 8",  "ID 9", "ID 10", "ID 11", "ID 12", "ID 13", "ID 14", "ID 15"};
+static i32 help_line = 190;
+static char *userid_names[16] = {"NO ID", "ID 1", "ID 2",  "ID 3",  "ID 4",  "ID 5",  "ID 6",  "ID 7",
+                                 "ID 8",  "ID 9", "ID 10", "ID 11", "ID 12", "ID 13", "ID 14", "ID 15"};
 f32 rtltimer1adv = 2500.0f;
 
 void rtlSetUserIdName(i32 index, char *name) {
@@ -2319,9 +2319,9 @@ void SelectPrevRTL(void) {
 
 extern RTL_FOG_MIGRATION *curr_fog;
 /* Fog editor mode and cursor size; the mode has its own section to keep the data layout. */
-i32 fogmode = 0;
+static i32 fogmode = 0;
 i32 rtl_error = 0;
-f32 cursor_size = 1.0f;
+static f32 cursor_size = 1.0f;
 
 // forceinline: the original inlines this into edrtlDrawLightEx, which VC8's own heuristics do not.
 static __forceinline void edrtlRndrLine3d(NUMTX *matrix, NURND_VERTEX3D *vertices) {
@@ -2372,7 +2372,7 @@ void edrtlDrawCursor(void) {
     edrtlRndrLine3d(NULL, line);
 }
 
-i32 numsegs = 16;
+static i32 numsegs = 16;
 
 extern i32 rtl_zoff;
 
@@ -2522,8 +2522,8 @@ void edrtlDrawBurnInfo(void) {
 /* Editor state, each cell in its own section to keep the data layout. */
 i32 rtled_menu_active = 0;
 i32 delete_menu_active = 0;
-i32 rtl_zoff = 0;
-i32 hide_types[8] = {0};
+static i32 rtl_zoff = 0;
+static i32 hide_types[8] = {0};
 RTL_LIGHT clipboard_light = {0};
 RTL_FOG_MIGRATION *curr_fog = NULL;
 RTL_FOG_MIGRATION clipboard_fog = {0};
@@ -2610,8 +2610,8 @@ static NUVEC *curpos_undo = NULL;
 static RTL_LIGHT **curr_rtl_undo = NULL;
 static RTL_LIGHT **rtl_locked_undo = NULL;
 static RTL_LIGHT **base_rtl_undo = NULL;
-eduiitem_s *undo_item = NULL;
-eduiitem_s *redo_item = NULL;
+static eduiitem_s *undo_item = NULL;
+static eduiitem_s *redo_item = NULL;
 
 void edrtlSaveUndo(void) {
     if (maxundo != 0 && curr_set != NULL) {
@@ -2686,7 +2686,7 @@ void cbPasteLight(eduimenu_s *menu, eduiitem_s *item, u32 buttons) {
     }
 }
 
-RTL_LIGHT menu_undo = {0};
+static RTL_LIGHT menu_undo = {0};
 
 void cbDeleteYes(eduimenu_s *menu, eduiitem_s *item, u32 flags) {
     if (curr_rtl != NULL) {
@@ -3642,7 +3642,7 @@ static i32 rtlCmp(RTL_LIGHT *first, RTL_LIGHT *second) {
     return different;
 }
 
-char *rtl_ext = ".rtl";
+static char *rtl_ext = ".rtl";
 
 void edrtlUndo(void) {
     if (maxundo != 0 && curr_set != NULL && rtl_undo_cnt != 0) {
@@ -3759,16 +3759,16 @@ void cbRedoLight(eduimenu_s *menu, eduiitem_s *item, u32 buttons) {
 }
 
 /* RTL editor state, each cell in its own section to keep the data layout. */
-i32 menu_cancelled = 0;
+static i32 menu_cancelled = 0;
 static i32 ed_just_entered = 0;
-i32 peax = 0;
-i32 peay = 0;
-f32 scale_rate = 0.1f;
-f32 camscale_factor = 0.1f;
+static i32 peax = 0;
+static i32 peay = 0;
+static f32 scale_rate = 0.1f;
+static f32 camscale_factor = 0.1f;
 f32 min_r = 1.0f;
 f32 def_fr = 2.0f;
 static i32 edrtl_mode = 0;
-u32 ctl[2][8] = {
+static u32 ctl[2][8] = {
     {0x80, 0x10, 0x40, 0x1000, 0x100, 0x20, 0x8000, 0x2000},
     {0x40, 0x10, 0x20, 0x1000, 0x80, 0x100, 0x4, 0x8},
 };
@@ -4008,7 +4008,7 @@ f32 rtl_frametime = 0;
 i32 rtltimer1 = 0;
 RTL_INDEX *dbg_rtlindex = 0;
 // NOLINTNEXTLINE(readability-identifier-naming) -- original public state name.
-i32 rtl_near_clip_at_cursor = 0;
+static i32 rtl_near_clip_at_cursor = 0;
 // NOLINTNEXTLINE(readability-identifier-naming) -- original public state name.
 i32 RTL_EditorActive = 0;
 

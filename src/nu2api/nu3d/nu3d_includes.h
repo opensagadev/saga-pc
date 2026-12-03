@@ -264,13 +264,9 @@ extern "C" {
         i32 visible;             // 0x28
     } TimeBarSet;
 
-    extern i32 NuTimeBar_PeakReset;
-    extern i32 NuTimeBar_EngineEnabled;
-    extern i32 NuTimeBar_GpuFrameOutEnabled;
     extern const f64 NuTimeBarScanlineMicroseconds;
     extern const f64 NuTimeBarScanlinesPerFrame;
     extern u32 NuTimeBar_EngineColours[7];
-    extern u32 NuTimeBar_DefaultColours[16];
     extern const f32 NuTimeBarQFontSize;
     extern const f32 NuTimeBarQFontScale;
     extern const f64 NuTimeBarSlotWidth;
@@ -336,7 +332,6 @@ extern "C" {
     extern i32 NuTextureLoadCountPC;
     extern i32 *NuTextureLoadOrderPC;
     extern i32 nuspecial_draw_state;
-    extern u8 fstackmem[NU_PORTAL_STACK_SIZE];
     extern NUPORTAL_FRUSTUM **NuPortalFrusta;
     extern i32 *NuPortalFrustumCount;
     extern NUVEC NuPortalBoundsOne;
@@ -358,7 +353,6 @@ extern "C" {
     extern f32 NuCameraProjectionFarClipBias;
     extern const u8 CurveGroupMasks[4];
     extern const u8 KeyStructSizes[16];
-    extern i32 cubeEdgeIndices[12][2];
     extern i32 cubeEdgeTopologies[12][2];
     void NuRndrSphere(NUVEC *centre, f32 radius, i32 colour, f32 vertical_scale);
     void NuRndrSphereEx(NUVEC *centre, f32 radius, i32 colour, f32 vertical_scale, i32 angle_step);
@@ -384,7 +378,6 @@ extern "C" {
     extern i32 VisibilityCurrentViewBox;
     extern NUPLANE VisibilityDepthPlane;
     extern NUPLANE VisibilityAbsoluteDepthPlane;
-    extern u8 cacheValues[256];
     extern u8 OcclusionBitArray[0x320];
 #define VISIBILITY_ALTERNATE_WIDTH zxs
 #define VISIBILITY_OCCLUSION_OUTPUT OcclusionBitArray
@@ -541,7 +534,6 @@ extern "C" {
     extern f32 aiEditor_LocatorWidth;
     void NuLightSpeedBlur(i32 reuse_camera, f32 scale);
     void NuSpeedBlurSetMotionFactors(f32 pan, f32 pull, f32 clamp);
-    extern i32 kPRIM_COORD_LOOKUP[3];
 #ifdef __cplusplus
     void NuRndrEndFrameAction(void);
 #ifdef __cplusplus
@@ -628,10 +620,7 @@ extern "C" {
     extern VARIPTR PCDisplayMaterialStreamStart;
     extern VARIPTR PCDisplayMaterialStreamEnd;
     NUTEXDIM *NuTextureGetDimensions(i32);
-    extern NULSTHDR *g_overrideList;
     extern VARIPTR fstack;
-    extern VARIPTR fstack_top;
-    extern VARIPTR fstack_limit;
     void NuDisplayListCreateDynMtlList_candidate(VARIPTR *, VARIPTR);
 
     void NuRndrArenaInit(VARIPTR *, VARIPTR);
@@ -1131,9 +1120,6 @@ extern "C" {
     } NU_POST_SPEED_VIEW;
 
     extern NU_POST_MAIN_VIEW *mainFilter;
-    extern NU_POST_MOTION_VIEW *motionFilter;
-    extern NU_POST_ACCUM_VIEW *motionAccumFilter;
-    extern NU_POST_SPEED_VIEW *speedBlurFilter;
 
     void NuRndrRect2di(i32 x, i32 y, i32 width, i32 height, i32 colour, NUMTL *material);
     void NuRndrLine2di(i32 x0, i32 y0, i32 x1, i32 y1, i32 colour, NUMTL *material);
@@ -1465,7 +1451,6 @@ extern "C" {
     void NuRndrGradRect2di(i32 x, i32 y, i32 width, i32 height, u32 *colours, NUMTL *material);
     void NuRndrLineStrip2di(i32 *positions, f32 *uvs, i32 count, i32 colour, NUMTL *material);
     void NuRndrTriStrip2di(i32 *positions, f32 *uvs, i32 count, i32 colour, NUMTL *material);
-    extern NUMTL *NuTimeBar_FrameOutMtl;
     extern NUVEC4 PostShadowWhite;
     extern PC_FRAMEBUFFER *PostBlurFramebuffer;
     extern PC_FRAMEBUFFER *PostCopyFramebuffer;
@@ -1484,7 +1469,6 @@ extern "C" {
     extern i32 dat_0080b6e4;
     extern i32 NuDebugDisabled;
     extern i32 motionBlurAccumActiveThisFrame;
-    extern i32 mtl_animation_mask;
     extern i32 nuqfnt_initialised;
     extern u8 PostBloomAttachPending;
     extern u8 dat_009737ff;

@@ -20,7 +20,6 @@ extern "C" {
     void ZipUps_Reset(WORLDINFO *world, void *unused, struct zipup_progress_s *progress);
     void ZipUps_Update(WORLDINFO *world, void *unused, f32 delta_time);
     void ZipUps_DrawLines(void);
-    extern NUVEC ZipUpHookOffset;
     extern i32 CanDrawZipUpSwirls;
     extern f32 ZipUpMarkerOffsetY;
     extern f32 ZipUpMarkerOffsetZ;

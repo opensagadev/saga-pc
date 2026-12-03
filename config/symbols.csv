@@ -43437,7 +43437,7 @@ address,symbol,size,ctype
 0x28fec2c,_RefpackHashTable,4,
 0x28fec30,?theNuNetEmu@@3UNuNetEmu@@A,7204,NuNetEmu
 0x2900858,?mCrc32Table@NetChangedReplicator@@2PAFA,512,i16[256]
-0x2900a58,?ForceDummySerialise@@3HA,4,i32
+0x2900a58,_ForceDummySerialise,4,i32
 0x2900a5c,?mTableInited@NetChangedReplicator@@2FA,2,i16
 0x2900a60,?theNos@@3PAVNetworkObjectManager@@A,4,
 0x2900a64,_frameStartTimeMS,4,u32

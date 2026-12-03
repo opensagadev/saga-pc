@@ -22,7 +22,6 @@ extern "C" {
     i32 GizObstacles_Load(void *, void *);
     void GizObstacles_PostLoad(void *, void *);
     void GizObstacles_Reset(void *, void *, void *);
-    extern i32 ngizobstacletriggers;
 
     void GizObstacles_AddLevelSfx(void *, void *, i32 *, i32 *, i32);
     void GizmoObstacle_Activate(GIZMO *, i32);

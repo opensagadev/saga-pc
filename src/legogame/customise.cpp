@@ -329,7 +329,7 @@ i32 PermanentCustomPieceAvailable(CUSTOM_PIECE_CONFIG *piece) {
 f32 BlipD[2] = {0};
 static CUSTOM_PIECE_ANIM CustomiseArmsAnim[2] = {0};
 static CUSTOM_PIECE_ANIM CustomiseLegsAnim[2] = {0};
-i32 CustomiseMode[2] = {0};
+static i32 CustomiseMode[2] = {0};
 static CUSTOM_PIECE_ANIM CustomiseHeadAnim[2] = {0};
 static u16 CustomiseTiltX[2] = {0};
 static u16 CustomiseBob[2] = {0};

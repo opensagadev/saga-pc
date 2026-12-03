@@ -17,6 +17,6 @@ void bgProcDataOversize(i32 size) {
 void FileDirectoryError(i32 error) {
 }
 
-GAMECAMERA GameCamera = {0};
+static GAMECAMERA GameCamera = {0};
 GAMECAMERA *GameCam = &GameCamera;
 i32 part_debris_count = 0;

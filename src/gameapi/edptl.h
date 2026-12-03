@@ -83,7 +83,6 @@ extern "C" {
     extern i32 debris_update_this_stack;
     extern i32 DebrisDmaCleanupDelay;
     extern i32 DebrisDmaCleanupIndex;
-    extern i32 edgra_superscale;
     void edbriMakePath(char *path);
 #ifdef __cplusplus
 }

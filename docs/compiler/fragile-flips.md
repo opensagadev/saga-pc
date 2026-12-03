@@ -124,3 +124,4 @@ during the cleanup; each flip is logged here and they get one tuning pass once t
 | PR #9 merged with restored translation units (5b0d0aca); private typed DebrisGlassCopyMaterial removes its unused public declaration; only the independent UpdateStatusScreen/LEVEL_STATUS constant loads exchange order | FixUpLevels | legogame/levels.cpp | exact | 99.99197 % |
 | PR #9 merged with main df23fc373; episodeIV.cpp unchanged from both parents | BlockadeRunnerDEjectCreature | legogame/episodeIV.cpp | exact | 90.96491 % |
 | PR #9 merged with main eae463551; no function-source tuning | BlockadeRunnerDEjectCreature | legogame/episodeIV.cpp | 90.96491 % | exact |
+| globals made static as in the Android source (about 220, removed header declarations) | BoulderSpawn | legogame/episodeIII.cpp | exact | 83.28 % |

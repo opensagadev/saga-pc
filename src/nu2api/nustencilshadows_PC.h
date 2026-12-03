@@ -226,7 +226,6 @@ extern "C" {
     typedef void (*PC_DISPLAY_ITEM_HANDLER)(void *);
 
     extern PC_DISPLAY_ITEM_HANDLER PCDisplayItemHandlerPrefix[49];
-    extern PC_DISPLAY_ITEM_HANDLER *CurrentItemTable;
     extern PC_DISPLAY_ITEM_HANDLER PCDisplayShadowItemHandlers[49];
 #ifdef __cplusplus
 }
@@ -434,9 +433,7 @@ extern "C" {
     extern NU_CAMERA_STACK_ENTRY NuCameraStack[64];
     extern NU_CAMERA_STACK_ENTRY *NuCameraStackTop;
     void PCEnqueueHierarchyShadowGroup(NUMTX *, void *, i32, void *, i32, void *, i32);
-    extern NUMTX NuRndr_DebrisMtx;
     extern NUVEC4 NuRndr_DebrisPlane;
-    extern NUMTX *NuRndr_DebrisRotMtxPtr;
     extern NUMTX NuCameraScalingTemplate;
     extern NUVEC4 PcGeometryDistanceOrigin;
     void PcUpdateGeometryCameraOrigin(NUMTX *, NUMTX *);

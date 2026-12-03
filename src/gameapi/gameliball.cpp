@@ -1118,8 +1118,8 @@ extern "C" {
         SfxAudioVersion = NuFParGetFloat(parser);
     }
 
-    i32 NumSfx = 0;
-    i32 NumSfxNames = 0;
+    static i32 NumSfx = 0;
+    static i32 NumSfxNames = 0;
     SFX_FILE_INFO *SfxFileInfo = 0;
     char SfxFilenameSlots[1601][64] = {0};
     i32 SfxRefCounts[1601] = {0};
@@ -1482,7 +1482,7 @@ extern "C" {
         }
     }
 
-    f32 CutVolume = 0.8f;
+    static f32 CutVolume = 0.8f;
 
     void SetCutVolume(f32 volume) {
         CutVolume = volume;
@@ -5551,7 +5551,7 @@ extern "C" {
         NuPs2VideoScreenDump(filename, 1, 1.0f, 1.0f, face, 0, 0);
     }
 
-    i32 edbits_cubecount = 0;
+    static i32 edbits_cubecount = 0;
 
     i32 edbitsStartCubemapDump(void) {
         if (edbits_cubecount != 0) {
@@ -6808,7 +6808,7 @@ extern "C" {
         }
     }
 
-    i32 edgra_superscale = 1;
+    static i32 edgra_superscale = 1;
 
     static void edgracbChangeSScale(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
         edgra_superscale = (i32)((edui_slider_s *)item)->value;
@@ -6836,7 +6836,7 @@ extern "C" {
         slider->value = value;
         slider->normalized_value = (value - slider->minimum) / slider->range;
     }
-    struct edui_slider_s *globalfadeoutitem = 0;
+    static struct edui_slider_s *globalfadeoutitem = 0;
 
     void edgracbSetGlobalFadeIn(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
         edgra_global_fadein = ((edui_slider_s *)(item))->value;
@@ -6846,7 +6846,7 @@ extern "C" {
             edgraSliderSetValue(slider, ((edui_slider_s *)(item))->value);
         }
     }
-    struct edui_slider_s *globalfadeinitem = 0;
+    static struct edui_slider_s *globalfadeinitem = 0;
 
     void edgracbSetGlobalFadeOut(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
         edgra_global_fadeout = ((edui_slider_s *)(item))->value;
@@ -7035,8 +7035,8 @@ extern "C" {
         }
     }
 
-    VARIPTR *gra_ptr = 0;
-    VARIPTR *gra_end = 0;
+    static VARIPTR *gra_ptr = 0;
+    static VARIPTR *gra_end = 0;
 
     void edgraSetMemoryBuffer(VARIPTR *start, VARIPTR *end) {
         gra_ptr = start;
@@ -7086,8 +7086,8 @@ extern "C" {
         edgra_instance_type = -1;
     }
 
-    i32 edgra_clumpthin = 1;
-    i32 edgra_elementthin = 1;
+    static i32 edgra_clumpthin = 1;
+    static i32 edgra_elementthin = 1;
 
     void edgraSetThinning(i32 clumps, i32 elements) {
         edgra_clumpthin = clumps;
@@ -7104,7 +7104,7 @@ extern "C" {
         edmainSetLocVec(position);
     }
 
-    char *edpp_save_names[6] = {0};
+    static char *edpp_save_names[6] = {0};
 
     void edppSetSaveName(u32 page, char *name) {
         if (page <= 5) {
@@ -7798,8 +7798,8 @@ extern "C" {
             eduiMenuRender(edpp_active_menu);
         }
     }
-    struct eduiitem_s *grad_item = 0;
-    struct eduiitem_s *grad_alpha_item = 0;
+    static struct eduiitem_s *grad_item = 0;
+    static struct eduiitem_s *grad_alpha_item = 0;
 
     void cbPtlApplyGrad(eduimenu_s *unused0, eduiitem_s *unused1, u32 unused2) {
         EDUI_GRADIENT_STAGE stages[8];
@@ -8277,8 +8277,8 @@ extern "C" {
         }
         GenericDebinfoDmaTypeUpdate(effect);
     }
-    struct eduiitem_s *grad_size_w_item = 0;
-    struct eduiitem_s *grad_size_h_item = 0;
+    static struct eduiitem_s *grad_size_w_item = 0;
+    static struct eduiitem_s *grad_size_h_item = 0;
 
     static void cbPtlCopySize(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
         DEBRIS_INFO *effect;
@@ -8328,8 +8328,8 @@ extern "C" {
         }
         GenericDebinfoDmaTypeUpdate(effect);
     }
-    struct edui_slider_s *grad_size_min_item = 0;
-    struct edui_slider_s *grad_size_max_item = 0;
+    static struct edui_slider_s *grad_size_min_item = 0;
+    static struct edui_slider_s *grad_size_max_item = 0;
 
     static void cbPtlApplySize(eduimenu_s *unused0, eduiitem_s *unused1, u32 unused2) {
         EDUI_GRADIENT_STAGE stages[8];
@@ -8373,9 +8373,9 @@ extern "C" {
             }
         }
     }
-    struct eduiitem_s *grad_rot_item = 0;
-    struct edui_slider_s *grad_rot_min_item = 0;
-    struct edui_slider_s *grad_rot_max_item = 0;
+    static struct eduiitem_s *grad_rot_item = 0;
+    static struct edui_slider_s *grad_rot_min_item = 0;
+    static struct edui_slider_s *grad_rot_max_item = 0;
 
     static void cbPtlApplyRot(eduimenu_s *unused0, eduiitem_s *unused1, u32 unused2) {
         EDUI_GRADIENT_STAGE stages[8];
@@ -8762,7 +8762,7 @@ extern "C" {
         dpadmodemenu->y = parent->y + 40;
     }
 
-    NUVEC entry_position = {0};
+    static NUVEC entry_position = {0};
 
     void edptlcbJumpToGameLocation(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
         item->highlighted = 0;
@@ -8900,7 +8900,7 @@ extern "C" {
         edptl_bounce_menu = NULL;
     }
 
-    i32 edptl_superscale = 1;
+    static i32 edptl_superscale = 1;
 
     void edptlcbBounceMenu(eduimenu_s *parent, eduiitem_s *unused1, u32 unused2) {
         u32 colours[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
@@ -8985,7 +8985,7 @@ extern "C" {
             menu->callback(menu, parent);
         }
     }
-    struct eduiitem_s *coll_env_item = 0;
+    static struct eduiitem_s *coll_env_item = 0;
 
     static void cbPtlApplyCollEnv(eduimenu_s *unused0, eduiitem_s *unused1, u32 unused2) {
         EDUI_GRADIENT_STAGE stages[8];
@@ -9284,7 +9284,7 @@ extern "C" {
         effect = debtab[debkeydata[edpp_ptls[edpp_nearest].instance_id].effect_index];
         effect->torus_radius2 = ((edui_slider_s *)item)->value;
     }
-    struct eduiitem_s *torus_env1_item = 0;
+    static struct eduiitem_s *torus_env1_item = 0;
 
     static void cbPtlApplyTorusEnv1(eduimenu_s *unused0, eduiitem_s *unused1, u32 unused2) {
         EDUI_GRADIENT_STAGE stages[8];
@@ -9309,7 +9309,7 @@ extern "C" {
             effect->torus_keys1[i].value = stages[i].red;
         }
     }
-    struct eduiitem_s *torus_env2_item = 0;
+    static struct eduiitem_s *torus_env2_item = 0;
 
     static void cbPtlApplyTorusEnv2(eduimenu_s *unused0, eduiitem_s *unused1, u32 unused2) {
         EDUI_GRADIENT_STAGE stages[8];
@@ -9334,7 +9334,7 @@ extern "C" {
             effect->torus_keys2[i].value = stages[i].red;
         }
     }
-    struct eduiitem_s *torus_env3_item = 0;
+    static struct eduiitem_s *torus_env3_item = 0;
 
     static void cbPtlApplyTorusEnv3(eduimenu_s *unused0, eduiitem_s *unused1, u32 unused2) {
         EDUI_GRADIENT_STAGE stages[8];
@@ -10983,9 +10983,9 @@ extern "C" {
     void edppApply(void) {
     }
 
-    i32 TerImpactDataMax = 0;
-    i32 *TerImpactDataCount = 0;
-    void *TerImpactData = 0;
+    static i32 TerImpactDataMax = 0;
+    static i32 *TerImpactDataCount = 0;
+    static void *TerImpactData = 0;
 
     void TerrainSetImpactData(void *records, i32 *count, i32 max_records) {
         TerImpactData = records;
@@ -10994,13 +10994,13 @@ extern "C" {
         TerImpactDataMax = max_records;
     }
 
-    f32 TerConTol = 0.1f;
+    static f32 TerConTol = 0.1f;
 
     void TerrainSetPlatConnectTol(f32 tolerance) {
         TerConTol = tolerance;
     }
 
-    f32 TerrWallDeflectYScale = 0;
+    static f32 TerrWallDeflectYScale = 0;
 
     void TerrainSetWallDeflectYScale(f32 scale) {
         TerrWallDeflectYScale = scale;
@@ -11111,16 +11111,16 @@ extern "C" {
         return group_count;
     }
 
-    i32 TerrShapeAdjCnt = 0;
+    static i32 TerrShapeAdjCnt = 0;
 
     void TerrFlush(void) {
         TerrShapeAdjCnt = 0;
     }
 
     static void *ScaleTerrainT2 = 0;
-    TERRAIN_WALL_POINT *WallSplList = 0;
+    static TERRAIN_WALL_POINT *WallSplList = 0;
     static void *TempScanStack = 0;
-    TERRAIN_POLYGON_INFO *ScaleTerrainT1 = 0;
+    static TERRAIN_POLYGON_INFO *ScaleTerrainT1 = 0;
 
     void TerrTempMemory(VARIPTR *buffer) {
         if (ScaleTerrainT1 == NULL) {
@@ -11150,14 +11150,14 @@ extern "C" {
         }
     }
 
-    i32 platinrange = 0;
-    u8 TerrWallInfo = 0;
+    static i32 platinrange = 0;
+    static u8 TerrWallInfo = 0;
     static i16 debug_index = 0;
-    i32 PlatImpactId = 0;
-    i32 terraincnt = 0;
-    TERRAIN_POLYGON_INFO *ShadPoly = 0;
+    static i32 PlatImpactId = 0;
+    static i32 terraincnt = 0;
+    static TERRAIN_POLYGON_INFO *ShadPoly = 0;
     static i32 curSphereter = 0;
-    TERRAIN_POLYGON_INFO *TerrPoly = 0;
+    static TERRAIN_POLYGON_INFO *TerrPoly = 0;
 
     void *TerrainInitEx(i32 level_num, void *buf, void *buf_end, i32 options, char *path, void *gscn, i32 scene_id, u32 max_group_indices,
                         u32 max_groups, u32 max_platforms) {
@@ -11829,8 +11829,8 @@ extern "C" {
         return CurrentTerrain;
     }
 
-    TERRAIN_CALLBACK_LIFECYCLE PlatCallback[8] = {0};
-    i32 PlatCodeCallback = 0;
+    static TERRAIN_CALLBACK_LIFECYCLE PlatCallback[8] = {0};
+    static i32 PlatCodeCallback = 0;
 
     void PlatCallbackAdd(void (*function)(void *argument), void *argument) {
         if (PlatCodeCallback < 8) {
@@ -12722,13 +12722,13 @@ extern "C" {
         return result;
     }
     // Accessed terrain state and literals; full original allocation extents remain unknown.
-    struct TERRAIN_SKIN_USE_RECORD *SkinMemInfo = 0;
-    i32 PlatSkinMaxStore = 0;
-    u8 *PlatSkinMem = 0;
-    u32 TerrainUpadteCnt = 0;
-    i32 PlatSkinMaxSize = 0;
-    i32 PlatSkinCnt = 0;
-    struct TERRAIN_SKIN_INFO *PlatSkinInfo = 0;
+    static struct TERRAIN_SKIN_USE_RECORD *SkinMemInfo = 0;
+    static i32 PlatSkinMaxStore = 0;
+    static u8 *PlatSkinMem = 0;
+    static u32 TerrainUpadteCnt = 0;
+    static i32 PlatSkinMaxSize = 0;
+    static i32 PlatSkinCnt = 0;
+    static struct TERRAIN_SKIN_INFO *PlatSkinInfo = 0;
 
     void TerrainSkinAllocate(TERRAIN_GROUP *group) {
         i32 selected;
@@ -13294,7 +13294,7 @@ extern "C" {
         group_header->header.terrain_group = 0;
     }
 
-    u16 NuTerrPlatsOff = 0;
+    static u16 NuTerrPlatsOff = 0;
 
     void NewScanRot(NUVEC *position, i32 terrain_mask) {
         i32 transformed_count = 0;
@@ -13803,11 +13803,11 @@ extern "C" {
     f32 EShadY = 0;
     u16 TerrainCastAuxValid = 0;
     NUVEC TerrainCastAuxNormal = {0};
-    TERRAIN_POLYGON_INFO *ShadRoofPoly = 0;
+    static TERRAIN_POLYGON_INFO *ShadRoofPoly = 0;
     f32 GetSurfaceInfoRoofHeight = 0;
-    TERRAIN_POLYGON_INFO *EShadPoly = 0;
+    static TERRAIN_POLYGON_INFO *EShadPoly = 0;
     u16 TerrainWaterCastIndex = 0;
-    i16 castnum = 0;
+    static i16 castnum = 0;
     NUVEC GetSurfaceInfoWaterNormal = {0};
     f32 TerrainShadowHeight = 0;
     u16 TerrainRoofValid = 0;
@@ -14079,7 +14079,7 @@ extern "C" {
         return 0.0f;
     }
 
-    i32 TerrPolyObj = 0;
+    static i32 TerrPolyObj = 0;
 
     f32 NewShadowEx(NUVEC *position, f32 unused, f32 height_above, f32 roof_range, i32 mask) {
         NUVEC local_position;
@@ -14566,7 +14566,7 @@ extern "C" {
         return collision_found;
     }
 
-    u8 TerrWallTab[4] = {0};
+    static u8 TerrWallTab[4] = {0};
 
     i32 HitWallSpline() {
         f32 hit = 0.0f;
@@ -14711,9 +14711,9 @@ extern "C" {
         return hit;
     }
 
-    TERRAIN_SPHERE SphereData[16] = {0};
-    i32 PlatCrush = 0;
-    i32 plathitid = 0;
+    static TERRAIN_SPHERE SphereData[16] = {0};
+    static i32 PlatCrush = 0;
+    static i32 plathitid = 0;
     static void *TerrOverRideScan = 0;
 
     i32 HitTerrain() {
@@ -15692,7 +15692,7 @@ extern "C" void FullReflectTest(NUVEC *normal, NUVEC *movement, NUVEC *result) {
 }
 
 extern "C" {
-    TERRAIN_POLYGON_INFO TerrPolyInfo = {0};
+    static TERRAIN_POLYGON_INFO TerrPolyInfo = {0};
 
 // auto_inline(off): keeps VC8 from inlining the helpers below into NewTerrainScaleYMask, as the original does not.
 #pragma auto_inline(off)
@@ -15840,7 +15840,7 @@ extern "C" {
         castnum = CurrentTerrain->platforms[platform_index].terrain_group_index;
     }
 
-    f32 wallover = 0;
+    static f32 wallover = 0;
 }
 
 extern "C" TERRAIN_TRACK_SLOT *ScanTerrId(void *id) {
@@ -16192,8 +16192,8 @@ extern "C" {
         return 1;
     }
 
-    NUVEC4 tertempvec4 = {0};
-    NUMTX tertempmat = {0};
+    static NUVEC4 tertempvec4 = {0};
+    static NUMTX tertempmat = {0};
 
     i32 TerrainPlatformEmbedded(NUVEC *movement_delta) {
         i32 transformed_count = 0;
@@ -16581,8 +16581,8 @@ extern "C" {
         return 0;
     }
 
-    TERRAIN_POLYGON_INFO PlatImpactTer = {0};
-    NUVEC PlatImpactNorm = {0};
+    static TERRAIN_POLYGON_INFO PlatImpactTer = {0};
+    static NUVEC PlatImpactNorm = {0};
 
     void StorePlatImpact() {
         TerrainQuery_s *query = TerI;
@@ -17749,7 +17749,7 @@ extern "C" {
         return PlatCrush;
     }
 
-    i32 TerrPlatDis = -1;
+    static i32 TerrPlatDis = -1;
 }
 static u8 *TempStackPtr = 0;
 
@@ -23696,7 +23696,7 @@ extern "C" {
         }
     }
 
-    i32 edptl_count = 0;
+    static i32 edptl_count = 0;
 
     static __inline void edppDebrisStatusNormal(i32 *handle) {
         if (*handle != -1) {

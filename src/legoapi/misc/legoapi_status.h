@@ -50,7 +50,6 @@ extern "C" {
     void StatusRumbleUpdate(void);
     void FinishStatusPacket(i32);
     extern i32 DrawGoldBrick_Stage;
-    extern i32 DrawGoldBrick_Phase;
     f32 StatusIconsOnOff(f32);
     void NewStatusRumbleBuzz(i32, f32, f32, i32);
 #ifdef __cplusplus

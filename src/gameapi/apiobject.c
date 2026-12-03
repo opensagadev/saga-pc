@@ -50,7 +50,7 @@ APICHARSYS *apicharsys = 0;
 i32 append = 0;
 i32 nopakfile = 0;
 i32 (*RedirectAnimFn)(char *, void *, CHARACTERANIM_CONFIG *, char *) = 0;
-void *RedirectAnimList = 0;
+static void *RedirectAnimList = 0;
 i32 drawcharactermodel_nobsa = 0;
 i32 drawcharactermodel_noani = 0;
 i32 drawcharactermodel_restpose = 0;
@@ -1278,7 +1278,7 @@ void *LoadAnim(char *path, i32 area_animation, VARIPTR *cursor, VARIPTR end) {
     return NULL;
 }
 
-char RedirectAnimDir[64] = "chars\\commonanims\\";
+static char RedirectAnimDir[64] = "chars\\commonanims\\";
 
 void APIObjectRegisterAnimRedirect(i32 (*callback)(char *, void *, CHARACTERANIM_CONFIG *, char *), void *list, char *directory) {
     i32 length = NuStrLen(directory);

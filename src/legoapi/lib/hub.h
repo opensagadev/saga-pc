@@ -133,7 +133,6 @@ extern "C" {
     extern f32 stats_xscale;
     extern i32 HubBothTrueJediGoldBricks;
     extern i16 dat_0088077c;
-    extern i32 fpcount;
     extern i32 HubTrueJediTypeAlpha;
     extern f32 HubMiniKitOpenThreshold;
     extern i32 HubCompletedAreas;
@@ -189,14 +188,10 @@ extern "C" {
     extern i16 dat_00881040;
 
     extern i32 hub_bonusepisode;
-    extern f32 selectmodeduration;
-    extern f32 bonusmodetime;
     extern i32 hub_bonusarea;
     extern i32 hub_bonusmode;
-    extern i32 fpcount;
     extern i32 hub_freeplaysource;
     extern i32 bonusmodemode;
-    extern f32 bonusmodeduration;
     extern f32 HubIconWibbleTime[4];
     extern f32 BlipR[2];
     extern f32 BlipU[2];

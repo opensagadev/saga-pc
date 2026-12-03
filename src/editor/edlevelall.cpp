@@ -1176,8 +1176,8 @@ static i32 edBitIndex;
 static EdColourControl *edColourControl;
 extern "C" {
     i32 NewPrim = 0;
-    i32 NewMtl = 0;
-    NUMTX *NewMtx = 0;
+    static i32 NewMtl = 0;
+    static NUMTX *NewMtx = 0;
     NUMTL *edLevel2dMtl = 0;
     NUMTL *edLevel3dMtl = 0;
     NUMTL *edLevelTexMtl = 0;

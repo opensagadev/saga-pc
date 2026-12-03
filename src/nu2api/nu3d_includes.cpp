@@ -438,7 +438,7 @@ extern "C" {
 
     extern i32 NuTimeBarPeakResetInterval = 30;
     u32 NuTimeBar_EngineColours[7] = {0x7f00007f, 0x7f007f00, 0x7f007f50, 0x7f507f50, 0x7f000050, 0x7f40407f, 0x7f7f0000};
-    u32 NuTimeBar_DefaultColours[16] = {
+    static u32 NuTimeBar_DefaultColours[16] = {
         0x00000040, 0x22222240, 0x00004440, 0x00008840, 0x44000040, 0x88000040, 0x44004440, 0x88008840,
         0x00440040, 0x00880040, 0x00444440, 0x00888840, 0x44440040, 0x88880040, 0x44444440, 0x88888840,
     };
@@ -1740,8 +1740,8 @@ extern "C" {
                                                 {NULL, 0, true, true, {0, 0}}};
     NU_POST_MAIN_VIEW *mainFilter = NULL;
     NU_POST_DEFERRED_VIEW *deferredFilter = NULL;
-    NU_POST_MOTION_VIEW *motionFilter = NULL;
-    NU_POST_ACCUM_VIEW *motionAccumFilter = NULL;
+    static NU_POST_MOTION_VIEW *motionFilter = NULL;
+    static NU_POST_ACCUM_VIEW *motionAccumFilter = NULL;
 }
 
 extern "C" void NuPostEffectEnd(void) {
@@ -1784,7 +1784,7 @@ i32 NuPostEffectIsInitialised(u32 mask) {
 }
 
 extern "C" {
-    NU_POST_SPEED_VIEW *speedBlurFilter = NULL;
+    static NU_POST_SPEED_VIEW *speedBlurFilter = NULL;
 }
 
 void NuPostEffectEnable(i32 mask) {
@@ -3434,7 +3434,7 @@ extern "C" {
     }
 
     // Each of the 12 cube edges has two vertex indices and two incident faces.
-    i32 cubeEdgeIndices[12][2] = {{0, 1}, {1, 2}, {2, 3}, {3, 0}, {4, 5}, {5, 6}, {6, 7}, {7, 4}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
+    static i32 cubeEdgeIndices[12][2] = {{0, 1}, {1, 2}, {2, 3}, {3, 0}, {4, 5}, {5, 6}, {6, 7}, {7, 4}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
 }
 
 /* NuDynamicLight shadow helpers; unreferenced but kept by the linker. */
@@ -11174,14 +11174,14 @@ extern "C" {
     }
 
     static f32 curx;
-    f32 cury;
+    static f32 cury;
 
     static void setpoint(f32 x) {
         curx = x;
         cury = 0.0f;
     }
 
-    f32 nextx;
+    static f32 nextx;
 
     static void setnextpoint(f32 x, f32 y) {
         nextx = x;
@@ -11514,7 +11514,7 @@ extern "C" {
         return timebar->accumulators[timebar->toggle_flags[slot]][slot];
     }
 
-    i32 NuTimeBar_PeakReset = 0;
+    static i32 NuTimeBar_PeakReset = 0;
 
     void NuTimeBarResetPeaks(void) {
         NuTimeBar_PeakReset = 1;
@@ -11523,13 +11523,13 @@ extern "C" {
     void NuTimeBarSetScaleY(void) {
     }
 
-    i32 NuTimeBar_EngineEnabled = 0;
+    static i32 NuTimeBar_EngineEnabled = 0;
 
     void NuTimeBarEnable(i32 enabled) {
         NuTimeBar_EngineEnabled = enabled;
     }
 
-    i32 NuTimeBar_GpuFrameOutEnabled = 0;
+    static i32 NuTimeBar_GpuFrameOutEnabled = 0;
 
     void NuTimeBarIndicateGpuFrameOut(i32 enabled) {
         NuTimeBar_GpuFrameOutEnabled = enabled;
@@ -11781,10 +11781,10 @@ extern "C" {
         return previous;
     }
 
-    u8 fstackmem[NU_PORTAL_STACK_SIZE] = {0};
-    VARIPTR fstack_limit = {0};
+    static u8 fstackmem[NU_PORTAL_STACK_SIZE] = {0};
+    static VARIPTR fstack_limit = {0};
 }
-VARIPTR fstack_top = {0};
+static VARIPTR fstack_top = {0};
 extern "C" {
 
     void NuPortalInit(void) {
@@ -16465,13 +16465,13 @@ extern "C" {
         return previous_render_plane;
     }
 
-    i32 mtl_animation_mask = 0xffffff;
+    static i32 mtl_animation_mask = 0xffffff;
 
     void NuMtlAnimateSetMask(i32 mask) {
         mtl_animation_mask = mask;
     }
 
-    NULSTHDR *g_overrideList = 0;
+    static NULSTHDR *g_overrideList = 0;
 
     void NuMtlInitOverride(i32 count, VARIPTR *buffer, VARIPTR *end) {
         g_overrideList = NuLstCreateBuff(count, sizeof(PC_MATERIAL_VARIANT_RECORD), buffer, *end, 0x10);
@@ -20846,7 +20846,7 @@ void NuMtxCalcDebrisFaceOn(NUMTX *m) {
 }
 
 extern "C" {
-    NUMTL *NuTimeBar_FrameOutMtl = 0;
+    static NUMTL *NuTimeBar_FrameOutMtl = 0;
 
     void NuTimeBarInitEx(VARIPTR *buffer, VARIPTR unused_buffer) {
         NUMTL *material;
@@ -22110,7 +22110,7 @@ extern "C" {
         return clip;
     }
 }
-u8 cacheValues[256] = {0};
+static u8 cacheValues[256] = {0};
 
 void DrawAlphaImage(i32 rows, i32 cols, NUMTL *material, i32 use_pixel_offsets, NU_POST_BLOOM_PARAMETERS *parameters) {
     f32 inv_col = 1.0f / (cols - 1);
@@ -23002,7 +23002,7 @@ extern "C" {
         NuRndrEndScene();
     }
 
-    i32 kPRIM_COORD_LOOKUP[3] = {0, 1, 2};
+    static i32 kPRIM_COORD_LOOKUP[3] = {0, 1, 2};
 
     void RndrMaskScreen(i32 texture, f32 clear_x, f32 clear_y, f32 clear_width, f32 clear_height, f32 mask_x, f32 mask_y, f32 mask_width,
                         f32 mask_height, i32 coordinate_mode) {

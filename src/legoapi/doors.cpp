@@ -252,7 +252,7 @@ ADDGIZMOTYPE *Door_RegisterGizmo(i32 type_id) {
 
 static WORLDINFO *D_worldinfo = 0;
 f32 Door_CutCamWaitTime = 0;
-i32 door_cutscenesnap = 0;
+static i32 door_cutscenesnap = 0;
 i32 gone_through_door_to_new_level = 0;
 NUVEC DoorCutCameraPosition0 = {0};
 char DoorExitName[64] = {0};

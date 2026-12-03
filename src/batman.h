@@ -35,7 +35,6 @@ extern "C" {
     extern i32 reset_area;
     extern i32 abort_load;
     extern i32 NewMode;
-    extern i32 frameout;
     extern i32 screendump;
     extern i32 peak_poly_count;
     extern i32 poly_count;

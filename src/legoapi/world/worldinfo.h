@@ -46,7 +46,6 @@ typedef struct ARCADE_ITEM_s { // size 0x28
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern struct WORLDINFO_s *LWORLD;
     extern i32 other_level;
     extern i32 LevMusicAction;
     extern i32 LevMusicAmbient;

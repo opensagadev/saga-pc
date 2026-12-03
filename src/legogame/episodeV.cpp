@@ -450,11 +450,11 @@ extern "C" void Asteroids_Update(void) {
 }
 
 /* Falcon spotlight phases. */
-f32 spotLightA_yrot[2] = {0};
-f32 spotLightA_zrot[2] = {0};
+static f32 spotLightA_yrot[2] = {0};
+static f32 spotLightA_zrot[2] = {0};
 i16 id_MILLENNIUMFALCON = -1;
-f32 spotLightB_yrot[2] = {0.5f, 0.5f};
-f32 spotLightB_zrot[2] = {0.5f, 0.5f};
+static f32 spotLightB_yrot[2] = {0.5f, 0.5f};
+static f32 spotLightB_zrot[2] = {0.5f, 0.5f};
 
 extern "C" void DrawFalconSpotLights(GAMEOBJECT *object) {
     NUMTX matrix;
@@ -501,7 +501,7 @@ void AsteroidChaseA_Update(WORLDINFO *world) {
 }
 
 extern "C" GIZMOBLOWUP *classicBlowups[8] = {0};
-u8 drawLights = 0;
+static u8 drawLights = 0;
 
 void AsteroidChaseB_Init(WORLDINFO *world) {
     GIZMOBLOWUP *blowup;
@@ -666,8 +666,8 @@ void AsteroidChaseC_Update(WORLDINFO *world) {
 }
 
 nuhspecial_s escape[8] = {0};
-i8 melee_wavePhase = -1;
-u8 turretAliveCount = 0;
+static i8 melee_wavePhase = -1;
+static u8 turretAliveCount = 0;
 extern "C" i32 lastPlaying = 0;
 extern "C" nuhspecial_s specialIcon = {0};
 
@@ -704,7 +704,7 @@ void AsteroidChaseD_Init(WORLDINFO *world) {
     melee_wavePhase = 0;
 }
 
-f32 melee_waveDelay = 0;
+static f32 melee_waveDelay = 0;
 
 void AsteroidChaseD_Update(WORLDINFO *unused0) {
     struct nuvec_s *position;
@@ -1041,7 +1041,7 @@ void DagobahE_Init(WORLDINFO *world) {
 }
 
 /* Episode V FixUpLevels callbacks (Hoth escape, Dagobah, Cloud City trap). */
-GAMEOBJECT *Vader_obj = NULL;
+static GAMEOBJECT *Vader_obj = NULL;
 
 void DagobahC_Init(WORLDINFO *world) {
     Vader_obj = FindGameObject(id_DARTHVADER, APIOBJECT_SIDE_BADDIE, 1, 0, 0);

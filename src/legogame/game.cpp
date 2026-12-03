@@ -2983,7 +2983,7 @@ extern "C" {
     i32 BonusWinner = -1;
     u8 CheatC3poBitsEnabled = 0;
     f32 PodAvalancheShakeFrames = 111.0f;
-    NUVEC PodAvalanchePeakPos = {-110.0f, -10.0f, -455.0f};
+    static NUVEC PodAvalanchePeakPos = {-110.0f, -10.0f, -455.0f};
     f32 PodAvalancheShakeRange = 750.0f;
     NUVEC PodRaceADiePos = {350.0f, 0.25f, -15.0f};
     NUVEC PodRaceBDiePos = {138.0f, 0.15f, 178.0f};
