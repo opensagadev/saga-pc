@@ -21890,8 +21890,8 @@ extern "C" {
                     }
                     {
                         NUVEC4 *center = &scene->clip_bounds[group_index * 2];
-                        NUVEC minimum;
-                        NUVEC maximum;
+                        __declspec(align(16)) NUVEC minimum;
+                        __declspec(align(16)) NUVEC maximum;
                         minimum.x = center->x - center[1].x;
                         minimum.y = center->y - center[1].y;
                         minimum.z = center->z - center[1].z;
@@ -21914,8 +21914,8 @@ extern "C" {
                 }
             } else if ((scene->visibility_flags[group_index] & 0x20) != 0) {
                 NUVEC4 *center = &scene->clip_bounds[group_index * 2];
-                NUVEC minimum;
-                NUVEC maximum;
+                __declspec(align(16)) NUVEC minimum;
+                __declspec(align(16)) NUVEC maximum;
                 minimum.x = center->x - center[1].x;
                 minimum.y = center->y - center[1].y;
                 minimum.z = center->z - center[1].z;
