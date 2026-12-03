@@ -5059,28 +5059,30 @@ extern "C" {
     void FS_GetDirList(char *path, char *filter, char *filter_out) {
         FILE_DIRECTORY_ENTRY entry;
         FS_PACKED_ENTRY_HEADER header;
-        char *next = FS_FileList;
+        char *next;
         char *drive;
         char *file_begin;
         i32 directory;
         i32 length;
         FS_BuildFilterBlocks(filter);
         FS_BuildFilterOutBlocks(filter_out);
+        next = FS_FileList;
         FS_CurrentCursorPos = FS_FileList;
         FS_CurrentPos = FS_FileList;
         FS_CursorLine = 0;
         FS_CurrentPosFileNum = 0;
         FS_NumFiles = 0;
         if (FS_ShowVolumes != 0) {
-            GetLogicalDriveStringsA(1024, FileSelVolumeNames);
-            for (drive = FileSelVolumeNames; *drive != 0; drive += length + 1) {
+            drive = FileSelVolumeNames;
+            GetLogicalDriveStringsA(1024, drive);
+            for (; *drive != 0; drive += length + 1) {
                 length = NuStrLen(drive);
-                header.kind = 'V';
                 header.encoded_second = 'A';
+                header.encoded_month = 'A';
                 header.encoded_minute = 'A';
                 header.encoded_hour = 'A';
                 header.encoded_day = 'A';
-                header.encoded_month = 'A';
+                header.kind = 'V';
                 header.encoded_year = '#';
                 PCByteCopy(next, &header, 7);
                 next += 7;
