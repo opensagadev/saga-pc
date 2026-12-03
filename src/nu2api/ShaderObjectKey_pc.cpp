@@ -189,9 +189,6 @@ void ShaderCompilerBase::Prepare(const NUSHADERMTLDESC *descriptor, ShaderCompil
     Configure(&filter, dictionary);
 }
 
-HLSLShaderBuilder::HLSLShaderBuilder(VirtualStackAllocator &allocator) : ShaderCompilerBase(allocator, 0) {
-}
-
 void NuShaderObject::InitHLSL(const u32 *key, i32 index, const char *vertex_source, i32 vertex_length, const char *pixel_source,
                               i32 pixel_length, i32 version) {
     PCShaderObjectInitHLSLPc(this, key, index, vertex_source, vertex_length, pixel_source, pixel_length, version);
