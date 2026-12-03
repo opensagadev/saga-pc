@@ -46,7 +46,6 @@ extern "C" {
 #endif
     void CharScene_Draw(struct WORLDINFO_s *, i32, struct numtx_s *, struct numtx_s *);
     struct nuhspecial_s *CharScene_FindHSpecial(struct WORLDINFO_s *, i32);
-    extern KILLPARTS_CHARSCENE *KillPartsCharSceneArea;
     void HeadMovement(struct gameobject_s *);
     void HairMovement(struct gameobject_s *);
     void CharScenes_LevelDump(struct WORLDINFO_s *);

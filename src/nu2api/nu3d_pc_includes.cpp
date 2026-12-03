@@ -2888,7 +2888,7 @@ extern "C" {
         return 0xffff;
     }
 
-    i32 NuQFntMapAdd(VUCHARIDX *map, i32 slot, u16 unicode, u16 index) {
+    static i32 NuQFntMapAdd(VUCHARIDX *map, i32 slot, u16 unicode, u16 index) {
         if (slot > 808 || slot < 0) {
             PCGraphicsError();
         }
