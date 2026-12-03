@@ -19236,8 +19236,6 @@ extern "C" {
         TERRAIN_POLYGON_INFO *polygon;
         NUVEC *p;
         NUVEC transformed;
-        NUVEC a;
-        NUVEC b;
         i32 count;
         i32 vertex;
         i32 bytes;
@@ -19277,8 +19275,8 @@ extern "C" {
                                           info->mode);
                         p->x = p->x - info->matrix->m30;
                         p->y = p->y - info->matrix->m31;
-                        p->z = p->z - info->matrix->m32;
-                        z = p->z;
+                        z = p->z - info->matrix->m32;
+                        p->z = z;
                         if (p->x < min_x) {
                             min_x = p->x;
                         }
@@ -19303,47 +19301,37 @@ extern "C" {
                         }
                     }
                     if (source->normals[1].y < 65535.0) {
+                        NUVEC a;
+                        NUVEC b;
                         a.x = polygon->vertices[1].x - polygon->vertices[3].x;
                         a.y = polygon->vertices[1].y - polygon->vertices[3].y;
                         a.z = polygon->vertices[1].z - polygon->vertices[3].z;
                         b.x = polygon->vertices[2].x - polygon->vertices[3].x;
                         b.y = polygon->vertices[2].y - polygon->vertices[3].y;
                         b.z = polygon->vertices[2].z - polygon->vertices[3].z;
-                        {
-                            NUVEC cross;
-                            f32 inverse;
-                            cross.x = a.y * b.z - a.z * b.y;
-                            cross.y = a.z * b.x - a.x * b.z;
-                            cross.z = a.x * b.y - a.y * b.x;
-                            polygon->normals[1] = cross;
-                            length_squared = polygon->normals[1].x * polygon->normals[1].x + polygon->normals[1].y * polygon->normals[1].y +
-                                             polygon->normals[1].z * polygon->normals[1].z;
-                            inverse = length_squared != 0.0f ? 1.0f / NuFsqrt(length_squared) : 0.0f;
-                            polygon->normals[1].x = polygon->normals[1].x * inverse;
-                            polygon->normals[1].y = polygon->normals[1].y * inverse;
-                            polygon->normals[1].z = polygon->normals[1].z * inverse;
-                        }
+                        polygon->normals[1] = TerCrossProduct(&a, &b);
+                        f32 squared = polygon->normals[1].x * polygon->normals[1].x + polygon->normals[1].y * polygon->normals[1].y +
+                                      polygon->normals[1].z * polygon->normals[1].z;
+                        f32 inverse = squared != 0.0f ? 1.0f / NuFsqrt(squared) : 0.0f;
+                        polygon->normals[1].x = polygon->normals[1].x * inverse;
+                        polygon->normals[1].y = polygon->normals[1].y * inverse;
+                        polygon->normals[1].z = polygon->normals[1].z * inverse;
                     }
+                    NUVEC a;
+                    NUVEC b;
                     a.x = polygon->vertices[2].x - polygon->vertices[0].x;
                     a.y = polygon->vertices[2].y - polygon->vertices[0].y;
                     a.z = polygon->vertices[2].z - polygon->vertices[0].z;
                     b.x = polygon->vertices[1].x - polygon->vertices[0].x;
                     b.y = polygon->vertices[1].y - polygon->vertices[0].y;
                     b.z = polygon->vertices[1].z - polygon->vertices[0].z;
-                    {
-                        NUVEC cross;
-                        f32 inverse;
-                        cross.x = a.y * b.z - a.z * b.y;
-                        cross.y = a.z * b.x - a.x * b.z;
-                        cross.z = a.x * b.y - a.y * b.x;
-                        polygon->normals[0] = cross;
-                        length_squared = polygon->normals[0].x * polygon->normals[0].x + polygon->normals[0].y * polygon->normals[0].y +
-                                         polygon->normals[0].z * polygon->normals[0].z;
-                        inverse = length_squared != 0.0f ? 1.0f / NuFsqrt(length_squared) : 0.0f;
-                        polygon->normals[0].x = polygon->normals[0].x * inverse;
-                        polygon->normals[0].y = polygon->normals[0].y * inverse;
-                        polygon->normals[0].z = polygon->normals[0].z * inverse;
-                    }
+                    polygon->normals[0] = TerCrossProduct(&a, &b);
+                    f32 squared = polygon->normals[0].x * polygon->normals[0].x + polygon->normals[0].y * polygon->normals[0].y +
+                                  polygon->normals[0].z * polygon->normals[0].z;
+                    f32 inverse = squared != 0.0f ? 1.0f / NuFsqrt(squared) : 0.0f;
+                    polygon->normals[0].x = polygon->normals[0].x * inverse;
+                    polygon->normals[0].y = polygon->normals[0].y * inverse;
+                    polygon->normals[0].z = polygon->normals[0].z * inverse;
                     ++source;
                     ++polygon;
                 }
