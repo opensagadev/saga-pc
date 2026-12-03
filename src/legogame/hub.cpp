@@ -4285,20 +4285,20 @@ extern "C" {
                 packet->movement_destination.z = owner->indy_climb->impact_z + owner->indy_climb->normal.z;
                 packet->movement_stopping_distance = 0.0f;
             }
-        } else {
-            if (owner->ground_flags && owner->position.y < owner->special_move_source->min_height) {
-                ClearSpecialMove(owner);
-                return 0;
-            }
-            if (owner->ground_flags) {
-                owner->ai_packet.movement_destination = owner->ai_packet.special_move_node->position;
-            } else {
-                owner->ai_packet.movement_destination.x = owner->indy_climb->impact_x;
-                owner->ai_packet.movement_destination.y = owner->ai_packet.special_move_node->position.y;
-                owner->ai_packet.movement_destination.z = owner->indy_climb->impact_z;
-            }
-            owner->ai_packet.movement_stopping_distance = 0.0f;
+            return 1;
         }
+        if (owner->ground_flags && owner->position.y < owner->special_move_source->min_height) {
+            ClearSpecialMove(owner);
+            return 0;
+        }
+        if (owner->ground_flags) {
+            owner->ai_packet.movement_destination = owner->ai_packet.special_move_node->position;
+        } else {
+            owner->ai_packet.movement_destination.x = owner->indy_climb->impact_x;
+            owner->ai_packet.movement_destination.y = owner->ai_packet.special_move_node->position.y;
+            owner->ai_packet.movement_destination.z = owner->indy_climb->impact_z;
+        }
+        owner->ai_packet.movement_stopping_distance = 0.0f;
         return 1;
     }
 
