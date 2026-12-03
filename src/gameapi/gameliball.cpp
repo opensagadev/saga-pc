@@ -16626,8 +16626,8 @@ extern "C" {
                 }
 
                 PlatImpactId = CurrentTerrain->groups[query->terrain_group_index].scene_index;
-                PlatImpactTer = *query->surface;
                 PlatImpactNorm = impact_normal;
+                PlatImpactTer = *query->surface;
                 break;
         }
     }
