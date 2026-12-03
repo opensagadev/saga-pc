@@ -387,10 +387,10 @@ extern "C" {
                     team->state_flags |= 4;
                     team->waypoint_count = team->path->length;
                     team->route_index = team_index % 5;
-                    team->state_flags |= 1;
                     team->origin_x = team->path->pts[0].x;
                     team->origin_z = team->path->pts[0].z;
                     team->route_point = &team->path->pts[0];
+                    team->state_flags |= 1;
                     team->formation_width = static_cast<f32>(team->trooper_count >> 2) * 0.875f;
                     team->formation_depth = 3.5f;
 
