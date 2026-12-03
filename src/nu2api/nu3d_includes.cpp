@@ -16569,8 +16569,8 @@ extern "C" {
     }
 
     static i32 NuTextureCapacityPC = 0;
-    i32 *NuTextureLoadOrderPC = 0;
-    i32 NuTextureLoadCountPC = 0;
+    static i32 *NuTextureLoadOrderPC = 0;
+    static i32 NuTextureLoadCountPC = 0;
 }
 NUTEXDIM **NuTextureDimensions = 0;
 extern "C" {

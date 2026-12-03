@@ -127,3 +127,4 @@ during the cleanup; each flip is logged here and they get one tuning pass once t
 | globals made static as in the Android source (about 220, removed header declarations) | BoulderSpawn | legogame/episodeIII.cpp | exact | 83.28 % |
 | NUVERTEXDESCRIPTOR struct in numtl.h (plain struct; the typedef form also flips FixUpLevels) | BlockadeRunnerDEjectCreature | legogame/episodeIV.cpp | exact | 95.18 % |
 | CUT_PLAYER_STATE without its unused u8 unknown_0d[3] tail (legoapi_types.h; no /GS cookie in CutScene_Configure) | BoulderSpawn | legogame/episodeIII.cpp | 83.28 % | exact |
+| NuTextureLoadOrderPC and NuTextureLoadCountPC file static in nu3d_includes.cpp (externs left nu3d_includes.h) | FixUpLevels | legogame/levels.cpp | 99.99 % | exact |

@@ -328,8 +328,6 @@ extern "C" {
 #define AxisClipAbsFrustumPlanes CameraClipPlanes.abs_frustum
 // NOLINTNEXTLINE(readability-identifier-naming)
 #define AxisClipAbsScissorPlanes CameraClipPlanes.abs_scissor
-    extern i32 NuTextureLoadCountPC;
-    extern i32 *NuTextureLoadOrderPC;
     extern i32 nuspecial_draw_state;
     extern NUPORTAL_FRUSTUM **NuPortalFrusta;
     extern i32 *NuPortalFrustumCount;
