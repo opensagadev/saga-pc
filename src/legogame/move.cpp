@@ -6334,7 +6334,6 @@ static void FireCode(GAMEOBJECT *object, i32 pressed, i32 held, f32 fire_delay, 
     PART *part;
     NUVEC origin;
     NUVEC direction;
-    NUVEC offset;
     NUVEC lateral;
     NUVEC position;
     f32 range;
@@ -6401,11 +6400,11 @@ static void FireCode(GAMEOBJECT *object, i32 pressed, i32 held, f32 fire_delay, 
                             : player_index == 1 ? VehicleGunshipAngleAPlayer2
                                                 : VehicleGunshipAngleADefault;
                 }
-                offset.y = offset.x = 0.0f;
-                offset.z = 100.0f;
-                NuVecRotateX(&offset, &offset, (angle << 16) / 360);
-                NuVecRotateY(&offset, &offset, object->movement_facing_angle);
-                NuVecAdd(&object->player.attack_target_position, &origin, &offset);
+                direction.y = direction.x = 0.0f;
+                direction.z = 100.0f;
+                NuVecRotateX(&direction, &direction, (angle << 16) / 360);
+                NuVecRotateY(&direction, &direction, object->movement_facing_angle);
+                NuVecAdd(&object->player.attack_target_position, &origin, &direction);
                 object->player.attack_target_velocity = v000;
                 object->player.flags_e20 |= APIOBJECT_ATTACK_TARGET_SET;
             }
