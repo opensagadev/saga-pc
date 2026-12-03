@@ -2493,13 +2493,13 @@ extern "C" {
                     state->command = 4;
                     break;
                 case 1:
-                    *&target.xyz = *&GameCam->render_mtx.translation;
-                    start.x = 0.0f;
-                    start.y = 0.0f;
-                    start.z = 300.0f;
-                    start.w = 1.0f;
-                    ChrisVuVecMtxTransform(&start, &start, &GameCam->render_mtx);
-                    MakeWingFormation(&start, &target, state->current->value, 1);
+                    *&start.xyz = *&GameCam->render_mtx.translation;
+                    target.x = 0.0f;
+                    target.y = 0.0f;
+                    target.z = 300.0f;
+                    target.w = 1.0f;
+                    ChrisVuVecMtxTransform(&target, &target, &GameCam->render_mtx);
+                    MakeWingFormation(&target, &start, state->current->value, 1);
                     state->command = 4;
                     break;
                 case 0:
