@@ -7702,6 +7702,13 @@ extern "C" {
         while (*text != 0) {
             character = *text++;
             switch (character) {
+                case ' ':
+                    if (nuqfnt_space_width != 0.0f) {
+                        width = nuqfnt_space_width;
+                        break;
+                    }
+                    width = font->glyphs[character].width;
+                    break;
                 case '0':
                 case '1':
                 case '2':
@@ -7721,12 +7728,6 @@ extern "C" {
                 case 0xffff:
                     width = 0.0f;
                     break;
-                case ' ':
-                    if (nuqfnt_space_width != 0.0f) {
-                        width = nuqfnt_space_width;
-                        break;
-                    }
-                    /* fall through */
                 default:
                     width = font->glyphs[character].width;
                     break;
