@@ -126,3 +126,4 @@ during the cleanup; each flip is logged here and they get one tuning pass once t
 | PR #9 merged with main eae463551; no function-source tuning | BlockadeRunnerDEjectCreature | legogame/episodeIV.cpp | 90.96491 % | exact |
 | globals made static as in the Android source (about 220, removed header declarations) | BoulderSpawn | legogame/episodeIII.cpp | exact | 83.28 % |
 | NUVERTEXDESCRIPTOR struct in numtl.h (plain struct; the typedef form also flips FixUpLevels) | BlockadeRunnerDEjectCreature | legogame/episodeIV.cpp | exact | 95.18 % |
+| CUT_PLAYER_STATE without its unused u8 unknown_0d[3] tail (legoapi_types.h; no /GS cookie in CutScene_Configure) | BoulderSpawn | legogame/episodeIII.cpp | 83.28 % | exact |
