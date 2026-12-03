@@ -4834,7 +4834,8 @@ static u32 NuAllocManagerIsUsed(NUALLOC_MANAGER_BLOCK *block) {
 }
 
 static void NuAllocManagerSetSize(NUALLOC_MANAGER_BLOCK *block, u32 size) {
-    block->size_flags = (block->size_flags & 0x80000000U) | size;
+    block->size_flags &= 0x80000000U;
+    block->size_flags |= size;
 }
 
 static u32 NuAllocManagerGetSize(NUALLOC_MANAGER_BLOCK *block) {
@@ -4883,8 +4884,8 @@ static void NuAllocManagerSplit(NUALLOC_MANAGER_BLOCK **allocated, NUALLOC_MANAG
         u32 payload = (u32)(*allocated + 1);
         u32 aligned_payload = (payload + alignment - 1) & ~(alignment - 1);
         *allocated = (NUALLOC_MANAGER_BLOCK *)((u8 *)*allocated + aligned_payload - payload);
-        *size -= aligned_payload - payload;
         remainder_size += aligned_payload - payload;
+        *size -= aligned_payload - payload;
     }
     NuAllocManagerSetUsed(*allocated, 1);
     NuAllocManagerSetSize(*allocated, *size);
