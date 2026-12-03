@@ -3193,8 +3193,8 @@ extern "C" void NuDynamicLightSetDirectional(PC_SPECIAL_SHADOW_LIGHT *light, f32
     NuMtxSetOrthoBlend(&light->projection, left, right, bottom, top, near_plane, far_plane);
 }
 
-extern "C" i32 NuDynamicLightIsEnabled(NURNDRLIGHTRECORD *records) {
-    return records[2].enabled != 0;
+extern "C" i32 NuDynamicLightIsEnabled(PC_SPECIAL_SHADOW_LIGHT *light) {
+    return light->enabled != 0;
 }
 
 extern "C" void NuDynamicLightSetEnabled(PC_SPECIAL_SHADOW_LIGHT *light, i32 enabled) {
@@ -3782,7 +3782,7 @@ nurndrlightrecord_s &nurndrlightrecord_s::operator=(const nurndrlightrecord_s &o
     texture_matrix = other.texture_matrix;
     parameter_100 = other.parameter_100;
     parameter_104 = other.parameter_104;
-    enabled = other.enabled;
+    parameter_108 = other.parameter_108;
     parameter_10c = other.parameter_10c;
     parameter_110 = other.parameter_110;
     for (i = 0; i < 8; ++i) {
@@ -22979,11 +22979,11 @@ void NuRndrEndScene(void) {
 
     currentScene.scene_id = scene_id;
     if (currentScene.dyn_light_count != 0 && scene_id != -1) {
-        NURNDRLIGHTRECORD *records = (NURNDRLIGHTRECORD *)currentScene.dyn_light_ptr;
+        PC_SPECIAL_SHADOW_LIGHT *light = (PC_SPECIAL_SHADOW_LIGHT *)currentScene.dyn_light_ptr;
         NURNDRLIGHTRECORD *record;
 
-        if (records[2].enabled != 0) {
-            record = &records[currentScene.light_render_set];
+        if (light->enabled != 0) {
+            record = &light->render_sets[currentScene.light_render_set];
             record->pending[record->count] = scene_id;
             record->count += 1;
         } else {

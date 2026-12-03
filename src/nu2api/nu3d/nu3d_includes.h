@@ -990,7 +990,7 @@ typedef struct nurndrlightrecord_s {  // size 0x380
     NUMTX texture_matrix;             // 0x0c0
     f32 parameter_100;                // 0x100
     f32 parameter_104;                // 0x104
-    i32 enabled;                      // 0x108
+    f32 parameter_108;                // 0x108
     f32 parameter_10c;                // 0x10c
     f32 parameter_110;                // 0x110
     u8 opaque_114_120[0xc];           // 0x114
@@ -1064,7 +1064,7 @@ extern "C" {
 
     void DrawAlphaImage(i32 rows, i32 cols, NUMTL *material, i32 use_pixel_offsets, NU_POST_BLOOM_PARAMETERS *parameters);
 
-    i32 NuDynamicLightIsEnabled(NURNDRLIGHTRECORD *records);
+    i32 NuDynamicLightIsEnabled(struct PC_SPECIAL_SHADOW_LIGHT *light);
 
     typedef struct NU_POST_MAIN_VIEW {                // size 0x128
         void *vtable;                                 // 0x000

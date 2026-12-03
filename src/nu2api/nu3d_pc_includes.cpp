@@ -10178,10 +10178,10 @@ extern "C" i32 NuRndrSwapScreen(i32 mode) {
         dimensions.z = 1.0f / (f32)PS2_REZ_W;
         dimensions.w = 1.0f / (f32)PS2_REZ_H;
         if (scene->dyn_light_count != 0) {
-            NURNDRLIGHTRECORD *light = static_cast<NURNDRLIGHTRECORD *>(scene->dyn_light_ptr);
+            PC_SPECIAL_SHADOW_LIGHT *light = static_cast<PC_SPECIAL_SHADOW_LIGHT *>(scene->dyn_light_ptr);
             if (NuDynamicLightIsEnabled(light)) {
                 if (scene->scene_id != -1) {
-                    NuDynamicLightAddRenderScene(light, scene->light_render_set, scene->scene_id);
+                    NuDynamicLightAddRenderScene(light->render_sets, scene->light_render_set, scene->scene_id);
                 }
                 if (scene->light_render_set == 0) {
                     NuPostEffectAddDynamicLight(reinterpret_cast<NuDynamicLight *>(light));
