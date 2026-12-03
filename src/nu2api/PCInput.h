@@ -334,12 +334,10 @@ struct PC_INPUT_CONFIG { // size 0x9c
         };
     }; // 0x44
 
-    u8 deadzone;                // 0x5a
-    u8 deadzone_high;           // 0x5b
-    u8 alternate_deadzone;      // 0x5c
-    u8 alternate_deadzone_high; // 0x5d
-    i16 key;                    // 0x5e
-    u8 unknown_60[4];           // 0x60
+    i16 deadzone;           // 0x5a
+    i16 alternate_deadzone; // 0x5c
+    i16 key;                // 0x5e
+    u8 unknown_60[4];       // 0x60
 
     union { // size 0x18
 
