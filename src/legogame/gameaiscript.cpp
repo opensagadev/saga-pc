@@ -4605,8 +4605,12 @@ i32 Action_EngageOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pack
             AIMoveInstruction(packet, &opponent->ai_packet.last_path_position, stopping_distance, &opponent->ai_packet.path_info,
                               AIMOVE_RETREAT, retreat_parameter);
             packet->goal_speed_mode = 0;
-        } else if ((StartupGameFlag1 == 0 || (processor->action_data_1 & AIENGAGE_KEEP_RANGE) == 0) &&
-                   distance_squared > (goal_range + aitol) * (goal_range + aitol)) {
+        } else if (StartupGameFlag1 == 0 && distance_squared > (goal_range + aitol) * (goal_range + aitol)) {
+            AIMoveInstruction(packet, &opponent->ai_packet.last_path_position, stopping_distance, &opponent->ai_packet.path_info,
+                              AIMOVE_TO_DESTINATION, goal_range);
+            packet->goal_speed_mode = 0;
+        } else if (StartupGameFlag1 != 0 && distance_squared > (goal_range + aitol) * (goal_range + aitol) &&
+                   (processor->action_data_1 & AIENGAGE_KEEP_RANGE) == 0) {
             AIMoveInstruction(packet, &opponent->ai_packet.last_path_position, stopping_distance, &opponent->ai_packet.path_info,
                               AIMOVE_TO_DESTINATION, goal_range);
             packet->goal_speed_mode = 0;
