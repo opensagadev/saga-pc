@@ -84,8 +84,6 @@ extern "C" {
         f32 y_offset;                             // 0xc
     } PC_SPECIAL_PROJECTION_ADJUST;
 
-    extern PC_SPECIAL_PROJECTION_ADJUST PCSpecialProjectionAdjust;
-
     extern i32 PCShadowSubmissionEnabled;
     extern i32 dat_0097391c;
     extern u32 PCFogColour;
@@ -170,19 +168,20 @@ extern "C" {
     void PCDeviceDrawPrimitiveUPPc(i32, u32, const void *, u32);
     extern const char NuTexturePhongCubePath[];
 
-    typedef struct render_post_viewport_prefix_s { // size 0x30
-        f32 source_x;                              // 0x00
-        f32 source_y;                              // 0x04
-        f32 source_right;                          // 0x08
-        f32 source_bottom;                         // 0x0c
-        f32 dest_x;                                // 0x10
-        f32 dest_y;                                // 0x14
-        f32 dest_right;                            // 0x18
-        f32 dest_bottom;                           // 0x1c
-        f32 width_scale;                           // 0x20
-        f32 height_scale;                          // 0x24
-        f32 x_offset;                              // 0x28
-        f32 y_offset;                              // 0x2c
+    typedef struct render_post_viewport_prefix_s {      // size 0x40
+        f32 source_x;                                   // 0x00
+        f32 source_y;                                   // 0x04
+        f32 source_right;                               // 0x08
+        f32 source_bottom;                              // 0x0c
+        f32 dest_x;                                     // 0x10
+        f32 dest_y;                                     // 0x14
+        f32 dest_right;                                 // 0x18
+        f32 dest_bottom;                                // 0x1c
+        f32 width_scale;                                // 0x20
+        f32 height_scale;                               // 0x24
+        f32 x_offset;                                   // 0x28
+        f32 y_offset;                                   // 0x2c
+        PC_SPECIAL_PROJECTION_ADJUST projection_adjust; // 0x30
     } RENDER_POST_VIEWPORT_PREFIX;
 
     extern RENDER_POST_VIEWPORT_PREFIX RenderPostViewportPrefix;

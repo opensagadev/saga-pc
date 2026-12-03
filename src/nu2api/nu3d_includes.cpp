@@ -22131,7 +22131,6 @@ void DrawAlphaImage(i32 rows, i32 cols, NUMTL *material, i32 use_pixel_offsets, 
     f32 scale_delta = far_scale - near_scale;
     f32 angle_delta = far_angle - near_angle;
     RENDER_POST_VIEWPORT_PREFIX saved_prefix = RenderPostViewportPrefix;
-    PC_SPECIAL_PROJECTION_ADJUST saved_adjust = PCSpecialProjectionAdjust;
     __declspec(align(16)) NUCAMERA camera;
     static f32 pixelOffsetX = 0;
     static f32 pixelOffsetY = 0;
@@ -22283,7 +22282,6 @@ void DrawAlphaImage(i32 rows, i32 cols, NUMTL *material, i32 use_pixel_offsets, 
         NuPrimSetCoordinateSystem(restore_mode);
     }
     RenderPostViewportPrefix = saved_prefix;
-    PCSpecialProjectionAdjust = saved_adjust;
 }
 
 extern "C" {

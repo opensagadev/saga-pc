@@ -2635,7 +2635,6 @@ extern "C" {
         NuVpSubmit(&viewport);
     }
 
-    PC_SPECIAL_PROJECTION_ADJUST PCSpecialProjectionAdjust = {1.0f, 1.0f, 0.0f, 0.0f};
     NUMTX PcGeometryAdjustedProjectionMatrix = {0};
     NUMTX PcGeometryTranslationMatrix = {0};
     NUMTX PcGeometryScaleMatrix = {0};
@@ -2647,11 +2646,11 @@ extern "C" {
         translation.x = 0.0f;
         translation.y = 0.0f;
         translation.z = 0.0f;
-        scale.x = PCSpecialProjectionAdjust.x_scale;
-        scale.y = PCSpecialProjectionAdjust.y_scale;
+        scale.x = RenderPostViewportPrefix.projection_adjust.x_scale;
+        scale.y = RenderPostViewportPrefix.projection_adjust.y_scale;
         NuMtxSetScale(&PcGeometryScaleMatrix, &scale);
-        translation.x = PCSpecialProjectionAdjust.x_offset;
-        translation.y = PCSpecialProjectionAdjust.y_offset;
+        translation.x = RenderPostViewportPrefix.projection_adjust.x_offset;
+        translation.y = RenderPostViewportPrefix.projection_adjust.y_offset;
         NuMtxSetTranslation(&PcGeometryTranslationMatrix, &translation);
         NuMtxMulH(&PcGeometryAdjustedProjectionMatrix, projection, &PcGeometryScaleMatrix);
         NuMtxMulH(&PcGeometryAdjustedProjectionMatrix, &PcGeometryAdjustedProjectionMatrix, &PcGeometryTranslationMatrix);
@@ -5314,7 +5313,8 @@ extern "C" {
         }
     }
 
-    RENDER_POST_VIEWPORT_PREFIX RenderPostViewportPrefix = {0.0f, 0.0f, 640.0f, 224.0f, 0.0f, 0.0f, 640.0f, 224.0f, 1.0f, 1.0f, 0.0f, 0.0f};
+    RENDER_POST_VIEWPORT_PREFIX RenderPostViewportPrefix = {
+        0.0f, 0.0f, 640.0f, 224.0f, 0.0f, 0.0f, 640.0f, 224.0f, 1.0f, 1.0f, 0.0f, 0.0f, {1.0f, 1.0f, 0.0f, 0.0f}};
     i32 PS2_VREZ_W = 640;
     i32 PS2_VREZ_H = 224;
 
@@ -5334,10 +5334,10 @@ extern "C" {
         RenderPostViewportPrefix.width_scale = (dest_right - dest_x) / width;
         f32 height = (f32)PS2_VREZ_H;
         RenderPostViewportPrefix.height_scale = (dest_bottom - dest_y) / height;
-        PCSpecialProjectionAdjust.x_scale = width / (source_right - source_x);
-        PCSpecialProjectionAdjust.y_scale = height / (source_bottom - source_y);
-        PCSpecialProjectionAdjust.x_offset = ((width - source_right) - source_x) * 2.0f / width;
-        PCSpecialProjectionAdjust.y_offset = ((height - source_bottom) - source_y) * -2.0f / height;
+        RenderPostViewportPrefix.projection_adjust.x_scale = width / (source_right - source_x);
+        RenderPostViewportPrefix.projection_adjust.y_scale = height / (source_bottom - source_y);
+        RenderPostViewportPrefix.projection_adjust.x_offset = ((width - source_right) - source_x) * 2.0f / width;
+        RenderPostViewportPrefix.projection_adjust.y_offset = ((height - source_bottom) - source_y) * -2.0f / height;
     }
 
     void fun_005ff750(void) {
@@ -7191,11 +7191,11 @@ extern "C" {
         NuCameraGetViewMtx();
         scale.z = 1.0f;
         translation.z = translation.y = translation.x = 0.0f;
-        scale.x = PCSpecialProjectionAdjust.x_scale;
-        scale.y = PCSpecialProjectionAdjust.y_scale;
+        scale.x = RenderPostViewportPrefix.projection_adjust.x_scale;
+        scale.y = RenderPostViewportPrefix.projection_adjust.y_scale;
         NuMtxSetScale(&PCSpecialProjectionScale, &scale);
-        translation.x = PCSpecialProjectionAdjust.x_offset;
-        translation.y = PCSpecialProjectionAdjust.y_offset;
+        translation.x = RenderPostViewportPrefix.projection_adjust.x_offset;
+        translation.y = RenderPostViewportPrefix.projection_adjust.y_offset;
         NuMtxSetTranslation(&PCSpecialProjectionTranslate, &translation);
         buffer->addr = (buffer->addr + 3) & ~3u;
         result = buffer->mtx_ptr;
