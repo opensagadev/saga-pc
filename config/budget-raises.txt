@@ -427,3 +427,4 @@ config/oddscan-budget.json declspec-align 197 retail aligns the clip boxes in Di
 config/oddscan-budget.json magic-flag 2556 SampleDevice reads the POV direction bits as (PcInputPovBits[direction] >> n) & 1, bit 0 included, as retail indexes the table per read
 config/declscan-budget.json C 463 the AI script diagnostic hooks are defined in aisysall.c after their argument-less callers (an earlier definition drops those calls), so the unit declares them first
 config/oddscan-budget.json magic-flag 2557 the legogame constant-first comparisons were rewritten variable-first, and the scanner sees a flag test it did not match in the 0 != (x & mask) form
+config/oddscan-budget.json magic-state 4302 NetStats::Draw stores its graph colours as ARGB literals in each overbrightening branch, as the inlined colour helper does
