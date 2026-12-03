@@ -46,7 +46,7 @@
 struct panel_movement_s;
 
 // Kept as an assert, not a layout comment: the declaration count of this unit steers
-// BlockadeRunnerDEjectCreature (docs/cleanup-audit.md, section 6).
+// BlockadeRunnerDEjectCreature (docs/codebase/layout-comments.md).
 
 i32 MosEisleyC_PastBarrier(GAMEOBJECT *object) {
     if (WORLD->current_level == MOSEISLEYC_LDATA) {
@@ -67,7 +67,7 @@ void DeathStarEscapeC_Reset(WORLDINFO *unused0) {
 }
 
 // Kept as an assert, not a layout comment: the declaration count of this unit steers
-// BlockadeRunnerDEjectCreature (docs/cleanup-audit.md, section 6).
+// BlockadeRunnerDEjectCreature (docs/codebase/layout-comments.md).
 
 i32 DeathStarShieldDown(void) {
     GIZMOBLOWUP *blowup;

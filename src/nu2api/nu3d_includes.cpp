@@ -696,7 +696,7 @@ typedef struct NULINEVERTEX2D { // size 0x1c
 } NULINEVERTEX2D;
 
 // Writes the texture coordinates of the current primitive vertex.
-static __forceinline void NuRndrPrimUV(f32 u, f32 v) {
+static void NuRndrPrimUV(f32 u, f32 v) {
     NULGTVERTEX *uv_vertex = NuPrimStreamBufferPointer->vertex_ptr;
     uv_vertex->u = u;
     uv_vertex->v = v;
@@ -902,9 +902,7 @@ static void Nu3dIncludesMtxFlipZ(NUMTX *matrix) {
 
 extern "C" {
 
-    // noinline: the original calls VisibilityAbsoluteFour out of line from NuCameraBuildClipPlanes; VC8 would inline
-    // it there.
-    static __declspec(noinline) void VisibilityAbsoluteFour(NUVEC4 *destination, NUVEC4 *source) {
+    static void VisibilityAbsoluteFour(NUVEC4 *destination, NUVEC4 *source) {
         NU_FABS_STORE(destination->x, source->x);
         NU_FABS_STORE(destination->y, source->y);
         NU_FABS_STORE(destination->z, source->z);
@@ -1016,9 +1014,7 @@ static f32 Nu3dIncludesVuVecDot(const VuVec &a, const VuVec &b) {
 extern "C" {
 
     /* Shared private helper (source in EAX, destination in ECX): component-wise |v|. */
-    // noinline: the original calls NuVec4AbsPrivate out of line from NuDisplayListUpdateSpecial; VC8 would inline it
-    // there.
-    static __declspec(noinline) void NuVec4AbsPrivate(NUVEC4 *out, const NUVEC4 *in) {
+    static void NuVec4AbsPrivate(NUVEC4 *out, const NUVEC4 *in) {
         f32 value;
         u32 bits;
         value = in->x;
@@ -2495,9 +2491,9 @@ void NuSpeedBlurFilterGen::computeSpeedBlur(NUVEC4 *result) {
     NuVec4MtxTransformH(&motion, &previous_inverse.rows[3], &parameters->current);
     if (motion.z < 0.0f) {
         NuVec4MtxTransformH(&motion, &current_inverse.rows[3], &parameters->previous);
-        motion.x = (f32)((f64)motion.x * -1.0);
-        motion.y = (f32)((f64)motion.y * -1.0);
-        motion.z = (f32)((f64)motion.z * -1.0);
+        motion.x = motion.x * -1.0;
+        motion.y = motion.y * -1.0;
+        motion.z = motion.z * -1.0;
     }
     NuVec4Scale(&motion, &motion, 1.0f / motion.w);
     motion.x *= motionFactorPan;
@@ -3831,9 +3827,9 @@ extern "C" void PostShadowComputeCapsule(const NUVEC4 *direction, const NUVEC4 *
         center->y += corners[i].y;
         center->z += corners[i].z;
     }
-    center->x = (f32)((f64)center->x * 0.125);
-    center->y = (f32)((f64)center->y * 0.125);
-    center->z = (f32)((f64)center->z * 0.125);
+    center->x = center->x * 0.125;
+    center->y = center->y * 0.125;
+    center->z = center->z * 0.125;
     *radius = 0.0f;
     f32 distance;
     __declspec(align(16)) NUVEC4 delta;
@@ -4460,7 +4456,7 @@ extern "C" {
         NuFree(set, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\nuanim.c", 0x51e);
     }
 
-    i32 fun_005c9fe0(void) {
+    i32 NuAnimCurveCreate(void) {
         return 0;
     }
 
@@ -6619,13 +6615,13 @@ extern "C" {
             }
             if ((override_flags & 4) != 0) {
                 scale->x = (f32)((f64)scale->x + override->scale.x);
-                scale->y = (f32)((f64)scale->y + override->scale.y);
-                scale->z = (f32)((f64)scale->z + override->scale.z);
+                scale->y = scale->y + override->scale.y;
+                scale->z = scale->z + override->scale.z;
             }
             NuMtxPreScaleVU0(matrix, scale);
-            scale->x = (f32)((f64)scale->x * parent_scale->x);
-            scale->y = (f32)((f64)scale->y * parent_scale->y);
-            scale->z = (f32)((f64)scale->z * parent_scale->z);
+            scale->x = scale->x * parent_scale->x;
+            scale->y = scale->y * parent_scale->y;
+            scale->z = scale->z * parent_scale->z;
         }
         if ((node_flags & ANI3_NODE_SCALE_COMPENSATE) != 0) {
             NUVEC reciprocal;
@@ -6641,9 +6637,9 @@ extern "C" {
                 reciprocal.z = (f32)(1.0 / parent_scale->z);
             }
             NuMtxScaleVU0(matrix, &reciprocal);
-            scale->x = (f32)((f64)scale->x * reciprocal.x);
-            scale->y = (f32)((f64)scale->y * reciprocal.y);
-            scale->z = (f32)((f64)scale->z * reciprocal.z);
+            scale->x = scale->x * reciprocal.x;
+            scale->y = scale->y * reciprocal.y;
+            scale->z = scale->z * reciprocal.z;
         }
 
         /* Translation is always evaluated, independent of node flag2. */
@@ -6657,8 +6653,8 @@ extern "C" {
         }
         if ((override_flags & 2) != 0) {
             translation.x = (f32)((f64)translation.x + override->translation.x);
-            translation.y = (f32)((f64)translation.y + override->translation.y);
-            translation.z = (f32)((f64)translation.z + override->translation.z);
+            translation.y = translation.y + override->translation.y;
+            translation.z = translation.z + override->translation.z;
         }
         NuMtxTranslate(matrix, &translation);
         if ((joint->flags & 8) != 0) {
@@ -6676,8 +6672,8 @@ extern "C" {
         Nu3dIncludesMtxFlipZ(matrix);
     }
 
-    void fun_005cf460(DWA_CURVE_CELL *curves, i8 *formats, u8 node_flags, NUANIM_TIME2 *time, NUHGOBJ_EVAL_JOINT *joint, NUVEC *scale,
-                      NUVEC *parent_scale, NUMTX *matrix, NUHGOBJ_JOINT_OVERRIDE *joint_override) {
+    void NuAnimCurve2SetApplyToJoint(DWA_CURVE_CELL *curves, i8 *formats, u8 node_flags, NUANIM_TIME2 *time, NUHGOBJ_EVAL_JOINT *joint,
+                                     NUVEC *scale, NUVEC *parent_scale, NUMTX *matrix, NUHGOBJ_JOINT_OVERRIDE *joint_override) {
         PCBuildLegacySkeletalJoint(curves, formats, node_flags, time, joint, scale, parent_scale, matrix, joint_override, NULL, NULL);
     }
 
@@ -9358,7 +9354,7 @@ extern "C" {
         }
     }
 
-    void fun_005d38a0(void) {
+    void NuHGobjEvalAnim(void) {
         AnimationDiagnosticNoOp();
     }
 
@@ -9799,34 +9795,34 @@ void NuRndrEndReflectionRender(void) {
 
 extern "C" i32 dat_00973934 = 0;
 
-extern "C" i32 fun_005d46d0(void) {
+extern "C" i32 NuRndIsReflectionGobj(void) {
     return dat_00973934;
 }
 
 extern "C" i32 dat_0097393c = 0;
 
-extern "C" i32 fun_005d46e0(void) {
+extern "C" i32 NuRndrWasDrawnUnreflectedGobj(void) {
     return dat_0097393c;
 }
 
 extern "C" i32 dat_00973938 = 0;
 
-extern "C" void fun_005d46f0(void) {
+extern "C" void NuRndrStartShadowReceiveRender(void) {
     dat_00973938 = 1;
 }
 
-extern "C" void fun_005d4700(void) {
+extern "C" void NuRndrEndShadowReceiveRender(void) {
     dat_00973938 = 0;
 }
 
-extern "C" i32 fun_005d4710(void) {
+extern "C" i32 NuRndIsShadowReceiveRenderGobj(void) {
     return dat_00973938;
 }
 
-extern "C" void fun_005d4720(void) {
+extern "C" void NuRndrSetCullDebug(void) {
 }
 
-extern "C" i32 fun_005d4730(void) {
+extern "C" i32 NuRndrGetCullDebug(void) {
     return 0;
 }
 
@@ -9855,10 +9851,10 @@ void NuRndrCalcRandEllipsePos(NUVEC4 *position, NUMTX *matrix, NUVEC *axes) {
     f32 length;
     f32 scale;
 
-    random.x = (f32)((f64)NuWindRand() - 32768.0);
-    random.y = (f32)((f64)NuWindRand() - 32768.0);
-    random.z = (f32)((f64)NuWindRand() - 32768.0);
-    length = (f32)((f64)random.x * random.x + (f64)random.y * random.y + (f64)random.z * random.z);
+    random.x = (f64)NuWindRand() - 32768.0;
+    random.y = (f64)NuWindRand() - 32768.0;
+    random.z = (f64)NuWindRand() - 32768.0;
+    length = random.x * random.x + random.y * random.y + random.z * random.z;
     scale = 1.0f / NuFsqrt(length);
     random.x *= scale;
     random.y *= scale;
@@ -9875,10 +9871,10 @@ void NuRndrCalcRandCylinderPos(NUVEC4 *position, NUMTX *matrix, NUVEC *axes) {
     f32 length;
     f32 scale;
 
-    random.x = (f32)((f64)(NuWindRand() - 32768) * (1.0 / 32768.0));
-    random.y = (f32)((f64)NuWindRand() - 32768.0);
-    random.z = (f32)((f64)NuWindRand() - 32768.0);
-    length = (f32)((f64)random.y * random.y + (f64)random.z * random.z);
+    random.x = (f64)(NuWindRand() - 32768) * (1.0 / 32768.0);
+    random.y = (f64)NuWindRand() - 32768.0;
+    random.z = (f64)NuWindRand() - 32768.0;
+    length = random.y * random.y + random.z * random.z;
     scale = 1.0f / NuFsqrt(length);
     random.y *= scale;
     random.z *= scale;
@@ -11633,7 +11629,7 @@ extern "C" {
         NuTimeBar_PeakReset = 1;
     }
 
-    void fun_005d86c0(void) {
+    void NuTimeBarSetScaleY(void) {
     }
 
     i32 NuTimeBar_EngineEnabled = 0;
@@ -11929,7 +11925,7 @@ extern "C" {
         }
     }
 
-    void fun_005d90e0(NUGSCN *scene) {
+    void NuPortalResetActive(NUGSCN *scene) {
         u32 index;
         for (index = 0; index < (u32)scene->max_portals; ++index) {
             scene->portals[index].flags |= 2;
@@ -12448,7 +12444,7 @@ extern "C" {
     }
 
     /* Marks the rooms the camera can see: its own room and the room of every portal frustum. */
-    void fun_005da330(NUGSCN *scene, u8 *visible) {
+    void NuPortalRoomClipTestAll(NUGSCN *scene, u8 *visible) {
         if (scene == NULL || scene->max_portals == 0) {
             return;
         }
@@ -12592,8 +12588,10 @@ extern "C" void ReadInstAnimBlockDlist(NUFILE file, NUGSCN *scene) {
         for (i = 0; i < display_list->special_count; i++) {
             i32 index = (i32)display_list->specials[i].instance_animation;
             if (index != -1) {
+                NUDISPLAY_SPECIAL *specials;
                 display_list->specials[i].instance_animation = &animations[index];
-                display_list->specials[i].instance_animation->matrix = display_list->specials[i].instance_matrix;
+                specials = display_list->specials;
+                display_list->specials[i].instance_animation->matrix = specials[i].instance_matrix;
                 display_list->specials[i].instance_animation->instance_index = i;
             } else {
                 display_list->specials[i].instance_animation = NULL;
@@ -12732,25 +12730,25 @@ extern "C" {
 
     i32 dat_009739b4 = 0;
 
-    void fun_005dab30(i32 value) {
+    void NuGScnToVideoMem(i32 value) {
         dat_009739b4 = value;
     }
 
     i32 dat_009739b8 = 0;
 
-    void fun_005dab40(i32 value) {
+    void NuGScnFromVideoMem(i32 value) {
         dat_009739b8 = value;
     }
 
     i32 dat_009739bc = 0;
 
-    void fun_005dab50(i32 value) {
+    void NuHGobjToVideoMem(i32 value) {
         dat_009739bc = value;
     }
 
     i32 dat_009739c0 = 0;
 
-    void fun_005dab60(i32 value) {
+    void NuHGobjFromVideoMem(i32 value) {
         dat_009739c0 = value;
     }
 
@@ -12974,7 +12972,7 @@ extern "C" {
 }
 
 void NuRndrLine2di(i32 x0, i32 y0, i32 x1, i32 y1, i32 colour, NUMTL *material) {
-    i32 colour_local = colour; // MATCH-EXCEPTION: parameter copied to a local; VC8 register choice (U20)
+    i32 colour_local = colour;
     NULGTVERTEX *vertex;
     ++NuPrimCSPos;
     NuPrimSetCoordinateSystem(0);
@@ -12983,12 +12981,12 @@ void NuRndrLine2di(i32 x0, i32 y0, i32 x1, i32 y1, i32 colour, NUMTL *material) 
     vertex = NuPrimStreamBufferPointer->vertex_ptr;
     vertex->u = 0.0f;
     vertex->v = 0.0f;
-    NuPrim2DAddXYZ((f32)((f64)x0 * 0.0625), (f32)((f64)y0 * 0.0625), 0.0f);
+    NuPrim2DAddXYZ((f64)x0 * 0.0625, (f64)y0 * 0.0625, 0.0f);
     NuRndrPrimSetColourLocal(colour_local);
     vertex = NuPrimStreamBufferPointer->vertex_ptr;
     vertex->u = 1.0f;
     vertex->v = 1.0f;
-    NuPrim2DAddXYZ((f32)((f64)x1 * 0.0625), (f32)((f64)y1 * 0.0625), 0.0f);
+    NuPrim2DAddXYZ((f64)x1 * 0.0625, (f64)y1 * 0.0625, 0.0f);
     NuPrim2DEnd();
     --NuPrimCSPos;
     NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[NuPrimCSPos]);
@@ -13041,7 +13039,7 @@ void NuRndrRect2d(f32 x, f32 y, f32 z, f32 width, f32 height, i32 colour, NUMTL 
 
 void NuRndrRect2di(i32 x, i32 y, i32 width, i32 height, i32 colour, NUMTL *material) {
     f32 sx = (f32)((f64)x * 0.0625);
-    f32 sy = (f32)((f64)y * 0.0625);
+    f32 sy = (f64)y * 0.0625;
     f32 sw;
     f32 sh;
     NULGTVERTEX *vertex;
@@ -13057,8 +13055,8 @@ void NuRndrRect2di(i32 x, i32 y, i32 width, i32 height, i32 colour, NUMTL *mater
     vertex = NuPrimStreamBufferPointer->vertex_ptr;
     vertex->u = 1.0f;
     vertex->v = 1.0f;
-    sw = (f32)((f64)width * 0.0625);
-    sh = (f32)((f64)height * 0.0625);
+    sw = (f64)width * 0.0625;
+    sh = (f64)height * 0.0625;
     NuPrim2DAddXYZ(sx + sw, sy + sh, 0.0f);
     NuPrim2DEnd();
     --NuPrimCSPos;
@@ -13078,7 +13076,7 @@ void NuRndrRectUV2dNoScale(f32 x, f32 y, f32 z, f32 width, f32 height, f32 u0, f
 
 void NuRndrRectUV2di(i32 x, i32 y, i32 width, i32 height, f32 u0, f32 v0, f32 u1, f32 v1, i32 colour, NUMTL *material) {
     f32 sx = (f32)((f64)x * 0.0625);
-    f32 sy = (f32)((f64)y * 0.0625);
+    f32 sy = (f64)y * 0.0625;
     f32 sw;
     f32 sh;
     NULGTVERTEX *vertex;
@@ -13094,8 +13092,8 @@ void NuRndrRectUV2di(i32 x, i32 y, i32 width, i32 height, f32 u0, f32 v0, f32 u1
     vertex->u = u1;
     vertex->v = v1;
     NuRndrPrimSetColourLocal(colour);
-    sw = (f32)((f64)width * 0.0625);
-    sh = (f32)((f64)height * 0.0625);
+    sw = (f64)width * 0.0625;
+    sh = (f64)height * 0.0625;
     NuPrim2DAddXYZ(sx + sw, sy + sh, 0.0f);
     NuPrim2DEnd();
     --NuPrimCSPos;
@@ -13127,9 +13125,9 @@ i32 NuRndrLineStrip2d(NURND_VERTEX2D *vertices, NUMTL *material, i32 count) {
 
 void NuRndrLineRect2di(i32 x, i32 y, i32 width, i32 height, i32 colour, NUMTL *material) {
     f32 fx = (f32)((f64)x * 0.0625);
-    f32 fy = (f32)((f64)y * 0.0625);
-    f32 fwidth = (f32)((f64)width * 0.0625);
-    f32 fheight = (f32)((f64)height * 0.0625);
+    f32 fy = (f64)y * 0.0625;
+    f32 fwidth = (f64)width * 0.0625;
+    f32 fheight = (f64)height * 0.0625;
     NULGTVERTEX *vertex;
     ++NuPrimCSPos;
     NuPrimSetCoordinateSystem(0);
@@ -13166,9 +13164,9 @@ void NuRndrLineRect2di(i32 x, i32 y, i32 width, i32 height, i32 colour, NUMTL *m
 
 void NuRndrGradRect2di(i32 x, i32 y, i32 width, i32 height, u32 *colours, NUMTL *material) {
     f32 sx = (f32)((f64)x * 0.0625);
-    f32 sy = (f32)((f64)y * 0.0625);
-    f32 sw = (f32)((f64)width * 0.0625);
-    f32 sh = (f32)((f64)height * 0.0625);
+    f32 sy = (f64)y * 0.0625;
+    f32 sw = (f64)width * 0.0625;
+    f32 sh = (f64)height * 0.0625;
     NULGTVERTEX *vertex;
     ++NuPrimCSPos;
     NuPrimSetCoordinateSystem(0);
@@ -13286,8 +13284,8 @@ void NuRndrLine3dDbg(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, i32 colour)
 
 void NuRndrRectUV2diZ(i32 x, i32 y, i32 width, i32 height, f32 u0, f32 v0, f32 u1, f32 v1, i32 colour, NUMTL *material, i32 z) {
     f32 sx = (f32)((f64)x * 0.0625);
-    f32 sy = (f32)((f64)y * 0.0625);
-    f32 sz = (f32)((f64)z * (1.0f / 16777215.0f));
+    f32 sy = (f64)y * 0.0625;
+    f32 sz = (f64)z * (1.0f / 16777215.0f);
     f32 sw;
     f32 sh;
     NULGTVERTEX *vertex;
@@ -13303,8 +13301,8 @@ void NuRndrRectUV2diZ(i32 x, i32 y, i32 width, i32 height, f32 u0, f32 v0, f32 u
     vertex->u = u1;
     vertex->v = v1;
     NuRndrPrimSetColourLocal(colour);
-    sw = (f32)((f64)width * 0.0625);
-    sh = (f32)((f64)height * 0.0625);
+    sw = (f64)width * 0.0625;
+    sh = (f64)height * 0.0625;
     NuPrim2DAddXYZ(sx + sw, sy + sh, sz);
     NuPrim2DEnd();
     --NuPrimCSPos;
@@ -13326,7 +13324,7 @@ void NuRndrLineStrip2di(i32 *positions, f32 *uvs, i32 count, i32 colour, NUMTL *
                 vertex->u = uvs[i * 2];
                 vertex->v = v;
             }
-            NuPrim2DAddXYZ((f32)((f64)positions[i * 2] * 0.0625), (f32)((f64)positions[i * 2 + 1] * 0.0625), 0.0f);
+            NuPrim2DAddXYZ((f64)positions[i * 2] * 0.0625, (f64)positions[i * 2 + 1] * 0.0625, 0.0f);
             ++i;
         } while (--count != 0);
     }
@@ -13350,7 +13348,7 @@ void NuRndrTriStrip2di(i32 *positions, f32 *uvs, i32 count, i32 colour, NUMTL *m
                 vertex->u = uvs[i * 2];
                 vertex->v = v;
             }
-            NuPrim2DAddXYZ((f32)((f64)positions[i * 2] * 0.0625), (f32)((f64)positions[i * 2 + 1] * 0.0625), 0.0f);
+            NuPrim2DAddXYZ((f64)positions[i * 2] * 0.0625, (f64)positions[i * 2 + 1] * 0.0625, 0.0f);
             ++i;
         } while (--count != 0);
     }
@@ -13365,9 +13363,9 @@ extern "C" void fun_005dc3e0(void) {
 
 void NuRndrGradRectUV2di(i32 x, i32 y, i32 width, i32 height, f32 u0, f32 v0, f32 u1, f32 v1, u32 *colours, void *material) {
     f32 sx = (f32)((f64)x * 0.0625);
-    f32 sy = (f32)((f64)y * 0.0625);
-    f32 sw = (f32)((f64)width * 0.0625);
-    f32 sh = (f32)((f64)height * 0.0625);
+    f32 sy = (f64)y * 0.0625;
+    f32 sw = (f64)width * 0.0625;
+    f32 sh = (f64)height * 0.0625;
     NULGTVERTEX *vertex;
     ++NuPrimCSPos;
     NuPrimSetCoordinateSystem(0);
@@ -13399,10 +13397,10 @@ void NuRndrGradRectUV2di(i32 x, i32 y, i32 width, i32 height, f32 u0, f32 v0, f3
 
 extern "C" void NuRndrGradRect2diZ(i32 x, i32 y, i32 width, i32 height, u32 *colours, NUMTL *material, i32 z) {
     f32 sx = (f32)((f64)x * 0.0625);
-    f32 sy = (f32)((f64)y * 0.0625);
-    f32 sw = (f32)((f64)width * 0.0625);
-    f32 sh = (f32)((f64)height * 0.0625);
-    f32 sz = (f32)((f64)z * (1.0f / 16777215.0f));
+    f32 sy = (f64)y * 0.0625;
+    f32 sw = (f64)width * 0.0625;
+    f32 sh = (f64)height * 0.0625;
+    f32 sz = (f64)z * (1.0f / 16777215.0f);
     ++NuPrimCSPos;
     NuPrimSetCoordinateSystem(0);
     NuPrim2DBegin(13, 7, material);
@@ -16874,7 +16872,7 @@ extern "C" {
         NuStrCat(filename, ".tex");
     }
 
-    i32 fun_005e55c0(void) {
+    i32 NuTexSwapHires(void) {
         return 0;
     }
 
@@ -16885,7 +16883,7 @@ extern "C" {
         return 0;
     }
 
-    void fun_005e5620(void) {
+    void NuTexUnloadHires(void) {
     }
 
     void NuTexDestroy(i32 texture_id) {
@@ -19752,7 +19750,7 @@ extern "C" {
             font = system_qfont;
         }
         if (font != NULL) {
-            stream = (NuQFntMode & 2) != 0 ? NULL : (void *)font->material->print_stream;
+            stream = (NuQFntMode & 2) != 0 ? NULL : (void *)&font->material->print_stream;
             NuQFntMoveRS(stream, font, x, y, z);
         }
     }
@@ -19890,25 +19888,32 @@ extern "C" {
     }
 
     VUFNT *NuQFntLoadPtr(char *path, char *texture_path, i32 flags, i32 plane, VARIPTR *buffer, VARIPTR *end) {
-        VUFNT *font = NuQFntRead(path, buffer, *end);
         VARIPTR saved;
-        char filename[1024];
-        VUFNT *reader;
-        NUQFNT_RENDER_DATA *platform;
-        i32 size;
         i32 texture_id;
+        char filename[1024];
+        NUQFNT_RENDER_DATA *platform;
+        VUFNT *reader;
+        i32 size;
+        VUFNT *font = NuQFntRead(path, buffer, *end);
+        u32 address;
+        char unused;
         if (font != NULL) {
             return font;
         }
         saved = *buffer;
         buffer->addr = (buffer->addr + 15) & ~15U;
         sprintf(filename, "%s.qfn", path);
-        size = NuFileLoadBuffer(filename, buffer->void_ptr, end->addr - buffer->addr);
+        address = buffer->addr;
+        size = NuFileLoadBuffer(filename, buffer->void_ptr, end->addr - address);
         if (size != 0) {
+            VUCHARIDX *unicode_map;
+            VUCHARIDX *relocated;
             font = (VUFNT *)buffer->void_ptr;
             reader = font;
             reader->glyphs = (VUFNTCHAR *)((u32)reader->glyphs + (u32)font);
-            reader->unicode_map = (VUCHARIDX *)((u32)reader->unicode_map + (u32)font);
+            relocated = (VUCHARIDX *)((u32)reader->unicode_map + (u32)font);
+            unicode_map = relocated;
+            reader->unicode_map = unicode_map;
             buffer->addr = (buffer->addr + size + 15) & ~15U;
             platform = (NUQFNT_RENDER_DATA *)buffer->void_ptr;
             reader->platform_data = platform;
@@ -19926,11 +19931,15 @@ extern "C" {
             if (texture_id != 0) {
                 font->material = NuMtlCreate(1);
                 if (font->material != NULL) {
+                    u32 attribs;
+                    NUMTL *material;
                     font->material->diffuse_r = 1.0f;
                     font->material->diffuse_g = 1.0f;
                     font->material->diffuse_b = 1.0f;
-                    font->material->attribs.word = (font->material->attribs.word & ~0x1000U) | 0x2000U;
-                    font->material->attribs.word |= 0xc000U;
+                    material = font->material;
+                    material->attribs.word = (font->material->attribs.word & ~0x1000U) | 0x2000U;
+                    attribs = font->material->attribs.word;
+                    font->material->attribs.word = attribs | 0xc000U;
                     font->material->opacity = 1.0f;
                     font->material->attribs.word = (font->material->attribs.word & ~14U) | 1U;
                     font->material->attribs.word |= 0x40000U;
@@ -20311,7 +20320,7 @@ extern "C" {
         f32 amplitude = (f32)(((f64)wind_scale / 65535.0) * global_windscale);
         f32 speed = (f32)(((f64)wind_speed / 65535.0) * global_windspeed);
         u32 seed = (u32)wind_speed;
-        f32 random_phase = (f32)((f64)NuRandFloatSeeded(&seed) * (f64)3.142f * 2.0);
+        f32 random_phase = NuRandFloatSeeded(&seed) * 3.142f * 2.0;
         f32 phase = (f32)PCWindFrameCount * speed + random_phase;
         f32 cos_half = (f32)(NuTrigTable[((0x4000 - (i32)(((f32)(phase * (f64)2.3f)) * -10430.3779296875)) >> 1) & 0x7fff] * 0.5);
         f32 cos_quarter = (f32)(NuTrigTable[((0x4000 - (i32)(((f32)(phase * (f64)4.4f)) * -10430.3779296875)) >> 1) & 0x7fff] * 0.25);
@@ -20656,7 +20665,7 @@ void NuCameraSetVPortClipMtx(NUMTX *out, NUMTX *view, NUCAMERA *camera, i32 fast
         } else {
             near_clip = camera->near_clip_override;
         }
-        half_fov = (f32)((f64)camera->fov * 0.5);
+        half_fov = camera->fov * 0.5;
         angle = (i32)((f64)half_fov * AIPathAngularScale);
         cotangent = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff] / NuTrigTable[(angle >> 1) & 0x7fff];
         horizontal = (camera->aspect * cotangent) * vpCurrent.projection_scale_x;
@@ -20691,7 +20700,7 @@ void NuCameraSetScissorClipMtx(NUMTX *out, NUMTX *view, NUCAMERA *camera, i32 fa
         } else {
             near_clip = camera->near_clip_override;
         }
-        half_fov = (f32)((f64)camera->fov * 0.5);
+        half_fov = camera->fov * 0.5;
         angle = (i32)((f64)half_fov * AIPathAngularScale);
         cotangent = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff] / NuTrigTable[(angle >> 1) & 0x7fff];
         horizontal = (camera->aspect * vpCurrent.scissor_scale_x) * cotangent;
@@ -20781,7 +20790,7 @@ void NuCameraSetEx(NUCAMERA *camera, i32 fast) {
         clip_planes.m23 = clip_planes.m22;
         clip_planes.m33 = 0.0f;
         side = (clip_planes.m22 / clip_planes.m12) / camera->aspect;
-        squared = (f32)((f64)side * side + 1.0);
+        squared = side * side + 1.0;
         reciprocal = 1.0f / NuFsqrt(squared);
         clip_planes.m00 = -reciprocal;
         clip_planes.m10 = 0.0f;
@@ -21543,7 +21552,7 @@ extern "C" {
         return scene;
     }
 
-    NUGSCN *fun_005ef490(NUGSCN *scene, VARIPTR *buffer) {
+    NUGSCN *NuGScnReadForMultiRender(NUGSCN *scene, VARIPTR *buffer) {
         u8 *original_data = scene->resource_data;
         u32 size = scene->resource_size;
         i32 delta;
@@ -21727,9 +21736,10 @@ extern "C" {
 }
 
 extern "C" void NuDisplayListCreateDynMtlList_candidate(VARIPTR *buffer, VARIPTR end) {
+    VARIPTR *buffer_local = buffer;
     i32 i;
     NUDISPLAYLISTITEM *first;
-    NuDisplayListCreate(&PCDynamicDisplayScene, buffer, end, PCMaterialBlockItemCount * 600, 600, 0, 0, 600, 0, 0);
+    NuDisplayListCreate(&PCDynamicDisplayScene, buffer_local, end, PCMaterialBlockItemCount * 600, 600, 0, 0, 600, 0, 0);
     i32 geometry = PCMaterialGeometryItemIndex;
     i32 block = PCMaterialBlockItemCount;
     PCDynamicDisplayScene.sort_count = 0;
@@ -21760,29 +21770,29 @@ extern "C" void NuDisplayListCreateDynMtlList_candidate(VARIPTR *buffer, VARIPTR
         PCDynamicDisplayScene.material_lists[i + 5]->scene = &PCDynamicDisplayScene;
         PCDynamicDisplayScene.material_lists[i + 5]->material_id = i + 5;
     }
-    buffer->addr = (buffer->addr + 15) & ~15u;
+    buffer_local->addr = (buffer_local->addr + 15) & ~15u;
     PCDisplayMaterialAddCount = 0;
-    PCDisplayMaterialAddQueue = (NUMTL **)buffer->void_ptr;
-    buffer->addr += 600 * sizeof(NUMTL *);
+    PCDisplayMaterialAddQueue = (NUMTL **)buffer_local->void_ptr;
+    buffer_local->addr += 600 * sizeof(NUMTL *);
     PCDisplayMaterialDeleteCount = 0;
-    PCDisplayMaterialDeleteQueue = (NUMTL **)buffer->void_ptr;
-    buffer->addr += 600 * sizeof(NUMTL *);
-    PCDisplayMaterialReferenceCounts = buffer->u8_ptr;
-    buffer->addr += 600;
-    PCDisplayMaterialStreamUsed = buffer->u8_ptr;
-    buffer->addr += 600;
+    PCDisplayMaterialDeleteQueue = (NUMTL **)buffer_local->void_ptr;
+    buffer_local->addr += 600 * sizeof(NUMTL *);
+    PCDisplayMaterialReferenceCounts = buffer_local->u8_ptr;
+    buffer_local->addr += 600;
+    PCDisplayMaterialStreamUsed = buffer_local->u8_ptr;
+    buffer_local->addr += 600;
     memset(PCDisplayMaterialReferenceCounts, 0, 600);
     memset(PCDisplayMaterialStreamUsed, 0, 600);
-    PCDisplayMaterialStreamStart.addr = (buffer->addr + 15) & ~15u;
-    buffer->addr = ((buffer->addr + 15) & ~15u) + 0x12c00;
-    PCDisplayMaterialStreamEnd = *buffer;
+    PCDisplayMaterialStreamStart.addr = (buffer_local->addr + 15) & ~15u;
+    buffer_local->addr = ((buffer_local->addr + 15) & ~15u) + 0x12c00;
+    PCDisplayMaterialStreamEnd = *buffer_local;
     first = PCDisplayList2d.first;
     first->type = NUDLIST_NEXT;
     first->next = NULL;
     first->id = NUDLISTITEM_JUMP;
     PCDisplayList2d.mtl_last = PCDisplayList2d.first;
-    PCDisplayList2d.state = (NURNDRLIBSTATE *)((buffer->addr + 3) & ~3u);
-    buffer->addr = ((buffer->addr + 3) & ~3u) + sizeof(NURNDRLIBSTATE);
+    PCDisplayList2d.state = (NURNDRLIBSTATE *)((buffer_local->addr + 3) & ~3u);
+    buffer_local->addr = ((buffer_local->addr + 3) & ~3u) + sizeof(NURNDRLIBSTATE);
     NuDisplayListResetStateCache(PCDisplayList2d.state);
     PCDynamicDisplayScene.render_flags |= 0x10;
     PCDisplayList2d.mtl_last = PCDisplayList2d.first;
@@ -21799,7 +21809,7 @@ i32 NuDisplayListAddRenderScene(void) {
     NUDISPLAYLIST *dlist;
     NUDISPLAYLISTITEM *item;
     i32 count;
-    i32 n;
+    i32 n = 0;
     i32 m;
     i32 result;
 

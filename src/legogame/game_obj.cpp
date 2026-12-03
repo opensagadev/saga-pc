@@ -2034,7 +2034,7 @@ void UpdateGameObjects(WORLDINFO *world) {
                 AIFireIntervalMul = (f64)AIFireIntervalMul * 2.0;
             }
         }
-        GhostLightMul = SeekLinearF(GhostLightMul, (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.5 + 0.75), (f32)((f64)FRAMETIME * 2.0));
+        GhostLightMul = SeekLinearF(GhostLightMul, (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.5 + 0.75), FRAMETIME * 2.0);
         if (GhostLightMul == GhostLightTargetMul) {
             GhostLightTargetMul = (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.5 + 0.75);
         }
@@ -2440,12 +2440,12 @@ void UpdateGameObjects(WORLDINFO *world) {
                 } else {
                     position = object->upper_position;
                 }
-                height = (f32)((f64)object->bounds_half_height * 0.5);
+                height = object->bounds_half_height * 0.5;
                 if (height < (f64)0.21f) {
                     height = 0.21f;
                 }
                 position.y = position.y + height;
-                amplitude = (f32)((f64)object->bounds_radius * (f64)0.05f);
+                amplitude = object->bounds_radius * 0.05f;
                 base = (u16)((object->object_id & 7) << 13);
                 position.x =
                     NuTrigTable[((base + (u16)(i32)(NuFmod(GameTimer.time_elapsed, 1.5f) / 1.5 * 65536.0)) >> 1) & 0x7fff] * amplitude +
@@ -2650,7 +2650,7 @@ i32 KillGameObject(GAMEOBJECT *object, i32 reason, i32 unused) {
         } else if (object->id == id_DRAGBOMB) {
             GameCam_NewShake(GameCam, 1.0f, 1.0f, 1.0f);
             NewRumbleAllPlayers(1.0f, 0.1f, 0, 0);
-            AddExplosion(&object->collision_position, (f32)((f64)AreaPickupScale * (f64)0.6f), 0.5f, NULL, -1,
+            AddExplosion(&object->collision_position, AreaPickupScale * 0.6f, 0.5f, NULL, -1,
                          EXPLOSION_HITS_CHARACTERS | EXPLOSION_HITS_BLOWUPS | EXPLOSION_HITS_PARTS | EXPLOSION_KILLS_NON_BOSS);
             if (Cheat_IsOn(5)) {
                 debris[0] = 125;
@@ -2677,8 +2677,8 @@ i32 KillGameObject(GAMEOBJECT *object, i32 reason, i32 unused) {
         }
         if ((object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0) {
             momentum.x = (f32)((f64)object->velocity.x * 0.5);
-            momentum.y = (f32)((f64)object->velocity.y * 0.5);
-            momentum.z = (f32)((f64)object->velocity.z * 0.5);
+            momentum.y = object->velocity.y * 0.5;
+            momentum.z = object->velocity.z * 0.5;
         } else {
             momentum = v000;
         }
@@ -2721,7 +2721,7 @@ i32 KillGameObject(GAMEOBJECT *object, i32 reason, i32 unused) {
     } else {
         object->velocity.x = (f32)((f64)object->velocity.x * 0.5);
         object->velocity.y = (f32)(0.5 * ((f64)object->velocity.y));
-        object->velocity.z = (f32)((f64)object->velocity.z * 0.5);
+        object->velocity.z = object->velocity.z * 0.5;
     }
     if (reason == KILL_REASON_FELL) {
         reason = KILL_REASON_KILLED;
@@ -3316,7 +3316,7 @@ i32 ObjHitObj(GAMEOBJECT *attacker, GAMEOBJECT *target, i32 damage, u16 flags, i
     reaction_trigger = 0;
     random = qrand();
     original_damage = damage;
-    random_unit = (f32)((f64)random * 1.5259021893143654e-05);
+    random_unit = (f64)random * 1.5259021893143654e-05;
     objhitobj_nohurtsfx = 0;
     objhitobj_noimpactsfx = 0;
     objhitobj_noattackerrumble = 0;

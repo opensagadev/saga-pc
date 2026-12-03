@@ -271,7 +271,7 @@ i32 GameObjectNearFloor(GAMEOBJECT *object, f32 height, f32 *distance) {
     if (!(height > 0.0f)) {
         height = 0.0f;
     }
-    height = (f32)((f64)height * NuTimeBarSlotWidth);
+    height = height * NuTimeBarSlotWidth;
     if ((f64)object->floor_height != GameObjectNearFloorNoFloorHeight) {
         tolerance = height;
         height = (f32)(((f64)object->collision_radius / 0.22499999403953552) * tolerance);
@@ -337,7 +337,7 @@ void GameObjectOrigin(GAMEOBJECT *object) {
         }
         object->collision_position.x += object->previous_velocity.x * FRAMETIME;
         object->collision_position.y += object->previous_velocity.y * FRAMETIME;
-        object->collision_position.z += object->previous_velocity.z * FRAMETIME;
+        object->collision_position.z = object->collision_position.z + (object->previous_velocity.z * FRAMETIME);
     } else if (object->use_model_origin > 0 && object->player.shield_scale == 1.0f &&
                object->character_data->game_character->collision_origin_joint != -1 &&
                object->character_model->points_of_interest[object->character_data->game_character->collision_origin_joint] != NULL &&
@@ -347,11 +347,8 @@ void GameObjectOrigin(GAMEOBJECT *object) {
     } else {
         object->flags_1f8 ^= 0x100;
         object->collision_position.x = object->position.x + object->previous_velocity.x * FRAMETIME;
-        f32 frame_time = FRAMETIME;
-        f32 bottom = object->character_bottom;
-        f32 origin_y = (f32)((f64)(object->position.y + object->previous_velocity.y * frame_time) +
-                             (f64)((bottom + object->character_top) * object->origin_scale) * 0.5);
-        object->collision_position.y = origin_y;
+        object->collision_position.y = (f32)((f64)(object->position.y + object->previous_velocity.y * FRAMETIME) +
+                                             (f64)((object->character_bottom + object->character_top) * object->origin_scale) * 0.5);
         object->collision_position.z = object->position.z + object->previous_velocity.z * FRAMETIME;
     }
     object->collision_min.x = object->collision_position.x - object->bounds_radius;
@@ -459,14 +456,19 @@ void UpdateLastSafePosition(GAMEOBJECT *object) {
             unsafe = 0;
         }
         do {
-            if ((object->flags_ef4 & 4) != 0) {
+            u32 no_safe_position;
+            u32 ground_flags;
+            f32 floor_height;
+            no_safe_position = object->flags_ef4 & 4;
+            if (no_safe_position != 0) {
                 break;
             }
             context = object->player.character_context;
             if ((CInfo[context].flags & 0x800000000ULL) != 0) {
                 break;
             }
-            if (object->ground_flags == 0 &&
+            ground_flags = object->ground_flags;
+            if (ground_flags == 0 &&
                 (context == CHARACTER_CONTEXT_NONE ||
                  (context != LEGOCONTEXT_BEENTAKENOVER && context != LEGOCONTEXT_EATEN && context != LEGOCONTEXT_GETIN)) &&
                 !VehicleArea) {
@@ -476,7 +478,8 @@ void UpdateLastSafePosition(GAMEOBJECT *object) {
                     break;
                 }
             }
-            if (object->floor_height == 2000000.0f) {
+            floor_height = object->floor_height;
+            if (floor_height == 2000000.0f) {
                 break;
             }
             platform = object->terrain_platform_id;

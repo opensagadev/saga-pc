@@ -1361,7 +1361,7 @@ extern "C" {
         return bolt;
     }
 
-    void fun_0057fc20(BOLT *bolt) {
+    void Bolt_Free(BOLT *bolt) {
         bolt->active = 0;
     }
 }
@@ -1728,7 +1728,7 @@ extern "C" {
         }
     }
 
-    void fun_00580900(WORLDINFO *world) {
+    void BoltTypes_Reset(WORLDINFO *world) {
         memset(world->bolt_types, 0, sizeof(world->bolt_types));
     }
 
@@ -2454,7 +2454,7 @@ extern "C" void Bolt_Init(void *storage, NETMESSAGE &message) {
     bolt->bounds_max.z = bolt->position.z + bolt->radius;
     f32 initial_distance = bolt->speed * bolt->lifetime;
     NUVEC movement;
-    NuVecScale(&movement, &bolt->direction, (f32)((f64)bolt->speed * (f64)0.2f));
+    NuVecScale(&movement, &bolt->direction, bolt->speed * 0.2f);
     if (bolt->acceleration_y != 0.0f) {
         movement.y = (f32)((f64)bolt->velocity.y * (f64)0.2f + (f64)bolt->acceleration_y * .5 * (f64)0.040000003f);
     }
@@ -2897,7 +2897,7 @@ extern "C" {
                         distance = 2.0f;
                     }
                     degrees = (flags & 0x200000) != 0 ? -10.0f : -20.0f;
-                    degrees = (f32)((f64)degrees * (f64)distance * 0.5);
+                    degrees = degrees * distance * 0.5;
                     pitch = (u16)(i32)(((f64)degrees * 65536.0) / 360.0);
                 } else {
                     pitch = (flags & 0x200000) != 0 ? 0xf8e4 : 0xf1c8;

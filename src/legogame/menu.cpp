@@ -1170,7 +1170,7 @@ extern "C" {
         DrawPlayerIconPrompts(MissionMenuPacket.active_player[0], -1, 1.0f, -1, dat_00880844, -1, dat_00880eac,
                               MissionMenuPacket.active_player[1], -1, 1.0f, -1, dat_00880844, -1, dat_00880eac);
         NuFmod(GlobalTimer.time_elapsed_mod_seconds, 0.5f);
-        pulse = (f32)((f64)NuTrigTable[(u16)((f64)NuFmod(GlobalTimer.time_elapsed_mod_seconds, 0.5f) * 2.0 * 65536.0) >> 1] * (f64)0.05f);
+        pulse = NuTrigTable[(u16)(NuFmod(GlobalTimer.time_elapsed_mod_seconds, 0.5f) * 2.0 * 65536.0) >> 1] * 0.05f;
         colour = menu_flash == 0 ? 255 : 191;
         opacity = (i32)(MenuAlpha * 128.0);
         if (hub_minikitviewer_movewait > 0.0f) {

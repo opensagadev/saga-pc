@@ -438,21 +438,24 @@ static f32 MINFORCEAPART = 0.333f;
 static f32 MAXFORCEAPART = 0.666f;
 
 i32 APIObjectCollision(APIOBJECT *first_input, APIOBJECT *second_input) {
-    GAMEOBJECT *first = (GAMEOBJECT *)first_input;
     GAMEOBJECT *second = (GAMEOBJECT *)second_input;
+    NUVEC first_component;
+    NUVEC normal;
+    i32 unused;
+    GAMEOBJECT *first = (GAMEOBJECT *)first_input;
     f32 value;
+    f32 radius_sum;
+    f32 first_dot;
+    f32 first_speed;
+    f32 second_radius;
+    f32 force;
     f32 first_weight;
     f32 second_weight;
     i32 already_touching;
     NUVEC *first_position = &first->initial_position;
     NUVEC *second_position = &second->initial_position;
-    f32 first_speed;
     f32 second_speed;
-    f32 first_dot;
     f32 second_dot;
-    f32 force;
-    NUVEC normal;
-    NUVEC first_component;
     NUVEC second_component;
     NUVEC average;
     if ((U64_PAIR(first->collision_contact_mask) & U64_PAIR(second->collision_identity_mask)) != 0 ||
@@ -463,7 +466,9 @@ i32 APIObjectCollision(APIOBJECT *first_input, APIOBJECT *second_input) {
     }
     U64_PAIR(first->collision_contact_mask) |= U64_PAIR(second->collision_identity_mask);
     U64_PAIR(second->collision_contact_mask) |= U64_PAIR(first->collision_identity_mask);
-    value = first->scaled_radius + second->scaled_radius;
+    second_radius = second->scaled_radius;
+    radius_sum = first->scaled_radius + second_radius;
+    value = radius_sum;
     if (value > 0.0f) {
         first_weight = first->scaled_radius / value * 2.0f;
         second_weight = 2.0f - first_weight;
@@ -490,7 +495,7 @@ i32 APIObjectCollision(APIOBJECT *first_input, APIOBJECT *second_input) {
         first_component.y = first->velocity.y * value;
         first_component.z = first->velocity.z * value;
         second_speed = NuFsqrt((second->velocity.z * second->velocity.z) +
-                               (second->velocity.x * second->velocity.x + second->velocity.y * second->velocity.y));
+                               ((second->velocity.y * second->velocity.y) + (second->velocity.x * second->velocity.x)));
         if (second_speed == 0.0f) {
             value = 0.0f;
         } else {
@@ -546,7 +551,7 @@ i32 APIObjectCollision(APIOBJECT *first_input, APIOBJECT *second_input) {
             value = MAXFORCEAPART;
         }
         force = 3.0f;
-        value = (f32)((f64)value * (3.0 / (f64)2.1f));
+        value = value * (3.0 / 2.1f);
         NuVecScale(&normal, &normal, value);
         if (first->flags_1fc_bit_1 != 0 && second->flags_1fc_bit_1 == 0) {
             NuVecAdd(&second->velocity, &average, &normal);
@@ -592,17 +597,14 @@ static void GameObjectForceApart2D(GAMEOBJECT *first, GAMEOBJECT *second) {
 }
 
 i32 APIObjectCollision2D(APIOBJECT *first_input, APIOBJECT *second_input) {
-    GAMEOBJECT *first = (GAMEOBJECT *)first_input;
     GAMEOBJECT *second = (GAMEOBJECT *)second_input;
     f32 value;
-    f32 first_weight;
-    f32 second_weight;
+    f32 distance = 0.0f;
     i32 already_touching;
+    GAMEOBJECT *first = (GAMEOBJECT *)first_input;
+    f32 first_weight = 0.0f;
     NUVEC *first_position = &first->initial_position;
     NUVEC *second_position = &second->initial_position;
-    f32 distance;
-    f32 first_speed;
-    f32 second_speed;
     f32 first_dot;
     f32 second_dot;
     f32 force;
@@ -610,6 +612,9 @@ i32 APIObjectCollision2D(APIOBJECT *first_input, APIOBJECT *second_input) {
     NUVEC first_component;
     NUVEC second_component;
     NUVEC average;
+    f32 second_speed;
+    f32 first_speed;
+    f32 second_weight;
     if ((U64_PAIR(first->collision_contact_mask) & U64_PAIR(second->collision_identity_mask)) != 0 ||
         (U64_PAIR(second->collision_contact_mask) & U64_PAIR(first->collision_identity_mask)) != 0) {
         already_touching = 1;
@@ -725,7 +730,7 @@ i32 APIObjectCollision2D(APIOBJECT *first_input, APIOBJECT *second_input) {
             value = MAXFORCEAPART;
         }
         force = 3.0f;
-        value = (f32)((f64)value * (3.0 / (f64)2.1f));
+        value = value * (3.0 / 2.1f);
         normal.x *= value;
         normal.z *= value;
         if (first->flags_1fc_bit_1 != 0 && second->flags_1fc_bit_1 == 0) {
@@ -822,7 +827,7 @@ i32 ParticlesPerFrame(f32 rate, f32 frame_time) {
 }
 
 i32 ParticlesPerSecond(f32 rate, f32 frame_time) {
-    f32 particles_per_frame = (f32)((f64)rate / 60.0);
+    f32 particles_per_frame = rate / 60.0;
     i32 scaled_count = (i32)((f64)particles_per_frame * 65536.0 * ((f64)frame_time * 60.0));
     i32 count = 0;
     if (scaled_count >= 0x10000) {
@@ -1754,7 +1759,7 @@ void SetAnimTimeRandom(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *packet) {
     }
     if (model->action_animations[packet->requested_animation] != NULL) {
         duration = (f64)NuAnimEndFrame(model->action_animations[packet->requested_animation]) - 1.0;
-        packet->current_time = (f32)((f64)NuRandFloat() * duration + 1.0);
+        packet->current_time = NuRandFloat() * duration + 1.0;
     }
 }
 

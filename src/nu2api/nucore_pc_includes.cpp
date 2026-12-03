@@ -639,11 +639,11 @@ extern "C" {
 
     char dat_0091f0c8[256] = {0};
 
-    void fun_004ff4b0(const char *path) {
+    void NuFileSetAppDirectory(const char *path) {
         strcpy(dat_0091f0c8, path);
     }
 
-    void fun_004ff4d0(char *path) {
+    void NuFileGetAppDirectory(char *path) {
         strcpy(path, dat_0091f0c8);
     }
 

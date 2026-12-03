@@ -174,7 +174,7 @@ extern "C" {
         i32 i;
         u8 *flags = LevFlag.bytes;
         if (flags[0] > 0 && qrand() < 0x800) {
-            NewRumbleAllPlayers((f32)((f64)qrand() * (f64)0.000015259022f), 0.0f, 0, 0);
+            NewRumbleAllPlayers((f64)qrand() * 0.000015259022f, 0.0f, 0, 0);
         }
         shield_gizmo = LevGizmo[7];
         if (shield_gizmo != NULL) {
@@ -186,8 +186,8 @@ extern "C" {
                     direction.x = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
                     direction.y = 0.0f;
                     direction.z = NuTrigTable[(angle >> 1) & 0x7fff];
-                    AddPickups(0, 0, 1, 0, &shield_position, &direction, 3.0f, -1, (f32)((f64)NuFloatRand(&GAMERAND) * 15.0 + 10.0),
-                               2000000.0f, NULL, 1, 0);
+                    AddPickups(0, 0, 1, 0, &shield_position, &direction, 3.0f, -1, NuFloatRand(&GAMERAND) * 15.0 + 10.0, 2000000.0f, NULL,
+                               1, 0);
                 }
                 return;
             }
@@ -204,7 +204,7 @@ extern "C" {
             rtlDynamicEnable(Player[i]->player.dynamic_light_id, 1);
             mid = &blowup->mid_position;
             radius = (f64)NuVecDist(mid, &Player[i]->collision_position, &delta) * 0.5;
-            rtlDynamicSetRadii(Player[i]->player.dynamic_light_id, radius, (f32)((f64)radius + 5.0));
+            rtlDynamicSetRadii(Player[i]->player.dynamic_light_id, radius, radius + 5.0);
             qrand();
             colour.x = 0.0f;
             if (qrand() < 0x8000) {
@@ -222,7 +222,7 @@ extern "C" {
             length = NuVecDist(&Player[i]->collision_position, mid, &delta);
             NuLgtLaser(DeathStarZapLaserType, DeathStarZapSizeWidth, DeathStarZapSizeLength, DeathStarZapWidthBias, mid, &delta, 0xff808040,
                        DeathStarZapEndWidth, length);
-            NewRumble(Player[i]->player.pad->bound_pad, (f32)((f64)qrand() * (f64)0.000015259022f * (f64)0.3f), 0);
+            NewRumble(Player[i]->player.pad->bound_pad, (f64)qrand() * 0.000015259022f * 0.3f, 0);
             if (qrand() < 0x1000) {
                 NewBuzzFrames(Player[i]->player.pad->bound_pad, 1, 0);
             }
@@ -1751,12 +1751,12 @@ extern "C" {
 
         DeathStar2BattleFire_UpdateSlowDownMul(FRAMETIME);
         if (Player[0] != NULL) {
-            FireDeltaPosition = (f32)((f64)Player[0]->character_data->game_character->run_speed * 1.25);
+            FireDeltaPosition = Player[0]->character_data->game_character->run_speed * 1.25;
         } else {
             FireDeltaPosition = 30.0f;
         }
 
-        choice = (f32)((f64)NuFloatRand(&GAMERAND) * 4.0);
+        choice = NuFloatRand(&GAMERAND) * 4.0;
         if (choice < 1.0f) {
             effect = 33;
         } else if (choice < 2.0f) {
@@ -1766,8 +1766,7 @@ extern "C" {
         } else {
             effect = 36;
         }
-        PointAlongSpline(LevelCodeSpline[0], (f32)((f64)NuFloatRand(&GAMERAND) * 0.1f + (f64)fireSplinePos.normalized_position), &point,
-                         &yaw, &pitch, 0);
+        PointAlongSpline(LevelCodeSpline[0], NuFloatRand(&GAMERAND) * 0.1f + fireSplinePos.normalized_position, &point, &yaw, &pitch, 0);
         AddVariableShotDebrisEffectTimed1(world->game_debris_sys->entries[effect].effect, &point, 90, FRAMETIME, (i16)qrand(), (i16)qrand(),
                                           NULL);
         NuMtxSetIdentity(&matrix);

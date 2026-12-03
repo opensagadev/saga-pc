@@ -1810,7 +1810,7 @@ f32 Condition_YawToOpponent(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *p
         difference.z = packet->opponent->position.z - packet->owner->position.z;
         /* difference.y is left unwritten before this in-place rotation. */
         NuVecRotateY(&difference, &difference, -packet->owner->movement_angle);
-        return (f32)((f64)NuAtan2D(difference.x, difference.z) * (360.0 / 65536.0));
+        return (f64)NuAtan2D(difference.x, difference.z) * (360.0 / 65536.0);
     }
     return -180.0f;
 }
@@ -2098,16 +2098,16 @@ i32 Action_SetCircleDirection(AISYS *system, AISCRIPTPROCESS *processor, AIPACKE
     }
     for (i = 0; i < param_count; i++) {
         if (NuStrICmp(params[i], "Clockwise") == 0) {
-            packet->flags |= AIPACKET_CIRCLE_CLOCKWISE;
+            packet->circle_clockwise = 1;
         } else if (NuStrICmp(params[i], "AntiClockwise") == 0) {
-            packet->flags &= ~AIPACKET_CIRCLE_CLOCKWISE;
+            packet->circle_clockwise = 0;
         } else if (NuStrICmp(params[i], "Reverse") == 0) {
-            packet->flags ^= AIPACKET_CIRCLE_CLOCKWISE;
+            packet->circle_clockwise = !packet->circle_clockwise;
         } else if (NuStrICmp(params[i], "Random") == 0) {
             if (NuRandFloat() > 0.5f) {
-                packet->flags |= AIPACKET_CIRCLE_CLOCKWISE;
+                packet->circle_clockwise = 1;
             } else {
-                packet->flags &= ~AIPACKET_CIRCLE_CLOCKWISE;
+                packet->circle_clockwise = 0;
             }
         }
     }
@@ -3295,7 +3295,7 @@ static void AISysCheckAntinode_Ellipse(APIOBJECT *object, AIANTINODE *antinode, 
     i32 absolute_turn;
     f32 scale;
     f32 outer_distance;
-    distance_squared = difference->x * difference->x + difference->z * difference->z;
+    distance_squared = (difference->x * difference->x) + (difference->z * difference->z);
     if (distance_squared < radius * radius) {
         aspect = antinode->base_height / antinode->base_radius;
 
@@ -3371,16 +3371,17 @@ static void AISysCheckAntinode_Ellipse(APIOBJECT *object, AIANTINODE *antinode, 
 }
 
 static void AISysCheckAntinode_Rectangle(APIOBJECT *object, AIANTINODE *antinode, NUVEC *difference, f32 radius) {
+    i32 corner_angle;
     NUVEC local_object;
-    NUVEC local_destination;
+    f32 scale;
     i32 object_angle;
+    i32 angle;
     i32 turn;
     i32 turn_offset = 0;
-    i32 corner_angle;
-    i32 angle;
     NUVEC gradient;
     i32 absolute_turn;
-    f32 scale;
+    f32 distance_x;
+    f32 base_radius;
     difference->x = object->ai->movement_position.x - antinode->position.x;
     if (difference->x > radius || difference->x < -radius) {
         return;
@@ -3391,8 +3392,13 @@ static void AISysCheckAntinode_Rectangle(APIOBJECT *object, AIANTINODE *antinode
         return;
     }
     NuVecRotateY(difference, difference, -antinode->rotation);
-    if (AIPathFabs(difference->x) < antinode->base_radius + object->ai->mover_height &&
+    distance_x = AIPathFabs(difference->x);
+    base_radius = antinode->base_radius;
+    if (distance_x < base_radius + object->ai->mover_height &&
         AIPathFabs(difference->z) < antinode->base_height + object->ai->mover_height) {
+        NUVEC local_destination;
+        f32 antinode_z;
+        u8 game_flags;
         difference->x = object->position.x - antinode->position.x;
         difference->y = 0.0f;
         difference->z = object->position.z - antinode->position.z;
@@ -3400,7 +3406,8 @@ static void AISysCheckAntinode_Rectangle(APIOBJECT *object, AIANTINODE *antinode
         object_angle = NuAtan2D(local_object.x, local_object.z);
         difference->x = object->ai->movement_destination.x - antinode->position.x;
         difference->y = 0.0f;
-        difference->z = object->ai->movement_destination.z - antinode->position.z;
+        antinode_z = antinode->position.z;
+        difference->z = object->ai->movement_destination.z - antinode_z;
         NuVecRotateY(&local_destination, difference, -antinode->rotation);
         turn = NuAtan2D(local_destination.x, local_destination.z);
         turn = NuAngSub(turn, object_angle);
@@ -3422,7 +3429,8 @@ static void AISysCheckAntinode_Rectangle(APIOBJECT *object, AIANTINODE *antinode
         } else {
             object->ai->antinode_clockwise = 0;
         }
-        if ((antinode->game_flags & 2) == 0 && object->ai->antinode_timer < antinode_time) {
+        game_flags = antinode->game_flags;
+        if ((game_flags & 2) == 0 && object->ai->antinode_timer < antinode_time) {
             object->ai->antinode_timer = antinode_time;
         }
         corner_angle = NuAtan2D(antinode->base_radius, antinode->base_height);
@@ -6024,7 +6032,7 @@ void AICircle(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32 checks) {
     difference.z = radius;
     NuVecRotateY(&difference, &difference, angle);
     NuVecAdd(&circle_position, &packet->fallback_destination, &difference);
-    if ((packet->flags & AIPACKET_CIRCLE_CLOCKWISE) != 0) {
+    if (packet->circle_clockwise) {
         angle = NuAngSub(angle, 0x4000);
     } else {
         angle = NuAngAdd(angle, 0x4000);
@@ -13205,6 +13213,7 @@ i32 aieditor_Proc(f32 menu_delta_time, FRAME_PAD *pad, f32 frame_delta_time, u32
     f32 distance;
     i32 hit;
     eduimenu_s *(*process)(FRAME_PAD *);
+    AIEDITOR_RENDER_STATE *editor;
     aieditor->buttons = pad->digital_buttons;
     aieditor->buttons_pressed = pad->digital_buttons_pressed;
     if (aieditor->main_menu != NULL) {
@@ -13227,7 +13236,8 @@ i32 aieditor_Proc(f32 menu_delta_time, FRAME_PAD *pad, f32 frame_delta_time, u32
     NuVecSub(&aieditor->cursor_movement, &aieditor->cursor_position, &previous_position);
     aieditor->flags &= ~4;
     memset(&aieditor->cursor_platform, 0, sizeof(aieditor->cursor_platform));
-    aieditor->camera_position = aieditor->cursor_position;
+    editor = aieditor;
+    editor->camera_position = aieditor->cursor_position;
     terrain_height = AITerrShadow(&aieditor->cursor_position, 0.0f, 5.0f, -1);
     platform = AITerrShadowOnPlatform();
     NuSpecialFindByPlatformID(aieditor->enter_context, &aieditor->cursor_platform, platform);
@@ -14902,13 +14912,13 @@ i32 Action_Circle(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char
             }
 
             if (NuStrICmp(params[i], "ANTICLOCKWISE") == 0) {
-                packet->flags &= ~AIPACKET_CIRCLE_CLOCKWISE;
+                packet->circle_clockwise = 0;
             } else if (NuStrICmp(params[i], "CLOCKWISE") == 0) {
-                packet->flags |= AIPACKET_CIRCLE_CLOCKWISE;
+                packet->circle_clockwise = 1;
             } else if (NuStrICmp(params[i], "REVERSE") == 0) {
                 // MATCH-EXCEPTION: the original flips the clockwise bit as a 1-bit field (x ^ ((~x ^ x) & 0x200));
                 // flags has no bitfield view, so the flip is a masked merge.
-                packet->flags = (packet->flags & ~AIPACKET_CIRCLE_CLOCKWISE) | (~packet->flags & AIPACKET_CIRCLE_CLOCKWISE);
+                packet->circle_clockwise = !packet->circle_clockwise;
             } else if (NuStrICmp(params[i], "facing") == 0) {
                 processor->action_data_1 |= AICIRCLE_FACING;
             } else if (NuStrICmp(params[i], "currentdist") == 0) {
@@ -14978,13 +14988,13 @@ i32 Action_CirclePlayer(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet
                 continue;
             }
             if (NuStrICmp(params[i], "ANTICLOCKWISE") == 0) {
-                packet->flags &= ~AIPACKET_CIRCLE_CLOCKWISE;
+                packet->circle_clockwise = 0;
             } else if (NuStrICmp(params[i], "CLOCKWISE") == 0) {
-                packet->flags |= AIPACKET_CIRCLE_CLOCKWISE;
+                packet->circle_clockwise = 1;
             } else if (NuStrICmp(params[i], "REVERSE") == 0) {
                 // MATCH-EXCEPTION: the original flips the clockwise bit as a 1-bit field (x ^ ((~x ^ x) & 0x200));
                 // flags has no bitfield view, so the flip is a masked merge.
-                packet->flags = (packet->flags & ~AIPACKET_CIRCLE_CLOCKWISE) | (~packet->flags & AIPACKET_CIRCLE_CLOCKWISE);
+                packet->circle_clockwise = !packet->circle_clockwise;
             } else if (NuStrICmp(params[i], "facing") == 0) {
                 processor->action_data_1 |= AICIRCLE_FACING;
             } else if (NuStrICmp(params[i], "can_go_off_path") == 0) {
@@ -15027,18 +15037,18 @@ i32 Action_CircleOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *p
                 continue;
             }
             if (NuStrICmp(params[i], "ANTICLOCKWISE") == 0) {
-                packet->flags &= ~AIPACKET_CIRCLE_CLOCKWISE;
+                packet->circle_clockwise = 0;
             } else if (NuStrICmp(params[i], "CLOCKWISE") == 0) {
-                packet->flags |= AIPACKET_CIRCLE_CLOCKWISE;
+                packet->circle_clockwise = 1;
             } else if (NuStrICmp(params[i], "REVERSE") == 0) {
                 // MATCH-EXCEPTION: the original flips the clockwise bit as a 1-bit field (x ^ ((~x ^ x) & 0x200));
                 // flags has no bitfield view, so the flip is a masked merge.
-                packet->flags = (packet->flags & ~AIPACKET_CIRCLE_CLOCKWISE) | (~packet->flags & AIPACKET_CIRCLE_CLOCKWISE);
+                packet->circle_clockwise = !packet->circle_clockwise;
             } else if (NuStrICmp(params[i], "RANDOM") == 0) {
                 if (NuRandFloat() < 0.5f) {
-                    packet->flags &= ~AIPACKET_CIRCLE_CLOCKWISE;
+                    packet->circle_clockwise = 0;
                 } else {
-                    packet->flags |= AIPACKET_CIRCLE_CLOCKWISE;
+                    packet->circle_clockwise = 1;
                 }
             } else if (NuStrICmp(params[i], "facing") == 0) {
                 processor->action_data_1 |= AICIRCLE_FACING;
@@ -16382,8 +16392,10 @@ eduimenu_s *antinodeEditor_Process(FRAME_PAD *pad) {
                     antinodeEditor_AntinodeMoved(aieditor->selected_antinode);
                     if (aieditor->selected_antinode->type != 0) {
                         if (pad->digital_buttons & PAD_BUTTON_LEFT) {
+                            EDANTINODE_s *antinode;
                             aieditor->selected_antinode->base_radius = aieditor->selected_antinode->base_radius * ((double)0.99f);
-                            if (aieditor->selected_antinode->base_radius < ((double)0.05f)) {
+                            antinode = aieditor->selected_antinode;
+                            if (antinode->base_radius < ((double)0.05f)) {
                                 aieditor->selected_antinode->base_radius = 0.05f;
                             }
                         } else if (pad->digital_buttons & PAD_BUTTON_RIGHT) {
@@ -16456,7 +16468,8 @@ eduimenu_s *antinodeEditor_Process(FRAME_PAD *pad) {
                 aieditor->selected_antinode = (EDANTINODE_s *)NuLinkedListGetPrev(&aieditor->antinodes, &aieditor->selected_antinode->link);
             }
             if (aieditor->selected_antinode == NULL) {
-                aieditor->selected_antinode = (EDANTINODE_s *)NuLinkedListGetTail(&aieditor->antinodes);
+                AIEDITOR_RENDER_STATE *editor = aieditor;
+                aieditor->selected_antinode = (EDANTINODE_s *)NuLinkedListGetTail(&editor->antinodes);
             }
             if (skip_platforms && aieditor->selected_antinode != NULL && NuSpecialExistsFn(&aieditor->selected_antinode->special)) {
                 first = aieditor->selected_antinode;
@@ -17204,12 +17217,14 @@ eduimenu_s *locatorEditor_Process(FRAME_PAD *pad) {
         if (!in_set && aieditor->current_locator != NULL && aieditor->current_locator != aieditor->nearest_locator) {
             added = AiEditorAddLocatorToSet(set, nearest, aieditor->current_locator);
         } else if (in_set) {
+            EDLOCATOR_s *nearest_locator;
             AiEditorRemoveLocatorFromSet(set, nearest);
             if (aieditor->current_locator == NULL || aieditor->current_locator == aieditor->nearest_locator) {
                 goto refresh_hover;
             }
             current = aieditor->current_locator;
-            added = AiEditorAddLocatorToSet(aieditor->current_locator_set, aieditor->nearest_locator, current);
+            nearest_locator = aieditor->nearest_locator;
+            added = AiEditorAddLocatorToSet(aieditor->current_locator_set, nearest_locator, current);
         } else {
             added = AiEditorAddLocatorToSet(set, nearest, NULL);
         }

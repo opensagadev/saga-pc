@@ -2874,8 +2874,7 @@ extern "C" {
         }
     }
 
-    // MATCH-EXCEPTION: noinline; the original calls this out of line from UpdateParts.
-    __declspec(noinline) void DebrisEmitterPos(i32 handle, f32 x, f32 y, f32 z) {
+    void DebrisEmitterPos(i32 handle, f32 x, f32 y, f32 z) {
         if (handle != -1) {
             debkeydata[handle].position.x = x;
             debkeydata[handle].position.y = y;
@@ -2913,8 +2912,7 @@ extern "C" {
         }
     }
 
-    // MATCH-EXCEPTION: noinline; the original calls this out of line from UpdateParts.
-    __declspec(noinline) void DebrisOrientationMtx(i32 handle, NUMTX *source) {
+    void DebrisOrientationMtx(i32 handle, NUMTX *source) {
         if (handle != -1) {
             debkeydata[handle].effect_orientation = *source;
             debkeydata[handle].effect_orientation.m30 = 0.0f;
@@ -3455,7 +3453,7 @@ extern "C" {
         if (extent.z < 0.0f) {
             extent.z = -extent.z;
         }
-        padding = (f32)((f64)0.0001f * effect->max_size);
+        padding = 0.0001f * effect->max_size;
         /* Rounds after each padding pass. */
         extent.x += padding;
         extent.y += padding;
@@ -4225,13 +4223,13 @@ extern "C" {
     }
 
     i32 debris_rt = 0;
-    void *DebrisGlassCopyMaterial = 0;
+    static NUMTL *DebrisGlassCopyMaterial = 0;
     static i32 DebrisGlassInitialized = 0;
 
     void DebrisGlassClose(void) {
         if (DebrisGlassInitialized != 0) {
             if (DebrisGlassCopyMaterial != NULL) {
-                NuMtlDestroy((NUMTL *)DebrisGlassCopyMaterial);
+                NuMtlDestroy(DebrisGlassCopyMaterial);
                 DebrisGlassCopyMaterial = NULL;
             }
             if (debris_rt != 0) {
@@ -4269,7 +4267,7 @@ extern "C" {
             material->diffuse_g = 1.0f;
             material->diffuse_b = 1.0f;
             material->opacity = 0.999f;
-            material->texture_id = 1;
+            DebrisGlassCopyMaterial = material;
             material->attribs.u_address = NUMTL_ADDRESS_CLAMP;
             material->attribs.v_address = NUMTL_ADDRESS_CLAMP;
             material->attribs.cull_mode = NUMTL_CULL_NONE;
@@ -4278,7 +4276,7 @@ extern "C" {
             material->attribs.filter_mode = 0;
             material->attribs.lighting = NUMTL_LIGHTING_NONE;
             material->attribs.vertex_colour = 1;
-            DebrisGlassCopyMaterial = material;
+            material->texture_id = 1;
             NuMtlUpdate(material);
         }
         DebrisGlassInitialized = 1;
@@ -5415,7 +5413,7 @@ extern "C" {
     void edbitsSoundPlay(NUVEC *position, i32 id) {
     }
 
-    i32 fun_0065c150(void) {
+    i32 edbitsGetSoundName(void) {
         return 0;
     }
 
@@ -15851,6 +15849,30 @@ extern "C" {
     f32 wallover = 0;
 }
 
+extern "C" TERRAIN_TRACK_SLOT *ScanTerrId(void *id) {
+    i32 slot_index;
+    if (CurrentTerrain == NULL) {
+        return NULL;
+    }
+    for (slot_index = 0; slot_index < TERRAIN_TRACK_SLOT_COUNT; ++slot_index) {
+        if (CurrentTerrain->track_slots[slot_index].id == id) {
+            return &CurrentTerrain->track_slots[slot_index];
+        }
+    }
+    return NULL;
+}
+
+extern "C" i32 NewTerrainOnAPlatform(void *id) {
+    if (CurrentTerrain == NULL) {
+        return 0;
+    }
+    CurTrackInfo = ScanTerrId(id);
+    if (CurTrackInfo == NULL) {
+        return 0;
+    }
+    return CurTrackInfo->platform_contact_state;
+}
+
 extern "C" void TerrainSetWallOver(f32 value) {
     wallover = value;
 }
@@ -16889,8 +16911,10 @@ extern "C" {
         query->movement.y = 0.0f;
 
         if (push == 1) {
+            f32 normal_z;
             query->movement.x = query->movement_normal.x * shape->radius * (f64)0.15f;
-            query->movement.z = query->movement_normal.z * shape->radius * (f64)0.15f;
+            normal_z = query->movement_normal.z;
+            query->movement.z = normal_z * shape->radius * (f64)0.15f;
             shape->offset.x += query->movement_normal.x * shape->radius * (f64)0.05f;
             shape->offset.z += query->movement_normal.z * shape->radius * (f64)0.05f;
         } else {
@@ -17713,7 +17737,7 @@ extern "C" {
         }
     }
 
-    void fun_0067cab0(void) {
+    void OffPlat(void) {
     }
 
     i32 PlatImpactInfo(NUVEC *normal, i32 *material0, i32 *material1) {
@@ -18321,7 +18345,7 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
     return reinterpret_cast<i16 *>(result);
 }
 
-extern "C" void fun_0067e980(void) {
+extern "C" void RenderQuads(void) {
 }
 
 extern "C" i16 *NewScanHandel(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_type, i16 *subset) {
@@ -19875,8 +19899,8 @@ extern "C" {
         particle->inverse_lifetime = 64.0 / effect->particle_lifetime;
 
         NUVEC vector;
-        vector.x = (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->emitter_random_extent.x - effect->emitter_random_extent.x);
-        vector.y = (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->emitter_random_extent.y - effect->emitter_random_extent.y);
+        vector.x = ((NuRandFloatSeeded(&debrisseed) * 2.0f * effect->emitter_random_extent.x) - effect->emitter_random_extent.x);
+        vector.y = ((NuRandFloatSeeded(&debrisseed) * 2.0f * effect->emitter_random_extent.y) - effect->emitter_random_extent.y);
         vector.z = (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->emitter_random_extent.z - effect->emitter_random_extent.z);
         NuVecMtxTransformVU0(&vector, &vector, &key->emitter_orientation);
         particle->position.x = vector.x;
@@ -20677,9 +20701,8 @@ extern "C" {
         return scaled;
     }
 
-    // MATCH-EXCEPTION: noinline; the original calls this out of line from UpdateParts.
-    __declspec(noinline) i32 AddScaledVariableShotDebrisEffect1(i32 effect, NUVEC *position, i32 count, f32 time, i16 z_rotation,
-                                                                i16 y_rotation, NUMTX *orientation, f32 scale) {
+    i32 AddScaledVariableShotDebrisEffect1(i32 effect, NUVEC *position, i32 count, f32 time, i16 z_rotation, i16 y_rotation,
+                                           NUMTX *orientation, f32 scale) {
         i32 scaled = CreateScaledEffect(effect, scale);
         if (scaled != -1) {
             AddVariableShotDebrisEffectTimed1(scaled, position, count, time, z_rotation, y_rotation, orientation);
@@ -21273,7 +21296,7 @@ extern "C" {
                                 handle = key->allocation_index;
                                 DebFree(&handle);
                                 key->process_collision_sound = 0;
-                                emission_time = (f32)((f64)emission_time + 99999.0);
+                                emission_time = emission_time + 99999.0;
                             }
                         }
                         if (key->finite_count < 0 && ++key->finite_count == 0) {
@@ -25179,56 +25202,60 @@ extern "C" {
         f32 range;
         f32 volume;
         if (debris_suspended != 0 || update_debris_enabled == 0) {
-            return;
-        }
-        AddDebrisEffect(handle, effect, position->x, position->y, position->z);
-        if (*handle == -1) {
-            return;
-        }
-        debkeydata[*handle].finite_count = count;
-        now = debtab[effect]->time_group == DEBRIS_DRAW_PANEL ? panelglobaltime : globaltime;
-        debkeydata[*handle].emission_disabled = 0;
-        offset = debkeydata[*handle].emission_time - now;
-        debkeydata[*handle].emission_time -= offset;
-        debkeydata[*handle].emission_end_time -= offset;
-        debkeydata[*handle].emission_epoch = debkeydata[*handle].last_update_time;
-        debkeydata[*handle].finite = 1;
-        debkeydata[*handle].cutoff_distance =
-            (debris_cutoff_camera_vec == NULL ? 0.0f : NuVecDist(position, (NUVEC *)debris_cutoff_camera_vec, NULL));
-        if (debkeydata[*handle].process_collision_sound != 0) {
-            DEBRIS_INFO **effects = debtab;
-            volume = 0.0f;
-            if (effects[effect]->sound_range_override == 0.0f) {
-                if (effects[effect]->sound_range == 0.0f) {
-                    range = effects[effect]->clip_extent;
+        } else {
+            f32 y;
+            f32 emission_time;
+            y = position->y;
+            AddDebrisEffect(handle, effect, position->x, y, position->z);
+            if (*handle == -1) {
+                return;
+            }
+            debkeydata[*handle].finite_count = count;
+            now = debtab[effect]->time_group == DEBRIS_DRAW_PANEL ? panelglobaltime : globaltime;
+            debkeydata[*handle].emission_disabled = 0;
+            emission_time = debkeydata[*handle].emission_time;
+            offset = emission_time - now;
+            debkeydata[*handle].emission_time -= offset;
+            debkeydata[*handle].emission_end_time -= offset;
+            debkeydata[*handle].emission_epoch = debkeydata[*handle].last_update_time;
+            debkeydata[*handle].finite = 1;
+            debkeydata[*handle].cutoff_distance =
+                (debris_cutoff_camera_vec == NULL ? 0.0f : NuVecDist(position, (NUVEC *)debris_cutoff_camera_vec, NULL));
+            if (debkeydata[*handle].process_collision_sound != 0) {
+                DEBRIS_INFO **effects = debtab;
+                volume = 0.0f;
+                if (effects[effect]->sound_range_override == 0.0f) {
+                    if (effects[effect]->sound_range == 0.0f) {
+                        range = effects[effect]->clip_extent;
+                    } else {
+                        range = effects[effect]->sound_range;
+                    }
                 } else {
-                    range = effects[effect]->sound_range;
+                    range = effects[effect]->sound_range_override;
                 }
-            } else {
-                range = effects[effect]->sound_range_override;
-            }
-            if (debkeydata[*handle].cutoff_distance < range) {
-                for (sound = 0; sound < 4; ++sound) {
-                    if (effects[effect]->sound_data[sound * 3] != -1) {
-                        SetSfxBit_On(effects[effect]->sound_data[sound * 3]);
+                if (debkeydata[*handle].cutoff_distance < range) {
+                    for (sound = 0; sound < 4; ++sound) {
+                        if (effects[effect]->sound_data[sound * 3] != -1) {
+                            SetSfxBit_On(effects[effect]->sound_data[sound * 3]);
+                        }
+                    }
+                    volume = (range - debkeydata[*handle].cutoff_distance) / range;
+                }
+                if (debkeydata[*handle].cutoff_distance < range) {
+                    for (sound = 0; sound < 4; ++sound) {
+                        if (effects[effect]->sound_data[sound * 3] != -1 && effects[effect]->sound_data[sound * 3 + 1] == 1) {
+                            PlaySfxByIdEx(effects[effect]->sound_data[sound * 3], position, volume, 1.0f);
+                            effects = debtab;
+                        }
                     }
                 }
-                volume = (range - debkeydata[*handle].cutoff_distance) / range;
             }
-            if (debkeydata[*handle].cutoff_distance < range) {
-                for (sound = 0; sound < 4; ++sound) {
-                    if (effects[effect]->sound_data[sound * 3] != -1 && effects[effect]->sound_data[sound * 3 + 1] == 1) {
-                        PlaySfxByIdEx(effects[effect]->sound_data[sound * 3], position, volume, 1.0f);
-                        effects = debtab;
-                    }
-                }
+            if (emitter_momentum != NULL) {
+                DebrisEmitterMomentum(*handle, emitter_momentum->x, emitter_momentum->y, emitter_momentum->z);
             }
-        }
-        if (emitter_momentum != NULL) {
-            DebrisEmitterMomentum(*handle, emitter_momentum->x, emitter_momentum->y, emitter_momentum->z);
-        }
-        if (particle_momentum != NULL) {
-            DebrisParticleMomentum(*handle, particle_momentum->x, particle_momentum->y, particle_momentum->z);
+            if (particle_momentum != NULL) {
+                DebrisParticleMomentum(*handle, particle_momentum->x, particle_momentum->y, particle_momentum->z);
+            }
         }
     }
 

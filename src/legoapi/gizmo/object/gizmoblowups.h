@@ -112,7 +112,7 @@ typedef struct GIZMOBLOWUPTYPE {        // size 0x100
 #define BLOWUP_STATUS_ACTIVE 0x800000
 
 /* GIZMOBLOWUP.draw_flags: the per-instance options the level file stores, named from what the game does with
- * each. The other bits (0x2000, 0x4000, 0x10000) are listed in docs/magic-values.md. */
+ * each. The other bits (0x2000, 0x4000, 0x10000) are listed in docs/codebase/magic-values.md. */
 #define BLOWUP_OPTION_BATARANG_TARGET 0x1          /* the batarang's target search takes it */
 #define BLOWUP_OPTION_TERRAIN 0x4                  /* GizBlowup_InitTerrain gives it a collision platform */
 #define BLOWUP_OPTION_CHARACTER_SMASH 0x8          /* smashed by a character walking into it */

@@ -155,7 +155,7 @@ f32 GameSetSoundVolume(OPTIONSSAVE *options) {
     f32 cut_volume;
     volume = (f32)(volume * ((f64)options->master_volume / 10.0));
     SetSoundVolume(volume);
-    cut_volume = (f32)((f64)0.85f * (f64)options->master_volume / 10.0);
+    cut_volume = 0.85f * (f64)options->master_volume / 10.0;
     music_man.SetClassVolume(0x10, cut_volume);
     return volume;
 }
@@ -247,8 +247,8 @@ extern "C" {
                 target = 1.0f;
             }
         }
-        object->player.engine_level = SeekLinearF(object->player.engine_level, target, (f32)((f64)FRAMETIME * .5));
-        volume = (f32)((f64)object->player.engine_level * .5 + .5);
+        object->player.engine_level = SeekLinearF(object->player.engine_level, target, FRAMETIME * .5);
+        volume = object->player.engine_level * .5 + .5;
         if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
             volume = (f32)((f64)volume * (f64).6f);
         }

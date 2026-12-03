@@ -513,7 +513,7 @@ void MakeBaddiesForgetAboutParty(i32 check_hostility) {
     }
 }
 
-extern "C" void fun_0043ada0(void) {
+extern "C" void GameAttackInit(void) {
 }
 
 i32 CanFightLikeAJedi(GAMEOBJECT *object) {
@@ -733,7 +733,7 @@ static i32 GameAIWallShuffle(GAMEOBJECT *object) {
     distance = NuVecMag(&movement);
     if (distance > ai_moveradius) {
         scale = ai_moveradius / distance;
-        scale = (f32)((f64)scale * 2.0);
+        scale = scale * 2.0;
         NuVecScale(&movement, &movement, scale);
     }
     NuVecRotateY(&movement, &movement, -angle);
@@ -1463,7 +1463,7 @@ struct AIPATHCNXCONTROLLER_s *AIPathCnxControllerCreate(AI_CONTROL_SYSTEM *syste
     return controller;
 }
 
-extern "C" void fun_0043cf70(AI_CONTROL_SYSTEM *system, AI_CONTROL_SLOT *controller) {
+extern "C" void AIPathCnxControllerDestroy(AI_CONTROL_SYSTEM *system, AI_CONTROL_SLOT *controller) {
     if (system != NULL && controller != NULL) {
         NuLinkedListRemove(&system->active, &controller->links);
         memset(controller, 0, sizeof(*controller));

@@ -113,11 +113,11 @@ static NUVEC *PanelGetTrackingPosition(PANEL_MOVEMENT *panel, NUVEC *position) {
     switch (panel->model_variant) {
         case PANEL_VARIANT_STORMTROOPER:
             position->y = (f32)((f64)position->y + PanelVariantThreeTargetY);
-            position->z = (f32)((f64)position->z - PanelVariantThreeTargetZ);
+            position->z = position->z - PanelVariantThreeTargetZ;
             break;
         case PANEL_VARIANT_BOUNTY_HUNTER:
-            position->y = (f32)((f64)position->y + PanelVariantTwoTargetY);
-            position->z = (f32)((f64)position->z - PanelVariantTwoTargetZ);
+            position->y = position->y + PanelVariantTwoTargetY;
+            position->z = position->z - PanelVariantTwoTargetZ;
             break;
     }
     return position;
@@ -647,7 +647,7 @@ char *GizPanel_GetGizmoName(void *input) {
     return NULL;
 }
 
-extern "C" i32 fun_0046eb50(PANEL_MOVEMENT *panel) {
+extern "C" i32 GizPanel_BeingUsed(PANEL_MOVEMENT *panel) {
     return panel->flags & PANEL_IN_USE;
 }
 

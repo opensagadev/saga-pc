@@ -793,7 +793,7 @@ extern "C" {
     }
 }
 
-static __forceinline void PostBlurLowSetOffset(POST_BLUR_LOW_OFFSET &offset, f32 x, f32 y) {
+static void PostBlurLowSetOffset(POST_BLUR_LOW_OFFSET &offset, f32 x, f32 y) {
     offset.x = x;
     offset.y = y;
 }
@@ -1594,7 +1594,7 @@ extern "C" {
         }
     }
 
-    i32 fun_005f8f00(void) {
+    i32 NuTexDisplayTexturePage(void) {
         return 0;
     }
 
@@ -3502,7 +3502,7 @@ extern "C" {
                             i32 index = input->skin_indices[j];
                             if (index >= 0 && index < (i32)geometry->matrix_count) {
                                 NUVEC transformed;
-                                f32 weight = (f32)((f64)input->skin_weights[j] * (f64)(1.0f / 255.0f));
+                                f32 weight = (f64)input->skin_weights[j] * (1.0f / 255.0f);
                                 PcVecMtxTransform(&transformed, &delta, &geometry->matrices[index * 3 + corner - 1]);
                                 NuVecScale(&transformed, &transformed, weight);
                                 NuVecAdd(&corners[corner].position, &corners[corner].position, &transformed);
@@ -4668,7 +4668,7 @@ extern "C" {
     void fun_005fe590(void) {
     }
 
-    DWA_WEIGHT_BLOCK DwaWeightPool[60669] = {0};
+    DWA_WEIGHT_BLOCK DwaWeightPool[0xef00] = {0};
 
     DWA_WEIGHT_BLOCK *NuRndrCreateBlendShapeDeformerWeightsArray(i32 count) {
         i32 clear_bytes = count * 4 + 0x204;
@@ -5047,23 +5047,23 @@ extern "C" {
         NuPtlDmaSlotsExhausted();
     }
 
-    void fun_005fef00(void) {
+    void NuRndrTrailEx(void) {
         PCGraphicsError();
     }
 
-    void fun_005fef10(void) {
+    void NuLightMatInit(void) {
     }
 
-    void fun_005fef20(void) {
+    void NuRndrAddFootPrint(void) {
     }
 
-    void fun_005fef30(void) {
+    void NuLightFogG(void) {
     }
 
-    void fun_005fef40(void) {
+    void NuRndrFlickerBeginScene(void) {
     }
 
-    void fun_005fef50(void) {
+    void NuRndrFlickerEnd(void) {
     }
 
     void NuLightSpotFadeSet(u32 fade) {
@@ -5145,7 +5145,7 @@ extern "C" {
         f32 width = (f32)PS2_REZ_W;
         f32 height = (f32)PS2_REZ_H;
         f32 min_z = vpCurrent.min_z;
-        NuCameraScalingTemplate.m00 = (f32)((f64)width * NuQFntHalfScale);
+        NuCameraScalingTemplate.m00 = width * NuQFntHalfScale;
         NuCameraScalingTemplate.m01 = 0.0f;
         NuCameraScalingTemplate.m02 = 0.0f;
         NuCameraScalingTemplate.m03 = 0.0f;
@@ -5157,7 +5157,7 @@ extern "C" {
         NuCameraScalingTemplate.m21 = 0.0f;
         NuCameraScalingTemplate.m22 = (f32)(16777215.0 - (f64)min_z);
         NuCameraScalingTemplate.m23 = 0.0f;
-        NuCameraScalingTemplate.m30 = (f32)((f64)width * NuQFntHalfScale + 0.0);
+        NuCameraScalingTemplate.m30 = width * NuQFntHalfScale + 0.0;
         NuCameraScalingTemplate.m31 = (f32)(0.0 + (f64)height * NuQFntHalfScale);
         NuCameraScalingTemplate.m32 = min_z;
         NuCameraScalingTemplate.m33 = 1.0f;
@@ -5224,10 +5224,10 @@ extern "C" {
             goto empty;
         }
         rounded_width = (f32)width;
-        NuCameraProjectionGlobalScaleX = (f32)((f64)vpCurrent.width / (f64)rounded_width);
+        NuCameraProjectionGlobalScaleX = (f64)vpCurrent.width / rounded_width;
         rounded_height = (f32)height;
-        NuCameraProjectionGlobalScaleY = (f32)((f64)vpCurrent.height / (f64)rounded_height);
-        NuCameraProjectionGlobalOffsetX = (f32)((f64)(i32)((u32)vpCurrent.width - (u32)width) / (f64)rounded_width);
+        NuCameraProjectionGlobalScaleY = (f64)vpCurrent.height / rounded_height;
+        NuCameraProjectionGlobalOffsetX = (f64)(i32)((u32)vpCurrent.width - (u32)width) / rounded_width;
         NuCameraProjectionGlobalOffsetY = (f32)(-(f64)(i32)((u32)vpCurrent.height - (u32)height) / (f64)rounded_height);
         if (clipped_left != 0) {
             NuCameraProjectionGlobalOffsetX = -NuCameraProjectionGlobalOffsetX;
@@ -5249,7 +5249,7 @@ extern "C" {
         NuVpBuildScalingTemplate();
         if (vpCurrent.clip_min_x == 0.0f && vpCurrent.clip_max_x == 1.0f) {
             vpCurrent.projection_scale_x = 1.0f;
-            vpCurrent.scissor_scale_x = (f32)((f64)vpCurrent.width * NuVpFixed16Scale);
+            vpCurrent.scissor_scale_x = (f64)vpCurrent.width * NuVpFixed16Scale;
         } else {
             reciprocal = (f32)(1.0 / ((f64)vpCurrent.clip_max_x - (f64)vpCurrent.clip_min_x));
             vpCurrent.scissor_scale_x = reciprocal;
@@ -5257,7 +5257,7 @@ extern "C" {
         }
         if (vpCurrent.clip_min_y == 0.0f && vpCurrent.clip_max_y == 1.0f) {
             vpCurrent.projection_scale_y = 1.0f;
-            vpCurrent.scissor_scale_y = (f32)((f64)vpCurrent.height * NuVpFixed16Scale);
+            vpCurrent.scissor_scale_y = (f64)vpCurrent.height * NuVpFixed16Scale;
         } else {
             reciprocal = (f32)(1.0 / ((f64)vpCurrent.clip_max_y - (f64)vpCurrent.clip_min_y));
             vpCurrent.scissor_scale_y = reciprocal;
@@ -5582,8 +5582,8 @@ extern "C" {
 
     /* Places the 32 particles of a launch set at time and blends their shape keys; the PC build no longer draws the
      * blended points. */
-    void fun_005fffd0(i32 unused0, PC_PARTICLE_SHAPE *shape, PC_PARTICLE_LAUNCH *launches, f32 time, NUMTX *matrix, i32 unused1,
-                      f32 plane_limit, i32 type) {
+    void NuRndrParticleDraw(i32 unused0, PC_PARTICLE_SHAPE *shape, PC_PARTICLE_LAUNCH *launches, f32 time, NUMTX *matrix, i32 unused1,
+                            f32 plane_limit, i32 type) {
         PC_PARTICLE_LAUNCH *launch = &launches[1];
         for (i32 i = 0x20; i != 0; --i, ++launch) {
             f32 age = time - launch->start_time;
@@ -6177,33 +6177,32 @@ extern "C" {
     /* Copies a material over another in place, keeping the target's pool bits, sort layer, print stream and
      * list links. */
     void fun_00601630(NUMTL *material, NUMTL *source) {
-        i32 in_use = material->in_use;
-        i32 flag_02 = material->flag_02;
-        i32 flag_04 = material->flag_04;
-        i32 flag_08 = material->flag_08;
-        i32 sort_layer = material->sort_layer;
-        u8 unknown_002[2];
-        u8 print_stream[0x24];
+        u16 in_use = material->in_use;
+        u16 flag_02 = material->flag_02;
+        u16 flag_04 = material->flag_04;
+        u16 flag_08 = material->flag_08;
+        u16 sort_layer = material->sort_layer;
+        u16 unknown_002 = material->unknown_002;
+        NUQFNTSTREAM print_stream = material->print_stream;
         u32 retained_28 = material->retained_28;
         u32 retained_2c = material->retained_2c;
         NUMTL *next = material->next;
-        u8 unknown_034[8];
+        u32 unknown_034 = material->unknown_034;
+        u32 unknown_038 = material->unknown_038;
         struct nudisplaylist_s *display_list = material->display_list;
-        memcpy(unknown_002, material->unknown_002, sizeof(unknown_002));
-        memcpy(print_stream, material->print_stream, sizeof(print_stream));
-        memcpy(unknown_034, material->unknown_034, sizeof(unknown_034));
         *material = *source;
         material->in_use = in_use;
         material->flag_02 = flag_02;
         material->flag_04 = flag_04;
         material->flag_08 = flag_08;
         material->sort_layer = sort_layer;
-        memcpy(material->unknown_002, unknown_002, sizeof(unknown_002));
-        memcpy(material->print_stream, print_stream, sizeof(print_stream));
+        material->unknown_002 = unknown_002;
+        material->print_stream = print_stream;
         material->retained_28 = retained_28;
         material->retained_2c = retained_2c;
         material->next = next;
-        memcpy(material->unknown_034, unknown_034, sizeof(unknown_034));
+        material->unknown_034 = unknown_034;
+        material->unknown_038 = unknown_038;
         material->display_list = display_list;
     }
 
@@ -7247,7 +7246,7 @@ extern "C" {
         return result;
     }
 
-    i32 fun_00603700(void) {
+    i32 DisplayListCreateGeomItemPS(void) {
         return 0;
     }
 
@@ -7859,7 +7858,7 @@ extern "C" {
         }
     }
 
-    void fun_00604bf0(void) {
+    void NuHGobjPOIMtxFromIX(void) {
     }
 }
 
@@ -9897,14 +9896,15 @@ extern "C" {
     }
 
     void PCGraphicsInitializeFramebuffers(u32 flags, i32 unused, VARIPTR *buffer, VARIPTR end) {
+        u32 flags_local = flags;
         memset(PcFramebufferPool, 0, sizeof(PcFramebufferPool));
         memset(PcFramebufferActive, 0, sizeof(PcFramebufferActive));
         PcBoundFramebuffer = NULL;
         PcDefaultFramebuffer = NULL;
         PcSecondaryFramebuffer = NULL;
         bool multi = PCDeviceBackend.caps.simultaneous_render_targets > 1;
-        bool second = multi && (flags & 2);
-        bool third = multi && (flags & 4);
+        bool second = multi && (flags_local & 2);
+        bool third = multi && (flags_local & 4);
         PcDefaultFramebuffer = PCGraphicsCreateFramebuffer();
         PCGraphicsAttachFramebuffer(PcDefaultFramebuffer, 0, PCDeviceBackend.textures[0], 0);
         PcDefaultFramebuffer->clear_colour[0] = 0;

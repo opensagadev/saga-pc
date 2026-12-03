@@ -297,7 +297,7 @@ void UpdatePlayerCameraOcclusion(void) {
                     sample.x = sample.y = 0.0f;
                     sample.z = (qrand() * (1.0f / 65535.0f)) * object->bounds_radius;
                     NuVecRotateX(&sample, &sample, ((i32)((qrand() * (1.0f / 65535.0f)) * -16384.0f)));
-                    sample.y *= object->bounds_half_height / object->bounds_radius;
+                    sample.y = sample.y * (object->bounds_half_height / object->bounds_radius);
                     NuVecRotateY(&sample, &sample, qrand());
                     NuVecAdd(&sample, &sample, &object->collision_position);
 
@@ -1353,13 +1353,13 @@ mode_selected:
     }
 }
 
-void fun_0040e660(void) {
+void InitCameraTargetMaterial(void) {
 }
 
-void fun_0040e670(void) {
+void DrawCameraTarget(void) {
 }
 
-void fun_0040e680(void) {
+void DrawCameraTarget2(void) {
 }
 
 i32 GoingForwardsAlongNarrowSock(GAMEOBJECT *object) {

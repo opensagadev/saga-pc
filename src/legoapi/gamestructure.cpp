@@ -143,7 +143,7 @@ extern "C" {
         GameSetSoundVolume(Game_OptionsSave);
         GameSetMusicVolume(Game_OptionsSave);
         if (Game_OptionsSave != NULL) {
-            NuVideoSetBrightness((f32)((f64)Game_OptionsSave->brightness / 10.0));
+            NuVideoSetBrightness((f64)Game_OptionsSave->brightness / 10.0);
         }
     }
 

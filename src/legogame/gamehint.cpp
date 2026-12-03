@@ -89,7 +89,7 @@ void DrawHint_LSW(HINT *hint, i32 max_lines) {
     if (TTab[hint->id] != NULL) {
         Text_ExpandAllButtonStrings(TTab[hint->id], expanded);
         pulse_angle = (u16)(i32)((f64)NuFmod(GlobalTimer.time_elapsed_mod_seconds, 0.5f) * 2.0 * 65536.0);
-        pulse = (f32)((f64)NU_SIN_LUT(pulse_angle) * 0.5 + 0.5);
+        pulse = NU_SIN_LUT(pulse_angle) * 0.5 + 0.5;
         colour_index = hint->colour_index;
         if (colour_index == -1) {
             colour_index = hintsys.state;

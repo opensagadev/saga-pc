@@ -417,6 +417,11 @@ config/castscan-budget.json truncation 2182 NuFileRead: the chunk length is a mi
 config/castscan-budget.json byte-pointer 228 UpdateRippleSet: the two colour byte views are unchanged old source; the scan counts them since ripples.cpp parses again after the DrawRipple rewrite
 config/castscan-budget.json scalar-pun 293 d3dCalls.cpp surface copy: IDirect3DDevice9::CreateTexture is a real virtual call now; the function-pointer cast it replaces became a cast of the texture out-pointer (two texture record names for one interface)
 config/castscan-budget.json void-pointer-cpp 1301 NuTexAnimProgRead: retail aligns the buffer cursor in place, reads the pointer back and then advances it (exact), so the program pointer is cast from the cursor's void member
+config/oddscan-budget.json volatile-other 51 Keep PC_NUDATFILEINFO.is_used volatile to preserve the retail reloads in NuDatFileGetFreeInfo (0x4f0bd0) after the translation-unit restoration.
+config/oddscan-budget.json volatile-other 54 PR #9 merged with df23fc373: retain PC_NUDATFILEINFO.is_used retail reloads alongside main's stream-worker volatile fields.
+config/oddscan-budget.json volatile-other 59 PR #9 merged with eae463551: retain the PC_NUDATFILEINFO.is_used reloads alongside main's worker-shared volatile fields.
+config/oddscan-budget.json address-name 6296 src/unreferenced_data.c: 885 unreferenced data ranges (no mapped code or table reads them) defined under their original addresses so the data coverage counts them; each takes its real name once a reader is recovered; 81 fun_ functions renamed from Android order, identical bodies and the Chris space-level order lower it again
+config/oddscan-budget.json data-file 7 src/unreferenced_data.c holds the unreferenced data ranges as byte tables
 config/oddscan-budget.json comment-retail 18 edpartParticleReset (0x64a1a0) preserves the retail 512-emitter reset bound despite the PC array containing only 40 entries.
 config/oddscan-budget.json match-exception 82 edpartParticleReset (0x64a1a0): PC instructions and the Android body both retain the 512-emitter reset bound; document that native overrun instead of adding a guard.
 config/oddscan-budget.json address-name 4689 Recover the 129-byte specular-light state wrapper at 0x5c1570 as fun_005c1570; its original name is unknown and its C linkage keeps the existing address-name classification.
@@ -438,3 +443,6 @@ config/oddscan-budget.json comment-retail 19 Explain the scene relocation routin
 config/oddscan-budget.json dense-function 1184 fun_005ef490 is one native 853-byte scene relocation routine; preserve the renderer-state snapshot, move, pointer rebasing and texture/animation lifecycles together.
 config/oddscan-budget.json match-exception 83 Preserve the native chunked-copy pass, final PCByteCopy pass and backward pointer updates when the last chunk is short.
 config/castscan-budget.json void-pointer-cpp 1312 PR #14 merged with eae463551: retain the recovered geometry's typed NuAlloc/buffer conversions alongside main's NuTexAnimProgRead cursor conversion.
+config/oddscan-budget.json address-name 6311 PR #14 merged with 4021a0d90: retain the recovered specular, geometry, palette and clone routines whose original names remain unknown; the scene relocation now uses main's NuGScnReadForMultiRender identity.
+config/castscan-budget.json int-pointer 641 NuGScnReadForMultiRender computes the native 32-bit relocation delta and the 16-byte-aligned renderer snapshot address.
+config/oddscan-budget.json match-exception 72 Retain the two documented native bugs: edpartParticleReset uses 512 entries for the PC 40-entry array, and NuGScnReadForMultiRender preserves its original chunk updates and second copy pass.

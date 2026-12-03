@@ -96,13 +96,13 @@ void GamePads_Init(void) {
     }
 }
 
-extern "C" void fun_0054a660(void) {
+extern "C" void GamePads_NetClient(void) {
 }
 
-extern "C" void fun_0054a670(void) {
+extern "C" void GamePads_NetHost(void) {
 }
 
-extern "C" void fun_0054a680(void) {
+extern "C" void GamePads_NetReset(void) {
 }
 
 u16 PlayerPadCurrentAngle[2] = {0};
@@ -250,7 +250,7 @@ void FloatRumble(GAMEOBJECT *object) {
     FRAME_PAD *pad;
     if (object != NULL && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
         strength = HitsFabs(object->velocity.y);
-        strength = (f32)((f64)strength / object->character_data->game_character->run_speed * (f64)0.15f + 0.25);
+        strength = strength / object->character_data->game_character->run_speed * 0.15f + 0.25;
         if (strength > 1.0f) {
             strength = 1.0f;
         }

@@ -1658,7 +1658,7 @@ void DrawCodeMenu3D(void) {
     if (ShopPurchasePulse > 0.0f) {
         bing = ShopPurchasePulse;
         bing /= ShopPurchasePulseDuration;
-        bing = (f32)((f64)bing * 0.5);
+        bing = bing * 0.5;
         ShopPurchasePulse -= FRAMETIME;
     } else {
         ShopPurchasePulse = 0.0f;
@@ -1991,7 +1991,7 @@ extern "C" void DrawSubItemMenu2D(void) {
                 buyable = show_name = 1;
             } else {
                 sprintf(title, "%s %i", TTab[dat_0088074c], id - 7);
-                scale = (f32)((f64)ShopLockedScale * (f64)0.6f);
+                scale = ShopLockedScale * 0.6f;
                 SmartTextEx(title, 0.0f, HubEpisodeTitleY, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 255, 255, 1.7f, 1, NULL, 0,
                             (i32)((f64)ShopNameAlpha * 128.0));
                 SmartTextEx(TTab[dat_00880708], 0.0f, HubEpisodeSubtitleY, 1.0f, scale, scale, scale, 0, 255, 0, 0, 1.7f, 1, NULL, 0,
@@ -2009,7 +2009,7 @@ extern "C" void DrawSubItemMenu2D(void) {
         } else if (Game.game_time < id * 3600) {
             SmartTextEx(title, 0.0f, HubEpisodeTitleY, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 255, 255, 1.7f, 1, NULL, 0,
                         (i32)((f64)ShopNameAlpha * 128.0));
-            scale = (f32)((f64)ShopLockedScale * (f64)0.6f);
+            scale = ShopLockedScale * 0.6f;
             SmartTextEx(TTab[dat_00880708], 0.0f, HubEpisodeSubtitleY, 1.0f, scale, scale, scale, 0, 255, 0, 0, 1.7f, 1, NULL, 0,
                         (i32)((f64)ShopNameAlpha * 128.0));
             buyable = show_name = 0;
@@ -2288,7 +2288,7 @@ i32 UpdateShop(void *menu) {
             ShopNameAlpha = 1.0f;
         }
     }
-    ShopLockedScale = SeekLinearF(ShopLockedScale, 1.0f, (f32)((f64)FRAMETIME * 3.0));
+    ShopLockedScale = SeekLinearF(ShopLockedScale, 1.0f, FRAMETIME * 3.0);
     SubNormCharPush = ShopNativeSubNormCharPush;
     SubBigCharPush = ShopCodeExitPush;
     if (menuptr == NULL) {

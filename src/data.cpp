@@ -5,7 +5,7 @@
 #include "nu2api/nu3d/nu3d_includes.h"
 #include "nu2api/nuwin32/d3dCore.h"
 
-// Globals whose owning unit cannot define them yet without changing code (docs/data-status.md,
+// Globals whose owning unit cannot define them yet without changing code (docs/codebase/data.md,
 // "What data.cpp still holds"). Each names the reason.
 
 extern "C" {

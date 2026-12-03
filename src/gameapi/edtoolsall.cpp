@@ -1698,7 +1698,7 @@ void eduiItemColourPickSetHSV(edui_colour_pick_s *item, f32 hue, f32 saturation,
     item->hue = hue;
     item->saturation = saturation;
     item->value = value;
-    item->cursor_x = (f32)((f64)hue / 360.0);
+    item->cursor_x = hue / 360.0;
     item->cursor_y = value;
 }
 
@@ -8143,17 +8143,17 @@ extern "C" {
                         editor_return = 1;
                     }
                 }
-                return editor_return;
+            } else {
+                ed_module_active = 0;
             }
-            ed_module_active = 0;
-            return editor_return;
+        } else {
+            if (!ed_curr) {
+                ed_curr = ed_list;
+                eduiSetActiveMenu(ed_main_menu);
+                eduiSetDefaultActiveMenu(ed_main_menu);
+            }
+            edmainProcessMainMenu(delta_time, pad);
         }
-        if (!ed_curr) {
-            ed_curr = ed_list;
-            eduiSetActiveMenu(ed_main_menu);
-            eduiSetDefaultActiveMenu(ed_main_menu);
-        }
-        edmainProcessMainMenu(delta_time, pad);
         return editor_return;
     }
 }

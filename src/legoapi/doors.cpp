@@ -622,10 +622,10 @@ void Doors_Check(WORLDINFO *world, GAMEOBJECT *object) {
         }
         previous_distance = DoorsFabs(previous_distance);
         current_distance = DoorsFabs(current_distance);
-        ratio = (f32)((f64)previous_distance / ((f64)current_distance + previous_distance));
-        intersection.x = (f32)((f64)previous.x + ((f64)current.x - previous.x) * ratio);
-        intersection.y = (f32)((f64)previous.y + ((f64)current.y - previous.y) * ratio);
-        intersection.z = (f32)((f64)previous.z + ((f64)current.z - previous.z) * ratio);
+        ratio = previous_distance / (current_distance + previous_distance);
+        intersection.x = previous.x + (current.x - previous.x) * ratio;
+        intersection.y = previous.y + (current.y - previous.y) * ratio;
+        intersection.z = previous.z + (current.z - previous.z) * ratio;
         if (NuPtInPoly(&intersection, &door->point0, &door->point1, &door->point3, &door->plane) == 0 &&
             NuPtInPoly(&intersection, &door->point1, &door->opposite_midpoint, &door->point3, &door->plane) == 0) {
             continue;
@@ -642,8 +642,8 @@ void Doors_Check(WORLDINFO *world, GAMEOBJECT *object) {
         if (direction == 2) {
             NuVecRotateY(&block_normal, &block_normal, 0x8000);
         }
-        object->movement_direction_x = (f32)((f64)object->movement_direction_x - (f64)block_normal.x * 10.0);
-        object->movement_direction_z = (f32)((f64)object->movement_direction_z - (f64)block_normal.z * 10.0);
+        object->movement_direction_x = object->movement_direction_x - block_normal.x * 10.0;
+        object->movement_direction_z = object->movement_direction_z - block_normal.z * 10.0;
         return;
     }
 }

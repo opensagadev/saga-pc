@@ -750,12 +750,10 @@ extern "C" {
         if (Arcade == 0 || paused != 0 || Arcade_BothPlayersActive() != 0) {
             return;
         }
-        alpha = (f32)((f64)NuTrigTable[((i32)((f64)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f) * 65536.0) >> 1) & 0x7fff] *
-                          (f64)0.2f +
-                      (f64)0.8f);
+        alpha = NuTrigTable[((i32)((NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f) * 65536.0) >> 1) & 0x7fff] * 0.2f + 0.8f;
         scale = Arcade_NeedTwoPlayers_Scale;
-        size = (f32)((f64)scale * (f64)0.6f);
-        SmartTextEx(TTab[dat_008807c0], 0.0f, -0.55f, 1.0f, size, size, size, 0, 255, 0, 0, (f32)((f64)scale * (f64)1.7f), 1, NULL, 0,
+        size = scale * 0.6f;
+        SmartTextEx(TTab[dat_008807c0], 0.0f, -0.55f, 1.0f, size, size, size, 0, 255, 0, 0, scale * 1.7f, 1, NULL, 0,
                     (i32)((f64)alpha * 128.0));
     }
 
@@ -2135,11 +2133,12 @@ extern "C" void Hub_Reset(WORLDINFO *world) {
         HubResetAIFn(world);
     }
     for (i32 i = 0; i < 32; i++) {
+        nuhspecial_s *special = &LevHSpecial[i + 52];
         if ((LevHSpecialExists & ((u64)1 << (i + 20))) != 0) {
-            NuSpecialSetVisibility(&LevHSpecial[i + 20], 1);
+            NuSpecialSetVisibility(special - 32, 1);
         }
         if ((LevHSpecialExists & ((u64)1 << (i + 52))) != 0) {
-            NuSpecialSetVisibility(&LevHSpecial[i + 52], 0);
+            NuSpecialSetVisibility(special, 0);
         }
     }
     if (NuSpecialExistsFn(&LevHSpecial[84]) != 0) {
@@ -2300,7 +2299,7 @@ extern "C" void Hub_Draw3D(WORLDINFO *world) {
             const NUVEC position = *NuSpecialGetDrawPos(&LevHSpecial[15]);
             HubStatsTextMatrix(&matrix, angle);
             NuMtxTranslate(&matrix, (NUVEC *)&position);
-            NuSpecialDrawAtAlpha(&LevHSpecial[15], &matrix, (f32)((f64)HubHologramAlpha * (f64)0.2f + (f64)0.8f));
+            NuSpecialDrawAtAlpha(&LevHSpecial[15], &matrix, HubHologramAlpha * 0.2f + 0.8f);
         }
     }
 }
@@ -3554,7 +3553,7 @@ extern "C" void Hub_DrawPanel(WORLDINFO *) {
             }
             f32 x = 0.0f;
             if (Game.lost_temple_area_complete != 0) {
-                Hub_DrawImportantBrick(251, .1f, (f32)((f64)HubEpisodeTitleY - (f64)0.225f), HubAreaTime, -1, -1);
+                Hub_DrawImportantBrick(251, .1f, HubEpisodeTitleY - 0.225f, HubAreaTime, -1, -1);
                 x = -.1f;
             }
             Hub_DrawImportantBrick(211, x, HubEpisodeTitleY, HubAreaTime, gold_count, gold_total);

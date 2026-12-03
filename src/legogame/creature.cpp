@@ -647,7 +647,7 @@ i32 MakePlayerList(i32 count) {
     return player_count;
 }
 
-extern "C" void fun_00414ea0(GAMEOBJECT *source, GAMEOBJECT *target) {
+extern "C" void Player_CopyEssentials(GAMEOBJECT *source, GAMEOBJECT *target) {
     target->player.pad = source->player.pad;
     target->player.coin_packet = source->player.coin_packet;
     target->player.gizforce_los_info = source->player.gizforce_los_info;
@@ -750,8 +750,8 @@ void ResetCharacterIdle(GAMEOBJECT *object, i32 mode, i32 animation) {
         if (maximum > minimum) {
             minimum += qrand() / (0xffff / (maximum - minimum) + 1);
         }
-        object->idle_animation_limit = (f32)((f64)AnimDuration((i16)object->id, object->idle_animation, 0.0f, 0.0f, 0) * (f64)minimum -
-                                             (f64)animduration_blendouttime);
+        object->idle_animation_limit =
+            AnimDuration((i16)object->id, object->idle_animation, 0.0f, 0.0f, 0) * (f64)minimum - animduration_blendouttime;
     } else {
         object->idle_animation_limit = (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) * 7.0 + 8.0);
     }
@@ -2280,8 +2280,8 @@ void AnimatePlayer(GAMEOBJECT *object) {
     }
     multiplier =
         (object->player.character_context == CHARACTER_CONTEXT_BUILD_IT && object->player.grapple != NULL) ? GizBuildItMul(object) : 1.0f;
-    UpdateAnimPacket(model, &object->anim_packet, (f32)((f64)FRAMETIME * 30.0 * (f64)multiplier), movement_speed * direction,
-                     multiplier * FRAMETIME, object->character_data->game_character->backwards_factor);
+    UpdateAnimPacket(model, &object->anim_packet, FRAMETIME * 30.0 * multiplier, movement_speed * direction, multiplier * FRAMETIME,
+                     object->character_data->game_character->backwards_factor);
     if ((object->anim_packet.flags & 4) != 0) {
         time = NULL;
         if (object->anim_packet.blending != 0) {
@@ -2301,7 +2301,7 @@ void AnimatePlayer(GAMEOBJECT *object) {
             }
             phase = qrand() / (0xffff / count + 1);
             model = object->character_model;
-            start = (f32)((f64)phase * ((f64)0.3f * (f64)model->animation_configs[0x5f]->playback_rate) + 1.0);
+            start = (f64)phase * (0.3f * model->animation_configs[0x5f]->playback_rate) + 1.0;
             if (start < NuAnimEndFrame(model->action_animations[0x5f])) {
                 *time = start;
             }
@@ -2453,7 +2453,7 @@ static void ParaphernaliaThrust(GAMEOBJECT *object, i32 reflection) {
             object->character_model->points_of_interest[locator] == NULL) {
             continue;
         }
-        ratio = (f32)((f64)object->player.effect_noise[effect_index++] / 255.0);
+        ratio = (f64)object->player.effect_noise[effect_index++] / 255.0;
         scaling.x = (f32)((((f64)ratio - 0.5) * 0.5) * object->player.thrust_effect_scale + object->player.thrust_effect_scale);
         if (scaling.x <= 0.0f) {
             continue;
@@ -2698,7 +2698,7 @@ void ConfigureComplexShadow(GAMEOBJECT *object) {
     if (object != NULL) {
         direction.x = 65536.0f;
         direction.y = object->collision_position.y;
-        direction.z = (f32)((f64)object->floor_height - (f64)0.1f);
+        direction.z = object->floor_height - 0.1f;
     } else {
         direction.x = 0.0f;
         direction.y = -ComplexShadowBase * 0.25;
@@ -3105,7 +3105,7 @@ void FixUpLayers(void) {
     }
 }
 
-i32 fun_0041aec0(GAMEOBJECT *object) {
+i32 ObjLookingWithLeftStick(GAMEOBJECT *object) {
     u8 context = (u8)object->player.character_context;
     if (context == CHARACTER_CONTEXT_BATARANG && object->player.context_phase == 0) {
         return 2;
@@ -3879,8 +3879,7 @@ i32 GameDrawCharacterModel(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *animation,
                     auxiliary_matrix[i] = object->transform;
                     memcpy(&auxiliary_matrix[i].m30, &object->collision_position, sizeof(NUVEC));
                     auxiliary_matrix[i].m31 =
-                        (f32)((f64)auxiliary_matrix[i].m31 -
-                              ((f64)object->character_top + (f64)object->character_bottom) * (f64)object->origin_scale * 0.5);
+                        auxiliary_matrix[i].m31 - (object->character_top + object->character_bottom) * object->origin_scale * 0.5;
                 }
             }
         }
@@ -4098,7 +4097,7 @@ i32 DrawGameObjectsProcess(void) {
             }
             shadow.m30 = object->position.x;
             object->flags_ef0 |= 0x20000;
-            shadow.m31 = (f32)((f64)object->floor_height + (f64)0.005f);
+            shadow.m31 = object->floor_height + 0.005f;
             shadow.m32 = object->position.z;
             object->draw_secondary_mtx = shadow;
         }

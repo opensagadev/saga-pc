@@ -475,9 +475,9 @@ void AddFancyMessageRGB(char *text, f32 x, f32 y, f32 scale, f32 duration, i32 m
     position.y = y;
     position.z = 1.0f;
     half_scale = (f64)doubled_scale * 0.5;
-    AddGameMessage(text, &position, doubled_scale, &position, (f32)((f64)doubled_scale + half_scale), red, green, blue,
+    AddGameMessage(text, &position, doubled_scale, &position, doubled_scale + half_scale, red, green, blue,
                    GAMEMSG_DRAW_SCALE | GAMEMSG_FADE, duration);
-    AddGameMessage(text, &position, doubled_scale, &position, (f32)((f64)doubled_scale - half_scale), red, green, blue,
+    AddGameMessage(text, &position, doubled_scale, &position, doubled_scale - half_scale, red, green, blue,
                    GAMEMSG_DRAW_SCALE | GAMEMSG_FADE, duration);
 }
 

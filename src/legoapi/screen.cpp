@@ -80,7 +80,7 @@ extern "C" {
         }
     }
 
-    i32 fun_005644f0() {
+    i32 FadeLoop_UsingObj() {
         return FadeLoop_ObjScene != NULL;
     }
 
@@ -287,7 +287,7 @@ extern "C" {
     void DrawParallax(nuhspecial_s *special) {
         NUVEC scale;
         NUMTX matrix;
-        scale.x = scale.y = scale.z = (f32)((f64)pNuCam->far_clip * TerrainScanMargin10 * 0.5);
+        scale.x = scale.y = scale.z = pNuCam->far_clip * TerrainScanMargin10 * 0.5;
         NuMtxSetScale(&matrix, &scale);
         matrix.m30 = pNuCam->mtx.m30;
         matrix.m31 = pNuCam->mtx.m31;
@@ -663,7 +663,7 @@ extern "C" void DrawPauseScreenWipe(void) {
     NuRndrEndScene();
 }
 
-extern "C" void fun_00565b90() {
+extern "C" void StillMemRestore() {
 }
 
 extern "C" void GrabStillScreen(void) {

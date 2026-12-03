@@ -140,9 +140,9 @@ address,symbol,size,ctype
 0x40aa90,?PlayersCamLookPos@@YAXPAUnuvec_s@@0@Z,133,"void __cdecl (NUVEC *, NUVEC *)"
 0x40ab20,?UpdatePlayerCameraOcclusion@@YAXXZ,693,void __cdecl (void)
 0x40ade0,_MoveGameCamera,14452,
-0x40e660,?fun_0040e660@@YAXXZ,1,
-0x40e670,?fun_0040e670@@YAXXZ,1,
-0x40e680,?fun_0040e680@@YAXXZ,1,
+0x40e660,?InitCameraTargetMaterial@@YAXXZ,1,
+0x40e670,?DrawCameraTarget@@YAXXZ,1,
+0x40e680,?DrawCameraTarget2@@YAXXZ,1,
 0x40e690,_GoingForwardsAlongNarrowSock,106,i32 __cdecl (GAMEOBJECT *)
 0x40e700,_FlightSplineCapacityDiagnostic,1,void __cdecl (char *)
 0x40e710,?ChrisFabs@@YAMM@Z,18,
@@ -167,8 +167,8 @@ address,symbol,size,ctype
 0x40e990,_fun_0040e990,1,
 0x40e9a0,_DrawFlightCharacter,133,"static i32 (NUMTX *, i32, i32, f32)"
 0x40ea30,_ChrisAnakinCUpdate,319,
-0x40eb70,_fun_0040eb70,3,
-0x40eb80,_fun_0040eb80,44,
+0x40eb70,_DidBoltHitChrisJobby,3,
+0x40eb80,_ChrisGetTargetedSpaceShipMatrix,44,
 0x40ebb0,_InitResetBuffer,10,"void __cdecl (DOGFIGHT_RESET_BUFFER *, DOGFIGHT_RESET_RECORD *, u32)"
 0x40ebc0,_ClearResetBuffer,39,
 0x40ebf0,_ProcessQuickBolts,513,static void (DOGFIGHT_QUICK_BUFFER *)
@@ -208,21 +208,21 @@ address,symbol,size,ctype
 0x412200,_fun_00412200,1,
 0x412210,_ProcessCurrentSpeed,320,"void __cdecl (WORLDINFO *, DOGFIGHT_SPEEDUP *)"
 0x412350,_ResetSpaceFromWorld,19,void __cdecl (WORLDINFO *)
-0x412370,_fun_00412370,19,
-0x412390,_fun_00412390,19,
+0x412370,_ChrisAnakinADraw,19,
+0x412390,_ChrisAnakinAReset,19,
 0x4123b0,_ChrisAnakinBInit,153,
-0x412450,_fun_00412450,1,
-0x412460,_fun_00412460,1,
-0x412470,_fun_00412470,1,
-0x412480,_fun_00412480,19,
-0x4124a0,_fun_004124a0,19,
-0x4124c0,_fun_004124c0,19,
-0x4124e0,_fun_004124e0,1,
+0x412450,_ChrisAnakinBUpdate,1,
+0x412460,_ChrisAnakinBDraw,1,
+0x412470,_ChrisAnakinBReset,1,
+0x412480,_ChrisAnakinDDraw,19,
+0x4124a0,_ChrisAnakinDReset,19,
+0x4124c0,_ChrisAnakinDInit,19,
+0x4124e0,_ChrisAnakinDUpdate,1,
 0x4124f0,_ChrisDogFightAReset,100,void __cdecl (WORLDINFO *)
-0x412560,_fun_00412560,1,
-0x412570,_fun_00412570,1,
+0x412560,_ChrisDogFightAPanel,1,
+0x412570,_ChrisAnakinAPanel,1,
 0x412580,_ChrisAllocLevelStuff,254,void __cdecl (WORLDINFO *)
-0x412680,_fun_00412680,33,
+0x412680,_ChrisUnallocLevelStuff,33,
 0x4126b0,_ShipDropCoins,170,i32 __cdecl (starfighter_s *)
 0x412760,_CollideBoltStarFighter,826,"static i32 (BOLT *, starfighter_s *, NUVEC *, NUVEC *)"
 0x412aa0,_ChrisExtraBoltCollision,294,"i32 __cdecl (BOLT *, NUVEC *)"
@@ -238,7 +238,7 @@ address,symbol,size,ctype
 0x413510,_MakeWingFormation,425,"void __cdecl (NUVEC4 *, NUVEC4 *, f32, i32)"
 0x4136c0,_ProcessFormationActions,455,static void (DOGFIGHT_ACTION_STATE *)
 0x413890,_ProcessSpaceLevel,381,static void (DOGFIGHT_SPACE *)
-0x413a10,_fun_00413a10,16,
+0x413a10,_ChrisAnakinAUpdate,16,
 0x413a20,_ChrisDogFightAInit,126,void __cdecl (WORLDINFO *)
 0x413aa0,_ChrisDogFightAUpdate,107,void __cdecl (WORLDINFO *)
 0x413b10,_ChrisDogFightADraw,64,void __cdecl (WORLDINFO *)
@@ -265,7 +265,7 @@ address,symbol,size,ctype
 0x414ce0,?InitCreatureModelFlags@@YAXPAUgameobject_s@@@Z,40,
 0x00414d10,_PlayerSetCurrentHp,39,"void __cdecl (GAMEOBJECT *, i8)"
 0x414d40,_MakePlayerList,348,
-0x414ea0,_fun_00414ea0,117,
+0x414ea0,_Player_CopyEssentials,117,
 0x414f20,_ClearAICreatures,82,
 0x00414f80,_StoreProgressAICharacter,119,void __cdecl (LEVEL_PROGRESS *)
 0x415000,_AICreatureResumeScript,68,
@@ -303,7 +303,7 @@ address,symbol,size,ctype
 0x41ab90,?SetLayersCloud@@YAXPAUgameobject_s@@@Z,168,
 0x41ac40,?SetLayersBob@@YAXPAUgameobject_s@@@Z,406,
 0x0041ade0,_FixUpLayers,218,void __cdecl (void)
-0x0041aec0,_fun_0041aec0,42,
+0x0041aec0,_ObjLookingWithLeftStick,42,
 0x41aef0,_SuperWeirdo,60,i32 __cdecl(GAMEOBJECT*)
 0x0041af30,_Player_HasPurpleForce,46,i32 __cdecl (GAMEOBJECT *)
 0x41af60,?GameDrawMtxSetIdentity@@YAXPAUnumtx_s@@@Z,10,
@@ -577,7 +577,7 @@ address,symbol,size,ctype
 0x4399e0,_AlertSurroundingCreatures,101,"void __cdecl(GAMEOBJECT*,NUVEC*)"
 0x00439a50,_GameCreatureOpponentSelection,3763,"void __cdecl(AISYS *,i32,APIOBJECT **,i32,APIOBJECT **,i32,APIOBJECT **,u64,f32)"
 0x0043a910,_MakeBaddiesForgetAboutParty,1155,void __cdecl (i32)
-0x43ada0,_fun_0043ada0,1,
+0x43ada0,_GameAttackInit,1,
 0x43adb0,_CanFightLikeAJedi,68,
 0x43ae00,?CreatureInteractionOrbit@@YAXPAUAPIOBJECT@@PAUnuvec_s@@0M@Z,311,
 0x43af40,_GameCreatureInteraction2D,1217,"void __cdecl(AISYS *, i32, APIOBJECT **, i32 *, f32)"
@@ -616,7 +616,7 @@ address,symbol,size,ctype
 0x43cbf0,_ClearSpecialMove,51,
 0x43cc30,_AIPathCnxControlSysReset,97,void __cdecl (AI_CONTROL_SYSTEM *)
 0x43cca0,_AIPathCnxControllerCreate,712,
-0x43cf70,_fun_0043cf70,57,
+0x43cf70,_AIPathCnxControllerDestroy,57,
 0x43cfb0,_AIPathCnxControllerSetOnRange,272,"void __cdecl(struct AIPATHCNXCONTROLLER_s *,i32,i32)"
 0x0043d0c0,_AIPathCnxControlSysUpdate,840,void __cdecl (AI_CONTROL_SYSTEM *)
 0x43d410,_oneAtOnce_CanAttack,61,"i32 __cdecl (GAMEOBJECT *, GAMEOBJECT *)"
@@ -1349,7 +1349,7 @@ address,symbol,size,ctype
 0x46c4f0,_ReleaseHearts,288,i32 __cdecl (void)
 0x46c610,_SetCoinType,127,"void __cdecl(i32,GIZMOPICKUP*)"
 0x46c690,_GetRandomCoinType,25,
-0x46c6b0,_fun_0046c6b0,44,
+0x46c6b0,_IsACoinType,44,
 0x46c6e0,_LoseCoins,225,"i32 __cdecl (GAMEOBJECT *, i32)"
 0x0046c7d0,_GizmoPickups_SetOnOff,686,void __cdecl (void)
 0x46ca80,_Pup_CollectCoin,42,"void __cdecl (WORLDINFO *, GIZMOPICKUP *, i32, GAMEOBJECT *, i32)"
@@ -1379,7 +1379,7 @@ address,symbol,size,ctype
 0x46eaa0,_GizPanel_GetMaxGizmos,25,i32 __cdecl(void *)
 0x46eac0,_GizPanel_AddGizmos,106,"void __cdecl(GIZMOSYS *, i32, void *, void *)"
 0x46eb30,_GizPanel_GetGizmoName,21,char * __cdecl(GIZMO *)
-0x46eb50,_fun_0046eb50,12,
+0x46eb50,_GizPanel_BeingUsed,12,
 0x46eb60,_GizPanel_GetOutput,27,"i32 __cdecl(GIZMO *, i32, i32)"
 0x46eb80,_GizPanel_GetOutputName,16,"char * __cdecl(GIZMO *, i32)"
 0x46eb90,_GizPanel_GetNumOutputs,6,i32 __cdecl(void *)
@@ -1892,9 +1892,9 @@ address,symbol,size,ctype
 0x499b60,_AveragePlayerCurrentSpeedMul,128,void __cdecl(void)
 0x499be0,_ForceAlongSock,178,f32 __cdecl (GAMEOBJECT *)
 0x00499ca0,_CurrentStart,288,
-0x499dc0,_fun_00499dc0,24,
-0x499de0,_fun_00499de0,24,
-0x499e00,_fun_00499e00,24,
+0x499dc0,_GunshipInLevel,24,
+0x499de0,_CircleLevel,24,
+0x499e00,_PodLevel,24,
 0x499e20,_MovePlayer_GUNSHIPIN,1076,i32 __cdecl (GAMEOBJECT *)
 0x49a260,_MovePlayer_CIRCLE,904,i32 __cdecl (GAMEOBJECT *)
 0x0049a5f0,_MovePlayer_ROLLING,766,void __cdecl (GAMEOBJECT *)
@@ -2326,7 +2326,7 @@ address,symbol,size,ctype
 0x4cc8e0,_Suits_Init,51,void __cdecl(void)
 0x4cc920,_Suit_GetIndex,42,i32 __cdecl(SUIT_INITIALIZER_RECORD *)
 0x004cc950,_Suit_FindFromLetter,47,SUIT_INITIALIZER_RECORD *__cdecl(char)
-0x4cc980,_fun_004cc980,30,
+0x4cc980,_Suit_GetNext,30,
 0x004cc9a0,_Suit_GetLast,87,"SUIT_INITIALIZER_RECORD * __cdecl(i32,i32)"
 0x4cca00,_Suit_GetDefault,52,SUIT_INITIALIZER_RECORD *__cdecl (i32)
 0x4cca40,_fun_004cca40,14,
@@ -2450,7 +2450,7 @@ address,symbol,size,ctype
 0x4d20a0,?TorpedoMtxCopy@@YAXPAUnumtx_s@@PBU1@@Z,95,
 0x4d2100,?TorpedoSetRotationY@@YAXPAUnumtx_s@@H@Z,162,"static void(NUMTX *, NUANG)"
 0x4d21b0,?TorpedoRotateY@@YAXPAUnumtx_s@@H@Z,219,"static void(NUMTX *, NUANG)"
-0x4d2290,_fun_004d2290,21,
+0x4d2290,_InitTorpedoPackets,21,
 0x4d22b0,_GetTorpedoPacket,52,TORPEDOPACKET *__cdecl(void)
 0x4d22f0,_FreeTorpedoPacket,90,void __cdecl(TORPEDOPACKET **)
 0x4d2350,_DropTorpedoPickups,133,"void __cdecl(TORPEDOPACKET*,i32)"
@@ -2567,7 +2567,7 @@ address,symbol,size,ctype
 0x4da3b0,_PodRacePanel,781,void __cdecl(WORLDINFO *)
 0x4da6c0,_UpdatePodRaceLapDisplay,500,void __cdecl(f32)
 0x4da8c0,_UpdatePacemakerDisplay,399,void __cdecl(WORLDINFO *)
-0x4daa50,_fun_004daa50,17,
+0x4daa50,_PodRaceAlwasyUpdate,17,
 0x4daa70,_PodRace_InStartCountdown,55,i32 __cdecl(WORLDINFO *)
 0x004daab0,_PodRaceA_Update,49,void __cdecl(WORLDINFO *)
 0x004daaf0,_PodRaceA_AlwaysUpdate,75,void __cdecl(WORLDINFO *)
@@ -2580,7 +2580,7 @@ address,symbol,size,ctype
 0x004db080,_PodRaceCUpdate,163,void __cdecl(WORLDINFO *)
 0x004db130,_Action_SetLapTime,324,"i32 __cdecl(void*, void*, void*, char**, i32, i32, f32)"
 0x4db280,_Action_Sebulba,1165,
-0x4db710,_fun_004db710,44,
+0x4db710,_PodKeyReset,44,
 0x4db740,_PodDust,1054,"void __cdecl(WORLDINFO *, GAMEOBJECT *)"
 0x004dbb60,_PodSprint_InStartCountdown,28,f32 __cdecl (WORLDINFO *)
 0x4dbb80,_PodSprint_RollMul,91,
@@ -2664,7 +2664,7 @@ address,symbol,size,ctype
 0x004e1f70,_KaminoE_Update,776,void __cdecl(WORLDINFO *)
 0x4e2280,_KaminoE_Draw,123,
 0x4e2300,_KaminoInside,101,i32 __cdecl(void)
-0x4e2370,_fun_004e2370,40,
+0x4e2370,_KaminoInDiscoRoom,40,
 0x4e23a0,_KaminoDiscoOn,13,i32 __cdecl(void)
 0x004e23b0,_KaminoOutro_Init,40,void __cdecl(WORLDINFO *)
 0x4e23e0,_GunshipA_Init,231,
@@ -2998,7 +2998,7 @@ address,symbol,size,ctype
 0x004f0c40,_NuDatFileGetFreeHandleIX,101,"i32 __cdecl (NUDATHDR *, i32)"
 0x004f0cb0,_OpenDatFileBase,65,"NUFILE (NUDATHDR *, i32) [private EAX/ECX ABI]"
 0x004f0d00,_NuDatFileOpenSize,33,i32 __cdecl (NUFILE)
-0x4f0d30,_fun_004f0d30,1,
+0x4f0d30,_APIEndianSwap,1,
 0x004f0d40,_NuDatSet,16,NUDATHDR *__cdecl (NUDATHDR *)
 0x004f0d50,_NuDatGet,6,NUDATHDR *__cdecl (void)
 0x004f0d60,_NuFileExtGetExt,96,"i32 __cdecl (char *, i32, i32)"
@@ -3397,7 +3397,7 @@ address,symbol,size,ctype
 0x4fe9a0,_NuDebugMsgFunctionTTY,1,
 0x004fe9b0,_NuDebugMsgProlog,25,"void (__cdecl * (__cdecl *)(char *, i32))(char *, ...)"
 0x4fe9d0,_NuDebugMsgPrologTTY,25,
-0x4fe9f0,_fun_004fe9f0,40,
+0x4fe9f0,_NuErrorCheck,40,
 0x4fea20,_NuErrorSetFilter,44,
 0x4fea50,_NuGetErrN,53,char* __cdecl(i32)
 0x4fea90,_NuErrorGetWarnings,15,
@@ -3434,8 +3434,8 @@ address,symbol,size,ctype
 0x004ff3f0,_NuPSFileWrite,53,"i32 __cdecl (i32, const void *, i32)"
 0x004ff430,_NuPSFileLSeek,98,"i64 __cdecl (i32, i64, i32)"
 0x4ff4a0,_NuPSFileInitDevices,1,"void __cdecl(i32, i32, i32)"
-0x4ff4b0,_fun_004ff4b0,29,void __cdecl(const char *)
-0x4ff4d0,_fun_004ff4d0,29,void __cdecl(char *)
+0x4ff4b0,_NuFileSetAppDirectory,29,void __cdecl(const char *)
+0x4ff4d0,_NuFileGetAppDirectory,29,void __cdecl(char *)
 0x004ff4f0,_FileHostMovePath,125,"i32 __cdecl (char *, char *)"
 0x004ff570,_FileDirectoryHostOpen,477,
 0x004ff750,_FileDirectoryHostClose,67,i32 __cdecl (i32)
@@ -3775,7 +3775,7 @@ address,symbol,size,ctype
 0x50e6a0,_SetQFont2D,47,void __cdecl (void)
 0x0050e6d0,_SmartTextSetWidescreen,21,"void __cdecl (f32, f32)"
 0x0050e6f0,_SmartTextGetWidescreen,33,"void __cdecl (f32 *, f32 *)"
-0x50e720,_fun_0050e720,1,
+0x50e720,_Debug_Print,1,
 0x0050e730,_SplitTextFindNextWS,99,"i32 __cdecl (u8 *, i32)"
 0x50e7a0,_PcControlWrapText,468,
 0x50e980,_MatrixTextStringEncode,172,
@@ -4489,7 +4489,7 @@ address,symbol,size,ctype
 0x53e3b0,_SockSysInit,84,"SOCKSYS *__cdecl (VARIPTR *, VARIPTR, NUGSCN *)"
 0x53e410,_SockEdgeAnglesXY,120,"void __cdecl (NUVEC *, NUVEC *, u16 *, u16 *)"
 0x53e490,_SockRailAngles,877,"SOCKROT *__cdecl (SOCK *, NUGSPLINE *, SOCKROT *)"
-0x53e800,_fun_0053e800,1,
+0x53e800,_SockDataError,1,
 0x53e810,_SockSysPointAlongSpline,81,"void __cdecl (NUVEC *, NUGSPLINE *, i32, i32, f32)"
 0x53e870,_SockSysTrackInSplineInfo,140,"i32 __cdecl (SOCKSYS *, SOCKPOSITION *, NUVEC *, f32 *)"
 0x53e900,_FillSockPosition,634,"void __cdecl (SOCKSYS *, SOCKPOSITION *)"
@@ -4746,9 +4746,9 @@ address,symbol,size,ctype
 0x54a580,_GamepadsVuVecMakePc,28,
 0x54a5a0,_GamePad_Allocate,49,GAMEPAD *__cdecl (void)
 0x0054a5e0,_GamePads_Init,117,void __cdecl (void)
-0x54a660,_fun_0054a660,1,
-0x54a670,_fun_0054a670,1,
-0x54a680,_fun_0054a680,1,
+0x54a660,_GamePads_NetClient,1,
+0x54a670,_GamePads_NetHost,1,
+0x54a680,_GamePads_NetReset,1,
 0x0054a690,_GamePad_Rotate,224,f32 __cdecl (GAMEOBJECT *)
 0x0054a770,_GamePad_Waggle,113,i32 __cdecl (GAMEPAD *)
 0x54a7f0,_ResetRumble,17,void __cdecl (RUMBLE_PACKET_RESOURCE *)
@@ -5228,7 +5228,7 @@ address,symbol,size,ctype
 0x5644a0,??1FadeSystem@@QAE@XZ,1,
 0x5644b0,_fun_005644b0,1,
 0x5644c0,_FadeLoop_SetObj,44,
-0x5644f0,_fun_005644f0,12,
+0x5644f0,_FadeLoop_UsingObj,12,
 0x564500,_FadeLoop_DrawObj,98,
 0x564570,_CreateFadeMaterials,475,void __cdecl(void)
 0x564750,_BackDrop_ClearColourTargets,39,void __cdecl(void)
@@ -5249,7 +5249,7 @@ address,symbol,size,ctype
 0x565820,_InitStillRender,143,"void __cdecl(VARIPTR *, VARIPTR)"
 0x5658b0,_ResizeStillRender,33,"void __cdecl(i32,i32)"
 0x5658e0,_DrawPauseScreenWipe,681,void __cdecl(void)
-0x565b90,_fun_00565b90,1,
+0x565b90,_StillMemRestore,1,
 0x00565ba0,_GrabStillScreen,51,void __cdecl (void)
 0x565be0,_NeedScreenGrab,14,
 0x565bf0,_IsGrabbingScreen,6,u8 __cdecl(void)
@@ -5794,7 +5794,7 @@ address,symbol,size,ctype
 0x57fab0,?Bolt_GeneratePointsPrivate@@YAXPAUbolt_s@@PAUnuvec_s@@@Z,117,
 0x57fb30,?Bolt_OrientationPrivate@@YAXPAUbolt_s@@@Z,97,
 0x0057fba0,_Bolt_Alloc,123,BOLT *__cdecl (void)
-0x57fc20,_fun_0057fc20,12,
+0x57fc20,_Bolt_Free,12,
 0x57fc30,_Bolt_Reflect,79,"void __cdecl(NUVEC *,NUVEC *,NUVEC *)"
 0x57fc80,_Bolt_AddDeflectedBolt,512,"void __cdecl(BOLT*,NUVEC*,NUVEC*,u8*)"
 0x57fe80,_Bolt_PlayHitSfx,50,void __cdecl (BOLT *)
@@ -5830,7 +5830,7 @@ address,symbol,size,ctype
 0x005806a0,_BoltType_FindByID,71,"BOLTTYPE *__cdecl (i32, WORLDINFO *)"
 0x5806f0,_BoltType_FindIDByName,148,"i32 __cdecl (const char *, WORLDINFO *)"
 0x580790,_BoltTypes_Init,357,void __cdecl(WORLDINFO *)
-0x580900,_fun_00580900,26,
+0x580900,_BoltTypes_Reset,26,
 0x00580920,_Bolt_GetShootOrigin_Default,35,"void __cdecl (GAMEOBJECT *, NUVEC *)"
 0x00580950,_Bolt_GetShootDirection_Default,74,"u16 __cdecl (GAMEOBJECT *, NUVEC *)"
 0x005809a0,_Bolt_ObjTargetPosYAdjust,54,f32 __cdecl (GAMEOBJECT *)
@@ -6167,9 +6167,9 @@ address,symbol,size,ctype
 0x58ea20,_BuildItAxisWobbleFactor,115,
 0x58eaa0,_GizBuildIt_FindNearest,465,
 0x58ec80,_GizBuildIt_AnyReacting,71,GIZBUILDIT* __cdecl(WORLDINFO*)
-0x58ecd0,_fun_0058ecd0,29,
+0x58ecd0,_GizBuildIt_AtStart,29,
 0x58ecf0,_GizBuildIt_AtEnd,23,
-0x58ed10,_fun_0058ed10,37,
+0x58ed10,_GizBuildIt_TurnOff,37,
 0x58ed40,_GizBuildIt_SetHeadTarget,76,
 0x58ed90,_GizMoveAttractoBuildItPiece,474,
 0x58ef70,_GizDrawBuildItPiece,629,"void __cdecl(GAMEOBJECT *,i32)"
@@ -7537,7 +7537,7 @@ address,symbol,size,ctype
 0x005c9e70,_NuAnimCurveSetCreate,120,void *__cdecl (i32)
 0x005c9ef0,_NuAnimCurveDestroy,52,void __cdecl (void *)
 0x005c9f30,_NuAnimCurveSetDestroy,176,"void __cdecl (void *, i32)"
-0x5c9fe0,_fun_005c9fe0,3,
+0x5c9fe0,_NuAnimCurveCreate,3,
 0x005c9ff0,_SetProceduralAnimationFn,10,void __cdecl(NUJOINTPROCANIMFN)
 0x005ca000,_NuAnimBuffProceduralAnimation,481,"void __cdecl(ANI3_BUFFER *, NUHGOBJ_EVAL *, i32, NUHGOBJ_JOINT_OVERRIDE *)"
 0x5ca1f0,_NuAnimBuffCreate,73,
@@ -7572,7 +7572,7 @@ address,symbol,size,ctype
 0x005ce7e0,_NuAnimCurveExtractAllNodeCurves_3,59,"f32 *__cdecl (ANI3_HEADER *, i32, f32, char *)"
 0x5ce820,_NuAnimCurveSetApplyBlendToJoint2,1722,"void __cdecl (NUANIM_LEGACY_SET *, NUANIM_TIME2 *, NUANIM_LEGACY_SET *, NUANIM_TIME2 *, f32, NUHGOBJ_EVAL_JOINT *, NUVEC *, NUVEC *, NUMTX *, NUHGOBJ_JOINT_OVERRIDE *)"
 0x005ceee0,_PCBuildLegacySkeletalJoint,1400,
-0x5cf460,_fun_005cf460,58,
+0x5cf460,_NuAnimCurve2SetApplyToJoint,58,
 0x5cf4a0,_NuSpecialList,105,
 0x005cf510,_NuSpecialFindDisplay,149,"i32 __cdecl (NUGSCN *, nuhspecial_s *, char *, i32)"
 0x005cf5b0,_NuSpecialFind,157,"i32 __cdecl (NUGSCN *, nuhspecial_s *, char *, i32)"
@@ -7761,7 +7761,7 @@ address,symbol,size,ctype
 0x5d35e0,_NuTexAnimCreate,138,"TEXTURE_ANIMATION *__cdecl NuTexAnimCreate(VARIPTR *buffer, TEXTURE_ANIM_PROGRAM *program, NUMTL *material, u16 *texture_ids, i32 texture_count)"
 0x5d3670,_NuTexAnimProcessEx,86,
 0x005d36d0,_NuHGobjEval,456,
-0x5d38a0,_fun_005d38a0,5,
+0x5d38a0,_NuHGobjEvalAnim,5,
 0x5d38b0,_NuHGobjEvalDwa,368,"DWA_WEIGHT_BLOCK ** __cdecl (i32, i16 *, NUANIM_LEGACY_HEADER *, f32)"
 0x005d3a20,_NuHGobjEvalDwa2,345,
 0x5d3b80,_NuHGobjEvalDwaBlend,562,"DWA_WEIGHT_BLOCK ** __cdecl (i32, i16 *, NUANIM_LEGACY_HEADER *, f32, NUANIM_LEGACY_HEADER *, f32, f32)"
@@ -7773,13 +7773,13 @@ address,symbol,size,ctype
 0x5d4380,_NuRndrSetDebBox,773,void __cdecl (NUVEC *)
 0x5d4690,_NuRndrStartReflectionRender,23,void __cdecl(i32)
 0x5d46b0,_NuRndrEndReflectionRender,19,void __cdecl(void)
-0x5d46d0,_fun_005d46d0,6,
-0x5d46e0,_fun_005d46e0,6,
-0x5d46f0,_fun_005d46f0,11,
-0x5d4700,_fun_005d4700,11,
-0x5d4710,_fun_005d4710,6,
-0x5d4720,_fun_005d4720,1,
-0x5d4730,_fun_005d4730,3,
+0x5d46d0,_NuRndIsReflectionGobj,6,
+0x5d46e0,_NuRndrWasDrawnUnreflectedGobj,6,
+0x5d46f0,_NuRndrStartShadowReceiveRender,11,
+0x5d4700,_NuRndrEndShadowReceiveRender,11,
+0x5d4710,_NuRndIsShadowReceiveRenderGobj,6,
+0x5d4720,_NuRndrSetCullDebug,1,
+0x5d4730,_NuRndrGetCullDebug,3,
 0x5d4740,_NuRndrSetWind,21,
 0x5d4760,_NuRndrGetWindFrameCount,6,
 0x5d4770,_NuRndrGlobalFrameCountPause,10,void __cdecl(i32)
@@ -7900,7 +7900,7 @@ address,symbol,size,ctype
 0x005d8640,_NuTimeBarSlotLastValue,77,"i32 __cdecl (i32, i32)"
 0x005d8690,_NuTimeBarSlotLastValueMicroseconds,29,"i32 __cdecl (i32, i32)"
 0x005d86b0,_NuTimeBarResetPeaks,11,void __cdecl (void)
-0x5d86c0,_fun_005d86c0,1,
+0x5d86c0,_NuTimeBarSetScaleY,1,
 0x005d86d0,_NuTimeBarEnable,10,void __cdecl (i32)
 0x005d86e0,_NuTimeBarIndicateGpuFrameOut,10,void __cdecl (i32)
 0x5d86f0,_VisibilityTreeInitialise,485,
@@ -7913,7 +7913,7 @@ address,symbol,size,ctype
 0x005d9030,_NuPortalInit,34,void __cdecl (void)
 0x5d9060,_NuPortalSetActive,85,
 0x5d90c0,_NuPortalSetActiveDirect,28,"void __cdecl (NUPORTAL *, i32)"
-0x5d90e0,_fun_005d90e0,70,void __cdecl(NUGSCN *)
+0x5d90e0,_NuPortalResetActive,70,void __cdecl(NUGSCN *)
 0x5d9130,_NuPortalMaxDepth,15,"void __cdecl(NUGSCN *,i32)"
 0x5d9140,_allocateFrustrum,104,
 0x5d91b0,_copyFrustrum,109,
@@ -7930,7 +7930,7 @@ address,symbol,size,ctype
 0x5da040,_intersectPortalExtents,191,
 0x5da100,_buildPortalFrustrum,458,
 0x5da2d0,_NuPortalRoomVisible,88,
-0x5da330,_fun_005da330,114,"void __cdecl(NUGSCN *,u8 *)"
+0x5da330,_NuPortalRoomClipTestAll,114,"void __cdecl(NUGSCN *,u8 *)"
 0x5da3b0,_NuPortalClipTest,150,"i32 __cdecl(NUGSCN *,NUVEC *,f32,i16)"
 0x5da450,_NuPortalSetDebugEnabled,10,
 0x5da460,_NuPortalSetOverrideCamera,10,
@@ -7949,10 +7949,10 @@ address,symbol,size,ctype
 0x5daa80,_NuGScnMtlLayerMask,47,
 0x5daab0,_NuHGobjJointMtx,46,
 0x005daae0,_NuHGobjPOIMtx,72,"void __cdecl (NUHGOBJ_EVAL *, u8, NUMTX *, NUMTX *, NUMTX *)"
-0x5dab30,_fun_005dab30,10,
-0x5dab40,_fun_005dab40,10,
-0x5dab50,_fun_005dab50,10,
-0x5dab60,_fun_005dab60,10,
+0x5dab30,_NuGScnToVideoMem,10,
+0x5dab40,_NuGScnFromVideoMem,10,
+0x5dab50,_NuHGobjToVideoMem,10,
+0x5dab60,_NuHGobjFromVideoMem,10,
 0x005dab70,_NuHGobjGetLayerIndex,84,i32 __cdecl (const char *; NUHGOBJ_EVAL *)
 0x005dabd0,_NuHGobjReversibleCharacters,16,i32 __cdecl (i32)
 0x005dabe0,_NuHGobjForceShadowsOnCharacters,16,i32 __cdecl (i32)
@@ -8111,9 +8111,9 @@ address,symbol,size,ctype
 0x5e54a0,_fun_005e54a0,1,
 0x005e54b0,_NuChecksumAsHex,149,"void __cdecl (u8 *, char *)"
 0x5e5550,_NuTexHiresFilename,109,"void __cdecl (i32, char *)"
-0x5e55c0,_fun_005e55c0,3,
+0x5e55c0,_NuTexSwapHires,3,
 0x5e55d0,_NuTexLoadHires,77,
-0x5e5620,_fun_005e5620,1,
+0x5e5620,_NuTexUnloadHires,1,
 0x5e5630,_NuTexDestroy,66,void __cdecl(i32)
 0x5e5680,_NuTexGetScratchBlock,6,
 0x5e5690,_NuTexReserveScratchBlock,32,
@@ -8285,7 +8285,7 @@ address,symbol,size,ctype
 0x5eef80,_NuGScnRestoreTID,193,"i32 __cdecl(NUGSCN *,i32)"
 0x5ef050,_NuGScnRestoreTIDs,371,void __cdecl(NUGSCN *)
 0x5ef1d0,_NuReadGraphicsData,699,"NUGSCN *private(VARIPTR *, VARIPTR *, char *, SCENE_INGEST_FILE *)"
-0x5ef490,_fun_005ef490,853,"NUGSCN *(NUGSCN *, VARIPTR *)"
+0x5ef490,_NuGScnReadForMultiRender,853,"NUGSCN *(NUGSCN *, VARIPTR *)"
 0x5ef7f0,_NuGScnRead,26,"NUGSCN *__cdecl(VARIPTR *,VARIPTR,char *)"
 0x5ef810,_NuGHGRead,101,"NUHGOBJ_EVAL *__cdecl(char *,VARIPTR *,VARIPTR)"
 0x5ef880,_NuGScnRemove,200,void __cdecl(NUGSCN *)
@@ -8507,7 +8507,7 @@ address,symbol,size,ctype
 0x005f8e50,_NuTexCreatePS,105,void __cdecl (NUTEXDIM *)
 0x5f8ec0,_fun_005f8ec0,1,
 0x005f8ed0,_NuTexDestroyPS,34,void __cdecl(NUTEXDIM *)
-0x5f8f00,_fun_005f8f00,3,
+0x5f8f00,_NuTexDisplayTexturePage,3,
 0x005f8f10,_NuTexGetReqSize,3,"i32 __cdecl(i32, i32)"
 0x005f8f20,_NuTexReserve,4,i32 __cdecl(i32)
 0x005f8f30,_NuTexUnReserve,1,void __cdecl(void)
@@ -8721,12 +8721,12 @@ address,symbol,size,ctype
 0x5fed10,_NuRndrShadPolys,353,void __cdecl(NUMTL *)
 0x5fee80,_NuRndrAddShadow,104,"void __cdecl(NUVEC *,f32,i32,i32,i32,i32)"
 0x005feef0,_NuRndrShadowInit,5,void __cdecl(u8 *)
-0x5fef00,_fun_005fef00,5,
-0x5fef10,_fun_005fef10,1,
-0x5fef20,_fun_005fef20,1,
-0x5fef30,_fun_005fef30,1,
-0x5fef40,_fun_005fef40,1,
-0x5fef50,_fun_005fef50,1,
+0x5fef00,_NuRndrTrailEx,5,
+0x5fef10,_NuLightMatInit,1,
+0x5fef20,_NuRndrAddFootPrint,1,
+0x5fef30,_NuLightFogG,1,
+0x5fef40,_NuRndrFlickerBeginScene,1,
+0x5fef50,_NuRndrFlickerEnd,1,
 0x005fef60,_NuLightSpotFadeSet,1,void __cdecl(u32)
 0x5fef70,_fun_005fef70,1,
 0x5fef80,_fun_005fef80,1,
@@ -8765,7 +8765,7 @@ address,symbol,size,ctype
 0x005ffe80,_CreateDmaPartEffectList,21,"DEBRIS_PART_HEADER *__cdecl (void *, i32 *)"
 0x005ffea0,_LinkDmaParticalSets,53,"void __cdecl (DEBRIS_PARTICLE_CHUNK **, i32)"
 0x5ffee0,_NuRndrParticleSetRepeat,231,void __cdecl (NUVEC *)
-0x5fffd0,_fun_005fffd0,645,"void __cdecl(i32,PC_PARTICLE_SHAPE *,PC_PARTICLE_LAUNCH *,f32,NUMTX *,i32,f32,i32)"
+0x5fffd0,_NuRndrParticleDraw,645,"void __cdecl(i32,PC_PARTICLE_SHAPE *,PC_PARTICLE_LAUNCH *,f32,NUMTX *,i32,f32,i32)"
 0x600260,_GenericDebinfoDmaTypeUpdate,1855,void __cdecl(DEBRIS_INFO *)
 0x006009a0,_NuPrim2DEnd,24,void __cdecl (void)
 0x006009c0,_NuPrim3DEnd,24,void __cdecl (void)
@@ -8865,7 +8865,7 @@ address,symbol,size,ctype
 0x603530,_NuDisplayListLinkItems,79,"VARIPTR *__cdecl(NUDISPLAYLIST_PC *,i32)"
 0x603580,_DisplayListCreateGeomTransformPS,142,"void *__cdecl(VARIPTR *,NUMTX *,NUMTL *,void *,void *)"
 0x603610,_DisplayListCreateFaceonTransformPS,231,"void *__cdecl(VARIPTR *,NUMTX *,NUMTL *,void *)"
-0x603700,_fun_00603700,3,
+0x603700,_DisplayListCreateGeomItemPS,3,
 0x603710,_DisplayListCreateSkinTransformPS,472,"void *__cdecl(VARIPTR *,NUMTX *,void *,void *,void **,void *)"
 0x6038f0,_fun_006038f0,3,
 0x603900,_fun_00603900,3,
@@ -8906,7 +8906,7 @@ address,symbol,size,ctype
 0x604b50,_NuCameraClipTestExtentsDefault,33,
 0x604b80,_fun_00604b80,23,"NUHGOBJ_EVAL *__cdecl(VARIPTR *,char *)"
 0x604ba0,_NuHGobjPOILocalMtxFromIX,71,
-0x604bf0,_fun_00604bf0,1,
+0x604bf0,_NuHGobjPOIMtxFromIX,1,
 0x604c00,_NuHGobjRndr,70,
 0x604c50,_NuHGobjGetPOI,49,"NUHGOBJ_POI *__cdecl(NUHGOBJ_EVAL *, u8)"
 0x604c90,_fun_00604c90,6,
@@ -10316,7 +10316,7 @@ address,symbol,size,ctype
 0x635a70,_rtlInitDynamic,56,"i32 __cdecl rtlInitDynamic(VARIPTR *, VARIPTR, i32)"
 0x635ab0,_rtlSetShadowFlickerScale,30,void __cdecl(NUVEC *)
 0x635ad0,_rtlSetShadowFlickerBlendTime,43,void __cdecl(f32)
-0x635b00,_fun_00635b00,1,
+0x635b00,_rtlSwapEndianess32,1,
 0x635b10,_IndexLights,809,"void __cdecl IndexLights(RTL_SET *, VARIPTR *, i32)"
 0x635e40,_rtlLoadSet,376,"RTL_SET *__cdecl rtlLoadSet(char *, VARIPTR *, i32)"
 0x635fc0,_rtlSaveSet,49,"void __cdecl(char *, RTL_SET *)"
@@ -11054,7 +11054,7 @@ address,symbol,size,ctype
 0x65c120,_edbitsLookupSoundFX,4,
 0x65c130,_edbitsSetSoundFxVolume,10,
 0x65c140,_edbitsSoundPlay,1,
-0x65c150,_fun_0065c150,3,
+0x65c150,_edbitsGetSoundName,3,
 0x65c160,_edbitsDrawOvalTilted,389,
 0x65c2f0,_edbitsDrawCircleTilted,48,
 0x65c320,_edbitsDrawOvalXY,46,
@@ -11353,7 +11353,7 @@ address,symbol,size,ctype
 0x66fea0,_DeRotatePoint,254,void __cdecl(NUVEC *)
 0x66ffa0,_InsideLineF,68,"i16 __cdecl(f32,f32,f32,f32,f32,f32)"
 0x66fff0,_InsidePolLines,1320,"i16 __cdecl(f32,f32,f32,f32,f32,f32,f32,f32,f32,NUVEC *)"
-0x670520,_ScanTerrId,51,
+0x670520,_ScanTerrId,51,TERRAIN_TRACK_SLOT *__cdecl(void *)
 0x00670560,_ScanTerrIDRemovePlat,57,void __cdecl (i32)
 0x6705a0,_AllocTerrId,45,TERRAIN_TRACK_SLOT *__cdecl(void)
 0x6705d0,_TerrainFreeId,60,
@@ -11412,7 +11412,7 @@ address,symbol,size,ctype
 0x67ac40,_TerrShapeSideStep,701,"i32 __cdecl(NUVEC *,NUVEC *,u8 *)"
 0x67af00,_CubeImpact,405,"void __cdecl(NUMTX *,NUMTX *,NUVEC *,f32,NUVEC *)"
 0x67b0a0,_TerrainWallSideSlide,270,"void __cdecl(NUVEC *,void *,f32,f32,NUANG)"
-0x67b1b0,_NewTerrainOnAPlatform,65,
+0x67b1b0,_NewTerrainOnAPlatform,65,i32 __cdecl(void *)
 0x67b200,_NewRayCastGetTOFI,12,f32 __cdecl (void)
 0x67b210,_NewRayCastGetImpactTerrainType,23,i32 __cdecl (void)
 0x67b230,_NewRayCastGetImpactNormal,40,void __cdecl(NUVEC *)
@@ -11442,13 +11442,13 @@ address,symbol,size,ctype
 0x0067c8e0,_PlatOnOff,73,
 0x0067c930,_DeletePlatinst,335,i32 __cdecl (i32)
 0x67ca80,_UpdatePlatinst,37,
-0x67cab0,_fun_0067cab0,1,
+0x67cab0,_OffPlat,1,
 0x67cac0,_PlatImpactInfo,77,
 0x67cb10,_PlatformCrush,6,
 0x67cb20,_NewScanInit,21,void __cdecl(void)
 0x67cb40,?NewScanHandelFull@@YAPAFPAUnuvec_s@@0MHH@Z,4443,
 0x67dca0,?NewScanHandelSubset@@YAPAFPAFPAUnuvec_s@@1MH@Z,3290,
-0x67e980,_fun_0067e980,1,
+0x67e980,_RenderQuads,1,
 0x67e990,_NewScanHandel,285,"i16 *__cdecl(NUVEC *,NUVEC *,f32,i32,i16 *)"
 0x67eab0,_TerrainSetPlatformDistance,10,
 0x67eac0,_ScanTerrainHandel,3427,"void __cdecl (i32, i16 *)"
@@ -16351,10 +16351,10 @@ address,symbol,size,ctype
 0x751360,_music_man$initializer$,4,void (*)(void)
 0x751364,_Text_LanguageList_Default$initializer$,4,native CRT pointer
 0x751368,_FadeSys$initializer$,4,void (*)(void)
-0x75136c,_fade$initializer$,,void (__cdecl *)(void)
-0x751370,_fadeWipe$initializer$,,void (__cdecl *)(void)
-0x751374,_fadeStillWipe$initializer$,,void (__cdecl *)(void)
-0x751378,_fadeStill$initializer$,,void (__cdecl *)(void)
+0x75136c,_fade$initializer$,4,void (__cdecl *)(void)
+0x751370,_fadeWipe$initializer$,4,void (__cdecl *)(void)
+0x751374,_fadeStillWipe$initializer$,4,void (__cdecl *)(void)
+0x751378,_fadeStill$initializer$,4,void (__cdecl *)(void)
 0x75137c,_PostLocalPortOutFramebuffer$initializer$,4,void (*)(void)
 0x751380,_PostLocalPortMainNormalBuffer$initializer$,4,void (*)(void)
 0x751384,_PostLocalPortMainDepthBuffer$initializer$,4,void (*)(void)
@@ -16401,7 +16401,11 @@ address,symbol,size,ctype
 0x751448,___xt_z,4,
 0x751450,saga_debug_directory,28,
 0x75146c,??_C@_0BC@MDMGKAHA@stuff?2pc_bits?4gsc?$AA@,18,const char[]
+0x75147e,_dat_0075147e,2,u8[2]
 0x751490,??_C@_0P@GHFPNOJB@bad?5allocation?$AA@,15,
+0x75149f,_dat_0075149f,21,u8[21]
+0x7514b4,_dat_007514b4,2,char[2]
+0x7514b8,_dat_007514b8,8,u8[8]
 0x007514c0,??_C@_0P@EGPDNEGO@?4?2pcbatman?4cpp?$AA@,15,char[15]
 0x007514d0,??_C@_0CE@PFOKHHB@LEGO?$KO?5Star?5Wars?$JJ?3?5The?5Complete?5S@,36,char[36]
 0x7514f4,??_C@_09CPJLJKAM@LucasArts?$AA@,10,char[10]
@@ -17094,6 +17098,7 @@ address,symbol,size,ctype
 0x753410,__real@3fc58e21a0000000,8,const f64
 0x753418,__real@3fb3d70a40000000,8,const f64
 0x00753420,__real@358637bd,4,const f32
+0x753424,_dat_00753424,4,u8[4]
 0x00753428,__real@3feb333340000000,8,const f64
 0x753430,__real@bfeb333340000000,8,const f64
 0x00753438,??_C@_05HACFKHCE@crowd?$AA@,6,const char[6]
@@ -20804,9 +20809,11 @@ address,symbol,size,ctype
 0x75e928,__real@c0a66666,4,const f32
 0x75e92c,__real@c23c0000,4,const f32
 0x75e930,__real@c04c800000000000,8,const f64
+0x75e938,_dat_0075e938,2,char[2]
 0x75e93c,??_C@_09PCEBMDGE@?4?2numem?4c?$AA@,10,const char[10]
 0x0075e948,??_C@_02LHFGBEJL@PC?$AA@,3,const char[3]
 0x75e94c,??_C@_0N@CKCBCEKP@ioprp300?4img?$AA@,13,char[13]
+0x75e959,_dat_0075e959,7,u8[7]
 0x75e960,??_C@_0BI@OCLDKHMA@Waiting?5for?5restart?4?4?4?6?$AA@,24,const char[24]
 0x0075e978,??_C@_0DC@MELPCHJE@d?3?2projects?2game_saga?2nu2api?4sag@,50,char[50]
 0x75e9ac,??_C@_0DE@EFCLPOBM@d?3?2projects?2game_saga?2nu2api?4sag@,52,const char []
@@ -20948,6 +20955,7 @@ address,symbol,size,ctype
 0x75ef9c,??_C@_04DLHPJLNP@P2?5?$DP?$AA@,5,char[5]
 0x75efa4,??_C@_04CJMKDEDB@P1?5?$DP?$AA@,5,char[5]
 0x75efac,??_C@_09OGOKENH@FE?5Start?$DP?$AA@,10,char[10]
+0x75efb6,_dat_0075efb6,2,u8[2]
 0x75efc8,??_C@_0IF@DACBOAGP@The?5controller?5in?5controller?5por@,133,char[133]
 0x75f050,??_C@_0BA@HLBEIGKN@Time?5Played?3?5?$CFs?$AA@,16,char[16]
 0x75f060,??_C@_0BB@HNLDCIPK@Progress?3?5?$CF?41f?$CF?$CF?$AA@,17,char[17]
@@ -20997,6 +21005,7 @@ address,symbol,size,ctype
 0x0075f2fc,??_C@_09DLJPJMA@Fran?C?$KHais?$AA@,10,char[10]
 0x0075f308,??_C@_07NEKHPBCG@English?$AA@,8,char[8]
 0x75f310,??_C@_04IBBNLEM@Game?$AA@,5,char[5]
+0x75f315,_dat_0075f315,7,u8[7]
 0x0075f31c,??_C@_0P@NAHCBIFD@Menus?5used?3?5?$CFd?$AA@,15,char[15]
 0x75f32c,??_C@_0BF@LCEPMBIC@PC_CONTROLLERREMOVED?$AA@,21,const char[21]
 0x75f344,??_C@_0BC@PMHGKIOI@PC_NOTENOUGHSPACE?$AA@,18,const char[18]
@@ -21526,6 +21535,7 @@ address,symbol,size,ctype
 0x7614b0,??_C@_07EAGAPAGA@sock_b_?$AA@,8,const char[]
 0x7614b8,??_C@_07ECCGEODJ@sock_a_?$AA@,8,const char[]
 0x7614c0,??_C@_09IIPIGGBB@sock_cam_?$AA@,10,const char[]
+0x7614ca,_dat_007614ca,6,u8[6]
 0x7614d0,??_C@_06KILMNALM@?$CFs?$CF?42i?$AA@,7,const char[]
 0x7614d8,??_C@_04ODMBJBIL@?$CF?42i?$AA@,5,const char[]
 0x7614e0,??_C@_03POMAGKDD@xyz?$AA@,4,const char[]
@@ -21535,22 +21545,28 @@ address,symbol,size,ctype
 0x7614f4,??_C@_08PEBNBIBF@sock_end?$AA@,9,const char[]
 0x761500,??_C@_0L@PAPOBEAE@sock_start?$AA@,11,const char[]
 0x76150c,??_C@_05LBOKJHLG@socks?$AA@,6,const char[]
+0x761512,_dat_00761512,6,u8[6]
 0x761518,??_C@_0BI@PANEOMLK@SaveGame?$CFd?4?$CFs_SavedGame?$AA@,24,const char[24]
 0x761530,??_C@_0L@BKAHIOAH@SavedGames?$AA@,11,const char[11]
 0x76153c,??_C@_08BLFAKFD@code?4bin?$AA@,9,const char[9]
 0x761548,??_C@_02JDPG@rb?$AA@,3,const char[3]
 0x76154c,??_C@_0N@KJPOLLCA@Save?5Slot?5?$CFd?$AA@,13,char[13]
 0x76155c,??_C@_02GMLFBBN@wb?$AA@,3,const char[3]
+0x76155f,_dat_0076155f,5,u8[5]
 0x761564,??_C@_0BD@EPAPAOLA@to?5many?5sections?1n?$AA@,19,const char[19]
 0x00761578,__real@3fb47ae140000000,8,const f64
+0x761580,_dat_00761580,2,char[2]
 0x761584,__real@cb189680,4,const f32
 0x761588,__real@4b189680,4,const f32
 0x76158c,__real@2d2febff,4,const f32
+0x761590,_dat_00761590,2,char[2]
 0x761594,__real@3a23d70b,4,const f32
 0x761598,__real@3e428f5c,4,const f32
 0x7615a0,__real@3f889374c0000000,8,const f64
 0x7615a8,__real@3916feb5,4,const f32
+0x7615ac,_dat_007615ac,2,char[2]
 0x007615b0,??_C@_0DE@NEKMIIOH@d?3?2projects?2game_saga?2nu2api?4sag@,52,char[52]
+0x7615e4,_dat_007615e4,2,char[2]
 0x007615e8,__real@3fef851ec0000000,8,const f64
 0x007615f0,__real@404f800000000000,8,const f64
 0x7615f8,??_C@_0BA@JIPLMIBE@audio?2music?4cfg?$AA@,16,const char[16]
@@ -21598,6 +21614,7 @@ address,symbol,size,ctype
 0x761760,__real@4044000000000000,8,const f64
 0x00761768,__real@3f28f5c3,4,const f32
 0x7617c0,??_C@_09IAKIBBN@Proximity?$AA@,10,const char[]
+0x7617ca,_dat_007617ca,2,u8[2]
 0x00761810,_GizObstacleName_text,12,char[12]
 0x761810,??_C@_0M@HDJPME@GizObstacle?$AA@,12,char[12]
 0x76181c,??_C@_0DL@HBAJAHPH@MAXGIZOBSTACLETRIGGERS?5needs?5inc@,59,char[59]
@@ -22358,6 +22375,7 @@ address,symbol,size,ctype
 0x763f8c,??_C@_05FFIEBOCK@ntsc?2?$AA@,6,char []
 0x763f94,??_C@_04BEFGFIFH@pal?2?$AA@,5,char []
 0x763f9c,??_C@_07KJNFJBHA@movies?2?$AA@,8,char []
+0x763fa4,_dat_00763fa4,2,char[2]
 0x763fa8,__real@3febb67ae0000000,8,const f64
 0x00763fb0,__real@3fdffffc00000000,8,const f64
 0x00763fb8,__real@3fa554ede0000000,8,const f64
@@ -22396,6 +22414,7 @@ address,symbol,size,ctype
 0x7640dc,__real@447a0000,4,const f32
 0x7640e0,??_C@_0DC@CKNCKOAH@d?3?2projects?2game_saga?2nu2api?4sag@,50,char[50]
 0x764118,__real@40c3880000000000,8,const f64
+0x764120,_dat_00764120,2,char[2]
 0x764128,__real@40dfffc000000000,8,const f64
 0x764130,__real@c06fe00000000000,8,const f64
 0x764138,__real@c05fe00000000000,8,const f64
@@ -22424,9 +22443,18 @@ address,symbol,size,ctype
 0x7641f0,??_C@_04HOJMGLEA@texr?$AA@,5,const char[5]
 0x7641f8,??_C@_03JDBMONBN@tex?$AA@,4,const char[4]
 0x7641fc,??_C@_0L@JGMEENFC@scriptmask?$AA@,11,const char[11]
+0x764207,_dat_00764207,37,u8[37]
+0x76422c,_dat_0076422c,2,char[2]
+0x764230,_dat_00764230,4,u8[4]
+0x764234,_dat_00764234,2,char[2]
+0x764238,_dat_00764238,8,u8[8]
+0x764240,_dat_00764240,2,char[2]
+0x764244,_dat_00764244,16,u8[16]
 0x764254,_CurveGroupMasks,4,const u8[4]
 0x00764258,_KeyStructSizes,16,const u8[16]
 0x764268,_kPRIM_COORD_LOOKUP,12,
+0x764274,_dat_00764274,12,u8[12]
+0x764280,_dat_00764280,5,char[5]
 0x76428c,??_7NuPostFilterGen@@6B@,40,native exactVT binding; unimplemented extent unclaimed
 0x7642b4,??_C@_1BE@DINFAMHB@?$AAb?$AAl?$AAo?$AAo?$AAm?$AA?1?$AAd?$AAo?$AAf?$AA?$AA@,20,const wchar_t[10]
 0x7642c8,_PostDeferredLabel,34,const WCHAR[17]
@@ -22594,8 +22622,12 @@ address,symbol,size,ctype
 0x765690,__real@405c000000000000,8,const f64
 0x765698,??_C@_0DO@EEMKPPGP@Occluders?5?3?5?$CF2d?0?5Queries?5?3?5?$CF2d?0?5@,62,const char[]
 0x7656d8,__real@42dc0000,4,const f32
+0x7656dc,_dat_007656dc,2,char[2]
+0x7656e0,_dat_007656e0,8,u8[8]
+0x7656e8,_dat_007656e8,2,char[2]
 0x7656f0,_PostCopyTexVertexShader,168,const DWORD[42]
 0x765798,_PostCopyTexPixelShader,172,const DWORD[43]
+0x765844,_dat_00765844,4,u8[4]
 0x765848,_PostBlur5x5VertexShader,604,const DWORD[151]
 0x765aa8,_PostBlur5x5PixelShader,504,const DWORD[126]
 0x765ca0,_PostBlur7x7VertexShader,240,const DWORD[60]
@@ -22795,11 +22827,13 @@ address,symbol,size,ctype
 0x76b158,??_C@_09PNDJDJIP@Sub?5Sel?51?$AA@,10,char []
 0x76b164,??_C@_09OECCAIMO@Sub?5Sel?50?$AA@,10,char []
 0x76b170,??_C@_08HDKJIGM@SubMenu1?$AA@,9,char []
+0x76b179,_dat_0076b179,7,u8[7]
 0x76b180,__real@3ff6db6dc845a8fa,8,const f64
 0x76b188,??_C@_04ILJJOLGE@?4fpk?$AA@,5,char[5]
 0x0076b190,__real@3fa1111120000000,8,const f64
 0x76b198,??_C@_0L@PBNGMJDA@char_start?$AA@,11,const char[]
 0x76b1a4,??_C@_08OBFOBBAH@char_end?$AA@,9,const char[]
+0x76b1ad,_dat_0076b1ad,7,u8[7]
 0x76b1b4,??_C@_02FGFKDEHA@rd?$AA@,3,const char[]
 0x76b1b8,??_C@_02EDGGGOGE@nd?$AA@,3,const char[]
 0x76b1bc,??_C@_02BNFKEMBG@st?$AA@,3,const char[]
@@ -22831,6 +22865,7 @@ address,symbol,size,ctype
 0x0076b430,??_C@_0FD@GKLECNCP@L?9UP?1DOWN?$DNADJ?5FALLOFF?0?5L?9LEFT?1RI@,83,const char[]
 0x0076b484,??_C@_0BC@MKBIODEM@SQR?$DNADD?0?5O?$DNSELECT?$AA@,18,const char[]
 0x76b498,??_C@_04BMKKBFLH@?4rtl?$AA@,5,char[5]
+0x76b49d,_dat_0076b49d,3,u8[3]
 0x0076b4a8,??_C@_05OKKAGJKI@NO?5ID?$AA@,6,const char[]
 0x0076b4b0,??_C@_05OMLDBJFO@ID?515?$AA@,6,const char[]
 0x0076b4b8,??_C@_05PFKICIBP@ID?514?$AA@,6,const char[]
@@ -23287,6 +23322,8 @@ address,symbol,size,ctype
 0x76d1e0,??_C@_05MBDCODDP@Group?$AA@,6,const char[6]
 0x76d1e8,??_C@_06OANMLBJC@Sample?$AA@,7,const char[7]
 0x76d1f0,??_C@_05KKCMAPLJ@Audio?$AA@,6,const char[6]
+0x76d1f6,_dat_0076d1f6,14,u8[14]
+0x76d204,_dat_0076d204,2,char[2]
 0x76d208,__real@40e5888000000000,8,const f64
 0x76d210,__real@40ad660000000000,8,const f64
 0x76d218,??_C@_04EHKMPAH@fcat?$AA@,5,const char[5]
@@ -23861,6 +23898,7 @@ address,symbol,size,ctype
 0x76f640,__real@3bc79ca10c924223,8,
 0x76f648,??_C@_04HJFBHGFE@?4led?$AA@,5,char []
 0x76f650,??_C@_06EFCDMIMC@Closed?$AA@,7,const char[7]
+0x76f657,_dat_0076f657,1,u8[1]
 0x76f660,??_C@_02IAAGKKDJ@On?$AA@,3,char[3]
 0x76f668,??_7EdTool@@6B@,20,native exactVT binding; unimplemented extent unclaimed
 0x76f680,??_7BaseEditor@@6B@,52,native exactVT binding; unimplemented extent unclaimed
@@ -23926,6 +23964,7 @@ address,symbol,size,ctype
 0x76fc44,??_7EdRefKnot@@6B@,12,
 0x76fc54,??_7SplineHelper@@6B@,120,
 0x76fcd0,??_7SceneObjectHelper@@6BEdSubSystem@@@,20,
+0x76fce4,_dat_0076fce4,4,u8[4]
 0x76fcec,??_7SceneObjectHelper@@6BPlaceableInterface@@@,120,
 0x76fd68,??_7ClassEditor@@6B@,52,
 0x76fd9c,??_C@_0N@MKEDCNLI@Class?5Editor?$AA@,13,char []
@@ -24634,6 +24673,14 @@ address,symbol,size,ctype
 0x771d78,??_C@_01FDFGLJHB@2?$AA@,2,const char []
 0x771d7c,??_C@_03GKBGGGIB@Esc?$AA@,4,char[4]
 0x771d80,??_C@_07NPEDDNID@?$CIempty?$CJ?$AA@,8,char[8]
+0x771d94,_dat_00771d94,12,u8[12]
+0x771db8,_dat_00771db8,36,u8[36]
+0x771ddc,_dat_00771ddc,3,char[3]
+0x771de0,_dat_00771de0,32,u8[32]
+0x771e00,_dat_00771e00,3,char[3]
+0x771e04,_dat_00771e04,20,u8[20]
+0x771e18,_dat_00771e18,2,char[2]
+0x771e1c,_dat_00771e1c,28,u8[28]
 0x771e38,??_C@_0P@JFIALGAG@?E?$LN?C?$KBdn?C?$LN?5vstup?$AA@,15,char[15]
 0x771e48,??_C@_0BD@DMNFMIBK@Tla?D?$IN?C?$KNtko?5my?E?$KBi?5A?$AA@,19,char[19]
 0x771e5c,??_C@_0BL@IELPNKNC@St?E?$JJedn?C?$KN?5tla?D?$IN?C?$KNtko?5my?E?$KBi?$AA@,27,char[27]
@@ -24678,6 +24725,15 @@ address,symbol,size,ctype
 0x772120,??_C@_0BF@EAAAGGLF@Sm?D?$JLr?4?5k?E?$JJ?C?$KN?E?$LO?5dol?E?$KP?$AA@,21,char[21]
 0x772138,??_C@_0BG@MEGOKEKK@Sm?D?$JLr?4?5k?E?$JJ?C?$KN?E?$LO?5vpravo?$AA@,22,char[22]
 0x772150,??_C@_0BG@CFHOANCK@Sm?D?$JLr?4?5k?E?$JJ?C?$KN?E?$LO?5nahoru?$AA@,22,char[22]
+0x772166,_dat_00772166,2,u8[2]
+0x772168,_dat_00772168,24,u8[24]
+0x772180,_dat_00772180,20,u8[20]
+0x772194,_dat_00772194,24,u8[24]
+0x7721ac,_dat_007721ac,24,u8[24]
+0x7721c4,_dat_007721c4,60,u8[60]
+0x772200,_dat_00772200,60,u8[60]
+0x77223c,_dat_0077223c,40,u8[40]
+0x772264,_dat_00772264,56,u8[56]
 0x77229c,??_C@_0CH@EIEKAIMI@?P?$JN?P?$LF?Q?$IC?5?Q?$ID?Q?$IB?Q?$IC?Q?$IA?P?$LO?P?$LJ?Q?$IB?Q?$IC?P?$LC?P?$LA?5?P?$LC?P?$LC@,39,char[39]
 0x7722c4,??_C@_0BI@DLIFOOHN@?P?$JK?P?$LN?P?$LO?P?$LP?P?$LK?P?$LA?5?P?$LM?Q?$IL?Q?$II?P?$LI?5N?$AA@,24,char[24]
 0x7722dc,??_C@_0CF@PKPDHOAO@?P?$KB?Q?$IA?P?$LF?P?$LE?P?$LN?Q?$IP?Q?$IP?5?P?$LK?P?$LN?P?$LO?P?$LP?P?$LK?P?$LA?5?P?$LM?Q?$IL@,37,char[37]
@@ -24726,6 +24782,16 @@ address,symbol,size,ctype
 0x772744,??_C@_08BKPNAOGJ@?P?$JC?P?$LN?P?$LI?P?$LH?$AA@,9,char[9]
 0x772750,??_C@_0N@IBCCAAEJ@?P?$JC?P?$LP?Q?$IA?P?$LA?P?$LC?P?$LO?$AA@,13,char[13]
 0x772760,??_C@_0L@KMBKDMMH@?P?$JC?P?$LC?P?$LF?Q?$IA?Q?$IF?$AA@,11,char[11]
+0x77276b,_dat_0077276b,1,u8[1]
+0x77277c,_dat_0077277c,16,u8[16]
+0x77279c,_dat_0077279c,16,u8[16]
+0x7727ac,_dat_007727ac,24,u8[24]
+0x7727c4,_dat_007727c4,17,char[17]
+0x7727d8,_dat_007727d8,24,u8[24]
+0x7727f0,_dat_007727f0,10,char[10]
+0x7727fc,_dat_007727fc,24,u8[24]
+0x772814,_dat_00772814,20,u8[20]
+0x772828,_dat_00772828,7,char[7]
 0x772830,??_C@_0O@NOLDGKK@Brak?5wej?E?$JLcia?$AA@,14,char[14]
 0x772840,??_C@_0BE@FCGLBEIC@Myszka?5?9?5przycisk?5N?$AA@,20,char[20]
 0x772854,??_C@_0BK@KGFJBMGP@?E?$JKrodkowy?5przycisk?5myszki?$AA@,26,char[26]
@@ -24772,6 +24838,11 @@ address,symbol,size,ctype
 0x772b0c,??_C@_0BB@JMFLCDKO@Kapturek?5w?5d?C?$LD?E?$IC?$AA@,17,char[17]
 0x772b20,??_C@_0BB@IIOMJEEK@Kapturek?5w?5prawo?$AA@,17,char[17]
 0x772b34,??_C@_0BC@FECLHJFD@Kapturek?5w?5g?C?$LDr?D?$JJ?$AA@,18,char[18]
+0x772b46,_dat_00772b46,2,u8[2]
+0x772b5c,_dat_00772b5c,8,u8[8]
+0x772b64,_dat_00772b64,3,char[3]
+0x772bb8,_dat_00772bb8,28,u8[28]
+0x772bd4,_dat_00772bd4,2,char[2]
 0x772bd8,??_C@_0L@OKHEKJNH@Museknap?5N?$AA@,11,char[11]
 0x772be4,??_C@_0BD@OAKGLJFL@Midterste?5museknap?$AA@,19,char[19]
 0x772bf8,??_C@_0BA@MNMDKAKM@H?C?$LIjre?5museknap?$AA@,16,char[16]
@@ -24810,6 +24881,7 @@ address,symbol,size,ctype
 0x772df8,??_C@_0P@GAJMDICM@Hat?9switch?5ned?$AA@,15,char[15]
 0x772e08,??_C@_0BC@CEIFLNFK@Hat?9switch?5h?C?$LIjre?$AA@,18,char[18]
 0x772e1c,??_C@_0O@GIFDJGBN@Hat?9switch?5Op?$AA@,14,char[14]
+0x772e2a,_dat_00772e2a,2,u8[2]
 0x772eec,??_C@_06GIJBNFNN@Vac?C?$KNo?$AA@,7,char[7]
 0x772ef4,??_C@_0BA@CGCLDFFA@Bot?C?$LDn?5rat?C?$LDn?5N?$AA@,16,char[16]
 0x772f04,??_C@_0BK@JKJMFOON@Bot?C?$LDn?5central?5del?5rat?C?$LDn?$AA@,26,char[26]
@@ -24857,6 +24929,13 @@ address,symbol,size,ctype
 0x773240,??_C@_0BK@BGMFNCLF@Mando?5de?5direcci?C?$LDn?5abajo?$AA@,26,char[26]
 0x77325c,??_C@_0BM@LMOFHAI@Mando?5de?5direcci?C?$LDn?5derecha?$AA@,28,char[28]
 0x773278,??_C@_0BL@PJAAALED@Mando?5de?5direcci?C?$LDn?5arriba?$AA@,27,char[27]
+0x773293,_dat_00773293,1,u8[1]
+0x7732d4,_dat_007732d4,24,u8[24]
+0x7732ec,_dat_007732ec,14,char[14]
+0x7732fc,_dat_007732fc,12,u8[12]
+0x773308,_dat_00773308,11,char[11]
+0x773314,_dat_00773314,28,u8[28]
+0x773330,_dat_00773330,2,char[2]
 0x773334,??_C@_0O@IHIDJFFL@Keine?5Eingabe?$AA@,14,char[14]
 0x773344,??_C@_0M@LMICLFLL@Maustaste?5N?$AA@,12,char[12]
 0x773350,??_C@_0BD@KAPCNBNI@Mittlere?5Maustaste?$AA@,19,char[19]
@@ -24903,6 +24982,8 @@ address,symbol,size,ctype
 0x773594,??_C@_0BC@PJGOMHAA@Steuerkreuz?5unten?$AA@,18,char[18]
 0x7735a8,??_C@_0BD@JKJADPFG@Steuerkreuz?5rechts?$AA@,19,char[19]
 0x7735bc,??_C@_0BB@ODIEADNE@Steuerkreuz?5oben?$AA@,17,char[17]
+0x7735cd,_dat_007735cd,3,u8[3]
+0x7735e0,_dat_007735e0,12,u8[12]
 0x77367c,??_C@_0N@LBEEBMMF@Nessun?5Input?$AA@,13,char[13]
 0x77368c,??_C@_0BC@IEIDHNGC@Tasto?5N?5del?5mouse?$AA@,18,char[18]
 0x7736a0,??_C@_0BJ@HBODANJM@Tasto?5centrale?5del?5mouse?$AA@,25,char[25]
@@ -24946,6 +25027,14 @@ address,symbol,size,ctype
 0x77396c,??_C@_0BH@NJGGMHKJ@Tasto?5direzionale?5gi?C?$LJ?$AA@,23,char[23]
 0x773984,??_C@_0BJ@IDJMILCE@Tasto?5direzionale?5destra?$AA@,25,char[25]
 0x7739a0,??_C@_0BF@LCNIAODI@Tasto?5direzionale?5su?$AA@,21,char[21]
+0x7739b5,_dat_007739b5,3,u8[3]
+0x7739b8,_dat_007739b8,8,u8[8]
+0x7739c0,_dat_007739c0,7,char[7]
+0x7739c8,_dat_007739c8,8,u8[8]
+0x7739d4,_dat_007739d4,8,u8[8]
+0x7739dc,_dat_007739dc,7,char[7]
+0x7739e4,_dat_007739e4,8,u8[8]
+0x7739ec,_dat_007739ec,5,char[5]
 0x773a78,??_C@_0BF@DPNODAK@Aucune?5touche?5saisie?$AA@,21,char[21]
 0x773a90,??_C@_0BA@OPANELH@Souris?5bouton?5N?$AA@,16,char[16]
 0x773aa0,??_C@_0BF@CGACFLLK@Bouton?5souris?5milieu?$AA@,21,char[21]
@@ -24994,6 +25083,13 @@ address,symbol,size,ctype
 0x773de4,??_C@_07PNKLINFF@BMD?5Bas?$AA@,8,char[8]
 0x773dec,??_C@_0L@OLIAKIKL@BMD?5Droite?$AA@,11,char[11]
 0x773df8,??_C@_08BOJCNGBH@BMD?5Haut?$AA@,9,char[9]
+0x773e01,_dat_00773e01,3,u8[3]
+0x773e7c,_dat_00773e7c,8,u8[8]
+0x773e84,_dat_00773e84,29,char[29]
+0x773ea4,_dat_00773ea4,8,u8[8]
+0x773eac,_dat_00773eac,33,char[33]
+0x773ed0,_dat_00773ed0,16,u8[16]
+0x773ee0,_dat_00773ee0,13,char[13]
 0x773f08,??_C@_0M@KICFEKBG@Sem?5entrada?$AA@,12,char[12]
 0x773f14,??_C@_0P@KIDBMOOA@Mouse?5bot?C?$KDo?5N?$AA@,15,char[15]
 0x773f24,??_C@_0BF@FEAKKIK@Mouse?5bot?C?$KDo?5do?5meio?$AA@,21,char[21]
@@ -25040,6 +25136,10 @@ address,symbol,size,ctype
 0x7741c4,??_C@_0BA@BGONHBB@Direc?4?5p?1?5baixo?$AA@,16,char[16]
 0x7741d4,??_C@_0BC@EFPKEGDE@Direc?4?5p?1?5direita?$AA@,18,char[18]
 0x7741e8,??_C@_0P@MHGGLBD@Direc?4?5p?1?5cima?$AA@,15,char[15]
+0x7741f7,_dat_007741f7,1,u8[1]
+0x774224,_dat_00774224,12,u8[12]
+0x774230,_dat_00774230,36,u8[36]
+0x774254,_dat_00774254,36,u8[36]
 0x7742a8,??_C@_0O@HHNFCEAG@Ei?5sy?C?$LGtett?C?$KE?$AA@,14,char[14]
 0x7742b8,??_C@_0BB@DADIHMFK@Hiiren?5painike?5N?$AA@,17,char[17]
 0x7742cc,??_C@_0BE@ENLFOGPJ@Hiiren?5rullapainike?$AA@,20,char[20]
@@ -25088,6 +25188,17 @@ address,symbol,size,ctype
 0x774578,??_C@_0L@GCNKLDJK@Hattu?5alas?$AA@,11,char[11]
 0x774584,??_C@_0M@OJKCCLKJ@Hattu?5oikea?$AA@,12,char[12]
 0x774590,??_C@_0M@ILCJIPAP@Hattu?5yl?C?$LGs?$AA@,12,char[12]
+0x77459c,_dat_0077459c,16,u8[16]
+0x7745ac,_dat_007745ac,3,char[3]
+0x7745c0,_dat_007745c0,20,u8[20]
+0x7745e4,_dat_007745e4,8,u8[8]
+0x7745ec,_dat_007745ec,30,char[30]
+0x77460c,_dat_0077460c,8,u8[8]
+0x774614,_dat_00774614,31,char[31]
+0x774634,_dat_00774634,8,u8[8]
+0x77463c,_dat_0077463c,9,char[9]
+0x774648,_dat_00774648,20,u8[20]
+0x77465c,_dat_0077465c,7,char[7]
 0x774664,??_C@_0BA@LFCJMPPC@Ingen?5inmatning?$AA@,16,char[16]
 0x774674,??_C@_0L@BBAJIKF@Musknapp?5N?$AA@,11,char[11]
 0x774680,??_C@_0BF@GGAPEABN@Mittersta?5musknappen?$AA@,21,char[21]
@@ -25129,6 +25240,14 @@ address,symbol,size,ctype
 0x774878,??_C@_0BD@DAJCALNL@Riktningsknapp?5Ner?$AA@,19,char[19]
 0x77488c,??_C@_0BG@DJMNKFJF@Riktningsknapp?5H?C?$LGger?$AA@,22,char[22]
 0x7748a4,??_C@_0BD@JPFBNIFM@Riktningsknapp?5Upp?$AA@,19,char[19]
+0x7748b7,_dat_007748b7,1,u8[1]
+0x7748cc,_dat_007748cc,8,u8[8]
+0x7748d4,_dat_007748d4,3,char[3]
+0x7748e0,_dat_007748e0,8,u8[8]
+0x7748f8,_dat_007748f8,8,u8[8]
+0x774900,_dat_00774900,17,char[17]
+0x774928,_dat_00774928,20,u8[20]
+0x77493c,_dat_0077493c,10,char[10]
 0x774948,??_C@_0M@HPPOHIFD@Ingen?5input?$AA@,12,char[12]
 0x774954,??_C@_0M@PPODLINN@Museknapp?5N?$AA@,12,char[12]
 0x774960,??_C@_0BB@JDIPEBDN@Midtre?5museknapp?$AA@,17,char[17]
@@ -25176,6 +25295,7 @@ address,symbol,size,ctype
 0x774bd4,??_C@_0P@FDBGGDHM@Hatteknapp?5ned?$AA@,15,char[15]
 0x774be4,??_C@_0BC@FOLHIFAJ@Hatteknapp?5h?C?$LIyre?$AA@,18,char[18]
 0x774bf8,??_C@_0P@NPOJLCNH@Hatteknapp?5opp?$AA@,15,char[15]
+0x774c07,_dat_00774c07,1,u8[1]
 0x774cd8,??_C@_0M@NBFJCNFI@Geen?5invoer?$AA@,12,char[12]
 0x774ce4,??_C@_0L@NGHOOHPF@Muisknop?5N?$AA@,11,char[11]
 0x774cf0,??_C@_0BD@LHBHOBCF@Middelste?5muisknop?$AA@,19,char[19]
@@ -25223,6 +25343,12 @@ address,symbol,size,ctype
 0x774f40,??_C@_0BE@MCAMLCHK@Navigatiepad?5Omlaag?$AA@,20,char[20]
 0x774f54,??_C@_0BE@ODENKDIM@Navigatiepad?5Rechts?$AA@,20,char[20]
 0x774f68,??_C@_0BE@NNMNEOID@Navigatiepad?5Omhoog?$AA@,20,char[20]
+0x774f7c,_dat_00774f7c,8,u8[8]
+0x774f8c,_dat_00774f8c,8,u8[8]
+0x774f9c,_dat_00774f9c,56,u8[56]
+0x774fd4,_dat_00774fd4,56,u8[56]
+0x77500c,_dat_0077500c,28,u8[28]
+0x775028,_dat_00775028,60,u8[60]
 0x775064,??_C@_0N@KMCHGAOC@?e?$IF?$KF?e?$IK?$JL?c?$IB?$KK?c?$IB?$JH?$AA@,13,char[13]
 0x775074,??_C@_0BH@IFLFGAGC@?c?$ID?$JO?c?$IC?$KG?c?$IC?$LJ?5?c?$ID?$JM?c?$IC?$LP?c?$ID?$LD?5?$CFd?$AA@,23,char[23]
 0x77508c,??_C@_0BK@LLIJPPLP@?c?$ID?$JO?c?$IC?$KG?c?$IC?$LJ?5?d?$LI?$KN?e?$KE?$KO?c?$ID?$JM?c?$IC?$LP?c?$ID?$LD?$AA@,26,char[26]
@@ -25270,6 +25396,7 @@ address,symbol,size,ctype
 0x77534c,??_C@_0O@HDOBGCFF@?c?$ID?$IP?c?$ID?$ID?c?$ID?$II?5?d?$LI?$IL?$AA@,14,char[14]
 0x77535c,??_C@_0O@PNOGEKNO@?c?$ID?$IP?c?$ID?$ID?c?$ID?$II?5?e?$IP?$LD?$AA@,14,char[14]
 0x77536c,??_C@_0O@GKPKFDBE@?c?$ID?$IP?c?$ID?$ID?c?$ID?$II?5?d?$LI?$IK?$AA@,14,char[14]
+0x77537a,_dat_0077537a,2,u8[2]
 0x775418,??_C@_08LFNDJMBC@No?5Input?$AA@,9,char[9]
 0x775424,??_C@_0BA@CNJKBELK@Mouse?5Button?5?$CFd?$AA@,16,char[16]
 0x775434,??_C@_0BE@MCFFCECM@Mouse?5Middle?5Button?$AA@,20,char[20]
@@ -25639,6 +25766,7 @@ address,symbol,size,ctype
 0x776d18,??_C@_0BD@EBHDCADG@Quit?5to?5Demos?5Menu?$AA@,19,char[19]
 0x776d2c,??_C@_0BA@MFNHDHCP@Quit?5to?5Windows?$AA@,16,char[16]
 0x776d3c,??_C@_04GMBKPCGK@Quit?$AA@,5,char[5]
+0x776d41,_dat_00776d41,7,u8[7]
 0x776d48,??_C@_0BI@JGJAIJJD@Blank?53d?5Gobjs?5drawn?5?$CFd?$AA@,24,
 0x776d60,??_C@_0BC@DIJPCCHF@Total?5DP?5calls?5?$CFd?$AA@,18,
 0x776d74,??_C@_0BD@EFJOKCMI@Total?5DIP?5calls?5?$CFd?$AA@,19,
@@ -25824,6 +25952,16 @@ address,symbol,size,ctype
 0x777b88,??_C@_0BA@OHGHBAAK@RIVA?5TNT2?5Ultra?$AA@,16,char[16]
 0x777b98,??_C@_0BD@BCMLMPID@RIVA?5TNT2?1TNT2?5Pro?$AA@,19,char[19]
 0x777bac,??_C@_08NGPMNBEI@RIVA?5TNT?$AA@,9,char[9]
+0x777bb5,_dat_00777bb5,23,u8[23]
+0x777bcc,_dat_00777bcc,2,char[2]
+0x777bd0,_dat_00777bd0,2,char[2]
+0x777bd4,_dat_00777bd4,28,u8[28]
+0x777bf0,_dat_00777bf0,2,char[2]
+0x777bf4,_dat_00777bf4,2,char[2]
+0x777bf8,_dat_00777bf8,88,u8[88]
+0x777c50,_dat_00777c50,2,char[2]
+0x777c54,_dat_00777c54,4,u8[4]
+0x777c58,_dat_00777c58,2,char[2]
 0x777c6c,??_7invalid_argument@std@@6B@,8,
 0x777c78,??_7out_of_range@std@@6B@,8,
 0x777c80,??_C@_0BA@JFNIOLAK@string?5too?5long?$AA@,16,
@@ -25843,6 +25981,7 @@ address,symbol,size,ctype
 0x777d44,??_7bad_cast@std@@6B@,8,
 0x777d50,??_7bad_typeid@std@@6B@,8,
 0x777d5c,??_7__non_rtti_object@std@@6B@,8,
+0x777d64,_dat_00777d64,20,u8[20]
 0x00777d78,libcmt#00087:?ExceptionTemplate@?1??_CxxThrowException@@9@8@4UEHExceptionRecord@@B,32,const u8[32]
 0x777da0,libcmt#00899:_One,16,
 0x777db0,libcmt#00899:_Bns,16,
@@ -25857,6 +25996,8 @@ address,symbol,size,ctype
 0x777e28,??_C@_0BK@NHEOCAHP@IsProcessorFeaturePresent?$AA@,26,
 0x777e44,??_C@_08CPNIBGIE@KERNEL32?$AA@,9,
 0x777e50,libcmt#00363:_GS_ExceptionPointers,8,
+0x777e60,_dat_00777e60,2,char[2]
+0x777e62,_dat_00777e62,6,u8[6]
 0x777e70,___lookuptable,89,
 0x777ed0,libcmt#00912:_INF,16,
 0x777ee0,libcmt#00912:_BIG,16,
@@ -25889,6 +26030,7 @@ address,symbol,size,ctype
 0x777fd0,??_C@_0M@JCPCPOEF@FlsSetValue?$AA@,12,
 0x777fdc,??_C@_0M@GDNOONDI@FlsGetValue?$AA@,12,
 0x777fe8,??_C@_08KNHFBNJ@FlsAlloc?$AA@,9,
+0x777ff1,_dat_00777ff1,3,u8[3]
 0x778038,??_C@_0JL@DFDOOABL@R6034?$AN?6An?5application?5has?5made?5a@,155,
 0x7780d8,??_C@_0PH@EPAFIJ@R6033?$AN?6?9?5Attempt?5to?5use?5MSIL?5cod@,247,
 0x7781d0,??_C@_0DD@BKEEABMM@R6032?$AN?6?9?5not?5enough?5space?5for?5lo@,51,
@@ -26018,6 +26160,7 @@ address,symbol,size,ctype
 0x77dfc0,__pDestructExceptionObject,4,
 0x77dfc8,??_7bad_exception@std@@6B@,8,native exactVT binding; unimplemented extent unclaimed
 0x77dfd0,??_C@_0O@DPKOEFFH@bad?5exception?$AA@,14,
+0x77dfde,_dat_0077dfde,2,u8[2]
 0x77e098,___lc_category,72,
 0x77e0e0,libcmt#00400:__first_127char,127,
 0x77e160,??_C@_03EGDHDPFD@_?4?0?$AA@,4,
@@ -26030,12 +26173,15 @@ address,symbol,size,ctype
 0x77e1c8,??_C@_0BC@BEDIHIDK@Filename?5too?5long?$AA@,18,
 0x77e1dc,??_C@_0BK@JAEBMJJM@Resource?5deadlock?5avoided?$AA@,26,
 0x77e1f8,??_C@_0BB@FCBJFCAJ@Result?5too?5large?$AA@,17,
+0x77e209,_dat_0077e209,3,u8[3]
 0x77e238,??_C@_0BG@DDBFNKBH@Read?9only?5file?5system?$AA@,22,
+0x77e24e,_dat_0077e24e,2,u8[2]
 0x77e260,??_C@_0BI@FEALHKLD@No?5space?5left?5on?5device?$AA@,24,
 0x77e288,??_C@_0CE@ONOKNLPF@Inappropriate?5I?1O?5control?5operat@,36,
 0x77e2ac,??_C@_0BE@INBJMKGG@Too?5many?5open?5files?$AA@,20,
 0x77e2c0,??_C@_0BO@IIFBODJE@Too?5many?5open?5files?5in?5system?$AA@,30,
 0x77e2e0,??_C@_0BB@HMGGCEBG@Invalid?5argument?$AA@,17,
+0x77e2f1,_dat_0077e2f1,3,u8[3]
 0x77e304,??_C@_0BA@CJBACOOL@Not?5a?5directory?$AA@,16,
 0x77e340,??_C@_0BA@BIBLIOEK@Resource?5device?$AA@,16,
 0x77e36c,??_C@_0BC@HFNFNKAI@Permission?5denied?$AA@,18,
@@ -26142,6 +26288,7 @@ address,symbol,size,ctype
 0x780974,??_C@_0CG@CFDHKGGD@?$GAmanaged?5vector?5constructor?5iter@,38,
 0x78099c,??_C@_0BN@CKNJLHMB@?$GAplacement?5delete?$FL?$FN?5closure?8?$AA@,29,
 0x7809bc,??_C@_0BL@CNOONJFP@?$GAplacement?5delete?5closure?8?$AA@,27,
+0x7809d7,_dat_007809d7,1,u8[1]
 0x7809fc,??_C@_0CE@IIHCMGGL@?$GAlocal?5vftable?5constructor?5closu@,36,
 0x780a20,??_C@_0BA@KKLDJDLB@?$GAlocal?5vftable?8?$AA@,16,
 0x780a3c,??_C@_0BA@KBCDOMBN@?$GAudt?5returning?8?$AA@,16,
@@ -26159,12 +26306,16 @@ address,symbol,size,ctype
 0x780bb4,??_C@_0BD@JDLKDPAB@?$GAvbase?5destructor?8?$AA@,19,
 0x780bc8,??_C@_08OBABFOLI@?$GAstring?8?$AA@,9,
 0x780bd4,??_C@_0BF@KDPPACIK@?$GAlocal?5static?5guard?8?$AA@,21,
+0x780be9,_dat_00780be9,3,u8[3]
 0x780c40,??_C@_02NONPIBCD@?$HM?$HM?$AA@,3,
 0x780c44,??_C@_02PPKAJPJL@?$CG?$CG?$AA@,3,
+0x780c47,_dat_00780c47,1,u8[1]
 0x780c4c,??_C@_01HNPIGOCE@?$CG?$AA@,2,
+0x780c4e,_dat_00780c4e,2,u8[2]
 0x780c5c,??_C@_08LHJFAFGD@operator?$AA@,9,
 0x780c68,??_C@_02GPECMEKF@?$FL?$FN?$AA@,3,
 0x780c6c,??_C@_01DCLJPIOD@?$CB?$AA@,2,
+0x780c6e,_dat_00780c6e,2,u8[2]
 0x780cf8,libcmt#00093:_tokenTable,44,
 0x780d24,libcmt#00093:_rttiTable,20,
 0x780d38,libcmt#00093:_nameTable,320,
@@ -26249,13 +26400,17 @@ address,symbol,size,ctype
 0x781a04,??_C@_0BE@CKGJFCPC@dddd?0?5MMMM?5dd?0?5yyyy?$AA@,20,
 0x781b24,??_C@_03EBAPMIKO@a?1p?$AA@,4,
 0x781b28,??_C@_05JAMEPDIN@am?1pm?$AA@,6,
+0x781b2e,_dat_00781b2e,2,u8[2]
 0x781b50,??_C@_0BC@HHDADLGF@trinidad?5?$CG?5tobago?$AA@,18,
+0x781b62,_dat_00781b62,2,u8[2]
 0x781c38,??_C@_0BA@HLOCPIOD@swedish?9finland?$AA@,16,
 0x781c48,??_C@_0BC@PKCNIABK@spanish?9venezuela?$AA@,18,
 0x781c5c,??_C@_0BA@GBHHMIJI@spanish?9uruguay?$AA@,16,
 0x781c6c,??_C@_0BE@BHDOHPMC@spanish?9puerto?5rico?$AA@,20,
 0x781c90,??_C@_0BB@HMHLPGPH@spanish?9paraguay?$AA@,17,
+0x781ca1,_dat_00781ca1,3,u8[3]
 0x781cb4,??_C@_0BC@IHOHGAIL@spanish?9nicaragua?$AA@,18,
+0x781cc6,_dat_00781cc6,2,u8[2]
 0x781cd8,??_C@_0BA@BPAPGBCM@spanish?9mexican?$AA@,16,
 0x781ce8,??_C@_0BB@PDECHHHE@spanish?9honduras?$AA@,17,
 0x781cfc,??_C@_0BC@KLHKFGDB@spanish?9guatemala?$AA@,18,
@@ -26264,11 +26419,13 @@ address,symbol,size,ctype
 0x781d34,??_C@_0BL@PLMGIMOO@spanish?9dominican?5republic?$AA@,27,
 0x781d50,??_C@_0BD@HLGDNMHB@spanish?9costa?5rica?$AA@,19,
 0x781d64,??_C@_0BB@PKCBKCPE@spanish?9colombia?$AA@,17,
+0x781d75,_dat_00781d75,3,u8[3]
 0x781d88,??_C@_0BA@BEFEIGJJ@spanish?9bolivia?$AA@,16,
 0x781d98,??_C@_0BC@EMECMPD@spanish?9argentina?$AA@,18,
 0x781dac,??_C@_0BF@EALFLENP@portuguese?9brazilian?$AA@,21,
 0x781dc4,??_C@_0BC@HBLEBLNN@norwegian?9nynorsk?$AA@,18,
 0x781dd8,??_C@_0BB@HMACDDCK@norwegian?9bokmal?$AA@,17,
+0x781de9,_dat_00781de9,3,u8[3]
 0x781e28,??_C@_0BC@JACMHNBP@german?9luxembourg?$AA@,18,
 0x781e3c,??_C@_0BE@HBGMGFEG@german?9lichtenstein?$AA@,20,
 0x781e50,??_C@_0BA@HKKBIBKL@german?9austrian?$AA@,16,
@@ -26276,15 +26433,20 @@ address,symbol,size,ctype
 0x781e84,??_C@_0BA@NNCEDFIC@french?9canadian?$AA@,16,
 0x781ec8,??_C@_0BK@CKLIAGJB@english?9trinidad?5y?5tobago?$AA@,26,
 0x781ee4,??_C@_0BF@JMJMGNNF@english?9south?5africa?$AA@,21,
+0x781ef9,_dat_00781ef9,3,u8[3]
 0x781f08,??_C@_0BA@ONHGJCLH@english?9jamaica?$AA@,16,
 0x781f24,??_C@_0BC@LFEKMIFB@english?9caribbean?$AA@,18,
+0x781f36,_dat_00781f36,2,u8[2]
 0x781f60,??_C@_0BB@MNMBKDFE@english?9american?$AA@,17,
+0x781f71,_dat_00781f71,3,u8[3]
 0x781f84,??_C@_0BE@JBKABBMH@chinese?9traditional?$AA@,20,
 0x781f98,??_C@_0BC@MJJMPKCG@chinese?9singapore?$AA@,18,
 0x781fac,??_C@_0BD@FDKADDCP@chinese?9simplified?$AA@,19,
 0x781fc0,??_C@_0BB@DBEFDDME@chinese?9hongkong?$AA@,17,
+0x781fd1,_dat_00781fd1,3,u8[3]
 0x782004,??_C@_0BB@MEIMBEDG@american?9english?$AA@,17,
 0x782018,??_C@_0BB@DFMDPDGB@american?5english?$AA@,17,
+0x782029,_dat_00782029,3,u8[3]
 0x782038,___rg_language,520,
 0x782240,___rg_country,184,
 0x7822f8,___rglangidNotDefault,20,
@@ -26416,9 +26578,11 @@ address,symbol,size,ctype
 0x7842ac,_GUID_DMUS_PROP_LegacyCaps,16,
 0x7842bc,_GUID_DMUS_PROP_Effects,16,
 0x7842cc,_GUID_DMUS_PROP_WavesReverb,16,
+0x7842dc,_dat_007842dc,16,u8[16]
 0x7842ec,_GUID_DMUS_PROP_WritePeriod,16,
 0x7842fc,_GUID_DMUS_PROP_WriteLatency,16,
 0x78430c,_GUID_DMUS_PROP_SamplePlaybackRate,16,
+0x78431c,_dat_0078431c,16,u8[16]
 0x78432c,_GUID_DMUS_PROP_SynthSink_WAVE,16,
 0x78433c,_GUID_DMUS_PROP_SynthSink_DSOUND,16,
 0x78434c,_GUID_DMUS_PROP_INSTRUMENT2,16,
@@ -26564,6 +26728,7 @@ address,symbol,size,ctype
 0x784c0c,_IID_IDirectPlay3,16,
 0x784c1c,_IID_IDirectPlay2A,16,
 0x784c2c,_IID_IDirectPlay2,16,
+0x784c3c,_dat_00784c3c,64,u8[64]
 0x784c7c,_IID_IDirectInputJoyConfig8,16,
 0x784c8c,_IID_IDirectInputPIDDriver,16,
 0x784c9c,_IID_IDirectInputJoyConfig,16,
@@ -26619,7 +26784,9 @@ address,symbol,size,ctype
 0x784fbc,_CLSID_DirectInput8,16,
 0x784fcc,_CLSID_DirectInputDevice,16,
 0x784fdc,_CLSID_DirectInput,16,
+0x784fec,_dat_00784fec,32,u8[32]
 0x78500c,_IID_IDirectXFileDataReference,16,
+0x78501c,_dat_0078501c,32,u8[32]
 0x78503c,_IID_IDirectXFileSaveObject,16,
 0x78504c,_IID_IDirectXFileEnumObject,16,
 0x78505c,_IID_IDirectXFile,16,
@@ -26669,10 +26836,12 @@ address,symbol,size,ctype
 0x78531c,_TID_D3DRMMeshTextureCoords,16,
 0x78532c,_TID_D3DRMMeshMaterialList,16,
 0x78533c,_TID_D3DRMFrameTransformMatrix,16,
+0x78534c,_dat_0078534c,16,u8[16]
 0x78535c,_TID_D3DRMMaterialArray,16,
 0x78536c,_TID_D3DRMMaterial,16,
 0x78537c,_TID_D3DRMMeshFace,16,
 0x78538c,_TID_D3DRMVector,16,
+0x78539c,_dat_0078539c,16,u8[16]
 0x7853ac,_TID_D3DRMInfo,16,
 0x7853bc,_IID_IDirect3DRMWinDevice,16,
 0x7853cc,_CLSID_CDirect3DRM,16,
@@ -30727,6 +30896,7 @@ address,symbol,size,ctype
 0x7a0048,??_C@_1GM@HFMHOAAJ@?$AAE?$AAR?$AAR?$AAO?$AAR?$AA_?$AAS?$AAX?$AAS?$AA_?$AAM?$AAA?$AAN?$AAI?$AAF?$AAE?$AAS?$AAT?$AA_?$AAI@,108,
 0x7a00b8,??_C@_1GM@KCKHLH@?$AAE?$AAR?$AAR?$AAO?$AAR?$AA_?$AAS?$AAX?$AAS?$AA_?$AAM?$AAA?$AAN?$AAI?$AAF?$AAE?$AAS?$AAT?$AA_?$AAM@,108,
 0x7a0128,??_C@_1FM@JDDAOOHB@?$AAE?$AAR?$AAR?$AAO?$AAR?$AA_?$AAS?$AAX?$AAS?$AA_?$AAI?$AAN?$AAV?$AAA?$AAL?$AAI?$AAD?$AA_?$AAA?$AAS@,92,
+0x7a0184,_dat_007a0184,4,u8[4]
 0x7a0188,??_C@_1GC@ECAKDODA@?$AAE?$AAR?$AAR?$AAO?$AAR?$AA_?$AAS?$AAX?$AAS?$AA_?$AAL?$AAE?$AAA?$AAF?$AA_?$AAM?$AAA?$AAN?$AAI?$AAF@,98,
 0x7a01f0,??_C@_1GC@BIHEKHDB@?$AAE?$AAR?$AAR?$AAO?$AAR?$AA_?$AAS?$AAX?$AAS?$AA_?$AAR?$AAO?$AAO?$AAT?$AA_?$AAM?$AAA?$AAN?$AAI?$AAF@,98,
 0x7a0258,??_C@_1EI@HDPIHGC@?$AAE?$AAR?$AAR?$AAO?$AAR?$AA_?$AAS?$AAX?$AAS?$AA_?$AAI?$AAN?$AAV?$AAA?$AAL?$AAI?$AAD?$AA_?$AAX?$AAM@,72,
@@ -34488,6 +34658,7 @@ address,symbol,size,ctype
 0x7d038c,??_C@_0CL@NGLNPAPG@The?5attempt?5to?5page?5lock?5a?5surfa@,43,
 0x7d03b8,??_C@_0FJ@KGICIIAI@Attempt?5was?5made?5to?5create?5or?5se@,89,
 0x7d0414,??_C@_0DA@JJMNDDNA@The?5display?5is?5currently?5in?5an?5u@,48,
+0x7d0444,_dat_007d0444,4,u8[4]
 0x7d0448,??_C@_0GO@KEDLPJMI@Operation?5could?5not?5be?5carried?5o@,110,
 0x7d04b8,??_C@_0FH@KIOGHHFB@The?5requested?5action?5could?5not?5b@,87,
 0x7d0510,??_C@_0FJ@GMGIHANM@Device?5does?5not?5support?5optimize@,89,
@@ -35474,6 +35645,17 @@ address,symbol,size,ctype
 0x7e7d1c,?PcJoystickDataFormat@@3UPC_DI_DATA_FORMAT@@B,24,PC_DI_DATA_FORMAT
 0x7e7d38,dinput8#00004:_DiGenreDeviceOrder,492,
 0x7e7f24,?PcMouseDataFormat@@3UPC_DI_DATA_FORMAT@@B,24,PC_DI_DATA_FORMAT
+0x7e7f3c,_dat_007e7f3c,68,u8[68]
+0x7e7f80,_dat_007e7f80,472,u8[472]
+0x7e8158,_dat_007e8158,3,char[3]
+0x7e815c,_dat_007e815c,1932,u8[1932]
+0x7e88e8,_dat_007e88e8,244,u8[244]
+0x7e89dc,_dat_007e89dc,2,char[2]
+0x7e89e0,_dat_007e89e0,12,u8[12]
+0x7e89ec,_dat_007e89ec,2,char[2]
+0x7e89f0,_dat_007e89f0,92,u8[92]
+0x7e8a4c,_dat_007e8a4c,2,char[2]
+0x7e8a50,_dat_007e8a50,108,u8[108]
 0x7e8abc,_PCSampleBufferAlgorithm,16,const GUID
 0x7e8acc,__real@417f8000,4,const f32
 0x7e8ad0,__real@402ff00000000000,8,const f64
@@ -35704,6 +35886,7 @@ address,symbol,size,ctype
 0x7e977c,??_C@_09IDKGMKNG@texcoord0?$AA@,10,
 0x7e9788,??_C@_0BJ@IOJPCHFB@struct?5VertexOutput?5?$HL?5?$AN?6?$AA@,25,
 0x7e97a4,??_C@_07NIBOJBAJ@?$CDundef?5?$AA@,8,
+0x7e97ac,_dat_007e97ac,4,u8[4]
 0x007e97b0,??_C@_02NJPGOMH@?$CFf?$AA@,3,
 0x007e97b4,??_C@_0P@BIMPIHBP@float2?$CI?$CFf?0?5?$CFf?$CJ?$AA@,15,
 0x007e97c4,??_C@_0BH@EFAPPKGK@float4?$CI?$CFf?0?5?$CFf?0?5?$CFf?0?5?$CFf?$CJ?$AA@,23,
@@ -35895,12 +36078,14 @@ address,symbol,size,ctype
 0x7ea3a0,??_C@_06ENONKJGC@ifndef?$AA@,7,const char []
 0x7ea3a8,??_C@_05LOELCHJN@ifdef?$AA@,6,const char []
 0x7ea3b0,??_C@_06EPMMJFDC@define?$AA@,7,const char []
+0x7ea3b7,_dat_007ea3b7,9,u8[9]
 0x7ea3c0,__real@40ffffe000000000,8,const f64
 0x7ea3c8,__real@42d55555,4,const f32
 0x7ea3cc,??_C@_09EKKFEKJN@DAVE_RAIN?$AA@,10,const char []
 0x7ea3d8,__real@40fe240000000000,8,const f64
 0x7ea3e0,??_C@_03LINHFLNC@cre?$AA@,4,const char []
 0x7ea3e8,__real@3f60000000000000,8,const f64
+0x7ea3f0,_dat_007ea3f0,2,char[2]
 0x7ea3f8,__load_config_used,72,
 0x7ea440,saga_debug_data_0,83,
 0x7ea494,??_R4NetListenerInterface@@6B@,20,
@@ -36327,6 +36512,19 @@ address,symbol,size,ctype
 0x7ec4b0,??_R3SplineTool@@8,16,
 0x7ec4c0,??_R2SplineTool@@8,17,
 0x7ec4d4,??_R1A@?0A@EA@SplineTool@@8,28,
+0x7ec538,_dat_007ec538,2,char[2]
+0x7ec584,_dat_007ec584,4,u8[4]
+0x7ec588,_dat_007ec588,2,char[2]
+0x7ec5d0,_dat_007ec5d0,2,char[2]
+0x7ec630,_dat_007ec630,2,char[2]
+0x7ec67c,_dat_007ec67c,2,char[2]
+0x7ec6cc,_dat_007ec6cc,2,char[2]
+0x7ec718,_dat_007ec718,2,char[2]
+0x7ec760,_dat_007ec760,2,char[2]
+0x7ec7ac,_dat_007ec7ac,2,char[2]
+0x7ec7f8,_dat_007ec7f8,2,char[2]
+0x7ec844,_dat_007ec844,2,char[2]
+0x7ec890,_dat_007ec890,2,char[2]
 0x7ec898,??_R4ShaderBuilderGen@@6B@,20,Natural compiler RTTI/virtual metadata; original allocation extent unclaimed
 0x7ec8ac,??_R3ShaderBuilderGen@@8,16,Natural compiler RTTI/virtual metadata; original allocation extent unclaimed
 0x7ec8bc,??_R2ShaderBuilderGen@@8,5,Natural compiler RTTI/virtual metadata; original allocation extent unclaimed
@@ -36393,13 +36591,17 @@ address,symbol,size,ctype
 0x7ece10,__TI3?AVout_of_range@std@@,16,
 0x7ece20,libcpmt#00017:__unwindtable$?_Xran@_String_base@std@@SAXXZ,8,
 0x7ece28,libcpmt#00017:__ehfuncinfo$?_Xran@_String_base@std@@SAXXZ,36,
+0x7ece70,_dat_007ece70,2,char[2]
 0x7ece78,__TI3?AVinvalid_argument@std@@,16,
 0x7ece88,libcpmt#00017:__unwindtable$?_Xinvarg@_String_base@std@@SAXXZ,8,
 0x7ece90,libcpmt#00017:__ehfuncinfo$?_Xinvarg@_String_base@std@@SAXXZ,36,
+0x7eced8,_dat_007eced8,2,char[2]
 0x7ecee0,libcmt#00384:__sehtable$__onexit,28,
 0x7ecf00,libcmt#00467:__sehtable$___tmainCRTStartup,40,
 0x7ecf28,libcmt#00158:__sehtable$_V6_HeapAlloc,28,
+0x7ecf44,_dat_007ecf44,4,u8[4]
 0x7ecf68,libcmt#00160:__sehtable$_realloc,28,
+0x7ecf84,_dat_007ecf84,4,u8[4]
 0x7ecfa8,libcmt#00549:__sehtable$_vfprintf_helper,28,
 0x7ecfc8,libcmt#00483:__sehtable$_fputc,28,
 0x7ecfe8,libcmt#00483:__sehtable$_putc,28,
@@ -36407,6 +36609,7 @@ address,symbol,size,ctype
 0x7ed028,libcmt#00506:__sehtable$_fread_s,28,
 0x7ed048,libcmt#00509:__sehtable$_fseek,28,
 0x7ed068,libcmt#00504:__sehtable$__fsopen,28,
+0x7ed084,_dat_007ed084,4,u8[4]
 0x7ed0a8,libcmt#00502:__sehtable$_flsall,40,
 0x7ed0d0,libcmt#00502:__sehtable$_fflush,28,
 0x7ed0f0,libcmt#00512:__sehtable$_ftell,28,
@@ -36723,18 +36926,39 @@ address,symbol,size,ctype
 0x7eee2a,saga_import_name_d3dx9_35_dll_D3DXCompileShader,20,
 0x7eee3e,saga_import_name_d3dx9_35_dll_D3DXCreateEffectCompiler,28,
 0x7eee5a,saga_import_name_d3dx9_35_dll_D3DXCreateBuffer,20,
+0x7ef008,_dat_007ef008,2,char[2]
 0x7ef00c,_InitOnceFileMode,4,i32
+0x7ef010,_dat_007ef010,4,u8[4]
+0x7ef014,_dat_007ef014,4,const char *
+0x7ef018,_dat_007ef018,4,u8[4]
 0x007ef01c,_SUPERBUFFERSIZE,4,i32
 0x007ef020,_CHARACTERBUFFERSIZE,4,i32
+0x7ef024,_dat_007ef024,108,u8[108]
 0x007ef090,_StartupDatNames,28,const char *[7]
+0x7ef0ac,_dat_007ef0ac,4,u8[4]
+0x7ef0b0,_dat_007ef0b0,4,const char *
+0x7ef0b4,_dat_007ef0b4,108,u8[108]
+0x7ef120,_dat_007ef120,4,const char *
+0x7ef124,_dat_007ef124,108,u8[108]
+0x7ef190,_dat_007ef190,4,const char *
 0x7ef194,_AttractoBackPackCountPos,12,
 0x7ef1a0,_Attracto_OutputName,4,char *
+0x7ef1a4,_dat_007ef1a4,108,u8[108]
 0x7ef210,_AttractoRegistryName,4,char *
+0x7ef214,_dat_007ef214,12,u8[12]
+0x7ef220,_dat_007ef220,4,const char *
 0x7ef224,_BatarangCatwomanStunTime,4,f32
+0x7ef228,_dat_007ef228,104,u8[104]
+0x7ef290,_dat_007ef290,4,const char *
 0x7ef294,_BatmanJumpDistance,12,f32[3]
 0x7ef2a0,_batman_midspecialmovefns,32,AI_MID_SPECIAL_MOVE[8]
 0x7ef2c0,_batman_prepareforspecialmove,88,BATMAN_PREPARE[11]
+0x7ef318,_dat_007ef318,104,u8[104]
+0x7ef380,_dat_007ef380,4,const char *
+0x7ef384,_dat_007ef384,4,u8[4]
 0x007ef388,_GlobalBoltType,7216,BOLTTYPE[44]
+0x7f0fb8,_dat_007f0fb8,104,u8[104]
+0x7f1020,_dat_007f1020,4,const char *
 0x7f1024,_atat_locators,16,i32[4]
 0x7f1034,_cable_speed,4,f32
 0x007f1038,_default_targetmomf,4,f32
@@ -36751,6 +36975,8 @@ address,symbol,size,ctype
 0x7f1064,_nsegments_per_unit,4,f32
 0x7f1068,_cable_slack,4,f32
 0x7f106c,_slack_factor,4,f32
+0x7f1070,_dat_007f1070,96,u8[96]
+0x7f10d0,_dat_007f10d0,4,const char *
 0x7f10d4,_CamStopBlend,4,f32
 0x7f10d8,_CamTitlesSplineEnd,4,f32
 0x7f10dc,_GunshipAOffset,12,NUVEC
@@ -36770,13 +36996,19 @@ address,symbol,size,ctype
 0x7f1140,_CamWalkerLift,4,f32
 0x7f1144,_CamDewbackRadius,4,f32
 0x7f1148,_CamDewbackLift,4,f32
+0x7f114c,_dat_007f114c,12,u8[12]
 0x007f1158,_NarrowSockExceptionsLsw,64,NARROWSOCKEXCEPTION[4]
+0x7f1198,_dat_007f1198,104,u8[104]
+0x7f1200,_dat_007f1200,4,const char *
 0x7f1204,_FlightSplineExtension,4,char *
+0x7f1208,_dat_007f1208,4,u8[4]
 0x7f120c,_DogfightPassingSpeed,4,f32
+0x7f1210,_dat_007f1210,96,u8[96]
 0x7f1270,_DogfightDoors,140,DOGFIGHT_DOOR[7]
 0x7f12fc,_DogfightWingSpeed,4,f32
 0x7f1300,_DoorSetupList,600,anakin_door_setup_s[15]
 0x7f1558,_DogfightAnakinActions,80,DOGFIGHT_ACTION[10]
+0x7f15a8,_dat_007f15a8,48,u8[48]
 0x7f15d8,_DogfightCollisionRadiusSquared,4,f32
 0x7f15dc,_FlightSplineDefaultIncrement,4,f32
 0x7f15e0,_PodRaceSplineIncrement,4,f32
@@ -36791,6 +37023,7 @@ address,symbol,size,ctype
 0x7f1604,_DogfightFireNear,4,f32
 0x7f1608,_DogfightFireFar,4,f32
 0x7f160c,_MissileDist,4,f32
+0x7f1610,_dat_007f1610,12,u8[12]
 0x7f161c,_SpeedDist,4,f32
 0x7f1620,_SpeedAdd,4,f32
 0x7f1624,_MulDist,4,f32
@@ -36798,9 +37031,13 @@ address,symbol,size,ctype
 0x7f1638,_DogfightJetOffset,12,NUVEC
 0x7f1644,_DogfightSpeedRate,4,f32
 0x7f1648,_DogfightSpeedList,72,DOGFIGHT_SPEEDUP[9]
+0x7f1690,_dat_007f1690,112,u8[112]
 0x7f1700,_DogfightBoltModelsSecond,16,i32[4]
 0x7f1710,_DogfightBoltModelsFirst,16,i32[4]
+0x7f1720,_dat_007f1720,4,const char *
 0x7f1724,_ConfigChar_GameKeywords,16,NUFPCOMJMP[2]
+0x7f1734,_dat_007f1734,108,u8[108]
+0x7f17a0,_dat_007f17a0,4,const char *
 0x7f17a4,_PlayerHitPointsTwoHearts,4,i32
 0x7f17a8,_DrawGameObjectsFarClip,4,f32
 0x7f17ac,_DrawGameObjectsVehicleFarClip,4,f32
@@ -37028,7 +37265,9 @@ address,symbol,size,ctype
 007f1b4c,_PermModelList,4,APICHARACTERMODELLIST[1]
 0x7f1b50,_CharacterFixupTable,1752,CHARFIXUP[219]
 0x7f2228,_AnimRedirectList_LSW,328,ANIM_REDIRECT_VIEW[41]
+0x7f2370,_dat_007f2370,4,u8[4]
 0x7f2374,_default_mover_extra,4,f32
+0x7f2378,_dat_007f2378,8,u8[8]
 0x7f2380,_TerrainPlayerPlatConnectTolerance,4,f32
 0x007f2384,_spline_seek_pos,4,f32
 0x007f2388,_spline_seek_ang,4,f32
@@ -37043,6 +37282,7 @@ address,symbol,size,ctype
 0x007f23b0,_SpecialLayer,504,SPECIAL_LAYER [42]
 0x007f25a8,_StartupCharCategoriesDefault,72,CHAR_CATEGORY_RECORD[6]
 0x007f25f0,_StartupCharCategoriesLsw,120,CHAR_CATEGORY_RECORD[10]
+0x7f2668,_dat_007f2668,104,u8[104]
 0x7f26d0,_CreatureMosLegs,3,const u8[3]
 0x7f26d4,_CreatureMosWaist,3,const u8[3]
 0x7f26d8,_CreatureMosHands,3,const u8[3]
@@ -37059,11 +37299,16 @@ address,symbol,size,ctype
 0x7f2710,_PcControlTextIds,180,i16*[45]
 0x7f27c8,_PcControlItems,200,PC_CONTROL_ITEM[25]
 0x7f2890,_PcControlRows,8,PC_CONTROL_ITEM*[2]
+0x7f2898,_dat_007f2898,104,u8[104]
 0x7f2900,_PcControlScreen,3780,PC_CONTROL_SCREEN
 0x007f295c,_PlayerDevicePorts,8,i32[2]
+0x7f37c4,_dat_007f37c4,12,u8[12]
+0x7f37d0,_dat_007f37d0,4,const char *
+0x7f37d4,_dat_007f37d4,4,u8[4]
 0x7f37d8,_CustomiseHeadOffset,4,f32
 007f37e0,_PermanentCustomiserActions,10,i16[5]
 0x007f37ec,_CustomiseLetter,39,char[39]
+0x7f3813,_dat_007f3813,9,u8[9]
 0x7f381c,_CustomiseNameLetterScale,4,f32
 0x7f3820,_CustomiserGameSettingsPrivate,84,CUSTOMISER_GAME_SETTING[7]
 0x007f3874,_CustomiseNameGap,4,f32
@@ -37072,15 +37317,22 @@ address,symbol,size,ctype
 0x7f3880,_CustomiseNameArrowOffset,4,f32
 0x7f3884,_CustomiseNameBracketOffsetX,4,f32
 0x7f3888,_CustomiseNameBracketOffsetY,4,f32
+0x7f388c,_dat_007f388c,100,u8[100]
+0x7f38f0,_dat_007f38f0,4,const char *
 0x7f38f4,_DetonatorHitScaleArmed,4,f32
 0x7f38f8,_DetonatorHitScaleIdle,4,f32
 0x7f38fc,_BatarangDetonatorHitDelay,4,f32
+0x7f3900,_dat_007f3900,96,u8[96]
+0x7f3960,_dat_007f3960,4,const char *
 0x7f3964,_drop_in_teleport,4,i32
 0x7f3968,_teleport_all_freeplay_modes,4,i32
 0x007f396c,_DropInPendingPlayer,1,i8
 0x007f396d,_DropInConfigurationPlayer,1,i8
+0x7f396e,_dat_007f396e,98,u8[98]
 0x007f39d0,_DropInCaptureDelay,2,u8[2]
 0x007f39d4,_DropInCapturePort,4,i16[2]
+0x7f39d8,_dat_007f39d8,8,u8[8]
+0x7f39e0,_dat_007f39e0,4,const char *
 0x007f39e4,_StartupGameFlag1,4,i32
 0x7f39e8,_CombatNpcKillDifficultyAmount,4,f32
 0x7f39ec,_CombatPlayerDeathDifficultyAmount,4,f32
@@ -37093,6 +37345,7 @@ address,symbol,size,ctype
 0x7f3a28,_InitAsciiBigArrow,4,const char *
 0x007f3a2c,_InitCutSettingsLsw,8,CUTSCENE_SYS_SETTINGS_PC
 0x007f3a34,_InitCutSettingsAlternate,8,CUTSCENE_SYS_SETTINGS_PC
+0x7f3a3c,_dat_007f3a3c,4,u8[4]
 0x7f3a40,_BoltSys_LSW,32,BOLTSYS
 0x7f3a60,_BoltSys_Batman,32,BOLTSYS
 0x007f3a80,_StartupCharVariantNames,92,char *[23]
@@ -37126,18 +37379,25 @@ address,symbol,size,ctype
 0x007f5d34,_GunshipADiePos,12,NUVEC
 0x007f5d40,_GunshipBDiePos,12,NUVEC
 0x7f5d4c,_SpeedBlurScale,4,f32
+0x7f5d50,_dat_007f5d50,96,u8[96]
 0x7f5db0,_AdaptiveDifficultyRecoveryTime,4,f32
 0x7f5db4,_AdaptiveDifficultyRecoveryThreshold,4,f32
 0x007f5db8,?lastCameraMtx@?1??SpeedBlur_Update@@9@4HA,4,i32
+0x7f5dbc,_dat_007f5dbc,4,u8[4]
+0x7f5dc0,_dat_007f5dc0,4,const char *
 0x7f5dc4,_FalconDebKey,8,i32[2]
 0x7f5dcc,_GunshipDustEmissionRate,4,f32
 0x7f5dd0,_debris_name,588,char *[147]
 0x7f6410,_partdebris_name,72,char *[18]
+0x7f6458,_dat_007f6458,280,u8[280]
 0x7f6570,_RippleRandomRadius,4,f32
 0x7f6574,_RipplePerturbation,4,f32
 0x7f6578,_RippleSfxCooldown,4,f32
 0x7f657c,_ForceFieldRippleRate,4,f32
+0x7f6580,_dat_007f6580,4,const char *
+0x7f6584,_dat_007f6584,4,u8[4]
 0x007f6588,_timebase_updates,4,i32
+0x7f658c,_dat_007f658c,4,u8[4]
 0x7f6590,_InteractionArrowScale,4,f32
 0x007f6594,_GAMEOBJECT_ROTATION_BUGGY_OFFSETS,48,const NUVEC[4]
 0x007f65c4,_GAMEOBJECT_ROTATION_RADIOCAR_OFFSETS,48,const NUVEC[4]
@@ -37147,9 +37407,12 @@ address,symbol,size,ctype
 0x7f6684,_KillPartsTieSpinRate,4,i32
 0x7f6688,_CombatHitReactionInterval,4,i32
 0x7f668c,_CombatReactionDuration,4,f32
+0x7f6690,_dat_007f6690,96,u8[96]
 0x7f66f0,_KillPartsTieTrailScale,4,f32
 0x7f66f4,_KillPartsTieSpinTranslation,12,NUVEC
 0x7f6700,_objhit_damage_joints,3,u8[3]
+0x7f6703,_dat_007f6703,13,u8[13]
+0x7f6710,_dat_007f6710,4,const char *
 0x007f6714,_AIFireIntervalMul,4,f32
 0x7f6718,_AtOnce_maxAttackers,4,i32
 0x007f671c,_AtOnce_attackersPerRow,4,i32
@@ -37163,9 +37426,13 @@ address,symbol,size,ctype
 0x7f673c,_jump_stuck_time,4,f32
 0x7f6740,_draw_attention_distance,4,f32
 0x7f6744,_GameAiPartyFollowSpacing,4,f32
+0x7f6748,_dat_007f6748,12,u8[12]
 0x7f6754,_GameAISkipCharacters,16,
+0x7f6764,_dat_007f6764,108,u8[108]
 0x007f67d0,_OpponentSelectionHysteresis,4,f32
 0x007f67d8,_AIProcessingOutputText,11,char[11]
+0x7f67e3,_dat_007f67e3,61,u8[61]
+0x7f6820,_dat_007f6820,4,const char *
 0x007f6824,_idealgoalrange,4,f32
 0x007f6828,_engagefiretime,4,f32
 0x007f682c,_aitol,4,f32
@@ -37175,9 +37442,15 @@ address,symbol,size,ctype
 0x7f683c,_guided_start_time,4,f32
 0x7f6840,_guided_rotate_speed,4,i32
 0x7f6844,_test_missile_scale,4,f32
+0x7f6848,_dat_007f6848,16,u8[16]
 0x7f6858,_lego_aiconditiondefs,2052,AICONDITIONDEF[171]
 0x7f7060,_lego_aiactiondefs,2496,AIACTIONDEF[208]
+0x7f7a20,_dat_007f7a20,96,u8[96]
+0x7f7a80,_dat_007f7a80,4,const char *
+0x7f7a84,_dat_007f7a84,4,u8[4]
 0x7f7a88,_Hints_LSW,1820,HINT[65]
+0x7f81a4,_dat_007f81a4,108,u8[108]
+0x7f8210,_dat_007f8210,4,const char *
 0x007f8214,_StatusAltCountTextScale,4,f32
 0x007f8218,_StatusAltScale,4,f32
 0x007f821c,_StatusAltTitleY,4,f32
@@ -37206,7 +37479,10 @@ address,symbol,size,ctype
 0x007f8278,_StatusAltLabelScale,4,f32
 0x007f8280,_StatusStagesAlt,640,STATUS_STAGE_s [20]
 0x007f8500,_StatusStageOrderAlt,120,i32 [30]
+0x7f8578,_dat_007f8578,104,u8[104]
 0x007f85e0,_StatusAltSuitRadius,4,f32
+0x7f85e4,_dat_007f85e4,12,u8[12]
+0x7f85f0,_dat_007f85f0,4,const char *
 0x7f85f4,_StatusTitleY,4,f32
 0x7f85f8,_StatusTextScale,4,f32
 0x7f85fc,_StatusSecondaryTitleY,4,f32
@@ -37236,16 +37512,29 @@ address,symbol,size,ctype
 0x7f865c,_StatusMiniKitPieceDuration,4,f32
 0x7f8660,_StatusTrueHeroNextSoundPercent,4,f32
 0x007f8668,_StatusStagesLsw,1088,STATUS_STAGE_s [34]
+0x7f8aa8,_dat_007f8aa8,104,u8[104]
+0x7f8b10,_dat_007f8b10,4,const char *
+0x7f8b14,_dat_007f8b14,4,u8[4]
 0x7f8b18,_game_gizactiondefs,192,GIZACTIONDEF[24]
+0x7f8bd8,_dat_007f8bd8,104,u8[104]
+0x7f8c40,_dat_007f8c40,4,const char *
 0x7f8c44,_bombgen_gizmotype_id,4,i32
+0x7f8c48,_dat_007f8c48,104,u8[104]
 0x7f8cb0,_GizmoRegistryGizBombGenNamePtr,4,char *
+0x7f8cb4,_dat_007f8cb4,12,u8[12]
+0x7f8cc0,_dat_007f8cc0,4,const char *
 0x7f8cc4,_force_gizmotype_id,4,i32
 0x7f8cc8,_GizForceSFX_load_version,4,
 0x007f8cc8,_GizForceSfxLoadVersion,,
 0x007f8ccc,_GizForceSFX_ConfigKeywords,40,
+0x7f8cf4,_dat_007f8cf4,108,u8[108]
 0x7f8d60,_ForceAnimationSeekRate,4,f32
 0x7f8d64,_ForceThrowMaulPosition,12,NUVEC
 0x7f8d70,_GizmoRegistryGizForceNamePtr,4,char *
+0x7f8d74,_dat_007f8d74,12,u8[12]
+0x7f8d80,_dat_007f8d80,4,const char *
+0x7f8d84,_dat_007f8d84,108,u8[108]
+0x7f8df0,_dat_007f8df0,4,const char *
 0x7f8df4,_PartExtraCoinRate,4,f32
 0x7f8df8,_GizmoPickupType,560,GIZMO_PICKUP_TYPE[10]
 0x7f9028,_CoinTab,4,u8[4]
@@ -37256,20 +37545,32 @@ address,symbol,size,ctype
 0x7f9048,_PartVehicleHeartPodraceScale,4,f32
 0x7f904c,_PartVehicleHeartGunshipScale,4,f32
 0x7f9050,_PartVehicleHeartScale,4,f32
+0x7f9054,_dat_007f9054,108,u8[108]
+0x7f90c0,_dat_007f90c0,4,const char *
 0x007f90c4,_GizPanelPictureZ,4,f32
 0x007f90c8,_GizPanelPictureY,4,f32
 0x7f90cc,_GizPanelFloorLift,4,f32
 0x7f90d0,_gizpanel_gizmotype_id,4,i32
+0x7f90d4,_dat_007f90d4,108,u8[108]
+0x7f9140,_dat_007f9140,4,const char *
 0x7f9144,_TorpedoGrabRangeSquared,4,f32
+0x7f9148,_dat_007f9148,104,u8[104]
+0x7f91b0,_dat_007f91b0,4,const char *
 0x7f91b4,_GrabConfigData,76,
+0x7f9200,_dat_007f9200,96,u8[96]
+0x7f9260,_dat_007f9260,4,const char *
+0x7f9264,_dat_007f9264,8,u8[8]
 0x7f926c,_hatmachine_gizmotype_id,4,i32
 0x7f9270,_HatMachine_HatOffset,12,NUVEC
+0x7f927c,_dat_007f927c,100,u8[100]
+0x7f92e0,_dat_007f92e0,4,const char *
 0x007f92e4,_HubEpisodeTitleY,4,f32
 0x007f92e8,_HubEpisodeTitleSize,4,f32
 0x007f92ec,_HubEpisodeSubtitleY,4,f32
 0x007f92f0,_HubEpisodeSubtitleSize,4,f32
 0x007f92f4,_HubEpisodeRed,1,u8
 0x007f92f8,_HubEpisodeGreen,1,u8
+0x7f92f9,_dat_007f92f9,7,u8[7]
 0x7f9300,_HubPercentPosition,12,const NUVEC
 0x007f930c,_stats_xscale,4,f32
 0x007f9310,_HubTrueJediLabelOffset,4,f32
@@ -37315,19 +37616,26 @@ address,symbol,size,ctype
 0x7fa21c,_HubStatsBobAmplitude,4,f32
 0x7fa220,_HubStatsMiddleColour,4,u32
 0x7fa224,_HubStatsHighColour,4,u32
+0x7fa228,_dat_007fa228,104,u8[104]
+0x7fa290,_dat_007fa290,4,const char *
 0x7fa294,_IndyGrappleHeightTolerance,4,f32
 0x7fa298,_IndyGrappleReleaseRadius,4,f32
 0x7fa29c,_IndyGrappleTimeout,4,f32
 0x7fa2a0,_IndyJumpDistance,8,f32[2]
 0x7fa2a8,_IndyMidSpecialMoveFns,40,AI_MID_SPECIAL_MOVE[10]
 0x7fa2d0,_IndyPrepareSpecialMove,56,INDY_PREPARE_SPECIAL_MOVE[7]
+0x7fa308,_dat_007fa308,104,u8[104]
+0x7fa370,_dat_007fa370,4,const char *
 0x7fa374,_LedgeOutputName,4,char *
 0x7fa378,_LedgePiece,192,LEDGEPIECE[6]
 0x7fa4a0,_LedgeRegistryName,4,char *
+0x7fa4a4,_dat_007fa4a4,12,u8[12]
+0x7fa4b0,_dat_007fa4b0,4,const char *
 0x7fa4b4,_StatusCountdownLimit,4,f32
 0x7fa4b8,_jibberlen,4,f32
 0x7fa4bc,_slidetime,4,f32
 0x7fa4c0,_StatusCoinsTitleY,4,f32
+0x7fa4c4,_dat_007fa4c4,4,u8[4]
 0x7fa4c8,_StatusRed,4,i32
 0x7fa4cc,_StatusGreen,4,i32
 0x7fa4d0,_StatusGoldBrickX,4,f32
@@ -37340,11 +37648,15 @@ address,symbol,size,ctype
 0x7fa4ec,_StatusPromptHintY,4,f32
 0x7fa4f0,_StatusPromptStepY,4,f32
 0x7fa4f4,_StatusBonusTimeY,4,f32
+0x7fa4f8,_dat_007fa4f8,104,u8[104]
+0x7fa560,_dat_007fa560,4,const char *
 0x007fa564,_Tag_Mode,4,i32
 0x007fa568,_TakeOverATATJumpScale,4,f32
 0x007fa56c,_SpeederChaseATATExitSpeed,4,f32
 0x007fa570,_SpeederChaseATATExitHeight,4,f32
 0x007fa574,_SpeederChaseATATExitLandPos,12,NUVEC
+0x7fa580,_dat_007fa580,96,u8[96]
+0x7fa5e0,_dat_007fa5e0,4,const char *
 0x7fa5e4,_CreditsPictureAlpha,4,f32
 0x7fa5e8,_TitleScale,4,f32
 0x7fa5ec,_TitlePictureY,4,f32
@@ -37362,23 +37674,37 @@ address,symbol,size,ctype
 0x007fa7d8,_AreaFixUpLSW,520,AREAFIXUP[65]
 0x007fa9e0,_AreaFixUpLostTemple,16,AREAFIXUP[2]
 0x007fa9f0,_AreaFixUpGotham,40,AREAFIXUP[5]
+0x7faa18,_dat_007faa18,104,u8[104]
 0x7faa80,?crawl_music@?1??LoadAreaCharacters@@9@4PAPBDA,24,const char *[6]
 0x7faa98,_WorldLightUserId,4,i32
+0x7faa9c,_dat_007faa9c,4,u8[4]
+0x7faaa0,_dat_007faaa0,4,const char *
 0x7faaa4,_lever_gizmotype_id,4,i32
 0x7faaa8,_TechnoDefaultObject,2,i16
 0x7faaac,_LeverOutputDownNamePtr,4,char *
+0x7faab0,_dat_007faab0,96,u8[96]
 0x7fab10,_LeverTypeNamePtr,4,char *
+0x7fab14,_dat_007fab14,12,u8[12]
+0x7fab20,_dat_007fab20,4,const char *
 0x7fab24,_HubAreaNames,40,const char *[10]
+0x7fab4c,_dat_007fab4c,100,u8[100]
+0x7fabb0,_dat_007fabb0,4,const char *
 0x7fabb4,_SaveIconName,4,const char *
 0x7fabb8,_SaveUnicodeName,20,char[20]
 0x7fabf8,_lsw_memcard_objname,4,char *
+0x7fabfc,_dat_007fabfc,2,char[2]
+0x7fac00,_dat_007fac00,4,u8[4]
 0x007fac04,_BGLOAD,4,i32
 0x7fac08,_Trailer,24,char *[6]
 0x007fac20,_PlayTrailer,4,i32
 0x007fac24,_NuMainRendererControl,4,i32
+0x7fac28,_dat_007fac28,136,u8[136]
+0x7facb0,_dat_007facb0,4,const char *
+0x7facb4,_dat_007facb4,4,u8[4]
 0x7facb8,_MenuNewGameY,4,f32
 0x7facbc,_AlternateHudColourBytes,8,u8[8]
 0x7facc4,_MenuSaveSlotsWidth,4,f32
+0x7facc8,_dat_007facc8,4,const char *
 0x007faccc,_opts_sfx_wait,4,f32
 0x7facd0,_ExtrasFadeStart,4,f32
 0x7facd4,_ExtrasFadeEnd,4,f32
@@ -37388,6 +37714,8 @@ address,symbol,size,ctype
 0x7face4,_MenuMiniKitLowerArrowY,4,f32
 0x7face8,_MenuMiniKitInstructionY,4,f32
 0x007facf0,_GameMenuInfo,644,MENUFNINFO[23]
+0x7faf74,_dat_007faf74,108,u8[108]
+0x7fafe0,_dat_007fafe0,4,const char *
 0x7fafe4,_MissionIconBaseSize,4,f32
 0x7fafe8,_MissionIconSelectedSize,4,f32
 0x7fafec,_MissionIconGap,4,f32
@@ -37399,6 +37727,9 @@ address,symbol,size,ctype
 0x7fb004,_MissionBestTimeX,4,f32
 0x7fb008,_MissionBestTimeY,4,f32
 0x7fb00c,_MissionBestTimeScale,4,f32
+0x7fb010,_dat_007fb010,96,u8[96]
+0x7fb070,_dat_007fb070,4,const char *
+0x7fb074,_dat_007fb074,4,u8[4]
 0x7fb078,_PlayerFloatHeightFraction,4,f32
 0x007fb07c,_VEHICLE_SUBMARINE_DEPTH,4,f32
 0x007fb080,_VEHICLE_WATER_SPEED_MUL,4,f32
@@ -37441,6 +37772,7 @@ address,symbol,size,ctype
 0x7fc000,_ApplyGravityContext22HoverHeight,4,f32
 0x7fc004,_ApplyGravityWallRunAcceleration,4,f32
 0x7fc008,_ApplyGravityContext42HoverHeight,4,f32
+0x7fc00c,_dat_007fc00c,4,u8[4]
 0x007fc010,_TwistSockRotationModeA,4,i32
 0x007fc014,_TwistSockRotationModeB,4,i32
 0x007fc018,_TwistYawLeanDegrees,4,i32
@@ -37482,6 +37814,8 @@ address,symbol,size,ctype
 007fc14c,_DefaultMotionSpiderRange,4,f32
 0x7fc150,_VehicleZamSmokeRate,4,f32
 0x7fc154,_speeder_offset_speed,4,f32
+0x7fc158,_dat_007fc158,4,u8[4]
+0x7fc15c,_dat_007fc15c,3,char[3]
 0x7fc160,_speeder_smoke_rate,4,f32
 0x7fc164,_VehicleGunshipHoverBase,4,f32
 0x7fc168,_VehicleGunshipHoverOther,4,f32
@@ -37498,6 +37832,7 @@ address,symbol,size,ctype
 0x7fc198,_pod_animtime,8,f32[2]
 0x7fc1a0,_podanimendframe,4,f32
 0x7fc1a4,_PodSprintDebrisIndex,4,i32
+0x7fc1a8,_dat_007fc1a8,104,u8[104]
 0x007fc210,_VehicleCollisionDamageSpeedFraction,4,f32
 0x007fc214,_VehicleCollisionFrontAngle,4,i32
 0x007fc218,_VehicleCollisionRearAngle,4,i32
@@ -37528,6 +37863,7 @@ address,symbol,size,ctype
 0x7fc2b4,_POWERUPOBJSIZE,4,f32
 0x7fc2b8,_POWERUPYPOS1,4,f32
 0x7fc2bc,_POWERUPYPOS2,4,f32
+0x7fc2c0,_dat_007fc2c0,4,u8[4]
 0x7fc2c4,_HudLevelTitleY,4,f32
 0x7fc2c8,_HudLevelTitleScale,4,f32
 0x7fc2cc,_HudLevelTitleScaleX,4,f32
@@ -37562,6 +37898,7 @@ address,symbol,size,ctype
 0x007fc350,_HubPromptX,4,f32
 0x007fc354,_HubPromptSpacing,4,f32
 0x007fc358,_HubPromptLabelOffset,4,f32
+0x7fc35c,_dat_007fc35c,4,u8[4]
 0x007fc360,_HubPromptMaxWidth,4,f32
 0x7fc364,_CoinTotalScoreSize,4,f32
 0x7fc368,_COINTOTAL_COINSIZE,4,f32
@@ -37588,6 +37925,8 @@ address,symbol,size,ctype
 0x7fc3c0,_TimerAlpha,4,f32
 0x007fc3c4,_PanelWideWidth,4,f32
 0x007fc3c8,_PanelWideHeight,4,f32
+0x7fc3cc,_dat_007fc3cc,100,u8[100]
+0x7fc430,_dat_007fc430,4,const char *
 0x7fc434,_pursuit_laser_range,4,f32
 0x7fc438,_pursuit_laser_width,4,f32
 0x7fc43c,_pursuit_laser_segment,4,f32
@@ -37597,15 +37936,31 @@ address,symbol,size,ctype
 0x7fc44c,_zamarrow_height,4,f32
 0x7fc450,_traffic_test_z,4,f32
 0x7fc454,_pursuit_c_hack,4,i32
+0x7fc458,_dat_007fc458,104,u8[104]
+0x7fc4c0,_dat_007fc4c0,4,const char *
 0x7fc4c4,?RadioLifetime@@3MA,4,f32
 0x7fc4c8,?RadioPhasePeriod@@3MA,4,f32
 0x7fc4cc,?RadioScaleFactor@@3MA,4,f32
+0x7fc4d0,_dat_007fc4d0,96,u8[96]
+0x7fc530,_dat_007fc530,4,const char *
 0x7fc534,_SecurityDoor_OutputName,4,char *
+0x7fc538,_dat_007fc538,104,u8[104]
 0x7fc5a0,_SecurityDoorRegistryName,4,char *
+0x7fc5a4,_dat_007fc5a4,12,u8[12]
+0x7fc5b0,_dat_007fc5b0,4,const char *
+0x7fc5b4,_dat_007fc5b4,4,u8[4]
 0x7fc5b8,_GameAudioLsw,512,GAMEAUDIO
 0x7fc7b8,_GameAudioAlternate,512,GAMEAUDIO
+0x7fc9b8,_dat_007fc9b8,104,u8[104]
+0x7fca20,_dat_007fca20,4,const char *
+0x7fca24,_dat_007fca24,108,u8[108]
+0x7fca90,_dat_007fca90,4,const char *
 0x7fca94,_Shard_OutputName,4,char *
+0x7fca98,_dat_007fca98,104,u8[104]
 0x7fcb00,_ShardRegistryName,4,char *
+0x7fcb04,_dat_007fcb04,12,u8[12]
+0x7fcb10,_dat_007fcb10,4,const char *
+0x7fcb14,_dat_007fcb14,4,u8[4]
 0x7fcb18,_ShopHintIds,48,i16[24]
 0x7fcb48,_ShopHintTextIds,30,i16[15]
 0x7fcb68,_SHOPCUTCOUNT,4,i32
@@ -37620,6 +37975,7 @@ address,symbol,size,ctype
 0x7fcbc8,_ShopCodeExitPush,4,f32
 0x7fcbcc,_ShopCodeCharacters,37,char[37]
 0x7fcbf4,_ShopUserCode,6,char[6]
+0x7fcbfa,_dat_007fcbfa,102,u8[102]
 0x7fcc60,_ShopCodeRepeatInterval,4,f32
 0x7fcc64,_ShopTopBrickOffset,4,f32
 0x7fcc68,_ShopTopCodeOffset,4,f32
@@ -37629,11 +37985,19 @@ address,symbol,size,ctype
 0x7fcc78,_ShopCodeArrowAmplitude,4,f32
 0x7fcc7c,_ShopBrickRotationDegrees,4,i32
 0x7fcc80,_ShopCharacterPeriod,4,f32
+0x7fcc84,_dat_007fcc84,12,u8[12]
+0x7fcc90,_dat_007fcc90,4,const char *
+0x7fcc94,_dat_007fcc94,108,u8[108]
 0x007fcd00,_SignalRegistryName,4,char *
+0x7fcd04,_dat_007fcd04,12,u8[12]
+0x7fcd10,_dat_007fcd10,4,const char *
+0x7fcd14,_dat_007fcd14,108,u8[108]
+0x7fcd80,_dat_007fcd80,4,const char *
 0x7fcd84,_players_going_forward,4,i32
 0x7fcd88,_speeder_ahead_time,4,f32
 0x7fcd8c,_speeder_midrange_time,4,f32
 0x7fcd90,_speeder_kill_dist,4,f32
+0x7fcd94,_dat_007fcd94,4,u8[4]
 0x7fcd98,_speeder_shootrate,4,f32
 0x7fcd9c,_speederfirerange,4,f32
 0x7fcda0,_speedervals,112,SPEEDERCHASEVALUES[4]
@@ -37641,28 +38005,54 @@ address,symbol,size,ctype
 0x7fce14,_speeder_level_height_lerpf,4,f32
 0x7fce18,_zoom_ahead_extra_time,4,f32
 0x7fce1c,_zoom_ahead_extra,4,f32
+0x7fce20,_dat_007fce20,96,u8[96]
+0x7fce80,_dat_007fce80,4,const char *
 0x007fce84,_PermDataLoaded,4,i32
+0x7fce88,_dat_007fce88,104,u8[104]
+0x7fcef0,_dat_007fcef0,4,const char *
 0x7fcef4,_StarWarsJumpDistance,12,f32[3]
 0x7fcf00,_starwars_midspecialmovefns,16,
 0x7fcf10,_starwars_prepareforspecialmove,64,
+0x7fcf50,_dat_007fcf50,96,u8[96]
+0x7fcfb0,_dat_007fcfb0,4,const char *
+0x7fcfb4,_dat_007fcfb4,4,u8[4]
 0x7fcfb8,_SuitRecordInit,240,SUIT_INITIALIZER_RECORD[10]
 0x7fd118,_TechnoSys,76,TECHNO_CONFIG
 0x7fd164,_techno_gizmotype_id,4,i32
+0x7fd168,_dat_007fd168,104,u8[104]
 0x7fd1d0,_TechnoRegistrationName,4,const char *
+0x7fd1d4,_dat_007fd1d4,12,u8[12]
+0x7fd1e0,_dat_007fd1e0,4,const char *
 0x7fd1e4,_TeleportConfigData,100,
 0x7fd248,_teleport_gizmotype_id,4,i32
+0x7fd24c,_dat_007fd24c,100,u8[100]
+0x7fd2b0,_dat_007fd2b0,4,const char *
 0x7fd2b4,_TextCrawlLsw,16,struct text_crawl_view_s
 0x007fd2c8,_Text_TableMenu,1336,TEXTENTRY[167]
 0x007fd800,_Text_TableGame,2776,TEXTENTRY[347]
 0x007fe2d8,_Text_TableMain,5648,TEXTENTRY[706]
+0x7ff8e8,_dat_007ff8e8,104,u8[104]
 0x007ff950,_Game_LanguageList,56,LANGUAGEDATA[7]
+0x7ff988,_dat_007ff988,8,u8[8]
+0x7ff990,_dat_007ff990,4,const char *
+0x7ff994,_dat_007ff994,108,u8[108]
+0x7ffa00,_dat_007ffa00,4,const char *
+0x7ffa04,_dat_007ffa04,108,u8[108]
 0x007ffa70,_TightRopeRegistryName,4,char *
+0x7ffa74,_dat_007ffa74,12,u8[12]
+0x7ffa80,_dat_007ffa80,4,const char *
 0x7ffa84,_TorpedoStealTimer,4,f32
 0x7ffa88,_TorpedoStealRange,4,f32
+0x7ffa8c,_dat_007ffa8c,100,u8[100]
+0x7ffaf0,_dat_007ffaf0,4,const char *
 0x7ffaf4,_g_lowEndLevelBehaviour,4,i32
 0x7ffaf4,_traffic_portalling,4,i32
 0x7ffaf8,_TrafficAnim_ConfigKeywords,16,NUFPCOMJMP[2]
 0x7ffb08,_Traffic_ConfigKeywords,48,NUFPCOMJMP[6]
+0x7ffb38,_dat_007ffb38,104,u8[104]
+0x7ffba0,_dat_007ffba0,4,const char *
+0x7ffba4,_dat_007ffba4,108,u8[108]
+0x7ffc10,_dat_007ffc10,4,const char *
 0x7ffc14,_ZipUpHookOffset,12,const NUVEC
 0x7ffc20,_zipup_gizmotype_id,4,i32
 0x7ffc24,_ZipUpRopeHalfWidth,4,f32
@@ -37671,12 +38061,15 @@ address,symbol,size,ctype
 0x7ffc30,_ZipUpMarkerOffsetZ,4,f32
 0x7ffc34,_ZipUpMarkerOffsetY,4,f32
 0x7ffc38,_ZipUpOutputName,7,char[7]
+0x7ffc3f,_dat_007ffc3f,97,u8[97]
 0x7ffca0,_ZipUpRiderOffsetScale,4,f32
 0x7ffca4,_ZipUpRiderHeight,4,f32
 0x7ffca8,_ZipUpSwingDuration,4,f32
 0x7ffcac,_ZipUpTypeNamePtr,4,char *
 0x7ffcb0,?ropedif@?1??DrawRopeSingle@@9@4IA,4,u32
 0x7ffcb4,_ZipUpRopeCheatColour,4,u32
+0x7ffcb8,_dat_007ffcb8,8,u8[8]
+0x7ffcc0,_dat_007ffcc0,4,const char *
 0x7ffcc4,_sockstep,4,f32
 0x7ffcc8,_gungan_a_time,4,f32
 0x7ffccc,_PodRace_sniper_fire_time,4,f32
@@ -37695,6 +38088,7 @@ address,symbol,size,ctype
 0x7ffd0c,_PodSebulbaThrowJitter,4,f32
 0x7ffd10,_PodSebulbaThrowSpeed,4,f32
 0x7ffd14,_PodSebulbaThrowGravity,4,f32
+0x7ffd18,_dat_007ffd18,4,u8[4]
 0x7ffd1c,_PodSprintLapIconScale,4,f32
 0x7ffd20,_PodSprintCountdownY,4,f32
 0x7ffd24,_PodSprintCountdownScale,4,f32
@@ -37725,11 +38119,14 @@ address,symbol,size,ctype
 0x7ffda8,_sebulba_fallback_dist,4,f32
 0x7ffdac,_sebulba_fallback_lerpf,4,f32
 0x7ffdb0,_sebulba_goal_ahead_vals,16,f32[4]
+0x7ffdc0,_dat_007ffdc0,96,u8[96]
 0x7ffe20,_PodSebulbaFarThrow,4,f32
 0x7ffe24,_PodSebulbaThrowSpread,4,f32
 0x7ffe28,_PodSebulbaThrowAhead,4,f32
 0x7ffe2c,_SebulbaThrowInterval,4,f32
 0x7ffe30,_SebulbaDistanceBias,4,f32
+0x7ffe34,_dat_007ffe34,12,u8[12]
+0x7ffe40,_dat_007ffe40,4,const char *
 0x7ffe44,_paint_name,24,char *[6]
 0x7ffe5c,_paint_panel_name,12,char *[3]
 0x7ffe68,_paint_target_colour,12,char *[3]
@@ -37738,6 +38135,7 @@ address,symbol,size,ctype
 0x7ffec0,_jedi_b_phase2,64,JEDIB_PHASE[8]
 0x7fff00,_jedi_b_phase3,64,JEDIB_PHASE[8]
 0x7fff40,_jedib_seed,4,i32
+0x7fff44,_dat_007fff44,2,char[2]
 0x7fff48,_jedib_min_baddies_per_goody,4,i32
 0x7fff4c,_jedib_max_baddies_per_goody,4,i32
 0x7fff50,_jedib_outer_r,4,f32
@@ -37746,6 +38144,7 @@ address,symbol,size,ctype
 0x7fff5c,_jedib_offset,4,f32
 0x7fff60,_jedib_proximity,4,f32
 0x7fff64,_jedib_create_step_Normal,4,f32
+0x7fff68,_dat_007fff68,4,u8[4]
 0x7fff6c,_jedib_offsets,36,NUVEC[3]
 0x7fff90,_jedib_yrot,12,i32[3]
 0x7fff9c,_JediB_playerids,12,i16 *[3]
@@ -37760,6 +38159,24 @@ address,symbol,size,ctype
 0x7fffe4,_gunshipb_seekmom,4,f32
 0x7fffe8,_gunshipb_seekmomseek,4,f32
 0x007fffec,_GUNSHIPAHACK,4,i32
+0x800004,_dat_00800004,4,u8[4]
+0x800008,_dat_00800008,4,u8[4]
+0x80000c,_dat_0080000c,4,u8[4]
+0x800014,_dat_00800014,4,u8[4]
+0x800018,_dat_00800018,4,u8[4]
+0x80001c,_dat_0080001c,4,u8[4]
+0x800020,_dat_00800020,4,u8[4]
+0x800024,_dat_00800024,4,u8[4]
+0x800028,_dat_00800028,4,u8[4]
+0x80002c,_dat_0080002c,4,u8[4]
+0x800030,_dat_00800030,4,u8[4]
+0x800034,_dat_00800034,4,u8[4]
+0x800038,_dat_00800038,4,u8[4]
+0x80003c,_dat_0080003c,4,u8[4]
+0x800040,_dat_00800040,4,u8[4]
+0x800044,_dat_00800044,4,u8[4]
+0x800048,_dat_00800048,4,u8[4]
+0x80004c,_dat_0080004c,4,u8[4]
 0x800050,_KaminoDiscoTileTime,4,f32
 0x800054,_KaminoDiscoTileRadius,4,f32
 0x800058,_KaminoShipSeekRate,4,f32
@@ -37776,6 +38193,7 @@ address,symbol,size,ctype
 0x800084,_KaminoShipZPeriod,4,f32
 0x800088,_KaminoShipYAmplitude,4,f32
 0x80008c,_KaminoShipYPeriod,4,f32
+0x800090,_dat_00800090,4,const char *
 0x800094,_CruiserD_LiftSpeed,4,f32
 0x800098,_CruiserD_frame,4,f32
 0x80009c,_CruiserD_direction,4,i32
@@ -37787,6 +38205,15 @@ address,symbol,size,ctype
 0x8000bc,_VaderA_TimeLimits,12,f32[3]
 0x8000c8,_vadar_cam_pos,12,NUVEC
 0x8000d4,_vadar_cam_tgt,12,NUVEC
+0x8000e0,_dat_008000e0,4,u8[4]
+0x8000e4,_dat_008000e4,4,u8[4]
+0x8000e8,_dat_008000e8,4,u8[4]
+0x8000ec,_dat_008000ec,4,u8[4]
+0x8000f0,_dat_008000f0,4,u8[4]
+0x8000f4,_dat_008000f4,4,u8[4]
+0x8000f8,_dat_008000f8,4,u8[4]
+0x8000fc,_dat_008000fc,68,u8[68]
+0x800140,_dat_00800140,4,const char *
 0x800144,_test_tb,4,i32
 0x800148,_TrenchLaneOffset,4,f32
 0x80014c,_TrenchBaseHeight,4,f32
@@ -37799,13 +38226,20 @@ address,symbol,size,ctype
 0x800168,_TrenchSpawnDistance,4,f32
 0x80016c,_TrenchSpawnHeight,4,f32
 0x800170,_TrenchMaxHeightMove,4,f32
+0x800174,_dat_00800174,108,u8[108]
 0x8001e0,_BlockadeRunnerDEjectMom,12,NUVEC
 0x8001ec,_BlockadeRunnerDEjectVec,24,NUVEC[2]
+0x800204,_dat_00800204,12,u8[12]
+0x800210,_dat_00800210,4,const char *
 0x800214,_spotLightB_yrot,8,f32[2]
 0x80021c,_spotLightB_zrot,8,f32[2]
 0x800224,_melee_wavePhase,1,i8
+0x800225,_dat_00800225,95,u8[95]
+0x800284,_dat_00800284,12,u8[12]
 0x800290,_maxrotspd,12,i32[3]
 0x80029c,?pos@?1??CloudCityTrapA_Update@@9@4Unuvec_s@@A,12,
+0x8002a8,_dat_008002a8,8,u8[8]
+0x8002b0,_dat_008002b0,4,const char *
 0x8002b4,_DeathStarZapSizeWidth,4,f32
 0x8002b8,_DeathStarZapSizeLength,4,f32
 0x8002bc,_DeathStarZapWidthBias,4,f32
@@ -37819,10 +38253,16 @@ address,symbol,size,ctype
 0x8002dc,_SarlaccDiscoSeek,4,f32
 0x8002e0,_SarlaccDiscoTime,4,f32
 0x8002e4,_SarlaccDiscoBaseOffset,4,f32
+0x8002e8,_dat_008002e8,104,u8[104]
 0x800350,_SarlaccDiscoTimeout,4,f32
 0x800354,_SarlaccDiscoRadius,4,f32
 0x800358,_EndorBattleAPartTime,4,f32
 0x80035c,_EndorBattleAPartTimer,4,f32
+0x800360,_dat_00800360,4,const char *
+0x800364,_dat_00800364,108,u8[108]
+0x8003d0,_dat_008003d0,4,const char *
+0x8003d4,_dat_008003d4,80,u8[80]
+0x800424,_dat_00800424,28,u8[28]
 0x00800440,_RopeCurveSubdivisions,4,i32
 0x00800444,_NuAllocHeaderMetadata,12,u32[3]
 0x00800454,_NuAllocTailMetadata,12,u32[3]
@@ -37832,6 +38272,8 @@ address,symbol,size,ctype
 0x800470,_iop_image_name,4,char *
 0x00800474,_nufile_lsn_allowed,4,i32
 0x00800478,_default_device,4,NUFILE_DEVICE *
+0x80047c,_dat_0080047c,4,u8[4]
+0x800480,_dat_00800480,4,const char *
 0x00800484,_nustring_format,4,u32
 0x00800488,_NuBlankString,4,char *
 0x0080048c,_bad_equiv,32,u16[8][2]
@@ -37846,22 +38288,28 @@ address,symbol,size,ctype
 0x800520,_PlayerLastPort,16,i16[8]
 0x800530,_ImplodeMask,20,u32[5]
 0x00800544,_gExplodeInitialised,4,i32
+0x800548,_dat_00800548,8,u8[8]
 0x00800550,_host_device,564,NUFILE_DEVICE
 0x00800784,_FileDirectoryDefaultDevice,4,NUFILE_DEVICE *
+0x800788,_dat_00800788,24,u8[24]
 0x008007a0,_pc_file_handles,128,HANDLE[32]
 0x00800820,_NuThreadDisableThreadSwap,4,void (__cdecl *)(void)
 0x00800824,_NuThreadEnableThreadSwap,4,void (__cdecl *)(void)
+0x800828,_dat_00800828,100,u8[100]
+0x80088c,_dat_0080088c,4,u8[4]
 0x800890,_CutSceneSingleStreamBuffer,4,i32
 0x800894,_CutSceneUpdateCameras,4,i32
 0x800898,_CutSceneRenderRigids,4,i32
 0x80089c,_CutSceneRenderCharacters,4,i32
 0x8008a0,_CutSceneRenderLocators,4,i32
+0x8008a4,_dat_008008a4,4,u8[4]
 0x8008a8,_gcutSoundVol,4,i32
 0x8008ac,_gcutSoundMusVol,4,i32
 0x8008b0,_dat_008008b0,4,i32
 0x8008b4,_CutLocatorSfxFilter,2,char[2]
 0x8008b8,_CutLocatorFilter,3,char[3]
 0x8008bc,_CutLocatorScaleFilter,4,char[4]
+0x8008c0,_dat_008008c0,128,u8[128]
 0x00800940,_MenuSFX,4,i32
 0x00800944,_GameMenuLevel,4,i32
 0x00800948,_MenuLanguages,4,i32
@@ -37876,10 +38324,12 @@ address,symbol,size,ctype
 0x80096c,_headerdrawfn,4,void (__cdecl *)(void)
 0x800970,_MenuTopY,4,f32
 0x800974,_MENUBOTY,4,f32
+0x800978,_dat_00800978,8,u8[8]
 0x800980,_apiGameName,4,char *
 0x800984,_apiGameTitle,4,char *
 0x800988,_apiGameSubTitle,4,char *
 0x80098c,_MenuTextScale,4,f32
+0x800990,_dat_00800990,4,u8[4]
 0x800994,_MENUDY,4,f32
 0x800998,_MENUNORMALR,1,u8
 0x800999,_MENUNORMALG,1,u8
@@ -37952,11 +38402,15 @@ address,symbol,size,ctype
 0x800a90,_apitxt_FORMATTINGCOMPLETE,4,char *
 0x800a94,_apitxt_DELETECOMPLETE,4,char *
 0x800a98,_apitxt_NOTENOUGHSPACE,4,char *
+0x800a9c,_dat_00800a9c,4,const char *
+0x800aa0,_dat_00800aa0,4,const char *
+0x800aa4,_dat_00800aa4,4,const char *
 0x00800aa8,_MenuInfo,2800,MENUFNINFO[100]
 0x801598,_SAVESLOTS,4,i32
 0x80159c,_memcard_autosavecanceldelay,4,f32
 0x8015a0,_SAVESIZE,4,i32
 0x8015a4,_SAVESIZE_ADDITIONAL,4,i32
+0x8015a8,_dat_008015a8,2,char[2]
 0x008015ac,_TextScaleX,4,f32
 0x008015b0,_TextScaleY,4,f32
 0x008015b4,_QFONTSCALEX,4,f32
@@ -37972,8 +38426,11 @@ address,symbol,size,ctype
 0x8015f4,_MenuPromptPositionScale,4,f32
 0x008015f8,_TextInputButtonGlyphs,48,const char *[12]
 0x00801628,_TextInputAxisGlyphs,16,const char *[4]
+0x801638,_dat_00801638,76,u8[76]
+0x801684,_dat_00801684,28,u8[28]
 0x8016a0,_MenuAutoSaveCancelFirst,1,u8
 0x008016a8,_HubButtonStringBuffer,72,char[72]
+0x8016f0,_dat_008016f0,4,const char *
 0x008016f4,_AIScriptStateCommands,40,NUFPCOMJMP[5]
 0x80171c,_aidata_version,4,i32
 0x801720,_AIScriptCommands,72,NUFPCOMJMP[9]
@@ -38010,8 +38467,12 @@ address,symbol,size,ctype
 0x801cd0,_AiEditorAntinodeTypeNames,12,const char *[3]
 0x801cdc,_aisys_maxnumcreaturesets,4,i32
 0x00801ce0,_AiEditorPickHeightTolerance,4,f32
+0x801ce4,_dat_00801ce4,108,u8[108]
 0x00801d50,_AiEditorNearClipOffset,4,f32
 0x801d54,_AIPathDefaultChecks,4,i32
+0x801d58,_dat_00801d58,8,u8[8]
+0x801d60,_dat_00801d60,4,const char *
+0x801d64,_dat_00801d64,108,u8[108]
 0x00801dd0,??_R0?AVNetListenerInterface@@@8,35,
 0x00801df4,??_R0?AVAINet@@@8,20,
 0x801e08,_tSockCAM,4,const char *
@@ -38033,16 +38494,26 @@ address,symbol,size,ctype
 0x80200c,_saveload_freespace,4,i32
 0x802010,_saveload_cardformatted,4,i32
 0x00802014,_saveload_autosave,4,i32
+0x802018,_dat_00802018,16,u8[16]
 0x802028,_NuFadeObjEnabled,4,i32
 0x0080202c,_PS2_VCNTR_X,4,i32
 0x00802030,_PS2_VCNTR_Y,4,i32
+0x802034,_dat_00802034,12,u8[12]
+0x802040,_dat_00802040,4,const char *
+0x802044,_dat_00802044,108,u8[108]
+0x8020b0,_dat_008020b0,4,const char *
 0x8020b4,_ActionMusicStickyTimeout,8,f32[2]
 0x008020bc,_GameAudio,4,GAMEAUDIO *
 0x8020c0,_TerrainLastChatterSfx,4,i32
+0x8020c4,_dat_008020c4,12,u8[12]
 0x8020d0,_MusicActive,4,i32
 0x8020d4,_MusicOnFlag,4,i32
 0x8020d8,_CurrentMusicPair_Quiet,4,i32
 0x8020dc,_last_currentmusicpair_quiet,4,i32
+0x8020e0,_dat_008020e0,96,u8[96]
+0x802140,_dat_00802140,4,const char *
+0x802144,_dat_00802144,108,u8[108]
+0x8021b0,_dat_008021b0,4,const char *
 0x008021b4,_GameCam,4,GAMECAMERA *
 0x8021b8,_LEGOCAMMODE_DOORCUT,4,i32
 0x8021bc,_LEGOCAMMODE_OBSTACLE,4,i32
@@ -38054,6 +38525,8 @@ address,symbol,size,ctype
 0x802200,_GameCamShakeRetarget,4,f32
 0x802204,_GameCamShakeDirSeek,4,f32
 0x802208,_GameCamShakeOffsetSeek,4,f32
+0x80220c,_dat_0080220c,100,u8[100]
+0x802270,_dat_00802270,4,const char *
 0x802274,_GAMEPAD_START,4,u32
 0x802278,_GAMEPAD_JUMP,4,u32
 0x80227c,_GAMEPAD_ACTION,4,u32
@@ -38067,9 +38540,12 @@ address,symbol,size,ctype
 0x0080229c,_GAMEPAD_DRIGHT,4,i32
 0x8022a0,_GAMEPAD_SKIP,4,u32
 0x8022a4,_GAMEPAD_SELECT,4,u32
+0x8022a8,_dat_008022a8,24,u8[24]
 0x008022c0,_GAMEPAD_LIFT,4,i32
 0x8022c4,_GAMEPAD_MENUSELECT,4,u32
 0x8022c8,_GAMEPAD_MENUCANCEL,4,u32
+0x8022cc,_dat_008022cc,100,u8[100]
+0x802330,_dat_00802330,4,const char *
 0x00802334,_Text_ErrorString,4,char *
 0x00802338,_txt_NULL,4,char *
 0x0080233c,_txt_UNKNOWN,4,char *
@@ -38094,7 +38570,10 @@ address,symbol,size,ctype
 0x802390,_TextCrawlBlue,1,u8
 0x802394,_TextCrawlGreen,4,u32
 0x802398,_TextCrawlRotateX,2,u16
+0x80239a,_dat_0080239a,102,u8[102]
 0x00802400,_Text_LanguageList_Default,56,LANGUAGEDATA[7]
+0x802438,_dat_00802438,8,u8[8]
+0x802440,_dat_00802440,4,const char *
 0x802444,_GrapplePointOffset,12,NUVEC
 0x802450,_PlayerGrappleSwingMode,4,i32
 0x802454,_Grapples_Available,4,i32
@@ -38103,28 +38582,48 @@ address,symbol,size,ctype
 0x00802460,_grapple_gizmotype_id,4,i32
 0x00802464,_GrappleCurvedRopeEnabled,4,i32
 0x00802468,_GrappleRopeSeekRates,24,f32[6]
+0x802484,_dat_00802484,8,u8[8]
+0x80248c,_dat_0080248c,8,u8[8]
+0x802494,_dat_00802494,8,u8[8]
+0x80249c,_dat_0080249c,16,u8[16]
+0x8024ac,_dat_008024ac,8,u8[8]
+0x8024b4,_dat_008024b4,8,u8[8]
+0x8024bc,_dat_008024bc,36,u8[36]
 0x8024e0,_GizmoRegistryGrapplesNamePtr,4,char *
+0x8024e4,_dat_008024e4,12,u8[12]
+0x8024f0,_dat_008024f0,4,const char *
 0x008024f4,_v100,12,NUVEC
 0x00802500,_v010,12,NUVEC
 0x0080250c,_v001,12,NUVEC
 0x802518,_GizmoBlowupUnitScale,12,NUVEC
 0x00802524,_LAYER_HOVERIGNORE,4,u32
 0x802528,_CharacterMaskAll,8,u64
+0x802530,_dat_00802530,8,u8[8]
 0x00802538,_GAMERAND,4,NURAND
 0x0080253c,_qseed,4,i32
 0x802540,_dco_id,4,i32
 0x802544,_dco_reflectcoord,4,f32
+0x802548,_dat_00802548,104,u8[104]
+0x8025b0,_dat_008025b0,4,const char *
 0x8025b4,_LEGOTHINGSSCENE_TER_SPINBASE,4,i32
 0x8025b8,_LEGOTHINGSSCENE_TER_SPINARM,4,i32
 0x8025bc,_GizSpinnerGDeb_Fail,6,i16[3]
 0x008025c4,_SpinnerOutputBuffer,14,char[14]
 0x8025d4,_spinner_gizmotype_id,4,i32
+0x8025d8,_dat_008025d8,104,u8[104]
+0x802640,_dat_00802640,4,const char *
 0x00802644,_obstacle_gizmotype_id,4,i32
 0x802684,_GizObstacleUpdateFns,32,void (__cdecl *[8])(GIZOBSTACLE *)
+0x8026a4,_dat_008026a4,108,u8[108]
 0x802710,_GizObstacleRegistrationNamePtr,4,const char *
+0x802714,_dat_00802714,12,u8[12]
+0x802720,_dat_00802720,4,const char *
 0x00802724,_gizmoerrorlogsize,4,i32
 0x802728,_Default_ADDGIZMOTYPE,120,ADD_GIZMO_CONFIG_TYPE_PC
+0x8027a0,_dat_008027a0,96,u8[96]
 0x802800,_GizmoInfoVersion,4,i32
+0x802804,_dat_00802804,12,u8[12]
+0x802810,_dat_00802810,4,const char *
 0x00802814,_LEGOCONTEXT_TUBE,4,i32
 0x00802818,_LEGOCONTEXT_GLIDE,4,i32
 0x80281c,_BoltBlockContext,4,i32
@@ -38165,35 +38664,57 @@ address,symbol,size,ctype
 0x008028a8,_LEGOCONTEXT_BUCK,4,i32
 0x008028ac,_LEGOCONTEXT_WHIP,4,i32
 0x8028b0,_LegoContextNetWait,4,i32
+0x8028b4,_dat_008028b4,52,u8[52]
+0x8028e8,_dat_008028e8,56,u8[56]
+0x802920,_dat_00802920,4,const char *
 0x802924,_drawcharicon_i_panel,4,i32
 0x802928,_AreaIconPathPrivate,64,char[64]
 0x802968,_GCDATA_DEFAULT,288,PLAYERCHARACTERCONFIG
+0x802a88,_dat_00802a88,104,u8[104]
+0x802af0,_dat_00802af0,4,const char *
 0x802af4,_SuperStoryEpisode,4,i32
 0x802af8,_pause_i_pad,4,i32
+0x802afc,_dat_00802afc,100,u8[100]
+0x802b60,_dat_00802b60,4,const char *
 0x802b64,_grapple_attach_frames,1,u8
+0x802b65,_dat_00802b65,107,u8[107]
+0x802bd0,_dat_00802bd0,4,const char *
 0x00802bd4,_DEFAULT_PLAYERHITPOINTS,4,i32
 0x00802bd8,_PlayerID,8,i32[2]
 0x802be0,_SuperCarryPlayerRgb,6,u8[2][3]
 0x00802be8,_TOGGLEHOLDTIME,4,f32
 0x802bec,_TOGGLEREPEATTIME,4,f32
+0x802bf0,_dat_00802bf0,96,u8[96]
+0x802c50,_dat_00802c50,4,const char *
 0x00802c54,_WORLD,4,WORLDINFO *
 0x00802c58,_LWORLD,4,WORLDINFO *
 0x00802c5c,_other_level,4,i32
 0x802c60,_other_level_override,4,i32
+0x802c64,_dat_00802c64,4,u8[4]
 0x00802c68,_level_already_loaded,4,i32
 0x00802c6c,_reset_load,4,i32
+0x802c70,_dat_00802c70,20,u8[20]
+0x802c84,_dat_00802c84,76,u8[76]
+0x802cd0,_dat_00802cd0,4,const char *
+0x802cd4,_dat_00802cd4,4,u8[4]
 0x802cd8,_AddGameMsg_Default,80,ADD_GAME_MESSAGE
+0x802d28,_dat_00802d28,104,u8[104]
+0x802d90,_dat_00802d90,4,const char *
 0x802d94,_HIGHJUMPHEIGHT,4,f32
 0x00802d98,_BigJump_JumpActionFn,4,i32 (__cdecl *)(GAMEOBJECT *)
 0x802d9c,_BigJump_LandActionFn,4,i32 (__cdecl *)(GAMEOBJECT *)
 0x802da0,_SLAMJUMPSPEED,4,f32
 0x802da4,_SLAMGRAVITY,4,f32
+0x802da8,_dat_00802da8,104,u8[104]
+0x802e10,_dat_00802e10,4,const char *
 0x00802e14,_FinishLoop_On,4,i32
 0x802e18,_RenderBackdropTargetBottomB,4,f32
 0x802e1c,_RenderBackdropBottomB,4,f32
 0x802e20,_GameFogDefaultFStop,4,f32
 0x802e24,_ScreenPauseFadeSpeed,4,f32
+0x802e28,_dat_00802e28,8,u8[8]
 0x00802e30,_clear_screen_onstill,4,i32
+0x802e34,_dat_00802e34,108,u8[108]
 0x802ea0,_fade,8,Fade
 0x802ea8,_fadeWipe,8,FadeWipe
 0x802eb0,_fadeStillWipe,8,FadeStillWipe
@@ -38207,50 +38728,99 @@ address,symbol,size,ctype
 0x802f3c,_ScreenStillY,4,i32
 0x802f40,_ScreenStillWidth,4,i32
 0x802f44,_ScreenStillHeight,4,i32
+0x802f48,_dat_00802f48,8,u8[8]
+0x802f50,_dat_00802f50,4,const char *
 0x802f54,_blowup_gizmotype_id,4,i32
 0x00802f58,_MAXBLOWUPRANDSPANG,4,i32
 0x00802f5c,_BlowupOutputNames,12,char *[3]
 0x802f68,_flagremaptab,256,u32[32][2]
 0x803068,_GizmoBlowupHitMultiplier,4,GIZMO_BLOWUP_HIT_MULTIPLIER_STORAGE
+0x80306c,_dat_0080306c,32,u8[32]
+0x80308c,_dat_0080308c,68,u8[68]
 0x8030d0,_GizmoRegistryNewBlowupNamePtr,4,char *
+0x8030d4,_dat_008030d4,12,u8[12]
+0x8030e0,_dat_008030e0,4,const char *
 0x8030e4,_LedgeTerrain_CheckAnims,4,i32
 0x8030e8,_LEDGETERRAINLOOKAHEAD,4,f32
 0x8030ec,_ClimbNormalProbeCount,4,i32
+0x8030f0,_dat_008030f0,96,u8[96]
+0x803150,_dat_00803150,4,const char *
+0x803154,_dat_00803154,64,u8[64]
+0x803194,_dat_00803194,40,u8[40]
+0x8031bc,_dat_008031bc,4,u8[4]
 0x008031c0,_GuideLineRegistryName,4,char *
+0x8031c4,_dat_008031c4,12,u8[12]
+0x8031d0,_dat_008031d0,4,const char *
 0x8031d4,_Tube_OutputName,4,const char *
+0x8031d8,_dat_008031d8,104,u8[104]
 0x803240,_TubeGizmoName,4,const char *
+0x803244,_dat_00803244,12,u8[12]
+0x803250,_dat_00803250,4,const char *
+0x803254,_dat_00803254,48,u8[48]
+0x803284,_dat_00803284,16,u8[16]
+0x803294,_dat_00803294,44,u8[44]
+0x8032c0,_dat_008032c0,4,const char *
 0x008032c4,_CheatSystemPtr,4,CHEATSYSTEM *
 0x8032c8,_CHEAT_POWERUPTIME,4,f32
 0x008032cc,_ONEPLAYERPOWERUPS,4,i32
+0x8032d0,_dat_008032d0,96,u8[96]
+0x803330,_dat_00803330,4,const char *
 0x803334,_ExplosionKnockbackScale,4,f32
+0x803338,_dat_00803338,104,u8[104]
+0x8033a0,_dat_008033a0,4,const char *
 0x8033a4,_gizmopickup_typeid,4,i32
 0x8033a8,_COINMSGTIME,4,f32
 0x8033ac,_COINMAGNETSCALE,4,f32
 0x8033b0,_GizmoPickupSys,4,PICKUP_TYPE_SYSTEM*
+0x8033b8,_dat_008033b8,3,char[3]
+0x8033c4,_dat_008033c4,8,u8[8]
 0x008033cc,_GizmoPickup_OutputName,4,char *
+0x8033d0,_dat_008033d0,96,u8[96]
 0x803430,_GizmoRegistryGizmoPickupsNamePtr,4,char *
+0x803434,_dat_00803434,12,u8[12]
+0x803440,_dat_00803440,4,const char *
 0x803444,_PARTPAGE_GENERAL,4,i32
+0x803448,_dat_00803448,104,u8[104]
 0x8034b0,_PartVectorSpreadDegrees,4,i32
+0x8034b4,_dat_008034b4,12,u8[12]
+0x8034c0,_dat_008034c0,4,const char *
 0x008034c4,_GetSurfaceInfoDefaultMask,4,PC_SURFACE_MASK
 0x008034c8,_TerSurface,384,TERRAIN_SURFACE[32]
+0x803648,_dat_00803648,4,u8[4]
 0x0080364c,_TerLayer,204,TERRAIN_LAYER[17]
+0x803718,_dat_00803718,104,u8[104]
+0x803780,_dat_00803780,4,const char *
 0x00803784,_Area,4,i32
 0x00803788,_AREA_DEFAULTBONUSTIMETRIALTIME,2,u16 [observed low word; full owner unknown]
 0x0080378c,_AREA_DEFAULTCHALLENGETIME,2,u16 [observed low word; full owner unknown]
+0x80378e,_dat_0080378e,98,u8[98]
+0x8037f0,_dat_008037f0,4,const char *
 0x8037f4,_LEGOMENU_TITLES,4,i32
 0x8037f8,_LEGOMENU_NEWGAME,4,i32
 0x8037fc,_LEGOMENU_PAUSEMAIN,4,i32
 0x803800,_LEGOMENU_PAUSESYNC,4,i32
 0x803804,_LEGOMENU_CREDITS,4,i32
+0x803808,_dat_00803808,104,u8[104]
+0x803870,_dat_00803870,4,const char *
 0x803874,_Door_NextSock,4,i32
 0x803878,_Door_ConfigKeywords,160,
 0x803918,_door_gizmotype_id,1,char
+0x803919,_dat_00803919,103,u8[103]
+0x803980,_dat_00803980,4,const char *
 0x803984,_LEGOHINT_PUNCH,4,i32
 0x803988,_LEGOHINT_SHOOTCAMERAS,4,i32
 0x80398c,_PushBlockHintId,4,i32
 0x803990,_LEGOHINT_BUILD,4,i32
 0x803994,_LEGOHINT_GRAPPLE,4,i32
 0x803998,_LEGOHINT_FREEPLAYTOGGLE,4,i32
+0x80399c,_dat_0080399c,100,u8[100]
+0x803a00,_dat_00803a00,4,const char *
+0x803a04,_dat_00803a04,108,u8[108]
+0x803a70,_dat_00803a70,4,const char *
+0x803a74,_dat_00803a74,4,u8[4]
+0x803a80,_dat_00803a80,4,u8[4]
+0x803a84,_dat_00803a84,220,u8[220]
+0x803b60,_dat_00803b60,4,const char *
 0x00803b64,_MAXLDATA,4,i32
 0x00803b68,_levspl_i_start,4,i32
 0x00803b6c,_levspl_i_startcam,4,i32
@@ -38275,6 +38845,8 @@ address,symbol,size,ctype
 0x00803be0,_LevelConfig_AfterLoad_GenericKeywords,424,NUFPCOMJMP[53]
 0x803d88,_KNOBS,4,i32
 0x00803d8c,_newlevelfrommenu_newmenuid,4,i32
+0x803d90,_dat_00803d90,96,u8[96]
+0x803df0,_dat_00803df0,4,const char *
 0x00803df4,_newlevel_resumecutaudio,4,i32
 0x803df8,_CutSceneDrawSettings,8,CUT_DRAW_SETTINGS
 0x803e00,_CutSceneSys,4,CUT_DRAW_SETTINGS *
@@ -38289,19 +38861,38 @@ address,symbol,size,ctype
 0x803e18,_CutScene_ConfigKeywords,352,NUFPCOMJMP[44]
 0x803f78,_CutSceneMusicStartFrame,4,i32
 0x803f7c,_cutscene_locatorfns,40,CUT_LOCATOR_FUNCTION_ENTRY[2]
+0x803fa4,_dat_00803fa4,92,u8[92]
+0x804004,_dat_00804004,12,u8[12]
+0x804010,_dat_00804010,4,const char *
 0x00804014,_BoltShootParameter,4,f32
 0x00804018,_GlobalBoltType_Default,164,BOLTTYPE
 0x008040bc,_BoltSys,4,BOLTSYS *
 0x8040c0,_BoltType_ConfigKeywords,216,NUFPCOMJMP[27]
 0x00804198,_GlobalBoltSystem_Default,32,BOLTSYS
+0x8041b8,_dat_008041b8,104,u8[104]
+0x804220,_dat_00804220,4,const char *
 0x00804224,_vehicle_timebase_dist,16,f32[4]
 0x00804234,_vehicle_timebase_nframes,16,i32[4]
 0x804248,_ConfigChar_Keywords,1664,NUFPCOMJMP[208]
+0x8048c8,_dat_008048c8,104,u8[104]
+0x804930,_dat_00804930,4,const char *
 0x804934,_CharacterBlobShadowsOn,4,i32
+0x804938,_dat_00804938,104,u8[104]
+0x8049a0,_dat_008049a0,4,const char *
+0x8049a4,_dat_008049a4,108,u8[108]
+0x804a10,_dat_00804a10,4,const char *
+0x804a14,_dat_00804a14,108,u8[108]
+0x804a80,_dat_00804a80,4,const char *
 0x804a84,_ShoveMaximumSpeed,4,f32
 0x804a88,_ShoveMaximumPenetration,4,f32
 0x804a8c,_ShoveCollisionExpansion,4,f32
+0x804a90,_dat_00804a90,112,u8[112]
+0x804b00,_dat_00804b00,4,const char *
 0x804b04,_DEACTIVATEDTIME,4,f32
+0x804b08,_dat_00804b08,104,u8[104]
+0x804b70,_dat_00804b70,4,const char *
+0x804b74,_dat_00804b74,108,u8[108]
+0x804be0,_dat_00804be0,4,const char *
 0x804be4,_LEGOACT_IDLE,2,i16
 0x804be8,_LEGOACT_WALK,2,i16
 0x00804bec,_LEGOACT_JUMP,2,i16
@@ -38386,18 +38977,26 @@ address,symbol,size,ctype
 0x804d28,_ZipUpSwingJumpAnimation,2,u16
 0x804d2c,_GameDrawCharacterModelFlag,4,i32
 0x804d30,_HeadMovementThreshold,4,f32
+0x804d34,_dat_00804d34,108,u8[108]
 0x804da0,_CloakMovementRecoverRate,4,f32
 0x804da4,_CloakMovementFallRate,4,f32
 0x804da8,_HairMovementRecoverRate,4,f32
 0x804dac,_HairMovementFallRate,4,f32
 0x804db0,_HairMovementFallAngle,4,f32
+0x804db4,_dat_00804db4,12,u8[12]
+0x804dc0,_dat_00804dc0,4,const char *
 0x804dc4,_PUNCHGAP,4,f32
 0x804dc8,_PUNCHCHARGAP,4,f32
 0x804dcc,_CanPunchGirls,4,i32
+0x804dd0,_dat_00804dd0,96,u8[96]
+0x804e30,_dat_00804e30,4,const char *
 0x804e34,_GIZBUILDITWOBBLEJUMPHEIGHT,4,f32
 0x804e38,_GizBuilditGDeb,12,i16[6]
 0x804e44,_gizbuildit_gizmotype_id,4,i32
+0x804e48,_dat_00804e48,104,u8[104]
 0x804eb0,_GizmoRegistryGizBuildItsNamePtr,4,char *
+0x804eb4,_dat_00804eb4,12,u8[12]
+0x804ec0,_dat_00804ec0,4,const char *
 0x804ec4,_CustomiserUseBigScenes,4,i32
 0x804ec8,_CustomiserSetDataPrivate,108,CUSTOM_CATEGORY_CONFIG[9]
 0x00804fa4,_COLLECTION_DX,4,f32
@@ -38406,6 +39005,9 @@ address,symbol,size,ctype
 0x00804fb0,_COLLECTION_ICONSIZE,4,f32
 0x00804fb4,_COLLECTION_Y_HUB,4,f32
 0x804fb8,_StatusCollectionY,4,f32
+0x804fbc,_dat_00804fbc,100,u8[100]
+0x805020,_dat_00805020,4,const char *
+0x805024,_dat_00805024,12,u8[12]
 0x00805030,_GhostLightMul,4,f32
 0x00805034,_GhostLightTargetMul,4,f32
 0x805038,_PanelLightingColours,36,NUVEC[3]
@@ -38415,6 +39017,7 @@ address,symbol,size,ctype
 0x805090,_Lighting_BlueFlickerGreen,4,f32
 0x805094,_Lighting_BlueFlickerBlue,4,f32
 0x805098,_BURNOUTON,4,i32 native initial 1
+0x80509c,_dat_0080509c,100,u8[100]
 0x805100,_ShadowLightSplitScale,4,genuine native data owner
 0x805104,_ShadowLightWarp,4,genuine native data owner
 0x805108,_ShadowLightUp,12,genuine native data owner
@@ -38423,12 +39026,16 @@ address,symbol,size,ctype
 0x80511c,_ShadowLightFallbackHeight,4,genuine native data owner
 0x805120,_ShadowLightEyeDistance,4,genuine native data owner
 0x805124,_ShadowLightFocusHeight,4,genuine native data owner
+0x805128,_dat_00805128,8,u8[8]
+0x805130,_dat_00805130,4,const char *
 0x805134,_SnakeSegmentSpacing,4,f32
 0x805138,_SnakeHeadHeight,4,f32
 0x80513c,_SnakeYawSeekRate,4,f32
 0x805140,_SnakeSegmentHeight,4,f32
 0x805144,_SnakeDebrisUpwardSpeed,4,f32
 0x805148,_SnakeBodyDefaultScale,4,f32
+0x80514c,_dat_0080514c,100,u8[100]
+0x8051b0,_dat_008051b0,4,const char *
 0x008051b4,_SUPERCARRY_THROWSPEED_XZ,4,f32
 0x008051b8,_SUPERCARRY_THROWSPEED_Y,4,f32
 0x008051bc,_SUPERCARRY_RELEASESPEED_XZ,4,f32
@@ -38440,6 +39047,8 @@ address,symbol,size,ctype
 0x8051d4,_SuperCarry_PutDownDrop,4,i32
 0x8051d8,_SUPERCARRY_JUMPSPEED,4,f32
 0x8051dc,_SuperCarryImpactSpeed,4,f32
+0x8051e0,_dat_008051e0,96,u8[96]
+0x805240,_dat_00805240,4,const char *
 0x805244,_MiniKitDirectionNames,24,
 0x80525c,_KITPOSX,4,f32
 0x805260,_KITPOSY,4,f32
@@ -38449,7 +39058,15 @@ address,symbol,size,ctype
 0x805270,_PANEL_MINIKITY,4,f32
 0x00805274,_PANEL_MINIKITCOUNTSCALE,4,f32
 0x00805278,_PANEL_MINIKITCOUNTY,4,f32
+0x80527c,_dat_0080527c,100,u8[100]
+0x8052e0,_dat_008052e0,4,const char *
+0x8052e4,_dat_008052e4,108,u8[108]
+0x805350,_dat_00805350,4,const char *
+0x805354,_dat_00805354,108,u8[108]
+0x8053c0,_dat_008053c0,4,const char *
 0x8053c4,_PlayerPushSpinnerDegrees,4,i32
+0x8053c8,_dat_008053c8,104,u8[104]
+0x805430,_dat_00805430,4,const char *
 0x805434,_Credits_Duration,4,f32
 0x805438,_CreditType,120,CREDIT_TYPE[5]
 0x00805514,_flowbox_callbacks,36,FLOWBOX_CALLBACKS[3]
@@ -38460,16 +39077,29 @@ address,symbol,size,ctype
 0x00805600,_cfgtab_collapse,24,
 0x00805618,_cfgtab_gizmo,120,
 0x00805690,_cfgtab_condition,24,
+0x8056a8,_dat_008056a8,104,u8[104]
+0x805710,_dat_00805710,4,const char *
 0x00805714,_BUCK_RIDERJUMPCLEARANCE,4,f32
+0x805718,_dat_00805718,56,u8[56]
 0x805864,_RippleEffectNames,8,
 0x805870,_RippleEffectConfigKeywords,64,
+0x8058b0,_dat_008058b0,96,u8[96]
+0x805910,_dat_00805910,4,const char *
+0x805914,_dat_00805914,108,u8[108]
+0x805980,_dat_00805980,4,const char *
 0x805984,_StreakAlphaScale,4,f32
+0x805988,_dat_00805988,104,u8[104]
+0x8059f0,_dat_008059f0,4,const char *
 0x8059f4,_hub_from_superstory,4,i32
 0x8059f8,_hub_from_mission,4,i32
 0x8059fc,_hub_startoutsidebonusdoor_area,4,i32
 0x00805a00,_hub_from_arcade,4,i32
+0x805a04,_dat_00805a04,108,u8[108]
+0x805a70,_dat_00805a70,4,const char *
 0x805a74,_PushBlockGapEpsilon,4,f32
+0x805a80,_dat_00805a80,8,u8[8]
 0x805a88,_outputName,13,
+0x805a95,_dat_00805a95,107,u8[107]
 0x805b00,_PushBlockFacingTolerance,2,u16
 0x805b04,_PushRumbleWindow,4,f32
 0x805b08,_PushRumblePeriod,4,f32
@@ -38482,58 +39112,113 @@ address,symbol,size,ctype
 0x805b24,_PushBlocksName,4,char *
 0x805b28,_PushInitGroundOffset,4,f32
 0x805b2c,_PushInitCornerInset,4,f32
+0x805b30,_dat_00805b30,4,const char *
 0x805b34,_DEBPAGE_GENERAL,4,i32
 0x805b38,_DEBPAGE_CHARACTER,4,i32
 0x805b3c,_DEBPAGE_AREA,4,i32
 0x805b40,_LegoGameDebrisSplash,4,i32
+0x805b44,_dat_00805b44,108,u8[108]
+0x805bb0,_dat_00805bb0,4,const char *
+0x805bb4,_dat_00805bb4,52,u8[52]
+0x805be8,_dat_00805be8,56,u8[56]
+0x805c20,_dat_00805c20,4,const char *
+0x805c24,_dat_00805c24,108,u8[108]
+0x805c90,_dat_00805c90,4,const char *
 0x00805c94,_TrooperStepFrames,16,i32[4]
 0x00805ca4,_trooperspeedtab,16,f32[4]
 0x805cb4,_TrooperGameDebris,16,i32[4]
+0x805cc4,_dat_00805cc4,108,u8[108]
 0x805d30,_MiniTrooperTurnRate,4,f32
 0x805d34,_MiniTrooperHopHeight,4,f32
 0x805d38,_MiniTrooperGroundRefreshMask,4,i32
+0x805d3c,_dat_00805d3c,4,u8[4]
+0x805d40,_dat_00805d40,4,const char *
 0x805d44,_gizaimessage_gizmotype_id,4,i32
 0x00805d48,_gizaimessage_prefix,5,char[5]
+0x805d4d,_dat_00805d4d,99,u8[99]
+0x805db0,_dat_00805db0,4,const char *
+0x805db4,_dat_00805db4,108,u8[108]
+0x805e20,_dat_00805e20,4,const char *
 0x805e24,_turret_gizmotype_id,4,i32
 0x00805e28,_GizTurretAnimDataVersion,4,i32
 0x805e2c,_gizturret_test_ang,4,i32
 0x805e30,_gizturret_rapid_fire_rate,4,f32
+0x805e34,_dat_00805e34,108,u8[108]
 0x805ea0,_gizturret_aim_tolerance,2,u16
 0x805ea4,_GizmoRegistryGizTurretsNamePtr,4,char *
+0x805ea8,_dat_00805ea8,8,u8[8]
+0x805eb0,_dat_00805eb0,4,const char *
 0x00805eb4,_gizspecial_prefix,8,
 0x00805ebc,_gizspecial_gizmotype_id,4,i32
+0x805ec0,_dat_00805ec0,96,u8[96]
+0x805f20,_dat_00805f20,4,const char *
+0x805f24,_dat_00805f24,108,u8[108]
+0x805f90,_dat_00805f90,4,const char *
 0x805f94,_PortalRegistrationPrefix,4,const char *
+0x805f98,_dat_00805f98,104,u8[104]
 0x806000,_portal_output_name,64,
+0x806040,_dat_00806040,4,const char *
+0x806044,_dat_00806044,4,u8[4]
+0x806048,_dat_00806048,40,u8[40]
 0x8060b0,_ShadowGizmoName,4,const char *
 0x8060b4,_ShadowOutputName,4,const char *
+0x8060b8,_dat_008060b8,8,u8[8]
+0x8060c0,_dat_008060c0,4,const char *
 0x8060c4,_plug_gizmotype_id,4,i32
 0x8060c8,_PlugOutputName,4,const char *
+0x8060cc,_dat_008060cc,100,u8[100]
 0x806130,_PlugGizmoName,4,const char *
+0x806134,_dat_00806134,12,u8[12]
+0x806140,_dat_00806140,4,const char *
 0x806144,_gizrandom_gizmotype_id,4,i32
+0x806148,_dat_00806148,104,u8[104]
+0x8061b0,_dat_008061b0,4,const char *
+0x8061b4,_dat_008061b4,4,u8[4]
 0x8061b8,_giztimer_gizmotype_id,4,i32
+0x8061bc,_dat_008061bc,100,u8[100]
+0x806220,_dat_00806220,4,const char *
+0x806224,_dat_00806224,108,u8[108]
+0x806290,_dat_00806290,4,const char *
 0x806294,_FRAMES_TO_WAIT,4,i32
+0x806298,_dat_00806298,104,u8[104]
+0x806300,_dat_00806300,4,const char *
+0x806304,_dat_00806304,108,u8[108]
 0x00806370,??_R0?AVThingManager@@@8,27,
 0x0080638c,??_R0?AVGameThingManager@@@8,31,
+0x8063ab,_dat_008063ab,5,u8[5]
+0x8063b0,_dat_008063b0,4,const char *
+0x8063b4,_dat_008063b4,108,u8[108]
+0x806420,_dat_00806420,4,const char *
 0x806424,_EDSPLINE_FILECHECK,4,const char *
+0x806428,_dat_00806428,104,u8[104]
+0x806490,_dat_00806490,4,const char *
+0x806494,_dat_00806494,108,u8[108]
+0x806500,_dat_00806500,4,const char *
+0x806504,_dat_00806504,108,u8[108]
 0x806570,_NuPortalBoundsOne,12,const NUVEC
 0x80657c,_NuPortalBoundsMinusOne,12,const NUVEC
 0x806588,_LightingUnitDirection,12,NUVEC
 0x806594,_RtlUnitDirectionYPc,12,NUVEC
 0x8065a0,_RtlUnitDirectionZPc,12,NUVEC
+0x8065ac,_dat_008065ac,12,u8[12]
 0x008065b8,_fetol,4,f32
 0x008065bc,_NuWindQS,4,u32
 0x008065c0,_ANI3_EVAL_IDENTITY_MATRIX,64,const NUMTX
+0x806600,_dat_00806600,48,u8[48]
 0x806630,_PostShadowWhite,16,NUVEC4 initial four ones
+0x806640,_dat_00806640,64,u8[64]
 0x00806680,_NuMtxSetIdentityTemplate,64,NUMTX
 0x008066c0,_global_rand,4,NURAND
 0x8066c4,_NuPowFirstTime,4,i32
 0x008066c8,_ang,1026,u16[513]
 0x806acc,_RenderPostLogFirst,4,i32
 0x806ad0,_NuExp10FirstTime,4,i32
+0x806ad4,_dat_00806ad4,156,u8[156]
 0x806b70,_NuSpeedBlurDepthScale,4,f32
 0x00806b74,_motionFactorPan,4,private f32
 0x00806b78,_motionFactorPanClamp,4,private f32
 0x00806b7c,_motionFactorPull,4,private f32
+0x806b80,_dat_00806b80,4,u8[4]
 0x806b84,_dat_00806b84,4,i32
 0x806b88,_dat_00806b88,4,i32
 0x806b8c,_dat_00806b8c,4,i32
@@ -38559,6 +39244,7 @@ address,symbol,size,ctype
 0x80b6d4,_nutexanm_critical_section,4,i32
 0x80b6d8,_global_windscale,4,f32
 0x80b6dc,_global_windspeed,4,f32
+0x80b6e0,_dat_0080b6e0,4,u8[4]
 0x80b6e4,_dat_0080b6e4,4,i32
 0x80b6e8,_NuLightSpeedBlurEnabled,4,writable i32 native initial1
 0x80b6ec,_dump_state,4,i32
@@ -38579,7 +39265,9 @@ address,symbol,size,ctype
 0x0080b988,_clip_planes,64,NUMTX
 0x0080b9c8,_NuCameraProjectionFarClipBias,4,f32
 0x80b9cc,_NuCameraOrthoScale,4,
+0x80b9d0,_dat_0080b9d0,20,u8[20]
 0x80b9e4,_VisibilityCurrentViewBox,4,i32
+0x80b9e8,_dat_0080b9e8,4,u8[4]
 0x0080b9ec,_NuHtmlUnknownText,8,char[8]
 0x0080b9f4,_NuTimeBarPeakResetInterval,4,i32
 0x0080b9f8,_NuTimeBar_EngineColours,28,const u32[7]
@@ -38587,6 +39275,7 @@ address,symbol,size,ctype
 0x0080ba18,_NuTimeBar_DefaultColours,64,const u32[16]
 0x80ba58,_PCPortalsEnabled,4,i32
 0x80ba5c,_NuPortalDebugDraw,4,i32
+0x80ba60,_dat_0080ba60,4,u8[4]
 0x0080ba64,_nudlist_frame_active,4,i32
 0x80ba68,_NuVpIdentityMatrix,64,
 0x80baa8,_PCMaterialBlockItemCount,4,i32
@@ -38597,11 +39286,16 @@ address,symbol,size,ctype
 0x80babc,_PCShadowSubmissionEnabled,4,i32
 0x80bac0,_mtl_animation_mask,4,i32
 0x80bac4,_FrameMaterialAnimationSpeed,4,f32
+0x80bac8,_dat_0080bac8,56,u8[56]
+0x80bb00,_dat_0080bb00,8,u8[8]
+0x80bb08,_dat_0080bb08,40,u8[40]
 0x80bb30,_PostLocalPortOutFramebuffer,8,PC_POST_DATA_PORT
 0x80bb38,_PostProxyBuffers,60,PC_POST_BUFFER_PROXY[5]
 0x80bb74,_PostLocalPortMainNormalBuffer,8,PC_POST_DATA_PORT
 0x80bb7c,_PostLocalPortMainDepthBuffer,8,PC_POST_DATA_PORT
+0x80bb84,_dat_0080bb84,24,u8[24]
 0x80bb9c,_PostLocalPortMotionVelocityBuffer,8,PC_POST_DATA_PORT
+0x80bba4,_dat_0080bba4,12,u8[12]
 0x80bbb0,_PostPortOutFramebuffer,8,PC_POST_DATA_PORT
 0x80bbb8,_PostPortColorBuffer,8,PC_POST_DATA_PORT
 0x80bbc0,_PostPortNormalBuffer,8,PC_POST_DATA_PORT
@@ -38609,6 +39303,8 @@ address,symbol,size,ctype
 0x80bbd0,_PostPortDepthRTBuffer,8,PC_POST_DATA_PORT
 0x80bbd8,_PostPortDepthBuffer,8,PC_POST_DATA_PORT
 0x0080bbe0,_g_OcclusionManager,368,OcclusionManager; same canonical C-visible OCCLUSIONMANAGER layout
+0x80bd50,_dat_0080bd50,176,u8[176]
+0x80be00,_dat_0080be00,116,u8[116]
 0x80be74,??_R0?AVNuPostFilterGen@@@8,30,native exactVT binding; unimplemented extent unclaimed
 0x80be94,??_R0?AVNuPostFilter@@@8,27,native exactVT binding; unimplemented extent unclaimed
 0x80beb0,?scaleBias@?N@??preprocessBlurTextures@NuMainFilterGen@@QAEXPAUGRAPHICS_RENDER_TEXTURE@@0@Z@4PAMA,16,f32[4]
@@ -38644,6 +39340,7 @@ address,symbol,size,ctype
 0x80e178,_RendererStencilFunc,4,u32
 0x80e17c,_RendererStencilPass,4,u32
 0x80e180,_RendererStencilRef,4,u32
+0x80e184,_dat_0080e184,4,const char *
 0x80e188,_PCGraphicsPostEffectWidth,4,u32
 0x80e18c,_PCGraphicsPostEffectHeight,4,u32
 0x80e190,_RndrStateTransformScale,4,f32
@@ -38655,10 +39352,13 @@ address,symbol,size,ctype
 0x0080e1a8,_rndr_blend_shape_deformer_wt_cnt,4,
 0x0080e1ac,_rndr_blend_shape_deformer_wt_ptrs_cnt,4,
 0x0080e1b0,_DwaEnabled,4,i32
+0x80e1b4,_dat_0080e1b4,48,u8[48]
 0x0080e1e4,_DwaStreamCapacity,4,i32
+0x80e1e8,_dat_0080e1e8,44,u8[44]
 0x0080e214,_NuRndrFxHeight,4,f32
 0x0080e218,_NuRndrFxPreviousHeight,4,f32
 0x80e21c,_dat_0080e21c,4,i32
+0x80e220,_dat_0080e220,8,u8[8]
 0x80e228,_RenderPostViewportPrefix,48,RENDER_POST_VIEWPORT_PREFIX
 0x80e258,_PCSpecialProjectionAdjust,16,PC_SPECIAL_PROJECTION_ADJUST
 0x80e268,_NuDebrisIdealDynamicVBSize,4,u32
@@ -38677,15 +39377,18 @@ address,symbol,size,ctype
 0x80e6a0,_NuCameraScissorHeight,4,i32
 0x80e6a4,_dat_0080e6a4,4,i32
 0x80e6a8,_NuRndrFogDensity,4,f32
+0x80e6ac,_dat_0080e6ac,8,u8[8]
 0x80e6b4,_NuLgtStateCapacity,4,i32
 0x80e6b8,_NuLgtStateActiveCount,4,i32
 0x80e6bc,_NuLgtStateFreeHead,4,i32
+0x80e6c0,_dat_0080e6c0,8,u8[8]
 0x80e6c8,_NuLgtSeed,4,i32
 0x80e6cc,_SceneUploadBufferSizePC,4,i32
 0x80e6d0,_PCDisplayItemHandlerPrefix,196,PC_DISPLAY_ITEM_HANDLER[49]
 0x80e794,_CurrentItemTable,4,PC_DISPLAY_ITEM_HANDLER *
 0x80e798,_PCDisplayShadowItemHandlers,196,49 actual shadow dispatch entries
 0x0080e85c,_PCClipExtentsEnabled,4,i32
+0x80e860,_dat_0080e860,4,u8[4]
 0x80e864,_NuCameraStackTop,4,NU_CAMERA_STACK_ENTRY *
 0x0080e870,_ClipOutcodeMask32,16,const u32[4]
 0x0080e880,_ClipOutcodeMask16,16,const u32[4]
@@ -38694,7 +39397,16 @@ address,symbol,size,ctype
 0x0080e8b0,_ClipOutcodeMask8,16,const u32[4]
 0x0080e8c0,_ClipOutcodeMask4,16,const u32[4]
 0x0080e8d0,_ClipOutcodeMinusOne,16,const f32[4]
+0x80e8e0,_dat_0080e8e0,16,u8[16]
 0x0080e8f0,_ClipFarLimits,16,f32[4]
+0x80e900,_dat_0080e900,8,u8[8]
+0x80e908,_dat_0080e908,4,u8[4]
+0x80e90c,_dat_0080e90c,4,u8[4]
+0x80e910,_dat_0080e910,4,u8[4]
+0x80e914,_dat_0080e914,4,u8[4]
+0x80e918,_dat_0080e918,16,u8[16]
+0x80e928,_dat_0080e928,8,u8[8]
+0x80e930,_dat_0080e930,80,u8[80]
 0x80e980,_NuUnresolvedTextureIDPC,4,i32
 0x0080e984,??_R0?AVbad_alloc@std@@@8,28,
 0x0080e9a0,??_R0?AVexception@std@@@8,28,
@@ -38710,16 +39422,38 @@ address,symbol,size,ctype
 0x80ea1f,_PostBloomAttachPending,1,u8 native initial 1
 0x0080ea20,??_R0?AVlogic_error@std@@@8,30,
 0x0080ea40,??_R0?AVlength_error@std@@@8,31,
+0x80ea5f,_dat_0080ea5f,1,u8[1]
+0x80ea60,_dat_0080ea60,4,const char *
+0x80ea64,_dat_0080ea64,108,u8[108]
 0x0080ead0,??_R0?AVNetSmallStats@@@8,28,
 0x0080eaec,??_R0?AVNetStats@@@8,23,
+0x80eb03,_dat_0080eb03,13,u8[13]
+0x80eb10,_dat_0080eb10,4,const char *
+0x80eb14,_dat_0080eb14,108,u8[108]
 0x0080eb80,??_R0?AVNetTransporterInterface@@@8,38,
 0x0080eba8,??_R0?AVNetTransporter@@@8,29,
 0x0080ebc8,??_R0?AVTTNetwork@@@8,24,
 0x0080ebe0,??_R0?AVBaseThing@@@8,24,
+0x80ebf8,_dat_0080ebf8,8,u8[8]
+0x80ec00,_dat_0080ec00,4,const char *
+0x80ec04,_dat_0080ec04,108,u8[108]
+0x80ec70,_dat_0080ec70,4,const char *
+0x80ec74,_dat_0080ec74,108,u8[108]
+0x80ece0,_dat_0080ece0,4,const char *
+0x80ece4,_dat_0080ece4,108,u8[108]
 0x0080ed50,??_R0?AVV2SessionManager@@@8,31,
+0x80ed6f,_dat_0080ed6f,1,u8[1]
+0x80ed70,_dat_0080ed70,4,const char *
+0x80ed74,_dat_0080ed74,4,u8[4]
 0x0080ed78,_crctab,1024,u32[256]
+0x80f178,_dat_0080f178,104,u8[104]
+0x80f1e0,_dat_0080f1e0,4,const char *
+0x80f1e4,_dat_0080f1e4,108,u8[108]
 0x0080f250,??_R0?AVPackStats@NuNetEmu@@@8,33,
+0x80f271,_dat_0080f271,15,u8[15]
+0x80f280,_dat_0080f280,4,const char *
 0x80f284,?smNextId@NetReplicator@@2HA,4,i32
+0x80f288,_dat_0080f288,104,u8[104]
 0x0080f2f0,??_R0?AVEdStream@@@8,23,
 0x0080f308,??_R0?AVEdInputStream@@@8,28,
 0x0080f324,??_R0?AVEdOutputStream@@@8,29,
@@ -38729,7 +39463,12 @@ address,symbol,size,ctype
 0x0080f3a4,??_R0?AVNetworkObjectManager@@@8,35,
 0x0080f3c8,??_R0?AVNetReplicator@@@8,28,
 0x0080f3e4,??_R0?AV?$CSListLink@VNetReplicator@@@@@8,44,
+0x80f410,_dat_0080f410,4,const char *
+0x80f414,_dat_0080f414,108,u8[108]
 0x0080f480,??_R0?AVNetFtpManager@@@8,28,
+0x80f49c,_dat_0080f49c,4,u8[4]
+0x80f4a0,_dat_0080f4a0,4,const char *
+0x80f4a4,_dat_0080f4a4,108,u8[108]
 0x80f510,_edmain_menu_scale,4,f32
 0x80f514,_ed_attr,16,eduiiattr_s
 0x80f524,_ed_main_menu_x,4,i32
@@ -38760,6 +39499,7 @@ address,symbol,size,ctype
 0x0080f5a0,_NuKeyChar,520,NUKEYCHAR[65]
 0x80f7a8,_EduiPropLabelWidth,4,f32
 0x0080f7ac,_bShowCursor,4,i32
+0x80f7b0,_dat_0080f7b0,56,u8[56]
 0x80f7e8,_edui_cursor_colour,4,u32
 0x80f7ec,_gp_cam,4,edcam_s *
 0x80f7f0,_edcam_default,148,edcam_s
@@ -38779,6 +39519,7 @@ address,symbol,size,ctype
 0x0080fafc,_EduiColourClipboardRed,4,"f32; minimum4Bworkingview Nativeextentunknown"
 0x0080fb00,_EduiColourClipboardGreen,4,"f32; minimum4Bworkingview Nativeextentunknown"
 0x0080fb04,_EduiColourClipboardBlue,4,"f32; minimum4Bworkingview Nativeextentunknown"
+0x80fb08,_dat_0080fb08,104,u8[104]
 0x80fb70,_EduiGraphDebugIterations,4,i32
 0x80fb74,_EduiGraphDebugBoundIterations,4,i32
 0x80fb78,_EduiSliderAcceleration,4,f32
@@ -38790,10 +39531,17 @@ address,symbol,size,ctype
 0x0080fb94,_MakeLayerList,4,
 0x0080fb98,_RedirectAnimDir,64,char[64]
 0x80fbf0,_dat_0080fbf0,4,i32
+0x80fbf4,_dat_0080fbf4,108,u8[108]
 0x80fc60,_FmvCopyFlags,4,i32
 0x80fc64,_FmvVolume,4,f32
+0x80fc68,_dat_0080fc68,104,u8[104]
 0x80fcd0,_FmvFrequency,8,LARGE_INTEGER
+0x80fcd8,_dat_0080fcd8,8,u8[8]
+0x80fce0,_dat_0080fce0,4,const char *
 0x80fce4,_EdAttr,16,u32[4]
+0x80fcf4,_dat_0080fcf4,8,u8[8]
+0x80fcfc,_dat_0080fcfc,4,const char *
+0x80fd04,_dat_0080fd04,4,u8[4]
 0x80fd94,_rtl_helper_grab_distance,4,f32
 0x80fd98,_rtl_helper_type_items,72,EdEnumControl::Item[9]
 0x80fde0,_rtl_helper_radius,4,f32
@@ -38826,6 +39574,7 @@ address,symbol,size,ctype
 0x80ff40,_numsegs,4,i32
 0x0080ff44,_help_line,4,i32
 0x80ff48,_edrtldesc,56,ed_module_s
+0x80ff80,_dat_0080ff80,96,u8[96]
 0x80ffe0,?theRTLHelper@@3VRTLHelper@@A,12,RTLHelper
 0x80ffec,?theFogHelper@@3VFogHelper@@A,8,FogHelper
 0x0080fff4,??_R0?AVEdClassInterface@@@8,31,
@@ -38849,10 +39598,12 @@ address,symbol,size,ctype
 0x810194,_edpart_create_type,4,i32
 0x810198,_edpart_copy_size,4,f32
 0x81019c,_edpart_scale_factor,4,f32
+0x8101a0,_dat_008101a0,4,u8[4]
 0x8101a4,_edpart_which_scene,4,i32
 0x8101a8,_edpart_filter_string,16,char[16]
 0x8101b8,_edpart_load_particle_page,4,i32
 0x8101bc,_edpart_superscale,4,i32
+0x8101c0,_dat_008101c0,4,u8[4]
 0x8101c4,_PartNullInstanceName,14,char[14]
 0x0081020c,_MAXPARTS,4,i32
 0x00810210,_Default_ADDPART,200,ADDPART
@@ -38862,6 +39613,9 @@ address,symbol,size,ctype
 0x008102e4,_PARTSCALEUPTIME,4,f32
 0x008102e8,_partseed,4,u32
 0x8102ec,_PartRaycastsEnabledPrivate,4,i32
+0x8102f0,_dat_008102f0,96,u8[96]
+0x810350,_dat_00810350,2,char[2]
+0x810354,_dat_00810354,2,char[2]
 0x00810358,_MusicVolume,4,f32
 0x81035c,_CutVolume,4,f32
 0x810360,_SfxMusicExtension,4,const char *
@@ -38877,6 +39631,7 @@ address,symbol,size,ctype
 0x008108e4,_debris_time_increment,4,f32
 0x8108e8,_debrischunks,4,i32
 0x8108ec,_debrischunksglass,4,i32
+0x8108f0,_dat_008108f0,8,u8[8]
 0x8108f8,_EDPP_SCALE_TYPES,4,i32
 0x8108fc,_EDPP_MAX_DMADEBTYPES,4,i32
 0x00810900,_debrisseed,4,u32
@@ -38898,6 +39653,7 @@ address,symbol,size,ctype
 0x8109d8,_edblack,16,u32[4]
 0x8109e8,_edgrey,16,u32[4]
 0x8109f8,_eddarkred,16,u32[4]
+0x810a08,_dat_00810a08,16,u8[16]
 0x810a18,_edqseed,4,i32
 0x810a1c,_edbitsSfxVol,4,i32
 0x810a20,_edbits_cubemap_fov,4,f32
@@ -38930,6 +39686,7 @@ address,symbol,size,ctype
 0x00810b34,_TerrPlatScanDist,4,f32
 0x00810b38,_SkinFlipTab,32,i32[8]
 0x810b58,_errstr,28,const char *[7]
+0x810b74,_dat_00810b74,108,u8[108]
 0x810be0,_DebrisDmaCleanupIndex,4,i32
 0x810bf0,_PCMusicDuckOverride,4,f32
 0x810bf4,_NuMusicVoiceStatusText,32,const char *[8]
@@ -38940,22 +39697,26 @@ address,symbol,size,ctype
 0x810d94,_PCSampleFilenameExtension,4,char *
 0x00810d98,_nusound_fade_end,4,f32
 0x00810d9c,_nusound_fade_start,4,f32
+0x810da0,_dat_00810da0,8,u8[8]
 0x810da8,_PCStereoChannel0B,4,i32
 0x810dac,_PCStereoChannel1A,4,i32
 0x810db0,_PCStereoChannel1B,4,i32
+0x810db4,_dat_00810db4,8,u8[8]
 0x00810dbc,_NuSound3VolumeOffset,4,i32
 0x00810dc0,_SoundVoiceVolumeOffset,4,i32
+0x810dc4,_dat_00810dc4,4,u8[4]
 0x00810dc8,_NuSound3LoopHoldTime,4,i32
+0x810dcc,_dat_00810dcc,4,u8[4]
 0x810dd0,_PCSampleLoadEnabled,4,i32
 0x00810dd4,_PCSoundVolumeMultiplier,4,i32
 0x810ee0,??_R0?AVWavReader@@@8,24,MSVC RTTI type descriptor for WavReader
 0x00811000,??_R0?AVOggReader@@@8,24,
-0x811018,_OV_CALLBACKS_DEFAULT,,
-0x811028,_OV_CALLBACKS_NOCLOSE,,
-0x811038,_OV_CALLBACKS_STREAMONLY,,
-0x811048,_OV_CALLBACKS_STREAMONLY_NOCLOSE,,
+0x811018,_OV_CALLBACKS_DEFAULT,16,
+0x811028,_OV_CALLBACKS_NOCLOSE,16,
+0x811038,_OV_CALLBACKS_STREAMONLY,16,
+0x811048,_OV_CALLBACKS_STREAMONLY_NOCLOSE,16,
 0x811058,_analysis_noisy,4,
-0x811060,_ATH,,
+0x811060,_ATH,352,
 0x8111c0,_tonemasks,22848,
 0x816b00,_stereo_threshholds,72,
 0x816b48,_stereo_threshholds_limited,72,
@@ -38988,11 +39749,12 @@ address,symbol,size,ctype
 0x81f070,_FLOOR1_fromdB_LOOKUP,1024,
 0x81f470,_floor1_exportbundle,28,
 0x81f48c,_floor0_exportbundle,28,
-0x81f4a8,_COS_LOOKUP,,
-0x81f6b0,_INVSQ_LOOKUP,,
-0x81f738,_INVSQ2EXP_LOOKUP,,
-0x81f840,_FROMdB_LOOKUP,,
-0x81f8d0,_FROMdB2_LOOKUP,,
+0x81f4a8,_COS_LOOKUP,516,
+0x81f6b0,_INVSQ_LOOKUP,132,
+0x81f738,_INVSQ2EXP_LOOKUP,260,
+0x81f840,_FROMdB_LOOKUP,140,
+0x81f8d0,_FROMdB2_LOOKUP,128,
+0x81f950,_dat_0081f950,4,const char *
 0x81f954,?YesNoItems@EdEnumControl@@2PAUItem@1@A,24,EdEnumControl::Item[3]
 0x81f99c,_EdLevelFntScale,4,i32
 0x81f9a0,_EdLevelAttr,16,struct eduiiattr_s
@@ -39008,6 +39770,7 @@ address,symbol,size,ctype
 0x81f9fc,?BezierLineMaxDepth@@3HA,4,i32
 0x81fa00,?SplineMinStep@@3MA,4,f32
 0x81fa04,?KnotHelperRadius@@3MA,4,f32
+0x81fa08,_dat_0081fa08,104,u8[104]
 0x81fa70,?theClassEditor@@3VClassEditor@@A,112,ClassEditor
 0x81fae0,?theCursorTool@@3VCursorTool@@A,12,CursorTool
 0x81faf0,?theDefaultManipulator@@3VEdManipulator@@A,128,EdManipulator
@@ -39071,20 +39834,36 @@ address,symbol,size,ctype
 0x8203d8,_rotation_axis,4,i32
 0x008203dc,??_R0?AVPropertyTool@@@8,27,
 0x008203f8,??_R0?AVSplineTool@@@8,25,
+0x820411,_dat_00820411,111,u8[111]
 0x820480,?TextInputLabelsEnglish@@3UTEXT_INPUT_LABELS@@A,192,TEXT_INPUT_LABELS
 0x820560,?TextInputLabelsJapanese@@3UTEXT_INPUT_LABELS@@A,192,TEXT_INPUT_LABELS
+0x820620,_dat_00820620,4,u8[4]
+0x82063c,_dat_0082063c,4,u8[4]
 0x820640,?TextInputLabelsDutch@@3UTEXT_INPUT_LABELS@@A,192,TEXT_INPUT_LABELS
 0x820720,?TextInputLabelsNorwegian@@3UTEXT_INPUT_LABELS@@A,192,TEXT_INPUT_LABELS
+0x8207e0,_dat_008207e0,4,u8[4]
 0x820800,?TextInputLabelsSwedish@@3UTEXT_INPUT_LABELS@@A,192,TEXT_INPUT_LABELS
+0x8208c0,_dat_008208c0,4,u8[4]
+0x8208c4,_dat_008208c4,4,u8[4]
 0x8208e0,?TextInputLabelsFinnish@@3UTEXT_INPUT_LABELS@@A,192,TEXT_INPUT_LABELS
+0x8209a8,_dat_008209a8,4,u8[4]
+0x8209ac,_dat_008209ac,4,u8[4]
+0x8209b0,_dat_008209b0,4,u8[4]
 0x8209c0,?TextInputLabelsPortuguese@@3UTEXT_INPUT_LABELS@@A,192,TEXT_INPUT_LABELS
+0x820a8c,_dat_00820a8c,4,u8[4]
 0x820aa0,?TextInputLabelsFrench@@3UTEXT_INPUT_LABELS@@A,192,TEXT_INPUT_LABELS
 0x820b80,?TextInputLabelsItalian@@3UTEXT_INPUT_LABELS@@A,192,TEXT_INPUT_LABELS
 0x820c60,?TextInputLabelsGerman@@3UTEXT_INPUT_LABELS@@A,192,TEXT_INPUT_LABELS
 0x820d40,?TextInputLabelsSpanish@@3UTEXT_INPUT_LABELS@@A,192,TEXT_INPUT_LABELS
 0x820e20,?TextInputLabelsDanish@@3UTEXT_INPUT_LABELS@@A,192,TEXT_INPUT_LABELS
+0x820ef4,_dat_00820ef4,4,u8[4]
 0x820f00,?TextInputLabelsPolish@@3UTEXT_INPUT_LABELS@@A,192,TEXT_INPUT_LABELS
+0x820fd8,_dat_00820fd8,4,u8[4]
 0x820fe0,?TextInputLabelsRussian@@3UTEXT_INPUT_LABELS@@A,192,TEXT_INPUT_LABELS
+0x8210a0,_dat_008210a0,4,u8[4]
+0x8210a4,_dat_008210a4,4,u8[4]
+0x8210a8,_dat_008210a8,20,u8[20]
+0x8210bc,_dat_008210bc,4,u8[4]
 0x8210c0,?TextInputLabelsCzech@@3UTEXT_INPUT_LABELS@@A,192,TEXT_INPUT_LABELS
 0x8211a0,_TextInputKeyNameTable,952,char *[238]
 0x821558,?TextInputKeyNamesDefault@@3PAPADA,952,char *[238]
@@ -39108,13 +39887,27 @@ address,symbol,size,ctype
 0x824fa0,_TextInputKeyboardOverride,24,u8[24]
 0x824fb8,_dat_00824fb8,4,i32
 0x824fc0,?PcStaticInputConfigs@@3PAUPC_INPUT_CONFIG@@A,3744,PC_INPUT_CONFIG[24]
+0x825e60,_dat_00825e60,96,u8[96]
 0x825ec0,?PcInputBindingKindNames@@3PAPBDA,56,
 0x825ef8,_PcInputPovBits,8,const u8[8]
 0x825f00,_TextInputAxisLabelIndex,16,i8[16]
 0x825f10,_TextInputButtonLabelIndex,11,i8[11]
 0x825f20,_PCOptionsCommands,224,NUFPCOMJMP[28]
 0x826000,_PCOptionsFileVersion,4,i32
+0x826004,_dat_00826004,108,u8[108]
 0x826070,_PcWindowOptions,1120,PC_WINDOW_OPTIONS
+0x8264d0,_dat_008264d0,2,char[2]
+0x8264d4,_dat_008264d4,2,char[2]
+0x8264d8,_dat_008264d8,2,char[2]
+0x8264dc,_dat_008264dc,2,char[2]
+0x8264e0,_dat_008264e0,2,char[2]
+0x8264e4,_dat_008264e4,16,u8[16]
+0x8264f4,_dat_008264f4,2,char[2]
+0x8264f8,_dat_008264f8,8,u8[8]
+0x826500,_dat_00826500,2,char[2]
+0x826504,_dat_00826504,8,u8[8]
+0x82650c,_dat_0082650c,2,char[2]
+0x826510,_dat_00826510,112,u8[112]
 0x826580,_NuHwSoundDfsName,4,const char *
 0x826584,_NuHwDfsName,4,const char *
 0x00826590,_PcCursorImage,4224,u8[0x1080]
@@ -39123,6 +39916,7 @@ address,symbol,size,ctype
 0x827618,?PcCompanyName@@3PBDB,4,const char *
 0x82761c,_PcProductName,4,const char *
 0x827620,?PcUsePersonalFolder@@3HA,4,i32
+0x827624,_dat_00827624,12,u8[12]
 0x827630,_PcClientWidth,4,u32
 0x827634,_PcClientHeight,4,u32
 0x00827638,_PcCursorTextureId,4,i32
@@ -39130,7 +39924,10 @@ address,symbol,size,ctype
 0x827644,_PcToggleKeys,8,TOGGLEKEYS
 0x82764c,_PcFilterKeys,24,FILTERKEYS
 0x827664,_PcArgc,4,i32
+0x827668,_dat_00827668,200,u8[200]
 0x00827730,_ps2_scratch_free,4,
+0x827734,_dat_00827734,180,u8[180]
+0x8277e8,_dat_008277e8,8,u8[8]
 0x8277f0,_dat_008277f0,16,u32[4]
 0x827800,_MenuSettingsStringsUS,320,MENU_SETTINGS_STRING_ENTRY[40]
 0x827940,_MenuSettingsStringsEnglish,320,MENU_SETTINGS_STRING_ENTRY[40]
@@ -39139,11 +39936,13 @@ address,symbol,size,ctype
 0x827d00,_MenuSettingsStringsItalian,320,MENU_SETTINGS_STRING_ENTRY[40]
 0x827e40,_MenuSettingsStringsSpanish,320,MENU_SETTINGS_STRING_ENTRY[40]
 0x827f80,_MenuSettingsStringsDanish,320,MENU_SETTINGS_STRING_ENTRY[40]
+0x8280c0,_dat_008280c0,288,u8[288]
 0x8281e0,_PCGraphicsPositionUvDeclaration,24,PC_VERTEX_ELEMENT[3]
 0x8281f8,_PCGraphicsScreenUvDeclaration,24,PC_VERTEX_ELEMENT[3]
 0x828210,_PCGraphicsScreenColourUvDeclaration,32,PC_VERTEX_ELEMENT[4]
 0x00828230,_PCGraphicsMultisampleTypes,20,u32[5]
 0x8282b4,_PCDeviceStateCacheEnabled,1,u8
+0x8282b5,_dat_008282b5,219,u8[219]
 0x828390,_CpuVendorAmd,16,const CPU_VENDOR_WORDS
 0x8283a0,_CpuVendorCyrix,16,const CPU_VENDOR_WORDS
 0x8283b0,_CpuVendorName,16,CPU_VENDOR_WORDS
@@ -39152,8 +39951,11 @@ address,symbol,size,ctype
 0x8283e0,_PCGraphicsQueriedGpu,8,PC_GRAPHICS_QUERIED_GPU
 0x8283e8,_PCGraphicsGpuRecords,4288,PC_GRAPHICS_GPU_RECORD[268]
 0x8294a8,_PCGraphicsGpuFallback,16,PC_GRAPHICS_GPU_RECORD
+0x8294b8,_dat_008294b8,104,u8[104]
+0x829520,_dat_00829520,4,const char *
 0x00829524,??_R0?AVinvalid_argument@std@@@8,35,
 0x00829548,??_R0?AVout_of_range@std@@@8,31,
+0x829567,_dat_00829567,9,u8[9]
 0x00829570,___security_cookie,4,u32
 0x829574,___security_cookie_complement,4,u32
 0x829580,___app_type,4,
@@ -39164,6 +39966,8 @@ address,symbol,size,ctype
 0x829850,libcmt#00891:LOG_name,8,
 0x829860,__half,8,
 0x829868,libcmt#00893:POW_name,4,
+0x82986c,_dat_0082986c,4,u8[4]
+0x829878,_dat_00829878,4,const char *
 0x0082987c,??_R0?AVbad_cast@std@@@8,27,
 0x00829898,??_R0?AVbad_typeid@std@@@8,29,
 0x008298b8,??_R0?AV__non_rtti_object@std@@@8,36,
@@ -39203,6 +40007,8 @@ address,symbol,size,ctype
 0x829ee8,libcmt#00860:_smallarg,10,
 0x829ef2,libcmt#00860:_half,8,
 0x829efa,__OP_EXPjmptab,32,
+0x829f1a,_dat_00829f1a,6,u8[6]
+0x829f20,_dat_00829f20,4,const char *
 0x00829f24,??_R0?AVbad_exception@std@@@8,32,
 0x829f50,__d_inf,8,
 0x829f58,__d_ind,8,
@@ -39276,20 +40082,33 @@ address,symbol,size,ctype
 0x82aca8,__pow10neg,348,
 0x82ae04,__lpdays,52,
 0x82ae38,__days,52,
+0x82ae6c,_dat_0082ae6c,100,u8[100]
 0x82aed0,_g_shaderSaveFolder,256,char[256]
+0x82afd0,_dat_0082afd0,96,u8[96]
 0x82b030,_PCShaderShininessFactorStorage,4,f32
+0x82b034,_dat_0082b034,204,u8[204]
 0x82b100,_PCShaderWaterThetaStep,4,f32
+0x82b104,_dat_0082b104,108,u8[108]
 0x82b170,_PCShaderWaterAmplitudeScale,4,f32
 0x82b174,_PCShaderWaterTheta,4,f32
 0x82b178,_PCShaderWaterLastFrame,4,i32
+0x82b17c,_dat_0082b17c,100,u8[100]
 0x82b1e0,_ShaderUniformRecords,9200,ShaderUniformRecord[100]
 0x82d700,?uberShader2@@3PADA,158576,char [158576]
 0x854270,_ShaderProgramHashPC,16,u32[4]
+0x854280,_dat_00854280,96,u8[96]
 0x008542e0,??_R0?AVShaderBuilderGen@@@8,31,
 0x00854300,??_R0?AVHLSLShaderBuilder@@@8,32,
 0x00854320,??_R0?AV?$ShaderManagerTemplate@VNuShaderObject@@@@@8,56,
 0x00854358,??_R0?AVShaderManagerHLSL@@@8,32,
+0x854378,_dat_00854378,104,u8[104]
 0x8543e0,_ShaderCompilerTypeNames,88,
+0x854438,_dat_00854438,176,u8[176]
+0x8544e8,_dat_008544e8,24,u8[24]
+0x854500,_dat_00854500,4,const char *
+0x854504,_dat_00854504,300,u8[300]
+0x854630,_dat_00854630,4,const char *
+0x854634,_dat_00854634,108,u8[108]
 0x8546a0,_NuRainKey,4,i32
 0x8546a4,_testrain,4,i32
 0x8546a8,_NuRainOldCameraMtx,64,NUMTX
@@ -39312,6 +40131,7 @@ address,symbol,size,ctype
 0x855e20,_RadialMoveCentre,16,NUVEC4
 0x855e30,_DogfightCachedPlayerPosition,12,NUVEC
 0x855e40,_dat_00855e40,16,NUVEC4
+0x855e50,_dat_00855e50,16,u8[0x10]
 0x855e60,_DogfightDrawScale,16,NUVEC4
 0x855e70,_DogfightCachedPlayerVelocity,12,NUVEC
 0x855e80,_DogfightSelectedSock,4,SOCKPOSITION *
@@ -39340,6 +40160,7 @@ address,symbol,size,ctype
 0x855fa0,_addcreature_override_id_check,4,i32
 0x855fa8,_GameKeepMergeAction,4,i32
 0x855fb0,_PcControlText,180,char*[45]
+0x856064,_dat_00856064,2052,u8[0x804]
 0x856868,_PcControlTextId,2,i16
 0x85686c,_PcControlBaselineAdjust,4,f32
 0x856870,_PcControlButtons,4,u32
@@ -39377,6 +40198,7 @@ address,symbol,size,ctype
 0x008569d0,_CustomiseNameX,8,i32[2]
 0x8569d8,_Detonator,560,DETONATOR_s[10]
 0x856c10,_OldBonusScore,8,i32[2]
+0x856c18,_dat_00856c18,16,u8[0x10]
 0x00856c28,_ChallengeMode,4,i32
 0x856c2c,_adaptivedifficulty,12,ADAPTIVEDIFFICULTY
 0x856c38,_TempGame,32332,GAMESAVE
@@ -39416,6 +40238,7 @@ address,symbol,size,ctype
 0x00876628,?cameraMtxs@?1??SpeedBlur_Update@@9@4PAUnumtx_s@@A,128,NUMTX[2]
 0x8766a8,_RippleSet,4,RIPPLE_SET *
 0x8766b0,_KillPartsBikes,208,KILLPARTS_BIKE[4]
+0x876780,_dat_00876780,208,u8[0xd0]
 0x00876850,_tieonsfxwait,4,f32
 0x00876854,_tieoffsfxwait,4,f32
 0x87685c,_KillPartsPreviousVariant,4,i32
@@ -39552,16 +40375,19 @@ address,symbol,size,ctype
 0x0087a1c4,_StatusCollectedSuitBits,4,u32
 0x87a1c8,_pop_timer,4,f32
 0x0087a1cc,_slideseek,4,f32
+0x87a1d0,_dat_0087a1d0,32,u8[0x20]
 0x87a1f0,_iconalphaoverride,4,f32
 0x87a1f4,_goldbrickmsgcount,4,i32
 0x87a1f8,_StatusPlayerActive,8,u8[8]
 0x0087a200,_DrawGoldBrick_Stage,4,i32
 0x0087a204,_StatusDrawPlayerIcons,4,i32
 0x87a208,_StatusMiniKitPartLighting,204,PART_LIGHTING_DATA
+0x87a2d4,_dat_0087a2d4,120,u8[0x78]
 0x0087a34c,_DrawGoldBrick_Phase,4,i32
 0x0087a350,_StatusMiniKitDrawCache,720,STATUS_MINIKIT_DRAW_CACHE[10]
 0x87a620,_StatusStages,4,struct STATUS_STAGE_s *
 0x87a624,_status_prompt,4,i32
+0x87a628,_dat_0087a628,32,u8[0x20]
 0x87a648,_StatusPacket,332,STATUSPACKET_s
 0x87a794,_StatusBlue,4,i32
 0x0087a798,_StatusDemoOption,4,i32
@@ -39848,6 +40674,7 @@ address,symbol,size,ctype
 0x0087b4fc,_peak_poly_count,4,i32
 0x0087b500,_poly_count,4,i32
 0x0087b504,_openlevels,4,i32
+0x87b508,_dat_0087b508,28,u8[0x1c]
 0x87b524,_NOAICREATURES,4,i32
 0x87b52c,_NOTERRAINSTOP,4,i32
 0x87b530,_DRAWBGLOAD,4,i32
@@ -39867,6 +40694,7 @@ address,symbol,size,ctype
 0x87b5c4,_leftrepeatcount,2,u8[2]
 0x87b5d4,_uprepeatcount,2,u8[2]
 0x87b5d8,_leftrepeattime,8,f32[2]
+0x87b5e0,_dat_0087b5e0,256,u8[0x100]
 0x87b6e0,_newgamewait,4,f32
 0x87b6e4,_MissionMenuPacket,10,MISSION_MENU_PACKET
 0x87b6f0,_downrepeatcount,2,u8[2]
@@ -40028,6 +40856,7 @@ address,symbol,size,ctype
 0x880010,_TopShelfScale,24,f32[6]
 0x880028,_extracheatix,4,i32
 0x88002c,_ShopOldMenuFn,4,i32 (__cdecl *)(void *)
+0x880030,_dat_00880030,144,u8[0x90]
 0x8800c0,_menuptr,4,i32(__cdecl *)(void *)
 0x8800c4,_SubNormCharPush,4,f32
 0x8800c8,_ShopScrollKeyHit,4,i32
@@ -40647,6 +41476,7 @@ address,symbol,size,ctype
 0x00880f48,_dat_00880f48,2,i16
 0x00880f4c,_dat_00880f4c,2,i16
 0x00880f50,_dat_00880f50,2,i16
+0x880f52,_dat_00880f52,18,u8[0x12]
 0x00880f64,_dat_00880f64,2,i16
 0x00880f68,_dat_00880f68,2,i16
 0x00880f6c,_dat_00880f6c,2,i16
@@ -40984,6 +41814,7 @@ address,symbol,size,ctype
 0x88a5b4,_fireSpeedScale,4,f32
 0x88a5b8,_SarlaccTargetShield,8,i32[2]
 0x88a5c0,_routemask_efloor_off,8,u64
+0x88a5c8,_dat_0088a5c8,128,u8[0x80]
 0x88a648,_sarlaccb_netpacket,4,SARLACC_BATTLE_MUSIC_VIEW_PC *
 0x88a64c,_SarlaccObstMirrorBall,4,GIZMO *
 0x88a650,_routemask_efloor_on,8,u64
@@ -41046,10 +41877,10 @@ address,symbol,size,ctype
 0x00916ff8,_implode_freq,4,u16 *
 0x00916ffc,_implode_len_cnt,34,u16[17]
 0x917020,_g_nupadScannedPads,2112,FRAME_SCANNED_PAD[16]
-0x00917860,_read_buffer_size,4,i32
+0x00917860,_read_buffer_size,4,volatile i32
 0x00917864,_unpack_file_odi,4,NUDATOPENFILEINFO *
 0x00917868,_NuApiTextLine,4,i32
-0x0091786c,_read_buffer_decoded_size,4,i32
+0x0091786c,_read_buffer_decoded_size,4,volatile i32
 0x00917870,_NuFParRecords,5648,NUFPAR[4]
 0x00918e80,_nufile_wblkinfo,16384,NUFILE_WRITEBLOCK[1024]
 0x0091ce80,_unpack_file_info,4,PC_NUDATFILEINFO *
@@ -41124,6 +41955,7 @@ address,symbol,size,ctype
 0x9212b8,_CutSceneCameraMatrix,64,NUMTX
 0x9212f8,_CutSceneBackgroundInstances,4,INSTNUGCUTSCENE *
 0x9212fc,_CutTriggerSetList,4,CUT_TRIGGER_SET *
+0x921300,_dat_00921300,32,u8[0x20]
 0x921320,_DefragCreateInstFn,4,void *
 0x921324,_UpdateLocatorVfxFn,4,"void (__cdecl *)(i32,NUMTX *)"
 0x921328,_DefragCutSceneListBase,4,CUT_MEMORY_ENTRY *
@@ -41725,11 +42557,11 @@ address,symbol,size,ctype
 0x950d7c,_LEGO_AIPATHCNX_R2D2GLIDE,4,i32
 0x00950d80,_LEGO_AIPATHCNX_FORGOODIES,4,u32
 0x00950d84,_LEGO_AIPATHCNX_FORBADDIES,4,u32
-0x950d88,_LEGO_AIPATHCNX_BIGJUMP,,u32
-0x950d8c,_LEGO_AIPATHCNX_REQUIRESPERMISSION,,u32
-0x950d90,_LEGO_AIPATHCNX_NO_DESTINATION_CHECK,,u32
-0x950d94,_LEGO_AIPATHCNX_JUMP_NOW,,u32
-0x950d98,_LEGO_AIPATHCNX_DONT_JUMP_NOW,,u32
+0x950d88,_LEGO_AIPATHCNX_BIGJUMP,4,u32
+0x950d8c,_LEGO_AIPATHCNX_REQUIRESPERMISSION,4,u32
+0x950d90,_LEGO_AIPATHCNX_NO_DESTINATION_CHECK,4,u32
+0x950d94,_LEGO_AIPATHCNX_JUMP_NOW,4,u32
+0x950d98,_LEGO_AIPATHCNX_DONT_JUMP_NOW,4,u32
 0x950d9c,_LEGO_AIPATHCNX_DONTTOGGLE,4,i32
 0x950da0,_LEGO_AIPATHCNX_FULLTERRAIN,4,i32
 0x00950da4,_CheatSystem,12,CHEATSYSTEM [12-byte reviewed prefix; full extent unknown]
@@ -41817,6 +42649,7 @@ address,symbol,size,ctype
 0x00951a0c,_LevelHackData,4,void *
 0x00951a10,_LevelHackDataSize,4,i32
 0x00951a14,_OldLevelHackData,4,void *
+0x951a18,_dat_00951a18,344,u8[0x158]
 0x00951b70,_netclient,4,i32
 0x00951b74,_nethost,4,i32
 0x951b78,_netcamera,4,i32
@@ -42044,6 +42877,7 @@ address,symbol,size,ctype
 0x95de68,_RenderHubFromCutscenePlayer,4,i32
 0x95de6c,_Hub_PanelBusyFn,4,i32 (__cdecl *)(void)
 0x95de8c,?pushblock_gizmotype_id@@3HA,4,
+0x95de90,_dat_0095de90,24,u8[0x18]
 0x95dea8,_p000,12,NUVEC
 0x95deb4,_RunOutOfPosTabSpace,4,i32
 0x95deb8,_pushposincrease,4,i32
@@ -42070,6 +42904,7 @@ address,symbol,size,ctype
 0x95e108,_portal_gizmotype_id,4,i32
 0x95e10c,_portal_gizmo_name,16,
 0x95e120,?addtype@?1??Portal_RegisterGizmo@@9@4Uaddgizmotype_s@@A,120,
+0x95e198,_dat_0095e198,56,u8[0x38]
 0x95e1d0,_edGizShadow_gizmotype_id,4,
 0x95e1d8,?addtype@?1??EdGizShadowMachine_RegisterGizmo@@9@4Uaddgizmotype_s@@A,120,
 0x95e250,?PlugsAddType@?1??Plugs_RegisterGizmo@@9@4Uaddgizmotype_s@@A,120,
@@ -42096,10 +42931,12 @@ address,symbol,size,ctype
 0x0095e5f4,_fseed,4,u32
 0x95e5f8,_curve_points,4,i32
 0x95e5fc,_curve,4,NUVEC *
+0x95e600,_dat_0095e600,16,u8[0x10]
 0x95e610,_PcGeometryDefaultOrigin,16,NUVEC4
 0x95e620,_VisibilityZeroMatrixTemplate,64,NUMTX
 0x95e660,_control,4,NUVEC *
 0x95e664,_NuPowCacheIndex,4,i32
+0x95e668,_dat_0095e668,40,u8[0x28]
 0x0095e690,_numtl_defaultmtl3d,4,NUMTL *
 0x95e694,_vport_inval,4,
 0x95e698,_TextureAnimationExternalLabelsPrivate,5376,char[256][21]
@@ -42195,6 +43032,7 @@ address,symbol,size,ctype
 0x009720d8,_PCDisplayCaptureBuffer,4096,char[4096]
 0x9730d8,_global_reflect,132,NUCAMERAREFLECT
 0x0097315c,_zy,4,f32
+0x973160,_dat_00973160,1440,u8[0x5a0]
 0x00973700,_NuDisplayListStreamCursor,4,VARIPTR *
 0x973704,_nta_script_mask,2,u16
 0x00973708,_global_camera,120,NUCAMERA
@@ -42335,6 +43173,7 @@ address,symbol,size,ctype
 0x00973fc0,_nudlist_item_base,4,u32
 0x00973fc4,_nudlist_field_fc4,4,i32
 0x00973fc8,_PCMaterialAnimSets,4,PC_MATERIAL_ANIM_SET *
+0x973fcc,_dat_00973fcc,24,u8[0x18]
 0x00973fe4,_nudlist_field_fe4,4,u32
 0x973fec,_DisplaySceneRenderDisabled,4,i32
 0x973ff0,_noscenespecials,4,i32
@@ -42364,7 +43203,7 @@ address,symbol,size,ctype
 0x97ad70,_NuPortalProjectionInverse,64,NUMTX
 0x97adb0,_NuPortalProjectionScratch,64,NUMTX
 0x97adf0,_FrameMaterialAnimationTime,4,f32
-0x97adf4,?col@?1??DrawAlphaGrid@@9@4HA,,i32
+0x97adf4,?col@?1??DrawAlphaGrid@@9@4HA,4,i32
 0x97adf8,?row@?1??DrawAlphaGrid@@9@4HA,4,i32
 0x97adfc,?adjacent@?1??DrawAlphaGrid@@9@4MA,4,f32
 0x97ae00,?saved_fov@?1??DrawAlphaGrid@@9@4MA,4,f32
@@ -42382,21 +43221,25 @@ address,symbol,size,ctype
 0x97baa8,?xTiles@?1??NuRndrHighResScreenGrab@@9@4MA,4,f32
 0x97baac,?yTiles@?1??NuRndrHighResScreenGrab@@9@4MA,4,f32
 0x0097bab0,_NuCameraScissorProjectionScratch,64,NUMTX
-0x97baf0,?col@?1??DrawAlphaImage@@9@4HA,,i32
+0x97baf0,?col@?1??DrawAlphaImage@@9@4HA,4,i32
 0x97baf4,?row@?1??DrawAlphaImage@@9@4HA,4,i32
-0x97baf8,?adjacent@?1??DrawAlphaImage@@9@4MA,,f32
+0x97baf8,?adjacent@?1??DrawAlphaImage@@9@4MA,4,f32
 0x97bafc,?camFov@?1??DrawAlphaImage@@9@4MA,4,f32
-0x97bb00,?pixelOffsetY@?1??DrawAlphaImage@@9@4MA,,f32
+0x97bb00,?pixelOffsetY@?1??DrawAlphaImage@@9@4MA,4,f32
 0x97bb04,?pixelOffsetX@?1??DrawAlphaImage@@9@4MA,4,f32
 0x97bb10,_RndrStateScaledTransform,64,NUMTX
 0x0097bb54,_nurndr_tritot_this_frame,4,i32
+0x97bb58,_dat_0097bb58,1536,u8[0x600]
 0x97c158,_dat_0097c158,4,i32
+0x97c15c,_dat_0097c15c,100,u8[0x64]
 0x97c1c0,_dat_0097c1c0,4,void *
 0x97c1c8,_dat_0097c1c8,4,void *
 0x0097c1cc,_nudlist_stream_cursor,8,VARIPTR
 0x0097c1d0,_clip_outcode_workspace_prefix,32,u32[8] (minimum source prefix; full extent unknown)
+0x97c1f0,_dat_0097c1f0,96,u8[0x60]
 0x0097c250,_DwaPointerPool,8192,
 0x97e250,_PcGeometryViewProjectionMatrix,64,NUMTX
+0x97e290,_dat_0097e290,5888,u8[0x1700]
 0x97f990,_dat_0097f990,4,f32
 0x97f994,_NuLgtLaserOldCnt,4,i32
 0x97f998,_NuRndr_DebrisMtx,64,NUMTX
@@ -42406,11 +43249,14 @@ address,symbol,size,ctype
 0x97fc60,_dat_0097fc60,8192,u8[0x2000]
 0x981c68,_NuCameraProjectionGlobalScaleY,4,
 0x00981c70,_NuPrimCoordSystemStack,8,i32[2]
+0x981c78,_dat_00981c78,56,u8[0x38]
 0x981cb0,_NuLgtArcLaserOldCnt,4,i32
 0x981cb4,_NuCameraProjectionGlobalOffsetY,4,
 0x981cc0,_RendererClearRecords,1280,RENDERER_CLEAR_RECORD[32]
+0x9821c0,_dat_009821c0,17088,u8[0x42c0]
 0x986480,_NuLgtArcLaserData,1088,NULGTARCLASER[16]
 0x009868c0,_render_state,420,NUGLOBALRNDRSTATE
+0x986a64,_dat_00986a64,68,u8[0x44]
 0x986aa8,_PcSurfaceRegistry,1024,PC_EFFECT_SURFACE *[256]
 0x986ea8,_SceneVideoResourcesPC,24,SCENE_VIDEO_RESOURCE_HEADER
 0x986ec0,_NuDisplayHandlerTint,16,NUVEC4
@@ -42419,18 +43265,22 @@ address,symbol,size,ctype
 0x986f1c,_NuLgtLaserCnt,4,i32
 0x986f20,_PCGraphicsRenderTextures,1536,GRAPHICS_RENDER_TEXTURE[32] workingview
 0x987520,_NuRndr_DebrisPlane,16,NUVEC4
+0x987530,_dat_00987530,43152,u8[0xa890]
 0x991dc0,_NuQFntScanY,4,i32
 0x991dc4,_NuDisplayMaterialLast,4,void *
 0x991dd0,_NuLgtStateSlots,1248,PC_LIGHT_STATE_SLOT[8]
 0x9922b0,_rndrstream_b,4,VARIPTR
 0x9922b4,_NuCameraProjectionGlobalOffsetX,4,
-0x009922b8,_DwaWeightPool,31547880,
+0x009922b8,_DwaWeightPool,31815680,DWA_WEIGHT_BLOCK[0xef00]
 0x027e9ab8,_DwaBlockTable,1024,u8[0x400]
+0x27e9eb8,_dat_027e9eb8,132096,u8[0x20400]
 0x280a2b8,_NuLgtArcMtl,80,NULGTARCMATERIAL[4]
 0x280a30c,_rndrstream_used,4,u32
 0x280a310,_NuPortalVisibilityBits,625,u8[625]
+0x280a581,_dat_0280a581,23,u8[0x17]
 0x280a598,_NuCameraStack,7936,NU_CAMERA_STACK_ENTRY[64]
 0x0280c4a0,_clip_test_mtx,64,NUMTX
+0x280c4e0,_dat_0280c4e0,640,u8[0x280]
 0x280c760,_NuRndrShadPolDat,3072,PC_SHADOW_QUEUE_RECORD[128]
 0x280d360,_RndrStateTransform,64,NUMTX
 0x280d3a0,_dat_0280d3a0,4,f32
@@ -42438,16 +43288,19 @@ address,symbol,size,ctype
 0x280d3a8,_PcGeometryResetMatrix,64,NUMTX
 0x280d3ec,_NuDebrisVertexBuffers,16,PC_BUFFER_RESOURCE *[4]
 0x0280d3fc,_NuRndrFxColour,4,u32
+0x280d400,_dat_0280d400,1024,u8[0x400]
 0x280d800,_PCGraphicsRenderTextureActive,32,u8[32] workingview
 0x280d824,_dat_0280d824,4,void *
 0x280d828,_PcGeometryDistanceOrigin,16,NUVEC4
 0x280d838,_PCFogColour,4,u32
 0x280d840,_PcGeometryProjectionMatrix,64,NUMTX
 0x280d880,_PcGeometryInverseViewProjectionMatrix,64,NUMTX
+0x280d8c0,_dat_0280d8c0,163840,u8[0x28000]
 0x28358c0,_PCStartupMaterial1,4,NUMTL *
 0x28358c4,_NuLgtArcLaserCnt,4,i32
 0x28358c8,_dat_028358c8,512,NUVEC4[32]
 0x2835ad0,_NuLgtLaserData,3584,NULGTLASER[64]
+0x28368d0,_dat_028368d0,75776,u8[0x12800]
 0x28490d0,_PcFramebufferActive,32,u8[32]
 0x28490f8,_PCStartupMaterial2,4,NUMTL *
 0x28490fc,_rndrstream_max_used,4,u32
@@ -42457,6 +43310,7 @@ address,symbol,size,ctype
 0x2849110,_dat_02849110,512,u8[0x200]
 0x2849310,_PcBootFramebuffers,8,PC_BOOT_FRAMEBUFFERS
 0x2849318,_NuCameraProjectionGlobalScaleX,4,
+0x284931c,_dat_0284931c,47176,u8[0xb848]
 0x2854b64,_NuLgtArcLaserFrame,4,i32
 0x2854b68,_RendererConfigMatrix,64,NUMTX
 0x02854ba8,_nuprim_field_ba8,4,u32
@@ -42494,11 +43348,13 @@ address,symbol,size,ctype
 0x02854c5c,_DwaBlockCount,4,i32
 0x2854c64,_RendererConfigEnabled,4,i32
 0x2854c68,_RendererConfigSecondEnabled,4,i32
+0x2854c6c,_dat_02854c6c,36,u8[0x24]
 0x2854c90,_dat_02854c90,4,i32
 0x2854c94,_dat_02854c94,4,i32
 0x2854ca4,_NuRndrShadowCnt,4,i32
 0x2854cac,_PCFogEnabled,4,i32
 0x2854cb0,_PCFogColourSuppressed,4,i32
+0x2854cb4,_dat_02854cb4,40,u8[0x28]
 0x02854cdc,_PCFramePresentationState,4,i32
 0x02854cec,_NuRndrFxHeightOverride,4,f32
 0x2854cf0,_dat_02854cf0,4,void *
@@ -42538,6 +43394,7 @@ address,symbol,size,ctype
 0x2854d88,_dat_02854d88,4,u32
 0x2854d90,_NuLgtStateEnabled,4,i32
 0x2854d94,_NuLgtStateUnknown,4,i32
+0x2854d98,_dat_02854d98,20,u8[0x14]
 0x2854dac,_dat_02854dac,4,u32
 0x2854db0,_SceneUploadBufferStartPC,4,VARIPTR
 0x2854db4,_SceneUploadBufferCursorPC,4,VARIPTR
@@ -42547,8 +43404,11 @@ address,symbol,size,ctype
 0x2854f50,_NuGobjRegistryFirst,4,PC_GOBJ_REGISTRY_ENTRY *
 0x2854f54,_dat_02854f54,4,i32
 0x2854f58,_NuGobjRegistryCount,4,i32
+0x2854f5c,_dat_02854f5c,20,u8[0x14]
 0x02854f70,_ClipCornerBlocks,96,NUVEC4BLOCK[2] (minimum source prefix; full extent unknown)
+0x2854fd0,_dat_02854fd0,32,u8[0x20]
 0x02854ff0,_ClipTransformedBlocks,96,NUVEC4BLOCK[2] (minimum source prefix; full extent unknown)
+0x2855050,_dat_02855050,32,u8[0x20]
 0x2855070,_FrameNativeTexturePool,776,FRAME_NATIVE_TEXTURE_POOL
 0x2855378,_PcFramebufferPool,5248,PC_FRAMEBUFFER[32]
 0x28567f8,_PostShaderProgramPool,1036,POST_SHADER_PROGRAM_POOL
@@ -42709,7 +43569,9 @@ address,symbol,size,ctype
 0x2913138,_APIObjEnableShadowMapRenderingFn,4,void (__cdecl *)(void)
 0x0291313c,_APIActionInfo,4,API_ACTION_INFO *
 0x02913140,_APIExtraActionData,4,API_EXTRA_ACTION *
+0x2913144,_dat_02913144,44,u8[0x2c]
 0x2913170,_FmvDrawCallback,4,void (__cdecl *)(void)
+0x2913174,_dat_02913174,36,u8[0x24]
 0x2913198,_FmvMovie,72,PC_FMV_MOVIE
 0x29131e0,_FmvInitialized,4,i32
 0x29131e4,_FmvState1,4,i32
@@ -42726,6 +43588,7 @@ address,symbol,size,ctype
 0x2913250,?MemoryManagerTraceFailures@@3HA,4,i32
 0x2913254,_theThingManager,4,ThingManager *
 0x2913258,_edTimingMenu,4,eduimenu_s *
+0x291325c,_dat_0291325c,20,u8[0x14]
 0x002913270,_theMemoryManager,584,MEMORYMANAGER
 0x29134b8,_rt_low_item,4,eduiitem_s *
 0x29134bc,_modifierid_item,4,eduiitem_s *
@@ -42883,6 +43746,7 @@ address,symbol,size,ctype
 0x291f72c,_edpart_cutoff_menu,4,struct eduimenu_s *
 0x291f730,_edpart_message_menu,4,eduimenu_s *
 0x291f734,_PartEditorCameraPos,12,NUVEC
+0x291f740,_dat_0291f740,20,u8[0x14]
 0x291f754,_edpart_maxlife_menu,4,struct eduimenu_s *
 0x291f75c,_edpart_snap_enabled,4,i32
 0x291f764,_edpart_copy_source_vec,12,NUVEC
@@ -42950,6 +43814,7 @@ address,symbol,size,ctype
 0x2920a34,_edpart_soundx_menu,4,struct eduimenu_s *
 0x2920a38,_edpart_soundid_menu,4,struct eduimenu_s *
 0x2920a3c,_edpart_soundcontrol_menu,4,struct eduimenu_s *
+0x2920a40,_dat_02920a40,32,u8[0x20]
 0x2920a60,_edpart_emitrotz,4,i32
 0x2920a64,_edpart_emitroty,4,i32
 0x2920a68,_edpart_emitrotx,4,i32
@@ -42961,6 +43826,7 @@ address,symbol,size,ctype
 0x2920a80,_edpart_copyrotz,4,i32
 0x2920a84,_edpart_copyroty,4,i32
 0x2920a88,_edpart_count,4,i32
+0x2920a8c,_dat_02920a8c,28,u8[0x1c]
 0x2920aa8,_edpart_nullobject_highlight,4,struct eduiitem_s *
 0x02920aac,_PartRTL,4,RTLSET *
 0x2920ab0,_partglobaltime,4,f32
@@ -42977,6 +43843,7 @@ address,symbol,size,ctype
 0x02920ae8,_DebrisGlassV1,4,f32
 0x2920aec,_edgra_page_used,32,i32[8]
 0x2920b0c,_edptl_torus_menu,4,struct eduimenu_s *
+0x2920b10,_dat_02920b10,640,u8[0x280]
 0x2920d90,_TerrImpactPos,12,NUVEC
 0x2920d9c,_edpp_first_time_this_level,4,i32
 0x2920da0,_edbri_plank_instance_type,4,i32
@@ -43169,6 +44036,7 @@ address,symbol,size,ctype
 0x2961fcc,_ptlemitmenu,4,struct eduimenu_s *
 0x2961fd0,_ptloptmenu,4,struct eduimenu_s *
 0x02961fd4,_DebrisGlassU1,4,f32
+0x2961fd8,_dat_02961fd8,32,u8[0x20]
 0x2961ff8,_ptlgcodemenu,4,struct eduimenu_s *
 0x02961ffc,_castnum,2,
 0x2962000,_terraincnt,4,i32
@@ -43219,7 +44087,7 @@ address,symbol,size,ctype
 0x29620dc,_debris_sort_this_stack,4,i32
 0x29620e0,_debris_update_this_stack,4,i32
 0x29620e4,_g_renderingDebris,4,i32
-0x029620e8,_DebrisGlassCopyMaterial,4,void *
+0x029620e8,_DebrisGlassCopyMaterial,4,NUMTL *
 0x029620ec,_DebrisGlassInitialized,4,i32
 0x29620f0,_edanim_active_menu,4,struct eduimenu_s *
 0x29620f4,_edanim_options_menu,4,struct eduimenu_s *
@@ -43478,6 +44346,7 @@ address,symbol,size,ctype
 0x297515c,_PcMouseAxisModes,8,u8[8]
 0x02975164,_nu_input_state,4,NuKeyboardState *
 0x2975168,_PcInputActionOrder,20,i8[20]
+0x297517c,_dat_0297517c,16,u8[0x10]
 0x297518c,_TextInputDefaultLabels,4,TEXT_INPUT_LABELS*
 0x2975190,_mbuttons,4,u32
 0x2975194,_PcMouseSamples,40,PC_DI_MOUSE_STATE[2]
@@ -43494,6 +44363,7 @@ address,symbol,size,ctype
 0x029755d0,_nu_keyboard_repeat_countdown,4,i32
 0x29755d4,_PcInputCommandFilter,4,
 0x29755d8,_PcMouseAxisIdle,12,f32[3]
+0x29755e4,_dat_029755e4,20,u8[0x14]
 0x29755f8,_TextInputNameCallback,4,"void (__cdecl *)(i32,char*)"
 0x29755fc,_PcXInputDeviceCount,4,i32
 0x02975600,_nu_keyboard_previous_key_index,4,i32
@@ -43517,10 +44387,12 @@ address,symbol,size,ctype
 0x02975970,_TextInputActionLabelBuffer,128,char[128]
 0x29759f0,_NuHwParameter19,4,u32
 0x29759f8,_PcWindowCallbacks,4,PC_WINDOW_CALLBACK[1]
+0x29759fc,_dat_029759fc,28,u8[0x1c]
 0x2975a18,_NuWindowsConfigValues,76,i32[19]
 0x2975a64,_PcWindowClass,48,WNDCLASSEXA
 0x02975a94,_win_message,28,MSG
 0x2975ab0,_PcArgv,8,char *[2]
+0x2975ab8,_dat_02975ab8,392,u8[0x188]
 0x2975c40,_dat_02975c40,4,i32
 0x2975c44,_PcNoFocusPolicy,4,i32
 0x2975c48,_PcSaveHeaderMetadata,16,u8[16]
@@ -43537,11 +44409,14 @@ address,symbol,size,ctype
 0x2975c88,_PcModuleFilename,260,char[260]
 0x2975d90,?PcUserFolder@@3PADA,260,char[260]
 0x2975e98,?PcFilePath@@3PADA,128,char[128]
+0x2975f18,_dat_02975f18,128,u8[0x80]
 0x2975f98,?PcFileDirectory@@3PADA,128,char[128]
+0x2976018,_dat_02976018,128,u8[0x80]
 0x2976098,_PCNativeWarningDebugState,1288,PC_NATIVE_DEBUG_STATE
 0x29765a0,_nu_keyboard_owner,68,NuKeyboardOwner
 0x29765e8,_PCDeviceBackend,1792,PC_DEVICE_BACKEND
 0x2976ce8,_dat_02976ce8,4,i32
+0x2976cec,_dat_02976cec,20,u8[0x14]
 0x02976d00,_NuScratchBackingAccess,16384,u8[0x4000]
 0x297ad00,_dat_0297ad00,4,u32 *
 0x297ad08,_dat_0297ad08,64,NUMTX
@@ -43601,6 +44476,7 @@ address,symbol,size,ctype
 0x297c164,_CpuUnsetFeature1,4,u32
 0x297c168,_CpuUnsetFeature2,4,u32
 0x297c16c,_CpuUnsetFeature3,4,u32
+0x297c170,_dat_0297c170,32,u8[0x20]
 0x297c190,_CpuInitialized,4,u32
 0x297c198,_PCGraphicsGpuSelectionEnabled,4,i32
 0x297c19c,_PCGraphicsSelectedGpuRecord,4,PC_GRAPHICS_GPU_RECORD*
@@ -43712,6 +44588,7 @@ address,symbol,size,ctype
 0x297dac0,_ShaderLexicalClasses,256,
 0x297dbc0,_NuRainFall,4,f32
 0x297dbc8,_NuFmvTextureActive,4,i32
+0x297dbcc,_dat_0297dbcc,20,u8[0x14]
 0x0297dbe0,_nuapi,144,NUAPI
 0x297dbf0,_MenuAppliedAspect,4,i32
 0x0297dc00,_NuVideoFrameRate,4,f32
@@ -43719,12 +44596,16 @@ address,symbol,size,ctype
 0x0297dc80,_pc_dat_file_infos,960,PC_NUDATFILEINFO[20]
 0x297e040,_implode_outbuffer,4,char *
 0x297e044,_implode_bitbuf,4,u32
+0x297e048,_dat_0297e048,24,u8[0x18]
 0x297e060,_g_nupadMapping,36,NUPADMAPPING[3]
 0x0297e084,_numdevices,4,i32
+0x297e088,_dat_0297e088,24,u8[0x18]
 0x297e0a0,_enum_devices,9024,"NUFILE_DEVICE[16]"
 0x029803e0,_NuFrameAccumulatedTime,4,f32
+0x29803e4,_dat_029803e4,28,u8[0x1c]
 0x02980400,_devices,9024,NUFILE_DEVICE[16]
 0x2982744,_implode_compsize,4,u32
+0x2982748,_dat_02982748,24,u8[0x18]
 0x2982760,_implode_left,2038,u16[0x3fb]
 0x2982f60,_implode_right,2038,u16[0x3fb]
 0x02983760,_pc_memfiles,400,PC_NUMEMFILE[20]
@@ -43752,10 +44633,14 @@ address,symbol,size,ctype
 0x2983a78,_NuFadeObjDir2,4,i32
 0x02983a80,_Bridges,22624,NUBRIDGE[8]
 0x029892e0,_NuBridgeProc,4,i32
+0x29892e4,_dat_029892e4,92,u8[0x5c]
 0x2989340,_saveload_slotcode,24,i32[6]
+0x2989358,_dat_02989358,520,u8[0x208]
 0x2989560,_saveload_slotused,24,i32[6]
 0x2989578,_saveload_slotid,4,i32
+0x298957c,_dat_0298957c,36,u8[0x24]
 0x29895a0,_PcExecutableFilename,260,char[260]
+0x29896a4,_dat_029896a4,764,u8[0x2fc]
 0x29899a0,_tempvec,12,NUVEC
 0x29899b0,_tempvec4,16,NUVEC4
 0x029899c0,_NuTrigTable,131072,f32[32768]

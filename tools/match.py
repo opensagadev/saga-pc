@@ -611,15 +611,24 @@ def render_badges(stats, content):
                  if named + address_named else 0}
     # (depth, name, field, badge file, meaning); a row without a field is a group heading.
     # The meanings stay short: GitHub squeezes the badge column when the first column's
-    # text is long, which scales the badges down. docs/mapping-status.md has the details.
+    # text is long, which scales the badges down. docs/mapping/status.md has the details.
     rows = [(0, "Code", None, None, None),
             (1, "Fuzzy match", "fuzzy_coverage_percent", "fuzzy",
              "objdiff's fuzzy match over all original code, by size "
-             "([details](docs/mapping-status.md#what-the-readme-numbers-measure))."),
-            (1, "Exact match", exact[0], "exact", exact[1]),
-            (1, "Mapped", "mapping_code_with_padding_percent" if padded else "mapping_code_percent", "mapped-code",
-             f"known code, with the padding between functions ({padding:.1f}%)." if padded
-             else "known code extents.")]
+             "([details](docs/mapping/status.md#what-the-readme-numbers-measure))."),
+            (1, "Exact match", exact[0], "exact", exact[1])]
+    # The exact badge is byte weighted and all or nothing per function: one differing instruction in a
+    # 6 KB function costs all 6 KB. Two finer views of the same state sit under it.
+    if stats.get("mapped_functions") and "matched_functions" in stats:
+        stats = {**stats, "functions_exact_percent": 100 * stats["matched_functions"] / stats["mapped_functions"]}
+        rows.append((2, "Functions", "functions_exact_percent", "functions-exact",
+                     f"{stats['matched_functions']:,} of {stats['mapped_functions']:,} functions byte-identical."))
+    if "objdiff_fuzzy_percent" in stats:
+        rows.append((2, "Instructions", "objdiff_fuzzy_percent", "instructions",
+                     "objdiff's instruction match over the compiled functions, by size."))
+    rows.append((1, "Mapped", "mapping_code_with_padding_percent" if padded else "mapping_code_percent", "mapped-code",
+                 f"known code, with the padding between functions ({padding:.1f}%)." if padded
+                 else "known code extents."))
     if "mapping_code_named_percent" in stats:
         share = stats["mapping_code_named_share_percent"]
         rows.append((2, "Named", "mapping_code_named_share_percent", "named-code",
@@ -632,7 +641,7 @@ def render_badges(stats, content):
     if "reproduced_file_backed_data_percent" in stats:
         rows.append((2, "Reproduced", "reproduced_file_backed_data_percent", "reproduced-data",
                      "file-backed data we define byte-exactly "
-                     "([details](docs/mapping-status.md#reproduced-data))."))
+                     "([details](docs/mapping/status.md#reproduced-data))."))
     rows.append((1, "Mapped zero-fill/BSS", "mapping_zero_fill_data_percent", "mapped-bss",
                  "known zero-initialized storage."))
 
@@ -686,7 +695,7 @@ def input_hashes(config):
     """Hashes of every file a report depends on (matching.json "inputs")."""
     inputs = [ROOT / "Makefile", *sorted((ROOT / "src").rglob("*.h")),
               *sorted((ROOT / "config").glob("*")),
-              *sorted((ROOT / "tools").glob("*.py")), *sorted((ROOT / "tools").glob("*.def")),
+              *sorted((ROOT / "tools").rglob("*.py")), *sorted((ROOT / "tools").rglob("*.def")),
               *sorted((ROOT / "src").rglob("*.cpp")),
               *sorted((ROOT / "src").rglob("*.c"))]
     inputs.extend(dependency_files(ROOT))

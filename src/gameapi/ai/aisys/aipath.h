@@ -33,7 +33,7 @@ typedef struct AIPATHINFO {       // size 0x18
     f32 width;    // 0x14
 } AIPATHINFO;
 
-/* Not converted: these asserts balance VC8 symbol ids for fragile functions (docs/cleanup-audit.md, section 6). */
+/* Not converted: these asserts balance VC8 symbol ids for fragile functions (docs/codebase/layout-comments.md). */
 
 enum { AIPATHINFO_FLAG_ON_PATH = 1 };
 

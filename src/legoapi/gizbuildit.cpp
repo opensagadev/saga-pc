@@ -192,7 +192,7 @@ extern "C" {
         return NULL;
     }
 
-    i32 fun_0058ecd0(GIZBUILDIT *buildit) {
+    i32 GizBuildIt_AtStart(GIZBUILDIT *buildit) {
         if (buildit != NULL && buildit->built_object_count == 0 && buildit->builders_active == 0) {
             return 1;
         }
@@ -207,7 +207,7 @@ extern "C" {
         return 0;
     }
 
-    void fun_0058ed10(GIZBUILDIT *buildit) {
+    void GizBuildIt_TurnOff(GIZBUILDIT *buildit) {
         if (buildit != NULL) {
             if (buildit->linked_buildit == NULL) {
                 GameAnimSet_SetVisibility(buildit->anim_set, 0);
@@ -554,7 +554,7 @@ extern "C" {
         } else if (amount < 0) {
             amount = 0;
         }
-        return (f32)((f64)amount / 10.0 + 1.0);
+        return (f64)amount / 10.0 + 1.0;
     }
 
     void ReleaseBuildIt(GAMEOBJECT *player, i32 completed) {
@@ -723,9 +723,9 @@ extern "C" {
                 data->wobble_time = 0.2f;
             }
 
-            buildit->start_position.x = (f32)((f64)(start_min.x + start_max.x) * 0.5);
-            buildit->start_position.y = (f32)((f64)(start_min.y + start_max.y) * 0.5);
-            buildit->start_position.z = (f32)((f64)(start_min.z + start_max.z) * 0.5);
+            buildit->start_position.x = (start_min.x + start_max.x) * 0.5;
+            buildit->start_position.y = (start_min.y + start_max.y) * 0.5;
+            buildit->start_position.z = (start_min.z + start_max.z) * 0.5;
             span = start_max.x - start_min.x;
             span_z = start_max.z - start_min.z;
             if (span > span_z) {
@@ -734,9 +734,9 @@ extern "C" {
                 buildit->bounds_radius = span_z;
             }
             buildit->bounds_radius *= NuTrigTable[0x3000];
-            buildit->position.x = (f32)((f64)(end_min.x + end_max.x) * 0.5);
-            buildit->position.y = (f32)((f64)(end_min.y + end_max.y) * 0.5);
-            buildit->position.z = (f32)((f64)(end_min.z + end_max.z) * 0.5);
+            buildit->position.x = (end_min.x + end_max.x) * 0.5;
+            buildit->position.y = (end_min.y + end_max.y) * 0.5;
+            buildit->position.z = (end_min.z + end_max.z) * 0.5;
         }
 
         if (buildit->wobble_parameter != 0) {
@@ -1233,8 +1233,8 @@ extern "C" {
         buildit->step_timer = 5.0f;
         for (index = 0; index < buildit->anim_object_count; ++index) {
             scatter_position.x = (f32)((f64)NuFloatRand(&GAMERAND) / 5.0 - (f64)0.1f + scatter_position.x);
-            scatter_position.y = (f32)((f64)NuFloatRand(&GAMERAND) / 5.0 - (f64)0.1f + scatter_position.y);
-            scatter_position.z = (f32)((f64)NuFloatRand(&GAMERAND) / 5.0 - (f64)0.1f + scatter_position.z);
+            scatter_position.y = NuFloatRand(&GAMERAND) / 5.0 - 0.1f + scatter_position.y;
+            scatter_position.z = NuFloatRand(&GAMERAND) / 5.0 - 0.1f + scatter_position.z;
             if (buildit->linked_buildit != NULL) {
                 object = buildit->anim_objects[index];
                 object_data = object->buildit_data;

@@ -4515,8 +4515,8 @@ extern "C" {
         part->force_flags = 0;
         part->trail_state = 0;
         hostility_group = (u8)parameters->hostility_group;
-        part->active |= 0x1800;
         part->hostility_group = hostility_group;
+        part->active |= 0x1800;
         part->damage = 1;
         if ((part->flags & PART_FLAG_REAL_TIME_LIGHTING) != 0 && parameters->lighting_handle != NULL && PartRTL != NULL) {
             part->lighting_handle = parameters->lighting_handle;

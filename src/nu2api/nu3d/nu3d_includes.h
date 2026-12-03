@@ -174,7 +174,7 @@ typedef struct DWA_WEIGHT_BLOCK { // size 0x208
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern DWA_WEIGHT_BLOCK DwaWeightPool[60669];
+    extern DWA_WEIGHT_BLOCK DwaWeightPool[0xef00];
 #ifdef __cplusplus
 }
 #endif

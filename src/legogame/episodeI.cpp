@@ -1085,7 +1085,7 @@ extern "C" void UpdatePacemakerDisplay(WORLDINFO *world) {
     }
 }
 
-void fun_004daa50(WORLDINFO *world) {
+void PodRaceAlwasyUpdate(WORLDINFO *world) {
     UpdatePodRaceLapDisplay(FRAMETIME);
 }
 
@@ -1415,7 +1415,7 @@ i32 Action_Sebulba(AISYS *unused0, AISCRIPTPROCESS *process, AIPACKET *packet, c
 
 extern "C" i32 PodRaceKey[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
 
-extern "C" void fun_004db710(void) {
+extern "C" void PodKeyReset(void) {
     PodRaceKey[0] = -1;
     PodRaceKey[1] = -1;
     PodRaceKey[2] = -1;
@@ -1456,7 +1456,7 @@ void PodDust(WORLDINFO *world, GAMEOBJECT *object) {
             continue;
         }
         positions[count].x = object->player.locator_matrices[locator].m30;
-        positions[count].y = (f32)((f64)object->floor_height + (f64).1f);
+        positions[count].y = object->floor_height + .1f;
         positions[count].z = object->player.locator_matrices[locator].m32;
         ++count;
         if (!(object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
@@ -1499,7 +1499,7 @@ void PodDust(WORLDINFO *world, GAMEOBJECT *object) {
             matrix.m20 = 0;
             matrix.m21 = 1;
             matrix.m22 = 0;
-            matrix.m31 = (f32)((f64)object->floor_height + (f64).1f);
+            matrix.m31 = object->floor_height + .1f;
             DebrisPosOrientationMtx(PodRaceKey[key + 2], &matrix);
         }
     }

@@ -3234,7 +3234,7 @@ void InitGameAfterConfig(void) {
         RenderBackdropBlack = 1;
         Lighting_FlashRedOnLastHeart = 1;
         CutScenes_InitSystem(&InitCutSettingsAlternate);
-        AlternateGameCallback = fun_0041aec0;
+        AlternateGameCallback = ObjLookingWithLeftStick;
         APIObjectRegisterAnimRedirect(RedirectAnim, AnimRedirectList_Batman, "chars\\commonanims");
         SurfaceMaskOn(&GetSurfaceInfoDefaultMask.word);
         SurfaceMaskOff(&GetSurfaceInfoRuntimeMask.word);

@@ -308,7 +308,7 @@ extern "C" {
                             } else if (height - tolerance > owner->collision_min.y && height - tolerance > other->collision_min.y) {
                                 continue;
                             }
-                            clearance = (f32)((f64)other->ai_packet.mover_height + other->ai_packet.mover_height + packet->mover_height);
+                            clearance = other->ai_packet.mover_height + other->ai_packet.mover_height + packet->mover_height;
                             offset.x = other->position.x - destination->position.x;
                             if (!(clearance > offset.x && offset.x > -clearance)) {
                                 continue;
@@ -318,7 +318,7 @@ extern "C" {
                                 !((f64)height + owner->scaled_height >= other->collision_min.y)) {
                                 continue;
                             }
-                            distance = (f32)((f64)offset.x * offset.x + (f64)offset.z * offset.z);
+                            distance = offset.x * offset.x + offset.z * offset.z;
                             if (!((f64)clearance * clearance > distance)) {
                                 continue;
                             }

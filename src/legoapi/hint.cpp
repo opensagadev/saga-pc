@@ -362,7 +362,7 @@ void Hint_Process(f32 elapsed) {
         Hint_SetHint(hint, 0, 0);
     }
     target = Hint_AlphaTargetFn != NULL ? Hint_AlphaTargetFn() : 1.0f;
-    step = (f32)((f64)FRAMETIME * 3.0);
+    step = FRAMETIME * 3.0;
     hintsys.alpha = SeekLinearF(hintsys.alpha, target, step);
     hint = hintsys.active_hint;
     if (hint != NULL) {
