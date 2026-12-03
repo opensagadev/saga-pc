@@ -1565,7 +1565,9 @@ typedef struct gameobject_s { // size 0x10d8
             u32 portal_bits_0_19 : 20;  // 0x0eec:0
             u32 respawnable : 1;        // 0x0eec:20
             u32 respawn_at_origin : 1;  // 0x0eec:21
-            u32 portal_bits_22_31 : 10; // 0x0eec:22
+            u32 portal : 1;             // 0x0eec:22
+            u32 portal_update_room : 1; // 0x0eec:23
+            u32 portal_bits_24_31 : 8;  // 0x0eec:24
         };
 
         struct {              // size 0x4

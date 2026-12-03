@@ -383,14 +383,10 @@ void GameObjectOrigin(GAMEOBJECT *object) {
 
 void PortalGameObject(GAMEOBJECT *object, i32 enabled, i32 update_room, i16 room, NUGSCN *scene) {
     if (enabled != 0) {
-        object->portal_flags = ((object->portal_flags ^ ((update_room & 1) << 23)) & 0x00800000) ^ object->portal_flags;
+        object->portal_update_room = update_room;
         object->portal_flags |= APIOBJECT_PORTAL;
         if (room == -1) {
-            if (scene != NULL) {
-                room = NuPortalWhichRoom(scene, &object->collision_position);
-            } else {
-                room = -1;
-            }
+            room = scene != NULL ? NuPortalWhichRoom(scene, &object->collision_position) : -1;
         }
         object->portal_room = room;
     } else {
