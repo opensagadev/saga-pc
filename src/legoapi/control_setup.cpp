@@ -311,10 +311,10 @@ i32 PC_CONTROL_SCREEN::HashConfiguration(void) {
 void PC_CONTROL_SCREEN::SaveConfiguration(void) {
     i32 changed = 0;
     for (i32 i = 0; i < player_count; ++i) {
-        i32 port = ports[i];
-        if (port < 0) {
+        if (ports[i] < 0) {
             continue;
         }
+        i32 port = ports[i];
         changed = 1;
         PcInputSetDeadzone(port, (i32)deadzone[i]);
         if (PcInput_PortIsKeyboard(port)) {
