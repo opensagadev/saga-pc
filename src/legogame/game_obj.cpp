@@ -707,6 +707,8 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
     PLAYERCHARACTERCONFIG *game;
     u16 x;
     u16 z;
+    u16 target_x;
+    u16 target_z;
     u32 flags;
     i32 magnet;
     i32 sliding;
@@ -900,8 +902,6 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
         }
         if (object->movement_mode == 2) {
             f32 speed;
-            u16 target_x;
-            u16 target_z;
             if (magnet) {
                 if (object->player.context_animation == ACTION_JUMP || object->player.context_animation == ACTION_FALL) {
                     object->pitch_angle = 0;
