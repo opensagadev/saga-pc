@@ -1862,10 +1862,10 @@ void CutSceneSwapStreamAsset(INSTNUGCUTSCENE *instance) {
     if (triggers != NULL) {
         CUT_LOAD_TRIGGER_EVENT *from = saved->trigger_system->events;
         CUT_LOAD_TRIGGER_EVENT *to = triggers->events;
-        for (i = 0; i < triggers->count; ++i, ++from, ++to) {
-            STATE_ANIM *animation = to->state_animation;
-            *to = *from;
-            to->state_animation = animation;
+        for (i = 0; i < triggers->count; ++i) {
+            STATE_ANIM *animation = to[i].state_animation;
+            to[i] = from[i];
+            to[i].state_animation = animation;
         }
     }
 }
