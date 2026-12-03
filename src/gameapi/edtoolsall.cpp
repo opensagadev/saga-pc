@@ -585,12 +585,12 @@ extern "C" {
         if (edui_donotdraw == 0) {
             char text[1024];
             va_list args;
-            i32 left = (i32)(x * EduiScaleX);
+            i32 screen_x = (i32)(x * EduiScaleX);
             i32 top = (i32)(y * EduiScaleY);
             i32 clip_left = (i32)(clip_x * EduiScaleX);
             i32 clip_right = (i32)(clip_width * EduiScaleX);
             i32 width;
-            i32 text_x;
+            i32 left;
             char *end;
             NuQFntPushPrintMode(NUQFNT_MODE_2D);
             va_start(args, format);
@@ -599,24 +599,27 @@ extern "C" {
             width = (i32)NuQFntPrintLenU(font, text);
             switch (alignment) {
                 case EDUI_ALIGN_LEFT:
+                    left = screen_x;
                     break;
                 case EDUI_ALIGN_RIGHT:
-                    left -= width;
+                    left = screen_x - width;
                     break;
                 case EDUI_ALIGN_CENTRE:
-                    left -= width / 2;
+                    left = screen_x - width / 2;
+                    break;
+                default:
+                    left = screen_x;
                     break;
             }
-            text_x = left;
             if (left < clip_left) {
-                text_x = clip_left;
+                left = clip_left;
             }
             end = text + NuStrLen(text) - 1;
             while (width > clip_right && end > text) {
                 *end-- = 0;
                 width = (i32)NuQFntPrintLenU(font, text);
             }
-            NuQFntMove(font, (f32)text_x, (f32)top, 0.0f);
+            NuQFntMove(font, (f32)left, (f32)top, 0.0f);
             NuQFntPrintU(font, text);
             NuQFntPopPrintMode();
         }
