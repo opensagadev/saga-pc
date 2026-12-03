@@ -113,3 +113,10 @@ either.
 
 Do not make a global `static` to get a caller exact without a second witness: (5) is a real rule, but a
 function that reloads the variable after a pointer store disproves it.
+
+The stand-in body has two more costs. A caller whose last action is the hook call ends in `call hook; ret` with
+it, where retail has `jmp hook` (retail `xConditionMacro` ends in `jmp 0x512850`, `NuHGobjEvalAnimBlend2Root_3`
+likewise). And a small helper that calls the hook is no longer inlined into its callers
+(`AIScriptBufferAllocOrWarn` into xConditions, xActions, xConditionMacro, xActionMacro and
+ConditionsParseFinalise). So for a hook that retail tail-calls or that sits in an inlined helper, the stand-in is
+not what retail had; those hooks (0x512850, 0x5c12e0) stay empty until the real form is known.
