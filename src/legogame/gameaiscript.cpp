@@ -4404,7 +4404,8 @@ i32 Action_AttackOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *p
         }
         distance_squared = NuVecDistSqr(&target->position, &((APIOBJECT *)packet->owner)->position, &delta);
         attack_range = target->ai_packet.mover_height + processor->action_data_4 + object->ai_packet.mover_height;
-        if (distance_squared < (attack_range * attack_range)) {
+        attack_range *= attack_range;
+        if (distance_squared < attack_range) {
             fire = 1;
         }
     } else {
