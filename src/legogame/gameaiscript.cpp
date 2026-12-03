@@ -393,7 +393,7 @@ static void GizActionNextLocator(AISYS *sys, AILOCATORSET *set, i32 looping, i32
     if (locator != NULL) {
         i32 index;
         for (index = 0; index < set->locator_count; ++index) {
-            if (locator == &sys->locators[set->locator_entries[index]]) {
+            if (&sys->locators[set->locator_entries[index]] == locator) {
                 set->assigned[index] = 0xff;
                 current = index;
                 break;
@@ -405,8 +405,9 @@ static void GizActionNextLocator(AISYS *sys, AILOCATORSET *set, i32 looping, i32
     }
     candidate = current;
     for (;;) {
+        i32 count = set->locator_count;
         candidate += direction;
-        if (candidate >= set->locator_count) {
+        if (candidate >= count) {
             if (finish_at_end != 0) {
                 object->ai->locator = NULL;
                 return;
@@ -416,15 +417,15 @@ static void GizActionNextLocator(AISYS *sys, AILOCATORSET *set, i32 looping, i32
             } else {
                 direction = -1;
                 object->flags_low |= 0x100000;
-                candidate = set->locator_count - 2;
+                candidate = count - 2;
             }
         } else if (candidate < 0) {
             if (looping != 0) {
-                candidate = set->locator_count - 1;
+                candidate = count - 1;
             } else {
                 object->flags_low &= ~0x100000;
-                direction = 1;
                 candidate = 1;
+                direction = 1;
             }
         }
         if (candidate == current) {
@@ -9929,10 +9930,10 @@ extern "C" i32 Action_GetLocatorFromSet(AISYS *sys, AISCRIPTPROCESS *processor, 
     }
 
     if (ignore_assigned == -1) {
-        if (!next) {
-            ignore_assigned = 1;
-        } else {
+        if (next) {
             ignore_assigned = 0;
+        } else {
+            ignore_assigned = 1;
         }
     }
     if (object == NULL) {
