@@ -719,9 +719,7 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
 
     if ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_SHADOW_ORIENTATION) != 0) {
         NUVEC normal;
-        NUVEC corner;
-        NUVEC next;
-        NUVEC after;
+        NUVEC corner[3];
         NUVEC first_edge;
         NUVEC second_edge;
         NUVEC points[4];
@@ -770,25 +768,25 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
                     }
                 }
             }
-            corner.x = points[index].x;
-            corner.y = object->player.suspension[index].height;
-            corner.z = points[index].z;
+            corner[0].x = points[index].x;
+            corner[0].y = object->player.suspension[index].height;
+            corner[0].z = points[index].z;
         }
         normal = v000;
         for (index = 0; index < 4;) {
             i32 next_index = (index + 1) % 4;
             i32 after_index = (next_index + 1) % 4;
-            corner.x = points[index].x;
-            corner.y = object->player.suspension[index].height;
-            corner.z = points[index].z;
-            next.x = points[next_index].x;
-            next.y = object->player.suspension[next_index].height;
-            next.z = points[next_index].z;
-            after.x = points[after_index].x;
-            after.y = object->player.suspension[after_index].height;
-            after.z = points[after_index].z;
-            NuVecSub(&first_edge, &next, &corner);
-            NuVecSub(&second_edge, &after, &corner);
+            corner[0].x = points[index].x;
+            corner[0].y = object->player.suspension[index].height;
+            corner[0].z = points[index].z;
+            corner[1].x = points[next_index].x;
+            corner[1].y = object->player.suspension[next_index].height;
+            corner[1].z = points[next_index].z;
+            corner[2].x = points[after_index].x;
+            corner[2].y = object->player.suspension[after_index].height;
+            corner[2].z = points[after_index].z;
+            NuVecSub(&first_edge, &corner[1], &corner[0]);
+            NuVecSub(&second_edge, &corner[2], &corner[0]);
             NuVecCross(&first_edge, &first_edge, &second_edge);
             NuVecAdd(&normal, &normal, &first_edge);
             index++;
