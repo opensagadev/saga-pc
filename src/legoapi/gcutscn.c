@@ -855,10 +855,11 @@ void CutTriggerReset(CUT_TRIGGER_SET *set, char *name) {
     }
 }
 
-static f32 CutTriggerFabs(f32 value) {
-    i32 bits = *(i32 *)&value;
-    bits &= 0x7fffffff;
-    return *(f32 *)&bits;
+static f32 CutTriggerFabs(f32 f) {
+    f32 rv;
+
+    *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
+    return rv;
 }
 
 i32 CutTriggerEntryTest(CUT_TRIGGER_ENTRY *entry, NUVEC *pos, f32 radius) {
