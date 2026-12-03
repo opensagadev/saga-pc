@@ -659,7 +659,7 @@ u32 PC_DEVICE_BACKEND::CaptureScreenshot(u32 width, u32 height, void **data) {
     PC_TEXTURE_RESOURCE *target;
     PC_TEXTURE_RESOURCE *copy;
     ID3DXBuffer *buffer;
-    u32 size = 0;
+    u32 size;
     if (width == 0) {
         width = parameters.width;
     }
@@ -684,6 +684,7 @@ u32 PC_DEVICE_BACKEND::CaptureScreenshot(u32 width, u32 height, void **data) {
         }
         height = (u32)((f32)width / aspect);
     }
+    size = 0;
     target = NULL;
     copy = NULL;
     if (SUCCEEDED(device->CreateRenderTarget(width, height, 0x15, 0, 0, FALSE, &target, NULL))) {
