@@ -3721,7 +3721,7 @@ extern "C" {
     }
 
     static void PartRuntimeMatrixSetIdentity(NUMTX *matrix) {
-        PartRuntimeMatrixCopyPrivate(matrix, (NUMTX *)&ANI3_EVAL_IDENTITY_MATRIX);
+        PartRuntimeMatrixCopyPrivate(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
     }
 
     void edpartDestroy(i32 index) {

@@ -1629,6 +1629,11 @@ i32 nufile_lsn_allowed = 1;
 NUFILE_DEVICE *default_device = &host_device;
 u32 nustring_format = 1;
 char *NuBlankString = " ";
+// PC reads pairs of 16-bit code points, ending with a zero pair.
+u16 bad_equiv[8][2] = {{'a', '@'}, {'a', '4'}, {'e', '3'}, {'i', '1'}, {'l', '1'}, {'o', '0'}, {'t', '7'}, {0, 0}};
+u16 bad_fluff[26] = {
+    '!', '$', '%', '^', '&', '*', '(', ')', '_', '+', '-', '=', '{', '}', '[', ']', '@', '~', '#', '?', '<', '>', ',', '.', ' ', 0,
+};
 static NUFILE_WRITEBLOCK nufile_wblkinfo[1024];
 PC_NUDATFILEINFO *unpack_file_info = 0;
 static i32 ref_count;

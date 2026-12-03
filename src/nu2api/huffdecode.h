@@ -180,7 +180,7 @@ extern "C" {
     extern void *NuAllocPeakEnd0;
     extern char *NuBlankString;
     extern const f64 BoltRayAccelerationTimeSquared;
-    extern const u16 bad_fluff[26];
+    extern u16 bad_fluff[26];
     extern NUSTRINGBANK StringBank[3];
     extern i16 CurrentStringBank;
     extern u32 nustring_format;

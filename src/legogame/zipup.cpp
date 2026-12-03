@@ -54,7 +54,7 @@ static f32 ZipUpSwingDuration = 1.5f;
 char *ZipUpTypeNamePtr = "ZipUp";
 u32 ZipUpRopeCheatColour = 0xff103f10;
 static f32 ZipUpSwingOffsetHeight = 0.251503f;
-const NUVEC ZipUpHookOffset = {0.0f, -0.1143f, -0.0859f};
+NUVEC ZipUpHookOffset = {0.0f, -0.1143f, -0.0859f};
 i32 zipup_gizmotype_id = -1;
 f32 ZipUpRopeHalfWidth = 0.01f;
 f32 ZipUpMarkerOffsetZ = 0.9229f;
@@ -281,7 +281,7 @@ extern "C" void *ZipUps_ReserveBufferSpace(WORLDINFO *world) {
 }
 
 static void ZipUpResetSingle(ZIPUP *zipup) {
-    NuVecRotateX(&zipup->hook_position, (NUVEC *)&ZipUpHookOffset, zipup->hook_x_rotation);
+    NuVecRotateX(&zipup->hook_position, &ZipUpHookOffset, zipup->hook_x_rotation);
     NuVecRotateY(&zipup->hook_position, &zipup->hook_position, zipup->hook_y_rotation);
     NuVecAdd(&zipup->hook_position, &zipup->hook_origin, &zipup->hook_position);
     NewTerrPlatformsOff();

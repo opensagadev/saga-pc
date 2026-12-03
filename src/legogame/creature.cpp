@@ -3021,13 +3021,13 @@ u32 AdjustLayerBits(u32 mask, GAMEOBJECT *object) {
     return mask;
 }
 
-static const u8 CreatureMosHat[5] = {0, 0, 0, 7, 14};
-static const u8 CreatureMosHead[5] = {20, 20, 8, 8, 4};
-static const u8 CreatureMosBody[3] = {3, 9, 19};
-static const u8 CreatureMosArms[3] = {1, 12, 15};
-static const u8 CreatureMosHands[3] = {2, 13, 16};
-static const u8 CreatureMosWaist[3] = {6, 10, 17};
-static const u8 CreatureMosLegs[3] = {5, 11, 18};
+static u8 CreatureMosHat[5] = {0, 0, 0, 7, 14};
+static u8 CreatureMosHead[5] = {20, 20, 8, 8, 4};
+static u8 CreatureMosBody[3] = {3, 9, 19};
+static u8 CreatureMosArms[3] = {1, 12, 15};
+static u8 CreatureMosHands[3] = {2, 13, 16};
+static u8 CreatureMosWaist[3] = {6, 10, 17};
+static u8 CreatureMosLegs[3] = {5, 11, 18};
 
 static void SetLayersMos(GAMEOBJECT *object) {
     object->layer_mask = 0;
@@ -3040,9 +3040,9 @@ static void SetLayersMos(GAMEOBJECT *object) {
     object->layer_mask |= 1u << CreatureMosLegs[qrand() / 0x5556];
 }
 
-static const u8 CreatureCantinaHead[3] = {0, 3, 6};
-static const u8 CreatureCantinaBody[3] = {1, 4, 7};
-static const u8 CreatureCantinaLegs[3] = {2, 5, 8};
+static u8 CreatureCantinaHead[3] = {0, 3, 6};
+static u8 CreatureCantinaBody[3] = {1, 4, 7};
+static u8 CreatureCantinaLegs[3] = {2, 5, 8};
 
 static void SetLayersCantina(GAMEOBJECT *object) {
     object->layer_mask = 0;
@@ -3051,9 +3051,9 @@ static void SetLayersCantina(GAMEOBJECT *object) {
     object->layer_mask |= 1u << CreatureCantinaLegs[qrand() / 0x5556];
 }
 
-static const u8 CreatureCloudHead[3] = {1, 5, 7};
-static const u8 CreatureCloudBody[3] = {2, 3, 6};
-static const u8 CreatureCloudLegs[3] = {0, 4, 8};
+static u8 CreatureCloudHead[3] = {1, 5, 7};
+static u8 CreatureCloudBody[3] = {2, 3, 6};
+static u8 CreatureCloudLegs[3] = {0, 4, 8};
 
 static void SetLayersCloud(GAMEOBJECT *object) {
     object->layer_mask = 0;

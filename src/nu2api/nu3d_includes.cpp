@@ -437,8 +437,8 @@ extern "C" {
     } OCTREE_STACK_ENTRY;
 
     extern i32 NuTimeBarPeakResetInterval = 30;
-    extern const u32 NuTimeBar_EngineColours[7] = {0x7f00007f, 0x7f007f00, 0x7f007f50, 0x7f507f50, 0x7f000050, 0x7f40407f, 0x7f7f0000};
-    extern const u32 NuTimeBar_DefaultColours[16] = {
+    u32 NuTimeBar_EngineColours[7] = {0x7f00007f, 0x7f007f00, 0x7f007f50, 0x7f507f50, 0x7f000050, 0x7f40407f, 0x7f7f0000};
+    u32 NuTimeBar_DefaultColours[16] = {
         0x00000040, 0x22222240, 0x00004440, 0x00008840, 0x44000040, 0x88000040, 0x44004440, 0x88008840,
         0x00440040, 0x00880040, 0x00444440, 0x00888840, 0x44440040, 0x88880040, 0x44444440, 0x88888840,
     };
@@ -673,7 +673,7 @@ struct PC_POST_SHADOW_VECTOR : NUVEC {
 };
 
 extern "C" {
-    extern const __declspec(align(16)) NUMTX ANI3_EVAL_IDENTITY_MATRIX = {
+    __declspec(align(16)) NUMTX ANI3_EVAL_IDENTITY_MATRIX = {
         1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
     };
     extern const WCHAR PostDeferredLabel[17] = L"Deferred shading";
@@ -9621,6 +9621,8 @@ extern "C" {
     }
 
     NUCAMERA global_camera = {0};
+    NUVEC debris_box_corners[8] = {{-0.2f, -0.2f, -0.05f}, {0.2f, -0.2f, -0.05f}, {-0.2f, 0.2f, -0.05f}, {0.2f, 0.2f, -0.05f},
+                                   {-0.5f, -0.5f, 0.8f},   {0.5f, -0.5f, 0.8f},   {-0.5f, 0.5f, 0.8f},   {0.5f, 0.5f, 0.8f}};
 }
 i32 NuRndrStopUpdate = 0;
 __declspec(align(16)) NUMTX debris_box_camera_cache = {0};
@@ -12241,8 +12243,8 @@ extern "C" {
 
     NUMTX NuPortalProjectionInverse = {0};
     NUMTX NuPortalProjectionScratch = {0};
-    const NUVEC NuPortalBoundsOne = {1.0f, 1.0f, 1.0f};
-    const NUVEC NuPortalBoundsMinusOne = {-1.0f, -1.0f, -1.0f};
+    NUVEC NuPortalBoundsOne = {1.0f, 1.0f, 1.0f};
+    NUVEC NuPortalBoundsMinusOne = {-1.0f, -1.0f, -1.0f};
 
     static void computePortalExtents(NUPORTAL *portal, NUVEC *maximum, NUVEC *minimum) {
         i32 i;
@@ -18468,7 +18470,22 @@ extern "C" {
             }
         }
         for (; index < object->joint_count; ++index, ++matrix) {
-            *matrix = NuMtxSetIdentityTemplate;
+            matrix->m00 = ANI3_EVAL_IDENTITY_MATRIX.m00;
+            matrix->m01 = ANI3_EVAL_IDENTITY_MATRIX.m01;
+            matrix->m02 = ANI3_EVAL_IDENTITY_MATRIX.m02;
+            matrix->m03 = ANI3_EVAL_IDENTITY_MATRIX.m03;
+            matrix->m10 = ANI3_EVAL_IDENTITY_MATRIX.m10;
+            matrix->m11 = ANI3_EVAL_IDENTITY_MATRIX.m11;
+            matrix->m12 = ANI3_EVAL_IDENTITY_MATRIX.m12;
+            matrix->m13 = ANI3_EVAL_IDENTITY_MATRIX.m13;
+            matrix->m20 = ANI3_EVAL_IDENTITY_MATRIX.m20;
+            matrix->m21 = ANI3_EVAL_IDENTITY_MATRIX.m21;
+            matrix->m22 = ANI3_EVAL_IDENTITY_MATRIX.m22;
+            matrix->m23 = ANI3_EVAL_IDENTITY_MATRIX.m23;
+            matrix->m30 = ANI3_EVAL_IDENTITY_MATRIX.m30;
+            matrix->m31 = ANI3_EVAL_IDENTITY_MATRIX.m31;
+            matrix->m32 = ANI3_EVAL_IDENTITY_MATRIX.m32;
+            matrix->m33 = ANI3_EVAL_IDENTITY_MATRIX.m33;
         }
         AnimBuffEvalCB = NULL;
         AnimBuffEvalData = NULL;

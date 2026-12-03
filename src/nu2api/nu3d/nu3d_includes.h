@@ -269,8 +269,8 @@ extern "C" {
     extern i32 NuTimeBar_GpuFrameOutEnabled;
     extern const f64 NuTimeBarScanlineMicroseconds;
     extern const f64 NuTimeBarScanlinesPerFrame;
-    extern const u32 NuTimeBar_EngineColours[7];
-    extern const u32 NuTimeBar_DefaultColours[16];
+    extern u32 NuTimeBar_EngineColours[7];
+    extern u32 NuTimeBar_DefaultColours[16];
     extern const f32 NuTimeBarQFontSize;
     extern const f32 NuTimeBarQFontScale;
     extern const f64 NuTimeBarSlotWidth;
@@ -315,7 +315,7 @@ extern "C" {
     extern NUPLANE NuPortalCameraPlane;
     extern const char GHGJointFormatWarningPC[95];
     extern const char GHGSceneFormatWarningPC[87];
-    extern const NUVEC debris_box_corners[8];
+    extern NUVEC debris_box_corners[8];
     void NuFree(void *user_data, const char *file, i32 line);
     extern u8 NuAnimDataBitCount[256];
     extern i32 NuAnimDataBitCountInitialized;
@@ -339,8 +339,8 @@ extern "C" {
     extern u8 fstackmem[NU_PORTAL_STACK_SIZE];
     extern NUPORTAL_FRUSTUM **NuPortalFrusta;
     extern i32 *NuPortalFrustumCount;
-    extern const NUVEC NuPortalBoundsOne;
-    extern const NUVEC NuPortalBoundsMinusOne;
+    extern NUVEC NuPortalBoundsOne;
+    extern NUVEC NuPortalBoundsMinusOne;
     extern NUVEC NuPortalWorldCamera;
     extern NUVEC *NuPortalOverrideCamera;
     extern i16 NuPortalCameraRoom;

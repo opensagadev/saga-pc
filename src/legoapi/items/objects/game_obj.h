@@ -46,11 +46,11 @@ extern "C" {
     extern i32 KillPartsPreviousVariant;
     extern f32 KillPartsTieTrailScale;
     extern NUVEC KillPartsTieSpinTranslation;
-    extern const NUVEC GAMEOBJECT_ROTATION_BUGGY_OFFSETS[4];
-    extern const NUVEC GAMEOBJECT_ROTATION_RADIOCAR_OFFSETS[4];
-    extern const NUVEC GAMEOBJECT_ROTATION_POLICECAR_OFFSETS[4];
-    extern const NUVEC GAMEOBJECT_ROTATION_MOWER_OFFSETS[4];
-    extern const NUVEC GAMEOBJECT_ROTATION_DEFAULT_OFFSETS[4];
+    extern NUVEC GAMEOBJECT_ROTATION_BUGGY_OFFSETS[4];
+    extern NUVEC GAMEOBJECT_ROTATION_RADIOCAR_OFFSETS[4];
+    extern NUVEC GAMEOBJECT_ROTATION_POLICECAR_OFFSETS[4];
+    extern NUVEC GAMEOBJECT_ROTATION_MOWER_OFFSETS[4];
+    extern NUVEC GAMEOBJECT_ROTATION_DEFAULT_OFFSETS[4];
     extern i16 id_PKDROID;
     void ManageGameObjects(void);
     extern f32 CurrentSpeed;

@@ -2236,7 +2236,7 @@ extern "C" {
     u8 HubEpisodeRed = 255;
     u8 HubEpisodeGreen = 191;
 }
-static const NUVEC HubPercentPosition = {-26.713f, 0.7f, -48.777f};
+static NUVEC HubPercentPosition = {-26.713f, 0.7f, -48.777f};
 extern "C" {
     f32 stats_xscale = 1.0f;
     f32 HubTrueJediLabelOffset = 0.235f;
@@ -2269,7 +2269,7 @@ extern "C" void Hub_Draw3D(WORLDINFO *world) {
         u32 colour;
         sprintf(text, "%.1f%%", (f64)(save->completion_points * 100) / (f64)HubCompletionPoints);
         HubStatsTextMatrix(&matrix, angle);
-        NuMtxTranslate(&matrix, const_cast<NUVEC *>(&HubPercentPosition));
+        NuMtxTranslate(&matrix, &HubPercentPosition);
         matrix.m31 += bob;
         NuQFntPushPrintMode(NUQFNT_MODE_3D);
         NuQFntSet(QFont3DZ);
@@ -2283,7 +2283,7 @@ extern "C" void Hub_Draw3D(WORLDINFO *world) {
         NuQFntPopPrintMode();
         Text_MakeTime(save->game_time, 1, 1, 1, text);
         HubStatsTextMatrix(&matrix, angle);
-        NuMtxTranslate(&matrix, const_cast<NUVEC *>(&HubPercentPosition));
+        NuMtxTranslate(&matrix, &HubPercentPosition);
         matrix.m31 += bob;
         matrix.m31 = (f32)(matrix.m31 + (f64)0.16f);
         NuQFntPushPrintMode(NUQFNT_MODE_3D);

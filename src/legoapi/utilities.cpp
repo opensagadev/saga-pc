@@ -82,7 +82,7 @@ static void ReflectionCopyMatrix(NUMTX *result, NUMTX *source) {
 }
 
 static void UtilitiesMtxSetIdentity(NUMTX *matrix) {
-    ReflectionCopyMatrix(matrix, (NUMTX *)&ANI3_EVAL_IDENTITY_MATRIX);
+    ReflectionCopyMatrix(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
 }
 
 NUVEC v001 = {0.0f, 0.0f, 1.0f};

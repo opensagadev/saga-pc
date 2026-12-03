@@ -728,13 +728,13 @@ extern "C" {
         NUVEC specular_colour;             // 0xb0
     } NUPRIM_LIGHT_PACKET;
 
-    __declspec(align(16)) extern const u32 ClipOutcodeMask32[4] = {32, 32, 32, 32};
-    __declspec(align(16)) extern const u32 ClipOutcodeMask16[4] = {16, 16, 16, 16};
-    __declspec(align(16)) extern const u32 ClipOutcodeMask1[4] = {1, 1, 1, 1};
-    __declspec(align(16)) extern const u32 ClipOutcodeMask2[4] = {2, 2, 2, 2};
-    __declspec(align(16)) extern const u32 ClipOutcodeMask8[4] = {8, 8, 8, 8};
-    __declspec(align(16)) extern const u32 ClipOutcodeMask4[4] = {4, 4, 4, 4};
-    __declspec(align(16)) extern const f32 ClipOutcodeMinusOne[4] = {-1.0f, -1.0f, -1.0f, -1.0f};
+    __declspec(align(16)) u32 ClipOutcodeMask32[4] = {32, 32, 32, 32};
+    __declspec(align(16)) u32 ClipOutcodeMask16[4] = {16, 16, 16, 16};
+    __declspec(align(16)) u32 ClipOutcodeMask1[4] = {1, 1, 1, 1};
+    __declspec(align(16)) u32 ClipOutcodeMask2[4] = {2, 2, 2, 2};
+    __declspec(align(16)) u32 ClipOutcodeMask8[4] = {8, 8, 8, 8};
+    __declspec(align(16)) u32 ClipOutcodeMask4[4] = {4, 4, 4, 4};
+    __declspec(align(16)) f32 ClipOutcodeMinusOne[4] = {-1.0f, -1.0f, -1.0f, -1.0f};
     typedef struct PC_EFFECT PC_EFFECT;
 
     /* ID3DXEffect method table up to ID3DXBaseEffect::SetTexture (slot 52). */
