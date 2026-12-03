@@ -185,8 +185,9 @@ void RememberPlayerIDs(i32 force, i32 first_id, i32 second_id) {
     ids[1] = second_id;
     for (index = 0; index < 2; ++index) {
         i32 id = ids[index];
-        if (id != -1 && (CDataList[id].model_flags & CHARACTER_MODEL_VEHICLE) == 0 && id != PlayerID[index] && Collection_Got(id) == 1 &&
-            GCDataList[id].hover_fall_mode != 0 && id != PlayerID[(index - 1) & 1]) {
+        i32 got;
+        if (id != -1 && (CDataList[id].model_flags & CHARACTER_MODEL_VEHICLE) == 0 && id != PlayerID[index] &&
+            (got = Collection_Got(id)) != 0 && got == 1 && GCDataList[id].hover_fall_mode != 0 && id != PlayerID[(index - 1) & 1]) {
             PlayerID[index] = id;
         }
     }
