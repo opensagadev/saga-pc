@@ -12277,7 +12277,7 @@ extern "C" {
         return 1;
     }
 
-    static NUPORTAL_FRUSTUM *buildPortalFrustrum(NUPORTAL *portal, i16 room_id) {
+    static NUPORTAL_FRUSTUM *buildPortalFrustrum(NUPORTAL *portal, i32 room_id) {
         NUPORTAL_FRUSTUM *frustum = allocateFrustrum(portal->vertex_count);
         NUVEC camera_position;
         camera_position.x = NuPortalLocalView.m30;
@@ -21063,7 +21063,7 @@ extern "C" {
         }
     }
 
-    static i32 clipPartialPortal(NUPORTAL *portal, NUGSCNROOM *room, i16 room_id, NUPORTAL_FRUSTUM *frustum, NUPORTAL_FRUSTUM **result) {
+    static i32 clipPartialPortal(NUPORTAL *portal, NUGSCNROOM *room, i32 room_id, NUPORTAL_FRUSTUM *frustum, NUPORTAL_FRUSTUM **result) {
         i32 i;
         i32 in_front = 0;
         NUVEC portal_minimum;
