@@ -1966,6 +1966,7 @@ void ChallangeCash_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
 }
 
 void ChallangeCash_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
+    f32 delay = 0.0f;
     NUVEC target = {0.0f, STATSPOSY, 1.0f};
     switch (stage->step) {
         case STATUS_STEP_START:
@@ -1984,7 +1985,6 @@ void ChallangeCash_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 ela
             }
             if (previous < 1.0f && stage->step_time >= 1.0f) {
                 i32 coin;
-                f32 delay = 0.0f;
                 for (coin = 0; coin < 50; ++coin) {
                     ADD_GAME_MESSAGE message;
                     NUVEC position = {0.0f, (f32)(((f64)qrand() * (f64)(1.0f / 65535.0f)) * (f64)0.1f), 1.0f};
@@ -2004,8 +2004,8 @@ void ChallangeCash_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 ela
                     message.duration = COINMSGTIME;
                     message.score = GizmoPickupType[2].score;
                     message.delay = delay;
-                    message.update_fn = GameMsg_DrawAdjustNewPos_CoinToTotal;
                     message.end_fn = EndScoreMessage;
+                    message.update_fn = GameMsg_DrawAdjustNewPos_CoinToTotal;
                     AddGameMsg(&message);
                     if (delay == 0.0f) {
                         NewStatusRumbleBuzz(-1, 0.0f, 0.0f, 1);
