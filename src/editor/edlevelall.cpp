@@ -1318,7 +1318,7 @@ static inline void VuVecMtxTransform(VuVec &result, VuVec &v, NUMTX *matrix) {
 }
 
 /* Rotates a direction by the matrix's 3x3 part. */
-static inline void VuMtxRotateVec(const VuMtx &matrix, const VuVec &v, VuVec &result) {
+static inline void VuMtxRotateVec(VuVec &result, const VuVec &v, const VuMtx &matrix) {
     f32 x = v.x * matrix.matrix.m00 + v.y * matrix.matrix.m10 + v.z * matrix.matrix.m20;
     f32 y = v.x * matrix.matrix.m01 + v.y * matrix.matrix.m11 + v.z * matrix.matrix.m21;
     result.z = v.x * matrix.matrix.m02 + v.y * matrix.matrix.m12 + v.z * matrix.matrix.m22;
@@ -3316,7 +3316,7 @@ void EdManipulator::GetAxisLocators(VuVec &origin, VuVec *points, VuMtx *matrix)
     VuVecCopy(points[6], (points[2] + points[3]) * 0.5f);
     if (matrix != NULL) {
         for (i32 index = 0; index < 8; index++) {
-            VuMtxRotateVec(*matrix, points[index], points[index]);
+            VuMtxRotateVec(points[index], points[index], *matrix);
         }
     }
     for (i32 index = 0; index < 8; index++) {
@@ -5930,8 +5930,8 @@ i32 EdManipulator::SelectAxis(EdInputContext &input, VuVec &origin, VuVec &first
             break;
     }
     if (matrix != NULL) {
-        VuMtxRotateVec(*matrix, first, first);
-        VuMtxRotateVec(*matrix, second, second);
+        VuMtxRotateVec(first, first, *matrix);
+        VuMtxRotateVec(second, second, *matrix);
         VuVecNormalise(first, first);
         VuVecNormalise(second, second);
     }
@@ -8922,7 +8922,7 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
             case 1:
             case 2:
             case 3: {
-                VuMtxRotateVec(transform, first, projected);
+                VuMtxRotateVec(projected, first, transform);
                 f32 length = VuVecLength(projected);
                 length = Scale * length;
                 f32 movement = VuVecDot(delta, first);
@@ -8946,7 +8946,7 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
             case 4:
             case 5:
             case 6: {
-                VuMtxRotateVec(transform, first, projected);
+                VuMtxRotateVec(projected, first, transform);
                 f32 length = Scale * VuVecLength(projected);
                 f32 movement = VuVecDot(delta, second) + VuVecDot(delta, first);
                 if (movement == 0.0f) {
