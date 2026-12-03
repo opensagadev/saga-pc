@@ -334,13 +334,10 @@ PART *TargetPart(GAMEOBJECT *object, NUVEC *position, NUVEC *direction, f32 radi
             best = part;
         }
     }
-    if (best != NULL) {
-        return best;
+    if (best == NULL && previous != NULL) {
+        best = previous;
     }
-    if (previous != NULL) {
-        return previous;
-    }
-    return NULL;
+    return best;
 }
 
 PART *Part_FindFromHSpecial(nuhspecial_s *special) {
