@@ -1581,12 +1581,10 @@ void AIPathCnxControlSysUpdate(AI_CONTROL_SYSTEM *system) {
                     end = 1024;
                 }
                 frame = (i32)cut->current_frame;
-                if (frame >= 1) {
-                    if (frame > end) {
-                        frame = end;
-                    }
-                } else {
+                if (frame < 1) {
                     frame = 1;
+                } else if (frame > end) {
+                    frame = end;
                 }
                 --frame;
                 active = controller->on_frames[frame / 32] & (1 << (frame % 32));
