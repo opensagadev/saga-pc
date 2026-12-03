@@ -5475,7 +5475,7 @@ extern "C" i32 Action_CreateSplineCreatures(AISYS *system, AISCRIPTPROCESS *proc
     NUVEC spline_offset = {0.0f, 0.0f, 0.0f};
     i32 i;
     struct nugspline_s *spline;
-    i32 model;
+    i16 model;
     i16 models[10];
     struct nugspline_s *splines[32];
     SPLINEPOS spline_position;
