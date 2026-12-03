@@ -15367,7 +15367,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
         for (col = 0; col < cols; ++col) {
             {
                 i32 colour;
-                u32 converted;
+                i32 converted;
                 direction.x = x0;
                 direction.y = -y0 * camera.aspect;
                 direction.z = adjacent;
@@ -15399,16 +15399,16 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                 colour = ((u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) | ((u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) << 8) |
                           ((u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) << 16) | ((u32)128 << 24));
                 if (NuPrimNeedsOverbrightening != 0) {
-                    converted = ((colour >> 16) & 0xff) + ((colour & 0xff) << 16) + (colour & 0xff000000u) + (colour & 0xff00);
+                    converted = ((colour & 0xff) << 16) + ((colour >> 16) & 0xff) + (colour & 0xff00) + (colour & 0xff000000);
                 } else {
-                    converted = ((colour >> 1) & 0x7f00) + ((colour & 0xfe) << 15) + ((colour >> 17) & 0x7f) + (colour & 0xff000000u);
+                    converted = ((colour & 0xfe) << 15) + ((colour >> 1) & 0x7f00) + ((colour >> 17) & 0x7f) + (colour & 0xff000000);
                 }
                 NuPrimStreamBufferPointer->vertex_ptr->colour = converted;
                 NuPrim2DAddXYZ(x0, y0, 0.0f);
             }
             {
                 i32 colour;
-                u32 converted;
+                i32 converted;
                 direction.x = x1;
                 direction.y = -y0 * camera.aspect;
                 direction.z = adjacent;
@@ -15440,9 +15440,9 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                 colour = ((u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) | ((u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) << 8) |
                           ((u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) << 16) | ((u32)128 << 24));
                 if (NuPrimNeedsOverbrightening != 0) {
-                    converted = ((colour >> 16) & 0xff) + ((colour & 0xff) << 16) + (colour & 0xff000000u) + (colour & 0xff00);
+                    converted = ((colour & 0xff) << 16) + ((colour >> 16) & 0xff) + (colour & 0xff00) + (colour & 0xff000000);
                 } else {
-                    converted = ((colour >> 1) & 0x7f00) + ((colour & 0xfe) << 15) + ((colour >> 17) & 0x7f) + (colour & 0xff000000u);
+                    converted = ((colour & 0xfe) << 15) + ((colour >> 1) & 0x7f00) + ((colour >> 17) & 0x7f) + (colour & 0xff000000);
                 }
                 NuPrimStreamBufferPointer->vertex_ptr->colour = converted;
                 NuPrim2DAddXYZ(x1, y0, 0.0f);
@@ -15450,7 +15450,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
             if ((cols - 1) != col) {
                 {
                     i32 colour;
-                    u32 converted;
+                    i32 converted;
                     direction.x = x0;
                     direction.y = -y0 * camera.aspect;
                     direction.z = adjacent;
@@ -15485,16 +15485,16 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                         colour = ((u32)(u8)component | ((u32)(u8)component << 8) | ((u32)(u8)component << 16) | ((u32)128 << 24));
                     }
                     if (NuPrimNeedsOverbrightening != 0) {
-                        converted = ((colour >> 16) & 0xff) + ((colour & 0xff) << 16) + (colour & 0xff000000u) + (colour & 0xff00);
+                        converted = ((colour & 0xff) << 16) + ((colour >> 16) & 0xff) + (colour & 0xff00) + (colour & 0xff000000);
                     } else {
-                        converted = ((colour >> 1) & 0x7f00) + ((colour & 0xfe) << 15) + ((colour >> 17) & 0x7f) + (colour & 0xff000000u);
+                        converted = ((colour & 0xfe) << 15) + ((colour >> 1) & 0x7f00) + ((colour >> 17) & 0x7f) + (colour & 0xff000000);
                     }
                     NuPrimStreamBufferPointer->vertex_ptr->colour = converted;
                     NuPrim2DAddXYZ(x0, y0, 0.0f);
                 }
                 {
                     i32 colour;
-                    u32 converted;
+                    i32 converted;
                     direction.x = x0;
                     direction.y = -y1 * camera.aspect;
                     direction.z = adjacent;
@@ -15529,16 +15529,16 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                         colour = ((u32)(u8)component | ((u32)(u8)component << 8) | ((u32)(u8)component << 16) | ((u32)128 << 24));
                     }
                     if (NuPrimNeedsOverbrightening != 0) {
-                        converted = ((colour >> 16) & 0xff) + ((colour & 0xff) << 16) + (colour & 0xff000000u) + (colour & 0xff00);
+                        converted = ((colour & 0xff) << 16) + ((colour >> 16) & 0xff) + (colour & 0xff00) + (colour & 0xff000000);
                     } else {
-                        converted = ((colour >> 1) & 0x7f00) + ((colour & 0xfe) << 15) + ((colour >> 17) & 0x7f) + (colour & 0xff000000u);
+                        converted = ((colour & 0xfe) << 15) + ((colour >> 1) & 0x7f00) + ((colour >> 17) & 0x7f) + (colour & 0xff000000);
                     }
                     NuPrimStreamBufferPointer->vertex_ptr->colour = converted;
                     NuPrim2DAddXYZ(x0, y1, 0.0f);
                 }
                 {
                     i32 colour;
-                    u32 converted;
+                    i32 converted;
                     direction.x = x1;
                     direction.y = -y0 * camera.aspect;
                     direction.z = adjacent;
@@ -15573,16 +15573,16 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                         colour = ((u32)(u8)component | ((u32)(u8)component << 8) | ((u32)(u8)component << 16) | ((u32)128 << 24));
                     }
                     if (NuPrimNeedsOverbrightening != 0) {
-                        converted = ((colour >> 16) & 0xff) + ((colour & 0xff) << 16) + (colour & 0xff000000u) + (colour & 0xff00);
+                        converted = ((colour & 0xff) << 16) + ((colour >> 16) & 0xff) + (colour & 0xff00) + (colour & 0xff000000);
                     } else {
-                        converted = ((colour >> 1) & 0x7f00) + ((colour & 0xfe) << 15) + ((colour >> 17) & 0x7f) + (colour & 0xff000000u);
+                        converted = ((colour & 0xfe) << 15) + ((colour >> 1) & 0x7f00) + ((colour >> 17) & 0x7f) + (colour & 0xff000000);
                     }
                     NuPrimStreamBufferPointer->vertex_ptr->colour = converted;
                     NuPrim2DAddXYZ(x1, y0, 0.0f);
                 }
                 {
                     i32 colour;
-                    u32 converted;
+                    i32 converted;
                     direction.x = x1;
                     direction.y = -y1 * camera.aspect;
                     direction.z = adjacent;
@@ -15617,16 +15617,16 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                         colour = ((u32)(u8)component | ((u32)(u8)component << 8) | ((u32)(u8)component << 16) | ((u32)128 << 24));
                     }
                     if (NuPrimNeedsOverbrightening != 0) {
-                        converted = ((colour >> 16) & 0xff) + ((colour & 0xff) << 16) + (colour & 0xff000000u) + (colour & 0xff00);
+                        converted = ((colour & 0xff) << 16) + ((colour >> 16) & 0xff) + (colour & 0xff00) + (colour & 0xff000000);
                     } else {
-                        converted = ((colour >> 1) & 0x7f00) + ((colour & 0xfe) << 15) + ((colour >> 17) & 0x7f) + (colour & 0xff000000u);
+                        converted = ((colour & 0xfe) << 15) + ((colour >> 1) & 0x7f00) + ((colour >> 17) & 0x7f) + (colour & 0xff000000);
                     }
                     NuPrimStreamBufferPointer->vertex_ptr->colour = converted;
                     NuPrim2DAddXYZ(x1, y1, 0.0f);
                 }
                 {
                     i32 colour;
-                    u32 converted;
+                    i32 converted;
                     direction.x = x1;
                     direction.y = -y0 * camera.aspect;
                     direction.z = adjacent;
@@ -15661,16 +15661,16 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                         colour = ((u32)(u8)component | ((u32)(u8)component << 8) | ((u32)(u8)component << 16) | ((u32)128 << 24));
                     }
                     if (NuPrimNeedsOverbrightening != 0) {
-                        converted = ((colour >> 16) & 0xff) + ((colour & 0xff) << 16) + (colour & 0xff000000u) + (colour & 0xff00);
+                        converted = ((colour & 0xff) << 16) + ((colour >> 16) & 0xff) + (colour & 0xff00) + (colour & 0xff000000);
                     } else {
-                        converted = ((colour >> 1) & 0x7f00) + ((colour & 0xfe) << 15) + ((colour >> 17) & 0x7f) + (colour & 0xff000000u);
+                        converted = ((colour & 0xfe) << 15) + ((colour >> 1) & 0x7f00) + ((colour >> 17) & 0x7f) + (colour & 0xff000000);
                     }
                     NuPrimStreamBufferPointer->vertex_ptr->colour = converted;
                     NuPrim2DAddXYZ(x1, y0, 0.0f);
                 }
                 {
                     i32 colour;
-                    u32 converted;
+                    i32 converted;
                     direction.x = x0;
                     direction.y = -y1 * camera.aspect;
                     direction.z = adjacent;
@@ -15705,9 +15705,9 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                         colour = ((u32)(u8)component | ((u32)(u8)component << 8) | ((u32)(u8)component << 16) | ((u32)128 << 24));
                     }
                     if (NuPrimNeedsOverbrightening != 0) {
-                        converted = ((colour >> 16) & 0xff) + ((colour & 0xff) << 16) + (colour & 0xff000000u) + (colour & 0xff00);
+                        converted = ((colour & 0xff) << 16) + ((colour >> 16) & 0xff) + (colour & 0xff00) + (colour & 0xff000000);
                     } else {
-                        converted = ((colour >> 1) & 0x7f00) + ((colour & 0xfe) << 15) + ((colour >> 17) & 0x7f) + (colour & 0xff000000u);
+                        converted = ((colour & 0xfe) << 15) + ((colour >> 1) & 0x7f00) + ((colour >> 17) & 0x7f) + (colour & 0xff000000);
                     }
                     NuPrimStreamBufferPointer->vertex_ptr->colour = converted;
                     NuPrim2DAddXYZ(x0, y1, 0.0f);

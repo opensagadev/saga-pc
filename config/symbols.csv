@@ -328,7 +328,7 @@ address,symbol,size,ctype
 0x41f940,_Players_Init,1355,void __cdecl(void)
 0x41fe90,_InitAICreatures,526,void __cdecl(AISYS *)
 0x4200a0,_fun_004200a0,28,
-0x4200c0,?PcControlPrimColour@@YAXI@Z,108,
+0x4200c0,?PcControlPrimColour@@YAXH@Z,108,
 0x420130,?ControlSetupPushCoordinateSystem@@YAXH@Z,15,
 0x420140,?ControlSetupPopCoordinateSystem@@YAXXZ,28,
 0x420160,?IsScreenActive@PC_CONTROL_SCREEN@@QAEHXZ,5,
