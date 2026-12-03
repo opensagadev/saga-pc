@@ -30,28 +30,22 @@ static inline void RtlVuVecCopy(VuVec &destination, const VuVec &source) {
     destination.w = source.w;
 }
 
-static inline VuVec RtlVuVecAdd(const VuVec &a, const VuVec &b) {
-    VuVec sum;
+static inline void RtlVuVecAdd(VuVec &sum, const VuVec &a, const VuVec &b) {
     sum.x = a.x + b.x;
     sum.y = a.y + b.y;
     sum.z = a.z + b.z;
-    return sum;
 }
 
-static inline VuVec RtlVuVecSub(const VuVec &a, const VuVec &b) {
-    VuVec difference;
+static inline void RtlVuVecSub(VuVec &difference, const VuVec &a, const VuVec &b) {
     difference.x = a.x - b.x;
     difference.y = a.y - b.y;
     difference.z = a.z - b.z;
-    return difference;
 }
 
-static inline VuVec RtlVuVecScale(const VuVec &a, f32 scale) {
-    VuVec product;
+static inline void RtlVuVecScale(VuVec &product, const VuVec &a, f32 scale) {
     product.x = a.x * scale;
     product.y = a.y * scale;
     product.z = a.z * scale;
-    return product;
 }
 
 /* Unit-length copy of a direction, as a point (w = 1). */
@@ -330,21 +324,34 @@ void RTLHelper::Process(void *object, EdInputContext &input) {
         plane.xyz = *reinterpret_cast<NUVEC *>(&global_camera.mtx.m20);
         plane.w = -(plane.x * position.x + plane.y * position.y + plane.z * position.z);
         if (LineToPlaneIntersecion(input.ray_start, input.ray_direction, plane, &intersection)) {
-            VuVec difference = RtlVuVecSub(intersection, position);
+            VuVec difference;
+            RtlVuVecSub(difference, intersection, position);
             RtlVuVecCopy(delta, difference);
             if (input.GetPress(25) != 0.0f || input.GetHold(25) == 0.0f) {
                 RtlVuVecCopy(direction, difference);
                 RtlVuVecNormalise(direction, direction);
-                RtlVuVecCopy(inner_point, RtlVuVecAdd(position, RtlVuVecScale(direction, light->inner_radius)));
-                RtlVuVecCopy(outer_point, RtlVuVecAdd(position, RtlVuVecScale(direction, light->outer_radius)));
+                VuVec inner_offset;
+                VuVec inner_sum;
+                VuVec outer_offset;
+                VuVec outer_sum;
+                RtlVuVecScale(inner_offset, direction, light->inner_radius);
+                RtlVuVecAdd(inner_sum, position, inner_offset);
+                RtlVuVecCopy(inner_point, inner_sum);
+                RtlVuVecScale(outer_offset, direction, light->outer_radius);
+                RtlVuVecAdd(outer_sum, position, outer_offset);
+                RtlVuVecCopy(outer_point, outer_sum);
                 NuCameraTransformScreenClip(&screen_cursor.xyz, &intersection.xyz, 1, NULL);
                 NuCameraTransformScreenClip(&screen_inner.xyz, &inner_point.xyz, 1, NULL);
                 NuCameraTransformScreenClip(&screen_outer.xyz, &outer_point.xyz, 1, NULL);
                 screen_outer.z = 0.0f;
                 screen_inner.z = 0.0f;
                 screen_cursor.z = 0.0f;
-                f32 inner_distance = RtlVuVecLengthSq(RtlVuVecSub(screen_cursor, screen_inner));
-                f32 outer_distance = RtlVuVecLengthSq(RtlVuVecSub(screen_cursor, screen_outer));
+                VuVec to_inner;
+                VuVec to_outer;
+                RtlVuVecSub(to_inner, screen_cursor, screen_inner);
+                f32 inner_distance = RtlVuVecLengthSq(to_inner);
+                RtlVuVecSub(to_outer, screen_cursor, screen_outer);
+                f32 outer_distance = RtlVuVecLengthSq(to_outer);
                 f32 nearest_distance;
                 i32 nearest_mode;
                 if (inner_distance < outer_distance) {

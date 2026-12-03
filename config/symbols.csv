@@ -10215,9 +10215,9 @@ address,symbol,size,ctype
 0x633f30,_RtlSpecularState,129,"static void (const NUVEC *, const NUVEC4 *)"
 0x633fc0,?RtlVuVecCopy@@YAXAAUVuVec@@ABU1@@Z,23,"static void (VuVec &, const VuVec &)"
 0x633fe0,_RtlVuVecMake,28,
-0x634000,?RtlVuVecAdd@@YA?AUVuVec@@ABU1@0@Z,29,"static VuVec (const VuVec &, const VuVec &)"
-0x634020,?RtlVuVecSub@@YA?AUVuVec@@ABU1@0@Z,29,"static VuVec (const VuVec &, const VuVec &)"
-0x634040,?RtlVuVecScale@@YA?AUVuVec@@ABU1@M@Z,29,"static VuVec (const VuVec &, f32)"
+0x634000,?RtlVuVecAdd@@YAXAAUVuVec@@ABU1@1@Z,29,"static void (VuVec &, const VuVec &, const VuVec &)"
+0x634020,?RtlVuVecSub@@YAXAAUVuVec@@ABU1@1@Z,29,"static void (VuVec &, const VuVec &, const VuVec &)"
+0x634040,?RtlVuVecScale@@YAXAAUVuVec@@ABU1@M@Z,29,"static void (VuVec &, const VuVec &, f32)"
 0x634060,?RtlVuVecNormalise@@YAXAAUVuVec@@0@Z,18,"static void (VuVec &, VuVec &)"
 0x634080,?RtlVuVecLengthSq@@YAMABUVuVec@@@Z,33,static f32 (const VuVec &)
 0x6340b0,?RtlVuVecLength@@YAMABUVuVec@@@Z,46,static f32 (const VuVec &)
