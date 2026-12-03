@@ -1167,7 +1167,7 @@
     "build/obj/nu2api/keyboard_read.obj": "3d3fb8d9243920e031f10fe5c8e597772527a90c923967410c5ba419623103e1",
     "build/obj/nu2api/listman.obj": "3cd2786d553d011e64277b57800dd9b626470b4d795c2d91ef9fce900d02353f",
     "build/obj/nu2api/nu3d_includes.obj": "82a8bbf795eef14cf8600683cce66e1f52ec657c3d010992a7b2aedd3152716f",
-    "build/obj/nu2api/nu3d_pc_includes.obj": "17299c70c115a2eaec22c4348a9f1dde37ae8a9d5191d002623a2cd099b4d744",
+    "build/obj/nu2api/nu3d_pc_includes.obj": "30e326fa45039e4cb4841907361f1578e527c2e3f2162b731d1c2746f1efbbb9",
     "build/obj/nu2api/nu3d_platform.obj": "c11e41477a089d46a5ab7284be6a1d439d54376b9efee3a537dc6131e9d26a6a",
     "build/obj/nu2api/nualloc.obj": "e673d91f5f4597fafe3db1a8c1753e5695a0f3ecb0025708a05802fc9f64656c",
     "build/obj/nu2api/nuapi.obj": "36e6d20c91409f0853fae6f4e15d27085dd1a468f4a29116909d45dcc2dd9fc6",
@@ -915671,7 +915671,7 @@
       "metadata_sha256": "8db2c5d8c2d3384c4236322649d7430677ce4d2be2f3ef6e366518ce0af3fd9c",
       "header_path": "build/data-members/all_headers.h",
       "header_sha256": "b58dae3564d22c79f01f0eeed195498c4c83b1078a3e14fe9584774fe85e8c42",
-      "geometry_object_sha256": "b048c43fc57942418bc5335f25887c491ea5b3307033bc88a06e3cd0e79b8f5e",
+      "geometry_object_sha256": "daa8ef5a476d319ce376952514176e61a6bd4fce109f846b78a565894eff3392",
       "toolchain_sha256": "c4a1b51fa201190a0f051049684f4203be44a19e5a9c5b6265e7c14a0d5311bc",
       "implementation_sha256": "941b8181556e6adcbe797a3f61b214c13f3898135d7e5f3c7a769e309fd081a8",
       "headers": {
@@ -916118,7 +916118,7 @@
         },
         "src/nu2api/nu3d_pc_includes.cpp": {
           "source_sha256": "8d901984106d015a9c594de718757d1cf4d429359909c17e85d224469954fa39",
-          "object_sha256": "17299c70c115a2eaec22c4348a9f1dde37ae8a9d5191d002623a2cd099b4d744"
+          "object_sha256": "30e326fa45039e4cb4841907361f1578e527c2e3f2162b731d1c2746f1efbbb9"
         },
         "src/nu2api/nurndr.cpp": {
           "source_sha256": "6580d7422567bc5661ab33ab62ed0e2cf113e9964012d3f55f26ff11371485a6",
