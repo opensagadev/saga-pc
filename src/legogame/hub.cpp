@@ -4323,11 +4323,14 @@ extern "C" {
             if (owner->ai_packet.path_info.connection != owner->indy_connection_helper->connection ||
                 (owner->indy_connection_helper->direction != 0xff &&
                  owner->ai_packet.path_info.direction != owner->indy_connection_helper->direction) ||
-                owner->indy_connection_helper->type != 1 ||
-                (!(owner->player.character_context == LEGOCONTEXT_GRAPPLE &&
-                   owner->player.grapple == owner->indy_connection_helper->target) &&
-                 Grapple_Occupied(owner->indy_connection_helper->target, owner, packet->path_info.connection) != NULL)) {
+                owner->indy_connection_helper->type != 1) {
                 owner->indy_connection_helper = NULL;
+            } else {
+                grapple = owner->indy_connection_helper->target;
+                if (!(owner->player.character_context == LEGOCONTEXT_GRAPPLE && owner->player.grapple == grapple) &&
+                    Grapple_Occupied(grapple, owner, packet->path_info.connection) != NULL) {
+                    owner->indy_connection_helper = NULL;
+                }
             }
         }
         if (owner->indy_connection_helper == NULL) {
@@ -4364,7 +4367,7 @@ extern "C" {
                 SetObjAsHeadTarget(owner, occupant, 5, 1.0f, 0.0f, 0.0f);
                 return 1;
             }
-            distance = NuVecXZDistSqr(&owner->position, &packet->movement_destination, &offset);
+            distance = NuVecXZDistSqr(&object->position, &packet->movement_destination, &offset);
             if (checks && distance < ai_moveradius * ai_moveradius) {
                 SetSpecialMove(owner, destination, source, 6);
             }
