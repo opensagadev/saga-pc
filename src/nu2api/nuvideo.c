@@ -10,13 +10,6 @@
 #include <stdarg.h>
 #include <stdio.h>
 
-void bgProcDataOversize(i32 size) {
-}
-
-/* Empty, next to the other empty error hooks; NuFileReadDir in nufile_pc.c keeps its call. */
-void FileDirectoryError(i32 error) {
-}
-
 static GAMECAMERA GameCamera = {0};
 GAMECAMERA *GameCam = &GameCamera;
 i32 part_debris_count = 0;

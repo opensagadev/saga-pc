@@ -257,6 +257,21 @@ extern "C" {
     void NuVideoSetBrightnessPS(void) {
     }
 
+    /* The background-request report: callers pass a size, a type or nothing. Its print is compiled out, like
+     * NuFileError in nucore_includes.c; the callers below know it preserves all registers. */
+    void bgProcDataOversize(...) {
+        i32 length;
+        i32 *out = &length;
+        *out = 0;
+    }
+
+    /* The directory read report of NuFileReadDir, compiled out the same way. */
+    void FileDirectoryError(...) {
+        i32 length;
+        i32 *out = &length;
+        *out = 0;
+    }
+
     NULSTHDR *bgproc_procinfo_pool = 0;
     static BGPROCINFO *bgproc_active = 0;
 
@@ -272,24 +287,22 @@ extern "C" {
         BGVAR *var;
         u8 *string_end;
         va_list args;
-        i32 type;
 
         EnterCriticalSection(&bgproc_critical_section);
         info = (BGPROCINFO *)NuLstAllocTail(bgproc_procinfo_pool);
         if (info != NULL) {
+            info->work_started = 0;
+            info->work_finished = 0;
             var = (BGVAR *)info->data;
             string_end = (u8 *)&info->vars;
             info->vars = var;
-            info->work_started = 0;
-            info->work_finished = 0;
-            type = first_type;
             va_start(args, first_type);
             info->do_fn = do_fn;
             info->ack_fn = ack_fn;
             info->var_count = 0;
-            while (type != 7) {
-                var->type = type;
-                switch (type) {
+            while (first_type != 7) {
+                var->type = first_type;
+                switch (first_type) {
                     case 1:
                     case 5:
                         var->value.i32_value = va_arg(args, i32);
@@ -311,17 +324,17 @@ extern "C" {
                         var->value.i32_value = va_arg(args, i32);
                         break;
                     default:
-                        bgProcDataOversize(type);
+                        bgProcDataOversize(first_type);
                         break;
                 }
-                type = va_arg(args, i32);
+                first_type = va_arg(args, i32);
                 ++info->var_count;
                 ++var;
             }
             va_end(args);
         }
         if (info == NULL || (u8 *)var > string_end) {
-            ((void (*)(void))bgProcDataOversize)();
+            bgProcDataOversize();
         }
         LeaveCriticalSection(&bgproc_critical_section);
         if (info != NULL) {
@@ -336,10 +349,10 @@ extern "C" {
         EnterCriticalSection(&bgproc_critical_section);
         info = (BGPROCINFO *)NuLstAllocTail(bgproc_procinfo_pool);
         if (info != NULL) {
-            info->do_fn = do_fn;
-            info->ack_fn = ack_fn;
             info->work_started = 0;
             info->work_finished = 0;
+            info->do_fn = do_fn;
+            info->ack_fn = ack_fn;
             info->vars = NULL;
             info->var_count = 0;
             if (data != NULL && data_size != 0) {
