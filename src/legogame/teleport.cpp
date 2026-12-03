@@ -198,6 +198,7 @@ extern "C" {
                     NuFParInterpretWord(parser);
                 }
             } else if (NuStrICmp(parser->word_buffer_ptr, "teleport_start") == 0) {
+                active = 1;
                 Tel_worldinfo = world;
                 Tel_teleport = teleport;
                 NuStrCpy(teleport->name, "");
@@ -207,16 +208,15 @@ extern "C" {
                 teleport->range_squared = 0;
                 teleport->flags = 0;
                 teleport->active = 0;
-                teleport->blocking_special.special = NULL;
                 teleport->blocking_special.scene = NULL;
+                teleport->blocking_special.special = NULL;
                 teleport->blocking_special.display_special = NULL;
-                teleport->flap1_special.special = NULL;
                 teleport->flap1_special.scene = NULL;
+                teleport->flap1_special.special = NULL;
                 teleport->flap1_special.display_special = NULL;
-                teleport->flap2_special.special = NULL;
                 teleport->flap2_special.scene = NULL;
+                teleport->flap2_special.special = NULL;
                 teleport->flap2_special.display_special = NULL;
-                active = 1;
             }
         }
         NuFParDestroy(parser);
