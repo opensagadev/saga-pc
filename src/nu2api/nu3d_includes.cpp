@@ -11952,7 +11952,7 @@ extern "C" {
                 i16 second_portal;
 
                 for (second_portal = 0; second_portal < second->portal_count; second_portal++) {
-                    if (second->portal_indices[second_portal] == portal_index) {
+                    if (portal_index == second->portal_indices[second_portal]) {
                         NUPORTAL *portal = &scene->portals[portal_index];
                         f32 side =
                             portal->plane.a * position->x + portal->plane.b * position->y + portal->plane.c * position->z + portal->plane.d;
