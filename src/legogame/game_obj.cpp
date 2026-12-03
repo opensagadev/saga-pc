@@ -2708,8 +2708,8 @@ i32 KillGameObject(GAMEOBJECT *object, i32 reason, i32 unused) {
         }
     }
     if (reason == KILL_REASON_REMOVED) {
-        terminal_kill = 1;
         reason = KILL_REASON_KILLED;
+        terminal_kill = 1;
     } else if (WORLD->current_level == SPEEDERCHASEA_LDATA && object->ai_packet.creature_set == 2) {
         GIZAIMESSAGE *message = CheckGizAIMessage(gizaimessagesys, "SpeedersKilled", NULL);
         if (message != NULL) {
@@ -2740,14 +2740,14 @@ i32 KillGameObject(GAMEOBJECT *object, i32 reason, i32 unused) {
     }
     rider = object->player.rider;
     Player_ClearContext(object, 1);
-    if (terminal_kill != 0 && NULL != rider) {
+    if (rider != NULL && terminal_kill != 0) {
         KillGameObject(rider, KILL_REASON_REMOVED, 0);
     }
     ReleaseLever(object);
     Player_ResetContexts(&object->player);
     if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
         if (object->player.torpedo != NULL) {
-            while (object->player.torpedo->count != 0) {
+            while (object->player.torpedo->count > 0) {
                 AddVariableShotDebrisEffect(WORLD->game_debris_sys->entries[71].effect,
                                             &object->player.torpedo->pickup_positions[object->player.torpedo->count], 30, 0, 0);
                 --object->player.torpedo->count;
@@ -2760,7 +2760,7 @@ i32 KillGameObject(GAMEOBJECT *object, i32 reason, i32 unused) {
         }
         if ((object->flags_1f8 & 0x40000) == 0) {
             if ((object->player.takeover_owner != NULL &&
-                 (object->player.takeover_owner->player.rider == NULL || object == object->player.takeover_owner->player.rider))) {
+                 (object->player.takeover_owner->player.rider == NULL || object->player.takeover_owner->player.rider == object))) {
                 GetTakeOverPos(object->player.takeover_owner, &position);
                 object->start_position = position;
                 object->position = position;
