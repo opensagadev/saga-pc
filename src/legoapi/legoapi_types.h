@@ -400,14 +400,14 @@ struct AREASAVE_s {           // size 0xc
 
 struct STATUSPACKET_LSW_s { // size 0x4
 
-    union {
-        i32 flags; // 0x0
+    union { // size 0x4
+        i32 flags;
 
-        struct {
+        struct {                // size 0x4
             u8 unknown_0[3];    // 0x0
             u8 character_flags; // 0x3
         };
-    };
+    }; // 0x0
 };
 
 /* GIZFORCEANIMDATA_s.glow_flags */
