@@ -4779,9 +4779,7 @@ void Players_Init(void) {
     PLAYERPROGRESS *progress = PlayerProgress;
     i16 *list;
     i32 index;
-    for (index = 0; index < 8; ++index) {
-        players[index] = NULL;
-    }
+    memset(Player, 0, sizeof(Player));
     if (netclient != 0) {
         return;
     }
