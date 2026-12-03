@@ -11193,7 +11193,7 @@ void AIScriptOpenPakFileParse(AISCRIPT **script_ref, void *pak, char *filename, 
     AISCRIPT *script;
     if (parser != NULL) {
         if (*script_ref == NULL) {
-            script = AISysBufferAlloc(buffer, end, sizeof(AISCRIPT));
+            script = AIScriptBufferAllocOrWarn(buffer, end, sizeof(AISCRIPT));
             *script_ref = script;
             if (script != NULL) {
                 memset(script, 0, sizeof(AISCRIPT));
