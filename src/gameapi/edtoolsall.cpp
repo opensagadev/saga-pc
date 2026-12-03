@@ -2260,9 +2260,11 @@ extern "C" {
 }
 
 /* Float fabs by clearing the sign bit. */
-static f32 EduiFabs(f32 value) {
-    *(u32 *)&value &= 0x7fffffff;
-    return value;
+static f32 EduiFabs(f32 f) {
+    f32 rv;
+
+    *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
+    return rv;
 }
 
 extern "C" i32 eduicbRenderGraph(eduimenu_s *unused_menu, eduiitem_s *item, i32 x, i32 y, i32 unused_width, i32 selected) {
