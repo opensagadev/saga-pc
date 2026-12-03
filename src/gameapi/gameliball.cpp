@@ -24761,6 +24761,7 @@ extern "C" {
                 TERRAIN_PLATFORM *platform = &CurrentTerrain->platforms[platform_index];
                 if (movement->y > TerConTol * 0.5 + platform->scene_object->m31 - platform->previous_matrix.m31) {
                     NuScratchRelease();
+                    TerI = old_query;
                     return count;
                 }
             }
