@@ -634,7 +634,7 @@ void PreResetCode(GAMEOBJECT *object) {
 }
 
 f32 ForceTowardsMid(GAMEOBJECT *object) {
-    SOCKSYS *system = WorldInfo_CurrentlyActive()->sock_sys;
+    WORLDINFO *world = WorldInfo_CurrentlyActive();
     SOCK *sock;
     f32 inner;
     f32 outer;
@@ -642,14 +642,14 @@ f32 ForceTowardsMid(GAMEOBJECT *object) {
     i32 planar;
     i32 index;
     f32 ratio;
-    if (system == NULL) {
+    if (world->sock_sys == NULL) {
         return 0.0f;
     }
     index = object->sock_position.sock_index;
     if (index == -1) {
         return 0.0f;
     }
-    sock = &system->socks[index];
+    sock = &world->sock_sys->socks[index];
     if ((u8)object->sock_position.candidate_count > 1) {
         return 0.0f;
     }
