@@ -293,17 +293,17 @@ void CheckMissionEnd(MISSIONSYS *system) {
 
 void MenuUpdateMissions(MENU *menu) {
     i32 previous = MissionMenuSelection;
+    i32 right = 0;
+    i32 left = 0;
     i32 start = 0;
     i32 cancel = 0;
-    i32 left = 0;
-    i32 right = 0;
-    i32 player;
+    i32 player = 0;
     i32 index;
     MISSIONSYS *system;
     if (MissionSys == NULL) {
         cancel = 1;
     }
-    for (player = 0; player < 2; ++player) {
+    for (; player < 2; ++player) {
         GAMEPAD *pad;
         if (start != 0 || cancel != 0) {
             break;
