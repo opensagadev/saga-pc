@@ -1604,20 +1604,19 @@ void ObjHitShield(GAMEOBJECT *attacker, GAMEOBJECT *target, i32 damage, void *un
 GAMEOBJECT *TargetGameObject(GAMEOBJECT *object, NUVEC *position, NUVEC *direction, f32 radius, f32 range_squared, u32 model_mask,
                              i32 directional, i32 require_drawn, i32 bolt_id) {
     NUVEC aim = *direction;
+    GAMEOBJECT *previous = NULL;
     BOLTTYPE *bolt = BoltType_FindByID(bolt_id, WORLD);
     u16 near_angle = TargetDeg_Near;
     u16 mid_angle = TargetDeg_Mid;
     u16 far_angle = TargetDeg_Far;
     f32 near_distance = TargetDist_Near2;
     f32 mid_distance = TargetDist_Mid2;
-    f32 min_x;
-    f32 max_x;
-    f32 min_z;
-    f32 max_z;
+    NUVEC min;
+    NUVEC max;
     i32 arcade;
     GAMEOBJECT *target;
-    GAMEOBJECT *best = NULL;
-    GAMEOBJECT *previous = NULL;
+    GAMEOBJECT *best;
+    f32 best_distance;
     i32 i;
     if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
         (WORLD->current_level == DEATHSTAR2BATTLEA_LDATA || WORLD->current_level == ASTEROIDCHASED_LDATA)) {
@@ -1627,10 +1626,12 @@ GAMEOBJECT *TargetGameObject(GAMEOBJECT *object, NUVEC *position, NUVEC *directi
         near_distance = 6.25f;
         mid_distance = 100.0f;
     }
-    min_x = position->x - radius;
-    min_z = position->z - radius;
-    max_x = radius + position->x;
-    max_z = radius + position->z;
+    best_distance = range_squared;
+    best = NULL;
+    min.x = position->x - radius;
+    min.z = position->z - radius;
+    max.x = radius + position->x;
+    max.z = radius + position->z;
     if (directional != 0) {
         aim = *direction;
         if (bolt != NULL && (bolt->flags_60 & 0x20000) != 0) {
@@ -1668,8 +1669,8 @@ GAMEOBJECT *TargetGameObject(GAMEOBJECT *object, NUVEC *position, NUVEC *directi
                 continue;
             }
         }
-        if (target->collision_position.x < min_x || target->collision_position.x > max_x || target->collision_position.z < min_z ||
-            target->collision_position.z > max_z) {
+        if (target->collision_position.x < min.x || target->collision_position.x > max.x || target->collision_position.z < min.z ||
+            target->collision_position.z > max.z) {
             continue;
         }
         if (WORLD->current_level == DEATHSTARRESCUEA_LDATA && target->player_index == -1 && target->position.y < -1.5f &&
@@ -1677,7 +1678,7 @@ GAMEOBJECT *TargetGameObject(GAMEOBJECT *object, NUVEC *position, NUVEC *directi
             continue;
         }
         distance = NuVecDistSqr(&target->collision_position, position, &delta);
-        if (distance < range_squared) {
+        if (distance < best_distance) {
             f32 dot;
             u16 angle;
             if (directional == 0) {
@@ -1688,18 +1689,21 @@ GAMEOBJECT *TargetGameObject(GAMEOBJECT *object, NUVEC *position, NUVEC *directi
             }
             NuVecNorm(&delta, &delta);
             dot = NuVecDot(&delta, &aim);
-            angle = near_distance > distance && directional != 0 ? near_angle : (mid_distance > distance ? mid_angle : far_angle);
+            angle = distance < near_distance && directional != 0 ? near_angle : (mid_distance > distance ? mid_angle : far_angle);
             if (dot > NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff]) {
                 if (target == object->player.collision_target) {
                     previous = target;
                 } else {
-                    range_squared = distance;
+                    best_distance = distance;
                     best = target;
                 }
             }
         }
     }
-    return best != NULL ? best : previous;
+    if (best == NULL && previous != NULL) {
+        best = previous;
+    }
+    return best;
 }
 
 void ClearLastSafeTakeOver(GAMEOBJECT *object) {
