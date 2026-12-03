@@ -4570,7 +4570,7 @@ extern "C" {
                     distance = packet->path_info.distance * packet->path_info.connection->horizontal_distance;
                     packet->path_connection_state = AIJUMP_APPROACH;
                     if (packet->path_info.direction != 0) {
-                        if (source->radius > distance) {
+                        if (distance < source->radius) {
                             packet->path_connection_state = AIJUMP_NONE;
                         }
                     } else if (distance > packet->path_info.connection->horizontal_distance - destination->radius) {
