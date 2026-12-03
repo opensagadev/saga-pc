@@ -1600,10 +1600,9 @@ static i32 Hub_UpdateMiniKitBounds(i32 area_index, WORLDINFO *world) {
     }
     HUBMINIKIT_s *kit = &world->hub_minikits[area_index];
     HUB_AREA_INFO *info = HubFindAreaInfo(HubAreaInfo, area_index);
-    const CHARACTERDATA *data = &CDataList[model];
-    const f32 bottom = data->bottom;
-    const f32 top = data->top;
-    const f32 radius = data->collision_radius;
+    const f32 bottom = CDataList[model].bottom;
+    const f32 top = CDataList[model].top;
+    const f32 radius = CDataList[model].collision_radius;
     kit->radius = radius;
     const f32 height_ratio = (top - bottom) / (radius * 2.0);
     kit->height_ratio = height_ratio;
