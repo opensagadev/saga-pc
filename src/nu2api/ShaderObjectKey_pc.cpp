@@ -32,11 +32,11 @@ struct NuShaderObjectPaths {
 };
 
 i32 PC_SHADER_MATERIAL_FILTER::HasSurfaceLayerAbove() const {
-    return variant == 0 && (descriptor->layer_flags & PC_SHADER_LAYER_REFLECTIVITY2) != 0 && descriptor->lightmap_tids[0] > parameter;
+    return (variant == 0 ? (descriptor->layer_flags >> 20) & 1 : 0) && descriptor->lightmap_tids[0] > parameter;
 }
 
 i32 PC_SHADER_MATERIAL_FILTER::HasSurfaceLayerAtOrBelow() const {
-    return variant == 0 && (descriptor->layer_flags & PC_SHADER_LAYER_REFLECTIVITY2) != 0 && descriptor->lightmap_tids[0] <= parameter;
+    return (variant == 0 ? (descriptor->layer_flags >> 20) & 1 : 0) && descriptor->lightmap_tids[0] <= parameter;
 }
 
 extern "C" {
