@@ -15966,8 +15966,8 @@ extern "C" {
                     track = CurTrackInfo;
                     if (track == NULL) {
                         track = AllocTerrId();
-                        track->id = query->hit_flags;
                         CurTrackInfo = track;
+                        track->id = query->hit_flags;
                         track->flags = TERRAIN_TRACK_FLAG_NONE;
                         track->platform_index = 0;
                         track->platform_contact_state = TERRAIN_TRACK_CONTACT_NONE;
@@ -16033,8 +16033,8 @@ extern "C" {
                     track = CurTrackInfo;
                     if (track == NULL) {
                         track = AllocTerrId();
-                        track->id = query->hit_flags;
                         CurTrackInfo = track;
+                        track->id = query->hit_flags;
                         track->flags = TERRAIN_TRACK_FLAG_NONE;
                         track->platform_index = 0;
                         track->platform_contact_state = TERRAIN_TRACK_CONTACT_NONE;
