@@ -1100,8 +1100,8 @@ i32 NetworkObjectManager::Push(const NetworkObject *object, NetReplicator *repli
     NetOutputStream stream;
     i16 object_id = object->id;
     i16 class_id = (i16)theRegistry.GetClassId(object->object_class);
-    i16 flags = object->flags;
     i16 replicator_id = replicator->id;
+    i16 flags = object->flags;
     message->Write8(NETOBJ_MSG_REPLICA);
     message->Write16(object_id);
     message->Write16(class_id);
