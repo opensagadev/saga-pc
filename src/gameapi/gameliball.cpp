@@ -12745,39 +12745,38 @@ extern "C" {
 
         ++TerrainUpadteCnt;
         if (group->data != NULL) {
-            SkinMemInfo[PlatSkinInfo[-1 - original_scene_index].pool_slot].last_use = (i32)TerrainUpadteCnt;
-            return;
-        }
-
-        records = SkinMemInfo;
-        selected = 0;
-        if (records[0].skin_index != -1) {
-            oldest = records[0].last_use;
-            for (candidate = selected + 1; candidate < PlatSkinMaxStore; ++candidate) {
-                if (records[candidate].skin_index == -1) {
-                    selected = candidate;
-                    break;
-                }
-                if (records[candidate].last_use < oldest) {
-                    oldest = records[candidate].last_use;
-                    selected = candidate;
+            selected = PlatSkinInfo[-1 - original_scene_index].pool_slot;
+        } else {
+            records = SkinMemInfo;
+            selected = 0;
+            if (records[0].skin_index != -1) {
+                oldest = records[0].last_use;
+                for (candidate = selected + 1; candidate < PlatSkinMaxStore; ++candidate) {
+                    if (records[candidate].skin_index == -1) {
+                        selected = candidate;
+                        break;
+                    }
+                    if (records[candidate].last_use < oldest) {
+                        oldest = records[candidate].last_use;
+                        selected = candidate;
+                    }
                 }
             }
-        }
 
-        previous_skin = records[selected].skin_index;
-        infos = PlatSkinInfo;
-        if (previous_skin >= 0) {
-            CurrentTerrain->groups[infos[previous_skin].group_index].data = NULL;
-            for (candidate = 0; candidate < 16; ++candidate) {
-                CurrentTerrain->index_levels[candidate].cache_age = 0;
+            previous_skin = records[selected].skin_index;
+            infos = PlatSkinInfo;
+            if (previous_skin >= 0) {
+                CurrentTerrain->groups[infos[previous_skin].group_index].data = NULL;
+                for (candidate = 0; candidate < 16; ++candidate) {
+                    CurrentTerrain->index_levels[candidate].cache_age = 0;
+                }
             }
-        }
 
-        group->data = infos[-1 - group->scene_index].original_shape;
-        infos[-1 - group->scene_index].pool_slot = (i16)selected;
-        records[selected].skin_index = -1 - group->scene_index;
-        SkinPlatform(group, (TERRAIN_SKIN_STREAM *)(PlatSkinMem + PlatSkinMaxSize * selected), &infos[-(group->scene_index + 1)]);
+            group->data = infos[-1 - group->scene_index].original_shape;
+            infos[-1 - group->scene_index].pool_slot = (i16)selected;
+            records[selected].skin_index = -1 - group->scene_index;
+            SkinPlatform(group, (TERRAIN_SKIN_STREAM *)(PlatSkinMem + PlatSkinMaxSize * selected), &infos[-(group->scene_index + 1)]);
+        }
         SkinMemInfo[selected].last_use = (i32)TerrainUpadteCnt;
     }
 
