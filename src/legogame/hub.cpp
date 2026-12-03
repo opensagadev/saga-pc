@@ -3238,6 +3238,7 @@ extern "C" void Hub_Update(WORLDINFO *world) {
         }
         HubAreaTime = SeekLinearF(HubAreaTime, HubArea != -1 && HubArea == selected ? 1.0f : 0.0f, FRAMETIME * 2);
     }
+    i32 selected_area = -1;
     for (i32 episode = 0; episode < 6; ++episode) {
         i32 completed;
         Episode_IsComplete(HubEpisodeInfo[episode].data, &completed);
@@ -3245,7 +3246,6 @@ extern "C" void Hub_Update(WORLDINFO *world) {
             HubAreaInfo[(episode + 1) * HubAreasPerEpisode - 1].force_open = 1;
         }
     }
-    i32 selected_area = -1;
     for (i32 i = 0; HubAreaInfo[i].area_name != NULL && selected_area == -1; ++i) {
         if (HubAreaInfo[i].area != NULL && HubAreaInfo[i].door != NULL &&
             GizmoGetOutput(world->gizmo_sys, HubAreaInfo[i].door, 1, 0) != 0) {
