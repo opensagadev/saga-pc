@@ -4362,18 +4362,19 @@ u8 PcInputWriteTextProfiles = 0;
 
 void PC_INPUT_RUNTIME::WriteConfiguration(PC_INPUT_CONFIG *records, i32 count, const char *directory) {
     char path[1024];
+    i32 i;
     NuStrCpy(path, directory);
     NuStrCat(path, "Mappings.dat");
     FILE *file = PcOpenPlatformFile(path, "", 0, "wb");
     if (file != NULL) {
-        u32 word = 0x4d415056;
-        fwrite(&word, 4, 1, file);
-        word = 19;
-        fwrite(&word, 4, 1, file);
+        i = 0x4d415056;
+        fwrite(&i, 4, 1, file);
+        i = 19;
+        fwrite(&i, 4, 1, file);
         fwrite(records, count * sizeof(*records), 1, file);
         fclose(file);
     }
-    for (i32 i = 0; i < count; ++i) {
+    for (i = 0; i < count; ++i) {
         if (records[i].name[0] && PcInputWriteTextProfiles) {
             WriteConfigText(directory, &records[i]);
         }
