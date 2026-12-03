@@ -70,7 +70,7 @@ static VARIPTR *aiscript_load_end_buffer = 0;
 AISCRIPT *aiscript_load_script = 0;
 AISTATE *aiscript_load_state = 0;
 
-/* Script diagnostics, defined variadic at the end of this unit and in aisys_empty.c (no header declares them). */
+/* Script diagnostics, defined variadic at the end of this unit (no header declares them). */
 void AIScriptMissingStateDiagnostic(const char *format, ...);
 void AIScriptMissingStateDiagnosticAlternate(const char *format, ...);
 void AIScriptMissingConditionDiagnostic(const char *format, ...);
@@ -17761,11 +17761,21 @@ i32 fun_0053d170(i32 first, i32 second) {
 
 /* Script diagnostics, compiled empty in the shipped build. They take a format and its arguments; callers pass
  * anything from nothing to a format with two values. Defined variadic after their last argument-less caller, so
- * the calls stay out of line while callers still know they preserve every register. */
+ * the calls stay out of line while callers still know they preserve every register. The first keeps an empty body:
+ * with the stand-in store below, VC8 stops inlining AIScriptBufferAllocOrWarn, which retail inlines. */
 void AIScriptMissingStateDiagnostic(const char *format, ...) {
 }
 
 void AIScriptMissingStateDiagnosticAlternate(const char *format, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
+
+void AIScriptMissingConditionDiagnostic(const char *format, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
 }
 
 AIACTIONDEF api_aiactiondefs[55] = {
