@@ -12056,8 +12056,8 @@ extern "C" {
         for (i = 0; i < frustum->plane_count; ++i) {
             const NUPLANE *plane = &frustum->planes[i];
             f32 distance = plane->a * center->x + plane->b * center->y + plane->c * center->z + plane->d;
-            f32 radius = Nu3dIncludesFabs(plane->a) * extent->x + Nu3dIncludesFabs(plane->b) * extent->y +
-                         Nu3dIncludesFabs(plane->c) * extent->z;
+            f32 radius =
+                Nu3dIncludesFabs(plane->a) * extent->x + Nu3dIncludesFabs(plane->b) * extent->y + Nu3dIncludesFabs(plane->c) * extent->z;
             if (distance < -radius) {
                 return 0;
             }
