@@ -446,3 +446,6 @@ config/castscan-budget.json void-pointer-cpp 1312 PR #14 merged with eae463551: 
 config/oddscan-budget.json address-name 6311 PR #14 merged with 4021a0d90: retain the recovered specular, geometry, palette and clone routines whose original names remain unknown; the scene relocation now uses main's NuGScnReadForMultiRender identity.
 config/castscan-budget.json int-pointer 641 NuGScnReadForMultiRender computes the native 32-bit relocation delta and the 16-byte-aligned renderer snapshot address.
 config/oddscan-budget.json match-exception 72 Retain the two documented native bugs: edpartParticleReset uses 512 entries for the PC 40-entry array, and NuGScnReadForMultiRender preserves its original chunk updates and second copy pass.
+
+config/castscan-budget.json const 981 inherit upstream 4021a0d90: the gameliball C++ unity conversion requires explicit literal/const conversions (upstream lowered its 982 allowance to 981); the fork CI merge base predates that conversion.
+config/castscan-budget.json declaration-type 848 inherit upstream 4021a0d90: the gameliball C++ unity conversion requires explicit pointer conversions (upstream lowered its 853 allowance to 848); the fork CI merge base predates that conversion.
