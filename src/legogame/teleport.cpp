@@ -382,7 +382,8 @@ extern "C" void Teleports_UpdateAfterGameObjects(WORLDINFO *world) {
     }
 }
 
-extern "C" void Teleport_NetMoveCode(GAMEOBJECT *object) {
+extern "C" void Teleport_NetMoveCode(GAMEOBJECT *player) {
+    GAMEOBJECT *object = player;
     if (object->player.character_context != CHARACTER_CONTEXT_TELEPORT || object->player.context_phase != 0) {
         return;
     }
@@ -393,7 +394,7 @@ extern "C" void Teleport_NetMoveCode(GAMEOBJECT *object) {
                   0.36f)) {
                 continue;
             }
-            object->player.teleport->flap_target[flap] = (u16)(flap == 0 ? rotation : -rotation);
+            object->player.teleport->flap_target[flap] = flap == 0 ? (u16)rotation : -(u16)rotation;
             if ((object->player.saved_pitch & (1 << flap)) == 0) {
                 object->player.saved_pitch |= (u16)(1 << flap);
                 PlaySfx("env_door_flap", &object->collision_position);
