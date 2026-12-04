@@ -23814,15 +23814,12 @@ static void DisplayClipFallbackPC(NUDISPLAY_LIST *scene, NUVISIBILITYRESULT *vis
         flags = static_cast<i8>(scene->visibility_flags[instance_index]);
         if (visibility->portal_marker != NULL && PCPortalsEnabled != 0) {
             if ((flags & 8) != 0) {
-                goto check_flags;
+                visible = 1;
+            } else {
+                visible = (visibility->portal_bits[instance_index >> 3] >> (instance_index & 7)) & 1;
             }
-            visible = (visibility->portal_bits[instance_index >> 3] >> (instance_index & 7)) & 1;
         }
-        if (visible != 1) {
-            goto next;
-        }
-    check_flags:
-        if ((flags & 1) != 0) {
+        if (visible == 1 && (flags & 1) != 0) {
             NUVEC4 *center;
             __declspec(align(16)) NUVEC delta;
             f32 distance;
@@ -23856,7 +23853,7 @@ static void DisplayClipFallbackPC(NUDISPLAY_LIST *scene, NUVISIBILITYRESULT *vis
                 maximum.y = center[1].y + center->y;
                 maximum.z = center[1].z + center->z;
                 if (g_OcclusionManager.IsOccludedOBB(&minimum, &maximum, NULL)) {
-                    goto next;
+                    result = 0;
                 }
             }
             if (result != 0) {
@@ -23875,7 +23872,6 @@ static void DisplayClipFallbackPC(NUDISPLAY_LIST *scene, NUVISIBILITYRESULT *vis
                 scene->clip_used[(scene->render_flags >> 15) & 1][clip_index >> 2] |= static_cast<u8>(result << ((clip_index & 3) * 2));
             }
         }
-    next:
         while (scene->fade_levels[clip_index] != 0.0f) {
             ++clip_index;
         }
