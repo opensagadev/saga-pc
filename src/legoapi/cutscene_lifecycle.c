@@ -506,7 +506,6 @@ void *NuGCutSceneLoad(char *path, VARIPTR *buffer, VARIPTR *end, i32 no_stream_b
             NuGCutSceneFixPtrs(scene, scene->relocation_delta, 0);
             if ((scene->flags & CUTSCENE_STREAMED) == 0 || no_stream_buffers != 0) {
                 buffer->addr += size;
-                CutSceneRemapFocus(scene, buffer);
             } else {
                 addr = scene->stream_buffer_offset + buffer->addr;
                 scene->stream_buffer_0 = (void *)((addr + 15) & ~15);
@@ -522,13 +521,12 @@ void *NuGCutSceneLoad(char *path, VARIPTR *buffer, VARIPTR *end, i32 no_stream_b
                 buffer->addr += filename_length + 4;
                 NuStrCpy(filename_destination, path);
                 scene->filename = filename_destination;
-                CutSceneRemapFocus(scene, buffer);
             }
         } else {
             NuGCutSceneFixPtrs(scene, 0, 0);
             buffer->addr += size;
-            CutSceneRemapFocus(scene, buffer);
         }
+        CutSceneRemapFocus(scene, buffer);
     } else {
         void *first_animation;
         i32 relocation_delta;
@@ -538,10 +536,10 @@ void *NuGCutSceneLoad(char *path, VARIPTR *buffer, VARIPTR *end, i32 no_stream_b
         }
         version = scene->version;
         scene->string_delta = (i32)scene - scene->string_delta;
-        relocation_delta = scene->string_delta;
         if (version >= 2) {
-            scene->relocation_delta = (i32)scene - scene->relocation_delta;
-            relocation_delta = scene->relocation_delta;
+            relocation_delta = scene->relocation_delta = (i32)scene - scene->relocation_delta;
+        } else {
+            relocation_delta = scene->string_delta;
         }
         if (version >= 2 && (scene->flags & CUTSCENE_STREAM_PENDING) != 0) {
             NuGCutSceneFixPtrs(scene, 0, 0);
@@ -581,8 +579,9 @@ void *NuGCutSceneLoad(char *path, VARIPTR *buffer, VARIPTR *end, i32 no_stream_b
             }
         }
     }
-    if (buffer->addr > end->addr) {
-        CutSceneLoadDiagnostic(path, buffer->addr - end->addr);
+    addr = end->addr;
+    if (buffer->addr > addr) {
+        CutSceneLoadDiagnostic(path, buffer->addr - addr);
     }
     return scene;
 }
