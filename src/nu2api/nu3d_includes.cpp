@@ -14370,6 +14370,7 @@ extern "C" {
     void NuDisplaySceneDestroy(NUDISPLAY_LIST *scene) {
         i32 i;
         i32 removed = 0;
+        i32 found = 0;
         NUDISPLAY_LIST **cursor;
         if (scene == NULL) {
             return;
@@ -14378,13 +14379,15 @@ extern "C" {
         NuDisplaySceneDestroyPS(scene);
         for (i = 0, cursor = PCDisplayScenes; i < nudlist_field_9d8; ++i, ++cursor) {
             if (*cursor == scene) {
-                goto found;
+                found = 1;
+                break;
             }
         }
-        AnimationDiagnosticNoOp();
-        for (;;) {
+        if (!found) {
+            AnimationDiagnosticNoOp();
+            for (;;) {
+            }
         }
-    found:
         /* The folded no-op diagnostic takes the scene name as its argument. */
         PCSpecialEmptyHandler(scene->name);
         for (i = 0; i < scene->sort_count; ++i) {
@@ -15203,13 +15206,8 @@ extern "C" {
                         if (PCDeviceHardwareVertexProcessingPC != PC_SHADER_MODEL_1_1) {
                             enabled = material->shader.blend_ops[0] != 0xff;
                         } else {
-                            if (material->shader.blend_ops[0] == 0xff ||
-                                material->shader.blend_ops[0] + material->shader.blend_ops[1] + material->shader.blend_ops[2] == 0) {
-                                list->mtl_item->id = NUDLISTITEM_SKIP;
-                            } else {
-                                list->mtl_item->id = NUDLISTITEM_JUMP;
-                            }
-                            goto next;
+                            enabled = material->shader.blend_ops[0] == 0xff ||
+                                      material->shader.blend_ops[0] + material->shader.blend_ops[1] + material->shader.blend_ops[2] == 0;
                         }
                     }
                     if (enabled) {
@@ -15217,7 +15215,6 @@ extern "C" {
                     } else {
                         list->mtl_item->id = NUDLISTITEM_JUMP;
                     }
-                next:
                     ++material_index;
                     if (material_index >= (i32)scene->material_count) {
                         return;
