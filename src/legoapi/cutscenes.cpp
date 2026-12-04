@@ -765,7 +765,7 @@ extern "C" {
         return NULL;
     }
 
-    static void CutSceneFindCharacterPrivate(CUT_SCENE_LOAD *scene, CUT_LOAD_CHARACTER *character, CUTSYS *system) {
+    static void CutSceneFindCharacterPrivate(CUT_SCENE_LOAD *scene, CUTSYS *system, CUT_LOAD_CHARACTER *character) {
         i32 id;
         CUT_LOAD_LOCATOR_SYSTEM *locators = scene->locator_system;
         character->flags |= CUT_CHARACTER_MODEL_ONLY;
@@ -786,7 +786,7 @@ extern "C" {
     static void CutScene_FindCharacters(CUT_SCENE_LOAD *scene) {
         CUT_LOAD_CHARACTER_SYSTEM *system = scene->character_system;
         for (i32 i = 0; i < system->count; ++i) {
-            CutSceneFindCharacterPrivate(scene, &system->characters[i], CS_cutsys);
+            CutSceneFindCharacterPrivate(scene, CS_cutsys, &system->characters[i]);
         }
     }
 
