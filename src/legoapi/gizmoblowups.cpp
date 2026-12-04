@@ -75,8 +75,6 @@ i32 MAXBLOWUPRANDSPANG = 60;
 char TurretOutputBuffer[32] = {0};
 char *GizmoRegistryGizTurretsNamePtr = "GizTurret";
 
-LEVEL_INST_ANIM_RESET LevInstAnimReset = {0};
-
 void SetLevelExBlowupFlags(u32 flags) {
     EXBLOWUPFLAGS = flags;
 }
@@ -1882,10 +1880,10 @@ GIZMOBLOWUP *GizmoBlowUp_Target(GAMEOBJECT *object, NUVEC *position, NUVEC *dire
 }
 
 i32 GizmoBlowupCheckProximity(WORLDINFO *world, GAMEOBJECT *object) {
-    i32 count = 0;
     i32 special = 0;
     i32 normal = 0;
     i32 destroy = 0;
+    i32 count = 0;
     i32 index;
     i32 hit_type;
     GIZMOBLOWUP *blowup;
@@ -1925,11 +1923,15 @@ i32 GizmoBlowupCheckProximity(WORLDINFO *world, GAMEOBJECT *object) {
         if (blowup->proximity_delay > 0.0f) {
             blowup->activation_delay = blowup->proximity_delay;
             blowup->status_flags |= 0x40000;
-        } else if (animation == NULL || (blowup->status_flags & 0x80000) != 0) {
-            destroy = 1;
+        } else if (animation != NULL) {
+            if ((blowup->status_flags & 0x80000) == 0) {
+                blowup->status_flags |= 0x2080000;
+                blowup->animation_time = 0.0f;
+            } else {
+                destroy = 1;
+            }
         } else {
-            blowup->status_flags |= 0x2080000;
-            blowup->animation_time = 0.0f;
+            destroy = 1;
         }
         if (destroy) {
             GizmoBlowupBlowup(blowup, 1, hit_type, 1, object, 1);

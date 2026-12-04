@@ -373,9 +373,9 @@ void KashyyykD_Reset(WORLDINFO *world) {
         sprintf(name, "ball%i", i + 1);
         if (NuSpecialFind(world->current_gscn, &LevHSpecial[i], name, 1)) {
             NuSpecialSetVisibility(&LevHSpecial[i], 0);
-            LevInstAnimReset.animations[i] = (NUINSTANIM *)NuSpecialGetInstAnim(&LevHSpecial[i]);
-            LevInstAnimReset.animations[i]->ltime = 0.0f;
-            LevInstAnimReset.animations[i]->flags &= ~NUINSTANIM_FLAG_PLAYING;
+            LevInstAnim[i] = (NUINSTANIM *)NuSpecialGetInstAnim(&LevHSpecial[i]);
+            LevInstAnim[i]->ltime = 0.0f;
+            LevInstAnim[i]->flags &= ~NUINSTANIM_FLAG_PLAYING;
         }
     }
 }
@@ -403,7 +403,7 @@ void Boulder_Move(PART *part, f32 unused) {
         reciprocal = 1.0f / FRAMETIME;
         NuVecScale(&part->velocity, &part->velocity, reciprocal);
     }
-    if (LevInstAnimReset.animations[index]->ltime > 1.0f && !(LevInstAnimReset.animations[index]->flags & NUINSTANIM_FLAG_PLAYING)) {
+    if (LevInstAnim[index]->ltime > 1.0f && !(LevInstAnim[index]->flags & NUINSTANIM_FLAG_PLAYING)) {
         KillPart(part, 0);
     } else if (part->active & PART_IN_USE) {
         PlaySfx("Kas_BoulderLoop", &part->position);
@@ -426,16 +426,15 @@ void Boulder_Kill(PART *part, i32 unused) {
         GizmoBlowUpTypeBlowUp(WORLD, boulder_blowup_type, &part->position);
     }
     NuSpecialSetVisibility(&LevHSpecial[index], 0);
-    LevInstAnimReset.animations[index]->ltime = 0.0f;
-    LevInstAnimReset.animations[index]->flags &= ~NUINSTANIM_FLAG_PLAYING;
+    LevInstAnim[index]->ltime = 0.0f;
+    LevInstAnim[index]->flags &= ~NUINSTANIM_FLAG_PLAYING;
     boulder_part[index] = NULL;
 }
 
 static void BoulderSpawn(i32 index) {
     ADDPART params;
     PART *part;
-    NUINSTANIM **animation = &LevInstAnimReset.animations[index];
-    if (*animation != NULL && LevHSpecial[index].display_special != NULL) {
+    if (LevInstAnim[index] != NULL && LevHSpecial[index].display_special != NULL) {
         params = Default_ADDPART;
         params.matrix = &NuMtxSetIdentityTemplate;
         params.velocity = &v000;
@@ -453,9 +452,9 @@ static void BoulderSpawn(i32 index) {
         if (part != NULL) {
             boulder_part[index] = part;
         }
-        (*animation)->ltime = 1.0f;
-        (*animation)->flags |= NUINSTANIM_FLAG_PLAYING;
-        (*animation)->matrix = NuMtxSetIdentityTemplate;
+        LevInstAnim[index]->ltime = 1.0f;
+        LevInstAnim[index]->flags |= NUINSTANIM_FLAG_PLAYING;
+        LevInstAnim[index]->matrix = NuMtxSetIdentityTemplate;
         NuSpecialSetVisibility(&LevHSpecial[index], 1);
     }
 }
@@ -754,8 +753,6 @@ void VaderC_Reset(WORLDINFO *world) {
     vader_c.players_dead = 0;
 }
 
-void *CurTerr = NULL;
-
 void VaderC_Update(WORLDINFO *world) {
     GAMEOBJECT *first;
     GAMEOBJECT *second;
@@ -769,13 +766,13 @@ void VaderC_Update(WORLDINFO *world) {
                 if (Player[0] != NULL && vader_c.platform_ids[i] != -1 && Player[0]->ground_flags != 0 &&
                     Player[0]->supporting_platform_id == vader_c.platform_ids[i] &&
                     Player[0]->position.y >=
-                        ((TERRAIN_SET_READER *)CurTerr)->platforms[Player[0]->supporting_platform_id].scene_object->translation.y) {
+                        ((TERRAIN_SET_READER *)CurrentTerrain)->platforms[Player[0]->supporting_platform_id].scene_object->translation.y) {
                     vader_c.progress_mask |= 1;
                 }
                 if (Player[1] != NULL && vader_c.platform_ids[i] != -1 && Player[1]->ground_flags != 0 &&
                     Player[1]->supporting_platform_id == vader_c.platform_ids[i] &&
                     Player[1]->position.y >=
-                        ((TERRAIN_SET_READER *)CurTerr)->platforms[Player[1]->supporting_platform_id].scene_object->translation.y) {
+                        ((TERRAIN_SET_READER *)CurrentTerrain)->platforms[Player[1]->supporting_platform_id].scene_object->translation.y) {
                     vader_c.progress_mask |= 2;
                 }
             }

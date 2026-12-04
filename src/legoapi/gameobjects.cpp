@@ -244,7 +244,11 @@ GAMEOBJECT *FindNearestGameObject(NUVEC *position, GAMEOBJECT *exclude, u32 requ
         x = object->collision_position.x - position->x;
         y = object->collision_position.y - position->y;
         z = object->collision_position.z - position->z;
-        distance = horizontal_only ? x * x + z * z : x * x + y * y + z * z;
+        if (horizontal_only) {
+            distance = x * x + z * z;
+        } else {
+            distance = x * x + y * y + z * z;
+        }
         if (exclude) {
             if (radius_squared <= 0.0f || distance < radius_squared) {
                 f32 combined_radius = exclude->collision_radius + object->collision_radius + extra_radius;

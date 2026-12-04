@@ -57,3 +57,17 @@ source:
   entry where `n = 0;` right before the first use gives a register (`GameObjectRotation`). Where a loop
   counter is initialised (`index = 0;` before the guarding `if`, or in the `for`) can move other
   variables between register and stack (`Action_SetMaxMovementRange`).
+- **Block scope of an address-taken local.** An address-taken local declared inside the block that
+  uses it only conflicts with other values while that block runs; at function scope it conflicts with
+  everything. When retail lets a temporary share its slot, declare it in the block
+  (`CutSceneLocatorDebrisUpdate`).
+- **Ternary against if/else.** `x = c ? a : b;` and the if/else that assigns `x` on both arms give
+  different slot sharing. When the slots are wrong around a `?:`, try the if/else form
+  (`FindNearestGameObject`).
+- **Merged assignments still count.** Slot order can need one more reference than the final code
+  shows: an assignment the source wrote on two paths, which VC8 merged into one store
+  (`GizmoBlowupCheckProximity`).
+- **Entry store order.** In small frames the declaration order of initialised locals sets the order of
+  their stores at entry, even when the slots already match (`GizmoBlowupCheckProximity`).
+- **A separate local per case.** A frame larger than ours by one vector can be a case that used its
+  own local instead of reusing another (`CutTriggerEntryTestMtx`, `NUVEC base`).

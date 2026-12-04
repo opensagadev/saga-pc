@@ -26454,7 +26454,7 @@ extern "C" {
     }
 
     void NewTerrain(NUVEC *position, NUVEC *movement, u8 *hit_flags, i32 object_index, f32 radius, f32 collision_radius, i32 scan_flags) {
-        if (CurTerr != NULL) {
+        if (CurrentTerrain != NULL) {
             NewTerrainScaleYMask(position, movement, hit_flags, object_index, radius, collision_radius, 1.0f, 0, scan_flags, 0);
         }
     }

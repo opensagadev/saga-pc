@@ -529,6 +529,12 @@ extern "C" {
     i32 LevPathCnxDir = 0;
     i32 FreePlayBonusCount = 0;
     u16 TargetDeg_Near = 0;
+    // ClearLevData clears 48 bytes from LevInstAnim: MiscTime, TargetDeg_Mid and TargetDeg_Far with it, and
+    // here the first LevArea slot, which it clears next anyway (the original's last 6 bytes are padding).
+    NUINSTANIM *LevInstAnim[8] = {0};
+    f32 MiscTime = 0.0f;
+    u16 TargetDeg_Mid = 0;
+    u16 TargetDeg_Far = 0;
     AIAREA *LevArea[4] = {0};
     GIZMO *LevGizmo[12] = {0};
 }
@@ -831,7 +837,9 @@ extern "C" {
         memset(&LevSfxFlag, 0, sizeof(LevSfxFlag));
         memset(LevHSpecial, 0, sizeof(LevHSpecial));
         memset(dynamic_antinodes, 0, sizeof(dynamic_antinodes));
-        memset(&LevInstAnimReset, 0, sizeof(LevInstAnimReset));
+        // 48 bytes from the 8-entry array: the clear runs on over MiscTime, TargetDeg_Mid and TargetDeg_Far.
+        // NOLINTNEXTLINE(clang-diagnostic-fortify-source): the original game clears past the array.
+        memset(LevInstAnim, 0, 0x30);
         memset(LevArea, 0, sizeof(LevArea));
         memset(LevPathNodes, 0, sizeof(LevPathNodes));
         memset(LevPathCnx, 0, sizeof(LevPathCnx));
@@ -1847,7 +1855,7 @@ void WorldInfo_Load(WORLDINFO *world) {
     char ai_name[32];
     char title_light_path[] = "levels\\titles\\titles";
     NUGSCN *cutscene_scene;
-    i32 index;
+    u32 index;
     LOG_INFO("World load begin: world=%p area=%d level=%d config=%s", world, world->area_index, world->level_idx, world->config_file);
     Level_LoadConfigFile(world);
     if (abort_load != 0) {
@@ -1871,13 +1879,13 @@ void WorldInfo_Load(WORLDINFO *world) {
         NuStrCat(path, ".gsc");
         numtl_force_mipmode = world->current_level->mipmap_mode + 1;
         LOG_INFO("Scene load begin: path=%s shadowmethod=%d", path, PcWindowOptions.shadowmethod);
-        for (index = 0; index != 11; ++index) {
+        for (index = 0; index != sizeof(WorldArchiveOneLevels) / sizeof(WorldArchiveOneLevels[0]); ++index) {
             if (world->current_level == WorldArchiveOneLevels[index]) {
                 NuWin32SetDFS(1);
                 goto archive_selected;
             }
         }
-        for (index = 0; index != 4; ++index) {
+        for (index = 0; index != sizeof(WorldArchiveThreeLevels) / sizeof(WorldArchiveThreeLevels[0]); ++index) {
             if (world->current_level == WorldArchiveThreeLevels[index]) {
                 NuWin32SetDFS(3);
                 goto archive_selected;
@@ -2011,8 +2019,12 @@ void WorldInfo_Load(WORLDINFO *world) {
     if (abort_load != 0) {
         goto abort;
     }
-    world->ai_loaded = (world->current_level->flags & LEVEL_GAMEPLAY) == 0 ||
-                       (world->current_level->flags & (LEVEL_INTRO | LEVEL_MIDTRO | LEVEL_OUTRO)) != 0;
+    if ((world->current_level->flags & LEVEL_GAMEPLAY) != 0 &&
+        (world->current_level->flags & (LEVEL_INTRO | LEVEL_MIDTRO | LEVEL_OUTRO)) == 0) {
+        world->ai_loaded = 0;
+    } else {
+        world->ai_loaded = 1;
+    }
     if (world->ai_loaded == 0) {
         world->giz_buffer.addr = (world->giz_buffer.addr + 3) & ~3u;
         sprintf(ai_name, "ai");
@@ -2104,7 +2116,6 @@ extern "C" {
     };
     i32 WorldLightUserId = 1;
     i32 BGLOAD = 1;
-    i32 g_lowEndLevelBehaviour = 1;
     i32 PARTPAGE_GENERAL = -1;
     f32 PermCollectionScale = 0.600000024f;
 }

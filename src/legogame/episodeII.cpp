@@ -193,7 +193,6 @@ extern "C" i32 painttarget = 0;
 extern "C" i32 paintsused[2] = {0};
 extern "C" i32 played_sound = 0;
 struct gizmo_s *paintpanel[3] = {0};
-KAMINODISCO KaminoDiscoMusicState = {0};
 
 extern "C" void UpdatePaintPuzzle(WORLDINFO *world) {
     i32 i;
@@ -1917,7 +1916,7 @@ extern "C" i32 KaminoInDiscoRoom(void) {
 }
 
 i32 KaminoDiscoOn(void) {
-    return KaminoDiscoMusicState.phase == 2;
+    return kaminodisco.phase == 2;
 }
 
 void KaminoOutro_Init(WORLDINFO *world) {

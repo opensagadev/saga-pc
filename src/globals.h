@@ -141,9 +141,6 @@ extern "C" {
     extern u8 CutSceneCameraCTRL;
     extern i32 NOAICREATURES;
     extern i32 LEGOHINT_FREEPLAYTOGGLE;
-// Retain the PC global spellings for these named physical members.
-// NOLINTNEXTLINE(readability-identifier-naming)
-#define LevInstAnim LevInstAnimReset.reset_words
     extern u8 LevLock[5];
     extern i32 SuperStoryEpisode;
     extern i32 LevDeaths;
@@ -205,7 +202,7 @@ extern "C" {
 extern "C" {
 #endif
     extern u16 *Game_CompletionSave;
-    extern i32 g_lowEndLevelBehaviour;
+    extern i32 traffic_portalling; /* the low-end level behaviour switch */
     extern i32 COMPLETIONPOINTS;
     extern i32 PauseMenus_Align;
     extern f32 PauseMenus_X;

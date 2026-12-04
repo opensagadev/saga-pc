@@ -430,3 +430,11 @@ config/oddscan-budget.json magic-flag 2557 the legogame constant-first compariso
 config/oddscan-budget.json magic-state 4302 NetStats::Draw stores its graph colours as ARGB literals in each overbrightening branch, as the inlined colour helper does
 config/oddscan-budget.json magic-flag 2558 InitStatusScreen_Alt sets the status packet's character flag through the new byte member instead of a (u8 *) cast of flags
 config/oddscan-budget.json placeholder-field 1079 STATUSPACKET_LSW_s gives the top byte of flags its own u8 member, so the three bytes before it need a placeholder array
+config/castscan-budget.json void-pointer-cpp 1360 the four C cutscene files are now the one C++ unit cutscene_include.cpp that retail compiled (registers kept across its own hooks), so its void * results need C++ casts
+config/castscan-budget.json declaration-type 834 casts carried over unchanged into the C++ cutscene unit cutscene_include.cpp, which the scanner now classifies as C++ casts
+config/castscan-budget.json layout-compatible 48 casts carried over unchanged into the C++ cutscene unit cutscene_include.cpp
+config/castscan-budget.json record-pun 360 casts carried over unchanged into the C++ cutscene unit cutscene_include.cpp
+config/oddscan-budget.json volatile-other 64 CutSceneLoadingInstance points at data the background cutscene loader thread fills (instNuGCutSceneServiceLoad reloads it after every field access) and PCThreadCriticalSectionCount is a count shared between threads; both are thread-shared like the SoundQueue fields
+config/oddscan-budget.json dense-function 1180 the cutscene functions gathered into cutscene_include.cpp keep their bodies unchanged
+config/warning-budget.json Matching/C4789 1 ClearLevData clears LevInstAnim and the MiscTime/TargetDeg globals after it with one 48-byte memset, as retail does (push 0x30); VC8 warns about the overrun
+config/warning-budget.json Debug/C4789 1 the same ClearLevData 48-byte clear in the Debug build

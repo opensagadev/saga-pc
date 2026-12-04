@@ -509,14 +509,16 @@ void Batarangs_CheckLostData(void *data) {
     }
 }
 
-static i16 id_ROBIN = -1;
+extern "C" {
+    i16 ID_DEFAULTCHARACTER_B = -1;
+}
 
 i32 BatarangGetObjectFromCharId(i32 character) {
-    return 0x32 + (character == id_ROBIN);
+    return 0x32 + (character == ID_DEFAULTCHARACTER_B);
 }
 
 extern "C" void Batarang_GetSightInfo(i32 character, i32 *red, i32 *green, i32 *blue, char *text) {
-    if (character == id_ROBIN) {
+    if (character == ID_DEFAULTCHARACTER_B) {
         *red = 255;
         *green = 0;
         *blue = 31;
@@ -531,10 +533,6 @@ extern "C" void Batarang_GetSightInfo(i32 character, i32 *red, i32 *green, i32 *
             NuStrCpy(text, "\xc2\xa7");
         }
     }
-}
-
-extern "C" {
-    i16 ID_DEFAULTCHARACTER_B = -1;
 }
 
 i32 Batarang_StartTargetting(GAMEOBJECT *object) {

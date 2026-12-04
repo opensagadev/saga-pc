@@ -37054,7 +37054,6 @@ address,symbol,size,ctype
 0x7f17d8,_ExtraModelList,48,AREA_EXTRA_MODEL[6]
 0x007f1808,_id_DEFAULTCHARACTER,4,i16[2]
 0x007f180c,_ID_DEFAULTCHARACTER_B,2,i16
-0x7f180c,_id_ROBIN,2,i16
 0x7f1810,_id_HENCHMAN,2,i16
 0x007f1814,_GameObjectRotationBuggyId,2,u16
 0x007f1818,_GameObjectRotationRadioCarId,2,u16
@@ -38045,7 +38044,6 @@ address,symbol,size,ctype
 0x7ffa88,_TorpedoStealRange,4,f32
 0x7ffa8c,_dat_007ffa8c,100,u8[100]
 0x7ffaf0,_dat_007ffaf0,4,const char *
-0x7ffaf4,_g_lowEndLevelBehaviour,4,i32
 0x7ffaf4,_traffic_portalling,4,i32
 0x7ffaf8,_TrafficAnim_ConfigKeywords,16,NUFPCOMJMP[2]
 0x7ffb08,_Traffic_ConfigKeywords,48,NUFPCOMJMP[6]
@@ -40399,7 +40397,10 @@ address,symbol,size,ctype
 0x0087a7f8,_Tag_DrawIconFn,4,TAG_DRAW_ICON
 0x87a800,_HubBuildIt,4,void *
 0x0087a810,_LevGameObject,32,GAMEOBJECT *[8]
-0x87a830,_LevInstAnimReset,48,LEVEL_INST_ANIM_RESET
+0x87a830,_LevInstAnim,32,NUINSTANIM *[8]
+0x87a850,_MiscTime,4,f32
+0x87a854,_TargetDeg_Mid,2,u16
+0x87a858,_TargetDeg_Far,2,u16
 0x87a860,_FreePlayModelList,196,APICHARACTERMODELLIST[49]
 0x87a924,_FreePlayResidentCount,4,i32
 0x0087a928,_LevGizObst,32,GIZOBSTACLE *[8]
@@ -41735,7 +41736,6 @@ address,symbol,size,ctype
 0x8890ac,_disco_off_spina,12,GIZMO *[3]
 0x8890b8,_GunshipPlayerDead,4,i32
 0x8890bc,_paintpanel,12,GIZMO *[3]
-0x8890c8,_KaminoDiscoMusicState,1000,KAMINO_DISCO_MUSIC_VIEW
 0x8890c8,_kaminodisco,1000,KAMINODISCO
 0x8894b0,_randpaints,12,i32[3]
 0x8894bc,_painttarget,4,i32
@@ -41983,7 +41983,6 @@ address,symbol,size,ctype
 0x921390,_CutSceneQuitPrompt,4,i32
 0x921394,_CutSceneHasQuit,4,i32
 0x921398,_CutSceneLoadingInstance,4,INSTNUGCUTSCENE *
-0x921398,_cutscene_load_instance,4,void *
 0x92139c,_CutSceneLockPlayer,4,i32
 0x9213a0,_CutSceneTerminateStream,4,i32
 0x9213a4,_NuCutSceneGetHGObj,4,"NUHGOBJ_EVAL *(__cdecl *)(INSTNUGCUTSCENE *,i32)"
@@ -42889,7 +42888,6 @@ address,symbol,size,ctype
 0x95df50,_hothtroopers,4,void *
 0x95df54,_gunship_bolts,4,i16[2]
 0x95df58,_trooperteamcount,4,i32
-0x95df5c,_gunship_flags,10,u8[10]
 0x95df5c,_trooper_side,12,i8[10]
 0x95df68,_teamswitchtimer,4,f32
 0x0095df6c,_gizaimessagesys,4,GIZAIMESSAGESYS *

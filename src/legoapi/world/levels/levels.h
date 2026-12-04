@@ -83,8 +83,7 @@ extern "C" {
     extern i32 hub_from_arcade;
     extern i32 bonus_gunship_store_progress_flag;
     extern i32 bonus_gunship_store_progress_flag;
-// NOLINTNEXTLINE(readability-identifier-naming)
-#define MiscTime LevInstAnimReset.fields.miscellaneous_time
+    extern f32 MiscTime;
     extern i32 hub_from_superstory;
     extern i32 hub_from_mission;
     extern i32 hub_startoutsidebonusdoor_area;

@@ -39,4 +39,4 @@ DWORD bgproc_thread_id = 0;
 volatile i32 bgproc_frozen = 0;
 volatile i32 bgproc_freeze = 0;
 i32 PcStartupCriticalSectionInitialized = 0;
-i32 PCThreadCriticalSectionCount = 0;
+volatile i32 PCThreadCriticalSectionCount = 0;
