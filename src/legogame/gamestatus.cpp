@@ -818,8 +818,10 @@ void Coins_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed
                     }
                     packet->coins_remaining[player] -= amount;
                     IncreaseScore(packet->score, amount, 0);
-                }
-                if (packet->coins_remaining[player] == 0) {
+                    if (packet->coins_remaining[player] == 0) {
+                        ++finished;
+                    }
+                } else {
                     ++finished;
                 }
             }
