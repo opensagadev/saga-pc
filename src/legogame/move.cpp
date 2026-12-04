@@ -6489,12 +6489,14 @@ static u8 disorientAxis = 7;
 static void JumpAnimCode(GAMEOBJECT *object) {
     i32 landing = (object->player.context_variant_flags >> 15) & 1;
     if (landing) {
+        i32 animation = -1;
         if (object->player.action_movement_state == JUMP_KIND_COMBAT_ROLL && object->character_model->model_data_b[0xb5] != NULL) {
-            object->anim_packet.requested_animation = ACTION_COMBATROLL_FALL;
-            return;
+            animation = ACTION_COMBATROLL_FALL;
+        } else if (object->character_model->model_data_b[5] != NULL) {
+            animation = ACTION_FALL;
         }
-        if (object->character_model->model_data_b[5] != NULL) {
-            object->anim_packet.requested_animation = ACTION_FALL;
+        if (animation != -1) {
+            object->anim_packet.requested_animation = animation;
             return;
         }
     }
