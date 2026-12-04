@@ -11626,7 +11626,10 @@ static i32 AIScriptProcessReferences(AISYS *system, AIPACKET *packet, AISCRIPTPR
                 processor->param_stack[0].force_complex_eval = 1;
                 entry_condition = AIScriptProcessStateConditions(system, &reference->script->base_state->conditions, packet, processor, 0);
                 if (entry_condition != NULL && entry_condition->next_state != reference->script->base_state) {
-                    goto found;
+                    processor->active_refs[processor->active_ref_count] = reference;
+                    processor->active_ref_count++;
+                    AIScriptProcessorInit(system, packet, processor, NULL, NULL, NULL, 0, reference->script, entry_condition->next_state);
+                    return 1;
                 }
             }
         }
@@ -11644,18 +11647,17 @@ static i32 AIScriptProcessReferences(AISYS *system, AIPACKET *packet, AISCRIPTPR
                     entry_condition =
                         AIScriptProcessStateConditions(system, &reference->script->base_state->conditions, packet, processor, 0);
                     if (entry_condition != NULL && entry_condition->next_state != reference->script->base_state) {
-                        goto found;
+                        processor->active_refs[processor->active_ref_count] = reference;
+                        processor->active_ref_count++;
+                        AIScriptProcessorInit(system, packet, processor, NULL, NULL, NULL, 0, reference->script,
+                                              entry_condition->next_state);
+                        return 1;
                     }
                 }
             }
         }
     }
     return 0;
-found:
-    processor->active_refs[processor->active_ref_count] = reference;
-    processor->active_ref_count++;
-    AIScriptProcessorInit(system, packet, processor, NULL, NULL, NULL, 0, reference->script, entry_condition->next_state);
-    return 1;
 }
 
 void AIScriptProcess(AISYS *system, APIOBJECT *object, AIPACKET *packet, AISCRIPTPROCESS *processor, f32 elapsed) {
