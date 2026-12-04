@@ -814,22 +814,23 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
                                         if (player >= player_count) {
                                             player = -1;
                                         } else {
+                                            i32 found = 1;
                                             if (!PcInput_PortIsKeyboard(ports[player])) {
                                                 ++player;
                                                 if (player >= player_count) {
                                                     player = -1;
-                                                    goto set_captured_port;
-                                                }
-                                                if (!PcInput_PortIsKeyboard(ports[player])) {
-                                                    goto set_captured_port;
+                                                    found = 0;
+                                                } else if (!PcInput_PortIsKeyboard(ports[player])) {
+                                                    found = 0;
                                                 }
                                             }
-                                            if (!PcInputIsMouseDevice(ports[player])) {
-                                                --ports[player];
+                                            if (found) {
+                                                if (!PcInputIsMouseDevice(ports[player])) {
+                                                    --ports[player];
+                                                }
+                                                PcInput_SafeGetMapping(ports[player], player, player);
                                             }
-                                            PcInput_SafeGetMapping(ports[player], player, player);
                                         }
-                                    set_captured_port:
                                         PcInputSetCapturedPort(player);
                                         RefreshItems();
                                         break;

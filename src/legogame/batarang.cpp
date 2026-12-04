@@ -693,44 +693,41 @@ extern "C" void Batarang_MoveCode(GAMEOBJECT *object) {
             if (released && object->player.landing_followup == 1 && object->player.context_timer >= 0.2f) {
                 StartJump(object, 0);
                 object->player.flags_e24 |= APIOBJECT_NO_JUMP;
-                goto finish;
-            }
-            if (released && object->player.pad->input_magnitude > 0.0f && object->player.context_timer >= 0.3f) {
+            } else if (released && object->player.pad->input_magnitude > 0.0f && object->player.context_timer >= 0.3f) {
                 object->player.character_context = CHARACTER_CONTEXT_NONE;
-                goto finish;
-            }
-            if (object->character_model->model_data_b[object->player.context_animation] != NULL) {
-                frame = AnimPlaying(&object->anim_packet, object->player.context_animation, 1, 0);
-                if (frame == NULL) {
-                    goto finish;
-                }
-            }
-            f32 timer = object->player.context_timer + FRAMETIME;
-            object->player.context_timer = timer;
-            if (object->player.context_duration <= timer) {
-                object->player.character_context = CHARACTER_CONTEXT_NONE;
-                if ((object->player.context_variant_flags & APIOBJECT_CONTEXT_EVENT_DONE) != 0) {
-                    return;
-                }
             } else {
-                if ((object->player.context_variant_flags & APIOBJECT_CONTEXT_EVENT_DONE) != 0) {
-                    return;
-                }
+                i32 release = 1;
                 if (object->character_model->model_data_b[object->player.context_animation] != NULL) {
-                    f32 marker = AnimListFrame(object->character_model, object->player.context_animation, 2);
+                    frame = AnimPlaying(&object->anim_packet, object->player.context_animation, 1, 0);
                     if (frame == NULL) {
-                        goto finish;
+                        release = 0;
                     }
-                    if (!(*frame > 0.0f)) {
-                        goto finish;
+                }
+                if (release) {
+                    f32 timer = object->player.context_timer + FRAMETIME;
+                    object->player.context_timer = timer;
+                    if (object->player.context_duration <= timer) {
+                        object->player.character_context = CHARACTER_CONTEXT_NONE;
+                        if ((object->player.context_variant_flags & APIOBJECT_CONTEXT_EVENT_DONE) != 0) {
+                            return;
+                        }
+                    } else {
+                        if ((object->player.context_variant_flags & APIOBJECT_CONTEXT_EVENT_DONE) != 0) {
+                            return;
+                        }
+                        if (object->character_model->model_data_b[object->player.context_animation] != NULL) {
+                            f32 marker = AnimListFrame(object->character_model, object->player.context_animation, 2);
+                            if (frame == NULL || !(*frame > 0.0f) || !(*frame >= marker)) {
+                                release = 0;
+                            }
+                        }
                     }
-                    if (!(*frame >= marker)) {
-                        goto finish;
+                    if (release) {
+                        object->player.context_variant_flags |= APIOBJECT_CONTEXT_EVENT_DONE;
+                        object->player.batarang_release = 1;
                     }
                 }
             }
-            object->player.context_variant_flags |= APIOBJECT_CONTEXT_EVENT_DONE;
-            object->player.batarang_release = 1;
         }
     } else {
         PLAYERCHARACTERCONFIG *runtime = object->character_data->game_character;
@@ -749,7 +746,6 @@ extern "C" void Batarang_MoveCode(GAMEOBJECT *object) {
         Batarang_StartTargetting(object);
         return;
     }
-finish:
     if ((object->player.context_variant_flags & APIOBJECT_CONTEXT_EVENT_DONE) == 0 && object->player.batarang_release == 0) {
         object->player.flags_e20 |= 0x00400000;
     }

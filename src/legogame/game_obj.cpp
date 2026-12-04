@@ -1603,8 +1603,8 @@ void ObjHitShield(GAMEOBJECT *attacker, GAMEOBJECT *target, i32 damage, void *un
 
 GAMEOBJECT *TargetGameObject(GAMEOBJECT *object, NUVEC *position, NUVEC *direction, f32 radius, f32 range_squared, u32 model_mask,
                              i32 directional, i32 require_drawn, i32 bolt_id) {
-    NUVEC aim = *direction;
     GAMEOBJECT *previous = NULL;
+    NUVEC aim = *direction;
     BOLTTYPE *bolt = BoltType_FindByID(bolt_id, WORLD);
     u16 near_angle = TargetDeg_Near;
     u16 mid_angle = TargetDeg_Mid;

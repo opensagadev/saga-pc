@@ -76,6 +76,7 @@ static LEDGE_s *LedgeAttachPoint(WORLDINFO *world, NUVEC *position, NUVEC *bound
     u16 segment_angle;
     u16 endpoint_angle;
     u16 local_angle;
+    i32 check_start;
     i32 check_end;
     LEDGEPIECE *piece;
 
@@ -103,6 +104,7 @@ static LEDGE_s *LedgeAttachPoint(WORLDINFO *world, NUVEC *position, NUVEC *bound
         local.y = 0.0f;
         local.z = position->z - ledge->position.z;
         NuVecRotateY(&local, &local, -ledge->y_rotation);
+        check_start = 0;
         check_end = 0;
         if (piece->straight != 0) {
             if (local.x >= piece->start.x && local.x <= piece->end.x) {
@@ -118,51 +120,53 @@ static LEDGE_s *LedgeAttachPoint(WORLDINFO *world, NUVEC *position, NUVEC *bound
                 continue;
             }
             if (local.x < piece->start.x) {
-                goto check_start;
+                check_start = 1;
+            } else {
+                check_end = 1;
             }
-            goto check_end_point;
-        }
-        local_angle = NuAtan2D(local.x - piece->start.x, local.z - piece->end.z);
-        if ((u32)(RotDiff(piece->arc_mid_angle, local_angle) + 0x2000) <= 0x4000) {
-            point.x = LedgeFabs(piece->start.x) * NuTrigTable[local_angle >> 1] + piece->start.x;
-            point.y = 0.0f;
-            point.z = LedgeFabs(piece->start.x) * NuTrigTable[((local_angle + 0x4000) >> 1) & 0x7fff] + piece->end.z;
-            distance = NuVecDist(&local, &point, NULL);
-            if (distance < segment_distance) {
-                segment_distance = distance;
-                nearest_segment = ledge;
-                NuVecRotateY(&local, &point, ledge->y_rotation);
-                NuVecAdd(&segment_position, &local, &ledge->position);
-                segment_angle = ledge->y_rotation + local_angle;
-                if (piece->exit_angle > 0x8000) {
-                    segment_angle += 0x8000;
+        } else {
+            local_angle = NuAtan2D(local.x - piece->start.x, local.z - piece->end.z);
+            if ((u32)(RotDiff(piece->arc_mid_angle, local_angle) + 0x2000) <= 0x4000) {
+                point.x = LedgeFabs(piece->start.x) * NuTrigTable[local_angle >> 1] + piece->start.x;
+                point.y = 0.0f;
+                point.z = LedgeFabs(piece->start.x) * NuTrigTable[((local_angle + 0x4000) >> 1) & 0x7fff] + piece->end.z;
+                distance = NuVecDist(&local, &point, NULL);
+                if (distance < segment_distance) {
+                    segment_distance = distance;
+                    nearest_segment = ledge;
+                    NuVecRotateY(&local, &point, ledge->y_rotation);
+                    NuVecAdd(&segment_position, &local, &ledge->position);
+                    segment_angle = ledge->y_rotation + local_angle;
+                    if (piece->exit_angle > 0x8000) {
+                        segment_angle += 0x8000;
+                    }
                 }
+                continue;
             }
-            continue;
+            check_start = 1;
+            check_end = 1;
         }
-        check_end = 1;
-    check_start:
-        distance_squared = NuVecDistSqr(&local, &piece->start, NULL);
-        if (distance_squared < endpoint_distance) {
-            endpoint_distance = distance_squared;
-            nearest_endpoint = ledge;
-            NuVecRotateY(&local, &piece->start, ledge->y_rotation);
-            NuVecAdd(&endpoint_position, &local, &ledge->position);
-            endpoint_angle = ledge->y_rotation;
+        if (check_start != 0) {
+            distance_squared = NuVecDistSqr(&local, &piece->start, NULL);
+            if (distance_squared < endpoint_distance) {
+                endpoint_distance = distance_squared;
+                nearest_endpoint = ledge;
+                NuVecRotateY(&local, &piece->start, ledge->y_rotation);
+                NuVecAdd(&endpoint_position, &local, &ledge->position);
+                endpoint_angle = ledge->y_rotation;
+            }
         }
-        if (check_end == 0) {
-            continue;
-        }
-    check_end_point:
-        distance_squared = NuVecDistSqr(&local, &piece->end, NULL);
-        if (distance_squared < endpoint_distance) {
-            endpoint_distance = distance_squared;
-            nearest_endpoint = ledge;
-            NuVecRotateY(&local, &piece->end, ledge->y_rotation);
-            NuVecAdd(&endpoint_position, &local, &ledge->position);
-            endpoint_angle = ledge->y_rotation;
-            if (piece->straight == 0) {
-                endpoint_angle += piece->exit_angle;
+        if (check_end != 0) {
+            distance_squared = NuVecDistSqr(&local, &piece->end, NULL);
+            if (distance_squared < endpoint_distance) {
+                endpoint_distance = distance_squared;
+                nearest_endpoint = ledge;
+                NuVecRotateY(&local, &piece->end, ledge->y_rotation);
+                NuVecAdd(&endpoint_position, &local, &ledge->position);
+                endpoint_angle = ledge->y_rotation;
+                if (piece->straight == 0) {
+                    endpoint_angle += piece->exit_angle;
+                }
             }
         }
     }

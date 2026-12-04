@@ -228,7 +228,29 @@ the written order: `a + n + 1`, `n + a + 1` and `&a[n + 1]` compile the same.
 | `p += f() + 1; use(p);` | `[p + result + 1]` |
 | an offset derived from a loop index, and a pointer field | with the parameter used directly the offset is the base, with a local copy of the parameter the pointer is |
 
-The last row depends on field offsets, so treat it as two spellings to try. Exact this way:
+**The order also depends on how many values the function created before the address** (measured on the
+spill-slot and register-only class, 2026-12-04). The key of a loaded pointer field is the pool number of
+its temporary, with the period of 4 that [x87 operand order](x87.md#operand-order-u9-i25) rule 3 has, and
+every *used* local variable before the address takes a number. One variable more or less before the
+address flips base and index of every such address after it; an unused declaration changes nothing
+(control on `pathEditor_Enter`). So for a base and index swap that the table does not explain, count
+variables, do not rewrite the address:
+
+- **Which loops share an index variable.** A loop that reuses the function's `index` against a loop with
+  an index of its own (`for (i32 extra = 0; ...)`) is one variable of difference. Exact this way:
+  `NuMusic::GetTrackHandle` (the extra-track loop has its own index), `CutSceneSwapStreamAsset` (the
+  locator loop has its own, the other three share one), `fun_00602a90` (the morph-target loop has its
+  own). Try each loop on its own: in `CutSceneSwapStreamAsset` the third loop alone, or all four, on
+  their own index fix the addresses and permute two spill slots instead; only the first loop is exact. `pathEditor_Enter` gets its three route addresses right
+  with one of the three list loops on its own index (one inlined `strcpy` pair stays open).
+- **A local alias of a global.** `GIZMOTYPES *types = gizmotypes;` or `world = WORLD;` followed by uses
+  of the alias is one variable more than reading the global at each use. VC8 loads the global once
+  either way when nothing is stored in between, so the code is the same except for the address order.
+  Exact with the alias removed: `GizmoFindByData`, `Action_AddScriptProcessor`.
+- A copy of a parameter that is propagated away (`NUGSCN *gscn = scene;` used in place of `scene`) is
+  not a variable and changes nothing (`NuPortalResetActive`).
+
+The last row of the table depends on field offsets, so treat it as two spellings to try. Exact this way:
 `GizAction_SetAIMessage` (`argument += NuStrLen("Val") + 1; value = NuAToF(argument);`),
 `SecurityDoors_AddGizmos` (the world parameter copied into a local, as its exact siblings do),
 `NuTexAnimProgRead` (a bump allocation from a `VARIPTR`: the buffer aligned in place, the pointer read

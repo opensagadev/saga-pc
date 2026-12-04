@@ -3362,71 +3362,68 @@ static void PunchCode(GAMEOBJECT *object, i32 pressed, i32 held, i32 require_tar
         object->attack_override == ATTACK_OVERRIDE_NONE && object->use_action != 5) {
         return;
     }
+    i32 special_move = -1;
     if (object->player.force_target != NULL && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
         object->player.force_target->player.character_context != CHARACTER_CONTEXT_SPECIAL_MOVE_VICTIM) {
-        i32 special_move = SpecialMove_Check(object, object->player.force_target);
-        if (special_move != -1) {
-            object->player.context_variant_flags |= APIOBJECT_PUNCH_SPECIAL_MOVE;
-            object->player.special_move = special_move;
-            object->player.context_animation = SpecialMove_GetAttackerAction(object->player.special_move);
-            object->player.combo_stage = 2;
-            object->player.context_variant_flags &= ~APIOBJECT_PUNCH_BEHIND;
-            goto start_attack;
-        }
+        special_move = SpecialMove_Check(object, object->player.force_target);
     }
-    if ((object->player.force_target != NULL && ComboOpponent_Behind != 0) ||
-        (object->player.blowup_target != NULL && GizmoBlowUpOpponent_Behind != 0)) {
+    if (special_move != -1) {
+        object->player.context_variant_flags |= APIOBJECT_PUNCH_SPECIAL_MOVE;
+        object->player.special_move = special_move;
+        object->player.context_animation = SpecialMove_GetAttackerAction(object->player.special_move);
+        object->player.combo_stage = 2;
+        object->player.context_variant_flags &= ~APIOBJECT_PUNCH_BEHIND;
+    } else if ((object->player.force_target != NULL && ComboOpponent_Behind != 0) ||
+               (object->player.blowup_target != NULL && GizmoBlowUpOpponent_Behind != 0)) {
         object->player.special_move = -1;
         object->player.context_variant_flags |= APIOBJECT_PUNCH_BEHIND;
         object->player.context_animation = ACTION_PUNCH_BEHIND;
         object->player.combo_stage = 0;
-        goto start_attack;
-    }
-
-    object->player.special_move = -1;
-    if (object->attack_override == ATTACK_OVERRIDE_NONE) {
-        object->player.combo_stage = 0;
-        object->player.context_animation = ACTION_PUNCH;
-        object->player.context_variant_flags &= ~APIOBJECT_PUNCH_BEHIND;
     } else {
-        switch (object->attack_override) {
-            case ATTACK_OVERRIDE_PUNCH_1:
-                object->player.combo_stage = 2;
-                object->player.context_animation = ACTION_PUNCH;
-                object->player.context_variant_flags &= ~APIOBJECT_PUNCH_BEHIND;
-                break;
-            case ATTACK_OVERRIDE_PUNCH_2:
-                object->player.context_animation = ACTION_PUNCH2;
-                object->player.combo_stage = 2;
-                object->player.context_variant_flags &= ~APIOBJECT_PUNCH_BEHIND;
-                break;
-            case ATTACK_OVERRIDE_PUNCH_3:
-                object->player.context_animation = ACTION_PUNCH3;
-                object->player.combo_stage = 2;
-                object->player.context_variant_flags &= ~APIOBJECT_PUNCH_BEHIND;
-                break;
-            case ATTACK_OVERRIDE_PUNCH_BEHIND:
-                object->player.context_variant_flags |= APIOBJECT_PUNCH_BEHIND;
-                object->player.context_animation = ACTION_PUNCH_BEHIND;
-                object->player.combo_stage = 0;
-                goto start_attack;
-            case ATTACK_OVERRIDE_PUNCH_SPECIAL:
-                object->player.context_animation = ACTION_ATTACK;
-                break;
-            case ATTACK_OVERRIDE_BLOCK:
-                StartHold(object);
-                return;
-            case ATTACK_OVERRIDE_SHOOT:
-                return;
-            default:
-                object->player.combo_stage = 0;
-                object->player.context_animation = ACTION_PUNCH;
-                object->player.context_variant_flags &= ~APIOBJECT_PUNCH_BEHIND;
-                break;
+        object->player.special_move = -1;
+        if (object->attack_override == ATTACK_OVERRIDE_NONE) {
+            object->player.combo_stage = 0;
+            object->player.context_animation = ACTION_PUNCH;
+            object->player.context_variant_flags &= ~APIOBJECT_PUNCH_BEHIND;
+        } else {
+            switch (object->attack_override) {
+                case ATTACK_OVERRIDE_PUNCH_1:
+                    object->player.combo_stage = 2;
+                    object->player.context_animation = ACTION_PUNCH;
+                    object->player.context_variant_flags &= ~APIOBJECT_PUNCH_BEHIND;
+                    break;
+                case ATTACK_OVERRIDE_PUNCH_2:
+                    object->player.context_animation = ACTION_PUNCH2;
+                    object->player.combo_stage = 2;
+                    object->player.context_variant_flags &= ~APIOBJECT_PUNCH_BEHIND;
+                    break;
+                case ATTACK_OVERRIDE_PUNCH_3:
+                    object->player.context_animation = ACTION_PUNCH3;
+                    object->player.combo_stage = 2;
+                    object->player.context_variant_flags &= ~APIOBJECT_PUNCH_BEHIND;
+                    break;
+                case ATTACK_OVERRIDE_PUNCH_BEHIND:
+                    object->player.context_variant_flags |= APIOBJECT_PUNCH_BEHIND;
+                    object->player.context_animation = ACTION_PUNCH_BEHIND;
+                    object->player.combo_stage = 0;
+                    break;
+                case ATTACK_OVERRIDE_PUNCH_SPECIAL:
+                    object->player.context_animation = ACTION_ATTACK;
+                    break;
+                case ATTACK_OVERRIDE_BLOCK:
+                    StartHold(object);
+                    return;
+                case ATTACK_OVERRIDE_SHOOT:
+                    return;
+                default:
+                    object->player.combo_stage = 0;
+                    object->player.context_animation = ACTION_PUNCH;
+                    object->player.context_variant_flags &= ~APIOBJECT_PUNCH_BEHIND;
+                    break;
+            }
         }
     }
 
-start_attack:
     object->player.context_variant_flags &= ~APIOBJECT_PUNCH_COMBO;
     if (StartupGameFlag1 == 0 || StartupGameFlag0 != 0 ||
         (object->id == (u16)id_HANSOLOINDY && APICharacterLoaded(PunchRangeCompanionId) != NULL)) {
@@ -3751,132 +3748,134 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
         maximum.y = points[2].y + extent;
         maximum.z = points[2].z + extent;
     }
-    if ((object->player.sabre_flags & (SABRE_PUSH | SABRE_DAMAGE)) == 0) {
-        goto particle_contact;
-    }
-    if (object->player_index != -1 && Cheat_IsOn(25)) {
-        effect = 1;
-    } else if (object->player_index != -1 && Player_HasPurpleForce(object)) {
-        effect = 4;
-    } else if (object->id == (u16)id_GRIEVOUS) {
-        effect = (blade == 3 || blade == 0) ? 3 : 2;
-    }
-    nearest = NULL;
-    nearest_point = 0;
-    nearest_distance = 1000000.0f;
-    for (i = 0; i < HIGHGAMEOBJECT; ++i) {
-        GAMEOBJECT *target = &Obj[i];
-        PLAYERCHARACTERCONFIG *target_data;
-        i32 point;
-        if (target == object || (target->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 ||
-            (target->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0 || target->use_model_origin < 2 || target->dead != 0 ||
-            target->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER ||
-            target->player.character_context == CHARACTER_CONTEXT_EATEN || target->player.character_context == CHARACTER_CONTEXT_GET_IN ||
-            (CInfo[target->player.character_context].flags & 0x8000) != 0) {
-            continue;
+    if ((object->player.sabre_flags & (SABRE_PUSH | SABRE_DAMAGE)) != 0) {
+        if (object->player_index != -1 && Cheat_IsOn(25)) {
+            effect = 1;
+        } else if (object->player_index != -1 && Player_HasPurpleForce(object)) {
+            effect = 4;
+        } else if (object->id == (u16)id_GRIEVOUS) {
+            effect = (blade == 3 || blade == 0) ? 3 : 2;
         }
-        target_data = target->character_data->game_character;
-        if ((target_data->flags_090 & CHARACTER_RUNTIME_GHOST) != 0 || maximum.x < target->collision_min.x ||
-            target->collision_max.x < minimum.x || target->collision_min.z > maximum.z || target->collision_max.z < minimum.z ||
-            target->collision_min.y > maximum.y || target->collision_max.y < minimum.y) {
-            continue;
-        }
-        for (point = 2; point >= 0; --point) {
-            f32 distance;
-            if (!SphereSphereOverlapScaleY(&target->collision_position, target->bounds_radius, target->bounds_half_height, &points[point],
-                                           object->player.sabre_collision_radius, object->player.sabre_collision_radius)) {
+        nearest = NULL;
+        nearest_point = 0;
+        nearest_distance = 1000000.0f;
+        for (i = 0; i < HIGHGAMEOBJECT; ++i) {
+            GAMEOBJECT *target = &Obj[i];
+            PLAYERCHARACTERCONFIG *target_data;
+            i32 point;
+            if (target == object || (target->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 ||
+                (target->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0 || target->use_model_origin < 2 || target->dead != 0 ||
+                target->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER ||
+                target->player.character_context == CHARACTER_CONTEXT_EATEN ||
+                target->player.character_context == CHARACTER_CONTEXT_GET_IN ||
+                (CInfo[target->player.character_context].flags & 0x8000) != 0) {
                 continue;
             }
-            if ((object->player.sabre_flags & SABRE_PUSH) != 0) {
-                if ((target->flags_1fc_word & APIOBJECT_FLAG_DONT_PUSH) == 0 &&
-                    (target->character_data->game_character->flags_090 &
-                     (CHARACTER_RUNTIME_CAN_TAKE_OVER | CHARACTER_RUNTIME_CAN_FLATTEN)) == 0) {
-                    NUVEC reaction;
-                    f32 maximum_speed;
-                    f32 magnitude_squared;
-                    NuVecSub(&reaction, &target->collision_position, &object->collision_position);
-                    if (reaction.x == 0.0f && reaction.z == 0.0f) {
-                        reaction.x = (f32)(qrand() * (f64)(1.0f / 65535.0f) - 0.5);
-                        reaction.z = (f32)(qrand() * (f64)(1.0f / 65535.0f) - 0.5);
-                    }
-                    NuVecNorm(&reaction, &reaction);
-                    target->movement_direction_x = target->character_data->game_character->walk_speed * reaction.x + target->velocity.x;
-                    target->movement_direction_z = target->velocity.z + (target->character_data->game_character->walk_speed * reaction.z);
-                    maximum_speed = target->character_data->game_character->run_speed;
-                    magnitude_squared = target->movement_direction_x * target->movement_direction_x +
-                                        target->movement_direction_z * target->movement_direction_z;
-                    if (magnitude_squared > maximum_speed * maximum_speed) {
-                        f32 scale = maximum_speed / NuFsqrt(magnitude_squared);
-                        target->movement_direction_x *= scale;
-                        target->movement_direction_z *= scale;
-                    }
-                }
-                {
-                    i32 count = ParticlesPerSecond(10.0f, FRAMETIME);
-                    AddGameDebrisRot(WORLD->game_debris_sys, effect, &points[point], count, 0, 0);
-                }
-                if (SaberSparksTimer <= 0.0f && object->anim_blending == 0 && object->player.character_context != CHARACTER_CONTEXT_COMBO &&
-                    object->player.character_context != CHARACTER_CONTEXT_SWIPE &&
-                    object->player.character_context != CHARACTER_CONTEXT_LAND_LUNGE &&
-                    object->player.character_context != CHARACTER_CONTEXT_LAND_SLAM &&
-                    (CInfo[object->player.character_context].flags & 0x04000000) == 0 &&
-                    ((CInfo[object->player.character_context].flags & 0x08000000) == 0 ||
-                     (APIOBJECT_CONTEXT_INVULNERABLE & object->player.context_variant_flags) == 0) &&
-                    target->player.character_context != CHARACTER_CONTEXT_COMBO &&
-                    target->player.character_context != CHARACTER_CONTEXT_SWIPE &&
-                    target->player.character_context != CHARACTER_CONTEXT_LAND_LUNGE &&
-                    target->player.character_context != CHARACTER_CONTEXT_LAND_SLAM &&
-                    (CInfo[target->player.character_context].flags & 0x04000000) == 0 &&
-                    ((CInfo[target->player.character_context].flags & 0x08000000) == 0 ||
-                     (target->player.context_variant_flags & APIOBJECT_CONTEXT_INVULNERABLE) == 0)) {
-                    PlaySfx("SaberSparks", &points[point]);
-                    SaberSparksTimer = (f32)((qrand() * (f64)(1.0f / 65535.0f)) * 0.3f + 0.3f);
-                    NewRumble(object->player.pad->bound_pad, (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.2f + 0.2f), 0);
-                    NewRumble(target->player.pad->bound_pad, (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.2f + 0.2f), 0);
-                }
+            target_data = target->character_data->game_character;
+            if ((target_data->flags_090 & CHARACTER_RUNTIME_GHOST) != 0 || maximum.x < target->collision_min.x ||
+                target->collision_max.x < minimum.x || target->collision_min.z > maximum.z || target->collision_max.z < minimum.z ||
+                target->collision_min.y > maximum.y || target->collision_max.y < minimum.y) {
+                continue;
             }
-            distance = NuVecDistSqr(&object->collision_position, &target->collision_position, NULL);
-            if (distance < nearest_distance) {
-                nearest_distance = distance;
-                nearest_point = point;
-                nearest = target;
+            for (point = 2; point >= 0; --point) {
+                f32 distance;
+                if (!SphereSphereOverlapScaleY(&target->collision_position, target->bounds_radius, target->bounds_half_height,
+                                               &points[point], object->player.sabre_collision_radius,
+                                               object->player.sabre_collision_radius)) {
+                    continue;
+                }
+                if ((object->player.sabre_flags & SABRE_PUSH) != 0) {
+                    if ((target->flags_1fc_word & APIOBJECT_FLAG_DONT_PUSH) == 0 &&
+                        (target->character_data->game_character->flags_090 &
+                         (CHARACTER_RUNTIME_CAN_TAKE_OVER | CHARACTER_RUNTIME_CAN_FLATTEN)) == 0) {
+                        NUVEC reaction;
+                        f32 maximum_speed;
+                        f32 magnitude_squared;
+                        NuVecSub(&reaction, &target->collision_position, &object->collision_position);
+                        if (reaction.x == 0.0f && reaction.z == 0.0f) {
+                            reaction.x = (f32)(qrand() * (f64)(1.0f / 65535.0f) - 0.5);
+                            reaction.z = (f32)(qrand() * (f64)(1.0f / 65535.0f) - 0.5);
+                        }
+                        NuVecNorm(&reaction, &reaction);
+                        target->movement_direction_x = target->character_data->game_character->walk_speed * reaction.x + target->velocity.x;
+                        target->movement_direction_z =
+                            target->velocity.z + (target->character_data->game_character->walk_speed * reaction.z);
+                        maximum_speed = target->character_data->game_character->run_speed;
+                        magnitude_squared = target->movement_direction_x * target->movement_direction_x +
+                                            target->movement_direction_z * target->movement_direction_z;
+                        if (magnitude_squared > maximum_speed * maximum_speed) {
+                            f32 scale = maximum_speed / NuFsqrt(magnitude_squared);
+                            target->movement_direction_x *= scale;
+                            target->movement_direction_z *= scale;
+                        }
+                    }
+                    {
+                        i32 count = ParticlesPerSecond(10.0f, FRAMETIME);
+                        AddGameDebrisRot(WORLD->game_debris_sys, effect, &points[point], count, 0, 0);
+                    }
+                    if (SaberSparksTimer <= 0.0f && object->anim_blending == 0 &&
+                        object->player.character_context != CHARACTER_CONTEXT_COMBO &&
+                        object->player.character_context != CHARACTER_CONTEXT_SWIPE &&
+                        object->player.character_context != CHARACTER_CONTEXT_LAND_LUNGE &&
+                        object->player.character_context != CHARACTER_CONTEXT_LAND_SLAM &&
+                        (CInfo[object->player.character_context].flags & 0x04000000) == 0 &&
+                        ((CInfo[object->player.character_context].flags & 0x08000000) == 0 ||
+                         (APIOBJECT_CONTEXT_INVULNERABLE & object->player.context_variant_flags) == 0) &&
+                        target->player.character_context != CHARACTER_CONTEXT_COMBO &&
+                        target->player.character_context != CHARACTER_CONTEXT_SWIPE &&
+                        target->player.character_context != CHARACTER_CONTEXT_LAND_LUNGE &&
+                        target->player.character_context != CHARACTER_CONTEXT_LAND_SLAM &&
+                        (CInfo[target->player.character_context].flags & 0x04000000) == 0 &&
+                        ((CInfo[target->player.character_context].flags & 0x08000000) == 0 ||
+                         (target->player.context_variant_flags & APIOBJECT_CONTEXT_INVULNERABLE) == 0)) {
+                        PlaySfx("SaberSparks", &points[point]);
+                        SaberSparksTimer = (f32)((qrand() * (f64)(1.0f / 65535.0f)) * 0.3f + 0.3f);
+                        NewRumble(object->player.pad->bound_pad, (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.2f + 0.2f), 0);
+                        NewRumble(target->player.pad->bound_pad, (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.2f + 0.2f), 0);
+                    }
+                }
+                distance = NuVecDistSqr(&object->collision_position, &target->collision_position, NULL);
+                if (distance < nearest_distance) {
+                    nearest_distance = distance;
+                    nearest_point = point;
+                    nearest = target;
+                }
             }
         }
-    }
-    if (nearest != NULL && (object->player.sabre_flags & SABRE_DAMAGE) != 0) {
-        AddGameDebris(WORLD->game_debris_sys, effect, &points[nearest_point]);
-        if (!CannotKill(nearest)) {
-            i32 damage = object->player.sabre_damage;
-            if (damage > 0 && (nearest->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
-                damage = (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && Player_HasDoubleWeaponDamage(object) ? 2 : 1;
-            }
-            ObjHitObj(object, nearest, damage, (u16)(ObjHitObj_Flags(object) | 0x100), 0, 1);
-        } else {
-            NewRumble(object->player.pad->bound_pad, 0.5f, 0);
-            NewRumble(nearest->player.pad->bound_pad, 0.5f, 0);
-        }
-        return;
-    }
-    if ((object->player.sabre_flags & SABRE_DAMAGE) != 0 &&
-        ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 || (object->portal_flags & APIOBJECT_CAN_HIT_FORCE_OBJECTS) != 0 ||
-         object->use_action == 5)) {
-        if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 && object->model_draw_result == 0) {
-            if (object->player.blowup_target != NULL) {
-                /* Prefix view of the GizmoBlowUpOpponent result. */
-                GizmoBlowupBlowup(object->player.blowup_target, 1, -1, 1, NULL, 1);
-                AlertSurroundingCreatures(object, &points[0]);
+        if (nearest != NULL && (object->player.sabre_flags & SABRE_DAMAGE) != 0) {
+            AddGameDebris(WORLD->game_debris_sys, effect, &points[nearest_point]);
+            if (!CannotKill(nearest)) {
+                i32 damage = object->player.sabre_damage;
+                if (damage > 0 && (nearest->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
+                    damage = (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && Player_HasDoubleWeaponDamage(object) ? 2 : 1;
+                }
+                ObjHitObj(object, nearest, damage, (u16)(ObjHitObj_Flags(object) | 0x100), 0, 1);
+            } else {
+                NewRumble(object->player.pad->bound_pad, 0.5f, 0);
+                NewRumble(nearest->player.pad->bound_pad, 0.5f, 0);
             }
             return;
         }
-        if (GizmoBlowUp_Hit(object, points, 3, object->player.sabre_collision_radius, &minimum, &maximum, NULL, 0, NULL) != NULL) {
-            for (i = 0; i < 3; ++i) {
-                AddGameDebris(WORLD->game_debris_sys, effect, &points[i]);
+        if ((object->player.sabre_flags & SABRE_DAMAGE) != 0 &&
+            ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 ||
+             (object->portal_flags & APIOBJECT_CAN_HIT_FORCE_OBJECTS) != 0 || object->use_action == 5)) {
+            if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 && object->model_draw_result == 0) {
+                if (object->player.blowup_target != NULL) {
+                    /* Prefix view of the GizmoBlowUpOpponent result. */
+                    GizmoBlowupBlowup(object->player.blowup_target, 1, -1, 1, NULL, 1);
+                    AlertSurroundingCreatures(object, &points[0]);
+                }
+                return;
             }
-            NewRumble(object->player.pad->bound_pad, 0.75f, 0);
-            return;
+            if (GizmoBlowUp_Hit(object, points, 3, object->player.sabre_collision_radius, &minimum, &maximum, NULL, 0, NULL) != NULL) {
+                for (i = 0; i < 3; ++i) {
+                    AddGameDebris(WORLD->game_debris_sys, effect, &points[i]);
+                }
+                NewRumble(object->player.pad->bound_pad, 0.75f, 0);
+                return;
+            }
         }
     }
-particle_contact:
     if ((object->player.sabre_flags & (SABRE_STREAK | SABRE_DAMAGE)) != 0) {
         PART *part = HitParts(object, points, 3, object->player.sabre_collision_radius, &minimum, &maximum, 0x08000008);
         if (part != NULL) {

@@ -448,15 +448,10 @@ void Signal_MoveCode(WORLDINFO *world, GAMEOBJECT *object) {
                 exchange = 1;
             }
             StartEndOfJump(object);
-        } else {
-            if ((object->player.context_variant_flags & APIOBJECT_CONTEXT_EVENT_DONE) != 0) {
-                return;
-            }
-            if (animation_time != NULL) {
-                f32 frame = AnimListFrame(object->character_model, object->player.context_animation, 0);
-                if (frame >= 1.0f && *animation_time >= frame) {
-                    exchange = 1;
-                }
+        } else if ((object->player.context_variant_flags & APIOBJECT_CONTEXT_EVENT_DONE) == 0 && animation_time != NULL) {
+            f32 frame = AnimListFrame(object->character_model, object->player.context_animation, 0);
+            if (frame >= 1.0f && *animation_time >= frame) {
+                exchange = 1;
             }
         }
         if (exchange != 0) {

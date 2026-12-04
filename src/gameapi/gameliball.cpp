@@ -24951,16 +24951,7 @@ extern "C" void NewTerrainScaleYMask(NUVEC *position, NUVEC *movement, u8 *hit_f
     }
 
     TerrLastImpact.hit_type = 0.0f;
-    TERRAIN_TRACK_SLOT *track;
-    for (i32 slot_index = 0; slot_index < 64; ++slot_index) {
-        if (CurrentTerrain->track_slots[slot_index].id == hit_flags) {
-            track = &CurrentTerrain->track_slots[slot_index];
-            goto found_track;
-        }
-    }
-    track = NULL;
-found_track:
-    CurTrackInfo = track;
+    CurTrackInfo = ScanTerrId(hit_flags);
     TerrOverRideScan = 0;
 
     TerrainQuery_s *query = static_cast<TerrainQuery_s *>(NuScratchAlloc32(sizeof(TerrainQuery_s)));
@@ -25033,6 +25024,7 @@ found_track:
     hit_flags[0] = 0;
     hit_flags[1] = 0;
 
+    i32 resolved;
     i32 scan_count = PlatformChecks(6, movement);
     do {
         DerotateMovementVector();
@@ -25041,6 +25033,7 @@ found_track:
         StorePlatImpact();
 
         query = TerI;
+        resolved = 0;
         if (query->hit_type > TERRAIN_HIT_TYPE_SECOND_NORMAL && query->terrain_group_index != -1 &&
             CurrentTerrain->groups[query->terrain_group_index].chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
             --scan_count;
@@ -25049,64 +25042,65 @@ found_track:
             i32 embedded = TerrainPlatformEmbedded(movement);
             query = TerI;
             if (embedded == 0 && (before.x != query->position.x || before.y != query->position.y || before.z != query->position.z)) {
-                goto resolved;
+                resolved = 1;
             }
         }
 
-        --scan_count;
-        if (query->hit_type != TERRAIN_HIT_TYPE_NONE && query->terrain_group_index >= 0) {
-            ShadNorm = query->impact_normal;
+        if (resolved == 0) {
+            --scan_count;
+            if (query->hit_type != TERRAIN_HIT_TYPE_NONE && query->terrain_group_index >= 0) {
+                ShadNorm = query->impact_normal;
 
-            TERRAIN_POLYGON_INFO *surface = query->surface;
-            f32 wall_limit;
-            if (surface != NULL) {
-                wall_limit = surface->normals[0].y * query->movement_normal.y + surface->normals[0].x * query->movement_normal.x +
-                             surface->normals[0].z * query->movement_normal.z;
+                TERRAIN_POLYGON_INFO *surface = query->surface;
+                f32 wall_limit;
+                if (surface != NULL) {
+                    wall_limit = surface->normals[0].y * query->movement_normal.y + surface->normals[0].x * query->movement_normal.x +
+                                 surface->normals[0].z * query->movement_normal.z;
+                } else {
+                    wall_limit = 0.707f;
+                }
+
+                TERRAIN_GROUP *group = &CurrentTerrain->groups[query->terrain_group_index];
+                if (group->chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
+                    wall_limit =
+                        (query->hit_type & TERRAIN_HIT_TYPE_CLASS_MASK) > TERRAIN_HIT_TYPE_FACE && (f64)0.95f > wall_limit ? 0.98f : 0.707f;
+                } else {
+                    wall_limit = query->shape_adjusted != 0 ? 1.1f : -1.1f;
+                }
+
+                if (wallover != 0.0f) {
+                    wall_limit = wallover;
+                }
+                if ((query->hit_type & TERRAIN_HIT_TYPE_CLASS_MASK) != TERRAIN_HIT_TYPE_FACE) {
+                    wall_limit = 0.707f;
+                }
+                if (surface != NULL && query->terrain_group_index >= 0 &&
+                    (surface->normal_flags & TERRAIN_SURFACE_CLASS_MASK) == TERRAIN_SURFACE_CLASS_WALL_OVERRIDE) {
+                    query->position.x += query->movement_normal.x * (f64)0.001f;
+                    query->position.z += query->movement_normal.z * (f64)0.001f;
+                    wall_limit = 1.1f;
+                }
+
+                if (query->impact_normal.y >= wall_limit && group->chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
+                    CurrentTerrain->platforms[group->scene_index].flags |= TERRAIN_PLATFORM_FLAG_COLLIDED;
+                }
+            }
+
+            if (TerrShapeAdjCnt != 0) {
+                if (TerrShapeSideStep(position, movement, hit_flags) != 0) {
+                    TerrainImpact(position, movement, hit_flags);
+                }
+                query = TerI;
             } else {
-                wall_limit = 0.707f;
-            }
-
-            TERRAIN_GROUP *group = &CurrentTerrain->groups[query->terrain_group_index];
-            if (group->chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
-                wall_limit =
-                    (query->hit_type & TERRAIN_HIT_TYPE_CLASS_MASK) > TERRAIN_HIT_TYPE_FACE && (f64)0.95f > wall_limit ? 0.98f : 0.707f;
-            } else {
-                wall_limit = query->shape_adjusted != 0 ? 1.1f : -1.1f;
-            }
-
-            if (wallover != 0.0f) {
-                wall_limit = wallover;
-            }
-            if ((query->hit_type & TERRAIN_HIT_TYPE_CLASS_MASK) != TERRAIN_HIT_TYPE_FACE) {
-                wall_limit = 0.707f;
-            }
-            if (surface != NULL && query->terrain_group_index >= 0 &&
-                (surface->normal_flags & TERRAIN_SURFACE_CLASS_MASK) == TERRAIN_SURFACE_CLASS_WALL_OVERRIDE) {
-                query->position.x += query->movement_normal.x * (f64)0.001f;
-                query->position.z += query->movement_normal.z * (f64)0.001f;
-                wall_limit = 1.1f;
-            }
-
-            if (query->impact_normal.y >= wall_limit && group->chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
-                CurrentTerrain->platforms[group->scene_index].flags |= TERRAIN_PLATFORM_FLAG_COLLIDED;
-            }
-        }
-
-        if (TerrShapeAdjCnt != 0) {
-            if (TerrShapeSideStep(position, movement, hit_flags) != 0) {
                 TerrainImpact(position, movement, hit_flags);
             }
-            query = TerI;
-        } else {
-            TerrainImpact(position, movement, hit_flags);
+
+            TerrLastImpact.position.x = query->position.x - query->movement_normal.x * query->collision_radius;
+            TerrLastImpact.position.y = (query->position.y - query->movement_normal.y * query->collision_radius) * query->object_scale;
+            TerrLastImpact.position.z = query->position.z - query->movement_normal.z * query->collision_radius;
+            TerrLastImpact.hit_type = static_cast<f32>(static_cast<i32>(query->hit_type));
         }
 
-        TerrLastImpact.position.x = query->position.x - query->movement_normal.x * query->collision_radius;
-        TerrLastImpact.position.y = (query->position.y - query->movement_normal.y * query->collision_radius) * query->object_scale;
-        TerrLastImpact.position.z = query->position.z - query->movement_normal.z * query->collision_radius;
-        TerrLastImpact.hit_type = static_cast<f32>(static_cast<i32>(query->hit_type));
-
-    resolved:
         if (query->hit_type != TERRAIN_HIT_TYPE_NONE) {
             TerrImpact = query->surface == NULL ? 2 : 1;
             TerrImpactPos.x = query->position.x - query->movement_normal.x * query->collision_radius;

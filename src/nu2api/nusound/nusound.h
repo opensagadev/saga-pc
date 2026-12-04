@@ -75,7 +75,7 @@ typedef struct SoundVoiceManagerPC { // size 0xda8
     void SetSampleName(const char *name, i32 sample_index);
     i32 AllocateVoice(i32, i32);
     bool FindLoopVoice(NUVEC *, i32, i32 *);
-    void SetVoice(i32, i32, f32, i32);
+    void SetVoice(i32, bool, f32, i32);
     void SetVolumeTableIndex(i32, i32);
     void SetFrequencyParameter(i32, i32);
     void StopVoice(i32);

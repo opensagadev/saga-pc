@@ -69,5 +69,24 @@ source:
   (`GizmoBlowupCheckProximity`).
 - **Entry store order.** In small frames the declaration order of initialised locals sets the order of
   their stores at entry, even when the slots already match (`GizmoBlowupCheckProximity`).
+- **A one-byte parameter.** Two locals packed into two parameter home slots the other way round, in a
+  function that reads one of those parameters as a byte (`cmp byte ptr [esp+14h], 0`): that parameter
+  is `bool` (or `u8`), not `i32`. Its home is a one-byte value for the slot sort, and the locals go to
+  the homes in another order. `SoundVoiceManagerPC::SetVoice(i32, bool spatial, f32, i32)`; the callers
+  push the same constants.
+- **Entry stores in another order with the slots right.** The stores follow the assignments: write the
+  first assignments in retail's store order (`GizObstacles_GetBestBoltTarget`: `best`, `previous`,
+  `previous_position`, `best_position`). A struct copy counts as one assignment at its place, though its
+  member stores are spread among the others: retail's `previous = NULL` store in front of the last
+  member store of `aim = *direction` means `previous` was initialised first (`TargetGameObject`). Not
+  every case is one: in `Action_DynamicCameraCut` the constant is loaded where the assignment stands
+  and stored two stores later, and moving the assignment moves the load too (store sinking, open).
+- **`?:` against `if`/`else`, counted.** Each assignment statement is one reference of the variable,
+  so `x = c ? a : b;` is one where `if (c) x = a; else x = b;` is two, even when VC8 emits the same
+  code for both. That moves `x` in the slot order (`GizmoPickups_CollideList`: `radius_x` and
+  `radius_y` change places).
+- **A slot permutation after a change elsewhere.** Two spill slots that swap when a loop gets its own
+  index, with no stack value touched, are a tie in the sort broken by variable numbers: try the other
+  loops ([Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1)).
 - **A separate local per case.** A frame larger than ours by one vector can be a case that used its
   own local instead of reusing another (`CutTriggerEntryTestMtx`, `NUVEC base`).
