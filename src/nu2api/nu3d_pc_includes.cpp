@@ -9870,13 +9870,15 @@ extern "C" {
 
     void fun_00609c40(PC_GOBJ_REGISTRY_CHILD *child, i32 use_copy) {
         if (use_copy != 0 && child->owned_buffer != NULL) {
-            if (child->locked_vertices == NULL) {
+            void *vertices = child->locked_vertices;
+            if (vertices == NULL) {
                 PCDeviceLockVertexBuffer(0, 0, &child->locked_vertices, 0, child->vertex_buffer);
-                if (child->locked_vertices == NULL) {
+                vertices = child->locked_vertices;
+                if (vertices == NULL) {
                     PCGraphicsError();
                 }
             }
-            memcpy(child->locked_vertices, child->owned_buffer, fun_00602f50(child->vertex_type) * child->vertex_count);
+            memcpy(vertices, child->owned_buffer, fun_00602f50(child->vertex_type) * child->vertex_count);
         }
         if (child->locked_vertices != NULL) {
             PCDeviceUnlockVertexBuffer(child->vertex_buffer);
