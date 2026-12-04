@@ -4087,7 +4087,7 @@ extern "C" {
         render_state.reflection_packet_cache = NULL;
     }
 
-    static VARIPTR rndrstream_b = {0};
+    VARIPTR rndrstream_b = {0};
     static VARIPTR rndrstream_a = {0};
     static i32 nurndr_maxstreamsize = 0;
     static i32 rndrstream_buffid = 0;
@@ -4139,8 +4139,9 @@ extern "C" {
             rndrstream_a.void_ptr = NuAlloc(size, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nustream.c", 127);
         } else {
             rndrstream_b.addr = (buffer->addr + 31) & ~31u;
-            rndrstream_a.addr = (rndrstream_b.addr + size + 31) & ~31u;
-            buffer->addr = rndrstream_a.addr + size;
+            buffer->addr = (rndrstream_b.addr + size + 31) & ~31u;
+            rndrstream_a.addr = buffer->addr;
+            buffer->addr += size;
         }
         nurndr_maxstreamsize = size;
         rndrstream_buffid = 0;
