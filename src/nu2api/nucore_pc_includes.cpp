@@ -39,7 +39,7 @@
 extern "C" {
     /* PC-only state for the critical-section wrappers; their higher-level names
      * remain provisional until the original thread initialization path is mapped. */
-    extern i32 PCThreadCriticalSectionCount;
+    extern volatile i32 PCThreadCriticalSectionCount;
 }
 typedef void (*NUERRORFUNCTION)(char *, ...);
 typedef void (*NUDEBUGTTYFUNCTION)(i32 channel, char *format, ...);
