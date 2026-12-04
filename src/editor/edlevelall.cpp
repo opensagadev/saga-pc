@@ -4442,21 +4442,18 @@ void EdSpecialObjectControl::cbSelectObject(eduimenu_s *, eduiitem_s *item, u32)
     if (active_special_object_control == NULL) {
         return;
     }
-    nuhspecial_s cleared;
-    nuhspecial_s *selected;
     SpecialObject *object = static_cast<SpecialObject *>(item->data_ptr);
     if (object != (SpecialObject *)-1) {
-        selected = &object->special;
-        char *name = NuSpecialGetName(selected);
+        char *name = NuSpecialGetName(&object->special);
         if (name != NULL) {
             eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(active_special_object_control->item), name);
         }
+        active_special_object_control->SetVal(object->special);
     } else {
+        nuhspecial_s cleared;
         NuSpecialClear(&cleared);
-        selected = &cleared;
+        active_special_object_control->SetVal(cleared);
     }
-    EdSpecialObjectControl *control = active_special_object_control;
-    control->SetVal(*selected);
 }
 
 void EdSpecialObjectControl::cbButton(eduimenu_s *parent, eduiitem_s *item, u32) {
