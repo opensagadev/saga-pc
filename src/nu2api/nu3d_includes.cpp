@@ -14356,17 +14356,16 @@ extern "C" void NuDisplayListHtmlEnd(void) {
 }
 
 extern "C" {
-    i32 nudlist_field_9d8 = 0;
-    NUDISPLAY_LIST *PCDisplayScenes[256] = {0};
+    struct PC_DISPLAY_SCENE_LIST PCDisplaySceneList = {0};
     u32 numtl_renderplane = 0;
 
     void NuDisplaySceneAdd(NUDISPLAY_LIST *scene) {
         i32 i;
         NuThreadCriticalSectionBegin(nudlist_field_fc4);
-        if (nudlist_field_9d8 >= 256) {
+        if (PCDisplaySceneList.count >= 256) {
             AnimationDiagnosticNoOp();
         }
-        PCDisplayScenes[nudlist_field_9d8++] = scene;
+        PCDisplaySceneList.scenes[PCDisplaySceneList.count++] = scene;
         ResetSceneBeforeFramePC(scene, 1);
         for (i = 0; i < scene->sort_count; ++i) {
             if (numtl_renderplane != 0) {
@@ -14394,7 +14393,7 @@ extern "C" {
         }
         NuThreadCriticalSectionBegin(nudlist_field_fc4);
         NuDisplaySceneDestroyPS(scene);
-        for (i = 0, cursor = PCDisplayScenes; i < nudlist_field_9d8; ++i, ++cursor) {
+        for (i = 0, cursor = PCDisplaySceneList.scenes; i < PCDisplaySceneList.count; ++i, ++cursor) {
             if (*cursor == scene) {
                 found = 1;
                 break;
@@ -14432,14 +14431,14 @@ extern "C" {
                 animation->next = animation->next->next;
             }
         }
-        for (i = 0, cursor = PCDisplayScenes; i < nudlist_field_9d8; ++i, ++cursor) {
-            PCDisplayScenes[i - removed] = *cursor;
+        for (i = 0, cursor = PCDisplaySceneList.scenes; i < PCDisplaySceneList.count; ++i, ++cursor) {
+            PCDisplaySceneList.scenes[i - removed] = *cursor;
             if (*cursor == scene) {
                 ++removed;
             }
         }
         if (removed != 0) {
-            --nudlist_field_9d8;
+            --PCDisplaySceneList.count;
         }
         NuThreadCriticalSectionEnd(nudlist_field_fc4);
     }
@@ -14676,8 +14675,8 @@ extern "C" {
             (PCDynamicDisplayScene.render_flags & ~0x8000u) | (~PCDynamicDisplayScene.render_flags & 0x8000u);
         ResetSceneBeforeFramePC(&PCDynamicDisplayScene, 0);
         i = 0;
-        if (nudlist_field_9d8 > 0) {
-            NUDISPLAY_LIST **scenes = PCDisplayScenes;
+        if (PCDisplaySceneList.count > 0) {
+            NUDISPLAY_LIST **scenes = PCDisplaySceneList.scenes;
             do {
                 NUDISPLAY_LIST *scene = *scenes;
                 scene->render_flags = (scene->render_flags & ~0x8000u) | (~scene->render_flags & 0x8000u);
@@ -14687,7 +14686,7 @@ extern "C" {
                 }
                 ++i;
                 ++scenes;
-            } while (i < nudlist_field_9d8);
+            } while (i < PCDisplaySceneList.count);
         }
         render_scene_index = 0;
         for (sort = sort_list; sort != NULL; sort = sort->sys_next) {
@@ -14703,8 +14702,8 @@ extern "C" void NuDisplayListFlagScenes(void) {
     i32 i;
     NuThreadCriticalSectionBegin(nudlist_field_fc4);
     i = 0;
-    if (nudlist_field_9d8 > 0) {
-        NUDISPLAY_LIST **scenes = PCDisplayScenes;
+    if (PCDisplaySceneList.count > 0) {
+        NUDISPLAY_LIST **scenes = PCDisplaySceneList.scenes;
         do {
             NUDISPLAY_LIST *scene = *scenes;
             if ((scene->render_flags & 6) != 0) {
@@ -14712,7 +14711,7 @@ extern "C" void NuDisplayListFlagScenes(void) {
             }
             ++i;
             ++scenes;
-        } while (i < nudlist_field_9d8);
+        } while (i < PCDisplaySceneList.count);
     }
     if ((PCDynamicDisplayScene.render_flags & NUDISPLAY_RENDER_MATERIAL_ADDED) != 0) {
         PCDynamicDisplayScene.render_flags |= NUDISPLAY_RENDER_MARKED;
@@ -15300,15 +15299,15 @@ extern "C" {
             }
         }
         i = 0;
-        if (nudlist_field_9d8 > 0) {
-            NUDISPLAY_LIST **scenes = PCDisplayScenes;
+        if (PCDisplaySceneList.count > 0) {
+            NUDISPLAY_LIST **scenes = PCDisplaySceneList.scenes;
             do {
                 if ((*scenes)->local_state != NULL) {
                     RndrStateResetGlobalState((*scenes)->local_state);
                 }
                 ++i;
                 ++scenes;
-            } while (i < nudlist_field_9d8);
+            } while (i < PCDisplaySceneList.count);
         }
     }
 
@@ -22106,7 +22105,7 @@ extern "C" NUDISPLAY_LIST *NuDisplaySceneClone(NUDISPLAY_LIST *source, VARIPTR *
     buffer->addr = ALIGN_UP(buffer->addr, 4) + sizeof(*scene->local_state);
     memset(scene->local_state, 0, sizeof(*scene->local_state));
     NuDisplaySceneClonePS(source, scene, buffer);
-    PCDisplayScenes[nudlist_field_9d8++] = scene;
+    PCDisplaySceneList.scenes[PCDisplaySceneList.count++] = scene;
     ResetSceneBeforeFramePC(scene, 1);
     for (i = 0; i < scene->sort_count; ++i) {
         scene->sort_pris[i].sort_pri &= 0x1ffff;
@@ -22198,8 +22197,8 @@ extern "C" {
         DisplayListSwapBuffersPS();
         UpdateMaterialClipBitsPC(&PCDynamicDisplayScene);
         i = 0;
-        if (nudlist_field_9d8 > 0) {
-            NUDISPLAY_LIST **scenes = PCDisplayScenes;
+        if (PCDisplaySceneList.count > 0) {
+            NUDISPLAY_LIST **scenes = PCDisplaySceneList.scenes;
             do {
                 NUDISPLAY_LIST *scene = *scenes;
                 if ((scene->render_flags & 4) != 0) {
@@ -22211,7 +22210,7 @@ extern "C" {
                 }
                 ++i;
                 ++scenes;
-            } while (i < nudlist_field_9d8);
+            } while (i < PCDisplaySceneList.count);
         }
         for (i = 0; i < 24; ++i) {
             PCSafeRenderScenes[i] = render_scene_ptrs[i];

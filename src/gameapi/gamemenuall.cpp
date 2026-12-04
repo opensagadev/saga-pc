@@ -354,12 +354,12 @@ extern "C" void fun_00509490(MENU *) {
 extern "C" void fun_005094a0(MENU *) {
 }
 
-i32 header_g = 0;
-i32 header_b = 0;
+static i32 header_g = 0;
+static i32 header_b = 0;
 char MenuHeader[64] = {0};
-i32 header_r = 0;
+static i32 header_r = 0;
 NUMTL *MenuFadeMtl = 0;
-u8 MENUHEADERR = 0;
+static u8 MENUHEADERR = 0;
 MENUFNINFO MenuInfo[100] = {
     {MENU_SAVE, MenuEnterSave, MenuDrawSave, MenuUpdateSave, MenuExitSave, -1, -1, 0, 1, 1, 0},
     {MENU_DO_NOT_REMOVE_CARD, NULL, MenuDrawDoNotRemoveCard, MenuUpdateDoNotRemoveCard, NULL, -1, -1, 0, 0, 0, 0},
@@ -398,8 +398,8 @@ i32 MenusUsed = 31;
 void (*drawslotinfofn)(f32, f32, i32, i32) = APIMenuDrawGameState;
 i32 MenuFadeEnabled = 0;
 i32 MenuDrawDropShadows = 0;
-u8 MENUHEADERG = 0x7f;
-u8 MENUHEADERB = 0xff;
+static u8 MENUHEADERG = 0x7f;
+static u8 MENUHEADERB = 0xff;
 
 void MenuInitialiseEx(MENUFNINFO *menu_info, i32 menu_id_count, i32 language_count, void (*draw_save_slots_info_fn)(f32, f32, i32, i32),
                       i32 is_fade_enabled, i32 is_shadow_enabled) {
@@ -566,17 +566,10 @@ MENU *NewMenu(i32 menu_id, i32 menu_y, i32 unused) {
             break;
         }
     }
-    previous_index = GameMenu[GameMenuLevel].menu;
     GameMenu[GameMenuLevel].state_bc = 0;
+    previous_index = GameMenu[GameMenuLevel].menu;
 
-    if (GameMenu[GameMenuLevel].menu != -1) {
-        if (MenuInfo[GameMenu[GameMenuLevel].menu].memory_x != -1) {
-            MenuInfo[GameMenu[GameMenuLevel].menu].memory_x = GameMenu[GameMenuLevel].selected_column;
-        }
-        if (MenuInfo[GameMenu[GameMenuLevel].menu].memory_y != -1) {
-            MenuInfo[GameMenu[GameMenuLevel].menu].memory_y = GameMenu[GameMenuLevel].selected_row;
-        }
-    }
+    MenuRememberCursor(&GameMenu[GameMenuLevel]);
     if (selected != -1) {
         GameMenuLevel++;
         if (GameMenuLevel >= 10) {

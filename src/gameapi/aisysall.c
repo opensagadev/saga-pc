@@ -8788,10 +8788,11 @@ void pathEditor_Enter(void) {
     i32 connection;
     i32 direction;
     i32 route;
+    i32 i;
 
     memset(&aieditor->paths, 0, sizeof(aieditor->paths));
-    for (index = 0; index < 32; ++index) {
-        NuLinkedListAppend(&aieditor->free_paths, &aieditor->path_storage[index].link);
+    for (i = 0; i < 32; ++i) {
+        NuLinkedListAppend(&aieditor->free_paths, &aieditor->path_storage[i].link);
     }
     memset(&aieditor->free_path_nodes, 0, sizeof(aieditor->free_path_nodes));
     for (index = 0; index < 1024; ++index) {
@@ -13904,9 +13905,10 @@ AIPATHSYS *pathEditorCreateData(VARIPTR *cursor, VARIPTR *end, void **scratch_cu
     scratch.void_ptr = *scratch_cursor;
     if (aieditor->current_path != NULL) {
         path_count = 0;
-        for (path_iter = (EDAIPATH_s *)NuLinkedListGetHead(&aieditor->paths); path_iter != NULL;
-             path_iter = (EDAIPATH_s *)NuLinkedListGetNext(&aieditor->paths, &path_iter->link)) {
+        path_iter = (EDAIPATH_s *)NuLinkedListGetHead(&aieditor->paths);
+        while (path_iter != NULL) {
             path_iter->draw_index = path_count++;
+            path_iter = (EDAIPATH_s *)NuLinkedListGetNext(&aieditor->paths, &path_iter->link);
         }
         if (path_count != 0) {
             system = AISysBufferAlloc(cursor, end, sizeof(AIPATHSYS));
@@ -13921,19 +13923,21 @@ AIPATHSYS *pathEditorCreateData(VARIPTR *cursor, VARIPTR *end, void **scratch_cu
                 }
 
                 system->special_route_count = 0;
-                for (shared = (EDAISHAREDPATHNODE_s *)NuLinkedListGetHead(&aieditor->shared_path_nodes); shared != NULL;
-                     shared = (EDAISHAREDPATHNODE_s *)NuLinkedListGetNext(&aieditor->shared_path_nodes, &shared->link)) {
+                shared = (EDAISHAREDPATHNODE_s *)NuLinkedListGetHead(&aieditor->shared_path_nodes);
+                while (shared != NULL) {
                     shared->runtime_index = system->special_route_count++;
+                    shared = (EDAISHAREDPATHNODE_s *)NuLinkedListGetNext(&aieditor->shared_path_nodes, &shared->link);
                 }
                 if (system->special_route_count != 0) {
                     system->special_routes =
                         AISysBufferAlloc(&scratch, scratch_limit, system->special_route_count * sizeof(AIPATHSPECIALROUTE));
                     memset(system->special_routes, 0, system->special_route_count * sizeof(AIPATHSPECIALROUTE));
-                    for (shared = (EDAISHAREDPATHNODE_s *)NuLinkedListGetHead(&aieditor->shared_path_nodes); shared != NULL;
-                         shared = (EDAISHAREDPATHNODE_s *)NuLinkedListGetNext(&aieditor->shared_path_nodes, &shared->link)) {
+                    shared = (EDAISHAREDPATHNODE_s *)NuLinkedListGetHead(&aieditor->shared_path_nodes);
+                    while (shared != NULL) {
                         AIPATHSPECIALROUTE *route = &system->special_routes[shared->runtime_index];
                         route->paths = AISysBufferAlloc(&scratch, scratch_limit, shared->reference_count * sizeof(AIPATH));
                         memset(route->paths, 0, shared->reference_count * sizeof(AIPATH));
+                        shared = (EDAISHAREDPATHNODE_s *)NuLinkedListGetNext(&aieditor->shared_path_nodes, &shared->link);
                     }
                 }
                 system->paths = AISysBufferAlloc(cursor, end, system->path_count * sizeof(AIPATH *));
@@ -15889,18 +15893,20 @@ void AISYSRebuildFromEditorData(void) {
     memset(aieditor->ai_system->groups, 0, sizeof(aieditor->ai_system->groups));
     area = (EDAIAREA_s *)NuLinkedListGetHead(&aieditor->areas);
     aieditor->ai_system->area_count = 0;
-    for (; area != NULL; area = (EDAIAREA_s *)NuLinkedListGetNext(&aieditor->areas, &area->link)) {
+    while (area != NULL) {
         ++aieditor->ai_system->area_count;
+        area = (EDAIAREA_s *)NuLinkedListGetNext(&aieditor->areas, &area->link);
     }
     if (aieditor->ai_system->area_count != 0) {
         aieditor->ai_system->areas = AISysBufferAlloc(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,
                                                       aieditor->ai_system->area_count * sizeof(AIAREA));
         index = 0;
-        for (area = (EDAIAREA_s *)NuLinkedListGetHead(&aieditor->areas); area != NULL;
-             area = (EDAIAREA_s *)NuLinkedListGetNext(&aieditor->areas, &area->link)) {
+        area = (EDAIAREA_s *)NuLinkedListGetHead(&aieditor->areas);
+        while (area != NULL) {
             AIAREA *runtime = &aieditor->ai_system->areas[index++];
             memcpy(runtime, &area->name, sizeof(*runtime)); /* the record is an AIAREA image behind its link */
             runtime->system = aieditor->ai_system;
+            area = (EDAIAREA_s *)NuLinkedListGetNext(&aieditor->areas, &area->link);
         }
     }
     if (aieditor->ai_system->path_sys != NULL) {
@@ -15909,10 +15915,11 @@ void AISYSRebuildFromEditorData(void) {
         EDAICREATURE_s *creature;
         locator = (EDLOCATOR_s *)NuLinkedListGetHead(&aieditor->locators);
         aieditor->ai_system->locator_count = 0;
-        for (; locator != NULL; locator = (EDLOCATOR_s *)NuLinkedListGetNext(&aieditor->locators, &locator->link)) {
+        while (locator != NULL) {
             if (locator->path_check.path != NULL) {
                 ++aieditor->ai_system->locator_count;
             }
+            locator = (EDLOCATOR_s *)NuLinkedListGetNext(&aieditor->locators, &locator->link);
         }
         if (aieditor->ai_system->locator_count != 0) {
             aieditor->ai_system->locators = AISysBufferAlloc(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,
@@ -15958,9 +15965,10 @@ void AISYSRebuildFromEditorData(void) {
             }
         }
         aieditor->ai_system->locator_set_count = 0;
-        for (set = (EDLOCATORSET_s *)NuLinkedListGetHead(&aieditor->locator_sets); set != NULL;
-             set = (EDLOCATORSET_s *)NuLinkedListGetNext(&aieditor->locator_sets, &set->link)) {
+        set = (EDLOCATORSET_s *)NuLinkedListGetHead(&aieditor->locator_sets);
+        while (set != NULL) {
             ++aieditor->ai_system->locator_set_count;
+            set = (EDLOCATORSET_s *)NuLinkedListGetNext(&aieditor->locator_sets, &set->link);
         }
         if (aieditor->ai_system->locator_set_count != 0) {
             aieditor->ai_system->locator_sets = AISysBufferAlloc(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,

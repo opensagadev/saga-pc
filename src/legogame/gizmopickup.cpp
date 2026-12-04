@@ -1158,13 +1158,14 @@ void AddCoinsToPanel(i32 coins, NUVEC *position, i32 player, f32 unused, GAMEOBJ
     WORLDINFO *world = WorldInfo_CurrentlyActive();
     i32 remainder;
     i32 remaining;
+    i32 left;
     i32 type;
     i32 score;
     i32 i;
     i32 base_model;
     i32 model;
     i32 main_total;
-    u32 j;
+    i32 j;
     u8 counts[10];
     NUVEC target;
     f32 target_scale;
@@ -1190,11 +1191,10 @@ void AddCoinsToPanel(i32 coins, NUVEC *position, i32 player, f32 unused, GAMEOBJ
     remaining = coins;
     if (random_types) {
         while (remaining > 0) {
-            type = CoinTab[qrand() / 16384];
-            score = GizmoPickupType[type].score;
-            if (remaining - score < 0) {
-                continue;
-            }
+            do {
+                type = CoinTab[qrand() / 16384];
+                score = GizmoPickupType[type].score;
+            } while (remaining - score < 0);
             ++counts[type];
             remaining -= score;
         }
@@ -1202,9 +1202,9 @@ void AddCoinsToPanel(i32 coins, NUVEC *position, i32 player, f32 unused, GAMEOBJ
         for (i = 3; remaining > 0; --i) {
             type = CoinTab[i];
             score = GizmoPickupType[type].score;
-            while (remaining - score >= 0) {
+            for (left = remaining - score; left >= 0; left -= score) {
+                remaining = left;
                 ++counts[type];
-                remaining -= score;
             }
         }
     }
@@ -1224,9 +1224,10 @@ void AddCoinsToPanel(i32 coins, NUVEC *position, i32 player, f32 unused, GAMEOBJ
     target.z = 1.0f;
     DrawBuildUpTime = (f32)(COINMSGTIME + 1.0);
     for (i = 0; i < 4; ++i) {
-        pickup = &GizmoPickupType[CoinTab[i]];
+        type = CoinTab[i];
+        pickup = &GizmoPickupType[type];
         base_model = pickup->first_model_id;
-        for (j = counts[CoinTab[i]]; j > 0; --j) {
+        for (j = 0; j < counts[type]; ++j) {
             model = base_model;
             if (pickup->random_model_count > 0) {
                 model += qrand() / (65535 / pickup->random_model_count + 1);
@@ -1241,16 +1242,16 @@ void AddCoinsToPanel(i32 coins, NUVEC *position, i32 player, f32 unused, GAMEOBJ
             message.target_position = &target;
             message.icon = (i16)model;
             message.special = &world->level_objects[message.icon];
+            message.player_index = (i8)player;
             message.score = pickup->score;
             message.end_fn = EndScoreMessage;
-            message.player_index = (i8)player;
             message.allow_temporary = 1;
             message.delay = AddCoinDelay[player];
             message.flags = GAMEMSG_WORLD_POSITION | GAMEMSG_WORLD_SCALE | GAMEMSG_DRAW_MOVE | GAMEMSG_DRAW_SCALE | GAMEMSG_EASE_IN;
             message.duration = COINMSGTIME;
             if (main_total) {
-                message.update_fn = GameMsg_DrawAdjustNewPos_CoinToTotal;
                 message.target_is_coin_total = 1;
+                message.update_fn = GameMsg_DrawAdjustNewPos_CoinToTotal;
             }
             AddGameMsg(&message);
             AddCoinDelay[player] = (f32)(AddCoinDelay[player] + 0.10000000149011612);
@@ -1266,6 +1267,7 @@ void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups, NUVEC *posit
     i32 to_panel;
     i32 remainder;
     i32 remaining;
+    i32 left;
     i32 i;
     i32 j;
     i32 type;
@@ -1323,11 +1325,10 @@ void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups, NUVEC *posit
     remaining = coins;
     if (random_types) {
         while (remaining > 0) {
-            type = CoinTab[qrand() / 16384];
-            score = GizmoPickupType[type].score;
-            if (remaining - score < 0) {
-                continue;
-            }
+            do {
+                type = CoinTab[qrand() / 16384];
+                score = GizmoPickupType[type].score;
+            } while (remaining - score < 0);
             ++counts[type];
             remaining -= score;
         }
@@ -1335,9 +1336,9 @@ void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups, NUVEC *posit
         for (i = 3; remaining > 0; --i) {
             type = CoinTab[i];
             score = GizmoPickupType[type].score;
-            while (remaining - score >= 0) {
+            for (left = remaining - score; left >= 0; left -= score) {
+                remaining = left;
                 ++counts[type];
-                remaining -= score;
             }
         }
     }

@@ -6870,7 +6870,8 @@ i32 SplinePointList::GetPoint(i32 index, VuVec &point) {
 void SplinePointList::AddPoint(VuVec &point) {
     SplinePointBlock *block;
     VuVec *slot;
-    for (block = First(); block != NULL; block = block->Next()) {
+    block = First();
+    while (block != NULL) {
         if (block->point_count < block->capacity) {
             slot = &block->points[block->point_count++];
             slot->x = point.x;
@@ -6879,6 +6880,7 @@ void SplinePointList::AddPoint(VuVec &point) {
             slot->w = point.w;
             return;
         }
+        block = block->Next();
     }
     block = new SplinePointBlock;
     if (block != NULL) {

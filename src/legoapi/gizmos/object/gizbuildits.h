@@ -18,7 +18,7 @@ extern "C" {
     i32 GizBuildIts_UpdateHint(HINT *);
     extern i16 GizBuilditGDeb[6];
     void GizGetBuildItPlayerPos(GAMEOBJECT *, NUVEC *, NUVEC *);
-    void GizBuildItPushAwayFromStart(GAMEOBJECT *, void *);
+    void GizBuildItPushAwayFromStart(GAMEOBJECT *, GIZBUILDIT *);
     f32 GizBuildItMul(GAMEOBJECT *);
     void *GizBuildIt_Find(WORLDINFO *, char *);
     extern i32 (*GizBuildit_AutoBuildPosFn)(void *context, NUVEC *position, NUVEC *result, u16 *angle);

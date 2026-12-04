@@ -1,7 +1,7 @@
 #pragma once
 
-/* The editor's property controls that both the level editor and the light registration (rtlhelper.cpp)
- * create; EdValueControl's members are defined in legoapi/rtlhelper.cpp. */
+/* The editor's property controls that both the level editor and the light registration (gameapi/rtl.cpp)
+ * create; EdValueControl's members are defined in gameapi/rtl.cpp. */
 
 #include "editor/edlevelall.h"
 #include "gameapi/edtools/edui.h"

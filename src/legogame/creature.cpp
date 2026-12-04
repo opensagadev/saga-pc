@@ -2753,7 +2753,7 @@ void UpdateCharacterLoad(void) {
         BGLOAD == 0) {
         return;
     }
-    if (waiting_for_character != -1 || hub_character_ready != -1 || bgGetProcActive() != NULL || nudlist_field_9d8 > 0xfd) {
+    if (waiting_for_character != -1 || hub_character_ready != -1 || bgGetProcActive() != NULL || PCDisplaySceneList.count > 0xfd) {
         return;
     }
     required = (0x3ff - (i32)(((f64)CHARACTERBUFFERSIZE / 7077888.0) * -1048576.0)) & ~0x3ff;
@@ -3334,7 +3334,8 @@ void ResetPlayer(GAMEOBJECT *object, i32 reset_moves, NUVEC *position, i32 snap_
             ComplexSockPosition(WORLD->sock_sys, &object->position, object->sock_position.sock_index, object->sock_position.segment,
                                 &object->sock_position);
             ComplexSockAngles(&object->player.sock_angles);
-            if (object->player_index < 2 && object->sock_position.sock_index != -1) {
+            i32 sock_index = object->sock_position.sock_index;
+            if (object->player_index < 2 && sock_index != -1) {
                 if (BONUS_GUNSHIP_ADATA != NULL && WORLD->area == BONUS_GUNSHIP_ADATA) {
                     object->position = object->sock_position.midpoint;
                     surface_y = FindGunshipHoverHeight(object);
@@ -3343,15 +3344,13 @@ void ResetPlayer(GAMEOBJECT *object, i32 reset_moves, NUVEC *position, i32 snap_
                         object->position.x = (f32)((f64)object->position.x + 12.0);
                     }
                 } else if (DOGFIGHT_ADATA != NULL && WORLD->area == DOGFIGHT_ADATA) {
-                    if ((WORLD->sock_sys->socks[object->sock_position.sock_index].flags & SOCK_FLAG_NO_CD) == 0) {
+                    if ((WORLD->sock_sys->socks[sock_index].flags & SOCK_FLAG_NO_CD) == 0) {
                         object->position = object->sock_position.midpoint;
                         if (Player[0] != NULL && (Player[0]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && Player[1] != NULL &&
                             (Player[1]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
                             NUVEC offset;
                             f32 side = object == Player[0] ? -1.0f : 1.0f;
-                            NuVecNorm(&offset, &WORLD->sock_sys->socks[object->sock_position.sock_index]
-                                                    .segments[object->sock_position.segment]
-                                                    .planes[4]);
+                            NuVecNorm(&offset, &WORLD->sock_sys->socks[sock_index].segments[object->sock_position.segment].planes[4]);
                             NuVecScale(&offset, &offset, side);
                             NuVecAdd(&object->position, &object->position, &offset);
                         }
@@ -3369,8 +3368,8 @@ void ResetPlayer(GAMEOBJECT *object, i32 reset_moves, NUVEC *position, i32 snap_
         } else {
             player_index = object->object_id;
         }
-        facing = (u16)starts[player_index].angle;
         object->pitch_angle = 0;
+        facing = (u16)starts[player_index].angle;
         object->movement_facing_angle = facing;
         object->facing_angle = facing;
         object->movement_angle = facing;
