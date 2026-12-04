@@ -2121,16 +2121,18 @@ extern "C" f32 Condition_TakenOver(AISYS *unused0, AISCRIPTPROCESS *unused1, AIP
     if (object == NULL) {
         if (name != NULL) {
             if (NuStrICmp(name, "Opponent") == 0) {
-                APIOBJECT *opponent = packet->owner->objptr->ai_packet.opponent;
-                if (opponent != NULL) {
-                    object = opponent->owner;
-                }
-            } else if (NuStrICmp(name, "TakeoverTarget") == 0) {
                 object = packet->owner->objptr;
-                if (object == NULL || object->takeover_target == NULL) {
+                if (object->ai_packet.opponent == NULL) {
                     return 0.0f;
                 }
-                object = object->takeover_target;
+                object = object->ai_packet.opponent->owner;
+            } else if (NuStrICmp(name, "TakeoverTarget") == 0) {
+                object = packet->owner->objptr;
+                if (object != NULL && object->takeover_target != NULL) {
+                    object = object->takeover_target;
+                } else {
+                    object = NULL;
+                }
             }
         } else if (packet != NULL && packet->owner != NULL && packet->owner->objptr != NULL) {
             object = packet->owner->objptr;
