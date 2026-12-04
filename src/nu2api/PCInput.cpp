@@ -2199,6 +2199,7 @@ u8 *NuKeyboardOwner::PollKeyboard() {
     i32 next_key_index;
     i32 key_index;
     i32 key_count;
+    i32 pressed;
 
     poll_status = 0;
     if ((nu_keyboard_device_flags & 2) == 0 && device != 0) {
@@ -2219,6 +2220,7 @@ u8 *NuKeyboardOwner::PollKeyboard() {
             key_index = nu_keyboard_key_index;
             nu_keyboard_previous_key_index = key_index;
             next_key_index = 0;
+            pressed = 0;
             for (i = 0; i < key_count; ++i) {
                 if (nu_keyboard_pages[page_index * 0x100 + i] != 0 && i != key_index) {
                     next_key_index = i;
@@ -2234,12 +2236,11 @@ u8 *NuKeyboardOwner::PollKeyboard() {
                 memset(nu_keyboard_pages + page_index * 0x100, 0, key_count);
             } else if (next_key_index != 0) {
                 nu_keyboard_key_index = key_index = next_key_index;
-                goto check_none;
+                pressed = 1;
             }
-            if (key_index != 0 && nu_keyboard_pages[page_index * 0x100 + key_index] == 0) {
+            if (!pressed && key_index != 0 && nu_keyboard_pages[page_index * 0x100 + key_index] == 0) {
                 nu_keyboard_key_index = key_index = 0;
             }
-        check_none:
             if (key_index == 0) {
                 nu_keyboard_no_key_state = 0;
             }
