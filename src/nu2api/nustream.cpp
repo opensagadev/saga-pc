@@ -110,6 +110,7 @@ i32 SoundQueue::SetVolume(i32 volume) {
     if (this == NULL) {
         return 0;
     }
+    i32 previous = applied_volume;
     EnterCriticalSection(&volume_lock);
     requested_volume = volume;
     if (volume_sink != NULL) {
