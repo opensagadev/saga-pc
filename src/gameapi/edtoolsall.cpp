@@ -8160,17 +8160,17 @@ extern "C" {
                         editor_return = 1;
                     }
                 }
-                return editor_return;
+            } else {
+                ed_module_active = 0;
             }
-            ed_module_active = 0;
-            return editor_return;
+        } else {
+            if (!ed_curr) {
+                ed_curr = ed_list;
+                eduiSetActiveMenu(ed_main_menu);
+                eduiSetDefaultActiveMenu(ed_main_menu);
+            }
+            edmainProcessMainMenu(delta_time, pad);
         }
-        if (!ed_curr) {
-            ed_curr = ed_list;
-            eduiSetActiveMenu(ed_main_menu);
-            eduiSetDefaultActiveMenu(ed_main_menu);
-        }
-        edmainProcessMainMenu(delta_time, pad);
         return editor_return;
     }
 }
