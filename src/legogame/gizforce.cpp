@@ -602,13 +602,19 @@ static void ForceGroupPop(GIZFORCE *force) {
 
 i32 GizForce_UpdateHint(HINT *hint) {
     i32 index;
-    if (WORLD->area != NULL && WORLD->area == HUB_ADATA) {
-        return 0;
-    }
-    for (index = 0; index < 2; ++index) {
-        GAMEOBJECT *object = Player[index];
-        if (object != NULL && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && object->player.glow_alpha > 0.0f &&
-            object->player.glow_object != NULL && object->player.glow_kind == 0) {
+    i32 found = 0;
+    if (WORLD->area == NULL || WORLD->area != HUB_ADATA) {
+        index = 0;
+        while (!found && index < 2) {
+            GAMEOBJECT *object = Player[index];
+            if (object != NULL && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && object->player.glow_alpha > 0.0f &&
+                object->player.glow_object != NULL && object->player.glow_kind == 0) {
+                found = 1;
+            } else {
+                ++index;
+            }
+        }
+        if (found) {
             return 1;
         }
     }
