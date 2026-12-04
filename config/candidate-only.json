@@ -287,27 +287,27 @@
    "kind": "function"
   },
   {
-   "unit": "src/legoapi/rtlhelper.cpp",
+   "unit": "src/gameapi/rtl.cpp",
    "symbol": "__bad_alloc_Message",
    "kind": "data"
   },
   {
-   "unit": "src/legoapi/rtlhelper.cpp",
+   "unit": "src/gameapi/rtl.cpp",
    "symbol": "??0?$EdValueControl@H@@QAE@XZ",
    "kind": "function"
   },
   {
-   "unit": "src/legoapi/rtlhelper.cpp",
+   "unit": "src/gameapi/rtl.cpp",
    "symbol": "??0?$EdValueControl@M@@QAE@XZ",
    "kind": "function"
   },
   {
-   "unit": "src/legoapi/rtlhelper.cpp",
+   "unit": "src/gameapi/rtl.cpp",
    "symbol": "??1?$EdValueControl@H@@UAE@XZ",
    "kind": "function"
   },
   {
-   "unit": "src/legoapi/rtlhelper.cpp",
+   "unit": "src/gameapi/rtl.cpp",
    "symbol": "??1?$EdValueControl@M@@UAE@XZ",
    "kind": "function"
   },
