@@ -796,20 +796,20 @@ extern "C" void GizSpinner_StoreProgressData(WORLDINFO *world_ptr, void *data, v
     if (world->spinners == NULL) {
         return;
     }
-    for (index = 0; index < world->current_level->max_spinners; ++index, ++progress) {
+    for (index = 0; index < world->current_level->max_spinners; ++index) {
         if (world->spinners[index].flags & GIZSPINNER_FLAG_VALID) {
             spinner = &world->spinners[index];
-            progress->saved = 1;
-            progress->rotation = spinner->target_rotation;
-            progress->active = (spinner->flags & GIZSPINNER_FLAG_INACTIVE) == 0;
-            progress->visible = (spinner->flags & GIZSPINNER_FLAG_HIDDEN) == 0;
+            progress[index].saved = 1;
+            progress[index].rotation = spinner->target_rotation;
+            progress[index].active = (spinner->flags & GIZSPINNER_FLAG_INACTIVE) == 0;
+            progress[index].visible = (spinner->flags & GIZSPINNER_FLAG_HIDDEN) == 0;
             if (GameAnimSet_IsAnimationReset(spinner->anim_set)) {
-                progress->position = 0.0f;
+                progress[index].position = 0.0f;
             }
             if (spinner->anim_set->state == GAMEANIMSET_STATE_AT_END) {
-                progress->position = 1.0f;
+                progress[index].position = 1.0f;
             } else if (spinner->anim_set != NULL) {
-                progress->position = GameAnimSet_GetAnimPos(spinner->primary_anim_obj);
+                progress[index].position = GameAnimSet_GetAnimPos(spinner->primary_anim_obj);
             }
         }
     }
