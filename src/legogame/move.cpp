@@ -10890,10 +10890,11 @@ void GameObjectStuffAfterAnimation(void) {
             }
             if (object->player.quick_shoot_bolt_id != -1) {
                 if (object->id == (u16)id_BASKETCANNON) {
+                    i32 shoot_joint;
                     GameAudio_PlaySfxById(object->character_data->game_character->shoot_sfx, &object->collision_position, 0, 0);
-                    if (drawn && object->character_data->game_character->first_shoot_joint != -1 &&
-                        object->character_model->points_of_interest[object->character_data->game_character->first_shoot_joint] != NULL) {
-                        matrix = object->player.locator_matrices[object->character_data->game_character->first_shoot_joint];
+                    if (drawn && (shoot_joint = object->character_data->game_character->first_shoot_joint) != -1 &&
+                        object->character_model->points_of_interest[shoot_joint] != NULL) {
+                        matrix = object->player.locator_matrices[shoot_joint];
                     } else {
                         matrix = object->transform;
                         matrix.m30 = object->collision_position.x;
@@ -10934,7 +10935,7 @@ void GameObjectStuffAfterAnimation(void) {
         }
         if (drawn && ((object->character_data->model_flags & CHARACTER_MODEL_JEDI) != 0 || object->id == (u16)id_BODYGUARD ||
                       object->id == (u16)id_IMPERIALGUARD)) {
-            i32 effect = object->player.blade_index == -1 ? -1 : BladeTab[object->player.blade_index].hit_effect;
+            i32 effect = object->player.blade_index != -1 ? BladeTab[object->player.blade_index].hit_effect : -1;
             AfterAnimationSabreCode(object, effect);
         }
         if (object->player.debris_joint != -1) {
@@ -10942,10 +10943,10 @@ void GameObjectStuffAfterAnimation(void) {
                           &object->player.locator_matrices[object->player.debris_joint].translation);
         }
         if (object->player.character_context == CHARACTER_CONTEXT_PUNCH) {
-            CHARACTER_ANIMATION_LOCATOR *animation = object->character_model->animations[object->player.context_animation];
-            if (animation != NULL && animation->locator != -1 &&
+            i32 joint;
+            if (object->character_model->animations[object->player.context_animation] != NULL &&
+                (joint = object->character_model->animations[object->player.context_animation]->locator) != -1 &&
                 ((object->player.context_variant_flags & APIOBJECT_CONTEXT_EVENT_DONE) == 0 || object->player.debris_joint != -1)) {
-                i32 joint = animation->locator;
                 f64 original_y;
                 memcpy(&points[0], &object->player.locator_matrices[joint].m30, sizeof(points[0]));
                 memcpy(&points[1], &points[0], sizeof(points[1]));
@@ -10970,7 +10971,7 @@ void GameObjectStuffAfterAnimation(void) {
                 matrix = object->player.locator_matrices[joint];
             } else {
                 NuMtxSetRotationX(&matrix, 0x1555);
-                NuMtxRotateY(&matrix, (u16)(0x8000 + object->movement_angle));
+                NuMtxRotateY(&matrix, object->movement_angle + 0x8000);
                 matrix.m30 = object->collision_position.x;
                 matrix.m31 = object->collision_position.y;
                 matrix.m32 = object->collision_position.z;
@@ -10980,7 +10981,6 @@ void GameObjectStuffAfterAnimation(void) {
             scratch.motion.velocity.z = -1.0f;
             NuVecMtxRotate(&scratch.motion.velocity, &scratch.motion.velocity, &matrix);
             {
-                i32 player = (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0;
                 NUVEC direction;
                 f32 range;
                 PART *created;
@@ -10991,7 +10991,13 @@ void GameObjectStuffAfterAnimation(void) {
                 part.end_radius = 0.1f;
                 part.part_id = 232;
                 part.special = &WORLD->level_objects[232].special;
-                part.flags = player ? 0xc11b : 0xc31b;
+                part.flags = PART_FLAG_THROWN | PART_FLAG_IGNORE_CREATURE | PART_FLAG_NO_BOUNCE | PART_FLAG_KEEP_OFF_SCREEN |
+                             PART_FLAG_DAMAGE_CHARACTERS | PART_FLAG_COLLIDE_WITH_CHARACTERS | PART_FLAG_DIE_WHEN_STOPPED;
+                if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
+                    part.flags = PART_FLAG_THROWN | PART_FLAG_IGNORE_CREATURE | PART_FLAG_SLOT_CANNOT_BE_STOLEN | PART_FLAG_NO_BOUNCE |
+                                 PART_FLAG_KEEP_OFF_SCREEN | PART_FLAG_DAMAGE_CHARACTERS | PART_FLAG_COLLIDE_WITH_CHARACTERS |
+                                 PART_FLAG_DIE_WHEN_STOPPED;
+                }
                 part.owner = object;
                 part.hostility_group = object->object_id;
                 part.move_fn = BobaRocket_Move;
@@ -11000,7 +11006,9 @@ void GameObjectStuffAfterAnimation(void) {
                 part.deflect_fn = BobaRocket_Deflect;
                 part.time_step = FRAMETIME;
                 part.gravity = 0.0f;
-                part.fade_time = (f32)(player ? 4.0 + 2.0 * (qrand() * (f64)(1.0f / 65535.0f)) : 10.0);
+                part.fade_time =
+                    (f32)((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 ? 4.0 + 2.0 * (qrand() * (f64)(1.0f / 65535.0f))
+                                                                                       : 10.0);
                 BoltSys->shoot_direction(object, &direction);
                 range = part.fade_time * rocket_speed;
                 part.recipient = TargetGameObject(object, &object->collision_position, &direction, range, range * range, 0, 1, 0, -1);
@@ -11033,8 +11041,12 @@ void GameObjectStuffAfterAnimation(void) {
                     if (object->player.blade_states[blade] != -1 && object->player.character_context == CHARACTER_CONTEXT_COMBO &&
                         (object->player.context_variant_flags & 0x1c) == 0 &&
                         (object->player.combo_branch == 2 || object->player.combo_branch == 6)) {
-                        i32 index = object->player.combo_branch == 6 ? BladeTab[object->player.blade_states[blade]].hit_effect
-                                                                     : BladeTab[object->player.blade_states[blade]].effect_6;
+                        i32 index;
+                        if (object->player.combo_branch == 6) {
+                            index = BladeTab[object->player.blade_states[blade]].hit_effect;
+                        } else {
+                            index = BladeTab[object->player.blade_states[blade]].effect_6;
+                        }
                         effect = WORLD->game_debris_sys->entries[index].effect;
                         if (effect != -1) {
                             count = ParticlesPerSecond(100.0f, FRAMETIME);
