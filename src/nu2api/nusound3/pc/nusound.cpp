@@ -533,8 +533,8 @@ void SoundVoiceManagerPC::StartFade(i32 voice_id, i32 sound_key, i32, f32 unknow
     voices[voice_id].fade_end = unknown_20;
     voices[voice_id].sound_key = sound_key;
     voices[voice_id].volume_index = volume_index;
-    voices[voice_id].start_clock = PCSoundUpdateClock;
     voices[voice_id].fading = 1;
+    voices[voice_id].start_clock = PCSoundUpdateClock;
     voices[voice_id].hold_time = NuSound3LoopHoldTime;
 }
 
