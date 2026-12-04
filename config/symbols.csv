@@ -13788,7 +13788,7 @@ address,symbol,size,ctype
 0x006e0030,_PCNativeDebugPrint,72,"void __cdecl (PC_NATIVE_DEBUG_STATE *, const char *, ...)"
 0x6e0080,_PCGraphicsFatalDiagnostic,93,"void __cdecl(PC_NATIVE_DEBUG_STATE*,const char*,...)"
 0x6e00e0,_PCNativeMessagePrint,76,"void __cdecl (PC_NATIVE_DEBUG_STATE *, const char *, ...)"
-0x6e0130,_PCNativeErrorPrint,190,"void __cdecl (PC_NATIVE_DEBUG_STATE *, const char *, ...)"
+0x6e0130,_PCNativeErrorPrint,191,"void __cdecl (PC_NATIVE_DEBUG_STATE *, const char *, ...)"
 0x6e01f0,_PCNativeWarningPrint,99,"void __cdecl (PC_NATIVE_DEBUG_STATE *, const char *, ...)"
 0x6e0260,_PCNativeDebugPrintAt,28,"void __cdecl (PC_NATIVE_DEBUG_STATE *, i32, i32, u32, const char *, ...)"
 0x6e0280,_PCNativeDebugFormat,28,"void __cdecl (PC_NATIVE_DEBUG_STATE *, const char *, ...)"
