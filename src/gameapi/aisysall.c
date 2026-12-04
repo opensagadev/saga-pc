@@ -17529,6 +17529,7 @@ eduimenu_s *pathEditor_Process(FRAME_PAD *pad) {
             aieditor->flags |= 1;
         }
         named = 0;
+        forward = -1;
         if ((pad->digital_buttons & PAD_BUTTON_SELECT) && (pad->digital_buttons_pressed & PAD_BUTTON_R1)) {
             forward = 1;
         } else if ((pad->digital_buttons & PAD_BUTTON_SELECT) && (pad->digital_buttons_pressed & PAD_BUTTON_R2)) {
@@ -17539,68 +17540,67 @@ eduimenu_s *pathEditor_Process(FRAME_PAD *pad) {
         } else if ((pad->digital_buttons & PAD_BUTTON_SELECT) && (pad->digital_buttons_pressed & PAD_BUTTON_L2)) {
             forward = 0;
             named = 1;
-        } else if (aieditorsettings.display_options & AIEDITOR_SOLID_PATH_DISPLAY) {
-            goto done;
-        } else if (pad->digital_buttons_pressed & PAD_BUTTON_UP) {
-            forward = 1;
-        } else if (pad->digital_buttons_pressed & PAD_BUTTON_DOWN) {
-            forward = 0;
-        } else {
-            goto done;
+        } else if (!(aieditorsettings.display_options & AIEDITOR_SOLID_PATH_DISPLAY)) {
+            if (pad->digital_buttons_pressed & PAD_BUTTON_UP) {
+                forward = 1;
+            } else if (pad->digital_buttons_pressed & PAD_BUTTON_DOWN) {
+                forward = 0;
+            }
         }
-        if (forward) {
-            if (aieditor->current_path->current_node != NULL) {
-                aieditor->current_path->current_node =
-                    (EDAIPATHNODE_s *)NuLinkedListGetNext(&aieditor->current_path->nodes, &aieditor->current_path->current_node->link);
-            }
-            if (aieditor->current_path->current_node == NULL) {
-                aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetHead(&aieditor->current_path->nodes);
-            }
-            if (named && aieditor->current_path->current_node != NULL && NuStrLen(aieditor->current_path->current_node->name) == 0) {
-                start = aieditor->current_path->current_node;
-                do {
+        if (forward != -1) {
+            if (forward) {
+                if (aieditor->current_path->current_node != NULL) {
                     aieditor->current_path->current_node =
                         (EDAIPATHNODE_s *)NuLinkedListGetNext(&aieditor->current_path->nodes, &aieditor->current_path->current_node->link);
-                    if (aieditor->current_path->current_node == NULL) {
-                        aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetHead(&aieditor->current_path->nodes);
+                }
+                if (aieditor->current_path->current_node == NULL) {
+                    aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetHead(&aieditor->current_path->nodes);
+                }
+                if (named && aieditor->current_path->current_node != NULL && NuStrLen(aieditor->current_path->current_node->name) == 0) {
+                    start = aieditor->current_path->current_node;
+                    do {
+                        aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetNext(
+                            &aieditor->current_path->nodes, &aieditor->current_path->current_node->link);
                         if (aieditor->current_path->current_node == NULL) {
+                            aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetHead(&aieditor->current_path->nodes);
+                            if (aieditor->current_path->current_node == NULL) {
+                                break;
+                            }
+                        }
+                        if (aieditor->current_path->current_node == start) {
                             break;
                         }
-                    }
-                    if (aieditor->current_path->current_node == start) {
-                        break;
-                    }
-                } while (NuStrLen(aieditor->current_path->current_node->name) == 0);
-            }
-        } else {
-            if (aieditor->current_path->current_node != NULL) {
-                aieditor->current_path->current_node =
-                    (EDAIPATHNODE_s *)NuLinkedListGetPrev(&aieditor->current_path->nodes, &aieditor->current_path->current_node->link);
-            }
-            if (aieditor->current_path->current_node == NULL) {
-                aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetTail(&aieditor->current_path->nodes);
-            }
-            if (named && aieditor->current_path->current_node != NULL && NuStrLen(aieditor->current_path->current_node->name) == 0) {
-                start = aieditor->current_path->current_node;
-                do {
+                    } while (NuStrLen(aieditor->current_path->current_node->name) == 0);
+                }
+            } else {
+                if (aieditor->current_path->current_node != NULL) {
                     aieditor->current_path->current_node =
                         (EDAIPATHNODE_s *)NuLinkedListGetPrev(&aieditor->current_path->nodes, &aieditor->current_path->current_node->link);
-                    if (aieditor->current_path->current_node == NULL) {
-                        aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetTail(&aieditor->current_path->nodes);
+                }
+                if (aieditor->current_path->current_node == NULL) {
+                    aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetTail(&aieditor->current_path->nodes);
+                }
+                if (named && aieditor->current_path->current_node != NULL && NuStrLen(aieditor->current_path->current_node->name) == 0) {
+                    start = aieditor->current_path->current_node;
+                    do {
+                        aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetPrev(
+                            &aieditor->current_path->nodes, &aieditor->current_path->current_node->link);
                         if (aieditor->current_path->current_node == NULL) {
+                            aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetTail(&aieditor->current_path->nodes);
+                            if (aieditor->current_path->current_node == NULL) {
+                                break;
+                            }
+                        }
+                        if (aieditor->current_path->current_node == start) {
                             break;
                         }
-                    }
-                    if (aieditor->current_path->current_node == start) {
-                        break;
-                    }
-                } while (NuStrLen(aieditor->current_path->current_node->name) == 0);
+                    } while (NuStrLen(aieditor->current_path->current_node->name) == 0);
+                }
+            }
+            if (aieditor->current_path->current_node != NULL) {
+                edcamSetPos(&aieditor->current_path->current_node->position);
             }
         }
-        if (aieditor->current_path->current_node != NULL) {
-            edcamSetPos(&aieditor->current_path->current_node->position);
-        }
-    done:
         aieditor->current_path->nearest_node = pathEditor_GetNearestNode(aieditor->current_path, 1);
     }
     return NULL;

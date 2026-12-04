@@ -5250,43 +5250,41 @@ extern "C" {
         limit_x = (i32)((u32)PS2_REZ_W << 4);
         limit_y = (i32)((u32)PS2_REZ_H << 4);
         if (right < 0 || x >= limit_x || bottom < 0 || y >= limit_y) {
-            goto empty;
+            x = y = width = height = 0;
+        } else {
+            if (x < 0) {
+                width = right;
+                x = 0;
+                clipped_left = 1;
+            }
+            if (right > limit_x) {
+                width = (i32)((u32)width + (u32)limit_x - (u32)right);
+            }
+            if (y < 0) {
+                height = bottom;
+                y = 0;
+                clipped_top = 1;
+            }
+            if (bottom > limit_y) {
+                height = (i32)((u32)height + (u32)limit_y - (u32)bottom);
+            }
+            if (width <= 0 || height <= 0) {
+                x = y = width = height = 0;
+            } else {
+                rounded_width = (f32)width;
+                NuCameraProjectionGlobalScaleX = (f64)vpCurrent.width / rounded_width;
+                rounded_height = (f32)height;
+                NuCameraProjectionGlobalScaleY = (f64)vpCurrent.height / rounded_height;
+                NuCameraProjectionGlobalOffsetX = (f64)(i32)((u32)vpCurrent.width - (u32)width) / rounded_width;
+                NuCameraProjectionGlobalOffsetY = (f32)(-(f64)(i32)((u32)vpCurrent.height - (u32)height) / (f64)rounded_height);
+                if (clipped_left != 0) {
+                    NuCameraProjectionGlobalOffsetX = -NuCameraProjectionGlobalOffsetX;
+                }
+                if (clipped_top != 0) {
+                    NuCameraProjectionGlobalOffsetY = -NuCameraProjectionGlobalOffsetY;
+                }
+            }
         }
-        if (x < 0) {
-            width = right;
-            x = 0;
-            clipped_left = 1;
-        }
-        if (right > limit_x) {
-            width = (i32)((u32)width + (u32)limit_x - (u32)right);
-        }
-        if (y < 0) {
-            height = bottom;
-            y = 0;
-            clipped_top = 1;
-        }
-        if (bottom > limit_y) {
-            height = (i32)((u32)height + (u32)limit_y - (u32)bottom);
-        }
-        if (width <= 0 || height <= 0) {
-            goto empty;
-        }
-        rounded_width = (f32)width;
-        NuCameraProjectionGlobalScaleX = (f64)vpCurrent.width / rounded_width;
-        rounded_height = (f32)height;
-        NuCameraProjectionGlobalScaleY = (f64)vpCurrent.height / rounded_height;
-        NuCameraProjectionGlobalOffsetX = (f64)(i32)((u32)vpCurrent.width - (u32)width) / rounded_width;
-        NuCameraProjectionGlobalOffsetY = (f32)(-(f64)(i32)((u32)vpCurrent.height - (u32)height) / (f64)rounded_height);
-        if (clipped_left != 0) {
-            NuCameraProjectionGlobalOffsetX = -NuCameraProjectionGlobalOffsetX;
-        }
-        if (clipped_top != 0) {
-            NuCameraProjectionGlobalOffsetY = -NuCameraProjectionGlobalOffsetY;
-        }
-        goto submit;
-    empty:
-        x = y = width = height = 0;
-    submit:
         viewport.x = (u32)(x >> 4);
         viewport.y = (u32)(y >> 4);
         viewport.width = (u32)(width >> 4);

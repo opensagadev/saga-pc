@@ -502,24 +502,12 @@ void DoInput(WORLDINFO *world) {
             !(GameTimer.time_elapsed > 0.0f) || world == NULL || world->current_level == TITLES_LDATA) {
             continue;
         }
-        if (Paused == 0) {
-            if (GameMenu[GameMenuLevel].menu == -1 && CutSceneWaiting == 0) {
-                if ((CUTSTOPGAME == 0 || CutScene_IsSkippable(CutStopInfo)) && MiniCutCam == 0 && memcard_autosavestarted == 0 &&
-                    !(memcard_autosavepostdelay > 0.0f) && !(memcard_autosavepredelay > 0.0f) && GameTimer.update_count > 0) {
-                    PauseGame(player->player.pad - GamePadStorage);
-                    changed = 1;
-                    continue;
-                }
-                if (Paused != 0) {
-                    goto resume;
-                }
-            }
-            if (NetPaused == 0) {
-                continue;
-            }
-        }
-    resume:
-        if (pause_i_pad == -1 || index == pause_i_pad) {
+        if (Paused == 0 && GameMenu[GameMenuLevel].menu == -1 && CutSceneWaiting == 0 &&
+            (CUTSTOPGAME == 0 || CutScene_IsSkippable(CutStopInfo)) && MiniCutCam == 0 && memcard_autosavestarted == 0 &&
+            !(memcard_autosavepostdelay > 0.0f) && !(memcard_autosavepredelay > 0.0f) && GameTimer.update_count > 0) {
+            PauseGame(player->player.pad - GamePadStorage);
+            changed = 1;
+        } else if ((Paused != 0 || NetPaused != 0) && (pause_i_pad == -1 || index == pause_i_pad)) {
             ResumeGame(1);
             RestoreOptions();
         }
