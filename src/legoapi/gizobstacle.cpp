@@ -967,10 +967,10 @@ GIZMO *GizObstacles_GetBestBoltTarget(GIZMOSET *set, f32 *result_distance, NUVEC
     i32 i;
     if (set && set->data && type) {
         nearest_distance = 1.0e9f;
-        best_position = NULL;
-        previous_position = NULL;
         best = NULL;
         previous = NULL;
+        previous_position = NULL;
+        best_position = NULL;
         aim = *direction;
         min.x = position->x - radius;
         min.z = position->z - radius;
