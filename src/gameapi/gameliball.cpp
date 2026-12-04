@@ -12785,7 +12785,8 @@ extern "C" {
 
     void DerotateMovementVector() {
         TerI->movement_yaw = NuAtan2DA(TerI->movement.x, TerI->movement.z);
-        TerI->movement_pitch = NuAtan2DA(-TerI->movement.y, NuFsqrt(TerI->movement.x * TerI->movement.x + TerI->movement.z * TerI->movement.z));
+        TerI->movement_pitch =
+            NuAtan2DA(-TerI->movement.y, NuFsqrt(TerI->movement.x * TerI->movement.x + TerI->movement.z * TerI->movement.z));
         TerI->movement_length =
             NuFsqrt(TerI->movement.x * TerI->movement.x + TerI->movement.y * TerI->movement.y + TerI->movement.z * TerI->movement.z);
     }
