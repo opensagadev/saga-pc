@@ -7033,7 +7033,7 @@ extern "C" {
         i32 g;
         i32 b;
         if (colour[0] == 0 && colour[1] == 0 && colour[2] == 0) {
-            r = g = b = table[0];
+            b = g = r = table[0];
         } else {
             r = table[colour[0]] + offset;
             g = table[colour[1]] + offset;
