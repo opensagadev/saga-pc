@@ -19,6 +19,22 @@ return 0;                                  /* reached from the "pc" arm and from
 
 `Text_IsOtherPlatformWord` is exact this way. A `&&` or `||` in the last `if` has the same effect.
 
+More shapes that keep the branch (measured on micro-tests, one property varied at a time):
+
+- **Two mask tests that VC8 merges.** `(x & A) == 0 && (x & B) == 0` (or `(x & A) || (x & B)`) on one value
+  becomes a single `test x, A|B` when both masks need the same operand width; a byte mask and a dword
+  mask stay two tests (`test eax, 0x40000` / `test al, 0x88`). The merge happens after the `if`/`return`
+  pair was looked at, so the branch stays. Retail with one combined `test` and a kept branch where a
+  single-mask source gives `neg / sbb` had two overlapping tests: `CanWearHatsInFreePlay` tests
+  `TELEPORT` and `JEDI | BLASTER | TELEPORT` (retail `test eax, 0x40088 / je <return 0>`).
+- **`switch` with the `default` return first.** `default: return 1; case A: if (f()) return 1; break;
+  case B: if (f()) return 1; break;` followed by one `return 0;` keeps a `test / jcc` per case and does
+  not merge the two calls; with `default:` written last the two cases are merged into one block, and
+  with `return f() != 0;` or a case-local `return 0;` the pair becomes `neg / sbb` (`Grapple_GetOutput`).
+- **A flag assigned from a comparison and tested next.** `hit = f() != NULL; ... if (!hit)` gives
+  `neg / sbb / neg / jne`; `if (f() != NULL) { hit = 1; }` gives retail's `test eax, eax / jne`
+  (`Bolt_Init`).
+
 ## Return blocks
 
 At first every `return K;` (and falling off the end) is its own block `mov eax, K / jmp exit`; identical
@@ -92,6 +108,28 @@ first.
 
 ## Loops and merged tails
 
+- **A loop that keeps its test at the top (`test / jcc exit` ... `jmp top`, no copy of the test at the
+  bottom) is a flag loop.** VC8 copies only the first conjunct of a loop condition to the bottom
+  (rotation). With `done = 0; while (!done && a && b) { if (...) { done = 1; } else if ... }` that first
+  conjunct is the flag: its entry copy folds (the flag is 0), its bottom copy is threaded per path (the
+  arm that sets the flag jumps to the exit, every other arm jumps straight back to the top), and the
+  flag itself disappears. What is left is the unrotated test of `a && b` with a backward `jmp` from
+  every arm. A plain `while (a && b)` with `break`, `for (;;)` with a leading `if (!a) break;`, and a
+  `for` in an `if` are all rotated (the test of `a` appears twice). `(a && b) != 0`, `a ? b : 0` and a
+  loop-invariant first conjunct give the same unrotated code, but the flag is the spelling the
+  programmers used: `SpecialMoves_Configure` and `Pulses_Configure` (`done`, parser loops; the latter
+  needed no `goto` any more), `Customiser_NextPieceLeft`/`Right` and `GizForce_UpdateHint`
+  (`found = 0; while (!found && i < n) { if (...) { found = 1; } else { ++i; } }`). Signs in retail:
+  the counter is incremented only on the not-found path, the loop test is kept even where the first
+  trip is known (`mov edx, K / cmp edx, K+8 / jge`), and a guard before the loop reaches a `return` of
+  its own. `if (found) { return 1; }` behind the loop gives the two separate return blocks.
+- In `Customiser_NextPieceLeft` the single-caller static helper `Customiser_ResourceAvailable` is
+  inlined when the call stands in a `while` body and stays a call in a `for` body with the same
+  statements (seen there; not a general rule yet). An out-of-line retail copy of a helper that no
+  retail code calls can therefore still be a helper call in the source.
+- An `else if (keyword && NuFParGetWord(parser))` whose failed second test goes on to the next keyword
+  comparison (retail jumps to the next `else if`, ours to the loop top) had both tests in one
+  condition, not a nested `if` (`Pulses_Configure`).
 - A guard and a bottom test is `for` or `while`; a bottom test only is `do while` or a first test the
   compiler can fold; only the first conjunct of `a && b` moves to the bottom. A top test with a
   backward `jmp` means the condition was not a plain leading test (`a || b`, `?:`, an inlined function

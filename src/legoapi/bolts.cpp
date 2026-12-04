@@ -2368,9 +2368,9 @@ extern "C" void Bolt_Init(void *storage, NETMESSAGE &message) {
         }
         bool add_speed = InitBolt_AddMomentumType != NULL && InitBolt_AddMomentumType(bolt, owner, &momentum) != 0;
         if (!add_speed) {
-            u32 model_flags = owner->character_data->model_flags;
-            add_speed = (model_flags & CHARACTER_MODEL_MINIKIT) != 0 ||
-                        ((owner->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && (model_flags & CHARACTER_MODEL_VEHICLE) != 0);
+            add_speed = (owner->character_data->model_flags & CHARACTER_MODEL_MINIKIT) != 0 ||
+                        ((owner->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
+                         (owner->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0);
         }
         if (add_speed && !no_momentum) {
             f32 speed = (owner->facing_direction.x * owner->velocity.x) + (owner->facing_direction.z * owner->velocity.z);
@@ -2441,7 +2441,9 @@ extern "C" void Bolt_Init(void *storage, NETMESSAGE &message) {
     NUVEC points[3];
     points[1] = bolt->position;
     if ((bolt->flags & 0x200) == 0) {
-        NUVEC offset = {0.0f, 0.0f, bolt->collision_radius + bolt->collision_radius};
+        NUVEC offset;
+        offset.x = offset.y = 0.0f;
+        offset.z = bolt->collision_radius + bolt->collision_radius;
         NuVecMtxRotate(&offset, &offset, &bolt->orientation);
         NuVecSub(&points[0], &bolt->position, &offset);
         NuVecAdd(&points[2], &bolt->position, &offset);
@@ -2504,8 +2506,10 @@ extern "C" void Bolt_Init(void *storage, NETMESSAGE &message) {
                         hit = Bolt_HitBlowupPrivate(bolt, points, &bolt->bounds_min, &bolt->bounds_max, bolt->collision_radius, NULL);
                     }
                     if (!hit) {
-                        hit = Bolt_HitParts(bolt, points, &bolt->bounds_min, &bolt->bounds_max, bolt->collision_radius,
-                                            Bolt_HitPartMode(bolt)) != NULL;
+                        if (Bolt_HitParts(bolt, points, &bolt->bounds_min, &bolt->bounds_max, bolt->collision_radius,
+                                          Bolt_HitPartMode(bolt)) != NULL) {
+                            hit = 1;
+                        }
                     }
                 }
                 if (!hit) {

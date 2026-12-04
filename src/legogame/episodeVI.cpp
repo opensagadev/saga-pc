@@ -1337,7 +1337,7 @@ extern "C" {
         SarlaccPitB_SpecialUpdate(world);
     }
 
-    i32 SarlaccPower = 0;
+    static i32 SarlaccPower = 0;
     i32 SarlaccRecharging = 0;
     i32 SarlaccTargetShield[2] = {0};
 

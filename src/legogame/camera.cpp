@@ -133,20 +133,18 @@ static void PlayerCamPos(GAMEOBJECT *object, NUVEC *position, NUVEC *reference) 
     target = NULL;
     if (object->player.character_context == CHARACTER_CONTEXT_TELEPORT && object->player.teleport != NULL &&
         (object->player.teleport->flags & TELEPORT_HACKY_CAM) != 0) {
-        NUVEC *points = object->player.teleport->path->pts;
+        NUVEC *start = &object->player.teleport->path->pts[0];
+        NUVEC *end = &object->player.teleport->path->pts[3];
         f32 scale;
-        NuVecSub(&direction, &points[0], &points[3]);
-        NuVecSub(&focus, &points[0], &object->position);
+        NuVecSub(&direction, start, end);
+        NuVecSub(&focus, start, &object->position);
         scale = 1.0f / NuVecMagVU0(&direction);
-        direction.x = CameraFabs(points[3].x - points[0].x);
-        direction.x *= scale;
-        direction.y = CameraFabs(points[3].y - points[0].y);
-        direction.y *= scale;
-        direction.z = CameraFabs(points[3].z - points[0].z);
-        direction.z *= scale;
-        position->x = points[0].x - direction.x * focus.x;
-        position->y = points[0].y - direction.y * focus.y;
-        position->z = points[0].z - direction.z * focus.z;
+        direction.x = CameraFabs(end->x - start->x) * scale;
+        direction.y = CameraFabs(end->y - start->y) * scale;
+        direction.z = CameraFabs(end->z - start->z) * scale;
+        position->x = start->x - direction.x * focus.x;
+        position->y = start->y - direction.y * focus.y;
+        position->z = start->z - direction.z * focus.z;
         return;
     }
     position->x = object->position.x;

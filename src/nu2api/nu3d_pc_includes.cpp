@@ -4087,7 +4087,7 @@ extern "C" {
         render_state.reflection_packet_cache = NULL;
     }
 
-    static VARIPTR rndrstream_b = {0};
+    VARIPTR rndrstream_b = {0};
     static VARIPTR rndrstream_a = {0};
     static i32 nurndr_maxstreamsize = 0;
     static i32 rndrstream_buffid = 0;
@@ -4139,8 +4139,9 @@ extern "C" {
             rndrstream_a.void_ptr = NuAlloc(size, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nustream.c", 127);
         } else {
             rndrstream_b.addr = (buffer->addr + 31) & ~31u;
-            rndrstream_a.addr = (rndrstream_b.addr + size + 31) & ~31u;
-            buffer->addr = rndrstream_a.addr + size;
+            buffer->addr = (rndrstream_b.addr + size + 31) & ~31u;
+            rndrstream_a.addr = buffer->addr;
+            buffer->addr += size;
         }
         nurndr_maxstreamsize = size;
         rndrstream_buffid = 0;
@@ -9870,13 +9871,15 @@ extern "C" {
 
     void fun_00609c40(PC_GOBJ_REGISTRY_CHILD *child, i32 use_copy) {
         if (use_copy != 0 && child->owned_buffer != NULL) {
-            if (child->locked_vertices == NULL) {
+            void *vertices = child->locked_vertices;
+            if (vertices == NULL) {
                 PCDeviceLockVertexBuffer(0, 0, &child->locked_vertices, 0, child->vertex_buffer);
-                if (child->locked_vertices == NULL) {
+                vertices = child->locked_vertices;
+                if (vertices == NULL) {
                     PCGraphicsError();
                 }
             }
-            memcpy(child->locked_vertices, child->owned_buffer, fun_00602f50(child->vertex_type) * child->vertex_count);
+            memcpy(vertices, child->owned_buffer, fun_00602f50(child->vertex_type) * child->vertex_count);
         }
         if (child->locked_vertices != NULL) {
             PCDeviceUnlockVertexBuffer(child->vertex_buffer);
