@@ -38,9 +38,6 @@ extern "C" {
     extern void (*headerdrawfn)(void);
     extern void (*predrawfn)(MENU *);
     extern i32 MenuSFX;
-    extern i32 header_r;
-    extern i32 header_g;
-    extern i32 header_b;
     void MenuEnterNewGame(MENU *menu);
     void GameDrawMenuEntry(MENU *menu, char *text);
     extern const char *MenuSettingsStrings[39];

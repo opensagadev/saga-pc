@@ -170,9 +170,6 @@ extern "C" {
     extern i32 GameMenuLevel;
     extern i32 MenusUsed;
     extern char MenuHeader[64];
-    extern u8 MENUHEADERR;
-    extern u8 MENUHEADERG;
-    extern u8 MENUHEADERB;
     extern i32 MenuFadeEnabled;
     extern const char Menu_ColonSeparator[3];
     extern f32 dme_sy;
