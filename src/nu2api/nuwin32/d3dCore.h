@@ -345,11 +345,10 @@ typedef struct PC_DEVICE_BACKEND {          // size 0x700
 
     /* The aspect mode in use: the option, or the device's own choice when the option is automatic. */
     i32 GetAspectMode() {
-        i32 aspect_mode = PcWindowOptions.aspect_mode;
-        if (aspect_mode == PC_ASPECT_AUTO) {
-            aspect_mode = active_aspect_mode;
+        if (PcWindowOptions.aspect_mode == PC_ASPECT_AUTO) {
+            return active_aspect_mode;
         }
-        return aspect_mode;
+        return PcWindowOptions.aspect_mode;
     }
 
     /* The width-to-height ratio of the aspect mode the options ask for. */
