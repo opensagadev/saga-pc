@@ -205,7 +205,7 @@ extern "C" {
 extern "C" {
 #endif
     extern u16 *Game_CompletionSave;
-    extern i32 g_lowEndLevelBehaviour;
+    extern i32 traffic_portalling; /* the low-end level behaviour switch */
     extern i32 COMPLETIONPOINTS;
     extern i32 PauseMenus_Align;
     extern f32 PauseMenus_X;

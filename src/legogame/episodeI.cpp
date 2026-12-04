@@ -2128,9 +2128,9 @@ void MaulF_Panel(WORLDINFO *world) {
 void AnakinsFlightB_Init(WORLDINFO *world) {
     i32 count;
     gunship_bolts[0] = (i16)BoltType_FindIDByName("trooper_red", world);
-    gunship_flags[0] = 0;
-    gunship_flags[1] = 0;
-    gunship_flags[2] = 0;
+    trooper_side[0] = 0;
+    trooper_side[1] = 0;
+    trooper_side[2] = 0;
     count = NuSpecialFind(world->current_gscn, &LevHSpecial[0], "minifig_1_1", 1);
     count += NuSpecialFind(world->current_gscn, &LevHSpecial[1], "minifig_1_2", 1);
     count += NuSpecialFind(world->current_gscn, &LevHSpecial[2], "minifig_1_3", 1);

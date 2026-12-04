@@ -2104,7 +2104,6 @@ extern "C" {
     };
     i32 WorldLightUserId = 1;
     i32 BGLOAD = 1;
-    i32 g_lowEndLevelBehaviour = 1;
     i32 PARTPAGE_GENERAL = -1;
     f32 PermCollectionScale = 0.600000024f;
 }

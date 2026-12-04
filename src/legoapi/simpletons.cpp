@@ -35,7 +35,6 @@ extern "C" {
     nuhspecial_s *hothtroopers = 0;
     i16 gunship_bolts[2] = {0};
     static i32 trooperteamcount = 0;
-    u8 gunship_flags[10] = {0};
     i8 trooper_side[10] = {0};
     static f32 teamswitchtimer = 0.0f;
     // Both PC indices are masked to two bits.

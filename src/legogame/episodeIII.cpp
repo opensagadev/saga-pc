@@ -754,8 +754,6 @@ void VaderC_Reset(WORLDINFO *world) {
     vader_c.players_dead = 0;
 }
 
-void *CurTerr = NULL;
-
 void VaderC_Update(WORLDINFO *world) {
     GAMEOBJECT *first;
     GAMEOBJECT *second;
@@ -769,13 +767,13 @@ void VaderC_Update(WORLDINFO *world) {
                 if (Player[0] != NULL && vader_c.platform_ids[i] != -1 && Player[0]->ground_flags != 0 &&
                     Player[0]->supporting_platform_id == vader_c.platform_ids[i] &&
                     Player[0]->position.y >=
-                        ((TERRAIN_SET_READER *)CurTerr)->platforms[Player[0]->supporting_platform_id].scene_object->translation.y) {
+                        ((TERRAIN_SET_READER *)CurrentTerrain)->platforms[Player[0]->supporting_platform_id].scene_object->translation.y) {
                     vader_c.progress_mask |= 1;
                 }
                 if (Player[1] != NULL && vader_c.platform_ids[i] != -1 && Player[1]->ground_flags != 0 &&
                     Player[1]->supporting_platform_id == vader_c.platform_ids[i] &&
                     Player[1]->position.y >=
-                        ((TERRAIN_SET_READER *)CurTerr)->platforms[Player[1]->supporting_platform_id].scene_object->translation.y) {
+                        ((TERRAIN_SET_READER *)CurrentTerrain)->platforms[Player[1]->supporting_platform_id].scene_object->translation.y) {
                     vader_c.progress_mask |= 2;
                 }
             }
