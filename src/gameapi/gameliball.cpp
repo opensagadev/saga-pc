@@ -14473,16 +14473,14 @@ extern "C" {
 
             if (primary_start >= -TerI->collision_radius) {
                 if (CheckCylinder(0, 1, &vertex_mask, 0xc) != 0) {
-                    TerrainQuery_s *edge_query = TerI;
-                    edge_query->hit_edge = TERRAIN_HIT_EDGE_0_1;
+                    TerI->hit_edge = TERRAIN_HIT_EDGE_0_1;
                     collision_found |= 1;
-                    edge_query->shape_adjusted = surface->normal_flags & 1;
+                    TerI->shape_adjusted = surface->normal_flags & 1;
                 }
                 if (CheckCylinder(2, 0, &vertex_mask, 0xa) != 0) {
-                    TerrainQuery_s *edge_query = TerI;
-                    edge_query->hit_edge = TERRAIN_HIT_EDGE_2_0;
+                    TerI->hit_edge = TERRAIN_HIT_EDGE_2_0;
                     collision_found |= 1;
-                    edge_query->shape_adjusted = surface->normal_flags & 1;
+                    TerI->shape_adjusted = surface->normal_flags & 1;
                 }
             }
             i32 hit = CheckCylinder(1, 2, &vertex_mask, 0x9);
@@ -14494,10 +14492,9 @@ extern "C" {
 
             if (surface->normals[1].y < 65536.0f && secondary_start >= -TerI->collision_radius) {
                 if (CheckCylinder(1, 3, &vertex_mask, 0x5) != 0) {
-                    TerrainQuery_s *edge_query = TerI;
-                    edge_query->hit_edge = TERRAIN_HIT_EDGE_1_3;
+                    TerI->hit_edge = TERRAIN_HIT_EDGE_1_3;
                     collision_found |= 1;
-                    edge_query->shape_adjusted = (surface->normal_flags >> 1) & 1;
+                    TerI->shape_adjusted = (surface->normal_flags >> 1) & 1;
                 }
                 hit = CheckCylinder(3, 2, &vertex_mask, 0x3);
                 if (hit != 0) {
@@ -17004,40 +17001,36 @@ extern "C" i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 scan
     if (CurrentTerrain == NULL) {
         return 0;
     }
-    TerrainQuery_s *query = static_cast<TerrainQuery_s *>(NuScratchAlloc32(sizeof(TerrainQuery_s)));
-    query->object_scale = 1.0f;
-    query->object_scale_sq = 1.0f;
+    TerI = static_cast<TerrainQuery_s *>(NuScratchAlloc32(sizeof(TerrainQuery_s)));
+    TerI->object_scale = 1.0f;
+    TerI->object_scale_sq = 1.0f;
+    TerI->inverse_object_scale = 1.0f;
+    TerI->inverse_object_scale_sq = 1.0f;
     TerrOverRideScan = NULL;
-    query->inverse_object_scale = 1.0f;
-    TerI = query;
-    query->inverse_object_scale_sq = 1.0f;
-    query->collision_radius = radius;
+    TerI->collision_radius = radius;
     if (radius == 0.0f) {
-        query->inverse_collision_radius = 0.0f;
+        TerI->inverse_collision_radius = 0.0f;
     } else {
-        query->inverse_collision_radius = TerrainDivideNonzeroPC(1.0f, radius);
+        TerI->inverse_collision_radius = TerrainDivideNonzeroPC(1.0f, radius);
     }
-    query->collision_radius_sq = radius * radius;
-    query->start_position.x = query->position.x = position->x;
-    query->start_position.y = query->position.y = position->y;
-    query->start_position.z = query->position.z = position->z;
-    query->movement = *movement;
-    query->start_movement = *movement;
-    query->object_index = -1;
-    query->hit_flags = NULL;
-    query->scan_result = 1;
-    query->separation_epsilon = 0.01f;
-    query->compare_epsilon = 0.00001f;
+    TerI->collision_radius_sq = radius * radius;
+    TerI->start_position.x = TerI->position.x = position->x;
+    TerI->start_position.y = TerI->position.y = position->y;
+    TerI->start_position.z = TerI->position.z = position->z;
+    TerI->movement = *movement;
+    TerI->start_movement = *movement;
+    TerI->object_index = -1;
+    TerI->hit_flags = NULL;
+    TerI->scan_result = 1;
+    TerI->separation_epsilon = 0.01f;
+    TerI->compare_epsilon = 0.00001f;
     ScanTerrain(1, 0, scan_flags != 0 ? 0x40 : 0);
-    query = TerI;
     DerotateMovementVector();
     HitTerrain();
-    query = TerI;
-    if (query->hit_type != 0) {
+    if (TerI->hit_type != 0) {
         RayImpact(movement);
         TerrainImpactNorm();
-        query = TerI;
-        ShadNorm = query->movement_normal;
+        ShadNorm = TerI->movement_normal;
     }
     NuScratchRelease();
     return TerI->hit_type;
