@@ -9,6 +9,7 @@
 
 struct PC_GEOMETRY_BASIS_SOURCE;
 struct PC_GEOMETRY_MORPH_WEIGHTS;
+struct NUGSCN_s;
 
 #ifdef __cplusplus
 extern "C" {
@@ -30,6 +31,8 @@ extern "C" {
     void NuDebrisReleaseVertexBuffers(void);
     void NuDisplayListShadowMaterial(void *data);
     void debris_InitializeD3D(void);
+    void fun_00602800(struct NUGSCN_s *scene);
+    void PCRebaseNativeScene(struct NUGSCN_s *scene, u32 delta);
 #ifdef __cplusplus
 }
 #endif

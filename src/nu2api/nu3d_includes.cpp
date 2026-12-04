@@ -21564,6 +21564,94 @@ extern "C" {
         return scene;
     }
 
+    NUGSCN *NuGScnReadForMultiRender(NUGSCN *scene, VARIPTR *buffer) {
+        NUGLOBALRNDRSTATE saved_state;
+        u8 *source = (u8 *)scene->ingest.data;
+        u32 size = scene->ingest.size;
+        NUGSCN *moved;
+        void *data;
+        u32 remaining;
+        u32 chunk;
+        u8 *from;
+        u8 *to;
+        i32 delta;
+        i32 i;
+        buffer->addr = (buffer->addr + 31) & ~31u;
+        delta = buffer->addr - (u32)source;
+        if (delta == 0) {
+            return scene;
+        }
+        if (size == 0 || source == NULL) {
+            AnimationDiagnosticNoOp();
+            return NULL;
+        }
+        PCByteCopy(&saved_state, scene->display_list->local_state, sizeof(saved_state));
+        NuGScnRestoreTIDs(scene);
+        NuTexAnimRemoveList(scene->texture_animations);
+        NuDisplaySceneDestroy(scene->display_list);
+        for (i = 0; i < scene->texture_count; ++i) {
+            NuTexDestroy(scene->texture_ids[i]);
+        }
+        fun_00602800(scene);
+        if (delta > 0) {
+            remaining = size;
+            chunk = (u32)delta < size ? (u32)delta : size;
+            from = source + (size - chunk);
+            to = buffer->u8_ptr + size - chunk;
+            while (remaining != 0) {
+                memcpy(to, from, chunk);
+                remaining -= chunk;
+                from -= chunk;
+                to -= chunk;
+                chunk = (u32)delta < remaining ? (u32)delta : remaining;
+            }
+        } else {
+            remaining = size;
+            chunk = (u32)-delta < size ? (u32)-delta : size;
+            from = source;
+            to = buffer->u8_ptr;
+            while (remaining != 0) {
+                memcpy(to, from, chunk);
+                from += chunk;
+                to += chunk;
+                remaining -= chunk;
+                chunk = (u32)-delta < remaining ? (u32)-delta : remaining;
+            }
+        }
+        PCSpecialEmptyHandler(source, buffer->void_ptr);
+        PCByteCopy(buffer->void_ptr, source, size);
+        moved = (NUGSCN *)((u8 *)scene + delta);
+        data = (u8 *)moved->ingest.data + delta;
+        NuRelocateTable(&((SCENE_INGEST_FILE *)(source + delta))->pointer_block, delta);
+        moved->ingest.data = data;
+        buffer->addr += size;
+        PCRebaseNativeScene(moved, delta);
+        for (i = 0; i != moved->num_texture_anims; ++i) {
+            SCENE_INGEST_TEXTURE_ANIMATION *animation = &moved->texture_animations[i];
+            animation->material = (NUMTL *)((u32)animation->material + delta);
+            animation->environment = (PC_TEXTURE_ANIM_ENV *)((u32)animation->environment + delta);
+        }
+        for (i = 0; i < moved->num_texture_anims - 1; ++i) {
+            moved->texture_animations[i].next = (SCENE_INGEST_TEXTURE_ANIMATION *)((u32)moved->texture_animations[i].next + delta);
+            moved->texture_animations[i + 1].previous =
+                (SCENE_INGEST_TEXTURE_ANIMATION *)((u32)moved->texture_animations[i + 1].previous + delta);
+        }
+        for (i = 0; i < moved->texture_count; ++i) {
+            moved->texture_ids[i] = NuTexCreateNative(moved->textures[i]);
+        }
+        NuGScnFixupTIDs(moved);
+        NuTexAnimAddList(moved->texture_animations);
+        moved->display_list->local_state = (NUGLOBALRNDRSTATE *)((buffer->addr + 15) & ~15u);
+        buffer->addr = ((buffer->addr + 15) & ~15u) + sizeof(NUGLOBALRNDRSTATE);
+        PCByteCopy(moved->display_list->local_state, &saved_state, sizeof(saved_state));
+        moved->additional_scenes = NULL;
+        moved->frame_reset_marker = 0;
+        if (moved->display_list != NULL) {
+            NuDisplaySceneAdd(moved->display_list);
+        }
+        return moved;
+    }
+
     NUGSCN *NuGScnRead(VARIPTR *buffer, VARIPTR buffer_end, char *path) {
         return NuReadGraphicsData(buffer, &buffer_end, path, NULL);
     }

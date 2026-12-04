@@ -6758,7 +6758,7 @@ extern "C" {
         }
     }
 
-    void fun_00602800(void) {
+    void fun_00602800(NUGSCN *scene) {
     }
 
     void PCRebaseNativeScene(NUGSCN *scene, u32 delta) {

@@ -73,7 +73,11 @@ typedef struct NUGSCN_s {                                      // size 0x20c
     i32 character_version_selector;                            // 0x168
     u32 unknown_016c[0x19];                                    // 0x16c
     struct SCENE_FIXUP_NATIVE *native_scene;                   // 0x1d0
-    u32 unknown_01d4[3];                                       // 0x1d4
+    struct {                                                   // size 0xc
+        void *data;                                            // 0x0
+        u32 size;                                              // 0x4
+        u32 unknown_08;                                        // 0x8
+    } ingest;                                                  // 0x1d4
     struct nugscn_anim_lookup_s *end_frame_lookup;             // 0x1e0
     u32 unknown_01e4[4];                                       // 0x1e4
     u32 legacy_format;                                         // 0x1f4
