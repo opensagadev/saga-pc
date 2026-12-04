@@ -39,6 +39,7 @@ static i32 SpecialMoveCount = 0;
 void SpecialMoves_Configure(char *filename, VARIPTR *buffer, VARIPTR *end) {
     NUFPAR *parser;
     SPECIALMOVE *move;
+    i32 done;
     SpecialMove = NULL;
     SpecialMoveCount = 0;
     parser = NuFParCreate(filename);
@@ -62,15 +63,15 @@ void SpecialMoves_Configure(char *filename, VARIPTR *buffer, VARIPTR *end) {
         move->victim_id = -1;
         move->flags = 0;
         move->distance_apart = 0.0f;
-        while (NuFParGetLine(parser) && NuFParGetWord(parser)) {
+        done = 0;
+        while (!done && NuFParGetLine(parser) && NuFParGetWord(parser)) {
             if (NuStrICmp(parser->word_buffer_ptr, "specialmove_end") == 0) {
                 if ((move->attacker_variant != -1 || move->attacker_id != -1) && move->attacker_animation != -1 &&
                     (move->victim_variant != -1 || move->victim_id != -1) && move->victim_animation != -1) {
                     ++SpecialMoveCount;
                 }
-                break;
-            }
-            if (NuStrICmp(parser->word_buffer_ptr, "attacker") == 0) {
+                done = 1;
+            } else if (NuStrICmp(parser->word_buffer_ptr, "attacker") == 0) {
                 SpecialMove_ConfigParticipant(parser, &move->attacker_id, &move->attacker_variant, &move->attacker_animation);
             } else if (NuStrICmp(parser->word_buffer_ptr, "victim") == 0) {
                 SpecialMove_ConfigParticipant(parser, &move->victim_id, &move->victim_variant, &move->victim_animation);
