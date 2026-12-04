@@ -20172,12 +20172,12 @@ extern "C" {
                 PCBuildLegacySkeletalJoint(curves, types, flags, &anim_time, &object->joints[i], &scales[i],
                                            &scales[object->joints[i].parent_index], &local_matrix, override_anim, &translation,
                                            &locator_translation);
-                if (root_fn != NULL) {
-                    root_fn(&local_matrix, root_data, &translation, NULL, &locator_translation, 0.0f);
-                }
             } else {
                 PCBuildLegacySkeletalJoint(curves, types, flags, &anim_time, &object->joints[i], &scales[i],
                                            &scales[object->joints[i].parent_index], &local_matrix, override_anim, NULL, NULL);
+            }
+            if (i == 0 && root_fn != NULL) {
+                root_fn(&local_matrix, root_data, &translation, NULL, &locator_translation, 0.0f);
             }
             u8 parent = object->joints[i].parent_index;
             if (parent == 255) {
