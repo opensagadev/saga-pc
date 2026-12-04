@@ -328,10 +328,14 @@ static NUFPCOMJMP AIScriptCommands[9] = {
 static void *AIScriptBufferAllocOrWarn(VARIPTR *buf, VARIPTR *buf_end, u32 size) {
     void *ret = NULL;
 
-    if (buf != NULL && buf_end != NULL && buf->addr + size < buf_end->addr) {
-        ret = (void *)((buf->addr + 15) & ~15u);
-        buf->addr = ((buf->addr + 15) & ~15u) + size;
-        memset(ret, 0, size);
+    if (buf != NULL && buf_end != NULL) {
+        if (buf->addr + size < buf_end->addr) {
+            ret = (void *)((buf->addr + 15) & ~15u);
+            buf->addr = ((buf->addr + 15) & ~15u) + size;
+            memset(ret, 0, size);
+        } else {
+            AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingStateDiagnostic);
+        }
     } else {
         AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingStateDiagnostic);
     }
