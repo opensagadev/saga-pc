@@ -541,8 +541,11 @@ static void EduiPrintAlignedText(VUFNT *font, i32 x, i32 y, i32 alignment, char 
 }
 
 /* Prints at a 640x448 position, scaled to the 2D renderer's sub-pixels. */
-extern "C" void EduiFntPrintScaled(VUFNT *font, f32 x, f32 y, i32 alignment, char *text) {
-    EduiPrintAlignedText(font, (i32)(x * EduiScaleX), (i32)(y * EduiScaleY), alignment, text);
+static void EduiFntPrintScaled(VUFNT *font, f32 x, f32 y, i32 alignment, char *format, ...) {
+    va_list args;
+    va_start(args, format);
+    EduiPrintAlignedText(font, (i32)(x * EduiScaleX), (i32)(y * EduiScaleY), alignment, format, args);
+    va_end(args);
 }
 
 static void EduiPrintClippedText(VUFNT *font, i32 x, i32 y, i32 alignment, i32 clip_x, i32 clip_width, char *format, ...) {
