@@ -2826,6 +2826,7 @@ extern "C" {
         NUVEC centre;
         NUVEC box_pos;
         NUVEC box_extent;
+        NUVEC base;
         CUT_TRIGGER_SHAPE *shape;
         CUT_TRIGGER_SPHERE *sphere;
         CUT_TRIGGER_BOX *box;
@@ -2875,11 +2876,11 @@ extern "C" {
                     return 1;
                 case 3:
                     cylinder = (CUT_TRIGGER_CYLINDER *)shape->data;
-                    NuVecMtxTransform(&centre, &cylinder->base, mtx);
-                    if (pos->y < centre.y - radius || pos->y > centre.y + cylinder->height + radius) {
+                    NuVecMtxTransform(&base, &cylinder->base, mtx);
+                    if (pos->y < base.y - radius || pos->y > base.y + cylinder->height + radius) {
                         break;
                     }
-                    dist = (pos->x - centre.x) * (pos->x - centre.x) + (pos->z - centre.z) * (pos->z - centre.z);
+                    dist = (pos->x - base.x) * (pos->x - base.x) + (pos->z - base.z) * (pos->z - base.z);
                     if (dist < (cylinder->radius + radius) * (cylinder->radius + radius)) {
                         return 1;
                     }
