@@ -3201,11 +3201,12 @@ extern "C" {
     /* Relocates a cutscene image that is already in memory instead of loading it from disk. */
     void *NuGCutSceneLoadAddr(char *path, CUT_SCENE_LOAD *scene, i32 loaded_size, VARIPTR *buffer, VARIPTR *end, i32 no_stream_buffers) {
         if (scene->version >= 10) {
-            if (scene->string_delta == 0) {
+            i32 string_delta = scene->string_delta;
+            if (string_delta == 0) {
                 ((void (*)(void))CutSceneLoadDiagnostic)();
             }
             scene->loaded_size = loaded_size;
-            scene->string_delta = (i32)scene - scene->string_delta;
+            scene->string_delta = (i32)scene - string_delta;
             scene->relocation_delta = (i32)scene - scene->relocation_delta;
             if ((scene->flags & CUTSCENE_STREAM_PENDING) == 0) {
                 NuGCutSceneFixPtrs(scene, scene->relocation_delta, 0);
