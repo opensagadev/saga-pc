@@ -3708,13 +3708,13 @@ extern "C" void PostShadowComputeClippingPlanes(const NUMTX *matrix, bool zero_n
 }
 
 /* Same-unit register helper: EDI plane, ESI origin, ECX point_a, EAX point_b. */
-static void PostShadowMakePlanePrivate(NUVEC4 *plane, const NUVEC4 *origin, const NUVEC4 *point_a, const NUVEC4 *point_b) {
+static void PostShadowMakePlanePrivate(const NUVEC4 *origin, const NUVEC4 *point_a, const NUVEC4 *point_b, NUVEC4 *plane) {
     __declspec(align(16)) NUVEC a = {point_a->x - origin->x, point_a->y - origin->y, point_a->z - origin->z};
     __declspec(align(16)) NUVEC b = {point_b->x - origin->x, point_b->y - origin->y, point_b->z - origin->z};
     NuVecCross(&plane->xyz, &a, &b);
     NuVecNorm(&plane->xyz, &plane->xyz);
     plane->w = 1.0f;
-    f32 dot = (plane->y * origin->y + origin->x * plane->x) + plane->z * origin->z;
+    f32 dot = origin->x * plane->x + origin->y * plane->y + origin->z * plane->z;
     plane->w = -dot;
 }
 
@@ -3739,15 +3739,15 @@ extern "C" void PostShadowComputeFrustumCube(const NUCAMERA *camera, NUVEC4 *cor
     for (i32 i = 0; i < 8; ++i) {
         NuVecMtxTransform(&corners[i].xyz, &corners[i].xyz, &matrix);
     }
-    PostShadowMakePlanePrivate(plane, &corners[4], &corners[5], &corners[6]);
+    PostShadowMakePlanePrivate(&corners[4], &corners[5], &corners[6], plane);
 }
 
 /* Same-unit register helper: ESI plane, EAX normal, EDI origin. */
-static void PostShadowMakePlaneFromNormal(NUVEC4 *plane, const NUVEC *normal, const NUVEC4 *origin) {
+static void PostShadowMakePlaneFromNormal(const NUVEC4 *origin, const NUVEC *normal, NUVEC4 *plane) {
     OccluderVertexSet(plane, normal->x, normal->y, normal->z, 0.0f);
     NuVecNorm(&plane->xyz, &plane->xyz);
     plane->w = 1.0f;
-    f32 dot = (origin->y * plane->y + origin->x * plane->x) + origin->z * plane->z;
+    f32 dot = origin->x * plane->x + origin->y * plane->y + origin->z * plane->z;
     plane->w = -dot;
 }
 
@@ -3782,7 +3782,7 @@ extern "C" i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *co
         positive[face] = dot >= 0.0f;
         if (positive[face] == 0) {
             NUVEC inward = {-normal.x, -normal.y, -normal.z};
-            PostShadowMakePlaneFromNormal(output, &inward, origin);
+            PostShadowMakePlaneFromNormal(origin, &inward, output);
             ++count;
             ++output;
         }
@@ -3798,9 +3798,9 @@ extern "C" i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *co
             extruded.y = origin->y + offset.y;
             extruded.z = origin->z + offset.z;
             if (first_positive != 0) {
-                PostShadowMakePlanePrivate(output, origin, other, &extruded);
+                PostShadowMakePlanePrivate(origin, other, &extruded, output);
             } else {
-                PostShadowMakePlanePrivate(output, &extruded, other, origin);
+                PostShadowMakePlanePrivate(&extruded, other, origin, output);
             }
             ++count;
             ++output;
