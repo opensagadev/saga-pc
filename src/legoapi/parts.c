@@ -272,14 +272,14 @@ void MakePartVector(NUVEC *velocity, NUVEC *direction, f32 scale) {
 }
 
 PART *TargetPart(GAMEOBJECT *object, NUVEC *position, NUVEC *direction, f32 radius, f32 range_squared, i32 directional, i32 bolt_id) {
+    PART *previous = NULL;
     NUVEC aim = *direction;
     NUVEC delta;
     NUVEC minimum;
     NUVEC maximum;
-    PART *best = NULL;
     BOLTTYPE *bolt = BoltType_FindByID(bolt_id, WORLD);
     PART *part = Part;
-    PART *previous = NULL;
+    PART *best = NULL;
     f32 nearest_distance = range_squared;
     f32 distance;
     f32 dot;
