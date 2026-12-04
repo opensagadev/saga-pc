@@ -434,15 +434,14 @@ GIZMO *AddGizmo(void *system_ptr, i32 type_id, char *name, void *object) {
 }
 
 GIZMO *GizmoFindByData(void *system_ptr, i32 type_id, void *data) {
-    GIZMOTYPES *types = gizmotypes;
     GIZMOTYPE *type;
     GIZMOSET *set;
     GIZMO *gizmo;
     i32 i;
     i32 type_index;
-    if (types != NULL && system_ptr != NULL && data != NULL) {
-        if (type_id >= 0 && type_id <= types->count) {
-            type = &types->types[type_id];
+    if (gizmotypes != NULL && system_ptr != NULL && data != NULL) {
+        if (type_id >= 0 && type_id <= gizmotypes->count) {
+            type = &gizmotypes->types[type_id];
             set = &((GIZMOSYS *)system_ptr)->sets[type_id];
             if (type->fns.get_gizmo_name_fn != NULL) {
                 gizmo = set->gizmos;
@@ -453,9 +452,9 @@ GIZMO *GizmoFindByData(void *system_ptr, i32 type_id, void *data) {
                 }
             }
         } else {
-            type = types->types;
+            type = gizmotypes->types;
             set = ((GIZMOSYS *)system_ptr)->sets;
-            for (type_index = 0; type_index < types->count; ++type_index, ++type, ++set) {
+            for (type_index = 0; type_index < gizmotypes->count; ++type_index, ++type, ++set) {
                 if (type->fns.get_gizmo_name_fn != NULL) {
                     gizmo = set->gizmos;
                     for (i = 0; i < set->count; ++i, ++gizmo) {
