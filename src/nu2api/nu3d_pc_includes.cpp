@@ -6058,9 +6058,9 @@ extern "C" {
         i32 colour;
         mtl->shader = *description;
         colour = mtl->shader.diffuse_colours[0];
-        mtl->diffuse_r = (colour & 0xff) / 255.0;
-        mtl->diffuse_g = ((colour >> 8) & 0xff) / 255.0;
-        mtl->diffuse_b = ((colour >> 16) & 0xff) / 255.0;
+        mtl->diffuse_r = (colour & 0xff) / 255.0f;
+        mtl->diffuse_g = ((colour >> 8) & 0xff) / 255.0f;
+        mtl->diffuse_b = ((colour >> 16) & 0xff) / 255.0f;
     }
 
     static f32 FrameShaderMaterialAnimationTime = 0;
