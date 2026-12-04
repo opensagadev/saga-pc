@@ -532,8 +532,8 @@ void SoundVoiceManagerPC::StartFade(i32 voice_id, i32 sound_key, i32, f32 unknow
     voices[voice_id].fade_start = unknown_1c;
     voices[voice_id].fade_end = unknown_20;
     voices[voice_id].sound_key = sound_key;
-    voices[voice_id].volume_index = volume_index;
     voices[voice_id].fading = 1;
+    voices[voice_id].volume_index = volume_index;
     voices[voice_id].start_clock = PCSoundUpdateClock;
     voices[voice_id].hold_time = NuSound3LoopHoldTime;
 }
@@ -917,7 +917,6 @@ extern "C" void PCSoundPlayPositionedLoop(NUVEC *position, i32 sample_id, i32 vo
     i32 table_index;
     i32 voice_id;
     bool reused;
-    SoundVoiceSlotPC *slot;
 
     if (!SoundVoiceManager.IsSampleValid(sample_id)) {
         return;
@@ -940,14 +939,7 @@ extern "C" void PCSoundPlayPositionedLoop(NUVEC *position, i32 sample_id, i32 vo
     if (voice_id <= -1) {
         return;
     }
-    slot = &SoundVoiceManager.voices[voice_id];
-    slot->start_clock = PCSoundUpdateClock;
-    slot->fade_start = nusound_fade_start;
-    slot->fade_end = nusound_fade_end;
-    slot->sound_key = (i32)position;
-    slot->fading = 1;
-    slot->volume_index = scaled_volume;
-    slot->hold_time = NuSound3LoopHoldTime;
+    SoundVoiceManager.StartFade(voice_id, (i32)position, sample_id, nusound_fade_start, nusound_fade_end, scaled_volume);
     if (!reused) {
         SoundVoiceManager.Setup3DVoice(voice_id, &relative, 1);
         table_index = attenuated_volume;

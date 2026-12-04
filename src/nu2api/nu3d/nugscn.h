@@ -73,11 +73,16 @@ typedef struct NUGSCN_s {                                      // size 0x20c
     i32 character_version_selector;                            // 0x168
     u32 unknown_016c[0x19];                                    // 0x16c
     struct SCENE_FIXUP_NATIVE *native_scene;                   // 0x1d0
-    u32 unknown_01d4[3];                                       // 0x1d4
-    struct nugscn_anim_lookup_s *end_frame_lookup;             // 0x1e0
-    u32 unknown_01e4[4];                                       // 0x1e4
-    u32 legacy_format;                                         // 0x1f4
-    u32 unknown_01f8[5];                                       // 0x1f8
+
+    struct {                                       // size 0xc
+        u8 *data;                                  // 0x1d4
+        u32 size;                                  // 0x1d8
+        u32 unknown_08;                            // 0x1dc
+    } ingest;                                      // 0x1d4
+    struct nugscn_anim_lookup_s *end_frame_lookup; // 0x1e0
+    u32 unknown_01e4[4];                           // 0x1e4
+    u32 legacy_format;                             // 0x1f4
+    u32 unknown_01f8[5];                           // 0x1f8
 } NUGSCN;
 
 #ifdef __cplusplus

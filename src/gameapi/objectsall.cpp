@@ -342,6 +342,7 @@ extern "C" {
     PART_EMIT *edpart_nearest_emit = 0;
     PARTTYPE_LOOKUP *edpart_nearest_type = 0;
     i8 edpart_effect_list = 0;
+    i32 dat_02920998 = 0;
     i32 edpart_copy_mode = 0;
     i32 edpart_copy_enclosed = 0;
     i32 edpart_num_orphans = 0;
@@ -3147,6 +3148,19 @@ extern "C" {
             edpart_emit_menu->x = menu->x + 10;
             edpart_emit_menu->y = menu->y + 40;
         }
+    }
+
+    /* The emitter twin of ParticleReset; its emitter loop runs to 512 over the 40 part_emits. */
+    void fun_0064a1a0(void) {
+        i32 i;
+        for (i = 0; i < 512; ++i) {
+            part_emits[i].instance_id = -1;
+        }
+        for (i = 0; i < 8; ++i) {
+            part_page_used[i] = 0;
+            part_page_on[i] = 0;
+        }
+        dat_02920998 = 0;
     }
 
     void edpartToggleFilter(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {

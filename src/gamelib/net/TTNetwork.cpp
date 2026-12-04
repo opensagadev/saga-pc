@@ -286,7 +286,7 @@ void NETMESSAGE::MakeUnique() {
     entry = NULL;
 found:
     if (data != NULL && entry != NULL) {
-        PCByteCopy(entry->bytes + read_offset, data->bytes + read_offset, write_offset - read_offset);
+        PCByteCopy(entry->bytes + read_offset, data->bytes + read_offset, GetSize());
     } else {
         NetMessagePoolError();
     }

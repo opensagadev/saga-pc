@@ -11508,7 +11508,7 @@ address,symbol,size,ctype
 0x685340,_DebrisPopulateInstance,558,"void __cdecl(i32, f32)"
 0x685570,_DebrisShift,502,void __cdecl(NUMTX *)
 0x685770,_DebrisDraw,1232,"void __cdecl(i32,i32)"
-0x685c40,_DebrisProcessTriggers,613,void __cdecl (void)
+0x685c40,_DebrisProcessTriggers,612,void __cdecl (void)
 0x685eb0,_DebrisProcessAllocation,55,void __cdecl (void)
 0x685ef0,_DebrisProcessGeneration,2144,void __cdecl (void)
 0x686750,_DebrisPreCheckCollisions,317,"i32 __cdecl(NUVEC *,f32)"
@@ -13788,7 +13788,7 @@ address,symbol,size,ctype
 0x006e0030,_PCNativeDebugPrint,72,"void __cdecl (PC_NATIVE_DEBUG_STATE *, const char *, ...)"
 0x6e0080,_PCGraphicsFatalDiagnostic,93,"void __cdecl(PC_NATIVE_DEBUG_STATE*,const char*,...)"
 0x6e00e0,_PCNativeMessagePrint,76,"void __cdecl (PC_NATIVE_DEBUG_STATE *, const char *, ...)"
-0x6e0130,_PCNativeErrorPrint,190,"void __cdecl (PC_NATIVE_DEBUG_STATE *, const char *, ...)"
+0x6e0130,_PCNativeErrorPrint,191,"void __cdecl (PC_NATIVE_DEBUG_STATE *, const char *, ...)"
 0x6e01f0,_PCNativeWarningPrint,99,"void __cdecl (PC_NATIVE_DEBUG_STATE *, const char *, ...)"
 0x6e0260,_PCNativeDebugPrintAt,28,"void __cdecl (PC_NATIVE_DEBUG_STATE *, i32, i32, u32, const char *, ...)"
 0x6e0280,_PCNativeDebugFormat,28,"void __cdecl (PC_NATIVE_DEBUG_STATE *, const char *, ...)"
@@ -39222,6 +39222,7 @@ address,symbol,size,ctype
 0x806b8c,_dat_00806b8c,4,i32
 0x806b90,_dat_00806b90,4,i32
 0x806b94,_NuDebugGeometrySortOutput,4,i32
+0x806b98,_dat_00806b98,4,i32
 0x00806b9c,_nuspecial_const_alpha,4,f32
 0x806ba0,_PostShadowCubeFaceIndices,96,i32[6][4]
 0x00806c00,_cubeEdgeIndices,96,i32[12][2]
@@ -41937,6 +41938,7 @@ address,symbol,size,ctype
 0x920a08,_PCWarningMessages,1024,char[1024]
 0x920e08,_PCWarningOutputBuffer,1024,char[1024]
 0x00921208,_bgproc_critical_section,24,CRITICAL_SECTION
+0x921220,_dat_00921220,4,u32
 0x921224,_err_msg_filter,32,char[32]
 0x921244,_DisableDebugMsg,4,i32
 0x00921248,_bHaveErr,4,i32
@@ -43768,6 +43770,7 @@ address,symbol,size,ctype
 0x292098c,_edpart_nearest_emit,4,PART_EMIT*
 0x2920990,_edpart_nearest_type,4,PARTTYPE_LOOKUP*
 0x2920994,_edpart_effect_list,1,i8
+0x2920998,_dat_02920998,4,i32
 0x292099c,_edpart_copy_mode,4,i32
 0x29209a0,_edpart_copy_enclosed,4,i32
 0x29209a4,_edpart_copy_source_count,4,i32

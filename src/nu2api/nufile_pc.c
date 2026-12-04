@@ -31,6 +31,7 @@ void (*nuerror_handler)(char *) = 0;
 char PCWarningMessages[1024] = {0};
 char PCWarningOutputBuffer[1024] = {0};
 CRITICAL_SECTION bgproc_critical_section = {0};
+u32 dat_00921220 = 0;
 char err_msg_filter[32] = {0};
 i32 DisableDebugMsg = 0;
 i32 bHaveErr = 0;

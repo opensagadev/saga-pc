@@ -912,7 +912,9 @@ static void GizmoAppendSpecialErrorPrivate(void *ptr, const char *text) {
     if (!system || !system->error_log || !text) {
         return;
     }
-    if (NuStrLen(system->error_log) + NuStrLen(text) <= gizmoerrorlogsize) {
+    i32 log_length = NuStrLen(system->error_log);
+    i32 text_length = NuStrLen(text);
+    if (log_length + text_length <= gizmoerrorlogsize) {
         NuStrNCat(system->error_log, text, gizmoerrorlogsize);
     } else {
         system->flags |= 1;

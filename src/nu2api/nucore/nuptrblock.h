@@ -6,6 +6,7 @@
 extern "C" {
 #endif
     void *NuPtrBlockFix(void *);
+    void NuRelocateTable(void *block, u32 base);
 #ifdef __cplusplus
 }
 #endif

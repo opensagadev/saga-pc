@@ -327,13 +327,27 @@ extern "C" {
     extern struct PC_TEXTURE_RESOURCE *NuDisplayMaterialDefaultDeclaration;
 
     typedef struct PC_GOBJ_NATIVE_RESOURCE {  // size 0x14
-        u8 unknown_00[0x10];                  // 0x00
+        i32 target_count;                     // 0x00
+        NUVEC **targets;                      // 0x04 target_count pointers into positions
+        f32 *weights;                         // 0x08 target_count
+        NUVEC *positions;                     // 0x0c target_count * vertex_count
         struct PC_TEXTURE_RESOURCE *resource; // 0x10
     } PC_GOBJ_NATIVE_RESOURCE;
 
+    typedef struct PC_GOBJ_REGISTRY_GROUP {  // size 0x18
+        struct PC_GOBJ_REGISTRY_GROUP *next; // 0x00
+        u32 unknown_04;                      // 0x04
+        i32 count_08;                        // 0x08 words at data_14
+        i32 count_0c;                        // 0x0c words at data_10
+        u32 *data_10;                        // 0x10
+        u32 *data_14;                        // 0x14
+    } PC_GOBJ_REGISTRY_GROUP;
+
     typedef struct PC_GOBJ_REGISTRY_CHILD {       // size 0x98
         struct PC_GOBJ_REGISTRY_CHILD *next;      // 0x00
-        u8 unknown_04[0xc];                       // 0x04
+        u32 unknown_04;                           // 0x04
+        i32 unknown_08;                           // 0x08
+        u32 unknown_0c;                           // 0x0c
         i32 vertex_count;                         // 0x10
         u8 unknown_14[4];                         // 0x14
         i32 base_vertex;                          // 0x18
@@ -341,7 +355,8 @@ extern "C" {
         void *owned_buffer;                       // 0x20
         u8 unknown_24[8];                         // 0x24
         PC_GOBJ_REGISTRY_AUX *auxiliary;          // 0x2c
-        u8 unknown_30[8];                         // 0x30
+        PC_GOBJ_REGISTRY_GROUP *groups;           // 0x30 vertex_count entries
+        NUVEC4 *vertex_extra;                     // 0x34 vertex_count entries
         PC_GOBJ_NATIVE_RESOURCE *native_resource; // 0x38
         u8 unknown_3c[0xc];                       // 0x3c
         struct PC_BUFFER_RESOURCE *vertex_buffer; // 0x48
