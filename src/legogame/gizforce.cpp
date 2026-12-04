@@ -693,20 +693,16 @@ i32 ForceAnimationDone(GIZFORCE *force) {
 }
 
 i32 GizForce_Complete(GIZFORCE *force) {
-    if (!(force->config_flags & 2) && (!(force->force_range > 0.0f) || (force->runtime_flags & GIZFORCE_SHAKE_DONE)) &&
-        (!(force->config_flags & GIZFORCE_CONFIG_BASE_SOCKET) || (force->runtime_flags & GIZFORCE_SOCKET_HIDDEN))) {
-        if (force->anim_set != NULL) {
-            if (force->runtime_flags & GIZFORCE_STACK_COMPLETE) {
-                if (force->anim_set->state != GAMEANIMSET_STATE_AT_START) {
-                    return 0;
-                }
-            } else if (force->anim_set->state != GAMEANIMSET_STATE_AT_END) {
-                return 0;
-            }
-        }
-        return 1;
+    if (force->config_flags & 2) {
+        return 0;
     }
-    return 0;
+    if (force->force_range > 0.0f && !(force->runtime_flags & GIZFORCE_SHAKE_DONE)) {
+        return 0;
+    }
+    if ((force->config_flags & GIZFORCE_CONFIG_BASE_SOCKET) && !(force->runtime_flags & GIZFORCE_SOCKET_HIDDEN)) {
+        return 0;
+    }
+    return ForceAnimationDone(force);
 }
 
 i32 GizForce_GameObjUsingForce(GAMEOBJECT *object, GIZFORCE *force) {
