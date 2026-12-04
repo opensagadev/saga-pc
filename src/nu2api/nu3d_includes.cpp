@@ -14035,7 +14035,7 @@ extern "C" {
     VARIPTR PCDisplayMaterialStreamEnd = {0};
     u8 *PCDisplayMaterialStreamUsed = 0;
     i32 PCMaterialGeometryItemIndex = 6;
-    i32 PCMaterialLinkItemIndex = 7;
+    static i32 PCMaterialLinkItemIndex = 7;
 
     void DisplayListLinkDynamicMtls(void) {
         NUDISPLAY_LIST *scene = &PCDynamicDisplayScene;
@@ -14051,7 +14051,6 @@ extern "C" {
             i32 key;
             i32 sort_index;
             i32 i;
-            i32 link;
             i32 count;
             i32 found;
             if (material->display_list == NULL) {
@@ -14080,26 +14079,24 @@ extern "C" {
             items = material->display_list->mtl_item;
             found = 1;
             if (scene->sort_pris[sort_index].items == items) {
-                link = PCMaterialLinkItemIndex;
-                scene->sort_pris[sort_index].items = (NUDISPLAYLISTITEM *)items[link].next;
+                scene->sort_pris[sort_index].items = (NUDISPLAYLISTITEM *)items[PCMaterialLinkItemIndex].next;
             } else {
                 count = scene->sort_pris[sort_index].nmtls;
-                link = PCMaterialLinkItemIndex;
                 found = 0;
                 for (i = 0; i < count; ++i) {
                     NUDISPLAYLISTITEM *previous =
                         (scene->display_materials[scene->sort_pris[sort_index].mtl_first + i])->display_list->mtl_item;
-                    if (previous[link].next == items) {
-                        previous[link].next = items[link].next;
+                    if (previous[PCMaterialLinkItemIndex].next == items) {
+                        previous[PCMaterialLinkItemIndex].next = items[PCMaterialLinkItemIndex].next;
                         found = 1;
                         break;
                     }
                 }
             }
             if (found) {
-                items[link].id = NUDLISTITEM_END;
-                items[link].next = NULL;
-                items[link].type = NUDLIST_TERMINATE;
+                items[PCMaterialLinkItemIndex].id = NUDLISTITEM_END;
+                items[PCMaterialLinkItemIndex].next = NULL;
+                items[PCMaterialLinkItemIndex].type = NUDLIST_TERMINATE;
             }
             for (i = 0; i < (i32)scene->material_count; ++i) {
                 if (PCDisplayMaterialStreamUsed[i] != 0 &&
@@ -14158,7 +14155,6 @@ extern "C" {
             i32 key;
             i32 sort_index = -1;
             i32 i;
-            i32 link;
             for (i = 0; i < (i32)scene->material_count; ++i) {
                 if (scene->display_materials[i] == material) {
                     index = i;
@@ -14231,17 +14227,15 @@ extern "C" {
                     scene->display_materials[insert - 1]->sort_layer * 131072 + scene->display_materials[insert - 1]->sort_priority ==
                         key) {
                     NUDISPLAYLISTITEM *anchor = (scene->display_materials[insert - 1])->display_list->mtl_item;
-                    link = PCMaterialLinkItemIndex;
-                    items[link].type = NUDLIST_NEXT;
-                    items[link].next = anchor[link].next;
-                    items[link].id = NUDLISTITEM_JUMP;
-                    anchor[link].next = items;
+                    items[PCMaterialLinkItemIndex].type = NUDLIST_NEXT;
+                    items[PCMaterialLinkItemIndex].next = anchor[PCMaterialLinkItemIndex].next;
+                    items[PCMaterialLinkItemIndex].id = NUDLISTITEM_JUMP;
+                    anchor[PCMaterialLinkItemIndex].next = items;
                 } else {
                     NUDISPLAYLISTITEM *head = scene->sort_pris[sort_index].items;
-                    link = PCMaterialLinkItemIndex;
-                    items[link].type = NUDLIST_NEXT;
-                    items[link].next = head;
-                    items[link].id = NUDLISTITEM_JUMP;
+                    items[PCMaterialLinkItemIndex].type = NUDLIST_NEXT;
+                    items[PCMaterialLinkItemIndex].next = head;
+                    items[PCMaterialLinkItemIndex].id = NUDLISTITEM_JUMP;
                     scene->sort_pris[sort_index].items = items;
                 }
             } else {
