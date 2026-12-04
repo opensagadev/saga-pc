@@ -1347,6 +1347,41 @@ extern "C" {
     NUMTL *NuDisplayHandlerMaterial = NULL;
 }
 
+static void fun_005f8810(i32 mode) {
+    switch (mode) {
+        case 0:
+            PCDeviceSetRenderState(D3DRS_CULLMODE, 1);
+            PCDeviceSetRenderState(D3DRS_ALPHATESTENABLE, 0);
+            PCDeviceSetRenderState(D3DRS_ALPHABLENDENABLE, 0);
+            PCDeviceSetRenderState(D3DRS_ZENABLE, 0);
+            PCDeviceSetRenderState(D3DRS_COLORWRITEENABLE, 15);
+            break;
+        case 2:
+            PCDeviceSetRenderState(D3DRS_CULLMODE, 1);
+            PCDeviceSetRenderState(D3DRS_ALPHATESTENABLE, 0);
+            PCDeviceSetRenderState(D3DRS_ALPHABLENDENABLE, 0);
+            PCDeviceSetRenderState(D3DRS_ZENABLE, 1);
+            PCDeviceSetRenderState(D3DRS_ZWRITEENABLE, 0);
+            PCDeviceSetRenderState(D3DRS_ZFUNC, 5);
+            break;
+        case 1:
+            PCDeviceSetRenderState(D3DRS_CULLMODE, 1);
+            PCDeviceSetRenderState(D3DRS_ALPHATESTENABLE, 0);
+            PCDeviceSetRenderState(D3DRS_ALPHABLENDENABLE, 0);
+            PCDeviceSetRenderState(D3DRS_ZENABLE, 1);
+            PCDeviceSetRenderState(D3DRS_ZWRITEENABLE, 1);
+            PCDeviceSetRenderState(D3DRS_ZFUNC, 8);
+            break;
+        case 4:
+            PCDeviceSetRenderState(D3DRS_CULLMODE, 1);
+            PCDeviceSetRenderState(D3DRS_ALPHATESTENABLE, 1);
+            PCDeviceSetRenderState(D3DRS_ALPHABLENDENABLE, 1);
+            PCDeviceSetRenderState(D3DRS_ZENABLE, 1);
+            PCDeviceSetRenderState(D3DRS_ZFUNC, 4);
+            break;
+    }
+}
+
 static void PcDisplaySetHandlerMaterial(NUMTL *material) {
     NuDisplayHandlerMaterial = material;
 }
@@ -8470,11 +8505,7 @@ void NuSpeedBlurFilter::render() {
     constants[1] = parameters->scale * NuSpeedBlurVertexScale;
     computeSpeedBlur((NUVEC4 *)(constants + 4));
     PCDeviceBackend.CopySurfaceTarget(&texture_surface, 2, 0);
-    PCDeviceSetRenderState(D3DRS_CULLMODE, 1);
-    PCDeviceSetRenderState(D3DRS_ALPHATESTENABLE, 0);
-    PCDeviceSetRenderState(D3DRS_ALPHABLENDENABLE, 0);
-    PCDeviceSetRenderState(D3DRS_ZENABLE, 0);
-    PCDeviceSetRenderState(D3DRS_COLORWRITEENABLE, 15);
+    fun_005f8810(0);
     PCGraphicsBindFramebuffer(output);
     if (output == PcBootSecondaryFramebuffer && PCDeviceBackend.textures[0] != NULL) {
         color_texture->flags = (color_texture->flags & 0xfc13ffff) | 0x120000;
@@ -8498,11 +8529,7 @@ void NuSpeedBlurFilter::render() {
     PCDeviceSetRenderState(D3DRS_DESTBLEND, 6);
     PCDeviceSetRenderState(D3DRS_BLENDOP, 1);
     PCDeviceBackend.DrawPostEffectIndexed();
-    PCDeviceSetRenderState(D3DRS_CULLMODE, 1);
-    PCDeviceSetRenderState(D3DRS_ALPHATESTENABLE, 0);
-    PCDeviceSetRenderState(D3DRS_ALPHABLENDENABLE, 0);
-    PCDeviceSetRenderState(D3DRS_ZENABLE, 0);
-    PCDeviceSetRenderState(D3DRS_COLORWRITEENABLE, 15);
+    fun_005f8810(0);
 }
 
 extern "C" {

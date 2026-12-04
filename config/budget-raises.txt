@@ -464,3 +464,5 @@ config/oddscan-budget.json match-exception 73 PCShaderRecordFromHandle preserves
 
 config/castscan-budget.json signedness 1812 lower the batch's previous 1817 allowance after integrating df37aee7e; preserve the recovered native scene, palette and geometry pointer/record conversions.
 config/castscan-budget.json void-pointer-cpp 1310 lower the batch's previous 1311 allowance after integrating main; retain required NuMemAlloc and PCDynamicGeometryLock conversions in recovered scene/geometry cloning.
+config/oddscan-budget.json address-name 6317 recover the native depth-state helper copy at 0x005f8810 and its two inlined speed-blur uses; its original name remains unknown.
+config/oddscan-budget.json magic-state 4304 the recovered 0x005f8810 helper retains the same four native post-filter mode cases (0, 2, 1 and 4) as the existing PostFilterSetDepthMode copy.

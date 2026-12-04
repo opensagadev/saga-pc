@@ -8474,7 +8474,7 @@ address,symbol,size,ctype
 0x5f87c0,_NuRndrGetDistanceOrigin,6,
 0x5f87d0,_PcDisplaySetTint,47,
 0x5f8800,_NuDisplayGetHandlerTint,6,
-0x5f8810,_fun_005f8810,256,
+0x005f8810,?fun_005f8810@@YAXH@Z,256,
 0x5f8910,?PcDisplaySetHandlerMaterial@@YAXPAUnumtl_s@@@Z,6,
 0x5f8920,_NuDisplayHandlerGetMaterial,6,
 0x005f8930,?PCDisplayHandlerSetZMode@@YAXH@Z,140,
