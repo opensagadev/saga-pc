@@ -438,3 +438,5 @@ config/oddscan-budget.json volatile-other 64 CutSceneLoadingInstance points at d
 config/oddscan-budget.json dense-function 1180 the cutscene functions gathered into cutscene_include.cpp keep their bodies unchanged
 config/warning-budget.json Matching/C4789 1 ClearLevData clears LevInstAnim and the MiscTime/TargetDeg globals after it with one 48-byte memset, as retail does (push 0x30); VC8 warns about the overrun
 config/warning-budget.json Debug/C4789 1 the same ClearLevData 48-byte clear in the Debug build
+config/castscan-budget.json truncation 2179 Teleport_NetMoveCode reads the i32 rotation as (u16) for the flap angle, as retail's 16-bit loads show
+config/oddscan-budget.json volatile-other 65 stream_cut_issued is cleared by the cutscene loader thread's acknowledgement (bgAckStreamCutScene), so CutScenes_BGLoadManager reads it as volatile like waiting_for_level
