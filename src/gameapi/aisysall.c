@@ -8788,10 +8788,11 @@ void pathEditor_Enter(void) {
     i32 connection;
     i32 direction;
     i32 route;
+    i32 i;
 
     memset(&aieditor->paths, 0, sizeof(aieditor->paths));
-    for (index = 0; index < 32; ++index) {
-        NuLinkedListAppend(&aieditor->free_paths, &aieditor->path_storage[index].link);
+    for (i = 0; i < 32; ++i) {
+        NuLinkedListAppend(&aieditor->free_paths, &aieditor->path_storage[i].link);
     }
     memset(&aieditor->free_path_nodes, 0, sizeof(aieditor->free_path_nodes));
     for (index = 0; index < 1024; ++index) {
