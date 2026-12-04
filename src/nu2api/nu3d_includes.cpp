@@ -11613,7 +11613,7 @@ extern "C" {
         NuMtxMulH(&VisibilityPrimaryWorldMatrix, &vmtx, &VisibilityPrimaryPlaneMatrix);
         NuMtxMulH(&VisibilityAlternateWorldMatrix, &vmtx, &VisibilityAlternatePlaneMatrix);
         memcpy(&VisibilityDepthPlane, &global_camera.mtx.m20, sizeof(NUVEC));
-        distance = global_camera.mtx.m31 * global_camera.mtx.m21 + global_camera.mtx.m20 * global_camera.mtx.m30 +
+        distance = global_camera.mtx.m30 * global_camera.mtx.m20 + global_camera.mtx.m21 * global_camera.mtx.m31 +
                    global_camera.mtx.m22 * global_camera.mtx.m32;
         VisibilityDepthPlane.d = -distance;
         NU_FABS_STORE(VisibilityAbsoluteDepthPlane.a, VisibilityDepthPlane.a);
