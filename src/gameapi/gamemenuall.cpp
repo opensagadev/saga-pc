@@ -566,17 +566,10 @@ MENU *NewMenu(i32 menu_id, i32 menu_y, i32 unused) {
             break;
         }
     }
-    previous_index = GameMenu[GameMenuLevel].menu;
     GameMenu[GameMenuLevel].state_bc = 0;
+    previous_index = GameMenu[GameMenuLevel].menu;
 
-    if (GameMenu[GameMenuLevel].menu != -1) {
-        if (MenuInfo[GameMenu[GameMenuLevel].menu].memory_x != -1) {
-            MenuInfo[GameMenu[GameMenuLevel].menu].memory_x = GameMenu[GameMenuLevel].selected_column;
-        }
-        if (MenuInfo[GameMenu[GameMenuLevel].menu].memory_y != -1) {
-            MenuInfo[GameMenu[GameMenuLevel].menu].memory_y = GameMenu[GameMenuLevel].selected_row;
-        }
-    }
+    MenuRememberCursor(&GameMenu[GameMenuLevel]);
     if (selected != -1) {
         GameMenuLevel++;
         if (GameMenuLevel >= 10) {
