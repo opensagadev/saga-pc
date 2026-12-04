@@ -5462,10 +5462,10 @@ extern "C" {
 static u32 NuDebrisCurrentVertexCount = 0;
 static u32 NuDebrisVertexBufferSize = 0;
 extern "C" {
-    NULGTVERTEX *NuDebrisVertexData = 0;
+    static NULGTVERTEX *NuDebrisVertexData = 0;
     PC_BUFFER_RESOURCE *NuDebrisVertexBuffers[4] = {0};
     static u32 NuDebrisCurrentBufferIndex;
-    i32 NuDebrisUseSystemMemory = 0;
+    static i32 NuDebrisUseSystemMemory = 0;
 
     /* PC implementation of the NuInitDebrisRenderer family. */
     void debris_InitializeD3D(void) {
@@ -6475,7 +6475,7 @@ extern "C" {
     VARIPTR SceneUploadBufferCursorPC = {0};
     VARIPTR SceneUploadBufferEndPC = {0};
     i32 SceneUploadBufferSizePC = 41943040;
-    SCENE_VIDEO_RESOURCE_HEADER SceneVideoResourcesPC = {0};
+    static SCENE_VIDEO_RESOURCE_HEADER SceneVideoResourcesPC = {0};
 
     i32 NuGScnUploadGfxDataFromFilePS(VARIPTR *cursor, VARIPTR end, NUFILE file) {
         i32 section_size;

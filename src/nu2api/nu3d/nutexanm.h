@@ -11,7 +11,6 @@ struct numtl_s;
 extern "C" {
 #endif
 
-    extern void *GHGTextureProgramsPC;
     void NuTexAnimAddList(void *list);
     extern const char NuTextureAnimationSlotsWarning[31];
 

@@ -458,7 +458,6 @@ struct POST_SHADER_PROGRAM;
 extern "C" GRAPHICS_RENDER_TEXTURE *PCGraphicsPostEffectWorkTexture;
 extern "C" GRAPHICS_RENDER_TEXTURE *PCGraphicsPostEffectBackBufferTexture;
 extern "C" u8 NuPostFilterMemory[0x800];
-extern "C" VirtualStackAllocator NuPostFilterAllocator;
 extern "C" NuCopyFilter *NuPostCopyFilter;
 extern "C" u32 NuPostShaderEngineFlags;
 extern "C" f32 NuMotionFilterCentre;
@@ -8193,7 +8192,7 @@ static PC_TEXTURE_ANIM_LIST *ntal_free = 0;
 static u32 nta_sig_off = 0;
 NURAND texanim_rand = {0};
 static u32 nta_sig_on = 0;
-void *GHGTextureProgramsPC = 0;
+static void *GHGTextureProgramsPC = 0;
 PC_TEXTURE_ANIM_LIST *ntal_first = 0;
 static u32 nta_sig_old = 0;
 static i32 xdeflabtabcnt = 0;
@@ -17190,7 +17189,7 @@ i32 PCFrustumClipSet::TestCenterExtentBoxes(const NUVEC *center, const NUVEC *ex
     return TestBoxes(&minimum, &maximum);
 }
 
-VirtualStackAllocator NuPostFilterAllocator(NuPostFilterMemory, sizeof(NuPostFilterMemory));
+static VirtualStackAllocator NuPostFilterAllocator(NuPostFilterMemory, sizeof(NuPostFilterMemory));
 NuCopyFilter *NuPostCopyFilter = NULL;
 
 /* Tears every post filter down, frees the shared targets and rewinds the filter arena. */
