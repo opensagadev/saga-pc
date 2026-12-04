@@ -64,6 +64,7 @@ extern "C" {
     extern i32 part_debris_count;
     extern i32 DisableDebugMsg;
     extern char err_msg_filter[32];
+    extern u32 dat_00921220;
     extern char *nufile;
     extern i32 nuline;
     extern void (*nuerror_handler)(char *arg0);

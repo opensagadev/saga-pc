@@ -200,6 +200,18 @@ extern "C" {
         return NuDebugMsgFunctionTTY;
     }
 
+    void NuErrorCheck(i32 code) {
+        u32 flags = dat_00921220;
+        if (flags != 0) {
+            if (flags & 2) {
+                bgProcDataOversize(code);
+            }
+            if (flags & 1) {
+                bgProcDataOversize(code);
+            }
+        }
+    }
+
     void NuErrorSetFilter(char *filter) {
         if (filter == NULL) {
             NuStrCpy(err_msg_filter, "");
