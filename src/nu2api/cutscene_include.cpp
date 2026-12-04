@@ -45,8 +45,6 @@
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec4.h"
 
-/* Retail unit 0x4fff00-0x508f2e: definitions in retail address order. */
-
 typedef struct CUT_LOOKAT_LOCATOR_INFO { // size 0x60
     u8 unknown_00[0x5b];                 // 0x00
     u8 character_id;                     // 0x5b
@@ -1700,13 +1698,16 @@ extern "C" {
                     }
                     if (relocation_delta != 0) {
                         if (character->animation != NULL) {
-                            character->animation = (NUANIMDATA2_SKELETAL *)NuAnimData2FixPtrs(character->animation, relocation_delta, mode, 0);
+                            character->animation =
+                                (NUANIMDATA2_SKELETAL *)NuAnimData2FixPtrs(character->animation, relocation_delta, mode, 0);
                         }
                         if (character->face_animation != NULL) {
-                            character->face_animation = (ANI3_HEADER *)NuAnimData2FixPtrs(character->face_animation, relocation_delta, mode, 0);
+                            character->face_animation =
+                                (ANI3_HEADER *)NuAnimData2FixPtrs(character->face_animation, relocation_delta, mode, 0);
                         }
                         if (character->extra_animation != NULL) {
-                            character->extra_animation = (NUANIMDATA2 *)NuAnimData2FixPtrs(character->extra_animation, relocation_delta, mode, 0);
+                            character->extra_animation =
+                                (NUANIMDATA2 *)NuAnimData2FixPtrs(character->extra_animation, relocation_delta, mode, 0);
                         }
                     }
                 }
@@ -4640,9 +4641,10 @@ extern "C" {
                                 }
                                 CutSceneStreamDiagnostic(instance->scene->filename);
                                 if (CutSceneSingleStreamBuffer < 2) {
-                                    copyAnims(instance->scene, (CUT_SCENE_LOAD *)((instance->flags_88 & NUGCUTSCENE_INST_STREAM_BUFFER_1) != 0
-                                                                   ? instance->stream_buffer_1
-                                                                   : instance->stream_buffer_0));
+                                    copyAnims(instance->scene,
+                                              (CUT_SCENE_LOAD *)((instance->flags_88 & NUGCUTSCENE_INST_STREAM_BUFFER_1) != 0
+                                                                     ? instance->stream_buffer_1
+                                                                     : instance->stream_buffer_0));
                                 } else {
                                     CutSceneSwapStreamAsset(instance);
                                 }
