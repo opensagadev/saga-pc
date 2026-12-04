@@ -369,8 +369,7 @@ extern "C" {
         }
     }
 
-    void GizBuildItPushAwayFromStart(GAMEOBJECT *player, void *context) {
-        GIZBUILDIT *buildit = (GIZBUILDIT *)context;
+    void GizBuildItPushAwayFromStart(GAMEOBJECT *player, GIZBUILDIT *buildit) {
         GIZBUILDITANIMDATA_s *data;
         GAMEANIMOBJ *object;
         NUVEC maximum = v000;
@@ -433,7 +432,8 @@ extern "C" {
                     minimum.z = dz;
                 }
             }
-            radius = NuFsqrt(maximum.z * maximum.z + maximum.x * maximum.x);
+            radius = maximum.z * maximum.z + maximum.x * maximum.x;
+            radius = NuFsqrt(radius);
         }
         maximum.x += centre.x;
         maximum.z += centre.z;

@@ -6174,7 +6174,7 @@ address,symbol,size,ctype
 0x58ed90,_GizMoveAttractoBuildItPiece,474,
 0x58ef70,_GizDrawBuildItPiece,629,"void __cdecl(GAMEOBJECT *,i32)"
 0x58f1f0,_GizGetBuildItPlayerPos,502,"void __cdecl(GAMEOBJECT *,NUVEC *,NUVEC *)"
-0x58f3f0,_GizBuildItPushAwayFromStart,1774,"void __cdecl(GAMEOBJECT *,void *)"
+0x58f3f0,_GizBuildItPushAwayFromStart,1774,"void __cdecl(GAMEOBJECT *,GIZBUILDIT *)"
 0x58fae0,_GizBuildItPushAwayFromEnd,918,
 0x58fe80,_GizBuildItMul,142,f32 __cdecl(GAMEOBJECT *)
 0x58ff10,_ReleaseBuildIt,91,"void __cdecl(GAMEOBJECT*,i32)"
