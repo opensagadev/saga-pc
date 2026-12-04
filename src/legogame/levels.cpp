@@ -529,6 +529,12 @@ extern "C" {
     i32 LevPathCnxDir = 0;
     i32 FreePlayBonusCount = 0;
     u16 TargetDeg_Near = 0;
+    // ClearLevData clears 48 bytes from LevInstAnim: MiscTime, TargetDeg_Mid and TargetDeg_Far with it, and
+    // here the first LevArea slot, which it clears next anyway (the original's last 6 bytes are padding).
+    NUINSTANIM *LevInstAnim[8] = {0};
+    f32 MiscTime = 0.0f;
+    u16 TargetDeg_Mid = 0;
+    u16 TargetDeg_Far = 0;
     AIAREA *LevArea[4] = {0};
     GIZMO *LevGizmo[12] = {0};
 }
@@ -831,7 +837,9 @@ extern "C" {
         memset(&LevSfxFlag, 0, sizeof(LevSfxFlag));
         memset(LevHSpecial, 0, sizeof(LevHSpecial));
         memset(dynamic_antinodes, 0, sizeof(dynamic_antinodes));
-        memset(&LevInstAnimReset, 0, sizeof(LevInstAnimReset));
+        // 48 bytes from the 8-entry array: the clear runs on over MiscTime, TargetDeg_Mid and TargetDeg_Far.
+        // NOLINTNEXTLINE(clang-diagnostic-fortify-source): the original game clears past the array.
+        memset(LevInstAnim, 0, 0x30);
         memset(LevArea, 0, sizeof(LevArea));
         memset(LevPathNodes, 0, sizeof(LevPathNodes));
         memset(LevPathCnx, 0, sizeof(LevPathCnx));

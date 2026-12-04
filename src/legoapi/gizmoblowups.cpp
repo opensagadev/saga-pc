@@ -75,8 +75,6 @@ i32 MAXBLOWUPRANDSPANG = 60;
 char TurretOutputBuffer[32] = {0};
 char *GizmoRegistryGizTurretsNamePtr = "GizTurret";
 
-LEVEL_INST_ANIM_RESET LevInstAnimReset = {0};
-
 void SetLevelExBlowupFlags(u32 flags) {
     EXBLOWUPFLAGS = flags;
 }

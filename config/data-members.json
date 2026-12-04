@@ -3,48 +3,6 @@
   "scope": "Verified named physical working views; unknown parent owning extents; complete previous known field comparisons retained.",
   "members": [
     {
-      "id": "LevInstAnimReset.fields.miscellaneous_time",
-      "kind": "data_member",
-      "owner_symbol": "_LevInstAnimReset",
-      "owner_unit": "src/legoapi/gizmoblowups.cpp",
-      "owner_type": "LEVEL_INST_ANIM_RESET",
-      "member_path": "fields.miscellaneous_time",
-      "original_address": "0x0087a850",
-      "original_size": null,
-      "ctype": "f32",
-      "historical_symbol": "_MiscTime",
-      "qualification": "Full typed4-byte initializer comparison only; inherited original extent unknown, no new coverage credit",
-      "owner_identifier": "LevInstAnimReset"
-    },
-    {
-      "id": "LevInstAnimReset.fields.target_deg_mid",
-      "kind": "data_member",
-      "owner_symbol": "_LevInstAnimReset",
-      "owner_unit": "src/legoapi/gizmoblowups.cpp",
-      "owner_type": "LEVEL_INST_ANIM_RESET",
-      "member_path": "fields.target_deg_mid",
-      "original_address": "0x0087a854",
-      "original_size": 2,
-      "ctype": "u16",
-      "historical_symbol": "_TargetDeg_Mid",
-      "qualification": "Known complete2-byte original field; exact historical comparison preserved through actual parent storage",
-      "owner_identifier": "LevInstAnimReset"
-    },
-    {
-      "id": "LevInstAnimReset.fields.target_deg_far",
-      "kind": "data_member",
-      "owner_symbol": "_LevInstAnimReset",
-      "owner_unit": "src/legoapi/gizmoblowups.cpp",
-      "owner_type": "LEVEL_INST_ANIM_RESET",
-      "member_path": "fields.target_deg_far",
-      "original_address": "0x0087a858",
-      "original_size": 2,
-      "ctype": "u16",
-      "historical_symbol": "_TargetDeg_Far",
-      "qualification": "Known complete2-byte original field; exact historical comparison preserved through actual parent storage",
-      "owner_identifier": "LevInstAnimReset"
-    },
-    {
       "id": "nu_keyboard_owner.key_count",
       "kind": "data_member",
       "owner_symbol": "_nu_keyboard_owner",

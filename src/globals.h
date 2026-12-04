@@ -141,9 +141,6 @@ extern "C" {
     extern u8 CutSceneCameraCTRL;
     extern i32 NOAICREATURES;
     extern i32 LEGOHINT_FREEPLAYTOGGLE;
-// Retain the PC global spellings for these named physical members.
-// NOLINTNEXTLINE(readability-identifier-naming)
-#define LevInstAnim LevInstAnimReset.reset_words
     extern u8 LevLock[5];
     extern i32 SuperStoryEpisode;
     extern i32 LevDeaths;
