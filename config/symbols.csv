@@ -11508,7 +11508,7 @@ address,symbol,size,ctype
 0x685340,_DebrisPopulateInstance,558,"void __cdecl(i32, f32)"
 0x685570,_DebrisShift,502,void __cdecl(NUMTX *)
 0x685770,_DebrisDraw,1232,"void __cdecl(i32,i32)"
-0x685c40,_DebrisProcessTriggers,613,void __cdecl (void)
+0x685c40,_DebrisProcessTriggers,612,void __cdecl (void)
 0x685eb0,_DebrisProcessAllocation,55,void __cdecl (void)
 0x685ef0,_DebrisProcessGeneration,2144,void __cdecl (void)
 0x686750,_DebrisPreCheckCollisions,317,"i32 __cdecl(NUVEC *,f32)"
