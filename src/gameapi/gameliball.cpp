@@ -16827,11 +16827,10 @@ extern "C" {
                 break;
         }
 
-        TERRAIN_AXIS_FREEDOM_SHAPE *shape = TerrShape;
         NUVEC axis;
-        axis.x = NuTrigTable[static_cast<i32>(shape->angle + 16384.0) >> 1 & 0x7fff];
+        axis.x = NuTrigTable[static_cast<i32>(TerrShape->angle + 16384.0) >> 1 & 0x7fff];
         axis.y = 0.0f;
-        axis.z = -NuTrigTable[static_cast<i32>(shape->angle) >> 1 & 0x7fff];
+        axis.z = -NuTrigTable[static_cast<i32>(TerrShape->angle) >> 1 & 0x7fff];
 
         TerI->start_position.x = TerI->position.x;
         TerI->start_position.y = TerI->position.y;
@@ -16849,7 +16848,7 @@ extern "C" {
         } else {
             f32 axis_impact = TerI->impact_normal.x * axis.x + TerI->impact_normal.z * axis.z;
             if (axis_impact == 0.0f) {
-                axis_impact = (shape->offset.x * axis.x + shape->offset.z * axis.z) / shape->radius;
+                axis_impact = (TerrShape->offset.x * axis.x + TerrShape->offset.z * axis.z) / TerrShape->radius;
                 if (axis_impact == 0.0f) {
                     return 1;
                 }
@@ -16859,9 +16858,8 @@ extern "C" {
             } else {
                 axis_impact = NuFsqrt(axis_impact);
             }
-            shape = TerrShape;
-            TerI->movement.x = axis_impact * axis.x * shape->radius + shape->offset.x;
-            TerI->movement.z = axis_impact * axis.z * shape->radius + shape->offset.z;
+            TerI->movement.x = axis_impact * axis.x * TerrShape->radius + TerrShape->offset.x;
+            TerI->movement.z = axis_impact * axis.z * TerrShape->radius + TerrShape->offset.z;
         }
 
         u8 side_step_hit_flags[2];
@@ -25077,30 +25075,28 @@ extern "C" {
             debkeydata[*handle].cutoff_distance =
                 (debris_cutoff_camera_vec == NULL ? 0.0f : NuVecDist(position, (NUVEC *)debris_cutoff_camera_vec, NULL));
             if (debkeydata[*handle].process_collision_sound != 0) {
-                DEBRIS_INFO **effects = debtab;
                 volume = 0.0f;
-                if (effects[effect]->sound_range_override == 0.0f) {
-                    if (effects[effect]->sound_range == 0.0f) {
-                        range = effects[effect]->clip_extent;
+                if (debtab[effect]->sound_range_override == 0.0f) {
+                    if (debtab[effect]->sound_range == 0.0f) {
+                        range = debtab[effect]->clip_extent;
                     } else {
-                        range = effects[effect]->sound_range;
+                        range = debtab[effect]->sound_range;
                     }
                 } else {
-                    range = effects[effect]->sound_range_override;
+                    range = debtab[effect]->sound_range_override;
                 }
                 if (debkeydata[*handle].cutoff_distance < range) {
                     for (sound = 0; sound < 4; ++sound) {
-                        if (effects[effect]->sound_data[sound * 3] != -1) {
-                            SetSfxBit_On(effects[effect]->sound_data[sound * 3]);
+                        if (debtab[effect]->sound_data[sound * 3] != -1) {
+                            SetSfxBit_On(debtab[effect]->sound_data[sound * 3]);
                         }
                     }
                     volume = (range - debkeydata[*handle].cutoff_distance) / range;
                 }
                 if (debkeydata[*handle].cutoff_distance < range) {
                     for (sound = 0; sound < 4; ++sound) {
-                        if (effects[effect]->sound_data[sound * 3] != -1 && effects[effect]->sound_data[sound * 3 + 1] == 1) {
-                            PlaySfxByIdEx(effects[effect]->sound_data[sound * 3], position, volume, 1.0f);
-                            effects = debtab;
+                        if (debtab[effect]->sound_data[sound * 3] != -1 && debtab[effect]->sound_data[sound * 3 + 1] == 1) {
+                            PlaySfxByIdEx(debtab[effect]->sound_data[sound * 3], position, volume, 1.0f);
                         }
                     }
                 }

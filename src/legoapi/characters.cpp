@@ -267,16 +267,14 @@ extern "C" {
 
     void IconScenes_Dump(void) {
         i32 i;
-        NUGSCN **scenes = IconScene;
-        if (scenes == NULL) {
+        if (IconScene == NULL) {
             return;
         }
         for (i = 0; i < CHARCOUNT; ++i) {
-            NUGSCN *scene = scenes[i];
+            NUGSCN *scene = IconScene[i];
             if (scene != NULL) {
                 NuGScnRemove(scene);
-                scenes = IconScene;
-                scenes[i] = NULL;
+                IconScene[i] = NULL;
             }
         }
     }

@@ -1732,32 +1732,30 @@ extern "C" {
 }
 
 extern "C" void CutScene_DrawSubtitles(void) {
-    CUTINFO *cut = CutStopInfo;
-    if (cut == NULL) {
+    if (CutStopInfo == NULL) {
         return;
     }
-    CUT_LOAD_SUBTITLE *subtitle = cut->subtitle_data;
+    CUT_LOAD_SUBTITLE *subtitle = CutStopInfo->subtitle_data;
     if (subtitle == NULL) {
         return;
     }
-    for (i32 i = 0; i < cut->subtitle_count; ++i, ++subtitle) {
-        if (cut->current_frame >= subtitle->start_frame && cut->current_frame <= subtitle->end_frame) {
+    for (i32 i = 0; i < CutStopInfo->subtitle_count; ++i, ++subtitle) {
+        if (CutStopInfo->current_frame >= subtitle->start_frame && CutStopInfo->current_frame <= subtitle->end_frame) {
             f32 alpha = 1.0f;
             if (subtitle->fade_time > 0.0f) {
                 f32 fade = subtitle->start_frame + subtitle->fade_time;
-                if (cut->current_frame < fade) {
-                    alpha = (cut->current_frame - subtitle->start_frame) / (fade - subtitle->start_frame);
+                if (CutStopInfo->current_frame < fade) {
+                    alpha = (CutStopInfo->current_frame - subtitle->start_frame) / (fade - subtitle->start_frame);
                 } else {
                     fade = subtitle->end_frame - subtitle->fade_time;
-                    if (cut->current_frame > fade) {
-                        alpha = 1.0f - (cut->current_frame - fade) / (subtitle->end_frame - fade);
+                    if (CutStopInfo->current_frame > fade) {
+                        alpha = 1.0f - (CutStopInfo->current_frame - fade) / (subtitle->end_frame - fade);
                     }
                 }
             }
             SmartTextEx(TTab[subtitle->text_id], subtitle->x, subtitle->y, 1.0f, subtitle->x_scale, subtitle->y_scale, 1.0f,
                         subtitle->alignment, subtitle->red, subtitle->green, subtitle->blue, subtitle->max_width, 1, NULL, 0,
                         (i32)((f32)subtitle->alpha * alpha));
-            cut = CutStopInfo;
         }
     }
 }

@@ -266,14 +266,10 @@ void SoundVoiceManagerPC::Init(i32 unused, u8 option5_value, u8 option6_value) {
     }
     primary_buffer->QueryInterface(PCSoundListenerIID, (void **)&PCSoundCommitTarget);
     if (PCSoundCommitTarget != NULL) {
-        PC_SOUND_COMMIT *listener = PCSoundCommitTarget;
-        listener->SetPosition(0, 0, 0, 1);
-        listener = PCSoundCommitTarget;
-        listener->SetOrientation(0, 0, 1, 0, 1, 0, 1);
-        listener = PCSoundCommitTarget;
-        listener->SetRolloffFactor(0, 1);
-        listener = PCSoundCommitTarget;
-        listener->CommitDeferredSettings();
+        PCSoundCommitTarget->SetPosition(0, 0, 0, 1);
+        PCSoundCommitTarget->SetOrientation(0, 0, 1, 0, 1, 0, 1);
+        PCSoundCommitTarget->SetRolloffFactor(0, 1);
+        PCSoundCommitTarget->CommitDeferredSettings();
     }
     memset(voices, 0, sizeof(voices));
     NuSound3StereoStreams[0] = new SoundQueue(SoundVoiceManager.factory, 6);
