@@ -1096,38 +1096,35 @@ extern "C" {
             makefreeplaymodellist = 0;
         } else if (area != -1 && area == last_area) {
             story = list = NULL;
-            CharacterDataLoad = 2;
-            goto done;
         } else {
             AreaSelectModelListsPrivate(area, &list, &story);
-            if (list == NULL) {
-                CharacterDataLoad = 2;
-                goto done;
+        }
+        if (list == NULL) {
+            CharacterDataLoad = 2;
+        } else {
+            CurrentCList = list;
+            IconScenes_Load(list, 1, &characterbuffer_ptr, &characterbuffer_end);
+            Customiser_SetAnimsToLoad(CharacterCustomiser, HUB_ADATA != NULL && area == HUB_ADATA->index);
+            if (LOSTTEMPLE_ADATA != NULL && area == LOSTTEMPLE_ADATA->index) {
+                Particles_LoadAreaPage("levels\\losttemple\\losttemple.ptl");
+            } else if (area != -1 && (ADataList[area].flags & (AREAFLAG_ENDING_AREA | AREAFLAG_TEST_AREA | AREAFLAG_HUB_AREA)) == 0 &&
+                       ((ADataList[area].episode_index >= 0 && ADataList[area].episode_index <= 2) ||
+                        (ANEWHOPE_ADATA != NULL && area == ANEWHOPE_ADATA->index) ||
+                        (PODSPRINT_ADATA != NULL && area == PODSPRINT_ADATA->index) ||
+                        (BONUS_GUNSHIP_ADATA != NULL && area == BONUS_GUNSHIP_ADATA->index))) {
+                Particles_LoadAreaPage("stuff\\char_lsw1.ptl");
             }
+            nopakfile = CHARPAK == 0;
+            APIResetCharacterRemap();
+            CharacterDataLoad = 1;
+            GameLoadCharacterModels(list, 0, &characterbuffer_ptr, &characterbuffer_end, 1, area);
+            CharacterDataLoad = 2;
+            CharScenes_AreaLoad(list, &characterbuffer_ptr, characterbuffer_end);
+            if (HUB_ADATA == NULL || area != HUB_ADATA->index) {
+                Customiser_LoadAccessories(CharacterCustomiser, list);
+            }
+            Customiser_ResetModelTextureIDs(CharacterCustomiser);
         }
-        CurrentCList = list;
-        IconScenes_Load(list, 1, &characterbuffer_ptr, &characterbuffer_end);
-        Customiser_SetAnimsToLoad(CharacterCustomiser, HUB_ADATA != NULL && area == HUB_ADATA->index);
-        if (LOSTTEMPLE_ADATA != NULL && area == LOSTTEMPLE_ADATA->index) {
-            Particles_LoadAreaPage("levels\\losttemple\\losttemple.ptl");
-        } else if (area != -1 && (ADataList[area].flags & (AREAFLAG_ENDING_AREA | AREAFLAG_TEST_AREA | AREAFLAG_HUB_AREA)) == 0 &&
-                   ((ADataList[area].episode_index >= 0 && ADataList[area].episode_index <= 2) ||
-                    (ANEWHOPE_ADATA != NULL && area == ANEWHOPE_ADATA->index) ||
-                    (PODSPRINT_ADATA != NULL && area == PODSPRINT_ADATA->index) ||
-                    (BONUS_GUNSHIP_ADATA != NULL && area == BONUS_GUNSHIP_ADATA->index))) {
-            Particles_LoadAreaPage("stuff\\char_lsw1.ptl");
-        }
-        nopakfile = CHARPAK == 0;
-        APIResetCharacterRemap();
-        CharacterDataLoad = 1;
-        GameLoadCharacterModels(list, 0, &characterbuffer_ptr, &characterbuffer_end, 1, area);
-        CharacterDataLoad = 2;
-        CharScenes_AreaLoad(list, &characterbuffer_ptr, characterbuffer_end);
-        if (HUB_ADATA == NULL || area != HUB_ADATA->index) {
-            Customiser_LoadAccessories(CharacterCustomiser, list);
-        }
-        Customiser_ResetModelTextureIDs(CharacterCustomiser);
-    done:
         if (story != NULL) {
             CurrentStoryCList = story;
         }

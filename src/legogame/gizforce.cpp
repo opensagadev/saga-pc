@@ -1659,10 +1659,14 @@ i32 GizForce_FindBestForceTarget(void *system_ptr, GAMEOBJECT *object) {
     i32 super_force;
     i32 count = 0;
     i32 i;
+    i32 visible;
     NUVEC delta;
     NUVEC direction;
     NUVEC facing;
-    if (system == NULL || object == NULL) {
+    if (system == NULL) {
+        return 0;
+    }
+    if (object == NULL) {
         return 0;
     }
     super_force = SuperWeirdo(object) || ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) && Cheat_IsOn(25));
@@ -1749,44 +1753,41 @@ i32 GizForce_FindBestForceTarget(void *system_ptr, GAMEOBJECT *object) {
         }
         if (oldest != NULL) {
             los->queried_at[oldest->index] = LevelTimer.update_count;
+            visible = 1;
             if (oldest->force->config_flags & GIZFORCE_CONFIG_LINE_OF_SIGHT) {
                 object->player.gizforce_los_info->clear_bits[oldest->index >> 5] &= ~(1u << (oldest->index & 31));
                 if (oldest->animation != NULL) {
                     NUVEC *draw_position = NuSpecialGetDrawPos(&oldest->animation->special);
                     NuVecSub(&direction, draw_position, &object->collision_position);
                     if (NewRayCastScaleYMask(&object->collision_position, &direction, 0.0f, 1.0f, 0, 0) != 0) {
-                        if (TerrainPlatId() == -1) {
-                            goto choose;
-                        }
-                        if (oldest->animation->force_data->platform_id != TerrainPlatId()) {
-                            goto choose;
+                        if (TerrainPlatId() == -1 || oldest->animation->force_data->platform_id != TerrainPlatId()) {
+                            visible = 0;
                         }
                     }
                 } else {
                     GAMEANIMOBJ *animation;
                     NuVecSub(&direction, &oldest->force->position, &object->collision_position);
                     if (NewRayCastScaleYMask(&object->collision_position, &direction, 0.0f, 1.0f, 0, 0) != 0) {
-                        if (!(oldest->force->runtime_flags & GIZFORCE_ON_PLATFORM)) {
-                            goto choose;
-                        }
-                        if (TerrainPlatId() == -1) {
-                            goto choose;
-                        }
-                        for (animation = oldest->force->anim_set->objects;; animation = animation->next) {
-                            if (animation == NULL) {
-                                goto choose;
+                        if (!(oldest->force->runtime_flags & GIZFORCE_ON_PLATFORM) || TerrainPlatId() == -1) {
+                            visible = 0;
+                        } else {
+                            for (animation = oldest->force->anim_set->objects; animation != NULL; animation = animation->next) {
+                                if (animation->force_data->platform_id == TerrainPlatId()) {
+                                    break;
+                                }
                             }
-                            if (animation->force_data->platform_id == TerrainPlatId()) {
-                                break;
+                            if (animation == NULL) {
+                                visible = 0;
                             }
                         }
                     }
                 }
             }
-            object->player.gizforce_los_info->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
+            if (visible) {
+                object->player.gizforce_los_info->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
+            }
         }
     }
-choose:
     los = object->player.gizforce_los_info;
     record = PossibleForceTargets;
     for (i = 0; i < count; ++i, ++record) {

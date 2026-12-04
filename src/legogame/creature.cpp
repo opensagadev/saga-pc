@@ -2102,8 +2102,10 @@ void TerrainPlayer(GAMEOBJECT *object) {
                                     }
                                 } else {
                                     i32 saved_rescue_surface;
+                                    i32 rescue;
 
                                     saved_rescue_surface = 0;
+                                    rescue = 1;
                                     if (StartupGameFlag1 == 0 && StartupGameFlag0 == 0 && api->ground_layer == 6 &&
                                         api->floor_surface >= 0 && api->floor_surface < 32) {
                                         if ((TerSurface[api->floor_surface].flags & TERSURFACE_DEADLY) != 0) {
@@ -2112,10 +2114,10 @@ void TerrainPlayer(GAMEOBJECT *object) {
                                             if (object->vehicle_hit_timer <= 0.0f) {
                                                 ObjHitObj(NULL, object, 1, 0, 0, 1);
                                             }
-                                            goto rescue_done;
+                                            rescue = 0;
                                         }
                                     }
-                                    {
+                                    if (rescue) {
                                         ClearLastSafeTakeOver(object);
                                         Player_ClearContext(object, 1);
                                         object->player.context_animation = ACTION_FALL;
@@ -2157,7 +2159,6 @@ void TerrainPlayer(GAMEOBJECT *object) {
                                             object->player.coin_packet->scale = 1.5f;
                                         }
                                     }
-                                rescue_done:;
                                 }
                             } else if ((api->character_data->model_flags & CHARACTER_MODEL_ASTROMECH) == 0 && object->id != (u16)id_SNAKE &&
                                        api->ground_layer == 9 && api->collision_max.y < api->water_height) {
