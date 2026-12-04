@@ -3362,71 +3362,68 @@ static void PunchCode(GAMEOBJECT *object, i32 pressed, i32 held, i32 require_tar
         object->attack_override == ATTACK_OVERRIDE_NONE && object->use_action != 5) {
         return;
     }
+    i32 special_move = -1;
     if (object->player.force_target != NULL && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
         object->player.force_target->player.character_context != CHARACTER_CONTEXT_SPECIAL_MOVE_VICTIM) {
-        i32 special_move = SpecialMove_Check(object, object->player.force_target);
-        if (special_move != -1) {
-            object->player.context_variant_flags |= APIOBJECT_PUNCH_SPECIAL_MOVE;
-            object->player.special_move = special_move;
-            object->player.context_animation = SpecialMove_GetAttackerAction(object->player.special_move);
-            object->player.combo_stage = 2;
-            object->player.context_variant_flags &= ~APIOBJECT_PUNCH_BEHIND;
-            goto start_attack;
-        }
+        special_move = SpecialMove_Check(object, object->player.force_target);
     }
-    if ((object->player.force_target != NULL && ComboOpponent_Behind != 0) ||
-        (object->player.blowup_target != NULL && GizmoBlowUpOpponent_Behind != 0)) {
+    if (special_move != -1) {
+        object->player.context_variant_flags |= APIOBJECT_PUNCH_SPECIAL_MOVE;
+        object->player.special_move = special_move;
+        object->player.context_animation = SpecialMove_GetAttackerAction(object->player.special_move);
+        object->player.combo_stage = 2;
+        object->player.context_variant_flags &= ~APIOBJECT_PUNCH_BEHIND;
+    } else if ((object->player.force_target != NULL && ComboOpponent_Behind != 0) ||
+               (object->player.blowup_target != NULL && GizmoBlowUpOpponent_Behind != 0)) {
         object->player.special_move = -1;
         object->player.context_variant_flags |= APIOBJECT_PUNCH_BEHIND;
         object->player.context_animation = ACTION_PUNCH_BEHIND;
         object->player.combo_stage = 0;
-        goto start_attack;
-    }
-
-    object->player.special_move = -1;
-    if (object->attack_override == ATTACK_OVERRIDE_NONE) {
-        object->player.combo_stage = 0;
-        object->player.context_animation = ACTION_PUNCH;
-        object->player.context_variant_flags &= ~APIOBJECT_PUNCH_BEHIND;
     } else {
-        switch (object->attack_override) {
-            case ATTACK_OVERRIDE_PUNCH_1:
-                object->player.combo_stage = 2;
-                object->player.context_animation = ACTION_PUNCH;
-                object->player.context_variant_flags &= ~APIOBJECT_PUNCH_BEHIND;
-                break;
-            case ATTACK_OVERRIDE_PUNCH_2:
-                object->player.context_animation = ACTION_PUNCH2;
-                object->player.combo_stage = 2;
-                object->player.context_variant_flags &= ~APIOBJECT_PUNCH_BEHIND;
-                break;
-            case ATTACK_OVERRIDE_PUNCH_3:
-                object->player.context_animation = ACTION_PUNCH3;
-                object->player.combo_stage = 2;
-                object->player.context_variant_flags &= ~APIOBJECT_PUNCH_BEHIND;
-                break;
-            case ATTACK_OVERRIDE_PUNCH_BEHIND:
-                object->player.context_variant_flags |= APIOBJECT_PUNCH_BEHIND;
-                object->player.context_animation = ACTION_PUNCH_BEHIND;
-                object->player.combo_stage = 0;
-                goto start_attack;
-            case ATTACK_OVERRIDE_PUNCH_SPECIAL:
-                object->player.context_animation = ACTION_ATTACK;
-                break;
-            case ATTACK_OVERRIDE_BLOCK:
-                StartHold(object);
-                return;
-            case ATTACK_OVERRIDE_SHOOT:
-                return;
-            default:
-                object->player.combo_stage = 0;
-                object->player.context_animation = ACTION_PUNCH;
-                object->player.context_variant_flags &= ~APIOBJECT_PUNCH_BEHIND;
-                break;
+        object->player.special_move = -1;
+        if (object->attack_override == ATTACK_OVERRIDE_NONE) {
+            object->player.combo_stage = 0;
+            object->player.context_animation = ACTION_PUNCH;
+            object->player.context_variant_flags &= ~APIOBJECT_PUNCH_BEHIND;
+        } else {
+            switch (object->attack_override) {
+                case ATTACK_OVERRIDE_PUNCH_1:
+                    object->player.combo_stage = 2;
+                    object->player.context_animation = ACTION_PUNCH;
+                    object->player.context_variant_flags &= ~APIOBJECT_PUNCH_BEHIND;
+                    break;
+                case ATTACK_OVERRIDE_PUNCH_2:
+                    object->player.context_animation = ACTION_PUNCH2;
+                    object->player.combo_stage = 2;
+                    object->player.context_variant_flags &= ~APIOBJECT_PUNCH_BEHIND;
+                    break;
+                case ATTACK_OVERRIDE_PUNCH_3:
+                    object->player.context_animation = ACTION_PUNCH3;
+                    object->player.combo_stage = 2;
+                    object->player.context_variant_flags &= ~APIOBJECT_PUNCH_BEHIND;
+                    break;
+                case ATTACK_OVERRIDE_PUNCH_BEHIND:
+                    object->player.context_variant_flags |= APIOBJECT_PUNCH_BEHIND;
+                    object->player.context_animation = ACTION_PUNCH_BEHIND;
+                    object->player.combo_stage = 0;
+                    break;
+                case ATTACK_OVERRIDE_PUNCH_SPECIAL:
+                    object->player.context_animation = ACTION_ATTACK;
+                    break;
+                case ATTACK_OVERRIDE_BLOCK:
+                    StartHold(object);
+                    return;
+                case ATTACK_OVERRIDE_SHOOT:
+                    return;
+                default:
+                    object->player.combo_stage = 0;
+                    object->player.context_animation = ACTION_PUNCH;
+                    object->player.context_variant_flags &= ~APIOBJECT_PUNCH_BEHIND;
+                    break;
+            }
         }
     }
 
-start_attack:
     object->player.context_variant_flags &= ~APIOBJECT_PUNCH_COMBO;
     if (StartupGameFlag1 == 0 || StartupGameFlag0 != 0 ||
         (object->id == (u16)id_HANSOLOINDY && APICharacterLoaded(PunchRangeCompanionId) != NULL)) {
