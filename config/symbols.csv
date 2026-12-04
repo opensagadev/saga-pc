@@ -11793,7 +11793,7 @@ address,symbol,size,ctype
 0x697390,?IsSampleFailed@SoundVoiceManagerPC@@QAEEH@Z,35,
 0x6973c0,?ClearSamples@SoundVoiceManagerPC@@QAEXXZ,167,void __thiscall SoundVoiceManagerPC::ClearSamples(void)
 0x00697470,?AllocateVoice@SoundVoiceManagerPC@@QAEHHH@Z,264,"i32 __thiscall (SoundVoiceManagerPC *, i32, i32)"
-0x00697580,?SetVoice@SoundVoiceManagerPC@@QAEXHHMH@Z,267,"void __thiscall (SoundVoiceManagerPC *, i32, i32, f32, i32)"
+0x00697580,?SetVoice@SoundVoiceManagerPC@@QAEXH_NMH@Z,267,"void __thiscall (SoundVoiceManagerPC *, i32, bool, f32, i32)"
 0x00697690,?StopVoice@SoundVoiceManagerPC@@QAEXH@Z,98,"void __thiscall (SoundVoiceManagerPC *, i32)"
 0x697700,?StartFade@SoundVoiceManagerPC@@QAEXHHHMMH@Z,64,
 0x697740,?FindLoopVoice@SoundVoiceManagerPC@@QAE_NPAUnuvec_s@@HPAH@Z,99,"bool __thiscall(NUVEC *,i32,i32 *)"
