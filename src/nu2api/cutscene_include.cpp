@@ -1260,7 +1260,6 @@ extern "C" {
         f32 rate;
         NUMTX matrix;
         NUVEC *position;
-        i32 finite;
         if (effect == 0xffff || debtab[effect] == NULL) {
             return;
         }
@@ -1285,7 +1284,7 @@ extern "C" {
                 }
                 position = &matrix.translation;
                 if ((locator->flags & CUTLOC_FINITE_SHOT) != 0) {
-                    finite = -1;
+                    i32 finite = -1;
                     AddScaledFiniteShotDebrisEffect(&finite, effect, position, 0, 0, 1, rate);
                     DebrisEmitterOrientationMtx(finite, &matrix);
                     instance->effect.index = 1;
