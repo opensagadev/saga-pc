@@ -1847,7 +1847,7 @@ void WorldInfo_Load(WORLDINFO *world) {
     char ai_name[32];
     char title_light_path[] = "levels\\titles\\titles";
     NUGSCN *cutscene_scene;
-    i32 index;
+    u32 index;
     LOG_INFO("World load begin: world=%p area=%d level=%d config=%s", world, world->area_index, world->level_idx, world->config_file);
     Level_LoadConfigFile(world);
     if (abort_load != 0) {
@@ -2011,8 +2011,12 @@ void WorldInfo_Load(WORLDINFO *world) {
     if (abort_load != 0) {
         goto abort;
     }
-    world->ai_loaded = (world->current_level->flags & LEVEL_GAMEPLAY) == 0 ||
-                       (world->current_level->flags & (LEVEL_INTRO | LEVEL_MIDTRO | LEVEL_OUTRO)) != 0;
+    if ((world->current_level->flags & LEVEL_GAMEPLAY) != 0 &&
+        (world->current_level->flags & (LEVEL_INTRO | LEVEL_MIDTRO | LEVEL_OUTRO)) == 0) {
+        world->ai_loaded = 0;
+    } else {
+        world->ai_loaded = 1;
+    }
     if (world->ai_loaded == 0) {
         world->giz_buffer.addr = (world->giz_buffer.addr + 3) & ~3u;
         sprintf(ai_name, "ai");
