@@ -7604,6 +7604,7 @@ i32 ClassEditor::FindNearestObject(VuVec &point, ClassObject &nearest, i32 filte
     void *best_object = NULL;
     EdMember member;
     f32 distance;
+    f32 radius;
     for (i32 class_index = 0; class_index < theRegistry.class_count; class_index++) {
         EdClass *object_class = &theRegistry.classes[class_index];
         if (!(class_filter & 1 << class_index) || !(object_class->flags & EDREF_ATTR_POSITION)) {
@@ -7631,20 +7632,21 @@ i32 ClassEditor::FindNearestObject(VuVec &point, ClassObject &nearest, i32 filte
     if (best_object != NULL) {
         if (filter != 0) {
             distance = NuFsqrt(best_distance);
-            f32 radius = 1.0f;
+            radius = 1.0f;
             if ((best_class->flags & EDREF_ATTR_RADIUS) && best_class->FindMember(&member, best_object, EDREF_ATTR_RADIUS, 1) &&
                 (member.reference->attributes & EDREF_ATTR_RADIUS)) {
                 member.reference->GetMemberData(member.object, EdType_Float, &radius, 0);
             }
             if (distance > radius) {
-                goto not_found;
+                best_object = NULL;
             }
         }
+    }
+    if (best_object != NULL) {
         nearest.ed_class = best_class;
         nearest.object = best_object;
         return 1;
     }
-not_found:
     nearest.ed_class = NULL;
     nearest.object = NULL;
     return 0;
