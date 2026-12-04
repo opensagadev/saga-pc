@@ -78,7 +78,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
     f32 squared;
     f32 normalized;
     u16 angle;
-    u16 hit_flags;
+    u32 hit_flags;
     i32 i;
     i32 count;
     i32 hit_character = 0;
@@ -209,7 +209,10 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
                     source = Player[1];
                 }
             }
-            hit_flags = explosion->hit_flags | ((explosion->flags & EXPLOSION_TRANSFORM) != 0 ? 0x4200 : 0x200);
+            hit_flags = explosion->hit_flags | OBJHIT_EXPLOSION;
+            if ((explosion->flags & EXPLOSION_TRANSFORM) != 0) {
+                hit_flags |= 0x4000;
+            }
             if (ObjHitObj(source, target, damage, hit_flags, 0, 1) == 2) {
                 if (source != NULL) {
                     NewRumble(source->player.pad->bound_pad, 0.5f, 0);
@@ -217,8 +220,8 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
                 ++explosion->kill_count;
                 if ((explosion->flags & EXPLOSION_TRANSFORM) != 0 && (explosion->player_index == 0 || explosion->player_index == 1) &&
                     Arcade != 0) {
-                    if (object->player_slot <= 1) {
-                        Arcade_PlayerKilled((object->player_slot ^ 1) & 1, 0);
+                    if (object->player_slot == 0 || object->player_slot == 1) {
+                        Arcade_PlayerKilled(object->player_slot == 0, 0);
                     } else if (object->player_index == -1) {
                         Arcade_AIKilled(explosion->player_index);
                     }
@@ -247,10 +250,10 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
         return;
     }
     bolt.owner = explosion->owner;
-    points[1] = explosion->position;
-    bolt.position = explosion->position;
     bolt.active = 0;
     bolt.flags = 0x200;
+    points[1] = explosion->position;
+    bolt.position = explosion->position;
     bolt.type_id = 1;
     bolt.type = BoltType_FindByID(1, WORLD);
     if (Bolt_HitParts(&bolt, points, &minimum, &maximum, radius, 0) != NULL) {
