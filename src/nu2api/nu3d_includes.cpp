@@ -16749,6 +16749,7 @@ extern "C" {
     i32 NuTexResolveReference(NUGSCN *scene, i32 tid) {
         i32 index;
         i32 byte;
+        i32 same;
         i32 resolved = 0;
         u32 latest = 0;
         if ((tid & 0x4000) == 0) {
@@ -16756,22 +16757,20 @@ extern "C" {
         }
         for (index = 0; index != NuTextureCapacityPC; ++index) {
             NUTEXDIM *texture = NuTextureDimensions[index];
-            u8 *reference;
             if (texture == NULL || texture->ref_count < 0) {
                 continue;
             }
-            reference = scene->textures[tid & 0x3fff]->checksum;
-            byte = 0;
-            do {
-                if (*reference++ != texture->checksum[byte]) {
-                    goto next;
+            same = 1;
+            for (byte = 0; byte < 16; ++byte) {
+                if (texture->checksum[byte] != scene->textures[tid & 0x3fff]->checksum[byte]) {
+                    same = 0;
+                    break;
                 }
-            } while (++byte < 16);
-            if ((u32)NuTextureLoadOrderPC[index] > latest) {
+            }
+            if (same && (u32)NuTextureLoadOrderPC[index] > latest) {
                 resolved = index + 1;
                 latest = NuTextureLoadOrderPC[index];
             }
-        next:;
         }
         if (resolved != 0) {
             NuTexAddReference(resolved);
