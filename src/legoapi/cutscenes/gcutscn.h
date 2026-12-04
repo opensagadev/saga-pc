@@ -107,7 +107,6 @@ extern "C" {
     i32 instNuGCutSceneSwapBuffers(struct instnugcutscene_s *, i32 force);
     void instNuGCutSceneServiceLoad(void);
     extern i32 CutSceneStreamLoadGuard;
-    extern void *cutscene_load_instance;
 #ifdef __cplusplus
 }
 #endif

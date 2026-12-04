@@ -1288,7 +1288,7 @@ extern "C" {
     }
 
     static void bgLoadStreamCutScene(BGPROCINFO *) {
-        if (cutscene_load_instance != NULL) {
+        if (CutSceneLoadingInstance != NULL) {
             /* Debug trace of the frame counter; the print is compiled empty. */
             CutSceneConfigMissing(reinterpret_cast<char *>(nuvideo_global_vbcnt));
             instNuGCutSceneServiceLoad();
@@ -1297,7 +1297,7 @@ extern "C" {
 }
 
 extern "C" void CutScenes_BGLoadManager() {
-    if (cutscene_load_instance != NULL && stream_cut_issued == 0) {
+    if (CutSceneLoadingInstance != NULL && stream_cut_issued == 0) {
         stream_cut_issued = 1;
         bgPostRequest(bgLoadStreamCutScene, bgAckStreamCutScene, NULL, 0);
     }

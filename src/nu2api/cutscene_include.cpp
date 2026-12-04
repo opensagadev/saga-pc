@@ -193,7 +193,6 @@ extern "C" {
     i32 (*TriggerLocatorVfxFn)(i32, NUMTX *) = 0;
     void (*UpdateLocatorVfxFn)(i32, NUMTX *) = 0;
     i32 (*LookupLocatorVfxFn)(char *) = 0;
-    void *cutscene_load_instance = 0;
 
     /* The unit's report functions. Their prints are compiled out of the shipped build; what is left stores through a pointer to
      * its own local, which emits nothing but keeps every call, and callers keep eax/ecx/edx across it. */

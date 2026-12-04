@@ -41983,7 +41983,6 @@ address,symbol,size,ctype
 0x921390,_CutSceneQuitPrompt,4,i32
 0x921394,_CutSceneHasQuit,4,i32
 0x921398,_CutSceneLoadingInstance,4,INSTNUGCUTSCENE *
-0x921398,_cutscene_load_instance,4,void *
 0x92139c,_CutSceneLockPlayer,4,i32
 0x9213a0,_CutSceneTerminateStream,4,i32
 0x9213a4,_NuCutSceneGetHGObj,4,"NUHGOBJ_EVAL *(__cdecl *)(INSTNUGCUTSCENE *,i32)"
