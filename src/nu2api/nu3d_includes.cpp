@@ -11828,7 +11828,7 @@ extern "C" {
         scene->portal_depth = depth;
     }
 }
-NUPORTAL_FRUSTUM **NuPortalFrusta = 0;
+static NUPORTAL_FRUSTUM **NuPortalFrusta = 0;
 extern "C" {
 
     static NUPORTAL_FRUSTUM *allocateFrustrum(i32 plane_count) {

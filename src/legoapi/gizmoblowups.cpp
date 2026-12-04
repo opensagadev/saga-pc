@@ -387,7 +387,13 @@ GIZMOBLOWUPTYPE *GizmoBlowupTypeAdd(WORLDINFO *world, nuhspecial_s *special, i32
         type->animated_special = *special;
         NuStrCpy(type->name, NuSpecialGetName(&type->animated_special));
     }
-    for (i = 0; i < 7; ++i) {
+    for (i = 0; i < 2; ++i) {
+        type->particle_types[i] = -1;
+    }
+    for (i = 4; i < 7; ++i) {
+        type->particle_types[i] = -1;
+    }
+    for (i = 2; i < 4; ++i) {
         type->particle_types[i] = -1;
     }
     type->effect_flags = 100;

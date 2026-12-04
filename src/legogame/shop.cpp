@@ -1979,9 +1979,7 @@ extern "C" void DrawSubItemMenu2D(void) {
         buyable = items[ids[3]].unlocked == 1 ? 0 : (u32)items[ids[3]].price > 0;
     } else if (items[ids[3]].type == SHOP_SHELF_EXTRAS) {
         id = items[ids[3]].item_id;
-        // MATCH-EXCEPTION: the original selects the 16-bit text id before sign-extending it once, which the
-        // casts reproduce; the plain ternary widens each arm separately.
-        NuStrCpy(subtitle, TTab[(i16)(ExtrasCheats[id].text_id != NULL ? (u16)*ExtrasCheats[id].text_id : tUNKNOWN)]);
+        NuStrCpy(subtitle, TTab[ExtrasCheats[id].text_id != NULL ? *ExtrasCheats[id].text_id : tUNKNOWN]);
         name = subtitle;
         if (items[ids[3]].unlocked == 1) {
             show_name = 1;

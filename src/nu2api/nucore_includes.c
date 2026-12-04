@@ -6649,7 +6649,7 @@ i32 GetLineW(u16 *line, NUFILE file) {
                         break;
                     }
 
-                    for (;;) {
+                    do {
                         character = NuFileReadWChar(file);
                         switch (character) {
                             case '\r':
@@ -6662,7 +6662,9 @@ i32 GetLineW(u16 *line, NUFILE file) {
                             default:
                                 break;
                         }
-                    }
+                    } while (1);
+
+                    return length;
                 }
                 /* fall through */
             default:
