@@ -18,7 +18,7 @@
   "thiscall": 0,
   "stdcall-definition": 6,
   "unused-edx": 0,
-  "goto": 319,
+  "goto": 271,
   "if0": 0,
   "match-exception": 68,
   "nolint": 69,
