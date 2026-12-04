@@ -885,6 +885,7 @@ extern "C" {
         }
         values = NuAnimCurveExtractAllNodeCurves_3((ANI3_HEADER *)locator->animation, 0, frame, filter);
         if (((ANI3_HEADER *)locator->animation)->curve_count == 4) {
+            // NOLINTNEXTLINE(bugprone-incorrect-roundings): rounds half away from zero.
             return values[3] < 0.0f ? (i32)((f64)values[3] - 0.5) : (i32)((f64)values[3] + 0.5);
         }
         result = (i32)(values[7] < 0.0f ? (f64)values[7] - 0.5 : (f64)values[7] + 0.5);
@@ -3933,6 +3934,7 @@ extern "C" {
                 state->blend = 0.0f;
             }
         }
+        // NOLINTNEXTLINE(bugprone-incorrect-roundings): rounds the blend to the nearest frame.
         selected_frame = (i32)((f64)state->blend + 0.5);
         if (selected_frame < minimum_frame) {
             selected_frame = minimum_frame;
