@@ -6070,8 +6070,8 @@ extern "C" {
         i32 i;
         FrameShaderMaterialAnimationTime += frame_time;
         if (FrameShaderMaterialFirstCall != 0) {
-            for (i = 0; i < nudlist_field_9d8; ++i) {
-                NUDISPLAY_LIST *scene = PCDisplayScenes[i];
+            for (i = 0; i < PCDisplaySceneList.count; ++i) {
+                NUDISPLAY_LIST *scene = PCDisplaySceneList.scenes[i];
                 if (scene->gscene->shader_texture_animation_enabled != 0) {
                     i32 j;
                     for (j = 0; j < (i32)scene->material_count; ++j) {
@@ -7152,7 +7152,7 @@ extern "C" {
 
     void NuDisplayListInit(VARIPTR *cursor, i32 arg2) {
         NuRndrStateInit();
-        nudlist_field_9d8 = 0;
+        PCDisplaySceneList.count = 0;
         nudlist_field_e80 = 0;
         sort_list = NULL;
         PCMaterialAnimSets = NULL;

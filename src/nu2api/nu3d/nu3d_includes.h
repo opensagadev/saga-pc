@@ -296,7 +296,6 @@ extern "C" {
     extern struct PC_MATERIAL_ANIM_SET *PCMaterialAnimSets;
     extern i32 nudlist_field_fc4;
     extern u32 nudlist_field_9d0;
-    extern i32 nudlist_field_9d8;
     extern u32 nudlist_field_fe4;
     extern u32 nudlist_field_1598;
     extern i32 sceneParametersCount;
@@ -1056,7 +1055,13 @@ extern "C" {
     } PC_MATERIAL_ANIM_SET;
 
     extern NUMTL **PCDisplayMaterialDeleteQueue;
-    extern NUDISPLAY_LIST *PCDisplayScenes[256];
+
+    struct PC_DISPLAY_SCENE_LIST {   // size 0x404
+        i32 count;                   // 0x000
+        NUDISPLAY_LIST *scenes[256]; // 0x004
+    };
+
+    extern struct PC_DISPLAY_SCENE_LIST PCDisplaySceneList;
     extern NUDISPLAY_LIST PCDynamicDisplayScene;
 
     void DrawAlphaImage(i32 rows, i32 cols, NUMTL *material, i32 use_pixel_offsets, NU_POST_BLOOM_PARAMETERS *parameters);
