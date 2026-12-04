@@ -1545,10 +1545,9 @@ void DrawObjectOnCharacter(WORLDINFO *world, GAMEOBJECT *object, i32 object_id, 
         axis = object->reflection_enabled;
     } else {
         id = dco_id;
-        if (id == -1 || dco_gcdata == NULL || dco_cmodel == NULL) {
+        if (id == -1 || dco_gcdata == NULL || (model = dco_cmodel) == NULL) {
             return;
         }
-        model = dco_cmodel;
         hat = dco_wearinghat;
         plane = dco_reflectcoord;
         axis = dco_reflectaxis;
