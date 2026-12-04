@@ -9187,10 +9187,9 @@ extern "C" void NuDisplayListShadowMaterial(void *data) {
             NuShaderManagerBindShader(shader);
             PCDeviceSetVertexDeclaration(material->vertex_declaration);
         }
-        u32 flags = material->attribs.word;
-        u32 z_mode = flags & 0xc000;
-        if (z_mode == 0x4000) {
-            material->attribs.word = (flags & 0xffff7fff) | z_mode;
+        /* A bitfield store of the value just tested: VC8 keeps the test and the store. */
+        if (material->attribs.z_mode == NUMTL_ZMODE_READ_ONLY) {
+            material->attribs.z_mode = NUMTL_ZMODE_READ_ONLY;
         }
         NuMtlSetRenderStatesPS(material);
         PCDeviceSetRenderState(D3DRS_ALPHABLENDENABLE, 0);
