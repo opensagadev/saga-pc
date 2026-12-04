@@ -108,7 +108,7 @@ extern "C" {
     void (*CutScene_OverrideConfigFileNameFn)(char *, i32, i32) = 0;
     CUT_LOAD_LIST_ENTRY *CutList = 0;
     i32 CUTCOUNT = 0;
-    static i32 stream_cut_issued = 0;
+    static volatile i32 stream_cut_issued = 0;
     CUT_PLAYER_ACTIVE *CutScenePlayer = NULL;
     i32 (*CutScenePlayer_AcceptFn)(struct cut_player_clip_config_s *) = NULL;
 }
