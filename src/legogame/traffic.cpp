@@ -22,6 +22,9 @@
 /* Vehicle models a traffic system and one animation can name (TRAFFICANIMSYS_s.vehicles, TRAFFICANIM_s.vehicle_indices). */
 enum traffic_limits { TRAFFIC_MAX_VEHICLES = 16 };
 
+/* Room mask of a vehicle in every room: a room byte of 0xff in TRAFFICANIM_s.rooms. */
+static const u32 TRAFFIC_ALL_ROOMS = 0xffffffffU;
+
 extern "C" void TrafficNuError(void) {
 }
 
@@ -308,23 +311,24 @@ extern "C" void TrafficAnimSys_Draw(TRAFFICANIMSYS_s *system) {
 
         instance = (TRAFFICANIMINSTANCE_s *)(NuLinkedListGetHead(&system->active_instances));
         while (instance != NULL) {
-            TRAFFICANIM_s *animation = instance->animation;
-            i32 frame_index = (i32)((instance->frame - 1.0f) / animation->room_frame_interval);
+            i32 frame_index = (i32)((instance->frame - 1.0f) / instance->animation->room_frame_interval);
             if (frame_index < 256) {
                 u32 animation_rooms;
-                u8 room = animation->rooms[frame_index];
+                u8 room = instance->animation->rooms[frame_index];
                 if (room == 0xff) {
-                    animation_rooms = 0xffffffff;
+                    animation_rooms = TRAFFIC_ALL_ROOMS;
                 } else {
                     animation_rooms = 1U << room;
                 }
-                room = animation->rooms[frame_index + 1];
-                if (room != 0xff) {
+                room = instance->animation->rooms[frame_index + 1];
+                if (room == 0xff) {
+                    animation_rooms = TRAFFIC_ALL_ROOMS;
+                } else {
                     animation_rooms |= 1U << room;
                 }
 
-                if (animation_rooms == 0xffffffff || (visible_rooms & animation_rooms) != 0) {
-                    EvalAnim(&animation->special, instance->frame, &matrix, 1);
+                if (animation_rooms == TRAFFIC_ALL_ROOMS || (visible_rooms & animation_rooms) != 0) {
+                    EvalAnim(&instance->animation->special, instance->frame, &matrix, 1);
                     matrix.m31 += instance->animation->y_offset;
                     NuSpecialDrawAt(&system->vehicles[instance->vehicle_index], &matrix);
                 }
