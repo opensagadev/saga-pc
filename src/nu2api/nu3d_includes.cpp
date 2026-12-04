@@ -20848,15 +20848,12 @@ extern "C" {
     static NUMTL *NuTimeBar_FrameOutMtl = 0;
 
     void NuTimeBarInitEx(VARIPTR *buffer, VARIPTR unused_buffer) {
-        NUMTL *material;
         memset(NuTimeBar_SetList, 0, sizeof(NuTimeBar_SetList));
         CreateTimeBar(buffer, unused_buffer, NULL, 7);
         CreateTimeBar(buffer, unused_buffer, NULL, 16);
-        material = NuMtlCreate(1);
-        material->attribs.alpha_mode = NUMTL_ALPHA_ADDITIVE;
-        NuTimeBar_FrameOutMtl = material;
-        NuMtlUpdatePS(material);
-        material->version += 1;
+        NuTimeBar_FrameOutMtl = NuMtlCreate(1);
+        NuTimeBar_FrameOutMtl->attribs.alpha_mode = NUMTL_ALPHA_ADDITIVE;
+        NuMtlUpdate(NuTimeBar_FrameOutMtl);
         NuTimeBar_Initialised = 1;
     }
 
