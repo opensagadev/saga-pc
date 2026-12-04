@@ -6939,8 +6939,8 @@ extern "C" {
                 (NUVEC **)NuAlloc(copy->native_resource->target_count * 4, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 302);
 
             offset = 0;
-            for (i = 0; i < copy->native_resource->target_count; ++i) {
-                copy->native_resource->targets[i] = &copy->native_resource->positions[offset];
+            for (i32 target = 0; target < copy->native_resource->target_count; ++target) {
+                copy->native_resource->targets[target] = &copy->native_resource->positions[offset];
                 offset += copy->vertex_count;
             }
         }
