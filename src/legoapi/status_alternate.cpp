@@ -972,7 +972,7 @@ extern "C" {
                         i32 rate = 40;
                         u32 threshold = 100;
                         i32 amount;
-                        while (remaining >= threshold) {
+                        while (packet->coins_remaining[player] >= threshold) {
                             threshold *= 10;
                             rate *= 10;
                         }
@@ -998,10 +998,11 @@ extern "C" {
                     stage->step_duration = 1.0f;
                     if (packet->coins_collected[0] + packet->coins_collected[1] == 0) {
                         GameAudio_PlaySfx(0x32, NULL, 0, 0);
+                        NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
                     } else {
                         PlaySfx("Shop_BuyCheat", NULL);
+                        NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
                     }
-                    NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
                 }
                 break;
             }
