@@ -16568,11 +16568,11 @@ extern "C" {
         desc->vertex_format |= 0x101;
     }
 
-    static i32 NuTextureCapacityPC = 0;
+    i32 NuTextureCapacityPC = 0;
     static i32 *NuTextureLoadOrderPC = 0;
     static i32 NuTextureLoadCountPC = 0;
+    static NUTEXDIM **NuTextureDimensions = 0;
 }
-NUTEXDIM **NuTextureDimensions = 0;
 extern "C" {
 
     void NuTexInitEx(VARIPTR *buffer, i32 count) {
@@ -16580,12 +16580,12 @@ extern "C" {
         i32 *order;
         NuTextureCapacityPC = count;
         list = (NUTEXDIM **)((buffer->addr + 3) & ~3u);
-        buffer->addr = ((buffer->addr + 3) & ~3u) + count * sizeof(*list);
         NuTextureDimensions = list;
+        buffer->addr = ((buffer->addr + 3) & ~3u) + count * sizeof(*list);
         memset(list, 0, count * sizeof(*list));
         order = (i32 *)((buffer->addr + 3) & ~3u);
-        buffer->addr = ((buffer->addr + 3) & ~3u) + count * sizeof(*order);
         NuTextureLoadOrderPC = order;
+        buffer->addr = ((buffer->addr + 3) & ~3u) + count * sizeof(*order);
         memset(order, 0, count * sizeof(*order));
         NuTextureLoadCountPC = 0;
         NuTexInitExPS(buffer);
