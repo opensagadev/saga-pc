@@ -8463,27 +8463,38 @@ static i32 TextureAnimationConditionPrivate(i32 condition, i32 texture, i32 valu
 
 static i32 TextureAnimationReadComparisonPrivate(NUFPAR *parser) {
     char *word;
+    i32 result;
     NuFParGetWord(parser);
     word = parser->word_buffer_ptr;
     switch (word[0]) {
         case '<':
             switch (word[1]) {
                 case '=':
-                    return TEXANIM_CMP_LE;
+                    result = TEXANIM_CMP_LE;
+                    break;
                 case '>':
-                    return TEXANIM_CMP_NE;
+                    result = TEXANIM_CMP_NE;
+                    break;
+                default:
+                    result = TEXANIM_CMP_LT;
+                    break;
             }
-            return TEXANIM_CMP_LT;
+            break;
         case '>':
-            return word[1] == '=' ? TEXANIM_CMP_GE : TEXANIM_CMP_GT;
+            result = word[1] == '=' ? TEXANIM_CMP_GE : TEXANIM_CMP_GT;
+            break;
         case '!':
-            return TEXANIM_CMP_NE;
+            result = TEXANIM_CMP_NE;
+            break;
         case '=':
-            return TEXANIM_CMP_EQ;
+            result = TEXANIM_CMP_EQ;
+            break;
         default:
             AnimationDiagnosticNoOp(word, parser->line_number);
-            return TEXANIM_CMP_EQ;
+            result = TEXANIM_CMP_EQ;
+            break;
     }
+    return result;
 }
 
 static char TextureAnimationLabelsPrivate[64][21] = {0};
