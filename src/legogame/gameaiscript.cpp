@@ -10737,7 +10737,6 @@ extern "C" i32 Action_AddScriptProcessor(AISYS *system, AISCRIPTPROCESS *process
     char *value;
     char *separator;
     AISCRIPTPROCESS *created;
-    WORLDINFO *world;
     if (first_time != 0 && 0 < count) {
         for (index = 0; index < count; ++index) {
             if ((value = NuStrIStr(params[index], "script=")) != NULL) {
@@ -10781,8 +10780,7 @@ extern "C" i32 Action_AddScriptProcessor(AISYS *system, AISCRIPTPROCESS *process
             if (name != NULL) {
                 NuStrCpy(WORLD->script_processors[WORLD->script_processor_count].name, name);
             }
-            world = WORLD;
-            LevelScriptReStoreProgress(WORLD, &world->script_processors[world->script_processor_count]);
+            LevelScriptReStoreProgress(WORLD, &WORLD->script_processors[WORLD->script_processor_count]);
             if (override_count != 0 && created->script != NULL) {
                 for (index = 0; index < override_count; ++index) {
                     for (slot = 0; slot < 4; ++slot) {
