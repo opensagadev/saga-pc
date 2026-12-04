@@ -7210,7 +7210,7 @@ address,symbol,size,ctype
 0x5c1680,?OccluderVertexSet@@YAXPAUNUVEC4@@MMMM@Z,28,"void private (NUVEC4 *vertex EAX, f32 x, f32 y, f32 z, f32 w)"
 0x5c16a0,?Nu3dIncludesVuVecSetOrigin@@YAXAAUVuVec@@@Z,16,
 0x5c16b0,?Nu3dIncludesVuVecAdd@@YA?AUVuVec@@ABU1@0@Z,29,
-0x5c16d0,?Nu3dIncludesVuVecSub@@YA?AUVuVec@@ABU1@0@Z,29,
+0x5c16d0,?Nu3dIncludesVecSub@@YAXAAUnuvec_s@@ABU1@1@Z,29,
 0x5c16f0,?Nu3dIncludesVuVecScale@@YA?AUVuVec@@ABU1@M@Z,29,
 0x5c1710,?Nu3dIncludesVecNeg@@YAXPAUnuvec_s@@PBU1@@Z,23,"void __cdecl(NUVEC *,const NUVEC *)"
 0x5c1730,?Nu3dIncludesVuVecNormalise@@YAXAAUVuVec@@0@Z,18,

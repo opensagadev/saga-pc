@@ -487,19 +487,23 @@ void AiRndrLine3dDbg(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, u32 colour)
         __declspec(align(16)) NUVEC delta;
         f32 start_distance;
         f32 end_distance;
+        NUVEC start;
+        NUVEC end;
         if (aieditor && (aieditor->flags & 2)) {
             position = aieditor->camera_position;
         } else {
             position = *(NUVEC *)&global_camera.mtx.m30;
         }
-        delta.x = position.x - x0;
-        delta.y = position.y - y0;
-        delta.z = position.z - z0;
-        start_distance = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
-        delta.x = position.x - x1;
-        delta.y = position.y - y1;
-        delta.z = position.z - z1;
-        end_distance = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
+        start.x = x0;
+        start.y = y0;
+        start.z = z0;
+        end.x = x1;
+        end.y = y1;
+        end.z = z1;
+        AiVecSub(&delta, &position, &start);
+        start_distance = AiVecMagSqr(&delta);
+        AiVecSub(&delta, &position, &end);
+        end_distance = AiVecMagSqr(&delta);
         if (start_distance < AiRndrCullDistance * AiRndrCullDistance || end_distance < AiRndrCullDistance * AiRndrCullDistance) {
             NuRndrLine3dDbg(x0, y0, z0, x1, y1, z1, colour);
         }

@@ -947,6 +947,12 @@ static void Nu3dIncludesVuVecCopy(VuVec &destination, const VuVec &source) {
     destination.w = source.w;
 }
 
+static void Nu3dIncludesVecSub(NUVEC &difference, const NUVEC &a, const NUVEC &b) {
+    difference.x = a.x - b.x;
+    difference.y = a.y - b.y;
+    difference.z = a.z - b.z;
+}
+
 static inline void OccluderVertexSet(NUVEC4 *vertex, f32 x, f32 y, f32 z, f32 w) {
     vertex->x = x;
     vertex->y = y;
@@ -1039,6 +1045,10 @@ extern "C" {
 
 static f32 Nu3dIncludesVuVecDot(const VuVec &a, const VuVec &b) {
     return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+static f32 Nu3dIncludesVuVecLengthSq(const VuVec &v) {
+    return v.x * v.x + v.y * v.y + v.z * v.z;
 }
 
 extern "C" {
@@ -3834,15 +3844,17 @@ extern "C" void PostShadowComputeCapsule(const NUVEC4 *direction, const NUVEC4 *
 /* point arrives in ECX and end in EDX; start and the radii are on the stack. Only two of EAX, ECX and EDX carry
  * arguments of a static function, taken from the last parameter backwards (docs/compiler/registers.md). */
 static i32 ShadowSegmentClip(const NUVEC *start, const NUVEC *end, const NUVEC *point, f32 radius0, f32 radius1) {
-    __declspec(align(16)) NUVEC segment = {end->x - start->x, end->y - start->y, end->z - start->z};
-    f32 length = (segment.x * segment.x + segment.y * segment.y) + segment.z * segment.z;
-    NUVEC delta = {point->x - start->x, point->y - start->y, point->z - start->z};
-    f32 dot = (segment.x * delta.x + segment.y * delta.y) + segment.z * delta.z;
+    __declspec(align(16)) VuVec segment;
+    VuVec delta;
+    Nu3dIncludesVecSub(segment.xyz, *end, *start);
+    f32 length = Nu3dIncludesVuVecLengthSq(segment);
+    Nu3dIncludesVecSub(delta.xyz, *point, *start);
+    f32 dot = Nu3dIncludesVuVecDot(segment, delta);
     f32 inverse = 1.0f / length;
     f32 projection = inverse * dot;
     projection *= projection > 0.0f;
     projection = (projection > 1.0f) + projection * (projection <= 1.0f);
-    f32 distance = (delta.x * delta.x + delta.y * delta.y) + delta.z * delta.z;
+    f32 distance = Nu3dIncludesVuVecLengthSq(delta);
     distance = distance + length * projection * projection - dot * 2.0f * projection;
     f64 sum = (f64)radius0 + radius1;
     if (distance > (f32)(sum * sum)) {
