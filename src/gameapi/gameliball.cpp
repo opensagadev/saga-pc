@@ -12784,10 +12784,8 @@ extern "C" {
     }
 
     void DerotateMovementVector() {
-        const f64 yaw = NuAtan2DA(TerI->movement.x, TerI->movement.z);
-        TerI->movement_yaw = static_cast<f32>(yaw);
-        const i32 pitch = NuAtan2DA(-TerI->movement.y, NuFsqrt(TerI->movement.x * TerI->movement.x + TerI->movement.z * TerI->movement.z));
-        TerI->movement_pitch = static_cast<f32>(pitch);
+        TerI->movement_yaw = NuAtan2DA(TerI->movement.x, TerI->movement.z);
+        TerI->movement_pitch = NuAtan2DA(-TerI->movement.y, NuFsqrt(TerI->movement.x * TerI->movement.x + TerI->movement.z * TerI->movement.z));
         TerI->movement_length =
             NuFsqrt(TerI->movement.x * TerI->movement.x + TerI->movement.y * TerI->movement.y + TerI->movement.z * TerI->movement.z);
     }
