@@ -519,10 +519,10 @@ extern "C" {
         saved_locators = saved->locator_system;
         locators = scene->locator_system;
         if (locators != NULL) {
-            for (i = 0; i < locators->count; ++i) {
-                void *animation = locators->locators[i].animation;
-                locators->locators[i] = saved_locators->locators[i];
-                locators->locators[i].animation = (NUANIMDATA2_SKELETAL *)animation;
+            for (i32 locator = 0; locator < locators->count; ++locator) {
+                void *animation = locators->locators[locator].animation;
+                locators->locators[locator] = saved_locators->locators[locator];
+                locators->locators[locator].animation = (NUANIMDATA2_SKELETAL *)animation;
             }
             locators->types = saved_locators->types;
         }
