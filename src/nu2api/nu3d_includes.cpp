@@ -2750,6 +2750,7 @@ bool OccluderSet::IsOccludedOBB(NUVEC const *minimum, NUVEC const *maximum, NUMT
         NUVEC4 normal;
         normal.z = 0.0f;
         normal.w = 0.0f;
+        bool separated = false;
         for (i32 edge = 0; edge != 4; ++edge) {
             i32 start = edge;
             i32 end = (edge + 1) % 4;
@@ -2769,12 +2770,17 @@ bool OccluderSet::IsOccludedOBB(NUVEC const *minimum, NUVEC const *maximum, NUMT
                 delta.y = corners[corner].y - first.y;
                 delta.z = 0.0f;
                 if ((delta.y * normal.y + normal.x * delta.x + delta.z * normal.z) < 0.01f) {
-                    goto next_occluder;
+                    separated = true;
+                    break;
                 }
             }
+            if (separated) {
+                break;
+            }
         }
-        return true;
-    next_occluder:;
+        if (!separated) {
+            return true;
+        }
     }
     return false;
 }
