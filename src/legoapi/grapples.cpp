@@ -554,18 +554,18 @@ extern "C" i32 Grapple_GetOutput(GIZMO *gizmo, i32 output, i32 mode) {
         return 0;
     }
     switch (output) {
+        default:
+            return 1;
         case GRAPPLE_OUTPUT_OCCUPIED:
             if (Grapple_Occupied(grapple, NULL, NULL)) {
                 return 1;
             }
             break;
         case GRAPPLE_OUTPUT_OCCUPIED_BY_2:
-            if (!Grapple_Occupied(grapple, NULL, NULL)) {
-                return 0;
+            if (Grapple_Occupied(grapple, NULL, NULL)) {
+                return 1;
             }
-            // fallthrough
-        default:
-            return 1;
+            break;
     }
     return 0;
 }
