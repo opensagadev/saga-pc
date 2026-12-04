@@ -8817,15 +8817,16 @@ extern "C" {
                     PCDeviceUnlockVertexBuffer(packet->dynamic_buffer);
                     PCDeviceSetStreamSource(0, packet->dynamic_buffer, 0, packet->vertex_stride);
                     PCDeviceSetIndices(packet->index_buffer);
-                    SAGA_SKIN_CALL(skin_trace_capture_geometry, (unsigned)packet, (unsigned)NuDisplayHandlerMaterial, PCShaderSlots,
-                                   (unsigned)packet->dynamic_buffer, (unsigned)packet->index_buffer, 0, packet->start_index);
+                    SAGA_SKIN_CALL(skin_trace_capture_geometry, (unsigned)packet, (unsigned)NuDisplayHandlerMaterial,
+                                   NuShaderManagerGetInstance(), (unsigned)packet->dynamic_buffer, (unsigned)packet->index_buffer, 0,
+                                   packet->start_index);
                     PCDeviceDrawIndexedPrimitive(5, 0, 0, packet->vertex_count, packet->start_index, primitive_count);
                 } else {
                     PCDeviceSetStreamSource(0, packet->vertex_buffer, 0, packet->vertex_stride);
                     PCDeviceSetIndices(packet->index_buffer);
-                    SAGA_SKIN_CALL(skin_trace_capture_geometry, (unsigned)packet, (unsigned)NuDisplayHandlerMaterial, PCShaderSlots,
-                                   (unsigned)packet->vertex_buffer, (unsigned)packet->index_buffer, packet->base_vertex,
-                                   packet->start_index);
+                    SAGA_SKIN_CALL(skin_trace_capture_geometry, (unsigned)packet, (unsigned)NuDisplayHandlerMaterial,
+                                   NuShaderManagerGetInstance(), (unsigned)packet->vertex_buffer, (unsigned)packet->index_buffer,
+                                   packet->base_vertex, packet->start_index);
                     PCDeviceDrawIndexedPrimitive(5, packet->base_vertex, 0, packet->vertex_count, packet->start_index, primitive_count);
                 }
                 break;

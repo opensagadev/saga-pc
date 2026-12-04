@@ -26,7 +26,7 @@ template <> void ShaderManagerTemplate<NuShaderObject>::AdaptDescriptor(const NU
 extern "C" f32 PCShaderShininessFactorStorage;
 
 extern "C" {
-    ShaderManagerHLSL *PCShaderSlots = 0;
+    static ShaderManagerHLSL *PCShaderSlots = 0;
 }
 
 extern "C" void NuShaderManagerInit(VARIPTR *arena, VARIPTR arena_end) {

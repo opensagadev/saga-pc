@@ -5,10 +5,9 @@
 #include "nu2api/nu3d/nushaderobject.h"
 
 #ifdef __cplusplus
-class ShaderManagerHLSL;
 extern "C" {
-    extern ShaderManagerHLSL *PCShaderSlots;
 #endif
+    void *NuShaderManagerGetInstance(void);
     NuShaderObject *PCShaderRecordFromHandle(u32);
     NuShaderObject *PCShaderCurrentObject(void);
     extern f32 PCShaderShininessFactorStorage;
