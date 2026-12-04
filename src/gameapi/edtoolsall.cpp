@@ -1267,15 +1267,13 @@ extern "C" {
 
     void eduiItemTextPickSetFmt(edui_textpicker_s *item, char *format) {
         if (item->format) {
-            if (NuStrLen(item->format) >= NuStrLen(format)) {
-                goto copy;
+            if (NuStrLen(item->format) < NuStrLen(format)) {
+                NuFree(item->format, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0x630);
+                item->format = (char *)NuAlloc(NuStrLen(format) + 1, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0x631);
             }
-            NuFree(item->format, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0x630);
-            item->format = (char *)NuAlloc(NuStrLen(format) + 1, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0x631);
         } else {
             item->format = (char *)NuAlloc(NuStrLen(format) + 1, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0x635);
         }
-    copy:
         NuStrCpy(item->format, format);
     }
 
@@ -1499,15 +1497,13 @@ extern "C" {
 
     void eduiItemFilePickSetFmt(edui_file_pick_s *item, char *format) {
         if (item->format) {
-            if (NuStrLen(item->format) >= NuStrLen(format)) {
-                goto copy;
+            if (NuStrLen(item->format) < NuStrLen(format)) {
+                NuFree(item->format, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0x881);
+                item->format = (char *)NuAlloc(NuStrLen(format) + 1, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0x882);
             }
-            NuFree(item->format, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0x881);
-            item->format = (char *)NuAlloc(NuStrLen(format) + 1, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0x882);
         } else {
             item->format = (char *)NuAlloc(NuStrLen(format) + 1, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0x886);
         }
-    copy:
         NuStrCpy(item->format, format);
     }
 }
@@ -2432,15 +2428,13 @@ extern "C" {
 
     void eduiItemSliderSetFmt(edui_slider_s *item, char *format) {
         if (item->format) {
-            if (NuStrLen(item->format) >= NuStrLen(format)) {
-                goto copy;
+            if (NuStrLen(item->format) < NuStrLen(format)) {
+                NuFree(item->format, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0xfa6);
+                item->format = (char *)NuAlloc(NuStrLen(format) + 1, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0xfa7);
             }
-            NuFree(item->format, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0xfa6);
-            item->format = (char *)NuAlloc(NuStrLen(format) + 1, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0xfa7);
         } else {
             item->format = (char *)NuAlloc(NuStrLen(format) + 1, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0xfab);
         }
-    copy:
         NuStrCpy(item->format, format);
     }
 
