@@ -878,11 +878,11 @@ extern "C" CUTSYS *CutScenes_Load(char *config, NUGSCN *gscn1, NUGSCN *gscn2, i3
     }
 
     initial = buf->void_ptr;
-    sys = (CUTSYS *)((reinterpret_cast<u32>(initial) + 3) & ~3U);
+    sys = (CUTSYS *)((buf->addr + 3) & ~3U);
     buf->addr = (reinterpret_cast<u32>(sys) + 15) & ~3U;
     sys->character_bits = buf->u32_ptr;
-    CS_worldinfo = world;
     CS_area = param2;
+    CS_worldinfo = world;
     CS_cutsys = sys;
     buf->addr = (buf->addr + ((CHARCOUNT + 31) / 32) * 4 + 3) & ~3U;
 
