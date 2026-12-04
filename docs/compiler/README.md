@@ -39,6 +39,11 @@ differently, usually a little *before* the first differing instruction.
      interference ([Variables: priority, then a fixed register order](registers.md#variables-priority-then-a-fixed-register-order)); scratch against callee-saved is a value live across a call on one
      side only, or all three scratch registers busy on one side; same registers with base and
      index exchanged is [Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1).
+   - `stack` or `registers` with every instruction equal except stack offsets, two exchanged loads or
+     one exchanged base and index: read the offsets first. The same two offsets exchanged in an `fld`
+     pair is operand order, not a slot ([x87 code](x87.md)); `[a+b]` against `[b+a]` is
+     [Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1); stores at entry in another order with equal
+     slots is assignment order. Only what is left is a slot question.
    - `stack`: [Stack slots and frame size](stack-frames.md). `registers+stack`: often one local too many or too few ([Two kinds of values](registers.md#two-kinds-of-values) and [Stack slots and frame size](stack-frames.md)).
    - `operands`: branch targets and encodings, mostly block layout ([Returns, guards and loops](control-flow.md)) or an immediate
      replaced by a register ([Constants in registers (U8)](registers.md#constants-in-registers-u8)).
