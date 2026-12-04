@@ -492,8 +492,9 @@ void SoundVoiceManagerPC::SetVoice(i32 voice_id, bool spatial, f32 volume, i32 p
         PCSoundFailure(result);
     }
 
-    voices[voice_id].parameter = parameter;
-    sample_frequency = samples[voices[voice_id].sample_id].frequency;
+    SoundVoiceSlotPC *slot = &voices[voice_id];
+    slot->parameter = parameter;
+    sample_frequency = samples[slot->sample_id].frequency;
     frequency = PCSoundVoiceFrequency(abs(parameter), sample_frequency);
     voices[voice_id].voice->SetFrequency((DWORD)frequency);
 
@@ -639,8 +640,9 @@ void SoundVoiceManagerPC::SetFrequencyParameter(i32 voice_id, i32 parameter) {
         return;
     }
 
-    voices[voice_id].parameter = parameter;
-    sample_frequency = samples[voices[voice_id].sample_id].frequency;
+    SoundVoiceSlotPC *slot = &voices[voice_id];
+    slot->parameter = parameter;
+    sample_frequency = samples[slot->sample_id].frequency;
     frequency = PCSoundVoiceFrequency(abs(parameter), sample_frequency);
     voices[voice_id].voice->SetFrequency((DWORD)frequency);
 }
