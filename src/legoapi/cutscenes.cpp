@@ -1035,14 +1035,11 @@ extern "C" {
     }
 
     static void CutSceneUpdateTextureAnimationsPrivate(CUTINFO *cut) {
-        u32 bits = texanimbits;
         for (i32 i = 0; i < 4; ++i) {
             i32 index = cut->texture_animations[i].index;
             if (index != -1) {
-                u32 bit = 1U << index;
-                if ((bits & bit) == 0 && cut->instance->current_frame >= cut->texture_animations[i].frame) {
-                    bits |= bit;
-                    texanimbits = bits;
+                if ((texanimbits & (1U << index)) == 0 && cut->instance->current_frame >= cut->texture_animations[i].frame) {
+                    texanimbits |= (1U << index);
                 }
             }
         }
