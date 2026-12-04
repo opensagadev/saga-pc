@@ -16139,14 +16139,13 @@ extern "C" {
         i32 transformed_count = 0;
         TerrainQuery_s *old_query = TerI;
         i32 platform_index = CurrentTerrain->groups[old_query->terrain_group_index].scene_index;
-        TERRAIN_PLATFORM *platform = &CurrentTerrain->platforms[platform_index];
-        if (platform->scene_object == NULL) {
+        if (CurrentTerrain->platforms[platform_index].scene_object == NULL) {
             return 1;
         }
         if (CurrentTerrain->platforms[platform_index].previous_matrix.m30 == CurrentTerrain->platforms[platform_index].scene_object->m30 &&
             CurrentTerrain->platforms[platform_index].previous_matrix.m31 == CurrentTerrain->platforms[platform_index].scene_object->m31 &&
             CurrentTerrain->platforms[platform_index].previous_matrix.m32 == CurrentTerrain->platforms[platform_index].scene_object->m32) {
-            if (!(platform->flags & TERRAIN_PLATFORM_FLAG_ROTATING)) {
+            if (!(CurrentTerrain->platforms[platform_index].flags & TERRAIN_PLATFORM_FLAG_ROTATING)) {
                 return 1;
             }
             if (CurrentTerrain->platforms[platform_index].previous_matrix.m00 ==
