@@ -1222,18 +1222,18 @@ void MovePlayer(GAMEOBJECT *object) {
                     axis.z = PlayersFabs(x) > PlayersFabs(z) ? PlayersFabs(x) : PlayersFabs(z);
                     NuVecRotateY(&input, &axis, angle);
                     magnitude = NuFsqrt(input.x * input.x + input.z * input.z);
+                    index = -1;
                     if (object == Player[0]) {
                         index = 0;
                     } else if (object == Player[1]) {
                         index = 1;
-                    } else {
-                        goto skip_pad_history;
                     }
-                    PlayerPadPreviousSpeed[index] = PlayerPadCurrentSpeed[index];
-                    PlayerPadPreviousAngle[index] = PlayerPadCurrentAngle[index];
-                    PlayerPadCurrentSpeed[index] = pad->input_magnitude;
-                    PlayerPadCurrentAngle[index] = pad->input_angle;
-                skip_pad_history:
+                    if (index != -1) {
+                        PlayerPadPreviousSpeed[index] = PlayerPadCurrentSpeed[index];
+                        PlayerPadPreviousAngle[index] = PlayerPadCurrentAngle[index];
+                        PlayerPadCurrentSpeed[index] = pad->input_magnitude;
+                        PlayerPadCurrentAngle[index] = pad->input_angle;
+                    }
                     if ((f64)0.2f > magnitude) {
                         pad->input_magnitude = 0.0f;
                     } else {

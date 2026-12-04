@@ -489,11 +489,13 @@ void Attracto_MoveCode(WORLDINFO *world, GAMEOBJECT *object) {
             return;
         }
         if ((object->player.pad->buttons_held & GAMEPAD_SPECIAL) != 0) {
+            i32 finished;
             object->player.context_timer = (f64)object->player.context_timer + (f64)FRAMETIME;
             object->player.context_duration = (f64)object->player.context_duration - (f64)FRAMETIME;
             if (!(object->player.context_duration <= 0.0f)) {
                 return;
             }
+            finished = 1;
             if (object->attract_count > 0) {
                 ATTRACTO *attracto = (ATTRACTO *)object->player.grapple;
                 if (attracto->collected_count < attracto->capacity) {
@@ -504,12 +506,13 @@ void Attracto_MoveCode(WORLDINFO *world, GAMEOBJECT *object) {
                     if (attracto->collected_count == attracto->capacity) {
                         attracto->filled = 1;
                     } else if (object->attract_count != 0) {
-                        goto check_context;
+                        finished = 0;
                     }
                 }
             }
-            object->player.character_context = CHARACTER_CONTEXT_NONE;
-        check_context:
+            if (finished) {
+                object->player.character_context = CHARACTER_CONTEXT_NONE;
+            }
             if (object->player.character_context == CHARACTER_CONTEXT_NONE) {
                 AttractoStartSuction(object);
             }

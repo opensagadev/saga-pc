@@ -4724,13 +4724,11 @@ extern "C" {
                         }
                     }
                     length = NuQFntPrintLenU(system_qfont, text) * 0.0625;
-                    if (!(length > available)) {
-                        goto path_done;
-                    }
                 }
-                NuQFntSetPointSize(system_qfont, available / length, 1.0f);
+                if (length > available) {
+                    NuQFntSetPointSize(system_qfont, available / length, 1.0f);
+                }
             }
-        path_done:;
         }
         NuQFntSet(system_qfont);
         NuQFntMove(system_qfont, text_x, path_y, 0.0f);

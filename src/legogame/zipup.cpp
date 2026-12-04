@@ -425,11 +425,12 @@ void ZipUp_MoveCode(GAMEOBJECT *object, i32 special_pressed) {
                             if (fraction > 1.0f) {
                                 fraction = 1.0f;
                             }
-                            goto have_fraction;
+                        } else {
+                            fraction = object->player.context_timer / object->player.context_duration;
                         }
+                    } else {
+                        fraction = object->player.context_timer / object->player.context_duration;
                     }
-                    fraction = object->player.context_timer / object->player.context_duration;
-                have_fraction:
                     NuVecSub(&delta, &object->player.zipup.start, &object->player.zipup.entry);
                     NuVecScale(&delta, &delta, fraction);
                     NuVecAdd(&object->position, &object->player.zipup.entry, &delta);

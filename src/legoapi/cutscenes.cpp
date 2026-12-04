@@ -2147,9 +2147,8 @@ extern "C" {
         if (world->cutscene_sys == NULL) {
             return;
         }
-        // MATCH-EXCEPTION: the search runs on stop_index itself and jumps past the not-found reset; the original
-        // keeps the loop counter as the stop index and skips the DebrisSetRenderGroup(1) test on the found path.
         i32 stop_index;
+        i32 found = 0;
         for (stop_index = 0; stop_index < world->cutscene_sys->count; ++stop_index) {
             CUTINFO *cut = world->cutscene_sys->records[stop_index];
             INSTNUGCUTSCENE *instance = cut->instance;
@@ -2157,16 +2156,18 @@ extern "C" {
                 if ((cut->flags & 1) != 0) {
                     SetStopCutFlags(cut);
                     CutFrame = static_cast<i32>(static_cast<u32>(CutFrame) + 1U);
-                    goto stopped;
+                    found = 1;
+                    break;
                 }
                 if ((cut->flags & CUTINFO_CAM_ONLY) != 0) {
                     CUTCAMONLY = 1;
                 }
             }
         }
-        stop_index = -1;
-        DebrisSetRenderGroup(1);
-    stopped:
+        if (!found) {
+            stop_index = -1;
+            DebrisSetRenderGroup(1);
+        }
         ACTIVECUTCOUNT = 0;
         for (i32 i = 0; i < world->cutscene_sys->count; ++i) {
             CUTINFO *cut = world->cutscene_sys->records[i];
