@@ -174,9 +174,9 @@ struct PC_GEOMETRY_PUBLISH_FORMAT {             // size 0x14
 struct PC_GEOMETRY_PUBLISH_RECORD {          // size 0x28
     PC_GEOMETRY_PUBLISH_FORMAT *format;      // 0x00
     i32 element_count;                       // 0x04
-    u32 sort_item_count;                     // 0x08
+    i32 matrix_count;                        // 0x08
     PC_GEOMETRY_SORT_ITEM *sort_items;       // 0x0c
-    u32 strip_count;                         // 0x10
+    NUMTX *matrices;                         // 0x10
     PC_BUFFER_RESOURCE *vertex_buffer;       // 0x14
     PC_BUFFER_RESOURCE *strip_vertex_buffer; // 0x18
     PC_BUFFER_RESOURCE *strip_index_buffer;  // 0x1c
@@ -2876,6 +2876,7 @@ extern "C" {
     i32 dat_00806b8c = 1;
     i32 dat_00806b90 = 1;
     i32 NuDebugGeometrySortOutput = 1;
+    i32 dat_00806b98 = 1;
     i32 NuDebugDisabled = 0;
 
     void NuDebugToggle(void) {
@@ -2933,8 +2934,8 @@ extern "C" i32 PcRegisterDynamicGeometry(PC_GEOMETRY_PUBLISH_FORMAT *format) {
     record->format = format;
     record->element_count = count;
     record->frame_stamp = 0;
-    record->sort_item_count = 0;
-    record->strip_count = 0;
+    record->matrix_count = 0;
+    record->matrices = NULL;
     if (!PcInitializeDynamicGeometryBuffers((PC_DYNAMIC_GEOMETRY *)record, count)) {
         return 0;
     }
@@ -3071,6 +3072,15 @@ extern "C" i32 fun_005c64b0(PC_GEOMETRY_PUBLISH_FORMAT *format, NUMTX *palette, 
     }
     record->frame_stamp = nuapi.frame_count;
     return 1;
+}
+
+extern "C" PC_GEOMETRY_PUBLISH_RECORD *fun_005c6640(PC_GEOMETRY_PUBLISH_FORMAT *format) {
+    for (i32 i = 0; i < PcGeometryRegistryCount; ++i) {
+        if (format == PcGeometryRegistry[i].format) {
+            return &PcGeometryRegistry[i];
+        }
+    }
+    return NULL;
 }
 
 NUDISPLAYLIST PCDisplayList2d = {0};
@@ -17778,6 +17788,63 @@ extern "C" {
     void NuOcclusionManagerRenderZPass(void) {
         g_OcclusionManager.RenderZPass();
     }
+}
+
+extern "C" i32 fun_005e8510(PC_GEOMETRY_PUBLISH_FORMAT *format, ANI3_HEADER *anim, f32 time) {
+    NUVEC axes[3];
+    NUVEC curves[3];
+    if (format == NULL) {
+        return 0;
+    }
+    i32 count = 1;
+    if (anim != NULL) {
+        count = (i16)anim->node_count + 1;
+    }
+    PC_GEOMETRY_PUBLISH_RECORD *record = PcGeometryRegistryFind(format);
+    if (record == NULL) {
+        return 0;
+    }
+    if (count > record->matrix_count) {
+        if (record->matrices != NULL) {
+            NuFree(record->matrices, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\nuinstsurfgeom_gen.cpp", 0x109);
+        }
+        record->matrix_count = count;
+        record->matrices = (NUMTX *)NuAlloc(count * 3 * sizeof(NUMTX), "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\nuinstsurfgeom_gen.cpp", 0x10c);
+        if (record->matrices == NULL) {
+            record->matrix_count = 0;
+            return 0;
+        }
+    }
+    NuMtxSetIdentity(&record->matrices[0]);
+    NuMtxSetIdentity(&record->matrices[1]);
+    NuMtxSetIdentity(&record->matrices[2]);
+    if (dat_00806b98 != 0 && record->frame_stamp < nuapi.frame_count && anim != NULL) {
+        for (i32 i = 0; i < (i16)anim->node_count; ++i) {
+            ANI_Ani3ExtractAllNodeCurves(anim, time, (f32 *)curves, i, NULL);
+            for (i32 k = 0; k < 3; ++k) {
+                axes[2].x = curves[k].x;
+                axes[2].y = curves[k].y;
+                axes[2].z = curves[k].z;
+                axes[0].x = 1.0f;
+                axes[0].y = axes[0].z = 0.0f;
+                NuVecNorm(&axes[2], &axes[2]);
+                NuVecCross(&axes[1], &axes[2], &axes[0]);
+                NuVecNorm(&axes[1], &axes[1]);
+                NuVecCross(&axes[0], &axes[1], &axes[2]);
+                NuMtxSetIdentity(&record->matrices[(i + 1) * 3 + k]);
+                record->matrices[(i + 1) * 3 + k].m00 = axes[0].x;
+                record->matrices[(i + 1) * 3 + k].m01 = axes[0].y;
+                record->matrices[(i + 1) * 3 + k].m02 = axes[0].z;
+                record->matrices[(i + 1) * 3 + k].m10 = axes[1].x;
+                record->matrices[(i + 1) * 3 + k].m11 = axes[1].y;
+                record->matrices[(i + 1) * 3 + k].m12 = axes[1].z;
+                record->matrices[(i + 1) * 3 + k].m20 = axes[2].x;
+                record->matrices[(i + 1) * 3 + k].m21 = axes[2].y;
+                record->matrices[(i + 1) * 3 + k].m22 = axes[2].z;
+            }
+        }
+    }
+    return 1;
 }
 
 f32 PC_POST_SHADOW_VECTOR::VectorLength() const {
