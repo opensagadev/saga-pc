@@ -16945,7 +16945,6 @@ extern "C" void CubeImpact(NUMTX *current, NUMTX *previous, NUVEC *normal, f32 s
 }
 
 extern "C" void TerrainWallSideSlide(NUVEC *movement, void *id, f32 speed, f32 upward_scale, NUANG angle) {
-    TERRAIN_TRACK_SLOT *track;
     if (CurrentTerrain == NULL) {
         return;
     }
@@ -16956,10 +16955,9 @@ extern "C" void TerrainWallSideSlide(NUVEC *movement, void *id, f32 speed, f32 u
     if (speed != 0.0f) {
         NUVEC slide = {0.0f, 0.0f, speed};
         NuVecRotateY(&slide, &slide, angle);
-        track = CurTrackInfo;
-        FullDeflect(&track->impact_normal, &slide, &slide);
-        slide.x += speed * track->impact_normal.x * static_cast<f64>(0.4f);
-        slide.z += speed * track->impact_normal.z * static_cast<f64>(0.4f);
+        FullDeflect(&CurTrackInfo->impact_normal, &slide, &slide);
+        slide.x += speed * CurTrackInfo->impact_normal.x * static_cast<f64>(0.4f);
+        slide.z += speed * CurTrackInfo->impact_normal.z * static_cast<f64>(0.4f);
         movement->x += slide.x;
         movement->z = slide.z + movement->z;
     }
