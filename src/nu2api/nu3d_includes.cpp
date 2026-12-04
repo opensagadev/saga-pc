@@ -152,13 +152,13 @@ extern "C" i32 NuWindDlistValue;
 extern "C" i32 special_debug;
 
 struct PC_GEOMETRY_PUBLISH_FORMAT_RECORD { // size 0x78
-    u32 unknown_00;                        // 0x00
+    i32 skin_id;                           // 0x00
     i32 element_count;                     // 0x04
     u8 unknown_08[0x70];                   // 0x08
 };
 
 struct PC_GEOMETRY_PUBLISH_SKIN_REF { // size 0x1c
-    u32 unknown_00;                   // 0x00
+    i32 skin_id;                      // 0x00
     i32 matrix_count;                 // 0x04
     u8 unknown_08[0x14];              // 0x08
 };
@@ -3022,30 +3022,33 @@ extern "C" i32 fun_005c64b0(PC_GEOMETRY_PUBLISH_FORMAT *format, NUMTX *palette, 
     if (record == NULL) {
         return 0;
     }
+
     if (record->frame_stamp >= nuapi.frame_count) {
         return 1;
     }
     if (dat_00806b88 == 0) {
         return 1;
     }
+
     u32 count = 0;
-    u32 basis_id = 0xffffffff;
+    i32 basis_id = -1;
     for (u32 i = 0; i < format->record_count; ++i) {
         PC_GEOMETRY_PUBLISH_FORMAT_RECORD *mesh = &format->records[i];
         PC_GEOMETRY_PUBLISH_SKIN_REF *skin = NULL;
         for (u32 j = 0; j < format->skin_ref_count; ++j) {
-            if (format->skin_refs[j].unknown_00 == mesh->unknown_00) {
+            if (format->skin_refs[j].skin_id == mesh->skin_id) {
                 skin = &format->skin_refs[j];
             }
         }
+
         if (skin == NULL) {
             continue;
         }
-        if (dat_00806b84 == 1 && skin->unknown_00 != basis_id) {
+        if (dat_00806b84 == 1 && skin->skin_id != basis_id) {
             if (!PcInitializeGeometryBasis((PC_GEOMETRY_BASIS_SOURCE *)skin, palette, morph)) {
                 return 0;
             }
-            basis_id = skin->unknown_00;
+            basis_id = skin->skin_id;
         }
         if (dat_00806b88 == 1) {
             if (!PcTransformDynamicGeometry((PC_GEOMETRY_SKIN *)record, (PC_GEOMETRY_MESH *)&format->records[i], &count)) {
@@ -3053,6 +3056,7 @@ extern "C" i32 fun_005c64b0(PC_GEOMETRY_PUBLISH_FORMAT *format, NUMTX *palette, 
             }
         }
     }
+
     count = record->element_count;
     if (!PcUpdateGeometryDistances(PcGeometryOutput, record->sort_items, count)) {
         return 0;
@@ -3060,6 +3064,7 @@ extern "C" i32 fun_005c64b0(PC_GEOMETRY_PUBLISH_FORMAT *format, NUMTX *palette, 
     if (!PCGeometrySortItems(record->sort_items, PcGeometryOutput, 0, count - 1)) {
         return 0;
     }
+
     void *data = NULL;
     if (!PCDynamicGeometryLock(record, &data)) {
         return 0;
@@ -3070,6 +3075,7 @@ extern "C" i32 fun_005c64b0(PC_GEOMETRY_PUBLISH_FORMAT *format, NUMTX *palette, 
     if (!PCDynamicGeometryUnlock(record)) {
         return 0;
     }
+
     record->frame_stamp = nuapi.frame_count;
     return 1;
 }
@@ -17796,41 +17802,49 @@ extern "C" i32 fun_005e8510(PC_GEOMETRY_PUBLISH_FORMAT *format, ANI3_HEADER *ani
     if (format == NULL) {
         return 0;
     }
+
     i32 count = 1;
     if (anim != NULL) {
         count = (i16)anim->node_count + 1;
     }
+
     PC_GEOMETRY_PUBLISH_RECORD *record = PcGeometryRegistryFind(format);
     if (record == NULL) {
         return 0;
     }
+
     if (count > record->matrix_count) {
         if (record->matrices != NULL) {
             NuFree(record->matrices, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\nuinstsurfgeom_gen.cpp", 0x109);
         }
         record->matrix_count = count;
-        record->matrices = (NUMTX *)NuAlloc(count * 3 * sizeof(NUMTX), "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\nuinstsurfgeom_gen.cpp", 0x10c);
+        record->matrices =
+            (NUMTX *)NuAlloc(count * 3 * sizeof(NUMTX), "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\nuinstsurfgeom_gen.cpp", 0x10c);
         if (record->matrices == NULL) {
             record->matrix_count = 0;
             return 0;
         }
     }
+
     NuMtxSetIdentity(&record->matrices[0]);
     NuMtxSetIdentity(&record->matrices[1]);
     NuMtxSetIdentity(&record->matrices[2]);
+
     if (dat_00806b98 != 0 && record->frame_stamp < nuapi.frame_count && anim != NULL) {
         for (i32 i = 0; i < (i16)anim->node_count; ++i) {
-            ANI_Ani3ExtractAllNodeCurves(anim, time, (f32 *)curves, i, NULL);
+            ANI_Ani3ExtractAllNodeCurves(anim, time, &curves[0].x, i, NULL);
             for (i32 k = 0; k < 3; ++k) {
                 axes[2].x = curves[k].x;
                 axes[2].y = curves[k].y;
                 axes[2].z = curves[k].z;
                 axes[0].x = 1.0f;
                 axes[0].y = axes[0].z = 0.0f;
+
                 NuVecNorm(&axes[2], &axes[2]);
                 NuVecCross(&axes[1], &axes[2], &axes[0]);
                 NuVecNorm(&axes[1], &axes[1]);
                 NuVecCross(&axes[0], &axes[1], &axes[2]);
+
                 NuMtxSetIdentity(&record->matrices[(i + 1) * 3 + k]);
                 record->matrices[(i + 1) * 3 + k].m00 = axes[0].x;
                 record->matrices[(i + 1) * 3 + k].m01 = axes[0].y;
@@ -17844,6 +17858,7 @@ extern "C" i32 fun_005e8510(PC_GEOMETRY_PUBLISH_FORMAT *format, ANI3_HEADER *ani
             }
         }
     }
+
     return 1;
 }
 
@@ -21566,25 +21581,29 @@ extern "C" {
 
     NUGSCN *NuGScnReadForMultiRender(NUGSCN *scene, VARIPTR *buffer) {
         NUGLOBALRNDRSTATE saved_state;
-        u8 *source = (u8 *)scene->ingest.data;
+        u8 *source = scene->ingest.data;
         u32 size = scene->ingest.size;
         NUGSCN *moved;
-        void *data;
+        u8 *data;
         u32 remaining;
         u32 chunk;
         u8 *from;
         u8 *to;
         i32 delta;
         i32 i;
+
         buffer->addr = (buffer->addr + 31) & ~31u;
-        delta = buffer->addr - (u32)source;
+        delta = buffer->u8_ptr - source;
+
         if (delta == 0) {
             return scene;
         }
+
         if (size == 0 || source == NULL) {
             AnimationDiagnosticNoOp();
             return NULL;
         }
+
         PCByteCopy(&saved_state, scene->display_list->local_state, sizeof(saved_state));
         NuGScnRestoreTIDs(scene);
         NuTexAnimRemoveList(scene->texture_animations);
@@ -21593,9 +21612,10 @@ extern "C" {
             NuTexDestroy(scene->texture_ids[i]);
         }
         fun_00602800(scene);
+
         if (delta > 0) {
             remaining = size;
-            chunk = (u32)delta < size ? (u32)delta : size;
+            chunk = delta < size ? delta : size;
             from = source + (size - chunk);
             to = buffer->u8_ptr + size - chunk;
             while (remaining != 0) {
@@ -21603,11 +21623,11 @@ extern "C" {
                 remaining -= chunk;
                 from -= chunk;
                 to -= chunk;
-                chunk = (u32)delta < remaining ? (u32)delta : remaining;
+                chunk = delta < remaining ? delta : remaining;
             }
         } else {
             remaining = size;
-            chunk = (u32)-delta < size ? (u32)-delta : size;
+            chunk = -delta < size ? -delta : size;
             from = source;
             to = buffer->u8_ptr;
             while (remaining != 0) {
@@ -21615,40 +21635,48 @@ extern "C" {
                 from += chunk;
                 to += chunk;
                 remaining -= chunk;
-                chunk = (u32)-delta < remaining ? (u32)-delta : remaining;
+                chunk = -delta < remaining ? -delta : remaining;
             }
         }
+
         PCSpecialEmptyHandler(source, buffer->void_ptr);
         PCByteCopy(buffer->void_ptr, source, size);
+
         moved = (NUGSCN *)((u8 *)scene + delta);
-        data = (u8 *)moved->ingest.data + delta;
+        data = moved->ingest.data + delta;
         NuRelocateTable(&((SCENE_INGEST_FILE *)(source + delta))->pointer_block, delta);
         moved->ingest.data = data;
         buffer->addr += size;
+
         PCRebaseNativeScene(moved, delta);
         for (i = 0; i != moved->num_texture_anims; ++i) {
             SCENE_INGEST_TEXTURE_ANIMATION *animation = &moved->texture_animations[i];
             animation->material = (NUMTL *)((u32)animation->material + delta);
             animation->environment = (PC_TEXTURE_ANIM_ENV *)((u32)animation->environment + delta);
         }
+
         for (i = 0; i < moved->num_texture_anims - 1; ++i) {
             moved->texture_animations[i].next = (SCENE_INGEST_TEXTURE_ANIMATION *)((u32)moved->texture_animations[i].next + delta);
             moved->texture_animations[i + 1].previous =
                 (SCENE_INGEST_TEXTURE_ANIMATION *)((u32)moved->texture_animations[i + 1].previous + delta);
         }
+
         for (i = 0; i < moved->texture_count; ++i) {
             moved->texture_ids[i] = NuTexCreateNative(moved->textures[i]);
         }
         NuGScnFixupTIDs(moved);
         NuTexAnimAddList(moved->texture_animations);
+
         moved->display_list->local_state = (NUGLOBALRNDRSTATE *)((buffer->addr + 15) & ~15u);
         buffer->addr = ((buffer->addr + 15) & ~15u) + sizeof(NUGLOBALRNDRSTATE);
         PCByteCopy(moved->display_list->local_state, &saved_state, sizeof(saved_state));
+
         moved->additional_scenes = NULL;
         moved->frame_reset_marker = 0;
         if (moved->display_list != NULL) {
             NuDisplaySceneAdd(moved->display_list);
         }
+
         return moved;
     }
 

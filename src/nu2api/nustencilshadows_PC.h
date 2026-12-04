@@ -334,13 +334,13 @@ extern "C" {
         struct PC_TEXTURE_RESOURCE *resource; // 0x10
     } PC_GOBJ_NATIVE_RESOURCE;
 
-    typedef struct PC_GOBJ_REGISTRY_GROUP {      // size 0x18
-        struct PC_GOBJ_REGISTRY_GROUP *next;     // 0x00
-        u32 unknown_04;                          // 0x04
-        i32 count_08;                            // 0x08 words at data_14
-        i32 count_0c;                            // 0x0c words at data_10
-        u32 *data_10;                            // 0x10
-        u32 *data_14;                            // 0x14
+    typedef struct PC_GOBJ_REGISTRY_GROUP {  // size 0x18
+        struct PC_GOBJ_REGISTRY_GROUP *next; // 0x00
+        u32 unknown_04;                      // 0x04
+        i32 count_08;                        // 0x08 words at data_14
+        i32 count_0c;                        // 0x0c words at data_10
+        u32 *data_10;                        // 0x10
+        u32 *data_14;                        // 0x14
     } PC_GOBJ_REGISTRY_GROUP;
 
     typedef struct PC_GOBJ_REGISTRY_CHILD {       // size 0x98

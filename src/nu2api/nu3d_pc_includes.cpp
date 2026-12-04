@@ -6880,25 +6880,34 @@ extern "C" {
         PC_GOBJ_REGISTRY_CHILD *copy = (PC_GOBJ_REGISTRY_CHILD *)NuGobjAllocBlock();
         i32 offset;
         i32 i;
+
         *copy = *source;
         if (source->next != NULL) {
             copy->next = fun_00602a90(source->next);
         }
+
         if (copy->unknown_04 != 0) {
             source->unknown_04 = 0;
             source->unknown_08 = -1;
         }
+
         if (copy->auxiliary != NULL) {
             copy->auxiliary = fun_00602a10(source->auxiliary, copy->vertex_count);
         }
+
         if (copy->groups != NULL) {
-            copy->groups = (PC_GOBJ_REGISTRY_GROUP *)NuAlloc(source->vertex_count * sizeof(PC_GOBJ_REGISTRY_GROUP), "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 258);
+            copy->groups = (PC_GOBJ_REGISTRY_GROUP *)NuAlloc(source->vertex_count * sizeof(PC_GOBJ_REGISTRY_GROUP),
+                                                             "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 258);
             memcpy(copy->groups, source->groups, source->vertex_count * sizeof(PC_GOBJ_REGISTRY_GROUP));
             for (i = 0; i < source->vertex_count; ++i) {
-                copy->groups[i].data_10 = (u32 *)NuAlloc(source->groups[i].count_0c * 4, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 262);
+                copy->groups[i].data_10 =
+                    (u32 *)NuAlloc(source->groups[i].count_0c * 4, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 262);
                 memcpy(copy->groups[i].data_10, source->groups[i].data_10, source->groups[i].count_0c * 4);
-                copy->groups[i].data_14 = (u32 *)NuAlloc(source->groups[i].count_08 * 4, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 265);
+
+                copy->groups[i].data_14 =
+                    (u32 *)NuAlloc(source->groups[i].count_08 * 4, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 265);
                 memcpy(copy->groups[i].data_14, source->groups[i].data_14, source->groups[i].count_08 * 4);
+
                 if (i < source->vertex_count - 1) {
                     copy->groups[i].next = &copy->groups[i + 1];
                 } else {
@@ -6906,30 +6915,42 @@ extern "C" {
                 }
             }
         }
+
         if (copy->vertex_extra != NULL) {
-            copy->vertex_extra = (NUVEC4 *)NuAlloc(copy->vertex_count * sizeof(NUVEC4), "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 284);
+            copy->vertex_extra =
+                (NUVEC4 *)NuAlloc(copy->vertex_count * sizeof(NUVEC4), "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 284);
             memcpy(copy->vertex_extra, source->vertex_extra, copy->vertex_count * sizeof(NUVEC4));
         }
+
         if (copy->native_resource != NULL) {
-            copy->native_resource = (PC_GOBJ_NATIVE_RESOURCE *)NuAlloc(sizeof(PC_GOBJ_NATIVE_RESOURCE), "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 292);
+            copy->native_resource = (PC_GOBJ_NATIVE_RESOURCE *)NuAlloc(sizeof(PC_GOBJ_NATIVE_RESOURCE),
+                                                                       "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 292);
             *copy->native_resource = *source->native_resource;
-            copy->native_resource->weights = (f32 *)NuAlloc(copy->native_resource->target_count * 4, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 295);
+
+            copy->native_resource->weights =
+                (f32 *)NuAlloc(copy->native_resource->target_count * 4, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 295);
             memcpy(copy->native_resource->weights, source->native_resource->weights, copy->native_resource->target_count * 4);
-            copy->native_resource->positions =
-                (NUVEC *)NuAlloc(copy->native_resource->target_count * copy->vertex_count * sizeof(NUVEC), "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 299);
+
+            copy->native_resource->positions = (NUVEC *)NuAlloc(copy->native_resource->target_count * copy->vertex_count * sizeof(NUVEC),
+                                                                "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 299);
             memcpy(copy->native_resource->positions, source->native_resource->positions,
                    copy->native_resource->target_count * copy->vertex_count * sizeof(NUVEC));
-            copy->native_resource->targets = (NUVEC **)NuAlloc(copy->native_resource->target_count * 4, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 302);
+
+            copy->native_resource->targets =
+                (NUVEC **)NuAlloc(copy->native_resource->target_count * 4, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 302);
+
             offset = 0;
             for (i = 0; i < copy->native_resource->target_count; ++i) {
                 copy->native_resource->targets[i] = &copy->native_resource->positions[offset];
                 offset += copy->vertex_count;
             }
         }
+
         source->vertex_buffer = NULL;
         source->base_vertex = 0;
         source->locked_vertices = NULL;
         source->owned_buffer = NULL;
+
         return copy;
     }
 
