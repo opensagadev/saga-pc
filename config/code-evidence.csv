@@ -1718,7 +1718,7 @@ address,size,symbol,evidence,proposed,compiland,signals,port
 0x00633e00,1,_RtlNuError,copy,,gameapi/rtl.c,"empty static directly before the Fabs copy at 0x633e10; sibling build: the empty extern ""C"" NuError heads each object's header statics",
 0x00633fe0,28,_RtlVuVecMake,copy,,gameapi/rtl.c,bytes equal ?VuVecMake@@YA?AUVuVec@@MMMM@Z,
 0x00634140,16,_fun_00634140,extent,,gameapi/rtl.c,unreferenced,
-0x00634150,29,_fun_00634150,extent,,gameapi/rtl.c,unreferenced,
+0x00634150,29,?fun_00634150@@YAXAAUVuMtx@@ABUVuVec@@@Z,extent,,gameapi/rtl.c,unreferenced,
 0x006341a0,35,?SetTranslation@VuMtx@@QAEXABUVuVec@@@Z,extent,,gameapi/rtl.c,unreferenced,
 0x006341d0,12,?GetRow@VuMtx@@QAEAAUVuVec@@H@Z,extent,,gameapi/rtl.c,unreferenced,
 0x00634370,18,??2EdRef@@SAPAXI@Z,extent,,gameapi/rtl.c,unreferenced,

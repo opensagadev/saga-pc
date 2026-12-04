@@ -10223,7 +10223,7 @@ address,symbol,size,ctype
 0x6340b0,?RtlVuVecLength@@YAMABUVuVec@@@Z,46,static f32 (const VuVec &)
 0x6340e0,?RtlHelperCopyMtx@@YAXPAUnumtx_s@@PBU1@@Z,95,
 0x634140,_fun_00634140,16,
-0x634150,_fun_00634150,29,
+0x634150,?fun_00634150@@YAXAAUVuMtx@@ABUVuVec@@@Z,29,"static void (VuMtx &, const VuVec &); native translation-row helper"
 0x634170,?Length@VuVec@@QAEMXZ,46,
 0x6341a0,?SetTranslation@VuMtx@@QAEXABUVuVec@@@Z,35,
 0x6341d0,?GetRow@VuMtx@@QAEAAUVuVec@@H@Z,12,
