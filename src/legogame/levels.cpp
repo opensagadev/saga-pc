@@ -1879,13 +1879,13 @@ void WorldInfo_Load(WORLDINFO *world) {
         NuStrCat(path, ".gsc");
         numtl_force_mipmode = world->current_level->mipmap_mode + 1;
         LOG_INFO("Scene load begin: path=%s shadowmethod=%d", path, PcWindowOptions.shadowmethod);
-        for (index = 0; index != 11; ++index) {
+        for (index = 0; index != sizeof(WorldArchiveOneLevels) / sizeof(WorldArchiveOneLevels[0]); ++index) {
             if (world->current_level == WorldArchiveOneLevels[index]) {
                 NuWin32SetDFS(1);
                 goto archive_selected;
             }
         }
-        for (index = 0; index != 4; ++index) {
+        for (index = 0; index != sizeof(WorldArchiveThreeLevels) / sizeof(WorldArchiveThreeLevels[0]); ++index) {
             if (world->current_level == WorldArchiveThreeLevels[index]) {
                 NuWin32SetDFS(3);
                 goto archive_selected;
