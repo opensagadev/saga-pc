@@ -8805,10 +8805,12 @@ void ApplyGravity(GAMEOBJECT *object, f32 *gravity, f32 hover_height, f32 seek_r
             goto check_fall;
         }
         if (object->player.character_context == CHARACTER_CONTEXT_JUMP && object->player.action_movement_state == 5) {
+            i32 released = 0;
             if (object->jump_animation_state == 0x1a) {
                 object->player.jump_variant_state = 3;
+                released = 1;
             }
-            if (object->jump_animation_state == 0x1a || (object->player.pad->buttons_held & GAMEPAD_JUMP) == 0) {
+            if (released || (object->player.pad->buttons_held & GAMEPAD_JUMP) == 0) {
                 if (object->player.jump_variant_state == 2) {
                     object->player.jump_variant_state = 3;
                 }
