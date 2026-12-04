@@ -43769,6 +43769,7 @@ address,symbol,size,ctype
 0x292098c,_edpart_nearest_emit,4,PART_EMIT*
 0x2920990,_edpart_nearest_type,4,PARTTYPE_LOOKUP*
 0x2920994,_edpart_effect_list,1,i8
+0x2920998,_dat_02920998,4,i32
 0x292099c,_edpart_copy_mode,4,i32
 0x29209a0,_edpart_copy_enclosed,4,i32
 0x29209a4,_edpart_copy_source_count,4,i32
