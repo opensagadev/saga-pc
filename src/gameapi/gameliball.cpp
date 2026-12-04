@@ -19264,9 +19264,7 @@ extern "C" {
 
     i32 TerrainSkinCreateInfo(NUMTX *matrix, const TERRAIN_SKIN_BLEND *blend, const NUVEC4 *sample_rows, f32 scale, i32 source_scene_index,
                               i16 mode, TERRAIN_SET *source_terrain) {
-        TERRAIN_SKIN_INFO *info;
         i32 count;
-        i32 skin_index;
         i32 index;
         i32 found;
         if (CurrentTerrain == NULL || source_terrain == NULL) {
@@ -19279,8 +19277,7 @@ extern "C" {
         if (matrix == NULL || blend == NULL) {
             return -4;
         }
-        skin_index = PlatSkinCnt;
-        if (skin_index >= TerrainSkinInfoCapacity) {
+        if (PlatSkinCnt >= TerrainSkinInfoCapacity) {
             return -5;
         }
         found = -1;
@@ -19296,26 +19293,23 @@ extern "C" {
         }
         CurrentTerrain->groups[count] = source_terrain->groups[source_terrain->platforms[found].terrain_group_index];
         CurrentTerrain->groups[CurrentTerrain->group_count].chunk_type = 0;
-        info = &PlatSkinInfo[skin_index];
-        info->matrix = matrix;
-        info->blend = blend;
-        info->sample_rows = sample_rows;
-        info->scale = scale;
-        info->mode = mode;
+        PlatSkinInfo[PlatSkinCnt].matrix = matrix;
+        PlatSkinInfo[PlatSkinCnt].blend = blend;
+        PlatSkinInfo[PlatSkinCnt].sample_rows = sample_rows;
+        PlatSkinInfo[PlatSkinCnt].scale = scale;
+        PlatSkinInfo[PlatSkinCnt].mode = mode;
         if (matrix->m20 * matrix->m02 - matrix->m22 * matrix->m00 > 0.0) {
-            info->vertex_order = 1;
+            PlatSkinInfo[PlatSkinCnt].vertex_order = 1;
         } else {
-            info->vertex_order = 0;
+            PlatSkinInfo[PlatSkinCnt].vertex_order = 0;
         }
-        TerrainSkinPrepareGroup(CurrentTerrain->group_count, (TERRAIN_SKIN_STREAM *)PlatSkinMem, info);
-        skin_index = PlatSkinCnt;
-        info = &PlatSkinInfo[skin_index];
-        info->group_index = CurrentTerrain->group_count;
-        info->original_shape = CurrentTerrain->groups[CurrentTerrain->group_count].data;
-        CurrentTerrain->groups[CurrentTerrain->group_count].scene_index = (i16)(-1 - skin_index);
+        TerrainSkinPrepareGroup(CurrentTerrain->group_count, (TERRAIN_SKIN_STREAM *)PlatSkinMem, &PlatSkinInfo[PlatSkinCnt]);
+        PlatSkinInfo[PlatSkinCnt].group_index = CurrentTerrain->group_count;
+        PlatSkinInfo[PlatSkinCnt].original_shape = CurrentTerrain->groups[CurrentTerrain->group_count].data;
+        CurrentTerrain->groups[CurrentTerrain->group_count].scene_index = (i16)(-1 - PlatSkinCnt);
         CurrentTerrain->groups[CurrentTerrain->group_count].data = NULL;
         ++CurrentTerrain->group_count;
-        PlatSkinCnt = skin_index + 1;
+        ++PlatSkinCnt;
         return CurrentTerrain->group_count - 1;
     }
 
