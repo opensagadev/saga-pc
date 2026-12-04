@@ -98,7 +98,7 @@ extern "C" {
     extern f32 CutSceneFStop;
     extern i32 CutSceneCameraChanged;
     extern i32 CutSceneCameraDofMode;
-    extern struct instnugcutscene_s *CutSceneLoadingInstance;
+    extern volatile struct instnugcutscene_s *CutSceneLoadingInstance;
     extern i32 CutSceneUpdateCameras;
     i32 instNuGCutSceneIsFinished(struct instnugcutscene_s *);
     void instNuGCutScenePause(struct instnugcutscene_s *, i32 paused);

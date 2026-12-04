@@ -654,7 +654,7 @@ extern "C" {
         return 1;
     }
 
-    INSTNUGCUTSCENE *CutSceneLoadingInstance = NULL;
+    volatile INSTNUGCUTSCENE *CutSceneLoadingInstance = NULL;
 
     i32 instNuGCutScenePreload(INSTNUGCUTSCENE *owner) {
         if (CutSceneLoadingInstance != NULL) {
@@ -3579,6 +3579,7 @@ extern "C" {
         VARIPTR buffer;
         VARIPTR buffer_end;
         INSTNUGCUTSCENE *instance;
+        CUT_SCENE_LOAD *stream;
         if (CutSceneLoadingInstance == NULL || CutSceneStreamLoadGuard != 0 || CutSceneLoadingInstance->scene == NULL) {
             return;
         }
@@ -3592,7 +3593,7 @@ extern "C" {
         }
         *dot++ = (char)('0' + units);
         NuStrCpy(dot, extension);
-        instance = CutSceneLoadingInstance;
+        instance = (INSTNUGCUTSCENE *)CutSceneLoadingInstance;
         buffer.void_ptr = instance->pending_stream;
         instance->pending_stream = NULL;
         if (buffer.void_ptr == NULL) {
@@ -3606,12 +3607,13 @@ extern "C" {
         CutSceneStreamDiagnostic(path);
         CutSceneLoadingInstance->flags_88 = CutSceneLoadingInstance->flags_88 | NUGCUTSCENE_INST_NEXT_STREAM_READY;
         if (CutSceneLoadingInstance->stream_index == 0 && (CutSceneLoadingInstance->scene->flags & CUTSCENE_STREAM_PENDING) != 0) {
-            instNuGCutSceneSwapBuffers(CutSceneLoadingInstance, 1);
+            instNuGCutSceneSwapBuffers((INSTNUGCUTSCENE *)CutSceneLoadingInstance, 1);
+            stream = (CUT_SCENE_LOAD *)CutSceneLoadingInstance->scene->stream_buffer_1;
             if (CutSceneSingleStreamBuffer < 2) {
-                copyAnims(CutSceneLoadingInstance->scene, (CUT_SCENE_LOAD *)CutSceneLoadingInstance->scene->stream_buffer_1);
+                copyAnims(CutSceneLoadingInstance->scene, stream);
             } else {
                 CutSceneLoadingInstance->flags_88 = CutSceneLoadingInstance->flags_88 | NUGCUTSCENE_INST_STREAM_BUFFER_1;
-                CutSceneSwapStreamAsset(CutSceneLoadingInstance);
+                CutSceneSwapStreamAsset((INSTNUGCUTSCENE *)CutSceneLoadingInstance);
             }
             CutSceneLoadingInstance->scene->flags &= ~CUTSCENE_STREAM_PENDING;
             CutSceneLoadingInstance->flags_88 = CutSceneLoadingInstance->flags_88 & ~NUGCUTSCENE_INST_NEXT_STREAM_READY;
