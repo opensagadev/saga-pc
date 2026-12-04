@@ -180,7 +180,7 @@ struct PC_GEOMETRY_PUBLISH_RECORD {          // size 0x28
     PC_BUFFER_RESOURCE *vertex_buffer;       // 0x14
     PC_BUFFER_RESOURCE *strip_vertex_buffer; // 0x18
     PC_BUFFER_RESOURCE *strip_index_buffer;  // 0x1c
-    u32 frame_stamp;                         // 0x20
+    i32 frame_stamp;                         // 0x20
     u32 unknown_24;                          // 0x24
 };
 
@@ -3009,6 +3009,68 @@ extern "C" PC_GEOMETRY_PUBLISH_RECORD *PcGeometryRegistryFind(PC_GEOMETRY_PUBLIS
         }
     }
     return NULL;
+}
+
+extern "C" i32 PCGeometrySortItems(PC_GEOMETRY_SORT_ITEM *items, PC_GEOMETRY_OUTPUT *output, i32 left, i32 right);
+extern "C" i32 PCDynamicGeometryLock(PC_GEOMETRY_PUBLISH_RECORD *record, void **data);
+extern "C" i32 PCDynamicGeometryUnlock(PC_GEOMETRY_PUBLISH_RECORD *record);
+extern "C" i32 PCDynamicGeometryCopyOutput(PC_GEOMETRY_PUBLISH_RECORD *record, void *data, i32 count);
+
+extern "C" i32 fun_005c64b0(PC_GEOMETRY_PUBLISH_FORMAT *format, NUMTX *palette, PC_GEOMETRY_MORPH_WEIGHTS *morph) {
+    PC_GEOMETRY_PUBLISH_RECORD *record = PcGeometryRegistryFind(format);
+    if (record == NULL) {
+        return 0;
+    }
+    if (record->frame_stamp >= nuapi.frame_count) {
+        return 1;
+    }
+    if (dat_00806b88 == 0) {
+        return 1;
+    }
+    u32 count = 0;
+    u32 basis_id = 0xffffffff;
+    for (u32 i = 0; i < format->record_count; ++i) {
+        PC_GEOMETRY_PUBLISH_FORMAT_RECORD *mesh = &format->records[i];
+        PC_GEOMETRY_PUBLISH_SKIN_REF *skin = NULL;
+        for (u32 j = 0; j < format->skin_ref_count; ++j) {
+            if (format->skin_refs[j].unknown_00 == mesh->unknown_00) {
+                skin = &format->skin_refs[j];
+            }
+        }
+        if (skin == NULL) {
+            continue;
+        }
+        if (dat_00806b84 == 1 && skin->unknown_00 != basis_id) {
+            if (!PcInitializeGeometryBasis((PC_GEOMETRY_BASIS_SOURCE *)skin, palette, morph)) {
+                return 0;
+            }
+            basis_id = skin->unknown_00;
+        }
+        if (dat_00806b88 == 1) {
+            if (!PcTransformDynamicGeometry((PC_GEOMETRY_SKIN *)record, (PC_GEOMETRY_MESH *)&format->records[i], &count)) {
+                return 0;
+            }
+        }
+    }
+    count = record->element_count;
+    if (!PcUpdateGeometryDistances(PcGeometryOutput, record->sort_items, count)) {
+        return 0;
+    }
+    if (!PCGeometrySortItems(record->sort_items, PcGeometryOutput, 0, count - 1)) {
+        return 0;
+    }
+    void *data = NULL;
+    if (!PCDynamicGeometryLock(record, &data)) {
+        return 0;
+    }
+    if (!PCDynamicGeometryCopyOutput(record, data, count)) {
+        return 0;
+    }
+    if (!PCDynamicGeometryUnlock(record)) {
+        return 0;
+    }
+    record->frame_stamp = nuapi.frame_count;
+    return 1;
 }
 
 NUDISPLAYLIST PCDisplayList2d = {0};
