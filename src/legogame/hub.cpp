@@ -565,8 +565,8 @@ static void HubDrawArcadeMenu(i32 selected, f32 alpha) {
     f32 y = (f32)(HubArcadeMenuY - -0.3499999940395355);
     for (i32 i = 0; i < 5; ++i) {
         i32 opacity = full_opacity;
-        char text[128];
-        char number[16];
+        char text[100];
+        char number[32];
         if (ArcadeItem.entries[i].text != NULL) {
             NuStrCpy(text, TTab[*ArcadeItem.entries[i].text]);
         } else {
@@ -592,8 +592,9 @@ static void HubDrawArcadeMenu(i32 selected, f32 alpha) {
                 if (text[0] != 0) {
                     NuStrCat(text, ": ");
                 }
-                if (TTab[*Arcade_Mode[ArcadeItem.entries[i].index].text] != NULL) {
-                    NuStrCat(text, TTab[*Arcade_Mode[ArcadeItem.entries[i].index].text]);
+                char *mode_name = TTab[*Arcade_Mode[ArcadeItem.entries[i].index].text];
+                if (mode_name != NULL) {
+                    NuStrCat(text, mode_name);
                 } else {
                     NuStrCat(text, "?");
                 }
@@ -622,7 +623,7 @@ static void HubDrawArcadeMenu(i32 selected, f32 alpha) {
             }
             case 3:
                 NuStrCat(text, ": ");
-                NuStrCat(text, TTab[ArcadeItem.entries[i].index != 0 ? dat_00880864 : dat_00880874]);
+                NuStrCat(text, TTab[ArcadeItem.entries[i].index == 0 ? dat_00880874 : dat_00880864]);
                 if (Arcade_Score[0] == 0 && Arcade_Score[1] == 0) {
                     opacity /= 3;
                 }
@@ -1058,10 +1059,11 @@ static inline COLLECTION_BUILD *HubFreePlayCollection(i32 area) {
 
 static void Hub_MakeFreePlayList(i32 first_model, i32 second_model) {
     const i32 area = LDataList[HubDoorNewLevel].area_index;
+    i32 index = 0;
     fpcount = 0;
     MakeFreePlayModelList(first_model, second_model, area, -1, 1);
     if ((ADataList[area].flags & (AREAFLAG_VEHICLE_AREA | AREAFLAG_BONUS_AREA)) == 5) {
-        for (i32 index = 0; index < FreePlayModelCount; ++index) {
+        for (; index < FreePlayModelCount; ++index) {
             const i32 model = FreePlayModelList[index].model_id;
             if ((CDataList[model].model_flags & CHARACTER_MODEL_MINIKIT) == 0 ||
                 InCollectList_Index(model, MiniKitCollection.list, MiniKitCollection.count) == -1 || PlayerList[0] == model ||
@@ -1073,7 +1075,7 @@ static void Hub_MakeFreePlayList(i32 first_model, i32 second_model) {
     } else {
         const i32 count = FreePlayResidentCount + FreePlayBonusCount;
         APICHARACTERMODELLIST *entry = &FreePlayModelList[2];
-        for (i32 index = 0; index < count; ++index, ++entry) {
+        for (index = 0; index < count; ++index, ++entry) {
             const i32 model = entry->model_id;
             if (model == -1) {
                 break;
@@ -1095,12 +1097,12 @@ static void Hub_MakeFreePlayList(i32 first_model, i32 second_model) {
     fplist[fpcount].model_id = -1;
     if (fpcount > 3) {
         for (i32 shuffle = 0; shuffle < 64; ++shuffle) {
-            const i32 first = qrand() / (0xffff / (fpcount - 2) + 1);
+            i32 first = qrand() / (0xffff / (fpcount - 2) + 1);
             const i32 second = qrand() / (0xffff / (fpcount - 3) + 1);
             const i32 second_index = (second + first) % (fpcount - 2) + 2;
-            const i32 first_index = first + 2;
-            const APICHARACTERMODELLIST saved = fplist[first_index];
-            fplist[first_index] = fplist[second_index];
+            first += 2;
+            const APICHARACTERMODELLIST saved = fplist[first];
+            fplist[first] = fplist[second_index];
             fplist[second_index] = saved;
         }
     }
@@ -1120,12 +1122,12 @@ static i32 HubCopyNetworkFreePlayList(void) {
     fplist[fpcount].model_id = -1;
     if (fpcount > 3) {
         for (i32 shuffle = 0; shuffle < 64; ++shuffle) {
-            const i32 first = qrand() / (0xffff / (fpcount - 2) + 1);
+            i32 first = qrand() / (0xffff / (fpcount - 2) + 1);
             const i32 second = qrand() / (0xffff / (fpcount - 3) + 1);
             const i32 second_index = (second + first) % (fpcount - 2) + 2;
-            const i32 first_index = first + 2;
-            const APICHARACTERMODELLIST saved = fplist[first_index];
-            fplist[first_index] = fplist[second_index];
+            first += 2;
+            const APICHARACTERMODELLIST saved = fplist[first];
+            fplist[first] = fplist[second_index];
             fplist[second_index] = saved;
         }
     }
@@ -1224,9 +1226,9 @@ extern "C" {
     u16 Hub_PadAngle[2] = {0};
     i32 hub_bonusepisode = 0;
     i32 HubIconWibbleRate[4] = {0};
-    f32 selectmodeduration = 0;
+    static f32 selectmodeduration = 0;
     i32 bonusmodemode = 0;
-    f32 bonusmodeduration = 0;
+    static f32 bonusmodeduration = 0;
     u8 HubEpisodeBlue = 0;
     f32 HubHologramAlpha = 0.0f;
     f32 HubHologramTargetAlpha = 0.0f;
@@ -1237,7 +1239,7 @@ static f32 freeplayduration = 0;
 extern "C" {
     f32 HubEpisodeTime = 0.0f;
     i32 bonusmodearcade = 0;
-    f32 bonusmodetime = 0;
+    static f32 bonusmodetime = 0;
     i32 selectmodemode = 0;
     f32 HubMiniKitPanelTime = 0.0f;
     i32 hub_selectmode = 0;
@@ -1599,10 +1601,9 @@ static i32 Hub_UpdateMiniKitBounds(i32 area_index, WORLDINFO *world) {
     }
     HUBMINIKIT_s *kit = &world->hub_minikits[area_index];
     HUB_AREA_INFO *info = HubFindAreaInfo(HubAreaInfo, area_index);
-    const CHARACTERDATA *data = &CDataList[model];
-    const f32 bottom = data->bottom;
-    const f32 top = data->top;
-    const f32 radius = data->collision_radius;
+    const f32 bottom = CDataList[model].bottom;
+    const f32 top = CDataList[model].top;
+    const f32 radius = CDataList[model].collision_radius;
     kit->radius = radius;
     const f32 height_ratio = (top - bottom) / (radius * 2.0);
     kit->height_ratio = height_ratio;
@@ -1687,10 +1688,11 @@ extern "C" void Hub_UpdateMiniKits(WORLDINFO *world) {
             count[i] = pieces->piece_count;
         }
         kit->scale = 1.0f;
-        const f32 vx = (0.0 - kit->offset_x) * 5.0;
-        const f32 vz = (0.0 - kit->offset_z) * 5.0;
-        kit->velocity_x = SeekValF(kit->velocity_x, vx, 10.0f);
-        kit->velocity_z = SeekValF(kit->velocity_z, vz, 10.0f);
+        NUVEC target_velocity;
+        target_velocity.x = (0.0 - kit->offset_x) * 5.0;
+        target_velocity.z = (0.0 - kit->offset_z) * 5.0;
+        kit->velocity_x = SeekValF(kit->velocity_x, target_velocity.x, 10.0f);
+        kit->velocity_z = SeekValF(kit->velocity_z, target_velocity.z, 10.0f);
         const u16 old_rotation = kit->rotation;
         kit->offset_x += kit->velocity_x * FRAMETIME;
         kit->offset_z += kit->velocity_z * FRAMETIME;
@@ -2190,7 +2192,7 @@ extern "C" void Hub_ClearStats(void) {
 }
 
 extern "C" {
-    NUVEC PercentHint_TriggerPos = {-28.421f, 0.0f, -52.462f};
+    static NUVEC PercentHint_TriggerPos = {-28.421f, 0.0f, -52.462f};
     i32 HubCompletedAreas = 6;
     i32 HubAreasPerEpisode = 7;
 
@@ -2235,7 +2237,7 @@ extern "C" {
     u8 HubEpisodeRed = 255;
     u8 HubEpisodeGreen = 191;
 }
-static const NUVEC HubPercentPosition = {-26.713f, 0.7f, -48.777f};
+static NUVEC HubPercentPosition = {-26.713f, 0.7f, -48.777f};
 extern "C" {
     f32 stats_xscale = 1.0f;
     f32 HubTrueJediLabelOffset = 0.235f;
@@ -2268,7 +2270,7 @@ extern "C" void Hub_Draw3D(WORLDINFO *world) {
         u32 colour;
         sprintf(text, "%.1f%%", (f64)(save->completion_points * 100) / (f64)HubCompletionPoints);
         HubStatsTextMatrix(&matrix, angle);
-        NuMtxTranslate(&matrix, const_cast<NUVEC *>(&HubPercentPosition));
+        NuMtxTranslate(&matrix, &HubPercentPosition);
         matrix.m31 += bob;
         NuQFntPushPrintMode(NUQFNT_MODE_3D);
         NuQFntSet(QFont3DZ);
@@ -2282,7 +2284,7 @@ extern "C" void Hub_Draw3D(WORLDINFO *world) {
         NuQFntPopPrintMode();
         Text_MakeTime(save->game_time, 1, 1, 1, text);
         HubStatsTextMatrix(&matrix, angle);
-        NuMtxTranslate(&matrix, const_cast<NUVEC *>(&HubPercentPosition));
+        NuMtxTranslate(&matrix, &HubPercentPosition);
         matrix.m31 += bob;
         matrix.m31 = (f32)(matrix.m31 + (f64)0.16f);
         NuQFntPushPrintMode(NUQFNT_MODE_3D);
@@ -3029,7 +3031,7 @@ extern "C" {
     i32 HubDoorNewLevel = 0;
     i32 freeplay_i[2] = {0};
     f32 HubStatsTime = 0.0f;
-    i32 fpcount = 0;
+    static i32 fpcount = 0;
     f32 selectmodetime = 0.0f;
     i32 HubDoorArea = 0;
     i32 hub_freeplaysource = 0;
@@ -3237,6 +3239,7 @@ extern "C" void Hub_Update(WORLDINFO *world) {
         }
         HubAreaTime = SeekLinearF(HubAreaTime, HubArea != -1 && HubArea == selected ? 1.0f : 0.0f, FRAMETIME * 2);
     }
+    i32 selected_area = -1;
     for (i32 episode = 0; episode < 6; ++episode) {
         i32 completed;
         Episode_IsComplete(HubEpisodeInfo[episode].data, &completed);
@@ -3244,7 +3247,6 @@ extern "C" void Hub_Update(WORLDINFO *world) {
             HubAreaInfo[(episode + 1) * HubAreasPerEpisode - 1].force_open = 1;
         }
     }
-    i32 selected_area = -1;
     for (i32 i = 0; HubAreaInfo[i].area_name != NULL && selected_area == -1; ++i) {
         if (HubAreaInfo[i].area != NULL && HubAreaInfo[i].door != NULL &&
             GizmoGetOutput(world->gizmo_sys, HubAreaInfo[i].door, 1, 0) != 0) {
@@ -4283,20 +4285,20 @@ extern "C" {
                 packet->movement_destination.z = owner->indy_climb->impact_z + owner->indy_climb->normal.z;
                 packet->movement_stopping_distance = 0.0f;
             }
-        } else {
-            if (owner->ground_flags && owner->position.y < owner->special_move_source->min_height) {
-                ClearSpecialMove(owner);
-                return 0;
-            }
-            if (owner->ground_flags) {
-                owner->ai_packet.movement_destination = owner->ai_packet.special_move_node->position;
-            } else {
-                owner->ai_packet.movement_destination.x = owner->indy_climb->impact_x;
-                owner->ai_packet.movement_destination.y = owner->ai_packet.special_move_node->position.y;
-                owner->ai_packet.movement_destination.z = owner->indy_climb->impact_z;
-            }
-            owner->ai_packet.movement_stopping_distance = 0.0f;
+            return 1;
         }
+        if (owner->ground_flags && owner->position.y < owner->special_move_source->min_height) {
+            ClearSpecialMove(owner);
+            return 0;
+        }
+        if (owner->ground_flags) {
+            owner->ai_packet.movement_destination = owner->ai_packet.special_move_node->position;
+        } else {
+            owner->ai_packet.movement_destination.x = owner->indy_climb->impact_x;
+            owner->ai_packet.movement_destination.y = owner->ai_packet.special_move_node->position.y;
+            owner->ai_packet.movement_destination.z = owner->indy_climb->impact_z;
+        }
+        owner->ai_packet.movement_stopping_distance = 0.0f;
         return 1;
     }
 
@@ -4322,11 +4324,14 @@ extern "C" {
             if (owner->ai_packet.path_info.connection != owner->indy_connection_helper->connection ||
                 (owner->indy_connection_helper->direction != 0xff &&
                  owner->ai_packet.path_info.direction != owner->indy_connection_helper->direction) ||
-                owner->indy_connection_helper->type != 1 ||
-                (!(owner->player.character_context == LEGOCONTEXT_GRAPPLE &&
-                   owner->player.grapple == owner->indy_connection_helper->target) &&
-                 Grapple_Occupied(owner->indy_connection_helper->target, owner, packet->path_info.connection) != NULL)) {
+                owner->indy_connection_helper->type != 1) {
                 owner->indy_connection_helper = NULL;
+            } else {
+                grapple = owner->indy_connection_helper->target;
+                if (!(owner->player.character_context == LEGOCONTEXT_GRAPPLE && owner->player.grapple == grapple) &&
+                    Grapple_Occupied(grapple, owner, packet->path_info.connection) != NULL) {
+                    owner->indy_connection_helper = NULL;
+                }
             }
         }
         if (owner->indy_connection_helper == NULL) {
@@ -4363,7 +4368,7 @@ extern "C" {
                 SetObjAsHeadTarget(owner, occupant, 5, 1.0f, 0.0f, 0.0f);
                 return 1;
             }
-            distance = NuVecXZDistSqr(&owner->position, &packet->movement_destination, &offset);
+            distance = NuVecXZDistSqr(&object->position, &packet->movement_destination, &offset);
             if (checks && distance < ai_moveradius * ai_moveradius) {
                 SetSpecialMove(owner, destination, source, 6);
             }
@@ -4566,7 +4571,7 @@ extern "C" {
                     distance = packet->path_info.distance * packet->path_info.connection->horizontal_distance;
                     packet->path_connection_state = AIJUMP_APPROACH;
                     if (packet->path_info.direction != 0) {
-                        if (source->radius > distance) {
+                        if (distance < source->radius) {
                             packet->path_connection_state = AIJUMP_NONE;
                         }
                     } else if (distance > packet->path_info.connection->horizontal_distance - destination->radius) {

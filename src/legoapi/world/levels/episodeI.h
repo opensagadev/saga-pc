@@ -69,14 +69,10 @@ extern "C" {
     i32 PodRace_InStartCountdown(WORLDINFO *);
     void SetPodMergeAnims(ANIMPACKET *, i32);
     extern u8 gunship_flags[10];
-    extern struct gameobject_s *Maul_obj;
     void PodRaceReset(void);
     extern f32 mushroom0_along;
     extern f32 mushroom2_along;
-    extern i32 mushroom_collapse;
     extern f32 mushroom_max_time_available;
-    extern i32 mushroom_nattempts_per_increment;
-    extern f32 mushroom_time_available;
     extern f32 mushroom_time_increment;
     void PodRaceSnipersReset(void);
     void PodSprint_GetIAlongVals(struct nugspline_s *spline, i16 *first_point, i16 *last_point);

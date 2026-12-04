@@ -58,8 +58,8 @@ void GetSurfaceInfo(GAMEOBJECT *object, i32 update_fields, f32 floor_height) {
     void (*extra_reflect)(GAMEOBJECT *);
 
     if (floor_height != GameObjectNearFloorNoFloorHeight) {
-        raw_surface = ShadowInfo();
-        surface_index = raw_surface;
+        surface_index = ShadowInfo();
+        raw_surface = surface_index;
         if (surface_index < 0 || surface_index >= 32) {
             surface_index = 0;
         }
@@ -72,8 +72,8 @@ void GetSurfaceInfo(GAMEOBJECT *object, i32 update_fields, f32 floor_height) {
         }
         object->terrain_platform_id = (i16)NewShadowOnPlatform();
     } else {
-        raw_surface = 0;
         surface_index = 0;
+        raw_surface = 0;
         object->reflection_height = 2000000.0f;
         object->reflection_enabled = 0;
         object->terrain_platform_id = -1;

@@ -33,7 +33,6 @@ extern "C" {
     extern i32 objhitobj_noimpactsfx;
     extern i32 objhitobj_noattackerrumble;
     extern i32 objhitobj_throwkillpartsup;
-    extern u8 objhit_damage_joints[3];
     extern i32 CombatHitReactionInterval;
     extern f32 CombatReactionVerticalScale;
     extern f32 CombatReactionDuration;
@@ -46,11 +45,11 @@ extern "C" {
     extern i32 KillPartsPreviousVariant;
     extern f32 KillPartsTieTrailScale;
     extern NUVEC KillPartsTieSpinTranslation;
-    extern const NUVEC GAMEOBJECT_ROTATION_BUGGY_OFFSETS[4];
-    extern const NUVEC GAMEOBJECT_ROTATION_RADIOCAR_OFFSETS[4];
-    extern const NUVEC GAMEOBJECT_ROTATION_POLICECAR_OFFSETS[4];
-    extern const NUVEC GAMEOBJECT_ROTATION_MOWER_OFFSETS[4];
-    extern const NUVEC GAMEOBJECT_ROTATION_DEFAULT_OFFSETS[4];
+    extern NUVEC GAMEOBJECT_ROTATION_BUGGY_OFFSETS[4];
+    extern NUVEC GAMEOBJECT_ROTATION_RADIOCAR_OFFSETS[4];
+    extern NUVEC GAMEOBJECT_ROTATION_POLICECAR_OFFSETS[4];
+    extern NUVEC GAMEOBJECT_ROTATION_MOWER_OFFSETS[4];
+    extern NUVEC GAMEOBJECT_ROTATION_DEFAULT_OFFSETS[4];
     extern i16 id_PKDROID;
     void ManageGameObjects(void);
     extern f32 CurrentSpeed;

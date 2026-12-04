@@ -50,7 +50,10 @@
 typedef struct SpinnerProgressEntry { // size 0x8
     f32 position;                     // 0x0
     u16 rotation;                     // 0x4
-    u8 flags;                         // 0x6
+    u8 saved : 1;                     // 0x6:0
+    u8 visible : 1;                   // 0x6:1
+    u8 active : 1;                    // 0x6:2
+    u8 : 5;                           // 0x6:3
     u8 unused;                        // 0x7
 } SpinnerProgressEntry;
 
@@ -72,8 +75,8 @@ static i32 SpinnerFindSpecial(WORLDINFO *world, nuhspecial_s *special, char *nam
 }
 
 extern "C" {
-    nuhspecial_s thingsSceneArm = {0};
-    nuhspecial_s thingsSceneBase = {0};
+    static nuhspecial_s thingsSceneArm = {0};
+    static nuhspecial_s thingsSceneBase = {0};
     static ADDGIZMOTYPE GizmoRegistrySpinnerAddType = {0};
 }
 
@@ -424,7 +427,7 @@ extern "C" void GizSpinner_Draw(WORLDINFO *world_pointer, void *data, f32 frame_
     f32 ground_height;
     i32 index;
     i32 arm_index;
-    if (world->spinners == NULL || world->current_level->max_spinners == 0) {
+    if (world->spinners == NULL) {
         return;
     }
     for (index = 0; index < world->current_level->max_spinners; ++index) {
@@ -794,12 +797,12 @@ extern "C" void GizSpinner_StoreProgressData(WORLDINFO *world_ptr, void *data, v
         return;
     }
     for (index = 0; index < world->current_level->max_spinners; ++index, ++progress) {
-        spinner = &world->spinners[index];
-        if (spinner->flags & GIZSPINNER_FLAG_VALID) {
-            progress->flags |= 1;
+        if (world->spinners[index].flags & GIZSPINNER_FLAG_VALID) {
+            spinner = &world->spinners[index];
+            progress->saved = 1;
             progress->rotation = spinner->target_rotation;
-            progress->flags = (u8)((progress->flags & ~4u) | ((~(spinner->flags >> 1) & 1u) << 2));
-            progress->flags = (u8)((progress->flags & ~2u) | ((~(spinner->flags >> 2) & 1u) << 1));
+            progress->active = (spinner->flags & GIZSPINNER_FLAG_INACTIVE) == 0;
+            progress->visible = (spinner->flags & GIZSPINNER_FLAG_HIDDEN) == 0;
             if (GameAnimSet_IsAnimationReset(spinner->anim_set)) {
                 progress->position = 0.0f;
             }
@@ -825,19 +828,19 @@ extern "C" void GizSpinner_ClearProgress(void *owner, void *progress_ptr) {
 }
 
 static void SpinnerResetEntry(GIZSPINNER_s *spinner, SpinnerProgressEntry *progress) {
-    if (progress != NULL && (progress->flags & 1) != 0) {
+    if (progress != NULL && progress->saved != 0) {
         spinner->rotation = progress->rotation;
         if (progress->position == 1.0f) {
             GameAnimSet_JumpToEnd(spinner->anim_set);
         } else {
             GameAnimSet_JumpToAnimPos(spinner->anim_set, progress->position);
         }
-        if ((progress->flags & 4) != 0) {
+        if (progress->active != 0) {
             spinner->flags &= ~GIZSPINNER_FLAG_INACTIVE;
         } else {
             spinner->flags |= GIZSPINNER_FLAG_INACTIVE;
         }
-        if ((progress->flags & 2) != 0) {
+        if (progress->visible != 0) {
             spinner->flags &= ~GIZSPINNER_FLAG_HIDDEN;
         } else {
             spinner->flags |= GIZSPINNER_FLAG_HIDDEN;

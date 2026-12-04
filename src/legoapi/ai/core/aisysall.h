@@ -96,7 +96,6 @@ extern "C" {
     void xState(NUFPAR *parser);
     extern AIACTIONDEF *game_aiactiondefs;
     extern AIACTIONDEF api_aiactiondefs[];
-    extern AICONDITIONDEF *game_aiconditiondefs;
     void InitFn_AIActionParseSpeed(AI_PARSE_SPEED);
     void InitFn_AIBigJumpToDestination(AI_BIG_JUMP_TO_DESTINATION);
     void InitFn_AIRespawnOnPath(AI_RESPAWN_ON_PATH);

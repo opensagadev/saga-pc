@@ -50,7 +50,7 @@ extern u32 NuAllocHeaderMetadata[3];
 
 static NUALLOC_ARENA NuAllocArenaStorage;
 NUALLOC_RECORD *NuAllocRecordHead = 0;
-u32 NuAllocTrackedBytes = 0;
+static u32 NuAllocTrackedBytes = 0;
 
 void NuAllocSetManager(void *manager) {
     NuAllocManager = manager;

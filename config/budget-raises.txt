@@ -422,6 +422,14 @@ config/oddscan-budget.json volatile-other 54 PR #9 merged with df23fc373: retain
 config/oddscan-budget.json volatile-other 59 PR #9 merged with eae463551: retain the PC_NUDATFILEINFO.is_used reloads alongside main's worker-shared volatile fields.
 config/oddscan-budget.json address-name 6296 src/unreferenced_data.c: 885 unreferenced data ranges (no mapped code or table reads them) defined under their original addresses so the data coverage counts them; each takes its real name once a reader is recovered; 81 fun_ functions renamed from Android order, identical bodies and the Chris space-level order lower it again
 config/oddscan-budget.json data-file 7 src/unreferenced_data.c holds the unreferenced data ranges as byte tables
+config/oddscan-budget.json define-in-unit 23 retail has no out-of-line copy of the invented DebugRect (nudebug_pc.cpp) and TerrainStoreScanShape (gameliball.cpp) helpers, so their bodies are now macros expanded at each site (UpdateGeometry 44.9% to 98.6%, ScanTerrain 70.9% to 75.7%)
+config/oddscan-budget.json declspec-align 197 retail aligns the clip boxes in DisplayClipMaterialsPC (16-byte slots in an and esp,-16 frame)
+config/oddscan-budget.json magic-flag 2556 SampleDevice reads the POV direction bits as (PcInputPovBits[direction] >> n) & 1, bit 0 included, as retail indexes the table per read
+config/declscan-budget.json C 463 the AI script diagnostic hooks are defined in aisysall.c after their argument-less callers (an earlier definition drops those calls), so the unit declares them first
+config/oddscan-budget.json magic-flag 2557 the legogame constant-first comparisons were rewritten variable-first, and the scanner sees a flag test it did not match in the 0 != (x & mask) form
+config/oddscan-budget.json magic-state 4302 NetStats::Draw stores its graph colours as ARGB literals in each overbrightening branch, as the inlined colour helper does
+config/oddscan-budget.json magic-flag 2558 InitStatusScreen_Alt sets the status packet's character flag through the new byte member instead of a (u8 *) cast of flags
+config/oddscan-budget.json placeholder-field 1079 STATUSPACKET_LSW_s gives the top byte of flags its own u8 member, so the three bytes before it need a placeholder array
 config/oddscan-budget.json comment-retail 18 edpartParticleReset (0x64a1a0) preserves the retail 512-emitter reset bound despite the PC array containing only 40 entries.
 config/oddscan-budget.json match-exception 82 edpartParticleReset (0x64a1a0): PC instructions and the Android body both retain the 512-emitter reset bound; document that native overrun instead of adding a guard.
 config/oddscan-budget.json address-name 4689 Recover the 129-byte specular-light state wrapper at 0x5c1570 as fun_005c1570; its original name is unknown and its C linkage keeps the existing address-name classification.
@@ -446,10 +454,13 @@ config/castscan-budget.json void-pointer-cpp 1312 PR #14 merged with eae463551: 
 config/oddscan-budget.json address-name 6311 PR #14 merged with 4021a0d90: retain the recovered specular, geometry, palette and clone routines whose original names remain unknown; the scene relocation now uses main's NuGScnReadForMultiRender identity.
 config/castscan-budget.json int-pointer 641 NuGScnReadForMultiRender computes the native 32-bit relocation delta and the 16-byte-aligned renderer snapshot address.
 config/oddscan-budget.json match-exception 72 Retain the two documented native bugs: edpartParticleReset uses 512 entries for the PC 40-entry array, and NuGScnReadForMultiRender preserves its original chunk updates and second copy pass.
-
 config/castscan-budget.json const 981 inherit upstream 4021a0d90: the gameliball C++ unity conversion requires explicit literal/const conversions (upstream lowered its 982 allowance to 981); the fork CI merge base predates that conversion.
 config/castscan-budget.json declaration-type 848 inherit upstream 4021a0d90: the gameliball C++ unity conversion requires explicit pointer conversions (upstream lowered its 853 allowance to 848); the fork CI merge base predates that conversion.
-
 config/oddscan-budget.json address-name 6314 two recovered V2SessionManager accessors retain their unknown native-address names at the definitions and call sites; their original source names are unavailable.
-
 config/oddscan-budget.json address-name 6315 recover the native translation-row helper at 0x00634150 called by VuMtx::SetTranslation; retain its address name because the original unit-local name is unknown.
+
+config/oddscan-budget.json comment-retail 20 document the existing native shader-handle bound while replacing prefix views with the actual NuShaderObject slots.
+config/oddscan-budget.json match-exception 73 PCShaderRecordFromHandle preserves the native acceptance of handle 400, one past the 400-element array; the recovered class type does not add a guard.
+
+config/castscan-budget.json signedness 1812 lower the batch's previous 1817 allowance after integrating df37aee7e; preserve the recovered native scene, palette and geometry pointer/record conversions.
+config/castscan-budget.json void-pointer-cpp 1310 lower the batch's previous 1311 allowance after integrating main; retain required NuMemAlloc and PCDynamicGeometryLock conversions in recovered scene/geometry cloning.

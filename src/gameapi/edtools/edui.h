@@ -237,11 +237,8 @@ extern "C" {
     struct eduiitem_s *eduiItemColourPickCreate(u32 arg0, void *arg1, void *arg2, char *arg3);
     struct eduiitem_s *eduiItemSelWithClipColourCreate(u32 data, void *colours, i32 selected, i32 group, void *callback, char *text);
     extern struct edcam_s *gp_cam;
-    extern i32 ed_init;
     void edmainClose(void);
-    extern struct nucamera_s *edinternalcam;
     void eduiInit(void);
-    extern char ed_levelfile[256];
     void eduiInitMaterials(void);
     void cbGradChange(void);
     edui_gradient_node_s *eduiGradStageAddRGB(edui_gradient_pick_s *item, f32 time, f32 red, f32 green, f32 blue);
@@ -254,11 +251,6 @@ extern "C" {
     struct eduiitem_s *eduiItemSliderCreateInt(u32 data, void *colours, i32 group, void *callback, i32 minimum, i32 maximum, i32 value,
                                                char *text);
     i32 eduiItemSetText(struct eduiitem_s *item, char *text);
-    extern char *textrow[4];
-    extern i32 numInteracts;
-    extern u32 edui_cursor_buttons;
-    extern f32 edui_cursor_y;
-    extern i32 selection_value;
     extern char FS_ParentEntry[8];
 #ifdef __cplusplus
 }
@@ -435,7 +427,6 @@ extern "C" {
     void cbSel(struct eduimenu_s *arg0, struct eduiitem_s *item);
     void eduiMenuRender(struct eduimenu_s *menu);
     void cbSubMenu(struct eduimenu_s *menu, struct eduiitem_s *item);
-    extern struct eduimenu_s *default_active_menu;
     i32 eduiMenuProcessAux(struct eduimenu_s *menu, f32 delta_time, struct FRAME_PAD *pad);
     i32 eduiProcessInteracts(struct eduimenu_s *menu, struct FRAME_PAD *pad);
     extern struct eduimenu_s *submenu0;
@@ -559,8 +550,6 @@ extern "C" {
                                            char *text);
     i32 eduicbInteractSel(struct edui_interact_s *arg0);
     void eduiItemFilePickSetFmt(struct edui_file_pick_s *item, char *format);
-    extern struct edui_interact_s *eduiInteractLocked;
-    extern edui_interact_s eduiInteracts[64];
     eduiitem_s *eduiItemExpanderCreate(u32 data, const void *colours, void *callback, char *text);
     eduiitem_s *eduiItemFilterCreate(u32 data, void *colours, char *text, char *value);
     eduiitem_s *eduiItemPropCreate(u32 data, void *colours, void *selected, void *changed, void *button, i32 button_type, char *text,

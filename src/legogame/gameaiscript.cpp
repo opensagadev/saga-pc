@@ -396,7 +396,7 @@ static void GizActionNextLocator(AISYS *sys, AILOCATORSET *set, i32 looping, i32
     if (locator != NULL) {
         i32 index;
         for (index = 0; index < set->locator_count; ++index) {
-            if (locator == &sys->locators[set->locator_entries[index]]) {
+            if (&sys->locators[set->locator_entries[index]] == locator) {
                 set->assigned[index] = 0xff;
                 current = index;
                 break;
@@ -408,8 +408,9 @@ static void GizActionNextLocator(AISYS *sys, AILOCATORSET *set, i32 looping, i32
     }
     candidate = current;
     for (;;) {
+        i32 count = set->locator_count;
         candidate += direction;
-        if (candidate >= set->locator_count) {
+        if (candidate >= count) {
             if (finish_at_end != 0) {
                 object->ai->locator = NULL;
                 return;
@@ -419,15 +420,15 @@ static void GizActionNextLocator(AISYS *sys, AILOCATORSET *set, i32 looping, i32
             } else {
                 direction = -1;
                 object->flags_low |= 0x100000;
-                candidate = set->locator_count - 2;
+                candidate = count - 2;
             }
         } else if (candidate < 0) {
             if (looping != 0) {
-                candidate = set->locator_count - 1;
+                candidate = count - 1;
             } else {
                 object->flags_low &= ~0x100000;
-                direction = 1;
                 candidate = 1;
+                direction = 1;
             }
         }
         if (candidate == current) {
@@ -4407,7 +4408,8 @@ i32 Action_AttackOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *p
         }
         distance_squared = NuVecDistSqr(&target->position, &((APIOBJECT *)packet->owner)->position, &delta);
         attack_range = target->ai_packet.mover_height + processor->action_data_4 + object->ai_packet.mover_height;
-        if (distance_squared < (attack_range * attack_range)) {
+        attack_range *= attack_range;
+        if (distance_squared < attack_range) {
             fire = 1;
         }
     } else {
@@ -4606,8 +4608,12 @@ i32 Action_EngageOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pack
             AIMoveInstruction(packet, &opponent->ai_packet.last_path_position, stopping_distance, &opponent->ai_packet.path_info,
                               AIMOVE_RETREAT, retreat_parameter);
             packet->goal_speed_mode = 0;
-        } else if ((StartupGameFlag1 == 0 || (processor->action_data_1 & AIENGAGE_KEEP_RANGE) == 0) &&
-                   distance_squared > (goal_range + aitol) * (goal_range + aitol)) {
+        } else if (StartupGameFlag1 == 0 && distance_squared > (goal_range + aitol) * (goal_range + aitol)) {
+            AIMoveInstruction(packet, &opponent->ai_packet.last_path_position, stopping_distance, &opponent->ai_packet.path_info,
+                              AIMOVE_TO_DESTINATION, goal_range);
+            packet->goal_speed_mode = 0;
+        } else if (StartupGameFlag1 != 0 && distance_squared > (goal_range + aitol) * (goal_range + aitol) &&
+                   (processor->action_data_1 & AIENGAGE_KEEP_RANGE) == 0) {
             AIMoveInstruction(packet, &opponent->ai_packet.last_path_position, stopping_distance, &opponent->ai_packet.path_info,
                               AIMOVE_TO_DESTINATION, goal_range);
             packet->goal_speed_mode = 0;
@@ -4667,7 +4673,6 @@ extern "C" i32 Action_ShootAtOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AI
     f32 distance;
     i32 outside_arc;
     NUVEC relative;
-    f32 interval_2;
 
     explicit_range = 0;
     if (packet == NULL || packet->owner == NULL || ((APIOBJECT *)packet->owner)->owner == NULL) {
@@ -4744,8 +4749,7 @@ extern "C" i32 Action_ShootAtOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AI
         processor->action_timer -= param_6;
     }
     if (opponent->dead == 0 && processor->action_timer <= 0.0f) {
-        interval_2 = processor->action_data_5;
-        processor->action_timer = (f32)(NuRandFloat() * interval_2 + 0.5 * interval_2);
+        processor->action_timer = (f32)(NuRandFloat() * processor->action_data_5 + processor->action_data_5 * 0.5);
         if (PartyMemberInWay(object, opponent) == 0) {
             object->player.pad->buttons_pressed |= GAMEPAD_ACTION;
             object->script_fire_target = opponent;
@@ -5474,7 +5478,7 @@ extern "C" i32 Action_CreateSplineCreatures(AISYS *system, AISCRIPTPROCESS *proc
     NUVEC spline_offset = {0.0f, 0.0f, 0.0f};
     i32 i;
     struct nugspline_s *spline;
-    i32 model;
+    i16 model;
     i16 models[10];
     struct nugspline_s *splines[32];
     SPLINEPOS spline_position;
@@ -5597,7 +5601,7 @@ extern "C" i32 Action_CreateSplineCreatures(AISYS *system, AISCRIPTPROCESS *proc
             object->initial_position = position;
             object->collision_position = position;
             plr_lastpos = position;
-            object->start_position = position;
+            object->start_position = plr_lastpos;
             GameObjectOrigin(object);
             object->last_safe_position = object->position;
             object->ai_update_position = object->position;
@@ -9931,10 +9935,10 @@ extern "C" i32 Action_GetLocatorFromSet(AISYS *sys, AISCRIPTPROCESS *processor, 
     }
 
     if (ignore_assigned == -1) {
-        if (!next) {
-            ignore_assigned = 1;
-        } else {
+        if (next) {
             ignore_assigned = 0;
+        } else {
+            ignore_assigned = 1;
         }
     }
     if (object == NULL) {

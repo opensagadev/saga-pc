@@ -87,20 +87,25 @@ declares `__declspec(align(16))`.
 
 ### What data.cpp still holds
 
-Every other global is defined in its owning unit. `src/data.cpp` keeps nine
+Every other global is defined in its owning unit. `src/data.cpp` keeps six
 definitions, each because its owning unit cannot define it yet without
 changing code; each was moved and its proof failed:
 
 | global | owner by the rule | why it stays |
 |---|---|---|
-| `bad_fluff`, `bad_equiv` | nu2api/nucore_includes.c | NuStringIsFluff and NuStringBadSubString compile differently with the tables in their unit |
 | `PCDeviceBackend`, `PCDeviceStateCache` | nu2api/pc_device.cpp | C++ objects with constructor and destructor: their initialiser and atexit functions come out differently in that unit |
 | `nu_keyboard_owner` | nu2api/pc_input.cpp | the same |
 | `Text_LanguageList_Default` | legoapi/text.c | its initialiser copies string pointers at startup, which is C++; the owner is a C unit |
-| `debris_box_corners` | nu2api/nuparticle_state.c | NuRndrSetDebBox compiles differently |
 | `id_GRABCONTROL`, `id_GRABR2CONTROL` | legogame/game_obj.c | Tag_UpdateHint compiles differently with either one in its unit |
 
 They belong to the tuning of the fragile functions ([fragile-flips.md](../compiler/fragile-flips.md)).
+
+`bad_fluff`, `bad_equiv` and `debris_box_corners` used to be here too: they
+were declared `const`, so VC8 folded their values into the users. Retail
+keeps them in `.data`, so they are not `const`; without it they sit in their
+own units again. The same rule holds for any global: one that retail places
+in `.data` (0x7ef000 up) is writable, and a `const` on it lets VC8 fold
+values that retail loads from memory.
 
 ### What `matching.json` covers
 
@@ -120,4 +125,4 @@ alignment padding. `python3 tools/datadiff.py` gives the current list. Known ope
 
 - `MenuInfo` (`src/gameapi/gamemenuall.cpp`, class a): slots whose retail functions are not ported yet,
   so those menus have no enter, draw or update step (`--symbol MenuInfo --slots` lists them).
-- The nine globals still in `src/data.cpp` (above).
+- The six globals still in `src/data.cpp` (above).

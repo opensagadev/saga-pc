@@ -222,6 +222,7 @@ NU_FMV_TEXTURE NuFmvTexture = {0}; // 0x029a99e0
 /* Opens the Bink movie beside the named texture (same name, .bik) and makes a material that shows it. */
 NU_FMV_TEXTURE *NuFmvTextureOpen(char *name, VARIPTR *buffer) {
     VARIPTR saved = *buffer;
+    NU_FMV_TEXTURE *result;
     char path[512];
     i32 length;
     NuFileGetCurrentDirectory(path);
@@ -232,7 +233,8 @@ NU_FMV_TEXTURE *NuFmvTextureOpen(char *name, VARIPTR *buffer) {
         path[length - 2] = 'i';
         path[length - 1] = 'k';
     }
-    memset(&NuFmvTexture, 0, sizeof(NU_FMV_TEXTURE));
+    result = &NuFmvTexture;
+    memset(result, 0, sizeof(NU_FMV_TEXTURE));
     if (FmvOpen(&NuFmvTexture.movie, path, 1, 0.0f, 0) == 1) {
         NuFmvTexture.v0 = 0.0f;
         NuFmvTextureActive = 1;
@@ -251,10 +253,10 @@ NU_FMV_TEXTURE *NuFmvTextureOpen(char *name, VARIPTR *buffer) {
         }
         if (NuFmvTexture.material == NULL) {
             NuFmvTextureClose(&NuFmvTexture);
+            result = NULL;
             *buffer = saved;
-            return NULL;
         }
-        return &NuFmvTexture;
+        return result;
     }
     NuFmvTexture.open = 0;
     NuFmvTextureClose(&NuFmvTexture);

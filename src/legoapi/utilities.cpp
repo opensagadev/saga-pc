@@ -82,7 +82,7 @@ static void ReflectionCopyMatrix(NUMTX *result, NUMTX *source) {
 }
 
 static void UtilitiesMtxSetIdentity(NUMTX *matrix) {
-    ReflectionCopyMatrix(matrix, (NUMTX *)&ANI3_EVAL_IDENTITY_MATRIX);
+    ReflectionCopyMatrix(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
 }
 
 NUVEC v001 = {0.0f, 0.0f, 1.0f};
@@ -1178,10 +1178,12 @@ i32 OutSideSplineArea(NUVEC *position, NUGSPLINE *spline, NUVEC *edge_end, NUVEC
         NUVEC previous_point;
         NUVEC end_point;
         NUVEC start_point;
-        NUVEC a;
-        NUVEC b;
         i32 previous;
         i32 next;
+        f32 ax;
+        f32 az;
+        f32 bx;
+        f32 bz;
         f32 next_distance;
         f32 previous_distance;
         if (closest_index == 0) {
@@ -1196,12 +1198,12 @@ i32 OutSideSplineArea(NUVEC *position, NUGSPLINE *spline, NUVEC *edge_end, NUVEC
         }
         next_point = spline->pts[next];
         previous_point = spline->pts[previous];
-        a.x = next_point.x - position->x;
-        a.z = next_point.z - position->z;
-        b.x = previous_point.x - position->x;
-        b.z = previous_point.z - position->z;
-        next_distance = a.x * a.x + a.z * a.z;
-        previous_distance = b.x * b.x + b.z * b.z;
+        ax = next_point.x - position->x;
+        az = next_point.z - position->z;
+        bx = previous_point.x - position->x;
+        bz = previous_point.z - position->z;
+        next_distance = ax * ax + az * az;
+        previous_distance = bx * bx + bz * bz;
         if (previous_distance <= next_distance) {
             end_point = closest;
             start_point = previous_point;
@@ -1530,6 +1532,8 @@ void DrawObjectOnCharacter(WORLDINFO *world, GAMEOBJECT *object, i32 object_id, 
     CHARACTER_MODEL_LAYERS *model;
     NUMTX matrix;
     NUMTX reflected;
+    NUVEC adjustment;
+    NUVEC offset;
     dco_locatorposonly = 0;
     rotate_z = dco_prerotatez;
     dco_prerotatez = 0;
@@ -1589,9 +1593,7 @@ void DrawObjectOnCharacter(WORLDINFO *world, GAMEOBJECT *object, i32 object_id, 
     if (rotate_z != 0) {
         NuMtxPreRotateZ(&matrix, rotate_z);
     }
-    if (object_id != -1 && CutSceneSys->object_id == object_id && DisguiseAdjustFn != NULL) {
-        NUVEC adjustment;
-        NUVEC offset;
+    if (object_id != -1 && object_id == CutSceneSys->object_id && DisguiseAdjustFn != NULL) {
         DisguiseAdjustFn(id, hat, &adjustment, &offset);
         if (adjustment.x != 1.0f || adjustment.y != 1.0f || adjustment.z != 1.0f) {
             NuMtxPreScale(&matrix, &adjustment);

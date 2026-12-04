@@ -65,7 +65,8 @@ typedef ShaderBuilderGen ShaderCompilerBase;
 
 class HLSLShaderBuilder : public ShaderBuilderGen { // size 0xbd0
   public:
-    HLSLShaderBuilder(VirtualStackAllocator &);
+    HLSLShaderBuilder(VirtualStackAllocator &allocator) : ShaderCompilerBase(allocator, 0) {
+    }
 
     virtual ~HLSLShaderBuilder() {
     }

@@ -13,7 +13,6 @@ extern "C" {
     extern i16 tON;
     extern i16 tOFF;
     extern f32 opts_sfx_wait;
-    extern i32 opts_sfx_i;
     void MenuDrawNewGame(MENU *menu);
     void MenuUpdateNewGame(MENU *menu);
     extern i16 dat_00880824;
@@ -59,7 +58,6 @@ extern "C" {
     extern i32 MenuKeyboardPending;
     void UpdateGameMenu(GAMEPAD *, i32);
     extern char *apitxt_PCPRESSSTARTFE;
-    extern f32 newgamewait;
     extern u8 AlternateHudColourBytes[8];
     extern u8 AlternateHudRgb[3];
     void MenuDrawShop(MENU *menu);

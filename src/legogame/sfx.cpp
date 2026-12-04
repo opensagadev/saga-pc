@@ -446,7 +446,7 @@ void SetLevelSfxBits(WORLDINFO *world) {
 
     for (character_id = 0; character_id < apicharsys->character_count; ++character_id) {
         model_id = apicharsys->playermodelids[character_id];
-        if (model_id == -1 || (apicharsys->models[model_id].flags & 1) == 0) {
+        if (model_id == -1 || apicharsys->models[model_id].area == 0) {
             continue;
         }
 

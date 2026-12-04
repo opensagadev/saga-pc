@@ -92,8 +92,6 @@ void LedgeTerrain_MoveCode(GAMEOBJECT *object) {
         f32 push;
         f32 speed;
         NUVEC offset;
-        f32 anim_speed;
-        f32 magnitude;
         if ((object->player.pad->buttons_pressed & GAMEPAD_JUMP) != 0) {
             f32 height;
             StartJump(object, 0);
@@ -145,8 +143,7 @@ void LedgeTerrain_MoveCode(GAMEOBJECT *object) {
             if (push > NuTrigTable[0x3555]) {
                 if (LEGOACT_LEDGE_RIGHT != -1 && object->character_model->model_data_b[LEGOACT_LEDGE_RIGHT] != NULL) {
                     object->player.context_animation = LEGOACT_LEDGE_RIGHT;
-                    anim_speed = AnimSpeed(object->character_model, LEGOACT_LEDGE_RIGHT);
-                    *(u32 *)&speed = *(u32 *)&anim_speed & 0x7fffffff;
+                    speed = ClimbingFabs(AnimSpeed(object->character_model, object->player.context_animation));
                 } else {
                     if (LedgeTerrain_CheckAnims != 0) {
                         return;
@@ -156,9 +153,7 @@ void LedgeTerrain_MoveCode(GAMEOBJECT *object) {
             } else if (push < -NuTrigTable[0x3555]) {
                 if (LEGOACT_LEDGE_LEFT != -1 && object->character_model->model_data_b[LEGOACT_LEDGE_LEFT] != NULL) {
                     object->player.context_animation = LEGOACT_LEDGE_LEFT;
-                    anim_speed = AnimSpeed(object->character_model, LEGOACT_LEDGE_LEFT);
-                    *(u32 *)&magnitude = *(u32 *)&anim_speed & 0x7fffffff;
-                    speed = -magnitude;
+                    speed = -ClimbingFabs(AnimSpeed(object->character_model, object->player.context_animation));
                 } else {
                     if (LedgeTerrain_CheckAnims != 0) {
                         return;

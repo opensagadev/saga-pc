@@ -34,7 +34,6 @@ extern "C" {
     extern struct numtl_s *edLevel2dMtl;
     extern struct numtl_s *edLevel3dMtl;
     extern struct numtl_s *edLevelTexMtl;
-    extern NUMTX *NewMtx;
     extern struct eduimenu_s *edLevelActiveMenu;
     extern struct eduimenu_s *edLevelDestroyThisMenu2;
     extern struct eduimenu_s *edLevelDestroyThisMenu;
@@ -42,7 +41,6 @@ extern "C" {
     extern struct eduimenu_s *edLevelPinnedMenu;
     extern i32 EdLevelFnt;
     extern i32 EdLevelFntScale;
-    extern i32 NewMtl;
     extern i32 NewPrim;
     extern i32 edLevelDestroyActiveMenu;
     extern i32 edlevel_mouseandkeyboard;

@@ -68,7 +68,7 @@ void FtpFile::Term() {
 
 /* Once an accepted send's message is no longer shared, start a fresh one. */
 void FtpFile::Update() {
-    if (direction == 1 && message.data != NULL && message.data->references == 1 && accepted == 1) {
+    if (direction == 1 && message.GetReferenceCount() == 1 && accepted == 1) {
         NETMESSAGE next(0xc);
         message = next;
         next.Release();

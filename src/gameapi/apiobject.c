@@ -50,7 +50,7 @@ APICHARSYS *apicharsys = 0;
 i32 append = 0;
 i32 nopakfile = 0;
 i32 (*RedirectAnimFn)(char *, void *, CHARACTERANIM_CONFIG *, char *) = 0;
-void *RedirectAnimList = 0;
+static void *RedirectAnimList = 0;
 i32 drawcharactermodel_nobsa = 0;
 i32 drawcharactermodel_noani = 0;
 i32 drawcharactermodel_restpose = 0;
@@ -1218,7 +1218,7 @@ void AddAnimEffects(CHARACTER_MODEL_LAYERS *model, APICHARACTERDATA *character_d
 }
 
 void APICharacterModelReset(CHARACTER_MODEL_LAYERS *model) {
-    model->flags &= 0xfe;
+    model->area = 0;
     model->model_id = 0;
     model->state = 0;
     model->hierarchy = NULL;
@@ -1278,7 +1278,7 @@ void *LoadAnim(char *path, i32 area_animation, VARIPTR *cursor, VARIPTR end) {
     return NULL;
 }
 
-char RedirectAnimDir[64] = "chars\\commonanims\\";
+static char RedirectAnimDir[64] = "chars\\commonanims\\";
 
 void APIObjectRegisterAnimRedirect(i32 (*callback)(char *, void *, CHARACTERANIM_CONFIG *, char *), void *list, char *directory) {
     i32 length = NuStrLen(directory);
@@ -1508,7 +1508,7 @@ void APILoadCharacterModels(APICHARACTERMODELLIST *list, i32 area_animation, VAR
         }
         if (loaded != 0) {
             model->model_id = (i16)model_id;
-            model->flags = (model->flags & ~1) | (area_models != 0 && list->count != 0 ? 1 : 0);
+            model->area = area_models != 0 && list->count != 0;
             apicharsys->playermodelids[model_id] = (i16)apicharsys->loaded_model_count;
             if (area_animation != 0) {
                 ++apicharsys->permanent_model_count;

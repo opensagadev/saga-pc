@@ -15,7 +15,6 @@ extern "C" {
     i32 Door_GetOutput(GIZMO *gizmo, i32 arg1, i32 arg2);
     char *Door_GetOutputName(GIZMO *arg0, i32 arg1);
     extern char door_gizmotype_id;
-    extern i32 door_cutscenesnap;
     ADDGIZMOTYPE *Door_RegisterGizmo(i32);
     extern struct DOOR_s *Door_Last;
 #ifdef __cplusplus

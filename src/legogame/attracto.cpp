@@ -464,7 +464,7 @@ static void AttractoStartSuction(GAMEOBJECT *object) {
     object->player.launch_origin = v000;
 }
 
-NUVEC AttractoBackPackCountPos = {0.0f, 0.45f, 0.15f};
+static NUVEC AttractoBackPackCountPos = {0.0f, 0.45f, 0.15f};
 
 void Attracto_MoveCode(WORLDINFO *world, GAMEOBJECT *object) {
     i32 available;

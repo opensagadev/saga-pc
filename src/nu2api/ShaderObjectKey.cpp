@@ -37,7 +37,7 @@ void PC_SHADER_MATERIAL_FILTER::Initialize(const NUSHADERMTLDESC *desc, const NU
         second_path = 0;
     }
     layer_count = variant == 0;
-    if (first_path != 0 || (variant == 0 && (desc->layer_flags & PC_SHADER_LAYER_GLOW) != 0)) {
+    if (first_path != 0 || (variant == 0 ? (desc->layer_flags & PC_SHADER_LAYER_GLOW) != 0 : 0)) {
         ++layer_count;
     }
     if (second_path != 0) {

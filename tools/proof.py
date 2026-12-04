@@ -225,7 +225,7 @@ def verdict(before, after):
     for kind in ("functions", "data"):
         old, new = exact(before, kind), exact(after, kind)
         lost, gained = sorted(set(old) - set(new)), sorted(set(new) - set(old))
-        flips = [a for a in lost if kind == "functions" and old[a] in fragile]
+        flips = [a for a in lost if kind == "functions" and re.sub(r"^\?(\w+)@.*", r"\1", old[a]) in fragile]
         real = [a for a in lost if a not in flips]
         lost_real += len(real)
         text = f"{kind} {len(old)}->{len(new)} (+{len(gained)} -{len(real)}"

@@ -372,7 +372,7 @@ extern "C" {
     }
 
     static u64 routemask_efloor_on = 0;
-    nuhspecial_s *hspecial_efloor = 0;
+    static nuhspecial_s *hspecial_efloor = 0;
     f32 eFloor_timer = 0;
     static u64 routemask_efloor_off = 0;
 

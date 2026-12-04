@@ -173,10 +173,8 @@ extern "C" {
     i32 rtlDynamicMasterEnable(i32);
     void rtlSetLights(struct RTL_DATA *);
     void rtlApplySetScale(void *, struct RTL_DATA *, NUVEC *, struct numtx_s *, i32, f32);
-    extern i32 rtl_dynamic_lights_enabled;
     extern i32 rtl_error;
     extern f32 rtl_frametime;
-    extern f32 rtl_shadow_blend_rate;
     extern f32 rtlwob;
     extern NUVEC RtlUnitDirectionYPc;
     extern NUVEC RtlUnitDirectionZPc;

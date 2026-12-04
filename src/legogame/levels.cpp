@@ -1225,7 +1225,7 @@ void LoadAreaCharacters(void) {
     }
     saved_override = AreaGetKeyboardOverride();
     VehicleArea = Area != -1 && (ADataList[Area].flags & AREAFLAG_VEHICLE_AREA) != 0;
-    BonusArea = -1 != Area && (ADataList[Area].flags & AREAFLAG_BONUS_AREA) != 0;
+    BonusArea = Area != -1 && (ADataList[Area].flags & AREAFLAG_BONUS_AREA) != 0;
     AreaGlobals.vehicle_area = VehicleArea != 0 && BonusArea == 0;
     AreaDataLoaded = 0;
     loadareadata_loadlevel = 0;
@@ -1235,7 +1235,7 @@ void LoadAreaCharacters(void) {
     if (!(Area != -1 && Area != last_area && (ADataList[Area].flags & AREAFLAG_ENDING_AREA) == 0 && new_level_from_menu == 0 &&
           ((HUB_ADATA != NULL && last_area == HUB_ADATA->index) || netnewgame != 0 ||
            (GAMEDEMO != 0 && (LastLData == TITLES_LDATA || LastLData == STATUS_LDATA))))) {
-        if (0 != SuperStory && (ADataList[Area].flags & AREAFLAG_ENDING_AREA) != 0) {
+        if (SuperStory != 0 && (ADataList[Area].flags & AREAFLAG_ENDING_AREA) != 0) {
             load_type = 1;
         } else if (last_area != -1 && LastLData != NULL && (LastLData->flags & LEVEL_STATUS) != 0 &&
                    ADataList[Area].flags != AREAFLAG_ENDING_AREA && HUB_ADATA != NULL && Area != HUB_ADATA->index) {
@@ -1271,8 +1271,8 @@ void LoadAreaCharacters(void) {
     loadareadata_loadlevel = 1;
     WorldInfo_ReArrangeBuffers(Area, last_area);
     SetBackgroundMusic(1);
-    if (load_type == 2 && AreaCrawlMusicEnabled != 0 && Game.options_save.music_enabled != 0 && NOSOUND == 0 && 0 == NOMUSIC) {
-        if (Arcade == 0 && Area != -1 && -1 != ADataList[Area].episode_index) {
+    if (load_type == 2 && AreaCrawlMusicEnabled != 0 && Game.options_save.music_enabled != 0 && NOSOUND == 0 && NOMUSIC == 0) {
+        if (Arcade == 0 && Area != -1 && ADataList[Area].episode_index != -1) {
             i32 handle = music_man.GetTrackHandle(1, crawl_music[ADataList[Area].episode_index]);
             music_man.SelectTrackByHandle(1, handle);
             if (music_man.GetTrackHandle(1, NULL) != -1) {
@@ -1312,12 +1312,12 @@ void LoadAreaCharacters(void) {
         LoadTime += FRAMETIME;
         if (icon_stage == 0) {
             if (CharacterDataLoad == 2 ||
-                (CharacterDataLoad != 0 && NULL != APICharacterLoaded(PlayerID[0]) && APICharacterLoaded(PlayerID[1]) != NULL)) {
+                (CharacterDataLoad != 0 && APICharacterLoaded(PlayerID[0]) != NULL && APICharacterLoaded(PlayerID[1]) != NULL)) {
                 icon_stage = 1;
             }
         } else if (icon_stage == 1) {
             icon_time += FRAMETIME;
-            if (icon_time > 0.6f && 2 != CharacterDataLoad) {
+            if (icon_time > 0.6f && CharacterDataLoad != 2) {
                 icon_time = 0.6f;
             }
             if ((f64)icon_time >= (f64)3.9499998f) {
@@ -1326,7 +1326,7 @@ void LoadAreaCharacters(void) {
             }
         }
         if (load_type != 2) {
-            if (0 != AreaDataLoaded && icon_stage == 2 && LoadWait > 0.0f) {
+            if (AreaDataLoaded != 0 && icon_stage == 2 && LoadWait > 0.0f) {
                 LoadWait -= FRAMETIME;
                 if (LoadWait < 0.0f) {
                     LoadWait = 0.0f;

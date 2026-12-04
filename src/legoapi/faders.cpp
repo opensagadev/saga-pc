@@ -39,9 +39,7 @@ void Faders_Configure(WORLDINFO *world, char *config) {
         fader->special.scene = NULL;
         fader->special.special = NULL;
         fader->special.display_special = NULL;
-        fader->while_animating.scene = NULL;
-        fader->while_animating.special = NULL;
-        fader->while_animating.display_special = NULL;
+        fader->while_animating = fader->special;
         if (NuFParGetWord(parser) == 0 || NuSpecialFind(world->current_gscn, &fader->special, parser->word_buffer_ptr, 1) == 0) {
             continue;
         }

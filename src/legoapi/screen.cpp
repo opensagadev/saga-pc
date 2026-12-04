@@ -158,14 +158,14 @@ extern "C" {
 
     static f32 RenderBackdropWait = 0.0f;
     i32 RenderBackdropBlack = 0;
-    u8 ScreenGrabNeeded = 0;
+    static u8 ScreenGrabNeeded = 0;
     i32 screendump = 0;
     i32 pause_rndr_on = 0;
     i32 GrabScreenWhenFading = 0;
     i32 finishloop_backdroponly = 0;
     void (*RenderBackdropAlphaFn)(f32 *) = 0;
     f32 CutBorderScale = 0;
-    i32 old_pause_state = 0;
+    static i32 old_pause_state = 0;
 
     void BackDrop_ResetColours(void) {
         RenderBackdropTopR = 0.0f;
@@ -296,7 +296,7 @@ extern "C" {
     }
 
     static f32 GameFogDuration = 0;
-    GAMEFOG_STATE GameFogOld = {{0}};
+    static GAMEFOG_STATE GameFogOld = {{0}};
     static void *GameFogSet = 0;
     static i32 GameFogSnap = 0;
     nuhspecial_s RenderBackdropSpecials[4] = {0};

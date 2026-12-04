@@ -936,6 +936,7 @@ extern "C" void Grapple_MoveCode(GAMEOBJECT *object) {
         i32 swing_positive = 0;
         i32 swing_negative = 0;
         i32 up = 0;
+        i32 difference;
         const u16 input_angle = GamePad_InputAngle(object, object->player.pad);
         if (object->player.pad->input_magnitude == 0.0f && !object->player.grapple_motion->disabled) {
             if ((object->player.pad->buttons_pressed & GAMEPAD_SPECIAL) != 0) {
@@ -1062,7 +1063,6 @@ extern "C" void Grapple_MoveCode(GAMEOBJECT *object) {
             if (angle >= 0x8000) {
                 angle += 0x8000;
             }
-            i32 difference;
             object->player.takeover_start_angle =
                 TurnRot(static_cast<u16>(object->player.takeover_start_angle * 2), static_cast<u16>(2 * angle), 0x2000, &difference) >> 1;
             if ((difference > 0 && object->player.takeover_start_angle < old_angle) ||

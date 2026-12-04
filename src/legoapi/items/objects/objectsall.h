@@ -164,7 +164,6 @@ extern "C" {
     void edpartHighlightNearest(void);
     extern i32 edpart_create_type;
     extern struct part_emit_s *edpart_nearest_emit;
-    extern i32 edpart_count;
     extern i32 edpart_emitrotx;
     extern i32 edpart_emitroty;
     extern i32 edpart_emitrotz;

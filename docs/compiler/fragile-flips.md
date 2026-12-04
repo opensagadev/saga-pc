@@ -53,7 +53,7 @@ during the cleanup; each flip is logged here and they get one tuning pass once t
 | one MISSIONSYS record (0x30) | BlockadeRunnerDEjectCreature | legogame/episodeIV.c | exact | 90.96 % |
 | one MISSIONSYS record (0x30) | BoltTypes_Configure | legoapi/bolts.cpp | exact | 99.88 % |
 | one MISSIONSYS record (0x30) | SubItemMenu | legogame/shop.c | 98.31 % | 97.72 % |
-| one MISSIONSYS record (0x30) | NuRndrParticleGroup | nu2api/nu3d_platform.cpp | 94.56 % | 95.37 % |
+| one MISSIONSYS record (0x30) | NuRndrParticleGroup | nu2api/nu3d_pc_includes.cpp | 94.56 % | 95.37 % |
 | one MISSIONSYS record (0x30) | InitGameAfterConfig | legogame/game.cpp | 82.2372 % | 82.2397 % |
 | data-move declarations into headers | BlockadeRunnerDEjectCreature | legogame/episodeIV.c | 90.96 % | exact |
 | PANEL_MOVEMENT/PANEL_SYSTEM in gizpanel.h | BlockadeRunnerDEjectCreature | legogame/episodeIV.c | exact | 95.18 % |
@@ -124,6 +124,13 @@ during the cleanup; each flip is logged here and they get one tuning pass once t
 | PR #9 merged with restored translation units (5b0d0aca); private typed DebrisGlassCopyMaterial removes its unused public declaration; only the independent UpdateStatusScreen/LEVEL_STATUS constant loads exchange order | FixUpLevels | legogame/levels.cpp | exact | 99.99197 % |
 | PR #9 merged with main df23fc373; episodeIV.cpp unchanged from both parents | BlockadeRunnerDEjectCreature | legogame/episodeIV.cpp | exact | 90.96491 % |
 | PR #9 merged with main eae463551; no function-source tuning | BlockadeRunnerDEjectCreature | legogame/episodeIV.cpp | 90.96491 % | exact |
+| globals made static as in the Android source (about 220, removed header declarations) | BoulderSpawn | legogame/episodeIII.cpp | exact | 83.28 % |
+| NUVERTEXDESCRIPTOR struct in numtl.h (plain struct; the typedef form also flips FixUpLevels) | BlockadeRunnerDEjectCreature | legogame/episodeIV.cpp | exact | 95.18 % |
+| CUT_PLAYER_STATE without its unused u8 unknown_0d[3] tail (legoapi_types.h; no /GS cookie in CutScene_Configure) | BoulderSpawn | legogame/episodeIII.cpp | 83.28 % | exact |
+| NuTextureLoadOrderPC and NuTextureLoadCountPC file static in nu3d_includes.cpp (externs left nu3d_includes.h) | FixUpLevels | legogame/levels.cpp | 99.99 % | exact |
+| STATUSPACKET_LSW_s.flags as a union with its top byte (legoapi_types.h) | SubItemMenu | legogame/shop.cpp | 98.31 % | 97.72 % |
+| STATUSPACKET_LSW_s.flags as a union with its top byte (legoapi_types.h) | do_maya_mouse_camera | gameapi/edtoolsall.cpp | 98.15 % | 98.11 % |
+| STATUSPACKET_LSW_s.flags as a union with its top byte (legoapi_types.h) | NuRndrParticleGroup | nu2api/nu3d_pc_includes.cpp | 94.56 % | 95.37 % |
 | scene resource/visibility fields and file API capacity declaration (episodeIV.cpp unchanged; prior scene/visibility and file API declarations restore exact code) | BlockadeRunnerDEjectCreature | legogame/episodeIV.cpp | exact | 95.18 % |
 | unused capacity argument in NuFileExtConvert's declaration (levels.cpp unchanged; restoring only the prior declaration restores exact code) | FixUpLevels | legogame/levels.cpp | exact | 99.992 % (newly fragile) |
 | visibility result in the owning scene header (function source unchanged) | DisplaySceneRndrSpecials | nu2api/nu3d_includes.cpp | 95.11 % | 88.28 % |
@@ -135,3 +142,7 @@ during the cleanup; each flip is logged here and they get one tuning pass once t
 | PR #14 merged with 4021a0d90; gameliball.cpp unchanged from main; file-API declaration control has no effect | DebrisSetup2 | gameapi/gameliball.cpp | exact | 99.9529 % |
 | recover the two native V2SessionManager accessors in gamelib_util_types.h; bolts.cpp unchanged; corrected three-argument file API retained | BoltTypes_Configure | legoapi/bolts.cpp | 99.88461 % | exact |
 | recover the two native V2SessionManager accessors in gamelib_util_types.h; game.cpp unchanged; relocated function bytes differ | InitGameAfterConfig | legogame/game.cpp | 85.457695 % | 85.42051 % |
+| PR #14 merged with df37aee7e, compared with a fresh build of main; existing scene/file/session header changes retained | FixUpLevels | legogame/levels.cpp | exact | 99.99197 % |
+| PR #14 merged with df37aee7e, compared with a fresh build of main; episodeIII.cpp unchanged from main | BoulderSpawn | legogame/episodeIII.cpp | exact | 83.276924 % |
+| PR #14 merged with df37aee7e, compared with a fresh build of main; gameliball.cpp unchanged from main | DebrisSetup2 | gameapi/gameliball.cpp | exact | 99.9529 % |
+| PR #14 merged with df37aee7e, compared with a fresh build of main; shader owner declarations replace prefix views, particle function unchanged | NuRndrParticleGroup | nu2api/nu3d_pc_includes.cpp | 95.367874 % | 94.559586 % |

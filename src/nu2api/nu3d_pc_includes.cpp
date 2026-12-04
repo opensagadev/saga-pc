@@ -674,13 +674,13 @@ extern "C" {
         NUVEC specular_colour;             // 0xb0
     } NUPRIM_LIGHT_PACKET;
 
-    __declspec(align(16)) extern const u32 ClipOutcodeMask32[4] = {32, 32, 32, 32};
-    __declspec(align(16)) extern const u32 ClipOutcodeMask16[4] = {16, 16, 16, 16};
-    __declspec(align(16)) extern const u32 ClipOutcodeMask1[4] = {1, 1, 1, 1};
-    __declspec(align(16)) extern const u32 ClipOutcodeMask2[4] = {2, 2, 2, 2};
-    __declspec(align(16)) extern const u32 ClipOutcodeMask8[4] = {8, 8, 8, 8};
-    __declspec(align(16)) extern const u32 ClipOutcodeMask4[4] = {4, 4, 4, 4};
-    __declspec(align(16)) extern const f32 ClipOutcodeMinusOne[4] = {-1.0f, -1.0f, -1.0f, -1.0f};
+    __declspec(align(16)) u32 ClipOutcodeMask32[4] = {32, 32, 32, 32};
+    __declspec(align(16)) u32 ClipOutcodeMask16[4] = {16, 16, 16, 16};
+    __declspec(align(16)) u32 ClipOutcodeMask1[4] = {1, 1, 1, 1};
+    __declspec(align(16)) u32 ClipOutcodeMask2[4] = {2, 2, 2, 2};
+    __declspec(align(16)) u32 ClipOutcodeMask8[4] = {8, 8, 8, 8};
+    __declspec(align(16)) u32 ClipOutcodeMask4[4] = {4, 4, 4, 4};
+    __declspec(align(16)) f32 ClipOutcodeMinusOne[4] = {-1.0f, -1.0f, -1.0f, -1.0f};
     typedef struct PC_EFFECT PC_EFFECT;
 
     /* ID3DXEffect method table up to ID3DXBaseEffect::SetTexture (slot 52). */
@@ -791,11 +791,6 @@ extern "C" {
         PCGraphicsError();
         return NULL;
     }
-}
-
-static void PostBlurLowSetOffset(POST_BLUR_LOW_OFFSET &offset, f32 x, f32 y) {
-    offset.x = x;
-    offset.y = y;
 }
 
 AI_CHARACTER_NAME LevelCharacterNameFn = 0;
@@ -2236,19 +2231,18 @@ extern "C" {
         for (i = 0; i < 32; ++i) {
             NUVEC point;
             NUVEC transformed;
-            f32 angle;
             f64 speed = (NuRandFloatSeeded(&seed) * 0.4f + 0.8f) * dat_0080e174;
-            angle = NuRandFloatSeeded(&seed) * 6.283f + speed;
-            point.x = NuTrigTable[((i32)(angle * AIPathAngularScale) >> 1) & 0x7fff] * radius;
+            point.x = NuRandFloatSeeded(&seed) * 6.283f + speed;
+            point.x = NuTrigTable[((i32)(point.x * AIPathAngularScale) >> 1) & 0x7fff] * radius;
             point.y = 0.0f;
             speed = (NuRandFloatSeeded(&seed) * 0.4f + 0.7f) * dat_0080e174;
-            angle = NuRandFloatSeeded(&seed) * 6.283f + speed;
-            point.z = NuTrigTable[((i32)(angle * AIPathAngularScale) >> 1) & 0x7fff] * radius;
+            point.z = NuRandFloatSeeded(&seed) * 6.283f + speed;
+            point.z = NuTrigTable[((i32)(point.z * AIPathAngularScale) >> 1) & 0x7fff] * radius;
             NuVecMtxTransformH(&transformed, &point, &matrix);
             dat_028358c8[i].x = transformed.x;
             dat_028358c8[i].y = transformed.y;
             dat_028358c8[i].z = 1.0f;
-            dat_028358c8[i].w = radius;
+            dat_028358c8[i].w = point.x;
         }
     }
 
@@ -2586,7 +2580,6 @@ extern "C" {
         NuVpSubmit(&viewport);
     }
 
-    PC_SPECIAL_PROJECTION_ADJUST PCSpecialProjectionAdjust = {1.0f, 1.0f, 0.0f, 0.0f};
     NUMTX PcGeometryAdjustedProjectionMatrix = {0};
     NUMTX PcGeometryTranslationMatrix = {0};
     NUMTX PcGeometryScaleMatrix = {0};
@@ -2598,11 +2591,11 @@ extern "C" {
         translation.x = 0.0f;
         translation.y = 0.0f;
         translation.z = 0.0f;
-        scale.x = PCSpecialProjectionAdjust.x_scale;
-        scale.y = PCSpecialProjectionAdjust.y_scale;
+        scale.x = RenderPostViewportPrefix.projection_adjust.x_scale;
+        scale.y = RenderPostViewportPrefix.projection_adjust.y_scale;
         NuMtxSetScale(&PcGeometryScaleMatrix, &scale);
-        translation.x = PCSpecialProjectionAdjust.x_offset;
-        translation.y = PCSpecialProjectionAdjust.y_offset;
+        translation.x = RenderPostViewportPrefix.projection_adjust.x_offset;
+        translation.y = RenderPostViewportPrefix.projection_adjust.y_offset;
         NuMtxSetTranslation(&PcGeometryTranslationMatrix, &translation);
         NuMtxMulH(&PcGeometryAdjustedProjectionMatrix, projection, &PcGeometryScaleMatrix);
         NuMtxMulH(&PcGeometryAdjustedProjectionMatrix, &PcGeometryAdjustedProjectionMatrix, &PcGeometryTranslationMatrix);
@@ -2839,7 +2832,7 @@ extern "C" {
         return 0xffff;
     }
 
-    i32 NuQFntMapAdd(VUCHARIDX *map, i32 slot, u16 unicode, u16 index) {
+    static i32 NuQFntMapAdd(VUCHARIDX *map, i32 slot, u16 unicode, u16 index) {
         if (slot > 808 || slot < 0) {
             PCGraphicsError();
         }
@@ -5265,7 +5258,8 @@ extern "C" {
         }
     }
 
-    RENDER_POST_VIEWPORT_PREFIX RenderPostViewportPrefix = {0.0f, 0.0f, 640.0f, 224.0f, 0.0f, 0.0f, 640.0f, 224.0f, 1.0f, 1.0f, 0.0f, 0.0f};
+    RENDER_POST_VIEWPORT_PREFIX RenderPostViewportPrefix = {
+        0.0f, 0.0f, 640.0f, 224.0f, 0.0f, 0.0f, 640.0f, 224.0f, 1.0f, 1.0f, 0.0f, 0.0f, {1.0f, 1.0f, 0.0f, 0.0f}};
     i32 PS2_VREZ_W = 640;
     i32 PS2_VREZ_H = 224;
 
@@ -5285,10 +5279,10 @@ extern "C" {
         RenderPostViewportPrefix.width_scale = (dest_right - dest_x) / width;
         f32 height = (f32)PS2_VREZ_H;
         RenderPostViewportPrefix.height_scale = (dest_bottom - dest_y) / height;
-        PCSpecialProjectionAdjust.x_scale = width / (source_right - source_x);
-        PCSpecialProjectionAdjust.y_scale = height / (source_bottom - source_y);
-        PCSpecialProjectionAdjust.x_offset = ((width - source_right) - source_x) * 2.0f / width;
-        PCSpecialProjectionAdjust.y_offset = ((height - source_bottom) - source_y) * -2.0f / height;
+        RenderPostViewportPrefix.projection_adjust.x_scale = width / (source_right - source_x);
+        RenderPostViewportPrefix.projection_adjust.y_scale = height / (source_bottom - source_y);
+        RenderPostViewportPrefix.projection_adjust.x_offset = ((width - source_right) - source_x) * 2.0f / width;
+        RenderPostViewportPrefix.projection_adjust.y_offset = ((height - source_bottom) - source_y) * -2.0f / height;
     }
 
     void fun_005ff750(void) {
@@ -5484,7 +5478,7 @@ extern "C" {
         return 1;
     }
 
-    NUMTX *NuRndr_DebrisRotMtxPtr = 0;
+    static NUMTX *NuRndr_DebrisRotMtxPtr = 0;
 }
 
 void NuRndrSetParticleRotation(NUMTX *rotation) {
@@ -5577,7 +5571,7 @@ extern "C" {
         position->z = NuRndrDebBase.z + repeat.z * NuRndrDebRange.z;
     }
 
-    NUMTX NuRndr_DebrisMtx = {0};
+    static NUMTX NuRndr_DebrisMtx = {0};
     __declspec(align(16)) NUVEC4 NuRndr_DebrisPlane = {0};
 
     /* Places the 32 particles of a launch set at time and blends their shape keys; the PC build no longer draws the
@@ -6703,7 +6697,7 @@ extern "C" {
         for (i = 0; i < scene->material_count; ++i, ++material) {
             for (j = 0; j < 2; ++j) {
                 if (material->shader.shader_handles[j] > 0) {
-                    PC_SHADER_RECORD_VIEW *record = PCShaderRecordFromHandle(material->shader.shader_handles[j]);
+                    NuShaderObject *record = PCShaderRecordFromHandle(material->shader.shader_handles[j]);
                     record->ref_count--;
                 }
             }
@@ -7109,7 +7103,7 @@ extern "C" {
         NuDisplayListBeginFrame();
     }
 
-    PC_DISPLAY_ITEM_HANDLER *CurrentItemTable = PCDisplayItemHandlerPrefix;
+    static PC_DISPLAY_ITEM_HANDLER *CurrentItemTable = PCDisplayItemHandlerPrefix;
 
     void NuDisplayListDrawItems(NUDISPLAYLISTITEM *items) {
         NuDisplayListExecute(items, CurrentItemTable);
@@ -7204,11 +7198,11 @@ extern "C" {
         NuCameraGetViewMtx();
         scale.z = 1.0f;
         translation.z = translation.y = translation.x = 0.0f;
-        scale.x = PCSpecialProjectionAdjust.x_scale;
-        scale.y = PCSpecialProjectionAdjust.y_scale;
+        scale.x = RenderPostViewportPrefix.projection_adjust.x_scale;
+        scale.y = RenderPostViewportPrefix.projection_adjust.y_scale;
         NuMtxSetScale(&PCSpecialProjectionScale, &scale);
-        translation.x = PCSpecialProjectionAdjust.x_offset;
-        translation.y = PCSpecialProjectionAdjust.y_offset;
+        translation.x = RenderPostViewportPrefix.projection_adjust.x_offset;
+        translation.y = RenderPostViewportPrefix.projection_adjust.y_offset;
         NuMtxSetTranslation(&PCSpecialProjectionTranslate, &translation);
         buffer->addr = (buffer->addr + 3) & ~3u;
         result = buffer->mtx_ptr;
@@ -8273,14 +8267,22 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             vertical[2].w = 0;
             vertical[3].z = 0;
             vertical[3].w = 0;
-            PostBlurLowSetOffset(horizontal[0], dx * -.5, dy);
-            PostBlurLowSetOffset(vertical[0], dx * .5, dy);
-            PostBlurLowSetOffset(horizontal[1], dx, dy * .5);
-            PostBlurLowSetOffset(vertical[1], dx, dy * -.5);
-            PostBlurLowSetOffset(horizontal[2], dx * .5, dy * -1.0);
-            PostBlurLowSetOffset(vertical[2], dx * -.5, dy * -1.0);
-            PostBlurLowSetOffset(horizontal[3], dx * -1.0, dy * .5);
-            PostBlurLowSetOffset(vertical[3], dx * -1.0, dy * -.5);
+            horizontal[0].x = dx * -.5;
+            horizontal[0].y = dy;
+            vertical[0].x = dx * .5;
+            vertical[0].y = dy;
+            horizontal[1].x = dx;
+            horizontal[1].y = dy * .5;
+            vertical[1].x = dx;
+            vertical[1].y = dy * -.5;
+            horizontal[2].x = dx * .5;
+            horizontal[2].y = dy * -1.0;
+            vertical[2].x = dx * -.5;
+            vertical[2].y = dy * -1.0;
+            horizontal[3].x = dx * -1.0;
+            horizontal[3].y = dy * .5;
+            vertical[3].x = dx * -1.0;
+            vertical[3].y = dy * -.5;
             f32 bias[4] = {1, 1, PostBlurInputBias / (f32)width, PostBlurInputBias / (f32)height};
             f32 output_bias[4] = {(f32)output_width / (f32)work_width, (f32)output_height / (f32)work_height,
                                   PostBlurOutputBias / (f32)work_width, PostBlurOutputBias / (f32)work_height};
@@ -9074,7 +9076,7 @@ extern "C" {
 
 extern "C" void NuDisplayListMaterial(void *arg) {
     NUMTL *material = (NUMTL *)arg;
-    NuShaderObject *shader = (NuShaderObject *)PCShaderRecordFromHandle((u32)(i32)material->shader.shader_handles[0]);
+    NuShaderObject *shader = PCShaderRecordFromHandle((u32)(i32)material->shader.shader_handles[0]);
     NUMTX transposed;
     NuDisplayMaterialLast = material;
     NuDisplayHandlerMaterial = material;
@@ -9161,8 +9163,7 @@ extern "C" void NuDisplayListMaterial(void *arg) {
         PCDeviceBackend.SetColorWriteMask(0, 0, 1);
     }
     u32 write_mask = ~shader->stage_flags & 8;
-    write_mask >>= 3;
-    PCDeviceBackend.SetColorWriteMask(write_mask, write_mask, 3);
+    PCDeviceBackend.SetColorWriteMask(write_mask >> 3, write_mask >> 3, 3);
     if (PCDeviceHardwareVertexProcessingPC != PC_SHADER_MODEL_3_0 && PCShaderCurrentObject() != NULL) {
         if (PCShaderCurrentObject() != NULL && (PCShaderCurrentObject())->parameters[0x4f].register_index >= 0) {
             for (i32 i = 0; i < 32; ++i) {
@@ -9186,7 +9187,7 @@ extern "C" void NuDisplayListMaterial(void *arg) {
 
 extern "C" void NuDisplayListShadowMaterial(void *data) {
     NUMTL *material = (NUMTL *)data;
-    NuShaderObject *shader = (NuShaderObject *)PCShaderRecordFromHandle((u32)(i32)material->shader.shader_handles[1]);
+    NuShaderObject *shader = PCShaderRecordFromHandle((u32)(i32)material->shader.shader_handles[1]);
     if (shader != NULL) {
         PcDisplaySetHandlerMaterial(material);
         if (!(material->shader.vertex_format & 0x300000) && material->display_list != NULL) {
@@ -9737,10 +9738,10 @@ extern "C" {
                 if (!(corner_x < -50.0 && vertices[1].x < 50.0) && !(corner_x > 700.0f && vertices[1].x > 700.0f) &&
                     !(corner_y < -50.0 && vertices[1].y < -50.0) && !(corner_y > 530.0f && vertices[1].y > 530.0f)) {
                     NU_LGT_ARC_VERTEX(vertex, &vertices[0], NuLgtArcLaserData[i].colour, u, tex_v[0]);
-                    NU_LGT_ARC_VERTEX(vertex, &vertices[1], NuLgtArcLaserData[i].colour, u1, tex_v[0]);
+                    NU_LGT_ARC_VERTEX(vertex, &vertices[1], NuLgtArcLaserData[i].colour, u1, tex_v[1]);
                     NU_LGT_ARC_VERTEX(vertex, &vertices[2], NuLgtArcLaserData[i].colour, u, tex_v[2]);
-                    NU_LGT_ARC_VERTEX(vertex, &vertices[1], NuLgtArcLaserData[i].colour, u1, tex_v[0]);
-                    NU_LGT_ARC_VERTEX(vertex, &vertices[3], NuLgtArcLaserData[i].colour, u1, tex_v[2]);
+                    NU_LGT_ARC_VERTEX(vertex, &vertices[1], NuLgtArcLaserData[i].colour, u1, tex_v[1]);
+                    NU_LGT_ARC_VERTEX(vertex, &vertices[3], NuLgtArcLaserData[i].colour, u1, tex_v[3]);
                     NU_LGT_ARC_VERTEX(vertex, &vertices[2], NuLgtArcLaserData[i].colour, u, tex_v[2]);
                 }
                 vertices[1].x = vertices[0].x;
@@ -10185,10 +10186,10 @@ extern "C" i32 NuRndrSwapScreen(i32 mode) {
         dimensions.z = 1.0f / (f32)PS2_REZ_W;
         dimensions.w = 1.0f / (f32)PS2_REZ_H;
         if (scene->dyn_light_count != 0) {
-            NURNDRLIGHTRECORD *light = static_cast<NURNDRLIGHTRECORD *>(scene->dyn_light_ptr);
+            PC_SPECIAL_SHADOW_LIGHT *light = static_cast<PC_SPECIAL_SHADOW_LIGHT *>(scene->dyn_light_ptr);
             if (NuDynamicLightIsEnabled(light)) {
                 if (scene->scene_id != -1) {
-                    NuDynamicLightAddRenderScene(light, scene->light_render_set, scene->scene_id);
+                    NuDynamicLightAddRenderScene(light->render_sets, scene->light_render_set, scene->scene_id);
                 }
                 if (scene->light_render_set == 0) {
                     NuPostEffectAddDynamicLight(reinterpret_cast<NuDynamicLight *>(light));

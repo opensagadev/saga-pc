@@ -98,8 +98,9 @@ more. Never commit a pragma.
 
 - The ordering key behind [Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1) for compiler-derived offsets.
 - The exact original statement in the empty report functions. A store to a function-level static makes
-  some callers of `NuFileError` exact but leaves a body that is no longer a lone `ret`; the wanted form
-  is a store the optimiser cannot see through in the caller that is still dead in the hook.
+  some callers of `NuFileError` exact but leaves a body that is no longer a lone `ret`; retail knew that
+  the hook writes no memory and kept the call. No function body does both; what was tried is listed in
+  [Open: retail also keeps memory behind a hook](calls-and-hooks.md#open-retail-also-keeps-memory-behind-a-hook).
 - The swapped pairs of `ForcedBackCode` (needs +2) and `Attracto_MoveCode`, and the remaining decisions
   of the x87 stack mapper on equal input.
 - A store that retail emits later than every source order gives (store sinking in large functions), a

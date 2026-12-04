@@ -85,7 +85,7 @@ extern "C" {
         return WORLD;
     }
 
-    WORLDINFO *LWORLD = &WorldInfo[0];
+    static WORLDINFO *LWORLD = &WorldInfo[0];
 
     WORLDINFO *WorldInfo_CurrentlyLoading(void) {
         return LWORLD;

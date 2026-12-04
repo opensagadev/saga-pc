@@ -41,9 +41,15 @@
 /* A copy of the 33-DWORD script cohort (script processor plus takeover link), without extending the
    packet. Held as words so the copy is one block move and the local is not treated as a /GS buffer. */
 
-/* Defined in render.c; an empty body in this unit would let the call be dropped. */
+/* Original source name unknown. ReleaseTakeOver passes it the rider and vehicle character names; its print is compiled
+ * out, and what is left stores through a pointer to its own local, which emits nothing but keeps the call. */
+extern "C" void TakeOverReleaseDiagnostic(char *rider_name, ...) {
+    i32 length;
+    i32 *out = &length;
+    *out = 0;
+}
 
-i32 Tag_Mode = 2;
+static i32 Tag_Mode = 2;
 
 void Tag_SetMode(i32 mode) {
     Tag_Mode = mode;
@@ -608,7 +614,7 @@ draw_icon:
 
 f32 SpeederChaseATATExitSpeed = 4.0f;
 f32 SpeederChaseATATExitHeight = 2.5f;
-NUVEC SpeederChaseATATExitLandPos = {-159.0f, 6.87f, -17.6f};
+static NUVEC SpeederChaseATATExitLandPos = {-159.0f, 6.87f, -17.6f};
 
 void ReleaseTakeOver(GAMEOBJECT *target, i32 unused) {
     GAMEOBJECT *rider;
@@ -797,22 +803,25 @@ void TakeOverCode(GAMEOBJECT *object, i32 tag_pressed) {
     target = object->player.rider;
     if (target != NULL) {
         if (object->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER) {
-            if (!(players_cannot_exit_speeder != 0 && target->id == (u16)id_SPEEDERBIKE)) {
-                u32 buttons = target->player.pad->buttons_pressed;
-                if ((object->flags_ef4 & APIOBJECT_CAN_BE_CARRIED) != 0) {
-                    buttons &= ~GAMEPAD_JUMP;
-                }
-                if (target->player.character_context != CHARACTER_CONTEXT_TURN && (buttons & (GAMEPAD_JUMP | GAMEPAD_TAG)) != 0) {
-                    ReleaseTakeOver(object, 1);
-                    if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
-                        if (StartupGameFlag1 != 0) {
-                            Hint_SetComplete(0x25e);
-                        } else {
-                            Hint_SetComplete(5);
-                        }
+            if (players_cannot_exit_speeder != 0 && target->id == (u16)id_SPEEDERBIKE) {
+                SetRiderPos(object, NULL);
+                object->player.takeover_timer = 1.0f;
+                return;
+            }
+            u32 buttons = target->player.pad->buttons_pressed;
+            if ((object->flags_ef4 & APIOBJECT_CAN_BE_CARRIED) != 0) {
+                buttons &= ~GAMEPAD_JUMP;
+            }
+            if (target->player.character_context != CHARACTER_CONTEXT_TURN && (buttons & (GAMEPAD_JUMP | GAMEPAD_TAG)) != 0) {
+                ReleaseTakeOver(object, 1);
+                if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
+                    if (StartupGameFlag1 != 0) {
+                        Hint_SetComplete(0x25e);
+                    } else {
+                        Hint_SetComplete(5);
                     }
-                    return;
                 }
+                return;
             }
             SetRiderPos(object, NULL);
             object->player.takeover_timer = 1.0f;
@@ -843,8 +852,7 @@ void TakeOverCode(GAMEOBJECT *object, i32 tag_pressed) {
         GAMEOBJECT *nearest = NULL;
         GAMEOBJECT *candidate;
         i32 index;
-        f32 dx;
-        f32 dz;
+        NUVEC delta;
         f32 range;
         f32 range_squared;
         f32 distance;
@@ -873,10 +881,10 @@ void TakeOverCode(GAMEOBJECT *object, i32 tag_pressed) {
                 continue;
             }
             range = (f64)candidate->bounds_radius * 2.0 + object->bounds_radius;
-            dx = candidate->collision_position.x - object->collision_position.x;
-            dz = candidate->collision_position.z - object->collision_position.z;
-            if (object->facing_direction.x * dx + object->facing_direction.z * dz > 0.0f) {
-                distance = dx * dx + dz * dz;
+            delta.x = candidate->collision_position.x - object->collision_position.x;
+            delta.z = candidate->collision_position.z - object->collision_position.z;
+            if (object->facing_direction.x * delta.x + object->facing_direction.z * delta.z > 0.0f) {
+                distance = delta.x * delta.x + delta.z * delta.z;
                 range_squared = range * range;
                 if (distance < range_squared && nearest_distance > distance) {
                     nearest_distance = distance;
