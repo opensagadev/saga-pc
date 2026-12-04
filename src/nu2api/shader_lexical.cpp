@@ -374,24 +374,29 @@ ShaderConditionNode *ShaderCompilerParser::ParseExpression(ShaderCompilerBufferA
                 stack[count++] = current;
                 current = current->AppendOperand(node);
             } else {
+                bool attached = false;
                 while (count != 0) {
                     ShaderConditionNode *parent = stack[count - 1];
                     if (strcmp(parent->token, "(") == 0) {
                         node->left = current;
                         parent->left = node;
                         current = node;
-                        goto next;
+                        attached = true;
+                        break;
                     }
                     if (ShaderConditionPrecedence(token) > ShaderConditionPrecedence(parent->token)) {
                         node->left = current;
                         parent->right = node;
                         current = node;
-                        goto next;
+                        attached = true;
+                        break;
                     }
                     current = stack[--count];
                 }
-                node->left = current;
-                current = node;
+                if (!attached) {
+                    node->left = current;
+                    current = node;
+                }
             }
         } else if (strcmp(current->token, "(") == 0 || (ShaderLexicalClasses[(u8)current->token[0]] & SHADER_CHAR_OPERATOR) != 0 ||
                    strcmp(current->token, "defined") == 0) {
@@ -409,7 +414,6 @@ ShaderConditionNode *ShaderCompilerParser::ParseExpression(ShaderCompilerBufferA
                 current = NULL;
             }
         }
-    next:;
     }
     return stack[0];
 }
