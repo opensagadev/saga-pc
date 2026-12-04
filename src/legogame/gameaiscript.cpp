@@ -5356,7 +5356,7 @@ static ZIPUP *LocalGetRandomSpawnZipUp(ZIPUP **zipups, i32 count) {
     i32 index;
     i32 selection;
     ZIPUP *result;
-    ZIPUP *eligible[32];
+    i32 eligible[32];
     i32 eligible_count;
     eligible_count = 0;
     result = NULL;
@@ -5365,7 +5365,7 @@ static ZIPUP *LocalGetRandomSpawnZipUp(ZIPUP **zipups, i32 count) {
     }
     for (index = 0; index < count; ++index) {
         if (zipups[index] != NULL && zipups[index]->active) {
-            eligible[eligible_count++] = zipups[index];
+            eligible[eligible_count++] = index;
         }
     }
     if (eligible_count != 0) {
