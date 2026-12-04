@@ -3350,9 +3350,7 @@ void ResetPlayer(GAMEOBJECT *object, i32 reset_moves, NUVEC *position, i32 snap_
                             (Player[1]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
                             NUVEC offset;
                             f32 side = object == Player[0] ? -1.0f : 1.0f;
-                            NuVecNorm(&offset, &WORLD->sock_sys->socks[sock_index]
-                                                    .segments[object->sock_position.segment]
-                                                    .planes[4]);
+                            NuVecNorm(&offset, &WORLD->sock_sys->socks[sock_index].segments[object->sock_position.segment].planes[4]);
                             NuVecScale(&offset, &offset, side);
                             NuVecAdd(&object->position, &object->position, &offset);
                         }
