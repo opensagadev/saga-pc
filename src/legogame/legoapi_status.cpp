@@ -1499,7 +1499,7 @@ extern "C" {
 
     void UpdateStatusScreen(WORLDINFO *world) {
         const f32 elapsed = FRAMETIME;
-        f32 seek_step = (f64)elapsed * 3.0;
+        f32 seek_step = FRAMETIME * 3.0;
         i32 player;
         i32 select = 0;
         i32 up = 0;
@@ -1507,14 +1507,12 @@ extern "C" {
         CoinTotalScale = SeekLinearF(CoinTotalScale, 1.0f, seek_step);
         DrawGoldBrick_Phase = -1;
         DrawGoldBrick_Stage = -1;
-        switch (GAMEDEMO) {
-            case 0:
-                break;
-            case 1:
-                if (FadeSys.fade != 0.0f || NewLData != NULL) {
-                    return;
-                }
-                {
+        if (GAMEDEMO != 0) {
+            switch (GAMEDEMO) {
+                case 1:
+                    if (FadeSys.fade != 0.0f || NewLData != NULL) {
+                        return;
+                    }
                     for (player = 0; player < 2; ++player) {
                         if (select != 0 || up != 0 || down != 0) {
                             break;
@@ -1555,29 +1553,25 @@ extern "C" {
                             GameAudio_PlaySfx(0x2f, NULL, 0, 0);
                         }
                     }
-                }
-                return;
-            case 2:
-                if (GameTimer.time_elapsed >= 8.0f) {
-                    SendMessageA(PCInputInstance, WM_CLOSE, 0, 0);
-                }
-                return;
-            default:
-                return;
+                    break;
+                case 2:
+                    if (GameTimer.time_elapsed >= 8.0f) {
+                        SendMessageA(PCInputInstance, WM_CLOSE, 0, 0);
+                    }
+                    break;
+            }
+            return;
         }
         if (StatusPacket.status_flags == 0) {
             return;
         }
         if (!(StatusPacket.newly_completed != 0 && StatusPacket.area != NULL && StatusPacket.area == NEGOTIATIONS_ADATA)) {
-            u32 button = Text_Language != NULANGUAGE_JAPANESE ? GAMEPAD_JUMP : GAMEPAD_MENUSELECT;
+            u32 button = Text_Language == NULANGUAGE_JAPANESE ? GAMEPAD_MENUSELECT : GAMEPAD_JUMP;
             if ((StatusPacket.player0_active != 0 && (GamePadStorage[0].buttons_pressed & button) != 0) ||
                 (StatusPacket.player1_active != 0 && (GamePadStorage[1].buttons_pressed & button) != 0) ||
                 (StatusPacket.result_flags & 2) != 0) {
                 STATUS_STAGE_s *stage = StatusPacket.stage;
-                if (stage == NULL) {
-                    goto status_done;
-                }
-                if (stage->skip_callback != NULL) {
+                if (stage != NULL && stage->skip_callback != NULL) {
                     stage->skip_callback(stage, &StatusPacket);
                 }
             }
@@ -1585,7 +1579,6 @@ extern "C" {
         if (StatusPacket.stage != NULL && StatusPacket.stage->update_callback != NULL) {
             StatusPacket.stage->update_callback(StatusPacket.stage, &StatusPacket, elapsed);
         }
-    status_done:
         StatusRumbleUpdate();
         if (StatusPacket.status_flags == 0 && GameTimer.time_elapsed >= 5.0f) {
             FinishStatusPacket(0);

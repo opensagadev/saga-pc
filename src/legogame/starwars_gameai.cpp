@@ -360,6 +360,7 @@ i32 StarWars_PrepareObstacle(AIPACKET *packet, APIOBJECT *object, i32 checks_unu
     AIPATHCNX *destination;
     AIPATHCNX *current;
     f32 edge;
+    i32 reset;
 
     if (packet->path_info.distance > 0.5f) {
         far_index = 0;
@@ -388,33 +389,37 @@ i32 StarWars_PrepareObstacle(AIPACKET *packet, APIOBJECT *object, i32 checks_unu
     if (distance < ai_moveradius * ai_moveradius) {
         destination = packet->fallback_path_info.connection;
         current = packet->path_info.connection;
+        reset = 0;
         if (destination == current) {
             edge = far_node->radius / current->horizontal_distance;
             if (far_index != 0) {
                 if (packet->fallback_path_info.distance < 1.0f - edge) {
-                    goto reset_connection;
+                    reset = 1;
                 }
             } else if (packet->fallback_path_info.distance > edge) {
-                goto reset_connection;
+                reset = 1;
             }
         }
-        if (packet->path_info.direction == far_index) {
-            return 0;
-        }
-        switch (packet->path_connection_state) {
-            case 0:
-                if (current->open == 0) {
-                    packet->path_connection_state = 1;
-                }
-                break;
-            case 1:
-                if (current->open != 0) {
-                    SetSpecialMove(object->owner, far_node, NULL, 0);
-                }
-                break;
+        if (reset) {
+            packet->path_connection_state = 0;
+        } else {
+            if (packet->path_info.direction == far_index) {
+                return 0;
+            }
+            switch (packet->path_connection_state) {
+                case 0:
+                    if (current->open == 0) {
+                        packet->path_connection_state = 1;
+                    }
+                    break;
+                case 1:
+                    if (current->open != 0) {
+                        SetSpecialMove(object->owner, far_node, NULL, 0);
+                    }
+                    break;
+            }
         }
     } else {
-    reset_connection:
         packet->path_connection_state = 0;
     }
     ((GAMEOBJECT *)object)->ai_collision_priority |= 0x2000;

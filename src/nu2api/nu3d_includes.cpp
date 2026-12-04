@@ -14036,6 +14036,7 @@ extern "C" {
             i32 i;
             i32 link;
             i32 count;
+            i32 found;
             if (material->display_list == NULL) {
                 continue;
             }
@@ -14060,27 +14061,29 @@ extern "C" {
                 }
             }
             items = material->display_list->mtl_item;
+            found = 1;
             if (scene->sort_pris[sort_index].items == items) {
                 link = PCMaterialLinkItemIndex;
                 scene->sort_pris[sort_index].items = (NUDISPLAYLISTITEM *)items[link].next;
             } else {
                 count = scene->sort_pris[sort_index].nmtls;
                 link = PCMaterialLinkItemIndex;
+                found = 0;
                 for (i = 0; i < count; ++i) {
                     NUDISPLAYLISTITEM *previous =
                         (scene->display_materials[scene->sort_pris[sort_index].mtl_first + i])->display_list->mtl_item;
                     if (previous[link].next == items) {
                         previous[link].next = items[link].next;
-                        goto unlink;
+                        found = 1;
+                        break;
                     }
                 }
-                goto unlinked;
             }
-        unlink:
-            items[link].id = NUDLISTITEM_END;
-            items[link].next = NULL;
-            items[link].type = NUDLIST_TERMINATE;
-        unlinked:
+            if (found) {
+                items[link].id = NUDLISTITEM_END;
+                items[link].next = NULL;
+                items[link].type = NUDLIST_TERMINATE;
+            }
             for (i = 0; i < (i32)scene->material_count; ++i) {
                 if (PCDisplayMaterialStreamUsed[i] != 0 &&
                     items == (NUDISPLAYLISTITEM *)(PCDisplayMaterialStreamStart.addr + (u32)i * 0x80)) {
@@ -14207,19 +14210,16 @@ extern "C" {
             material->display_list->scene = scene;
             material->display_list->material_id = insert;
             if (sort_index != -1) {
-                if (insert != 0) {
-                    NUMTL *previous = scene->display_materials[insert - 1];
-                    if (previous->sort_layer * 131072 + previous->sort_priority == key) {
-                        NUDISPLAYLISTITEM *anchor = (scene->display_materials[insert - 1])->display_list->mtl_item;
-                        link = PCMaterialLinkItemIndex;
-                        items[link].type = NUDLIST_NEXT;
-                        items[link].next = anchor[link].next;
-                        items[link].id = NUDLISTITEM_JUMP;
-                        anchor[link].next = items;
-                        goto linked;
-                    }
-                }
-                {
+                if (insert != 0 &&
+                    scene->display_materials[insert - 1]->sort_layer * 131072 + scene->display_materials[insert - 1]->sort_priority ==
+                        key) {
+                    NUDISPLAYLISTITEM *anchor = (scene->display_materials[insert - 1])->display_list->mtl_item;
+                    link = PCMaterialLinkItemIndex;
+                    items[link].type = NUDLIST_NEXT;
+                    items[link].next = anchor[link].next;
+                    items[link].id = NUDLISTITEM_JUMP;
+                    anchor[link].next = items;
+                } else {
                     NUDISPLAYLISTITEM *head = scene->sort_pris[sort_index].items;
                     link = PCMaterialLinkItemIndex;
                     items[link].type = NUDLIST_NEXT;
@@ -14239,7 +14239,6 @@ extern "C" {
                 DisplayInsertSortPC(&scene->sort_pris[sort_index]);
                 ++scene->sort_count;
             }
-        linked:
             ++scene->sort_pris[sort_index].nmtls;
             NuDisplayListRecalculateMaterialStartsPC(scene);
         }
@@ -14370,6 +14369,7 @@ extern "C" {
     void NuDisplaySceneDestroy(NUDISPLAY_LIST *scene) {
         i32 i;
         i32 removed = 0;
+        i32 found = 0;
         NUDISPLAY_LIST **cursor;
         if (scene == NULL) {
             return;
@@ -14378,13 +14378,15 @@ extern "C" {
         NuDisplaySceneDestroyPS(scene);
         for (i = 0, cursor = PCDisplayScenes; i < nudlist_field_9d8; ++i, ++cursor) {
             if (*cursor == scene) {
-                goto found;
+                found = 1;
+                break;
             }
         }
-        AnimationDiagnosticNoOp();
-        for (;;) {
+        if (!found) {
+            AnimationDiagnosticNoOp();
+            for (;;) {
+            }
         }
-    found:
         /* The folded no-op diagnostic takes the scene name as its argument. */
         PCSpecialEmptyHandler(scene->name);
         for (i = 0; i < scene->sort_count; ++i) {
@@ -15203,13 +15205,8 @@ extern "C" {
                         if (PCDeviceHardwareVertexProcessingPC != PC_SHADER_MODEL_1_1) {
                             enabled = material->shader.blend_ops[0] != 0xff;
                         } else {
-                            if (material->shader.blend_ops[0] == 0xff ||
-                                material->shader.blend_ops[0] + material->shader.blend_ops[1] + material->shader.blend_ops[2] == 0) {
-                                list->mtl_item->id = NUDLISTITEM_SKIP;
-                            } else {
-                                list->mtl_item->id = NUDLISTITEM_JUMP;
-                            }
-                            goto next;
+                            enabled = material->shader.blend_ops[0] == 0xff ||
+                                      material->shader.blend_ops[0] + material->shader.blend_ops[1] + material->shader.blend_ops[2] == 0;
                         }
                     }
                     if (enabled) {
@@ -15217,7 +15214,6 @@ extern "C" {
                     } else {
                         list->mtl_item->id = NUDLISTITEM_JUMP;
                     }
-                next:
                     ++material_index;
                     if (material_index >= (i32)scene->material_count) {
                         return;
@@ -23356,7 +23352,7 @@ extern "C" {
         i32 engine_enabled = NuTimeBar_EngineEnabled;
         i32 slot;
 
-        if (-1 == set) {
+        if (set == -1) {
             if (NuTimeBar_GpuFrameOutEnabled != 0) {
                 gpu_frames = (f32)((u32)timebar->accumulators[timebar->toggle_flags[1]][1] * nuapi.fps / NuTime_MicroScale);
             }
@@ -23366,7 +23362,7 @@ extern "C" {
         }
 
         NuRndrBeginScene(1);
-        if (set > -1 || (set == -1 && engine_enabled != 0)) {
+        if (set >= 0 || (set == -1 && engine_enabled != 0)) {
             f32 vertical_scale = (f32)(120.0 / PS2_VREZ_H);
             for (slot = 0; slot < timebar->slot_count; ++slot) {
                 u32 value = (u32)timebar->accumulators[timebar->toggle_flags[slot]][slot];

@@ -6135,10 +6135,10 @@ static void ZapCode(GAMEOBJECT *object, i32 pressed, i32 retract_weapon) {
                     if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && Cheat_IsOn(0x26) != 0 &&
                         (target->character_data->model_flags & CHARACTER_MODEL_DROID) != 0) {
                         objhitobj_noimpactsfx = 1;
-                        if (ObjHitObj(object, target, -1, 0x401, 0, 1) == 2) {
-                            goto zap_done;
+                        deactivated = 0;
+                        if (ObjHitObj(object, target, -1, 0x401, 0, 1) != 2) {
+                            deactivated = DeactivatePlayer(target, DEACTIVATEDTIME, NULL);
                         }
-                        deactivated = DeactivatePlayer(target, DEACTIVATEDTIME, NULL);
                     } else {
                         deactivated = DeactivatePlayer(object->player.force_target, DEACTIVATEDTIME, object);
                     }
@@ -6156,7 +6156,6 @@ static void ZapCode(GAMEOBJECT *object, i32 pressed, i32 retract_weapon) {
                 }
             }
         }
-    zap_done:
         if (target != NULL) {
             animation_end = NuAnimEndFrame(object->character_model->model_data_b[object->player.context_animation]);
             lightning_start = AnimListFrame(object->character_model, object->player.context_animation, 1);

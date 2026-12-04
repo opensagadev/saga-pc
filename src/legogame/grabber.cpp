@@ -609,6 +609,7 @@ void Grabber_Update(WORLDINFO *world) {
     i32 minus;
     i32 plus;
     i32 found;
+    i32 release;
     i32 mask;
     i32 i;
     u16 angle;
@@ -855,40 +856,41 @@ void Grabber_Update(WORLDINFO *world) {
             Grabber_Drop(grabber, &previous);
             break;
         case 2:
+            release = 0;
             if (moved == 0 && grabber->victim != NULL && (grabber->victim->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
                 grabber->stuck_timer += FRAMETIME;
-                if (!(grabber->stuck_timer >= 3.0f)) {
-                    goto waiting;
-                }
-                goto release;
-            }
-            grabber->stuck_timer = 0.0f;
-        waiting:
-            if (control != NULL) {
-                if (grabber->victim == NULL && grabber->carried_blowup == NULL) {
-                    grabber->state = 0;
-                    break;
-                }
-                if ((pad->buttons_pressed & (GAMEPAD_ACTION | GAMEPAD_SPECIAL)) == 0) {
-                    break;
+                if (grabber->stuck_timer >= 3.0f) {
+                    release = 1;
                 }
             } else {
-                if ((grabber->flags & GRABBER_SWITCH_LATCHED) != 0 && grabber->action_switch != NULL &&
-                    (grabber->action_switch->progress_flags & OBSTACLE_VISIBLE) != 0 &&
-                    GameAnimSet_IsAnimationReset(grabber->action_switch->anim_set) != 0) {
-                    grabber->flags &= ~GRABBER_SWITCH_LATCHED;
-                }
-                if (grabber->victim == NULL && grabber->carried_blowup == NULL) {
-                    grabber->state = 0;
-                    break;
-                }
-                if ((grabber->flags & GRABBER_SWITCH_LATCHED) != 0 || grabber->action_switch == NULL ||
-                    (grabber->action_switch->progress_flags & OBSTACLE_VISIBLE) == 0 ||
-                    (grabber->action_switch->anim_set->flags & GAMEANIMSET_PLAYING) != 0) {
-                    break;
+                grabber->stuck_timer = 0.0f;
+            }
+            if (release == 0) {
+                if (control != NULL) {
+                    if (grabber->victim == NULL && grabber->carried_blowup == NULL) {
+                        grabber->state = 0;
+                        break;
+                    }
+                    if ((pad->buttons_pressed & (GAMEPAD_ACTION | GAMEPAD_SPECIAL)) == 0) {
+                        break;
+                    }
+                } else {
+                    if ((grabber->flags & GRABBER_SWITCH_LATCHED) != 0 && grabber->action_switch != NULL &&
+                        (grabber->action_switch->progress_flags & OBSTACLE_VISIBLE) != 0 &&
+                        GameAnimSet_IsAnimationReset(grabber->action_switch->anim_set) != 0) {
+                        grabber->flags &= ~GRABBER_SWITCH_LATCHED;
+                    }
+                    if (grabber->victim == NULL && grabber->carried_blowup == NULL) {
+                        grabber->state = 0;
+                        break;
+                    }
+                    if ((grabber->flags & GRABBER_SWITCH_LATCHED) != 0 || grabber->action_switch == NULL ||
+                        (grabber->action_switch->progress_flags & OBSTACLE_VISIBLE) == 0 ||
+                        (grabber->action_switch->anim_set->flags & GAMEANIMSET_PLAYING) != 0) {
+                        break;
+                    }
                 }
             }
-        release:
             if (grabber->character_model != NULL && grabber->character_model->model_data_b[103] != NULL) {
                 grabber->state = 3;
                 grabber->animation_timer = AnimDuration(grabber->character_model->model_id, 0x67, 0.0f, 0.0f, 1);

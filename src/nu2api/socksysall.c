@@ -1943,13 +1943,14 @@ void SockSys_GenerateData(SOCKSYS *sock_sys, VARIPTR *buf, VARIPTR buf_end) {
             continue;
         }
         other = sock_sys->socks;
-        for (other_index = 0; other_index < 0x40; ++other_index, ++other) {
+        for (other_index = 0; other_index < 0x40; ++other, ++other_index) {
             i32 ignore_y;
             i32 segment_count;
             i32 other_segment_count;
             i32 segment;
+            i32 overlap;
 
-            if (sock_index == other_index || other->valid == 0) {
+            if (other_index == sock_index || other->valid == 0) {
                 continue;
             }
             if ((sock->flags & SOCK_FLAG_NO_CD) != 0 || (other->flags & SOCK_FLAG_NO_CD) != 0) {
@@ -1957,8 +1958,8 @@ void SockSys_GenerateData(SOCKSYS *sock_sys, VARIPTR *buf, VARIPTR buf_end) {
             } else {
                 ignore_y = 0;
             }
-            if ((sock->max.x < other->min.x || sock->min.x > other->max.x || sock->max.z < other->min.z || sock->min.z > other->max.z ||
-                 (!ignore_y && (sock->max.y < other->min.y || sock->min.y > other->max.y)))) {
+            if (sock->max.x < other->min.x || sock->min.x > other->max.x || sock->max.z < other->min.z || sock->min.z > other->max.z ||
+                (!ignore_y && (sock->max.y < other->min.y || sock->min.y > other->max.y))) {
                 SetSockBit(sock, other_index);
             } else {
                 segment_count = sock->length;
@@ -1969,23 +1970,29 @@ void SockSys_GenerateData(SOCKSYS *sock_sys, VARIPTR *buf, VARIPTR buf_end) {
                 if (other->looped != 0) {
                     ++other_segment_count;
                 }
+                overlap = 0;
                 for (segment = 0; segment < segment_count; ++segment) {
                     i32 other_segment;
 
                     for (other_segment = 0; other_segment < other_segment_count; ++other_segment) {
-                        if ((sock->segments[segment].max.x >= other->segments[other_segment].min.x &&
-                             sock->segments[segment].min.x <= other->segments[other_segment].max.x &&
-                             sock->segments[segment].max.z >= other->segments[other_segment].min.z &&
-                             sock->segments[segment].min.z <= other->segments[other_segment].max.z &&
-                             (ignore_y || (sock->segments[segment].max.y >= other->segments[other_segment].min.y &&
-                                           sock->segments[segment].min.y <= other->segments[other_segment].max.y)))) {
-                            goto next_other;
+                        if (sock->segments[segment].max.x >= other->segments[other_segment].min.x &&
+                            sock->segments[segment].min.x <= other->segments[other_segment].max.x &&
+                            sock->segments[segment].max.z >= other->segments[other_segment].min.z &&
+                            sock->segments[segment].min.z <= other->segments[other_segment].max.z &&
+                            (ignore_y || (sock->segments[segment].max.y >= other->segments[other_segment].min.y &&
+                                          sock->segments[segment].min.y <= other->segments[other_segment].max.y))) {
+                            overlap = 1;
+                            break;
                         }
                     }
+                    if (overlap) {
+                        break;
+                    }
                 }
-                SetSockBit(sock, other_index);
+                if (!overlap) {
+                    SetSockBit(sock, other_index);
+                }
             }
-        next_other:;
         }
     }
 }

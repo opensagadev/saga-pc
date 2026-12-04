@@ -11626,7 +11626,10 @@ static i32 AIScriptProcessReferences(AISYS *system, AIPACKET *packet, AISCRIPTPR
                 processor->param_stack[0].force_complex_eval = 1;
                 entry_condition = AIScriptProcessStateConditions(system, &reference->script->base_state->conditions, packet, processor, 0);
                 if (entry_condition != NULL && entry_condition->next_state != reference->script->base_state) {
-                    goto found;
+                    processor->active_refs[processor->active_ref_count] = reference;
+                    processor->active_ref_count++;
+                    AIScriptProcessorInit(system, packet, processor, NULL, NULL, NULL, 0, reference->script, entry_condition->next_state);
+                    return 1;
                 }
             }
         }
@@ -11644,18 +11647,17 @@ static i32 AIScriptProcessReferences(AISYS *system, AIPACKET *packet, AISCRIPTPR
                     entry_condition =
                         AIScriptProcessStateConditions(system, &reference->script->base_state->conditions, packet, processor, 0);
                     if (entry_condition != NULL && entry_condition->next_state != reference->script->base_state) {
-                        goto found;
+                        processor->active_refs[processor->active_ref_count] = reference;
+                        processor->active_ref_count++;
+                        AIScriptProcessorInit(system, packet, processor, NULL, NULL, NULL, 0, reference->script,
+                                              entry_condition->next_state);
+                        return 1;
                     }
                 }
             }
         }
     }
     return 0;
-found:
-    processor->active_refs[processor->active_ref_count] = reference;
-    processor->active_ref_count++;
-    AIScriptProcessorInit(system, packet, processor, NULL, NULL, NULL, 0, reference->script, entry_condition->next_state);
-    return 1;
 }
 
 void AIScriptProcess(AISYS *system, APIOBJECT *object, AIPACKET *packet, AISCRIPTPROCESS *processor, f32 elapsed) {
@@ -16649,9 +16651,11 @@ eduimenu_s *creatureEditor_Process(FRAME_PAD *pad) {
                 if (aieditor->cursor_check.on_path != 0) {
                     aieditor->selected_creature->position = aieditor->camera_position;
                     aieditor->selected_creature->check = aieditor->cursor_check;
-                    goto update_angle;
+                    aieditor->selected_creature->check.angle = NuAngSub(aieditor->selected_creature->angle, aieditor->cursor_check.angle);
+                    creatureEditor_Updated(aieditor->selected_creature);
+                } else {
+                    edcamSetPos(&aieditor->selected_creature->position);
                 }
-                edcamSetPos(&aieditor->selected_creature->position);
             }
         } else if ((pad->digital_buttons_pressed & PAD_BUTTON_CROSS) && aieditor->cursor_check.on_path != 0) {
             set = 0;
@@ -16693,7 +16697,7 @@ eduimenu_s *creatureEditor_Process(FRAME_PAD *pad) {
                 aieditor->selected_creature->check = aieditor->cursor_check;
                 aieditor->selected_creature->check.angle = NuAngSub(aieditor->selected_creature->angle, aieditor->cursor_check.angle);
                 aieditor->selected_creature->set = (u8)set;
-                goto updated;
+                creatureEditor_Updated(aieditor->selected_creature);
             }
         }
     } else if (pad->digital_buttons_pressed & PAD_BUTTON_TRIANGLE) {
@@ -16722,26 +16726,38 @@ eduimenu_s *creatureEditor_Process(FRAME_PAD *pad) {
                ((pad->digital_buttons & PAD_BUTTON_SELECT) && (pad->digital_buttons_pressed & PAD_BUTTON_R1))) {
         if (aieditor->selected_creature != NULL) {
             aieditor->selected_creature = (EDAICREATURE_s *)NuLinkedListGetNext(&aieditor->creatures, &aieditor->selected_creature->link);
-            if (aieditor->selected_creature != NULL) {
-                goto selected;
-            }
         }
-        aieditor->selected_creature = (EDAICREATURE_s *)NuLinkedListGetHead(&aieditor->creatures);
-        goto pick;
+        if (aieditor->selected_creature == NULL) {
+            aieditor->selected_creature = (EDAICREATURE_s *)NuLinkedListGetHead(&aieditor->creatures);
+        }
+        if (aieditor->selected_creature != NULL) {
+            aieditor->current_path = aieditor->selected_creature->check.path;
+            if (aieditor->selected_creature != NULL) {
+                edcamSetPos(&aieditor->selected_creature->position);
+            }
+            aieditorsettings.character_type = aieditor->selected_creature->character_type;
+            aieditorsettings.character_type = aieditor->selected_creature->character_type;
+            aieditor_SetCurrentScript(aieditor->selected_creature->script_name, aieditor->selected_creature);
+        }
     } else if ((pad->digital_buttons & PAD_BUTTON_SELECT) && (pad->digital_buttons_pressed & PAD_BUTTON_R2)) {
         if (aieditor->selected_creature != NULL) {
             aieditor->selected_creature = (EDAICREATURE_s *)NuLinkedListGetPrev(&aieditor->creatures, &aieditor->selected_creature->link);
-            if (aieditor->selected_creature != NULL) {
-                goto selected;
-            }
         }
-        aieditor->selected_creature = (EDAICREATURE_s *)NuLinkedListGetTail(&aieditor->creatures);
-        goto pick;
+        if (aieditor->selected_creature == NULL) {
+            aieditor->selected_creature = (EDAICREATURE_s *)NuLinkedListGetTail(&aieditor->creatures);
+        }
+        if (aieditor->selected_creature != NULL) {
+            aieditor->current_path = aieditor->selected_creature->check.path;
+            if (aieditor->selected_creature != NULL) {
+                edcamSetPos(&aieditor->selected_creature->position);
+            }
+            aieditorsettings.character_type = aieditor->selected_creature->character_type;
+            aieditorsettings.character_type = aieditor->selected_creature->character_type;
+            aieditor_SetCurrentScript(aieditor->selected_creature->script_name, aieditor->selected_creature);
+        }
     } else if (pad->digital_buttons_pressed & PAD_BUTTON_SELECT) {
         aieditor->selected_creature = creatureEditor_GetNearest(0);
-    pick:
         if (aieditor->selected_creature != NULL) {
-        selected:
             aieditor->current_path = aieditor->selected_creature->check.path;
             if (aieditor->selected_creature != NULL) {
                 edcamSetPos(&aieditor->selected_creature->position);
@@ -16764,6 +16780,12 @@ eduimenu_s *creatureEditor_Process(FRAME_PAD *pad) {
                 }
             }
             angle = NuAngAdd(aieditorsettings.locator_rotation, aieditor->rotation_repeat);
+            aieditorsettings.locator_rotation = angle;
+            if (aieditor->selected_creature != NULL && aieditor->selected_creature == aieditor->nearest_creature) {
+                aieditor->selected_creature->angle = angle;
+                aieditor->selected_creature->check.angle = NuAngSub(aieditor->selected_creature->angle, aieditor->cursor_check.angle);
+                creatureEditor_Updated(aieditor->selected_creature);
+            }
         } else if (pad->digital_buttons & PAD_BUTTON_LEFT) {
             if (aieditor->selected_creature != NULL && aieditor->selected_creature == aieditor->nearest_creature) {
                 aieditorsettings.locator_rotation = aieditor->selected_creature->angle;
@@ -16777,6 +16799,12 @@ eduimenu_s *creatureEditor_Process(FRAME_PAD *pad) {
                 }
             }
             angle = NuAngSub(aieditorsettings.locator_rotation, aieditor->rotation_repeat);
+            aieditorsettings.locator_rotation = angle;
+            if (aieditor->selected_creature != NULL && aieditor->selected_creature == aieditor->nearest_creature) {
+                aieditor->selected_creature->angle = angle;
+                aieditor->selected_creature->check.angle = NuAngSub(aieditor->selected_creature->angle, aieditor->cursor_check.angle);
+                creatureEditor_Updated(aieditor->selected_creature);
+            }
         } else if (pad->digital_buttons & PAD_BUTTON_DOWN) {
             angle = NuAngSub(aieditorsettings.locator_rotation, aieditor->cursor_check.angle);
             quarter = angle / 0x4000;
@@ -16787,19 +16815,14 @@ eduimenu_s *creatureEditor_Process(FRAME_PAD *pad) {
                 --quarter;
             }
             angle = NuAngAdd(quarter << 14, aieditor->cursor_check.angle);
-        } else {
-            goto done;
-        }
-        aieditorsettings.locator_rotation = angle;
-        if (aieditor->selected_creature != NULL && aieditor->selected_creature == aieditor->nearest_creature) {
-            aieditor->selected_creature->angle = angle;
-        update_angle:
-            aieditor->selected_creature->check.angle = NuAngSub(aieditor->selected_creature->angle, aieditor->cursor_check.angle);
-        updated:
-            creatureEditor_Updated(aieditor->selected_creature);
+            aieditorsettings.locator_rotation = angle;
+            if (aieditor->selected_creature != NULL && aieditor->selected_creature == aieditor->nearest_creature) {
+                aieditor->selected_creature->angle = angle;
+                aieditor->selected_creature->check.angle = NuAngSub(aieditor->selected_creature->angle, aieditor->cursor_check.angle);
+                creatureEditor_Updated(aieditor->selected_creature);
+            }
         }
     }
-done:
     aieditor->nearest_locator = locatorEditor_GetNearest(1);
     aieditor->nearest_creature = creatureEditor_GetNearest(1);
     return NULL;
@@ -17506,6 +17529,7 @@ eduimenu_s *pathEditor_Process(FRAME_PAD *pad) {
             aieditor->flags |= 1;
         }
         named = 0;
+        forward = -1;
         if ((pad->digital_buttons & PAD_BUTTON_SELECT) && (pad->digital_buttons_pressed & PAD_BUTTON_R1)) {
             forward = 1;
         } else if ((pad->digital_buttons & PAD_BUTTON_SELECT) && (pad->digital_buttons_pressed & PAD_BUTTON_R2)) {
@@ -17516,68 +17540,67 @@ eduimenu_s *pathEditor_Process(FRAME_PAD *pad) {
         } else if ((pad->digital_buttons & PAD_BUTTON_SELECT) && (pad->digital_buttons_pressed & PAD_BUTTON_L2)) {
             forward = 0;
             named = 1;
-        } else if (aieditorsettings.display_options & AIEDITOR_SOLID_PATH_DISPLAY) {
-            goto done;
-        } else if (pad->digital_buttons_pressed & PAD_BUTTON_UP) {
-            forward = 1;
-        } else if (pad->digital_buttons_pressed & PAD_BUTTON_DOWN) {
-            forward = 0;
-        } else {
-            goto done;
+        } else if (!(aieditorsettings.display_options & AIEDITOR_SOLID_PATH_DISPLAY)) {
+            if (pad->digital_buttons_pressed & PAD_BUTTON_UP) {
+                forward = 1;
+            } else if (pad->digital_buttons_pressed & PAD_BUTTON_DOWN) {
+                forward = 0;
+            }
         }
-        if (forward) {
-            if (aieditor->current_path->current_node != NULL) {
-                aieditor->current_path->current_node =
-                    (EDAIPATHNODE_s *)NuLinkedListGetNext(&aieditor->current_path->nodes, &aieditor->current_path->current_node->link);
-            }
-            if (aieditor->current_path->current_node == NULL) {
-                aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetHead(&aieditor->current_path->nodes);
-            }
-            if (named && aieditor->current_path->current_node != NULL && NuStrLen(aieditor->current_path->current_node->name) == 0) {
-                start = aieditor->current_path->current_node;
-                do {
+        if (forward != -1) {
+            if (forward) {
+                if (aieditor->current_path->current_node != NULL) {
                     aieditor->current_path->current_node =
                         (EDAIPATHNODE_s *)NuLinkedListGetNext(&aieditor->current_path->nodes, &aieditor->current_path->current_node->link);
-                    if (aieditor->current_path->current_node == NULL) {
-                        aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetHead(&aieditor->current_path->nodes);
+                }
+                if (aieditor->current_path->current_node == NULL) {
+                    aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetHead(&aieditor->current_path->nodes);
+                }
+                if (named && aieditor->current_path->current_node != NULL && NuStrLen(aieditor->current_path->current_node->name) == 0) {
+                    start = aieditor->current_path->current_node;
+                    do {
+                        aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetNext(
+                            &aieditor->current_path->nodes, &aieditor->current_path->current_node->link);
                         if (aieditor->current_path->current_node == NULL) {
+                            aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetHead(&aieditor->current_path->nodes);
+                            if (aieditor->current_path->current_node == NULL) {
+                                break;
+                            }
+                        }
+                        if (aieditor->current_path->current_node == start) {
                             break;
                         }
-                    }
-                    if (aieditor->current_path->current_node == start) {
-                        break;
-                    }
-                } while (NuStrLen(aieditor->current_path->current_node->name) == 0);
-            }
-        } else {
-            if (aieditor->current_path->current_node != NULL) {
-                aieditor->current_path->current_node =
-                    (EDAIPATHNODE_s *)NuLinkedListGetPrev(&aieditor->current_path->nodes, &aieditor->current_path->current_node->link);
-            }
-            if (aieditor->current_path->current_node == NULL) {
-                aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetTail(&aieditor->current_path->nodes);
-            }
-            if (named && aieditor->current_path->current_node != NULL && NuStrLen(aieditor->current_path->current_node->name) == 0) {
-                start = aieditor->current_path->current_node;
-                do {
+                    } while (NuStrLen(aieditor->current_path->current_node->name) == 0);
+                }
+            } else {
+                if (aieditor->current_path->current_node != NULL) {
                     aieditor->current_path->current_node =
                         (EDAIPATHNODE_s *)NuLinkedListGetPrev(&aieditor->current_path->nodes, &aieditor->current_path->current_node->link);
-                    if (aieditor->current_path->current_node == NULL) {
-                        aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetTail(&aieditor->current_path->nodes);
+                }
+                if (aieditor->current_path->current_node == NULL) {
+                    aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetTail(&aieditor->current_path->nodes);
+                }
+                if (named && aieditor->current_path->current_node != NULL && NuStrLen(aieditor->current_path->current_node->name) == 0) {
+                    start = aieditor->current_path->current_node;
+                    do {
+                        aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetPrev(
+                            &aieditor->current_path->nodes, &aieditor->current_path->current_node->link);
                         if (aieditor->current_path->current_node == NULL) {
+                            aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetTail(&aieditor->current_path->nodes);
+                            if (aieditor->current_path->current_node == NULL) {
+                                break;
+                            }
+                        }
+                        if (aieditor->current_path->current_node == start) {
                             break;
                         }
-                    }
-                    if (aieditor->current_path->current_node == start) {
-                        break;
-                    }
-                } while (NuStrLen(aieditor->current_path->current_node->name) == 0);
+                    } while (NuStrLen(aieditor->current_path->current_node->name) == 0);
+                }
+            }
+            if (aieditor->current_path->current_node != NULL) {
+                edcamSetPos(&aieditor->current_path->current_node->position);
             }
         }
-        if (aieditor->current_path->current_node != NULL) {
-            edcamSetPos(&aieditor->current_path->current_node->position);
-        }
-    done:
         aieditor->current_path->nearest_node = pathEditor_GetNearestNode(aieditor->current_path, 1);
     }
     return NULL;

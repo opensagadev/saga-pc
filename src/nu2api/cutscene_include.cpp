@@ -2168,7 +2168,7 @@ extern "C" {
         }
     }
 
-    static CUT_LOAD_TRIGGER_INSTANCE *CutTriggerInstanceCreate(VARIPTR *buffer, CUT_SCENE_LOAD *scene, CUT_LOAD_TRIGGER_OWNER *owner) {
+    static CUT_LOAD_TRIGGER_INSTANCE *CutTriggerInstanceCreate(CUT_SCENE_LOAD *scene, VARIPTR *buffer, CUT_LOAD_TRIGGER_OWNER *owner) {
         i32 count = scene->trigger_system->count;
         CUT_LOAD_TRIGGER_INSTANCE *instance;
         buffer->addr = (buffer->addr + 15) & ~15;
@@ -3285,7 +3285,7 @@ extern "C" {
                 instance->locator_instance = CutLocatorInstanceCreate(scene->locator_system, buffer);
             }
             if (scene->trigger_system != NULL && extra_scene != NULL) {
-                instance->trigger_instance = CutTriggerInstanceCreate(buffer, scene, extra_scene);
+                instance->trigger_instance = CutTriggerInstanceCreate(scene, buffer, extra_scene);
             }
             if (instance->scene->bounds != NULL) {
                 instance->center.x = (f32)((instance->scene->bounds->min.x + instance->scene->bounds->max.x) * 0.5);

@@ -4578,11 +4578,12 @@ extern "C" {
                         packet->path_connection_state = AIJUMP_NONE;
                     }
                 }
-                goto check;
+            } else {
+                packet->path_connection_state = AIJUMP_NONE;
             }
+        } else {
+            packet->path_connection_state = AIJUMP_NONE;
         }
-        packet->path_connection_state = AIJUMP_NONE;
-    check:
         if (packet->path_connection_state != AIJUMP_NONE) {
             offset.x = destination->position.x - source->position.x;
             offset.y = 0.0f;
@@ -4770,6 +4771,7 @@ extern "C" {
         f32 scale;
         f32 distance;
         f32 edge;
+        i32 reset;
 
         if (packet->path_info.distance > 0.5f) {
             far_index = 0;
@@ -4798,33 +4800,37 @@ extern "C" {
         packet->movement_stopping_distance = 0.0f;
         distance = NuVecXZDistSqr(&object->position, &packet->movement_destination, &offset);
         if (distance < ai_moveradius * ai_moveradius) {
+            reset = 0;
             if (packet->fallback_path_info.connection == packet->path_info.connection) {
                 edge = far_node->radius / packet->path_info.connection->horizontal_distance;
                 if (far_index != 0) {
                     if (packet->fallback_path_info.distance < 1.0f - edge) {
-                        goto reset_connection;
+                        reset = 1;
                     }
                 } else if (packet->fallback_path_info.distance > edge) {
-                    goto reset_connection;
+                    reset = 1;
                 }
             }
-            if (packet->path_info.direction == far_index) {
-                return 0;
-            }
-            switch (packet->path_connection_state) {
-                case 0:
-                    if (packet->path_info.connection->open == 0) {
-                        packet->path_connection_state = 1;
-                    }
-                    break;
-                case 1:
-                    if (packet->path_info.connection->open != 0) {
-                        SetSpecialMove(object->owner, far_node, NULL, 0);
-                    }
-                    break;
+            if (reset) {
+                packet->path_connection_state = 0;
+            } else {
+                if (packet->path_info.direction == far_index) {
+                    return 0;
+                }
+                switch (packet->path_connection_state) {
+                    case 0:
+                        if (packet->path_info.connection->open == 0) {
+                            packet->path_connection_state = 1;
+                        }
+                        break;
+                    case 1:
+                        if (packet->path_info.connection->open != 0) {
+                            SetSpecialMove(object->owner, far_node, NULL, 0);
+                        }
+                        break;
+                }
             }
         } else {
-        reset_connection:
             packet->path_connection_state = 0;
         }
         ((GAMEOBJECT *)object)->ai_collision_priority |= 0x2000;

@@ -16991,20 +16991,11 @@ extern "C" void CubeImpact(NUMTX *current, NUMTX *previous, NUVEC *normal, f32 s
 }
 
 extern "C" void TerrainWallSideSlide(NUVEC *movement, void *id, f32 speed, f32 upward_scale, NUANG angle) {
-    TERRAIN_SET *terrain = CurrentTerrain;
-    if (terrain == NULL) {
+    TERRAIN_TRACK_SLOT *track;
+    if (CurrentTerrain == NULL) {
         return;
     }
-    TERRAIN_TRACK_SLOT *track;
-    for (i32 index = 0; index < 64; ++index) {
-        if (terrain->track_slots[index].id == id) {
-            track = &terrain->track_slots[index];
-            goto found;
-        }
-    }
-    track = NULL;
-found:
-    CurTrackInfo = track;
+    CurTrackInfo = ScanTerrId(id);
     if (CurTrackInfo == NULL || CurTrackInfo->wall_contact_state == 0) {
         return;
     }

@@ -440,16 +440,17 @@ i32 TagCharacter(GAMEOBJECT *source, GAMEOBJECT *target, i32 mode) {
     i32 result;
     if (!(target != NULL && (target->flags_1fc_word & 1) != 0 && (target->flags_1fc_word & 0x1000) != 0 && target != source &&
           target->dead == 0 && (target->flags_1fc_word & 0x80) == 0 && (target->player.tag_flags & APIOBJECT_TAG_DISABLED) == 0)) {
-        for (index = 0; index < 8; ++index) {
+        for (index = 0;; ++index) {
+            if (index >= 8) {
+                return 0;
+            }
             target = Player[index];
-            if ((target != NULL && (target->flags_1fc_word & 1) != 0 && (target->flags_1fc_word & 0x1000) != 0 && target != source &&
-                 target->dead == 0 && (target->flags_1fc_word & 0x80) == 0 && (target->player.tag_flags & APIOBJECT_TAG_DISABLED) == 0)) {
-                goto found;
+            if (target != NULL && (target->flags_1fc_word & 1) != 0 && (target->flags_1fc_word & 0x1000) != 0 && target != source &&
+                target->dead == 0 && (target->flags_1fc_word & 0x80) == 0 && (target->player.tag_flags & APIOBJECT_TAG_DISABLED) == 0) {
+                break;
             }
         }
-        return 0;
     }
-found:
     target_active = target->player_controlled;
     source_active = source->player_controlled;
     result = TagCode(source, target, 0, 0, mode);
