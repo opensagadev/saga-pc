@@ -7838,14 +7838,14 @@ extern "C" {
             ClipCornerBlocks[1].y[3] = min->y;
             ClipCornerBlocks[1].z[3] = max->z;
             PCVecMtxTransformClipBlocks(ClipTransformedBlocks, ClipCornerBlocks, &clip_test_mtx, 8, outcode);
-            if ((clip_outcode_workspace_prefix[7] & clip_outcode_workspace_prefix[6] & clip_outcode_workspace_prefix[5] &
-                 clip_outcode_workspace_prefix[4] & clip_outcode_workspace_prefix[3] & clip_outcode_workspace_prefix[2] &
-                 clip_outcode_workspace_prefix[1] & clip_outcode_workspace_prefix[0]) != 0) {
+            if ((clip_outcode_workspace_prefix[0] & clip_outcode_workspace_prefix[1] & clip_outcode_workspace_prefix[2] &
+                 clip_outcode_workspace_prefix[3] & clip_outcode_workspace_prefix[4] & clip_outcode_workspace_prefix[5] &
+                 clip_outcode_workspace_prefix[6] & clip_outcode_workspace_prefix[7]) != 0) {
                 return 0;
             }
-            return (clip_outcode_workspace_prefix[7] | clip_outcode_workspace_prefix[6] | clip_outcode_workspace_prefix[5] |
-                    clip_outcode_workspace_prefix[4] | clip_outcode_workspace_prefix[3] | clip_outcode_workspace_prefix[2] |
-                    clip_outcode_workspace_prefix[1] | clip_outcode_workspace_prefix[0]) != 0
+            return (clip_outcode_workspace_prefix[0] | clip_outcode_workspace_prefix[1] | clip_outcode_workspace_prefix[2] |
+                    clip_outcode_workspace_prefix[3] | clip_outcode_workspace_prefix[4] | clip_outcode_workspace_prefix[5] |
+                    clip_outcode_workspace_prefix[6] | clip_outcode_workspace_prefix[7]) != 0
                        ? 2
                        : 1;
         }
