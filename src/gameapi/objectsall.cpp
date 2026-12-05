@@ -3150,7 +3150,7 @@ extern "C" {
         }
     }
 
-    /* The emitter twin of ParticleReset; its emitter loop runs to 512 over the 40 part_emits. */
+    // MATCH-EXCEPTION: The emitter twin of ParticleReset runs its native 512-entry loop over the 40 part_emits.
     void fun_0064a1a0(void) {
         i32 i;
         for (i = 0; i < 512; ++i) {

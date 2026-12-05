@@ -26,7 +26,7 @@ template <> void ShaderManagerTemplate<NuShaderObject>::AdaptDescriptor(const NU
 extern "C" f32 PCShaderShininessFactorStorage;
 
 extern "C" {
-    PC_SHADER_SLOT_VIEW *PCShaderSlots = 0;
+    static ShaderManagerHLSL *PCShaderSlots = 0;
 }
 
 extern "C" void NuShaderManagerInit(VARIPTR *arena, VARIPTR arena_end) {
@@ -34,29 +34,29 @@ extern "C" void NuShaderManagerInit(VARIPTR *arena, VARIPTR arena_end) {
     allocator.setExternalMemoryPool(arena->void_ptr, arena_end.addr - arena->addr);
     void *memory = allocator.cursor;
     allocator.cursor += sizeof(ShaderManagerHLSL);
-    PCShaderSlots = reinterpret_cast<PC_SHADER_SLOT_VIEW *>(new (memory) ShaderManagerHLSL(allocator));
+    PCShaderSlots = new (memory) ShaderManagerHLSL(allocator);
     arena->addr += allocator.cursor - allocator.base;
 }
 
 extern "C" void NuShaderManagerBuildPrecompiledShader(i32 flags, i32 selector, const char *vertex_text, i32 vertex_length,
                                                       const char *pixel_text, i32 pixel_length) {
-    ((ShaderManagerHLSL *)PCShaderSlots)->BuildPrecompiledShader(flags, selector, vertex_text, vertex_length, pixel_text, pixel_length);
+    PCShaderSlots->BuildPrecompiledShader(flags, selector, vertex_text, vertex_length, pixel_text, pixel_length);
 }
 
 extern "C" void NuShaderManagerSetfv(i32 semantic, const f32 *values) {
-    ((ShaderManagerHLSL *)PCShaderSlots)->SetUniformValues(semantic, values);
+    PCShaderSlots->SetUniformValues(semantic, values);
 }
 
 extern "C" void NuShaderManagerSetElementfv(i32 semantic, i32 element, const f32 *values) {
-    ((ShaderManagerHLSL *)PCShaderSlots)->setElementfv(semantic, element, values);
+    PCShaderSlots->setElementfv(semantic, element, values);
 }
 
 extern "C" void NuShaderManagerSetElementsfv(i32 semantic, i32 first_element, i32 count, const f32 *values) {
-    ((ShaderManagerHLSL *)PCShaderSlots)->setElementsfv(semantic, first_element, count, values);
+    PCShaderSlots->setElementsfv(semantic, first_element, count, values);
 }
 
 extern "C" void NuShaderManagerSetElementsfv_transpose(i32 semantic, i32 first_element, i32 count, const f32 *values) {
-    ((ShaderManagerHLSL *)PCShaderSlots)->setElementsfv_transpose(semantic, first_element, count, values);
+    PCShaderSlots->setElementsfv_transpose(semantic, first_element, count, values);
 }
 
 extern "C" void *NuShaderManagerGetInstance(void) {
@@ -154,35 +154,36 @@ template <> NuShaderObject *ShaderManagerTemplate<NuShaderObject>::AllocateSlot(
 }
 
 extern "C" void NuShaderManagerDestroy(void) {
-    reinterpret_cast<ShaderManagerTemplate<NuShaderObject> *>(PCShaderSlots)->DestroyShaders();
+    PCShaderSlots->DestroyShaders();
     PCShaderSlots = NULL;
 }
 
-void NuShaderManagerReleaseShader(PC_SHADER_RECORD_VIEW *shader) {
+void NuShaderManagerReleaseShader(NuShaderObject *shader) {
     --shader->ref_count;
 }
 
 extern "C" void NuShaderManagerDestroyShaders(void) {
-    reinterpret_cast<ShaderManagerTemplate<NuShaderObject> *>(PCShaderSlots)->DestroyShaders();
+    PCShaderSlots->DestroyShaders();
 }
 
 extern "C" void NuShaderManagerSetCurrentShader(NuShaderObject *slot) {
-    reinterpret_cast<ShaderManagerTemplate<NuShaderObject> *>(PCShaderSlots)->SetCurrentShader(slot);
+    PCShaderSlots->SetCurrentShader(slot);
 }
 
 extern "C" NuShaderObject *PCShaderCurrentObject(void) {
-    return reinterpret_cast<ShaderManagerTemplate<NuShaderObject> *>(PCShaderSlots)->bound_slot;
+    return PCShaderSlots->bound_slot;
 }
 
-PC_SHADER_RECORD_VIEW *PCShaderRecordFromHandle(u32 handle) {
-    if (handle <= 400) {
-        return &PCShaderSlots[handle].record;
+NuShaderObject *PCShaderRecordFromHandle(u32 handle) {
+    // MATCH-EXCEPTION: Retail accepts handle 400, one past the shader-slot array.
+    if (handle <= sizeof(PCShaderSlots->slots) / sizeof(PCShaderSlots->slots[0])) {
+        return &PCShaderSlots->slots[handle];
     }
     return NULL;
 }
 
 extern "C" void NuShaderManagerBindShader(NuShaderObject *shader) {
-    ShaderManagerTemplate<NuShaderObject> *manager = reinterpret_cast<ShaderManagerTemplate<NuShaderObject> *>(PCShaderSlots);
+    ShaderManagerTemplate<NuShaderObject> *manager = PCShaderSlots;
     if (manager->bound_slot != shader) {
         manager->bound_slot = shader;
         if (shader != NULL) {
@@ -230,11 +231,11 @@ NuShaderObject *ShaderManagerTemplate<NuShaderObject>::Retrieve(const NUSHADERMT
 }
 
 extern "C" NuShaderObject *NuShaderManagerRetrieveShader(const NUSHADERMTLDESC *desc, const NUMTL *material) {
-    return reinterpret_cast<ShaderManagerTemplate<NuShaderObject> *>(PCShaderSlots)->Retrieve(desc, material, 0, 0, false);
+    return PCShaderSlots->Retrieve(desc, material, 0, 0, false);
 }
 
 extern "C" NuShaderObject *NuShaderManagerRetrieveShaderVariant(const NUSHADERMTLDESC *desc, const NUMTL *material, i32 variant) {
-    return reinterpret_cast<ShaderManagerTemplate<NuShaderObject> *>(PCShaderSlots)->Retrieve(desc, material, variant, 0, false);
+    return PCShaderSlots->Retrieve(desc, material, variant, 0, false);
 }
 
 extern "C" i32 NuShaderManagerGenGetHardwareVertexProcessing(void) {

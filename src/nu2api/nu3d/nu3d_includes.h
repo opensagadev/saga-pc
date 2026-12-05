@@ -1203,22 +1203,6 @@ extern "C" {
     extern NUDISPLAYLISTRENDERSCENE *render_scene_ptrs[24];
     void SetProceduralAnimationFn(NUJOINTPROCANIMFN callback);
 
-    /* A scene's visibility result: NuVisiEvaluate fills it, the walkers write two bits per instance into
-     * clip_results (1 inside, 2 partial) and set their bit in flags (1 instance tree, 4 octree). */
-    typedef struct nuvisibilityresult_s {                   // size 0x2c
-        i32 instance_count;                                 // 0x00
-        struct nuvisioctree_s *octree;                      // 0x04
-        NUGSCN *source_scene;                               // 0x08
-        struct visibility_occlusion_grid_s *occlusion_data; // 0x0c
-        u8 unknown_10[4];                                   // 0x10
-        struct visibility_instance_tree_s *instance_tree;   // 0x14
-        void *portal_marker;                                // 0x18
-        u8 *portal_bits;                                    // 0x1c
-        u8 *clip_results;                                   // 0x20
-        u8 *instance_tree_bits;                             // 0x24
-        u32 flags;                                          // 0x28
-    } NUVISIBILITYRESULT;
-
     extern NUVISIBILITYRESULT *myvisi;
     extern NURNDRLIBSCENE sceneParameters[16];
     void NuVisiOcclusion(NUVISIBILITYRESULT *);

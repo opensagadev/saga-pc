@@ -759,9 +759,13 @@ f32 VuVec::Length() {
 }
 
 /* Sets the translation row; the row is a point, so w is forced to 1. */
+static void fun_00634150(VuMtx &matrix, const VuVec &translation) {
+    RtlVuVecCopy(matrix.rows[3], translation);
+    matrix.rows[3].w = 1.0f;
+}
+
 void VuMtx::SetTranslation(const VuVec &translation) {
-    RtlVuVecCopy(rows[3], translation);
-    rows[3].w = 1.0f;
+    fun_00634150(*this, translation);
 }
 
 VuVec &VuMtx::GetRow(i32 row) {

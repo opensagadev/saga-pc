@@ -186,21 +186,7 @@ extern "C" {
         u32 vertex_stream_count;                    // 0x1c
     } SCENE_FIXUP_NATIVE;
 
-    struct __declspec(align(16)) PC_GEOMETRY_BASIS_VECTOR { // size 0x10
-
-        union { // size 0xc
-
-            struct {   // size 0xc
-                f32 x; // 0x0
-                f32 y; // 0x4
-                f32 z; // 0x8
-            };
-
-            NUVEC xyz;
-        }; // 0x0
-
-        f32 w; // 0xc
-    };
+    typedef __declspec(align(16)) VuVec PC_GEOMETRY_BASIS_VECTOR;
 
     struct PC_GEOMETRY_BASIS_INPUT_RECORD { // size 0x40
         PC_GEOMETRY_BASIS_VECTOR rows[3];   // 0x00
@@ -215,46 +201,12 @@ extern "C" {
         PC_GEOMETRY_BASIS_VECTOR *vectors; // 0x8
     };
 
-    struct PC_GEOMETRY_BASIS_SOURCE {            // size 0x1c
-        u32 unknown_00;                          // 0x00
-        i32 record_count;                        // 0x04
-        u32 unknown_08;                          // 0x08
-        i32 morph_count;                         // 0x0c
-        u32 unknown_10;                          // 0x10
-        PC_GEOMETRY_BASIS_INPUT_RECORD *records; // 0x14
-        PC_GEOMETRY_MORPH_DELTA *morph_deltas;   // 0x18
-    };
-
     struct PC_GEOMETRY_MORPH_WEIGHTS { // size 0x4
         f32 *weight_words;             // 0x0
     };
 }
 extern "C" i32 PcGeometryMatrixCapacity;
 extern "C" {
-    typedef struct PC_GEOMETRY_FORMAT_RECORD { // size 0x78
-        u8 unknown_00[0x18];                   // 0x00
-        i32 strip_segments;                    // 0x18
-        u8 unknown_1c[0x5c];                   // 0x1c
-    } PC_GEOMETRY_FORMAT_RECORD;
-
-    typedef struct PC_GEOMETRY_FORMAT {     // size 0x10
-        u32 unknown_00;                     // 0x0
-        u32 record_count;                   // 0x4
-        u32 unknown_08;                     // 0x8
-        PC_GEOMETRY_FORMAT_RECORD *records; // 0xc
-    } PC_GEOMETRY_FORMAT;
-
-    typedef struct PC_DYNAMIC_GEOMETRY {         // size 0x20
-        PC_GEOMETRY_FORMAT *format;              // 0x00
-        i32 element_count;                       // 0x04
-        u32 unknown_08;                          // 0x08
-        PC_GEOMETRY_SORT_ITEM *sort_items;       // 0x0c
-        u32 unknown_10;                          // 0x10
-        PC_BUFFER_RESOURCE *vertex_buffer;       // 0x14
-        PC_BUFFER_RESOURCE *strip_vertex_buffer; // 0x18
-        PC_BUFFER_RESOURCE *strip_index_buffer;  // 0x1c
-    } PC_DYNAMIC_GEOMETRY;
-
     typedef struct PC_GEOMETRY_STRIP_VERTEX { // size 0x10
         f32 fraction;                         // 0x0
         f32 side;                             // 0x4
@@ -271,12 +223,6 @@ extern "C" {
         NUVEC basis_axis;               // 0x40
         f32 distance_squared;           // 0x4c
     } PC_GEOMETRY_OUTPUT;
-
-    typedef struct PC_GEOMETRY_SORT_ITEM { // size 0xc
-        u32 output_index;                  // 0x0
-        f32 distance_squared;              // 0x4
-        u32 unknown_08;                    // 0x8
-    } PC_GEOMETRY_SORT_ITEM;
 }
 extern "C" NUVEC4 PcGeometryDistanceOrigin;
 extern "C" i32 NuDebugGeometrySortOutput;
@@ -296,20 +242,6 @@ extern "C" {
         u32 first_element;             // 0x4
         u32 transform_index;           // 0x8
     } PC_GEOMETRY_GROUP;
-
-    typedef struct PC_GEOMETRY_MESH { // size 0x14
-        u8 unknown_00[8];             // 0x00
-        u32 group_count;              // 0x08
-        PC_GEOMETRY_INPUT *elements;  // 0x0c
-        PC_GEOMETRY_GROUP *groups;    // 0x10
-    } PC_GEOMETRY_MESH;
-
-    typedef struct PC_GEOMETRY_SKIN { // size 0x14
-        u8 unknown_00[8];             // 0x00
-        u32 matrix_group_count;       // 0x08
-        u32 unknown_0c;               // 0x0c
-        NUMTX *matrices;              // 0x10
-    } PC_GEOMETRY_SKIN;
 
     typedef struct PC_GEOMETRY_BASIS_MATRIX {
         PC_GEOMETRY_BASIS_VECTOR rows[4];
@@ -865,6 +797,36 @@ extern "C" {
     }
 }
 
+static void fun_005f7500(NUVEC &difference, const NUVEC &a, const NUVEC &b) {
+    difference.x = a.x - b.x;
+    difference.y = a.y - b.y;
+    difference.z = a.z - b.z;
+}
+
+static void fun_005f74c0(VuVec &output, f32 x, f32 y, f32 z, f32 w) {
+    output.x = x;
+    output.y = y;
+    output.z = z;
+    output.w = w;
+}
+
+static void fun_005f74e0(NUVEC &result, const NUVEC &a, const NUVEC &b) {
+    result.x = a.x + b.x;
+    result.y = a.y + b.y;
+    result.z = a.z + b.z;
+}
+
+static void fun_005f7520(NUVEC &product, const NUVEC &a, f32 scale) {
+    product.x = a.x * scale;
+    product.y = a.y * scale;
+    product.z = a.z * scale;
+}
+
+static void fun_005f7540(VuVec &output, VuVec &input) {
+    NuVecNorm(&output.xyz, &input.xyz);
+    output.w = 1.0f;
+}
+
 static f32 Nu3dPcIncludesVuVecLengthSq(const VuVec &v) {
     return v.x * v.x + v.y * v.y + v.z * v.z;
 }
@@ -1399,6 +1361,41 @@ extern "C" {
     }
 
     NUMTL *NuDisplayHandlerMaterial = NULL;
+}
+
+static void fun_005f8810(i32 mode) {
+    switch (mode) {
+        case 0:
+            PCDeviceSetRenderState(D3DRS_CULLMODE, 1);
+            PCDeviceSetRenderState(D3DRS_ALPHATESTENABLE, 0);
+            PCDeviceSetRenderState(D3DRS_ALPHABLENDENABLE, 0);
+            PCDeviceSetRenderState(D3DRS_ZENABLE, 0);
+            PCDeviceSetRenderState(D3DRS_COLORWRITEENABLE, 15);
+            break;
+        case 2:
+            PCDeviceSetRenderState(D3DRS_CULLMODE, 1);
+            PCDeviceSetRenderState(D3DRS_ALPHATESTENABLE, 0);
+            PCDeviceSetRenderState(D3DRS_ALPHABLENDENABLE, 0);
+            PCDeviceSetRenderState(D3DRS_ZENABLE, 1);
+            PCDeviceSetRenderState(D3DRS_ZWRITEENABLE, 0);
+            PCDeviceSetRenderState(D3DRS_ZFUNC, 5);
+            break;
+        case 1:
+            PCDeviceSetRenderState(D3DRS_CULLMODE, 1);
+            PCDeviceSetRenderState(D3DRS_ALPHATESTENABLE, 0);
+            PCDeviceSetRenderState(D3DRS_ALPHABLENDENABLE, 0);
+            PCDeviceSetRenderState(D3DRS_ZENABLE, 1);
+            PCDeviceSetRenderState(D3DRS_ZWRITEENABLE, 1);
+            PCDeviceSetRenderState(D3DRS_ZFUNC, 8);
+            break;
+        case 4:
+            PCDeviceSetRenderState(D3DRS_CULLMODE, 1);
+            PCDeviceSetRenderState(D3DRS_ALPHATESTENABLE, 1);
+            PCDeviceSetRenderState(D3DRS_ALPHABLENDENABLE, 1);
+            PCDeviceSetRenderState(D3DRS_ZENABLE, 1);
+            PCDeviceSetRenderState(D3DRS_ZFUNC, 4);
+            break;
+    }
 }
 
 static void PcDisplaySetHandlerMaterial(NUMTL *material) {
@@ -3442,7 +3439,7 @@ extern "C" {
         return 1;
     }
 
-    u8 PcTransformDynamicGeometry(PC_GEOMETRY_SKIN *skin, PC_GEOMETRY_MESH *mesh, u32 *output_index) {
+    u8 PcTransformDynamicGeometry(PC_DYNAMIC_GEOMETRY *geometry, PC_GEOMETRY_MESH *mesh, u32 *output_index) {
         for (u32 group_index = 0; group_index < mesh->group_count; ++group_index) {
             PC_GEOMETRY_GROUP *group = &mesh->groups[group_index];
             PC_GEOMETRY_BASIS *basis = (PC_GEOMETRY_BASIS *)&PcGeometryTransforms[group->transform_index * 3];
@@ -3472,12 +3469,8 @@ extern "C" {
                     p00.y = basis->matrices[0].rows[0].y * scale;
                     p00.z = basis->matrices[0].rows[0].z * scale;
                 }
-                partial0.x = p00.x + p01.x;
-                partial0.y = p00.y + p01.y;
-                partial0.z = p00.z + p01.z;
-                row0.x = partial0.x + p02.x;
-                row0.y = partial0.y + p02.y;
-                row0.z = partial0.z + p02.z;
+                fun_005f74e0(partial0.xyz, p00.xyz, p01.xyz);
+                fun_005f74e0(row0.xyz, partial0.xyz, p02.xyz);
                 PC_GEOMETRY_BASIS_VECTOR p10;
                 PC_GEOMETRY_BASIS_VECTOR p11;
                 PC_GEOMETRY_BASIS_VECTOR p12;
@@ -3501,12 +3494,8 @@ extern "C" {
                     p10.y = basis->matrices[0].rows[1].y * scale;
                     p10.z = basis->matrices[0].rows[1].z * scale;
                 }
-                partial1.x = p10.x + p11.x;
-                partial1.y = p10.y + p11.y;
-                partial1.z = p10.z + p11.z;
-                row1.x = partial1.x + p12.x;
-                row1.y = partial1.y + p12.y;
-                row1.z = partial1.z + p12.z;
+                fun_005f74e0(partial1.xyz, p10.xyz, p11.xyz);
+                fun_005f74e0(row1.xyz, partial1.xyz, p12.xyz);
                 PC_GEOMETRY_BASIS_VECTOR p20;
                 PC_GEOMETRY_BASIS_VECTOR p21;
                 PC_GEOMETRY_BASIS_VECTOR p22;
@@ -3530,16 +3519,12 @@ extern "C" {
                     p20.y = basis->matrices[0].rows[2].y * scale;
                     p20.z = basis->matrices[0].rows[2].z * scale;
                 }
-                partial2.x = p20.x + p21.x;
-                partial2.y = p20.y + p21.y;
-                partial2.z = p20.z + p21.z;
-                row2.x = partial2.x + p22.x;
-                row2.y = partial2.y + p22.y;
-                row2.z = partial2.z + p22.z;
+                fun_005f74e0(partial2.xyz, p20.xyz, p21.xyz);
+                fun_005f74e0(row2.xyz, partial2.xyz, p22.xyz);
                 PC_GEOMETRY_BASIS_VECTOR cross;
                 PcVecCross(&cross.xyz, &row1.xyz, &row2.xyz);
                 PC_GEOMETRY_CORNER *corners = output->corners;
-                if (input->skin_indices[0] >= 0 && skin->matrix_group_count > 1) {
+                if (input->skin_indices[0] >= 0 && geometry->matrix_count > 1) {
                     corners[0] = input->corners[0];
                     for (i32 corner = 1; corner < 4; ++corner) {
                         NUVEC delta;
@@ -3547,10 +3532,10 @@ extern "C" {
                         corners[corner] = corners[corner - 1];
                         for (i32 j = 0; j < 3; ++j) {
                             i32 index = input->skin_indices[j];
-                            if (index >= 0 && index < (i32)skin->matrix_group_count) {
+                            if (index >= 0 && index < (i32)geometry->matrix_count) {
                                 NUVEC transformed;
                                 f32 weight = (f64)input->skin_weights[j] * (1.0f / 255.0f);
-                                PcVecMtxTransform(&transformed, &delta, &skin->matrices[index * 3 + corner - 1]);
+                                PcVecMtxTransform(&transformed, &delta, &geometry->matrices[index * 3 + corner - 1]);
                                 NuVecScale(&transformed, &transformed, weight);
                                 NuVecAdd(&corners[corner].position, &corners[corner].position, &transformed);
                             }
@@ -3602,10 +3587,10 @@ extern "C" {
         for (i32 i = 0; i < count; ++i) {
             PC_GEOMETRY_BASIS_VECTOR delta;
             NUVEC *position = &output[i].corners[2].position;
-            delta.x = origin.x - position->x;
-            delta.y = origin.y - position->y;
-            delta.z = origin.z - position->z;
-            output[i].distance_squared = Nu3dPcIncludesVuVecLengthSq(*(VuVec *)&delta);
+            NUVEC difference;
+            fun_005f7500(difference, origin.xyz, *position);
+            delta.xyz = difference;
+            output[i].distance_squared = Nu3dPcIncludesVuVecLengthSq(delta);
         }
         for (i32 i = 0; i < count; ++i) {
             items[i].distance_squared = output[items[i].output_index].distance_squared;
@@ -5885,7 +5870,7 @@ extern "C" {
     u8 NuPortalVisibilityBits[625] = {0};
 
     void Initialise_PS(NUGSCN *scene) {
-        scene->instance_visibility_flags = NuPortalVisibilityBits;
+        scene->visibility.portal_bits = NuPortalVisibilityBits;
     }
 
     void PortalFlagRoomVisible(NUGSCNROOM *room, NUGSCN *scene) {
@@ -6748,14 +6733,14 @@ extern "C" {
         for (i = 0; i < scene->material_count; ++i, ++material) {
             for (j = 0; j < 2; ++j) {
                 if (material->shader.shader_handles[j] > 0) {
-                    PC_SHADER_RECORD_VIEW *record = PCShaderRecordFromHandle(material->shader.shader_handles[j]);
+                    NuShaderObject *record = PCShaderRecordFromHandle(material->shader.shader_handles[j]);
                     record->ref_count--;
                 }
             }
         }
     }
 
-    void fun_00602800(NUGSCN *scene) {
+    void fun_00602800(NUGSCN *) {
     }
 
     void PCRebaseNativeScene(NUGSCN *scene, u32 delta) {
@@ -6875,79 +6860,63 @@ extern "C" {
 
     PC_GOBJ_REGISTRY_CHILD *fun_00602a90(PC_GOBJ_REGISTRY_CHILD *source) {
         PC_GOBJ_REGISTRY_CHILD *copy = (PC_GOBJ_REGISTRY_CHILD *)NuGobjAllocBlock();
-        i32 offset;
-        i32 i;
-
         *copy = *source;
         if (source->next != NULL) {
             copy->next = fun_00602a90(source->next);
         }
-
-        if (copy->unknown_04 != 0) {
-            source->unknown_04 = 0;
-            source->unknown_08 = -1;
+        if (copy->owns_vertices != 0) {
+            source->owns_vertices = 0;
+            source->vertex_buffer_index = -1;
         }
-
         if (copy->auxiliary != NULL) {
             copy->auxiliary = fun_00602a10(source->auxiliary, copy->vertex_count);
         }
-
-        if (copy->groups != NULL) {
-            copy->groups = (PC_GOBJ_REGISTRY_GROUP *)NuAlloc(source->vertex_count * sizeof(PC_GOBJ_REGISTRY_GROUP),
-                                                             "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 258);
-            memcpy(copy->groups, source->groups, source->vertex_count * sizeof(PC_GOBJ_REGISTRY_GROUP));
-            for (i = 0; i < source->vertex_count; ++i) {
-                copy->groups[i].data_10 =
-                    (u32 *)NuAlloc(source->groups[i].count_0c * 4, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 262);
-                memcpy(copy->groups[i].data_10, source->groups[i].data_10, source->groups[i].count_0c * 4);
-
-                copy->groups[i].data_14 =
-                    (u32 *)NuAlloc(source->groups[i].count_08 * 4, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 265);
-                memcpy(copy->groups[i].data_14, source->groups[i].data_14, source->groups[i].count_08 * 4);
-
+        if (copy->skin != NULL) {
+            copy->skin = (PC_GOBJ_SKIN_RECORD *)NuAlloc(source->vertex_count * sizeof(PC_GOBJ_SKIN_RECORD),
+                                                        "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 258);
+            memcpy(copy->skin, source->skin, source->vertex_count * sizeof(PC_GOBJ_SKIN_RECORD));
+            for (i32 i = 0; i < source->vertex_count; ++i) {
+                copy->skin[i].matrix_indices = (i32 *)NuAlloc(source->skin[i].matrix_count * sizeof(i32),
+                                                              "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 262);
+                memcpy(copy->skin[i].matrix_indices, source->skin[i].matrix_indices, source->skin[i].matrix_count * sizeof(i32));
+                copy->skin[i].weights = (f32 *)NuAlloc(source->skin[i].weight_count * sizeof(f32),
+                                                       "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 265);
+                memcpy(copy->skin[i].weights, source->skin[i].weights, source->skin[i].weight_count * sizeof(f32));
                 if (i < source->vertex_count - 1) {
-                    copy->groups[i].next = &copy->groups[i + 1];
+                    copy->skin[i].next = &copy->skin[i + 1];
                 } else {
-                    copy->groups[i].next = NULL;
+                    copy->skin[i].next = NULL;
                 }
             }
         }
-
-        if (copy->vertex_extra != NULL) {
-            copy->vertex_extra =
+        if (copy->skin_weights != NULL) {
+            copy->skin_weights =
                 (NUVEC4 *)NuAlloc(copy->vertex_count * sizeof(NUVEC4), "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 284);
-            memcpy(copy->vertex_extra, source->vertex_extra, copy->vertex_count * sizeof(NUVEC4));
+            memcpy(copy->skin_weights, source->skin_weights, copy->vertex_count * sizeof(NUVEC4));
         }
-
         if (copy->native_resource != NULL) {
             copy->native_resource = (PC_GOBJ_NATIVE_RESOURCE *)NuAlloc(sizeof(PC_GOBJ_NATIVE_RESOURCE),
                                                                        "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 292);
             *copy->native_resource = *source->native_resource;
-
-            copy->native_resource->weights =
-                (f32 *)NuAlloc(copy->native_resource->target_count * 4, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 295);
-            memcpy(copy->native_resource->weights, source->native_resource->weights, copy->native_resource->target_count * 4);
-
-            copy->native_resource->positions = (NUVEC *)NuAlloc(copy->native_resource->target_count * copy->vertex_count * sizeof(NUVEC),
-                                                                "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 299);
-            memcpy(copy->native_resource->positions, source->native_resource->positions,
+            copy->native_resource->weights = (f32 *)NuAlloc(copy->native_resource->target_count * sizeof(f32),
+                                                            "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 295);
+            memcpy(copy->native_resource->weights, source->native_resource->weights, copy->native_resource->target_count * sizeof(f32));
+            copy->native_resource->vertices = (NUVEC *)NuAlloc(copy->native_resource->target_count * copy->vertex_count * sizeof(NUVEC),
+                                                               "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 299);
+            memcpy(copy->native_resource->vertices, source->native_resource->vertices,
                    copy->native_resource->target_count * copy->vertex_count * sizeof(NUVEC));
-
-            copy->native_resource->targets =
-                (NUVEC **)NuAlloc(copy->native_resource->target_count * 4, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 302);
-
-            offset = 0;
-            for (i32 target = 0; target < copy->native_resource->target_count; ++target) {
-                copy->native_resource->targets[target] = &copy->native_resource->positions[offset];
+            copy->native_resource->targets = (NUVEC **)NuAlloc(copy->native_resource->target_count * sizeof(NUVEC *),
+                                                               "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nugobj.c", 302);
+            i32 offset = 0;
+            for (i32 i = 0; i < copy->native_resource->target_count; ++i) {
+                copy->native_resource->targets[i] = &copy->native_resource->vertices[offset];
                 offset += copy->vertex_count;
             }
         }
-
         source->vertex_buffer = NULL;
         source->base_vertex = 0;
         source->locked_vertices = NULL;
         source->owned_buffer = NULL;
-
         return copy;
     }
 
@@ -8537,11 +8506,7 @@ void NuSpeedBlurFilter::render() {
     constants[1] = parameters->scale * NuSpeedBlurVertexScale;
     computeSpeedBlur((NUVEC4 *)(constants + 4));
     PCDeviceBackend.CopySurfaceTarget(&texture_surface, 2, 0);
-    PCDeviceSetRenderState(D3DRS_CULLMODE, 1);
-    PCDeviceSetRenderState(D3DRS_ALPHATESTENABLE, 0);
-    PCDeviceSetRenderState(D3DRS_ALPHABLENDENABLE, 0);
-    PCDeviceSetRenderState(D3DRS_ZENABLE, 0);
-    PCDeviceSetRenderState(D3DRS_COLORWRITEENABLE, 15);
+    fun_005f8810(0);
     PCGraphicsBindFramebuffer(output);
     if (output == PcBootSecondaryFramebuffer && PCDeviceBackend.textures[0] != NULL) {
         color_texture->flags = (color_texture->flags & 0xfc13ffff) | 0x120000;
@@ -8565,11 +8530,7 @@ void NuSpeedBlurFilter::render() {
     PCDeviceSetRenderState(D3DRS_DESTBLEND, 6);
     PCDeviceSetRenderState(D3DRS_BLENDOP, 1);
     PCDeviceBackend.DrawPostEffectIndexed();
-    PCDeviceSetRenderState(D3DRS_CULLMODE, 1);
-    PCDeviceSetRenderState(D3DRS_ALPHATESTENABLE, 0);
-    PCDeviceSetRenderState(D3DRS_ALPHABLENDENABLE, 0);
-    PCDeviceSetRenderState(D3DRS_ZENABLE, 0);
-    PCDeviceSetRenderState(D3DRS_COLORWRITEENABLE, 15);
+    fun_005f8810(0);
 }
 
 extern "C" {
@@ -8618,28 +8579,18 @@ extern "C" {
                 PC_GEOMETRY_BASIS_VECTOR sum;
                 {
                     f32 scale = input->weights.z;
-                    p2.x = t2.x * scale;
-                    p2.y = t2.y * scale;
-                    p2.z = t2.z * scale;
+                    fun_005f7520(p2.xyz, t2.xyz, scale);
                 }
                 {
                     f32 scale = input->weights.y;
-                    p1.x = t1.x * scale;
-                    p1.y = t1.y * scale;
-                    p1.z = t1.z * scale;
+                    fun_005f7520(p1.xyz, t1.xyz, scale);
                 }
                 {
                     f32 scale = input->weights.x;
-                    p0.x = t0.x * scale;
-                    p0.y = t0.y * scale;
-                    p0.z = t0.z * scale;
+                    fun_005f7520(p0.xyz, t0.xyz, scale);
                 }
-                partial.x = p0.x + p1.x;
-                partial.y = p0.y + p1.y;
-                partial.z = p0.z + p1.z;
-                sum.x = partial.x + p2.x;
-                sum.y = partial.y + p2.y;
-                sum.z = partial.z + p2.z;
+                fun_005f74e0(partial.xyz, p0.xyz, p1.xyz);
+                fun_005f74e0(sum.xyz, partial.xyz, p2.xyz);
                 PcGeometryTransforms[i].rows[0] = sum;
             }
             {
@@ -8671,28 +8622,18 @@ extern "C" {
                 PC_GEOMETRY_BASIS_VECTOR sum;
                 {
                     f32 scale = input->weights.z;
-                    p2.x = t2.x * scale;
-                    p2.y = t2.y * scale;
-                    p2.z = t2.z * scale;
+                    fun_005f7520(p2.xyz, t2.xyz, scale);
                 }
                 {
                     f32 scale = input->weights.y;
-                    p1.x = t1.x * scale;
-                    p1.y = t1.y * scale;
-                    p1.z = t1.z * scale;
+                    fun_005f7520(p1.xyz, t1.xyz, scale);
                 }
                 {
                     f32 scale = input->weights.x;
-                    p0.x = t0.x * scale;
-                    p0.y = t0.y * scale;
-                    p0.z = t0.z * scale;
+                    fun_005f7520(p0.xyz, t0.xyz, scale);
                 }
-                partial.x = p0.x + p1.x;
-                partial.y = p0.y + p1.y;
-                partial.z = p0.z + p1.z;
-                sum.x = partial.x + p2.x;
-                sum.y = partial.y + p2.y;
-                sum.z = partial.z + p2.z;
+                fun_005f74e0(partial.xyz, p0.xyz, p1.xyz);
+                fun_005f74e0(sum.xyz, partial.xyz, p2.xyz);
                 PcGeometryTransforms[i].rows[1] = sum;
             }
             {
@@ -8724,28 +8665,18 @@ extern "C" {
                 PC_GEOMETRY_BASIS_VECTOR sum;
                 {
                     f32 scale = input->weights.z;
-                    p2.x = t2.x * scale;
-                    p2.y = t2.y * scale;
-                    p2.z = t2.z * scale;
+                    fun_005f7520(p2.xyz, t2.xyz, scale);
                 }
                 {
                     f32 scale = input->weights.y;
-                    p1.x = t1.x * scale;
-                    p1.y = t1.y * scale;
-                    p1.z = t1.z * scale;
+                    fun_005f7520(p1.xyz, t1.xyz, scale);
                 }
                 {
                     f32 scale = input->weights.x;
-                    p0.x = t0.x * scale;
-                    p0.y = t0.y * scale;
-                    p0.z = t0.z * scale;
+                    fun_005f7520(p0.xyz, t0.xyz, scale);
                 }
-                partial.x = p0.x + p1.x;
-                partial.y = p0.y + p1.y;
-                partial.z = p0.z + p1.z;
-                sum.x = partial.x + p2.x;
-                sum.y = partial.y + p2.y;
-                sum.z = partial.z + p2.z;
+                fun_005f74e0(partial.xyz, p0.xyz, p1.xyz);
+                fun_005f74e0(sum.xyz, partial.xyz, p2.xyz);
                 PcGeometryTransforms[i].rows[2] = sum;
             }
         }
@@ -8884,15 +8815,16 @@ extern "C" {
                     PCDeviceUnlockVertexBuffer(packet->dynamic_buffer);
                     PCDeviceSetStreamSource(0, packet->dynamic_buffer, 0, packet->vertex_stride);
                     PCDeviceSetIndices(packet->index_buffer);
-                    SAGA_SKIN_CALL(skin_trace_capture_geometry, (unsigned)packet, (unsigned)NuDisplayHandlerMaterial, PCShaderSlots,
-                                   (unsigned)packet->dynamic_buffer, (unsigned)packet->index_buffer, 0, packet->start_index);
+                    SAGA_SKIN_CALL(skin_trace_capture_geometry, (unsigned)packet, (unsigned)NuDisplayHandlerMaterial,
+                                   NuShaderManagerGetInstance(), (unsigned)packet->dynamic_buffer, (unsigned)packet->index_buffer, 0,
+                                   packet->start_index);
                     PCDeviceDrawIndexedPrimitive(5, 0, 0, packet->vertex_count, packet->start_index, primitive_count);
                 } else {
                     PCDeviceSetStreamSource(0, packet->vertex_buffer, 0, packet->vertex_stride);
                     PCDeviceSetIndices(packet->index_buffer);
-                    SAGA_SKIN_CALL(skin_trace_capture_geometry, (unsigned)packet, (unsigned)NuDisplayHandlerMaterial, PCShaderSlots,
-                                   (unsigned)packet->vertex_buffer, (unsigned)packet->index_buffer, packet->base_vertex,
-                                   packet->start_index);
+                    SAGA_SKIN_CALL(skin_trace_capture_geometry, (unsigned)packet, (unsigned)NuDisplayHandlerMaterial,
+                                   NuShaderManagerGetInstance(), (unsigned)packet->vertex_buffer, (unsigned)packet->index_buffer,
+                                   packet->base_vertex, packet->start_index);
                     PCDeviceDrawIndexedPrimitive(5, packet->base_vertex, 0, packet->vertex_count, packet->start_index, primitive_count);
                 }
                 break;
@@ -9143,7 +9075,7 @@ extern "C" {
 
 extern "C" void NuDisplayListMaterial(void *arg) {
     NUMTL *material = (NUMTL *)arg;
-    NuShaderObject *shader = (NuShaderObject *)PCShaderRecordFromHandle((u32)(i32)material->shader.shader_handles[0]);
+    NuShaderObject *shader = PCShaderRecordFromHandle((u32)(i32)material->shader.shader_handles[0]);
     NUMTX transposed;
     NuDisplayMaterialLast = material;
     NuDisplayHandlerMaterial = material;
@@ -9254,7 +9186,7 @@ extern "C" void NuDisplayListMaterial(void *arg) {
 
 extern "C" void NuDisplayListShadowMaterial(void *data) {
     NUMTL *material = (NUMTL *)data;
-    NuShaderObject *shader = (NuShaderObject *)PCShaderRecordFromHandle((u32)(i32)material->shader.shader_handles[1]);
+    NuShaderObject *shader = PCShaderRecordFromHandle((u32)(i32)material->shader.shader_handles[1]);
     if (shader != NULL) {
         PcDisplaySetHandlerMaterial(material);
         if (!(material->shader.vertex_format & 0x300000) && material->display_list != NULL) {
@@ -10138,9 +10070,9 @@ void NuMainFilter::RenderBloom() {
         const NUVEC *source = &bloom->direction;
         f32 direction_y = source->y;
         f32 direction_z = source->z;
-        NUVEC4 direction = {source->x, direction_y, direction_z, 1.0f};
-        NuVecNorm(&direction.xyz, &direction.xyz);
-        direction.w = 1.0f;
+        VuVec direction;
+        fun_005f74c0(direction, source->x, direction_y, direction_z, 1.0f);
+        fun_005f7540(direction, direction);
         direction.w = bloom->direction_bias;
         PCDeviceSetVertexShaderConstantsF(platform_uniforms[3], &direction.x, 1);
     }
