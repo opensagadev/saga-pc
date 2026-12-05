@@ -63,6 +63,13 @@ compile).
   epilogue starting with a dead `mov eax, ...` means the branch only assigned the result and reached
   the one `return result;` through an `else if` (`CheckGizAIMessage`). Further result-variable shapes
   are I77.
+- **A constant result held in a callee-saved register.** Retail sets a register at entry (`mov ebx, 1`),
+  returns it at the shared exit (`mov eax, ebx`) and has one separate exit with `xor eax, eax`, while the
+  same constant as a call argument stays an immediate (`push 1`): the register is the result variable, not
+  a constant candidate of [Constants in registers (U8)](registers.md#constants-in-registers-u8). The variable keeps its register only when one `return result;` at the end is
+  reached by every path and one arm assigns it: `i32 result = 1; if (a) { if (b) { ...; if (open) { ... }
+  else { result = 0; } } } return result;`. With early `return result;` guards, or `return 0;` in the arm,
+  VC8 propagates the constant and emits `mov eax, 1` (`aieditor_Save`, exact with the nested form).
 
 ## Which return block a jump lands on
 

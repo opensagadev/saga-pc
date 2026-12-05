@@ -127,6 +127,20 @@ has the same two lines.
   (`UpdateRippleSet`).
 - The reverse (retail moves a load or test up, ours keeps it) names a dependence we add: an alias local, a
   store through a pointer where the original named the member, a `volatile` we invented.
+- **Loads through a pointer local are not commoned with the named member** (measured on micro-tests, one
+  property varied at a time). `if (w == NULL || w->sys == NULL) return 0; s = w->sys;` loads the member once
+  (`mov esi, [eax+N] / test esi, esi`), with every spelling of the guard: nested `if`s, an inline accessor or
+  predicate, a union member of another type at the same offset, an empty statement or hook call in between.
+  Retail testing the member in memory and loading it again in the next block (`cmp dword ptr [eax+N], 0 / je /
+  push esi / mov esi, [eax+N]`) was reproduced only when one of the two reads goes through a pointer or
+  reference local: `S **slot = &w->sys; s = *slot;`, `S *&ref = w->sys;`, or a pointer to the enclosing
+  sub-struct (`G *g = &w->giz; s = g->sys;`). Two reads through the same pointer local are commoned again.
+  This is the read side of the store rule above. The pointer local is one more variable, so it also flips
+  every later base and index pair ([Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1)):
+  `GizPanel_Load` and `HatMachine_Load` get retail's memory test and late `push esi` this way but lose their
+  `[eax+edi+N]` operand order and move one return block, so their original spelling is still open (left
+  unchanged; `TorpedoHitTarget` shows the same guard). A chain written
+  out at each use is the other source of the same picture (I76); there no local holds the pointer.
 - What the scheduler does not explain (looked at, left open): `fmul st(0), st(0)` one instruction early in
   `x * x + y * y` sums (`TakeOverCode`, `NearestFacingPushBlock`), a constant register loaded in another block
   (`ParaphernaliaCommunicate`, `Episode_CountOpenAreas`), a callee-saved `pop` on the other side of a `jcc`
