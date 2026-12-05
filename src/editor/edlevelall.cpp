@@ -1191,7 +1191,7 @@ extern "C" {
     i32 pad_disabled = 0;
     i32 edlevel_mouseandkeyboard = 0;
 }
-static EdSfxNameControl *sfxNameControl;
+EdSfxNameControl *sfxNameControl;
 static EdStringControl *edObjectNameControl;
 static EdClassObjectNameControl *edClassObjectNameControl;
 
