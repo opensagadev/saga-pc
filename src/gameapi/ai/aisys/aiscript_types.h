@@ -35,7 +35,15 @@ struct AISCRIPTPROCESS {                 // size 0xc8
     f32 params[4];                       // 0x14
     f32 script_timer;                    // 0x24
     AISCRIPTPROCESSSTACK param_stack[2]; // 0x28
-    u32 flags;                           // 0x50
+    union { // size 0x4
+        u32 flags;
+
+        struct {                 // size 0x4
+            u32 new_action : 1;  // 0x50:0
+            u32 inactive : 1;    // 0x50:1
+            u32 flags_high : 30; // 0x50:2
+        };
+    }; // 0x50
     AIREFSCRIPT *active_refs[4];         // 0x54
     i32 active_ref_count;                // 0x64
     u8 action_data_1;                    // 0x68
