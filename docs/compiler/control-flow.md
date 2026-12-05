@@ -81,6 +81,81 @@ compile).
   f(); ... } else if (jumping == 0) { idle; }` with one `return result;` (`TightRope_MoveUpdate`, exact;
   `if (a || b) { if (a) ... }` keeps the register but tests the float twice).
 
+## Block layout: which block follows which
+
+Read from c2.dll and checked on micro-tests (2026-12-05). Three steps decide the order of the blocks of a
+function; nothing in them looks at what a block does (no "cold" calls, no `NULL` or error heuristics, no
+loop-depth or frequency estimate: `BpComputeFlowgraphProbabilities` is never called in a build without
+profile data, `FgWeightFlowGraph` only by the inliner and the x87 stack mapping, and
+`FgSimpleBranchPredict` only swaps a `jcc`/`jmp` pair by block number).
+
+1. **One reordering, early** (`FgDFOReorderLoopRecog` in `dop2_InitialOptsAndSetup`, after inlining and
+   before every optimisation): `GrInitDFOWalk` walks the flow graph depth first and
+   `FgChangeNextToDFOEx` relinks the blocks in reverse post-order. At a conditional branch the walk
+   takes the **branch target first and the fall-through last**, so the fall-through block is placed
+   right behind the test and the branch target behind everything that only the fall-through reaches.
+   The front end writes `if (c) A; else B;` as "jump to `B` unless `c`", so:
+
+   | source | order of the blocks |
+   |---|---|
+   | `if (c) A; else B; J` | test, `A`, `B`, `J` |
+   | `if (a && b) A; else B; J` | tests, `A`, `B`, `J` |
+   | `if (a \|\| b) A; else B; J`, `if (!(a && b)) A; else B; J` | tests, **`B`, `A`**, `J` (the first test jumps *to* `A`) |
+   | `if (a \|\| b) { A; return; } rest` | tests, all of `rest`, then `A` in front of the exit |
+   | `if (c) { A; return; } rest` | test, `A`, `rest` |
+
+   Loops aside, a block reached from several places lies behind all of them.
+2. **Later passes keep that order.** Jump threading, tail merging and return merging only redirect
+   jumps and delete blocks. A test on a flag that every path sets to a known value disappears, and its
+   arms stay where the `if` statement stood. Two equal blocks that both run on into the same join (the
+   arms of `if (a) { K } else if (b) { K } else { rest }`) are merged into the **later** one; two equal
+   blocks that end in `return` are merged late into the **first** one, and the second test jumps
+   backward ([Which return block a jump lands on](#which-return-block-a-jump-lands-on)).
+3. **`FgCodeMotion`** (in `dop2_FinalFlowOpts`, after the last tail merge) makes two passes over the
+   finished code.
+   - *Pull up.* For every unconditional `jmp L` to a label further down, where the code in front of `L`
+     does not fall into `L`: the run from `L` to the next instruction without fall-through (`jmp`,
+     `ret`) is moved up behind the `jmp`, and the `jmp` is deleted. Everything that stood between the
+     `jmp` and `L` now lies behind that run. This is how a block gets **behind the function's `ret`**
+     with a `jmp` back into the function: it stood between a jump and that jump's target.
+   - *Copy.* A `jmp` to a short run that ends without fall-through is replaced by a copy of the run
+     (the limit in the code is 20 bytes when optimising for speed, 2 otherwise; read, not measured).
+     This makes the separate `pop ... ret` of each return.
+
+### Reading retail
+
+| retail | the source |
+|---|---|
+| first test jumps forward to the body, second test jumps over it (`jne body / ... / jne after / body:`), body runs on into shared code | one `\|\|` condition; with an `else` arm the `else` block lies first |
+| same shape, but the body ends in `ret` and stands right behind the second test | **not** `\|\|` with `return` (that body lies at the end) and not two separate `if (..) { K; return; }` (those keep the first copy and jump backward): `if (a) { K } else if (b) { K } else { rest of the function }` |
+| a block behind the last `ret` that ends in `jmp` back to a call or a join | the `then` arm of an `if`/`else` that other code jumps past: usually a test on a state variable set to constants above (`if (stuck == ATTACHED) { A } else { B }` where the paths that set `stuck = SUNK` go straight to `B`). The block stood *in front of* the code its `jmp` returns to |
+| the exit code (cookie check, pops, `ret`) in the middle of the function behind an early `return k`, and the last statements end in `jmp` back to it | the shared `return k` block was laid out last, behind the final `return other;`, and was reached by a taken branch before the walk came to the end of the function (open: `AddGameMsg`) |
+
+`PartImpact_ThermalDetonator` (exact) shows the second and third row. The two `KillPart` guards are an
+`if` / `else if` without `return`, the rest of the function is the last `else`; and the sounds are not
+played where `stuck` is set but in one place:
+
+```c
+if (stuck != THERMALDET_BOUNCED) {
+    if (stuck == THERMALDET_ATTACHED) {
+        PlaySfx("imp_thermalDet_attach", &part->position);   /* retail: behind the ret, jmp back to the call */
+    } else {
+        PlaySfx("FS_WaterJump", &part->position);
+    }
+    stop = part->stop_fn;
+    ...
+}
+```
+
+The single attach block also explains why retail computes `&part->position` again in it although one of
+the two paths that reach it has the address in a register.
+
+Open cases, with what the layout says: `Action_MoveForward` (the `player == NULL` return lies in front of
+the guard's return: it was reached by the walk after the guard's return block, so it is not the last
+statement of the function), `instNuGCutSceneSwapBuffers` (the third test stands behind the body and jumps
+backward with the member loaded into a register: two bodies at layout time, merged later),
+`AddGameMsg` (row four).
+
 ## Which return block a jump lands on
 
 Found by experiment, not read from the compiler.
