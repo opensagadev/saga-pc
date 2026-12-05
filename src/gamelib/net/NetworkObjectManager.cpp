@@ -377,7 +377,9 @@ void NetPredictor3::PredictValue(const EdClass *, void *, PredictorTime *time, P
         f32 weight2 = (now - time->values[0]) * (now - time->values[1]) * time->factors[2];
         f32 predicted = weight0 * samples[i]->values[0] + weight1 * samples[i]->values[1] + weight2 * samples[i]->values[2];
         if (replication_group & 0x10) {
-            predicted = predicted > minimum_value ? predicted : minimum_value;
+            if (!(predicted > minimum_value)) {
+                predicted = minimum_value;
+            }
         }
         if (replication_group & 0x20) {
             predicted = predicted < maximum_value ? predicted : maximum_value;
