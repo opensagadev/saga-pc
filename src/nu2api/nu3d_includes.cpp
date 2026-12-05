@@ -17553,7 +17553,7 @@ void OcclusionManager::AddOccluder(const NUVEC *a, const NUVEC *b, const NUVEC *
         NuVec4MtxTransform(&projected[1], b, &vpmtx);
         NuVec4MtxTransform(&projected[2], c, &vpmtx);
         if (occluder_dot_threshold > 0.0f) {
-            NUVEC normal;
+            __declspec(align(16)) NUVEC normal;
             OccluderCross(&normal, projected[1] - projected[0], projected[2] - projected[0]);
             NuVecNorm(&normal, &normal);
             f32 z = normal.z;

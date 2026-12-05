@@ -449,8 +449,8 @@ static void AiRndrSetCullDistance(f32 distance) {
 }
 
 void AiRndrLine3d(NURND_VERTEX3D *vertices, NUMTL *unused1, NUMTX *matrix) {
-    NUVEC first = vertices[0].position;
-    NUVEC second = vertices[1].position;
+    __declspec(align(16)) NUVEC first = vertices[0].position;
+    __declspec(align(16)) NUVEC second = vertices[1].position;
     NUMTX matrix_copy;
     NUMTX *transform;
     if (matrix != NULL) {
