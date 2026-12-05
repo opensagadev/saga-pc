@@ -563,7 +563,7 @@ static AREA_DATA *HubArcadePlayableArea(i32 *unavailable) {
 static void HubDrawArcadeMenu(i32 selected, f32 alpha) {
     const i32 full_opacity = (i32)(alpha * 128.0);
     f32 y = (f32)(HubArcadeMenuY - -0.3499999940395355);
-    for (i32 i = 0; i < 5; ++i) {
+    for (i32 i = 0; i < 5; ++i, y = (f32)(y - 0.17499999701976776)) {
         i32 opacity = full_opacity;
         char text[100];
         char number[32];
@@ -660,7 +660,6 @@ static void HubDrawArcadeMenu(i32 selected, f32 alpha) {
             blue = MENUENTRYB;
         }
         SmartTextEx(text, 0.0f, y, 1.0f, .7f, .7f, .7f, 0, red, green, blue, 1.7f, 1, NULL, 0, opacity);
-        y = (f32)(y - 0.17499999701976776);
     }
 }
 
