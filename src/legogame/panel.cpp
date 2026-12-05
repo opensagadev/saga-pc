@@ -699,7 +699,7 @@ extern "C" {
         if ((WORLD->current_level->flags & LEVEL_DOUBLE_SCORE) != 0) {
             return 1;
         }
-        for (i = 19; i <= 23; ++i) {
+        for (i = CAMERA_SPLINE_DOUBLE_SCORE_FIRST; i <= CAMERA_SPLINE_DOUBLE_SCORE_LAST; ++i) {
             if (WORLD->camera_splines[i] != NULL &&
                 OutSideSplineArea(&object->collision_position, WORLD->camera_splines[i], NULL, NULL, 0) == 0) {
                 return 1;
