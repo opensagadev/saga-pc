@@ -620,7 +620,7 @@ mode_selected:
                 memcpy(&player_positions[player_count], source_position, sizeof(NUVEC));
                 if ((object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0) {
                     if (PODRACE_ADATA != NULL && WORLD->area == PODRACE_ADATA) {
-                        player_roll[player_count] = ((i32)(getPodRoll(i) * 8192.0f));
+                        player_roll[player_count] = (i32)(getPodRoll(i) * 8192.0f);
                     } else {
                         player_roll[player_count] = RotDiff(0, object->player.movement_lean_angle);
                     }
@@ -717,7 +717,7 @@ mode_selected:
                     if (player_count > 1) {
                         NuVecScale(&(*average), &(*average), 1.0f / player_count);
                     }
-                    position = (*average);
+                    position = *average;
                     position_seek = 10.0f;
                     angle_seek = 10.0f;
                     floor = GameShadow(NULL, &position, 5.0f, -1);
@@ -760,7 +760,7 @@ mode_selected:
                     if (player_count > 1) {
                         NuVecScale(&(*average), &(*average), 1.0f / player_count);
                     }
-                    target = (*average);
+                    target = *average;
                     yaw = camera_players[0]->movement_facing_angle;
                     if (player_count == 2) {
                         yaw += RotDiff(yaw, camera_players[1]->movement_facing_angle) / player_count;
@@ -803,7 +803,7 @@ mode_selected:
             rail_vehicle_focus:
                 if (landspeeder_lookahead != 0.0f) {
                     NUVEC *offset;
-                    f32 opposite = ((f32)(camera->input_yaw - 0x8000));
+                    f32 opposite = (f32)(camera->input_yaw - 0x8000);
                     if (opposite < 0.0f) {
                         opposite += 65536.0f;
                     }
@@ -911,8 +911,8 @@ mode_selected:
                     do {
                         i32 roll = -RotDiff(0, player_roll[index]);
                         if (camera_players[index] != NULL) {
-                            total += ((i32)(roll * (forward.x * camera_players[index]->facing_direction.x +
-                                                    forward.z * camera_players[index]->facing_direction.z)));
+                            total += (i32)(roll * (forward.x * camera_players[index]->facing_direction.x +
+                                                   forward.z * camera_players[index]->facing_direction.z));
                         }
                         ++index;
                     } while (index < player_count);
@@ -920,7 +920,7 @@ mode_selected:
                     if (player_count > 1) {
                         scale *= 1.0f / player_count;
                     }
-                    roll_hint = ((i32)(total * scale));
+                    roll_hint = (i32)(total * scale);
                     roll_hint_valid = 1;
                     roll_seek_override = 1.0f;
                     roll_override = -1;
@@ -991,9 +991,9 @@ mode_selected:
                 offset.z = (-left_y * 127.5f) * speed;
                 NuVecRotateY(&offset, &offset, camera->input_yaw);
                 NuVecAdd(&ViewCam.target, &ViewCam.target, &offset);
-                ViewCam.pitch = ((i16)(ViewCam.pitch + ((i32)(right_y * 16384.0f * FRAMETIME))));
+                ViewCam.pitch = (i16)(ViewCam.pitch + ((i32)(right_y * 16384.0f * FRAMETIME)));
                 ViewCam.pitch = MIN(0x4000, MAX(-0x4000, ViewCam.pitch));
-                ViewCam.yaw -= ((i16)(right_x * 16384.0f * FRAMETIME));
+                ViewCam.yaw -= (i16)(right_x * 16384.0f * FRAMETIME);
                 if ((ViewCam.gamepad->bound_pad->digital_buttons & GAMEPAD_SELECT) == 0) {
                     f32 zoom_step = 0.1f / ViewCam.zoom_step;
                     ViewCam.distance -= ((f32)(((u32)(ViewCam.gamepad->bound_pad->analog_r1)))) * zoom_step;
@@ -1194,7 +1194,7 @@ mode_selected:
     dz = target_snapshot.z - position_snapshot.z;
     pitch = pitch_override;
     if (pitch_override == -1) {
-        pitch = ((u16)(-NuAtan2D(target_snapshot.y - position_snapshot.y, NuFsqrt(dx * dx + dz * dz))));
+        pitch = (u16)(-NuAtan2D(target_snapshot.y - position_snapshot.y, NuFsqrt(dx * dx + dz * dz)));
     }
     if (camera->blend_duration > camera->blend_time && camera->blend_mode == 2) {
         pitch = camera->blend_start_pitch + ((i32)(RotDiff(camera->blend_start_pitch, pitch) * angle_blend));
@@ -1303,8 +1303,8 @@ mode_selected:
         if (camera->judder_time > 0.0f) {
             camera->judder_time -= FRAMETIME;
             if (camera->judder_time > 0.0f) {
-                i32 phase = ((i32)(((((((i32)(camera->judder_duration / 0.333f)) + 1) * 360) * 0x10000) / 360) *
-                                   ((camera->judder_duration - camera->judder_time) / camera->judder_duration)));
+                i32 phase = (i32)(((((((i32)(camera->judder_duration / 0.333f)) + 1) * 360) * 0x10000) / 360) *
+                                  ((camera->judder_duration - camera->judder_time) / camera->judder_duration));
                 f32 amount = (camera->judder_time / camera->judder_duration) * ((546.0f * camera->judder_duration) * NU_SIN_LUT(phase));
                 if (camera->judder_reverse) {
                     amount = -amount;

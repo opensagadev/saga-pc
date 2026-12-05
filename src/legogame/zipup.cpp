@@ -823,7 +823,7 @@ static void ZipUps_Draw(WORLDINFO *world, void *unused, f32 time) {
         NUMTX matrix;
         i32 index;
 
-        spin_angle = ((u16)(NuFmod(GameTimer.time_elapsed, 5.0f) / 5.0f * 65536.0f));
+        spin_angle = (u16)(NuFmod(GameTimer.time_elapsed, 5.0f) / 5.0f * 65536.0f);
         pulse_alpha = NuTrigTable[((i32)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0f) >> 1) & 0x7fff] * 0.2f + 0.8f;
 
         for (index = 0; index < world->zipup_count; ++index, ++zipup) {
@@ -1044,7 +1044,7 @@ void InitRopeMtl(char *name, VARIPTR *buffer, VARIPTR *buffer_end) {
         ropemtl->attribs.filter_mode = 1;
         ropemtl->attribs.lighting = 0;
         NuStrCat(path, name);
-        buffer->addr = ((buffer->addr + 15) & ~15u);
+        buffer->addr = (buffer->addr + 15) & ~15u;
         ropemtl->texture_id = NuTexRead(path, buffer, *buffer_end);
         if (ropemtl->texture_id == 0) {
             NuMtlDestroy(ropemtl);
