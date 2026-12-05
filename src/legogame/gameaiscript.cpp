@@ -2315,18 +2315,21 @@ extern "C" f32 Condition_GotLocatorInSet(AISYS *system, AISCRIPTPROCESS *process
 extern "C" f32 Condition_GotOpponentLOS(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
     GAMEOBJECT *object;
     GAMEOBJECT *opponent;
-    if (packet == NULL || packet->owner == NULL || packet->owner->objptr == NULL) {
-        return 0.0f;
-    }
-    object = packet->owner->objptr;
-    if (object->player.character_context == CHARACTER_CONTEXT_FORCE_PUSH) {
-        opponent = object->player.force_target;
-    } else {
-        opponent = (GAMEOBJECT *)packet->opponent;
-    }
-    /* object_id is below 64 for every live object; __allshl yields 0 otherwise. */
-    if (opponent != NULL && (WORLD->object_sys->line_of_sight[packet->owner->object_id] & ((u64)1 << opponent->object_id)) != 0) {
-        return 1.0f;
+    if (packet != NULL && packet->owner != NULL && packet->owner->objptr != NULL) {
+        object = packet->owner->objptr;
+        /* object_id is below 64 for every live object; __allshl yields 0 otherwise. The test stands in
+         * both arms (docs/compiler/control-flow.md, statements written in both arms). */
+        if (object->player.character_context == CHARACTER_CONTEXT_FORCE_PUSH) {
+            opponent = object->player.force_target;
+            if (opponent != NULL && (WORLD->object_sys->line_of_sight[packet->owner->object_id] & ((u64)1 << opponent->object_id)) != 0) {
+                return 1.0f;
+            }
+        } else {
+            opponent = (GAMEOBJECT *)packet->opponent;
+            if (opponent != NULL && (WORLD->object_sys->line_of_sight[packet->owner->object_id] & ((u64)1 << opponent->object_id)) != 0) {
+                return 1.0f;
+            }
+        }
     }
     return 0.0f;
 }
@@ -5070,9 +5073,10 @@ i32 Action_SetInvulnerable(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pac
         if (enabled) {
             object->invulnerable = 1;
             object->still_take_hit = still_take_hit;
-        } else {
-            object->invulnerable = 0;
+            return 1;
         }
+        object->invulnerable = 0;
+        return 1;
     }
     return 1;
 }
