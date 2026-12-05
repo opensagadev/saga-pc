@@ -4701,23 +4701,32 @@ extern "C" {
     void CalcValue1648Get2Values(char *data, i32 quarter, i32 stride, ANI3_SCALEMIN *scale_min, f32 *first, f32 *second) {
         u16 *keys = (u16 *)data;
         u16 *next = (u16 *)(data + stride);
+        f32 fraction;
 
         switch (quarter) {
             case 0:
-                *first = NUANIM_1648_VALUE(scale_min, keys[0], next[0], keys[1] & 0xfff);
-                *second = NUANIM_1648_VALUE(scale_min, keys[0], next[0], keys[2] & 0xfff);
+                fraction = keys[1] & 0xfff;
+                *first = NUANIM_1648_VALUE(scale_min, keys[0], next[0], fraction);
+                fraction = keys[2] & 0xfff;
+                *second = NUANIM_1648_VALUE(scale_min, keys[0], next[0], fraction);
                 break;
             case 1:
-                *first = NUANIM_1648_VALUE(scale_min, keys[0], next[0], keys[2] & 0xfff);
-                *second = NUANIM_1648_VALUE(scale_min, keys[0], next[0], keys[3] & 0xfff);
+                fraction = keys[2] & 0xfff;
+                *first = NUANIM_1648_VALUE(scale_min, keys[0], next[0], fraction);
+                fraction = keys[3] & 0xfff;
+                *second = NUANIM_1648_VALUE(scale_min, keys[0], next[0], fraction);
                 break;
             case 2:
-                *first = NUANIM_1648_VALUE(scale_min, keys[0], next[0], keys[3] & 0xfff);
-                *second = NUANIM_1648_VALUE(scale_min, keys[0], next[0], NUANIM_1648_LAST_KEY(keys));
+                fraction = keys[3] & 0xfff;
+                *first = NUANIM_1648_VALUE(scale_min, keys[0], next[0], fraction);
+                fraction = NUANIM_1648_LAST_KEY(keys);
+                *second = NUANIM_1648_VALUE(scale_min, keys[0], next[0], fraction);
                 break;
             case 3:
-                *first = NUANIM_1648_VALUE(scale_min, keys[0], next[0], NUANIM_1648_LAST_KEY(keys));
-                *second = NUANIM_1648_VALUE(scale_min, next[0], next[(u32)stride / sizeof(u16)], next[1] & 0xfff);
+                fraction = NUANIM_1648_LAST_KEY(keys);
+                *first = NUANIM_1648_VALUE(scale_min, keys[0], next[0], fraction);
+                fraction = next[1] & 0xfff;
+                *second = NUANIM_1648_VALUE(scale_min, next[0], next[(u32)stride / sizeof(u16)], fraction);
                 break;
         }
     }
@@ -17550,9 +17559,7 @@ void OcclusionManager::AddOccluder(const NUVEC *a, const NUVEC *b, const NUVEC *
             __declspec(align(16)) NUVEC normal;
             OccluderCross(&normal, projected[1] - projected[0], projected[2] - projected[0]);
             NuVecNorm(&normal, &normal);
-            f32 z = normal.z;
-            u32 bits = *reinterpret_cast<u32 *>(&z) & 0x7fffffff;
-            if (*reinterpret_cast<f32 *>(&bits) < occluder_dot_threshold) {
+            if (Nu3dIncludesFabs(normal.z) < occluder_dot_threshold) {
                 return;
             }
         }

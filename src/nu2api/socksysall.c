@@ -2468,8 +2468,7 @@ i32 SockSysCamera(SOCKSYS *sock_sys, NUVEC *fallback_camera_position, i32 socket
         if (camera_socket_position->sock_index != -1 &&
             (sock_sys->socks[camera_socket_position->sock_index].flags & SOCK_FLAG_TWO_PLAYER_PLANAR_PULLBACK) != 0) {
             if ((sock_sys->socks[camera_socket_position->sock_index].flags & SOCK_FLAG_TWO_PLAYER_VERTICAL_SEPARATION) != 0) {
-                f32 vertical_separation = (f64)player_camera_positions[0].y - player_camera_positions[1].y;
-                *(u32 *)&pair_offset = *(u32 *)&vertical_separation & 0x7fffffff;
+                pair_offset = SockFabs(player_camera_positions[0].y - player_camera_positions[1].y);
             } else {
                 pair_offset = NuVecXZDist(&player_camera_positions[0], &player_camera_positions[1], NULL);
             }
@@ -2483,8 +2482,7 @@ i32 SockSysCamera(SOCKSYS *sock_sys, NUVEC *fallback_camera_position, i32 socket
             camera_position->z = (f64)scratch.z * pair_offset + camera_position->z;
         } else {
             if ((sock_sys->socks[camera_socket_position->sock_index].flags & SOCK_FLAG_TWO_PLAYER_VERTICAL_SEPARATION) != 0) {
-                f32 vertical_separation = (f64)player_camera_positions[0].y - player_camera_positions[1].y;
-                *(u32 *)&pair_offset = *(u32 *)&vertical_separation & 0x7fffffff;
+                pair_offset = SockFabs(player_camera_positions[0].y - player_camera_positions[1].y);
             } else {
                 pair_offset = NuVecDist(&player_camera_positions[0], &player_camera_positions[1], NULL);
             }
