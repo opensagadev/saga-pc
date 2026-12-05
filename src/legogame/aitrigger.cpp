@@ -227,7 +227,7 @@ void AITriggerSetSysProcess(AITRIGGERSETSYS_s *system) {
             continue;
         }
         complete = has_assignments = 0;
-        if (set->flowbox != NULL && (set->flowbox->state_flags_low & 2) != 0) {
+        if (set->flowbox != NULL && set->flowbox->finished) {
             complete = 1;
         }
         for (index = 0; index < set->trigger_count; ++index) {

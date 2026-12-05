@@ -1605,7 +1605,7 @@ void AIPathCnxControlSysUpdate(AI_CONTROL_SYSTEM *system) {
                 }
                 break;
             case AIPATHCNX_TARGET_FLOW:
-                if ((controller->target_flowbox->state_flags_low & 2) == 0) {
+                if (!controller->target_flowbox->finished) {
                     active = 0;
                 }
                 break;

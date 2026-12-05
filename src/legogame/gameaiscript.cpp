@@ -2563,7 +2563,7 @@ extern "C" void *Condition_FlowBoxCompleteInit(AISYS *system, char *name, AISCRI
 extern "C" f32 Condition_FlowBoxComplete(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
     FLOWBOX *box = (FLOWBOX *)argument;
     if (box != NULL) {
-        return (box->state_flags_low & 2) != 0 ? 1.0 : 0.0;
+        return box->finished ? 1.0 : 0.0;
     }
     return 0.0f;
 }

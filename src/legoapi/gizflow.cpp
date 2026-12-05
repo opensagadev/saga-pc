@@ -27,19 +27,19 @@ void GizFlowStoreProgress(GIZFLOW *system, GIZFLOWPROGRESS *progress) {
     for (i = 0; i < system->flowbox_count; ++i, ++box) {
         i32 word = i / 32;
         u32 bit = 1u << (i & 31);
-        if ((box->state_flags_low & FLOWBOX_ENABLED) != 0) {
+        if (box->enabled) {
             progress->active[word] |= bit;
         }
-        if ((box->state_flags_high & 1) != 0) {
+        if (box->triggered) {
             progress->triggered[word] |= bit;
         }
-        if ((box->state_flags_low & 2) != 0) {
+        if (box->finished) {
             progress->completed[word] |= bit;
         }
-        if ((box->state_flags_low & 0x20) != 0) {
+        if (box->latched) {
             progress->latched[word] |= bit;
         }
-        if ((box->state_flags & 0x400) != 0) {
+        if (box->output_state) {
             progress->output_state[word] |= bit;
         }
     }
@@ -176,7 +176,7 @@ i32 ProcessConditionFlowBox(GIZFLOW *flow, FLOWBOX *box, u8 frame) {
                 }
                 break;
             case 4: {
-                u16 looping = (box->state_flags >> 10) & 1;
+                u16 looping = box->output_state;
                 if (looping) {
                     required = box->parent_count - box->loop_parent_count;
                 } else {
@@ -221,32 +221,17 @@ i32 ProcessConditionFlowBox(GIZFLOW *flow, FLOWBOX *box, u8 frame) {
 }
 
 i32 CheckOutputConditionFlowBox(GIZFLOW *system, FLOWBOX *box, u8 output) {
-    typedef struct FlowCheckFlags { // size 0x2
-        u16 enabled : 1;
-        u16 finished : 1;
-        u16 unknown_02 : 7;
-        u16 monitor_inputs : 1; /* MonitorInputs: the output is evaluated on request */
-        u16 output_state : 1;
-        u16 unknown_0b : 5;
-    } FlowCheckFlags;
-
-    typedef struct FlowCheckBox { // size 0xc
-        u8 unknown_00[0xa];
-        FlowCheckFlags flags; // 0xa
-    } FlowCheckBox;
-
-    FlowCheckBox *state = (FlowCheckBox *)box;
-    if (state->flags.monitor_inputs) {
-        u32 saved = state->flags.output_state;
-        state->flags.output_state = 1;
+    if (box->monitor_inputs) {
+        u32 saved = box->output_state;
+        box->output_state = 1;
         if (flowbox_callbacks[box->type].process(system, box, 0)) {
-            state->flags.output_state = saved;
+            box->output_state = saved;
             return 1;
         }
-        state->flags.output_state = saved;
+        box->output_state = saved;
         return 0;
     }
-    if (state->flags.finished) {
+    if (box->finished) {
         return 1;
     }
     return 0;
@@ -318,7 +303,7 @@ void PerformActionFlowBox(GIZFLOW *system, FLOWBOX *box) {
 }
 
 i32 CheckOutputActionFlowBox(GIZFLOW *system, FLOWBOX *box, u8 output) {
-    return (box->state_flags_low >> 1) & 1;
+    return box->finished;
 }
 
 i32 ProcessGizmoFlowBox(GIZFLOW *system, FLOWBOX *box, u8 frame) {
@@ -377,14 +362,14 @@ static void FlowBoxActivationFeedback(GIZFLOW *system, FLOWBOX *box) {
     }
     data = (FLOWBOXGIZMODATA *)box->data;
     for (i = 0; i < data->gizmo_count; ++i) {
-        GizmoActivateReverse(system->gizmo_sys, data->gizmos[i]->gizmo, 0, (box->state_flags >> 7) & 1, 1);
+        GizmoActivateReverse(system->gizmo_sys, data->gizmos[i]->gizmo, 0, box->reverse_invisible, 1);
     }
     return;
 
 parent_failed:
     data = (FLOWBOXGIZMODATA *)box->data;
     for (i = 0; i < data->gizmo_count; ++i) {
-        GizmoActivateReverse(system->gizmo_sys, data->gizmos[i]->gizmo, 1, (box->state_flags >> 7) & 1, 1);
+        GizmoActivateReverse(system->gizmo_sys, data->gizmos[i]->gizmo, 1, box->reverse_invisible, 1);
     }
 }
 
@@ -392,10 +377,10 @@ void ProcessFlowBox(GIZFLOW *system, FLOWBOX *box, u8 frame) {
     FLOWBOXGIZMODATA *data;
     i32 i;
 
-    if ((box->state_flags_high & 1) != 0) {
+    if (box->triggered) {
         FlowBoxActivationFeedback(system, box);
     }
-    if ((box->state_flags_low & FLOWBOX_ENABLED) == 0 || !flowbox_callbacks[box->type].process(system, box, frame)) {
+    if (!box->enabled || !flowbox_callbacks[box->type].process(system, box, frame)) {
     } else {
         u16 state_flags;
         state_flags = box->state_flags;
@@ -405,11 +390,11 @@ void ProcessFlowBox(GIZFLOW *system, FLOWBOX *box, u8 frame) {
         box->state_flags = (u16)((box->state_flags & (u16)~FLOWBOX_ENABLED) | 0x802);
 
         if (box->type == 0) {
-            u16 set_visibility = (box->state_flags >> 3) & 1;
+            u16 set_visibility = box->end_invisible;
             if (set_visibility || (box->state_flags & FLOWBOX_END_DEACTIVATED) != 0) {
                 if (box->child_count == 0) {
                     data = (FLOWBOXGIZMODATA *)box->data;
-                    if ((box->state_flags >> 3) & 1) {
+                    if (box->end_invisible) {
                         for (i = 0; i < data->gizmo_count; ++i) {
                             GizmoSetVisibility(system->gizmo_sys, data->gizmos[i]->gizmo, 0, 1);
                         }
@@ -431,7 +416,7 @@ void ProcessFlowBox(GIZFLOW *system, FLOWBOX *box, u8 frame) {
                     if (box->parents[i]->type == 1) {
                         box->parents[i]->state_flags |= 0x200;
                     }
-                    if (box->parents[i]->type == 0 && (box->parents[i]->state_flags_low & FLOWBOX_REVERSE) != 0) {
+                    if (box->parents[i]->type == 0 && box->parents[i]->reverse) {
                         box->parents[i]->state_flags |= 0x100;
                         box->parents[i]->state_flags |= 0x20;
                     }
@@ -501,7 +486,7 @@ void ResetGizFlowPointers(GIZFLOW *system) {
             } else {
                 void *found = GizmoFindByName((GIZMOSYS *)system->gizmo_sys, -1, data->gizmos[j]->name);
                 data->gizmos[j]->gizmo = found;
-                if (data->gizmos[j]->gizmo != NULL && (box->state_flags_low & FLOWBOX_ENABLED) == 0) {
+                if (data->gizmos[j]->gizmo != NULL && !box->enabled) {
                     if (flowbox_callbacks[box->type].reset != NULL) {
                         flowbox_callbacks[box->type].reset(system, box);
                     }
@@ -539,21 +524,6 @@ extern "C" void SetGizFlowVisible(GIZFLOW *system) {
 }
 
 void ResetGizFlow(GIZFLOW *system, GIZFLOWPROGRESS *progress) {
-    typedef struct FlowResetFlags { // size 0x2
-        u16 active : 1;
-        u16 completed : 1;
-        u16 unknown_02 : 3;
-        u16 latched : 1;
-        u16 unknown_06 : 4;
-        u16 output_state : 1;
-        u16 unknown_0b : 5;
-    } FlowResetFlags;
-
-    typedef struct FlowResetBox { // size 0xc
-        u8 unknown_00[0xa];
-        FlowResetFlags flags; // 0xa
-    } FlowResetBox;
-
     FLOWBOX *box;
     i32 i;
     if (system == NULL) {
@@ -563,20 +533,17 @@ void ResetGizFlow(GIZFLOW *system, GIZFLOWPROGRESS *progress) {
     system->frame = 0;
     ResetGizFlowPointers(system);
     for (i = 0; i < system->flowbox_count; ++i, ++box) {
-        FlowResetBox *state = (FlowResetBox *)box;
-        // MATCH-EXCEPTION: the progress bits are written through a local bitfield overlay of
-        // state_flags (FLOWBOX has no bitfield view); the original's later clear mask (0xfedd)
-        // repeats the already-clear 0x20 bit.
+        // MATCH-EXCEPTION: the original's later clear mask (0xfedd) repeats the already-clear 0x20 bit.
         box->state_flags &= (u16)~0x20;
         box->last_process_frame = 0;
 
         if (progress != NULL && progress->valid != 0) {
             i32 word = i / 32;
             u32 bit = 1u << (i & 31);
-            state->flags.active = (progress->active[word] & bit) != 0;
-            state->flags.completed = (progress->completed[word] & bit) != 0;
-            state->flags.latched = (progress->latched[word] & bit) != 0;
-            state->flags.output_state = (progress->output_state[word] & bit) != 0;
+            box->enabled = (progress->active[word] & bit) != 0;
+            box->finished = (progress->completed[word] & bit) != 0;
+            box->latched = (progress->latched[word] & bit) != 0;
+            box->output_state = (progress->output_state[word] & bit) != 0;
             if (box->type == 1 && ((FLOWBOXCONDITION *)box->data)->operation == 4) {
                 ++gizflow_loop_checksum;
                 box->loop_parent_count = (u8)LoopCountLoopingInputs(box, gizflow_loop_checksum);
@@ -1282,7 +1249,7 @@ extern "C" void DynamicAddGizmoToFlow(GIZFLOW *system, GIZMO *gizmo) {
                 continue;
             }
             data->gizmos[j]->gizmo = gizmo;
-            if ((box->state_flags_low & FLOWBOX_ENABLED) == 0) {
+            if (!box->enabled) {
                 if (flowbox_callbacks[box->type].reset != NULL) {
                     flowbox_callbacks[box->type].reset(system, box);
                 }
