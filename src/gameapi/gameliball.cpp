@@ -2769,6 +2769,7 @@ extern "C" {
         DEBRIS_INFO *effect;
         i32 i;
         i32 panel_time;
+        DEBRIS_CHUNK_CONTROL *control;
         if (debkeydata[*handle].effect_index == 0) {
             return;
         }
@@ -2793,7 +2794,8 @@ extern "C" {
                 freechunkcontrols[freechunkcontrolsptr]->expiry_time = globaltime;
                 panel_time = 0;
             }
-            AddChunkControlToStack(freechunkcontrols[freechunkcontrolsptr], &debris_chunk_control_stack[panel_time]);
+            control = freechunkcontrols[freechunkcontrolsptr];
+            AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
             ++freechunkcontrolsptr;
         }
         DebrisReleaseControlStackLock();
@@ -2820,6 +2822,7 @@ extern "C" {
     void DebFreeOrphansInstantly(DEBRIS_INFO *effect) {
         i32 i;
         i32 panel_time;
+        DEBRIS_CHUNK_CONTROL *control;
         DebrisGetControlStackLock();
         for (i = 0; i < debrischunks + debrischunksglass; ++i) {
             if (ParticleChunkToRender[i].key == NULL && ParticleChunkToRender[i].effect == effect) {
@@ -2838,10 +2841,8 @@ extern "C" {
                     freechunkcontrols[freechunkcontrolsptr]->expiry_time = globaltime;
                     panel_time = 0;
                 }
-                {
-                    DEBRIS_CHUNK_CONTROL *control = freechunkcontrols[freechunkcontrolsptr];
-                    AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
-                }
+                control = freechunkcontrols[freechunkcontrolsptr];
+                AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
                 ++freechunkcontrolsptr;
                 RemoveChunkFromRenderStack(&ParticleChunkToRender[i], &ParticleChunkRenderStack[effect->time_group]);
                 ParticleChunkToRender[i].particle_chunk = NULL;
@@ -20245,6 +20246,7 @@ extern "C" {
         i32 i;
         i32 linked;
         i32 panel_time;
+        DEBRIS_CHUNK_CONTROL *control;
         if (*handle == -1) {
             return;
         }
@@ -20286,7 +20288,8 @@ extern "C" {
                         (debtab[debkeydata[*handle].effect_index]->particle_lifetime + globaltime);
                     panel_time = 0;
                 }
-                AddChunkControlToStack(freechunkcontrols[freechunkcontrolsptr], &debris_chunk_control_stack[panel_time]);
+                control = freechunkcontrols[freechunkcontrolsptr];
+                AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
                 ++freechunkcontrolsptr;
             }
             DebrisReleaseControlStackLock();

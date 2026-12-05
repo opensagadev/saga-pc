@@ -97,6 +97,22 @@ merged afterwards (both forms end in one `call` and one store), so the reload is
 (`NuQFntDuplicate`, exact by this). Separate pushes in each arm are the other mark of two calls in an
 `if`/`else`; a ternary argument becomes one selected value.
 
+## An argument read before the other arguments of an inlined helper
+
+The arguments of an inlined helper are evaluated in the order of the source expressions. Retail reading
+`freechunkcontrols[freechunkcontrolsptr]` into a register before the `lea` of the second argument
+(`&debris_chunk_control_stack[panel_time]`), where ours computes the address first, means the first
+argument was a local assigned in the statement before the call:
+
+```c
+control = freechunkcontrols[freechunkcontrolsptr];
+AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
+```
+
+The stores through `freechunkcontrols[freechunkcontrolsptr]->...` above it stay written out, because
+retail loads the element again for each of them (`DebFree`, `DebFreeChunksInstantly`, and
+`DebFreeOrphansInstantly` with the local at function scope).
+
 ## Two adjacent words copied as one structure
 
 `mov eax, [edi+0x40] / mov edx, [eax+0x40] / mov ecx, [esi+0x40] / mov [ecx+0x40], edx / mov eax, [eax+0x44] /
