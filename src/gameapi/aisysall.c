@@ -6254,22 +6254,20 @@ void LocaledbitsDrawSolidEllipseXY(NUVEC *centre, f32 radius_x, f32 radius_z, i3
 void LocaledbitsDrawCircleXY(NUVEC *centre, f32 radius, u32 colour, i32 unused3, i32 segments) {
     i32 i;
     NURND_VERTEX3D vertices[2];
-    NURND_VERTEX3D *first = &vertices[0];
-    NURND_VERTEX3D *second = &vertices[1];
-    (*second).position.x = centre->x;
-    (*second).position.y = centre->y;
-    (*second).position.z = centre->z + radius;
+    vertices[1].position.x = centre->x;
+    vertices[1].position.y = centre->y;
+    vertices[1].position.z = centre->z + radius;
     for (i = 1; i <= segments; ++i) {
         i32 angle;
-        (*first).position = (*second).position;
-        (*second).position.x = centre->x;
-        (*second).position.y = centre->y;
-        (*second).position.z = centre->z;
+        vertices[0].position = vertices[1].position;
+        vertices[1].position.x = centre->x;
+        vertices[1].position.y = centre->y;
+        vertices[1].position.z = centre->z;
         angle = (i << 16) / segments;
-        (*second).position.x += NU_SIN_LUT(angle) * radius;
-        (*second).position.z += radius * NU_COS_LUT(angle);
-        AiRndrLine3dDbg((*first).position.x, (*first).position.y, (*first).position.z, (*second).position.x, (*second).position.y,
-                        (*second).position.z, colour);
+        vertices[1].position.x += NU_SIN_LUT(angle) * radius;
+        vertices[1].position.z += radius * NU_COS_LUT(angle);
+        AiRndrLine3dDbg(vertices[0].position.x, vertices[0].position.y, vertices[0].position.z, vertices[1].position.x,
+                        vertices[1].position.y, vertices[1].position.z, colour);
     }
 }
 
