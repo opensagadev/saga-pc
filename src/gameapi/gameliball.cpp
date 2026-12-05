@@ -21248,7 +21248,13 @@ extern "C" {
             return;
         }
         reserved = NuTexReserve(NuTexGetReqSize(debris_rt, 0));
-        NuRndrBeginSceneEx(1, 2, 1);
+        /* Both arms are the same call on PC. The argument pops of the calls above stay apart from
+           this call's, which only a branch at this place gives (docs/compiler/calls-and-hooks.md). */
+        if (flicker != 0) {
+            NuRndrBeginSceneEx(1, 2, 1);
+        } else {
+            NuRndrBeginSceneEx(1, 2, 1);
+        }
         if (freedebchkptrg > 0) {
             DebrisDraw(0, 2);
         }
