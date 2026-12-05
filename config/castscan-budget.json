@@ -25,9 +25,9 @@
   "bool": 6,
   "float-int": 3011,
   "float-width": 3185,
-  "truncation": 2175,
-  "signedness": 1801,
-  "widening": 184,
+  "truncation": 2157,
+  "signedness": 1798,
+  "widening": 166,
   "class-hierarchy": 42,
   "other": 7,
   "size-literal": 4
