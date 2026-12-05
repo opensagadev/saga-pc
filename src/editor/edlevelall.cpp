@@ -9760,6 +9760,7 @@ void SplineHelper::AddMenuItems(eduimenu_s *menu) {
 void *KnotHelper::CreateObject(void *, i32, i32) {
     SplineObject *spline = NULL;
     SplineKnot *selected_knot = NULL;
+    SplineKnot *knot = NULL;
     for (ClassObjectListEntry *entry = theClassEditor.selected_objects.first; entry != NULL; entry = entry->Next()) {
         if (spline == NULL && entry->ed_class == theSplineHelper.object_class) {
             spline = (SplineObject *)entry->object;
@@ -9773,17 +9774,18 @@ void *KnotHelper::CreateObject(void *, i32, i32) {
     }
     if (spline == NULL) {
         spline = new SplineObject;
-        if (spline == NULL) {
-            return NULL;
+        if (spline != NULL) {
+            theClassEditor.MakeUniqueName("NewSpline", spline->name, sizeof(spline->name));
+            theSplineHelper.objects.InsertAfter(spline, NULL);
         }
-        theClassEditor.MakeUniqueName("NewSpline", spline->name, sizeof(spline->name));
-        theSplineHelper.objects.InsertAfter(spline, NULL);
     }
-    SplineKnot *knot = new SplineKnot;
-    if (knot != NULL) {
-        knot->spline = spline;
-        spline->knots.InsertAfter(knot, selected_knot);
-        knot->Smooth();
+    if (spline != NULL) {
+        knot = new SplineKnot;
+        if (knot != NULL) {
+            knot->spline = spline;
+            spline->knots.InsertAfter(knot, selected_knot);
+            knot->Smooth();
+        }
     }
     return knot;
 }
