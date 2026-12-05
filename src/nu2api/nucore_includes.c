@@ -9610,4 +9610,4 @@ i32 ImplodeMakeTree(i32 symbols, u16 *frequencies, u8 *lengths, u16 *codes) {
  * print is compiled out of the shipped build and nothing is returned; the structure result keeps every call, and
  * callers know that it changes neither registers nor memory. */
 NUREPORT NuFileError(const char *format, i32 value0, i32 value1) {
-}
+} // NOLINT(clang-diagnostic-return-type): the shipped body returns nothing

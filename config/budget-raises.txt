@@ -452,3 +452,6 @@ config/castscan-budget.json void-pointer-cpp 1370 fun_00602a90 (C++ unit) conver
 config/declscan-budget.json D 35 fun_005c64b0 declares PCGeometrySortItems and PCDynamicGeometryLock/Unlock/CopyOutput with its publish record type; the nu3d_pc_includes.cpp definitions take PC_DYNAMIC_GEOMETRY, the same record under another name
 config/oddscan-budget.json long-file 13 rtl.cpp is one retail compiland (rtl.c and rtlhelper.cpp gathered in address order; retail inlines fogAlloc into FogHelper::CreateObject)
 config/castscan-budget.json void-pointer-cpp 1375 rtl.c is now part of the C++ unit rtl.cpp that retail compiled with rtlhelper.cpp, so its void * results (index buffer, loaded set, burn set, the public void * set parameters) need C++ casts
+config/warning-budget.json Debug/C4716 1 NuFileError returns a small structure with no return statement; the form that keeps retail's calls (docs/compiler/calls-and-hooks.md)
+config/warning-budget.json Matching/C4716 1 NuFileError returns a small structure with no return statement; the form that keeps retail's calls (docs/compiler/calls-and-hooks.md)
+config/oddscan-budget.json nolint 70 NuFileError has no return statement on purpose (structure result keeps the calls); clang-diagnostic-return-type suppressed there
