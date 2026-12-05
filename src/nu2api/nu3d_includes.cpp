@@ -14934,24 +14934,12 @@ extern "C" {
         void *transform =
             DisplayListCreateGeomTransformPS(buffer, matrix, list->scene->display_materials[list->material_id], next, *packet);
         *packet = transform;
-        list->items->type = NUDLIST_TRANSFORM_REF;
-        list->items->id = NUDLISTITEM_CALL;
-        list->items->next = transform;
-        list->items++;
-        output[0] = list->items - 1;
+        output[0] = Nu3dIncludesAppendItem(list, NUDLIST_TRANSFORM_REF, transform);
         void *render_geometry;
         void *skin_packet = DisplayListCreateSkinTransformPS(buffer, skin, weights, next, &render_geometry, output + 2);
-        list->items->type = 0x99;
-        list->items->id = NUDLISTITEM_CALL;
-        list->items->next = skin_packet;
-        list->items++;
-        output[1] = list->items - 1;
-        list->items->type = 0x98;
-        list->items->id = NUDLISTITEM_CALL;
-        list->items->next = render_geometry;
+        output[1] = Nu3dIncludesAppendItem(list, 0x99, skin_packet);
         SAGA_SKIN_CALL(skin_trace_item, (unsigned)list->items, (unsigned)skin_packet, (unsigned)render_geometry, (unsigned)skin);
-        list->items++;
-        output[1] = list->items - 1;
+        output[1] = Nu3dIncludesAppendItem(list, 0x98, render_geometry);
         DisplayListSetAlphaPS(output[0], output[1], 1.0f);
         DisplayListSetShadowCasterFlagPS(output[0], output[1], shadow);
     }
@@ -14959,8 +14947,8 @@ extern "C" {
     static void DisplayListProcessFaceonPC(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **output, NUMTX *matrix,
                                            f32 alpha) {
         VARIPTR *buffer = NuDisplayListLinkItems(list, 2);
-        NUDISPLAY_LIST *scene = list->scene;
-        void *packet = DisplayListCreateFaceonTransformPS(buffer, matrix, scene->display_materials[list->material_id], geometry->next);
+        void *packet = DisplayListCreateFaceonTransformPS(buffer, matrix, list->scene->display_materials[list->material_id],
+                                                          Nu3dIncludesItemGetNext(geometry));
         output[0] = Nu3dIncludesAppendItem(list, NUDLIST_FACEON_TRANSFORM, packet);
         packet = NuDisplayListPrepareFaceonPS(buffer, Nu3dIncludesItemGetNext(geometry), matrix);
         output[1] = Nu3dIncludesAppendItem(list, NUDLIST_FACEON, packet);
