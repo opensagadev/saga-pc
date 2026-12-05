@@ -428,9 +428,9 @@
     "src/nu2api/save_folder.h": "776a18c43805e45817ed6d5aecfdd524e6893c90e415e7a385697b42472acf1c",
     "src/nu2api/shader_parser.h": "e192219dd005bfa8c46c46ec47e32593905d0ef38c101aac79e77fa4a49b6a12",
     "src/nu2api/wavreader.h": "6acb0f5ca7ccbcef5945e705cc918a66f14f3af9f07cc9b5ce7fa31e78f05043",
-    "config/budget-raises.txt": "756cfdbc165543a4f45d73e5d31855353b647816dce9907d32e52812f4afa69b",
+    "config/budget-raises.txt": "f62b7d86568b0d7838a3b2ed39055a494a22fe0839a66d2d1467e46bc56f0422",
     "config/candidate-only.json": "9a2946e4b29e97c26c746acd31fc95db9094c49fe16d5cf669b13938e3705ea8",
-    "config/castscan-budget.json": "9dfe51d0147ccd07bd93aa2d771c8131e4e6056ec1f630bd89085641737e9e3e",
+    "config/castscan-budget.json": "c3315f130de5f196cdf6c1a6418c95d667e56177a39679fd2403114f26eb7e4d",
     "config/castscan-keep.csv": "6b6c42ccaa83748084f5152a884ac650642b5a20db024bc243937e31bcd2e88f",
     "config/clang-format-vendored": "726e4d44212725e1d294bd517c38a52eca9d7f41b505d7246c433e30a749f683",
     "config/code-evidence.csv": "980cda29aa9963a7f838e643636cfa2d172954dbf45e65cccb37a6e9ee0cc4ff",
@@ -734,7 +734,7 @@
     "src/legogame/game_deb.cpp": "0ba2620d8ee653d52871f93765ab458c2ab9b75e453f16a4394df33745ed5222",
     "src/legogame/game_obj.cpp": "f36175b60a05f7e0f28b4d76c32b757691f05841eb1487cb5d532c360aebe095",
     "src/legogame/gameai.cpp": "083bf085cafbcaec1b652469b6c745895a8b47e6ed6192f4524a3e318e5a3e14",
-    "src/legogame/gameaiscript.cpp": "f528adeabaf1dfc438c94df107e9975befaa18065227b80d528cfd99ca0414d2",
+    "src/legogame/gameaiscript.cpp": "fff289b8909c6fe689f829523c98360968e8dd64487a7ebe1f431b832f20116d",
     "src/legogame/gamehint.cpp": "c53d641ecd784b56b0bdeca838947bd95f493dc8bcd5984cf1bf242c30aca0b6",
     "src/legogame/gamestatus.cpp": "d180e09b1a0174a7e391a53ed640b931171879c8b16a42fcbdfd1fa48d6ad0a9",
     "src/legogame/gizactions.cpp": "13acc53bd7578843f424516b4571ad86656d3c431e6c9d5cb28549a76ec35757",
@@ -753,7 +753,7 @@
     "src/legogame/levels.cpp": "b651e492baaac8da2e00f8493a2ffe01c6a890c29482a195e8dbcce3f5b369e4",
     "src/legogame/lever.cpp": "20b9cb909a8ef21e0f5abdad167b498424eb8cd38ae92693114b56fe604c855b",
     "src/legogame/lsw_hub_ai.cpp": "033da42e21d928593c2666637913a418dfa989973944d780bea7224ef1eb6c19",
-    "src/legogame/menu.cpp": "7cd35dada3c83426e88f96d606b9fc2131d759652ae0cf63f1f1165d93bda1d3",
+    "src/legogame/menu.cpp": "d78e5d51d9efb0c342d2d8a6e24c836e2b2a6646f3b4b716bcc6dd3bffafa90f",
     "src/legogame/missions.cpp": "05aa72df56edfd86dba8d2c4069479bcd9366cfbc8b2cdf672ed8589ca9f6c37",
     "src/legogame/move.cpp": "86e5157ab61507fad287020fa0095e2dca5de430a0131be374a97ad60b3d0df4",
     "src/legogame/panel.cpp": "22702f6d69165e0ffd3bf78c981380a1104658e133e473f4987f4b6a5b80b907",
@@ -1100,7 +1100,7 @@
     "build/obj/legogame/game_deb.obj": "e73ae0cec73cf4e17c024adb1511f13c732ac655af026c0d04d433a7031cad9a",
     "build/obj/legogame/game_obj.obj": "f89a8682bc86b9c98af4425f75d1fbcf2e9519b7eaafd6d5d8fa99833d56d285",
     "build/obj/legogame/gameai.obj": "3d1993d2daf7598dbdbd0f360ad3045bad5a49a152c30f603556193f7b4a2f34",
-    "build/obj/legogame/gameaiscript.obj": "b81a174b99603ff15c765394212825b7d675a73e701534629f7f3e3aad815eb9",
+    "build/obj/legogame/gameaiscript.obj": "e6a18e2a4ebe80b22330e044ec921c302bc4fa4c02703d217197a9bac0c02dee",
     "build/obj/legogame/gamehint.obj": "901423e21b260ee86c4e6cfaea2f5b4edf18ede8e3820ea3033cd42a3b35bd38",
     "build/obj/legogame/gamestatus.obj": "b1f5fafe013f93742a7acbf012fa2bdca665e3ef17d20cadbb3116f5fdb4cf58",
     "build/obj/legogame/gizactions.obj": "64de185aeb7759b6660c7af023385e68cfa7624d8f4875c988e1e75d02844a7b",
@@ -1119,7 +1119,7 @@
     "build/obj/legogame/levels.obj": "ff0f1522ff54ea6e59a0220a3bf0135e6bd00986111c3c255cf13ec519b6158e",
     "build/obj/legogame/lever.obj": "bc1561f41afe5af45cd6cd37f8818777c64b28f58c469a8b22336d636cccab33",
     "build/obj/legogame/lsw_hub_ai.obj": "4d17d8e05ec167eda3ad85f1e5166e1c0423cf01e09b11d38d7137ff388de2cb",
-    "build/obj/legogame/menu.obj": "d7c41054bb0ecbb09da55674ca658422d1ecfd06d4d1aed7e0171da5dc9049ee",
+    "build/obj/legogame/menu.obj": "50a09574694e968943627c519c7f0d08ea8ef66227c26929d4900a372b18f492",
     "build/obj/legogame/missions.obj": "cbcb6e951b45d85114d4e9fc19af6203582e682746ba374e704190d5f76a7cb6",
     "build/obj/legogame/move.obj": "7611b30c6cff6a7241fdd9fd6680785c0e0e3a0545eef3002b4edb9ea45718ae",
     "build/obj/legogame/panel.obj": "be6fe5c68dd4c77dc5da7a03157a5f3e26cb3d84ff254cda70bc67539c64e5c7",
@@ -21821,27 +21821,21 @@
         "src/legogame/gameaiscript.cpp"
       ],
       "target_size": 111,
-      "exact_match": false,
+      "exact_match": true,
       "objects": [
         {
           "unit": "src/legogame/gameaiscript.cpp",
-          "base_size": 110,
-          "exact_match": false,
+          "base_size": 111,
+          "exact_match": true,
           "target_sha256": "eb8f865444c2389e8316a435e68761599307ad0c29c0bdc36c3dc354434a11e3",
-          "base_sha256": "936bbc1d4689bbe99d7f8b7a3ec719f7d4e364d56f9cda1d1a89ecdb481fbd4b",
+          "base_sha256": "eb8f865444c2389e8316a435e68761599307ad0c29c0bdc36c3dc354434a11e3",
           "relocation_count": 2,
           "comparison_unit": "00443490-a0a667a8393b",
-          "objdiff_percent": 72.79412
+          "objdiff_percent": 100.0
         }
       ],
-      "diff_class": "structural",
-      "diff_hunks": 7,
-      "idioms": [
-        "I4",
-        "U3"
-      ],
-      "status": "different",
-      "objdiff_percent": 72.79412
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "Condition_EmptyTakeOver",
@@ -23869,27 +23863,21 @@
         "src/legogame/gameaiscript.cpp"
       ],
       "target_size": 565,
-      "exact_match": false,
+      "exact_match": true,
       "objects": [
         {
           "unit": "src/legogame/gameaiscript.cpp",
-          "base_size": 571,
-          "exact_match": false,
+          "base_size": 565,
+          "exact_match": true,
           "target_sha256": "f2fb94d081d96d0c8622c95746847efd4cb57ae5a4e691444661c5bc1405defe",
-          "base_sha256": "f3fec39c6bc39261d748afce2825ae1eab6b193b6b428929f5d839d2d4b45729",
+          "base_sha256": "f2fb94d081d96d0c8622c95746847efd4cb57ae5a4e691444661c5bc1405defe",
           "relocation_count": 15,
           "comparison_unit": "00449440-adb84e8a8691",
-          "objdiff_percent": 97.017044
+          "objdiff_percent": 100.0
         }
       ],
-      "diff_class": "structural",
-      "diff_hunks": 6,
-      "idioms": [
-        "I4",
-        "U8"
-      ],
-      "status": "different",
-      "objdiff_percent": 97.017044
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "Action_DontAvoidCharacter",
@@ -45789,17 +45777,17 @@
       "objects": [
         {
           "unit": "src/legogame/menu.cpp",
-          "base_size": 1074,
+          "base_size": 1057,
           "exact_match": false,
           "target_sha256": "1ab8b32fa0111f7e2d534333a24829f2ebff04b64a7bad5705f89ad6e2bfe240",
-          "base_sha256": "4dfd6c85c5d3cd8ded6808b01c18cfbcf88cf011b55ddb3280d0f11e8137be3e",
+          "base_sha256": "727dd4774303307da9b04daa39fc0e8bb56024c4bc21793ba3752404c3c69836",
           "relocation_count": 71,
           "comparison_unit": "00495310-38c0fa903a31",
-          "objdiff_percent": 84.65894
+          "objdiff_percent": 93.102646
         }
       ],
       "diff_class": "structural",
-      "diff_hunks": 12,
+      "diff_hunks": 8,
       "idioms": [
         "C",
         "I4",
@@ -45807,7 +45795,7 @@
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 84.65894
+      "objdiff_percent": 93.102646
     },
     {
       "name": "MenuEnterTitles",
@@ -912127,18 +912115,18 @@
   "progress": {
     "text_bytes": 3471246,
     "mapped_code_bytes": 3348693,
-    "matched_code_bytes": 2372313,
-    "matching_percent": 68.34182884186255,
+    "matched_code_bytes": 2372989,
+    "matching_percent": 68.36130311709398,
     "padding_bytes": 114459,
-    "matched_padding_bytes": 105264,
-    "matched_code_with_padding_bytes": 2477577,
-    "matching_with_padding_percent": 71.37428462287029,
+    "matched_padding_bytes": 105276,
+    "matched_code_with_padding_bytes": 2478265,
+    "matching_with_padding_percent": 71.39410459529518,
     "fuzzy_text_data_bytes": 6896,
     "fuzzy_denominator_bytes": 3349891,
-    "fuzzy_coverage_percent": 97.33721210655541,
+    "fuzzy_coverage_percent": 97.34131372903805,
     "mapped_functions": 15907,
-    "matched_functions": 14512,
-    "objdiff_fuzzy_percent": 97.74894,
+    "matched_functions": 14514,
+    "objdiff_fuzzy_percent": 97.75306,
     "objdiff_total_code": 3341438,
     "image_bytes": 40067072,
     "mapped_bytes": 39329774,
@@ -912247,24 +912235,24 @@
   "text_coverage": {
     "original_text_bytes": 3471246,
     "mapped_reconstruction_bytes": 3348693,
-    "exact_reconstruction_bytes": 2372313,
-    "mapped_not_exact_bytes": 976380,
+    "exact_reconstruction_bytes": 2372989,
+    "mapped_not_exact_bytes": 975704,
     "excluded_import_glue_bytes": 1194,
     "text_data_bytes": 6896,
     "exact_text_data_bytes": 6896,
     "unclassified_text_bytes": 114463,
     "strict_original_text_denominator_bytes": 3471246,
-    "strict_original_text_exact_percent": 68.34182884186255,
+    "strict_original_text_exact_percent": 68.36130311709398,
     "reconstruction_scope_denominator_bytes": 3470052,
-    "reconstruction_scope_exact_percent": 68.3653443810064,
+    "reconstruction_scope_exact_percent": 68.38482535708398,
     "mapped_scope_denominator_bytes": 3348693,
-    "mapped_scope_exact_percent": 70.84295275798648,
+    "mapped_scope_exact_percent": 70.86313973839943,
     "qualification": "Unclassified text includes undiscovered code and unproven padding; these percentages compare relocated objects, not the linked image.",
     "alignment_padding_bytes": 114459,
-    "exact_alignment_padding_bytes": 105264,
+    "exact_alignment_padding_bytes": 105276,
     "unclassified_non_padding_text_bytes": 4,
-    "exact_with_padding_bytes": 2477577,
-    "exact_with_padding_percent": 71.37428462287029,
+    "exact_with_padding_bytes": 2478265,
+    "exact_with_padding_percent": 71.39410459529518,
     "padding_qualification": "Padding is int3/nop alignment fill shorter than 16 bytes between mapped extents, shorter than the alignment of the extent start it ends on; it is exact only after an exact function."
   },
   "data_members": [
@@ -913462,7 +913450,7 @@
       "metadata_sha256": "e1b7abfd571a0d62da1e606eb324ff9ae55932705d614fc67aa928442be691f8",
       "header_path": "build/data-members/all_headers.h",
       "header_sha256": "b58dae3564d22c79f01f0eeed195498c4c83b1078a3e14fe9584774fe85e8c42",
-      "geometry_object_sha256": "7a03ce65b040557827270ecde99a789d91078488a6c51ac2073e6aa107429a28",
+      "geometry_object_sha256": "e73c89b1ba482f10a630bfbdc6256963f50e2740513d7a57d29579fed0751b5f",
       "toolchain_sha256": "c4a1b51fa201190a0f051049684f4203be44a19e5a9c5b6265e7c14a0d5311bc",
       "implementation_sha256": "db6c920dfee6cbdfd88ebffcb88c8dcf396265316b3b5895402a415fc77794ac",
       "headers": {
