@@ -1726,19 +1726,16 @@ extern "C" {
         second = Player[1];
         first = Player[0];
         for (; i != -1; --i) {
-            if (first != NULL && first->sock_position.distance > DogfightDoors[i].distance) {
-                break;
-            }
-            if (second != NULL && second->sock_position.distance > DogfightDoors[i].distance) {
+            if ((first != NULL && first->sock_position.distance > DogfightDoors[i].distance) ||
+                (second != NULL && second->sock_position.distance > DogfightDoors[i].distance)) {
+                value = DogfightDoors[i].timer;
+                space->door_time = value;
+                value = value * 94.977417f / 59.449684f;
+                space->door_countdown = value;
+                space->door_elapsed = (f32)(((f64)value - FRAMETIME) * (f64)94.977417f / (f64)59.449684f);
                 break;
             }
         }
-        // Computes the door times first and clears them when no door was found.
-        value = DogfightDoors[i].timer;
-        space->door_time = value;
-        value = value * 94.977417f / 59.449684f;
-        space->door_countdown = value;
-        space->door_elapsed = (f32)(((f64)value - FRAMETIME) * (f64)94.977417f / (f64)59.449684f);
         if (i == -1) {
             space->door_countdown = 0.0f;
             space->door_time = 0.0f;
