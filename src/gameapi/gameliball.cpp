@@ -20756,22 +20756,20 @@ extern "C" {
         i32 i;
         for (i = 0; i < maxdebkeys; ++i) {
             DEBRISKEY *key = &debkeydata[i];
-            DEBRIS_INFO *effect;
             i32 slot;
             i32 found;
             i32 group;
             if (key->effect_index == 0) {
                 continue;
             }
-            effect = debtab[key->effect_index];
             found = 0;
             for (slot = 0; slot < 8; ++slot) {
-                if (i == effect->particle_keys[slot]) {
+                if (i == debtab[key->effect_index]->particle_keys[slot]) {
                     found = 1;
                     break;
                 }
             }
-            group = effect->time_group == DEBRIS_DRAW_PANEL;
+            group = debtab[key->effect_index]->time_group == DEBRIS_DRAW_PANEL;
             if (found) {
                 if (key->controlled_chunk_count != 0) {
                     i32 chunk;
