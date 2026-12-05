@@ -54,7 +54,7 @@ struct FLOWBOX {          // size 0x20
             u16 reverse : 1;           // 0x0a:6
             u16 reverse_invisible : 1; // 0x0a:7
             u16 triggered : 1;         // 0x0a:8
-            u16 monitor_inputs : 1;    // 0x0a:9, MonitorInputs: the output is evaluated on request
+            u16 monitor_inputs : 1;    // 0x0a:9
             u16 output_state : 1;      // 0x0a:10
         };
     }; // 0x0a
@@ -66,8 +66,10 @@ struct FLOWBOX {          // size 0x20
     char *name;         // 0x1c
 };
 
-/* FLOWBOX.state_flags: enabled (the bit-field above) and a gizmo box's options, the gizmo keywords of the flow
- * config (cfgtab_gizmo, packed by GizFlowConfigGizmo). */
+/* FLOWBOX.state_flags: the progress bits of the bit-field above (latched and triggered named after the progress
+ * words GizFlowStoreProgress copies them to; monitor_inputs is the MonitorInputs keyword, the output evaluated on
+ * request) and a gizmo box's options, the gizmo keywords of the flow config (cfgtab_gizmo, packed by
+ * GizFlowConfigGizmo). */
 #define FLOWBOX_ENABLED 0x1
 #define FLOWBOX_START_INVISIBLE 0x4    /* StartInvisible */
 #define FLOWBOX_END_INVISIBLE 0x8      /* FinishedInvisible */
