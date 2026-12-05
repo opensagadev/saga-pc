@@ -2280,40 +2280,36 @@ extern "C" {
     }
 
     void ChrisAnakinCReset() {
-        struct anakin_door_setup_s *setup;
+        struct anakin_door_setup_s *setup = DoorSetupList;
         anakin_door_s *door = AnakinC;
         i32 count = 0;
-        for (setup = DoorSetupList; count < 12; ++setup) {
-            if (setup->name == NULL) {
-                for (; count < 12; ++count, ++door) {
-                    door->active = 0;
+        while (count < 12 && setup->name != NULL) {
+            if (NuSpecialFind(WORLD->current_gscn, &door->special, setup->name, 1) && NuSpecialExistsFn(&door->special)) {
+                if (NuSpecialFind(WORLD->current_gscn, &door->secondary_special, setup->secondary_name, 1)) {
+                    door->has_secondary = (i16)(NuSpecialExistsFn(&door->secondary_special));
                 }
-                return;
-            }
-            if (!NuSpecialFind(WORLD->current_gscn, &door->special, setup->name, 1) || !NuSpecialExistsFn(&door->special)) {
-                continue;
-            }
 
-            if (NuSpecialFind(WORLD->current_gscn, &door->secondary_special, setup->secondary_name, 1)) {
-                door->has_secondary = ((i16)(NuSpecialExistsFn(&door->secondary_special)));
+                CopyFlightMatrix(&door->original_matrix, &ANI3_EVAL_IDENTITY_MATRIX);
+                door->matrix = door->original_matrix = *NuSpecialGetMtx(&door->special);
+                if (door->has_secondary != 0) {
+                    CopyFlightMatrix(&door->original_secondary_matrix, &ANI3_EVAL_IDENTITY_MATRIX);
+                    door->secondary_matrix = door->original_secondary_matrix = *NuSpecialGetMtx(&door->secondary_special);
+                }
+                door->platform_id = (i16)(FindPlatInst(NuSpecialGetInstanceix(&door->special)));
+                ++count;
+                door->active = 1;
+                door->flags = (u8)(setup->flags);
+                door->direction = setup->direction;
+                door->offset = setup->initial_offset;
+                door->speed = setup->speed;
+                door->minimum_offset = setup->minimum_offset;
+                door->open_delay = setup->open_delay;
+                ++door;
             }
-
-            SetFlightMatrixIdentity(&door->original_matrix);
-            door->matrix = door->original_matrix = *NuSpecialGetMtx(&door->special);
-            if (door->has_secondary != 0) {
-                SetFlightMatrixIdentity(&door->original_secondary_matrix);
-                door->secondary_matrix = door->original_secondary_matrix = *NuSpecialGetMtx(&door->secondary_special);
-            }
-            door->platform_id = ((i16)(FindPlatInst(NuSpecialGetInstanceix(&door->special))));
-            door->active = 1;
-            door->flags = ((u8)(setup->flags));
-            door->direction = setup->direction;
-            door->offset = setup->initial_offset;
-            door->speed = setup->speed;
-            door->minimum_offset = setup->minimum_offset;
-            door->open_delay = setup->open_delay;
-            ++door;
-            ++count;
+            ++setup;
+        }
+        for (; count < 12; ++count, ++door) {
+            door->active = 0;
         }
     }
 
@@ -2521,7 +2517,6 @@ extern "C" {
 
     static void ProcessSpaceLevel(DOGFIGHT_SPACE *space) {
         DOGFIGHT_QUICK_BUFFER *buffer;
-        GAMEOBJECT *player0;
         GAMEOBJECT *player1;
         DOOR_s *door;
         i32 i;
@@ -2544,9 +2539,8 @@ extern "C" {
             }
         }
         player1 = Player[1];
-        player0 = Player[0];
         for (i = 6; i != -1; --i) {
-            if ((player0 != NULL && player0->sock_position.distance > DogfightDoors[i].distance) ||
+            if ((Player[0] != NULL && Player[0]->sock_position.distance > DogfightDoors[i].distance) ||
                 (player1 != NULL && player1->sock_position.distance > DogfightDoors[i].distance)) {
                 door = WORLD->doors;
                 for (j = 0; j < WORLD->door_count; ++j, ++door) {

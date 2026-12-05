@@ -266,14 +266,10 @@ void SoundVoiceManagerPC::Init(i32 unused, u8 option5_value, u8 option6_value) {
     }
     primary_buffer->QueryInterface(PCSoundListenerIID, (void **)&PCSoundCommitTarget);
     if (PCSoundCommitTarget != NULL) {
-        PC_SOUND_COMMIT *listener = PCSoundCommitTarget;
-        listener->SetPosition(0, 0, 0, 1);
-        listener = PCSoundCommitTarget;
-        listener->SetOrientation(0, 0, 1, 0, 1, 0, 1);
-        listener = PCSoundCommitTarget;
-        listener->SetRolloffFactor(0, 1);
-        listener = PCSoundCommitTarget;
-        listener->CommitDeferredSettings();
+        PCSoundCommitTarget->SetPosition(0, 0, 0, 1);
+        PCSoundCommitTarget->SetOrientation(0, 0, 1, 0, 1, 0, 1);
+        PCSoundCommitTarget->SetRolloffFactor(0, 1);
+        PCSoundCommitTarget->CommitDeferredSettings();
     }
     memset(voices, 0, sizeof(voices));
     NuSound3StereoStreams[0] = new SoundQueue(SoundVoiceManager.factory, 6);
@@ -469,7 +465,7 @@ i32 SoundVoiceManagerPC::AllocateVoice(i32 sample_id, i32 bank) {
     return -1;
 }
 
-void SoundVoiceManagerPC::SetVoice(i32 voice_id, i32 spatial, f32 volume, i32 parameter) {
+void SoundVoiceManagerPC::SetVoice(i32 voice_id, bool spatial, f32 volume, i32 parameter) {
     IDirectSoundBuffer *voice = voices[voice_id].voice;
     i32 volume_level;
     i32 status;
@@ -482,7 +478,7 @@ void SoundVoiceManagerPC::SetVoice(i32 voice_id, i32 spatial, f32 volume, i32 pa
     }
 
     voices[voice_id].is_spatial = 0;
-    if ((u8)spatial != 0) {
+    if (spatial) {
         voices[voice_id].is_spatial = 1;
     }
 
@@ -496,8 +492,9 @@ void SoundVoiceManagerPC::SetVoice(i32 voice_id, i32 spatial, f32 volume, i32 pa
         PCSoundFailure(result);
     }
 
-    voices[voice_id].parameter = parameter;
-    sample_frequency = samples[voices[voice_id].sample_id].frequency;
+    SoundVoiceSlotPC *slot = &voices[voice_id];
+    slot->parameter = parameter;
+    sample_frequency = samples[slot->sample_id].frequency;
     frequency = PCSoundVoiceFrequency(abs(parameter), sample_frequency);
     voices[voice_id].voice->SetFrequency((DWORD)frequency);
 
@@ -532,9 +529,9 @@ void SoundVoiceManagerPC::StartFade(i32 voice_id, i32 sound_key, i32, f32 unknow
     voices[voice_id].fade_start = unknown_1c;
     voices[voice_id].fade_end = unknown_20;
     voices[voice_id].sound_key = sound_key;
+    voices[voice_id].fading = 1;
     voices[voice_id].volume_index = volume_index;
     voices[voice_id].start_clock = PCSoundUpdateClock;
-    voices[voice_id].fading = 1;
     voices[voice_id].hold_time = NuSound3LoopHoldTime;
 }
 
@@ -643,8 +640,9 @@ void SoundVoiceManagerPC::SetFrequencyParameter(i32 voice_id, i32 parameter) {
         return;
     }
 
-    voices[voice_id].parameter = parameter;
-    sample_frequency = samples[voices[voice_id].sample_id].frequency;
+    SoundVoiceSlotPC *slot = &voices[voice_id];
+    slot->parameter = parameter;
+    sample_frequency = samples[slot->sample_id].frequency;
     frequency = PCSoundVoiceFrequency(abs(parameter), sample_frequency);
     voices[voice_id].voice->SetFrequency((DWORD)frequency);
 }
@@ -858,7 +856,7 @@ extern "C" void PCSoundPlayUnpositioned(i32 sample_id, i32 volume_index, i32 arg
         table_index = 0;
     }
 
-    SoundVoiceManager.SetVoice(voice_id, 0, NuSound3VolumeTable[table_index], 0);
+    SoundVoiceManager.SetVoice(voice_id, false, NuSound3VolumeTable[table_index], 0);
 }
 
 extern "C" void PCSoundPlayUnpositionedWrapper(i32 arg1, i32 arg2, i32 arg3, i32 arg4, f32 arg5, i32 arg6, f32 arg7, f32 arg8) {
@@ -899,7 +897,7 @@ extern "C" void PCSoundPlayPositioned(NUVEC *position, i32 sample_id, i32 volume
     if (table_index > 0x3fff) {
         table_index = 0;
     }
-    SoundVoiceManager.SetVoice(voice_id, 0, NuSound3VolumeTable[table_index], pitch);
+    SoundVoiceManager.SetVoice(voice_id, false, NuSound3VolumeTable[table_index], pitch);
     ++PCSoundStartedOneShotCount;
 }
 
@@ -917,7 +915,6 @@ extern "C" void PCSoundPlayPositionedLoop(NUVEC *position, i32 sample_id, i32 vo
     i32 table_index;
     i32 voice_id;
     bool reused;
-    SoundVoiceSlotPC *slot;
 
     if (!SoundVoiceManager.IsSampleValid(sample_id)) {
         return;
@@ -940,21 +937,14 @@ extern "C" void PCSoundPlayPositionedLoop(NUVEC *position, i32 sample_id, i32 vo
     if (voice_id <= -1) {
         return;
     }
-    slot = &SoundVoiceManager.voices[voice_id];
-    slot->start_clock = PCSoundUpdateClock;
-    slot->fade_start = nusound_fade_start;
-    slot->fade_end = nusound_fade_end;
-    slot->sound_key = (i32)position;
-    slot->fading = 1;
-    slot->volume_index = scaled_volume;
-    slot->hold_time = NuSound3LoopHoldTime;
+    SoundVoiceManager.StartFade(voice_id, (i32)position, sample_id, nusound_fade_start, nusound_fade_end, scaled_volume);
     if (!reused) {
         SoundVoiceManager.Setup3DVoice(voice_id, &relative, 1);
         table_index = attenuated_volume;
         if (table_index > 0x3fff) {
             table_index = 0;
         }
-        SoundVoiceManager.SetVoice(voice_id, 1, NuSound3VolumeTable[table_index], pitch);
+        SoundVoiceManager.SetVoice(voice_id, true, NuSound3VolumeTable[table_index], pitch);
         ++PCSoundStartedLoopCount;
     } else {
         SoundVoiceManager.Setup3DVoice(voice_id, &relative, 0);

@@ -393,7 +393,7 @@ extern "C" void PcSetGammaContrast(f32 gamma) {
         f32 level = i / 255.0;
         i32 value;
         level = (level - 0.5) * gamma + 0.5;
-        value = (level * 65535.0);
+        value = level * 65535.0;
         if (value >= 0xffff) {
             value = 0xffff;
         }

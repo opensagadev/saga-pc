@@ -39,7 +39,7 @@
 extern "C" {
     /* PC-only state for the critical-section wrappers; their higher-level names
      * remain provisional until the original thread initialization path is mapped. */
-    extern i32 PCThreadCriticalSectionCount;
+    extern volatile i32 PCThreadCriticalSectionCount;
 }
 typedef void (*NUERRORFUNCTION)(char *, ...);
 typedef void (*NUDEBUGTTYFUNCTION)(i32 channel, char *format, ...);
@@ -198,6 +198,18 @@ extern "C" {
         nufile = file;
         nuline = line;
         return NuDebugMsgFunctionTTY;
+    }
+
+    void NuErrorCheck(i32 code) {
+        u32 flags = dat_00921220;
+        if (flags != 0) {
+            if (flags & 2) {
+                bgProcDataOversize(code);
+            }
+            if (flags & 1) {
+                bgProcDataOversize(code);
+            }
+        }
     }
 
     void NuErrorSetFilter(char *filter) {
@@ -926,9 +938,9 @@ extern "C" {
         }
         result = FileDirectoryHostRead(file - 1, &host);
         if (result > 0) {
-            flags = (((host.flags >> 2) & 0x800) | (host.flags & 0x100));
-            flags = ((flags >> 2) | (host.flags & 0x80));
-            entry->flags = (((flags >> 2) | (host.flags & 0x40)) >> 4);
+            flags = ((host.flags >> 2) & 0x800) | (host.flags & 0x100);
+            flags = (flags >> 2) | (host.flags & 0x80);
+            entry->flags = ((flags >> 2) | (host.flags & 0x40)) >> 4;
             entry->size = host.size;
             entry->created.second = host.created.second;
             entry->created.minute = host.created.minute;

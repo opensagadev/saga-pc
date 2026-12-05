@@ -25,7 +25,7 @@ extern "C" {
 #endif
     i32 KaminoE_CheckPlatHit(struct bolt_s *bolt);
     extern NUVEC GunshipANorm;
-    extern struct kaminodisco_s KaminoDiscoMusicState; /* the disco state the music test reads */
+    extern struct kaminodisco_s kaminodisco;
     i32 KaminoInside(void);
     i32 KaminoDiscoOn(void);
     extern AREA_DATA *KAMINO_ADATA;

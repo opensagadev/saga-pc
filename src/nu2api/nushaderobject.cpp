@@ -397,9 +397,9 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                     palette[i] = *reinterpret_cast<const NUVEC4 *>(unpacked);
                 }
                 if ((parameter->metadata & 0xf0000000u) == 0x10000000u) {
-                    PCDeviceSetVertexShaderConstantsF(parameter->register_index, &palette[0].x, 4);
+                    PCDeviceSetVertexShaderConstantsF(parameter->GetRegisterIndex(), &palette[0].x, 4);
                 } else {
-                    PCDeviceSetPixelShaderConstantsF(parameter->register_index, &palette[0].x, 4);
+                    PCDeviceSetPixelShaderConstantsF(parameter->GetRegisterIndex(), &palette[0].x, 4);
                 }
                 break;
             }
@@ -460,38 +460,38 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 break;
             }
             case SHADER_UNIFORM_LAYER0_SAMPLER: {
-                const i32 stage = parameter->register_index;
+                const i32 stage = parameter->GetRegisterIndex();
                 PCDeviceSetTexture(stage, PCShaderMaterialTextureNative(material, 0));
-                PCShaderSamplerWrap((material->attribs.word >> 8) & 3, parameter->register_index, (material->attribs.word >> 10) & 3);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_MAGFILTER, 2);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_MINFILTER, 2);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_MIPFILTER, 2);
+                PCShaderSamplerWrap((material->attribs.word >> 8) & 3, parameter->GetRegisterIndex(), (material->attribs.word >> 10) & 3);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MAGFILTER, 2);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MINFILTER, 2);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPFILTER, 2);
                 const f32 bias = material->shader.texture_bias[0] + PCShaderMaterialSamplerBiasOffset;
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_MIPMAPLODBIAS, PCShaderSamplerBiasBits(bias));
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPMAPLODBIAS, PCShaderSamplerBiasBits(bias));
                 break;
             }
             case SHADER_UNIFORM_LAYER1_SAMPLER: {
-                const i32 stage = parameter->register_index;
+                const i32 stage = parameter->GetRegisterIndex();
                 PCDeviceSetTexture(stage, PCShaderMaterialTextureNative(material, 1));
-                PCShaderSamplerWrap((material->attribs.word >> 8) & 3, parameter->register_index, (material->attribs.word >> 10) & 3);
+                PCShaderSamplerWrap((material->attribs.word >> 8) & 3, parameter->GetRegisterIndex(), (material->attribs.word >> 10) & 3);
                 const f32 bias = material->shader.texture_bias[1] + PCShaderMaterialSamplerBiasOffset;
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_MIPMAPLODBIAS, PCShaderSamplerBiasBits(bias));
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPMAPLODBIAS, PCShaderSamplerBiasBits(bias));
                 break;
             }
             case SHADER_UNIFORM_LAYER2_SAMPLER: {
-                const i32 stage = parameter->register_index;
+                const i32 stage = parameter->GetRegisterIndex();
                 PCDeviceSetTexture(stage, PCShaderMaterialTextureNative(material, 2));
-                PCShaderSamplerWrap((material->attribs.word >> 8) & 3, parameter->register_index, (material->attribs.word >> 10) & 3);
+                PCShaderSamplerWrap((material->attribs.word >> 8) & 3, parameter->GetRegisterIndex(), (material->attribs.word >> 10) & 3);
                 const f32 bias = material->shader.texture_bias[2] + PCShaderMaterialSamplerBiasOffset;
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_MIPMAPLODBIAS, PCShaderSamplerBiasBits(bias));
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPMAPLODBIAS, PCShaderSamplerBiasBits(bias));
                 break;
             }
             case SHADER_UNIFORM_LAYER3_SAMPLER: {
-                const i32 stage = parameter->register_index;
+                const i32 stage = parameter->GetRegisterIndex();
                 PCDeviceSetTexture(stage, PCShaderMaterialTextureNative(material, 3));
-                PCShaderSamplerWrap((material->attribs.word >> 8) & 3, parameter->register_index, (material->attribs.word >> 10) & 3);
+                PCShaderSamplerWrap((material->attribs.word >> 8) & 3, parameter->GetRegisterIndex(), (material->attribs.word >> 10) & 3);
                 const f32 bias = material->shader.texture_bias[3] + PCShaderMaterialSamplerBiasOffset;
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_MIPMAPLODBIAS, PCShaderSamplerBiasBits(bias));
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPMAPLODBIAS, PCShaderSamplerBiasBits(bias));
                 break;
             }
             case SHADER_UNIFORM_SPECULAR_SAMPLER: {
@@ -502,11 +502,11 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 } else {
                     texture = NULL;
                 }
-                PCDeviceSetTexture(parameter->register_index, texture);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSU, 1);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSV, 1);
+                PCDeviceSetTexture(parameter->GetRegisterIndex(), texture);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSU, 1);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSV, 1);
                 const f32 bias = material->shader.texture_bias[4] + PCShaderMaterialSamplerBiasOffset;
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_MIPMAPLODBIAS, PCShaderSamplerBiasBits(bias));
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPMAPLODBIAS, PCShaderSamplerBiasBits(bias));
                 break;
             }
             case SHADER_UNIFORM_SPECULAR2_SAMPLER: {
@@ -517,11 +517,11 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 } else {
                     texture = NULL;
                 }
-                PCDeviceSetTexture(parameter->register_index, texture);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSU, 1);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSV, 1);
+                PCDeviceSetTexture(parameter->GetRegisterIndex(), texture);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSU, 1);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSV, 1);
                 const f32 bias = material->shader.parameter_0fc + PCShaderMaterialSamplerBiasOffset;
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_MIPMAPLODBIAS, PCShaderSamplerBiasBits(bias));
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPMAPLODBIAS, PCShaderSamplerBiasBits(bias));
                 break;
             }
             case SHADER_UNIFORM_SURFACE_SAMPLER: {
@@ -532,14 +532,14 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 } else {
                     texture = NULL;
                 }
-                PCDeviceSetTexture(parameter->register_index, texture);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSU, 1);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSV, 1);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_MAGFILTER, 2);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_MINFILTER, 2);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_MIPFILTER, 2);
+                PCDeviceSetTexture(parameter->GetRegisterIndex(), texture);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSU, 1);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSV, 1);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MAGFILTER, 2);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MINFILTER, 2);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPFILTER, 2);
                 const f32 bias = material->shader.texture_bias[5] + PCShaderMaterialSamplerBiasOffset;
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_MIPMAPLODBIAS, PCShaderSamplerBiasBits(bias));
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPMAPLODBIAS, PCShaderSamplerBiasBits(bias));
                 break;
             }
             case SHADER_UNIFORM_SURFACE2_SAMPLER: {
@@ -550,11 +550,11 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 } else {
                     texture = NULL;
                 }
-                PCDeviceSetTexture(parameter->register_index, texture);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSU, 1);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSV, 1);
+                PCDeviceSetTexture(parameter->GetRegisterIndex(), texture);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSU, 1);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSV, 1);
                 const f32 bias = material->shader.parameter_0f8 + PCShaderMaterialSamplerBiasOffset;
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_MIPMAPLODBIAS, PCShaderSamplerBiasBits(bias));
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPMAPLODBIAS, PCShaderSamplerBiasBits(bias));
                 break;
             }
             case SHADER_UNIFORM_VERTEX_FETCH_SAMPLER: {
@@ -565,12 +565,12 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 } else {
                     texture = NULL;
                 }
-                PCDeviceSetTexture(parameter->register_index, texture);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSU, 1);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSV, 1);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_MAGFILTER, 1);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_MINFILTER, 1);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_MIPFILTER, 0);
+                PCDeviceSetTexture(parameter->GetRegisterIndex(), texture);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSU, 1);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSV, 1);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MAGFILTER, 1);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MINFILTER, 1);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPFILTER, 0);
                 break;
             }
             case SHADER_UNIFORM_VTF_NORMAL_SAMPLER: {
@@ -581,11 +581,11 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 } else {
                     texture = NULL;
                 }
-                PCDeviceSetTexture(parameter->register_index, texture);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSU, 1);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSV, 1);
+                PCDeviceSetTexture(parameter->GetRegisterIndex(), texture);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSU, 1);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSV, 1);
                 const f32 bias = material->shader.parameter_0f4 + PCShaderMaterialSamplerBiasOffset;
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_MIPMAPLODBIAS, PCShaderSamplerBiasBits(bias));
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPMAPLODBIAS, PCShaderSamplerBiasBits(bias));
                 break;
             }
             case SHADER_UNIFORM_DIFFENVMAP_SAMPLER_CUBE: {
@@ -596,10 +596,10 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 } else {
                     texture = NULL;
                 }
-                PCDeviceSetTexture(parameter->register_index, texture);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSU, 3);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSV, 3);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSW, 3);
+                PCDeviceSetTexture(parameter->GetRegisterIndex(), texture);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSU, 3);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSV, 3);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSW, 3);
                 break;
             }
             case SHADER_UNIFORM_ENVMAP_SAMPLER_CUBE: {
@@ -613,10 +613,10 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                     texture =
                         material->shader.envmap_cubic_tid > 0 ? NuTextureGetDimensions(material->shader.envmap_cubic_tid)->resource : NULL;
                 }
-                PCDeviceSetTexture(parameter->register_index, texture);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSU, 3);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSV, 3);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSW, 3);
+                PCDeviceSetTexture(parameter->GetRegisterIndex(), texture);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSU, 3);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSV, 3);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSW, 3);
                 break;
             }
             case SHADER_UNIFORM_PS2_SHINEMAP_SAMPLER: {
@@ -627,9 +627,9 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 } else {
                     texture = NULL;
                 }
-                PCDeviceSetTexture(parameter->register_index, texture);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSU, 3);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSV, 3);
+                PCDeviceSetTexture(parameter->GetRegisterIndex(), texture);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSU, 3);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSV, 3);
                 break;
             }
             case SHADER_UNIFORM_LAYER0_DIFFUSE: {
@@ -677,10 +677,10 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
             }
             case SHADER_UNIFORM_BACK_BUFFER_SAMPLER: {
                 GRAPHICS_RENDER_TEXTURE *texture = NuPostEffectGetBackBuffer(nuapi.frame_count);
-                PCGraphicsBindEffectTexture(texture, parameter->register_index);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSU, 3);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSV, 3);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_MIPFILTER, 0);
+                PCGraphicsBindEffectTexture(texture, parameter->GetRegisterIndex());
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSU, 3);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSV, 3);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPFILTER, 0);
                 break;
             }
             case SHADER_UNIFORM_UV_OFFSET0: {
@@ -709,13 +709,12 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
             }
             case SHADER_UNIFORM_WIND_SAMPLER: {
                 if (NuWindCurrent(nuapi.wind) >= 0) {
-                    const i32 id = NuWindCurrent(nuapi.wind);
-                    PCGraphicsBindTextureDimensions(NuTextureGetDimensions(id), parameter->register_index);
-                    PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSU, 1);
-                    PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSV, 1);
-                    PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSW, 1);
-                    PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_MIPFILTER, 0);
-                    PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_MIPMAPLODBIAS, 0);
+                    PCGraphicsBindTextureDimensions(NuTextureGetDimensions(NuWindCurrent(nuapi.wind)), parameter->GetRegisterIndex());
+                    PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSU, 1);
+                    PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSV, 1);
+                    PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSW, 1);
+                    PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPFILTER, 0);
+                    PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPMAPLODBIAS, 0);
                 }
                 break;
             }
@@ -743,12 +742,12 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 } else {
                     texture = NULL;
                 }
-                PCDeviceSetTexture(parameter->register_index, texture);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSU, 1);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSV, 1);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_MAGFILTER, 1);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_MINFILTER, 1);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_MIPFILTER, 0);
+                PCDeviceSetTexture(parameter->GetRegisterIndex(), texture);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSU, 1);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSV, 1);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MAGFILTER, 1);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MINFILTER, 1);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPFILTER, 0);
                 break;
             }
             case SHADER_UNIFORM_TEX_ANIM_CURVES_SAMPLER: {
@@ -759,12 +758,12 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 } else {
                     texture = NULL;
                 }
-                PCDeviceSetTexture(parameter->register_index, texture);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSU, 1);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_ADDRESSV, 1);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_MAGFILTER, 0);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_MINFILTER, 0);
-                PCDeviceSetSamplerState(parameter->register_index, D3DSAMP_MIPFILTER, 0);
+                PCDeviceSetTexture(parameter->GetRegisterIndex(), texture);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSU, 1);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSV, 1);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MAGFILTER, 0);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MINFILTER, 0);
+                PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPFILTER, 0);
                 break;
             }
             case SHADER_UNIFORM_DAPPLE_LIMIT: {

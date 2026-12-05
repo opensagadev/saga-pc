@@ -554,18 +554,18 @@ extern "C" i32 Grapple_GetOutput(GIZMO *gizmo, i32 output, i32 mode) {
         return 0;
     }
     switch (output) {
+        default:
+            return 1;
         case GRAPPLE_OUTPUT_OCCUPIED:
             if (Grapple_Occupied(grapple, NULL, NULL)) {
                 return 1;
             }
             break;
         case GRAPPLE_OUTPUT_OCCUPIED_BY_2:
-            if (!Grapple_Occupied(grapple, NULL, NULL)) {
-                return 0;
+            if (Grapple_Occupied(grapple, NULL, NULL)) {
+                return 1;
             }
-            // fallthrough
-        default:
-            return 1;
+            break;
     }
     return 0;
 }
@@ -1143,7 +1143,7 @@ extern "C" void Grapple_MoveCode(GAMEOBJECT *object) {
             SetHeadTarget(object, &grapple->hook_position, 4, 2.0f, 1.0f, 2.0f);
             return;
         }
-        object->player.character_context = static_cast<i8>(LEGOCONTEXT_GRAPPLE);
+        object->player.character_context = LEGOCONTEXT_GRAPPLE;
         object->player.grapple = grapple;
         object->player.context_animation = LEGOACT_GRAPPLE_IDLE;
         object->player.context_timer = 0.0f;

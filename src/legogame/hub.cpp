@@ -3789,6 +3789,12 @@ static void HubUpdateSelectMode(void) {
 }
 
 static void HubUpdateBonusMode(void) {
+    i32 first;
+    i32 second;
+    i32 player_up[2];
+    i32 player_down[2];
+    i32 player_left[2];
+    i32 player_right[2];
     if (((FADEINFO *)&FadeSys)->fade > 0 || MainRenderTime > 0) {
         return;
     }
@@ -3804,8 +3810,10 @@ static void HubUpdateBonusMode(void) {
     if (BlipD[0] > 0) {
         BlipD[0] -= FRAMETIME;
     }
-    i32 player_up[2] = {0, 0};
-    i32 player_down[2] = {0, 0};
+    player_up[0] = 0;
+    player_down[0] = 0;
+    player_left[0] = 0;
+    player_right[0] = 0;
     if (BlipL[1] > 0) {
         BlipL[1] -= FRAMETIME;
     }
@@ -3818,16 +3826,19 @@ static void HubUpdateBonusMode(void) {
     if (BlipD[1] > 0) {
         BlipD[1] -= FRAMETIME;
     }
-    i32 player_left[2] = {0, 0};
-    i32 player_right[2] = {0, 0};
+    player_up[1] = 0;
+    player_down[1] = 0;
+    player_left[1] = 0;
+    player_right[1] = 0;
     switch (bonusmodemode) {
         case 0: {
-            i32 confirm = 0;
-            i32 cancel = 0;
-            i32 up = 0;
-            i32 down = 0;
-            i32 left = 0;
-            i32 right = 0;
+            i32 confirm;
+            i32 cancel;
+            i32 up;
+            i32 down;
+            i32 left;
+            i32 right;
+            confirm = cancel = up = down = left = right = 0;
             for (i32 player = 0; player < 2 && !confirm && !cancel; ++player) {
                 if (MissionMenuPacket.active_player[player] != 0) {
                     if ((GamePadStorage[player].buttons_pressed & GAMEPAD_MENUSELECT) != 0) {
@@ -3850,9 +3861,8 @@ static void HubUpdateBonusMode(void) {
                 }
             }
             if (bonusmodearcade != 0) {
-                /* Suppresses only player 1's up blip at row 0. */
                 if (hub_bonusmode == 0) {
-                    player_up[1] = 0;
+                    player_up[0] = player_up[1] = 0;
                 } else if (hub_bonusmode >= 4) {
                     player_down[0] = player_down[1] = 0;
                 }
@@ -3890,8 +3900,8 @@ static void HubUpdateBonusMode(void) {
                         } else {
                             Arcade_AwardPoint(0, 1, 0);
                             Arcade_AwardPoint(1, 1, 0);
-                            Arcade_Score[0] = Arcade_Score[1] = 0;
-                            ArcadeItem.entries[3].index = 0;
+                            Arcade_Score[1] = Arcade_Score[0] = 0;
+                            ArcadeItem.entries[hub_bonusmode].index = 0;
                         }
                     } else if (hub_bonusmode == 4) {
                         AREA_DATA *area = *ArcadeLevel[ArcadeItem.level];
@@ -3973,15 +3983,9 @@ static void HubUpdateBonusMode(void) {
                         }
                         return;
                     case 2: {
-                        if (hub_bonusepisode == -1) {
-                            GameAudio_PlaySfx(0x32, NULL, 0, 0);
-                            return;
-                        }
-                        i32 first;
-                        i32 second;
-                        const i32 count =
-                            Collection_GetIDList(&MiniKitCollection, CHARACTER_MODEL_MINIKIT, 0x4000000, NULL, &first, &second, 0);
-                        if (count < 1) {
+                        i32 count;
+                        if (hub_bonusepisode == -1 || (count = Collection_GetIDList(&MiniKitCollection, CHARACTER_MODEL_MINIKIT, 0x4000000,
+                                                                                    NULL, &first, &second, 0)) < 1) {
                             GameAudio_PlaySfx(0x32, NULL, 0, 0);
                             return;
                         }
@@ -4578,11 +4582,12 @@ extern "C" {
                         packet->path_connection_state = AIJUMP_NONE;
                     }
                 }
-                goto check;
+            } else {
+                packet->path_connection_state = AIJUMP_NONE;
             }
+        } else {
+            packet->path_connection_state = AIJUMP_NONE;
         }
-        packet->path_connection_state = AIJUMP_NONE;
-    check:
         if (packet->path_connection_state != AIJUMP_NONE) {
             offset.x = destination->position.x - source->position.x;
             offset.y = 0.0f;
@@ -4770,6 +4775,7 @@ extern "C" {
         f32 scale;
         f32 distance;
         f32 edge;
+        i32 reset;
 
         if (packet->path_info.distance > 0.5f) {
             far_index = 0;
@@ -4798,33 +4804,37 @@ extern "C" {
         packet->movement_stopping_distance = 0.0f;
         distance = NuVecXZDistSqr(&object->position, &packet->movement_destination, &offset);
         if (distance < ai_moveradius * ai_moveradius) {
+            reset = 0;
             if (packet->fallback_path_info.connection == packet->path_info.connection) {
                 edge = far_node->radius / packet->path_info.connection->horizontal_distance;
                 if (far_index != 0) {
                     if (packet->fallback_path_info.distance < 1.0f - edge) {
-                        goto reset_connection;
+                        reset = 1;
                     }
                 } else if (packet->fallback_path_info.distance > edge) {
-                    goto reset_connection;
+                    reset = 1;
                 }
             }
-            if (packet->path_info.direction == far_index) {
-                return 0;
-            }
-            switch (packet->path_connection_state) {
-                case 0:
-                    if (packet->path_info.connection->open == 0) {
-                        packet->path_connection_state = 1;
-                    }
-                    break;
-                case 1:
-                    if (packet->path_info.connection->open != 0) {
-                        SetSpecialMove(object->owner, far_node, NULL, 0);
-                    }
-                    break;
+            if (reset) {
+                packet->path_connection_state = 0;
+            } else {
+                if (packet->path_info.direction == far_index) {
+                    return 0;
+                }
+                switch (packet->path_connection_state) {
+                    case 0:
+                        if (packet->path_info.connection->open == 0) {
+                            packet->path_connection_state = 1;
+                        }
+                        break;
+                    case 1:
+                        if (packet->path_info.connection->open != 0) {
+                            SetSpecialMove(object->owner, far_node, NULL, 0);
+                        }
+                        break;
+                }
             }
         } else {
-        reset_connection:
             packet->path_connection_state = 0;
         }
         ((GAMEOBJECT *)object)->ai_collision_priority |= 0x2000;

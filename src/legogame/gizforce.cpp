@@ -602,13 +602,19 @@ static void ForceGroupPop(GIZFORCE *force) {
 
 i32 GizForce_UpdateHint(HINT *hint) {
     i32 index;
-    if (WORLD->area != NULL && WORLD->area == HUB_ADATA) {
-        return 0;
-    }
-    for (index = 0; index < 2; ++index) {
-        GAMEOBJECT *object = Player[index];
-        if (object != NULL && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && object->player.glow_alpha > 0.0f &&
-            object->player.glow_object != NULL && object->player.glow_kind == 0) {
+    i32 found = 0;
+    if (WORLD->area == NULL || WORLD->area != HUB_ADATA) {
+        index = 0;
+        while (!found && index < 2) {
+            GAMEOBJECT *object = Player[index];
+            if (object != NULL && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && object->player.glow_alpha > 0.0f &&
+                object->player.glow_object != NULL && object->player.glow_kind == 0) {
+                found = 1;
+            } else {
+                ++index;
+            }
+        }
+        if (found) {
             return 1;
         }
     }
@@ -693,20 +699,16 @@ i32 ForceAnimationDone(GIZFORCE *force) {
 }
 
 i32 GizForce_Complete(GIZFORCE *force) {
-    if (!(force->config_flags & 2) && (!(force->force_range > 0.0f) || (force->runtime_flags & GIZFORCE_SHAKE_DONE)) &&
-        (!(force->config_flags & GIZFORCE_CONFIG_BASE_SOCKET) || (force->runtime_flags & GIZFORCE_SOCKET_HIDDEN))) {
-        if (force->anim_set != NULL) {
-            if (force->runtime_flags & GIZFORCE_STACK_COMPLETE) {
-                if (force->anim_set->state != GAMEANIMSET_STATE_AT_START) {
-                    return 0;
-                }
-            } else if (force->anim_set->state != GAMEANIMSET_STATE_AT_END) {
-                return 0;
-            }
-        }
-        return 1;
+    if (force->config_flags & 2) {
+        return 0;
     }
-    return 0;
+    if (force->force_range > 0.0f && !(force->runtime_flags & GIZFORCE_SHAKE_DONE)) {
+        return 0;
+    }
+    if ((force->config_flags & GIZFORCE_CONFIG_BASE_SOCKET) && !(force->runtime_flags & GIZFORCE_SOCKET_HIDDEN)) {
+        return 0;
+    }
+    return ForceAnimationDone(force);
 }
 
 i32 GizForce_GameObjUsingForce(GAMEOBJECT *object, GIZFORCE *force) {
@@ -1657,10 +1659,14 @@ i32 GizForce_FindBestForceTarget(void *system_ptr, GAMEOBJECT *object) {
     i32 super_force;
     i32 count = 0;
     i32 i;
+    i32 visible;
     NUVEC delta;
     NUVEC direction;
     NUVEC facing;
-    if (system == NULL || object == NULL) {
+    if (system == NULL) {
+        return 0;
+    }
+    if (object == NULL) {
         return 0;
     }
     super_force = SuperWeirdo(object) || ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) && Cheat_IsOn(25));
@@ -1747,44 +1753,41 @@ i32 GizForce_FindBestForceTarget(void *system_ptr, GAMEOBJECT *object) {
         }
         if (oldest != NULL) {
             los->queried_at[oldest->index] = LevelTimer.update_count;
+            visible = 1;
             if (oldest->force->config_flags & GIZFORCE_CONFIG_LINE_OF_SIGHT) {
                 object->player.gizforce_los_info->clear_bits[oldest->index >> 5] &= ~(1u << (oldest->index & 31));
                 if (oldest->animation != NULL) {
                     NUVEC *draw_position = NuSpecialGetDrawPos(&oldest->animation->special);
                     NuVecSub(&direction, draw_position, &object->collision_position);
                     if (NewRayCastScaleYMask(&object->collision_position, &direction, 0.0f, 1.0f, 0, 0) != 0) {
-                        if (TerrainPlatId() == -1) {
-                            goto choose;
-                        }
-                        if (oldest->animation->force_data->platform_id != TerrainPlatId()) {
-                            goto choose;
+                        if (TerrainPlatId() == -1 || oldest->animation->force_data->platform_id != TerrainPlatId()) {
+                            visible = 0;
                         }
                     }
                 } else {
                     GAMEANIMOBJ *animation;
                     NuVecSub(&direction, &oldest->force->position, &object->collision_position);
                     if (NewRayCastScaleYMask(&object->collision_position, &direction, 0.0f, 1.0f, 0, 0) != 0) {
-                        if (!(oldest->force->runtime_flags & GIZFORCE_ON_PLATFORM)) {
-                            goto choose;
-                        }
-                        if (TerrainPlatId() == -1) {
-                            goto choose;
-                        }
-                        for (animation = oldest->force->anim_set->objects;; animation = animation->next) {
-                            if (animation == NULL) {
-                                goto choose;
+                        if (!(oldest->force->runtime_flags & GIZFORCE_ON_PLATFORM) || TerrainPlatId() == -1) {
+                            visible = 0;
+                        } else {
+                            for (animation = oldest->force->anim_set->objects; animation != NULL; animation = animation->next) {
+                                if (animation->force_data->platform_id == TerrainPlatId()) {
+                                    break;
+                                }
                             }
-                            if (animation->force_data->platform_id == TerrainPlatId()) {
-                                break;
+                            if (animation == NULL) {
+                                visible = 0;
                             }
                         }
                     }
                 }
             }
-            object->player.gizforce_los_info->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
+            if (visible) {
+                object->player.gizforce_los_info->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
+            }
         }
     }
-choose:
     los = object->player.gizforce_los_info;
     record = PossibleForceTargets;
     for (i = 0; i < count; ++i, ++record) {

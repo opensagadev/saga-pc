@@ -434,10 +434,10 @@ i32 NuMusic::GetTrackHandle(u32 class_mask, const char *name) {
     }
 
     if (name != NULL) {
-        for (index = 0; index < extra_track_count; index++) {
-            if (extra_tracks[index].clazz == class_mask && extra_tracks[index].ident != NULL &&
-                NuStrICmp(extra_tracks[index].ident, name) == 0) {
-                return (album_count << 11) | index;
+        for (i32 extra = 0; extra < extra_track_count; extra++) {
+            if (extra_tracks[extra].clazz == class_mask && extra_tracks[extra].ident != NULL &&
+                NuStrICmp(extra_tracks[extra].ident, name) == 0) {
+                return (album_count << 11) | extra;
             }
         }
         PCMusicTrackNotFound(name);

@@ -328,10 +328,14 @@ static NUFPCOMJMP AIScriptCommands[9] = {
 static void *AIScriptBufferAllocOrWarn(VARIPTR *buf, VARIPTR *buf_end, u32 size) {
     void *ret = NULL;
 
-    if (buf != NULL && buf_end != NULL && buf->addr + size < buf_end->addr) {
-        ret = (void *)((buf->addr + 15) & ~15u);
-        buf->addr = ((buf->addr + 15) & ~15u) + size;
-        memset(ret, 0, size);
+    if (buf != NULL && buf_end != NULL) {
+        if (buf->addr + size < buf_end->addr) {
+            ret = (void *)((buf->addr + 15) & ~15u);
+            buf->addr = ((buf->addr + 15) & ~15u) + size;
+            memset(ret, 0, size);
+        } else {
+            AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingStateDiagnostic);
+        }
     } else {
         AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingStateDiagnostic);
     }
@@ -483,19 +487,23 @@ void AiRndrLine3dDbg(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, u32 colour)
         __declspec(align(16)) NUVEC delta;
         f32 start_distance;
         f32 end_distance;
+        NUVEC start;
+        NUVEC end;
         if (aieditor && (aieditor->flags & 2)) {
             position = aieditor->camera_position;
         } else {
             position = *(NUVEC *)&global_camera.mtx.m30;
         }
-        delta.x = position.x - x0;
-        delta.y = position.y - y0;
-        delta.z = position.z - z0;
-        start_distance = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
-        delta.x = position.x - x1;
-        delta.y = position.y - y1;
-        delta.z = position.z - z1;
-        end_distance = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
+        start.x = x0;
+        start.y = y0;
+        start.z = z0;
+        end.x = x1;
+        end.y = y1;
+        end.z = z1;
+        AiVecSub(&delta, &position, &start);
+        start_distance = AiVecMagSqr(&delta);
+        AiVecSub(&delta, &position, &end);
+        end_distance = AiVecMagSqr(&delta);
         if (start_distance < AiRndrCullDistance * AiRndrCullDistance || end_distance < AiRndrCullDistance * AiRndrCullDistance) {
             NuRndrLine3dDbg(x0, y0, z0, x1, y1, z1, colour);
         }
@@ -5482,9 +5490,11 @@ void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32
     f32 candidate;
     AIPATHCNX *next;
     i32 flags;
+    u32 next_flags;
     AIPATHCNX *current_2;
     AIPATHNODE *shared;
     NUVEC target_2;
+    NUVEC delta;
     i32 use_left;
     i32 angle;
     i32 angle_2;
@@ -5666,16 +5676,16 @@ void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32
                         connection == destination_connection) {
                         break;
                     }
-                    AISysCharacterSetPathCnx(packet, &object->position, next, direction);
                     connection = next;
                     previous = next;
+                    AISysCharacterSetPathCnx(packet, &object->position, next, direction);
                     if (packet->path_info.connection != next || packet->path_info.direction != direction) {
                         break;
                     }
                     next = GetNextConnection(packet, &direction);
                 } while (next != NULL);
             } else {
-                // MATCH-EXCEPTION: the original tests the signed flags as a 64-bit value (cdq) here and below.
+                // MATCH-EXCEPTION: the original tests the signed flags as a 64-bit value (cdq) here.
                 flags =
                     (destination_connection->traversal_flags[0] | destination_connection->traversal_flags[1]) & ~AIPATHCNX_LINK_OBSTACLE;
                 if (((u64)flags & (AIPATHCNX_TOO_LONG | AIPATHCNX_HIDDEN | AIPATHCNX_PERMANENT_BLOCK | AIPATHCNX_TEMPORARY_BLOCK)) == 0 &&
@@ -5764,16 +5774,16 @@ void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32
         next = GetNextConnection(packet, &direction);
     }
     if (next != NULL) {
-        flags = next->traversal_flags[direction];
-        if (((u64)flags & 0xdfffffff) != 0) {
-            if ((flags & (AIPATHCNX_TOO_LONG | AIPATHCNX_HIDDEN | AIPATHCNX_PERMANENT_BLOCK | AIPATHCNX_TEMPORARY_BLOCK)) != 0) {
+        next_flags = next->traversal_flags[direction];
+        if ((next_flags & ~(u64)AIPATHCNX_LINK_OBSTACLE) != 0) {
+            if ((next_flags & (AIPATHCNX_TOO_LONG | AIPATHCNX_HIDDEN | AIPATHCNX_PERMANENT_BLOCK | AIPATHCNX_TEMPORARY_BLOCK)) != 0) {
                 packet->movement_destination = object->position;
                 packet->flags |= AIPACKET_PATH_BLOCKED;
                 packet->movement_stopping_distance = 0.0f;
                 packet->frame_state = next->traversal_flags[direction];
                 return;
             }
-            if ((packet->capabilities & flags) == 0) {
+            if ((packet->capabilities & next_flags) == 0) {
                 packet->flags |= 0x00600000u;
                 packet->frame_state = next->traversal_flags[direction];
                 next = NULL;
@@ -5798,10 +5808,10 @@ void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32
                 use_left = 0;
 
                 if ((packet->flags & AIPACKET_LEFT_DIVERSION) != 0) {
-                    NuVecSub(&difference, &packet->left_diversion, &object->position);
-                    angle = NuAtan2D(difference.x, difference.z);
-                    NuVecSub(&difference, &target_2, &object->position);
-                    angle_2 = NuAtan2D(difference.x, difference.z);
+                    NuVecSub(&delta, &packet->left_diversion, &object->position);
+                    angle = NuAtan2D(delta.x, delta.z);
+                    NuVecSub(&delta, &target_2, &object->position);
+                    angle_2 = NuAtan2D(delta.x, delta.z);
                     if (NuAngSub(angle_2, angle) < 0) {
                         target_2 = packet->left_diversion;
                         packet->flags |= AIPACKET_INTERMEDIATE_TARGET;
@@ -5809,10 +5819,10 @@ void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32
                     }
                 }
                 if (!use_left && (packet->flags & AIPACKET_RIGHT_DIVERSION) != 0) {
-                    NuVecSub(&difference, &packet->right_diversion, &object->position);
-                    angle = NuAtan2D(difference.x, difference.z);
-                    NuVecSub(&difference, &target_2, &object->position);
-                    angle_2 = NuAtan2D(difference.x, difference.z);
+                    NuVecSub(&delta, &packet->right_diversion, &object->position);
+                    angle = NuAtan2D(delta.x, delta.z);
+                    NuVecSub(&delta, &target_2, &object->position);
+                    angle_2 = NuAtan2D(delta.x, delta.z);
                     if (NuAngSub(angle_2, angle) > 0) {
                         target_2 = packet->right_diversion;
                         packet->flags |= AIPACKET_INTERMEDIATE_TARGET;
@@ -6173,31 +6183,30 @@ i32 AISysGetCharacterWaypoint(AIPACKET *packet, NUVEC *position) {
 void LocaledbitsDrawSolidCircleXY(NUVEC *centre, f32 radius, f32 lower_y, f32 upper_y, u32 colour, i32 unused5, i32 segments) {
     i32 i;
     NURND_VERTEX3D vertices[2];
-    NURND_VERTEX3D *first = &vertices[0];
-    NURND_VERTEX3D *second = &vertices[1];
-    (*second).position.x = centre->x;
-    (*second).position.y = centre->y;
-    (*second).position.z = centre->z + radius;
-    (*first).position = (*second).position;
+    vertices[1].position.x = centre->x;
+    vertices[1].position.y = centre->y;
+    vertices[1].position.z = centre->z + radius;
     for (i = 1; i <= segments; ++i) {
-        i32 angle = (i << 16) / segments;
-        (*second).position.x = centre->x;
-        (*second).position.y = centre->y;
-        (*second).position.z = centre->z;
-        (*second).position.x += NU_SIN_LUT(angle) * radius;
-        (*second).position.z += NU_COS_LUT(angle) * radius;
-        (*first).position.y = lower_y;
-        (*second).position.y = lower_y;
-        AiRndrLine3dDbg((*first).position.x, (*first).position.y, (*first).position.z, (*second).position.x, (*second).position.y,
-                        (*second).position.z, colour);
-        (*first).position.y = upper_y;
-        (*second).position.y = upper_y;
-        AiRndrLine3dDbg((*first).position.x, (*first).position.y, (*first).position.z, (*second).position.x, (*second).position.y,
-                        (*second).position.z, colour);
-        (*first).position = (*second).position;
-        (*first).position.y = lower_y;
-        AiRndrLine3dDbg((*first).position.x, (*first).position.y, (*first).position.z, (*second).position.x, (*second).position.y,
-                        (*second).position.z, colour);
+        i32 angle;
+        vertices[0].position = vertices[1].position;
+        angle = (i << 16) / segments;
+        vertices[1].position.x = centre->x;
+        vertices[1].position.y = centre->y;
+        vertices[1].position.z = centre->z;
+        vertices[1].position.x += NU_SIN_LUT(angle) * radius;
+        vertices[1].position.z += NU_COS_LUT(angle) * radius;
+        vertices[0].position.y = lower_y;
+        vertices[1].position.y = lower_y;
+        AiRndrLine3dDbg(vertices[0].position.x, vertices[0].position.y, vertices[0].position.z, vertices[1].position.x,
+                        vertices[1].position.y, vertices[1].position.z, colour);
+        vertices[0].position.y = upper_y;
+        vertices[1].position.y = upper_y;
+        AiRndrLine3dDbg(vertices[0].position.x, vertices[0].position.y, vertices[0].position.z, vertices[1].position.x,
+                        vertices[1].position.y, vertices[1].position.z, colour);
+        vertices[0].position = vertices[1].position;
+        vertices[0].position.y = lower_y;
+        AiRndrLine3dDbg(vertices[0].position.x, vertices[0].position.y, vertices[0].position.z, vertices[1].position.x,
+                        vertices[1].position.y, vertices[1].position.z, colour);
     }
 }
 
@@ -6244,22 +6253,20 @@ void LocaledbitsDrawSolidEllipseXY(NUVEC *centre, f32 radius_x, f32 radius_z, i3
 void LocaledbitsDrawCircleXY(NUVEC *centre, f32 radius, u32 colour, i32 unused3, i32 segments) {
     i32 i;
     NURND_VERTEX3D vertices[2];
-    NURND_VERTEX3D *first = &vertices[0];
-    NURND_VERTEX3D *second = &vertices[1];
-    (*second).position.x = centre->x;
-    (*second).position.y = centre->y;
-    (*second).position.z = centre->z + radius;
+    vertices[1].position.x = centre->x;
+    vertices[1].position.y = centre->y;
+    vertices[1].position.z = centre->z + radius;
     for (i = 1; i <= segments; ++i) {
         i32 angle;
-        (*first).position = (*second).position;
-        (*second).position.x = centre->x;
-        (*second).position.y = centre->y;
-        (*second).position.z = centre->z;
+        vertices[0].position = vertices[1].position;
+        vertices[1].position.x = centre->x;
+        vertices[1].position.y = centre->y;
+        vertices[1].position.z = centre->z;
         angle = (i << 16) / segments;
-        (*second).position.x += NU_SIN_LUT(angle) * radius;
-        (*second).position.z += radius * NU_COS_LUT(angle);
-        AiRndrLine3dDbg((*first).position.x, (*first).position.y, (*first).position.z, (*second).position.x, (*second).position.y,
-                        (*second).position.z, colour);
+        vertices[1].position.x += NU_SIN_LUT(angle) * radius;
+        vertices[1].position.z += radius * NU_COS_LUT(angle);
+        AiRndrLine3dDbg(vertices[0].position.x, vertices[0].position.y, vertices[0].position.z, vertices[1].position.x,
+                        vertices[1].position.y, vertices[1].position.z, colour);
     }
 }
 
@@ -8780,10 +8787,11 @@ void pathEditor_Enter(void) {
     i32 connection;
     i32 direction;
     i32 route;
+    i32 i;
 
     memset(&aieditor->paths, 0, sizeof(aieditor->paths));
-    for (index = 0; index < 32; ++index) {
-        NuLinkedListAppend(&aieditor->free_paths, &aieditor->path_storage[index].link);
+    for (i = 0; i < 32; ++i) {
+        NuLinkedListAppend(&aieditor->free_paths, &aieditor->path_storage[i].link);
     }
     memset(&aieditor->free_path_nodes, 0, sizeof(aieditor->free_path_nodes));
     for (index = 0; index < 1024; ++index) {
@@ -11622,7 +11630,10 @@ static i32 AIScriptProcessReferences(AISYS *system, AIPACKET *packet, AISCRIPTPR
                 processor->param_stack[0].force_complex_eval = 1;
                 entry_condition = AIScriptProcessStateConditions(system, &reference->script->base_state->conditions, packet, processor, 0);
                 if (entry_condition != NULL && entry_condition->next_state != reference->script->base_state) {
-                    goto found;
+                    processor->active_refs[processor->active_ref_count] = reference;
+                    processor->active_ref_count++;
+                    AIScriptProcessorInit(system, packet, processor, NULL, NULL, NULL, 0, reference->script, entry_condition->next_state);
+                    return 1;
                 }
             }
         }
@@ -11640,18 +11651,17 @@ static i32 AIScriptProcessReferences(AISYS *system, AIPACKET *packet, AISCRIPTPR
                     entry_condition =
                         AIScriptProcessStateConditions(system, &reference->script->base_state->conditions, packet, processor, 0);
                     if (entry_condition != NULL && entry_condition->next_state != reference->script->base_state) {
-                        goto found;
+                        processor->active_refs[processor->active_ref_count] = reference;
+                        processor->active_ref_count++;
+                        AIScriptProcessorInit(system, packet, processor, NULL, NULL, NULL, 0, reference->script,
+                                              entry_condition->next_state);
+                        return 1;
                     }
                 }
             }
         }
     }
     return 0;
-found:
-    processor->active_refs[processor->active_ref_count] = reference;
-    processor->active_ref_count++;
-    AIScriptProcessorInit(system, packet, processor, NULL, NULL, NULL, 0, reference->script, entry_condition->next_state);
-    return 1;
 }
 
 void AIScriptProcess(AISYS *system, APIOBJECT *object, AIPACKET *packet, AISCRIPTPROCESS *processor, f32 elapsed) {
@@ -13894,9 +13904,10 @@ AIPATHSYS *pathEditorCreateData(VARIPTR *cursor, VARIPTR *end, void **scratch_cu
     scratch.void_ptr = *scratch_cursor;
     if (aieditor->current_path != NULL) {
         path_count = 0;
-        for (path_iter = (EDAIPATH_s *)NuLinkedListGetHead(&aieditor->paths); path_iter != NULL;
-             path_iter = (EDAIPATH_s *)NuLinkedListGetNext(&aieditor->paths, &path_iter->link)) {
+        path_iter = (EDAIPATH_s *)NuLinkedListGetHead(&aieditor->paths);
+        while (path_iter != NULL) {
             path_iter->draw_index = path_count++;
+            path_iter = (EDAIPATH_s *)NuLinkedListGetNext(&aieditor->paths, &path_iter->link);
         }
         if (path_count != 0) {
             system = AISysBufferAlloc(cursor, end, sizeof(AIPATHSYS));
@@ -13911,19 +13922,21 @@ AIPATHSYS *pathEditorCreateData(VARIPTR *cursor, VARIPTR *end, void **scratch_cu
                 }
 
                 system->special_route_count = 0;
-                for (shared = (EDAISHAREDPATHNODE_s *)NuLinkedListGetHead(&aieditor->shared_path_nodes); shared != NULL;
-                     shared = (EDAISHAREDPATHNODE_s *)NuLinkedListGetNext(&aieditor->shared_path_nodes, &shared->link)) {
+                shared = (EDAISHAREDPATHNODE_s *)NuLinkedListGetHead(&aieditor->shared_path_nodes);
+                while (shared != NULL) {
                     shared->runtime_index = system->special_route_count++;
+                    shared = (EDAISHAREDPATHNODE_s *)NuLinkedListGetNext(&aieditor->shared_path_nodes, &shared->link);
                 }
                 if (system->special_route_count != 0) {
                     system->special_routes =
                         AISysBufferAlloc(&scratch, scratch_limit, system->special_route_count * sizeof(AIPATHSPECIALROUTE));
                     memset(system->special_routes, 0, system->special_route_count * sizeof(AIPATHSPECIALROUTE));
-                    for (shared = (EDAISHAREDPATHNODE_s *)NuLinkedListGetHead(&aieditor->shared_path_nodes); shared != NULL;
-                         shared = (EDAISHAREDPATHNODE_s *)NuLinkedListGetNext(&aieditor->shared_path_nodes, &shared->link)) {
+                    shared = (EDAISHAREDPATHNODE_s *)NuLinkedListGetHead(&aieditor->shared_path_nodes);
+                    while (shared != NULL) {
                         AIPATHSPECIALROUTE *route = &system->special_routes[shared->runtime_index];
                         route->paths = AISysBufferAlloc(&scratch, scratch_limit, shared->reference_count * sizeof(AIPATH));
                         memset(route->paths, 0, shared->reference_count * sizeof(AIPATH));
+                        shared = (EDAISHAREDPATHNODE_s *)NuLinkedListGetNext(&aieditor->shared_path_nodes, &shared->link);
                     }
                 }
                 system->paths = AISysBufferAlloc(cursor, end, system->path_count * sizeof(AIPATH *));
@@ -15879,18 +15892,20 @@ void AISYSRebuildFromEditorData(void) {
     memset(aieditor->ai_system->groups, 0, sizeof(aieditor->ai_system->groups));
     area = (EDAIAREA_s *)NuLinkedListGetHead(&aieditor->areas);
     aieditor->ai_system->area_count = 0;
-    for (; area != NULL; area = (EDAIAREA_s *)NuLinkedListGetNext(&aieditor->areas, &area->link)) {
+    while (area != NULL) {
         ++aieditor->ai_system->area_count;
+        area = (EDAIAREA_s *)NuLinkedListGetNext(&aieditor->areas, &area->link);
     }
     if (aieditor->ai_system->area_count != 0) {
         aieditor->ai_system->areas = AISysBufferAlloc(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,
                                                       aieditor->ai_system->area_count * sizeof(AIAREA));
         index = 0;
-        for (area = (EDAIAREA_s *)NuLinkedListGetHead(&aieditor->areas); area != NULL;
-             area = (EDAIAREA_s *)NuLinkedListGetNext(&aieditor->areas, &area->link)) {
+        area = (EDAIAREA_s *)NuLinkedListGetHead(&aieditor->areas);
+        while (area != NULL) {
             AIAREA *runtime = &aieditor->ai_system->areas[index++];
             memcpy(runtime, &area->name, sizeof(*runtime)); /* the record is an AIAREA image behind its link */
             runtime->system = aieditor->ai_system;
+            area = (EDAIAREA_s *)NuLinkedListGetNext(&aieditor->areas, &area->link);
         }
     }
     if (aieditor->ai_system->path_sys != NULL) {
@@ -15899,10 +15914,11 @@ void AISYSRebuildFromEditorData(void) {
         EDAICREATURE_s *creature;
         locator = (EDLOCATOR_s *)NuLinkedListGetHead(&aieditor->locators);
         aieditor->ai_system->locator_count = 0;
-        for (; locator != NULL; locator = (EDLOCATOR_s *)NuLinkedListGetNext(&aieditor->locators, &locator->link)) {
+        while (locator != NULL) {
             if (locator->path_check.path != NULL) {
                 ++aieditor->ai_system->locator_count;
             }
+            locator = (EDLOCATOR_s *)NuLinkedListGetNext(&aieditor->locators, &locator->link);
         }
         if (aieditor->ai_system->locator_count != 0) {
             aieditor->ai_system->locators = AISysBufferAlloc(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,
@@ -15948,9 +15964,10 @@ void AISYSRebuildFromEditorData(void) {
             }
         }
         aieditor->ai_system->locator_set_count = 0;
-        for (set = (EDLOCATORSET_s *)NuLinkedListGetHead(&aieditor->locator_sets); set != NULL;
-             set = (EDLOCATORSET_s *)NuLinkedListGetNext(&aieditor->locator_sets, &set->link)) {
+        set = (EDLOCATORSET_s *)NuLinkedListGetHead(&aieditor->locator_sets);
+        while (set != NULL) {
             ++aieditor->ai_system->locator_set_count;
+            set = (EDLOCATORSET_s *)NuLinkedListGetNext(&aieditor->locator_sets, &set->link);
         }
         if (aieditor->ai_system->locator_set_count != 0) {
             aieditor->ai_system->locator_sets = AISysBufferAlloc(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,
@@ -16645,9 +16662,11 @@ eduimenu_s *creatureEditor_Process(FRAME_PAD *pad) {
                 if (aieditor->cursor_check.on_path != 0) {
                     aieditor->selected_creature->position = aieditor->camera_position;
                     aieditor->selected_creature->check = aieditor->cursor_check;
-                    goto update_angle;
+                    aieditor->selected_creature->check.angle = NuAngSub(aieditor->selected_creature->angle, aieditor->cursor_check.angle);
+                    creatureEditor_Updated(aieditor->selected_creature);
+                } else {
+                    edcamSetPos(&aieditor->selected_creature->position);
                 }
-                edcamSetPos(&aieditor->selected_creature->position);
             }
         } else if ((pad->digital_buttons_pressed & PAD_BUTTON_CROSS) && aieditor->cursor_check.on_path != 0) {
             set = 0;
@@ -16689,7 +16708,7 @@ eduimenu_s *creatureEditor_Process(FRAME_PAD *pad) {
                 aieditor->selected_creature->check = aieditor->cursor_check;
                 aieditor->selected_creature->check.angle = NuAngSub(aieditor->selected_creature->angle, aieditor->cursor_check.angle);
                 aieditor->selected_creature->set = (u8)set;
-                goto updated;
+                creatureEditor_Updated(aieditor->selected_creature);
             }
         }
     } else if (pad->digital_buttons_pressed & PAD_BUTTON_TRIANGLE) {
@@ -16718,26 +16737,38 @@ eduimenu_s *creatureEditor_Process(FRAME_PAD *pad) {
                ((pad->digital_buttons & PAD_BUTTON_SELECT) && (pad->digital_buttons_pressed & PAD_BUTTON_R1))) {
         if (aieditor->selected_creature != NULL) {
             aieditor->selected_creature = (EDAICREATURE_s *)NuLinkedListGetNext(&aieditor->creatures, &aieditor->selected_creature->link);
-            if (aieditor->selected_creature != NULL) {
-                goto selected;
-            }
         }
-        aieditor->selected_creature = (EDAICREATURE_s *)NuLinkedListGetHead(&aieditor->creatures);
-        goto pick;
+        if (aieditor->selected_creature == NULL) {
+            aieditor->selected_creature = (EDAICREATURE_s *)NuLinkedListGetHead(&aieditor->creatures);
+        }
+        if (aieditor->selected_creature != NULL) {
+            aieditor->current_path = aieditor->selected_creature->check.path;
+            if (aieditor->selected_creature != NULL) {
+                edcamSetPos(&aieditor->selected_creature->position);
+            }
+            aieditorsettings.character_type = aieditor->selected_creature->character_type;
+            aieditorsettings.character_type = aieditor->selected_creature->character_type;
+            aieditor_SetCurrentScript(aieditor->selected_creature->script_name, aieditor->selected_creature);
+        }
     } else if ((pad->digital_buttons & PAD_BUTTON_SELECT) && (pad->digital_buttons_pressed & PAD_BUTTON_R2)) {
         if (aieditor->selected_creature != NULL) {
             aieditor->selected_creature = (EDAICREATURE_s *)NuLinkedListGetPrev(&aieditor->creatures, &aieditor->selected_creature->link);
-            if (aieditor->selected_creature != NULL) {
-                goto selected;
-            }
         }
-        aieditor->selected_creature = (EDAICREATURE_s *)NuLinkedListGetTail(&aieditor->creatures);
-        goto pick;
+        if (aieditor->selected_creature == NULL) {
+            aieditor->selected_creature = (EDAICREATURE_s *)NuLinkedListGetTail(&aieditor->creatures);
+        }
+        if (aieditor->selected_creature != NULL) {
+            aieditor->current_path = aieditor->selected_creature->check.path;
+            if (aieditor->selected_creature != NULL) {
+                edcamSetPos(&aieditor->selected_creature->position);
+            }
+            aieditorsettings.character_type = aieditor->selected_creature->character_type;
+            aieditorsettings.character_type = aieditor->selected_creature->character_type;
+            aieditor_SetCurrentScript(aieditor->selected_creature->script_name, aieditor->selected_creature);
+        }
     } else if (pad->digital_buttons_pressed & PAD_BUTTON_SELECT) {
         aieditor->selected_creature = creatureEditor_GetNearest(0);
-    pick:
         if (aieditor->selected_creature != NULL) {
-        selected:
             aieditor->current_path = aieditor->selected_creature->check.path;
             if (aieditor->selected_creature != NULL) {
                 edcamSetPos(&aieditor->selected_creature->position);
@@ -16760,6 +16791,12 @@ eduimenu_s *creatureEditor_Process(FRAME_PAD *pad) {
                 }
             }
             angle = NuAngAdd(aieditorsettings.locator_rotation, aieditor->rotation_repeat);
+            aieditorsettings.locator_rotation = angle;
+            if (aieditor->selected_creature != NULL && aieditor->selected_creature == aieditor->nearest_creature) {
+                aieditor->selected_creature->angle = angle;
+                aieditor->selected_creature->check.angle = NuAngSub(aieditor->selected_creature->angle, aieditor->cursor_check.angle);
+                creatureEditor_Updated(aieditor->selected_creature);
+            }
         } else if (pad->digital_buttons & PAD_BUTTON_LEFT) {
             if (aieditor->selected_creature != NULL && aieditor->selected_creature == aieditor->nearest_creature) {
                 aieditorsettings.locator_rotation = aieditor->selected_creature->angle;
@@ -16773,6 +16810,12 @@ eduimenu_s *creatureEditor_Process(FRAME_PAD *pad) {
                 }
             }
             angle = NuAngSub(aieditorsettings.locator_rotation, aieditor->rotation_repeat);
+            aieditorsettings.locator_rotation = angle;
+            if (aieditor->selected_creature != NULL && aieditor->selected_creature == aieditor->nearest_creature) {
+                aieditor->selected_creature->angle = angle;
+                aieditor->selected_creature->check.angle = NuAngSub(aieditor->selected_creature->angle, aieditor->cursor_check.angle);
+                creatureEditor_Updated(aieditor->selected_creature);
+            }
         } else if (pad->digital_buttons & PAD_BUTTON_DOWN) {
             angle = NuAngSub(aieditorsettings.locator_rotation, aieditor->cursor_check.angle);
             quarter = angle / 0x4000;
@@ -16783,19 +16826,14 @@ eduimenu_s *creatureEditor_Process(FRAME_PAD *pad) {
                 --quarter;
             }
             angle = NuAngAdd(quarter << 14, aieditor->cursor_check.angle);
-        } else {
-            goto done;
-        }
-        aieditorsettings.locator_rotation = angle;
-        if (aieditor->selected_creature != NULL && aieditor->selected_creature == aieditor->nearest_creature) {
-            aieditor->selected_creature->angle = angle;
-        update_angle:
-            aieditor->selected_creature->check.angle = NuAngSub(aieditor->selected_creature->angle, aieditor->cursor_check.angle);
-        updated:
-            creatureEditor_Updated(aieditor->selected_creature);
+            aieditorsettings.locator_rotation = angle;
+            if (aieditor->selected_creature != NULL && aieditor->selected_creature == aieditor->nearest_creature) {
+                aieditor->selected_creature->angle = angle;
+                aieditor->selected_creature->check.angle = NuAngSub(aieditor->selected_creature->angle, aieditor->cursor_check.angle);
+                creatureEditor_Updated(aieditor->selected_creature);
+            }
         }
     }
-done:
     aieditor->nearest_locator = locatorEditor_GetNearest(1);
     aieditor->nearest_creature = creatureEditor_GetNearest(1);
     return NULL;
@@ -17502,6 +17540,7 @@ eduimenu_s *pathEditor_Process(FRAME_PAD *pad) {
             aieditor->flags |= 1;
         }
         named = 0;
+        forward = -1;
         if ((pad->digital_buttons & PAD_BUTTON_SELECT) && (pad->digital_buttons_pressed & PAD_BUTTON_R1)) {
             forward = 1;
         } else if ((pad->digital_buttons & PAD_BUTTON_SELECT) && (pad->digital_buttons_pressed & PAD_BUTTON_R2)) {
@@ -17512,68 +17551,67 @@ eduimenu_s *pathEditor_Process(FRAME_PAD *pad) {
         } else if ((pad->digital_buttons & PAD_BUTTON_SELECT) && (pad->digital_buttons_pressed & PAD_BUTTON_L2)) {
             forward = 0;
             named = 1;
-        } else if (aieditorsettings.display_options & AIEDITOR_SOLID_PATH_DISPLAY) {
-            goto done;
-        } else if (pad->digital_buttons_pressed & PAD_BUTTON_UP) {
-            forward = 1;
-        } else if (pad->digital_buttons_pressed & PAD_BUTTON_DOWN) {
-            forward = 0;
-        } else {
-            goto done;
+        } else if (!(aieditorsettings.display_options & AIEDITOR_SOLID_PATH_DISPLAY)) {
+            if (pad->digital_buttons_pressed & PAD_BUTTON_UP) {
+                forward = 1;
+            } else if (pad->digital_buttons_pressed & PAD_BUTTON_DOWN) {
+                forward = 0;
+            }
         }
-        if (forward) {
-            if (aieditor->current_path->current_node != NULL) {
-                aieditor->current_path->current_node =
-                    (EDAIPATHNODE_s *)NuLinkedListGetNext(&aieditor->current_path->nodes, &aieditor->current_path->current_node->link);
-            }
-            if (aieditor->current_path->current_node == NULL) {
-                aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetHead(&aieditor->current_path->nodes);
-            }
-            if (named && aieditor->current_path->current_node != NULL && NuStrLen(aieditor->current_path->current_node->name) == 0) {
-                start = aieditor->current_path->current_node;
-                do {
+        if (forward != -1) {
+            if (forward) {
+                if (aieditor->current_path->current_node != NULL) {
                     aieditor->current_path->current_node =
                         (EDAIPATHNODE_s *)NuLinkedListGetNext(&aieditor->current_path->nodes, &aieditor->current_path->current_node->link);
-                    if (aieditor->current_path->current_node == NULL) {
-                        aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetHead(&aieditor->current_path->nodes);
+                }
+                if (aieditor->current_path->current_node == NULL) {
+                    aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetHead(&aieditor->current_path->nodes);
+                }
+                if (named && aieditor->current_path->current_node != NULL && NuStrLen(aieditor->current_path->current_node->name) == 0) {
+                    start = aieditor->current_path->current_node;
+                    do {
+                        aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetNext(
+                            &aieditor->current_path->nodes, &aieditor->current_path->current_node->link);
                         if (aieditor->current_path->current_node == NULL) {
+                            aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetHead(&aieditor->current_path->nodes);
+                            if (aieditor->current_path->current_node == NULL) {
+                                break;
+                            }
+                        }
+                        if (aieditor->current_path->current_node == start) {
                             break;
                         }
-                    }
-                    if (aieditor->current_path->current_node == start) {
-                        break;
-                    }
-                } while (NuStrLen(aieditor->current_path->current_node->name) == 0);
-            }
-        } else {
-            if (aieditor->current_path->current_node != NULL) {
-                aieditor->current_path->current_node =
-                    (EDAIPATHNODE_s *)NuLinkedListGetPrev(&aieditor->current_path->nodes, &aieditor->current_path->current_node->link);
-            }
-            if (aieditor->current_path->current_node == NULL) {
-                aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetTail(&aieditor->current_path->nodes);
-            }
-            if (named && aieditor->current_path->current_node != NULL && NuStrLen(aieditor->current_path->current_node->name) == 0) {
-                start = aieditor->current_path->current_node;
-                do {
+                    } while (NuStrLen(aieditor->current_path->current_node->name) == 0);
+                }
+            } else {
+                if (aieditor->current_path->current_node != NULL) {
                     aieditor->current_path->current_node =
                         (EDAIPATHNODE_s *)NuLinkedListGetPrev(&aieditor->current_path->nodes, &aieditor->current_path->current_node->link);
-                    if (aieditor->current_path->current_node == NULL) {
-                        aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetTail(&aieditor->current_path->nodes);
+                }
+                if (aieditor->current_path->current_node == NULL) {
+                    aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetTail(&aieditor->current_path->nodes);
+                }
+                if (named && aieditor->current_path->current_node != NULL && NuStrLen(aieditor->current_path->current_node->name) == 0) {
+                    start = aieditor->current_path->current_node;
+                    do {
+                        aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetPrev(
+                            &aieditor->current_path->nodes, &aieditor->current_path->current_node->link);
                         if (aieditor->current_path->current_node == NULL) {
+                            aieditor->current_path->current_node = (EDAIPATHNODE_s *)NuLinkedListGetTail(&aieditor->current_path->nodes);
+                            if (aieditor->current_path->current_node == NULL) {
+                                break;
+                            }
+                        }
+                        if (aieditor->current_path->current_node == start) {
                             break;
                         }
-                    }
-                    if (aieditor->current_path->current_node == start) {
-                        break;
-                    }
-                } while (NuStrLen(aieditor->current_path->current_node->name) == 0);
+                    } while (NuStrLen(aieditor->current_path->current_node->name) == 0);
+                }
+            }
+            if (aieditor->current_path->current_node != NULL) {
+                edcamSetPos(&aieditor->current_path->current_node->position);
             }
         }
-        if (aieditor->current_path->current_node != NULL) {
-            edcamSetPos(&aieditor->current_path->current_node->position);
-        }
-    done:
         aieditor->current_path->nearest_node = pathEditor_GetNearestNode(aieditor->current_path, 1);
     }
     return NULL;

@@ -241,10 +241,6 @@ extern "C" {
     extern f32 SUPERCARRY_RELEASESPEED_XZ;
     void StoreLevelProgress(struct WORLDINFO_s *world);
     extern NUVEC GizmoBlowupUnitScale;
-// NOLINTNEXTLINE(readability-identifier-naming)
-#define TargetDeg_Mid LevInstAnimReset.fields.target_deg_mid
-// NOLINTNEXTLINE(readability-identifier-naming)
-#define TargetDeg_Far LevInstAnimReset.fields.target_deg_far
 #ifdef __cplusplus
 }
 #endif

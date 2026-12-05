@@ -698,6 +698,7 @@ extern "C" {
         }
 
         if (!netclient && routemask_efloor_on && routemask_efloor_off) {
+            i32 changed = 1;
             if (emperorfighta_netpacket->enabled || (floor_active && !EmperorFloorRouteOn)) {
                 emperorfighta_netpacket->enabled = 0;
                 EmperorFloorRouteOn = 1;
@@ -710,10 +711,7 @@ extern "C" {
                         world->ai_sys->path_sys->active_path->connections[i].traversal_flags[1] |= AIPATHCNX_TEMPORARY_BLOCK;
                     }
                 }
-            } else {
-                if (floor_active || !EmperorFloorRouteOn) {
-                    goto emperor_routes_done;
-                }
+            } else if (!floor_active && EmperorFloorRouteOn) {
                 EmperorFloorRouteOn = 0;
                 for (i = 0; i < world->ai_sys->path_sys->active_path->connection_count; ++i) {
                     if (world->ai_sys->path_sys->active_path->connections[i].route_mask & routemask_efloor_on) {
@@ -724,8 +722,10 @@ extern "C" {
                         world->ai_sys->path_sys->active_path->connections[i].traversal_flags[1] &= ~AIPATHCNX_TEMPORARY_BLOCK;
                     }
                 }
+            } else {
+                changed = 0;
             }
-            {
+            if (changed) {
                 GAMEOBJECT *boss;
                 for (i = 0; i < 2; ++i) {
                     GAMEOBJECT *player;
@@ -741,7 +741,6 @@ extern "C" {
                 }
             }
         }
-    emperor_routes_done:
         EmperorFightA_UpdateFloorObstacles();
         if (!LevFlag.bytes[4]) {
             for (i = 1; i < 5; ++i) {
@@ -1337,7 +1336,7 @@ extern "C" {
         SarlaccPitB_SpecialUpdate(world);
     }
 
-    i32 SarlaccPower = 0;
+    static i32 SarlaccPower = 0;
     i32 SarlaccRecharging = 0;
     i32 SarlaccTargetShield[2] = {0};
 

@@ -28,7 +28,6 @@ extern "C" {
     extern const char EpisodeVI_lift_main1[11];
     extern const char EpisodeVI_electric_on[12];
     extern f32 eFloor_timer;
-    extern i32 SarlaccPower;
     extern i32 SarlaccRecharging;
     extern i32 SarlaccTargetShield[2];
     extern const char EpisodeVI_magnet_drop[21];

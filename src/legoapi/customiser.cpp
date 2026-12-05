@@ -133,21 +133,23 @@ static i32 Customiser_ResourceAvailable(CUSTOMISER_CONFIG *customiser, i32 index
 /* Includes a separate NULL return. */
 i32 Customiser_NextPieceLeft(CUSTOMISER_CONFIG *customiser, i32 index, i32 count, i32 unused, i32 category) {
     i32 attempts;
+    i32 found;
     if (customiser != NULL) {
         attempts = 0;
-        while (attempts++ < count) {
+        found = 0;
+        while (!found && attempts < count) {
             --index;
             if (index < 0) {
                 index += count;
             }
-            if (Customiser_ResourceAvailable(customiser, index, category) == 0) {
-                continue;
-            }
-            if (((customiser->piece_sets[category][index].availability_flags &
+            if (Customiser_ResourceAvailable(customiser, index, category) != 0 &&
+                ((customiser->piece_sets[category][index].availability_flags &
                   (CUSTOM_PIECE_100_PERCENT_SIDE_1 | CUSTOM_PIECE_100_PERCENT_SIDE_2)) == 0 ||
                  Game_100PercentComplete() != 0) &&
                 customiser->piece_available(&customiser->piece_sets[category][index]) != 0) {
-                break;
+                found = 1;
+            } else {
+                ++attempts;
             }
         }
     }
@@ -156,35 +158,24 @@ i32 Customiser_NextPieceLeft(CUSTOMISER_CONFIG *customiser, i32 index, i32 count
 
 i32 Customiser_NextPieceRight(CUSTOMISER_CONFIG *customiser, i32 index, i32 count, i32 unused, i32 category) {
     i32 attempts;
-    if (customiser == NULL) {
-        return index;
-    }
-    for (attempts = 0; attempts < count; ++attempts) {
-        ++index;
-        if (index >= count) {
-            index -= count;
-        }
-        if (category != 2) {
-            WORLDINFO *world = WorldInfo_CurrentlyActive();
-            if (world != NULL && HUB_ADATA != NULL && world->area == HUB_ADATA) {
-                CUSTOM_ACCESSORY_RESOURCE *resources = world->customiser_resources[category];
-                if (resources == NULL) {
-                    continue;
-                }
-                if (customiser->categories[category]->uses_special != 0) {
-                    if (NuSpecialExistsFn(&resources[index].special) == 0) {
-                        continue;
-                    }
-                } else if (resources[index].texture_id == 0) {
-                    continue;
-                }
+    i32 found;
+    if (customiser != NULL) {
+        attempts = 0;
+        found = 0;
+        while (!found && attempts < count) {
+            ++index;
+            if (index >= count) {
+                index -= count;
             }
-        }
-        if (((customiser->piece_sets[category][index].availability_flags &
-              (CUSTOM_PIECE_100_PERCENT_SIDE_1 | CUSTOM_PIECE_100_PERCENT_SIDE_2)) == 0 ||
-             Game_100PercentComplete() != 0) &&
-            customiser->piece_available(&customiser->piece_sets[category][index]) != 0) {
-            break;
+            if (Customiser_ResourceAvailable(customiser, index, category) != 0 &&
+                ((customiser->piece_sets[category][index].availability_flags &
+                  (CUSTOM_PIECE_100_PERCENT_SIDE_1 | CUSTOM_PIECE_100_PERCENT_SIDE_2)) == 0 ||
+                 Game_100PercentComplete() != 0) &&
+                customiser->piece_available(&customiser->piece_sets[category][index]) != 0) {
+                found = 1;
+            } else {
+                ++attempts;
+            }
         }
     }
     return index;

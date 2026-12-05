@@ -2112,7 +2112,7 @@ void AI_Activate(void *input, i32 active) {
     LEVEL_SCRIPT_PROCESS *process;
     if (gizmo != NULL && gizmo->object != NULL) {
         process = (LEVEL_SCRIPT_PROCESS *)gizmo->object;
-        process->processor.flags ^= (((active == 0) << 1) ^ process->processor.flags) & 2;
+        process->processor.inactive = active == 0;
     }
 }
 

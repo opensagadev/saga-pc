@@ -35,7 +35,6 @@ extern "C" {
     nuhspecial_s *hothtroopers = 0;
     i16 gunship_bolts[2] = {0};
     static i32 trooperteamcount = 0;
-    u8 gunship_flags[10] = {0};
     i8 trooper_side[10] = {0};
     static f32 teamswitchtimer = 0.0f;
     // Both PC indices are masked to two bits.
@@ -345,25 +344,25 @@ extern "C" {
             trooperteamcount = team_count;
 
             if (world->mini_trooper_teams == NULL) {
-                u32 teams = ((world->giz_buffer.addr + 4 - 1) & ~(4 - 1));
+                u32 teams = (world->giz_buffer.addr + 4 - 1) & ~(4 - 1);
                 world->mini_trooper_teams = reinterpret_cast<minitrooperteam_s *>(teams);
-                world->giz_buffer.addr = (((teams + team_count * sizeof(minitrooperteam_s)) + 4 - 1) & ~(4 - 1));
+                world->giz_buffer.addr = ((teams + team_count * sizeof(minitrooperteam_s)) + 4 - 1) & ~(4 - 1);
             }
 
             if (world->mini_trooper_packets == NULL) {
-                world->giz_buffer.addr = ((world->giz_buffer.addr + 4 - 1) & ~(4 - 1));
+                world->giz_buffer.addr = (world->giz_buffer.addr + 4 - 1) & ~(4 - 1);
                 for (i32 i = 0; i < team_count; ++i) {
                     world->mini_trooper_packets = world->giz_buffer.void_ptr;
                     world->mini_trooper_teams[i].troopers = static_cast<minisnowtrooper_s *>(world->giz_buffer.void_ptr);
                     world->giz_buffer.addr += trooper_count * sizeof(minisnowtrooper_s);
                 }
-                world->giz_buffer.addr = ((world->giz_buffer.addr + 4 - 1) & ~(4 - 1));
+                world->giz_buffer.addr = (world->giz_buffer.addr + 4 - 1) & ~(4 - 1);
             }
 
             if (world->mini_trooper_storage == NULL) {
-                u32 storage = ((world->giz_buffer.addr + 0x40 - 1) & ~(0x40 - 1));
+                u32 storage = (world->giz_buffer.addr + 0x40 - 1) & ~(0x40 - 1);
                 world->mini_trooper_storage = reinterpret_cast<NUMTX *>(storage);
-                world->giz_buffer.addr = (((storage + team_count * trooper_count * 0xc0) + 0x40 - 1) & ~(0x40 - 1));
+                world->giz_buffer.addr = ((storage + team_count * trooper_count * 0xc0) + 0x40 - 1) & ~(0x40 - 1);
             }
 
             for (i32 i = 0; i < team_count; ++i) {
@@ -588,7 +587,7 @@ extern "C" {
             u16 shot_angle;
             switch (team->formation_mode) {
                 case 0: {
-                    const i32 selected = (qrand() / (0xffff / team->trooper_count + 1));
+                    const i32 selected = qrand() / (0xffff / team->trooper_count + 1);
                     for (i32 i = 0; i < team->trooper_count; ++i, ++trooper) {
                         if (i == selected && shoot_due != 0) {
                             shot = TrooperShoot(world, team, trooper, &shot_angle, team_index);
@@ -615,7 +614,7 @@ extern "C" {
                     break;
                 }
                 case 2: {
-                    const i32 selected = (qrand() / (0xffff / team->trooper_count + 1));
+                    const i32 selected = qrand() / (0xffff / team->trooper_count + 1);
                     for (i32 i = 0; i < team->trooper_count; ++i, ++trooper) {
                         if (i == selected && shoot_due != 0) {
                             shot = TrooperShoot(world, team, trooper, &shot_angle, team_index);
@@ -657,7 +656,7 @@ extern "C" {
                     break;
                 }
                 case 1: {
-                    const i32 selected = (qrand() / (0xffff / team->trooper_count + 1));
+                    const i32 selected = qrand() / (0xffff / team->trooper_count + 1);
                     if (team->mode_changed) {
                         team->mode_changed = 0;
                         if (team->path != NULL) {
@@ -730,7 +729,7 @@ extern "C" {
                     break;
                 }
                 default: {
-                    const i32 selected = (qrand() / (0xffff / team->trooper_count + 1));
+                    const i32 selected = qrand() / (0xffff / team->trooper_count + 1);
                     for (i32 i = 0; i < team->trooper_count; ++i, ++trooper) {
                         if (i == selected && shoot_due != 0) {
                             shot = TrooperShoot(world, team, trooper, &shot_angle, team_index);
@@ -782,7 +781,7 @@ extern "C" {
             if (team->debris_timer > 0.0f && droid_hack == 0) {
                 team->debris_timer -= FRAMETIME;
                 if (team->debris_timer <= 0.0f) {
-                    const i32 debris_trooper = (qrand() / (0xffff / team->trooper_count + 1));
+                    const i32 debris_trooper = qrand() / (0xffff / team->trooper_count + 1);
                     MiniTrooperDebris(world, team, debris_trooper);
                 }
             }

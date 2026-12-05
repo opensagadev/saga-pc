@@ -8,24 +8,10 @@
 
 struct WORLDINFO_s;
 
-typedef union LEVEL_INST_ANIM_RESET { // size 0x30
-    u32 reset_words[12];
-    NUINSTANIM *animations[12];
-
-    struct {                    // size 0x30
-        u8 unknown_00[0x20];    // 0x00
-        f32 miscellaneous_time; // 0x20
-        u16 target_deg_mid;     // 0x24
-        u16 unknown_26;         // 0x26
-        u16 target_deg_far;     // 0x28
-        u8 unknown_2a[6];       // 0x2a
-    } fields;
-} LEVEL_INST_ANIM_RESET;
-
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern LEVEL_INST_ANIM_RESET LevInstAnimReset;
+    extern NUINSTANIM *LevInstAnim[8];
     extern struct gameobject_s *Grievous_obj;
     extern struct gizaimessage_s *KashyyykA_msg_TotalWookies;
     extern struct gizaimessage_s *KashyyykA_msg_WookiesToRescue;
@@ -60,7 +46,6 @@ extern "C" {
     void VaderC_Init(struct WORLDINFO_s *);
     void VaderC_Reset(struct WORLDINFO_s *);
     void VaderC_Update(struct WORLDINFO_s *);
-    extern void *CurTerr;
     i32 Action_BoulderSection(struct AISYS *, struct AISCRIPTPROCESS *, struct AIPACKET *, char **, i32, i32, f32);
     void VaderA_GoneThroughDoor(struct WORLDINFO_s *world, struct DOOR_s *door);
     void GrievousA_Init(struct WORLDINFO_s *);

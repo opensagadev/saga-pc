@@ -108,7 +108,7 @@ extern "C" {
     void (*CutScene_OverrideConfigFileNameFn)(char *, i32, i32) = 0;
     CUT_LOAD_LIST_ENTRY *CutList = 0;
     i32 CUTCOUNT = 0;
-    static i32 stream_cut_issued = 0;
+    static volatile i32 stream_cut_issued = 0;
     CUT_PLAYER_ACTIVE *CutScenePlayer = NULL;
     i32 (*CutScenePlayer_AcceptFn)(struct cut_player_clip_config_s *) = NULL;
 }
@@ -534,7 +534,7 @@ extern "C" {
                 subtitle->start_frame = CutscenesFabs(NuFParGetFloat(fp));
             } else if (NuStrICmp(fp->word_buffer_ptr, "end_time") == 0) {
                 {
-                    f32 fabs_value = (NuFParGetFloat(fp));
+                    f32 fabs_value = NuFParGetFloat(fp);
                     *(i32 *)&subtitle->end_frame = *(i32 *)&fabs_value & 0x7fffffff;
                 }
             } else if (NuStrICmp(fp->word_buffer_ptr, "pos") == 0) {
@@ -555,12 +555,12 @@ extern "C" {
                 subtitle->y_scale = NuFParGetFloat(fp);
             } else if (NuStrICmp(fp->word_buffer_ptr, "fit_width") == 0) {
                 {
-                    f32 fabs_value = (NuFParGetFloat(fp));
+                    f32 fabs_value = NuFParGetFloat(fp);
                     *(i32 *)&subtitle->max_width = *(i32 *)&fabs_value & 0x7fffffff;
                 }
             } else if (NuStrICmp(fp->word_buffer_ptr, "fade_time") == 0) {
                 {
-                    f32 fabs_value = (NuFParGetFloat(fp));
+                    f32 fabs_value = NuFParGetFloat(fp);
                     *(i32 *)&subtitle->fade_time = *(i32 *)&fabs_value & 0x7fffffff;
                 }
             }
@@ -765,7 +765,7 @@ extern "C" {
         return NULL;
     }
 
-    static void CutSceneFindCharacterPrivate(CUT_SCENE_LOAD *scene, CUT_LOAD_CHARACTER *character, CUTSYS *system) {
+    static void CutSceneFindCharacterPrivate(CUT_SCENE_LOAD *scene, CUTSYS *system, CUT_LOAD_CHARACTER *character) {
         i32 id;
         CUT_LOAD_LOCATOR_SYSTEM *locators = scene->locator_system;
         character->flags |= CUT_CHARACTER_MODEL_ONLY;
@@ -786,7 +786,7 @@ extern "C" {
     static void CutScene_FindCharacters(CUT_SCENE_LOAD *scene) {
         CUT_LOAD_CHARACTER_SYSTEM *system = scene->character_system;
         for (i32 i = 0; i < system->count; ++i) {
-            CutSceneFindCharacterPrivate(scene, &system->characters[i], CS_cutsys);
+            CutSceneFindCharacterPrivate(scene, CS_cutsys, &system->characters[i]);
         }
     }
 
@@ -878,11 +878,11 @@ extern "C" CUTSYS *CutScenes_Load(char *config, NUGSCN *gscn1, NUGSCN *gscn2, i3
     }
 
     initial = buf->void_ptr;
-    sys = (CUTSYS *)((reinterpret_cast<u32>(initial) + 3) & ~3U);
+    sys = (CUTSYS *)((buf->addr + 3) & ~3U);
     buf->addr = (reinterpret_cast<u32>(sys) + 15) & ~3U;
     sys->character_bits = buf->u32_ptr;
-    CS_worldinfo = world;
     CS_area = param2;
+    CS_worldinfo = world;
     CS_cutsys = sys;
     buf->addr = (buf->addr + ((CHARCOUNT + 31) / 32) * 4 + 3) & ~3U;
 
@@ -1035,14 +1035,11 @@ extern "C" {
     }
 
     static void CutSceneUpdateTextureAnimationsPrivate(CUTINFO *cut) {
-        u32 bits = texanimbits;
         for (i32 i = 0; i < 4; ++i) {
             i32 index = cut->texture_animations[i].index;
             if (index != -1) {
-                u32 bit = 1U << index;
-                if ((bits & bit) == 0 && cut->instance->current_frame >= cut->texture_animations[i].frame) {
-                    bits |= bit;
-                    texanimbits = bits;
+                if ((texanimbits & (1U << index)) == 0 && cut->instance->current_frame >= cut->texture_animations[i].frame) {
+                    texanimbits |= (1U << index);
                 }
             }
         }
@@ -1288,7 +1285,7 @@ extern "C" {
     }
 
     static void bgLoadStreamCutScene(BGPROCINFO *) {
-        if (cutscene_load_instance != NULL) {
+        if (CutSceneLoadingInstance != NULL) {
             /* Debug trace of the frame counter; the print is compiled empty. */
             CutSceneConfigMissing(reinterpret_cast<char *>(nuvideo_global_vbcnt));
             instNuGCutSceneServiceLoad();
@@ -1297,7 +1294,7 @@ extern "C" {
 }
 
 extern "C" void CutScenes_BGLoadManager() {
-    if (cutscene_load_instance != NULL && stream_cut_issued == 0) {
+    if (CutSceneLoadingInstance != NULL && stream_cut_issued == 0) {
         stream_cut_issued = 1;
         bgPostRequest(bgLoadStreamCutScene, bgAckStreamCutScene, NULL, 0);
     }
@@ -1735,32 +1732,30 @@ extern "C" {
 }
 
 extern "C" void CutScene_DrawSubtitles(void) {
-    CUTINFO *cut = CutStopInfo;
-    if (cut == NULL) {
+    if (CutStopInfo == NULL) {
         return;
     }
-    CUT_LOAD_SUBTITLE *subtitle = cut->subtitle_data;
+    CUT_LOAD_SUBTITLE *subtitle = CutStopInfo->subtitle_data;
     if (subtitle == NULL) {
         return;
     }
-    for (i32 i = 0; i < cut->subtitle_count; ++i, ++subtitle) {
-        if (cut->current_frame >= subtitle->start_frame && cut->current_frame <= subtitle->end_frame) {
+    for (i32 i = 0; i < CutStopInfo->subtitle_count; ++i, ++subtitle) {
+        if (CutStopInfo->current_frame >= subtitle->start_frame && CutStopInfo->current_frame <= subtitle->end_frame) {
             f32 alpha = 1.0f;
             if (subtitle->fade_time > 0.0f) {
                 f32 fade = subtitle->start_frame + subtitle->fade_time;
-                if (cut->current_frame < fade) {
-                    alpha = (cut->current_frame - subtitle->start_frame) / (fade - subtitle->start_frame);
+                if (CutStopInfo->current_frame < fade) {
+                    alpha = (CutStopInfo->current_frame - subtitle->start_frame) / (fade - subtitle->start_frame);
                 } else {
                     fade = subtitle->end_frame - subtitle->fade_time;
-                    if (cut->current_frame > fade) {
-                        alpha = 1.0f - (cut->current_frame - fade) / (subtitle->end_frame - fade);
+                    if (CutStopInfo->current_frame > fade) {
+                        alpha = 1.0f - (CutStopInfo->current_frame - fade) / (subtitle->end_frame - fade);
                     }
                 }
             }
             SmartTextEx(TTab[subtitle->text_id], subtitle->x, subtitle->y, 1.0f, subtitle->x_scale, subtitle->y_scale, 1.0f,
                         subtitle->alignment, subtitle->red, subtitle->green, subtitle->blue, subtitle->max_width, 1, NULL, 0,
                         (i32)((f32)subtitle->alpha * alpha));
-            cut = CutStopInfo;
         }
     }
 }
@@ -2150,9 +2145,8 @@ extern "C" {
         if (world->cutscene_sys == NULL) {
             return;
         }
-        // MATCH-EXCEPTION: the search runs on stop_index itself and jumps past the not-found reset; the original
-        // keeps the loop counter as the stop index and skips the DebrisSetRenderGroup(1) test on the found path.
         i32 stop_index;
+        i32 found = 0;
         for (stop_index = 0; stop_index < world->cutscene_sys->count; ++stop_index) {
             CUTINFO *cut = world->cutscene_sys->records[stop_index];
             INSTNUGCUTSCENE *instance = cut->instance;
@@ -2160,16 +2154,18 @@ extern "C" {
                 if ((cut->flags & 1) != 0) {
                     SetStopCutFlags(cut);
                     CutFrame = static_cast<i32>(static_cast<u32>(CutFrame) + 1U);
-                    goto stopped;
+                    found = 1;
+                    break;
                 }
                 if ((cut->flags & CUTINFO_CAM_ONLY) != 0) {
                     CUTCAMONLY = 1;
                 }
             }
         }
-        stop_index = -1;
-        DebrisSetRenderGroup(1);
-    stopped:
+        if (!found) {
+            stop_index = -1;
+            DebrisSetRenderGroup(1);
+        }
         ACTIVECUTCOUNT = 0;
         for (i32 i = 0; i < world->cutscene_sys->count; ++i) {
             CUTINFO *cut = world->cutscene_sys->records[i];

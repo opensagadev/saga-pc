@@ -131,6 +131,8 @@ during the cleanup; each flip is logged here and they get one tuning pass once t
 | STATUSPACKET_LSW_s.flags as a union with its top byte (legoapi_types.h) | SubItemMenu | legogame/shop.cpp | 98.31 % | 97.72 % |
 | STATUSPACKET_LSW_s.flags as a union with its top byte (legoapi_types.h) | do_maya_mouse_camera | gameapi/edtoolsall.cpp | 98.15 % | 98.11 % |
 | STATUSPACKET_LSW_s.flags as a union with its top byte (legoapi_types.h) | NuRndrParticleGroup | nu2api/nu3d_pc_includes.cpp | 94.56 % | 95.37 % |
+| LevInstAnim plain globals: ClearLevData byte count written `12 * sizeof(NUINSTANIM *)` instead of `0x30` | FixUpLevels | legogame/levels.cpp | exact | 99.99 % |
+| LevInstAnim plain globals (union removed) | BoulderSpawn | legogame/episodeIII.cpp | exact | different; exact again with the plain `LevInstAnim[index]` form |
 | scene resource/visibility fields and file API capacity declaration (episodeIV.cpp unchanged; prior scene/visibility and file API declarations restore exact code) | BlockadeRunnerDEjectCreature | legogame/episodeIV.cpp | exact | 95.18 % |
 | unused capacity argument in NuFileExtConvert's declaration (levels.cpp unchanged; restoring only the prior declaration restores exact code) | FixUpLevels | legogame/levels.cpp | exact | 99.992 % (newly fragile) |
 | visibility result in the owning scene header (function source unchanged) | DisplaySceneRndrSpecials | nu2api/nu3d_includes.cpp | 95.11 % | 88.28 % |

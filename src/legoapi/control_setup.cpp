@@ -814,22 +814,23 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
                                         if (player >= player_count) {
                                             player = -1;
                                         } else {
+                                            i32 found = 1;
                                             if (!PcInput_PortIsKeyboard(ports[player])) {
                                                 ++player;
                                                 if (player >= player_count) {
                                                     player = -1;
-                                                    goto set_captured_port;
-                                                }
-                                                if (!PcInput_PortIsKeyboard(ports[player])) {
-                                                    goto set_captured_port;
+                                                    found = 0;
+                                                } else if (!PcInput_PortIsKeyboard(ports[player])) {
+                                                    found = 0;
                                                 }
                                             }
-                                            if (!PcInputIsMouseDevice(ports[player])) {
-                                                --ports[player];
+                                            if (found) {
+                                                if (!PcInputIsMouseDevice(ports[player])) {
+                                                    --ports[player];
+                                                }
+                                                PcInput_SafeGetMapping(ports[player], player, player);
                                             }
-                                            PcInput_SafeGetMapping(ports[player], player, player);
                                         }
-                                    set_captured_port:
                                         PcInputSetCapturedPort(player);
                                         RefreshItems();
                                         break;
@@ -1233,7 +1234,7 @@ void PC_CONTROL_SCREEN::DrawDeadzone(f32 x, f32 y, f32 z, f32 width, f32 height,
 }
 
 void PC_CONTROL_SCREEN::DrawBarMeter(f32 x, f32 y, f32 z, f32 width, f32 height, f32 brightness, f32 bars, f32 level) {
-    f32 base = (height * NuQFntHalfScale);
+    f32 base = height * NuQFntHalfScale;
     u32 colour = ScaleAlpha(opacity * brightness, 0x40c88080);
     y = (f32)(-y - 0.05999999865889549);
     NuPrim2DBegin(13, 5, material);
@@ -1260,8 +1261,8 @@ void PC_CONTROL_SCREEN::DrawBarMeter(f32 x, f32 y, f32 z, f32 width, f32 height,
         PcControlPrimColour(colour);
         NuPrim2DAddXYZ(left, y + base, z);
         PcControlPrimColour(colour);
-        f32 right = (left + step * 0.800000011920929);
-        f32 top = (base + rise * 0.800000011920929);
+        f32 right = left + step * 0.800000011920929;
+        f32 top = base + rise * 0.800000011920929;
         NuPrim2DAddXYZ(right, y - top, z);
         PcControlPrimColour(colour);
         NuPrim2DAddXYZ(right, y + top, z);

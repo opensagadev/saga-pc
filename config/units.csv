@@ -213,7 +213,7 @@ start,end,unit,inner_files,area,evidence,confidence,marker,functions,bytes,imple
 0x6310c0,0x6312c8,src/nu2api/nufmv/pc/Bink/dsplay_bink.cpp,,nu2api,marker+review,high,ret 28,12,426,391,391,0,0,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:391
 0x6312d0,0x633386,src/gameapi/?0x6312d0,,gameapi,file+marker+android,none,,45,8069,8041,6217,327,38,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:5214 nu2api/pc_fmv_player.cpp:2827
 0x633390,0x633def,src/gameapi/supportall.cpp,,gameapi,marker+review,medium,ret ret 28,34,2385,2332,2082,16,0,gameapi/supportall.cpp:2146 legoapi/memorymanager.cpp:169 editor/edlevelall.cpp:16 nu2api/nufmv/pc/Bink/dsplay_bink.cpp:1
-0x633df0,0x64233d,src/gameapi/rtl.c,,gameapi,batman+file+marker+review,high,ret ret fabs 11,330,55879,55623,44861,645,28,gameapi/rtl.c:43139 legoapi/rtlhelper.cpp:11816 editor/edlevelall.cpp:667 legoapi/rtl_empty.c:1
+0x633df0,0x64233d,src/gameapi/rtl.c,,gameapi,batman+file+marker+review,high,ret ret fabs 11,330,55879,55623,45279,633,0,gameapi/rtl.cpp:54955 editor/edlevelall.cpp:667 legoapi/rtl_empty.c:1
 0x642340,0x64fd8c,src/gameapi/objectsall.cpp,partterr.cpp edpart.cpp part.cpp ?,gameapi,marker+review,high,ret fabs 54,223,54161,54013,39199,757,0,gameapi/objectsall.cpp:54013
 0x64fd90,0x693b57,src/gameapi/gameliball.cpp,? audio.c ? debris.c ? edanim.c edbits.c edgra.c ? terrain.c ? edptl.c,gameapi,file+marker+review,high,ret ret ret fabs 54,894,271267,271113,153815,14517,58,gameapi/gameliball.cpp:270736 legoapi/debris_callbacks.c:320 nu2api/terrain_diagnostic.c:55 legoapi/parts.c:2
 0x693b60,0x696a82,src/nu2api/nusound3_include.cpp,numusic_gen.cpp,nu2api,code+marker+review,medium,ret ret 28,104,11253,11225,9281,11,0,nu2api/nusound_music.cpp:11225

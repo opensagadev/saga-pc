@@ -360,6 +360,7 @@ i32 StarWars_PrepareObstacle(AIPACKET *packet, APIOBJECT *object, i32 checks_unu
     AIPATHCNX *destination;
     AIPATHCNX *current;
     f32 edge;
+    i32 reset;
 
     if (packet->path_info.distance > 0.5f) {
         far_index = 0;
@@ -388,33 +389,37 @@ i32 StarWars_PrepareObstacle(AIPACKET *packet, APIOBJECT *object, i32 checks_unu
     if (distance < ai_moveradius * ai_moveradius) {
         destination = packet->fallback_path_info.connection;
         current = packet->path_info.connection;
+        reset = 0;
         if (destination == current) {
             edge = far_node->radius / current->horizontal_distance;
             if (far_index != 0) {
                 if (packet->fallback_path_info.distance < 1.0f - edge) {
-                    goto reset_connection;
+                    reset = 1;
                 }
             } else if (packet->fallback_path_info.distance > edge) {
-                goto reset_connection;
+                reset = 1;
             }
         }
-        if (packet->path_info.direction == far_index) {
-            return 0;
-        }
-        switch (packet->path_connection_state) {
-            case 0:
-                if (current->open == 0) {
-                    packet->path_connection_state = 1;
-                }
-                break;
-            case 1:
-                if (current->open != 0) {
-                    SetSpecialMove(object->owner, far_node, NULL, 0);
-                }
-                break;
+        if (reset) {
+            packet->path_connection_state = 0;
+        } else {
+            if (packet->path_info.direction == far_index) {
+                return 0;
+            }
+            switch (packet->path_connection_state) {
+                case 0:
+                    if (current->open == 0) {
+                        packet->path_connection_state = 1;
+                    }
+                    break;
+                case 1:
+                    if (current->open != 0) {
+                        SetSpecialMove(object->owner, far_node, NULL, 0);
+                    }
+                    break;
+            }
         }
     } else {
-    reset_connection:
         packet->path_connection_state = 0;
     }
     ((GAMEOBJECT *)object)->ai_collision_priority |= 0x2000;
@@ -423,23 +428,23 @@ i32 StarWars_PrepareObstacle(AIPACKET *packet, APIOBJECT *object, i32 checks_unu
 
 i32 StarWars_PreparingForSpecialMove(AIPACKET *packet, APIOBJECT *apiobject, i32 checks) {
     GAMEOBJECT *owner = apiobject->owner;
-    u32 flags;
     u32 capabilities;
     STARWARS_PREPARE *entry;
 
     if (owner->player.character_context == CHARACTER_CONTEXT_LEDGE) {
         owner->player.pad->buttons_pressed |= GAMEPAD_JUMP;
     }
-    flags = packet->path_info.connection->traversal_flags[packet->path_info.direction];
-    if (flags != 0 && (flags & AIPATHCNX_PERMANENT_BLOCK) == 0) {
-        capabilities = flags & packet->capabilities;
-        if ((flags & 0x8000) != 0 && (owner->character_data->game_character->flags_090 & CHARACTER_RUNTIME_CAN_TAKE_OVER) == 0 &&
-            owner->takeover_target == NULL && owner->player.character_context != CHARACTER_CONTEXT_GET_IN &&
-            (capabilities & 0xffff7fff) == 0) {
+    if (packet->path_info.connection->traversal_flags[packet->path_info.direction] != 0 &&
+        (packet->path_info.connection->traversal_flags[packet->path_info.direction] & AIPATHCNX_PERMANENT_BLOCK) == 0) {
+        capabilities = packet->path_info.connection->traversal_flags[packet->path_info.direction] & packet->capabilities;
+        if ((packet->path_info.connection->traversal_flags[packet->path_info.direction] & 0x8000) != 0 &&
+            (owner->character_data->game_character->flags_090 & CHARACTER_RUNTIME_CAN_TAKE_OVER) == 0 && owner->takeover_target == NULL &&
+            owner->player.character_context != CHARACTER_CONTEXT_GET_IN && (capabilities & 0xffff7fff) == 0) {
             AIScriptSetBaseScriptStateByName(&apiobject->ai->script_processor, "TakeOverJump");
             return 1;
         }
-        if (capabilities != 0 && (flags & (AIPATHCNX_TOO_LONG | AIPATHCNX_HIDDEN | AIPATHCNX_TEMPORARY_BLOCK)) == 0) {
+        if (capabilities != 0 && (packet->path_info.connection->traversal_flags[packet->path_info.direction] &
+                                  (AIPATHCNX_TOO_LONG | AIPATHCNX_HIDDEN | AIPATHCNX_TEMPORARY_BLOCK)) == 0) {
             for (entry = starwars_prepareforspecialmove; entry->prepare != NULL; ++entry) {
                 if ((entry->capabilities & capabilities) != 0) {
                     if (entry->prepare(packet, apiobject, checks) != 0) {

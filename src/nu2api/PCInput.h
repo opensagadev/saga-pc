@@ -157,7 +157,6 @@ extern "C" {
     extern PC_NATIVE_DEBUG_STATE PCNativeWarningDebugState;
     extern NUFILE_DEVICE devices[16];
     extern NuKeyboardOwner nu_keyboard_owner;
-    extern i32 nu_keyboard_device_flags;
     extern i32 nu_keyboard_key_index;
     extern i32 nu_keyboard_repeat_countdown;
     i32 PcKeyboardKeyAutoRepeat(i32 key);

@@ -47,7 +47,6 @@
 extern "C" {
     static eduimenu_s *EduiDeepestChild(eduimenu_s *menu);
     extern f32 EduiScaleX;
-    extern f32 EduiScaleY;
     void edmainRender(void);
     void eduiRenderInteracts(void);
     i32 eduicbProcessGradPickItem(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, FRAME_PAD *pad);
@@ -121,7 +120,6 @@ typedef struct EDUI_FILE_SELECT {                                     // size 0x
 
 extern "C" NUMTL *uimtls[5];
 extern "C" f32 EduiScaleX;
-extern "C" f32 EduiScaleY;
 extern "C" i32 EduiSelectionMaterial;
 static void EduiDrawGradientSpan(i32 x, i32 y, i32 width, i32 height, u32 first_colour, u32 second_colour, f32 start, f32 end);
 static void eduiHSVToRGB(f32 hue, f32 saturation, f32 value, f32 &red, f32 &green, f32 &blue);
@@ -407,13 +405,13 @@ extern "C" {
     f32 EduiScaleX = 16.0f;
 
     i32 EduiScaledX(f32 x) {
-        return (EduiScaleX * x);
+        return EduiScaleX * x;
     }
 
-    f32 EduiScaleY = 8.0f;
+    static f32 EduiScaleY = 8.0f;
 
     i32 EduiScaledY(f32 y) {
-        return (EduiScaleY * y);
+        return EduiScaleY * y;
     }
 
     static void EduiColourRgbToHsv(f32 red, f32 green, f32 blue, f32 *hue, f32 *saturation, f32 *value) {
@@ -541,8 +539,11 @@ static void EduiPrintAlignedText(VUFNT *font, i32 x, i32 y, i32 alignment, char 
 }
 
 /* Prints at a 640x448 position, scaled to the 2D renderer's sub-pixels. */
-extern "C" void EduiFntPrintScaled(VUFNT *font, f32 x, f32 y, i32 alignment, char *text) {
-    EduiPrintAlignedText(font, (i32)(x * EduiScaleX), (i32)(y * EduiScaleY), alignment, text);
+static void EduiFntPrintScaled(VUFNT *font, f32 x, f32 y, i32 alignment, char *format, ...) {
+    va_list args;
+    va_start(args, format);
+    EduiPrintAlignedText(font, (i32)(x * EduiScaleX), (i32)(y * EduiScaleY), alignment, format, args);
+    va_end(args);
 }
 
 static void EduiPrintClippedText(VUFNT *font, i32 x, i32 y, i32 alignment, i32 clip_x, i32 clip_width, char *format, ...) {
@@ -1264,15 +1265,13 @@ extern "C" {
 
     void eduiItemTextPickSetFmt(edui_textpicker_s *item, char *format) {
         if (item->format) {
-            if (NuStrLen(item->format) >= NuStrLen(format)) {
-                goto copy;
+            if (NuStrLen(item->format) < NuStrLen(format)) {
+                NuFree(item->format, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0x630);
+                item->format = (char *)NuAlloc(NuStrLen(format) + 1, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0x631);
             }
-            NuFree(item->format, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0x630);
-            item->format = (char *)NuAlloc(NuStrLen(format) + 1, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0x631);
         } else {
             item->format = (char *)NuAlloc(NuStrLen(format) + 1, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0x635);
         }
-    copy:
         NuStrCpy(item->format, format);
     }
 
@@ -1355,7 +1354,7 @@ extern "C" {
     }
 
     static void EduiTextPickCursorRight(edui_textpicker_s *picker) {
-        picker->cursor = ((NuStrLen(picker->value)) < (picker->cursor + 1) ? (NuStrLen(picker->value)) : (picker->cursor + 1));
+        picker->cursor = (NuStrLen(picker->value)) < (picker->cursor + 1) ? (NuStrLen(picker->value)) : (picker->cursor + 1);
     }
 
     static void EduiTextPickDelete(edui_textpicker_s *picker) {
@@ -1496,15 +1495,13 @@ extern "C" {
 
     void eduiItemFilePickSetFmt(edui_file_pick_s *item, char *format) {
         if (item->format) {
-            if (NuStrLen(item->format) >= NuStrLen(format)) {
-                goto copy;
+            if (NuStrLen(item->format) < NuStrLen(format)) {
+                NuFree(item->format, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0x881);
+                item->format = (char *)NuAlloc(NuStrLen(format) + 1, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0x882);
             }
-            NuFree(item->format, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0x881);
-            item->format = (char *)NuAlloc(NuStrLen(format) + 1, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0x882);
         } else {
             item->format = (char *)NuAlloc(NuStrLen(format) + 1, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0x886);
         }
-    copy:
         NuStrCpy(item->format, format);
     }
 }
@@ -1978,13 +1975,13 @@ extern "C" {
         pick->uv_x[pick->selected_corner] += stick_x / (pick->zoom * 8192.0);
         pick->uv_y[pick->selected_corner] += stick_y / (pick->zoom * 8192.0);
         pick->uv_x[pick->selected_corner] =
-            (1.0f < ((0.0f > (pick->uv_x[pick->selected_corner]) ? 0.0f : (pick->uv_x[pick->selected_corner])))
-                 ? 1.0f
-                 : ((0.0f > (pick->uv_x[pick->selected_corner]) ? 0.0f : (pick->uv_x[pick->selected_corner]))));
+            1.0f < ((0.0f > (pick->uv_x[pick->selected_corner]) ? 0.0f : (pick->uv_x[pick->selected_corner])))
+                ? 1.0f
+                : ((0.0f > (pick->uv_x[pick->selected_corner]) ? 0.0f : (pick->uv_x[pick->selected_corner])));
         pick->uv_y[pick->selected_corner] =
-            (1.0f < ((0.0f > (pick->uv_y[pick->selected_corner]) ? 0.0f : (pick->uv_y[pick->selected_corner])))
-                 ? 1.0f
-                 : ((0.0f > (pick->uv_y[pick->selected_corner]) ? 0.0f : (pick->uv_y[pick->selected_corner]))));
+            1.0f < ((0.0f > (pick->uv_y[pick->selected_corner]) ? 0.0f : (pick->uv_y[pick->selected_corner])))
+                ? 1.0f
+                : ((0.0f > (pick->uv_y[pick->selected_corner]) ? 0.0f : (pick->uv_y[pick->selected_corner])));
         left = pad->analog_l2;
         right = pad->analog_r2;
         if (pad->analog_l1) {
@@ -1994,18 +1991,18 @@ extern "C" {
             right = pad->analog_r1;
         }
         if (left) {
-            pick->zoom = (1.0f > (pick->zoom - left / 4192.0) ? 1.0f : (pick->zoom - left / 4192.0));
+            pick->zoom = 1.0f > (pick->zoom - left / 4192.0) ? 1.0f : (pick->zoom - left / 4192.0);
             return 1;
         }
         if (right) {
-            pick->zoom = (16.0f < (right / 4192.0 + pick->zoom) ? 16.0f : (right / 4192.0 + pick->zoom));
+            pick->zoom = 16.0f < (right / 4192.0 + pick->zoom) ? 16.0f : (right / 4192.0 + pick->zoom);
             return 1;
         }
         if (pad->digital_buttons_pressed & PAD_BUTTON_SELECT) {
             // NOLINTNEXTLINE(bugprone-incorrect-roundings): snaps to the 1/256 UV grid.
-            pick->uv_x[pick->selected_corner] = (i32)(pick->uv_x[pick->selected_corner] * 256.0 + 0.5) * (1.0 / 256.0);
+            pick->uv_x[pick->selected_corner] = (i32)(pick->uv_x[pick->selected_corner] * 256.0 + 0.5) * (1.0f / 256.0f);
             // NOLINTNEXTLINE(bugprone-incorrect-roundings): snaps to the 1/256 UV grid.
-            pick->uv_y[pick->selected_corner] = (i32)(pick->uv_y[pick->selected_corner] * 256.0 + 0.5) * (1.0 / 256.0);
+            pick->uv_y[pick->selected_corner] = (i32)(pick->uv_y[pick->selected_corner] * 256.0 + 0.5) * (1.0f / 256.0f);
         }
         if (pad->digital_buttons_pressed & PAD_BUTTON_SQUARE) {
             pick->selected_corner = pick->selected_corner != 1;
@@ -2084,8 +2081,8 @@ extern "C" void eduiItemGraphAddOnionSkin(eduiitem_s *item, nugraph_s *graph) {
 extern "C" void eduiItemGraphSetCursor(eduiitem_s *item, f32 x, f32 y) {
     edui_graph_s *picker = (edui_graph_s *)item;
     if (item->type == EDUIITEM_GRAPH) {
-        picker->cursor_x = (1.0f < ((0.0f > x ? 0.0f : x)) ? 1.0f : ((0.0f > x ? 0.0f : x)));
-        picker->cursor_y = (1.0f < ((0.0f > y ? 0.0f : y)) ? 1.0f : ((0.0f > y ? 0.0f : y)));
+        picker->cursor_x = 1.0f < ((0.0f > x ? 0.0f : x)) ? 1.0f : ((0.0f > x ? 0.0f : x));
+        picker->cursor_y = 1.0f < ((0.0f > y ? 0.0f : y)) ? 1.0f : ((0.0f > y ? 0.0f : y));
     }
 }
 
@@ -2143,9 +2140,9 @@ extern "C" i32 eduicbProcessGraph(eduimenu_s *menu, eduiitem_s *item, f32 delta_
     picker->cursor_x = stick_x * (1.0 / 8192.0) + picker->cursor_x;
     picker->cursor_y = -stick_y * (1.0 / 8192.0) + picker->cursor_y;
     picker->cursor_x =
-        (1.0f < ((0.0f > picker->cursor_x ? 0.0f : picker->cursor_x)) ? 1.0f : ((0.0f > picker->cursor_x ? 0.0f : picker->cursor_x)));
+        1.0f < ((0.0f > picker->cursor_x ? 0.0f : picker->cursor_x)) ? 1.0f : ((0.0f > picker->cursor_x ? 0.0f : picker->cursor_x));
     picker->cursor_y =
-        (1.0f < ((0.0f > picker->cursor_y ? 0.0f : picker->cursor_y)) ? 1.0f : ((0.0f > picker->cursor_y ? 0.0f : picker->cursor_y)));
+        1.0f < ((0.0f > picker->cursor_y ? 0.0f : picker->cursor_y)) ? 1.0f : ((0.0f > picker->cursor_y ? 0.0f : picker->cursor_y));
     if (pad->analog_l2 && pad->analog_r2) {
         picker->graph->x_scale = 1.0f;
         show_x_scale_help = 60;
@@ -2429,15 +2426,13 @@ extern "C" {
 
     void eduiItemSliderSetFmt(edui_slider_s *item, char *format) {
         if (item->format) {
-            if (NuStrLen(item->format) >= NuStrLen(format)) {
-                goto copy;
+            if (NuStrLen(item->format) < NuStrLen(format)) {
+                NuFree(item->format, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0xfa6);
+                item->format = (char *)NuAlloc(NuStrLen(format) + 1, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0xfa7);
             }
-            NuFree(item->format, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0xfa6);
-            item->format = (char *)NuAlloc(NuStrLen(format) + 1, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0xfa7);
         } else {
             item->format = (char *)NuAlloc(NuStrLen(format) + 1, "d:\\projects\\game_saga\\gameapi.saga\\edtools\\edui.cpp", 0xfab);
         }
-    copy:
         NuStrCpy(item->format, format);
     }
 
@@ -4721,13 +4716,11 @@ extern "C" {
                         }
                     }
                     length = NuQFntPrintLenU(system_qfont, text) * 0.0625;
-                    if (!(length > available)) {
-                        goto path_done;
-                    }
                 }
-                NuQFntSetPointSize(system_qfont, available / length, 1.0f);
+                if (length > available) {
+                    NuQFntSetPointSize(system_qfont, available / length, 1.0f);
+                }
             }
-        path_done:;
         }
         NuQFntSet(system_qfont);
         NuQFntMove(system_qfont, text_x, path_y, 0.0f);
@@ -5717,7 +5710,7 @@ extern "C" {
     }
 
     static i32 eduicbProcessSel(eduimenu_s *menu, eduiitem_s *item, f32 unused2, FRAME_PAD *pad) {
-        edui_sel_s *selection = ((edui_sel_s *)(item));
+        edui_sel_s *selection = (edui_sel_s *)(item);
         if (pad->digital_buttons_pressed & EDUI_CURSOR_PRIMARY) {
             eduiMenuHighlight(menu, item);
             if (selection->selected) {
@@ -6191,7 +6184,7 @@ extern "C" {
             f32 text_width = NuQFntPrintLenU(edui_font, eduiPropTextEdit) * (1.0f / EduiScaleX);
             f32 edit_width = draw_width - property->label_width - 4.0;
             f32 caret_x;
-            text_width = (text_width > edit_width ? text_width : edit_width);
+            text_width = text_width > edit_width ? text_width : edit_width;
             EduiDrawRect(draw_x, draw_y, draw_width, row_height, item->colours[2 + item->highlighted], uimtls[0]);
             EduiDrawRect(draw_x + property->label_width + 2.0, draw_y + 2.0, text_width, row_height - 4.0, 0xffffffff, uimtls[0]);
             for (depth = 0; depth < property->depth; depth++) {
@@ -6357,7 +6350,7 @@ extern "C" {
                 f32 line_x0 = guide_x;
                 f32 line_y0 = item_y;
                 f32 line_x1 = guide_x;
-                f32 line_y1 = (item_y + row_height);
+                f32 line_y1 = item_y + row_height;
                 EduiDrawLine(line_x0, line_y0, line_x1, line_y1, 0xff000000, uimtls[0]);
             }
         }
@@ -6374,25 +6367,25 @@ extern "C" {
             }
             if (expander->open) {
                 {
-                    f32 line_x0 = (expander->button_x + 2.0f);
-                    f32 line_y0 = (expander->button_y + expander->button_size * 0.5);
-                    f32 line_x1 = (expander->button_x + expander->button_size - 2.0f);
-                    f32 line_y1 = (expander->button_y + expander->button_size * 0.5);
+                    f32 line_x0 = expander->button_x + 2.0f;
+                    f32 line_y0 = expander->button_y + expander->button_size * 0.5;
+                    f32 line_x1 = expander->button_x + expander->button_size - 2.0f;
+                    f32 line_y1 = expander->button_y + expander->button_size * 0.5;
                     EduiDrawLine(line_x0, line_y0, line_x1, line_y1, button_colours[expander->hover], uimtls[0]);
                 }
             } else {
                 {
-                    f32 line_x0 = (expander->button_x + 2.0f);
-                    f32 line_y0 = (expander->button_y + expander->button_size * 0.5);
-                    f32 line_x1 = (expander->button_x + expander->button_size - 2.0f);
-                    f32 line_y1 = (expander->button_y + expander->button_size * 0.5);
+                    f32 line_x0 = expander->button_x + 2.0f;
+                    f32 line_y0 = expander->button_y + expander->button_size * 0.5;
+                    f32 line_x1 = expander->button_x + expander->button_size - 2.0f;
+                    f32 line_y1 = expander->button_y + expander->button_size * 0.5;
                     EduiDrawLine(line_x0, line_y0, line_x1, line_y1, button_colours[expander->hover], uimtls[0]);
                 }
                 {
-                    f32 line_x0 = (expander->button_x + expander->button_size * 0.5);
-                    f32 line_y0 = (expander->button_y + 2.0f);
-                    f32 line_x1 = (expander->button_x + expander->button_size * 0.5);
-                    f32 line_y1 = (expander->button_y + expander->button_size - 2.0f);
+                    f32 line_x0 = expander->button_x + expander->button_size * 0.5;
+                    f32 line_y0 = expander->button_y + 2.0f;
+                    f32 line_x1 = expander->button_x + expander->button_size * 0.5;
+                    f32 line_y1 = expander->button_y + expander->button_size - 2.0f;
                     EduiDrawLine(line_x0, line_y0, line_x1, line_y1, button_colours[expander->hover], uimtls[0]);
                 }
             }

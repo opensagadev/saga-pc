@@ -896,37 +896,37 @@ i32 MoveSubItemsRight(i32 *ids, NUVEC *positions, i32 count) {
     reverse_phase = 1.0f - t;
     angle = (i32)(t * 32768.0f + 16384.0f);
     t = 1.0f - (NuTrigTable[(angle >> 1) & 0x7fff] + 1.0f) * 0.5f;
-    t = (0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f)));
+    t = 0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f));
     positions[1].x = SubShelfPos[1].x + (SubShelfPos[0].x - SubShelfPos[1].x) * t;
     positions[1].y = SubShelfPos[1].y + (SubShelfPos[0].y - SubShelfPos[1].y) * t;
     positions[1].z = SubShelfPos[1].z + (SubShelfPos[0].z - SubShelfPos[1].z) * t;
-    t = (0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f)));
+    t = 0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f));
     positions[2].x = SubShelfPos[2].x + (SubShelfPos[1].x - SubShelfPos[2].x) * t;
     positions[2].y = SubShelfPos[2].y + (SubShelfPos[1].y - SubShelfPos[2].y) * t;
     positions[2].z = SubShelfPos[2].z + (SubShelfPos[1].z - SubShelfPos[2].z) * t;
-    t = (0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f)));
+    t = 0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f));
     positions[3].x = SubShelfPos[3].x + (SubShelfPos[2].x - SubShelfPos[3].x) * t;
     positions[3].y = SubShelfPos[3].y + (SubShelfPos[2].y - SubShelfPos[3].y) * t;
     positions[3].z = SubShelfPos[3].z + (SubShelfPos[2].z - SubShelfPos[3].z) * t;
-    t = (0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f)));
+    t = 0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f));
     positions[4].x = SubShelfPos[4].x + (SubShelfPos[3].x - SubShelfPos[4].x) * t;
     positions[4].y = SubShelfPos[4].y + (SubShelfPos[3].y - SubShelfPos[4].y) * t;
     positions[4].z = SubShelfPos[4].z + (SubShelfPos[3].z - SubShelfPos[4].z) * t;
-    t = (0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f)));
+    t = 0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f));
     positions[5].x = SubShelfPos[5].x + (SubShelfPos[4].x - SubShelfPos[5].x) * t;
     positions[5].y = SubShelfPos[5].y + (SubShelfPos[4].y - SubShelfPos[5].y) * t;
     positions[5].z = SubShelfPos[5].z + (SubShelfPos[4].z - SubShelfPos[5].z) * t;
-    t = (0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f)));
+    t = 0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f));
     positions[6].x = SubShelfPos[6].x + (SubShelfPos[5].x - SubShelfPos[6].x) * t;
     positions[6].y = SubShelfPos[6].y + (SubShelfPos[5].y - SubShelfPos[6].y) * t;
     positions[6].z = SubShelfPos[6].z + (SubShelfPos[5].z - SubShelfPos[6].z) * t;
-    t = (0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f)));
+    t = 0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f));
     scale3 = scalepicked + (scalenorm - scalepicked) * t;
-    t = (0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f)));
+    t = 0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f));
     scale2 = scalenorm + (scalepicked - scalenorm) * t;
-    t = (0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f)));
+    t = 0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f));
     subpush[1] = SubBigCharPush + (SubNormCharPush - SubBigCharPush) * t;
-    t = (0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f)));
+    t = 0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f));
     subpush[2] = SubNormCharPush + (SubBigCharPush - SubNormCharPush) * t;
     ShopScaleOverride[0] = reverse_phase;
     ShopScaleOverride[6] = phase;
@@ -977,37 +977,37 @@ i32 MoveSubItemsLeft(i32 *ids, NUVEC *positions, i32 count) {
     reverse_phase = 1.0f - t;
     angle = (i32)(t * 32768.0f + 16384.0f);
     t = 1.0f - (NuTrigTable[(angle >> 1) & 0x7fff] + 1.0f) * 0.5f;
-    t = (0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f)));
+    t = 0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f));
     positions[5].x = SubShelfPos[5].x + (SubShelfPos[6].x - SubShelfPos[5].x) * t;
     positions[5].y = SubShelfPos[5].y + (SubShelfPos[6].y - SubShelfPos[5].y) * t;
     positions[5].z = SubShelfPos[5].z + (SubShelfPos[6].z - SubShelfPos[5].z) * t;
-    t = (0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f)));
+    t = 0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f));
     positions[4].x = SubShelfPos[4].x + (SubShelfPos[5].x - SubShelfPos[4].x) * t;
     positions[4].y = SubShelfPos[4].y + (SubShelfPos[5].y - SubShelfPos[4].y) * t;
     positions[4].z = SubShelfPos[4].z + (SubShelfPos[5].z - SubShelfPos[4].z) * t;
-    t = (0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f)));
+    t = 0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f));
     positions[3].x = SubShelfPos[3].x + (SubShelfPos[4].x - SubShelfPos[3].x) * t;
     positions[3].y = SubShelfPos[3].y + (SubShelfPos[4].y - SubShelfPos[3].y) * t;
     positions[3].z = SubShelfPos[3].z + (SubShelfPos[4].z - SubShelfPos[3].z) * t;
-    t = (0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f)));
+    t = 0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f));
     positions[2].x = SubShelfPos[2].x + (SubShelfPos[3].x - SubShelfPos[2].x) * t;
     positions[2].y = SubShelfPos[2].y + (SubShelfPos[3].y - SubShelfPos[2].y) * t;
     positions[2].z = SubShelfPos[2].z + (SubShelfPos[3].z - SubShelfPos[2].z) * t;
-    t = (0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f)));
+    t = 0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f));
     positions[1].x = SubShelfPos[1].x + (SubShelfPos[2].x - SubShelfPos[1].x) * t;
     positions[1].y = SubShelfPos[1].y + (SubShelfPos[2].y - SubShelfPos[1].y) * t;
     positions[1].z = SubShelfPos[1].z + (SubShelfPos[2].z - SubShelfPos[1].z) * t;
-    t = (0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f)));
+    t = 0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f));
     positions[0].x = SubShelfPos[0].x + (SubShelfPos[1].x - SubShelfPos[0].x) * t;
     positions[0].y = SubShelfPos[0].y + (SubShelfPos[1].y - SubShelfPos[0].y) * t;
     positions[0].z = SubShelfPos[0].z + (SubShelfPos[1].z - SubShelfPos[0].z) * t;
-    t = (0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f)));
+    t = 0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f));
     scale4 = scalenorm + (scalepicked - scalenorm) * t;
-    t = (0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f)));
+    t = 0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f));
     scale3 = scalepicked + (scalenorm - scalepicked) * t;
-    t = (0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f)));
+    t = 0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f));
     subpush[0] = SubNormCharPush + (SubBigCharPush - SubNormCharPush) * t;
-    t = (0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f)));
+    t = 0.0f > ((t < 1.0f ? t : 1.0f)) ? 0.0f : ((t < 1.0f ? t : 1.0f));
     subpush[1] = SubBigCharPush + (SubNormCharPush - SubBigCharPush) * t;
     ShopScaleOverride[0] = phase;
     ShopScaleOverride[6] = reverse_phase;
@@ -1130,10 +1130,10 @@ extern "C" i32 SubItemMenu(void *menu) {
         angle = (i32)((f64)phase * 32768.0 + 16384.0);
         factor = (f32)(1.0 - ((f64)NuTrigTable[(angle >> 1) & 0x7fff] + 1.0) * 0.5);
         if (ShopEaseSubIn == 1) {
-            factor = (0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f)));
+            factor = 0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f));
             ShopInOutScale = 0.0f + factor;
         } else if (ShopEaseSubIn == -1) {
-            factor = (0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f)));
+            factor = 0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f));
             ShopInOutScale = (f32)(1.0f + (factor * -1.0));
         }
     }
@@ -1285,10 +1285,10 @@ extern "C" i32 CodeMenu(void *menu) {
         angle = (i32)((f64)phase * 32768.0 + 16384.0);
         factor = (f32)(1.0 - ((f64)NuTrigTable[(angle >> 1) & 0x7fff] + 1.0) * 0.5);
         if (ShopEaseSubIn == 1) {
-            factor = (0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f)));
-            ShopInOutScale = (0.0f + factor * (1.0f - 0.0f));
+            factor = 0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f));
+            ShopInOutScale = 0.0f + factor * (1.0f - 0.0f);
         } else if (ShopEaseSubIn == -1) {
-            factor = (0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f)));
+            factor = 0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f));
             ShopInOutScale = (f32)(1.0f + (factor * -1.0));
         }
     }
@@ -1451,41 +1451,41 @@ extern "C" i32 CodeMenu(void *menu) {
         factor = (f32)(1.0 - ((f64)NuTrigTable[(angle >> 1) & 0x7fff] + 1.0) * 0.5);
         if (ShopLastItem != -1) {
             if (ShopEaseSubIn == 1) {
-                factor = (0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f)));
+                factor = 0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f));
                 codeshelfscale[ShopLastItem] =
-                    (codemenuscale[ShopLastItem] + factor * (codebigscale[ShopLastItem] - codemenuscale[ShopLastItem]));
-                factor = (0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f)));
-                subpush[2] = ((SubNormCharPush) + factor * ((SubBigCharPush) - (SubNormCharPush)));
+                    codemenuscale[ShopLastItem] + factor * (codebigscale[ShopLastItem] - codemenuscale[ShopLastItem]);
+                factor = 0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f));
+                subpush[2] = (SubNormCharPush) + factor * ((SubBigCharPush) - (SubNormCharPush));
             } else if (ShopEaseSubIn == -1) {
-                factor = (0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f)));
+                factor = 0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f));
                 codeshelfscale[ShopLastItem] =
-                    (codebigscale[ShopLastItem] + factor * (codemenuscale[ShopLastItem] - codebigscale[ShopLastItem]));
-                factor = (0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f)));
-                subpush[2] = ((SubBigCharPush) + factor * ((SubNormCharPush) - (SubBigCharPush)));
+                    codebigscale[ShopLastItem] + factor * (codemenuscale[ShopLastItem] - codebigscale[ShopLastItem]);
+                factor = 0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f));
+                subpush[2] = (SubBigCharPush) + factor * ((SubNormCharPush) - (SubBigCharPush));
             } else {
-                factor = (0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f)));
+                factor = 0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f));
                 codeshelfscale[ShopLastItem] =
-                    (codebigscale[ShopLastItem] + factor * (codemenuscale[ShopLastItem] - codebigscale[ShopLastItem]));
-                factor = (0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f)));
-                subpush[2] = ((SubBigCharPush) + factor * ((SubNormCharPush) - (SubBigCharPush)));
+                    codebigscale[ShopLastItem] + factor * (codemenuscale[ShopLastItem] - codebigscale[ShopLastItem]);
+                factor = 0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f));
+                subpush[2] = (SubBigCharPush) + factor * ((SubNormCharPush) - (SubBigCharPush));
             }
         }
         if (ShopColumn != -1) {
             if (ShopEaseSubIn == 1) {
-                factor = (0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f)));
-                codeshelfscale[ShopColumn] = (codemenuscale[ShopColumn] + factor * (codebigscale[ShopColumn] - codemenuscale[ShopColumn]));
-                factor = (0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f)));
-                subpush[1] = ((SubNormCharPush) + factor * ((SubBigCharPush) - (SubNormCharPush)));
+                factor = 0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f));
+                codeshelfscale[ShopColumn] = codemenuscale[ShopColumn] + factor * (codebigscale[ShopColumn] - codemenuscale[ShopColumn]);
+                factor = 0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f));
+                subpush[1] = (SubNormCharPush) + factor * ((SubBigCharPush) - (SubNormCharPush));
             } else if (ShopEaseSubIn == -1) {
-                factor = (0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f)));
-                codeshelfscale[ShopColumn] = (codebigscale[ShopColumn] + factor * (codemenuscale[ShopColumn] - codebigscale[ShopColumn]));
-                factor = (0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f)));
-                subpush[1] = ((SubBigCharPush) + factor * ((SubNormCharPush) - (SubBigCharPush)));
+                factor = 0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f));
+                codeshelfscale[ShopColumn] = codebigscale[ShopColumn] + factor * (codemenuscale[ShopColumn] - codebigscale[ShopColumn]);
+                factor = 0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f));
+                subpush[1] = (SubBigCharPush) + factor * ((SubNormCharPush) - (SubBigCharPush));
             } else {
-                factor = (0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f)));
-                codeshelfscale[ShopColumn] = (codemenuscale[ShopColumn] + factor * (codebigscale[ShopColumn] - codemenuscale[ShopColumn]));
-                factor = (0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f)));
-                subpush[1] = ((SubNormCharPush) + factor * ((SubBigCharPush) - (SubNormCharPush)));
+                factor = 0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f));
+                codeshelfscale[ShopColumn] = codemenuscale[ShopColumn] + factor * (codebigscale[ShopColumn] - codemenuscale[ShopColumn]);
+                factor = 0.0f > ((factor < 1.0f ? factor : 1.0f)) ? 0.0f : ((factor < 1.0f ? factor : 1.0f));
+                subpush[1] = (SubNormCharPush) + factor * ((SubBigCharPush) - (SubNormCharPush));
             }
         }
     } else {
@@ -1979,9 +1979,7 @@ extern "C" void DrawSubItemMenu2D(void) {
         buyable = items[ids[3]].unlocked == 1 ? 0 : (u32)items[ids[3]].price > 0;
     } else if (items[ids[3]].type == SHOP_SHELF_EXTRAS) {
         id = items[ids[3]].item_id;
-        // MATCH-EXCEPTION: the original selects the 16-bit text id before sign-extending it once, which the
-        // casts reproduce; the plain ternary widens each arm separately.
-        NuStrCpy(subtitle, TTab[(i16)(ExtrasCheats[id].text_id != NULL ? (u16)*ExtrasCheats[id].text_id : tUNKNOWN)]);
+        NuStrCpy(subtitle, TTab[ExtrasCheats[id].text_id != NULL ? *ExtrasCheats[id].text_id : tUNKNOWN]);
         name = subtitle;
         if (items[ids[3]].unlocked == 1) {
             show_name = 1;
@@ -2220,17 +2218,17 @@ extern "C" i32 ItemMenu(void *menu) {
             forward_angle = (i32)((f64)reverse_phase * 32768.0 + 16384.0);
             forward_factor = (f32)(1.0 - ((f64)NuTrigTable[(forward_angle >> 1) & 0x7fff] + 1.0) * 0.5);
             if (ShopLastItem != -1) {
-                old_factor = (0.0f > ((old_factor < 1.0f ? old_factor : 1.0f)) ? 0.0f : ((old_factor < 1.0f ? old_factor : 1.0f)));
+                old_factor = 0.0f > ((old_factor < 1.0f ? old_factor : 1.0f)) ? 0.0f : ((old_factor < 1.0f ? old_factor : 1.0f));
                 topscale[ShopLastItem] = TopBigScale[ShopLastItem] + (TopShelfScale[ShopLastItem] - TopBigScale[ShopLastItem]) * old_factor;
                 forward_factor =
-                    (0.0f > ((forward_factor < 1.0f ? forward_factor : 1.0f)) ? 0.0f : ((forward_factor < 1.0f ? forward_factor : 1.0f)));
+                    0.0f > ((forward_factor < 1.0f ? forward_factor : 1.0f)) ? 0.0f : ((forward_factor < 1.0f ? forward_factor : 1.0f));
                 toppush[ShopLastItem] = TopBigPush[ShopLastItem] + (TopShelfPush[ShopLastItem] - TopBigPush[ShopLastItem]) * forward_factor;
             }
             if (picked != -1 && ShopLastItem != -1) {
-                old_factor = (0.0f > ((old_factor < 1.0f ? old_factor : 1.0f)) ? 0.0f : ((old_factor < 1.0f ? old_factor : 1.0f)));
+                old_factor = 0.0f > ((old_factor < 1.0f ? old_factor : 1.0f)) ? 0.0f : ((old_factor < 1.0f ? old_factor : 1.0f));
                 topscale[picked] = TopShelfScale[picked] + (TopBigScale[picked] - TopShelfScale[picked]) * old_factor;
                 forward_factor =
-                    (0.0f > ((forward_factor < 1.0f ? forward_factor : 1.0f)) ? 0.0f : ((forward_factor < 1.0f ? forward_factor : 1.0f)));
+                    0.0f > ((forward_factor < 1.0f ? forward_factor : 1.0f)) ? 0.0f : ((forward_factor < 1.0f ? forward_factor : 1.0f));
                 toppush[picked] = TopShelfPush[picked] + (TopBigPush[picked] - TopShelfPush[picked]) * forward_factor;
             }
         }

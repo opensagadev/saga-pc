@@ -581,7 +581,6 @@ extern "C" {
     extern char EduiTextCopyBuffer[64];
     extern f32 EduiSliderGlobalAcceleration;
     extern i32 edui_filepick_listsize;
-    void EduiFntPrintScaled(struct vufnt_s *font, f32 x, f32 y, i32 alignment, char *text);
     i32 eduiGradPickRead(eduiitem_s *item, struct edui_gradient_stage_s *stages, i32 capacity);
     i32 eduicbInteractColourPick(edui_interact_s *interact);
     i32 eduicbProcessColourPick(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, FRAME_PAD *pad);

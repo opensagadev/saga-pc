@@ -251,7 +251,7 @@ i32 SuperCarry_Possible(GAMEOBJECT *object, i32 require_grounded) {
 }
 
 void SuperCarry_Start(struct gameobject_s *object, GIZMOBLOWUP *blowup, i32 immediate) {
-    object->player.character_context = ((i8)(LEGOCONTEXT_SUPERCARRY));
+    object->player.character_context = (i8)(LEGOCONTEXT_SUPERCARRY);
     object->player.context_variant_flags &= ~APIOBJECT_CONTEXT_EVENT_DONE;
     object->player.action_movement_state = 0;
     object->player.grapple = blowup;
@@ -705,7 +705,7 @@ void SuperCarry_MoveCode(WORLDINFO *world, struct gameobject_s *object) {
             message.green = SuperCarryPlayerRgb[player][1];
             message.blue = SuperCarryPlayerRgb[player][2];
             message.alpha =
-                ((u8)(80.0 + 48.0 * (f64)NuTrigTable[((u16)((f64)NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0 * 65536.0)) >> 1]));
+                (u8)(80.0 + 48.0 * (f64)NuTrigTable[((u16)((f64)NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0 * 65536.0)) >> 1]);
             AddGameMsg(&message);
         }
         if ((object->player.pad->buttons_held & GAMEPAD_SPECIAL) != 0) {

@@ -890,25 +890,23 @@ extern "C" f32 Condition_EitherPlayerOnForcePlatform(AISYS *system, AISCRIPTPROC
     GIZFORCE *force = (GIZFORCE *)argument;
     GAMEOBJECT *first;
     GAMEOBJECT *second;
-    TERRAIN_SET *terrain;
     i32 eligible;
     i16 platform_id;
     GAMEANIMOBJ *animation;
     if (force != NULL) {
         first = player;
         if (first != NULL) {
-            terrain = CurrentTerrain;
             eligible = 0;
             if (first->ground_flags != 0 || first->previous_ground_flags != 0) {
                 platform_id = first->supporting_platform_id;
-                if (platform_id != -1 && (f64)first->position.y >= (f64)terrain->platforms[platform_id].scene_object->m31) {
+                if (platform_id != -1 && first->position.y >= CurrentTerrain->platforms[platform_id].scene_object->m31) {
                     eligible = 1;
                 }
             }
             second = player2;
             if (second != NULL && (second->ground_flags != 0 || second->previous_ground_flags != 0)) {
                 platform_id = second->supporting_platform_id;
-                if (platform_id != -1 && (f64)second->position.y >= (f64)terrain->platforms[platform_id].scene_object->m31) {
+                if (platform_id != -1 && second->position.y >= CurrentTerrain->platforms[platform_id].scene_object->m31) {
                     eligible |= 2;
                 }
             }
@@ -2124,16 +2122,18 @@ extern "C" f32 Condition_TakenOver(AISYS *unused0, AISCRIPTPROCESS *unused1, AIP
     if (object == NULL) {
         if (name != NULL) {
             if (NuStrICmp(name, "Opponent") == 0) {
-                APIOBJECT *opponent = packet->owner->objptr->ai_packet.opponent;
-                if (opponent != NULL) {
-                    object = opponent->owner;
-                }
-            } else if (NuStrICmp(name, "TakeoverTarget") == 0) {
                 object = packet->owner->objptr;
-                if (object == NULL || object->takeover_target == NULL) {
+                if (object->ai_packet.opponent == NULL) {
                     return 0.0f;
                 }
-                object = object->takeover_target;
+                object = object->ai_packet.opponent->owner;
+            } else if (NuStrICmp(name, "TakeoverTarget") == 0) {
+                object = packet->owner->objptr;
+                if (object != NULL && object->takeover_target != NULL) {
+                    object = object->takeover_target;
+                } else {
+                    object = NULL;
+                }
             }
         } else if (packet != NULL && packet->owner != NULL && packet->owner->objptr != NULL) {
             object = packet->owner->objptr;
@@ -4567,7 +4567,7 @@ i32 Action_EngageOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pack
             packet->movement_look_target = &opponent->position;
         }
     } else {
-        stopping_distance = (goal_range < opponent->ai_packet.mover_height ? goal_range : opponent->ai_packet.mover_height);
+        stopping_distance = goal_range < opponent->ai_packet.mover_height ? goal_range : opponent->ai_packet.mover_height;
         if ((object->turning_flags & 1) == 0) {
             processor->action_data_1 &= (u8)(~AIENGAGE_BACKING_OFF);
         }
@@ -5359,7 +5359,7 @@ static ZIPUP *LocalGetRandomSpawnZipUp(ZIPUP **zipups, i32 count) {
     i32 index;
     i32 selection;
     ZIPUP *result;
-    ZIPUP *eligible[32];
+    i32 eligible[32];
     i32 eligible_count;
     eligible_count = 0;
     result = NULL;
@@ -5368,7 +5368,7 @@ static ZIPUP *LocalGetRandomSpawnZipUp(ZIPUP **zipups, i32 count) {
     }
     for (index = 0; index < count; ++index) {
         if (zipups[index] != NULL && zipups[index]->active) {
-            eligible[eligible_count++] = zipups[index];
+            eligible[eligible_count++] = index;
         }
     }
     if (eligible_count != 0) {
@@ -9878,7 +9878,7 @@ extern "C" i32 Action_GetLocatorFromSet(AISYS *sys, AISCRIPTPROCESS *processor, 
         char *value = NuStrIStr(params[index], "character=");
         if (value != NULL) {
             object =
-                (GetNamedGameObjectCallback != NULL && (named = GetNamedGameObjectCallback(sys, value + 10)) != NULL ? named->owner : NULL);
+                GetNamedGameObjectCallback != NULL && (named = GetNamedGameObjectCallback(sys, value + 10)) != NULL ? named->owner : NULL;
             continue;
         }
         value = NuStrIStr(params[index], "max_range=");
@@ -10738,7 +10738,6 @@ extern "C" i32 Action_AddScriptProcessor(AISYS *system, AISCRIPTPROCESS *process
     char *value;
     char *separator;
     AISCRIPTPROCESS *created;
-    WORLDINFO *world;
     if (first_time != 0 && 0 < count) {
         for (index = 0; index < count; ++index) {
             if ((value = NuStrIStr(params[index], "script=")) != NULL) {
@@ -10782,8 +10781,7 @@ extern "C" i32 Action_AddScriptProcessor(AISYS *system, AISCRIPTPROCESS *process
             if (name != NULL) {
                 NuStrCpy(WORLD->script_processors[WORLD->script_processor_count].name, name);
             }
-            world = WORLD;
-            LevelScriptReStoreProgress(WORLD, &world->script_processors[world->script_processor_count]);
+            LevelScriptReStoreProgress(WORLD, &WORLD->script_processors[WORLD->script_processor_count]);
             if (override_count != 0 && created->script != NULL) {
                 for (index = 0; index < override_count; ++index) {
                     for (slot = 0; slot < 4; ++slot) {

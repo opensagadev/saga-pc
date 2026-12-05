@@ -491,7 +491,7 @@ static void PodRaceExplodeClientMine(NUVEC *position, GAMEOBJECT *object) {
     PlaySfx("Explode1", &object->collision_position);
 }
 
-GAMEOBJECT *PodPacemaker = 0;
+static GAMEOBJECT *PodPacemaker = 0;
 static f32 PodMineGrowTime = 1.0f;
 
 extern "C" void UpdatePodRaceMines(void) {
@@ -1534,7 +1534,7 @@ f32 PodSprint_InStartCountdown(WORLDINFO *world) {
 }
 
 float PodSprint_RollMul(GAMEOBJECT *object) {
-    i16 id = ((i16)(object->id));
+    i16 id = (i16)(object->id);
     if (id == id_CLONEARC || id == id_IMPERIALSHUTTLE || id == id_NABOOSTARFIGHTER) {
         return 0.6f;
     }
@@ -2132,9 +2132,9 @@ void MaulF_Panel(WORLDINFO *world) {
 void AnakinsFlightB_Init(WORLDINFO *world) {
     i32 count;
     gunship_bolts[0] = (i16)BoltType_FindIDByName("trooper_red", world);
-    gunship_flags[0] = 0;
-    gunship_flags[1] = 0;
-    gunship_flags[2] = 0;
+    trooper_side[0] = 0;
+    trooper_side[1] = 0;
+    trooper_side[2] = 0;
     count = NuSpecialFind(world->current_gscn, &LevHSpecial[0], "minifig_1_1", 1);
     count += NuSpecialFind(world->current_gscn, &LevHSpecial[1], "minifig_1_2", 1);
     count += NuSpecialFind(world->current_gscn, &LevHSpecial[2], "minifig_1_3", 1);
@@ -2332,9 +2332,6 @@ i32 Action_CreatePod(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, 
         return 1;
     }
     time_factor = 1.0f;
-    if (param_count <= 0) {
-        return 1;
-    }
     for (i = 0; i < param_count; ++i) {
         char *value = NuStrIStr(params[i], "spline_id=");
         if (value != NULL) {

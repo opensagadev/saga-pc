@@ -2481,12 +2481,12 @@ void EdDrawLineArrow(NUMTX *transform, f32 size, i32 colour) {
     point.z = size;
     point.w = 0.0f;
     VuVecCopy(points[1], point);
-    point.x = (size * 0.5f);
+    point.x = size * 0.5f;
     point.y = 0.0f;
     point.z = 0.0f;
     point.w = 0.0f;
     VuVecCopy(points[2], point);
-    point.x = (-size * 0.5f);
+    point.x = -size * 0.5f;
     point.y = 0.0f;
     point.z = 0.0f;
     point.w = 0.0f;
@@ -2717,8 +2717,8 @@ void EdDrawPolyCylinder(NUMTX *matrix, f32 half_height, f32 radius, f32 top_radi
     __declspec(align(16)) VuVec b;
     VuVec c;
     f32 scale = top_radius / radius;
-    i32 dark = ((((((u8)(((colour >> 16) & 0xff) * 0xdc / 256)) << 8) | ((u8)(((colour >> 8) & 0xff) * 0xdc / 256))) << 8) |
-                (((colour & 0xff) * 0xdc / 256) & 0xff) | (colour & 0xff000000));
+    i32 dark = (((((u8)(((colour >> 16) & 0xff) * 0xdc / 256)) << 8) | ((u8)(((colour >> 8) & 0xff) * 0xdc / 256))) << 8) |
+               (((colour & 0xff) * 0xdc / 256) & 0xff) | (colour & 0xff000000);
     i32 tri_colour = 0;
     f32 s0;
     f32 c0;
@@ -4442,21 +4442,18 @@ void EdSpecialObjectControl::cbSelectObject(eduimenu_s *, eduiitem_s *item, u32)
     if (active_special_object_control == NULL) {
         return;
     }
-    nuhspecial_s cleared;
-    nuhspecial_s *selected;
     SpecialObject *object = static_cast<SpecialObject *>(item->data_ptr);
     if (object != (SpecialObject *)-1) {
-        selected = &object->special;
-        char *name = NuSpecialGetName(selected);
+        char *name = NuSpecialGetName(&object->special);
         if (name != NULL) {
             eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(active_special_object_control->item), name);
         }
+        active_special_object_control->SetVal(object->special);
     } else {
+        nuhspecial_s cleared;
         NuSpecialClear(&cleared);
-        selected = &cleared;
+        active_special_object_control->SetVal(cleared);
     }
-    EdSpecialObjectControl *control = active_special_object_control;
-    control->SetVal(*selected);
 }
 
 void EdSpecialObjectControl::cbButton(eduimenu_s *parent, eduiitem_s *item, u32) {
@@ -6873,7 +6870,8 @@ i32 SplinePointList::GetPoint(i32 index, VuVec &point) {
 void SplinePointList::AddPoint(VuVec &point) {
     SplinePointBlock *block;
     VuVec *slot;
-    for (block = First(); block != NULL; block = block->Next()) {
+    block = First();
+    while (block != NULL) {
         if (block->point_count < block->capacity) {
             slot = &block->points[block->point_count++];
             slot->x = point.x;
@@ -6882,6 +6880,7 @@ void SplinePointList::AddPoint(VuVec &point) {
             slot->w = point.w;
             return;
         }
+        block = block->Next();
     }
     block = new SplinePointBlock;
     if (block != NULL) {
@@ -7607,6 +7606,7 @@ i32 ClassEditor::FindNearestObject(VuVec &point, ClassObject &nearest, i32 filte
     void *best_object = NULL;
     EdMember member;
     f32 distance;
+    f32 radius;
     for (i32 class_index = 0; class_index < theRegistry.class_count; class_index++) {
         EdClass *object_class = &theRegistry.classes[class_index];
         if (!(class_filter & 1 << class_index) || !(object_class->flags & EDREF_ATTR_POSITION)) {
@@ -7634,20 +7634,21 @@ i32 ClassEditor::FindNearestObject(VuVec &point, ClassObject &nearest, i32 filte
     if (best_object != NULL) {
         if (filter != 0) {
             distance = NuFsqrt(best_distance);
-            f32 radius = 1.0f;
+            radius = 1.0f;
             if ((best_class->flags & EDREF_ATTR_RADIUS) && best_class->FindMember(&member, best_object, EDREF_ATTR_RADIUS, 1) &&
                 (member.reference->attributes & EDREF_ATTR_RADIUS)) {
                 member.reference->GetMemberData(member.object, EdType_Float, &radius, 0);
             }
             if (distance > radius) {
-                goto not_found;
+                best_object = NULL;
             }
         }
+    }
+    if (best_object != NULL) {
         nearest.ed_class = best_class;
         nearest.object = best_object;
         return 1;
     }
-not_found:
     nearest.ed_class = NULL;
     nearest.object = NULL;
     return 0;

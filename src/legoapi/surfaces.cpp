@@ -185,7 +185,7 @@ i32 IntersectWater(GAMEOBJECT *object) {
 
 void Surface_Deflect(NUVEC *normal, NUVEC *movement, NUVEC *result, i32 mode) {
     f32 correction;
-    correction = (-movement->x) * normal->x + (-movement->y) * normal->y + (-movement->z) * normal->z;
+    correction = (-movement->x * normal->x) + (-movement->y * normal->y) + (-movement->z * normal->z);
     if (mode == 2) {
         correction = correction + FRAMETIME * (f64)0.015f;
     } else if (mode == 1) {

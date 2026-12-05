@@ -57,10 +57,8 @@ extern "C" {
     extern i32 Lap;
     i32 Action_CreatePod(AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32);
     /* ActivePodRace is a private static of episodeI.c. */
-    extern GAMEOBJECT *PodPacemaker;
     extern f32 PodRaceSplineIncrement;
 
-    extern GAMEOBJECT *PodPacemaker;
     i32 Action_SetLapTime(AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32);
     void PodDust(WORLDINFO *, GAMEOBJECT *);
     extern i32 PodDustLocatorIndices[2];
@@ -68,7 +66,6 @@ extern "C" {
     extern f32 PodDustHeightScale;
     i32 PodRace_InStartCountdown(WORLDINFO *);
     void SetPodMergeAnims(ANIMPACKET *, i32);
-    extern u8 gunship_flags[10];
     void PodRaceReset(void);
     extern f32 mushroom0_along;
     extern f32 mushroom2_along;

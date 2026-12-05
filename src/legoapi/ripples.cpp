@@ -367,14 +367,10 @@ void UpdateRippleSet(RIPPLE_SET *set) {
     RIPPLE_NODE *node;
     RIPPLE_NODE *next;
     i32 i;
-    i32 erase_count;
-    RIPPLE_NODE **erase_list;
     if (set == NULL) {
         return;
     }
     node = set->newest;
-    erase_list = eraselist;
-    erase_count = RippleEraseCount;
     for (i = 0; i < set->active_count; ++i) {
         if (node == NULL) {
             continue;
@@ -385,26 +381,27 @@ void UpdateRippleSet(RIPPLE_SET *set) {
                 node->delay -= FRAMETIME;
             } else {
                 f32 ratio = node->age / node->lifetime;
+                u16 flags = node->flags;
                 /* Existing original reader labels: +50 is animated size,
                  * +54 base size, +5c current colour, +60 initial colour. */
-                if ((node->flags & 1) != 0) {
-                    node->initial_size = (f32)((f64)node->size + ((f64)node->growth - node->size) * ratio);
+                if ((flags & 1) != 0) {
+                    node->initial_size = node->size + (node->growth - node->size) * ratio;
                 }
-                if ((node->flags & 2) != 0) {
+                if ((flags & 2) != 0) {
                     u8 *current = (u8 *)&node->start_color;
                     const u8 *initial = (const u8 *)&node->color;
                     const u8 *end = (const u8 *)&node->end_color;
-                    current[3] = (u8)(i32)((f64)initial[3] + (f64)(end[3] - initial[3]) * ratio);
+                    current[3] = (u8)(i32)(initial[3] + (end[3] - initial[3]) * ratio);
                 }
-                if ((node->flags & 4) != 0) {
+                if ((flags & 4) != 0) {
                     u8 *current = (u8 *)&node->start_color;
                     const u8 *initial = (const u8 *)&node->color;
                     const u8 *end = (const u8 *)&node->end_color;
-                    current[0] = (u8)(i32)((f64)initial[0] + (f64)(end[0] - initial[0]) * ratio);
-                    current[1] = (u8)(i32)((f64)initial[1] + (f64)(end[1] - initial[1]) * ratio);
-                    current[2] = (u8)(i32)((f64)initial[2] + (f64)(end[2] - initial[2]) * ratio);
+                    current[0] = (u8)(i32)(initial[0] + (end[0] - initial[0]) * ratio);
+                    current[1] = (u8)(i32)(initial[1] + (end[1] - initial[1]) * ratio);
+                    current[2] = (u8)(i32)(initial[2] + (end[2] - initial[2]) * ratio);
                 }
-                if ((node->flags & 8) != 0) {
+                if ((flags & 8) != 0) {
                     node->matrix.m30 += node->velocity.x;
                     node->matrix.m31 += node->velocity.y;
                     node->matrix.m32 += node->velocity.z;
@@ -412,14 +409,14 @@ void UpdateRippleSet(RIPPLE_SET *set) {
             }
             node->age += FRAMETIME;
         } else {
-            erase_list[erase_count++] = node;
+            eraselist[RippleEraseCount++] = node;
         }
         node = next;
     }
-    for (i = 0; i < erase_count; ++i) {
-        node = erase_list[i];
+    for (i = 0; i < RippleEraseCount; ++i) {
+        node = eraselist[i];
         RippleErase(set, node);
-        erase_list[i] = NULL;
+        eraselist[i] = NULL;
     }
     RippleEraseCount = 0;
 }

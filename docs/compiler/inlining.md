@@ -2,29 +2,104 @@
 
 ## When VC8 inlines
 
-Read from c2.dll (`ShouldInlineInlinee`, `InlineeIsTooBig`, `ShouldInlineCallTuple`, `InlBenefit`) and
-measured.
+Read from c2.dll (`Inline`, `ShouldInlineCallTuple`, `InlCallGraphDecision`, `InlBenefit`,
+`InlCollectInfo`, `InlGetMaxLoopSize`) and measured by tracing the compiler under gdb on micro-tests
+and on the real units (2026-12-04). The decision is made per call site from four numbers; none of them
+is the `inline` keyword, the definition order or the nesting depth.
 
-- A helper call that is the last thing its caller does (the last statement, the last statement of a
-  final `if` block, `return H();`) is inlined at any size.
-- Other calls are a cost against limits. A caller may grow by twice its size (at least 1000 nodes). A
-  same-unit callee is inlined when its net size (optimised size minus argument benefits) is under 14,
-  where a static callee with one call site counts one third and with `n` sites loses `1/(2n)`;
-  otherwise when the net size weighted by the call site's block frequency is under 74. Roughly: about
-  12 plain field copies, 7 statements of the `a = b + c` kind, 5 if the callee contains a call or a
-  branch.
-- So one callee can be inlined at one site and called at another in the same caller, and the number of
-  call sites matters (and with it `static`). The `inline` keyword and the definition order do not.
-  `__forceinline` always wins. Retail was not built with `/Ob1`. (`NETMESSAGE(u32)` in
-  `NetworkObjectManager::PeerJoined` costs 75 against 74 and is called, as in retail.)
-- A call to an empty variadic function behind the helper call takes away the tail position, and inside
-  a helper it makes the helper too big for some sites, although it leaves no code. An empty function
-  with a fixed parameter list has no such effect.
+**What is not an input.** Functions are compiled callee first, whatever the order in the file: a helper
+defined after its caller is costed exactly like one defined before it. `inline`, `static inline` and
+plain `static` give the same numbers; `static` only matters through the one-call-site rule below.
+C and C++ give the same numbers. `__forceinline` always wins, `__declspec(noinline)` always loses.
+Retail was not built with `/Ob1`. A call in tail position gets no special treatment (a 208-byte helper
+behind `return big(a);` is called; retail's 10-byte `SetFlightMatrixIdentity` tail-jumps to
+`CopyFlightMatrix`); an earlier version of this note said otherwise.
 
-So a big helper that retail inlined was called last in its caller and needs no mark, and a small helper
-retail calls where we inline had a trailing or inner report call in the original, or a longer body
-(member-wise copies against a struct copy). Most `noinline` marks in the tree were not needed; check a
-mark removal with per-function percent, not only the exact count.
+**The cost of one site.**
+
+1. *Size*: the callee's compiled size **in bytes** (helpers already inlined into it included). For a
+   callee that matches retail this is the retail size from `config/symbols.csv`, so it cannot be
+   tuned: `CameraEmitterDistance` 29, `TerrainDivideNonzeroPC` 54, `AddChunkControlToStack` 51,
+   `eduiMenuAttach` 58, `CopyFlightMatrix` 95.
+2. *Benefit*, subtracted: 1, plus 2 for each argument, plus 3 more for an argument that is a constant
+   (`TerrainDivideNonzeroPC(1.0f, x)` 54 - 8 = 46, `(a, b)` 54 - 5 = 49). Callees that test a parameter
+   against constants, or whose result is unused, get more; read the exact value from the trace.
+   The result is the *net size*. Above 450 the call is never inlined.
+3. *Small test*: a `static` callee with one call site in the unit counts one third of its net size,
+   one with `n` sites loses `1/(2n)`. Under 14 after that: inlined at every site.
+4. *Loop in the callee*, added: `size * (L * 254 / T + 1) / 254`, with `L` the nodes of the callee's
+   largest loop (at most 31) and `T` all its nodes. `eduiMenuAttach` (a three-node `while` walk in a
+   58-byte body): +13. `AddChunkControlToStack`: +32.
+5. *Site weight* `w`, the compiler's estimate of how often the call's block runs (function entry = 1):
+   `cost = (net / w + 6 * net) / 7` for `w <= 1`, `cost = (net / w + 2 * net) / 3` for `w > 1`.
+   Under 74: inlined. So a site at weight 1 inlines a net size up to 73, at 1/2 up to 64, at 1/4 up to
+   51, at 1/8 up to 36, at 1/16 up to 23; a hot site (weight 5 and more) up to about 100, never more
+   than 110.
+
+The caller's growth budget (twice its size, at least 1000 nodes) did not decide any case seen.
+
+**The site weight** follows the *source* shape of the caller, before any optimisation:
+
+| Source shape | Weight |
+| --- | --- |
+| `if (c) X;` / `else` arm / code after `if (c) return;`, `continue;` or `break;` | x 1/2 |
+| `if (a && b) X;` | x 1/4; `a \|\| b`: x 3/4 |
+| after an `if`/`else` that rejoins | unchanged |
+| `switch` with `n` targets (the cases and `default`, or the fall-out) | about x 1/n each (measure) |
+| body of `for (...)` | x 5; `for (; a && b; )`: x 2.5 |
+| body of `while (c)`, `for (;;)` with a leading `break` | x 9; `while (a && b)` also x 9 |
+| body of `do { } while (c);` | x 10 |
+| code **after** a `for` loop | x 5 (x 7.5 if the loop has a `break`) |
+| code after a `while` or `do` loop | x 1 |
+| a `while` loop whose body contains a `for` loop | like a `for` loop: body x 5, after x 5 |
+
+The `for` rows are the surprising ones and decide many cases: a `for` loop leaves everything behind it
+five times hotter, and the factors of successive `for` loops multiply (three in a row: x 125). Code
+late in a long function full of `for` loops is therefore hot (cost about two thirds of the net size),
+and the same helper is called near the top and inlined near the bottom. `while` and `do` loops do not
+do this.
+
+A call inside an inlined helper keeps the weight it had **inside that helper**, not the weight of the
+outer site. So `Wrapper(x)` with `static void Wrapper(T *x) { Helper(x, &constant); }` gives `Helper`
+weight 1 at every use, while a direct `Helper(x, &constant)` takes the weight of each site.
+
+**Working a case.** Trace the caller with the inliner tracer (notes folder `push-100/inl/`, `itu <unit>
+'<caller regex>'`). For the site weight add one line to it at the entry of `InlCallGraphDecision`: the
+second stack argument is the call site, its 64-bit field at +0x10 is the weight times 1e8; the first
+stack argument is the callee record with the loop share at byte +0xaf. Read net size and weight of the
+site that goes the wrong way, and solve the cost formula for the weight retail must have had. Then look for
+the source shape that gives it: `for` against `while`, a guard as part of the loop condition against
+an inner `if ... break`, a direct helper call against a wrapper, a constant against a variable
+argument. Do not try `inline`, `static` or moving the definition.
+
+- `ChrisAnakinCReset` (exact by this): retail inlines the first `CopyFlightMatrix(m, &identity)` and
+  calls the second, which sits in an `if`. Net size 77: the first site needs a weight in (1.13, 2.26]
+  and the second half of it. Through the wrapper both weigh 1 (cost 77, both called), and in the
+  former `for` loop with an inner `if (name == NULL) ... return;` they weighed 0.625 and 0.3125. Only
+  `while (count < 12 && setup->name != NULL)` with `if (Find(...) && Exists(...))` and direct calls
+  gives 9 x 1/4 = 2.25 (cost 62) and 1.125 (cost 74).
+- `NuDeferredFilterGen::render` (open): retail inlines `NuShaderProgramMakeCurrent` (net 95) in the
+  light loop, calls it after the loop, and inlines `Nu3dIncludesBindEffectTexture` (net 55) in a
+  quarter-weight block after the loop. That needs an after-loop weight in (1.17, 2.97]; our three
+  `for` loops give 5, all-`while` loops give 1 (call set equal to retail, 93.9 to 96.2 percent, but
+  the texture bind is then called). 2.5 fits: the `for` loops plus one halving of the whole function.
+- `DebrisDraw` / `CameraEmitterDistance`: cost 70 at weight 1/13; retail calls, so its weight is at
+  most 0.0718. Retail's loop is a `while` with `chunk = chunk->next; continue;` and its `pass`,
+  `chunk` and `drawn` live in memory; the loop is not solved.
+- `ScanTerrain` / `TerrainDivideNonzeroPC`: one site costs 72 (weight 0.1989); retail calls it.
+- `eduiAddTextPickEntEx` / `eduiMenuAttach`: weight 1, cost 53 + 13 = 66; retail calls. Not explained
+  (the callee is exact, so only its loop share or the benefit can differ).
+- `pathEditorCreateData`, `AISYSRebuildFromEditorData` / `AISysBufferAlloc` (net 64 to 67): retail
+  calls it at 8 and 3 sites, which needs weights under about 0.5 there; ours are 1.25 to 21000 from
+  the `for` loops before them.
+- `EdOutputStream` constructor / `EdStream` constructor: net 13, under the small limit, inlined at any
+  site. Retail calls it, so the base constructor was not visible in that unit.
+- `NETMESSAGE(u32)` in `NetworkObjectManager::PeerJoined` costs 75 against 74 and is called, as in
+  retail.
+
+An empty variadic call inside a helper does not change the helper's size. Most `noinline` marks in the
+tree were not needed; check a mark removal with per-function percent, not
+only the exact count.
 
 Every inline function VC8 expands (a `static` or `static inline` free function, an in-class member, a
 template member) still leaves a standalone COMDAT copy in the object, and the retail link kept such

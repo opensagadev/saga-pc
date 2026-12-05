@@ -919,7 +919,6 @@ void KeepOnScreen(GAMEOBJECT *object) {
     i32 index;
     i32 two_players;
     i32 constrained;
-    PLAYERCHARACTERCONFIG *character;
     f32 push_distance;
     NUVEC movement;
     object->player.keep_time = 0.0f;
@@ -966,8 +965,8 @@ void KeepOnScreen(GAMEOBJECT *object) {
     }
     two_players = Player[0] != NULL && (Player[0]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) && Player[1] != NULL &&
                   (Player[1]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE);
-    character = object->character_data->game_character;
-    push_distance = VehicleArea != 0 ? character->walk_speed : character->run_speed;
+    push_distance =
+        VehicleArea != 0 ? object->character_data->game_character->walk_speed : object->character_data->game_character->run_speed;
     movement = object->velocity;
     constrained = 0;
     if (OnOrInsidePlane(&object->collision_position, &PlayPlane[0].point, &PlayPlane[0].normal, NULL, 0.0f, NULL)) {
@@ -992,10 +991,10 @@ void KeepOnScreen(GAMEOBJECT *object) {
         (two_players && abs(RotDiff(0, (u16)GameCam->pitch)) > 0x2000)) {
         if (OnOrInsidePlane(&object->collision_position, &PlayPlane[4].point, &PlayPlane[4].normal, NULL, -object->bounds_half_height,
                             NULL)) {
-            index = !(GameCam->dir.y <= 0.0f) ? 5 : 0;
+            index = GameCam->dir.y <= 0.0f ? 0 : 5;
         } else if (OnOrInsidePlane(&object->collision_position, &PlayPlane[3].point, &PlayPlane[3].normal, NULL,
                                    -object->bounds_half_height, NULL)) {
-            index = !(GameCam->dir.y <= 0.0f) ? 0 : 5;
+            index = GameCam->dir.y <= 0.0f ? 5 : 0;
         } else {
             index = -1;
         }
@@ -1222,18 +1221,18 @@ void MovePlayer(GAMEOBJECT *object) {
                     axis.z = PlayersFabs(x) > PlayersFabs(z) ? PlayersFabs(x) : PlayersFabs(z);
                     NuVecRotateY(&input, &axis, angle);
                     magnitude = NuFsqrt(input.x * input.x + input.z * input.z);
+                    index = -1;
                     if (object == Player[0]) {
                         index = 0;
                     } else if (object == Player[1]) {
                         index = 1;
-                    } else {
-                        goto skip_pad_history;
                     }
-                    PlayerPadPreviousSpeed[index] = PlayerPadCurrentSpeed[index];
-                    PlayerPadPreviousAngle[index] = PlayerPadCurrentAngle[index];
-                    PlayerPadCurrentSpeed[index] = pad->input_magnitude;
-                    PlayerPadCurrentAngle[index] = pad->input_angle;
-                skip_pad_history:
+                    if (index != -1) {
+                        PlayerPadPreviousSpeed[index] = PlayerPadCurrentSpeed[index];
+                        PlayerPadPreviousAngle[index] = PlayerPadCurrentAngle[index];
+                        PlayerPadCurrentSpeed[index] = pad->input_magnitude;
+                        PlayerPadCurrentAngle[index] = pad->input_angle;
+                    }
                     if ((f64)0.2f > magnitude) {
                         pad->input_magnitude = 0.0f;
                     } else {
@@ -1622,15 +1621,15 @@ void TerrainPlayer(GAMEOBJECT *object) {
                         } else {
                             api->floor_height = GameShadow(object, &api->collision_position, 5.0f, terrain_mask | 0x1f);
                         }
-                        api->supporting_platform_id = ((i16)(NewShadowOnPlatform()));
+                        api->supporting_platform_id = (i16)(NewShadowOnPlatform());
                         if (api->floor_height != 2000000.0f) {
                             GetSurfaceInfo(object, 1, api->floor_height);
                         } else {
                             GetSurfaceInfo(object, 0, api->floor_height);
                             TerrainPlayerResetContact(object);
                         }
-                        api->is_underwater = ((u8)(UnderWater(object)));
-                        api->water_intersects = ((u8)(IntersectWater(object)));
+                        api->is_underwater = (u8)(UnderWater(object));
+                        api->water_intersects = (u8)(IntersectWater(object));
                         if (api->supporting_platform_id == -1 && api->ground_flags != 0 && object->terrain_platform_id != -1) {
                             api->supporting_platform_id = object->terrain_platform_id;
                         }
@@ -1759,7 +1758,7 @@ void TerrainPlayer(GAMEOBJECT *object) {
                     if (platforms != NULL && VehicleArea == 0) {
                         i32 player;
 
-                        player = ((api->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0);
+                        player = (api->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0;
                         if (!player || object->player.character_context == CHARACTER_CONTEXT_FLATTEN ||
                             object->player.takeover_source != NULL ||
                             object->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER ||
@@ -1794,9 +1793,9 @@ void TerrainPlayer(GAMEOBJECT *object) {
                         movement.z /= movement_scale;
                     }
 
-                    api->supporting_platform_id = ((i16)(NewShadowOnPlatform()));
+                    api->supporting_platform_id = (i16)(NewShadowOnPlatform());
 
-                    object->contact_count = ((u8)(TerrImpact));
+                    object->contact_count = (u8)(TerrImpact);
                     if (object->contact_count != 0 && impact_count > 0) {
                         memcpy(&object->contact_position, &impact_records[impact_count - 1], sizeof(impact_records[0]));
                         object->terrain_impact_speed = -NuVecDot(&object->contact_normal, &incoming_velocity);
@@ -2023,7 +2022,7 @@ void TerrainPlayer(GAMEOBJECT *object) {
                                 i32 surface;
                                 NUVEC *normal;
 
-                                surface = ((i8)(impacts[i].material[0]));
+                                surface = (i8)(impacts[i].material[0]);
                                 normal = &impacts[i].normal;
                                 if (((u32)(surface)) > 31) {
                                     continue;
@@ -2102,8 +2101,10 @@ void TerrainPlayer(GAMEOBJECT *object) {
                                     }
                                 } else {
                                     i32 saved_rescue_surface;
+                                    i32 rescue;
 
                                     saved_rescue_surface = 0;
+                                    rescue = 1;
                                     if (StartupGameFlag1 == 0 && StartupGameFlag0 == 0 && api->ground_layer == 6 &&
                                         api->floor_surface >= 0 && api->floor_surface < 32) {
                                         if ((TerSurface[api->floor_surface].flags & TERSURFACE_DEADLY) != 0) {
@@ -2112,10 +2113,10 @@ void TerrainPlayer(GAMEOBJECT *object) {
                                             if (object->vehicle_hit_timer <= 0.0f) {
                                                 ObjHitObj(NULL, object, 1, 0, 0, 1);
                                             }
-                                            goto rescue_done;
+                                            rescue = 0;
                                         }
                                     }
-                                    {
+                                    if (rescue) {
                                         ClearLastSafeTakeOver(object);
                                         Player_ClearContext(object, 1);
                                         object->player.context_animation = ACTION_FALL;
@@ -2157,7 +2158,6 @@ void TerrainPlayer(GAMEOBJECT *object) {
                                             object->player.coin_packet->scale = 1.5f;
                                         }
                                     }
-                                rescue_done:;
                                 }
                             } else if ((api->character_data->model_flags & CHARACTER_MODEL_ASTROMECH) == 0 && object->id != (u16)id_SNAKE &&
                                        api->ground_layer == 9 && api->collision_max.y < api->water_height) {
@@ -2176,8 +2176,8 @@ void TerrainPlayer(GAMEOBJECT *object) {
                         }
                     }
 
-                    api->is_underwater = ((u8)(UnderWater(object)));
-                    api->water_intersects = ((u8)(IntersectWater(object)));
+                    api->is_underwater = (u8)(UnderWater(object));
+                    api->water_intersects = (u8)(IntersectWater(object));
                 }
 
                 if (api->water_intersects != 0 && entry_underwater == 0 && entry_intersects_water == 0) {
@@ -2752,7 +2752,7 @@ void UpdateCharacterLoad(void) {
         BGLOAD == 0) {
         return;
     }
-    if (waiting_for_character != -1 || hub_character_ready != -1 || bgGetProcActive() != NULL || nudlist_field_9d8 > 0xfd) {
+    if (waiting_for_character != -1 || hub_character_ready != -1 || bgGetProcActive() != NULL || PCDisplaySceneList.count > 0xfd) {
         return;
     }
     required = (0x3ff - (i32)(((f64)CHARACTERBUFFERSIZE / 7077888.0) * -1048576.0)) & ~0x3ff;
@@ -3333,7 +3333,8 @@ void ResetPlayer(GAMEOBJECT *object, i32 reset_moves, NUVEC *position, i32 snap_
             ComplexSockPosition(WORLD->sock_sys, &object->position, object->sock_position.sock_index, object->sock_position.segment,
                                 &object->sock_position);
             ComplexSockAngles(&object->player.sock_angles);
-            if (object->player_index < 2 && object->sock_position.sock_index != -1) {
+            i32 sock_index = object->sock_position.sock_index;
+            if (object->player_index < 2 && sock_index != -1) {
                 if (BONUS_GUNSHIP_ADATA != NULL && WORLD->area == BONUS_GUNSHIP_ADATA) {
                     object->position = object->sock_position.midpoint;
                     surface_y = FindGunshipHoverHeight(object);
@@ -3342,15 +3343,13 @@ void ResetPlayer(GAMEOBJECT *object, i32 reset_moves, NUVEC *position, i32 snap_
                         object->position.x = (f32)((f64)object->position.x + 12.0);
                     }
                 } else if (DOGFIGHT_ADATA != NULL && WORLD->area == DOGFIGHT_ADATA) {
-                    if ((WORLD->sock_sys->socks[object->sock_position.sock_index].flags & SOCK_FLAG_NO_CD) == 0) {
+                    if ((WORLD->sock_sys->socks[sock_index].flags & SOCK_FLAG_NO_CD) == 0) {
                         object->position = object->sock_position.midpoint;
                         if (Player[0] != NULL && (Player[0]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && Player[1] != NULL &&
                             (Player[1]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
                             NUVEC offset;
                             f32 side = object == Player[0] ? -1.0f : 1.0f;
-                            NuVecNorm(&offset, &WORLD->sock_sys->socks[object->sock_position.sock_index]
-                                                    .segments[object->sock_position.segment]
-                                                    .planes[4]);
+                            NuVecNorm(&offset, &WORLD->sock_sys->socks[sock_index].segments[object->sock_position.segment].planes[4]);
                             NuVecScale(&offset, &offset, side);
                             NuVecAdd(&object->position, &object->position, &offset);
                         }
@@ -3368,8 +3367,8 @@ void ResetPlayer(GAMEOBJECT *object, i32 reset_moves, NUVEC *position, i32 snap_
         } else {
             player_index = object->object_id;
         }
-        facing = (u16)starts[player_index].angle;
         object->pitch_angle = 0;
+        facing = (u16)starts[player_index].angle;
         object->movement_facing_angle = facing;
         object->facing_angle = facing;
         object->movement_angle = facing;
@@ -3400,7 +3399,7 @@ void ResetPlayer(GAMEOBJECT *object, i32 reset_moves, NUVEC *position, i32 snap_
         GizForce_ResetLOS(object);
         PortalGameObject(object, 1, 1, -1, WORLD->current_gscn);
         if ((ResetBits & 2) != 0 || object->dead != 0 || restore_hitpoints != 0) {
-            object->current_hp = (i8)DEFAULT_PLAYERHITPOINTS;
+            object->current_hp = DEFAULT_PLAYERHITPOINTS;
             if (object->current_hp > object->max_hitpoints) {
                 object->current_hp = (i8)object->max_hitpoints;
             }
@@ -4053,8 +4052,8 @@ i32 DrawGameObjectsProcess(void) {
             NuMtxPreRotateY(&matrix, object->player.tertiary_lean_angle);
         }
         ApplyExtraRotation(object, &matrix);
-        if ((u8)object->movement_mode != 4 && (object->player.character_context == CHARACTER_CONTEXT_DROP_IN ||
-                                               object->player.character_context == CHARACTER_CONTEXT_DROP_OUT)) {
+        if (object->movement_mode != 4 && (object->player.character_context == CHARACTER_CONTEXT_DROP_IN ||
+                                           object->player.character_context == CHARACTER_CONTEXT_DROP_OUT)) {
             NUVEC displacement;
             f32 offset;
             offset = object->character_data->collision_radius * object->character_data->model_scale * 7.5;
@@ -4541,7 +4540,7 @@ extern "C" void DrawParaphernalia(GAMEOBJECT *object) {
     } else if (object->player.glow_alpha > 0.0f && object->player.glow_radius > 0.0f &&
                WORLD->level_objects[object->player.glow_model].active != 0 &&
                (object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_CAN_DRAG_BOMBS) == 0) {
-        held_glow_alpha = (object->player.glow_alpha / FORCEGLOWTIME);
+        held_glow_alpha = object->player.glow_alpha / FORCEGLOWTIME;
         DrawForceGlowSprite(&object->player.glow_position, object->player.glow_radius, object->player.glow_model, held_glow_alpha, object);
     }
     if (Cheat_IsOn(2)) {
@@ -4596,8 +4595,8 @@ extern "C" void DrawParaphernalia(GAMEOBJECT *object) {
     }
     if ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_TRANSFORMATRON) != 0 && object->player.glow_alpha > 0.0f &&
         object->player.glow_radius > 0.0f) {
-        transform_alpha = ((f32)(object->player.glow_alpha * 0.6000000238418579 + 0.4000000059604645));
-        transform_radius = ((f32)((object->player.glow_alpha * 0.20000004768371582 + 1.399999976158142) * object->player.glow_radius));
+        transform_alpha = (f32)(object->player.glow_alpha * 0.6000000238418579 + 0.4000000059604645);
+        transform_radius = (f32)((object->player.glow_alpha * 0.20000004768371582 + 1.399999976158142) * object->player.glow_radius);
         TransformDrawTarget(&object->player.glow_position, transform_radius, transform_alpha);
     }
     config = object->character_data->game_character;
@@ -4652,7 +4651,7 @@ extern "C" void DrawParaphernalia(GAMEOBJECT *object) {
                 NuMtxRotateX(&matrix, ((u16)(((i32)(fraction * -65536.0)))));
                 NuMtxRotateY(&matrix, object->movement_angle);
                 NuMtxTranslate(&matrix, &object->player.locator_matrices[0].translation);
-                special_phase = ((i32)(fraction * 32768.0));
+                special_phase = (i32)(fraction * 32768.0);
                 matrix.m31 = matrix.m31 + NuTrigTable[(special_phase >> 1) & 0x7fff] * 0.20000000298023224;
                 DrawObjectOnCharacter(WORLD, object, 0xf9, NULL, 0, -1, &matrix, object->reflection_active, object->layer_mask, NULL, NULL,
                                       1.0f, 1.0f);
@@ -4822,7 +4821,7 @@ void Players_Init(void) {
             players[PLAYERCOUNT]->player.torpedo = GetTorpedoPacket();
             ++PLAYERCOUNT;
             object->flags_1044 |= 1;
-            object->max_hitpoints = (u8)DEFAULT_PLAYERHITPOINTS;
+            object->max_hitpoints = DEFAULT_PLAYERHITPOINTS;
             object->helmet = HELMET_NONE;
             if (UsePlayerList != 0) {
                 i32 slot = object->player_index;

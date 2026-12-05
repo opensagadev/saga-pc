@@ -689,7 +689,8 @@ extern "C" void UpdatePushBlocks(void *world_ptr, void *, f32) {
                         NUVEC *translation = &NuSpecialGetInstanceMtx(&p->end_position_specials[j])->translation;
                         NUVEC *target = &p->snap_positions[p->snap_index];
                         f32 z_product = (target->z - p->end_position_origins[j].z) * fraction;
-                        translation->x = p->end_position_origins[j].x + ((target->x - p->end_position_origins[j].x) * fraction);
+                        f32 x_product = (target->x - p->end_position_origins[j].x) * fraction;
+                        translation->x = x_product + p->end_position_origins[j].x;
                         translation->z = p->end_position_origins[j].z + z_product;
                         NuSpecialUpdate(&p->end_position_specials[j]);
                     }
@@ -1032,10 +1033,9 @@ extern "C" {
             return 0;
         }
         for (index = 0; index < 8; ++index) {
-            GAMEOBJECT *object = Player[index];
-            if (object != NULL && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
-                object->character_model->model_data_b[LEGOACT_PUSH] != NULL &&
-                NearestPushBlock(WORLD, &object->collision_position, 2.0f) != NULL) {
+            if (Player[index] != NULL && (Player[index]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
+                Player[index]->character_model->model_data_b[LEGOACT_PUSH] != NULL &&
+                NearestPushBlock(WORLD, &Player[index]->collision_position, 2.0f) != NULL) {
                 return 1;
             }
         }

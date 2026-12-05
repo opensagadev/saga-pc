@@ -335,11 +335,11 @@ extern "C" {
                 if (!closed) {
                     if ((flags & PORTALDOOR_OPENED) == 0) {
                         NuPortalSetActive(world->current_gscn, door->portal_id, 1);
-                        door->flags = ((u16)((door->flags & ~PORTALDOOR_CLOSED) | PORTALDOOR_OPENED));
+                        door->flags = (u16)((door->flags & ~PORTALDOOR_CLOSED) | PORTALDOOR_OPENED);
                     }
                 } else if ((flags & PORTALDOOR_OPENED) != 0 || (flags & PORTALDOOR_CLOSED) == 0) {
                     NuPortalSetActive(world->current_gscn, door->portal_id, 0);
-                    door->flags = ((u16)((door->flags & ~PORTALDOOR_OPENED) | PORTALDOOR_CLOSED));
+                    door->flags = (u16)((door->flags & ~PORTALDOOR_OPENED) | PORTALDOOR_CLOSED);
                 }
             }
         }
@@ -470,7 +470,7 @@ extern "C" {
         i32 was_loaded = world->loaded != 0;
         SetLevelExBlowupFlags(0);
         if (was_loaded != 0) {
-            if (world->level_idx == level_index && (u8)LDataList[level_index].area_index != 0xff && new_level_from_menu == 0) {
+            if (world->level_idx == level_index && LDataList[level_index].area_index != -1 && new_level_from_menu == 0) {
                 return 0;
             }
             WorldInfo_Dump(world);

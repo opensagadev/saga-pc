@@ -369,8 +369,7 @@ extern "C" {
         }
     }
 
-    void GizBuildItPushAwayFromStart(GAMEOBJECT *player, void *context) {
-        GIZBUILDIT *buildit = (GIZBUILDIT *)context;
+    void GizBuildItPushAwayFromStart(GAMEOBJECT *player, GIZBUILDIT *buildit) {
         GIZBUILDITANIMDATA_s *data;
         GAMEANIMOBJ *object;
         NUVEC maximum = v000;
@@ -433,7 +432,8 @@ extern "C" {
                     minimum.z = dz;
                 }
             }
-            radius = NuFsqrt(maximum.z * maximum.z + maximum.x * maximum.x);
+            radius = maximum.z * maximum.z + maximum.x * maximum.x;
+            radius = NuFsqrt(radius);
         }
         maximum.x += centre.x;
         maximum.z += centre.z;
@@ -1350,7 +1350,7 @@ extern "C" {
                                 f32 sine = NU_SIN_LUT((f64)phase * 16384.0 + 32768.0 + 16384.0);
                                 f64 progress = (f64)sine + 1.0;
                                 f32 turns = progress * 5.0;
-                                angle = (u16)(i32)((f64)turns * 360.0 * 65536.0 / 360.0 + (facing - 0x4000));
+                                angle = (u16)(i32)(turns * 360.0f * 65536.0f / 360.0f + (facing - 0x4000));
                                 angle_step = (u16)(i32)BuildItSafeRatio(65536.0f, buildit->anim_object_count);
                                 radius = 0.5 - progress * (f64)0.3f;
                             }

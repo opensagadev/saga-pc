@@ -919,7 +919,7 @@ extern "C" void MiniKitDetector(NUVEC *position) {
     message.flags = GAMEMSG_WORLD_POSITION | GAMEMSG_FOLLOW | GAMEMSG_ONE_FRAME | GAMEMSG_BEHIND_CAMERA;
     message.scale = 0.6f;
     message.slot_flags = 4;
-    message.draw_fn = ((void *)(GameMsg_Draw_MiniKitDetector));
+    message.draw_fn = (void *)(GameMsg_Draw_MiniKitDetector);
     AddGameMsg(&message);
 }
 

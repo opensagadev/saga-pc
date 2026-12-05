@@ -921,9 +921,9 @@ void MoveSplinePosition(SPLINEPOS *position, f32 distance) {
             do {
                 position->segment_distance += distance;
                 if (!(position->segment_distance >= position->segment_length)) {
-                    current = ((NUVEC *)((u8 *)(position->spline)->pts + position->segment * (position->spline)->pt_size));
-                    next = ((NUVEC *)((u8 *)(position->spline)->pts +
-                                      ((position->segment + 1) % position->spline->length) * (position->spline)->pt_size));
+                    current = (NUVEC *)((u8 *)(position->spline)->pts + position->segment * (position->spline)->pt_size);
+                    next = (NUVEC *)((u8 *)(position->spline)->pts +
+                                     ((position->segment + 1) % position->spline->length) * (position->spline)->pt_size);
                     NuVecSub(&offset, next, current);
                     fraction = position->segment_length != 0.0f ? position->segment_distance / position->segment_length : 0.0f;
                     NuVecScale(&offset, &offset, fraction);
@@ -943,9 +943,9 @@ void MoveSplinePosition(SPLINEPOS *position, f32 distance) {
                     }
                     position->segment = 0;
                 }
-                current = ((NUVEC *)((u8 *)(position->spline)->pts + position->segment * (position->spline)->pt_size));
-                next = ((NUVEC *)((u8 *)(position->spline)->pts +
-                                  ((position->segment + 1) % position->spline->length) * (position->spline)->pt_size));
+                current = (NUVEC *)((u8 *)(position->spline)->pts + position->segment * (position->spline)->pt_size);
+                next = (NUVEC *)((u8 *)(position->spline)->pts +
+                                 ((position->segment + 1) % position->spline->length) * (position->spline)->pt_size);
                 position->segment_distance = 0.0f;
                 position->segment_length = NuVecDist(next, current, &offset);
                 if (distance == 0.0f) {
@@ -957,9 +957,9 @@ void MoveSplinePosition(SPLINEPOS *position, f32 distance) {
         do {
             position->segment_distance += distance;
             if (!(position->segment_distance < 0.0f)) {
-                current = ((NUVEC *)((u8 *)(position->spline)->pts + position->segment * (position->spline)->pt_size));
-                next = ((NUVEC *)((u8 *)(position->spline)->pts +
-                                  ((position->segment + 1) % position->spline->length) * (position->spline)->pt_size));
+                current = (NUVEC *)((u8 *)(position->spline)->pts + position->segment * (position->spline)->pt_size);
+                next = (NUVEC *)((u8 *)(position->spline)->pts +
+                                 ((position->segment + 1) % position->spline->length) * (position->spline)->pt_size);
                 NuVecSub(&offset, next, current);
                 fraction = position->segment_length != 0.0f ? position->segment_distance / position->segment_length : 0.0f;
                 NuVecScale(&offset, &offset, fraction);
@@ -979,9 +979,9 @@ void MoveSplinePosition(SPLINEPOS *position, f32 distance) {
                 }
                 position->segment = (i16)(points - 2);
             }
-            current = ((NUVEC *)((u8 *)(position->spline)->pts + position->segment * (position->spline)->pt_size));
-            next = ((NUVEC *)((u8 *)(position->spline)->pts +
-                              ((position->segment + 1) % position->spline->length) * (position->spline)->pt_size));
+            current = (NUVEC *)((u8 *)(position->spline)->pts + position->segment * (position->spline)->pt_size);
+            next = (NUVEC *)((u8 *)(position->spline)->pts +
+                             ((position->segment + 1) % position->spline->length) * (position->spline)->pt_size);
             position->segment_length = NuVecDist(next, current, &offset);
             position->segment_distance = position->segment_length;
             if (distance == 0.0f) {
@@ -1025,7 +1025,7 @@ void GetNearestSplinePos(NUVEC *origin, SPLINEPOS *result, NUGSPLINE *spline, i3
     if (last_point < 0 || last_point > point_count) {
         last_point = point_count;
     }
-    point = ((NUVEC *)((u8 *)(spline)->pts + index * (spline)->pt_size));
+    point = (NUVEC *)((u8 *)(spline)->pts + index * (spline)->pt_size);
     do {
         f32 distance = NuVecDistSqr(origin, point, &offset);
         if (distance < nearest) {
@@ -1037,8 +1037,8 @@ void GetNearestSplinePos(NUVEC *origin, SPLINEPOS *result, NUGSPLINE *spline, i3
     } while (index < last_point);
 
     spline = result->spline;
-    current = ((NUVEC *)((u8 *)(spline)->pts + result->segment * (spline)->pt_size));
-    next = ((NUVEC *)((u8 *)(spline)->pts + ((result->segment + 1) % spline->length) * (spline)->pt_size));
+    current = (NUVEC *)((u8 *)(spline)->pts + result->segment * (spline)->pt_size);
+    next = (NUVEC *)((u8 *)(spline)->pts + ((result->segment + 1) % spline->length) * (spline)->pt_size);
     result->segment_distance = 0.0f;
     result->segment_length = NuVecDist(next, current, &offset);
     result->position = *current;
@@ -1383,8 +1383,8 @@ extern "C" void DrawRectRGBA(f32 x, f32 y, f32 width, f32 height, i32 colour, NU
     i32 rect_height;
     width *= scale;
     height *= scale;
-    rect_width = (width * 10240.0 * 0.5);
-    rect_height = (height * 3584.0 * 0.5);
+    rect_width = width * 10240.0 * 0.5;
+    rect_height = height * 3584.0 * 0.5;
     if ((alignment & 5) == 4) {
         y += height;
     } else if ((alignment & 5) == 0) {
@@ -1545,10 +1545,9 @@ void DrawObjectOnCharacter(WORLDINFO *world, GAMEOBJECT *object, i32 object_id, 
         axis = object->reflection_enabled;
     } else {
         id = dco_id;
-        if (id == -1 || dco_gcdata == NULL || dco_cmodel == NULL) {
+        if (id == -1 || dco_gcdata == NULL || (model = dco_cmodel) == NULL) {
             return;
         }
-        model = dco_cmodel;
         hat = dco_wearinghat;
         plane = dco_reflectcoord;
         axis = dco_reflectaxis;
@@ -1704,8 +1703,8 @@ void InitSplinePosition(SPLINEPOS *position, NUGSPLINE *spline, f32 distance, i3
     }
     position->spline = spline;
     position->looping = (i8)looping;
-    first = ((NUVEC *)((u8 *)(spline)->pts + 0 * (spline)->pt_size));
-    second = ((NUVEC *)((u8 *)(spline)->pts + 1 * (spline)->pt_size));
+    first = (NUVEC *)((u8 *)(spline)->pts + 0 * (spline)->pt_size);
+    second = (NUVEC *)((u8 *)(spline)->pts + 1 * (spline)->pt_size);
     position->segment_length = NuVecDist(second, first, &offset);
     if (distance > 0.0f) {
         MoveSplinePosition(position, distance);

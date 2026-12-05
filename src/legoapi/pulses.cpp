@@ -83,6 +83,7 @@ void Pulses_Configure(WORLDINFO *world, char *config) {
     NUFPAR *parser;
     LEVEL_SFX_PULSE pulse_sys;
     PULSE *pulse;
+    i32 done;
     world->pulses_sys = NULL;
     if (world->current_gscn == NULL) {
         return;
@@ -93,59 +94,41 @@ void Pulses_Configure(WORLDINFO *world, char *config) {
         return;
     }
 
-    world->giz_buffer.addr = ((world->giz_buffer.addr + 3U) & ~3U);
+    world->giz_buffer.addr = (world->giz_buffer.addr + 3U) & ~3U;
     memset(&pulse_sys, 0, sizeof(pulse_sys));
 
-    pulse = (PULSE *)world->giz_buffer.addr;
-    pulse_sys.pulses = pulse;
+    pulse_sys.pulses = (PULSE *)world->giz_buffer.addr;
     pulse_sys.sfx_turn_on = -1;
     pulse_sys.sfx_turn_off = -1;
     pulse_sys.sfx_on_loop = -1;
     pulse_sys.sfx_off_loop = -1;
     pulse_sys.sfx_hit_player = -1;
     pulse_sys.collide_radius = 1.0f;
-    pulse_sys.debris_hit_player = -1;
     pulse_sys.radial_hit_direction = 1;
+    pulse_sys.debris_hit_player = -1;
+    pulse = pulse_sys.pulses;
 
-outer_lines:
-    while (NuFParGetLine(parser) != 0) {
-        if (NuFParGetWord(parser) == 0) {
-            break;
-        }
+    done = 0;
+    while (!done && NuFParGetLine(parser) != 0 && NuFParGetWord(parser) != 0) {
         if (NuStrICmp(parser->word_buffer_ptr, "pulses_start") == 0) {
-            for (;;) {
-                if (NuFParGetLine(parser) == 0) {
-                    goto outer_lines;
-                }
+            while (!done && NuFParGetLine(parser) != 0) {
                 memset(pulse, 0, sizeof(*pulse));
                 if (NuFParGetWord(parser) == 0) {
                     continue;
                 }
 
                 if (NuStrICmp(parser->word_buffer_ptr, "pulses_end") == 0) {
-                    break;
-                }
-
-                if (NuStrICmp(parser->word_buffer_ptr, "sfx_onloop") == 0) {
-                    if (NuFParGetWord(parser) != 0) {
-                        pulse_sys.sfx_on_loop = (i16)GetSfxId(parser->word_buffer_ptr);
-                    }
-                } else if (NuStrICmp(parser->word_buffer_ptr, "sfx_offloop") == 0) {
-                    if (NuFParGetWord(parser) != 0) {
-                        pulse_sys.sfx_off_loop = (i16)GetSfxId(parser->word_buffer_ptr);
-                    }
-                } else if (NuStrICmp(parser->word_buffer_ptr, "sfx_turnon") == 0) {
-                    if (NuFParGetWord(parser) != 0) {
-                        pulse_sys.sfx_turn_on = (i16)GetSfxId(parser->word_buffer_ptr);
-                    }
-                } else if (NuStrICmp(parser->word_buffer_ptr, "sfx_turnoff") == 0) {
-                    if (NuFParGetWord(parser) != 0) {
-                        pulse_sys.sfx_turn_off = (i16)GetSfxId(parser->word_buffer_ptr);
-                    }
-                } else if (NuStrICmp(parser->word_buffer_ptr, "sfx_hitplayer") == 0) {
-                    if (NuFParGetWord(parser) != 0) {
-                        pulse_sys.sfx_hit_player = (i16)GetSfxId(parser->word_buffer_ptr);
-                    }
+                    done = 1;
+                } else if (NuStrICmp(parser->word_buffer_ptr, "sfx_onloop") == 0 && NuFParGetWord(parser) != 0) {
+                    pulse_sys.sfx_on_loop = (i16)GetSfxId(parser->word_buffer_ptr);
+                } else if (NuStrICmp(parser->word_buffer_ptr, "sfx_offloop") == 0 && NuFParGetWord(parser) != 0) {
+                    pulse_sys.sfx_off_loop = (i16)GetSfxId(parser->word_buffer_ptr);
+                } else if (NuStrICmp(parser->word_buffer_ptr, "sfx_turnon") == 0 && NuFParGetWord(parser) != 0) {
+                    pulse_sys.sfx_turn_on = (i16)GetSfxId(parser->word_buffer_ptr);
+                } else if (NuStrICmp(parser->word_buffer_ptr, "sfx_turnoff") == 0 && NuFParGetWord(parser) != 0) {
+                    pulse_sys.sfx_turn_off = (i16)GetSfxId(parser->word_buffer_ptr);
+                } else if (NuStrICmp(parser->word_buffer_ptr, "sfx_hitplayer") == 0 && NuFParGetWord(parser) != 0) {
+                    pulse_sys.sfx_hit_player = (i16)GetSfxId(parser->word_buffer_ptr);
                 } else if (NuStrICmp(parser->word_buffer_ptr, "collide_radius") == 0) {
                     pulse_sys.collide_radius = NuFParGetFloat(parser);
                 } else if (NuStrICmp(parser->word_buffer_ptr, "hit_direction_line") == 0) {
@@ -156,10 +139,8 @@ outer_lines:
                     pulse_sys.hit_direction_line = NuFParGetFloat(parser);
                     pulse_sys.hit_direction_radius_origin = NuFParGetFloat(parser);
                     pulse_sys.radial_hit_direction = 1;
-                } else if (NuStrICmp(parser->word_buffer_ptr, "debris_hitplayer") == 0) {
-                    if (NuFParGetWord(parser) != 0) {
-                        pulse_sys.debris_hit_player = (i16)FindGameDebris(world->game_debris_sys, parser->word_buffer_ptr);
-                    }
+                } else if (NuStrICmp(parser->word_buffer_ptr, "debris_hitplayer") == 0 && NuFParGetWord(parser) != 0) {
+                    pulse_sys.debris_hit_player = (i16)FindGameDebris(world->game_debris_sys, parser->word_buffer_ptr);
                 } else if (NuStrICmp(parser->word_buffer_ptr, "pulse") == 0 && NuFParGetWord(parser) != 0 &&
                            NuSpecialFind(world->current_gscn, &pulse->special, parser->word_buffer_ptr, 1) != 0) {
                     while (NuFParGetWord(parser) != 0) {
@@ -194,7 +175,6 @@ outer_lines:
                     }
                 }
             }
-            break;
         }
     }
 
@@ -206,7 +186,7 @@ outer_lines:
     world->giz_buffer.addr = (u32)pulse;
     world->pulses_sys = (LEVEL_SFX_PULSE *)world->giz_buffer.addr;
     *world->pulses_sys = pulse_sys;
-    world->giz_buffer.addr = ((world->giz_buffer.addr + sizeof(LEVEL_SFX_PULSE) + 3U) & ~3U);
+    world->giz_buffer.addr = (world->giz_buffer.addr + sizeof(LEVEL_SFX_PULSE) + 3U) & ~3U;
 }
 
 void Pulses_Reset(LEVEL_SFX_PULSE *system) {

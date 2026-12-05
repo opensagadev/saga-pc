@@ -714,7 +714,8 @@ i32 CanWearHatsInFreePlay(i32 id) {
     if ((flags & (CHARACTER_MODEL_DROID | CHARACTER_MODEL_BOUNTY_HUNTER)) == (CHARACTER_MODEL_DROID | CHARACTER_MODEL_BOUNTY_HUNTER)) {
         return 0;
     }
-    if ((flags & CHARACTER_MODEL_TELEPORT) == 0 && (flags & (CHARACTER_MODEL_JEDI | CHARACTER_MODEL_BLASTER)) == 0) {
+    if ((flags & CHARACTER_MODEL_TELEPORT) == 0 &&
+        (flags & (CHARACTER_MODEL_JEDI | CHARACTER_MODEL_BLASTER | CHARACTER_MODEL_TELEPORT)) == 0) {
         return 0;
     }
     return 1;

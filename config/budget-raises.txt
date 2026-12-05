@@ -430,6 +430,28 @@ config/oddscan-budget.json magic-flag 2557 the legogame constant-first compariso
 config/oddscan-budget.json magic-state 4302 NetStats::Draw stores its graph colours as ARGB literals in each overbrightening branch, as the inlined colour helper does
 config/oddscan-budget.json magic-flag 2558 InitStatusScreen_Alt sets the status packet's character flag through the new byte member instead of a (u8 *) cast of flags
 config/oddscan-budget.json placeholder-field 1079 STATUSPACKET_LSW_s gives the top byte of flags its own u8 member, so the three bytes before it need a placeholder array
+config/castscan-budget.json void-pointer-cpp 1360 the four C cutscene files are now the one C++ unit cutscene_include.cpp that retail compiled (registers kept across its own hooks), so its void * results need C++ casts
+config/castscan-budget.json declaration-type 834 casts carried over unchanged into the C++ cutscene unit cutscene_include.cpp, which the scanner now classifies as C++ casts
+config/castscan-budget.json layout-compatible 48 casts carried over unchanged into the C++ cutscene unit cutscene_include.cpp
+config/castscan-budget.json record-pun 360 casts carried over unchanged into the C++ cutscene unit cutscene_include.cpp
+config/oddscan-budget.json volatile-other 64 CutSceneLoadingInstance points at data the background cutscene loader thread fills (instNuGCutSceneServiceLoad reloads it after every field access) and PCThreadCriticalSectionCount is a count shared between threads; both are thread-shared like the SoundQueue fields
+config/oddscan-budget.json dense-function 1180 the cutscene functions gathered into cutscene_include.cpp keep their bodies unchanged
+config/warning-budget.json Matching/C4789 1 ClearLevData clears LevInstAnim and the MiscTime/TargetDeg globals after it with one 48-byte memset, as retail does (push 0x30); VC8 warns about the overrun
+config/warning-budget.json Debug/C4789 1 the same ClearLevData 48-byte clear in the Debug build
+config/castscan-budget.json truncation 2179 Teleport_NetMoveCode reads the i32 rotation as (u16) for the flap angle, as retail's 16-bit loads show
+config/oddscan-budget.json volatile-other 65 stream_cut_issued is cleared by the cutscene loader thread's acknowledgement (bgAckStreamCutScene), so CutScenes_BGLoadManager reads it as volatile like waiting_for_level
+config/oddscan-budget.json address-name 6318 fun_005c64b0, fun_005c6640, fun_005e8510 (dynamic geometry publish/skin matrices), fun_00602a90 (gobj child deep copy, recursive) and fun_0064a1a0 (part emitter reset) have no name in any symbol source; their globals dat_00806b98 (beside the unnamed dat_00806b84..90 debug switches), dat_02920998 and dat_00921220 (NuErrorCheck's report bits, set by nothing in the tree) neither
+config/oddscan-budget.json hex-name 123 nuglobalrndrstate_s gaps at 0x01a/0x01c/0x02a are single u16 fields: u8 or u16 arrays put a /GS cookie into NuGScnReadForMultiRender, whose local NUGLOBALRNDRSTATE copy has none in retail
+config/oddscan-budget.json magic-flag 2560 NuErrorCheck tests bits 2 and 1 of dat_00921220; nothing in the tree sets the word, so the bits have no evidence for names
+config/oddscan-budget.json placeholder-field 1082 nuglobalrndrstate_s 0x018-0x02a gaps split into single u16 fields (no /GS cookie in NuGScnReadForMultiRender), and the PC_GOBJ_REGISTRY_CHILD 0x04/0x08 words fun_00602a90 hands over from the source (cleared to 0/-1) whose meaning nothing else shows
+config/castscan-budget.json duplicate-type 52 fun_005c64b0 passes its publish skin ref and record to PcInitializeGeometryBasis/PcTransformDynamicGeometry, whose PC_GEOMETRY_BASIS_SOURCE/SKIN/MESH views are defined in nu3d_pc_includes.cpp, as the existing PcInitializeDynamicGeometryBuffers call does
+config/castscan-budget.json int-pointer 640 NuGScnReadForMultiRender places the render state copy at the 16-byte aligned buffer address
+config/castscan-budget.json raw-offset 364 NuGScnReadForMultiRender relocation fix-up: the moved scene, its ingest file and the texture animation material/environment/next/previous pointers are rebased by the byte delta
+config/castscan-budget.json signedness 1801 fun_005e8510 reads ANI3_HEADER.node_count (u16 everywhere else, movzx) as signed i16, as retail's movsx shows
+config/castscan-budget.json void-pointer-cpp 1370 fun_00602a90 (C++ unit) converts its NuAlloc/NuGobjAllocBlock results for the copied child, groups, group words, extra vertices and morph resource arrays, and fun_005e8510 its matrix block
+config/declscan-budget.json D 35 fun_005c64b0 declares PCGeometrySortItems and PCDynamicGeometryLock/Unlock/CopyOutput with its publish record type; the nu3d_pc_includes.cpp definitions take PC_DYNAMIC_GEOMETRY, the same record under another name
+config/oddscan-budget.json long-file 13 rtl.cpp is one retail compiland (rtl.c and rtlhelper.cpp gathered in address order; retail inlines fogAlloc into FogHelper::CreateObject)
+config/castscan-budget.json void-pointer-cpp 1375 rtl.c is now part of the C++ unit rtl.cpp that retail compiled with rtlhelper.cpp, so its void * results (index buffer, loaded set, burn set, the public void * set parameters) need C++ casts
 config/oddscan-budget.json comment-retail 18 edpartParticleReset (0x64a1a0) preserves the retail 512-emitter reset bound despite the PC array containing only 40 entries.
 config/oddscan-budget.json match-exception 82 edpartParticleReset (0x64a1a0): PC instructions and the Android body both retain the 512-emitter reset bound; document that native overrun instead of adding a guard.
 config/oddscan-budget.json address-name 4689 Recover the 129-byte specular-light state wrapper at 0x5c1570 as fun_005c1570; its original name is unknown and its C linkage keeps the existing address-name classification.
@@ -458,11 +480,16 @@ config/castscan-budget.json const 981 inherit upstream 4021a0d90: the gameliball
 config/castscan-budget.json declaration-type 848 inherit upstream 4021a0d90: the gameliball C++ unity conversion requires explicit pointer conversions (upstream lowered its 853 allowance to 848); the fork CI merge base predates that conversion.
 config/oddscan-budget.json address-name 6314 two recovered V2SessionManager accessors retain their unknown native-address names at the definitions and call sites; their original source names are unavailable.
 config/oddscan-budget.json address-name 6315 recover the native translation-row helper at 0x00634150 called by VuMtx::SetTranslation; retain its address name because the original unit-local name is unknown.
-
 config/oddscan-budget.json comment-retail 20 document the existing native shader-handle bound while replacing prefix views with the actual NuShaderObject slots.
 config/oddscan-budget.json match-exception 73 PCShaderRecordFromHandle preserves the native acceptance of handle 400, one past the 400-element array; the recovered class type does not add a guard.
-
 config/castscan-budget.json signedness 1812 lower the batch's previous 1817 allowance after integrating df37aee7e; preserve the recovered native scene, palette and geometry pointer/record conversions.
 config/castscan-budget.json void-pointer-cpp 1310 lower the batch's previous 1311 allowance after integrating main; retain required NuMemAlloc and PCDynamicGeometryLock conversions in recovered scene/geometry cloning.
 config/oddscan-budget.json address-name 6317 recover the native depth-state helper copy at 0x005f8810 and its two inlined speed-blur uses; its original name remains unknown.
 config/oddscan-budget.json magic-state 4304 the recovered 0x005f8810 helper retains the same four native post-filter mode cases (0, 2, 1 and 4) as the existing PostFilterSetDepthMode copy.
+config/oddscan-budget.json address-name 6329 merge ef7293e55 with the recovered native specular, depth-state, vector subtraction, translation and session accessor helpers; preserve their unknown address names at definitions and uses.
+config/oddscan-budget.json match-exception 71 retain the native scene-copy chunk updates and second copy pass, the emitter reset array overrun, and the shader handle 400 boundary while integrating upstream cleanup.
+config/castscan-budget.json record-pun 359 inherit ef7293e55, whose consolidated runtime/graphics sources already require this allowance; the batch retains its typed vector and SDK record conversions.
+config/castscan-budget.json signedness 1796 retain signed native ANI3 node counts and geometry capacity comparisons while integrating upstream signedness cleanup.
+config/oddscan-budget.json magic-state 4296 recover the native 0x005f8810 depth-state helper copy, retaining its four post-filter mode cases alongside upstream cleanup.
+config/oddscan-budget.json dense-function 1180 retain the recovered 400-byte geometry publisher and 577-byte palette builder as whole native functions with their allocation, skin and matrix paths.
+config/castscan-budget.json void-pointer-cpp 1376 use the actual typed PCDynamicGeometryCopyOutput declaration instead of the duplicate void-buffer prototype; convert the untyped lock result at its native call site.

@@ -121,9 +121,7 @@ extern "C" {
     extern u32 NuRndrFxColour;
     extern PC_BUFFER_RESOURCE *NuDebrisVertexBuffers[4];
     extern NULGTVERTEX *NuDebrisSystemBuffers[8];
-    extern i32 NuDebrisUseSystemMemory;
     extern u32 NuDebrisMaxVertexCount;
-    extern NULGTVERTEX *NuDebrisVertexData;
     extern u32 NuDebrisFrameVertexCount;
 
     typedef struct debris_particle_chunk_s DEBRIS_PARTICLE_CHUNK;
@@ -311,7 +309,6 @@ extern "C" {
     extern VARIPTR nudlist_stream_cursor;
     void PCDeviceCreateVertexDeclaration(const struct PC_VERTEX_ELEMENT *, struct PC_TEXTURE_RESOURCE **);
     extern DEBRIS_PART_HEADER *NuDebrisLastHeader;
-    extern SCENE_VIDEO_RESOURCE_HEADER SceneVideoResourcesPC;
     extern VARIPTR SceneUploadBufferStartPC;
     extern VARIPTR SceneUploadBufferCursorPC;
     extern VARIPTR SceneUploadBufferEndPC;

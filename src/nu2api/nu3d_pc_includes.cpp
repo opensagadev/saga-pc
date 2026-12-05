@@ -186,21 +186,7 @@ extern "C" {
         u32 vertex_stream_count;                    // 0x1c
     } SCENE_FIXUP_NATIVE;
 
-    struct __declspec(align(16)) PC_GEOMETRY_BASIS_VECTOR { // size 0x10
-
-        union { // size 0xc
-
-            struct {   // size 0xc
-                f32 x; // 0x0
-                f32 y; // 0x4
-                f32 z; // 0x8
-            };
-
-            NUVEC xyz;
-        }; // 0x0
-
-        f32 w; // 0xc
-    };
+    typedef __declspec(align(16)) VuVec PC_GEOMETRY_BASIS_VECTOR;
 
     struct PC_GEOMETRY_BASIS_INPUT_RECORD { // size 0x40
         PC_GEOMETRY_BASIS_VECTOR rows[3];   // 0x00
@@ -809,6 +795,12 @@ extern "C" {
     static void PcVecCross(NUVEC *result, const NUVEC *a, const NUVEC *b) {
         NuVecCross(result, a, b);
     }
+}
+
+static void fun_005f7500(NUVEC &difference, const NUVEC &a, const NUVEC &b) {
+    difference.x = a.x - b.x;
+    difference.y = a.y - b.y;
+    difference.z = a.z - b.z;
 }
 
 static f32 Nu3dPcIncludesVuVecLengthSq(const VuVec &v) {
@@ -3583,10 +3575,10 @@ extern "C" {
         for (i32 i = 0; i < count; ++i) {
             PC_GEOMETRY_BASIS_VECTOR delta;
             NUVEC *position = &output[i].corners[2].position;
-            delta.x = origin.x - position->x;
-            delta.y = origin.y - position->y;
-            delta.z = origin.z - position->z;
-            output[i].distance_squared = Nu3dPcIncludesVuVecLengthSq(*(VuVec *)&delta);
+            NUVEC difference;
+            fun_005f7500(difference, origin.xyz, *position);
+            delta.xyz = difference;
+            output[i].distance_squared = Nu3dPcIncludesVuVecLengthSq(delta);
         }
         for (i32 i = 0; i < count; ++i) {
             items[i].distance_squared = output[items[i].output_index].distance_squared;
@@ -4068,7 +4060,7 @@ extern "C" {
         render_state.reflection_packet_cache = NULL;
     }
 
-    static VARIPTR rndrstream_b = {0};
+    VARIPTR rndrstream_b = {0};
     static VARIPTR rndrstream_a = {0};
     static i32 nurndr_maxstreamsize = 0;
     static i32 rndrstream_buffid = 0;
@@ -4120,8 +4112,9 @@ extern "C" {
             rndrstream_a.void_ptr = NuAlloc(size, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nustream.c", 127);
         } else {
             rndrstream_b.addr = (buffer->addr + 31) & ~31u;
-            rndrstream_a.addr = (rndrstream_b.addr + size + 31) & ~31u;
-            buffer->addr = rndrstream_a.addr + size;
+            buffer->addr = (rndrstream_b.addr + size + 31) & ~31u;
+            rndrstream_a.addr = buffer->addr;
+            buffer->addr += size;
         }
         nurndr_maxstreamsize = size;
         rndrstream_buffid = 0;
@@ -5230,43 +5223,41 @@ extern "C" {
         limit_x = (i32)((u32)PS2_REZ_W << 4);
         limit_y = (i32)((u32)PS2_REZ_H << 4);
         if (right < 0 || x >= limit_x || bottom < 0 || y >= limit_y) {
-            goto empty;
+            x = y = width = height = 0;
+        } else {
+            if (x < 0) {
+                width = right;
+                x = 0;
+                clipped_left = 1;
+            }
+            if (right > limit_x) {
+                width = (i32)((u32)width + (u32)limit_x - (u32)right);
+            }
+            if (y < 0) {
+                height = bottom;
+                y = 0;
+                clipped_top = 1;
+            }
+            if (bottom > limit_y) {
+                height = (i32)((u32)height + (u32)limit_y - (u32)bottom);
+            }
+            if (width <= 0 || height <= 0) {
+                x = y = width = height = 0;
+            } else {
+                rounded_width = (f32)width;
+                NuCameraProjectionGlobalScaleX = (f64)vpCurrent.width / rounded_width;
+                rounded_height = (f32)height;
+                NuCameraProjectionGlobalScaleY = (f64)vpCurrent.height / rounded_height;
+                NuCameraProjectionGlobalOffsetX = (f64)(i32)((u32)vpCurrent.width - (u32)width) / rounded_width;
+                NuCameraProjectionGlobalOffsetY = (f32)(-(f64)(i32)((u32)vpCurrent.height - (u32)height) / (f64)rounded_height);
+                if (clipped_left != 0) {
+                    NuCameraProjectionGlobalOffsetX = -NuCameraProjectionGlobalOffsetX;
+                }
+                if (clipped_top != 0) {
+                    NuCameraProjectionGlobalOffsetY = -NuCameraProjectionGlobalOffsetY;
+                }
+            }
         }
-        if (x < 0) {
-            width = right;
-            x = 0;
-            clipped_left = 1;
-        }
-        if (right > limit_x) {
-            width = (i32)((u32)width + (u32)limit_x - (u32)right);
-        }
-        if (y < 0) {
-            height = bottom;
-            y = 0;
-            clipped_top = 1;
-        }
-        if (bottom > limit_y) {
-            height = (i32)((u32)height + (u32)limit_y - (u32)bottom);
-        }
-        if (width <= 0 || height <= 0) {
-            goto empty;
-        }
-        rounded_width = (f32)width;
-        NuCameraProjectionGlobalScaleX = (f64)vpCurrent.width / rounded_width;
-        rounded_height = (f32)height;
-        NuCameraProjectionGlobalScaleY = (f64)vpCurrent.height / rounded_height;
-        NuCameraProjectionGlobalOffsetX = (f64)(i32)((u32)vpCurrent.width - (u32)width) / rounded_width;
-        NuCameraProjectionGlobalOffsetY = (f32)(-(f64)(i32)((u32)vpCurrent.height - (u32)height) / (f64)rounded_height);
-        if (clipped_left != 0) {
-            NuCameraProjectionGlobalOffsetX = -NuCameraProjectionGlobalOffsetX;
-        }
-        if (clipped_top != 0) {
-            NuCameraProjectionGlobalOffsetY = -NuCameraProjectionGlobalOffsetY;
-        }
-        goto submit;
-    empty:
-        x = y = width = height = 0;
-    submit:
         viewport.x = (u32)(x >> 4);
         viewport.y = (u32)(y >> 4);
         viewport.width = (u32)(width >> 4);
@@ -5328,7 +5319,7 @@ extern "C" {
         LARGE_INTEGER counter;
         QueryPerformanceFrequency(&frequency);
         QueryPerformanceCounter(&counter);
-        return (counter.QuadPart / (f64)frequency.QuadPart * 1000.0);
+        return counter.QuadPart / (f64)frequency.QuadPart * 1000.0;
     }
 
     f32 fun_005ff790(void) {
@@ -5444,10 +5435,10 @@ extern "C" {
 static u32 NuDebrisCurrentVertexCount = 0;
 static u32 NuDebrisVertexBufferSize = 0;
 extern "C" {
-    NULGTVERTEX *NuDebrisVertexData = 0;
+    static NULGTVERTEX *NuDebrisVertexData = 0;
     PC_BUFFER_RESOURCE *NuDebrisVertexBuffers[4] = {0};
     static u32 NuDebrisCurrentBufferIndex;
-    i32 NuDebrisUseSystemMemory = 0;
+    static i32 NuDebrisUseSystemMemory = 0;
 
     /* PC implementation of the NuInitDebrisRenderer family. */
     void debris_InitializeD3D(void) {
@@ -6040,9 +6031,9 @@ extern "C" {
         i32 colour;
         mtl->shader = *description;
         colour = mtl->shader.diffuse_colours[0];
-        mtl->diffuse_r = (colour & 0xff) / 255.0;
-        mtl->diffuse_g = ((colour >> 8) & 0xff) / 255.0;
-        mtl->diffuse_b = ((colour >> 16) & 0xff) / 255.0;
+        mtl->diffuse_r = (colour & 0xff) / 255.0f;
+        mtl->diffuse_g = ((colour >> 8) & 0xff) / 255.0f;
+        mtl->diffuse_b = ((colour >> 16) & 0xff) / 255.0f;
     }
 
     static f32 FrameShaderMaterialAnimationTime = 0;
@@ -6052,8 +6043,8 @@ extern "C" {
         i32 i;
         FrameShaderMaterialAnimationTime += frame_time;
         if (FrameShaderMaterialFirstCall != 0) {
-            for (i = 0; i < nudlist_field_9d8; ++i) {
-                NUDISPLAY_LIST *scene = PCDisplayScenes[i];
+            for (i = 0; i < PCDisplaySceneList.count; ++i) {
+                NUDISPLAY_LIST *scene = PCDisplaySceneList.scenes[i];
                 if (scene->gscene->shader_texture_animation_enabled != 0) {
                     i32 j;
                     for (j = 0; j < (i32)scene->material_count; ++j) {
@@ -6457,7 +6448,7 @@ extern "C" {
     VARIPTR SceneUploadBufferCursorPC = {0};
     VARIPTR SceneUploadBufferEndPC = {0};
     i32 SceneUploadBufferSizePC = 41943040;
-    SCENE_VIDEO_RESOURCE_HEADER SceneVideoResourcesPC = {0};
+    static SCENE_VIDEO_RESOURCE_HEADER SceneVideoResourcesPC = {0};
 
     i32 NuGScnUploadGfxDataFromFilePS(VARIPTR *cursor, VARIPTR end, NUFILE file) {
         i32 section_size;
@@ -6595,17 +6586,16 @@ extern "C" {
             return;
         }
         for (i = 0; i < scene->display_list->item_count; ++i) {
-            NUDISPLAYLISTITEM *item = &scene->display_list->items[i];
-            if (item->type == NUDLIST_LIGHTMAP) {
-                SCENE_TEXTURE_PACKET_B0 *packet = (SCENE_TEXTURE_PACKET_B0 *)item->next;
+            if (scene->display_list->items[i].type == NUDLIST_LIGHTMAP) {
+                SCENE_TEXTURE_PACKET_B0 *packet = (SCENE_TEXTURE_PACKET_B0 *)scene->display_list->items[i].next;
                 if (packet->kind == 2) {
                     for (j = 0; j < 3; ++j) {
                         packet->extra_texture_ids[j] = NuGScnFixupTID(scene, packet->extra_texture_ids[j]);
                     }
                 }
                 packet->texture_id = NuGScnFixupTID(scene, packet->texture_id);
-            } else if (item->type == 0xae || item->type == 0xaf) {
-                SCENE_TEXTURE_PACKET_AE *packet = (SCENE_TEXTURE_PACKET_AE *)item->next;
+            } else if (scene->display_list->items[i].type == 0xae || scene->display_list->items[i].type == 0xaf) {
+                SCENE_TEXTURE_PACKET_AE *packet = (SCENE_TEXTURE_PACKET_AE *)scene->display_list->items[i].next;
                 if (packet != NULL) {
                     for (j = 0; j < 3; ++j) {
                         packet->texture_ids[j] = NuGScnFixupTID(scene, packet->texture_ids[j]);
@@ -6622,17 +6612,16 @@ extern "C" {
             return;
         }
         for (i = 0; i < scene->display_list->item_count; ++i) {
-            NUDISPLAYLISTITEM *item = &scene->display_list->items[i];
-            if (item->type == NUDLIST_LIGHTMAP) {
-                SCENE_TEXTURE_PACKET_B0 *packet = (SCENE_TEXTURE_PACKET_B0 *)item->next;
+            if (scene->display_list->items[i].type == NUDLIST_LIGHTMAP) {
+                SCENE_TEXTURE_PACKET_B0 *packet = (SCENE_TEXTURE_PACKET_B0 *)scene->display_list->items[i].next;
                 if (packet->kind == 2) {
                     for (j = 0; j < 3; ++j) {
                         packet->extra_texture_ids[j] = NuGScnRestoreTID(scene, packet->extra_texture_ids[j]);
                     }
                 }
                 packet->texture_id = NuGScnRestoreTID(scene, packet->texture_id);
-            } else if (item->type == 0xae || item->type == 0xaf) {
-                SCENE_TEXTURE_PACKET_AE *packet = (SCENE_TEXTURE_PACKET_AE *)item->next;
+            } else if (scene->display_list->items[i].type == 0xae || scene->display_list->items[i].type == 0xaf) {
+                SCENE_TEXTURE_PACKET_AE *packet = (SCENE_TEXTURE_PACKET_AE *)scene->display_list->items[i].next;
                 if (packet != NULL) {
                     for (j = 0; j < 3; ++j) {
                         packet->texture_ids[j] = NuGScnRestoreTID(scene, packet->texture_ids[j]);
@@ -7076,7 +7065,7 @@ extern "C" {
         i32 g;
         i32 b;
         if (colour[0] == 0 && colour[1] == 0 && colour[2] == 0) {
-            r = g = b = table[0];
+            b = g = r = table[0];
         } else {
             r = table[colour[0]] + offset;
             g = table[colour[1]] + offset;
@@ -7118,7 +7107,7 @@ extern "C" {
 
     void NuDisplayListInit(VARIPTR *cursor, i32 arg2) {
         NuRndrStateInit();
-        nudlist_field_9d8 = 0;
+        PCDisplaySceneList.count = 0;
         nudlist_field_e80 = 0;
         sort_list = NULL;
         PCMaterialAnimSets = NULL;
@@ -7804,14 +7793,14 @@ extern "C" {
             ClipCornerBlocks[1].y[3] = min->y;
             ClipCornerBlocks[1].z[3] = max->z;
             PCVecMtxTransformClipBlocks(ClipTransformedBlocks, ClipCornerBlocks, &clip_test_mtx, 8, outcode);
-            if ((clip_outcode_workspace_prefix[7] & clip_outcode_workspace_prefix[6] & clip_outcode_workspace_prefix[5] &
-                 clip_outcode_workspace_prefix[4] & clip_outcode_workspace_prefix[3] & clip_outcode_workspace_prefix[2] &
-                 clip_outcode_workspace_prefix[1] & clip_outcode_workspace_prefix[0]) != 0) {
+            if ((clip_outcode_workspace_prefix[0] & clip_outcode_workspace_prefix[1] & clip_outcode_workspace_prefix[2] &
+                 clip_outcode_workspace_prefix[3] & clip_outcode_workspace_prefix[4] & clip_outcode_workspace_prefix[5] &
+                 clip_outcode_workspace_prefix[6] & clip_outcode_workspace_prefix[7]) != 0) {
                 return 0;
             }
-            return (clip_outcode_workspace_prefix[7] | clip_outcode_workspace_prefix[6] | clip_outcode_workspace_prefix[5] |
-                    clip_outcode_workspace_prefix[4] | clip_outcode_workspace_prefix[3] | clip_outcode_workspace_prefix[2] |
-                    clip_outcode_workspace_prefix[1] | clip_outcode_workspace_prefix[0]) != 0
+            return (clip_outcode_workspace_prefix[0] | clip_outcode_workspace_prefix[1] | clip_outcode_workspace_prefix[2] |
+                    clip_outcode_workspace_prefix[3] | clip_outcode_workspace_prefix[4] | clip_outcode_workspace_prefix[5] |
+                    clip_outcode_workspace_prefix[6] | clip_outcode_workspace_prefix[7]) != 0
                        ? 2
                        : 1;
         }
@@ -8357,7 +8346,7 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             PCDeviceSetTexture(3, input->resource);
             PCDeviceBackend.DrawPostEffectQuad();
             {
-                POST_SHADER_PROGRAM *bound = (PostBlurAuxProgram);
+                POST_SHADER_PROGRAM *bound = PostBlurAuxProgram;
                 if (bound != NULL) {
                     if (NuDisplayHandlerVertexShaderCache != bound->vertex_shader) {
                         PCDeviceSetVertexShader(bound->vertex_shader);
@@ -9223,10 +9212,9 @@ extern "C" void NuDisplayListShadowMaterial(void *data) {
             NuShaderManagerBindShader(shader);
             PCDeviceSetVertexDeclaration(material->vertex_declaration);
         }
-        u32 flags = material->attribs.word;
-        u32 z_mode = flags & 0xc000;
-        if (z_mode == 0x4000) {
-            material->attribs.word = (flags & 0xffff7fff) | z_mode;
+        /* A bitfield store of the value just tested: VC8 keeps the test and the store. */
+        if (material->attribs.z_mode == NUMTL_ZMODE_READ_ONLY) {
+            material->attribs.z_mode = NUMTL_ZMODE_READ_ONLY;
         }
         NuMtlSetRenderStatesPS(material);
         PCDeviceSetRenderState(D3DRS_ALPHABLENDENABLE, 0);
@@ -9829,13 +9817,15 @@ extern "C" {
 
     void fun_00609c40(PC_GOBJ_REGISTRY_CHILD *child, i32 use_copy) {
         if (use_copy != 0 && child->owned_buffer != NULL) {
-            if (child->locked_vertices == NULL) {
+            void *vertices = child->locked_vertices;
+            if (vertices == NULL) {
                 PCDeviceLockVertexBuffer(0, 0, &child->locked_vertices, 0, child->vertex_buffer);
-                if (child->locked_vertices == NULL) {
+                vertices = child->locked_vertices;
+                if (vertices == NULL) {
                     PCGraphicsError();
                 }
             }
-            memcpy(child->locked_vertices, child->owned_buffer, fun_00602f50(child->vertex_type) * child->vertex_count);
+            memcpy(vertices, child->owned_buffer, fun_00602f50(child->vertex_type) * child->vertex_count);
         }
         if (child->locked_vertices != NULL) {
             PCDeviceUnlockVertexBuffer(child->vertex_buffer);

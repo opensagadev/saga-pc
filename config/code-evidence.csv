@@ -1208,7 +1208,7 @@ address,size,symbol,evidence,proposed,compiland,signals,port
 0x005f74b0,1,_Nu3dPlatformIncludesNuError,copy,,nu2api/nu3d_pc_includes.cpp,"empty static directly before the VuVecMake copy at 0x5f74c0; sibling build: the empty extern ""C"" NuError heads each object's header statics",
 0x005f74c0,28,?Nu3dPcIncludesVuVecMake@@YA?AUVuVec@@MMMM@Z,copy,,nu2api/nu3d_pc_includes.cpp,bytes equal ?VuVecMake@@YA?AUVuVec@@MMMM@Z,
 0x005f74e0,29,?Nu3dPcIncludesVuVecAdd@@YA?AUVuVec@@ABU1@0@Z,copy,,nu2api/nu3d_pc_includes.cpp,bytes equal ?RtlVuVecAdd@@YA?AUVuVec@@ABU1@0@Z,
-0x005f7500,29,?Nu3dPcIncludesVuVecSub@@YA?AUVuVec@@ABU1@0@Z,copy,,nu2api/nu3d_pc_includes.cpp,bytes equal ?RtlVuVecSub@@YA?AUVuVec@@ABU1@0@Z,
+0x005f7500,29,?fun_005f7500@@YAXAAUnuvec_s@@ABU1@1@Z,copy,,nu2api/nu3d_pc_includes.cpp,XYZ output-reference subtraction; exact standalone copy and unchanged geometry-distance caller,
 0x005f7520,29,?Nu3dPcIncludesVuVecScale@@YA?AUVuVec@@ABU1@M@Z,copy,,nu2api/nu3d_pc_includes.cpp,bytes equal ?RtlVuVecScale@@YA?AUVuVec@@ABU1@M@Z,
 0x005f7540,18,?Nu3dPcIncludesVuVecNormalise@@YAXAAUVuVec@@0@Z,copy,,nu2api/nu3d_pc_includes.cpp,bytes equal ?VuVecNormalise@@YAXAAUVuVec@@0@Z,
 0x005f7560,16,_PcVecCross,extent,,nu2api/nu3d_pc_includes.cpp,unreferenced,
@@ -1743,7 +1743,7 @@ address,size,symbol,evidence,proposed,compiland,signals,port
 0x006424a0,28,?ObjectsallVuVecMake@@YA?AUVuVec@@MMMM@Z,copy,,gameapi/objectsall.cpp,bytes equal ?VuVecMake@@YA?AUVuVec@@MMMM@Z,
 0x00642520,1,_fun_00642520,extent,,gameapi/objectsall.cpp,pointer in ??_C@_07JJDDADFP@fps?3?5?$CFd?$AA@ at 0x75c0b4; pointer in _MenuVideoResolutionFormat at 0x75f874; pointer in ??_C@_0BA@GPFDCODM@total?5b?5?$CFd?5?3?5?$CFd?$AA@ at 0x76a9e4; pointer in ??_C@_0BA@EKFCEIIF@max?5pps?5?$CFd?5?3?5?$CFd?$AA@ at 0x76a9f4 (+9),
 0x006489a0,30,_LookupDebrisEffectOnLoadPage,sibling,edpartLookupDebrisEffect(char*),gameapi/objectsall.cpp,position between edpartLookupObjectInScene and edpartSetParticlePage in libgameapi.a(objectsall.o); calls LookupDebrisEffectPageOnly,android:src/legoapi/items/objects/objectsall.cpp
-0x0064a1a0,120,_edpartParticleReset,extent,,gameapi/objectsall.cpp,111 of 120 bytes decoded; unreferenced,
+0x0064a1a0,120,_fun_0064a1a0,extent,,gameapi/objectsall.cpp,111 of 120 bytes decoded; unreferenced,
 0x0064a380,13,_edpartClose,extent,,gameapi/objectsall.cpp,pointer in unmapped data at 0x8101e4,
 0x0064a390,160,_edpartEnter,extent,,gameapi/objectsall.cpp,pointer in unmapped data at 0x8101e8,
 0x0064a430,1,_fun_0064a430,extent,,gameapi/objectsall.cpp,pointer in unmapped data at 0x8101f0,

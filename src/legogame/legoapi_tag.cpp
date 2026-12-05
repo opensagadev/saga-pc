@@ -440,16 +440,17 @@ i32 TagCharacter(GAMEOBJECT *source, GAMEOBJECT *target, i32 mode) {
     i32 result;
     if (!(target != NULL && (target->flags_1fc_word & 1) != 0 && (target->flags_1fc_word & 0x1000) != 0 && target != source &&
           target->dead == 0 && (target->flags_1fc_word & 0x80) == 0 && (target->player.tag_flags & APIOBJECT_TAG_DISABLED) == 0)) {
-        for (index = 0; index < 8; ++index) {
+        for (index = 0;; ++index) {
+            if (index >= 8) {
+                return 0;
+            }
             target = Player[index];
-            if ((target != NULL && (target->flags_1fc_word & 1) != 0 && (target->flags_1fc_word & 0x1000) != 0 && target != source &&
-                 target->dead == 0 && (target->flags_1fc_word & 0x80) == 0 && (target->player.tag_flags & APIOBJECT_TAG_DISABLED) == 0)) {
-                goto found;
+            if (target != NULL && (target->flags_1fc_word & 1) != 0 && (target->flags_1fc_word & 0x1000) != 0 && target != source &&
+                target->dead == 0 && (target->flags_1fc_word & 0x80) == 0 && (target->player.tag_flags & APIOBJECT_TAG_DISABLED) == 0) {
+                break;
             }
         }
-        return 0;
     }
-found:
     target_active = target->player_controlled;
     source_active = source->player_controlled;
     result = TagCode(source, target, 0, 0, mode);
@@ -471,7 +472,7 @@ TAG_DRAW_ICON Tag_DrawIconFn = 0;
 
 void Tag_Check(GAMEOBJECT *object) {
     GAMEOBJECT *target;
-    i32 result;
+    i32 result = 0;
     if (Arcade != 0 || (object->player.tag_flags & 1) != 0 || object->player.character_context == CHARACTER_CONTEXT_TECHNO) {
         if ((object->player.tag_flags & 1) != 0 || object->player.character_context == CHARACTER_CONTEXT_TECHNO) {
             object->player.hud_icon_timer = 0.0f;
@@ -499,11 +500,11 @@ void Tag_Check(GAMEOBJECT *object) {
                         object->player.hud_icon_timer = 2.0f;
                     }
                 } else if ((object->player.pad->buttons_pressed & GAMEPAD_TAG) != 0) {
+                    target = NULL;
                     if (CUTSKIPLOCK != 0) {
                         object->player.hud_icon_timer = 2.0f;
                         object->player.input_toggle_hold_time = TOGGLEHOLDTIME;
                     } else if (Arcade == 0) {
-                        target = NULL;
                         if (Tag_Mode == 3) {
                             if (context == CHARACTER_CONTEXT_NONE || context == CHARACTER_CONTEXT_DEACTIVATED || (context_flags & 4) != 0 ||
                                 (context_flags & 0x1000000000ull) != 0) {
@@ -536,40 +537,34 @@ void Tag_Check(GAMEOBJECT *object) {
                                 target = NULL;
                             }
                         }
-                        if (target != NULL) {
-                            if ((target->flags_ef4 & APIOBJECT_CAN_BE_CARRIED) != 0) {
-                                TakeOver2GetIn(target, object);
-                                goto draw_icon;
+                    }
+                    if (target != NULL) {
+                        if ((target->flags_ef4 & APIOBJECT_CAN_BE_CARRIED) != 0) {
+                            TakeOver2GetIn(target, object);
+                        } else if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
+                                   (target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
+                            if (player_tag_timer > 0.0f && player_tag_to == object && player_tag_from == target) {
+                                do_player_tag = 1;
+                            } else {
+                                player_tag_to = target;
+                                player_tag_timer = 0.5f;
+                                player_tag_from = object;
                             }
-                            if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
-                                (target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
-                                if (player_tag_timer > 0.0f && player_tag_to == object && player_tag_from == target) {
-                                    do_player_tag = 1;
-                                } else {
-                                    player_tag_to = target;
-                                    player_tag_timer = 0.5f;
-                                    player_tag_from = object;
-                                }
-                                goto draw_icon;
-                            }
+                        } else {
                             result = TagCode(object, target, 0, 0, 1);
                             if (result == 2) {
                                 object->player.tag_cooldown = 1.0f;
                                 object->player.pending_tag_target = target;
                                 object->player.tag_flags =
                                     (object->player.tag_flags & ~APIOBJECT_TAG_PENDING_TAKEOVER) | APIOBJECT_TAG_PENDING;
-                                goto draw_icon;
                             }
-                            goto tagged_result;
                         }
-                    }
-                    if (object->player.rider == NULL) {
+                    } else if (object->player.rider == NULL) {
                         object->player.hud_icon_timer = 2.0f;
                     }
                 }
             }
         }
-        goto draw_icon;
     } else {
         object->player.tag_cooldown -= FRAMETIME;
         if (object->player.tag_cooldown > 0.0f && (target = object->player.pending_tag_target) != NULL) {
@@ -577,19 +572,17 @@ void Tag_Check(GAMEOBJECT *object) {
                 result = (object->flags_ef4 & APIOBJECT_CAN_BE_CARRIED) != 0
                              ? TakeOverYoda(object, target, 0, 1)
                              : TagCode(object, target, (object->player.tag_flags >> 3) & 1, 0, 1);
-                if (result != 0) {
-                    goto tagged_result;
+                if (result == 0) {
+                    object->player.tag_flags &= ~APIOBJECT_TAG_PENDING;
                 }
             } else {
                 object->player.tag_flags &= ~APIOBJECT_TAG_PENDING;
                 object->player.pending_tag_target = NULL;
-                goto draw_icon;
             }
+        } else {
+            object->player.tag_flags &= ~APIOBJECT_TAG_PENDING;
         }
-        object->player.tag_flags &= ~APIOBJECT_TAG_PENDING;
-        goto draw_icon;
     }
-tagged_result:
     if (result == 1) {
         object->player.tag_flags &= ~APIOBJECT_TAG_PENDING;
         GameAudio_PlaySfx(0x21, &object->collision_position, 0, 0);
@@ -606,7 +599,6 @@ tagged_result:
             ResetTimer(&JoinInTimer, 0.0f);
         }
     }
-draw_icon:
     if (Tag_DrawIconFn != NULL) {
         Tag_DrawIconFn(object);
     }

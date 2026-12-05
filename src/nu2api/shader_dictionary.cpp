@@ -562,12 +562,9 @@ void ShaderCompilerDictionary::EmitAttribute(ShaderCompilerBufferAllocator *outp
                     output->AppendInt(colors++);
                     output->AppendText(";\r\n");
                     AddDefinition(node->name, node->name, 0);
-                } else {
-                    goto allocate_first;
+                    break;
                 }
-                break;
             case SHADER_SEMANTIC_TEXCOORDX: {
-            allocate_first:
                 i32 slot = -1;
                 for (i32 j = 0; j < first_version; ++j) {
                     if (used[j] == 0) {

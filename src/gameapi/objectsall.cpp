@@ -342,6 +342,7 @@ extern "C" {
     PART_EMIT *edpart_nearest_emit = 0;
     PARTTYPE_LOOKUP *edpart_nearest_type = 0;
     i8 edpart_effect_list = 0;
+    i32 dat_02920998 = 0;
     i32 edpart_copy_mode = 0;
     i32 edpart_copy_enclosed = 0;
     i32 edpart_num_orphans = 0;
@@ -1970,11 +1971,11 @@ extern "C" {
     void edpartChangeInstanceRot(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
         if (edpart_nearest_type != NULL) {
             if (item->data == 0) {
-                edpart_nearest_type->rotation[0] = ((i32)(((edui_slider_s *)(item))->value * (65536.0f / 360.0f)));
+                edpart_nearest_type->rotation[0] = (i32)(((edui_slider_s *)(item))->value * (65536.0f / 360.0f));
             } else if (item->data == 1) {
-                edpart_nearest_type->rotation[1] = ((i32)(((edui_slider_s *)(item))->value * (65536.0f / 360.0f)));
+                edpart_nearest_type->rotation[1] = (i32)(((edui_slider_s *)(item))->value * (65536.0f / 360.0f));
             } else if (item->data == 2) {
-                edpart_nearest_type->rotation[2] = ((i32)(((edui_slider_s *)(item))->value * (65536.0f / 360.0f)));
+                edpart_nearest_type->rotation[2] = (i32)(((edui_slider_s *)(item))->value * (65536.0f / 360.0f));
             }
         }
     }
@@ -1982,11 +1983,11 @@ extern "C" {
     void edpartChangeInstanceVarRot(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
         if (edpart_nearest_type != NULL) {
             if (item->data == 0) {
-                edpart_nearest_type->rotation_random[0] = ((i32)(((edui_slider_s *)(item))->value * (65536.0f / 360.0f)));
+                edpart_nearest_type->rotation_random[0] = (i32)(((edui_slider_s *)(item))->value * (65536.0f / 360.0f));
             } else if (item->data == 1) {
-                edpart_nearest_type->rotation_random[1] = ((i32)(((edui_slider_s *)(item))->value * (65536.0f / 360.0f)));
+                edpart_nearest_type->rotation_random[1] = (i32)(((edui_slider_s *)(item))->value * (65536.0f / 360.0f));
             } else if (item->data == 2) {
-                edpart_nearest_type->rotation_random[2] = ((i32)(((edui_slider_s *)(item))->value * (65536.0f / 360.0f)));
+                edpart_nearest_type->rotation_random[2] = (i32)(((edui_slider_s *)(item))->value * (65536.0f / 360.0f));
             }
         }
     }
@@ -2634,20 +2635,6 @@ extern "C" {
         part_page_on[(i8)page] = 0;
     }
 
-    i32 edpart_instances_used = 0;
-
-    void edpartParticleReset(void) {
-        // MATCH-EXCEPTION: retail resets 512 emitter slots although the PC array has only 40 entries.
-        for (i32 index = 0; index < 512; ++index) {
-            part_emits[index].instance_id = -1;
-        }
-        for (i32 index = 0; index < 8; ++index) {
-            part_page_used[index] = 0;
-            part_page_on[index] = 0;
-        }
-        edpart_instances_used = 0;
-    }
-
     void edpartMoveList(eduimenu_s *menu, eduiitem_s *unused1, u32 unused2) {
         struct eduimenu_s *parent;
         parent = NULL;
@@ -3161,6 +3148,19 @@ extern "C" {
             edpart_emit_menu->x = menu->x + 10;
             edpart_emit_menu->y = menu->y + 40;
         }
+    }
+
+    // MATCH-EXCEPTION: The emitter twin of ParticleReset runs its native 512-entry loop over the 40 part_emits.
+    void fun_0064a1a0(void) {
+        i32 i;
+        for (i = 0; i < 512; ++i) {
+            part_emits[i].instance_id = -1;
+        }
+        for (i = 0; i < 8; ++i) {
+            part_page_used[i] = 0;
+            part_page_on[i] = 0;
+        }
+        dat_02920998 = 0;
     }
 
     void edpartToggleFilter(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
@@ -3939,24 +3939,24 @@ extern "C" {
         }
         if (version >= 9) {
             EdFileRead(name, 16);
-            type->trail_effects[0] = (edpart_load_particle_page == -1 ? LookupDebrisEffect(name)
-                                                                      : LookupDebrisEffectPageOnly(name, (i8)edpart_load_particle_page));
+            type->trail_effects[0] = edpart_load_particle_page == -1 ? LookupDebrisEffect(name)
+                                                                     : LookupDebrisEffectPageOnly(name, (i8)edpart_load_particle_page);
             EdFileRead(name, 16);
-            type->trail_effects[1] = (edpart_load_particle_page == -1 ? LookupDebrisEffect(name)
-                                                                      : LookupDebrisEffectPageOnly(name, (i8)edpart_load_particle_page));
+            type->trail_effects[1] = edpart_load_particle_page == -1 ? LookupDebrisEffect(name)
+                                                                     : LookupDebrisEffectPageOnly(name, (i8)edpart_load_particle_page);
             EdFileRead(name, 16);
-            type->attached_effect = (edpart_load_particle_page == -1 ? LookupDebrisEffect(name)
-                                                                     : LookupDebrisEffectPageOnly(name, (i8)edpart_load_particle_page));
+            type->attached_effect = edpart_load_particle_page == -1 ? LookupDebrisEffect(name)
+                                                                    : LookupDebrisEffectPageOnly(name, (i8)edpart_load_particle_page);
             type->trail_rates[0] = EdFileReadFloat();
             type->trail_rates[1] = EdFileReadFloat();
         } else if (version >= 5) {
             EdFileRead(name, 16);
-            type->trail_effects[0] = (edpart_load_particle_page == -1 ? LookupDebrisEffect(name)
-                                                                      : LookupDebrisEffectPageOnly(name, (i8)edpart_load_particle_page));
+            type->trail_effects[0] = edpart_load_particle_page == -1 ? LookupDebrisEffect(name)
+                                                                     : LookupDebrisEffectPageOnly(name, (i8)edpart_load_particle_page);
             type->trail_effects[1] = -1;
             EdFileRead(name, 16);
-            type->attached_effect = (edpart_load_particle_page == -1 ? LookupDebrisEffect(name)
-                                                                     : LookupDebrisEffectPageOnly(name, (i8)edpart_load_particle_page));
+            type->attached_effect = edpart_load_particle_page == -1 ? LookupDebrisEffect(name)
+                                                                    : LookupDebrisEffectPageOnly(name, (i8)edpart_load_particle_page);
             type->trail_rates[0] = EdFileReadFloat();
             type->trail_rates[1] = 60.0f;
         } else if (version >= 3) {
@@ -3966,12 +3966,11 @@ extern "C" {
             mode = EdFileReadChar();
             EdFileRead(name, 16);
             if (mode == 0) {
-                type->trail_effects[0] =
-                    (edpart_load_particle_page == -1 ? LookupDebrisEffect(name)
-                                                     : LookupDebrisEffectPageOnly(name, (i8)edpart_load_particle_page));
+                type->trail_effects[0] = edpart_load_particle_page == -1 ? LookupDebrisEffect(name)
+                                                                         : LookupDebrisEffectPageOnly(name, (i8)edpart_load_particle_page);
             } else if (mode == 1) {
-                type->attached_effect = (edpart_load_particle_page == -1 ? LookupDebrisEffect(name)
-                                                                         : LookupDebrisEffectPageOnly(name, (i8)edpart_load_particle_page));
+                type->attached_effect = edpart_load_particle_page == -1 ? LookupDebrisEffect(name)
+                                                                        : LookupDebrisEffectPageOnly(name, (i8)edpart_load_particle_page);
             }
             type->trail_rates[0] = EdFileReadFloat();
             type->trail_rates[1] = 60.0f;
@@ -3984,11 +3983,11 @@ extern "C" {
         }
         if (version >= 4) {
             EdFileRead(name, 16);
-            type->kill_effect = (edpart_load_particle_page == -1 ? LookupDebrisEffect(name)
-                                                                 : LookupDebrisEffectPageOnly(name, (i8)edpart_load_particle_page));
+            type->kill_effect = edpart_load_particle_page == -1 ? LookupDebrisEffect(name)
+                                                                : LookupDebrisEffectPageOnly(name, (i8)edpart_load_particle_page);
             EdFileRead(name, 16);
-            type->impact_effect = (edpart_load_particle_page == -1 ? LookupDebrisEffect(name)
-                                                                   : LookupDebrisEffectPageOnly(name, (i8)edpart_load_particle_page));
+            type->impact_effect = edpart_load_particle_page == -1 ? LookupDebrisEffect(name)
+                                                                  : LookupDebrisEffectPageOnly(name, (i8)edpart_load_particle_page);
         } else {
             type->impact_effect = -1;
             type->kill_effect = -1;

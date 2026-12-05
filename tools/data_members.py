@@ -205,8 +205,12 @@ def exact_member_ranges(rows):
     return [(number(r["address"]), r["target_size"]) for r in rows if r["exact_match"]]
 
 
-def reviewed_migrations(previous, members):
-    """Preserve all previous exact field IDs, including removed registries."""
+def reviewed_migrations(previous, members, standalone=None, restorations=None):
+    """Preserve all previous exact field IDs, including removed registries.
+
+    A removed exact member may return to a standalone definition: its historical symbol must be mapped
+    again at the member's address and size (`standalone`: symbol -> (address, size)). Such members are
+    appended to `restorations`; the caller proves the restored data row exact."""
     def indexed(rows, key, label):
         result = {}
         for row in rows:
@@ -222,6 +226,13 @@ def reviewed_migrations(previous, members):
         row = current_members.get(name)
         if old["exact_match"]:
             if row is None:
+                symbol = old.get("historical_symbol")
+                if (restorations is not None and symbol and standalone
+                        and standalone.get(symbol) == (number(old["address"]), old["target_size"])):
+                    restorations.append(dict(member_id=name, restored_symbol=symbol, address=old["address"],
+                                             size=old["target_size"], base_sha256=old["base_sha256"],
+                                             target_sha256=old["target_sha256"]))
+                    continue
                 raise ValueError("Previously exact data member removed: " + name)
             if (old["target_size"] is None or number(old["address"]) != number(row["address"])
                     or old["target_size"] != row["target_size"]

@@ -194,7 +194,6 @@ extern "C" {
                         ++world->teleport_count;
                     }
                 } else {
-                    active = 1;
                     NuFParInterpretWord(parser);
                 }
             } else if (NuStrICmp(parser->word_buffer_ptr, "teleport_start") == 0) {
@@ -208,15 +207,9 @@ extern "C" {
                 teleport->range_squared = 0;
                 teleport->flags = 0;
                 teleport->active = 0;
-                teleport->blocking_special.scene = NULL;
-                teleport->blocking_special.special = NULL;
-                teleport->blocking_special.display_special = NULL;
-                teleport->flap1_special.scene = NULL;
-                teleport->flap1_special.special = NULL;
-                teleport->flap1_special.display_special = NULL;
-                teleport->flap2_special.scene = NULL;
-                teleport->flap2_special.special = NULL;
-                teleport->flap2_special.display_special = NULL;
+                memset(&teleport->blocking_special, 0, sizeof(teleport->blocking_special));
+                memset(&teleport->flap1_special, 0, sizeof(teleport->flap1_special));
+                memset(&teleport->flap2_special, 0, sizeof(teleport->flap2_special));
             }
         }
         NuFParDestroy(parser);
@@ -382,7 +375,8 @@ extern "C" void Teleports_UpdateAfterGameObjects(WORLDINFO *world) {
     }
 }
 
-extern "C" void Teleport_NetMoveCode(GAMEOBJECT *object) {
+extern "C" void Teleport_NetMoveCode(GAMEOBJECT *player) {
+    GAMEOBJECT *object = player;
     if (object->player.character_context != CHARACTER_CONTEXT_TELEPORT || object->player.context_phase != 0) {
         return;
     }
@@ -393,7 +387,7 @@ extern "C" void Teleport_NetMoveCode(GAMEOBJECT *object) {
                   0.36f)) {
                 continue;
             }
-            object->player.teleport->flap_target[flap] = (u16)(flap == 0 ? rotation : -rotation);
+            object->player.teleport->flap_target[flap] = flap == 0 ? (u16)rotation : -(u16)rotation;
             if ((object->player.saved_pitch & (1 << flap)) == 0) {
                 object->player.saved_pitch |= (u16)(1 << flap);
                 PlaySfx("env_door_flap", &object->collision_position);

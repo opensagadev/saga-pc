@@ -781,7 +781,7 @@ def main():
     definition_index = DefinitionIndex(objects)
     for unit, (obj, names) in library_objects().items():
         definition_index.add_library(unit, obj, names)
-    members, member_proof, migrations = [], None, []
+    members, member_proof, migrations, restorations = [], None, [], []
     if "data_members" in config and not args.function:
         if __package__:
             from .data_members import evaluate_members, reviewed_migrations
@@ -797,7 +797,9 @@ def main():
                     from .data_members import reviewed_migrations
                 else:
                     from tools.data_members import reviewed_migrations
-                migrations = reviewed_migrations(previous_report, members)
+                standalone = {r["symbol"]: (r["address"], r["size"]) for r in records
+                              if r["address"] is not None and r["size"]}
+                migrations = reviewed_migrations(previous_report, members, standalone, restorations)
     externals = external_symbols(pe, records, objects, definition_index=definition_index)
     bindings = bindings_for(records)
     # Normalise the bindings once, not on every relocation.
@@ -916,6 +918,12 @@ def main():
                 row["objdiff_percent"] = min(scores)
     cache_path.write_text(json.dumps({"key": cache_key,
                                       "results": stored_comparisons(cache, fresh, partial=bool(args.function))}))
+    data_rows = {row["symbol"]: row for row in data}
+    for restored in restorations:
+        row = data_rows.get(restored["restored_symbol"])
+        if row is None or not row["exact_match"]:
+            raise ValueError("Previously exact data member restored as a standalone definition is not exact: "
+                             + restored["member_id"])
     for row in functions + data:
         similarity = row.get("objdiff_percent")
         score = f"; objdiff {similarity:.2f}%" if similarity is not None else ""
@@ -961,6 +969,8 @@ def main():
             result["data_members"] = members
             result["data_member_proof"] = member_proof
             result["data_member_migrations"] = migrations
+            if restorations:
+                result["data_member_restorations"] = restorations
             result["progress"]["matched_data_region_bytes"] = covered_bytes(
                 [(number(r["address"]), r["target_size"]) for r in data + members
                  if r["exact_match"] and r["target_size"] is not None])

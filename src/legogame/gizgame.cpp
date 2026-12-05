@@ -18,7 +18,6 @@
 
 i32 GizmoSys_SetBestBoltTarget(void *system, WORLDINFO *world, GAMEOBJECT *object, NUVEC *position, NUVEC *direction, f32 radius,
                                f32 range_squared, i32 directional, i32 planar, i32 bolt_id) {
-    GIZMOTYPES *registry = gizmotypes;
     GIZMOTYPE *type;
     GIZMOSET *set;
     void *best = NULL;
@@ -33,9 +32,8 @@ i32 GizmoSys_SetBestBoltTarget(void *system, WORLDINFO *world, GAMEOBJECT *objec
     NUVEC target_position;
     NUVEC target_velocity;
     i32 i;
-    if (registry != NULL && system != NULL && object != NULL && (ObjHitObj_Flags(object) & OBJHIT_HITS_GIZMOS) != 0) {
-        registry = gizmotypes;
-        type = registry->types;
+    if (gizmotypes != NULL && system != NULL && object != NULL && (ObjHitObj_Flags(object) & OBJHIT_HITS_GIZMOS) != 0) {
+        type = gizmotypes->types;
         set = ((GIZMOSYS *)system)->sets;
         for (i = 0; i < gizmotypes->count; ++i, ++type, ++set) {
             if (type->fns.get_best_bolt_target_fn == NULL) {

@@ -61,7 +61,7 @@ void CharShadows_Update(void) {
             if ((object->shadow_joint_mask & (1u << locator)) == 0 || object->character_model->points_of_interest[locator] == NULL) {
                 continue;
             }
-            slot = &packet->shadows[count];
+            slot = &object->player.shadows.shadows[count];
             locator_position = &object->player.locator_matrices[locator].translation;
             slot->position.x = locator_position->x;
             slot->position.z = locator_position->z;

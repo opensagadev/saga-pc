@@ -142,6 +142,8 @@ extern "C" {
     extern const char AICharacterInitialiseName[11];
     extern f32 TargetDist_Mid2;
     extern u16 TargetDeg_Near;
+    extern u16 TargetDeg_Mid;
+    extern u16 TargetDeg_Far;
     extern i32 makefreeplaymodellist;
     extern i32 loadareacharacters_loadedlevel;
     extern const char LevelConfigOn[3];

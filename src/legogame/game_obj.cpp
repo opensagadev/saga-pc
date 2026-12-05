@@ -1297,7 +1297,7 @@ f32 AIFireIntervalMul = 1.0f;
 void TieSpinZPart_Move(PART *part, f32 time) {
     NUVEC trail;
     part->spin_rates[3] = KillPartsTieSpinRate;
-    part->rotation_z = ((u16)(((i32)(((f64)KillPartsTieSpinRate) * FRAMETIME))));
+    part->rotation_z = (u16)(((i32)(((f64)KillPartsTieSpinRate) * FRAMETIME)));
     NuMtxPreTranslate(&part->transform, &KillPartsTieSpinTranslation);
     TiePart_MoveCorePC(part, time);
     trail.x = part->velocity.x * KillPartsTieTrailScale;
@@ -1308,7 +1308,7 @@ void TieSpinZPart_Move(PART *part, f32 time) {
 
 void TiePart_Move(PART *part, f32 time) {
     part->spin_rates[3] = -32768;
-    part->rotation_z = ((u16)(((i32)(-32768.0 * FRAMETIME))));
+    part->rotation_z = (u16)(((i32)(-32768.0 * FRAMETIME)));
     TiePart_MoveCorePC(part, time);
 }
 
@@ -1409,10 +1409,10 @@ void SpeederPart_Update(PART *part) {
             yaw += 0x8000;
             pitch = -pitch;
         }
-        tilt_angle = ((u16)(((i32)(-((1.0f - (NU_SIN_LUT(((i32)(time * 32768.0f + 16384.0f))) + 1.0f) * 0.5f) * 5461.0f)))));
+        tilt_angle = (u16)(((i32)(-((1.0f - (NU_SIN_LUT(((i32)(time * 32768.0f + 16384.0f))) + 1.0f) * 0.5f) * 5461.0f))));
         tilt = NU_COS_LUT_F(time * 32768.0f);
         tilt_magnitude = GameObjFabs(tilt);
-        spin = ((u16)(((i32)((NU_SIN_LUT(((i32)(time * 16384.0f + 32768.0f + 16384.0f))) + 1.0f) * 196608.0f))));
+        spin = (u16)(((i32)((NU_SIN_LUT(((i32)(time * 16384.0f + 32768.0f + 16384.0f))) + 1.0f) * 196608.0f)));
         part->rotation_x = SeekRot(part->rotation_x, tilt_angle - pitch, 10.0f);
         part->rotation_y = SeekRot(part->rotation_y, yaw + ((i32)(2730.0f - (1.0f - tilt_magnitude) * 5461.0f)), 10.0f);
         part->rotation_z = SeekRot(part->rotation_z, spin + yaw, 10.0f);
@@ -1439,13 +1439,13 @@ void SpeederPart_Update(PART *part) {
         previous_position.y = part->position.y;
         previous_position.z = part->position.z;
         tilt = GameObjFabs(NU_SIN_LUT(((i32)(time * 32768.0f + 16384.0f))));
-        spin = ((u16)(((i32)((NU_SIN_LUT(((i32)(time * 16384.0f + 32768.0f + 16384.0f))) + 1.0f) * 196608.0f))));
+        spin = (u16)(((i32)((NU_SIN_LUT(((i32)(time * 16384.0f + 32768.0f + 16384.0f))) + 1.0f) * 196608.0f)));
         part->rotation_x = SeekRot(part->rotation_x, 0xd556, 10.0f);
         part->rotation_y = SeekRot(part->rotation_y, Player[0]->movement_angle + 0x4000, 10.0f);
         part->rotation_z = SeekRot(part->rotation_z, spin, 10.0f);
         GameShadow(NULL, &previous_position, 3.0f, 0);
         velocity = v001;
-        turn = ((u16)(((i32)(2730.0f - (1.0f - tilt) * 5461.0f))));
+        turn = (u16)(((i32)(2730.0f - (1.0f - tilt) * 5461.0f)));
         NuVecRotateY(&velocity, &velocity, turn);
         NuVecScale(&velocity, &velocity, Player[0]->horizontal_velocity_magnitude / FRAMETIME);
         velocity.y = 1.0f / NU_COS_LUT(part->rotation_x);
@@ -1473,9 +1473,9 @@ void SpeederPart_Update(PART *part) {
         bike->rider->position = bike->rider_position;
         bike->rider->ai_update_position = bike->rider->position;
         bike->rider->velocity = velocity;
-        bike->rider->pitch_angle += ((i32)(NuFloatRand(&GAMERAND) * 2730.0f));
-        bike->rider->movement_angle += ((i32)(NuFloatRand(&GAMERAND) * 2730.0f));
-        bike->rider->roll_angle += ((i32)(NuFloatRand(&GAMERAND) * 2730.0f));
+        bike->rider->pitch_angle += (i32)(NuFloatRand(&GAMERAND) * 2730.0f);
+        bike->rider->movement_angle += (i32)(NuFloatRand(&GAMERAND) * 2730.0f);
+        bike->rider->roll_angle += (i32)(NuFloatRand(&GAMERAND) * 2730.0f);
         bike->rider->light_intensity[0].x = 1.0f;
         bike->rider->light_intensity[0].y = 1.0f;
         bike->rider->light_intensity[0].z = 1.0f;
@@ -1603,8 +1603,8 @@ void ObjHitShield(GAMEOBJECT *attacker, GAMEOBJECT *target, i32 damage, void *un
 
 GAMEOBJECT *TargetGameObject(GAMEOBJECT *object, NUVEC *position, NUVEC *direction, f32 radius, f32 range_squared, u32 model_mask,
                              i32 directional, i32 require_drawn, i32 bolt_id) {
-    NUVEC aim = *direction;
     GAMEOBJECT *previous = NULL;
+    NUVEC aim = *direction;
     BOLTTYPE *bolt = BoltType_FindByID(bolt_id, WORLD);
     u16 near_angle = TargetDeg_Near;
     u16 mid_angle = TargetDeg_Mid;
@@ -3038,7 +3038,7 @@ void KillParts_SpeederBike(ADDPART *params, i32 unused1, i32 unused2, GAMEOBJECT
     }
     part->time_remaining = 1.5f;
     part->initial_time = 1.5f;
-    part->speeder_index = ((f32)(FindFreeBikePart()));
+    part->speeder_index = (f32)(FindFreeBikePart());
     if (part->speeder_index == -1.0f || object->movement_spline_position.spline == NULL) {
         KillPart(part, 0);
         return;
@@ -3133,8 +3133,8 @@ void KillParts(GAMEOBJECT *object, i32 animation, i32 excluded_layer, i32 mode, 
         return;
     }
 
-    random_rotation_a = ((u16)(((i32)(qrand() * (1.0f / 65535.0f) * 25486.0f - 12743.0f))));
-    random_rotation_b = ((u16)(((i32)(qrand() * (1.0f / 65535.0f) * 16384.0f - 8192.0f))));
+    random_rotation_a = (u16)(((i32)(qrand() * (1.0f / 65535.0f) * 25486.0f - 12743.0f)));
+    random_rotation_b = (u16)(((i32)(qrand() * (1.0f / 65535.0f) * 16384.0f - 8192.0f)));
 
     do {
         random_variant = qrand() / 21846;

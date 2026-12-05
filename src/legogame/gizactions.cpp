@@ -294,7 +294,7 @@ extern "C" void GizActions_ChangeObstTriggerType(GIZFLOW *flow, FLOWBOX *unused1
     }
     gizmo = GizmoFindByName((GIZMOSYS *)flow->gizmo_sys, obstacle_gizmotype_id, name);
     if (gizmo != NULL && gizmo->object != NULL) {
-        gizmo->obstacle->mode = ((u8)(mode));
+        gizmo->obstacle->mode = (u8)(mode);
     }
 }
 

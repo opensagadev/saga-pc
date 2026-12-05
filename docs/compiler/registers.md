@@ -47,9 +47,13 @@ the code. The order of declarations without initialisers has no effect at all; t
 initialised declarations matters only as the order of the assignments (I43). A full tie goes to the
 candidate with the higher internal number ([Symbol ids and fragile functions](symbol-ids.md)).
 
-**Register choice** (`ChoosePhysReg`) is the fixed order with one refinement: preference weights for a
-register that would save a copy to or from an already placed variable or a fixed register, the
-strictly best one winning.
+**Register choice** (`ChoosePhysReg`) is the fixed order with one refinement: every register gets a
+cost, and the first register of the order with the strictly lowest cost among those still allowed
+wins. The cost of a register goes down when it would save a copy to or from an already placed variable
+or a fixed register. It goes up for each candidate that interferes, is not placed yet and still earns
+a register: by that candidate's own preference for the register, and by 100 times its benefit when the
+register is the only one the candidate has left ([`EBX` against `EBP`](#ebx-against-ebp-the-byte-constant)).
+With all costs zero this is "the first free register".
 
 **A variable that gets no register** (`SpillOrDefer`) stays in memory when a register would not pay (a
 parameter with `n` straight-line uses has the benefit `2n - 2`, so one use never earns a register) or
@@ -82,6 +86,87 @@ completed = buildit->built_object_count - amount;
 A counter that retail gives the earlier callee-saved register against a strength-reduced index was
 post-incremented inside the call argument (`f(..., group++, ...)`), not by a `++group;` after the call
 (`edpartInstanceOrphansMenu`).
+
+### What counts as a reference (round 19, traced in c2.dll)
+
+The allocator runs before identical code is merged, and its counts are those of the source as written:
+
+- **A test written in two arms counts twice.** `PC_INPUT_RUNTIME::FindCommand`: retail keeps `axis`
+  in `EDX` and `active` in `ESI`; ours had them the other way round with
+  `else if ((active == 1 || active == 2) && axis == code)`. The trace gave `axis` -10 against 2 for
+  `active`, 12 short: one more reference in a loop block and one block less to live through. Written
+  as two arms the function is exact, and the emitted compare is still a single `cmp edx, ebp` because
+  VC8 merges the two arms afterwards:
+
+  ```c
+  } else if (active == 1) {
+      if (axis == code) {
+          return action;
+      }
+  } else if (active == 2) {
+      if (axis == code) {
+          return action;
+      }
+  }
+  ```
+
+  So when a variable sits one or two places too low in the order `EAX`, `ECX`, `EDX`, `ESI`, `EDI`,
+  `EBX`, `EBP`, look for a merged test or statement (`a || b` in front of a shared test, a `case 1:
+  case 2:` pair, a shared tail) that the original wrote once per arm. The operand order of a compare
+  of two variables is the written one (`active == mode` gives `cmp esi, edi`).
+- **A reused local is one candidate per lifetime.** `j = a->index; p = &t[j]; for (j = 0; ...)` gives
+  two candidates, and the first, with one definition and one use, is substituted into its use like a
+  local of its own. Reusing a name does not turn a temporary into a variable.
+- **Uninitialised locals filled through pointers by an inlined helper** (`GetCommand(action, &mode,
+  &axis, &button, NULL)`) are loaded from the stack at entry and tie in priority; the trace lists them
+  in the order the helper stores them. All six declaration orders of the three locals compile the
+  same.
+- A strength-reduced index (`p->entries[i]` turned into an offset that advances by the element size) is
+  no reference to `i`: only the increment and the loop test count for it.
+
+### `EBX` against `EBP`: the byte constant
+
+A constant that is used as a byte operand (`test byte ptr [mem], 8` from `(p->flags & 8) != 0`, also
+`& 1`) inside a loop is a candidate with benefit 1, and when it lives across a call the only register
+it may take is `EBX` (`ESI`, `EDI` and `EBP` have no byte half). It never gets the register, but while
+it waits it adds 100 to the cost of `EBX` for every variable that overlaps it. So in a function with
+such a test and four values across calls, the third value takes `EBP` and the fourth, which has nothing
+else left, takes `EBX`: the reverse of the plain order. Without a byte test the third takes `EBX`.
+
+- `EBX` and `EBP` swapped between two variables in such a function is therefore the same thing as an
+  `ESI`/`EDI` swap: the two variables have the other priority order in retail. Compare their blocks.
+- The field's type does not matter (`u8`, `i8`, `u16`, `u32`, `i32` and a bitfield all give the same
+  byte candidate), nor does the spelling of the test.
+- Open cases of this kind, both with the two priorities 6 and 16 apart and no natural rewrite found:
+  `Door_FindByIndex` (`world` -20, `position` -26; retail has `position` first) and `CutTriggerSetTest`
+  (`pos` -20, `i` -36; retail has `i` first). A ternary for the matrix argument in the second gives
+  one call and other code.
+- **A byte compare outside a loop does it too when the constant is shared.** A constant is one
+  candidate per value for the whole function. `WorldInfo_Reset` stores -1 into several fields and
+  tests the `i8` field `area_index` once, before the calls. Written `(u8)LDataList[i].area_index != 0xff`,
+  the test has a constant of its own (0xff is another value than -1) and nothing changes. Written
+  `area_index != -1`, the test uses the same -1 candidate as the stores; that candidate now spans calls
+  with a byte use, is allowed only `EBX` and adds 700 to `EBX` for every overlapping candidate
+  (traced). `start` (priority 46) then takes `EBP` and `level_index` (19) `EBX`, retail's assignment,
+  and the function is exact. Both spellings emit the same `cmp byte ptr [...], 0xff`. So for an
+  `EBX`/`EBP` swap, look for a byte compare whose constant equals a constant used elsewhere in the
+  function (a -1 or 0 store, a loop bound), and for a cast that splits it off.
+
+### Tracing a function
+
+The notes folder `push-100/c2/` has the gdb tracer of the allocator (`gt`, `gtu`, `ties.md`). The
+round 19 version of it (`gt.py`, `gtu`, `rs`, to be filed in the same folder) adds a per-function switch (a breakpoint on `Globregs` enables the others only inside
+the wanted function, so a large unit takes 4 seconds, not 90), the allowed register set of every
+candidate, the value and type of constant candidates, and a summary (`rs <unit> <function regex> -v`):
+one line per candidate with priority, tie field, uses, benefit, register and cost list, the blocks
+with pressure and weight, and the temporaries in allocation order with `turn` or `hint`.
+
+Reading it: find retail's assignment from the listing, then the two candidates that must change
+places. Their block lines show how many points are missing (a reference is 2 x pressure x weight, a
+block lived through costs pressure x weight); look for a source form that adds or removes exactly
+that. If the priorities already agree with retail and a cost entry decides, find the waiting candidate
+behind the cost. Parameter ids count from 1 in reverse order (in a member function `this` is 1 and the
+written parameters count from 2, last one first), locals follow in declaration order.
 
 ### Static functions
 
@@ -187,6 +272,16 @@ void f(int a, int b, int c, int d, int e) {
 Within one statement the turns follow the order VC8 evaluates the expression tree, not always the
 emitted order: in `a->x < Tab[i].b` the right operand's address is allocated before the left load.
 
+**A value loaded into its own base register** (retail `mov eax, [p+N] / movsx eax, [eax+i*4+2]`, then
+`ECX`, `EDX` for the next two loads; ours `movsx ecx, [eax+...]`, `EDX`, `EAX`) is not a hint: an
+indexed load never has one. Retail gave registers to the address of the load, then to the whole other
+operand, then to the loaded value, and the pointer had come round to `EAX` again. Ours finishes the
+load first. `AIPathSpecialRouteReaches` (`&sys->routes[path->links[i].index]`): naming the index, the
+table, the element or the path system, an `i16` index local, `+` for `&[]`, a `while` loop and a reused
+index variable all compile the same; the order comes from the operand sort of the addition
+([Base and index order in an address (U1)](#base-and-index-order-in-an-address-u1)), not from the
+allocator. Still open.
+
 **A scratch swap** (the same instructions with `EAX`/`ECX`/`EDX` permuted from one point to the end,
 often with another encoding size) means the rotation is out of step from that point. From the first
 differing instruction look upward for the last value that could be either kind: it is a temporary on
@@ -228,7 +323,29 @@ the written order: `a + n + 1`, `n + a + 1` and `&a[n + 1]` compile the same.
 | `p += f() + 1; use(p);` | `[p + result + 1]` |
 | an offset derived from a loop index, and a pointer field | with the parameter used directly the offset is the base, with a local copy of the parameter the pointer is |
 
-The last row depends on field offsets, so treat it as two spellings to try. Exact this way:
+**The order also depends on how many values the function created before the address** (measured on the
+spill-slot and register-only class, 2026-12-04). The key of a loaded pointer field is the pool number of
+its temporary, with the period of 4 that [x87 operand order](x87.md#operand-order-u9-i25) rule 3 has, and
+every *used* local variable before the address takes a number. One variable more or less before the
+address flips base and index of every such address after it; an unused declaration changes nothing
+(control on `pathEditor_Enter`). So for a base and index swap that the table does not explain, count
+variables, do not rewrite the address:
+
+- **Which loops share an index variable.** A loop that reuses the function's `index` against a loop with
+  an index of its own (`for (i32 extra = 0; ...)`) is one variable of difference. Exact this way:
+  `NuMusic::GetTrackHandle` (the extra-track loop has its own index), `CutSceneSwapStreamAsset` (the
+  locator loop has its own, the other three share one), `fun_00602a90` (the morph-target loop has its
+  own). Try each loop on its own: in `CutSceneSwapStreamAsset` the third loop alone, or all four, on
+  their own index fix the addresses and permute two spill slots instead; only the first loop is exact. `pathEditor_Enter` gets its three route addresses right
+  with one of the three list loops on its own index (one inlined `strcpy` pair stays open).
+- **A local alias of a global.** `GIZMOTYPES *types = gizmotypes;` or `world = WORLD;` followed by uses
+  of the alias is one variable more than reading the global at each use. VC8 loads the global once
+  either way when nothing is stored in between, so the code is the same except for the address order.
+  Exact with the alias removed: `GizmoFindByData`, `Action_AddScriptProcessor`.
+- A copy of a parameter that is propagated away (`NUGSCN *gscn = scene;` used in place of `scene`) is
+  not a variable and changes nothing (`NuPortalResetActive`).
+
+The last row of the table depends on field offsets, so treat it as two spellings to try. Exact this way:
 `GizAction_SetAIMessage` (`argument += NuStrLen("Val") + 1; value = NuAToF(argument);`),
 `SecurityDoors_AddGizmos` (the world parameter copied into a local, as its exact siblings do),
 `NuTexAnimProgRead` (a bump allocation from a `VARIPTR`: the buffer aligned in place, the pointer read
@@ -260,6 +377,13 @@ So a U8 difference is a lifetime or use-count difference:
    to an empty hook of its unit.
 5. **A zero from `memset`.** A run of adjacent clears from `xor eax, eax`, with later `= 0` stores
    reusing that register, is a small `memset` (I75).
+
+A constant in a register blocks that register only where one of its uses can still be reached.
+`StartBlock` (open): zero is in `EAX`; the last branch stores no zero, so its pointer takes `EAX`
+in ours, while retail has it in `ECX`. One more zero store at the end of that branch gives retail's
+registers (traced: the pointer's allowed set then lacks `EAX`), so in the original a use of zero was
+still reachable from that branch when registers were chosen. Moving the existing zero and constant
+stores behind the `if` chain is not it.
 
 A value tested for zero and still in a register on the fall-through is known to be zero there (`push
 eax` for a literal `0`). That needs the tested value in a register, which a global read once for the
