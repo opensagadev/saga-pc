@@ -368,6 +368,13 @@ So a U8 difference is a lifetime or use-count difference:
 5. **A zero from `memset`.** A run of adjacent clears from `xor eax, eax`, with later `= 0` stores
    reusing that register, is a small `memset` (I75).
 
+A constant in a register blocks that register only where one of its uses can still be reached.
+`StartBlock` (open): zero is in `EAX`; the last branch stores no zero, so its pointer takes `EAX`
+in ours, while retail has it in `ECX`. One more zero store at the end of that branch gives retail's
+registers (traced: the pointer's allowed set then lacks `EAX`), so in the original a use of zero was
+still reachable from that branch when registers were chosen. Moving the existing zero and constant
+stores behind the `if` chain is not it.
+
 A value tested for zero and still in a register on the fall-through is known to be zero there (`push
 eax` for a literal `0`). That needs the tested value in a register, which a global read once for the
 test never is; only a local copy read before the test reproduced it.
