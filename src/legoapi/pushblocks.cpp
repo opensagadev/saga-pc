@@ -1033,10 +1033,9 @@ extern "C" {
             return 0;
         }
         for (index = 0; index < 8; ++index) {
-            GAMEOBJECT *object = Player[index];
-            if (object != NULL && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
-                object->character_model->model_data_b[LEGOACT_PUSH] != NULL &&
-                NearestPushBlock(WORLD, &object->collision_position, 2.0f) != NULL) {
+            if (Player[index] != NULL && (Player[index]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
+                Player[index]->character_model->model_data_b[LEGOACT_PUSH] != NULL &&
+                NearestPushBlock(WORLD, &Player[index]->collision_position, 2.0f) != NULL) {
                 return 1;
             }
         }
