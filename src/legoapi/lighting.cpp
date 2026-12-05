@@ -111,19 +111,9 @@ NUVEC4 &NUVEC4::SetPoint(const NUVEC &v) {
 }
 
 void PC_SPECIAL_SHADOW_LIGHT::LookAt(NUVEC *eye, NUVEC *target, NUVEC *up) {
-    NUVEC4 *direction = &light_direction4;
-    f32 direction_y = target->y - eye->y;
-    f32 direction_z = target->z - eye->z;
-    direction->x = target->x - eye->x;
-    direction->y = direction_y;
-    direction->z = direction_z;
-    direction->w = 0.0f;
-    fun_00595220(*direction, *direction);
-    f32 position_y = eye->y;
-    f32 position_z = eye->z;
-    light_position.x = eye->x;
-    light_position.y = position_y;
-    light_position.z = position_z;
+    light_direction4.SetXYZW(target->x - eye->x, target->y - eye->y, target->z - eye->z, 0.0f);
+    fun_00595220(light_direction4, light_direction4);
+    light_position.SetXYZW(eye->x, eye->y, eye->z, 1.0f);
     light_position.w = 1.0f;
     LightingLookAtD3D(&view, eye, target, up);
 }
