@@ -113,6 +113,18 @@ has the same two lines.
   had ten written-out `if (scenes[N].editable) editable_scene_count++;`; as `for (i = 0; i < 10; i++)` the
   `test byte ptr [esi+350h], al` stays behind the two stores before it and the function is exact. Several
   consecutive statements that differ only in a rising index are a loop first.
+- **Address-taken locals: the declaring block decides.** A store to a local whose address is passed somewhere
+  is a dependence for loads through pointers only when the local is declared at function scope. Declared in the
+  block that takes its address (an `if` arm, a loop body), stores to it before that point do not hold back loads
+  through pointers, and the scheduler moves the loads over them. `NuAnimCurve2SetApplyToMatrix_3` is exact with
+  `NUANGVEC rotation;` at function scope: the `_ftol` result goes to `rotation.x` before `fld values[4]`, while the
+  in-arm declaration lets the `fld` go first (`PCCutCharacterAni3` has the same lines). `LedgeAttachPoint` is
+  the reverse: with `NUVEC local;` in the loop body `ledge->y_rotation` is loaded ahead of the `local.z` store, as
+  retail does. Look at where the local is declared before reordering statements around such a store.
+- Bytes of a 32-bit member written through cast pointer locals (`u8 *c = (u8 *)&node->start_color; c[0] = ...`)
+  keep every later member load behind each byte store. Retail loading the next byte of another member ahead of the
+  store means byte members: a union of the `u32` with `u8 [4]` written as `node->start_rgba[0] = ...`
+  (`UpdateRippleSet`).
 - The reverse (retail moves a load or test up, ours keeps it) names a dependence we add: an alias local, a
   store through a pointer where the original named the member, a `volatile` we invented.
 - What the scheduler does not explain (looked at, left open): `fmul st(0), st(0)` one instruction early in
