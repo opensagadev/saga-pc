@@ -9,7 +9,7 @@ extern "C" {
     void NuKeyboardCreateWindowState(HWND window, HINSTANCE instance);
     extern i32 PCFrameCriticalSectionIndex;
     i32 PCFrameLoadingYieldEnabled(void);
-    extern u8 PCFrameLoadingYieldEnabledPC;
+    extern volatile u8 PCFrameLoadingYieldEnabledPC;
     void PCDeviceResetState(void);
 
 #ifdef __cplusplus

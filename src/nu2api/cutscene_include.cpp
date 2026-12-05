@@ -4501,7 +4501,6 @@ extern "C" {
     static void instNuGCutSceneUpdate(INSTNUGCUTSCENE *instance, i32 paused, i32 skip, f32 elapsed) {
         CUT_SCENE_LOAD *scene = instance->scene;
         f32 overflow;
-        i32 repeat_count;
         instance->flags_8c &= ~NUGCUTSCENE_PLAY_CAMERA_CHANGED;
         instance->synchro = cutscene_synchro_counter;
         if ((instance->flags_88 & NUGCUTSCENE_INST_SUSPENDED) != 0 || (scene->flags & CUTSCENE_STREAM_PENDING) != 0) {
@@ -4583,10 +4582,9 @@ extern "C" {
                             }
                             instance->current_frame = 2.0f - instance->current_frame;
                         } else {
-                            repeat_count = instance->repeat_count;
-                            if (repeat_count > 0) {
+                            if (instance->repeat_count > 0) {
                                 overflow = 1.0f - instance->current_frame;
-                                instance->repeat_count = repeat_count - 1;
+                                instance->repeat_count--;
                                 instNuGCutSceneStart(instance);
                                 instance->flags_88 |= NUGCUTSCENE_INST_ADVANCING;
                                 instance->current_frame += overflow;
@@ -4646,9 +4644,7 @@ extern "C" {
                                 CutSceneStreamDiagnostic(instance->scene->filename);
                                 if (CutSceneSingleStreamBuffer < 2) {
                                     copyAnims(instance->scene,
-                                              (CUT_SCENE_LOAD *)((instance->flags_88 & NUGCUTSCENE_INST_STREAM_BUFFER_1) != 0
-                                                                     ? instance->stream_buffer_1
-                                                                     : instance->stream_buffer_0));
+                                              (CUT_SCENE_LOAD *)instance->stream_buffers[instance->active_stream_buffer & 1]);
                                 } else {
                                     CutSceneSwapStreamAsset(instance);
                                 }
@@ -4673,9 +4669,8 @@ extern "C" {
                             instance->end_callback = NULL;
                             callback(instance);
                         }
-                        repeat_count = instance->repeat_count;
-                        if (repeat_count > 0) {
-                            instance->repeat_count = repeat_count - 1;
+                        if (instance->repeat_count > 0) {
+                            instance->repeat_count--;
                             overflow = instance->current_frame - ((f64)scene->duration - 1.0);
                             if (overflow > scene->duration) {
                                 overflow = 0.0f;

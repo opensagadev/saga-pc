@@ -222,7 +222,10 @@ i32 ProcessConditionFlowBox(GIZFLOW *flow, FLOWBOX *box, u8 frame) {
 
 i32 CheckOutputConditionFlowBox(GIZFLOW *system, FLOWBOX *box, u8 output) {
     typedef struct FlowCheckFlags { // size 0x2
-        u16 unknown_00 : 10;
+        u16 enabled : 1;
+        u16 finished : 1;
+        u16 unknown_02 : 7;
+        u16 monitor_inputs : 1; /* MonitorInputs: the output is evaluated on request */
         u16 output_state : 1;
         u16 unknown_0b : 5;
     } FlowCheckFlags;
@@ -233,9 +236,9 @@ i32 CheckOutputConditionFlowBox(GIZFLOW *system, FLOWBOX *box, u8 output) {
     } FlowCheckBox;
 
     FlowCheckBox *state = (FlowCheckBox *)box;
-    if ((box->state_flags & 0x200) != 0) {
+    if (state->flags.monitor_inputs) {
         u32 saved = state->flags.output_state;
-        box->state_flags |= 0x400;
+        state->flags.output_state = 1;
         if (flowbox_callbacks[box->type].process(system, box, 0)) {
             state->flags.output_state = saved;
             return 1;
@@ -243,7 +246,10 @@ i32 CheckOutputConditionFlowBox(GIZFLOW *system, FLOWBOX *box, u8 output) {
         state->flags.output_state = saved;
         return 0;
     }
-    return (box->state_flags_low >> 1) & 1;
+    if (state->flags.finished) {
+        return 1;
+    }
+    return 0;
 }
 
 extern "C" void CheckIfParentsFinished(GIZFLOW *system, FLOWBOX *box) {
