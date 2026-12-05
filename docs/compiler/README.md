@@ -140,9 +140,9 @@ difference is, with the state of each kind:
 | operand, width or frame size | 14 | 10 are the frame size alone (one spill slot or an aligned vector) |
 | **where a callee-saved register is pushed and popped, or a parameter is loaded** | 12 | [shrink wrap](control-flow.md#where-the-saves-and-restores-go-read-from-c2dll-traced); worked in this pass, one exact, the rest sorted into three shapes there |
 | base and index order | 9 | [Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1); two exact since (`LoadSourceLines`, `Action_FaceLocator`), four need another expression count in front of the pointer, two a member numbering (`RemoteCall`) or an intrinsic (`pathEditor_Enter`) not found, one is larger than it looked (`SerialiseObjects`) |
-| constant held in a register, or loaded in another block | 9 | [Constants in registers (U8)](registers.md#constants-in-registers-u8) |
+| constant held in a register, or loaded in another block | 7 | [How a constant gets a register](registers.md#how-a-constant-gets-a-register-read-from-c2dll-traced); two exact since by the result-variable rule (`SendPushMessage`, `KnotHelper::CreateObject`), the rest listed there with what was traced |
 | branch layout, jump tables, a test more or less | 9 | [Returns, guards and loops](control-flow.md) |
-| a load or store moved together with another change | 8 | [Instruction order](instruction-order.md) |
+| a load or store moved together with another change | 6 | [A load or store moved together with another change](instruction-order.md#a-load-or-store-moved-together-with-another-change); two exact since (`CalcReplicatorDataSize`, `DrawBonusScore`), the rest listed there |
 | argument pops, padding | 3 | [Argument pops](calls-and-hooks.md#argument-pops-when-two-add-esp-n-become-one) |
 
 ## Larger differences by kind

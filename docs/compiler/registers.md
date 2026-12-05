@@ -477,3 +477,67 @@ stores behind the `if` chain is not it.
 A value tested for zero and still in a register on the fall-through is known to be zero there (`push
 eax` for a literal `0`). That needs the tested value in a register, which a global read once for the
 test never is; only a local copy read before the test reproduced it.
+
+### How a constant gets a register (read from c2.dll, traced)
+
+The steps inside `Globregs`, in order:
+
+1. `CmdIdentifyImmedCandidates` turns the immediate operands of one value into uses of one constant
+   symbol where `CmdCanEnregImmed` allows it. The signed and the unsigned 1 are the same symbol. A zero
+   moved into a variable that is itself in a register is not a use.
+2. The constant is then a variable like any other: it gets lifetimes, and each lifetime is cut into
+   pieces without a call inside. A piece with one reference is dropped (`SpillObvious`): the immediate
+   stays.
+3. `Spillcosts` gives each piece a benefit. A use counts 1 times the block weight when the other
+   operand is memory (a store to memory, `cmp`/`test`/`add` of a memory operand) and 0 when it is a
+   register (`mov eax, K` for a return, a compare of a register). The load counts minus 1 times the
+   block weight. A store into a local counts 0 while the local is a register candidate and 1 once the
+   local is spilled.
+4. `Color` gives a register to a piece with a benefit above 0. A piece at 0 goes to `SpillOrDefer`,
+   and `RestrictToReg` saves it when it has a preferred physical register that is free over the whole
+   piece: the piece is restricted to that register and coloured. A return value prefers `EAX`.
+   The profile-guided filter `GrgSpillCheapSyms` is not run in this build.
+
+So one store of a constant to memory plus a return of the same constant is a piece with benefit 0 that
+gets `EAX` if `EAX` is free from the store to the return: `mov eax, 1 / mov [g], eax / ... / ret`
+with no second `mov eax, 1`. This is what the script actions with one `if (first_time == 0) return 1;`
+guard show (15 exact ones). A guard that keeps a value in `EAX` (`sys == NULL || first_time == 0`
+with the system pointer just loaded) blocks the register and both constants stay immediates.
+
+**Source rule: a result variable returned once.** Retail loads the initial value of a result into a
+callee-saved register at the top (`mov ebx, 1 / mov [slot], ebx`, or a zero register), a path that
+gives up returns that register (`mov eax, ebx`), and another path returns a literal
+(`xor eax, eax`). That is one `return result;` at the end, behind nested guards, with every arm
+assigning the result (`available = 0;`), not an early `return K;` in the arms: the copies VC8 makes of
+the one return block ([Return blocks](control-flow.md#return-blocks)) read the variable, and on the
+paths that never assigned it the variable still is the constant's piece. Early `return K;`
+statements give each path its own literal and the constant no register. Exact this way:
+`NetworkObjectManager::SendPushMessage` (`i32 available = 1;`, both the single-peer and the
+all-peers arm clear it, one `return available;`), `KnotHelper::CreateObject` (`SplineKnot *knot =
+NULL;` before the guards, `if (spline != NULL) { knot = new SplineKnot; ... } return knot;`).
+
+Open, with what is known:
+
+- `Action_SnapToLocator`: retail has `mov [check_terrain], 1` as an immediate and one shared
+  `mov eax, 1`; ours holds 1 in `EAX` from the entry. Traced: the form of the returns, the type of the
+  flag, a second guard and a shared return block do not change it; `EAX` held by something else through
+  the entry block does (with the system pointer tested in the first guard the entry is retail's,
+  instruction for instruction). It is the only action with one guard and a `/GS` cookie; what holds
+  `EAX` in the original is not found.
+- `Episode_CountOpenAreas`: retail loads 1 a third time at the join behind the story-or-freeplay arm;
+  the pieces of the constant are cut differently, which follows from which of the globals are in
+  registers there.
+- `Episodes_ConfigureList` is not a constant difference: the step-14 index of the prior episodes
+  starts at 0 in retail with the offset 4 of the area ids in the address, and at 2 in ours with the
+  offset folded into the index. Pointer forms of the inner loop do not change it.
+- `PCGraphicsFrameRenderTexture`: the quotient of the pointer difference is in `EAX` in retail and in
+  `ECX` in ours. Traced: in ours the dividend is a variable (`ECX`, `EAX` excluded by the multiplier)
+  and the quotient the next temporary in the rotation (`ECX`). A signed test `index < 0 || index > 15`
+  makes the index a variable that gets `EAX` but lays the two returns out the other way round; the
+  existing `ContainsRecord` member, an explicit division and a `u32` index give ours.
+- `NuTexDestroy`: retail copies the texture into `ESI` for the reference drop (`mov esi, eax / test
+  esi, esi`); the inlined `NuTexRemoveReference` has a variable of its own there. Reordered arms, an
+  early return, a local and `NuTextureGetDimensions` at the destroy call do not give it.
+- `LevelObjects_InitForGame`: retail subtracts the two ranges in the registers of the globals
+  (`sub esi, edi / sub edx, ebx / cmp edx, esi`); ours copies both into scratch registers first.
+  No locals, initialised locals and either order of the two subtractions do not give it.
