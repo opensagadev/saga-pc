@@ -1039,16 +1039,16 @@ extern "C" {
             for (i = 0; i < system->count; ++i) {
                 CUT_LOAD_LOCATOR *locator = &system->locators[i];
                 CUT_LOAD_LOCATOR_INSTANCE *target = &instance->locators[i];
-                u8 flags = system->types[locator->type_index].flags;
-                if ((flags & CUTLOCATOR_DEBRIS) != 0) {
+                CUT_LOAD_LOCATOR_TYPE *type = &system->types[locator->type_index];
+                if ((type->flags & CUTLOCATOR_DEBRIS) != 0) {
                     if ((locator->flags & CUTLOC_PERSISTENT) != 0) {
                         target->effect.index = -1;
                     }
-                } else if ((flags & CUTLOCATOR_FUNCTION) != 0) {
+                } else if ((type->flags & CUTLOCATOR_FUNCTION) != 0) {
                     /* This type has no per-instance allocation. */
-                } else if ((flags & CUTLOCATOR_VFX) != 0) {
+                } else if ((type->flags & CUTLOCATOR_VFX) != 0) {
                     target->effect.index = -1;
-                } else if ((flags & CUTLOCATOR_LOOK_AT) != 0) {
+                } else if ((type->flags & CUTLOCATOR_LOOK_AT) != 0) {
                     buffer->addr = (buffer->addr + 3) & ~3;
                     target->effect.focus = (CUT_LOAD_FOCUS_TARGET *)buffer->void_ptr;
                     buffer->addr += 24;
@@ -1056,7 +1056,7 @@ extern "C" {
                     if (locator->tracks_self != 0) {
                         target->effect.focus->self = locator;
                     }
-                } else if ((flags & CUTLOCATOR_SFX) != 0) {
+                } else if ((type->flags & CUTLOCATOR_SFX) != 0) {
                     buffer->addr = (buffer->addr + 15) & ~15;
                     target->effect.sound = (CUT_LOAD_SOUND_STATE *)buffer->void_ptr;
                     buffer->addr += 16;
