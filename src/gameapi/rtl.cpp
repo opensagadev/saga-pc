@@ -1005,9 +1005,13 @@ void EdRefFog::GetMemberData(void *object, i32 requested_type, void *data, i32) 
         case EDREF_FOG_FOG_COLOUR: {
             NUVEC *colour = static_cast<NUVEC *>(data);
             u8 *bytes = fog->colour_bytes;
-            colour->x = bytes[0] * (1.0f / 255.0f);
-            colour->y = bytes[1] * (1.0f / 255.0f);
-            colour->z = bytes[2] * (1.0f / 255.0f);
+            f32 channel;
+            channel = bytes[0];
+            colour->x = channel * (1.0f / 255.0f);
+            channel = bytes[1];
+            colour->y = channel * (1.0f / 255.0f);
+            channel = bytes[2];
+            colour->z = channel * (1.0f / 255.0f);
             break;
         }
         case EDREF_FOG_FOG_ALPHA:
@@ -1016,9 +1020,13 @@ void EdRefFog::GetMemberData(void *object, i32 requested_type, void *data, i32) 
         case EDREF_FOG_HAZE_COLOUR: {
             NUVEC *colour = static_cast<NUVEC *>(data);
             u8 *bytes = fog->low_quality_colour_bytes;
-            colour->x = bytes[0] * (1.0f / 255.0f);
-            colour->y = bytes[1] * (1.0f / 255.0f);
-            colour->z = (1.0f / 255.0f) * bytes[2];
+            f32 channel;
+            channel = bytes[0];
+            colour->x = channel * (1.0f / 255.0f);
+            channel = bytes[1];
+            colour->y = channel * (1.0f / 255.0f);
+            channel = bytes[2];
+            colour->z = channel * (1.0f / 255.0f);
             break;
         }
         case EDREF_FOG_HAZE_DENSITY:
