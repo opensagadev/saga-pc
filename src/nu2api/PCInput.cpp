@@ -1678,10 +1678,11 @@ extern "C" {
 }
 
 void PC_INPUT_RUNTIME::SetKeyboardUiOverride(i32 value) {
-    i32 previous = keyboard_ui_override;
-    keyboard_ui_override = value;
-    if (previous != value) {
+    if (value != keyboard_ui_override) {
+        keyboard_ui_override = value;
         nu_keyboard_repeat_countdown = 6;
+    } else {
+        keyboard_ui_override = value;
     }
 }
 
@@ -2534,12 +2535,7 @@ extern "C" void NuKeyboardDisableDevices(void) {
 extern "C" {
 
     void TextInputSetKeyboardOverride(i32 mode) {
-        PC_INPUT_RUNTIME *manager = nu_input_state;
-        i32 previous = manager->keyboard_ui_override;
-        manager->keyboard_ui_override = (u8)mode;
-        if (mode != previous) {
-            nu_keyboard_repeat_countdown = 6;
-        }
+        nu_input_state->SetKeyboardUiOverride(mode);
     }
 }
 
