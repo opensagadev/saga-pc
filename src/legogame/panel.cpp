@@ -667,15 +667,8 @@ extern "C" {
 }
 
 void DrawBonusScore(f32 y, i32 active0, i32 active1, f32 alpha, i32 *scores) {
-    i32 in_arcade;
-    i32 goal;
-    if (Arcade != 0 && (WORLD->area == NULL || WORLD->area != HUB_ADATA)) {
-        goal = PCArcadePointGoals[ArcadeItem.entries[2].index];
-        in_arcade = 1;
-    } else {
-        in_arcade = 0;
-        goal = 0;
-    }
+    i32 in_arcade = Arcade != 0 && (WORLD->area == NULL || WORLD->area != HUB_ADATA);
+    i32 goal = in_arcade ? PCArcadePointGoals[ArcadeItem.entries[2].index] : 0;
     char text[32];
     if (!(in_arcade != 0 && goal > 0 && Arcade_Points[0] == goal - 1 && menu_flash != 0)) {
         sprintf(text, "%i", scores[0]);
