@@ -4127,27 +4127,26 @@ extern "C" i32 PcInput_ScanForAnyInput(u32 excluded, u8 kinds, i32 *kind, i32 *v
         if ((skip_active && runtime->mouse.port_activity[port]) || (excluded & (1u << port))) {
             continue;
         }
-        PC_INPUT_CAPTURE *capture = &runtime->staged_capture[port];
         i32 selected_kind;
         i32 selected_value;
         if ((u32)(port - 10) <= 3) {
-            if ((kinds & 16) && capture->kind[0]) {
+            if ((kinds & 16) && runtime->staged_capture[port].kind[0]) {
                 selected_kind = runtime->staged_capture[port].kind[0];
                 selected_value = runtime->staged_capture[port].value[0];
-            } else if ((kinds & 8) && capture->kind[1]) {
+            } else if ((kinds & 8) && runtime->staged_capture[port].kind[1]) {
                 selected_kind = runtime->staged_capture[port].kind[1];
                 selected_value = runtime->staged_capture[port].value[1];
-            } else if ((kinds & 4) && capture->kind[2]) {
+            } else if ((kinds & 4) && runtime->staged_capture[port].kind[2]) {
                 selected_kind = runtime->staged_capture[port].kind[2];
                 selected_value = runtime->staged_capture[port].value[2];
             } else {
                 continue;
             }
         } else {
-            if ((kinds & 2) && capture->kind[0]) {
+            if ((kinds & 2) && runtime->staged_capture[port].kind[0]) {
                 selected_kind = runtime->staged_capture[port].kind[0];
                 selected_value = runtime->staged_capture[port].value[0];
-            } else if ((kinds & 1) && capture->kind[2]) {
+            } else if ((kinds & 1) && runtime->staged_capture[port].kind[2]) {
                 selected_kind = runtime->staged_capture[port].kind[2];
                 selected_value = runtime->staged_capture[port].value[2];
             } else {
