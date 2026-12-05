@@ -595,7 +595,7 @@
     "src/debug/skin_trace_windows.cpp": "7d0a9ac065f45332fc54e49a9673d5486dafdf29e115ab3c6d7080492563da23",
     "src/editor/edlevelall.cpp": "76d55a994b0fa0347e20935cdaa2695af7d6849ad717c8515e51a036a9a45369",
     "src/gameapi/edtoolsall.cpp": "ca5bd6479983176f5729b6f772d92d5caef07d65360a87107e1967fbdba5257b",
-    "src/gameapi/gameliball.cpp": "6a9820f97eaf9bd7b6436067ffe5ab219975654bc607831a27618bd64ba80a6a",
+    "src/gameapi/gameliball.cpp": "fadbe47d9d155d3e08ddd418b738c794b30415cb15a4c741d08b7b743fd785e4",
     "src/gameapi/gamemenuall.cpp": "ce3413d5d19a551505468a81c441637104a11e3d557f1fbf251b5618f013455e",
     "src/gameapi/message.cpp": "d3154208a984059579f080103af2eed2543cab2315bb1f7bc8892a9a33772682",
     "src/gameapi/objectsall.cpp": "52d11361c169c6d7b51d67d6843eb52babfd7582243e400cf879f44de9a06431",
@@ -950,7 +950,7 @@
     "build/obj/gameapi/aisysall.obj": "e54d11bbaa45220679a800fd0136930b8900dd39e24ca2a50237101c6af939ff",
     "build/obj/gameapi/apiobject.obj": "68b9d8dcfc70282309b5bb5a6933e098acd73ac07f8fe9b581366fa584a0295e",
     "build/obj/gameapi/edtoolsall.obj": "7c8e5f4e4884dad4843ab52e5eb9e519fc9e2a40e1298cdd0e5e140bd08eb47c",
-    "build/obj/gameapi/gameliball.obj": "205e751d54dc56310f7ab680d4532bd22183d48ad3100e9d3daeeb745914f0e9",
+    "build/obj/gameapi/gameliball.obj": "81a341f03330412e9f0632635ad6e8b3ec1c612f7672bf41fec94d2440e83acf",
     "build/obj/gameapi/gamemenuall.obj": "9cc1b4853b6a22987ca275e4d388e2a64e9c5be4ff8deadaa024cd7937b0b919",
     "build/obj/gameapi/message.obj": "a9758a0925b658651b6b9a5e51058d07b1e4d76a18953e5b4f650d7173ea3ad9",
     "build/obj/gameapi/objectsall.obj": "fe07d5d88f4f0f26e3ffff4db1fc34f8ab36c30ad96527d5ad4bc9b804bdf9a4",
@@ -264151,27 +264151,21 @@
         "src/gameapi/gameliball.cpp"
       ],
       "target_size": 821,
-      "exact_match": false,
+      "exact_match": true,
       "objects": [
         {
           "unit": "src/gameapi/gameliball.cpp",
           "base_size": 821,
-          "exact_match": false,
+          "exact_match": true,
           "target_sha256": "8a8a47bb2bfad467a6787ba7ee0698c5788e852920c9957c0e7c46fa33e74540",
-          "base_sha256": "a5595b002921a3ffdb126a2d0b0d9dc3e756e4ce715fb1ebd11d3f563f7f1001",
+          "base_sha256": "8a8a47bb2bfad467a6787ba7ee0698c5788e852920c9957c0e7c46fa33e74540",
           "relocation_count": 40,
           "comparison_unit": "006553f0-27d85ef2afad",
-          "objdiff_percent": 98.43842
+          "objdiff_percent": 100.0
         }
       ],
-      "diff_class": "structural",
-      "diff_hunks": 4,
-      "idioms": [
-        "I4",
-        "U3"
-      ],
-      "status": "different",
-      "objdiff_percent": 98.43842
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "DebFreeOrphansInstantly",
@@ -278526,27 +278520,21 @@
         "src/gameapi/gameliball.cpp"
       ],
       "target_size": 1197,
-      "exact_match": false,
+      "exact_match": true,
       "objects": [
         {
           "unit": "src/gameapi/gameliball.cpp",
           "base_size": 1197,
-          "exact_match": false,
+          "exact_match": true,
           "target_sha256": "7a1802c6efc2a3ddf046e44258a2409369eb306d3b9266100b7b6eaa27afa810",
-          "base_sha256": "bce4106df84654c6d4da7a146a4354acfe8cc019bf540b8d31431153ff04ff0e",
+          "base_sha256": "7a1802c6efc2a3ddf046e44258a2409369eb306d3b9266100b7b6eaa27afa810",
           "relocation_count": 54,
           "comparison_unit": "00683f50-1cab5a2c00f4",
-          "objdiff_percent": 98.33217
+          "objdiff_percent": 100.0
         }
       ],
-      "diff_class": "structural",
-      "diff_hunks": 4,
-      "idioms": [
-        "I4",
-        "U3"
-      ],
-      "status": "different",
-      "objdiff_percent": 98.33217
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "DebFreeInstantly",
@@ -912094,18 +912082,18 @@
   "progress": {
     "text_bytes": 3471246,
     "mapped_code_bytes": 3348693,
-    "matched_code_bytes": 2374200,
-    "matching_percent": 68.39618972553372,
+    "matched_code_bytes": 2376218,
+    "matching_percent": 68.45432447023346,
     "padding_bytes": 114459,
-    "matched_padding_bytes": 105297,
-    "matched_code_with_padding_bytes": 2479497,
-    "matching_with_padding_percent": 71.42959617382347,
+    "matched_padding_bytes": 105311,
+    "matched_code_with_padding_bytes": 2481529,
+    "matching_with_padding_percent": 71.48813423191557,
     "fuzzy_text_data_bytes": 6896,
     "fuzzy_denominator_bytes": 3349891,
-    "fuzzy_coverage_percent": 97.34846993852905,
+    "fuzzy_coverage_percent": 97.34944861207097,
     "mapped_functions": 15907,
-    "matched_functions": 14516,
-    "objdiff_fuzzy_percent": 97.760216,
+    "matched_functions": 14518,
+    "objdiff_fuzzy_percent": 97.761215,
     "objdiff_total_code": 3341438,
     "image_bytes": 40067072,
     "mapped_bytes": 39329774,
@@ -912214,24 +912202,24 @@
   "text_coverage": {
     "original_text_bytes": 3471246,
     "mapped_reconstruction_bytes": 3348693,
-    "exact_reconstruction_bytes": 2374200,
-    "mapped_not_exact_bytes": 974493,
+    "exact_reconstruction_bytes": 2376218,
+    "mapped_not_exact_bytes": 972475,
     "excluded_import_glue_bytes": 1194,
     "text_data_bytes": 6896,
     "exact_text_data_bytes": 6896,
     "unclassified_text_bytes": 114463,
     "strict_original_text_denominator_bytes": 3471246,
-    "strict_original_text_exact_percent": 68.39618972553372,
+    "strict_original_text_exact_percent": 68.45432447023346,
     "reconstruction_scope_denominator_bytes": 3470052,
-    "reconstruction_scope_exact_percent": 68.41972396955434,
+    "reconstruction_scope_exact_percent": 68.47787871766764,
     "mapped_scope_denominator_bytes": 3348693,
-    "mapped_scope_exact_percent": 70.8993031012398,
+    "mapped_scope_exact_percent": 70.95956541850806,
     "qualification": "Unclassified text includes undiscovered code and unproven padding; these percentages compare relocated objects, not the linked image.",
     "alignment_padding_bytes": 114459,
-    "exact_alignment_padding_bytes": 105297,
+    "exact_alignment_padding_bytes": 105311,
     "unclassified_non_padding_text_bytes": 4,
-    "exact_with_padding_bytes": 2479497,
-    "exact_with_padding_percent": 71.42959617382347,
+    "exact_with_padding_bytes": 2481529,
+    "exact_with_padding_percent": 71.48813423191557,
     "padding_qualification": "Padding is int3/nop alignment fill shorter than 16 bytes between mapped extents, shorter than the alignment of the extent start it ends on; it is exact only after an exact function."
   },
   "data_members": [
@@ -913429,7 +913417,7 @@
       "metadata_sha256": "e1b7abfd571a0d62da1e606eb324ff9ae55932705d614fc67aa928442be691f8",
       "header_path": "build/data-members/all_headers.h",
       "header_sha256": "b58dae3564d22c79f01f0eeed195498c4c83b1078a3e14fe9584774fe85e8c42",
-      "geometry_object_sha256": "6b6e8908fd20e3586d12a530ed154af774e0bea7a46b1b7972b9b7e3ae31f121",
+      "geometry_object_sha256": "a729d061822d90c171f3a252e0749db37b936c58febb58b28ec1294360b2c771",
       "toolchain_sha256": "c4a1b51fa201190a0f051049684f4203be44a19e5a9c5b6265e7c14a0d5311bc",
       "implementation_sha256": "db6c920dfee6cbdfd88ebffcb88c8dcf396265316b3b5895402a415fc77794ac",
       "headers": {
