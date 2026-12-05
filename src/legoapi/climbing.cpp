@@ -203,7 +203,7 @@ void LedgeTerrain_MoveCode(GAMEOBJECT *object) {
     if (LedgeTerrain_Attach(object, GamePad_InputAngle(object, object->player.pad), &position, &wall_angle) == 0) {
         return;
     }
-    object->player.character_context = (i8)LEGOCONTEXT_LEDGETERRAIN;
+    object->player.character_context = LEGOCONTEXT_LEDGETERRAIN;
     object->velocity = v000;
     object->player.context_timer = 0.0f;
     object->player.context_phase = 0;

@@ -2513,7 +2513,6 @@ extern "C" {
 
     static void ProcessSpaceLevel(DOGFIGHT_SPACE *space) {
         DOGFIGHT_QUICK_BUFFER *buffer;
-        GAMEOBJECT *player0;
         GAMEOBJECT *player1;
         DOOR_s *door;
         i32 i;
@@ -2536,9 +2535,8 @@ extern "C" {
             }
         }
         player1 = Player[1];
-        player0 = Player[0];
         for (i = 6; i != -1; --i) {
-            if ((player0 != NULL && player0->sock_position.distance > DogfightDoors[i].distance) ||
+            if ((Player[0] != NULL && Player[0]->sock_position.distance > DogfightDoors[i].distance) ||
                 (player1 != NULL && player1->sock_position.distance > DogfightDoors[i].distance)) {
                 door = WORLD->doors;
                 for (j = 0; j < WORLD->door_count; ++j, ++door) {

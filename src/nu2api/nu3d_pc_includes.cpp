@@ -6613,17 +6613,16 @@ extern "C" {
             return;
         }
         for (i = 0; i < scene->display_list->item_count; ++i) {
-            NUDISPLAYLISTITEM *item = &scene->display_list->items[i];
-            if (item->type == NUDLIST_LIGHTMAP) {
-                SCENE_TEXTURE_PACKET_B0 *packet = (SCENE_TEXTURE_PACKET_B0 *)item->next;
+            if (scene->display_list->items[i].type == NUDLIST_LIGHTMAP) {
+                SCENE_TEXTURE_PACKET_B0 *packet = (SCENE_TEXTURE_PACKET_B0 *)scene->display_list->items[i].next;
                 if (packet->kind == 2) {
                     for (j = 0; j < 3; ++j) {
                         packet->extra_texture_ids[j] = NuGScnFixupTID(scene, packet->extra_texture_ids[j]);
                     }
                 }
                 packet->texture_id = NuGScnFixupTID(scene, packet->texture_id);
-            } else if (item->type == 0xae || item->type == 0xaf) {
-                SCENE_TEXTURE_PACKET_AE *packet = (SCENE_TEXTURE_PACKET_AE *)item->next;
+            } else if (scene->display_list->items[i].type == 0xae || scene->display_list->items[i].type == 0xaf) {
+                SCENE_TEXTURE_PACKET_AE *packet = (SCENE_TEXTURE_PACKET_AE *)scene->display_list->items[i].next;
                 if (packet != NULL) {
                     for (j = 0; j < 3; ++j) {
                         packet->texture_ids[j] = NuGScnFixupTID(scene, packet->texture_ids[j]);
@@ -6640,17 +6639,16 @@ extern "C" {
             return;
         }
         for (i = 0; i < scene->display_list->item_count; ++i) {
-            NUDISPLAYLISTITEM *item = &scene->display_list->items[i];
-            if (item->type == NUDLIST_LIGHTMAP) {
-                SCENE_TEXTURE_PACKET_B0 *packet = (SCENE_TEXTURE_PACKET_B0 *)item->next;
+            if (scene->display_list->items[i].type == NUDLIST_LIGHTMAP) {
+                SCENE_TEXTURE_PACKET_B0 *packet = (SCENE_TEXTURE_PACKET_B0 *)scene->display_list->items[i].next;
                 if (packet->kind == 2) {
                     for (j = 0; j < 3; ++j) {
                         packet->extra_texture_ids[j] = NuGScnRestoreTID(scene, packet->extra_texture_ids[j]);
                     }
                 }
                 packet->texture_id = NuGScnRestoreTID(scene, packet->texture_id);
-            } else if (item->type == 0xae || item->type == 0xaf) {
-                SCENE_TEXTURE_PACKET_AE *packet = (SCENE_TEXTURE_PACKET_AE *)item->next;
+            } else if (scene->display_list->items[i].type == 0xae || scene->display_list->items[i].type == 0xaf) {
+                SCENE_TEXTURE_PACKET_AE *packet = (SCENE_TEXTURE_PACKET_AE *)scene->display_list->items[i].next;
                 if (packet != NULL) {
                     for (j = 0; j < 3; ++j) {
                         packet->texture_ids[j] = NuGScnRestoreTID(scene, packet->texture_ids[j]);

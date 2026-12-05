@@ -1143,7 +1143,7 @@ extern "C" void Grapple_MoveCode(GAMEOBJECT *object) {
             SetHeadTarget(object, &grapple->hook_position, 4, 2.0f, 1.0f, 2.0f);
             return;
         }
-        object->player.character_context = static_cast<i8>(LEGOCONTEXT_GRAPPLE);
+        object->player.character_context = LEGOCONTEXT_GRAPPLE;
         object->player.grapple = grapple;
         object->player.context_animation = LEGOACT_GRAPPLE_IDLE;
         object->player.context_timer = 0.0f;

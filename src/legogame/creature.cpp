@@ -919,7 +919,6 @@ void KeepOnScreen(GAMEOBJECT *object) {
     i32 index;
     i32 two_players;
     i32 constrained;
-    PLAYERCHARACTERCONFIG *character;
     f32 push_distance;
     NUVEC movement;
     object->player.keep_time = 0.0f;
@@ -966,8 +965,8 @@ void KeepOnScreen(GAMEOBJECT *object) {
     }
     two_players = Player[0] != NULL && (Player[0]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) && Player[1] != NULL &&
                   (Player[1]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE);
-    character = object->character_data->game_character;
-    push_distance = VehicleArea != 0 ? character->walk_speed : character->run_speed;
+    push_distance =
+        VehicleArea != 0 ? object->character_data->game_character->walk_speed : object->character_data->game_character->run_speed;
     movement = object->velocity;
     constrained = 0;
     if (OnOrInsidePlane(&object->collision_position, &PlayPlane[0].point, &PlayPlane[0].normal, NULL, 0.0f, NULL)) {
@@ -992,10 +991,10 @@ void KeepOnScreen(GAMEOBJECT *object) {
         (two_players && abs(RotDiff(0, (u16)GameCam->pitch)) > 0x2000)) {
         if (OnOrInsidePlane(&object->collision_position, &PlayPlane[4].point, &PlayPlane[4].normal, NULL, -object->bounds_half_height,
                             NULL)) {
-            index = !(GameCam->dir.y <= 0.0f) ? 5 : 0;
+            index = GameCam->dir.y <= 0.0f ? 0 : 5;
         } else if (OnOrInsidePlane(&object->collision_position, &PlayPlane[3].point, &PlayPlane[3].normal, NULL,
                                    -object->bounds_half_height, NULL)) {
-            index = !(GameCam->dir.y <= 0.0f) ? 0 : 5;
+            index = GameCam->dir.y <= 0.0f ? 5 : 0;
         } else {
             index = -1;
         }
@@ -3400,7 +3399,7 @@ void ResetPlayer(GAMEOBJECT *object, i32 reset_moves, NUVEC *position, i32 snap_
         GizForce_ResetLOS(object);
         PortalGameObject(object, 1, 1, -1, WORLD->current_gscn);
         if ((ResetBits & 2) != 0 || object->dead != 0 || restore_hitpoints != 0) {
-            object->current_hp = (i8)DEFAULT_PLAYERHITPOINTS;
+            object->current_hp = DEFAULT_PLAYERHITPOINTS;
             if (object->current_hp > object->max_hitpoints) {
                 object->current_hp = (i8)object->max_hitpoints;
             }
@@ -4053,8 +4052,8 @@ i32 DrawGameObjectsProcess(void) {
             NuMtxPreRotateY(&matrix, object->player.tertiary_lean_angle);
         }
         ApplyExtraRotation(object, &matrix);
-        if ((u8)object->movement_mode != 4 && (object->player.character_context == CHARACTER_CONTEXT_DROP_IN ||
-                                               object->player.character_context == CHARACTER_CONTEXT_DROP_OUT)) {
+        if (object->movement_mode != 4 && (object->player.character_context == CHARACTER_CONTEXT_DROP_IN ||
+                                           object->player.character_context == CHARACTER_CONTEXT_DROP_OUT)) {
             NUVEC displacement;
             f32 offset;
             offset = object->character_data->collision_radius * object->character_data->model_scale * 7.5;
@@ -4822,7 +4821,7 @@ void Players_Init(void) {
             players[PLAYERCOUNT]->player.torpedo = GetTorpedoPacket();
             ++PLAYERCOUNT;
             object->flags_1044 |= 1;
-            object->max_hitpoints = (u8)DEFAULT_PLAYERHITPOINTS;
+            object->max_hitpoints = DEFAULT_PLAYERHITPOINTS;
             object->helmet = HELMET_NONE;
             if (UsePlayerList != 0) {
                 i32 slot = object->player_index;
