@@ -99,6 +99,31 @@ single-use locals and declaration counts in headers. A single function that reac
 (`strict_gs_check`, `check_stack`) points at a source cause: a character buffer, a frame of a page or
 more. Never commit a pragma.
 
+## Small differences by kind
+
+Census of 2026-12-05 over the differing functions with at most 12 differing instructions once stack
+offsets are hidden (313 of about 850). 63 differ only in instruction order and 2 only in argument pops;
+the other 248 are listed by the kind of their **first** differing spot.
+
+| kind of the first difference | functions | rule |
+|---|---|---|
+| x87 operand order of a commutative pair | 37 | [x87 code](x87.md), rules 1 to 3; rule 3 cases need a shift before the pair |
+| scratch register rotation | 30 | [Temporaries](registers.md#temporaries-the-rotation-eax-ecx-edx) |
+| x87 stack order (`fxch`, `fld st(i)`, `fmul st(0), st(0)`, pops of dead values) | 20 | [Other float differences](x87.md#other-float-differences); the `fmul st(0), st(0)` position is [the order of the terms of a sum](x87.md#order-of-the-terms-of-a-sum-which-square-is-multiplied-first) |
+| branch layout, return blocks, cross-jump targets | 20 | [Returns, guards and loops](control-flow.md); [which of two equal tails a jump lands on](control-flow.md#which-of-two-equal-tails-a-jump-lands-on) |
+| constant held in a register | 16 | [Constants in registers (U8)](registers.md#constants-in-registers-u8); a constant loaded in another block is open |
+| frame size and slot layout | 16 | [Stack slots and frame size](stack-frames.md) |
+| instruction order of one load, store or test | 14 | [Instruction order](instruction-order.md) |
+| a value loaded once more or once less | 12 | I76, `static` globals, pointer locals ([Instruction order](instruction-order.md)) |
+| operand, width or offset | 10 | types and signedness (I11, I26) |
+| base and index order | 9 | [Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1); key partly open |
+| push and pop placement, a value split between memory and register | 8 | [shrink wrap](control-flow.md#where-ebx-ebp-esi-and-edi-are-pushed-shrink-wrap), [split variables](registers.md#variables-priority-then-a-fixed-register-order) |
+| x87 value stored and reloaded another number of times | 8 | [Other float differences](x87.md#other-float-differences) |
+| callee-saved register choice | 6 | [Variables](registers.md#variables-priority-then-a-fixed-register-order) |
+| memory operand folded on one side | 6 | I76 |
+| other instruction selection (one side has an instruction more: a copy, a widening, an address step) | 34 | no common rule; each is a source shape (a local, a cast, an inlined helper) |
+| padding or argument pops only | 2 | [Argument pops](calls-and-hooks.md#argument-pops-when-two-add-esp-n-become-one) |
+
 ## Not explained
 
 - The ordering key behind [Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1) for compiler-derived offsets.

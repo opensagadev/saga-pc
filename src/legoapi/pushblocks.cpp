@@ -222,7 +222,7 @@ extern "C" PUSH_BLOCK *NearestFacingPushBlock(WORLDINFO *world, GAMEOBJECT *obje
         switch (mode) {
             case 0: {
                 f32 bound;
-                gap = dx - PushblocksFabs(bmin.x);
+                gap = delta.x - PushblocksFabs(bmin.x);
                 bound = bmin.z + pos.z - PushBlockGapEpsilon;
                 if (object->collision_position.z <= bound) {
                     continue;
@@ -242,7 +242,7 @@ extern "C" PUSH_BLOCK *NearestFacingPushBlock(WORLDINFO *world, GAMEOBJECT *obje
             }
             case 1: {
                 f32 bound;
-                gap = PushblocksFabs(dx) - bmax.x;
+                gap = PushblocksFabs(delta.x) - bmax.x;
                 bound = bmax.z + pos.z - PushBlockGapEpsilon;
                 if (object->collision_position.z >= bound) {
                     continue;
@@ -262,7 +262,7 @@ extern "C" PUSH_BLOCK *NearestFacingPushBlock(WORLDINFO *world, GAMEOBJECT *obje
             }
             case 2: {
                 f32 bound;
-                gap = dz - PushblocksFabs(bmin.z);
+                gap = delta.z - PushblocksFabs(bmin.z);
                 bound = bmax.x + pos.x - PushBlockGapEpsilon;
                 if (object->collision_position.x >= bound) {
                     continue;
@@ -282,7 +282,7 @@ extern "C" PUSH_BLOCK *NearestFacingPushBlock(WORLDINFO *world, GAMEOBJECT *obje
             }
             case 3: {
                 f32 bound;
-                gap = PushblocksFabs(dz) - bmax.z;
+                gap = PushblocksFabs(delta.z) - bmax.z;
                 bound = bmin.x + pos.x - PushBlockGapEpsilon;
                 if (object->collision_position.x <= bound) {
                     continue;

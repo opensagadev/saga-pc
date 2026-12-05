@@ -21442,44 +21442,43 @@ extern "C" {
         i32 j;
         i32 matched;
 
-        if (tid == 0) {
-            return result;
-        }
-        if (tid == NuTexGetUnresolvedTextureTIDPS()) {
-            if (tid > 0) {
-                NUTEXDIM *ref_texture = NuTextureDimensions[tid - 1];
-                if (ref_texture != NULL) {
-                    --ref_texture->ref_count;
-                }
-            }
-            return result;
-        }
-
-        texture = tid <= 0 ? NULL : NuTextureDimensions[tid - 1];
-        for (i = 0; i != (u32)scene->texture_count; ++i) {
-            matched = 1;
-            for (j = 0; j < 16; ++j) {
-                if (texture->checksum[j] != scene->textures[i]->checksum[j]) {
-                    matched = 0;
-                    break;
-                }
-            }
-            if (!matched) {
-                continue;
-            }
-            if (scene->texture_ids[i] != tid) {
-                continue;
-            }
-            if (scene->textures[i]->ref_count < 0) {
+        if (tid != 0) {
+            if (tid == NuTexGetUnresolvedTextureTIDPS()) {
                 if (tid > 0) {
                     NUTEXDIM *ref_texture = NuTextureDimensions[tid - 1];
                     if (ref_texture != NULL) {
                         --ref_texture->ref_count;
                     }
                 }
-                i |= 0x4000;
+            } else {
+                texture = tid <= 0 ? NULL : NuTextureDimensions[tid - 1];
+                for (i = 0; i != (u32)scene->texture_count; ++i) {
+                    matched = 1;
+                    for (j = 0; j < 16; ++j) {
+                        if (texture->checksum[j] != scene->textures[i]->checksum[j]) {
+                            matched = 0;
+                            break;
+                        }
+                    }
+                    if (!matched) {
+                        continue;
+                    }
+                    if (scene->texture_ids[i] != tid) {
+                        continue;
+                    }
+                    if (scene->textures[i]->ref_count < 0) {
+                        if (tid > 0) {
+                            NUTEXDIM *ref_texture = NuTextureDimensions[tid - 1];
+                            if (ref_texture != NULL) {
+                                --ref_texture->ref_count;
+                            }
+                        }
+                        i |= 0x4000;
+                    }
+                    result = (i32)i;
+                    break;
+                }
             }
-            return (i32)i;
         }
         return result;
     }

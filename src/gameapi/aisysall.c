@@ -16171,44 +16171,43 @@ i32 aieditor_Save(void) {
     end.u8_ptr = aieditor->save_scratch + sizeof(aieditor->save_scratch);
     memset(cursor.char_ptr, 0, sizeof(aieditor->save_scratch));
     paths = pathEditorCreateData(&cursor, &end, &aieditorsettings.path_scratch_cursor, &aieditorsettings.path_scratch_end);
-    if (paths == NULL) {
-        return result;
-    }
-    if (aieditor->level_file == NULL) {
-        return result;
-    }
-    sprintf(filename, "%sLevels\\%s\\%s\\%s.ai2", AiLevelPathName, aieditor->level_directory, aieditor->level_subdirectory,
-            aieditor->level_file);
-    if (NuFileExists(filename)) {
-        if (NuFileGetInfo(filename, &info)) {
-            basename = filename;
-            separator = NuStrIStr(basename, "\\");
-            while (separator != NULL) {
-                basename = separator + 1;
-                separator = NuStrIStr(basename, "\\");
+    if (paths != NULL) {
+        if (aieditor->level_file != NULL) {
+            sprintf(filename, "%sLevels\\%s\\%s\\%s.ai2", AiLevelPathName, aieditor->level_directory, aieditor->level_subdirectory,
+                    aieditor->level_file);
+            if (NuFileExists(filename)) {
+                if (NuFileGetInfo(filename, &info)) {
+                    basename = filename;
+                    separator = NuStrIStr(basename, "\\");
+                    while (separator != NULL) {
+                        basename = separator + 1;
+                        separator = NuStrIStr(basename, "\\");
+                    }
+                    sprintf(backup, "ai_backups\\%s.%d_%d_%d_%d_%d_%d", basename, info.year, info.month, info.day, info.hour, info.minute,
+                            info.second);
+                    NuFileCopy(backup, filename);
+                }
+                sprintf(backup, "%s.bak", filename);
+                NuFileCopy(backup, filename);
             }
-            sprintf(backup, "ai_backups\\%s.%d_%d_%d_%d_%d_%d", basename, info.year, info.month, info.day, info.hour, info.minute,
-                    info.second);
-            NuFileCopy(backup, filename);
+            EdFileSetMedia(1);
+            if (EdFileOpen(filename, 1) != 0) {
+                EdFileWriteInt(aidata_version);
+                pathEditorSaveData(paths);
+                areaEditorSaveData();
+                locatorEditorSaveData(paths);
+                creatureEditorSaveData(paths);
+                antinodeEditorSaveData();
+                if (GameAISaveFn != NULL) {
+                    GameAISaveFn(paths);
+                }
+                EdFileClose();
+            } else {
+                result = 0;
+            }
         }
-        sprintf(backup, "%s.bak", filename);
-        NuFileCopy(backup, filename);
     }
-    EdFileSetMedia(1);
-    if (EdFileOpen(filename, 1) != 0) {
-        EdFileWriteInt(aidata_version);
-        pathEditorSaveData(paths);
-        areaEditorSaveData();
-        locatorEditorSaveData(paths);
-        creatureEditorSaveData(paths);
-        antinodeEditorSaveData();
-        if (GameAISaveFn != NULL) {
-            GameAISaveFn(paths);
-        }
-        EdFileClose();
-        return result;
-    }
-    return 0;
+    return result;
 }
 
 void aieditor_Leave(void) {

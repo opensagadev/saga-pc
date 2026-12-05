@@ -1892,12 +1892,14 @@ extern "C" {
                 *animation_index = character->animation_index;
             }
             if (start_frame != NULL) {
-                if (*animation_index == 0 || *animation_index == 255) {
-                    *start_frame = 0.0f;
-                } else if (animation->curve_count > 10) {
-                    *start_frame = values[10];
+                if (*animation_index != 0 && *animation_index != 255) {
+                    if (animation->curve_count > 10) {
+                        *start_frame = values[10];
+                    } else {
+                        *start_frame = character->start_frame;
+                    }
                 } else {
-                    *start_frame = character->start_frame;
+                    *start_frame = 0.0f;
                 }
             }
         } else if (start_frame != NULL) {
