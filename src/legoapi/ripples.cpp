@@ -38,16 +38,29 @@ struct ripple_set_s {       // size 0x14
     RIPPLE_NODE *oldest;    // 0x10
 };
 
-struct ripple_node_s {     // size 0x80
-    NUMTX matrix;          // 0x00
-    NUVEC velocity;        // 0x40
-    NUMTL *material;       // 0x4c
-    f32 initial_size;      // 0x50
-    f32 size;              // 0x54
-    f32 growth;            // 0x58
-    u32 start_color;       // 0x5c
-    u32 color;             // 0x60
-    u32 end_color;         // 0x64
+struct ripple_node_s { // size 0x80
+    NUMTX matrix;      // 0x00
+    NUVEC velocity;    // 0x40
+    NUMTL *material;   // 0x4c
+    f32 initial_size;  // 0x50
+    f32 size;          // 0x54
+    f32 growth;        // 0x58
+
+    union { // size 0x4
+        u32 start_color;
+        u8 start_rgba[4];
+    }; // 0x5c
+
+    union { // size 0x4
+        u32 color;
+        u8 rgba[4];
+    }; // 0x60
+
+    union { // size 0x4
+        u32 end_color;
+        u8 end_rgba[4];
+    }; // 0x64
+
     f32 age;               // 0x68
     f32 lifetime;          // 0x6c
     f32 delay;             // 0x70
@@ -388,18 +401,12 @@ void UpdateRippleSet(RIPPLE_SET *set) {
                     node->initial_size = node->size + (node->growth - node->size) * ratio;
                 }
                 if ((flags & 2) != 0) {
-                    u8 *current = (u8 *)&node->start_color;
-                    const u8 *initial = (const u8 *)&node->color;
-                    const u8 *end = (const u8 *)&node->end_color;
-                    current[3] = (u8)(i32)(initial[3] + (end[3] - initial[3]) * ratio);
+                    node->start_rgba[3] = (u8)(i32)(node->rgba[3] + (node->end_rgba[3] - node->rgba[3]) * ratio);
                 }
                 if ((flags & 4) != 0) {
-                    u8 *current = (u8 *)&node->start_color;
-                    const u8 *initial = (const u8 *)&node->color;
-                    const u8 *end = (const u8 *)&node->end_color;
-                    current[0] = (u8)(i32)(initial[0] + (end[0] - initial[0]) * ratio);
-                    current[1] = (u8)(i32)(initial[1] + (end[1] - initial[1]) * ratio);
-                    current[2] = (u8)(i32)(initial[2] + (end[2] - initial[2]) * ratio);
+                    node->start_rgba[0] = (u8)(i32)(node->rgba[0] + (node->end_rgba[0] - node->rgba[0]) * ratio);
+                    node->start_rgba[1] = (u8)(i32)(node->rgba[1] + (node->end_rgba[1] - node->rgba[1]) * ratio);
+                    node->start_rgba[2] = (u8)(i32)(node->rgba[2] + (node->end_rgba[2] - node->rgba[2]) * ratio);
                 }
                 if ((flags & 8) != 0) {
                     node->matrix.m30 += node->velocity.x;

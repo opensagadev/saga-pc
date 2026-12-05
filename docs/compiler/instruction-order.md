@@ -76,3 +76,59 @@ both ways.
 retail stores the second variable first with unchanged slots (`AITriggerSetSysProcess`,
 `ShaderCompilerDictionary::EmitAttribute`). It does not hold for a declaration initialiser next to a
 `for` initialiser (`edpush_Load`).
+
+## The final scheduler (read from c2.dll, traced)
+
+Instruction order is decided twice. Up to the end of lowering the instructions stand in statement order
+(dumped at `LoFinalStackOpt`: `sub [esi+34h], esi / sub [esi+38h], esi / mov edx, [esi+8] / push edx` for the
+example below). After that `Schedule` runs per basic block: `DagBuildGraph` builds a dependence graph
+(registers, flags, stack symbols and memory operands; memory against memory through `DagChkMemrefRefs` and
+`DagChkMemrefDefs`, which ask the alias test `ItfPartialInterf` and treat `volatile` operands as dependent
+on everything), `SchComputeStaticPriority` ranks the nodes by the length of the chain behind them, and
+`SchSchedGraph` emits the ready instruction with the highest rank, the earlier one on a tie. A load that
+feeds a `push` and a call has a long chain behind it and moves up over every instruction it does not depend
+on; a `test` moves up the same way (first rule of this page).
+
+So one instruction that stands later in retail than in ours, with nothing else changed, means a dependence
+that our source does not create: retail's compiler could not prove that a store in between leaves the loaded
+memory alone.
+
+```c
+VUFNTCHAR **glyphs = &font->glyphs;
+VUCHARIDX **unicode_map = &font->unicode_map;
+*glyphs = (VUFNTCHAR *)((u32)*glyphs - (u32)font);            /* sub [esi+34h], esi                    */
+*unicode_map = (VUCHARIDX *)((u32)*unicode_map - (u32)font);  /* sub [esi+38h], esi                    */
+NuFileWrite(file, font, font->size);                          /* mov edx, [esi+8]  <- stays behind     */
+```
+
+Written as `font->glyphs = ... - (u32)font;` the two stores are known members of `*font`, `font->size` is
+independent of them and its load is scheduled first (`mov edx, [esi+8] / sub / sub`). A store through a
+pointer local (the address of the member taken first, any spelling: `T **p = &s->m; *p = ...`, `u32 *fix =
+(u32 *)&s->m; fix[0] -= ...`) may change any memory, so the load waits. `*(u32 *)&font->glyphs -= ...`
+without a local does not do it. `NuQFntWriteUniversalFont` is exact with the pointer locals and `NuQFntWrite`
+has the same two lines.
+
+- Retail keeps a `test` or a load **behind** stores that ours moves it over: the stores went through a pointer
+  local, or the statements between were a loop that VC8 unrolled completely. `LevelEditor::ProcessEvenWhenPaused`
+  had ten written-out `if (scenes[N].editable) editable_scene_count++;`; as `for (i = 0; i < 10; i++)` the
+  `test byte ptr [esi+350h], al` stays behind the two stores before it and the function is exact. Several
+  consecutive statements that differ only in a rising index are a loop first.
+- **Address-taken locals: the declaring block decides.** A store to a local whose address is passed somewhere
+  is a dependence for loads through pointers only when the local is declared at function scope. Declared in the
+  block that takes its address (an `if` arm, a loop body), stores to it before that point do not hold back loads
+  through pointers, and the scheduler moves the loads over them. `NuAnimCurve2SetApplyToMatrix_3` is exact with
+  `NUANGVEC rotation;` at function scope: the `_ftol` result goes to `rotation.x` before `fld values[4]`, while the
+  in-arm declaration lets the `fld` go first (`PCCutCharacterAni3` has the same lines). `LedgeAttachPoint` is
+  the reverse: with `NUVEC local;` in the loop body `ledge->y_rotation` is loaded ahead of the `local.z` store, as
+  retail does. Look at where the local is declared before reordering statements around such a store.
+- Bytes of a 32-bit member written through cast pointer locals (`u8 *c = (u8 *)&node->start_color; c[0] = ...`)
+  keep every later member load behind each byte store. Retail loading the next byte of another member ahead of the
+  store means byte members: a union of the `u32` with `u8 [4]` written as `node->start_rgba[0] = ...`
+  (`UpdateRippleSet`).
+- The reverse (retail moves a load or test up, ours keeps it) names a dependence we add: an alias local, a
+  store through a pointer where the original named the member, a `volatile` we invented.
+- What the scheduler does not explain (looked at, left open): `fmul st(0), st(0)` one instruction early in
+  `x * x + y * y` sums (`TakeOverCode`, `NearestFacingPushBlock`), a constant register loaded in another block
+  (`ParaphernaliaCommunicate`, `Episode_CountOpenAreas`), a callee-saved `pop` on the other side of a `jcc`
+  (`NuTexAnimEnvProc`), the merged bitfield `and` of `bgPostRequest` against two parameter loads (the
+  `volatile` marks of `BGPROCINFO` do not move it).

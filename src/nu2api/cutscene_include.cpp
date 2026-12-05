@@ -1878,6 +1878,7 @@ extern "C" {
         u32 flags = animation->node_flags[0];
         NUVEC scale;
         NUVEC base_scale;
+        NUANGVEC angle;
         if (animation->curve_count > 6) {
             *visible = (i32)(values[6] < 0.0f ? values[6] - 0.5 : values[6] + 0.5);
         } else {
@@ -1913,7 +1914,6 @@ extern "C" {
             }
         }
         if (flags & 1) {
-            NUANGVEC angle;
             angle.x = (i32)(values[3] * AIPathAngularScale);
             angle.y = (i32)(values[4] * AIPathAngularScale);
             angle.z = (i32)(values[5] * AIPathAngularScale);

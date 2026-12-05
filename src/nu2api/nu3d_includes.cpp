@@ -8003,11 +8003,13 @@ extern "C" {
         sprintf(text, "%s.qfn", path);
         file = NuFileOpen(text, 1);
         if (file != 0) {
-            font->glyphs = (VUFNTCHAR *)((u32)font->glyphs - (u32)font);
-            font->unicode_map = (VUCHARIDX *)((u32)font->unicode_map - (u32)font);
+            VUFNTCHAR **glyphs = &font->glyphs;
+            VUCHARIDX **unicode_map = &font->unicode_map;
+            *glyphs = (VUFNTCHAR *)((u32)*glyphs - (u32)font);
+            *unicode_map = (VUCHARIDX *)((u32)*unicode_map - (u32)font);
             NuFileWrite(file, font, font->size);
-            font->glyphs = (VUFNTCHAR *)((u32)font->glyphs + (u32)font);
-            font->unicode_map = (VUCHARIDX *)((u32)font->unicode_map + (u32)font);
+            *glyphs = (VUFNTCHAR *)((u32)*glyphs + (u32)font);
+            *unicode_map = (VUCHARIDX *)((u32)*unicode_map + (u32)font);
             NuFileClose(file);
         }
 
@@ -8047,11 +8049,13 @@ extern "C" {
         file = NuFileOpen(filename, 1);
         texture_file = NuFileOpen(texture_path, 0);
         if (file != 0 && texture_file != 0) {
-            font->glyphs = (VUFNTCHAR *)((u32)font->glyphs - (u32)font);
-            font->unicode_map = (VUCHARIDX *)((u32)font->unicode_map - (u32)font);
+            VUFNTCHAR **glyphs = &font->glyphs;
+            VUCHARIDX **unicode_map = &font->unicode_map;
+            *glyphs = (VUFNTCHAR *)((u32)*glyphs - (u32)font);
+            *unicode_map = (VUCHARIDX *)((u32)*unicode_map - (u32)font);
             NuFileWrite(file, font, font->size);
-            font->glyphs = (VUFNTCHAR *)((u32)font->glyphs + (u32)font);
-            font->unicode_map = (VUCHARIDX *)((u32)font->unicode_map + (u32)font);
+            *glyphs = (VUFNTCHAR *)((u32)*glyphs + (u32)font);
+            *unicode_map = (VUCHARIDX *)((u32)*unicode_map + (u32)font);
             remaining = NuFileOpenSize(texture_file);
             while (remaining != 0) {
                 size = NuFileRead(texture_file, buffer, remaining < 1024 ? remaining : 1024);
@@ -18668,8 +18672,8 @@ extern "C" {
     void NuAnimCurve2SetApplyToMatrix_3(ANI3_HEADER *animation, i32 node, f32 frame, NUMTX *matrix) {
         i32 node_flags = animation->node_flags[node];
         f32 *values = NuAnimCurveExtractAllNodeCurves_3(animation, node, frame, NULL);
+        NUANGVEC rotation;
         if ((node_flags & 1) != 0) {
-            NUANGVEC rotation;
             rotation.x = (NUANG)(values[3] * 10430.378f);
             rotation.y = (NUANG)(values[4] * 10430.378f);
             rotation.z = (NUANG)(values[5] * 10430.378f);

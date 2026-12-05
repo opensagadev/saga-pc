@@ -228,3 +228,73 @@ likewise). And a small helper that calls the hook is no longer inlined into its 
 (`AIScriptBufferAllocOrWarn` into xConditions, xActions, xConditionMacro, xActionMacro and
 ConditionsParseFinalise). So for a hook that retail tail-calls or that sits in an inlined helper, the stand-in is
 not what retail had; those hooks (0x512850, 0x5c12e0) stay empty until the real form is known.
+
+## Argument pops: when two `add esp, N` become one
+
+Each cdecl call is lowered with its own `add esp, N`. One late pass, `LoFinalStackOpt` (read from c2.dll and
+traced; first step of `LoFinalLower`), walks the finished instruction list once and joins a pop with the next
+one: the earlier `add` is deleted and its bytes are added to the later one. Afterwards the scheduler may let
+the joined `add` sink a few instructions, down to the next instruction that needs `ESP` or the flags.
+
+The pass holds one pending pop and gives it up (the pop stays where it is) at:
+
+- **every label and every branch** (`jcc` and `jmp` traced; a third instruction kind tested with them is probably
+  the jump table of a `switch`): pops are never joined across a block boundary;
+- a call for which some arguments were pushed *before* the pending pop: `f(a, g(b))` keeps `add esp, 4`
+  behind `g` when `a` is already on the stack (the bytes pushed since the pending pop must equal what the
+  call's own `add esp` pops);
+- an instruction that changes `ESP` and is neither a `push` nor an `add`/`sub esp`: the callee-saved pushes
+  and pops of a shrink-wrapped prologue or epilogue;
+- an explicit `[esp]` operand that is not a frame reference: the `fstp dword ptr [esp]` of a float argument.
+  The `sub esp, 4` that makes room for that argument is joined with the pending pop first, which is why a
+  float argument behind another call shows as `add esp, 8 / fstp [esp]` (12 bytes popped, 4 taken again).
+  References to locals and parameters do not stop the pass; their offsets are fixed up later;
+- a joined total of 0x40 bytes or more: the pop is emitted and counting starts again;
+- one pseudo instruction that the reader creates for `__asm` blocks (read from the code, not measured).
+
+There is no source-level switch in this, and no dependence on the callee, its prototype or its result
+type (measured: `int`, `bool`, `char`, `short`, `float`, `double`, `__int64`, structure results, `bool`,
+`char`, `short`, structure and variadic arguments all join the same way). `/Zi` and `/Z7` change nothing.
+
+### Separate pops in one straight-line run: a branch that left no code
+
+So when retail pops two calls separately and nothing visible lies between them, there **was** a label or a
+branch between them when `LoFinalStackOpt` ran, and it disappeared afterwards. The passes that still run
+after it are the removal of dead code behind branches, the late optimizer (`LateGlobalOptimize`: dead
+stores, dead compares) and the merging of identical tails. The form that leaves exactly this trace is an
+`if`/`else` whose two arms compile to the same instructions:
+
+```c
+reserved = NuTexReserve(NuTexGetReqSize(debris_rt, 0));
+if (flicker != 0) {
+    NuRndrBeginSceneEx(1, 2, 1);      /* call NuTexReserve / add esp, 0Ch          */
+} else {                              /* push 1 / push 2 / push 1 / call ...Ex     */
+    NuRndrBeginSceneEx(1, 2, 1);      /* add esp, 0Ch       <- not joined to 18h   */
+}
+```
+
+At `LoFinalStackOpt` both arms still exist (`cmp / jcc / push push push call add / jmp / label / push push
+push call add / label`, traced), so the pending pop of the statement before ends at the `jcc` and the arm's own
+pop ends at the label. Then the arms are merged, the jump to the next instruction is deleted and the compare,
+now dead, goes with it: no instruction of the test survives. `DebrisDrawGlassEx(i32 flicker)` is this
+(exact with it); its twin `DebrisDrawGlass(void)` has the same calls and one joined `add esp, 18h`, and
+`flicker` has no other use.
+
+- The test must be free of side effects and its operands must not need a register of their own that survives:
+  a parameter or member compared in memory vanishes completely.
+- The duplicated statement still counts twice for register priorities and for the base of a strength-reduced
+  pointer, because those are counted before the arms are merged ([Registers](registers.md),
+  [Stack slots and frame size](stack-frames.md)). A wrong test therefore shows as register or base changes,
+  which narrows the choice.
+- Things that do **not** leave the trace (all joined, measured): an empty `if`, an `if` around a call that is
+  deleted (empty hook, inline function with an early return), `do { } while (0)`, a one-trip `for`, an unused
+  label, `goto next; next:`, a `switch` with only `default`, a dead ternary, a block scope with declarations,
+  a dead store to a local, array or `static`.
+- Open cases with the same trace, where the test is not known: `FmvFrame` (between `FmvDecode` and `FmvDraw`;
+  any side-effect-free test around `FmvDraw(movie)` gives the retail bytes), `Ledges_Draw` (between
+  `NuMtxTranslate` and `NuSpecialDrawAt`; the tests tried move the base of the ledge pointer or a register)
+  and `MenuUpdateButtonHistory` (four `NuKeyboard_db` calls popped one by one and an unused 4-byte slot
+  allocated with `push ecx`).
+
+The reverse also holds: pops joined in retail and separate in ours mean our source has a join there that the
+original did not have (a statement we wrote in two branches, a `goto` target).

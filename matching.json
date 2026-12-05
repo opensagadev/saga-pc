@@ -443,13 +443,13 @@
     "config/library-objects.json": "4e0e91f5abb9855a0624aa79f38e17687b47eaa447383f272352c1f024b9a872",
     "config/literalscan-budget.json": "31c786e269f1756cf35489ad41e6941a8881a76410f4579c939a0d083ea69a89",
     "config/literalscan-keep.csv": "7199f587593bf41ef1063960c3fba66d57e2467536499cd18e93976500f9254a",
-    "config/oddscan-budget.json": "543c2a99f3dbd14eaecaddad4e5e1e66ca7fdf038e1b3dbdfde37073269414eb",
+    "config/oddscan-budget.json": "adcb121965dfa609566df45a69f18f0ea46307fd3a91cf5029c2f51e8ce31223",
     "config/ogg-vorbis.json": "e94a5fc2946a282cb184876e2152524085f47ef2e761cb386d21bbd9cdfab985",
     "config/ogg-vorbis.patch": "8fbd6a3958c9e9bbb862010aec90a60592205f9850c290d1bfa02108d24871ce",
     "config/project.json": "9a3650958be769951860d2c457f8573049ecae76e48ce8f3d7383e4ca2b761a6",
     "config/sibling-names.csv": "0412f6238a62d5d75181cb275bbaeea889f8b7e7021810b9b5261dbbe9852810",
     "config/standalone-budget.json": "7f7c580012d4dfaecc55c9c35cf3461c9c45615ddc805efb95d7aae11b86330f",
-    "config/symbols.csv": "c2ce33bec2d20ea784180c15644b5b7dabc12fc91724b7158a36f713ebf042d8",
+    "config/symbols.csv": "877e2d9392e4eb9441d330a135b4ddf91c133e99fcea92b01afe1940d3a98c4f",
     "config/symbols.md": "02089691112a1e78ad0588dd73a50b7d82528da3406906fda42107c613b996a6",
     "config/toolchain.json": "c4a1b51fa201190a0f051049684f4203be44a19e5a9c5b6265e7c14a0d5311bc",
     "config/tools.json": "8e9a5f8077abc1bd9cce37004a47ea493e67a75ba964d8df3f13223958e6f4c8",
@@ -593,9 +593,9 @@
     "src/debug/crash_diagnostics.cpp": "1b60194207f0f734c9036b7f6c9f2f0e2258427c257e36d384df8d971b37b7e0",
     "src/debug/skin_trace.cpp": "abb725cba9c7b82a503b462611ebe556501d61da9c554d9d2360c77018f449ba",
     "src/debug/skin_trace_windows.cpp": "7d0a9ac065f45332fc54e49a9673d5486dafdf29e115ab3c6d7080492563da23",
-    "src/editor/edlevelall.cpp": "ac853ca2a0819823ee14bb0554efae54961e655f21d5ae0c49f1e588bdf17ac8",
+    "src/editor/edlevelall.cpp": "8e5166457547f683cd1c85ff770458e0f9d6c3d12e87198ec9ef3f8adb50d31a",
     "src/gameapi/edtoolsall.cpp": "3d2c6645bc2a9e3bb8b5052ff378165514cd7a9d8978c67c33ec028050d37797",
-    "src/gameapi/gameliball.cpp": "d1f5a0bdd2214bc1c881aa3fcb9c475527e31b00eebe24e329d87efb06388a06",
+    "src/gameapi/gameliball.cpp": "244bdcf46228df446772cebd0dbfd0905b1d9bb0a855d204cafbca0bcb3e7644",
     "src/gameapi/gamemenuall.cpp": "ce3413d5d19a551505468a81c441637104a11e3d557f1fbf251b5618f013455e",
     "src/gameapi/message.cpp": "d3154208a984059579f080103af2eed2543cab2315bb1f7bc8892a9a33772682",
     "src/gameapi/objectsall.cpp": "52d11361c169c6d7b51d67d6843eb52babfd7582243e400cf879f44de9a06431",
@@ -689,7 +689,7 @@
     "src/legoapi/pushblocks.cpp": "3ffcd346d8d5811221a3574d1e3497d43bd79afddec0718756a2425dd284ca2b",
     "src/legoapi/pushing.cpp": "1593aa624a07f6c4edcf7aed4904ba77e2a857df73d2f20a66ffe17641fd1a84",
     "src/legoapi/render.cpp": "a7fe9acdefc42b2a0eb8801063ae293f9b481497a0637f3e740fe458b9515551",
-    "src/legoapi/ripples.cpp": "d1a612aaedd4de67e944e58075e01d4a14499615c1c4810cf48744a355d1be12",
+    "src/legoapi/ripples.cpp": "f8beb04cdc66204e164590f98d04443453c3dee0d59718a565338c72161f1368",
     "src/legoapi/screen.cpp": "a47e32f26df7e35406451f332d183f2e1596ac15fc5483b7398312f208002f32",
     "src/legoapi/shop_code_data.cpp": "29a5848a2c351068651e650e2c703ed4a0795e618da2a723710af1c47a76e6c1",
     "src/legoapi/shovesys.cpp": "3de434d20ca310d172f351fbd1f7dd262052c208caebfe9f0cc871c461ce1c37",
@@ -747,7 +747,7 @@
     "src/legogame/grabber.cpp": "6c735f4cc9864094b18bb361430dbfafab7132da3cc4dc8b2419a351973e5a21",
     "src/legogame/hatmachine.cpp": "c3fad30b7b8e4b3bb3758b75180c021b2966d30b696dd41ac7c72f8474f99378",
     "src/legogame/hub.cpp": "12192073bc3a090e08ff34e04b33307575fc61f2322fb3e2fafdf76bc8f8524b",
-    "src/legogame/ledge.cpp": "50ef2b58f00c76bfa487baf90a04de9b9ec4c215313ea5395e15ec57ca421e58",
+    "src/legogame/ledge.cpp": "332753e9f348153b831f7f8f20d8515ac81b9e68e72f7b0d03b2f983fc2242e9",
     "src/legogame/legoapi_status.cpp": "4f266e311d0522c83273224ff10964a9b865a9e53d69586f9726db59f695736b",
     "src/legogame/legoapi_tag.cpp": "f772e0ea297fc5b0848c8f70ad28da1528db7039a48bf50f1a084096e0b75776",
     "src/legogame/levels.cpp": "74df6757ac70d73a03ad74f2943e5ff7c8b083d30de812043681df210d945116",
@@ -784,11 +784,11 @@
     "src/nu2api/ShaderObjectKey.cpp": "90b90af7e10eb26cb1cb86903cb5fdf32198adbde43c4340df81b697a50634d9",
     "src/nu2api/ShaderObjectKey_pc.cpp": "781030fa61547de1c4214dc8991ff545dece3b2b8f366f32231ee72f397221bb",
     "src/nu2api/VertexDeclarations.cpp": "2f982c97b576f67de3d0706b23254ef8dab75f2aa062eb6fa09d69443fb004fc",
-    "src/nu2api/cutscene_include.cpp": "3d9b5fb1d0a04260157c8f1df37e8797055a538f7d7b8a593dd93af5d14273b0",
+    "src/nu2api/cutscene_include.cpp": "81d7c8f6271f29adc559e0fe1631e01f3a0d4a364f1ba839cd437868b2b5e9e9",
     "src/nu2api/hardware_dispatch.cpp": "dd3b62d00932e7a95b35ed9afce9a083b157d17afc960b0be9469b2589e7086d",
     "src/nu2api/input_key_names.cpp": "d5c56461939ab99148f65dfa871160c848f96265fdb71bc365e13ea81fb27375",
     "src/nu2api/input_runtime.cpp": "6974660987b976f1f0fa79bef5b40a6bd23266b957910f43fc1df4f0c1838ea6",
-    "src/nu2api/nu3d_includes.cpp": "51998334590dfb0d7bedd7eb3e9fb2419725b1531493167243c10e5b14e6105a",
+    "src/nu2api/nu3d_includes.cpp": "19b8b2d27b7fc8eb94b62f097e225d939b2848499993142ae22053525c29aa92",
     "src/nu2api/nu3d_pc_includes.cpp": "8116d102c163b164480cc3fc6eb333942fc5a27d39a5b875e10e776d1cf6ea42",
     "src/nu2api/nu3d_platform.cpp": "7751c66169c2e1276ccf0001f9eb73c7f1eb53788ebef0953b8854ceaad1c04a",
     "src/nu2api/nucore_pc_includes.cpp": "c843bdaaca1f0491c5473707d0b9838e17f62deed04af90004eac09269da387c",
@@ -852,7 +852,7 @@
     "src/nu2api/glutils.c": "4b227b6eb384cec954d180e11511d83fb6353c2d995004ea1de4a051c176769c",
     "src/nu2api/keyboard_read.c": "63fee6105384935ccfbfd06962a60cedcb872aa7ce7c1eaca10551fae55881b2",
     "src/nu2api/listman.c": "09c49898e01f4834f9acb507e9a1399430d63826dfa63bbd826816031fdf663a",
-    "src/nu2api/nualloc.c": "f53a8e4193f2f140b4ab301fa2c3e0e88aa1add5dfbf8fe96f656a19198b0bd4",
+    "src/nu2api/nualloc.c": "f060ed0a6505e7e653a90d8e2faeca96609f1ec415dbc382b0c9d1667cd8fac9",
     "src/nu2api/nuapi.c": "e0e69b7af4febfab1682aa177218edc1645b511868754780759bf77031eec771",
     "src/nu2api/nubridge.c": "2ade4b7c8b5b775c487e61920c29a4d463a4d662e7a82ab34412d1bd863704de",
     "src/nu2api/nucore_includes.c": "7e19f4f1171d6b5aa75838208686b019c2637e76df4b4113160ad215e1b2dfd5",
@@ -945,12 +945,12 @@
     "build/obj/vendored/vorbis_smallft.obj": "100124454fabc3a2117fdb9631922e06af354421a743fc17f96b0ac96d5d32c3",
     "build/obj/batman.obj": "516bca22875ed5aff2626e95c80265437577e4e7c63fecae272473d7519365cc",
     "build/obj/data.obj": "f8bb92dfb94feae26d0ab53f6dc87fc15ed0647a318b8269aaef2343816b6f4e",
-    "build/obj/editor/edlevelall.obj": "8a9a6ae43ae2ab2859c287a89f2af6cdbba26a02be39eb5ae3ada0a6858afcf1",
+    "build/obj/editor/edlevelall.obj": "996505ae7580748c97d7cadd7c34403c1431484086d79880fb011c07ae3687cd",
     "build/obj/float_constants.obj": "f63c4297f3f1a571855d1a43816c069b6e615d2ce86880c12f91933264be8223",
     "build/obj/gameapi/aisysall.obj": "4c7259166b00596947ab11dfe69ceb0a363113b3c44171b5391043caffba6e6d",
     "build/obj/gameapi/apiobject.obj": "d7dd18986a70c36079587828821d8999ec158d24a8c97a2180525603c2c77c12",
     "build/obj/gameapi/edtoolsall.obj": "4d95c493d802918d58de2e7a116ee804ea1a26cacf882685f8bcae5e9e074fe5",
-    "build/obj/gameapi/gameliball.obj": "eb8fb4d7c1954e9be56aea385d482648584e36e339f4ac0360bbf7de414006d1",
+    "build/obj/gameapi/gameliball.obj": "bc5f2536789ae82c0a7cd2528a86ecc3b2c31446321324615a8fcf1aa4f8476f",
     "build/obj/gameapi/gamemenuall.obj": "c94fac4a7d59a7568ab54a7d6a69b983288eb7235c1e66487af2e7c7ff055c0d",
     "build/obj/gameapi/message.obj": "0cf869ada7dab7a4dc37bb7149cf198ff5a5f0fe79c3f94dc924081af1939adc",
     "build/obj/gameapi/objectsall.obj": "5282ab0da2cb9435b70b6108292057ed50c90660f8d6fd50a70984068e8d4540",
@@ -1050,7 +1050,7 @@
     "build/obj/legoapi/pushblocks.obj": "aff3b47f954ae8129ca438f44354c2f50403cb0866eafe69324e0e9140fd95c0",
     "build/obj/legoapi/pushing.obj": "bdcbc5b551c5a03eda64c4f5b9fa94462df3a72db5074f08f260ce5fe55865d6",
     "build/obj/legoapi/render.obj": "b5fd5ad301a215c836b1e35342eed6446b5d4af537bd91ac7777c068fc416f9a",
-    "build/obj/legoapi/ripples.obj": "5a3b737783c13b503477ca57e0464077feb370e7fee41997d38494fdb537d531",
+    "build/obj/legoapi/ripples.obj": "d5151985b70805d69c6c3ed47dd414616165fda0cd5f8ce91c7d05081aa09fb4",
     "build/obj/legoapi/rtl_empty.obj": "2d0cfff66b0f59198ead243760f98cf2d1766c44b029c5173234e68bacaf3487",
     "build/obj/legoapi/screen.obj": "127d9a202e13e4aa0670e1236ca42c3e994d1f18178f2f4541437c4eb81cd44d",
     "build/obj/legoapi/shadow.obj": "0c2d68706b2f55350fe222725d101da8844389a9e7e8e7882f0abc01a5b370da",
@@ -1113,7 +1113,7 @@
     "build/obj/legogame/grabber.obj": "a6a208250bc0b02f7fff24980730b28bdf5964ca9fcafd847872b04a3e20f6fb",
     "build/obj/legogame/hatmachine.obj": "4a1b978e669466aed7ed71b3000e3c01b70e5ad4ccaf5be6aa099170474c7175",
     "build/obj/legogame/hub.obj": "e90e2ee928ff270a4a00c635be1cd9432192c52a8e7b75e36349f294251d522b",
-    "build/obj/legogame/ledge.obj": "300e5eba47a0a07d5381ebdf42c80cd59ced2c856bb104ae188e511b8ec6c7b7",
+    "build/obj/legogame/ledge.obj": "f9fef3ff7e0b2cf39fe4240d2f9dff0a35494a543a47c32c670567563d8647b3",
     "build/obj/legogame/legoapi_status.obj": "52aa9f17dcbfa2236a029656fc02cddf94ee4d589c120e80f0389ed39bca61f9",
     "build/obj/legogame/legoapi_tag.obj": "349f611555c67b4ef04ea9912156c2a01b6196bb154940248b8bee6e51f7a4ea",
     "build/obj/legogame/levels.obj": "26f1c2db078a060cae08965976c890962ba6efd45819830a02e29029df5d5130",
@@ -1150,17 +1150,17 @@
     "build/obj/nu2api/ShaderObjectKey.obj": "5f8ecb88a24e71e4168a53402599f4bb67aa19c7ccceda69d864d8274b91f344",
     "build/obj/nu2api/ShaderObjectKey_pc.obj": "74d9d5cff726fe5f46955f9ff5dd9907e56ed36053c67923bc2f7ef5466cb90c",
     "build/obj/nu2api/VertexDeclarations.obj": "b5ca4ad036e91a54312a67a5626787c18c573774b77e35a660ff03b6f2a8d027",
-    "build/obj/nu2api/cutscene_include.obj": "36291381cade8142763a5259cee446f1247d4ea9d46762d4b250ffb335b4b7fa",
+    "build/obj/nu2api/cutscene_include.obj": "83c8cf7f4f5db76092715f5b82e1110f4e822a9b630cff4f3e79e78839eb1aa6",
     "build/obj/nu2api/glutils.obj": "da9b1819a135b45b790a70cc83fee07151e90ad9e2a01f6ad76edbe1f401e46a",
     "build/obj/nu2api/hardware_dispatch.obj": "d4b66fea780865116ab5fbfee59426e6b4b30bafcf40085d0de80839d07b68df",
     "build/obj/nu2api/input_key_names.obj": "25775c6ef1196c4741d7e83e337b66b9d2f5a05dd08c1ca638adbfe9bfd0ac4c",
     "build/obj/nu2api/input_runtime.obj": "146cecd6c8d50b0ae1c66a5d16ab255e9c0213fe6f0ea214122d7c2e832ad5d9",
     "build/obj/nu2api/keyboard_read.obj": "a265e050199d7775e97d9cc1fa99e3b82171b08a2c989f48726700a7f75e4d81",
     "build/obj/nu2api/listman.obj": "63f1f7c42a34b6c098c60dbeef5eb5bb33ef95cdfb086bb2fa2ed5b275db37c3",
-    "build/obj/nu2api/nu3d_includes.obj": "678642df9851ee07b2dba655de9316a518533288f81c4e66ab023e01390c4153",
+    "build/obj/nu2api/nu3d_includes.obj": "9c82c378bfd3c20baa5715d653c8fd6600511f7f51d317146389da8bdddc76de",
     "build/obj/nu2api/nu3d_pc_includes.obj": "56906ec250135e28dd06f622609f152d2db6064cee0db896db1eb890c06e0966",
     "build/obj/nu2api/nu3d_platform.obj": "45d217ff0e65a05307aacb6e5d228c4d00c527e270241665ca84e2e0bb07faa1",
-    "build/obj/nu2api/nualloc.obj": "911a0ea1f7a943086b1e822830d8602c91091a86703ad020c9f252cbc18f9c6d",
+    "build/obj/nu2api/nualloc.obj": "3f9554e90a7d258dd03742a755700e3091efaffdb0fe91a29ebb1722ea4747b2",
     "build/obj/nu2api/nuapi.obj": "0ba4ca438e28e02bf877ad09ef929b5e68bd65e5987a954cb95abc9ffe94b384",
     "build/obj/nu2api/nubridge.obj": "7d8c25cdfbaa714e378cb839953c801a5940f8de6d7f2dc1c20ae50a2088072b",
     "build/obj/nu2api/nucore_includes.obj": "beb4c1af941237af37e7716e56e1af3e9fdb0745a0976e6859def9de9ab75069",
@@ -40379,29 +40379,21 @@
         "src/legogame/ledge.cpp"
       ],
       "target_size": 1165,
-      "exact_match": false,
+      "exact_match": true,
       "objects": [
         {
           "unit": "src/legogame/ledge.cpp",
           "base_size": 1165,
-          "exact_match": false,
+          "exact_match": true,
           "target_sha256": "e2442bc3ece8edaa0a0d2997b0c753db49cd9d397d0a9c122a6ae81f72751bf6",
-          "base_sha256": "6568c9a397d24e6a6f9241710647c16e23d21e799c294efe6d5b4caff710e4d3",
+          "base_sha256": "e2442bc3ece8edaa0a0d2997b0c753db49cd9d397d0a9c122a6ae81f72751bf6",
           "relocation_count": 19,
           "comparison_unit": "00482310-e5ddf1f05001",
-          "objdiff_percent": 97.033516
+          "objdiff_percent": 100.0
         }
       ],
-      "diff_class": "reordered",
-      "diff_hunks": 7,
-      "idioms": [
-        "I4",
-        "U3",
-        "U7",
-        "?"
-      ],
-      "status": "different",
-      "objdiff_percent": 97.033516
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "Ledge_MoveCode",
@@ -71889,26 +71881,21 @@
         "src/nu2api/nualloc.c"
       ],
       "target_size": 341,
-      "exact_match": false,
+      "exact_match": true,
       "objects": [
         {
           "unit": "src/nu2api/nualloc.c",
           "base_size": 341,
-          "exact_match": false,
+          "exact_match": true,
           "target_sha256": "d690be186975a1dbd4179dac1eea69e2f228dca8c33afb69423259c674644651",
-          "base_sha256": "a79e967d042d9b99f97dd4dcbf4faf6cdcd99b06cae54c06cda3a97b6bda218c",
+          "base_sha256": "d690be186975a1dbd4179dac1eea69e2f228dca8c33afb69423259c674644651",
           "relocation_count": 16,
           "comparison_unit": "004ef120-85b6a74df630",
-          "objdiff_percent": 96.77419
+          "objdiff_percent": 100.0
         }
       ],
-      "diff_class": "reordered",
-      "diff_hunks": 3,
-      "idioms": [
-        "I4"
-      ],
-      "status": "different",
-      "objdiff_percent": 96.77419
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "NuFree",
@@ -87378,20 +87365,17 @@
           "base_size": 564,
           "exact_match": false,
           "target_sha256": "668a5fb04af9df2efd892a2370314c0fdb8f56b5602c2c57471c661fa3e9110b",
-          "base_sha256": "368f64b9fb2723255a4fc6f5c273e462572e471399c407d6d646e77bbcf17df1",
+          "base_sha256": "6e008a913a95c2003447b93f151466548ef946d76b4f79af6edbfb6da5a2ebba",
           "relocation_count": 16,
           "comparison_unit": "00502e10-0b2a8947eadb",
-          "objdiff_percent": 97.9703
+          "objdiff_percent": 99.95049
         }
       ],
-      "diff_class": "reordered",
-      "diff_hunks": 4,
-      "idioms": [
-        "I4",
-        "U3"
-      ],
+      "diff_class": "operands",
+      "diff_hunks": 0,
+      "idioms": [],
       "status": "different",
-      "objdiff_percent": 97.9703
+      "objdiff_percent": 99.95049
     },
     {
       "name": "NuGCutCharAnimProcess",
@@ -159162,26 +159146,21 @@
         "src/legoapi/ripples.cpp"
       ],
       "target_size": 587,
-      "exact_match": false,
+      "exact_match": true,
       "objects": [
         {
           "unit": "src/legoapi/ripples.cpp",
           "base_size": 587,
-          "exact_match": false,
+          "exact_match": true,
           "target_sha256": "6350cd3715c175c8f1af966f205d1e0d736a083daa1c76302ad0f3124243c68e",
-          "base_sha256": "f2e56fd35d941cbe1c89da3edf247aaa604d1062cb4b3315dbac5a2f9464645f",
+          "base_sha256": "6350cd3715c175c8f1af966f205d1e0d736a083daa1c76302ad0f3124243c68e",
           "relocation_count": 9,
           "comparison_unit": "005a25e0-eb3f576f473c",
-          "objdiff_percent": 94.08235
+          "objdiff_percent": 100.0
         }
       ],
-      "diff_class": "reordered",
-      "diff_hunks": 7,
-      "idioms": [
-        "I4"
-      ],
-      "status": "different",
-      "objdiff_percent": 94.08235
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "DrawRipple",
@@ -186427,14 +186406,14 @@
           "base_size": 638,
           "exact_match": false,
           "target_sha256": "dc944355e2d661837be26cb7de1b6445aa056d51560b25f2a4006c60cee165cb",
-          "base_sha256": "3ef6270ff700bf7235fd4893ecd58acb5ab4f2003931c4548ed555cae403f6ac",
+          "base_sha256": "b9feea462eb4624a07fc422bcfd11656b1b565b7ea4101fecdc8093f29029e97",
           "relocation_count": 32,
           "comparison_unit": "005d1150-2a4218b9fce3",
-          "objdiff_percent": 87.295456
+          "objdiff_percent": 88.277275
         }
       ],
       "diff_class": "structural",
-      "diff_hunks": 28,
+      "diff_hunks": 26,
       "idioms": [
         "I4",
         "U3",
@@ -186442,7 +186421,7 @@
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 87.295456
+      "objdiff_percent": 88.277275
     },
     {
       "name": "NuQFntWriteUniversalFont",
@@ -186452,26 +186431,21 @@
         "src/nu2api/nu3d_includes.cpp"
       ],
       "target_size": 228,
-      "exact_match": false,
+      "exact_match": true,
       "objects": [
         {
           "unit": "src/nu2api/nu3d_includes.cpp",
           "base_size": 228,
-          "exact_match": false,
+          "exact_match": true,
           "target_sha256": "aa079789ddf28feadcb587641c1ea783e218705ffbdf8e48a6b45ff6b2beac1b",
-          "base_sha256": "fe509fedb9939f88e020bf83fea7c106de1e96e3ce8c84bb8a23b6d58295b8ae",
+          "base_sha256": "aa079789ddf28feadcb587641c1ea783e218705ffbdf8e48a6b45ff6b2beac1b",
           "relocation_count": 12,
           "comparison_unit": "005d13d0-388eee161360",
-          "objdiff_percent": 97.402596
+          "objdiff_percent": 100.0
         }
       ],
-      "diff_class": "reordered",
-      "diff_hunks": 2,
-      "idioms": [
-        "I4"
-      ],
-      "status": "different",
-      "objdiff_percent": 97.402596
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "NuQFntSet2d",
@@ -199763,27 +199737,21 @@
         "src/nu2api/nu3d_includes.cpp"
       ],
       "target_size": 234,
-      "exact_match": false,
+      "exact_match": true,
       "objects": [
         {
           "unit": "src/nu2api/nu3d_includes.cpp",
           "base_size": 234,
-          "exact_match": false,
+          "exact_match": true,
           "target_sha256": "122c1b92e755c1f75be508b6e4b2d7d255c9b589a9ad732a0da5830c64bff0d0",
-          "base_sha256": "2b7711fcdb56e75d7a1551287ca9dfda33deaff0b40baefb8e6fd7b0b0da6599",
+          "base_sha256": "122c1b92e755c1f75be508b6e4b2d7d255c9b589a9ad732a0da5830c64bff0d0",
           "relocation_count": 11,
           "comparison_unit": "005ea390-cbcbaf33d370",
-          "objdiff_percent": 95.12195
+          "objdiff_percent": 100.0
         }
       ],
-      "diff_class": "reordered",
-      "diff_hunks": 4,
-      "idioms": [
-        "I4",
-        "U3"
-      ],
-      "status": "different",
-      "objdiff_percent": 95.12195
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "NuSpecialSetAlphaBlend",
@@ -279524,27 +279492,21 @@
         "src/gameapi/gameliball.cpp"
       ],
       "target_size": 90,
-      "exact_match": false,
+      "exact_match": true,
       "objects": [
         {
           "unit": "src/gameapi/gameliball.cpp",
-          "base_size": 87,
-          "exact_match": false,
+          "base_size": 90,
+          "exact_match": true,
           "target_sha256": "d619c6bf96ddf23856a5e40ce47e407ba5e798f13130d5ca9f253f1184d64ab7",
-          "base_sha256": "96f82e980c8e3f42b1befdcd9b34c1c794d68e08a9d5e8dd41382a44c3cefd1a",
+          "base_sha256": "d619c6bf96ddf23856a5e40ce47e407ba5e798f13130d5ca9f253f1184d64ab7",
           "relocation_count": 10,
           "comparison_unit": "00686890-71b3df32f1eb",
-          "objdiff_percent": 96.51724
+          "objdiff_percent": 100.0
         }
       ],
-      "diff_class": "structural",
-      "diff_hunks": 1,
-      "idioms": [
-        "I8",
-        "?"
-      ],
-      "status": "different",
-      "objdiff_percent": 96.51724
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "DebrisDrawGlass",
@@ -313337,28 +313299,21 @@
         "src/editor/edlevelall.cpp"
       ],
       "target_size": 287,
-      "exact_match": false,
+      "exact_match": true,
       "objects": [
         {
           "unit": "src/editor/edlevelall.cpp",
           "base_size": 287,
-          "exact_match": false,
+          "exact_match": true,
           "target_sha256": "38ac1736cfb3eec657eedf7164adeeca173df427e9e84bc00cbdf4474370508c",
-          "base_sha256": "f1de9d35c260a8da9a63736a7c0b2650c9d8f3253950734f7b4dfdb3e77fcbf6",
+          "base_sha256": "38ac1736cfb3eec657eedf7164adeeca173df427e9e84bc00cbdf4474370508c",
           "relocation_count": 19,
           "comparison_unit": "006c42b0-d60bdf2dfa1b",
-          "objdiff_percent": 94.52631
+          "objdiff_percent": 100.0
         }
       ],
-      "diff_class": "reordered",
-      "diff_hunks": 2,
-      "idioms": [
-        "I4",
-        "U3",
-        "U7"
-      ],
-      "status": "different",
-      "objdiff_percent": 94.52631
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "fun_006c43d0",
@@ -320164,26 +320119,21 @@
         "src/editor/edlevelall.cpp"
       ],
       "target_size": 1107,
-      "exact_match": false,
+      "exact_match": true,
       "objects": [
         {
           "unit": "src/editor/edlevelall.cpp",
           "base_size": 1107,
-          "exact_match": false,
+          "exact_match": true,
           "target_sha256": "c997c44637a09996cdbefdf308ea4a2daa4570fa33336a536912213fac624ed9",
-          "base_sha256": "112b858d3f72f9bffc99fc48a861ebfee6add939b6f624858121aa7e97d4120a",
+          "base_sha256": "c997c44637a09996cdbefdf308ea4a2daa4570fa33336a536912213fac624ed9",
           "relocation_count": 70,
           "comparison_unit": "006d1ff0-b17661bb360a",
-          "objdiff_percent": 99.37107
+          "objdiff_percent": 100.0
         }
       ],
-      "diff_class": "reordered",
-      "diff_hunks": 2,
-      "idioms": [
-        "I4"
-      ],
-      "status": "different",
-      "objdiff_percent": 99.37107
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "?CreateObject@ClassEditor@@QAEHAAUClassObject@@@Z",
@@ -900892,8 +900842,8 @@
       "status": "exact"
     },
     {
-      "name": "sfxNameControl",
-      "symbol": "_sfxNameControl",
+      "name": "?sfxNameControl@@3PAVEdSfxNameControl@@A",
+      "symbol": "?sfxNameControl@@3PAVEdSfxNameControl@@A",
       "address": "0x02973a5c",
       "units": [
         "src/editor/edlevelall.cpp"
@@ -912475,18 +912425,18 @@
   "progress": {
     "text_bytes": 3471246,
     "mapped_code_bytes": 3348693,
-    "matched_code_bytes": 2346366,
-    "matching_percent": 67.59434508530943,
+    "matched_code_bytes": 2350405,
+    "matching_percent": 67.71070099900727,
     "padding_bytes": 114459,
-    "matched_padding_bytes": 104811,
-    "matched_code_with_padding_bytes": 2451177,
-    "matching_with_padding_percent": 70.61375079726415,
+    "matched_padding_bytes": 104868,
+    "matched_code_with_padding_bytes": 2455273,
+    "matching_with_padding_percent": 70.73174877263092,
     "fuzzy_text_data_bytes": 6896,
     "fuzzy_denominator_bytes": 3349891,
-    "fuzzy_coverage_percent": 97.257312579592,
+    "fuzzy_coverage_percent": 97.2615175391668,
     "mapped_functions": 15907,
-    "matched_functions": 14458,
-    "objdiff_fuzzy_percent": 97.66888,
+    "matched_functions": 14466,
+    "objdiff_fuzzy_percent": 97.67311,
     "objdiff_total_code": 3341438,
     "image_bytes": 40067072,
     "mapped_bytes": 39329774,
@@ -912595,24 +912545,24 @@
   "text_coverage": {
     "original_text_bytes": 3471246,
     "mapped_reconstruction_bytes": 3348693,
-    "exact_reconstruction_bytes": 2346366,
-    "mapped_not_exact_bytes": 1002327,
+    "exact_reconstruction_bytes": 2350405,
+    "mapped_not_exact_bytes": 998288,
     "excluded_import_glue_bytes": 1194,
     "text_data_bytes": 6896,
     "exact_text_data_bytes": 6896,
     "unclassified_text_bytes": 114463,
     "strict_original_text_denominator_bytes": 3471246,
-    "strict_original_text_exact_percent": 67.59434508530943,
+    "strict_original_text_exact_percent": 67.71070099900727,
     "reconstruction_scope_denominator_bytes": 3470052,
-    "reconstruction_scope_exact_percent": 67.61760342496308,
+    "reconstruction_scope_exact_percent": 67.7339993752255,
     "mapped_scope_denominator_bytes": 3348693,
-    "mapped_scope_exact_percent": 70.06811314145548,
+    "mapped_scope_exact_percent": 70.18872736318319,
     "qualification": "Unclassified text includes undiscovered code and unproven padding; these percentages compare relocated objects, not the linked image.",
     "alignment_padding_bytes": 114459,
-    "exact_alignment_padding_bytes": 104811,
+    "exact_alignment_padding_bytes": 104868,
     "unclassified_non_padding_text_bytes": 4,
-    "exact_with_padding_bytes": 2451177,
-    "exact_with_padding_percent": 70.61375079726415,
+    "exact_with_padding_bytes": 2455273,
+    "exact_with_padding_percent": 70.73174877263092,
     "padding_qualification": "Padding is int3/nop alignment fill shorter than 16 bytes between mapped extents, shorter than the alignment of the extent start it ends on; it is exact only after an exact function."
   },
   "data_members": [
@@ -913810,7 +913760,7 @@
       "metadata_sha256": "e1b7abfd571a0d62da1e606eb324ff9ae55932705d614fc67aa928442be691f8",
       "header_path": "build/data-members/all_headers.h",
       "header_sha256": "b58dae3564d22c79f01f0eeed195498c4c83b1078a3e14fe9584774fe85e8c42",
-      "geometry_object_sha256": "928c730ed068005e4433037538ed4060bff11760fbfd0ea5e9a330bde8fae7a7",
+      "geometry_object_sha256": "815581909cf1c627f75a2404442e7802e8f3c7c927b808c9d2c14263a9e504f6",
       "toolchain_sha256": "c4a1b51fa201190a0f051049684f4203be44a19e5a9c5b6265e7c14a0d5311bc",
       "implementation_sha256": "db6c920dfee6cbdfd88ebffcb88c8dcf396265316b3b5895402a415fc77794ac",
       "headers": {
@@ -914248,8 +914198,8 @@
           "object_sha256": "f1c4d2599ef10c7f984ea01e853afecae00b0abb59b0fb4c57eb341e09cf67fd"
         },
         "src/nu2api/nu3d_includes.cpp": {
-          "source_sha256": "51998334590dfb0d7bedd7eb3e9fb2419725b1531493167243c10e5b14e6105a",
-          "object_sha256": "678642df9851ee07b2dba655de9316a518533288f81c4e66ab023e01390c4153"
+          "source_sha256": "19b8b2d27b7fc8eb94b62f097e225d939b2848499993142ae22053525c29aa92",
+          "object_sha256": "9c82c378bfd3c20baa5715d653c8fd6600511f7f51d317146389da8bdddc76de"
         },
         "src/nu2api/nu3d_pc_includes.cpp": {
           "source_sha256": "8116d102c163b164480cc3fc6eb333942fc5a27d39a5b875e10e776d1cf6ea42",

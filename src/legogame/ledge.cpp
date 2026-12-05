@@ -71,7 +71,6 @@ static LEDGE_s *LedgeAttachPoint(WORLDINFO *world, NUVEC *position, NUVEC *bound
     f32 distance_squared;
     NUVEC segment_position;
     NUVEC endpoint_position;
-    NUVEC local;
     NUVEC point;
     u16 segment_angle;
     u16 endpoint_angle;
@@ -89,6 +88,7 @@ static LEDGE_s *LedgeAttachPoint(WORLDINFO *world, NUVEC *position, NUVEC *bound
     segment_angle = 0;
     endpoint_angle = 0;
     for (i32 i = 0; i < world->ledge_count; ++i, ++ledge) {
+        NUVEC local;
         if ((ledge->state_flags & 2) == 0 || (ledge->state_flags & 1) == 0) {
             continue;
         }
@@ -110,9 +110,9 @@ static LEDGE_s *LedgeAttachPoint(WORLDINFO *world, NUVEC *position, NUVEC *bound
             if (local.x >= piece->start.x && local.x <= piece->end.x) {
                 distance = LedgeFabs(local.z);
                 if (distance < segment_distance) {
-                    local.z = 0.0f;
                     segment_distance = distance;
                     nearest_segment = ledge;
+                    local.z = 0.0f;
                     NuVecRotateY(&local, &local, ledge->y_rotation);
                     NuVecAdd(&segment_position, &local, &ledge->position);
                     segment_angle = ledge->y_rotation;
