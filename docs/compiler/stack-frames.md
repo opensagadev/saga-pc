@@ -95,7 +95,7 @@ source:
 
 A gdb tracer on a scratch copy of c2.dll prints the stack elements of one function as
 `ColorStackElements` sees them: the list in its final order (size, count, flags), each element's
-conflict set, the colours and the offsets (`/tmp/claude-0/wt1-scripts/r29/`: `stu <unit> <function
+conflict set, the colours and the offsets (round 29 research tools: `stu <unit> <function
 regex>`, `KTADD=1` adds the reference sequence; `sim.py` replays the colouring from that dump and
 reproduced all 316 traced functions of `nu3d_includes.cpp`; `lay.py <unit> <function>` names retail's
 slots with our variables; `solve.py` searches which count or tie change gives retail's layout). What
