@@ -75,6 +75,11 @@ compile).
   was `i32 result = -1; if (tid != 0) { if (...) { ... } else { for (...) { ...; result = (i32)i; break; } } }
   return result;` (`NuGScnRestoreTID`, exact; with `return (i32)i;` in the loop the guards still return
   an immediate).
+  An `else { ...; return result; }` arm in the middle of a chain counts as well. When retail jumps from that
+  arm straight into the code of a later `else if` with the same statements (tail merged), the arm only cleared
+  a flag: `i32 moving = 1; if (a) {...} else if (b) {...} else { moving = 0; } if (moving) { ... result =
+  f(); ... } else if (jumping == 0) { idle; }` with one `return result;` (`TightRope_MoveUpdate`, exact;
+  `if (a || b) { if (a) ... }` keeps the register but tests the float twice).
 
 ## Which return block a jump lands on
 
