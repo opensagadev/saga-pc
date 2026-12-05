@@ -139,7 +139,11 @@ has the same two lines.
   every later base and index pair ([Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1)):
   `GizPanel_Load` and `HatMachine_Load` get retail's memory test and late `push esi` this way but lose their
   `[eax+edi+N]` operand order and move one return block, so their original spelling is still open (left
-  unchanged; `TorpedoHitTarget` shows the same guard). A chain written
+  unchanged; `TorpedoHitTarget` shows the same guard). In `HatMachine_Load` the return blocks and the late
+  `push esi` follow from the guard shape: an early `if (world == NULL || world->hat_machine_sys == NULL) return 0;`
+  then `if (system->count == 0) { ...; return 1; } return 0;`; with a reference or pointer local for the read
+  everything matches except base and index, which stay swapped with the slot taken before the guard, in the
+  guard, or as a reference, and with one variable more or less before the loop (round 35). A chain written
   out at each use is the other source of the same picture (I76); there no local holds the pointer.
 - What the scheduler does not explain (looked at, left open): `fmul st(0), st(0)` one instruction early in
   `x * x + y * y` sums (`TakeOverCode`, `NearestFacingPushBlock`), a constant register loaded in another block

@@ -70,6 +70,11 @@ compile).
   reached by every path and one arm assigns it: `i32 result = 1; if (a) { if (b) { ...; if (open) { ... }
   else { result = 0; } } } return result;`. With early `return result;` guards, or `return 0;` in the arm,
   VC8 propagates the constant and emits `mov eax, 1` (`aieditor_Save`, exact with the nested form).
+  A `return i;` from inside a search loop is such an early return too: retail with `or ebx, -1` at entry,
+  `mov eax, ebx` at the guard exits and the zero-trip exit, and `or eax, -1` only behind the finished loop
+  was `i32 result = -1; if (tid != 0) { if (...) { ... } else { for (...) { ...; result = (i32)i; break; } } }
+  return result;` (`NuGScnRestoreTID`, exact; with `return (i32)i;` in the loop the guards still return
+  an immediate).
 
 ## Which return block a jump lands on
 
