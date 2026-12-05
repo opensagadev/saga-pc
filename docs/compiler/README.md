@@ -102,11 +102,9 @@ more. Never commit a pragma.
 ## Not explained
 
 - The ordering key behind [Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1) for compiler-derived offsets.
-- The exact original statement in the empty report functions. A store to a function-level static makes
-  some callers of `NuFileError` exact but leaves a body that is no longer a lone `ret`; retail knew that
-  the hook writes no memory and kept the call. No function body does both: inside the compiler it is a
-  front-end attribute of the hook (key bit `0x20000`) whose source spelling is not found yet; see
-  [Open: retail also keeps memory behind a hook](calls-and-hooks.md#open-retail-also-keeps-memory-behind-a-hook).
+- The exact original statement in the empty report functions that keep their stand-in body. `NuFileError`,
+  behind which retail keeps memory values, is explained: it returns a small structure that callers drop
+  ([A hook that keeps memory: the structure result](calls-and-hooks.md#a-hook-that-keeps-memory-the-structure-result)).
 - The swapped pairs of `ForcedBackCode` (needs +2) and `Attracto_MoveCode`, and the remaining decisions
   of the x87 stack mapper on equal input.
 - A store that retail emits later than every source order gives (store sinking in large functions), a

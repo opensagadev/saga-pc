@@ -5,8 +5,14 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+    /* What a report function hands back. The shipped bodies are empty and no caller reads it, but a structure
+     * result is what makes VC8 keep the calls (docs/compiler/calls-and-hooks.md). */
+    typedef struct nureport_s {
+        i32 code;
+    } NUREPORT;
+
     /* Release remainder of a debug print: callers pass nothing, a name or a format with values. */
-    void NuFileError();
+    NUREPORT NuFileError();
     void NuFileRetry(void);
     void *NuScratchAlloc32(i32);
     void NuScratchRelease(void);
