@@ -357,7 +357,10 @@ static i32 Techno_GetOutput(GIZMO *gizmo, i32 output, i32 include_inactive) {
         case TECHNO_TARGET_SPECIAL:
             return 0;
         case TECHNO_TARGET_CHARACTER:
-            return (techno->flags >> 3) & 1;
+            if (techno->complete) {
+                return 1;
+            }
+            return 0;
         case TECHNO_TARGET_GIZMO:
             if (NuStrICmp(gizmotypes->types[techno->controlled_gizmo->type_id].name, "GIZOBSTACLE") == 0) {
                 target = (GIZMO *)techno->controlled_object;

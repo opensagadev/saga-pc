@@ -869,7 +869,6 @@ i32 ReleaseHearts(void) {
     i32 total_hitpoints = 0;
     i32 i;
     i32 hitpoints;
-    i32 base;
     i32 chance;
     i32 adjustment;
     if (player != NULL && player->dead == 0) {
@@ -897,11 +896,11 @@ i32 ReleaseHearts(void) {
             }
         }
     }
-    base = 8;
-    if (Game.difficulty > 5) {
-        base = 9;
+    if (Game.difficulty <= 5) {
+        missing_hitpoints += 8 - Game.difficulty;
+    } else {
+        missing_hitpoints += 9 - Game.difficulty;
     }
-    missing_hitpoints += base - Game.difficulty;
     if (missing_hitpoints > total_hitpoints) {
         missing_hitpoints = total_hitpoints;
     } else if (missing_hitpoints < 0) {

@@ -87,7 +87,7 @@ u32 PC_DEVICE_BACKEND::GetEnabledOption1() {
 extern "C" {
     PC_FRAME_STATS PcFrameStats = {0};
     i32 PCFrameCriticalSectionIndex = 0;
-    u8 PCFrameLoadingYieldEnabledPC = 0;
+    volatile u8 PCFrameLoadingYieldEnabledPC = 0; /* set by the main thread, polled by the loader thread */
 }
 
 extern "C" void NuKeyboardCreateWindowState(HWND window, HINSTANCE instance) {

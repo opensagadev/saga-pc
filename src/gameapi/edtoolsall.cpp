@@ -162,9 +162,9 @@ typedef struct edui_colour_pick_flags_s { // size 0x74
         u32 flags;
 
         struct {                         // size 0x4
-            u32 dragging_colour : 1;     // 0x6c:0
-            u32 dragging_saturation : 1; // 0x6c:1
-            u32 confirm : 1;             // 0x6c:2
+            i32 dragging_colour : 1;     // 0x6c:0
+            i32 dragging_saturation : 1; // 0x6c:1
+            i32 confirm : 1;             // 0x6c:2
             u32 unknown_flags : 29;      // 0x6c:3
         };
     }; // 0x6c
