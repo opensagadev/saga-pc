@@ -73,8 +73,14 @@ static i32 TightRopes_Load(void *world_info, void *unused1) {
     return 1;
 }
 
+enum thermaldet_impact {
+    THERMALDET_BOUNCED = 0,
+    THERMALDET_SUNK = 1,
+    THERMALDET_ATTACHED = 2,
+};
+
 void PartImpact_ThermalDetonator(PART *part) {
-    i32 stuck = 0;
+    i32 stuck = THERMALDET_BOUNCED;
     u32 shadow;
     i32 layer;
     f32 water;
@@ -82,50 +88,50 @@ void PartImpact_ThermalDetonator(PART *part) {
     NUVEC trail;
     if ((part->active & PART_STATE_IN_WATER) != 0) {
         KillPart(part, 0);
-        return;
-    }
-    if (part->surface_type == 0x1c) {
+    } else if (part->surface_type == 0x1c) {
         KillPart(part, 0);
-        return;
-    }
-    if (part->surface_type >= 0 && part->surface_type < 32 && (TerSurface[part->surface_type].flags & TERSURFACE_BOLT_DEFLECT) != 0) {
-        PlaySfx("imp_thermalDet_attach", &part->position);
-        stuck = 2;
     } else {
-        GameShadow(NULL, &part->position, 5.0f, -1);
-        shadow = ShadowInfo();
-        if (shadow <= 31) {
-            if ((TerSurface[shadow].flags & TERSURFACE_BOLT_DEFLECT) != 0) {
-                PlaySfx("imp_thermalDet_attach", &part->position);
-                stuck = 2;
-            } else {
-                water = EShadY;
-                if ((f64)water != 2000000.0) {
-                    layer = EShadowInfo();
-                    if ((layer == 1 || layer == 9) && part->position.y < water) {
-                        PlaySfx("FS_WaterJump", &part->position);
-                        stuck = 1;
+        if (part->surface_type >= 0 && part->surface_type < 32 && (TerSurface[part->surface_type].flags & TERSURFACE_BOLT_DEFLECT) != 0) {
+            stuck = THERMALDET_ATTACHED;
+        } else {
+            GameShadow(NULL, &part->position, 5.0f, -1);
+            shadow = ShadowInfo();
+            if (shadow <= 31) {
+                if ((TerSurface[shadow].flags & TERSURFACE_BOLT_DEFLECT) != 0) {
+                    stuck = THERMALDET_ATTACHED;
+                } else {
+                    water = EShadY;
+                    if ((f64)water != 2000000.0) {
+                        layer = EShadowInfo();
+                        if ((layer == 1 || layer == 9) && part->position.y < water) {
+                            stuck = THERMALDET_SUNK;
+                        }
                     }
                 }
             }
         }
-    }
-    if (stuck != 0) {
-        stop = part->stop_fn;
-        part->active |= PART_STATE_STOPPED;
-        if (stop != NULL) {
-            stop(part);
+        if (stuck != THERMALDET_BOUNCED) {
+            if (stuck == THERMALDET_ATTACHED) {
+                PlaySfx("imp_thermalDet_attach", &part->position);
+            } else {
+                PlaySfx("FS_WaterJump", &part->position);
+            }
+            stop = part->stop_fn;
+            part->active |= PART_STATE_STOPPED;
+            if (stop != NULL) {
+                stop(part);
+            }
         }
-    }
-    if (stuck != 2 && brickimpactwait <= 0.0f) {
-        PartImpact_Brick(part);
-        PlaySfx("ThermalDet_Bnce", &part->position);
-    }
-    if ((part->active & PART_IN_USE) != 0 && (part->active & PART_STATE_STOPPED) == 0) {
-        trail.x = part->impact_position.x - part->impact_normal.x * part->glow_radius;
-        trail.y = part->impact_position.y - part->impact_normal.y * part->glow_radius;
-        trail.z = part->impact_position.z - part->impact_normal.z * part->glow_radius;
-        AddGameDebris(WORLD->game_debris_sys, 1, &trail);
+        if (stuck != THERMALDET_ATTACHED && brickimpactwait <= 0.0f) {
+            PartImpact_Brick(part);
+            PlaySfx("ThermalDet_Bnce", &part->position);
+        }
+        if ((part->active & PART_IN_USE) != 0 && (part->active & PART_STATE_STOPPED) == 0) {
+            trail.x = part->impact_position.x - part->impact_normal.x * part->glow_radius;
+            trail.y = part->impact_position.y - part->impact_normal.y * part->glow_radius;
+            trail.z = part->impact_position.z - part->impact_normal.z * part->glow_radius;
+            AddGameDebris(WORLD->game_debris_sys, 1, &trail);
+        }
     }
 }
 

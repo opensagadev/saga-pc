@@ -2922,7 +2922,13 @@ extern "C" i32 PcRegisterDynamicGeometry(PC_GEOMETRY_PUBLISH_FORMAT *format) {
     if (!PcGeometryBackendAvailable()) {
         return 0;
     }
-    if (format == NULL || format->kind != 1 || format->record_count == 0) {
+    if (format == NULL) {
+        return 0;
+    }
+    if (format->kind != 1) {
+        return 0;
+    }
+    if (format->record_count == 0) {
         return 0;
     }
     u32 total = 0;

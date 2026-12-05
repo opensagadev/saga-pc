@@ -6998,16 +6998,17 @@ void SplineObject::GenBezierPoints() {
 void SplineObject::Draw(i32 selected, i32 straight, i32 show_points, f32) {
     i32 colour = selected ? 0x80008080 : 0x80808080;
     EdDrawBegin(0);
-    SplineKnot *next;
-    for (SplineKnot *knot = knots.first; knot != NULL; knot = next) {
-        next = knot->next;
-        if (next == NULL) {
-            break;
-        }
-        if (straight != 0 || step < SplineMinStep) {
-            EdDrawLineSegment(&knot->position.xyz, &next->position.xyz, colour);
-        } else {
-            DrawBezierLine(knot->position, knot->out_tangent, next->position, next->in_tangent, edLevel3dMtl, colour);
+    SplineKnot *knot = knots.first;
+    if (knot != NULL) {
+        SplineKnot *next = knot->next;
+        while (knot != NULL && next != NULL) {
+            if (straight != 0 || step < SplineMinStep) {
+                EdDrawLineSegment(&knot->position.xyz, &next->position.xyz, colour);
+            } else {
+                DrawBezierLine(knot->position, knot->out_tangent, next->position, next->in_tangent, edLevel3dMtl, colour);
+            }
+            knot = next;
+            next = next->next;
         }
     }
     if (show_points != 0 && step > SplineMinStep) {

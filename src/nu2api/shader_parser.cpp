@@ -576,16 +576,17 @@ bool ShaderCompilerParser::ReadLine(const ShaderCompilerBufferAllocator *text, i
     if (*position >= text->length) {
         return false;
     }
-    const char *start = text->data + *position;
+    const char *c = text->data + *position;
     const char *end = text->data + text->length;
     i32 count = 0;
-    for (const char *c = start; c < end; ++c) {
+    while (c < end) {
         ++count;
         if (*c == '\n') {
             break;
         }
+        ++c;
     }
-    line->AppendBytes(start, count);
+    line->AppendBytes(text->data + *position, count);
     *position += count;
     return true;
 }
@@ -734,27 +735,10 @@ void ShaderCompilerParser::LoadSourceLines(ShaderCompilerBufferAllocator *input,
     char line_memory[512];
     VirtualStackAllocator memory(line_memory, sizeof(line_memory));
     ShaderCompilerBufferAllocator line(memory, sizeof(line_memory));
-    while (offset < input->length) {
-        const char *first = input->data + offset;
-        const char *end = input->data + input->length;
-        const char *p = first;
-        i32 count = 0;
-        while (p < end) {
-            ++count;
-            if (*p == '\n') {
-                break;
-            }
-            ++p;
-        }
-        line.AppendBytes(first, count);
-        offset += count;
+    while (ReadLine(input, &offset, &line)) {
         i32 cursor = 0;
-        i32 position = 0;
-        while (position < line.length && (line.data[position] == ' ' || line.data[position] == '\t')) {
-            ++position;
-        }
-        if (position < line.length && line.data[position] == '#') {
-            cursor = position + 1;
+        if (ShaderLineIsDirective(&line, &cursor)) {
+            ++cursor;
             ProcessDirective(&line, &cursor);
         } else if (emit_text != 0) {
             text.AppendBytes(line.data, line.length);

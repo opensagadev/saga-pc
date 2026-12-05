@@ -1461,6 +1461,8 @@ i32 SpawnMeleeCreatureType(i32 type) {
             break;
         }
         slot = -1;
+        locator = NULL;
+        attempts = 50;
         for (index = 0; index < 4 && slot == -1; ++index) {
             if (melee.waves[type].creatures[index] == NULL) {
                 slot = index;
@@ -1479,17 +1481,16 @@ i32 SpawnMeleeCreatureType(i32 type) {
             melee.waves[type].creatures[slot] = NULL;
         }
         locator = NULL;
-        for (attempts = 50; attempts > 0; --attempts) {
+        while (locator == NULL && attempts > 0) {
+            --attempts;
             locator = getSpawnLocator(5.0f, "spawn");
             if (locator != NULL) {
-                if (OnOrInsidePlane(&locator->position, &PlayPlane[1].point, &PlayPlane[1].normal, NULL, 0.5f, NULL) == 0 ||
-                    OnOrInsidePlane(&locator->position, &PlayPlane[2].point, &PlayPlane[2].normal, NULL, 0.5f, NULL) == 0) {
-                    if (OnOrInsidePlane(&locator->position, &PlayPlane[1].point, &PlayPlane[1].normal, NULL, 2.5f, NULL) != 0 ||
-                        OnOrInsidePlane(&locator->position, &PlayPlane[2].point, &PlayPlane[2].normal, NULL, 2.5f, NULL) != 0) {
-                        break;
-                    }
+                if ((OnOrInsidePlane(&locator->position, &PlayPlane[1].point, &PlayPlane[1].normal, NULL, 0.5f, NULL) != 0 &&
+                     OnOrInsidePlane(&locator->position, &PlayPlane[2].point, &PlayPlane[2].normal, NULL, 0.5f, NULL) != 0) ||
+                    (OnOrInsidePlane(&locator->position, &PlayPlane[1].point, &PlayPlane[1].normal, NULL, 2.5f, NULL) == 0 &&
+                     OnOrInsidePlane(&locator->position, &PlayPlane[2].point, &PlayPlane[2].normal, NULL, 2.5f, NULL) == 0)) {
+                    locator = NULL;
                 }
-                locator = NULL;
             }
         }
         if (locator == NULL) {

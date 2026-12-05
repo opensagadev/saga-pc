@@ -61,6 +61,9 @@ source:
   uses it only conflicts with other values while that block runs; at function scope it conflicts with
   everything. When retail lets a temporary share its slot, declare it in the block
   (`CutSceneLocatorDebrisUpdate`).
+  Two address-taken locals used in each of several sibling arms, whose slots retail swaps from one arm
+  to the next, were declared in each arm's block: the copies share the two slots in the order of their
+  last references (`edanimDoInput`: `special` and `position` per mode).
 - **Ternary against if/else.** `x = c ? a : b;` and the if/else that assigns `x` on both arms give
   different slot sharing. When the slots are wrong around a `?:`, try the if/else form
   (`FindNearestGameObject`).
