@@ -1261,8 +1261,8 @@ void PC_CONTROL_SCREEN::DrawBarMeter(f32 x, f32 y, f32 z, f32 width, f32 height,
         PcControlPrimColour(colour);
         NuPrim2DAddXYZ(left, y + base, z);
         PcControlPrimColour(colour);
-        f32 right = (left + step * 0.800000011920929);
-        f32 top = (base + rise * 0.800000011920929);
+        f32 right = left + step * 0.800000011920929;
+        f32 top = base + rise * 0.800000011920929;
         NuPrim2DAddXYZ(right, y - top, z);
         PcControlPrimColour(colour);
         NuPrim2DAddXYZ(right, y + top, z);

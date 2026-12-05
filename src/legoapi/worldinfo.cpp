@@ -335,11 +335,11 @@ extern "C" {
                 if (!closed) {
                     if ((flags & PORTALDOOR_OPENED) == 0) {
                         NuPortalSetActive(world->current_gscn, door->portal_id, 1);
-                        door->flags = ((u16)((door->flags & ~PORTALDOOR_CLOSED) | PORTALDOOR_OPENED));
+                        door->flags = (u16)((door->flags & ~PORTALDOOR_CLOSED) | PORTALDOOR_OPENED);
                     }
                 } else if ((flags & PORTALDOOR_OPENED) != 0 || (flags & PORTALDOOR_CLOSED) == 0) {
                     NuPortalSetActive(world->current_gscn, door->portal_id, 0);
-                    door->flags = ((u16)((door->flags & ~PORTALDOOR_OPENED) | PORTALDOOR_CLOSED));
+                    door->flags = (u16)((door->flags & ~PORTALDOOR_OPENED) | PORTALDOOR_CLOSED);
                 }
             }
         }

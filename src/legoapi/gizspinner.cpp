@@ -396,7 +396,7 @@ extern "C" void GizSpinners_InitTerrain(WORLDINFO *world) {
                 }
             } else {
                 i32 arm;
-                world->spinners[index].platform_id = ((i16)(NewPlatInst(&world->spinners[index].matrix, instance)));
+                world->spinners[index].platform_id = (i16)(NewPlatInst(&world->spinners[index].matrix, instance));
                 for (arm = 0; arm < world->spinners[index].type; ++arm) {
                     world->spinners[index].arms[arm].platform_id = -1;
                 }

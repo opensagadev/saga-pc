@@ -534,7 +534,7 @@ extern "C" {
                 subtitle->start_frame = CutscenesFabs(NuFParGetFloat(fp));
             } else if (NuStrICmp(fp->word_buffer_ptr, "end_time") == 0) {
                 {
-                    f32 fabs_value = (NuFParGetFloat(fp));
+                    f32 fabs_value = NuFParGetFloat(fp);
                     *(i32 *)&subtitle->end_frame = *(i32 *)&fabs_value & 0x7fffffff;
                 }
             } else if (NuStrICmp(fp->word_buffer_ptr, "pos") == 0) {
@@ -555,12 +555,12 @@ extern "C" {
                 subtitle->y_scale = NuFParGetFloat(fp);
             } else if (NuStrICmp(fp->word_buffer_ptr, "fit_width") == 0) {
                 {
-                    f32 fabs_value = (NuFParGetFloat(fp));
+                    f32 fabs_value = NuFParGetFloat(fp);
                     *(i32 *)&subtitle->max_width = *(i32 *)&fabs_value & 0x7fffffff;
                 }
             } else if (NuStrICmp(fp->word_buffer_ptr, "fade_time") == 0) {
                 {
-                    f32 fabs_value = (NuFParGetFloat(fp));
+                    f32 fabs_value = NuFParGetFloat(fp);
                     *(i32 *)&subtitle->fade_time = *(i32 *)&fabs_value & 0x7fffffff;
                 }
             }

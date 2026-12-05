@@ -94,7 +94,7 @@ void Pulses_Configure(WORLDINFO *world, char *config) {
         return;
     }
 
-    world->giz_buffer.addr = ((world->giz_buffer.addr + 3U) & ~3U);
+    world->giz_buffer.addr = (world->giz_buffer.addr + 3U) & ~3U;
     memset(&pulse_sys, 0, sizeof(pulse_sys));
 
     pulse_sys.pulses = (PULSE *)world->giz_buffer.addr;
@@ -186,7 +186,7 @@ void Pulses_Configure(WORLDINFO *world, char *config) {
     world->giz_buffer.addr = (u32)pulse;
     world->pulses_sys = (LEVEL_SFX_PULSE *)world->giz_buffer.addr;
     *world->pulses_sys = pulse_sys;
-    world->giz_buffer.addr = ((world->giz_buffer.addr + sizeof(LEVEL_SFX_PULSE) + 3U) & ~3U);
+    world->giz_buffer.addr = (world->giz_buffer.addr + sizeof(LEVEL_SFX_PULSE) + 3U) & ~3U;
 }
 
 void Pulses_Reset(LEVEL_SFX_PULSE *system) {
