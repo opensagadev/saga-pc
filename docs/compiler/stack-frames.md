@@ -90,3 +90,67 @@ source:
   loops ([Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1)).
 - **A separate local per case.** A frame larger than ours by one vector can be a case that used its
   own local instead of reusing another (`CutTriggerEntryTestMtx`, `NUVEC base`).
+
+## The element list, traced (round 29)
+
+A gdb tracer on a scratch copy of c2.dll prints the stack elements of one function as
+`ColorStackElements` sees them: the list in its final order (size, count, flags), each element's
+conflict set, the colours and the offsets (`/tmp/claude-0/wt1-scripts/r29/`: `stu <unit> <function
+regex>`, `KTADD=1` adds the reference sequence; `sim.py` replays the colouring from that dump and
+reproduced all 316 traced functions of `nu3d_includes.cpp`; `lay.py <unit> <function>` names retail's
+slots with our variables; `solve.py` searches which count or tie change gives retail's layout). What
+it showed beyond the rules above:
+
+- **References are collected from the instruction stream as it stands at stack packing**, block after
+  block, the sources of an instruction before its destination. Later tail merging does not take
+  references back: three copies of one tail give three times the count
+  (`GizmoBlowupCreateStuff`, `direction` 24 for 8 visible operands). An element moves ahead of its
+  equals the moment its count passes theirs, so between equal counts the one that **reached** the
+  count first is first.
+- **Sorted frames** (over 0x80 bytes or with a cookie) go through `QSortColors`: the middle colour is
+  swapped to the front as pivot, colours with a strictly higher `count * 1000 / size` (integer
+  division) are swapped forward, the pivot is put behind them, the left part recurses and the right
+  part loops. Colours of equal density therefore come out in a fixed permutation of their creation
+  order, not in that order. Cookie frames compare the buffer level first (buffers highest). So in a
+  sorted frame **equal-density scalars are placed by the order of their last references, which
+  follows the statement order**: `DeflectPart` has four locals with two references each (read from
+  the part, stored into `params`); created `special, radius, type, flags` they come out `type,
+  radius, special, flags`, and retail's `special, type, radius, flags` needs the stores written in
+  the order `start_radius, part_id, special, flags`. When only slots of equal density are permuted
+  in a frame over 0x80, reorder the independent statements that hold their last references; the
+  same reorder fixes the order of the loads that feed those stores.
+- **A vector at a 16-byte multiple with a gap above it.** In a function with `and esp, -16`, retail's
+  frame is larger by 4 to 16 bytes, one 16-byte vector lies at a multiple of 16 from the frame top
+  where ours does not, and unused bytes sit above it and at the frame bottom: that vector is
+  `__declspec(align(16))`. One aligned vector moves all the 16-byte ones below it
+  (`RTLHelper::Process`: `difference`; `EdDrawPolyArrow`: `rotated`). An aligned local without a stack
+  slot does not align the frame, and an aligned pointer takes 16 bytes
+  (`ClassEditor::FindNearestObject` has one in ours and is 16 bytes too large: open).
+- **Two scalars that never share and a hole next to them.** In a sorted frame two 4-byte values with
+  disjoint lifetimes (one shared slot in ours) lie side by side behind a much larger colour, with
+  4 unused bytes after them: they are members of one 12-byte local, which is one element with the
+  density of all its references over 12 bytes (`DrawRipple`: `size` and `minus` are `extent.y` and
+  `extent.x` of a `NUVEC`, 4 references over 12 bytes, sorted behind `corners`). Check the density
+  arithmetic: the pair must fit between its neighbours as one element and not as two.
+- **Locals in two parameter homes the other way round** (`PlayerOpponent`): the parameter colours
+  come first in list order, and each local takes the first home it does not conflict with. The swap
+  needs one more reference of the second local or of the other parameter than the final code shows.
+  Open.
+- **Orders that the visible operands cannot give.** Where retail's creation order needs a variable
+  with fewer final operands in front of one with more (`GameDisplaySettings`: `alpha` with 3 in front
+  of `bottom_g` with 4; `FireCode`; `GizmoPickups_CollideList`: `radius_y` needs 4 against 3), the
+  source had more copies of a statement than the final code shows (if/else per arm, a tail written
+  twice). `solve.py` prints the smallest count change; the rewrite then often moves an x87 pair
+  (`GizmoPickups_CollideList` with both `radius_y` ternaries as if/else has retail's slots and one
+  swapped `fld`/`fadd` pair).
+- Declaration order was tried again on a real case (11 positions of one vector in
+  `EdDrawPolyArrow`): no change in slots or x87 order.
+
+Census at c85070c (859 non-exact functions; `r29/census.py` hides `[esp+N]`/`[ebp-N]`, `sub esp`
+and `and esp`): 29 have no other difference, 16 one more differing instruction, 53 two. Of the 29:
+2 are no stack cases (branch encodings), 3 are x87 or operand order seen through two slots of one
+variable (`Shop_GetInput`, `EdClassInterface::DistanceToObject`, the rest of `EdDrawPolyArrow`),
+9 have another frame size (the aligned-vector and aggregate cases above, `CubeImpact` +16 and
+`NuRndrArenaAddEllipsoidVolume` +32 with an unused block of 16 and 36 bytes, `SarlaccPitB_Update`
+and `FireCode` +4, two editor functions 16 bytes too large in ours), and the rest are permutations
+or other sharing in an equal frame (sorted frames: tie order; small frames: counts before merging).
