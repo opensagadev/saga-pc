@@ -1727,7 +1727,7 @@ void ApplyExtraRotation(GAMEOBJECT *object, NUMTX *matrix) {
             const f32 wave =
                 NuTrigTable[(((i32)(32768.0f * (1.0f - object->player.context_timer / object->player.context_duration) + 16384.0f)) >> 1) &
                             0x7fff];
-            const i32 rotation = ((i32)((1.0f - (wave + 1.0f) * 0.5f) * 65536.0f));
+            const i32 rotation = (i32)((1.0f - (wave + 1.0f) * 0.5f) * 65536.0f);
             if (object->player.context_phase == 0) {
                 NuMtxPreRotateZ(matrix, rotation);
             } else {
@@ -4921,7 +4921,7 @@ void FindForcePushTarget(GAMEOBJECT *object, i32 activate, i32 target_filter) {
     second_style = object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_LIGHTNING;
 
     if ((object->player.pad->runtime_flags & GAMEPAD_AI_FORCE_PUSH) != 0 && ((GAMEOBJECT *)object->player.force_action_target) != NULL) {
-        best = ((GAMEOBJECT *)object->player.force_action_target);
+        best = (GAMEOBJECT *)object->player.force_action_target;
         candidate_direct = 0;
         candidate_second = second_style;
         if (choke_style == 0 && object->character_data->game_character->variant == CHARVARIANT_LUKE &&

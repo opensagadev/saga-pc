@@ -1530,7 +1530,7 @@ f32 PodSprint_InStartCountdown(WORLDINFO *world) {
 }
 
 float PodSprint_RollMul(GAMEOBJECT *object) {
-    i16 id = ((i16)(object->id));
+    i16 id = (i16)(object->id);
     if (id == id_CLONEARC || id == id_IMPERIALSHUTTLE || id == id_NABOOSTARFIGHTER) {
         return 0.6f;
     }

@@ -2282,7 +2282,7 @@ extern "C" {
         while (count < 12 && setup->name != NULL) {
             if (NuSpecialFind(WORLD->current_gscn, &door->special, setup->name, 1) && NuSpecialExistsFn(&door->special)) {
                 if (NuSpecialFind(WORLD->current_gscn, &door->secondary_special, setup->secondary_name, 1)) {
-                    door->has_secondary = ((i16)(NuSpecialExistsFn(&door->secondary_special)));
+                    door->has_secondary = (i16)(NuSpecialExistsFn(&door->secondary_special));
                 }
 
                 CopyFlightMatrix(&door->original_matrix, &ANI3_EVAL_IDENTITY_MATRIX);
@@ -2291,10 +2291,10 @@ extern "C" {
                     CopyFlightMatrix(&door->original_secondary_matrix, &ANI3_EVAL_IDENTITY_MATRIX);
                     door->secondary_matrix = door->original_secondary_matrix = *NuSpecialGetMtx(&door->secondary_special);
                 }
-                door->platform_id = ((i16)(FindPlatInst(NuSpecialGetInstanceix(&door->special))));
+                door->platform_id = (i16)(FindPlatInst(NuSpecialGetInstanceix(&door->special)));
                 ++count;
                 door->active = 1;
-                door->flags = ((u8)(setup->flags));
+                door->flags = (u8)(setup->flags);
                 door->direction = setup->direction;
                 door->offset = setup->initial_offset;
                 door->speed = setup->speed;

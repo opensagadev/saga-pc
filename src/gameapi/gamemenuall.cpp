@@ -2696,8 +2696,8 @@ extern "C" {
         if (!NuRndrBeginScene(1)) {
             return;
         }
-        box_width = (width * 10240.0 * NuQFntHalfScale);
-        box_height = (height * 3584.0 * NuQFntHalfScale);
+        box_width = width * 10240.0 * NuQFntHalfScale;
+        box_height = height * 3584.0 * NuQFntHalfScale;
         screen_x = -(box_width / 2) - (i32)((x + 1.0f) * NuQFntHalfScale * -10240.0);
         screen_y = -(box_height / 2) - (i32)((y + 1.0f) * NuQFntHalfScale * -3584.0);
         NuRndrRect2di(screen_x, screen_y, box_width, box_height, 0x80808080, MessageMtl);

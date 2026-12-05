@@ -133,6 +133,10 @@ typedef struct minikit_s {          // size 0x18
     nuhspecial_s shadow;            // 0x0c
 } MINIKIT;
 
+/* WORLDINFO.camera_splines slots of the level's double score zones (InDoubleScoreZone, SetLevelSfxBits). */
+#define CAMERA_SPLINE_DOUBLE_SCORE_FIRST 19
+#define CAMERA_SPLINE_DOUBLE_SCORE_LAST 23
+
 typedef struct WORLDINFO_s { // size 0x51ac
     char name[0x80];         // 0x0000
     char config_file[0x80];  // 0x0080

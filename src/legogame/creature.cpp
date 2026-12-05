@@ -1622,15 +1622,15 @@ void TerrainPlayer(GAMEOBJECT *object) {
                         } else {
                             api->floor_height = GameShadow(object, &api->collision_position, 5.0f, terrain_mask | 0x1f);
                         }
-                        api->supporting_platform_id = ((i16)(NewShadowOnPlatform()));
+                        api->supporting_platform_id = (i16)(NewShadowOnPlatform());
                         if (api->floor_height != 2000000.0f) {
                             GetSurfaceInfo(object, 1, api->floor_height);
                         } else {
                             GetSurfaceInfo(object, 0, api->floor_height);
                             TerrainPlayerResetContact(object);
                         }
-                        api->is_underwater = ((u8)(UnderWater(object)));
-                        api->water_intersects = ((u8)(IntersectWater(object)));
+                        api->is_underwater = (u8)(UnderWater(object));
+                        api->water_intersects = (u8)(IntersectWater(object));
                         if (api->supporting_platform_id == -1 && api->ground_flags != 0 && object->terrain_platform_id != -1) {
                             api->supporting_platform_id = object->terrain_platform_id;
                         }
@@ -1759,7 +1759,7 @@ void TerrainPlayer(GAMEOBJECT *object) {
                     if (platforms != NULL && VehicleArea == 0) {
                         i32 player;
 
-                        player = ((api->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0);
+                        player = (api->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0;
                         if (!player || object->player.character_context == CHARACTER_CONTEXT_FLATTEN ||
                             object->player.takeover_source != NULL ||
                             object->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER ||
@@ -1794,9 +1794,9 @@ void TerrainPlayer(GAMEOBJECT *object) {
                         movement.z /= movement_scale;
                     }
 
-                    api->supporting_platform_id = ((i16)(NewShadowOnPlatform()));
+                    api->supporting_platform_id = (i16)(NewShadowOnPlatform());
 
-                    object->contact_count = ((u8)(TerrImpact));
+                    object->contact_count = (u8)(TerrImpact);
                     if (object->contact_count != 0 && impact_count > 0) {
                         memcpy(&object->contact_position, &impact_records[impact_count - 1], sizeof(impact_records[0]));
                         object->terrain_impact_speed = -NuVecDot(&object->contact_normal, &incoming_velocity);
@@ -2023,7 +2023,7 @@ void TerrainPlayer(GAMEOBJECT *object) {
                                 i32 surface;
                                 NUVEC *normal;
 
-                                surface = ((i8)(impacts[i].material[0]));
+                                surface = (i8)(impacts[i].material[0]);
                                 normal = &impacts[i].normal;
                                 if (((u32)(surface)) > 31) {
                                     continue;
@@ -2177,8 +2177,8 @@ void TerrainPlayer(GAMEOBJECT *object) {
                         }
                     }
 
-                    api->is_underwater = ((u8)(UnderWater(object)));
-                    api->water_intersects = ((u8)(IntersectWater(object)));
+                    api->is_underwater = (u8)(UnderWater(object));
+                    api->water_intersects = (u8)(IntersectWater(object));
                 }
 
                 if (api->water_intersects != 0 && entry_underwater == 0 && entry_intersects_water == 0) {
@@ -4541,7 +4541,7 @@ extern "C" void DrawParaphernalia(GAMEOBJECT *object) {
     } else if (object->player.glow_alpha > 0.0f && object->player.glow_radius > 0.0f &&
                WORLD->level_objects[object->player.glow_model].active != 0 &&
                (object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_CAN_DRAG_BOMBS) == 0) {
-        held_glow_alpha = (object->player.glow_alpha / FORCEGLOWTIME);
+        held_glow_alpha = object->player.glow_alpha / FORCEGLOWTIME;
         DrawForceGlowSprite(&object->player.glow_position, object->player.glow_radius, object->player.glow_model, held_glow_alpha, object);
     }
     if (Cheat_IsOn(2)) {
@@ -4596,8 +4596,8 @@ extern "C" void DrawParaphernalia(GAMEOBJECT *object) {
     }
     if ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_TRANSFORMATRON) != 0 && object->player.glow_alpha > 0.0f &&
         object->player.glow_radius > 0.0f) {
-        transform_alpha = ((f32)(object->player.glow_alpha * 0.6000000238418579 + 0.4000000059604645));
-        transform_radius = ((f32)((object->player.glow_alpha * 0.20000004768371582 + 1.399999976158142) * object->player.glow_radius));
+        transform_alpha = (f32)(object->player.glow_alpha * 0.6000000238418579 + 0.4000000059604645);
+        transform_radius = (f32)((object->player.glow_alpha * 0.20000004768371582 + 1.399999976158142) * object->player.glow_radius);
         TransformDrawTarget(&object->player.glow_position, transform_radius, transform_alpha);
     }
     config = object->character_data->game_character;
@@ -4652,7 +4652,7 @@ extern "C" void DrawParaphernalia(GAMEOBJECT *object) {
                 NuMtxRotateX(&matrix, ((u16)(((i32)(fraction * -65536.0)))));
                 NuMtxRotateY(&matrix, object->movement_angle);
                 NuMtxTranslate(&matrix, &object->player.locator_matrices[0].translation);
-                special_phase = ((i32)(fraction * 32768.0));
+                special_phase = (i32)(fraction * 32768.0);
                 matrix.m31 = matrix.m31 + NuTrigTable[(special_phase >> 1) & 0x7fff] * 0.20000000298023224;
                 DrawObjectOnCharacter(WORLD, object, 0xf9, NULL, 0, -1, &matrix, object->reflection_active, object->layer_mask, NULL, NULL,
                                       1.0f, 1.0f);

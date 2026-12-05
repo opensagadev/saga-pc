@@ -5490,9 +5490,11 @@ void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32
     f32 candidate;
     AIPATHCNX *next;
     i32 flags;
+    u32 next_flags;
     AIPATHCNX *current_2;
     AIPATHNODE *shared;
     NUVEC target_2;
+    NUVEC delta;
     i32 use_left;
     i32 angle;
     i32 angle_2;
@@ -5674,16 +5676,16 @@ void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32
                         connection == destination_connection) {
                         break;
                     }
-                    AISysCharacterSetPathCnx(packet, &object->position, next, direction);
                     connection = next;
                     previous = next;
+                    AISysCharacterSetPathCnx(packet, &object->position, next, direction);
                     if (packet->path_info.connection != next || packet->path_info.direction != direction) {
                         break;
                     }
                     next = GetNextConnection(packet, &direction);
                 } while (next != NULL);
             } else {
-                // MATCH-EXCEPTION: the original tests the signed flags as a 64-bit value (cdq) here and below.
+                // MATCH-EXCEPTION: the original tests the signed flags as a 64-bit value (cdq) here.
                 flags =
                     (destination_connection->traversal_flags[0] | destination_connection->traversal_flags[1]) & ~AIPATHCNX_LINK_OBSTACLE;
                 if (((u64)flags & (AIPATHCNX_TOO_LONG | AIPATHCNX_HIDDEN | AIPATHCNX_PERMANENT_BLOCK | AIPATHCNX_TEMPORARY_BLOCK)) == 0 &&
@@ -5772,16 +5774,16 @@ void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32
         next = GetNextConnection(packet, &direction);
     }
     if (next != NULL) {
-        flags = next->traversal_flags[direction];
-        if (((u64)flags & 0xdfffffff) != 0) {
-            if ((flags & (AIPATHCNX_TOO_LONG | AIPATHCNX_HIDDEN | AIPATHCNX_PERMANENT_BLOCK | AIPATHCNX_TEMPORARY_BLOCK)) != 0) {
+        next_flags = next->traversal_flags[direction];
+        if ((next_flags & ~(u64)AIPATHCNX_LINK_OBSTACLE) != 0) {
+            if ((next_flags & (AIPATHCNX_TOO_LONG | AIPATHCNX_HIDDEN | AIPATHCNX_PERMANENT_BLOCK | AIPATHCNX_TEMPORARY_BLOCK)) != 0) {
                 packet->movement_destination = object->position;
                 packet->flags |= AIPACKET_PATH_BLOCKED;
                 packet->movement_stopping_distance = 0.0f;
                 packet->frame_state = next->traversal_flags[direction];
                 return;
             }
-            if ((packet->capabilities & flags) == 0) {
+            if ((packet->capabilities & next_flags) == 0) {
                 packet->flags |= 0x00600000u;
                 packet->frame_state = next->traversal_flags[direction];
                 next = NULL;
@@ -5806,10 +5808,10 @@ void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32
                 use_left = 0;
 
                 if ((packet->flags & AIPACKET_LEFT_DIVERSION) != 0) {
-                    NuVecSub(&difference, &packet->left_diversion, &object->position);
-                    angle = NuAtan2D(difference.x, difference.z);
-                    NuVecSub(&difference, &target_2, &object->position);
-                    angle_2 = NuAtan2D(difference.x, difference.z);
+                    NuVecSub(&delta, &packet->left_diversion, &object->position);
+                    angle = NuAtan2D(delta.x, delta.z);
+                    NuVecSub(&delta, &target_2, &object->position);
+                    angle_2 = NuAtan2D(delta.x, delta.z);
                     if (NuAngSub(angle_2, angle) < 0) {
                         target_2 = packet->left_diversion;
                         packet->flags |= AIPACKET_INTERMEDIATE_TARGET;
@@ -5817,10 +5819,10 @@ void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32
                     }
                 }
                 if (!use_left && (packet->flags & AIPACKET_RIGHT_DIVERSION) != 0) {
-                    NuVecSub(&difference, &packet->right_diversion, &object->position);
-                    angle = NuAtan2D(difference.x, difference.z);
-                    NuVecSub(&difference, &target_2, &object->position);
-                    angle_2 = NuAtan2D(difference.x, difference.z);
+                    NuVecSub(&delta, &packet->right_diversion, &object->position);
+                    angle = NuAtan2D(delta.x, delta.z);
+                    NuVecSub(&delta, &target_2, &object->position);
+                    angle_2 = NuAtan2D(delta.x, delta.z);
                     if (NuAngSub(angle_2, angle) > 0) {
                         target_2 = packet->right_diversion;
                         packet->flags |= AIPACKET_INTERMEDIATE_TARGET;

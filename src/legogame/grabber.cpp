@@ -664,10 +664,10 @@ void Grabber_Update(WORLDINFO *world) {
             }
         }
     } else {
-        minus = (grabber->direction_switches[0] != NULL && (grabber->direction_switches[0]->progress_flags & OBSTACLE_VISIBLE) != 0 &&
-                 grabber->direction_switches[0]->anim_set->state == 2);
-        plus = (grabber->direction_switches[1] != NULL && (grabber->direction_switches[1]->progress_flags & OBSTACLE_VISIBLE) != 0 &&
-                grabber->direction_switches[1]->anim_set->state == 2);
+        minus = grabber->direction_switches[0] != NULL && (grabber->direction_switches[0]->progress_flags & OBSTACLE_VISIBLE) != 0 &&
+                grabber->direction_switches[0]->anim_set->state == 2;
+        plus = grabber->direction_switches[1] != NULL && (grabber->direction_switches[1]->progress_flags & OBSTACLE_VISIBLE) != 0 &&
+               grabber->direction_switches[1]->anim_set->state == 2;
         if (minus != 0) {
             if (plus == 0) {
                 grabber->target_velocity.x = -grabber->speed;
@@ -675,10 +675,10 @@ void Grabber_Update(WORLDINFO *world) {
         } else if (plus != 0) {
             grabber->target_velocity.x = grabber->speed;
         }
-        plus = (grabber->direction_switches[2] != NULL && (grabber->direction_switches[2]->progress_flags & OBSTACLE_VISIBLE) != 0 &&
-                grabber->direction_switches[2]->anim_set->state == 2);
-        minus = (grabber->direction_switches[3] != NULL && (grabber->direction_switches[3]->progress_flags & OBSTACLE_VISIBLE) != 0 &&
-                 grabber->direction_switches[3]->anim_set->state == 2);
+        plus = grabber->direction_switches[2] != NULL && (grabber->direction_switches[2]->progress_flags & OBSTACLE_VISIBLE) != 0 &&
+               grabber->direction_switches[2]->anim_set->state == 2;
+        minus = grabber->direction_switches[3] != NULL && (grabber->direction_switches[3]->progress_flags & OBSTACLE_VISIBLE) != 0 &&
+                grabber->direction_switches[3]->anim_set->state == 2;
         if (plus != 0) {
             if (minus == 0) {
                 grabber->target_velocity.z = grabber->speed;

@@ -1787,13 +1787,19 @@ i32 PC_INPUT_RUNTIME::FindCommand(i32 active, i32 code) {
     i32 mode;
     for (i32 action = 0; action < 32; ++action) {
         GetCommand(action, &mode, &axis, &button, NULL);
-        if (mode == active) {
+        if (active == mode) {
             if (active == 3) {
                 if (button == code) {
                     return action;
                 }
-            } else if ((active == 1 || active == 2) && axis == code) {
-                return action;
+            } else if (active == 1) {
+                if (axis == code) {
+                    return action;
+                }
+            } else if (active == 2) {
+                if (axis == code) {
+                    return action;
+                }
             }
         }
     }

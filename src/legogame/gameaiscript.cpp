@@ -4566,7 +4566,7 @@ i32 Action_EngageOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pack
             packet->movement_look_target = &opponent->position;
         }
     } else {
-        stopping_distance = (goal_range < opponent->ai_packet.mover_height ? goal_range : opponent->ai_packet.mover_height);
+        stopping_distance = goal_range < opponent->ai_packet.mover_height ? goal_range : opponent->ai_packet.mover_height;
         if ((object->turning_flags & 1) == 0) {
             processor->action_data_1 &= (u8)(~AIENGAGE_BACKING_OFF);
         }
@@ -9877,7 +9877,7 @@ extern "C" i32 Action_GetLocatorFromSet(AISYS *sys, AISCRIPTPROCESS *processor, 
         char *value = NuStrIStr(params[index], "character=");
         if (value != NULL) {
             object =
-                (GetNamedGameObjectCallback != NULL && (named = GetNamedGameObjectCallback(sys, value + 10)) != NULL ? named->owner : NULL);
+                GetNamedGameObjectCallback != NULL && (named = GetNamedGameObjectCallback(sys, value + 10)) != NULL ? named->owner : NULL;
             continue;
         }
         value = NuStrIStr(params[index], "max_range=");

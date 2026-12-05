@@ -35,21 +35,31 @@ struct AISCRIPTPROCESS {                 // size 0xc8
     f32 params[4];                       // 0x14
     f32 script_timer;                    // 0x24
     AISCRIPTPROCESSSTACK param_stack[2]; // 0x28
-    u32 flags;                           // 0x50
-    AIREFSCRIPT *active_refs[4];         // 0x54
-    i32 active_ref_count;                // 0x64
-    u8 action_data_1;                    // 0x68
-    u8 action_data_2;                    // 0x69
-    u16 action_data_6;                   // 0x6a
-    void *action_data_3;                 // 0x6c
-    f32 action_data_4;                   // 0x70
-    f32 action_data_5;                   // 0x74
-    NUVEC action_pos;                    // 0x78
-    AIPATHINFO path_info;                // 0x84
-    f32 action_timer;                    // 0x9c
-    struct AIAREA *trigger_area;         // 0xa0
-    struct AILOCATOR *locator;           // 0xa4
-    struct AILOCATORSET *locator_set;    // 0xa8
+
+    union { // size 0x4
+        u32 flags;
+
+        struct {                 // size 0x4
+            u32 new_action : 1;  // 0x50:0
+            u32 inactive : 1;    // 0x50:1
+            u32 flags_high : 30; // 0x50:2
+        };
+    }; // 0x50
+
+    AIREFSCRIPT *active_refs[4];      // 0x54
+    i32 active_ref_count;             // 0x64
+    u8 action_data_1;                 // 0x68
+    u8 action_data_2;                 // 0x69
+    u16 action_data_6;                // 0x6a
+    void *action_data_3;              // 0x6c
+    f32 action_data_4;                // 0x70
+    f32 action_data_5;                // 0x74
+    NUVEC action_pos;                 // 0x78
+    AIPATHINFO path_info;             // 0x84
+    f32 action_timer;                 // 0x9c
+    struct AIAREA *trigger_area;      // 0xa0
+    struct AILOCATOR *locator;        // 0xa4
+    struct AILOCATORSET *locator_set; // 0xa8
 
     struct nugspline_s *myspline; // 0xac
 

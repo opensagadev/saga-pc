@@ -176,7 +176,7 @@ void PartImpact_Brick(PART *part) {
             if (speed > 1.0f) {
                 speed = 1.0f;
             }
-            angle = ((i32)((1.0 - speed) * 16384.0 + 16384.0));
+            angle = (i32)((1.0 - speed) * 16384.0 + 16384.0);
             volume = NuTrigTable[(angle >> 1) & 0x7fff];
             sound_id = GetSfxId("LegoSingle");
             PlaySfxByIdAndSetVolume(sound_id, &part->position, volume);

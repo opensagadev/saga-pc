@@ -457,19 +457,19 @@ void SetLevelSfxBits(WORLDINFO *world) {
             sfx_ids[sfx_count++] = game_character->sfx_die;
         } else if ((character->model_flags &
                     (CHARACTER_MODEL_DROID | CHARACTER_MODEL_VEHICLE | CHARACTER_MODEL_MINIKIT | CHARACTER_MODEL_BEAST)) == 0) {
-            GameAudio_AddSfx(((i32)(game_character->flags_090 << 14) >> 31) + 0x1c, sfx_ids, &sfx_count, 0x400);
+            GameAudio_AddSfx((game_character->flags_090 & CHARACTER_RUNTIME_IS_A_GIRL) != 0 ? 0x1b : 0x1c, sfx_ids, &sfx_count, 0x400);
         }
         if (game_character->sfx_hurt != -1) {
             sfx_ids[sfx_count++] = game_character->sfx_hurt;
         } else if ((character->model_flags &
                     (CHARACTER_MODEL_DROID | CHARACTER_MODEL_VEHICLE | CHARACTER_MODEL_MINIKIT | CHARACTER_MODEL_BEAST)) == 0) {
-            GameAudio_AddSfx(((i32)(game_character->flags_090 << 14) >> 31) + 0x17, sfx_ids, &sfx_count, 0x400);
+            GameAudio_AddSfx((game_character->flags_090 & CHARACTER_RUNTIME_IS_A_GIRL) != 0 ? 0x16 : 0x17, sfx_ids, &sfx_count, 0x400);
         }
         if (game_character->sfx_grunt != -1) {
             sfx_ids[sfx_count++] = game_character->sfx_grunt;
         } else if ((character->model_flags &
                     (CHARACTER_MODEL_DROID | CHARACTER_MODEL_VEHICLE | CHARACTER_MODEL_MINIKIT | CHARACTER_MODEL_BEAST)) == 0) {
-            GameAudio_AddSfx(((i32)(game_character->flags_090 << 14) >> 31) + 0x15, sfx_ids, &sfx_count, 0x400);
+            GameAudio_AddSfx((game_character->flags_090 & CHARACTER_RUNTIME_IS_A_GIRL) != 0 ? 0x14 : 0x15, sfx_ids, &sfx_count, 0x400);
         }
 
         if (game_character->sfx_engine != -1) {
@@ -562,12 +562,15 @@ void SetLevelSfxBits(WORLDINFO *world) {
     }
 
     level = world->current_level;
-    double_score_sfx = Arcade != 0 || ((level->flags & LEVEL_DOUBLE_SCORE) != 0);
-    if (!double_score_sfx) {
-        for (portal = 0x13; portal <= 0x17; ++portal) {
+    if (Arcade != 0 || (level->flags & LEVEL_DOUBLE_SCORE) != 0) {
+        double_score_sfx = 1;
+    } else {
+        double_score_sfx = 0;
+        for (portal = CAMERA_SPLINE_DOUBLE_SCORE_FIRST; !double_score_sfx && portal <= CAMERA_SPLINE_DOUBLE_SCORE_LAST;) {
             if (world->camera_splines[portal] != NULL) {
                 double_score_sfx = 1;
-                break;
+            } else {
+                ++portal;
             }
         }
     }
