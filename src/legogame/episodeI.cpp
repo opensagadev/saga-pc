@@ -484,7 +484,7 @@ static void PodRaceExplodeClientMine(NUVEC *position, GAMEOBJECT *object) {
     PlaySfx("Explode1", &object->collision_position);
 }
 
-GAMEOBJECT *PodPacemaker = 0;
+static GAMEOBJECT *PodPacemaker = 0;
 static f32 PodMineGrowTime = 1.0f;
 
 extern "C" void UpdatePodRaceMines(void) {
@@ -2328,9 +2328,6 @@ i32 Action_CreatePod(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, 
         return 1;
     }
     time_factor = 1.0f;
-    if (param_count <= 0) {
-        return 1;
-    }
     for (i = 0; i < param_count; ++i) {
         char *value = NuStrIStr(params[i], "spline_id=");
         if (value != NULL) {
