@@ -43,10 +43,11 @@ The body compiles to `ret`, the calls stay, and callers know that `EAX`, `ECX` a
 still reload memory and address-taken locals, so a value retail holds in a register behind such a call
 was a local in the original. It reads as what is left of a report function whose print was
 compiled out; the exact original statement is not known, and this stand-in was accepted by the project
-owner.
+owner. A hook behind which retail also keeps memory values has another form
+([A hook that keeps memory: the structure result](#a-hook-that-keeps-memory-the-structure-result)).
 
 - **C++ units**: define the variadic hook before its callers.
-- **C units**: declare without a prototype in the header (`void NuFileError();`) and define it
+- **C units**: declare without a prototype in the header (`void NuAllocBadPointer();`) and define it
   variadic in the callers' unit. Calls with any number of arguments stay. A K&R definition with `n`
   parameters fails: a call with exactly `n` arguments is inlined and deleted. Look at the pushes before
   each hook call: unprototyped hooks take arguments (`NuAllocBadPointer(size, file, line)`).
@@ -62,10 +63,10 @@ owner.
 - Changing a hook's declaration in a shared header can flip fragile functions ([Symbol ids and fragile functions](symbol-ids.md)), so a hook
   move that needs a header change is checked with a full match.
 
-## Open: retail also keeps memory behind a hook
+## A hook that keeps memory: the structure result
 
 In some callers retail keeps a value read from **memory** in a register behind a hook call, where the
-stand-in makes us reload it:
+stand-in above makes us reload it:
 
 | Caller | Value kept behind `NuFileError` (0x4ef790) |
 | --- | --- |
@@ -77,6 +78,51 @@ So retail's compiler knew that the hook writes no memory at all, and still kept 
 cannot be explained from the caller's side: making it `static` (never address-taken, so no pointer store
 can reach it) makes `NuFileAddDevice` exact but breaks `NuFileRefreshDevices`, where retail reloads
 `numdevices` after `*result = devices`. The variable can be aliased; the hook was known to be clean.
+
+The source form that does this, in a **C** unit: the hook returns a small structure by value, has no
+`return` statement, and its callers drop the result.
+
+```c
+typedef struct nureport_s {
+    i32 code;
+} NUREPORT;
+
+NUREPORT NuFileError();                                            /* header: no prototype */
+
+NUREPORT NuFileError(const char *format, i32 value0, i32 value1) { /* the callers' unit */
+}
+
+if (now.high < 0) {
+    NuFileError();          /* call NuFileError; EAX, ECX, EDX and every memory value survive */
+}
+```
+
+The hook compiles to a lone `ret`. Its summary is clean (`TupQueryCallSideEffect` answers "no side effect"
+for it, and no kill list is filled), so the caller keeps registers, globals and address-taken locals behind
+the call. The call still stays: a call whose structure result is dropped is not deleted by c2 (most likely
+because the C front end makes it the source of a structure temporary; this part is inferred, not traced).
+With it `NuFileAddDevice`, `NuTimeWait` and `NuRDPFGetToken` are exact, and `NuErrorSleep` and `NuFrameEnd`
+are left with register choices only.
+
+Measured limits of the form (probes in C and C++, `/O2`):
+
+- The structure or union must come back in registers: 1, 4 or 8 bytes. A 3-byte result or one larger than
+  8 bytes goes through a hidden pointer and the call is deleted again.
+- The result must be dropped. `r = Hook();` into a named local that is never read is deleted with the call.
+- No `return` statement (warning C4716 in C). `struct S s; return s;` leaves
+  `push ecx / mov eax, [esp] / pop ecx / ret` in the hook.
+- The call must not be inlinable, as before: a variadic definition, or a call through the unprototyped
+  declaration whose argument count differs from the definition. A matching count is inlined and deleted.
+- C only. With the C++ front end the same hook is a lone `ret` (with one `return` on a dead path; without
+  any it is error C4716) and its calls are deleted.
+- Scalar results do not do it: `int`, pointer, `__int64`, `float` and `double` results are deleted with
+  their dead uses.
+
+It is not the form of every hook. `PCCharacterModelDiagnosticNoOp` and `PCCharacterSystemExistingNoOp` in
+`apiobject.c` get worse with it (`APILoadCharacterModels` 98.0% to 96.3%): retail reloads memory behind
+those, so they keep the stand-in. For `NuAllocBadPointer` and `NuAllocReport` no caller tells the two forms
+apart. A helper that calls a structure-result hook is not inlined either (`AIScriptBufferAllocOrWarn`),
+so 0x512850 stays empty. Use the form only where a caller shows a memory value kept behind the call.
 
 What VC8 knows about a same-unit callee, measured with about 190 probe bodies (C and C++, `/O2`, a
 variadic hook so that it cannot be inlined; the caller reads a global and an address-taken local before
@@ -105,7 +151,7 @@ the call and uses them after it):
 
 No body gives "call kept, nothing killed, lone `ret`": in every probe the two properties that keep a call
 (3) also kill memory, and the one that does not kill (4) leaves its store in the hook. The retail form is
-therefore outside plain function bodies in one unit, and remains unexplained. The hooks are what is left of
+therefore not a property of the body; it is the hook's result type (see above). The hooks are what is left of
 the Nu2 report functions (`NuErrorFunction`, `NuWarningFunction`, `NuDebugMsgFunction` behind
 `NuErrorProlog(__FILE__, __LINE__)(format, ...)` in the Android build); retail calls pass the values
 without the format string or no argument at all, so the release macro was not the plain prolog form
@@ -113,6 +159,68 @@ either.
 
 Do not make a global `static` to get a caller exact without a second witness: (5) is a real rule, but a
 function that reloads the variable after a pointer store disproves it.
+
+### Where the two decisions are made (read from c2.dll, traced)
+
+Deleting the call and killing memory behind it are two separate questions inside VC8, answered from
+different data. This is why a kept call that kills nothing is possible at all.
+
+- **Delete the call?** `GoptCanonicalize` asks `SduRemoveNoEffect` -> `TupQueryCallSideEffect` ->
+  `TupQueryCallSsrSideEffect` in the caller's first optimizer pass. A direct call to a function defined in the
+  unit is free of side effects when the callee's summary flag (function info `+0xb3` bit 0, set by
+  `ItfSummarizeFuncInterf` before and `ItfFuncInterf2` after the callee's own optimization) says that it
+  kills nothing. The answer is forced to "has a side effect" by: an attribute bit `0x20000` in the callee's
+  key word (symbol `+0x50`, read from the front end's intermediate file by `keyread`); two flags on the
+  call itself (`+0x3f` bits 0 and 2: a memory-block argument, and a wrapped call form); a caller compiled with
+  floating-point exception semantics and a callee that has float code; a caller with `__try` and a
+  callee whose second summary list is not empty (not decoded further).
+- **Kill memory behind the call?** The caller uses the callee's kill lists (function info `+0x70` flags and
+  the lists at `+0x3c`, `+0x40`, `+0x50`), whatever the first question answered.
+
+Setting the key bit `0x20000` on an empty variadic hook under the debugger also gives the retail code, but no
+native source can set it: it is a `/clr` attribute. Each front end builds the key word in one place and
+adds bits `0x10000` and `0x20000` only under the internal option `-Gil` (MSIL generation):
+
+- `c1.dll` (C): key builder at 0x10a39a76 to 0x10a39b6b, written by 0x10a1c440. Bit `0x10000` is set only
+  when the option byte 0x10a8b323 (`-Gil`, option table entry at 0x10a7a5cc) is on; bit `0x20000` is never
+  set. The `or dword [0x10a8af8c], 0x20000` near 0x10a302cd is a scanner state flag, not this word.
+- `c1xx.dll` (C++): key builder around 0x10569c20; at 0x10569d05 it tests the option byte 0x10709649
+  (`-Gil`, table entry at 0x106ce10c) and only then runs 0x10621ff1, which sets `0x10000` (native function)
+  and `0x20000` (a managed-entry property).
+
+Other key bits: `0x40` may be inlined automatically (cleared for variadic functions and by
+`auto_inline(off)`), `0x80` `inline`, `0x2000` `__forceinline`, `0x200`/`0x400` C++ `try` and unwinding, `0x800`
+COMDAT, `0x1000` call-graph record follows, `0x40000` aligned locals, `0x200000` `strict_gs_check`.
+
+The other ways c2 keeps a call to a clean same-unit function, read from `TupQueryCallSideEffect` and
+`TupQueryCallSsrSideEffect`; none of them is the retail form:
+
+- A structure passed by value (`RdrCallHasMbArg`, call flag `+0x3f` bit 0). Retail hook calls without
+  arguments rule it out. Bit 2 of that flag is set for managed signatures only.
+- A caller with `__try`, or with C++ exception states under `/EHa`, and a hook whose first summary says it
+  reads memory (`x = va_arg(ap, int);`, `c = *format;`). The hook is a lone `ret`, the call stays and nothing
+  is reloaded, but only inside such callers; the retail callers have no exception frame.
+- A caller with floating-point exception semantics (`/fp:except`) and a callee with float code.
+- The partial-inlining mark (`PtInlInitialTest`, summary bit `0x400`): only in the whole-program pass of `/GL`.
+
+How the summary is built: `ItfSummarizeFuncInterf` runs on the unoptimized function and sets "no side effect"
+(info `+0xb3` bit 0) and "no unknown kill" (`+0x70` bit 0); `ItfFuncInterf2` runs after optimization, starts
+from those two bits and can only make them worse, which is why dead code still counts. A store through any
+pointer and a call to an unknown function clear both; a direct global store clears neither there and is
+listed after optimization.
+
+Two other forms were measured and ruled out:
+
+- `__declspec(noreturn)` on the hook keeps the call and reloads nothing, because the path behind the call is
+  dead. It is not the retail form: retail has the `add esp, N` behind hook calls with arguments and live code
+  directly behind unconditional hook calls (`NuRDPIPrimary`, `NuRDPFPrimary`), and VC8 turns a `noreturn`
+  call in a `void` function into `jmp hook` and merges the calls of one function into one
+  (`NuTimeWait` drops to 97.3% with it). A matching argument count is still inlined and deleted.
+- A hook that returns `int` without a `return` statement and whose result is stored (`flag = Hook("x");`)
+  also gives a lone `ret`, a kept call and no reload, but the store of the result stays. Every use that
+  dies later (`r = Hook(); r = 0;`, `Hook() * 0`, `if (Hook() && 0)`, a `switch` with only `default`, a store
+  to an unused or address-taken local) is deleted together with the call.
+
 
 The stand-in body has two more costs. A caller whose last action is the hook call ends in `call hook; ret` with
 it, where retail has `jmp hook` (retail `xConditionMacro` ends in `jmp 0x512850`, `NuHGobjEvalAnimBlend2Root_3`
