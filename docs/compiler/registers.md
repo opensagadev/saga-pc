@@ -141,6 +141,16 @@ else left, takes `EBX`: the reverse of the plain order. Without a byte test the 
   `Door_FindByIndex` (`world` -20, `position` -26; retail has `position` first) and `CutTriggerSetTest`
   (`pos` -20, `i` -36; retail has `i` first). A ternary for the matrix argument in the second gives
   one call and other code.
+- **A byte compare outside a loop does it too when the constant is shared.** A constant is one
+  candidate per value for the whole function. `WorldInfo_Reset` stores -1 into several fields and
+  tests the `i8` field `area_index` once, before the calls. Written `(u8)LDataList[i].area_index != 0xff`,
+  the test has a constant of its own (0xff is another value than -1) and nothing changes. Written
+  `area_index != -1`, the test uses the same -1 candidate as the stores; that candidate now spans calls
+  with a byte use, is allowed only `EBX` and adds 700 to `EBX` for every overlapping candidate
+  (traced). `start` (priority 46) then takes `EBP` and `level_index` (19) `EBX`, retail's assignment,
+  and the function is exact. Both spellings emit the same `cmp byte ptr [...], 0xff`. So for an
+  `EBX`/`EBP` swap, look for a byte compare whose constant equals a constant used elsewhere in the
+  function (a -1 or 0 store, a loop bound), and for a cast that splits it off.
 
 ### Tracing a function
 
