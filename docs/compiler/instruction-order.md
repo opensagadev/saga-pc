@@ -76,3 +76,116 @@ both ways.
 retail stores the second variable first with unchanged slots (`AITriggerSetSysProcess`,
 `ShaderCompilerDictionary::EmitAttribute`). It does not hold for a declaration initialiser next to a
 `for` initialiser (`edpush_Load`).
+
+## A member loaded again right after it was stored
+
+VC8 forwards a stored value to the next read of the same member: after `d->material = f();` a read of
+`d->material` uses the call result in `EAX`. It does **not** forward across a join. Retail loading the member
+back from memory directly behind the store (`mov [esi+0x40], eax` ... `mov ecx, [esi+0x40]`, no call and no
+store between) therefore says that the store stood in both arms of an `if`/`else`,
+
+```c
+if (flags & NUQFNT_3D) {
+    duplicate->material = NuMtlCreate3D(1);
+} else {
+    duplicate->material = NuMtlCreate(1);
+}
+```
+
+and not `duplicate->material = (flags & NUQFNT_3D) ? NuMtlCreate3D(1) : NuMtlCreate(1);`. The two arms are
+merged afterwards (both forms end in one `call` and one store), so the reload is the only mark
+(`NuQFntDuplicate`, exact by this). Separate pushes in each arm are the other mark of two calls in an
+`if`/`else`; a ternary argument becomes one selected value.
+
+## Two adjacent words copied as one structure
+
+`mov eax, [edi+0x40] / mov edx, [eax+0x40] / mov ecx, [esi+0x40] / mov [ecx+0x40], edx / mov eax, [eax+0x44] /
+mov [ecx+0x44], eax`: both pointers are loaded once, the source first, and two adjacent words are copied
+without a reload between them, although the first store could alias either pointer. Measured on
+`NuQFntDuplicate`:
+
+| source | result |
+|---|---|
+| `a->m->w0 = b->m->w0; a->m->w1 = b->m->w1;` | both pointers reloaded for the second word |
+| `dst = a->m; src = b->m; dst->w0 = src->w0; dst->w1 = src->w1;` | destination pointer loaded first |
+| `src = b->m; dst = a->m; dst->w0 = src->w0; dst->w1 = src->w1;` | retail's bytes |
+| `a->m->attribs = b->m->attribs;` with both words in one structure | retail's bytes |
+
+The last two cannot be told apart by the code. The structure was taken: every other statement of the
+function is written through the full path and reloads both pointers, the second word starts exactly where
+a run of bit-fields overflows the first (`alpha_test : 3`, `alpha_ref : 8`, then `alpha_fail : 2` at bit 0
+of the next word). `NUMTLATTRIB` is now the 8-byte pair of attribute words of a material.
+
+## The final scheduler (read from c2.dll, traced)
+
+Instruction order is decided twice. Up to the end of lowering the instructions stand in statement order
+(dumped at `LoFinalStackOpt`: `sub [esi+34h], esi / sub [esi+38h], esi / mov edx, [esi+8] / push edx` for the
+example below). After that `Schedule` runs per basic block: `DagBuildGraph` builds a dependence graph
+(registers, flags, stack symbols and memory operands; memory against memory through `DagChkMemrefRefs` and
+`DagChkMemrefDefs`, which ask the alias test `ItfPartialInterf` and treat `volatile` operands as dependent
+on everything), `SchComputeStaticPriority` ranks the nodes by the length of the chain behind them, and
+`SchSchedGraph` emits the ready instruction with the highest rank, the earlier one on a tie. A load that
+feeds a `push` and a call has a long chain behind it and moves up over every instruction it does not depend
+on; a `test` moves up the same way (first rule of this page).
+
+So one instruction that stands later in retail than in ours, with nothing else changed, means a dependence
+that our source does not create: retail's compiler could not prove that a store in between leaves the loaded
+memory alone.
+
+```c
+VUFNTCHAR **glyphs = &font->glyphs;
+VUCHARIDX **unicode_map = &font->unicode_map;
+*glyphs = (VUFNTCHAR *)((u32)*glyphs - (u32)font);            /* sub [esi+34h], esi                    */
+*unicode_map = (VUCHARIDX *)((u32)*unicode_map - (u32)font);  /* sub [esi+38h], esi                    */
+NuFileWrite(file, font, font->size);                          /* mov edx, [esi+8]  <- stays behind     */
+```
+
+Written as `font->glyphs = ... - (u32)font;` the two stores are known members of `*font`, `font->size` is
+independent of them and its load is scheduled first (`mov edx, [esi+8] / sub / sub`). A store through a
+pointer local (the address of the member taken first, any spelling: `T **p = &s->m; *p = ...`, `u32 *fix =
+(u32 *)&s->m; fix[0] -= ...`) may change any memory, so the load waits. `*(u32 *)&font->glyphs -= ...`
+without a local does not do it. `NuQFntWriteUniversalFont` is exact with the pointer locals and `NuQFntWrite`
+has the same two lines.
+
+- Retail keeps a `test` or a load **behind** stores that ours moves it over: the stores went through a pointer
+  local, or the statements between were a loop that VC8 unrolled completely. `LevelEditor::ProcessEvenWhenPaused`
+  had ten written-out `if (scenes[N].editable) editable_scene_count++;`; as `for (i = 0; i < 10; i++)` the
+  `test byte ptr [esi+350h], al` stays behind the two stores before it and the function is exact. Several
+  consecutive statements that differ only in a rising index are a loop first.
+- **Address-taken locals: the declaring block decides.** A store to a local whose address is passed somewhere
+  is a dependence for loads through pointers only when the local is declared at function scope. Declared in the
+  block that takes its address (an `if` arm, a loop body), stores to it before that point do not hold back loads
+  through pointers, and the scheduler moves the loads over them. `NuAnimCurve2SetApplyToMatrix_3` is exact with
+  `NUANGVEC rotation;` at function scope: the `_ftol` result goes to `rotation.x` before `fld values[4]`, while the
+  in-arm declaration lets the `fld` go first (`PCCutCharacterAni3` has the same lines). `LedgeAttachPoint` is
+  the reverse: with `NUVEC local;` in the loop body `ledge->y_rotation` is loaded ahead of the `local.z` store, as
+  retail does. Look at where the local is declared before reordering statements around such a store.
+- Bytes of a 32-bit member written through cast pointer locals (`u8 *c = (u8 *)&node->start_color; c[0] = ...`)
+  keep every later member load behind each byte store. Retail loading the next byte of another member ahead of the
+  store means byte members: a union of the `u32` with `u8 [4]` written as `node->start_rgba[0] = ...`
+  (`UpdateRippleSet`).
+- The reverse (retail moves a load or test up, ours keeps it) names a dependence we add: an alias local, a
+  store through a pointer where the original named the member, a `volatile` we invented.
+- **Loads through a pointer local are not commoned with the named member** (measured on micro-tests, one
+  property varied at a time). `if (w == NULL || w->sys == NULL) return 0; s = w->sys;` loads the member once
+  (`mov esi, [eax+N] / test esi, esi`), with every spelling of the guard: nested `if`s, an inline accessor or
+  predicate, a union member of another type at the same offset, an empty statement or hook call in between.
+  Retail testing the member in memory and loading it again in the next block (`cmp dword ptr [eax+N], 0 / je /
+  push esi / mov esi, [eax+N]`) was reproduced only when one of the two reads goes through a pointer or
+  reference local: `S **slot = &w->sys; s = *slot;`, `S *&ref = w->sys;`, or a pointer to the enclosing
+  sub-struct (`G *g = &w->giz; s = g->sys;`). Two reads through the same pointer local are commoned again.
+  This is the read side of the store rule above. The pointer local is one more variable, so it also flips
+  every later base and index pair ([Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1)):
+  `GizPanel_Load` and `HatMachine_Load` get retail's memory test and late `push esi` this way but lose their
+  `[eax+edi+N]` operand order and move one return block, so their original spelling is still open (left
+  unchanged; `TorpedoHitTarget` shows the same guard). In `HatMachine_Load` the return blocks and the late
+  `push esi` follow from the guard shape: an early `if (world == NULL || world->hat_machine_sys == NULL) return 0;`
+  then `if (system->count == 0) { ...; return 1; } return 0;`; with a reference or pointer local for the read
+  everything matches except base and index, which stay swapped with the slot taken before the guard, in the
+  guard, or as a reference, and with one variable more or less before the loop (round 35). A chain written
+  out at each use is the other source of the same picture (I76); there no local holds the pointer.
+- What the scheduler does not explain (looked at, left open): `fmul st(0), st(0)` one instruction early in
+  `x * x + y * y` sums (`TakeOverCode`, `NearestFacingPushBlock`), a constant register loaded in another block
+  (`ParaphernaliaCommunicate`, `Episode_CountOpenAreas`), a callee-saved `pop` on the other side of a `jcc`
+  (`NuTexAnimEnvProc`), the merged bitfield `and` of `bgPostRequest` against two parameter loads (the
+  `volatile` marks of `BGPROCINFO` do not move it).

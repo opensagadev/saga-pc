@@ -4,6 +4,7 @@
 #include "nu2api/nufile/nufile.h"
 #include "nu2api/shader_parser.h"
 #include <string.h>
+#include <new>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -34,18 +35,9 @@ void ShaderCompilerParser::FlushText() {
         char *bytes = reinterpret_cast<char *>(arena->cursor);
         arena->cursor += count;
         memcpy(bytes, text.data, count);
-        ShaderParserTextNode *node = reinterpret_cast<ShaderParserTextNode *>(arena->cursor);
+        void *memory = arena->cursor;
         arena->cursor += sizeof(ShaderParserTextNode);
-        if (node != NULL) {
-            node->kind = SHADER_NODE_TEXT;
-            node->next = NULL;
-            node->bytes = bytes;
-            node->count = count;
-        } else {
-            // MATCH-EXCEPTION: redundant reset is the expanded form of the original placement new;
-            // the real placement new would emit unmapped inline COMDATs.
-            node = NULL;
-        }
+        ShaderParserTextNode *node = new (memory) ShaderParserTextNode(bytes, count);
         AppendNode(node);
         text.length = 0;
     }
@@ -64,18 +56,9 @@ void ShaderCompilerParser::DefineMacro(const char *name, const char *value) {
     } else {
         copy_value = NULL;
     }
-    ShaderParserMacroNode *node = reinterpret_cast<ShaderParserMacroNode *>(arena->cursor);
+    void *memory = arena->cursor;
     arena->cursor += sizeof(ShaderParserMacroNode);
-    if (node != NULL) {
-        node->kind = SHADER_NODE_MACRO;
-        node->next = NULL;
-        node->name = copy_name;
-        node->value = copy_value;
-    } else {
-        // MATCH-EXCEPTION: redundant reset is the expanded form of the original placement new;
-        // the real placement new would emit unmapped inline COMDATs.
-        node = NULL;
-    }
+    ShaderParserMacroNode *node = new (memory) ShaderParserMacroNode(copy_name, copy_value);
     AppendNode(node);
 }
 
@@ -83,35 +66,17 @@ void ShaderCompilerParser::UndefineMacro(const char *name) {
     FlushText();
     char *copy;
     copy = CopyToArena(name);
-    ShaderParserUndefNode *node = reinterpret_cast<ShaderParserUndefNode *>(arena->cursor);
+    void *memory = arena->cursor;
     arena->cursor += sizeof(ShaderParserUndefNode);
-    if (node != NULL) {
-        node->kind = SHADER_NODE_UNDEF;
-        node->next = NULL;
-        node->name = copy;
-    } else {
-        // MATCH-EXCEPTION: redundant reset is the expanded form of the original placement new;
-        // the real placement new would emit unmapped inline COMDATs.
-        node = NULL;
-    }
+    ShaderParserUndefNode *node = new (memory) ShaderParserUndefNode(copy);
     AppendNode(node);
 }
 
 void ShaderCompilerParser::BeginIf(ShaderConditionNode *condition) {
     FlushText();
-    ShaderParserBranchNode *node = reinterpret_cast<ShaderParserBranchNode *>(arena->cursor);
+    void *memory = arena->cursor;
     arena->cursor += sizeof(ShaderParserBranchNode);
-    if (node != NULL) {
-        node->kind = SHADER_NODE_BRANCH;
-        node->next = NULL;
-        node->if_true = NULL;
-        node->if_false = NULL;
-        node->condition = condition;
-    } else {
-        // MATCH-EXCEPTION: redundant reset is the expanded form of the original placement new;
-        // the real placement new would emit unmapped inline COMDATs.
-        node = NULL;
-    }
+    ShaderParserBranchNode *node = new (memory) ShaderParserBranchNode(condition);
     AppendNode(node);
     branches[branch_count++] = node;
     scopes[scope_count++] = node;
@@ -126,19 +91,9 @@ void ShaderCompilerParser::BeginElse() {
 void ShaderCompilerParser::BeginElseIf(ShaderConditionNode *condition) {
     FlushText();
     tail = &branches[branch_count - 1]->if_false;
-    ShaderParserBranchNode *node = reinterpret_cast<ShaderParserBranchNode *>(arena->cursor);
+    void *memory = arena->cursor;
     arena->cursor += sizeof(ShaderParserBranchNode);
-    if (node != NULL) {
-        node->kind = SHADER_NODE_BRANCH;
-        node->next = NULL;
-        node->if_true = NULL;
-        node->if_false = NULL;
-        node->condition = condition;
-    } else {
-        // MATCH-EXCEPTION: redundant reset is the expanded form of the original placement new;
-        // the real placement new would emit unmapped inline COMDATs.
-        node = NULL;
-    }
+    ShaderParserBranchNode *node = new (memory) ShaderParserBranchNode(condition);
     AppendNode(node);
     branches[branch_count++] = node;
     tail = &node->if_true;
@@ -227,17 +182,9 @@ void ShaderCompilerParser::AppendNodeHook(ShaderParserNode *node) {
 
 void ShaderCompilerParser::SetShowDefinitions(u8 enabled) {
     FlushText();
-    ShaderParserToggle *node = reinterpret_cast<ShaderParserToggle *>(arena->cursor);
+    void *memory = arena->cursor;
     arena->cursor += sizeof(ShaderParserToggle);
-    if (node != NULL) {
-        node->kind = SHADER_NODE_TOGGLE;
-        node->next = NULL;
-        node->enabled = enabled;
-    } else {
-        // MATCH-EXCEPTION: redundant reset is the expanded form of the original placement new;
-        // the real placement new would emit unmapped inline COMDATs.
-        node = NULL;
-    }
+    ShaderParserToggle *node = new (memory) ShaderParserToggle(enabled);
     AppendNode(node);
 }
 
@@ -245,19 +192,9 @@ void ShaderCompilerParser::UseDeclaration(u32 flags, i32 depth, const char *name
     FlushText();
     char *copy;
     copy = CopyToArena(name);
-    ShaderParserReference *node = reinterpret_cast<ShaderParserReference *>(arena->cursor);
+    void *memory = arena->cursor;
     arena->cursor += sizeof(ShaderParserReference);
-    if (node != NULL) {
-        node->kind = SHADER_NODE_REFERENCE;
-        node->next = NULL;
-        node->flags = flags;
-        node->alias_depth = depth;
-        node->name = copy;
-    } else {
-        // MATCH-EXCEPTION: redundant reset is the expanded form of the original placement new;
-        // the real placement new would emit unmapped inline COMDATs.
-        node = NULL;
-    }
+    ShaderParserReference *node = new (memory) ShaderParserReference(flags, depth, copy);
     AppendNode(node);
 }
 
@@ -272,40 +209,17 @@ void ShaderCompilerParser::AddDeclaration(u32 flags, i32 type, i32 count, const 
     } else {
         custom_copy = NULL;
     }
-    ShaderParserDeclaration *node = reinterpret_cast<ShaderParserDeclaration *>(arena->cursor);
+    void *memory = arena->cursor;
     arena->cursor += sizeof(ShaderParserDeclaration);
-    if (node != NULL) {
-        node->kind = SHADER_NODE_DECLARATION;
-        node->next = NULL;
-        node->flags = flags;
-        node->type = type;
-        node->array_count = count;
-        node->name = copy;
-        node->semantic = semantic;
-        node->custom_semantic = custom_copy;
-        node->vertex_register = vertex;
-        node->pixel_register = pixel;
-    } else {
-        // MATCH-EXCEPTION: redundant reset is the expanded form of the original placement new;
-        // the real placement new would emit unmapped inline COMDATs.
-        node = NULL;
-    }
+    ShaderParserDeclaration *node = new (memory) ShaderParserDeclaration(flags, type, count, copy, semantic, custom_copy, vertex, pixel);
     AppendNode(node);
 }
 
 void ShaderCompilerParser::EmitDeclarations(u32 flags) {
     FlushText();
-    ShaderParserEmit *node = reinterpret_cast<ShaderParserEmit *>(arena->cursor);
+    void *memory = arena->cursor;
     arena->cursor += sizeof(ShaderParserEmit);
-    if (node != NULL) {
-        node->kind = SHADER_NODE_EMIT;
-        node->next = NULL;
-        node->flags = flags;
-    } else {
-        // MATCH-EXCEPTION: redundant reset is the expanded form of the original placement new;
-        // the real placement new would emit unmapped inline COMDATs.
-        node = NULL;
-    }
+    ShaderParserEmit *node = new (memory) ShaderParserEmit(flags);
     AppendNode(node);
 }
 
@@ -662,16 +576,17 @@ bool ShaderCompilerParser::ReadLine(const ShaderCompilerBufferAllocator *text, i
     if (*position >= text->length) {
         return false;
     }
-    const char *start = text->data + *position;
+    const char *c = text->data + *position;
     const char *end = text->data + text->length;
     i32 count = 0;
-    for (const char *c = start; c < end; ++c) {
+    while (c < end) {
         ++count;
         if (*c == '\n') {
             break;
         }
+        ++c;
     }
-    line->AppendBytes(start, count);
+    line->AppendBytes(text->data + *position, count);
     *position += count;
     return true;
 }
@@ -820,27 +735,10 @@ void ShaderCompilerParser::LoadSourceLines(ShaderCompilerBufferAllocator *input,
     char line_memory[512];
     VirtualStackAllocator memory(line_memory, sizeof(line_memory));
     ShaderCompilerBufferAllocator line(memory, sizeof(line_memory));
-    while (offset < input->length) {
-        const char *first = input->data + offset;
-        const char *end = input->data + input->length;
-        const char *p = first;
-        i32 count = 0;
-        while (p < end) {
-            ++count;
-            if (*p == '\n') {
-                break;
-            }
-            ++p;
-        }
-        line.AppendBytes(first, count);
-        offset += count;
+    while (ReadLine(input, &offset, &line)) {
         i32 cursor = 0;
-        i32 position = 0;
-        while (position < line.length && (line.data[position] == ' ' || line.data[position] == '\t')) {
-            ++position;
-        }
-        if (position < line.length && line.data[position] == '#') {
-            cursor = position + 1;
+        if (ShaderLineIsDirective(&line, &cursor)) {
+            ++cursor;
             ProcessDirective(&line, &cursor);
         } else if (emit_text != 0) {
             text.AppendBytes(line.data, line.length);

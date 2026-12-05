@@ -375,6 +375,9 @@ and reads it again at every use: `mov edx, [AreaDataLoaded] / test edx, edx` aga
 [AreaDataLoaded], ebx`; `return g != 0;` gives `mov eax, [g] / neg / sbb / neg`. Only for flags set by a
 background job (`LoadAreaCharacters`, `bgproc_frozen`); a global retail compares in memory elsewhere is
 not volatile. Fields of a structure shared with a worker thread were volatile as well (`bgProcWorker`).
+A volatile byte returned as an `int` is `mov al, [g] / movzx eax, al` against `movzx eax, byte [g]`; a
+`bool` or `u8` type alone, a local copy or an inline accessor all give the folded load
+(`PCFrameLoadingYieldEnabledPC`, set by the main thread and polled by the loader thread).
 For volatile stores before a call see [Instruction order (I4)](instruction-order.md).
 
 **I67: a helper inlined in retail but called in ours lives in another unit here.** A retail function
@@ -499,6 +502,10 @@ vector).
   AUTO) aspect = b; global = aspect;`, `PC_DEVICE_BACKEND::ApplyAspectMode`).
 - A `?:` that selects a variable or 0 (`cond ? rotation : 0`) was `if (!cond) rotation = 0;`
   (`DrawSubItems`).
+- A byte compared and widened at once (`cmp cl, 5 / movzx ecx, cl / mov edx, 8 / jbe / mov edx, 9 /
+  sub edx, ecx`) where ours widens after the branch: the arithmetic on the byte is written in each arm,
+  the fall-through constant's arm first (`if (d <= 5) { n += 8 - d; } else { n += 9 - d; }`, not `base =
+  8; if (d > 5) base = 9; n += base - d;`, `ReleaseHearts`).
 
 **I81: flags, bitfields and member types at one site.**
 
@@ -509,6 +516,33 @@ vector).
   read in both conditions (`GizObstacles_Update`).
 - `x->bit = !x->bit` on a signed 1-bit bitfield extracts and re-inserts the value (`not / and / shr /
   add / xor / and / xor`); the unsigned form is `not / xor / and / xor` (`eduimenu_s.pinned` is signed).
+- A one-bit store of a computed 0/1 value tells the base type of the bitfield. For `p->bit1 = (w & 0x40)
+  != 0` an `unsigned` field folds the two shifts (`shr reg, 5 / xor / and reg, 2 / xor`), an `int` field
+  keeps them apart (`shr reg, 6 / add reg, reg / xor / and reg, 2 / xor`, `shl reg, k` above bit 1), and a
+  `u8` field does the insert in byte registers (`shr ecx, 6 / add cl, cl / xor cl, [m] / and cl, 2`). No
+  spelling of the right-hand side changes which of the three comes out; a `bool` local or an inline `bool`
+  helper adds a `movzx`, an `if`/`else` of 1 and 0 adds `and reg, 1` (`eduicbInteractColourPick`: the
+  colour picker's `dragging_colour` and `dragging_saturation` are `int` fields, like `eduimenu_s.pinned`).
+- A signed field that is compared and then changed in place has no shift down: `if (p->count > 0) {
+  p->count--; }` on `i32 count : 5` at bit 13 is `and reg, 0xffffe000 / shl reg, 14 / test / jle`, then
+  `and / shl reg, 14 / sar reg, 14 / sub reg, 1 / xor / and reg, 0x3e000 / xor`. Read into an `i32` local
+  first it is `shl reg, 14 / sar reg, 27 / test`, then `shl reg, 13 / sub reg, 1`. An array indexed by a
+  signed one-bit field, `buffers[p->bit & 1]`, is `add reg, reg` (or `shl`) up to bit 31, `sar reg, 31 /
+  and reg, 1`; a mask test with `?:` is `and reg, mask / shr` (`instNuGCutSceneUpdate`).
+- `movzx reg32, reg8` in front of `shr reg, N / and reg, 1` (or `and reg, K` for a returned power of two),
+  where the byte was already in a register from earlier tests of the same flag byte, is a **branch**
+  turned into a value: `if (p->bit) { return 1; } return 0;`, the same with `if`/`else`, or an `if`/`else`
+  assigning 1 and 0. The value forms `return p->bit;`, `(p->flags >> N) & 1`, `(p->flags & M) != 0` and
+  `p->bit ? 1 : 0` are narrowed before the byte is shared and lose the `movzx`. With the flag byte loaded
+  from memory at that spot both forms give `movzx reg, byte [m]`, so the mark needs the earlier tests
+  (`Techno_GetOutput`, `CheckOutputConditionFlowBox`). In the second the low byte of a `u16` flag word
+  is widened: the tested bit was a member of the `u16` bitfield, not of a separate byte view.
+- Bitfield tests of one word in one condition merge: `test cl, cl / jns / test cl, 3 / jne` is `p->enabled
+  && !p->interacting && !p->being_pulled` (bit 7, then bits 0 and 1 of a `u16` bitfield); the mask form
+  `(flags & (A | B | C)) == C` gives `and cl, 0x83 / cmp cl, 0x80` (`Levers_Draw`). A one-bit copy
+  `d->bit = s->bit` is `mov r, [s]; xor r, [d]; and r, mask; xor [d], r` (`GameCreatureInteraction2D`,
+  `antinode_clockwise`); an `int` stored into bit 0, `p->rotating = group->platform_flags`, is the same
+  with no shift (`TerrainInitEx`).
 - `fld`/`fstp` against our `mov` for a float member is member-wise float assignment against a struct or
   integer copy, and the reverse.
 - `mov r, [m]; mov [esp+N], r; fild [esp+N]` against our `fild [m]`: the integer was read into a local

@@ -1288,7 +1288,7 @@ void NetworkObjectManager::ReceiveConstructorMessage(NETMESSAGE &message, const 
     message.Read16(class_id);
     message.Read16(size);
     if (size > 0) {
-        message.Read(constructor_data, size);
+        message.Read(constructor_data, 1, size);
     }
     EdClass *object_class = theRegistry.GetClass(class_id);
     NetworkObject *network_object = &objects[guid];

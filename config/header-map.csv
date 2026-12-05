@@ -6816,7 +6816,6 @@ variable:ASTEROIDCHASED_LDATA,variable,ASTEROIDCHASED_LDATA,15095,15095,1,global
 variable:DEATHSTARRESCUEA_LDATA,variable,DEATHSTARRESCUEA_LDATA,15096,15096,1,globals.h,android-weak,catch-all (needs a module owner); DEATHSTARRESCUEA_LDATA
 variable:ForcePushSeekRate,variable,ForcePushSeekRate,15097,15097,1,legoapi/characters/motion/move.h,unused,no unit uses it; PC declaration; owner by saga.h neighbour
 variable:ForcePushApproachInnerSquare,variable,ForcePushApproachInnerSquare,15098,15098,1,legoapi/characters/motion/move.h,data-order,retail 0x75be30 between 0x75bdc0 and 0x75bf80
-variable:ForcePushApproachOuterSquare,variable,ForcePushApproachOuterSquare,15099,15099,1,legoapi/characters/motion/move.h,data-order,retail 0x75be2c between 0x75bdc0 and 0x75bf80
 variable:id_GONKDROID,variable,id_GONKDROID,15100,15100,1,legoapi/characters/core/character.h,android,id_GONKDROID
 variable:ONEPLAYERPOWERUPS,variable,ONEPLAYERPOWERUPS,15101,15101,1,legoapi/core/config/cheat.h,android,ONEPLAYERPOWERUPS
 variable:APIOBJECTFromObjIDFn,variable,APIOBJECTFromObjIDFn,15102,15102,1,gameapi/ai/aisys/aisys.h,android,APIOBJECTFromObjIDFn

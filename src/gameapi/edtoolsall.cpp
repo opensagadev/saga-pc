@@ -162,9 +162,9 @@ typedef struct edui_colour_pick_flags_s { // size 0x74
         u32 flags;
 
         struct {                         // size 0x4
-            u32 dragging_colour : 1;     // 0x6c:0
-            u32 dragging_saturation : 1; // 0x6c:1
-            u32 confirm : 1;             // 0x6c:2
+            i32 dragging_colour : 1;     // 0x6c:0
+            i32 dragging_saturation : 1; // 0x6c:1
+            i32 confirm : 1;             // 0x6c:2
             u32 unknown_flags : 29;      // 0x6c:3
         };
     }; // 0x6c
@@ -2081,8 +2081,8 @@ extern "C" void eduiItemGraphAddOnionSkin(eduiitem_s *item, nugraph_s *graph) {
 extern "C" void eduiItemGraphSetCursor(eduiitem_s *item, f32 x, f32 y) {
     edui_graph_s *picker = (edui_graph_s *)item;
     if (item->type == EDUIITEM_GRAPH) {
-        picker->cursor_x = 1.0f < ((0.0f > x ? 0.0f : x)) ? 1.0f : ((0.0f > x ? 0.0f : x));
-        picker->cursor_y = 1.0f < ((0.0f > y ? 0.0f : y)) ? 1.0f : ((0.0f > y ? 0.0f : y));
+        picker->cursor_x = MIN(1.0f, MAX(0.0f, x));
+        picker->cursor_y = MIN(1.0f, MAX(0.0f, y));
     }
 }
 
@@ -2137,12 +2137,10 @@ extern "C" i32 eduicbProcessGraph(eduimenu_s *menu, eduiitem_s *item, f32 delta_
     } else {
         stick_y = (stick_y + 32) * 255 / 223;
     }
-    picker->cursor_x = stick_x * (1.0 / 8192.0) + picker->cursor_x;
-    picker->cursor_y = -stick_y * (1.0 / 8192.0) + picker->cursor_y;
-    picker->cursor_x =
-        1.0f < ((0.0f > picker->cursor_x ? 0.0f : picker->cursor_x)) ? 1.0f : ((0.0f > picker->cursor_x ? 0.0f : picker->cursor_x));
-    picker->cursor_y =
-        1.0f < ((0.0f > picker->cursor_y ? 0.0f : picker->cursor_y)) ? 1.0f : ((0.0f > picker->cursor_y ? 0.0f : picker->cursor_y));
+    picker->cursor_x = (stick_x / 8192.0) + picker->cursor_x;
+    picker->cursor_y = (-stick_y / 8192.0) + picker->cursor_y;
+    picker->cursor_x = MIN(1.0f, MAX(0.0f, picker->cursor_x));
+    picker->cursor_y = MIN(1.0f, MAX(0.0f, picker->cursor_y));
     if (pad->analog_l2 && pad->analog_r2) {
         picker->graph->x_scale = 1.0f;
         show_x_scale_help = 60;
@@ -2150,7 +2148,7 @@ extern "C" i32 eduicbProcessGraph(eduimenu_s *menu, eduiitem_s *item, f32 delta_
     }
     if (pad->analog_l2 > 55) {
         picker->graph->x_scale -= pad->analog_l2 * 0.02f / 255.0;
-        picker->graph->x_scale = picker->graph->x_scale < (f64)0.01f ? 0.01f : picker->graph->x_scale;
+        picker->graph->x_scale = MAX(0.01f, picker->graph->x_scale);
         show_x_scale_help = 60;
         return 1;
     }
@@ -2166,7 +2164,7 @@ extern "C" i32 eduicbProcessGraph(eduimenu_s *menu, eduiitem_s *item, f32 delta_
     }
     if (pad->analog_l1) {
         picker->graph->y_scale -= pad->analog_l1 * 0.02f / 255.0;
-        picker->graph->y_scale = picker->graph->y_scale < (f64)0.01f ? 0.01f : picker->graph->y_scale;
+        picker->graph->y_scale = MAX(0.01f, picker->graph->y_scale);
         show_y_scale_help = 60;
         return 1;
     }
@@ -2195,7 +2193,7 @@ extern "C" i32 eduicbProcessGraph(eduimenu_s *menu, eduiitem_s *item, f32 delta_
         index = picker->selected_point;
         graph = picker->graph;
         if (index == 0) {
-            graph->x[index] = 0.0f;
+            graph->x[0] = 0.0f;
         } else if (index == graph->point_count - 1) {
             graph->x[index] = 1.0f;
         } else if (graph->x[index] <= graph->x[index - 1]) {
@@ -2489,7 +2487,7 @@ extern "C" i32 eduicbProcessSlider(eduimenu_s *menu, eduiitem_s *item, f32 delta
             } else {
                 slider->value -= step * 0.5;
             }
-            slider->value = step * (i32)(slider->value / step);
+            slider->value = step * (f32)(i32)(slider->value / step);
             slider->normalized_value = (slider->value - slider->minimum) / slider->range;
             slider->change_timer = 60;
             if (slider->changed) {
@@ -2506,7 +2504,7 @@ extern "C" i32 eduicbProcessSlider(eduimenu_s *menu, eduiitem_s *item, f32 delta
             EduiSliderRepeatTimer = timer;
         }
         if (!EduiSliderRepeatTimer || (pad->digital_buttons_pressed & PAD_BUTTON_R1)) {
-            f32 maximum = slider->minimum + slider->range;
+            f64 maximum = slider->minimum + slider->range;
             f64 step = (f64)slider->granularity * EduiSliderAcceleration;
             slider->value = MIN(maximum, slider->value + step);
             if (slider->value > 0.0f) {
@@ -2514,7 +2512,7 @@ extern "C" i32 eduicbProcessSlider(eduimenu_s *menu, eduiitem_s *item, f32 delta
             } else {
                 slider->value -= step * 0.5;
             }
-            slider->value = step * (i32)(slider->value / step);
+            slider->value = step * (f32)(i32)(slider->value / step);
             slider->normalized_value = (slider->value - slider->minimum) / slider->range;
             slider->change_timer = 60;
             if (slider->changed) {
@@ -2560,9 +2558,9 @@ extern "C" i32 eduicbProcessSlider(eduimenu_s *menu, eduiitem_s *item, f32 delta
             if (slider->changed) {
                 slider->changed(menu, item, pad->digital_buttons);
             }
-        } else {
-            EduiSliderDynamicScale = 1.6276043e-7f;
+            return 0;
         }
+        EduiSliderDynamicScale = 1.6276043e-7f;
     }
     return 0;
 }
@@ -7754,9 +7752,9 @@ extern "C" {
 
 extern "C" void AddColourPick(eduimenu_s *parent, eduiitem_s *item, f32 *red, f32 *green, f32 *blue, u32 *rgba) {
     eduimenu_s *picker_menu = colourmenu;
-    f32 *target_red = red;
-    f32 *target_green = green;
-    f32 *target_blue = blue;
+    f32 *target_red;
+    f32 *target_green;
+    f32 *target_blue;
     edui_colour_pick_s *picker;
     i32 bottom;
     f32 red_value;
@@ -7779,19 +7777,28 @@ extern "C" void AddColourPick(eduimenu_s *parent, eduiitem_s *item, f32 *red, f3
         picker_menu->x = parent->x + 10;
         picker_menu->y = parent->y + 10;
     }
-    bottom = PS2_REZ_H - picker_menu->height - 20;
-    picker_menu->y = picker_menu->y <= bottom ? picker_menu->y : bottom;
+    bottom = PS2_REZ_H - picker_menu->height;
+    picker_menu->y = MIN(bottom - 20, picker_menu->y);
     EduiColourTargetPacked = rgba;
     EduiColourTargetAlpha = &EduiColourTempAlpha;
     if (rgba != NULL) {
         u8 *channels = (u8 *)rgba;
-        EduiColourTempRed = (f32)(channels[0] / 255.0);
-        EduiColourTempGreen = (f32)(channels[1] / 255.0);
-        EduiColourTempBlue = (f32)(channels[2] / 255.0);
-        EduiColourTempAlpha = (f32)(channels[3] / 255.0);
+        f32 channel;
+        channel = channels[0];
+        EduiColourTempRed = (f32)(channel / 255.0);
+        channel = channels[1];
+        EduiColourTempGreen = (f32)(channel / 255.0);
+        channel = channels[2];
+        EduiColourTempBlue = (f32)(channel / 255.0);
+        channel = channels[3];
+        EduiColourTempAlpha = (f32)(channel / 255.0);
         target_red = &EduiColourTempRed;
         target_green = &EduiColourTempGreen;
         target_blue = &EduiColourTempBlue;
+    } else {
+        target_red = red;
+        target_green = green;
+        target_blue = blue;
     }
     picker = cp_item;
     blue_value = *target_blue;

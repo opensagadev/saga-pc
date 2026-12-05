@@ -449,8 +449,8 @@ static void AiRndrSetCullDistance(f32 distance) {
 }
 
 void AiRndrLine3d(NURND_VERTEX3D *vertices, NUMTL *unused1, NUMTX *matrix) {
-    NUVEC first = vertices[0].position;
-    NUVEC second = vertices[1].position;
+    __declspec(align(16)) NUVEC first = vertices[0].position;
+    __declspec(align(16)) NUVEC second = vertices[1].position;
     NUMTX matrix_copy;
     NUMTX *transform;
     if (matrix != NULL) {
@@ -2466,8 +2466,7 @@ i32 Action_ResetToOrigin(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packe
     origin = GetOriginPositionFn != NULL ? GetOriginPositionFn(sys, packet) : NULL;
     if (origin != NULL) {
         packet->owner->position = *origin;
-    } else if (packet->owner != NULL && (packet->owner->flags_1f8 & APIOBJECT_CREATURE) != 0 &&
-               packet->creature_index != AIPACKET_NO_CREATURE) {
+    } else if (packet->owner != NULL && packet->owner->creature && packet->creature_index != AIPACKET_NO_CREATURE) {
         packet->owner->position = sys->creatures[packet->creature_index].position;
     }
     return 1;
@@ -4246,11 +4245,12 @@ void AIPathNodeUpdatePos(void *context, AIPATH *path, AIPATHNODE *node) {
         if (connection->node_indices[0] == node_index) {
             other = &path->nodes[connection->node_indices[1]];
             connection->horizontal_distance = NuVecXZDist(&other->position, &node->position, &direction);
+            connection->rotation = (i16)(NuAtan2(direction.x, direction.z) * AIPathAngularScale);
         } else {
             other = &path->nodes[connection->node_indices[0]];
             connection->horizontal_distance = NuVecXZDist(&node->position, &other->position, &direction);
+            connection->rotation = (i16)(NuAtan2(direction.x, direction.z) * AIPathAngularScale);
         }
-        connection->rotation = (i16)(NuAtan2(direction.x, direction.z) * AIPathAngularScale);
 
         if (connection->max_horizontal_distance != 0.0f) {
             if (connection->horizontal_distance > node->radius + connection->max_horizontal_distance + other->radius) {
@@ -15344,7 +15344,7 @@ i32 Action_GoToOrigin(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, 
     f32 range;
 
     if (packet == NULL || packet->owner == NULL || packet->path_info.path == NULL || packet->path_info.connection == NULL ||
-        (packet->owner->flags_1f8 & APIOBJECT_CREATURE) == 0 || packet->creature_index == AIPACKET_NO_CREATURE) {
+        !packet->owner->creature || packet->creature_index == AIPACKET_NO_CREATURE) {
         return 1;
     }
     creature = &sys->creatures[packet->creature_index];
@@ -16170,44 +16170,43 @@ i32 aieditor_Save(void) {
     end.u8_ptr = aieditor->save_scratch + sizeof(aieditor->save_scratch);
     memset(cursor.char_ptr, 0, sizeof(aieditor->save_scratch));
     paths = pathEditorCreateData(&cursor, &end, &aieditorsettings.path_scratch_cursor, &aieditorsettings.path_scratch_end);
-    if (paths == NULL) {
-        return result;
-    }
-    if (aieditor->level_file == NULL) {
-        return result;
-    }
-    sprintf(filename, "%sLevels\\%s\\%s\\%s.ai2", AiLevelPathName, aieditor->level_directory, aieditor->level_subdirectory,
-            aieditor->level_file);
-    if (NuFileExists(filename)) {
-        if (NuFileGetInfo(filename, &info)) {
-            basename = filename;
-            separator = NuStrIStr(basename, "\\");
-            while (separator != NULL) {
-                basename = separator + 1;
-                separator = NuStrIStr(basename, "\\");
+    if (paths != NULL) {
+        if (aieditor->level_file != NULL) {
+            sprintf(filename, "%sLevels\\%s\\%s\\%s.ai2", AiLevelPathName, aieditor->level_directory, aieditor->level_subdirectory,
+                    aieditor->level_file);
+            if (NuFileExists(filename)) {
+                if (NuFileGetInfo(filename, &info)) {
+                    basename = filename;
+                    separator = NuStrIStr(basename, "\\");
+                    while (separator != NULL) {
+                        basename = separator + 1;
+                        separator = NuStrIStr(basename, "\\");
+                    }
+                    sprintf(backup, "ai_backups\\%s.%d_%d_%d_%d_%d_%d", basename, info.year, info.month, info.day, info.hour, info.minute,
+                            info.second);
+                    NuFileCopy(backup, filename);
+                }
+                sprintf(backup, "%s.bak", filename);
+                NuFileCopy(backup, filename);
             }
-            sprintf(backup, "ai_backups\\%s.%d_%d_%d_%d_%d_%d", basename, info.year, info.month, info.day, info.hour, info.minute,
-                    info.second);
-            NuFileCopy(backup, filename);
+            EdFileSetMedia(1);
+            if (EdFileOpen(filename, 1) != 0) {
+                EdFileWriteInt(aidata_version);
+                pathEditorSaveData(paths);
+                areaEditorSaveData();
+                locatorEditorSaveData(paths);
+                creatureEditorSaveData(paths);
+                antinodeEditorSaveData();
+                if (GameAISaveFn != NULL) {
+                    GameAISaveFn(paths);
+                }
+                EdFileClose();
+            } else {
+                result = 0;
+            }
         }
-        sprintf(backup, "%s.bak", filename);
-        NuFileCopy(backup, filename);
     }
-    EdFileSetMedia(1);
-    if (EdFileOpen(filename, 1) != 0) {
-        EdFileWriteInt(aidata_version);
-        pathEditorSaveData(paths);
-        areaEditorSaveData();
-        locatorEditorSaveData(paths);
-        creatureEditorSaveData(paths);
-        antinodeEditorSaveData();
-        if (GameAISaveFn != NULL) {
-            GameAISaveFn(paths);
-        }
-        EdFileClose();
-        return result;
-    }
-    return 0;
+    return result;
 }
 
 void aieditor_Leave(void) {

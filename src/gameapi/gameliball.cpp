@@ -2402,13 +2402,13 @@ extern "C" {
         material->attribs.filter_mode = (u32)filter_mode & 3;
         material->attribs.alpha_mode = (u32)alpha_mode & 15;
         if (enable_uv_mode != 0) {
-            material->disable_depth_write = 1;
+            material->attribs.disable_depth_write = 1;
         }
         material->attribs.u_address = NUMTL_ADDRESS_CLAMP;
         material->attribs.v_address = NUMTL_ADDRESS_CLAMP;
         material->texture_id = original->texture_id;
         material->sort_priority = original->sort_priority;
-        material->alpha_fail = 1;
+        material->attribs.alpha_fail = 1;
         NuMtlUpdate(material);
         return material;
     }
@@ -20007,7 +20007,7 @@ extern "C" {
         DebMat[7]->attribs.v_address = NUMTL_ADDRESS_CLAMP;
         DebMat[7]->opacity = 0.999f;
         DebMat[7]->attribs.alpha_mode = NUMTL_ALPHA_BLEND;
-        DebMat[7]->alpha_fail = 1;
+        DebMat[7]->attribs.alpha_fail = 1;
         DebMat[7]->texture_id = 1;
         DebMat[7]->sort_priority = 128;
         DebMat[7]->shader.vertex_format |= 0x100000;
@@ -21248,7 +21248,13 @@ extern "C" {
             return;
         }
         reserved = NuTexReserve(NuTexGetReqSize(debris_rt, 0));
-        NuRndrBeginSceneEx(1, 2, 1);
+        /* Both arms are the same call on PC. The argument pops of the calls above stay apart from
+           this call's, which only a branch at this place gives (docs/compiler/calls-and-hooks.md). */
+        if (flicker != 0) {
+            NuRndrBeginSceneEx(1, 2, 1);
+        } else {
+            NuRndrBeginSceneEx(1, 2, 1);
+        }
         if (freedebchkptrg > 0) {
             DebrisDraw(0, 2);
         }
@@ -21495,8 +21501,6 @@ extern "C" {
     i32 edanim_cam_ay = 0;
 
     void edanimDoInput(FRAME_PAD *pad) {
-        nuhspecial_s special;
-        NUVEC position;
         NUVEC *origin;
         i32 index;
         i32 effect;
@@ -21510,6 +21514,14 @@ extern "C" {
                 } else if (edanim_nearest != -1 && edanim_nearest_param_id != -1) {
                     edanim_particle_mode = 1;
                     edanim_nearest_particle = -1;
+                }
+            }
+            if (edanim_particle_mode == 0 && (pad->digital_buttons_pressed & PAD_BUTTON_TRIANGLE)) {
+                if (edanim_sound_mode) {
+                    edanim_sound_mode = 0;
+                } else if (edanim_nearest != -1 && edanim_nearest_param_id != -1) {
+                    edanim_sound_mode = 1;
+                    edanim_nearest_sound = -1;
                 }
             }
             if (edanim_particle_mode) {
@@ -21528,6 +21540,8 @@ extern "C" {
                     edanimDetermineNearestParticle(-1.0f);
                 }
                 if (edanim_nearest_particle != -1) {
+                    nuhspecial_s special;
+                    NUVEC position;
                     NuGScnGetSpecial(&special, edbits_base_scene, edanim_nearest);
                     origin = NuSpecialGetPos(&special);
                     NuVecAdd(&position, origin, (NUVEC *)AnimParams[edanim_nearest_param_id].effect_positions[edanim_nearest_particle]);
@@ -21536,61 +21550,54 @@ extern "C" {
                     edanim_emitroty = AnimParams[edanim_nearest_param_id].effect_angle_ranges[edanim_nearest_particle];
                     edanim_particle_type = AnimParams[edanim_nearest_param_id].effect_ids[edanim_nearest_particle];
                 }
-            } else {
-                if (pad->digital_buttons_pressed & PAD_BUTTON_TRIANGLE) {
-                    if (edanim_sound_mode) {
-                        edanim_sound_mode = 0;
-                    } else if (edanim_nearest != -1 && edanim_nearest_param_id != -1) {
-                        edanim_sound_mode = 1;
-                        edanim_nearest_sound = -1;
-                    }
-                }
-                if (edanim_sound_mode) {
-                    if (edanim_nearest_sound != -1) {
-                        if (pad->digital_buttons_pressed & PAD_BUTTON_R1) {
-                            if (++edanim_nearest_sound == AnimParams[edanim_nearest_param_id].sound_count) {
-                                edanim_nearest_sound = 0;
-                            }
+            } else if (edanim_sound_mode) {
+                if (edanim_nearest_sound != -1) {
+                    if (pad->digital_buttons_pressed & PAD_BUTTON_R1) {
+                        if (++edanim_nearest_sound == AnimParams[edanim_nearest_param_id].sound_count) {
+                            edanim_nearest_sound = 0;
                         }
-                        if (pad->digital_buttons_pressed & PAD_BUTTON_R2) {
-                            if (--edanim_nearest_sound == -1) {
-                                edanim_nearest_sound = AnimParams[edanim_nearest_param_id].sound_count - 1;
-                            }
-                        }
-                    } else {
-                        edanimDetermineNearestSound(-1.0f);
                     }
-                    if (edanim_nearest_sound != -1) {
-                        NuGScnGetSpecial(&special, edbits_base_scene, edanim_nearest);
-                        origin = NuSpecialGetPos(&special);
-                        NuVecAdd(&position, origin, &AnimParams[edanim_nearest_param_id].sound_positions[edanim_nearest_sound]);
-                        edcamSetPos(&position);
-                        edanim_sound_type = AnimParams[edanim_nearest_param_id].sound_ids[edanim_nearest_sound];
+                    if (pad->digital_buttons_pressed & PAD_BUTTON_R2) {
+                        if (--edanim_nearest_sound == -1) {
+                            edanim_nearest_sound = AnimParams[edanim_nearest_param_id].sound_count - 1;
+                        }
                     }
                 } else {
-                    if (edanim_nearest != -1) {
-                        if (pad->digital_buttons_pressed & PAD_BUTTON_R1) {
-                            if (++edanim_nearest == NuGScnNumSpecials(edbits_base_scene)) {
-                                edanim_nearest = 0;
-                            }
+                    edanimDetermineNearestSound(-1.0f);
+                }
+                if (edanim_nearest_sound != -1) {
+                    nuhspecial_s special;
+                    NUVEC position;
+                    NuGScnGetSpecial(&special, edbits_base_scene, edanim_nearest);
+                    origin = NuSpecialGetPos(&special);
+                    NuVecAdd(&position, origin, &AnimParams[edanim_nearest_param_id].sound_positions[edanim_nearest_sound]);
+                    edcamSetPos(&position);
+                    edanim_sound_type = AnimParams[edanim_nearest_param_id].sound_ids[edanim_nearest_sound];
+                }
+            } else {
+                if (edanim_nearest != -1) {
+                    if (pad->digital_buttons_pressed & PAD_BUTTON_R1) {
+                        if (++edanim_nearest == NuGScnNumSpecials(edbits_base_scene)) {
+                            edanim_nearest = 0;
                         }
-                        if (pad->digital_buttons_pressed & PAD_BUTTON_R2) {
-                            if (--edanim_nearest == -1) {
-                                edanim_nearest = NuGScnNumSpecials(edbits_base_scene) - 1;
-                            }
-                        }
-                    } else {
-                        edanimDetermineNearestAnim(-1.0f);
                     }
-                    if (edanim_nearest != -1) {
-                        NuGScnGetSpecial(&special, edbits_base_scene, edanim_nearest);
-                        edcamSetPos(NuSpecialGetPos(&special));
-                        edanim_nearest_param_id = -1;
-                        for (index = 0; index < 64; ++index) {
-                            if (AnimParams[index].instance_id == edanim_nearest) {
-                                edanim_nearest_param_id = index;
-                                break;
-                            }
+                    if (pad->digital_buttons_pressed & PAD_BUTTON_R2) {
+                        if (--edanim_nearest == -1) {
+                            edanim_nearest = NuGScnNumSpecials(edbits_base_scene) - 1;
+                        }
+                    }
+                } else {
+                    edanimDetermineNearestAnim(-1.0f);
+                }
+                if (edanim_nearest != -1) {
+                    nuhspecial_s special;
+                    NuGScnGetSpecial(&special, edbits_base_scene, edanim_nearest);
+                    edcamSetPos(NuSpecialGetPos(&special));
+                    edanim_nearest_param_id = -1;
+                    for (index = 0; index < 64; ++index) {
+                        if (AnimParams[index].instance_id == edanim_nearest) {
+                            edanim_nearest_param_id = index;
+                            break;
                         }
                     }
                 }

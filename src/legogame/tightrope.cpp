@@ -412,10 +412,11 @@ static i32 TightRope_MoveUpdate(GAMEOBJECT *object, i32 jumping) {
     i32 result = 1;
     if (object->player.pad->input_magnitude > 0.0f && object->player.context_animation != ACTION_TIGHTROPE_GETON) {
         NUVEC previous = object->player.launch_origin;
-        TIGHTROPE_s *rope = object->player.tightrope;
-        f32 input = PushingTowardsAngle(GamePad_InputAngle(object, object->player.pad), rope->rotation);
+        TIGHTROPE_s *rope;
+        f32 input = PushingTowardsAngle(GamePad_InputAngle(object, object->player.pad), object->player.tightrope->rotation);
         f32 direction;
         f32 speed;
+        i32 moving = 1;
         if (input > NuTrigTable[0x3000]) {
             direction = 1.0f;
             if (jumping == 0) {
@@ -437,19 +438,20 @@ static i32 TightRope_MoveUpdate(GAMEOBJECT *object, i32 jumping) {
                 speed = 0.6f;
             }
         } else {
-            if (jumping == 0) {
+            moving = 0;
+        }
+        if (moving) {
+            NUVEC movement;
+            rope = object->player.tightrope;
+            NuVecScale(&movement, &rope->direction, speed * direction * FRAMETIME);
+            NuVecAdd(&object->player.launch_origin, &object->player.launch_origin, &movement);
+            rope = object->player.tightrope;
+            result = TightRopeSetPosition(rope, &object->player.launch_origin, object);
+            if (jumping == 0 && object->player.launch_origin.x == previous.x && object->player.launch_origin.y == previous.y &&
+                object->player.launch_origin.z == previous.z) {
                 object->player.context_animation = ACTION_TIGHTROPE_IDLE;
             }
-            return result;
-        }
-        NUVEC movement;
-        rope = object->player.tightrope;
-        NuVecScale(&movement, &rope->direction, speed * direction * FRAMETIME);
-        NuVecAdd(&object->player.launch_origin, &object->player.launch_origin, &movement);
-        rope = object->player.tightrope;
-        result = TightRopeSetPosition(rope, &object->player.launch_origin, object);
-        if (jumping == 0 && object->player.launch_origin.x == previous.x && object->player.launch_origin.y == previous.y &&
-            object->player.launch_origin.z == previous.z) {
+        } else if (jumping == 0) {
             object->player.context_animation = ACTION_TIGHTROPE_IDLE;
         }
     } else if (jumping == 0) {

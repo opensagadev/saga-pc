@@ -2318,18 +2318,21 @@ extern "C" f32 Condition_GotLocatorInSet(AISYS *system, AISCRIPTPROCESS *process
 extern "C" f32 Condition_GotOpponentLOS(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
     GAMEOBJECT *object;
     GAMEOBJECT *opponent;
-    if (packet == NULL || packet->owner == NULL || packet->owner->objptr == NULL) {
-        return 0.0f;
-    }
-    object = packet->owner->objptr;
-    if (object->player.character_context == CHARACTER_CONTEXT_FORCE_PUSH) {
-        opponent = object->player.force_target;
-    } else {
-        opponent = (GAMEOBJECT *)packet->opponent;
-    }
-    /* object_id is below 64 for every live object; __allshl yields 0 otherwise. */
-    if (opponent != NULL && (WORLD->object_sys->line_of_sight[packet->owner->object_id] & ((u64)1 << opponent->object_id)) != 0) {
-        return 1.0f;
+    if (packet != NULL && packet->owner != NULL && packet->owner->objptr != NULL) {
+        object = packet->owner->objptr;
+        /* object_id is below 64 for every live object; __allshl yields 0 otherwise. The test stands in
+         * both arms (docs/compiler/control-flow.md, statements written in both arms). */
+        if (object->player.character_context == CHARACTER_CONTEXT_FORCE_PUSH) {
+            opponent = object->player.force_target;
+            if (opponent != NULL && (WORLD->object_sys->line_of_sight[packet->owner->object_id] & ((u64)1 << opponent->object_id)) != 0) {
+                return 1.0f;
+            }
+        } else {
+            opponent = (GAMEOBJECT *)packet->opponent;
+            if (opponent != NULL && (WORLD->object_sys->line_of_sight[packet->owner->object_id] & ((u64)1 << opponent->object_id)) != 0) {
+                return 1.0f;
+            }
+        }
     }
     return 0.0f;
 }
@@ -2347,7 +2350,7 @@ extern "C" f32 Condition_EmptyTakeOver(AISYS *system, AISCRIPTPROCESS *process, 
         for (index = 0; index < HIGHGAMEOBJECT; ++index) {
             object = &Obj[index];
             if ((object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 && (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 &&
-                (object->flags_1f8 & APIOBJECT_CREATURE) != 0 && (i16)object->id == character) {
+                object->creature && (i16)object->id == character) {
                 if (object->takeover_target == NULL || object->player.takeover_source == NULL ||
                     object->player.takeover_source->player.character_context != CHARACTER_CONTEXT_BEEN_TAKEN_OVER) {
                     return 1.0f;
@@ -2566,7 +2569,7 @@ extern "C" void *Condition_FlowBoxCompleteInit(AISYS *system, char *name, AISCRI
 extern "C" f32 Condition_FlowBoxComplete(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
     FLOWBOX *box = (FLOWBOX *)argument;
     if (box != NULL) {
-        return (box->state_flags_low & 2) != 0 ? 1.0 : 0.0;
+        return box->finished ? 1.0 : 0.0;
     }
     return 0.0f;
 }
@@ -3126,7 +3129,7 @@ i32 Action_SetSide(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, cha
                         object->flags_1f8 |= APIOBJECT_SIDE_GOODIE_BADDIE;
                         break;
                     case AISIDE_DEFAULT:
-                        if ((object->flags_1f8 & APIOBJECT_CREATURE) != 0 && object->ai_packet.creature_index != AIPACKET_NO_CREATURE) {
+                        if (object->creature && object->ai_packet.creature_index != AIPACKET_NO_CREATURE) {
                             creature = sys->creatures + object->ai_packet.creature_index;
                             model_flags = apicharsys->char_data[creature->type].model_flags;
                             if ((model_flags & 0x200) != 0) {
@@ -3157,7 +3160,7 @@ i32 Action_SetSide(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, cha
                 candidate = &Obj[index];
                 type_matches = 0;
                 if ((candidate->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 ||
-                    (candidate->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0 || (candidate->flags_1f8 & APIOBJECT_CREATURE) == 0) {
+                    (candidate->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0 || !candidate->creature) {
                     continue;
                 }
 
@@ -3185,8 +3188,7 @@ i32 Action_SetSide(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, cha
                             candidate->flags_1f8 |= APIOBJECT_SIDE_GOODIE_BADDIE;
                             break;
                         case AISIDE_DEFAULT:
-                            if ((candidate->flags_1f8 & APIOBJECT_CREATURE) != 0 &&
-                                candidate->ai_packet.creature_index != AIPACKET_NO_CREATURE) {
+                            if (candidate->creature && candidate->ai_packet.creature_index != AIPACKET_NO_CREATURE) {
                                 creature = sys->creatures + candidate->ai_packet.creature_index;
                                 model_flags = apicharsys->char_data[creature->type].model_flags;
                                 if ((model_flags & 0x200) != 0) {
@@ -3274,7 +3276,7 @@ i32 Action_SetStateArea(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet
     for (object_index = 0; object_index < HIGHGAMEOBJECT; ++object_index) {
         object = &Obj[object_index];
         if (!(object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) || !(object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) ||
-            (object->flags_1f8 & APIOBJECT_CREATURE) == 0) {
+            !object->creature) {
             continue;
         }
 
@@ -3376,7 +3378,7 @@ i32 Action_Kill(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, cha
         candidate = Obj;
         for (index = 0; index < HIGHGAMEOBJECT; ++index, ++candidate) {
             if ((candidate->flags_1fc_word & APIOBJECT_FLAG_IN_USE) && (candidate->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) &&
-                (candidate->flags_1f8 & APIOBJECT_CREATURE) && candidate != excluded &&
+                candidate->creature && candidate != excluded &&
                 (!check_dead || (candidate->dead == 0 && candidate->invulnerable_timer <= 0.0f))) {
                 candidate->portal_flags = (candidate->portal_flags & ~(APIOBJECT_RESPAWNABLE | APIOBJECT_RESPAWN_AT_ORIGIN)) |
                                           ((u32)((respawn & 1) | ((origin & 1) << 1)) << 20);
@@ -3942,7 +3944,7 @@ i32 Action_BigJump(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, cha
             }
         }
 
-        if (to_origin != 0 && (object->flags_1f8 & APIOBJECT_CREATURE) != 0 && object->ai_packet.creature_index != AIPACKET_NO_CREATURE) {
+        if (to_origin != 0 && object->creature && object->ai_packet.creature_index != AIPACKET_NO_CREATURE) {
             creature = &sys->creatures[object->ai_packet.creature_index];
             StartBigJump(object, &creature->position, slam, jump_factor, 1.0f, 0);
             object->ai_packet.path_info = creature->path_info;
@@ -4107,7 +4109,7 @@ i32 Action_SnapToOrigin(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet
         }
     }
 
-    if (object == NULL || (object->flags_1f8 & APIOBJECT_CREATURE) == 0 || object->ai_packet.creature_index == AIPACKET_NO_CREATURE) {
+    if (object == NULL || !object->creature || object->ai_packet.creature_index == AIPACKET_NO_CREATURE) {
         return 1;
     }
 
@@ -5056,7 +5058,7 @@ i32 Action_SetInvulnerable(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pac
 
         for (object_index = 0; object_index < HIGHGAMEOBJECT; ++object_index, ++candidate) {
             if (!(candidate->flags_1fc_word & APIOBJECT_FLAG_IN_USE) || !(candidate->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) ||
-                (candidate->flags_1f8 & APIOBJECT_CREATURE) == 0) {
+                !candidate->creature) {
                 continue;
             }
             for (type_index = 0; type_index < type_count; ++type_index) {
@@ -5070,13 +5072,14 @@ i32 Action_SetInvulnerable(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pac
                 }
             }
         }
-    } else if (object != NULL && (object->flags_1f8 & APIOBJECT_CREATURE) != 0) {
+    } else if (object != NULL && object->creature) {
         if (enabled) {
             object->invulnerable = 1;
             object->still_take_hit = still_take_hit;
-        } else {
-            object->invulnerable = 0;
+            return 1;
         }
+        object->invulnerable = 0;
+        return 1;
     }
     return 1;
 }
@@ -5167,7 +5170,7 @@ i32 Action_GameDontPush(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet
         candidate = Obj;
         for (object_index = 0; object_index < HIGHGAMEOBJECT; ++object_index, ++candidate) {
             if ((candidate->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 || (candidate->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0 ||
-                (candidate->flags_1f8 & APIOBJECT_CREATURE) == 0) {
+                !candidate->creature) {
                 continue;
             }
             for (type_index = 0; type_index < type_count; ++type_index) {
@@ -6300,7 +6303,7 @@ extern "C" i32 Action_SetMaxMovementRange(AISYS *system, AISCRIPTPROCESS *proces
             object = Obj;
             for (index = 0; index < HIGHGAMEOBJECT; index++, object++) {
                 if ((object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 && (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 &&
-                    (object->flags_1f8 & APIOBJECT_CREATURE) != 0) {
+                    object->creature) {
                     object->ai_packet.movement_target_radius = range;
                     if (range > 0.0f) {
                         object->ai_packet.flags = (object->ai_packet.flags & ~AIPACKET_RANGE_LOCATOR) | AIPACKET_RANGE_CREATURE;
@@ -7339,8 +7342,7 @@ i32 Action_GoToOriginalPath(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pa
         return 1;
     }
     object = packet->owner->objptr;
-    if (sys == NULL || sys->path_sys == NULL || (object->flags_1f8 & APIOBJECT_CREATURE) == 0 ||
-        object->ai_packet.creature_index == AIPACKET_NO_CREATURE) {
+    if (sys == NULL || sys->path_sys == NULL || !object->creature || object->ai_packet.creature_index == AIPACKET_NO_CREATURE) {
         return 0;
     }
     original_path = sys->creatures[packet->creature_index].path_info.path;
@@ -10326,19 +10328,19 @@ extern "C" i32 Action_SetCanTakeOver(AISYS *sys, AISCRIPTPROCESS *processor, AIP
     i32 index;
     GAMEOBJECT *object;
     object = NULL;
-    if (param_5 == 0) {
-        return 1;
-    }
-    if (packet != NULL && packet->owner != NULL && packet->owner->objptr != NULL) {
-        object = packet->owner->objptr;
-    }
-    if (object != NULL) {
-        for (index = 0; index < param_4; ++index) {
-            if (NuStrICmp("True", params[index]) == 0) {
-                object->flags_ef0 |= APIOBJECT_CAN_TAKE_OVER;
-            } else if (NuStrIStr(params[index], (char *)AIScriptFalse) != NULL) {
-                object->flags_ef0 &= ~APIOBJECT_CAN_TAKE_OVER;
+    if (param_5 != 0) {
+        if (packet != NULL && packet->owner != NULL && packet->owner->objptr != NULL) {
+            object = packet->owner->objptr;
+        }
+        if (object != NULL) {
+            for (index = 0; index < param_4; ++index) {
+                if (NuStrICmp("True", params[index]) == 0) {
+                    object->flags_ef0 |= APIOBJECT_CAN_TAKE_OVER;
+                } else if (NuStrIStr(params[index], (char *)AIScriptFalse) != NULL) {
+                    object->flags_ef0 &= ~APIOBJECT_CAN_TAKE_OVER;
+                }
             }
+            return 1;
         }
     }
     return 1;

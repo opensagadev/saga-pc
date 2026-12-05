@@ -1191,7 +1191,7 @@ extern "C" {
     i32 pad_disabled = 0;
     i32 edlevel_mouseandkeyboard = 0;
 }
-static EdSfxNameControl *sfxNameControl;
+EdSfxNameControl *sfxNameControl;
 static EdStringControl *edObjectNameControl;
 static EdClassObjectNameControl *edClassObjectNameControl;
 
@@ -2834,7 +2834,7 @@ void EdDrawPolyArrow(NUVEC *from, NUVEC *to, i32 segments, i32 colour, f32 min_r
     __declspec(align(16)) NUMTX matrix;
     NUVEC4 delta;
     NUVEC4 dir;
-    NUVEC4 rotated;
+    __declspec(align(16)) NUVEC4 rotated;
     NUVEC4 offset;
     NUVEC4 position;
     NUANGVEC angles;
@@ -6998,16 +6998,17 @@ void SplineObject::GenBezierPoints() {
 void SplineObject::Draw(i32 selected, i32 straight, i32 show_points, f32) {
     i32 colour = selected ? 0x80008080 : 0x80808080;
     EdDrawBegin(0);
-    SplineKnot *next;
-    for (SplineKnot *knot = knots.first; knot != NULL; knot = next) {
-        next = knot->next;
-        if (next == NULL) {
-            break;
-        }
-        if (straight != 0 || step < SplineMinStep) {
-            EdDrawLineSegment(&knot->position.xyz, &next->position.xyz, colour);
-        } else {
-            DrawBezierLine(knot->position, knot->out_tangent, next->position, next->in_tangent, edLevel3dMtl, colour);
+    SplineKnot *knot = knots.first;
+    if (knot != NULL) {
+        SplineKnot *next = knot->next;
+        while (knot != NULL && next != NULL) {
+            if (straight != 0 || step < SplineMinStep) {
+                EdDrawLineSegment(&knot->position.xyz, &next->position.xyz, colour);
+            } else {
+                DrawBezierLine(knot->position, knot->out_tangent, next->position, next->in_tangent, edLevel3dMtl, colour);
+            }
+            knot = next;
+            next = next->next;
         }
     }
     if (show_points != 0 && step > SplineMinStep) {
@@ -10830,35 +10831,10 @@ void LevelEditor::ProcessEvenWhenPaused(ThingProcessData *data) {
     memset(reserved_0xf00 + 0x80, 0, 0x80);
     cursor_colour = -1;
     editable_scene_count = 0;
-    if (scenes[0].editable) {
-        editable_scene_count++;
-    }
-    if (scenes[1].editable) {
-        editable_scene_count++;
-    }
-    if (scenes[2].editable) {
-        editable_scene_count++;
-    }
-    if (scenes[3].editable) {
-        editable_scene_count++;
-    }
-    if (scenes[4].editable) {
-        editable_scene_count++;
-    }
-    if (scenes[5].editable) {
-        editable_scene_count++;
-    }
-    if (scenes[6].editable) {
-        editable_scene_count++;
-    }
-    if (scenes[7].editable) {
-        editable_scene_count++;
-    }
-    if (scenes[8].editable) {
-        editable_scene_count++;
-    }
-    if (scenes[9].editable) {
-        editable_scene_count++;
+    for (i32 i = 0; i < 10; i++) {
+        if (scenes[i].editable) {
+            editable_scene_count++;
+        }
     }
     if (edLevelActiveMenu == NULL && menu_button_enabled != 0 && input.GetPress(4) != 0.0f) {
         eduiSetCameraEnabled(0);

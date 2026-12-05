@@ -99,6 +99,99 @@ single-use locals and declaration counts in headers. A single function that reac
 (`strict_gs_check`, `check_stack`) points at a source cause: a character buffer, a frame of a page or
 more. Never commit a pragma.
 
+## Small differences by kind
+
+Census of 2026-12-05 over the differing functions with at most 12 differing instructions once stack
+offsets are hidden (313 of about 850). 63 differ only in instruction order and 2 only in argument pops;
+the other 248 are listed by the kind of their **first** differing spot.
+
+| kind of the first difference | functions | rule |
+|---|---|---|
+| x87 operand order of a commutative pair | 37 | [x87 code](x87.md), rules 1 to 3; 28 are rule 3, which counts the expressions before the first use of the pair's pointer modulo 4 ([the key](x87.md#the-key)); three made exact since |
+| scratch register rotation | 30 | [Temporaries](registers.md#temporaries-the-rotation-eax-ecx-edx) |
+| x87 stack order (`fxch`, `fld st(i)`, `fmul st(0), st(0)`, pops of dead values) | 20 | [Other float differences](x87.md#other-float-differences); the `fmul st(0), st(0)` position is [the order of the terms of a sum](x87.md#order-of-the-terms-of-a-sum-which-square-is-multiplied-first) |
+| branch layout, return blocks, cross-jump targets | 20 | [Returns, guards and loops](control-flow.md); [block layout](control-flow.md#block-layout-which-block-follows-which) (depth-first order with the branch target walked first, then `FgCodeMotion`); [which of two equal tails a jump lands on](control-flow.md#which-of-two-equal-tails-a-jump-lands-on) |
+| constant held in a register | 16 | [Constants in registers (U8)](registers.md#constants-in-registers-u8); a constant loaded in another block is open |
+| frame size and slot layout | 16 | [Stack slots and frame size](stack-frames.md) |
+| instruction order of one load, store or test | 14 | [Instruction order](instruction-order.md) |
+| a value loaded once more or once less | 12 | I76, `static` globals, pointer locals ([Instruction order](instruction-order.md)) |
+| operand, width or offset | 10 | types and signedness (I11, I26; bitfield base type and byte widening in I81) |
+| base and index order | 9 | [Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1); key partly open |
+| push and pop placement, a value split between memory and register | 8 | [shrink wrap](control-flow.md#where-ebx-ebp-esi-and-edi-are-pushed-shrink-wrap) and [where the saves and restores go](control-flow.md#where-the-saves-and-restores-go-read-from-c2dll-traced), [split variables](registers.md#variables-priority-then-a-fixed-register-order) |
+| x87 value stored and reloaded another number of times | 8 | [Other float differences](x87.md#other-float-differences) |
+| callee-saved register choice | 6 | [Variables](registers.md#variables-priority-then-a-fixed-register-order) |
+| memory operand folded on one side | 6 | I76 |
+| other instruction selection (one side has an instruction more: a copy, a widening, an address step) | 34 | no common rule; each is a source shape (a local, a cast, an inlined helper) |
+| padding or argument pops only | 2 | [Argument pops](calls-and-hooks.md#argument-pops-when-two-add-esp-n-become-one) |
+
+### The nearest tier: at most 6 differing instructions
+
+Census of 2026-12-05 (second pass, after the rule lists of the table above were worked through): 796
+functions differ, 295 by at most 12 instructions and 195 by at most 6. The 195 by what the whole
+difference is, with the state of each kind:
+
+| kind of the difference | functions | state |
+|---|---|---|
+| x87: operand order of a pair, stack order, store and reload | 48 | 16 are a lone commutative pair and 12 more a load and operation exchanged ([the key](x87.md#the-key), residue known per function, no source evidence left); the store-and-reload cases were tried one by one ([Other float differences](x87.md#other-float-differences)) |
+| an instruction only one side has (a copy, a widening, a folded load, an address step) | 29 | no common cause; each is one source shape |
+| one integer load, store or test at another place, nothing else | 21 | [the final scheduler](instruction-order.md#the-final-scheduler-read-from-c2dll-traced): a dependence only one side has; the tried ones are listed there |
+| scratch, callee-saved or mixed register choice | 17 | [Temporaries](registers.md#temporaries-the-rotation-eax-ecx-edx); the remaining ones are one turn out of step with no spelling found |
+| only stack offsets (two slots or two loads of a pair exchanged) | 16 | [Stack slots and frame size](stack-frames.md); permutation of equal slots in sorted frames |
+| operand, width or frame size | 14 | 10 are the frame size alone (one spill slot or an aligned vector) |
+| **where a callee-saved register is pushed and popped, or a parameter is loaded** | 12 | [shrink wrap](control-flow.md#where-the-saves-and-restores-go-read-from-c2dll-traced); worked in this pass, one exact, the rest sorted into three shapes there |
+| base and index order | 9 | [Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1) |
+| constant held in a register, or loaded in another block | 9 | [Constants in registers (U8)](registers.md#constants-in-registers-u8) |
+| branch layout, jump tables, a test more or less | 9 | [Returns, guards and loops](control-flow.md) |
+| a load or store moved together with another change | 8 | [Instruction order](instruction-order.md) |
+| argument pops, padding | 3 | [Argument pops](calls-and-hooks.md#argument-pops-when-two-add-esp-n-become-one) |
+
+## Larger differences by kind
+
+Census of 2026-12-05 over the differing functions with 13 to 80 differing instructions once stack offsets
+are hidden (370 of 832; 302 have at most 12, 160 have more than 80). Rows are the kind of the **first**
+differing spot, columns say what the rest of the difference is: *registers* (every other differing
+instruction is the same instruction with other registers, or the same instructions in another order),
+*registers and a few* (at most a sixth of the differing instructions are real), *order and a few* (the two
+sides have nearly the same instructions, placed differently), *calls* (one side calls a function the other
+does not), *cookie* (only one side has the `/GS` cookie, or another number of checks), *many* (none of these).
+
+| kind of the first difference | all | registers | registers and a few | order and a few | calls | cookie | many |
+|---|---|---|---|---|---|---|---|
+| an instruction only one side has (a load, a copy, a test) | 83 | 11 | 5 | 28 | 3 | 0 | 36 |
+| x87 stack order, store and reload | 51 | 4 | 0 | 7 | 1 | 0 | 39 |
+| frame size | 44 | 0 | 0 | 3 | 1 | 2 | 38 |
+| instruction order | 40 | 9 | 2 | 11 | 0 | 0 | 18 |
+| callee-saved or mixed register | 33 | 8 | 6 | 8 | 1 | 0 | 10 |
+| constant in a register | 31 | 1 | 0 | 4 | 1 | 1 | 24 |
+| scratch register | 24 | 9 | 4 | 4 | 0 | 0 | 7 |
+| branch layout | 24 | 1 | 3 | 6 | 1 | 0 | 13 |
+| push and pop placement | 15 | 0 | 0 | 4 | 0 | 1 | 10 |
+| x87 operand order | 9 | 0 | 1 | 0 | 0 | 0 | 8 |
+| operand, width or offset | 8 | 0 | 1 | 3 | 0 | 0 | 4 |
+| argument pops | 5 | 0 | 0 | 1 | 0 | 0 | 4 |
+| base and index | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
+| total | 370 | 43 | 22 | 79 | 8 | 4 | 214 |
+
+What the table says:
+
+- The band is not the small band with one cause repeated. 214 of 370 have several independent spots, and no
+  first-difference kind has a common source cause: the largest row splits into 60 different instruction
+  patterns, the most frequent (a stack value loaded once more or once less) with four functions on each side.
+- The columns that point at **one** cause are *registers*, *registers and a few*, *calls* and *cookie*
+  (77 functions). In the first two, one decision early in the function renames everything behind it: read
+  the first spot only and classify it with the table above.
+- *Calls* (8 here, 33 more above 80 instructions): the call sets differ, so the cause is an inlining decision
+  ([Inlining](inlining.md)), a helper that our source expands by hand or calls where retail does not, or the
+  wrong one of two helpers. *Cookie*: an unused protected array
+  ([Stack slots and frame size](stack-frames.md#a-cookie-only-retail-has-an-array-that-is-never-read)), or
+  another number of return blocks.
+- Frame size differs in 49 band functions (44 as the first spot): 32 by one slot (4 bytes, either way), which
+  is a spill slot and follows from register pressure, 12 by 8 to 20 bytes, 5 by more (aggregates and aligned
+  vectors, [Stack slots and frame size](stack-frames.md)).
+- Two shapes found in the *registers and a few* column that are single source causes:
+  [a member loaded again right after it was stored](instruction-order.md#a-member-loaded-again-right-after-it-was-stored)
+  and [two adjacent words copied as one structure](instruction-order.md#two-adjacent-words-copied-as-one-structure).
+
 ## Not explained
 
 - The ordering key behind [Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1) for compiler-derived offsets.
@@ -113,6 +206,10 @@ more. Never commit a pragma.
 - Block placement: a shared return block in the middle of a function (`AddGameMsg`,
   `Stage5_Alt_Update`), and a join block with several predecessors laid out behind its first
   predecessor in retail and its last in ours (`SelectShopItem`, `TakeHitCode`).
+- A loop register pushed in one run with the registers of the block in front of the loop
+  (`PCBuildModelLayerList`), and a parameter that only a list loop uses loaded in front of the call
+  before the loop (`AIScriptCopyConditions`):
+  [where the saves and restores go](control-flow.md#where-the-saves-and-restores-go-read-from-c2dll-traced).
 - Why `TerrainDivideNonzeroPC` (54 bytes) is called and not inlined, and the inline cost of the
   `NETMESSAGE` constructor (the original was at least 8 nodes heavier than a pool helper plus four
   stores).

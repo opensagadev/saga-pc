@@ -585,7 +585,7 @@ void GameCreatureInteraction2D(AISYS *system, i32 object_count, APIOBJECT **obje
             second = objects[second_index];
             radius = first->ai->mover_height + second->ai->mover_height;
             difference.x = first->ai->movement_position.x - second->ai->movement_position.x;
-            if (radius < difference.x || (minimum = -radius) > difference.x) {
+            if (difference.x > radius || (minimum = -radius) > difference.x) {
                 continue;
             }
             difference.z = first->ai->movement_position.z - second->ai->movement_position.z;
@@ -614,15 +614,12 @@ void GameCreatureInteraction2D(AISYS *system, i32 object_count, APIOBJECT **obje
             }
             if (second->ai_collision_priority < first->ai_collision_priority) {
                 first_fixed = 1;
-                if (second_fixed) {
-                    continue;
-                }
             } else if (second->ai_collision_priority > first->ai_collision_priority) {
                 second_fixed = 1;
-                if (first_fixed) {
-                    continue;
-                }
             } else {
+                continue;
+            }
+            if (first_fixed && second_fixed) {
                 continue;
             }
             if (!(NuFsqrt(difference.x * difference.x + difference.z * difference.z) < radius)) {
@@ -650,17 +647,17 @@ void GameCreatureInteraction2D(AISYS *system, i32 object_count, APIOBJECT **obje
             if (first->ai->antinode_timer > antinode_time && second->ai->antinode_timer > antinode_time) {
                 if (first->ai->antinode_timer > second->ai->antinode_timer) {
                     second->ai->antinode_timer = first->ai->antinode_timer;
-                    second->ai->flags ^= (first->ai->flags ^ second->ai->flags) & 0x8000;
+                    second->ai->antinode_clockwise = first->ai->antinode_clockwise;
                 } else {
                     first->ai->antinode_timer = second->ai->antinode_timer;
-                    first->ai->flags ^= (second->ai->flags ^ first->ai->flags) & 0x8000;
+                    first->ai->antinode_clockwise = second->ai->antinode_clockwise;
                 }
             } else if (second->ai->antinode_timer > antinode_time) {
                 first->ai->antinode_timer = second->ai->antinode_timer;
-                first->ai->flags ^= (second->ai->flags ^ first->ai->flags) & 0x8000;
+                first->ai->antinode_clockwise = second->ai->antinode_clockwise;
             } else if (first->ai->antinode_timer > 0.0f) {
                 second->ai->antinode_timer = first->ai->antinode_timer;
-                second->ai->flags ^= (first->ai->flags ^ second->ai->flags) & 0x8000;
+                second->ai->antinode_clockwise = first->ai->antinode_clockwise;
             }
             if ((first->motion_flags ^ second->motion_flags) & 1) {
                 first->ai->flags |= AIPACKET_DRAWS_ATTENTION;
@@ -1098,7 +1095,7 @@ APIOBJECT *GetNamedAPIObject(void *system_pointer, char *name) {
             if ((Obj[index].flags_1fc & APIOBJECT_FLAG_IN_USE) == 0) {
                 continue;
             }
-            if ((Obj[index].flags_1f8 & APIOBJECT_CREATURE) != 0 && Obj[index].ai_packet.creature_index != AIPACKET_NO_CREATURE) {
+            if (Obj[index].creature && Obj[index].ai_packet.creature_index != AIPACKET_NO_CREATURE) {
                 creature = &system->creatures[Obj[index].ai_packet.creature_index];
                 if (creature != NULL && NuStrICmp(creature->name, name) == 0) {
                     object = &Obj[index];
@@ -1304,7 +1301,7 @@ void GameAISysInit(void) {
 
 i32 TryToTeleportToNextNode(GAMEOBJECT *object, AIPATHNODE *node, i32 tightrope) {
     NUVEC position;
-    if ((object->flags_1f8 & APIOBJECT_CREATURE) == 0 && (object->ai_packet.path_info.flags & AIPATHINFO_FLAG_ON_PATH) != 0 &&
+    if (!object->creature && (object->ai_packet.path_info.flags & AIPATHINFO_FLAG_ON_PATH) != 0 &&
         (object->offscreen_time >= OFFSCREEN_CATCHUP_TIME ||
          (object->model_draw_result == 0 && (object->player.tag_flags & APIOBJECT_TAG_DISABLED) == 0 && drop_back_in_timer > 0.0f))) {
         position = node->position;
@@ -1605,7 +1602,7 @@ void AIPathCnxControlSysUpdate(AI_CONTROL_SYSTEM *system) {
                 }
                 break;
             case AIPATHCNX_TARGET_FLOW:
-                if ((controller->target_flowbox->state_flags_low & 2) == 0) {
+                if (!controller->target_flowbox->finished) {
                     active = 0;
                 }
                 break;
@@ -2162,7 +2159,7 @@ u32 GameAI_TotalScore(void) {
     u32 total = 0;
     i32 i;
     for (i = 0; i < HIGHGAMEOBJECT; i++, object++) {
-        if ((object->flags_1fc & APIOBJECT_FLAG_IN_USE) != 0 && (object->flags_1f8 & APIOBJECT_CREATURE) != 0 &&
+        if ((object->flags_1fc & APIOBJECT_FLAG_IN_USE) != 0 && object->creature &&
             object->ai_packet.creature_index != AIPACKET_NO_CREATURE) {
             config = object->character_data->game_character;
             if ((config->flags_090 & CHARACTER_RUNTIME_CAN_TAKE_OVER) == 0 && object->id != id_GONKDROID) {
@@ -2381,7 +2378,7 @@ void GameAIProcess(void) {
         }
 
         ai_update_flags = object->ai_update_flags;
-        if ((object->flags_1f8 & APIOBJECT_CREATURE) != 0) {
+        if (object->creature) {
             if ((object->flags_1f8 & APIOBJECT_SIDE_GOODIE_BADDIE) != 0) {
                 ++baddy_count;
                 *baddy_cursor++ = (APIOBJECT *)object;
@@ -2512,7 +2509,7 @@ void GameAIProcess(void) {
                 }
             }
         }
-        if (FreePlay != 0 && (object->flags_1f8 & APIOBJECT_CREATURE) == 0) {
+        if (FreePlay != 0 && !object->creature) {
             if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 &&
                 object->player.character_context != CHARACTER_CONTEXT_INTERFACE) {
                 if (drop_in_teleport == 1 && VehicleArea == 0 && (Arcade != 0 || teleport_all_freeplay_modes != 0) &&
@@ -2614,11 +2611,11 @@ void GameAIProcess(void) {
                 }
                 defend = 1;
             }
-            if (FreePlay != 0 && (object->flags_1f8 & APIOBJECT_CREATURE) == 0 && object->id == (u16)id_DROIDEKA) {
+            if (FreePlay != 0 && !object->creature && object->id == (u16)id_DROIDEKA) {
                 object->player.pad->buttons_pressed |= GAMEPAD_TOGGLERIGHT;
             }
             if ((object->combat_flags & APIOBJECT_CAN_DEFEND) != 0 &&
-                ((object->flags_1f8 & APIOBJECT_CREATURE) != 0 || party_under_cover == 0 || (object->flags_ef3 & 1) != 0) &&
+                (object->creature || party_under_cover == 0 || (object->flags_ef3 & 1) != 0) &&
                 ((CharCategory_IsCategory(object, 0) != 0 || object->id == (u16)id_GRIEVOUS || object->id == (u16)id_BODYGUARD ||
                   object->id == (u16)id_IMPERIALGUARD) != 0 ||
                  object->id == (u16)id_GAMORREANGUARD)) {

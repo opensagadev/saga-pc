@@ -23,6 +23,11 @@
   },
   {
    "unit": "src/nu2api/shader_parser.cpp",
+   "symbol": "??2@YAPAXIPAX@Z",
+   "kind": "function"
+  },
+  {
+   "unit": "src/nu2api/shader_parser.cpp",
    "symbol": "??$_Destroy_range@PAUShaderParserInclude@@V?$allocator@PAUShaderParserInclude@@@std@@@std@@YAXPAPAUShaderParserInclude@@0AAV?$allocator@PAUShaderParserInclude@@@0@@Z",
    "kind": "function"
   },

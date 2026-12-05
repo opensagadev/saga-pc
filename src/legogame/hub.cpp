@@ -563,7 +563,7 @@ static AREA_DATA *HubArcadePlayableArea(i32 *unavailable) {
 static void HubDrawArcadeMenu(i32 selected, f32 alpha) {
     const i32 full_opacity = (i32)(alpha * 128.0);
     f32 y = (f32)(HubArcadeMenuY - -0.3499999940395355);
-    for (i32 i = 0; i < 5; ++i) {
+    for (i32 i = 0; i < 5; ++i, y = (f32)(y - 0.17499999701976776)) {
         i32 opacity = full_opacity;
         char text[100];
         char number[32];
@@ -660,7 +660,6 @@ static void HubDrawArcadeMenu(i32 selected, f32 alpha) {
             blue = MENUENTRYB;
         }
         SmartTextEx(text, 0.0f, y, 1.0f, .7f, .7f, .7f, 0, red, green, blue, 1.7f, 1, NULL, 0, opacity);
-        y = (f32)(y - 0.17499999701976776);
     }
 }
 
@@ -2260,7 +2259,7 @@ extern "C" void Hub_Draw3D(WORLDINFO *world) {
     Hub_DrawMiniKits(world);
     if (QFont3DZ != NULL) {
         const i32 spin = (i32)((f64)NuFmod(GameTimer.time_elapsed, 5.0f) / 5.0 * 65536.0);
-        const u16 angle = (u16)(i32)((f64)NuTrigTable[(spin >> 1) & 0x7fff] * 2730.0 + (HubStatsBaseAngle << 16) / 360);
+        const u16 angle = (u16)(i32)((f64)NuTrigTable[(spin >> 1) & 0x7fff] * 2730.0 + (f32)((HubStatsBaseAngle << 16) / 360));
         const i32 pulse = (i32)((f64)NuFmod(GameTimer.time_elapsed, 3.21f) / (f64)3.21f * 65536.0);
         const f32 bob = NuTrigTable[(pulse >> 1) & 0x7fff] * HubStatsBobAmplitude;
         const i32 alpha = (i32)((f64)HubHologramAlpha * 15.0 + 56.0);
@@ -4445,19 +4444,23 @@ extern "C" {
         difference = owner->indy_connection_helper->jump_off_dy + owner->ai_packet.special_move_node->position.y - owner->position.y;
         if (difference > IndyGrappleHeightTolerance) {
             owner->indy_guideline_state.movement_direction = 1;
-            // MATCH-EXCEPTION: negated <= keeps the unordered-compare branch (test ah,1).
-            if (!(owner->player.context_hover_target_y <= 0.0f)) {
-                return 1;
+            if (owner->player.context_hover_target_y <= 0.0f) {
+                owner->ai_packet.movement_destination = owner->position;
+                owner->ai_packet.movement_stopping_distance = 0;
+                SetSpecialMove(owner, owner->ai_packet.special_move_node, owner->special_move_source, 8);
             }
         } else if (difference < -IndyGrappleHeightTolerance) {
             owner->indy_guideline_state.movement_direction = 2;
-            if (!(owner->player.flags_e24 & APIOBJECT_GRAPPLE_AT_MAX_LENGTH)) {
-                return 1;
+            if (owner->player.flags_e24 & APIOBJECT_GRAPPLE_AT_MAX_LENGTH) {
+                owner->ai_packet.movement_destination = owner->position;
+                owner->ai_packet.movement_stopping_distance = 0;
+                SetSpecialMove(owner, owner->ai_packet.special_move_node, owner->special_move_source, 8);
             }
+        } else {
+            owner->ai_packet.movement_destination = owner->position;
+            owner->ai_packet.movement_stopping_distance = 0;
+            SetSpecialMove(owner, owner->ai_packet.special_move_node, owner->special_move_source, 8);
         }
-        owner->ai_packet.movement_destination = owner->position;
-        owner->ai_packet.movement_stopping_distance = 0;
-        SetSpecialMove(owner, owner->ai_packet.special_move_node, owner->special_move_source, 8);
         return 1;
     }
 

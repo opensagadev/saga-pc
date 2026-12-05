@@ -63,6 +63,104 @@ compile).
   epilogue starting with a dead `mov eax, ...` means the branch only assigned the result and reached
   the one `return result;` through an `else if` (`CheckGizAIMessage`). Further result-variable shapes
   are I77.
+- **A constant result held in a callee-saved register.** Retail sets a register at entry (`mov ebx, 1`),
+  returns it at the shared exit (`mov eax, ebx`) and has one separate exit with `xor eax, eax`, while the
+  same constant as a call argument stays an immediate (`push 1`): the register is the result variable, not
+  a constant candidate of [Constants in registers (U8)](registers.md#constants-in-registers-u8). The variable keeps its register only when one `return result;` at the end is
+  reached by every path and one arm assigns it: `i32 result = 1; if (a) { if (b) { ...; if (open) { ... }
+  else { result = 0; } } } return result;`. With early `return result;` guards, or `return 0;` in the arm,
+  VC8 propagates the constant and emits `mov eax, 1` (`aieditor_Save`, exact with the nested form).
+  A `return i;` from inside a search loop is such an early return too: retail with `or ebx, -1` at entry,
+  `mov eax, ebx` at the guard exits and the zero-trip exit, and `or eax, -1` only behind the finished loop
+  was `i32 result = -1; if (tid != 0) { if (...) { ... } else { for (...) { ...; result = (i32)i; break; } } }
+  return result;` (`NuGScnRestoreTID`, exact; with `return (i32)i;` in the loop the guards still return
+  an immediate).
+  An `else { ...; return result; }` arm in the middle of a chain counts as well. When retail jumps from that
+  arm straight into the code of a later `else if` with the same statements (tail merged), the arm only cleared
+  a flag: `i32 moving = 1; if (a) {...} else if (b) {...} else { moving = 0; } if (moving) { ... result =
+  f(); ... } else if (jumping == 0) { idle; }` with one `return result;` (`TightRope_MoveUpdate`, exact;
+  `if (a || b) { if (a) ... }` keeps the register but tests the float twice).
+
+## Block layout: which block follows which
+
+Read from c2.dll and checked on micro-tests (2026-12-05). Three steps decide the order of the blocks of a
+function; nothing in them looks at what a block does (no "cold" calls, no `NULL` or error heuristics, no
+loop-depth or frequency estimate: `BpComputeFlowgraphProbabilities` is never called in a build without
+profile data, `FgWeightFlowGraph` only by the inliner and the x87 stack mapping, and
+`FgSimpleBranchPredict` only swaps a `jcc`/`jmp` pair by block number).
+
+1. **One reordering, early** (`FgDFOReorderLoopRecog` in `dop2_InitialOptsAndSetup`, after inlining and
+   before every optimisation): `GrInitDFOWalk` walks the flow graph depth first and
+   `FgChangeNextToDFOEx` relinks the blocks in reverse post-order. At a conditional branch the walk
+   takes the **branch target first and the fall-through last**, so the fall-through block is placed
+   right behind the test and the branch target behind everything that only the fall-through reaches.
+   The front end writes `if (c) A; else B;` as "jump to `B` unless `c`", so:
+
+   | source | order of the blocks |
+   |---|---|
+   | `if (c) A; else B; J` | test, `A`, `B`, `J` |
+   | `if (a && b) A; else B; J` | tests, `A`, `B`, `J` |
+   | `if (a \|\| b) A; else B; J`, `if (!(a && b)) A; else B; J` | tests, **`B`, `A`**, `J` (the first test jumps *to* `A`) |
+   | `if (a \|\| b) { A; return; } rest` | tests, all of `rest`, then `A` in front of the exit |
+   | `if (c) { A; return; } rest` | test, `A`, `rest` |
+
+   Loops aside, a block reached from several places lies behind all of them.
+2. **Later passes keep that order.** Jump threading, tail merging and return merging only redirect
+   jumps and delete blocks. A test on a flag that every path sets to a known value disappears, and its
+   arms stay where the `if` statement stood. Two equal blocks that both run on into the same join (the
+   arms of `if (a) { K } else if (b) { K } else { rest }`) are merged into the **later** one; two equal
+   blocks that end in `return` are merged late into the **first** one, and the second test jumps
+   backward ([Which return block a jump lands on](#which-return-block-a-jump-lands-on)).
+3. **`FgCodeMotion`** (in `dop2_FinalFlowOpts`, after the last tail merge) makes two passes over the
+   finished code.
+   - *Pull up.* For every unconditional `jmp L` to a label further down, where the code in front of `L`
+     does not fall into `L`: the run from `L` to the next instruction without fall-through (`jmp`,
+     `ret`) is moved up behind the `jmp`, and the `jmp` is deleted. Everything that stood between the
+     `jmp` and `L` now lies behind that run. This is how a block gets **behind the function's `ret`**
+     with a `jmp` back into the function: it stood between a jump and that jump's target.
+   - *Copy.* A `jmp` to a short run that ends without fall-through is replaced by a copy of the run
+     (the limit in the code is 20 bytes when optimising for speed, 2 otherwise; read, not measured).
+     This makes the separate `pop ... ret` of each return.
+
+### Reading retail
+
+| retail | the source |
+|---|---|
+| first test jumps forward to the body, second test jumps over it (`jne body / ... / jne after / body:`), body runs on into shared code | one `\|\|` condition; with an `else` arm the `else` block lies first |
+| same shape, but the body ends in `ret` and stands right behind the second test | **not** `\|\|` with `return` (that body lies at the end) and not two separate `if (..) { K; return; }` (those keep the first copy and jump backward): `if (a) { K } else if (b) { K } else { rest of the function }`; also in the middle of an `else if` chain whose arms run on to the end: `SpawnFlightFighter` is `if (id == 85) { K } else if (id == 84) { K } else if (id == 86) { K } else if ...`, written like the chain above it, not `if (id == 85 \|\| id == 84 \|\| id == 86)` |
+| a block behind the last `ret` that ends in `jmp` back to a call or a join | the `then` arm of an `if`/`else` that other code jumps past: usually a test on a state variable set to constants above (`if (stuck == ATTACHED) { A } else { B }` where the paths that set `stuck = SUNK` go straight to `B`). The block stood *in front of* the code its `jmp` returns to |
+| the exit code (cookie check, pops, `ret`) in the middle of the function behind an early `return k`, and the last statements end in `jmp` back to it | the shared `return k` block was laid out last, behind the final `return other;`, and was reached by a taken branch before the walk came to the end of the function (open: `AddGameMsg`) |
+| the shape of the second row with three tests, the return block behind the third, in a function whose registers are pushed after an earlier guard (shrink wrapping) | here separate guards `if (a) return 0; if (b) return 0; if (c) return 0;` give it too (`PcRegisterDynamicGeometry`; the `else if` chain compiles the same, `\|\|` puts the block at the end) |
+| an arm of one `if` laid out between the parts of another arm: test of a mode flag, a toggle with threaded copies, the other mode's body, the rest | a separate `if (!mode && key) { toggle }` in front of the `if (mode) ... else ...` chain, not the toggle nested in the `else` arm (`edanimDoInput`: the sound toggle beside the particle toggle) |
+| a search loop whose bottom test ends in `jmp` straight to the "not found" block, while the found path runs the work and then tests the index again (`cmp edi, -1` / ... / `jne`) | the work stood **inside the loop in front of the `break`**: `for (; i != -1; --i) { if (match) { work; break; } } if (i == -1) { clear }`. With the work behind the loop both exits run into it and VC8 threads nothing (`DogfightResetSpace`) |
+| the return block right behind the last of several guard tests, `jne` over it to the rest, in a function that pushes registers after the first guard | separate `if (x) return 0;` statements, not one `\|\|` guard (the `\|\|` puts the block at the end); `MovePlayer_TWIST`, `MovePlayer_GUNSHIPIN`, `MovePlayer_CIRCLE` (same as `PcRegisterDynamicGeometry` above) |
+| a short block (one or two loads) behind a `ret`, ending in `jmp` **back into the middle of the sibling arm**; the registers are pushed at the function entry and the value loaded in both arms is used second (`movzx esi, [other]` before `movzx ecx, [loaded]`) | no join in the source: the statements after the load were **written out in both arms** of the `if`/`else`, inside one enclosing `if` with a single `return` behind it ([Statements written in both arms](#statements-written-in-both-arms)) (`Condition_GotOpponentLOS`) |
+| `mov eax, K` in front of the last test (`cmp ..., 0 / mov eax, 1 / je`), neither arm sets `eax` again, and the constant register is used as an operand in an arm (`and ebp, eax`) | both arms of that `if` end the function with a `return K;` of their own: `if (c) { A; return 1; } B; return 1;` (`Action_SetInvulnerable`; with one `return 1;` behind the `if`/`else` each exit gets its copy of `mov eax, 1` between the pops) |
+
+`PartImpact_ThermalDetonator` (exact) shows the second and third row. The two `KillPart` guards are an
+`if` / `else if` without `return`, the rest of the function is the last `else`; and the sounds are not
+played where `stuck` is set but in one place:
+
+```c
+if (stuck != THERMALDET_BOUNCED) {
+    if (stuck == THERMALDET_ATTACHED) {
+        PlaySfx("imp_thermalDet_attach", &part->position);   /* retail: behind the ret, jmp back to the call */
+    } else {
+        PlaySfx("FS_WaterJump", &part->position);
+    }
+    stop = part->stop_fn;
+    ...
+}
+```
+
+The single attach block also explains why retail computes `&part->position` again in it although one of
+the two paths that reach it has the address in a register.
+
+Open cases, with what the layout says: `Action_MoveForward` (the `player == NULL` return lies in front of
+the guard's return: it was reached by the walk after the guard's return block, so it is not the last
+statement of the function), `instNuGCutSceneSwapBuffers` (the third test stands behind the body and jumps
+backward with the member loaded into a register: two bodies at layout time, merged later),
+`AddGameMsg` (row four).
 
 ## Which return block a jump lands on
 
@@ -80,6 +178,139 @@ The rule is per function: `FindNextBreak` matches with the chain its sibling had
 guard **after** a chain gets its own return block in retail and ours jumps into the shared one, the
 earlier guards were separate statements (`AddMSituExtraTerrRot`). Two guards sharing one return block
 that sits inline after the second test can be a small accessor called in the guard (I82).
+
+## Which of two equal tails a jump lands on
+
+Measured on micro-tests (2026-12-05), one property varied at a time. Three arms `A`, `B`, `C` end in the
+same statement (`*out = value;` followed by the join), and arm `A` is nothing but that statement because
+its value is already in a register or on the x87 stack (`*start_frame = 0.0f;` with the zero kept from an
+earlier compare). VC8 merges `A` with exactly one neighbour and the third arm keeps its own copy of the
+store:
+
+| source order of the arms | the jumps for `A` land on the store of |
+|---|---|
+| `A`, `B`, `C` | `B` |
+| `A`, `C`, `B` | `C` |
+| `B`, `A`, `C` | `B` |
+| `C`, `A`, `B` | `C` |
+| `B`, `C`, `A` | `C` |
+| `C`, `B`, `A` | `B` |
+
+So **the arm that is only the shared tail joins the arm written just before it, and the next one only when
+it is written first.** The layout of `B` and `C` follows their own test, so the two facts together give
+the source order. `PCCutCharacterAni3`: retail lays out `values[10]` before `character->start_frame` and
+the `0.0f` case jumps to the second store, so the zero arm was the last one:
+`if (*index != 0 && *index != 255) { if (count > 10) {...} else {...} } else { *start_frame = 0.0f; }`
+(with `if (*index == 0 || *index == 255) { *start_frame = 0.0f; } else if ...` the jump lands on the first).
+
+The same holds for `return k;`. An early `return 1;` that retail sends **forward into a return block in
+the middle of the function** (a block that two arms reach behind a `fstp st(0)`), while the last statements
+of the function have a `mov eax, 1 / ret` of their own, is not shared with the final `return 1;`. The
+arms did not return: the closing statements were written out in each arm that needs them and one
+`return 1;` follows the whole `if`/`else if`/`else` (VC8 merges the repeated statements into one block and
+puts the shared return behind the arms that skip them). `Indy_MidSpecialMove_GrappleClimb`:
+
+```c
+if (difference > tolerance) {
+    direction = 1;
+    if (hover <= 0.0f) { destination = position; stop = 0; SetSpecialMove(...); }
+} else if (difference < -tolerance) {
+    direction = 2;
+    if (flags & AT_MAX_LENGTH) { destination = position; stop = 0; SetSpecialMove(...); }
+} else {
+    destination = position; stop = 0; SetSpecialMove(...);
+}
+return 1;
+```
+
+With `if (!(hover <= 0.0f)) return 1;` in the arms and the closing statements once at the end, every
+instruction is the same and only the early `return 1;` jumps to the last block. Open: `TakeOver_SetAction`
+(a constant arm that retail merges with the fallback assignment of the next arm, ours with the arm after).
+
+## Statements written in both arms
+
+Traced in c2.dll on `Condition_GotOpponentLOS` and checked on two micro-tests (2026-12-05). Layout by
+reverse post-order cannot put a block behind the code it jumps to: every block lies behind all blocks
+that reach it. So an arm that stands behind the `ret` and jumps **back** into its sibling did not have
+that edge when the blocks were laid out. The two arms each had the whole code, and the copies were made
+one only at the very end.
+
+- Equal statements in both arms of an `if`/`else` stay two copies through the optimiser, the code
+  generator and register allocation (the tuple list at `dop2_GlobalRegAlloc` and at
+  `dop2_PostCodegenFlowOpts` still shows both). They are merged by `FgDoCommonTailMerge`, called from
+  `FgDoLateFlowOpts` in `dop2_FinalFlowOpts`, just before `FgCodeMotion`. A variable assigned in both
+  arms and tested once behind them is a real join instead, and the second arm falls into it.
+- `FgDoCommonTailMerge` takes two jumps to the same label and keeps the code of one of them; the other
+  block keeps only its differing head and gets a `jmp` into the kept copy. The pass is handed the two
+  blocks as a pair and keeps the second of the pair; the pair came as (second arm, first arm) when the
+  label was the function's exit and as (first arm, second arm) when it was a pop block (observed in
+  the arguments, the list code itself was not read):
+
+  | the arms run on to | kept copy | shape |
+  |---|---|---|
+  | the function's own exit: one `return` behind an enclosing `if`, registers pushed at entry | the **first** arm's | second arm = its head behind the `ret`, `jmp` back |
+  | a pop block made by shrink wrapping: an early guard with a `return` of its own in front, registers pushed late | the **second** arm's | first arm = its head, `jmp` forward over the second head; the same bytes as an assignment in both arms and one test |
+
+- Because the copies exist until after register allocation, the operand order can differ from the
+  one-test form: here `packet->owner->object_id` is loaded before `opponent->object_id` in each copy
+  and after it when the test is written once (measured, not explained).
+
+```c
+if (packet != NULL && packet->owner != NULL && packet->owner->objptr != NULL) {
+    object = packet->owner->objptr;
+    if (object->player.character_context == CHARACTER_CONTEXT_FORCE_PUSH) {
+        opponent = object->player.force_target;
+        if (opponent != NULL && (line_of_sight[...] & ((u64)1 << opponent->object_id)) != 0) {
+            return 1.0f;
+        }
+    } else {
+        opponent = (GAMEOBJECT *)packet->opponent;
+        if (opponent != NULL && (line_of_sight[...] & ((u64)1 << opponent->object_id)) != 0) {
+            return 1.0f;
+        }
+    }
+}
+return 0.0f;
+```
+
+With `if (packet == NULL || ...) return 0.0f;` in front and the same two arms, the second copy is kept
+and the code equals the one-test form except for the place of `push esi`; with the one-test form no
+guard shape reaches retail. So read the three signs together (block behind the `ret` with a backward
+`jmp`, entry pushes, operand order) before writing a statement twice.
+
+The same pass explains a **hoisted return value**. When both arms of the last `if` end in a `return K;`
+of their own, each arm holds a `mov eax, K` when the late flow optimisation runs; the two are merged
+into one in front of the branch (`cmp ..., 0 / mov eax, 1 / je`), and the peephole pass then uses the
+register for an equal constant in the arm (`and ebp, eax`). With a single `return K;` behind the
+`if`/`else` there is one return block at that time; `FgCodeMotion` copies it into each arm afterwards
+and the `mov eax, K` stays between the pops. `Action_SetInvulnerable`:
+`if (enabled) { ...; return 1; } object->invulnerable = 0; return 1;` inside the `else if`, in front of
+the function's last `return 1;`.
+
+`UpdateGameMenu` (not exact yet, 84.7% to 93.1%) gave two more readings of the layout table. Retail
+with the `then` block right behind the tests of an `||` and the `else if` block behind it (ours: `else`
+block first) was not one condition: the first tests set the flag the last one reads,
+`if (Menu_InSaveFlow != 0 || Menu_InLoadFlow != 0) { menu_active = 1; } if (menu_active != 0) {...}
+else if (...)`, like the two `menu_active` statements above it. And two neighbouring `else if` arms with
+the same one-statement body, where retail jumps from the first arm's last test forward into the second
+arm's body and ours keeps two copies of the body, were one `else if ((a && b && c) || (d && e))`.
+
+The opposite case: an expression that both arms of an `if`/`else` compute, which VC8 computes once
+in front of the branch (ours) while retail computes it in each arm, with an f32 store and reload
+(`fstp dword [esp+N]` / `fld dword [esp+N]`) in one arm right behind it. Writing the value once, as a
+local, as an `(f32)` cast or with the other constant spelling (`0.5`, `0.5f`, `/ 2.0`) is computed once
+just the same. Retail had **compound assignments to the member**: `z *= 0.5f; z += fraction * maximum;`
+in one arm and `z *= 0.5f; z -= fraction * maximum;` in the other. The first store is dead and goes
+away, but its rounding to f32 stays as the store and reload through a temporary, and nothing is shared
+between the arms (`MovePlayer_GUNSHIPIN`, exact; its twin `MovePlayer_CIRCLE` computes the same thing
+with a `half_speed` local in one arm and is still open).
+
+Still open, with the same kind of difference (which of several equal exits the conditional jumps land
+on): `Stage5_Alt_Update` (retail has the `pop edi` exit behind the first case's loop; case order and
+`return` in place of `break` change nothing, a `void` return makes no block of its own),
+`PC_DEVICE_BACKEND::SetSurfaceRenderTarget` (retail keeps the viewport statements in the first arm and
+puts `SetRenderTarget(index, NULL)` behind the exit), `ReadPad`, `NuAllocDumpRecords` (retail tests the
+record again behind the bad-pointer report although it is known).
 
 ## Where EBX, EBP, ESI and EDI are pushed (shrink wrap)
 
@@ -106,11 +337,134 @@ universal, `Action_MoveForward` gets worse). The push position often follows fro
 (a value really used at entry, an inlined helper, a loop shape); check the first differing instruction
 first.
 
+### Where the saves and restores go (read from c2.dll, traced)
+
+`MscShrinkWrap` works on the block list in layout order, after the instructions have their registers.
+`MscSWGatherLiveness` marks the blocks that mention each register; two passes (`MscSWReachOut`,
+`MscSWReachIn`) turn that into the region: a block is in the region of a register when a mention reaches
+it from above and another one can be reached from it. `MscSWSaveRestoreLoc` then looks at every block of
+the region whose predecessors are not all inside:
+
+| the predecessors of the region block | where the `push` goes |
+|---|---|
+| none is in the region | the start of this block |
+| some are; an outside one has this block as its only successor | the start of **that predecessor** |
+| some are; the outside one falls through into this block and also branches elsewhere | the end of the predecessor, on the fall-through |
+| some are; the outside one **jumps** here | no place: `MscExpandSaveLoc` takes the nearest block that dominates every save place, and the region grows to it |
+
+Restores mirror this (`MscExpandRestoreLoc`; taken from the traced places, the routine was not read line
+by line): a `pop` stands in a block whose predecessors are all in
+the region, or on a fall-through edge; a restore that would be needed on a **jump** into a block that
+paths without the register also reach makes the region grow over that block, which then asks for a
+save on its other predecessors, and so on until nothing changes. More than one save place always
+becomes one at the common dominator. So a late push survives only where every way out of the region
+is a block of its own or a fall-through.
+
+What this means for the return blocks (micro-tests, the dump of the save and restore places per
+register is the tracer hook of this round):
+
+- **One `return K;` behind the enclosing `if`**: every jump that reaches it has its own copy of
+  `mov eax, K / jmp exit` at this stage ([Return blocks](#return-blocks)), so each path pops what it
+  pushed in its own copy. The registers are pushed late and the function ends in several
+  `mov eax, K / pop / ret` runs (or, with early `return K;` guards, in one epilogue that the guards
+  enter behind the pops).
+- **The inner arm ends in its own `return K;` and the same `return K;` follows the enclosing `if`**:
+  the trailing return is one block, shared by the failed guards (which never touched the register) and
+  by a failed test behind the register's first load. The pop cannot stand on that jump, the region
+  grows to the function entry, and retail shows `push reg` right behind the first compare, every guard
+  jumping to one `mov eax, K / pop reg / ret`:
+
+  ```c
+  if (first_time != 0) {
+      if (packet != NULL && packet->owner != NULL && packet->owner->objptr != NULL) {
+          object = packet->owner->objptr;
+      }
+      if (object != NULL) {
+          for (...) { ... }
+          return 1;
+      }
+  }
+  return 1;
+  ```
+
+  `Action_SetCanTakeOver` is exact this way. The early-guard form (`if (first_time == 0) return 1;`)
+  pushes `EDI` behind the guards, and the fully nested form with one `return 1;` gives three return
+  runs. The sign is a register pushed at entry that the early exits do not need, with the pop **behind**
+  `mov eax, K` in the one exit.
+- **A register used only inside a loop** is pushed at the start of the loop's landing pad, the empty
+  block that `LgMakeLandingPad` puts in front of every loop header (second row of the table: the pad's
+  only successor is the header). The pad stays a block of its own behind the block that holds the
+  initialisations and parameter loads, so the push comes last in front of the loop:
+  `push esi / push edi / mov edi, [mask] / ... / push ebp`. Retail with that push in one run with the
+  others (`push ebp / push esi / push edi`, `PCBuildModelLayerList`) had the initialisations in the same
+  block as the pad. `while`, `for`, `do` with `break`, the initialisations at the declarations or in the
+  `for` header all keep the two blocks apart; open.
+- **A parameter loaded at entry in retail and behind the zero-trip test in ours** (`push ebx / mov ebx,
+  [buf]` in front of the first call, `AIScriptCopyConditions`, `AIScriptCopyActions`,
+  `antinodeEditor_GetNearestAntinode`: a list loop behind one call, the parameter used only in the
+  loop). The load is placed by the register allocator before `MscShrinkWrap` runs, and the push
+  follows it. `while`, `for`, `if` plus `do`, and an early `return` all load behind the test; only a loop
+  that is not rotated (a flag loop) loads in the entry block, and that changes the loop. Open.
+
+## Loop rotation: when the test is copied to the bottom
+
+Read from c2.dll and checked on micro-tests (2026-12-05). Rotation is one step of loop recognition
+(`LgBuildLoopGraph`, called from `FgDFOReorderLoopRecog` right after the block reordering and before every
+optimisation): `LgZtripTest1` copies the loop's **header block** (everything from the loop top up to and
+including the first conditional branch) in front of the loop and moves the original to the bottom. There is
+no size limit and no cost estimate, and calls in the test do not matter. (`FgTryLoopInversion` is a second
+mechanism that only runs when optimising for size.) The copy is made only when all of these hold at that
+moment, i.e. for the code as the front end wrote it:
+
+1. the loop is reducible and has no `__try` region (`LgFindLoops` flag);
+2. the last block of the loop ends in an unconditional jump to the header (so not `do ... while`);
+3. `LgHasZtripTest`: the header ends in a conditional branch whose **taken** target lies outside the loop,
+   in the directly enclosing loop (or in no loop for an outermost loop);
+4. `LgUsefulZtripTest`: the body is not empty;
+5. `LgDontDupLoopTest`: the header holds none of two special instructions (not reached by ordinary code;
+   intrinsics and calls in the test are copied like anything else).
+
+Condition 3 is the one that source shapes fail. The front end writes `while (c)` as "jump out unless `c`",
+`if (c) break;` as a jump out, and a `continue` in a `while` as a jump straight to the header (it does not
+make a second loop). So:
+
+| source | result |
+|---|---|
+| `while (a)`, `for (;a;)`, `while (a && b)`, `for (;;) { if (!a) break; ... }`, `while (1) { if (a) {...} else break; }` | rotated: guard in front, test of `a` at the bottom; a `continue` jumps to the bottom test |
+| `for (;;) { x = f(); if (x == 0) break; use(x); }`, `while ((x = f()) != 0)` | rotated, and the statements in front of the first test are copied with it (one copy in front of the loop, one at the bottom) |
+| `while (a \|\| b)`, `while (!(a && b))` | not rotated: the first branch jumps *into* the body |
+| the test is an inlined function with a branch of its own: `if (x >= n) return false; ...; return true;`, `if (c) return 1; return 0;`, `return a && b;` | not rotated: the first branch goes to the helper's `return`, which is still inside the loop; `return a < b;` is rotated |
+| `done = 0; while (!done && a)`, `while (p == NULL && tries > 0)` with every path of the body setting the flag to a known value | rotated on the flag, then both copies of the flag test are folded away: what is left looks unrotated (see the flag rule below) |
+| `?:` or a comparison of a logical value as the condition | the header is copied, but it is not the whole test; the result has a top test and a backward `jmp` |
+| the last statement is `if (c) continue; break;` | a conditional jump from the bottom back to the top test |
+| two real back edges to one top: `top: while (a) { ... goto top; }` | two nested loops with one header; the inner test leaves both loops at once, so nothing is rotated |
+| `while (a) ;` | the header's own branch is turned round and jumps to itself |
+
+### Two back edges
+
+A rotated loop has one bottom test. Two backward `jmp top` come from an **unrotated** loop:
+
+- the last block of the body is short (`store; jmp top`, up to 20 bytes) and `FgCodeMotion` copied it into
+  each arm that jumped to it (`LoadSourceLines`: `line.length = 0;` once in the source, twice in retail);
+- in a loop that was never rotated (`\|\|`, a helper returning `a && b`) the arms of an `if`/`else` at the
+  end of the body are not merged at all, so each keeps its own copy of the closing statements; in a flag
+  loop (rotated first, then folded) they are merged as usual.
+
+### Reading retail
+
+| retail | the source |
+|---|---|
+| top test, backward `jmp`, and the test is the first lines of a small helper that has an out-of-line copy nobody calls | `while (Helper(...))` with the helper inlined: `ShaderCompilerParser::LoadSourceLines` is `while (ReadLine(input, &offset, &line)) { ... }` (61 differing instructions down to 1) |
+| top test of a counter, the pointer cleared at the loop top (`xor esi, esi` / `test ebx, ebx` / `jle`), the counter decremented as the first thing in the body, a failed attempt jumping to the clear and a `NULL` result jumping behind it | `while (p == NULL && tries > 0) { --tries; p = f(); if (p != NULL && rejected) { p = NULL; } }`: the pointer is the flag. A `for (tries = 50; tries > 0; --tries) { ...; break; }` is rotated (`SpawnMeleeCreatureType`) |
+| bottom test of a pointer that the top test has just shown to be non-`NULL` (`mov ecx, esi` / `test ecx, ecx` / `mov esi, [esi]` / `jne top`), with the load of the next element between the test and the jump and once in front of the loop | both pointers are advanced at the end of the body and the condition tests both: `next = knot->next; while (knot != NULL && next != NULL) { ...; knot = next; next = next->next; }`. With `for (...; knot != NULL; knot = next) { next = knot->next; if (next == NULL) break; ... }` VC8 removes the bottom test and the loop looks unrotated (`SplineObject::Draw`, exact) |
+| `lea edi, [ecx + eax]` / `mov eax, edi` and the following compare uses `eax`, where ours compares the first register and copies afterwards | the pointer that walks was the variable and the kept start value was a repeated expression: `c = text->data + *position; ...; Append(text->data + *position, count);`, not a `start` local copied into `c` (`ReadLine`, exact) |
+| `cmp; jmp` at the bottom into the `je exit` of the top test | not a rotation difference: both copies of the test exist and the function's return block lies elsewhere (block layout, `AIPathNodeDistanceToPathNode`) |
+
 ## Loops and merged tails
 
 - **A loop that keeps its test at the top (`test / jcc exit` ... `jmp top`, no copy of the test at the
-  bottom) is a flag loop.** VC8 copies only the first conjunct of a loop condition to the bottom
-  (rotation). With `done = 0; while (!done && a && b) { if (...) { done = 1; } else if ... }` that first
+  bottom) is most often a flag loop** (the other sources are in the table above). VC8 copies only the
+  first conjunct of a loop condition to the bottom (rotation). With `done = 0; while (!done && a && b) { if (...) { done = 1; } else if ... }` that first
   conjunct is the flag: its entry copy folds (the flag is 0), its bottom copy is threaded per path (the
   arm that sets the flag jumps to the exit, every other arm jumps straight back to the top), and the
   flag itself disappears. What is left is the unrotated test of `a && b` with a backward `jmp` from

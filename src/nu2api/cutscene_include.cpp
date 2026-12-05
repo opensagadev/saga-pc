@@ -1039,16 +1039,16 @@ extern "C" {
             for (i = 0; i < system->count; ++i) {
                 CUT_LOAD_LOCATOR *locator = &system->locators[i];
                 CUT_LOAD_LOCATOR_INSTANCE *target = &instance->locators[i];
-                u8 flags = system->types[locator->type_index].flags;
-                if ((flags & CUTLOCATOR_DEBRIS) != 0) {
+                CUT_LOAD_LOCATOR_TYPE *type = &system->types[locator->type_index];
+                if ((type->flags & CUTLOCATOR_DEBRIS) != 0) {
                     if ((locator->flags & CUTLOC_PERSISTENT) != 0) {
                         target->effect.index = -1;
                     }
-                } else if ((flags & CUTLOCATOR_FUNCTION) != 0) {
+                } else if ((type->flags & CUTLOCATOR_FUNCTION) != 0) {
                     /* This type has no per-instance allocation. */
-                } else if ((flags & CUTLOCATOR_VFX) != 0) {
+                } else if ((type->flags & CUTLOCATOR_VFX) != 0) {
                     target->effect.index = -1;
-                } else if ((flags & CUTLOCATOR_LOOK_AT) != 0) {
+                } else if ((type->flags & CUTLOCATOR_LOOK_AT) != 0) {
                     buffer->addr = (buffer->addr + 3) & ~3;
                     target->effect.focus = (CUT_LOAD_FOCUS_TARGET *)buffer->void_ptr;
                     buffer->addr += 24;
@@ -1056,7 +1056,7 @@ extern "C" {
                     if (locator->tracks_self != 0) {
                         target->effect.focus->self = locator;
                     }
-                } else if ((flags & CUTLOCATOR_SFX) != 0) {
+                } else if ((type->flags & CUTLOCATOR_SFX) != 0) {
                     buffer->addr = (buffer->addr + 15) & ~15;
                     target->effect.sound = (CUT_LOAD_SOUND_STATE *)buffer->void_ptr;
                     buffer->addr += 16;
@@ -1878,6 +1878,7 @@ extern "C" {
         u32 flags = animation->node_flags[0];
         NUVEC scale;
         NUVEC base_scale;
+        NUANGVEC angle;
         if (animation->curve_count > 6) {
             *visible = (i32)(values[6] < 0.0f ? values[6] - 0.5 : values[6] + 0.5);
         } else {
@@ -1891,12 +1892,14 @@ extern "C" {
                 *animation_index = character->animation_index;
             }
             if (start_frame != NULL) {
-                if (*animation_index == 0 || *animation_index == 255) {
-                    *start_frame = 0.0f;
-                } else if (animation->curve_count > 10) {
-                    *start_frame = values[10];
+                if (*animation_index != 0 && *animation_index != 255) {
+                    if (animation->curve_count > 10) {
+                        *start_frame = values[10];
+                    } else {
+                        *start_frame = character->start_frame;
+                    }
                 } else {
-                    *start_frame = character->start_frame;
+                    *start_frame = 0.0f;
                 }
             }
         } else if (start_frame != NULL) {
@@ -1913,7 +1916,6 @@ extern "C" {
             }
         }
         if (flags & 1) {
-            NUANGVEC angle;
             angle.x = (i32)(values[3] * AIPathAngularScale);
             angle.y = (i32)(values[4] * AIPathAngularScale);
             angle.z = (i32)(values[5] * AIPathAngularScale);
@@ -4499,7 +4501,6 @@ extern "C" {
     static void instNuGCutSceneUpdate(INSTNUGCUTSCENE *instance, i32 paused, i32 skip, f32 elapsed) {
         CUT_SCENE_LOAD *scene = instance->scene;
         f32 overflow;
-        i32 repeat_count;
         instance->flags_8c &= ~NUGCUTSCENE_PLAY_CAMERA_CHANGED;
         instance->synchro = cutscene_synchro_counter;
         if ((instance->flags_88 & NUGCUTSCENE_INST_SUSPENDED) != 0 || (scene->flags & CUTSCENE_STREAM_PENDING) != 0) {
@@ -4581,10 +4582,9 @@ extern "C" {
                             }
                             instance->current_frame = 2.0f - instance->current_frame;
                         } else {
-                            repeat_count = instance->repeat_count;
-                            if (repeat_count > 0) {
+                            if (instance->repeat_count > 0) {
                                 overflow = 1.0f - instance->current_frame;
-                                instance->repeat_count = repeat_count - 1;
+                                instance->repeat_count--;
                                 instNuGCutSceneStart(instance);
                                 instance->flags_88 |= NUGCUTSCENE_INST_ADVANCING;
                                 instance->current_frame += overflow;
@@ -4644,9 +4644,7 @@ extern "C" {
                                 CutSceneStreamDiagnostic(instance->scene->filename);
                                 if (CutSceneSingleStreamBuffer < 2) {
                                     copyAnims(instance->scene,
-                                              (CUT_SCENE_LOAD *)((instance->flags_88 & NUGCUTSCENE_INST_STREAM_BUFFER_1) != 0
-                                                                     ? instance->stream_buffer_1
-                                                                     : instance->stream_buffer_0));
+                                              (CUT_SCENE_LOAD *)instance->stream_buffers[instance->active_stream_buffer & 1]);
                                 } else {
                                     CutSceneSwapStreamAsset(instance);
                                 }
@@ -4671,9 +4669,8 @@ extern "C" {
                             instance->end_callback = NULL;
                             callback(instance);
                         }
-                        repeat_count = instance->repeat_count;
-                        if (repeat_count > 0) {
-                            instance->repeat_count = repeat_count - 1;
+                        if (instance->repeat_count > 0) {
+                            instance->repeat_count--;
                             overflow = instance->current_frame - ((f64)scene->duration - 1.0);
                             if (overflow > scene->duration) {
                                 overflow = 0.0f;

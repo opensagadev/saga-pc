@@ -1550,10 +1550,8 @@ void PC_INPUT_RUNTIME::InitXInputCaps(const PC_XINPUT_CAPABILITIES *caps, PC_INP
 void PC_INPUT_RUNTIME::NormalizeAxisPair(i16 *x, i16 *y) {
     f32 vx = (f32)*x;
     f32 vy = (f32)*y;
-    f32 ax;
-    f32 ay;
-    NU_FABS_STORE(ax, vx);
-    NU_FABS_STORE(ay, vy);
+    f32 ax = PCInputFabs(vx);
+    f32 ay = PCInputFabs(vy);
     f32 square = ax * ax + ay * ay;
     f32 magnitude = NuFsqrt(square);
     f32 ratio;
@@ -1565,9 +1563,9 @@ void PC_INPUT_RUNTIME::NormalizeAxisPair(i16 *x, i16 *y) {
         ratio = 1.0f;
     }
     f32 scale = ratio * magnitude;
-    scale = (f32)(scale * 0.000030517578125);
-    vx = scale * vx;
-    vy = scale * vy;
+    ratio = (f32)(scale * 0.000030517578125);
+    vx = ratio * vx;
+    vy = ratio * vy;
     if (vx < -32767.0) {
         vx = -32767.0f;
     }
@@ -1680,10 +1678,11 @@ extern "C" {
 }
 
 void PC_INPUT_RUNTIME::SetKeyboardUiOverride(i32 value) {
-    i32 previous = keyboard_ui_override;
-    keyboard_ui_override = value;
-    if (previous != value) {
+    if (value != keyboard_ui_override) {
+        keyboard_ui_override = value;
         nu_keyboard_repeat_countdown = 6;
+    } else {
+        keyboard_ui_override = value;
     }
 }
 
@@ -2536,12 +2535,7 @@ extern "C" void NuKeyboardDisableDevices(void) {
 extern "C" {
 
     void TextInputSetKeyboardOverride(i32 mode) {
-        PC_INPUT_RUNTIME *manager = nu_input_state;
-        i32 previous = manager->keyboard_ui_override;
-        manager->keyboard_ui_override = (u8)mode;
-        if (mode != previous) {
-            nu_keyboard_repeat_countdown = 6;
-        }
+        nu_input_state->SetKeyboardUiOverride(mode);
     }
 }
 
@@ -4133,27 +4127,26 @@ extern "C" i32 PcInput_ScanForAnyInput(u32 excluded, u8 kinds, i32 *kind, i32 *v
         if ((skip_active && runtime->mouse.port_activity[port]) || (excluded & (1u << port))) {
             continue;
         }
-        PC_INPUT_CAPTURE *capture = &runtime->staged_capture[port];
         i32 selected_kind;
         i32 selected_value;
         if ((u32)(port - 10) <= 3) {
-            if ((kinds & 16) && capture->kind[0]) {
+            if ((kinds & 16) && runtime->staged_capture[port].kind[0]) {
                 selected_kind = runtime->staged_capture[port].kind[0];
                 selected_value = runtime->staged_capture[port].value[0];
-            } else if ((kinds & 8) && capture->kind[1]) {
+            } else if ((kinds & 8) && runtime->staged_capture[port].kind[1]) {
                 selected_kind = runtime->staged_capture[port].kind[1];
                 selected_value = runtime->staged_capture[port].value[1];
-            } else if ((kinds & 4) && capture->kind[2]) {
+            } else if ((kinds & 4) && runtime->staged_capture[port].kind[2]) {
                 selected_kind = runtime->staged_capture[port].kind[2];
                 selected_value = runtime->staged_capture[port].value[2];
             } else {
                 continue;
             }
         } else {
-            if ((kinds & 2) && capture->kind[0]) {
+            if ((kinds & 2) && runtime->staged_capture[port].kind[0]) {
                 selected_kind = runtime->staged_capture[port].kind[0];
                 selected_value = runtime->staged_capture[port].value[0];
-            } else if ((kinds & 1) && capture->kind[2]) {
+            } else if ((kinds & 1) && runtime->staged_capture[port].kind[2]) {
                 selected_kind = runtime->staged_capture[port].kind[2];
                 selected_value = runtime->staged_capture[port].value[2];
             } else {

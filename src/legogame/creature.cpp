@@ -556,7 +556,7 @@ void DeactivateCharacter(char *name) {
         return;
     }
     object = GetNamedGameObject(WORLD->ai_sys, name);
-    if (object != NULL && (FreePlay == 0 || (object->flags_1f8 & APIOBJECT_CREATURE) != 0)) {
+    if (object != NULL && (FreePlay == 0 || object->creature)) {
         DeactivateGameObject(object);
     }
 }
@@ -663,7 +663,7 @@ void ClearAICreatures() {
     i32 i;
     GAMEOBJECT *object = Obj;
     for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
-        if ((object->flags_1fc & APIOBJECT_FLAG_IN_USE) != 0 && (object->flags_1f8 & APIOBJECT_CREATURE) != 0) {
+        if ((object->flags_1fc & APIOBJECT_FLAG_IN_USE) != 0 && object->creature) {
             FreeTorpedoPacket(&object->player.torpedo);
             RemoveGameObject(object, 1);
         }
@@ -682,7 +682,7 @@ void StoreProgressAICharacter(LEVEL_PROGRESS *progress) {
     saved->disabled_ai_object_mask[0] = 0;
     saved->disabled_ai_object_mask[1] = 0;
     for (index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
-        if ((object->flags_1fc & APIOBJECT_FLAG_IN_USE) != 0 && (object->flags_1f8 & APIOBJECT_CREATURE) != 0 &&
+        if ((object->flags_1fc & APIOBJECT_FLAG_IN_USE) != 0 && object->creature &&
             object->ai_packet.reset_mode == AIPACKET_RESET_DISABLED) {
             u64 bit = (u64)1 << index;
             saved->disabled_ai_object_mask[0] |= (u32)bit;
@@ -1317,7 +1317,7 @@ void MovePlayer(GAMEOBJECT *object) {
                             }
                         }
                     }
-                    if ((object->flags_1f8 & APIOBJECT_CREATURE) == 0 && (object->portal_flags & APIOBJECT_CATCH_UP_FORBIDDEN) == 0 &&
+                    if (!object->creature && (object->portal_flags & APIOBJECT_CATCH_UP_FORBIDDEN) == 0 &&
                         (object->offscreen_time >= OFFSCREEN_CATCHUP_TIME ||
                          (object->model_draw_result == 0 && (object->player.tag_flags & APIOBJECT_TAG_DISABLED) == 0 &&
                           drop_back_in_timer > 0.0f)) &&
@@ -3176,7 +3176,7 @@ void InitPlayerAI(GAMEOBJECT *object) {
     object->flags_ef0 = (object->flags_ef0 & ~APIOBJECT_CAN_PULL_LEVERS) | (((u32)can_pull_levers << 23) & 0x800000u);
     object->ai_packet.route_mask_low = 0;
     object->ai_packet.route_mask_high = 0;
-    if (FreePlay != 0 && (object->flags_1f8 & APIOBJECT_CREATURE) == 0) {
+    if (FreePlay != 0 && !object->creature) {
         route_mask_word = (u32)CharacterMaskAll;
         object->ai_packet.route_mask_low = route_mask_word;
         route_mask_word = (u32)(CharacterMaskAll >> 32);
@@ -3214,7 +3214,7 @@ void InitPlayerAI(GAMEOBJECT *object) {
     object->collision_scale_override = 1000000000.0f;
     object->flags_ef8_word &= 0xfffffffc;
     object->doomed_escape_locator = NULL;
-    if ((object->flags_1f8 & APIOBJECT_CREATURE) != 0) {
+    if (object->creature) {
         object->flags_ef4 &= ~APIOBJECT_CAN_HELP_WITH_TRIGGERS;
     } else {
         object->flags_ef4 |= APIOBJECT_CAN_HELP_WITH_TRIGGERS;
@@ -3695,7 +3695,7 @@ void ResetAICreatures(AISYS *system) {
     system->reset_flags |= 1;
     object = Obj;
     for (index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
-        if ((object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 || (object->flags_1f8 & APIOBJECT_CREATURE) == 0) {
+        if ((object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 || !object->creature) {
             continue;
         }
         object->flags_1fc_word &= ~APIOBJECT_FLAG_CHARACTER;
@@ -4725,7 +4725,7 @@ GAMEOBJECT *ActivateCharacter(char *name, NUVEC *position, i32 angle) {
         return NULL;
     }
     if (name != NULL && (object = GetNamedGameObject(WORLD->ai_sys, name)) != NULL &&
-        (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0 && (FreePlay == 0 || (object->flags_1f8 & APIOBJECT_CREATURE) != 0)) {
+        (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0 && (FreePlay == 0 || object->creature)) {
         if (object->ai_packet.creature_index == AIPACKET_NO_CREATURE) {
             object->flags_1fc_word |= APIOBJECT_FLAG_CHARACTER;
             AIScriptSetBaseScriptStateByName(&object->ai_packet.script_processor, "Base");

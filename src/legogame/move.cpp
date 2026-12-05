@@ -1089,15 +1089,22 @@ i32 MovePlayer_GUNSHIPIN(GAMEOBJECT *object) {
     NUVEC seek_rates;
     f32 maximum;
     f32 fraction;
-    f32 half_speed;
     u16 heading;
     i32 flicker;
     i32 lean;
     if (object->player_index == -1) {
         return 0;
     }
-    if (BONUS_GUNSHIPA_LDATA == NULL || world->current_level != BONUS_GUNSHIPA_LDATA || world->sock_sys == NULL ||
-        object->sock_index == -1) {
+    if (BONUS_GUNSHIPA_LDATA == NULL) {
+        return 0;
+    }
+    if (world->current_level != BONUS_GUNSHIPA_LDATA) {
+        return 0;
+    }
+    if (world->sock_sys == NULL) {
+        return 0;
+    }
+    if (object->sock_index == -1) {
         return 0;
     }
     object->movement_mode = 3;
@@ -1143,13 +1150,14 @@ i32 MovePlayer_GUNSHIPIN(GAMEOBJECT *object) {
                 maximum = (f32)(object->character_data->game_character->run_speed * 1.5);
                 fraction = (f32)(object->vehicle_hit_timer / (f64)0.4f);
                 if (flicker == 3) {
-                    object->target_velocity.z = fraction * maximum + (f32)(object->target_velocity.z * 0.5);
+                    object->target_velocity.z *= 0.5f;
+                    object->target_velocity.z += fraction * maximum;
                     if (object->target_velocity.z > maximum) {
                         object->target_velocity.z = maximum;
                     }
                 } else {
-                    half_speed = (f32)(object->target_velocity.z * 0.5);
-                    object->target_velocity.z = half_speed - fraction * maximum;
+                    object->target_velocity.z *= 0.5f;
+                    object->target_velocity.z -= fraction * maximum;
                     if (-maximum > object->target_velocity.z) {
                         object->target_velocity.z = -maximum;
                     }
@@ -1186,7 +1194,13 @@ i32 MovePlayer_CIRCLE(GAMEOBJECT *object) {
     if (object->player_index == -1) {
         return 0;
     }
-    if (!CircleLevel(world->current_level) || world->sock_sys == NULL || object->sock_position.sock_index == -1) {
+    if (!CircleLevel(world->current_level)) {
+        return 0;
+    }
+    if (world->sock_sys == NULL) {
+        return 0;
+    }
+    if (object->sock_position.sock_index == -1) {
         return 0;
     }
     object->movement_mode = 3;
@@ -4812,7 +4826,7 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
                         i32 immune = FreePlay != 0 && (object->player.flags_e20 & APIOBJECT_FORCE_LIGHTNING) != 0 &&
                                      (target->character_data->game_character->flags_090 & CHARACTER_RUNTIME_RESIST_ZAP) != 0;
                         i32 damage = immune != 0 ? 0 : target->player_index == -1 ? target->current_hp : 1;
-                        i32 flags = WORLD->current_level == dat_0087b194 && (object->flags_1f8 & APIOBJECT_CREATURE) != 0;
+                        i32 flags = WORLD->current_level == dat_0087b194 && object->creature;
                         if (ObjHitObj(object, target, damage, flags, 0, 1) != 2 &&
                             (object->player.flags_e20 & APIOBJECT_FORCE_CHOKE) != 0 && immune == 0) {
                             target->player.fall_animation_timer = 0.2f;
@@ -5243,7 +5257,7 @@ i32 ForcePushed_SetTargetMom(GAMEOBJECT *object, f32 *seek_rate) {
                 target.z = source->player.external_force.z;
                 distance_squared = NuVecDistSqr(&target, &object->position, &direction);
                 if (!(ForcePushApproachInnerSquare > distance_squared)) {
-                    if (ForcePushApproachOuterSquare > distance_squared) {
+                    if (distance_squared < 0.2f * 0.2f) {
                         distance_squared = (f32)(((f64)NuFsqrt(distance_squared) - (f64)0.1f) / (f64)0.1f);
                     } else {
                         distance_squared = 1.0f;
@@ -10139,8 +10153,7 @@ void MovePlayer_VEHICLEDIRECTIONAL(GAMEOBJECT *object) {
                 if (!outside) {
                     inside = OutSideSplineArea(&object->collision_position, WORLD->camera_splines[17], &a, &b, 1);
                 }
-                if ((object->flags_1f8 & APIOBJECT_CREATURE) == 0 && (object->player.flags_e24 & APIOBJECT_BOUNDARY_TURN) == 0 &&
-                    (outside || inside)) {
+                if (!object->creature && (object->player.flags_e24 & APIOBJECT_BOUNDARY_TURN) == 0 && (outside || inside)) {
                     edge_x = -(b.z - a.z);
                     edge_z = b.x - a.x;
                     object->movement_facing_angle = NuAtan2D(edge_x, edge_z);
@@ -10419,12 +10432,21 @@ i32 MovePlayer_TWIST(GAMEOBJECT *object) {
     if (object->player_index == -1) {
         return 0;
     }
-    if (DOGFIGHTA_LDATA == NULL || world->current_level != DOGFIGHTA_LDATA || world->sock_sys == NULL) {
+    if (DOGFIGHTA_LDATA == NULL) {
+        return 0;
+    }
+    if (world->current_level != DOGFIGHTA_LDATA) {
+        return 0;
+    }
+    if (world->sock_sys == NULL) {
         return 0;
     }
     sock = object->sock_position.sock_index;
     object->movement_mode = 4;
-    if (sock == -1 || (world->sock_sys->socks[sock].flags & SOCK_FLAG_NO_CD) != 0) {
+    if (sock == -1) {
+        return 0;
+    }
+    if ((world->sock_sys->socks[sock].flags & SOCK_FLAG_NO_CD) != 0) {
         return 0;
     }
     object->movement_mode = 4;

@@ -48,7 +48,7 @@ void RegisterTakeOverObject(GAMEOBJECT *object) {
         return;
     }
     level = WORLD->current_level->area_level_index;
-    if (num_takeoverobjects >= 8 || (object->flags_1f8 & APIOBJECT_CREATURE) == 0) {
+    if (num_takeoverobjects >= 8 || !object->creature) {
         return;
     }
     for (index = 0; index < num_takeoverobjects; ++index) {

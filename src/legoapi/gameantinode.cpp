@@ -366,13 +366,13 @@ void *GameAntinode_RegisterAntiNode(void *opaque_system, NUVEC *position, f32 ra
     node->remaining_time = duration;
     switch ((u8)shape) {
         case 1:
-            size = extent_x > extent_z ? extent_x : extent_z;
+            size = node->extent_x > node->extent_z ? node->extent_x : node->extent_z;
             break;
         case 2:
-            size = NuFsqrt(extent_x * extent_x + extent_z * extent_z);
+            size = NuFsqrt(node->extent_x * node->extent_x + node->extent_z * node->extent_z);
             break;
         default:
-            size = radius;
+            size = node->radius;
             break;
     }
     node->radius = size;

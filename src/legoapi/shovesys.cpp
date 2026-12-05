@@ -76,8 +76,8 @@ void ShoveSystemCheckGameObject(GAMEOBJECT *object) {
             continue;
         }
         delta = object->collision_position.x - shove->position.x;
+        absolute_x = ShovesysFabs(delta);
         reach = (f64)object->bounds_radius + shove->radius + ShoveCollisionExpansion;
-        *(i32 *)&absolute_x = *(i32 *)&delta & 0x7fffffff; /* NuFabs */
         if (!(reach > absolute_x)) {
             continue;
         }
@@ -104,7 +104,7 @@ void ShoveSystemCheckGameObject(GAMEOBJECT *object) {
         offset.z = point.z - shove->position.z;
         if (offset.x == 0.0f && offset.z == 0.0f) {
             object->movement_direction_x = ShoveMaximumSpeed;
-            object->movement_direction_z = ShoveMaximumSpeed;
+            object->movement_direction_z = 0.0f;
             object->excluded_platform_id = shove->platform_id;
             return;
         }
@@ -114,8 +114,10 @@ void ShoveSystemCheckGameObject(GAMEOBJECT *object) {
             continue;
         }
         best_penetration = penetration;
-        speed = penetration > ShoveMaximumPenetration ? ShoveMaximumPenetration : penetration;
-        speed = (speed * ShoveMaximumSpeed) / ShoveMaximumPenetration;
+        if (penetration > ShoveMaximumPenetration) {
+            penetration = ShoveMaximumPenetration;
+        }
+        speed = (penetration * ShoveMaximumSpeed) / ShoveMaximumPenetration;
         object->movement_direction_x = (offset.x * speed) / distance;
         object->movement_direction_z = (offset.z * speed) / distance;
         object->excluded_platform_id = shove->platform_id;
