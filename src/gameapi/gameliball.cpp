@@ -2014,9 +2014,9 @@ extern "C" {
         if (key->particle_cursor >= key->particle_count) {
             key->particle_cursor = 0;
         }
-        DEBRISPARTICLE *particle =
-            (effect->particle_type == 7 ? &key->particle_chunks[key->particle_cursor / 12]->particles[key->particle_cursor % 12]
-                                        : &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32]);
+        DEBRISPARTICLE *particle = effect->particle_type == 7
+                                       ? &key->particle_chunks[key->particle_cursor / 12]->particles[key->particle_cursor % 12]
+                                       : &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
         key->particle_cursor++;
         particle->start_time = time;
         key->emission_epoch = time;
@@ -2026,17 +2026,17 @@ extern "C" {
         NUVEC displacement;
         NuVecScale(&displacement, &effect->emitter_velocity, time - key->emission_time);
 
-        random_position.x = (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->emitter_random_extent.x - effect->emitter_random_extent.x);
-        random_position.y = (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->emitter_random_extent.y - effect->emitter_random_extent.y);
-        random_position.z = (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->emitter_random_extent.z - effect->emitter_random_extent.z);
+        random_position.x = NuRandFloatSeeded(&debrisseed) * 2.0f * effect->emitter_random_extent.x - effect->emitter_random_extent.x;
+        random_position.y = NuRandFloatSeeded(&debrisseed) * 2.0f * effect->emitter_random_extent.y - effect->emitter_random_extent.y;
+        random_position.z = NuRandFloatSeeded(&debrisseed) * 2.0f * effect->emitter_random_extent.z - effect->emitter_random_extent.z;
         NuVecMtxTransformVU0(&random_position, &random_position, &key->emitter_orientation);
         particle->position.x = random_position.x + displacement.x;
         particle->position.y = random_position.y + displacement.y;
         particle->position.z = random_position.z + displacement.z;
 
-        random_position.x = (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->momentum_random_x - effect->momentum_random_x);
+        random_position.x = NuRandFloatSeeded(&debrisseed) * 2.0f * effect->momentum_random_x - effect->momentum_random_x;
         random_position.y = (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->rotor_speed_x - effect->rotor_speed_x) + effect->momentum_base;
-        random_position.z = (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->rotor_speed_y - effect->rotor_speed_y);
+        random_position.z = NuRandFloatSeeded(&debrisseed) * 2.0f * effect->rotor_speed_y - effect->rotor_speed_y;
         NuVecMtxTransformVU0(&random_position, &random_position, &key->emitter_orientation);
         particle->momentum.x = random_position.x;
         particle->momentum.y = random_position.y;
@@ -2055,9 +2055,9 @@ extern "C" {
             if (key->particle_cursor >= key->particle_count) {
                 key->particle_cursor = 0;
             }
-            DEBRISPARTICLE *trail_particle =
-                (effect->particle_type == 7 ? &key->particle_chunks[key->particle_cursor / 12]->particles[key->particle_cursor % 12]
-                                            : &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32]);
+            DEBRISPARTICLE *trail_particle = effect->particle_type == 7
+                                                 ? &key->particle_chunks[key->particle_cursor / 12]->particles[key->particle_cursor % 12]
+                                                 : &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
             key->particle_cursor++;
             *trail_particle = *particle;
             trail_particle->start_time += static_cast<f32>(trail + 1) * effect->trail_time;
@@ -2078,9 +2078,9 @@ extern "C" {
         if (effect->particle_type == DEBRIS_PARTICLE_GLASS) {
             return NULL;
         }
-        DEBRISPARTICLE *particle =
-            (effect->particle_type == 7 ? &key->particle_chunks[key->particle_cursor / 12]->particles[key->particle_cursor % 12]
-                                        : &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32]);
+        DEBRISPARTICLE *particle = effect->particle_type == 7
+                                       ? &key->particle_chunks[key->particle_cursor / 12]->particles[key->particle_cursor % 12]
+                                       : &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
         key->particle_cursor++;
         particle->start_time = time;
         key->emission_epoch = time;
@@ -2142,9 +2142,9 @@ extern "C" {
         if (effect->particle_type == DEBRIS_PARTICLE_GLASS) {
             return NULL;
         }
-        DEBRISPARTICLE *particle =
-            (effect->particle_type == 7 ? &key->particle_chunks[key->particle_cursor / 12]->particles[key->particle_cursor % 12]
-                                        : &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32]);
+        DEBRISPARTICLE *particle = effect->particle_type == 7
+                                       ? &key->particle_chunks[key->particle_cursor / 12]->particles[key->particle_cursor % 12]
+                                       : &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
         key->particle_cursor++;
         particle->start_time = time;
         key->emission_epoch = time;
@@ -2215,9 +2215,9 @@ extern "C" {
         if (effect->particle_type == DEBRIS_PARTICLE_GLASS) {
             return NULL;
         }
-        DEBRISPARTICLE *particle =
-            (effect->particle_type == 7 ? &key->particle_chunks[key->particle_cursor / 12]->particles[key->particle_cursor % 12]
-                                        : &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32]);
+        DEBRISPARTICLE *particle = effect->particle_type == 7
+                                       ? &key->particle_chunks[key->particle_cursor / 12]->particles[key->particle_cursor % 12]
+                                       : &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
         key->particle_cursor++;
         particle->start_time = time;
         key->emission_epoch = time;
@@ -2283,9 +2283,9 @@ extern "C" {
         if (effect->particle_type == DEBRIS_PARTICLE_GLASS) {
             return NULL;
         }
-        DEBRISPARTICLE *particle =
-            (effect->particle_type == 7 ? &key->particle_chunks[key->particle_cursor / 12]->particles[key->particle_cursor % 12]
-                                        : &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32]);
+        DEBRISPARTICLE *particle = effect->particle_type == 7
+                                       ? &key->particle_chunks[key->particle_cursor / 12]->particles[key->particle_cursor % 12]
+                                       : &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
         key->particle_cursor++;
         particle->start_time = time;
         key->emission_epoch = time;
@@ -4831,7 +4831,7 @@ extern "C" {
     }
 
     static void edanimcbSetParticleRate(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
-        AnimParams[edanim_nearest_param_id].effect_intervals[edanim_nearest_particle] = ((i32)(((edui_slider_s *)(item))->value));
+        AnimParams[edanim_nearest_param_id].effect_intervals[edanim_nearest_particle] = (i32)(((edui_slider_s *)(item))->value);
     }
 
     void edanimcbCancelParticleTypeMenu(eduimenu_s *unused0, eduimenu_s *unused1) {
@@ -5828,13 +5828,13 @@ extern "C" {
     i32 edbri_planks = 11;
 
     void edbricbSetPlankCount(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
-        edbri_planks = ((i32)(((edui_slider_s *)(item))->value));
+        edbri_planks = (i32)(((edui_slider_s *)(item))->value);
     }
 
     i32 edbri_post_interval = 5;
 
     void edbricbSetPostInterval(eduimenu_s *unused0, eduiitem_s *item, u32 unused2) {
-        edbri_post_interval = ((i32)(((edui_slider_s *)(item))->value));
+        edbri_post_interval = (i32)(((edui_slider_s *)(item))->value);
     }
     struct eduimenu_s *edbri_plankcount_menu = 0;
 
@@ -8485,7 +8485,7 @@ extern "C" {
         struct eduimenu_s *parent = NULL;
         if (item->data != ((i8)(edpp_effect_list))) {
             i32 index;
-            edpp_effect_list = ((i8)(item->data));
+            edpp_effect_list = (i8)(item->data);
             edpp_create_type = -1;
             for (index = 1; index < debinf_count; ++index) {
                 if (debtab[index] != NULL && debtab[index]->category == edpp_effect_list) {
@@ -8878,16 +8878,16 @@ extern "C" {
 
             eduiMenuAddItem(ptljibmenu,
                             eduiItemSliderCreate(0, colours, 0, cbPtlApplyJib, 0.0f, 32.0f, effect->jib_x_frequency, "Jibber X Freq"));
-            grad_jib_x_freq_item = ((edui_slider_s *)(edui_last_item));
+            grad_jib_x_freq_item = (edui_slider_s *)(edui_last_item);
             eduiMenuAddItem(ptljibmenu,
                             eduiItemSliderCreate(0, colours, 0, cbPtlApplyJib, 0.0f, 1000.0f, effect->jib_x_amplitude, "Jibber X Amp"));
-            grad_jib_x_amp_item = ((edui_slider_s *)(edui_last_item));
+            grad_jib_x_amp_item = (edui_slider_s *)(edui_last_item);
             eduiMenuAddItem(ptljibmenu,
                             eduiItemSliderCreate(0, colours, 0, cbPtlApplyJib, 0.0f, 32.0f, effect->jib_y_frequency, "Jibber Y Freq"));
-            grad_jib_y_freq_item = ((edui_slider_s *)(edui_last_item));
+            grad_jib_y_freq_item = (edui_slider_s *)(edui_last_item);
             eduiMenuAddItem(ptljibmenu,
                             eduiItemSliderCreate(0, colours, 0, cbPtlApplyJib, 0.0f, 1000.0f, effect->jib_y_amplitude, "Jibber Y Amp"));
-            grad_jib_y_amp_item = ((edui_slider_s *)(edui_last_item));
+            grad_jib_y_amp_item = (edui_slider_s *)(edui_last_item);
             eduiMenuAttach(parent, ptljibmenu);
             ptljibmenu->x = parent->x + 10;
             ptljibmenu->y = parent->y + 40;
@@ -11219,17 +11219,17 @@ extern "C" {
 
         scratch = ((usize)(buf_end)) & ~((usize)(1));
         scratch -= max_groups * sizeof(i16);
-        group_cells = ((i16 *)(scratch));
+        group_cells = (i16 *)(scratch);
 
         scratch &= ~((usize)(3));
         scratch -= max_groups * sizeof(f32);
-        group_min_x = ((f32 *)(scratch));
+        group_min_x = (f32 *)(scratch);
         scratch -= max_groups * sizeof(f32);
-        group_max_x = ((f32 *)(scratch));
+        group_max_x = (f32 *)(scratch);
         scratch -= max_groups * sizeof(f32);
-        group_min_z = ((f32 *)(scratch));
+        group_min_z = (f32 *)(scratch);
         scratch -= max_groups * sizeof(f32);
-        group_max_z = ((f32 *)(scratch));
+        group_max_z = (f32 *)(scratch);
 
         if (ScaleTerrainT1 == NULL) {
             ScaleTerrainT1 = (TERRAIN_POLYGON_INFO *)NuAlloc(0xc800, "d:\\projects\\game_saga\\gameapi.saga\\gamelib\\terrain.c", 466);
@@ -11244,17 +11244,17 @@ extern "C" {
             WallSplList = (TERRAIN_WALL_POINT *)NuAlloc(0x600, "d:\\projects\\game_saga\\gameapi.saga\\gamelib\\terrain.c", 472);
         }
 
-        terrain = ((TERRSET *)(cursor->char_ptr));
+        terrain = (TERRSET *)(cursor->char_ptr);
         cursor->char_ptr += sizeof(TERRSET);
         terrain->max_platforms = max_platforms;
         terrain->max_group_indices = max_group_indices;
         terrain->max_groups = max_groups;
 
-        terrain->groups = ((TERRAIN_GROUP *)(cursor->char_ptr));
+        terrain->groups = (TERRAIN_GROUP *)(cursor->char_ptr);
         cursor->char_ptr += (max_groups + 0x80) * sizeof(TERRAIN_GROUP) / 2 * 2;
-        terrain->group_indices = ((i16 *)(cursor->char_ptr));
+        terrain->group_indices = (i16 *)(cursor->char_ptr);
         cursor->char_ptr += max_group_indices * sizeof(i16) / 2 * 2;
-        terrain->platforms = ((TERRAIN_PLATFORM *)(cursor->char_ptr));
+        terrain->platforms = (TERRAIN_PLATFORM *)(cursor->char_ptr);
         cursor->char_ptr += terrain->max_platforms * sizeof(TERRAIN_PLATFORM) / 2 * 2;
 
         for (level = 0; level < TERRAIN_INDEX_LEVEL_COUNT; ++level) {
@@ -11301,7 +11301,7 @@ extern "C" {
         TerrWallInfo = 0;
         PlatImpactId = -1;
 
-        group_count = ((i16)(ReadTerrain(((unsigned char *)(path)), 0, ((i16 **)(cursor)), terrain)));
+        group_count = (i16)(ReadTerrain(((unsigned char *)(path)), 0, ((i16 **)(cursor)), terrain));
         terrain->group_count = group_count;
         if (group_count < 0) {
             *cursor = saved_cursor;
@@ -11347,7 +11347,7 @@ extern "C" {
                     if (shape->material[1] > 0xef) {
                         legacy_material = shape->material[1];
                         shape->material[1] = 0;
-                        shape->normal_flags |= ((u8)(legacy_material * 4 + 0x44));
+                        shape->normal_flags |= (u8)(legacy_material * 4 + 0x44);
                     }
 
                     if (shape->material[0] == 0xff) {
@@ -11360,7 +11360,7 @@ extern "C" {
                     }
 
                     if (terrain->file_version == 0) {
-                        shape->normal_flags &= ((u8)(~(TERRAIN_SHAPE_NORMAL_FLAG_FIRST_STEEP | TERRAIN_SHAPE_NORMAL_FLAG_SECOND_STEEP)));
+                        shape->normal_flags &= (u8)(~(TERRAIN_SHAPE_NORMAL_FLAG_FIRST_STEEP | TERRAIN_SHAPE_NORMAL_FLAG_SECOND_STEEP));
                         if (shape->normals[0].y <= 0.707f) {
                             shape->normal_flags |= TERRAIN_SHAPE_NORMAL_FLAG_FIRST_STEEP;
                         }
@@ -11422,7 +11422,7 @@ extern "C" {
                     }
                 }
 
-                batch = ((TERRAIN_SKIN_STREAM *)(batch->polygons + batch->header.count));
+                batch = (TERRAIN_SKIN_STREAM *)(batch->polygons + batch->header.count);
             }
 
             group->radius = NuFsqrt(radius_squared);
@@ -11470,7 +11470,7 @@ extern "C" {
                     terrain_max_z = batch->header.max_z + group->origin.z;
                 }
 
-                batch = ((TERRAIN_SKIN_STREAM *)(batch->polygons + batch->header.count));
+                batch = (TERRAIN_SKIN_STREAM *)(batch->polygons + batch->header.count);
             }
         }
 
@@ -11500,7 +11500,7 @@ extern "C" {
                     group_max_z[group_index] = batch->header.max_z + group->origin.z;
                 }
 
-                batch = ((TERRAIN_SKIN_STREAM *)(batch->polygons + batch->header.count));
+                batch = (TERRAIN_SKIN_STREAM *)(batch->polygons + batch->header.count);
             }
 
             x_distance = (i32)((group_max_x[group_index] + group_min_x[group_index]) * 0.5f - terrain_min_x);
@@ -11519,12 +11519,12 @@ extern "C" {
                 z_cell = TERRAIN_GRID_WIDTH - 1;
             }
 
-            group_cells[group_index] = ((i16)(z_cell * TERRAIN_GRID_WIDTH + x_cell));
+            group_cells[group_index] = (i16)(z_cell * TERRAIN_GRID_WIDTH + x_cell);
         }
 
         terrain->used_cell_count = 0;
         for (cell_index = 0; cell_index < TERRAIN_GRID_CELL_COUNT; ++cell_index) {
-            terrain->cells[terrain->used_cell_count].first_group = ((i16)(terrain->group_index_count));
+            terrain->cells[terrain->used_cell_count].first_group = (i16)(terrain->group_index_count);
             min_x = kBoundsMaximum;
             min_z = kBoundsMaximum;
             max_x = kBoundsMinimum;
@@ -11549,7 +11549,7 @@ extern "C" {
                 }
 
                 ++terrain->cells[terrain->used_cell_count].group_count;
-                terrain->group_indices[terrain->group_index_count] = ((i16)(group_index));
+                terrain->group_indices[terrain->group_index_count] = (i16)(group_index);
                 ++terrain->group_index_count;
             }
 
@@ -11563,7 +11563,7 @@ extern "C" {
         }
 
         platform_cell = &terrain->platform_cell;
-        platform_cell->first_group = ((u16)(terrain->group_index_count));
+        platform_cell->first_group = (u16)(terrain->group_index_count);
 
         platform_count = 0;
         for (group_index = 0; group_index < terrain->group_count; ++group_index) {
@@ -11580,21 +11580,21 @@ extern "C" {
                 debug_index = scene->object_map[(u16)debug_index];
             }
             scene_object_index = (u16)debug_index;
-            group->scene_index = ((u16)(platform_count));
+            group->scene_index = (u16)(platform_count);
             if (scene == NULL) {
                 goto bad_platform;
             }
 
             display_scene = scene->display_scene;
             if (display_scene != NULL) {
-                terrain->group_indices[terrain->group_index_count] = ((i16)(group_index));
+                terrain->group_indices[terrain->group_index_count] = (i16)(group_index);
                 ++terrain->group_index_count;
                 ++platform_cell->group_count;
 
                 platform = &terrain->platforms[group->scene_index];
                 platform->flags = (platform->flags & ~TERRAIN_PLATFORM_FLAG_ROTATING) | (group->platform_flags & 1);
                 platform->scene_object_index = scene_object_index;
-                platform->terrain_group_index = ((i16)(group_index));
+                platform->terrain_group_index = (i16)(group_index);
                 platform->flags &= ~TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
 
                 display_object = NULL;
@@ -11620,14 +11620,14 @@ extern "C" {
                 if (scene_object_index >= scene->object_count) {
                     goto bad_platform;
                 }
-                terrain->group_indices[terrain->group_index_count] = ((i16)(group_index));
+                terrain->group_indices[terrain->group_index_count] = (i16)(group_index);
                 ++terrain->group_index_count;
                 ++platform_cell->group_count;
 
                 platform = &terrain->platforms[group->scene_index];
                 platform->flags = (platform->flags & ~TERRAIN_PLATFORM_FLAG_ROTATING) | (group->platform_flags & 1);
                 platform->scene_object_index = scene_object_index;
-                platform->terrain_group_index = ((i16)(group_index));
+                platform->terrain_group_index = (i16)(group_index);
                 platform->flags &= ~TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
 
                 scene_object = &scene->objects[scene_object_index];
@@ -15544,15 +15544,15 @@ extern "C" {
             return;
         }
         if (current == node) {
-            terrain->spatial_nodes = (((TERRAIN_SPATIAL_CHUNK *)((u8 *)(node)-offsetof(TERRAIN_SPATIAL_CHUNK, node)))->previous);
+            terrain->spatial_nodes = ((TERRAIN_SPATIAL_CHUNK *)((u8 *)(node)-offsetof(TERRAIN_SPATIAL_CHUNK, node)))->previous;
             return;
         }
         do {
             last = current;
-            current = (((TERRAIN_SPATIAL_CHUNK *)((u8 *)(current)-offsetof(TERRAIN_SPATIAL_CHUNK, node)))->previous);
+            current = ((TERRAIN_SPATIAL_CHUNK *)((u8 *)(current)-offsetof(TERRAIN_SPATIAL_CHUNK, node)))->previous;
             if (current == node) {
                 (((TERRAIN_SPATIAL_CHUNK *)((u8 *)(last)-offsetof(TERRAIN_SPATIAL_CHUNK, node)))->previous) =
-                    (((TERRAIN_SPATIAL_CHUNK *)((u8 *)(node)-offsetof(TERRAIN_SPATIAL_CHUNK, node)))->previous);
+                    ((TERRAIN_SPATIAL_CHUNK *)((u8 *)(node)-offsetof(TERRAIN_SPATIAL_CHUNK, node)))->previous;
                 return;
             }
         } while (current != NULL);
@@ -16255,7 +16255,7 @@ extern "C" {
                                 const NUVEC4 *edge_a = &vertices[0];
                                 const NUVEC4 *edge_b = &vertices[1];
                                 NUVEC cross;
-                                cross.x = (edge_b->z * edge_a->y - edge_b->y * edge_a->z);
+                                cross.x = edge_b->z * edge_a->y - edge_b->y * edge_a->z;
                                 cross.y = edge_b->x * edge_a->z - edge_b->z * edge_a->x;
                                 cross.z = edge_a->x * edge_b->y - edge_b->x * edge_a->y;
                                 ScaleTerrain[transformed_count].normals[1] = cross;
@@ -16281,7 +16281,7 @@ extern "C" {
                             const NUVEC4 *edge_a = &vertices[0];
                             const NUVEC4 *edge_b = &vertices[1];
                             NUVEC cross;
-                            cross.x = (edge_b->z * edge_a->y - edge_b->y * edge_a->z);
+                            cross.x = edge_b->z * edge_a->y - edge_b->y * edge_a->z;
                             cross.y = edge_b->x * edge_a->z - edge_b->z * edge_a->x;
                             cross.z = edge_a->x * edge_b->y - edge_b->x * edge_a->y;
                             ScaleTerrain[transformed_count].normals[0] = cross;
@@ -16357,7 +16357,7 @@ extern "C" {
                             const NUVEC4 *edge_a = &vertices[0];
                             const NUVEC4 *edge_b = &vertices[1];
                             NUVEC cross;
-                            cross.x = (edge_a->y * edge_b->z - edge_a->z * edge_b->y);
+                            cross.x = edge_a->y * edge_b->z - edge_a->z * edge_b->y;
                             cross.y = edge_b->x * edge_a->z - edge_b->z * edge_a->x;
                             cross.z = edge_a->x * edge_b->y - edge_b->x * edge_a->y;
                             ScaleTerrain[transformed_count].normals[1] = cross;
@@ -16382,7 +16382,7 @@ extern "C" {
                         const NUVEC4 *edge_a = &vertices[0];
                         const NUVEC4 *edge_b = &vertices[1];
                         NUVEC cross;
-                        cross.x = (edge_b->z * edge_a->y - edge_b->y * edge_a->z);
+                        cross.x = edge_b->z * edge_a->y - edge_b->y * edge_a->z;
                         cross.y = edge_b->x * edge_a->z - edge_b->z * edge_a->x;
                         cross.z = edge_a->x * edge_b->y - edge_b->x * edge_a->y;
                         ScaleTerrain[transformed_count].normals[0] = cross;
@@ -19679,16 +19679,16 @@ extern "C" {
         particle->inverse_lifetime = 64.0 / effect->particle_lifetime;
 
         NUVEC vector;
-        vector.x = (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->emitter_random_extent.x - effect->emitter_random_extent.x);
-        vector.y = (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->emitter_random_extent.y - effect->emitter_random_extent.y);
-        vector.z = (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->emitter_random_extent.z - effect->emitter_random_extent.z);
+        vector.x = NuRandFloatSeeded(&debrisseed) * 2.0f * effect->emitter_random_extent.x - effect->emitter_random_extent.x;
+        vector.y = NuRandFloatSeeded(&debrisseed) * 2.0f * effect->emitter_random_extent.y - effect->emitter_random_extent.y;
+        vector.z = NuRandFloatSeeded(&debrisseed) * 2.0f * effect->emitter_random_extent.z - effect->emitter_random_extent.z;
         NuVecMtxTransformVU0(&vector, &vector, &key->emitter_orientation);
         particle->position.x = vector.x;
         particle->position.y = vector.y;
         particle->position.z = vector.z;
-        vector.x = (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->momentum_random_x - effect->momentum_random_x);
+        vector.x = NuRandFloatSeeded(&debrisseed) * 2.0f * effect->momentum_random_x - effect->momentum_random_x;
         vector.y = (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->rotor_speed_x - effect->rotor_speed_x) + effect->momentum_base;
-        vector.z = (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->rotor_speed_y - effect->rotor_speed_y);
+        vector.z = NuRandFloatSeeded(&debrisseed) * 2.0f * effect->rotor_speed_y - effect->rotor_speed_y;
         NuVecMtxTransformVU0(&vector, &vector, &key->emitter_orientation);
         particle->momentum.x = vector.x;
         particle->momentum.y = vector.y;
@@ -23942,7 +23942,7 @@ extern "C" {
                         edpp_ptls[index].instance_id = EDPP_SHELVED;
                     }
                 }
-                effect->particle_type = ((u8)(item->data));
+                effect->particle_type = (u8)(item->data);
                 GenericDebinfoDmaTypeUpdate(effect);
                 for (index = 0; index < 512; ++index) {
                     if (edpp_ptls[index].effect_index != type || edpp_ptls[index].instance_id != EDPP_SHELVED) {
@@ -23971,7 +23971,7 @@ extern "C" {
                     }
                 }
             } else {
-                effect->particle_type = ((u8)(item->data));
+                effect->particle_type = (u8)(item->data);
             }
         }
         if (menu->parent) {
@@ -25048,7 +25048,7 @@ extern "C" {
             debkeydata[*handle].emission_epoch = debkeydata[*handle].last_update_time;
             debkeydata[*handle].finite = 1;
             debkeydata[*handle].cutoff_distance =
-                (debris_cutoff_camera_vec == NULL ? 0.0f : NuVecDist(position, (NUVEC *)debris_cutoff_camera_vec, NULL));
+                debris_cutoff_camera_vec == NULL ? 0.0f : NuVecDist(position, (NUVEC *)debris_cutoff_camera_vec, NULL);
             if (debkeydata[*handle].process_collision_sound != 0) {
                 volume = 0.0f;
                 if (debtab[effect]->sound_range_override == 0.0f) {

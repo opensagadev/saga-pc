@@ -1456,7 +1456,7 @@ extern "C" {
         }
 
         grid->cells = (i8 **)((buffer->addr + 3) & ~3u);
-        buffer->addr = ((buffer->addr + 3) & ~3u);
+        buffer->addr = (buffer->addr + 3) & ~3u;
         buffer->addr += grid->width * grid->depth * sizeof(char *);
 
         for (row = 0; row < grid->depth; ++row) {
@@ -1627,8 +1627,7 @@ extern "C" {
         for (index = 0; index < lighting_data->anti_light_count; ++index) {
             if (lighting_data->anti_lights[index]->association_mask == 0 ||
                 ((u16)(lighting_data->anti_lights[index]->association_mask) & (u16)(light->association_mask)) != 0) {
-                anti_strength =
-                    (anti_strength > lighting_data->anti_strengths[index] ? anti_strength : lighting_data->anti_strengths[index]);
+                anti_strength = anti_strength > lighting_data->anti_strengths[index] ? anti_strength : lighting_data->anti_strengths[index];
             }
         }
         strength *= 1.0f - anti_strength;
@@ -1839,9 +1838,9 @@ extern "C" {
                     switch (light->type) {
                         case RTL_LIGHT_AMBIENT:
                             if (position != NULL) {
-                                distance_sq = ((position->x - light->position.x) * (position->x - light->position.x) +
-                                               (position->y - light->position.y) * (position->y - light->position.y) +
-                                               (position->z - light->position.z) * (position->z - light->position.z));
+                                distance_sq = (position->x - light->position.x) * (position->x - light->position.x) +
+                                              (position->y - light->position.y) * (position->y - light->position.y) +
+                                              (position->z - light->position.z) * (position->z - light->position.z);
                             } else {
                                 distance_sq = 0.0f;
                             }
@@ -1874,9 +1873,9 @@ extern "C" {
                         case RTL_LIGHT_POINT_BLEND:
                         case RTL_LIGHT_JON_FLICKER:
                             if (position != NULL) {
-                                distance_sq = ((position->x - light->position.x) * (position->x - light->position.x) +
-                                               (position->y - light->position.y) * (position->y - light->position.y) +
-                                               (position->z - light->position.z) * (position->z - light->position.z));
+                                distance_sq = (position->x - light->position.x) * (position->x - light->position.x) +
+                                              (position->y - light->position.y) * (position->y - light->position.y) +
+                                              (position->z - light->position.z) * (position->z - light->position.z);
                             } else {
                                 distance_sq = 0.0f;
                             }
@@ -2012,9 +2011,9 @@ extern "C" {
             NuVecNorm(&data->blended_shadow_direction, &data->blended_shadow_direction);
             data->blended_shadow_value =
                 data->previous_shadow_value * data->shadow_blend + (1.0f - data->shadow_blend) * data->cached_value;
-            data->shadow_blend = (0.0f > data->shadow_blend - rtl_frametime * rtl_shadow_blend_rate
-                                      ? 0.0f
-                                      : data->shadow_blend - rtl_frametime * rtl_shadow_blend_rate);
+            data->shadow_blend = 0.0f > data->shadow_blend - rtl_frametime * rtl_shadow_blend_rate
+                                     ? 0.0f
+                                     : data->shadow_blend - rtl_frametime * rtl_shadow_blend_rate;
         } else {
             data->blended_shadow_direction = data->shadow_direction;
             data->blended_shadow_value = data->cached_value;
@@ -4677,10 +4676,10 @@ void *RTLHelper::CreateObject(void *, i32, i32) {
 
 void RTLHelper::Render(void *object, i32) {
     RTL_LIGHT *light = static_cast<RTL_LIGHT *>(object);
-    i32 colour = (((static_cast<i32>(light->colour.z * 255.0) & 0xff) << 16 | static_cast<i32>(0xff000000)) |
-                  ((static_cast<i32>(light->colour.y * 255.0) & 0xff) << 8) | (static_cast<i32>(light->colour.x * 255.0) & 0xff));
-    i32 dark_colour = (((static_cast<i32>(light->colour.z * 128.0) & 0xff) << 16 | static_cast<i32>(0xff000000)) |
-                       ((static_cast<i32>(light->colour.y * 128.0) & 0xff) << 8) | (static_cast<i32>(light->colour.x * 128.0) & 0xff));
+    i32 colour = ((static_cast<i32>(light->colour.z * 255.0) & 0xff) << 16 | static_cast<i32>(0xff000000)) |
+                 ((static_cast<i32>(light->colour.y * 255.0) & 0xff) << 8) | (static_cast<i32>(light->colour.x * 255.0) & 0xff);
+    i32 dark_colour = ((static_cast<i32>(light->colour.z * 128.0) & 0xff) << 16 | static_cast<i32>(0xff000000)) |
+                      ((static_cast<i32>(light->colour.y * 128.0) & 0xff) << 8) | (static_cast<i32>(light->colour.x * 128.0) & 0xff);
     VuVec position;
     VuVec direction;
     VuVec centre;

@@ -405,13 +405,13 @@ extern "C" {
     f32 EduiScaleX = 16.0f;
 
     i32 EduiScaledX(f32 x) {
-        return (EduiScaleX * x);
+        return EduiScaleX * x;
     }
 
     static f32 EduiScaleY = 8.0f;
 
     i32 EduiScaledY(f32 y) {
-        return (EduiScaleY * y);
+        return EduiScaleY * y;
     }
 
     static void EduiColourRgbToHsv(f32 red, f32 green, f32 blue, f32 *hue, f32 *saturation, f32 *value) {
@@ -1354,7 +1354,7 @@ extern "C" {
     }
 
     static void EduiTextPickCursorRight(edui_textpicker_s *picker) {
-        picker->cursor = ((NuStrLen(picker->value)) < (picker->cursor + 1) ? (NuStrLen(picker->value)) : (picker->cursor + 1));
+        picker->cursor = (NuStrLen(picker->value)) < (picker->cursor + 1) ? (NuStrLen(picker->value)) : (picker->cursor + 1);
     }
 
     static void EduiTextPickDelete(edui_textpicker_s *picker) {
@@ -1975,13 +1975,13 @@ extern "C" {
         pick->uv_x[pick->selected_corner] += stick_x / (pick->zoom * 8192.0);
         pick->uv_y[pick->selected_corner] += stick_y / (pick->zoom * 8192.0);
         pick->uv_x[pick->selected_corner] =
-            (1.0f < ((0.0f > (pick->uv_x[pick->selected_corner]) ? 0.0f : (pick->uv_x[pick->selected_corner])))
-                 ? 1.0f
-                 : ((0.0f > (pick->uv_x[pick->selected_corner]) ? 0.0f : (pick->uv_x[pick->selected_corner]))));
+            1.0f < ((0.0f > (pick->uv_x[pick->selected_corner]) ? 0.0f : (pick->uv_x[pick->selected_corner])))
+                ? 1.0f
+                : ((0.0f > (pick->uv_x[pick->selected_corner]) ? 0.0f : (pick->uv_x[pick->selected_corner])));
         pick->uv_y[pick->selected_corner] =
-            (1.0f < ((0.0f > (pick->uv_y[pick->selected_corner]) ? 0.0f : (pick->uv_y[pick->selected_corner])))
-                 ? 1.0f
-                 : ((0.0f > (pick->uv_y[pick->selected_corner]) ? 0.0f : (pick->uv_y[pick->selected_corner]))));
+            1.0f < ((0.0f > (pick->uv_y[pick->selected_corner]) ? 0.0f : (pick->uv_y[pick->selected_corner])))
+                ? 1.0f
+                : ((0.0f > (pick->uv_y[pick->selected_corner]) ? 0.0f : (pick->uv_y[pick->selected_corner])));
         left = pad->analog_l2;
         right = pad->analog_r2;
         if (pad->analog_l1) {
@@ -1991,11 +1991,11 @@ extern "C" {
             right = pad->analog_r1;
         }
         if (left) {
-            pick->zoom = (1.0f > (pick->zoom - left / 4192.0) ? 1.0f : (pick->zoom - left / 4192.0));
+            pick->zoom = 1.0f > (pick->zoom - left / 4192.0) ? 1.0f : (pick->zoom - left / 4192.0);
             return 1;
         }
         if (right) {
-            pick->zoom = (16.0f < (right / 4192.0 + pick->zoom) ? 16.0f : (right / 4192.0 + pick->zoom));
+            pick->zoom = 16.0f < (right / 4192.0 + pick->zoom) ? 16.0f : (right / 4192.0 + pick->zoom);
             return 1;
         }
         if (pad->digital_buttons_pressed & PAD_BUTTON_SELECT) {
@@ -2081,8 +2081,8 @@ extern "C" void eduiItemGraphAddOnionSkin(eduiitem_s *item, nugraph_s *graph) {
 extern "C" void eduiItemGraphSetCursor(eduiitem_s *item, f32 x, f32 y) {
     edui_graph_s *picker = (edui_graph_s *)item;
     if (item->type == EDUIITEM_GRAPH) {
-        picker->cursor_x = (1.0f < ((0.0f > x ? 0.0f : x)) ? 1.0f : ((0.0f > x ? 0.0f : x)));
-        picker->cursor_y = (1.0f < ((0.0f > y ? 0.0f : y)) ? 1.0f : ((0.0f > y ? 0.0f : y)));
+        picker->cursor_x = 1.0f < ((0.0f > x ? 0.0f : x)) ? 1.0f : ((0.0f > x ? 0.0f : x));
+        picker->cursor_y = 1.0f < ((0.0f > y ? 0.0f : y)) ? 1.0f : ((0.0f > y ? 0.0f : y));
     }
 }
 
@@ -2140,9 +2140,9 @@ extern "C" i32 eduicbProcessGraph(eduimenu_s *menu, eduiitem_s *item, f32 delta_
     picker->cursor_x = stick_x * (1.0 / 8192.0) + picker->cursor_x;
     picker->cursor_y = -stick_y * (1.0 / 8192.0) + picker->cursor_y;
     picker->cursor_x =
-        (1.0f < ((0.0f > picker->cursor_x ? 0.0f : picker->cursor_x)) ? 1.0f : ((0.0f > picker->cursor_x ? 0.0f : picker->cursor_x)));
+        1.0f < ((0.0f > picker->cursor_x ? 0.0f : picker->cursor_x)) ? 1.0f : ((0.0f > picker->cursor_x ? 0.0f : picker->cursor_x));
     picker->cursor_y =
-        (1.0f < ((0.0f > picker->cursor_y ? 0.0f : picker->cursor_y)) ? 1.0f : ((0.0f > picker->cursor_y ? 0.0f : picker->cursor_y)));
+        1.0f < ((0.0f > picker->cursor_y ? 0.0f : picker->cursor_y)) ? 1.0f : ((0.0f > picker->cursor_y ? 0.0f : picker->cursor_y));
     if (pad->analog_l2 && pad->analog_r2) {
         picker->graph->x_scale = 1.0f;
         show_x_scale_help = 60;
@@ -5710,7 +5710,7 @@ extern "C" {
     }
 
     static i32 eduicbProcessSel(eduimenu_s *menu, eduiitem_s *item, f32 unused2, FRAME_PAD *pad) {
-        edui_sel_s *selection = ((edui_sel_s *)(item));
+        edui_sel_s *selection = (edui_sel_s *)(item);
         if (pad->digital_buttons_pressed & EDUI_CURSOR_PRIMARY) {
             eduiMenuHighlight(menu, item);
             if (selection->selected) {
@@ -6184,7 +6184,7 @@ extern "C" {
             f32 text_width = NuQFntPrintLenU(edui_font, eduiPropTextEdit) * (1.0f / EduiScaleX);
             f32 edit_width = draw_width - property->label_width - 4.0;
             f32 caret_x;
-            text_width = (text_width > edit_width ? text_width : edit_width);
+            text_width = text_width > edit_width ? text_width : edit_width;
             EduiDrawRect(draw_x, draw_y, draw_width, row_height, item->colours[2 + item->highlighted], uimtls[0]);
             EduiDrawRect(draw_x + property->label_width + 2.0, draw_y + 2.0, text_width, row_height - 4.0, 0xffffffff, uimtls[0]);
             for (depth = 0; depth < property->depth; depth++) {
@@ -6350,7 +6350,7 @@ extern "C" {
                 f32 line_x0 = guide_x;
                 f32 line_y0 = item_y;
                 f32 line_x1 = guide_x;
-                f32 line_y1 = (item_y + row_height);
+                f32 line_y1 = item_y + row_height;
                 EduiDrawLine(line_x0, line_y0, line_x1, line_y1, 0xff000000, uimtls[0]);
             }
         }
@@ -6367,25 +6367,25 @@ extern "C" {
             }
             if (expander->open) {
                 {
-                    f32 line_x0 = (expander->button_x + 2.0f);
-                    f32 line_y0 = (expander->button_y + expander->button_size * 0.5);
-                    f32 line_x1 = (expander->button_x + expander->button_size - 2.0f);
-                    f32 line_y1 = (expander->button_y + expander->button_size * 0.5);
+                    f32 line_x0 = expander->button_x + 2.0f;
+                    f32 line_y0 = expander->button_y + expander->button_size * 0.5;
+                    f32 line_x1 = expander->button_x + expander->button_size - 2.0f;
+                    f32 line_y1 = expander->button_y + expander->button_size * 0.5;
                     EduiDrawLine(line_x0, line_y0, line_x1, line_y1, button_colours[expander->hover], uimtls[0]);
                 }
             } else {
                 {
-                    f32 line_x0 = (expander->button_x + 2.0f);
-                    f32 line_y0 = (expander->button_y + expander->button_size * 0.5);
-                    f32 line_x1 = (expander->button_x + expander->button_size - 2.0f);
-                    f32 line_y1 = (expander->button_y + expander->button_size * 0.5);
+                    f32 line_x0 = expander->button_x + 2.0f;
+                    f32 line_y0 = expander->button_y + expander->button_size * 0.5;
+                    f32 line_x1 = expander->button_x + expander->button_size - 2.0f;
+                    f32 line_y1 = expander->button_y + expander->button_size * 0.5;
                     EduiDrawLine(line_x0, line_y0, line_x1, line_y1, button_colours[expander->hover], uimtls[0]);
                 }
                 {
-                    f32 line_x0 = (expander->button_x + expander->button_size * 0.5);
-                    f32 line_y0 = (expander->button_y + 2.0f);
-                    f32 line_x1 = (expander->button_x + expander->button_size * 0.5);
-                    f32 line_y1 = (expander->button_y + expander->button_size - 2.0f);
+                    f32 line_x0 = expander->button_x + expander->button_size * 0.5;
+                    f32 line_y0 = expander->button_y + 2.0f;
+                    f32 line_x1 = expander->button_x + expander->button_size * 0.5;
+                    f32 line_y1 = expander->button_y + expander->button_size - 2.0f;
                     EduiDrawLine(line_x0, line_y0, line_x1, line_y1, button_colours[expander->hover], uimtls[0]);
                 }
             }

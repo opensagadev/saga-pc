@@ -1767,7 +1767,7 @@ f32 GetAnimTimeRandom(CHARACTER_MODEL_LAYERS *model, i32 animation) {
     f64 duration;
     if (model != NULL && model->action_animations[animation] != NULL) {
         duration = NuAnimEndFrame(model->action_animations[animation]) - 1.0;
-        return (NuRandFloat() * duration + 1.0);
+        return NuRandFloat() * duration + 1.0;
     }
     return 0.0f;
 }
