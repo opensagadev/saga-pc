@@ -502,6 +502,10 @@ vector).
   AUTO) aspect = b; global = aspect;`, `PC_DEVICE_BACKEND::ApplyAspectMode`).
 - A `?:` that selects a variable or 0 (`cond ? rotation : 0`) was `if (!cond) rotation = 0;`
   (`DrawSubItems`).
+- A byte compared and widened at once (`cmp cl, 5 / movzx ecx, cl / mov edx, 8 / jbe / mov edx, 9 /
+  sub edx, ecx`) where ours widens after the branch: the arithmetic on the byte is written in each arm,
+  the fall-through constant's arm first (`if (d <= 5) { n += 8 - d; } else { n += 9 - d; }`, not `base =
+  8; if (d > 5) base = 9; n += base - d;`, `ReleaseHearts`).
 
 **I81: flags, bitfields and member types at one site.**
 

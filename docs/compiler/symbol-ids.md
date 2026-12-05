@@ -34,8 +34,15 @@ struct big idprobe(struct big *p) { return *p; }
 
 with `/FAs`, once as C and once as C++: the hidden result temporary is named `$T<n>` in the listing, and
 `n` is the counter at that point. Costs measured this way: a bit-field member, named or unnamed, 1 id
-in C and in C++; an anonymous `struct` 1 id in C and 7 in C++ on top of its members; a changed tag
-name or a reordered member 0.
+in C and in C++; any other member 1 id as well (`u8 a[3]` is one member, `u8 a, b, c` three); an
+anonymous `struct` 1 id in C and 7 in C++ on top of its members; a changed tag name or a reordered
+member 0.
+
+`FLOWBOX.state_flags` (gizflow.h) became one `u16` bitfield of eleven named bits (enabled to
+output_state) in place of a byte view and a two-member bitfield: C++ `n` stayed equal and the fragile
+functions stayed exact, C rose by 6 with no loss. The `int` view of the colour picker flags in edui.h (a
+`u32` word and four bitfields in place of a `u8` word, four bitfields and `u8 unknown_6d[3]`) is one
+member less: `n` falls by 1 in both languages and `BoulderSpawn` flips, so it was not kept.
 
 A layout change in a shared header keeps the fragile functions when `n` is the same before and after in
 both languages. `NUMTLATTRIB` became an 8-byte structure (one anonymous union more): merging its two
