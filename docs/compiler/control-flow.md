@@ -248,11 +248,65 @@ universal, `Action_MoveForward` gets worse). The push position often follows fro
 (a value really used at entry, an inlined helper, a loop shape); check the first differing instruction
 first.
 
+## Loop rotation: when the test is copied to the bottom
+
+Read from c2.dll and checked on micro-tests (2026-12-05). Rotation is one step of loop recognition
+(`LgBuildLoopGraph`, called from `FgDFOReorderLoopRecog` right after the block reordering and before every
+optimisation): `LgZtripTest1` copies the loop's **header block** (everything from the loop top up to and
+including the first conditional branch) in front of the loop and moves the original to the bottom. There is
+no size limit and no cost estimate, and calls in the test do not matter. (`FgTryLoopInversion` is a second
+mechanism that only runs when optimising for size.) The copy is made only when all of these hold at that
+moment, i.e. for the code as the front end wrote it:
+
+1. the loop is reducible and has no `__try` region (`LgFindLoops` flag);
+2. the last block of the loop ends in an unconditional jump to the header (so not `do ... while`);
+3. `LgHasZtripTest`: the header ends in a conditional branch whose **taken** target lies outside the loop,
+   in the directly enclosing loop (or in no loop for an outermost loop);
+4. `LgUsefulZtripTest`: the body is not empty;
+5. `LgDontDupLoopTest`: the header holds none of two special instructions (not reached by ordinary code;
+   intrinsics and calls in the test are copied like anything else).
+
+Condition 3 is the one that source shapes fail. The front end writes `while (c)` as "jump out unless `c`",
+`if (c) break;` as a jump out, and a `continue` in a `while` as a jump straight to the header (it does not
+make a second loop). So:
+
+| source | result |
+|---|---|
+| `while (a)`, `for (;a;)`, `while (a && b)`, `for (;;) { if (!a) break; ... }`, `while (1) { if (a) {...} else break; }` | rotated: guard in front, test of `a` at the bottom; a `continue` jumps to the bottom test |
+| `for (;;) { x = f(); if (x == 0) break; use(x); }`, `while ((x = f()) != 0)` | rotated, and the statements in front of the first test are copied with it (one copy in front of the loop, one at the bottom) |
+| `while (a \|\| b)`, `while (!(a && b))` | not rotated: the first branch jumps *into* the body |
+| the test is an inlined function with a branch of its own: `if (x >= n) return false; ...; return true;`, `if (c) return 1; return 0;`, `return a && b;` | not rotated: the first branch goes to the helper's `return`, which is still inside the loop; `return a < b;` is rotated |
+| `done = 0; while (!done && a)`, `while (p == NULL && tries > 0)` with every path of the body setting the flag to a known value | rotated on the flag, then both copies of the flag test are folded away: what is left looks unrotated (see the flag rule below) |
+| `?:` or a comparison of a logical value as the condition | the header is copied, but it is not the whole test; the result has a top test and a backward `jmp` |
+| the last statement is `if (c) continue; break;` | a conditional jump from the bottom back to the top test |
+| two real back edges to one top: `top: while (a) { ... goto top; }` | two nested loops with one header; the inner test leaves both loops at once, so nothing is rotated |
+| `while (a) ;` | the header's own branch is turned round and jumps to itself |
+
+### Two back edges
+
+A rotated loop has one bottom test. Two backward `jmp top` come from an **unrotated** loop:
+
+- the last block of the body is short (`store; jmp top`, up to 20 bytes) and `FgCodeMotion` copied it into
+  each arm that jumped to it (`LoadSourceLines`: `line.length = 0;` once in the source, twice in retail);
+- in a loop that was never rotated (`\|\|`, a helper returning `a && b`) the arms of an `if`/`else` at the
+  end of the body are not merged at all, so each keeps its own copy of the closing statements; in a flag
+  loop (rotated first, then folded) they are merged as usual.
+
+### Reading retail
+
+| retail | the source |
+|---|---|
+| top test, backward `jmp`, and the test is the first lines of a small helper that has an out-of-line copy nobody calls | `while (Helper(...))` with the helper inlined: `ShaderCompilerParser::LoadSourceLines` is `while (ReadLine(input, &offset, &line)) { ... }` (61 differing instructions down to 1) |
+| top test of a counter, the pointer cleared at the loop top (`xor esi, esi` / `test ebx, ebx` / `jle`), the counter decremented as the first thing in the body, a failed attempt jumping to the clear and a `NULL` result jumping behind it | `while (p == NULL && tries > 0) { --tries; p = f(); if (p != NULL && rejected) { p = NULL; } }`: the pointer is the flag. A `for (tries = 50; tries > 0; --tries) { ...; break; }` is rotated (`SpawnMeleeCreatureType`) |
+| bottom test of a pointer that the top test has just shown to be non-`NULL` (`mov ecx, esi` / `test ecx, ecx` / `mov esi, [esi]` / `jne top`), with the load of the next element between the test and the jump and once in front of the loop | both pointers are advanced at the end of the body and the condition tests both: `next = knot->next; while (knot != NULL && next != NULL) { ...; knot = next; next = next->next; }`. With `for (...; knot != NULL; knot = next) { next = knot->next; if (next == NULL) break; ... }` VC8 removes the bottom test and the loop looks unrotated (`SplineObject::Draw`, exact) |
+| `lea edi, [ecx + eax]` / `mov eax, edi` and the following compare uses `eax`, where ours compares the first register and copies afterwards | the pointer that walks was the variable and the kept start value was a repeated expression: `c = text->data + *position; ...; Append(text->data + *position, count);`, not a `start` local copied into `c` (`ReadLine`, exact) |
+| `cmp; jmp` at the bottom into the `je exit` of the top test | not a rotation difference: both copies of the test exist and the function's return block lies elsewhere (block layout, `AIPathNodeDistanceToPathNode`) |
+
 ## Loops and merged tails
 
 - **A loop that keeps its test at the top (`test / jcc exit` ... `jmp top`, no copy of the test at the
-  bottom) is a flag loop.** VC8 copies only the first conjunct of a loop condition to the bottom
-  (rotation). With `done = 0; while (!done && a && b) { if (...) { done = 1; } else if ... }` that first
+  bottom) is most often a flag loop** (the other sources are in the table above). VC8 copies only the
+  first conjunct of a loop condition to the bottom (rotation). With `done = 0; while (!done && a && b) { if (...) { done = 1; } else if ... }` that first
   conjunct is the flag: its entry copy folds (the flag is 0), its bottom copy is threaded per path (the
   arm that sets the flag jumps to the exit, every other arm jumps straight back to the top), and the
   flag itself disappears. What is left is the unrotated test of `a && b` with a backward `jmp` from
