@@ -7732,7 +7732,7 @@ void NuErrorSleep(void) {
         if (now.high < 0) {
             NuFileError();
         }
-        NUFRAME_ELAPSED(elapsed, now, start);
+        NuTimeSub(&elapsed, &now, &start);
         NuTimeGetTicksPerSecondPS(&rate_low, &rate_high);
         milliseconds = (f32)((elapsed.high * NuTime_LowScale + elapsed.low) / (rate_high * NuTime_LowScale + rate_low) * 1000.0);
         if (nuapi.frame_begin_count != 0) {
@@ -7834,7 +7834,7 @@ f32 NuFrameEnd(void) {
     if (now.high < 0) {
         NuFileError();
     }
-    NUFRAME_ELAPSED(elapsed, now, nuapi.time);
+    NuTimeSub(&elapsed, &now, &nuapi.time);
     nuapi.frame_time = NuTimeSeconds(&elapsed);
     NuFrameAccumulatedTime += nuapi.frame_time;
 
@@ -7852,7 +7852,7 @@ f32 NuFrameEnd(void) {
         if (now.high < 0) {
             NuFileError();
         }
-        NUFRAME_ELAPSED(elapsed, now, nuapi.time);
+        NuTimeSub(&elapsed, &now, &nuapi.time);
         nuapi.frame_time = NuTimeSeconds(&elapsed);
     }
     NuTimeGetTicksPS(&nuapi.time.low, &nuapi.time.high);
