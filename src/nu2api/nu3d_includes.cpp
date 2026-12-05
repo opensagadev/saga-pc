@@ -8389,8 +8389,9 @@ extern "C" void NuTexAnimEnvDestroy(PC_TEXTURE_ANIM_ENV *environment) {
 PC_TEXTURE_ANIM_ENV *NuTexAnimEnvCreate(VARIPTR *buffer, NUMTL *material, u16 *texture_ids, void *program) {
     PC_TEXTURE_ANIM_ENV *environment;
     if (buffer != NULL) {
-        environment = (PC_TEXTURE_ANIM_ENV *)((buffer->addr + 3) & ~3u);
-        buffer->void_ptr = environment + 1;
+        buffer->addr = (buffer->addr + 3) & ~3u;
+        environment = (PC_TEXTURE_ANIM_ENV *)buffer->void_ptr;
+        buffer->addr += sizeof(PC_TEXTURE_ANIM_ENV);
     } else {
         environment =
             (PC_TEXTURE_ANIM_ENV *)NuAlloc(sizeof(PC_TEXTURE_ANIM_ENV), "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\nutexanm.c", 548);
