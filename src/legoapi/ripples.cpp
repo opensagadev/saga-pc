@@ -424,20 +424,20 @@ void UpdateRippleSet(RIPPLE_SET *set) {
 extern "C" void DrawRipple(RIPPLE_NODE *node) {
     NURND_VERTEX3D vertices[4];
     NUMTX matrix;
-    f32 size = node->initial_size;
-    f32 minus;
+    NUVEC extent;
     NUVEC corners[4];
+    extent.y = node->initial_size;
     corners[0].x = 0;
-    corners[0].y = size;
+    corners[0].y = extent.y;
     corners[0].z = 0;
-    minus = -size;
-    corners[1].x = minus;
+    extent.x = -extent.y;
+    corners[1].x = extent.x;
     corners[1].y = 0;
     corners[1].z = 0;
     corners[2].x = -corners[0].x;
-    corners[2].y = minus;
+    corners[2].y = extent.x;
     corners[2].z = 0;
-    corners[3].x = -minus;
+    corners[3].x = -extent.x;
     corners[3].y = -corners[1].y;
     corners[3].z = 0;
     vertices[0].position = corners[0];

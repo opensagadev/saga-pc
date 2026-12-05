@@ -2293,10 +2293,10 @@ extern "C" {
             params = Default_ADDPART;
             params.matrix = &matrix;
             params.velocity = &velocity;
-            params.special = special;
             params.start_radius = radius;
             params.gravity = gravity;
             params.part_id = type;
+            params.special = special;
             params.flags = flags;
             params.owner = object;
             params.collision_fn = PartCollide_3D;
