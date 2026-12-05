@@ -4444,19 +4444,23 @@ extern "C" {
         difference = owner->indy_connection_helper->jump_off_dy + owner->ai_packet.special_move_node->position.y - owner->position.y;
         if (difference > IndyGrappleHeightTolerance) {
             owner->indy_guideline_state.movement_direction = 1;
-            // MATCH-EXCEPTION: negated <= keeps the unordered-compare branch (test ah,1).
-            if (!(owner->player.context_hover_target_y <= 0.0f)) {
-                return 1;
+            if (owner->player.context_hover_target_y <= 0.0f) {
+                owner->ai_packet.movement_destination = owner->position;
+                owner->ai_packet.movement_stopping_distance = 0;
+                SetSpecialMove(owner, owner->ai_packet.special_move_node, owner->special_move_source, 8);
             }
         } else if (difference < -IndyGrappleHeightTolerance) {
             owner->indy_guideline_state.movement_direction = 2;
-            if (!(owner->player.flags_e24 & APIOBJECT_GRAPPLE_AT_MAX_LENGTH)) {
-                return 1;
+            if (owner->player.flags_e24 & APIOBJECT_GRAPPLE_AT_MAX_LENGTH) {
+                owner->ai_packet.movement_destination = owner->position;
+                owner->ai_packet.movement_stopping_distance = 0;
+                SetSpecialMove(owner, owner->ai_packet.special_move_node, owner->special_move_source, 8);
             }
+        } else {
+            owner->ai_packet.movement_destination = owner->position;
+            owner->ai_packet.movement_stopping_distance = 0;
+            SetSpecialMove(owner, owner->ai_packet.special_move_node, owner->special_move_source, 8);
         }
-        owner->ai_packet.movement_destination = owner->position;
-        owner->ai_packet.movement_stopping_distance = 0;
-        SetSpecialMove(owner, owner->ai_packet.special_move_node, owner->special_move_source, 8);
         return 1;
     }
 

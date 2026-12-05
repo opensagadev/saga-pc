@@ -98,6 +98,54 @@ guard **after** a chain gets its own return block in retail and ours jumps into 
 earlier guards were separate statements (`AddMSituExtraTerrRot`). Two guards sharing one return block
 that sits inline after the second test can be a small accessor called in the guard (I82).
 
+## Which of two equal tails a jump lands on
+
+Measured on micro-tests (2026-12-05), one property varied at a time. Three arms `A`, `B`, `C` end in the
+same statement (`*out = value;` followed by the join), and arm `A` is nothing but that statement because
+its value is already in a register or on the x87 stack (`*start_frame = 0.0f;` with the zero kept from an
+earlier compare). VC8 merges `A` with exactly one neighbour and the third arm keeps its own copy of the
+store:
+
+| source order of the arms | the jumps for `A` land on the store of |
+|---|---|
+| `A`, `B`, `C` | `B` |
+| `A`, `C`, `B` | `C` |
+| `B`, `A`, `C` | `B` |
+| `C`, `A`, `B` | `C` |
+| `B`, `C`, `A` | `C` |
+| `C`, `B`, `A` | `B` |
+
+So **the arm that is only the shared tail joins the arm written just before it, and the next one only when
+it is written first.** The layout of `B` and `C` follows their own test, so the two facts together give
+the source order. `PCCutCharacterAni3`: retail lays out `values[10]` before `character->start_frame` and
+the `0.0f` case jumps to the second store, so the zero arm was the last one:
+`if (*index != 0 && *index != 255) { if (count > 10) {...} else {...} } else { *start_frame = 0.0f; }`
+(with `if (*index == 0 || *index == 255) { *start_frame = 0.0f; } else if ...` the jump lands on the first).
+
+The same holds for `return k;`. An early `return 1;` that retail sends **forward into a return block in
+the middle of the function** (a block that two arms reach behind a `fstp st(0)`), while the last statements
+of the function have a `mov eax, 1 / ret` of their own, is not shared with the final `return 1;`. The
+arms did not return: the closing statements were written out in each arm that needs them and one
+`return 1;` follows the whole `if`/`else if`/`else` (VC8 merges the repeated statements into one block and
+puts the shared return behind the arms that skip them). `Indy_MidSpecialMove_GrappleClimb`:
+
+```c
+if (difference > tolerance) {
+    direction = 1;
+    if (hover <= 0.0f) { destination = position; stop = 0; SetSpecialMove(...); }
+} else if (difference < -tolerance) {
+    direction = 2;
+    if (flags & AT_MAX_LENGTH) { destination = position; stop = 0; SetSpecialMove(...); }
+} else {
+    destination = position; stop = 0; SetSpecialMove(...);
+}
+return 1;
+```
+
+With `if (!(hover <= 0.0f)) return 1;` in the arms and the closing statements once at the end, every
+instruction is the same and only the early `return 1;` jumps to the last block. Open: `TakeOver_SetAction`
+(a constant arm that retail merges with the fallback assignment of the next arm, ours with the arm after).
+
 ## Where EBX, EBP, ESI and EDI are pushed (shrink wrap)
 
 Read from c2.dll (`MscShrinkWrap`, run when the prologue is generated). Skipped for functions with a
