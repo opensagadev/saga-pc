@@ -56,8 +56,14 @@ void GizObstacle_JumpToEnd(GIZOBSTACLE *obstacle) {
 }
 
 void GizObstacle_PlayForwards(GIZOBSTACLE *obstacle) {
+    i32 repeat;
     if (obstacle) {
-        GameAnimSet_SetRepeating(obstacle->anim_set, obstacle->playback_state == 2);
+        if (obstacle->playback_state == 2) {
+            repeat = 1;
+        } else {
+            repeat = 0;
+        }
+        GameAnimSet_SetRepeating(obstacle->anim_set, repeat);
         if (obstacle->animation_speed < 0.0f) {
             GameAnimSet_Play(obstacle->anim_set, obstacle->animation_speed * obstacle->backward_speed_factor, 0);
         } else {
@@ -67,8 +73,14 @@ void GizObstacle_PlayForwards(GIZOBSTACLE *obstacle) {
 }
 
 void GizObstacle_PlayBackwards(GIZOBSTACLE *obstacle) {
+    i32 repeat;
     if (obstacle) {
-        GameAnimSet_SetRepeating(obstacle->anim_set, obstacle->playback_state == 2);
+        if (obstacle->playback_state == 2) {
+            repeat = 1;
+        } else {
+            repeat = 0;
+        }
+        GameAnimSet_SetRepeating(obstacle->anim_set, repeat);
         if (obstacle->animation_speed < 0.0f) {
             GameAnimSet_Play(obstacle->anim_set, -obstacle->animation_speed * obstacle->forward_speed_factor, 0);
         } else {

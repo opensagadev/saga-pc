@@ -183,8 +183,8 @@ GIZMOSYS *CreateGizmoSys(void *world, VARIPTR *buffer, VARIPTR *end) {
         if (system != NULL) {
             system->sets = (GIZMOSET *)GizmoBufferAlloc(buffer, end, gizmotypes->count * sizeof(GIZMOSET));
             if (system->sets != NULL) {
-                set = system->sets;
                 type = gizmotypes->types;
+                set = system->sets;
                 for (index = 0; index < gizmotypes->count; ++index, ++set, ++type) {
                     set->type = type;
                     if (type->fns.get_max_gizmos_fn != NULL) {

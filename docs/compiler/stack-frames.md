@@ -91,6 +91,32 @@ source:
 - **A separate local per case.** A frame larger than ours by one vector can be a case that used its
   own local instead of reusing another (`CutTriggerEntryTestMtx`, `NUVEC base`).
 
+## A cookie only retail has: an array that is never read
+
+`/GS` protects a function when it declares an array with elements of one or two bytes and more than four
+bytes in all (`char[5]`, `u8[12]`, `i16[6]`); the front end decides this before any optimisation. If every
+store to the array is dead, the optimiser removes the stores and the array's bytes are never touched, but
+three things stay: the frame (array size rounded up, plus four bytes for the cookie), the cookie code at
+entry and at every return, and the strength-reduced pointer of whatever the dead store read
+(`mov edi, offset table` before the loop, `add edi, 0x28` in it, never dereferenced). A store with a
+constant index does not keep the array (it is split into scalars and no cookie is made); the index has to
+be a variable.
+
+`HothBattle_StartNewWave`: retail has `sub esp, 0x10`, the cookie, and in the spawn loop a pointer that
+walks `melee.waves` (start `&melee.waves[0]`, step 0x28) and is never used. Our source had no local array.
+`u8 is_atat[12]; ... is_atat[type] = melee.waves[type].character_id == id_ATAT;` in the loop gives all of
+it. What the marks fix and what they leave open:
+
+- the array: 9 to 12 bytes of one-byte elements, or 5 or 6 two-byte elements (frame 12 + 4);
+- the start of the dead pointer is the lowest member offset the dead statement read (offset 0,
+  `character_id`; a statement reading `remaining_count` and `active_count` starts it at +0x14);
+- the scratch register of the next temporary tells how many temporaries the removed statement took
+  (the rotation is not rewound): the loop bound is loaded into `EDX`, two turns after the call. One
+  load of `character_id` stored as it is takes one turn (`ECX`), a compare against a global id takes two.
+
+The stored expression itself is a reconstruction; several two-temporary expressions on `character_id`
+give the same bytes. The sibling `HothBattleE_UpdateWave` has a `char state[16]` that is used.
+
 ## The element list, traced (round 29)
 
 A gdb tracer on a scratch copy of c2.dll prints the stack elements of one function as

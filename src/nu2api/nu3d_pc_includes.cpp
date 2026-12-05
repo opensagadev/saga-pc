@@ -2922,9 +2922,9 @@ extern "C" {
             font->material->texture_id = (i16)texture_id;
             material = font->material;
             if (flags & NUQFNT_3D) {
-                material->attribs2 &= ~4U;
+                material->attribs.word2 &= ~4U;
             } else {
-                material->attribs2 |= 4U;
+                material->attribs.word2 |= 4U;
             }
             font->material->attribs.word = (font->material->attribs.word & ~0x10000U) | 0x20000U;
             if (flags & NUQFNT_OPAQUE) {
@@ -6019,7 +6019,7 @@ extern "C" {
                 mtl->shader.vertex_format = (mtl->shader.vertex_format & 0xffffcfff) | 0x800;
             }
         }
-        if ((mtl->attribs2 & 0x800000) != 0 && mtl->display_list == NULL) {
+        if ((mtl->attribs.word2 & 0x800000) != 0 && mtl->display_list == NULL) {
             mtl->shader.vertex_format |= 0x40000;
         }
         if (mtl->shader.shader_handles[0] > 0) {
@@ -6028,7 +6028,7 @@ extern "C" {
         if (mtl->shader.shader_handles[1] > 0) {
             NuShaderManagerReleaseShader(PCShaderRecordFromHandle(mtl->shader.shader_handles[1]));
         }
-        if ((mtl->attribs2 & 0x800000) != 0 && mtl->display_list == NULL) {
+        if ((mtl->attribs.word2 & 0x800000) != 0 && mtl->display_list == NULL) {
             shader = NuShaderManagerRetrieveShader(&mtl->shader, mtl);
             mtl->shader.shader_handles[0] = (i16)shader->marker;
         } else {
@@ -6371,7 +6371,7 @@ extern "C" {
         PCStartupMaterial1->attribs.word = (PCStartupMaterial1->attribs.word & ~0x8000u) | 0x4000u;
         PCStartupMaterial1->opacity = 0.999f;
         PCStartupMaterial1->attribs.word = (PCStartupMaterial1->attribs.word & 0xfffffff1u) | 1u;
-        PCStartupMaterial1->attribs2 = (PCStartupMaterial1->attribs2 & ~2u) | 1u;
+        PCStartupMaterial1->attribs.word2 = (PCStartupMaterial1->attribs.word2 & ~2u) | 1u;
         PCStartupMaterial1->attribs.word = (PCStartupMaterial1->attribs.word & ~0x200u) | 0x100u;
         PCStartupMaterial1->attribs.word = (PCStartupMaterial1->attribs.word & ~0x800u) | 0x400u;
         PCStartupMaterial1->attribs.word = (PCStartupMaterial1->attribs.word & ~0x10000u) | 0x20000u;
@@ -6385,7 +6385,7 @@ extern "C" {
         PCStartupMaterial2->attribs.word = (PCStartupMaterial2->attribs.word & ~0x8000u) | 0x4000u;
         PCStartupMaterial2->opacity = 0.999f;
         PCStartupMaterial2->attribs.word = (PCStartupMaterial2->attribs.word & 0xfffffff2u) | 2u;
-        PCStartupMaterial2->attribs2 = (PCStartupMaterial2->attribs2 & ~2u) | 1u;
+        PCStartupMaterial2->attribs.word2 = (PCStartupMaterial2->attribs.word2 & ~2u) | 1u;
         PCStartupMaterial2->attribs.word = (PCStartupMaterial2->attribs.word & ~0x200u) | 0x100u;
         PCStartupMaterial2->attribs.word = (PCStartupMaterial2->attribs.word & ~0x800u) | 0x400u;
         PCStartupMaterial2->attribs.word = (PCStartupMaterial2->attribs.word & ~0x10000u) | 0x20000u;
@@ -7074,8 +7074,8 @@ extern "C" {
     void NuGobjSetMaterialObjectFlags(NUGOBJ *gobj, i32 first, i32 second) {
         for (NUGEOM *geom = gobj->geom; geom != NULL; geom = geom->next) {
             NUMTL *mtl = geom->mtl;
-            mtl->object_flag_a = first;
-            mtl->object_flag_b = second;
+            mtl->attribs.object_flag_a = first;
+            mtl->attribs.object_flag_b = second;
             NuMtlUpdate(mtl);
         }
     }

@@ -333,14 +333,10 @@ extern "C" {
     }
 
     void InitMiniSnowTroopers(WORLDINFO *world, i32 team_count, i32 trooper_count, i32 use_droids) {
-        {
-            NUVEC shadow_position = v000;
-            droid_hack = use_droids;
-            if (world == NULL) {
-                teamswitchtimer = 120.0f;
-                return;
-            }
-
+        NUVEC shadow_position = v000;
+        i32 i;
+        droid_hack = use_droids;
+        if (world != NULL) {
             trooperteamcount = team_count;
 
             if (world->mini_trooper_teams == NULL) {
@@ -351,7 +347,7 @@ extern "C" {
 
             if (world->mini_trooper_packets == NULL) {
                 world->giz_buffer.addr = (world->giz_buffer.addr + 4 - 1) & ~(4 - 1);
-                for (i32 i = 0; i < team_count; ++i) {
+                for (i = 0; i < team_count; ++i) {
                     world->mini_trooper_packets = world->giz_buffer.void_ptr;
                     world->mini_trooper_teams[i].troopers = static_cast<minisnowtrooper_s *>(world->giz_buffer.void_ptr);
                     world->giz_buffer.addr += trooper_count * sizeof(minisnowtrooper_s);
@@ -365,7 +361,7 @@ extern "C" {
                 world->giz_buffer.addr = ((storage + team_count * trooper_count * 0xc0) + 0x40 - 1) & ~(0x40 - 1);
             }
 
-            for (i32 i = 0; i < team_count; ++i) {
+            for (i = 0; i < team_count; ++i) {
                 minitrooperteam_s *team = &world->mini_trooper_teams[i];
                 team->waypoint_count = 0;
             }
@@ -422,7 +418,7 @@ extern "C" {
                     team->reserved_02c = GameShadow(NULL, &shadow_position, 5.0f, -1);
                     if (team->reserved_02c == 2000000.0f) {
                         team->reserved_02c = 0.0f;
-                        for (i32 i = 0; i < team->path->length; ++i) {
+                        for (i = 0; i < team->path->length; ++i) {
                             team->reserved_02c += team->path->pts[i].y;
                         }
                         team->reserved_02c /= static_cast<f32>(team->path->length);
@@ -431,7 +427,7 @@ extern "C" {
                     }
 
                     shadow_position.y = team->reserved_02c;
-                    for (i32 i = 0; i < team->trooper_count; ++i) {
+                    for (i = 0; i < team->trooper_count; ++i) {
                         team->troopers[i].slot = qrand() / (0xffff / 3 + 1) + 1;
                         team->troopers[i].step_frame = 0;
                         team->troopers[i].speed_divisor = 6;
@@ -454,20 +450,19 @@ extern "C" {
                     }
 
                     minisnowtrooper_s *trooper = team->troopers;
-                    for (i32 i = 0; i < team->trooper_count; ++i, ++trooper) {
+                    for (i = 0; i < team->trooper_count; ++i, ++trooper) {
                         trooper->formation_index = static_cast<u8>(i);
-                        const minisnowtrooper_s *slot = &team->troopers[trooper->formation_index];
-                        const f32 dx = trooper->shot_position.x - (slot->formation_x + team->route_point->x);
-                        const f32 dz = trooper->shot_position.z - (slot->formation_z + team->route_point->z);
-                        team->troopers->target_rotation = NuAtan2D(dx, dz);
+                        NUVEC delta;
+                        delta.x = trooper->shot_position.x - (team->troopers[trooper->formation_index].formation_x + team->route_point->x);
+                        delta.z = trooper->shot_position.z - (team->troopers[trooper->formation_index].formation_z + team->route_point->z);
+                        team->troopers->target_rotation = NuAtan2D(delta.x, delta.z);
                     }
                 } else {
                     team->state_flags &= ~4;
                 }
             }
-
-            teamswitchtimer = 120.0f;
         }
+        teamswitchtimer = 120.0f;
     }
 
     i32 TrooperShoot(WORLDINFO *world, minitrooperteam_s *team, minisnowtrooper_s *trooper, u16 *shot_angle, i32 team_index) {

@@ -21,7 +21,7 @@ NUMTL *CreateAlphaBlendTexture(VARIPTR *buffer, VARIPTR buffer_end, char *name, 
     material->attribs.alpha_mode = (u32)alpha_mode & 15;
 
     if (disable_depth_write != 0) {
-        material->disable_depth_write = 1;
+        material->attribs.disable_depth_write = 1;
     }
     material->texture_id = (i16)texture_id;
     material->sort_priority = (i16)sort_priority;

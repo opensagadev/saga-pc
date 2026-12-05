@@ -2402,13 +2402,13 @@ extern "C" {
         material->attribs.filter_mode = (u32)filter_mode & 3;
         material->attribs.alpha_mode = (u32)alpha_mode & 15;
         if (enable_uv_mode != 0) {
-            material->disable_depth_write = 1;
+            material->attribs.disable_depth_write = 1;
         }
         material->attribs.u_address = NUMTL_ADDRESS_CLAMP;
         material->attribs.v_address = NUMTL_ADDRESS_CLAMP;
         material->texture_id = original->texture_id;
         material->sort_priority = original->sort_priority;
-        material->alpha_fail = 1;
+        material->attribs.alpha_fail = 1;
         NuMtlUpdate(material);
         return material;
     }
@@ -20007,7 +20007,7 @@ extern "C" {
         DebMat[7]->attribs.v_address = NUMTL_ADDRESS_CLAMP;
         DebMat[7]->opacity = 0.999f;
         DebMat[7]->attribs.alpha_mode = NUMTL_ALPHA_BLEND;
-        DebMat[7]->alpha_fail = 1;
+        DebMat[7]->attribs.alpha_fail = 1;
         DebMat[7]->texture_id = 1;
         DebMat[7]->sort_priority = 128;
         DebMat[7]->shader.vertex_format |= 0x100000;

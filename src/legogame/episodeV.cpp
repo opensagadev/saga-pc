@@ -1554,6 +1554,7 @@ void HothBattleE_Init(WORLDINFO *world) {
 
 extern "C" i32 HothBattle_StartNewWave() {
     i32 type;
+    u8 is_atat[12]; // never read; it gives the function its stack cookie (docs/compiler/stack-frames.md)
     if (melee.restart != 0) {
         switch (melee.phase) {
             case 1:
@@ -1600,6 +1601,7 @@ extern "C" i32 HothBattle_StartNewWave() {
     }
     for (type = 0; type < melee.creature_count; ++type) {
         SpawnMeleeCreatureType(type);
+        is_atat[type] = melee.waves[type].character_id == id_ATAT;
     }
     return 1;
 }

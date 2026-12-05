@@ -124,6 +124,53 @@ the other 248 are listed by the kind of their **first** differing spot.
 | other instruction selection (one side has an instruction more: a copy, a widening, an address step) | 34 | no common rule; each is a source shape (a local, a cast, an inlined helper) |
 | padding or argument pops only | 2 | [Argument pops](calls-and-hooks.md#argument-pops-when-two-add-esp-n-become-one) |
 
+## Larger differences by kind
+
+Census of 2026-12-05 over the differing functions with 13 to 80 differing instructions once stack offsets
+are hidden (370 of 832; 302 have at most 12, 160 have more than 80). Rows are the kind of the **first**
+differing spot, columns say what the rest of the difference is: *registers* (every other differing
+instruction is the same instruction with other registers, or the same instructions in another order),
+*registers and a few* (at most a sixth of the differing instructions are real), *order and a few* (the two
+sides have nearly the same instructions, placed differently), *calls* (one side calls a function the other
+does not), *cookie* (only one side has the `/GS` cookie, or another number of checks), *many* (none of these).
+
+| kind of the first difference | all | registers | registers and a few | order and a few | calls | cookie | many |
+|---|---|---|---|---|---|---|---|
+| an instruction only one side has (a load, a copy, a test) | 83 | 11 | 5 | 28 | 3 | 0 | 36 |
+| x87 stack order, store and reload | 51 | 4 | 0 | 7 | 1 | 0 | 39 |
+| frame size | 44 | 0 | 0 | 3 | 1 | 2 | 38 |
+| instruction order | 40 | 9 | 2 | 11 | 0 | 0 | 18 |
+| callee-saved or mixed register | 33 | 8 | 6 | 8 | 1 | 0 | 10 |
+| constant in a register | 31 | 1 | 0 | 4 | 1 | 1 | 24 |
+| scratch register | 24 | 9 | 4 | 4 | 0 | 0 | 7 |
+| branch layout | 24 | 1 | 3 | 6 | 1 | 0 | 13 |
+| push and pop placement | 15 | 0 | 0 | 4 | 0 | 1 | 10 |
+| x87 operand order | 9 | 0 | 1 | 0 | 0 | 0 | 8 |
+| operand, width or offset | 8 | 0 | 1 | 3 | 0 | 0 | 4 |
+| argument pops | 5 | 0 | 0 | 1 | 0 | 0 | 4 |
+| base and index | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
+| total | 370 | 43 | 22 | 79 | 8 | 4 | 214 |
+
+What the table says:
+
+- The band is not the small band with one cause repeated. 214 of 370 have several independent spots, and no
+  first-difference kind has a common source cause: the largest row splits into 60 different instruction
+  patterns, the most frequent (a stack value loaded once more or once less) with four functions on each side.
+- The columns that point at **one** cause are *registers*, *registers and a few*, *calls* and *cookie*
+  (77 functions). In the first two, one decision early in the function renames everything behind it: read
+  the first spot only and classify it with the table above.
+- *Calls* (8 here, 33 more above 80 instructions): the call sets differ, so the cause is an inlining decision
+  ([Inlining](inlining.md)), a helper that our source expands by hand or calls where retail does not, or the
+  wrong one of two helpers. *Cookie*: an unused protected array
+  ([Stack slots and frame size](stack-frames.md#a-cookie-only-retail-has-an-array-that-is-never-read)), or
+  another number of return blocks.
+- Frame size differs in 49 band functions (44 as the first spot): 32 by one slot (4 bytes, either way), which
+  is a spill slot and follows from register pressure, 12 by 8 to 20 bytes, 5 by more (aggregates and aligned
+  vectors, [Stack slots and frame size](stack-frames.md)).
+- Two shapes found in the *registers and a few* column that are single source causes:
+  [a member loaded again right after it was stored](instruction-order.md#a-member-loaded-again-right-after-it-was-stored)
+  and [two adjacent words copied as one structure](instruction-order.md#two-adjacent-words-copied-as-one-structure).
+
 ## Not explained
 
 - The ordering key behind [Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1) for compiler-derived offsets.

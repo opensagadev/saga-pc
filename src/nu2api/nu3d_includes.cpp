@@ -8389,8 +8389,9 @@ extern "C" void NuTexAnimEnvDestroy(PC_TEXTURE_ANIM_ENV *environment) {
 PC_TEXTURE_ANIM_ENV *NuTexAnimEnvCreate(VARIPTR *buffer, NUMTL *material, u16 *texture_ids, void *program) {
     PC_TEXTURE_ANIM_ENV *environment;
     if (buffer != NULL) {
-        environment = (PC_TEXTURE_ANIM_ENV *)((buffer->addr + 3) & ~3u);
-        buffer->void_ptr = environment + 1;
+        buffer->addr = (buffer->addr + 3) & ~3u;
+        environment = (PC_TEXTURE_ANIM_ENV *)buffer->void_ptr;
+        buffer->addr += sizeof(PC_TEXTURE_ANIM_ENV);
     } else {
         environment =
             (PC_TEXTURE_ANIM_ENV *)NuAlloc(sizeof(PC_TEXTURE_ANIM_ENV), "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\nutexanm.c", 548);
@@ -14933,24 +14934,12 @@ extern "C" {
         void *transform =
             DisplayListCreateGeomTransformPS(buffer, matrix, list->scene->display_materials[list->material_id], next, *packet);
         *packet = transform;
-        list->items->type = NUDLIST_TRANSFORM_REF;
-        list->items->id = NUDLISTITEM_CALL;
-        list->items->next = transform;
-        list->items++;
-        output[0] = list->items - 1;
+        output[0] = Nu3dIncludesAppendItem(list, NUDLIST_TRANSFORM_REF, transform);
         void *render_geometry;
         void *skin_packet = DisplayListCreateSkinTransformPS(buffer, skin, weights, next, &render_geometry, output + 2);
-        list->items->type = 0x99;
-        list->items->id = NUDLISTITEM_CALL;
-        list->items->next = skin_packet;
-        list->items++;
-        output[1] = list->items - 1;
-        list->items->type = 0x98;
-        list->items->id = NUDLISTITEM_CALL;
-        list->items->next = render_geometry;
+        output[1] = Nu3dIncludesAppendItem(list, 0x99, skin_packet);
         SAGA_SKIN_CALL(skin_trace_item, (unsigned)list->items, (unsigned)skin_packet, (unsigned)render_geometry, (unsigned)skin);
-        list->items++;
-        output[1] = list->items - 1;
+        output[1] = Nu3dIncludesAppendItem(list, 0x98, render_geometry);
         DisplayListSetAlphaPS(output[0], output[1], 1.0f);
         DisplayListSetShadowCasterFlagPS(output[0], output[1], shadow);
     }
@@ -14958,8 +14947,8 @@ extern "C" {
     static void DisplayListProcessFaceonPC(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **output, NUMTX *matrix,
                                            f32 alpha) {
         VARIPTR *buffer = NuDisplayListLinkItems(list, 2);
-        NUDISPLAY_LIST *scene = list->scene;
-        void *packet = DisplayListCreateFaceonTransformPS(buffer, matrix, scene->display_materials[list->material_id], geometry->next);
+        void *packet = DisplayListCreateFaceonTransformPS(buffer, matrix, list->scene->display_materials[list->material_id],
+                                                          Nu3dIncludesItemGetNext(geometry));
         output[0] = Nu3dIncludesAppendItem(list, NUDLIST_FACEON_TRANSFORM, packet);
         packet = NuDisplayListPrepareFaceonPS(buffer, Nu3dIncludesItemGetNext(geometry), matrix);
         output[1] = Nu3dIncludesAppendItem(list, NUDLIST_FACEON, packet);
@@ -15296,7 +15285,8 @@ extern "C" {
                         list->dynamic_geometry->next = list->dynamic_geometry + 1;
                     }
                     RndrStateUpdate(&state, material, list->mtl_item);
-                    if ((u8)(scene->render_flags >> 5) != 0 && ((u8)(scene->render_flags >> 5) & (u8)(material->attribs2 >> 14)) != 0) {
+                    if ((u8)(scene->render_flags >> 5) != 0 &&
+                        ((u8)(scene->render_flags >> 5) & (u8)(material->attribs.word2 >> 14)) != 0) {
                         list->mtl_item->id = NUDLISTITEM_JUMP;
                         scene->material_used[(scene->render_flags >> 15) & 1][list->material_id / 8] &=
                             (u8) ~(1u << (list->material_id % 8));
@@ -16446,7 +16436,7 @@ static void Nu3dIncludesMtlSetDefaults(NUMTL *mtl) {
     mtl->diffuse_b = 1.0f;
     mtl->opacity = 1.0f;
     mtl->attribs.word = (mtl->attribs.word & 0xbf9e2fd0) | 0x3f962010;
-    mtl->attribs2 |= 0x10;
+    mtl->attribs.word2 |= 0x10;
 }
 
 extern "C" {
@@ -16490,7 +16480,7 @@ extern "C" {
                     NuThreadCriticalSectionEnd(nudlist_field_fc4);
                 }
             } else {
-                mtl->attribs2 |= 0x800000;
+                mtl->attribs.word2 |= 0x800000;
             }
             mtl->next = next;
             next = mtl;
@@ -16508,7 +16498,7 @@ extern "C" {
         if (is_3d != 0) {
             NuDisplayQueueMaterialAdd(mtl);
         } else {
-            mtl->attribs2 |= 0x800000;
+            mtl->attribs.word2 |= 0x800000;
         }
         NuMtlCreatePS(mtl, is_3d);
         return mtl;
@@ -19875,9 +19865,9 @@ extern "C" {
         memcpy(result->material, font->material, sizeof(NUMTL));
         NuMtlSetRenderPlane(result->material, options);
         if (flags & NUQFNT_3D) {
-            result->material->attribs2 &= ~4U;
+            result->material->attribs.word2 &= ~4U;
         } else {
-            result->material->attribs2 |= 4U;
+            result->material->attribs.word2 |= 4U;
         }
         result->material->attribs.word = (result->material->attribs.word & ~0x10000U) | 0x20000U;
         if (flags & NUQFNT_OPAQUE) {
@@ -19908,8 +19898,6 @@ extern "C" {
     VUFNT *NuQFntDuplicate(VUFNT *font, i32 flags, i32 plane, VARIPTR *buffer, VARIPTR *end) {
         VUFNT *reader = font;
         VUFNT *duplicate;
-        NUMTL *material;
-        NUMTL *original;
         i32 previous_plane;
         if (font == NULL) {
             AnimationDiagnosticNoOp();
@@ -19924,16 +19912,17 @@ extern "C" {
             duplicate->unicode_map = (VUCHARIDX *)((u32)duplicate->unicode_map + (u32)duplicate - (u32)font);
         }
         previous_plane = NuMtlSetCurrentRenderPlane(plane);
-        duplicate->material = (flags & NUQFNT_3D) ? NuMtlCreate3D(1) : NuMtlCreate(1);
-        material = duplicate->material;
-        original = font->material;
-        material->attribs.word = original->attribs.word;
-        material->attribs2 = original->attribs2;
+        if (flags & NUQFNT_3D) {
+            duplicate->material = NuMtlCreate3D(1);
+        } else {
+            duplicate->material = NuMtlCreate(1);
+        }
+        duplicate->material->attribs = font->material->attribs;
         duplicate->material->texture_id = font->material->texture_id;
         duplicate->material->sort_priority = font->material->sort_priority;
         duplicate->material->attribs.word = (duplicate->material->attribs.word & ~0x10000U) | 0x20000U;
         if (flags & NUQFNT_3D) {
-            duplicate->material->attribs2 &= ~0x800000U;
+            duplicate->material->attribs.word2 &= ~0x800000U;
         }
         if (flags & NUQFNT_Z_BUFFERED) {
             duplicate->material->attribs.word &= ~0xc000U;
@@ -20441,7 +20430,7 @@ extern "C" {
             NUMTL *material;
             RendererAlphaMaskMaterial = NuMtlCreatePoolPC(1, numtl_renderplane, 0);
             material = RendererAlphaMaskMaterial;
-            material->attribs2 &= ~3u;
+            material->attribs.word2 &= ~3u;
             material->attribs.word = (material->attribs.word & 0x806fbff2u) | 0x00608002;
         }
         if (saved_plane >= 24 || saved_plane < 0) {
@@ -21427,7 +21416,7 @@ extern "C" {
             material->shader.vtf_normal_map_tid = NuGScnFixupTID(scene, material->shader.vtf_normal_map_tid);
             material->shader.extra_texture = NuGScnFixupTID(scene, material->shader.extra_texture);
             material->shader.environment_texture = NuGScnFixupTID(scene, material->shader.environment_texture);
-            scene->materials[i]->attribs2 &= ~0x400000u;
+            scene->materials[i]->attribs.word2 &= ~0x400000u;
             material = scene->materials[i];
             NuMtlUpdatePS(material);
             ++material->version;
