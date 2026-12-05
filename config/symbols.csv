@@ -15888,7 +15888,7 @@ address,symbol,size,ctype
 0x74b270,?SetIncludeDirectories@ShaderCompilerParser@@QAEXPBD@Z,23,void __thiscall (const char *)
 0x74b290,?ReadLine@ShaderCompilerParser@@QAE_NPBUShaderCompilerBufferAllocator@@PAHPAU2@@Z,84,"bool __thiscall ShaderCompilerParser::ReadLine(const ShaderCompilerBufferAllocator *,i32 *,ShaderCompilerBufferAllocator *)"
 0x74b2f0,_ShaderLineIsDirective,55,
-0x74b330,?AppendTextSlice@ShaderCompilerParser@@QAEXABUShaderLexicalSlice@@@Z,25,
+0x74b330,?AppendTextLine@ShaderCompilerParser@@QAEXABUShaderCompilerBufferAllocator@@@Z,25,
 0x74b350,?ShaderConditionPrecedence@@YAHPBD@Z,249,
 0x74b450,_ShaderDeclarationSemantic,607,
 0x74b6b0,?AppendNodeHook@ShaderCompilerParser@@QAEXPAUShaderParserNode@@@Z,50,
