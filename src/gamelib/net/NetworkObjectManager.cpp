@@ -1458,9 +1458,7 @@ void NetworkObjectManager::CalcReplicatorDataSize(NetReplicator *replicator, con
     memset(data_memory, 0, sizeof(data_memory));
     memset(object_memory, 0, sizeof(object_memory));
     ReplicatorData data;
-    data.start = data_memory;
-    data.end = data_memory + 0x100;
-    data.cursor = data_memory;
+    data.SetMemory(data_memory, 0x100);
     replicator->AllowPush(object_class, object_memory, data, 1, 1);
     NetOutputStream stream;
     NETMESSAGE message(0x20);
