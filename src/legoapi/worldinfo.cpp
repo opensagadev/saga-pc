@@ -470,7 +470,7 @@ extern "C" {
         i32 was_loaded = world->loaded != 0;
         SetLevelExBlowupFlags(0);
         if (was_loaded != 0) {
-            if (world->level_idx == level_index && (u8)LDataList[level_index].area_index != 0xff && new_level_from_menu == 0) {
+            if (world->level_idx == level_index && LDataList[level_index].area_index != -1 && new_level_from_menu == 0) {
                 return 0;
             }
             WorldInfo_Dump(world);
