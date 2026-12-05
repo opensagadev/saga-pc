@@ -831,8 +831,7 @@ extern "C" {
         if (GOTHAMSTREETS_ADATA != NULL && p->newly_completed != 0 && p->area == GOTHAMSTREETS_ADATA) {
             AddStatusStage(p, STATUS_STAGE_GOTHAM_COMPLETE, 0);
         }
-        if (p->area != NULL && p->area->cheat != -1 && Game.area_save[area].red_brick_collected == 0 &&
-            AreaGlobals.red_brick_state != 0) {
+        if (p->area != NULL && p->area->cheat != -1 && Game.area_save[area].red_brick_collected == 0 && AreaGlobals.red_brick_state != 0) {
             AddToCompletionPoints(POINTS_PER_REDBRICK);
             Game.area_save[area].red_brick_collected = 1;
             AddStatusStage(p, STATUS_STAGE_RED_BRICK, 0);

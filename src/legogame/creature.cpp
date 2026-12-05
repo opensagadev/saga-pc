@@ -4054,7 +4054,7 @@ i32 DrawGameObjectsProcess(void) {
         }
         ApplyExtraRotation(object, &matrix);
         if (object->movement_mode != 4 && (object->player.character_context == CHARACTER_CONTEXT_DROP_IN ||
-                                               object->player.character_context == CHARACTER_CONTEXT_DROP_OUT)) {
+                                           object->player.character_context == CHARACTER_CONTEXT_DROP_OUT)) {
             NUVEC displacement;
             f32 offset;
             offset = object->character_data->collision_radius * object->character_data->model_scale * 7.5;
