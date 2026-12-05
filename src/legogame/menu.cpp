@@ -649,7 +649,10 @@ extern "C" {
         if (Hub_InMenu() != 0) {
             menu_active = 0;
         }
-        if (Menu_InSaveFlow != 0 || Menu_InLoadFlow != 0 || menu_active != 0) {
+        if (Menu_InSaveFlow != 0 || Menu_InLoadFlow != 0) {
+            menu_active = 1;
+        }
+        if (menu_active != 0) {
             if (MenuKeyboardOverrideActive == 0) {
                 active_players = 0;
                 device = NuPadGetPort(PcInput_GetCtrlStringPlayer());
@@ -679,10 +682,9 @@ extern "C" {
             both_pads = 1;
         } else if (menu_id != -1 && WORLD->current_level == TITLES_LDATA) {
             both_pads = 0;
-        } else if (menu_id == MENU_CREDITS && PlayerProgress[0].active != 0 && PlayerProgress[1].active != 0) {
-            both_pads = 1;
-        } else if (Player[0] != NULL && (Player[0]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && Player[1] != NULL &&
-                   (Player[1]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
+        } else if ((menu_id == MENU_CREDITS && PlayerProgress[0].active != 0 && PlayerProgress[1].active != 0) ||
+                   (Player[0] != NULL && (Player[0]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && Player[1] != NULL &&
+                    (Player[1]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0)) {
             both_pads = 1;
         } else if (pad == &GamePadStorage[0]) {
             if (WORLD->current_level == CREDITS_LDATA) {
