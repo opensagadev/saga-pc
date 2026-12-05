@@ -17550,9 +17550,7 @@ void OcclusionManager::AddOccluder(const NUVEC *a, const NUVEC *b, const NUVEC *
             __declspec(align(16)) NUVEC normal;
             OccluderCross(&normal, projected[1] - projected[0], projected[2] - projected[0]);
             NuVecNorm(&normal, &normal);
-            f32 z = normal.z;
-            u32 bits = *reinterpret_cast<u32 *>(&z) & 0x7fffffff;
-            if (*reinterpret_cast<f32 *>(&bits) < occluder_dot_threshold) {
+            if (Nu3dIncludesFabs(normal.z) < occluder_dot_threshold) {
                 return;
             }
         }
