@@ -117,12 +117,33 @@ the other 248 are listed by the kind of their **first** differing spot.
 | a value loaded once more or once less | 12 | I76, `static` globals, pointer locals ([Instruction order](instruction-order.md)) |
 | operand, width or offset | 10 | types and signedness (I11, I26; bitfield base type and byte widening in I81) |
 | base and index order | 9 | [Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1); key partly open |
-| push and pop placement, a value split between memory and register | 8 | [shrink wrap](control-flow.md#where-ebx-ebp-esi-and-edi-are-pushed-shrink-wrap), [split variables](registers.md#variables-priority-then-a-fixed-register-order) |
+| push and pop placement, a value split between memory and register | 8 | [shrink wrap](control-flow.md#where-ebx-ebp-esi-and-edi-are-pushed-shrink-wrap) and [where the saves and restores go](control-flow.md#where-the-saves-and-restores-go-read-from-c2dll-traced), [split variables](registers.md#variables-priority-then-a-fixed-register-order) |
 | x87 value stored and reloaded another number of times | 8 | [Other float differences](x87.md#other-float-differences) |
 | callee-saved register choice | 6 | [Variables](registers.md#variables-priority-then-a-fixed-register-order) |
 | memory operand folded on one side | 6 | I76 |
 | other instruction selection (one side has an instruction more: a copy, a widening, an address step) | 34 | no common rule; each is a source shape (a local, a cast, an inlined helper) |
 | padding or argument pops only | 2 | [Argument pops](calls-and-hooks.md#argument-pops-when-two-add-esp-n-become-one) |
+
+### The nearest tier: at most 6 differing instructions
+
+Census of 2026-12-05 (second pass, after the rule lists of the table above were worked through): 796
+functions differ, 295 by at most 12 instructions and 195 by at most 6. The 195 by what the whole
+difference is, with the state of each kind:
+
+| kind of the difference | functions | state |
+|---|---|---|
+| x87: operand order of a pair, stack order, store and reload | 48 | 16 are a lone commutative pair and 12 more a load and operation exchanged ([the key](x87.md#the-key), residue known per function, no source evidence left); the store-and-reload cases were tried one by one ([Other float differences](x87.md#other-float-differences)) |
+| an instruction only one side has (a copy, a widening, a folded load, an address step) | 29 | no common cause; each is one source shape |
+| one integer load, store or test at another place, nothing else | 21 | [the final scheduler](instruction-order.md#the-final-scheduler-read-from-c2dll-traced): a dependence only one side has; the tried ones are listed there |
+| scratch, callee-saved or mixed register choice | 17 | [Temporaries](registers.md#temporaries-the-rotation-eax-ecx-edx); the remaining ones are one turn out of step with no spelling found |
+| only stack offsets (two slots or two loads of a pair exchanged) | 16 | [Stack slots and frame size](stack-frames.md); permutation of equal slots in sorted frames |
+| operand, width or frame size | 14 | 10 are the frame size alone (one spill slot or an aligned vector) |
+| **where a callee-saved register is pushed and popped, or a parameter is loaded** | 12 | [shrink wrap](control-flow.md#where-the-saves-and-restores-go-read-from-c2dll-traced); worked in this pass, one exact, the rest sorted into three shapes there |
+| base and index order | 9 | [Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1) |
+| constant held in a register, or loaded in another block | 9 | [Constants in registers (U8)](registers.md#constants-in-registers-u8) |
+| branch layout, jump tables, a test more or less | 9 | [Returns, guards and loops](control-flow.md) |
+| a load or store moved together with another change | 8 | [Instruction order](instruction-order.md) |
+| argument pops, padding | 3 | [Argument pops](calls-and-hooks.md#argument-pops-when-two-add-esp-n-become-one) |
 
 ## Larger differences by kind
 
@@ -185,6 +206,10 @@ What the table says:
 - Block placement: a shared return block in the middle of a function (`AddGameMsg`,
   `Stage5_Alt_Update`), and a join block with several predecessors laid out behind its first
   predecessor in retail and its last in ours (`SelectShopItem`, `TakeHitCode`).
+- A loop register pushed in one run with the registers of the block in front of the loop
+  (`PCBuildModelLayerList`), and a parameter that only a list loop uses loaded in front of the call
+  before the loop (`AIScriptCopyConditions`):
+  [where the saves and restores go](control-flow.md#where-the-saves-and-restores-go-read-from-c2dll-traced).
 - Why `TerrainDivideNonzeroPC` (54 bytes) is called and not inlined, and the inline cost of the
   `NETMESSAGE` constructor (the original was at least 8 nodes heavier than a pool helper plus four
   stores).

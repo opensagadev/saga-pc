@@ -337,6 +337,75 @@ universal, `Action_MoveForward` gets worse). The push position often follows fro
 (a value really used at entry, an inlined helper, a loop shape); check the first differing instruction
 first.
 
+### Where the saves and restores go (read from c2.dll, traced)
+
+`MscShrinkWrap` works on the block list in layout order, after the instructions have their registers.
+`MscSWGatherLiveness` marks the blocks that mention each register; two passes (`MscSWReachOut`,
+`MscSWReachIn`) turn that into the region: a block is in the region of a register when a mention reaches
+it from above and another one can be reached from it. `MscSWSaveRestoreLoc` then looks at every block of
+the region whose predecessors are not all inside:
+
+| the predecessors of the region block | where the `push` goes |
+|---|---|
+| none is in the region | the start of this block |
+| some are; an outside one has this block as its only successor | the start of **that predecessor** |
+| some are; the outside one falls through into this block and also branches elsewhere | the end of the predecessor, on the fall-through |
+| some are; the outside one **jumps** here | no place: `MscExpandSaveLoc` takes the nearest block that dominates every save place, and the region grows to it |
+
+Restores mirror this (`MscExpandRestoreLoc`; taken from the traced places, the routine was not read line
+by line): a `pop` stands in a block whose predecessors are all in
+the region, or on a fall-through edge; a restore that would be needed on a **jump** into a block that
+paths without the register also reach makes the region grow over that block, which then asks for a
+save on its other predecessors, and so on until nothing changes. More than one save place always
+becomes one at the common dominator. So a late push survives only where every way out of the region
+is a block of its own or a fall-through.
+
+What this means for the return blocks (micro-tests, the dump of the save and restore places per
+register is the tracer hook of this round):
+
+- **One `return K;` behind the enclosing `if`**: every jump that reaches it has its own copy of
+  `mov eax, K / jmp exit` at this stage ([Return blocks](#return-blocks)), so each path pops what it
+  pushed in its own copy. The registers are pushed late and the function ends in several
+  `mov eax, K / pop / ret` runs (or, with early `return K;` guards, in one epilogue that the guards
+  enter behind the pops).
+- **The inner arm ends in its own `return K;` and the same `return K;` follows the enclosing `if`**:
+  the trailing return is one block, shared by the failed guards (which never touched the register) and
+  by a failed test behind the register's first load. The pop cannot stand on that jump, the region
+  grows to the function entry, and retail shows `push reg` right behind the first compare, every guard
+  jumping to one `mov eax, K / pop reg / ret`:
+
+  ```c
+  if (first_time != 0) {
+      if (packet != NULL && packet->owner != NULL && packet->owner->objptr != NULL) {
+          object = packet->owner->objptr;
+      }
+      if (object != NULL) {
+          for (...) { ... }
+          return 1;
+      }
+  }
+  return 1;
+  ```
+
+  `Action_SetCanTakeOver` is exact this way. The early-guard form (`if (first_time == 0) return 1;`)
+  pushes `EDI` behind the guards, and the fully nested form with one `return 1;` gives three return
+  runs. The sign is a register pushed at entry that the early exits do not need, with the pop **behind**
+  `mov eax, K` in the one exit.
+- **A register used only inside a loop** is pushed at the start of the loop's landing pad, the empty
+  block that `LgMakeLandingPad` puts in front of every loop header (second row of the table: the pad's
+  only successor is the header). The pad stays a block of its own behind the block that holds the
+  initialisations and parameter loads, so the push comes last in front of the loop:
+  `push esi / push edi / mov edi, [mask] / ... / push ebp`. Retail with that push in one run with the
+  others (`push ebp / push esi / push edi`, `PCBuildModelLayerList`) had the initialisations in the same
+  block as the pad. `while`, `for`, `do` with `break`, the initialisations at the declarations or in the
+  `for` header all keep the two blocks apart; open.
+- **A parameter loaded at entry in retail and behind the zero-trip test in ours** (`push ebx / mov ebx,
+  [buf]` in front of the first call, `AIScriptCopyConditions`, `AIScriptCopyActions`,
+  `antinodeEditor_GetNearestAntinode`: a list loop behind one call, the parameter used only in the
+  loop). The load is placed by the register allocator before `MscShrinkWrap` runs, and the push
+  follows it. `while`, `for`, `if` plus `do`, and an early `return` all load behind the test; only a loop
+  that is not rotated (a flag loop) loads in the entry block, and that changes the loop. Open.
+
 ## Loop rotation: when the test is copied to the bottom
 
 Read from c2.dll and checked on micro-tests (2026-12-05). Rotation is one step of loop recognition
