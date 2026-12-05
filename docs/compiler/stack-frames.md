@@ -143,6 +143,22 @@ it showed beyond the rules above:
   twice). `solve.py` prints the smallest count change; the rewrite then often moves an x87 pair
   (`GizmoPickups_CollideList` with both `radius_y` ternaries as if/else has retail's slots and one
   swapped `fld`/`fadd` pair).
+- **A loop step written in the `for` header.** In a sorted frame two loop variables with equal counts
+  come out in the order in which they reached their last count. `HubDrawArcadeMenu` has `i` and `y`
+  with four references each; with `y = y - 0.175` as the last statement of the body `y` reaches four
+  first, and retail's order needs `i` first: the step was `for (...; ++i, y = ...)`, which puts the
+  increment of `i` ahead of the update of `y` in the stream at stack packing although the final code
+  stores both in the same order.
+- Round 30 applied the aligned-vector rule to `AiRndrLine3d` (`first`, `second`: exact) and
+  `OcclusionManager::AddOccluder` (`normal`: 40 to 2 differing; the two left are the return-value
+  temporaries of `NUVEC4::operator-`, which retail keeps at 16-byte multiples 16 bytes apart; an aligned
+  typedef as return type and named aligned locals for the differences did not reproduce it).
+- Open, with the colouring replayed by `sim.py`: `Attracto_MoveCode` reaches retail's layout when
+  `radius`, `distance` and the temporary of the deposit block come before `red`, `green` and `blue` in
+  the element list (all count 2, so their references must come first in the stream), which no source
+  order tried gives. `NuGCutCharAnimProcess` passes a compiler temporary that shares `rotation`'s slot
+  as the output of `NuMtxGetScale` and copies it into `scale`; a named local (`base_scale`, as the
+  other callers use) conflicts with every address-taken local and gets a slot of its own.
 - Declaration order was tried again on a real case (11 positions of one vector in
   `EdDrawPolyArrow`): no change in slots or x87 order.
 
