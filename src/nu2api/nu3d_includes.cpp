@@ -18672,8 +18672,8 @@ extern "C" {
     void NuAnimCurve2SetApplyToMatrix_3(ANI3_HEADER *animation, i32 node, f32 frame, NUMTX *matrix) {
         i32 node_flags = animation->node_flags[node];
         f32 *values = NuAnimCurveExtractAllNodeCurves_3(animation, node, frame, NULL);
+        NUANGVEC rotation;
         if ((node_flags & 1) != 0) {
-            NUANGVEC rotation;
             rotation.x = (NUANG)(values[3] * 10430.378f);
             rotation.y = (NUANG)(values[4] * 10430.378f);
             rotation.z = (NUANG)(values[5] * 10430.378f);
