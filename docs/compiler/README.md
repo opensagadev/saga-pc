@@ -115,7 +115,7 @@ the other 248 are listed by the kind of their **first** differing spot.
 | frame size and slot layout | 16 | [Stack slots and frame size](stack-frames.md) |
 | instruction order of one load, store or test | 14 | [Instruction order](instruction-order.md) |
 | a value loaded once more or once less | 12 | I76, `static` globals, pointer locals ([Instruction order](instruction-order.md)) |
-| operand, width or offset | 10 | types and signedness (I11, I26) |
+| operand, width or offset | 10 | types and signedness (I11, I26; bitfield base type and byte widening in I81) |
 | base and index order | 9 | [Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1); key partly open |
 | push and pop placement, a value split between memory and register | 8 | [shrink wrap](control-flow.md#where-ebx-ebp-esi-and-edi-are-pushed-shrink-wrap), [split variables](registers.md#variables-priority-then-a-fixed-register-order) |
 | x87 value stored and reloaded another number of times | 8 | [Other float differences](x87.md#other-float-differences) |
