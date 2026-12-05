@@ -2141,7 +2141,7 @@ extern "C" void PostBlur7x7High(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod,
             PCGraphicsEffectTextureDimensions(output, (u16)output_lod, &output_width, &output_height);
             f32 dx = radius / (f32)width;
             f32 dy = radius / (f32)height;
-            NUVEC4 horizontal[7];
+            __declspec(align(16)) NUVEC4 horizontal[7];
             NUVEC4 vertical[7];
             OccluderVertexSet(&horizontal[0], dx * offset, 0, .34f, 0);
             OccluderVertexSet(&vertical[0], 0, dy * offset, .34f, 0);
@@ -23850,7 +23850,7 @@ static void DisplayClipFallbackPC(NUDISPLAY_LIST *scene, NUVISIBILITYRESULT *vis
         }
         if (visible == 1 && (flags & 1) != 0) {
             NUVEC4 *center;
-            __declspec(align(16)) NUVEC delta;
+            __declspec(align(16)) NUVEC4 delta;
             f32 distance;
             f32 far_clip;
             i32 fades;
@@ -24149,7 +24149,8 @@ void PC_SPECIAL_SHADOW_LIGHT::RenderSceneShadow(NUGSCN *scene) {
     for (i32 instance = 0; clip < display->clip_count; ++instance, ++clip) {
         if ((display->visibility_flags[instance] & 0x21) == 0x21) {
             NUVEC4 *bounds = display->clip_bounds + instance * 2;
-            NUVEC delta = {global_camera.mtx.m30 - bounds->x, global_camera.mtx.m31 - bounds->y, global_camera.mtx.m32 - bounds->z};
+            __declspec(align(16)) NUVEC delta = {global_camera.mtx.m30 - bounds->x, global_camera.mtx.m31 - bounds->y,
+                                                 global_camera.mtx.m32 - bounds->z};
             if (display->fade_levels[clip] != 0.0f) {
                 f32 distance = (delta.x * delta.x + delta.y * delta.y) + delta.z * delta.z;
                 while (display->fade_levels[clip] > distance) {
@@ -24166,8 +24167,8 @@ void PC_SPECIAL_SHADOW_LIGHT::RenderSceneShadow(NUGSCN *scene) {
                     world_bounds = &scene->portal_boxes[instance];
                     NUVEC extent = {world_bounds->extent.x, world_bounds->extent.y, world_bounds->extent.z};
                     NUVEC center = {world_bounds->center.x, world_bounds->center.y, world_bounds->center.z};
-                    NUVEC minimum = {center.x - extent.x, center.y - extent.y, center.z - extent.z};
-                    NUVEC maximum = {center.x + extent.x, center.y + extent.y, center.z + extent.z};
+                    __declspec(align(16)) NUVEC minimum = {center.x - extent.x, center.y - extent.y, center.z - extent.z};
+                    __declspec(align(16)) NUVEC maximum = {center.x + extent.x, center.y + extent.y, center.z + extent.z};
                     if (reinterpret_cast<PCFrustumClipSet *>(this)->TestBox(&minimum, &maximum, set)) {
                         for (i32 material_index = 0; material_index < object->material_count; ++material_index) {
                             NUMTL *material = scene->materials[object->material_ids[material_index]];
