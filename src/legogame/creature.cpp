@@ -919,7 +919,6 @@ void KeepOnScreen(GAMEOBJECT *object) {
     i32 index;
     i32 two_players;
     i32 constrained;
-    PLAYERCHARACTERCONFIG *character;
     f32 push_distance;
     NUVEC movement;
     object->player.keep_time = 0.0f;
@@ -966,8 +965,8 @@ void KeepOnScreen(GAMEOBJECT *object) {
     }
     two_players = Player[0] != NULL && (Player[0]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) && Player[1] != NULL &&
                   (Player[1]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE);
-    character = object->character_data->game_character;
-    push_distance = VehicleArea != 0 ? character->walk_speed : character->run_speed;
+    push_distance =
+        VehicleArea != 0 ? object->character_data->game_character->walk_speed : object->character_data->game_character->run_speed;
     movement = object->velocity;
     constrained = 0;
     if (OnOrInsidePlane(&object->collision_position, &PlayPlane[0].point, &PlayPlane[0].normal, NULL, 0.0f, NULL)) {
@@ -992,10 +991,10 @@ void KeepOnScreen(GAMEOBJECT *object) {
         (two_players && abs(RotDiff(0, (u16)GameCam->pitch)) > 0x2000)) {
         if (OnOrInsidePlane(&object->collision_position, &PlayPlane[4].point, &PlayPlane[4].normal, NULL, -object->bounds_half_height,
                             NULL)) {
-            index = !(GameCam->dir.y <= 0.0f) ? 5 : 0;
+            index = GameCam->dir.y <= 0.0f ? 0 : 5;
         } else if (OnOrInsidePlane(&object->collision_position, &PlayPlane[3].point, &PlayPlane[3].normal, NULL,
                                    -object->bounds_half_height, NULL)) {
-            index = !(GameCam->dir.y <= 0.0f) ? 0 : 5;
+            index = GameCam->dir.y <= 0.0f ? 5 : 0;
         } else {
             index = -1;
         }
