@@ -107,29 +107,44 @@ typedef struct nushadermtldesc_s { // size 0x208
     u8 unknown_1ec[0x1c];         // 0x1ec
 } NUSHADERMTLDESC;
 
-typedef union numtlattrib_u { // size 0x4
+/* The two words of render attributes; a material copies them together (NuQFntDuplicate). */
+typedef struct numtlattrib_s { // size 0x8
 
-    struct {                    // size 0x4
-        u32 alpha_mode : 4;     // 0x0:0
-        u32 filter_mode : 2;    // 0x0:4
-        u32 mip_mode : 2;       // 0x0:6
-        u32 u_address : 2;      // 0x0:8
-        u32 v_address : 2;      // 0x0:10
-        u32 cull_mode : 2;      // 0x0:12
-        u32 z_mode : 2;         // 0x0:14
-        u32 lighting : 2;       // 0x0:16
-        u32 vertex_colour : 1;  // 0x0:18
-        u32 alpha_write : 1;    // 0x0:19
-        u32 unknown_20_31 : 12; // 0x0:20
-    };
+    union { // size 0x4
 
-    struct {                // size 0x4
-        u32 : 20;           // 0x0:0
-        u32 alpha_test : 3; // 0x0:20
-        u32 : 9;            // 0x0:23
-    };
+        struct {                   // size 0x4
+            u32 alpha_mode : 4;    // 0x0:0
+            u32 filter_mode : 2;   // 0x0:4
+            u32 mip_mode : 2;      // 0x0:6
+            u32 u_address : 2;     // 0x0:8
+            u32 v_address : 2;     // 0x0:10
+            u32 cull_mode : 2;     // 0x0:12
+            u32 z_mode : 2;        // 0x0:14
+            u32 lighting : 2;      // 0x0:16
+            u32 vertex_colour : 1; // 0x0:18
+            u32 alpha_write : 1;   // 0x0:19
+            u32 alpha_test : 3;    // 0x0:20
+            u32 alpha_ref : 8;     // 0x0:23 alpha test reference
+        };
 
-    u32 word;
+        u32 word;
+    }; // 0x0
+
+    union { // size 0x4
+
+        struct {                         // size 0x4
+            u32 alpha_fail : 2;          // 0x4:0
+            u32 disable_depth_write : 1; // 0x4:2
+            u32 unknown_0044_3_4 : 2;    // 0x4:3
+            u32 object_flag_a : 1;       // 0x4:5
+            u32 object_flag_b : 1;       // 0x4:6
+            u32 unknown_0044_7_13 : 7;   // 0x4:7
+            u32 skip_mask : 8;           // 0x4:14 the scene's render flag bits 5-12 that leave this material out
+            u32 unknown_0044_22_31 : 10; // 0x4:22
+        };
+
+        u32 word2;
+    }; // 0x4
 } NUMTLATTRIB;
 
 /* NUMTLATTRIB modes, from the render states NuMtlSetRenderStatesPS and PCDisplayHandlerSetZMode set for each. */
@@ -183,20 +198,6 @@ typedef struct numtl_s { // size 0x2c4
     u32 unknown_038;                      // 0x038
     struct nudisplaylist_s *display_list; // 0x03c
     NUMTLATTRIB attribs;                  // 0x040
-
-    union { // size 0x4
-
-        struct {                         // size 0x4
-            u32 alpha_fail : 2;          // 0x044:0
-            u32 disable_depth_write : 1; // 0x044:2
-            u32 unknown_0044_3_4 : 2;    // 0x044:3
-            u32 object_flag_a : 1;       // 0x044:5
-            u32 object_flag_b : 1;       // 0x044:6
-            u32 unknown_0044_7_31 : 25;  // 0x044:7
-        };
-
-        u32 attribs2;
-    }; // 0x044
 
     u8 unknown_048[0xc]; // 0x048
 

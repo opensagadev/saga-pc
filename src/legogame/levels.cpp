@@ -897,7 +897,7 @@ void LoadPerm1(void) {
     PermanentEffectsMaterial->attribs.word = (PermanentEffectsMaterial->attribs.word & ~0x200u) | 0x100u;
     PermanentEffectsMaterial->attribs.word = (PermanentEffectsMaterial->attribs.word & ~0x800u) | 0x400u;
     PermanentEffectsMaterial->texture_id = DebMat[5]->texture_id;
-    PermanentEffectsMaterial->attribs2 = (PermanentEffectsMaterial->attribs2 & ~2u) | 1u;
+    PermanentEffectsMaterial->attribs.word2 = (PermanentEffectsMaterial->attribs.word2 & ~2u) | 1u;
     NuMtlUpdate(PermanentEffectsMaterial);
     NuLgtSetArcMat(PermanentEffectsMaterial, 0.0f, 0.50390625f, 0.25f, 0.5625f);
     PermanentGraphicsResourceSetup();
