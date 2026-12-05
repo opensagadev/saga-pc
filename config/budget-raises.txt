@@ -455,3 +455,4 @@ config/castscan-budget.json void-pointer-cpp 1375 rtl.c is now part of the C++ u
 config/warning-budget.json Debug/C4716 1 NuFileError returns a small structure with no return statement; the form that keeps retail's calls (docs/compiler/calls-and-hooks.md)
 config/warning-budget.json Matching/C4716 1 NuFileError returns a small structure with no return statement; the form that keeps retail's calls (docs/compiler/calls-and-hooks.md)
 config/oddscan-budget.json nolint 70 NuFileError has no return statement on purpose (structure result keeps the calls); clang-diagnostic-return-type suppressed there
+config/oddscan-budget.json declspec-align 199 RTLHelper::Process (difference) and EdDrawPolyArrow (rotated): retail keeps these 16-byte vectors at 16-byte multiples with a padding gap above and a 16-byte larger frame (docs/compiler/stack-frames.md, aligned vectors)

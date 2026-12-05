@@ -884,7 +884,7 @@ void RTLHelper::Process(void *object, EdInputContext &input) {
         plane.xyz = *reinterpret_cast<NUVEC *>(&global_camera.mtx.m20);
         plane.w = -(plane.x * position.x + plane.y * position.y + plane.z * position.z);
         if (LineToPlaneIntersecion(input.ray_start, input.ray_direction, plane, &intersection)) {
-            VuVec difference;
+            __declspec(align(16)) VuVec difference;
             RtlVuVecSub(difference, intersection, position);
             RtlVuVecCopy(delta, difference);
             if (input.GetPress(25) != 0.0f || input.GetHold(25) == 0.0f) {

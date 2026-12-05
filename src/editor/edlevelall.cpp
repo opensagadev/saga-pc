@@ -2834,7 +2834,7 @@ void EdDrawPolyArrow(NUVEC *from, NUVEC *to, i32 segments, i32 colour, f32 min_r
     __declspec(align(16)) NUMTX matrix;
     NUVEC4 delta;
     NUVEC4 dir;
-    NUVEC4 rotated;
+    __declspec(align(16)) NUVEC4 rotated;
     NUVEC4 offset;
     NUVEC4 position;
     NUANGVEC angles;
