@@ -107,7 +107,7 @@ the other 248 are listed by the kind of their **first** differing spot.
 
 | kind of the first difference | functions | rule |
 |---|---|---|
-| x87 operand order of a commutative pair | 37 | [x87 code](x87.md), rules 1 to 3; rule 3 cases need a shift before the pair |
+| x87 operand order of a commutative pair | 37 | [x87 code](x87.md), rules 1 to 3; 28 are rule 3, which counts the expressions before the first use of the pair's pointer modulo 4 ([the key](x87.md#the-key)); three made exact since |
 | scratch register rotation | 30 | [Temporaries](registers.md#temporaries-the-rotation-eax-ecx-edx) |
 | x87 stack order (`fxch`, `fld st(i)`, `fmul st(0), st(0)`, pops of dead values) | 20 | [Other float differences](x87.md#other-float-differences); the `fmul st(0), st(0)` position is [the order of the terms of a sum](x87.md#order-of-the-terms-of-a-sum-which-square-is-multiplied-first) |
 | branch layout, return blocks, cross-jump targets | 20 | [Returns, guards and loops](control-flow.md); [which of two equal tails a jump lands on](control-flow.md#which-of-two-equal-tails-a-jump-lands-on) |

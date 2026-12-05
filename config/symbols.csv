@@ -19936,7 +19936,7 @@ address,symbol,size,ctype
 0x75be10,??_C@_0P@BCEMCEH@ForceMindTrick?$AA@,15,const char[15]
 0x75be20,__real@3fd5555560000000,8,const f64
 0x75be28,__real@3fc80000,4,const f32
-0x75be2c,_ForcePushApproachOuterSquare,4,const f32
+0x0075be2c,__real@3d23d70b,4,const f32
 0x75be30,_ForcePushApproachInnerSquare,4,const f32
 0x0075be30,__real@3c23d70b,4,const f32
 0x75be34,__real@40bb3333,4,compiler literal

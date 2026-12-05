@@ -4812,7 +4812,7 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
                         i32 immune = FreePlay != 0 && (object->player.flags_e20 & APIOBJECT_FORCE_LIGHTNING) != 0 &&
                                      (target->character_data->game_character->flags_090 & CHARACTER_RUNTIME_RESIST_ZAP) != 0;
                         i32 damage = immune != 0 ? 0 : target->player_index == -1 ? target->current_hp : 1;
-                        i32 flags = WORLD->current_level == dat_0087b194 && (object->flags_1f8 & APIOBJECT_CREATURE) != 0;
+                        i32 flags = WORLD->current_level == dat_0087b194 && object->creature;
                         if (ObjHitObj(object, target, damage, flags, 0, 1) != 2 &&
                             (object->player.flags_e20 & APIOBJECT_FORCE_CHOKE) != 0 && immune == 0) {
                             target->player.fall_animation_timer = 0.2f;
@@ -5243,7 +5243,7 @@ i32 ForcePushed_SetTargetMom(GAMEOBJECT *object, f32 *seek_rate) {
                 target.z = source->player.external_force.z;
                 distance_squared = NuVecDistSqr(&target, &object->position, &direction);
                 if (!(ForcePushApproachInnerSquare > distance_squared)) {
-                    if (ForcePushApproachOuterSquare > distance_squared) {
+                    if (distance_squared < 0.2f * 0.2f) {
                         distance_squared = (f32)(((f64)NuFsqrt(distance_squared) - (f64)0.1f) / (f64)0.1f);
                     } else {
                         distance_squared = 1.0f;
@@ -10139,8 +10139,7 @@ void MovePlayer_VEHICLEDIRECTIONAL(GAMEOBJECT *object) {
                 if (!outside) {
                     inside = OutSideSplineArea(&object->collision_position, WORLD->camera_splines[17], &a, &b, 1);
                 }
-                if ((object->flags_1f8 & APIOBJECT_CREATURE) == 0 && (object->player.flags_e24 & APIOBJECT_BOUNDARY_TURN) == 0 &&
-                    (outside || inside)) {
+                if (!object->creature && (object->player.flags_e24 & APIOBJECT_BOUNDARY_TURN) == 0 && (outside || inside)) {
                     edge_x = -(b.z - a.z);
                     edge_z = b.x - a.x;
                     object->movement_facing_angle = NuAtan2D(edge_x, edge_z);

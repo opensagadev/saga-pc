@@ -1325,22 +1325,24 @@ typedef struct gameobject_s { // size 0x10d8
     u8 unknown_01e4[4];             // 0x01e4
     u32 collision_identity_mask[2]; // 0x01e8
     u32 collision_contact_mask[2];  // 0x01f0
-    u32 flags_1f8;                  // 0x01f8
+
+    union { // size 0x4
+        u32 flags_1f8;
+
+        struct {              // size 0x4
+            u32 : 10;         // 0x01f8:0
+            u32 creature : 1; // 0x01f8:10 (APIOBJECT_CREATURE)
+        };
+    }; // 0x01f8
 
     union { // size 0x4
         u8 flags_1fc;
         u16 flags_1fc_half;
         u32 flags_1fc_word;
 
-        struct {              // size 0x2
-            u8 flags_1fc_low; // 0x01fc
-            u8 unknown_1fd;   // 0x01fd
-        };
-
-        struct {                           // size 0x4
-            u32 flags_1fc_bits_0_12 : 13;  // 0x01fc:0
-            u32 flags_1fc_bit_13 : 1;      // 0x01fc:13
-            u32 flags_1fc_bits_14_31 : 18; // 0x01fc:14
+        struct {                          // size 0x4
+            u32 flags_1fc_bits_0_12 : 13; // 0x01fc:0
+            u32 flags_1fc_bit_13 : 1;     // 0x01fc:13
         };
 
         struct {                        // size 0x4

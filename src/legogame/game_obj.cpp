@@ -434,7 +434,7 @@ void ManageGameObjects(void) {
                             other->excluded_opponents &= ~((u64)1 << object->object_id);
                         }
                         if ((object->flags_1f8 & 0x4000) != 0) {
-                            if ((object->flags_1f8 & APIOBJECT_CREATURE) == 0) {
+                            if (!object->creature) {
                                 object->invulnerable_timer = 2.0f;
                             } else {
                                 creature = &WORLD->ai_sys->creatures[object->ai_packet.creature_index];
@@ -2050,7 +2050,7 @@ void UpdateGameObjects(WORLDINFO *world) {
             }
             object->ai_elapsed_time += FRAMETIME;
             interval = 1;
-            if (timebase_updates != 0 && (object->flags_1f8 & APIOBJECT_CREATURE) != 0) {
+            if (timebase_updates != 0 && object->creature) {
                 if ((object->portal_flags & APIOBJECT_BOSS) != 0 || (APIOBJECT_NO_TIME_BASED_UPDATE & object->flags_ef4) != 0 ||
                     (CInfo[object->player.character_context].flags & 0x200) != 0 || object->supporting_platform_id != -1 ||
                     (object->player.rider != NULL && object->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER)) {
@@ -2094,7 +2094,7 @@ void UpdateGameObjects(WORLDINFO *world) {
             }
             if (((u32)object->object_id + GameTimer.update_count) % interval == 0) {
                 object->flags_ef4 |= APIOBJECT_AI_UPDATE_NOW;
-                if ((object->flags_1f8 & APIOBJECT_CREATURE) != 0 && (object->flags_1f8 & 0x40000) == 0) {
+                if (object->creature && (object->flags_1f8 & 0x40000) == 0) {
                     object->position = object->ai_update_position;
                 }
             } else {
@@ -2109,7 +2109,7 @@ void UpdateGameObjects(WORLDINFO *world) {
     object = Obj;
     for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
         if ((object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 || (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0 ||
-            (object->flags_1f8 & APIOBJECT_CREATURE) == 0) {
+            !object->creature) {
             continue;
         }
         object->flags_1fc_word ^= (((object->player.character_context == CHARACTER_CONTEXT_JUMP) << 14) ^ object->flags_1fc_word) & 0x4000;
@@ -2245,7 +2245,7 @@ void UpdateGameObjects(WORLDINFO *world) {
     object = Obj;
     for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
         if ((object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 || (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0 ||
-            (object->flags_1f8 & APIOBJECT_CREATURE) == 0) {
+            !object->creature) {
             object->portal_flags &= ~APIOBJECT_BEEN_HIT;
             if (object->timer_ecc > 0.0f) {
                 object->timer_ecc -= FRAMETIME;
@@ -2930,7 +2930,7 @@ i32 KillGameObject(GAMEOBJECT *object, i32 reason, i32 unused) {
             persistent = object->respawnable;
             respawn = 0;
             creature = NULL;
-            if ((object->flags_1f8 & 0x4000) != 0 && (object->flags_1f8 & APIOBJECT_CREATURE) != 0) {
+            if ((object->flags_1f8 & 0x4000) != 0 && object->creature) {
                 creature = &WORLD->ai_sys->creatures[object->ai_packet.creature_index];
                 respawn = object->respawn_at_origin;
                 if (!persistent) {
@@ -3459,7 +3459,7 @@ i32 ObjHitObj(GAMEOBJECT *attacker, GAMEOBJECT *target, i32 damage, u16 flags, i
             damage = 0;
             goto attributed_hit;
         }
-        if ((OBJHIT_FROM_PLAYER & flags) && (target->flags_1f8 & APIOBJECT_CREATURE) &&
+        if ((OBJHIT_FROM_PLAYER & flags) && target->creature &&
             !(target->flags_1f8 & (APIOBJECT_SIDE_BADDIE | APIOBJECT_SIDE_NEUTRAL | APIOBJECT_SIDE_GOODIE_BADDIE)) &&
             WORLD->current_level != HUB_LDATA) {
             damage = 0;

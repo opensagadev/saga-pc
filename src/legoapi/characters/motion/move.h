@@ -147,7 +147,6 @@ extern "C" {
     extern f32 ForcePushMindTrickDuration;
     extern const f32 ForcePushSeekRate;
     extern const f32 ForcePushApproachInnerSquare;
-    extern const f32 ForcePushApproachOuterSquare;
     extern const f64 ApplyGravityVelocityFactor;
     extern const f64 ApplyGravityFrameScale;
     extern i32 getvehiclehoverheight_hothbattlehack;
