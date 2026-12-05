@@ -314,21 +314,109 @@ Natural changes that move a value between the kinds or add or remove a turn:
 the two operands of an addition into a canonical order that follows the identity of the values, not
 the written order: `a + n + 1`, `n + a + 1` and `&a[n + 1]` compile the same.
 
+### The mechanism (read from c2.dll, checked on micro-tests)
+
+An address has no rule of its own. `[a + b]` is the integer addition `a + b`, and its operands were
+already sorted by the optimizer with the key of [x87 operand order](x87.md#the-key): `OptCmpHashVal`
+compares the 32-bit key each expression node carries, the larger key comes first, and code generation
+makes **the first operand the base and the second the index**. (`AddrModes` and `BuildAddr`, the c2
+functions that could form an address another way, are never entered at `/O2`.) The sort runs before and
+after the optimizer numbers its expressions; the last run that touches the sum decides. The key is
+`depth << 24 | node count << 16 | hash`, so an expression that is still a tree beats every single value;
+for the single values that meet in an address the hash is:
+
+| operand | key |
+|---|---|
+| plain variable: a parameter, a local, a member of a local structure kept in a register, a local of an inlined helper, a strength-reduced loop offset | `0x10000 + 0x20 * symbol number` |
+| a value used more than once, which the optimizer numbered (`index * size` used in two addresses, a sum) | `0x10000 + (0x40 * entry number) mod 0x10000` |
+| a pointer loaded from a field (`p->array`), the address `p + offset` being entry `N` | `0x10008 + 0x4000 * (N mod 4)` |
+
+Predicted and measured on 24 generated functions (a loaded pointer against a shared `index * 16`, with 0
+to 512 dummy comparisons in front to move both numbers): all 24 right. Three rules in source terms follow.
+
+**1. Two plain variables: the one with the higher symbol number is the base.** Symbols are numbered in
+this order: parameters from the last, the function's locals, then the members of local structures in
+the order the function's own text first names them (`line.data` is a symbol of its own once the
+structure's fields live in registers), then, while the inlined calls are expanded, each helper's locals
+and the structure members that only helpers name. So in an inlined scan `line->data[i]` over a local
+`line`:
+
+- the caller names `line.data` somewhere in its own text (before or after the call): the member is
+  numbered before the helper's `i`, and `i` is the base, `[i + data]`;
+- only inlined helpers touch the member: it is numbered after `i`, and the pointer is the base,
+  `[data + i]`.
+
+`ShaderCompilerParser::LoadSourceLines`: retail has `mov cl, [esi+eax]` (pointer first) in the inlined
+`ShaderLineIsDirective`, ours had `[eax+esi]` because the loop body said
+`text.AppendBytes(line.data, line.length)`. Retail keeps a 25-byte out-of-line helper right behind
+`ShaderLineIsDirective` that nothing calls and that does exactly this append; called as
+`AppendTextLine(line)` the function is exact. A swapped pair in an inlined helper is therefore a mark
+of a second helper that the caller's text hides: look for an uncalled out-of-line copy next to it.
+
+Open in this rule: `NetworkObjectManager::RemoteCall`, `ObjectCall` and `ObjectOwnerCall`. The pair is
+`data->bytes + read_offset` of the inlined `PrependByte`/`Prepend16` on the copied message, two members
+of one local structure. They are numbered in the order the inlined copy constructor assigns them
+(`data` first, so `read_offset` gets the higher number and is the base); retail has `data` as the base.
+The constructor's out-of-line copy and the order of the four stores fix `data` first, and reordering
+the constructor in a micro-test is the only change found that turns the pair.
+
+**2. A pointer loaded from a field against an offset.** `N` is the number the optimizer gave the
+address `p + offset` of the field, counted as in [x87: where the number comes from](x87.md#the-key)
+(a load through a new pointer 3, an operator or comparison 1, a bitfield test above bit 0 one more).
+
+- Offset is a strength-reduced loop index or a variable: the loaded pointer is the base unless
+  `N mod 4 == 0` (measured: zero to four dummy comparisons in front of a loop over `s->portals[i]`
+  give offset, pointer, pointer, pointer, offset as the base).
+- Offset is a shared `index * size` with entry number `n`: the pointer is the base when
+  `0x4000 * (N mod 4) + 8 > 0x40 * n mod 0x10000`. With fewer than 128 entries in front that is again
+  `N mod 4 != 0` (entry numbers start at 128, and a later pass of the optimizer continues at the next
+  multiple of 32); above entry 256 the pointer needs residue 2 or 3, above 512 residue 3, above 768 it
+  never wins, and at 1024 the cycle starts again.
+
+So a swap of this kind is the same finding as a lone swapped x87 pair: the code **before** the first use
+of the pointer has 1 to 3 expressions more or fewer than retail's. The same count decides other operand
+orders too. `BackFlipCode`: retail loads the animation index before the model pointer in
+`object->character_model->model_data_b[object->player.context_animation]`, ours the pointer first; the
+index side wins when the address of `context_animation` has a residue other than 0, one more than ours.
+The test in front of it reads bit 20 of the player's flag word; as a bitfield member
+(`jump_press_held`, set where a jump starts, cleared when the button is released) it is one expression
+more, and the function is exact. The same member in `JumpCode` and the three places that set it
+compiles to the same code as the mask.
+
+Needed and not found (each would be a statement that adds or removes expressions without changing the
+emitted code): `Signals_Load` (`N` = 165, retail offset first: one less or three more),
+`NuPortalResetActive` (`N` = 164, retail pointer first: any other residue; its sibling
+`NuPortalSetActive` has the same swap), `DrawMiniKitCount` (`N` = 283 against the shared `model * 16`
+at 284, retail offset first: one or two more), `Hub_UpdateMiniKits` (residue 0, retail pointer first).
+
+**3. A pointer and the result of a call.**
+
+| source | address |
+|---|---|
+| `p += f() + 1; use(p);` | `[p + result + 1]` |
+| `q = p + f() + 1; use(q);` with another local | `[result + p + 1]`, the sum in the result's register (`lea eax, [eax+edi+1]`) |
+| `use(p + f() + 1)` | `[result + p + 1]`, the sum in the next scratch register (`lea ecx, [eax+edi+1]`) |
+
+Measured, not derived from the keys: the three spellings go through the same comparisons in the trace
+(the call result has the tree key of the call in one sort and key 0 in the next), and only the first,
+which assigns to its own operand, comes out with the pointer first. `Action_FaceLocator`:
+`name = value + NuStrLen("name") + 1; ... AIPathFindLocator(sys, name);` with a local of its own, where
+the siblings that are exact with `value += ...` have the other order in retail too.
+
+### Earlier findings, in these terms
+
 | change | effect |
 |---|---|
-| two parameters | the earlier parameter is the base |
+| two parameters | the earlier parameter is the base (rule 1: parameters are numbered from the last) |
 | two locals | the one assigned later is the base |
-| a loaded field or global and a parameter | the loaded value is the base |
-| `use(p + f() + 1)` | `[result + p + 1]` |
-| `p += f() + 1; use(p);` | `[p + result + 1]` |
-| an offset derived from a loop index, and a pointer field | with the parameter used directly the offset is the base, with a local copy of the parameter the pointer is |
+| a loaded field or global and a parameter | the loaded value is the base (rule 2, unless the residue is 0) |
+| an offset derived from a loop index, and a pointer field | with the parameter used directly the offset is the base, with a local copy of the parameter the pointer is (rule 2: the copy moves `N`) |
 
 **The order also depends on how many values the function created before the address** (measured on the
-spill-slot and register-only class, 2026-12-04). The key of a loaded pointer field is the pool number of
-its temporary, with the period of 4 that [x87 operand order](x87.md#operand-order-u9-i25) rule 3 has, and
-every *used* local variable before the address takes a number. One variable more or less before the
+spill-slot and register-only class, 2026-12-04): this is `N` of rule 2, and every *used* local variable
+before the address takes a number. One variable more or less before the
 address flips base and index of every such address after it; an unused declaration changes nothing
-(control on `pathEditor_Enter`). So for a base and index swap that the table does not explain, count
+(control on `pathEditor_Enter`). So for a base and index swap that the rules do not explain, count
 variables, do not rewrite the address:
 
 - **Which loops share an index variable.** A loop that reuses the function's `index` against a loop with
@@ -337,7 +425,8 @@ variables, do not rewrite the address:
   locator loop has its own, the other three share one), `fun_00602a90` (the morph-target loop has its
   own). Try each loop on its own: in `CutSceneSwapStreamAsset` the third loop alone, or all four, on
   their own index fix the addresses and permute two spill slots instead; only the first loop is exact. `pathEditor_Enter` gets its three route addresses right
-  with one of the three list loops on its own index (one inlined `strcpy` pair stays open).
+  with one of the three list loops on its own index (one inlined `strcpy` pair stays open: retail has
+  `[difference + source]`, as every micro-test of the intrinsic gives, ours the reverse in this one place).
 - **A local alias of a global.** `GIZMOTYPES *types = gizmotypes;` or `world = WORLD;` followed by uses
   of the alias is one variable more than reading the global at each use. VC8 loads the global once
   either way when nothing is stored in between, so the code is the same except for the address order.
