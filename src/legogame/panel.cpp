@@ -887,22 +887,24 @@ extern "C" {
                 i32 freeplay = GAMEDEMO != 0 ? 0 : FreePlay;
                 if (SuperStory == 0 && ChallengeMode == CHALLENGE_OFF && Mission_Active(NULL) == NULL && Arcade == 0 &&
                     (WORLD->area->flags & AREAFLAG_MINIKIT) != 0 &&
-                    (HubBothTrueJediGoldBricks != 0 ? Game.area_save[WORLD->area_index].true_hero_complete[freeplay] == 0
-                                                    : Game.area_save[WORLD->area_index].true_hero_complete[0] == 0 &&
-                                                          Game.area_save[WORLD->area_index].true_hero_complete[1] == 0)) {
+                    ((HubBothTrueJediGoldBricks != 0 && Game.area_save[WORLD->area_index].true_hero_complete[freeplay] == 0) ||
+                     (HubBothTrueJediGoldBricks == 0 && Game.area_save[WORLD->area_index].true_hero_complete[0] == 0 &&
+                      Game.area_save[WORLD->area_index].true_hero_complete[1] == 0))) {
                     u32 maximum = WORLD->area->true_hero_targets[freeplay];
                     if (maximum > 0) {
                         status_y = (STATSPOSY - STATSPOS2Y) * NuTrigTable[((i32)((f64)builduptime * 16384.0) >> 1) & 0x7fff] + STATSPOS2Y;
-                        DrawBuildUpBar(0.0f, status_y + PANEL_COINY, BuildUpTotal != 0 ? maximum : BuildUpDone, maximum, 1.0f, BuildUpScale,
-                                       1.0f, 0);
+                        const f32 bar_y = status_y + PANEL_COINY;
+                        DrawBuildUpBar(0.0f, bar_y, BuildUpTotal != 0 ? maximum : BuildUpDone, maximum, 1.0f, BuildUpScale, 1.0f, 0);
                     }
                 }
                 if (SuperStory == 0 && Mission_Active(NULL) == NULL && Arcade == 0 &&
                     ((WORLD->area->flags & AREAFLAG_MINIKIT) != 0 ||
                      ((WORLD->current_level->flags & LEVEL_TEST) != 0 && GizmoPickup_NumberOfType(WORLD, 4, 0) > 0))) {
-                    DrawMiniKitCount(minikittime, MiniKitScale,
-                                     ChallengeMode != CHALLENGE_OFF ? AreaGlobals.challenge_minikits_shown : AreaGlobals.progress_flags,
-                                     10);
+                    if (ChallengeMode != CHALLENGE_OFF) {
+                        DrawMiniKitCount(minikittime, MiniKitScale, AreaGlobals.challenge_minikits_shown, 10);
+                    } else {
+                        DrawMiniKitCount(minikittime, MiniKitScale, AreaGlobals.progress_flags, 10);
+                    }
                 }
                 if (SuperStory == 0 && ChallengeMode == CHALLENGE_OFF && Mission_Active(NULL) == NULL && Arcade == 0 &&
                     (WORLD->area->flags & AREAFLAG_MINIKIT) != 0 &&
@@ -912,7 +914,7 @@ extern "C" {
                     f32 x = (REDBRICKPOSX - REDBRICKPOS2X) * factor + REDBRICKPOS2X;
                     f32 y = (REDBRICKPOSY - REDBRICKPOS2Y) * factor + REDBRICKPOS2Y;
                     u16 angle = (u16)(0x1555 - (u16)(i32)((f64)NuFmod(GlobalTimer.time_elapsed, 4.0f) * 0.25 * -65536.0));
-                    u16 pitch = (u16)(i32)((f64)NuTrigTable[angle & 0x7fff] * 1820.0);
+                    u16 pitch = (u16)(i32)((f64)NU_SIN_LUT(angle * 2) * 1820.0);
                     f32 scale = RedBrickScale * PANEL_REDBRICKSCALE;
                     DrawPanel3DObjectNoAlpha(x, y, 1.0f, scale, scale, scale, pitch, angle, 0, &WORLD->level_objects[210].special, 2);
                 }
@@ -927,7 +929,7 @@ extern "C" {
                            Arcade != 0 ? Arcade_Points : BonusScore);
         }
         if (HUB_ADATA != NULL && WORLD->area == HUB_ADATA && goldbricktime > 0.0f) {
-            f32 y = (STATSPOS2Y - STATSPOSY) * NuTrigTable[((i32)((f64)goldbricktime * 16384.0) >> 1) & 0x7fff] - STATSPOS2Y;
+            f32 y = (-STATSPOSY - -STATSPOS2Y) * NuTrigTable[((i32)((f64)goldbricktime * 16384.0) >> 1) & 0x7fff] - STATSPOS2Y;
             Hub_DrawImportantBrick(211, 0.0f, y, 1.0f, Game.gold_bricks, GOLDBRICKPOINTS);
         }
         PcInput_SetCtrlStringPlayer(old_input_device);
