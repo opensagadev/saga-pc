@@ -2081,8 +2081,8 @@ extern "C" void eduiItemGraphAddOnionSkin(eduiitem_s *item, nugraph_s *graph) {
 extern "C" void eduiItemGraphSetCursor(eduiitem_s *item, f32 x, f32 y) {
     edui_graph_s *picker = (edui_graph_s *)item;
     if (item->type == EDUIITEM_GRAPH) {
-        picker->cursor_x = 1.0f < ((0.0f > x ? 0.0f : x)) ? 1.0f : ((0.0f > x ? 0.0f : x));
-        picker->cursor_y = 1.0f < ((0.0f > y ? 0.0f : y)) ? 1.0f : ((0.0f > y ? 0.0f : y));
+        picker->cursor_x = MIN(1.0f, MAX(0.0f, x));
+        picker->cursor_y = MIN(1.0f, MAX(0.0f, y));
     }
 }
 
