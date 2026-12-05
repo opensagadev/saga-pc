@@ -1096,8 +1096,16 @@ i32 MovePlayer_GUNSHIPIN(GAMEOBJECT *object) {
     if (object->player_index == -1) {
         return 0;
     }
-    if (BONUS_GUNSHIPA_LDATA == NULL || world->current_level != BONUS_GUNSHIPA_LDATA || world->sock_sys == NULL ||
-        object->sock_index == -1) {
+    if (BONUS_GUNSHIPA_LDATA == NULL) {
+        return 0;
+    }
+    if (world->current_level != BONUS_GUNSHIPA_LDATA) {
+        return 0;
+    }
+    if (world->sock_sys == NULL) {
+        return 0;
+    }
+    if (object->sock_index == -1) {
         return 0;
     }
     object->movement_mode = 3;
@@ -1143,7 +1151,7 @@ i32 MovePlayer_GUNSHIPIN(GAMEOBJECT *object) {
                 maximum = (f32)(object->character_data->game_character->run_speed * 1.5);
                 fraction = (f32)(object->vehicle_hit_timer / (f64)0.4f);
                 if (flicker == 3) {
-                    object->target_velocity.z = fraction * maximum + (f32)(object->target_velocity.z * 0.5);
+                    object->target_velocity.z = fraction * maximum + object->target_velocity.z * 0.5f;
                     if (object->target_velocity.z > maximum) {
                         object->target_velocity.z = maximum;
                     }
@@ -1186,7 +1194,13 @@ i32 MovePlayer_CIRCLE(GAMEOBJECT *object) {
     if (object->player_index == -1) {
         return 0;
     }
-    if (!CircleLevel(world->current_level) || world->sock_sys == NULL || object->sock_position.sock_index == -1) {
+    if (!CircleLevel(world->current_level)) {
+        return 0;
+    }
+    if (world->sock_sys == NULL) {
+        return 0;
+    }
+    if (object->sock_position.sock_index == -1) {
         return 0;
     }
     object->movement_mode = 3;
@@ -10418,12 +10432,21 @@ i32 MovePlayer_TWIST(GAMEOBJECT *object) {
     if (object->player_index == -1) {
         return 0;
     }
-    if (DOGFIGHTA_LDATA == NULL || world->current_level != DOGFIGHTA_LDATA || world->sock_sys == NULL) {
+    if (DOGFIGHTA_LDATA == NULL) {
+        return 0;
+    }
+    if (world->current_level != DOGFIGHTA_LDATA) {
+        return 0;
+    }
+    if (world->sock_sys == NULL) {
         return 0;
     }
     sock = object->sock_position.sock_index;
     object->movement_mode = 4;
-    if (sock == -1 || (world->sock_sys->socks[sock].flags & SOCK_FLAG_NO_CD) != 0) {
+    if (sock == -1) {
+        return 0;
+    }
+    if ((world->sock_sys->socks[sock].flags & SOCK_FLAG_NO_CD) != 0) {
         return 0;
     }
     object->movement_mode = 4;
