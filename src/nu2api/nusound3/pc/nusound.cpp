@@ -1324,7 +1324,11 @@ void SoundVoiceManagerPC::UpdateVoices(void) {
                 if (elapsed < 0) {
                     elapsed = (i32)((u32)elapsed - 0x80000000u);
                 }
-                voices[voice_id].hold_expired = elapsed > voices[voice_id].hold_time;
+                if (elapsed > voices[voice_id].hold_time) {
+                    voices[voice_id].hold_expired = 1;
+                } else {
+                    voices[voice_id].hold_expired = 0;
+                }
                 if (voices[voice_id].hold_expired != 0) {
                     LONG volume = 0;
                     voices[voice_id].voice->GetVolume(&volume);
