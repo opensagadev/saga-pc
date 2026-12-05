@@ -2137,12 +2137,10 @@ extern "C" i32 eduicbProcessGraph(eduimenu_s *menu, eduiitem_s *item, f32 delta_
     } else {
         stick_y = (stick_y + 32) * 255 / 223;
     }
-    picker->cursor_x = stick_x * (1.0 / 8192.0) + picker->cursor_x;
-    picker->cursor_y = -stick_y * (1.0 / 8192.0) + picker->cursor_y;
-    picker->cursor_x =
-        1.0f < ((0.0f > picker->cursor_x ? 0.0f : picker->cursor_x)) ? 1.0f : ((0.0f > picker->cursor_x ? 0.0f : picker->cursor_x));
-    picker->cursor_y =
-        1.0f < ((0.0f > picker->cursor_y ? 0.0f : picker->cursor_y)) ? 1.0f : ((0.0f > picker->cursor_y ? 0.0f : picker->cursor_y));
+    picker->cursor_x = (stick_x / 8192.0) + picker->cursor_x;
+    picker->cursor_y = (-stick_y / 8192.0) + picker->cursor_y;
+    picker->cursor_x = MIN(1.0f, MAX(0.0f, picker->cursor_x));
+    picker->cursor_y = MIN(1.0f, MAX(0.0f, picker->cursor_y));
     if (pad->analog_l2 && pad->analog_r2) {
         picker->graph->x_scale = 1.0f;
         show_x_scale_help = 60;
@@ -2150,7 +2148,7 @@ extern "C" i32 eduicbProcessGraph(eduimenu_s *menu, eduiitem_s *item, f32 delta_
     }
     if (pad->analog_l2 > 55) {
         picker->graph->x_scale -= pad->analog_l2 * 0.02f / 255.0;
-        picker->graph->x_scale = picker->graph->x_scale < (f64)0.01f ? 0.01f : picker->graph->x_scale;
+        picker->graph->x_scale = MAX(0.01f, picker->graph->x_scale);
         show_x_scale_help = 60;
         return 1;
     }
@@ -2166,7 +2164,7 @@ extern "C" i32 eduicbProcessGraph(eduimenu_s *menu, eduiitem_s *item, f32 delta_
     }
     if (pad->analog_l1) {
         picker->graph->y_scale -= pad->analog_l1 * 0.02f / 255.0;
-        picker->graph->y_scale = picker->graph->y_scale < (f64)0.01f ? 0.01f : picker->graph->y_scale;
+        picker->graph->y_scale = MAX(0.01f, picker->graph->y_scale);
         show_y_scale_help = 60;
         return 1;
     }
@@ -2195,7 +2193,7 @@ extern "C" i32 eduicbProcessGraph(eduimenu_s *menu, eduiitem_s *item, f32 delta_
         index = picker->selected_point;
         graph = picker->graph;
         if (index == 0) {
-            graph->x[index] = 0.0f;
+            graph->x[0] = 0.0f;
         } else if (index == graph->point_count - 1) {
             graph->x[index] = 1.0f;
         } else if (graph->x[index] <= graph->x[index - 1]) {
