@@ -1234,7 +1234,7 @@ void PC_CONTROL_SCREEN::DrawDeadzone(f32 x, f32 y, f32 z, f32 width, f32 height,
 }
 
 void PC_CONTROL_SCREEN::DrawBarMeter(f32 x, f32 y, f32 z, f32 width, f32 height, f32 brightness, f32 bars, f32 level) {
-    f32 base = (height * NuQFntHalfScale);
+    f32 base = height * NuQFntHalfScale;
     u32 colour = ScaleAlpha(opacity * brightness, 0x40c88080);
     y = (f32)(-y - 0.05999999865889549);
     NuPrim2DBegin(13, 5, material);
