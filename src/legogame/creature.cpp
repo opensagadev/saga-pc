@@ -3400,7 +3400,7 @@ void ResetPlayer(GAMEOBJECT *object, i32 reset_moves, NUVEC *position, i32 snap_
         GizForce_ResetLOS(object);
         PortalGameObject(object, 1, 1, -1, WORLD->current_gscn);
         if ((ResetBits & 2) != 0 || object->dead != 0 || restore_hitpoints != 0) {
-            object->current_hp = (i8)DEFAULT_PLAYERHITPOINTS;
+            object->current_hp = DEFAULT_PLAYERHITPOINTS;
             if (object->current_hp > object->max_hitpoints) {
                 object->current_hp = (i8)object->max_hitpoints;
             }
@@ -4053,7 +4053,7 @@ i32 DrawGameObjectsProcess(void) {
             NuMtxPreRotateY(&matrix, object->player.tertiary_lean_angle);
         }
         ApplyExtraRotation(object, &matrix);
-        if ((u8)object->movement_mode != 4 && (object->player.character_context == CHARACTER_CONTEXT_DROP_IN ||
+        if (object->movement_mode != 4 && (object->player.character_context == CHARACTER_CONTEXT_DROP_IN ||
                                                object->player.character_context == CHARACTER_CONTEXT_DROP_OUT)) {
             NUVEC displacement;
             f32 offset;
@@ -4822,7 +4822,7 @@ void Players_Init(void) {
             players[PLAYERCOUNT]->player.torpedo = GetTorpedoPacket();
             ++PLAYERCOUNT;
             object->flags_1044 |= 1;
-            object->max_hitpoints = (u8)DEFAULT_PLAYERHITPOINTS;
+            object->max_hitpoints = DEFAULT_PLAYERHITPOINTS;
             object->helmet = HELMET_NONE;
             if (UsePlayerList != 0) {
                 i32 slot = object->player_index;
