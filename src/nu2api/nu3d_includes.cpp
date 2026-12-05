@@ -6087,7 +6087,6 @@ extern "C" {
                                           NUVEC *root_translation) {
         f32 inverse_blend = 1.0f - blend;
         const u8 *node_flags;
-        i32 key_count;
         f32 last;
         f32 key;
         f32 *out;
@@ -6121,8 +6120,7 @@ extern "C" {
         if (buffer->use_quaternions != 0) {
             return ANI_SimpleAni3PlayerV4Joint_Blend_EulerQuat(anim, frame, buffer, blend, joint_count, first_joint, root_translation);
         }
-        key_count = anim->key_count;
-        last = (f32)(key_count - 1);
+        last = (f32)(anim->key_count - 1);
         node_flags = anim->node_flags;
         key = frame - anim->first_frame;
         key = key * last;
@@ -6130,7 +6128,7 @@ extern "C" {
         if (frame < 0.0f) {
             frame = 0.0f;
         }
-        if (key_count <= frame) {
+        if (anim->key_count <= frame) {
             frame = last;
         }
         out = &buffer->joints->translation.x;
