@@ -295,6 +295,16 @@ else if (...)`, like the two `menu_active` statements above it. And two neighbou
 the same one-statement body, where retail jumps from the first arm's last test forward into the second
 arm's body and ours keeps two copies of the body, were one `else if ((a && b && c) || (d && e))`.
 
+The opposite case: an expression that both arms of an `if`/`else` compute, which VC8 computes once
+in front of the branch (ours) while retail computes it in each arm, with an f32 store and reload
+(`fstp dword [esp+N]` / `fld dword [esp+N]`) in one arm right behind it. Writing the value once, as a
+local, as an `(f32)` cast or with the other constant spelling (`0.5`, `0.5f`, `/ 2.0`) is computed once
+just the same. Retail had **compound assignments to the member**: `z *= 0.5f; z += fraction * maximum;`
+in one arm and `z *= 0.5f; z -= fraction * maximum;` in the other. The first store is dead and goes
+away, but its rounding to f32 stays as the store and reload through a temporary, and nothing is shared
+between the arms (`MovePlayer_GUNSHIPIN`, exact; its twin `MovePlayer_CIRCLE` computes the same thing
+with a `half_speed` local in one arm and is still open).
+
 Still open, with the same kind of difference (which of several equal exits the conditional jumps land
 on): `Stage5_Alt_Update` (retail has the `pop edi` exit behind the first case's loop; case order and
 `return` in place of `break` change nothing, a `void` return makes no block of its own),
