@@ -514,10 +514,12 @@ extern "C" void TrenchMove(GAMEOBJECT *object) {
     }
     if (object->player.character_context == CHARACTER_CONTEXT_TURN) {
         phase = object->player.context_timer / TURNTIME;
-        if (object->movement_facing_angle <= 0x8000) {
-            target.x = (1.0f - phase) * TrenchLaneOffset + phase * -TrenchLaneOffset;
+        if (object->movement_facing_angle > 0x8000) {
+            f32 from = -TrenchLaneOffset;
+            target.x = (1.0f - phase) * from + phase * TrenchLaneOffset;
         } else {
-            target.x = (1.0f - phase) * -TrenchLaneOffset + phase * TrenchLaneOffset;
+            f32 to = -TrenchLaneOffset;
+            target.x = (1.0f - phase) * TrenchLaneOffset + phase * to;
         }
         target.x = trenchrun.position.x + target.x;
     } else if (object->movement_facing_angle > 0x8000) {
