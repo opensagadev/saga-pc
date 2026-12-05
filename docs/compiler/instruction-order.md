@@ -77,6 +77,45 @@ retail stores the second variable first with unchanged slots (`AITriggerSetSysPr
 `ShaderCompilerDictionary::EmitAttribute`). It does not hold for a declaration initialiser next to a
 `for` initialiser (`edpush_Load`).
 
+## A member loaded again right after it was stored
+
+VC8 forwards a stored value to the next read of the same member: after `d->material = f();` a read of
+`d->material` uses the call result in `EAX`. It does **not** forward across a join. Retail loading the member
+back from memory directly behind the store (`mov [esi+0x40], eax` ... `mov ecx, [esi+0x40]`, no call and no
+store between) therefore says that the store stood in both arms of an `if`/`else`,
+
+```c
+if (flags & NUQFNT_3D) {
+    duplicate->material = NuMtlCreate3D(1);
+} else {
+    duplicate->material = NuMtlCreate(1);
+}
+```
+
+and not `duplicate->material = (flags & NUQFNT_3D) ? NuMtlCreate3D(1) : NuMtlCreate(1);`. The two arms are
+merged afterwards (both forms end in one `call` and one store), so the reload is the only mark
+(`NuQFntDuplicate`, exact by this). Separate pushes in each arm are the other mark of two calls in an
+`if`/`else`; a ternary argument becomes one selected value.
+
+## Two adjacent words copied as one structure
+
+`mov eax, [edi+0x40] / mov edx, [eax+0x40] / mov ecx, [esi+0x40] / mov [ecx+0x40], edx / mov eax, [eax+0x44] /
+mov [ecx+0x44], eax`: both pointers are loaded once, the source first, and two adjacent words are copied
+without a reload between them, although the first store could alias either pointer. Measured on
+`NuQFntDuplicate`:
+
+| source | result |
+|---|---|
+| `a->m->w0 = b->m->w0; a->m->w1 = b->m->w1;` | both pointers reloaded for the second word |
+| `dst = a->m; src = b->m; dst->w0 = src->w0; dst->w1 = src->w1;` | destination pointer loaded first |
+| `src = b->m; dst = a->m; dst->w0 = src->w0; dst->w1 = src->w1;` | retail's bytes |
+| `a->m->attribs = b->m->attribs;` with both words in one structure | retail's bytes |
+
+The last two cannot be told apart by the code. The structure was taken: every other statement of the
+function is written through the full path and reloads both pointers, the second word starts exactly where
+a run of bit-fields overflows the first (`alpha_test : 3`, `alpha_ref : 8`, then `alpha_fail : 2` at bit 0
+of the next word). `NUMTLATTRIB` is now the 8-byte pair of attribute words of a material.
+
 ## The final scheduler (read from c2.dll, traced)
 
 Instruction order is decided twice. Up to the end of lowering the instructions stand in statement order

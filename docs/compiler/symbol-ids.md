@@ -21,3 +21,25 @@ exact functions react: `BoulderSpawn`, `BlockadeRunnerDEjectCreature`, `FixUpLev
 `BoltTypes_Configure` (docs/compiler/fragile-flips.md). If one of them flips after an unrelated change, it is
 this effect: restore it by moving a declaration or reference, not by editing the function, and do not
 tune headers to fix other functions.
+
+## Measuring what a header edit costs
+
+The counter can be read. Compile a file that includes the header and returns a large structure by value,
+
+```c
+#include "nu2api/nu3d/numtl.h"
+struct big { int a[64]; };
+struct big idprobe(struct big *p) { return *p; }
+```
+
+with `/FAs`, once as C and once as C++: the hidden result temporary is named `$T<n>` in the listing, and
+`n` is the counter at that point. Costs measured this way: a bit-field member, named or unnamed, 1 id
+in C and in C++; an anonymous `struct` 1 id in C and 7 in C++ on top of its members; a changed tag
+name or a reordered member 0.
+
+A layout change in a shared header keeps the fragile functions when `n` is the same before and after in
+both languages. `NUMTLATTRIB` became an 8-byte structure (one anonymous union more): merging its two
+bitfield views into one structure and naming the fields the code already used by mask (`alpha_ref`,
+`skip_mask`) brought `n` back to the old value, and `BoulderSpawn` and `BlockadeRunnerDEjectCreature`
+stayed exact. One id less flipped `BoulderSpawn`; one anonymous structure more (eight ids in C++) flipped
+`BlockadeRunnerDEjectCreature`.

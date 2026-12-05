@@ -181,7 +181,7 @@ HRESULT WavReader::Read(void *output, u32 requested, u32 *read_count) {
         move.QuadPart = base_position + (i64)offset + data_offset;
         DWORD bytes;
         if (SetFilePointerEx(file, move, &position, FILE_BEGIN)) {
-            if (ReadFile(file, output, amount, &bytes, NULL) && bytes == (u32)amount) {
+            if (ReadFile(file, output, amount, &bytes, NULL) && (u32)amount == bytes) {
                 if (read_count != NULL) {
                     *read_count = bytes;
                 }
