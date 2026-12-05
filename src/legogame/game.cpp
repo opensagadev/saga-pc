@@ -2286,9 +2286,9 @@ extern "C" {
             } else {
                 velocity.x = velocity.y = 0.0f;
                 velocity.z = 2.0f;
-                NuVecRotateX(&velocity, &velocity, (i32)((f64)qrand() * (f64)(1.0f / 65535.0f) * -5461.0));
+                NuVecRotateX(&velocity, &velocity, (i32)(qrand() * (1.0f / 65535.0f) * -5461.0f));
                 NuVecRotateY(&velocity, &velocity,
-                             (i32)((f64)qrand() * (f64)(1.0f / 65535.0f) * 10922.0 + (object->movement_facing_angle - 0x1555)));
+                             (i32)(qrand() * (1.0f / 65535.0f) * 10922.0f + (object->movement_facing_angle - 0x1555)));
             }
             params = Default_ADDPART;
             params.matrix = &matrix;
