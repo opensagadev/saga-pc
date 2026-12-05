@@ -6183,31 +6183,30 @@ i32 AISysGetCharacterWaypoint(AIPACKET *packet, NUVEC *position) {
 void LocaledbitsDrawSolidCircleXY(NUVEC *centre, f32 radius, f32 lower_y, f32 upper_y, u32 colour, i32 unused5, i32 segments) {
     i32 i;
     NURND_VERTEX3D vertices[2];
-    NURND_VERTEX3D *first = &vertices[0];
-    NURND_VERTEX3D *second = &vertices[1];
-    (*second).position.x = centre->x;
-    (*second).position.y = centre->y;
-    (*second).position.z = centre->z + radius;
-    (*first).position = (*second).position;
+    vertices[1].position.x = centre->x;
+    vertices[1].position.y = centre->y;
+    vertices[1].position.z = centre->z + radius;
     for (i = 1; i <= segments; ++i) {
-        i32 angle = (i << 16) / segments;
-        (*second).position.x = centre->x;
-        (*second).position.y = centre->y;
-        (*second).position.z = centre->z;
-        (*second).position.x += NU_SIN_LUT(angle) * radius;
-        (*second).position.z += NU_COS_LUT(angle) * radius;
-        (*first).position.y = lower_y;
-        (*second).position.y = lower_y;
-        AiRndrLine3dDbg((*first).position.x, (*first).position.y, (*first).position.z, (*second).position.x, (*second).position.y,
-                        (*second).position.z, colour);
-        (*first).position.y = upper_y;
-        (*second).position.y = upper_y;
-        AiRndrLine3dDbg((*first).position.x, (*first).position.y, (*first).position.z, (*second).position.x, (*second).position.y,
-                        (*second).position.z, colour);
-        (*first).position = (*second).position;
-        (*first).position.y = lower_y;
-        AiRndrLine3dDbg((*first).position.x, (*first).position.y, (*first).position.z, (*second).position.x, (*second).position.y,
-                        (*second).position.z, colour);
+        i32 angle;
+        vertices[0].position = vertices[1].position;
+        angle = (i << 16) / segments;
+        vertices[1].position.x = centre->x;
+        vertices[1].position.y = centre->y;
+        vertices[1].position.z = centre->z;
+        vertices[1].position.x += NU_SIN_LUT(angle) * radius;
+        vertices[1].position.z += NU_COS_LUT(angle) * radius;
+        vertices[0].position.y = lower_y;
+        vertices[1].position.y = lower_y;
+        AiRndrLine3dDbg(vertices[0].position.x, vertices[0].position.y, vertices[0].position.z, vertices[1].position.x,
+                        vertices[1].position.y, vertices[1].position.z, colour);
+        vertices[0].position.y = upper_y;
+        vertices[1].position.y = upper_y;
+        AiRndrLine3dDbg(vertices[0].position.x, vertices[0].position.y, vertices[0].position.z, vertices[1].position.x,
+                        vertices[1].position.y, vertices[1].position.z, colour);
+        vertices[0].position = vertices[1].position;
+        vertices[0].position.y = lower_y;
+        AiRndrLine3dDbg(vertices[0].position.x, vertices[0].position.y, vertices[0].position.z, vertices[1].position.x,
+                        vertices[1].position.y, vertices[1].position.z, colour);
     }
 }
 
