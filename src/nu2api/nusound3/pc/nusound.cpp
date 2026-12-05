@@ -266,14 +266,10 @@ void SoundVoiceManagerPC::Init(i32 unused, u8 option5_value, u8 option6_value) {
     }
     primary_buffer->QueryInterface(PCSoundListenerIID, (void **)&PCSoundCommitTarget);
     if (PCSoundCommitTarget != NULL) {
-        PC_SOUND_COMMIT *listener = PCSoundCommitTarget;
-        listener->SetPosition(0, 0, 0, 1);
-        listener = PCSoundCommitTarget;
-        listener->SetOrientation(0, 0, 1, 0, 1, 0, 1);
-        listener = PCSoundCommitTarget;
-        listener->SetRolloffFactor(0, 1);
-        listener = PCSoundCommitTarget;
-        listener->CommitDeferredSettings();
+        PCSoundCommitTarget->SetPosition(0, 0, 0, 1);
+        PCSoundCommitTarget->SetOrientation(0, 0, 1, 0, 1, 0, 1);
+        PCSoundCommitTarget->SetRolloffFactor(0, 1);
+        PCSoundCommitTarget->CommitDeferredSettings();
     }
     memset(voices, 0, sizeof(voices));
     NuSound3StereoStreams[0] = new SoundQueue(SoundVoiceManager.factory, 6);
@@ -496,8 +492,9 @@ void SoundVoiceManagerPC::SetVoice(i32 voice_id, bool spatial, f32 volume, i32 p
         PCSoundFailure(result);
     }
 
-    voices[voice_id].parameter = parameter;
-    sample_frequency = samples[voices[voice_id].sample_id].frequency;
+    SoundVoiceSlotPC *slot = &voices[voice_id];
+    slot->parameter = parameter;
+    sample_frequency = samples[slot->sample_id].frequency;
     frequency = PCSoundVoiceFrequency(abs(parameter), sample_frequency);
     voices[voice_id].voice->SetFrequency((DWORD)frequency);
 
@@ -643,8 +640,9 @@ void SoundVoiceManagerPC::SetFrequencyParameter(i32 voice_id, i32 parameter) {
         return;
     }
 
-    voices[voice_id].parameter = parameter;
-    sample_frequency = samples[voices[voice_id].sample_id].frequency;
+    SoundVoiceSlotPC *slot = &voices[voice_id];
+    slot->parameter = parameter;
+    sample_frequency = samples[slot->sample_id].frequency;
     frequency = PCSoundVoiceFrequency(abs(parameter), sample_frequency);
     voices[voice_id].voice->SetFrequency((DWORD)frequency);
 }

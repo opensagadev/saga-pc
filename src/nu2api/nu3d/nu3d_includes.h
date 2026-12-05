@@ -303,7 +303,6 @@ extern "C" {
     extern u8 *PCDisplayMaterialReferenceCounts;
     extern u8 *PCDisplayMaterialStreamUsed;
     extern i32 PCMaterialGeometryItemIndex;
-    extern i32 PCMaterialLinkItemIndex;
     extern void *PCDisplayClipSet;
     extern i32 PCDisplayClipGroupIndex;
     extern NUPLANE NuPortalCameraPlane;

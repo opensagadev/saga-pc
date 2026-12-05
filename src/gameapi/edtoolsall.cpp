@@ -47,7 +47,6 @@
 extern "C" {
     static eduimenu_s *EduiDeepestChild(eduimenu_s *menu);
     extern f32 EduiScaleX;
-    extern f32 EduiScaleY;
     void edmainRender(void);
     void eduiRenderInteracts(void);
     i32 eduicbProcessGradPickItem(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, FRAME_PAD *pad);
@@ -121,7 +120,6 @@ typedef struct EDUI_FILE_SELECT {                                     // size 0x
 
 extern "C" NUMTL *uimtls[5];
 extern "C" f32 EduiScaleX;
-extern "C" f32 EduiScaleY;
 extern "C" i32 EduiSelectionMaterial;
 static void EduiDrawGradientSpan(i32 x, i32 y, i32 width, i32 height, u32 first_colour, u32 second_colour, f32 start, f32 end);
 static void eduiHSVToRGB(f32 hue, f32 saturation, f32 value, f32 &red, f32 &green, f32 &blue);
@@ -410,7 +408,7 @@ extern "C" {
         return (EduiScaleX * x);
     }
 
-    f32 EduiScaleY = 8.0f;
+    static f32 EduiScaleY = 8.0f;
 
     i32 EduiScaledY(f32 y) {
         return (EduiScaleY * y);

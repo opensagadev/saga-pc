@@ -458,7 +458,6 @@ struct POST_SHADER_PROGRAM;
 extern "C" GRAPHICS_RENDER_TEXTURE *PCGraphicsPostEffectWorkTexture;
 extern "C" GRAPHICS_RENDER_TEXTURE *PCGraphicsPostEffectBackBufferTexture;
 extern "C" u8 NuPostFilterMemory[0x800];
-extern "C" VirtualStackAllocator NuPostFilterAllocator;
 extern "C" NuCopyFilter *NuPostCopyFilter;
 extern "C" u32 NuPostShaderEngineFlags;
 extern "C" f32 NuMotionFilterCentre;
@@ -8193,7 +8192,7 @@ static PC_TEXTURE_ANIM_LIST *ntal_free = 0;
 static u32 nta_sig_off = 0;
 NURAND texanim_rand = {0};
 static u32 nta_sig_on = 0;
-void *GHGTextureProgramsPC = 0;
+static void *GHGTextureProgramsPC = 0;
 PC_TEXTURE_ANIM_LIST *ntal_first = 0;
 static u32 nta_sig_old = 0;
 static i32 xdeflabtabcnt = 0;
@@ -8464,27 +8463,38 @@ static i32 TextureAnimationConditionPrivate(i32 condition, i32 texture, i32 valu
 
 static i32 TextureAnimationReadComparisonPrivate(NUFPAR *parser) {
     char *word;
+    i32 result;
     NuFParGetWord(parser);
     word = parser->word_buffer_ptr;
     switch (word[0]) {
         case '<':
             switch (word[1]) {
                 case '=':
-                    return TEXANIM_CMP_LE;
+                    result = TEXANIM_CMP_LE;
+                    break;
                 case '>':
-                    return TEXANIM_CMP_NE;
+                    result = TEXANIM_CMP_NE;
+                    break;
+                default:
+                    result = TEXANIM_CMP_LT;
+                    break;
             }
-            return TEXANIM_CMP_LT;
+            break;
         case '>':
-            return word[1] == '=' ? TEXANIM_CMP_GE : TEXANIM_CMP_GT;
+            result = word[1] == '=' ? TEXANIM_CMP_GE : TEXANIM_CMP_GT;
+            break;
         case '!':
-            return TEXANIM_CMP_NE;
+            result = TEXANIM_CMP_NE;
+            break;
         case '=':
-            return TEXANIM_CMP_EQ;
+            result = TEXANIM_CMP_EQ;
+            break;
         default:
             AnimationDiagnosticNoOp(word, parser->line_number);
-            return TEXANIM_CMP_EQ;
+            result = TEXANIM_CMP_EQ;
+            break;
     }
+    return result;
 }
 
 static char TextureAnimationLabelsPrivate[64][21] = {0};
@@ -14036,7 +14046,7 @@ extern "C" {
     VARIPTR PCDisplayMaterialStreamEnd = {0};
     u8 *PCDisplayMaterialStreamUsed = 0;
     i32 PCMaterialGeometryItemIndex = 6;
-    i32 PCMaterialLinkItemIndex = 7;
+    static i32 PCMaterialLinkItemIndex = 7;
 
     void DisplayListLinkDynamicMtls(void) {
         NUDISPLAY_LIST *scene = &PCDynamicDisplayScene;
@@ -14052,7 +14062,6 @@ extern "C" {
             i32 key;
             i32 sort_index;
             i32 i;
-            i32 link;
             i32 count;
             i32 found;
             if (material->display_list == NULL) {
@@ -14081,26 +14090,24 @@ extern "C" {
             items = material->display_list->mtl_item;
             found = 1;
             if (scene->sort_pris[sort_index].items == items) {
-                link = PCMaterialLinkItemIndex;
-                scene->sort_pris[sort_index].items = (NUDISPLAYLISTITEM *)items[link].next;
+                scene->sort_pris[sort_index].items = (NUDISPLAYLISTITEM *)items[PCMaterialLinkItemIndex].next;
             } else {
                 count = scene->sort_pris[sort_index].nmtls;
-                link = PCMaterialLinkItemIndex;
                 found = 0;
                 for (i = 0; i < count; ++i) {
                     NUDISPLAYLISTITEM *previous =
                         (scene->display_materials[scene->sort_pris[sort_index].mtl_first + i])->display_list->mtl_item;
-                    if (previous[link].next == items) {
-                        previous[link].next = items[link].next;
+                    if (previous[PCMaterialLinkItemIndex].next == items) {
+                        previous[PCMaterialLinkItemIndex].next = items[PCMaterialLinkItemIndex].next;
                         found = 1;
                         break;
                     }
                 }
             }
             if (found) {
-                items[link].id = NUDLISTITEM_END;
-                items[link].next = NULL;
-                items[link].type = NUDLIST_TERMINATE;
+                items[PCMaterialLinkItemIndex].id = NUDLISTITEM_END;
+                items[PCMaterialLinkItemIndex].next = NULL;
+                items[PCMaterialLinkItemIndex].type = NUDLIST_TERMINATE;
             }
             for (i = 0; i < (i32)scene->material_count; ++i) {
                 if (PCDisplayMaterialStreamUsed[i] != 0 &&
@@ -14159,7 +14166,6 @@ extern "C" {
             i32 key;
             i32 sort_index = -1;
             i32 i;
-            i32 link;
             for (i = 0; i < (i32)scene->material_count; ++i) {
                 if (scene->display_materials[i] == material) {
                     index = i;
@@ -14232,17 +14238,15 @@ extern "C" {
                     scene->display_materials[insert - 1]->sort_layer * 131072 + scene->display_materials[insert - 1]->sort_priority ==
                         key) {
                     NUDISPLAYLISTITEM *anchor = (scene->display_materials[insert - 1])->display_list->mtl_item;
-                    link = PCMaterialLinkItemIndex;
-                    items[link].type = NUDLIST_NEXT;
-                    items[link].next = anchor[link].next;
-                    items[link].id = NUDLISTITEM_JUMP;
-                    anchor[link].next = items;
+                    items[PCMaterialLinkItemIndex].type = NUDLIST_NEXT;
+                    items[PCMaterialLinkItemIndex].next = anchor[PCMaterialLinkItemIndex].next;
+                    items[PCMaterialLinkItemIndex].id = NUDLISTITEM_JUMP;
+                    anchor[PCMaterialLinkItemIndex].next = items;
                 } else {
                     NUDISPLAYLISTITEM *head = scene->sort_pris[sort_index].items;
-                    link = PCMaterialLinkItemIndex;
-                    items[link].type = NUDLIST_NEXT;
-                    items[link].next = head;
-                    items[link].id = NUDLISTITEM_JUMP;
+                    items[PCMaterialLinkItemIndex].type = NUDLIST_NEXT;
+                    items[PCMaterialLinkItemIndex].next = head;
+                    items[PCMaterialLinkItemIndex].id = NUDLISTITEM_JUMP;
                     scene->sort_pris[sort_index].items = items;
                 }
             } else {
@@ -17190,7 +17194,7 @@ i32 PCFrustumClipSet::TestCenterExtentBoxes(const NUVEC *center, const NUVEC *ex
     return TestBoxes(&minimum, &maximum);
 }
 
-VirtualStackAllocator NuPostFilterAllocator(NuPostFilterMemory, sizeof(NuPostFilterMemory));
+static VirtualStackAllocator NuPostFilterAllocator(NuPostFilterMemory, sizeof(NuPostFilterMemory));
 NuCopyFilter *NuPostCopyFilter = NULL;
 
 /* Tears every post filter down, frees the shared targets and rewinds the filter arena. */

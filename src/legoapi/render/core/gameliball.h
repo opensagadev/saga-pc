@@ -907,9 +907,7 @@ extern "C" {
     void edanimcbToggleSoundType(struct eduimenu_s *menu, struct eduiitem_s *item, u32 unused2);
     void edbitsDrawSphere(NUVEC *centre, f32 radius, i32 colour, struct numtl_s *material);
     extern NUVEC TerrainRoofNormal;
-    extern TERRAIN_POLYGON_INFO *ScaleTerrain;
     extern TERRAIN_POLYGON_INFO *TerrainCastAuxPolygon;
-    extern TerrainQuery_s *TerI;
     extern const f32 TerrainCastLowerSentinel;
     extern const f32 TerrainSkinBoundsMax;
     extern const f32 TerrainSkinBoundsMin;

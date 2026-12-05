@@ -2101,7 +2101,7 @@ void NuKeyboardOwner::SetMouseEnabled(u8 enabled) {
 
 extern "C" {
     PC_DI_MOUSE_STATE PcMouseSamples[2] = {0};
-    i32 nu_keyboard_device_flags = 0;
+    static i32 nu_keyboard_device_flags = 0;
     i8 PcMouseSampleIndex = 0;
 }
 

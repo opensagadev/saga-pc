@@ -57,7 +57,7 @@
   "magic-mask": 1010,
   "magic-bound": 1575,
   "include-mid-file": 1,
-  "dense-function": 1179,
+  "dense-function": 1178,
   "long-function": 22,
   "long-file": 13,
   "multi-statement-line": 0,
