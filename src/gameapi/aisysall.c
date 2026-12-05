@@ -4246,11 +4246,12 @@ void AIPathNodeUpdatePos(void *context, AIPATH *path, AIPATHNODE *node) {
         if (connection->node_indices[0] == node_index) {
             other = &path->nodes[connection->node_indices[1]];
             connection->horizontal_distance = NuVecXZDist(&other->position, &node->position, &direction);
+            connection->rotation = (i16)(NuAtan2(direction.x, direction.z) * AIPathAngularScale);
         } else {
             other = &path->nodes[connection->node_indices[0]];
             connection->horizontal_distance = NuVecXZDist(&node->position, &other->position, &direction);
+            connection->rotation = (i16)(NuAtan2(direction.x, direction.z) * AIPathAngularScale);
         }
-        connection->rotation = (i16)(NuAtan2(direction.x, direction.z) * AIPathAngularScale);
 
         if (connection->max_horizontal_distance != 0.0f) {
             if (connection->horizontal_distance > node->radius + connection->max_horizontal_distance + other->radius) {

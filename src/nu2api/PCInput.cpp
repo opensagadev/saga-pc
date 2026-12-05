@@ -1550,10 +1550,8 @@ void PC_INPUT_RUNTIME::InitXInputCaps(const PC_XINPUT_CAPABILITIES *caps, PC_INP
 void PC_INPUT_RUNTIME::NormalizeAxisPair(i16 *x, i16 *y) {
     f32 vx = (f32)*x;
     f32 vy = (f32)*y;
-    f32 ax;
-    f32 ay;
-    NU_FABS_STORE(ax, vx);
-    NU_FABS_STORE(ay, vy);
+    f32 ax = PCInputFabs(vx);
+    f32 ay = PCInputFabs(vy);
     f32 square = ax * ax + ay * ay;
     f32 magnitude = NuFsqrt(square);
     f32 ratio;
@@ -1565,9 +1563,9 @@ void PC_INPUT_RUNTIME::NormalizeAxisPair(i16 *x, i16 *y) {
         ratio = 1.0f;
     }
     f32 scale = ratio * magnitude;
-    scale = (f32)(scale * 0.000030517578125);
-    vx = scale * vx;
-    vy = scale * vy;
+    ratio = (f32)(scale * 0.000030517578125);
+    vx = ratio * vx;
+    vy = ratio * vy;
     if (vx < -32767.0) {
         vx = -32767.0f;
     }

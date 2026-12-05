@@ -265,12 +265,13 @@ void DrawMiniKitCount(f32 time, f32 scale, i32 amount, i32 total) {
     if (world->level_objects[model].active != 0) {
         u16 angle = (u16)(i32)((f64)NuFmod(GlobalTimer.time_elapsed, 4.0f) * 0.25 * 65536.0);
         u16 pitch = (u16)(i32)((f64)NU_SIN_LUT(angle * 2) * 1820.0);
-        f32 size = PANEL_MINIKITSCALE * scale;
-        DrawPanel3DObjectNoAlpha(x, y + PANEL_MINIKITY, 1.0f, size, size, size, pitch, angle, 0, &world->level_objects[model].special, 2);
+        factor = PANEL_MINIKITSCALE * scale;
+        DrawPanel3DObjectNoAlpha(x, y + PANEL_MINIKITY, 1.0f, factor, factor, factor, pitch, angle, 0, &world->level_objects[model].special,
+                                 2);
     }
     sprintf(text, "%i/%i", amount, total);
-    scale *= PANEL_MINIKITCOUNTSCALE;
-    Text3D(text, x, y + PANEL_MINIKITCOUNTY, 1.0f, scale, scale, scale, 0, 255, 0, 127);
+    factor = scale * PANEL_MINIKITCOUNTSCALE;
+    Text3D(text, x, y + PANEL_MINIKITCOUNTY, 1.0f, factor, factor, factor, 0, 255, 0, 127);
 }
 
 void MiniKit_GameMsg_Update(GAME_MESSAGE *message) {
