@@ -1479,7 +1479,11 @@ void GizmoBlowupsFinalSetup(WORLDINFO *world) {
     for (index = 0; index < world->gizmo_blowup_count; ++index) {
         blowup = &world->gizmo_blowups[index];
         blowup->animation_time = 1.0f;
-        blowup->status_flags = (blowup->status_flags & 0xf7b7fc00) | 0x810000;
+        blowup->status_flags &= ~(BLOWUP_STATUS_BLOWN_UP | BLOWUP_STATUS_HIT_PUNCH | BLOWUP_STATUS_HIT_BATARANG | BLOWUP_STATUS_HIT_BOLT |
+                                  BLOWUP_STATUS_HIT_PROXIMITY_VEHICLE | BLOWUP_STATUS_HIT_PROXIMITY | BLOWUP_STATUS_HIT_SIGNAL |
+                                  BLOWUP_STATUS_HIT_CARRIED | BLOWUP_STATUS_HIT_TRANSFORM | BLOWUP_STATUS_HIT_EXPLOSION);
+        blowup->status_flags &= ~0x08480000;
+        blowup->status_flags |= BLOWUP_STATUS_ACTIVE | 0x10000;
         if (NuSpecialExistsFn(&blowup->type->animated_special)) {
             if (NuSpecialExistsFn(&blowup->type->burst_special)) {
                 NuSpecialSetVisibility(&blowup->type->burst_special, 0);

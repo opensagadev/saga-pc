@@ -2466,8 +2466,7 @@ i32 Action_ResetToOrigin(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packe
     origin = GetOriginPositionFn != NULL ? GetOriginPositionFn(sys, packet) : NULL;
     if (origin != NULL) {
         packet->owner->position = *origin;
-    } else if (packet->owner != NULL && (packet->owner->flags_1f8 & APIOBJECT_CREATURE) != 0 &&
-               packet->creature_index != AIPACKET_NO_CREATURE) {
+    } else if (packet->owner != NULL && packet->owner->creature && packet->creature_index != AIPACKET_NO_CREATURE) {
         packet->owner->position = sys->creatures[packet->creature_index].position;
     }
     return 1;
@@ -15345,7 +15344,7 @@ i32 Action_GoToOrigin(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, 
     f32 range;
 
     if (packet == NULL || packet->owner == NULL || packet->path_info.path == NULL || packet->path_info.connection == NULL ||
-        (packet->owner->flags_1f8 & APIOBJECT_CREATURE) == 0 || packet->creature_index == AIPACKET_NO_CREATURE) {
+        !packet->owner->creature || packet->creature_index == AIPACKET_NO_CREATURE) {
         return 1;
     }
     creature = &sys->creatures[packet->creature_index];

@@ -158,7 +158,7 @@ extern "C" void Shards_UpdateAfterCharacters(WORLDINFO *world, void *unused, f32
             shard->current_position.x = (f64)shard->current_position.x + (f64)shard->collection_velocity.x * (f64)FRAMETIME;
             shard->current_position.y = (f64)shard->current_position.y + (f64)shard->collection_velocity.y * (f64)FRAMETIME;
             shard->current_position.z = (f64)shard->current_position.z + (f64)shard->collection_velocity.z * (f64)FRAMETIME;
-            if (NuVecDistSqr(&shard->current_position, &target, NULL) < ForcePushApproachOuterSquare) {
+            if (NuVecDistSqr(&shard->current_position, &target, NULL) < 0.2f * 0.2f) {
                 shard->state_flags = (shard->state_flags & ~SHARD_COLLECTING) | SHARD_COLLECTED;
                 ++shard->collector->attract_count;
                 NewBuzzFrames(shard->collector->player.pad->bound_pad, 1, 0);

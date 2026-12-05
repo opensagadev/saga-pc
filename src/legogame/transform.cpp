@@ -85,7 +85,7 @@ void Transform_MoveCode(WORLDINFO *world, GAMEOBJECT *object) {
         f32 distance;
         i32 i;
         if (!(object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_TRANSFORMATRON) ||
-            !(object->flags_1fc_low & APIOBJECT_FLAG_PLAYER_ACTIVE) || object->ground_flags == 0 || !ObjLandReady(object)) {
+            !(object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) || object->ground_flags == 0 || !ObjLandReady(object)) {
             return;
         }
         candidate = world->gizmo_blowups;
