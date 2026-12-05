@@ -11862,6 +11862,7 @@ i32 Action_FaceLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet,
                        f32 elapsed) {
     i32 index;
     char *value;
+    char *name;
     AILOCATOR *locator;
 
     if (packet == NULL || packet->owner == NULL || packet->owner->objptr == NULL || packet->path_info.path == NULL ||
@@ -11877,8 +11878,8 @@ i32 Action_FaceLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet,
             value = NuStrIStr(params[index], "name");
             if (value != NULL) {
                 ++index;
-                value += NuStrLen("name") + 1;
-                processor->action_data_3 = AIPathFindLocator(sys, value);
+                name = value + NuStrLen("name") + 1;
+                processor->action_data_3 = AIPathFindLocator(sys, name);
             }
         }
     }
