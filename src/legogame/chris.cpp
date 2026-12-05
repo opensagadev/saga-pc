@@ -2323,7 +2323,6 @@ extern "C" {
     static void SpawnFlightFighter(DOGFIGHT_FIGHTER *record, FLIGHT_SPLINE_RESOURCE *spline) {
         starfighter_s *fighter = &record->fields;
         __declspec(align(16)) NUVEC4 direction;
-        i32 model;
         if (spline->point_count == 0) {
             return;
         }
@@ -2345,19 +2344,18 @@ extern "C" {
         fighter->hit_count = 0;
         fighter->fired = 0;
         fighter->delete_when_done = 0;
-        model = spline->id;
-        if (model == 87) {
+        if (spline->id == 87) {
             fighter->model_id = -297;
-        } else if (model == 86) {
+        } else if (spline->id == 86) {
             fighter->model_id = -299;
-        } else if (model == 54) {
+        } else if (spline->id == 54) {
             fighter->model_id = -298;
-        } else if (model == 85) {
+        } else if (spline->id == 85) {
             fighter->model_id = -300;
-        } else if (model == 84) {
+        } else if (spline->id == 84) {
             fighter->model_id = -300;
         } else {
-            fighter->model_id = (i16)model;
+            fighter->model_id = (i16)spline->id;
         }
         fighter->scale = 1.0f;
         fighter->draw_flags = 1;
@@ -2365,17 +2363,22 @@ extern "C" {
         fighter->object_id = spline->object_id;
         fighter->target_id = (i16)spline->target_id;
         fighter->missile_count = 1;
-        model = spline->id;
-        if (model == 85 || model == 84 || model == 86) {
+        if (spline->id == 85) {
             fighter->scale = 1.0f;
             fighter->speed = 22.5f;
-        } else if (model == 54) {
+        } else if (spline->id == 84) {
+            fighter->scale = 1.0f;
+            fighter->speed = 22.5f;
+        } else if (spline->id == 86) {
+            fighter->scale = 1.0f;
+            fighter->speed = 22.5f;
+        } else if (spline->id == 54) {
             fighter->scale = 2.0f;
             fighter->speed = 50.0f;
-        } else if (model == 87) {
+        } else if (spline->id == 87) {
             fighter->scale = 1.0f;
             fighter->speed = 22.5f;
-        } else if (model == -307) {
+        } else if (spline->id == -307) {
             fighter->scale = 1.0f;
             fighter->speed = 33.0f;
         }
