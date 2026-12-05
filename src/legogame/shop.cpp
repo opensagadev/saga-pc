@@ -2220,15 +2220,13 @@ extern "C" i32 ItemMenu(void *menu) {
             if (ShopLastItem != -1) {
                 old_factor = MAX(0.0f, MIN(old_factor, 1.0f));
                 topscale[ShopLastItem] = TopBigScale[ShopLastItem] + (TopShelfScale[ShopLastItem] - TopBigScale[ShopLastItem]) * old_factor;
-                forward_factor =
-                    MAX(0.0f, MIN(forward_factor, 1.0f));
+                forward_factor = MAX(0.0f, MIN(forward_factor, 1.0f));
                 toppush[ShopLastItem] = TopBigPush[ShopLastItem] + (TopShelfPush[ShopLastItem] - TopBigPush[ShopLastItem]) * forward_factor;
             }
             if (picked != -1 && ShopLastItem != -1) {
                 old_factor = MAX(0.0f, MIN(old_factor, 1.0f));
                 topscale[picked] = TopShelfScale[picked] + (TopBigScale[picked] - TopShelfScale[picked]) * old_factor;
-                forward_factor =
-                    MAX(0.0f, MIN(forward_factor, 1.0f));
+                forward_factor = MAX(0.0f, MIN(forward_factor, 1.0f));
                 toppush[picked] = TopShelfPush[picked] + (TopBigPush[picked] - TopShelfPush[picked]) * forward_factor;
             }
         }
