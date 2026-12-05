@@ -2481,12 +2481,12 @@ void EdDrawLineArrow(NUMTX *transform, f32 size, i32 colour) {
     point.z = size;
     point.w = 0.0f;
     VuVecCopy(points[1], point);
-    point.x = (size * 0.5f);
+    point.x = size * 0.5f;
     point.y = 0.0f;
     point.z = 0.0f;
     point.w = 0.0f;
     VuVecCopy(points[2], point);
-    point.x = (-size * 0.5f);
+    point.x = -size * 0.5f;
     point.y = 0.0f;
     point.z = 0.0f;
     point.w = 0.0f;
@@ -2717,8 +2717,8 @@ void EdDrawPolyCylinder(NUMTX *matrix, f32 half_height, f32 radius, f32 top_radi
     __declspec(align(16)) VuVec b;
     VuVec c;
     f32 scale = top_radius / radius;
-    i32 dark = ((((((u8)(((colour >> 16) & 0xff) * 0xdc / 256)) << 8) | ((u8)(((colour >> 8) & 0xff) * 0xdc / 256))) << 8) |
-                (((colour & 0xff) * 0xdc / 256) & 0xff) | (colour & 0xff000000));
+    i32 dark = (((((u8)(((colour >> 16) & 0xff) * 0xdc / 256)) << 8) | ((u8)(((colour >> 8) & 0xff) * 0xdc / 256))) << 8) |
+               (((colour & 0xff) * 0xdc / 256) & 0xff) | (colour & 0xff000000);
     i32 tri_colour = 0;
     f32 s0;
     f32 c0;
