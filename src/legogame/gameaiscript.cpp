@@ -10325,19 +10325,19 @@ extern "C" i32 Action_SetCanTakeOver(AISYS *sys, AISCRIPTPROCESS *processor, AIP
     i32 index;
     GAMEOBJECT *object;
     object = NULL;
-    if (param_5 == 0) {
-        return 1;
-    }
-    if (packet != NULL && packet->owner != NULL && packet->owner->objptr != NULL) {
-        object = packet->owner->objptr;
-    }
-    if (object != NULL) {
-        for (index = 0; index < param_4; ++index) {
-            if (NuStrICmp("True", params[index]) == 0) {
-                object->flags_ef0 |= APIOBJECT_CAN_TAKE_OVER;
-            } else if (NuStrIStr(params[index], (char *)AIScriptFalse) != NULL) {
-                object->flags_ef0 &= ~APIOBJECT_CAN_TAKE_OVER;
+    if (param_5 != 0) {
+        if (packet != NULL && packet->owner != NULL && packet->owner->objptr != NULL) {
+            object = packet->owner->objptr;
+        }
+        if (object != NULL) {
+            for (index = 0; index < param_4; ++index) {
+                if (NuStrICmp("True", params[index]) == 0) {
+                    object->flags_ef0 |= APIOBJECT_CAN_TAKE_OVER;
+                } else if (NuStrIStr(params[index], (char *)AIScriptFalse) != NULL) {
+                    object->flags_ef0 &= ~APIOBJECT_CAN_TAKE_OVER;
+                }
             }
+            return 1;
         }
     }
     return 1;
