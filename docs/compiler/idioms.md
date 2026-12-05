@@ -537,6 +537,12 @@ vector).
   from memory at that spot both forms give `movzx reg, byte [m]`, so the mark needs the earlier tests
   (`Techno_GetOutput`, `CheckOutputConditionFlowBox`). In the second the low byte of a `u16` flag word
   is widened: the tested bit was a member of the `u16` bitfield, not of a separate byte view.
+- Bitfield tests of one word in one condition merge: `test cl, cl / jns / test cl, 3 / jne` is `p->enabled
+  && !p->interacting && !p->being_pulled` (bit 7, then bits 0 and 1 of a `u16` bitfield); the mask form
+  `(flags & (A | B | C)) == C` gives `and cl, 0x83 / cmp cl, 0x80` (`Levers_Draw`). A one-bit copy
+  `d->bit = s->bit` is `mov r, [s]; xor r, [d]; and r, mask; xor [d], r` (`GameCreatureInteraction2D`,
+  `antinode_clockwise`); an `int` stored into bit 0, `p->rotating = group->platform_flags`, is the same
+  with no shift (`TerrainInitEx`).
 - `fld`/`fstp` against our `mov` for a float member is member-wise float assignment against a struct or
   integer copy, and the reverse.
 - `mov r, [m]; mov [esp+N], r; fild [esp+N]` against our `fild [m]`: the integer was read into a local
