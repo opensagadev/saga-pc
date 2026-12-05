@@ -346,7 +346,7 @@ void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *input
                     SetShowDefinitions(1);
                 } else {
                     if (token.Equals("false")) {
-                        count = (count & ~255);
+                        count = count & ~255;
                     }
                     SetShowDefinitions((u8)count);
                 }

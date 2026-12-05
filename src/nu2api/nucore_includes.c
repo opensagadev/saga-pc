@@ -7449,8 +7449,8 @@ i32 NuPPLoadBuffer(NUFILE file, void *buf, i32 buf_size) {
         }
     } while (loaded < 0);
     if (header.magic == 0x02434e52) {
-        header.unpacked_size = ((header.unpacked_size >> 24) | ((header.unpacked_size & 0x00ff0000) >> 8) |
-                                ((header.unpacked_size & 0x0000ff00) << 8) | (header.unpacked_size << 24));
+        header.unpacked_size = (header.unpacked_size >> 24) | ((header.unpacked_size & 0x00ff0000) >> 8) |
+                               ((header.unpacked_size & 0x0000ff00) << 8) | (header.unpacked_size << 24);
         header.packed_size = ((header.packed_size >> 24) | ((header.packed_size & 0x00ff0000) >> 8) |
                               ((header.packed_size & 0x0000ff00) << 8) | (header.packed_size << 24)) +
                              18;

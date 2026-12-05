@@ -938,9 +938,9 @@ extern "C" {
         }
         result = FileDirectoryHostRead(file - 1, &host);
         if (result > 0) {
-            flags = (((host.flags >> 2) & 0x800) | (host.flags & 0x100));
-            flags = ((flags >> 2) | (host.flags & 0x80));
-            entry->flags = (((flags >> 2) | (host.flags & 0x40)) >> 4);
+            flags = ((host.flags >> 2) & 0x800) | (host.flags & 0x100);
+            flags = (flags >> 2) | (host.flags & 0x80);
+            entry->flags = ((flags >> 2) | (host.flags & 0x40)) >> 4;
             entry->size = host.size;
             entry->created.second = host.created.second;
             entry->created.minute = host.created.minute;

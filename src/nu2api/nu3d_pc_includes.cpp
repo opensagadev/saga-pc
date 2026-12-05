@@ -5346,7 +5346,7 @@ extern "C" {
         LARGE_INTEGER counter;
         QueryPerformanceFrequency(&frequency);
         QueryPerformanceCounter(&counter);
-        return (counter.QuadPart / (f64)frequency.QuadPart * 1000.0);
+        return counter.QuadPart / (f64)frequency.QuadPart * 1000.0;
     }
 
     f32 fun_005ff790(void) {
@@ -8391,7 +8391,7 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             PCDeviceSetTexture(3, input->resource);
             PCDeviceBackend.DrawPostEffectQuad();
             {
-                POST_SHADER_PROGRAM *bound = (PostBlurAuxProgram);
+                POST_SHADER_PROGRAM *bound = PostBlurAuxProgram;
                 if (bound != NULL) {
                     if (NuDisplayHandlerVertexShaderCache != bound->vertex_shader) {
                         PCDeviceSetVertexShader(bound->vertex_shader);

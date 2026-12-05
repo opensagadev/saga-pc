@@ -397,7 +397,7 @@ void SockSysFindInScene(SOCKSYS *sock_sys, NUGSCN *gscn) {
 SOCKSYS *SockSysInit(VARIPTR *buf, VARIPTR buf_end, NUGSCN *gscn) {
     SOCKSYS *sys;
 
-    buf->addr = ((buf->addr + 3) & ~3u);
+    buf->addr = (buf->addr + 3) & ~3u;
     if (buf->addr + sizeof(SOCKSYS) + 64 * sizeof(SOCK) >= buf_end.addr) {
         return NULL;
     }
@@ -1253,7 +1253,7 @@ static void SockParObj(NUFPAR *parser, void *context) {
     if (sockpar_scene == NULL) {
         return;
     }
-    sockpar_buffer_ptr->addr = ((sockpar_buffer_ptr->addr + 3) & ~3u);
+    sockpar_buffer_ptr->addr = (sockpar_buffer_ptr->addr + 3) & ~3u;
     sockpar_sock->objects = sockpar_buffer_ptr->void_ptr;
     sockpar_sock->object_count = 0;
     while (NuFParGetWord(parser) != 0) {
@@ -1933,7 +1933,7 @@ void SockSys_GenerateData(SOCKSYS *sock_sys, VARIPTR *buf, VARIPTR buf_end) {
         buf->void_ptr = segment;
     }
 
-    buf->addr = ((buf->addr + 15) & ~15u);
+    buf->addr = (buf->addr + 15) & ~15u;
     sock = sock_sys->socks;
     for (sock_index = 0; sock_index < 0x40; ++sock_index, ++sock) {
         SOCK *other;
