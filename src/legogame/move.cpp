@@ -2935,7 +2935,7 @@ static void StartComboJump(GAMEOBJECT *object, i32 variant) {
         object->player.context_animation = ACTION_COMBOJUMP;
         object->player.context_variant_flags &= ~APIOBJECT_JUMP_FLIP;
     }
-    object->player.flags_e20 |= 0x100000;
+    object->player.jump_press_held = 1;
     object->player.context_timer = 0.0f;
     object->player.delayed_turn_timer = 0.0f;
     object->player.context_variant_flags &= ~0x9000u;
