@@ -26,7 +26,7 @@
   "do-while0": 2,
   "dummy": 23,
   "void-cast": 3,
-  "ptr-int-cast": 41,
+  "ptr-int-cast": 33,
   "raw-offset": 4,
   "view-type": 9,
   "view-use": 38,
