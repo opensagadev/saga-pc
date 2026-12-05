@@ -1089,7 +1089,6 @@ i32 MovePlayer_GUNSHIPIN(GAMEOBJECT *object) {
     NUVEC seek_rates;
     f32 maximum;
     f32 fraction;
-    f32 half_speed;
     u16 heading;
     i32 flicker;
     i32 lean;
@@ -1151,13 +1150,14 @@ i32 MovePlayer_GUNSHIPIN(GAMEOBJECT *object) {
                 maximum = (f32)(object->character_data->game_character->run_speed * 1.5);
                 fraction = (f32)(object->vehicle_hit_timer / (f64)0.4f);
                 if (flicker == 3) {
-                    object->target_velocity.z = fraction * maximum + object->target_velocity.z * 0.5f;
+                    object->target_velocity.z *= 0.5f;
+                    object->target_velocity.z += fraction * maximum;
                     if (object->target_velocity.z > maximum) {
                         object->target_velocity.z = maximum;
                     }
                 } else {
-                    half_speed = (f32)(object->target_velocity.z * 0.5);
-                    object->target_velocity.z = half_speed - fraction * maximum;
+                    object->target_velocity.z *= 0.5f;
+                    object->target_velocity.z -= fraction * maximum;
                     if (-maximum > object->target_velocity.z) {
                         object->target_velocity.z = -maximum;
                     }
