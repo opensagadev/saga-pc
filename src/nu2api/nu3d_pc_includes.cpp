@@ -803,6 +803,30 @@ static void fun_005f7500(NUVEC &difference, const NUVEC &a, const NUVEC &b) {
     difference.z = a.z - b.z;
 }
 
+static void fun_005f74c0(VuVec &output, f32 x, f32 y, f32 z, f32 w) {
+    output.x = x;
+    output.y = y;
+    output.z = z;
+    output.w = w;
+}
+
+static void fun_005f74e0(NUVEC &result, const NUVEC &a, const NUVEC &b) {
+    result.x = a.x + b.x;
+    result.y = a.y + b.y;
+    result.z = a.z + b.z;
+}
+
+static void fun_005f7520(NUVEC &product, const NUVEC &a, f32 scale) {
+    product.x = a.x * scale;
+    product.y = a.y * scale;
+    product.z = a.z * scale;
+}
+
+static void fun_005f7540(VuVec &output, VuVec &input) {
+    NuVecNorm(&output.xyz, &input.xyz);
+    output.w = 1.0f;
+}
+
 static f32 Nu3dPcIncludesVuVecLengthSq(const VuVec &v) {
     return v.x * v.x + v.y * v.y + v.z * v.z;
 }
@@ -3445,12 +3469,8 @@ extern "C" {
                     p00.y = basis->matrices[0].rows[0].y * scale;
                     p00.z = basis->matrices[0].rows[0].z * scale;
                 }
-                partial0.x = p00.x + p01.x;
-                partial0.y = p00.y + p01.y;
-                partial0.z = p00.z + p01.z;
-                row0.x = partial0.x + p02.x;
-                row0.y = partial0.y + p02.y;
-                row0.z = partial0.z + p02.z;
+                fun_005f74e0(partial0.xyz, p00.xyz, p01.xyz);
+                fun_005f74e0(row0.xyz, partial0.xyz, p02.xyz);
                 PC_GEOMETRY_BASIS_VECTOR p10;
                 PC_GEOMETRY_BASIS_VECTOR p11;
                 PC_GEOMETRY_BASIS_VECTOR p12;
@@ -3474,12 +3494,8 @@ extern "C" {
                     p10.y = basis->matrices[0].rows[1].y * scale;
                     p10.z = basis->matrices[0].rows[1].z * scale;
                 }
-                partial1.x = p10.x + p11.x;
-                partial1.y = p10.y + p11.y;
-                partial1.z = p10.z + p11.z;
-                row1.x = partial1.x + p12.x;
-                row1.y = partial1.y + p12.y;
-                row1.z = partial1.z + p12.z;
+                fun_005f74e0(partial1.xyz, p10.xyz, p11.xyz);
+                fun_005f74e0(row1.xyz, partial1.xyz, p12.xyz);
                 PC_GEOMETRY_BASIS_VECTOR p20;
                 PC_GEOMETRY_BASIS_VECTOR p21;
                 PC_GEOMETRY_BASIS_VECTOR p22;
@@ -3503,12 +3519,8 @@ extern "C" {
                     p20.y = basis->matrices[0].rows[2].y * scale;
                     p20.z = basis->matrices[0].rows[2].z * scale;
                 }
-                partial2.x = p20.x + p21.x;
-                partial2.y = p20.y + p21.y;
-                partial2.z = p20.z + p21.z;
-                row2.x = partial2.x + p22.x;
-                row2.y = partial2.y + p22.y;
-                row2.z = partial2.z + p22.z;
+                fun_005f74e0(partial2.xyz, p20.xyz, p21.xyz);
+                fun_005f74e0(row2.xyz, partial2.xyz, p22.xyz);
                 PC_GEOMETRY_BASIS_VECTOR cross;
                 PcVecCross(&cross.xyz, &row1.xyz, &row2.xyz);
                 PC_GEOMETRY_CORNER *corners = output->corners;
@@ -8567,28 +8579,18 @@ extern "C" {
                 PC_GEOMETRY_BASIS_VECTOR sum;
                 {
                     f32 scale = input->weights.z;
-                    p2.x = t2.x * scale;
-                    p2.y = t2.y * scale;
-                    p2.z = t2.z * scale;
+                    fun_005f7520(p2.xyz, t2.xyz, scale);
                 }
                 {
                     f32 scale = input->weights.y;
-                    p1.x = t1.x * scale;
-                    p1.y = t1.y * scale;
-                    p1.z = t1.z * scale;
+                    fun_005f7520(p1.xyz, t1.xyz, scale);
                 }
                 {
                     f32 scale = input->weights.x;
-                    p0.x = t0.x * scale;
-                    p0.y = t0.y * scale;
-                    p0.z = t0.z * scale;
+                    fun_005f7520(p0.xyz, t0.xyz, scale);
                 }
-                partial.x = p0.x + p1.x;
-                partial.y = p0.y + p1.y;
-                partial.z = p0.z + p1.z;
-                sum.x = partial.x + p2.x;
-                sum.y = partial.y + p2.y;
-                sum.z = partial.z + p2.z;
+                fun_005f74e0(partial.xyz, p0.xyz, p1.xyz);
+                fun_005f74e0(sum.xyz, partial.xyz, p2.xyz);
                 PcGeometryTransforms[i].rows[0] = sum;
             }
             {
@@ -8620,28 +8622,18 @@ extern "C" {
                 PC_GEOMETRY_BASIS_VECTOR sum;
                 {
                     f32 scale = input->weights.z;
-                    p2.x = t2.x * scale;
-                    p2.y = t2.y * scale;
-                    p2.z = t2.z * scale;
+                    fun_005f7520(p2.xyz, t2.xyz, scale);
                 }
                 {
                     f32 scale = input->weights.y;
-                    p1.x = t1.x * scale;
-                    p1.y = t1.y * scale;
-                    p1.z = t1.z * scale;
+                    fun_005f7520(p1.xyz, t1.xyz, scale);
                 }
                 {
                     f32 scale = input->weights.x;
-                    p0.x = t0.x * scale;
-                    p0.y = t0.y * scale;
-                    p0.z = t0.z * scale;
+                    fun_005f7520(p0.xyz, t0.xyz, scale);
                 }
-                partial.x = p0.x + p1.x;
-                partial.y = p0.y + p1.y;
-                partial.z = p0.z + p1.z;
-                sum.x = partial.x + p2.x;
-                sum.y = partial.y + p2.y;
-                sum.z = partial.z + p2.z;
+                fun_005f74e0(partial.xyz, p0.xyz, p1.xyz);
+                fun_005f74e0(sum.xyz, partial.xyz, p2.xyz);
                 PcGeometryTransforms[i].rows[1] = sum;
             }
             {
@@ -8673,28 +8665,18 @@ extern "C" {
                 PC_GEOMETRY_BASIS_VECTOR sum;
                 {
                     f32 scale = input->weights.z;
-                    p2.x = t2.x * scale;
-                    p2.y = t2.y * scale;
-                    p2.z = t2.z * scale;
+                    fun_005f7520(p2.xyz, t2.xyz, scale);
                 }
                 {
                     f32 scale = input->weights.y;
-                    p1.x = t1.x * scale;
-                    p1.y = t1.y * scale;
-                    p1.z = t1.z * scale;
+                    fun_005f7520(p1.xyz, t1.xyz, scale);
                 }
                 {
                     f32 scale = input->weights.x;
-                    p0.x = t0.x * scale;
-                    p0.y = t0.y * scale;
-                    p0.z = t0.z * scale;
+                    fun_005f7520(p0.xyz, t0.xyz, scale);
                 }
-                partial.x = p0.x + p1.x;
-                partial.y = p0.y + p1.y;
-                partial.z = p0.z + p1.z;
-                sum.x = partial.x + p2.x;
-                sum.y = partial.y + p2.y;
-                sum.z = partial.z + p2.z;
+                fun_005f74e0(partial.xyz, p0.xyz, p1.xyz);
+                fun_005f74e0(sum.xyz, partial.xyz, p2.xyz);
                 PcGeometryTransforms[i].rows[2] = sum;
             }
         }
@@ -10088,9 +10070,9 @@ void NuMainFilter::RenderBloom() {
         const NUVEC *source = &bloom->direction;
         f32 direction_y = source->y;
         f32 direction_z = source->z;
-        NUVEC4 direction = {source->x, direction_y, direction_z, 1.0f};
-        NuVecNorm(&direction.xyz, &direction.xyz);
-        direction.w = 1.0f;
+        VuVec direction;
+        fun_005f74c0(direction, source->x, direction_y, direction_z, 1.0f);
+        fun_005f7540(direction, direction);
         direction.w = bloom->direction_bias;
         PCDeviceSetVertexShaderConstantsF(platform_uniforms[3], &direction.x, 1);
     }

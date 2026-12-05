@@ -7732,7 +7732,7 @@ void NuErrorSleep(void) {
         if (now.high < 0) {
             NuFileError();
         }
-        NUFRAME_ELAPSED(elapsed, now, start);
+        NuTimeSub(&elapsed, &now, &start);
         NuTimeGetTicksPerSecondPS(&rate_low, &rate_high);
         milliseconds = (f32)((elapsed.high * NuTime_LowScale + elapsed.low) / (rate_high * NuTime_LowScale + rate_low) * 1000.0);
         if (nuapi.frame_begin_count != 0) {
@@ -7834,7 +7834,7 @@ f32 NuFrameEnd(void) {
     if (now.high < 0) {
         NuFileError();
     }
-    NUFRAME_ELAPSED(elapsed, now, nuapi.time);
+    NuTimeSub(&elapsed, &now, &nuapi.time);
     nuapi.frame_time = NuTimeSeconds(&elapsed);
     NuFrameAccumulatedTime += nuapi.frame_time;
 
@@ -7852,7 +7852,7 @@ f32 NuFrameEnd(void) {
         if (now.high < 0) {
             NuFileError();
         }
-        NUFRAME_ELAPSED(elapsed, now, nuapi.time);
+        NuTimeSub(&elapsed, &now, &nuapi.time);
         nuapi.frame_time = NuTimeSeconds(&elapsed);
     }
     NuTimeGetTicksPS(&nuapi.time.low, &nuapi.time.high);
@@ -9607,10 +9607,7 @@ i32 ImplodeMakeTree(i32 symbols, u16 *frequencies, u8 *lengths, u16 *codes) {
 }
 
 /* The file and parser error report: a format and up to two values, of which callers pass none, one or two. Its
- * print is compiled out of the shipped build; what is left stores through a pointer to its own local, which emits
- * nothing but keeps every call. Callers know it preserves all registers. */
-void NuFileError(const char *format, i32 value0, i32 value1) {
-    i32 length;
-    i32 *out = &length;
-    *out = 0;
-}
+ * print is compiled out of the shipped build and nothing is returned; the structure result keeps every call, and
+ * callers know that it changes neither registers nor memory. */
+NUREPORT NuFileError(const char *format, i32 value0, i32 value1) {
+} // NOLINT(clang-diagnostic-return-type): the shipped body returns nothing

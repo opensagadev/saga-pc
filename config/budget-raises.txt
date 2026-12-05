@@ -452,6 +452,9 @@ config/castscan-budget.json void-pointer-cpp 1370 fun_00602a90 (C++ unit) conver
 config/declscan-budget.json D 35 fun_005c64b0 declares PCGeometrySortItems and PCDynamicGeometryLock/Unlock/CopyOutput with its publish record type; the nu3d_pc_includes.cpp definitions take PC_DYNAMIC_GEOMETRY, the same record under another name
 config/oddscan-budget.json long-file 13 rtl.cpp is one retail compiland (rtl.c and rtlhelper.cpp gathered in address order; retail inlines fogAlloc into FogHelper::CreateObject)
 config/castscan-budget.json void-pointer-cpp 1375 rtl.c is now part of the C++ unit rtl.cpp that retail compiled with rtlhelper.cpp, so its void * results (index buffer, loaded set, burn set, the public void * set parameters) need C++ casts
+config/warning-budget.json Debug/C4716 1 NuFileError returns a small structure with no return statement; the form that keeps retail's calls (docs/compiler/calls-and-hooks.md)
+config/warning-budget.json Matching/C4716 1 NuFileError returns a small structure with no return statement; the form that keeps retail's calls (docs/compiler/calls-and-hooks.md)
+config/oddscan-budget.json nolint 70 NuFileError has no return statement on purpose (structure result keeps the calls); clang-diagnostic-return-type suppressed there
 config/oddscan-budget.json comment-retail 18 edpartParticleReset (0x64a1a0) preserves the retail 512-emitter reset bound despite the PC array containing only 40 entries.
 config/oddscan-budget.json match-exception 82 edpartParticleReset (0x64a1a0): PC instructions and the Android body both retain the 512-emitter reset bound; document that native overrun instead of adding a guard.
 config/oddscan-budget.json address-name 4689 Recover the 129-byte specular-light state wrapper at 0x5c1570 as fun_005c1570; its original name is unknown and its C linkage keeps the existing address-name classification.
@@ -493,3 +496,5 @@ config/castscan-budget.json signedness 1796 retain signed native ANI3 node count
 config/oddscan-budget.json magic-state 4296 recover the native 0x005f8810 depth-state helper copy, retaining its four post-filter mode cases alongside upstream cleanup.
 config/oddscan-budget.json dense-function 1180 retain the recovered 400-byte geometry publisher and 577-byte palette builder as whole native functions with their allocation, skin and matrix paths.
 config/castscan-budget.json void-pointer-cpp 1376 use the actual typed PCDynamicGeometryCopyOutput declaration instead of the duplicate void-buffer prototype; convert the untyped lock result at its native call site.
+config/oddscan-budget.json nolint 70 inherit upstream rounding and public-name lint annotations alongside its latest NuFileError empty-report-body annotation; the fork CI base predates those changes.
+config/oddscan-budget.json address-name 6356 recover the four native vector helpers at 0x005f74c0, 0x005f74e0, 0x005f7520 and 0x005f7540; retain their unknown address names at definitions and genuine bloom/geometry call sites.

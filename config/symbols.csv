@@ -8390,11 +8390,11 @@ address,symbol,size,ctype
 0x005f7490,_PCGraphicsError,1,void __cdecl (...)
 0x5f74a0,_NuPtlDmaSlotsExhausted,1,void __cdecl(void)
 0x5f74b0,_Nu3dPlatformIncludesNuError,1,
-0x5f74c0,?Nu3dPcIncludesVuVecMake@@YA?AUVuVec@@MMMM@Z,28,
-0x5f74e0,?Nu3dPcIncludesVuVecAdd@@YA?AUVuVec@@ABU1@0@Z,29,
+0x005f74c0,?fun_005f74c0@@YAXAAUVuVec@@MMMM@Z,28,
+0x005f74e0,?fun_005f74e0@@YAXAAUnuvec_s@@ABU1@1@Z,29,
 0x005f7500,?fun_005f7500@@YAXAAUnuvec_s@@ABU1@1@Z,29,
-0x5f7520,?Nu3dPcIncludesVuVecScale@@YA?AUVuVec@@ABU1@M@Z,29,
-0x5f7540,?Nu3dPcIncludesVuVecNormalise@@YAXAAUVuVec@@0@Z,18,
+0x005f7520,?fun_005f7520@@YAXAAUnuvec_s@@ABU1@M@Z,29,
+0x005f7540,?fun_005f7540@@YAXAAUVuVec@@0@Z,18,
 0x5f7560,_PcVecCross,16,
 0x5f7570,?Nu3dPcIncludesVuVecLengthSq@@YAMABUVuVec@@@Z,33,
 0x005f75a0,_PcGeometryCopyMatrix,95,"void __cdecl(NUMTX *, const NUMTX *)"
