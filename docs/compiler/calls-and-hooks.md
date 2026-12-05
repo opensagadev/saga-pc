@@ -105,7 +105,7 @@ the call and uses them after it):
 
 No body gives "call kept, nothing killed, lone `ret`": in every probe the two properties that keep a call
 (3) also kill memory, and the one that does not kill (4) leaves its store in the hook. The retail form is
-therefore outside plain function bodies in one unit, and remains unexplained. The hooks are what is left of
+therefore not a property of the body; it is an attribute of the function (see the next section). The hooks are what is left of
 the Nu2 report functions (`NuErrorFunction`, `NuWarningFunction`, `NuDebugMsgFunction` behind
 `NuErrorProlog(__FILE__, __LINE__)(format, ...)` in the Android build); retail calls pass the values
 without the format string or no argument at all, so the release macro was not the plain prolog form
@@ -113,6 +113,56 @@ either.
 
 Do not make a global `static` to get a caller exact without a second witness: (5) is a real rule, but a
 function that reloads the variable after a pointer store disproves it.
+
+### Where the two decisions are made (read from c2.dll, traced)
+
+Deleting the call and killing memory behind it are two separate questions inside VC8, answered from
+different data. This is why a kept call that kills nothing is possible at all.
+
+- **Delete the call?** `GoptCanonicalize` asks `SduRemoveNoEffect` -> `TupQueryCallSideEffect` ->
+  `TupQueryCallSsrSideEffect` in the caller's first optimizer pass. A direct call to a function defined in the
+  unit is free of side effects when the callee's summary flag (function info `+0xb3` bit 0, set by
+  `ItfSummarizeFuncInterf` before and `ItfFuncInterf2` after the callee's own optimization) says that it
+  kills nothing. The answer is forced to "has a side effect" by: an attribute bit `0x20000` in the callee's
+  key word (symbol `+0x50`, read from the front end's intermediate file by `keyread`); two flags on the
+  call itself (`+0x3f` bits 0 and 2: a memory-block argument, and a wrapped call form); a caller compiled with
+  floating-point exception semantics and a callee that has float code; a caller with `__try` and a
+  callee whose second summary list is not empty (not decoded further).
+- **Kill memory behind the call?** The caller uses the callee's kill lists (function info `+0x70` flags and
+  the lists at `+0x3c`, `+0x40`, `+0x50`), whatever the first question answered.
+
+Setting the key bit `0x20000` on an empty variadic hook under the debugger gives the retail code exactly:
+the call stays, the hook is a lone `ret`, and the caller keeps the global, the address-taken local and
+`EAX`/`ECX`/`EDX` behind the call. So the retail hook was an ordinary empty function of the callers' unit
+that carried this front-end attribute. `ItfFuncInterf2` marks a function that calls such a hook as unknown
+for its own callers.
+
+Which source construct sets the bit is **not known**. It is not set by (keys dumped per function): calling
+conventions, `static`, `__inline`, `__forceinline`, `__declspec` `noinline`, `noreturn`, `naked`, `noalias`,
+`restrict`, `dllexport`, `dllimport`, `deprecated`, K&R and unprototyped definitions, implicit `int`,
+`<varargs.h>` and `<stdarg.h>` bodies, `__asm` (empty or not), `_alloca`, `setjmp`, `__try`, volatile locals,
+parameters and globals, statics, `__noop`, `__assume`, `__debugbreak`, `_ReturnAddress`, `__m64`/`__m128`
+parameters, the pragmas `optimize` (`g`, `s`, `y`, `a`, `w`, `p`), `auto_inline`, `inline_depth`, `inline_recursion`,
+`check_stack`, `runtime_checks`, `strict_gs_check`, `code_seg`, `alloc_text`, `data_seg`, `pack`,
+`fenv_access`, `float_control`, `fp_contract`, `function`, `intrinsic`, or in C++ exception
+specifications, `try`, `throw`, members, constructors, virtual functions, templates, `operator new` and
+`operator delete`. Neighbouring key bits are known: `0x40` may be inlined automatically (cleared for variadic
+functions and by `auto_inline(off)`), `0x80` `inline`, `0x2000` `__forceinline`, `0x200`/`0x400` C++ `try` and
+unwinding, `0x800` COMDAT, `0x40000` aligned locals, `0x200000` `strict_gs_check`. The next step is to find the
+writer of the bit in `c1.dll`/`c1xx.dll` (no symbols).
+
+Two other forms were measured and ruled out:
+
+- `__declspec(noreturn)` on the hook keeps the call and reloads nothing, because the path behind the call is
+  dead. It is not the retail form: retail has the `add esp, N` behind hook calls with arguments and live code
+  directly behind unconditional hook calls (`NuRDPIPrimary`, `NuRDPFPrimary`), and VC8 turns a `noreturn`
+  call in a `void` function into `jmp hook` and merges the calls of one function into one
+  (`NuTimeWait` drops to 97.3% with it). A matching argument count is still inlined and deleted.
+- A hook that returns `int` without a `return` statement and whose result is stored (`flag = Hook("x");`)
+  also gives a lone `ret`, a kept call and no reload, but the store of the result stays. Every use that
+  dies later (`r = Hook(); r = 0;`, `Hook() * 0`, `if (Hook() && 0)`, a `switch` with only `default`, a store
+  to an unused or address-taken local) is deleted together with the call.
+
 
 The stand-in body has two more costs. A caller whose last action is the hook call ends in `call hook; ret` with
 it, where retail has `jmp hook` (retail `xConditionMacro` ends in `jmp 0x512850`, `NuHGobjEvalAnimBlend2Root_3`
