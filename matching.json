@@ -595,7 +595,7 @@
     "src/debug/skin_trace_windows.cpp": "7d0a9ac065f45332fc54e49a9673d5486dafdf29e115ab3c6d7080492563da23",
     "src/editor/edlevelall.cpp": "8e5166457547f683cd1c85ff770458e0f9d6c3d12e87198ec9ef3f8adb50d31a",
     "src/gameapi/edtoolsall.cpp": "ca5bd6479983176f5729b6f772d92d5caef07d65360a87107e1967fbdba5257b",
-    "src/gameapi/gameliball.cpp": "9d1a5288e1b8d0ddb32a3394b4769a59e4ed043a24807273284cd1ad9017889c",
+    "src/gameapi/gameliball.cpp": "6a9820f97eaf9bd7b6436067ffe5ab219975654bc607831a27618bd64ba80a6a",
     "src/gameapi/gamemenuall.cpp": "ce3413d5d19a551505468a81c441637104a11e3d557f1fbf251b5618f013455e",
     "src/gameapi/message.cpp": "d3154208a984059579f080103af2eed2543cab2315bb1f7bc8892a9a33772682",
     "src/gameapi/objectsall.cpp": "52d11361c169c6d7b51d67d6843eb52babfd7582243e400cf879f44de9a06431",
@@ -788,7 +788,7 @@
     "src/nu2api/hardware_dispatch.cpp": "dd3b62d00932e7a95b35ed9afce9a083b157d17afc960b0be9469b2589e7086d",
     "src/nu2api/input_key_names.cpp": "d5c56461939ab99148f65dfa871160c848f96265fdb71bc365e13ea81fb27375",
     "src/nu2api/input_runtime.cpp": "6974660987b976f1f0fa79bef5b40a6bd23266b957910f43fc1df4f0c1838ea6",
-    "src/nu2api/nu3d_includes.cpp": "57a8a9ae4306df0846556c3cac59fbc86dc9d00ea42cb82cc96d2bc789eb8afc",
+    "src/nu2api/nu3d_includes.cpp": "da480d017efd562491d925e8ef838302550c132589367bd00a439be22a2b6ae4",
     "src/nu2api/nu3d_pc_includes.cpp": "f3bdb182efec34e5a1beabdeeed019fc9584c5e2493053aebe3a43df416abbc8",
     "src/nu2api/nu3d_platform.cpp": "7751c66169c2e1276ccf0001f9eb73c7f1eb53788ebef0953b8854ceaad1c04a",
     "src/nu2api/nucore_pc_includes.cpp": "c843bdaaca1f0491c5473707d0b9838e17f62deed04af90004eac09269da387c",
@@ -950,7 +950,7 @@
     "build/obj/gameapi/aisysall.obj": "e54d11bbaa45220679a800fd0136930b8900dd39e24ca2a50237101c6af939ff",
     "build/obj/gameapi/apiobject.obj": "68b9d8dcfc70282309b5bb5a6933e098acd73ac07f8fe9b581366fa584a0295e",
     "build/obj/gameapi/edtoolsall.obj": "7c8e5f4e4884dad4843ab52e5eb9e519fc9e2a40e1298cdd0e5e140bd08eb47c",
-    "build/obj/gameapi/gameliball.obj": "a61d6b32cb4b02fca527eff29aeb7739d2282127b84b12873381d77d001c1da7",
+    "build/obj/gameapi/gameliball.obj": "205e751d54dc56310f7ab680d4532bd22183d48ad3100e9d3daeeb745914f0e9",
     "build/obj/gameapi/gamemenuall.obj": "9cc1b4853b6a22987ca275e4d388e2a64e9c5be4ff8deadaa024cd7937b0b919",
     "build/obj/gameapi/message.obj": "a9758a0925b658651b6b9a5e51058d07b1e4d76a18953e5b4f650d7173ea3ad9",
     "build/obj/gameapi/objectsall.obj": "fe07d5d88f4f0f26e3ffff4db1fc34f8ab36c30ad96527d5ad4bc9b804bdf9a4",
@@ -1157,7 +1157,7 @@
     "build/obj/nu2api/input_runtime.obj": "833bdde79cd926418b6576b7ccfe7c2df90d6354b11373e9ac2879c2d6c3806c",
     "build/obj/nu2api/keyboard_read.obj": "f6763a5d05de646b49927af014b61765e535edf56bf88fdbda9b20030225bb4a",
     "build/obj/nu2api/listman.obj": "aa05b4b4f48f7306d6b962e5d015d6f0d9613869a54514bff293d73b9354674b",
-    "build/obj/nu2api/nu3d_includes.obj": "6cb2fde5136ecf0642a9df85a6d6562ba47552b2c9181d8f68c0c38f82be1ba7",
+    "build/obj/nu2api/nu3d_includes.obj": "9f47d167c06d9fb3db90923f8599e6fa88f4573d8eb081e1256892a47830f4de",
     "build/obj/nu2api/nu3d_pc_includes.obj": "32e2c8b7241d2bdc0b99955999a7639f9f2b36f98b3365655a9617434cf48fa0",
     "build/obj/nu2api/nu3d_platform.obj": "6ed7f379ff8d12ff214b1e6d83c5a7be9bcf5fcb007ca9ccd30ff2cb63bd0ba1",
     "build/obj/nu2api/nualloc.obj": "3e8975586ad4fe143b71a39970b0579a3fd28ad2be2156d39c36d4a7aa2d9b74",
@@ -180537,28 +180537,21 @@
         "src/nu2api/nu3d_includes.cpp"
       ],
       "target_size": 522,
-      "exact_match": false,
+      "exact_match": true,
       "objects": [
         {
           "unit": "src/nu2api/nu3d_includes.cpp",
-          "base_size": 542,
-          "exact_match": false,
+          "base_size": 522,
+          "exact_match": true,
           "target_sha256": "25731bd10e5cd59171c4dcf044c82056b2776652b670170f5f02e418afa98beb",
-          "base_sha256": "bd5d57b8480bd93bf5a2e665f04ce02d09452cb0b106c27c9e7365866ed955dc",
+          "base_sha256": "25731bd10e5cd59171c4dcf044c82056b2776652b670170f5f02e418afa98beb",
           "relocation_count": 34,
           "comparison_unit": "005c6150-f33a6a9ee440",
-          "objdiff_percent": 94.37288
+          "objdiff_percent": 100.0
         }
       ],
-      "diff_class": "structural",
-      "diff_hunks": 3,
-      "idioms": [
-        "I4",
-        "I17",
-        "?"
-      ],
-      "status": "different",
-      "objdiff_percent": 94.37288
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "PcUnregisterDynamicGeometry",
@@ -279397,29 +279390,21 @@
         "src/gameapi/gameliball.cpp"
       ],
       "target_size": 1665,
-      "exact_match": false,
+      "exact_match": true,
       "objects": [
         {
           "unit": "src/gameapi/gameliball.cpp",
-          "base_size": 1664,
-          "exact_match": false,
+          "base_size": 1665,
+          "exact_match": true,
           "target_sha256": "662b136115c7f0a04955e1c2d90e0e9d0a506c2ab6bf730c7707e16e307270b2",
-          "base_sha256": "1c7edaf8e32b8bf1d14b6eecc65099028692be9a832106c6cfcd84b59f5309f8",
+          "base_sha256": "662b136115c7f0a04955e1c2d90e0e9d0a506c2ab6bf730c7707e16e307270b2",
           "relocation_count": 147,
           "comparison_unit": "006871c0-de0073d7af50",
-          "objdiff_percent": 81.11191
+          "objdiff_percent": 100.0
         }
       ],
-      "diff_class": "structural",
-      "diff_hunks": 12,
-      "idioms": [
-        "I4",
-        "U3",
-        "U7",
-        "?"
-      ],
-      "status": "different",
-      "objdiff_percent": 81.11191
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "edanimLoadPage",
@@ -912176,18 +912161,18 @@
   "progress": {
     "text_bytes": 3471246,
     "mapped_code_bytes": 3348693,
-    "matched_code_bytes": 2368109,
-    "matching_percent": 68.22071959175466,
+    "matched_code_bytes": 2370296,
+    "matching_percent": 68.28372290526227,
     "padding_bytes": 114459,
-    "matched_padding_bytes": 105212,
-    "matched_code_with_padding_bytes": 2473321,
-    "matching_with_padding_percent": 71.25167735159076,
+    "matched_padding_bytes": 105233,
+    "matched_code_with_padding_bytes": 2475529,
+    "matching_with_padding_percent": 71.31528563518691,
     "fuzzy_text_data_bytes": 6896,
     "fuzzy_denominator_bytes": 3349891,
-    "fuzzy_coverage_percent": 97.30247984669978,
+    "fuzzy_coverage_percent": 97.31274466620883,
     "mapped_functions": 15907,
-    "matched_functions": 14506,
-    "objdiff_fuzzy_percent": 97.71416,
+    "matched_functions": 14508,
+    "objdiff_fuzzy_percent": 97.72444,
     "objdiff_total_code": 3341438,
     "image_bytes": 40067072,
     "mapped_bytes": 39329774,
@@ -912296,24 +912281,24 @@
   "text_coverage": {
     "original_text_bytes": 3471246,
     "mapped_reconstruction_bytes": 3348693,
-    "exact_reconstruction_bytes": 2368109,
-    "mapped_not_exact_bytes": 980584,
+    "exact_reconstruction_bytes": 2370296,
+    "mapped_not_exact_bytes": 978397,
     "excluded_import_glue_bytes": 1194,
     "text_data_bytes": 6896,
     "exact_text_data_bytes": 6896,
     "unclassified_text_bytes": 114463,
     "strict_original_text_denominator_bytes": 3471246,
-    "strict_original_text_exact_percent": 68.22071959175466,
+    "strict_original_text_exact_percent": 68.28372290526227,
     "reconstruction_scope_denominator_bytes": 3470052,
-    "reconstruction_scope_exact_percent": 68.24419345877237,
+    "reconstruction_scope_exact_percent": 68.30721845090505,
     "mapped_scope_denominator_bytes": 3348693,
-    "mapped_scope_exact_percent": 70.71741124074377,
+    "mapped_scope_exact_percent": 70.78272030311527,
     "qualification": "Unclassified text includes undiscovered code and unproven padding; these percentages compare relocated objects, not the linked image.",
     "alignment_padding_bytes": 114459,
-    "exact_alignment_padding_bytes": 105212,
+    "exact_alignment_padding_bytes": 105233,
     "unclassified_non_padding_text_bytes": 4,
-    "exact_with_padding_bytes": 2473321,
-    "exact_with_padding_percent": 71.25167735159076,
+    "exact_with_padding_bytes": 2475529,
+    "exact_with_padding_percent": 71.31528563518691,
     "padding_qualification": "Padding is int3/nop alignment fill shorter than 16 bytes between mapped extents, shorter than the alignment of the extent start it ends on; it is exact only after an exact function."
   },
   "data_members": [
@@ -913511,7 +913496,7 @@
       "metadata_sha256": "e1b7abfd571a0d62da1e606eb324ff9ae55932705d614fc67aa928442be691f8",
       "header_path": "build/data-members/all_headers.h",
       "header_sha256": "b58dae3564d22c79f01f0eeed195498c4c83b1078a3e14fe9584774fe85e8c42",
-      "geometry_object_sha256": "f5b226abae2091700069e425c5bd6db78be5ec51f0beae40772e67d0a81d87ce",
+      "geometry_object_sha256": "a99cadbffa0ff33c7361d833decdf0e35f70323abe351ca22a5854e92a41773a",
       "toolchain_sha256": "c4a1b51fa201190a0f051049684f4203be44a19e5a9c5b6265e7c14a0d5311bc",
       "implementation_sha256": "db6c920dfee6cbdfd88ebffcb88c8dcf396265316b3b5895402a415fc77794ac",
       "headers": {
@@ -913949,8 +913934,8 @@
           "object_sha256": "f1c4d2599ef10c7f984ea01e853afecae00b0abb59b0fb4c57eb341e09cf67fd"
         },
         "src/nu2api/nu3d_includes.cpp": {
-          "source_sha256": "57a8a9ae4306df0846556c3cac59fbc86dc9d00ea42cb82cc96d2bc789eb8afc",
-          "object_sha256": "6cb2fde5136ecf0642a9df85a6d6562ba47552b2c9181d8f68c0c38f82be1ba7"
+          "source_sha256": "da480d017efd562491d925e8ef838302550c132589367bd00a439be22a2b6ae4",
+          "object_sha256": "9f47d167c06d9fb3db90923f8599e6fa88f4573d8eb081e1256892a47830f4de"
         },
         "src/nu2api/nu3d_pc_includes.cpp": {
           "source_sha256": "f3bdb182efec34e5a1beabdeeed019fc9584c5e2493053aebe3a43df416abbc8",
