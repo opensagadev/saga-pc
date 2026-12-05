@@ -10830,35 +10830,10 @@ void LevelEditor::ProcessEvenWhenPaused(ThingProcessData *data) {
     memset(reserved_0xf00 + 0x80, 0, 0x80);
     cursor_colour = -1;
     editable_scene_count = 0;
-    if (scenes[0].editable) {
-        editable_scene_count++;
-    }
-    if (scenes[1].editable) {
-        editable_scene_count++;
-    }
-    if (scenes[2].editable) {
-        editable_scene_count++;
-    }
-    if (scenes[3].editable) {
-        editable_scene_count++;
-    }
-    if (scenes[4].editable) {
-        editable_scene_count++;
-    }
-    if (scenes[5].editable) {
-        editable_scene_count++;
-    }
-    if (scenes[6].editable) {
-        editable_scene_count++;
-    }
-    if (scenes[7].editable) {
-        editable_scene_count++;
-    }
-    if (scenes[8].editable) {
-        editable_scene_count++;
-    }
-    if (scenes[9].editable) {
-        editable_scene_count++;
+    for (i32 i = 0; i < 10; i++) {
+        if (scenes[i].editable) {
+            editable_scene_count++;
+        }
     }
     if (edLevelActiveMenu == NULL && menu_button_enabled != 0 && input.GetPress(4) != 0.0f) {
         eduiSetCameraEnabled(0);
