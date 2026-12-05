@@ -887,25 +887,23 @@ extern "C" f32 Condition_EitherPlayerOnForcePlatform(AISYS *system, AISCRIPTPROC
     GIZFORCE *force = (GIZFORCE *)argument;
     GAMEOBJECT *first;
     GAMEOBJECT *second;
-    TERRAIN_SET *terrain;
     i32 eligible;
     i16 platform_id;
     GAMEANIMOBJ *animation;
     if (force != NULL) {
         first = player;
         if (first != NULL) {
-            terrain = CurrentTerrain;
             eligible = 0;
             if (first->ground_flags != 0 || first->previous_ground_flags != 0) {
                 platform_id = first->supporting_platform_id;
-                if (platform_id != -1 && (f64)first->position.y >= (f64)terrain->platforms[platform_id].scene_object->m31) {
+                if (platform_id != -1 && first->position.y >= CurrentTerrain->platforms[platform_id].scene_object->m31) {
                     eligible = 1;
                 }
             }
             second = player2;
             if (second != NULL && (second->ground_flags != 0 || second->previous_ground_flags != 0)) {
                 platform_id = second->supporting_platform_id;
-                if (platform_id != -1 && (f64)second->position.y >= (f64)terrain->platforms[platform_id].scene_object->m31) {
+                if (platform_id != -1 && second->position.y >= CurrentTerrain->platforms[platform_id].scene_object->m31) {
                     eligible |= 2;
                 }
             }
