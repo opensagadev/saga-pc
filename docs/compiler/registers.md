@@ -277,8 +277,14 @@ one word: `CutSceneFindModel`, `NuSpecialFindDisplay` (`handle` in `EBP` from th
 memory), `LocalGetNearestLocator` (`count` and the locator array from the entry, `position` in
 memory), `routeEditor_AddToRoute`, `antinodeEditor_GetNearestAntinode`, `AIScriptCopyConditions`,
 `AIScriptCopyActions`, `SuperCarry_TurnBlowupBackOn`, `PlayerOpponent`, `MakeWingFormation`,
-`Asteroid_AddParts`, `HubGoneThroughDoor`. `DrawParaphernalia` and `PostGaussianKernel` get
-retail's entry and stay open for other reasons.
+`Asteroid_AddParts`, `HubGoneThroughDoor`. `DrawParaphernalia` got retail's entry and was made
+exact by the two rotation fixes below; `PostGaussianKernel` gets retail's entry and stays open
+(retail has an `and esp, -16` frame that no local explains).
+
+The other direction is evidence too: retail loading a parameter from the stack into `ESI`, `EDI` or a
+scratch register at the entry where a `static` version of ours receives it in that register means
+the function was not `static` (`PlaySfxByIdEx`, `NuPPUnpack`, `creatureEditor_CalculatePos`,
+`DrawRopeCurved`), even when `static` lowers the count of differing rows.
 
 What does not join the lifetimes (micro-tests on the two-loops shape): a local copy of the
 parameter, also `const`, also from a `void *` or `int` parameter with a cast, also `&name[0]` (the
@@ -299,8 +305,10 @@ Working notes:
 - Candidates are functions that only their own unit calls and whose address is not taken. Of 164
   such functions that differ, twelve became exact and two moved closer. Most of the others are
   unchanged or change their calling convention away from retail's, so there the function has
-  external linkage; a few large ones move by a few instructions and are not judged yet
-  (`PlaySfxByIdEx`, `NuPPUnpack`, `creatureEditor_CalculatePos`, `PlatformChecks`).
+  external linkage; a few large ones move by a few instructions but load a parameter from the stack
+  in retail where `static` passes it in a register (`PlaySfxByIdEx`, `NuPPUnpack`,
+  `creatureEditor_CalculatePos`), so they are not `static` either; `PlatformChecks` gets no closer
+  with `static` and stays external.
 
 ### Static functions
 
@@ -385,6 +393,11 @@ in one pass over the function in layout order, with a pointer that starts at `EA
 3. **All three busy.** The first free of `ESI`, `EDI`, `EBX`, `EBP`, without a turn.
 4. **Nothing free.** The register whose next use is farthest away is spilled.
 
+Round 78: a call result passed straight on (`EdFileRead(name, EdFileReadChar())`) takes a turn for its
+`movsx`; read into a local first (`length = EdFileReadChar(); EdFileRead(name, length);`, the form the
+sibling loaders use) it stays in `EAX` (`edpush_Load`, together with removing a field-copy local
+`gizmo_sys = world->gizmo_sys`).
+
 ```c
 void f(int a, int b, int c, int d, int e) {
     if (A) B = a;    /* mov eax, [a] */
@@ -440,7 +453,16 @@ Natural changes that move a value between the kinds or add or remove a turn:
 - an inlined helper brings its own temporaries, so a missing or extra inlined call shifts the
   rotation for everything after it;
 - an expression written out twice (a sum in a guard and again in the call) instead of a local
-  (`ShaderCompilerBufferAllocator::AppendBytes`).
+  (`ShaderCompilerBufferAllocator::AppendBytes`);
+- the position of a register argument of a `static` callee: arguments are evaluated from the last
+  to the first, the register argument included, so its loads take their turns where its parameter
+  stands. Retail evaluating the pushed `reflection` flag before the register `locator` means the
+  parameter list is `(object, model, locator, reflection)` (`ParaphernaliaPlace`, `ParaphernaliaRemove`
+  in `DrawParaphernalia`; `DrawExtraCharacterLayerBits` in `DrawCharacterAttachments`). The callee's
+  code and the pushes stay the same;
+- a value read into a local that is then passed and assigned again (`layers = c->layer_mask;
+  layers = AdjustLayerBits(layers, o);`): the first piece is a variable that does not live across a
+  call, so it takes `EAX` without a turn (`DrawParaphernalia`).
 
 ## Base and index order in an address (U1)
 
@@ -545,6 +567,7 @@ the siblings that are exact with `value += ...` have the other order in retail t
 | two locals | the one assigned later is the base |
 | a loaded field or global and a parameter | the loaded value is the base (rule 2, unless the residue is 0) |
 | an offset derived from a loop index, and a pointer field | with the parameter used directly the offset is the base, with a local copy of the parameter the pointer is (rule 2: the copy moves `N`) |
+| a byte page index and a key into one table (round 78) | `i8 page = page_index; table[page * 0x100 + key]` (the unit's own `PollKeyboard` form) puts the page in the base; a pre-shifted `i32 page = page_index << 8` puts the key there (`PcKeyboardReadKey`) |
 
 **The order also depends on how many values the function created before the address** (measured on the
 spill-slot and register-only class, 2026-12-04): this is `N` of rule 2, and every *used* local variable
@@ -600,6 +623,11 @@ So a U8 difference is a lifetime or use-count difference:
    to an empty hook of its unit.
 5. **A zero from `memset`.** A run of adjacent clears from `xor eax, eax`, with later `= 0` stores
    reusing that register, is a small `memset` (I75).
+6. **Switch on the member, not the parameter** (round 78). `SoundQueue::SoundQueue` stores
+   `format_mode = mode` and switches on `format_mode`: with the switch on `mode` the constant 1 of the
+   case arms never got `EDI`. Its file-local counter is `static` (kept across the stores through
+   `this`, so `serial = PCSoundStreamSerial++` loads once and adds `EDI`), and
+   `count = read_index = write_index = 0` gives retail's reversed store order.
 
 A constant in a register blocks that register only where one of its uses can still be reached.
 `StartBlock` (open): zero is in `EAX`; the last branch stores no zero, so its pointer takes `EAX`

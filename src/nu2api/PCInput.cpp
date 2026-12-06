@@ -2920,26 +2920,26 @@ extern "C" {
         return nu_keyboard_key_index;
     }
 
-    i32 PcKeyboardPressedKey = 0;
+    static i32 PcKeyboardPressedKey = 0;
     static i32 PcKeyboardPreviousKey = 0;
     static i32 PcKeyboardHeldKey = 0;
 
     void PcKeyboardReadKey(i32 *key, i32 *pressed, i32 *shift, i32 *repeat) {
-        i32 page = nu_keyboard_page_index << 8;
+        i8 page = nu_keyboard_page_index;
         i32 i;
         PcKeyboardPreviousKey = PcKeyboardHeldKey;
-        if (nu_keyboard_pages[page + PcKeyboardHeldKey] == 0) {
+        if (nu_keyboard_pages[page * 0x100 + PcKeyboardHeldKey] == 0) {
             PcKeyboardHeldKey = 0;
         }
         for (i = 0; i < nu_keyboard_owner.key_count; ++i) {
-            if (i != 0x2a && i != 0x36 && nu_keyboard_pages[page + i] != 0 && i != PcKeyboardPreviousKey) {
+            if (i != 0x2a && i != 0x36 && nu_keyboard_pages[page * 0x100 + i] != 0 && i != PcKeyboardPreviousKey) {
                 PcKeyboardHeldKey = i;
                 break;
             }
         }
         PcKeyboardPressedKey = PcKeyboardPreviousKey != PcKeyboardHeldKey ? PcKeyboardHeldKey : 0;
         if (shift != NULL) {
-            *shift = nu_keyboard_pages[page + 0x2a] != 0 || nu_keyboard_pages[page + 0x36] != 0;
+            *shift = nu_keyboard_pages[page * 0x100 + 0x2a] != 0 || nu_keyboard_pages[page * 0x100 + 0x36] != 0;
         }
         if (key != NULL) {
             *key = PcKeyboardHeldKey;

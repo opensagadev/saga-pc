@@ -318,7 +318,7 @@ address,symbol,size,ctype
 0x41cb50,_GameDrawCharacterModel,2038,i32 __cdecl(CHARACTER_MODEL_LAYERS*;ANIMPACKET*;NUMTX*;NUMTX*;NUMTX*;NUMTX*;GAMEOBJECT*;u32)
 0x41d350,_DrawGameObjectsProcess,1916,i32 __cdecl(void)
 0x41dad0,_DrawWeapons,1768,
-0x41e1c0,?DrawExtraCharacterLayerBits@@YAXPAUgameobject_s@@HPAUnumtx_s@@PAUanimpacket_s@@H1@Z,255,"void __cdecl(GAMEOBJECT*,i32,NUMTX*,ANIMPACKET*,i32,NUMTX*) private optimizer ABI"
+0x41e1c0,?DrawExtraCharacterLayerBits@@YAXPAUgameobject_s@@HHPAUnumtx_s@@PAUanimpacket_s@@1@Z,255,"void __cdecl(GAMEOBJECT*,i32,i32,NUMTX*,ANIMPACKET*,NUMTX*) private optimizer ABI"
 0x41e2c0,_DrawCharacterAttachments,497,
 0x41e4c0,?DrawParaphernalia@@YAXPAUgameobject_s@@@Z,4024,void __cdecl(GAMEOBJECT*)
 0x41f480,_DrawGameObjectsDraw,478,void __cdecl(i32)
