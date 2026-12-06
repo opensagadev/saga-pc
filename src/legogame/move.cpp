@@ -7689,18 +7689,20 @@ void Animate_BATTLEDROID(GAMEOBJECT *object) {
 
 f32 FindGunshipHoverHeight(GAMEOBJECT *object) {
     f32 height = VehicleGunshipHoverBase;
-    if (object->player_index >= 2) {
-        return height;
-    }
-    if (WORLD->current_level != BONUS_GUNSHIPA_LDATA) {
-        height = VehicleGunshipHoverOther;
-    }
-    if (Player[0] != NULL && (Player[0]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) && Player[1] != NULL &&
-        (Player[1]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
-        if (object == Player[0]) {
-            return VehicleGunshipHoverSeparation + height;
+    if (object->player_index < 2) {
+        if (WORLD->current_level == BONUS_GUNSHIPA_LDATA) {
+            height = VehicleGunshipHoverBase;
+        } else {
+            height = VehicleGunshipHoverOther;
         }
-        return height - VehicleGunshipHoverSeparation;
+        if (Player[0] != NULL && (Player[0]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) && Player[1] != NULL &&
+            (Player[1]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
+            if (object == Player[0]) {
+                height += VehicleGunshipHoverSeparation;
+            } else {
+                height -= VehicleGunshipHoverSeparation;
+            }
+        }
     }
     return height;
 }
