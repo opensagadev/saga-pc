@@ -717,7 +717,7 @@
     "src/legogame/batman_gameai.cpp": "ee7c8f3818423bd91378769210e5cabe9010212aec92ca69f829b6051791994a",
     "src/legogame/bolt.cpp": "06e9c588a90abc636a78dc6ac5938cb21a396dce2473b612fb5d8acd9fe35ecd",
     "src/legogame/cable.cpp": "cf61f69eaf24b8d86a4dfdae8b174d2da5b280a8eb1c4edc04599ec78053f149",
-    "src/legogame/camera.cpp": "a73d242934cb87f5aa1966a1214b04d5dfd0edac9dd378297d0b90e7da7f9e53",
+    "src/legogame/camera.cpp": "979e14269262fdc6ca150f32d0e279c4373866b3300ef2e51f43120ee2b362b7",
     "src/legogame/chris.cpp": "aafd451b7e26ebced1bd3fb20c60cfe9245fea03cbde7b33c6c5d1a6b2469be1",
     "src/legogame/config.cpp": "b82ce3a580c7d83d2743d5ccf1b64c3c684abbe9ecc830d071f98693dd611ef7",
     "src/legogame/creature.cpp": "3fb43462b83e66af5bd4abdaa945163a89fc3203b90cff59a58d7116a4c8bfa2",
@@ -742,13 +742,13 @@
     "src/legogame/gizforce.cpp": "901bbe57c5741b247c95486d90592089b8c542fd600a50c46462f77b08b9d3af",
     "src/legogame/gizgame.cpp": "e540910b2b6e57b247aa341a3a872e3ec38f4d278376f3be4e4c96d0b5f460ef",
     "src/legogame/gizmopickup.cpp": "85958e1b6f6640c1d71b80263425e554ff53020265331f8559cfea8cae042669",
-    "src/legogame/gizpanel.cpp": "c8348f1a707dfd519ec4856686121a3d1316d7ad377982b3bddcb0e66e6bd160",
+    "src/legogame/gizpanel.cpp": "1bd1b1bcb5b99ca95873eec8d8d6c7030b365f3f7f3b9e5ae727ca6e466275f5",
     "src/legogame/giztorpedo.cpp": "d82384832f71fa73c3f7fe116bfa174fdf93164344e1878af390a65666780454",
     "src/legogame/grabber.cpp": "6c735f4cc9864094b18bb361430dbfafab7132da3cc4dc8b2419a351973e5a21",
-    "src/legogame/hatmachine.cpp": "c3fad30b7b8e4b3bb3758b75180c021b2966d30b696dd41ac7c72f8474f99378",
+    "src/legogame/hatmachine.cpp": "bb18d7c20e35347bf4443889fab9801c21a5da20ab1825ea5d847c95af21e333",
     "src/legogame/hub.cpp": "25f74dab08fdf2562865943a34f4f89095d4585d43ad9758cd837d789a94f91e",
     "src/legogame/ledge.cpp": "332753e9f348153b831f7f8f20d8515ac81b9e68e72f7b0d03b2f983fc2242e9",
-    "src/legogame/legoapi_status.cpp": "4f266e311d0522c83273224ff10964a9b865a9e53d69586f9726db59f695736b",
+    "src/legogame/legoapi_status.cpp": "a73ef558e490be8a81ed773e1a47ad1e92e4084e994f67e1b78671c7db01d608",
     "src/legogame/legoapi_tag.cpp": "f772e0ea297fc5b0848c8f70ad28da1528db7039a48bf50f1a084096e0b75776",
     "src/legogame/levels.cpp": "8805fd528c2c7eee30ed09ce64a7c6bd62f32a3b87c6c4b7be163cdd9e602514",
     "src/legogame/lever.cpp": "20b9cb909a8ef21e0f5abdad167b498424eb8cd38ae92693114b56fe604c855b",
@@ -774,7 +774,7 @@
     "src/legogame/text.cpp": "7361750abc4b876e620cc722492d0e6754cea33e19c1237ad6b9e4001ad463dd",
     "src/legogame/thermaldetonators.cpp": "45946e9400b81f23605a2361bdff48c433c525199698554ca7b3223dabda78a7",
     "src/legogame/tightrope.cpp": "98bc2a20d814efdd5e35c70a6760bc885811fa0c81b8d01466b2728fdfd9e334",
-    "src/legogame/torpedo.cpp": "593be4f334ab333677f218bf0a9c2ca1285b42162c96b62bfd8a3f8328f94582",
+    "src/legogame/torpedo.cpp": "7ac16b39aafae95d171bfa2a19c48a8e3c683e6e54fd3603174c74bd93df3487",
     "src/legogame/traffic.cpp": "0f31b10345f38c6a060010d68590f444d8345bb338c475fbb540fbfb28b61ddd",
     "src/legogame/transform.cpp": "4131894c270e0927b40bf77fad7676ef7b14059f0927550e066276f76425510d",
     "src/legogame/zipup.cpp": "b2e6b90015ec68dbebd518c0a01934a811c4dce700df6aec38c3a326b7bec0b4",
@@ -1083,7 +1083,7 @@
     "build/obj/legogame/batman_gameai.obj": "97a71aa27f10fd12592ae98680d42b2167ed6e1aadcf62359f11f6f3aaeebcea",
     "build/obj/legogame/bolt.obj": "051f2530fb3a974c3aa2a2db43d910099245dfcae6c163af4be773688cf7cd2e",
     "build/obj/legogame/cable.obj": "c01e515fa6386a94fb697339376f85604d702d417dd66f390eecbdc3b9243d56",
-    "build/obj/legogame/camera.obj": "1e62b389f4b60939a7064c904fb5ad189b6669f0ff9b06eef3f784b550b2880d",
+    "build/obj/legogame/camera.obj": "2ed7381f292078d36649aab5ebec90c65682b9ecce1ae8f5040629616d5cb82c",
     "build/obj/legogame/chris.obj": "81993241f49b17464926a433b7c6eeb1b3a9322ce3b0ffcc26e6a527bb2d5381",
     "build/obj/legogame/config.obj": "7f4cf2578eeff316a2a96fb75ea20eea2d54d8997c2a9626910916ecbe95bc07",
     "build/obj/legogame/creature.obj": "dadac1586eed8e10eac43006da036eb07e184717a4b85c41b0aab0ff6a06adcc",
@@ -1108,13 +1108,13 @@
     "build/obj/legogame/gizforce.obj": "f1a80235fabb98a2c6f23a646868a57f932cc11df6c943367fd5e2ccbfa56728",
     "build/obj/legogame/gizgame.obj": "24cec496ab45d633d39f830e3058800a78716ef98c1fcb6e0eab752dc9a21903",
     "build/obj/legogame/gizmopickup.obj": "e960ee17260e3a4d754e7d3cd9a1c3081699ea53fd57b9b1de5fa411e063bf27",
-    "build/obj/legogame/gizpanel.obj": "b0b3fb5ddf35a0075ff3c4cbefe200ed51b0d30e450f18027712e36072525fc8",
+    "build/obj/legogame/gizpanel.obj": "d61490c9b11441f27e8f689ddea9e1d7d9ec9a862ee58e0877cab3aca88a4dca",
     "build/obj/legogame/giztorpedo.obj": "725ee6b5b3992bfac8b65266169aaf4dcd9436384ee6db72f8d0d39a58af9b6e",
     "build/obj/legogame/grabber.obj": "00465effce604fd42d155d16d044fde76ffe966cccd30b7e903f26770e38112c",
-    "build/obj/legogame/hatmachine.obj": "bfd9cb84d32d9c93ea7ace9bf12a60e650b88be6476bf25d7b902ae271731cf7",
+    "build/obj/legogame/hatmachine.obj": "bc749f3bd183922040eeaa573f556a304d71081f7b0052ac774e6f8265ab00cb",
     "build/obj/legogame/hub.obj": "323b13b49e9b150b722ad66ac998d6092a77d90ec28250c19cdac37ffa2ae158",
     "build/obj/legogame/ledge.obj": "d858a4ea541c54a75bfb1a5bf1af8b4372939626a592427a5d096a1c31c1d746",
-    "build/obj/legogame/legoapi_status.obj": "02891fee6ddbf1a0c90a760a203eeeeb9cb56bf072aed60c4c0890ce8d1c74ea",
+    "build/obj/legogame/legoapi_status.obj": "c0fa02f6c066fb788fd996c8714df93a3e8e8acc6c9a95dc720434040a1a385d",
     "build/obj/legogame/legoapi_tag.obj": "8a08e481aab399afccdb8253cc84f3fd423fe657f6be7fd6fa78b07c12e680be",
     "build/obj/legogame/levels.obj": "b13fa1ea1aa3e49f734e0e1cdbc8880bd3809ab929df34c64b72c27256b4cbf3",
     "build/obj/legogame/lever.obj": "d2824db9095d9c3fc58af1ec639aae7cdbfdb0c1e6187d09f32693fc63c8484b",
@@ -1140,7 +1140,7 @@
     "build/obj/legogame/text.obj": "85fdc18c898946cb44ba48f5cccf087ba9c8426fe54c265d6fbe6b488393c62d",
     "build/obj/legogame/thermaldetonators.obj": "01f72216f77d5d974d5ec8de8b5af7c57e91c8199528e469ed6c393410a3556d",
     "build/obj/legogame/tightrope.obj": "2cec6824a2cbe9113ac5de8bb28fee8101d7a6118babea2145903c5cda6fa5b4",
-    "build/obj/legogame/torpedo.obj": "3382b742966e90bf58354f4309e88d20fdaad688114cd670b0c75e7c0d70129b",
+    "build/obj/legogame/torpedo.obj": "d161a61144f1f1a74853157dc0c4a9148ac4bd5539d4a6cccc69df1d1624c59f",
     "build/obj/legogame/traffic.obj": "3e21a53ee9bcfc8b5612dfe3f661acf6532a7717e0f3ad1e751158225dc9068e",
     "build/obj/legogame/transform.obj": "5b6cb1983b4c894c67efe0fc7449bcfbde05527037e07a4328a62bbdde36fea3",
     "build/obj/legogame/zipup.obj": "08c1bbe7db7472edc83bb0505e54db64fa07cc8e4d633da24b55518b2f06483f",
@@ -4388,29 +4388,21 @@
         "src/legogame/camera.cpp"
       ],
       "target_size": 1162,
-      "exact_match": false,
+      "exact_match": true,
       "objects": [
         {
           "unit": "src/legogame/camera.cpp",
-          "base_size": 1158,
-          "exact_match": false,
+          "base_size": 1162,
+          "exact_match": true,
           "target_sha256": "fd75def9ad0e008d3553fcac6e0f25df302f5d17e927709f8e29aabd37979faf",
-          "base_sha256": "c30d8fa4a94ab428de8fd077dc53ec2f8dfb94653fe261a7cac1a0496057e895",
+          "base_sha256": "fd75def9ad0e008d3553fcac6e0f25df302f5d17e927709f8e29aabd37979faf",
           "relocation_count": 35,
           "comparison_unit": "0040a570-63f612552f8a",
-          "objdiff_percent": 99.13811
+          "objdiff_percent": 100.0
         }
       ],
-      "diff_class": "structural",
-      "diff_hunks": 4,
-      "idioms": [
-        "C",
-        "I4",
-        "I5",
-        "U3"
-      ],
-      "status": "different",
-      "objdiff_percent": 99.13811
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "ViewCamSetActive",
@@ -34532,29 +34524,21 @@
         "src/legogame/gizpanel.cpp"
       ],
       "target_size": 425,
-      "exact_match": false,
+      "exact_match": true,
       "objects": [
         {
           "unit": "src/legogame/gizpanel.cpp",
-          "base_size": 417,
-          "exact_match": false,
+          "base_size": 425,
+          "exact_match": true,
           "target_sha256": "a248ba07a90f9fc6271d2c743b7eb43d2f4e1d9f7f7f1b66fbd16367036cdd66",
-          "base_sha256": "3d5c779674a93d2c8328d50b2ce5c8f1f87da0b2f72f48908d1c3075aac08409",
+          "base_sha256": "a248ba07a90f9fc6271d2c743b7eb43d2f4e1d9f7f7f1b66fbd16367036cdd66",
           "relocation_count": 16,
           "comparison_unit": "0046d950-fa5aa8829c22",
-          "objdiff_percent": 94.9624
+          "objdiff_percent": 100.0
         }
       ],
-      "diff_class": "structural",
-      "diff_hunks": 4,
-      "idioms": [
-        "I4",
-        "I5",
-        "I17",
-        "U3"
-      ],
-      "status": "different",
-      "objdiff_percent": 94.9624
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "GizPanels_ReserveBufferSpace",
@@ -36341,29 +36325,21 @@
         "src/legogame/hatmachine.cpp"
       ],
       "target_size": 308,
-      "exact_match": false,
+      "exact_match": true,
       "objects": [
         {
           "unit": "src/legogame/hatmachine.cpp",
-          "base_size": 300,
-          "exact_match": false,
+          "base_size": 308,
+          "exact_match": true,
           "target_sha256": "ec250d8dc96fe09db261f18dd1ab9c306af13fca41eb1503cbf40faf0fa17292",
-          "base_sha256": "06916b9fa7eedb637db00c80aa515dcf57a328d9f1a8ad74cfc69acf8d620b8a",
+          "base_sha256": "ec250d8dc96fe09db261f18dd1ab9c306af13fca41eb1503cbf40faf0fa17292",
           "relocation_count": 12,
           "comparison_unit": "00472890-d1af39f6c38f",
-          "objdiff_percent": 92.71739
+          "objdiff_percent": 100.0
         }
       ],
-      "diff_class": "structural",
-      "diff_hunks": 4,
-      "idioms": [
-        "I4",
-        "I5",
-        "I17",
-        "U3"
-      ],
-      "status": "different",
-      "objdiff_percent": 92.71739
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "HatMachines_InitTerrain",
@@ -40737,29 +40713,21 @@
         "src/legogame/legoapi_status.cpp"
       ],
       "target_size": 283,
-      "exact_match": false,
+      "exact_match": true,
       "objects": [
         {
           "unit": "src/legogame/legoapi_status.cpp",
-          "base_size": 288,
-          "exact_match": false,
+          "base_size": 283,
+          "exact_match": true,
           "target_sha256": "807609a24e298552f9b1ec945e1bd650bb52feccb8aa109067510e2f301aac7e",
-          "base_sha256": "b969c59660ee1b6d80ebe941742f6b6684e3ba1c68ffd883520fcd72aa75315f",
+          "base_sha256": "807609a24e298552f9b1ec945e1bd650bb52feccb8aa109067510e2f301aac7e",
           "relocation_count": 16,
           "comparison_unit": "00483af0-c7df80251af7",
-          "objdiff_percent": 89.2619
+          "objdiff_percent": 100.0
         }
       ],
-      "diff_class": "structural",
-      "diff_hunks": 8,
-      "idioms": [
-        "I4",
-        "U3",
-        "U7",
-        "?"
-      ],
-      "status": "different",
-      "objdiff_percent": 89.2619
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "StatusPacketReset",
@@ -61159,27 +61127,21 @@
         "src/legogame/torpedo.cpp"
       ],
       "target_size": 204,
-      "exact_match": false,
+      "exact_match": true,
       "objects": [
         {
           "unit": "src/legogame/torpedo.cpp",
-          "base_size": 195,
-          "exact_match": false,
+          "base_size": 204,
+          "exact_match": true,
           "target_sha256": "cb0e0560194f5b55fd137c7adafac49f2c027155a13eca3844cdd37ffdefe584",
-          "base_sha256": "f4c771eee70d53998fc6dba26b47d5e388953966fdb8b8aa017381e28e1d6f02",
+          "base_sha256": "cb0e0560194f5b55fd137c7adafac49f2c027155a13eca3844cdd37ffdefe584",
           "relocation_count": 4,
           "comparison_unit": "004d3150-49a6feb30d39",
-          "objdiff_percent": 88.951614
+          "objdiff_percent": 100.0
         }
       ],
-      "diff_class": "structural",
-      "diff_hunks": 4,
-      "idioms": [
-        "U3",
-        "?"
-      ],
-      "status": "different",
-      "objdiff_percent": 88.951614
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "DrawGameMessage_Targets",
@@ -911972,18 +911934,18 @@
   "progress": {
     "text_bytes": 3471246,
     "mapped_code_bytes": 3348693,
-    "matched_code_bytes": 2382572,
-    "matching_percent": 68.63737113416911,
+    "matched_code_bytes": 2384954,
+    "matching_percent": 68.7059920270704,
     "padding_bytes": 114459,
-    "matched_padding_bytes": 105405,
-    "matched_code_with_padding_bytes": 2487977,
-    "matching_with_padding_percent": 71.67388885719998,
+    "matched_padding_bytes": 105439,
+    "matched_code_with_padding_bytes": 2490393,
+    "matching_with_padding_percent": 71.74348922548272,
     "fuzzy_text_data_bytes": 6896,
     "fuzzy_denominator_bytes": 3349891,
-    "fuzzy_coverage_percent": 97.35468535077739,
+    "fuzzy_coverage_percent": 97.35787300467538,
     "mapped_functions": 15907,
-    "matched_functions": 14536,
-    "objdiff_fuzzy_percent": 97.766464,
+    "matched_functions": 14541,
+    "objdiff_fuzzy_percent": 97.76966,
     "objdiff_total_code": 3341438,
     "image_bytes": 40067072,
     "mapped_bytes": 39329774,
@@ -912092,24 +912054,24 @@
   "text_coverage": {
     "original_text_bytes": 3471246,
     "mapped_reconstruction_bytes": 3348693,
-    "exact_reconstruction_bytes": 2382572,
-    "mapped_not_exact_bytes": 966121,
+    "exact_reconstruction_bytes": 2384954,
+    "mapped_not_exact_bytes": 963739,
     "excluded_import_glue_bytes": 1194,
     "text_data_bytes": 6896,
     "exact_text_data_bytes": 6896,
     "unclassified_text_bytes": 114463,
     "strict_original_text_denominator_bytes": 3471246,
-    "strict_original_text_exact_percent": 68.63737113416911,
+    "strict_original_text_exact_percent": 68.7059920270704,
     "reconstruction_scope_denominator_bytes": 3470052,
-    "reconstruction_scope_exact_percent": 68.66098836559222,
+    "reconstruction_scope_exact_percent": 68.72963287005497,
     "mapped_scope_denominator_bytes": 3348693,
-    "mapped_scope_exact_percent": 71.14931108943101,
+    "mapped_scope_exact_percent": 71.22044331922932,
     "qualification": "Unclassified text includes undiscovered code and unproven padding; these percentages compare relocated objects, not the linked image.",
     "alignment_padding_bytes": 114459,
-    "exact_alignment_padding_bytes": 105405,
+    "exact_alignment_padding_bytes": 105439,
     "unclassified_non_padding_text_bytes": 4,
-    "exact_with_padding_bytes": 2487977,
-    "exact_with_padding_percent": 71.67388885719998,
+    "exact_with_padding_bytes": 2490393,
+    "exact_with_padding_percent": 71.74348922548272,
     "padding_qualification": "Padding is int3/nop alignment fill shorter than 16 bytes between mapped extents, shorter than the alignment of the extent start it ends on; it is exact only after an exact function."
   },
   "data_members": [
@@ -913307,7 +913269,7 @@
       "metadata_sha256": "e1b7abfd571a0d62da1e606eb324ff9ae55932705d614fc67aa928442be691f8",
       "header_path": "build/data-members/all_headers.h",
       "header_sha256": "b58dae3564d22c79f01f0eeed195498c4c83b1078a3e14fe9584774fe85e8c42",
-      "geometry_object_sha256": "1ee03a224b78e28642b03a5edb63221cc210d2015345e8a30e7c25b6503d64d5",
+      "geometry_object_sha256": "04e33d5ad9b7b0689ac6ef28daeef0fb0db849d1fa19552de08b025f7da34f5d",
       "toolchain_sha256": "c4a1b51fa201190a0f051049684f4203be44a19e5a9c5b6265e7c14a0d5311bc",
       "implementation_sha256": "db6c920dfee6cbdfd88ebffcb88c8dcf396265316b3b5895402a415fc77794ac",
       "headers": {
