@@ -4296,7 +4296,7 @@ extern "C" void DrawWeapons(GAMEOBJECT *object, i32 reflection, f32 weapon_scale
     }
 }
 
-static void DrawExtraCharacterLayerBits(GAMEOBJECT *object, i32 character_id, NUMTX *joint_matrices, ANIMPACKET *animation, i32 locator,
+static void DrawExtraCharacterLayerBits(GAMEOBJECT *object, i32 character_id, i32 locator, NUMTX *joint_matrices, ANIMPACKET *animation,
                                         NUMTX *override_matrix) {
     i16 model_index;
     CHARACTER_MODEL_LAYERS *model;
@@ -4374,8 +4374,8 @@ extern "C" void DrawCharacterAttachments(GAMEOBJECT *object, NUMTX *joint_matric
         (object->character_model->animations[current_animation]->misc_flags & 8) != 0) {
         return;
     }
-    DrawExtraCharacterLayerBits(object, character_id, joint_matrices, &animation.packet,
-                                object->character_data->game_character->extra_character_locator, override_matrix);
+    DrawExtraCharacterLayerBits(object, character_id, object->character_data->game_character->extra_character_locator, joint_matrices,
+                                &animation.packet, override_matrix);
 }
 
 i16 id_TWOFACE = -1;
