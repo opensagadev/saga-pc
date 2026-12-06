@@ -2769,6 +2769,7 @@ extern "C" {
         DEBRIS_INFO *effect;
         i32 i;
         i32 panel_time;
+        DEBRIS_CHUNK_CONTROL *control;
         if (debkeydata[*handle].effect_index == 0) {
             return;
         }
@@ -2793,7 +2794,8 @@ extern "C" {
                 freechunkcontrols[freechunkcontrolsptr]->expiry_time = globaltime;
                 panel_time = 0;
             }
-            AddChunkControlToStack(freechunkcontrols[freechunkcontrolsptr], &debris_chunk_control_stack[panel_time]);
+            control = freechunkcontrols[freechunkcontrolsptr];
+            AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
             ++freechunkcontrolsptr;
         }
         DebrisReleaseControlStackLock();
@@ -2820,6 +2822,7 @@ extern "C" {
     void DebFreeOrphansInstantly(DEBRIS_INFO *effect) {
         i32 i;
         i32 panel_time;
+        DEBRIS_CHUNK_CONTROL *control;
         DebrisGetControlStackLock();
         for (i = 0; i < debrischunks + debrischunksglass; ++i) {
             if (ParticleChunkToRender[i].key == NULL && ParticleChunkToRender[i].effect == effect) {
@@ -2838,10 +2841,8 @@ extern "C" {
                     freechunkcontrols[freechunkcontrolsptr]->expiry_time = globaltime;
                     panel_time = 0;
                 }
-                {
-                    DEBRIS_CHUNK_CONTROL *control = freechunkcontrols[freechunkcontrolsptr];
-                    AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
-                }
+                control = freechunkcontrols[freechunkcontrolsptr];
+                AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
                 ++freechunkcontrolsptr;
                 RemoveChunkFromRenderStack(&ParticleChunkToRender[i], &ParticleChunkRenderStack[effect->time_group]);
                 ParticleChunkToRender[i].particle_chunk = NULL;
@@ -18517,9 +18518,12 @@ extern "C" i32 NewRayCastSetHandel(NUVEC *position, NUVEC *movement, f32 radius,
     TerI->inverse_object_scale = 1.0f;
     TerI->inverse_object_scale_sq = 1.0f;
     TerI->collision_radius = radius;
-    const f32 inverse_radius = radius == 0.0f ? 0.0f : TerrainDivideNonzeroPC(1.0f, radius);
-    TerI->inverse_collision_radius = inverse_radius;
-    TerI->collision_radius_sq = radius * radius;
+    if (radius == 0.0f) {
+        TerI->inverse_collision_radius = 0.0f;
+    } else {
+        TerI->inverse_collision_radius = TerrainDivideNonzeroPC(1.0f, radius);
+    }
+    TerI->collision_radius_sq = TerI->collision_radius * TerI->collision_radius;
     TerI->start_position.x = TerI->position.x = position->x;
     TerI->start_position.y = TerI->position.y = position->y;
     TerI->start_position.z = TerI->position.z = position->z;
@@ -20245,6 +20249,7 @@ extern "C" {
         i32 i;
         i32 linked;
         i32 panel_time;
+        DEBRIS_CHUNK_CONTROL *control;
         if (*handle == -1) {
             return;
         }
@@ -20286,7 +20291,8 @@ extern "C" {
                         (debtab[debkeydata[*handle].effect_index]->particle_lifetime + globaltime);
                     panel_time = 0;
                 }
-                AddChunkControlToStack(freechunkcontrols[freechunkcontrolsptr], &debris_chunk_control_stack[panel_time]);
+                control = freechunkcontrols[freechunkcontrolsptr];
+                AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
                 ++freechunkcontrolsptr;
             }
             DebrisReleaseControlStackLock();

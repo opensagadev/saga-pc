@@ -52,7 +52,7 @@ void StartJump(GAMEOBJECT *object, i32 movement_state) {
     object->ground_flags = 0;
     object->terrain_contact_mask = 0;
     object->velocity.y = object->character_data->game_character->jump_speed;
-    object->player.flags_e20 |= 0x100000;
+    object->player.jump_press_held = 1;
     object->player.delayed_turn_timer = 0.0f;
     object->player.airborne_input_timer = 0.0f;
     object->player.airborne_collision_target = NULL;
@@ -251,7 +251,7 @@ i32 StartBackFlip(GAMEOBJECT *object) {
     if (object->player.context_timer <= 0.0f) {
         object->player.context_timer = 1.0f;
     }
-    object->player.flags_e20 |= 0x100000;
+    object->player.jump_press_held = 1;
     object->player.delayed_turn_timer = 0.0f;
     object->player.context_variant_flags &= ~APIOBJECT_JUMP_FALLING;
     object->player.airborne_input_timer = 0.0f;
@@ -263,8 +263,8 @@ void BackFlipCode(GAMEOBJECT *object) {
     if (JumpBackFlipContext == -1 || object->player.character_context != JumpBackFlipContext) {
         return;
     }
-    if ((object->player.flags_e20 & 0x100000) != 0 && (object->player.pad->buttons_held & GAMEPAD_JUMP) == 0) {
-        object->player.flags_e20 &= ~0x100000;
+    if (object->player.jump_press_held && (object->player.pad->buttons_held & GAMEPAD_JUMP) == 0) {
+        object->player.jump_press_held = 0;
     }
     if (object->character_model->model_data_b[object->player.context_animation] != NULL &&
         CurrentAnim(&object->anim_packet) != object->player.context_animation) {
@@ -275,7 +275,7 @@ void BackFlipCode(GAMEOBJECT *object) {
         return;
     }
     object->player.character_context = CHARACTER_CONTEXT_NONE;
-    if ((object->player.pad->buttons_held & GAMEPAD_JUMP) != 0 && (object->player.flags_e20 & 0x100000) == 0) {
+    if ((object->player.pad->buttons_held & GAMEPAD_JUMP) != 0 && !object->player.jump_press_held) {
         StartBackFlip(object);
     } else {
         object->velocity.x = 0.0f;
@@ -452,8 +452,8 @@ void JumpCode(GAMEOBJECT *object, i32 jump_pressed, i32 jump_held, u32 animation
             if ((variant_flags & 0x1000) != 0) {
                 object->player.flags_e24 |= APIOBJECT_BOLTS_PASS;
             }
-            if ((object->player.flags_e20 & 0x100000) != 0 && jump_held == 0) {
-                object->player.flags_e20 &= ~0x100000u;
+            if (object->player.jump_press_held && jump_held == 0) {
+                object->player.jump_press_held = 0;
             }
 
             vertical_speed = object->velocity.y;
@@ -491,9 +491,9 @@ void JumpCode(GAMEOBJECT *object, i32 jump_pressed, i32 jump_held, u32 animation
                 if (player_flag != 0) {
                     object->portal_flags |= APIOBJECT_MADE_NOISE;
                 }
-                if (jump_held != 0 && 0 == ((object->player.flags_e20 & 0x100000)) &&
-                    object->player.action_movement_state != JUMP_KIND_LUNGE && object->player.action_movement_state != JUMP_KIND_SLAM &&
-                    object->player.action_movement_state != 5 && object->player.action_movement_state != JUMP_KIND_COMBAT_ROLL) {
+                if (jump_held != 0 && !object->player.jump_press_held && object->player.action_movement_state != JUMP_KIND_LUNGE &&
+                    object->player.action_movement_state != JUMP_KIND_SLAM && object->player.action_movement_state != 5 &&
+                    object->player.action_movement_state != JUMP_KIND_COMBAT_ROLL) {
                     if ((object->player.action_movement_state == JUMP_KIND_FLIP && object->player.pad->input_magnitude > 0.0f &&
                          (0x200000 & object->player.flags_e20) != 0 &&
                          abs(RotDiff(object->movement_facing_angle, object->player.current_input_angle)) > 0x6aaa) ||
@@ -611,7 +611,7 @@ void JumpCode(GAMEOBJECT *object, i32 jump_pressed, i32 jump_held, u32 animation
                             }
                             land_sfx = 4;
                             object->player.landing_followup = 0;
-                            if (jump_held != 0 && (object->player.flags_e20 & 0x100000) == 0) {
+                            if (jump_held != 0 && !object->player.jump_press_held) {
                                 object->player.landing_followup = 1;
                             } else if (action_held != 0 && -1 != LEGOACT_COMBATROLL_FIRE &&
                                        object->character_model->model_data_b[LEGOACT_COMBATROLL_FIRE] != NULL) {
@@ -779,7 +779,7 @@ void JumpCode(GAMEOBJECT *object, i32 jump_pressed, i32 jump_held, u32 animation
                         object->player.context_animation = action;
                     }
                     object->player.context_timer = 0.0f;
-                    object->player.flags_e20 |= 0x100000;
+                    object->player.jump_press_held = 1;
                     PlayJumpSfx(object, 1);
                     if ((animation_set & 0x10) == 0) {
                         object->player.context_variant_flags |= 0x1000;
@@ -877,7 +877,7 @@ void JumpCode(GAMEOBJECT *object, i32 jump_pressed, i32 jump_held, u32 animation
                     object->character_model->model_data_b[LEGOACT_FLIP] != NULL) {
                     object->player.context_animation = LEGOACT_FLIP;
                 }
-                object->player.flags_e20 |= 0x100000;
+                object->player.jump_press_held = 1;
                 object->ground_flags = 0;
                 object->terrain_contact_mask = 0;
                 object->player.delayed_turn_timer = 0.0f;

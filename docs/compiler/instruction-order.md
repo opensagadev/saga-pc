@@ -97,6 +97,22 @@ merged afterwards (both forms end in one `call` and one store), so the reload is
 (`NuQFntDuplicate`, exact by this). Separate pushes in each arm are the other mark of two calls in an
 `if`/`else`; a ternary argument becomes one selected value.
 
+## An argument read before the other arguments of an inlined helper
+
+The arguments of an inlined helper are evaluated in the order of the source expressions. Retail reading
+`freechunkcontrols[freechunkcontrolsptr]` into a register before the `lea` of the second argument
+(`&debris_chunk_control_stack[panel_time]`), where ours computes the address first, means the first
+argument was a local assigned in the statement before the call:
+
+```c
+control = freechunkcontrols[freechunkcontrolsptr];
+AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
+```
+
+The stores through `freechunkcontrols[freechunkcontrolsptr]->...` above it stay written out, because
+retail loads the element again for each of them (`DebFree`, `DebFreeChunksInstantly`, and
+`DebFreeOrphansInstantly` with the local at function scope).
+
 ## Two adjacent words copied as one structure
 
 `mov eax, [edi+0x40] / mov edx, [eax+0x40] / mov ecx, [esi+0x40] / mov [ecx+0x40], edx / mov eax, [eax+0x44] /
@@ -115,6 +131,44 @@ The last two cannot be told apart by the code. The structure was taken: every ot
 function is written through the full path and reloads both pointers, the second word starts exactly where
 a run of bit-fields overflows the first (`alpha_test : 3`, `alpha_ref : 8`, then `alpha_fail : 2` at bit 0
 of the next word). `NUMTLATTRIB` is now the 8-byte pair of attribute words of a material.
+
+## A load or store moved together with another change
+
+Worked through in round 60; each one is its own source shape.
+
+- **A helper that writes two members in one chained assignment.** `ReplicatorData::SetMemory` is
+  `start = cursor = memory; end = memory + size;`. Inlined, the copy of the address goes to `start` and
+  the address itself to `cursor`; three separate assignments in member order give the copy to `cursor`
+  and move a `push` across the stores. A local structure filled right before a call that an existing
+  member function can fill is that member function (`NetworkObjectManager::CalcReplicatorDataSize`).
+- **Where a dead x87 value is popped.** A float constant loaded at the top for a later call is popped
+  where it stops being needed. Retail with one `fstp st(0)` inside the arm that clears two variables
+  (between the two `xor`s) and another on a pad the failed tests reach, where ours has one pop at the
+  top of the block both join in: the two variables were not set by one `if`/`else`. A flag set from the
+  condition and a value chosen from the flag (`i32 in_arcade = cond; i32 goal = in_arcade ? table[i]
+  : 0;`) gives retail (`DrawBonusScore`).
+- **A count read through an inlined member and read again inside another inlined member is not merged
+  when the second member has a branch of its own** (`Count()` then `Push()`, whose body tests the count
+  itself: `cmp [count], 8 / jge / mov eax, [count] / cmp eax, 8`). Two reads at the same level are
+  merged into one load. `EdFileInputStream::BeginBlock` (open) shows the reverse of ours in both
+  places: at its top `cmp [count], 0 / jle / mov ecx, [count] / cmp ecx, 1 / jge trace`, so the
+  empty-stack report sits in an inlined body together with the read for `Top`, and at its end the
+  block is copied by value before a single `cmp eax, 8` whose else is the report, so the full-stack
+  report sits in a by-value inlined body with the store. A wrapper class over `EdStack` with checking
+  `Push`, `Pop` and `Top` that call the plain ones is exact, and it also explains why retail has
+  standalone copies of exactly the plain members each stream uses. It cannot be written that way
+  here: VC8 emits every referenced inline function and every template instance, also `static` ones,
+  and retail has no such functions next to the plain members, so the checking layer was not a
+  function of any kind we can declare. Checks at the call sites, stream members and the reversed
+  order (report, then push) all give ours.
+- `PooCode` is a commutative x87 pair ([x87 code](x87.md#the-key)) with the parameter load in the
+  entry block; `Customiser_SetNameAndIcon` ends its side loop on the counter (`cmp edi, 2`) where ours
+  ends it on the strength-reduced pointer of the saved selection, with the two spill slots exchanged
+  (where the selection is read, `!=` and the order of the first test do not change it);
+  `eduicbRenderSlider` and its integer twin compute `y + height` in a scratch register before the
+  width is loaded, ours in the target register after it (declaration order, a named sum, the
+  expressions written in the calls do not change it); `pathEditor_cbSetShareNode` advances the source
+  pointer of a 12-byte copy after the second word, ours after the first.
 
 ## The final scheduler (read from c2.dll, traced)
 

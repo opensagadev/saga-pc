@@ -2935,7 +2935,7 @@ static void StartComboJump(GAMEOBJECT *object, i32 variant) {
         object->player.context_animation = ACTION_COMBOJUMP;
         object->player.context_variant_flags &= ~APIOBJECT_JUMP_FLIP;
     }
-    object->player.flags_e20 |= 0x100000;
+    object->player.jump_press_held = 1;
     object->player.context_timer = 0.0f;
     object->player.delayed_turn_timer = 0.0f;
     object->player.context_variant_flags &= ~0x9000u;
@@ -7689,18 +7689,20 @@ void Animate_BATTLEDROID(GAMEOBJECT *object) {
 
 f32 FindGunshipHoverHeight(GAMEOBJECT *object) {
     f32 height = VehicleGunshipHoverBase;
-    if (object->player_index >= 2) {
-        return height;
-    }
-    if (WORLD->current_level != BONUS_GUNSHIPA_LDATA) {
-        height = VehicleGunshipHoverOther;
-    }
-    if (Player[0] != NULL && (Player[0]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) && Player[1] != NULL &&
-        (Player[1]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
-        if (object == Player[0]) {
-            return VehicleGunshipHoverSeparation + height;
+    if (object->player_index < 2) {
+        if (WORLD->current_level == BONUS_GUNSHIPA_LDATA) {
+            height = VehicleGunshipHoverBase;
+        } else {
+            height = VehicleGunshipHoverOther;
         }
-        return height - VehicleGunshipHoverSeparation;
+        if (Player[0] != NULL && (Player[0]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) && Player[1] != NULL &&
+            (Player[1]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
+            if (object == Player[0]) {
+                height += VehicleGunshipHoverSeparation;
+            } else {
+                height -= VehicleGunshipHoverSeparation;
+            }
+        }
     }
     return height;
 }

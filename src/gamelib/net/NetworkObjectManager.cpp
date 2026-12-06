@@ -741,31 +741,30 @@ void NetworkObjectManager::Term() {
 i32 NetworkObjectManager::SendPushMessage(NETMESSAGE *message, const NetPeerPush *push, i32 flags) {
     i32 available = 1;
     V2Peer *peer = (V2Peer *)push->peer;
-    if (message == NULL || message->GetSize() <= 0) {
-        return 1;
-    }
-    if (peer != NULL) {
-        if ((flags & 1) == 0 || (push->stage > 0 && push->stage < 3)) {
-            theTTNetwork.SendEx(*message, 3, peer, 0, 0);
-        } else {
-            theTTNetwork.Send(*message, 3, peer);
-        }
-        if (peer->GetAvailableMessages() < 16) {
-            return 0;
-        }
-    } else {
-        for (i32 i = 0; i < 8; i++) {
-            peer = (V2Peer *)peer_push[i].peer;
-            if (peer == NULL || !peer_push[i].IsReady()) {
-                continue;
-            }
-            if (flags & 1) {
-                theTTNetwork.Send(*message, 3, peer);
-            } else {
+    if (message != NULL && message->GetSize() > 0) {
+        if (peer != NULL) {
+            if ((flags & 1) == 0 || (push->stage > 0 && push->stage < 3)) {
                 theTTNetwork.SendEx(*message, 3, peer, 0, 0);
+            } else {
+                theTTNetwork.Send(*message, 3, peer);
             }
             if (peer->GetAvailableMessages() < 16) {
                 available = 0;
+            }
+        } else {
+            for (i32 i = 0; i < 8; i++) {
+                peer = (V2Peer *)peer_push[i].peer;
+                if (peer == NULL || !peer_push[i].IsReady()) {
+                    continue;
+                }
+                if (flags & 1) {
+                    theTTNetwork.Send(*message, 3, peer);
+                } else {
+                    theTTNetwork.SendEx(*message, 3, peer, 0, 0);
+                }
+                if (peer->GetAvailableMessages() < 16) {
+                    available = 0;
+                }
             }
         }
     }
@@ -1459,9 +1458,7 @@ void NetworkObjectManager::CalcReplicatorDataSize(NetReplicator *replicator, con
     memset(data_memory, 0, sizeof(data_memory));
     memset(object_memory, 0, sizeof(object_memory));
     ReplicatorData data;
-    data.start = data_memory;
-    data.end = data_memory + 0x100;
-    data.cursor = data_memory;
+    data.SetMemory(data_memory, 0x100);
     replicator->AllowPush(object_class, object_memory, data, 1, 1);
     NetOutputStream stream;
     NETMESSAGE message(0x20);

@@ -365,6 +365,7 @@ i32 ReadPad(i32 port) {
             }
         }
     }
+
     gamepad->left_held = 0;
     gamepad->left_pressed = 0;
     gamepad->right_held = 0;
@@ -375,50 +376,46 @@ i32 ReadPad(i32 port) {
         if (mode != 1) {
             mode = 0;
         }
-        return mode;
+    } else if (mode != 1) {
+        if (mode == 3) {
+            gamepad->buttons_pressed |= pad->digital_buttons_pressed & GAMEPAD_START;
+        } else {
+            gamepad->left_held = 0;
+            axis_x = pad->analog_left_x - 127.5;
+            if (axis_x < -85.0f) {
+                gamepad->left_held = GAMEPAD_DLEFT;
+            } else if (axis_x > 85.0f) {
+                gamepad->left_held = GAMEPAD_DRIGHT;
+            }
+            axis_y = pad->analog_left_y - 127.5;
+            if (axis_y < -85.0f) {
+                gamepad->left_held |= GAMEPAD_DUP;
+            } else if (axis_y > 85.0f) {
+                gamepad->left_held |= GAMEPAD_DDOWN;
+            }
+            gamepad->left_pressed = (gamepad->left_previous ^ gamepad->left_held) & gamepad->left_held;
+            gamepad->left_previous = gamepad->left_held;
+            gamepad->right_held = 0;
+            axis_x = pad->analog_right_x - 127.5;
+            if (axis_x < -85.0f) {
+                gamepad->right_held = GAMEPAD_DLEFT;
+            } else if (axis_x > 85.0f) {
+                gamepad->right_held = GAMEPAD_DRIGHT;
+            }
+            axis_y = pad->analog_right_y - 127.5;
+            if (axis_y < -85.0f) {
+                gamepad->right_held |= GAMEPAD_DUP;
+            } else if (axis_y > 85.0f) {
+                gamepad->right_held |= GAMEPAD_DDOWN;
+            }
+            gamepad->right_pressed = (gamepad->right_previous ^ gamepad->right_held) & gamepad->right_held;
+            gamepad->right_previous = gamepad->right_held;
+            gamepad->input_ready = 1;
+            gamepad->buttons_held = pad->digital_buttons;
+            gamepad->buttons_pressed = pad->digital_buttons_pressed;
+            pActivePad = gamepad->bound_pad;
+        }
     }
-    if (mode == 1) {
-        return mode;
-    }
-    if (mode == 3) {
-        gamepad->buttons_pressed |= pad->digital_buttons_pressed & GAMEPAD_START;
-        return mode;
-    }
-
-    gamepad->left_held = 0;
-    axis_x = pad->analog_left_x - 127.5;
-    if (axis_x < -85.0f) {
-        gamepad->left_held = GAMEPAD_DLEFT;
-    } else if (axis_x > 85.0f) {
-        gamepad->left_held = GAMEPAD_DRIGHT;
-    }
-    axis_y = pad->analog_left_y - 127.5;
-    if (axis_y < -85.0f) {
-        gamepad->left_held |= GAMEPAD_DUP;
-    } else if (axis_y > 85.0f) {
-        gamepad->left_held |= GAMEPAD_DDOWN;
-    }
-    gamepad->left_pressed = (gamepad->left_previous ^ gamepad->left_held) & gamepad->left_held;
-    gamepad->left_previous = gamepad->left_held;
-    gamepad->right_held = 0;
-    axis_x = pad->analog_right_x - 127.5;
-    if (axis_x < -85.0f) {
-        gamepad->right_held = GAMEPAD_DLEFT;
-    } else if (axis_x > 85.0f) {
-        gamepad->right_held = GAMEPAD_DRIGHT;
-    }
-    axis_y = pad->analog_right_y - 127.5;
-    if (axis_y < -85.0f) {
-        gamepad->right_held |= GAMEPAD_DUP;
-    } else if (axis_y > 85.0f) {
-        gamepad->right_held |= GAMEPAD_DDOWN;
-    }
-    gamepad->right_pressed = (gamepad->right_previous ^ gamepad->right_held) & gamepad->right_held;
-    gamepad->right_previous = gamepad->right_held;
-    gamepad->input_ready = 1;
-    gamepad->buttons_held = pad->digital_buttons;
-    gamepad->buttons_pressed = pad->digital_buttons_pressed;
-    pActivePad = gamepad->bound_pad;
     return mode;
 }
 

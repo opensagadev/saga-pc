@@ -418,8 +418,11 @@ vector).
 **I73: callee-saved registers follow priority and overlap.** Rule and example (`GizBuildItMul`):
 [Variables: priority, then a fixed register order](registers.md#variables-priority-then-a-fixed-register-order).
 
-**I74: base and index of an address follow the operands' identity.** Rule and examples
-(`GizAction_SetAIMessage`, `SecurityDoors_AddGizmos`): [Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1).
+**I74: base and index of an address follow the operands' identity.** The first operand of the sorted
+addition is the base. Rules and examples (`GizAction_SetAIMessage`, `SecurityDoors_AddGizmos`; a member of
+a local structure that only inlined helpers name, `LoadSourceLines`; a sum of a pointer and a call result
+in a local of its own, `Action_FaceLocator`; an expression more in front of the pointer, `BackFlipCode`):
+[Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1).
 
 **I75: memset and runs of stores.**
 

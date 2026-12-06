@@ -118,7 +118,7 @@ class ShaderCompilerParser { // size 0x45c
     void AddDeclaration(u32, i32, i32, const char *, i32, const char *, i32, i32);
     void EmitDeclarations(u32);
     ShaderConditionNode *ParseExpression(ShaderCompilerBufferAllocator *input, i32 *cursor);
-    void AppendTextSlice(const ShaderLexicalSlice &slice);
+    void AppendTextLine(const ShaderCompilerBufferAllocator &line);
     void AppendNodeHook(ShaderParserNode *node);
 };
 

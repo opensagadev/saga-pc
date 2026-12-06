@@ -970,8 +970,7 @@ typedef struct PLAYERPACKET {        // size 0x788
         void *net_wait_info; /* the network wait request of a lever, teleport or hat machine */
 
         struct {                 // size 0x4
-            u8 unknown_7a0[0x3]; // 0x0dc
-            u8 unknown_7a3;      // 0x0df
+            u8 unknown_7a0[0x4]; // 0x0dc
         };
     }; // 0x0dc
 
@@ -1212,10 +1211,13 @@ typedef struct PLAYERPACKET {        // size 0x788
             u8 force_flags; // 0x75f
         };
 
-        struct {                            // size 0x4
-            u32 : 16;                       // 0x75c:0
-            u32 weapon_animation : 1;       // 0x75c:16
-            u32 : 10;                       // 0x75c:17
+        struct {                      // size 0x4
+            u32 : 16;                 // 0x75c:0
+            u32 weapon_animation : 1; // 0x75c:16
+            u32 : 3;                  // 0x75c:17
+            /* set when a jump starts, cleared once the jump button is released (BackFlipCode) */
+            u32 jump_press_held : 1;        // 0x75c:20
+            u32 : 6;                        // 0x75c:21
             u32 origin_joint_was_ready : 1; // 0x75c:27
         };
     }; // 0x75c
@@ -1482,8 +1484,7 @@ typedef struct gameobject_s { // size 0x10d8
             u8 unknown_61c[0xc]; // 0x061c
             /* the speeder chase bike riders are lit full white */
             NUVEC light_intensity[2]; // 0x0628
-            u8 unknown_640[0x21];     // 0x0640
-            u8 unknown_661;           // 0x0661
+            u8 unknown_640[0x22];     // 0x0640
             i16 sock_segment;         // 0x0662
             u8 unknown_664[0xc];      // 0x0664
         };

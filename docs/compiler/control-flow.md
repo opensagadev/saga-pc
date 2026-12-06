@@ -50,6 +50,10 @@ So more `ret` in retail than in ours means an enclosing `if` with one return whe
 returns, and fewer means the reverse (sharpens I17 and I58; `Action_SetPath` exact at the first
 compile).
 
+The copies of a `return result;` read the variable. Where the result was never assigned on that path
+they return the register its initial constant sits in (`mov eax, ebx`), which is how to tell a result
+variable from early `return K;` statements ([How a constant gets a register](registers.md#how-a-constant-gets-a-register-read-from-c2dll-traced)).
+
 - A variable initialised before a guard gives the guard a `ret` of its own:
   `i32 i = 0; if (p == NULL) return 0; for (; i < n; ++i)` gives `jne +1 / ret`, while
   `for (i = 0; ...)` jumps to the shared return (`TerrainFreeId`).
