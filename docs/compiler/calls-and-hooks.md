@@ -298,3 +298,13 @@ now dead, goes with it: no instruction of the test survives. `DebrisDrawGlassEx(
 
 The reverse also holds: pops joined in retail and separate in ours mean our source has a join there that the
 original did not have (a statement we wrote in two branches, a `goto` target).
+
+## A by-value argument built late: the parameter was a pointer
+
+`Particles_Load` passed `InitGameDebris(&world->giz_buffer, end, ...)` with a `VARIPTR end` whose only
+member was set to `&world->buffer_end`. Retail loaded the other arguments first and computed
+`lea reg, [esi + 0x108]` among the pushes; ours computed it in the statement before and pushed the plain
+parameters later. The callee never reads `end`, and the other caller (`LoadPerm1`) also wrapped the address
+of a `VARIPTR` (`permbuffer_end`). The parameter was `VARIPTR *`: passing `&world->buffer_end` directly
+gives the retail order. A by-value union argument holding the address of a variable of its own type is a
+sign of the same wrong prototype.
