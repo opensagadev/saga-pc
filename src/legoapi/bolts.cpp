@@ -1220,6 +1220,13 @@ static void BoltsMtxSetRotationXY(NUMTX *matrix, NUANG x, NUANG y) {
     NuMtxSetRotationXYVU0(matrix, &angles);
 }
 
+static void BoltsVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
+    destination->x = source->x;
+    destination->y = source->y;
+    destination->z = source->z;
+    destination->w = source->w;
+}
+
 extern "C" {
 
     static void NuMtxSetRotationYInline(NUMTX *matrix, NUANG angle) {
@@ -1229,18 +1236,12 @@ extern "C" {
         matrix->m01 = 0.0f;
         matrix->m02 = -sine;
         matrix->m03 = 0.0f;
-        matrix->m10 = ANI3_EVAL_IDENTITY_MATRIX.m10;
-        matrix->m11 = ANI3_EVAL_IDENTITY_MATRIX.m11;
-        matrix->m12 = ANI3_EVAL_IDENTITY_MATRIX.m12;
-        matrix->m13 = ANI3_EVAL_IDENTITY_MATRIX.m13;
+        BoltsVuVecCopy(&matrix->rows[1], &ANI3_EVAL_IDENTITY_MATRIX.rows[1]);
         matrix->m20 = sine;
         matrix->m21 = 0.0f;
         matrix->m22 = cosine;
         matrix->m23 = 0.0f;
-        matrix->m30 = ANI3_EVAL_IDENTITY_MATRIX.m30;
-        matrix->m31 = ANI3_EVAL_IDENTITY_MATRIX.m31;
-        matrix->m32 = ANI3_EVAL_IDENTITY_MATRIX.m32;
-        matrix->m33 = ANI3_EVAL_IDENTITY_MATRIX.m33;
+        BoltsVuVecCopy(&matrix->rows[3], &ANI3_EVAL_IDENTITY_MATRIX.rows[3]);
     }
 
     static NUMTX *BoltDrawRotateXPrivate(NUMTX *m, i32 angle) {

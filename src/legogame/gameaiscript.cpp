@@ -4299,8 +4299,8 @@ extern "C" i32 Action_SetOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIP
                         type = LevelCharacterGlobalIDFn(type);
                     }
                 }
-                candidate = Obj;
-                for (object_index = 0; object_index < HIGHGAMEOBJECT; object_index++, candidate++) {
+                for (object_index = 0; object_index < HIGHGAMEOBJECT; object_index++) {
+                    candidate = &Obj[object_index];
                     if ((i16)candidate->id == type) {
                         opponent = candidate;
                         break;

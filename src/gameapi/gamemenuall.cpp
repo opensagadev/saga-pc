@@ -283,15 +283,14 @@ extern "C" void MenuExitVideo(MENU *) {
 }
 
 extern "C" bool MenuCanChangeMultisample(void) {
+    i32 found = 0;
     for (i32 i = 0; i != 5; ++i) {
         if (i != 0 && PCDeviceBackend.multisample_tested != 0 && PCDeviceBackend.quality[i] != -1) {
-            if (PCDeviceBackend.multisample_index == 6) {
-                break;
-            }
-            return true;
+            found = 1;
+            break;
         }
     }
-    return false;
+    return found && PCDeviceBackend.multisample_index != 6;
 }
 
 extern "C" bool MenuCanChangeShadows(void) {

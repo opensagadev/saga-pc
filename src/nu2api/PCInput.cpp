@@ -72,8 +72,6 @@ struct PC_DI_JOYSTICK_STATE { // size 0x110
     i32 extended_axes[24];    // 0x0b0
 };
 
-// Uncompiled drafts retaining native mouse accumulation and cursor behavior.
-extern u32 mbuttons;
 // Uncompiled PC control-flow reconstruction. All indexed records require native initialized domains.
 extern u8 PcMouseAxisModes[8];
 extern "C" const char *PcKeyboardLayoutNames[256];
@@ -2142,7 +2140,7 @@ extern "C" i32 fun_006d5880(void) {
 }
 
 extern "C" {
-    u32 mbuttons = 0;
+    static u32 mbuttons = 0;
 }
 
 extern "C" void fun_006d5890(void) {
@@ -2920,26 +2918,26 @@ extern "C" {
         return nu_keyboard_key_index;
     }
 
-    i32 PcKeyboardPressedKey = 0;
+    static i32 PcKeyboardPressedKey = 0;
     static i32 PcKeyboardPreviousKey = 0;
     static i32 PcKeyboardHeldKey = 0;
 
     void PcKeyboardReadKey(i32 *key, i32 *pressed, i32 *shift, i32 *repeat) {
-        i32 page = nu_keyboard_page_index << 8;
+        i8 page = nu_keyboard_page_index;
         i32 i;
         PcKeyboardPreviousKey = PcKeyboardHeldKey;
-        if (nu_keyboard_pages[page + PcKeyboardHeldKey] == 0) {
+        if (nu_keyboard_pages[page * 0x100 + PcKeyboardHeldKey] == 0) {
             PcKeyboardHeldKey = 0;
         }
         for (i = 0; i < nu_keyboard_owner.key_count; ++i) {
-            if (i != 0x2a && i != 0x36 && nu_keyboard_pages[page + i] != 0 && i != PcKeyboardPreviousKey) {
+            if (i != 0x2a && i != 0x36 && nu_keyboard_pages[page * 0x100 + i] != 0 && i != PcKeyboardPreviousKey) {
                 PcKeyboardHeldKey = i;
                 break;
             }
         }
         PcKeyboardPressedKey = PcKeyboardPreviousKey != PcKeyboardHeldKey ? PcKeyboardHeldKey : 0;
         if (shift != NULL) {
-            *shift = nu_keyboard_pages[page + 0x2a] != 0 || nu_keyboard_pages[page + 0x36] != 0;
+            *shift = nu_keyboard_pages[page * 0x100 + 0x2a] != 0 || nu_keyboard_pages[page * 0x100 + 0x36] != 0;
         }
         if (key != NULL) {
             *key = PcKeyboardHeldKey;
@@ -3344,34 +3342,50 @@ i32 PC_INPUT_RUNTIME::UpdateMouse() {
         i32 button_count = nu_keyboard_owner.mouse_axes && nu_keyboard_owner.mouse_buttons ? nu_keyboard_owner.mouse_buttons : 0;
         mouse_polled = 1;
         const PC_DI_MOUSE_STATE *state = nu_keyboard_owner.PollMouse();
-        for (i32 axis = 0; axis < 3; ++axis) {
-            mouse.previous[axis] = mouse.current[axis];
-        }
+        mouse.previous[0] = mouse.current[0];
+        mouse.previous[1] = mouse.current[1];
+        mouse.previous[2] = mouse.current[2];
         if (state != NULL) {
             f32 multiplier = (f32)devices[10].alternate_deadzone * 2.0f;
             multiplier *= multiplier;
-            for (i32 axis = 0; axis < 3; ++axis) {
-                mouse.current[axis] = (i16)state->axes[axis];
-            }
+            mouse.current[0] = state->axes[0];
+            mouse.current[1] = state->axes[1];
+            mouse.current[2] = state->axes[2];
             if (first_mouse) {
                 first_mouse = 0;
-                for (i32 axis = 0; axis < 3; ++axis) {
-                    mouse.accumulated[axis] = 0;
-                    mouse.previous[axis] = mouse.current[axis];
-                }
+                mouse.accumulated[0] = 0;
+                mouse.previous[0] = mouse.current[0];
+                mouse.accumulated[1] = 0;
+                mouse.previous[1] = mouse.current[1];
+                mouse.accumulated[2] = 0;
+                mouse.previous[2] = mouse.current[2];
                 mouse.position[0] = 0.5f;
                 mouse.position[1] = 0.5f;
             }
-            for (i32 axis = 0; axis < 3; ++axis) {
-                f32 change = (f32)(mouse.current[axis] - mouse.previous[axis]);
-                if (change > 32767.0) {
-                    change = (f32)(change - 65536.0);
-                }
-                if (change < -32768.0f) {
-                    change = (f32)(change + 65536.0);
-                }
-                mouse.delta[axis] = axis < 2 ? multiplier * change : change;
+            f32 change = mouse.current[0] - mouse.previous[0];
+            if (change > 32767.0) {
+                change -= 65536.0;
             }
+            if (change < -32768.0f) {
+                change += 65536.0;
+            }
+            mouse.delta[0] = multiplier * change;
+            change = mouse.current[1] - mouse.previous[1];
+            if (change > 32767.0) {
+                change -= 65536.0;
+            }
+            if (change < -32768.0f) {
+                change += 65536.0;
+            }
+            mouse.delta[1] = multiplier * change;
+            change = mouse.current[2] - mouse.previous[2];
+            if (change > 32767.0) {
+                change -= 65536.0;
+            }
+            if (change < -32768.0f) {
+                change += 65536.0;
+            }
+            mouse.delta[2] = change;
             mouse.accumulated[0] += mouse.delta[0] * 0.00390625;
             mouse.accumulated[1] += mouse.delta[1] * 0.00390625;
             mouse.accumulated[2] += mouse.delta[2];
@@ -3390,23 +3404,21 @@ i32 PC_INPUT_RUNTIME::UpdateMouse() {
             }
             u32 previous = mbuttons;
             mbuttons = 0;
-            u32 mask = 0;
             for (i32 button = 0; button < button_count; ++button) {
                 if (mouse.buttons[button]) {
-                    mask |= 1u << button;
+                    mbuttons |= 1u << button;
                 }
             }
-            mbuttons = mask;
-            PcMousePressedMask = (mask ^ previous) & mask;
+            PcMousePressedMask = (mbuttons ^ previous) & mbuttons;
             memset(mouse.buttons, 0, 8);
             PCByteCopy(mouse.buttons, state->buttons, button_count);
             return 1;
         }
         memset(mouse.buttons, 0, sizeof(mouse.buttons));
         mouse.accumulated[0] = mouse.accumulated[1] = mouse.accumulated[2] = mouse.delta[0] = mouse.delta[1] = mouse.delta[2] = 0.0f;
-        for (i32 axis = 0; axis < 3; ++axis) {
-            mouse.previous[axis] = mouse.current[axis];
-        }
+        mouse.previous[0] = mouse.current[0];
+        mouse.previous[1] = mouse.current[1];
+        mouse.previous[2] = mouse.current[2];
     }
     return 0;
 }

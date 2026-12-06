@@ -50,6 +50,13 @@ So more `ret` in retail than in ours means an enclosing `if` with one return whe
 returns, and fewer means the reverse (sharpens I17 and I58; `Action_SetPath` exact at the first
 compile).
 
+A `bool` function that returns `xor eax, eax` / `mov eax, 1` (and its callers test `al`) returns the
+value of an `&&`, `||` or comparison, which VC8 types `int`; `return true;` / `return false;` give
+`xor al, al` / `mov al, 1`. A search loop with `if (...) { if (x == K) break; return true; }` was a
+found flag and one `return found && x != K;` (`MenuCanChangeMultisample`, exact; changing the
+return type to `i32` instead matches the function but loses its two callers, which test `al`). An `int` 0/1 stored into a byte (`positive[face] = dot >= 0.0f ? 1 : 0;`) gives the same
+`eax` forms (`PostShadowComputePlanes`, open).
+
 The copies of a `return result;` read the variable. Where the result was never assigned on that path
 they return the register its initial constant sits in (`mov eax, ebx`), which is how to tell a result
 variable from early `return K;` statements ([How a constant gets a register](registers.md#how-a-constant-gets-a-register-read-from-c2dll-traced)).
@@ -84,6 +91,39 @@ variable from early `return K;` statements ([How a constant gets a register](reg
   a flag: `i32 moving = 1; if (a) {...} else if (b) {...} else { moving = 0; } if (moving) { ... result =
   f(); ... } else if (jumping == 0) { idle; }` with one `return result;` (`TightRope_MoveUpdate`, exact;
   `if (a || b) { if (a) ... }` keeps the register but tests the float twice).
+
+### The copy limit: eight predecessors (round 84)
+
+The copy of the final return is made only while the return block has **at most eight predecessors**.
+Measured on nested `if`s in front of one `return r;` (and of one `return 1;`), read from the blocks at
+register allocation: six inner tests plus the outer test plus the fall-through are eight paths and
+every one gets its own `mov eax, r / jmp exit`; one more test and the block stays single, reached by
+nine jumps. Every jump to the block counts, also the fall-through of an `else` arm; an `else` arm
+reached by three tests of an `&&` chain is one path.
+
+What follows from a block that was not copied:
+
+- The result is **one variable for the whole function**: every assignment and the single read at the
+  end. With four other values across calls it gets no register and lives in memory:
+  `mov [slot], 0` at the entry, `mov [slot], 1 / mov eax, [slot]` in an arm (the store and the load
+  are not folded, because the small block is copied only after the registers are assigned, and only in
+  place of an unconditional jump), and conditional jumps from every guard to one shared
+  `mov eax, [slot]`. With copies, each assignment has a return of its own and becomes a constant
+  (`mov eax, 1`, `or eax, -1`), and the part that still holds the initial value is a separate piece
+  that may get a register in the blocks where one is free.
+- An early `return r;` inside the function is never copied (it is not the block in front of the
+  exit); several of them are merged late.
+
+**Source rule.** Retail keeps the result in a stack slot (or in one register) and reads it at one
+shared exit where ours returns constants per path: count the paths into the final return. Eight or
+fewer in ours means the original had more arms: a `&&` guard written as nested `if`s with an `else`
+of its own each (`NetworkObjectManager::Acquire`: `if (id != 0) { object = Find(id); if (object !=
+NULL) {...} else { result = -1; } } else { result = -1; }`, nine paths, exact), or early `return 0;`
+guards that were nested `if`s around one `return result;` (`ThermalDetonator_MoveCode`: every
+`return 0;` gone, `result = 1;` after `KillPart`, exact). The reverse also holds: more than eight
+paths in ours and per-path constants in retail means fewer arms in the original (a joined `&&`).
+Scanner: `/tmp/claude-0/wt1-scripts/r84/retscan.py` (what sets `EAX` in front of each `ret`, both
+sides), `stld.py` (retail `mov [slot], K / mov eax, [slot]`).
 
 ## Block layout: which block follows which
 

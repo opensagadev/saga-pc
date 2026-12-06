@@ -239,6 +239,70 @@ whose loads are hoisted into the same block go from the last parameter to the fi
   increment block (pressure 5, `world` +20). One more candidate in either of the first two would
   make it a tie, which `position` wins.
 
+### Callee-saved swaps that are not priority questions (round 84)
+
+Four of the listed "same values, other registers" cases were traced. In none of them was the cause a
+count of references; each time one statement had another form, and the swap was its side effect.
+
+- **The result is spilled where ours has it in a register or as constants**
+  (`NetworkObjectManager::Acquire`, `ThermalDetonator_MoveCode`). The final `return result;` is copied
+  into its predecessors only up to eight of them
+  ([The copy limit](control-flow.md#the-copy-limit-eight-predecessors-round-84)). With nine or more
+  the result is one variable with all its assignments; it has the lowest priority (one reference per
+  arm, live through everything) and gets no register when four values are live across the calls. In
+  ours the copies had cut it into constant pieces, and the piece with the initial zero took a free
+  register in the first blocks (`xor esi, esi` at the entry, `lea eax, [esi+1]`).
+- **A pointer stepped in the `for` header against one taken from the index in the body**
+  (`Action_SetOpponent`). `candidate = Obj; for (i = 0; i < HIGHGAMEOBJECT; i++, candidate++)` loads
+  `Obj` in front of the loop guard and makes the bound a variable with a higher priority than the
+  `type` local next to it; the bound then avoids `EAX` (the `type` candidate still wants it), takes
+  `ESI`, and every callee-saved register of the function moves by one. Retail loads `Obj` behind the
+  guard (`test eax, eax / jle skip / mov edx, [Obj]`), has the bound in `EAX` and the compared field in
+  a callee-saved register: `for (i = 0; i < HIGHGAMEOBJECT; i++) { candidate = &Obj[i]; if (...) {
+  opponent = candidate; break; } }`. The sign to look for is the place of the global's load, in front
+  of or behind the zero-trip test (`/tmp/claude-0/wt1-scripts/r84/guardscan.py`).
+- **A hand-written down counter** (`Batarang_FindTarget`). Retail zeroes the counter's register behind
+  the first loop and uses it for every zero in the stretch up to the second loop, register compares
+  included (`xor edi, edi / cmp ebx, edi / cmp ebp, edi / mov [slot], edi / cmp [automatic], edi /
+  mov edi, 10`), and the second loop ends in `sub edi, 1 / jne`. That is `for (i = 0; i < 10; ++i,
+  ++detonator)`: the zero piece ends at `i = 0` and shares the register of `i`
+  ([Zero in a register](#zero-in-a-register-three-sources-and-what-decides-round-81), source rule 1),
+  and VC8 turns the unused index into the down counter itself. Written `for (i = 10; i != 0; --i)` the
+  zero has nothing to end at, stays an immediate, and the loop ends in `sub / test / jne`. The order
+  of the three `xor` at the top followed the order of the `= NULL` statements (`first_object` before
+  `nearest_object`), and the two `-1` stores the order of the initialised declarations.
+- **A value retail spills that ours keeps** can also be an array: `PC_CONTROL_SCREEN::Update` (open)
+  has a two-element local array of button words in retail (`or dword ptr [esp+ecx*4+0x14], 0x2000`,
+  frame 0x14) where ours has a scalar in `EAX`; with the array the loop is retail's, but `device` is
+  still in a register in ours and in memory in retail, and the percentage falls (not landed, diff in
+  `/tmp/claude-0/wt1-scripts/r84/control_setup_buttons_array.diff`).
+
+So before comparing priorities of two swapped variables, check these three signs first: what sets
+`EAX` at each `ret`, where a loop's base pointer is loaded, and whether a constant-count loop ends in
+`sub / jne` or `sub / test / jne`.
+
+**A pointer parameter whose register becomes the loop cursor (round 85).** Retail loads a pointer
+parameter into a callee-saved register at the entry, uses it for the code in front of a loop, keeps
+stepping that same register as the loop's cursor (`mov ebx, ebp / add ebp, 0xc` at the bottom), and
+reloads the parameter from the stack behind the loop (`mov ebx, [esp+N]` for `points[index]`), where
+ours keeps the parameter in one register and copies it (`mov ebx, esi`). That is a cursor local
+assigned right after the guard (`current = points;`) and used instead of the parameter in the code
+before the loop; the parameter is then referenced only behind the loop and gets a lifetime of its own.
+Values that retail computes behind the loop's zero-trip test (`lea ebp, [ebx+0xc]`, `1.0f - step`)
+were written inside the body and hoisted to the preheader: `next = &points[index + 1];` at the top of
+the body with `current = next;` at its end, `f32 phase = 1.0f - step;` in the body
+(`DrawRopeCurved`, exact; also `++sample, phase -= step` in the inner `for` header for the slot order,
+and `2.0f * phase * complement` for retail's `fadd st(0), st(0)`).
+
+The same shape without a cursor local (round 86): retail computes an element pointer (`lea ebx,
+[esi + 0xb4]`) behind an inner loop's zero-trip test, in the register that held a parameter before
+the loop, and reloads the parameter from the stack behind the loop, where ours computes the pointer in
+front of the test and keeps the parameter in another register. The original indexed the element in
+the body (`&spinner->arms[arm_index].matrix`); VC8's strength reduction then puts the pointer in the
+preheader behind the test. A cursor assigned before the `for` and stepped in its header is computed
+in front of the test and changes which register the parameter gets (`GizSpinner_Draw`, exact). Scan:
+`/tmp/claude-0/wt1-scripts/r86/cscan.py` (preheader instructions ours has in front of the guard).
+
 ### Where a parameter is loaded (round 75)
 
 Read from c2.dll (`Globregs`: `ReachingOccurGenKill`, `GrgPropagateSetsForwards`,
@@ -277,8 +341,14 @@ one word: `CutSceneFindModel`, `NuSpecialFindDisplay` (`handle` in `EBP` from th
 memory), `LocalGetNearestLocator` (`count` and the locator array from the entry, `position` in
 memory), `routeEditor_AddToRoute`, `antinodeEditor_GetNearestAntinode`, `AIScriptCopyConditions`,
 `AIScriptCopyActions`, `SuperCarry_TurnBlowupBackOn`, `PlayerOpponent`, `MakeWingFormation`,
-`Asteroid_AddParts`, `HubGoneThroughDoor`. `DrawParaphernalia` and `PostGaussianKernel` get
-retail's entry and stay open for other reasons.
+`Asteroid_AddParts`, `HubGoneThroughDoor`. `DrawParaphernalia` got retail's entry and was made
+exact by the two rotation fixes below; `PostGaussianKernel` gets retail's entry and stays open
+(retail has an `and esp, -16` frame that no local explains).
+
+The other direction is evidence too: retail loading a parameter from the stack into `ESI`, `EDI` or a
+scratch register at the entry where a `static` version of ours receives it in that register means
+the function was not `static` (`PlaySfxByIdEx`, `NuPPUnpack`, `creatureEditor_CalculatePos`,
+`DrawRopeCurved`), even when `static` lowers the count of differing rows.
 
 What does not join the lifetimes (micro-tests on the two-loops shape): a local copy of the
 parameter, also `const`, also from a `void *` or `int` parameter with a cast, also `&name[0]` (the
@@ -299,8 +369,10 @@ Working notes:
 - Candidates are functions that only their own unit calls and whose address is not taken. Of 164
   such functions that differ, twelve became exact and two moved closer. Most of the others are
   unchanged or change their calling convention away from retail's, so there the function has
-  external linkage; a few large ones move by a few instructions and are not judged yet
-  (`PlaySfxByIdEx`, `NuPPUnpack`, `creatureEditor_CalculatePos`, `PlatformChecks`).
+  external linkage; a few large ones move by a few instructions but load a parameter from the stack
+  in retail where `static` passes it in a register (`PlaySfxByIdEx`, `NuPPUnpack`,
+  `creatureEditor_CalculatePos`), so they are not `static` either; `PlatformChecks` gets no closer
+  with `static` and stays external.
 
 ### Static functions
 
@@ -385,6 +457,11 @@ in one pass over the function in layout order, with a pointer that starts at `EA
 3. **All three busy.** The first free of `ESI`, `EDI`, `EBX`, `EBP`, without a turn.
 4. **Nothing free.** The register whose next use is farthest away is spilled.
 
+Round 78: a call result passed straight on (`EdFileRead(name, EdFileReadChar())`) takes a turn for its
+`movsx`; read into a local first (`length = EdFileReadChar(); EdFileRead(name, length);`, the form the
+sibling loaders use) it stays in `EAX` (`edpush_Load`, together with removing a field-copy local
+`gizmo_sys = world->gizmo_sys`).
+
 ```c
 void f(int a, int b, int c, int d, int e) {
     if (A) B = a;    /* mov eax, [a] */
@@ -440,7 +517,16 @@ Natural changes that move a value between the kinds or add or remove a turn:
 - an inlined helper brings its own temporaries, so a missing or extra inlined call shifts the
   rotation for everything after it;
 - an expression written out twice (a sum in a guard and again in the call) instead of a local
-  (`ShaderCompilerBufferAllocator::AppendBytes`).
+  (`ShaderCompilerBufferAllocator::AppendBytes`);
+- the position of a register argument of a `static` callee: arguments are evaluated from the last
+  to the first, the register argument included, so its loads take their turns where its parameter
+  stands. Retail evaluating the pushed `reflection` flag before the register `locator` means the
+  parameter list is `(object, model, locator, reflection)` (`ParaphernaliaPlace`, `ParaphernaliaRemove`
+  in `DrawParaphernalia`; `DrawExtraCharacterLayerBits` in `DrawCharacterAttachments`). The callee's
+  code and the pushes stay the same;
+- a value read into a local that is then passed and assigned again (`layers = c->layer_mask;
+  layers = AdjustLayerBits(layers, o);`): the first piece is a variable that does not live across a
+  call, so it takes `EAX` without a turn (`DrawParaphernalia`).
 
 ## Base and index order in an address (U1)
 
@@ -545,6 +631,7 @@ the siblings that are exact with `value += ...` have the other order in retail t
 | two locals | the one assigned later is the base |
 | a loaded field or global and a parameter | the loaded value is the base (rule 2, unless the residue is 0) |
 | an offset derived from a loop index, and a pointer field | with the parameter used directly the offset is the base, with a local copy of the parameter the pointer is (rule 2: the copy moves `N`) |
+| a byte page index and a key into one table (round 78) | `i8 page = page_index; table[page * 0x100 + key]` (the unit's own `PollKeyboard` form) puts the page in the base; a pre-shifted `i32 page = page_index << 8` puts the key there (`PcKeyboardReadKey`) |
 
 **The order also depends on how many values the function created before the address** (measured on the
 spill-slot and register-only class, 2026-12-04): this is `N` of rule 2, and every *used* local variable
@@ -600,6 +687,11 @@ So a U8 difference is a lifetime or use-count difference:
    to an empty hook of its unit.
 5. **A zero from `memset`.** A run of adjacent clears from `xor eax, eax`, with later `= 0` stores
    reusing that register, is a small `memset` (I75).
+6. **Switch on the member, not the parameter** (round 78). `SoundQueue::SoundQueue` stores
+   `format_mode = mode` and switches on `format_mode`: with the switch on `mode` the constant 1 of the
+   case arms never got `EDI`. Its file-local counter is `static` (kept across the stores through
+   `this`, so `serial = PCSoundStreamSerial++` loads once and adds `EDI`), and
+   `count = read_index = write_index = 0` gives retail's reversed store order.
 
 A constant in a register blocks that register only where one of its uses can still be reached.
 `StartBlock` (open): zero is in `EAX`; the last branch stores no zero, so its pointer takes `EAX`
@@ -649,6 +741,87 @@ statements give each path its own literal and the constant no register. Exact th
 `NetworkObjectManager::SendPushMessage` (`i32 available = 1;`, both the single-peer and the
 all-peers arm clear it, one `return available;`), `KnotHelper::CreateObject` (`SplineKnot *knot =
 NULL;` before the guards, `if (spline != NULL) { knot = new SplineKnot; ... } return knot;`).
+
+### Zero in a register: three sources, and what decides (round 81)
+
+A zero in a register comes from one of three places, and retail shows which:
+
+| retail | what holds the zero |
+|---|---|
+| every use inside a stretch takes the register, compares of registers and pushes included (`cmp eax, ecx`, `push ecx`, never `test eax, eax`) | a constant candidate that `Color` gave a register (the steps above) |
+| memory operands take the register (`mov [m], esi`, `cmp [g], esi`), compares of registers stay `test`, a return is `lea eax, [esi+K]` | a variable that is zero at that point (`i32 i = 0;` at the top); the late pass that knows what every register holds replaces the immediate, it never makes a `cmp reg, reg` |
+| `xor eax, eax` directly in front of a run of adjacent stores, although another register is already zero | a `memset` (it brought its own `xor` in `PodSprint_InitAISpline`, where `EBP` was zero already) |
+
+Measured on small tests (`/tmp/claude-0/wt1-scripts/r81/m/a1.c`) and with the benefit trace (`KTBEN=1`):
+
+- `cmp [mem], 0` counted **0** in every trace of this round (the global or parameter compared is a
+  candidate or a one-use load itself at that time): three tests of globals against zero stay
+  immediates. Stores (`mov [mem], 0`, byte stores too) count 1. So a candidate needs two zero stores,
+  or one store and a free preferred register.
+- A store counts only while the destination is memory. A global that is promoted to a register over a
+  loop is not memory there: `g = 0;` in front of the loop is then the start value of that register
+  (`xor eax, eax / mov [g], eax`), not a use of the constant.
+- `v = 0;` on a register variable is not a use, but it is a preference: the piece of the constant that
+  **ends** at that statement is allowed the variable's register and nothing else
+  (`allowed=EBP preference 6:-1` in the trace) and then shares it with the variable, with no second
+  `xor`. A piece that would reach across the variable's lifetime cannot have that register and is cut.
+
+**Source rule 1: zero stores stand in front of the `v = 0;` whose register they use.** Retail zeroes a
+callee-saved register at the entry, compares globals with it there (`cmp [g], ebp`), stores it into
+a run of locals or members further down (`mov [esp+N], ebp` four times), and the same register is
+then a counter that starts at zero; `test eax, eax` and `push 0` right behind the run are not
+replaced (they lie behind the assignment, outside the piece). That is `lines[0] = NULL; ... lines[3] = NULL; paragraph_count = 0;`: one piece from the
+first test to the last clear (9 uses, benefit 3), ended by the assignment. With `paragraph_count = 0;`
+written first the variable owns `EBP` over the clears, the piece is cut, the entry tests stay
+immediates and the clears get a scratch register of their own (`xor ecx, ecx`, 6 uses, benefit 3) that
+also takes the compare and the push behind them (`cmp eax, ecx`, `push ecx`). A `for` loop over the
+array instead of four statements changes nothing; a chained assignment does (`TextCrawl_Draw`: the
+register part is retail's with the reordered statements; its last `else` arm is still laid out in
+another place: retail has it between the vehicle arm and the character arm of the bonus test, ours
+behind the whole episode arm; not found).
+
+**Source rule 2: a zero that ours keeps in a register and retail does not have.** Ours zeroes `EBX` at
+the entry and uses it for byte and dword operands all the way down (`cmp byte [esi+N], bl`,
+`mov [g], ebx`); retail has immediates and, where ours stores the register into a global, `xor eax,
+eax / mov [g], eax` in front of a loop that builds a value in `EAX`, with the second store of the
+global **inside** the loop guard (`jle skip / loop / mov [g], eax / skip:`). The global was updated in
+place, `mbuttons = 0; for (...) { if (...) mbuttons |= 1u << button; }`, not through a local mask
+stored afterwards: the store of zero then belongs to the promoted global, the constant keeps one
+store (benefit 0) and stays an immediate. The single store behind the loop needs the global to be file
+`static` (an extern one keeps its store inside the `if` in the loop); its neighbour
+`PcMousePressedMask` already was (`PC_INPUT_RUNTIME::UpdateMouse`, exact). The same function showed
+two things that are not about constants: where retail stores a register that still holds the value
+just written to another member (`mov [current], cx` ... `mov [previous], cx`) the copies were written
+per element (`previous[0] = current[0]; previous[1] = ...`) and not as a `for` loop, because an
+unrolled loop reloads the member; and with every element written out the address entries of the
+members are created at the first statement, which moved two operand pairs
+([Base and index order](#base-and-index-order-in-an-address-u1)). `change -= 65536.0;` in place of
+`change = (f32)(change - 65536.0);` reversed the last x87 pair there.
+
+A header that loses an `extern` this way shifts the symbol numbers of every unit that includes it
+(`BoulderSpawn` flipped); declaring the accessor that had no prototype (`NuMouseButtonDown`) in the
+same place keeps the count.
+
+Scanner: `/tmp/claude-0/wt1-scripts/r81/zscan.py` lists functions where the two sides disagree on
+`mov/cmp [m], 0` (107 rows; most are other kinds of difference), `dd.py <name>` shows one.
+
+Open zero cases, with what the trace says:
+
+- `PodSprint_InitAISpline`: retail's zero is a coloured constant in `EBP` from the entry (`cmp ecx,
+  ebp` for the three parameters and the call result) that becomes the loop index. In ours the piece has
+  benefit -1: its one store, the start value of the strength-reduced offset, goes to a register
+  (`EDI`), where retail has it in memory (`mov [esp+0xc], ebp`) and uses `EDI` only as a scratch
+  register for an argument. Retail also tests `count & 1` before it builds the point address and
+  pushes the two `NULL` arguments before the line is chosen. Not found: ternary, `if`/`else`, either
+  statement order, `for (i = 0; ...)`.
+- `KillPartsByScene`: retail zeroes `ECX` inside the block of the four clears and tests the member with
+  an immediate; ours keeps the zero over the whole loop. `memset` of the three-pointer struct, indexed
+  forms and other statement orders do not give it.
+- `GizTurrets_Reset`: retail has `EAX` zero for the two pointer clears only, the byte clear between
+  them is an immediate; in ours the byte store is a use of the same constant (benefit 2, `EBX` only)
+  and nothing is coloured.
+- `Batarang_FindTarget`, `Action_SetOpponent`: both sides hold the zero, in different callee-saved
+  registers (priority order of two variables, not a constant question).
 
 Open, with what is known:
 

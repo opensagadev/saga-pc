@@ -2534,7 +2534,7 @@ extern "C" void ParaphernaliaCommunicate(GAMEOBJECT *object, i32 reflection) {
     }
 }
 
-static void ParaphernaliaPlace(GAMEOBJECT *object, i32 model, i32 reflection, i32 locator) {
+static void ParaphernaliaPlace(GAMEOBJECT *object, i32 model, i32 locator, i32 reflection) {
     NUVEC scaling;
     NUMTX matrix;
     NUMTX reflected;
@@ -2596,7 +2596,7 @@ static void ParaphernaliaPlace(GAMEOBJECT *object, i32 model, i32 reflection, i3
     }
 }
 
-static void ParaphernaliaRemove(GAMEOBJECT *object, i32 model, i32 reflection, i32 locator) {
+static void ParaphernaliaRemove(GAMEOBJECT *object, i32 model, i32 locator, i32 reflection) {
     NUVEC scaling;
     NUMTX matrix;
     NUMTX reflected;
@@ -4296,7 +4296,7 @@ extern "C" void DrawWeapons(GAMEOBJECT *object, i32 reflection, f32 weapon_scale
     }
 }
 
-static void DrawExtraCharacterLayerBits(GAMEOBJECT *object, i32 character_id, NUMTX *joint_matrices, ANIMPACKET *animation, i32 locator,
+static void DrawExtraCharacterLayerBits(GAMEOBJECT *object, i32 character_id, i32 locator, NUMTX *joint_matrices, ANIMPACKET *animation,
                                         NUMTX *override_matrix) {
     i16 model_index;
     CHARACTER_MODEL_LAYERS *model;
@@ -4374,8 +4374,8 @@ extern "C" void DrawCharacterAttachments(GAMEOBJECT *object, NUMTX *joint_matric
         (object->character_model->animations[current_animation]->misc_flags & 8) != 0) {
         return;
     }
-    DrawExtraCharacterLayerBits(object, character_id, joint_matrices, &animation.packet,
-                                object->character_data->game_character->extra_character_locator, override_matrix);
+    DrawExtraCharacterLayerBits(object, character_id, object->character_data->game_character->extra_character_locator, joint_matrices,
+                                &animation.packet, override_matrix);
 }
 
 i16 id_TWOFACE = -1;
@@ -4445,7 +4445,8 @@ static void DrawParaphernalia(GAMEOBJECT *object) {
         } else {
             carried_reflection = NULL;
         }
-        carried_layers = AdjustLayerBits(carried->character_data->game_character->layer_mask_medium, carried);
+        carried_layers = carried->character_data->game_character->layer_mask_medium;
+        carried_layers = AdjustLayerBits(carried_layers, carried);
         if (GameDrawCharacterModel(carried->character_model, &carried->anim_packet, &matrix, NULL, carried_reflection, attachments, NULL,
                                    carried_layers)) {
             if (carried->helmet != HELMET_NONE) {
@@ -4566,10 +4567,10 @@ static void DrawParaphernalia(GAMEOBJECT *object) {
     }
     if (object->player.character_context == CHARACTER_CONTEXT_PLACE_DETONATOR &&
         object->character_model->model_data_b[object->player.context_animation] != NULL && object->player.context_phase == 0) {
-        ParaphernaliaPlace(object, 0xec, object->reflection_active, object->character_data->game_character->place_locator);
+        ParaphernaliaPlace(object, 0xec, object->character_data->game_character->place_locator, object->reflection_active);
     } else if (object->player.character_context == CHARACTER_CONTEXT_PICK_UP_DETONATOR &&
                object->character_model->model_data_b[object->player.context_animation] != NULL && object->player.context_phase != 0) {
-        ParaphernaliaRemove(object, 0xec, object->reflection_active, object->character_data->game_character->place_locator);
+        ParaphernaliaRemove(object, 0xec, object->character_data->game_character->place_locator, object->reflection_active);
     }
     if ((object->player.flags_e20 & 0x400000) != 0) {
         dco_prerotatez = 0x4000;
@@ -4774,7 +4775,6 @@ SOCKPOSITION OldPlrSPos[8] = {0};
 i32 UsePlayerList = 0;
 
 void Players_Init(void) {
-    GAMEOBJECT **players = (GAMEOBJECT **)Player;
     PLAYERPROGRESS *progress = PlayerProgress;
     i16 *list;
     i32 index;
@@ -4784,10 +4784,19 @@ void Players_Init(void) {
     }
     PLAYERCOUNT = 0;
     if ((WORLD->current_level->flags & LEVEL_GAMEPLAY) != 0) {
-        if (FreePlay == 0 && (Hub_UsePlayerList == 0 || HUB_ADATA == NULL || WORLD->area != HUB_ADATA) &&
-            (UsePlayerList != 1 || (PlayerList[0] != -1 && (apicharsys->playermodelids[PlayerList[0]] == -1 ||
-                                                            (PlayerList[1] != -1 && apicharsys->playermodelids[PlayerList[1]] == -1))))) {
-            list = Area_PlayerIDList;
+        if (FreePlay == 0 && (Hub_UsePlayerList == 0 || HUB_ADATA == NULL || WORLD->area != HUB_ADATA)) {
+            if (UsePlayerList == 1) {
+                list = PlayerList;
+                if (PlayerList[0] != -1) {
+                    if (apicharsys->playermodelids[PlayerList[0]] == -1) {
+                        list = Area_PlayerIDList;
+                    } else if (PlayerList[1] != -1 && apicharsys->playermodelids[PlayerList[1]] == -1) {
+                        list = Area_PlayerIDList;
+                    }
+                }
+            } else {
+                list = Area_PlayerIDList;
+            }
         } else {
             list = PlayerList;
         }
@@ -4814,11 +4823,11 @@ void Players_Init(void) {
             PreResetCode(object);
             PostResetCode(object);
             api = (APIOBJECT *)object;
-            players[PLAYERCOUNT] = object;
+            Player[PLAYERCOUNT] = object;
             object->player.previous_sock_position = &OldPlrSPos[PLAYERCOUNT];
-            players[PLAYERCOUNT]->player_slot = (u8)PLAYERCOUNT;
-            players[PLAYERCOUNT]->player.batarang = &BatarangPackets[PLAYERCOUNT];
-            players[PLAYERCOUNT]->player.torpedo = GetTorpedoPacket();
+            Player[PLAYERCOUNT]->player_slot = (u8)PLAYERCOUNT;
+            Player[PLAYERCOUNT]->player.batarang = &BatarangPackets[PLAYERCOUNT];
+            Player[PLAYERCOUNT]->player.torpedo = GetTorpedoPacket();
             ++PLAYERCOUNT;
             object->flags_1044 |= 1;
             object->max_hitpoints = DEFAULT_PLAYERHITPOINTS;
@@ -4878,19 +4887,19 @@ void Players_Init(void) {
     }
     UsePlayerList = 0;
     for (index = 0; index < 2; ++index) {
-        if (players[index] != NULL) {
-            players[index]->player.coin_packet = &CoinPacket[index];
-            players[index]->player.coin_packet->last_coin = LEGOOBJ_DEFAULTLASTCOIN.low_word;
+        if (Player[index] != NULL) {
+            Player[index]->player.coin_packet = &CoinPacket[index];
+            Player[index]->player.coin_packet->last_coin = LEGOOBJ_DEFAULTLASTCOIN.low_word;
             if (Area == last_area) {
-                players[index]->player.coin_packet->coins = progress[index].coins;
+                Player[index]->player.coin_packet->coins = progress[index].coins;
             } else {
-                players[index]->player.coin_packet->coins = 0;
+                Player[index]->player.coin_packet->coins = 0;
             }
-            players[index]->player.gizforce_los_info = &GizForceLOSInfo[index];
-            memcpy(&BackUpPlayers[index], players[index], sizeof(BackUpPlayers[index]));
+            Player[index]->player.gizforce_los_info = &GizForceLOSInfo[index];
+            memcpy(&BackUpPlayers[index], Player[index], sizeof(BackUpPlayers[index]));
         }
     }
-    RememberPlayerIDs(0, players[0] != NULL ? (i16)players[0]->id : -1, players[1] != NULL ? (i16)players[1]->id : -1);
+    RememberPlayerIDs(0, Player[0] != NULL ? (i16)Player[0]->id : -1, Player[1] != NULL ? (i16)Player[1]->id : -1);
 }
 
 void InitAICreatures(AISYS *system) {

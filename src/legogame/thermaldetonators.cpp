@@ -376,77 +376,75 @@ extern "C" void ThermalDetonator_ThrowMom(GAMEOBJECT *object, NUVEC *velocity) {
 }
 
 i32 ThermalDetonator_MoveCode(GAMEOBJECT *object) {
-    f32 *frame = NULL;
+    i32 result = 0;
+    f32 *frame;
     PART *part;
     f32 release_frame;
     if (object->player.character_context == CHARACTER_CONTEXT_THROW_DETONATOR) {
-        if (object->character_model->action_animations[object->player.context_animation] != NULL) {
-            frame = AnimPlaying(&object->anim_packet, object->player.context_animation, 1, 0);
-            if (frame == NULL) {
-                return 0;
-            }
-        }
-        object->player.context_timer -= FRAMETIME;
-        if (object->player.context_timer <= 0.0f) {
-            object->player.character_context = CHARACTER_CONTEXT_NONE;
-            if ((object->player.context_variant_flags & APIOBJECT_CONTEXT_EVENT_DONE) == 0) {
-                object->player.flags_e24 |= APIOBJECT_DETONATOR_THROW;
-            }
-        } else if ((object->player.context_variant_flags & APIOBJECT_CONTEXT_EVENT_DONE) == 0) {
-            if (object->character_model->action_animations[object->player.context_animation] != NULL) {
-                release_frame = AnimListFrame(object->character_model, object->player.context_animation, 2);
-                if (frame != NULL && *frame > 0.0f && *frame >= release_frame) {
+        frame = NULL;
+        if (object->character_model->action_animations[object->player.context_animation] == NULL ||
+            (frame = AnimPlaying(&object->anim_packet, object->player.context_animation, 1, 0)) != NULL) {
+            object->player.context_timer -= FRAMETIME;
+            if (object->player.context_timer <= 0.0f) {
+                object->player.character_context = CHARACTER_CONTEXT_NONE;
+                if ((object->player.context_variant_flags & APIOBJECT_CONTEXT_EVENT_DONE) == 0) {
                     object->player.flags_e24 |= APIOBJECT_DETONATOR_THROW;
                 }
-            } else if (object->player.context_timer < 0.5f) {
-                object->player.flags_e24 |= APIOBJECT_DETONATOR_THROW;
+            } else if ((object->player.context_variant_flags & APIOBJECT_CONTEXT_EVENT_DONE) == 0) {
+                if (object->character_model->action_animations[object->player.context_animation] != NULL) {
+                    release_frame = AnimListFrame(object->character_model, object->player.context_animation, 2);
+                    if (frame != NULL && *frame > 0.0f && *frame >= release_frame) {
+                        object->player.flags_e24 |= APIOBJECT_DETONATOR_THROW;
+                    }
+                } else if (object->player.context_timer < 0.5f) {
+                    object->player.flags_e24 |= APIOBJECT_DETONATOR_THROW;
+                }
+            }
+            if ((object->player.flags_e24 & APIOBJECT_DETONATOR_THROW) != 0) {
+                object->player.context_variant_flags |= APIOBJECT_CONTEXT_EVENT_DONE;
             }
         }
-        if ((object->player.flags_e24 & APIOBJECT_DETONATOR_THROW) != 0) {
-            object->player.context_variant_flags |= APIOBJECT_CONTEXT_EVENT_DONE;
+    } else if (WORLD->level_objects[0xe9].active != 0 && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
+               (object->player.pad->buttons_pressed & GAMEPAD_SPECIAL) != 0) {
+        if (((object->character_data->model_flags & CHARACTER_MODEL_BOUNTY_HUNTER) != 0 || object->helmet == HELMET_BOUNTY_HUNTER ||
+             SuperWeirdo(object)) &&
+            (object->ground_flags != 0 || object->player.jump_variant_state == 1)) {
+            if (object->player.character_context == CHARACTER_CONTEXT_NONE ||
+                object->player.character_context == CHARACTER_CONTEXT_WEAPON_IN ||
+                object->player.character_context == CHARACTER_CONTEXT_WEAPON_OUT ||
+                (CInfo[object->player.character_context].flags & 4) != 0) {
+                part = FindPart(NULL, 0, object);
+                if (part != NULL) {
+                    if ((part->active & PART_STATE_STOPPED) == 0 || part->time_remaining > 1.0f) {
+                        KillPart(part, 0);
+                        result = 1;
+                    }
+                } else {
+                    object->player.character_context = CHARACTER_CONTEXT_THROW_DETONATOR;
+                    if (object->player.jump_variant_state == 1) {
+                        object->player.context_animation = ACTION_THROW3;
+                    } else if (object->player.weapon_animation) {
+                        object->player.context_animation = ACTION_THROW2;
+                    } else {
+                        object->player.context_animation = ACTION_THROW;
+                    }
+                    if (object->character_model->action_animations[object->player.context_animation] == NULL) {
+                        object->player.context_animation = ACTION_THROW;
+                    }
+                    if (AnimPlaying(&object->anim_packet, object->player.context_animation, 1, 1) != NULL) {
+                        ResetAnimPacket(&object->anim_packet, -1);
+                    }
+                    object->player.context_variant_flags &= ~APIOBJECT_CONTEXT_EVENT_DONE;
+                    if (object->character_model->action_animations[object->player.context_animation] != NULL) {
+                        object->player.context_timer = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+                    } else {
+                        object->player.context_timer = 1.0f;
+                    }
+                }
+            }
         }
-        return 0;
     }
-    if (WORLD->level_objects[0xe9].active == 0 || (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 ||
-        (object->player.pad->buttons_pressed & GAMEPAD_SPECIAL) == 0) {
-        return 0;
-    }
-    if (((object->character_data->model_flags & CHARACTER_MODEL_BOUNTY_HUNTER) == 0 && object->helmet != HELMET_BOUNTY_HUNTER &&
-         !SuperWeirdo(object)) ||
-        (object->ground_flags == 0 && object->player.jump_variant_state != 1)) {
-        return 0;
-    }
-    if (object->player.character_context != CHARACTER_CONTEXT_NONE && object->player.character_context != CHARACTER_CONTEXT_WEAPON_IN &&
-        object->player.character_context != CHARACTER_CONTEXT_WEAPON_OUT && (CInfo[object->player.character_context].flags & 4) == 0) {
-        return 0;
-    }
-    part = FindPart(NULL, 0, object);
-    if (part != NULL) {
-        if ((part->active & PART_STATE_STOPPED) != 0 && !(part->time_remaining > 1.0f)) {
-            return 0;
-        }
-        KillPart(part, 0);
-        return 1;
-    }
-    object->player.character_context = CHARACTER_CONTEXT_THROW_DETONATOR;
-    if (object->player.jump_variant_state == 1) {
-        object->player.context_animation = ACTION_THROW3;
-    } else if ((object->player.flags_e20 & APIOBJECT_WEAPON_OUT) != 0) {
-        object->player.context_animation = ACTION_THROW2;
-    } else {
-        object->player.context_animation = ACTION_THROW;
-    }
-    if (object->character_model->action_animations[object->player.context_animation] == NULL) {
-        object->player.context_animation = ACTION_THROW;
-    }
-    if (AnimPlaying(&object->anim_packet, object->player.context_animation, 1, 1) != NULL) {
-        ResetAnimPacket(&object->anim_packet, -1);
-    }
-    object->player.context_variant_flags &= ~APIOBJECT_CONTEXT_EVENT_DONE;
-    object->player.context_timer = object->character_model->action_animations[object->player.context_animation] != NULL
-                                       ? AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1)
-                                       : 1.0f;
-    return 0;
+    return result;
 }
 
 i32 ShinyMetal_UpdateHint(HINT *hint) {

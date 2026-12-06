@@ -996,16 +996,8 @@ class V2SessionManager { // size 0x2c0
 
     static void Log(const char *format, ...);
 
-    V2Peer *fun_00611a50() {
-        return local_peer;
-    }
-
-    i32 fun_00611a30() {
-        if (state == 4 || state == 3) {
-            return 1;
-        }
-        return 0;
-    }
+    i32 fun_00611a30();
+    V2Peer *fun_00611a50();
 
     void SetHostGameData(const i32 *data, i32 count);
     void Reset();

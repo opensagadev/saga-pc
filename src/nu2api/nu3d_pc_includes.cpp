@@ -2985,197 +2985,197 @@ extern "C" {
         u16 glyph;
         i32 texture_id;
 
+        font = NULL;
         NuStrLenW(text);
         memset(glyphs, 0, sizeof(glyphs));
         memset(map, 0xff, sizeof(map));
         bitmap = NuTexCreateBmp(path);
-        if (bitmap == NULL) {
-            return NULL;
-        }
-        if (bitmap->type != 5) {
-            if (bitmap->type != 3) {
-                PCGraphicsError();
-            }
-        } else {
-            for (c = 0; c < 256; c++) {
-                if (c == key_colour) {
-                    bitmap->palette[c * 4 + 3] = 0;
-                } else {
-                    ((u32 *)bitmap->palette)[c] |= 0x7f000000;
+        if (bitmap != NULL) {
+            if (bitmap->type != 5) {
+                if (bitmap->type != 3) {
+                    PCGraphicsError();
                 }
-            }
-        }
-
-        NuQFntScanReset();
-        index = 1;
-        max_count = 0;
-        for (; *text != 0; text++) {
-            /* Skip the slots that characters with their own fixed slot occupy. */
-            if (index == ' ') {
-                index = '!';
-            }
-            if (index == '!') {
-                index = '"';
-            }
-            if (index == '%') {
-                index = '&';
-            }
-            if (index == '?') {
-                index = '@';
-            }
-            if (index == '.') {
-                index = '/';
-            }
-            if (index == ',') {
-                index = '-';
-            }
-            if (index == '0') {
-                index = ':';
-            }
-            if (index == 'A') {
-                index = '[';
-            }
-            if (index == 'a') {
-                index = '{';
-            }
-            if (index == '[') {
-                index = '\\';
-            }
-            if (index == ']') {
-                index = '^';
-            }
-            if (*text == ' ') {
-                continue;
-            }
-            if ((*text >= 'a' && *text <= 'z') || (*text >= 'A' && *text <= 'Z') || (*text >= '0' && *text <= '9') || *text == '!' ||
-                *text == '?' || *text == '.' || *text == ',' || *text == '%' || *text == '[' || *text == ']') {
-                if (bitmap->type == 5) {
-                    NuQFntNextGlyph8(bitmap, cell_height, key_colour, &x, &y, &width);
-                } else {
-                    NuQFntNextGlyph32(bitmap, cell_height, &x, &y, &width);
-                }
-                glyphs[*text].x = x;
-                glyphs[*text].y = y;
-                glyphs[*text].width = width;
-                next = NuQFntMapAdd(map, *text, *text, *text);
             } else {
-                if (bitmap->type == 5) {
-                    NuQFntNextGlyph8(bitmap, cell_height, key_colour, &x, &y, &width);
-                } else {
-                    NuQFntNextGlyph32(bitmap, cell_height, &x, &y, &width);
-                }
-                glyphs[index].x = x;
-                glyphs[index].y = y;
-                glyphs[index].width = width;
-                index = NuQFntMapAdd(map, index, *text, (u16)index);
-                next = index + 1;
-            }
-            if (max_count <= next) {
-                max_count = next;
-            }
-        }
-
-        glyphs[' '].x = 0.0f;
-        glyphs[' '].y = 0.0f;
-        glyphs[' '].width = (f32)(cell_height >> 2);
-        count = max_count;
-        map[' '].unicode = ' ';
-        map[' '].index = ' ';
-
-        /* Lower case letters without a cell borrow the upper case glyph. */
-        for (c = 'a'; c <= 'z'; c++) {
-            if (map[c].unicode == 0xffff) {
-                glyph = NuQFntMapLookup(map, count, NuToUpper((u8)c));
-                if (glyph != 0xffff) {
-                    NuQFntMapAdd(map, c, (u16)c, glyph);
-                    if (max_count <= c) {
-                        max_count = c;
+                for (c = 0; c < 256; c++) {
+                    if (c == key_colour) {
+                        bitmap->palette[c * 4 + 3] = 0;
+                    } else {
+                        ((u32 *)bitmap->palette)[c] |= 0x7f000000;
                     }
                 }
             }
-        }
-        /* Accented lower case letters fall back to their upper case forms. */
-        for (c = 0xe0; c <= 0xff; c++) {
-            if (NuQFntMapLookup(map, index, (u16)c) == 0xffff) {
-                glyph = NuQFntMapLookup(map, count, NuToUpper((u8)c));
-                if (glyph != 0xffff) {
-                    index = NuQFntMapAdd(map, index, (u16)c, glyph);
+
+            NuQFntScanReset();
+            index = 1;
+            max_count = 0;
+            for (; *text != 0; text++) {
+                /* Skip the slots that characters with their own fixed slot occupy. */
+                if (index == ' ') {
+                    index = '!';
+                }
+                if (index == '!') {
+                    index = '"';
+                }
+                if (index == '%') {
+                    index = '&';
+                }
+                if (index == '?') {
+                    index = '@';
+                }
+                if (index == '.') {
+                    index = '/';
+                }
+                if (index == ',') {
+                    index = '-';
+                }
+                if (index == '0') {
+                    index = ':';
+                }
+                if (index == 'A') {
+                    index = '[';
+                }
+                if (index == 'a') {
+                    index = '{';
+                }
+                if (index == '[') {
+                    index = '\\';
+                }
+                if (index == ']') {
+                    index = '^';
+                }
+                if (*text == ' ') {
+                    continue;
+                }
+                if ((*text >= 'a' && *text <= 'z') || (*text >= 'A' && *text <= 'Z') || (*text >= '0' && *text <= '9') || *text == '!' ||
+                    *text == '?' || *text == '.' || *text == ',' || *text == '%' || *text == '[' || *text == ']') {
+                    if (bitmap->type == 5) {
+                        NuQFntNextGlyph8(bitmap, cell_height, key_colour, &x, &y, &width);
+                    } else {
+                        NuQFntNextGlyph32(bitmap, cell_height, &x, &y, &width);
+                    }
+                    glyphs[*text].x = x;
+                    glyphs[*text].y = y;
+                    glyphs[*text].width = width;
+                    next = NuQFntMapAdd(map, *text, *text, *text);
+                } else {
+                    if (bitmap->type == 5) {
+                        NuQFntNextGlyph8(bitmap, cell_height, key_colour, &x, &y, &width);
+                    } else {
+                        NuQFntNextGlyph32(bitmap, cell_height, &x, &y, &width);
+                    }
+                    glyphs[index].x = x;
+                    glyphs[index].y = y;
+                    glyphs[index].width = width;
+                    index = NuQFntMapAdd(map, index, *text, (u16)index);
+                    next = index + 1;
+                }
+                if (max_count <= next) {
+                    max_count = next;
                 }
             }
-        }
-        /* Curly quotes reuse the apostrophe. */
-        if (NuQFntMapLookup(map, index, 0x91) == 0xffff) {
-            glyph = NuQFntMapLookup(map, count, '\'');
-            if (glyph != 0xffff) {
-                index = NuQFntMapAdd(map, index, 0x91, glyph);
-            }
-        }
-        if (NuQFntMapLookup(map, index, 0x92) == 0xffff) {
-            glyph = NuQFntMapLookup(map, count, '\'');
-            if (glyph != 0xffff) {
-                index = NuQFntMapAdd(map, index, 0x92, glyph);
-            }
-        }
-        if (index <= 'z') {
-            index = '{';
-        }
-        qsort(map, index, sizeof(VUCHARIDX), NuQFntMapCompare);
 
-        texture = (NUTEXDIM *)buffer->void_ptr;
-        buffer->addr += sizeof(NUTEXDIM);
-        memset(texture, 0, sizeof(*texture));
-        texture->width = bitmap->width;
-        texture->height = bitmap->height;
-        PCDeviceCreateTexture(bitmap->width, bitmap->height, bitmap->mips, 0, 0x15, 1, &texture->resource);
-        texture_id = NuTexCreateNative(texture);
-        if (texture_id == 0) {
-            PCGraphicsError();
-        }
-        resource = NuTextureGetDimensions(texture_id)->resource;
-        if (resource->methods->lock_rect(resource, 0, &locked, NULL, 0) >= 0) {
-            source = bitmap->data;
-            row_size = bitmap->width * 4;
-            destination = (u8 *)locked.bits;
-            for (row = 0; row < bitmap->height; row++) {
-                memcpy(destination, source, row_size);
-                destination += locked.pitch;
-                source += row_size;
+            glyphs[' '].x = 0.0f;
+            glyphs[' '].y = 0.0f;
+            glyphs[' '].width = (f32)(cell_height >> 2);
+            count = max_count;
+            map[' '].unicode = ' ';
+            map[' '].index = ' ';
+
+            /* Lower case letters without a cell borrow the upper case glyph. */
+            for (c = 'a'; c <= 'z'; c++) {
+                if (map[c].unicode == 0xffff) {
+                    glyph = NuQFntMapLookup(map, count, NuToUpper((u8)c));
+                    if (glyph != 0xffff) {
+                        NuQFntMapAdd(map, c, (u16)c, glyph);
+                        if (max_count <= c) {
+                            max_count = c;
+                        }
+                    }
+                }
+            }
+            /* Accented lower case letters fall back to their upper case forms. */
+            for (c = 0xe0; c <= 0xff; c++) {
+                if (NuQFntMapLookup(map, index, (u16)c) == 0xffff) {
+                    glyph = NuQFntMapLookup(map, count, NuToUpper((u8)c));
+                    if (glyph != 0xffff) {
+                        index = NuQFntMapAdd(map, index, (u16)c, glyph);
+                    }
+                }
+            }
+            /* Curly quotes reuse the apostrophe. */
+            if (NuQFntMapLookup(map, index, 0x91) == 0xffff) {
+                glyph = NuQFntMapLookup(map, count, '\'');
+                if (glyph != 0xffff) {
+                    index = NuQFntMapAdd(map, index, 0x91, glyph);
+                }
+            }
+            if (NuQFntMapLookup(map, index, 0x92) == 0xffff) {
+                glyph = NuQFntMapLookup(map, count, '\'');
+                if (glyph != 0xffff) {
+                    index = NuQFntMapAdd(map, index, 0x92, glyph);
+                }
+            }
+            if (index <= 'z') {
+                index = '{';
+            }
+            qsort(map, index, sizeof(VUCHARIDX), NuQFntMapCompare);
+
+            texture = (NUTEXDIM *)buffer->void_ptr;
+            buffer->addr += sizeof(NUTEXDIM);
+            memset(texture, 0, sizeof(*texture));
+            texture->width = bitmap->width;
+            texture->height = bitmap->height;
+            PCDeviceCreateTexture(bitmap->width, bitmap->height, bitmap->mips, 0, 0x15, 1, &texture->resource);
+            texture_id = NuTexCreateNative(texture);
+            if (texture_id == 0) {
+                PCGraphicsError();
             }
             resource = NuTextureGetDimensions(texture_id)->resource;
-            resource->methods->unlock_rect(resource, 0);
+            if (resource->methods->lock_rect(resource, 0, &locked, NULL, 0) >= 0) {
+                source = bitmap->data;
+                row_size = bitmap->width * 4;
+                destination = (u8 *)locked.bits;
+                for (row = 0; row < bitmap->height; row++) {
+                    memcpy(destination, source, row_size);
+                    destination += locked.pitch;
+                    source += row_size;
+                }
+                resource = NuTextureGetDimensions(texture_id)->resource;
+                resource->methods->unlock_rect(resource, 0);
+            }
+            NuFree(bitmap->data, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nuqfnt_PC.cpp", 0x264);
+            NuFree(bitmap, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nuqfnt_PC.cpp", 0x265);
+            NuTexGetWidth(texture_id);
+            NuTexGetHeight(texture_id);
+
+            font = (VUFNT *)((buffer->addr + 15) & ~15U);
+            buffer->addr = ((buffer->addr + 15) & ~15U) + sizeof(VUFNT);
+            memset(font, 0, sizeof(VUFNT));
+            font->glyph_count = count;
+            font->height = (f32)cell_height;
+            font->unicode_count = index;
+            font->legacy_font = NULL;
+            font->baseline = (f32)baseline;
+            font->ic_gap = 0.0f;
+            font->space_width = glyphs[' '].width;
+
+            buffer->addr = (buffer->addr + 15) & ~15U;
+            font->glyphs = (VUFNTCHAR *)buffer->void_ptr;
+            buffer->addr += font->glyph_count * sizeof(VUFNTCHAR);
+            memcpy(font->glyphs, glyphs, font->glyph_count * sizeof(VUFNTCHAR));
+            for (size = font->glyph_count * sizeof(VUFNTCHAR); size & 15; size += 4) {
+                *buffer->u32_ptr = 0;
+                buffer->addr += 4;
+            }
+
+            buffer->addr = (buffer->addr + 15) & ~15U;
+            font->unicode_map = (VUCHARIDX *)buffer->void_ptr;
+            buffer->addr += font->unicode_count * sizeof(VUCHARIDX);
+            memcpy(font->unicode_map, map, font->unicode_count * sizeof(VUCHARIDX));
+            buffer->addr = (buffer->addr + 15) & ~15U;
+            font->size = buffer->addr - (u32)font;
+            NuQFntAtlasReadPS(font, texture_id, flags, plane, buffer, end);
         }
-        NuFree(bitmap->data, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nuqfnt_PC.cpp", 0x264);
-        NuFree(bitmap, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nuqfnt_PC.cpp", 0x265);
-        NuTexGetWidth(texture_id);
-        NuTexGetHeight(texture_id);
-
-        font = (VUFNT *)((buffer->addr + 15) & ~15U);
-        buffer->addr = ((buffer->addr + 15) & ~15U) + sizeof(VUFNT);
-        memset(font, 0, sizeof(VUFNT));
-        font->glyph_count = count;
-        font->height = (f32)cell_height;
-        font->unicode_count = index;
-        font->legacy_font = NULL;
-        font->baseline = (f32)baseline;
-        font->ic_gap = 0.0f;
-        font->space_width = glyphs[' '].width;
-
-        buffer->addr = (buffer->addr + 15) & ~15U;
-        font->glyphs = (VUFNTCHAR *)buffer->void_ptr;
-        buffer->addr += font->glyph_count * sizeof(VUFNTCHAR);
-        memcpy(font->glyphs, glyphs, font->glyph_count * sizeof(VUFNTCHAR));
-        for (size = font->glyph_count * sizeof(VUFNTCHAR); size & 15; size += 4) {
-            *buffer->u32_ptr = 0;
-            buffer->addr += 4;
-        }
-
-        buffer->addr = (buffer->addr + 15) & ~15U;
-        font->unicode_map = (VUCHARIDX *)buffer->void_ptr;
-        buffer->addr += font->unicode_count * sizeof(VUCHARIDX);
-        memcpy(font->unicode_map, map, font->unicode_count * sizeof(VUCHARIDX));
-        buffer->addr = (buffer->addr + 15) & ~15U;
-        font->size = buffer->addr - (u32)font;
-        NuQFntAtlasReadPS(font, texture_id, flags, plane, buffer, end);
         return font;
     }
 

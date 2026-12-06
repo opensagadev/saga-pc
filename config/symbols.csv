@@ -318,7 +318,7 @@ address,symbol,size,ctype
 0x41cb50,_GameDrawCharacterModel,2038,i32 __cdecl(CHARACTER_MODEL_LAYERS*;ANIMPACKET*;NUMTX*;NUMTX*;NUMTX*;NUMTX*;GAMEOBJECT*;u32)
 0x41d350,_DrawGameObjectsProcess,1916,i32 __cdecl(void)
 0x41dad0,_DrawWeapons,1768,
-0x41e1c0,?DrawExtraCharacterLayerBits@@YAXPAUgameobject_s@@HPAUnumtx_s@@PAUanimpacket_s@@H1@Z,255,"void __cdecl(GAMEOBJECT*,i32,NUMTX*,ANIMPACKET*,i32,NUMTX*) private optimizer ABI"
+0x41e1c0,?DrawExtraCharacterLayerBits@@YAXPAUgameobject_s@@HHPAUnumtx_s@@PAUanimpacket_s@@1@Z,255,"void __cdecl(GAMEOBJECT*,i32,i32,NUMTX*,ANIMPACKET*,NUMTX*) private optimizer ABI"
 0x41e2c0,_DrawCharacterAttachments,497,
 0x41e4c0,?DrawParaphernalia@@YAXPAUgameobject_s@@@Z,4024,void __cdecl(GAMEOBJECT*)
 0x41f480,_DrawGameObjectsDraw,478,void __cdecl(i32)
@@ -4911,7 +4911,7 @@ address,symbol,size,ctype
 0x553700,_fun_00553700,1,
 0x553710,_SpinnerMissingSpecial,1,"void __cdecl(char *,char *)"
 0x00553720,?SpinnerFabs@@YAMM@Z,18,static f32 __cdecl(f32)
-0x553740,_GizspinnerVuVecCopy,23,
+0x553740,?GizspinnerVuVecCopy@@YAXPAUNUVEC4@@PBU1@@Z,23,
 0x553760,_GizspinnerVuVecMake,28,
 0x00553780,?SpinnerMatrixSetRotationY@@YAXPAUnumtx_s@@H@Z,162,
 0x00553830,?SpinnerMatrixRotateY@@YAXPAUnumtx_s@@H@Z,219,
@@ -5423,7 +5423,7 @@ address,symbol,size,ctype
 0x56e710,_UpdateExplosion_Generic,1904,void __cdecl (EXPLOSION *)
 0x56ee80,_UpdateExplosions,114,void __cdecl (void)
 0x56ef00,_GizmopickupsNuError,1,
-0x56ef10,_GizmopickupsVuVecCopy,23,
+0x56ef10,?GizmopickupsVuVecCopy@@YAXPAUNUVEC4@@PBU1@@Z,23,
 0x56ef30,_GizmopickupsVuVecMake,28,
 0x0056ef50,?PickupSetRotationX@@YAPAUnumtx_s@@PAU1@H@Z,160,
 0x0056eff0,?PickupSetRotationY@@YAPAUnumtx_s@@PAU1@H@Z,162,
@@ -5784,7 +5784,7 @@ address,symbol,size,ctype
 0x57f650,_BoltsNuError,1,
 0x57f660,?BoltsFdiv@@YAMMM@Z,54,
 0x57f6a0,?BoltsMtxSetRotationXY@@YAXPAUnumtx_s@@HH@Z,28,
-0x57f6c0,?BoltsVuVecCopy@@YAXAAUVuVec@@ABU1@@Z,23,
+0x57f6c0,?BoltsVuVecCopy@@YAXPAUNUVEC4@@PBU1@@Z,23,
 0x57f6e0,?BoltsVuVecMake@@YA?AUVuVec@@MMMM@Z,28,
 0x57f700,_NuMtxSetRotationYInline,162,"static void(NUMTX *, NUANG)"
 0x57f7b0,_BoltDrawRotateXPrivate,217,"NUMTX *(NUMTX *, i32) [private native EAX matrix; ECX angle; returns EAX]"
