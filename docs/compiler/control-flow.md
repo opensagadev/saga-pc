@@ -291,6 +291,14 @@ and the `mov eax, K` stays between the pops. `Action_SetInvulnerable`:
 `if (enabled) { ...; return 1; } object->invulnerable = 0; return 1;` inside the `else if`, in front of
 the function's last `return 1;`.
 
+Since the copies are register-allocated apart, a scratch register alone can show them. One call behind
+an `else if` chain (`... } else { return; } Spawn(...);`) where only the register of a loaded argument
+differs (`movsx eax` against ours `movsx edx`) was written in each arm that reaches it
+(`GameBlowUpBlownUpFn_LSW`). Two calls in an `if`/`else` storing into a result local that is tested
+once behind them, where retail loads the pointer argument into the register of a dead variable
+(`mov edi, [edi + 0x20]`) and ours takes a fresh one, were `if (Call(...) == 0) { clear; }` in each arm
+with the member read directly (`instNuGCutSceneClipTest`).
+
 `UpdateGameMenu` (not exact yet, 84.7% to 93.1%) gave two more readings of the layout table. Retail
 with the `then` block right behind the tests of an `||` and the `else if` block behind it (ours: `else`
 block first) was not one condition: the first tests set the flag the last one reads,

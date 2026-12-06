@@ -26,8 +26,8 @@
   "float-int": 3015,
   "float-width": 3175,
   "truncation": 2150,
-  "signedness": 1796,
-  "widening": 166,
+  "signedness": 1777,
+  "widening": 158,
   "class-hierarchy": 42,
   "other": 7,
   "size-literal": 4

@@ -2902,11 +2902,13 @@ extern "C" {
             if (name == NULL || NuStrIStr(name, "bin_lid") != NULL || NuStrIStr(name, "bin") == NULL || qrand() / 656 >= 75) {
                 return;
             }
+            AddDynamicCreature(id_WOMPRAT, &blowup->position, 0, "spawned_womprat", NULL, NULL, 1, NULL, NULL, 0, 16);
         } else if (WORLD->area == TATOOINE_ADATA) {
             name = NuSpecialGetName(&blowup->type->animated_special);
             if (name == NULL || NuStrIStr(name, "womp_gen") == NULL) {
                 return;
             }
+            AddDynamicCreature(id_WOMPRAT, &blowup->position, 0, "spawned_womprat", NULL, NULL, 1, NULL, NULL, 0, 16);
         } else if (WORLD->area == LOSTTEMPLE_ADATA) {
             if (aicreature_sets_alive[15] >= 5) {
                 return;
@@ -2916,11 +2918,7 @@ extern "C" {
                 return;
             }
             AddDynamicCreature(ZipUpLineCharacterId, &blowup->position, 0, "blowup_spider", NULL, NULL, 1, NULL, NULL, 0, 16);
-            return;
-        } else {
-            return;
         }
-        AddDynamicCreature(id_WOMPRAT, &blowup->position, 0, "spawned_womprat", NULL, NULL, 1, NULL, NULL, 0, 16);
     }
 
     void GizObstacle_SetDefaultSFXFn_LSW(void *world, GIZOBSTACLE *obstacle) {

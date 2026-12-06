@@ -54,7 +54,7 @@ void GetSurfaceInfo(GAMEOBJECT *object, i32 update_fields, f32 floor_height) {
     i32 surface_index;
     i8 material;
     i8 roof_surface;
-    u8 material_mask;
+    u32 material_mask;
     void (*extra_reflect)(GAMEOBJECT *);
 
     if (floor_height != GameObjectNearFloorNoFloorHeight) {
@@ -81,10 +81,11 @@ void GetSurfaceInfo(GAMEOBJECT *object, i32 update_fields, f32 floor_height) {
 
     if (update_fields != 0) {
         object->player.raw_surface_id = (u8)raw_surface;
-        object->jump_animation_state = (u8)surface_index;
         if (object->floor_height == GameObjectNearFloorNoFloorHeight) {
+            object->jump_animation_state = (u8)surface_index;
             object->surface_normal = v010;
         } else {
+            object->jump_animation_state = (u8)surface_index;
             object->surface_normal = ShadNorm;
         }
     }
@@ -102,16 +103,16 @@ void GetSurfaceInfo(GAMEOBJECT *object, i32 update_fields, f32 floor_height) {
             if (material < 0 || material >= 17) {
                 object->ground_layer = 0;
             }
-            material_mask = GetSurfaceInfoDefaultMask.low | GetSurfaceInfoRuntimeMask.low | 0x40u;
-            object->ground_layer = (i8)((u8)object->ground_layer & (u8)~material_mask);
+            material_mask = GetSurfaceInfoDefaultMask.word | GetSurfaceInfoRuntimeMask.word | 0x40;
+            object->ground_layer = (i8)((u8)object->ground_layer & ~material_mask);
             FindAnglesZX(&GetSurfaceInfoWaterNormal, NULL, NULL);
             object->tilt_target_pitch = temp_zrot;
             object->tilt_target_roll = temp_xrot;
         }
     } else {
-        object->tilt_target_roll = 0;
-        object->tilt_target_pitch = 0;
         object->ground_layer = -1;
+        object->tilt_target_pitch = 0;
+        object->tilt_target_roll = 0;
     }
 
     object->roof_height = GetSurfaceInfoRoofHeight;

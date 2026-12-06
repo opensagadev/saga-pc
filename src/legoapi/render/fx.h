@@ -40,7 +40,7 @@ extern "C" {
     i32 PARTLookupTypePageOnly(char *, i32);
     i32 LookupDebrisEffect(char *);
 
-    APIDEBRISSYS *InitGameDebris(VARIPTR *, VARIPTR, i32, i32, char **, i32);
+    APIDEBRISSYS *InitGameDebris(VARIPTR *, VARIPTR *, i32, i32, char **, i32);
     void NuRainDraw(i32 reserved);
 #ifdef __cplusplus
 }
