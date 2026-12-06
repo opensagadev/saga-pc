@@ -281,6 +281,28 @@ So before comparing priorities of two swapped variables, check these three signs
 `EAX` at each `ret`, where a loop's base pointer is loaded, and whether a constant-count loop ends in
 `sub / jne` or `sub / test / jne`.
 
+**A pointer parameter whose register becomes the loop cursor (round 85).** Retail loads a pointer
+parameter into a callee-saved register at the entry, uses it for the code in front of a loop, keeps
+stepping that same register as the loop's cursor (`mov ebx, ebp / add ebp, 0xc` at the bottom), and
+reloads the parameter from the stack behind the loop (`mov ebx, [esp+N]` for `points[index]`), where
+ours keeps the parameter in one register and copies it (`mov ebx, esi`). That is a cursor local
+assigned right after the guard (`current = points;`) and used instead of the parameter in the code
+before the loop; the parameter is then referenced only behind the loop and gets a lifetime of its own.
+Values that retail computes behind the loop's zero-trip test (`lea ebp, [ebx+0xc]`, `1.0f - step`)
+were written inside the body and hoisted to the preheader: `next = &points[index + 1];` at the top of
+the body with `current = next;` at its end, `f32 phase = 1.0f - step;` in the body
+(`DrawRopeCurved`, exact; also `++sample, phase -= step` in the inner `for` header for the slot order,
+and `2.0f * phase * complement` for retail's `fadd st(0), st(0)`).
+
+The same shape without a cursor local (round 86): retail computes an element pointer (`lea ebx,
+[esi + 0xb4]`) behind an inner loop's zero-trip test, in the register that held a parameter before
+the loop, and reloads the parameter from the stack behind the loop, where ours computes the pointer in
+front of the test and keeps the parameter in another register. The original indexed the element in
+the body (`&spinner->arms[arm_index].matrix`); VC8's strength reduction then puts the pointer in the
+preheader behind the test. A cursor assigned before the `for` and stepped in its header is computed
+in front of the test and changes which register the parameter gets (`GizSpinner_Draw`, exact). Scan:
+`/tmp/claude-0/wt1-scripts/r86/cscan.py` (preheader instructions ours has in front of the guard).
+
 ### Where a parameter is loaded (round 75)
 
 Read from c2.dll (`Globregs`: `ReachingOccurGenKill`, `GrgPropagateSetsForwards`,

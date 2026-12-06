@@ -423,7 +423,6 @@ extern "C" GIZSPINNER_s *GizSpinner_FindBySpecialName(WORLDINFO *world_ptr, char
 extern "C" void GizSpinner_Draw(WORLDINFO *world_pointer, void *data, f32 frame_time) {
     WORLDINFO *world = world_pointer;
     GIZSPINNER_s *spinner;
-    GIZSPINNERARM_s *arm;
     NUMTX reflection;
     f32 ground_height;
     i32 index;
@@ -441,9 +440,8 @@ extern "C" void GizSpinner_Draw(WORLDINFO *world_pointer, void *data, f32 frame_
             NuSpecialDrawAt(&spinner->special, &spinner->matrix);
             if (spinner->type > 0 && NuSpecialCompare(&spinner->special, &thingsSceneBase) != 0 &&
                 NuSpecialExistsFn(&thingsSceneArm) != 0) {
-                arm = spinner->arms;
-                for (arm_index = 0; arm_index < spinner->type; ++arm_index, ++arm) {
-                    NuSpecialDrawAt(&thingsSceneArm, &arm->matrix);
+                for (arm_index = 0; arm_index < spinner->type; ++arm_index) {
+                    NuSpecialDrawAt(&thingsSceneArm, &spinner->arms[arm_index].matrix);
                 }
             }
         }
@@ -459,9 +457,8 @@ extern "C" void GizSpinner_Draw(WORLDINFO *world_pointer, void *data, f32 frame_
         NuRndrStartReflectionRender(0);
         NuSpecialDrawAt(&spinner->special, &reflection);
         if (spinner->type > 0 && NuSpecialCompare(&spinner->special, &thingsSceneBase) != 0 && NuSpecialExistsFn(&thingsSceneArm) != 0) {
-            arm = spinner->arms;
-            for (arm_index = 0; arm_index < spinner->type; ++arm_index, ++arm) {
-                NuSpecialDrawAt(&thingsSceneArm, &arm->matrix);
+            for (arm_index = 0; arm_index < spinner->type; ++arm_index) {
+                NuSpecialDrawAt(&thingsSceneArm, &spinner->arms[arm_index].matrix);
             }
         }
         NuRndrEndReflectionRender();
