@@ -229,6 +229,20 @@ likewise). And a small helper that calls the hook is no longer inlined into its 
 ConditionsParseFinalise). So for a hook that retail tail-calls or that sits in an inlined helper, the stand-in is
 not what retail had; those hooks (0x512850, 0x5c12e0) stay empty until the real form is known.
 
+### A callee that inlines a helper kills the caller's memory (round 82)
+
+Stores through a parameter do not kill the caller's memory: `PickupSetRotationX(&matrix, angle)` writes
+only through `matrix`, and the caller keeps `pickup->rotation` in a register across the call. A call to a
+same-unit function with pointer stores does (point 3 above), and the summary is taken before inlining:
+when the callee copies its identity rows through the unit's static `VuVecCopy(&matrix->rows[0],
+&ANI3_EVAL_IDENTITY_MATRIX.rows[0])`, the helper is inlined and the callee's code is the same instruction
+for instruction, but every caller now reloads aliasable memory behind the call. So retail reloading a
+member right behind a static same-unit call whose code only writes through its parameter = the callee
+called a small same-unit helper (often the unit's out-of-line `XxxVuVecCopy`, which retail keeps and our
+tree lists as not implemented): write the call (`GizmoPickups_DrawList` exact; sibling form in
+`creature.cpp` `GameDrawMtxSetYRotation`). The same helper made the out-of-line copies in gizspinner,
+bolts and simpletons exact.
+
 ## Argument pops: when two `add esp, N` become one
 
 Each cdecl call is lowered with its own `add esp, N`. One late pass, `LoFinalStackOpt` (read from c2.dll and

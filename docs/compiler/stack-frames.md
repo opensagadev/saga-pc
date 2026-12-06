@@ -201,3 +201,13 @@ variable (`Shop_GetInput`, `EdClassInterface::DistanceToObject`, the rest of `Ed
 `NuRndrArenaAddEllipsoidVolume` +32 with an unused block of 16 and 36 bytes, `SarlaccPitB_Update`
 and `FireCode` +4, two editor functions 16 bytes too large in ours), and the rest are permutations
 or other sharing in an equal frame (sorted frames: tie order; small frames: counts before merging).
+
+## A zeroed 8-byte local in a parser: the cleared temporary (round 82)
+
+Retail zeroing two adjacent stack slots with one `xor` (`mov [esp+0x14], eax / mov [esp+0x18], eax`)
+in a `*_Configure` parser, one slot then counted in memory (`add dword [esp+0x14], 1`) and the other never
+read, while the item pointer stays in a register and both are stored to the buffer at the end = the system
+structure was built in a local: `memset(&temporary, 0, sizeof(temporary)); temporary.items = buffer;
+cursor = temporary.items; ... ++temporary.count; ... *system = temporary;`, the sibling form of
+`Missions_Configure` (`SpecialMiniKits_Configure` exact; the `memset` written behind the buffer
+alignment).
