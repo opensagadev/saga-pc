@@ -678,6 +678,87 @@ statements give each path its own literal and the constant no register. Exact th
 all-peers arm clear it, one `return available;`), `KnotHelper::CreateObject` (`SplineKnot *knot =
 NULL;` before the guards, `if (spline != NULL) { knot = new SplineKnot; ... } return knot;`).
 
+### Zero in a register: three sources, and what decides (round 81)
+
+A zero in a register comes from one of three places, and retail shows which:
+
+| retail | what holds the zero |
+|---|---|
+| every use inside a stretch takes the register, compares of registers and pushes included (`cmp eax, ecx`, `push ecx`, never `test eax, eax`) | a constant candidate that `Color` gave a register (the steps above) |
+| memory operands take the register (`mov [m], esi`, `cmp [g], esi`), compares of registers stay `test`, a return is `lea eax, [esi+K]` | a variable that is zero at that point (`i32 i = 0;` at the top); the late pass that knows what every register holds replaces the immediate, it never makes a `cmp reg, reg` |
+| `xor eax, eax` directly in front of a run of adjacent stores, although another register is already zero | a `memset` (it brought its own `xor` in `PodSprint_InitAISpline`, where `EBP` was zero already) |
+
+Measured on small tests (`/tmp/claude-0/wt1-scripts/r81/m/a1.c`) and with the benefit trace (`KTBEN=1`):
+
+- `cmp [mem], 0` counted **0** in every trace of this round (the global or parameter compared is a
+  candidate or a one-use load itself at that time): three tests of globals against zero stay
+  immediates. Stores (`mov [mem], 0`, byte stores too) count 1. So a candidate needs two zero stores,
+  or one store and a free preferred register.
+- A store counts only while the destination is memory. A global that is promoted to a register over a
+  loop is not memory there: `g = 0;` in front of the loop is then the start value of that register
+  (`xor eax, eax / mov [g], eax`), not a use of the constant.
+- `v = 0;` on a register variable is not a use, but it is a preference: the piece of the constant that
+  **ends** at that statement is allowed the variable's register and nothing else
+  (`allowed=EBP preference 6:-1` in the trace) and then shares it with the variable, with no second
+  `xor`. A piece that would reach across the variable's lifetime cannot have that register and is cut.
+
+**Source rule 1: zero stores stand in front of the `v = 0;` whose register they use.** Retail zeroes a
+callee-saved register at the entry, compares globals with it there (`cmp [g], ebp`), stores it into
+a run of locals or members further down (`mov [esp+N], ebp` four times), and the same register is
+then a counter that starts at zero; `test eax, eax` and `push 0` right behind the run are not
+replaced (they lie behind the assignment, outside the piece). That is `lines[0] = NULL; ... lines[3] = NULL; paragraph_count = 0;`: one piece from the
+first test to the last clear (9 uses, benefit 3), ended by the assignment. With `paragraph_count = 0;`
+written first the variable owns `EBP` over the clears, the piece is cut, the entry tests stay
+immediates and the clears get a scratch register of their own (`xor ecx, ecx`, 6 uses, benefit 3) that
+also takes the compare and the push behind them (`cmp eax, ecx`, `push ecx`). A `for` loop over the
+array instead of four statements changes nothing; a chained assignment does (`TextCrawl_Draw`: the
+register part is retail's with the reordered statements; its last `else` arm is still laid out in
+another place: retail has it between the vehicle arm and the character arm of the bonus test, ours
+behind the whole episode arm; not found).
+
+**Source rule 2: a zero that ours keeps in a register and retail does not have.** Ours zeroes `EBX` at
+the entry and uses it for byte and dword operands all the way down (`cmp byte [esi+N], bl`,
+`mov [g], ebx`); retail has immediates and, where ours stores the register into a global, `xor eax,
+eax / mov [g], eax` in front of a loop that builds a value in `EAX`, with the second store of the
+global **inside** the loop guard (`jle skip / loop / mov [g], eax / skip:`). The global was updated in
+place, `mbuttons = 0; for (...) { if (...) mbuttons |= 1u << button; }`, not through a local mask
+stored afterwards: the store of zero then belongs to the promoted global, the constant keeps one
+store (benefit 0) and stays an immediate. The single store behind the loop needs the global to be file
+`static` (an extern one keeps its store inside the `if` in the loop); its neighbour
+`PcMousePressedMask` already was (`PC_INPUT_RUNTIME::UpdateMouse`, exact). The same function showed
+two things that are not about constants: where retail stores a register that still holds the value
+just written to another member (`mov [current], cx` ... `mov [previous], cx`) the copies were written
+per element (`previous[0] = current[0]; previous[1] = ...`) and not as a `for` loop, because an
+unrolled loop reloads the member; and with every element written out the address entries of the
+members are created at the first statement, which moved two operand pairs
+([Base and index order](#base-and-index-order-in-an-address-u1)). `change -= 65536.0;` in place of
+`change = (f32)(change - 65536.0);` reversed the last x87 pair there.
+
+A header that loses an `extern` this way shifts the symbol numbers of every unit that includes it
+(`BoulderSpawn` flipped); declaring the accessor that had no prototype (`NuMouseButtonDown`) in the
+same place keeps the count.
+
+Scanner: `/tmp/claude-0/wt1-scripts/r81/zscan.py` lists functions where the two sides disagree on
+`mov/cmp [m], 0` (107 rows; most are other kinds of difference), `dd.py <name>` shows one.
+
+Open zero cases, with what the trace says:
+
+- `PodSprint_InitAISpline`: retail's zero is a coloured constant in `EBP` from the entry (`cmp ecx,
+  ebp` for the three parameters and the call result) that becomes the loop index. In ours the piece has
+  benefit -1: its one store, the start value of the strength-reduced offset, goes to a register
+  (`EDI`), where retail has it in memory (`mov [esp+0xc], ebp`) and uses `EDI` only as a scratch
+  register for an argument. Retail also tests `count & 1` before it builds the point address and
+  pushes the two `NULL` arguments before the line is chosen. Not found: ternary, `if`/`else`, either
+  statement order, `for (i = 0; ...)`.
+- `KillPartsByScene`: retail zeroes `ECX` inside the block of the four clears and tests the member with
+  an immediate; ours keeps the zero over the whole loop. `memset` of the three-pointer struct, indexed
+  forms and other statement orders do not give it.
+- `GizTurrets_Reset`: retail has `EAX` zero for the two pointer clears only, the byte clear between
+  them is an immediate; in ours the byte store is a use of the same constant (benefit 2, `EBX` only)
+  and nothing is coloured.
+- `Batarang_FindTarget`, `Action_SetOpponent`: both sides hold the zero, in different callee-saved
+  registers (priority order of two variables, not a constant question).
+
 Open, with what is known:
 
 - `Action_SnapToLocator`: retail has `mov [check_terrain], 1` as an immediate and one shared
