@@ -239,6 +239,48 @@ whose loads are hoisted into the same block go from the last parameter to the fi
   increment block (pressure 5, `world` +20). One more candidate in either of the first two would
   make it a tie, which `position` wins.
 
+### Callee-saved swaps that are not priority questions (round 84)
+
+Four of the listed "same values, other registers" cases were traced. In none of them was the cause a
+count of references; each time one statement had another form, and the swap was its side effect.
+
+- **The result is spilled where ours has it in a register or as constants**
+  (`NetworkObjectManager::Acquire`, `ThermalDetonator_MoveCode`). The final `return result;` is copied
+  into its predecessors only up to eight of them
+  ([The copy limit](control-flow.md#the-copy-limit-eight-predecessors-round-84)). With nine or more
+  the result is one variable with all its assignments; it has the lowest priority (one reference per
+  arm, live through everything) and gets no register when four values are live across the calls. In
+  ours the copies had cut it into constant pieces, and the piece with the initial zero took a free
+  register in the first blocks (`xor esi, esi` at the entry, `lea eax, [esi+1]`).
+- **A pointer stepped in the `for` header against one taken from the index in the body**
+  (`Action_SetOpponent`). `candidate = Obj; for (i = 0; i < HIGHGAMEOBJECT; i++, candidate++)` loads
+  `Obj` in front of the loop guard and makes the bound a variable with a higher priority than the
+  `type` local next to it; the bound then avoids `EAX` (the `type` candidate still wants it), takes
+  `ESI`, and every callee-saved register of the function moves by one. Retail loads `Obj` behind the
+  guard (`test eax, eax / jle skip / mov edx, [Obj]`), has the bound in `EAX` and the compared field in
+  a callee-saved register: `for (i = 0; i < HIGHGAMEOBJECT; i++) { candidate = &Obj[i]; if (...) {
+  opponent = candidate; break; } }`. The sign to look for is the place of the global's load, in front
+  of or behind the zero-trip test (`/tmp/claude-0/wt1-scripts/r84/guardscan.py`).
+- **A hand-written down counter** (`Batarang_FindTarget`). Retail zeroes the counter's register behind
+  the first loop and uses it for every zero in the stretch up to the second loop, register compares
+  included (`xor edi, edi / cmp ebx, edi / cmp ebp, edi / mov [slot], edi / cmp [automatic], edi /
+  mov edi, 10`), and the second loop ends in `sub edi, 1 / jne`. That is `for (i = 0; i < 10; ++i,
+  ++detonator)`: the zero piece ends at `i = 0` and shares the register of `i`
+  ([Zero in a register](#zero-in-a-register-three-sources-and-what-decides-round-81), source rule 1),
+  and VC8 turns the unused index into the down counter itself. Written `for (i = 10; i != 0; --i)` the
+  zero has nothing to end at, stays an immediate, and the loop ends in `sub / test / jne`. The order
+  of the three `xor` at the top followed the order of the `= NULL` statements (`first_object` before
+  `nearest_object`), and the two `-1` stores the order of the initialised declarations.
+- **A value retail spills that ours keeps** can also be an array: `PC_CONTROL_SCREEN::Update` (open)
+  has a two-element local array of button words in retail (`or dword ptr [esp+ecx*4+0x14], 0x2000`,
+  frame 0x14) where ours has a scalar in `EAX`; with the array the loop is retail's, but `device` is
+  still in a register in ours and in memory in retail, and the percentage falls (not landed, diff in
+  `/tmp/claude-0/wt1-scripts/r84/control_setup_buttons_array.diff`).
+
+So before comparing priorities of two swapped variables, check these three signs first: what sets
+`EAX` at each `ret`, where a loop's base pointer is loaded, and whether a constant-count loop ends in
+`sub / jne` or `sub / test / jne`.
+
 ### Where a parameter is loaded (round 75)
 
 Read from c2.dll (`Globregs`: `ReachingOccurGenKill`, `GrgPropagateSetsForwards`,
