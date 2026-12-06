@@ -724,7 +724,7 @@ extern "C" {
     void PcInputEndFrame(void);
     extern u8 PcInputPovBits[8];
     extern u8 PcMouseAxisModes[8];
-    extern u32 mbuttons;
+    u32 NuMouseButtonDown(i32 button);
     extern f32 PcMouseAxisIdle[3];
     extern i32 PcMouseCurrentAngle;
     extern i32 PcMouseTargetAngle;
