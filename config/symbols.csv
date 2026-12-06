@@ -5423,7 +5423,7 @@ address,symbol,size,ctype
 0x56e710,_UpdateExplosion_Generic,1904,void __cdecl (EXPLOSION *)
 0x56ee80,_UpdateExplosions,114,void __cdecl (void)
 0x56ef00,_GizmopickupsNuError,1,
-0x56ef10,_GizmopickupsVuVecCopy,23,
+0x56ef10,?GizmopickupsVuVecCopy@@YAXPAUNUVEC4@@PBU1@@Z,23,
 0x56ef30,_GizmopickupsVuVecMake,28,
 0x0056ef50,?PickupSetRotationX@@YAPAUnumtx_s@@PAU1@H@Z,160,
 0x0056eff0,?PickupSetRotationY@@YAPAUnumtx_s@@PAU1@H@Z,162,

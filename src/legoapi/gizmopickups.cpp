@@ -59,6 +59,13 @@
 extern "C" void GizmopickupsNuError(void) {
 }
 
+static void GizmopickupsVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
+    destination->x = source->x;
+    destination->y = source->y;
+    destination->z = source->z;
+    destination->w = source->w;
+}
+
 typedef struct PICKUP_RESET_PROGRESS { // size 0x100
     u32 collected[16];                 // 0x00
     u32 enabled[16];                   // 0x40
@@ -69,10 +76,7 @@ typedef struct PICKUP_RESET_PROGRESS { // size 0x100
 static NUMTX *PickupSetRotationX(NUMTX *matrix, i32 angle) {
     f32 cosine = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
     f32 sine = NuTrigTable[(angle >> 1) & 0x7fff];
-    matrix->m00 = ANI3_EVAL_IDENTITY_MATRIX.m00;
-    matrix->m01 = ANI3_EVAL_IDENTITY_MATRIX.m01;
-    matrix->m02 = ANI3_EVAL_IDENTITY_MATRIX.m02;
-    matrix->m03 = ANI3_EVAL_IDENTITY_MATRIX.m03;
+    GizmopickupsVuVecCopy(&matrix->rows[0], &ANI3_EVAL_IDENTITY_MATRIX.rows[0]);
     matrix->m10 = 0.0f;
     matrix->m11 = cosine;
     matrix->m12 = sine;
@@ -81,10 +85,7 @@ static NUMTX *PickupSetRotationX(NUMTX *matrix, i32 angle) {
     matrix->m21 = -sine;
     matrix->m22 = cosine;
     matrix->m23 = 0.0f;
-    matrix->m30 = ANI3_EVAL_IDENTITY_MATRIX.m30;
-    matrix->m31 = ANI3_EVAL_IDENTITY_MATRIX.m31;
-    matrix->m32 = ANI3_EVAL_IDENTITY_MATRIX.m32;
-    matrix->m33 = ANI3_EVAL_IDENTITY_MATRIX.m33;
+    GizmopickupsVuVecCopy(&matrix->rows[3], &ANI3_EVAL_IDENTITY_MATRIX.rows[3]);
     return matrix;
 }
 
@@ -95,18 +96,12 @@ static NUMTX *PickupSetRotationY(NUMTX *matrix, i32 angle) {
     matrix->m01 = 0.0f;
     matrix->m02 = -sine;
     matrix->m03 = 0.0f;
-    matrix->m10 = ANI3_EVAL_IDENTITY_MATRIX.m10;
-    matrix->m11 = ANI3_EVAL_IDENTITY_MATRIX.m11;
-    matrix->m12 = ANI3_EVAL_IDENTITY_MATRIX.m12;
-    matrix->m13 = ANI3_EVAL_IDENTITY_MATRIX.m13;
+    GizmopickupsVuVecCopy(&matrix->rows[1], &ANI3_EVAL_IDENTITY_MATRIX.rows[1]);
     matrix->m20 = sine;
     matrix->m21 = 0.0f;
     matrix->m22 = cosine;
     matrix->m23 = 0.0f;
-    matrix->m30 = ANI3_EVAL_IDENTITY_MATRIX.m30;
-    matrix->m31 = ANI3_EVAL_IDENTITY_MATRIX.m31;
-    matrix->m32 = ANI3_EVAL_IDENTITY_MATRIX.m32;
-    matrix->m33 = ANI3_EVAL_IDENTITY_MATRIX.m33;
+    GizmopickupsVuVecCopy(&matrix->rows[3], &ANI3_EVAL_IDENTITY_MATRIX.rows[3]);
     return matrix;
 }
 
