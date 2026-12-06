@@ -163,8 +163,10 @@ it showed beyond the rules above:
   arithmetic: the pair must fit between its neighbours as one element and not as two.
 - **Locals in two parameter homes the other way round** (`PlayerOpponent`): the parameter colours
   come first in list order, and each local takes the first home it does not conflict with. The swap
-  needs one more reference of the second local or of the other parameter than the final code shows.
-  Open.
+  needs one more reference of the other parameter than the final code shows: the entry reference
+  every parameter of a `static` function has
+  ([where a parameter is loaded](registers.md#where-a-parameter-is-loaded-round-75)). Exact with
+  `static`.
 - **Orders that the visible operands cannot give.** Where retail's creation order needs a variable
   with fewer final operands in front of one with more (`GameDisplaySettings`: `alpha` with 3 in front
   of `bottom_g` with 4; `FireCode`; `GizmoPickups_CollideList`: `radius_y` needs 4 against 3), the

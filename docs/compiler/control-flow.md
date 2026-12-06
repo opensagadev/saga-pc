@@ -433,8 +433,9 @@ register is the tracer hook of this round):
   [buf]` in front of the first call, `AIScriptCopyConditions`, `AIScriptCopyActions`,
   `antinodeEditor_GetNearestAntinode`: a list loop behind one call, the parameter used only in the
   loop). The load is placed by the register allocator before `MscShrinkWrap` runs, and the push
-  follows it. `while`, `for`, `if` plus `do`, and an early `return` all load behind the test; only a loop
-  that is not rotated (a flag loop) loads in the entry block, and that changes the loop. Open.
+  follows it. The function is `static`: its parameters have a reference at the entry
+  ([where a parameter is loaded](registers.md#where-a-parameter-is-loaded-round-75)). All three are
+  exact with it.
 
 ## Loop rotation: when the test is copied to the bottom
 
