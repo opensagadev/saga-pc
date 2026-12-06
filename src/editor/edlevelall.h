@@ -5,6 +5,7 @@
 #include "gameapi/edtools/EdObjectNotifier.h"
 #include "globals.h"
 #include "legoapi/legoapi_types.h"
+#include "nu2api/nucore/nuvuvectype.h"
 #include "nu2api/numath/nuvec.h"
 
 struct LevelEditorScene;
@@ -67,34 +68,6 @@ extern "C" {
 #ifdef __cplusplus
 }
 #endif
-typedef struct VuVec VuVec;
-
-struct VuVec { // size 0x10
-
-    union { // size 0xc
-
-        struct {   // size 0xc
-            f32 x; // 0x0
-            f32 y; // 0x4
-            f32 z; // 0x8
-        };
-
-        NUVEC xyz;
-    }; // 0x0
-
-    f32 w; // 0xc
-#ifdef __cplusplus
-    f32 Length();
-    void SetOrigin();
-    void SetUnitX();
-    void SetUnitY();
-    void SetUnitZ();
-    f32 &Component(i32 index);
-    VuVec DividedBy(f32 value) const;
-    f32 Dot(const VuVec &other) const;
-#endif
-};
-
 #ifdef __cplusplus
 struct DATAPTR;
 struct EdClass;

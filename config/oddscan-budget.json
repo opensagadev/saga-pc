@@ -35,7 +35,7 @@
   "assert-sizeof": 0,
   "placeholder-field": 1040,
   "hex-name": 119,
-  "address-name": 6358,
+  "address-name": 6375,
   "candidate-name": 16,
   "pc-suffix": 56,
   "comment-draft": 0,
@@ -68,7 +68,7 @@
   "multi-declaration": 9,
   "cdecl": 0,
   "stdcall": 260,
-  "declspec-align": 206,
+  "declspec-align": 210,
   "declspec-other": 17,
   "other-platform": 0,
   "decomp-type": 0

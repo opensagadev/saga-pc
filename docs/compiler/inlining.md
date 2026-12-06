@@ -107,6 +107,18 @@ copies. Retail's unreferenced copies of small helpers come from this (I48, I65);
 tell an in-class inline from a macro. (An earlier version of this note said in-class members leave no
 copy; that was wrong.)
 
+A header's constant objects can be the callers. With a four-float vector constructor that calls a
+static setter, `static const VuVec axis(1, 0, 0, 1);` leaves both the 28-byte setter copy and the
+32-byte constructor copy under VC8 `/O2 /Gy /GS /MT`. The initializer is folded into `.data`; no
+runtime initializer remains. An unused setter or unused constructor alone leaves no such copy.
+Thus a unit with no runtime vector operations can still contain the setter.
+
+The PC image has 226 copies of that setter and 226 complete blocks of six vectors, in the order
+X, Y, Z, Up, Down, Zero, all with `w = 1`. Those values and that order also appear in the sibling
+Android `nuvuvec.hpp`. A reconstruction of this initialization graph leaves `CC_variant` byte-exact
+while reproducing the setter and constructor bodies. Recover the constant objects and their owning
+units when restoring these copies; an artificial call is not a substitute for the header graph.
+
 ## Marks of an inlined helper or a second variable
 
 VC8 does not emit a register copy when an expression is assigned to a local; it computes straight into

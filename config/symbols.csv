@@ -6853,16 +6853,16 @@ address,symbol,size,ctype
 0x5b2cf0,_Whip_Release,163,void __cdecl(GAMEOBJECT*)
 0x5b2da0,_fun_005b2da0,1,
 0x5b2db0,_NumathIncludesNuError,1,
-0x5b2dc0,_NumathIncludesFabs,18,
-0x5b2de0,_NumathIncludesFdiv,54,
+0x5b2dc0,?NumathIncludesFabs@@YAMM@Z,18,
+0x5b2de0,?NumathIncludesFdiv@@YAMMM@Z,54,
 0x005b2e20,_NuASin,320,i16 __cdecl (f32)
 0x005b2f60,_NuACos,27,i16 __cdecl (f32)
-0x5b2f80,_fun_005b2f80,7,
+0x5b2f80,_fun_005b2f80,7,"void __cdecl (__m128 *, const __m128 *)"
 0x5b2f90,_fun_005b2f90,25,
-0x5b2fb0,_fun_005b2fb0,53,
-0x5b2ff0,_fun_005b2ff0,49,
-0x5b3030,_fun_005b3030,40,
-0x5b3060,_fun_005b3060,51,
+0x5b2fb0,_fun_005b2fb0,53,"f32 __cdecl (const __m128 *, const __m128 *)"
+0x5b2ff0,_fun_005b2ff0,49,"NUQUAT __cdecl (const __m128 *, const __m128 *, f32, f32)"
+0x5b3030,_fun_005b3030,40,"NUQUAT __cdecl (const __m128 *, const __m128 *, f32)"
+0x5b3060,_fun_005b3060,51,"void __cdecl (__m128 *, const __m128 *)"
 0x005b30a0,_NuVecMtxTransform,108,"void __cdecl (NUVEC *, NUVEC *, NUMTX *)"
 0x5b3110,_NuVecMtxTransformH,183,"f32 __cdecl(NUVEC*,NUVEC*,NUMTX*)"
 0x5b31d0,_NuVecMtxTranslate,38,"void __cdecl (NUVEC *out, NUVEC *v, NUMTX *m)"
@@ -7096,16 +7096,16 @@ address,symbol,size,ctype
 0x5bdc80,_nugraphFileLoadGraph,94,"i32 __cdecl (char *, VARIPTR *, VARIPTR *)"
 0x5bdce0,_nugraphFileLoadTable,102,"i32 __cdecl (char *, VARIPTR *, VARIPTR *)"
 0x005bdd50,_NuTrigInit,56,void __cdecl (void)
-0x5bdd90,_NuSinApprox3,147,f32 __cdecl (i32)
+0x5bdd90,?NuSinApprox3@@YAMH@Z,147,f32 __cdecl (i32)
 0x5bde30,_NuSinApprox2,5,f32 __cdecl (i32)
 0x5bde40,_NuCosApprox2,18,f32 __cdecl (i32)
-0x5bde60,_NuAngAtanQuadrantI,45,
+0x5bde60,?NuAngAtanQuadrantI@@YAGII@Z,45,
 0x5bde90,_NuAtani,130,"i32 __cdecl (i32, i32)"
-0x5bdf20,_NuAngAtanQuadrantRadI,84,
+0x5bdf20,?NuAngAtanQuadrantRadI@@YAMII@Z,84,
 0x5bdf80,_NuAtanf,163,"f32 __cdecl (i32, i32)"
-0x005be030,_NuAngAtanQuadrant,73,"u16 __cdecl (f32, f32)"
-0x005be080,_NuAngAtanQuadrantInterp,319,"u16 __cdecl (f32, f32)"
-0x005be1c0,_NuAngAtanQuadrantInterpF,270,"f32 __cdecl (f32, f32)"
+0x005be030,?NuAngAtanQuadrant@@YAGMM@Z,73,"u16 __cdecl (f32, f32)"
+0x005be080,?NuAngAtanQuadrantInterp@@YAGMM@Z,319,"u16 __cdecl (f32, f32)"
+0x005be1c0,?NuAngAtanQuadrantInterpF@@YAMMM@Z,270,"f32 __cdecl (f32, f32)"
 0x005be2d0,_NuAtan2D,215,"NUANG __cdecl (f32, f32)"
 0x005be3b0,_NuAtan2DA,215,"NUANG __cdecl (f32, f32)"
 0x005be490,_NuAtan2DAF,242,"f32 __cdecl (f32, f32)"
@@ -8400,7 +8400,7 @@ address,symbol,size,ctype
 0x005f75a0,_PcGeometryCopyMatrix,95,"void __cdecl(NUMTX *, const NUMTX *)"
 0x5f7600,_PcVecMtxTransform,16,
 0x5f7610,_PCSpecialTransposeMatrix,133,"void __cdecl(NUMTX *,NUMTX *)"
-0x5f76a0,_fun_005f76a0,91,
+0x5f76a0,_fun_005f76a0,91,"void __cdecl (NUVEC *, const NUVEC *, const NUMTX *)"
 0x5f7700,_fun_005f7700,59,
 0x5f7740,_fun_005f7740,3,
 0x5f7750,_fun_005f7750,116,
