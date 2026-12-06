@@ -941,7 +941,7 @@ void xDeriveFromScript(NUFPAR *parser) {
     }
 }
 
-void AIScriptCopyConditions(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf, VARIPTR *buf_end) {
+static void AIScriptCopyConditions(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf, VARIPTR *buf_end) {
     AICONDITION *src_cond;
 
     src_cond = (AICONDITION *)NuLinkedListGetHead(src);
@@ -965,7 +965,7 @@ void AIScriptCopyConditions(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf, VARIPT
     }
 }
 
-void AIScriptCopyActions(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf, VARIPTR *buf_end) {
+static void AIScriptCopyActions(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf, VARIPTR *buf_end) {
     AIACTION *src_action;
 
     src_action = (AIACTION *)NuLinkedListGetHead(src);
@@ -9056,7 +9056,7 @@ void routeEditor_cbRouteUsers(eduimenu_s *parent, eduiitem_s *item, u32 event) {
     }
 }
 
-i32 routeEditor_AddToRoute(EDAIPATHNODE_s *node, EDAIPATHNODE_s *other) {
+static i32 routeEditor_AddToRoute(EDAIPATHNODE_s *node, EDAIPATHNODE_s *other) {
     i32 index;
     i32 slot;
     i32 i;
@@ -9537,7 +9537,7 @@ static i32 antinodeEditor_InsideRectangle(EDANTINODE_s *node, NUVEC *position) {
     return 1;
 }
 
-EDANTINODE_s *antinodeEditor_GetNearestAntinode(i32 require_inside) {
+static EDANTINODE_s *antinodeEditor_GetNearestAntinode(i32 require_inside) {
     EDANTINODE_s *nearest = NULL;
     f32 nearest_distance = FLT_MAX;
     EDANTINODE_s *node;

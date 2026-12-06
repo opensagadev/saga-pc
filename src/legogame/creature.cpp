@@ -4382,7 +4382,7 @@ i16 id_TWOFACE = -1;
 i16 id_WOOKIEE = -1;
 extern "C" i32 DrawParaphernaliaEnabled = 1;
 
-extern "C" void DrawParaphernalia(GAMEOBJECT *object) {
+static void DrawParaphernalia(GAMEOBJECT *object) {
     i32 i;
     NUMTX matrix;
     NUMTX reflected;

@@ -313,8 +313,8 @@ AILOCATOR *LocalGetRandomLocator(AILOCATOR **locators, i32 count, f32 clip_radiu
     return result;
 }
 
-AILOCATOR *LocalGetNearestLocator(void *locator_array, i32 count, f32 clip_radius, NUVEC *position, f32 max_distance, i32 outside_camera,
-                                  f32 max_delta_y, f32 min_delta_y) {
+static AILOCATOR *LocalGetNearestLocator(void *locator_array, i32 count, f32 clip_radius, NUVEC *position, f32 max_distance,
+                                         i32 outside_camera, f32 max_delta_y, f32 min_delta_y) {
     f32 nearest_distance;
     i32 candidates[64];
     i32 candidate_count;
