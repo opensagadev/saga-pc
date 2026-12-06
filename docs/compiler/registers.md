@@ -32,7 +32,9 @@ order that no interfering, already placed variable holds.
 - `cost` is 2 per reference in the block (an assignment counts like a use), less where the value could
   be a memory operand.
 - `pressure` is the number of register candidates referenced in that block: the variables, and every
-  integer constant and global or function address the function uses more than once ([Constants in registers (U8)](#constants-in-registers-u8)).
+  integer constant and global or function address ([Constants in registers (U8)](#constants-in-registers-u8)).
+  A constant with a single use counts too: it is dropped only after the priorities are summed. The
+  constants of a loop body are loaded in the block in front of the loop and count there as well.
 - `weight` is 1 in straight-line code and grows with loop depth. Measured for a lone variable against
   a straight-line use counted as 1: 4 per use in a loop plus 2 once for the loop, 12 plus 6 nested,
   16 plus 8 three deep. A use inside an `if`/`else`/`switch` arm counts in full.
@@ -166,7 +168,77 @@ places. Their block lines show how many points are missing (a reference is 2 x p
 block lived through costs pressure x weight); look for a source form that adds or removes exactly
 that. If the priorities already agree with retail and a cost entry decides, find the waiting candidate
 behind the cost. Parameter ids count from 1 in reverse order (in a member function `this` is 1 and the
-written parameters count from 2, last one first), locals follow in declaration order.
+written parameters count from 2, last one first), locals follow
+([Two variables, block by block](#two-variables-block-by-block-round-71) has the order seen in the trace).
+
+### Two variables, block by block (round 71)
+
+`pri2 <unit> <function> <A> <B>` (filed with the tracer scripts; `-s` adds the source text of every
+block, `-p N` picks the allocation pass) runs the tracer on one function and prints the candidates in
+allocation order and, for the two named variables, one line per basic block: file lines, pressure,
+weight, what one reference is worth there (`2 x pressure x weight`), the references and contribution
+of each variable, the running gap, and the other candidates of the block. A variable is named as in
+the source or as `par#N`, `loc#N`, `tmp#N`, `num=X` from the candidate list. The names are guessed
+from the ids (parameters from the last; locals in the order of their first mention in the body, an
+initialised declaration being a mention; the `/GS` cookie of a function with local arrays takes id 1
+and shifts all of them), so check them against the reference counts. A variable listed twice has two
+lifetimes. Float code has an allocation pass of its own; the tool takes the first pass that has both
+names.
+
+```
+A = processor (par#6)  pri -1 -> EBP
+B = packet (par#5)     pri 0 -> EBX
+blk  lines      press wt  ref=2pw | A refs contrib | B refs contrib | A-B  run | other candidates
+2    2044           5   1      10 | live       -5 |    0       +0 |   -5   -5 | params (K) (K) (K) count~ i~
+4    2047-2048      3   2      12 |    1      +12 |    1      +12 |   +0   -5 | value params~ count~ i~
+13   2059           1   1       2 |    1       +2 |    .        . |   +2   -3 |
+14   2055-2057      1   1       2 |    1       +2 |    .        . |   +2   -1 |
+```
+
+Reading it: the two variables only move against each other in the blocks where one is referenced or
+live and the other is not; the rest cancels. For each of those blocks ask what the source could have
+had there: one more reference of the variable, or one more candidate in the block (each adds
+`2 x weight` per reference of everything else in it and takes `weight` from everything that lives
+through it). On equal priority the candidate with the earlier first definition goes first; parameters
+whose loads are hoisted into the same block go from the last parameter to the first.
+
+- **`return K;` written in each arm.** A constant in a block is a candidate of that block. `if (c)
+  { p->m = a; } else { p->m = b; } return 1;` has the two stores in blocks with pressure 1 (the
+  pointer alone); with `return 1;` at the end of each arm the 1 is in both blocks, the pressure is 2,
+  and each reference of the pointer there is worth 4 instead of 2. The emitted code is the same
+  (VC8 copies the return into both arms anyway). `Action_ResetTimer`: `processor` -1 against `packet`
+  0, retail has `processor` first (`EBX`); the lines above show the only blocks where they differ, 13
+  and 14, the two stores of the timer. With `return 1;` in the arm and again behind it `processor`
+  has 3 and the function is exact. So when the variable that should win is stored or read in the
+  closing arms of the function, look for a `return K;` (or another constant statement) that the
+  original had in each arm.
+- **A parameter is one lifetime per group of uses.** A parameter used only inside a loop is loaded in
+  front of that loop and does not exist before it; used in two loops that do not reach each other
+  (the arms of an `if`) it is two candidates. `CutSceneFindModel` (open): ours has `name` as two
+  pieces of one reference each (2 and -8, both `EBX`) in front of `character_id` (-11, `EBP`).
+  Retail loads `name` once in the entry block, into `EBP`: one lifetime over the whole function,
+  which sums to about -16 and comes after `character_id`. Checked with a probe: any reference to `name` in
+  the entry block gives retail's registers. A statement there that names `name` and emits nothing
+  but the load is not found (a copy into a local is propagated away; arm order, early returns and a
+  shared index do not join the pieces).
+- **A full tie between parameters** is not a block question. `DrawMenuButtonPromptsEx` (open): `red`,
+  `green`, `blue` and `alpha` are passed on three times each, all four have priority 26, and the
+  three registers left go to `alpha`, `blue`, `green`; retail has `red`, `green`, `blue`. A
+  micro-test gives ours for parameters whatever the order of the arguments or of copies into locals,
+  and retail's assignment when the four values are locals assigned in the order red to alpha (members
+  of a structure filled in front of an inlined call). What would number the four the other way round
+  in the original is not found.
+- `Attractos_Reset` (open): `index` 177 against `progress` 174, retail has `progress` first. The body
+  of the `if` (pressure 11, weight 2) gives `progress` 176 for four references and `index` 132 for
+  three; the increment block gives `index` 40 and costs `progress` 10. One more candidate in the body
+  (+4 for `progress`), in the block of the call and the `progress` test (+6), or one fewer in the
+  increment block (+10) would turn it. Named word and mask locals, `? 1 : 0`, the order of the four
+  statements, a `while` loop, nested `if`s and a `void *` parameter with a cast local leave the two
+  where they are; `index < 32` first and `&world->attractos[index]` change the code.
+- `Door_FindByIndex` (open, see above): `world` -20, `position` -26; they differ in the blocks of
+  `if (position == NULL)` (pressure 2) and of the distance call (pressure 3), and in the loop's
+  increment block (pressure 5, `world` +20). One more candidate in either of the first two would
+  make it a tie, which `position` wins.
 
 ### Static functions
 

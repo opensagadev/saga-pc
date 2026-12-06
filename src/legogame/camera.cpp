@@ -197,7 +197,7 @@ static void PlayerCamPos(GAMEOBJECT *object, NUVEC *position, NUVEC *reference) 
     }
     if ((object->id == (u16)id_GRABCONTROL || object->id == (u16)id_GRABR2CONTROL) && world->grabber != NULL) {
         GRABBER *grabber = world->grabber;
-        focus.x = (grabber->grab_position.x + position->x) * 0.5f;
+        focus.x = (world->grabber->grab_position.x + position->x) * 0.5f;
         focus.y = position->y;
         focus.z = (grabber->grab_position.z + position->z) * 0.5f;
         target = &focus;

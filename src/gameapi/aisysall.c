@@ -2055,9 +2055,9 @@ i32 Action_ResetTimer(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packe
         first_term = (1.0 - NuRandFloat()) * minimum;
         random = NuRandFloat();
         processor->script_timer = (f32)(random * maximum + first_term);
-    } else {
-        processor->script_timer = exact;
+        return 1;
     }
+    processor->script_timer = exact;
     return 1;
 }
 
@@ -2109,21 +2109,25 @@ i32 Action_SetCircleDirection(AISYS *system, AISCRIPTPROCESS *processor, AIPACKE
                               f32 elapsed) {
     i32 i;
 
-    if (packet == NULL || packet->owner == NULL || first_time == 0 || param_count == 0) {
+    if (packet == NULL || packet->owner == NULL) {
         return 1;
     }
-    for (i = 0; i < param_count; i++) {
-        if (NuStrICmp(params[i], "Clockwise") == 0) {
-            packet->circle_clockwise = 1;
-        } else if (NuStrICmp(params[i], "AntiClockwise") == 0) {
-            packet->circle_clockwise = 0;
-        } else if (NuStrICmp(params[i], "Reverse") == 0) {
-            packet->circle_clockwise = !packet->circle_clockwise;
-        } else if (NuStrICmp(params[i], "Random") == 0) {
-            if (NuRandFloat() > 0.5f) {
-                packet->circle_clockwise = 1;
-            } else {
-                packet->circle_clockwise = 0;
+    if (first_time != 0) {
+        if (param_count != 0) {
+            for (i = 0; i < param_count; i++) {
+                if (NuStrICmp(params[i], "Clockwise") == 0) {
+                    packet->circle_clockwise = 1;
+                } else if (NuStrICmp(params[i], "AntiClockwise") == 0) {
+                    packet->circle_clockwise = 0;
+                } else if (NuStrICmp(params[i], "Reverse") == 0) {
+                    packet->circle_clockwise = !packet->circle_clockwise;
+                } else if (NuStrICmp(params[i], "Random") == 0) {
+                    if (NuRandFloat() > 0.5f) {
+                        packet->circle_clockwise = 1;
+                    } else {
+                        packet->circle_clockwise = 0;
+                    }
+                }
             }
         }
     }

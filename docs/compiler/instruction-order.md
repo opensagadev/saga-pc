@@ -220,24 +220,37 @@ has the same two lines.
   (`UpdateRippleSet`).
 - The reverse (retail moves a load or test up, ours keeps it) names a dependence we add: an alias local, a
   store through a pointer where the original named the member, a `volatile` we invented.
-- **Loads through a pointer local are not commoned with the named member** (measured on micro-tests, one
-  property varied at a time). `if (w == NULL || w->sys == NULL) return 0; s = w->sys;` loads the member once
-  (`mov esi, [eax+N] / test esi, esi`), with every spelling of the guard: nested `if`s, an inline accessor or
-  predicate, a union member of another type at the same offset, an empty statement or hook call in between.
-  Retail testing the member in memory and loading it again in the next block (`cmp dword ptr [eax+N], 0 / je /
-  push esi / mov esi, [eax+N]`) was reproduced only when one of the two reads goes through a pointer or
-  reference local: `S **slot = &w->sys; s = *slot;`, `S *&ref = w->sys;`, or a pointer to the enclosing
-  sub-struct (`G *g = &w->giz; s = g->sys;`). Two reads through the same pointer local are commoned again.
-  This is the read side of the store rule above. The pointer local is one more variable, so it also flips
-  every later base and index pair ([Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1)):
-  `GizPanel_Load` and `HatMachine_Load` get retail's memory test and late `push esi` this way but lose their
-  `[eax+edi+N]` operand order and move one return block, so their original spelling is still open (left
-  unchanged; `TorpedoHitTarget` shows the same guard). In `HatMachine_Load` the return blocks and the late
-  `push esi` follow from the guard shape: an early `if (world == NULL || world->hat_machine_sys == NULL) return 0;`
-  then `if (system->count == 0) { ...; return 1; } return 0;`; with a reference or pointer local for the read
-  everything matches except base and index, which stay swapped with the slot taken before the guard, in the
-  guard, or as a reference, and with one variable more or less before the loop (round 35). A chain written
-  out at each use is the other source of the same picture (I76); there no local holds the pointer.
+- **A member tested in memory and loaded again in the body (`cmp dword ptr [eax+N], 0 / je / mov esi, [eax+N]`)
+  where ours loads it once and tests the register.** VC8 commons the same member read twice inside one block
+  first and holds the pair in a compiler temporary. A later pass joins reads of different blocks, and it only
+  starts from a lone read: a test followed by exactly one read of the same path in the next block (also
+  `p = w->sys;` with `p` used several times) becomes one load. A pair that already shares a temporary is not
+  joined to a lone earlier test (it is added to a join that already exists, and then leaves a register copy
+  `mov ecx, eax / mov ecx, [ecx+N]`). So the picture means **the block behind the test read the full path
+  twice** (measured on micro-tests, one property varied at a time):
+  - `if (w->sys == NULL) return 0; s = w->sys; if (w->sys->count == 0) { ... }`: the assignment and the full
+    path in the next test (`GizPanel_Load`, `HatMachine_Load`, `TorpedoHitTarget`). `if (s->count ...)` gives
+    one load. In `TorpedoHitTarget` the member guard also has to be its own `if`, not the third term of the
+    `||` chain.
+  - `if (w->g != NULL) { g = w->g; x = w->g->a; ...; z = g->b; }` or two full-path reads in one statement,
+    `f(w->g->a, w->g->b)` (`PlayerCamPos`).
+  - A store through a pointer or to an address-taken local between the two reads ends the pair: the second
+    read is then a third load (retail holding the pointer across such a store had a local for it).
+
+  Without effect: the guard's spelling (`!x`, `!= NULL`, nested `if`s), the member's type, a union member of
+  another type at the same offset, `const`, an alias local of the base pointer, an inline accessor. Two other
+  sources of the same picture: one of the two reads goes through a pointer or reference local or a pointer to
+  the enclosing sub-struct (`S **slot = &w->sys;`), which costs a variable and flips later base and index pairs
+  ([Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1)); and a chain
+  written out at each use (I76).
+- **A loop whose first test reads through another pointer than the loop does** (`cmp word ptr [eax], -1 / je`,
+  then `mov ebx, eax`, `movsx esi, word ptr [ebx]` in the body and `cmp word ptr [ebx], -1` at the bottom; ours
+  loads the element once per trip and reuses the register). The read in the body is commoned with the loop
+  test only when the same expression was computed on every way into the body. With a cursor copied from
+  another variable (`list = c ? a : b; ids = list; while (*ids != -1 && n < 7)`) the first test becomes
+  `*list`, the bottom test stays `*ids`, and the body reloads. Retail jumping past the copy from the first test
+  means that test was written on the source pointer: `if (*list != -1) { ids = list; while (...) { } }`
+  (`newCharactersCollected`).
 - What the scheduler does not explain (looked at, left open): `fmul st(0), st(0)` one instruction early in
   `x * x + y * y` sums (`TakeOverCode`, `NearestFacingPushBlock`), a constant register loaded in another block
   (`ParaphernaliaCommunicate`, `Episode_CountOpenAreas`), a callee-saved `pop` on the other side of a `jcc`

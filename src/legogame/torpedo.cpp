@@ -547,11 +547,14 @@ void TorpedoHitTarget(BOLT *bolt) {
     NUVEC delta;
     f32 radius;
     i32 player;
-    if (bolt == NULL || bolt->owner == NULL || bolt->owner->player.torpedo == NULL) {
+    if (bolt == NULL || bolt->owner == NULL) {
+        return;
+    }
+    if (bolt->owner->player.torpedo == NULL) {
         return;
     }
     packet = bolt->owner->player.torpedo;
-    if (packet->target != NULL) {
+    if (bolt->owner->player.torpedo->target != NULL) {
         target_position =
             GetTorpTargetPositionAndRadius(bolt->owner->player.torpedo->target, bolt->owner->player.torpedo->target_type, &radius);
         if (target_position != NULL) {

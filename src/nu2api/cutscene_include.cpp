@@ -2675,10 +2675,11 @@ extern "C" {
                 }
                 if (prev != NULL) {
                     prev->next = script;
+                    prev = script;
                 } else {
                     head = script;
+                    prev = script;
                 }
-                prev = script;
             }
             NuFParDestroy(fp);
             buffer->addr = (buffer->addr + 0xf) & ~0xfU;
