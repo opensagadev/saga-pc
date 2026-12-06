@@ -995,6 +995,10 @@ class V2SessionManager { // size 0x2c0
     virtual i32 VerifyStrings(u8 **source, u8 **destination, i32 count, u8 *replacement);
 
     static void Log(const char *format, ...);
+
+    i32 fun_00611a30();
+    V2Peer *fun_00611a50();
+
     void SetHostGameData(const i32 *data, i32 count);
     void Reset();
     void RemoveAllPeers(i32 reason);

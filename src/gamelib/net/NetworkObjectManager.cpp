@@ -46,6 +46,17 @@ u8 V2Peer::IsLocalPeer() const {
     return local;
 }
 
+i32 V2SessionManager::fun_00611a30() {
+    if (state == 4 || state == 3) {
+        return 1;
+    }
+    return 0;
+}
+
+V2Peer *V2SessionManager::fun_00611a50() {
+    return local_peer;
+}
+
 i32 V2Peer::ToLocalTime(i32 time) const {
     return time_offset + time;
 }
@@ -797,7 +808,7 @@ void NetworkObjectManager::SendAdoptedMessage(i16 id) {
 
 void NetworkObjectManager::Recover(NetworkObject *object) {
     if (object != NULL) {
-        object->owner = theNetSessionManager->local_peer;
+        object->owner = theNetSessionManager->fun_00611a50();
         AddToLocalObjectList(object);
         SendAdoptedMessage(object->id);
         theTTNetwork.NosAdopted(object, *object->owner);
@@ -805,7 +816,7 @@ void NetworkObjectManager::Recover(NetworkObject *object) {
 }
 
 void NetworkObjectManager::PeerJoined(const V2Peer &peer) {
-    if (theNetSessionManager->state == 4 || theNetSessionManager->state == 3) {
+    if (theNetSessionManager->fun_00611a30()) {
         if (!peer.local) {
             i32 i;
             for (i = 0; i < 2; i++) {
@@ -845,7 +856,7 @@ void NetworkObjectManager::PeerJoined(const V2Peer &peer) {
 }
 
 void NetworkObjectManager::PeerLeft(const V2Peer &peer, i32 reason) {
-    if (!peer.local && (theNetSessionManager->state == 4 || theNetSessionManager->state == 3)) {
+    if (!peer.local && (theNetSessionManager->fun_00611a30())) {
         for (i32 i = 0; i < 2; i++) {
             if (&peer == guid_peers[i]) {
                 guid_peers[i] = NULL;

@@ -14,6 +14,8 @@ extern "C" {
     void NuGScnGetSpecial(nuhspecial_s *, NUGSCN *, i32);
     void NuVpSetIdentity(NUMTX *matrix);
     void RenderPostViewportReset(void);
+    void fun_00602800(NUGSCN *);
+    void PCRebaseNativeScene(NUGSCN *, u32);
 #ifdef __cplusplus
 }
 #endif
