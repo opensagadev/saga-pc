@@ -993,10 +993,9 @@ void PartUpdate_Heart(PART *part) {
 }
 
 void SpecialMiniKits_Configure(WORLDINFO *world, char *config) {
-    SPECIALMINIKIT_s *items;
     SPECIALMINIKIT_s *cursor;
     SPECIALMINIKITSYS_s *system;
-    i32 count;
+    SPECIALMINIKITSYS_s temporary;
     NUFPAR *parser;
     world->special_minikits = NULL;
     if (world->current_gscn == NULL) {
@@ -1007,9 +1006,9 @@ void SpecialMiniKits_Configure(WORLDINFO *world, char *config) {
         return;
     }
     world->giz_buffer.addr = (world->giz_buffer.addr + 3U) & ~3U;
-    items = (SPECIALMINIKIT_s *)world->giz_buffer.addr;
-    cursor = items;
-    count = 0;
+    memset(&temporary, 0, sizeof(temporary));
+    temporary.items = (SPECIALMINIKIT_s *)world->giz_buffer.addr;
+    cursor = temporary.items;
     while (NuFParGetLine(parser) != 0 && NuFParGetWord(parser) != 0) {
         if (NuStrICmp(parser->word_buffer_ptr, "specialminikit") != 0) {
             continue;
@@ -1055,17 +1054,16 @@ void SpecialMiniKits_Configure(WORLDINFO *world, char *config) {
                 cursor->end_frame = NuAnimEndFrameOld(cursor->animation_data);
             }
         }
-        ++count;
+        ++temporary.count;
         ++cursor;
     }
     NuFParDestroy(parser);
-    if (count <= 0) {
+    if (temporary.count <= 0) {
         return;
     }
     world->giz_buffer.addr = (u32)cursor;
     world->special_minikits = system = (SPECIALMINIKITSYS_s *)world->giz_buffer.addr;
-    system->items = items;
-    system->count = count;
+    *system = temporary;
     world->giz_buffer.addr = (world->giz_buffer.addr + sizeof(*system) + 3U) & ~3U;
 }
 
