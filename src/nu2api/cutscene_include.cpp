@@ -486,14 +486,11 @@ extern "C" {
             }
         }
         if ((instance->flags_88 & NUGCUTSCENE_INST_CLIP_BOUNDS) != 0) {
-            CUT_LOAD_BOUNDS *bounds = scene->bounds;
-            i32 visible;
             if ((instance->flags_88 & NUGCUTSCENE_INST_OWN_MATRIX) != 0) {
-                visible = NuCameraClipTestExtents(&bounds->min, &bounds->max, &instance->matrix, 0.0f, 0);
-            } else {
-                visible = NuCameraClipTestExtents(&bounds->min, &bounds->max, &NuMtxSetIdentityTemplate, 0.0f, 0);
-            }
-            if (visible == 0) {
+                if (NuCameraClipTestExtents(&scene->bounds->min, &scene->bounds->max, &instance->matrix, 0.0f, 0) == 0) {
+                    instance->flags_88 &= ~NUGCUTSCENE_INST_VISIBLE;
+                }
+            } else if (NuCameraClipTestExtents(&scene->bounds->min, &scene->bounds->max, &NuMtxSetIdentityTemplate, 0.0f, 0) == 0) {
                 instance->flags_88 &= ~NUGCUTSCENE_INST_VISIBLE;
             }
         }
