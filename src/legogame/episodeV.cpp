@@ -294,7 +294,7 @@ extern "C" void Asteroid_PartKill(PART *part, i32 reason) {
     }
 }
 
-extern "C" void Asteroid_AddParts(GIZMOBLOWUP *blowup) {
+static void Asteroid_AddParts(GIZMOBLOWUP *blowup) {
     i32 special_indices[4] = {0, -1, -1, -1};
     i32 index;
     i32 part_count;

@@ -174,7 +174,7 @@ i32 Hub_GetRandomCharType(void) {
     return HubChooseRandomCharacter(characters);
 }
 
-extern "C" void HubGoneThroughDoor(WORLDINFO *world) {
+static void HubGoneThroughDoor(WORLDINFO *world) {
     i32 new_area;
     i32 index;
     i16 characters[340];

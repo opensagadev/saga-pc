@@ -302,13 +302,20 @@ The same holds for a whole register swap: a list append `if (prev != NULL) prev-
 prev = s;` where retail keeps `head` in `EBP` and reloads a parameter from the stack (ours: the
 parameter in `EBP`, `head` spilled) had `prev = s;` in each arm (`CutScriptLoad`). The copies give
 `prev` and `s` more references, which moves the parameter below `head`.
+A list insert at one of two heads, where retail holds zero in a register (`xor ecx, ecx`) for the
+`pending` test, the `set->prev` store and both `list != NULL` compares (`cmp eax, ecx`) and ours uses
+immediates and `test`, had `set->prev = NULL;` in each arm instead of once above the `if`
+(`CutTriggerSetCreate`): the two copies are one store again after the merge, but their references
+make the zero a register candidate.
 
 A guard that also tests a parameter the loop uses, `if (... || first_time == 0 || count == 0) return 1;`
 in front of a `for (i = 0; i < count; ...)`, where retail keeps a constant (`mov ebp, 0x200`) in the
 register ours gives `count`: the sibling form `if (packet == NULL || packet->owner == NULL) return 1;
 if (first_time != 0) { if (count != 0) { for ... } } return 1;` (`Action_SetCircleDirection`). One
 `||` guard, all four tests nested, or `first_time`/`count` in one guard give `count` the register or a
-second return block.
+second return block. The same sibling form `if (first_time != 0) { ... } return 1;` in place of
+`if (first_time == 0) return 1;` gave a local cleared before the guard (`object = NULL;`, zero held in
+its register from the entry) the higher priority over a pointer parameter (`Action_SetLastSafePathPos`).
 
 `UpdateGameMenu` (not exact yet, 84.7% to 93.1%) gave two more readings of the layout table. Retail
 with the `then` block right behind the tests of an `||` and the `else if` block behind it (ours: `else`
@@ -426,8 +433,9 @@ register is the tracer hook of this round):
   [buf]` in front of the first call, `AIScriptCopyConditions`, `AIScriptCopyActions`,
   `antinodeEditor_GetNearestAntinode`: a list loop behind one call, the parameter used only in the
   loop). The load is placed by the register allocator before `MscShrinkWrap` runs, and the push
-  follows it. `while`, `for`, `if` plus `do`, and an early `return` all load behind the test; only a loop
-  that is not rotated (a flag loop) loads in the entry block, and that changes the loop. Open.
+  follows it. The function is `static`: its parameters have a reference at the entry
+  ([where a parameter is loaded](registers.md#where-a-parameter-is-loaded-round-75)). All three are
+  exact with it.
 
 ## Loop rotation: when the test is copied to the bottom
 

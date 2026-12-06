@@ -2746,7 +2746,7 @@ extern "C" i32 PcInputXInputBackPressed(void) {
 extern "C" {
 
     i32 PcInput_PortIsKeyboard(i32 device) {
-        return (u32)device - 10u <= 3u;
+        return device >= 10 && device <= 13;
     }
 }
 
@@ -3046,11 +3046,11 @@ i32 PC_INPUT_RUNTIME::BindingAvailable(i32 bank, i32 bank_count, i32 kind, i32 v
             }
         }
     }
-    bindings = auxiliary_bindings[0];
-    for (other = 0; other < bank_count; ++other, bindings += 32) {
+    for (other = 0; other < bank_count; ++other) {
+        port = auxiliary_ports[other];
         if (other != bank) {
-            port = auxiliary_ports[other];
             if (port != -1 && port >= 10 && port <= 13) {
+                bindings = auxiliary_bindings[other];
                 if (PcInputActionOrder[0] >= 0) {
                     order = PcInputActionOrder;
                     while ((action = *order++) >= 0) {

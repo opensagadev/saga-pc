@@ -2347,7 +2347,7 @@ extern "C" f32 PostGaussianWeight(f32 x, f32 y, f32 sigma) {
 }
 
 /* Fills the 13 diamond taps (|x| + |y| <= 2) of a unit-sigma Gaussian, weights normalised to scale. */
-extern "C" void PostGaussianKernel(i32 width, i32 height, NUVEC4 *taps, f32 scale) {
+static void PostGaussianKernel(i32 width, i32 height, NUVEC4 *taps, f32 scale) {
     f32 texel_width = 1.0f / (f32)width;
     f32 texel_height = 1.0f / (f32)height;
     f32 total = 0.0f;
@@ -6656,7 +6656,7 @@ extern "C" {
 
     i32 special_debug = 0;
 
-    i32 NuSpecialFindDisplay(NUGSCN *scene, nuhspecial_s *handle, char *name, i32 report_missing) {
+    static i32 NuSpecialFindDisplay(NUGSCN *scene, nuhspecial_s *handle, char *name, i32 report_missing) {
         NUDISPLAY_SPECIAL *special;
         i32 index;
         if (scene == NULL) {

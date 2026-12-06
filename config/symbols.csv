@@ -320,7 +320,7 @@ address,symbol,size,ctype
 0x41dad0,_DrawWeapons,1768,
 0x41e1c0,?DrawExtraCharacterLayerBits@@YAXPAUgameobject_s@@HPAUnumtx_s@@PAUanimpacket_s@@H1@Z,255,"void __cdecl(GAMEOBJECT*,i32,NUMTX*,ANIMPACKET*,i32,NUMTX*) private optimizer ABI"
 0x41e2c0,_DrawCharacterAttachments,497,
-0x41e4c0,_DrawParaphernalia,4024,void __cdecl(GAMEOBJECT*)
+0x41e4c0,?DrawParaphernalia@@YAXPAUgameobject_s@@@Z,4024,void __cdecl(GAMEOBJECT*)
 0x41f480,_DrawGameObjectsDraw,478,void __cdecl(i32)
 0x41f660,_DrawGameObjects,110,
 0x41f6d0,_ActivateCharacter,529,"GAMEOBJECT * __cdecl(char *, NUVEC *, i32)"
@@ -1790,7 +1790,7 @@ address,symbol,size,ctype
 0x491620,?Hub_MakeListCharactersAvailable@@YAXPAF@Z,311,
 0x491760,?HubChooseRandomCharacter@@YAHPAF@Z,155,
 0x491800,_Hub_GetRandomCharType,56,i32 __cdecl(void)
-0x491840,_HubGoneThroughDoor,595,
+0x491840,?HubGoneThroughDoor@@YAXPAUWORLDINFO_s@@@Z,595,
 0x491aa0,_LSW_Hub_UpdateAI,130,
 0x491b30,_Condition_InHubAreaInit,56,"void *__cdecl(AISYS *,char *,AISCRIPT *)"
 0x491b70,_Condition_InHubArea,19,"f32 __cdecl(AISYS *,AISCRIPTPROCESS *,AIPACKET *,char *,void *)"
@@ -2781,7 +2781,7 @@ address,symbol,size,ctype
 0x004e6570,_HothEscapeD_Update,30,void __cdecl(WORLDINFO *)
 0x4e6590,?AsteroidChase_FindPopBits@@YAXPAUWORLDINFO_s@@@Z,100,private same-TU void (WORLDINFO *esi)
 0x4e6600,_Asteroid_PartKill,181,
-0x4e66c0,_Asteroid_AddParts,546,
+0x4e66c0,?Asteroid_AddParts@@YAXPAUGIZMOBLOWUP@@@Z,546,
 0x4e68f0,_Asteroids_Reset,630,
 0x4e6b70,_Asteroids_Update,450,
 0x4e6d40,_DrawFalconSpotLights,505,

@@ -2410,7 +2410,7 @@ extern "C" {
         }
     }
 
-    void MakeWingFormation(NUVEC4 *start, NUVEC4 *target, f32 duration, i32 mode) {
+    static void MakeWingFormation(NUVEC4 *start, NUVEC4 *target, f32 duration, i32 mode) {
         DOGFIGHT_GROUP *group = SelectFreeFlightGroup();
         __declspec(align(16)) NUVEC4 offset;
         u16 angle;
