@@ -593,7 +593,7 @@ extern "C" DWORD __stdcall PCSoundStreamWorker(void *context) {
 }
 
 extern "C" {
-    i32 PCSoundStreamSerial = 0;
+    static i32 PCSoundStreamSerial = 0;
 }
 
 SoundQueue::SoundQueue(IDirectSound8 *factory_value, i32 mode) {
@@ -605,7 +605,7 @@ SoundQueue::SoundQueue(IDirectSound8 *factory_value, i32 mode) {
     memset(pending_path, 0, sizeof(pending_path));
     memset(current_path, 0, sizeof(current_path));
     wave_format.wFormatTag = 1;
-    switch (mode) {
+    switch (format_mode) {
         case 1:
             wave_format.nChannels = 1;
             wave_format.nSamplesPerSec = 22050;
@@ -671,11 +671,8 @@ SoundQueue::SoundQueue(IDirectSound8 *factory_value, i32 mode) {
     descriptor.format = &wave_format;
     IDirectSoundBuffer *temporary = NULL;
     volume_sink = NULL;
-    timer_callback = (LPTIMECALLBACK)INVALID_HANDLE_VALUE;
-    event = INVALID_HANDLE_VALUE;
-    count = 0;
-    read_index = 0;
-    write_index = 0;
+    timer_callback = (LPTIMECALLBACK)(event = INVALID_HANDLE_VALUE);
+    count = read_index = write_index = 0;
     decoder_state = -1;
     loop_flags = 0;
     stream_running = 0;
