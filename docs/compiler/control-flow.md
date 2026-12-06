@@ -50,6 +50,13 @@ So more `ret` in retail than in ours means an enclosing `if` with one return whe
 returns, and fewer means the reverse (sharpens I17 and I58; `Action_SetPath` exact at the first
 compile).
 
+A `bool` function that returns `xor eax, eax` / `mov eax, 1` (and its callers test `al`) returns the
+value of an `&&`, `||` or comparison, which VC8 types `int`; `return true;` / `return false;` give
+`xor al, al` / `mov al, 1`. A search loop with `if (...) { if (x == K) break; return true; }` was a
+found flag and one `return found && x != K;` (`MenuCanChangeMultisample`, exact; changing the
+return type to `i32` instead matches the function but loses its two callers, which test `al`). An `int` 0/1 stored into a byte (`positive[face] = dot >= 0.0f ? 1 : 0;`) gives the same
+`eax` forms (`PostShadowComputePlanes`, open).
+
 The copies of a `return result;` read the variable. Where the result was never assigned on that path
 they return the register its initial constant sits in (`mov eax, ebx`), which is how to tell a result
 variable from early `return K;` statements ([How a constant gets a register](registers.md#how-a-constant-gets-a-register-read-from-c2dll-traced)).

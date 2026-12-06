@@ -281,6 +281,19 @@ So before comparing priorities of two swapped variables, check these three signs
 `EAX` at each `ret`, where a loop's base pointer is loaded, and whether a constant-count loop ends in
 `sub / jne` or `sub / test / jne`.
 
+**A pointer parameter whose register becomes the loop cursor (round 85).** Retail loads a pointer
+parameter into a callee-saved register at the entry, uses it for the code in front of a loop, keeps
+stepping that same register as the loop's cursor (`mov ebx, ebp / add ebp, 0xc` at the bottom), and
+reloads the parameter from the stack behind the loop (`mov ebx, [esp+N]` for `points[index]`), where
+ours keeps the parameter in one register and copies it (`mov ebx, esi`). That is a cursor local
+assigned right after the guard (`current = points;`) and used instead of the parameter in the code
+before the loop; the parameter is then referenced only behind the loop and gets a lifetime of its own.
+Values that retail computes behind the loop's zero-trip test (`lea ebp, [ebx+0xc]`, `1.0f - step`)
+were written inside the body and hoisted to the preheader: `next = &points[index + 1];` at the top of
+the body with `current = next;` at its end, `f32 phase = 1.0f - step;` in the body
+(`DrawRopeCurved`, exact; also `++sample, phase -= step` in the inner `for` header for the slot order,
+and `2.0f * phase * complement` for retail's `fadd st(0), st(0)`).
+
 ### Where a parameter is loaded (round 75)
 
 Read from c2.dll (`Globregs`: `ReachingOccurGenKill`, `GrgPropagateSetsForwards`,
