@@ -677,7 +677,7 @@
     "src/legoapi/minicamcut.cpp": "0e108d6c119258915bffacf1ef1eea0a49ac71cbda2f494e6f1c0bcf49a244d5",
     "src/legoapi/minikits.cpp": "82cbb7932ea46bf061359e94ba82e2eada7a1baad291ff1bb33fb6cd8a6f3d2e",
     "src/legoapi/mission_diagnostic.cpp": "f5026725b0056ec0e30412df2ca1322a57ee65121ee401fe45ea1496c2758c3c",
-    "src/legoapi/missions.cpp": "23101c92f28e7af1aa9b8fc0f63e7ea8feea3f7e470da401511002d2d0c5271c",
+    "src/legoapi/missions.cpp": "a7faf5f2671fd7682134cf567231346fa039ee41bbe520c5ef3c060032650a0c",
     "src/legoapi/movies.cpp": "0e0afb9f8db84682194208fc84152c043f659787e5cc86a992c9b42963e92272",
     "src/legoapi/netplay.cpp": "9ce20a1195e39521115d5f6a1aede5da8f3cebd92dfa31529462e3fa90520323",
     "src/legoapi/particles.cpp": "ff3a5f18006cfc3276309102516146a6725478966e64022766374c61f06cb097",
@@ -720,7 +720,7 @@
     "src/legogame/camera.cpp": "979e14269262fdc6ca150f32d0e279c4373866b3300ef2e51f43120ee2b362b7",
     "src/legogame/chris.cpp": "d9d876652fd1bb3bcd0a09058653c498a9ec78192b824163b32928fd7808f94e",
     "src/legogame/config.cpp": "b82ce3a580c7d83d2743d5ccf1b64c3c684abbe9ecc830d071f98693dd611ef7",
-    "src/legogame/creature.cpp": "10d08be82c049dd9609ea0797d76f9d327c4a311250bbb4c84fb95be92cd4499",
+    "src/legogame/creature.cpp": "df948fbd0500460a79d2df496f2997d9f95d69fd500300ff1d6c6bd97814fd81",
     "src/legogame/customise.cpp": "1c5542bc9be9206030e37966dfc34508dae60db6ffb0c2ec6e6c5f3f9dbb1daa",
     "src/legogame/detonator.cpp": "ab10097fbae03375abe2e8a66c1d3fc96d9363960d5f2cbff8085809bca5c3ec",
     "src/legogame/dropinout.cpp": "51ebdbac0103a7f11ceca6d1663c7245f71070391a8eee93f52035331ea2ddbb",
@@ -1037,7 +1037,7 @@
     "build/obj/legoapi/minicamcut.obj": "6bdef0a3eb4ce24f3272294ecfdb807e577bcb9c9b4ebada9be0b446620bd922",
     "build/obj/legoapi/minikits.obj": "2ac8066bed11bc3253389a7b0d4a98a33b53d287c35599a2ce1a193a598a81d6",
     "build/obj/legoapi/mission_diagnostic.obj": "57327fc48b9d19c4df71bf5dc087812628c78ed07a4eeaa6a7a29de4ad880d4b",
-    "build/obj/legoapi/missions.obj": "3e8c2929a517a2ad0cc5101bc5199121f2c376f33ccef73c79a1e84ffbd9cff7",
+    "build/obj/legoapi/missions.obj": "491b1909b6603ed3dff913fec681a413b043ba9bbcdb52cd8d8631620e72ef34",
     "build/obj/legoapi/movies.obj": "ca549d4cbd443d1179b763dc7ea27f25f6826efd54dc22e92380f01c4fd9280c",
     "build/obj/legoapi/netplay.obj": "ee7773700458262e4fb337e8541a1c24a45ac867c635458d642d97f270395639",
     "build/obj/legoapi/particles.obj": "169f50f751320d7e23d1b2552d48e8accbceffc1918367e4170182b8920eb182",
@@ -1086,7 +1086,7 @@
     "build/obj/legogame/camera.obj": "2ed7381f292078d36649aab5ebec90c65682b9ecce1ae8f5040629616d5cb82c",
     "build/obj/legogame/chris.obj": "0f3d1d6af6d3928754108314e535660c1dcb98a864835ef83ba78338c31aca3b",
     "build/obj/legogame/config.obj": "7f4cf2578eeff316a2a96fb75ea20eea2d54d8997c2a9626910916ecbe95bc07",
-    "build/obj/legogame/creature.obj": "37bb40c612944afd4ed6b74dc6ddd4f40e7419f911a94cf87727141ffb338863",
+    "build/obj/legogame/creature.obj": "1b8c4ff6ea4e899eb936167de9ff2fedebd7b3ab1de12978a3677ffdeeba95e6",
     "build/obj/legogame/customise.obj": "f6bf5b4ac2a5aaf8a331fa54262c577dd4888fa99746bb2b03dc47d65a5412e8",
     "build/obj/legogame/detonator.obj": "76c633e226a7272d0124717d7f4edcea3c20e125b4d6653c69fcc66e6793b6c0",
     "build/obj/legogame/dropinout.obj": "b44241d21c9a3446dafca8082fb04597f2b8f045476b59f47c40a5ac6f664f1b",
@@ -9222,29 +9222,21 @@
         "src/legogame/creature.cpp"
       ],
       "target_size": 1355,
-      "exact_match": false,
+      "exact_match": true,
       "objects": [
         {
           "unit": "src/legogame/creature.cpp",
-          "base_size": 1346,
-          "exact_match": false,
+          "base_size": 1355,
+          "exact_match": true,
           "target_sha256": "2ccee77b929424742a511598677a403631799eb189434492763782917990c562",
-          "base_sha256": "b9093e8abaa61a731760416e56d7cad3d2530ef9d6a75f91be8845c7a17a73a7",
-          "relocation_count": 77,
+          "base_sha256": "2ccee77b929424742a511598677a403631799eb189434492763782917990c562",
+          "relocation_count": 78,
           "comparison_unit": "0041f940-00f312e85b0d",
-          "objdiff_percent": 95.02556
+          "objdiff_percent": 100.0
         }
       ],
-      "diff_class": "structural",
-      "diff_hunks": 14,
-      "idioms": [
-        "I4",
-        "U3",
-        "U7",
-        "?"
-      ],
-      "status": "different",
-      "objdiff_percent": 95.02556
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "InitAICreatures",
@@ -148695,29 +148687,21 @@
         "src/legoapi/missions.cpp"
       ],
       "target_size": 911,
-      "exact_match": false,
+      "exact_match": true,
       "objects": [
         {
           "unit": "src/legoapi/missions.cpp",
-          "base_size": 915,
-          "exact_match": false,
+          "base_size": 911,
+          "exact_match": true,
           "target_sha256": "de0171c1a1082e4aff78d05710733c894de28558922a58f3a99b85fc55eb7c5e",
-          "base_sha256": "e6ca1f9383410c0d6f3a3c1f69cc5cc7215a213bc37bff8393312a60356ef38e",
+          "base_sha256": "de0171c1a1082e4aff78d05710733c894de28558922a58f3a99b85fc55eb7c5e",
           "relocation_count": 46,
           "comparison_unit": "0058a540-a81c8508cd91",
-          "objdiff_percent": 97.30741
+          "objdiff_percent": 100.0
         }
       ],
-      "diff_class": "structural",
-      "diff_hunks": 14,
-      "idioms": [
-        "C",
-        "U3",
-        "U7",
-        "?"
-      ],
-      "status": "different",
-      "objdiff_percent": 97.30741
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "Mission_Clear",
@@ -911784,18 +911768,18 @@
   "progress": {
     "text_bytes": 3471246,
     "mapped_code_bytes": 3348693,
-    "matched_code_bytes": 2396837,
-    "matching_percent": 69.04831867289153,
+    "matched_code_bytes": 2399103,
+    "matching_percent": 69.11359782625605,
     "padding_bytes": 114459,
-    "matched_padding_bytes": 105652,
-    "matched_code_with_padding_bytes": 2502489,
-    "matching_with_padding_percent": 72.09195199648772,
+    "matched_padding_bytes": 105658,
+    "matched_code_with_padding_bytes": 2504761,
+    "matching_with_padding_percent": 72.15740399844897,
     "fuzzy_text_data_bytes": 6896,
     "fuzzy_denominator_bytes": 3349891,
-    "fuzzy_coverage_percent": 97.3743202965025,
+    "fuzzy_coverage_percent": 97.37706465913699,
     "mapped_functions": 15907,
-    "matched_functions": 14563,
-    "objdiff_fuzzy_percent": 97.786156,
+    "matched_functions": 14565,
+    "objdiff_fuzzy_percent": 97.78891,
     "objdiff_total_code": 3341438,
     "image_bytes": 40067072,
     "mapped_bytes": 39329774,
@@ -911904,24 +911888,24 @@
   "text_coverage": {
     "original_text_bytes": 3471246,
     "mapped_reconstruction_bytes": 3348693,
-    "exact_reconstruction_bytes": 2396837,
-    "mapped_not_exact_bytes": 951856,
+    "exact_reconstruction_bytes": 2399103,
+    "mapped_not_exact_bytes": 949590,
     "excluded_import_glue_bytes": 1194,
     "text_data_bytes": 6896,
     "exact_text_data_bytes": 6896,
     "unclassified_text_bytes": 114463,
     "strict_original_text_denominator_bytes": 3471246,
-    "strict_original_text_exact_percent": 69.04831867289153,
+    "strict_original_text_exact_percent": 69.11359782625605,
     "reconstruction_scope_denominator_bytes": 3470052,
-    "reconstruction_scope_exact_percent": 69.07207730604614,
+    "reconstruction_scope_exact_percent": 69.1373789211228,
     "mapped_scope_denominator_bytes": 3348693,
-    "mapped_scope_exact_percent": 71.57529818350025,
+    "mapped_scope_exact_percent": 71.64296637523954,
     "qualification": "Unclassified text includes undiscovered code and unproven padding; these percentages compare relocated objects, not the linked image.",
     "alignment_padding_bytes": 114459,
-    "exact_alignment_padding_bytes": 105652,
+    "exact_alignment_padding_bytes": 105658,
     "unclassified_non_padding_text_bytes": 4,
-    "exact_with_padding_bytes": 2502489,
-    "exact_with_padding_percent": 72.09195199648772,
+    "exact_with_padding_bytes": 2504761,
+    "exact_with_padding_percent": 72.15740399844897,
     "padding_qualification": "Padding is int3/nop alignment fill shorter than 16 bytes between mapped extents, shorter than the alignment of the extent start it ends on; it is exact only after an exact function."
   },
   "data_members": [
@@ -913119,7 +913103,7 @@
       "metadata_sha256": "e1b7abfd571a0d62da1e606eb324ff9ae55932705d614fc67aa928442be691f8",
       "header_path": "build/data-members/all_headers.h",
       "header_sha256": "b58dae3564d22c79f01f0eeed195498c4c83b1078a3e14fe9584774fe85e8c42",
-      "geometry_object_sha256": "632161d25c6694240730172148ab9db0f7803e37c731ed8ff55b219d4c56b219",
+      "geometry_object_sha256": "96db42fed5c96aed021a8ae0cc7054a3ad6f1514dac9d54e96bde7f568cf7945",
       "toolchain_sha256": "c4a1b51fa201190a0f051049684f4203be44a19e5a9c5b6265e7c14a0d5311bc",
       "implementation_sha256": "db6c920dfee6cbdfd88ebffcb88c8dcf396265316b3b5895402a415fc77794ac",
       "headers": {
