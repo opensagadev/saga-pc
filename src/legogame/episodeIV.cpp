@@ -329,9 +329,9 @@ void DeathStarRescueB_Update(WORLDINFO *world) {
             NUVEC *position = NuSpecialGetDrawPos(&LevHSpecial[i]);
             NUINSTANIM *animation = (NUINSTANIM *)NuSpecialGetInstAnim(&LevHSpecial[i]);
             if (animation != NULL) {
+                void *data = world->current_gscn->instance_animation_data[animation->animation_index];
                 f64 frame = animation->ltime;
-                u16 index = animation->animation_index;
-                i32 finished = frame >= NuAnimEndFrameOld(world->current_gscn->instance_animation_data[index]);
+                i32 finished = frame >= NuAnimEndFrameOld(data);
                 PlaySfxByIdAndSetVolume(LevSfxId[0], position, 0.25f);
                 if (finished != 0) {
                     PlaySfxByIdAndSetVolume(LevSfxId[1], NULL, 0.4f);
