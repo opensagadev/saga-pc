@@ -3909,6 +3909,8 @@ i32 nugraphCalcCurve(nugraph_s *graph, i32 point_count) {
 extern "C" f32 nugraphGetXatT(nugraph_s *graph, f32 t) {
     i32 index;
     t *= (f32)curve_points;
+    // MATCH-EXCEPTION: The native index conversion adds 0.5 then truncates, including for negative positions.
+    // NOLINTNEXTLINE(bugprone-incorrect-roundings): retain the native index conversion.
     index = (i32)(t + 0.5f);
     if (index >= curve_points) {
         index = curve_points - 1;
@@ -3922,6 +3924,8 @@ extern "C" f32 nugraphGetXatT(nugraph_s *graph, f32 t) {
 extern "C" f32 nugraphGetYatT(nugraph_s *graph, f32 t) {
     i32 index;
     t *= (f32)curve_points;
+    // MATCH-EXCEPTION: The native index conversion adds 0.5 then truncates, including for negative positions.
+    // NOLINTNEXTLINE(bugprone-incorrect-roundings): retain the native index conversion.
     index = (i32)(t + 0.5f);
     if (index >= curve_points) {
         index = curve_points - 1;

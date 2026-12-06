@@ -255,11 +255,13 @@ void DrawMiniKitCount(f32 time, f32 scale, i32 amount, i32 total) {
     f32 y;
     WORLDINFO *world;
     char text[32];
+
     if (model == -1 || time <= 0.0f) {
         return;
     }
     factor = NuTrigTable[((i32)((f64)time * 16384.0) >> 1) & 0x7fff];
-    x = (KITPOSX - KITPOS2X) * factor + KITPOS2X;
+    x = KITPOS2X;
+    x = (KITPOSX - KITPOS2X) * factor + x;
     y = (KITPOSY - KITPOS2YPc) * factor + KITPOS2YPc;
     world = WorldInfo_CurrentlyActive();
     if (world->level_objects[model].active != 0) {
