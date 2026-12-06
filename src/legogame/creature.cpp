@@ -2534,7 +2534,7 @@ extern "C" void ParaphernaliaCommunicate(GAMEOBJECT *object, i32 reflection) {
     }
 }
 
-static void ParaphernaliaPlace(GAMEOBJECT *object, i32 model, i32 reflection, i32 locator) {
+static void ParaphernaliaPlace(GAMEOBJECT *object, i32 model, i32 locator, i32 reflection) {
     NUVEC scaling;
     NUMTX matrix;
     NUMTX reflected;
@@ -2596,7 +2596,7 @@ static void ParaphernaliaPlace(GAMEOBJECT *object, i32 model, i32 reflection, i3
     }
 }
 
-static void ParaphernaliaRemove(GAMEOBJECT *object, i32 model, i32 reflection, i32 locator) {
+static void ParaphernaliaRemove(GAMEOBJECT *object, i32 model, i32 locator, i32 reflection) {
     NUVEC scaling;
     NUMTX matrix;
     NUMTX reflected;
@@ -4445,7 +4445,8 @@ static void DrawParaphernalia(GAMEOBJECT *object) {
         } else {
             carried_reflection = NULL;
         }
-        carried_layers = AdjustLayerBits(carried->character_data->game_character->layer_mask_medium, carried);
+        carried_layers = carried->character_data->game_character->layer_mask_medium;
+        carried_layers = AdjustLayerBits(carried_layers, carried);
         if (GameDrawCharacterModel(carried->character_model, &carried->anim_packet, &matrix, NULL, carried_reflection, attachments, NULL,
                                    carried_layers)) {
             if (carried->helmet != HELMET_NONE) {
@@ -4566,10 +4567,10 @@ static void DrawParaphernalia(GAMEOBJECT *object) {
     }
     if (object->player.character_context == CHARACTER_CONTEXT_PLACE_DETONATOR &&
         object->character_model->model_data_b[object->player.context_animation] != NULL && object->player.context_phase == 0) {
-        ParaphernaliaPlace(object, 0xec, object->reflection_active, object->character_data->game_character->place_locator);
+        ParaphernaliaPlace(object, 0xec, object->character_data->game_character->place_locator, object->reflection_active);
     } else if (object->player.character_context == CHARACTER_CONTEXT_PICK_UP_DETONATOR &&
                object->character_model->model_data_b[object->player.context_animation] != NULL && object->player.context_phase != 0) {
-        ParaphernaliaRemove(object, 0xec, object->reflection_active, object->character_data->game_character->place_locator);
+        ParaphernaliaRemove(object, 0xec, object->character_data->game_character->place_locator, object->reflection_active);
     }
     if ((object->player.flags_e20 & 0x400000) != 0) {
         dco_prerotatez = 0x4000;
