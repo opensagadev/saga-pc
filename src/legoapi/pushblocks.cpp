@@ -1235,13 +1235,16 @@ static i32 edpush_Load(void *world_ptr, void *) {
     if (world->push_block_count == 0) {
         version = EdFileReadInt();
         world->push_block_count = EdFileReadInt();
+        i32 file_index = 0;
         i32 valid_count = 0;
         char special_name[256];
-        for (i32 file_index = 0; file_index < world->push_block_count; ++file_index) {
+        i32 length;
+        for (; file_index < world->push_block_count; ++file_index) {
             PUSH_BLOCK *block = &world->push_blocks[valid_count];
             i32 missing = 0;
             memset(special_name, 0, sizeof(special_name));
-            EdFileRead(special_name, EdFileReadChar());
+            length = EdFileReadChar();
+            EdFileRead(special_name, length);
             if (Gizmo_FindNuSpecial(world->current_gscn, &block->special, special_name, 1, world->gizmo_sys,
                                     const_cast<char *>("PushBlock"), block->name) == 0) {
                 missing = 1;
@@ -1291,10 +1294,10 @@ static i32 edpush_Load(void *world_ptr, void *) {
                 block->end_position_count = count;
                 for (i32 index = 0; index < count; ++index) {
                     memset(special_name, 0, sizeof(special_name));
-                    EdFileRead(special_name, EdFileReadChar());
+                    length = EdFileReadChar();
+                    EdFileRead(special_name, length);
                     special_name[16] = '\0';
-                    void *gizmo_sys = world->gizmo_sys;
-                    if (Gizmo_FindNuSpecial(world->current_gscn, &block->end_position_specials[index], special_name, 1, gizmo_sys,
+                    if (Gizmo_FindNuSpecial(world->current_gscn, &block->end_position_specials[index], special_name, 1, world->gizmo_sys,
                                             const_cast<char *>("PushBlockLinkObject"), block->name) == 0) {
                         --block->end_position_count;
                     }
