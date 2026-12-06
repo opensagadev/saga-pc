@@ -32,7 +32,9 @@ order that no interfering, already placed variable holds.
 - `cost` is 2 per reference in the block (an assignment counts like a use), less where the value could
   be a memory operand.
 - `pressure` is the number of register candidates referenced in that block: the variables, and every
-  integer constant and global or function address the function uses more than once ([Constants in registers (U8)](#constants-in-registers-u8)).
+  integer constant and global or function address ([Constants in registers (U8)](#constants-in-registers-u8)).
+  A constant with a single use counts too: it is dropped only after the priorities are summed. The
+  constants of a loop body are loaded in the block in front of the loop and count there as well.
 - `weight` is 1 in straight-line code and grows with loop depth. Measured for a lone variable against
   a straight-line use counted as 1: 4 per use in a loop plus 2 once for the loop, 12 plus 6 nested,
   16 plus 8 three deep. A use inside an `if`/`else`/`switch` arm counts in full.
@@ -166,7 +168,77 @@ places. Their block lines show how many points are missing (a reference is 2 x p
 block lived through costs pressure x weight); look for a source form that adds or removes exactly
 that. If the priorities already agree with retail and a cost entry decides, find the waiting candidate
 behind the cost. Parameter ids count from 1 in reverse order (in a member function `this` is 1 and the
-written parameters count from 2, last one first), locals follow in declaration order.
+written parameters count from 2, last one first), locals follow
+([Two variables, block by block](#two-variables-block-by-block-round-71) has the order seen in the trace).
+
+### Two variables, block by block (round 71)
+
+`pri2 <unit> <function> <A> <B>` (filed with the tracer scripts; `-s` adds the source text of every
+block, `-p N` picks the allocation pass) runs the tracer on one function and prints the candidates in
+allocation order and, for the two named variables, one line per basic block: file lines, pressure,
+weight, what one reference is worth there (`2 x pressure x weight`), the references and contribution
+of each variable, the running gap, and the other candidates of the block. A variable is named as in
+the source or as `par#N`, `loc#N`, `tmp#N`, `num=X` from the candidate list. The names are guessed
+from the ids (parameters from the last; locals in the order of their first mention in the body, an
+initialised declaration being a mention; the `/GS` cookie of a function with local arrays takes id 1
+and shifts all of them), so check them against the reference counts. A variable listed twice has two
+lifetimes. Float code has an allocation pass of its own; the tool takes the first pass that has both
+names.
+
+```
+A = processor (par#6)  pri -1 -> EBP
+B = packet (par#5)     pri 0 -> EBX
+blk  lines      press wt  ref=2pw | A refs contrib | B refs contrib | A-B  run | other candidates
+2    2044           5   1      10 | live       -5 |    0       +0 |   -5   -5 | params (K) (K) (K) count~ i~
+4    2047-2048      3   2      12 |    1      +12 |    1      +12 |   +0   -5 | value params~ count~ i~
+13   2059           1   1       2 |    1       +2 |    .        . |   +2   -3 |
+14   2055-2057      1   1       2 |    1       +2 |    .        . |   +2   -1 |
+```
+
+Reading it: the two variables only move against each other in the blocks where one is referenced or
+live and the other is not; the rest cancels. For each of those blocks ask what the source could have
+had there: one more reference of the variable, or one more candidate in the block (each adds
+`2 x weight` per reference of everything else in it and takes `weight` from everything that lives
+through it). On equal priority the candidate with the earlier first definition goes first; parameters
+whose loads are hoisted into the same block go from the last parameter to the first.
+
+- **`return K;` written in each arm.** A constant in a block is a candidate of that block. `if (c)
+  { p->m = a; } else { p->m = b; } return 1;` has the two stores in blocks with pressure 1 (the
+  pointer alone); with `return 1;` at the end of each arm the 1 is in both blocks, the pressure is 2,
+  and each reference of the pointer there is worth 4 instead of 2. The emitted code is the same
+  (VC8 copies the return into both arms anyway). `Action_ResetTimer`: `processor` -1 against `packet`
+  0, retail has `processor` first (`EBX`); the lines above show the only blocks where they differ, 13
+  and 14, the two stores of the timer. With `return 1;` in the arm and again behind it `processor`
+  has 3 and the function is exact. So when the variable that should win is stored or read in the
+  closing arms of the function, look for a `return K;` (or another constant statement) that the
+  original had in each arm.
+- **A parameter is one lifetime per group of uses.** A parameter used only inside a loop is loaded in
+  front of that loop and does not exist before it; used in two loops that do not reach each other
+  (the arms of an `if`) it is two candidates. `CutSceneFindModel` (open): ours has `name` as two
+  pieces of one reference each (2 and -8, both `EBX`) in front of `character_id` (-11, `EBP`).
+  Retail loads `name` once in the entry block, into `EBP`: one lifetime over the whole function,
+  which sums to about -16 and comes after `character_id`. Checked with a probe: any reference to `name` in
+  the entry block gives retail's registers. A statement there that names `name` and emits nothing
+  but the load is not found (a copy into a local is propagated away; arm order, early returns and a
+  shared index do not join the pieces).
+- **A full tie between parameters** is not a block question. `DrawMenuButtonPromptsEx` (open): `red`,
+  `green`, `blue` and `alpha` are passed on three times each, all four have priority 26, and the
+  three registers left go to `alpha`, `blue`, `green`; retail has `red`, `green`, `blue`. A
+  micro-test gives ours for parameters whatever the order of the arguments or of copies into locals,
+  and retail's assignment when the four values are locals assigned in the order red to alpha (members
+  of a structure filled in front of an inlined call). What would number the four the other way round
+  in the original is not found.
+- `Attractos_Reset` (open): `index` 177 against `progress` 174, retail has `progress` first. The body
+  of the `if` (pressure 11, weight 2) gives `progress` 176 for four references and `index` 132 for
+  three; the increment block gives `index` 40 and costs `progress` 10. One more candidate in the body
+  (+4 for `progress`), in the block of the call and the `progress` test (+6), or one fewer in the
+  increment block (+10) would turn it. Named word and mask locals, `? 1 : 0`, the order of the four
+  statements, a `while` loop, nested `if`s and a `void *` parameter with a cast local leave the two
+  where they are; `index < 32` first and `&world->attractos[index]` change the code.
+- `Door_FindByIndex` (open, see above): `world` -20, `position` -26; they differ in the blocks of
+  `if (position == NULL)` (pressure 2) and of the distance call (pressure 3), and in the loop's
+  increment block (pressure 5, `world` +20). One more candidate in either of the first two would
+  make it a tie, which `position` wins.
 
 ### Static functions
 
@@ -314,21 +386,109 @@ Natural changes that move a value between the kinds or add or remove a turn:
 the two operands of an addition into a canonical order that follows the identity of the values, not
 the written order: `a + n + 1`, `n + a + 1` and `&a[n + 1]` compile the same.
 
+### The mechanism (read from c2.dll, checked on micro-tests)
+
+An address has no rule of its own. `[a + b]` is the integer addition `a + b`, and its operands were
+already sorted by the optimizer with the key of [x87 operand order](x87.md#the-key): `OptCmpHashVal`
+compares the 32-bit key each expression node carries, the larger key comes first, and code generation
+makes **the first operand the base and the second the index**. (`AddrModes` and `BuildAddr`, the c2
+functions that could form an address another way, are never entered at `/O2`.) The sort runs before and
+after the optimizer numbers its expressions; the last run that touches the sum decides. The key is
+`depth << 24 | node count << 16 | hash`, so an expression that is still a tree beats every single value;
+for the single values that meet in an address the hash is:
+
+| operand | key |
+|---|---|
+| plain variable: a parameter, a local, a member of a local structure kept in a register, a local of an inlined helper, a strength-reduced loop offset | `0x10000 + 0x20 * symbol number` |
+| a value used more than once, which the optimizer numbered (`index * size` used in two addresses, a sum) | `0x10000 + (0x40 * entry number) mod 0x10000` |
+| a pointer loaded from a field (`p->array`), the address `p + offset` being entry `N` | `0x10008 + 0x4000 * (N mod 4)` |
+
+Predicted and measured on 24 generated functions (a loaded pointer against a shared `index * 16`, with 0
+to 512 dummy comparisons in front to move both numbers): all 24 right. Three rules in source terms follow.
+
+**1. Two plain variables: the one with the higher symbol number is the base.** Symbols are numbered in
+this order: parameters from the last, the function's locals, then the members of local structures in
+the order the function's own text first names them (`line.data` is a symbol of its own once the
+structure's fields live in registers), then, while the inlined calls are expanded, each helper's locals
+and the structure members that only helpers name. So in an inlined scan `line->data[i]` over a local
+`line`:
+
+- the caller names `line.data` somewhere in its own text (before or after the call): the member is
+  numbered before the helper's `i`, and `i` is the base, `[i + data]`;
+- only inlined helpers touch the member: it is numbered after `i`, and the pointer is the base,
+  `[data + i]`.
+
+`ShaderCompilerParser::LoadSourceLines`: retail has `mov cl, [esi+eax]` (pointer first) in the inlined
+`ShaderLineIsDirective`, ours had `[eax+esi]` because the loop body said
+`text.AppendBytes(line.data, line.length)`. Retail keeps a 25-byte out-of-line helper right behind
+`ShaderLineIsDirective` that nothing calls and that does exactly this append; called as
+`AppendTextLine(line)` the function is exact. A swapped pair in an inlined helper is therefore a mark
+of a second helper that the caller's text hides: look for an uncalled out-of-line copy next to it.
+
+Open in this rule: `NetworkObjectManager::RemoteCall`, `ObjectCall` and `ObjectOwnerCall`. The pair is
+`data->bytes + read_offset` of the inlined `PrependByte`/`Prepend16` on the copied message, two members
+of one local structure. They are numbered in the order the inlined copy constructor assigns them
+(`data` first, so `read_offset` gets the higher number and is the base); retail has `data` as the base.
+The constructor's out-of-line copy and the order of the four stores fix `data` first, and reordering
+the constructor in a micro-test is the only change found that turns the pair.
+
+**2. A pointer loaded from a field against an offset.** `N` is the number the optimizer gave the
+address `p + offset` of the field, counted as in [x87: where the number comes from](x87.md#the-key)
+(a load through a new pointer 3, an operator or comparison 1, a bitfield test above bit 0 one more).
+
+- Offset is a strength-reduced loop index or a variable: the loaded pointer is the base unless
+  `N mod 4 == 0` (measured: zero to four dummy comparisons in front of a loop over `s->portals[i]`
+  give offset, pointer, pointer, pointer, offset as the base).
+- Offset is a shared `index * size` with entry number `n`: the pointer is the base when
+  `0x4000 * (N mod 4) + 8 > 0x40 * n mod 0x10000`. With fewer than 128 entries in front that is again
+  `N mod 4 != 0` (entry numbers start at 128, and a later pass of the optimizer continues at the next
+  multiple of 32); above entry 256 the pointer needs residue 2 or 3, above 512 residue 3, above 768 it
+  never wins, and at 1024 the cycle starts again.
+
+So a swap of this kind is the same finding as a lone swapped x87 pair: the code **before** the first use
+of the pointer has 1 to 3 expressions more or fewer than retail's. The same count decides other operand
+orders too. `BackFlipCode`: retail loads the animation index before the model pointer in
+`object->character_model->model_data_b[object->player.context_animation]`, ours the pointer first; the
+index side wins when the address of `context_animation` has a residue other than 0, one more than ours.
+The test in front of it reads bit 20 of the player's flag word; as a bitfield member
+(`jump_press_held`, set where a jump starts, cleared when the button is released) it is one expression
+more, and the function is exact. The same member in `JumpCode` and the three places that set it
+compiles to the same code as the mask.
+
+Needed and not found (each would be a statement that adds or removes expressions without changing the
+emitted code): `Signals_Load` (`N` = 165, retail offset first: one less or three more),
+`NuPortalResetActive` (`N` = 164, retail pointer first: any other residue; its sibling
+`NuPortalSetActive` has the same swap), `DrawMiniKitCount` (`N` = 283 against the shared `model * 16`
+at 284, retail offset first: one or two more), `Hub_UpdateMiniKits` (residue 0, retail pointer first).
+
+**3. A pointer and the result of a call.**
+
+| source | address |
+|---|---|
+| `p += f() + 1; use(p);` | `[p + result + 1]` |
+| `q = p + f() + 1; use(q);` with another local | `[result + p + 1]`, the sum in the result's register (`lea eax, [eax+edi+1]`) |
+| `use(p + f() + 1)` | `[result + p + 1]`, the sum in the next scratch register (`lea ecx, [eax+edi+1]`) |
+
+Measured, not derived from the keys: the three spellings go through the same comparisons in the trace
+(the call result has the tree key of the call in one sort and key 0 in the next), and only the first,
+which assigns to its own operand, comes out with the pointer first. `Action_FaceLocator`:
+`name = value + NuStrLen("name") + 1; ... AIPathFindLocator(sys, name);` with a local of its own, where
+the siblings that are exact with `value += ...` have the other order in retail too.
+
+### Earlier findings, in these terms
+
 | change | effect |
 |---|---|
-| two parameters | the earlier parameter is the base |
+| two parameters | the earlier parameter is the base (rule 1: parameters are numbered from the last) |
 | two locals | the one assigned later is the base |
-| a loaded field or global and a parameter | the loaded value is the base |
-| `use(p + f() + 1)` | `[result + p + 1]` |
-| `p += f() + 1; use(p);` | `[p + result + 1]` |
-| an offset derived from a loop index, and a pointer field | with the parameter used directly the offset is the base, with a local copy of the parameter the pointer is |
+| a loaded field or global and a parameter | the loaded value is the base (rule 2, unless the residue is 0) |
+| an offset derived from a loop index, and a pointer field | with the parameter used directly the offset is the base, with a local copy of the parameter the pointer is (rule 2: the copy moves `N`) |
 
 **The order also depends on how many values the function created before the address** (measured on the
-spill-slot and register-only class, 2026-12-04). The key of a loaded pointer field is the pool number of
-its temporary, with the period of 4 that [x87 operand order](x87.md#operand-order-u9-i25) rule 3 has, and
-every *used* local variable before the address takes a number. One variable more or less before the
+spill-slot and register-only class, 2026-12-04): this is `N` of rule 2, and every *used* local variable
+before the address takes a number. One variable more or less before the
 address flips base and index of every such address after it; an unused declaration changes nothing
-(control on `pathEditor_Enter`). So for a base and index swap that the table does not explain, count
+(control on `pathEditor_Enter`). So for a base and index swap that the rules do not explain, count
 variables, do not rewrite the address:
 
 - **Which loops share an index variable.** A loop that reuses the function's `index` against a loop with
@@ -337,7 +497,8 @@ variables, do not rewrite the address:
   locator loop has its own, the other three share one), `fun_00602a90` (the morph-target loop has its
   own). Try each loop on its own: in `CutSceneSwapStreamAsset` the third loop alone, or all four, on
   their own index fix the addresses and permute two spill slots instead; only the first loop is exact. `pathEditor_Enter` gets its three route addresses right
-  with one of the three list loops on its own index (one inlined `strcpy` pair stays open).
+  with one of the three list loops on its own index (one inlined `strcpy` pair stays open: retail has
+  `[difference + source]`, as every micro-test of the intrinsic gives, ours the reverse in this one place).
 - **A local alias of a global.** `GIZMOTYPES *types = gizmotypes;` or `world = WORLD;` followed by uses
   of the alias is one variable more than reading the global at each use. VC8 loads the global once
   either way when nothing is stored in between, so the code is the same except for the address order.
@@ -388,3 +549,67 @@ stores behind the `if` chain is not it.
 A value tested for zero and still in a register on the fall-through is known to be zero there (`push
 eax` for a literal `0`). That needs the tested value in a register, which a global read once for the
 test never is; only a local copy read before the test reproduced it.
+
+### How a constant gets a register (read from c2.dll, traced)
+
+The steps inside `Globregs`, in order:
+
+1. `CmdIdentifyImmedCandidates` turns the immediate operands of one value into uses of one constant
+   symbol where `CmdCanEnregImmed` allows it. The signed and the unsigned 1 are the same symbol. A zero
+   moved into a variable that is itself in a register is not a use.
+2. The constant is then a variable like any other: it gets lifetimes, and each lifetime is cut into
+   pieces without a call inside. A piece with one reference is dropped (`SpillObvious`): the immediate
+   stays.
+3. `Spillcosts` gives each piece a benefit. A use counts 1 times the block weight when the other
+   operand is memory (a store to memory, `cmp`/`test`/`add` of a memory operand) and 0 when it is a
+   register (`mov eax, K` for a return, a compare of a register). The load counts minus 1 times the
+   block weight. A store into a local counts 0 while the local is a register candidate and 1 once the
+   local is spilled.
+4. `Color` gives a register to a piece with a benefit above 0. A piece at 0 goes to `SpillOrDefer`,
+   and `RestrictToReg` saves it when it has a preferred physical register that is free over the whole
+   piece: the piece is restricted to that register and coloured. A return value prefers `EAX`.
+   The profile-guided filter `GrgSpillCheapSyms` is not run in this build.
+
+So one store of a constant to memory plus a return of the same constant is a piece with benefit 0 that
+gets `EAX` if `EAX` is free from the store to the return: `mov eax, 1 / mov [g], eax / ... / ret`
+with no second `mov eax, 1`. This is what the script actions with one `if (first_time == 0) return 1;`
+guard show (15 exact ones). A guard that keeps a value in `EAX` (`sys == NULL || first_time == 0`
+with the system pointer just loaded) blocks the register and both constants stay immediates.
+
+**Source rule: a result variable returned once.** Retail loads the initial value of a result into a
+callee-saved register at the top (`mov ebx, 1 / mov [slot], ebx`, or a zero register), a path that
+gives up returns that register (`mov eax, ebx`), and another path returns a literal
+(`xor eax, eax`). That is one `return result;` at the end, behind nested guards, with every arm
+assigning the result (`available = 0;`), not an early `return K;` in the arms: the copies VC8 makes of
+the one return block ([Return blocks](control-flow.md#return-blocks)) read the variable, and on the
+paths that never assigned it the variable still is the constant's piece. Early `return K;`
+statements give each path its own literal and the constant no register. Exact this way:
+`NetworkObjectManager::SendPushMessage` (`i32 available = 1;`, both the single-peer and the
+all-peers arm clear it, one `return available;`), `KnotHelper::CreateObject` (`SplineKnot *knot =
+NULL;` before the guards, `if (spline != NULL) { knot = new SplineKnot; ... } return knot;`).
+
+Open, with what is known:
+
+- `Action_SnapToLocator`: retail has `mov [check_terrain], 1` as an immediate and one shared
+  `mov eax, 1`; ours holds 1 in `EAX` from the entry. Traced: the form of the returns, the type of the
+  flag, a second guard and a shared return block do not change it; `EAX` held by something else through
+  the entry block does (with the system pointer tested in the first guard the entry is retail's,
+  instruction for instruction). It is the only action with one guard and a `/GS` cookie; what holds
+  `EAX` in the original is not found.
+- `Episode_CountOpenAreas`: retail loads 1 a third time at the join behind the story-or-freeplay arm;
+  the pieces of the constant are cut differently, which follows from which of the globals are in
+  registers there.
+- `Episodes_ConfigureList` is not a constant difference: the step-14 index of the prior episodes
+  starts at 0 in retail with the offset 4 of the area ids in the address, and at 2 in ours with the
+  offset folded into the index. Pointer forms of the inner loop do not change it.
+- `PCGraphicsFrameRenderTexture`: the quotient of the pointer difference is in `EAX` in retail and in
+  `ECX` in ours. Traced: in ours the dividend is a variable (`ECX`, `EAX` excluded by the multiplier)
+  and the quotient the next temporary in the rotation (`ECX`). A signed test `index < 0 || index > 15`
+  makes the index a variable that gets `EAX` but lays the two returns out the other way round; the
+  existing `ContainsRecord` member, an explicit division and a `u32` index give ours.
+- `NuTexDestroy`: retail copies the texture into `ESI` for the reference drop (`mov esi, eax / test
+  esi, esi`); the inlined `NuTexRemoveReference` has a variable of its own there. Reordered arms, an
+  early return, a local and `NuTextureGetDimensions` at the destroy call do not give it.
+- `LevelObjects_InitForGame`: retail subtracts the two ranges in the registers of the globals
+  (`sub esi, edi / sub edx, ebx / cmp edx, esi`); ours copies both into scratch registers first.
+  No locals, initialised locals and either order of the two subtractions do not give it.

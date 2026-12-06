@@ -171,17 +171,20 @@ typedef struct AI_EDITOR_MODE_BANK { // size 0x184
     i16 current;                     // 0x182
 } AI_EDITOR_MODE_BANK;
 
-/* AIEDITORSETTINGS.display_options: the AI editor menu toggles that set them (label in the comment). */
-enum AIEDITOR_DISPLAY_OPTION {
-    AIEDITOR_DRAW_ALL_PATHS = 0x2,           /* "Draw All Paths" */
-    AIEDITOR_SHOW_CREATURES = 0x8,           /* "Show Creatures" */
-    AIEDITOR_SNAP_HEIGHT = 0x10,             /* "Snap Height" */
-    AIEDITOR_STOP_PLATFORMS = 0x40,          /* "Stop Platforms" */
-    AIEDITOR_SOLID_PATH_DISPLAY = 0x80,      /* "Solid Path Display" */
-    AIEDITOR_SOLID_ANTINODE_DISPLAY = 0x100, /* "Solid Antinode Display" */
-    AIEDITOR_DRAW_WALLSPLINES = 0x200,       /* "Draw Wallsplines" */
-    AIEDITOR_SHOW_CURRENT_SET = 0x400        /* "Show Current Set" */
-};
+/* AIEDITORSETTINGS.display_options: one-bit toggles set by the AI editor menus (label in the comment). */
+typedef struct AIEDITOR_DISPLAY_OPTIONS {
+    int show_routes : 1;    /* "Show Routes" */
+    int draw_all_paths : 1; /* "Draw All Paths" */
+    int unused_bit2 : 1;
+    int show_creatures : 1;         /* "Show Creatures" */
+    int snap_height : 1;            /* "Snap Height" */
+    int cursor_follows_camera : 1;  /* cursor kept at the camera */
+    int stop_platforms : 1;         /* "Stop Platforms" */
+    int solid_path_display : 1;     /* "Solid Path Display" */
+    int solid_antinode_display : 1; /* "Solid Antinode Display" */
+    int draw_wallsplines : 1;       /* "Draw Wallsplines" */
+    int show_current_set : 1;       /* "Show Current Set" */
+} AIEDITOR_DISPLAY_OPTIONS;
 
 /* AI editor settings block (0x200 bytes, zeroed by the editor initializer). */
 typedef struct AIEDITORSETTINGS {                                     // size 0x200
@@ -194,14 +197,19 @@ typedef struct AIEDITORSETTINGS {                                     // size 0x
     f32 height_offset;                                                // 0x048
     f32 script_params[4];                                             // 0x04c
     u32 script_flags;                                                 // 0x05c
-    u32 display_options;                                              // 0x060
-    f32 elapsed_time;                                                 // 0x064
-    NUMTL *path_material;                                             // 0x068
-    NUMTL *route_material;                                            // 0x06c
-    NUMTL *overlay_material;                                          // 0x070
-    void *path_scratch_cursor;                                        // 0x074
-    void *path_scratch_end;                                           // 0x078
-    AI_EDITOR_MODE_BANK modes;                                        // 0x07c
+
+    union {                                       // size 0x4
+        AIEDITOR_DISPLAY_OPTIONS display_options; /* the menu toggles */
+        u32 display_flags;                        /* the same bits as one word (antinodeEditorDrawAntinodes reads bit 8 unsigned) */
+    }; // 0x060
+
+    f32 elapsed_time;          // 0x064
+    NUMTL *path_material;      // 0x068
+    NUMTL *route_material;     // 0x06c
+    NUMTL *overlay_material;   // 0x070
+    void *path_scratch_cursor; // 0x074
+    void *path_scratch_end;    // 0x078
+    AI_EDITOR_MODE_BANK modes; // 0x07c
 } AIEDITORSETTINGS;
 
 NULISTHDR global_aiscripts = {0};
@@ -2047,9 +2055,9 @@ i32 Action_ResetTimer(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packe
         first_term = (1.0 - NuRandFloat()) * minimum;
         random = NuRandFloat();
         processor->script_timer = (f32)(random * maximum + first_term);
-    } else {
-        processor->script_timer = exact;
+        return 1;
     }
+    processor->script_timer = exact;
     return 1;
 }
 
@@ -2101,21 +2109,25 @@ i32 Action_SetCircleDirection(AISYS *system, AISCRIPTPROCESS *processor, AIPACKE
                               f32 elapsed) {
     i32 i;
 
-    if (packet == NULL || packet->owner == NULL || first_time == 0 || param_count == 0) {
+    if (packet == NULL || packet->owner == NULL) {
         return 1;
     }
-    for (i = 0; i < param_count; i++) {
-        if (NuStrICmp(params[i], "Clockwise") == 0) {
-            packet->circle_clockwise = 1;
-        } else if (NuStrICmp(params[i], "AntiClockwise") == 0) {
-            packet->circle_clockwise = 0;
-        } else if (NuStrICmp(params[i], "Reverse") == 0) {
-            packet->circle_clockwise = !packet->circle_clockwise;
-        } else if (NuStrICmp(params[i], "Random") == 0) {
-            if (NuRandFloat() > 0.5f) {
-                packet->circle_clockwise = 1;
-            } else {
-                packet->circle_clockwise = 0;
+    if (first_time != 0) {
+        if (param_count != 0) {
+            for (i = 0; i < param_count; i++) {
+                if (NuStrICmp(params[i], "Clockwise") == 0) {
+                    packet->circle_clockwise = 1;
+                } else if (NuStrICmp(params[i], "AntiClockwise") == 0) {
+                    packet->circle_clockwise = 0;
+                } else if (NuStrICmp(params[i], "Reverse") == 0) {
+                    packet->circle_clockwise = !packet->circle_clockwise;
+                } else if (NuStrICmp(params[i], "Random") == 0) {
+                    if (NuRandFloat() > 0.5f) {
+                        packet->circle_clockwise = 1;
+                    } else {
+                        packet->circle_clockwise = 0;
+                    }
+                }
             }
         }
     }
@@ -6648,7 +6660,7 @@ void aieditor_Enter(AISYS *system, NUVEC *camera_position, void *context, void *
             aieditorsettings.modes.entries[index].enter();
         }
     }
-    aieditorsettings.display_options |= AIEDITOR_SNAP_HEIGHT;
+    aieditorsettings.display_options.snap_height = 1;
 }
 
 i32 NuSpecialFindByPlatformID(NUGSCN *scene, struct nuhspecial_s *result, i32 platform_id) {
@@ -6684,7 +6696,7 @@ void aieditor_Render(f32 x_scale, f32 y_scale) {
         camera->near_clip = 0.15f;
     }
     edcamSet();
-    if (aieditorsettings.display_options & AIEDITOR_SNAP_HEIGHT) {
+    if (aieditorsettings.display_options.snap_height) {
         edbitsDrawCross(aieditor->cursor_position.x, aieditor->cursor_position.y, aieditor->cursor_position.z, 0.5f, -1,
                         aieditorsettings.path_material);
         edbitsDrawCross(aieditor->camera_position.x, aieditor->camera_position.y, aieditor->camera_position.z, 0.25f, 0xff00ff00,
@@ -7917,7 +7929,7 @@ static void pathEditorDrawPath(EDAIPATH_s *path, i32 path_index) {
     i32 route_index = 0;
     u32 colour;
     EDAIPATHNODE_s *node;
-    solid = (aieditorsettings.display_options & AIEDITOR_SOLID_PATH_DISPLAY) &&
+    solid = aieditorsettings.display_options.solid_path_display &&
             (aieditorsettings.modes.current == AiEditorPathsModeId || aieditorsettings.modes.current == AiEditorCreaturesModeId ||
              aieditorsettings.modes.current == AiEditorLocatorsModeId);
     if (aieditorsettings.modes.current == AiEditorRouteModeId) {
@@ -8034,7 +8046,7 @@ void pathEditorDrawPaths(void) {
         wall = (EDAIPATHWALL_s *)NuLinkedListGetNext(&aieditor->path_walls, &wall->link);
     }
 
-    if ((aieditorsettings.display_options & AIEDITOR_DRAW_ALL_PATHS)) {
+    if (aieditorsettings.display_options.draw_all_paths) {
         i32 index = 0;
         EDAIPATH_s *path = (EDAIPATH_s *)NuLinkedListGetHead(&aieditor->paths);
         while (path != NULL) {
@@ -8648,8 +8660,7 @@ void pathEditor_cbRenameNodeMenu(eduimenu_s *parent, eduiitem_s *item, u32 event
 }
 
 void pathEditor_cbDrawWallsplinesToggle(eduimenu_s *menu, eduiitem_s *item, u32 event) {
-    aieditorsettings.display_options =
-        (aieditorsettings.display_options & ~AIEDITOR_DRAW_WALLSPLINES) | (((u32)item->flags & EDUI_ITEM_HIGHLIGHTED) << 9);
+    aieditorsettings.display_options.draw_wallsplines = item->flags & EDUI_ITEM_HIGHLIGHTED;
 }
 
 void pathEditor_cbCnxFlagsToggle(eduimenu_s *menu, eduiitem_s *item, u32 event) {
@@ -9244,38 +9255,31 @@ static void AiEditorClearMainMenu(void) {
 }
 
 void aieditor_cbDrawAllToggle(eduimenu_s *menu, eduiitem_s *item, u32 event) {
-    aieditorsettings.display_options =
-        (aieditorsettings.display_options & ~AIEDITOR_DRAW_ALL_PATHS) | (((u32)item->flags & EDUI_ITEM_HIGHLIGHTED) << 1);
+    aieditorsettings.display_options.draw_all_paths = item->flags & EDUI_ITEM_HIGHLIGHTED;
 }
 
 static void AiEditorDisplayBit4(eduimenu_s *menu, eduiitem_s *item, u32 event) {
-    aieditorsettings.display_options =
-        (aieditorsettings.display_options & ~AIEDITOR_SNAP_HEIGHT) | (((u32)item->flags & EDUI_ITEM_HIGHLIGHTED) << 4);
+    aieditorsettings.display_options.snap_height = item->flags & EDUI_ITEM_HIGHLIGHTED;
 }
 
 void aieditor_cbSolidPathDisplayToggle(eduimenu_s *menu, eduiitem_s *item, u32 event) {
-    aieditorsettings.display_options =
-        (aieditorsettings.display_options & ~AIEDITOR_SOLID_PATH_DISPLAY) | (((u32)item->flags & EDUI_ITEM_HIGHLIGHTED) << 7);
+    aieditorsettings.display_options.solid_path_display = item->flags & EDUI_ITEM_HIGHLIGHTED;
 }
 
 static void AiEditorDisplayBit8(eduimenu_s *menu, eduiitem_s *item, u32 event) {
-    aieditorsettings.display_options =
-        (aieditorsettings.display_options & ~AIEDITOR_SOLID_ANTINODE_DISPLAY) | (((u32)item->flags & EDUI_ITEM_HIGHLIGHTED) << 8);
+    aieditorsettings.display_options.solid_antinode_display = item->flags & EDUI_ITEM_HIGHLIGHTED;
 }
 
 static void AiEditorDisplayBit6(eduimenu_s *menu, eduiitem_s *item, u32 event) {
-    aieditorsettings.display_options =
-        (aieditorsettings.display_options & ~AIEDITOR_STOP_PLATFORMS) | (((u32)item->flags & EDUI_ITEM_HIGHLIGHTED) << 6);
+    aieditorsettings.display_options.stop_platforms = item->flags & EDUI_ITEM_HIGHLIGHTED;
 }
 
 void aieditor_cbShowCreaturesToggle(eduimenu_s *menu, eduiitem_s *item, u32 event) {
-    aieditorsettings.display_options =
-        (aieditorsettings.display_options & ~AIEDITOR_SHOW_CREATURES) | (((u32)item->flags & EDUI_ITEM_HIGHLIGHTED) << 3);
+    aieditorsettings.display_options.show_creatures = item->flags & EDUI_ITEM_HIGHLIGHTED;
 }
 
 void aieditor_cbShowCreaturesSetToggle(eduimenu_s *menu, eduiitem_s *item, u32 event) {
-    aieditorsettings.display_options =
-        (aieditorsettings.display_options & ~AIEDITOR_SHOW_CURRENT_SET) | (((u32)item->flags & EDUI_ITEM_HIGHLIGHTED) << 10);
+    aieditorsettings.display_options.show_current_set = item->flags & EDUI_ITEM_HIGHLIGHTED;
 }
 
 static void AiEditorModeCancel(eduimenu_s *menu, eduimenu_s *child) {
@@ -9656,7 +9660,7 @@ static void antinodeEditorDrawOne(EDANTINODE_s *node, i32 segments, u32 colour, 
 }
 
 void antinodeEditorDrawAntinodes(void) {
-    i32 solid = (aieditorsettings.display_options >> 8) & 1;
+    i32 solid = (aieditorsettings.display_flags >> 8) & 1;
     EDANTINODE_s *node;
     for (node = (EDANTINODE_s *)NuLinkedListGetHead(&aieditor->antinodes); node != NULL;
          node = (EDANTINODE_s *)NuLinkedListGetNext(&aieditor->antinodes, &node->link)) {
@@ -9959,7 +9963,7 @@ void creatureEditorSaveData(AIPATHSYS *system) {
 
 i32 creatureEditor_IsSelectable(EDAICREATURE_s *creature) {
     i32 selectable = 1;
-    if ((aieditorsettings.display_options & AIEDITOR_SHOW_CURRENT_SET) && aieditor->selected_creature != NULL &&
+    if (aieditorsettings.display_options.show_current_set && aieditor->selected_creature != NULL &&
         aieditor->selected_creature->set != creature->set) {
         selectable = 0;
     }
@@ -11862,6 +11866,7 @@ i32 Action_FaceLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet,
                        f32 elapsed) {
     i32 index;
     char *value;
+    char *name;
     AILOCATOR *locator;
 
     if (packet == NULL || packet->owner == NULL || packet->owner->objptr == NULL || packet->path_info.path == NULL ||
@@ -11877,8 +11882,8 @@ i32 Action_FaceLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet,
             value = NuStrIStr(params[index], "name");
             if (value != NULL) {
                 ++index;
-                value += NuStrLen("name") + 1;
-                processor->action_data_3 = AIPathFindLocator(sys, value);
+                name = value + NuStrLen("name") + 1;
+                processor->action_data_3 = AIPathFindLocator(sys, name);
             }
         }
     }
@@ -13223,7 +13228,6 @@ i32 aieditor_Proc(f32 menu_delta_time, FRAME_PAD *pad, f32 frame_delta_time, u32
     f32 distance;
     i32 hit;
     eduimenu_s *(*process)(FRAME_PAD *);
-    AIEDITOR_RENDER_STATE *editor;
     aieditor->buttons = pad->digital_buttons;
     aieditor->buttons_pressed = pad->digital_buttons_pressed;
     if (aieditor->main_menu != NULL) {
@@ -13246,12 +13250,11 @@ i32 aieditor_Proc(f32 menu_delta_time, FRAME_PAD *pad, f32 frame_delta_time, u32
     NuVecSub(&aieditor->cursor_movement, &aieditor->cursor_position, &previous_position);
     aieditor->flags &= ~4;
     memset(&aieditor->cursor_platform, 0, sizeof(aieditor->cursor_platform));
-    editor = aieditor;
-    editor->camera_position = aieditor->cursor_position;
+    aieditor->camera_position = aieditor->cursor_position;
     terrain_height = AITerrShadow(&aieditor->cursor_position, 0.0f, 5.0f, -1);
     platform = AITerrShadowOnPlatform();
     NuSpecialFindByPlatformID(aieditor->enter_context, &aieditor->cursor_platform, platform);
-    if (aieditorsettings.display_options & AIEDITOR_SNAP_HEIGHT) {
+    if (aieditorsettings.display_options.snap_height) {
         ground_height = EShadY;
         roof_height = GetSurfaceInfoRoofHeight;
         closest = 2000000.0f;
@@ -13280,7 +13283,7 @@ i32 aieditor_Proc(f32 menu_delta_time, FRAME_PAD *pad, f32 frame_delta_time, u32
             }
         }
         aieditor->camera_position.y += aieditorsettings.height_offset;
-        if (aieditorsettings.display_options & 0x20) {
+        if (aieditorsettings.display_options.cursor_follows_camera) {
             aieditor->cursor_position = aieditor->camera_position;
         }
     }
@@ -13388,7 +13391,7 @@ void areaEditor_Render(i32 x, i32 y, f32 xscale, f32 yscale) {
     }
     areaEditorDrawAreas();
     pathEditorDrawPaths();
-    if (aieditorsettings.display_options & AIEDITOR_SHOW_CREATURES) {
+    if (aieditorsettings.display_options.show_creatures) {
         creatureEditor_RenderAllCreatures();
     }
     antinodeEditorDrawAntinodes();
@@ -13755,7 +13758,7 @@ void locatorEditor_Render(i32 x, i32 y, f32 xscale, f32 yscale) {
     locatorEditorDrawLocators();
     pathEditorDrawPaths();
     antinodeEditorDrawAntinodes();
-    if (aieditorsettings.display_options & AIEDITOR_SHOW_CREATURES) {
+    if (aieditorsettings.display_options.show_creatures) {
         creatureEditor_RenderAllCreatures();
     }
     if (aieditor->current_locator_set != NULL) {
@@ -14422,7 +14425,7 @@ static void pathEditor_PathNodeMoved(EDAIPATHNODE_s *node) {
 
 void pathEditor_Render(i32 x, i32 y, f32 xscale, f32 yscale) {
     if (aieditor->current_path != NULL) {
-        if (aieditorsettings.display_options & 1) {
+        if (aieditorsettings.display_options.show_routes) {
             NuQFntPrintEx(system_qfont, (x + 10) * 16, y * 8 - 40, 16, "Show Routes : \"%s\"", aieditor->current_path->name);
             NuQFntSetColour(system_qfont, 0x80000000);
             NuQFntSetScale(system_qfont, xscale, yscale);
@@ -14468,11 +14471,11 @@ void pathEditor_Render(i32 x, i32 y, f32 xscale, f32 yscale) {
             }
         }
     }
-    if (aieditorsettings.display_options & 1) {
+    if (aieditorsettings.display_options.show_routes) {
         pathEditorDrawRoute();
     }
     pathEditorDrawPaths();
-    if (aieditorsettings.display_options & AIEDITOR_SHOW_CREATURES) {
+    if (aieditorsettings.display_options.show_creatures) {
         creatureEditor_RenderAllCreatures();
     }
     areaEditorDrawAreas();
@@ -14594,7 +14597,7 @@ void routeEditor_Render(i32 x, i32 y, f32 xscale, f32 yscale) {
         }
     }
     pathEditorDrawPaths();
-    if (aieditorsettings.display_options & AIEDITOR_SHOW_CREATURES) {
+    if (aieditorsettings.display_options.show_creatures) {
         creatureEditor_RenderAllCreatures();
     }
     areaEditorDrawAreas();
@@ -14639,16 +14642,16 @@ void antinodeEditor_Render(i32 x, i32 y, f32 xscale, f32 yscale) {
             NuQFntPrintEx(system_qfont, text_x, y * 8 + 600, 16, "LLEFT - Decrease X");
             NuQFntPrintEx(system_qfont, text_x, y * 8 + 720, 16, "LUP - Increase Z, %.2f", aieditor->selected_antinode->base_height);
             NuQFntPrintEx(system_qfont, text_x, y * 8 + 840, 16, "LDOWN - Decrease Z");
-        } else if (((i32)(aieditorsettings.display_options << 23) >> 31) && (aieditor->buttons & 0x1000)) {
+        } else if (aieditorsettings.display_options.solid_antinode_display && (aieditor->buttons & 0x1000)) {
             NuQFntPrintEx(system_qfont, text_x, y * 8 + 480, 16, "L1 - Increase upper height");
             NuQFntPrintEx(system_qfont, text_x, y * 8 + 600, 16, "R1 - Decrease upper height");
-        } else if (((i32)(aieditorsettings.display_options << 23) >> 31) && (aieditor->buttons & 0x4000)) {
+        } else if (aieditorsettings.display_options.solid_antinode_display && (aieditor->buttons & 0x4000)) {
             NuQFntPrintEx(system_qfont, text_x, y * 8 + 480, 16, "L1 - Increase lower height");
             NuQFntPrintEx(system_qfont, text_x, y * 8 + 600, 16, "R1 - Decrease lower height");
         } else {
             NuQFntPrintEx(system_qfont, text_x, y * 8 + 480, 16, "LLEFT - Rotate left");
             NuQFntPrintEx(system_qfont, text_x, y * 8 + 600, 16, "LRIGHT - Rotate right");
-            if ((i32)(aieditorsettings.display_options << 23) >> 31) {
+            if (aieditorsettings.display_options.solid_antinode_display) {
                 NuQFntPrintEx(system_qfont, text_x, y * 8 + 720, 16, "LUP - Adjust upper height");
                 NuQFntPrintEx(system_qfont, text_x, y * 8 + 840, 16, "LDOWN - Adjust lower height");
             }
@@ -14663,7 +14666,7 @@ void antinodeEditor_Render(i32 x, i32 y, f32 xscale, f32 yscale) {
     antinodeEditorDrawAntinodes();
     areaEditorDrawAreas();
     pathEditorDrawPaths();
-    if (aieditorsettings.display_options & AIEDITOR_SHOW_CREATURES) {
+    if (aieditorsettings.display_options.show_creatures) {
         creatureEditor_RenderAllCreatures();
     }
     locatorEditorDrawLocators();
@@ -16361,11 +16364,11 @@ eduimenu_s *antinodeEditor_MainMenu(void) {
             eduiMenuAddItem(menu,
                             eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, AiEditorAntinodeTypeMenu, "Select Antinode Type"));
         }
-        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, (i32)(aieditorsettings.display_options << 23) >> 31, 1,
-                                                   AiEditorDisplayBit8, "Solid Antinode Display"));
-        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, (i32)(aieditorsettings.display_options << 25) >> 31, 2,
+        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditorsettings.display_options.solid_antinode_display,
+                                                   1, AiEditorDisplayBit8, "Solid Antinode Display"));
+        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditorsettings.display_options.stop_platforms, 2,
                                                    AiEditorDisplayBit6, "Stop Platforms"));
-        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, (i32)(aieditorsettings.display_options << 27) >> 31, 3,
+        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditorsettings.display_options.snap_height, 3,
                                                    AiEditorDisplayBit4, "Snap Height"));
         if (aieditor->selected_antinode != NULL) {
             EDANTINODE_s *antinode = aieditor->selected_antinode;
@@ -16483,8 +16486,7 @@ eduimenu_s *antinodeEditor_Process(FRAME_PAD *pad) {
                 aieditor->selected_antinode = (EDANTINODE_s *)NuLinkedListGetPrev(&aieditor->antinodes, &aieditor->selected_antinode->link);
             }
             if (aieditor->selected_antinode == NULL) {
-                AIEDITOR_RENDER_STATE *editor = aieditor;
-                aieditor->selected_antinode = (EDANTINODE_s *)NuLinkedListGetTail(&editor->antinodes);
+                aieditor->selected_antinode = (EDANTINODE_s *)NuLinkedListGetTail(&aieditor->antinodes);
             }
             if (skip_platforms && aieditor->selected_antinode != NULL && NuSpecialExistsFn(&aieditor->selected_antinode->special)) {
                 first = aieditor->selected_antinode;
@@ -16554,12 +16556,12 @@ eduimenu_s *antinodeEditor_Process(FRAME_PAD *pad) {
             }
         }
     } else if (pad->digital_buttons & PAD_BUTTON_UP) {
-        if ((aieditorsettings.display_options & AIEDITOR_SOLID_ANTINODE_DISPLAY) && aieditor->selected_antinode != NULL &&
+        if (aieditorsettings.display_options.solid_antinode_display && aieditor->selected_antinode != NULL &&
             aieditor->selected_antinode == aieditor->nearest_antinode) {
             aieditor->flags |= 4;
             step = (aieditor->selected_antinode->upper_height - aieditor->selected_antinode->lower_height) * ((double)0.05f);
             if (pad->digital_buttons & PAD_BUTTON_L1) {
-                aieditor->selected_antinode->upper_height = step + aieditor->selected_antinode->upper_height;
+                aieditor->selected_antinode->upper_height += step;
             } else if (pad->digital_buttons & PAD_BUTTON_L2) {
                 aieditor->selected_antinode->upper_height -= step;
             }
@@ -16568,7 +16570,7 @@ eduimenu_s *antinodeEditor_Process(FRAME_PAD *pad) {
             }
         }
     } else if (pad->digital_buttons & PAD_BUTTON_DOWN) {
-        if ((aieditorsettings.display_options & AIEDITOR_SOLID_ANTINODE_DISPLAY) && aieditor->selected_antinode != NULL &&
+        if (aieditorsettings.display_options.solid_antinode_display && aieditor->selected_antinode != NULL &&
             aieditor->selected_antinode == aieditor->nearest_antinode) {
             aieditor->flags |= 4;
             step = (aieditor->selected_antinode->upper_height - aieditor->selected_antinode->lower_height) * ((double)0.05f);
@@ -16621,12 +16623,12 @@ eduimenu_s *creatureEditorOptionsMenu(void) {
                                                        "Ignore Wall Splines"));
             group = 2;
         }
-        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, (i32)(aieditorsettings.display_options << 25) >> 31,
-                                                   group, AiEditorDisplayBit6, "Stop Platforms"));
+        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditorsettings.display_options.stop_platforms, group,
+                                                   AiEditorDisplayBit6, "Stop Platforms"));
         ++group;
-        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, (i32)(aieditorsettings.display_options << 27) >> 31,
-                                                   group, AiEditorDisplayBit4, "Snap Height"));
-        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, (i32)(aieditorsettings.display_options << 21) >> 31,
+        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditorsettings.display_options.snap_height, group,
+                                                   AiEditorDisplayBit4, "Snap Height"));
+        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditorsettings.display_options.show_current_set,
                                                    group + 1, aieditor_cbShowCreaturesSetToggle, "Show Current Set"));
         return menu;
     }
@@ -16849,9 +16851,9 @@ eduimenu_s *areaEditorOptionsMenu(void) {
         if (aieditor->selected_area != NULL && AIScriptNameFromIx(aieditor->ai_system, 0) != NULL) {
             eduiMenuAddItem(menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, areaEditor_cbRenameAreaMenu, "Rename Area"));
         }
-        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, (i32)(aieditorsettings.display_options << 25) >> 31, 3,
+        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditorsettings.display_options.stop_platforms, 3,
                                                    AiEditorDisplayBit6, "Stop Platforms"));
-        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, (i32)(aieditorsettings.display_options << 27) >> 31, 2,
+        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditorsettings.display_options.snap_height, 2,
                                                    AiEditorDisplayBit4, "Snap Height"));
         if (aieditor->selected_area != NULL) {
             eduiMenuAddItem(menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, NULL, "================="));
@@ -17044,9 +17046,9 @@ eduimenu_s *locatorEditor_MainMenu(void) {
                     menu, eduiItemSelCreate(0, &AiEditorSaveMessageColours, 0, 0, locatorEditor_cbEmptyLocatorSet, "Empty Locator Set"));
             }
         }
-        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, (i32)(aieditorsettings.display_options << 25) >> 31, 3,
+        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditorsettings.display_options.stop_platforms, 3,
                                                    AiEditorDisplayBit6, "Stop Platforms"));
-        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, (i32)(aieditorsettings.display_options << 27) >> 31, 2,
+        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditorsettings.display_options.snap_height, 2,
                                                    AiEditorDisplayBit4, "Snap Height"));
         return menu;
     }
@@ -17311,7 +17313,7 @@ eduimenu_s *pathEditor_MainMenu(void) {
                     menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, pathEditor_cbRenamePathMenu, "Rename Path Network"));
             }
         }
-        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, (i32)(aieditorsettings.display_options << 24) >> 31, 1,
+        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditorsettings.display_options.solid_path_display, 1,
                                                    aieditor_cbSolidPathDisplayToggle, "Solid Path Display"));
         row = 2;
         if (aieditor->current_path != NULL) {
@@ -17343,19 +17345,19 @@ eduimenu_s *pathEditor_MainMenu(void) {
                 ++row;
             }
         }
-        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, (i32)(aieditorsettings.display_options << 25) >> 31, row,
+        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditorsettings.display_options.stop_platforms, row,
                                                    AiEditorDisplayBit6, "Stop Platforms"));
         ++row;
-        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, (i32)(aieditorsettings.display_options << 22) >> 31, row,
+        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditorsettings.display_options.draw_wallsplines, row,
                                                    pathEditor_cbDrawWallsplinesToggle, "Draw Wallsplines"));
         ++row;
-        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, (i32)(aieditorsettings.display_options << 30) >> 31, row,
+        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditorsettings.display_options.draw_all_paths, row,
                                                    aieditor_cbDrawAllToggle, "Draw All Paths"));
         ++row;
-        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, (i32)(aieditorsettings.display_options << 27) >> 31, row,
+        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditorsettings.display_options.snap_height, row,
                                                    AiEditorDisplayBit4, "Snap Height"));
         ++row;
-        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, (i32)(aieditorsettings.display_options << 28) >> 31, row,
+        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditorsettings.display_options.show_creatures, row,
                                                    aieditor_cbShowCreaturesToggle, "Show Creatures"));
         ++row;
         eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, near_clip_at_cursor, row, cbNearClipAtCursor,
@@ -17380,9 +17382,9 @@ eduimenu_s *pathEditor_Process(FRAME_PAD *pad) {
     if (aieditor->current_path != NULL) {
         previous = aieditor->current_path->current_node;
         if (!(aieditor->current_path->flags & 1)) {
-            aieditorsettings.display_options &= ~1;
+            aieditorsettings.display_options.show_routes = 0;
         }
-        if (aieditorsettings.display_options & 1) {
+        if (aieditorsettings.display_options.show_routes) {
             aieditor->current_path->runtime_nearest = (i16)pathEditor_GetNearestRuntimeNode(aieditor->runtime_path);
             if ((pad->digital_buttons_pressed & PAD_BUTTON_CROSS) && aieditor->current_path->runtime_nearest >= 0) {
                 aieditor->current_path->runtime_start = aieditor->current_path->runtime_nearest;
@@ -17473,7 +17475,7 @@ eduimenu_s *pathEditor_Process(FRAME_PAD *pad) {
             return pathEditor_DeleteNodeMenu();
         }
         if (pad->digital_buttons_pressed & PAD_BUTTON_SELECT) {
-            if (aieditorsettings.display_options & AIEDITOR_DRAW_ALL_PATHS) {
+            if (aieditorsettings.display_options.draw_all_paths) {
                 pathEditor_SelectNearestPath();
             } else {
                 aieditor->current_path->current_node = pathEditor_GetNearestNode(aieditor->current_path, 0);
@@ -17511,7 +17513,7 @@ eduimenu_s *pathEditor_Process(FRAME_PAD *pad) {
                     AIPathNodeDeletedFn(aieditor->current_path->current_node);
                 }
             }
-            if (aieditorsettings.display_options & AIEDITOR_SOLID_PATH_DISPLAY) {
+            if (aieditorsettings.display_options.solid_path_display) {
                 if (pad->digital_buttons & PAD_BUTTON_UP) {
                     aieditor->flags |= 4;
                     step = aieditor->current_path->current_node->upper_height * (f64)0.05f;
@@ -17550,7 +17552,7 @@ eduimenu_s *pathEditor_Process(FRAME_PAD *pad) {
         } else if ((pad->digital_buttons & PAD_BUTTON_SELECT) && (pad->digital_buttons_pressed & PAD_BUTTON_L2)) {
             forward = 0;
             named = 1;
-        } else if (!(aieditorsettings.display_options & AIEDITOR_SOLID_PATH_DISPLAY)) {
+        } else if (!(aieditorsettings.display_options.solid_path_display)) {
             if (pad->digital_buttons_pressed & PAD_BUTTON_UP) {
                 forward = 1;
             } else if (pad->digital_buttons_pressed & PAD_BUTTON_DOWN) {
@@ -17767,8 +17769,15 @@ void aieditor_Init(AIEDITOR_RENDER_STATE *state, void **scratch_cursor, void **s
     aieditorsettings.script_params[1] = 0.0f;
     aieditorsettings.script_params[2] = 0.0f;
     aieditorsettings.script_params[3] = 0.0f;
-    aieditorsettings.display_options = (aieditorsettings.display_options & 0xfffffb5c) | AIEDITOR_SHOW_CREATURES | AIEDITOR_SNAP_HEIGHT |
-                                       AIEDITOR_SOLID_ANTINODE_DISPLAY | AIEDITOR_DRAW_WALLSPLINES;
+    aieditorsettings.display_options.show_routes = 0;
+    aieditorsettings.display_options.draw_all_paths = 0;
+    aieditorsettings.display_options.show_creatures = 1;
+    aieditorsettings.display_options.snap_height = 1;
+    aieditorsettings.display_options.cursor_follows_camera = 0;
+    aieditorsettings.display_options.solid_path_display = 0;
+    aieditorsettings.display_options.solid_antinode_display = 1;
+    aieditorsettings.display_options.draw_wallsplines = 1;
+    aieditorsettings.display_options.show_current_set = 0;
     aieditorsettings.character_type = -1;
     aieditorsettings.script_flags = 0;
     aieditorsettings.modes.count = 0;

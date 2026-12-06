@@ -134,53 +134,53 @@ i32 GizPanel_Load(void *world_pointer, void *unused) {
         return 0;
     }
     system = world->giz_panel_sys;
-    if (system->count != 0) {
-        return 0;
+    if (world->giz_panel_sys->count == 0) {
+        version = EdFileReadInt();
+        system->count = EdFileReadInt();
+        for (index = 0; index < system->count; ++index) {
+            length = EdFileReadInt();
+            EdFileRead(system->panels[index].name, length);
+            EdFileReadNuVec(&system->panels[index].position);
+            system->panels[index].y_rotation = EdFileReadUnsignedShort();
+            value = (u8)EdFileReadChar();
+            system->panels[index].model_variant = value;
+            if (version >= 3) {
+                value = (u8)EdFileReadChar();
+                system->panels[index].no_models = value & 1;
+            }
+            if (version >= 4) {
+                EdFileReadNuVec(&system->panels[index].target_offset);
+                system->panels[index].target_scale = EdFileReadFloat();
+            } else {
+                system->panels[index].target_offset.y = 0.0f;
+                system->panels[index].target_offset.x = 0.0f;
+                system->panels[index].target_offset.z = -0.4f;
+                system->panels[index].target_scale = 1.0f;
+            }
+            if (version >= 5) {
+                value = (u8)EdFileReadChar();
+                system->panels[index].no_target = value & 1;
+            }
+            if (version >= 6) {
+                value = (u8)EdFileReadChar();
+                system->panels[index].alt_animated = value & 1;
+                value = (u8)EdFileReadChar();
+                system->panels[index].alt_base = value & 1;
+            }
+            if (version >= 7) {
+                value = (u8)EdFileReadChar();
+                system->panels[index].casts_shadow = value & 1;
+            }
+            if (version >= 8) {
+                value = (u8)EdFileReadChar();
+                system->panels[index].no_voice_in_story = value != 0;
+            } else {
+                system->panels[index].no_voice_in_story = 0;
+            }
+        }
+        return 1;
     }
-    version = EdFileReadInt();
-    system->count = EdFileReadInt();
-    for (index = 0; index < system->count; ++index) {
-        length = EdFileReadInt();
-        EdFileRead(system->panels[index].name, length);
-        EdFileReadNuVec(&system->panels[index].position);
-        system->panels[index].y_rotation = EdFileReadUnsignedShort();
-        value = (u8)EdFileReadChar();
-        system->panels[index].model_variant = value;
-        if (version >= 3) {
-            value = (u8)EdFileReadChar();
-            system->panels[index].no_models = value & 1;
-        }
-        if (version >= 4) {
-            EdFileReadNuVec(&system->panels[index].target_offset);
-            system->panels[index].target_scale = EdFileReadFloat();
-        } else {
-            system->panels[index].target_offset.y = 0.0f;
-            system->panels[index].target_offset.x = 0.0f;
-            system->panels[index].target_offset.z = -0.4f;
-            system->panels[index].target_scale = 1.0f;
-        }
-        if (version >= 5) {
-            value = (u8)EdFileReadChar();
-            system->panels[index].no_target = value & 1;
-        }
-        if (version >= 6) {
-            value = (u8)EdFileReadChar();
-            system->panels[index].alt_animated = value & 1;
-            value = (u8)EdFileReadChar();
-            system->panels[index].alt_base = value & 1;
-        }
-        if (version >= 7) {
-            value = (u8)EdFileReadChar();
-            system->panels[index].casts_shadow = value & 1;
-        }
-        if (version >= 8) {
-            value = (u8)EdFileReadChar();
-            system->panels[index].no_voice_in_story = value != 0;
-        } else {
-            system->panels[index].no_voice_in_story = 0;
-        }
-    }
-    return 1;
+    return 0;
 }
 
 void *GizPanels_ReserveBufferSpace(void *pointer) {

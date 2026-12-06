@@ -172,8 +172,8 @@ ShaderParserToggle::ShaderParserToggle(u8 enabled) : ShaderParserNode(5), enable
 ShaderParserTextNode::ShaderParserTextNode(char *bytes, i32 count) : ShaderParserNode(7), bytes(bytes), count(count) {
 }
 
-void ShaderCompilerParser::AppendTextSlice(const ShaderLexicalSlice &slice) {
-    text.AppendBytes(slice.begin, slice.length);
+void ShaderCompilerParser::AppendTextLine(const ShaderCompilerBufferAllocator &line) {
+    text.AppendBytes(line.data, line.length);
 }
 
 void ShaderCompilerParser::AppendNodeHook(ShaderParserNode *node) {
@@ -741,7 +741,7 @@ void ShaderCompilerParser::LoadSourceLines(ShaderCompilerBufferAllocator *input,
             ++cursor;
             ProcessDirective(&line, &cursor);
         } else if (emit_text != 0) {
-            text.AppendBytes(line.data, line.length);
+            AppendTextLine(line);
         }
         line.length = 0;
     }

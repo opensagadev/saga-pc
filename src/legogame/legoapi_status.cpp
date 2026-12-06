@@ -382,29 +382,34 @@ extern "C" {
             }
         } else {
             i16 temple_ids[2];
+            i16 *list;
             i16 *ids;
             temple_ids[0] = id_HANSOLOINDY;
             temple_ids[1] = -1;
-            ids = packet->area != NULL && packet->area == LOSTTEMPLE_ADATA ? temple_ids : Area_PlayerIDList;
-            while (*ids != -1 && count < 7) {
-                i32 id = *ids;
-                i32 previous = 0;
-                while (previous < count && StatusNewCharacterIds[previous] != id) {
-                    ++previous;
-                }
-                if (previous == count && (Game_CharacterSave == NULL || (Game_CharacterSave[id] & 1) == 0)) {
-                    i32 found = InCollectList_Index(id, MasterCollection.list, MasterCollection.count);
-                    if (found != -1) {
-                        COLLECTID *entry = &MasterCollection.list[found];
-                        if (entry->can_buy == 0) {
-                            StatusNewCharacterIds[count++] = (i16)id;
-                            if (entry->counts_towards_completion != 0) {
-                                AddToCompletionPoints(POINTS_PER_CHARACTER);
+
+            list = packet->area != NULL && packet->area == LOSTTEMPLE_ADATA ? temple_ids : Area_PlayerIDList;
+            if (*list != -1) {
+                ids = list;
+                while (*ids != -1 && count < 7) {
+                    i32 id = *ids;
+                    i32 previous = 0;
+                    while (previous < count && StatusNewCharacterIds[previous] != id) {
+                        ++previous;
+                    }
+                    if (previous == count && (Game_CharacterSave == NULL || (Game_CharacterSave[id] & 1) == 0)) {
+                        i32 found = InCollectList_Index(id, MasterCollection.list, MasterCollection.count);
+                        if (found != -1) {
+                            COLLECTID *entry = &MasterCollection.list[found];
+                            if (entry->can_buy == 0) {
+                                StatusNewCharacterIds[count++] = (i16)id;
+                                if (entry->counts_towards_completion != 0) {
+                                    AddToCompletionPoints(POINTS_PER_CHARACTER);
+                                }
                             }
                         }
                     }
+                    ++ids;
                 }
-                ++ids;
             }
             StatusNewCharacterIds[count] = -1;
         }

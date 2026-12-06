@@ -512,3 +512,4 @@ config/oddscan-budget.json address-name 6356 recover the four native vector help
 config/oddscan-budget.json magic-state 4289 retain the recovered 0x005f8810 depth-state copy and its four native mode cases while inheriting 3b3c041bc cleanup.
 config/oddscan-budget.json match-exception 61 retain the documented native scene-copy updates and second pass, emitter reset overrun, and shader handle 400 boundary after upstream removed unrelated exceptions.
 config/castscan-budget.json signedness 1797 retain the batch's native signed ANI3/geometry conversions alongside 3b3c041bc's duplicated Condition_GotOpponentLOS shift cast; both branches independently added one conversion.
+config/castscan-budget.json signedness 1778 Retain the batch's native signed ANI3 node-count and geometry-capacity conversions after d0439281b removes other signedness casts; the merged count remains one above freshly rebuilt main and adds no new cast in this merge.

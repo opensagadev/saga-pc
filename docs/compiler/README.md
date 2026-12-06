@@ -116,7 +116,7 @@ the other 248 are listed by the kind of their **first** differing spot.
 | instruction order of one load, store or test | 14 | [Instruction order](instruction-order.md) |
 | a value loaded once more or once less | 12 | I76, `static` globals, pointer locals ([Instruction order](instruction-order.md)) |
 | operand, width or offset | 10 | types and signedness (I11, I26; bitfield base type and byte widening in I81) |
-| base and index order | 9 | [Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1); key partly open |
+| base and index order | 9 | [Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1): the first operand of the sorted addition is the base, three source rules; two made exact since |
 | push and pop placement, a value split between memory and register | 8 | [shrink wrap](control-flow.md#where-ebx-ebp-esi-and-edi-are-pushed-shrink-wrap) and [where the saves and restores go](control-flow.md#where-the-saves-and-restores-go-read-from-c2dll-traced), [split variables](registers.md#variables-priority-then-a-fixed-register-order) |
 | x87 value stored and reloaded another number of times | 8 | [Other float differences](x87.md#other-float-differences) |
 | callee-saved register choice | 6 | [Variables](registers.md#variables-priority-then-a-fixed-register-order) |
@@ -132,17 +132,17 @@ difference is, with the state of each kind:
 
 | kind of the difference | functions | state |
 |---|---|---|
-| x87: operand order of a pair, stack order, store and reload | 48 | 16 are a lone commutative pair and 12 more a load and operation exchanged ([the key](x87.md#the-key), residue known per function, no source evidence left); the store-and-reload cases were tried one by one ([Other float differences](x87.md#other-float-differences)) |
+| x87: operand order of a pair, stack order, store and reload | 48 | 16 are a lone commutative pair and 12 more a load and operation exchanged ([the key](x87.md#the-key), residue known per function, no source evidence left; the [table of spellings that move the count](x87.md#two-spellings-of-one-statement-which-pairs-of-forms-move-the-count) was applied to them on 2026-12-06 without a gain); the store-and-reload cases were tried one by one ([Other float differences](x87.md#other-float-differences)) |
 | an instruction only one side has (a copy, a widening, a folded load, an address step) | 29 | no common cause; each is one source shape |
 | one integer load, store or test at another place, nothing else | 21 | [the final scheduler](instruction-order.md#the-final-scheduler-read-from-c2dll-traced): a dependence only one side has; the tried ones are listed there |
 | scratch, callee-saved or mixed register choice | 17 | [Temporaries](registers.md#temporaries-the-rotation-eax-ecx-edx); the remaining ones are one turn out of step with no spelling found |
 | only stack offsets (two slots or two loads of a pair exchanged) | 16 | [Stack slots and frame size](stack-frames.md); permutation of equal slots in sorted frames |
 | operand, width or frame size | 14 | 10 are the frame size alone (one spill slot or an aligned vector) |
 | **where a callee-saved register is pushed and popped, or a parameter is loaded** | 12 | [shrink wrap](control-flow.md#where-the-saves-and-restores-go-read-from-c2dll-traced); worked in this pass, one exact, the rest sorted into three shapes there |
-| base and index order | 9 | [Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1) |
-| constant held in a register, or loaded in another block | 9 | [Constants in registers (U8)](registers.md#constants-in-registers-u8) |
+| base and index order | 9 | [Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1); two exact since (`LoadSourceLines`, `Action_FaceLocator`), four need another expression count in front of the pointer, two a member numbering (`RemoteCall`) or an intrinsic (`pathEditor_Enter`) not found, one is larger than it looked (`SerialiseObjects`) |
+| constant held in a register, or loaded in another block | 7 | [How a constant gets a register](registers.md#how-a-constant-gets-a-register-read-from-c2dll-traced); two exact since by the result-variable rule (`SendPushMessage`, `KnotHelper::CreateObject`), the rest listed there with what was traced |
 | branch layout, jump tables, a test more or less | 9 | [Returns, guards and loops](control-flow.md) |
-| a load or store moved together with another change | 8 | [Instruction order](instruction-order.md) |
+| a load or store moved together with another change | 6 | [A load or store moved together with another change](instruction-order.md#a-load-or-store-moved-together-with-another-change); two exact since (`CalcReplicatorDataSize`, `DrawBonusScore`), the rest listed there |
 | argument pops, padding | 3 | [Argument pops](calls-and-hooks.md#argument-pops-when-two-add-esp-n-become-one) |
 
 ## Larger differences by kind
@@ -194,7 +194,12 @@ What the table says:
 
 ## Not explained
 
-- The ordering key behind [Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1) for compiler-derived offsets.
+- [Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1): the key is known for
+  every kind of operand (a shared offset sorts by its entry number, a loop offset by its symbol number, a
+  loaded pointer by the entry number of its address modulo 4). Not explained: which statement changes the
+  expression count in `Signals_Load`, `NuPortalResetActive`, `DrawMiniKitCount` and `Hub_UpdateMiniKits`; why
+  the members of the copied message in `RemoteCall`, `ObjectCall` and `ObjectOwnerCall` are numbered `data`
+  after `read_offset` in retail; the operand order of the inlined `strcpy` in `pathEditor_Enter`.
 - The exact original statement in the empty report functions that keep their stand-in body. `NuFileError`,
   behind which retail keeps memory values, is explained: it returns a small structure that callers drop
   ([A hook that keeps memory: the structure result](calls-and-hooks.md#a-hook-that-keeps-memory-the-structure-result)).

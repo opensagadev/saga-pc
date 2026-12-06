@@ -50,6 +50,10 @@ So more `ret` in retail than in ours means an enclosing `if` with one return whe
 returns, and fewer means the reverse (sharpens I17 and I58; `Action_SetPath` exact at the first
 compile).
 
+The copies of a `return result;` read the variable. Where the result was never assigned on that path
+they return the register its initial constant sits in (`mov eax, ebx`), which is how to tell a result
+variable from early `return K;` statements ([How a constant gets a register](registers.md#how-a-constant-gets-a-register-read-from-c2dll-traced)).
+
 - A variable initialised before a guard gives the guard a `ret` of its own:
   `i32 i = 0; if (p == NULL) return 0; for (; i < n; ++i)` gives `jne +1 / ret`, while
   `for (i = 0; ...)` jumps to the shared return (`TerrainFreeId`).
@@ -286,6 +290,25 @@ register for an equal constant in the arm (`and ebp, eax`). With a single `retur
 and the `mov eax, K` stays between the pops. `Action_SetInvulnerable`:
 `if (enabled) { ...; return 1; } object->invulnerable = 0; return 1;` inside the `else if`, in front of
 the function's last `return 1;`.
+
+Since the copies are register-allocated apart, a scratch register alone can show them. One call behind
+an `else if` chain (`... } else { return; } Spawn(...);`) where only the register of a loaded argument
+differs (`movsx eax` against ours `movsx edx`) was written in each arm that reaches it
+(`GameBlowUpBlownUpFn_LSW`). Two calls in an `if`/`else` storing into a result local that is tested
+once behind them, where retail loads the pointer argument into the register of a dead variable
+(`mov edi, [edi + 0x20]`) and ours takes a fresh one, were `if (Call(...) == 0) { clear; }` in each arm
+with the member read directly (`instNuGCutSceneClipTest`).
+The same holds for a whole register swap: a list append `if (prev != NULL) prev->next = s; else head = s;
+prev = s;` where retail keeps `head` in `EBP` and reloads a parameter from the stack (ours: the
+parameter in `EBP`, `head` spilled) had `prev = s;` in each arm (`CutScriptLoad`). The copies give
+`prev` and `s` more references, which moves the parameter below `head`.
+
+A guard that also tests a parameter the loop uses, `if (... || first_time == 0 || count == 0) return 1;`
+in front of a `for (i = 0; i < count; ...)`, where retail keeps a constant (`mov ebp, 0x200`) in the
+register ours gives `count`: the sibling form `if (packet == NULL || packet->owner == NULL) return 1;
+if (first_time != 0) { if (count != 0) { for ... } } return 1;` (`Action_SetCircleDirection`). One
+`||` guard, all four tests nested, or `first_time`/`count` in one guard give `count` the register or a
+second return block.
 
 `UpdateGameMenu` (not exact yet, 84.7% to 93.1%) gave two more readings of the layout table. Retail
 with the `then` block right behind the tests of an `||` and the `else if` block behind it (ours: `else`

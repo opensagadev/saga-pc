@@ -97,6 +97,22 @@ merged afterwards (both forms end in one `call` and one store), so the reload is
 (`NuQFntDuplicate`, exact by this). Separate pushes in each arm are the other mark of two calls in an
 `if`/`else`; a ternary argument becomes one selected value.
 
+## An argument read before the other arguments of an inlined helper
+
+The arguments of an inlined helper are evaluated in the order of the source expressions. Retail reading
+`freechunkcontrols[freechunkcontrolsptr]` into a register before the `lea` of the second argument
+(`&debris_chunk_control_stack[panel_time]`), where ours computes the address first, means the first
+argument was a local assigned in the statement before the call:
+
+```c
+control = freechunkcontrols[freechunkcontrolsptr];
+AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
+```
+
+The stores through `freechunkcontrols[freechunkcontrolsptr]->...` above it stay written out, because
+retail loads the element again for each of them (`DebFree`, `DebFreeChunksInstantly`, and
+`DebFreeOrphansInstantly` with the local at function scope).
+
 ## Two adjacent words copied as one structure
 
 `mov eax, [edi+0x40] / mov edx, [eax+0x40] / mov ecx, [esi+0x40] / mov [ecx+0x40], edx / mov eax, [eax+0x44] /
@@ -115,6 +131,44 @@ The last two cannot be told apart by the code. The structure was taken: every ot
 function is written through the full path and reloads both pointers, the second word starts exactly where
 a run of bit-fields overflows the first (`alpha_test : 3`, `alpha_ref : 8`, then `alpha_fail : 2` at bit 0
 of the next word). `NUMTLATTRIB` is now the 8-byte pair of attribute words of a material.
+
+## A load or store moved together with another change
+
+Worked through in round 60; each one is its own source shape.
+
+- **A helper that writes two members in one chained assignment.** `ReplicatorData::SetMemory` is
+  `start = cursor = memory; end = memory + size;`. Inlined, the copy of the address goes to `start` and
+  the address itself to `cursor`; three separate assignments in member order give the copy to `cursor`
+  and move a `push` across the stores. A local structure filled right before a call that an existing
+  member function can fill is that member function (`NetworkObjectManager::CalcReplicatorDataSize`).
+- **Where a dead x87 value is popped.** A float constant loaded at the top for a later call is popped
+  where it stops being needed. Retail with one `fstp st(0)` inside the arm that clears two variables
+  (between the two `xor`s) and another on a pad the failed tests reach, where ours has one pop at the
+  top of the block both join in: the two variables were not set by one `if`/`else`. A flag set from the
+  condition and a value chosen from the flag (`i32 in_arcade = cond; i32 goal = in_arcade ? table[i]
+  : 0;`) gives retail (`DrawBonusScore`).
+- **A count read through an inlined member and read again inside another inlined member is not merged
+  when the second member has a branch of its own** (`Count()` then `Push()`, whose body tests the count
+  itself: `cmp [count], 8 / jge / mov eax, [count] / cmp eax, 8`). Two reads at the same level are
+  merged into one load. `EdFileInputStream::BeginBlock` (open) shows the reverse of ours in both
+  places: at its top `cmp [count], 0 / jle / mov ecx, [count] / cmp ecx, 1 / jge trace`, so the
+  empty-stack report sits in an inlined body together with the read for `Top`, and at its end the
+  block is copied by value before a single `cmp eax, 8` whose else is the report, so the full-stack
+  report sits in a by-value inlined body with the store. A wrapper class over `EdStack` with checking
+  `Push`, `Pop` and `Top` that call the plain ones is exact, and it also explains why retail has
+  standalone copies of exactly the plain members each stream uses. It cannot be written that way
+  here: VC8 emits every referenced inline function and every template instance, also `static` ones,
+  and retail has no such functions next to the plain members, so the checking layer was not a
+  function of any kind we can declare. Checks at the call sites, stream members and the reversed
+  order (report, then push) all give ours.
+- `PooCode` is a commutative x87 pair ([x87 code](x87.md#the-key)) with the parameter load in the
+  entry block; `Customiser_SetNameAndIcon` ends its side loop on the counter (`cmp edi, 2`) where ours
+  ends it on the strength-reduced pointer of the saved selection, with the two spill slots exchanged
+  (where the selection is read, `!=` and the order of the first test do not change it);
+  `eduicbRenderSlider` and its integer twin compute `y + height` in a scratch register before the
+  width is loaded, ours in the target register after it (declaration order, a named sum, the
+  expressions written in the calls do not change it); `pathEditor_cbSetShareNode` advances the source
+  pointer of a 12-byte copy after the second word, ours after the first.
 
 ## The final scheduler (read from c2.dll, traced)
 
@@ -166,24 +220,37 @@ has the same two lines.
   (`UpdateRippleSet`).
 - The reverse (retail moves a load or test up, ours keeps it) names a dependence we add: an alias local, a
   store through a pointer where the original named the member, a `volatile` we invented.
-- **Loads through a pointer local are not commoned with the named member** (measured on micro-tests, one
-  property varied at a time). `if (w == NULL || w->sys == NULL) return 0; s = w->sys;` loads the member once
-  (`mov esi, [eax+N] / test esi, esi`), with every spelling of the guard: nested `if`s, an inline accessor or
-  predicate, a union member of another type at the same offset, an empty statement or hook call in between.
-  Retail testing the member in memory and loading it again in the next block (`cmp dword ptr [eax+N], 0 / je /
-  push esi / mov esi, [eax+N]`) was reproduced only when one of the two reads goes through a pointer or
-  reference local: `S **slot = &w->sys; s = *slot;`, `S *&ref = w->sys;`, or a pointer to the enclosing
-  sub-struct (`G *g = &w->giz; s = g->sys;`). Two reads through the same pointer local are commoned again.
-  This is the read side of the store rule above. The pointer local is one more variable, so it also flips
-  every later base and index pair ([Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1)):
-  `GizPanel_Load` and `HatMachine_Load` get retail's memory test and late `push esi` this way but lose their
-  `[eax+edi+N]` operand order and move one return block, so their original spelling is still open (left
-  unchanged; `TorpedoHitTarget` shows the same guard). In `HatMachine_Load` the return blocks and the late
-  `push esi` follow from the guard shape: an early `if (world == NULL || world->hat_machine_sys == NULL) return 0;`
-  then `if (system->count == 0) { ...; return 1; } return 0;`; with a reference or pointer local for the read
-  everything matches except base and index, which stay swapped with the slot taken before the guard, in the
-  guard, or as a reference, and with one variable more or less before the loop (round 35). A chain written
-  out at each use is the other source of the same picture (I76); there no local holds the pointer.
+- **A member tested in memory and loaded again in the body (`cmp dword ptr [eax+N], 0 / je / mov esi, [eax+N]`)
+  where ours loads it once and tests the register.** VC8 commons the same member read twice inside one block
+  first and holds the pair in a compiler temporary. A later pass joins reads of different blocks, and it only
+  starts from a lone read: a test followed by exactly one read of the same path in the next block (also
+  `p = w->sys;` with `p` used several times) becomes one load. A pair that already shares a temporary is not
+  joined to a lone earlier test (it is added to a join that already exists, and then leaves a register copy
+  `mov ecx, eax / mov ecx, [ecx+N]`). So the picture means **the block behind the test read the full path
+  twice** (measured on micro-tests, one property varied at a time):
+  - `if (w->sys == NULL) return 0; s = w->sys; if (w->sys->count == 0) { ... }`: the assignment and the full
+    path in the next test (`GizPanel_Load`, `HatMachine_Load`, `TorpedoHitTarget`). `if (s->count ...)` gives
+    one load. In `TorpedoHitTarget` the member guard also has to be its own `if`, not the third term of the
+    `||` chain.
+  - `if (w->g != NULL) { g = w->g; x = w->g->a; ...; z = g->b; }` or two full-path reads in one statement,
+    `f(w->g->a, w->g->b)` (`PlayerCamPos`).
+  - A store through a pointer or to an address-taken local between the two reads ends the pair: the second
+    read is then a third load (retail holding the pointer across such a store had a local for it).
+
+  Without effect: the guard's spelling (`!x`, `!= NULL`, nested `if`s), the member's type, a union member of
+  another type at the same offset, `const`, an alias local of the base pointer, an inline accessor. Two other
+  sources of the same picture: one of the two reads goes through a pointer or reference local or a pointer to
+  the enclosing sub-struct (`S **slot = &w->sys;`), which costs a variable and flips later base and index pairs
+  ([Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1)); and a chain
+  written out at each use (I76).
+- **A loop whose first test reads through another pointer than the loop does** (`cmp word ptr [eax], -1 / je`,
+  then `mov ebx, eax`, `movsx esi, word ptr [ebx]` in the body and `cmp word ptr [ebx], -1` at the bottom; ours
+  loads the element once per trip and reuses the register). The read in the body is commoned with the loop
+  test only when the same expression was computed on every way into the body. With a cursor copied from
+  another variable (`list = c ? a : b; ids = list; while (*ids != -1 && n < 7)`) the first test becomes
+  `*list`, the bottom test stays `*ids`, and the body reloads. Retail jumping past the copy from the first test
+  means that test was written on the source pointer: `if (*list != -1) { ids = list; while (...) { } }`
+  (`newCharactersCollected`).
 - What the scheduler does not explain (looked at, left open): `fmul st(0), st(0)` one instruction early in
   `x * x + y * y` sums (`TakeOverCode`, `NearestFacingPushBlock`), a constant register loaded in another block
   (`ParaphernaliaCommunicate`, `Episode_CountOpenAreas`), a callee-saved `pop` on the other side of a `jcc`

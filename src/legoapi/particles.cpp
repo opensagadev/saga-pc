@@ -76,14 +76,12 @@ void Particles_Start(WORLDINFO *world) {
 
 void Particles_Load(WORLDINFO *world, char **names, i32 count, i32 named_count) {
     char path[256];
-    VARIPTR end;
     world->page_pp = -1;
     sprintf(path, "%s.ptl", world->config_file);
     if (NuFileExists(path)) {
         world->page_pp = edppLoadPage(path, 1, world->current_gscn);
     }
-    end.void_ptr = &world->buffer_end;
-    world->game_debris_sys = InitGameDebris(&world->giz_buffer, end, count, named_count, names, world->page_pp);
+    world->game_debris_sys = InitGameDebris(&world->giz_buffer, &world->buffer_end, count, named_count, names, world->page_pp);
 }
 
 void Particles_LoadAreaPage(char *path) {

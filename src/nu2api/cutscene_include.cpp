@@ -486,14 +486,11 @@ extern "C" {
             }
         }
         if ((instance->flags_88 & NUGCUTSCENE_INST_CLIP_BOUNDS) != 0) {
-            CUT_LOAD_BOUNDS *bounds = scene->bounds;
-            i32 visible;
             if ((instance->flags_88 & NUGCUTSCENE_INST_OWN_MATRIX) != 0) {
-                visible = NuCameraClipTestExtents(&bounds->min, &bounds->max, &instance->matrix, 0.0f, 0);
-            } else {
-                visible = NuCameraClipTestExtents(&bounds->min, &bounds->max, &NuMtxSetIdentityTemplate, 0.0f, 0);
-            }
-            if (visible == 0) {
+                if (NuCameraClipTestExtents(&scene->bounds->min, &scene->bounds->max, &instance->matrix, 0.0f, 0) == 0) {
+                    instance->flags_88 &= ~NUGCUTSCENE_INST_VISIBLE;
+                }
+            } else if (NuCameraClipTestExtents(&scene->bounds->min, &scene->bounds->max, &NuMtxSetIdentityTemplate, 0.0f, 0) == 0) {
                 instance->flags_88 &= ~NUGCUTSCENE_INST_VISIBLE;
             }
         }
@@ -2678,10 +2675,11 @@ extern "C" {
                 }
                 if (prev != NULL) {
                     prev->next = script;
+                    prev = script;
                 } else {
                     head = script;
+                    prev = script;
                 }
-                prev = script;
             }
             NuFParDestroy(fp);
             buffer->addr = (buffer->addr + 0xf) & ~0xfU;
@@ -2969,7 +2967,6 @@ extern "C" {
         NUGSCN *gscene;
         CUT_TRIGGER_ENTRY *entry;
         NUINSTANCE *instance;
-        i32 hit;
         i32 i;
         for (i = 0; i < file->count; ++i) {
             if (NuStrICmp(file->entries[i].name, name) == 0) {
@@ -2986,14 +2983,13 @@ extern "C" {
                                 break;
                             }
                             if (instance->animation != NULL) {
-                                hit = CutTriggerEntryTestMtx(entry, &instance->animation->matrix, pos, radius);
-                            } else {
-                                hit = CutTriggerEntryTestMtx(entry, &instance->matrix, pos, radius);
+                                if (CutTriggerEntryTestMtx(entry, &instance->animation->matrix, pos, radius) != 0) {
+                                    return 1;
+                                }
+                            } else if (CutTriggerEntryTestMtx(entry, &instance->matrix, pos, radius) != 0) {
+                                return 1;
                             }
-                        } else {
-                            hit = CutTriggerEntryTest(entry, pos, radius);
-                        }
-                        if (hit != 0) {
+                        } else if (CutTriggerEntryTest(entry, pos, radius) != 0) {
                             return 1;
                         }
                         break;

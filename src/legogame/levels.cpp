@@ -913,7 +913,7 @@ void LoadPerm1(void) {
     if (NuFileExists(path) != 0) {
         DEBPAGE_CHARACTER = edppLoadPage(path, 5, 0);
     }
-    perm_debrissys = InitGameDebris(&permbuffer_ptr, native_end_address, 0x190, 0x93, debris_name, 0);
+    perm_debrissys = InitGameDebris(&permbuffer_ptr, &permbuffer_end, 0x190, 0x93, debris_name, 0);
     permbuffer_ptr.addr = (permbuffer_ptr.addr + 3) & ~3u;
     InitStreaks(&permbuffer_ptr, permbuffer_end, "stuff\\streak.pnt");
     permbuffer_ptr.addr = (permbuffer_ptr.addr + 3) & ~3u;
