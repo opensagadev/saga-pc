@@ -4018,17 +4018,16 @@ i32 nugraphGenerateLookupTable(nugraph_s *graph, f32 *table, i32 table_count) {
     f32 fraction;
     f32 parameter = 0.0f;
     f32 table_step = 1.0f / (f32)(table_count - 1);
-    f32 curve_step = 1.0f / 99.0f;
 
     nugraphCalcCurve(graph, 100);
     for (i = 0; i < table_count; ++i) {
         x = (f32)i * table_step;
         x0 = nugraphGetXatT(graph, parameter);
-        x1 = nugraphGetXatT(graph, parameter + curve_step);
+        x1 = nugraphGetXatT(graph, parameter + 1.0f / 99.0f);
         while (x >= x1) {
-            parameter += curve_step;
+            parameter += 1.0f / 99.0f;
             x0 = x1;
-            x1 = nugraphGetXatT(graph, parameter + curve_step);
+            x1 = nugraphGetXatT(graph, parameter + 1.0f / 99.0f);
         }
         if (x0 == x1) {
             fraction = 0.0f;
@@ -4036,7 +4035,7 @@ i32 nugraphGenerateLookupTable(nugraph_s *graph, f32 *table, i32 table_count) {
             fraction = (x - x0) / (x1 - x0);
         }
         y0 = nugraphGetYatT(graph, parameter);
-        y1 = nugraphGetYatT(graph, parameter + curve_step);
+        y1 = nugraphGetYatT(graph, parameter + 1.0f / 99.0f);
         table[i] = y0 + (y1 - y0) * fraction;
         if (table[i] > 1.0f) {
             table[i] = 1.0f;
