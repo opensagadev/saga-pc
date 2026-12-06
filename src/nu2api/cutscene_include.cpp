@@ -2969,7 +2969,6 @@ extern "C" {
         NUGSCN *gscene;
         CUT_TRIGGER_ENTRY *entry;
         NUINSTANCE *instance;
-        i32 hit;
         i32 i;
         for (i = 0; i < file->count; ++i) {
             if (NuStrICmp(file->entries[i].name, name) == 0) {
@@ -2986,14 +2985,13 @@ extern "C" {
                                 break;
                             }
                             if (instance->animation != NULL) {
-                                hit = CutTriggerEntryTestMtx(entry, &instance->animation->matrix, pos, radius);
-                            } else {
-                                hit = CutTriggerEntryTestMtx(entry, &instance->matrix, pos, radius);
+                                if (CutTriggerEntryTestMtx(entry, &instance->animation->matrix, pos, radius) != 0) {
+                                    return 1;
+                                }
+                            } else if (CutTriggerEntryTestMtx(entry, &instance->matrix, pos, radius) != 0) {
+                                return 1;
                             }
-                        } else {
-                            hit = CutTriggerEntryTest(entry, pos, radius);
-                        }
-                        if (hit != 0) {
+                        } else if (CutTriggerEntryTest(entry, pos, radius) != 0) {
                             return 1;
                         }
                         break;
