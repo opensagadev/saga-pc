@@ -325,37 +325,37 @@ extern "C" {
             return 0;
         }
         HATMACHINE_SYS *system = world->hat_machine_sys;
-        if (system->count != 0) {
-            return 0;
+        if (world->hat_machine_sys->count == 0) {
+            const i32 version = EdFileReadInt();
+            system->count = EdFileReadInt();
+            for (i32 index = 0; index < system->count; ++index) {
+                EdFileRead(system->machines[index].name, EdFileReadInt());
+                EdFileReadNuVec(&system->machines[index].position);
+                system->machines[index].yaw = EdFileReadShort();
+                system->machines[index].configured_hat = EdFileReadChar();
+                if (version >= 3) {
+                    system->machines[index].model_letter = EdFileReadChar();
+                } else {
+                    system->machines[index].model_letter = 'r';
+                }
+                if (version >= 4) {
+                    EdFileReadNuVec(&system->machines[index].target_offset);
+                    system->machines[index].scale = EdFileReadFloat();
+                } else {
+                    system->machines[index].target_offset.y = 0.0f;
+                    system->machines[index].target_offset.x = 0.0f;
+                    system->machines[index].target_offset.z = -0.1441f;
+                    system->machines[index].scale = 1.0f;
+                }
+                if (version >= 5) {
+                    u8 hidden = EdFileReadChar();
+                    system->machines[index].flags = (system->machines[index].flags & ~HATMACHINE_FLAG_HIDE_TARGET) | ((hidden & 1) << 5);
+                }
+                system->machines[index].platform_id = -1;
+            }
+            return 1;
         }
-        const i32 version = EdFileReadInt();
-        system->count = EdFileReadInt();
-        for (i32 index = 0; index < system->count; ++index) {
-            EdFileRead(system->machines[index].name, EdFileReadInt());
-            EdFileReadNuVec(&system->machines[index].position);
-            system->machines[index].yaw = EdFileReadShort();
-            system->machines[index].configured_hat = EdFileReadChar();
-            if (version >= 3) {
-                system->machines[index].model_letter = EdFileReadChar();
-            } else {
-                system->machines[index].model_letter = 'r';
-            }
-            if (version >= 4) {
-                EdFileReadNuVec(&system->machines[index].target_offset);
-                system->machines[index].scale = EdFileReadFloat();
-            } else {
-                system->machines[index].target_offset.y = 0.0f;
-                system->machines[index].target_offset.x = 0.0f;
-                system->machines[index].target_offset.z = -0.1441f;
-                system->machines[index].scale = 1.0f;
-            }
-            if (version >= 5) {
-                u8 hidden = EdFileReadChar();
-                system->machines[index].flags = (system->machines[index].flags & ~HATMACHINE_FLAG_HIDE_TARGET) | ((hidden & 1) << 5);
-            }
-            system->machines[index].platform_id = -1;
-        }
-        return 1;
+        return 0;
     }
 
     static void *HatMachines_ReserveBufferSpace(void *world_ptr) {
