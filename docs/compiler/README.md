@@ -132,7 +132,7 @@ difference is, with the state of each kind:
 
 | kind of the difference | functions | state |
 |---|---|---|
-| x87: operand order of a pair, stack order, store and reload | 48 | 16 are a lone commutative pair and 12 more a load and operation exchanged ([the key](x87.md#the-key), residue known per function, no source evidence left); the store-and-reload cases were tried one by one ([Other float differences](x87.md#other-float-differences)) |
+| x87: operand order of a pair, stack order, store and reload | 48 | 16 are a lone commutative pair and 12 more a load and operation exchanged ([the key](x87.md#the-key), residue known per function, no source evidence left; the [table of spellings that move the count](x87.md#two-spellings-of-one-statement-which-pairs-of-forms-move-the-count) was applied to them on 2026-12-06 without a gain); the store-and-reload cases were tried one by one ([Other float differences](x87.md#other-float-differences)) |
 | an instruction only one side has (a copy, a widening, a folded load, an address step) | 29 | no common cause; each is one source shape |
 | one integer load, store or test at another place, nothing else | 21 | [the final scheduler](instruction-order.md#the-final-scheduler-read-from-c2dll-traced): a dependence only one side has; the tried ones are listed there |
 | scratch, callee-saved or mixed register choice | 17 | [Temporaries](registers.md#temporaries-the-rotation-eax-ecx-edx); the remaining ones are one turn out of step with no spelling found |
