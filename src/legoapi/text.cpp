@@ -491,15 +491,15 @@ void TextCrawl_Draw(f32 dt, i32 paragraphs, f32 alpha, char *text) {
         area_index = area->area_index;
     } else {
         area = NULL;
-        episode_index = -1;
         body_text_id = -1;
         area_index = -1;
+        episode_index = -1;
     }
-    paragraph_count = 0;
     lines[0] = NULL;
     lines[1] = NULL;
     lines[2] = NULL;
     lines[3] = NULL;
+    paragraph_count = 0;
     if (text != NULL) {
         lines[0] = text;
         body_text_id = -1;
