@@ -25,8 +25,8 @@ MISSIONSYS *Missions_Configure(char *file, VARIPTR *buffer_start, VARIPTR *buffe
     memset(&temporary, 0, sizeof(temporary));
     temporary.pickups = 1;
     buffer_start->addr = (buffer_start->addr + 3) & ~3u;
-    mission = (MISSIONDATA *)buffer_start->void_ptr;
-    temporary.missions = mission;
+    temporary.missions = (MISSIONDATA *)buffer_start->void_ptr;
+    mission = temporary.missions;
     temporary.save = save;
     while (temporary.count < 20 && NuFParGetLine(parser) != 0) {
         NuFParGetWord(parser);
