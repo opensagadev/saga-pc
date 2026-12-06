@@ -283,8 +283,10 @@ extern "C" {
                         row_position.z += width.z;
                         if (initialize_rotation != 0) {
                             trooper->rotation = team->facing_angle;
+                            trooper->target_rotation = team->facing_angle;
+                        } else {
+                            trooper->target_rotation = team->facing_angle;
                         }
-                        trooper->target_rotation = team->facing_angle;
                     }
 
                     position.x += depth.x;
