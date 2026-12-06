@@ -2055,9 +2055,9 @@ i32 Action_ResetTimer(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packe
         first_term = (1.0 - NuRandFloat()) * minimum;
         random = NuRandFloat();
         processor->script_timer = (f32)(random * maximum + first_term);
-    } else {
-        processor->script_timer = exact;
+        return 1;
     }
+    processor->script_timer = exact;
     return 1;
 }
 
