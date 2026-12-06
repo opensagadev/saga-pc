@@ -134,3 +134,19 @@ during the cleanup; each flip is logged here and they get one tuning pass once t
 | LevInstAnim plain globals: ClearLevData byte count written `12 * sizeof(NUINSTANIM *)` instead of `0x30` | FixUpLevels | legogame/levels.cpp | exact | 99.99 % |
 | LevInstAnim plain globals (union removed) | BoulderSpawn | legogame/episodeIII.cpp | exact | different; exact again with the plain `LevInstAnim[index]` form |
 | `creature` bitfield view of GAMEOBJECT.flags_1f8 (apiobject.h; union and struct added) | BoulderSpawn, BlockadeRunnerDEjectCreature, FixUpLevels | legogame/episodeIII.cpp, episodeIV.cpp, levels.cpp | exact | the first two different with the view alone, FixUpLevels different with the duplicate `flags_1fc_low` byte view removed as well; all three exact with that view and the unused `flags_1fc_bits_14_31` member removed (members count like declarations) |
+| scene resource/visibility fields and file API capacity declaration (episodeIV.cpp unchanged; prior scene/visibility and file API declarations restore exact code) | BlockadeRunnerDEjectCreature | legogame/episodeIV.cpp | exact | 95.18 % |
+| unused capacity argument in NuFileExtConvert's declaration (levels.cpp unchanged; restoring only the prior declaration restores exact code) | FixUpLevels | legogame/levels.cpp | exact | 99.992 % (newly fragile) |
+| visibility result in the owning scene header (function source unchanged) | DisplaySceneRndrSpecials | nu2api/nu3d_includes.cpp | 95.11 % | 88.28 % |
+| scene resource and visibility fields (NetStats.cpp unchanged) | NetStats::Draw | gamelib/net/NetStats.cpp | 99.97 % | 99.94 % |
+| shadow segment clipping arithmetic and private argument order (RenderSceneShadow body unchanged) | PC_SPECIAL_SHADOW_LIGHT::RenderSceneShadow | nu2api/nu3d_includes.cpp | 70.36061 % | 70.002556 % |
+| scene resource/visibility and file API headers on df23fc373 (game.cpp unchanged) | InitGameAfterConfig | legogame/game.cpp | 85.457695 % | 85.46026 % |
+| PR #14 merged with main eae463551; no function-source tuning | BlockadeRunnerDEjectCreature | legogame/episodeIV.cpp | 95.17544 % | exact |
+| PR #14 merged with 4021a0d90; bolts.cpp unchanged from main; isolated two-argument NuFileExtConvert control restores exact, three-argument control reproduces the build | BoltTypes_Configure | legoapi/bolts.cpp | exact | 99.88461 % |
+| PR #14 merged with 4021a0d90; gameliball.cpp unchanged from main; file-API declaration control has no effect | DebrisSetup2 | gameapi/gameliball.cpp | exact | 99.9529 % |
+| recover the two native V2SessionManager accessors in gamelib_util_types.h; bolts.cpp unchanged; corrected three-argument file API retained | BoltTypes_Configure | legoapi/bolts.cpp | 99.88461 % | exact |
+| recover the two native V2SessionManager accessors in gamelib_util_types.h; game.cpp unchanged; relocated function bytes differ | InitGameAfterConfig | legogame/game.cpp | 85.457695 % | 85.42051 % |
+| PR #14 merged with df37aee7e, compared with a fresh build of main; existing scene/file/session header changes retained | FixUpLevels | legogame/levels.cpp | exact | 99.99197 % |
+| PR #14 merged with df37aee7e, compared with a fresh build of main; episodeIII.cpp unchanged from main | BoulderSpawn | legogame/episodeIII.cpp | exact | 83.276924 % |
+| PR #14 merged with df37aee7e, compared with a fresh build of main; gameliball.cpp unchanged from main | DebrisSetup2 | gameapi/gameliball.cpp | exact | 99.9529 % |
+| PR #14 merged with df37aee7e, compared with a fresh build of main; shader owner declarations replace prefix views, particle function unchanged | NuRndrParticleGroup | nu2api/nu3d_pc_includes.cpp | 95.367874 % | 94.559586 % |
+| recover the native depth-state helper copy at 0x005f8810; particle function unchanged | NuRndrParticleGroup | nu2api/nu3d_pc_includes.cpp | 94.559586 % | 94.77202 % |

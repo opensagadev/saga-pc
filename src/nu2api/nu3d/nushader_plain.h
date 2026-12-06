@@ -12,7 +12,7 @@ extern "C" {
     void NuShaderManagerInit(VARIPTR *arena, VARIPTR arena_end);
     NuShaderObject *NuShaderManagerRetrieveShader(const NUSHADERMTLDESC *, const NUMTL *);
     NuShaderObject *NuShaderManagerRetrieveShaderVariant(const NUSHADERMTLDESC *, const NUMTL *, i32);
-    void NuShaderManagerReleaseShader(PC_SHADER_RECORD_VIEW *);
+    void NuShaderManagerReleaseShader(NuShaderObject *);
     void NuShaderManagerSetfv(i32 semantic, const f32 *values);
 
     void NuShaderManagerSetElementfv(i32 semantic, i32 element, const f32 *values);

@@ -241,7 +241,7 @@ void Grabber_Configure(WORLDINFO *world, char *config) {
     world->grabber->platform_id = -1;
 }
 
-static i32 GrabberFindShadow(NUVEC *position, GRABBER *grabber) {
+static i32 GrabberFindShadow(GRABBER *grabber, NUVEC *position) {
     NUVEC probe;
     f32 height;
     i32 surface;
@@ -534,7 +534,7 @@ void Grabber_Reset(WORLDINFO *world) {
     }
     grabber->victim = NULL;
     grabber->carried_blowup = NULL;
-    GrabberFindShadow(&grabber->grab_position, grabber);
+    GrabberFindShadow(grabber, &grabber->grab_position);
     grabber->flags &= 0xfa;
     grabber->target_velocity.x = grabber->target_velocity.y = grabber->target_velocity.z = 0.0f;
     grabber->target_yaw = 0;
@@ -735,7 +735,7 @@ void Grabber_Update(WORLDINFO *world) {
                 PlaySfx("env_crane_mvt_lp", &grabber->grab_position);
             }
         }
-        if (GrabberFindShadow(&next, grabber) != 0) {
+        if (GrabberFindShadow(grabber, &next) != 0) {
             moved = 1;
             grabber->grab_position.x = next.x;
             grabber->grab_position.y = next.y;
