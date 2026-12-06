@@ -53,13 +53,17 @@ extern "C" {
         return rv;
     }
 
+    static void SimpletonsVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
+        destination->x = source->x;
+        destination->y = source->y;
+        destination->z = source->z;
+        destination->w = source->w;
+    }
+
     static void MiniTrooperPitchMatrix(NUMTX *matrix, i32 angle) {
         const f32 cosine = NU_COS_LUT(angle);
         const f32 sine = NU_SIN_LUT(angle);
-        matrix->m00 = ANI3_EVAL_IDENTITY_MATRIX.m00;
-        matrix->m01 = ANI3_EVAL_IDENTITY_MATRIX.m01;
-        matrix->m02 = ANI3_EVAL_IDENTITY_MATRIX.m02;
-        matrix->m03 = ANI3_EVAL_IDENTITY_MATRIX.m03;
+        SimpletonsVuVecCopy(&matrix->rows[0], &ANI3_EVAL_IDENTITY_MATRIX.rows[0]);
         matrix->m10 = 0.0f;
         matrix->m11 = cosine;
         matrix->m12 = sine;
@@ -68,10 +72,7 @@ extern "C" {
         matrix->m21 = -sine;
         matrix->m22 = cosine;
         matrix->m23 = 0.0f;
-        matrix->m30 = ANI3_EVAL_IDENTITY_MATRIX.m30;
-        matrix->m31 = ANI3_EVAL_IDENTITY_MATRIX.m31;
-        matrix->m32 = ANI3_EVAL_IDENTITY_MATRIX.m32;
-        matrix->m33 = ANI3_EVAL_IDENTITY_MATRIX.m33;
+        SimpletonsVuVecCopy(&matrix->rows[3], &ANI3_EVAL_IDENTITY_MATRIX.rows[3]);
     }
 
     static void MiniTrooperYawMatrix(NUMTX *matrix, i32 angle) {
@@ -81,18 +82,12 @@ extern "C" {
         matrix->m01 = 0.0f;
         matrix->m02 = -sine;
         matrix->m03 = 0.0f;
-        matrix->m10 = ANI3_EVAL_IDENTITY_MATRIX.m10;
-        matrix->m11 = ANI3_EVAL_IDENTITY_MATRIX.m11;
-        matrix->m12 = ANI3_EVAL_IDENTITY_MATRIX.m12;
-        matrix->m13 = ANI3_EVAL_IDENTITY_MATRIX.m13;
+        SimpletonsVuVecCopy(&matrix->rows[1], &ANI3_EVAL_IDENTITY_MATRIX.rows[1]);
         matrix->m20 = sine;
         matrix->m21 = 0.0f;
         matrix->m22 = cosine;
         matrix->m23 = 0.0f;
-        matrix->m30 = ANI3_EVAL_IDENTITY_MATRIX.m30;
-        matrix->m31 = ANI3_EVAL_IDENTITY_MATRIX.m31;
-        matrix->m32 = ANI3_EVAL_IDENTITY_MATRIX.m32;
-        matrix->m33 = ANI3_EVAL_IDENTITY_MATRIX.m33;
+        SimpletonsVuVecCopy(&matrix->rows[3], &ANI3_EVAL_IDENTITY_MATRIX.rows[3]);
     }
 
     static void MiniTrooperRotateYaw(NUMTX *matrix, i32 angle) {

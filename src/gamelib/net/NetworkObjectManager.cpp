@@ -868,30 +868,35 @@ void NetworkObjectManager::PeerLeft(const V2Peer &peer, i32 reason) {
 i32 NetworkObjectManager::Acquire(i32 id) {
     i32 result = 0;
     NetworkObject *object;
-    if (id != 0 && (object = FindNetworkObject(id)) != NULL) {
-        if (object->owner->local) {
-            result = 1;
-        } else if (object->flags & 8) {
-            if (!IsPeerReady(*object->owner)) {
-                result = -1;
-            } else if ((object->flags & 0x20) == 0) {
-                PendingObject *pending = FindPendingObject(object);
-                if (pending == NULL) {
-                    pending = FindPendingObject(NULL);
+    if (id != 0) {
+        object = FindNetworkObject(id);
+        if (object != NULL) {
+            if (object->owner->local) {
+                result = 1;
+            } else if (object->flags & 8) {
+                if (!IsPeerReady(*object->owner)) {
+                    result = -1;
+                } else if ((object->flags & 0x20) == 0) {
+                    PendingObject *pending = FindPendingObject(object);
                     if (pending == NULL) {
-                        pending = StealPendingObject();
+                        pending = FindPendingObject(NULL);
+                        if (pending == NULL) {
+                            pending = StealPendingObject();
+                        }
                     }
-                }
-                if (pending != NULL) {
-                    u32 now = UtilGetFrameStartTime();
-                    if (pending->request_time < now) {
-                        pending->requested = 1;
-                        pending->request_time = now + 250;
-                        pending->object = object;
-                        SendAcquireMessage(object);
+                    if (pending != NULL) {
+                        u32 now = UtilGetFrameStartTime();
+                        if (pending->request_time < now) {
+                            pending->requested = 1;
+                            pending->request_time = now + 250;
+                            pending->object = object;
+                            SendAcquireMessage(object);
+                        }
                     }
                 }
             }
+        } else {
+            result = -1;
         }
     } else {
         result = -1;
