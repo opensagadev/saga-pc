@@ -18518,9 +18518,12 @@ extern "C" i32 NewRayCastSetHandel(NUVEC *position, NUVEC *movement, f32 radius,
     TerI->inverse_object_scale = 1.0f;
     TerI->inverse_object_scale_sq = 1.0f;
     TerI->collision_radius = radius;
-    const f32 inverse_radius = radius == 0.0f ? 0.0f : TerrainDivideNonzeroPC(1.0f, radius);
-    TerI->inverse_collision_radius = inverse_radius;
-    TerI->collision_radius_sq = radius * radius;
+    if (radius == 0.0f) {
+        TerI->inverse_collision_radius = 0.0f;
+    } else {
+        TerI->inverse_collision_radius = TerrainDivideNonzeroPC(1.0f, radius);
+    }
+    TerI->collision_radius_sq = TerI->collision_radius * TerI->collision_radius;
     TerI->start_position.x = TerI->position.x = position->x;
     TerI->start_position.y = TerI->position.y = position->y;
     TerI->start_position.z = TerI->position.z = position->z;
