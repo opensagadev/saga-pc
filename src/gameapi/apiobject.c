@@ -851,7 +851,7 @@ i32 FindGameDebris(APIDEBRISSYS *system, char *name) {
     return -1;
 }
 
-APIDEBRISSYS *InitGameDebris(VARIPTR *cursor, VARIPTR end, i32 count, i32 named_count, char **names, i32 page) {
+APIDEBRISSYS *InitGameDebris(VARIPTR *cursor, VARIPTR *end, i32 count, i32 named_count, char **names, i32 page) {
     APIDEBRISSYS *system;
     i32 i;
     i32 j;
