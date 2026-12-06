@@ -393,6 +393,11 @@ in one pass over the function in layout order, with a pointer that starts at `EA
 3. **All three busy.** The first free of `ESI`, `EDI`, `EBX`, `EBP`, without a turn.
 4. **Nothing free.** The register whose next use is farthest away is spilled.
 
+Round 78: a call result passed straight on (`EdFileRead(name, EdFileReadChar())`) takes a turn for its
+`movsx`; read into a local first (`length = EdFileReadChar(); EdFileRead(name, length);`, the form the
+sibling loaders use) it stays in `EAX` (`edpush_Load`, together with removing a field-copy local
+`gizmo_sys = world->gizmo_sys`).
+
 ```c
 void f(int a, int b, int c, int d, int e) {
     if (A) B = a;    /* mov eax, [a] */
@@ -562,6 +567,7 @@ the siblings that are exact with `value += ...` have the other order in retail t
 | two locals | the one assigned later is the base |
 | a loaded field or global and a parameter | the loaded value is the base (rule 2, unless the residue is 0) |
 | an offset derived from a loop index, and a pointer field | with the parameter used directly the offset is the base, with a local copy of the parameter the pointer is (rule 2: the copy moves `N`) |
+| a byte page index and a key into one table (round 78) | `i8 page = page_index; table[page * 0x100 + key]` (the unit's own `PollKeyboard` form) puts the page in the base; a pre-shifted `i32 page = page_index << 8` puts the key there (`PcKeyboardReadKey`) |
 
 **The order also depends on how many values the function created before the address** (measured on the
 spill-slot and register-only class, 2026-12-04): this is `N` of rule 2, and every *used* local variable
@@ -617,6 +623,11 @@ So a U8 difference is a lifetime or use-count difference:
    to an empty hook of its unit.
 5. **A zero from `memset`.** A run of adjacent clears from `xor eax, eax`, with later `= 0` stores
    reusing that register, is a small `memset` (I75).
+6. **Switch on the member, not the parameter** (round 78). `SoundQueue::SoundQueue` stores
+   `format_mode = mode` and switches on `format_mode`: with the switch on `mode` the constant 1 of the
+   case arms never got `EDI`. Its file-local counter is `static` (kept across the stores through
+   `this`, so `serial = PCSoundStreamSerial++` loads once and adds `EDI`), and
+   `count = read_index = write_index = 0` gives retail's reversed store order.
 
 A constant in a register blocks that register only where one of its uses can still be reached.
 `StartBlock` (open): zero is in `EAX`; the last branch stores no zero, so its pointer takes `EAX`
