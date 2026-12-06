@@ -313,8 +313,8 @@ AILOCATOR *LocalGetRandomLocator(AILOCATOR **locators, i32 count, f32 clip_radiu
     return result;
 }
 
-AILOCATOR *LocalGetNearestLocator(void *locator_array, i32 count, f32 clip_radius, NUVEC *position, f32 max_distance, i32 outside_camera,
-                                  f32 max_delta_y, f32 min_delta_y) {
+static AILOCATOR *LocalGetNearestLocator(void *locator_array, i32 count, f32 clip_radius, NUVEC *position, f32 max_distance,
+                                         i32 outside_camera, f32 max_delta_y, f32 min_delta_y) {
     f32 nearest_distance;
     i32 candidates[64];
     i32 candidate_count;
@@ -3553,25 +3553,24 @@ extern "C" i32 Action_SetLastSafePathPos(AISYS *system, AISCRIPTPROCESS *process
     APIOBJECT *object;
     char *value;
     object = NULL;
-    if (first_time == 0) {
-        return 1;
-    }
-    if (packet != NULL && packet->owner != NULL) {
-        object = (APIOBJECT *)packet->owner;
-    }
-    for (index = 0; index < param_count; ++index) {
-        value = NuStrIStr(params[index], "character");
-        if (value != NULL) {
-            if (GetNamedGameObjectCallback != NULL) {
-                object = GetNamedGameObjectCallback(system, value + 10);
-            }
-        } else {
-            NuStrICmp("FALSE", params[index]);
+    if (first_time != 0) {
+        if (packet != NULL && packet->owner != NULL) {
+            object = (APIOBJECT *)packet->owner;
         }
-    }
-    if (object != NULL) {
-        object->respawn_position = object->position;
-        object->last_safe_position = object->position;
+        for (index = 0; index < param_count; ++index) {
+            value = NuStrIStr(params[index], "character");
+            if (value != NULL) {
+                if (GetNamedGameObjectCallback != NULL) {
+                    object = GetNamedGameObjectCallback(system, value + 10);
+                }
+            } else {
+                NuStrICmp("FALSE", params[index]);
+            }
+        }
+        if (object != NULL) {
+            object->respawn_position = object->position;
+            object->last_safe_position = object->position;
+        }
     }
     return 1;
 }

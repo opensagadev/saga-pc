@@ -144,6 +144,15 @@ the local's register. These shapes in retail therefore name something the origin
   itself, an earlier use gets the copy; an expression common to both branches is hoisted and becomes
   the first use. A named local before an `if`/`else` decides it (`LightObjectPool<T>::SetOccupied`:
   `i32 bit = index & 7;` first).
+- **An inlined range predicate**: `return (u32)x - 10u <= 3u;` and `return x >= 10 && x <= 13;` give
+  the same out-of-line copy (`add eax, -10 / cmp / sbb`), but inlined into an `if` the subtraction
+  form gives `sub reg, 10` in a fresh register and the range form retail's `add eax, -10`
+  (`PcInput_PortIsKeyboard` in `BindingAvailable`, written like its six sibling port tests).
+- **A strength-reduced row pointer set up behind the loop's guard** (`cmp count; jle; lea edx, [base]`)
+  where ours sets it up in front: the row was indexed inside the body
+  (`bindings = auxiliary_bindings[other];` under the test), not stepped in the `for` header.
+  A load retail does ahead of an `if` test in the loop body was written ahead of it
+  (`port = auxiliary_ports[other]; if (other != bank) ...`, `BindingAvailable`).
 - **A 16-bit global kept in a register and passed with `push`**, where ours reads it with `movzx` at
   each use: the source assigns the global first and copies the local from it. A dword read of a 16-bit
   global means the sum stays in a 16-bit variable up to a 16-bit parameter (`DrawSubItems`), not that

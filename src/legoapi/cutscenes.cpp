@@ -740,7 +740,7 @@ extern "C" {
         }
     }
 
-    void *CutSceneFindModel(char *name, i32 model_only, i32 *character_id) {
+    static void *CutSceneFindModel(char *name, i32 model_only, i32 *character_id) {
         if (character_id != NULL) {
             *character_id = -1;
         }

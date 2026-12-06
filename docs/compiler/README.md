@@ -119,7 +119,7 @@ the other 248 are listed by the kind of their **first** differing spot.
 | base and index order | 9 | [Base and index order in an address (U1)](registers.md#base-and-index-order-in-an-address-u1): the first operand of the sorted addition is the base, three source rules; two made exact since |
 | push and pop placement, a value split between memory and register | 8 | [shrink wrap](control-flow.md#where-ebx-ebp-esi-and-edi-are-pushed-shrink-wrap) and [where the saves and restores go](control-flow.md#where-the-saves-and-restores-go-read-from-c2dll-traced), [split variables](registers.md#variables-priority-then-a-fixed-register-order) |
 | x87 value stored and reloaded another number of times | 8 | [Other float differences](x87.md#other-float-differences) |
-| callee-saved register choice | 6 | [Variables](registers.md#variables-priority-then-a-fixed-register-order) |
+| callee-saved register choice | 6 | [Variables](registers.md#variables-priority-then-a-fixed-register-order); a stack parameter loaded into `EBX`/`EBP` in the entry block, or read from the stack in a loop, is a `static` function ([where a parameter is loaded](registers.md#where-a-parameter-is-loaded-round-75)) |
 | memory operand folded on one side | 6 | I76 |
 | other instruction selection (one side has an instruction more: a copy, a widening, an address step) | 34 | no common rule; each is a source shape (a local, a cast, an inlined helper) |
 | padding or argument pops only | 2 | [Argument pops](calls-and-hooks.md#argument-pops-when-two-add-esp-n-become-one) |
@@ -212,8 +212,7 @@ What the table says:
   `Stage5_Alt_Update`), and a join block with several predecessors laid out behind its first
   predecessor in retail and its last in ours (`SelectShopItem`, `TakeHitCode`).
 - A loop register pushed in one run with the registers of the block in front of the loop
-  (`PCBuildModelLayerList`), and a parameter that only a list loop uses loaded in front of the call
-  before the loop (`AIScriptCopyConditions`):
+  (`PCBuildModelLayerList`):
   [where the saves and restores go](control-flow.md#where-the-saves-and-restores-go-read-from-c2dll-traced).
 - Why `TerrainDivideNonzeroPC` (54 bytes) is called and not inlined, and the inline cost of the
   `NETMESSAGE` constructor (the original was at least 8 nodes heavier than a pool helper plus four

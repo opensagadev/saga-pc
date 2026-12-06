@@ -2403,7 +2403,7 @@ static void PunchSelectOpponent(GAMEOBJECT *object, f32 range, f32 extra_radius,
     }
 }
 
-GAMEOBJECT *PlayerOpponent(GAMEOBJECT *object, f32 range, i32 arc) {
+static GAMEOBJECT *PlayerOpponent(GAMEOBJECT *object, f32 range, i32 arc) {
     f32 range2 = range * range;
     NUVEC forward;
     NUVEC delta;

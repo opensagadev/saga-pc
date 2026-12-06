@@ -913,17 +913,15 @@ extern "C" {
             for (; index < 128; ++index) {
                 if (part_types[index].name[0] == '\0') {
                     u32 name_length;
-                    PARTTYPE_LOOKUP *source = &part_types[edpart_create_type];
-                    PARTTYPE_LOOKUP *copy = &part_types[index];
-                    *copy = *source;
-                    name_length = strlen(source->name);
+                    part_types[index] = part_types[edpart_create_type];
+                    name_length = strlen(part_types[edpart_create_type].name);
                     if (name_length <= 12) {
-                        sprintf(copy->name, "%s%03d", source->name, index);
+                        sprintf(part_types[index].name, "%s%03d", part_types[edpart_create_type].name, index);
                     } else {
                         char name[16];
-                        sprintf(name, "%s", source->name);
+                        sprintf(name, "%s", part_types[edpart_create_type].name);
                         name[12] = '\0';
-                        sprintf(copy->name, "%s%03d", name, index);
+                        sprintf(part_types[index].name, "%s%03d", name, index);
                     }
                     ++part_types_used;
                     edpart_create_type = index;

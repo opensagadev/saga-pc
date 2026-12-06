@@ -212,15 +212,14 @@ whose loads are hoisted into the same block go from the last parameter to the fi
   has 3 and the function is exact. So when the variable that should win is stored or read in the
   closing arms of the function, look for a `return K;` (or another constant statement) that the
   original had in each arm.
-- **A parameter is one lifetime per group of uses.** A parameter used only inside a loop is loaded in
-  front of that loop and does not exist before it; used in two loops that do not reach each other
-  (the arms of an `if`) it is two candidates. `CutSceneFindModel` (open): ours has `name` as two
-  pieces of one reference each (2 and -8, both `EBX`) in front of `character_id` (-11, `EBP`).
-  Retail loads `name` once in the entry block, into `EBP`: one lifetime over the whole function,
-  which sums to about -16 and comes after `character_id`. Checked with a probe: any reference to `name` in
-  the entry block gives retail's registers. A statement there that names `name` and emits nothing
-  but the load is not found (a copy into a local is propagated away; arm order, early returns and a
-  shared index do not join the pieces).
+- **A parameter is one lifetime per group of uses**, unless the function is `static`
+  ([Where a parameter is loaded](#where-a-parameter-is-loaded-round-75)). A parameter used only
+  inside a loop is loaded in front of that loop and does not exist before it; used in two loops that
+  do not reach each other (the arms of an `if`) it is two candidates. `CutSceneFindModel`: ours had
+  `name` as two pieces of one reference each (2 and -8, both `EBX`) in front of `character_id` (-11,
+  `EBP`). Retail loads `name` once in the entry block, into `EBP`: one lifetime over the whole
+  function, which sums to about -16 and comes after `character_id`. The function is `static` in
+  retail and exact with that one word.
 - **A full tie between parameters** is not a block question. `DrawMenuButtonPromptsEx` (open): `red`,
   `green`, `blue` and `alpha` are passed on three times each, all four have priority 26, and the
   three registers left go to `alpha`, `blue`, `green`; retail has `red`, `green`, `blue`. A
@@ -239,6 +238,69 @@ whose loads are hoisted into the same block go from the last parameter to the fi
   `if (position == NULL)` (pressure 2) and of the distance call (pressure 3), and in the loop's
   increment block (pressure 5, `world` +20). One more candidate in either of the first two would
   make it a tie, which `position` wins.
+
+### Where a parameter is loaded (round 75)
+
+Read from c2.dll (`Globregs`: `ReachingOccurGenKill`, `GrgPropagateSetsForwards`,
+`GrgPropagateSetsBackwards`, `AvoidAirlocks`, `Enterloads`) and traced block by block (`gta`, filed
+with the tracer scripts: per block the references, the assignments, and the set of values in a
+register at its start and end, then every load `AvoidAirlocks` moves).
+
+1. **A value is in a register in the blocks between its references.** A block belongs to the
+   lifetime when a reference reaches it from above *and* a reference is still ahead of it (two
+   union data-flow passes, the results intersected). A parameter that nothing assigns has no
+   reference at the function entry, so its lifetime starts at its first use, and two groups of uses
+   with no path from one to the other are two lifetimes with a load each.
+2. **A load in front of a join moves up to the common dominator.** Where the value is in a register
+   at the start of a block with two or more predecessors but not at the end of one of them, the load
+   goes to the end of the nearest block that dominates both (`GrgFindNearestDominator`), and the
+   lifetime is extended over the blocks between, unless one of them assigns the value
+   (`CanExtendLiveness`). A loop is the plain case: its header has the block in front of the loop
+   and the latch as predecessors, and the load goes into the block in front. A parameter used in a
+   loop and again behind it is loaded in front of the loop's zero-trip test for the same reason.
+   A first use that itself stands in the join block is loaded there and nothing moves.
+3. **In a `static` function every integer or pointer parameter has a reference at the entry.**
+   When the function may take its arguments in registers (`MdmAllowFlexParams`: internal linkage,
+   address never taken; [Static functions](#static-functions)), `ReachingOccurGenKill` puts an
+   entry load of every such parameter into the first block. The parameter is then one lifetime
+   from the entry to its last use. Those that end in `ESI`, `EDI` or a scratch register arrive in
+   that register. Those that end in `EBX` or `EBP` are pushed by the caller and loaded in the entry
+   block; those that get no register over the whole function stay in memory and are read from the
+   stack at every use, loops included.
+
+**Source rule.** Retail loads a stack parameter into `EBX` or `EBP` in the entry block, in front of
+the first branch and without a use there (`push ebp / mov ebp, [esp+N]` between the first test and
+its jump), where ours loads it in front of each loop or in each arm; or retail reads a parameter
+from the stack inside a loop where ours gives it a register in front of the loop. The function is
+`static`. Every caller pushes all arguments on both sides, so nothing else shows it. Exact with the
+one word: `CutSceneFindModel`, `NuSpecialFindDisplay` (`handle` in `EBP` from the entry, `name` in
+memory), `LocalGetNearestLocator` (`count` and the locator array from the entry, `position` in
+memory), `routeEditor_AddToRoute`, `antinodeEditor_GetNearestAntinode`, `AIScriptCopyConditions`,
+`AIScriptCopyActions`, `SuperCarry_TurnBlowupBackOn`, `PlayerOpponent`, `MakeWingFormation`,
+`Asteroid_AddParts`, `HubGoneThroughDoor`. `DrawParaphernalia` and `PostGaussianKernel` get
+retail's entry and stay open for other reasons.
+
+What does not join the lifetimes (micro-tests on the two-loops shape): a local copy of the
+parameter, also `const`, also from a `void *` or `int` parameter with a cast, also `&name[0]` (the
+copy is propagated away); an array parameter; a copy that is assigned again in one arm with the same
+value; a parameter modified behind its last use. A copy survives only when the parameter is
+`volatile` or its address is taken, which no function here does.
+
+Working notes:
+
+- The compiler accepts a `static` definition behind the header's plain prototype and keeps the C
+  name, so the header stays as it is. Removing the prototype of `LocalGetNearestLocator` from its
+  header flipped the fragile `BlockadeRunnerDEjectCreature` ([Symbol ids](symbol-ids.md)). A
+  definition marked `extern "C"` with no prototype gets a C++ name when it becomes `static`: update
+  its row in `config/symbols.csv`.
+- A `static` function with one caller that is small enough is inlined and loses its out-of-line
+  copy. Where retail has an out-of-line copy that nothing calls (`AIPathSpecialRouteReaches`,
+  `ChrisAnakinCUpdate`), the function was not `static`.
+- Candidates are functions that only their own unit calls and whose address is not taken. Of 164
+  such functions that differ, twelve became exact and two moved closer. Most of the others are
+  unchanged or change their calling convention away from retail's, so there the function has
+  external linkage; a few large ones move by a few instructions and are not judged yet
+  (`PlaySfxByIdEx`, `NuPPUnpack`, `creatureEditor_CalculatePos`, `PlatformChecks`).
 
 ### Static functions
 
@@ -609,7 +671,12 @@ Open, with what is known:
   existing `ContainsRecord` member, an explicit division and a `u32` index give ours.
 - `NuTexDestroy`: retail copies the texture into `ESI` for the reference drop (`mov esi, eax / test
   esi, esi`); the inlined `NuTexRemoveReference` has a variable of its own there. Reordered arms, an
-  early return, a local and `NuTextureGetDimensions` at the destroy call do not give it.
+  early return, a local and `NuTextureGetDimensions` at the destroy call do not give it. Traced: in
+  ours the CSE temporary of `NuTextureDimensions[id - 1]` takes all seven references and the helper's
+  local is copy-propagated away (no candidate); retail keeps it as a variable of its own (and a third
+  one for the `NuTexDestroyPS` argument in `NuGScnRemove`). Fourteen more spellings of the three
+  helpers and of the caller (result locals, direct table reads, ternaries, a count local) change
+  nothing; an `index = texture_id - 1` local only moves the table base to `ECX` as in retail.
 - `LevelObjects_InitForGame`: retail subtracts the two ranges in the registers of the globals
   (`sub esi, edi / sub edx, ebx / cmp edx, esi`); ours copies both into scratch registers first.
   No locals, initialised locals and either order of the two subtractions do not give it.
