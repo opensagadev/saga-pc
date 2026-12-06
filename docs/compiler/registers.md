@@ -609,7 +609,12 @@ Open, with what is known:
   existing `ContainsRecord` member, an explicit division and a `u32` index give ours.
 - `NuTexDestroy`: retail copies the texture into `ESI` for the reference drop (`mov esi, eax / test
   esi, esi`); the inlined `NuTexRemoveReference` has a variable of its own there. Reordered arms, an
-  early return, a local and `NuTextureGetDimensions` at the destroy call do not give it.
+  early return, a local and `NuTextureGetDimensions` at the destroy call do not give it. Traced: in
+  ours the CSE temporary of `NuTextureDimensions[id - 1]` takes all seven references and the helper's
+  local is copy-propagated away (no candidate); retail keeps it as a variable of its own (and a third
+  one for the `NuTexDestroyPS` argument in `NuGScnRemove`). Fourteen more spellings of the three
+  helpers and of the caller (result locals, direct table reads, ternaries, a count local) change
+  nothing; an `index = texture_id - 1` local only moves the table base to `ECX` as in retail.
 - `LevelObjects_InitForGame`: retail subtracts the two ranges in the registers of the globals
   (`sub esi, edi / sub edx, ebx / cmp edx, esi`); ours copies both into scratch registers first.
   No locals, initialised locals and either order of the two subtractions do not give it.
