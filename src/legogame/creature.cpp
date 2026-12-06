@@ -4775,7 +4775,6 @@ SOCKPOSITION OldPlrSPos[8] = {0};
 i32 UsePlayerList = 0;
 
 void Players_Init(void) {
-    GAMEOBJECT **players = (GAMEOBJECT **)Player;
     PLAYERPROGRESS *progress = PlayerProgress;
     i16 *list;
     i32 index;
@@ -4785,10 +4784,19 @@ void Players_Init(void) {
     }
     PLAYERCOUNT = 0;
     if ((WORLD->current_level->flags & LEVEL_GAMEPLAY) != 0) {
-        if (FreePlay == 0 && (Hub_UsePlayerList == 0 || HUB_ADATA == NULL || WORLD->area != HUB_ADATA) &&
-            (UsePlayerList != 1 || (PlayerList[0] != -1 && (apicharsys->playermodelids[PlayerList[0]] == -1 ||
-                                                            (PlayerList[1] != -1 && apicharsys->playermodelids[PlayerList[1]] == -1))))) {
-            list = Area_PlayerIDList;
+        if (FreePlay == 0 && (Hub_UsePlayerList == 0 || HUB_ADATA == NULL || WORLD->area != HUB_ADATA)) {
+            if (UsePlayerList == 1) {
+                list = PlayerList;
+                if (PlayerList[0] != -1) {
+                    if (apicharsys->playermodelids[PlayerList[0]] == -1) {
+                        list = Area_PlayerIDList;
+                    } else if (PlayerList[1] != -1 && apicharsys->playermodelids[PlayerList[1]] == -1) {
+                        list = Area_PlayerIDList;
+                    }
+                }
+            } else {
+                list = Area_PlayerIDList;
+            }
         } else {
             list = PlayerList;
         }
@@ -4815,11 +4823,11 @@ void Players_Init(void) {
             PreResetCode(object);
             PostResetCode(object);
             api = (APIOBJECT *)object;
-            players[PLAYERCOUNT] = object;
+            Player[PLAYERCOUNT] = object;
             object->player.previous_sock_position = &OldPlrSPos[PLAYERCOUNT];
-            players[PLAYERCOUNT]->player_slot = (u8)PLAYERCOUNT;
-            players[PLAYERCOUNT]->player.batarang = &BatarangPackets[PLAYERCOUNT];
-            players[PLAYERCOUNT]->player.torpedo = GetTorpedoPacket();
+            Player[PLAYERCOUNT]->player_slot = (u8)PLAYERCOUNT;
+            Player[PLAYERCOUNT]->player.batarang = &BatarangPackets[PLAYERCOUNT];
+            Player[PLAYERCOUNT]->player.torpedo = GetTorpedoPacket();
             ++PLAYERCOUNT;
             object->flags_1044 |= 1;
             object->max_hitpoints = DEFAULT_PLAYERHITPOINTS;
@@ -4879,19 +4887,19 @@ void Players_Init(void) {
     }
     UsePlayerList = 0;
     for (index = 0; index < 2; ++index) {
-        if (players[index] != NULL) {
-            players[index]->player.coin_packet = &CoinPacket[index];
-            players[index]->player.coin_packet->last_coin = LEGOOBJ_DEFAULTLASTCOIN.low_word;
+        if (Player[index] != NULL) {
+            Player[index]->player.coin_packet = &CoinPacket[index];
+            Player[index]->player.coin_packet->last_coin = LEGOOBJ_DEFAULTLASTCOIN.low_word;
             if (Area == last_area) {
-                players[index]->player.coin_packet->coins = progress[index].coins;
+                Player[index]->player.coin_packet->coins = progress[index].coins;
             } else {
-                players[index]->player.coin_packet->coins = 0;
+                Player[index]->player.coin_packet->coins = 0;
             }
-            players[index]->player.gizforce_los_info = &GizForceLOSInfo[index];
-            memcpy(&BackUpPlayers[index], players[index], sizeof(BackUpPlayers[index]));
+            Player[index]->player.gizforce_los_info = &GizForceLOSInfo[index];
+            memcpy(&BackUpPlayers[index], Player[index], sizeof(BackUpPlayers[index]));
         }
     }
-    RememberPlayerIDs(0, players[0] != NULL ? (i16)players[0]->id : -1, players[1] != NULL ? (i16)players[1]->id : -1);
+    RememberPlayerIDs(0, Player[0] != NULL ? (i16)Player[0]->id : -1, Player[1] != NULL ? (i16)Player[1]->id : -1);
 }
 
 void InitAICreatures(AISYS *system) {
