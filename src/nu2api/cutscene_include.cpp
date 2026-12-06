@@ -2737,8 +2737,8 @@ extern "C" {
             set = (CUT_TRIGGER_SET *)buffer->void_ptr;
             buffer->addr += sizeof(CUT_TRIGGER_SET);
             memset(set, 0, sizeof(CUT_TRIGGER_SET));
-            set->prev = NULL;
             if (pending != 0) {
+                set->prev = NULL;
                 list = CutTriggerPendingSetList;
                 set->next = list;
                 if (list != NULL) {
@@ -2746,6 +2746,7 @@ extern "C" {
                 }
                 CutTriggerPendingSetList = set;
             } else {
+                set->prev = NULL;
                 list = CutTriggerSetList;
                 set->next = list;
                 if (list != NULL) {
