@@ -136,8 +136,8 @@ extern "C" i32 Batarang_FindTarget(WORLDINFO *world, GAMEOBJECT *object, i32 aut
     NUVEC delta;
 
     BATARANG_NATIVE *batarang = object->player.batarang;
-    i32 platform = -1;
     i32 selected_type = -1;
+    i32 platform = -1;
     NUVEC forward;
     NUVEC selected_position;
     NUVEC origin;
@@ -153,8 +153,8 @@ extern "C" i32 Batarang_FindTarget(WORLDINFO *world, GAMEOBJECT *object, i32 aut
     NuVecRotateY(&forward, &v001, object->movement_facing_angle);
     selected = NULL;
     selected_distance = 64.0f;
-    nearest_object = NULL;
     first_object = NULL;
+    nearest_object = NULL;
     nearest_distance = 16.0f;
     candidate = Obj;
     for (i = 0; i < HIGHGAMEOBJECT; ++i, ++candidate) {
@@ -203,7 +203,7 @@ extern "C" i32 Batarang_FindTarget(WORLDINFO *world, GAMEOBJECT *object, i32 aut
     }
     if (automatic == 0) {
         DETONATOR_s *detonator = Detonator;
-        for (i = 10; i != 0; --i, ++detonator) {
+        for (i = 0; i < 10; ++i, ++detonator) {
             if (detonator->active == 0 || detonator->draw_result == 0 || detonator->timer == 0.0f) {
                 continue;
             }
