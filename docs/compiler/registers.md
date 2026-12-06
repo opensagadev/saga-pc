@@ -277,8 +277,14 @@ one word: `CutSceneFindModel`, `NuSpecialFindDisplay` (`handle` in `EBP` from th
 memory), `LocalGetNearestLocator` (`count` and the locator array from the entry, `position` in
 memory), `routeEditor_AddToRoute`, `antinodeEditor_GetNearestAntinode`, `AIScriptCopyConditions`,
 `AIScriptCopyActions`, `SuperCarry_TurnBlowupBackOn`, `PlayerOpponent`, `MakeWingFormation`,
-`Asteroid_AddParts`, `HubGoneThroughDoor`. `DrawParaphernalia` and `PostGaussianKernel` get
-retail's entry and stay open for other reasons.
+`Asteroid_AddParts`, `HubGoneThroughDoor`. `DrawParaphernalia` got retail's entry and was made
+exact by the two rotation fixes below; `PostGaussianKernel` gets retail's entry and stays open
+(retail has an `and esp, -16` frame that no local explains).
+
+The other direction is evidence too: retail loading a parameter from the stack into `ESI`, `EDI` or a
+scratch register at the entry where a `static` version of ours receives it in that register means
+the function was not `static` (`PlaySfxByIdEx`, `NuPPUnpack`, `creatureEditor_CalculatePos`,
+`DrawRopeCurved`), even when `static` lowers the count of differing rows.
 
 What does not join the lifetimes (micro-tests on the two-loops shape): a local copy of the
 parameter, also `const`, also from a `void *` or `int` parameter with a cast, also `&name[0]` (the
@@ -299,8 +305,10 @@ Working notes:
 - Candidates are functions that only their own unit calls and whose address is not taken. Of 164
   such functions that differ, twelve became exact and two moved closer. Most of the others are
   unchanged or change their calling convention away from retail's, so there the function has
-  external linkage; a few large ones move by a few instructions and are not judged yet
-  (`PlaySfxByIdEx`, `NuPPUnpack`, `creatureEditor_CalculatePos`, `PlatformChecks`).
+  external linkage; a few large ones move by a few instructions but load a parameter from the stack
+  in retail where `static` passes it in a register (`PlaySfxByIdEx`, `NuPPUnpack`,
+  `creatureEditor_CalculatePos`), so they are not `static` either; `PlatformChecks` gets no closer
+  with `static` and stays external.
 
 ### Static functions
 
@@ -440,7 +448,16 @@ Natural changes that move a value between the kinds or add or remove a turn:
 - an inlined helper brings its own temporaries, so a missing or extra inlined call shifts the
   rotation for everything after it;
 - an expression written out twice (a sum in a guard and again in the call) instead of a local
-  (`ShaderCompilerBufferAllocator::AppendBytes`).
+  (`ShaderCompilerBufferAllocator::AppendBytes`);
+- the position of a register argument of a `static` callee: arguments are evaluated from the last
+  to the first, the register argument included, so its loads take their turns where its parameter
+  stands. Retail evaluating the pushed `reflection` flag before the register `locator` means the
+  parameter list is `(object, model, locator, reflection)` (`ParaphernaliaPlace`, `ParaphernaliaRemove`
+  in `DrawParaphernalia`; `DrawExtraCharacterLayerBits` in `DrawCharacterAttachments`). The callee's
+  code and the pushes stay the same;
+- a value read into a local that is then passed and assigned again (`layers = c->layer_mask;
+  layers = AdjustLayerBits(layers, o);`): the first piece is a variable that does not live across a
+  call, so it takes `EAX` without a turn (`DrawParaphernalia`).
 
 ## Base and index order in an address (U1)
 
