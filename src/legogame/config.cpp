@@ -1,8 +1,19 @@
+// The alias must use the pinned SDK's original spelling.
+// NOLINTNEXTLINE(readability-identifier-naming)
+#define _bad_alloc_Message dat_007f1720
+#define SAGA_VUVEC_LOCAL(name) Config##name
+#include <new>
 #include "legoapi/characters/core/character.h"
 #include "legoapi/characters/core/charconfig.h"
 #include "legoapi/characters/motion/move.h"
 #include "nu2api/nucore/nustring.h"
+#include "nu2api/nucore/nuvuvec.h"
 #include "nu2api/nufile/nufpar.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+#undef _bad_alloc_Message
+#undef SAGA_VUVEC_LOCAL
 
 static void CC_variant(NUFPAR *parser) {
     if (NuFParGetWord(parser) == 0) {
@@ -58,3 +69,7 @@ static void CC_variant(NUFPAR *parser) {
 }
 
 extern "C" NUFPCOMJMP ConfigChar_GameKeywords[2] = {{"variant", CC_variant}, {NULL, NULL}};
+
+extern "C" {
+    u8 dat_007f1734[12] = {0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+}

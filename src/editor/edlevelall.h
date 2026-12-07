@@ -558,11 +558,6 @@ struct ClassObject {   // size 0xc
     i32 SetAttributeData(i32 attribute, i32 requested_type, void *data, i32 data_size);
     void CopyObject(ClassObject &source);
 
-    /* The object as a plain ClassObject; selection nodes reach it through this call. */
-    ClassObject &Self() {
-        return *this;
-    }
-
     void Assign(EdClass *object_class, void *object_data);
     void ClearObject();
     i32 IsValid();
@@ -958,6 +953,7 @@ struct EdInputContext {    // size 0x260
     f32 repeat_times[40];  // 0x1b8
     u8 reserved_258[8];    // 0x258
 
+    EdInputContext();
     void Set(i32 input, f32 value, f32 repeat_delay);
     void SetInput(i32 input, i32 value, f32 repeat_delay);
     void Clear(i32 input);

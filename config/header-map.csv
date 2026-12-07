@@ -15982,3 +15982,4 @@ variable:theNetSessionManager,variable,theNetSessionManager,33828,33828,2,gameli
 struct:NuNetEmu,struct,NuNetEmu,33832,33904,76,nu2api/nucore/NuNetEmu.h,android,NuNetEmu
 variable:theNuNetEmu,variable,theNuNetEmu,33906,33906,2,nu2api/nucore/NuNetEmu.h,android,theNuNetEmu
 class:EdValueControl,class,EdStringControl EdColourControl EdVectorControl EdMatrixControl EdValueControl EdIntControl EdFloatControl,0,0,0,editor/edcontrols.h,unit-dup,"editor property controls shared by edlevelall.cpp and rtlhelper.cpp (were defined in both units)"
+variable:VuVec_X,variable,VuVec_X VuVec_Y VuVec_Z VuVec_Up VuVec_Down VuVec_Zero,0,0,0,nu2api/nucore/nuvuvec.h,android,Six shared homogeneous vector constants; native static data and constructor retain each compiland's scalar setter copy

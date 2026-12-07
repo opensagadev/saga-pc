@@ -19,13 +19,15 @@ typedef struct VuMtx VuMtx;
 
 struct VuMtx { // size 0x40
 
-    union { // size 0x40
-        NUMTX matrix;
-        VuVec rows[4];
-    }; // 0x00
+    NUMTX matrix; // 0x00
 #ifdef __cplusplus
     void SetTranslation(const VuVec &translation);
-    VuVec &GetRow(i32 row);
+
+    VuVec &GetRow(i32 row) {
+        return reinterpret_cast<VuVec *>(&matrix)[row];
+    }
+
+    VuVec fun_005c1eb0(i32 column) const;
     void SetScale(const VuVec &scale);
 #endif
 };
