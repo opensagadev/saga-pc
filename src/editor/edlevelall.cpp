@@ -1443,8 +1443,8 @@ static inline void VuMtxSetScale(VuMtx &matrix, const VuVec &scale) {
 
 /* Copies the point into the translation row, then forces its w to 1. */
 static inline void VuMtxSetTranslation(VuMtx &matrix, const VuVec &translation) {
-    VuVecCopy(matrix.rows[3], translation);
-    matrix.rows[3].w = 1.0f;
+    VuVecCopy(matrix.GetRow(3), translation);
+    matrix.GetRow(3).w = 1.0f;
 }
 
 void VuVec::SetOrigin() {
@@ -1901,6 +1901,9 @@ void ClassEditor::cbEdClassSetView(eduimenu_s *menu, eduiitem_s *item, u32) {
         }
     }
     SetViewMenuHilight(menu);
+}
+
+EdInputContext::EdInputContext() {
 }
 
 void EdInputContext::Set(i32 input, f32 value, f32 repeat_delay) {
@@ -2416,15 +2419,16 @@ void EdDrawLineCircleX(VuVec *centre, f32 radius, i32 colour, i32 segments) {
     VuVec &origin = *centre;
     VuVec base;
     VuVec point;
+    i32 segments_local = segments;
     __declspec(align(16)) VuVec previous;
     i32 i;
     base.x = 0.0f;
     base.y = 0.0f;
     base.z = radius;
     VuVecCopy(point, base + origin);
-    for (i = 1; i <= segments; i++) {
+    for (i = 1; i <= segments_local; i++) {
         VuVecCopy(previous, point);
-        NuVecRotateX(&point.xyz, &base.xyz, i * (0x10000 / segments));
+        NuVecRotateX(&point.xyz, &base.xyz, i * (0x10000 / segments_local));
         VuVecCopy(point, point + origin);
         EdDrawLineSegment(&previous.xyz, &point.xyz, colour);
     }
@@ -2434,15 +2438,16 @@ void EdDrawLineCircleY(VuVec *centre, f32 radius, i32 colour, i32 segments) {
     VuVec &origin = *centre;
     VuVec base;
     VuVec point;
+    i32 segments_local = segments;
     __declspec(align(16)) VuVec previous;
     i32 i;
     base.x = 0.0f;
     base.y = 0.0f;
     base.z = radius;
     VuVecCopy(point, base + origin);
-    for (i = 1; i <= segments; i++) {
+    for (i = 1; i <= segments_local; i++) {
         VuVecCopy(previous, point);
-        NuVecRotateY(&point.xyz, &base.xyz, i * (0x10000 / segments));
+        NuVecRotateY(&point.xyz, &base.xyz, i * (0x10000 / segments_local));
         VuVecCopy(point, point + origin);
         EdDrawLineSegment(&previous.xyz, &point.xyz, colour);
     }
@@ -4881,14 +4886,15 @@ i32 LineToPlaneIntersecion(VuVec &origin, VuVec &direction, VuVec &plane, VuVec 
 /* Intersects the line through origin along direction with a sphere. */
 i32 LineToSphereIntersection(VuVec &origin, VuVec &direction, VuVec &center, f32 radius, VuVec *far_intersection,
                              VuVec *near_intersection) {
+    VuVec &start = origin;
     VuVec end = origin + direction;
     VuVec delta = end - origin;
     f32 c = VuVecLengthSq(center);
     f32 a = (delta.z * delta.z) + (delta.x * delta.x + delta.y * delta.y);
     __declspec(align(16)) VuVec offset = origin - center;
     f32 b = 2 * VuVecDot(delta, offset);
-    c += VuVecLengthSq(origin);
-    c -= 2.0 * VuVecDot(center, origin);
+    c += VuVecLengthSq(start);
+    c -= 2.0 * VuVecDot(center, start);
     c -= radius * radius;
     f32 discriminant = b * b - 4.0 * a * c;
     if (VuFabs(a) < 1.1920929e-7f || discriminant < 0.0f) {
@@ -8192,17 +8198,18 @@ i32 ClassObjectList::GetAveragePosition(VuVec &average) {
  * around it that holds every object's own sphere. */
 i32 ClassObjectList::GetAveragePosition(VuVec &average, f32 &radius) {
     VuVec positions[64];
+    VuVec &sum = average;
     __declspec(align(16)) f32 radii[64];
     i32 count = 0;
-    average.x = 0.0f;
-    average.y = 0.0f;
-    average.z = 0.0f;
-    average.w = 1.0f;
+    sum.x = 0.0f;
+    sum.y = 0.0f;
+    sum.z = 0.0f;
+    sum.w = 1.0f;
     for (ClassObjectListEntry *entry = first; entry != NULL && count < 64; entry = entry->Next()) {
         if (entry->GetAttributeData(8, EdType_VuVec, &positions[count], 0)) {
-            average.x += positions[count].x;
-            average.y += positions[count].y;
-            average.z += positions[count].z;
+            sum.x += positions[count].x;
+            sum.y += positions[count].y;
+            sum.z += positions[count].z;
             radii[count] = 1.0f;
             entry->GetAttributeData(0x40, EdType_Float, &radii[count], 0);
             count++;
@@ -8714,7 +8721,8 @@ i32 EdManipulator::Process(EdInputContext &input, ClassObjectList &objects) {
 
 void EdManipulator::Render(ClassObjectList &objects) {
     for (ClassObjectListEntry *entry = objects.first; entry != NULL; entry = entry->Next()) {
-        theClassEditor.DrawObjectSphere(entry->Self(), 0xff800000);
+        ClassObject &object = *reinterpret_cast<ClassObject *>(&entry->ed_class);
+        theClassEditor.DrawObjectSphere(object, 0xff800000);
     }
 }
 
@@ -8744,9 +8752,12 @@ i32 EdManMove::Process(EdInputContext &input, ClassObjectList &objects) {
                     f32 amount = VuVecDot(first, delta);
                     if (amount != 0.0f) {
                         VuVec offset = first * amount;
-                        position.x += offset.x;
-                        position.y += offset.y;
-                        position.z += offset.z;
+                        f32 x = position.x;
+                        f32 y = position.y;
+                        f32 z = position.z;
+                        position.x = x + offset.x;
+                        position.y = y + offset.y;
+                        position.z = z + offset.z;
                         moved = 1;
                     }
                     break;
@@ -10730,7 +10741,7 @@ void ClassEditor::Render() {
             manipulator->Render(selected_objects);
         } else {
             for (entry = selected_objects.first; entry != NULL; entry = entry->next) {
-                DrawObjectSphere(entry->Self(), 0xff800000);
+                DrawObjectSphere(*reinterpret_cast<ClassObject *>(&entry->ed_class), 0xff800000);
             }
         }
         for (entry = selected_objects.first; entry != NULL; entry = entry->next) {
