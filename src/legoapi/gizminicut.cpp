@@ -249,7 +249,8 @@ extern "C" i32 GizMiniCut_Load(void *world_ptr, void *data) {
     }
     for (i = 0; i < world->minicut_count; ++i) {
         MINICUT *cut = &world->minicuts[i];
-        EdFileRead(cut->name, EdFileReadChar());
+        i32 name_length = EdFileReadChar();
+        EdFileRead(cut->name, name_length);
         cut->blend_in = EdFileReadFloat();
         cut->tracking_speed = EdFileReadFloat();
         cut->blend_out = EdFileReadFloat();
@@ -258,7 +259,8 @@ extern "C" i32 GizMiniCut_Load(void *world_ptr, void *data) {
         cut->part_count = EdFileReadChar();
         for (j = 0; j < cut->part_count; ++j) {
             MINICUT_PART *part = &cut->parts[j];
-            EdFileRead(part->name, EdFileReadChar());
+            i32 name_length = EdFileReadChar();
+            EdFileRead(part->name, name_length);
             part->position.x = EdFileReadFloat();
             part->position.y = EdFileReadFloat();
             part->position.z = EdFileReadFloat();

@@ -856,6 +856,14 @@ extern "C" {
         NuVecMtxTransform(result, v, matrix);
     }
 
+    static void fun_005f76a0(NUVEC *output, const NUVEC *input, const NUMTX *matrix) {
+        f32 x = input->x * matrix->m00 + input->y * matrix->m10 + input->z * matrix->m20;
+        f32 y = input->x * matrix->m01 + input->y * matrix->m11 + input->z * matrix->m21;
+        output->z = input->x * matrix->m02 + input->y * matrix->m12 + input->z * matrix->m22;
+        output->x = x;
+        output->y = y;
+    }
+
     static void PCSpecialTransposeMatrix(NUMTX *out, NUMTX *matrix) {
         f32 saved;
         out->m00 = matrix->m00;
@@ -8593,27 +8601,9 @@ extern "C" {
                 fun_005f74e0(sum.xyz, partial.xyz, p2.xyz);
                 PcGeometryTransforms[i].rows[0] = sum;
             }
-            {
-                f32 x = input->rows[1].x * matrices[0]->m00 + input->rows[1].y * matrices[0]->m10 + input->rows[1].z * matrices[0]->m20;
-                f32 y = input->rows[1].x * matrices[0]->m01 + input->rows[1].y * matrices[0]->m11 + input->rows[1].z * matrices[0]->m21;
-                t0.z = input->rows[1].x * matrices[0]->m02 + input->rows[1].y * matrices[0]->m12 + input->rows[1].z * matrices[0]->m22;
-                t0.x = x;
-                t0.y = y;
-            }
-            {
-                f32 x = input->rows[1].x * matrices[1]->m00 + input->rows[1].y * matrices[1]->m10 + input->rows[1].z * matrices[1]->m20;
-                f32 y = input->rows[1].x * matrices[1]->m01 + input->rows[1].y * matrices[1]->m11 + input->rows[1].z * matrices[1]->m21;
-                t1.z = input->rows[1].x * matrices[1]->m02 + input->rows[1].y * matrices[1]->m12 + input->rows[1].z * matrices[1]->m22;
-                t1.x = x;
-                t1.y = y;
-            }
-            {
-                f32 x = input->rows[1].x * matrices[2]->m00 + input->rows[1].y * matrices[2]->m10 + input->rows[1].z * matrices[2]->m20;
-                f32 y = input->rows[1].x * matrices[2]->m01 + input->rows[1].y * matrices[2]->m11 + input->rows[1].z * matrices[2]->m21;
-                t2.z = input->rows[1].x * matrices[2]->m02 + input->rows[1].y * matrices[2]->m12 + input->rows[1].z * matrices[2]->m22;
-                t2.x = x;
-                t2.y = y;
-            }
+            fun_005f76a0(&t0.xyz, &input->rows[1].xyz, matrices[0]);
+            fun_005f76a0(&t1.xyz, &input->rows[1].xyz, matrices[1]);
+            fun_005f76a0(&t2.xyz, &input->rows[1].xyz, matrices[2]);
             {
                 PC_GEOMETRY_BASIS_VECTOR p0;
                 PC_GEOMETRY_BASIS_VECTOR p1;
@@ -8636,27 +8626,9 @@ extern "C" {
                 fun_005f74e0(sum.xyz, partial.xyz, p2.xyz);
                 PcGeometryTransforms[i].rows[1] = sum;
             }
-            {
-                f32 x = input->rows[2].x * matrices[0]->m00 + input->rows[2].y * matrices[0]->m10 + input->rows[2].z * matrices[0]->m20;
-                f32 y = input->rows[2].x * matrices[0]->m01 + input->rows[2].y * matrices[0]->m11 + input->rows[2].z * matrices[0]->m21;
-                t0.z = input->rows[2].x * matrices[0]->m02 + input->rows[2].y * matrices[0]->m12 + input->rows[2].z * matrices[0]->m22;
-                t0.x = x;
-                t0.y = y;
-            }
-            {
-                f32 x = input->rows[2].x * matrices[1]->m00 + input->rows[2].y * matrices[1]->m10 + input->rows[2].z * matrices[1]->m20;
-                f32 y = input->rows[2].x * matrices[1]->m01 + input->rows[2].y * matrices[1]->m11 + input->rows[2].z * matrices[1]->m21;
-                t1.z = input->rows[2].x * matrices[1]->m02 + input->rows[2].y * matrices[1]->m12 + input->rows[2].z * matrices[1]->m22;
-                t1.x = x;
-                t1.y = y;
-            }
-            {
-                f32 x = input->rows[2].x * matrices[2]->m00 + input->rows[2].y * matrices[2]->m10 + input->rows[2].z * matrices[2]->m20;
-                f32 y = input->rows[2].x * matrices[2]->m01 + input->rows[2].y * matrices[2]->m11 + input->rows[2].z * matrices[2]->m21;
-                t2.z = input->rows[2].x * matrices[2]->m02 + input->rows[2].y * matrices[2]->m12 + input->rows[2].z * matrices[2]->m22;
-                t2.x = x;
-                t2.y = y;
-            }
+            fun_005f76a0(&t0.xyz, &input->rows[2].xyz, matrices[0]);
+            fun_005f76a0(&t1.xyz, &input->rows[2].xyz, matrices[1]);
+            fun_005f76a0(&t2.xyz, &input->rows[2].xyz, matrices[2]);
             {
                 PC_GEOMETRY_BASIS_VECTOR p0;
                 PC_GEOMETRY_BASIS_VECTOR p1;

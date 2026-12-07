@@ -414,6 +414,13 @@ unit gives it the plain stack convention.
 in `ECX`; the hidden result pointer counts as the first parameter and is loaded from the stack into
 `EAX` (I55, U5).
 
+The front end matters for an aggregate result. The quaternion blend and interpolation helpers in
+`numath_includes.cpp` return a `NUQUAT`: compiled as C, the result pointer arrives in `EAX` and one
+input is loaded from the stack; compiled as C++, the result pointer is loaded from the stack into
+`EAX` and both inputs arrive in registers, as retail shows. Restoring the C++ unity file while keeping
+its C APIs under C linkage preserved all 287 existing function bodies and recovered the SIMD helper
+copies. A calling-convention annotation would conceal the wrong source language.
+
 **Reading a difference in the convention:**
 
 | retail against ours | cause | fix |

@@ -5008,9 +5008,11 @@ void NuAllocManagerFree(NUALLOC_MANAGER_PREFIX *manager, void *payload) {
     sentinel->next = block;
     next = (NUALLOC_MANAGER_BLOCK *)((u8 *)block + (block->size_flags & 0x7fffffffU) + 16);
     if (!(next->size_flags & 0x80000000U)) {
+        u8 *block_payload;
         NuAllocManagerUnlink(next);
         NuAllocManagerSetSize(block, (next->size_flags & 0x7fffffffU) + (block->size_flags & 0x7fffffffU) + 16);
-        ((NUALLOC_MANAGER_TRAILER *)((u8 *)(block + 1) + (block->size_flags & 0x7fffffffU)))->previous_block = block;
+        block_payload = NuAllocManagerPayload(block);
+        ((NUALLOC_MANAGER_TRAILER *)(block_payload + (block->size_flags & 0x7fffffffU)))->previous_block = block;
     }
     previous = NuAllocManagerPreviousBlock(block);
     if (!(previous->size_flags & 0x80000000U)) {

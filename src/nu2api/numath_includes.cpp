@@ -44,10 +44,10 @@ static f32 NumathIncludesFdiv(f32 a, f32 b) {
     return a / b;
 }
 
-void fun_005b2da0(void) {
+extern "C" void fun_005b2da0(void) {
 }
 
-void NumathIncludesNuError(void) {
+extern "C" void NumathIncludesNuError(void) {
 }
 
 static f32 NumathIncludesFabs(f32 f) {
@@ -134,7 +134,7 @@ i16 NuASin(f32 sin) {
            MAX_SHORT_OVER_PI;
 }
 
-i16 NuACos(f32 cos) {
+extern "C" i16 NuACos(f32 cos) {
     return 0x4000 - NuASin(cos);
 }
 
@@ -388,7 +388,7 @@ i32 NuMiscNextPow2(i32 value) {
     return 1 << shift;
 }
 
-i32 NuMiscPow2Exp(i32 value) {
+extern "C" i32 NuMiscPow2Exp(i32 value) {
     i32 shift = 0;
     while (value > 1) {
         value >>= 1;
@@ -397,7 +397,7 @@ i32 NuMiscPow2Exp(i32 value) {
     return shift;
 }
 
-i32 NuMiscNextPow2Exp(i32 value) {
+extern "C" i32 NuMiscNextPow2Exp(i32 value) {
     i32 shift = 0;
     while ((1 << shift) < value) {
         ++shift;
@@ -686,7 +686,7 @@ i32 BoundingBoxToLine(NUVEC *minimum, NUVEC *maximum, NUMTX *matrix, NUVEC *star
     return 0;
 }
 
-i32 NuVecCompareTolerance(NUVEC *a, NUVEC *b, f32 tolerance) {
+extern "C" i32 NuVecCompareTolerance(NUVEC *a, NUVEC *b, f32 tolerance) {
     NUVEC diff;
     NuVecSub(&diff, a, b);
     if (NuVecMag(&diff) > tolerance) {
@@ -2118,7 +2118,7 @@ void NuMtxSetFrustumBlend(NUMTX *matrix, f32 left, f32 right, f32 bottom, f32 to
     matrix->m33 = 0.0f;
 }
 
-void NuMtxSetOrthoD3D(NUMTX *mtx, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f) {
+extern "C" void NuMtxSetOrthoD3D(NUMTX *mtx, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f) {
     mtx->m00 = 2.0f / (r - l);
     mtx->m01 = 0.0f;
     mtx->m02 = 0.0f;
@@ -2204,14 +2204,14 @@ void NuMtxGetFrustumBlend(NUMTX *mtx, f32 *l, f32 *r, f32 *b, f32 *t, f32 *n, f3
     }
 }
 
-f32 NuFnabs(f32 f) {
+extern "C" f32 NuFnabs(f32 f) {
     f32 rv;
 
     *(i32 *)&rv = *(i32 *)&f | 0x80000000;
     return rv;
 }
 
-f32 NuFneg(f32 v) {
+extern "C" f32 NuFneg(f32 v) {
     f32 rv;
 
     *(i32 *)&rv = *(i32 *)&v ^ 0x80000000;
@@ -2227,25 +2227,25 @@ f32 NuFsign(f32 value) {
     return value;
 }
 
-i32 NuEquiv(f32 a, f32 b) {
+extern "C" i32 NuEquiv(f32 a, f32 b) {
     return NumathIncludesFabs(a - b) < fetol;
 }
 
-void NuEquivTollerance(f32 tolerance) {
+extern "C" void NuEquivTollerance(f32 tolerance) {
     fetol = tolerance;
 }
 
-void NuFpExceptionMask(void) {
+extern "C" void NuFpExceptionMask(void) {
 }
 
-void NuFpException(void) {
+extern "C" void NuFpException(void) {
 }
 
 f32 NuFloor(f32 value) {
     return (f32)(i32)value;
 }
 
-f32 NuCeil(f32 value) {
+extern "C" f32 NuCeil(f32 value) {
     f32 lower = NuFloor(value);
     return lower == value ? value : lower + 1.0f;
 }
@@ -2292,7 +2292,7 @@ void NuQuatFromEulerXYZ(NUQUAT *out, NUANG psi, NUANG theta, NUANG phi) {
     out->z = sin_phi_times_cos_theta * cos_psi_over_2 - cos_phi_times_sin_theta * sin_psi_over_2;
 }
 
-void NuEulerXYZFromQuat(NUANG *x, NUANG *y, NUANG *z, NUQUAT *input) {
+extern "C" void NuEulerXYZFromQuat(NUANG *x, NUANG *y, NUANG *z, NUQUAT *input) {
     NUQUAT q = *input;
     f32 sin_y = -2.0f * (q.x * q.z - q.w * q.y);
     if (sin_y < -1.0f) {
@@ -2399,14 +2399,14 @@ void NuQuatToMtx(NUQUAT *quat, NUMTX *out) {
     out->m33 = 1.0;
 }
 
-void NuQuatAdd(NUQUAT *out, NUQUAT *q0, NUQUAT *q1) {
+extern "C" void NuQuatAdd(NUQUAT *out, NUQUAT *q0, NUQUAT *q1) {
     out->w = q0->w + q1->w;
     out->x = q0->x + q1->x;
     out->y = q0->y + q1->y;
     out->z = q0->z + q1->z;
 }
 
-void NuQuatSub(NUQUAT *out, NUQUAT *q0, NUQUAT *q1) {
+extern "C" void NuQuatSub(NUQUAT *out, NUQUAT *q0, NUQUAT *q1) {
     out->w = q0->w - q1->w;
     out->x = q0->x - q1->x;
     out->y = q0->y - q1->y;
@@ -2424,7 +2424,7 @@ void NuQuatMul(NUQUAT *out, NUQUAT *q0, NUQUAT *q1) {
     out->w = result.w;
 }
 
-void NuQuatInv(NUQUAT *out, NUQUAT *quat) {
+extern "C" void NuQuatInv(NUQUAT *out, NUQUAT *quat) {
     f32 recip_sq;
 
     recip_sq = 1.0f / (quat->w * quat->w + quat->x * quat->x + quat->y * quat->y + quat->z * quat->z);
@@ -2448,7 +2448,7 @@ void NuQuatNormalise(NUQUAT *out, NUQUAT *q) {
     }
 }
 
-f32 NuQuatMagnitude(NUQUAT *q) {
+extern "C" f32 NuQuatMagnitude(NUQUAT *q) {
     return q->w * q->w + q->x * q->x + q->y * q->y + q->z * q->z;
 }
 
@@ -2577,7 +2577,7 @@ void NuQuatSlerp(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
     out->w = from->w * from_factor + to_prime.w * to_factor;
 }
 
-void NuQuatBlend(NUQUAT *out, NUQUAT *q0, NUQUAT *q1, f32 blendA, f32 blendB) {
+extern "C" void NuQuatBlend(NUQUAT *out, NUQUAT *q0, NUQUAT *q1, f32 blendA, f32 blendB) {
     out->x = q0->x * blendA + q1->x * blendB;
     out->y = q0->y * blendA + q1->y * blendB;
     out->z = q0->z * blendA + q1->z * blendB;
@@ -2638,40 +2638,66 @@ void NuQuatSlerpFast(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
     }
 }
 
-f32 NuQuatDot(NUQUAT *q0, NUQUAT *q1) {
+extern "C" f32 NuQuatDot(NUQUAT *q0, NUQUAT *q1) {
     return q0->x * q1->x + q0->y * q1->y + q0->z * q1->z + q0->w * q1->w;
 }
 
-void NuQuatNeg2(NUQUAT *out, NUQUAT *in) {
+extern "C" void NuQuatNeg2(NUQUAT *out, NUQUAT *in) {
     out->x = -in->x;
     out->y = -in->y;
     out->z = -in->z;
     out->w = -in->w;
 }
 
+extern "C" {
+    static void fun_005b2f80(__m128 *output, const __m128 *input) {
+        *output = *input;
+    }
+
+    static f32 fun_005b2fb0(const __m128 *left, const __m128 *right) {
+        __m128 products = _mm_mul_ps(*right, *left);
+        __m128 sum = _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
+        sum = _mm_add_ss(_mm_shuffle_ps(sum, sum, 0xb1), sum);
+        return sum.m128_f32[0];
+    }
+
+    static NUQUAT fun_005b2ff0(const __m128 *left, const __m128 *right, f32 left_scale, f32 right_scale) {
+        __declspec(align(16)) NUQUAT result;
+        _mm_store_ps(&result.x, _mm_add_ps(_mm_mul_ps(_mm_load1_ps(&left_scale), *left), _mm_mul_ps(_mm_load1_ps(&right_scale), *right)));
+        return result;
+    }
+
+    static NUQUAT fun_005b3030(const __m128 *left, const __m128 *right, f32 factor) {
+        __declspec(align(16)) NUQUAT result;
+        _mm_store_ps(&result.x, _mm_add_ps(_mm_mul_ps(_mm_sub_ps(*right, *left), _mm_set1_ps(factor)), *left));
+        return result;
+    }
+
+    static void fun_005b3060(__m128 *output, const __m128 *input) {
+        __m128 squared = _mm_mul_ps(*input, *input);
+        __m128 sum = _mm_add_ps(_mm_shuffle_ps(squared, squared, 0x4e), squared);
+        sum = _mm_add_ps(_mm_shuffle_ps(sum, sum, 0xb1), sum);
+        *output = _mm_mul_ps(_mm_rsqrt_ps(sum), *input);
+    }
+}
+
 void VuQuatSlerpFast(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
     __m128 source = _mm_load_ps(&from->x);
     __m128 target = _mm_load_ps(&to->x);
-    __m128 products = _mm_mul_ps(target, source);
-    __m128 dot_vector = _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
     __m128 end;
-    f32 dot;
-    dot_vector = _mm_add_ss(_mm_shuffle_ps(dot_vector, dot_vector, 0xb1), dot_vector);
-    dot = dot_vector.m128_f32[0];
+    f32 dot = fun_005b2fb0(&source, &target);
 
     if (dot < 0.0f) {
         dot = -dot;
         end = _mm_sub_ps(_mm_setzero_ps(), target);
     } else {
-        end = target;
+        fun_005b2f80(&end, &target);
     }
 
     if (dot > 0.85f) {
-        __m128 result = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(end, source), _mm_set1_ps(t)), source);
-        __m128 squared = _mm_mul_ps(result, result);
-        __m128 sum = _mm_add_ps(_mm_shuffle_ps(squared, squared, 0x4e), squared);
-        sum = _mm_add_ps(_mm_shuffle_ps(sum, sum, 0xb1), sum);
-        result = _mm_mul_ps(_mm_rsqrt_ps(sum), result);
+        __declspec(align(16)) NUQUAT blended = fun_005b3030(&source, &end, t);
+        __m128 result = _mm_load_ps(&blended.x);
+        fun_005b3060(&result, &result);
         _mm_store_ps(&out->x, result);
     } else {
         f32 a;
@@ -2684,6 +2710,7 @@ void VuQuatSlerpFast(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
         f32 sin_v;
         f32 from_factor;
         f32 to_factor;
+        __declspec(align(16)) NUQUAT result;
 
         dot = dot < 0.995f ? dot : 0.995f;
         a = 2.2184808254241943 + (dot * 0.223403662443161) * dot;
@@ -2701,8 +2728,9 @@ void VuQuatSlerpFast(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
                 (((v * 2.3154014343163e-05 - 0.0013853708514943719) * v + 0.04166358336806297) * v - 0.4999990463256836) * v;
         from_factor = sin_u * inverse_sine;
         to_factor = sin_v * inverse_sine;
-        _mm_store_ps(&out->x,
-                     _mm_add_ps(_mm_mul_ps(_mm_set1_ps(from_factor), _mm_load_ps(&from->x)), _mm_mul_ps(_mm_set1_ps(to_factor), end)));
+        source = _mm_load_ps(&from->x);
+        result = fun_005b2ff0(&source, &end, from_factor, to_factor);
+        _mm_store_ps(&out->x, _mm_load_ps(&result.x));
     }
 }
 
@@ -2730,14 +2758,14 @@ void NuPlnEqn(NUPLANE *out, NUVEC *pnt0, NUVEC *pnt1, NUVEC *pnt2) {
     out->d = -(out->a * pnt0->x + out->b * pnt0->y + out->c * pnt0->z);
 }
 
-void NuPlnEqnPn(NUPLANE *out, NUVEC *point, NUVEC *normal) {
+extern "C" void NuPlnEqnPn(NUPLANE *out, NUVEC *point, NUVEC *normal) {
     out->a = normal->x;
     out->b = normal->y;
     out->c = normal->z;
     out->d = -(out->a * point->x + out->b * point->y + out->c * point->z);
 }
 
-f32 NuPlnDist(NUPLANE *plane, NUVEC *point) {
+extern "C" f32 NuPlnDist(NUPLANE *plane, NUVEC *point) {
     f32 distance = NuVecDot(point, &plane->normal) + plane->d;
     return distance;
 }
@@ -2998,7 +3026,7 @@ f32 NuLineToPointDistSqrEx(NUVEC *s, NUVEC *e, NUVEC *pnt, NUVEC *out) {
     return dist;
 }
 
-f32 NuLineToPointDistSqr(NUVEC *start, NUVEC *end, NUVEC *point) {
+extern "C" f32 NuLineToPointDistSqr(NUVEC *start, NUVEC *end, NUVEC *point) {
     return NuLineToPointDistSqrEx(start, end, point, NULL);
 }
 
@@ -3028,7 +3056,7 @@ f32 NuInfiniteLineToPointDistSqr(NUVEC *start, NUVEC *end, NUVEC *point) {
     return NuInfiniteLineToPointDistSqrEx(start, end, point, NULL);
 }
 
-f32 NuLineToLineDist(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d) {
+extern "C" f32 NuLineToLineDist(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d) {
     f32 distance;
     NUVEC offset;
     NUVEC first;
@@ -3177,7 +3205,7 @@ f32 NuFloatRand(NURAND *rand) {
     return NuRand(rand) / 2.1474836e+09f;
 }
 
-void NuCubicToBez3(f32 *cubic, f32 *bezier) {
+extern "C" void NuCubicToBez3(f32 *cubic, f32 *bezier) {
     bezier[0] = cubic[3];
     bezier[1] = cubic[2] / 3.0f;
     bezier[2] = (cubic[1] + 2.0f * cubic[2]) / 3.0f;
@@ -3185,7 +3213,7 @@ void NuCubicToBez3(f32 *cubic, f32 *bezier) {
     bezier[4] = cubic[0] + cubic[1] + cubic[2] - cubic[3];
 }
 
-void NuBez3ToCubic(f32 *bezier, f32 *cubic) {
+extern "C" void NuBez3ToCubic(f32 *bezier, f32 *cubic) {
     cubic[0] = bezier[0] + 3.0f * bezier[1] - 3.0f * bezier[2] + bezier[3];
     cubic[1] = 3.0f * bezier[2] - 6.0f * bezier[1];
     // These repeated writes to element 0 are present in the original.
@@ -3193,7 +3221,7 @@ void NuBez3ToCubic(f32 *bezier, f32 *cubic) {
     cubic[0] = bezier[0];
 }
 
-void NuBez3Subdiv(f32 *control, f32 t, f32 *left, f32 *right) {
+extern "C" void NuBez3Subdiv(f32 *control, f32 t, f32 *left, f32 *right) {
     f32 remaining = 1.0f - t;
     f32 middle;
     left[0] = control[0];
@@ -3206,7 +3234,7 @@ void NuBez3Subdiv(f32 *control, f32 t, f32 *left, f32 *right) {
     left[3] = right[0] = left[2] * remaining + right[1] * t;
 }
 
-NUVEC NuBezierCubicPatchEvaluate(NUVEC *control, f32 u, f32 v) {
+extern "C" NUVEC NuBezierCubicPatchEvaluate(NUVEC *control, f32 u, f32 v) {
     u32 i;
     u32 j;
     f32 remaining_u = 1.0f - u;
@@ -3233,7 +3261,7 @@ NUVEC NuBezierCubicPatchEvaluate(NUVEC *control, f32 u, f32 v) {
     return result;
 }
 
-NUVEC NuBezierCubicPatchEvaluatePartials(NUVEC *control, f32 u, f32 v, i32 order_u, i32 order_v) {
+extern "C" NUVEC NuBezierCubicPatchEvaluatePartials(NUVEC *control, f32 u, f32 v, i32 order_u, i32 order_v) {
     u32 i;
     u32 j;
     f32 remaining_u = 1.0f - u;
@@ -3304,7 +3332,7 @@ NUVEC NuBezierCubicPatchEvaluatePartials(NUVEC *control, f32 u, f32 v, i32 order
     return result;
 }
 
-void NuBezierCubicPatchPartialsU(NUVEC *control, NUVEC *out0, NUVEC *out1, NUVEC *out2, NUVEC *out3) {
+extern "C" void NuBezierCubicPatchPartialsU(NUVEC *control, NUVEC *out0, NUVEC *out1, NUVEC *out2, NUVEC *out3) {
     NuVecScale(out0, &control[0], -3.0f);
     NuVecScaleAccum(out0, &control[1], 3.0f);
     NuVecScale(out1, &control[12], -3.0f);
@@ -3315,7 +3343,7 @@ void NuBezierCubicPatchPartialsU(NUVEC *control, NUVEC *out0, NUVEC *out1, NUVEC
     NuVecScaleAccum(out3, &control[15], 3.0f);
 }
 
-void NuBezierCubicPatchPartialsV(NUVEC *control, NUVEC *out0, NUVEC *out1, NUVEC *out2, NUVEC *out3) {
+extern "C" void NuBezierCubicPatchPartialsV(NUVEC *control, NUVEC *out0, NUVEC *out1, NUVEC *out2, NUVEC *out3) {
     NuVecScale(out0, &control[0], -3.0f);
     NuVecScaleAccum(out0, &control[4], 3.0f);
     NuVecScale(out1, &control[8], -3.0f);
@@ -3326,7 +3354,7 @@ void NuBezierCubicPatchPartialsV(NUVEC *control, NUVEC *out0, NUVEC *out1, NUVEC
     NuVecScaleAccum(out3, &control[15], 3.0f);
 }
 
-void NuBezierCubicPatchPartialsUUVV(NUVEC *control, NUVEC *out0, NUVEC *out1, NUVEC *out2, NUVEC *out3) {
+extern "C" void NuBezierCubicPatchPartialsUUVV(NUVEC *control, NUVEC *out0, NUVEC *out1, NUVEC *out2, NUVEC *out3) {
     NuVecScale(out0, &control[0], 36.0f);
     NuVecScaleAccum(out0, &control[1], -72.0f);
     NuVecScaleAccum(out0, &control[2], 36.0f);
@@ -3365,7 +3393,7 @@ void NuBezierCubicPatchPartialsUUVV(NUVEC *control, NUVEC *out0, NUVEC *out1, NU
     NuVecScaleAccum(out3, &control[15], 36.0f);
 }
 
-void NuBezierCubicPatchPartialsUUV(NUVEC *control, NUVEC *out0, NUVEC *out1, NUVEC *out2, NUVEC *out3) {
+extern "C" void NuBezierCubicPatchPartialsUUV(NUVEC *control, NUVEC *out0, NUVEC *out1, NUVEC *out2, NUVEC *out3) {
     NuVecScale(out0, &control[0], -18.0f);
     NuVecScaleAccum(out0, &control[1], 36.0f);
     NuVecScaleAccum(out0, &control[2], -18.0f);
@@ -3392,7 +3420,7 @@ void NuBezierCubicPatchPartialsUUV(NUVEC *control, NUVEC *out0, NUVEC *out1, NUV
     NuVecScaleAccum(out3, &control[15], 18.0f);
 }
 
-void NuBezierCubicPatchPartialsUVV(NUVEC *control, NUVEC *out0, NUVEC *out1, NUVEC *out2, NUVEC *out3) {
+extern "C" void NuBezierCubicPatchPartialsUVV(NUVEC *control, NUVEC *out0, NUVEC *out1, NUVEC *out2, NUVEC *out3) {
     NuVecScale(out0, &control[0], -18.0f);
     NuVecScaleAccum(out0, &control[1], 18.0f);
     NuVecScaleAccum(out0, &control[4], 36.0f);
@@ -3419,7 +3447,7 @@ void NuBezierCubicPatchPartialsUVV(NUVEC *control, NUVEC *out0, NUVEC *out1, NUV
     NuVecScaleAccum(out3, &control[15], 18.0f);
 }
 
-void NuBezierCubicPatchPartialsUUVVV(NUVEC *control, NUVEC *out0, NUVEC *out1, NUVEC *out2, NUVEC *out3) {
+extern "C" void NuBezierCubicPatchPartialsUUVVV(NUVEC *control, NUVEC *out0, NUVEC *out1, NUVEC *out2, NUVEC *out3) {
     NuVecScale(out0, &control[0], -36.0f);
     NuVecScaleAccum(out0, &control[1], 72.0f);
     NuVecScaleAccum(out0, &control[2], -36.0f);
@@ -3448,7 +3476,7 @@ void NuBezierCubicPatchPartialsUUVVV(NUVEC *control, NUVEC *out0, NUVEC *out1, N
     *out2 = *out3;
 }
 
-void NuBezierCubicPatchPartialsVV(NUVEC *control, NUVEC *out0, NUVEC *out1, NUVEC *out2, NUVEC *out3) {
+extern "C" void NuBezierCubicPatchPartialsVV(NUVEC *control, NUVEC *out0, NUVEC *out1, NUVEC *out2, NUVEC *out3) {
     NuVecScale(out0, &control[0], 6.0f);
     NuVecScaleAccum(out0, &control[4], -12.0f);
     NuVecScaleAccum(out0, &control[8], 6.0f);
@@ -3463,7 +3491,7 @@ void NuBezierCubicPatchPartialsVV(NUVEC *control, NUVEC *out0, NUVEC *out1, NUVE
     NuVecScaleAccum(out3, &control[15], 6.0f);
 }
 
-void NuBezierCubicPatchPartialsVVV(NUVEC *control, NUVEC *out0, NUVEC *out1, NUVEC *out2, NUVEC *out3) {
+extern "C" void NuBezierCubicPatchPartialsVVV(NUVEC *control, NUVEC *out0, NUVEC *out1, NUVEC *out2, NUVEC *out3) {
     NuVecScale(out0, &control[0], -6.0f);
     NuVecScaleAccum(out0, &control[4], 18.0f);
     NuVecScaleAccum(out0, &control[8], -18.0f);
@@ -3476,7 +3504,7 @@ void NuBezierCubicPatchPartialsVVV(NUVEC *control, NUVEC *out0, NUVEC *out1, NUV
     *out2 = *out3;
 }
 
-void NuBezierCubicPatchPartialsUU(NUVEC *control, NUVEC *out0, NUVEC *out1, NUVEC *out2, NUVEC *out3) {
+extern "C" void NuBezierCubicPatchPartialsUU(NUVEC *control, NUVEC *out0, NUVEC *out1, NUVEC *out2, NUVEC *out3) {
     NuVecScale(out0, &control[0], 6.0f);
     NuVecScaleAccum(out0, &control[1], -12.0f);
     NuVecScaleAccum(out0, &control[2], 6.0f);
@@ -3491,7 +3519,7 @@ void NuBezierCubicPatchPartialsUU(NUVEC *control, NUVEC *out0, NUVEC *out1, NUVE
     NuVecScaleAccum(out3, &control[15], 6.0f);
 }
 
-void NuBezierCubicPatchPartialsUUU(NUVEC *control, NUVEC *out0, NUVEC *out1, NUVEC *out2, NUVEC *out3) {
+extern "C" void NuBezierCubicPatchPartialsUUU(NUVEC *control, NUVEC *out0, NUVEC *out1, NUVEC *out2, NUVEC *out3) {
     NuVecScale(out0, &control[0], -6.0f);
     NuVecScaleAccum(out0, &control[1], 18.0f);
     NuVecScaleAccum(out0, &control[2], -18.0f);
@@ -3504,7 +3532,7 @@ void NuBezierCubicPatchPartialsUUU(NUVEC *control, NUVEC *out0, NUVEC *out1, NUV
     *out1 = *out3;
 }
 
-NUVEC NuBezierQuadraticTriangleEvaluateBarycentric(NUVEC *control, f32 u, f32 v, f32 w) {
+extern "C" NUVEC NuBezierQuadraticTriangleEvaluateBarycentric(NUVEC *control, f32 u, f32 v, f32 w) {
     NUVEC result;
     NuVecScale(&result, &control[0], u * u);
     NuVecScaleAccum(&result, &control[1], 2.0f * u * v);
@@ -3515,7 +3543,7 @@ NUVEC NuBezierQuadraticTriangleEvaluateBarycentric(NUVEC *control, f32 u, f32 v,
     return result;
 }
 
-NUVEC NuBezierQuadraticTriangleEvaluateParametric(NUVEC *control, f32 u, f32 v) {
+extern "C" NUVEC NuBezierQuadraticTriangleEvaluateParametric(NUVEC *control, f32 u, f32 v) {
     f32 w = 1.0f - u - v;
     NUVEC result;
     NuVecScale(&result, &control[0], v * v);
@@ -3527,7 +3555,7 @@ NUVEC NuBezierQuadraticTriangleEvaluateParametric(NUVEC *control, f32 u, f32 v) 
     return result;
 }
 
-NUVEC NuBezierQuadraticTrianglePartialsUU(NUVEC *control) {
+extern "C" NUVEC NuBezierQuadraticTrianglePartialsUU(NUVEC *control) {
     NUVEC result;
     NuVecScale(&result, &control[3], 2.0f);
     NuVecScaleAccum(&result, &control[4], -4.0f);
@@ -3535,7 +3563,7 @@ NUVEC NuBezierQuadraticTrianglePartialsUU(NUVEC *control) {
     return result;
 }
 
-NUVEC NuBezierQuadraticTrianglePartialsVV(NUVEC *control) {
+extern "C" NUVEC NuBezierQuadraticTrianglePartialsVV(NUVEC *control) {
     NUVEC result;
     NuVecScale(&result, &control[0], 2.0f);
     NuVecScaleAccum(&result, &control[1], -4.0f);
@@ -3543,7 +3571,7 @@ NUVEC NuBezierQuadraticTrianglePartialsVV(NUVEC *control) {
     return result;
 }
 
-NUVEC NuBezierQuadraticTrianglePartialsUeV(NUVEC *control) {
+extern "C" NUVEC NuBezierQuadraticTrianglePartialsUeV(NUVEC *control) {
     NUVEC result;
     NuVecScale(&result, &control[0], 2.0f);
     NuVecScaleAccum(&result, &control[2], -4.0f);
@@ -3551,7 +3579,7 @@ NUVEC NuBezierQuadraticTrianglePartialsUeV(NUVEC *control) {
     return result;
 }
 
-f32 NuBez3EvaluateX(NUVEC4 *control, f32 t) {
+extern "C" f32 NuBez3EvaluateX(NUVEC4 *control, f32 t) {
     NUVEC4 powers;
     NUVEC4 coefficients;
     NUMTX basis = {-1.0f, 3.0f, -3.0f, 1.0f, 3.0f, -6.0f, 3.0f, 0.0f, -3.0f, 3.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f};
@@ -3626,7 +3654,7 @@ i32 nugraphDeletePoint(nugraph_s *graph, i32 index) {
     return 1;
 }
 
-f32 nugraphGetXatIndex(nugraph_s *graph, i32 index) {
+extern "C" f32 nugraphGetXatIndex(nugraph_s *graph, i32 index) {
     if (graph == NULL) {
         return 0.0f;
     }
@@ -3642,7 +3670,7 @@ f32 nugraphGetXatIndex(nugraph_s *graph, i32 index) {
     return 0.0f;
 }
 
-f32 nugraphGetYatIndex(nugraph_s *graph, i32 index) {
+extern "C" f32 nugraphGetYatIndex(nugraph_s *graph, i32 index) {
     if (graph == NULL) {
         return 0.0f;
     }
@@ -3658,7 +3686,7 @@ f32 nugraphGetYatIndex(nugraph_s *graph, i32 index) {
     return 0.0f;
 }
 
-f32 nugraph_blend(i32 interval, i32 degree, i32 *knots, f32 parameter) {
+extern "C" f32 nugraph_blend(i32 interval, i32 degree, i32 *knots, f32 parameter) {
     f32 result;
     if (degree == 1) {
         if ((f32)knots[interval] <= parameter && parameter < (f32)knots[interval + 1]) {
@@ -3685,7 +3713,7 @@ f32 nugraph_blend(i32 interval, i32 degree, i32 *knots, f32 parameter) {
     return result;
 }
 
-void nugraph_compute_point(i32 *knots, i32 segment_count, i32 degree, f32 parameter, NUVEC *control_points, NUVEC *point) {
+extern "C" void nugraph_compute_point(i32 *knots, i32 segment_count, i32 degree, f32 parameter, NUVEC *control_points, NUVEC *point) {
     i32 i;
     f32 weight;
     point->x = 0.0f;
@@ -3698,7 +3726,7 @@ void nugraph_compute_point(i32 *knots, i32 segment_count, i32 degree, f32 parame
     }
 }
 
-void nugraph_compute_catmull_point(i32 segment_count, f32 parameter, NUVEC *control_points, NUVEC *point) {
+extern "C" void nugraph_compute_catmull_point(i32 segment_count, f32 parameter, NUVEC *control_points, NUVEC *point) {
     NUVEC first;
     NUVEC last;
     i32 segment;
@@ -3744,7 +3772,7 @@ void nugraph_compute_catmull_point(i32 segment_count, f32 parameter, NUVEC *cont
     point->z = 0.0f;
 }
 
-void nugraph_compute_linear_point(i32 segment_count, f32 parameter, NUVEC *control_points, NUVEC *point) {
+extern "C" void nugraph_compute_linear_point(i32 segment_count, f32 parameter, NUVEC *control_points, NUVEC *point) {
     i32 segment;
     f32 start;
     f32 fraction;
@@ -3761,7 +3789,7 @@ void nugraph_compute_linear_point(i32 segment_count, f32 parameter, NUVEC *contr
     point->z = 0.0f;
 }
 
-void nugraph_compute_intervals(i32 *knots, i32 segment_count, i32 degree) {
+extern "C" void nugraph_compute_intervals(i32 *knots, i32 segment_count, i32 degree) {
     i32 i;
     for (i = 0; i <= segment_count + degree; ++i) {
         if (i < degree) {
@@ -3774,7 +3802,7 @@ void nugraph_compute_intervals(i32 *knots, i32 segment_count, i32 degree) {
     }
 }
 
-void nugraph_bspline(i32 segment_count, i32 degree, NUVEC *control_points, NUVEC *output, i32 output_count) {
+extern "C" void nugraph_bspline(i32 segment_count, i32 degree, NUVEC *control_points, NUVEC *output, i32 output_count) {
     i32 knots[18];
     f32 increment;
     f32 parameter;
@@ -3795,7 +3823,7 @@ void nugraph_bspline(i32 segment_count, i32 degree, NUVEC *control_points, NUVEC
     output[output_count - 1].z = control_points[segment_count].z;
 }
 
-void nugraph_catmullrom(i32 segment_count, NUVEC *control_points, NUVEC *output, i32 output_count) {
+extern "C" void nugraph_catmullrom(i32 segment_count, NUVEC *control_points, NUVEC *output, i32 output_count) {
     f32 increment = 1.0f / (f32)(output_count - 1);
     f32 parameter = 0.0f;
     i32 i;
@@ -3812,7 +3840,7 @@ void nugraph_catmullrom(i32 segment_count, NUVEC *control_points, NUVEC *output,
     output[output_count - 1].z = control_points[segment_count].z;
 }
 
-void nugraph_linear(i32 segment_count, NUVEC *control_points, NUVEC *output, i32 output_count) {
+extern "C" void nugraph_linear(i32 segment_count, NUVEC *control_points, NUVEC *output, i32 output_count) {
     f32 increment = 1.0f / (f32)(output_count - 1);
     f32 parameter = 0.0f;
     i32 i;
@@ -3829,7 +3857,7 @@ void nugraph_linear(i32 segment_count, NUVEC *control_points, NUVEC *output, i32
     output[output_count - 1].z = control_points[segment_count].z;
 }
 
-void nugraphFreeTempCurveData(void) {
+extern "C" void nugraphFreeTempCurveData(void) {
     if (curve != NULL) {
         NuFree(curve, "d:\\projects\\game_saga\\nu2api.saga\\numath\\nugraph.c", 506);
     }
@@ -3847,10 +3875,10 @@ i32 nugraphCalcCurve(nugraph_s *graph, i32 point_count) {
     }
     nugraphFreeTempCurveData();
     if (curve == NULL) {
-        curve = NuAlloc(100 * sizeof(NUVEC), "d:\\projects\\game_saga\\nu2api.saga\\numath\\nugraph.c", 521);
+        curve = static_cast<NUVEC *>(NuAlloc(100 * sizeof(NUVEC), "d:\\projects\\game_saga\\nu2api.saga\\numath\\nugraph.c", 521));
     }
     if (control == NULL) {
-        control = NuAlloc(8 * sizeof(NUVEC), "d:\\projects\\game_saga\\nu2api.saga\\numath\\nugraph.c", 526);
+        control = static_cast<NUVEC *>(NuAlloc(8 * sizeof(NUVEC), "d:\\projects\\game_saga\\nu2api.saga\\numath\\nugraph.c", 526));
     }
     if (curve == NULL || control == NULL) {
         return 0;
@@ -3878,9 +3906,11 @@ i32 nugraphCalcCurve(nugraph_s *graph, i32 point_count) {
     return 1;
 }
 
-f32 nugraphGetXatT(nugraph_s *graph, f32 t) {
+extern "C" f32 nugraphGetXatT(nugraph_s *graph, f32 t) {
     i32 index;
     t *= (f32)curve_points;
+    // MATCH-EXCEPTION: The native index conversion adds 0.5 then truncates, including for negative positions.
+    // NOLINTNEXTLINE(bugprone-incorrect-roundings): retain the native index conversion.
     index = (i32)(t + 0.5f);
     if (index >= curve_points) {
         index = curve_points - 1;
@@ -3891,9 +3921,11 @@ f32 nugraphGetXatT(nugraph_s *graph, f32 t) {
     return curve[index].x;
 }
 
-f32 nugraphGetYatT(nugraph_s *graph, f32 t) {
+extern "C" f32 nugraphGetYatT(nugraph_s *graph, f32 t) {
     i32 index;
     t *= (f32)curve_points;
+    // MATCH-EXCEPTION: The native index conversion adds 0.5 then truncates, including for negative positions.
+    // NOLINTNEXTLINE(bugprone-incorrect-roundings): retain the native index conversion.
     index = (i32)(t + 0.5f);
     if (index >= curve_points) {
         index = curve_points - 1;
@@ -4004,11 +4036,11 @@ f32 nugraphGetYatX(nugraph_s *graph, f32 x, i32 iterations) {
     return 0.0f;
 }
 
-f32 nugraphGetYatXScaled(nugraph_s *graph, f32 x, i32 iterations) {
+extern "C" f32 nugraphGetYatXScaled(nugraph_s *graph, f32 x, i32 iterations) {
     return graph->y_extent * graph->y_scale * nugraphGetYatX(graph, x, iterations);
 }
 
-i32 nugraphGenerateLookupTable(nugraph_s *graph, f32 *table, i32 table_count) {
+extern "C" i32 nugraphGenerateLookupTable(nugraph_s *graph, f32 *table, i32 table_count) {
     i32 i;
     f32 x;
     f32 x0;
@@ -4045,7 +4077,7 @@ i32 nugraphGenerateLookupTable(nugraph_s *graph, f32 *table, i32 table_count) {
     return 0;
 }
 
-i32 nugraphFileSave(nugraph_s *graph, char *filename) {
+extern "C" i32 nugraphFileSave(nugraph_s *graph, char *filename) {
     i32 version = 1;
     f32 table[100];
     NUFILE file;
@@ -4062,7 +4094,7 @@ i32 nugraphFileSave(nugraph_s *graph, char *filename) {
     return 0;
 }
 
-i32 nugraphFileSaveGraphOnlyToFile(nugraph_s *graph, NUFILE file) {
+extern "C" i32 nugraphFileSaveGraphOnlyToFile(nugraph_s *graph, NUFILE file) {
     i32 version = 2;
     if (file != 0) {
         NuFileWrite(file, &version, sizeof(version));
@@ -4088,7 +4120,7 @@ struct legacy_nugraph_s { // size 0x154
     f32 y_offset;         // 0x150
 };
 
-i32 nugraphFileLoadGraphOnlyToFile(nugraph_s *graph, NUFILE file) {
+extern "C" i32 nugraphFileLoadGraphOnlyToFile(nugraph_s *graph, NUFILE file) {
     i32 version = 0;
     i32 i;
     struct legacy_nugraph_s legacy;
@@ -4117,7 +4149,7 @@ i32 nugraphFileLoadGraphOnlyToFile(nugraph_s *graph, NUFILE file) {
     return 0;
 }
 
-i32 nugraphFileLoadGraph(char *filename, VARIPTR *buffer, VARIPTR *buffer_end) {
+extern "C" i32 nugraphFileLoadGraph(char *filename, VARIPTR *buffer, VARIPTR *buffer_end) {
     i32 version = 0;
     VARIPTR start = *buffer;
 
@@ -4131,7 +4163,7 @@ i32 nugraphFileLoadGraph(char *filename, VARIPTR *buffer, VARIPTR *buffer_end) {
     return 0;
 }
 
-i32 nugraphFileLoadTable(char *filename, VARIPTR *buffer, VARIPTR *buffer_end) {
+extern "C" i32 nugraphFileLoadTable(char *filename, VARIPTR *buffer, VARIPTR *buffer_end) {
     i32 version = 0;
     VARIPTR start = *buffer;
 
@@ -4145,7 +4177,7 @@ i32 nugraphFileLoadTable(char *filename, VARIPTR *buffer, VARIPTR *buffer_end) {
     return 0;
 }
 
-i32 nugraphFileSaveGraphOnly(nugraph_s *graph, char *filename) {
+extern "C" i32 nugraphFileSaveGraphOnly(nugraph_s *graph, char *filename) {
     i32 result = 0;
     NUFILE file = NuFileOpen(filename, 1);
     if (file != 0) {
@@ -4155,7 +4187,7 @@ i32 nugraphFileSaveGraphOnly(nugraph_s *graph, char *filename) {
     return result;
 }
 
-i32 nugraphFileLoadGraphOnly(nugraph_s *graph, char *filename) {
+extern "C" i32 nugraphFileLoadGraphOnly(nugraph_s *graph, char *filename) {
     i32 result = 0;
     NUFILE file = NuFileOpen(filename, 0);
     if (file != 0) {
@@ -4170,7 +4202,7 @@ void NuTrigInit(void) {
     i32 i;
 
     for (i = 0; i < 32768; ++i) {
-        NuTrigTable[i] = (f32)sin(i * interval);
+        NuTrigTable[i] = (f32)sin(static_cast<f64>(i * interval));
     }
 }
 
@@ -4205,11 +4237,11 @@ static f32 NuSinApprox3(i32 angle) {
     return x + term3 + term5 + term7 + term9;
 }
 
-f32 NuSinApprox2(i32 angle) {
+extern "C" f32 NuSinApprox2(i32 angle) {
     return NuSinApprox3(angle);
 }
 
-f32 NuCosApprox2(i32 angle) {
+extern "C" f32 NuCosApprox2(i32 angle) {
     return NuSinApprox3(angle + 0x4000);
 }
 
@@ -4438,7 +4470,7 @@ f32 NuPow(f32 base, f32 exponent) {
             return NuPowResults[i];
         }
     }
-    result = (f32)exp((double)exponent * log(base));
+    result = (f32)exp((double)exponent * log(static_cast<f64>(base)));
     NuPowBases[NuPowCacheIndex] = base;
     NuPowExponents[NuPowCacheIndex] = exponent;
     NuPowResults[NuPowCacheIndex] = result;
@@ -4463,7 +4495,7 @@ void NuMtxGetPerspectiveD3D(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear, f32 
     *fovy = NuAtan2(1.0f / mtx->m11, 1.0f) * 360.0f / (f32)3.141592653589793;
 }
 
-void NuMtxGetPerspectivePS3(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear, f32 *zFar) {
+extern "C" void NuMtxGetPerspectivePS3(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear, f32 *zFar) {
     f32 Q = mtx->m22;
     f32 B = mtx->m32;
 
@@ -4473,7 +4505,7 @@ void NuMtxGetPerspectivePS3(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear, f32 
     *fovy = NuAtan2(1.0f / mtx->m11, 1.0f) * 360.0f / (f32)3.141592653589793;
 }
 
-void NuMtxGetPerspectiveOGL(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear, f32 *zFar) {
+extern "C" void NuMtxGetPerspectiveOGL(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear, f32 *zFar) {
     f32 depth = mtx->m22;
     *zNear = 2.0f * depth / mtx->m32 - 1.0f;
     *zFar = (*zNear * depth) / (depth - 1.0f);
@@ -4481,7 +4513,7 @@ void NuMtxGetPerspectiveOGL(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear, f32 
     *fovy = NuAtan2(1.0f / mtx->m11, 1.0f) * 360.0f / (f32)3.141592653589793;
 }
 
-void NuMtxGetPerspectiveBlend(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear, f32 *zFar) {
+extern "C" void NuMtxGetPerspectiveBlend(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear, f32 *zFar) {
     f32 Q = (mtx->m22 + 1.0f) * 0.5f;
     *zNear = -(mtx->m32 * 0.5f) / Q;
     *zFar = (*zNear * Q) / (Q - 1.0f);
@@ -4489,7 +4521,8 @@ void NuMtxGetPerspectiveBlend(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear, f3
     *fovy = NuAtan2(1.0f / mtx->m11, 1.0f) * 360.0f / (f32)3.141592653589793;
 }
 
-i32 NuPlnLine2(NUPLANE *plane, NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *start, NUVEC *end, NUVEC *out, f32 *distance, f32 *fraction) {
+extern "C" i32 NuPlnLine2(NUPLANE *plane, NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *start, NUVEC *end, NUVEC *out, f32 *distance,
+                          f32 *fraction) {
     if (NuPlnLine(plane, start, end, out)) {
         if (NuPtInPoly(out, a, b, c, plane)) {
             if (distance != NULL || fraction != NULL) {
@@ -4514,8 +4547,8 @@ i32 NuPlnLine2(NUPLANE *plane, NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *start, NUVEC
     return 0;
 }
 
-f32 NuFsqrtf(f32 value) {
-    return sqrtf(value);
+extern "C" f32 NuFsqrtf(f32 value) {
+    return static_cast<f32>(sqrt(static_cast<f64>(value)));
 }
 
 f32 RenderPostLog(f32 value) {
@@ -4525,7 +4558,7 @@ f32 RenderPostLog(f32 value) {
     f32 fraction;
     i32 index;
     if (RenderPostLogFirst) {
-        RenderPostLogTable = NuAlloc(36000, "d:\\projects\\game_saga\\nu2api.saga\\numath\\nutrig.c", 805);
+        RenderPostLogTable = static_cast<f32 *>(NuAlloc(36000, "d:\\projects\\game_saga\\nu2api.saga\\numath\\nutrig.c", 805));
         if (RenderPostLogTable == NULL) {
             return 0.0f;
         }
@@ -4566,7 +4599,7 @@ f32 NuExp10(f32 value) {
     i32 exponent;
     i32 index;
     if (NuExp10FirstTime) {
-        NuExp10Table = NuAlloc(40000, "d:\\projects\\game_saga\\nu2api.saga\\numath\\nutrig.c", 866);
+        NuExp10Table = static_cast<f32 *>(NuAlloc(40000, "d:\\projects\\game_saga\\nu2api.saga\\numath\\nutrig.c", 866));
         if (NuExp10Table == NULL) {
             return 0.0f;
         }

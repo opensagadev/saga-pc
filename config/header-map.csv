@@ -13215,7 +13215,7 @@ forward:TRAFFICANIMSYS_s,forward,TRAFFICANIMSYS_s,25868,25868,1,legoapi/legoapi_
 forward:TRAFFICANIM_s,forward,TRAFFICANIM_s,25869,25869,1,legoapi/legoapi_types.h,android,catch-all (needs a module owner); TRAFFICANIM_s
 forward:TintStack,forward,TintStack,25870,25870,1,transitional/unused.h,unused,no unit uses it; Android-transferred section; would go to nu2api/nucore/NuDynamicLight.h (saga.h neighbour)
 forward:VuMtx,forward,VuMtx,25871,25871,1,nu2api/nucore/NuDynamicLight.h,android,VuMtx
-forward:VuVec,forward,VuVec,25872,25872,1,editor/edlevelall.h,rule,used most in editor/edlevelall.cpp (302) android-path
+forward:VuVec,forward,VuVec,25872,25872,1,nu2api/nucore/nuvuvectype.h,android,VuVec in nu2api/nucore/nuvuvectype.hpp
 forward:ZIPUP_s,forward,ZIPUP_s,25873,25873,1,legoapi/gizmos/door/zipups.h,android,ZIPUP_s
 forward:_vuv_s,forward,_vuv_s,25874,25874,1,transitional/unused.h,unused,no unit uses it; Android-transferred section; would go to legoapi/world/levels/podrace.h (android)
 forward:anakin_door_s,forward,anakin_door_s,25875,25875,1,legoapi/items/collect/spacelevel.h,android,anakin_door_s
@@ -13483,8 +13483,8 @@ struct:SIGNALPROGRESS_s,struct,SIGNALPROGRESS_s,27954,27958,6,legoapi/props/obje
 assert:-#4885,assert,,27960,27960,2,legoapi/props/objects/legoapi_signal.h,follow-type,SIGNALPROGRESS_s; renamed from legoapi/props/objects/signal.h (SDK/CRT header name)
 struct:SPEEDERCHASEVALUES,struct,SPEEDERCHASEVALUES,27962,27970,10,legoapi/actions/character/speederchase.h,android,SPEEDERCHASEVALUES
 assert:-#4886,assert,,27972,27972,2,legoapi/actions/character/speederchase.h,follow-type,SPEEDERCHASEVALUES
-struct:VuVec,struct,VuVec,27974,27995,23,editor/edlevelall.h,rule,used most in editor/edlevelall.cpp (302) android-path
-assert:-#4887,assert,,27997,27997,2,editor/edlevelall.h,follow-type,VuVec
+struct:VuVec,struct,VuVec,27974,27995,23,nu2api/nucore/nuvuvectype.h,android,VuVec in nu2api/nucore/nuvuvectype.hpp
+assert:-#4887,assert,,27997,27997,2,nu2api/nucore/nuvuvectype.h,follow-type,VuVec
 struct:TIGHTROPE_s,struct,TIGHTROPE_s,27999,28042,45,legoapi/props/objects/tightrope.h,android,TIGHTROPE_s
 assert:-#4888,assert,,28044,28044,2,legoapi/props/objects/tightrope.h,follow-type,TIGHTROPE_s
 struct:NuSpecialBoundsDisplayLayout,struct,NuSpecialBoundsDisplayLayout,28046,28064,20,transitional/unused.h,unused,no unit uses it; Android-transferred section; would go to nu2api/nu3d/nuspecial_internal.h (android)

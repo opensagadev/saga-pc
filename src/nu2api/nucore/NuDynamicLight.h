@@ -2,7 +2,7 @@
 
 #include "nu2api/nucore/common.h"
 
-#include "editor/edlevelall.h"
+#include "nu2api/nucore/nuvuvectype.h"
 #include "nu2api/nu3d/nu3d_includes.h"
 #include "nu2api/numath/numtx.h"
 
