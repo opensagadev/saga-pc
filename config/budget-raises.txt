@@ -531,3 +531,4 @@ config/oddscan-budget.json dup-macro 26 The shared private-name selector has an 
 config/oddscan-budget.json dup-macro-conflict 11 The three intentional prefixes and identity default provide distinct reconstruction names for the same shared header-local helpers and constants.
 config/oddscan-budget.json match-exception 64 Document the unavoidable unit-prefix naming adapter required by VC8 local COFF names and the shared address map.
 config/oddscan-budget.json undef-in-unit 19 Limit each unit-prefix selector and the SDK bad_alloc-message alias to its include block.
+config/oddscan-budget.json nolint 73 The local alias for the pinned SDK's _bad_alloc_Message must retain that original identifier spelling; suppress only readability-identifier-naming on this macro.

@@ -4,6 +4,9 @@
 #include "nu2api/nu3d/nushader.h"
 #include "nu2api/nu3d/shaderSemantics.h"
 #include <string.h>
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
 #undef SAGA_VUVEC_LOCAL
 
 extern "C" {

@@ -1,3 +1,5 @@
+// The alias must use the pinned SDK's original spelling.
+// NOLINTNEXTLINE(readability-identifier-naming)
 #define _bad_alloc_Message dat_007f1720
 #define SAGA_VUVEC_LOCAL(name) Config##name
 #include <new>
@@ -7,6 +9,9 @@
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nucore/nuvuvec.h"
 #include "nu2api/nufile/nufpar.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
 #undef _bad_alloc_Message
 #undef SAGA_VUVEC_LOCAL
 
