@@ -7837,11 +7837,6 @@ extern "C" {
         if (index < cam_state_count) {
             CAMERA_SAVED_STATE *state = &CameraSavedStates[index];
             global_camera = state->camera;
-            zx = state->zx;
-            zy = state->zy;
-            zxs = state->zxs;
-            zys = state->zys;
-            NuCameraMode = state->effects;
             vmtx = state->view;
             pmtx = state->projection;
             smtx = state->screen;
@@ -7851,6 +7846,11 @@ extern "C" {
             pc_vport_mtx = state->viewport;
             vpsmtx = state->view_projection_screen;
             psmtx = state->projection_screen;
+            NuCameraMode = state->effects;
+            zx = state->zx;
+            zy = state->zy;
+            zxs = state->zxs;
+            zys = state->zys;
             NuAtan2D(-global_camera.mtx.m20, -global_camera.mtx.m22);
         }
     }
