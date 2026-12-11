@@ -326,6 +326,19 @@ typedef struct PC_DEVICE_BACKEND {          // size 0x700
 #ifdef __cplusplus
     PC_DEVICE_BACKEND();
     ~PC_DEVICE_BACKEND();
+
+    u32 GetVendorId() {
+        return identifier.vendor;
+    }
+
+    u32 GetDeviceId() {
+        return identifier.device_id;
+    }
+
+    void SetForceSoftware(u8 value) {
+        force_software = value;
+    }
+
     i32 ShaderVariant16();
     i32 ShaderVariant1();
     void Shutdown();

@@ -48,19 +48,19 @@ extern "C" i32 PcConfigureInputGraphicsCaps() {
     i32 original_class = PCDeviceHardwareVertexProcessingPC;
     if (!original_class) {
         if (pixel >= 0xffff0100) {
-            PCDeviceBackend.force_software = 1;
+            PCDeviceBackend.SetForceSoftware(1);
             PCDeviceHardwareVertexProcessingPC = PC_SHADER_MODEL_1_1;
-        } else if (PCDeviceBackend.identifier.vendor == 0x8086) {
-            PCDeviceBackend.force_software = 1;
+        } else if (PCDeviceBackend.GetVendorId() == 0x8086) {
+            PCDeviceBackend.SetForceSoftware(1);
             PCDeviceHardwareVertexProcessingPC = PC_SHADER_MODEL_1_1;
-            if (PCDeviceBackend.identifier.device_id == 0x2572 || PCDeviceBackend.identifier.device_id == 0x3582 ||
-                PCDeviceBackend.identifier.device_id == 0x2562 || PCDeviceBackend.identifier.device_id == 0x3577) {
+            if (PCDeviceBackend.GetDeviceId() == 0x2572 || PCDeviceBackend.GetDeviceId() == 0x3582 ||
+                PCDeviceBackend.GetDeviceId() == 0x2562 || PCDeviceBackend.GetDeviceId() == 0x3577) {
                 PcIntelShaderFallback = 1;
             }
         }
     }
-    if (PCDeviceBackend.identifier.vendor == 0x10de) {
-        switch (PCDeviceBackend.identifier.device_id) {
+    if (PCDeviceBackend.GetVendorId() == 0x10de) {
+        switch (PCDeviceBackend.GetDeviceId()) {
             case 0x311:
             case 0x312:
             case 0x314:
@@ -77,9 +77,8 @@ extern "C" i32 PcConfigureInputGraphicsCaps() {
                 }
                 break;
         }
-    } else if (PCDeviceBackend.identifier.vendor == 0x8086) {
-        if (PCDeviceBackend.identifier.device_id == 0x2582 || PCDeviceBackend.identifier.device_id == 0x2772 ||
-            PCDeviceBackend.identifier.device_id == 0x29b2) {
+    } else if (PCDeviceBackend.GetVendorId() == 0x8086) {
+        if (PCDeviceBackend.GetDeviceId() == 0x2582 || PCDeviceBackend.GetDeviceId() == 0x2772 || PCDeviceBackend.GetDeviceId() == 0x29b2) {
             PCDeviceHardwareVertexProcessingPC = PC_SHADER_MODEL_1_1;
         }
     }
