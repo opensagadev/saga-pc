@@ -108,6 +108,17 @@ template <typename T, u32 COUNT> struct TPool {
     }
 
     void ClearReferences();
+
+    /* The first free entry, now referenced once, or NULL when all are in use. */
+    T *Allocate() {
+        for (T *entry = items; entry != items + COUNT; ++entry) {
+            if (entry->references <= 0) {
+                entry->references = 1;
+                return entry;
+            }
+        }
+        return NULL;
+    }
 };
 
 struct NETMESSAGE { // size 0x10
@@ -136,7 +147,6 @@ struct NETMESSAGE { // size 0x10
         MessageData *PoolEnd();
         i32 IsReferenced() const;
         MessageData *AcquireFirstReference();
-        MessageData *AllocateFromPool();
     };
 
     static TPool<MessageData, 512> sm_poolMessageData;
@@ -146,18 +156,7 @@ struct NETMESSAGE { // size 0x10
     u32 write_offset;    // 0xc
 
     NETMESSAGE(u32 offset) {
-        MessageData *entry;
-        for (entry = sm_poolMessageData.items; entry != sm_poolMessageData.items + 512; entry++) {
-            if (entry->references <= 0) {
-                break;
-            }
-        }
-        if (entry != sm_poolMessageData.items + 512) {
-            entry->references = 1;
-        } else {
-            entry = NULL;
-        }
-        data = entry;
+        data = sm_poolMessageData.Allocate();
         read_offset = offset;
         write_offset = offset;
         swap_endianness = 1;

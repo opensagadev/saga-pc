@@ -109,17 +109,6 @@ NETMESSAGE::MessageData *NETMESSAGE::MessageData::AcquireFirstReference() {
     return this;
 }
 
-/* Claims the first free entry of the pool starting at this one. */
-NETMESSAGE::MessageData *NETMESSAGE::MessageData::AllocateFromPool() {
-    for (MessageData *entry = this; entry != this + 512; entry++) {
-        if (entry->references <= 0) {
-            entry->references = 1;
-            return entry;
-        }
-    }
-    return NULL;
-}
-
 void NETMESSAGE::MessageData::ResetReferences() {
     references = 0;
 }

@@ -4463,7 +4463,7 @@ address,symbol,size,ctype
 0x53d530,??_EAINet@@UAEPAXI@Z,,COFF weak alias of ??_GAINet@@UAEPAXI@Z
 0x53d560,?AcquireFirstReference@MessageData@NETMESSAGE@@QAEPAU12@XZ,13,
 0x53d570,_fun_0053d570,25,
-0x53d590,?AllocateFromPool@MessageData@NETMESSAGE@@QAEPAU12@XZ,48,
+0x53d590,?Allocate@?$TPool@UMessageData@NETMESSAGE@@$0CAA@@@QAEPAUMessageData@NETMESSAGE@@XZ,48,
 0x53d5c0,?ResetReferences@MessageData@NETMESSAGE@@QAEXXZ,11,
 0x53d5d0,??0NETMESSAGE@@QAE@I@Z,66,NETMESSAGE::NETMESSAGE(u32)
 0x53d620,?DropReference@MessageData@NETMESSAGE@@QAEXXZ,32,

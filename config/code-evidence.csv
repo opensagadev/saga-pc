@@ -490,7 +490,7 @@ address,size,symbol,evidence,proposed,compiland,signals,port
 0x0053d4e0,68,?ReadString@NETMESSAGE@@QAEXPADH@Z,extent,,,unreferenced,
 0x0053d560,13,?AcquireFirstReference@MessageData@NETMESSAGE@@QAEPAU12@XZ,extent,,,unreferenced,
 0x0053d570,25,_fun_0053d570,extent,,,unreferenced,
-0x0053d590,48,?AllocateFromPool@MessageData@NETMESSAGE@@QAEPAU12@XZ,extent,,,unreferenced,
+0x0053d590,48,?Allocate@?$TPool@UMessageData@NETMESSAGE@@$0CAA@@@QAEPAUMessageData@NETMESSAGE@@XZ,extent,,,unreferenced,
 0x0053d5c0,11,?ResetReferences@MessageData@NETMESSAGE@@QAEXXZ,extent,,,unreferenced,
 0x0053d620,32,?DropReference@MessageData@NETMESSAGE@@QAEXXZ,extent,,,unreferenced,
 0x0053db70,18,?SocksysallFabs@@YAMM@Z,copy,,nu2api/socksysall.cpp,bytes equal _AttractoFabs,
