@@ -458,7 +458,7 @@ TPool<NETMESSAGE::MessageData, 512> NETMESSAGE::sm_poolMessageData;
 
 /* Drops every outstanding reference of the message pool. */
 template <> void TPool<NETMESSAGE::MessageData, 512>::ClearReferences() {
-    for (NETMESSAGE::MessageData *entry = items; entry != items + 512; ++entry) {
+    for (NETMESSAGE::MessageData *entry = Begin(); entry != End(); ++entry) {
         if (entry->references > 0) {
             entry->references = 0;
         }

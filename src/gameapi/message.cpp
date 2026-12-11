@@ -71,10 +71,6 @@ void NETMESSAGE::ReadI16(i16 &value) {
     }
 }
 
-NETMESSAGE::MessageData *NETMESSAGE::MessageData::PoolEnd() {
-    return this + 512;
-}
-
 i32 NETMESSAGE::MessageData::IsReferenced() const {
     return references > 0;
 }

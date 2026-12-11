@@ -100,7 +100,7 @@ template <typename T, u32 COUNT> struct TPool {
     T items[COUNT];
 
     ~TPool() {
-        for (T *entry = items; entry != items + COUNT; ++entry) {
+        for (T *entry = Begin(); entry != End(); ++entry) {
             if (entry->references > 0) {
                 entry->references = 0;
             }
@@ -110,8 +110,16 @@ template <typename T, u32 COUNT> struct TPool {
     void ClearReferences();
 
     /* The first free entry, now referenced once, or NULL when all are in use. */
+    T *Begin() {
+        return items;
+    }
+
+    T *End() {
+        return items + COUNT;
+    }
+
     T *Allocate() {
-        for (T *entry = items; entry != items + COUNT; ++entry) {
+        for (T *entry = Begin(); entry != End(); ++entry) {
             if (entry->references <= 0) {
                 entry->references = 1;
                 return entry;
@@ -144,7 +152,6 @@ struct NETMESSAGE { // size 0x10
             }
         }
 
-        MessageData *PoolEnd();
         i32 IsReferenced() const;
         MessageData *AcquireFirstReference();
     };

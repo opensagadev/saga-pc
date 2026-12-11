@@ -4451,8 +4451,8 @@ address,symbol,size,ctype
 0x53d360,?ReadI16@NETMESSAGE@@QAEXAAF@Z,55,
 0x53d3a0,?Write8@NETMESSAGE@@QAEXABE@Z,39,void __thiscall NETMESSAGE::Write8(const u8 &)
 0x53d3d0,?Write16@NETMESSAGE@@QAEXABG@Z,59,void __thiscall NETMESSAGE::Write16(const u16 &)
-0x53d410,_fun_0053d410,3,
-0x53d420,?PoolEnd@MessageData@NETMESSAGE@@QAEPAU12@XZ,7,
+0x53d410,?Begin@?$TPool@UMessageData@NETMESSAGE@@$0CAA@@@QAEPAUMessageData@NETMESSAGE@@XZ,3,
+0x53d420,?End@?$TPool@UMessageData@NETMESSAGE@@$0CAA@@@QAEPAUMessageData@NETMESSAGE@@XZ,7,
 0x53d430,?IsReferenced@MessageData@NETMESSAGE@@QBEHXZ,13,
 0x53d440,_fun_0053d440,3,
 0x53d450,_fun_0053d450,1,

@@ -154,3 +154,4 @@ during the cleanup; each flip is logged here and they get one tuning pass once t
 | FadeSystem::GetPendingType (and GetFade) in legoapi_types.h tried and dropped: one method flips FixUpLevels, two flip BoulderSpawn; GetFade at camera.cpp also flips an x87 operand in UpdatePlayerCameraOcclusion | FixUpLevels, BoulderSpawn | legogame/levels.cpp, episodeIII.cpp | exact | not landed |
 | ShaderCompilerDictionary GetForceMode/GetProfile made inline in CRC16.h (wrappers call them) | FixUpLevels | legogame/levels.cpp | different | exact |
 | TPool<T,N>::Allocate (first free entry, early return) in gamelib_util_types.h; the NETMESSAGE(u32) constructor uses it (Bolt_HitGameObject and the constructor copy exact); levels.cpp unchanged | FixUpLevels | legogame/levels.cpp | exact | different |
+| TPool<T,N>::Begin and End inline (the pool loops use them; MessageData::PoolEnd was the End copy) | FixUpLevels | legogame/levels.cpp | different | exact |
