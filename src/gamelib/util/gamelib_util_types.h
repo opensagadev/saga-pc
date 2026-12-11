@@ -132,6 +132,7 @@ struct NETMESSAGE { // size 0x10
 
         void AddReference();
         void ResetReferences();
+
         void DropReference() {
             u32 count = references;
             if (count > 1) {
