@@ -230,6 +230,25 @@ struct ShaderCompilerBufferAllocator { // size 0x10
     ShaderCompilerBufferAllocator &operator<<(const ShaderLexicalSlice &slice);
     void AppendChar(char value);
     char *TerminatedText();
+
+    i32 GetLength() {
+        return length;
+    }
+
+    char *GetData() {
+        return data;
+    }
+
+    void Clear() {
+        length = 0;
+    }
+
+    void SetLength(i32 new_length) {
+        if (capacity < new_length) {
+            Resize(new_length);
+        }
+        length = new_length;
+    }
 };
 
 #endif
@@ -268,8 +287,15 @@ struct ShaderCompilerDictionary {                  // size 0x9a4
     ShaderCompilerDictionary(VirtualStackAllocator &, i32);
     ~ShaderCompilerDictionary();
     void SetProfile(i32, i32, i32);
-    bool GetForceMode() const;
-    i32 GetProfile() const;
+
+    bool GetForceMode() const {
+        return force_mode;
+    }
+
+    i32 GetProfile() const {
+        return profile;
+    }
+
     void AddRegisterBlock(const char *, i32);
     i32 FindRegisterBlock(const char *);
     ShaderMacroDefinition *FindDefinition(const char *);
@@ -303,6 +329,10 @@ struct ShaderCompilerDictionary {                  // size 0x9a4
 struct ShaderLexicalSlice { // size 0x8
     const char *begin;      // 0x0
     i32 length;             // 0x4
+
+    ShaderLexicalSlice(const char *text, i32 size) : begin(text), length(size) {
+    }
+
     bool Equals(const char *text);
     bool StartsWith(const char *text);
     char *HeapCopy();

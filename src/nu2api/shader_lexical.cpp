@@ -331,7 +331,7 @@ ShaderConditionNode *ShaderCompilerParser::ParseExpression(ShaderCompilerBufferA
     ShaderConditionNode *current = NULL;
     ShaderConditionNode *stack[100];
     i32 count = 0;
-    ShaderLexicalSlice slice = {NULL, 0};
+    ShaderLexicalSlice slice(NULL, 0);
     ShaderLexicalReader *reader = reinterpret_cast<ShaderLexicalReader *>(&lexical_state);
     while (reader->Next(input, cursor, &slice)) {
         char *token = slice.ArenaCopy(arena);

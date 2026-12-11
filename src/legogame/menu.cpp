@@ -902,6 +902,7 @@ extern "C" void MenuUpdatePauseMain(MENU *menu) {
 
 extern "C" void MenuDrawPauseMain(MENU *menu) {
     i32 both = Arcade_BothPlayersActive();
+    char *last_entry;
     if (MenuKeyboardPending) {
         both = 0;
     }
@@ -923,13 +924,14 @@ extern "C" void MenuDrawPauseMain(MENU *menu) {
     }
     if (WORLD->current_level != HUB_LDATA) {
         if (GAMEDEMO) {
-            GameDrawMenuEntry(menu, TTab[dat_008808ec]);
+            last_entry = TTab[dat_008808ec];
         } else {
-            GameDrawMenuEntry(menu, TTab[dat_008806f8]);
+            last_entry = TTab[dat_008806f8];
         }
     } else {
-        GameDrawMenuEntry(menu, TTab[dat_00880860]);
+        last_entry = TTab[dat_00880860];
     }
+    GameDrawMenuEntry(menu, last_entry);
 }
 
 extern "C" {

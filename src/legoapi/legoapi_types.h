@@ -2356,6 +2356,10 @@ class ThingManager { // size 0x24
     static i32 edTimingProc(f32 delta_time, struct FRAME_PAD *pad);
     static void edTimingRender();
 
+    i32 GetThingCount() {
+        return count;
+    }
+
     BaseThing **things;  // 0x04
     i32 max_things;      // 0x08
     i32 count;           // 0x0c

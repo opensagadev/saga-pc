@@ -4,7 +4,7 @@
 /* Network message pool support object. */
 
 void NetMessagePoolError(void) {
-    theNetSessionManager->error = (i32)0xa0001000;
+    theNetSessionManager->SetMessagePoolError();
 }
 
 extern "C" void fun_0060f2e0() {

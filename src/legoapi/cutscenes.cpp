@@ -438,16 +438,14 @@ extern "C" {
     }
 
     static void CS_tex_anim(NUFPAR *fp) {
-        if (CS_texanimcount < 4) {
-            i32 index = NuFParGetInt(fp);
-            CS_CutInfo->texture_animations[CS_texanimcount].index = index;
-            if (index != -1) {
-                CUT_LOAD_TEXANIM *animation = &CS_CutInfo->texture_animations[CS_texanimcount];
-                animation->frame = static_cast<f32>(NuFParGetInt(fp));
-                if (animation->frame >= 1.0f) {
-                    ++CS_texanimcount;
-                }
-            }
+        if (CS_texanimcount >= 4) {
+            return;
+        }
+        if ((CS_CutInfo->texture_animations[CS_texanimcount].index = NuFParGetInt(fp)) == -1) {
+            return;
+        }
+        if ((CS_CutInfo->texture_animations[CS_texanimcount].frame = static_cast<f32>(NuFParGetInt(fp))) >= 1.0f) {
+            ++CS_texanimcount;
         }
     }
 

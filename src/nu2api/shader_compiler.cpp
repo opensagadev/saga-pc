@@ -14,28 +14,28 @@
 #include <string.h>
 
 i32 PC_SHADER_MATERIAL_FILTER::HasAnisoFlip() const {
-    if (variant != 0) {
+    if (IsVariant()) {
         return 0;
     }
     return (descriptor->layer_flags & PC_SHADER_LAYER_ANISO_FLIP) != 0;
 }
 
 i32 PC_SHADER_MATERIAL_FILTER::HasPhongLighting() const {
-    if (variant != 0) {
+    if (IsVariant()) {
         return 0;
     }
     return (descriptor->layer_flags & PC_SHADER_LAYER_PHONG) != 0;
 }
 
 i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag2() const {
-    if (variant != 0) {
+    if (IsVariant()) {
         return 0;
     }
     return (descriptor->layer_flags & PC_SHADER_LAYER_FRESNEL) != 0;
 }
 
 i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag5() const {
-    if (variant != 0) {
+    if (IsVariant()) {
         return 0;
     }
     return (descriptor->layer_flags & PC_SHADER_LAYER_ENVMAP_CUBE) != 0;
@@ -47,28 +47,28 @@ i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlags5And15() const {
 }
 
 i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag15() const {
-    if (variant != 0) {
+    if (IsVariant()) {
         return 0;
     }
     return (descriptor->layer_flags & PC_SHADER_LAYER_SHINEMAP) != 0;
 }
 
 i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag10() const {
-    if (variant != 0) {
+    if (IsVariant()) {
         return 0;
     }
     return (descriptor->layer_flags & PC_SHADER_LAYER_REFRACTION) != 0;
 }
 
 i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag21() const {
-    if (variant != 0) {
+    if (IsVariant()) {
         return 0;
     }
     return (descriptor->layer_flags & PC_SHADER_LAYER_DAPPLE) != 0;
 }
 
 i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag4() const {
-    if (variant != 0) {
+    if (IsVariant()) {
         return 0;
     }
     return (descriptor->layer_flags & PC_SHADER_LAYER_ANISO) != 0;
@@ -79,14 +79,14 @@ bool PC_SHADER_MATERIAL_FILTER::HasNoExtraLayer() const {
 }
 
 i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag17() const {
-    if (variant != 0) {
+    if (IsVariant()) {
         return 0;
     }
     return (descriptor->layer_flags & PC_SHADER_LAYER_GOOCH) != 0;
 }
 
 i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag19() const {
-    if (variant != 0) {
+    if (IsVariant()) {
         return 0;
     }
     return (descriptor->layer_flags & PC_SHADER_LAYER_ENVMAP_LIGHTING) != 0;
@@ -97,28 +97,28 @@ bool PC_SHADER_MATERIAL_FILTER::HasNoExtraLighting() const {
 }
 
 i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag18() const {
-    if (variant != 0) {
+    if (IsVariant()) {
         return 0;
     }
     return (descriptor->layer_flags & 0x40000) != 0;
 }
 
 i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag30() const {
-    if (variant != 0) {
+    if (IsVariant()) {
         return 0;
     }
     return (descriptor->layer_flags & PC_SHADER_LAYER_LEGO) != 0;
 }
 
 i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag9() const {
-    if (variant != 0) {
+    if (IsVariant()) {
         return 0;
     }
     return (descriptor->layer_flags & PC_SHADER_LAYER_WATER) != 0;
 }
 
 i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag29() const {
-    if (variant != 0) {
+    if (IsVariant()) {
         return 0;
     }
     return (descriptor->layer_flags & PC_SHADER_LAYER_REFRACTED_GLASS) != 0;
@@ -129,7 +129,7 @@ i32 PC_SHADER_MATERIAL_FILTER::HasUnfilteredLayerFlag22() const {
 }
 
 i32 PC_SHADER_MATERIAL_FILTER::IsVariantOrLayerFlag12() const {
-    return variant != 0 || (descriptor->layer_flags & 0x1000) != 0;
+    return IsVariant() || (descriptor->layer_flags & 0x1000) != 0;
 }
 
 i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag28() const {
@@ -438,7 +438,7 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
     if (filter->variant) {
         definitions->AddDefinition("RENDER_FOR_SHADOW", NULL, 0);
     }
-    definitions->AddDefinition("RENDER_TARGET_COUNT", numbers[filter->layer_count < 1 ? 1 : filter->layer_count], 1);
+    definitions->AddDefinition("RENDER_TARGET_COUNT", numbers[filter->GetLayerCount() < 1 ? 1 : filter->GetLayerCount()], 1);
     if (filter->deferred_path && (filter->descriptor->vertex_format & 0x30000)) {
         definitions->AddDefinition("HACK_MOTION_VECTOR_NULL", NULL, 0);
     }
@@ -506,11 +506,8 @@ void *ShaderCompilerBase::ParseSource(const char *source, i32 length, ShaderComp
         length = (i32)strlen(source);
     }
     i32 size = prefix + length;
-    buffer->length = 0;
-    if (buffer->capacity < size) {
-        buffer->Resize(size);
-    }
-    buffer->length = size;
+    buffer->Clear();
+    buffer->SetLength(size);
     strncpy(buffer->data + prefix, source, length);
     memset(buffer->data, ' ', prefix);
     for (i32 i = 0; i < prefix; i += 100) {
@@ -623,11 +620,8 @@ void *ShaderCompilerBase::ParseFile(const char *name, ShaderCompilerBufferAlloca
         ShaderBuilderTrace();
         return NULL;
     }
-    buffer->length = 0;
-    if (buffer->capacity < prefix + size) {
-        buffer->Resize(prefix + size);
-    }
-    buffer->length = prefix + size;
+    buffer->Clear();
+    buffer->SetLength(prefix + size);
     NuFileRead(file, buffer->data + prefix, size);
     NuFileClose(file);
     memset(buffer->data, ' ', prefix);

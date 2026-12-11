@@ -238,6 +238,40 @@ bool PC_SHADER_MATERIAL_FILTER::HasEnvironmentTexture() const {
     return descriptor->environment_texture > 0;
 }
 
+PC_SHADER_LAYER_WORD PC_SHADER_MATERIAL_FILTER::GetLayerWord() const {
+    PC_SHADER_LAYER_WORD layers;
+    if (variant != 0) {
+        memset(&layers, 0, sizeof(layers));
+        layers.flags |= PC_SHADER_LAYER_VARIANT;
+    } else {
+        memcpy(&layers, &descriptor->layer_flags, sizeof(layers));
+        layers.flags &= ~(PC_SHADER_LAYER_LAYER1 | PC_SHADER_LAYER_LAYER2 | PC_SHADER_LAYER_LAYER3);
+    }
+    return layers;
+}
+
+PC_SHADER_KEY_LAYERS::PC_SHADER_KEY_LAYERS(PC_SHADER_LAYER_WORD layers) {
+    bytes[0] = layers.flags;
+    bytes[1] = layers.flags >> 8;
+    bytes[2] = layers.flags >> 16;
+    bytes[3] = layers.flags >> 24;
+    bytes[4] = layers.flags;
+    bytes[5] = layers.flags >> 8;
+    bytes[6] = layers.flags >> 16;
+    bytes[7] = layers.flags >> 24;
+}
+
+PC_SHADER_KEY_VERTEX::PC_SHADER_KEY_VERTEX(i32 vertex_flags) {
+    bytes[0] = vertex_flags;
+    bytes[1] = vertex_flags >> 8;
+    bytes[2] = vertex_flags >> 16;
+    bytes[3] = vertex_flags >> 24;
+}
+
+PC_SHADER_KEY_BYTES::PC_SHADER_KEY_BYTES() {
+    memset(this, 0, sizeof(*this));
+}
+
 /* The key of a program described by flags alone. No caller. */
 extern "C" void NuShaderObjectKeyGenerate4(u32 *key, u32 flags, i32) {
     PC_SHADER_KEY_BLOCK block;

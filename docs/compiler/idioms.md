@@ -19,12 +19,12 @@ this way (registers, x87 order, statement motion, stack slots, inlining, block l
   - locals, caching and parameters: I2, I5, I8, I36, I41, I45, I47, I60, I63, I76, I77, I83
   - types, widths and conversions: I11, I26, I37, I49, I64, I68, I81
   - floats: I7, I10, I13, I16, I25, I31, I57, I69
-  - structs, arrays and frames: I6, I12, I15, I18, I28, I34, I59, I71, I75, I84
+  - structs, arrays and frames: I6, I12, I15, I18, I28, I34, I59, I71, I75, I84, I85
   - helpers, inlining and units: I32, I33, I35, I39, I40, I48, I50, I51, I52, I53, I54, I55, I65, I67,
     I78, I79, I80, I82
   - register and slot rules (pointers to the compiler notes): I71, I72, I73, I74
 - [Explained idioms](#explained-idioms)
-- [Unexplained (U1 to U21)](#unexplained)
+- [Unexplained (U1 to U24)](#unexplained)
 
 ## Using the catalogue
 
@@ -602,6 +602,18 @@ the lowest slot) were one array (`NUVEC4 corners[4]`); separate locals come out 
 with rows 0 to 2 used, and a float temporary sharing its slot with an earlier scratch float is that
 variable reused (`NuDisplayListUpdateSpecial`).
 
+**I85: a release at the end of every scope is a destructor.** A class whose locals and by-value
+parameters all end with the same cleanup call (`message.Release();` before each `}` and `return`) had a
+destructor. Retail shows it three ways: a temporary passed by reference straight from its constructor
+(`push eax` after `call ??0`, then the cleanup inline behind the call: `message = NETMESSAGE(0xc);` in
+`FtpFile::Update`), an uncalled scalar deleting destructor (`test byte ptr [esp+8], 1` /
+`call operator delete` / `ret 4`) where the source has `p->Release(); delete p;`, and an uncalled copy
+of the cleanup under the destructor's name. The out-of-line copy rule then also says which helpers the
+destructor used: retail keeps `MessageData::DropReference` next to `~NETMESSAGE` and no copy of
+`Release`, so the destructor called `data->DropReference()` itself. On 2026-12-11 no other unnamed
+scalar deleting destructor was left in retail except FtpFile's (0x617700, nothing deletes one in our
+source).
+
 ## Unexplained
 
 Shapes where no natural source change was found, or only an unnatural one. Entries marked *closed* or
@@ -652,3 +664,15 @@ Shapes where no natural source change was found, or only an unnatural one. Entri
 - U21 a range test `x >= 0 && x < N` on a small signed value folded into one unsigned compare in ours,
   two signed tests in retail; `> -1`, `<= N-1`, the type and the test order did not change it
   (`TrafficAnimSys_Configure`, `PartImpact_ThermalDetonator`).
+- U22 a parameter loaded into a register and never used (`mov eax, [esp + 0xc]` / `fldz` / `ret` in
+  `Condition_NumForceObjects`). Two tests of the parameter whose arms all return the same value leave
+  exactly that (`if (packet == NULL || packet->owner == NULL) return 0.0f; return 0.0f;`), so the
+  original probably had a guard in front of code that the PC build compiled out; the body is not known.
+- U23 `~FtpFileArray` destroys no elements in retail although `FtpFile` has a destructor there (0x6176d0
+  releases the message at +0x9c, 0x617700 is its scalar deleting destructor), and `~NetFtpManager`
+  destroys nothing after calling it. With `FtpFile items[32]` VC8 adds a second, backward loop over the
+  element destructors. How the original held the 32 transfers is not known.
+- U24 `DrawMessageBox` ends in `jmp NuRndrEndScene` in retail, so its `colours[4]` was out of scope at that
+  call ([tail calls](calls-and-hooks.md#a-tail-call-jmp-callee-against-call-callee--ret)). An inlined static
+  helper with its own array is exact but leaves an out-of-line copy that retail lacks; the original scope
+  is not known (a macro with its own block would fit).

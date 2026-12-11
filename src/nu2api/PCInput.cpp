@@ -4517,7 +4517,7 @@ extern "C" BOOL __stdcall InputEnumDevices(const PC_DI_INSTANCE *instance, void 
             return TRUE;
         }
         NuKeyboardDevice *device;
-        if (nu_keyboard_owner.factory->methods->create_device(nu_keyboard_owner.factory, instance->instance, &device, NULL) < 0) {
+        if (nu_keyboard_owner.GetFactory()->methods->create_device(nu_keyboard_owner.GetFactory(), instance->instance, &device, NULL) < 0) {
             return TRUE;
         }
         i32 port;
@@ -4563,8 +4563,8 @@ extern "C" BOOL __stdcall InputEnumDevices(const PC_DI_INSTANCE *instance, void 
         ++nu_keyboard_owner.device_count;
         return TRUE;
     }
-    if (nu_keyboard_owner.factory->methods->create_device(nu_keyboard_owner.factory, PcSystemKeyboardId, &nu_keyboard_owner.device, NULL) !=
-        0) {
+    if (nu_keyboard_owner.GetFactory()->methods->create_device(nu_keyboard_owner.GetFactory(), PcSystemKeyboardId,
+                                                               &nu_keyboard_owner.device, NULL) != 0) {
         return TRUE;
     }
     PcKeyboardCapabilities.size = sizeof(PcKeyboardCapabilities);

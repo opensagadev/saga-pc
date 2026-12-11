@@ -68,15 +68,6 @@ class NetStats : public NetSmallStats { // size 0x220
 struct FtpFile;
 struct NetworkObject;
 
-class NetListLink {
-  public:
-    NetListLink();
-    NetListLink *GetNext();
-
-    NetListLink *next;
-    NetListLink *prev;
-};
-
 /* Session-level peer address (4 bytes on PC). */
 struct NetAddress {
     NetAddress();
@@ -109,7 +100,7 @@ template <typename T, u32 COUNT> struct TPool {
     T items[COUNT];
 
     ~TPool() {
-        for (T *entry = items; entry != items + COUNT; ++entry) {
+        for (T *entry = Begin(); entry != End(); ++entry) {
             if (entry->references > 0) {
                 entry->references = 0;
             }
@@ -117,6 +108,25 @@ template <typename T, u32 COUNT> struct TPool {
     }
 
     void ClearReferences();
+
+    /* The first free entry, now referenced once, or NULL when all are in use. */
+    T *Begin() {
+        return items;
+    }
+
+    T *End() {
+        return items + COUNT;
+    }
+
+    T *Allocate() {
+        for (T *entry = Begin(); entry != End(); ++entry) {
+            if (entry->references <= 0) {
+                entry->references = 1;
+                return entry;
+            }
+        }
+        return NULL;
+    }
 };
 
 struct NETMESSAGE { // size 0x10
@@ -130,13 +140,24 @@ struct NETMESSAGE { // size 0x10
         MessageData() : references(0) {
         }
 
+        u8 *GetBytes() {
+            return bytes;
+        }
+
         void AddReference();
         void ResetReferences();
-        void DropReference();
-        MessageData *PoolEnd();
+
+        void DropReference() {
+            u32 count = references;
+            if (count > 1) {
+                references = count - 1;
+            } else {
+                references = 0;
+            }
+        }
+
         i32 IsReferenced() const;
         MessageData *AcquireFirstReference();
-        MessageData *AllocateFromPool();
     };
 
     static TPool<MessageData, 512> sm_poolMessageData;
@@ -146,18 +167,7 @@ struct NETMESSAGE { // size 0x10
     u32 write_offset;    // 0xc
 
     NETMESSAGE(u32 offset) {
-        MessageData *entry;
-        for (entry = sm_poolMessageData.items; entry != sm_poolMessageData.items + 512; entry++) {
-            if (entry->references <= 0) {
-                break;
-            }
-        }
-        if (entry != sm_poolMessageData.items + 512) {
-            entry->references = 1;
-        } else {
-            entry = NULL;
-        }
-        data = entry;
+        data = sm_poolMessageData.Allocate();
         read_offset = offset;
         write_offset = offset;
         swap_endianness = 1;
@@ -183,7 +193,9 @@ struct NETMESSAGE { // size 0x10
     /* Drops this message's reference and shares other's buffer; the swap
      * flag is kept. */
     NETMESSAGE &operator=(const NETMESSAGE &other) {
-        Release();
+        if (data != NULL) {
+            data->DropReference();
+        }
         data = other.data;
         read_offset = other.read_offset;
         write_offset = other.write_offset;
@@ -202,15 +214,9 @@ struct NETMESSAGE { // size 0x10
         theMemoryManager.FreePool(memory, sizeof(NETMESSAGE));
     }
 
-    /* Standalone copy at 0x53d640 (likely the destructor in retail). */
-    void Release() {
+    ~NETMESSAGE() {
         if (data != NULL) {
-            u32 references = data->references;
-            if (references > 1) {
-                data->references = references - 1;
-            } else {
-                data->references = 0;
-            }
+            data->DropReference();
         }
     }
 
@@ -230,16 +236,16 @@ struct NETMESSAGE { // size 0x10
 
     void Write8(const u8 &value) {
         if (data != NULL) {
-            PCByteCopy(data->bytes + write_offset, &value, 1);
+            PCByteCopy(data->GetBytes() + write_offset, &value, 1);
             write_offset++;
         }
     }
 
     void Write16(const i16 &value) {
         if (data != NULL) {
-            PCByteCopy(data->bytes + write_offset, &value, 2);
+            PCByteCopy(data->GetBytes() + write_offset, &value, 2);
             if (swap_endianness) {
-                EdFileSwapEndianess16(data->bytes + write_offset);
+                EdFileSwapEndianess16(data->GetBytes() + write_offset);
             }
             write_offset += 2;
         }
@@ -247,9 +253,9 @@ struct NETMESSAGE { // size 0x10
 
     void Write16(const u16 &value) {
         if (data != NULL) {
-            PCByteCopy(data->bytes + write_offset, &value, 2);
+            PCByteCopy(data->GetBytes() + write_offset, &value, 2);
             if (swap_endianness) {
-                EdFileSwapEndianess16(data->bytes + write_offset);
+                EdFileSwapEndianess16(data->GetBytes() + write_offset);
             }
             write_offset += 2;
         }
@@ -257,9 +263,9 @@ struct NETMESSAGE { // size 0x10
 
     void Write32(const i32 &value) {
         if (data != NULL) {
-            PCByteCopy(data->bytes + write_offset, &value, 4);
+            PCByteCopy(data->GetBytes() + write_offset, &value, 4);
             if (swap_endianness) {
-                EdFileSwapEndianess32(data->bytes + write_offset);
+                EdFileSwapEndianess32(data->GetBytes() + write_offset);
             }
             write_offset += 4;
         }
@@ -267,7 +273,7 @@ struct NETMESSAGE { // size 0x10
 
     void Write(const void *value, u32 size) {
         if (data != NULL) {
-            PCByteCopy(data->bytes + write_offset, value, size);
+            PCByteCopy(data->GetBytes() + write_offset, value, size);
             write_offset += size;
         }
     }
@@ -276,9 +282,9 @@ struct NETMESSAGE { // size 0x10
     void Write(const void *values, i32 size, i32 count) {
         if (data != NULL) {
             i32 bytes = size * count;
-            PCByteCopy(data->bytes + write_offset, values, bytes);
+            PCByteCopy(data->GetBytes() + write_offset, values, bytes);
             if (swap_endianness && size > 1) {
-                u8 *element = data->bytes + write_offset;
+                u8 *element = data->GetBytes() + write_offset;
                 for (i32 i = 0; i < count; i++) {
                     switch (size) {
                         case 2:
@@ -298,7 +304,7 @@ struct NETMESSAGE { // size 0x10
     void Read(void *values, i32 size, i32 count) {
         if (data != NULL) {
             i32 bytes = size * count;
-            PCByteCopy(values, data->bytes + read_offset, bytes);
+            PCByteCopy(values, data->GetBytes() + read_offset, bytes);
             if (swap_endianness && size > 1) {
                 u8 *element = (u8 *)values;
                 for (i32 i = 0; i < count; i++) {
@@ -319,7 +325,7 @@ struct NETMESSAGE { // size 0x10
 
     void Read(void *value, u32 size) {
         if (data != NULL) {
-            PCByteCopy(value, data->bytes + read_offset, size);
+            PCByteCopy(value, data->GetBytes() + read_offset, size);
             read_offset += size;
         }
     }
@@ -328,30 +334,30 @@ struct NETMESSAGE { // size 0x10
     void Prepend8(u8 value) {
         if (data != NULL) {
             read_offset--;
-            PCByteCopy(data->bytes + read_offset, &value, 1);
+            PCByteCopy(data->GetBytes() + read_offset, &value, 1);
         }
     }
 
     void Prepend16(const i16 &value) {
         if (data != NULL) {
             read_offset -= 2;
-            PCByteCopy(data->bytes + read_offset, &value, 2);
+            PCByteCopy(data->GetBytes() + read_offset, &value, 2);
             if (swap_endianness) {
-                EdFileSwapEndianess16(data->bytes + read_offset);
+                EdFileSwapEndianess16(data->GetBytes() + read_offset);
             }
         }
     }
 
     void Read8(u8 &value) {
         if (data != NULL) {
-            PCByteCopy(&value, data->bytes + read_offset, 1);
+            PCByteCopy(&value, data->GetBytes() + read_offset, 1);
             read_offset++;
         }
     }
 
     void Read16(i16 &value) {
         if (data != NULL) {
-            PCByteCopy(&value, data->bytes + read_offset, 2);
+            PCByteCopy(&value, data->GetBytes() + read_offset, 2);
             if (swap_endianness) {
                 EdFileSwapEndianess16(&value);
             }
@@ -361,7 +367,7 @@ struct NETMESSAGE { // size 0x10
 
     void Read16(u16 &value) {
         if (data != NULL) {
-            PCByteCopy(&value, data->bytes + read_offset, 2);
+            PCByteCopy(&value, data->GetBytes() + read_offset, 2);
             if (swap_endianness) {
                 EdFileSwapEndianess16(&value);
             }
@@ -371,7 +377,7 @@ struct NETMESSAGE { // size 0x10
 
     void Read32(i32 &value) {
         if (data != NULL) {
-            PCByteCopy(&value, data->bytes + read_offset, 4);
+            PCByteCopy(&value, data->GetBytes() + read_offset, 4);
             if (swap_endianness) {
                 EdFileSwapEndianess32(&value);
             }
@@ -457,7 +463,6 @@ class NetListenerInterface {
     }
 
     virtual void Receive(NETMESSAGE message, u8 channel, const V2Peer &peer) {
-        message.Release();
     }
 
     virtual i32 PeerRequest(const V2Peer &peer) {
@@ -491,7 +496,7 @@ class NetListenerInterface {
 };
 
 /* 0x250-byte pool-allocated entry registered with a NetTransporter. */
-class NetTransportEntry : public NetListLink { // size 0x250
+class NetTransportEntry : public CSListLink<NetTransportEntry> { // size 0x250
   public:
     NetTransportEntry(NetListenerInterface *client, u8 channel, const char *name);
     static void *operator new(u32 size);
@@ -509,19 +514,12 @@ class NetTransportEntry : public NetListLink { // size 0x250
     }
 };
 
-class NetTransportList {
+class NetTransportList : public CSList<NetTransportEntry> {
   public:
-    NetTransportList() : head(NULL), tail(NULL), count(0) {
+    NetTransportList() {
     }
 
-    NetListLink *GetHead();
-    void Insert(NetTransportEntry *entry, NetTransportEntry *after);
-    void Remove(NetTransportEntry *entry);
     NetTransportEntry *Find(const NetTransportEntry &key);
-
-    NetListLink *head;
-    NetListLink *tail;
-    i32 count;
 };
 
 class NetTransporterInterface {
@@ -575,7 +573,6 @@ struct FtpFile { // size 0xb0
     char *GetFileName();
     i32 GetBytesLeft() const;
     void RecvData(struct NETMESSAGE &message);
-    void ReleaseMessage();
     void Init(i32 new_direction, const char *new_name, i32 new_size, const NetAddress &new_address, void *new_buffer, i32 new_capacity);
     i32 Accept(i32 new_capacity, void *new_buffer);
     i32 Accept(i32 new_size);
@@ -606,8 +603,21 @@ struct FtpFileArray {
         }
     }
 
-    FtpFile *ItemsEnd();
-    const FtpFile *ItemsEndConst() const;
+    FtpFile *ItemsBegin() {
+        return items;
+    }
+
+    const FtpFile *ItemsBeginConst() const {
+        return items;
+    }
+
+    FtpFile *ItemsEnd() {
+        return items + 32;
+    }
+
+    const FtpFile *ItemsEndConst() const {
+        return items + 32;
+    }
 
     FtpFile items[32];
 };
@@ -739,20 +749,10 @@ class NetworkObjectManager : public NetListenerInterface, public EdObjectNotifie
         NetworkObject *object; // 0xd03c
     };
 
-    struct ReplicatorList { // size 0xc
+    struct ReplicatorList : public CSList<NetReplicator> { // size 0xc
 
-        ReplicatorList() : head(NULL), tail(NULL), count(0) {
+        ReplicatorList() {
         }
-
-        NetReplicator *First() {
-            return head;
-        }
-
-        void InsertReplicatorAfter(NetReplicator *replicator, NetReplicator *after);
-
-        NetReplicator *head; // 0xd1b4
-        NetReplicator *tail; // 0xd1b8
-        i32 count;           // 0xd1bc
     };
 
     struct RegisteredCall { // size 0xc
@@ -832,6 +832,10 @@ class NetworkObjectManager : public NetListenerInterface, public EdObjectNotifie
     void Update();
     void UpdateLocalObjectList();
     NetStats *GetClassStats(i32 class_id);
+
+    void SetPushOwner(i32 value) {
+        push_owner = value;
+    }
 
     i32 push_owner;                      // 0x0008
     i32 active;                          // 0x000c
@@ -1027,6 +1031,11 @@ class V2SessionManager { // size 0x2c0
 
     static V2SessionManager *GetInstance() {
         return mpSessionManager;
+    }
+
+    /* The network message pool ran out of messages. */
+    void SetMessagePoolError() {
+        error = (i32)0xa0001000;
     }
 
     V2Peer *GetFirstPeer() {

@@ -2238,7 +2238,6 @@ extern "C" i32 Bolt_HitGameObject(BOLT *bolt, GAMEOBJECT *object, NUVEC *points,
             message.Write32(hit);
             message.Write32(netclient);
             Bolt_HitGameObjectRC(message);
-            message.Release();
             return 1;
         }
     }
@@ -2542,7 +2541,6 @@ extern "C" BOLT *Bolt_Add(GAMEOBJECT *owner, NUVEC *position, NUMTX *matrix, i32
             message.Write32(type_id);
             message.Write32(flags);
             Bolt_Init(bolt, message);
-            message.Release();
         }
     }
     return bolt;

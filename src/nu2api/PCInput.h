@@ -40,6 +40,10 @@ typedef struct NuKeyboardOwner { // size 0x44
     i32 HasMouse();
     i32 HasDevice();
     u8 *PollKeyboard();
+
+    PC_DI_FACTORY *GetFactory() {
+        return factory;
+    }
 #endif
 } NuKeyboardOwner;
 
