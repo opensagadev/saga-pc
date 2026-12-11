@@ -10233,7 +10233,7 @@ void ClassEditor::Render() {
         if (selected.ed_class->object_interface == NULL) {
             continue;
         }
-        if (!(selected.ed_class->flags & 0x8000080)) {
+        if (!selected.ed_class->HasFlags(0x8000080)) {
             continue;
         }
         for (selected.object = selected.ed_class->object_interface->GetNextObject(NULL); selected.object != NULL;
@@ -10241,10 +10241,10 @@ void ClassEditor::Render() {
             if (!Editable(selected.object, selected.ed_class, -1)) {
                 continue;
             }
-            if ((selected.ed_class->flags & EDCLASS_RENDER_ALL) && !IsSelectedObject(selected)) {
+            if (selected.ed_class->HasFlags(EDCLASS_RENDER_ALL) && !IsSelectedObject(selected)) {
                 theRegistry.ClassIFaceRender(selected.ed_class, selected.object, 0);
             }
-            if ((selected.ed_class->flags & EDCLASS_SELECTED_SPHERE) && IsSelectedObject(selected) &&
+            if (selected.ed_class->HasFlags(EDCLASS_SELECTED_SPHERE) && IsSelectedObject(selected) &&
                 selected.object != current_object.object) {
                 DrawObjectSphere(selected, 0xff000080);
             }

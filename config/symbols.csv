@@ -12370,7 +12370,7 @@ address,symbol,size,ctype
 0x6b86e0,?Close@EdFileOutputStream@@QAEXXZ,8,
 0x6b86f0,??1EdFileOutputStream@@UAE@XZ,7,
 0x6b8700,_fun_006b8700,5,
-0x6b8710,_fun_006b8710,16,
+0x6b8710,?HasFlags@EdClass@@QAEHH@Z,16,
 0x6b8720,??2EdControl@@SAPAXI@Z,18,
 0x6b8740,?GetVal@EdVectorControl@@QAEXAAUVuVec@@@Z,35,
 0x6b8770,?SetVal@EdVectorControl@@QAEXAAUVuVec@@@Z,37,

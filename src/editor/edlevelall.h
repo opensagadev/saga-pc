@@ -528,6 +528,10 @@ struct EdClass {                                                                
     void Serialise(EdStream &stream, i32 *class_mapping);
     void SerialiseObject(EdStream &stream, void *object);
     void SerialiseObject(EdStream &stream, void *object, EdClass *schema, struct EdRegistry *registry);
+
+    i32 HasFlags(i32 mask) {
+        return (flags & mask) != 0;
+    }
 };
 
 struct EdDefunctList : public CSList<EdDefunctListEntry> { // size 0xc
