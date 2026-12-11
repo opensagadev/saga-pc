@@ -130,7 +130,7 @@ address,symbol,size,ctype
 0x40a4f0,_CameraVuVecMake,28,
 0x40a510,?GetAspectMode@PC_WINDOW_OPTIONS@@QAEHXZ,7,i32 __thiscall(void)
 0x40a520,?GetActiveAspect@PC_DEVICE_BACKEND@@QAEMXZ,64,f32 __thiscall(void)
-0x40a560,?GetFade@FadeSystem@@QAEMXZ,4,
+0x40a560,_fun_0040a560,4,
 0x40a570,?PlayerCamPos@@YAXPAUgameobject_s@@PAUnuvec_s@@1@Z,1162,"void __cdecl (GAMEOBJECT *, NUVEC *, NUVEC *)"
 0x40aa00,_ViewCamSetActive,79,"void __cdecl (i32, GAMEPAD *)"
 0x40aa50,_ViewCamGetMode,6,i32 __cdecl (void)
