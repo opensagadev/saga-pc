@@ -9366,7 +9366,7 @@ address,symbol,size,ctype
 0x611060,?InsertAfter@?$CSList@VEmuPacket@NuNetEmu@@@@QAEXPAVEmuPacket@NuNetEmu@@0@Z,94,
 0x6110c0,?Remove@?$CSList@VEmuPacket@NuNetEmu@@@@QAEXPAVEmuPacket@NuNetEmu@@@Z,63,
 0x611100,?Count@?$CSList@VEmuPacket@NuNetEmu@@@@QAEHXZ,4,
-0x611110,_fun_00611110,13,
+0x611110,??0EmuPacketList@NuNetEmu@@QAE@XZ,13,
 0x611120,??_GEmuPacket@NuNetEmu@@QAEPAXI@Z,48,
 0x611150,?FindPacket@NuNetEmu@@QAEPAVEmuPacket@1@PAIH@Z,62,
 0x611190,??0EmuPacket@NuNetEmu@@QAE@PAI@Z,69,

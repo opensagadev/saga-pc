@@ -31,6 +31,12 @@ struct NuNetEmu {
         u32 creation_time;
     };
 
+    class EmuPacketList : public CSList<EmuPacket> {
+      public:
+        EmuPacketList() {
+        }
+    };
+
     class PackStats : public NetStats {
       public:
         PackStats(const char *name);
@@ -58,7 +64,7 @@ struct NuNetEmu {
     i32 GetPackedQueuedBytes() const;
 
     i32 packet_byte_limit;
-    CSList<EmuPacket> packets;
+    EmuPacketList packets;
     u8 enabled;
     i32 min_latency;
     i32 max_latency;
