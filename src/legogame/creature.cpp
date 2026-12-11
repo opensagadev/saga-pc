@@ -3885,7 +3885,7 @@ i32 GameDrawCharacterModel(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *animation,
     }
     draw_shadow = result != 0 && (object == NULL || ((object->flags_ef0 & 0x4000000) == 0 &&
                                                      (object->character_data->model_flags & CHARACTER_MODEL_COMPLEX_SHADOW) == 0));
-    if (PcWindowOptions.shadowmethod == 1 && draw_shadow && secondary_matrix != NULL && object != NULL) {
+    if (PcWindowOptions.GetShadowMethod() == 1 && draw_shadow && secondary_matrix != NULL && object != NULL) {
         u8 level_alpha = WORLD->current_level->blob_shadow_alpha;
         if (level_alpha > 0 && object->shadow_opacity > 0.0f && object->surface_normal.y > 0.0f &&
             (object->water_height == -1.0f || (TerLayer[object->ground_layer].flags & 1) == 0)) {

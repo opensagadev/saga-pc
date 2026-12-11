@@ -253,7 +253,7 @@ address,symbol,size,ctype
 0x414090,?GameDrawMtxRotateX@@YAXPAUnumtx_s@@H@Z,217,
 0x414170,?GameDrawMtxRotateY@@YAXPAUnumtx_s@@H@Z,219,
 0x414250,?GameDrawMtxRotateZ@@YAXPAUnumtx_s@@H@Z,215,
-0x414330,_fun_00414330,7,
+0x414330,?GetShadowMethod@PC_WINDOW_OPTIONS@@QAEHXZ,7,
 0x414340,_FixUpCharacters,178,void __cdecl(CHARFIXUP *)
 0x414400,_ExtraCharacterFixUpAfterConfig,1174,void __cdecl(void)
 0x4148a0,_ResetPlayerPacket,523,"void __cdecl(void *,CHARACTERDATA *)"
