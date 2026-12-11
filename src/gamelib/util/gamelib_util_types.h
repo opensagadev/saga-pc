@@ -140,6 +140,10 @@ struct NETMESSAGE { // size 0x10
         MessageData() : references(0) {
         }
 
+        u8 *GetBytes() {
+            return bytes;
+        }
+
         void AddReference();
         void ResetReferences();
 
@@ -232,16 +236,16 @@ struct NETMESSAGE { // size 0x10
 
     void Write8(const u8 &value) {
         if (data != NULL) {
-            PCByteCopy(data->bytes + write_offset, &value, 1);
+            PCByteCopy(data->GetBytes() + write_offset, &value, 1);
             write_offset++;
         }
     }
 
     void Write16(const i16 &value) {
         if (data != NULL) {
-            PCByteCopy(data->bytes + write_offset, &value, 2);
+            PCByteCopy(data->GetBytes() + write_offset, &value, 2);
             if (swap_endianness) {
-                EdFileSwapEndianess16(data->bytes + write_offset);
+                EdFileSwapEndianess16(data->GetBytes() + write_offset);
             }
             write_offset += 2;
         }
@@ -249,9 +253,9 @@ struct NETMESSAGE { // size 0x10
 
     void Write16(const u16 &value) {
         if (data != NULL) {
-            PCByteCopy(data->bytes + write_offset, &value, 2);
+            PCByteCopy(data->GetBytes() + write_offset, &value, 2);
             if (swap_endianness) {
-                EdFileSwapEndianess16(data->bytes + write_offset);
+                EdFileSwapEndianess16(data->GetBytes() + write_offset);
             }
             write_offset += 2;
         }
@@ -259,9 +263,9 @@ struct NETMESSAGE { // size 0x10
 
     void Write32(const i32 &value) {
         if (data != NULL) {
-            PCByteCopy(data->bytes + write_offset, &value, 4);
+            PCByteCopy(data->GetBytes() + write_offset, &value, 4);
             if (swap_endianness) {
-                EdFileSwapEndianess32(data->bytes + write_offset);
+                EdFileSwapEndianess32(data->GetBytes() + write_offset);
             }
             write_offset += 4;
         }
@@ -269,7 +273,7 @@ struct NETMESSAGE { // size 0x10
 
     void Write(const void *value, u32 size) {
         if (data != NULL) {
-            PCByteCopy(data->bytes + write_offset, value, size);
+            PCByteCopy(data->GetBytes() + write_offset, value, size);
             write_offset += size;
         }
     }
@@ -278,9 +282,9 @@ struct NETMESSAGE { // size 0x10
     void Write(const void *values, i32 size, i32 count) {
         if (data != NULL) {
             i32 bytes = size * count;
-            PCByteCopy(data->bytes + write_offset, values, bytes);
+            PCByteCopy(data->GetBytes() + write_offset, values, bytes);
             if (swap_endianness && size > 1) {
-                u8 *element = data->bytes + write_offset;
+                u8 *element = data->GetBytes() + write_offset;
                 for (i32 i = 0; i < count; i++) {
                     switch (size) {
                         case 2:
@@ -300,7 +304,7 @@ struct NETMESSAGE { // size 0x10
     void Read(void *values, i32 size, i32 count) {
         if (data != NULL) {
             i32 bytes = size * count;
-            PCByteCopy(values, data->bytes + read_offset, bytes);
+            PCByteCopy(values, data->GetBytes() + read_offset, bytes);
             if (swap_endianness && size > 1) {
                 u8 *element = (u8 *)values;
                 for (i32 i = 0; i < count; i++) {
@@ -321,7 +325,7 @@ struct NETMESSAGE { // size 0x10
 
     void Read(void *value, u32 size) {
         if (data != NULL) {
-            PCByteCopy(value, data->bytes + read_offset, size);
+            PCByteCopy(value, data->GetBytes() + read_offset, size);
             read_offset += size;
         }
     }
@@ -330,30 +334,30 @@ struct NETMESSAGE { // size 0x10
     void Prepend8(u8 value) {
         if (data != NULL) {
             read_offset--;
-            PCByteCopy(data->bytes + read_offset, &value, 1);
+            PCByteCopy(data->GetBytes() + read_offset, &value, 1);
         }
     }
 
     void Prepend16(const i16 &value) {
         if (data != NULL) {
             read_offset -= 2;
-            PCByteCopy(data->bytes + read_offset, &value, 2);
+            PCByteCopy(data->GetBytes() + read_offset, &value, 2);
             if (swap_endianness) {
-                EdFileSwapEndianess16(data->bytes + read_offset);
+                EdFileSwapEndianess16(data->GetBytes() + read_offset);
             }
         }
     }
 
     void Read8(u8 &value) {
         if (data != NULL) {
-            PCByteCopy(&value, data->bytes + read_offset, 1);
+            PCByteCopy(&value, data->GetBytes() + read_offset, 1);
             read_offset++;
         }
     }
 
     void Read16(i16 &value) {
         if (data != NULL) {
-            PCByteCopy(&value, data->bytes + read_offset, 2);
+            PCByteCopy(&value, data->GetBytes() + read_offset, 2);
             if (swap_endianness) {
                 EdFileSwapEndianess16(&value);
             }
@@ -363,7 +367,7 @@ struct NETMESSAGE { // size 0x10
 
     void Read16(u16 &value) {
         if (data != NULL) {
-            PCByteCopy(&value, data->bytes + read_offset, 2);
+            PCByteCopy(&value, data->GetBytes() + read_offset, 2);
             if (swap_endianness) {
                 EdFileSwapEndianess16(&value);
             }
@@ -373,7 +377,7 @@ struct NETMESSAGE { // size 0x10
 
     void Read32(i32 &value) {
         if (data != NULL) {
-            PCByteCopy(&value, data->bytes + read_offset, 4);
+            PCByteCopy(&value, data->GetBytes() + read_offset, 4);
             if (swap_endianness) {
                 EdFileSwapEndianess32(&value);
             }

@@ -56,14 +56,14 @@ void NETMESSAGE::MessageData::AddReference() {
 
 void NETMESSAGE::ReadI8(i8 &value) {
     if (data != NULL) {
-        PCByteCopy(&value, data->bytes + read_offset, 1);
+        PCByteCopy(&value, data->GetBytes() + read_offset, 1);
         read_offset++;
     }
 }
 
 void NETMESSAGE::ReadI16(i16 &value) {
     if (data != NULL) {
-        PCByteCopy(&value, data->bytes + read_offset, 2);
+        PCByteCopy(&value, data->GetBytes() + read_offset, 2);
         if (swap_endianness) {
             EdFileSwapEndianess16(&value);
         }
@@ -82,7 +82,7 @@ extern "C" void fun_0053d450(void) {
 void NETMESSAGE::WriteString(char *text) {
     if (data != NULL) {
         i32 length = NuStrLen(text);
-        u8 *destination = data->bytes + write_offset;
+        u8 *destination = data->GetBytes() + write_offset;
         *destination++ = (u8)length;
         PCByteCopy(destination, text, length);
         write_offset += length + 1;
@@ -92,10 +92,10 @@ void NETMESSAGE::WriteString(char *text) {
 /* Reads a string written by WriteString into a cleared buffer. */
 void NETMESSAGE::ReadString(char *text, i32 size) {
     if (data != NULL) {
-        i32 length = (i8)data->bytes[read_offset];
+        i32 length = (i8)data->GetBytes()[read_offset];
         read_offset++;
         memset(text, 0, size);
-        PCByteCopy(text, data->bytes + read_offset, length);
+        PCByteCopy(text, data->GetBytes() + read_offset, length);
         read_offset += length;
     }
 }
@@ -111,7 +111,7 @@ void NETMESSAGE::MessageData::ResetReferences() {
 
 void NETMESSAGE::ReadI16Copy(i16 &value) {
     if (data != NULL) {
-        PCByteCopy(&value, data->bytes + read_offset, 2);
+        PCByteCopy(&value, data->GetBytes() + read_offset, 2);
         if (swap_endianness) {
             EdFileSwapEndianess16(&value);
         }
@@ -121,14 +121,14 @@ void NETMESSAGE::ReadI16Copy(i16 &value) {
 
 void NETMESSAGE::ReadI8Copy(i8 &value) {
     if (data != NULL) {
-        PCByteCopy(&value, data->bytes + read_offset, 1);
+        PCByteCopy(&value, data->GetBytes() + read_offset, 1);
         read_offset++;
     }
 }
 
 void NETMESSAGE::ReadU32(u32 &value) {
     if (data != NULL) {
-        PCByteCopy(&value, data->bytes + read_offset, 4);
+        PCByteCopy(&value, data->GetBytes() + read_offset, 4);
         if (swap_endianness) {
             EdFileSwapEndianess32(&value);
         }
@@ -174,10 +174,10 @@ void AINet::Receive(NETMESSAGE message, u8 channel, const V2Peer &peer) {
                 if (param_count < 16) {
                     for (i32 i = 0; i < param_count; i++) {
                         if (message.data != NULL) {
-                            i32 length = (i8)message.data->bytes[message.read_offset];
+                            i32 length = (i8)message.data->GetBytes()[message.read_offset];
                             message.read_offset++;
                             memset(param_text[i], 0, sizeof(param_text[i]));
-                            PCByteCopy(param_text[i], message.data->bytes + message.read_offset, length);
+                            PCByteCopy(param_text[i], message.data->GetBytes() + message.read_offset, length);
                             message.read_offset += length;
                         }
                         params[i] = param_text[i];
@@ -215,7 +215,7 @@ void AINet::ReplicateAction(AIACTION *action, AIPACKET *packet) {
         char *param = action->params[i];
         if (message.data != NULL) {
             i32 length = NuStrLen(param);
-            u8 *destination = message.data->bytes + message.write_offset;
+            u8 *destination = message.data->GetBytes() + message.write_offset;
             *destination++ = (u8)length;
             PCByteCopy(destination, param, length);
             message.write_offset += length + 1;

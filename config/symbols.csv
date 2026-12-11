@@ -4445,7 +4445,7 @@ address,symbol,size,ctype
 0x53d2b0,?Register@AINet@@QAEXXZ,19,
 0x53d2d0,_fun_0053d2d0,3,
 0x53d2e0,?AddReference@MessageData@NETMESSAGE@@QAEXXZ,8,
-0x53d2f0,_fun_0053d2f0,3,
+0x53d2f0,?GetBytes@MessageData@NETMESSAGE@@QAEPAEXZ,3,
 0x53d300,?Read8@NETMESSAGE@@QAEXAAE@Z,39,void __thiscall NETMESSAGE::Read8(u8 &)
 0x53d330,?ReadI8@NETMESSAGE@@QAEXAAC@Z,39,
 0x53d360,?ReadI16@NETMESSAGE@@QAEXAAF@Z,55,
