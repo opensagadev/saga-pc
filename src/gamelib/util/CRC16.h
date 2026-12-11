@@ -230,6 +230,18 @@ struct ShaderCompilerBufferAllocator { // size 0x10
     ShaderCompilerBufferAllocator &operator<<(const ShaderLexicalSlice &slice);
     void AppendChar(char value);
     char *TerminatedText();
+
+    i32 GetLength() {
+        return length;
+    }
+
+    char *GetData() {
+        return data;
+    }
+
+    void Clear() {
+        length = 0;
+    }
 };
 
 #endif

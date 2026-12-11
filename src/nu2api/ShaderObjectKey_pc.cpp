@@ -330,11 +330,11 @@ void ShaderManagerHLSLPc::AdaptDescriptor(const NUSHADERMTLDESC *input, const NU
 bool ShaderManagerHLSL::CreateShader(const PC_SHADER_MATERIAL_FILTER *filter, bool pixel_stage, NuShaderObject *shader, i32 index) {
     u32 key = 0;
     NuShaderObjectKeyGenerate3(&key, filter, pixel_stage != 0);
-    vertex_source.length = 0;
-    pixel_source.length = 0;
+    vertex_source.Clear();
+    pixel_source.Clear();
     compiler->Generate(const_cast<PC_SHADER_MATERIAL_FILTER *>(filter), &vertex_source, &pixel_source);
-    PCShaderObjectInitHLSLPc(shader, &key, index, vertex_source.data, vertex_source.length, pixel_source.data, pixel_source.length,
-                             compiler->dictionary.profile);
+    PCShaderObjectInitHLSLPc(shader, &key, index, vertex_source.GetData(), vertex_source.GetLength(), pixel_source.GetData(),
+                             pixel_source.GetLength(), compiler->dictionary.profile);
     NuShaderObjectPaths *paths = reinterpret_cast<NuShaderObjectPaths *>(&shader->stage_flags);
     paths->base = filter->variant == 0;
     paths->first = filter->first_path != 0;
