@@ -152,3 +152,4 @@ during the cleanup; each flip is logged here and they get one tuning pass once t
 | recover the native depth-state helper copy at 0x005f8810; particle function unchanged | NuRndrParticleGroup | nu2api/nu3d_pc_includes.cpp | 94.559586 % | 94.77202 % |
 | PC_DEVICE_BACKEND::GetDevice and GetFactory inline accessors in d3dCore.h (FmvStart reads them; +2 copies); levels.cpp unchanged | FixUpLevels | legogame/levels.cpp | exact | different (2 spots) |
 | FadeSystem::GetPendingType (and GetFade) in legoapi_types.h tried and dropped: one method flips FixUpLevels, two flip BoulderSpawn; GetFade at camera.cpp also flips an x87 operand in UpdatePlayerCameraOcclusion | FixUpLevels, BoulderSpawn | legogame/levels.cpp, episodeIII.cpp | exact | not landed |
+| ShaderCompilerDictionary GetForceMode/GetProfile made inline in CRC16.h (wrappers call them) | FixUpLevels | legogame/levels.cpp | different | exact |

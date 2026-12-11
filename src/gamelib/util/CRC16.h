@@ -280,8 +280,15 @@ struct ShaderCompilerDictionary {                  // size 0x9a4
     ShaderCompilerDictionary(VirtualStackAllocator &, i32);
     ~ShaderCompilerDictionary();
     void SetProfile(i32, i32, i32);
-    bool GetForceMode() const;
-    i32 GetProfile() const;
+
+    bool GetForceMode() const {
+        return force_mode;
+    }
+
+    i32 GetProfile() const {
+        return profile;
+    }
+
     void AddRegisterBlock(const char *, i32);
     i32 FindRegisterBlock(const char *);
     ShaderMacroDefinition *FindDefinition(const char *);
