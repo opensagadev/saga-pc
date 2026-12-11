@@ -51,6 +51,14 @@ class PC_SHADER_KEY_BYTES {
     PC_SHADER_KEY_BYTES();
 };
 
+static void ClearKey(u32 *key) {
+    *key = 0;
+}
+
+static bool KeysEqual(const u32 *a, const u32 *b) {
+    return *a == *b;
+}
+
 /* A shader program key. */
 struct ShaderObjectKey {
     ShaderObjectKey(const PC_SHADER_MATERIAL_FILTER &filter, bool pixel_stage);

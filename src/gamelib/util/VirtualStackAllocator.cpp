@@ -56,12 +56,12 @@ PC_SHADER_MATERIAL_FILTER::PC_SHADER_MATERIAL_FILTER(const NUSHADERMTLDESC *desc
 }
 
 ShaderObjectKey::ShaderObjectKey(const PC_SHADER_MATERIAL_FILTER &filter, bool pixel_stage) {
-    key = 0;
+    ClearKey(&key);
     NuShaderObjectKeyGenerate3(&key, &filter, pixel_stage != 0);
 }
 
 bool ShaderObjectKey::operator==(const ShaderObjectKey &other) const {
-    return key == other.key;
+    return KeysEqual(&key, &other.key);
 }
 
 i32 VirtualStackAllocator::GetUsed2() const {

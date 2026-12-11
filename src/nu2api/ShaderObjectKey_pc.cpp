@@ -133,7 +133,7 @@ extern "C" void NuShaderObjectKeyGenerate3(u32 *key, const PC_SHADER_MATERIAL_FI
 
 /* The key of a program described by flags alone. No caller. */
 ShaderObjectKey::ShaderObjectKey(u32 flags, i32 selector) {
-    key = 0;
+    ClearKey(&key);
     NuShaderObjectKeyGenerate4(&key, flags, selector);
 }
 
