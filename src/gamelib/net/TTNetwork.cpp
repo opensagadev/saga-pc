@@ -217,16 +217,7 @@ char const *TTNetwork::GetName() {
 }
 
 void NETMESSAGE::MakeUnique() {
-    MessageData *entry;
-    for (MessageData *candidate = sm_poolMessageData.items; candidate != sm_poolMessageData.items + 512; ++candidate) {
-        if (candidate->references <= 0) {
-            candidate->references = 1;
-            entry = candidate;
-            goto found;
-        }
-    }
-    entry = NULL;
-found:
+    MessageData *entry = sm_poolMessageData.Allocate();
     if (data != NULL && entry != NULL) {
         PCByteCopy(entry->bytes + read_offset, data->bytes + read_offset, GetSize());
     } else {
