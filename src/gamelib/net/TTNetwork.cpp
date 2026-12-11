@@ -37,62 +37,6 @@ i32 NetTransportEntry::operator==(const NetTransportEntry &other) {
     return 0;
 }
 
-NetListLink::NetListLink() {
-    if (this != NULL) {
-        next = NULL;
-        prev = NULL;
-    }
-}
-
-NetListLink *NetTransportList::GetHead() {
-    return head;
-}
-
-NetListLink *NetListLink::GetNext() {
-    return next;
-}
-
-void NetTransportList::Insert(NetTransportEntry *entry, NetTransportEntry *after) {
-    if (after != NULL) {
-        entry->prev = after;
-        entry->next = after->next;
-        if (after->next != NULL) {
-            after->next->prev = entry;
-        } else {
-            tail = entry;
-        }
-        after->next = entry;
-        count++;
-    } else {
-        entry->next = NULL;
-        entry->prev = tail;
-        if (tail != NULL) {
-            tail->next = entry;
-        }
-        tail = entry;
-        if (head == NULL) {
-            head = entry;
-        }
-        count++;
-    }
-}
-
-void NetTransportList::Remove(NetTransportEntry *entry) {
-    if (entry->next != NULL) {
-        entry->next->prev = entry->prev;
-    } else {
-        tail = entry->prev;
-    }
-    if (entry->prev != NULL) {
-        entry->prev->next = entry->next;
-    } else {
-        head = entry->next;
-    }
-    entry->next = NULL;
-    entry->prev = NULL;
-    count--;
-}
-
 NetTransportEntry::NetTransportEntry(NetListenerInterface *entry_client, u8 entry_channel, const char *entry_name)
     : client(entry_client), channel(entry_channel), stats(name) {
     if (entry_name != NULL) {
@@ -103,7 +47,7 @@ NetTransportEntry::NetTransportEntry(NetListenerInterface *entry_client, u8 entr
 }
 
 NetTransportEntry *NetTransportList::Find(const NetTransportEntry &key) {
-    for (NetTransportEntry *entry = (NetTransportEntry *)head; entry != NULL; entry = (NetTransportEntry *)entry->next) {
+    for (NetTransportEntry *entry = First(); entry != NULL; entry = entry->Next()) {
         if (*entry == key) {
             return entry;
         }
@@ -117,7 +61,7 @@ void NetTransporter::AddListener(NetListenerInterface *client, u8 channel, const
         delete entry;
         return;
     }
-    clients.Insert(entry, NULL);
+    clients.InsertAfter(entry, NULL);
 }
 
 void NetTransporter::RemoveListener(NetListenerInterface *client, u8 channel) {
@@ -131,7 +75,7 @@ void NetTransporter::RemoveListener(NetListenerInterface *client, u8 channel) {
 
 i32 TTNetwork::PeerRequest(const V2Peer &peer) {
     i32 result = 1;
-    for (NetTransportEntry *entry = (NetTransportEntry *)clients.head; entry != NULL; entry = (NetTransportEntry *)entry->next) {
+    for (NetTransportEntry *entry = clients.First(); entry != NULL; entry = entry->Next()) {
         if (!entry->client->PeerRequest(peer)) {
             result = 0;
         }
@@ -140,44 +84,44 @@ i32 TTNetwork::PeerRequest(const V2Peer &peer) {
 }
 
 void TTNetwork::PeerJoined(const V2Peer &peer) {
-    for (NetTransportEntry *entry = (NetTransportEntry *)clients.head; entry != NULL; entry = (NetTransportEntry *)entry->next) {
+    for (NetTransportEntry *entry = clients.First(); entry != NULL; entry = entry->Next()) {
         entry->client->PeerJoined(peer);
     }
 }
 
 void TTNetwork::PeerLeft(const V2Peer &peer, i32 reason) {
-    for (NetTransportEntry *entry = (NetTransportEntry *)clients.head; entry != NULL; entry = (NetTransportEntry *)entry->next) {
+    for (NetTransportEntry *entry = clients.First(); entry != NULL; entry = entry->Next()) {
         entry->client->PeerLeft(peer, reason);
     }
 }
 
 void TTNetwork::PeerDead(const V2Peer &peer) {
-    for (NetTransportEntry *entry = (NetTransportEntry *)clients.head; entry != NULL; entry = (NetTransportEntry *)entry->next) {
+    for (NetTransportEntry *entry = clients.First(); entry != NULL; entry = entry->Next()) {
         entry->client->PeerDead(peer);
     }
 }
 
 void TTNetwork::FtpUpload(FtpFile *file) {
-    for (NetTransportEntry *entry = (NetTransportEntry *)clients.head; entry != NULL; entry = (NetTransportEntry *)entry->next) {
+    for (NetTransportEntry *entry = clients.First(); entry != NULL; entry = entry->Next()) {
         entry->client->FtpUpload(file);
     }
 }
 
 void TTNetwork::FtpDownload(FtpFile *file) {
-    for (NetTransportEntry *entry = (NetTransportEntry *)clients.head; entry != NULL; entry = (NetTransportEntry *)entry->next) {
+    for (NetTransportEntry *entry = clients.First(); entry != NULL; entry = entry->Next()) {
         entry->client->FtpDownload(file);
     }
 }
 
 void TTNetwork::FtpComplete(FtpFile *file, i32 result) {
-    for (NetTransportEntry *entry = (NetTransportEntry *)clients.head; entry != NULL; entry = (NetTransportEntry *)entry->next) {
+    for (NetTransportEntry *entry = clients.First(); entry != NULL; entry = entry->Next()) {
         entry->client->FtpComplete(file, result);
     }
 }
 
 i32 TTNetwork::NosAcquire(NetworkObject *object, const V2Peer &peer) {
     i32 result = 1;
-    for (NetTransportEntry *entry = (NetTransportEntry *)clients.head; entry != NULL; entry = (NetTransportEntry *)entry->next) {
+    for (NetTransportEntry *entry = clients.First(); entry != NULL; entry = entry->Next()) {
         if (!entry->client->NosAcquire(object, peer)) {
             result = 0;
         }
@@ -186,20 +130,20 @@ i32 TTNetwork::NosAcquire(NetworkObject *object, const V2Peer &peer) {
 }
 
 void TTNetwork::NosAdopted(NetworkObject *object, const V2Peer &peer) {
-    for (NetTransportEntry *entry = (NetTransportEntry *)clients.head; entry != NULL; entry = (NetTransportEntry *)entry->next) {
+    for (NetTransportEntry *entry = clients.First(); entry != NULL; entry = entry->Next()) {
         entry->client->NosAdopted(object, peer);
     }
 }
 
 // noinline: the original calls UpdateClientStats out of line from TTNetwork::Update; VC8 would inline it there.
 __declspec(noinline) void TTNetwork::UpdateClientStats() {
-    for (NetTransportEntry *entry = (NetTransportEntry *)clients.head; entry != NULL; entry = (NetTransportEntry *)entry->next) {
+    for (NetTransportEntry *entry = clients.First(); entry != NULL; entry = entry->Next()) {
         entry->stats.Update();
     }
 }
 
 void TTNetwork::DeliverMessage(NETMESSAGE &message, u8 channel, const V2Peer &peer) {
-    for (NetTransportEntry *entry = (NetTransportEntry *)clients.head; entry != NULL; entry = (NetTransportEntry *)entry->next) {
+    for (NetTransportEntry *entry = clients.First(); entry != NULL; entry = entry->Next()) {
         if (entry->channel == channel) {
             entry->stats.totals.values[1] += message.GetSize();
             entry->stats.totals.values[3] += 1;
@@ -209,7 +153,7 @@ void TTNetwork::DeliverMessage(NETMESSAGE &message, u8 channel, const V2Peer &pe
 }
 
 void TTNetwork::RecordSent(NETMESSAGE message, u8 channel) {
-    for (NetTransportEntry *entry = (NetTransportEntry *)clients.head; entry != NULL; entry = (NetTransportEntry *)entry->next) {
+    for (NetTransportEntry *entry = clients.First(); entry != NULL; entry = entry->Next()) {
         if (entry->channel == channel) {
             entry->stats.totals.values[0] += message.GetSize();
             entry->stats.totals.values[2] += 1;
@@ -219,7 +163,7 @@ void TTNetwork::RecordSent(NETMESSAGE message, u8 channel) {
 }
 
 void TTNetwork::RecordReceived(NETMESSAGE message, u8 channel) {
-    for (NetTransportEntry *entry = (NetTransportEntry *)clients.head; entry != NULL; entry = (NetTransportEntry *)entry->next) {
+    for (NetTransportEntry *entry = clients.First(); entry != NULL; entry = entry->Next()) {
         if (entry->channel == channel) {
             entry->stats.totals.values[1] += message.GetSize();
             entry->stats.totals.values[3] += 1;
@@ -482,7 +426,7 @@ void TTNetwork::Display(ThingRenderData *data) {
         }
     }
     if (stats == NULL) {
-        for (NetTransportEntry *entry = (NetTransportEntry *)clients.head; entry != NULL; entry = (NetTransportEntry *)entry->next) {
+        for (NetTransportEntry *entry = clients.First(); entry != NULL; entry = entry->Next()) {
             if (display_page == page++) {
                 stats = entry->GetStats();
                 break;

@@ -678,30 +678,6 @@ i32 NetworkObjectManager::GetPeerStatus() {
     return status;
 }
 
-void NetworkObjectManager::ReplicatorList::InsertReplicatorAfter(NetReplicator *replicator, NetReplicator *after) {
-    if (after != NULL) {
-        replicator->previous = after;
-        replicator->next = after->next;
-        if (after->next != NULL) {
-            after->next->previous = replicator;
-        } else {
-            tail = replicator;
-        }
-        after->next = replicator;
-    } else {
-        replicator->next = NULL;
-        replicator->previous = tail;
-        if (tail != NULL) {
-            tail->next = replicator;
-        }
-        tail = replicator;
-        if (head == NULL) {
-            head = replicator;
-        }
-    }
-    count++;
-}
-
 /* Carves an aligned T out of the replicator data. */
 template <class T> T *ReplicatorData::Allocate(u32 alignment) {
     T *block = (T *)((u32)(cursor + alignment - 1) & ~(alignment - 1));
@@ -1465,17 +1441,7 @@ void NetworkObjectManager::CalcReplicatorDataSize(NetReplicator *replicator, con
 
 void NetworkObjectManager::BindReplicator(NetReplicator *replicator, const EdClass *object_class) {
     i32 class_id = theRegistry.GetClassId((EdClass *)object_class);
-    ReplicatorList &list = replicators[class_id];
-    replicator->next = NULL;
-    replicator->previous = list.tail;
-    if (list.tail != NULL) {
-        list.tail->next = replicator;
-    }
-    list.tail = replicator;
-    if (list.head == NULL) {
-        list.head = replicator;
-    }
-    list.count++;
+    replicators[class_id].InsertAfter(replicator, NULL);
     i32 data_size;
     i32 message_size;
     CalcReplicatorDataSize(replicator, object_class, data_size, message_size);

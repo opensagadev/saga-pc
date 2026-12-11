@@ -68,15 +68,6 @@ class NetStats : public NetSmallStats { // size 0x220
 struct FtpFile;
 struct NetworkObject;
 
-class NetListLink {
-  public:
-    NetListLink();
-    NetListLink *GetNext();
-
-    NetListLink *next;
-    NetListLink *prev;
-};
-
 /* Session-level peer address (4 bytes on PC). */
 struct NetAddress {
     NetAddress();
@@ -495,7 +486,7 @@ class NetListenerInterface {
 };
 
 /* 0x250-byte pool-allocated entry registered with a NetTransporter. */
-class NetTransportEntry : public NetListLink { // size 0x250
+class NetTransportEntry : public CSListLink<NetTransportEntry> { // size 0x250
   public:
     NetTransportEntry(NetListenerInterface *client, u8 channel, const char *name);
     static void *operator new(u32 size);
@@ -513,19 +504,12 @@ class NetTransportEntry : public NetListLink { // size 0x250
     }
 };
 
-class NetTransportList {
+class NetTransportList : public CSList<NetTransportEntry> {
   public:
-    NetTransportList() : head(NULL), tail(NULL), count(0) {
+    NetTransportList() {
     }
 
-    NetListLink *GetHead();
-    void Insert(NetTransportEntry *entry, NetTransportEntry *after);
-    void Remove(NetTransportEntry *entry);
     NetTransportEntry *Find(const NetTransportEntry &key);
-
-    NetListLink *head;
-    NetListLink *tail;
-    i32 count;
 };
 
 class NetTransporterInterface {
@@ -742,20 +726,9 @@ class NetworkObjectManager : public NetListenerInterface, public EdObjectNotifie
         NetworkObject *object; // 0xd03c
     };
 
-    struct ReplicatorList { // size 0xc
-
-        ReplicatorList() : head(NULL), tail(NULL), count(0) {
+    struct ReplicatorList : public CSList<NetReplicator> { // size 0xc
+        ReplicatorList() {
         }
-
-        NetReplicator *First() {
-            return head;
-        }
-
-        void InsertReplicatorAfter(NetReplicator *replicator, NetReplicator *after);
-
-        NetReplicator *head; // 0xd1b4
-        NetReplicator *tail; // 0xd1b8
-        i32 count;           // 0xd1bc
     };
 
     struct RegisteredCall { // size 0xc
