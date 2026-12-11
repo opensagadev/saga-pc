@@ -593,8 +593,21 @@ struct FtpFileArray {
         }
     }
 
-    FtpFile *ItemsEnd();
-    const FtpFile *ItemsEndConst() const;
+    FtpFile *ItemsBegin() {
+        return items;
+    }
+
+    const FtpFile *ItemsBeginConst() const {
+        return items;
+    }
+
+    FtpFile *ItemsEnd() {
+        return items + 32;
+    }
+
+    const FtpFile *ItemsEndConst() const {
+        return items + 32;
+    }
 
     FtpFile items[32];
 };
