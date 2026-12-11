@@ -10115,8 +10115,8 @@ address,symbol,size,ctype
 0x631070,_NuFmvPlay,70,
 0x6310c0,_DsplayBinkNuError,1,
 0x6310d0,?DsplayBinkVuVecMake@@YA?AUVuVec@@MMMM@Z,28,
-0x6310f0,_fun_006310f0,4,
-0x631100,_fun_00631100,3,
+0x6310f0,?GetDevice@PC_DEVICE_BACKEND@@QAEPAUPC_D3D9_DEVICE@@XZ,4,
+0x631100,?GetFactory@PC_DEVICE_BACKEND@@QAEPAUGRAPHICS_FACTORY@@XZ,3,
 0x631110,_FmvGetTime,78,f32 __cdecl(void)
 0x631160,_FmvStop,12,
 0x631170,_FmvStart,151,

@@ -327,6 +327,14 @@ typedef struct PC_DEVICE_BACKEND {          // size 0x700
     PC_DEVICE_BACKEND();
     ~PC_DEVICE_BACKEND();
 
+    struct PC_D3D9_DEVICE *GetDevice() {
+        return device;
+    }
+
+    struct GRAPHICS_FACTORY *GetFactory() {
+        return factory;
+    }
+
     u32 GetVendorId() {
         return identifier.vendor;
     }
