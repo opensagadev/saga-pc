@@ -82,7 +82,7 @@ extern "C" i32 PcConfigureInputGraphicsCaps() {
             PCDeviceHardwareVertexProcessingPC = PC_SHADER_MODEL_1_1;
         }
     }
-    switch (PcWindowOptions.forceshadermodel) {
+    switch (PcWindowOptions.GetForceShaderModel()) {
         case 1:
             PCDeviceHardwareVertexProcessingPC = PC_SHADER_MODEL_1_1;
             break;

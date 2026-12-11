@@ -13236,7 +13236,7 @@ address,symbol,size,ctype
 0x6d3080,_fun_006d3080,1,
 0x6d3090,_EdLevelAllNuError,1,
 0x6d30a0,_fun_006d30a0,28,
-0x6d30c0,_fun_006d30c0,7,
+0x6d30c0,?GetForceShaderModel@PC_WINDOW_OPTIONS@@QAEHXZ,7,
 0x6d30d0,_fun_006d30d0,7,
 0x6d30e0,?GetVendorId@PC_DEVICE_BACKEND@@QAEIXZ,7,
 0x6d30f0,?GetDeviceId@PC_DEVICE_BACKEND@@QAEIXZ,7,
