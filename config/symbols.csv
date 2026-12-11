@@ -13258,7 +13258,7 @@ address,symbol,size,ctype
 0x6d3570,_PCInputNuError,1,
 0x6d3580,?PCInputFabs@@YAMM@Z,18,
 0x6d35a0,?PCInputVuVecMake@@YA?AUVuVec@@MMMM@Z,28,
-0x6d35c0,_fun_006d35c0,4,
+0x6d35c0,?GetFactory@NuKeyboardOwner@@QAEPAUPC_DI_FACTORY@@XZ,4,
 0x6d35d0,?SetSuppressKey@PC_INPUT_RUNTIME@@QAEXE@Z,13,
 0x6d35e0,?SetActionKeysActive@PC_INPUT_RUNTIME@@QAEXHE@Z,24,
 0x6d3600,?SetCapturedPort@PC_INPUT_RUNTIME@@QAEXH@Z,13,
