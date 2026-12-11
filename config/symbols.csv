@@ -15870,7 +15870,7 @@ address,symbol,size,ctype
 0x0074afc0,??6ShaderCompilerBufferAllocator@@QAEAAU0@ABUShaderLexicalSlice@@@Z,27,
 0x74afe0,_ShaderDeclarationFlags,49,
 0x74b020,?IsSpecialToken@ShaderLexicalTokenPredicate@@QAEHPBD@Z,50,
-0x74b060,_fun_0074b060,18,
+0x74b060,??0ShaderLexicalSlice@@QAE@PBDH@Z,18,
 0x74b080,?NotEquals@ShaderLexicalSlice@@QAE_NPBD@Z,20,
 0x74b0a0,??0ShaderConditionNode@@QAE@PBDPAU0@1@Z,25,
 0x74b0c0,?AppendOperand@ShaderConditionNode@@QAEPAU1@PAU1@@Z,35,ShaderConditionNode *__thiscall ShaderConditionNode::AppendOperand(ShaderConditionNode *)

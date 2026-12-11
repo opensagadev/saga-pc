@@ -329,6 +329,10 @@ struct ShaderCompilerDictionary {                  // size 0x9a4
 struct ShaderLexicalSlice { // size 0x8
     const char *begin;      // 0x0
     i32 length;             // 0x4
+
+    ShaderLexicalSlice(const char *text, i32 size) : begin(text), length(size) {
+    }
+
     bool Equals(const char *text);
     bool StartsWith(const char *text);
     char *HeapCopy();

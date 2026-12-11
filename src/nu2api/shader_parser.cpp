@@ -236,7 +236,7 @@ void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *input
     u8 shared = 0;
     u32 flags = 1;
     i32 depth = 0;
-    ShaderLexicalSlice token = {NULL, 0};
+    ShaderLexicalSlice token(NULL, 0);
     i32 semantic = SHADER_SEMANTIC_DEFAULT;
     ShaderLexicalReader *reader = reinterpret_cast<ShaderLexicalReader *>(&lexical_state);
     while (state != SHADER_PARSE_DONE && reader->Next(input, cursor, &token)) {
@@ -667,7 +667,7 @@ void ShaderCompilerParser::ProcessDirective(ShaderCompilerBufferAllocator *input
     char temporary[200];
     VirtualStackAllocator memory(temporary, sizeof(temporary));
     char *name = NULL;
-    ShaderLexicalSlice token = {NULL, 0};
+    ShaderLexicalSlice token(NULL, 0);
     i32 state = SHADER_DIRECTIVE_KEYWORD;
     ShaderLexicalReader *reader = reinterpret_cast<ShaderLexicalReader *>(&lexical_state);
     while (state != SHADER_DIRECTIVE_DONE && reader->Next(input, cursor, &token)) {
