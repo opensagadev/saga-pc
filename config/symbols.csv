@@ -15569,7 +15569,7 @@ address,symbol,size,ctype
 0x7418f0,_fun_007418f0,28,
 0x741910,_PCVertexDeclarationFindSlot,82,"PC_VERTEX_DECL_ENTRY* __cdecl(const PC_VERTEX_DECL_ENTRY*,PC_VERTEX_DECL_ENTRY*,i32,u8*)"
 0x741970,_NuGetVertexDeclaration,1684,PC_TEXTURE_RESOURCE* __cdecl(u32)
-0x742010,_fun_00742010,9,
+0x742010,?HasRegister@shader_uniform_record_s@@QBE_NXZ,9,
 0x00742020,?PCShaderMaterialTextureNative@@YAPAXPAUnumtl_s@@E@Z,30,
 0x742040,?SetScalarValues@PC_SHADER_PARAMETER_LOCAL@@QAEXHHPBM@Z,55,"void __thiscall PC_SHADER_PARAMETER_LOCAL::SetScalarValues(i32,i32,const f32*)"
 0x742080,?SetVectorValues@PC_SHADER_PARAMETER_LOCAL@@QAEXHHPBM@Z,55,"void __thiscall PC_SHADER_PARAMETER_LOCAL::SetVectorValues(i32,i32,const f32*)"
