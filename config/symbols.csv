@@ -15808,8 +15808,8 @@ address,symbol,size,ctype
 0x748810,?SetOutputStage@ShaderCompilerDictionary@@QAEXH@Z,13,
 0x748820,?ResetScratch@ShaderCompilerDictionary@@QAEXXZ,23,
 0x748840,?ResetDefinitionExpansion@ShaderCompilerDictionary@@QAEXXZ,42,
-0x748870,_fun_00748870,9,
-0x748880,_fun_00748880,4,
+0x748870,?IsVariant@PC_SHADER_MATERIAL_FILTER@@QBE_NXZ,9,
+0x748880,?GetLayerCount@PC_SHADER_MATERIAL_FILTER@@QBEHXZ,4,
 0x748890,?HasAnisoFlip@PC_SHADER_MATERIAL_FILTER@@QBEHXZ,24,i32 __thiscall PC_SHADER_MATERIAL_FILTER::HasAnisoFlip() const
 0x7488b0,?HasLayerFlag2@PC_SHADER_MATERIAL_FILTER@@QBEHXZ,24,
 0x7488d0,?HasLayerFlag5@PC_SHADER_MATERIAL_FILTER@@QBEHXZ,24,

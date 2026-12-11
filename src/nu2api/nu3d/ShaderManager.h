@@ -153,6 +153,14 @@ struct PC_SHADER_MATERIAL_FILTER {
     PC_SHADER_MATERIAL_FILTER() {
     }
 
+    bool IsVariant() const {
+        return variant != 0;
+    }
+
+    i32 GetLayerCount() const {
+        return layer_count;
+    }
+
     PC_SHADER_MATERIAL_FILTER(const NUSHADERMTLDESC *descriptor, i32 flags, i32 parameter);
 
     PC_SHADER_MATERIAL_FILTER(const NUSHADERMTLDESC *desc, const NUMTL *material, i32 flags, i32 variant);
