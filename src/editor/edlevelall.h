@@ -210,6 +210,69 @@ template <class T> class CSListLink {
     T *previous;
 };
 
+/* Doubly linked list of CSListLink<T> entries with a count. Units that use it
+ * keep an uncalled copy of each method they call (0x611040-0x611100 for the
+ * network emulator's packets). */
+template <class T> class CSList {
+  public:
+    CSList() : head(NULL), tail(NULL), count(0) {
+    }
+
+    T *GetHead() {
+        return head;
+    }
+
+    /* Links entry behind after, or at the tail when after is NULL. */
+    void Insert(T *entry, T *after) {
+        if (after != NULL) {
+            entry->previous = after;
+            entry->next = after->next;
+            if (after->next != NULL) {
+                after->next->previous = entry;
+            } else {
+                tail = entry;
+            }
+            after->next = entry;
+            count++;
+        } else {
+            entry->next = NULL;
+            entry->previous = tail;
+            if (tail != NULL) {
+                tail->next = entry;
+            }
+            tail = entry;
+            if (head == NULL) {
+                head = entry;
+            }
+            count++;
+        }
+    }
+
+    void Remove(T *entry) {
+        if (entry->next != NULL) {
+            entry->next->previous = entry->previous;
+        } else {
+            tail = entry->previous;
+        }
+        if (entry->previous != NULL) {
+            entry->previous->next = entry->next;
+        } else {
+            head = entry->next;
+        }
+        entry->next = NULL;
+        entry->previous = NULL;
+        count--;
+    }
+
+    i32 GetCount() {
+        return count;
+    }
+
+    T *head;
+    T *tail;
+    i32 count;
+};
+
 /* Property-menu control bound to one EdRef of an edited object. Controls live
  * in theMemoryManager's size-class pools. */
 class EdControl { // size 0x10

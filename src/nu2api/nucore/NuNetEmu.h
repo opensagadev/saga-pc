@@ -58,9 +58,7 @@ struct NuNetEmu {
     i32 GetPackedQueuedBytes() const;
 
     i32 packet_byte_limit;
-    EmuPacket *first_packet;
-    EmuPacket *last_packet;
-    i32 packet_count;
+    CSList<EmuPacket> packets;
     u8 enabled;
     i32 min_latency;
     i32 max_latency;
