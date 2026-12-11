@@ -585,6 +585,9 @@ static void Levers_Draw(void *world_ptr, void *data, f32 delta_time) {
     WORLDINFO *world = (WORLDINFO *)world_ptr;
     nuhspecial_s *animated_special;
     GIZMO_LEVER *lever;
+    NUMTX animated_matrix;
+    NUMTX base_matrix;
+    NUMTX target_matrix;
     u16 target_spin_angle;
     f32 target_pulse;
     f32 ready_alpha;
@@ -608,9 +611,6 @@ static void Levers_Draw(void *world_ptr, void *data, f32 delta_time) {
         animated_special = NULL;
     }
     for (index = 0; index < world->nlevers; ++index, ++lever) {
-        NUMTX animated_matrix;
-        NUMTX base_matrix;
-        NUMTX target_matrix;
         i32 status_special;
         if ((lever->flags & LEVER_FLAG_VISIBLE) == 0) {
             continue;

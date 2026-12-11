@@ -20812,6 +20812,8 @@ extern "C" {
 
     void DebrisDraw(i32 unused, i32 pass) {
         DEBRIS_RENDER_CHUNK *chunk;
+        NUMTX matrix;
+        NUVEC position;
         i32 drawn = 0;
         if (debris_suspended != 0) {
             return;
@@ -20821,8 +20823,6 @@ extern "C" {
         for (chunk = ParticleChunkRenderStack[pass]; chunk != NULL; chunk = chunk->next) {
             DEBRIS_INFO *effect;
             DEBRISKEY *key;
-            NUMTX matrix;
-            NUVEC position;
             f32 render_time;
             if (chunk->particle_chunk == NULL) {
                 continue;

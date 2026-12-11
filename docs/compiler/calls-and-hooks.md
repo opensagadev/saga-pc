@@ -322,3 +322,20 @@ parameters later. The callee never reads `end`, and the other caller (`LoadPerm1
 of a `VARIPTR` (`permbuffer_end`). The parameter was `VARIPTR *`: passing `&world->buffer_end` directly
 gives the retail order. A by-value union argument holding the address of a variable of its own type is a
 sign of the same wrong prototype.
+
+## A tail call: `jmp callee` against `call callee / ret`
+
+VC8 turns a final call of a `void` function into `jmp callee` (after the epilogue) unless a local whose
+address was taken is still in scope at that call: the callee might read the caller's frame through it.
+Only the source scope counts. A `u32 colours[4]` declared at function scope and passed to earlier calls
+keeps the last call a `call` with `ret`; the same array declared in an `if` arm or loop body that ends before
+the call, or inside a helper that is inlined, gives `jmp` (micro-tested; `DrawStillScreen` is exact with the
+array in its `if` arm). An early `return` does not matter.
+
+- Retail `call` where ours ends in `jmp`: an address-taken local (a matrix, a vector) that we declared in a
+  loop or arm was declared at function scope (`Levers_Draw`, `DebrisDraw`: moving the matrices up removes
+  the tail call and lowers the diff).
+- Retail `jmp` where ours calls: the array lived in a narrower scope. `DrawMessageBox` (four
+  `NuRndrGradRectUV2di` calls with one `colours[4]`, then `NuRndrEndScene`) is exact when the four calls go
+  through a static helper with its own array, but that helper's out-of-line copy has no retail
+  counterpart, so the form is not landed (U24).

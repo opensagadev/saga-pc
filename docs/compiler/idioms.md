@@ -24,7 +24,7 @@ this way (registers, x87 order, statement motion, stack slots, inlining, block l
     I78, I79, I80, I82
   - register and slot rules (pointers to the compiler notes): I71, I72, I73, I74
 - [Explained idioms](#explained-idioms)
-- [Unexplained (U1 to U23)](#unexplained)
+- [Unexplained (U1 to U24)](#unexplained)
 
 ## Using the catalogue
 
@@ -672,3 +672,7 @@ Shapes where no natural source change was found, or only an unnatural one. Entri
   releases the message at +0x9c, 0x617700 is its scalar deleting destructor), and `~NetFtpManager`
   destroys nothing after calling it. With `FtpFile items[32]` VC8 adds a second, backward loop over the
   element destructors. How the original held the 32 transfers is not known.
+- U24 `DrawMessageBox` ends in `jmp NuRndrEndScene` in retail, so its `colours[4]` was out of scope at that
+  call ([tail calls](calls-and-hooks.md#a-tail-call-jmp-callee-against-call-callee--ret)). An inlined static
+  helper with its own array is exact but leaves an out-of-line copy that retail lacks; the original scope
+  is not known (a macro with its own block would fit).
