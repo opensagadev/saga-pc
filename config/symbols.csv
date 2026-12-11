@@ -9225,7 +9225,7 @@ address,symbol,size,ctype
 0x60e650,_TtNetworkNuError,1,
 0x60e660,_fun_0060e660,28,
 0x60e680,_fun_0060e680,1,
-0x60e690,_fun_0060e690,4,
+0x60e690,?GetClassCount@EdRegistry@@QAEHXZ,4,
 0x60e6a0,??0NetTransporterInterface@@QAE@XZ,9,
 0x60e6b0,??1NetTransporterInterface@@UAE@XZ,7,
 0x60e6c0,?GetStats@NetTransportEntry@@QAEPAVNetStats@@XZ,4,

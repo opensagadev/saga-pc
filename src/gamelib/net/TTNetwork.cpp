@@ -417,7 +417,7 @@ void TTNetwork::Display(ThingRenderData *data) {
         }
     }
     if (stats == NULL) {
-        for (i32 i = 0; i < theRegistry.class_count; i++) {
+        for (i32 i = 0; i < theRegistry.GetClassCount(); i++) {
             EdClass *cls = theRegistry.GetClass(i);
             if (cls->object_interface != NULL && display_page == page++) {
                 stats = nos.class_stats[i];

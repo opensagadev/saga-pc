@@ -1005,6 +1005,11 @@ struct EdRegistry { // size 0x44
     i32 GetClassId(EdClass *object_class);
     EdClass *GetClass(char *name);
     EdClass *GetClass(i32 index);
+
+    i32 GetClassCount() {
+        return class_count;
+    }
+
     void ClassIFaceProcess(i32 class_id, void *object, EdInputContext &context);
     void ClassIFaceProcess(EdClass *object_class, void *object, EdInputContext &context);
     void ClassIFaceRender(i32 class_id, void *object, i32 flags);
