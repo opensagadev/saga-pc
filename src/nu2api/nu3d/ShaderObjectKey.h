@@ -51,6 +51,15 @@ class PC_SHADER_KEY_BYTES {
     PC_SHADER_KEY_BYTES();
 };
 
+/* A shader program key. */
+struct ShaderObjectKey {
+    ShaderObjectKey(const PC_SHADER_MATERIAL_FILTER &filter, bool pixel_stage);
+    ShaderObjectKey(u32 flags, i32 selector);
+    bool operator==(const ShaderObjectKey &other) const;
+
+    u32 key;
+};
+
 class ShaderBuilderGen { // size 0xbd0
   public:
     char save_directory[0x100];                  // 0x004

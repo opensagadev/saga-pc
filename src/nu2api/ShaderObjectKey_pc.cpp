@@ -131,6 +131,12 @@ extern "C" void NuShaderObjectKeyGenerate3(u32 *key, const PC_SHADER_MATERIAL_FI
     *key |= (u16)CRC16::hash(block.bytes, 104);
 }
 
+/* The key of a program described by flags alone. No caller. */
+ShaderObjectKey::ShaderObjectKey(u32 flags, i32 selector) {
+    key = 0;
+    NuShaderObjectKeyGenerate4(&key, flags, selector);
+}
+
 /* Builds the filter view for a descriptor and generates its key. No caller. */
 extern "C" void NuShaderObjectKeyGenerate(u32 *key, const NUSHADERMTLDESC *desc, const NUMTL *material, i32 flags, i32 variant,
                                           i32 pixel_stage) {

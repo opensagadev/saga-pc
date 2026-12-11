@@ -15680,7 +15680,7 @@ address,symbol,size,ctype
 0x745070,_NuShaderObjectKeyGenerate,56,
 0x7450b0,_fun_007450b0,7,
 0x7450c0,_fun_007450c0,10,
-0x7450d0,_fun_007450d0,34,
+0x7450d0,??0ShaderObjectKey@@QAE@IH@Z,34,
 0x745100,?GetLength@ShaderCompilerBufferAllocator@@QAEHXZ,4,
 0x745110,?GetData@ShaderCompilerBufferAllocator@@QAEPADXZ,3,
 0x745120,?Clear@ShaderCompilerBufferAllocator@@QAEXXZ,8,
