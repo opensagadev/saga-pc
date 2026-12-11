@@ -9235,7 +9235,7 @@ address,symbol,size,ctype
 0x60e700,?GetStats@V2Peer@@QAEPAVNetStats@@XZ,4,
 0x60e710,?GetInstance@V2SessionManager@@SAPAV1@XZ,6,
 0x60e720,?GetStats@V2SessionManager@@QAEPAVNetStats@@XZ,7,
-0x60e730,_fun_0060e730,10,
+0x60e730,?SetPushOwner@NetworkObjectManager@@QAEXH@Z,10,
 0x60e740,?GetClassStats@NetworkObjectManager@@QAEPAVNetStats@@H@Z,14,
 0x60e750,?SetEmulationEnabled@NuNetEmu@@QAEXE@Z,10,
 0x60e760,?GetRawStats@NuNetEmu@@QAEPAVNetStats@@XZ,7,

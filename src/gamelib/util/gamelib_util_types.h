@@ -810,6 +810,10 @@ class NetworkObjectManager : public NetListenerInterface, public EdObjectNotifie
     void UpdateLocalObjectList();
     NetStats *GetClassStats(i32 class_id);
 
+    void SetPushOwner(i32 value) {
+        push_owner = value;
+    }
+
     i32 push_owner;                      // 0x0008
     i32 active;                          // 0x000c
     NOSContext context;                  // 0x0010

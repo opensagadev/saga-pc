@@ -333,7 +333,7 @@ void TTNetwork::Start() {
     }
     active_transfer = -1;
     ftp.transfer_id = -1;
-    nos.push_owner = -1;
+    nos.SetPushOwner(-1);
     theNetSessionManager = (NetSessionManager *)V2SessionManager::GetInstance();
     session_manager = theNetSessionManager;
     frame_count = 0;
