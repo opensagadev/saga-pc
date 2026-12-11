@@ -727,6 +727,7 @@ class NetworkObjectManager : public NetListenerInterface, public EdObjectNotifie
     };
 
     struct ReplicatorList : public CSList<NetReplicator> { // size 0xc
+
         ReplicatorList() {
         }
     };
