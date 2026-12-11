@@ -278,7 +278,7 @@ void UpdatePlayerCameraOcclusion(void) {
             if (object == NULL || (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
                 continue;
             }
-            if (FadeSys.fade != 0.0f || object->dead != 0 || object->player.character_context == CHARACTER_CONTEXT_DOOMED ||
+            if (FadeSys.GetFade() != 0.0f || object->dead != 0 || object->player.character_context == CHARACTER_CONTEXT_DOOMED ||
                 object->player.hud_icon_timer > 0.0f || GetMenuID() != -1 ||
                 object->player.character_context == CHARACTER_CONTEXT_TELEPORT || object->player.rider != NULL ||
                 object->player.origin_hold == 0 ||
