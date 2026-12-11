@@ -1165,8 +1165,8 @@ void NetworkObjectManager::Update() {
             }
         }
     }
-    for (i32 i = 0; i < 8; i++) {
-        NetPeerPush *push = &peer_push[i];
+    NetPeerPush *push = peer_push;
+    for (i32 i = 0; i < 8; i++, push++) {
         if (push->peer == NULL) {
             continue;
         }
