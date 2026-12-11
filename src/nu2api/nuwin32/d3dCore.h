@@ -335,12 +335,16 @@ typedef struct PC_DEVICE_BACKEND {          // size 0x700
         return factory;
     }
 
+    GRAPHICS_ADAPTER_IDENTIFIER *GetIdentifier() {
+        return &identifier;
+    }
+
     u32 GetVendorId() {
-        return identifier.vendor;
+        return GetIdentifier()->vendor;
     }
 
     u32 GetDeviceId() {
-        return identifier.device_id;
+        return GetIdentifier()->device_id;
     }
 
     void SetForceSoftware(u8 value) {
