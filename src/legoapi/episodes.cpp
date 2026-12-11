@@ -288,9 +288,9 @@ i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index, COLLECTION_AREA_SA
             ++EpGoldBrickCount;
         }
         EpMiniKitCount += save->minikit_count;
-        ++EpBuildUpTotal;
-        ++EpGoldBrickTotal;
         if (HubBothTrueJediGoldBricks != 0) {
+            ++EpBuildUpTotal;
+            ++EpGoldBrickTotal;
             if (save->story_complete != 0) {
                 ++EpBuildUpCount;
                 ++EpGoldBrickCount;
@@ -303,9 +303,13 @@ i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index, COLLECTION_AREA_SA
                 ++EpGoldBrickCount;
                 ++EpFreePlayBuildUpCount;
             }
-        } else if (save->story_complete != 0 || save->freeplay_complete != 0) {
-            ++EpBuildUpCount;
-            ++EpGoldBrickCount;
+        } else {
+            ++EpBuildUpTotal;
+            ++EpGoldBrickTotal;
+            if (save->story_complete != 0 || save->freeplay_complete != 0) {
+                ++EpBuildUpCount;
+                ++EpGoldBrickCount;
+            }
         }
         ++EpRedBrickTotal;
         if (save->red_brick_complete != 0) {
