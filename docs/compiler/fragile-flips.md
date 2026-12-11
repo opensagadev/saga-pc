@@ -150,3 +150,5 @@ during the cleanup; each flip is logged here and they get one tuning pass once t
 | PR #14 merged with df37aee7e, compared with a fresh build of main; gameliball.cpp unchanged from main | DebrisSetup2 | gameapi/gameliball.cpp | exact | 99.9529 % |
 | PR #14 merged with df37aee7e, compared with a fresh build of main; shader owner declarations replace prefix views, particle function unchanged | NuRndrParticleGroup | nu2api/nu3d_pc_includes.cpp | 95.367874 % | 94.559586 % |
 | recover the native depth-state helper copy at 0x005f8810; particle function unchanged | NuRndrParticleGroup | nu2api/nu3d_pc_includes.cpp | 94.559586 % | 94.77202 % |
+| PC_DEVICE_BACKEND::GetDevice and GetFactory inline accessors in d3dCore.h (FmvStart reads them; +2 copies); levels.cpp unchanged | FixUpLevels | legogame/levels.cpp | exact | different (2 spots) |
+| FadeSystem::GetPendingType (and GetFade) in legoapi_types.h tried and dropped: one method flips FixUpLevels, two flip BoulderSpawn; GetFade at camera.cpp also flips an x87 operand in UpdatePlayerCameraOcclusion | FixUpLevels, BoulderSpawn | legogame/levels.cpp, episodeIII.cpp | exact | not landed |

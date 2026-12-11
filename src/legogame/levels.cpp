@@ -1456,7 +1456,7 @@ void LoadAreaCharacters(void) {
         theGameThings->DisplayThings(NULL);
         NuRndrEndScene();
         if (AreaDataLoaded != 0 && (f64)LoadWait < (f64)0.1f &&
-            (FadeSys.GetPendingType() == FADE_TYPE_NONE || FadeSys.GetPendingType() == FADE_TYPE_STILL)) {
+            (FadeSys.pending_type == FADE_TYPE_NONE || FadeSys.pending_type == FADE_TYPE_STILL)) {
             FADETYPE wipe = {FADE_TYPE_STILL_WIPE};
             FadeSys.SetFade(wipe, 0);
             NeedScreenGrab(1);

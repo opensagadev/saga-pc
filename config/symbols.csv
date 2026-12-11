@@ -1659,7 +1659,7 @@ address,symbol,size,ctype
 0x00488770,_TakeOverCode,1810,void __cdecl (GAMEOBJECT *; i32)
 0x488e90,_LevelsNuError,1,
 0x488ea0,?LevelsVuVecMake@@YA?AUVuVec@@MMMM@Z,28,
-0x488ec0,?GetPendingType@FadeSystem@@QAE?AW4FADETYPE_VALUE@@XZ,4,
+0x488ec0,_fun_00488ec0,4,
 0x488ed0,?World_HasImperialPrivate@@YAHPAUapicharactermodellist_s@@@Z,133,
 0x488f60,?World_RandomImperialPrivate@@YAHPAUapicharactermodellist_s@@@Z,383,
 0x4890e0,?World_AppendFreePlayPrivate@@YAHH@Z,104,

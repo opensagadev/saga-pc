@@ -1071,10 +1071,6 @@ class FadeSystem : public FADEINFO_s { // size 0x2c
         return fade_started;
     }
 
-    FADETYPE_VALUE GetPendingType() {
-        return pending_type;
-    }
-
     void Init();
     void Update();
     void Draw();
