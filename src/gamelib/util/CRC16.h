@@ -242,6 +242,13 @@ struct ShaderCompilerBufferAllocator { // size 0x10
     void Clear() {
         length = 0;
     }
+
+    void SetLength(i32 new_length) {
+        if (capacity < new_length) {
+            Resize(new_length);
+        }
+        length = new_length;
+    }
 };
 
 #endif

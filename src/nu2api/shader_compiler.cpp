@@ -506,11 +506,8 @@ void *ShaderCompilerBase::ParseSource(const char *source, i32 length, ShaderComp
         length = (i32)strlen(source);
     }
     i32 size = prefix + length;
-    buffer->length = 0;
-    if (buffer->capacity < size) {
-        buffer->Resize(size);
-    }
-    buffer->length = size;
+    buffer->Clear();
+    buffer->SetLength(size);
     strncpy(buffer->data + prefix, source, length);
     memset(buffer->data, ' ', prefix);
     for (i32 i = 0; i < prefix; i += 100) {
@@ -623,11 +620,8 @@ void *ShaderCompilerBase::ParseFile(const char *name, ShaderCompilerBufferAlloca
         ShaderBuilderTrace();
         return NULL;
     }
-    buffer->length = 0;
-    if (buffer->capacity < prefix + size) {
-        buffer->Resize(prefix + size);
-    }
-    buffer->length = prefix + size;
+    buffer->Clear();
+    buffer->SetLength(prefix + size);
     NuFileRead(file, buffer->data + prefix, size);
     NuFileClose(file);
     memset(buffer->data, ' ', prefix);

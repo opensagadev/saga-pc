@@ -15804,7 +15804,7 @@ address,symbol,size,ctype
 0x748740,_fun_00748740,28,
 0x748760,?AppendText@ShaderCompilerBufferAllocator@@QAEXPBD@Z,39,
 0x748790,?AppendInt@ShaderCompilerBufferAllocator@@QAEXH@Z,90,
-0x7487f0,_fun_007487f0,27,
+0x7487f0,?SetLength@ShaderCompilerBufferAllocator@@QAEXH@Z,27,
 0x748810,?SetOutputStage@ShaderCompilerDictionary@@QAEXH@Z,13,
 0x748820,?ResetScratch@ShaderCompilerDictionary@@QAEXXZ,23,
 0x748840,?ResetDefinitionExpansion@ShaderCompilerDictionary@@QAEXXZ,42,
