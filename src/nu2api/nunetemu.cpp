@@ -173,7 +173,7 @@ void NuNetEmu::PackStats::Draw(f32 x, f32 y, f32 width, f32 height, eInfo info) 
 }
 
 NuNetEmu::EmuPacket *NuNetEmu::FindPacket(u32 *, i32 size) {
-    EmuPacket *packet = packets.GetHead();
+    EmuPacket *packet = packets.First();
     u32 now = UtilGetFrameStartTime();
     size += 2;
     while (packet != NULL) {
@@ -279,7 +279,7 @@ i32 NuNetEmu::SendTo(void *data, i32 size, u32 *address, i32 flags) {
         }
 
         if (!lost) {
-            if (packets.GetCount() < max_packets) {
+            if (packets.Count() < max_packets) {
                 EmuPacket *packet = FindPacket(address, size);
                 if (packet == NULL) {
                     packet = new EmuPacket(address);
@@ -291,7 +291,7 @@ i32 NuNetEmu::SendTo(void *data, i32 size, u32 *address, i32 flags) {
                     }
                     packet->creation_time = now;
                     packet->flush_time = now + flush_delay;
-                    packets.Insert(packet, NULL);
+                    packets.InsertAfter(packet, NULL);
                 }
                 packet->AddPayload(data, size);
                 queued_bytes += size;
@@ -308,9 +308,9 @@ void NuNetEmu::Update() {
     u32 now = UtilGetFrameStartTime();
     if (now > next_send_time) {
         u32 sent = 0;
-        u32 bandwidth = packets.GetCount() > 2 ? bandwidth_high : bandwidth_low;
+        u32 bandwidth = packets.Count() > 2 ? bandwidth_high : bandwidth_low;
         u32 budget = bandwidth / 30;
-        EmuPacket *packet = packets.GetHead();
+        EmuPacket *packet = packets.First();
         while (packet != NULL && sent < budget) {
             if (now >= packet->send_time && (now >= packet->flush_time || packet->payload_size >= flush_size)) {
                 EmuPacket *next = packet->Next();
@@ -329,7 +329,7 @@ void NuNetEmu::Update() {
     }
 
     queued_bytes = 0;
-    for (EmuPacket *packet = packets.GetHead(); packet != NULL; packet = packet->Next()) {
+    for (EmuPacket *packet = packets.First(); packet != NULL; packet = packet->Next()) {
         if (packet->flush_time >= packet->send_time || packet->flush_time >= now) {
             queued_bytes += packet->payload_size;
         }
@@ -349,5 +349,5 @@ void NuNetEmu::Update() {
     } else {
         packet_stats.average_packet_size = 0.0f;
     }
-    packet_stats.held_packets = packets.GetCount();
+    packet_stats.held_packets = packets.Count();
 }

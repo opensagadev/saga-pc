@@ -210,68 +210,114 @@ template <class T> class CSListLink {
     T *previous;
 };
 
-/* Doubly linked list of CSListLink<T> entries with a count. Units that use it
- * keep an uncalled copy of each method they call (0x611040-0x611100 for the
- * network emulator's packets). */
+/* Doubly linked list of CSListLink<T> entries with a count. The editor's
+ * named lists derive from it. Every unit keeps a standalone copy of each
+ * method it uses, in the order the unit first needs them (constructor, First,
+ * Last, Clear, InsertBefore, InsertAfter, Remove, Count). */
 template <class T> class CSList {
   public:
-    CSList() : head(NULL), tail(NULL), count(0) {
+    CSList() : first(NULL), last(NULL), count(0) {
     }
 
-    T *GetHead() {
-        return head;
-    }
+    T *First();
+    T *Last();
+    void Clear();
+    void InsertBefore(T *entry, T *position);
+    void InsertAfter(T *entry, T *position);
+    void Remove(T *entry);
+    i32 Count();
 
-    /* Links entry behind after, or at the tail when after is NULL. */
-    void Insert(T *entry, T *after) {
-        if (after != NULL) {
-            entry->previous = after;
-            entry->next = after->next;
-            if (after->next != NULL) {
-                after->next->previous = entry;
-            } else {
-                tail = entry;
-            }
-            after->next = entry;
-            count++;
-        } else {
-            entry->next = NULL;
-            entry->previous = tail;
-            if (tail != NULL) {
-                tail->next = entry;
-            }
-            tail = entry;
-            if (head == NULL) {
-                head = entry;
-            }
-            count++;
-        }
-    }
-
-    void Remove(T *entry) {
-        if (entry->next != NULL) {
-            entry->next->previous = entry->previous;
-        } else {
-            tail = entry->previous;
-        }
-        if (entry->previous != NULL) {
-            entry->previous->next = entry->next;
-        } else {
-            head = entry->next;
-        }
-        entry->next = NULL;
-        entry->previous = NULL;
-        count--;
-    }
-
-    i32 GetCount() {
-        return count;
-    }
-
-    T *head;
-    T *tail;
+    T *first;
+    T *last;
     i32 count;
 };
+
+template <class T> T *CSList<T>::First() {
+    return first;
+}
+
+template <class T> T *CSList<T>::Last() {
+    return last;
+}
+
+/* Forgets the entries without unlinking them. */
+template <class T> void CSList<T>::Clear() {
+    last = NULL;
+    first = NULL;
+    count = 0;
+}
+
+/* A NULL position puts the entry at the head. */
+template <class T> void CSList<T>::InsertBefore(T *entry, T *position) {
+    if (position != NULL) {
+        entry->next = position;
+        entry->previous = position->previous;
+        if (position->previous != NULL) {
+            position->previous->next = entry;
+        } else {
+            first = entry;
+        }
+        position->previous = entry;
+        count++;
+    } else {
+        entry->next = first;
+        entry->previous = NULL;
+        if (first != NULL) {
+            first->previous = entry;
+        }
+        if (last == NULL) {
+            last = entry;
+        }
+        count++;
+        first = entry;
+    }
+}
+
+/* A NULL position appends the entry. */
+template <class T> void CSList<T>::InsertAfter(T *entry, T *position) {
+    if (position != NULL) {
+        entry->previous = position;
+        entry->next = position->next;
+        if (position->next != NULL) {
+            position->next->previous = entry;
+        } else {
+            last = entry;
+        }
+        position->next = entry;
+        count++;
+    } else {
+        entry->next = NULL;
+        entry->previous = last;
+        if (last != NULL) {
+            last->next = entry;
+        }
+        last = entry;
+        if (first == NULL) {
+            first = entry;
+        }
+        count++;
+    }
+}
+
+template <class T> void CSList<T>::Remove(T *entry) {
+    if (entry->next != NULL) {
+        entry->next->previous = entry->previous;
+    } else {
+        last = entry->previous;
+    }
+    if (entry->previous != NULL) {
+        entry->previous->next = entry->next;
+    } else {
+        first = entry->next;
+    }
+    entry->next = NULL;
+    entry->previous = NULL;
+    count--;
+}
+
+template <class T> i32 CSList<T>::Count() {
+    return count;
+}
 
 /* Property-menu control bound to one EdRef of an edited object. Controls live
  * in theMemoryManager's size-class pools. */
@@ -459,14 +505,7 @@ struct EdType {                                 // size 0xc
 };
 
 /* A class's members, in declaration order. */
-struct EdRefList { // size 0xc
-    EdRef *first;  // 0x0
-    EdRef *last;   // 0x4
-    i32 count;     // 0x8
-
-    EdRef *First();
-    void InsertAfter(EdRef *member, EdRef *position);
-    i32 Count();
+struct EdRefList : public CSList<EdRef> { // size 0xc
 };
 
 /* A registered editor class: its member list and object interface. */
@@ -491,17 +530,12 @@ struct EdClass {                                                                
     void SerialiseObject(EdStream &stream, void *object, EdClass *schema, struct EdRegistry *registry);
 };
 
-struct EdDefunctList { // size 0xc
+struct EdDefunctList : public CSList<EdDefunctListEntry> { // size 0xc
 
-    EdDefunctList() : first(NULL), last(NULL), count(0) {
+    EdDefunctList() {
     }
 
     void ReviveAll(i32 flags);
-    void InsertAfter(EdDefunctListEntry *entry, EdDefunctListEntry *position);
-    void Remove(EdDefunctListEntry *entry);
-    EdDefunctListEntry *first; // 0x0
-    EdDefunctListEntry *last;  // 0x4
-    i32 count;                 // 0x8
 };
 
 /* One member of an editor class: where it sits in the object, its type and
@@ -822,17 +856,10 @@ class BaseEditor : public CSListLink<BaseEditor> { // size 0x10
 
 /* The class/object editor, theClassEditor. */
 /* ClassEditor's tools, in registration order. */
-class EdToolList { // size 0xc
+class EdToolList : public CSList<EdTool> { // size 0xc
   public:
-    EdToolList() : first(NULL), last(NULL), count(0) {
+    EdToolList() {
     }
-
-    EdTool *first; // 0x0
-    EdTool *last;  // 0x4
-    i32 count;     // 0x8
-
-    EdTool *First();
-    void InsertAfter(EdTool *tool, EdTool *position);
 };
 
 class ClassEditor : public BaseEditor { // size 0x70
@@ -1036,16 +1063,10 @@ struct EdInputContext {    // size 0x260
 #ifdef __cplusplus
 
 /* LevelEditor's editors, in registration order. */
-class BaseEditorList { // size 0xc
+class BaseEditorList : public CSList<BaseEditor> { // size 0xc
   public:
-    BaseEditorList() : first(NULL), last(NULL), count(0) {
+    BaseEditorList() {
     }
-
-    BaseEditor *first; // 0x0
-    BaseEditor *last;  // 0x4
-    i32 count;         // 0x8
-
-    void InsertAfter(BaseEditor *editor, BaseEditor *position);
 };
 
 /* The level editor thing, theLevelEditor. */

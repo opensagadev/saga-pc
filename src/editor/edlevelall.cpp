@@ -315,20 +315,11 @@ class PropertyMenu : public CSListLink<PropertyMenu> { // size 0x78
     void SelectAttr(i32 selected);
 };
 
-class PropertyMenuList {
+class PropertyMenuList : public CSList<PropertyMenu> {
   public:
-    PropertyMenuList() : first(NULL), last(NULL), count(0) {
+    PropertyMenuList() {
     }
 
-    PropertyMenu *first;
-    PropertyMenu *last;
-    i32 count;
-
-    PropertyMenu *First();
-    PropertyMenu *Last();
-    void InsertBefore(PropertyMenu *menu, PropertyMenu *position);
-    void InsertAfter(PropertyMenu *menu, PropertyMenu *position);
-    void Remove(PropertyMenu *menu);
     void InsertSorted(PropertyMenu *menu);
 };
 
@@ -598,17 +589,8 @@ class SceneInstance : public SceneObject, public CSListLink<SceneInstance> { // 
 };
 
 /* The scene instances the editor owns, in creation order. */
-struct SceneInstanceList {
-    SceneInstance *first;
-    SceneInstance *last;
-    i32 count;
-
+struct SceneInstanceList : public CSList<SceneInstance> {
     SceneInstanceList();
-    SceneInstance *First();
-    void Clear();
-    void InsertAfter(SceneInstance *instance, SceneInstance *after);
-    void Remove(SceneInstance *instance);
-    i32 Count();
 };
 
 /* Editor class for the specials of the loaded scenes plus the instances the
@@ -687,14 +669,8 @@ class EdSpecialObjectControl : public EdControl { // size 0x14
 };
 
 /* The registered editor subsystems, in registration order. */
-struct EdSubSystemList {
-    EdSubSystem *first;
-    EdSubSystem *last;
-    i32 count;
-
+struct EdSubSystemList : public CSList<EdSubSystem> {
     EdSubSystemList();
-    EdSubSystem *First();
-    void InsertAfter(EdSubSystem *subsystem, EdSubSystem *after);
 };
 
 /* The editor subsystems; each one is initialised, processed and rendered
@@ -880,20 +856,10 @@ struct SplineKnot : public CSListLink<SplineKnot> { // size 0x50
     void Smooth();
 };
 
-struct SplineKnotList {
-    SplineKnot *first;
-    SplineKnot *last;
-    i32 count;
-
+struct SplineKnotList : public CSList<SplineKnot> {
     SplineKnotList();
     ~SplineKnotList();
-    SplineKnot *First();
-    SplineKnot *Last();
-    void Clear();
-    i32 Count();
     i32 GetPoint(i32 index, VuVec &point);
-    void InsertAfter(SplineKnot *knot, SplineKnot *after);
-    void Remove(SplineKnot *knot);
 };
 
 /* A block of generated spline points. */
@@ -922,17 +888,9 @@ class SplinePointBlock : public CSListLink<SplinePointBlock> { // size 0x18
     VuVec *points;   // 0x14
 };
 
-struct SplinePointList {
-    SplinePointBlock *first;
-    SplinePointBlock *last;
-    i32 block_count;
-
+struct SplinePointList : public CSList<SplinePointBlock> {
     SplinePointList();
     ~SplinePointList();
-    SplinePointBlock *First();
-    void InsertAfter(SplinePointBlock *block, SplinePointBlock *after);
-    void Remove(SplinePointBlock *block);
-    i32 Count();
     i32 GetNumPoints();
     i32 GetPoint(i32 index, VuVec &point);
     void AddPoint(VuVec &point);
@@ -1001,17 +959,8 @@ class SplineObject : public CSListLink<SplineObject> { // size 0x58
 };
 
 /* The splines of the level, in creation order. */
-struct SplineObjectList {
-    SplineObject *first;
-    SplineObject *last;
-    i32 count;
-
+struct SplineObjectList : public CSList<SplineObject> {
     SplineObjectList();
-    SplineObject *First();
-    void Clear();
-    void InsertAfter(SplineObject *spline, SplineObject *after);
-    void Remove(SplineObject *spline);
-    i32 Count();
 };
 
 /* The spline object class, theSplineHelper. */
@@ -1523,7 +1472,7 @@ BaseEditor::~BaseEditor() {
 }
 
 EdTool *ClassEditor::GetFirstTool() {
-    return tools.first;
+    return tools.First();
 }
 
 f32 &ClassEditor::SnapDistance() {
@@ -4190,64 +4139,7 @@ void SceneInstance::SetName(const char *value) {
     name.Set(value);
 }
 
-SceneInstanceList::SceneInstanceList() : first(NULL), last(NULL), count(0) {
-}
-
-SceneInstance *SceneInstanceList::First() {
-    return first;
-}
-
-/* Forgets the instances without unlinking them. */
-void SceneInstanceList::Clear() {
-    last = NULL;
-    first = NULL;
-    count = 0;
-}
-
-/* A NULL position appends the instance. */
-void SceneInstanceList::InsertAfter(SceneInstance *instance, SceneInstance *after) {
-    if (after != NULL) {
-        instance->previous = after;
-        instance->next = after->next;
-        if (after->next != NULL) {
-            after->next->previous = instance;
-        } else {
-            last = instance;
-        }
-        after->next = instance;
-        count++;
-    } else {
-        instance->next = NULL;
-        instance->previous = last;
-        if (last != NULL) {
-            last->next = instance;
-        }
-        last = instance;
-        if (first == NULL) {
-            first = instance;
-        }
-        count++;
-    }
-}
-
-void SceneInstanceList::Remove(SceneInstance *instance) {
-    if (instance->next != NULL) {
-        instance->next->previous = instance->previous;
-    } else {
-        last = instance->previous;
-    }
-    if (instance->previous != NULL) {
-        instance->previous->next = instance->next;
-    } else {
-        first = instance->next;
-    }
-    instance->next = NULL;
-    instance->previous = NULL;
-    count--;
-}
-
-i32 SceneInstanceList::Count() {
-    return count;
+SceneInstanceList::SceneInstanceList() {
 }
 
 void SceneObjectHelper::Flush() {
@@ -4955,156 +4847,7 @@ i32 ClassObjectList::GetObjectCount() {
     return count;
 }
 
-void PropertyMenuList::InsertBefore(PropertyMenu *menu, PropertyMenu *position) {
-    if (position != NULL) {
-        menu->next = position;
-        menu->previous = position->previous;
-        if (position->previous != NULL) {
-            position->previous->next = menu;
-        } else {
-            first = menu;
-        }
-        position->previous = menu;
-        count++;
-    } else {
-        menu->next = first;
-        menu->previous = NULL;
-        if (first != NULL) {
-            first->previous = menu;
-        }
-        if (last == NULL) {
-            last = menu;
-        }
-        count++;
-        first = menu;
-    }
-}
-
-PropertyMenu *PropertyMenuList::First() {
-    return first;
-}
-
-PropertyMenu *PropertyMenuList::Last() {
-    return last;
-}
-
-EdTool *EdToolList::First() {
-    return first;
-}
-
-/* A NULL position appends the tool. */
-void EdToolList::InsertAfter(EdTool *tool, EdTool *position) {
-    if (position != NULL) {
-        tool->previous = position;
-        tool->next = position->next;
-        if (position->next != NULL) {
-            position->next->previous = tool;
-        } else {
-            last = tool;
-        }
-        position->next = tool;
-        count++;
-    } else {
-        tool->next = NULL;
-        tool->previous = last;
-        if (last != NULL) {
-            last->next = tool;
-        }
-        last = tool;
-        if (first == NULL) {
-            first = tool;
-        }
-        count++;
-    }
-}
-
-/* A NULL position appends the menu. */
-void PropertyMenuList::InsertAfter(PropertyMenu *menu, PropertyMenu *position) {
-    if (position != NULL) {
-        menu->previous = position;
-        menu->next = position->next;
-        if (position->next != NULL) {
-            position->next->previous = menu;
-        } else {
-            last = menu;
-        }
-        position->next = menu;
-        count++;
-    } else {
-        menu->next = NULL;
-        menu->previous = last;
-        if (last != NULL) {
-            last->next = menu;
-        }
-        last = menu;
-        if (first == NULL) {
-            first = menu;
-        }
-        count++;
-    }
-}
-
-void PropertyMenuList::Remove(PropertyMenu *menu) {
-    if (menu->next != NULL) {
-        menu->next->previous = menu->previous;
-    } else {
-        last = menu->previous;
-    }
-    if (menu->previous != NULL) {
-        menu->previous->next = menu->next;
-    } else {
-        first = menu->next;
-    }
-    menu->next = NULL;
-    menu->previous = NULL;
-    count--;
-}
-
-SplineKnotList::SplineKnotList() : first(NULL), last(NULL), count(0) {
-}
-
-SplineKnot *SplineKnotList::First() {
-    return first;
-}
-
-SplineKnot *SplineKnotList::Last() {
-    return last;
-}
-
-/* Forgets the knots without unlinking them. */
-void SplineKnotList::Clear() {
-    last = NULL;
-    first = NULL;
-    count = 0;
-}
-
-/* Kept out of line: KnotHelper::CreateObject calls it. */
-__declspec(noinline) void SplineKnotList::InsertAfter(SplineKnot *knot, SplineKnot *after) {
-    if (after != NULL) {
-        knot->previous = after;
-        knot->next = after->next;
-        if (after->next != NULL) {
-            after->next->previous = knot;
-        } else {
-            last = knot;
-        }
-        after->next = knot;
-    } else {
-        knot->next = NULL;
-        knot->previous = last;
-        if (last != NULL) {
-            last->next = knot;
-        }
-        last = knot;
-        if (first == NULL) {
-            first = knot;
-        }
-    }
-    count++;
-}
-
-i32 SplineKnotList::Count() {
-    return count;
+SplineKnotList::SplineKnotList() {
 }
 
 /* Copies the position of the index-th knot. */
@@ -5122,22 +4865,6 @@ i32 SplineKnotList::GetPoint(i32 index, VuVec &point) {
         return 1;
     }
     return 0;
-}
-
-void SplineKnotList::Remove(SplineKnot *knot) {
-    if (knot->next != NULL) {
-        knot->next->previous = knot->previous;
-    } else {
-        last = knot->previous;
-    }
-    if (knot->previous != NULL) {
-        knot->previous->next = knot->next;
-    } else {
-        first = knot->next;
-    }
-    knot->next = NULL;
-    knot->previous = NULL;
-    count--;
 }
 
 i32 EdStream::SerialiseInt32(i32 &value) {
@@ -5801,32 +5528,6 @@ void EdSfxNameControl::cbButton(eduimenu_s *menu, eduiitem_s *item, u32) {
     }
 }
 
-/* A NULL position appends the editor. */
-void BaseEditorList::InsertAfter(BaseEditor *editor, BaseEditor *position) {
-    if (position != NULL) {
-        editor->previous = position;
-        editor->next = position->next;
-        if (position->next != NULL) {
-            position->next->previous = editor;
-        } else {
-            last = editor;
-        }
-        position->next = editor;
-        count++;
-    } else {
-        editor->next = NULL;
-        editor->previous = last;
-        if (last != NULL) {
-            last->next = editor;
-        }
-        last = editor;
-        if (first == NULL) {
-            first = editor;
-        }
-        count++;
-    }
-}
-
 void LevelEditor::RegisterEditor(BaseEditor &editor) {
     editors.InsertAfter(&editor, NULL);
 }
@@ -6139,7 +5840,7 @@ void PropertyTool::SelectAttr(i32 selected) {
 }
 
 void PropertyTool::AddPropertyMenuItems(eduimenu_s *menu, EdClass *ed_class, void *object, eduiitem_s *parent) {
-    for (EdRef *member = ed_class->members.first; member != NULL; member = member->next) {
+    for (EdRef *member = ed_class->members.First(); member != NULL; member = member->next) {
         if (member->attributes & EDREF_ATTR_CLASS) {
             eduiitem_s *expander = eduiItemExpanderCreate(0, &EdLevelAttr, NULL, member->name);
             if (parent != NULL) {
@@ -6442,48 +6143,6 @@ void EdDefunctList::ReviveAll(i32 flags) {
     }
 }
 
-/* A NULL position appends the entry. */
-void EdDefunctList::InsertAfter(EdDefunctListEntry *entry, EdDefunctListEntry *position) {
-    if (position != NULL) {
-        entry->previous = position;
-        entry->next = position->next;
-        if (position->next != NULL) {
-            position->next->previous = entry;
-        } else {
-            last = entry;
-        }
-        position->next = entry;
-        count++;
-    } else {
-        entry->next = NULL;
-        entry->previous = last;
-        if (last != NULL) {
-            last->next = entry;
-        }
-        last = entry;
-        if (first == NULL) {
-            first = entry;
-        }
-        count++;
-    }
-}
-
-void EdDefunctList::Remove(EdDefunctListEntry *entry) {
-    if (entry->next != NULL) {
-        entry->next->previous = entry->previous;
-    } else {
-        last = entry->previous;
-    }
-    if (entry->previous != NULL) {
-        entry->previous->next = entry->next;
-    } else {
-        first = entry->next;
-    }
-    entry->next = NULL;
-    entry->previous = NULL;
-    count--;
-}
-
 void EdType::Serialise(EdStream &stream) {
     if (stream.BeginBlock("Type")) {
         stream.SerialiseString(&name);
@@ -6531,7 +6190,7 @@ void EdClass::SerialiseObject(EdStream &stream, void *object) {
     }
     if (object != NULL) {
         u8 data[256];
-        for (EdRef *member = members.first; member != NULL; member = member->next) {
+        for (EdRef *member = members.First(); member != NULL; member = member->next) {
             if (!EdStreamIncludesMember(stream, member, NULL)) {
                 continue;
             }
@@ -6570,7 +6229,7 @@ i32 EdClass::SerialiseObjectHeader(EdStream &stream, void *object) {
 /* Copies every plain member from source to destination, recursing into
  * embedded objects. */
 void EdClass::CopyObject(void *destination, void *source) {
-    for (EdRef *member = members.first; member != NULL; member = member->next) {
+    for (EdRef *member = members.First(); member != NULL; member = member->next) {
         if (member->attributes & 0x1800000) {
             continue;
         }
@@ -6585,40 +6244,6 @@ void EdClass::CopyObject(void *destination, void *source) {
             member->SetMemberData(destination, member->type_id, data, sizeof(data), NULL);
         }
     }
-}
-
-EdRef *EdRefList::First() {
-    return first;
-}
-
-/* A NULL position appends the member. */
-void EdRefList::InsertAfter(EdRef *member, EdRef *position) {
-    if (position != NULL) {
-        member->previous = position;
-        member->next = position->next;
-        if (position->next != NULL) {
-            position->next->previous = member;
-        } else {
-            last = member;
-        }
-        position->next = member;
-        count++;
-    } else {
-        member->next = NULL;
-        member->previous = last;
-        if (last != NULL) {
-            last->next = member;
-        }
-        last = member;
-        if (first == NULL) {
-            first = member;
-        }
-        count++;
-    }
-}
-
-i32 EdRefList::Count() {
-    return count;
 }
 
 /* Appends a member and folds its attribute flags into the class's. */
@@ -6637,7 +6262,7 @@ i32 EdClass::GetStreamClasses(EdStream &stream, i32 *stream_classes, i32 &count,
         stream_classes[count] = theRegistry.GetClassId(this);
         count++;
     }
-    for (EdRef *member = members.first; member != NULL; member = member->next) {
+    for (EdRef *member = members.First(); member != NULL; member = member->next) {
         if (!(member->attributes & EDREF_ATTR_CLASS)) {
             continue;
         }
@@ -6652,7 +6277,7 @@ i32 EdClass::GetStreamClasses(EdStream &stream, i32 *stream_classes, i32 &count,
 
 /* Kept out of line: SerialiseObject calls it. */
 EdRef *EdClass::FindTypeRef(char *member_name, i32 recursive) {
-    for (EdRef *member = members.first; member != NULL; member = member->next) {
+    for (EdRef *member = members.First(); member != NULL; member = member->next) {
         if (member->attributes & EDREF_ATTR_CLASS) {
             if (recursive) {
                 EdRef *reference = theRegistry.GetClass(member->type_id)->FindTypeRef(member_name, 1);
@@ -6674,7 +6299,7 @@ EdRef *EdClass::FindTypeRef(char *member_name, i32 recursive) {
 /* First member carrying one of the attribute bits, searching embedded
  * classes when recursive. */
 EdRef *EdClass::FindTypeRef(i32 attributes, i32 recursive) {
-    for (EdRef *member = members.first; member != NULL; member = member->next) {
+    for (EdRef *member = members.First(); member != NULL; member = member->next) {
         if (member->attributes & EDREF_ATTR_CLASS) {
             if (recursive) {
                 EdRef *reference = theRegistry.GetClass(member->type_id)->FindTypeRef(attributes, 1);
@@ -6693,7 +6318,7 @@ EdRef *EdClass::FindTypeRef(i32 attributes, i32 recursive) {
  * class-typed members when recursive. */
 i32 EdClass::FindMember(EdMember *result, void *object, i32 attributes, i32 recursive) {
     EdRef *member;
-    for (member = members.first; member != NULL; member = member->next) {
+    for (member = members.First(); member != NULL; member = member->next) {
         if (member->attributes & EDREF_ATTR_CLASS) {
             if (recursive) {
                 EdClass *member_class;
@@ -6733,117 +6358,10 @@ SplinePointBlock::SplinePointBlock(i32 requested_capacity) {
     points = (VuVec *)theMemoryManager.AllocPool(requested_capacity * sizeof(VuVec), 1);
 }
 
-SplinePointList::SplinePointList() : first(NULL), last(NULL), block_count(0) {
+SplinePointList::SplinePointList() {
 }
 
-SplinePointBlock *SplinePointList::First() {
-    return first;
-}
-
-/* A NULL position appends the block. */
-void SplinePointList::InsertAfter(SplinePointBlock *block, SplinePointBlock *after) {
-    if (after != NULL) {
-        block->previous = after;
-        block->next = after->next;
-        if (after->next != NULL) {
-            after->next->previous = block;
-        } else {
-            last = block;
-        }
-        after->next = block;
-        block_count++;
-    } else {
-        block->next = NULL;
-        block->previous = last;
-        if (last != NULL) {
-            last->next = block;
-        }
-        last = block;
-        if (first == NULL) {
-            first = block;
-        }
-        block_count++;
-    }
-}
-
-void SplinePointList::Remove(SplinePointBlock *block) {
-    if (block->next != NULL) {
-        block->next->previous = block->previous;
-    } else {
-        last = block->previous;
-    }
-    if (block->previous != NULL) {
-        block->previous->next = block->next;
-    } else {
-        first = block->next;
-    }
-    block->next = NULL;
-    block->previous = NULL;
-    block_count--;
-}
-
-i32 SplinePointList::Count() {
-    return block_count;
-}
-
-SplineObjectList::SplineObjectList() : first(NULL), last(NULL), count(0) {
-}
-
-SplineObject *SplineObjectList::First() {
-    return first;
-}
-
-/* Forgets the splines without unlinking them. */
-void SplineObjectList::Clear() {
-    last = NULL;
-    first = NULL;
-    count = 0;
-}
-
-/* A NULL position appends the spline. */
-void SplineObjectList::InsertAfter(SplineObject *spline, SplineObject *after) {
-    if (after != NULL) {
-        spline->previous = after;
-        spline->next = after->next;
-        if (after->next != NULL) {
-            after->next->previous = spline;
-        } else {
-            last = spline;
-        }
-        after->next = spline;
-        count++;
-    } else {
-        spline->next = NULL;
-        spline->previous = last;
-        if (last != NULL) {
-            last->next = spline;
-        }
-        last = spline;
-        if (first == NULL) {
-            first = spline;
-        }
-        count++;
-    }
-}
-
-void SplineObjectList::Remove(SplineObject *spline) {
-    if (spline->next != NULL) {
-        spline->next->previous = spline->previous;
-    } else {
-        last = spline->previous;
-    }
-    if (spline->previous != NULL) {
-        spline->previous->next = spline->next;
-    } else {
-        first = spline->next;
-    }
-    spline->next = NULL;
-    spline->previous = NULL;
-    count--;
-}
-
-i32 SplineObjectList::Count() {
-    return count;
+SplineObjectList::SplineObjectList() {
 }
 
 /* The point count of the last block. */
@@ -7393,37 +6911,7 @@ void EdFileOutputStream::EndBlock() {
     NuFileSeek(file, end, 0);
 }
 
-EdSubSystemList::EdSubSystemList() : first(NULL), last(NULL), count(0) {
-}
-
-EdSubSystem *EdSubSystemList::First() {
-    return first;
-}
-
-/* A NULL position appends the subsystem. */
-void EdSubSystemList::InsertAfter(EdSubSystem *subsystem, EdSubSystem *after) {
-    if (after != NULL) {
-        subsystem->previous = after;
-        subsystem->next = after->next;
-        if (after->next != NULL) {
-            after->next->previous = subsystem;
-        } else {
-            last = subsystem;
-        }
-        after->next = subsystem;
-        count++;
-    } else {
-        subsystem->next = NULL;
-        subsystem->previous = last;
-        if (last != NULL) {
-            last->next = subsystem;
-        }
-        last = subsystem;
-        if (first == NULL) {
-            first = subsystem;
-        }
-        count++;
-    }
+EdSubSystemList::EdSubSystemList() {
 }
 
 void EdSystem::RegisterSubSystem(EdSubSystem *subsystem) {
@@ -9304,14 +8792,14 @@ void EdClass::Serialise(EdStream &stream, i32 *class_mapping) {
     }
     if (stream.mode == 2) {
         count = 0;
-        for (EdRef *member = members.first; member != NULL; member = member->next) {
+        for (EdRef *member = members.First(); member != NULL; member = member->next) {
             if (!EdStreamIncludesMember(stream, member, class_mapping)) {
                 continue;
             }
             count++;
         }
         stream.SerialiseBuffer(&count, sizeof(count), 1);
-        for (EdRef *member = members.first; member != NULL; member = member->next) {
+        for (EdRef *member = members.First(); member != NULL; member = member->next) {
             if (!EdStreamIncludesMember(stream, member, class_mapping)) {
                 continue;
             }
@@ -9349,7 +8837,7 @@ void EdClass::SerialiseObject(EdStream &stream, void *object, EdClass *schema, E
     }
     if (object != NULL) {
         u8 data[256];
-        for (EdRef *source = schema->members.first; source != NULL; source = source->next) {
+        for (EdRef *source = schema->members.First(); source != NULL; source = source->next) {
             EdRef *member = FindTypeRef(source->name, 0);
             if (member != NULL) {
                 if (stream.mode != 1) {
@@ -9678,7 +9166,7 @@ void SplineHelper::Process(void *object, EdInputContext &input) {
     if (input.GetHold(3) != 0.0f) {
         return;
     }
-    if (spline->points.block_count != 0) {
+    if (spline->points.Count() != 0) {
         return;
     }
     spline->GenPoints();
