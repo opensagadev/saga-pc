@@ -1006,6 +1006,11 @@ class V2SessionManager { // size 0x2c0
         return mpSessionManager;
     }
 
+    /* The network message pool ran out of messages. */
+    void SetMessagePoolError() {
+        error = (i32)0xa0001000;
+    }
+
     V2Peer *GetFirstPeer() {
         return peer_list.head;
     }

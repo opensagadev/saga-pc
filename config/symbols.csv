@@ -9285,7 +9285,7 @@ address,symbol,size,ctype
 0x60f090,?Broadcast@TTNetwork@@UAEXUNETMESSAGE@@E@Z,256,
 0x60f190,?BroadcastEx@TTNetwork@@UAEXUNETMESSAGE@@E@Z,260,
 0x60f2a0,_fun_0060f2a0,28,
-0x60f2c0,_fun_0060f2c0,8,
+0x60f2c0,?SetMessagePoolError@V2SessionManager@@QAEXXZ,8,
 0x60f2d0,?NetMessagePoolError@@YAXXZ,13,
 0x60f2e0,_fun_0060f2e0,1,
 0x60f2f0,??0MessageData@NETMESSAGE@@QAE@XZ,13,
