@@ -69,9 +69,7 @@ void FtpFile::Term() {
 /* Once an accepted send's message is no longer shared, start a fresh one. */
 void FtpFile::Update() {
     if (direction == 1 && message.GetReferenceCount() == 1 && accepted == 1) {
-        NETMESSAGE next(0xc);
-        message = next;
-        next.Release();
+        message = NETMESSAGE(0xc);
     }
 }
 
@@ -160,11 +158,6 @@ const FtpFile *NetFtpManager::FindTransfer(const char *name, const NetAddress &a
 }
 
 void NetFtpManager::Receive(NETMESSAGE message, u8 channel, const NetAddress &address) {
-    message.Release();
-}
-
-void FtpFile::ReleaseMessage() {
-    message.Release();
 }
 
 NetFtpManager::~NetFtpManager() {

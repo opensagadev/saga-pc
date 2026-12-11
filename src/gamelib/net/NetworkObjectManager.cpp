@@ -787,7 +787,6 @@ void NetworkObjectManager::SendAcquireMessage(NetworkObject *object) {
     message.Write8(NETOBJ_MSG_ACQUIRE);
     message.Write16(object->id);
     theTTNetwork.Send(message, 3, (V2Peer *)object->owner);
-    message.Release();
 }
 
 void NetworkObjectManager::SendAcquiredMessage(i16 id, const V2Peer &peer) {
@@ -795,7 +794,6 @@ void NetworkObjectManager::SendAcquiredMessage(i16 id, const V2Peer &peer) {
     message.Write8(NETOBJ_MSG_ACQUIRED);
     message.Write16(id);
     theTTNetwork.SendEx(message, 3, (V2Peer *)&peer, 0, 0);
-    message.Release();
 }
 
 void NetworkObjectManager::SendAdoptedMessage(i16 id) {
@@ -803,7 +801,6 @@ void NetworkObjectManager::SendAdoptedMessage(i16 id) {
     message.Write8(NETOBJ_MSG_ADOPTED);
     message.Write16(id);
     theTTNetwork.BroadcastEx(message, 3);
-    message.Release();
 }
 
 void NetworkObjectManager::Recover(NetworkObject *object) {
@@ -830,7 +827,6 @@ void NetworkObjectManager::PeerJoined(const V2Peer &peer) {
                 message.Write8(NETOBJ_MSG_GUID_GROUP);
                 message.Write32(i);
                 theTTNetwork.SendEx(message, 3, (V2Peer *)&peer, 0, 0);
-                message.Release();
             } else {
                 NetTrace();
             }
@@ -844,7 +840,6 @@ void NetworkObjectManager::PeerJoined(const V2Peer &peer) {
         message.Write8(NETOBJ_MSG_START);
         message.Write(&context, sizeof(context));
         theTTNetwork.SendEx(message, 3, (V2Peer *)&peer, 0, 0);
-        message.Release();
     }
     for (i32 i = 0; i < 8; i++) {
         if (peer_push[i].peer == NULL) {
@@ -937,7 +932,6 @@ i32 NetworkObjectManager::ReleaseObject(void *object, EdClass *, i32 guid) {
         message.Write16(id);
         message.Write16(class_id);
         theTTNetwork.BroadcastEx(message, 3);
-        message.Release();
     }
     network_object->Destroy();
     return 1;
@@ -960,7 +954,6 @@ void NetworkObjectManager::ContinuityBreak(i32 id, f32) {
         message.Write16(object_id);
         message.Write16(class_id);
         theTTNetwork.BroadcastEx(message, 3);
-        message.Release();
     }
 }
 
@@ -993,11 +986,7 @@ NETMESSAGE *NetworkObjectManager::NetPeerPush::GetMessage(i32 size) {
         i32 available = message->data == NULL ? 0 : 0x4af - (i32)message->write_offset;
         if (available < size) {
             theNos->SendPushMessage(message, this, 1);
-            NETMESSAGE *sent = message;
-            if (sent != NULL) {
-                sent->Release();
-                delete sent;
-            }
+            delete message;
             message = NULL;
         }
     }
@@ -1014,11 +1003,7 @@ NETMESSAGE *NetworkObjectManager::NetPeerPush::GetReliableMessage(i32 size) {
         i32 available = reliable_message->data == NULL ? 0 : 0x4af - (i32)reliable_message->write_offset;
         if (available < size) {
             theNos->SendPushMessage(reliable_message, this, 0);
-            NETMESSAGE *sent = reliable_message;
-            if (sent != NULL) {
-                sent->Release();
-                delete sent;
-            }
+            delete reliable_message;
             reliable_message = NULL;
         }
     }
@@ -1031,20 +1016,12 @@ NETMESSAGE *NetworkObjectManager::NetPeerPush::GetReliableMessage(i32 size) {
 void NetworkObjectManager::NetPeerPush::FlushMessages() {
     if (message != NULL) {
         theNos->SendPushMessage(message, this, 1);
-        NETMESSAGE *sent = message;
-        if (sent != NULL) {
-            sent->Release();
-            delete sent;
-        }
+        delete message;
         message = NULL;
     }
     if (reliable_message != NULL) {
         theNos->SendPushMessage(reliable_message, this, 0);
-        NETMESSAGE *sent = reliable_message;
-        if (sent != NULL) {
-            sent->Release();
-            delete sent;
-        }
+        delete reliable_message;
         reliable_message = NULL;
     }
 }
@@ -1441,7 +1418,6 @@ void NetworkObjectManager::ReceiveStartMessage(NETMESSAGE &message, const V2Peer
             reply.Write32(accepted);
             reply.Write(&context, sizeof(context));
             theTTNetwork.SendEx(reply, 3, (V2Peer *)&peer, 0, 0);
-            reply.Release();
             return;
         }
     }
@@ -1485,7 +1461,6 @@ void NetworkObjectManager::CalcReplicatorDataSize(NetReplicator *replicator, con
     data_size = data.cursor - data.start;
     ForceDummySerialise = 0;
     message_size = message.GetSize();
-    message.Release();
 }
 
 void NetworkObjectManager::BindReplicator(NetReplicator *replicator, const EdClass *object_class) {
@@ -1517,7 +1492,6 @@ void NetworkObjectManager::Start(const NOSContext &new_context) {
         message.Write8(NETOBJ_MSG_START);
         message.Write(&context, sizeof(context));
         theTTNetwork.BroadcastEx(message, 3);
-        message.Release();
     }
 }
 
@@ -1533,7 +1507,6 @@ void NetworkObjectManager::Stop() {
                 peer_push[i].Stop();
             }
         } while (++i < 8);
-        message.Release();
     }
 }
 
@@ -1553,8 +1526,6 @@ i32 NetworkObjectManager::RemoteCall(i32 call_id, NETMESSAGE message, const V2Pe
         theTTNetwork.BroadcastEx(outgoing, 3);
         ((void (*)(NETMESSAGE &))registered_calls[call_id - 1].callback)(message);
     }
-    outgoing.Release();
-    message.Release();
     return 1;
 }
 
@@ -1580,9 +1551,7 @@ i32 NetworkObjectManager::ObjectCall(void *instance, i32 call_id, NETMESSAGE mes
             ((void (*)(void *, NETMESSAGE &))registered_calls[call_id - 1].callback)(instance, message);
         }
         result = 1;
-        outgoing.Release();
     }
-    message.Release();
     return result;
 }
 
@@ -1602,11 +1571,9 @@ i32 NetworkObjectManager::ObjectOwnerCall(void *instance, i32 call_id, NETMESSAG
             outgoing.Prepend8(8);
             /* Passes the address of the owner field, not the owner. */
             theTTNetwork.SendEx(outgoing, 3, (V2Peer *)&object->owner, 0, 0);
-            outgoing.Release();
         }
         result = 1;
     }
-    message.Release();
     return result;
 }
 
@@ -1623,11 +1590,9 @@ i32 NetworkObjectManager::ObjectOtherCall(void *instance, i32 call_id, NETMESSAG
             outgoing.Prepend8(call_id);
             outgoing.Prepend8(8);
             theTTNetwork.BroadcastEx(outgoing, 3);
-            outgoing.Release();
         }
         result = 1;
     }
-    message.Release();
     return result;
 }
 
@@ -2082,5 +2047,4 @@ void NetworkObjectManager::Receive(NETMESSAGE message, u8, const V2Peer &peer) {
                 break;
         }
     } while (message.GetSize() > 0 && !error);
-    message.Release();
 }

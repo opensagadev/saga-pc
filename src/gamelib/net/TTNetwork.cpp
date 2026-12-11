@@ -216,7 +216,6 @@ void TTNetwork::RecordSent(NETMESSAGE message, u8 channel) {
             break;
         }
     }
-    message.Release();
 }
 
 void TTNetwork::RecordReceived(NETMESSAGE message, u8 channel) {
@@ -227,7 +226,6 @@ void TTNetwork::RecordReceived(NETMESSAGE message, u8 channel) {
             break;
         }
     }
-    message.Release();
 }
 
 extern "C" void TtNetworkNuError() {
@@ -290,7 +288,9 @@ found:
     } else {
         NetMessagePoolError();
     }
-    Release();
+    if (data != NULL) {
+        data->DropReference();
+    }
     data = entry;
 }
 
@@ -300,7 +300,6 @@ void TTNetwork::Send(NETMESSAGE message, u8 channel, V2Peer *peer) {
         RecordSent(message, channel);
         peer->Send(message);
     }
-    message.Release();
 }
 
 void TTNetwork::SendEx(NETMESSAGE message, u8 channel, V2Peer *peer, i32 arg0, i32 arg1) {
@@ -309,7 +308,6 @@ void TTNetwork::SendEx(NETMESSAGE message, u8 channel, V2Peer *peer, i32 arg0, i
         RecordSent(message, channel);
         peer->SendEx(message, arg0, arg1);
     }
-    message.Release();
 }
 
 void TTNetwork::Broadcast(NETMESSAGE message, u8 channel) {
@@ -321,7 +319,6 @@ void TTNetwork::Broadcast(NETMESSAGE message, u8 channel) {
             peer->Send(message);
         }
     }
-    message.Release();
 }
 
 void TTNetwork::BroadcastEx(NETMESSAGE message, u8 channel) {
@@ -333,7 +330,6 @@ void TTNetwork::BroadcastEx(NETMESSAGE message, u8 channel) {
             peer->SendEx(message, 0, 0);
         }
     }
-    message.Release();
 }
 
 NetAddress::NetAddress() {

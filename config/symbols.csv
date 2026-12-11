@@ -4467,7 +4467,7 @@ address,symbol,size,ctype
 0x53d5c0,?ResetReferences@MessageData@NETMESSAGE@@QAEXXZ,11,
 0x53d5d0,??0NETMESSAGE@@QAE@I@Z,66,NETMESSAGE::NETMESSAGE(u32)
 0x53d620,?DropReference@MessageData@NETMESSAGE@@QAEXXZ,32,
-0x53d640,?Release@NETMESSAGE@@QAEXXZ,39,
+0x53d640,??1NETMESSAGE@@QAE@XZ,39,
 0x53d670,?Receive@NetListenerInterface@@UAEXUNETMESSAGE@@EABVV2Peer@@@Z,44,
 0x53d6a0,?Receive@AINet@@UAEXUNETMESSAGE@@EABVV2Peer@@@Z,662,
 0x53d940,?ReplicateAction@AINet@@QAEXPAUAIACTION@@PAUAIPACKET@@@Z,489,
@@ -9539,7 +9539,7 @@ address,symbol,size,ctype
 0x615070,?Stop@NetworkObjectManager@@QAEXXZ,208,
 0x615140,?ReleaseObject@NetworkObjectManager@@QAEHPAXPAUEdClass@@H@Z,302,
 0x615270,?ContinuityBreak@NetworkObjectManager@@QAEXHM@Z,251,
-0x615370,_fun_00615370,68,
+0x615370,??_GNETMESSAGE@@QAEPAXI@Z,68,
 0x6153c0,?SendPushMessage@NetworkObjectManager@@QAEHPAUNETMESSAGE@@PBUNetPeerPush@1@H@Z,302,
 0x6154f0,?CalcReplicatorDataSize@NetworkObjectManager@@QAEXPAVNetReplicator@@PBUEdClass@@AAH2@Z,343,
 0x615650,?SendAcquireMessage@NetworkObjectManager@@QAEXPAUNetworkObject@@@Z,207,
@@ -9602,7 +9602,7 @@ address,symbol,size,ctype
 0x6175e0,??4NETMESSAGE@@QAEAAU0@ABU0@@Z,80,NETMESSAGE &__thiscall NETMESSAGE::operator=(const NETMESSAGE &)
 0x617630,?Receive@NetFtpManager@@UAEXUNETMESSAGE@@EABUNetAddress@@@Z,44,
 0x617660,?Update@FtpFile@@QAEXXZ,108,void __thiscall FtpFile::Update(void)
-0x6176d0,?ReleaseMessage@FtpFile@@QAEXXZ,42,
+0x6176d0,??1FtpFile@@QAE@XZ,42,
 0x617700,_fun_00617700,67,
 0x617750,?Close@FtpFile@@QAEXXZ,63,
 0x617790,??1FtpFileArray@@QAE@XZ,85,FtpFileArray::~FtpFileArray(void)

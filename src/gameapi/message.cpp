@@ -124,15 +124,6 @@ void NETMESSAGE::MessageData::ResetReferences() {
     references = 0;
 }
 
-void NETMESSAGE::MessageData::DropReference() {
-    u32 count = references;
-    if (count > 1) {
-        references = count - 1;
-    } else {
-        references = 0;
-    }
-}
-
 void NETMESSAGE::ReadI16Copy(i16 &value) {
     if (data != NULL) {
         PCByteCopy(&value, data->bytes + read_offset, 2);
@@ -181,7 +172,6 @@ void AINet::Receive(NETMESSAGE message, u8 channel, const V2Peer &peer) {
     AIACTIONDEF *definitions;
 
     if (AINetReceiveFilter != NULL && AINetReceiveFilter() == 0) {
-        message.Release();
         return;
     }
     do {
@@ -215,7 +205,6 @@ void AINet::Receive(NETMESSAGE message, u8 channel, const V2Peer &peer) {
                 break;
         }
     } while (message.GetSize() > 0);
-    message.Release();
 }
 
 void AINet::ReplicateAction(AIACTION *action, AIPACKET *packet) {
@@ -226,7 +215,6 @@ void AINet::ReplicateAction(AIACTION *action, AIPACKET *packet) {
     u8 param_count;
 
     if (AINetSendFilter != NULL && AINetSendFilter() == 0) {
-        message.Release();
         return;
     }
     id = GetPacketId(packet);
@@ -249,7 +237,6 @@ void AINet::ReplicateAction(AIACTION *action, AIPACKET *packet) {
         }
     }
     theTTNetwork.BroadcastEx(message, 10);
-    message.Release();
 }
 
 extern "C" void AINetReplicateAction(AIACTION *action, AIPACKET *packet) {

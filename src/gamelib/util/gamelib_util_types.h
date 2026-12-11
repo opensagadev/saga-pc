@@ -132,7 +132,15 @@ struct NETMESSAGE { // size 0x10
 
         void AddReference();
         void ResetReferences();
-        void DropReference();
+        void DropReference() {
+            u32 count = references;
+            if (count > 1) {
+                references = count - 1;
+            } else {
+                references = 0;
+            }
+        }
+
         MessageData *PoolEnd();
         i32 IsReferenced() const;
         MessageData *AcquireFirstReference();
@@ -183,7 +191,9 @@ struct NETMESSAGE { // size 0x10
     /* Drops this message's reference and shares other's buffer; the swap
      * flag is kept. */
     NETMESSAGE &operator=(const NETMESSAGE &other) {
-        Release();
+        if (data != NULL) {
+            data->DropReference();
+        }
         data = other.data;
         read_offset = other.read_offset;
         write_offset = other.write_offset;
@@ -202,15 +212,9 @@ struct NETMESSAGE { // size 0x10
         theMemoryManager.FreePool(memory, sizeof(NETMESSAGE));
     }
 
-    /* Standalone copy at 0x53d640 (likely the destructor in retail). */
-    void Release() {
+    ~NETMESSAGE() {
         if (data != NULL) {
-            u32 references = data->references;
-            if (references > 1) {
-                data->references = references - 1;
-            } else {
-                data->references = 0;
-            }
+            data->DropReference();
         }
     }
 
@@ -457,7 +461,6 @@ class NetListenerInterface {
     }
 
     virtual void Receive(NETMESSAGE message, u8 channel, const V2Peer &peer) {
-        message.Release();
     }
 
     virtual i32 PeerRequest(const V2Peer &peer) {
@@ -575,7 +578,6 @@ struct FtpFile { // size 0xb0
     char *GetFileName();
     i32 GetBytesLeft() const;
     void RecvData(struct NETMESSAGE &message);
-    void ReleaseMessage();
     void Init(i32 new_direction, const char *new_name, i32 new_size, const NetAddress &new_address, void *new_buffer, i32 new_capacity);
     i32 Accept(i32 new_capacity, void *new_buffer);
     i32 Accept(i32 new_size);
