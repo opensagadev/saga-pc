@@ -51,6 +51,10 @@ class BaseThing {
 
     i32 IsActionEnabled(i32 action);
 
+    i32 IsProfiling() {
+        return profiling;
+    }
+
     u32 id;
     u32 flags;
     i32 profiling;
