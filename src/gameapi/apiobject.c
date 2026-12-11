@@ -1608,17 +1608,18 @@ f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame, f32 end_frame
 }
 
 i32 PCBuildModelLayerList(CHARACTER_MODEL_LAYERS *model, i16 *indices, u32 mask) {
-    i32 count = 0;
-    if (model != NULL) {
-        u32 bit = 1;
-        i32 index = 0;
-        while (index < 32 && model->hierarchy->render_count > index) {
-            if ((mask & bit) != 0) {
-                *indices++ = (i16)index;
-                ++count;
-            }
-            ++index;
-            bit <<= 1;
+    i32 count;
+    u32 bit;
+    i32 index;
+    if (model == NULL) {
+        return 0;
+    }
+    count = 0;
+    bit = 1;
+    for (index = 0; index < 32 && model->hierarchy->render_count > index; ++index, bit <<= 1) {
+        if ((mask & bit) != 0) {
+            *indices++ = (i16)index;
+            ++count;
         }
     }
     return count;
