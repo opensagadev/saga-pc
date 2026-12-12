@@ -709,29 +709,44 @@ extern "C" i32 GizSpinner_Spin(GIZSPINNER_s *spinner, i32 context) {
     }
 
     f32 speed;
-    u32 flags = spinner->state_flags;
-    if ((context == 0x1e && (flags & SPINNER_STATE_REVERSED) == 0) || (context != 0x1e && (flags & SPINNER_STATE_REVERSED) != 0)) {
+    if ((context == 0x1e && (spinner->state_flags & SPINNER_STATE_REVERSED) == 0) ||
+        (context != 0x1e && (spinner->state_flags & SPINNER_STATE_REVERSED) != 0)) {
         if (spinner->anim_set->state == GAMEANIMSET_STATE_AT_END) {
             return 2;
         }
         speed = spinner->animation_speed;
-        if ((context == 0x1e && (flags & SPINNER_STATE_POSITIVE) != 0) || (context != 0x1e && (flags & SPINNER_STATE_POSITIVE) == 0)) {
-            flags |= SPINNER_STATE_TURNING_POSITIVE;
+        if (context == 0x1e) {
+            if ((spinner->state_flags & SPINNER_STATE_POSITIVE) != 0) {
+                spinner->state_flags |= SPINNER_STATE_TURNING_POSITIVE;
+            } else {
+                spinner->state_flags &= ~SPINNER_STATE_TURNING_POSITIVE;
+            }
         } else {
-            flags &= ~SPINNER_STATE_TURNING_POSITIVE;
+            if ((spinner->state_flags & SPINNER_STATE_POSITIVE) == 0) {
+                spinner->state_flags |= SPINNER_STATE_TURNING_POSITIVE;
+            } else {
+                spinner->state_flags &= ~SPINNER_STATE_TURNING_POSITIVE;
+            }
         }
     } else {
         if (GameAnimSet_IsAnimationReset(spinner->anim_set) != 0) {
             return 2;
         }
         speed = -spinner->animation_speed;
-        if ((context == 0x1f && (flags & SPINNER_STATE_POSITIVE) == 0) || (context != 0x1f && (flags & SPINNER_STATE_POSITIVE) != 0)) {
-            flags |= SPINNER_STATE_TURNING_POSITIVE;
+        if (context == 0x1f) {
+            if ((spinner->state_flags & SPINNER_STATE_POSITIVE) == 0) {
+                spinner->state_flags |= SPINNER_STATE_TURNING_POSITIVE;
+            } else {
+                spinner->state_flags &= ~SPINNER_STATE_TURNING_POSITIVE;
+            }
         } else {
-            flags &= ~SPINNER_STATE_TURNING_POSITIVE;
+            if ((spinner->state_flags & SPINNER_STATE_POSITIVE) != 0) {
+                spinner->state_flags |= SPINNER_STATE_TURNING_POSITIVE;
+            } else {
+                spinner->state_flags &= ~SPINNER_STATE_TURNING_POSITIVE;
+            }
         }
     }
-    spinner->state_flags = flags;
 
     i32 step = 0x10000 / spinner->type;
     if ((spinner->state_flags & SPINNER_STATE_TURNING_POSITIVE) != 0) {
