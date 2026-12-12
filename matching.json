@@ -657,7 +657,7 @@
     "src/legoapi/gizminicut.cpp": "c2ee8963194fb97e9d8f0d32816c6c584045c9516a3c29d9970e30bb7956dc9b",
     "src/legoapi/gizmo.cpp": "5f6037fe8856738f404a42d2b438622d4822a2949ef04858aef45d0204870957",
     "src/legoapi/gizmoblowups.cpp": "13895b20f8177b936c1c8ad30c1c0063cad45880121e19a2ff8ad1df62f8b3c8",
-    "src/legoapi/gizmopickups.cpp": "c71b14820d2bdd4ae27e448065bccabf7043a7d7c9fcfc2fcca94d1edd89122c",
+    "src/legoapi/gizmopickups.cpp": "d1bee255ef55d41e2158667445274c955822c3af2bc42a0cea0edd63f18a6543",
     "src/legoapi/gizobstacle.cpp": "c9f5772e78fbd334c8ad28def40e1b2f50d3ba05400efaa3005f7af7de10a29d",
     "src/legoapi/gizportal.cpp": "3872d782edac820dd30ffab3e372420cee712d468625ea2157df0f788e717fe5",
     "src/legoapi/gizrandom.cpp": "d404bb86ff25763170bd523be971e38063a25bb7e286acf4161e1bcc67789a97",
@@ -854,7 +854,7 @@
     "src/nu2api/glutils.c": "44242bb06ed14cc117c6873eaa0c8483db7eb6cf8eca30c09e35d090f0a92b82",
     "src/nu2api/keyboard_read.c": "63fee6105384935ccfbfd06962a60cedcb872aa7ce7c1eaca10551fae55881b2",
     "src/nu2api/listman.c": "09c49898e01f4834f9acb507e9a1399430d63826dfa63bbd826816031fdf663a",
-    "src/nu2api/nualloc.c": "72c202872cb30be92f6e03aef8a57ea4bbbfa1218ad3dde4fcb8c42b777c7b53",
+    "src/nu2api/nualloc.c": "f060ed0a6505e7e653a90d8e2faeca96609f1ec415dbc382b0c9d1667cd8fac9",
     "src/nu2api/nuapi.c": "e0e69b7af4febfab1682aa177218edc1645b511868754780759bf77031eec771",
     "src/nu2api/nubridge.c": "2ade4b7c8b5b775c487e61920c29a4d463a4d662e7a82ab34412d1bd863704de",
     "src/nu2api/nucore_includes.c": "d975e9b3a32a9d59880f7379d309d879f91f2b9e1f90040896838ec955133452",
@@ -1017,7 +1017,7 @@
     "build/obj/legoapi/gizminicut.obj": "29cae303b22c864aefb7ac8458951528053d0ea96d938cc2b7a9a65b263d88f5",
     "build/obj/legoapi/gizmo.obj": "4ead442c3d4a8cf094dee913417053c3a165b6e664ff5c0c9812b04273d61407",
     "build/obj/legoapi/gizmoblowups.obj": "2c444c7fa036f869a0ef09a9f378862940f3442654984210a983ab194612e1d2",
-    "build/obj/legoapi/gizmopickups.obj": "827f3bf845d50152aed9ef5022432df11c0ff9df1074d815da2b58b467c63763",
+    "build/obj/legoapi/gizmopickups.obj": "37aca6dd8ef2790ab5a64f3b0e71068712cce65b66ee271f046c48aed2e677c7",
     "build/obj/legoapi/gizobstacle.obj": "f47e4d29349ffd1a2ef180c0c63a314f634ab746880224e11f9c6a68fe8596cb",
     "build/obj/legoapi/gizportal.obj": "e7a804ae2eb8dc86cb9e27b75bf0638a1cf720439b974e8ee3639e6989cef227",
     "build/obj/legoapi/gizrandom.obj": "1daf911ac097498a18da74ad5fbedd25d0936dd6100319c72bf22c4998d39008",
@@ -1161,7 +1161,7 @@
     "build/obj/nu2api/nu3d_includes.obj": "3c7d59ee0a9ced09966a3120b5836b7748f9e6238e0cc495d7503a1e15e60870",
     "build/obj/nu2api/nu3d_pc_includes.obj": "db2fd256abcbf75eacd5cca5c04c85347a74f382d104c6011e9507d7bcdd0937",
     "build/obj/nu2api/nu3d_platform.obj": "ad3c210058ad3419e0b40bc47ba05247958129289c6a9c30707e95ed7c8c070c",
-    "build/obj/nu2api/nualloc.obj": "982a4e9675882194250af40804f2520ffb4b39b284b8f44ee599234a25de8bee",
+    "build/obj/nu2api/nualloc.obj": "1bc7dc9512eaedb2aca88f6d9c92c50d1d785f2e436499f71fa4576257d69964",
     "build/obj/nu2api/nuapi.obj": "7f29a609a6b94d7bfe3fd19d5ba4940405c991737efcde35254892922aa48366",
     "build/obj/nu2api/nubridge.obj": "544407a537598f8fbdcf89de80395da7c7b677f8a3431e8e0a32a392ebf73326",
     "build/obj/nu2api/nucore_includes.obj": "705c5eaffccc0e85d1b47b7751ecb3c80d12033b7abde6499e3a29a5d4108741",
@@ -71728,24 +71728,23 @@
       "objects": [
         {
           "unit": "src/nu2api/nualloc.c",
-          "base_size": 383,
+          "base_size": 356,
           "exact_match": false,
           "target_sha256": "f524f5ab9cac852e36d66d95be4f0c9b741137028d53b50bd86e9b0f8526b182",
-          "base_sha256": "9695ef02b803be56e817e0f6f824f388822c838276d536c53917681fe6eade04",
+          "base_sha256": "84389edf6557ede59ea1930490a65c7a2a4c08961740664169486f0a20a306c4",
           "relocation_count": 5,
           "comparison_unit": "004ef450-65677387e328",
-          "objdiff_percent": 77.804344
+          "objdiff_percent": 98.840576
         }
       ],
-      "diff_class": "structural",
-      "diff_hunks": 10,
+      "diff_class": "operand-shape",
+      "diff_hunks": 2,
       "idioms": [
-        "U3",
-        "U7",
-        "?"
+        "I4",
+        "U3"
       ],
       "status": "different",
-      "objdiff_percent": 77.804344
+      "objdiff_percent": 98.840576
     },
     {
       "name": "NuAllocDumpRecords",
@@ -133881,19 +133880,19 @@
           "base_size": 814,
           "exact_match": false,
           "target_sha256": "0c3c353e755a02990d71944ddf987c8be61a87638344b177d52d7cb5521ee41d",
-          "base_sha256": "8127a9e6066836279f89fb205b5188cb3359e33eb4b55f0b777dbcc148a40546",
+          "base_sha256": "afedc17add2e700a3dd00db61d6dfe2c59fab77c8f8db595e8867bd5df2225bd",
           "relocation_count": 10,
           "comparison_unit": "00570280-1b9bd4afd238",
-          "objdiff_percent": 99.52381
+          "objdiff_percent": 99.980156
         }
       ],
-      "diff_class": "operand-shape",
-      "diff_hunks": 1,
+      "diff_class": "stack",
+      "diff_hunks": 0,
       "idioms": [
-        "I25"
+        "U7"
       ],
       "status": "different",
-      "objdiff_percent": 99.52381
+      "objdiff_percent": 99.980156
     },
     {
       "name": "GizmoPickups_Collide",
@@ -913492,10 +913491,10 @@
     "matching_with_padding_percent": 72.61516469878539,
     "fuzzy_text_data_bytes": 6896,
     "fuzzy_denominator_bytes": 3349891,
-    "fuzzy_coverage_percent": 97.45490362456722,
+    "fuzzy_coverage_percent": 97.45725007829839,
     "mapped_functions": 15906,
     "matched_functions": 14665,
-    "objdiff_fuzzy_percent": 97.81366,
+    "objdiff_fuzzy_percent": 97.815994,
     "objdiff_total_code": 3346442,
     "image_bytes": 40067072,
     "mapped_bytes": 39329774,
@@ -914819,7 +914818,7 @@
       "metadata_sha256": "e1b7abfd571a0d62da1e606eb324ff9ae55932705d614fc67aa928442be691f8",
       "header_path": "build/data-members/all_headers.h",
       "header_sha256": "1e873d6f469895bc3df3532b6097b3a1ed4a3431241f7a7b3a7f642577b26403",
-      "geometry_object_sha256": "d5c898d65d5d78ca40c7d37a2b2e29f4ce5ecc9fa6f6a833552a5ff26277ddc0",
+      "geometry_object_sha256": "47ca9510b201a306e594ba194ba0cf244ba2a7f905637e73343e76951eb0cb61",
       "toolchain_sha256": "c4a1b51fa201190a0f051049684f4203be44a19e5a9c5b6265e7c14a0d5311bc",
       "implementation_sha256": "db6c920dfee6cbdfd88ebffcb88c8dcf396265316b3b5895402a415fc77794ac",
       "headers": {

@@ -768,18 +768,10 @@ static GIZMOPICKUP *GizmoPickups_CollideList(GAMEOBJECT *object, GIZMOPICKUP *pi
         }
         if (type->score > 0) {
             radius_x = type->shadow_extent_x * scaled_pickup;
-            if (coin_magnet) {
-                radius_y = type->shadow_extent_z * scaled_pickup;
-            } else {
-                radius_y = type->shadow_radius_z * scaled_pickup;
-            }
+            radius_y = coin_magnet ? type->shadow_extent_z * scaled_pickup : type->shadow_radius_z * scaled_pickup;
         } else {
             radius_x = type->shadow_extent_x * normal_pickup;
-            if (coin_magnet) {
-                radius_y = type->shadow_extent_z * normal_pickup;
-            } else {
-                radius_y = type->shadow_radius_z * normal_pickup;
-            }
+            radius_y = coin_magnet ? type->shadow_extent_z * normal_pickup : type->shadow_radius_z * normal_pickup;
         }
         if (object->collision_min.x > pickup->position.x + radius_x || object->collision_max.x < pickup->position.x - radius_x ||
             object->collision_min.z > pickup->position.z + radius_x || object->collision_max.z < pickup->position.z - radius_x) {
