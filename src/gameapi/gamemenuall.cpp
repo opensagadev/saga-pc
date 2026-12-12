@@ -4325,85 +4325,53 @@ extern "C" void MenuDrawCardWarning(MENU *menu) {
     }
 }
 
+static const char *MenuSettingsString(i32 index) {
+    if (!MenuSettingsStringsInitialized) {
+        MenuSettingsStringsInit();
+    }
+    return MenuSettingsStrings[index];
+}
+
 extern "C" void MenuDrawVideo(MENU *menu) {
     char text[256];
     GRAPHICS_DISPLAY_MODE *mode = &PCDeviceBackend.modes[PCDeviceBackend.requested_mode];
-    if (!MenuSettingsStringsInitialized) {
-        MenuSettingsStringsInit();
-    }
-    NuSPrintf(text, "%s: %d x %d", MenuSettingsStrings[19], mode->width, mode->height);
+    NuSPrintf(text, "%s: %d x %d", MenuSettingsString(19), mode->width, mode->height);
     DrawMenuEntryEx(menu, text, (u8)MenuA);
-    if (!MenuSettingsStringsInitialized) {
-        MenuSettingsStringsInit();
-    }
-    NuSPrintf(text, "%s: %dHz", MenuSettingsStrings[20], mode->refresh_rate);
+    NuSPrintf(text, "%s: %dHz", MenuSettingsString(20), mode->refresh_rate);
     DrawMenuEntryEx(menu, text, (u8)MenuA);
     switch (MenuVideoOptions.aspect_mode) {
         case PC_ASPECT_4_3:
-            if (!MenuSettingsStringsInitialized) {
-                MenuSettingsStringsInit();
-            }
-            NuSPrintf(text, "%s: 4:3", MenuSettingsStrings[22]);
+            NuSPrintf(text, "%s: 4:3", MenuSettingsString(22));
             break;
         case PC_ASPECT_16_9:
-            if (!MenuSettingsStringsInitialized) {
-                MenuSettingsStringsInit();
-            }
-            NuSPrintf(text, "%s: 16:9", MenuSettingsStrings[22]);
+            NuSPrintf(text, "%s: 16:9", MenuSettingsString(22));
             break;
         case PC_ASPECT_16_10:
-            if (!MenuSettingsStringsInitialized) {
-                MenuSettingsStringsInit();
-            }
-            NuSPrintf(text, "%s: 16:10", MenuSettingsStrings[22]);
+            NuSPrintf(text, "%s: 16:10", MenuSettingsString(22));
             break;
         case PC_ASPECT_AUTO: {
-            if (!MenuSettingsStringsInitialized) {
-                MenuSettingsStringsInit();
-            }
-            const char *automatic = MenuSettingsStrings[24];
-            if (!MenuSettingsStringsInitialized) {
-                MenuSettingsStringsInit();
-            }
-            NuSPrintf(text, "%s: %s", MenuSettingsStrings[22], automatic);
+            const char *automatic = MenuSettingsString(24);
+            NuSPrintf(text, "%s: %s", MenuSettingsString(22), automatic);
             break;
         }
         default:
-            if (!MenuSettingsStringsInitialized) {
-                MenuSettingsStringsInit();
-            }
-            NuSPrintf(text, "%s: ERROR", MenuSettingsStrings[22]);
+            NuSPrintf(text, "%s: ERROR", MenuSettingsString(22));
             break;
     }
     DrawMenuEntryEx(menu, text, (u8)MenuA);
     const char *value;
     if (MenuVideoOptions.hires_enabled) {
-        if (!MenuSettingsStringsInitialized) {
-            MenuSettingsStringsInit();
-        }
-        value = MenuSettingsStrings[15];
+        value = MenuSettingsString(15);
     } else {
-        if (!MenuSettingsStringsInitialized) {
-            MenuSettingsStringsInit();
-        }
-        value = MenuSettingsStrings[16];
+        value = MenuSettingsString(16);
     }
-    if (!MenuSettingsStringsInitialized) {
-        MenuSettingsStringsInit();
-    }
-    NuSPrintf(text, "%s: %s", MenuSettingsStrings[23], value);
+    NuSPrintf(text, "%s: %s", MenuSettingsString(23), value);
     DrawMenuEntryEx(menu, text, (u8)((PcWindowOptions.option459 ? 255 : 64) * MenuAlpha));
     if (!PCDeviceBackend.HasRequestedModeChanged() && !MenuVideoOptions.Changed()) {
-        if (!MenuSettingsStringsInitialized) {
-            MenuSettingsStringsInit();
-        }
-        NuSPrintf(text, "%s", MenuSettingsStrings[10]);
+        NuSPrintf(text, "%s", MenuSettingsString(10));
         DrawMenuEntryEx(menu, text, (u8)MenuA);
     } else {
-        if (!MenuSettingsStringsInitialized) {
-            MenuSettingsStringsInit();
-        }
-        NuSPrintf(text, "%s", MenuSettingsStrings[8]);
+        NuSPrintf(text, "%s", MenuSettingsString(8));
         DrawMenuEntryEx(menu, text, (u8)((menu_flash ? 255 : 0) * MenuAlpha));
     }
 }
@@ -4413,168 +4381,81 @@ extern "C" void MenuDrawEffects(MENU *menu) {
     const char *value;
     if (PcWindowOptions.usehires) {
         if (PCDeviceBackend.requested_multisample == 6) {
-            if (!MenuSettingsStringsInitialized) {
-                MenuSettingsStringsInit();
-            }
-            value = MenuSettingsStrings[31];
-            if (!MenuSettingsStringsInitialized) {
-                MenuSettingsStringsInit();
-            }
-            NuSPrintf(text, "%s: %s", MenuSettingsStrings[30], value);
+            value = MenuSettingsString(31);
+            NuSPrintf(text, "%s: %s", MenuSettingsString(30), value);
         } else {
-            if (!MenuSettingsStringsInitialized) {
-                MenuSettingsStringsInit();
-            }
-            value = MenuSettingsStrings[16];
-            if (!MenuSettingsStringsInitialized) {
-                MenuSettingsStringsInit();
-            }
-            NuSPrintf(text, "%s: %s", MenuSettingsStrings[30], value);
+            value = MenuSettingsString(16);
+            NuSPrintf(text, "%s: %s", MenuSettingsString(30), value);
         }
         DrawMenuEntryEx(menu, text, (u8)(MenuAlpha * 64.0));
     } else {
         switch (PCDeviceBackend.requested_multisample) {
             case 1:
-                if (!MenuSettingsStringsInitialized) {
-                    MenuSettingsStringsInit();
-                }
-                NuSPrintf(text, "%s: 2X", MenuSettingsStrings[30]);
+                NuSPrintf(text, "%s: 2X", MenuSettingsString(30));
                 break;
             case 2:
-                if (!MenuSettingsStringsInitialized) {
-                    MenuSettingsStringsInit();
-                }
-                NuSPrintf(text, "%s: 4X", MenuSettingsStrings[30]);
+                NuSPrintf(text, "%s: 4X", MenuSettingsString(30));
                 break;
             case 3:
-                if (!MenuSettingsStringsInitialized) {
-                    MenuSettingsStringsInit();
-                }
-                NuSPrintf(text, "%s: 8X", MenuSettingsStrings[30]);
+                NuSPrintf(text, "%s: 8X", MenuSettingsString(30));
                 break;
             case 4:
-                if (!MenuSettingsStringsInitialized) {
-                    MenuSettingsStringsInit();
-                }
-                NuSPrintf(text, "%s: 16X", MenuSettingsStrings[30]);
+                NuSPrintf(text, "%s: 16X", MenuSettingsString(30));
                 break;
             case 6:
-                if (!MenuSettingsStringsInitialized) {
-                    MenuSettingsStringsInit();
-                }
-                value = MenuSettingsStrings[31];
-                if (!MenuSettingsStringsInitialized) {
-                    MenuSettingsStringsInit();
-                }
-                NuSPrintf(text, "%s: %s", MenuSettingsStrings[30], value);
+                value = MenuSettingsString(31);
+                NuSPrintf(text, "%s: %s", MenuSettingsString(30), value);
                 break;
             default:
-                if (!MenuSettingsStringsInitialized) {
-                    MenuSettingsStringsInit();
-                }
-                value = MenuSettingsStrings[16];
-                if (!MenuSettingsStringsInitialized) {
-                    MenuSettingsStringsInit();
-                }
-                NuSPrintf(text, "%s: %s", MenuSettingsStrings[30], value);
+                value = MenuSettingsString(16);
+                NuSPrintf(text, "%s: %s", MenuSettingsString(30), value);
                 break;
         }
         DrawMenuEntryEx(menu, text, (u8)((MenuCanChangeMultisample() ? 255 : 64) * MenuAlpha));
     }
     if (MenuCanChangeShadows() && MenuVideoOptions.shadows_enabled) {
-        if (!MenuSettingsStringsInitialized) {
-            MenuSettingsStringsInit();
-        }
-        value = MenuSettingsStrings[15];
+        value = MenuSettingsString(15);
     } else {
-        if (!MenuSettingsStringsInitialized) {
-            MenuSettingsStringsInit();
-        }
-        value = MenuSettingsStrings[16];
+        value = MenuSettingsString(16);
     }
-    if (!MenuSettingsStringsInitialized) {
-        MenuSettingsStringsInit();
-    }
-    NuSPrintf(text, "%s: %s", MenuSettingsStrings[32], value);
+    NuSPrintf(text, "%s: %s", MenuSettingsString(32), value);
     DrawMenuEntryEx(menu, text, (u8)((MenuCanChangeShadows() ? 255 : 64) * MenuAlpha));
     if (MenuVideoOptions.bloom_enabled) {
-        if (!MenuSettingsStringsInitialized) {
-            MenuSettingsStringsInit();
-        }
-        value = MenuSettingsStrings[15];
+        value = MenuSettingsString(15);
     } else {
-        if (!MenuSettingsStringsInitialized) {
-            MenuSettingsStringsInit();
-        }
-        value = MenuSettingsStrings[16];
+        value = MenuSettingsString(16);
     }
-    if (!MenuSettingsStringsInitialized) {
-        MenuSettingsStringsInit();
-    }
-    NuSPrintf(text, "%s: %s", MenuSettingsStrings[33], value);
+    NuSPrintf(text, "%s: %s", MenuSettingsString(33), value);
     DrawMenuEntryEx(menu, text, 255);
     if (MenuVideoOptions.speed_blur_enabled) {
-        if (!MenuSettingsStringsInitialized) {
-            MenuSettingsStringsInit();
-        }
-        value = MenuSettingsStrings[15];
+        value = MenuSettingsString(15);
     } else {
-        if (!MenuSettingsStringsInitialized) {
-            MenuSettingsStringsInit();
-        }
-        value = MenuSettingsStrings[16];
+        value = MenuSettingsString(16);
     }
-    if (!MenuSettingsStringsInitialized) {
-        MenuSettingsStringsInit();
-    }
-    NuSPrintf(text, "%s: %s", MenuSettingsStrings[35], value);
+    NuSPrintf(text, "%s: %s", MenuSettingsString(35), value);
     DrawMenuEntryEx(menu, text, 255);
     if (!PCDeviceBackend.HasRequestedModeChanged() && !MenuVideoOptions.Changed()) {
-        if (!MenuSettingsStringsInitialized) {
-            MenuSettingsStringsInit();
-        }
-        NuSPrintf(text, "%s", MenuSettingsStrings[10]);
+        NuSPrintf(text, "%s", MenuSettingsString(10));
         DrawMenuEntryEx(menu, text, (u8)MenuA);
     } else {
-        if (!MenuSettingsStringsInitialized) {
-            MenuSettingsStringsInit();
-        }
-        NuSPrintf(text, "%s", MenuSettingsStrings[8]);
+        NuSPrintf(text, "%s", MenuSettingsString(8));
         DrawMenuEntryEx(menu, text, (u8)((menu_flash ? 255 : 0) * MenuAlpha));
     }
 }
 
 extern "C" void MenuDrawVideoConfirm(MENU *menu) {
     char text[256];
-    if (!MenuSettingsStringsInitialized) {
-        MenuSettingsStringsInit();
-    }
-    DrawMenuEntryEx(menu, (char *)MenuSettingsStrings[25], (u8)MenuA);
-    if (!MenuSettingsStringsInitialized) {
-        MenuSettingsStringsInit();
-    }
-    NuSPrintf(text, "%s (%ds)", MenuSettingsStrings[27], (i32)(MenuVideoConfirmDuration - menu->menu_time) + 1);
+    DrawMenuEntryEx(menu, (char *)MenuSettingsString(25), (u8)MenuA);
+    NuSPrintf(text, "%s (%ds)", MenuSettingsString(27), (i32)(MenuVideoConfirmDuration - menu->menu_time) + 1);
     DrawMenuEntryEx(menu, text, (u8)MenuA);
 }
 
 extern "C" void MenuDrawHiresNotice(MENU *menu) {
-    if (!MenuSettingsStringsInitialized) {
-        MenuSettingsStringsInit();
-    }
-    MenuDrawNotice((char *)MenuSettingsStrings[28], 255, 255, 255);
-    if (!MenuSettingsStringsInitialized) {
-        MenuSettingsStringsInit();
-    }
-    DrawMenuEntryEx(menu, (char *)MenuSettingsStrings[13], (u8)MenuA);
+    MenuDrawNotice((char *)MenuSettingsString(28), 255, 255, 255);
+    DrawMenuEntryEx(menu, (char *)MenuSettingsString(13), (u8)MenuA);
 }
 
 extern "C" void MenuDrawQuit(MENU *menu) {
-    if (!MenuSettingsStringsInitialized) {
-        MenuSettingsStringsInit();
-    }
-    DrawMenuEntryEx(menu, (char *)MenuSettingsStrings[3], (u8)MenuA);
-    if (!MenuSettingsStringsInitialized) {
-        MenuSettingsStringsInit();
-    }
-    DrawMenuEntryEx(menu, (char *)MenuSettingsStrings[1], (u8)MenuA);
+    DrawMenuEntryEx(menu, (char *)MenuSettingsString(3), (u8)MenuA);
+    DrawMenuEntryEx(menu, (char *)MenuSettingsString(1), (u8)MenuA);
 }

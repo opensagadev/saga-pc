@@ -9,11 +9,11 @@
 | --- | --- |
 | **Code** | |
 | &nbsp;&nbsp;↳ **Fuzzy match**: objdiff's fuzzy match over all original code, by size ([details](docs/mapping/status.md#what-the-readme-numbers-measure)). | <img src="docs/badges/fuzzy.svg" alt="97.457%" width="84" height="28"> |
-| &nbsp;&nbsp;↳ **Exact match**: byte-identical code, with the padding after it. | <img src="docs/badges/exact.svg" alt="72.614%" width="84" height="28"> |
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↳ **Functions**: 14,664 of 15,906 functions byte-identical. | <img src="docs/badges/functions-exact.svg" alt="92.192%" width="84" height="28"> |
+| &nbsp;&nbsp;↳ **Exact match**: byte-identical code, with the padding after it. | <img src="docs/badges/exact.svg" alt="72.615%" width="84" height="28"> |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↳ **Functions**: 14,665 of 15,906 functions byte-identical. | <img src="docs/badges/functions-exact.svg" alt="92.198%" width="84" height="28"> |
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↳ **Instructions**: objdiff's instruction match over the compiled functions, by size. | <img src="docs/badges/instructions.svg" alt="97.816%" width="84" height="28"> |
 | &nbsp;&nbsp;↳ **Mapped**: known code, with the padding between functions (3.3%). | <img src="docs/badges/mapped-code.svg" alt="100.000%" width="92" height="28"> |
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↳ **Named**: mapped functions with real names; 0.4% are `fun_XXXXXXXX`. | <img src="docs/badges/named-code.svg" alt="99.633%" width="84" height="28"> |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↳ **Named**: mapped functions with real names; 0.4% are `fun_XXXXXXXX`. | <img src="docs/badges/named-code.svg" alt="99.634%" width="84" height="28"> |
 | **Data** | |
 | &nbsp;&nbsp;↳ **Mapped file-backed**: known data in the executable, with its padding. | <img src="docs/badges/mapped-data.svg" alt="98.708%" width="84" height="28"> |
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↳ **Reproduced**: file-backed data we define byte-exactly ([details](docs/mapping/status.md#reproduced-data)). | <img src="docs/badges/reproduced-data.svg" alt="98.098%" width="84" height="28"> |

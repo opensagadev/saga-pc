@@ -3639,7 +3639,7 @@ address,symbol,size,ctype
 0x508f70,?MenusPrimSetColour@@YAXH@Z,108,
 0x508fe0,?MenusPushCoordinateSystem@@YAXH@Z,15,
 0x508ff0,?MenusPopCoordinateSystem@@YAXXZ,28,
-0x509010,_fun_00509010,22,
+0x509010,?MenuSettingsString@@YAPBDH@Z,22,"const char *__cdecl (i32)"
 0x509030,?IsBloomEnabled@PC_WINDOW_OPTIONS@@QAEEXZ,7,
 0x509040,?AreShadowsEnabled@PC_WINDOW_OPTIONS@@QAEEXZ,7,
 0x509050,?IsSpeedBlurEnabled@PC_WINDOW_OPTIONS@@QAEEXZ,7,
