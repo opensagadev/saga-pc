@@ -206,6 +206,8 @@ f32 StatusTrueHeroTextY = 0.3f;
 void TrueHero_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
     char text[256];
     f32 alpha = 1.0f;
+    f32 ratio;
+    f32 blend;
     if (current == 0) {
         return;
     }
@@ -214,8 +216,6 @@ void TrueHero_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 curren
             alpha = 0.0f;
             break;
         case TRUEHERO_STEP_DELAY: {
-            f32 ratio;
-            f32 blend;
             alpha = stage->step_time;
             ratio = StatusCoinsRatio(stage->step_time, stage->step_duration);
             blend = 1.0f - (NuTrigTable[((i32)(ratio * 32768.0f + 16384.0f) >> 1) & 0x7fff] + 1.0f) * 0.5f;
@@ -224,12 +224,11 @@ void TrueHero_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 curren
             break;
         }
         case TRUEHERO_STEP_FILL: {
-            f32 blend;
-            f32 time = stage->step_time;
-            if (time > 1.0f) {
-                time = 1.0f;
+            ratio = stage->step_time;
+            if (ratio > 1.0f) {
+                ratio = 1.0f;
             }
-            blend = 1.0f - (NuTrigTable[((i32)(time * 32768.0f + 16384.0f) >> 1) & 0x7fff] + 1.0f) * 0.5f;
+            blend = 1.0f - (NuTrigTable[((i32)(ratio * 32768.0f + 16384.0f) >> 1) & 0x7fff] + 1.0f) * 0.5f;
             DrawBuildUpBar(0.0f, StatusTrueHeroBarY, packet->true_hero_percent, 100, 1.0f, StatusTrueHeroBarScale, 1.0f, 0);
             sprintf(text, "%i%%", (i32)packet->true_hero_percent);
             Text3DEx(text, 0.0f, StatusTrueHeroTextY, 1.0f, StatusTrueHeroTextScale, StatusTrueHeroTextScale, StatusTrueHeroTextScale, 0,
@@ -237,29 +236,24 @@ void TrueHero_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 curren
             break;
         }
         case TRUEHERO_STEP_FULL: {
-            f32 blend;
-            f32 time;
             if (stage->step_time < 1.0f) {
-                time = stage->step_time;
+                ratio = stage->step_time;
             } else {
-                time = stage->step_time < stage->step_duration ? 1.0f : 1.0f;
+                ratio = stage->step_time < stage->step_duration ? 1.0f : 1.0f;
             }
-            blend = 1.0f - (NuTrigTable[((i32)(time * 32768.0f + 16384.0f) >> 1) & 0x7fff] + 1.0f) * 0.5f;
+            blend = 1.0f - (NuTrigTable[((i32)(ratio * 32768.0f + 16384.0f) >> 1) & 0x7fff] + 1.0f) * 0.5f;
             if (blend < 1.0f) {
                 f32 grow = blend * 0.5f + 1.0f;
                 f32 shrink = 1.0f - blend * 0.5f;
-                i32 opacity = (u8)((1.0f - blend) * 64.0f);
                 Text3DEx("100%", 0.0f, StatusTrueHeroTextY, 1.0f, StatusTrueHeroTextScale * grow, StatusTrueHeroTextScale * grow,
-                         StatusTrueHeroTextScale * grow, 0, 255, 191, 0, opacity);
+                         StatusTrueHeroTextScale * grow, 0, 255, 191, 0, (1.0f - blend) * 64.0f);
                 Text3DEx("100%", 0.0f, StatusTrueHeroTextY, 1.0f, StatusTrueHeroTextScale * shrink, StatusTrueHeroTextScale * shrink,
-                         StatusTrueHeroTextScale * shrink, 0, 255, 191, 0, opacity);
+                         StatusTrueHeroTextScale * shrink, 0, 255, 191, 0, (1.0f - blend) * 64.0f);
             }
             DrawBuildUpBar(0.0f, StatusTrueHeroBarY, packet->true_hero_percent, 100, 1.0f, StatusTrueHeroBarScale, 1.0f, 0);
             break;
         }
         case TRUEHERO_STEP_HOLD: {
-            f32 ratio;
-            f32 blend;
             alpha = 1.0f - stage->step_time;
             if (stage->type == STATUS_STAGE_TRUE_JEDI_SCORE && alpha > 0.0f) {
                 sprintf(text, "%i%%", (i32)packet->true_hero_percent);
