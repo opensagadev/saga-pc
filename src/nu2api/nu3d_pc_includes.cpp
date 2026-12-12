@@ -1444,6 +1444,35 @@ static void PCDisplayHandlerSetZMode(i32 mode) {
     }
 }
 
+/* PIX event groups of the display list passes. */
+enum NUDISPLAYLIST_PERF_EVENT {
+    NUDISPLAYLIST_PERF_3D_RENDER = 2,
+    NUDISPLAYLIST_PERF_POST_EFFECT = 3,
+    NUDISPLAYLIST_PERF_SHADOW = 4,
+    NUDISPLAYLIST_PERF_DEFERRED = 5,
+    NUDISPLAYLIST_PERF_BLOOM_DOF = 6,
+};
+
+static void NuDisplayListPerfBeginEvent(i32 event) {
+    switch (event) {
+        case NUDISPLAYLIST_PERF_3D_RENDER:
+            D3DPERF_BeginEvent(0xffffffff, L"3D render");
+            break;
+        case NUDISPLAYLIST_PERF_POST_EFFECT:
+            D3DPERF_BeginEvent(0xffffffff, PostEffectRenderLabel);
+            break;
+        case NUDISPLAYLIST_PERF_SHADOW:
+            D3DPERF_BeginEvent(0xffffffff, PostShadowRenderLabel);
+            break;
+        case NUDISPLAYLIST_PERF_DEFERRED:
+            D3DPERF_BeginEvent(0xffffffff, PostDeferredLabel);
+            break;
+        case NUDISPLAYLIST_PERF_BLOOM_DOF:
+            D3DPERF_BeginEvent(0xffffffff, L"bloom/dof");
+            break;
+    }
+}
+
 extern "C" void NuDisplayListPerfEndEvent(void) {
     D3DPERF_EndEvent();
 }
@@ -10218,7 +10247,7 @@ extern "C" i32 NuRndrSwapScreen(i32 mode) {
             PCDeviceSetRenderState(D3DRS_STENCILENABLE, 0);
         }
         if (scene->scene_id != -1) {
-            D3DPERF_BeginEvent((D3DCOLOR)-1, L"3D render");
+            NuDisplayListPerfBeginEvent(NUDISPLAYLIST_PERF_3D_RENDER);
             NuDisplayListDrawRenderScene(scene->scene_id);
             D3DPERF_EndEvent();
         }

@@ -8478,7 +8478,7 @@ address,symbol,size,ctype
 0x5f8910,?PcDisplaySetHandlerMaterial@@YAXPAUnumtl_s@@@Z,6,
 0x5f8920,_NuDisplayHandlerGetMaterial,6,
 0x005f8930,?PCDisplayHandlerSetZMode@@YAXH@Z,140,
-0x5f89c0,_fun_005f89c0,100,
+0x5f89c0,?NuDisplayListPerfBeginEvent@@YAXH@Z,100,"void __cdecl (i32)"
 0x5f8a30,_NuDisplayListPerfEndEvent,5,
 0x5f8a40,_PcGetDefaultFramebuffer,6,
 0x005f8a50,_PCGraphicsGetBoundFramebuffer,6,PC_FRAMEBUFFER *__cdecl(void)
