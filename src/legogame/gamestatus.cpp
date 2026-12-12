@@ -858,13 +858,13 @@ void Coins_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) 
         f32 coin_y = STATSPOS2Y;
         f32 total_y = coin_y;
         f32 scale = StatusCoinsScale;
+        f32 ratio;
+        f32 blend;
         switch (stage->step) {
             case STATUS_STEP_START:
                 alpha = 0.0f;
                 break;
             case COINS_STEP_DELAY: {
-                f32 ratio;
-                f32 blend;
                 alpha = stage->step_time;
                 ratio = stage->step_time / stage->step_duration;
                 blend = 1.0f - (NuTrigTable[((i32)(ratio * 32768.0f + 16384.0f) >> 1) & 0x7fff] + 1.0f) * 0.5f;
@@ -880,8 +880,6 @@ void Coins_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) 
                 scale = StatusCoinsScale;
                 break;
             case COINS_STEP_HOLD: {
-                f32 ratio;
-                f32 blend;
                 alpha = 1.0f - stage->step_time;
                 ratio = 1.0f - stage->step_time / stage->step_duration;
                 blend = 1.0f - (NuTrigTable[((i32)(ratio * 32768.0f + 16384.0f) >> 1) & 0x7fff] + 1.0f) * 0.5f;
