@@ -301,16 +301,11 @@ extern "C" {
             f32 accumulated = (f64)elapsed + (f64)stage->step_time;
             stage->step_time = accumulated;
             if (stage->step_time >= 0.5f) {
-                i32 player = 0;
-                do {
-                    if (selected != 0) {
-                        break;
-                    }
-                    if (moved_up != 0 || moved_down != 0) {
-                        break;
-                    }
+                i32 player;
+                for (player = 0; player < 2 && selected == 0 && moved_up == 0 && moved_down == 0; ++player) {
+                    GAMEPAD *pad = &GamePadStorage[player];
                     if (packet->player_active[player] != 0) {
-                        if ((GamePadStorage[player].buttons_pressed & GAMEPAD_MENUSELECT) != 0) {
+                        if ((pad->buttons_pressed & GAMEPAD_MENUSELECT) != 0) {
                             selected = 1;
                         } else if (((packet->flags_word & STATUSPACKET_FREE_PLAY) == 0 &&
                                     (packet->flags_word & STATUSPACKET_NEXT_AREA_UNLOCKED) != 0 &&
@@ -318,23 +313,20 @@ extern "C" {
                                      Game.area_save[packet->next_area].complete != 0)) ||
                                    (packet->flags_word & STATUSPACKET_BONUS_MODE) != 0 || packet->challenge_state != CHALLENGE_OFF ||
                                    packet->mission_state != MISSION_STATE_NONE) {
-                            if (status_prompt > 0) {
-                                if ((GamePadStorage[player].left_pressed & GAMEPAD_DUP) != 0 ||
-                                    (GamePadStorage[player].buttons_pressed & GAMEPAD_DUP) != 0) {
-                                    GameAudio_PlaySfx(0x2f, NULL, 0, 0);
-                                    status_prompt--;
-                                    moved_up = 1;
-                                }
-                            } else if (status_prompt < 1 && ((GamePadStorage[player].left_pressed & GAMEPAD_DDOWN) != 0 ||
-                                                             (GamePadStorage[player].buttons_pressed & GAMEPAD_DDOWN) != 0)) {
+                            if (status_prompt > 0 &&
+                                ((pad->left_pressed & GAMEPAD_DUP) != 0 || (pad->buttons_pressed & GAMEPAD_DUP) != 0)) {
+                                GameAudio_PlaySfx(0x2f, NULL, 0, 0);
+                                status_prompt--;
+                                moved_up = 1;
+                            } else if (status_prompt < 1 &&
+                                       ((pad->left_pressed & GAMEPAD_DDOWN) != 0 || (pad->buttons_pressed & GAMEPAD_DDOWN) != 0)) {
                                 GameAudio_PlaySfx(0x2f, NULL, 0, 0);
                                 status_prompt++;
                                 moved_down = 1;
                             }
                         }
                     }
-                    ++player;
-                } while (player < 2);
+                }
                 if (selected != 0) {
                     if ((packet->flags_word & STATUSPACKET_NEXT_AREA_UNLOCKED) != 0 && packet->next_area != -1 &&
                         (packet->area->flags & AREAFLAG_ENDING_AREA) == 0 && Game.area_save[packet->next_area].complete == 0) {
