@@ -933,6 +933,18 @@ extern "C" {
         PCDeviceSetVertexDeclaration(screen_colour_uv_declaration);
     }
 
+    // A sampler tuple is a render texture's flags word and the extra word after it.
+    static void PCGraphicsSamplerTupleReset(u32 *tuple) {
+        tuple[1] = 0;
+        tuple[0] = 0x012449d0;
+    }
+
+    static i32 PCGraphicsSamplerTupleEqual(const i32 *state, const u32 *tuple) {
+        u32 flags = state[0];
+        u32 extra = state[1];
+        return flags == tuple[0] && extra == tuple[1];
+    }
+
     static i32 PCGraphicsFilterMode(i32 mode) {
         switch (mode) {
             case 0:
@@ -1156,8 +1168,7 @@ extern "C" {
         texture->pool = 0;
         texture->resource = NULL;
         texture->external_id = -1;
-        texture->sampler_extra = 0;
-        texture->flags = 0x012449d0;
+        PCGraphicsSamplerTupleReset(&texture->flags);
         if (texture->surface != NULL) {
             texture->surface->methods->release(texture->surface);
             texture->surface = NULL;
@@ -1185,8 +1196,7 @@ extern "C" {
         texture->pool = pool;
         texture->external_id = -1;
         texture->surface = NULL;
-        texture->sampler_extra = 0;
-        texture->flags = 0x012449d0;
+        PCGraphicsSamplerTupleReset(&texture->flags);
         if (format == PC_GRAPHICS_FORMAT_D24S8) {
             texture->pool = 0;
             texture->mip_count = 1;
@@ -1233,8 +1243,7 @@ extern "C" {
         texture->usage = description.usage & 1;
         texture->pool = description.pool;
         texture->external_id = id;
-        texture->sampler_extra = 0;
-        texture->flags = 0x012449d0;
+        PCGraphicsSamplerTupleReset(&texture->flags);
     }
 
     i32 PCGraphicsTextureGetExternalId(GRAPHICS_RENDER_TEXTURE *texture) {
@@ -8125,7 +8134,7 @@ extern "C" {
     static void PCGraphicsBindStageTexture(u32 stage, GRAPHICS_RENDER_TEXTURE *texture) {
         if (texture != NULL) {
             const u32 *tuple = &texture->flags;
-            if ((u32)PCDeviceSamplerInvalidation[stage][0] != tuple[0] || (u32)PCDeviceSamplerInvalidation[stage][1] != tuple[1]) {
+            if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[stage], tuple)) {
                 PCGraphicsSetSamplerTuple(stage, tuple);
             }
             PCDeviceSetTexture(stage, texture->resource);
@@ -8377,19 +8386,19 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             PCDeviceSetPixelShaderConstantsF(0, weights, 1);
             u32 level = input_lod & 15;
             input->flags = (((input->flags & 0xfca5dbf0) | level) & 0xffffff0f) | ((level | 0xa41b0) << 4);
-            if ((u32)PCDeviceSamplerInvalidation[0][0] != input->flags || (u32)PCDeviceSamplerInvalidation[0][1] != input->sampler_extra) {
+            if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[0], &input->flags)) {
                 PCGraphicsSetSamplerTuple(0, &input->flags);
             }
             PCDeviceSetTexture(0, input->resource);
-            if ((u32)PCDeviceSamplerInvalidation[1][0] != input->flags || (u32)PCDeviceSamplerInvalidation[1][1] != input->sampler_extra) {
+            if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[1], &input->flags)) {
                 PCGraphicsSetSamplerTuple(1, &input->flags);
             }
             PCDeviceSetTexture(1, input->resource);
-            if ((u32)PCDeviceSamplerInvalidation[2][0] != input->flags || (u32)PCDeviceSamplerInvalidation[2][1] != input->sampler_extra) {
+            if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[2], &input->flags)) {
                 PCGraphicsSetSamplerTuple(2, &input->flags);
             }
             PCDeviceSetTexture(2, input->resource);
-            if ((u32)PCDeviceSamplerInvalidation[3][0] != input->flags || (u32)PCDeviceSamplerInvalidation[3][1] != input->sampler_extra) {
+            if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[3], &input->flags)) {
                 PCGraphicsSetSamplerTuple(3, &input->flags);
             }
             PCDeviceSetTexture(3, input->resource);
@@ -8412,7 +8421,7 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
                     NuDisplayHandlerPixelShaderCache = NULL;
                 }
             }
-            if ((u32)PCDeviceSamplerInvalidation[0][0] != input->flags || (u32)PCDeviceSamplerInvalidation[0][1] != input->sampler_extra) {
+            if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[0], &input->flags)) {
                 PCGraphicsSetSamplerTuple(0, &input->flags);
             }
             PCDeviceSetTexture(0, input->resource);
@@ -9995,7 +10004,7 @@ void NuMainFilter::RenderBloom() {
         viewport.max_z = 1.0f;
         NuVpSubmit(&viewport);
         u32 *tuple = &normal_texture->flags;
-        if ((u32)PCDeviceSamplerInvalidation[0][0] != tuple[0] || (u32)PCDeviceSamplerInvalidation[0][1] != tuple[1]) {
+        if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[0], tuple)) {
             PCGraphicsSetSamplerTuple(0, tuple);
         }
         PCDeviceSetTexture(0, normal_texture->resource);

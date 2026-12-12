@@ -8412,8 +8412,8 @@ address,symbol,size,ctype
 0x5f7890,?GetTargetCount@PC_DEVICE_BACKEND@@QAEGXZ,8,
 0x5f78a0,?RequiresPow2Textures@PC_DEVICE_BACKEND@@QAEHXZ,23,
 0x5f78c0,?SetScreenColourUvDeclaration@PC_DEVICE_BACKEND@@QAEXXZ,14,
-0x5f78d0,_fun_005f78d0,14,
-0x5f78e0,_fun_005f78e0,23,
+0x5f78d0,_PCGraphicsSamplerTupleReset,14,"void __cdecl (u32 *)"
+0x5f78e0,_PCGraphicsSamplerTupleEqual,23,"i32 __cdecl (const i32 *, const u32 *)"
 0x5f7900,_PCGraphicsFilterMode,56,
 0x5f7940,_PCGraphicsAddressMode,56,
 0x5f7980,_PCGraphicsFormatToD3d,92,
