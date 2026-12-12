@@ -357,19 +357,16 @@ void *NuAllocCheckRecords(void) {
     NUALLOC_RECORD *record;
     NUALLOC_TAIL *tail;
     char *file;
-    i32 different;
 
     record = NuAllocRecordHead;
     while (record != NULL) {
         tail = (NUALLOC_TAIL *)((char *)(record + 1) + record->requested_size);
         file = (char *)(tail + 1);
-        different = memcmp(record->header_metadata, NuAllocHeaderMetadata, sizeof(record->header_metadata));
-        if (different != 0) {
+        if (memcmp(record->header_metadata, NuAllocHeaderMetadata, sizeof(record->header_metadata)) != 0) {
             NuAllocReport(record, file, record->source_line);
             return record;
         }
-        different = memcmp(tail, NuAllocTailMetadata, sizeof(*tail));
-        if (different != 0) {
+        if (memcmp(tail, NuAllocTailMetadata, sizeof(*tail)) != 0) {
             NuAllocReport(tail, file, record->source_line);
             return tail;
         }
