@@ -2693,13 +2693,13 @@ extern "C" {
         CutScriptAppCommands = commands;
     }
 
-    CUT_TRIGGER_SET *CutTriggerPendingSetList = NULL;
+    static CUT_TRIGGER_SET *CutTriggerPendingSetList = NULL;
 
     void CutTriggerClearPending(void) {
         CutTriggerPendingSetList = NULL;
     }
 
-    CUT_TRIGGER_SET *CutTriggerSetList = NULL;
+    static CUT_TRIGGER_SET *CutTriggerSetList = NULL;
 
     void CutTriggerClearLists(void) {
         CutTriggerPendingSetList = NULL;
@@ -2707,23 +2707,15 @@ extern "C" {
     }
 
     void CutTriggerActivatePending(void) {
-        CUT_TRIGGER_SET *set = CutTriggerPendingSetList;
-        CUT_TRIGGER_SET *list;
-        CUT_TRIGGER_SET *current;
-        if (set != NULL) {
-            list = CutTriggerSetList;
-            do {
-                current = set;
-                set = set->next;
-                current->next = list;
-                if (list != NULL) {
-                    list->prev = current;
-                }
-                current->prev = NULL;
-                list = current;
-            } while (set != NULL);
-            CutTriggerSetList = list;
-            CutTriggerPendingSetList = set;
+        while (CutTriggerPendingSetList != NULL) {
+            CUT_TRIGGER_SET *set = CutTriggerPendingSetList;
+            CutTriggerPendingSetList = set->next;
+            set->next = CutTriggerSetList;
+            if (CutTriggerSetList != NULL) {
+                CutTriggerSetList->prev = set;
+            }
+            set->prev = NULL;
+            CutTriggerSetList = set;
         }
     }
 
