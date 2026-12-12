@@ -9696,7 +9696,7 @@ address,symbol,size,ctype
 0x619d10,_EduiTextPickNextRow,43,
 0x619d40,_EduiTextPickPreviousColumn,46,
 0x619d70,_EduiTextPickNextColumn,53,
-0x619db0,_fun_00619db0,30,
+0x619db0,_EduiTextPickAccept,30,"void __cdecl (edui_textpicker_s *, eduimenu_s *, eduiitem_s *, FRAME_PAD *)"
 0x619dd0,_EduiTextPickCopy,36,
 0x619e00,_EduiTextPickPaste,86,
 0x619e60,_EduiTextPickInsert,89,

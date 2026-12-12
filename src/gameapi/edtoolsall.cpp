@@ -1314,6 +1314,12 @@ extern "C" {
         }
     }
 
+    static void EduiTextPickAccept(edui_textpicker_s *picker, eduimenu_s *menu, eduiitem_s *item, FRAME_PAD *pad) {
+        if (picker->callback) {
+            picker->callback(menu, item, pad->digital_buttons);
+        }
+    }
+
     char EduiTextCopyBuffer[64] = {0};
 
     /* Copies the text into the copy buffer when copying is allowed. */
@@ -5739,9 +5745,7 @@ extern "C" {
             switch (key) {
                 case DIK_ESCAPE:
                 case DIK_RETURN:
-                    if (picker->callback) {
-                        picker->callback(menu, &picker->base, pad->digital_buttons);
-                    }
+                    EduiTextPickAccept(picker, menu, &picker->base, pad);
                     break;
                 case DIK_LEFT:
                     EduiTextPickPreviousColumn(picker);
@@ -7098,8 +7102,8 @@ extern "C" {
         if (pad->digital_buttons_pressed & PAD_BUTTON_RIGHT) {
             EduiTextPickNextColumn(picker);
         }
-        if ((pad->digital_buttons_pressed & PAD_BUTTON_TRIANGLE) && picker->callback) {
-            picker->callback(menu, &picker->base, pad->digital_buttons);
+        if (pad->digital_buttons_pressed & PAD_BUTTON_TRIANGLE) {
+            EduiTextPickAccept(picker, menu, &picker->base, pad);
         }
         if ((pad->digital_buttons & (PAD_BUTTON_L1 | PAD_BUTTON_R1)) == 0xc) {
             EduiTextPickPaste(picker);
