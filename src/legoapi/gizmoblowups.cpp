@@ -855,7 +855,6 @@ void GizmoBlowupEarlyUpdate(void *world_ptr, void *data, f32 delta_time) {
     i32 particle;
     f32 x;
     f32 z;
-    f32 radius;
     f32 end_frame;
     NUMTX matrix;
     if (!world) {
@@ -874,17 +873,23 @@ void GizmoBlowupEarlyUpdate(void *world_ptr, void *data, f32 delta_time) {
                 }
                 x = (blowup->bounds_max.x - blowup->bounds_min.x) * 0.5f;
                 z = (blowup->bounds_max.z - blowup->bounds_min.z) * 0.5f;
-                radius = x < z ? z : x;
-                PushAway(&blowup->mid_position, radius, &blowup->bounds_min, &blowup->bounds_max, NULL, NULL, 1.0f, 4);
+                if (z > x) {
+                    x = z;
+                }
+                PushAway(&blowup->mid_position, x, &blowup->bounds_min, &blowup->bounds_max, NULL, NULL, 1.0f, 4);
             }
         }
         animation = (NUINSTANIM *)NuSpecialGetInstAnim(&blowup->type->animated_special);
-        if ((blowup->active && !(blowup->status_flags & BLOWUP_STATUS_BLOWN_UP)) || (blowup->status_flags & 0x20000)) {
+        if ((!blowup->active || (blowup->status_flags & BLOWUP_STATUS_BLOWN_UP)) && !(blowup->status_flags & 0x20000)) {
+            if (!blowup->active && animation && (animation->flags & NUINSTANIM_FLAG_PLAYING)) {
+                animation->flags &= ~NUINSTANIM_FLAG_PLAYING;
+            }
+        } else {
             if (blowup->draw_flags & BLOWUP_OPTION_FOLLOW_ANIMATION) {
                 blowup->transform = *NuSpecialGetInstanceMtx(&blowup->type->animated_special);
                 blowup->status_flags |= 0x10000;
             }
-            if (blowup->status_flags & 0x10000) {
+            if (blowup->update_mid_position) {
                 UpdateMidPos(blowup);
             }
             if (animation) {
@@ -910,11 +915,11 @@ void GizmoBlowupEarlyUpdate(void *world_ptr, void *data, f32 delta_time) {
                     blowup->mid_position.y = blowup->position.y + matrix.translation.y;
                     blowup->mid_position.z = blowup->position.z + matrix.translation.z;
                     if (blowup->animation_time >= end_frame) {
-                        if (animation->flags & NUINSTANIM_FLAG_REPEATING) {
-                            blowup->animation_time = 0.0f;
-                        } else {
+                        if (!(animation->flags & NUINSTANIM_FLAG_REPEATING)) {
                             blowup->animation_time = blowup->type->animation_start_frame;
                             blowup->status_flags |= 0x1000000;
+                        } else {
+                            blowup->animation_time = 0.0f;
                         }
                     }
                 }
@@ -938,7 +943,7 @@ void GizmoBlowupEarlyUpdate(void *world_ptr, void *data, f32 delta_time) {
                     blowup->status_flags &= ~0x20000;
                 }
             }
-            if (blowup->status_flags & 0x1000000) {
+            if (blowup->blowup_pending) {
                 GizmoBlowupBlowup(blowup, 1, -1, 1, NULL, 1);
             }
             for (particle = 7; particle < 9; ++particle) {
@@ -947,8 +952,6 @@ void GizmoBlowupEarlyUpdate(void *world_ptr, void *data, f32 delta_time) {
                                                       NULL);
                 }
             }
-        } else if (!blowup->active && animation && (animation->flags & NUINSTANIM_FLAG_PLAYING)) {
-            animation->flags &= ~NUINSTANIM_FLAG_PLAYING;
         }
     }
 }

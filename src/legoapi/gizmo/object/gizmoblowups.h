@@ -178,15 +178,17 @@ typedef struct GIZMOBLOWUP { // size 0x114
     union { // size 0x4
         u32 status_flags;
 
-        struct {                       // size 0x4
-            u32 blown_up : 1;          // 0x094:0
-            u32 unknown_status_1 : 13; // 0x094:1
-            u32 visible : 1;           // 0x094:14
-            u32 drawn : 1;             // 0x094:15
-            u32 unknown_status_16 : 7; // 0x094:16
-            u32 active : 1;            // 0x094:23
-            u32 unknown_status_24 : 4; // 0x094:24
-            u32 secondary_output : 1;  // 0x094:28
+        struct {                         // size 0x4
+            u32 blown_up : 1;            // 0x094:0
+            u32 unknown_status_1 : 13;   // 0x094:1
+            u32 visible : 1;             // 0x094:14
+            u32 drawn : 1;               // 0x094:15
+            u32 update_mid_position : 1; // 0x094:16
+            u32 unknown_status_17 : 6;   // 0x094:17
+            u32 active : 1;              // 0x094:23
+            u32 blowup_pending : 1;      // 0x094:24
+            u32 unknown_status_25 : 3;   // 0x094:25
+            u32 secondary_output : 1;    // 0x094:28
         };
     }; // 0x094
 
