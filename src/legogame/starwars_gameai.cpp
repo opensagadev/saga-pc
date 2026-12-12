@@ -662,11 +662,12 @@ i32 StarWars_PrepareJump(AIPACKET *packet, APIOBJECT *object, i32 checks) {
                     packet->path_connection_state = AIJUMP_NONE;
                 }
             }
-            goto check;
+        } else {
+            packet->path_connection_state = AIJUMP_NONE;
         }
+    } else {
+        packet->path_connection_state = AIJUMP_NONE;
     }
-    packet->path_connection_state = AIJUMP_NONE;
-check:
     if (packet->path_connection_state != AIJUMP_NONE) {
         offset.x = destination->position.x - source->position.x;
         offset.y = 0.0f;
