@@ -136,18 +136,16 @@ extern "C" {
         GAMEOBJECT *owner;
         u32 flags;
         i32 destination_index = 0;
+        AIPATHNODE *source = NULL;
         AIPATHNODE *destination = NULL;
         NUVEC offset;
         AIPATHCNX *connection;
-        AIPATHNODE *source = NULL;
         f32 distance;
         f32 radius;
         i32 ready = 0;
         f32 jump_distance;
         i32 skip_ahead;
         GAMEOBJECT *other;
-        f64 tolerance;
-        f32 clearance;
 
         owner = object->owner;
         flags = packet->path_info.connection->traversal_flags[packet->path_info.direction] & packet->capabilities;
@@ -172,7 +170,7 @@ extern "C" {
                         if (distance < source->radius) {
                             packet->path_connection_state = AIJUMP_NONE;
                         }
-                    } else if (distance > (f64)packet->path_info.connection->horizontal_distance - destination->radius) {
+                    } else if (distance > packet->path_info.connection->horizontal_distance - destination->radius) {
                         packet->path_connection_state = AIJUMP_NONE;
                     }
                 }
@@ -193,10 +191,10 @@ extern "C" {
             NuVecScale(&offset, &offset, radius / packet->path_info.connection->horizontal_distance);
             NuVecAdd(&packet->movement_destination, &source->position, &offset);
             distance = NuVecXZDistSqr(&object->position, &packet->movement_destination, &offset);
-            if (checks != 0 && (distance < (f64)ai_moveradius * ai_moveradius || owner->respawn_timer > jump_stuck_time ||
+            if (checks != 0 && (distance < ai_moveradius * ai_moveradius || owner->respawn_timer > jump_stuck_time ||
                                 owner->player.character_context == CHARACTER_CONTEXT_TIGHTROPE)) {
-                packet->movement_destination = object->position;
                 ready = 1;
+                packet->movement_destination = object->position;
             }
             packet->movement_stopping_distance = 0.0f;
             if ((flags & 4) != 0) {
@@ -243,7 +241,7 @@ extern "C" {
                     } else {
                         distance = NuVecDist(&object->position, &destination->position, &offset);
                         if (((destination->runtime_flags | source->runtime_flags) & 2) == 0 ||
-                            (f64)distance - destination->radius > jump_distance) {
+                            distance - destination->radius > jump_distance) {
                             packet->path_connection_state = AIJUMP_RUN_UP;
                             if ((destination->runtime_flags & 2) == 0) {
                                 owner->ai_jump_destination_distance = distance;
@@ -258,18 +256,17 @@ extern "C" {
                         packet->path_connection_state = AIJUMP_TAKE_OFF;
                     } else {
                         distance = NuVecDist(&object->position, &destination->position, &offset);
-                        if (((destination->runtime_flags | source->runtime_flags) & 2) != 0 &&
-                            !((f64)distance - destination->radius < jump_distance)) {
-                            break;
-                        }
-                        if (((destination->runtime_flags | source->runtime_flags) & 2) == 0) {
-                            owner->ai_jump_destination_distance = 0.0f;
-                        }
-                        if (!(distance > owner->ai_jump_destination_distance)) {
-                            owner->ai_jump_destination_distance = distance;
-                        } else {
-                            packet->path_connection_state = AIJUMP_TAKE_OFF;
-                            owner->ai_jump_destination_distance = 0.0f;
+                        if (((destination->runtime_flags | source->runtime_flags) & 2) == 0 ||
+                            distance - destination->radius < jump_distance) {
+                            if (((destination->runtime_flags | source->runtime_flags) & 2) == 0) {
+                                owner->ai_jump_destination_distance = 0.0f;
+                            }
+                            if (distance > owner->ai_jump_destination_distance) {
+                                packet->path_connection_state = AIJUMP_TAKE_OFF;
+                                owner->ai_jump_destination_distance = 0.0f;
+                            } else {
+                                owner->ai_jump_destination_distance = distance;
+                            }
                         }
                     }
                     break;
@@ -296,35 +293,31 @@ extern "C" {
                                 (other->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0 || other->dead != 0) {
                                 continue;
                             }
-                            if (other != player && other->ai_packet.path_info.connection == packet->path_info.connection &&
+                            if (other != player && other->ai_packet.path_info.connection == connection &&
                                 other->ai_packet.special_move_node == NULL &&
                                 other->ai_packet.path_update_flag < packet->path_connection_state) {
                                 continue;
                             }
-                            tolerance = 0.5 * ai_moveradius;
-                            if (owner->collision_min.y > destination->position.y + tolerance) {
-                                if (other->collision_min.y > destination->position.y + tolerance) {
+                            if (owner->collision_min.y > destination->position.y + 0.5 * ai_moveradius) {
+                                if (other->collision_min.y > destination->position.y + 0.5 * ai_moveradius) {
                                     continue;
                                 }
-                            } else if (destination->position.y - tolerance > owner->collision_min.y &&
-                                       destination->position.y - tolerance > other->collision_min.y) {
+                            } else if (destination->position.y - 0.5 * ai_moveradius > owner->collision_min.y &&
+                                       destination->position.y - 0.5 * ai_moveradius > other->collision_min.y) {
                                 continue;
                             }
-                            clearance = other->ai_packet.mover_height + other->ai_packet.mover_height + packet->mover_height;
+                            radius = other->ai_packet.mover_height + other->ai_packet.mover_height + packet->mover_height;
                             offset.x = other->position.x - destination->position.x;
-                            if (!(clearance > offset.x && offset.x > -clearance)) {
+                            if (!(offset.x < radius && offset.x > -radius)) {
                                 continue;
                             }
                             offset.z = other->position.z - destination->position.z;
-                            if (!(clearance > offset.z && offset.z > -clearance)) {
-                                continue;
-                            }
-                            if (!(other->collision_max.y >= destination->position.y) ||
-                                other->collision_min.y > owner->scaled_height + destination->position.y) {
+                            if (!(offset.z < radius && offset.x > -radius) || !(other->collision_max.y >= destination->position.y) ||
+                                !(other->collision_min.y <= destination->position.y + owner->scaled_height)) {
                                 continue;
                             }
                             distance = offset.x * offset.x + offset.z * offset.z;
-                            if (!((f64)clearance * clearance > distance)) {
+                            if (!(distance < radius * radius)) {
                                 continue;
                             }
                             packet->path_connection_state = AIJUMP_APPROACH;
