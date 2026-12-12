@@ -8464,7 +8464,7 @@ address,symbol,size,ctype
 0x5f8720,?PcShaderSetMaterial@@YAXPAVNuShaderObject@@PAUnumtl_s@@@Z,11,
 0x5f8730,_fun_005f8730,3,
 0x5f8740,_fun_005f8740,5,
-0x5f8750,_fun_005f8750,16,
+0x5f8750,?PCShaderObjectHasUniform@@YAHPAVNuShaderObject@@H@Z,16,"i32 __cdecl (NuShaderObject *, i32)"
 0x5f8760,_PCDeviceHardwareVertexProcessingGet,6,
 0x5f8770,?PcShaderSetWorld@@YAXPBM@Z,12,
 0x5f8780,?PcShaderSetWorldTranspose@@YAXPBM@Z,16,

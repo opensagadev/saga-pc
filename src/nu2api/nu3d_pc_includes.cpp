@@ -1331,6 +1331,10 @@ static void PcShaderSetMaterial(NuShaderObject *shader, NUMTL *material) {
     PCShaderSetMaterialParameters(shader, material);
 }
 
+static i32 PCShaderObjectHasUniform(NuShaderObject *object, i32 uniform) {
+    return object->parameters[uniform].register_index >= 0;
+}
+
 extern "C" {
 
     i32 PCDeviceHardwareVertexProcessingGet(void) {
@@ -9179,7 +9183,7 @@ extern "C" void NuDisplayListMaterial(void *arg) {
     u32 write_mask = ~shader->stage_flags & 8;
     PCDeviceBackend.SetColorWriteMask(write_mask >> 3, write_mask >> 3, 3);
     if (PCDeviceHardwareVertexProcessingPC != PC_SHADER_MODEL_3_0 && PCShaderCurrentObject() != NULL) {
-        if (PCShaderCurrentObject() != NULL && (PCShaderCurrentObject())->parameters[0x4f].register_index >= 0) {
+        if (PCShaderCurrentObject() != NULL && PCShaderObjectHasUniform(PCShaderCurrentObject(), SHADER_UNIFORM_VERTEX_GROUP_STATES)) {
             for (i32 i = 0; i < 32; ++i) {
                 NUVEC4 group;
                 group.x = 1.0f;
