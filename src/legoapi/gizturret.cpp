@@ -1250,6 +1250,8 @@ extern "C" {
                                         void *object_pointer, NUVEC *origin, NUVEC *direction, f32 radius, f32 range_squared,
                                         i32 directional, i32 planar, i32 bolt_id) {
         BOLTTYPE *type = BoltType_FindByID(bolt_id, WORLD);
+        NUVEC *previous_position = NULL;
+        NUVEC *best_position = NULL;
         u16 near_angle = TargetDeg_Near;
         u16 mid_angle = TargetDeg_Mid;
         u16 far_angle = TargetDeg_Far;
@@ -1260,16 +1262,12 @@ extern "C" {
         GIZTURRET_s *turret;
         NUVEC *position;
         GIZMO *best;
-        GIZMO *previous = NULL;
-        NUVEC *best_position;
-        NUVEC *previous_position = NULL;
+        GIZMO *previous;
         f32 best_distance;
         NUVEC direction_copy;
         NUVEC delta;
-        f32 minimum_x;
-        f32 minimum_z;
-        f32 maximum_x;
-        f32 maximum_z;
+        NUVEC minimum;
+        NUVEC maximum;
         f32 distance;
         f32 dot;
         u16 target_angle;
@@ -1277,12 +1275,12 @@ extern "C" {
         if (set != NULL && type != NULL) {
             best_distance = 1000000000.0f;
             best = NULL;
-            best_position = NULL;
+            previous = NULL;
             direction_copy = *direction;
-            minimum_x = origin->x - radius;
-            minimum_z = origin->z - radius;
-            maximum_x = origin->x + radius;
-            maximum_z = origin->z + radius;
+            minimum.x = origin->x - radius;
+            minimum.z = origin->z - radius;
+            maximum.x = origin->x + radius;
+            maximum.z = origin->z + radius;
             if (directional != 0 && (type->flags_60 & 0x20000) != 0) {
                 direction_copy.y = 0.0f;
                 NuVecNorm(&direction_copy, &direction_copy);
@@ -1299,7 +1297,7 @@ extern "C" {
                 if (position == NULL) {
                     continue;
                 }
-                if (position->x < minimum_x || position->x > maximum_x || position->z < minimum_z || position->z > maximum_z) {
+                if (position->x < minimum.x || position->x > maximum.x || position->z < minimum.z || position->z > maximum.z) {
                     continue;
                 }
                 if (planar == 0) {
@@ -1311,7 +1309,7 @@ extern "C" {
                     continue;
                 }
                 if (directional == 0) {
-                    NuVecRotateY(&delta, &v001, NuAtan2D(position->x - origin->x, position->z - origin->z));
+                    NuVecRotateY(&direction_copy, &v001, NuAtan2D(position->x - origin->x, position->z - origin->z));
                 }
                 if ((type->flags_60 & 0x20000) != 0) {
                     delta.y = 0.0f;
