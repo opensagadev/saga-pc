@@ -1006,6 +1006,14 @@ extern "C" {
         }
     }
 
+    static u32 PCGraphicsUsageToD3d(i32 format, i32 usage) {
+        u32 d3d_usage = 0;
+        if (usage == 1) {
+            d3d_usage = format == PC_GRAPHICS_FORMAT_D24S8 || format == 5 || format == 6 || format == 7 ? 2 : 1;
+        }
+        return d3d_usage;
+    }
+
     void NuEffectTexLockVP(VARIPTR *buffer, VARIPTR end) {
     }
 
@@ -1205,10 +1213,7 @@ extern "C" {
             PCGraphicsRenderTextureBytes += (i32)((u32)texture->width * texture->height * 4u);
             return;
         }
-        d3d_usage = 0;
-        if (texture->usage == 1) {
-            d3d_usage = format == 5 || format == 6 || format == 7 ? 2 : 1;
-        }
+        d3d_usage = PCGraphicsUsageToD3d(format, texture->usage);
         PCDeviceCreateTexture(texture->width, texture->height, texture->mip_count, d3d_usage, PCGraphicsFormatToD3d(format), texture->pool,
                               &texture->resource);
         if (texture->resource != NULL) {

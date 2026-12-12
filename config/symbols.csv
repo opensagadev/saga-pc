@@ -8418,7 +8418,7 @@ address,symbol,size,ctype
 0x5f7940,_PCGraphicsAddressMode,56,
 0x5f7980,_PCGraphicsFormatToD3d,92,
 0x5f79e0,_PCGraphicsFormatFromD3d,123,
-0x5f7a60,_fun_005f7a60,40,
+0x5f7a60,_PCGraphicsUsageToD3d,40,"u32 __cdecl (i32, i32)"
 0x5f7a90,_NuEffectTexLockVP,1,"void __cdecl(VARIPTR *, VARIPTR)"
 0x5f7aa0,_NuEffectTexUnlockVP,3,i32 __cdecl(void)
 0x5f7ab0,_fun_005f7ab0,3,
