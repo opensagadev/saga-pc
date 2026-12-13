@@ -3934,8 +3934,8 @@ static void AfterAnimationSabreCode(GAMEOBJECT *object, i32 effect) {
         i32 second = -1;
         if (damage != 0) {
             if (object->player.character_context == CHARACTER_CONTEXT_LAND_LUNGE) {
-                first = 2;
                 second = 0;
+                first = 2;
             } else if (object->player.character_context == CHARACTER_CONTEXT_SWIPE) {
                 first = 3;
                 second = 2;
@@ -3949,17 +3949,29 @@ static void AfterAnimationSabreCode(GAMEOBJECT *object, i32 effect) {
                         second = 3;
                         break;
                     case ACTION_COMBO1_3A:
-                    case ACTION_COMBO1_3B:
-                    case ACTION_COMBO1_3C:
-                    case ACTION_COMBO1_3D:
-                        first = 2;
                         second = 0;
+                        first = 2;
+                        break;
+                    case ACTION_COMBO1_3B:
+                        second = 0;
+                        first = 2;
+                        break;
+                    case ACTION_COMBO1_3C:
+                        second = 0;
+                        first = 2;
+                        break;
+                    case ACTION_COMBO1_3D:
+                        second = 0;
+                        first = 2;
                         break;
                     case ACTION_COMBO2_1:
-                        first = 1;
                         second = 0;
+                        first = 1;
                         break;
                     case ACTION_COMBO2_2A:
+                        first = 3;
+                        second = 2;
+                        break;
                     case ACTION_COMBO2_2B:
                         first = 3;
                         second = 2;
@@ -3995,13 +4007,15 @@ static void AfterAnimationSabreCode(GAMEOBJECT *object, i32 effect) {
         object->player.sabre_flags = streak | SABRE_PUSH;
         LightSabreStreakCode(object, 1, effect);
     } else if (object->id == (u16)id_BODYGUARD) {
-        if (object->player.character_context == CHARACTER_CONTEXT_COMBO && damage != 0) {
-            if (object->player.combo_stage == 2) {
-                blade_flags[0] &= ~4;
-                blade_flags[1] |= 4;
-            } else {
-                blade_flags[0] |= 4;
-                blade_flags[1] &= ~4;
+        if (object->player.character_context == CHARACTER_CONTEXT_COMBO) {
+            if (damage != 0) {
+                if (object->player.combo_stage == 2) {
+                    blade_flags[0] &= ~4;
+                    blade_flags[1] |= 4;
+                } else {
+                    blade_flags[0] |= 4;
+                    blade_flags[1] &= ~4;
+                }
             }
         } else if (object->player.character_context == CHARACTER_CONTEXT_JUMP && object->player.action_movement_state == JUMP_KIND_SLAM) {
             blade_flags[0] |= 2;
@@ -4335,15 +4349,15 @@ static void LightSabreComboCode(GAMEOBJECT *object, i32 action_pressed, i32 acti
                 object->player.combo_input_timer = 0.0f;
                 object->player.character_context = CHARACTER_CONTEXT_COMBO;
                 object->player.combo_stage = 0;
-                if (object->character_model->model_data_b[0x35] == NULL) {
+                if (object->character_model->model_data_b[ACTION_COMBO2_1] == NULL) {
                     object->player.combo_style = 1;
                 }
                 if (!object->player.combo_style) {
                     object->player.combo_style = 1;
-                    object->player.queued_context_animation = 0x35;
+                    object->player.queued_context_animation = ACTION_COMBO2_1;
                 } else {
                     object->player.combo_style = 0;
-                    object->player.queued_context_animation = 0x2e;
+                    object->player.queued_context_animation = ACTION_COMBO1_1;
                 }
                 object->player.weapon_scale = 1.0f;
                 object->player.flags_e20 |= APIOBJECT_COMBO_IN_TIME | APIOBJECT_WEAPON_OUT;
