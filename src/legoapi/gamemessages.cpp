@@ -328,14 +328,14 @@ void TransformGameMessages(NUVEC *camera_position, NUVEC *camera_right, NUVEC *c
 nuhspecial_s *(*GameMsg_GetExtraObjFn)(GAME_MESSAGE *message) = NULL;
 
 void DrawGameMessages(void) {
-    GAME_MESSAGE *message;
+    GAME_MESSAGE *message = GameMessage;
     i32 index;
-    for (index = 0; index < 128; ++index) {
+    for (index = 0; index < 128; ++index, ++message) {
         u32 flags;
+        f32 ratio;
         f32 progress;
         f32 scale;
         NUVEC position;
-        message = &GameMessage[index];
         if (message->active == 0) {
             continue;
         }
@@ -350,15 +350,17 @@ void DrawGameMessages(void) {
         }
 
         flags = message->flags;
-        progress = message->elapsed / message->duration;
+        ratio = message->elapsed / message->duration;
         if ((flags & GAMEMSG_EASE_IN) != 0) {
-            progress = 1.0f - NuTrigTable[((i32)(progress * 16384.0 + 16384.0) >> 1) & 0x7fff];
+            progress = 1.0f - NuTrigTable[((i32)(ratio * 16384.0 + 16384.0) >> 1) & 0x7fff];
         } else if ((flags & GAMEMSG_EASE_OUT) != 0) {
-            progress = NuTrigTable[((i32)(progress * 16384.0) >> 1) & 0x7fff];
+            progress = NuTrigTable[((i32)(ratio * 16384.0) >> 1) & 0x7fff];
         } else if ((flags & GAMEMSG_ARC) != 0) {
-            progress = NuTrigTable[((i32)(progress * 32768.0) >> 1) & 0x7fff];
+            progress = NuTrigTable[((i32)(ratio * 32768.0) >> 1) & 0x7fff];
         } else if ((flags & GAMEMSG_DIP) != 0) {
-            progress = 1.0f - NuTrigTable[((i32)(progress * 32768.0) >> 1) & 0x7fff];
+            progress = 1.0f - NuTrigTable[((i32)(ratio * 32768.0) >> 1) & 0x7fff];
+        } else {
+            progress = ratio;
         }
 
         scale = (flags & (GAMEMSG_WORLD_POSITION | GAMEMSG_WORLD_SCALE)) == (GAMEMSG_WORLD_POSITION | GAMEMSG_WORLD_SCALE)
@@ -366,33 +368,31 @@ void DrawGameMessages(void) {
                     : message->scale_initial;
         position = message->start_position;
         if (message->parameter_d4 != 0.0f && message->parameter_fb == 0) {
-            const f32 limit = message->parameter_d4;
-            if (position.x < -limit) {
-                position.x = -limit;
-            } else if (position.x > limit) {
-                position.x = limit;
+            if (position.x < -message->parameter_d4) {
+                position.x = -message->parameter_d4;
+            } else if (position.x > message->parameter_d4) {
+                position.x = message->parameter_d4;
             }
-            if (position.y < -limit) {
-                position.y = -limit;
-            } else if (position.y > limit) {
-                position.y = limit;
+            if (position.y < -message->parameter_d4) {
+                position.y = -message->parameter_d4;
+            } else if (position.y > message->parameter_d4) {
+                position.y = message->parameter_d4;
             }
         }
 
         if ((flags & GAMEMSG_DRAW_MOVE) != 0) {
             if (message->update_fn != NULL) {
                 message->update_fn(message);
-                flags = message->flags;
             }
             position.x = position.x + (message->target_position.x - position.x) * progress;
             position.y = position.y + (message->target_position.y - position.y) * progress;
             position.z = position.z + (message->target_position.z - position.z) * progress;
         }
-        if ((flags & GAMEMSG_DRAW_SCALE) != 0) {
+        if ((message->flags & GAMEMSG_DRAW_SCALE) != 0) {
             scale += (message->target_scale - scale) * progress;
         }
-        position.z += message->parameter_c8;
         position.x += message->parameter_c4;
+        position.z += message->parameter_c8;
 
         if (message->draw_fn != NULL) {
             message->draw_fn(message, &position, scale);
@@ -405,7 +405,7 @@ void DrawGameMessages(void) {
                 DrawPanel3DObjectNoAlpha(position.x, position.y, position.z, scale, scale, scale, message->parameter_e0,
                                          message->parameter_e2, message->parameter_e4, &message->special, 2);
             } else {
-                const f32 alpha = (draw_flags & GAMEMSG_OBJECT_ALPHA) != 0 ? (f32)(message->alpha * 0.0078125) : 1.0f;
+                const f32 alpha = (draw_flags & GAMEMSG_OBJECT_ALPHA) != 0 ? message->alpha * 0.0078125 : 1.0f;
                 DrawPanel3DObject(position.x, position.y, position.z, scale, scale, scale, message->parameter_e0, message->parameter_e2,
                                   message->parameter_e4, &message->special, 2, alpha);
             }
@@ -417,7 +417,7 @@ void DrawGameMessages(void) {
                         DrawPanel3DObjectNoAlpha(position.x, position.y, position.z, scale, scale, scale, message->parameter_e0,
                                                  message->parameter_e2, message->parameter_e4, extra, 2);
                     } else {
-                        const f32 alpha = (draw_flags & GAMEMSG_OBJECT_ALPHA) != 0 ? (f32)(message->alpha * 0.0078125) : 1.0f;
+                        const f32 alpha = (draw_flags & GAMEMSG_OBJECT_ALPHA) != 0 ? message->alpha * 0.0078125 : 1.0f;
                         DrawPanel3DObject(position.x, position.y, position.z, scale, scale, scale, message->parameter_e0,
                                           message->parameter_e2, message->parameter_e4, extra, 2, alpha);
                     }
@@ -425,8 +425,10 @@ void DrawGameMessages(void) {
             }
         } else {
             const char *text = message->text != NULL ? message->text : message->text_buffer;
-            Text3DEx((char *)text, position.x, position.y, position.z, scale, scale, scale, message->parameter_fc, message->red,
-                     message->green, message->blue, message->alpha);
+            if (text != NULL) {
+                Text3DEx((char *)text, position.x, position.y, position.z, scale, scale, scale, message->parameter_fc, message->red,
+                         message->green, message->blue, message->alpha);
+            }
         }
     }
 }
