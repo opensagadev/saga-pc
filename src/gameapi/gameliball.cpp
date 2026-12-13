@@ -1125,10 +1125,8 @@ extern "C" {
     i32 SfxRefCounts[1601] = {0};
 
     static void fnAudioSample(NUFPAR *fpar) {
-        char *str;
         u32 hash;
         i32 i;
-        u32 filename_index;
         f32 pan;
         f32 pitch_rnd;
         f32 volume_rnd;
@@ -1151,9 +1149,8 @@ extern "C" {
                 NuFParGetWord(fpar);
                 NuStrNCpy(SfxNameSlots[NumSfxInst], fpar->word_buffer_ptr, sizeof(SfxNameSlots[NumSfxInst]));
 
-                str = SfxNameSlots[NumSfxInst];
-                SfxInfo[NumSfxInst].name = str;
-                hash = SfxNameHash(str) & 0xff;
+                SfxInfo[NumSfxInst].name = SfxNameSlots[NumSfxInst];
+                hash = SfxNameHash(SfxNameSlots[NumSfxInst]) & 0xff;
 
                 if (SfxHashHeads[hash] != -1) {
                     SfxInfo[NumSfxInst].next = SfxHashHeads[hash];
@@ -1177,12 +1174,11 @@ extern "C" {
                         }
                     }
                     if (i == NumSfx) {
-                        str = SfxFilenameSlots[NumSfxNames++];
-                        SfxFileInfo[i].filename = str;
-                        SfxFileInfo[i].pitch = 0x75a;
-                        SfxFileInfo[i].index = i - SfxFileCount + 0x1000;
-                        SfxFileInfo[i].static_sample = 0;
-                        NuStrNCpy(str, fpar->word_buffer_ptr, 0x40);
+                        SfxFileInfo[NumSfx].filename = SfxFilenameSlots[NumSfxNames];
+                        SfxFileInfo[NumSfx].pitch = 0x75a;
+                        SfxFileInfo[NumSfx].index = i - SfxFileCount + 0x1000;
+                        SfxFileInfo[NumSfx].static_sample = 0;
+                        NuStrNCpy(SfxFilenameSlots[NumSfxNames++], fpar->word_buffer_ptr, 0x40);
                         SfxRefCounts[NumSfx] = 1;
                         SfxInfo[NumSfxInst].filename = SfxFileInfo[NumSfx].filename;
                         SfxInfo[NumSfxInst].sample_id_flags = (SfxInfo[NumSfxInst].sample_id_flags & ~0x7fffu) | ((NumSfx) & 0x7fff);
@@ -1199,8 +1195,7 @@ extern "C" {
                         }
                     }
                     if (i == NumSfx) {
-                        filename_index = NumSfxNames++;
-                        NuStrNCpy(SfxFilenameSlots[filename_index], fpar->word_buffer_ptr, sizeof(SfxFilenameSlots[filename_index]));
+                        NuStrNCpy(SfxFilenameSlots[NumSfxNames++], fpar->word_buffer_ptr, 0x40);
                         SfxInfo[NumSfxInst].filename = SfxFilenameSlots[NumSfxNames - 1];
                     }
                 }
