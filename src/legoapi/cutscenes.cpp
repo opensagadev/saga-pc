@@ -1931,7 +1931,7 @@ extern "C" {
                 return;
             }
             if ((ADataList[area_id].flags & AREAFLAG_ENDING_AREA) != 0) {
-                episode = (i8)LDataList[CutScenePlayer->clips[id].level_id].episode;
+                episode = LDataList[CutScenePlayer->clips[id].level_id].episode;
                 if (episode == -1) {
                     NuStrCpy(subtitle, "?");
                     return;

@@ -1880,7 +1880,7 @@ void DrawSubItems(void) {
                     blank = &toolblank;
                     level = &LDataList[shopcutsceneplayer->clips[id].level_id];
                     area = level->area_index;
-                    episode = (i8)level->episode;
+                    episode = level->episode;
                     if (episode != -1) {
                         if (episode & 1) {
                             blank = &codeblank;

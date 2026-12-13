@@ -146,7 +146,7 @@ typedef struct level_data_s { // size 0x130
 
     union { // size 0x1
         i8 dfs_mode;
-        u8 episode;
+        i8 episode;
     }; // 0x0a2
 
     i8 area_index;                 // 0x0a3
