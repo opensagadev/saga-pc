@@ -246,8 +246,8 @@ extern "C" void UpdateStreaks(f32 elapsed) {
 extern "C" f32 StreakAlphaScale;
 
 extern "C" void DrawStreaks(void) {
+    NURND_VERTEX3D vertices[256];
     for (STREAK_HEADER *header = streakhdrs_used; header != NULL; header = header->next) {
-        NURND_VERTEX3D vertices[256];
         i32 vertex_count = 0;
         u32 colour;
         for (STREAK_NODE *node = header->nodes; node != NULL; node = node->next) {
@@ -269,8 +269,8 @@ extern "C" void DrawStreaks(void) {
                                                   ? 255.0
                                                   : ((f64)(i32)(colour >> 24) * MAX(0.0f, node->remaining_time) * StreakAlphaScale));
                     vertices[vertex_count].position = node->next->positions[index - 1];
-                    vertices[vertex_count].colour = colour;
                     vertices[vertex_count].u = 0.01f;
+                    vertices[vertex_count].colour = colour;
                     ++vertex_count;
                     colour = header->colour;
                     ((u8 *)&colour)[3] = (u8)(((f64)(i32)(colour >> 24) * MAX(0.0f, node->remaining_time) * StreakAlphaScale) > 255.0
