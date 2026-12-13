@@ -1233,14 +1233,13 @@ void DrawRopeSingle(NUVEC *start, NUVEC *end, float amount, NUMTL *material, flo
 
 void ZipUps_DrawLines() {
     i32 i;
+    NURND_VERTEX3D vertices[3];
+    NURND_VERTEX3D *start;
+    NURND_VERTEX3D *end;
 
     GAMEOBJECT *object = Obj;
 
     for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
-        NURND_VERTEX3D vertices[3];
-        NURND_VERTEX3D *start;
-        NURND_VERTEX3D *end;
-
         start = &vertices[0];
         end = &vertices[1];
         if (object->player.character_context == CHARACTER_CONTEXT_ZIP_UP) {
