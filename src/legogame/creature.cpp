@@ -3925,17 +3925,17 @@ i32 GameDrawCharacterModel(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *animation,
 }
 
 i32 DrawGameObjectsProcess(void) {
+    NUVEC position;
+    NUVEC scale;
+    f32 drop_scale;
+    NUMTX matrix;
+    NUMTX orientation;
+    NUMTX reflected;
+    NUMTX shadow;
+    i32 angle;
     GAMEOBJECT *object = Obj;
     i32 index;
     for (index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
-        NUVEC position;
-        NUVEC scale;
-        f32 drop_scale;
-        NUMTX matrix;
-        NUMTX orientation;
-        NUMTX reflected;
-        NUMTX shadow;
-        i32 angle;
         object->flags_1f8 |= 0x800;
         if ((object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 || (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0) {
             continue;
