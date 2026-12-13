@@ -11018,7 +11018,6 @@ extern "C" {
         i32 j;
         i32 count;
         TERRAIN_SPATIAL_NODE *node;
-        NUVEC *block;
         f32 min_x;
         f32 max_x;
         f32 min_z;
@@ -11079,33 +11078,32 @@ extern "C" {
         for (node = terrain->spatial_nodes; node != NULL;
              node = ((TERRAIN_SPATIAL_CHUNK *)((char *)node - offsetof(TERRAIN_SPATIAL_CHUNK, node)))->previous) {
             for (first = 0; first < node->point_count; first += 16) {
-                block = &node->points[first];
-                if (block[0].y == 2147483648.0f) {
+                if (node->points[first].y == 2147483648.0f) {
                     continue;
                 }
                 if (first + 15 < node->point_count) {
-                    min_x = max_x = block[0].x;
-                    min_z = max_z = block[0].z;
+                    min_x = max_x = node->points[first].x;
+                    min_z = max_z = node->points[first].z;
                     for (j = first + 1; j <= first + 16; ++j) {
-                        if (min_x > node->points[j].x) {
+                        if (node->points[j].x < min_x) {
                             min_x = node->points[j].x;
                         }
                         if (node->points[j].x > max_x) {
                             max_x = node->points[j].x;
                         }
-                        if (min_z > node->points[j].z) {
+                        if (node->points[j].z < min_z) {
                             min_z = node->points[j].z;
                         }
                         if (node->points[j].z > max_z) {
                             max_z = node->points[j].z;
                         }
                     }
-                    block[0].y = min_x;
-                    block[1].y = max_x;
-                    block[2].y = min_z;
-                    block[3].y = max_z;
+                    node->points[first].y = min_x;
+                    node->points[first + 1].y = max_x;
+                    node->points[first + 2].y = min_z;
+                    node->points[first + 3].y = max_z;
                 } else {
-                    block[0].y = 2147483648.0f;
+                    node->points[first].y = 2147483648.0f;
                 }
             }
         }
