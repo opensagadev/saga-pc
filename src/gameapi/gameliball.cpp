@@ -12145,16 +12145,16 @@ extern "C" {
         i8 blue = (i8)(index & 0xf0);
         i8 green = (i8)(index << 4);
 
+        i32 visible = 1;
         if (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags != NULL) {
-            i32 visible;
             if (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].flags & TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED) {
                 visible = *CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags & 2;
-            } else {
-                visible = *CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags & 1;
+            } else if ((*CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags & 1) == 0) {
+                visible = 0;
             }
-            if (!visible) {
-                return;
-            }
+        }
+        if (!visible) {
+            return;
         }
 
         for (i = 0; i < 4; ++i) {
@@ -12231,16 +12231,16 @@ extern "C" {
         i32 i;
         f32 t;
 
+        i32 visible = 1;
         if (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags != NULL) {
-            i32 visible;
             if (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].flags & TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED) {
                 visible = *CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags & 2;
-            } else {
-                visible = *CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags & 1;
+            } else if ((*CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags & 1) == 0) {
+                visible = 0;
             }
-            if (!visible) {
-                return;
-            }
+        }
+        if (!visible) {
+            return;
         }
 
         for (i = 0; i < 3; ++i) {
