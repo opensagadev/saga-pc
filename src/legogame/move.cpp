@@ -232,7 +232,7 @@ static i16 MovementArcSine(f32 sin) {
     base_angle = upper_half * sign + sign;
 
     return (NEG_3_OVER_40 * POW2(upper_half * sign * reduced) * POW3(upper_half * sign * reduced) +
-            (base_angle * 0.785398f - (upper_half * sign * reduced) +
+            (base_angle * 0.785398f + (-1.0f * (upper_half * sign * reduced)) +
              NEG_1_OVER_6 * (upper_half * sign * reduced) * POW2(upper_half * sign * reduced)) +
             NEG_5_OVER_112 * POW3(upper_half * sign * reduced) * POW4(upper_half * sign * reduced) +
             NEG_35_OVER_1152 * POW4(upper_half * sign * reduced) * POW5(upper_half * sign * reduced)) *

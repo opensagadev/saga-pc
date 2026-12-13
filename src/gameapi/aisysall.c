@@ -426,7 +426,7 @@ i16 PCPathArcSine(f32 sin) {
     quadrant = upper_step * sign + sign;
 
     return (NEG_3_OVER_40 * POW2(upper_step * sign * reduced) * POW3(upper_step * sign * reduced) +
-            (quadrant * PI_OVER_4 - (upper_step * sign * reduced) +
+            (quadrant * PI_OVER_4 + (-1.0f * (upper_step * sign * reduced)) +
              NEG_1_OVER_6 * (upper_step * sign * reduced) * POW2(upper_step * sign * reduced)) +
             NEG_5_OVER_112 * POW3(upper_step * sign * reduced) * POW4(upper_step * sign * reduced) +
             NEG_35_OVER_1152 * POW4(upper_step * sign * reduced) * POW5(upper_step * sign * reduced)) *

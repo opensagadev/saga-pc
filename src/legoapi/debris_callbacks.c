@@ -36,7 +36,7 @@ i32 DebrisNuASin(f32 sin) {
     octant = range_sign * value_sign + value_sign;
 
     return (NEG_3_OVER_40 * POW2(range_sign * value_sign * clamped) * POW3(range_sign * value_sign * clamped) +
-            (octant * 0.785398f - (range_sign * value_sign * clamped) +
+            (octant * 0.785398f + (-1.0f * (range_sign * value_sign * clamped)) +
              NEG_1_OVER_6 * (range_sign * value_sign * clamped) * POW2(range_sign * value_sign * clamped)) +
             NEG_5_OVER_112 * POW3(range_sign * value_sign * clamped) * POW4(range_sign * value_sign * clamped) +
             NEG_35_OVER_1152 * POW4(range_sign * value_sign * clamped) * POW5(range_sign * value_sign * clamped)) *
