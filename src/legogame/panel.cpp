@@ -255,13 +255,9 @@ extern "C" {
                 builduptime = SeekLinearF(builduptime, target, FRAMETIME);
                 freeplay = GAMEDEMO != 0 ? 0 : FreePlay;
                 if (WORLD->area != NULL && (WORLD->area->flags & AREAFLAG_MINIKIT) != 0) {
-                    if (HubBothTrueJediGoldBricks != 0) {
-                        if (Game.area_save[WORLD->area_index].true_hero_complete[freeplay] == 0) {
-                            goto check_target;
-                        }
-                    } else if (Game.area_save[WORLD->area_index].true_hero_complete[0] == 0 &&
-                               Game.area_save[WORLD->area_index].true_hero_complete[1] == 0) {
-                    check_target:
+                    if ((HubBothTrueJediGoldBricks != 0 && Game.area_save[WORLD->area_index].true_hero_complete[freeplay] == 0) ||
+                        (HubBothTrueJediGoldBricks == 0 && Game.area_save[WORLD->area_index].true_hero_complete[0] == 0 &&
+                         Game.area_save[WORLD->area_index].true_hero_complete[1] == 0)) {
                         maximum = WORLD->area->true_hero_targets[freeplay];
                         if (maximum > 0) {
                             /* The BuildUp counter names are swapped relative to their use. */

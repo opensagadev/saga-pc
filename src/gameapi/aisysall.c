@@ -11591,22 +11591,22 @@ static AICONDITION *AIScriptProcessStateConditions(AISYS *system, NULISTHDR *con
                         break;
                 }
             }
-            if (!comparison_passed) {
-                while ((condition->flags & AICONDITION_AND) != 0) {
+            if (comparison_passed) {
+                if ((condition->flags & AICONDITION_AND) == 0) {
+                    AIScriptFillRemainingComplexOperands(conditions, packet, processor, condition, stack_index);
+                    processor->param_stack[stack_index].is_first_time_state = 0;
+                    return condition;
+                }
+            } else {
+                while (condition != NULL && (condition->flags & AICONDITION_AND) != 0) {
                     condition = (AICONDITION *)NuLinkedListGetNext(conditions, &condition->link);
-                    if (condition == NULL) {
-                        break;
-                    }
-                    if (processor->param_stack[stack_index].is_first_time_state != 0 && (condition->flags & AICONDITION_COMPLEX) != 0) {
+                    if (condition != NULL && processor->param_stack[stack_index].is_first_time_state != 0 &&
+                        (condition->flags & AICONDITION_COMPLEX) != 0) {
                         processor->param_stack[stack_index].complex_params[condition->param_index] =
                             AIParamToFloatEx(packet, processor, condition->complex_expression);
                         condition->param_value = processor->param_stack[stack_index].complex_params[condition->param_index];
                     }
                 }
-            } else if ((condition->flags & AICONDITION_AND) == 0) {
-                AIScriptFillRemainingComplexOperands(conditions, packet, processor, condition, stack_index);
-                processor->param_stack[stack_index].is_first_time_state = 0;
-                return condition;
             }
             if (condition != NULL) {
                 condition = (AICONDITION *)NuLinkedListGetNext(conditions, &condition->link);
