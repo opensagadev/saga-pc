@@ -1496,18 +1496,21 @@ void PC_INPUT_RUNTIME::InstallConfig(PC_INPUT_CONFIG *config, i32 port, i32 key,
                     }
                 }
                 if ((u32)button <= 15 && binding->kind == PC_BINDING_NONE) {
-                    u8 kind = config->buttons[button][0];
-                    u8 value = config->buttons[button][1];
+                    i32 kind = config->buttons[button][0];
+                    i32 value = config->buttons[button][1];
                     switch (kind) {
                         case PC_BINDING_JOYSTICK_BUTTON:
                         case PC_BINDING_JOYSTICK_AXIS:
                         case PC_BINDING_JOYSTICK_AXIS_REVERSED:
+                            binding->value = value;
+                            binding->kind = kind;
+                            break;
                         case PC_BINDING_MOUSE_BUTTON:
                         case PC_BINDING_MOUSE_AXIS:
                         case PC_BINDING_MOUSE_AXIS_REVERSED:
                         case PC_BINDING_KEY:
-                            binding->kind = kind;
                             binding->value = value;
+                            binding->kind = kind;
                             break;
                     }
                 }
