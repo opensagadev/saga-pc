@@ -1610,25 +1610,30 @@ extern "C" {
         if (world == NULL || world->current_gscn == NULL) {
             return;
         }
-        for (index = 0; index < world->current_gscn->portal_instance_count; index++) {
-            NUGSCN_INSTANCE_BOUNDS *box = &world->current_gscn->portal_boxes[index];
+        for (index = 0; index < world->current_gscn->portal_instance_count * 2; index += 2) {
             NUVEC box_minimum;
             NUVEC box_maximum;
 
-            if (world->current_gscn->display_list != NULL && (world->current_gscn->display_list->render_flags & 0x4000) > 0) {
-                box_minimum.x = box->center.x - box->extent.x;
-                box_minimum.y = box->center.y - box->extent.y;
-                box_minimum.z = box->center.z - box->extent.z;
-                box_maximum.x = box->center.x + box->extent.x;
-                box_maximum.y = box->center.y + box->extent.y;
-                box_maximum.z = box->extent.z + box->center.z;
+            if (world->current_gscn->display_list != NULL && world->current_gscn->display_list->center_extent_bounds > 0) {
+                box_minimum.x =
+                    (&world->current_gscn->portal_boxes->center)[index].x - (&world->current_gscn->portal_boxes->center)[index + 1].x;
+                box_minimum.y =
+                    (&world->current_gscn->portal_boxes->center)[index].y - (&world->current_gscn->portal_boxes->center)[index + 1].y;
+                box_minimum.z =
+                    (&world->current_gscn->portal_boxes->center)[index].z - (&world->current_gscn->portal_boxes->center)[index + 1].z;
+                box_maximum.x =
+                    (&world->current_gscn->portal_boxes->center)[index + 1].x + (&world->current_gscn->portal_boxes->center)[index].x;
+                box_maximum.y =
+                    (&world->current_gscn->portal_boxes->center)[index].y + (&world->current_gscn->portal_boxes->center)[index + 1].y;
+                box_maximum.z =
+                    (&world->current_gscn->portal_boxes->center)[index].z + (&world->current_gscn->portal_boxes->center)[index + 1].z;
             } else {
-                box_minimum.x = box->center.x;
-                box_minimum.y = box->center.y;
-                box_minimum.z = box->center.z;
-                box_maximum.x = box->extent.x;
-                box_maximum.y = box->extent.y;
-                box_maximum.z = box->extent.z;
+                box_minimum.x = (&world->current_gscn->portal_boxes->center)[index].x;
+                box_minimum.y = (&world->current_gscn->portal_boxes->center)[index].y;
+                box_minimum.z = (&world->current_gscn->portal_boxes->center)[index].z;
+                box_maximum.x = (&world->current_gscn->portal_boxes->center)[index + 1].x;
+                box_maximum.y = (&world->current_gscn->portal_boxes->center)[index + 1].y;
+                box_maximum.z = (&world->current_gscn->portal_boxes->center)[index + 1].z;
             }
             if (box_minimum.x < minimum.x) {
                 minimum.x = box_minimum.x;
