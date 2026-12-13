@@ -9246,7 +9246,7 @@ extern "C" {
         dat_02854d88 = alpha << 24;
         dat_02854dac = (mode >> 24) & 0xff;
         NuRndrFogColour = ((colour >> 16) & 0xff) + ((colour & 0xff) << 16) + (colour & 0xff000000) + (colour & 0xff00);
-        if (near_distance != far_distance && (colour & 0xff000000) > 0x2000000) {
+        if (near_distance != far_distance && colour >> 24 > 2) {
             PCFogSetMode(1, 1);
             PCFogSetColour(NuRndrFogColour);
             PCFogSetRange(NuRndrFogNear, NuRndrFogFar);
