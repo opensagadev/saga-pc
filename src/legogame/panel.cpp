@@ -561,8 +561,10 @@ extern "C" {
         i32 transitioning;
         i32 i;
         f32 spacing;
-        f32 draw_y;
         f32 start_x;
+        NUVEC object_scale;
+        NUVEC translation;
+        NUVEC scaled;
         if (SuperStory != 0 && WORLD->current_level == VADERC_LDATA && object->max_hitpoints == 10) {
             two_rows = 1;
         } else if ((object->portal_flags & APIOBJECT_BOSS) != 0) {
@@ -607,30 +609,29 @@ extern "C" {
         }
         if (alignment == 0) {
             if (two_rows != 0) {
-                x -= (f32)((f32)(hitpoints / 2 - 1) * spacing * 0.5);
+                x -= (f32)(hitpoints / 2 - 1) * spacing * 0.5;
             } else {
-                x -= (f32)((f32)(hitpoints - 1) * spacing * 0.5);
+                x -= (f32)(hitpoints - 1) * spacing * 0.5;
             }
         } else if (alignment == TEXT_ALIGN_RIGHT) {
             spacing = -spacing;
         }
-        draw_y = PANEL3DMULY * y;
+        translation.y = PANEL3DMULY * y;
+        scaled.z = scale;
+        object_scale.z = scale;
         start_x = x;
         for (i = 0; i < hitpoints; ++i) {
-            NUVEC object_scale;
-            NUVEC translation;
             NUMTX matrix;
             f32 draw_alpha;
             f32 pulse;
             if (two_rows == 1 && i >= hitpoints / 2) {
                 two_rows = 2;
-                draw_y -= PanelHeartRowOffset * scale;
+                translation.y -= PanelHeartRowOffset * scale;
                 x = start_x;
             }
-            object_scale.x = scale;
-            object_scale.y = scale;
-            object_scale.z = scale;
             translation.z = 1.001f;
+            object_scale.y = scale;
+            object_scale.x = scale;
             if (i < current_hp) {
                 draw_alpha = 1.0f;
                 if (pulse_enabled != 0 && transitioning == 0 && current_hp > 0 && i == current_hp - 1) {
@@ -645,16 +646,13 @@ extern "C" {
                 draw_alpha = 0.5f;
             }
             if (scale_factor != 1.0f) {
-                NUVEC scaled;
                 scaled.x = object_scale.x * scale_factor;
                 scaled.y = object_scale.y * scale_factor;
-                scaled.z = scale;
                 NuMtxSetScale(&matrix, &scaled);
             } else {
                 NuMtxSetScale(&matrix, &object_scale);
             }
             translation.x = PANEL3DMULX * x;
-            translation.y = draw_y;
             NuMtxTranslate(&matrix, &translation);
             DrawPanel3DObjectMtx(&WORLD->level_objects[heart_object].special, &matrix, draw_alpha * alpha);
             x += spacing;
