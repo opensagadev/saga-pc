@@ -11439,10 +11439,10 @@ void Move_DEFAULT(GAMEOBJECT *object) {
 }
 
 void Move_JEDI(GAMEOBJECT *object) {
-    u32 jump_pressed = object->player.pad->buttons_pressed & GAMEPAD_JUMP;
-    u32 action_held = object->player.pad->buttons_held & GAMEPAD_ACTION;
-    u32 jump_held = object->player.pad->buttons_held & GAMEPAD_JUMP;
     u32 action_pressed = object->player.pad->buttons_pressed & GAMEPAD_ACTION;
+    u32 action_held = object->player.pad->buttons_held & GAMEPAD_ACTION;
+    u32 jump_pressed = object->player.pad->buttons_pressed & GAMEPAD_JUMP;
+    u32 jump_held = object->player.pad->buttons_held & GAMEPAD_JUMP;
     u32 special_pressed = object->player.pad->buttons_pressed & GAMEPAD_SPECIAL;
     u32 special_held = object->player.pad->buttons_held & GAMEPAD_SPECIAL;
     i32 glow_model;
