@@ -689,10 +689,12 @@ extern "C" {
         f32 key_rate;           // 0x1c
     };
 
-    /* One shape key of a particle set: three points blended between neighbouring keys. */
+    /* One shape key of a particle set: position, texture offset and extent, blended between neighbouring keys. */
     struct PC_PARTICLE_SHAPE_KEY { // size 0x28
-        NUVEC points[3];           // 0x00
-        u8 unknown_24[4];          // 0x24
+        NUVEC position;            // 0x00
+        NUVEC texture_offset;      // 0x0c
+        NUVEC extent;              // 0x18
+        u32 colour;                // 0x24
     };
 
     struct PC_PARTICLE_SHAPE {            // size 0xa4c
@@ -5672,13 +5674,14 @@ extern "C" {
     void NuRndrParticleDraw(i32 unused0, PC_PARTICLE_SHAPE *shape, PC_PARTICLE_LAUNCH *launches, f32 time, NUMTX *matrix, i32 unused1,
                             f32 plane_limit, i32 type) {
         PC_PARTICLE_LAUNCH *launch = &launches[1];
-        for (i32 i = 0x20; i != 0; --i, ++launch) {
+        PC_PARTICLE_SHAPE_KEY *frames = shape->keys;
+        i32 count = 32;
+        for (i32 i = 0; i != count; i++, ++launch) {
             f32 age = time - launch->start_time;
-            f32 key_time = age * launch->key_rate;
-            u32 key = (u32)key_time;
+            u32 key = (u32)(age * launch->key_rate);
             if (key < 0x3f) {
-                f32 blend = key_time - key;
-                PC_PARTICLE_SHAPE_KEY *first = &shape->keys[key];
+                f32 blend = age * launch->key_rate - key;
+                PC_PARTICLE_SHAPE_KEY *first = &frames[key];
                 NUVEC position;
                 NUVEC rotated;
                 position.x = launch->velocity.x * age + launch->position.x;
@@ -5693,19 +5696,26 @@ extern "C" {
                 if (type == 6 || type == 7) {
                     NuRndrParticleSetRepeat(&NuRndr_DebrisMtx.translation);
                 }
-                if (NuRndr_DebrisPlane.y * NuRndr_DebrisMtx.m31 + NuRndr_DebrisPlane.x * NuRndr_DebrisMtx.m30 +
-                        NuRndr_DebrisPlane.z * NuRndr_DebrisMtx.m32 + NuRndr_DebrisPlane.w >=
-                    plane_limit) {
-                    NUVEC points[3];
-                    for (i32 point = 0; point < 3; ++point) {
-                        points[point].x = first[1].points[point].x * blend + first->points[point].x * (1.0f - blend);
-                        points[point].y = first[1].points[point].y * blend + first->points[point].y * (1.0f - blend);
-                        points[point].z = first[1].points[point].z * blend + first->points[point].z * (1.0f - blend);
-                    }
-                    NuVecMtxTransform(&points[0], &points[0], &NuRndr_DebrisMtx);
-                    NuVecMtxTransform(&points[1], &points[1], &NuRndr_DebrisMtx);
-                    NuVecMtxTransform(&points[2], &points[2], &NuRndr_DebrisMtx);
+                f32 distance = NuRndr_DebrisPlane.y * NuRndr_DebrisMtx.m31 + NuRndr_DebrisPlane.x * NuRndr_DebrisMtx.m30 +
+                               NuRndr_DebrisPlane.z * NuRndr_DebrisMtx.m32 + NuRndr_DebrisPlane.w;
+                if (distance < plane_limit) {
+                    continue;
                 }
+                NUVEC offset;
+                NUVEC extent;
+                NUVEC texture_offset;
+                offset.x = first[1].position.x * blend + first->position.x * (1.0f - blend);
+                offset.y = first[1].position.y * blend + first->position.y * (1.0f - blend);
+                offset.z = first[1].position.z * blend + first->position.z * (1.0f - blend);
+                extent.x = first[1].extent.x * blend + first->extent.x * (1.0f - blend);
+                extent.y = first[1].extent.y * blend + first->extent.y * (1.0f - blend);
+                extent.z = first[1].extent.z * blend + first->extent.z * (1.0f - blend);
+                texture_offset.x = first[1].texture_offset.x * blend + first->texture_offset.x * (1.0f - blend);
+                texture_offset.y = first[1].texture_offset.y * blend + first->texture_offset.y * (1.0f - blend);
+                texture_offset.z = first[1].texture_offset.z * blend + first->texture_offset.z * (1.0f - blend);
+                NuVecMtxTransform(&offset, &offset, &NuRndr_DebrisMtx);
+                NuVecMtxTransform(&extent, &extent, &NuRndr_DebrisMtx);
+                NuVecMtxTransform(&texture_offset, &texture_offset, &NuRndr_DebrisMtx);
             }
         }
     }
