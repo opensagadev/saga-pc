@@ -406,49 +406,47 @@ void *GameAntinode_RegisterAntiNodeUsingData(void *system, NUVEC *position, u16 
     return node;
 }
 
-void *GameAntinode_UpdateAntiNodeUsingData(void *opaque_system, void *opaque_node, NUVEC *position, u16 angle, void *opaque_data,
-                                           f32 duration, i32 disabled) {
+void *GameAntinode_UpdateAntiNodeUsingData(void *opaque_system, ANTINODE *node, NUVEC *position, u16 angle, void *opaque_data, f32 duration,
+                                           i32 disabled) {
     ANTINODE_SYS *system = (ANTINODE_SYS *)opaque_system;
-    ANTINODE *node = (ANTINODE *)opaque_node;
     ANTINODE_DATA *data = (ANTINODE_DATA *)opaque_data;
     f32 radius;
-    if (!position || !data) {
-        return node;
-    }
-    if (data->mode & 1) {
-        disabled = 1;
-    }
-    if (node) {
-        if (disabled) {
-            GameAntinode_UnregisterAntiNode(system, node);
-            return NULL;
+    if (position && data) {
+        if (data->mode & 1) {
+            disabled = 1;
         }
-        node->position = data->position;
-        NuVecRotateY(&node->position, &node->position, angle);
-        NuVecAdd(&node->position, &node->position, position);
-        node->radius = data->radius;
-        node->extent_x = data->extent_x;
-        node->extent_z = data->extent_z;
-        node->min_y = data->min_y + position->y;
-        node->max_y = data->max_y + position->y;
-        node->angle = (u16)(data->angle + angle);
-        node->shape = data->shape;
-        node->remaining_time = duration;
-        switch (node->shape) {
-            case 1:
-                radius = node->extent_x > node->extent_z ? node->extent_x : node->extent_z;
-                break;
-            case 2:
-                radius = NuFsqrt(node->extent_x * node->extent_x + node->extent_z * node->extent_z);
-                break;
-            default:
-                radius = node->radius;
-                break;
+        if (node) {
+            if (disabled) {
+                GameAntinode_UnregisterAntiNode(system, node);
+                return NULL;
+            }
+            node->position = data->position;
+            NuVecRotateY(&node->position, &node->position, angle);
+            NuVecAdd(&node->position, &node->position, position);
+            node->radius = data->radius;
+            node->extent_x = data->extent_x;
+            node->extent_z = data->extent_z;
+            node->min_y = data->min_y + position->y;
+            node->max_y = data->max_y + position->y;
+            node->angle = (u16)(data->angle + angle);
+            node->shape = data->shape;
+            node->remaining_time = duration;
+            switch (node->shape) {
+                case 1:
+                    radius = node->extent_x > node->extent_z ? node->extent_x : node->extent_z;
+                    break;
+                case 2:
+                    radius = NuFsqrt(node->extent_x * node->extent_x + node->extent_z * node->extent_z);
+                    break;
+                default:
+                    radius = node->radius;
+                    break;
+            }
+            GameAntinode_FindGridPosition(system->world, &node->position, radius, radius, &node->grid_min_x, &node->grid_min_z,
+                                          &node->grid_max_x, &node->grid_max_z);
+        } else if (!disabled) {
+            node = (ANTINODE *)GameAntinode_RegisterAntiNodeUsingData(system, position, angle, data, duration, 0);
         }
-        GameAntinode_FindGridPosition(system->world, &node->position, radius, radius, &node->grid_min_x, &node->grid_min_z,
-                                      &node->grid_max_x, &node->grid_max_z);
-    } else if (!disabled) {
-        node = (ANTINODE *)GameAntinode_RegisterAntiNodeUsingData(system, position, angle, data, duration, 0);
     }
     return node;
 }
