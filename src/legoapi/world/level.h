@@ -145,7 +145,7 @@ typedef struct level_data_s { // size 0x130
     u8 blob_shadow_alpha;  // 0x0a1
 
     union { // size 0x1
-        u8 dfs_mode;
+        i8 dfs_mode;
         u8 episode;
     }; // 0x0a2
 
@@ -214,7 +214,7 @@ typedef struct level_data_s { // size 0x130
     u8 unknown_010a[6];            // 0x10a
     f32 wind_speed;                // 0x110
     f32 wind_size;                 // 0x114
-    i32 music_tracks[6];           // 0x118
+    i32 music_tracks[3][2];        // 0x118
 } LEVELDATA;
 
 typedef struct level_fixup_s { // size 0x24

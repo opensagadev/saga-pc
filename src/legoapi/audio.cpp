@@ -767,9 +767,9 @@ extern "C" void GamePlayMusic(LEVELDATA *level, i32 check, OPTIONSSAVE *options)
         sticky_attack = MusicActiveReset;
     }
 
-    music_man.SelectTrackByHandle(1, level->music_tracks[music_other]);
-    music_man.SelectTrackByHandle(2, level->music_tracks[MusicOther + 2]);
-    music_man.SelectTrackByHandle(0x20, level->music_tracks[MusicOther + 4]);
+    music_man.SelectTrackByHandle(1, level->music_tracks[0][music_other]);
+    music_man.SelectTrackByHandle(2, level->music_tracks[1][MusicOther]);
+    music_man.SelectTrackByHandle(0x20, level->music_tracks[2][MusicOther]);
 
     if (options->music_enabled == 0) {
         music_man.PlayTrack(0x20);
@@ -836,9 +836,9 @@ extern "C" void ProcessMusicChanges(LEVELDATA *level, OPTIONSSAVE *options) {
             level = &LDataList[cut->skip_level];
         }
     }
-    music_man.SelectTrackByHandle(1, level->music_tracks[MusicOther]);
-    music_man.SelectTrackByHandle(2, level->music_tracks[MusicOther + 2]);
-    music_man.SelectTrackByHandle(0x20, level->music_tracks[MusicOther + 4]);
+    music_man.SelectTrackByHandle(1, level->music_tracks[0][MusicOther]);
+    music_man.SelectTrackByHandle(2, level->music_tracks[1][MusicOther]);
+    music_man.SelectTrackByHandle(0x20, level->music_tracks[2][MusicOther]);
     if (options->music_enabled == 0) {
         music_man.PlayTrack(0x20);
     } else if (sticky_attack != 0) {

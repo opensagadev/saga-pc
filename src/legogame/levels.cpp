@@ -1012,14 +1012,14 @@ extern "C" {
             if ((LDataList[index].flags & LEVEL_STATUS) != 0) {
                 LDataList[index].music_index = (i16)GetMusicIndex("statusscreen", MusicInfo, -1);
                 i32 handle = music_man.GetTrackHandle(1, "statusscreen");
-                LDataList[index].music_tracks[1] = handle;
-                LDataList[index].music_tracks[0] = LDataList[index].music_tracks[1];
+                LDataList[index].music_tracks[0][1] = handle;
+                LDataList[index].music_tracks[0][0] = LDataList[index].music_tracks[0][1];
                 handle = music_man.GetTrackHandle(2, "statusscreen");
-                LDataList[index].music_tracks[3] = handle;
-                LDataList[index].music_tracks[2] = LDataList[index].music_tracks[3];
+                LDataList[index].music_tracks[1][1] = handle;
+                LDataList[index].music_tracks[1][0] = LDataList[index].music_tracks[1][1];
                 handle = music_man.GetTrackHandle(0x20, "statusscreen");
-                LDataList[index].music_tracks[5] = handle;
-                LDataList[index].music_tracks[4] = LDataList[index].music_tracks[5];
+                LDataList[index].music_tracks[2][1] = handle;
+                LDataList[index].music_tracks[2][0] = LDataList[index].music_tracks[2][1];
             }
         }
     }
@@ -1892,7 +1892,7 @@ void WorldInfo_Load(WORLDINFO *world) {
                 goto archive_selected;
             }
         }
-        NuWin32SetDFS((i8)world->current_level->dfs_mode + 1);
+        NuWin32SetDFS(world->current_level->dfs_mode + 1);
     archive_selected:
         if (PcWindowOptions.shadowmethod == 2) {
             world->current_gscn = PCGraphicsSceneReadClones(&world->giz_buffer, world->buffer_end, path, 2);
@@ -2130,12 +2130,12 @@ extern "C" void Credits_Init_Game(WORLDINFO *world) {
     }
     const char *music_name = CreditsEpisodeMusic[episode];
     world->current_level->music_index = GetMusicIndex((char *)music_name, MusicInfo, -1);
-    world->current_level->music_tracks[1] = music_man.GetTrackHandle(1, music_name);
-    world->current_level->music_tracks[0] = world->current_level->music_tracks[1];
-    world->current_level->music_tracks[3] = music_man.GetTrackHandle(2, music_name);
-    world->current_level->music_tracks[2] = world->current_level->music_tracks[3];
-    world->current_level->music_tracks[5] = music_man.GetTrackHandle(32, music_name);
-    world->current_level->music_tracks[4] = world->current_level->music_tracks[5];
+    world->current_level->music_tracks[0][1] = music_man.GetTrackHandle(1, music_name);
+    world->current_level->music_tracks[0][0] = world->current_level->music_tracks[0][1];
+    world->current_level->music_tracks[1][1] = music_man.GetTrackHandle(2, music_name);
+    world->current_level->music_tracks[1][0] = world->current_level->music_tracks[1][1];
+    world->current_level->music_tracks[2][1] = music_man.GetTrackHandle(32, music_name);
+    world->current_level->music_tracks[2][0] = world->current_level->music_tracks[2][1];
     Credits_Init(world);
     PicturesFixUp(world);
     NUVEC scale;
@@ -2532,9 +2532,9 @@ extern "C" void FixUpLevels(struct level_fixup_s *fixup) {
         TITLES_LDATA->draw = Titles_Draw;
         TITLES_LDATA->flags &= ~(LEVEL_GAMEPLAY | LEVEL_TERRAIN);
         TITLES_LDATA->music_index = GetMusicIndex("titles", MusicInfo, -1);
-        TITLES_LDATA->music_tracks[0] = TITLES_LDATA->music_tracks[1] = music_man.GetTrackHandle(1, "titles");
-        TITLES_LDATA->music_tracks[2] = TITLES_LDATA->music_tracks[3] = music_man.GetTrackHandle(2, "titles");
-        TITLES_LDATA->music_tracks[4] = TITLES_LDATA->music_tracks[5] = music_man.GetTrackHandle(0x20, "titles");
+        TITLES_LDATA->music_tracks[0][0] = TITLES_LDATA->music_tracks[0][1] = music_man.GetTrackHandle(1, "titles");
+        TITLES_LDATA->music_tracks[1][0] = TITLES_LDATA->music_tracks[1][1] = music_man.GetTrackHandle(2, "titles");
+        TITLES_LDATA->music_tracks[2][0] = TITLES_LDATA->music_tracks[2][1] = music_man.GetTrackHandle(0x20, "titles");
     }
     level = Level_FindByName("status", NULL);
     STATUS_LDATA = level;

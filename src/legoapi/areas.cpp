@@ -735,12 +735,12 @@ extern "C" void Area_Configure(i32 area, i32 param, AREA_EXTRA_MODEL *models, i1
                     if ((LDataList[area_data->levels[index]].flags & (LEVEL_GAMEPLAY | LEVEL_INTRO | LEVEL_MIDTRO | LEVEL_OUTRO)) == 2) {
                         LDataList[area_data->levels[index]].music_index = area_data->area_music;
                         LDataList[area_data->levels[index]].music_other_index = area_data->area_music;
-                        LDataList[area_data->levels[index]].music_tracks[0] = quiet;
-                        LDataList[area_data->levels[index]].music_tracks[2] = action;
-                        LDataList[area_data->levels[index]].music_tracks[4] = silence;
-                        LDataList[area_data->levels[index]].music_tracks[1] = quiet;
-                        LDataList[area_data->levels[index]].music_tracks[3] = action;
-                        LDataList[area_data->levels[index]].music_tracks[5] = silence;
+                        LDataList[area_data->levels[index]].music_tracks[0][0] = quiet;
+                        LDataList[area_data->levels[index]].music_tracks[1][0] = action;
+                        LDataList[area_data->levels[index]].music_tracks[2][0] = silence;
+                        LDataList[area_data->levels[index]].music_tracks[0][1] = quiet;
+                        LDataList[area_data->levels[index]].music_tracks[1][1] = action;
+                        LDataList[area_data->levels[index]].music_tracks[2][1] = silence;
                     }
                 }
             }
