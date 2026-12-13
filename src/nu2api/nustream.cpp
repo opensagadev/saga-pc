@@ -412,171 +412,160 @@ DWORD SoundQueue::Run(void) {
     i32 command_arg;
     do {
         DWORD wait = WaitForMultipleObjects(2, wait_events, FALSE, INFINITE);
-        if (wait == WAIT_OBJECT_0 + 1) {
-            ResetEvent(event);
-            i32 cmd = 0;
-            EnterCriticalSection(&lock);
-            if (count > 0) {
-                command_arg = argument[read_index];
-                cmd = command[read_index];
-                read_index = (read_index + 1) & 31;
-                --count;
-            }
-            LeaveCriticalSection(&lock);
-            while (cmd != 0) {
-                EnterCriticalSection(&operation_lock);
-                IDirectSoundBuffer *buffer = volume_sink;
-                switch (cmd) {
-                    case SOUNDQUEUE_CMD_SET_FILE: {
-                        NuStrNCpy(current_path, stream_path, 0x104);
-                        current_offset = start_offset;
-                        if (stream_state == SOUNDQUEUE_STATE_PLAYING) {
-                            if (timer_id != 0) {
-                                timeKillEvent(timer_id);
+        switch (wait) {
+            case WAIT_OBJECT_0 + 1: {
+                ResetEvent(event);
+                i32 cmd = PopCommand(&command_arg);
+                while (cmd != 0) {
+                    EnterCriticalSection(&operation_lock);
+                    IDirectSoundBuffer *buffer;
+                    switch (cmd) {
+                        case SOUNDQUEUE_CMD_SET_FILE: {
+                            NuStrNCpy(current_path, stream_path, 0x104);
+                            current_offset = start_offset;
+                            if (stream_state == SOUNDQUEUE_STATE_PLAYING) {
+                                if (timer_id != 0) {
+                                    timeKillEvent(timer_id);
+                                }
+                                timer_id = 0;
+                                buffer = volume_sink;
+                                if (buffer != NULL) {
+                                    buffer->Stop();
+                                }
                             }
-                            timer_id = 0;
-                            buffer = volume_sink;
-                            if (buffer != NULL) {
-                                buffer->Stop();
-                            }
-                        }
-                        stream_flags = 0;
-                        stream_state = SOUNDQUEUE_STATE_STOPPED;
-                        pending_bytes = 0;
-                        decoded_bytes = 0;
-                        buffer_write_position = 0;
-                        decoder_state = -1;
-                        decoder->Close();
-                        WAVEFORMATEX format;
-                        if (SUCCEEDED(decoder->Open(NULL, current_path, &format))) {
-                            if (wave_format.nSamplesPerSec != format.nSamplesPerSec || wave_format.nChannels != format.nChannels) {
-                                SetFormat(&format);
-                            }
-                            decoder_state = 1;
-                        }
-                        break;
-                    }
-                    case SOUNDQUEUE_CMD_PLAY:
-                        if ((i32)decoder_state < 0) {
-                            if (timer_id != 0) {
-                                timeKillEvent(timer_id);
-                            }
-                            timer_id = 0;
-                        } else if (stream_state != SOUNDQUEUE_STATE_PLAYING) {
-                            pending_bytes = 0;
                             stream_flags = 0;
+                            stream_state = SOUNDQUEUE_STATE_STOPPED;
+                            pending_bytes = 0;
                             decoded_bytes = 0;
                             buffer_write_position = 0;
-                            loop_flags = 0;
-                            decoder->Reset();
-                            i32 duration = buffer_seconds * 1000;
-                            if (duration < 2000) {
-                                duration = 2000;
+                            decoder_state = -1;
+                            decoder->Close();
+                            WAVEFORMATEX format;
+                            if (SUCCEEDED(decoder->Open(NULL, current_path, &format))) {
+                                if (wave_format.nSamplesPerSec != format.nSamplesPerSec || wave_format.nChannels != format.nChannels) {
+                                    SetFormat(&format);
+                                }
+                                decoder_state = 1;
                             }
-                            u32 preload = (u32)(wave_format.nAvgBytesPerSec * duration) / 1000;
-                            stream_state = SOUNDQUEUE_STATE_PRELOADING;
-                            decoded_bytes = decoder->SeekTime(current_offset);
-                            buffer = volume_sink;
-                            if (buffer != NULL) {
-                                buffer->SetCurrentPosition(0);
-                            }
-                            FillBuffer(preload, 2);
-                            buffer = volume_sink;
-                            if (buffer != NULL && SUCCEEDED(buffer->SetCurrentPosition(0))) {
-                                if ((command_arg & 2) != 0) {
-                                    stream_state = SOUNDQUEUE_STATE_PAUSED;
-                                    loop_flags = command_arg;
-                                    StartTimer();
+                            break;
+                        }
+                        case SOUNDQUEUE_CMD_PLAY:
+                            if ((i32)decoder_state >= 0) {
+                                if (stream_state == SOUNDQUEUE_STATE_PLAYING) {
                                     break;
                                 }
+                                pending_bytes = 0;
+                                stream_flags = 0;
+                                decoded_bytes = 0;
+                                buffer_write_position = 0;
+                                loop_flags = 0;
+                                decoder->Reset();
+                                i32 duration = buffer_seconds * 1000;
+                                if (duration < 2000) {
+                                    duration = 2000;
+                                }
+                                u32 preload = (u32)(wave_format.nAvgBytesPerSec * duration) / 1000;
+                                stream_state = SOUNDQUEUE_STATE_PRELOADING;
+                                decoded_bytes = decoder->SeekTime(current_offset);
                                 buffer = volume_sink;
-                                if (SUCCEEDED(buffer->Play(0, 0, 1))) {
-                                    stream_flags = 1;
-                                    stream_state = SOUNDQUEUE_STATE_PLAYING;
-                                    loop_flags = command_arg;
-                                    StartTimer();
-                                    break;
+                                if (buffer != NULL) {
+                                    buffer->SetCurrentPosition(0);
+                                }
+                                FillBuffer(preload, 2);
+                                buffer = volume_sink;
+                                if (buffer != NULL && SUCCEEDED(buffer->SetCurrentPosition(0))) {
+                                    if ((command_arg & 2) != 0) {
+                                        stream_state = SOUNDQUEUE_STATE_PAUSED;
+                                        loop_flags = command_arg;
+                                        StartTimer();
+                                        break;
+                                    }
+                                    buffer = volume_sink;
+                                    if (SUCCEEDED(buffer->Play(0, 0, 1))) {
+                                        stream_flags = 1;
+                                        stream_state = SOUNDQUEUE_STATE_PLAYING;
+                                        loop_flags = command_arg;
+                                        StartTimer();
+                                        break;
+                                    }
                                 }
                             }
                             if (timer_id != 0) {
                                 timeKillEvent(timer_id);
                             }
                             timer_id = 0;
-                        }
-                        break;
-                    case SOUNDQUEUE_CMD_STOP:
-                        if (timer_id != 0) {
-                            timeKillEvent(timer_id);
-                        }
-                        timer_id = 0;
-                        buffer = volume_sink;
-                        if (buffer != NULL && SUCCEEDED(buffer->Stop())) {
-                            buffer_write_position = 0;
-                            FillBuffer(buffer_seconds * wave_format.nAvgBytesPerSec, 3);
-                        }
-                        stream_state = SOUNDQUEUE_STATE_STOPPED;
-                        break;
-                    case SOUNDQUEUE_CMD_PAUSE:
-                        if (stream_state == SOUNDQUEUE_STATE_PLAYING) {
+                            break;
+                        case SOUNDQUEUE_CMD_STOP:
                             if (timer_id != 0) {
                                 timeKillEvent(timer_id);
                             }
                             timer_id = 0;
                             buffer = volume_sink;
                             if (buffer != NULL && SUCCEEDED(buffer->Stop())) {
-                                stream_state = SOUNDQUEUE_STATE_PAUSED;
+                                buffer_write_position = 0;
+                                FillBuffer(buffer_seconds * wave_format.nAvgBytesPerSec, 3);
                             }
-                        }
-                        break;
-                    case SOUNDQUEUE_CMD_RESUME:
-                        if (stream_state == SOUNDQUEUE_STATE_PAUSED && buffer != NULL && SUCCEEDED(buffer->Play(0, 0, 1))) {
-                            stream_state = SOUNDQUEUE_STATE_PLAYING;
-                            stream_flags = 1;
-                            if (timer_id != 0) {
-                                timeKillEvent(timer_id);
+                            stream_state = SOUNDQUEUE_STATE_STOPPED;
+                            break;
+                        case SOUNDQUEUE_CMD_PAUSE:
+                            if (stream_state == SOUNDQUEUE_STATE_PLAYING) {
+                                if (timer_id != 0) {
+                                    timeKillEvent(timer_id);
+                                }
+                                timer_id = 0;
+                                buffer = volume_sink;
+                                if (buffer != NULL && SUCCEEDED(buffer->Stop())) {
+                                    stream_state = SOUNDQUEUE_STATE_PAUSED;
+                                }
                             }
-                            timer_id = timeSetEvent(500, 100, timer_callback, 0, 0x21);
-                        }
-                        break;
-                    case SOUNDQUEUE_CMD_QUIT:
-                        thread = NULL;
-                        quitting = 1;
-                        break;
-                }
-                LeaveCriticalSection(&operation_lock);
-                cmd = 0;
-                EnterCriticalSection(&lock);
-                if (count > 0) {
-                    command_arg = argument[read_index];
-                    cmd = command[read_index];
-                    read_index = (read_index + 1) & 31;
-                    --count;
-                }
-                LeaveCriticalSection(&lock);
-                if (applied_volume != requested_volume || applied_volume == 1) {
-                    EnterCriticalSection(&volume_lock);
-                    buffer = volume_sink;
-                    if (buffer != NULL) {
-                        buffer->SetVolume(requested_volume);
-                        applied_volume = requested_volume;
+                            break;
+                        case SOUNDQUEUE_CMD_RESUME:
+                            if (stream_state == SOUNDQUEUE_STATE_PAUSED && volume_sink != NULL && SUCCEEDED(volume_sink->Play(0, 0, 1))) {
+                                stream_state = SOUNDQUEUE_STATE_PLAYING;
+                                stream_flags = 1;
+                                if (timer_id != 0) {
+                                    timeKillEvent(timer_id);
+                                }
+                                timer_id = timeSetEvent(500, 100, timer_callback, 0, 0x21);
+                            }
+                            break;
+                        case SOUNDQUEUE_CMD_QUIT:
+                            thread = NULL;
+                            quitting = 1;
+                            break;
                     }
-                    LeaveCriticalSection(&volume_lock);
+                    LeaveCriticalSection(&operation_lock);
+                    cmd = PopCommand(&command_arg);
+                    i32 volume = applied_volume;
+                    if (volume != requested_volume || applied_volume == 1) {
+                        EnterCriticalSection(&volume_lock);
+                        if (volume_sink != NULL) {
+                            volume_sink->SetVolume(requested_volume);
+                            applied_volume = requested_volume;
+                        }
+                        LeaveCriticalSection(&volume_lock);
+                    }
                 }
+                break;
             }
-        } else if (wait == WAIT_OBJECT_0 && (i32)decoder_state >= 0) {
-            FillBuffer((u32)(buffer_seconds * wave_format.nAvgBytesPerSec) >> 2, 0);
-            if (pending_bytes > 0 && stream_state == SOUNDQUEUE_STATE_PLAYING) {
-                if (volume_sink != NULL) {
-                    volume_sink->Stop();
+            case WAIT_OBJECT_0:
+                if ((i32)decoder_state >= 0) {
+                    FillBuffer((u32)(buffer_seconds * wave_format.nAvgBytesPerSec) >> 2, 0);
+                    if (pending_bytes > 0 && stream_state == SOUNDQUEUE_STATE_PLAYING) {
+                        if (volume_sink != NULL) {
+                            volume_sink->Stop();
+                        }
+                        stream_state = SOUNDQUEUE_STATE_STOPPED;
+                        if (timer_id != 0) {
+                            timeKillEvent(timer_id);
+                        }
+                        timer_id = 0;
+                    }
                 }
-                stream_state = SOUNDQUEUE_STATE_STOPPED;
-                if (timer_id != 0) {
-                    timeKillEvent(timer_id);
-                }
-                timer_id = 0;
-            }
+                break;
         }
-        if (applied_volume != requested_volume || applied_volume == 1) {
+        i32 volume = applied_volume;
+        if (volume != requested_volume || applied_volume == 1) {
             EnterCriticalSection(&volume_lock);
             if (volume_sink != NULL) {
                 volume_sink->SetVolume(requested_volume);
