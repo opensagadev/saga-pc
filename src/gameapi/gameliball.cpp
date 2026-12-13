@@ -12230,6 +12230,7 @@ extern "C" {
         NUVEC4 points[6];
         i32 i;
         f32 t;
+        NUVEC4 *normal;
 
         i32 visible = 1;
         if (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags != NULL) {
@@ -12249,9 +12250,10 @@ extern "C" {
             points[i].z = terrain->vertices[i].z;
             points[i].w = 0.0f;
         }
-        points[4].x = terrain->normals[0].x * (f64)0.4f;
-        points[4].y = terrain->normals[0].y * (f64)0.4f;
-        points[4].z = terrain->normals[0].z * (f64)0.4f;
+        normal = &points[4];
+        normal->x = terrain->normals[0].x * (f64)0.4f;
+        normal->y = terrain->normals[0].y * (f64)0.4f;
+        normal->z = terrain->normals[0].z * (f64)0.4f;
         points[4].w = 0.0f;
 
         if (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].flags & TERRAIN_PLATFORM_FLAG_ROTATING) {
@@ -12261,8 +12263,7 @@ extern "C" {
                                   (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].scene_object));
             NuVec4MtxTransformVU0(&points[2], &points[2],
                                   (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].scene_object));
-            NuVec4MtxTransformVU0(&points[4], &points[4],
-                                  (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].scene_object));
+            NuVec4MtxTransformVU0(normal, normal, (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].scene_object));
         }
 
         if (terrain->normals[1].y > 65535.0) {
@@ -12293,8 +12294,7 @@ extern "C" {
             points[5].y = terrain->normals[1].y * (f64)0.4f;
             points[5].z = terrain->normals[1].z * (f64)0.4f;
             points[5].w = 0.0f;
-            NuVec4MtxTransformVU0(&points[4], &points[4],
-                                  (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].scene_object));
+            NuVec4MtxTransformVU0(normal, normal, (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].scene_object));
             for (i = 0; i <= 1; ++i) {
                 t = (f32)i;
                 NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x + (points[1].x - points[0].x) * t,
@@ -12321,9 +12321,9 @@ extern "C" {
         }
         NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x, CurrentTerrain->groups[index].origin.y + points[0].y,
                         CurrentTerrain->groups[index].origin.z + points[0].z,
-                        CurrentTerrain->groups[index].origin.x + points[0].x + points[4].x,
-                        CurrentTerrain->groups[index].origin.y + points[0].y + points[4].y,
-                        CurrentTerrain->groups[index].origin.z + points[0].z + points[4].z, 0xff);
+                        CurrentTerrain->groups[index].origin.x + points[0].x + normal->x,
+                        CurrentTerrain->groups[index].origin.y + points[0].y + normal->y,
+                        CurrentTerrain->groups[index].origin.z + points[0].z + normal->z, 0xff);
     }
 
     static TERRAIN_POLYGON_INFO *ScaleTerrain = 0;
