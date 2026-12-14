@@ -2224,12 +2224,14 @@ extern "C" {
     i32 EduiGraphDebugBoundIterations = 10;
 
     void eduiRenderGraphLine(nugraph_s *graph, i32 x, i32 y, i32 width, i32 height, u32 colour) {
+        f32 fheight;
+        f32 fwidth;
         if (EduiGraphDrawCurve != 0) {
-            f32 fheight = (f32)height;
+            fheight = (f32)height;
             i32 previous_x = 0;
             i32 previous_y = height - (i32)(graph->y[0] * fheight);
             f32 fraction = 0.0f;
-            f32 fwidth = (f32)width;
+            fwidth = (f32)width;
             do {
                 i32 current_x = (i32)(fwidth * fraction);
                 i32 current_y = height - (i32)(nugraphGetYatX(graph, fraction * graph->x_extent * graph->x_scale, 2) * fheight);
@@ -2242,8 +2244,8 @@ extern "C" {
         }
         if (EduiGraphDrawDebug != 0) {
             i32 index;
-            f32 fwidth = (f32)width;
-            f32 fheight = (f32)height;
+            fwidth = (f32)width;
+            fheight = (f32)height;
             for (index = 1; index < 100; ++index) {
                 f32 t = index / 100.0;
                 f32 bound;
