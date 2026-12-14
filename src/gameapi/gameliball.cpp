@@ -14178,9 +14178,9 @@ extern "C" {
         edge_direction.y *= inverse_edge_length;
         edge_direction.z *= inverse_edge_length;
 
-        f32 horizontal_perpendicular[2];
-        horizontal_perpendicular[0] = -edge_direction.y;
-        horizontal_perpendicular[1] = edge_direction.x;
+        NUVEC horizontal_perpendicular;
+        horizontal_perpendicular.x = -edge_direction.y;
+        horizontal_perpendicular.y = edge_direction.x;
         NUVEC line_cross_vector;
         line_cross_vector.x = -TerI->transformed_vertices[first_vertex].x;
         line_cross_vector.y = -TerI->transformed_vertices[first_vertex].y;
@@ -14188,8 +14188,8 @@ extern "C" {
         NuVecCross(&line_cross_vector, &line_cross_vector, &edge_direction);
 
         const f32 closest_height = -TerrainDivideNonzeroPC(
-            line_cross_vector.y * horizontal_perpendicular[1] + line_cross_vector.x * horizontal_perpendicular[0],
-            horizontal_perpendicular[0] * horizontal_perpendicular[0] + horizontal_perpendicular[1] * horizontal_perpendicular[1]);
+            line_cross_vector.y * horizontal_perpendicular.y + line_cross_vector.x * horizontal_perpendicular.x,
+            horizontal_perpendicular.x * horizontal_perpendicular.x + horizontal_perpendicular.y * horizontal_perpendicular.y);
 
         // This normal lies in the plane formed by the edge and the movement axis.
         // Its z component tells how far along the sweep the cylinder surface is
