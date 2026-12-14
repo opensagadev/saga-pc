@@ -606,7 +606,7 @@
     "src/gamelib/net/Ftp.cpp": "16ebef297b5a5297ef2f0cff1414026e9460658208316ea99c04aac5f88b69a1",
     "src/gamelib/net/NetMessagePc.cpp": "ff80165b524d354212f467939413b5036e9dd5485779ec6967c7a004431290b4",
     "src/gamelib/net/NetStats.cpp": "0029f73b85f20d619acf9a10242c5087e910464aa8ec7a3db5bdeee51133f06a",
-    "src/gamelib/net/NetworkObjectManager.cpp": "e0afb99437f15017afaea99d422dc506a07a61e75203062e76aaf7ec03ac1aa4",
+    "src/gamelib/net/NetworkObjectManager.cpp": "a5eab9b79f3a6f8b8074bd75a03d55ab173e18200accd361f20ae6651df57d1f",
     "src/gamelib/net/TTNetwork.cpp": "37c64c4deb25b48e60f0bbca1fb58657da0c4e45c59cb6da60209750137fb6d5",
     "src/gamelib/net/V2SessionManager.cpp": "d2365b952d5a2ce6bb85df071c66f4cf978f4252430d9b72f630d0fce10c7a39",
     "src/gamelib/util/Refpack.cpp": "50fe407bd37b6226c79c3b3370bb42476e0661d1666cafb4aa9a86baba2dcaeb",
@@ -961,7 +961,7 @@
     "build/obj/gamelib/net/Ftp.obj": "f3142f0f5dafc237b7eb72d8a17b48335c6e7dedcb64fe59d6a568e809101800",
     "build/obj/gamelib/net/NetMessagePc.obj": "bf6b55d68052a8be6eecfb742d7054097d1dec57a29bb0fe1b0b0086da6cbaa9",
     "build/obj/gamelib/net/NetStats.obj": "d4621bbe177ab68f3167048ec63622ca32459bd9e250f3023ab94e3f6ba68299",
-    "build/obj/gamelib/net/NetworkObjectManager.obj": "953fe6336ba3536ec3719a043b75c8cbe1da1eeb4b641505c9c548e012e318ed",
+    "build/obj/gamelib/net/NetworkObjectManager.obj": "aa5a4f5a3af2a0963d5fa0fed41efeb3ee15e79da7b5025fd5eee4351683f246",
     "build/obj/gamelib/net/TTNetwork.obj": "b19b3d39d53bd8b13044ff484b515f8ff78ffe3196ec865decc23e9db5eb1972",
     "build/obj/gamelib/net/V2SessionManager.obj": "26eed0925ba69965b6e926f7675df607526832455445a96fff911ff6bfa0559a",
     "build/obj/gamelib/util/Refpack.obj": "ab37d32496a13f4f37c0fbf2deb6137f11b20b8920b0858fc1e21fd21c3db596",
@@ -230941,21 +230941,20 @@
           "base_size": 681,
           "exact_match": false,
           "target_sha256": "e68afa23661a1060b5d92aea04e75bcf221e72121c991bac142b4cbb93b2b2d1",
-          "base_sha256": "6a0d9046e1844d7825cc5d275697b95e8e7432110612891e199c227b1d1ff4e5",
+          "base_sha256": "6acd58afd70e62f2e3966fc01a03a15173dbcbba4cba2175a507166487b6ade5",
           "relocation_count": 16,
           "comparison_unit": "00613890-7c3894a88524",
-          "objdiff_percent": 98.16279
+          "objdiff_percent": 99.48837
         }
       ],
       "diff_class": "structural",
-      "diff_hunks": 3,
+      "diff_hunks": 1,
       "idioms": [
-        "I4",
         "U3",
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 98.16279
+      "objdiff_percent": 99.48837
     },
     {
       "name": "?DoPrediction@NetPredictor@@QAEHPBUEdClass@@PAXAAUReplicatorData@@PAUPredictorTime@1@H@Z",
@@ -913075,10 +913074,10 @@
     "matching_with_padding_percent": 74.04035899501217,
     "fuzzy_text_data_bytes": 6896,
     "fuzzy_denominator_bytes": 3349891,
-    "fuzzy_coverage_percent": 97.63094108424576,
+    "fuzzy_coverage_percent": 97.63121056166459,
     "mapped_functions": 15906,
     "matched_functions": 14727,
-    "objdiff_fuzzy_percent": 97.98329,
+    "objdiff_fuzzy_percent": 97.98356,
     "objdiff_total_code": 3346665,
     "image_bytes": 40067072,
     "mapped_bytes": 39329774,
@@ -914402,7 +914401,7 @@
       "metadata_sha256": "e1b7abfd571a0d62da1e606eb324ff9ae55932705d614fc67aa928442be691f8",
       "header_path": "build/data-members/all_headers.h",
       "header_sha256": "1e873d6f469895bc3df3532b6097b3a1ed4a3431241f7a7b3a7f642577b26403",
-      "geometry_object_sha256": "eb9ac7aefb2bc09b44c76cc74b09540ca28c2adfecac69d5ecc403cafbd3529f",
+      "geometry_object_sha256": "419982d92f858c57a99d8f449a3dd50dbdf940761a378caf38392028229f8d99",
       "toolchain_sha256": "c4a1b51fa201190a0f051049684f4203be44a19e5a9c5b6265e7c14a0d5311bc",
       "implementation_sha256": "db6c920dfee6cbdfd88ebffcb88c8dcf396265316b3b5895402a415fc77794ac",
       "headers": {

@@ -1735,10 +1735,7 @@ i32 NetPredictor::SerialiseObject(EdStream &stream, V2Peer *peer, const EdClass 
             }
         } else if (member->replication_group == id) {
             EdType *type = theRegistry.GetType(member->type_id);
-            i32 size = member->size;
-            if (size <= 0) {
-                size = type->size;
-            }
+            i32 size = member->size > 0 ? member->size : type->size;
             if (object != NULL) {
                 if (stream.mode == 2) {
                     member->GetMemberData(object, member->type_id, member_data.bytes, sizeof(member_data.bytes));
