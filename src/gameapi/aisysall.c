@@ -15365,15 +15365,19 @@ i32 Action_GoToOrigin(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, 
                 }
                 value = NuStrIStr(params[index], "waittime");
                 if (value != NULL) {
-                    processor->action_timer = AIParamToFloatEx(packet, processor, value + NuStrLen("waittime") + 1);
+                    value += NuStrLen("waittime") + 1;
+                    processor->action_timer = AIParamToFloatEx(packet, processor, value);
                 } else if ((value = NuStrIStr(params[index], "mintime")) != NULL) {
-                    min_time = AIParamToFloatEx(packet, processor, value + NuStrLen("mintime") + 1);
+                    value += NuStrLen("mintime") + 1;
+                    min_time = AIParamToFloatEx(packet, processor, value);
                 } else if ((value = NuStrIStr(params[index], "maxtime")) != NULL) {
-                    max_time = AIParamToFloatEx(packet, processor, value + NuStrLen("maxtime") + 1);
+                    value += NuStrLen("maxtime") + 1;
+                    max_time = AIParamToFloatEx(packet, processor, value);
                 } else if (NuStrICmp(params[index], "xz_rangecheck") == 0) {
                     processor->action_data_2 = 1;
                 } else if ((value = NuStrIStr(params[index], "goalrange")) != NULL) {
-                    packet->movement_instruction_parameter = AIParamToFloatEx(packet, processor, value + NuStrLen("goalrange") + 1);
+                    value += NuStrLen("goalrange") + 1;
+                    packet->movement_instruction_parameter = AIParamToFloatEx(packet, processor, value);
                 } else {
                     packet->movement_instruction_parameter = AIParamToFloatEx(packet, processor, params[index]);
                 }
