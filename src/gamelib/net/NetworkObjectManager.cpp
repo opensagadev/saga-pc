@@ -1505,10 +1505,9 @@ i32 NetworkObjectManager::ObjectCall(void *instance, i32 call_id, NETMESSAGE mes
     NetworkObject *object = FindNetworkObject(instance);
     if (object != NULL) {
         i16 class_id = theRegistry.GetClassId(object->object_class);
-        i16 object_id = object->id;
         NETMESSAGE outgoing(message);
         outgoing.Prepend16(class_id);
-        outgoing.Prepend16(object_id);
+        outgoing.Prepend16(object->id);
         outgoing.Prepend8(call_id);
         outgoing.Prepend8(8);
         if (peer != NULL) {
