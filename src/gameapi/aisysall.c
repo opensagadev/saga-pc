@@ -15483,27 +15483,32 @@ i32 Action_GoToLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet,
 
                 value = NuStrIStr(params[index], "random");
                 if (value != NULL) {
-                    random_locator_count = AIParamToFloatEx(packet, processor, value + NuStrLen("random") + 1);
+                    value += NuStrLen("random") + 1;
+                    random_locator_count = AIParamToFloatEx(packet, processor, value);
                     continue;
                 }
                 value = NuStrIStr(params[index], "waittime");
                 if (value != NULL) {
-                    processor->action_timer = AIParamToFloatEx(packet, processor, value + NuStrLen("waittime") + 1);
+                    value += NuStrLen("waittime") + 1;
+                    processor->action_timer = AIParamToFloatEx(packet, processor, value);
                     continue;
                 }
                 value = NuStrIStr(params[index], "mintime");
                 if (value != NULL) {
-                    minimum_time = AIParamToFloatEx(packet, processor, value + NuStrLen("mintime") + 1);
+                    value += NuStrLen("mintime") + 1;
+                    minimum_time = AIParamToFloatEx(packet, processor, value);
                     continue;
                 }
                 value = NuStrIStr(params[index], "maxtime");
                 if (value != NULL) {
-                    maximum_time = AIParamToFloatEx(packet, processor, value + NuStrLen("maxtime") + 1);
+                    value += NuStrLen("maxtime") + 1;
+                    maximum_time = AIParamToFloatEx(packet, processor, value);
                     continue;
                 }
                 value = NuStrIStr(params[index], "goalrange");
                 if (value != NULL) {
-                    packet->movement_instruction_parameter = AIParamToFloatEx(packet, processor, value + NuStrLen("goalrange") + 1);
+                    value += NuStrLen("goalrange") + 1;
+                    packet->movement_instruction_parameter = AIParamToFloatEx(packet, processor, value);
                     continue;
                 }
 
@@ -15567,30 +15572,28 @@ i32 Action_GoToLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet,
     if ((processor->action_data_1 & AIGOTO_FACE_OPPONENT) != 0 && packet->opponent != NULL) {
         packet->movement_look_target = &packet->opponent->position;
     }
-    if ((processor->action_data_1 & AIGOTO_ON_GROUND) != 0 && ((APIOBJECT *)packet->owner)->grounded == 0) {
-        return 0;
-    }
-
-    distance_squared = (processor->action_data_1 & AIGOTO_XZ_RANGECHECK) != 0
-                           ? NuVecXZDistSqr(&packet->terrain_origin, &locator->position, &distance_vector)
-                           : NuVecDistSqr(&packet->terrain_origin, &locator->position, &distance_vector);
-    reach_distance = packet->movement_instruction_parameter + ai_moveradius;
-    reach_distance = elapsed * packet->owner->horizontal_velocity_magnitude + reach_distance;
-    if (distance_squared < reach_distance * reach_distance) {
-        if ((processor->action_data_1 & AIGOTO_FACE_OPPONENT) == 0 || packet->opponent == NULL) {
-            packet->movement_look_target = &processor->action_pos;
-        }
-        if (processor->action_timer > 0.0f) {
-            processor->action_timer -= elapsed;
-            if (processor->action_timer < 0.0f) {
-                processor->action_timer = 0.0f;
+    if ((processor->action_data_1 & AIGOTO_ON_GROUND) == 0 || ((APIOBJECT *)packet->owner)->grounded != 0) {
+        distance_squared = (processor->action_data_1 & AIGOTO_XZ_RANGECHECK) != 0
+                               ? NuVecXZDistSqr(&packet->terrain_origin, &locator->position, &distance_vector)
+                               : NuVecDistSqr(&packet->terrain_origin, &locator->position, &distance_vector);
+        reach_distance = packet->movement_instruction_parameter + ai_moveradius;
+        reach_distance = elapsed * packet->owner->horizontal_velocity_magnitude + reach_distance;
+        if (distance_squared < reach_distance * reach_distance) {
+            if ((processor->action_data_1 & AIGOTO_FACE_OPPONENT) == 0 || packet->opponent == NULL) {
+                packet->movement_look_target = &processor->action_pos;
             }
-        } else {
+            if (processor->action_timer > 0.0f) {
+                processor->action_timer -= elapsed;
+                if (processor->action_timer < 0.0f) {
+                    processor->action_timer = 0.0f;
+                }
+            } else {
+                return 1;
+            }
+        } else if ((packet->flags & AIPACKET_PATH_BLOCKED) != 0 && (processor->action_data_1 & AIGOTO_MUST_REACH_DESTINATION) != 0 &&
+                   AIBigJumpToDestinationFn != NULL && AIBigJumpToDestinationFn(((APIOBJECT *)packet->owner), &locator->position) != 0) {
             return 1;
         }
-    } else if ((packet->flags & AIPACKET_PATH_BLOCKED) != 0 && (processor->action_data_1 & AIGOTO_MUST_REACH_DESTINATION) != 0 &&
-               AIBigJumpToDestinationFn != NULL && AIBigJumpToDestinationFn(((APIOBJECT *)packet->owner), &locator->position) != 0) {
-        return 1;
     }
     return 0;
 }
