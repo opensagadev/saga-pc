@@ -808,7 +808,7 @@
     "src/nu2api/nushaderobjectbase.cpp": "ca810f488aa369b5518f0f7d3d9b7e66d7726b32de3a155e38b9f361e46b4792",
     "src/nu2api/nusound3/pc/nusound.cpp": "fa61b518780b9b55d98a65d6d3fa10dc6cb625321063d11a9cca7fd99de91854",
     "src/nu2api/nusound_music.cpp": "67807a0e1e51601038c77be062bd4cd425a38f31834eee69a89fe5eb80f2e38d",
-    "src/nu2api/nustream.cpp": "8769f95b590e2f11a1ed47ac93bf9dfa41d58a456d75af05016a7314d4f0925b",
+    "src/nu2api/nustream.cpp": "a2c160d80d9a18e0b154eb08df332b3caf45c2b654a536c6bc15dc7bf58140a4",
     "src/nu2api/nuwin32/Stubs.cpp": "e46c9fbbc94e4a7554e2df4c8482d95dd43c79ffa9d2910d0dbe268d2a3f0459",
     "src/nu2api/nuwin32/d3dApiCalls.cpp": "667eaca6d85df1a17bb5b0d3f9dd94032a49a65c01da5d60b172a3c789ccfa21",
     "src/nu2api/nuwin32/d3dCalls.cpp": "1d756b8584615ba55277a9456bb6317c8c2c29eb75b7847f1dad2c0154ff6ba7",
@@ -1122,7 +1122,7 @@
     "build/obj/legogame/lsw_hub_ai.obj": "306da20f71e60924310aee6a69d3bd2511752f839f52d18d1a846db45d1decbc",
     "build/obj/legogame/menu.obj": "10a40f6e715c4f1866fcd5e94df2f60c82d2d11985c69ee34646fcea1e648044",
     "build/obj/legogame/missions.obj": "f44f1ca6f65b51a06c8a3560fb0c96bca1a3768297b812eddd3d88666c69782a",
-    "build/obj/legogame/move.obj": "31d085b60ba1ea1327d7406681c4278ab89e897096b6759077bf2e015c488362",
+    "build/obj/legogame/move.obj": "143c2f2228f163d1fa4ce711d3ef5d1c6c94fe3a3dbc7ca8e5a081cd030c24fb",
     "build/obj/legogame/panel.obj": "d9accb9bb033021e223790ee91b72e51d41998f7ea6c5478e4c14d5d0359e4d8",
     "build/obj/legogame/pcbatman.obj": "de35864fe09375ef0fcc01a97154b43f037cbc4dec8eea60cc4585d852344111",
     "build/obj/legogame/pursuit.obj": "22d1c16de8eef3a15d4ce35f9e85c713dc11a8a3206c45a369771a4deda04ed3",
@@ -1189,7 +1189,7 @@
     "build/obj/nu2api/nusound.obj": "e0fb81ce00dd4dd8f66876ba4c3bba9b0ab05e8ca77332c474a1b0954d3fa0f8",
     "build/obj/nu2api/nusound3/pc/nusound.obj": "090aa7b67b2b10090fb98b525cd00185784538deb4abff0b53b5765f14c10b4b",
     "build/obj/nu2api/nusound_music.obj": "91106cdd7ab86d10aa6bfc7553b379bed252494aeda0c8221b9f972dba092bdc",
-    "build/obj/nu2api/nustream.obj": "2af475deba9b5134ff054cca0b9f4bb7c32c5af016159e5605d22e098580a382",
+    "build/obj/nu2api/nustream.obj": "52e1842218df4cb1f89e3e5586fa11f02d6475b4a1e7fa0a2e98fc2fff92452c",
     "build/obj/nu2api/nuvertexdecl.obj": "8d77299b49cc4c66ac0c29339868b12d214829e861b9123167a289a066bd7fc9",
     "build/obj/nu2api/nuvideo.obj": "3f8ae34ba418e5f32a77441a70f46d1e5376ba441b32a05790e6f8422f6284a0",
     "build/obj/nu2api/nuwin.obj": "ce5745e96ec48274010ede4297017fb811470fa163bd23aac527881cfc987816",
@@ -289458,28 +289458,28 @@
       "objects": [
         {
           "unit": "src/nu2api/nustream.cpp",
-          "base_size": 839,
+          "base_size": 807,
           "exact_match": false,
           "target_sha256": "78d849295f29e5b1e46700d69965be1bb4af02f3800610ceaae47fd4e816bc7b",
-          "base_sha256": "e8765b61e285e44e7a94888bab8b2e25094a33097b4a12aa7bb6a083e66af756",
+          "base_sha256": "937d2ecb0a867a715a42529af74a8c166f6508dc4cc56abddb3c8af42c72edad",
           "relocation_count": 8,
           "comparison_unit": "006992c0-e544bea62765",
-          "objdiff_percent": 69.46709
+          "objdiff_percent": 78.27273
         }
       ],
       "diff_class": "structural",
-      "diff_hunks": 51,
+      "diff_hunks": 47,
       "idioms": [
-        "C",
         "I4",
         "I8",
         "I17",
         "U3",
         "U7",
+        "U8",
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 69.46709
+      "objdiff_percent": 78.27273
     },
     {
       "name": "?SetStreamFile@SoundQueue@@QAEHPBDM@Z",
@@ -913161,10 +913161,10 @@
     "matching_with_padding_percent": 73.89332245539498,
     "fuzzy_text_data_bytes": 6896,
     "fuzzy_denominator_bytes": 3349891,
-    "fuzzy_coverage_percent": 97.58839157230375,
+    "fuzzy_coverage_percent": 97.59073894316448,
     "mapped_functions": 15906,
     "matched_functions": 14718,
-    "objdiff_fuzzy_percent": 97.94068,
+    "objdiff_fuzzy_percent": 97.94304,
     "objdiff_total_code": 3346665,
     "image_bytes": 40067072,
     "mapped_bytes": 39329774,
@@ -914488,7 +914488,7 @@
       "metadata_sha256": "e1b7abfd571a0d62da1e606eb324ff9ae55932705d614fc67aa928442be691f8",
       "header_path": "build/data-members/all_headers.h",
       "header_sha256": "1e873d6f469895bc3df3532b6097b3a1ed4a3431241f7a7b3a7f642577b26403",
-      "geometry_object_sha256": "6181837073d5d36d1931cc7904d3c2d8b90410e82c002c7987e7e9ebe8d36fdb",
+      "geometry_object_sha256": "da08b16464b75744ff5b085e6b30becfa14f7c447674709fbc34f82f84cb081f",
       "toolchain_sha256": "c4a1b51fa201190a0f051049684f4203be44a19e5a9c5b6265e7c14a0d5311bc",
       "implementation_sha256": "db6c920dfee6cbdfd88ebffcb88c8dcf396265316b3b5895402a415fc77794ac",
       "headers": {
