@@ -680,8 +680,9 @@ i32 NetworkObjectManager::GetPeerStatus() {
 
 /* Carves an aligned T out of the replicator data. */
 template <class T> T *ReplicatorData::Allocate(u32 alignment) {
-    T *block = (T *)((u32)(cursor + alignment - 1) & ~(alignment - 1));
-    cursor = (u8 *)(block + 1);
+    AlignCursor(alignment);
+    T *block = (T *)cursor;
+    cursor += sizeof(T);
     return block;
 }
 
@@ -1624,8 +1625,7 @@ i32 NetReplicator::DoPrediction(const EdClass *, void *, ReplicatorData &, i32) 
 }
 
 i32 NetConstReplicator::AllowPush(const EdClass *, const void *, ReplicatorData &data, i32 force, i32) {
-    u32 *last_push = (u32 *)(((u32)(data.cursor) + 3) & ~3);
-    data.cursor = (u8 *)(last_push + 1);
+    u32 *last_push = data.Allocate<u32>(4);
     u32 now = UtilGetFrameStartTime();
     i32 allowed = 0;
     if (force != 0 || *last_push == 0) {
@@ -1636,8 +1636,7 @@ i32 NetConstReplicator::AllowPush(const EdClass *, const void *, ReplicatorData 
 }
 
 i32 NetSimpleReplicator::AllowPush(const EdClass *, const void *, ReplicatorData &data, i32 force, i32) {
-    u32 *last_push = (u32 *)(((u32)(data.cursor) + 3) & ~3);
-    data.cursor = (u8 *)(last_push + 1);
+    u32 *last_push = data.Allocate<u32>(4);
     u32 now = UtilGetFrameStartTime();
     i32 allowed = 0;
     if (force != 0 || now - *last_push > minimum_interval) {
@@ -1666,10 +1665,8 @@ void NetChangedReplicator::CheckSumObject(const EdClass *object_class, const voi
 }
 
 i32 NetChangedReplicator::AllowPush(const EdClass *object_class, const void *object, ReplicatorData &data, i32 force, i32 skip_checksum) {
-    u32 *last_push = (u32 *)(((u32)(data.cursor) + 3) & ~3);
-    data.cursor = (u8 *)(last_push + 1);
-    u32 *last_checksum = (u32 *)(((u32)(data.cursor) + 3) & ~3);
-    data.cursor = (u8 *)(last_checksum + 1);
+    u32 *last_push = data.Allocate<u32>(4);
+    u32 *last_checksum = data.Allocate<u32>(4);
     u32 checksum = 0xffffffff;
     u32 now = UtilGetFrameStartTime();
     u32 elapsed = now - *last_push;
@@ -1690,10 +1687,8 @@ i32 NetChangedReplicator::AllowPush(const EdClass *object_class, const void *obj
 }
 
 i32 NetPredictor::AllowPush(const EdClass *object_class, const void *object, ReplicatorData &data, i32 force, i32) {
-    u32 *last_push = (u32 *)(((u32)(data.cursor) + 3) & ~3);
-    data.cursor = (u8 *)(last_push + 1);
-    u32 *failed_predictions = (u32 *)(((u32)(data.cursor) + 3) & ~3);
-    data.cursor = (u8 *)(failed_predictions + 1);
+    u32 *last_push = data.Allocate<u32>(4);
+    u32 *failed_predictions = data.Allocate<u32>(4);
     u32 now = UtilGetFrameStartTime();
     i32 allowed = 0;
     if (force != 0) {
@@ -1777,8 +1772,7 @@ i32 NetPredictor::SerialiseObject(EdStream &stream, V2Peer *peer, const EdClass 
             }
             PredictorData *samples[3];
             for (i32 i = 0; i < count; i++) {
-                samples[i] = (PredictorData *)(((u32)(data.cursor) + 3) & ~3);
-                data.cursor = (u8 *)(samples[i] + 1);
+                samples[i] = data.Allocate<PredictorData>(4);
             }
             StoreSampleData(object_class, object, time, samples, values, count);
         }
@@ -1800,9 +1794,9 @@ i32 NetPredictor::DoPrediction(const EdClass *object_class, void *object, Replic
 
     for (EdRef *member = object_class->members.first; member != NULL; member = member->next) {
         if (member->attributes & EDREF_ATTR_CLASS) {
-            EdClass *member_class = theRegistry.GetClass(member->type_id);
+            object_class = theRegistry.GetClass(member->type_id);
             void *member_object = member->GetMemberObject(object);
-            result |= DoPrediction(member_class, member_object, data, time, check_only);
+            result |= DoPrediction(object_class, member_object, data, time, check_only);
         } else if (member->replication_group == id) {
             member->GetMemberData(object, member->type_id, member_data.bytes, 256);
             f32 converted[1];
@@ -1825,12 +1819,11 @@ i32 NetPredictor::DoPrediction(const EdClass *object_class, void *object, Replic
             } else {
                 NetTrace();
             }
-            f32 actual[3];
+            f32 actual[4];
             PCByteCopy(actual, values, count * sizeof(f32));
             PredictorData *samples[3];
             for (i32 i = 0; i < count; i++) {
-                samples[i] = (PredictorData *)(((u32)(data.cursor) + 3) & ~3);
-                data.cursor = (u8 *)(samples[i] + 1);
+                samples[i] = data.Allocate<PredictorData>(4);
             }
             PredictValue(object_class, object, time, samples, values, count);
             if (check_only != 0) {
@@ -1876,8 +1869,7 @@ void NetworkObjectManager::ImportObjects() {
 
 i32 NetPredictor::SerialiseObject(EdStream &stream, V2Peer *peer, const EdClass *object_class, void *object, ReplicatorData &data,
                                   i16 *class_mapping) {
-    PredictorTime *time = (PredictorTime *)(((u32)(data.cursor) + 3) & ~3);
-    data.cursor = (u8 *)(time + 1);
+    PredictorTime *time = data.Allocate<PredictorTime>(4);
     u8 continuity_break = (replication_group >> 3) & 1;
     UtilGetFrameStartTime();
     stream.SerialiseBuffer(&continuity_break, 1, 1);
@@ -1913,8 +1905,7 @@ i32 NetPredictor::SerialiseObject(EdStream &stream, V2Peer *peer, const EdClass 
 }
 
 i32 NetPredictor::DoPrediction(const EdClass *object_class, void *object, ReplicatorData &data, i32 check_only) {
-    PredictorTime *time = (PredictorTime *)(((u32)(data.cursor) + 3) & ~3);
-    data.cursor = (u8 *)(time + 1);
+    PredictorTime *time = data.Allocate<PredictorTime>(4);
     if (time->sample_count < 3) {
         return 1;
     }
