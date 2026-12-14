@@ -295,26 +295,29 @@ void TransformGameMessages(NUVEC *camera_position, NUVEC *camera_right, NUVEC *c
     GAME_MESSAGE *message = GameMessage;
     GAME_MESSAGE *end = message + 128;
     for (; message != end; ++message) {
-        f32 width;
         NUVEC target;
         NUVEC transformed;
+        f32 width;
+        f32 y;
         if (message->active == 0 || message->has_start_position != 0) {
             continue;
         }
         NuCameraTransformScreenClip(&message->start_position, &message->position, 1, NULL);
-        if ((message->position.x - camera_position->x) * camera_direction->x +
-                (message->position.y - camera_position->y) * camera_direction->y +
+        y = message->position.y;
+        if (((message->position.x - camera_position->x) * camera_direction->x) + (y - camera_position->y) * camera_direction->y +
                 (message->position.z - camera_position->z) * camera_direction->z <=
             0.0) {
             message->parameter_fb = 1;
         } else {
             message->parameter_fb = 0;
             if ((message->flags & GAMEMSG_WORLD_SCALE) != 0) {
+                f32 x;
                 target.x = message->position.x + camera_right->x * message->scale_initial;
                 target.y = message->position.y + camera_right->y * message->scale_initial;
                 target.z = message->position.z + camera_right->z * message->scale_initial;
                 NuCameraTransformScreenClip(&transformed, &target, 1, NULL);
-                width = GameMessagesFabs(message->start_position.x - transformed.x);
+                x = transformed.x;
+                width = GameMessagesFabs(message->start_position.x - x);
                 message->scale_current = (f32)(width * 0.5249999761581421);
             }
         }

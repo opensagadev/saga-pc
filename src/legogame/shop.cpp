@@ -298,28 +298,36 @@ static i32 Shop_CharacterUnlocked(i32 character_id) {
 /* Same-unit helper taking its input in EAX. */
 static void Shop_GetInput(SHOP_INPUT *input) {
     i32 player;
-    GAMEPAD *pad;
-    u32 held;
+    i32 held;
     u32 pressed;
+    GAMEPAD *pad;
     memset(input, 0, sizeof(*input));
     for (player = 0; player < 2; ++player) {
+        u32 select;
+        u32 buttons;
+        u32 buttons_held;
+        u32 buttons_pressed;
         if (MissionMenuPacket.active_player[player] == 0) {
             continue;
         }
         pad = &GamePadStorage[player];
-        if ((pad->buttons_pressed & GAMEPAD_MENUSELECT) != 0 && netclient == 0) {
+        select = pad->buttons_pressed & GAMEPAD_MENUSELECT;
+        if (select != 0 && netclient == 0) {
             input->confirm = 1;
             return;
         }
-        if ((pad->buttons_pressed & GAMEPAD_MENUCANCEL) != 0) {
+        buttons = pad->buttons_pressed;
+        if ((buttons & GAMEPAD_MENUCANCEL) != 0) {
             input->cancel = 1;
             return;
         }
         if (netclient != 0) {
             continue;
         }
-        held = pad->buttons_held | pad->left_held;
-        pressed = pad->buttons_pressed | pad->left_pressed;
+        buttons_held = pad->buttons_held;
+        held = buttons_held | pad->left_held;
+        buttons_pressed = pad->buttons_pressed;
+        pressed = buttons_pressed | pad->left_pressed;
         if ((held & GAMEPAD_DLEFT) != 0) {
             input->left_held = 1;
         }

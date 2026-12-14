@@ -374,8 +374,8 @@ extern "C" {
             return;
         }
 
-        CS_CutInfo->sfx[slot].flags &= ~1U;
         CS_CutInfo->sfx[slot].id = static_cast<i16>(sfx_id);
+        CS_CutInfo->sfx[slot].flags &= ~1U;
         while (NuFParGetWord(fp) != 0) {
             if (NuStrICmp(fp->word_buffer_ptr, "frame") == 0) {
                 f32 frame = NuFParGetFloat(fp);

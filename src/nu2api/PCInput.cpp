@@ -4484,6 +4484,7 @@ static i32 PcInputSelectedPort = -1;
 extern "C" BOOL __stdcall InputEnumDevices(const PC_DI_INSTANCE *instance, void *unused) {
     PC_INPUT_RUNTIME *state = nu_input_state;
     PC_INPUT_DEVICE *devices = state->devices;
+    NuKeyboardDevice *device;
     if (IsXInputProduct(&instance->product)) {
         i32 port = PcXInputDeviceCount;
         PcInputSelectedPort = port;
@@ -4515,12 +4516,12 @@ extern "C" BOOL __stdcall InputEnumDevices(const PC_DI_INSTANCE *instance, void 
         return TRUE;
     }
     u32 type = (u8)instance->device_type;
+    PC_DI_FACTORY *factory = nu_keyboard_owner.GetFactory();
     if (type != 19) {
         if (type - 20 > 1) {
             return TRUE;
         }
-        NuKeyboardDevice *device;
-        if (nu_keyboard_owner.GetFactory()->methods->create_device(nu_keyboard_owner.GetFactory(), instance->instance, &device, NULL) < 0) {
+        if (factory->methods->create_device(factory, instance->instance, &device, NULL) < 0) {
             return TRUE;
         }
         i32 port;
@@ -4566,8 +4567,7 @@ extern "C" BOOL __stdcall InputEnumDevices(const PC_DI_INSTANCE *instance, void 
         ++nu_keyboard_owner.device_count;
         return TRUE;
     }
-    if (nu_keyboard_owner.GetFactory()->methods->create_device(nu_keyboard_owner.GetFactory(), PcSystemKeyboardId,
-                                                               &nu_keyboard_owner.device, NULL) != 0) {
+    if (factory->methods->create_device(factory, PcSystemKeyboardId, &nu_keyboard_owner.device, NULL) != 0) {
         return TRUE;
     }
     PcKeyboardCapabilities.size = sizeof(PcKeyboardCapabilities);

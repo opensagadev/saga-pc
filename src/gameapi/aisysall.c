@@ -5075,6 +5075,7 @@ static i32 RowMoveWander(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT 
 static i32 RowMoveTowards(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT *leader) {
     i32 i;
     i32 node_index;
+    AIPATHNODE *node;
     i32 direction_node;
     i32 connection_index;
     i32 reverse;
@@ -5086,9 +5087,8 @@ static i32 RowMoveTowards(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT
     NUVEC rotated;
     NUVEC centre;
     AIPACKET *ai;
-    AIPATHCNX *connection = row->path_info.connection;
     AIPATHNODE *nodes;
-    AIPATHNODE *node;
+    AIPATHCNX *connection = row->path_info.connection;
     AIPATHNODE *node1;
     APIOBJECT *object;
     NUVEC *position;
@@ -5121,7 +5121,8 @@ static i32 RowMoveTowards(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT
             reverse = row->next_connection->node_indices[0] != direction_node;
             if (row->next_connection->traversal_flags[reverse] == 0) {
                 if (row->path_info.direction != 0) {
-                    angle = NuAngAdd(0x8000, row->path_info.connection->rotation);
+                    i16 rotation = row->path_info.connection->rotation;
+                    angle = NuAngAdd(0x8000, rotation);
                 } else {
                     angle = row->path_info.connection->rotation;
                 }
@@ -14290,6 +14291,8 @@ void pathEditor_cbSetShareNode(eduimenu_s *menu, eduiitem_s *item, u32 event) {
                     pathEditor_SetSharedNode(aieditor->current_path->current_node, shared);
                 }
                 for (index = 0; index < match_count; ++index) {
+                    struct EDAIPATHNODE_s *current;
+                    struct EDAIPATH_s *path;
                     node = matches[index];
                     if (node->shared_node != NULL && node->shared_node != shared) {
                         pathEditor_ReleaseSharedNode(node);
@@ -14301,7 +14304,11 @@ void pathEditor_cbSetShareNode(eduimenu_s *menu, eduiitem_s *item, u32 event) {
                     node->radius = aieditor->current_path->current_node->radius;
                     node->lower_height = aieditor->current_path->current_node->lower_height;
                     node->upper_height = aieditor->current_path->current_node->upper_height;
-                    node->special = aieditor->current_path->current_node->special;
+                    path = aieditor->current_path;
+                    current = path->current_node;
+                    node->special.scene = current->special.scene;
+                    node->special.special = current->special.special;
+                    node->special.display_special = current->special.display_special;
                     node->special_position = aieditor->current_path->current_node->special_position;
                 }
             }

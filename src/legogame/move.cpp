@@ -9444,7 +9444,7 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
                         object->target_velocity.x = 0.0f;
                         object->target_velocity.z = 0.0f;
                     } else {
-                        object->target_velocity.x = -NuTrigTable[object->movement_facing_angle >> 1] * object->player.external_force.z;
+                        object->target_velocity.x = object->player.external_force.z * (-NuTrigTable[object->movement_facing_angle >> 1]);
                         object->target_velocity.z =
                             -NuTrigTable[((object->movement_facing_angle + 0x4000) >> 1) & 0x7fff] * object->player.external_force.z;
                     }
