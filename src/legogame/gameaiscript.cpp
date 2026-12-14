@@ -9795,18 +9795,21 @@ extern "C" i32 Action_AssignLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPA
                 }
                 value = NuStrIStr(params[index], "locator");
                 if (value != NULL) {
-                    locator = AIPathFindLocator(sys, value + NuStrLen("locator") + 1);
+                    value += NuStrLen("locator") + 1;
+                    locator = AIPathFindLocator(sys, value);
                     continue;
                 }
                 value = NuStrIStr(params[index], "character");
                 if (value != NULL) {
-                    object = GetNamedGameObject(sys, value + NuStrLen("character") + 1);
+                    value += NuStrLen("character") + 1;
+                    object = GetNamedGameObject(sys, value);
                     assignment = ((APIOBJECT *)object)->object_id;
                     continue;
                 }
                 value = NuStrIStr(params[index], "set");
                 if (value != NULL) {
-                    locator_set = AIPathFindLocatorSet(sys, value + NuStrLen("set") + 1);
+                    value += NuStrLen("set") + 1;
+                    locator_set = AIPathFindLocatorSet(sys, value);
                     continue;
                 }
                 if (NuStrICmp(params[index], "reserve") == 0) {
