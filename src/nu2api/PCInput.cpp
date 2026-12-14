@@ -699,8 +699,8 @@ void PC_INPUT_RUNTIME::ExportConfig(i32 port, PC_INPUT_CONFIG *config, i32 auxil
     }
     for (i32 action = 0; action < shutdown_state; ++action) {
         i32 button = commands[action].button;
-        i32 active = commands[action].active;
         i32 axis = commands[action].axis;
+        i32 active = commands[action].active;
         i32 kind = bindings[action].kind;
         if (!kind) {
             continue;
