@@ -4545,17 +4545,16 @@ extern "C" {
         GAMEOBJECT *owner;
         u32 flags;
         i32 destination_index = 0;
+        AIPATHNODE *source = NULL;
         AIPATHNODE *destination = NULL;
         NUVEC offset;
         AIPATHCNX *connection;
-        AIPATHNODE *source = NULL;
         f32 distance;
         f32 radius;
         i32 ready = 0;
         f32 jump_distance;
         i32 skip_ahead;
         GAMEOBJECT *other;
-        f32 clearance;
 
         owner = object->owner;
         flags = packet->path_info.connection->traversal_flags[packet->path_info.direction] & packet->capabilities;
@@ -4707,18 +4706,18 @@ extern "C" {
                                        other->collision_min.y < destination->position.y - ai_moveradius * 0.5) {
                                 continue;
                             }
-                            clearance = other->ai_packet.mover_height + other->ai_packet.mover_height + packet->mover_height;
+                            radius = other->ai_packet.mover_height + other->ai_packet.mover_height + packet->mover_height;
                             offset.x = other->position.x - destination->position.x;
-                            if (!(offset.x < clearance && offset.x > -clearance)) {
+                            if (!(offset.x < radius && offset.x > -radius)) {
                                 continue;
                             }
                             offset.z = other->position.z - destination->position.z;
-                            if (!(offset.z < clearance && offset.x > -clearance) || !(other->collision_max.y >= destination->position.y) ||
+                            if (!(offset.z < radius && offset.x > -radius) || !(other->collision_max.y >= destination->position.y) ||
                                 !(other->collision_min.y <= destination->position.y + owner->scaled_height)) {
                                 continue;
                             }
                             distance = offset.x * offset.x + offset.z * offset.z;
-                            if (!(distance < clearance * clearance)) {
+                            if (!(distance < radius * radius)) {
                                 continue;
                             }
                             packet->path_connection_state = AIJUMP_APPROACH;

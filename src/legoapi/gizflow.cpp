@@ -1036,7 +1036,7 @@ static char *GizFlowCopyString(char *text, VARIPTR *buffer, VARIPTR *end) {
 
 static void GizFlowConfigAction(NUFPAR *parser) {
     i32 i;
-    FLOWBOXACTION *previous;
+    FLOWBOXACTION *previous = NULL;
     char parameters[16][64];
     GIZACTIONDEF *definition;
     FLOWBOXACTION *action;
@@ -1047,7 +1047,6 @@ static void GizFlowConfigAction(NUFPAR *parser) {
         return;
     }
     load_flowbox->type = 2;
-    previous = NULL;
 
     while (NuFParGetLine(parser)) {
         NuFParGetWord(parser);
