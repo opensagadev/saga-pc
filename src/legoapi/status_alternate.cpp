@@ -2057,16 +2057,17 @@ extern "C" {
                 f32 slide;
                 f32 coin_slide;
                 u32 score;
+                f32 time;
                 if (stage->step_time < 0.75f) {
                     slide = stage->step_time / 0.7f;
                     progress = 0.0f;
                 } else {
-                    f32 end = stage->step_duration - 0.75f;
-                    if (stage->step_time < end) {
+                    time = stage->step_duration - 0.75f;
+                    if (stage->step_time < time) {
                         slide = 1.0f;
-                        progress = (stage->step_time - 0.75f) / (end - 0.75f);
+                        progress = (stage->step_time - 0.75f) / (time - 0.75f);
                     } else {
-                        slide = 1.0f - (stage->step_time - end) / 0.75f;
+                        slide = 1.0f - (stage->step_time - time) / 0.75f;
                         progress = 1.0f;
                     }
                 }
@@ -2080,20 +2081,20 @@ extern "C" {
                                (STATSPOSY - STATSPOS2Y) * NuTrigTable[((i32)(coin_slide * 16384.0f) >> 1) & 0x7fff] + STATSPOS2Y,
                                CoinTotalScale, 1, 1.0f, 255, 191, 0);
                 if (stage->type == STATUS_STAGE_MISSION) {
-                    f32 remaining = packet->mission->time - packet->elapsed_time;
-                    if (remaining < 0.0f) {
-                        remaining = 0.0f;
+                    time = packet->mission->time - packet->elapsed_time;
+                    if (time < 0.0f) {
+                        time = 0.0f;
                     }
-                    Text_MakeTime((1.0f - progress) * remaining, 0, 1, 1, text);
+                    Text_MakeTime((1.0f - progress) * time, 0, 1, 1, text);
                     Text3D(text, 0.0f, -((STATSPOSY - STATSPOS2Y) * NuTrigTable[((i32)(slide * 16384.0f) >> 1) & 0x7fff] + STATSPOS2Y),
                            1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 191, 0);
                 }
                 if (stage->type == STATUS_STAGE_CHALLENGE) {
-                    f32 remaining = ADataList[packet->area_id].challenge_trial_time - packet->elapsed_time;
-                    if (remaining < 0.0f) {
-                        remaining = 0.0f;
+                    time = ADataList[packet->area_id].challenge_trial_time - packet->elapsed_time;
+                    if (time < 0.0f) {
+                        time = 0.0f;
                     }
-                    Text_MakeTime((1.0f - progress) * remaining, 0, 1, 1, text);
+                    Text_MakeTime((1.0f - progress) * time, 0, 1, 1, text);
                     Text3D(text, 0.0f, -((STATSPOSY - STATSPOS2Y) * NuTrigTable[((i32)(slide * 16384.0f) >> 1) & 0x7fff] + STATSPOS2Y),
                            1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 191, 0);
                 }
