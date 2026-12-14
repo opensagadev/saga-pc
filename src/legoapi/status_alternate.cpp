@@ -2115,8 +2115,8 @@ extern "C" {
                 f32 accumulated;
                 SetDrawGoldBrick(packet, 1);
                 previous = stage->step_time;
-                accumulated = stage->step_time + elapsed;
-                stage->step_time = accumulated;
+                stage->step_time += elapsed;
+                accumulated = stage->step_time;
                 if (accumulated < StatusAltStepDuration) {
                     StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
                 } else if (accumulated >= StatusAltStepDuration + StatusAltBrickPulseTime) {
