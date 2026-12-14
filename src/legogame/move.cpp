@@ -3689,15 +3689,10 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
         if (object->model_draw_result != 0) {
             AddStreakPoints(points, 0.25f, packed, &object->player.sabre_streaks[streak_blade][0], 0, object);
             if (object->reflection_enabled != 0 && object->reflection_height != 2000000.0f) {
-                f32 plane = object->reflection_height;
-                NUVEC reflected[2];
-                if (WORLD->current_level->reflection_y != 2000000.0f) {
-                    plane = WORLD->current_level->reflection_y;
-                }
-                reflected[0] = points[0];
-                reflected[1] = points[1];
-                reflected[0].y = plane - (reflected[0].y - plane);
-                reflected[1].y = plane - (reflected[1].y - plane);
+                f32 level_plane = WORLD->current_level->reflection_y;
+                f32 plane = level_plane != 2000000.0f ? level_plane : object->reflection_height;
+                NUVEC reflected[2] = {{points[0].x, plane - (points[0].y - plane), points[0].z},
+                                      {points[1].x, plane - (points[1].y - plane), points[1].z}};
                 AddStreakPoints(reflected, 0.25f, packed, &object->player.sabre_streaks[streak_blade][1], 1, object);
             }
         }

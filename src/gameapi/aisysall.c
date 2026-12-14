@@ -14305,9 +14305,7 @@ void pathEditor_cbSetShareNode(eduimenu_s *menu, eduiitem_s *item, u32 event) {
                     node->upper_height = aieditor->current_path->current_node->upper_height;
                     path = aieditor->current_path;
                     current = path->current_node;
-                    node->special.scene = current->special.scene;
-                    node->special.special = current->special.special;
-                    node->special.display_special = current->special.display_special;
+                    matches[index]->special = current->special;
                     node->special_position = aieditor->current_path->current_node->special_position;
                 }
             }
