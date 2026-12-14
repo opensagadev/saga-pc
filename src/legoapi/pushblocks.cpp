@@ -525,10 +525,9 @@ extern "C" {
                 PUSH_BLOCK *other = hit;
                 block->settled_height = other->position->y + other->bounds_max.y;
                 block->packed_state_flags |= 0x800u;
-                NuSpecialUpdate(&block->special);
-                return;
+            } else {
+                MoveBlocksOverBlock(opaque_world, opaque_block, index, &delta);
             }
-            MoveBlocksOverBlock(opaque_world, opaque_block, index, &delta);
             NuSpecialUpdate(&block->special);
         }
     }

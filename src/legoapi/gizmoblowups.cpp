@@ -1156,6 +1156,7 @@ i32 gizmoblowup_Load(void *world_ptr, void *data) {
     i32 added_types = 0;
     NUINSTANIM *animation;
     NUVEC position;
+    NUVEC draw_position;
     GIZMOBLOWUPTYPE *found_type;
     if (world->gizmo_blowup_types == NULL || world->gizmo_blowups == NULL) {
         return 0;
@@ -1447,8 +1448,9 @@ i32 gizmoblowup_Load(void *world_ptr, void *data) {
     }
     for (index = 0; index < world->gizmo_blowup_count; ++index) {
         output_blowup = &world->gizmo_blowups[index];
-        position = *NuSpecialGetDrawPos(&output_blowup->type->animated_special);
-        if (position.x == output_blowup->position.x && position.y == output_blowup->position.y && position.z == output_blowup->position.z) {
+        draw_position = *NuSpecialGetDrawPos(&output_blowup->type->animated_special);
+        if (draw_position.x == output_blowup->position.x && draw_position.y == output_blowup->position.y &&
+            draw_position.z == output_blowup->position.z) {
             output_blowup->type->animation_flags |= GIZMOBLOWUPTYPE_AT_SPECIAL;
         }
         output_blowup->platform_id = -1;

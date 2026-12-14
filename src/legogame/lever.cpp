@@ -625,7 +625,8 @@ static void Levers_Draw(void *world_ptr, void *data, f32 delta_time) {
                 } else {
                     animation_frame = (f32)(((f64)0.6f - (f64)lever->pull_progress) * 32.0 / (f64)0.6f + 32.0);
                 }
-            } else if ((lever->flags & (LEVER_FLAG_INTERACTING | LEVER_FLAG_BEING_PULLED | LEVER_FLAG_ENABLED)) == LEVER_FLAG_ENABLED) {
+            } else if ((lever->flags & LEVER_FLAG_ENABLED) != 0 &&
+                       (lever->flags & (LEVER_FLAG_INTERACTING | LEVER_FLAG_BEING_PULLED)) == 0) {
                 if (lever->idle_animation_timer > 0.0f) {
                     lever->idle_animation_timer = lever->idle_animation_timer - FRAMETIME;
                     if (lever->idle_animation_timer < 0.0f) {

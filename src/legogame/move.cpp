@@ -3299,10 +3299,11 @@ static void PunchCode(GAMEOBJECT *object, i32 pressed, i32 held, i32 require_tar
                             if (duration > 0.0f) {
                                 object->player.context_timer = duration;
                                 object->player.character_context = CHARACTER_CONTEXT_PUNCH;
-                                object->player.context_duration =
-                                    (object->player.context_variant_flags & APIOBJECT_PUNCH_COMBO) != 0 && object->player.combo_stage < 2
-                                        ? 0.2f
-                                        : 0.0f;
+                                if ((object->player.context_variant_flags & APIOBJECT_PUNCH_COMBO) != 0 && object->player.combo_stage < 2) {
+                                    object->player.context_duration = 0.2f;
+                                } else {
+                                    object->player.context_duration = 0.0f;
+                                }
                                 object->player.context_variant_flags &= ~APIOBJECT_CONTEXT_EVENT_DONE;
                                 object->player.context_timer += object->player.context_duration;
                                 object->player.combo_input_latched = 0;
@@ -3359,12 +3360,8 @@ static void PunchCode(GAMEOBJECT *object, i32 pressed, i32 held, i32 require_tar
         return;
     }
     if (StartupGameFlag1 == 0 && require_target == 0) {
-        u32 player = (object->flags_1fc_word >> 7) & 1;
-        if (player) {
-            if ((object->player.flags_e24 & APIOBJECT_ACTION_TAPPED) == 0) {
-                return;
-            }
-        } else if (pressed == 0) {
+        if (!((object->player_controlled && (object->player.flags_e24 & APIOBJECT_ACTION_TAPPED) != 0) ||
+              (!object->player_controlled && pressed != 0))) {
             return;
         }
     } else if (pressed == 0) {
@@ -5251,6 +5248,8 @@ static void ForcePushed_MoveCode(GAMEOBJECT *object) {
     }
 }
 
+static f32 ForcePush_Speed = 2.5f;
+
 i32 ForcePushed_SetTargetMom(GAMEOBJECT *object, f32 *seek_rate) {
     GAMEOBJECT *source = object->player.force_target;
     GAMEOBJECT *nearest;
@@ -5258,6 +5257,7 @@ i32 ForcePushed_SetTargetMom(GAMEOBJECT *object, f32 *seek_rate) {
     NUVEC direction;
     NUVEC target;
     f32 distance_squared;
+    f32 distance;
     f32 nearest_distance_squared;
     f32 speed;
     i32 index;
@@ -5308,10 +5308,10 @@ i32 ForcePushed_SetTargetMom(GAMEOBJECT *object, f32 *seek_rate) {
                     }
                     direction.x = candidate->position.x - object->position.x;
                     direction.z = candidate->position.z - object->position.z;
-                    if (!(target.x * direction.x + target.z * direction.z < 0.0)) {
-                        distance_squared = direction.x * direction.x + direction.z * direction.z;
-                        if (distance_squared < nearest_distance_squared) {
-                            nearest_distance_squared = distance_squared;
+                    if (!(direction.x * target.x + direction.z * target.z < 0.0)) {
+                        distance = direction.x * direction.x + direction.z * direction.z;
+                        if (distance < nearest_distance_squared) {
+                            nearest_distance_squared = distance;
                             nearest = candidate;
                         }
                     }
@@ -8955,7 +8955,6 @@ f32 MaulF_ForceThrowGravity = -0.5f;
 f32 MaulF_ForceThrowSpeed = 1.0f;
 f32 DookuC_ForceThrowGravity = -2.5f;
 f32 DookuC_ForceThrowSpeed = 2.5f;
-f32 ForcePush_Speed = 2.5f;
 
 void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
     GAMEPAD *pad;

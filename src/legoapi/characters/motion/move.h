@@ -141,7 +141,6 @@ extern "C" {
     extern f32 DookuC_ForceThrowSpeed;
     extern f32 SaberSparksTimer;
     extern f32 rocket_speed;
-    extern f32 ForcePush_Speed;
     extern f32 ForcePushDuration;
     extern f32 ForcePushStrongDuration;
     extern f32 ForcePushMindTrickDuration;

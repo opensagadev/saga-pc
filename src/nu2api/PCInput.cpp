@@ -3432,6 +3432,7 @@ extern "C" {
 
 i32 PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 valid, PC_INPUT_RAW_SAMPLE *raw, PC_INPUT_MOUSE_RUNTIME *motion,
                                         u8 **keys) {
+    u8 *key_state = *keys;
     i32 step;
     if (ramp_seconds == 0.0f) {
         step = 32768;
@@ -3444,7 +3445,8 @@ i32 PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 vali
     if (port >= 10 && port < 14 && keyboard_ui_override) {
         step = 32768;
     }
-    i16 sums[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+    i16 sums[8];
+    memset(sums, 0, sizeof(sums));
     u32 buttons = 0;
     for (i32 n = 0; n < shutdown_state; ++n) {
         PC_INPUT_BINDING *binding = &devices[port].bindings[n];
@@ -3525,7 +3527,7 @@ i32 PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 vali
                     break;
                 case PC_BINDING_KEY:
                     if (!suppress_key_1 || index != 1) {
-                        pressed = (*keys)[index];
+                        pressed = key_state[index];
                     }
                     break;
                 case PC_BINDING_JOYSTICK_BUTTON:
