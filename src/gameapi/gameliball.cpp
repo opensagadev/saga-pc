@@ -15014,6 +15014,7 @@ extern "C" {
 }
 
 extern "C" void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
+    NUVEC4 vertices[4];
     i32 scaled_shape_count = 0;
     if (WallSplinesOnly != 0) {
         ScanWallSplineTerrain(scan_type, terrain_mask, scan_flags);
@@ -15259,8 +15260,6 @@ extern "C" void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                         if ((shape->flags & scan_flags) == 0x40) {
                             continue;
                         }
-
-                        NUVEC4 vertices[4];
                         vertices[0].x = shape->vertices[0].x;
                         vertices[0].y = shape->vertices[0].y;
                         vertices[0].z = shape->vertices[0].z;

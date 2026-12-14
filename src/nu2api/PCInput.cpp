@@ -1605,18 +1605,17 @@ i32 PC_INPUT_RUNTIME::FindAxisCommand(i32 axis, i32 active) {
 u32 PC_INPUT_RUNTIME::fun_006d4a80(i32 port, u32 buttons) {
     PC_INPUT_BINDING *binding = devices[port].bindings;
     for (i32 i = 0; i < 4; ++i, ++binding) {
-        i32 button = binding->value;
         if (binding->kind == PC_BINDING_JOYSTICK_BUTTON) {
-            if (button == 0x80) {
+            if (binding->value == 0x80) {
                 buttons &= ~0x1000;
             }
-            if (button == 0x82) {
+            if (binding->value == 0x82) {
                 buttons &= ~0x4000;
             }
-            if (button == 0x83) {
+            if (binding->value == 0x83) {
                 buttons &= ~0x8000;
             }
-            if (button == 0x81) {
+            if (binding->value == 0x81) {
                 buttons &= ~0x2000;
             }
         }
@@ -3618,7 +3617,7 @@ u32 PC_INPUT_RUNTIME::MergeKeyMouseButton(i32, u32 buttons, i32 key, i32 mouse_b
 }
 
 u32 PC_INPUT_RUNTIME::CombineUiButtons(i32 port, u32 buttons) {
-    if ((u32)(port - 10) <= 3) {
+    if (PcInput_PortIsKeyboard(port)) {
         buttons = 0;
     }
     if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0x1c]) {
@@ -3637,7 +3636,7 @@ u32 PC_INPUT_RUNTIME::CombineUiButtons(i32 port, u32 buttons) {
         buttons |= PAD_BUTTON_CROSS;
     }
     if (!suppress_key_1) {
-        if ((u32)(port - 10) <= 3) {
+        if (PcInput_PortIsKeyboard(port)) {
             buttons &= ~PAD_BUTTON_START;
         }
         if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 1]) {
@@ -4873,7 +4872,7 @@ void PC_INPUT_RUNTIME::AutoConfigurePads(i32 count) {
 i32 PC_INPUT_RUNTIME::ReadSample(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry, u8 *l1, u8 *l2, u8 *r1, u8 *r2, u32 *buttons, u8 *unknown,
                                  i32 *flags) {
     i32 valid = 0;
-    if ((u32)(port - 10) <= 3 && !devices[port].action_keys_active) {
+    if (PcInput_PortIsKeyboard(port) && !devices[port].action_keys_active) {
         return 0;
     }
     if (!keyboard_polled) {
@@ -4891,12 +4890,11 @@ i32 PC_INPUT_RUNTIME::ReadSample(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry, u8 *l
         }
     }
     UpdateMouse();
-    u32 mask = 1u << port;
     PC_INPUT_SAMPLE *sample = &devices[port].sample;
-    if (!(read_mask & mask)) {
-        read_mask |= mask;
+    if (!(read_mask & (1u << port))) {
+        read_mask |= 1u << port;
         valid = SampleDevice(port, &raw_sample);
-        if ((action_mask & mask) && valid) {
+        if ((action_mask & (1u << port)) && valid) {
             CaptureBinding(port);
         }
         TranslateBindings(port, sample, valid, &raw_sample, &mouse, &keyboard_state);
@@ -4904,11 +4902,11 @@ i32 PC_INPUT_RUNTIME::ReadSample(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry, u8 *l
             ApplyMouseAxis(sample);
         }
         if (keyboard_ui_override && valid) {
-            if ((u32)(port - 10) <= 3) {
+            if (PcInput_PortIsKeyboard(port)) {
                 sample->buttons = 0;
             }
             i32 linked = NuPadGetPort(TextInputLastDeviceIndex);
-            if (linked == port || (linked == -1 && (u32)(port - 10) <= 3)) {
+            if (port == linked || (linked == -1 && PcInput_PortIsKeyboard(port))) {
                 sample->buttons = CombineUiButtons(port, sample->buttons);
             }
         }
@@ -4924,8 +4922,14 @@ i32 PC_INPUT_RUNTIME::ReadSample(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry, u8 *l
         *r1 = sample->analog[6];
         *r2 = sample->analog[7];
     } else {
-        *lx = *ly = *rx = *ry = 128;
-        *l1 = *l2 = *r1 = *r2 = 0;
+        *lx = ANALOG_CENTER;
+        *ly = ANALOG_CENTER;
+        *rx = ANALOG_CENTER;
+        *ry = ANALOG_CENTER;
+        *l1 = 0;
+        *l2 = 0;
+        *r1 = 0;
+        *r2 = 0;
         *buttons = 0;
     }
     *unknown = 0;

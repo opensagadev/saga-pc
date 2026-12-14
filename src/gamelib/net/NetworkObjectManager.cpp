@@ -296,7 +296,7 @@ void NetworkObject::Initialise(i32 guid, void *new_object, EdClass *new_class, c
     flags |= new_flags;
     i32 size = theTTNetwork.nos.replicator_data_sizes[theRegistry.GetClassId(new_class)];
     if (size > 0) {
-        replicator_data = theMemoryManager.AllocPool(size, 1);
+        replicator_data = (u8 *)theMemoryManager.AllocPool(size, 1);
     }
 }
 
@@ -941,8 +941,12 @@ void NetworkObjectManager::NotifyDestroyObject(void *object, EdClass *object_cla
 
 void NetworkObjectManager::ConstructObject(NetworkObject *object, NetPeerPush *push) {
     u8 constructor_data[256];
+    i16 size;
+    if (object->id == 1) {
+        size = 1;
+    }
     EdClassInterface *object_interface = object->object_class->object_interface;
-    i16 size = object_interface->GetConstructorData(object->object, constructor_data, sizeof(constructor_data));
+    size = object_interface->GetConstructorData(object->object, constructor_data, sizeof(constructor_data));
     i16 class_id = theRegistry.GetClassId(object->object_class);
     NETMESSAGE *message = push->GetReliableMessage(size + 10);
     message->Write8(NETOBJ_MSG_CONSTRUCTOR);
@@ -1121,7 +1125,7 @@ i32 NetworkObjectManager::PushObject(NetworkObject *object, NetPeerPush *push, i
             }
             i32 size = replicator->data_size;
             ReplicatorData data;
-            data.start = data.cursor = (u8 *)object->replicator_data + offset;
+            data.start = data.cursor = object->replicator_data + offset;
             data.end = data.start + size;
             offset += size;
             if (limit > theNuNetEmu.packet_byte_limit && (replicator->replication_group & 0x40) == 0) {
@@ -1155,7 +1159,7 @@ void NetworkObjectManager::Update() {
                 i32 size = replicator->data_size;
                 if (replicator->replication_group & 4) {
                     ReplicatorData data;
-                    data.start = data.cursor = (u8 *)object->replicator_data + offset;
+                    data.start = data.cursor = object->replicator_data + offset;
                     data.end = data.start + size;
                     replicator->AllowPush(object->object_class, object->object, data, 0, 0);
                     replicator->DoPrediction(object->object_class, object->object, data, 0);
@@ -1282,7 +1286,7 @@ void NetworkObjectManager::ReceiveReplicaMessage(NETMESSAGE &message, const V2Pe
     object->flags = flags | 8;
     NetReplicator *replicator;
     for (replicator = replicators[class_id].First(); replicator != NULL; replicator = replicator->Next()) {
-        if (replicator_id == replicator->id) {
+        if (replicator->id == replicator_id) {
             break;
         }
         offset += replicator->data_size;
@@ -1292,7 +1296,8 @@ void NetworkObjectManager::ReceiveReplicaMessage(NETMESSAGE &message, const V2Pe
             replicator->replication_group |= 8;
         }
         ReplicatorData data;
-        data.start = data.cursor = (u8 *)object->replicator_data + offset;
+        data.cursor = object->replicator_data + offset;
+        data.start = object->replicator_data + offset;
         data.end = data.start + replicator->data_size;
         replicator->AllowPush(object->object_class, object->object, data, 1, 0);
         stream.SetMessage(&message);
