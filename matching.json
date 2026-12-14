@@ -628,7 +628,7 @@
     "src/legoapi/cheats.cpp": "b50c59ee5a58fb3bbbf43a6a2f181957af3fbf302f10ff80f421b69cc8f93977",
     "src/legoapi/climbing.cpp": "30c2eb34de5f99dbc791bc864ce84d1f6dc154c8d6ba9e7e78e259b1d377703b",
     "src/legoapi/collection.cpp": "9c29600da67c636a58e37a53714ab321d2cda680f9514e2356a5e340eab3dee1",
-    "src/legoapi/control_setup.cpp": "79038d23f307ff9f96a70d193b58ffe7a2dcfcb8122cdc094430eec4f7ff10ec",
+    "src/legoapi/control_setup.cpp": "4e4cac28a2a6ce614d8d1b48d329564def0785443410f189f34839e76c45cae6",
     "src/legoapi/credits.cpp": "4df8943ea8ab82daf33e736b0677ed0efa3278a4dce64837d050dbf2e7adfd59",
     "src/legoapi/customise_diagnostic.cpp": "344f775bcf89fced707bea4eb269ab791ff6241a396d34c53125e86b6ce24c5e",
     "src/legoapi/customiser.cpp": "6f20f4c5b0dc109290221cd73949cf35b2b59e2cdfbd538d2b47af9f20196298",
@@ -983,7 +983,7 @@
     "build/obj/legoapi/cheats.obj": "817332fb0a9f392c3547fca45dccabcc20b25e7f2b1035e74548e06a8c86255a",
     "build/obj/legoapi/climbing.obj": "8375895aa872bde34dc4174f8dded0878ab594f1394dd37e4c783681f633a08b",
     "build/obj/legoapi/collection.obj": "ca297eeda5faf31196c1db34997d25669f8f11472f9c5afdd96c3e352a83a585",
-    "build/obj/legoapi/control_setup.obj": "6daa024d79c3d8ae97553d9fe784cb824bca29dd803a048df15ada158b866fd0",
+    "build/obj/legoapi/control_setup.obj": "7b798ad42ddda6bbfec01e6d45fd3af93e104196233ba604ecdbf4ea8b2bc1b6",
     "build/obj/legoapi/credits.obj": "29ddc21dfa913cea7d666abb411b41dafcf242b82ef09bf03e00f550ac3462b3",
     "build/obj/legoapi/customise_diagnostic.obj": "68ed0674a896da9565cf1a95b2d29dbb3b4b27df345ee4ca51295044b57d7420",
     "build/obj/legoapi/customiser.obj": "fa2968467b85b7319b2e34ce345122d3e0b69aae0f0088cdb164120323db6b9b",
@@ -10047,14 +10047,14 @@
           "base_size": 3060,
           "exact_match": false,
           "target_sha256": "5b3cb899e17e3c39e80ed2e110f437381f18cd9e56c066ea2c86ff7f9d196c7d",
-          "base_sha256": "46bc68e26139b6d79ac73d235b2d6ffaf23fa7c193195f6fe499a9850282957d",
+          "base_sha256": "872703214bb43af50d31403ffab42ca367535893cb569640be48267bb116668b",
           "relocation_count": 119,
           "comparison_unit": "00421720-0ab576d1d237",
-          "objdiff_percent": 90.64345
+          "objdiff_percent": 90.66424
         }
       ],
       "diff_class": "structural",
-      "diff_hunks": 93,
+      "diff_hunks": 73,
       "idioms": [
         "C",
         "I4",
@@ -10067,7 +10067,7 @@
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 90.64345
+      "objdiff_percent": 90.66424
     },
     {
       "name": "?DrawTextA@PC_CONTROL_SCREEN@@QAEMPADMMMHMMIHM@Z",
@@ -913104,10 +913104,10 @@
     "matching_with_padding_percent": 73.95508702062602,
     "fuzzy_text_data_bytes": 6896,
     "fuzzy_denominator_bytes": 3349891,
-    "fuzzy_coverage_percent": 97.61964055775164,
+    "fuzzy_coverage_percent": 97.6196597968851,
     "mapped_functions": 15906,
     "matched_functions": 14723,
-    "objdiff_fuzzy_percent": 97.97197,
+    "objdiff_fuzzy_percent": 97.971985,
     "objdiff_total_code": 3346665,
     "image_bytes": 40067072,
     "mapped_bytes": 39329774,
@@ -914431,7 +914431,7 @@
       "metadata_sha256": "e1b7abfd571a0d62da1e606eb324ff9ae55932705d614fc67aa928442be691f8",
       "header_path": "build/data-members/all_headers.h",
       "header_sha256": "1e873d6f469895bc3df3532b6097b3a1ed4a3431241f7a7b3a7f642577b26403",
-      "geometry_object_sha256": "beed8b41f90def346c767cdec9551500fc084e89a282da7952fe313677c17acf",
+      "geometry_object_sha256": "361a0f3c08ca691b958b4591e4dde74e6f378f11905fe18a5758b17d8e94f66b",
       "toolchain_sha256": "c4a1b51fa201190a0f051049684f4203be44a19e5a9c5b6265e7c14a0d5311bc",
       "implementation_sha256": "db6c920dfee6cbdfd88ebffcb88c8dcf396265316b3b5895402a415fc77794ac",
       "headers": {

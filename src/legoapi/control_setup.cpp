@@ -602,7 +602,7 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
                             play_sound(0);
                         }
                         capture_state = 0;
-                        release_reset = release_frames = 3;
+                        release_frames = release_reset = 3;
                         PcInputResetMouseMotion();
                     } else {
                         i32 kind;
@@ -610,7 +610,7 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
                         i32 port = PcInput_ScanForAnyInput(0, 0x1a, &kind, &value, 1);
                         port = PcInput_RemapVirtualKeyboard(port, selected_player);
                         if (port >= 0) {
-                            release_reset = release_frames = 3;
+                            release_frames = release_reset = 3;
                             PcInputResetMouseMotion();
                             if (PortAllowed(selected_player, port, 1)) {
                                 if (play_sound) {
@@ -642,7 +642,7 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
                             play_sound(0);
                         }
                         capture_state = 0;
-                        release_reset = release_frames = 3;
+                        release_frames = release_reset = 3;
                         PcInputResetMouseMotion();
                     } else {
                         i32 kind;
@@ -656,7 +656,7 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
                                 PcInputClearOtherBankConflicts(selected_player, player_count);
                             }
                             capture_state = 0;
-                            release_reset = release_frames = 3;
+                            release_frames = release_reset = 3;
                             PcInputResetMouseMotion();
                             if (!HasMissingBindings()) {
                                 missing_binding = 0;
@@ -693,7 +693,7 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
                         }
                         keyboard_deadzone = saved_keyboard_deadzone;
                         capture_state = 0;
-                        release_reset = release_frames = 3;
+                        release_frames = release_reset = 3;
                         PcInputResetMouseMotion();
                     }
                     if (PcControlButtons & 0x40) {
@@ -701,7 +701,7 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
                             play_sound(1);
                         }
                         capture_state = 0;
-                        release_reset = release_frames = 3;
+                        release_frames = release_reset = 3;
                         PcInputResetMouseMotion();
                     }
                     break;
@@ -734,7 +734,7 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
                         }
                         deadzone[selected_player] = saved_deadzone[selected_player];
                         capture_state = 0;
-                        release_reset = release_frames = 3;
+                        release_frames = release_reset = 3;
                         PcInputResetMouseMotion();
                     }
                     if (PcControlButtons & 0x40) {
@@ -742,7 +742,7 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
                             play_sound(1);
                         }
                         capture_state = 0;
-                        release_reset = release_frames = 3;
+                        release_frames = release_reset = 3;
                         PcInputResetMouseMotion();
                     }
                     break;
@@ -852,7 +852,7 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
                                         break;
                                     }
                                     case 3:
-                                        release_reset = release_frames = 3;
+                                        release_frames = release_reset = 3;
                                         PcInputResetMouseMotion();
                                         capture_state = 2;
                                         break;
@@ -893,7 +893,7 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
                                 if (play_sound) {
                                     play_sound(2);
                                 }
-                                release_reset = release_frames = 3;
+                                release_frames = release_reset = 3;
                                 PcInputResetMouseMotion();
                                 if (PcInput_PortIsKeyboard(ports[selected_player])) {
                                     capture_state = 4;
@@ -913,7 +913,7 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
                                 if (play_sound) {
                                     play_sound(2);
                                 }
-                                release_reset = release_frames = 3;
+                                release_frames = release_reset = 3;
                                 PcInputResetMouseMotion();
                                 capture_state = 1;
                                 break;
