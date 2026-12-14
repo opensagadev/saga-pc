@@ -303,20 +303,18 @@ extern "C" {
         EnterCriticalSection(&bgproc_critical_section);
         info = (BGPROCINFO *)NuLstAllocTail(bgproc_procinfo_pool);
         if (info != NULL) {
-            info->work_started = 0;
-            info->work_finished = 0;
-            var = (BGVAR *)info->data;
-            string_end = (u8 *)&info->vars;
-            info->vars = var;
-            va_start(args, first_type);
+            info->work_finished = info->work_started = 0;
             info->do_fn = do_fn;
             info->ack_fn = ack_fn;
+            var = (BGVAR *)info->data;
+            info->vars = var;
+            string_end = (u8 *)&info->vars;
+            va_start(args, first_type);
             info->var_count = 0;
             while (first_type != 7) {
                 var->type = first_type;
                 switch (first_type) {
                     case 1:
-                    case 5:
                         var->value.i32_value = va_arg(args, i32);
                         break;
                     case 2:
@@ -331,6 +329,9 @@ extern "C" {
                     }
                     case 4:
                         var->value.u32_value = va_arg(args, u32);
+                        break;
+                    case 5:
+                        var->value.i32_value = va_arg(args, i32);
                         break;
                     case 6:
                         var->value.i32_value = va_arg(args, i32);

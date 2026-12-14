@@ -3092,6 +3092,7 @@ extern "C" void Hub_Init(WORLDINFO *world) {
 }
 
 extern "C" void Hub_Update(WORLDINFO *world) {
+    i32 completed;
     const i32 menu = GetMenuID();
     if (HubBuildItsReset == 0) {
         HubRestoreBuildIts();
@@ -3239,7 +3240,6 @@ extern "C" void Hub_Update(WORLDINFO *world) {
     }
     i32 selected_area = -1;
     for (i32 episode = 0; episode < 6; ++episode) {
-        i32 completed;
         Episode_IsComplete(HubEpisodeInfo[episode].data, &completed);
         if (completed == HubCompletedAreas) {
             HubAreaInfo[(episode + 1) * HubAreasPerEpisode - 1].force_open = 1;

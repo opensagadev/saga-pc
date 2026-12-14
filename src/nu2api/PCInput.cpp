@@ -4710,8 +4710,8 @@ PC_INPUT_RUNTIME::PC_INPUT_RUNTIME() {
     memset(auxiliary_bindings, 0, sizeof(auxiliary_bindings));
     for (i32 i = 0; i < 32; ++i) {
         commands[i].active = 0;
-        commands[i].axis = -1;
         commands[i].button = -1;
+        commands[i].axis = -1;
         commands[i].value = 0;
     }
     shutdown_state = 0;
@@ -4722,12 +4722,12 @@ PC_INPUT_RUNTIME::PC_INPUT_RUNTIME() {
     completed_mask = 0;
     for (i32 i = 0; i < 14; ++i) {
         mouse.port_activity[i] = 0;
+        captures[i].kind[2] = 0;
         captures[i].kind[0] = 0;
         captures[i].kind[1] = 0;
-        captures[i].kind[2] = 0;
+        staged_capture[i].kind[2] = 0;
         staged_capture[i].kind[0] = 0;
         staged_capture[i].kind[1] = 0;
-        staged_capture[i].kind[2] = 0;
     }
     captured_port = -1;
     keyboard_ui_override = 0;
@@ -4754,35 +4754,55 @@ PC_INPUT_RUNTIME::PC_INPUT_RUNTIME() {
     }
     InitKeyboardProfiles();
     switch (NuLanguageGet()) {
-        case NULANGUAGE_JAPANESE:
-            TextInputKeyNames = TextInputKeyNamesJapanese;
-            TextInputDefaultLabels = &TextInputLabelsJapanese;
-            TextInputAlternateLabels = &TextInputLabelsJapanese;
-            break;
         case NULANGUAGE_ENGLISH:
             TextInputKeyNames = TextInputKeyNameTable;
             TextInputDefaultLabels = &TextInputLabelsEnglish;
             TextInputAlternateLabels = &TextInputLabelsEnglish;
+            break;
+        case NULANGUAGE_JAPANESE:
+            TextInputKeyNames = TextInputKeyNamesJapanese;
+            TextInputDefaultLabels = &TextInputLabelsJapanese;
+            TextInputAlternateLabels = &TextInputLabelsJapanese;
             break;
         case NULANGUAGE_FRENCH:
             TextInputKeyNames = TextInputKeyNamesFrench;
             TextInputDefaultLabels = &TextInputLabelsFrench;
             TextInputAlternateLabels = &TextInputLabelsFrench;
             break;
-        case NULANGUAGE_SPANISH:
-            TextInputKeyNames = TextInputKeyNamesSpanish;
-            TextInputDefaultLabels = &TextInputLabelsSpanish;
-            TextInputAlternateLabels = &TextInputLabelsSpanish;
+        case NULANGUAGE_ITALIAN:
+            TextInputKeyNames = TextInputKeyNamesItalian;
+            TextInputDefaultLabels = &TextInputLabelsItalian;
+            TextInputAlternateLabels = &TextInputLabelsItalian;
             break;
         case NULANGUAGE_GERMAN:
             TextInputKeyNames = TextInputKeyNamesGerman;
             TextInputDefaultLabels = &TextInputLabelsGerman;
             TextInputAlternateLabels = &TextInputLabelsGerman;
             break;
-        case NULANGUAGE_ITALIAN:
-            TextInputKeyNames = TextInputKeyNamesItalian;
-            TextInputDefaultLabels = &TextInputLabelsItalian;
-            TextInputAlternateLabels = &TextInputLabelsItalian;
+        case NULANGUAGE_SPANISH:
+            TextInputKeyNames = TextInputKeyNamesSpanish;
+            TextInputDefaultLabels = &TextInputLabelsSpanish;
+            TextInputAlternateLabels = &TextInputLabelsSpanish;
+            break;
+        case NULANGUAGE_DANISH:
+            TextInputKeyNames = TextInputKeyNamesDanish;
+            TextInputDefaultLabels = &TextInputLabelsDanish;
+            TextInputAlternateLabels = &TextInputLabelsDanish;
+            break;
+        case NULANGUAGE_RUSSIAN:
+            TextInputKeyNames = TextInputKeyNamesRussian;
+            TextInputDefaultLabels = &TextInputLabelsRussian;
+            TextInputAlternateLabels = &TextInputLabelsRussian;
+            break;
+        case NULANGUAGE_POLISH:
+            TextInputKeyNames = TextInputKeyNamesPolish;
+            TextInputDefaultLabels = &TextInputLabelsPolish;
+            TextInputAlternateLabels = &TextInputLabelsPolish;
+            break;
+        case NULANGUAGE_CZECH:
+            TextInputKeyNames = TextInputKeyNamesCzech;
+            TextInputDefaultLabels = &TextInputLabelsCzech;
+            TextInputAlternateLabels = &TextInputLabelsCzech;
             break;
         case NULANGUAGE_DUTCH:
             TextInputKeyNames = TextInputKeyNamesDutch;
@@ -4794,40 +4814,20 @@ PC_INPUT_RUNTIME::PC_INPUT_RUNTIME() {
             TextInputDefaultLabels = &TextInputLabelsPortuguese;
             TextInputAlternateLabels = &TextInputLabelsPortuguese;
             break;
-        case NULANGUAGE_DANISH:
-            TextInputKeyNames = TextInputKeyNamesDanish;
-            TextInputDefaultLabels = &TextInputLabelsDanish;
-            TextInputAlternateLabels = &TextInputLabelsDanish;
-            break;
-        case NULANGUAGE_CZECH:
-            TextInputKeyNames = TextInputKeyNamesCzech;
-            TextInputDefaultLabels = &TextInputLabelsCzech;
-            TextInputAlternateLabels = &TextInputLabelsCzech;
-            break;
-        case NULANGUAGE_POLISH:
-            TextInputKeyNames = TextInputKeyNamesPolish;
-            TextInputDefaultLabels = &TextInputLabelsPolish;
-            TextInputAlternateLabels = &TextInputLabelsPolish;
-            break;
-        case NULANGUAGE_RUSSIAN:
-            TextInputKeyNames = TextInputKeyNamesRussian;
-            TextInputDefaultLabels = &TextInputLabelsRussian;
-            TextInputAlternateLabels = &TextInputLabelsRussian;
-            break;
-        case NULANGUAGE_SWEDISH:
-            TextInputKeyNames = TextInputKeyNamesSwedish;
-            TextInputDefaultLabels = &TextInputLabelsSwedish;
-            TextInputAlternateLabels = &TextInputLabelsSwedish;
+        case NULANGUAGE_BRAZILIAN_PORTUGUESE:
+            TextInputKeyNames = TextInputKeyNamesBrazilianPortuguese;
+            TextInputDefaultLabels = &TextInputLabelsPortuguese;
+            TextInputAlternateLabels = &TextInputLabelsPortuguese;
             break;
         case NULANGUAGE_NORWEGIAN:
             TextInputKeyNames = TextInputKeyNamesNorwegian;
             TextInputDefaultLabels = &TextInputLabelsNorwegian;
             TextInputAlternateLabels = &TextInputLabelsNorwegian;
             break;
-        case NULANGUAGE_BRAZILIAN_PORTUGUESE:
-            TextInputKeyNames = TextInputKeyNamesBrazilianPortuguese;
-            TextInputDefaultLabels = &TextInputLabelsPortuguese;
-            TextInputAlternateLabels = &TextInputLabelsPortuguese;
+        case NULANGUAGE_SWEDISH:
+            TextInputKeyNames = TextInputKeyNamesSwedish;
+            TextInputDefaultLabels = &TextInputLabelsSwedish;
+            TextInputAlternateLabels = &TextInputLabelsSwedish;
             break;
         case NULANGUAGE_FINNISH:
             TextInputKeyNames = TextInputKeyNamesFinnish;

@@ -11960,14 +11960,16 @@ extern "C" {
             TERRAIN_GROUP *group = &CurrentTerrain->groups[*group_index];
             i32 index = group->scene_index;
             TERRAIN_PLATFORM *platform = &CurrentTerrain->platforms[index];
+            i32 visible = 1;
             if (platform->instance_flags != NULL) {
                 if ((platform->flags & TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED) != 0) {
-                    if ((*platform->instance_flags & 2) == 0) {
-                        continue;
-                    }
+                    visible = *platform->instance_flags & 2;
                 } else if ((*platform->instance_flags & 1) == 0) {
-                    continue;
+                    visible = 0;
                 }
+            }
+            if (!visible) {
+                continue;
             }
             if (group->chunk_type == 0) {
                 continue;
