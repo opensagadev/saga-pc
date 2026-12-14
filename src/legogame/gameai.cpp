@@ -542,7 +542,8 @@ static void CreatureInteractionOrbit(APIOBJECT *object, NUVEC *difference, APIOB
         angle = NuAtan2D(difference->x, difference->z);
         difference->x = object->ai->movement_destination.x - centre->position.x;
         difference->z = object->ai->movement_destination.z - centre->position.z;
-        turn = NuAngSub(NuAtan2D(difference->x, difference->z), angle);
+        turn = NuAtan2D(difference->x, difference->z);
+        turn = NuAngSub(turn, angle);
         fraction = ai_moveradius / radius;
         limit = (i32)((f64)fraction * AIPathAngularScale);
         if (turn > limit) {

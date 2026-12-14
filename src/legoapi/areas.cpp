@@ -550,17 +550,19 @@ extern "C" void Area_Configure(i32 area, i32 param, AREA_EXTRA_MODEL *models, i1
     }
 
     char path[128];
-    NuStrCpy(path, "levels\\");
     if (area != -1) {
+        NuStrCpy(path, "levels\\");
         NuStrCat(path, ADataList[area].dir);
         NuStrCat(path, "\\");
         NuStrCat(path, ADataList[area].file);
+        NuStrCat(path, ".txt");
     } else {
+        NuStrCpy(path, "levels\\");
         NuStrCat(path, LDataList[param].dir);
         NuStrCat(path, "\\");
         NuStrCat(path, LDataList[param].name);
+        NuStrCat(path, ".txt");
     }
-    NuStrCat(path, ".txt");
 
     NUFPAR *fp = NuFParCreate(path);
     if (fp == NULL) {
@@ -682,15 +684,15 @@ extern "C" void Area_Configure(i32 area, i32 param, AREA_EXTRA_MODEL *models, i1
                     story_token = 1;
                 }
             }
-            if (NuStrICmp(fp->word_buffer_ptr, "freeplay_only") != 0) {
-                // The reference applies both bits after a lone story_only
-                // token; retain that sequential token-processing behavior.
-                LevelLoad[LevelLoadCount].flags |= 3;
-            } else {
+            if (NuStrICmp(fp->word_buffer_ptr, "freeplay_only") == 0) {
                 LevelLoad[LevelLoadCount].flags = (LevelLoad[LevelLoadCount].flags & ~1) | 2;
                 if (NuFParGetWord(fp) == 0 && story_token == 0) {
                     continue;
                 }
+            } else {
+                // The reference applies both bits after a lone story_only
+                // token; retain that sequential token-processing behavior.
+                LevelLoad[LevelLoadCount].flags |= 3;
             }
             Level_FindByName(fp->word_buffer_ptr, &level_index);
             if (level_index == -1 || LDataList[level_index].area_index != area) {

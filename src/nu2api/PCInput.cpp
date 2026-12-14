@@ -2222,12 +2222,11 @@ u8 *NuKeyboardOwner::PollKeyboard() {
         nu_keyboard_page_index ^= 1;
         if (device->methods->get_state(device, 0x100, nu_keyboard_pages + nu_keyboard_page_index * 0x100) == 0) {
             page_index = nu_keyboard_page_index;
-            key_count = nu_keyboard_owner.key_count;
             key_index = nu_keyboard_key_index;
             nu_keyboard_previous_key_index = key_index;
             next_key_index = 0;
             pressed = 0;
-            for (i = 0; i < key_count; ++i) {
+            for (i = 0; i < nu_keyboard_owner.key_count; ++i) {
                 if (nu_keyboard_pages[page_index * 0x100 + i] != 0 && i != key_index) {
                     next_key_index = i;
                     break;
@@ -2239,7 +2238,7 @@ u8 *NuKeyboardOwner::PollKeyboard() {
                 if (next_key_index != 0) {
                     nu_keyboard_repeat_countdown = 6;
                 }
-                memset(nu_keyboard_pages + page_index * 0x100, 0, key_count);
+                memset(nu_keyboard_pages + page_index * 0x100, 0, nu_keyboard_owner.key_count);
             } else if (next_key_index != 0) {
                 nu_keyboard_key_index = key_index = next_key_index;
                 pressed = 1;

@@ -3449,18 +3449,18 @@ extern "C" void Hub_DrawPanel(WORLDINFO *) {
     if (HubArea != -1 && HubAreaTime > 0.0f) {
         const i32 alpha = static_cast<i32>(128.0 * HubAreaTime);
         if (HubArea == 6) {
-            i32 red_total = 0;
-            i32 red_count = 0;
-            i32 free_total = 0;
-            i32 free_count = 0;
-            i32 story_total = 0;
-            i32 story_count = 0;
-            i32 buildup_total = 0;
-            i32 buildup_count = 0;
-            i32 char_total = 0;
-            i32 char_count = 0;
-            i32 mini_total = 0;
             i32 mini_count = 0;
+            i32 mini_total = 0;
+            i32 char_count = 0;
+            i32 char_total = 0;
+            i32 buildup_count = 0;
+            i32 buildup_total = 0;
+            i32 story_count = 0;
+            i32 story_total = 0;
+            i32 free_count = 0;
+            i32 free_total = 0;
+            i32 red_count = 0;
+            i32 red_total = 0;
             i32 i = 0;
             for (; i < EPISODECOUNT; ++i) {
                 Episode_CountOpenAreas(i, -1, (COLLECTION_AREA_SAVE *)Game.area_save);
@@ -3471,8 +3471,8 @@ extern "C" void Hub_DrawPanel(WORLDINFO *) {
                 buildup_count += EpBuildUpCount;
                 buildup_total += EpBuildUpTotal;
                 if (HubBothTrueJediGoldBricks) {
-                    story_total += EpStoryBuildUpTotal;
                     story_count += EpStoryBuildUpCount;
+                    story_total += EpStoryBuildUpTotal;
                     free_count += EpFreePlayBuildUpCount;
                     free_total += EpFreePlayBuildUpTotal;
                 }
@@ -3525,7 +3525,7 @@ extern "C" void Hub_DrawPanel(WORLDINFO *) {
             AREA_DATA *area = ADataList;
             AREA_SAVE_PICKUP *save = Game.area_save;
             if (count > 0) {
-                for (; count != 0; --count, ++area, ++save) {
+                for (; count != 0; ++save, ++area, --count) {
                     if (area == HUB_ADATA || (area->flags & (AREAFLAG_ENDING_AREA | AREAFLAG_TEST_AREA)) != 0 ||
                         area->episode_index != -1 || (area->flags & AREAFLAG_MINIKIT) != 0 ||
                         (area->flags & AREAFLAG_NO_COMPLETION_POINTS) != 0) {

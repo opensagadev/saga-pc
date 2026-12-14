@@ -4726,23 +4726,25 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
             EndForce(object, 0);
         }
     }
-    target = object->player.force_target;
-    if (target != NULL) {
+    if (object->player.force_target != NULL) {
+        target = object->player.force_target;
         SetObjAsHeadTarget(object, target, 2, 1.0f, 0.0f, 0.0f);
         SetObjAsHeadTarget(target, object, 2, 1.0f, 0.0f, 0.0f);
         if ((object->player.flags_e20 & APIOBJECT_FORCE_HIGHLIGHT_ONLY) != 0) {
             object->player.glow_pending = target;
             object->player.glow_pending_kind = 2;
-            if ((object->player.flags_e20 & APIOBJECT_FORCE_LIGHTNING) != 0) {
+            if (target != NULL && (object->player.flags_e20 & APIOBJECT_FORCE_LIGHTNING) != 0) {
                 DrawLightningBolts(object, target, 0);
             }
         } else {
             f32 duration;
             i32 throw_target;
             i32 complete;
-            NewRumble(target->player.pad->bound_pad, (f64)qrand() * PlayerRandomScale * 0.4f, 0);
-            if ((object->player.flags_e20 & APIOBJECT_FORCE_LIGHTNING) != 0) {
-                DrawLightningBolts(object, target, 1);
+            if (target != NULL) {
+                NewRumble(target->player.pad->bound_pad, (f64)qrand() * PlayerRandomScale * 0.4f, 0);
+                if ((object->player.flags_e20 & APIOBJECT_FORCE_LIGHTNING) != 0) {
+                    DrawLightningBolts(object, target, 1);
+                }
             }
             object->player.glow_pending = target;
             object->player.glow_pending_kind = 2;
@@ -4831,8 +4833,7 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
                     object->player.context_duration = 0.0f;
                     GameCam_HitJudder();
                 } else {
-                    i32 mind_trick = (object->player.flags_e20 >> 9) & 1;
-                    if (mind_trick == 0 && target->id != id_GONKDROID &&
+                    if (((object->player.flags_e20 >> 9) & 1) == 0 && target->id != id_GONKDROID &&
                         ((target->character_data->model_flags & CHARACTER_MODEL_DROID) == 0 || target->max_hitpoints <= 1)) {
                         i32 immune = FreePlay != 0 && (object->player.flags_e20 & APIOBJECT_FORCE_LIGHTNING) != 0 &&
                                      (target->character_data->game_character->flags_090 & CHARACTER_RUNTIME_RESIST_ZAP) != 0;
@@ -4855,7 +4856,7 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
                         object->player.force_action_target = 0;
                         GameCam_HitJudder();
                     } else {
-                        if (mind_trick != 0) {
+                        if (((object->player.flags_e20 >> 9) & 1) != 0) {
                             if (DeactivatePlayer(target, 5.0f, NULL) != 0) {
                                 target->player.action_movement_state = 1;
                                 target->player.context_hover_target_y = qrand() * (1.0f / 65535.0f) * 0.3f + 0.2f;
@@ -4919,18 +4920,16 @@ void FindForcePushTarget(GAMEOBJECT *object, i32 activate, i32 target_filter) {
     u32 candidate_flags;
     i32 candidate_choke;
     f32 distance;
-    u16 forced;
 
     if (object->player.character_context == CHARACTER_CONTEXT_FORCE_PUSH || (object->player.flags_e20 & 0x20000) != 0 ||
         (object->player_index != -1 && MiniCutCam != 0) || (object->player.flags_e20 & APIOBJECT_FORCE_BLOCKED) != 0) {
         return;
     }
 
-    forced = (object->player.pad->runtime_flags >> 4) & 1;
-    if (forced) {
+    if (((object->player.pad->runtime_flags >> 4) & 1) != 0) {
         activate = 1;
     }
-    if (!(object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) && forced == 0) {
+    if (!(object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) && ((object->player.pad->runtime_flags >> 4) & 1) == 0) {
         return;
     }
     if (object->ground_flags == 0) {
