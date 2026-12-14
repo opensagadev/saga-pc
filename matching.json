@@ -662,7 +662,7 @@
     "src/legoapi/gizportal.cpp": "3872d782edac820dd30ffab3e372420cee712d468625ea2157df0f788e717fe5",
     "src/legoapi/gizrandom.cpp": "d404bb86ff25763170bd523be971e38063a25bb7e286acf4161e1bcc67789a97",
     "src/legoapi/gizspecial.cpp": "53d371507b0976790e5013d98a3a3a0af1ba49f1d26ff366fa5a45c0d18731df",
-    "src/legoapi/gizspinner.cpp": "5137abe16e6ef485b9c33be4e36b3c26e44f993f9380a74783c24bd9e0e47489",
+    "src/legoapi/gizspinner.cpp": "cabe25f177439939d6cc0d34122f3aa43376b64f6327ca60987929aed1fee602",
     "src/legoapi/giztimers.cpp": "89d4fa0b9f25aa5cb5ff119f75d095d4deeef0810186f3610efafa75478f950f",
     "src/legoapi/gizturret.cpp": "81d7a0f99ba35aef9eae441673d8962430422ebc41e934aff2e9cfa7a547c330",
     "src/legoapi/grapples.cpp": "55fefde47dc6e1a5e914e8a3a2e6b381402ff37cbfedcd03822dbce5500e4c76",
@@ -1022,7 +1022,7 @@
     "build/obj/legoapi/gizportal.obj": "22d99c231526c9193ca52226f671d62c0182b588dad9d9f03ec346749e6c7017",
     "build/obj/legoapi/gizrandom.obj": "233561fbfa6ac8d4df1b583c835a2b4d1cc01e84ee038557b84051c843ffb63d",
     "build/obj/legoapi/gizspecial.obj": "1f4ed86ebc8314cde402c3204dd201e4b2834ff3aaf7c8c923469fa11d5acc91",
-    "build/obj/legoapi/gizspinner.obj": "5ac2599fa2b6af491076e289a5666e3c8784a1817588210d75c5f61e882e6602",
+    "build/obj/legoapi/gizspinner.obj": "d333db725e38c118254487f463458fcefe43bc5d671a4d7d1ee573ec26fbbc38",
     "build/obj/legoapi/giztimers.obj": "ed3685b62908848c1d2f8ef090c763720e941ee7214df8b98b44a5180672a2af",
     "build/obj/legoapi/gizturret.obj": "0182d90fc3689576bcde7b54f55580eb23d458713b621d8d4dfc050f12df36da",
     "build/obj/legoapi/grapples.obj": "41f8f6d059d0b85c356be81d7f670e91724d6706ae10c111b8816574fdd233d8",
@@ -1079,7 +1079,7 @@
     "build/obj/legoapi/whip.obj": "7f349cc57814b96f5c963e8811e9e4aa052655854899ea377842704859b76ab1",
     "build/obj/legoapi/worldinfo.obj": "9f812012d1fcf1ddf67530363d9279684ee901a05d80449f8ea6eb5699fab9b9",
     "build/obj/legogame/aitrigger.obj": "83023f45a03126b6b019e8a05a9c3a625d9ea0e08e18a20f2bb401de773352fd",
-    "build/obj/legogame/attracto.obj": "61bdd9897bc8035e432aa2a7a0ffedda7572a3976cb15382c41e34196bc8e840",
+    "build/obj/legogame/attracto.obj": "90fc8b9d2fb75165923062619d0e4f668a39d85eadbbc910241f992c37e8dbf5",
     "build/obj/legogame/batarang.obj": "192cdbc970c7f8a1ef4aaa2989186f7aa3c0598732a716dbaf3eaa6a6bca96b3",
     "build/obj/legogame/batman_gameai.obj": "54ddba84b79d934f60d3883d0b86f3d541b7c7b106f70f78a92efa1e6863c3d1",
     "build/obj/legogame/bolt.obj": "0757e2f6e943b06ccc26a69fe8323019993787e5af573f6c86ee68ee80ac4c96",
@@ -121633,14 +121633,14 @@
           "base_size": 990,
           "exact_match": false,
           "target_sha256": "709e748f06466067606f8751ef962e5dce9ed16c5a15032c3d128fe1655850d9",
-          "base_sha256": "cc6226021366fc623a6069faadf13d20772ac646aaeb79d7f2bb1468f982fe26",
+          "base_sha256": "21c7849858ffa1599cea2322400fb92f6762aa5e57389bb779f43323eb35f906",
           "relocation_count": 27,
           "comparison_unit": "005568e0-af357c61360b",
-          "objdiff_percent": 94.14338
+          "objdiff_percent": 95.42279
         }
       ],
       "diff_class": "structural",
-      "diff_hunks": 15,
+      "diff_hunks": 12,
       "idioms": [
         "I4",
         "U3",
@@ -121648,7 +121648,7 @@
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 94.14338
+      "objdiff_percent": 95.42279
     },
     {
       "name": "GizSpinner_GetNearestTargetPoint",
@@ -913092,10 +913092,10 @@
     "matching_with_padding_percent": 73.97168048591197,
     "fuzzy_text_data_bytes": 6896,
     "fuzzy_denominator_bytes": 3349891,
-    "fuzzy_coverage_percent": 97.62339606344719,
+    "fuzzy_coverage_percent": 97.62377722545516,
     "mapped_functions": 15906,
     "matched_functions": 14724,
-    "objdiff_fuzzy_percent": 97.97574,
+    "objdiff_fuzzy_percent": 97.97612,
     "objdiff_total_code": 3346665,
     "image_bytes": 40067072,
     "mapped_bytes": 39329774,
@@ -914419,7 +914419,7 @@
       "metadata_sha256": "e1b7abfd571a0d62da1e606eb324ff9ae55932705d614fc67aa928442be691f8",
       "header_path": "build/data-members/all_headers.h",
       "header_sha256": "1e873d6f469895bc3df3532b6097b3a1ed4a3431241f7a7b3a7f642577b26403",
-      "geometry_object_sha256": "560ad57e312f59a229216db00395a2f614c6610f962505b8db2df587b383a77b",
+      "geometry_object_sha256": "032862b64d3975ab2b2a20518ef11ce0e174c779e42fd73feb7d4ac4f94a979a",
       "toolchain_sha256": "c4a1b51fa201190a0f051049684f4203be44a19e5a9c5b6265e7c14a0d5311bc",
       "implementation_sha256": "db6c920dfee6cbdfd88ebffcb88c8dcf396265316b3b5895402a415fc77794ac",
       "headers": {

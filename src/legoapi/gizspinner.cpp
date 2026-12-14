@@ -1329,6 +1329,7 @@ animation_updated:
 }
 
 extern "C" void GizSpinners_Update(WORLDINFO *world_pointer, void *unused, f32 unused_time) {
+    NUVEC position;
     WORLDINFO *world = world_pointer;
     if (world == NULL || world->spinners == NULL) {
         return;
@@ -1361,7 +1362,7 @@ extern "C" void GizSpinners_Update(WORLDINFO *world_pointer, void *unused, f32 u
         if ((spinner->flags & (GIZSPINNER_FLAG_INACTIVE | GIZSPINNER_FLAG_INVISIBLE)) != 0) {
             spinner->state_flags = (spinner->state_flags & ~SPINNER_STATE_PUSHED) | SPINNER_STATE_HALTED;
             if ((spinner->flags & GIZSPINNER_FLAG_HIDDEN) == 0 && qrand() < 0x800) {
-                NUVEC position = spinner->position;
+                position = spinner->position;
                 position.y = (f64)position.y + (f64)0.3f;
                 if (GizSpinnerGDeb_Fail[0] != -1) {
                     AddVariableShotDebrisEffect(WORLD->game_debris_sys->entries[GizSpinnerGDeb_Fail[0]].effect, &position, 2, 0, 0);
