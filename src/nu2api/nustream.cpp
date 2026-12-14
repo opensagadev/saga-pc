@@ -288,6 +288,7 @@ extern "C" {
 }
 
 i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
+    u32 read_count;
     if (stream_state != SOUNDQUEUE_STATE_PRELOADING && stream_state != SOUNDQUEUE_STATE_PLAYING) {
         return 0;
     }
@@ -342,7 +343,6 @@ i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
         if ((flags & 1) != 0) {
             decoded = 0;
         } else if (decoded != 0) {
-            u32 read_count;
             if (FAILED(decoder->Read(data, decoded, &read_count)) || read_count != (u32)decoded) {
                 decoded_bytes = decoder->GetSize();
                 decoded = 0;
@@ -362,7 +362,6 @@ i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
                     if (available < remaining) {
                         block = decoder->GetSize() - decoded_bytes;
                     }
-                    u32 read_count;
                     if (FAILED(decoder->Read((u8 *)data + decoded, block, &read_count)) || read_count != (u32)block) {
                         decoded_bytes = decoder->GetSize();
                         memset(data, 0, bytes);

@@ -493,6 +493,9 @@ i32 nsegments_drawn = 0;
 i32 solid_cable = 0;
 
 void DrawCables(void) {
+    f32 fraction;
+    f32 start_fraction;
+    f32 end_fraction;
     CABLE_s *cable = cables;
     NURND_VERTEX3D vertices[2];
     NUVEC step;
@@ -519,7 +522,7 @@ void DrawCables(void) {
         } else if (cable->total_length >= tow_length) {
             cable->slack = 0.0f;
         } else {
-            f32 fraction = cable->total_length / tow_length;
+            fraction = cable->total_length / tow_length;
             if (fraction > 1.0f) {
                 fraction = 1.0f;
             }
@@ -527,8 +530,7 @@ void DrawCables(void) {
         }
         if (cable->slack == 0.0f) {
             for (segment = 0; segment < cable->point_count - 1; ++segment) {
-                f32 start_fraction = CableFdiv(distance_along, cable->total_length);
-                f32 end_fraction;
+                start_fraction = CableFdiv(distance_along, cable->total_length);
                 vertices[0].position = cable->points[segment];
                 vertices[0].position.y = (start_fraction * y_span) + cable->points[0].y;
                 distance_along += cable->segment_lengths[segment];
@@ -554,7 +556,6 @@ void DrawCables(void) {
             for (segment = 0; segment < cable->point_count - 1; ++segment) {
                 NUVEC previous;
                 NUVEC cursor;
-                f32 fraction;
                 f32 subdivisions;
                 f32 step_length;
                 f32 local_distance;
@@ -576,11 +577,9 @@ void DrawCables(void) {
                 for (local_distance = 0.0f; local_distance + 0.5f * step_length < cable->segment_lengths[segment];
                      local_distance += step_length) {
                     f32 start_sag;
-                    f32 start_fraction;
                     f32 start_floor;
                     f32 phase;
                     f32 end_sag;
-                    f32 end_fraction;
                     f32 end_floor;
                     vertices[0].position = cursor;
                     start_sag =

@@ -397,6 +397,7 @@ extern "C" void Teleport_NetMoveCode(GAMEOBJECT *player) {
 }
 
 extern "C" void Teleport_MoveCode(GAMEOBJECT *object, i32 start_immediately) {
+    f32 progress;
     TELEPORT_CONFIG *teleport;
     if ((object->character_data->model_flags & CHARACTER_MODEL_TELEPORT) == 0 && SuperWeirdo(object) == 0) {
         return;
@@ -437,7 +438,7 @@ extern "C" void Teleport_MoveCode(GAMEOBJECT *object, i32 start_immediately) {
                         AlertSurroundingCreatures(object, &object->collision_position);
                     }
                 }
-                f32 progress = 1.0f - object->player.context_timer / object->player.context_duration;
+                progress = 1.0f - object->player.context_timer / object->player.context_duration;
                 TeleportGetSegment(object, &start_index, &end_index);
                 teleport = object->player.teleport;
                 NUVEC *segment_start = &teleport->path->pts[start_index];
@@ -482,7 +483,6 @@ extern "C" void Teleport_MoveCode(GAMEOBJECT *object, i32 start_immediately) {
                 i32 landed = 0;
                 object->player.context_timer -= FRAMETIME;
                 f32 shadow_height = 2000000.0f;
-                f32 progress;
                 if (object->player.context_timer <= 0.0f) {
                     progress = 1.0f;
                     object->player.context_phase = 0;

@@ -14531,6 +14531,7 @@ extern "C" {
     static u8 TerrWallTab[4] = {0};
 
     i32 HitWallSpline() {
+        f32 time;
         f32 hit = 0.0f;
         NUVEC normal;
         NUVEC edge;
@@ -14555,7 +14556,6 @@ extern "C" {
             const f32 start_distance = (TerI->position.x - WallSplList[i].position.x) * normal.x +
                                        (TerI->position.z - WallSplList[i].position.z) * normal.z - TerI->collision_radius;
             if ((end_distance < 0.0f || start_distance < 0.0f) && start_distance > -TerI->collision_radius) {
-                f32 time;
                 f32 x;
                 f32 z;
                 edge.x = WallSplList[i + 1].position.x - WallSplList[i].position.x;
@@ -14624,7 +14624,7 @@ extern "C" {
                     if (distance >= -0.0005f &&
                         TerI->movement.x * TerI->movement.x + TerI->movement.z * TerI->movement.z >= distance * distance) {
                         const f32 movement_sq = TerI->movement.x * TerI->movement.x + TerI->movement.z * TerI->movement.z;
-                        f32 time = TerrainDivideNonzeroPC(distance, NuFsqrt(movement_sq));
+                        time = TerrainDivideNonzeroPC(distance, NuFsqrt(movement_sq));
                         if (time < 0.0f) {
                             time = 0.0f;
                         }
