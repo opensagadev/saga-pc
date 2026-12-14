@@ -754,7 +754,7 @@
     "src/legogame/levels.cpp": "6d363c83c17a3cb0e1f1de6af2075403b3e1620d3a9a871da47b43397c8a98c4",
     "src/legogame/lever.cpp": "e4af0ddfd0e58f3e0e934d8ebd059ef903f79ef40cfe251f515636cf27f689bf",
     "src/legogame/lsw_hub_ai.cpp": "356f85b68cde32dd65f2a19fce54f8071ac541187a754607e8ac8725e8cbc1e6",
-    "src/legogame/menu.cpp": "0a477bf138fb792aa472f05e415326adda7a3917b4e95ec3829cd7ef86a1c45d",
+    "src/legogame/menu.cpp": "9a5f168f6bdbd420725d152ae02c9b95b8af2da18a7e736c312248fbc9b03c6c",
     "src/legogame/missions.cpp": "05aa72df56edfd86dba8d2c4069479bcd9366cfbc8b2cdf672ed8589ca9f6c37",
     "src/legogame/move.cpp": "59546daa59377da27170809b9d1085ec7b174e836c8c87ead3138d38f0877e65",
     "src/legogame/panel.cpp": "abcd9c23c65470d0c59b60b8351c0e9ad708aefd69e543ab9a3492768dd7a3d1",
@@ -1120,7 +1120,7 @@
     "build/obj/legogame/levels.obj": "4dd0970bf62a77f556b2ab1767f93cb404c1979741620685b960e0b99e962cf5",
     "build/obj/legogame/lever.obj": "e04a588e1b1ee1de2f42a664274237f2202bf63ec68c46600114723d1e4b6a89",
     "build/obj/legogame/lsw_hub_ai.obj": "306da20f71e60924310aee6a69d3bd2511752f839f52d18d1a846db45d1decbc",
-    "build/obj/legogame/menu.obj": "10a40f6e715c4f1866fcd5e94df2f60c82d2d11985c69ee34646fcea1e648044",
+    "build/obj/legogame/menu.obj": "153325c8668cb5ae7e2065d05d6e62f22f4455680a4c8cc9a71e0ccbf64e17d1",
     "build/obj/legogame/missions.obj": "f44f1ca6f65b51a06c8a3560fb0c96bca1a3768297b812eddd3d88666c69782a",
     "build/obj/legogame/move.obj": "e6031cb891bfe5421e8464a3130ebe20c0f486707aac0a604d26340031b7781c",
     "build/obj/legogame/panel.obj": "1208e35689ff2c2ed9677e3b1f3f80cfb502668e6d81966d61acf8d52e6290f9",
@@ -45580,22 +45580,21 @@
           "base_size": 1057,
           "exact_match": false,
           "target_sha256": "1ab8b32fa0111f7e2d534333a24829f2ebff04b64a7bad5705f89ad6e2bfe240",
-          "base_sha256": "727dd4774303307da9b04daa39fc0e8bb56024c4bc21793ba3752404c3c69836",
+          "base_sha256": "eedad052b725c8675b4ff67d2129e7989f9b56d4086201f4954de24023c8cb8b",
           "relocation_count": 71,
           "comparison_unit": "00495310-38c0fa903a31",
-          "objdiff_percent": 93.102646
+          "objdiff_percent": 93.195366
         }
       ],
       "diff_class": "structural",
-      "diff_hunks": 8,
+      "diff_hunks": 6,
       "idioms": [
-        "C",
         "I4",
         "U3",
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 93.102646
+      "objdiff_percent": 93.195366
     },
     {
       "name": "MenuEnterTitles",
@@ -913104,10 +913103,10 @@
     "matching_with_padding_percent": 73.95508702062602,
     "fuzzy_text_data_bytes": 6896,
     "fuzzy_denominator_bytes": 3349891,
-    "fuzzy_coverage_percent": 97.61966196801723,
+    "fuzzy_coverage_percent": 97.61969158402563,
     "mapped_functions": 15906,
     "matched_functions": 14723,
-    "objdiff_fuzzy_percent": 97.971985,
+    "objdiff_fuzzy_percent": 97.97202,
     "objdiff_total_code": 3346665,
     "image_bytes": 40067072,
     "mapped_bytes": 39329774,
@@ -914431,7 +914430,7 @@
       "metadata_sha256": "e1b7abfd571a0d62da1e606eb324ff9ae55932705d614fc67aa928442be691f8",
       "header_path": "build/data-members/all_headers.h",
       "header_sha256": "1e873d6f469895bc3df3532b6097b3a1ed4a3431241f7a7b3a7f642577b26403",
-      "geometry_object_sha256": "5f40bd6b29f1b16d2407cbee2443c8123412468bb06a0254c6de40d4c7ca6a3f",
+      "geometry_object_sha256": "484258501982d7e917e2944e0010c401e1dc91eb716a31fd124940bfeba719aa",
       "toolchain_sha256": "c4a1b51fa201190a0f051049684f4203be44a19e5a9c5b6265e7c14a0d5311bc",
       "implementation_sha256": "db6c920dfee6cbdfd88ebffcb88c8dcf396265316b3b5895402a415fc77794ac",
       "headers": {

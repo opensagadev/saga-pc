@@ -748,12 +748,10 @@ extern "C" {
                 alternate_held = 0;
                 alternate_pressed = 0;
             } else if (both_pads != 0) {
-                GAMEPAD *first = &GamePadStorage[0];
-                GAMEPAD *second = &GamePadStorage[1];
-                held = first->buttons_held | second->buttons_held;
-                pressed = first->buttons_pressed | second->buttons_pressed;
-                alternate_held = first->left_held | second->left_held;
-                alternate_pressed = first->left_pressed | second->left_pressed;
+                held = GamePadStorage[0].buttons_held | GamePadStorage[1].buttons_held;
+                pressed = GamePadStorage[0].buttons_pressed | GamePadStorage[1].buttons_pressed;
+                alternate_held = GamePadStorage[0].left_held | GamePadStorage[1].left_held;
+                alternate_pressed = GamePadStorage[0].left_pressed | GamePadStorage[1].left_pressed;
             } else {
                 GAMEPAD *input = pad;
                 held = input->buttons_held;
@@ -766,7 +764,7 @@ extern "C" {
             result = UpdateMenu(held, pressed, alternate_held, alternate_pressed, FRAMETIME, GAMEPAD_MENUSELECT, GAMEPAD_MENUCANCEL,
                                 GAMEPAD_START, GAMEPAD_SELECT);
             if (MenuSFX == -1 && menu->selected_item != -1 && menu->selected_item_column != -1 && previous_item != -1 &&
-                previous_column != -1 && (previous_item != menu->selected_item || previous_column != menu->selected_item_column) &&
+                previous_column != -1 && (menu->selected_item != previous_item || menu->selected_item_column != previous_column) &&
                 GetMenuID() == menu_id) {
                 GameAudio_PlaySfx(0x2f, NULL, 0, 0);
             }
