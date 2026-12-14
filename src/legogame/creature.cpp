@@ -1214,11 +1214,11 @@ void MovePlayer(GAMEOBJECT *object) {
                             pad->input_mode = 2;
                         }
                     }
-                    x = (f32)(x * (f64)0.007843138f);
-                    z = (f32)(z * (f64)0.007843138f);
-                    angle = NuAtan2D(x, z);
+                    input.x = (f32)(x * (f64)0.007843138f);
+                    input.z = (f32)(z * (f64)0.007843138f);
+                    angle = NuAtan2D(input.x, input.z);
                     axis.x = axis.y = 0.0f;
-                    axis.z = PlayersFabs(x) > PlayersFabs(z) ? PlayersFabs(x) : PlayersFabs(z);
+                    axis.z = PlayersFabs(input.x) > PlayersFabs(input.z) ? PlayersFabs(input.x) : PlayersFabs(input.z);
                     NuVecRotateY(&input, &axis, angle);
                     magnitude = NuFsqrt(input.x * input.x + input.z * input.z);
                     index = -1;
