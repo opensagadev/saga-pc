@@ -3322,8 +3322,8 @@ i32 PC_INPUT_RUNTIME::SampleDevice(i32 port, PC_INPUT_RAW_SAMPLE *sample) {
         sample->axes[30] = state.extended_axes[22];
         sample->axes[31] = state.extended_axes[23];
         PCByteCopy(sample->buttons, state.buttons, devices[port].button_count);
-        if (state.pov[3] >= 0) {
-            i32 direction = state.pov[3] / 4500;
+        if (state.pov[0] >= 0) {
+            i32 direction = state.pov[0] / 4500;
             sample->buttons[128] = PcInputPovBits[direction] & 1;
             sample->buttons[129] = (PcInputPovBits[direction] >> 1) & 1;
             sample->buttons[130] = (PcInputPovBits[direction] >> 2) & 1;
