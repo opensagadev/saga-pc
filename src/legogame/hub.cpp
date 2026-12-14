@@ -1441,7 +1441,8 @@ extern "C" void Hub_UpdateFreePlaySelect(void) {
                     }
                 } else if (hub_freeplaysource == 1 && bonusmodearcade != 0) {
                     Arcade = 1;
-                    Arcade_Points[0] = Arcade_Points[1] = 0;
+                    Arcade_Points[0] = 0;
+                    Arcade_Points[1] = 0;
                 }
             }
             break;

@@ -747,7 +747,7 @@
     "src/legogame/giztorpedo.cpp": "d82384832f71fa73c3f7fe116bfa174fdf93164344e1878af390a65666780454",
     "src/legogame/grabber.cpp": "b39c103181cacfee0a01bdec61706bb451b1372f1be50f2875b0caf67c894e27",
     "src/legogame/hatmachine.cpp": "bb18d7c20e35347bf4443889fab9801c21a5da20ab1825ea5d847c95af21e333",
-    "src/legogame/hub.cpp": "0b47cabacdbb02c3cf168ac68eac586d13187f4cd9d991d2eb01c61bbd9a2314",
+    "src/legogame/hub.cpp": "c908e165ed1d561e830af62ec050630b6f82f8b7ad502039a66963239ded4543",
     "src/legogame/ledge.cpp": "332753e9f348153b831f7f8f20d8515ac81b9e68e72f7b0d03b2f983fc2242e9",
     "src/legogame/legoapi_status.cpp": "a73ef558e490be8a81ed773e1a47ad1e92e4084e994f67e1b78671c7db01d608",
     "src/legogame/legoapi_tag.cpp": "f772e0ea297fc5b0848c8f70ad28da1528db7039a48bf50f1a084096e0b75776",
@@ -1113,7 +1113,7 @@
     "build/obj/legogame/giztorpedo.obj": "4e7f7b769584ee8402258fea5159f0e740d02cee9d705cbc6b26748b4c65445c",
     "build/obj/legogame/grabber.obj": "ccdae31b7f9327174b74da306b4d97355d800166111c35eed2598bc81b08f172",
     "build/obj/legogame/hatmachine.obj": "cc5a571ca7ce00b14f394edea0808080fb408a6f9aec23b6452f061777d2c14c",
-    "build/obj/legogame/hub.obj": "100b2cb985587dce8349c0ded57529f8e0ff8394a3d2506b906508a16e6d5624",
+    "build/obj/legogame/hub.obj": "72adc0fa8cf152ff5a664bb2a7d80441ecb51ba6c3b8540e28aeed56792304c8",
     "build/obj/legogame/ledge.obj": "a9f316149ced629984093498c0e08d10a02801b2a02cbd42ff02000396f4850f",
     "build/obj/legogame/legoapi_status.obj": "9918d2be31512213ebeaf4e1b5047550e17c79f8c8e90a0e6134ecf7625e717b",
     "build/obj/legogame/legoapi_tag.obj": "5a46bf65abef489998f06848c783756606bd70943c0d292194919b0c9b1e2783",
@@ -37789,14 +37789,14 @@
           "base_size": 2176,
           "exact_match": false,
           "target_sha256": "cf8d695b42b03f4f2ec2f25dbd66e5338aa79e5be67c35f30a1c4088480aac43",
-          "base_sha256": "2f9e01725274bb2e418b705d8c77e92e2cbd87a6635d6988e46a5c46d379a528",
+          "base_sha256": "8aae1a09fc3e95e48f288f2bc91ef27763497b92824952701231e44c011daf68",
           "relocation_count": 150,
           "comparison_unit": "00476da0-373667751c36",
-          "objdiff_percent": 74.822556
+          "objdiff_percent": 74.825874
         }
       ],
       "diff_class": "structural",
-      "diff_hunks": 63,
+      "diff_hunks": 61,
       "idioms": [
         "I3",
         "I4",
@@ -37806,7 +37806,7 @@
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 74.822556
+      "objdiff_percent": 74.825874
     },
     {
       "name": "?HubDrawIconCursors@@YAXPAUcollection_build_s@@HMM@Z",
@@ -913104,7 +913104,7 @@
     "matching_with_padding_percent": 73.95508702062602,
     "fuzzy_text_data_bytes": 6896,
     "fuzzy_denominator_bytes": 3349891,
-    "fuzzy_coverage_percent": 97.6196597968851,
+    "fuzzy_coverage_percent": 97.61966196801723,
     "mapped_functions": 15906,
     "matched_functions": 14723,
     "objdiff_fuzzy_percent": 97.971985,
@@ -914431,7 +914431,7 @@
       "metadata_sha256": "e1b7abfd571a0d62da1e606eb324ff9ae55932705d614fc67aa928442be691f8",
       "header_path": "build/data-members/all_headers.h",
       "header_sha256": "1e873d6f469895bc3df3532b6097b3a1ed4a3431241f7a7b3a7f642577b26403",
-      "geometry_object_sha256": "361a0f3c08ca691b958b4591e4dde74e6f378f11905fe18a5758b17d8e94f66b",
+      "geometry_object_sha256": "5f40bd6b29f1b16d2407cbee2443c8123412468bb06a0254c6de40d4c7ca6a3f",
       "toolchain_sha256": "c4a1b51fa201190a0f051049684f4203be44a19e5a9c5b6265e7c14a0d5311bc",
       "implementation_sha256": "db6c920dfee6cbdfd88ebffcb88c8dcf396265316b3b5895402a415fc77794ac",
       "headers": {
