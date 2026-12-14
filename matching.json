@@ -662,7 +662,7 @@
     "src/legoapi/gizportal.cpp": "3872d782edac820dd30ffab3e372420cee712d468625ea2157df0f788e717fe5",
     "src/legoapi/gizrandom.cpp": "d404bb86ff25763170bd523be971e38063a25bb7e286acf4161e1bcc67789a97",
     "src/legoapi/gizspecial.cpp": "53d371507b0976790e5013d98a3a3a0af1ba49f1d26ff366fa5a45c0d18731df",
-    "src/legoapi/gizspinner.cpp": "7bddb6da8bebd5f63307255e252f4a059b5cf3313bd51964bf891e00ad0f5b4b",
+    "src/legoapi/gizspinner.cpp": "5137abe16e6ef485b9c33be4e36b3c26e44f993f9380a74783c24bd9e0e47489",
     "src/legoapi/giztimers.cpp": "89d4fa0b9f25aa5cb5ff119f75d095d4deeef0810186f3610efafa75478f950f",
     "src/legoapi/gizturret.cpp": "81d7a0f99ba35aef9eae441673d8962430422ebc41e934aff2e9cfa7a547c330",
     "src/legoapi/grapples.cpp": "36d1c218d1954581fec941288bcd9b2afe2d715aaf742c063d4b717ef3075553",
@@ -1022,7 +1022,7 @@
     "build/obj/legoapi/gizportal.obj": "22d99c231526c9193ca52226f671d62c0182b588dad9d9f03ec346749e6c7017",
     "build/obj/legoapi/gizrandom.obj": "233561fbfa6ac8d4df1b583c835a2b4d1cc01e84ee038557b84051c843ffb63d",
     "build/obj/legoapi/gizspecial.obj": "1f4ed86ebc8314cde402c3204dd201e4b2834ff3aaf7c8c923469fa11d5acc91",
-    "build/obj/legoapi/gizspinner.obj": "25ee726e664b162cc4e2839aebe0b908f1e4293b3151a92fc6bdc3268900114b",
+    "build/obj/legoapi/gizspinner.obj": "392375a305343c4782574bbe3ad8221a85f07f81182f917f8798d3d2f520145d",
     "build/obj/legoapi/giztimers.obj": "ed3685b62908848c1d2f8ef090c763720e941ee7214df8b98b44a5180672a2af",
     "build/obj/legoapi/gizturret.obj": "58f5233877f5bb5b4578f241b3e78fe39cfe073229ca6a5b976145a4c97ea001",
     "build/obj/legoapi/grapples.obj": "65355f15cb649c5164910bf466dd04858b5be682063b03db6ed4af4bec93d097",
@@ -1087,7 +1087,7 @@
     "build/obj/legogame/camera.obj": "67e890296389ab8390ee9d368e50de80b5f046388853d1a0b318c7e6045c7a1b",
     "build/obj/legogame/chris.obj": "a7f3520416de63ffcfbdc7d99d615f9318bf55eae6aa8a44fa1f91daacd7d858",
     "build/obj/legogame/config.obj": "ecd75faff88b4a3414a28bd823e0aad1004cd745f4ec61ce0f44af284d260715",
-    "build/obj/legogame/creature.obj": "1a34316992220401ff0176961a897a093dd76cb35ecd274702eb88b62acb842a",
+    "build/obj/legogame/creature.obj": "aaa668b0ac78dfa62d536741602af84c722ee1a9b41ab3ca07bdad5df48c0fe3",
     "build/obj/legogame/customise.obj": "7a6192b84b04707f9ca5cb6f8f68b790c877ec53fb9764cee24bec2a41d3eaf1",
     "build/obj/legogame/detonator.obj": "8f82e61395c34a0c1119c04723463c7d8b07d748f62cb309381e0446ebca7759",
     "build/obj/legogame/dropinout.obj": "6038cfbd6293d1d87dada55ab5f1f1785382c268dd0373cc836d245efd3665c0",
@@ -1159,7 +1159,7 @@
     "build/obj/nu2api/keyboard_read.obj": "041106f8b3a00fd456163f52d946ba5ad1c2eec482c53f07a11069b199c6a281",
     "build/obj/nu2api/listman.obj": "19be3478299dabe3ae2ea559a9cf7535a4f8b01233025afb435542cbd91f0209",
     "build/obj/nu2api/nu3d_includes.obj": "3bd7bde8a17d2c6da5c233a7cb2cbd762711f141ce1098ee206de6926f09b8dd",
-    "build/obj/nu2api/nu3d_pc_includes.obj": "ae58bf25ab47de62520831ecb6642ec86c23807d96d48db96d292999ea303bbf",
+    "build/obj/nu2api/nu3d_pc_includes.obj": "f8d08e444c8018254497c9f8baeb01b760aab3fb4e649fa8bbd33dd342990deb",
     "build/obj/nu2api/nu3d_platform.obj": "9650c038c9e5f3a24431e346d08feb7ef81b727e8cae8ff55c604bc05a0abf81",
     "build/obj/nu2api/nualloc.obj": "60b6586490d131d513b6f2a8dfc7856d63a87e65299869d18dd7204e4856958d",
     "build/obj/nu2api/nuapi.obj": "b0829d347c99e335ba0cbeb5ea85aa22aed67b36fb99b6d7631b83f3fcf8f1a0",
@@ -121137,17 +121137,17 @@
       "objects": [
         {
           "unit": "src/legoapi/gizspinner.cpp",
-          "base_size": 175,
+          "base_size": 171,
           "exact_match": false,
           "target_sha256": "fd29a453cf4d55890cc66a8f8aeab69efec900e45ce937b6da8839c78372d4b5",
-          "base_sha256": "d2de0d2c4b85ca518d98f7b31b65c7f58f9e57b2dbe041cebc6362b01786ceda",
+          "base_sha256": "5abc5fbacb9ec6219a87d0bbd7a584663020a67bcc73fc8a589a6baece8c8c03",
           "relocation_count": 12,
           "comparison_unit": "00554d70-cfed78e0d8e8",
-          "objdiff_percent": 74.96
+          "objdiff_percent": 75.28
         }
       ],
       "diff_class": "structural",
-      "diff_hunks": 6,
+      "diff_hunks": 7,
       "idioms": [
         "I4",
         "U3",
@@ -121155,7 +121155,7 @@
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 74.96
+      "objdiff_percent": 75.28
     },
     {
       "name": "GizSpinner_Push",
@@ -913111,10 +913111,10 @@
     "matching_with_padding_percent": 73.92881403392326,
     "fuzzy_text_data_bytes": 6896,
     "fuzzy_denominator_bytes": 3349891,
-    "fuzzy_coverage_percent": 97.61740272268477,
+    "fuzzy_coverage_percent": 97.6174197262231,
     "mapped_functions": 15906,
     "matched_functions": 14722,
-    "objdiff_fuzzy_percent": 97.969734,
+    "objdiff_fuzzy_percent": 97.96975,
     "objdiff_total_code": 3346665,
     "image_bytes": 40067072,
     "mapped_bytes": 39329774,
@@ -914438,7 +914438,7 @@
       "metadata_sha256": "e1b7abfd571a0d62da1e606eb324ff9ae55932705d614fc67aa928442be691f8",
       "header_path": "build/data-members/all_headers.h",
       "header_sha256": "1e873d6f469895bc3df3532b6097b3a1ed4a3431241f7a7b3a7f642577b26403",
-      "geometry_object_sha256": "873278d5c626b00da6a1ff308c0f2cb4bfec5025496db6eb3e43d2cb8bee16e8",
+      "geometry_object_sha256": "cfcf401a1bfb31d5aebfd438a467b6e7795a00a245a110771e1147413bb3417e",
       "toolchain_sha256": "c4a1b51fa201190a0f051049684f4203be44a19e5a9c5b6265e7c14a0d5311bc",
       "implementation_sha256": "db6c920dfee6cbdfd88ebffcb88c8dcf396265316b3b5895402a415fc77794ac",
       "headers": {
@@ -914882,7 +914882,7 @@
         },
         "src/nu2api/nu3d_pc_includes.cpp": {
           "source_sha256": "6cba58525bccbada7e8b50ae5cbb5af7f3831bb8326d61c1710eb26e419fa305",
-          "object_sha256": "ae58bf25ab47de62520831ecb6642ec86c23807d96d48db96d292999ea303bbf"
+          "object_sha256": "f8d08e444c8018254497c9f8baeb01b760aab3fb4e649fa8bbd33dd342990deb"
         },
         "src/nu2api/nurndr.cpp": {
           "source_sha256": "6580d7422567bc5661ab33ab62ed0e2cf113e9964012d3f55f26ff11371485a6",
