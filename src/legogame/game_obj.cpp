@@ -3069,6 +3069,7 @@ void KillParts_SpeederBike(ADDPART *params, i32 unused1, i32 unused2, GAMEOBJECT
 
 void KillParts(GAMEOBJECT *object, i32 animation, i32 excluded_layer, i32 mode, float vertical_scale, i32 use_vehicle_velocity,
                u16 *angle_override) {
+    ADDPART params;
     u16 random_rotation_a;
     u16 random_rotation_b;
     i32 random_variant;
@@ -3097,7 +3098,6 @@ void KillParts(GAMEOBJECT *object, i32 animation, i32 excluded_layer, i32 mode, 
             return;
         }
         for (i = 0; i < pieces->piece_count; ++i) {
-            ADDPART params;
             PART *part;
             NUMTX matrix;
             NUVEC momentum;
@@ -3166,7 +3166,6 @@ void KillParts(GAMEOBJECT *object, i32 animation, i32 excluded_layer, i32 mode, 
             continue;
         }
         for (joint = 0; joint < object->character_model->hierarchy->joint_count; ++joint, ++part_index) {
-            ADDPART params;
             NUMTX matrix;
             NUVEC momentum;
             if (render->rigid[joint] == NULL) {
@@ -3240,7 +3239,6 @@ void KillParts(GAMEOBJECT *object, i32 animation, i32 excluded_layer, i32 mode, 
         object->character_data->game_character->hover_height > 0.0f) {
         nuhspecial_s *special = CharScene_FindHSpecial(WORLD, ((i16)object->id));
         if (special != NULL) {
-            ADDPART params;
             PART *part;
             NUMTX matrix = object->transform;
             NUVEC momentum;
