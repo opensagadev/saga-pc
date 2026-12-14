@@ -475,6 +475,12 @@ extern "C" {
     }
 
     extern "C" void GizTurrets_Update(WORLDINFO *context, void *system_ptr, float frame_time) {
+        NUMTX fallback_draw;
+        NUMTX fallback_base;
+        NUVEC local_direction;
+        NUVEC delta;
+        NUMTX muzzle_matrix;
+        NUMTX direction_matrix;
         NUVEC direction;
         i32 should_fire;
         GIZTURRETSYS_s *system = static_cast<GIZTURRETSYS_s *>(system_ptr);
@@ -491,8 +497,6 @@ extern "C" {
                                 BOLTTYPE *bolt_type = BoltType_FindByID(turret->bolt_type_id, context);
                                 GAMEOBJECT *autoaim_target = NULL;
                                 should_fire = 0;
-                                NUMTX fallback_draw;
-                                NUMTX fallback_base;
                                 NUMTX *primary_draw;
                                 NUMTX *primary_base;
                                 NUMTX *secondary_draw;
@@ -606,7 +610,6 @@ extern "C" {
                                     if (turret->opponent != NULL) {
                                         NUVEC *target_position;
                                         NUVEC *target_velocity = NULL;
-                                        NUVEC local_direction;
                                         f32 distance;
                                         switch (static_cast<i8>(turret->opponent_type)) {
                                             case 0: {
@@ -721,7 +724,6 @@ extern "C" {
                                 if (turret->rotate_sfx != -1 && player != NULL) {
                                     bool nearby = WORLD->area != NULL && (WORLD->area->flags & AREAFLAG_VEHICLE_AREA);
                                     if (!nearby) {
-                                        NUVEC delta;
                                         delta.x = reference->m30 - player->collision_position.x;
                                         delta.y = reference->m31 - player->collision_position.y;
                                         delta.z = reference->m32 - player->collision_position.z;
@@ -767,12 +769,12 @@ extern "C" {
                                     turret->fired_this_frame = 1;
                                     for (i32 muzzle = 0; muzzle < turret->muzzle_count; ++muzzle) {
                                         NUVEC *offset = &turret->muzzle_offsets[muzzle];
-                                        NUMTX muzzle_matrix = *primary_draw;
+                                        muzzle_matrix = *primary_draw;
                                         if (offset->x != 0.0f || offset->y != 0.0f || offset->z != 0.0f) {
                                             NuMtxPreRotateY(&muzzle_matrix, 0x8000);
                                             NuMtxPreTranslate(&muzzle_matrix, offset);
                                         }
-                                        NUMTX direction_matrix = *primary_draw;
+                                        direction_matrix = *primary_draw;
                                         if (turret->behavior_flags & TURRET_NO_PITCH) {
                                             NuMtxPreRotateX(&direction_matrix, turret->pitch);
                                         }

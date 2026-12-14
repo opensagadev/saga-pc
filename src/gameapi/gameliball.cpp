@@ -16130,6 +16130,7 @@ extern "C" {
     static NUMTX tertempmat = {0};
 
     i32 TerrainPlatformEmbedded(NUVEC *movement_delta) {
+        NUVEC cross;
         i32 transformed_count = 0;
         TerrainQuery_s *old_query = TerI;
         i32 platform_index = CurrentTerrain->groups[old_query->terrain_group_index].scene_index;
@@ -16249,7 +16250,6 @@ extern "C" {
                             {
                                 const NUVEC4 *edge_a = &vertices[0];
                                 const NUVEC4 *edge_b = &vertices[1];
-                                NUVEC cross;
                                 cross.x = edge_b->z * edge_a->y - edge_b->y * edge_a->z;
                                 cross.y = edge_b->x * edge_a->z - edge_b->z * edge_a->x;
                                 cross.z = edge_a->x * edge_b->y - edge_b->x * edge_a->y;
@@ -16275,7 +16275,6 @@ extern "C" {
                         {
                             const NUVEC4 *edge_a = &vertices[0];
                             const NUVEC4 *edge_b = &vertices[1];
-                            NUVEC cross;
                             cross.x = edge_b->z * edge_a->y - edge_b->y * edge_a->z;
                             cross.y = edge_b->x * edge_a->z - edge_b->z * edge_a->x;
                             cross.z = edge_a->x * edge_b->y - edge_b->x * edge_a->y;
@@ -16351,7 +16350,6 @@ extern "C" {
                         {
                             const NUVEC4 *edge_a = &vertices[0];
                             const NUVEC4 *edge_b = &vertices[1];
-                            NUVEC cross;
                             cross.x = edge_a->y * edge_b->z - edge_a->z * edge_b->y;
                             cross.y = edge_b->x * edge_a->z - edge_b->z * edge_a->x;
                             cross.z = edge_a->x * edge_b->y - edge_b->x * edge_a->y;
@@ -16376,7 +16374,6 @@ extern "C" {
                     {
                         const NUVEC4 *edge_a = &vertices[0];
                         const NUVEC4 *edge_b = &vertices[1];
-                        NUVEC cross;
                         cross.x = edge_b->z * edge_a->y - edge_b->y * edge_a->z;
                         cross.y = edge_b->x * edge_a->z - edge_b->z * edge_a->x;
                         cross.z = edge_a->x * edge_b->y - edge_b->x * edge_a->y;
@@ -20805,6 +20802,8 @@ extern "C" {
     i32 g_renderingDebris = 0;
 
     void DebrisDraw(i32 unused, i32 pass) {
+        NUVEC minimum;
+        NUVEC maximum;
         DEBRIS_RENDER_CHUNK *chunk;
         NUMTX matrix;
         NUVEC position;
@@ -20857,8 +20856,6 @@ extern "C" {
                 }
                 if (pass != 4 && visible && effect->generator_type == DEBRIS_GENERATOR_NORMAL && effect->use_explicit_clip_box == 0 &&
                     !assigned) {
-                    NUVEC minimum;
-                    NUVEC maximum;
                     if (key->clip_radius == 0.0f || *edbits_editor_enabled != 0) {
                         DebrisDrawCalculateClipBoxes(effect, key);
                     }
@@ -21289,6 +21286,8 @@ extern "C" {
     i32 edanim_sound_mode = 0;
 
     void edanimUpdateObjects(f32 elapsed) {
+        NUMTX matrix;
+        NUVEC position;
         NUINSTANIM *animation;
         nuhspecial_s special;
         f32 seconds;
@@ -21372,8 +21371,6 @@ extern "C" {
                         debtab[AnimParams[index].effect_ids[particle_index]] != NULL) {
                         if (AnimParams[index].effect_flags[particle_index] == 0 ||
                             (animation != NULL && (animation->flags & NUINSTANIM_FLAG_PLAYING) != 0)) {
-                            NUMTX matrix;
-                            NUVEC position;
                             NuMtxInvRSS(&matrix, NuSpecialGetMtx(&special));
                             NuMtxMul(&matrix, &matrix, NuSpecialGetDrawMtx(&special));
                             position = *(NUVEC *)AnimParams[index].effect_positions[particle_index];
@@ -21414,8 +21411,6 @@ extern "C" {
                             }
                         }
                         if (play != -1) {
-                            NUMTX matrix;
-                            NUVEC position;
                             NuMtxInvRSS(&matrix, NuSpecialGetMtx(&special));
                             NuMtxMul(&matrix, &matrix, NuSpecialGetDrawMtx(&special));
                             /* Uses the completed particle-loop index here. */

@@ -10886,6 +10886,11 @@ static void ForceDeflectCode(GAMEOBJECT *object, i32 pressed, i32 held) {
 }
 
 void GameObjectStuffAfterAnimation(void) {
+    NUMTX matrix;
+    ADDPART part;
+    NUVEC direction;
+    NUVEC delta;
+    NUVEC position;
     GAMEOBJECT *object = Obj;
 
     union POST_ANIMATION_EFFECT_SCRATCH { // size 0x34
@@ -10906,8 +10911,6 @@ void GameObjectStuffAfterAnimation(void) {
     NUVEC *points = scratch.points;
     for (scratch.motion.object_index = 0; scratch.motion.object_index < HIGHGAMEOBJECT; ++scratch.motion.object_index, ++object) {
         i32 drawn;
-        NUMTX matrix;
-        ADDPART part;
         if ((object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 || (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0 ||
             object->dead != 0 || object->origin_joint_ready == 0) {
             continue;
@@ -11014,7 +11017,6 @@ void GameObjectStuffAfterAnimation(void) {
             scratch.motion.velocity.z = -1.0f;
             NuVecMtxRotate(&scratch.motion.velocity, &scratch.motion.velocity, &matrix);
             {
-                NUVEC direction;
                 f32 range;
                 PART *created;
                 part = Default_ADDPART;
@@ -11057,7 +11059,6 @@ void GameObjectStuffAfterAnimation(void) {
         if ((object->player.flags_e20 & 0x02000000) != 0 && object->player.force_target != NULL) {
             GAMEOBJECT *target = object->player.force_target;
             NUVEC *origin = GetZapOrigin(object);
-            NUVEC delta;
             NuLgtLaser(testlaser_type, testlaser_sizew, testlaser_sizel, testlaser_sizewab, origin, &delta,
                        object->id == (u16)id_R2Q5 ? 0xff202080u : 0xff808040u, testlaser_endw,
                        NuVecDist(&target->collision_position, origin, &delta));
@@ -11099,7 +11100,6 @@ void GameObjectStuffAfterAnimation(void) {
                         i32 hit = 0;
                         i32 direction;
                         for (direction = 0; direction < 2; ++direction) {
-                            NUVEC delta;
                             NuVecSub(&delta, second, first);
                             if (NewRayCastScaleYMask(first, &delta, 0.0f, 1.0f, 0, GetSurfaceInfoDefaultMask.word | 0x1f) != 0) {
                                 f32 fraction = NewRayCastGetTOFI();
@@ -11179,7 +11179,6 @@ void GameObjectStuffAfterAnimation(void) {
                                 height = 0.1f;
                             }
                             if ((i32)((1.0 - (height - (f64)0.1f) / (f64)0.1f) * 25.0 * speed) > 0) {
-                                NUVEC position;
                                 position.x = object->player.locator_matrices[LandspeederExhaustJoints[joint]].m30;
                                 position.y = object->floor_height;
                                 position.z = object->player.locator_matrices[LandspeederExhaustJoints[joint]].m32;
@@ -11207,7 +11206,6 @@ void GameObjectStuffAfterAnimation(void) {
             }
         }
         if (object->player.powerup_time > 0.0f && object->dead == 0) {
-            NUVEC position;
             f32 radius = object->bounds_radius * (0.5 + qrand() * (1.0f / 65535.0f) * 0.5);
             u16 angle = (u16)qrand();
             position.x = object->position.x + radius * NuTrigTable[angle >> 1];

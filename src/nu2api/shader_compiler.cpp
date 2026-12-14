@@ -155,6 +155,7 @@ i32 PC_SHADER_MATERIAL_FILTER::HasSelector1() const {
 }
 
 void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderCompilerDictionary *definitions) {
+    PC_TEXTURE_LEVEL_DESC dimensions;
     u8 used_uvs[4] = {0, 0, 0, 0};
     const NUSHADERMTLDESC *descriptor = filter->descriptor;
     const i32 profile = definitions->profile;
@@ -459,7 +460,6 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
     if (filter->material != NULL && filter->material->texture_id != 0) {
         NUTEXDIM *texture = NuTextureGetDimensions(filter->material->texture_id);
         if (texture != NULL && texture->resource != NULL) {
-            PC_TEXTURE_LEVEL_DESC dimensions;
             texture->resource->methods->get_level_desc(texture->resource, 0, &dimensions);
             if (dimensions.format == 0x31545844) {
                 swizzle = false;
