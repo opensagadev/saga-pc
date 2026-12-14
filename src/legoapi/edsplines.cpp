@@ -29,7 +29,6 @@ i32 LoadEditorSplines(char *path, VARIPTR *buffer, VARIPTR *end) {
     NUVEC *point_cursor;
     NUVEC *data_end;
     NUVEC *point;
-    NUGSPLINE *spline;
     u32 aligned_start;
     i32 failed = 0;
     aligned_start = (buffer->addr + 3) & ~3u;
@@ -63,15 +62,17 @@ i32 LoadEditorSplines(char *path, VARIPTR *buffer, VARIPTR *end) {
             name_length = EdFileReadInt();
             splineStore[i].pt_size = sizeof(NUVEC);
             splineStore[i].name = names;
-            spline = &splineStore[i];
-            spline->length = (i16)EdFileReadInt();
-            spline->pts = point_cursor;
+            splineStore[i].length = (i16)EdFileReadInt();
+            splineStore[i].pts = point_cursor;
             for (j = 0; j < name_length; ++j) {
                 splineStore[i].name[j] = EdFileReadChar();
             }
             names += name_length;
             if (names > name_end) {
-                goto failed_load;
+                EdFileClose();
+                failed = 1;
+                splineStore = NULL;
+                break;
             }
             for (j = 0; j < splineStore[i].length; ++j) {
                 point = &splineStore[i].pts[j];
@@ -81,10 +82,9 @@ i32 LoadEditorSplines(char *path, VARIPTR *buffer, VARIPTR *end) {
             }
             point_cursor += splineStore[i].length;
             if (point_cursor > data_end) {
-            failed_load:
                 EdFileClose();
-                failed = 1;
                 splineStore = NULL;
+                failed = 1;
                 break;
             }
         }
