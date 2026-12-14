@@ -838,7 +838,7 @@
     "src/debug/sound_monitor.c": "f79583906666b4a0694c0df4831de2211f9a133bcc4c0b46400b00d968c7f375",
     "src/debug/stream_capture.c": "6558f2660234fa7e86ed8ee86694665bf26cc97ecae952ea7a63125fc1ef66cf",
     "src/float_constants.c": "36996cd3bbdbcf59abddc06d04b33293a47bcfba6f04db3bd99c56208ed76862",
-    "src/gameapi/aisysall.c": "b1e71c54114f0d8a01810c95622db260016edd6c02bf0d4b54528a0311a24eed",
+    "src/gameapi/aisysall.c": "bdf7c4e82ead908e65c1957d9a8fe943135e92fc97190f96b1525daf59aa51e5",
     "src/gameapi/apiobject.c": "cee89ccdab1d39e3e4288d365ef174418a06fff8fc2ca9432a8d83ef77835d6f",
     "src/legoapi/debris_callbacks.c": "83247cba11f34c34ed2318a91be75d825819ac472d13c9eb76873217dd6a386e",
     "src/legoapi/debris_engine.c": "c315783e1b3fdc2e991e91813ee53daffd4b28d670700eed45762f380073f972",
@@ -948,10 +948,10 @@
     "build/obj/data.obj": "1c7245b892aa57e0cf71d406cedd6a891ecf0f130e87618fd7a6ef88e74a18f0",
     "build/obj/editor/edlevelall.obj": "d62817e1c3c2e96bedb2def22a8436e3af95e6f7cbdb92e9c10a9d90d3dff804",
     "build/obj/float_constants.obj": "5db705c6501adf6561621ffceb5a658d3eec09a9e2ac9620e743f52574d08453",
-    "build/obj/gameapi/aisysall.obj": "a9267c8b06f59fd042b3f41ccfccfd37aa1909bb6e02ef0199f2c835109703a5",
+    "build/obj/gameapi/aisysall.obj": "f7179a3de3adefa81cd88824b05185d456db7c64766d99e628edd2d646125610",
     "build/obj/gameapi/apiobject.obj": "4c346e3df0ccd5708cb98ffd773ca6ae9d3441f4449416f034b5867472aa3fce",
     "build/obj/gameapi/edtoolsall.obj": "d88d6e6e57eef86056fc1bf11e4374addde2c6db788b2b0e1a72afba0621161b",
-    "build/obj/gameapi/gameliball.obj": "a2cc1066ae1bb534d19be987a108cbc80ead0bd345da751e0ec2e6e2401d8ba1",
+    "build/obj/gameapi/gameliball.obj": "dd40985789e968517a802e6370970a05c00ceb051adf1a5a24fc8ae2447c0826",
     "build/obj/gameapi/gamemenuall.obj": "b6c1a70648f56eb18781adbffeca4b7b1e9672332a50e44235cc76e453bc34dc",
     "build/obj/gameapi/message.obj": "417ba44098756790db341ed05531a5dff742cddfdabb96541ed8f296938cc070",
     "build/obj/gameapi/objectsall.obj": "f288139bdf7d280dd8be47189a192bc2603423d8bf4aac907199f862dbae4236",
@@ -961,7 +961,7 @@
     "build/obj/gamelib/net/Ftp.obj": "ecec8e301e6a19ea405af9ce4eccacaf977fb3e8717814a373336843dd269ae6",
     "build/obj/gamelib/net/NetMessagePc.obj": "a5622a940db0b935c3f154bc8f4feaebbafa1ad1fcfb16a1770ca92094b020ce",
     "build/obj/gamelib/net/NetStats.obj": "7554dfdc28b12def24f34ff2f571c61d24d6a6930b995ce98ca8b6ec80f5cc8d",
-    "build/obj/gamelib/net/NetworkObjectManager.obj": "0ec54f9a1236a3890b52e42f68a59e23f8fc4a22af18b7dfac85da2d9a486be5",
+    "build/obj/gamelib/net/NetworkObjectManager.obj": "2b5ac6923264fcc109c26fd742113876dbd37ca52b2a2bdd32e3da8f2e3ca7e1",
     "build/obj/gamelib/net/TTNetwork.obj": "d7291c4a6783661ac6eb187090f69153abc0910e3d4151b288cca9e74557f363",
     "build/obj/gamelib/net/V2SessionManager.obj": "aeec6934544558d5813ebdf355f97876b29287f031ced7c9f59233ef76dd256d",
     "build/obj/gamelib/util/Refpack.obj": "ab37d32496a13f4f37c0fbf2deb6137f11b20b8920b0858fc1e21fd21c3db596",
@@ -99592,10 +99592,10 @@
           "base_size": 4358,
           "exact_match": false,
           "target_sha256": "2b8f5250fa8dab7440ae13969e531be6944b072cc7b98b18297da9157c9d0476",
-          "base_sha256": "1aec96e1c58036992202e32e90768781cd63249f5f30747751a219c13a78cf48",
+          "base_sha256": "23de74ee407225ed781b93d658430bd600eb5f3b4c26148320a4b46549d4e754",
           "relocation_count": 56,
           "comparison_unit": "0051d7b0-f60bc80260a7",
-          "objdiff_percent": 99.893654
+          "objdiff_percent": 99.92086
         }
       ],
       "diff_class": "operand-shape",
@@ -99605,7 +99605,7 @@
         "U7"
       ],
       "status": "different",
-      "objdiff_percent": 99.893654
+      "objdiff_percent": 99.92086
     },
     {
       "name": "AIMoveToDestinationAvoidingCamera",
@@ -913099,10 +913099,10 @@
     "matching_with_padding_percent": 73.95508702062602,
     "fuzzy_text_data_bytes": 6896,
     "fuzzy_denominator_bytes": 3349891,
-    "fuzzy_coverage_percent": 97.62325544565992,
+    "fuzzy_coverage_percent": 97.62329081461074,
     "mapped_functions": 15906,
     "matched_functions": 14723,
-    "objdiff_fuzzy_percent": 97.9756,
+    "objdiff_fuzzy_percent": 97.97564,
     "objdiff_total_code": 3346665,
     "image_bytes": 40067072,
     "mapped_bytes": 39329774,
@@ -914426,7 +914426,7 @@
       "metadata_sha256": "e1b7abfd571a0d62da1e606eb324ff9ae55932705d614fc67aa928442be691f8",
       "header_path": "build/data-members/all_headers.h",
       "header_sha256": "1e873d6f469895bc3df3532b6097b3a1ed4a3431241f7a7b3a7f642577b26403",
-      "geometry_object_sha256": "91d7c3dedf39ca25c6cdecdb3a815f32d2d51e19b2abf9c03ae19ebe4fe0f039",
+      "geometry_object_sha256": "48f3b02cda53243f5d304cf3253f2b5003e988dc238db69a259af41c3e322cae",
       "toolchain_sha256": "c4a1b51fa201190a0f051049684f4203be44a19e5a9c5b6265e7c14a0d5311bc",
       "implementation_sha256": "db6c920dfee6cbdfd88ebffcb88c8dcf396265316b3b5895402a415fc77794ac",
       "headers": {

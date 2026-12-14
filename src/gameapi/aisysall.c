@@ -5497,8 +5497,7 @@ void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32
     f32 endpoint_distances[2];
     f32 best_distance;
     u32 attempted_routes;
-    f32 destination_distance_0;
-    f32 destination_distance_1;
+    f32 destination_distances[2];
     AIPATHNODE *node;
     f32 candidate;
     AIPATHCNX *next;
@@ -5578,8 +5577,8 @@ void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32
             }
             endpoint_distances[0] = AIPathFabs(current_distance * connection->distance);
             endpoint_distances[1] = AIPathFabs((1.0f - current_distance) * connection->distance);
-            destination_distance_0 = AIPathFabs(packet->fallback_path_info.distance * destination_connection->distance);
-            destination_distance_1 = AIPathFabs((1.0f - packet->fallback_path_info.distance) * destination_connection->distance);
+            destination_distances[0] = AIPathFabs(packet->fallback_path_info.distance * destination_connection->distance);
+            destination_distances[1] = AIPathFabs((1.0f - packet->fallback_path_info.distance) * destination_connection->distance);
             if (packet->current_route != AIPACKET_NO_ROUTE) {
                 packet->flags |= AIPACKET_NO_ROUTE_PATH;
             }
@@ -5588,20 +5587,20 @@ void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32
                     (((u64)1 << packet->current_route) & (destination_connection->route_mask)) == 0) {
                     node = &path->nodes[destination_connection->node_indices[0]];
                     if ((((u64)1 << packet->current_route) & (node->route_membership_mask & ~node->route_boundary_mask)) != 0) {
-                        destination_distance_0 = FLT_MAX;
+                        destination_distances[0] = FLT_MAX;
                     }
                     node = &path->nodes[destination_connection->node_indices[1]];
                     if ((((u64)1 << packet->current_route) & (node->route_membership_mask & ~node->route_boundary_mask)) != 0) {
-                        destination_distance_1 = FLT_MAX;
+                        destination_distances[1] = FLT_MAX;
                     }
                 }
                 if ((connection->traversal_flags[packet->path_info.direction] & AIPATHCNX_PERMANENT_BLOCK) == 0) {
-                    if (destination_distance_0 != FLT_MAX && endpoint_distances[packet->path_info.direction == 0] != FLT_MAX) {
+                    if (destination_distances[0] != FLT_MAX && endpoint_distances[packet->path_info.direction == 0] != FLT_MAX) {
                         candidate =
                             AIPathNodeDistanceToPathNode(packet->path_info.path, connection->node_indices[packet->path_info.direction == 0],
                                                          destination_connection->node_indices[0], packet->current_route, 0);
                         if (candidate != FLT_MAX) {
-                            candidate += endpoint_distances[packet->path_info.direction == 0] + destination_distance_0;
+                            candidate += endpoint_distances[packet->path_info.direction == 0] + destination_distances[0];
                         }
                     } else {
                         candidate = FLT_MAX;
@@ -5612,12 +5611,12 @@ void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32
                         direction = packet->path_info.direction;
                         packet->flags &= ~AIPACKET_NO_ROUTE_PATH;
                     }
-                    if (destination_distance_1 != FLT_MAX && endpoint_distances[packet->path_info.direction == 0] != FLT_MAX) {
+                    if (destination_distances[1] != FLT_MAX && endpoint_distances[packet->path_info.direction == 0] != FLT_MAX) {
                         candidate =
                             AIPathNodeDistanceToPathNode(packet->path_info.path, connection->node_indices[packet->path_info.direction == 0],
                                                          destination_connection->node_indices[1], packet->current_route, 0);
                         if (candidate != FLT_MAX) {
-                            candidate += endpoint_distances[packet->path_info.direction == 0] + destination_distance_1;
+                            candidate += endpoint_distances[packet->path_info.direction == 0] + destination_distances[1];
                         }
                     } else {
                         candidate = FLT_MAX;
@@ -5630,12 +5629,12 @@ void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32
                     }
                 }
                 if ((connection->traversal_flags[0 == packet->path_info.direction] & AIPATHCNX_PERMANENT_BLOCK) == 0) {
-                    if (destination_distance_0 != FLT_MAX && endpoint_distances[packet->path_info.direction] != FLT_MAX) {
+                    if (destination_distances[0] != FLT_MAX && endpoint_distances[packet->path_info.direction] != FLT_MAX) {
                         candidate =
                             AIPathNodeDistanceToPathNode(packet->path_info.path, connection->node_indices[packet->path_info.direction],
                                                          destination_connection->node_indices[0], packet->current_route, 0);
                         if (candidate != FLT_MAX) {
-                            candidate += destination_distance_0 + endpoint_distances[packet->path_info.direction];
+                            candidate += destination_distances[0] + endpoint_distances[packet->path_info.direction];
                         }
                     } else {
                         candidate = FLT_MAX;
@@ -5646,12 +5645,12 @@ void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32
                         direction = packet->path_info.direction == 0;
                         packet->flags &= ~AIPACKET_NO_ROUTE_PATH;
                     }
-                    if (destination_distance_1 != FLT_MAX && endpoint_distances[packet->path_info.direction] != FLT_MAX) {
+                    if (destination_distances[1] != FLT_MAX && endpoint_distances[packet->path_info.direction] != FLT_MAX) {
                         candidate =
                             AIPathNodeDistanceToPathNode(packet->path_info.path, connection->node_indices[packet->path_info.direction],
                                                          destination_connection->node_indices[1], packet->current_route, 0);
                         if (candidate != FLT_MAX) {
-                            candidate = candidate + (destination_distance_1 + endpoint_distances[packet->path_info.direction]);
+                            candidate = candidate + (destination_distances[1] + endpoint_distances[packet->path_info.direction]);
                         }
                     } else {
                         candidate = FLT_MAX;
@@ -5673,8 +5672,8 @@ void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32
                 if ((attempted_routes & (1u << packet->current_route)) != 0) {
                     return;
                 }
-                destination_distance_0 = AIPathFabs(packet->fallback_path_info.distance * destination_connection->distance);
-                destination_distance_1 = AIPathFabs((1.0f - packet->fallback_path_info.distance) * destination_connection->distance);
+                destination_distances[0] = AIPathFabs(packet->fallback_path_info.distance * destination_connection->distance);
+                destination_distances[1] = AIPathFabs((1.0f - packet->fallback_path_info.distance) * destination_connection->distance);
             }
             packet->goal_path_node = &path->nodes[goal_index];
             AISysCharacterSetPathCnx(packet, &object->position, connection, direction);
