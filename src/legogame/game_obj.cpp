@@ -2007,6 +2007,8 @@ f32 player_tag_timer = 0;
 i32 do_player_tag = 0;
 
 void UpdateGameObjects(WORLDINFO *world) {
+    NUVEC position;
+    ADD_GAME_MESSAGE message;
     i32 i;
     i32 setting;
     GAMEOBJECT *object;
@@ -2432,8 +2434,6 @@ void UpdateGameObjects(WORLDINFO *world) {
                 LightGameObject(object, world->rtl_set);
             }
             if (object->player.arrow_blend > 0.0f) {
-                NUVEC position;
-                ADD_GAME_MESSAGE message;
                 char text[128];
                 i32 joint = object->character_data->game_character->ride_locator;
                 f32 height;
@@ -2539,8 +2539,6 @@ void UpdateGameObjects(WORLDINFO *world) {
             }
         }
         for (i = 0; i < 2; ++i) {
-            NUVEC position;
-            ADD_GAME_MESSAGE message;
             u16 phase;
             object = Player[i];
             if (object == NULL || show[i] == 0 || object->dead != 0) {
