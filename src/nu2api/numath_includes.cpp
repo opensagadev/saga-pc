@@ -127,7 +127,7 @@ i16 NuASin(f32 sin) {
     unknown_d = unknown_b * unknown_c + unknown_c;
 
     return (NEG_3_OVER_40 * POW2(unknown_b * unknown_c * unknown_a) * POW3(unknown_b * unknown_c * unknown_a) +
-            (unknown_d * PI_OVER_4 - (unknown_b * unknown_c * unknown_a) +
+            (unknown_d * PI_OVER_4 + (-1.0f * (unknown_b * unknown_c * unknown_a)) +
              NEG_1_OVER_6 * (unknown_b * unknown_c * unknown_a) * POW2(unknown_b * unknown_c * unknown_a)) +
             NEG_5_OVER_112 * POW3(unknown_b * unknown_c * unknown_a) * POW4(unknown_b * unknown_c * unknown_a) +
             NEG_35_OVER_1152 * POW4(unknown_b * unknown_c * unknown_a) * POW5(unknown_b * unknown_c * unknown_a)) *

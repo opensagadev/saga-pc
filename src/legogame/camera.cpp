@@ -332,6 +332,13 @@ void ViewCamDraw(void) {
 }
 
 void MoveGameCamera(GAMECAMERA *camera) {
+    NUVEC rail_position;
+    NUVEC average_position;
+    NUVEC forward;
+    NUVEC ahead;
+    NUVEC lateral;
+    NUVEC delta;
+    NUMTX orientation;
     i32 menu_id;
     i32 previous_mode;
     SOCKPOSITION previous_sock_position;
@@ -634,7 +641,6 @@ mode_selected:
             }
             if (player_count > 0) {
                 f32 separation_scale;
-                NUVEC rail_position;
                 complexsockposition_forcesock = movegamecamera_forcesock;
 
                 LOG_WARN_ONCE("SockSysCamera before: player_count=%d camera=%p world=%p", player_count, camera, WORLD);
@@ -830,7 +836,6 @@ mode_selected:
                     i32 near_walker = 0;
                     if ((SPEEDERCHASEA_LDATA != NULL && WORLD->current_level == SPEEDERCHASEA_LDATA) ||
                         (ENDORBATTLEC_LDATA != NULL && WORLD->current_level == ENDORBATTLEC_LDATA)) {
-                        NUVEC average_position;
                         Players_AveragePos(&average_position, NULL);
                     } else if (GameObjectRotationAtstId != -1) {
                         GAMEOBJECT *walker = FindNearestGameObject(&position, NULL, 0, CamWalkerRadius, 0.0f, -1, GameObjectRotationAtstId,
@@ -881,7 +886,6 @@ mode_selected:
                     f32 magnitude;
                     f32 blend;
                     f32 scale;
-                    NUVEC average_position;
                     NUVEC *offset = &mode_scratch;
                     Players_AveragePos(&average_position, NULL);
                     NuVecSub(&(*offset), &rail_position, &average_position);
@@ -904,7 +908,6 @@ mode_selected:
                 if (WORLD->current_level->cam_tilt != 0.0f && camera->mode == camera->previous_mode) {
                     i32 total;
                     f32 scale;
-                    NUVEC forward;
                     NuVecRotateY(&forward, &v001, camera->input_yaw);
                     total = 0;
                     index = 0;
@@ -1062,8 +1065,6 @@ mode_selected:
 
         case GAMECAM_MODE_GUNSHIP: {
             u16 yaw;
-            NUVEC ahead;
-            NUVEC lateral;
             NUVEC *offset;
             f32 spline_position =
                 (GamePlayTimer.time_elapsed + (LevFlag.gunship.progress == GUNSHIP_PROGRESS_LATE ? CamTitlesBonusTime : 6.0f)) / 100.0f;
@@ -1087,7 +1088,6 @@ mode_selected:
             shared_count = 0;
             for (index = 0; index < 2; ++index) {
                 if (Player[index] != NULL) {
-                    NUVEC delta;
                     f32 projection;
                     ++shared_count;
                     delta.x = Player[index]->collision_position.x - target.x;
@@ -1254,7 +1254,6 @@ mode_selected:
     GameCam_UpdateLookRot(camera);
 
     {
-        NUMTX orientation;
         memset(&orientation, 0, sizeof(orientation));
         shared_count = 0;
         for (i = 0; i < 2; i++) {

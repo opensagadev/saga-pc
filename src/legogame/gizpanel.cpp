@@ -343,6 +343,10 @@ extern "C" PANEL_MOVEMENT *GizPanel_FindNearest(WORLDINFO *world, NUVEC *positio
 }
 
 void GizPanel_Update(void *world_pointer, void *unused, f32 delta_time) {
+    NUVEC position;
+    NUVEC direction;
+    u16 target_x;
+    u16 target_y;
     WORLDINFO *world = (WORLDINFO *)world_pointer;
     PANEL_SYSTEM *system = world->giz_panel_sys;
     GAMEOBJECT *nearest_player = NULL;
@@ -362,8 +366,6 @@ void GizPanel_Update(void *world_pointer, void *unused, f32 delta_time) {
             for (player_index = 0; player_index < 8; ++player_index) {
                 GAMEOBJECT *player = Player[player_index];
                 if (player != NULL && (player->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 && player->dead == 0) {
-                    NUVEC position;
-                    NUVEC direction;
                     f32 distance;
                     PanelGetTrackingPosition(panel, &position);
                     distance = NuVecDistSqr(&position, &player->collision_position, &direction);
@@ -378,8 +380,6 @@ void GizPanel_Update(void *world_pointer, void *unused, f32 delta_time) {
         if (nearest_player != NULL) {
             u16 previous_x = panel->arm_pitch;
             u16 previous_y = panel->arm_roll;
-            u16 target_x;
-            u16 target_y;
             FindAnglesXY(&nearest_direction, &target_x, &target_y);
             target_y -= panel->y_rotation;
             if (previous_y <= 0x4000 && target_y > 0x4000 && target_y < 0xc000) {

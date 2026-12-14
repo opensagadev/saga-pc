@@ -689,18 +689,17 @@ extern "C" void MenuDrawViewTextStrings(MENU *menu) {
                 blue = MENUENTRYB;
             }
         } else {
-            red = 255;
             if (i == menu->selected_item) {
                 if (menu_flash != 0) {
-                    green = 255;
-                    blue = 255;
+                    red = green = blue = 255;
                 } else {
+                    red = 255;
                     green = 191;
                     blue = 0;
                 }
             } else {
-                green = 0;
-                blue = 0;
+                red = 255;
+                green = blue = 0;
             }
         }
         dme_r = (u8)red;

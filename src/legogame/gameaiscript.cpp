@@ -4319,7 +4319,6 @@ i32 Action_AttackOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *p
     GAMEOBJECT *target;
     APIOBJECT *opponent;
     i32 index;
-    i32 fire;
     char *value;
     f32 distance_squared;
     f32 attack_range;
@@ -4402,7 +4401,6 @@ i32 Action_AttackOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *p
                           target->ai_packet.mover_height + packet->movement_instruction_parameter + packet->mover_height);
         packet->goal_speed_mode = 0;
     }
-    fire = 0;
     if (processor->action_data_4 > 0.0f) {
         if (target->player.character_context == CHARACTER_CONTEXT_STUNNED) {
             return 0;
@@ -4411,13 +4409,13 @@ i32 Action_AttackOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *p
         attack_range = target->ai_packet.mover_height + processor->action_data_4 + object->ai_packet.mover_height;
         attack_range *= attack_range;
         if (distance_squared < attack_range) {
-            fire = 1;
+            object->player.pad->buttons_pressed |= GAMEPAD_ACTION;
+            if (processor->action_data_2 != 0) {
+                object->portal_flags |= 0x400u;
+            }
         }
     } else {
         object->player.pad->runtime_flags |= GAMEPAD_AI_ATTACK;
-        fire = 1;
-    }
-    if (fire != 0) {
         object->player.pad->buttons_pressed |= GAMEPAD_ACTION;
         if (processor->action_data_2 != 0) {
             object->portal_flags |= 0x400u;
@@ -9797,18 +9795,21 @@ extern "C" i32 Action_AssignLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPA
                 }
                 value = NuStrIStr(params[index], "locator");
                 if (value != NULL) {
-                    locator = AIPathFindLocator(sys, value + NuStrLen("locator") + 1);
+                    value += NuStrLen("locator") + 1;
+                    locator = AIPathFindLocator(sys, value);
                     continue;
                 }
                 value = NuStrIStr(params[index], "character");
                 if (value != NULL) {
-                    object = GetNamedGameObject(sys, value + NuStrLen("character") + 1);
+                    value += NuStrLen("character") + 1;
+                    object = GetNamedGameObject(sys, value);
                     assignment = ((APIOBJECT *)object)->object_id;
                     continue;
                 }
                 value = NuStrIStr(params[index], "set");
                 if (value != NULL) {
-                    locator_set = AIPathFindLocatorSet(sys, value + NuStrLen("set") + 1);
+                    value += NuStrLen("set") + 1;
+                    locator_set = AIPathFindLocatorSet(sys, value);
                     continue;
                 }
                 if (NuStrICmp(params[index], "reserve") == 0) {

@@ -1314,6 +1314,12 @@ extern "C" {
         }
     }
 
+    static void EduiTextPickAccept(edui_textpicker_s *picker, eduimenu_s *menu, eduiitem_s *item, FRAME_PAD *pad) {
+        if (picker->callback) {
+            picker->callback(menu, item, pad->digital_buttons);
+        }
+    }
+
     char EduiTextCopyBuffer[64] = {0};
 
     /* Copies the text into the copy buffer when copying is allowed. */
@@ -2218,12 +2224,14 @@ extern "C" {
     i32 EduiGraphDebugBoundIterations = 10;
 
     void eduiRenderGraphLine(nugraph_s *graph, i32 x, i32 y, i32 width, i32 height, u32 colour) {
+        f32 fheight;
+        f32 fwidth;
         if (EduiGraphDrawCurve != 0) {
-            f32 fheight = (f32)height;
+            fheight = (f32)height;
             i32 previous_x = 0;
             i32 previous_y = height - (i32)(graph->y[0] * fheight);
             f32 fraction = 0.0f;
-            f32 fwidth = (f32)width;
+            fwidth = (f32)width;
             do {
                 i32 current_x = (i32)(fwidth * fraction);
                 i32 current_y = height - (i32)(nugraphGetYatX(graph, fraction * graph->x_extent * graph->x_scale, 2) * fheight);
@@ -2236,8 +2244,8 @@ extern "C" {
         }
         if (EduiGraphDrawDebug != 0) {
             i32 index;
-            f32 fwidth = (f32)width;
-            f32 fheight = (f32)height;
+            fwidth = (f32)width;
+            fheight = (f32)height;
             for (index = 1; index < 100; ++index) {
                 f32 t = index / 100.0;
                 f32 bound;
@@ -2472,6 +2480,7 @@ extern "C" i32 eduicbProcessSlider(eduimenu_s *menu, eduiitem_s *item, f32 delta
             }
         }
         EduiSliderRepeatTimer = 30;
+        return 0;
     } else if (buttons & PAD_BUTTON_L1) {
         i32 timer = EduiSliderRepeatTimer - 1;
         if (timer < 0) {
@@ -2487,8 +2496,9 @@ extern "C" i32 eduicbProcessSlider(eduimenu_s *menu, eduiitem_s *item, f32 delta
             } else {
                 slider->value -= step * 0.5;
             }
-            slider->value = step * (f32)(i32)(slider->value / step);
-            slider->normalized_value = (slider->value - slider->minimum) / slider->range;
+            f32 value = step * (f32)(i32)(slider->value / step);
+            slider->value = value;
+            slider->normalized_value = (value - slider->minimum) / slider->range;
             slider->change_timer = 60;
             if (slider->changed) {
                 slider->changed(menu, item, pad->digital_buttons);
@@ -2512,8 +2522,9 @@ extern "C" i32 eduicbProcessSlider(eduimenu_s *menu, eduiitem_s *item, f32 delta
             } else {
                 slider->value -= step * 0.5;
             }
-            slider->value = step * (f32)(i32)(slider->value / step);
-            slider->normalized_value = (slider->value - slider->minimum) / slider->range;
+            f32 value = step * (f32)(i32)(slider->value / step);
+            slider->value = value;
+            slider->normalized_value = (value - slider->minimum) / slider->range;
             slider->change_timer = 60;
             if (slider->changed) {
                 slider->changed(menu, item, pad->digital_buttons);
@@ -2522,9 +2533,9 @@ extern "C" i32 eduicbProcessSlider(eduimenu_s *menu, eduiitem_s *item, f32 delta
             return 0;
         }
     } else {
-        EduiSliderAcceleration = 1.0f;
-        EduiSliderRepeatTimer = 30;
         u8 l2 = pad->analog_l2;
+        EduiSliderRepeatTimer = 30;
+        EduiSliderAcceleration = 1.0f;
         if (l2) {
             if (buttons & PAD_BUTTON_CIRCLE) {
                 EduiSliderDynamicScale *= (f64)1.05f;
@@ -3536,11 +3547,13 @@ extern "C" i32 eduicbProcessColourSlider(eduimenu_s *menu, eduiitem_s *item, f32
             EduiColourSliderSet(slider, menu, item, 0.0f, pad);
         }
         EduiColourSliderRepeatTimer = 30;
+        return 0;
     } else if ((pad->digital_buttons & PAD_BUTTON_L2) && (pad->digital_buttons & PAD_BUTTON_R2)) {
         if (slider && slider->minimum <= 0.0f && slider->minimum + slider->range >= 255.0) {
             EduiColourSliderSet(slider, menu, item, 255.0f, pad);
         }
         EduiColourSliderRepeatTimer = 30;
+        return 0;
     } else if (pad->digital_buttons & PAD_BUTTON_L1) {
         i32 timer = EduiColourSliderRepeatTimer - 1;
         if (timer < 0) {
@@ -3564,12 +3577,12 @@ extern "C" i32 eduicbProcessColourSlider(eduimenu_s *menu, eduiitem_s *item, f32
             EduiColourSliderRound(slider, menu, item, pad, value);
         }
     } else {
-        EduiColourSliderRepeatTimer = 30;
         u8 l2 = pad->analog_l2;
+        EduiColourSliderRepeatTimer = 30;
         if (l2) {
             if (pad->analog_circle) {
                 EduiColourSliderDynamicScale *= (f64)1.05f;
-                slider->normalized_value = MAX(0.0f, slider->normalized_value - (u32)l2 * EduiColourSliderDynamicScale);
+                slider->normalized_value = MAX(0.0f, slider->normalized_value - EduiColourSliderDynamicScale * l2);
             } else {
                 EduiColourSliderDynamicScale = 1.6276043e-7f;
                 slider->normalized_value = (f32)MAX(0.0f, slider->normalized_value - (u32)l2 * (f64)0.000016276043f);
@@ -3585,7 +3598,7 @@ extern "C" i32 eduicbProcessColourSlider(eduimenu_s *menu, eduiitem_s *item, f32
         if (r2) {
             if (pad->analog_circle) {
                 EduiColourSliderDynamicScale *= (f64)1.05f;
-                slider->normalized_value = MIN(1.0f, slider->normalized_value + (u32)r2 * EduiColourSliderDynamicScale);
+                slider->normalized_value = MIN(1.0f, slider->normalized_value + EduiColourSliderDynamicScale * r2);
             } else {
                 EduiColourSliderDynamicScale = 1.6276043e-7f;
                 slider->normalized_value = (f32)MIN(1.0f, slider->normalized_value + (u32)r2 * (f64)0.000016276043f);
@@ -3595,6 +3608,7 @@ extern "C" i32 eduicbProcessColourSlider(eduimenu_s *menu, eduiitem_s *item, f32
             if (slider->changed) {
                 slider->changed(menu, item, pad->digital_buttons);
             }
+            return 0;
         } else {
             EduiColourSliderDynamicScale = 1.6276043e-7f;
         }
@@ -4945,7 +4959,6 @@ extern "C" {
 
     void FS_SortStrings(char *start, char *end, i32 mode) {
         char temporary[256];
-        char *current;
         char *candidate;
         i32 direction;
         i32 current_length;
@@ -4955,15 +4968,15 @@ extern "C" {
             u32 candidate_key;
             i32 compare;
             direction = mode == 2 ? 1 : -1;
-            for (current = start; current != end;) {
-                current_key = (u32)(u8)current[6] - 'A';
-                current_key = current_key * 13 + (u8)current[5] - 'A';
-                current_key = current_key * 33 + (u8)current[4] - 'A';
-                current_key = current_key * 25 + (u8)current[3] - 'A';
-                current_key = current_key * 61 + (u8)current[2] - 'A';
-                current_key = current_key * 61 + (u8)current[1] - 'A';
-                current_length = NuStrLen(current);
-                candidate = current + NuStrLen(current) + 1;
+            while (start != end) {
+                current_key = (u32)(u8)start[6] - 'A';
+                current_key = current_key * 13 + (u8)start[5] - 'A';
+                current_key = current_key * 33 + (u8)start[4] - 'A';
+                current_key = current_key * 25 + (u8)start[3] - 'A';
+                current_key = current_key * 61 + (u8)start[2] - 'A';
+                current_key = current_key * 61 + (u8)start[1] - 'A';
+                current_length = NuStrLen(start);
+                candidate = start + NuStrLen(start) + 1;
                 while (candidate != end) {
                     candidate_key = (u32)(u8)candidate[6] - 'A';
                     candidate_key = candidate_key * 13 + (u8)candidate[5] - 'A';
@@ -4975,14 +4988,14 @@ extern "C" {
                     compare = candidate_key < current_key ? 1 : (candidate_key > current_key ? -1 : 0);
                     if (compare == direction) {
                         NuStrCpy(temporary, candidate);
-                        PCByteCopy(current + candidate_length + 1, current, candidate - current);
-                        PCByteCopy(current, temporary, candidate_length + 1);
-                        current_key = candidate_key;
+                        PCByteCopy(start + candidate_length + 1, start, candidate - start);
+                        PCByteCopy(start, temporary, candidate_length + 1);
                         current_length = candidate_length;
+                        current_key = candidate_key;
                     }
                     candidate += candidate_length + 1;
                 }
-                current += current_length + 1;
+                start += current_length + 1;
             }
             return;
         }
@@ -4991,20 +5004,20 @@ extern "C" {
         } else {
             direction = -1;
         }
-        for (current = start; current != end;) {
-            current_length = NuStrLen(current);
-            candidate = current + NuStrLen(current) + 1;
+        while (start != end) {
+            current_length = NuStrLen(start);
+            candidate = start + NuStrLen(start) + 1;
             while (candidate != end) {
                 candidate_length = NuStrLen(candidate);
-                if (NuStrICmp(current + 7, candidate + 7) == direction) {
+                if (NuStrICmp(start + 7, candidate + 7) == direction) {
                     NuStrCpy(temporary, candidate);
-                    PCByteCopy(current + candidate_length + 1, current, candidate - current);
-                    PCByteCopy(current, temporary, candidate_length + 1);
+                    PCByteCopy(start + candidate_length + 1, start, candidate - start);
+                    PCByteCopy(start, temporary, candidate_length + 1);
                     current_length = candidate_length;
                 }
                 candidate += candidate_length + 1;
             }
-            current += current_length + 1;
+            start += current_length + 1;
         }
     }
 
@@ -5739,9 +5752,7 @@ extern "C" {
             switch (key) {
                 case DIK_ESCAPE:
                 case DIK_RETURN:
-                    if (picker->callback) {
-                        picker->callback(menu, &picker->base, pad->digital_buttons);
-                    }
+                    EduiTextPickAccept(picker, menu, &picker->base, pad);
                     break;
                 case DIK_LEFT:
                     EduiTextPickPreviousColumn(picker);
@@ -7098,8 +7109,8 @@ extern "C" {
         if (pad->digital_buttons_pressed & PAD_BUTTON_RIGHT) {
             EduiTextPickNextColumn(picker);
         }
-        if ((pad->digital_buttons_pressed & PAD_BUTTON_TRIANGLE) && picker->callback) {
-            picker->callback(menu, &picker->base, pad->digital_buttons);
+        if (pad->digital_buttons_pressed & PAD_BUTTON_TRIANGLE) {
+            EduiTextPickAccept(picker, menu, &picker->base, pad);
         }
         if ((pad->digital_buttons & (PAD_BUTTON_L1 | PAD_BUTTON_R1)) == 0xc) {
             EduiTextPickPaste(picker);

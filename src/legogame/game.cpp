@@ -3124,7 +3124,7 @@ void InitGameAfterConfig(void) {
                 level->reflection_range = 50;
                 level->raycast_step = 20;
             }
-            if (level->episode != 0xff &&
+            if (level->episode != -1 &&
                 (ADataList[area_id].flags & (AREAFLAG_ENDING_AREA | AREAFLAG_BONUS_AREA | AREAFLAG_SUPER_BONUS)) == 0 &&
                 (level->flags & (LEVEL_INTRO | LEVEL_MIDTRO | LEVEL_OUTRO | LEVEL_STATUS)) == 0) {
                 level->flags |= LEVEL_SHOW_COIN_TOTAL;

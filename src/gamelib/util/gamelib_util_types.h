@@ -698,7 +698,7 @@ struct NetworkObject { // size 0x18
     const V2Peer *owner;          // 0x08
     void *object;                 // 0x0c
     struct EdClass *object_class; // 0x10
-    void *replicator_data;        // 0x14
+    u8 *replicator_data;          // 0x14
 };
 
 /* NetworkObjectManager message types: the first byte of each message, named by the Receive*Message handler

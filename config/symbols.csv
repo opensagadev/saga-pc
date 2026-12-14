@@ -3639,7 +3639,7 @@ address,symbol,size,ctype
 0x508f70,?MenusPrimSetColour@@YAXH@Z,108,
 0x508fe0,?MenusPushCoordinateSystem@@YAXH@Z,15,
 0x508ff0,?MenusPopCoordinateSystem@@YAXXZ,28,
-0x509010,_fun_00509010,22,
+0x509010,?MenuSettingsString@@YAPBDH@Z,22,"const char *__cdecl (i32)"
 0x509030,?IsBloomEnabled@PC_WINDOW_OPTIONS@@QAEEXZ,7,
 0x509040,?AreShadowsEnabled@PC_WINDOW_OPTIONS@@QAEEXZ,7,
 0x509050,?IsSpeedBlurEnabled@PC_WINDOW_OPTIONS@@QAEEXZ,7,
@@ -8412,13 +8412,13 @@ address,symbol,size,ctype
 0x5f7890,?GetTargetCount@PC_DEVICE_BACKEND@@QAEGXZ,8,
 0x5f78a0,?RequiresPow2Textures@PC_DEVICE_BACKEND@@QAEHXZ,23,
 0x5f78c0,?SetScreenColourUvDeclaration@PC_DEVICE_BACKEND@@QAEXXZ,14,
-0x5f78d0,_fun_005f78d0,14,
-0x5f78e0,_fun_005f78e0,23,
+0x5f78d0,_PCGraphicsSamplerTupleReset,14,"void __cdecl (u32 *)"
+0x5f78e0,_PCGraphicsSamplerTupleEqual,23,"i32 __cdecl (const i32 *, const u32 *)"
 0x5f7900,_PCGraphicsFilterMode,56,
 0x5f7940,_PCGraphicsAddressMode,56,
 0x5f7980,_PCGraphicsFormatToD3d,92,
 0x5f79e0,_PCGraphicsFormatFromD3d,123,
-0x5f7a60,_fun_005f7a60,40,
+0x5f7a60,_PCGraphicsUsageToD3d,40,"u32 __cdecl (i32, i32)"
 0x5f7a90,_NuEffectTexLockVP,1,"void __cdecl(VARIPTR *, VARIPTR)"
 0x5f7aa0,_NuEffectTexUnlockVP,3,i32 __cdecl(void)
 0x5f7ab0,_fun_005f7ab0,3,
@@ -8464,7 +8464,7 @@ address,symbol,size,ctype
 0x5f8720,?PcShaderSetMaterial@@YAXPAVNuShaderObject@@PAUnumtl_s@@@Z,11,
 0x5f8730,_fun_005f8730,3,
 0x5f8740,_fun_005f8740,5,
-0x5f8750,_fun_005f8750,16,
+0x5f8750,?PCShaderObjectHasUniform@@YAHPAVNuShaderObject@@H@Z,16,"i32 __cdecl (NuShaderObject *, i32)"
 0x5f8760,_PCDeviceHardwareVertexProcessingGet,6,
 0x5f8770,?PcShaderSetWorld@@YAXPBM@Z,12,
 0x5f8780,?PcShaderSetWorldTranspose@@YAXPBM@Z,16,
@@ -8478,7 +8478,7 @@ address,symbol,size,ctype
 0x5f8910,?PcDisplaySetHandlerMaterial@@YAXPAUnumtl_s@@@Z,6,
 0x5f8920,_NuDisplayHandlerGetMaterial,6,
 0x005f8930,?PCDisplayHandlerSetZMode@@YAXH@Z,140,
-0x5f89c0,_fun_005f89c0,100,
+0x5f89c0,?NuDisplayListPerfBeginEvent@@YAXH@Z,100,"void __cdecl (i32)"
 0x5f8a30,_NuDisplayListPerfEndEvent,5,
 0x5f8a40,_PcGetDefaultFramebuffer,6,
 0x005f8a50,_PCGraphicsGetBoundFramebuffer,6,PC_FRAMEBUFFER *__cdecl(void)
@@ -9696,7 +9696,7 @@ address,symbol,size,ctype
 0x619d10,_EduiTextPickNextRow,43,
 0x619d40,_EduiTextPickPreviousColumn,46,
 0x619d70,_EduiTextPickNextColumn,53,
-0x619db0,_fun_00619db0,30,
+0x619db0,_EduiTextPickAccept,30,"void __cdecl (edui_textpicker_s *, eduimenu_s *, eduiitem_s *, FRAME_PAD *)"
 0x619dd0,_EduiTextPickCopy,36,
 0x619e00,_EduiTextPickPaste,86,
 0x619e60,_EduiTextPickInsert,89,

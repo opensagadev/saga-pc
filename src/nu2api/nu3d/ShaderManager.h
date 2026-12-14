@@ -235,7 +235,7 @@ struct PC_SHADER_MATERIAL_FILTER {
     // Inline forms of the layer and type predicates (the shader key generator inlines these; the out-of-line ones
     // above reread the descriptor the same way).
     __forceinline u8 LayerBit(i32 bit) const {
-        return variant == 0 ? (u8)((descriptor->layer_flags >> bit) & 1) : (u8)0;
+        return (u8)(variant == 0 ? (descriptor->layer_flags >> bit) & 1 : 0);
     }
 
     __forceinline bool IsPlainType() const {

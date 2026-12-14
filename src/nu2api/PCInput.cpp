@@ -699,8 +699,8 @@ void PC_INPUT_RUNTIME::ExportConfig(i32 port, PC_INPUT_CONFIG *config, i32 auxil
     }
     for (i32 action = 0; action < shutdown_state; ++action) {
         i32 button = commands[action].button;
-        i32 active = commands[action].active;
         i32 axis = commands[action].axis;
+        i32 active = commands[action].active;
         i32 kind = bindings[action].kind;
         if (!kind) {
             continue;
@@ -1496,18 +1496,21 @@ void PC_INPUT_RUNTIME::InstallConfig(PC_INPUT_CONFIG *config, i32 port, i32 key,
                     }
                 }
                 if ((u32)button <= 15 && binding->kind == PC_BINDING_NONE) {
-                    u8 kind = config->buttons[button][0];
-                    u8 value = config->buttons[button][1];
+                    i32 kind = config->buttons[button][0];
+                    i32 value = config->buttons[button][1];
                     switch (kind) {
                         case PC_BINDING_JOYSTICK_BUTTON:
                         case PC_BINDING_JOYSTICK_AXIS:
                         case PC_BINDING_JOYSTICK_AXIS_REVERSED:
+                            binding->value = value;
+                            binding->kind = kind;
+                            break;
                         case PC_BINDING_MOUSE_BUTTON:
                         case PC_BINDING_MOUSE_AXIS:
                         case PC_BINDING_MOUSE_AXIS_REVERSED:
                         case PC_BINDING_KEY:
-                            binding->kind = kind;
                             binding->value = value;
+                            binding->kind = kind;
                             break;
                     }
                 }
@@ -1602,18 +1605,17 @@ i32 PC_INPUT_RUNTIME::FindAxisCommand(i32 axis, i32 active) {
 u32 PC_INPUT_RUNTIME::fun_006d4a80(i32 port, u32 buttons) {
     PC_INPUT_BINDING *binding = devices[port].bindings;
     for (i32 i = 0; i < 4; ++i, ++binding) {
-        i32 button = binding->value;
         if (binding->kind == PC_BINDING_JOYSTICK_BUTTON) {
-            if (button == 0x80) {
+            if (binding->value == 0x80) {
                 buttons &= ~0x1000;
             }
-            if (button == 0x82) {
+            if (binding->value == 0x82) {
                 buttons &= ~0x4000;
             }
-            if (button == 0x83) {
+            if (binding->value == 0x83) {
                 buttons &= ~0x8000;
             }
-            if (button == 0x81) {
+            if (binding->value == 0x81) {
                 buttons &= ~0x2000;
             }
         }
@@ -2219,12 +2221,11 @@ u8 *NuKeyboardOwner::PollKeyboard() {
         nu_keyboard_page_index ^= 1;
         if (device->methods->get_state(device, 0x100, nu_keyboard_pages + nu_keyboard_page_index * 0x100) == 0) {
             page_index = nu_keyboard_page_index;
-            key_count = nu_keyboard_owner.key_count;
             key_index = nu_keyboard_key_index;
             nu_keyboard_previous_key_index = key_index;
             next_key_index = 0;
             pressed = 0;
-            for (i = 0; i < key_count; ++i) {
+            for (i = 0; i < nu_keyboard_owner.key_count; ++i) {
                 if (nu_keyboard_pages[page_index * 0x100 + i] != 0 && i != key_index) {
                     next_key_index = i;
                     break;
@@ -2236,7 +2237,7 @@ u8 *NuKeyboardOwner::PollKeyboard() {
                 if (next_key_index != 0) {
                     nu_keyboard_repeat_countdown = 6;
                 }
-                memset(nu_keyboard_pages + page_index * 0x100, 0, key_count);
+                memset(nu_keyboard_pages + page_index * 0x100, 0, nu_keyboard_owner.key_count);
             } else if (next_key_index != 0) {
                 nu_keyboard_key_index = key_index = next_key_index;
                 pressed = 1;
@@ -3321,8 +3322,8 @@ i32 PC_INPUT_RUNTIME::SampleDevice(i32 port, PC_INPUT_RAW_SAMPLE *sample) {
         sample->axes[30] = state.extended_axes[22];
         sample->axes[31] = state.extended_axes[23];
         PCByteCopy(sample->buttons, state.buttons, devices[port].button_count);
-        if (state.pov[3] >= 0) {
-            i32 direction = state.pov[3] / 4500;
+        if (state.pov[0] >= 0) {
+            i32 direction = state.pov[0] / 4500;
             sample->buttons[128] = PcInputPovBits[direction] & 1;
             sample->buttons[129] = (PcInputPovBits[direction] >> 1) & 1;
             sample->buttons[130] = (PcInputPovBits[direction] >> 2) & 1;
@@ -3429,6 +3430,7 @@ extern "C" {
 
 i32 PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 valid, PC_INPUT_RAW_SAMPLE *raw, PC_INPUT_MOUSE_RUNTIME *motion,
                                         u8 **keys) {
+    u8 *key_state = *keys;
     i32 step;
     if (ramp_seconds == 0.0f) {
         step = 32768;
@@ -3441,7 +3443,8 @@ i32 PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 vali
     if (port >= 10 && port < 14 && keyboard_ui_override) {
         step = 32768;
     }
-    i16 sums[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+    i16 sums[8];
+    memset(sums, 0, sizeof(sums));
     u32 buttons = 0;
     for (i32 n = 0; n < shutdown_state; ++n) {
         PC_INPUT_BINDING *binding = &devices[port].bindings[n];
@@ -3522,7 +3525,7 @@ i32 PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 vali
                     break;
                 case PC_BINDING_KEY:
                     if (!suppress_key_1 || index != 1) {
-                        pressed = (*keys)[index];
+                        pressed = key_state[index];
                     }
                     break;
                 case PC_BINDING_JOYSTICK_BUTTON:
@@ -3614,7 +3617,7 @@ u32 PC_INPUT_RUNTIME::MergeKeyMouseButton(i32, u32 buttons, i32 key, i32 mouse_b
 }
 
 u32 PC_INPUT_RUNTIME::CombineUiButtons(i32 port, u32 buttons) {
-    if ((u32)(port - 10) <= 3) {
+    if (PcInput_PortIsKeyboard(port)) {
         buttons = 0;
     }
     if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0x1c]) {
@@ -3633,7 +3636,7 @@ u32 PC_INPUT_RUNTIME::CombineUiButtons(i32 port, u32 buttons) {
         buttons |= PAD_BUTTON_CROSS;
     }
     if (!suppress_key_1) {
-        if ((u32)(port - 10) <= 3) {
+        if (PcInput_PortIsKeyboard(port)) {
             buttons &= ~PAD_BUTTON_START;
         }
         if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 1]) {
@@ -4481,6 +4484,7 @@ static i32 PcInputSelectedPort = -1;
 extern "C" BOOL __stdcall InputEnumDevices(const PC_DI_INSTANCE *instance, void *unused) {
     PC_INPUT_RUNTIME *state = nu_input_state;
     PC_INPUT_DEVICE *devices = state->devices;
+    NuKeyboardDevice *device;
     if (IsXInputProduct(&instance->product)) {
         i32 port = PcXInputDeviceCount;
         PcInputSelectedPort = port;
@@ -4512,12 +4516,12 @@ extern "C" BOOL __stdcall InputEnumDevices(const PC_DI_INSTANCE *instance, void 
         return TRUE;
     }
     u32 type = (u8)instance->device_type;
+    PC_DI_FACTORY *factory = nu_keyboard_owner.GetFactory();
     if (type != 19) {
         if (type - 20 > 1) {
             return TRUE;
         }
-        NuKeyboardDevice *device;
-        if (nu_keyboard_owner.GetFactory()->methods->create_device(nu_keyboard_owner.GetFactory(), instance->instance, &device, NULL) < 0) {
+        if (factory->methods->create_device(factory, instance->instance, &device, NULL) < 0) {
             return TRUE;
         }
         i32 port;
@@ -4563,8 +4567,7 @@ extern "C" BOOL __stdcall InputEnumDevices(const PC_DI_INSTANCE *instance, void 
         ++nu_keyboard_owner.device_count;
         return TRUE;
     }
-    if (nu_keyboard_owner.GetFactory()->methods->create_device(nu_keyboard_owner.GetFactory(), PcSystemKeyboardId,
-                                                               &nu_keyboard_owner.device, NULL) != 0) {
+    if (factory->methods->create_device(factory, PcSystemKeyboardId, &nu_keyboard_owner.device, NULL) != 0) {
         return TRUE;
     }
     PcKeyboardCapabilities.size = sizeof(PcKeyboardCapabilities);
@@ -4705,8 +4708,8 @@ PC_INPUT_RUNTIME::PC_INPUT_RUNTIME() {
     memset(auxiliary_bindings, 0, sizeof(auxiliary_bindings));
     for (i32 i = 0; i < 32; ++i) {
         commands[i].active = 0;
-        commands[i].axis = -1;
         commands[i].button = -1;
+        commands[i].axis = -1;
         commands[i].value = 0;
     }
     shutdown_state = 0;
@@ -4717,12 +4720,12 @@ PC_INPUT_RUNTIME::PC_INPUT_RUNTIME() {
     completed_mask = 0;
     for (i32 i = 0; i < 14; ++i) {
         mouse.port_activity[i] = 0;
+        captures[i].kind[2] = 0;
         captures[i].kind[0] = 0;
         captures[i].kind[1] = 0;
-        captures[i].kind[2] = 0;
+        staged_capture[i].kind[2] = 0;
         staged_capture[i].kind[0] = 0;
         staged_capture[i].kind[1] = 0;
-        staged_capture[i].kind[2] = 0;
     }
     captured_port = -1;
     keyboard_ui_override = 0;
@@ -4749,35 +4752,55 @@ PC_INPUT_RUNTIME::PC_INPUT_RUNTIME() {
     }
     InitKeyboardProfiles();
     switch (NuLanguageGet()) {
-        case NULANGUAGE_JAPANESE:
-            TextInputKeyNames = TextInputKeyNamesJapanese;
-            TextInputDefaultLabels = &TextInputLabelsJapanese;
-            TextInputAlternateLabels = &TextInputLabelsJapanese;
-            break;
         case NULANGUAGE_ENGLISH:
             TextInputKeyNames = TextInputKeyNameTable;
             TextInputDefaultLabels = &TextInputLabelsEnglish;
             TextInputAlternateLabels = &TextInputLabelsEnglish;
+            break;
+        case NULANGUAGE_JAPANESE:
+            TextInputKeyNames = TextInputKeyNamesJapanese;
+            TextInputDefaultLabels = &TextInputLabelsJapanese;
+            TextInputAlternateLabels = &TextInputLabelsJapanese;
             break;
         case NULANGUAGE_FRENCH:
             TextInputKeyNames = TextInputKeyNamesFrench;
             TextInputDefaultLabels = &TextInputLabelsFrench;
             TextInputAlternateLabels = &TextInputLabelsFrench;
             break;
-        case NULANGUAGE_SPANISH:
-            TextInputKeyNames = TextInputKeyNamesSpanish;
-            TextInputDefaultLabels = &TextInputLabelsSpanish;
-            TextInputAlternateLabels = &TextInputLabelsSpanish;
+        case NULANGUAGE_ITALIAN:
+            TextInputKeyNames = TextInputKeyNamesItalian;
+            TextInputDefaultLabels = &TextInputLabelsItalian;
+            TextInputAlternateLabels = &TextInputLabelsItalian;
             break;
         case NULANGUAGE_GERMAN:
             TextInputKeyNames = TextInputKeyNamesGerman;
             TextInputDefaultLabels = &TextInputLabelsGerman;
             TextInputAlternateLabels = &TextInputLabelsGerman;
             break;
-        case NULANGUAGE_ITALIAN:
-            TextInputKeyNames = TextInputKeyNamesItalian;
-            TextInputDefaultLabels = &TextInputLabelsItalian;
-            TextInputAlternateLabels = &TextInputLabelsItalian;
+        case NULANGUAGE_SPANISH:
+            TextInputKeyNames = TextInputKeyNamesSpanish;
+            TextInputDefaultLabels = &TextInputLabelsSpanish;
+            TextInputAlternateLabels = &TextInputLabelsSpanish;
+            break;
+        case NULANGUAGE_DANISH:
+            TextInputKeyNames = TextInputKeyNamesDanish;
+            TextInputDefaultLabels = &TextInputLabelsDanish;
+            TextInputAlternateLabels = &TextInputLabelsDanish;
+            break;
+        case NULANGUAGE_RUSSIAN:
+            TextInputKeyNames = TextInputKeyNamesRussian;
+            TextInputDefaultLabels = &TextInputLabelsRussian;
+            TextInputAlternateLabels = &TextInputLabelsRussian;
+            break;
+        case NULANGUAGE_POLISH:
+            TextInputKeyNames = TextInputKeyNamesPolish;
+            TextInputDefaultLabels = &TextInputLabelsPolish;
+            TextInputAlternateLabels = &TextInputLabelsPolish;
+            break;
+        case NULANGUAGE_CZECH:
+            TextInputKeyNames = TextInputKeyNamesCzech;
+            TextInputDefaultLabels = &TextInputLabelsCzech;
+            TextInputAlternateLabels = &TextInputLabelsCzech;
             break;
         case NULANGUAGE_DUTCH:
             TextInputKeyNames = TextInputKeyNamesDutch;
@@ -4789,40 +4812,20 @@ PC_INPUT_RUNTIME::PC_INPUT_RUNTIME() {
             TextInputDefaultLabels = &TextInputLabelsPortuguese;
             TextInputAlternateLabels = &TextInputLabelsPortuguese;
             break;
-        case NULANGUAGE_DANISH:
-            TextInputKeyNames = TextInputKeyNamesDanish;
-            TextInputDefaultLabels = &TextInputLabelsDanish;
-            TextInputAlternateLabels = &TextInputLabelsDanish;
-            break;
-        case NULANGUAGE_CZECH:
-            TextInputKeyNames = TextInputKeyNamesCzech;
-            TextInputDefaultLabels = &TextInputLabelsCzech;
-            TextInputAlternateLabels = &TextInputLabelsCzech;
-            break;
-        case NULANGUAGE_POLISH:
-            TextInputKeyNames = TextInputKeyNamesPolish;
-            TextInputDefaultLabels = &TextInputLabelsPolish;
-            TextInputAlternateLabels = &TextInputLabelsPolish;
-            break;
-        case NULANGUAGE_RUSSIAN:
-            TextInputKeyNames = TextInputKeyNamesRussian;
-            TextInputDefaultLabels = &TextInputLabelsRussian;
-            TextInputAlternateLabels = &TextInputLabelsRussian;
-            break;
-        case NULANGUAGE_SWEDISH:
-            TextInputKeyNames = TextInputKeyNamesSwedish;
-            TextInputDefaultLabels = &TextInputLabelsSwedish;
-            TextInputAlternateLabels = &TextInputLabelsSwedish;
+        case NULANGUAGE_BRAZILIAN_PORTUGUESE:
+            TextInputKeyNames = TextInputKeyNamesBrazilianPortuguese;
+            TextInputDefaultLabels = &TextInputLabelsPortuguese;
+            TextInputAlternateLabels = &TextInputLabelsPortuguese;
             break;
         case NULANGUAGE_NORWEGIAN:
             TextInputKeyNames = TextInputKeyNamesNorwegian;
             TextInputDefaultLabels = &TextInputLabelsNorwegian;
             TextInputAlternateLabels = &TextInputLabelsNorwegian;
             break;
-        case NULANGUAGE_BRAZILIAN_PORTUGUESE:
-            TextInputKeyNames = TextInputKeyNamesBrazilianPortuguese;
-            TextInputDefaultLabels = &TextInputLabelsPortuguese;
-            TextInputAlternateLabels = &TextInputLabelsPortuguese;
+        case NULANGUAGE_SWEDISH:
+            TextInputKeyNames = TextInputKeyNamesSwedish;
+            TextInputDefaultLabels = &TextInputLabelsSwedish;
+            TextInputAlternateLabels = &TextInputLabelsSwedish;
             break;
         case NULANGUAGE_FINNISH:
             TextInputKeyNames = TextInputKeyNamesFinnish;
@@ -4869,7 +4872,7 @@ void PC_INPUT_RUNTIME::AutoConfigurePads(i32 count) {
 i32 PC_INPUT_RUNTIME::ReadSample(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry, u8 *l1, u8 *l2, u8 *r1, u8 *r2, u32 *buttons, u8 *unknown,
                                  i32 *flags) {
     i32 valid = 0;
-    if ((u32)(port - 10) <= 3 && !devices[port].action_keys_active) {
+    if (PcInput_PortIsKeyboard(port) && !devices[port].action_keys_active) {
         return 0;
     }
     if (!keyboard_polled) {
@@ -4887,12 +4890,11 @@ i32 PC_INPUT_RUNTIME::ReadSample(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry, u8 *l
         }
     }
     UpdateMouse();
-    u32 mask = 1u << port;
     PC_INPUT_SAMPLE *sample = &devices[port].sample;
-    if (!(read_mask & mask)) {
-        read_mask |= mask;
+    if (!(read_mask & (1u << port))) {
+        read_mask |= 1u << port;
         valid = SampleDevice(port, &raw_sample);
-        if ((action_mask & mask) && valid) {
+        if ((action_mask & (1u << port)) && valid) {
             CaptureBinding(port);
         }
         TranslateBindings(port, sample, valid, &raw_sample, &mouse, &keyboard_state);
@@ -4900,11 +4902,11 @@ i32 PC_INPUT_RUNTIME::ReadSample(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry, u8 *l
             ApplyMouseAxis(sample);
         }
         if (keyboard_ui_override && valid) {
-            if ((u32)(port - 10) <= 3) {
+            if (PcInput_PortIsKeyboard(port)) {
                 sample->buttons = 0;
             }
             i32 linked = NuPadGetPort(TextInputLastDeviceIndex);
-            if (linked == port || (linked == -1 && (u32)(port - 10) <= 3)) {
+            if (port == linked || (linked == -1 && PcInput_PortIsKeyboard(port))) {
                 sample->buttons = CombineUiButtons(port, sample->buttons);
             }
         }
@@ -4920,8 +4922,14 @@ i32 PC_INPUT_RUNTIME::ReadSample(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry, u8 *l
         *r1 = sample->analog[6];
         *r2 = sample->analog[7];
     } else {
-        *lx = *ly = *rx = *ry = 128;
-        *l1 = *l2 = *r1 = *r2 = 0;
+        *lx = ANALOG_CENTER;
+        *ly = ANALOG_CENTER;
+        *rx = ANALOG_CENTER;
+        *ry = ANALOG_CENTER;
+        *l1 = 0;
+        *l2 = 0;
+        *r1 = 0;
+        *r2 = 0;
         *buttons = 0;
     }
     *unknown = 0;

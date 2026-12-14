@@ -209,9 +209,12 @@ extern "C" {
                 current_level->conveyor_x_speed = 0.0f;
                 current_level->conveyor_z_speed = 0.0f;
 
-                for (i = 0; i < 6; i++) {
-                    current_level->music_tracks[i] = -1;
-                }
+                current_level->music_tracks[0][0] = -1;
+                current_level->music_tracks[1][0] = -1;
+                current_level->music_tracks[2][0] = -1;
+                current_level->music_tracks[0][1] = -1;
+                current_level->music_tracks[1][1] = -1;
+                current_level->music_tracks[2][1] = -1;
 
                 in_level_config = 1;
                 if (set_defaults_fn != NULL) {
@@ -559,9 +562,9 @@ extern "C" void LC_AL_music(NUFPAR *parser) {
     }
 
     levelconfig_ldata->music_index = GetMusicIndex(parser->word_buffer_ptr, MusicInfo, -1);
-    levelconfig_ldata->music_tracks[0] = music_man.GetTrackHandle(1, parser->word_buffer_ptr);
-    levelconfig_ldata->music_tracks[2] = music_man.GetTrackHandle(2, parser->word_buffer_ptr);
-    levelconfig_ldata->music_tracks[4] = music_man.GetTrackHandle(0x20, parser->word_buffer_ptr);
+    levelconfig_ldata->music_tracks[0][0] = music_man.GetTrackHandle(1, parser->word_buffer_ptr);
+    levelconfig_ldata->music_tracks[1][0] = music_man.GetTrackHandle(2, parser->word_buffer_ptr);
+    levelconfig_ldata->music_tracks[2][0] = music_man.GetTrackHandle(0x20, parser->word_buffer_ptr);
 }
 
 extern "C" void LC_AL_music_other(NUFPAR *parser) {
@@ -570,9 +573,9 @@ extern "C" void LC_AL_music_other(NUFPAR *parser) {
     }
 
     levelconfig_ldata->music_other_index = GetMusicIndex(parser->word_buffer_ptr, MusicInfo, -1);
-    levelconfig_ldata->music_tracks[1] = music_man.GetTrackHandle(1, parser->word_buffer_ptr);
-    levelconfig_ldata->music_tracks[3] = music_man.GetTrackHandle(2, parser->word_buffer_ptr);
-    levelconfig_ldata->music_tracks[5] = music_man.GetTrackHandle(0x20, parser->word_buffer_ptr);
+    levelconfig_ldata->music_tracks[0][1] = music_man.GetTrackHandle(1, parser->word_buffer_ptr);
+    levelconfig_ldata->music_tracks[1][1] = music_man.GetTrackHandle(2, parser->word_buffer_ptr);
+    levelconfig_ldata->music_tracks[2][1] = music_man.GetTrackHandle(0x20, parser->word_buffer_ptr);
 }
 
 extern "C" {

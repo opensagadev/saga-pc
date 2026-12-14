@@ -206,6 +206,8 @@ f32 StatusTrueHeroTextY = 0.3f;
 void TrueHero_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
     char text[256];
     f32 alpha = 1.0f;
+    f32 ratio;
+    f32 blend;
     if (current == 0) {
         return;
     }
@@ -214,8 +216,6 @@ void TrueHero_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 curren
             alpha = 0.0f;
             break;
         case TRUEHERO_STEP_DELAY: {
-            f32 ratio;
-            f32 blend;
             alpha = stage->step_time;
             ratio = StatusCoinsRatio(stage->step_time, stage->step_duration);
             blend = 1.0f - (NuTrigTable[((i32)(ratio * 32768.0f + 16384.0f) >> 1) & 0x7fff] + 1.0f) * 0.5f;
@@ -224,12 +224,11 @@ void TrueHero_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 curren
             break;
         }
         case TRUEHERO_STEP_FILL: {
-            f32 blend;
-            f32 time = stage->step_time;
-            if (time > 1.0f) {
-                time = 1.0f;
+            ratio = stage->step_time;
+            if (ratio > 1.0f) {
+                ratio = 1.0f;
             }
-            blend = 1.0f - (NuTrigTable[((i32)(time * 32768.0f + 16384.0f) >> 1) & 0x7fff] + 1.0f) * 0.5f;
+            blend = 1.0f - (NuTrigTable[((i32)(ratio * 32768.0f + 16384.0f) >> 1) & 0x7fff] + 1.0f) * 0.5f;
             DrawBuildUpBar(0.0f, StatusTrueHeroBarY, packet->true_hero_percent, 100, 1.0f, StatusTrueHeroBarScale, 1.0f, 0);
             sprintf(text, "%i%%", (i32)packet->true_hero_percent);
             Text3DEx(text, 0.0f, StatusTrueHeroTextY, 1.0f, StatusTrueHeroTextScale, StatusTrueHeroTextScale, StatusTrueHeroTextScale, 0,
@@ -237,29 +236,24 @@ void TrueHero_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 curren
             break;
         }
         case TRUEHERO_STEP_FULL: {
-            f32 blend;
-            f32 time;
             if (stage->step_time < 1.0f) {
-                time = stage->step_time;
+                ratio = stage->step_time;
             } else {
-                time = stage->step_time < stage->step_duration ? 1.0f : 1.0f;
+                ratio = stage->step_time < stage->step_duration ? 1.0f : 1.0f;
             }
-            blend = 1.0f - (NuTrigTable[((i32)(time * 32768.0f + 16384.0f) >> 1) & 0x7fff] + 1.0f) * 0.5f;
+            blend = 1.0f - (NuTrigTable[((i32)(ratio * 32768.0f + 16384.0f) >> 1) & 0x7fff] + 1.0f) * 0.5f;
             if (blend < 1.0f) {
                 f32 grow = blend * 0.5f + 1.0f;
                 f32 shrink = 1.0f - blend * 0.5f;
-                i32 opacity = (u8)((1.0f - blend) * 64.0f);
                 Text3DEx("100%", 0.0f, StatusTrueHeroTextY, 1.0f, StatusTrueHeroTextScale * grow, StatusTrueHeroTextScale * grow,
-                         StatusTrueHeroTextScale * grow, 0, 255, 191, 0, opacity);
+                         StatusTrueHeroTextScale * grow, 0, 255, 191, 0, (1.0f - blend) * 64.0f);
                 Text3DEx("100%", 0.0f, StatusTrueHeroTextY, 1.0f, StatusTrueHeroTextScale * shrink, StatusTrueHeroTextScale * shrink,
-                         StatusTrueHeroTextScale * shrink, 0, 255, 191, 0, opacity);
+                         StatusTrueHeroTextScale * shrink, 0, 255, 191, 0, (1.0f - blend) * 64.0f);
             }
             DrawBuildUpBar(0.0f, StatusTrueHeroBarY, packet->true_hero_percent, 100, 1.0f, StatusTrueHeroBarScale, 1.0f, 0);
             break;
         }
         case TRUEHERO_STEP_HOLD: {
-            f32 ratio;
-            f32 blend;
             alpha = 1.0f - stage->step_time;
             if (stage->type == STATUS_STAGE_TRUE_JEDI_SCORE && alpha > 0.0f) {
                 sprintf(text, "%i%%", (i32)packet->true_hero_percent);
@@ -858,13 +852,13 @@ void Coins_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) 
         f32 coin_y = STATSPOS2Y;
         f32 total_y = coin_y;
         f32 scale = StatusCoinsScale;
+        f32 ratio;
+        f32 blend;
         switch (stage->step) {
             case STATUS_STEP_START:
                 alpha = 0.0f;
                 break;
             case COINS_STEP_DELAY: {
-                f32 ratio;
-                f32 blend;
                 alpha = stage->step_time;
                 ratio = stage->step_time / stage->step_duration;
                 blend = 1.0f - (NuTrigTable[((i32)(ratio * 32768.0f + 16384.0f) >> 1) & 0x7fff] + 1.0f) * 0.5f;
@@ -880,8 +874,6 @@ void Coins_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) 
                 scale = StatusCoinsScale;
                 break;
             case COINS_STEP_HOLD: {
-                f32 ratio;
-                f32 blend;
                 alpha = 1.0f - stage->step_time;
                 ratio = 1.0f - stage->step_time / stage->step_duration;
                 blend = 1.0f - (NuTrigTable[((i32)(ratio * 32768.0f + 16384.0f) >> 1) & 0x7fff] + 1.0f) * 0.5f;
@@ -1358,27 +1350,26 @@ f32 StatusSecondaryTitleY = -0.1f;
 
 void LevelComplete_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
     char text[256];
+    f32 value;
     if (current != 0) {
         f32 progress;
         f32 slide;
         f32 coin_slide;
         u32 score;
         if (stage->step > STATUS_STEP_START) {
-            f32 alpha;
             if (stage->step_time < 0.5f) {
-                alpha = stage->step_time * 2.0f;
+                value = stage->step_time * 2.0f;
             } else if (stage->step_time < 3.5) {
-                alpha = 1.0f;
+                value = 1.0f;
             } else {
-                alpha = 1.0f - (stage->step_time - 3.5) * 2.0f;
+                value = 1.0f - (stage->step_time - 3.5) * 2.0f;
             }
-            if (alpha > 0.0f) {
-                i32 opacity = (i32)(alpha * 128.0f);
+            if (value > 0.0f) {
+                i32 opacity = (i32)(value * 128.0f);
                 if (stage->type == STATUS_STAGE_SUPER_STORY_COMPLETE) {
-                    f32 scale;
                     sprintf(text, "%s", TTab[EDataList[packet->episode_id].text_id]);
-                    scale = StatusTextScale * 0.75f;
-                    SmartTextEx(text, 0.0f, StatusTitleY, 1.0f, scale, scale, scale, 0, (u8)StatusRed, (u8)StatusGreen, (u8)StatusBlue,
+                    value = StatusTextScale * 0.75f;
+                    SmartTextEx(text, 0.0f, StatusTitleY, 1.0f, value, value, value, 0, (u8)StatusRed, (u8)StatusGreen, (u8)StatusBlue,
                                 1.7f, 1, NULL, 0, opacity);
                     SmartTextEx(TTab[dat_0088073c], 0.0f, StatusSecondaryTitleY, 1.0f, StatusTextScale, StatusTextScale, StatusTextScale, 0,
                                 (u8)StatusRed, (u8)StatusGreen, (u8)StatusBlue, 1.7f, 1, NULL, 0, opacity);
@@ -1403,7 +1394,7 @@ void LevelComplete_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 c
                     SmartTextEx(TTab[dat_00880710], 0.0f, 0.0f, 1.0f, StatusTextScale, StatusTextScale, StatusTextScale, 0, (u8)StatusRed,
                                 (u8)StatusGreen, (u8)StatusBlue, 1.7f, 1, NULL, 0, opacity);
                 } else if (stage->type == STATUS_STAGE_CHALLENGE) {
-                    i16 label;
+                    i32 label;
                     u32 red;
                     u32 green;
                     u32 blue;
@@ -1414,12 +1405,16 @@ void LevelComplete_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 c
                         red = StatusRed;
                         green = StatusGreen;
                         blue = StatusBlue;
-                        label = packet->challenge_state == CHALLENGE_TIME_UP ? dat_008806f4 : dat_0088100c;
+                        if (packet->challenge_state == CHALLENGE_TIME_UP) {
+                            label = dat_008806f4;
+                        } else {
+                            label = dat_0088100c;
+                        }
                     }
                     SmartTextEx(TTab[label], 0.0f, 0.0f, 1.0f, StatusTextScale, StatusTextScale, StatusTextScale, 0, red, green, blue, 1.7f,
                                 1, NULL, 0, opacity);
                 } else if (stage->type == STATUS_STAGE_MISSION) {
-                    i16 label;
+                    i32 label;
                     u32 red;
                     u32 green;
                     u32 blue;
@@ -1462,11 +1457,11 @@ void LevelComplete_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 c
         if (stage->step == STATUS_STEP_START) {
             iconalphaoverride = 0.0f;
         } else {
-            f32 fade_start = stage->step_duration - 0.5f;
-            if (stage->step_time < fade_start) {
+            value = stage->step_duration - 0.5f;
+            if (stage->step_time < value) {
                 iconalphaoverride = 0.0f;
             } else {
-                iconalphaoverride = (stage->step_time - fade_start) * 2.0f;
+                iconalphaoverride = (stage->step_time - value) * 2.0f;
             }
         }
         if (stage->type == STATUS_STAGE_MISSION && packet->mission_state == MISSION_STATE_COMPLETE) {
@@ -1480,12 +1475,12 @@ void LevelComplete_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 c
             slide = stage->step_time / 0.7f;
             progress = 0.0f;
         } else {
-            f32 end = stage->step_duration - 0.75f;
-            if (stage->step_time < end) {
+            value = stage->step_duration - 0.75f;
+            if (stage->step_time < value) {
                 slide = 1.0f;
-                progress = (stage->step_time - 0.75f) / (end - 0.75f);
+                progress = (stage->step_time - 0.75f) / (value - 0.75f);
             } else {
-                slide = 1.0f - (stage->step_time - end) / 0.75f;
+                slide = 1.0f - (stage->step_time - value) / 0.75f;
                 progress = 1.0f;
             }
         }
@@ -1498,28 +1493,28 @@ void LevelComplete_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 c
         CoinTotal_Draw((i32)score, (STATSPOSY - STATSPOS2Y) * NuTrigTable[((i32)(coin_slide * 16384.0f) >> 1) & 0x7fff] + STATSPOS2Y,
                        CoinTotalScale, 1, 1.0f, 255, 191, 0);
         if (stage->type == STATUS_STAGE_MISSION) {
-            f32 remaining = packet->mission->time - packet->elapsed_time;
-            if (remaining < 0.0f) {
-                remaining = 0.0f;
+            value = packet->mission->time - packet->elapsed_time;
+            if (value < 0.0f) {
+                value = 0.0f;
             }
-            Text_MakeTime((1.0f - progress) * remaining, 0, 1, 1, text);
+            Text_MakeTime((1.0f - progress) * value, 0, 1, 1, text);
             Text3D(text, 0.0f, -((STATSPOSY - STATSPOS2Y) * NuTrigTable[((i32)(slide * 16384.0f) >> 1) & 0x7fff] + STATSPOS2Y), 1.0f, 0.6f,
                    0.6f, 0.6f, 0, 255, 191, 0);
         }
         if (stage->type == STATUS_STAGE_CHALLENGE) {
-            f32 remaining = packet->area->challenge_trial_time - packet->elapsed_time;
-            if (remaining < 0.0f) {
-                remaining = 0.0f;
+            value = packet->area->challenge_trial_time - packet->elapsed_time;
+            if (value < 0.0f) {
+                value = 0.0f;
             }
-            Text_MakeTime((1.0f - progress) * remaining, 0, 1, 1, text);
+            Text_MakeTime((1.0f - progress) * value, 0, 1, 1, text);
             Text3D(text, 0.0f, -((STATSPOSY - STATSPOS2Y) * NuTrigTable[((i32)(slide * 16384.0f) >> 1) & 0x7fff] + STATSPOS2Y), 1.0f, 0.6f,
                    0.6f, 0.6f, 0, 255, 191, 0);
         }
     } else if (stage->shown != 0) {
-        f32 alpha = getFinishedStatusAlpha(packet);
+        value = getFinishedStatusAlpha(packet);
         if ((stage->type == STATUS_STAGE_MISSION && packet->mission_state == MISSION_STATE_COMPLETE) ||
             (stage->type == STATUS_STAGE_CHALLENGE && packet->challenge_state == CHALLENGE_WON)) {
-            CoinTotal_Draw((i32)*packet->score, STATSPOSY, CoinTotalScale, 1, alpha, 255, 191, 0);
+            CoinTotal_Draw((i32)*packet->score, STATSPOSY, CoinTotalScale, 1, value, 255, 191, 0);
         }
     }
 }

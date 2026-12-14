@@ -61,12 +61,12 @@ extern "C" i32 SnakeASin(f32 sin) {
     range_sign = MAX(MIN((abs - 0.70710677f) * 3.40282e+38f, 1.0f), -1.0f);
 
     value_sign = MIN(sin * 3.40282e+38f, 1.0f);
-    value_sign = -1.0f < value_sign ? value_sign : -1.0f;
+    value_sign = MAX(value_sign, -1.0f);
 
     octant = range_sign * value_sign + value_sign;
 
     return (NEG_3_OVER_40 * POW2(range_sign * value_sign * magnitude) * POW3(range_sign * value_sign * magnitude) +
-            (octant * PI_OVER_4 - (range_sign * value_sign * magnitude) +
+            (octant * PI_OVER_4 + (-1.0f * (range_sign * value_sign * magnitude)) +
              NEG_1_OVER_6 * (range_sign * value_sign * magnitude) * POW2(range_sign * value_sign * magnitude)) +
             NEG_5_OVER_112 * POW3(range_sign * value_sign * magnitude) * POW4(range_sign * value_sign * magnitude) +
             NEG_35_OVER_1152 * POW4(range_sign * value_sign * magnitude) * POW5(range_sign * value_sign * magnitude)) *

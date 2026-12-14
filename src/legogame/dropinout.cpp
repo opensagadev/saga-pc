@@ -266,10 +266,12 @@ i32 PlayersDropInOut(void) {
         i32 port0;
         i32 port;
         u8 join;
+        u32 excluded;
         object = Player[index];
         if (object == NULL) {
             continue;
         }
+        excluded = 0;
         input_join = 0;
         port0 = NuPadGetPort(0);
         if (port0 >= 0) {
@@ -282,17 +284,16 @@ i32 PlayersDropInOut(void) {
         if (GetMenuID() == -1) {
             i32 kind;
             i32 value;
-            i32 off = (object->flags_1fc_word >> 7) & 1;
-            if (off == 0 && DropInCaptureDelay[index]) {
+            if (object->player_controlled == 0 && DropInCaptureDelay[index]) {
                 --DropInCaptureDelay[index];
                 if (DropInCapturePort[index] >= 0) {
-                    port = PcInput_ScanForAnyInput(~(1u << DropInCapturePort[index]), 0x1a, &kind, &value, 1);
+                    u32 mask = 1u << DropInCapturePort[index];
+                    port = PcInput_ScanForAnyInput(~mask, 0x1a, &kind, &value, 1);
                     if (port >= 0) {
                         DropInCaptureDelay[index] = 5;
                     }
                 }
-            } else if (off == 0) {
-                u32 excluded = 0;
+            } else if (object->player_controlled == 0) {
                 i32 port1;
                 port0 = NuPadGetPort(0);
                 if (port0 >= 0) {
@@ -413,55 +414,54 @@ i32 PlayersDropInOut(void) {
         drop_back_in_timer = 0.0f;
         force_join = 0;
     }
-    if (VehicleArea != 0 || CUTSTOPGAME != 0 || MiniCutCam != 0 ||
-        (WORLD->current_level == SPEEDERCHASEA_LDATA && disable_narrow_socks == 0) || menu == MENU_SHOP || menu == MENU_CUSTOMISER ||
-        menu == MENU_MINIKIT || menu == MENU_SELECT_MODE || menu == MENU_BONUS_MODE || menu == MENU_FREE_PLAY || menu == MENU_MISSIONS) {
-        return changed;
-    }
-    drop_index = -1;
-    for (index = 0; index < 2; ++index) {
-        object = Player[index];
-        if (object == NULL || object->dead != 0 || object->player.character_context == CHARACTER_CONTEXT_DOOMED ||
-            object->player.character_context == CHARACTER_CONTEXT_TECHNO ||
-            object->player.character_context == CHARACTER_CONTEXT_BIG_JUMP) {
-            continue;
-        }
-        if (object->flags_ef0 & 0x200000) {
-            if ((object->player.camera_screen_position.x > -0.8500000238418579 &&
-                 object->player.camera_screen_position.x < 0.8500000238418579 &&
-                 object->player.camera_screen_position.y > -0.8500000238418579 &&
-                 object->player.camera_screen_position.y < 0.8500000238418579) &&
-                object->player.camera_screen_position.z < 1.0f) {
-                i32 clear_index;
-                for (clear_index = 0; clear_index < 8; ++clear_index) {
-                    if (Player[clear_index] != NULL) {
-                        Player[clear_index]->flags_ef0 &= ~0x200000;
+    if (!(VehicleArea != 0 || CUTSTOPGAME != 0 || MiniCutCam != 0 ||
+          (WORLD->current_level == SPEEDERCHASEA_LDATA && disable_narrow_socks == 0) || menu == MENU_SHOP || menu == MENU_CUSTOMISER ||
+          menu == MENU_MINIKIT || menu == MENU_SELECT_MODE || menu == MENU_BONUS_MODE || menu == MENU_FREE_PLAY || menu == MENU_MISSIONS)) {
+        drop_index = -1;
+        for (index = 0; index < 2; ++index) {
+            object = Player[index];
+            if (object == NULL || object->dead != 0 || object->player.character_context == CHARACTER_CONTEXT_DOOMED ||
+                object->player.character_context == CHARACTER_CONTEXT_TECHNO ||
+                object->player.character_context == CHARACTER_CONTEXT_BIG_JUMP) {
+                continue;
+            }
+            if (object->flags_ef0 & 0x200000) {
+                if ((object->player.camera_screen_position.x > -0.8500000238418579 &&
+                     object->player.camera_screen_position.x < 0.8500000238418579 &&
+                     object->player.camera_screen_position.y > -0.8500000238418579 &&
+                     object->player.camera_screen_position.y < 0.8500000238418579) &&
+                    object->player.camera_screen_position.z < 1.0f) {
+                    i32 clear_index;
+                    for (clear_index = 0; clear_index < 8; ++clear_index) {
+                        if (Player[clear_index] != NULL) {
+                            Player[clear_index]->flags_ef0 &= ~0x200000;
+                        }
                     }
+                    continue;
                 }
-                continue;
-            }
-            if (object->player.keep_time >= 2.0f) {
-                continue;
-            }
-            if ((object->model_draw_result != 0 ||
-                 (object->player.camera_screen_position.x < -1.0f || object->player.camera_screen_position.x > 1.0f ||
-                  object->player.camera_screen_position.y < -1.0f || object->player.camera_screen_position.y > 1.0f)) &&
-                !(object->player.tag_flags & APIOBJECT_TAG_DISABLED) && !(object->portal_flags & APIOBJECT_CANNOT_DROP_IN)) {
-                drop_back_in_timer = 0.000001f;
-            }
-        } else if (Player[0] != NULL && (Player[0]->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) && Player[1] != NULL &&
-                   (Player[1]->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
-            if (object->player.keep_time >= 2.0f ||
-                (object->model_draw_result == 0 &&
-                 (object->player.camera_screen_position.x < -1.0f || object->player.camera_screen_position.x > 1.0f ||
-                  object->player.camera_screen_position.y < -1.0f || object->player.camera_screen_position.y > 1.0f))) {
-                drop_index = index;
+                if (object->player.keep_time >= 2.0f) {
+                    continue;
+                }
+                if ((object->model_draw_result != 0 ||
+                     (object->player.camera_screen_position.x < -1.0f || object->player.camera_screen_position.x > 1.0f ||
+                      object->player.camera_screen_position.y < -1.0f || object->player.camera_screen_position.y > 1.0f)) &&
+                    !(object->player.tag_flags & APIOBJECT_TAG_DISABLED) && !(object->portal_flags & APIOBJECT_CANNOT_DROP_IN)) {
+                    drop_back_in_timer = 0.000001f;
+                }
+            } else if (Player[0] != NULL && (Player[0]->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) && Player[1] != NULL &&
+                       (Player[1]->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
+                if (object->player.keep_time >= 2.0f ||
+                    (object->model_draw_result == 0 &&
+                     (object->player.camera_screen_position.x < -1.0f || object->player.camera_screen_position.x > 1.0f ||
+                      object->player.camera_screen_position.y < -1.0f || object->player.camera_screen_position.y > 1.0f))) {
+                    drop_index = index;
+                }
             }
         }
-    }
-    if (drop_index != -1 && BonusWinner == -1) {
-        drop_back_in_timer = DropBackInDelay;
-        DropOut(drop_index, 0, 1, 0);
+        if (drop_index != -1 && BonusWinner == -1) {
+            drop_back_in_timer = DropBackInDelay;
+            DropOut(drop_index, 0, 1, 0);
+        }
     }
     return changed;
 }

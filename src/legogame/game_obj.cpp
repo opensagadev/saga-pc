@@ -223,6 +223,8 @@ void ManageGameObjects(void) {
     AILOCATOR *respawn_locator;
     u32 saved_flags;
     u32 limit;
+    i32 persistent;
+    i32 respawn;
     i64 mask;
     GAMEOBJECT *object = Obj;
     memset(aicreature_sets_alive, 0, sizeof(aicreature_sets_alive));
@@ -438,33 +440,34 @@ void ManageGameObjects(void) {
                                 object->invulnerable_timer = 2.0f;
                             } else {
                                 creature = &WORLD->ai_sys->creatures[object->ai_packet.creature_index];
-                                if (object->respawnable) {
-                                    if (!object->respawn_at_origin) {
-                                        if (object->id == (u16)id_STAP2 && WORLD->current_level == NEGOTIATIONSC_LDATA) {
-                                            object->invulnerable_timer = 5.0f;
-                                        } else {
-                                            object->invulnerable_timer = 1.0f;
-                                        }
-                                        continue;
-                                    }
-                                } else {
+                                persistent = object->respawnable;
+                                respawn = object->respawn_at_origin;
+                                if (!persistent) {
                                     if (creature->max_respawn_count != -1 && object->ai_packet.respawn_locator == NULL) {
                                         limit = creature->min_respawn_count +
                                                 (Game.difficulty - 1) * (creature->max_respawn_count - creature->min_respawn_count) / 9 + 1;
                                     } else {
                                         limit = object->ai_packet.respawn_count + 1;
                                     }
-                                    if (object->ai_packet.respawn_count >= limit) {
-                                        object->flags_1fc_word &= ~APIOBJECT_FLAG_CHARACTER;
-                                        object->ai_packet.reset_mode = AIPACKET_RESET_DISABLED;
-                                        continue;
+                                    if (object->ai_packet.respawn_count < limit) {
+                                        persistent = 1;
+                                        respawn = 1;
                                     }
                                 }
-                                object->flags_1fc_word &= ~APIOBJECT_FLAG_CHARACTER;
-                                object->ai_packet.reset_mode = AIPACKET_RESET_STAGGERED;
-                                object->ai_packet.spawn_delay = 1.0 - ((f64)(u32)Game.difficulty - 1.0) / 9.0;
-                                object->ai_packet.spawn_delay = creature->max_respawn_time * object->ai_packet.spawn_delay +
-                                                                creature->min_respawn_time * (1.0f - object->ai_packet.spawn_delay);
+                                if (!persistent) {
+                                    object->flags_1fc_word &= ~APIOBJECT_FLAG_CHARACTER;
+                                    object->ai_packet.reset_mode = AIPACKET_RESET_DISABLED;
+                                } else if (respawn) {
+                                    object->flags_1fc_word &= ~APIOBJECT_FLAG_CHARACTER;
+                                    object->ai_packet.reset_mode = AIPACKET_RESET_STAGGERED;
+                                    object->ai_packet.spawn_delay = 1.0 - ((f64)(u32)Game.difficulty - 1.0) / 9.0;
+                                    object->ai_packet.spawn_delay = creature->max_respawn_time * object->ai_packet.spawn_delay +
+                                                                    creature->min_respawn_time * (1.0f - object->ai_packet.spawn_delay);
+                                } else if (object->id == (u16)id_STAP2 && WORLD->current_level == NEGOTIATIONSC_LDATA) {
+                                    object->invulnerable_timer = 5.0f;
+                                } else {
+                                    object->invulnerable_timer = 1.0f;
+                                }
                             }
                         } else if (object->respawnable) {
                             object->invulnerable_timer = 1.0f;
@@ -2004,6 +2007,8 @@ f32 player_tag_timer = 0;
 i32 do_player_tag = 0;
 
 void UpdateGameObjects(WORLDINFO *world) {
+    NUVEC position;
+    ADD_GAME_MESSAGE message;
     i32 i;
     i32 setting;
     GAMEOBJECT *object;
@@ -2429,8 +2434,6 @@ void UpdateGameObjects(WORLDINFO *world) {
                 LightGameObject(object, world->rtl_set);
             }
             if (object->player.arrow_blend > 0.0f) {
-                NUVEC position;
-                ADD_GAME_MESSAGE message;
                 char text[128];
                 i32 joint = object->character_data->game_character->ride_locator;
                 f32 height;
@@ -2536,8 +2539,6 @@ void UpdateGameObjects(WORLDINFO *world) {
             }
         }
         for (i = 0; i < 2; ++i) {
-            NUVEC position;
-            ADD_GAME_MESSAGE message;
             u16 phase;
             object = Player[i];
             if (object == NULL || show[i] == 0 || object->dead != 0) {
@@ -2799,8 +2800,8 @@ i32 KillGameObject(GAMEOBJECT *object, i32 reason, i32 unused) {
     group = object->ai_packet.group;
     if (group != NULL) {
         group->member_is_alive &= ~(u32)((u64)1 << object->ai_packet.group_member_index);
-        group->rows[object->ai_packet.group_row].is_alive &=
-            ~(u8)((u64)1 << (object->ai_packet.group_member_index - object->ai_packet.group_row * group->count_across));
+        AIROW *row = &object->ai_packet.group->rows[object->ai_packet.group_row];
+        row->is_alive &= ~(u8)((u64)1 << (object->ai_packet.group_member_index - object->ai_packet.group_row * group->count_across));
         group = object->ai_packet.group;
         if (group->leader == (APIOBJECT *)object) {
             group->leader = NULL;
@@ -3068,6 +3069,7 @@ void KillParts_SpeederBike(ADDPART *params, i32 unused1, i32 unused2, GAMEOBJECT
 
 void KillParts(GAMEOBJECT *object, i32 animation, i32 excluded_layer, i32 mode, float vertical_scale, i32 use_vehicle_velocity,
                u16 *angle_override) {
+    ADDPART params;
     u16 random_rotation_a;
     u16 random_rotation_b;
     i32 random_variant;
@@ -3096,7 +3098,6 @@ void KillParts(GAMEOBJECT *object, i32 animation, i32 excluded_layer, i32 mode, 
             return;
         }
         for (i = 0; i < pieces->piece_count; ++i) {
-            ADDPART params;
             PART *part;
             NUMTX matrix;
             NUVEC momentum;
@@ -3165,7 +3166,6 @@ void KillParts(GAMEOBJECT *object, i32 animation, i32 excluded_layer, i32 mode, 
             continue;
         }
         for (joint = 0; joint < object->character_model->hierarchy->joint_count; ++joint, ++part_index) {
-            ADDPART params;
             NUMTX matrix;
             NUVEC momentum;
             if (render->rigid[joint] == NULL) {
@@ -3239,7 +3239,6 @@ void KillParts(GAMEOBJECT *object, i32 animation, i32 excluded_layer, i32 mode, 
         object->character_data->game_character->hover_height > 0.0f) {
         nuhspecial_s *special = CharScene_FindHSpecial(WORLD, ((i16)object->id));
         if (special != NULL) {
-            ADDPART params;
             PART *part;
             NUMTX matrix = object->transform;
             NUVEC momentum;

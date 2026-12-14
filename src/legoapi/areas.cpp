@@ -550,17 +550,19 @@ extern "C" void Area_Configure(i32 area, i32 param, AREA_EXTRA_MODEL *models, i1
     }
 
     char path[128];
-    NuStrCpy(path, "levels\\");
     if (area != -1) {
+        NuStrCpy(path, "levels\\");
         NuStrCat(path, ADataList[area].dir);
         NuStrCat(path, "\\");
         NuStrCat(path, ADataList[area].file);
+        NuStrCat(path, ".txt");
     } else {
+        NuStrCpy(path, "levels\\");
         NuStrCat(path, LDataList[param].dir);
         NuStrCat(path, "\\");
         NuStrCat(path, LDataList[param].name);
+        NuStrCat(path, ".txt");
     }
-    NuStrCat(path, ".txt");
 
     NUFPAR *fp = NuFParCreate(path);
     if (fp == NULL) {
@@ -682,15 +684,15 @@ extern "C" void Area_Configure(i32 area, i32 param, AREA_EXTRA_MODEL *models, i1
                     story_token = 1;
                 }
             }
-            if (NuStrICmp(fp->word_buffer_ptr, "freeplay_only") != 0) {
-                // The reference applies both bits after a lone story_only
-                // token; retain that sequential token-processing behavior.
-                LevelLoad[LevelLoadCount].flags |= 3;
-            } else {
+            if (NuStrICmp(fp->word_buffer_ptr, "freeplay_only") == 0) {
                 LevelLoad[LevelLoadCount].flags = (LevelLoad[LevelLoadCount].flags & ~1) | 2;
                 if (NuFParGetWord(fp) == 0 && story_token == 0) {
                     continue;
                 }
+            } else {
+                // The reference applies both bits after a lone story_only
+                // token; retain that sequential token-processing behavior.
+                LevelLoad[LevelLoadCount].flags |= 3;
             }
             Level_FindByName(fp->word_buffer_ptr, &level_index);
             if (level_index == -1 || LDataList[level_index].area_index != area) {
@@ -735,12 +737,12 @@ extern "C" void Area_Configure(i32 area, i32 param, AREA_EXTRA_MODEL *models, i1
                     if ((LDataList[area_data->levels[index]].flags & (LEVEL_GAMEPLAY | LEVEL_INTRO | LEVEL_MIDTRO | LEVEL_OUTRO)) == 2) {
                         LDataList[area_data->levels[index]].music_index = area_data->area_music;
                         LDataList[area_data->levels[index]].music_other_index = area_data->area_music;
-                        LDataList[area_data->levels[index]].music_tracks[0] = quiet;
-                        LDataList[area_data->levels[index]].music_tracks[2] = action;
-                        LDataList[area_data->levels[index]].music_tracks[4] = silence;
-                        LDataList[area_data->levels[index]].music_tracks[1] = quiet;
-                        LDataList[area_data->levels[index]].music_tracks[3] = action;
-                        LDataList[area_data->levels[index]].music_tracks[5] = silence;
+                        LDataList[area_data->levels[index]].music_tracks[0][0] = quiet;
+                        LDataList[area_data->levels[index]].music_tracks[1][0] = action;
+                        LDataList[area_data->levels[index]].music_tracks[2][0] = silence;
+                        LDataList[area_data->levels[index]].music_tracks[0][1] = quiet;
+                        LDataList[area_data->levels[index]].music_tracks[1][1] = action;
+                        LDataList[area_data->levels[index]].music_tracks[2][1] = silence;
                     }
                 }
             }

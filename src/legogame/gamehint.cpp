@@ -64,7 +64,6 @@ void DrawHint_LSW(HINT *hint, i32 max_lines) {
     i32 lines;
     i32 colour_index;
     u16 pulse_angle;
-    u16 rotation;
     i32 red;
     i32 green;
     i32 blue;
@@ -91,7 +90,7 @@ void DrawHint_LSW(HINT *hint, i32 max_lines) {
         pulse_angle = (u16)(i32)((f64)NuFmod(GlobalTimer.time_elapsed_mod_seconds, 0.5f) * 2.0 * 65536.0);
         pulse = NU_SIN_LUT(pulse_angle) * 0.5 + 0.5;
         colour_index = hint->colour_index;
-        if (colour_index == -1) {
+        if (hint->colour_index == -1) {
             colour_index = hintsys.state;
         }
         base = (f32)HintRGB[colour_index][0];
@@ -115,11 +114,11 @@ void DrawHint_LSW(HINT *hint, i32 max_lines) {
     }
     icon = &WORLD->level_objects[0xd4];
     wave_x = (f32)(((f64)icon_x - (f64)-1.1f) * (f64)NU_SIN_LUT((i32)((f64)alpha * 16384.0)) - (f64)1.1f);
-    rotation = (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 2.5f) / 2.5 * 65536.0);
-    DrawPanel3DObjectNoAlpha(wave_x, text_y, 1.0f, 0.5f, 0.5f, 0.5f, 0, rotation, 0, &icon->special, 2);
+    DrawPanel3DObjectNoAlpha(wave_x, text_y, 1.0f, 0.5f, 0.5f, 0.5f, 0,
+                             (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 2.5f) / 2.5 * 65536.0), 0, &icon->special, 2);
     if (alignment == 0) {
-        rotation = (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 2.5f) / 2.5 * 65536.0);
-        DrawPanel3DObjectNoAlpha(-wave_x, text_y, 1.0f, 0.5f, 0.5f, 0.5f, 0, rotation, 0, &icon->special, 2);
+        DrawPanel3DObjectNoAlpha(-wave_x, text_y, 1.0f, 0.5f, 0.5f, 0.5f, 0,
+                                 (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 2.5f) / 2.5 * 65536.0), 0, &icon->special, 2);
     }
 }
 

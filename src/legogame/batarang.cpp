@@ -80,12 +80,12 @@ static i16 BatarangASin(f32 sin) {
     range_sign = MAX(MIN((abs - 0.70710677f) * 3.40282e+38f, 1.0f), -1.0f);
 
     value_sign = MIN(sin * 3.40282e+38f, 1.0f);
-    value_sign = -1.0f < value_sign ? value_sign : -1.0f;
+    value_sign = MAX(value_sign, -1.0f);
 
     octant = range_sign * value_sign + value_sign;
 
     return (NEG_3_OVER_40 * POW2(range_sign * value_sign * magnitude) * POW3(range_sign * value_sign * magnitude) +
-            (octant * PI_OVER_4 - (range_sign * value_sign * magnitude) +
+            (octant * PI_OVER_4 + (-1.0f * (range_sign * value_sign * magnitude)) +
              NEG_1_OVER_6 * (range_sign * value_sign * magnitude) * POW2(range_sign * value_sign * magnitude)) +
             NEG_5_OVER_112 * POW3(range_sign * value_sign * magnitude) * POW4(range_sign * value_sign * magnitude) +
             NEG_35_OVER_1152 * POW4(range_sign * value_sign * magnitude) * POW5(range_sign * value_sign * magnitude)) *
@@ -574,6 +574,7 @@ extern "C" {
 
 extern "C" void Batarang_MoveCode(GAMEOBJECT *object) {
     BATARANG_NATIVE *batarang;
+    f32 timer;
     if (object->player.character_context == CHARACTER_CONTEXT_CATCH) {
         object->player.flags_e20 |= 0x00400000;
         if (object->player.hold_timer >= 0.25f) {
@@ -587,7 +588,7 @@ extern "C" void Batarang_MoveCode(GAMEOBJECT *object) {
             object->player.character_context = CHARACTER_CONTEXT_NONE;
             return;
         }
-        f32 timer = object->player.context_timer - FRAMETIME;
+        timer = object->player.context_timer - FRAMETIME;
         object->player.context_timer = timer;
         if (!(timer <= 0.0f)) {
             return;
@@ -655,18 +656,20 @@ extern "C" void Batarang_MoveCode(GAMEOBJECT *object) {
                 }
 
                 {
-                    i32 colour[3];
+                    i32 blue;
+                    i32 green;
+                    i32 red;
                     char text[32];
                     NUVEC position;
-                    Batarang_GetSightInfo((i16)object->id, &colour[0], &colour[1], &colour[2], text);
+                    Batarang_GetSightInfo((i16)object->id, &red, &green, &blue, text);
                     ADD_GAME_MESSAGE message;
                     memcpy(&message, &AddGameMsg_Default, sizeof(message));
                     message.scale = 1.0f;
-                    message.green = static_cast<u8>(colour[1]);
-                    message.red = static_cast<u8>(colour[0]);
-                    message.blue = static_cast<u8>(colour[2]);
-                    message.position = &object->player.batarang->sight_position;
+                    message.red = static_cast<u8>(red);
+                    message.green = static_cast<u8>(green);
+                    message.blue = static_cast<u8>(blue);
                     message.text = text;
+                    message.position = &object->player.batarang->sight_position;
                     message.alpha = static_cast<i32>(((f64)0.2f * game_pulse + (f64)0.8f) * 128.0);
                     message.flags = GAMEMSG_ONE_FRAME | GAMEMSG_KEEP;
                     AddGameMsg(&message);
@@ -689,11 +692,12 @@ extern "C" void Batarang_MoveCode(GAMEOBJECT *object) {
             if ((object->player.pad->buttons_pressed & GAMEPAD_JUMP) != 0) {
                 object->player.landing_followup = 1;
             }
-            u32 released = (object->player.context_variant_flags >> 6) & 1;
-            if (released && object->player.landing_followup == 1 && object->player.context_timer >= 0.2f) {
+            if (((object->player.context_variant_flags >> 6) & 1) != 0 && object->player.landing_followup == 1 &&
+                object->player.context_timer >= 0.2f) {
                 StartJump(object, 0);
                 object->player.flags_e24 |= APIOBJECT_NO_JUMP;
-            } else if (released && object->player.pad->input_magnitude > 0.0f && object->player.context_timer >= 0.3f) {
+            } else if (((object->player.context_variant_flags >> 6) & 1) != 0 && object->player.pad->input_magnitude > 0.0f &&
+                       object->player.context_timer >= 0.3f) {
                 object->player.character_context = CHARACTER_CONTEXT_NONE;
             } else {
                 i32 release = 1;
@@ -704,7 +708,7 @@ extern "C" void Batarang_MoveCode(GAMEOBJECT *object) {
                     }
                 }
                 if (release) {
-                    f32 timer = object->player.context_timer + FRAMETIME;
+                    timer = object->player.context_timer + FRAMETIME;
                     object->player.context_timer = timer;
                     if (object->player.context_duration <= timer) {
                         object->player.character_context = CHARACTER_CONTEXT_NONE;
@@ -730,20 +734,17 @@ extern "C" void Batarang_MoveCode(GAMEOBJECT *object) {
             }
         }
     } else {
-        PLAYERCHARACTERCONFIG *runtime = object->character_data->game_character;
-        batarang = object->player.batarang;
-        if (((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 || (runtime->flags_090 & CHARACTER_RUNTIME_GOT_BATARANG) == 0 ||
-             batarang == NULL || batarang->flight_state.in_flight != 0 || object->use_model_origin == 0 ||
-             (object->player.flags_e24 & APIOBJECT_LOCATORS_VALID) == 0 || object->model_draw_result == 0 ||
-             !(object->player.camera_screen_position.z > 0.0f) || !(object->player.hold_timer >= 0.25f) || object->ground_flags == 0 ||
-             ObjLandReady(object) == 0)) {
-            return;
+        if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
+            (object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_GOT_BATARANG) != 0 && object->player.batarang != NULL &&
+            object->player.batarang->flight_state.in_flight == 0 && object->use_model_origin > 0 &&
+            (object->player.flags_e24 & APIOBJECT_LOCATORS_VALID) != 0 && object->model_draw_result != 0 &&
+            object->player.camera_screen_position.z > 0.0f && object->player.hold_timer >= 0.25f && object->ground_flags != 0 &&
+            ObjLandReady(object) != 0) {
+            object->player.flags_e20 |= 0x00400000;
+            if (object->player.hold_timer - FRAMETIME < 0.25f) {
+                Batarang_StartTargetting(object);
+            }
         }
-        object->player.flags_e20 |= 0x00400000;
-        if (object->player.hold_timer - FRAMETIME >= 0.25f) {
-            return;
-        }
-        Batarang_StartTargetting(object);
         return;
     }
     if ((object->player.context_variant_flags & APIOBJECT_CONTEXT_EVENT_DONE) == 0 && object->player.batarang_release == 0) {

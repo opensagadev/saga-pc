@@ -301,16 +301,11 @@ extern "C" {
             f32 accumulated = (f64)elapsed + (f64)stage->step_time;
             stage->step_time = accumulated;
             if (stage->step_time >= 0.5f) {
-                i32 player = 0;
-                do {
-                    if (selected != 0) {
-                        break;
-                    }
-                    if (moved_up != 0 || moved_down != 0) {
-                        break;
-                    }
+                i32 player;
+                for (player = 0; player < 2 && selected == 0 && moved_up == 0 && moved_down == 0; ++player) {
+                    GAMEPAD *pad = &GamePadStorage[player];
                     if (packet->player_active[player] != 0) {
-                        if ((GamePadStorage[player].buttons_pressed & GAMEPAD_MENUSELECT) != 0) {
+                        if ((pad->buttons_pressed & GAMEPAD_MENUSELECT) != 0) {
                             selected = 1;
                         } else if (((packet->flags_word & STATUSPACKET_FREE_PLAY) == 0 &&
                                     (packet->flags_word & STATUSPACKET_NEXT_AREA_UNLOCKED) != 0 &&
@@ -318,23 +313,20 @@ extern "C" {
                                      Game.area_save[packet->next_area].complete != 0)) ||
                                    (packet->flags_word & STATUSPACKET_BONUS_MODE) != 0 || packet->challenge_state != CHALLENGE_OFF ||
                                    packet->mission_state != MISSION_STATE_NONE) {
-                            if (status_prompt > 0) {
-                                if ((GamePadStorage[player].left_pressed & GAMEPAD_DUP) != 0 ||
-                                    (GamePadStorage[player].buttons_pressed & GAMEPAD_DUP) != 0) {
-                                    GameAudio_PlaySfx(0x2f, NULL, 0, 0);
-                                    status_prompt--;
-                                    moved_up = 1;
-                                }
-                            } else if (status_prompt < 1 && ((GamePadStorage[player].left_pressed & GAMEPAD_DDOWN) != 0 ||
-                                                             (GamePadStorage[player].buttons_pressed & GAMEPAD_DDOWN) != 0)) {
+                            if (status_prompt > 0 &&
+                                ((pad->left_pressed & GAMEPAD_DUP) != 0 || (pad->buttons_pressed & GAMEPAD_DUP) != 0)) {
+                                GameAudio_PlaySfx(0x2f, NULL, 0, 0);
+                                status_prompt--;
+                                moved_up = 1;
+                            } else if (status_prompt < 1 &&
+                                       ((pad->left_pressed & GAMEPAD_DDOWN) != 0 || (pad->buttons_pressed & GAMEPAD_DDOWN) != 0)) {
                                 GameAudio_PlaySfx(0x2f, NULL, 0, 0);
                                 status_prompt++;
                                 moved_down = 1;
                             }
                         }
                     }
-                    ++player;
-                } while (player < 2);
+                }
                 if (selected != 0) {
                     if ((packet->flags_word & STATUSPACKET_NEXT_AREA_UNLOCKED) != 0 && packet->next_area != -1 &&
                         (packet->area->flags & AREAFLAG_ENDING_AREA) == 0 && Game.area_save[packet->next_area].complete == 0) {
@@ -2065,16 +2057,17 @@ extern "C" {
                 f32 slide;
                 f32 coin_slide;
                 u32 score;
+                f32 time;
                 if (stage->step_time < 0.75f) {
                     slide = stage->step_time / 0.7f;
                     progress = 0.0f;
                 } else {
-                    f32 end = stage->step_duration - 0.75f;
-                    if (stage->step_time < end) {
+                    time = stage->step_duration - 0.75f;
+                    if (stage->step_time < time) {
                         slide = 1.0f;
-                        progress = (stage->step_time - 0.75f) / (end - 0.75f);
+                        progress = (stage->step_time - 0.75f) / (time - 0.75f);
                     } else {
-                        slide = 1.0f - (stage->step_time - end) / 0.75f;
+                        slide = 1.0f - (stage->step_time - time) / 0.75f;
                         progress = 1.0f;
                     }
                 }
@@ -2088,20 +2081,20 @@ extern "C" {
                                (STATSPOSY - STATSPOS2Y) * NuTrigTable[((i32)(coin_slide * 16384.0f) >> 1) & 0x7fff] + STATSPOS2Y,
                                CoinTotalScale, 1, 1.0f, 255, 191, 0);
                 if (stage->type == STATUS_STAGE_MISSION) {
-                    f32 remaining = packet->mission->time - packet->elapsed_time;
-                    if (remaining < 0.0f) {
-                        remaining = 0.0f;
+                    time = packet->mission->time - packet->elapsed_time;
+                    if (time < 0.0f) {
+                        time = 0.0f;
                     }
-                    Text_MakeTime((1.0f - progress) * remaining, 0, 1, 1, text);
+                    Text_MakeTime((1.0f - progress) * time, 0, 1, 1, text);
                     Text3D(text, 0.0f, -((STATSPOSY - STATSPOS2Y) * NuTrigTable[((i32)(slide * 16384.0f) >> 1) & 0x7fff] + STATSPOS2Y),
                            1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 191, 0);
                 }
                 if (stage->type == STATUS_STAGE_CHALLENGE) {
-                    f32 remaining = ADataList[packet->area_id].challenge_trial_time - packet->elapsed_time;
-                    if (remaining < 0.0f) {
-                        remaining = 0.0f;
+                    time = ADataList[packet->area_id].challenge_trial_time - packet->elapsed_time;
+                    if (time < 0.0f) {
+                        time = 0.0f;
                     }
-                    Text_MakeTime((1.0f - progress) * remaining, 0, 1, 1, text);
+                    Text_MakeTime((1.0f - progress) * time, 0, 1, 1, text);
                     Text3D(text, 0.0f, -((STATSPOSY - STATSPOS2Y) * NuTrigTable[((i32)(slide * 16384.0f) >> 1) & 0x7fff] + STATSPOS2Y),
                            1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 191, 0);
                 }
@@ -2123,8 +2116,8 @@ extern "C" {
                 f32 accumulated;
                 SetDrawGoldBrick(packet, 1);
                 previous = stage->step_time;
-                accumulated = stage->step_time + elapsed;
-                stage->step_time = accumulated;
+                stage->step_time += elapsed;
+                accumulated = stage->step_time;
                 if (accumulated < StatusAltStepDuration) {
                     StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
                 } else if (accumulated >= StatusAltStepDuration + StatusAltBrickPulseTime) {

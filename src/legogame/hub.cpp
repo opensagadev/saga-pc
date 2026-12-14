@@ -1057,25 +1057,24 @@ static inline COLLECTION_BUILD *HubFreePlayCollection(i32 area) {
 }
 
 static void Hub_MakeFreePlayList(i32 first_model, i32 second_model) {
-    const i32 area = LDataList[HubDoorNewLevel].area_index;
-    i32 index = 0;
     fpcount = 0;
+    const i32 area = LDataList[HubDoorNewLevel].area_index;
     MakeFreePlayModelList(first_model, second_model, area, -1, 1);
     if ((ADataList[area].flags & (AREAFLAG_VEHICLE_AREA | AREAFLAG_BONUS_AREA)) == 5) {
-        for (; index < FreePlayModelCount; ++index) {
+        for (i32 index = 0; index < FreePlayModelCount; ++index) {
             const i32 model = FreePlayModelList[index].model_id;
             if ((CDataList[model].model_flags & CHARACTER_MODEL_MINIKIT) == 0 ||
-                InCollectList_Index(model, MiniKitCollection.list, MiniKitCollection.count) == -1 || PlayerList[0] == model ||
-                PlayerList[1] == model || Collection_Got(model) == 0) {
+                InCollectList_Index(model, MiniKitCollection.list, MiniKitCollection.count) == -1 || model == PlayerList[0] ||
+                model == PlayerList[1] || Collection_Got(model) == 0) {
                 continue;
             }
             fplist[fpcount++] = FreePlayModelList[index];
         }
     } else {
         const i32 count = FreePlayResidentCount + FreePlayBonusCount;
-        APICHARACTERMODELLIST *entry = &FreePlayModelList[2];
-        for (index = 0; index < count; ++index, ++entry) {
-            const i32 model = entry->model_id;
+        for (i32 offset = 0; offset < count; ++offset) {
+            const i32 index = offset + 2;
+            const i32 model = FreePlayModelList[index].model_id;
             if (model == -1) {
                 break;
             }
@@ -1089,7 +1088,7 @@ static void Hub_MakeFreePlayList(i32 first_model, i32 second_model) {
                 }
             }
             if (Collection_Got(model) != 0) {
-                fplist[fpcount++] = *entry;
+                fplist[fpcount++] = FreePlayModelList[index];
             }
         }
     }
@@ -1442,7 +1441,8 @@ extern "C" void Hub_UpdateFreePlaySelect(void) {
                     }
                 } else if (hub_freeplaysource == 1 && bonusmodearcade != 0) {
                     Arcade = 1;
-                    Arcade_Points[0] = Arcade_Points[1] = 0;
+                    Arcade_Points[0] = 0;
+                    Arcade_Points[1] = 0;
                 }
             }
             break;
@@ -3093,6 +3093,7 @@ extern "C" void Hub_Init(WORLDINFO *world) {
 }
 
 extern "C" void Hub_Update(WORLDINFO *world) {
+    i32 completed;
     const i32 menu = GetMenuID();
     if (HubBuildItsReset == 0) {
         HubRestoreBuildIts();
@@ -3240,7 +3241,6 @@ extern "C" void Hub_Update(WORLDINFO *world) {
     }
     i32 selected_area = -1;
     for (i32 episode = 0; episode < 6; ++episode) {
-        i32 completed;
         Episode_IsComplete(HubEpisodeInfo[episode].data, &completed);
         if (completed == HubCompletedAreas) {
             HubAreaInfo[(episode + 1) * HubAreasPerEpisode - 1].force_open = 1;
@@ -3450,18 +3450,18 @@ extern "C" void Hub_DrawPanel(WORLDINFO *) {
     if (HubArea != -1 && HubAreaTime > 0.0f) {
         const i32 alpha = static_cast<i32>(128.0 * HubAreaTime);
         if (HubArea == 6) {
-            i32 red_total = 0;
-            i32 red_count = 0;
-            i32 free_total = 0;
-            i32 free_count = 0;
-            i32 story_total = 0;
-            i32 story_count = 0;
-            i32 buildup_total = 0;
-            i32 buildup_count = 0;
-            i32 char_total = 0;
-            i32 char_count = 0;
-            i32 mini_total = 0;
             i32 mini_count = 0;
+            i32 mini_total = 0;
+            i32 char_count = 0;
+            i32 char_total = 0;
+            i32 buildup_count = 0;
+            i32 buildup_total = 0;
+            i32 story_count = 0;
+            i32 story_total = 0;
+            i32 free_count = 0;
+            i32 free_total = 0;
+            i32 red_count = 0;
+            i32 red_total = 0;
             i32 i = 0;
             for (; i < EPISODECOUNT; ++i) {
                 Episode_CountOpenAreas(i, -1, (COLLECTION_AREA_SAVE *)Game.area_save);
@@ -3472,8 +3472,8 @@ extern "C" void Hub_DrawPanel(WORLDINFO *) {
                 buildup_count += EpBuildUpCount;
                 buildup_total += EpBuildUpTotal;
                 if (HubBothTrueJediGoldBricks) {
-                    story_total += EpStoryBuildUpTotal;
                     story_count += EpStoryBuildUpCount;
+                    story_total += EpStoryBuildUpTotal;
                     free_count += EpFreePlayBuildUpCount;
                     free_total += EpFreePlayBuildUpTotal;
                 }
@@ -3526,7 +3526,7 @@ extern "C" void Hub_DrawPanel(WORLDINFO *) {
             AREA_DATA *area = ADataList;
             AREA_SAVE_PICKUP *save = Game.area_save;
             if (count > 0) {
-                for (; count != 0; --count, ++area, ++save) {
+                for (; count != 0; ++save, ++area, --count) {
                     if (area == HUB_ADATA || (area->flags & (AREAFLAG_ENDING_AREA | AREAFLAG_TEST_AREA)) != 0 ||
                         area->episode_index != -1 || (area->flags & AREAFLAG_MINIKIT) != 0 ||
                         (area->flags & AREAFLAG_NO_COMPLETION_POINTS) != 0) {
@@ -4546,17 +4546,16 @@ extern "C" {
         GAMEOBJECT *owner;
         u32 flags;
         i32 destination_index = 0;
+        AIPATHNODE *source = NULL;
         AIPATHNODE *destination = NULL;
         NUVEC offset;
         AIPATHCNX *connection;
-        AIPATHNODE *source = NULL;
         f32 distance;
         f32 radius;
         i32 ready = 0;
         f32 jump_distance;
         i32 skip_ahead;
         GAMEOBJECT *other;
-        f32 clearance;
 
         owner = object->owner;
         flags = packet->path_info.connection->traversal_flags[packet->path_info.direction] & packet->capabilities;
@@ -4708,18 +4707,18 @@ extern "C" {
                                        other->collision_min.y < destination->position.y - ai_moveradius * 0.5) {
                                 continue;
                             }
-                            clearance = other->ai_packet.mover_height + other->ai_packet.mover_height + packet->mover_height;
+                            radius = other->ai_packet.mover_height + other->ai_packet.mover_height + packet->mover_height;
                             offset.x = other->position.x - destination->position.x;
-                            if (!(offset.x < clearance && offset.x > -clearance)) {
+                            if (!(offset.x < radius && offset.x > -radius)) {
                                 continue;
                             }
                             offset.z = other->position.z - destination->position.z;
-                            if (!(offset.z < clearance && offset.x > -clearance) || !(other->collision_max.y >= destination->position.y) ||
+                            if (!(offset.z < radius && offset.x > -radius) || !(other->collision_max.y >= destination->position.y) ||
                                 !(other->collision_min.y <= destination->position.y + owner->scaled_height)) {
                                 continue;
                             }
                             distance = offset.x * offset.x + offset.z * offset.z;
-                            if (!(distance < clearance * clearance)) {
+                            if (!(distance < radius * radius)) {
                                 continue;
                             }
                             packet->path_connection_state = AIJUMP_APPROACH;

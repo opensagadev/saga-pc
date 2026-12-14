@@ -1125,10 +1125,8 @@ extern "C" {
     i32 SfxRefCounts[1601] = {0};
 
     static void fnAudioSample(NUFPAR *fpar) {
-        char *str;
         u32 hash;
         i32 i;
-        u32 filename_index;
         f32 pan;
         f32 pitch_rnd;
         f32 volume_rnd;
@@ -1151,9 +1149,8 @@ extern "C" {
                 NuFParGetWord(fpar);
                 NuStrNCpy(SfxNameSlots[NumSfxInst], fpar->word_buffer_ptr, sizeof(SfxNameSlots[NumSfxInst]));
 
-                str = SfxNameSlots[NumSfxInst];
-                SfxInfo[NumSfxInst].name = str;
-                hash = SfxNameHash(str) & 0xff;
+                SfxInfo[NumSfxInst].name = SfxNameSlots[NumSfxInst];
+                hash = SfxNameHash(SfxNameSlots[NumSfxInst]) & 0xff;
 
                 if (SfxHashHeads[hash] != -1) {
                     SfxInfo[NumSfxInst].next = SfxHashHeads[hash];
@@ -1177,12 +1174,11 @@ extern "C" {
                         }
                     }
                     if (i == NumSfx) {
-                        str = SfxFilenameSlots[NumSfxNames++];
-                        SfxFileInfo[i].filename = str;
-                        SfxFileInfo[i].pitch = 0x75a;
-                        SfxFileInfo[i].index = i - SfxFileCount + 0x1000;
-                        SfxFileInfo[i].static_sample = 0;
-                        NuStrNCpy(str, fpar->word_buffer_ptr, 0x40);
+                        SfxFileInfo[NumSfx].filename = SfxFilenameSlots[NumSfxNames];
+                        SfxFileInfo[NumSfx].pitch = 0x75a;
+                        SfxFileInfo[NumSfx].index = i - SfxFileCount + 0x1000;
+                        SfxFileInfo[NumSfx].static_sample = 0;
+                        NuStrNCpy(SfxFilenameSlots[NumSfxNames++], fpar->word_buffer_ptr, 0x40);
                         SfxRefCounts[NumSfx] = 1;
                         SfxInfo[NumSfxInst].filename = SfxFileInfo[NumSfx].filename;
                         SfxInfo[NumSfxInst].sample_id_flags = (SfxInfo[NumSfxInst].sample_id_flags & ~0x7fffu) | ((NumSfx) & 0x7fff);
@@ -1199,8 +1195,7 @@ extern "C" {
                         }
                     }
                     if (i == NumSfx) {
-                        filename_index = NumSfxNames++;
-                        NuStrNCpy(SfxFilenameSlots[filename_index], fpar->word_buffer_ptr, sizeof(SfxFilenameSlots[filename_index]));
+                        NuStrNCpy(SfxFilenameSlots[NumSfxNames++], fpar->word_buffer_ptr, 0x40);
                         SfxInfo[NumSfxInst].filename = SfxFilenameSlots[NumSfxNames - 1];
                     }
                 }
@@ -11018,7 +11013,6 @@ extern "C" {
         i32 j;
         i32 count;
         TERRAIN_SPATIAL_NODE *node;
-        NUVEC *block;
         f32 min_x;
         f32 max_x;
         f32 min_z;
@@ -11079,33 +11073,32 @@ extern "C" {
         for (node = terrain->spatial_nodes; node != NULL;
              node = ((TERRAIN_SPATIAL_CHUNK *)((char *)node - offsetof(TERRAIN_SPATIAL_CHUNK, node)))->previous) {
             for (first = 0; first < node->point_count; first += 16) {
-                block = &node->points[first];
-                if (block[0].y == 2147483648.0f) {
+                if (node->points[first].y == 2147483648.0f) {
                     continue;
                 }
                 if (first + 15 < node->point_count) {
-                    min_x = max_x = block[0].x;
-                    min_z = max_z = block[0].z;
+                    min_x = max_x = node->points[first].x;
+                    min_z = max_z = node->points[first].z;
                     for (j = first + 1; j <= first + 16; ++j) {
-                        if (min_x > node->points[j].x) {
+                        if (node->points[j].x < min_x) {
                             min_x = node->points[j].x;
                         }
                         if (node->points[j].x > max_x) {
                             max_x = node->points[j].x;
                         }
-                        if (min_z > node->points[j].z) {
+                        if (node->points[j].z < min_z) {
                             min_z = node->points[j].z;
                         }
                         if (node->points[j].z > max_z) {
                             max_z = node->points[j].z;
                         }
                     }
-                    block[0].y = min_x;
-                    block[1].y = max_x;
-                    block[2].y = min_z;
-                    block[3].y = max_z;
+                    node->points[first].y = min_x;
+                    node->points[first + 1].y = max_x;
+                    node->points[first + 2].y = min_z;
+                    node->points[first + 3].y = max_z;
                 } else {
-                    block[0].y = 2147483648.0f;
+                    node->points[first].y = 2147483648.0f;
                 }
             }
         }
@@ -11967,14 +11960,16 @@ extern "C" {
             TERRAIN_GROUP *group = &CurrentTerrain->groups[*group_index];
             i32 index = group->scene_index;
             TERRAIN_PLATFORM *platform = &CurrentTerrain->platforms[index];
+            i32 visible = 1;
             if (platform->instance_flags != NULL) {
                 if ((platform->flags & TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED) != 0) {
-                    if ((*platform->instance_flags & 2) == 0) {
-                        continue;
-                    }
+                    visible = *platform->instance_flags & 2;
                 } else if ((*platform->instance_flags & 1) == 0) {
-                    continue;
+                    visible = 0;
                 }
+            }
+            if (!visible) {
+                continue;
             }
             if (group->chunk_type == 0) {
                 continue;
@@ -12145,16 +12140,16 @@ extern "C" {
         i8 blue = (i8)(index & 0xf0);
         i8 green = (i8)(index << 4);
 
+        i32 visible = 1;
         if (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags != NULL) {
-            i32 visible;
             if (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].flags & TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED) {
                 visible = *CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags & 2;
-            } else {
-                visible = *CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags & 1;
+            } else if ((*CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags & 1) == 0) {
+                visible = 0;
             }
-            if (!visible) {
-                return;
-            }
+        }
+        if (!visible) {
+            return;
         }
 
         for (i = 0; i < 4; ++i) {
@@ -12230,17 +12225,18 @@ extern "C" {
         NUVEC4 points[6];
         i32 i;
         f32 t;
+        NUVEC4 *normal;
 
+        i32 visible = 1;
         if (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags != NULL) {
-            i32 visible;
             if (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].flags & TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED) {
                 visible = *CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags & 2;
-            } else {
-                visible = *CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags & 1;
+            } else if ((*CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].instance_flags & 1) == 0) {
+                visible = 0;
             }
-            if (!visible) {
-                return;
-            }
+        }
+        if (!visible) {
+            return;
         }
 
         for (i = 0; i < 3; ++i) {
@@ -12249,9 +12245,10 @@ extern "C" {
             points[i].z = terrain->vertices[i].z;
             points[i].w = 0.0f;
         }
-        points[4].x = terrain->normals[0].x * (f64)0.4f;
-        points[4].y = terrain->normals[0].y * (f64)0.4f;
-        points[4].z = terrain->normals[0].z * (f64)0.4f;
+        normal = &points[4];
+        normal->x = terrain->normals[0].x * (f64)0.4f;
+        normal->y = terrain->normals[0].y * (f64)0.4f;
+        normal->z = terrain->normals[0].z * (f64)0.4f;
         points[4].w = 0.0f;
 
         if (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].flags & TERRAIN_PLATFORM_FLAG_ROTATING) {
@@ -12261,8 +12258,7 @@ extern "C" {
                                   (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].scene_object));
             NuVec4MtxTransformVU0(&points[2], &points[2],
                                   (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].scene_object));
-            NuVec4MtxTransformVU0(&points[4], &points[4],
-                                  (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].scene_object));
+            NuVec4MtxTransformVU0(normal, normal, (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].scene_object));
         }
 
         if (terrain->normals[1].y > 65535.0) {
@@ -12293,8 +12289,7 @@ extern "C" {
             points[5].y = terrain->normals[1].y * (f64)0.4f;
             points[5].z = terrain->normals[1].z * (f64)0.4f;
             points[5].w = 0.0f;
-            NuVec4MtxTransformVU0(&points[4], &points[4],
-                                  (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].scene_object));
+            NuVec4MtxTransformVU0(normal, normal, (CurrentTerrain->platforms[CurrentTerrain->groups[index].scene_index].scene_object));
             for (i = 0; i <= 1; ++i) {
                 t = (f32)i;
                 NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x + (points[1].x - points[0].x) * t,
@@ -12321,9 +12316,9 @@ extern "C" {
         }
         NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + points[0].x, CurrentTerrain->groups[index].origin.y + points[0].y,
                         CurrentTerrain->groups[index].origin.z + points[0].z,
-                        CurrentTerrain->groups[index].origin.x + points[0].x + points[4].x,
-                        CurrentTerrain->groups[index].origin.y + points[0].y + points[4].y,
-                        CurrentTerrain->groups[index].origin.z + points[0].z + points[4].z, 0xff);
+                        CurrentTerrain->groups[index].origin.x + points[0].x + normal->x,
+                        CurrentTerrain->groups[index].origin.y + points[0].y + normal->y,
+                        CurrentTerrain->groups[index].origin.z + points[0].z + normal->z, 0xff);
     }
 
     static TERRAIN_POLYGON_INFO *ScaleTerrain = 0;
@@ -14183,9 +14178,9 @@ extern "C" {
         edge_direction.y *= inverse_edge_length;
         edge_direction.z *= inverse_edge_length;
 
-        f32 horizontal_perpendicular[2];
-        horizontal_perpendicular[0] = -edge_direction.y;
-        horizontal_perpendicular[1] = edge_direction.x;
+        NUVEC horizontal_perpendicular;
+        horizontal_perpendicular.x = -edge_direction.y;
+        horizontal_perpendicular.y = edge_direction.x;
         NUVEC line_cross_vector;
         line_cross_vector.x = -TerI->transformed_vertices[first_vertex].x;
         line_cross_vector.y = -TerI->transformed_vertices[first_vertex].y;
@@ -14193,8 +14188,8 @@ extern "C" {
         NuVecCross(&line_cross_vector, &line_cross_vector, &edge_direction);
 
         const f32 closest_height = -TerrainDivideNonzeroPC(
-            line_cross_vector.y * horizontal_perpendicular[1] + line_cross_vector.x * horizontal_perpendicular[0],
-            horizontal_perpendicular[0] * horizontal_perpendicular[0] + horizontal_perpendicular[1] * horizontal_perpendicular[1]);
+            line_cross_vector.y * horizontal_perpendicular.y + line_cross_vector.x * horizontal_perpendicular.x,
+            horizontal_perpendicular.x * horizontal_perpendicular.x + horizontal_perpendicular.y * horizontal_perpendicular.y);
 
         // This normal lies in the plane formed by the edge and the movement axis.
         // Its z component tells how far along the sweep the cylinder surface is
@@ -14536,6 +14531,7 @@ extern "C" {
     static u8 TerrWallTab[4] = {0};
 
     i32 HitWallSpline() {
+        f32 time;
         f32 hit = 0.0f;
         NUVEC normal;
         NUVEC edge;
@@ -14560,7 +14556,6 @@ extern "C" {
             const f32 start_distance = (TerI->position.x - WallSplList[i].position.x) * normal.x +
                                        (TerI->position.z - WallSplList[i].position.z) * normal.z - TerI->collision_radius;
             if ((end_distance < 0.0f || start_distance < 0.0f) && start_distance > -TerI->collision_radius) {
-                f32 time;
                 f32 x;
                 f32 z;
                 edge.x = WallSplList[i + 1].position.x - WallSplList[i].position.x;
@@ -14629,7 +14624,7 @@ extern "C" {
                     if (distance >= -0.0005f &&
                         TerI->movement.x * TerI->movement.x + TerI->movement.z * TerI->movement.z >= distance * distance) {
                         const f32 movement_sq = TerI->movement.x * TerI->movement.x + TerI->movement.z * TerI->movement.z;
-                        f32 time = TerrainDivideNonzeroPC(distance, NuFsqrt(movement_sq));
+                        time = TerrainDivideNonzeroPC(distance, NuFsqrt(movement_sq));
                         if (time < 0.0f) {
                             time = 0.0f;
                         }
@@ -15019,6 +15014,7 @@ extern "C" {
 }
 
 extern "C" void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
+    NUVEC4 vertices[4];
     i32 scaled_shape_count = 0;
     if (WallSplinesOnly != 0) {
         ScanWallSplineTerrain(scan_type, terrain_mask, scan_flags);
@@ -15264,8 +15260,6 @@ extern "C" void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                         if ((shape->flags & scan_flags) == 0x40) {
                             continue;
                         }
-
-                        NUVEC4 vertices[4];
                         vertices[0].x = shape->vertices[0].x;
                         vertices[0].y = shape->vertices[0].y;
                         vertices[0].z = shape->vertices[0].z;
@@ -16136,6 +16130,7 @@ extern "C" {
     static NUMTX tertempmat = {0};
 
     i32 TerrainPlatformEmbedded(NUVEC *movement_delta) {
+        NUVEC cross;
         i32 transformed_count = 0;
         TerrainQuery_s *old_query = TerI;
         i32 platform_index = CurrentTerrain->groups[old_query->terrain_group_index].scene_index;
@@ -16255,7 +16250,6 @@ extern "C" {
                             {
                                 const NUVEC4 *edge_a = &vertices[0];
                                 const NUVEC4 *edge_b = &vertices[1];
-                                NUVEC cross;
                                 cross.x = edge_b->z * edge_a->y - edge_b->y * edge_a->z;
                                 cross.y = edge_b->x * edge_a->z - edge_b->z * edge_a->x;
                                 cross.z = edge_a->x * edge_b->y - edge_b->x * edge_a->y;
@@ -16281,7 +16275,6 @@ extern "C" {
                         {
                             const NUVEC4 *edge_a = &vertices[0];
                             const NUVEC4 *edge_b = &vertices[1];
-                            NUVEC cross;
                             cross.x = edge_b->z * edge_a->y - edge_b->y * edge_a->z;
                             cross.y = edge_b->x * edge_a->z - edge_b->z * edge_a->x;
                             cross.z = edge_a->x * edge_b->y - edge_b->x * edge_a->y;
@@ -16357,7 +16350,6 @@ extern "C" {
                         {
                             const NUVEC4 *edge_a = &vertices[0];
                             const NUVEC4 *edge_b = &vertices[1];
-                            NUVEC cross;
                             cross.x = edge_a->y * edge_b->z - edge_a->z * edge_b->y;
                             cross.y = edge_b->x * edge_a->z - edge_b->z * edge_a->x;
                             cross.z = edge_a->x * edge_b->y - edge_b->x * edge_a->y;
@@ -16382,7 +16374,6 @@ extern "C" {
                     {
                         const NUVEC4 *edge_a = &vertices[0];
                         const NUVEC4 *edge_b = &vertices[1];
-                        NUVEC cross;
                         cross.x = edge_b->z * edge_a->y - edge_b->y * edge_a->z;
                         cross.y = edge_b->x * edge_a->z - edge_b->z * edge_a->x;
                         cross.z = edge_a->x * edge_b->y - edge_b->x * edge_a->y;
@@ -20811,6 +20802,8 @@ extern "C" {
     i32 g_renderingDebris = 0;
 
     void DebrisDraw(i32 unused, i32 pass) {
+        NUVEC minimum;
+        NUVEC maximum;
         DEBRIS_RENDER_CHUNK *chunk;
         NUMTX matrix;
         NUVEC position;
@@ -20863,8 +20856,6 @@ extern "C" {
                 }
                 if (pass != 4 && visible && effect->generator_type == DEBRIS_GENERATOR_NORMAL && effect->use_explicit_clip_box == 0 &&
                     !assigned) {
-                    NUVEC minimum;
-                    NUVEC maximum;
                     if (key->clip_radius == 0.0f || *edbits_editor_enabled != 0) {
                         DebrisDrawCalculateClipBoxes(effect, key);
                     }
@@ -21295,6 +21286,8 @@ extern "C" {
     i32 edanim_sound_mode = 0;
 
     void edanimUpdateObjects(f32 elapsed) {
+        NUMTX matrix;
+        NUVEC position;
         NUINSTANIM *animation;
         nuhspecial_s special;
         f32 seconds;
@@ -21378,8 +21371,6 @@ extern "C" {
                         debtab[AnimParams[index].effect_ids[particle_index]] != NULL) {
                         if (AnimParams[index].effect_flags[particle_index] == 0 ||
                             (animation != NULL && (animation->flags & NUINSTANIM_FLAG_PLAYING) != 0)) {
-                            NUMTX matrix;
-                            NUVEC position;
                             NuMtxInvRSS(&matrix, NuSpecialGetMtx(&special));
                             NuMtxMul(&matrix, &matrix, NuSpecialGetDrawMtx(&special));
                             position = *(NUVEC *)AnimParams[index].effect_positions[particle_index];
@@ -21420,8 +21411,6 @@ extern "C" {
                             }
                         }
                         if (play != -1) {
-                            NUMTX matrix;
-                            NUVEC position;
                             NuMtxInvRSS(&matrix, NuSpecialGetMtx(&special));
                             NuMtxMul(&matrix, &matrix, NuSpecialGetDrawMtx(&special));
                             /* Uses the completed particle-loop index here. */

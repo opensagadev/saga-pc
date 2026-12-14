@@ -100,12 +100,6 @@ extern "C" i32 PcConfigureInputGraphicsCaps() {
                                           "Impossible de lancer ce jeu sur votre ordinateur.\nUne carte graphique compatible avec Pixel "
                                           "Shaders v.1.1 est n\351cessaire.\nLe jeu va maintenant \352tre ferm\351.");
                 break;
-            case NULANGUAGE_SPANISH:
-                PCGraphicsFatalDiagnostic(
-                    &PCNativeWarningDebugState,
-                    "Lo sentimos, pero tu ordenador no puede ejecutar este juego.\nSe necesita una tarjeta gr\341fica "
-                    "compatible con Pixel Shaders v1.1.\nEl juego finalizar\341 ahora.");
-                break;
             case NULANGUAGE_GERMAN:
                 PCGraphicsFatalDiagnostic(&PCNativeWarningDebugState,
                                           "Das Spiel kann auf diesem System leider nicht ausgef\374hrt werden.\nDu brauchst eine Pixel "
@@ -116,15 +110,21 @@ extern "C" i32 PcConfigureInputGraphicsCaps() {
                                           "Purtroppo, il tuo sistema non \350 in grado di eseguire il gioco.\n\310 necessaria una scheda "
                                           "video che supporti Pixel Shaders v1.1.\nIl gioco verr\340 chiuso.");
                 break;
-            case NULANGUAGE_DUTCH:
-                PCGraphicsFatalDiagnostic(&PCNativeWarningDebugState,
-                                          "Helaas is je pc niet geschikt voor dit spel.\nJe hebt een grafische kaart "
-                                          "met Pixel Shaders v1.1-ondersteuning nodig.\nHet spel wordt nu afgesloten.");
+            case NULANGUAGE_SPANISH:
+                PCGraphicsFatalDiagnostic(
+                    &PCNativeWarningDebugState,
+                    "Lo sentimos, pero tu ordenador no puede ejecutar este juego.\nSe necesita una tarjeta gr\341fica "
+                    "compatible con Pixel Shaders v1.1.\nEl juego finalizar\341 ahora.");
                 break;
             case NULANGUAGE_DANISH:
                 PCGraphicsFatalDiagnostic(&PCNativeWarningDebugState,
                                           "Beklager, men din maskine kan ikke k\370re dette spil.\nDen skal have et grafikkort der "
                                           "underst\370tter Pixel Shaders v1.1.\nSpillet vil nu blive lukket.");
+                break;
+            case NULANGUAGE_DUTCH:
+                PCGraphicsFatalDiagnostic(&PCNativeWarningDebugState,
+                                          "Helaas is je pc niet geschikt voor dit spel.\nJe hebt een grafische kaart "
+                                          "met Pixel Shaders v1.1-ondersteuning nodig.\nHet spel wordt nu afgesloten.");
                 break;
             default:
                 PCGraphicsFatalDiagnostic(&PCNativeWarningDebugState,
