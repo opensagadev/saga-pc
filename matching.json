@@ -740,7 +740,7 @@
     "src/legogame/gamestatus.cpp": "49430818083c176fac95a23e999ffbc7a7111cedd50d6ddf4e541ee33f2d9ad5",
     "src/legogame/gizactions.cpp": "13acc53bd7578843f424516b4571ad86656d3c431e6c9d5cb28549a76ec35757",
     "src/legogame/gizbombgen.cpp": "8e89691324dfd3719e9e19bad9c6a292cd32391881f09ef88684830a96028bf0",
-    "src/legogame/gizforce.cpp": "788e901385d23a3ac287a93592291dc3f5c328bae84feca422cc5be5a5e0e29e",
+    "src/legogame/gizforce.cpp": "3d2534f3b02a2651e80d915edfab72c0f8033ac168abe4df9aa6a41c5f24a442",
     "src/legogame/gizgame.cpp": "e540910b2b6e57b247aa341a3a872e3ec38f4d278376f3be4e4c96d0b5f460ef",
     "src/legogame/gizmopickup.cpp": "85958e1b6f6640c1d71b80263425e554ff53020265331f8559cfea8cae042669",
     "src/legogame/gizpanel.cpp": "8cbe27ca9d44af3760398ce06760ad314598118cf55359fd79c0f2b42aeb5c92",
@@ -951,7 +951,7 @@
     "build/obj/gameapi/aisysall.obj": "21c0838b2a00eae218ff39c619835e3e8bc8998651e8e013f3b96b889bd0ab4a",
     "build/obj/gameapi/apiobject.obj": "9b1b22e4c2053ecbb9b272d1f2eeec137fa60b15dde781d01277b9cf4ab0884d",
     "build/obj/gameapi/edtoolsall.obj": "b0125e0db6f16a3bf70ec7f55a384a7127377f0ad6dc8fb82c1da9219d4cd999",
-    "build/obj/gameapi/gameliball.obj": "7e9925ac53ad774cf6d2dd4f54f2c1b411eb64cf96ceb1063b693dd39217ea5c",
+    "build/obj/gameapi/gameliball.obj": "c89ce2982a527f3bfdb930c03a6108c697b2e5048ab4167b809aa8812ff204c6",
     "build/obj/gameapi/gamemenuall.obj": "a86f0a01ba9aa5dcce75141d6ccaae274a14108878a6a807649de5645fa3f783",
     "build/obj/gameapi/message.obj": "9b0e88fe090f48936ca4a254a65c5d429f14f10ddaec05c539db7ca22472c43b",
     "build/obj/gameapi/objectsall.obj": "278126c26e03e5f7a70478fbe1b70315c64724b411ebd8ac90db82f2b438507b",
@@ -1101,12 +1101,12 @@
     "build/obj/legogame/game_deb.obj": "caaec3b429e3bb8325af689ac28c4a6cbb99e1ad8c0bfeb93eed8f8fece7863d",
     "build/obj/legogame/game_obj.obj": "300e543b560b49caede27525d741a7b334ef346d777ccb7950017b7defba97fd",
     "build/obj/legogame/gameai.obj": "7c9e262b218b9138f92411cdf91eb3fdfe6c2f243fc7211dcc3c7a7388c82de5",
-    "build/obj/legogame/gameaiscript.obj": "3f52bdfd043c055f9de6459b0a55878fdd79c43b5c81c1145b480148ce4b870a",
+    "build/obj/legogame/gameaiscript.obj": "956b0669c56fcb9368fe1258104a6e32875eec0c15b02aea23268fe797467b1c",
     "build/obj/legogame/gamehint.obj": "ae34e54573f2170cf0a93631f0065ca6be9524f602cb5724ca47a4048e38bfab",
     "build/obj/legogame/gamestatus.obj": "ef035ebf1aedac4f3c9eaf88e4c302dc27cd4ffff807b064007d50bfd9d3154a",
     "build/obj/legogame/gizactions.obj": "bf70a45d37a52a2792484b6134c72ca15a510ab22f270e2c5056a488d3e187ef",
     "build/obj/legogame/gizbombgen.obj": "8b66d52e5139566e486400bc1e09d657c1bb70356180122d5ff3ccc214ea9d78",
-    "build/obj/legogame/gizforce.obj": "70982405a3d865eecbe86073d2bf186f0a065684aa4e122aac6119b8f5898db4",
+    "build/obj/legogame/gizforce.obj": "2681a64c84ddbcdeb3060c26480f63fae0a53730c2eb797ba3f1086e8eabba95",
     "build/obj/legogame/gizgame.obj": "016d150a402d68e0a3300687b5942f7fc207342980733bec2592354d8f20ba07",
     "build/obj/legogame/gizmopickup.obj": "c9d733043c48f983b9e654b6dda44a2a0763b50275941340fa65775c419e660c",
     "build/obj/legogame/gizpanel.obj": "168cd8d97394ae9b42e3b1231775ebeb51842b569dfad5f092e43fb2eeb6efd6",
@@ -1187,7 +1187,7 @@
     "build/obj/nu2api/nushaderobject_pc.obj": "8b8136d81f0dd9736815b1a0b13b2271cd2b44f6be74bd7ad9b34b53001bfb89",
     "build/obj/nu2api/nushaderobjectbase.obj": "ceb93a45666b133dbc7e7bf881b1aa954b8a4b1c303a4d533873e3cffabc162f",
     "build/obj/nu2api/nusound.obj": "e0fb81ce00dd4dd8f66876ba4c3bba9b0ab05e8ca77332c474a1b0954d3fa0f8",
-    "build/obj/nu2api/nusound3/pc/nusound.obj": "e16074fd56f5535e61f0faca773e6027d8f9f76b7f25b1f3608a9a5b404e8634",
+    "build/obj/nu2api/nusound3/pc/nusound.obj": "090aa7b67b2b10090fb98b525cd00185784538deb4abff0b53b5765f14c10b4b",
     "build/obj/nu2api/nusound_music.obj": "91106cdd7ab86d10aa6bfc7553b379bed252494aeda0c8221b9f972dba092bdc",
     "build/obj/nu2api/nustream.obj": "2af475deba9b5134ff054cca0b9f4bb7c32c5af016159e5605d22e098580a382",
     "build/obj/nu2api/nuvertexdecl.obj": "8d77299b49cc4c66ac0c29339868b12d214829e861b9123167a289a066bd7fc9",
@@ -32873,13 +32873,13 @@
       "objects": [
         {
           "unit": "src/legogame/gizforce.cpp",
-          "base_size": 1881,
+          "base_size": 1897,
           "exact_match": false,
           "target_sha256": "a9a31c71809643582acd6df50a26da9c0c82e58301d6df7ded86791bc5227e6b",
-          "base_sha256": "172b64357f6efbdd270149ce6c1e986e6acf1a6b8d36a3672cb932dacb05b6cb",
+          "base_sha256": "7e2073f0eba534c1268eecf98d57ca801f0dc77e3848be96e4de28837edf54fa",
           "relocation_count": 35,
           "comparison_unit": "00469820-326349b05555",
-          "objdiff_percent": 87.26066
+          "objdiff_percent": 87.563934
         }
       ],
       "diff_class": "structural",
@@ -32887,13 +32887,12 @@
       "idioms": [
         "C",
         "I4",
-        "I5",
         "U3",
         "U7",
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 87.26066
+      "objdiff_percent": 87.563934
     },
     {
       "name": "GizForce_RegisterGizmo",
@@ -913162,10 +913161,10 @@
     "matching_with_padding_percent": 73.89332245539498,
     "fuzzy_text_data_bytes": 6896,
     "fuzzy_denominator_bytes": 3349891,
-    "fuzzy_coverage_percent": 97.58820952391052,
+    "fuzzy_coverage_percent": 97.5883895025164,
     "mapped_functions": 15906,
     "matched_functions": 14718,
-    "objdiff_fuzzy_percent": 97.94051,
+    "objdiff_fuzzy_percent": 97.94068,
     "objdiff_total_code": 3346665,
     "image_bytes": 40067072,
     "mapped_bytes": 39329774,
@@ -914489,7 +914488,7 @@
       "metadata_sha256": "e1b7abfd571a0d62da1e606eb324ff9ae55932705d614fc67aa928442be691f8",
       "header_path": "build/data-members/all_headers.h",
       "header_sha256": "1e873d6f469895bc3df3532b6097b3a1ed4a3431241f7a7b3a7f642577b26403",
-      "geometry_object_sha256": "141fcdaaa80f16d1b429e4d3f353bbda1c616e61c59ffaeb0ba7dc6421953f1f",
+      "geometry_object_sha256": "45153f7ef0a383b70170ab70427e46a63f0d29042fec296a7e13d47e3da75d8a",
       "toolchain_sha256": "c4a1b51fa201190a0f051049684f4203be44a19e5a9c5b6265e7c14a0d5311bc",
       "implementation_sha256": "db6c920dfee6cbdfd88ebffcb88c8dcf396265316b3b5895402a415fc77794ac",
       "headers": {
