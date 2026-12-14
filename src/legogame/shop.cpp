@@ -1062,10 +1062,10 @@ extern "C" i32 SubItemMenu(void *menu) {
     i32 *count;
     NUVEC *positions;
     NUVEC position;
+    i32 scrolling = 0;
     i32 left = 0;
     i32 right = 0;
     i32 cancel = 0;
-    i32 scrolling = 0;
     f32 ypush = 0.0f;
     f32 phase;
     f32 factor;
