@@ -499,10 +499,10 @@ extern "C" {
         block->position->z += delta.z;
         NuSpecialUpdate(&block->special);
         for (j = 0; j < block->end_position_count; ++j) {
-            NUMTX *matrix = NuSpecialGetInstanceMtx(&block->end_position_specials[j]);
+            NUVEC *translation = &NuSpecialGetInstanceMtx(&block->end_position_specials[j])->translation;
             NUVEC position = *block->position;
-            matrix->m30 = position.x;
-            matrix->m32 = position.z;
+            translation->x = position.x;
+            translation->z = position.z;
             NuSpecialUpdate(&block->end_position_specials[j]);
         }
         if (BlockInBlock(opaque_world, opaque_block, index, &block->supporting_block) != NULL) {
