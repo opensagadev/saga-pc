@@ -1667,6 +1667,7 @@ i32 GizForce_FindBestForceTarget(void *system_ptr, GAMEOBJECT *object) {
         GIZFORCE *force = system->visible_forces[i];
         GAMEANIMOBJ *animation;
         NUVEC *draw_position;
+        GIZFORCEGROUP *group;
         if (force->using_object != NULL || force->reset_word != 0) {
             continue;
         }
@@ -1674,18 +1675,19 @@ i32 GizForce_FindBestForceTarget(void *system_ptr, GAMEOBJECT *object) {
             !super_force) {
             continue;
         }
-        if (force->group != NULL) {
-            if (force->group->member_count != 0 && force != force->group->forces[force->group->member_count - 1]) {
-                if (force->group->runtime_flags & GIZFORCEGROUP_MOVING) {
+        group = force->group;
+        if (group != NULL) {
+            if (group->member_count != 0 && force != group->forces[group->member_count - 1]) {
+                if (group->runtime_flags & GIZFORCEGROUP_MOVING) {
                     continue;
                 }
                 if (force->anim_set->state == GAMEANIMSET_STATE_AT_END) {
                     continue;
                 }
-                if (force->group->forces[force->group->member_count - 1] != NULL &&
-                    ((force->group->forces[force->group->member_count - 1]->anim_set->flags &
+                if (group->forces[group->member_count - 1] != NULL &&
+                    ((group->forces[group->member_count - 1]->anim_set->flags &
                       (GAMEANIMSET_PLAYING | GAMEANIMSET_STOPPED | GAMEANIMSET_IN_ACTIVE_LIST)) != 0 ||
-                     force->group->forces[force->group->member_count - 1]->using_object != NULL)) {
+                     group->forces[group->member_count - 1]->using_object != NULL)) {
                     continue;
                 }
             }

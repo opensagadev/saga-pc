@@ -1197,7 +1197,7 @@ i32 OutSideSplineArea(NUVEC *position, NUGSPLINE *spline, NUVEC *edge_end, NUVEC
             previous = count - 2;
         } else if (closest_index == count - 2) {
             next = 0;
-            previous = closest_index - 1;
+            previous = count - 3;
         } else {
             next = closest_index + 1;
             previous = closest_index - 1;
