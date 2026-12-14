@@ -9995,6 +9995,7 @@ extern "C" {
 }
 
 void NuMainFilter::RenderBloom() {
+    PC_VIEWPORT viewport;
     PC_FRAMEBUFFER *output = (PC_FRAMEBUFFER *)PostPortOutFramebuffer.manager->entries[PostPortOutFramebuffer.index].data;
     PC_POST_BUFFER_PROXY *color = (PC_POST_BUFFER_PROXY *)PostPortColorBuffer.manager->entries[PostPortColorBuffer.index].data;
     PC_POST_BUFFER_PROXY *normal = (PC_POST_BUFFER_PROXY *)PostPortNormalBuffer.manager->entries[PostPortNormalBuffer.index].data;
@@ -10016,7 +10017,6 @@ void NuMainFilter::RenderBloom() {
             PostBloomAttachPending = 0;
         }
         PCGraphicsBindFramebuffer(platform_fbo);
-        PC_VIEWPORT viewport;
         viewport.x = 0;
         viewport.y = 0;
         viewport.width = PCGraphicsPostEffectWidth;
@@ -10042,7 +10042,6 @@ void NuMainFilter::RenderBloom() {
     }
     PCGraphicsBindFramebuffer(output);
     {
-        PC_VIEWPORT viewport;
         if (output != PcDefaultFramebuffer && output != PcBootSecondaryFramebuffer) {
             viewport.x = 0;
             viewport.y = 0;

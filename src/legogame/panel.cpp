@@ -707,6 +707,10 @@ extern "C" {
     }
 
     void DrawPlayerHud(i32 paused) {
+        f32 width;
+        f32 x;
+        f32 y;
+        f32 scale;
         u32 arcade_flags;
         i32 arcade_mode;
         f32 status_y;
@@ -774,12 +778,12 @@ extern "C" {
                                  (f64)NuFmod(object->player.hud_icon_timer, 0.4f) < (f64)0.2f))) {
                 f32 name_y = status_y + HudNameOffsetY;
                 i32 name_alpha = (i32)((f64)base_alpha * 128.0);
-                f32 width = Game.options_save.widescreen != 0 ? HudNameWideWidth : HudNameWidth;
+                width = Game.options_save.widescreen != 0 ? HudNameWideWidth : HudNameWidth;
                 SmartTextEx(GameObj_GetName(-1, object, auxiliary), name_x, name_y, 1.0f, HudNameScale, HudNameScale, HudNameScale,
                             alignment | TEXT_ALIGN_TOP, (u8)HudNameRed, (u8)HudNameGreen, (u8)HudNameBlue, width, 2, NULL, 0, name_alpha);
             }
             if (HudPausePromptEnabled != 0 && paused != 0 && player == pause_i_pad) {
-                f32 width = Game.options_save.widescreen != 0 ? HudNameWideWidth : HudNameWidth;
+                width = Game.options_save.widescreen != 0 ? HudNameWideWidth : HudNameWidth;
                 SmartTextEx(TTab[dat_00880834], name_x, status_y + HudPausePromptOffsetY, 1.0f, HudNameScale, HudNameScale, HudNameScale,
                             alignment | TEXT_ALIGN_TOP, (u8)HudPausePromptRed, (u8)HudPausePromptGreen, HudPausePromptBlue, width, 1, NULL,
                             0, flash_alpha);
@@ -808,14 +812,14 @@ extern "C" {
                 }
             }
             if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
-                f32 x = player == 0 ? -HudHeartX : HudHeartX;
-                f32 y = raised_hearts != 0 ? status_y : status_y + HudHeartY;
+                x = player == 0 ? -HudHeartX : HudHeartX;
+                y = raised_hearts != 0 ? status_y : status_y + HudHeartY;
                 DrawHitPoints(object, x, y, HudHeartScale, 1.0f, alignment, alpha, 1);
             } else if (paused == 0 && CUTSTOPGAME == 0) {
                 i32 drop_alpha = (i32)((f64)MissionDropInAlpha * 128.0);
                 if (drop_alpha > 0) {
-                    f32 x = player == 0 ? -HudDropInX : HudDropInX;
-                    f32 y = raised_hearts != 0 ? status_y : status_y + HudHeartY;
+                    x = player == 0 ? -HudDropInX : HudDropInX;
+                    y = raised_hearts != 0 ? status_y : status_y + HudHeartY;
                     SmartTextEx(player == 0 ? apitxt_PCPRESSSTARTP1 : apitxt_PCPRESSSTARTP2, x, y, 1.0f, HudDropInScale, HudDropInScale,
                                 HudDropInScale, alignment, 255, 255, 255, 0.3f, 2, NULL, 0, drop_alpha);
                 }
@@ -825,8 +829,6 @@ extern "C" {
                 i32 model;
                 f32 coin_x;
                 f32 score_x;
-                f32 y;
-                f32 scale;
                 if ((arcade_flags & 2) != 0) {
                     sprintf(text, "%i/%i", AreaGlobals.arcade_ai_kills[player], Arcade_Mode[ArcadeItem.mode].target);
                     score_x = player == 0 ? -HudScoreX : HudScoreX;
@@ -898,11 +900,11 @@ extern "C" {
                     (AreaGlobals.red_brick_state == 2 || Game.area_save[WORLD->area_index].red_brick_collected != 0) &&
                     redbrickslidetime > 0.0f) {
                     f32 factor = NuTrigTable[((i32)((f64)redbrickslidetime * 16384.0) >> 1) & 0x7fff];
-                    f32 x = (REDBRICKPOSX - REDBRICKPOS2X) * factor + REDBRICKPOS2X;
-                    f32 y = (REDBRICKPOSY - REDBRICKPOS2Y) * factor + REDBRICKPOS2Y;
+                    x = (REDBRICKPOSX - REDBRICKPOS2X) * factor + REDBRICKPOS2X;
+                    y = (REDBRICKPOSY - REDBRICKPOS2Y) * factor + REDBRICKPOS2Y;
                     u16 angle = (u16)(0x1555 - (u16)(i32)((f64)NuFmod(GlobalTimer.time_elapsed, 4.0f) * 0.25 * -65536.0));
                     u16 pitch = (u16)(i32)((f64)NU_SIN_LUT(angle * 2) * 1820.0);
-                    f32 scale = RedBrickScale * PANEL_REDBRICKSCALE;
+                    scale = RedBrickScale * PANEL_REDBRICKSCALE;
                     DrawPanel3DObjectNoAlpha(x, y, 1.0f, scale, scale, scale, pitch, angle, 0, &WORLD->level_objects[210].special, 2);
                 }
             }
@@ -916,7 +918,7 @@ extern "C" {
                            Arcade != 0 ? Arcade_Points : BonusScore);
         }
         if (HUB_ADATA != NULL && WORLD->area == HUB_ADATA && goldbricktime > 0.0f) {
-            f32 y = (-STATSPOSY - -STATSPOS2Y) * NuTrigTable[((i32)((f64)goldbricktime * 16384.0) >> 1) & 0x7fff] - STATSPOS2Y;
+            y = (-STATSPOSY - -STATSPOS2Y) * NuTrigTable[((i32)((f64)goldbricktime * 16384.0) >> 1) & 0x7fff] - STATSPOS2Y;
             Hub_DrawImportantBrick(211, 0.0f, y, 1.0f, Game.gold_bricks, GOLDBRICKPOINTS);
         }
         PcInput_SetCtrlStringPlayer(old_input_device);
@@ -1309,6 +1311,8 @@ extern "C" {
     i32 FPSDISPLAY = 0;
 
     void DrawPanel(void) {
+        f32 alpha;
+        f32 remaining;
         i32 menu = GetMenuID();
         i32 paused;
         i32 player_index;
@@ -1383,7 +1387,7 @@ extern "C" {
                     char *name = level->title_text_id != 0xffff && level->title_text_id != (u16)tUNKNOWN ? TTab[(i16)level->title_text_id]
                                                                                                          : level->name;
                     if (name != NULL) {
-                        f32 alpha = NuTrigTable[((i32)((f64)LevelNameTime * 16384.0) >> 1) & 0x7fff];
+                        alpha = NuTrigTable[((i32)((f64)LevelNameTime * 16384.0) >> 1) & 0x7fff];
                         if (FadeSys.fade > 0.0f) {
                             alpha = (f32)((1.0 - (f64)FadeSys.fade) * (f64)alpha);
                         }
@@ -1418,7 +1422,7 @@ extern "C" {
                             BonusTimer.time_elapsed, Game.area_save[WORLD->area_index].challenge_trial_time, 0, 1);
                     }
                 } else if (BonusArea == 0 && ChallengeMode != CHALLENGE_OFF) {
-                    f32 remaining = (f32)ADataList[WORLD->area_index].challenge_trial_time - ChallengeTimer.time_elapsed;
+                    remaining = (f32)ADataList[WORLD->area_index].challenge_trial_time - ChallengeTimer.time_elapsed;
                     if (remaining < 0.0f) {
                         remaining = 0.0f;
                     }
@@ -1428,7 +1432,7 @@ extern "C" {
                            0.6f, 0.6f, 0, 255, 191, 0);
                 } else if (BonusArea == 0 && Mission_Active(NULL) != NULL) {
                     f32 mission_y = (STATSPOSY - STATSPOS2Y) * NuTrigTable[((i32)((f64)statstime * 16384.0) >> 1) & 0x7fff] + STATSPOS2Y;
-                    f32 remaining = (f32)MissionSys->missions[MissionSys->active_mission->index].time - MissionSys->timer.time_elapsed;
+                    remaining = (f32)MissionSys->missions[MissionSys->active_mission->index].time - MissionSys->timer.time_elapsed;
                     if (remaining < 0.0f) {
                         remaining = 0.0f;
                     }
@@ -1453,7 +1457,7 @@ extern "C" {
                             if (distance > 10.0f) {
                                 distance = 10.0f;
                             }
-                            f32 alpha = (f32)((1.0 - (f64)distance / 10.0) * (f64)pulse);
+                            alpha = (f32)((1.0 - (f64)distance / 10.0) * (f64)pulse);
                             DrawCharIcon(MissionSys->missions[MissionSys->active_mission->index].find_character, 0.0f, 0.055f - mission_y,
                                          0.0f, 0.25f, 167, alpha, alpha, 1, NULL);
                         }
