@@ -2367,6 +2367,7 @@ extern "C" {
     void fun_005f9740(i32 unused, PC_GOBJ_REGISTRY_CHILD *child, PC_EFFECT *effect) {
         NURND_VERTEX3D *vertices;
         f32 *indices;
+        f32 *index;
         i32 i;
         effect->methods->set_vector_array(effect, "mtxWaterTable", dat_028358c8, 32);
         if (NuWaterVertexBuffer == NULL) {
@@ -2375,6 +2376,7 @@ extern "C" {
         PCDeviceLockVertexBuffer(child->auxiliary->first_vertex * 0x24, child->vertex_count * 0x24, (void **)&vertices, 0,
                                  child->vertex_buffer);
         PCDeviceLockVertexBuffer(0, 0, (void **)&indices, 0x2000, NuWaterVertexBuffer);
+        index = indices;
         for (i = 0; i < child->vertex_count; ++i) {
             NUVEC *position = &vertices[i].position;
             f32 x = position->x;
@@ -2382,7 +2384,7 @@ extern "C" {
             u32 cell_x = (u32)x;
             u32 cell_z = (u32)z;
             u32 seed = ((cell_z << 2 ^ cell_x) << 3) ^ (cell_z * cell_x);
-            indices[i] = (f32)((((i32)(NuRandFloatSeeded(&seed) * 1.5 + z)) + ((i32)(NuRandFloatSeeded(&seed) * 1.5 + x))) & 0x1f);
+            index[i] = (f32)((((i32)(NuRandFloatSeeded(&seed) * 1.5 + z)) + ((i32)(NuRandFloatSeeded(&seed) * 1.5 + x))) & 0x1f);
         }
         PCDeviceUnlockVertexBuffer(child->vertex_buffer);
         PCDeviceUnlockVertexBuffer(NuWaterVertexBuffer);
