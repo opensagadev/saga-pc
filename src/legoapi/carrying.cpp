@@ -156,10 +156,10 @@ void SuperCarry_Throw(GAMEOBJECT *object, i32 mode) {
     NUVEC velocity;
     ADDPART params;
     PART *part;
-    i32 first = config->hand_locators[0];
-    i32 second;
+    i32 hands[2];
     f32 speed;
-    if (first == -1 || object->character_model->points_of_interest[first] == NULL) {
+    hands[0] = config->hand_locators[0];
+    if (hands[0] == -1 || object->character_model->points_of_interest[hands[0]] == NULL) {
         return;
     }
     if (SuperCarry_KeepObjectLevel) {
@@ -172,25 +172,25 @@ void SuperCarry_Throw(GAMEOBJECT *object, i32 mode) {
             *(NUVEC *)&matrix.m20 = object->player.supercarry.basis[2];
         }
         NuMtxRotateY(&matrix, object->movement_angle);
-        NuMtxTranslate(&matrix, &object->player.locator_matrices[first].translation);
+        NuMtxTranslate(&matrix, &object->player.locator_matrices[hands[0]].translation);
     } else {
-        matrix = object->player.locator_matrices[first];
+        matrix = object->player.locator_matrices[hands[0]];
     }
-    second = object->character_data->game_character->hand_locators[1];
-    if (second != -1 && object->character_model->points_of_interest[second] != NULL) {
+    hands[1] = object->character_data->game_character->hand_locators[1];
+    if (hands[1] != -1 && object->character_model->points_of_interest[hands[1]] != NULL) {
         position = matrix.translation;
         if (!SuperCarry_KeepObjectLevel) {
             NUMTX left;
             NUMTX right;
             left = matrix;
-            right = object->player.locator_matrices[second];
+            right = object->player.locator_matrices[hands[1]];
             left.m30 = left.m31 = left.m32 = 0.0f;
             right.m30 = right.m31 = right.m32 = 0.0f;
             QuatInterpolateRotationMatrix(&matrix, &left, &right, 0.5f);
         }
-        matrix.m30 = (f32)((position.x + object->player.locator_matrices[second].m30) * 0.5);
-        matrix.m31 = (f32)((position.y + object->player.locator_matrices[second].m31) * 0.5);
-        matrix.m32 = (f32)((position.z + object->player.locator_matrices[second].m32) * 0.5);
+        matrix.m30 = (f32)((position.x + object->player.locator_matrices[hands[1]].m30) * 0.5);
+        matrix.m31 = (f32)((position.y + object->player.locator_matrices[hands[1]].m31) * 0.5);
+        matrix.m32 = (f32)((position.z + object->player.locator_matrices[hands[1]].m32) * 0.5);
     }
     if (SuperCarry_KeepObjectLevel) {
         if (SuperCarry_AlignObject) {
@@ -199,10 +199,10 @@ void SuperCarry_Throw(GAMEOBJECT *object, i32 mode) {
         }
     } else {
         NUMTX basis_matrix;
-        position = matrix.translation;
         *(NUVEC *)&basis_matrix.m00 = object->player.supercarry.basis[0];
         *(NUVEC *)&basis_matrix.m10 = object->player.supercarry.basis[1];
         *(NUVEC *)&basis_matrix.m20 = object->player.supercarry.basis[2];
+        position = matrix.translation;
         NuMtxMulR(&matrix, &basis_matrix, &matrix);
         matrix.translation = position;
     }
