@@ -3820,10 +3820,7 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
                             target->movement_direction_z *= scale;
                         }
                     }
-                    {
-                        i32 count = ParticlesPerSecond(10.0f, FRAMETIME);
-                        AddGameDebrisRot(WORLD->game_debris_sys, effect, &points[point], count, 0, 0);
-                    }
+                    AddGameDebrisRot(WORLD->game_debris_sys, effect, &points[point], ParticlesPerSecond(10.0f, FRAMETIME), 0, 0);
                     if (SaberSparksTimer <= 0.0f && object->anim_blending == 0 &&
                         object->player.character_context != CHARACTER_CONTEXT_COMBO &&
                         object->player.character_context != CHARACTER_CONTEXT_SWIPE &&
@@ -11061,9 +11058,9 @@ void GameObjectStuffAfterAnimation(void) {
             GAMEOBJECT *target = object->player.force_target;
             NUVEC *origin = GetZapOrigin(object);
             NUVEC delta;
-            f32 distance = NuVecDist(&target->collision_position, origin, &delta);
             NuLgtLaser(testlaser_type, testlaser_sizew, testlaser_sizel, testlaser_sizewab, origin, &delta,
-                       object->id == (u16)id_R2Q5 ? 0xff202080u : 0xff808040u, testlaser_endw, distance);
+                       object->id == (u16)id_R2Q5 ? 0xff202080u : 0xff808040u, testlaser_endw,
+                       NuVecDist(&target->collision_position, origin, &delta));
         }
         if (drawn && (object->character_data->model_flags & CHARACTER_MODEL_JEDI) != 0 && object->player.weapon_scale == 1.0f) {
             i32 blade;
