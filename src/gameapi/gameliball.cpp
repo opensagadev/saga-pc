@@ -20460,8 +20460,13 @@ extern "C" {
             }
             if (result == 0) {
                 ratio = requested_scale / debtab[effect_index]->scale;
-                closest_distance = ratio <= 1.0f ? 1.0f - ratio : ratio - 1.0;
+                if (ratio <= 1.0f) {
+                    ratio = 1.0f - ratio;
+                } else {
+                    ratio = ratio - 1.0;
+                }
                 closest_index = effect_index;
+                closest_distance = ratio;
                 for (i = 1; i < debinf_count; ++i) {
                     if (debtab[i] != NULL && debtab[i]->base_effect_index == effect_index) {
                         ratio = TerrainDivideNonzeroPC(requested_scale, debtab[i]->scale);
@@ -20487,7 +20492,11 @@ extern "C" {
                             debtab[result]->particle_keys[i] = -1;
                         }
                         DebrisReScale(result, requested_scale);
-                        debtab[result]->last_render_time = debtab[result]->time_group == DEBRIS_DRAW_PANEL ? panelglobaltime : globaltime;
+                        if (debtab[result]->time_group == DEBRIS_DRAW_PANEL) {
+                            debtab[result]->last_render_time = panelglobaltime;
+                        } else {
+                            debtab[result]->last_render_time = globaltime;
+                        }
                         debtab[result]->scale = requested_scale;
                         debtab[result]->base_effect_index = effect_index;
                         if (strlen(debtab[effect_index]->name) <= 12) {
