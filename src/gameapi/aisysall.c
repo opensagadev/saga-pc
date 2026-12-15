@@ -9094,7 +9094,7 @@ static void pathEditorCreateSpecialRouteData(AIPATH *path, EDAIPATH_s *editor_pa
     i32 route_indices[16] = {0};
     u8 route_members[16][32] = {{0}};
     i32 slot;
-    for (slot = 0; slot != 16; ++slot) {
+    for (slot = 0; slot < 16; ++slot) {
         if (editor_path->routes[slot].flags & 1) {
             route_indices[slot] = path->route_count;
             path->route_count++;
@@ -9109,7 +9109,6 @@ static void pathEditorCreateSpecialRouteData(AIPATH *path, EDAIPATH_s *editor_pa
         for (slot = 0; slot < 16; ++slot) {
             AIPATHROUTE *route;
             i32 name_length;
-            u32 *user_mask;
             if (!(editor_path->routes[slot].flags & 1)) {
                 continue;
             }
@@ -9119,41 +9118,36 @@ static void pathEditorCreateSpecialRouteData(AIPATH *path, EDAIPATH_s *editor_pa
                 route->name = AISysBufferAlloc(cursor, end, name_length + 1);
                 strcpy(route->name, editor_path->routes[slot].name);
             }
-            user_mask = (u32 *)&editor_path->routes[slot].user_mask;
-            route->character_mask[0] = user_mask[0];
-            route->character_mask[1] = user_mask[1];
-            if (editor_path->routes[slot].user_mask & (1ull << 63)) {
-                route->character_mask[0] = 0xffffffffu;
-                route->character_mask[1] = 0xffffffffu;
+            *(u64 *)&route->character_mask[0] = editor_path->routes[slot].user_mask;
+            if (*(u64 *)&route->character_mask[0] & (1ull << 63)) {
+                *(u64 *)&route->character_mask[0] = 0xffffffffffffffff;
             }
-            route->character_mask[2] = user_mask[0];
-            route->character_mask[3] = user_mask[1];
+            *(u64 *)&route->character_mask[2] = editor_path->routes[slot].user_mask;
         }
 
         for (editor_node = (EDAIPATHNODE_s *)NuLinkedListGetHead(&editor_path->nodes); editor_node != NULL;
              editor_node = (EDAIPATHNODE_s *)NuLinkedListGetNext(&editor_path->nodes, &editor_node->link)) {
             AIPATHNODE *runtime_node = &path->nodes[editor_node->index];
             if (editor_node->route_mask != 0) {
-                for (slot = 0; slot != 16; ++slot) {
+                for (slot = 0; slot < 16; ++slot) {
                     if (editor_node->route_mask & (((u64)1) << slot)) {
                         runtime_node->route_boundary_mask |= ((u64)1) << route_indices[slot];
                     }
                 }
             }
             for (slot = 0; slot < 8; ++slot) {
-                EDAIPATHCNX_s *editor_connection = &editor_node->connections[slot];
                 i32 edge;
-                if (editor_connection->node == NULL || editor_connection->route_mask == 0) {
+                if (editor_node->connections[slot].node == NULL || editor_node->connections[slot].route_mask == 0) {
                     continue;
                 }
                 for (edge = 0; edge < runtime_node->connection_count; ++edge) {
                     i32 route_slot;
-                    if (runtime_node->connections[edge]->node_indices[0] != editor_connection->node->index &&
-                        runtime_node->connections[edge]->node_indices[1] != editor_connection->node->index) {
+                    if (runtime_node->connections[edge]->node_indices[0] != editor_node->connections[slot].node->index &&
+                        runtime_node->connections[edge]->node_indices[1] != editor_node->connections[slot].node->index) {
                         continue;
                     }
-                    for (route_slot = 0; route_slot != 16; ++route_slot) {
-                        if (editor_connection->route_mask & (((u64)1) << route_slot)) {
+                    for (route_slot = 0; route_slot < 16; ++route_slot) {
+                        if (editor_node->connections[slot].route_mask & (((u64)1) << route_slot)) {
                             i32 member_route = route_indices[route_slot];
                             if ((runtime_node->connections[edge]->route_mask & (((u64)1) << member_route)) == 0) {
                                 runtime_node->connections[edge]->route_mask |= ((u64)1) << member_route;
