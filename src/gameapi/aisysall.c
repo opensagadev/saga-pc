@@ -15345,7 +15345,7 @@ i32 Action_GoToOrigin(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, 
     f32 range;
 
     if (packet == NULL || packet->owner == NULL || packet->path_info.path == NULL || packet->path_info.connection == NULL ||
-        !packet->owner->creature || packet->creature_index == AIPACKET_NO_CREATURE) {
+        (packet->owner->flags_1f8 & APIOBJECT_CREATURE) == 0 || packet->creature_index == AIPACKET_NO_CREATURE) {
         return 1;
     }
     creature = &sys->creatures[packet->creature_index];
