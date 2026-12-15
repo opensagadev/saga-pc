@@ -2801,7 +2801,8 @@ i32 KillGameObject(GAMEOBJECT *object, i32 reason, i32 unused) {
     if (group != NULL) {
         group->member_is_alive &= ~(u32)((u64)1 << object->ai_packet.group_member_index);
         AIROW *row = &object->ai_packet.group->rows[object->ai_packet.group_row];
-        row->is_alive &= ~(u8)((u64)1 << (object->ai_packet.group_member_index - object->ai_packet.group_row * object->ai_packet.group->count_across));
+        row->is_alive &=
+            ~(u8)((u64)1 << (object->ai_packet.group_member_index - object->ai_packet.group_row * object->ai_packet.group->count_across));
         if (object->ai_packet.group->leader == (APIOBJECT *)object) {
             object->ai_packet.group->leader = NULL;
             if ((object->ai_packet.group->flags & AIGROUP_REVERSED) != 0) {
