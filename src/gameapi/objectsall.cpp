@@ -3675,35 +3675,36 @@ extern "C" {
                 }
             }
             if (closest_index != 0 && closest_distance < 1.1f) {
-                return closest_index;
-            }
-            for (i = 0; i < 128; ++i) {
-                PARTTYPE_LOOKUP *scaled;
-                PARTTYPE_LOOKUP *source;
-                if (part_types[i].effect_ids[0] != -1) {
-                    continue;
-                }
-                scaled = &part_types[i];
-                source = &part_types[effect_index];
-                *scaled = *source;
-                edpartScaleType(i, requested_scale);
-                scaled->last_used_time = partglobaltime;
-                scaled->scale = requested_scale;
-                scaled->source_type = effect_index;
-                if (strlen(source->name) > 12) {
-                    char shortened[16];
-                    sprintf(shortened, "%s", source->name);
-                    shortened[12] = '\0';
-                    sprintf(scaled->name, "%s%03d", shortened, i);
-                } else {
-                    sprintf(scaled->name, "%s%03d", source->name, i);
-                }
-                ++part_types_used;
-                result = i;
-                break;
-            }
-            if (result == 0) {
                 result = closest_index;
+            } else {
+                for (i = 0; i < 128; ++i) {
+                    PARTTYPE_LOOKUP *scaled;
+                    PARTTYPE_LOOKUP *source;
+                    if (part_types[i].effect_ids[0] != -1) {
+                        continue;
+                    }
+                    source = &part_types[effect_index];
+                    scaled = &part_types[i];
+                    *scaled = *source;
+                    edpartScaleType(i, requested_scale);
+                    part_types[i].last_used_time = partglobaltime;
+                    part_types[i].scale = requested_scale;
+                    part_types[i].source_type = effect_index;
+                    if (strlen(source->name) <= 12) {
+                        sprintf(scaled->name, "%s%03d", source->name, i);
+                    } else {
+                        char shortened[16];
+                        sprintf(shortened, "%s", source->name);
+                        shortened[12] = '\0';
+                        sprintf(scaled->name, "%s%03d", shortened, i);
+                    }
+                    ++part_types_used;
+                    result = i;
+                    break;
+                }
+                if (result == 0) {
+                    result = closest_index;
+                }
             }
         }
         return result;
