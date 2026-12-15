@@ -60,9 +60,9 @@ extern "C" const f64 PanelVariantThreeTargetZ;
 extern "C" f32 GizPanelPictureY;
 extern "C" f32 GizPanelPictureZ;
 extern "C" f32 GizPanelFloorLift;
-extern "C" u8 PanelStormActive;
-extern "C" u8 PanelDroidActive;
-extern "C" u8 PanelBountyHunterActive;
+static u8 PanelStormActive = 0;
+static u8 PanelDroidActive = 0;
+static u8 PanelBountyHunterActive = 0;
 
 /* Terrain helper private to these callers (panel arrives in ESI). */
 static void GizPanel_CreateTerrain(PANEL_MOVEMENT *panel) {
@@ -1019,9 +1019,6 @@ void GizPanel_Activate(void *input, i32 active) {
     }
 }
 
-extern "C" u8 PanelStormActive = 0;
-extern "C" u8 PanelDroidActive = 0;
-extern "C" u8 PanelBountyHunterActive = 0;
 static ADDGIZMOTYPE GizmoRegistryGizPanelAddType = {0};
 
 ADDGIZMOTYPE *GizPanel_RegisterGizmo(i32 type_id) {
