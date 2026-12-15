@@ -5010,8 +5010,8 @@ extern "C" {
         vertices[1].colour = colour;
         vertices[1].uv[0] = u1;
         vertices[1].uv[1] = v0;
-        bottom = y + height;
         vertices[2].x = x;
+        bottom = y + height;
         vertices[2].y = bottom;
         vertices[2].z = z;
         vertices[2].rhw = 1.0f;
