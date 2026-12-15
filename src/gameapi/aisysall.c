@@ -9118,11 +9118,11 @@ static void pathEditorCreateSpecialRouteData(AIPATH *path, EDAIPATH_s *editor_pa
                 route->name = AISysBufferAlloc(cursor, end, name_length + 1);
                 strcpy(route->name, editor_path->routes[slot].name);
             }
-            *(u64 *)&route->character_mask[0] = editor_path->routes[slot].user_mask;
-            if (*(u64 *)&route->character_mask[0] & (1ull << 63)) {
-                *(u64 *)&route->character_mask[0] = 0xffffffffffffffff;
+            route->character_masks[0] = editor_path->routes[slot].user_mask;
+            if (route->character_masks[0] & (1ull << 63)) {
+                route->character_masks[0] = 0xffffffffffffffff;
             }
-            *(u64 *)&route->character_mask[2] = editor_path->routes[slot].user_mask;
+            route->character_masks[1] = editor_path->routes[slot].user_mask;
         }
 
         for (editor_node = (EDAIPATHNODE_s *)NuLinkedListGetHead(&editor_path->nodes); editor_node != NULL;

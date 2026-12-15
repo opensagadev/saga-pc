@@ -81,16 +81,20 @@ typedef struct AIPATHCNX {           // size 0x24
     f32 max_horizontal_distance;     // 0x20
 } AIPATHCNX;
 
-struct AIPATHROUTE {       // size 0x28
-    char *name;            // 0x00
-    u8 *node_routes;       // 0x04
-    u8 *node_directions;   // 0x08
-    u8 *exit_nodes;        // 0x0c
-    u8 route_count;        // 0x10
-    u8 exit_node_count;    // 0x11
-    u8 pad_12[2];          // 0x12
-    u8 **route_nodes;      // 0x14
-    u32 character_mask[4]; // 0x18
+struct AIPATHROUTE {     // size 0x28
+    char *name;          // 0x00
+    u8 *node_routes;     // 0x04
+    u8 *node_directions; // 0x08
+    u8 *exit_nodes;      // 0x0c
+    u8 route_count;      // 0x10
+    u8 exit_node_count;  // 0x11
+    u8 pad_12[2];        // 0x12
+    u8 **route_nodes;    // 0x14
+
+    union { // size 0x10
+        u32 character_mask[4];
+        u64 character_masks[2];
+    }; // 0x18
 };
 
 typedef struct AIPATHNODELINK { // size 0x4
