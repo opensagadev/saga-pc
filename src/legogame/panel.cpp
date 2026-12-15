@@ -396,7 +396,11 @@ extern "C" void DrawPlayerIconPrompts(i32 active0, i32 select0, f32 alpha0, i32 
             i32 green;
             i32 blue;
             GetHubPromptColour(&red, &green, &blue);
-            Text_ExpandButtonString((char *)(alternate[player] == dat_00880780 ? "[T]" : "[O]"), text);
+            if (alternate[player] == dat_00880780) {
+                Text_ExpandButtonString("[T]", text);
+            } else {
+                Text_ExpandButtonString("[O]", text);
+            }
             SmartText(text, x, y, 1.0f, .275f, .275f, .275f, align, 255, 255, 255, .6f, 2);
             y = (f32)(y - (HubPromptLabelOffset - .01));
             SmartTextEx(TTab[alternate[player]], x, y, 1.0f, .4f, .25f, .4f, align, red, green, blue, max_width, 1, NULL, 0, 128);
