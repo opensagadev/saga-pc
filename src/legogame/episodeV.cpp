@@ -1359,7 +1359,7 @@ extern "C" void HothBattle_ManageBackgroundCreatures(void) {
     i32 index;
     f32 radius;
     AILOCATOR *spawn;
-    AILOCATOR *entry;
+    i32 count;
     GAMEOBJECT *object;
     if (NOAICREATURES != 0) {
         return;
@@ -1388,10 +1388,10 @@ extern "C" void HothBattle_ManageBackgroundCreatures(void) {
             break;
         }
         object->portal_flags |= APIOBJECT_CAN_SHOOT_OBSTRUCTIONS;
-        for (index = 0; index < set->locator_count; ++index) {
-            entry = &WORLD->ai_sys->locators[set->locator_entries[index]];
-            if (entry == spawn) {
-                object->ai_packet.locator = entry;
+        count = set->locator_count;
+        for (index = 0; index < count; ++index) {
+            if (&WORLD->ai_sys->locators[set->locator_entries[index]] == spawn) {
+                object->ai_packet.locator = &WORLD->ai_sys->locators[set->locator_entries[index]];
                 set->assigned[index] = object->object_id;
                 break;
             }
@@ -1427,10 +1427,10 @@ extern "C" void HothBattle_ManageBackgroundCreatures(void) {
             return;
         }
         object->portal_flags |= APIOBJECT_CAN_SHOOT_OBSTRUCTIONS;
-        for (index = 0; index < set->locator_count; ++index) {
-            entry = &WORLD->ai_sys->locators[set->locator_entries[index]];
-            if (entry == spawn) {
-                object->ai_packet.locator = entry;
+        count = set->locator_count;
+        for (index = 0; index < count; ++index) {
+            if (&WORLD->ai_sys->locators[set->locator_entries[index]] == spawn) {
+                object->ai_packet.locator = &WORLD->ai_sys->locators[set->locator_entries[index]];
                 set->assigned[index] = object->object_id;
                 break;
             }
