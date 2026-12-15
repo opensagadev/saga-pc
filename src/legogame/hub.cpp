@@ -3029,7 +3029,7 @@ extern "C" {
     i32 hub_bonusmode = 0;
     i32 HubDoorNewLevel = 0;
     i32 freeplay_i[2] = {0};
-    f32 HubStatsTime = 0.0f;
+    static f32 HubStatsTime = 0.0f;
     static i32 fpcount = 0;
     f32 selectmodetime = 0.0f;
     i32 HubDoorArea = 0;
