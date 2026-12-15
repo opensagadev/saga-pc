@@ -1073,6 +1073,7 @@ extern "C" i32 SubItemMenu(void *menu) {
     i32 scrolling = 0;
     i32 left = 0;
     i32 right = 0;
+    i32 confirm = 0;
     i32 cancel = 0;
     f32 ypush = 0.0f;
     f32 phase;
@@ -1173,8 +1174,7 @@ extern "C" i32 SubItemMenu(void *menu) {
         } else if (input.right_held != 0) {
             right = 1;
         } else if (input.confirm != 0 && ShopExit == 0) {
-            SelectSubItem();
-            goto finish;
+            confirm = 1;
         } else if (input.cancel != 0) {
             cancel = 1;
         }
@@ -1221,8 +1221,10 @@ extern "C" i32 SubItemMenu(void *menu) {
             ShopExit = 1;
             GameAudio_PlaySfx(0x31, NULL, 0, 0);
         }
+        if (confirm != 0) {
+            SelectSubItem();
+        }
     }
-finish:
     if (ShopExit != 0 && ShopSlideTimer < 0.0f) {
         ShopSlideTimer = 0.125f;
         ShopExit = 0;
