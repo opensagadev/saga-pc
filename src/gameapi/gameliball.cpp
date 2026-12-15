@@ -24918,8 +24918,7 @@ extern "C" void NewTerrainScaleYMask(NUVEC *position, NUVEC *movement, u8 *hit_f
                     wall_limit = 0.707f;
                 }
 
-                TERRAIN_GROUP *group = &CurrentTerrain->groups[TerI->terrain_group_index];
-                if (group->chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
+                if (CurrentTerrain->groups[TerI->terrain_group_index].chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
                     wall_limit =
                         (TerI->hit_type & TERRAIN_HIT_TYPE_CLASS_MASK) > TERRAIN_HIT_TYPE_FACE && (f64)0.95f > wall_limit ? 0.98f : 0.707f;
                 } else {
@@ -24939,8 +24938,10 @@ extern "C" void NewTerrainScaleYMask(NUVEC *position, NUVEC *movement, u8 *hit_f
                     wall_limit = 1.1f;
                 }
 
-                if (TerI->impact_normal.y >= wall_limit && group->chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
-                    CurrentTerrain->platforms[group->scene_index].flags |= TERRAIN_PLATFORM_FLAG_COLLIDED;
+                if (TerI->impact_normal.y >= wall_limit &&
+                    CurrentTerrain->groups[TerI->terrain_group_index].chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
+                    CurrentTerrain->platforms[CurrentTerrain->groups[TerI->terrain_group_index].scene_index].flags |=
+                        TERRAIN_PLATFORM_FLAG_COLLIDED;
                 }
             }
 
