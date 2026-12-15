@@ -1142,7 +1142,7 @@ extern "C" {
         Hub_UpdateKit();
     }
 
-    f32 MenuNewGameY = -0.5f;
+    static f32 MenuNewGameY = -0.5f;
     /* These bytes are MENUEXITR, MENUEXITG and the MENULOST* blend
        endpoints; MenuDrawPauseRestart/Exit and InitGameAfterConfig address all eight. */
     u8 AlternateHudColourBytes[8] = {255, 191, 191, 95, 128, 255, 31, 128};
