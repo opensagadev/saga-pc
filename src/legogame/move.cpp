@@ -3656,7 +3656,7 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
         context == CHARACTER_CONTEXT_LAND_COMBO_JUMP || context == CHARACTER_CONTEXT_SWIPE ||
         (context == CHARACTER_CONTEXT_LAND_LUNGE && object->id != (u16)id_THEEMPEROR) || context == CHARACTER_CONTEXT_LAND_SLAM ||
         (context == CHARACTER_CONTEXT_BIG_JUMP && object->player.context_phase == 1) ||
-        ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && Cheat_PowerUpActive(object->player_index))) {
+        (object->player_controlled != 0 && Cheat_PowerUpActive(object->player_index))) {
         object->player.sabre_flags |= SABRE_STREAK;
     }
     if (object->id == (u16)id_IMPERIALGUARD) {
@@ -3852,8 +3852,8 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
             AddGameDebris(WORLD->game_debris_sys, effect, &points[nearest_point]);
             if (!CannotKill(nearest)) {
                 i32 damage = object->player.sabre_damage;
-                if (damage > 0 && (nearest->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
-                    damage = (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && Player_HasDoubleWeaponDamage(object) ? 2 : 1;
+                if (damage > 0 && nearest->player_controlled != 0) {
+                    damage = object->player_controlled != 0 && Player_HasDoubleWeaponDamage(object) ? 2 : 1;
                 }
                 ObjHitObj(object, nearest, damage, (u16)(ObjHitObj_Flags(object) | 0x100), 0, 1);
             } else {
@@ -3863,9 +3863,8 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
             return;
         }
         if ((object->player.sabre_flags & SABRE_DAMAGE) != 0 &&
-            ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 ||
-             (object->portal_flags & APIOBJECT_CAN_HIT_FORCE_OBJECTS) != 0 || object->use_action == 5)) {
-            if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 && object->model_draw_result == 0) {
+            (object->player_controlled != 0 || (object->portal_flags & APIOBJECT_CAN_HIT_FORCE_OBJECTS) != 0 || object->use_action == 5)) {
+            if (object->player_controlled == 0 && object->model_draw_result == 0) {
                 if (object->player.blowup_target != NULL) {
                     /* Prefix view of the GizmoBlowUpOpponent result. */
                     GizmoBlowupBlowup(object->player.blowup_target, 1, -1, 1, NULL, 1);
