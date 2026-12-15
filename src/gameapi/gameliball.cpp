@@ -14948,8 +14948,8 @@ extern "C" void ScanWallSplineTerrain(i32 scan_type, i32 terrain_mask, i32 scan_
                     }
                 }
             }
-            WallSplCount = wall_count;
         }
+        WallSplCount = wall_count;
     }
     TerrOverRideScan = NULL;
 }
