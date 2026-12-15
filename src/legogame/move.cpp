@@ -9772,10 +9772,10 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
     }
 
     if (object->ground_flags != 0 && object->floor_surface != -1) {
-        turn_rate = TerSurface[object->floor_surface].movement_scale;
-        if (turn_rate != 1.0f) {
-            seek_rates.x *= turn_rate;
-            seek_rates.z *= turn_rate;
+        f32 scale = TerSurface[object->floor_surface].movement_scale;
+        if (scale != 1.0f) {
+            seek_rates.x *= scale;
+            seek_rates.z *= scale;
         }
     }
     if (object->player.character_context == CHARACTER_CONTEXT_DOOMED) {
