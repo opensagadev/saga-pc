@@ -64,7 +64,7 @@ typedef struct numemblk_s {  // size 0x10
     i16 free_count;          // 0xe
 } NUMEMBLK;
 
-i32 decode_buffer_left = 0;
+static i32 decode_buffer_left = 0;
 char NuFParBuffers[4][0x1000] = {0};
 FILEINFO file_info[33] = {0};
 PC_FILEEXTINFO extensions[64] = {0};
@@ -72,11 +72,13 @@ PC_NUFILE_READBLOCK nufile_blkinfo[1024] = {0};
 static i32 decode_buffer_pos = 0;
 static u8 decode_buffer[262144] = {0};
 static u8 read_buffer[0x40000] = {0};
-i32 read_buffer_size = 0;
-static NUDATOPENFILEINFO *unpack_file_odi = 0;
-static PC_NUDATFILEINFO *unpack_file_info;
+// The sizes are volatile as in the Android build (retail reloads them at every use). Retail also reads
+// and writes the position fields behind both unpack pointers one half at a time, in order.
+static volatile i32 read_buffer_size = 0;
+static volatile NUDATOPENFILEINFO *unpack_file_odi = 0;
+static volatile PC_NUDATFILEINFO *unpack_file_info;
 i32 NuApiTextLine = 0;
-static i32 read_buffer_decoded_size = 0;
+static volatile i32 read_buffer_decoded_size = 0;
 NUFPAR NuFParRecords[4] = {0};
 
 struct NUPPHEADER {    // size 0xc
@@ -1636,7 +1638,7 @@ u16 bad_fluff[26] = {
     '!', '$', '%', '^', '&', '*', '(', ')', '_', '+', '-', '=', '{', '}', '[', ']', '@', '~', '#', '?', '<', '>', ',', '.', ' ', 0,
 };
 static NUFILE_WRITEBLOCK nufile_wblkinfo[1024];
-static PC_NUDATFILEINFO *unpack_file_info = 0;
+static volatile PC_NUDATFILEINFO *unpack_file_info = 0;
 static i32 ref_count;
 i32 DontDoFileUpperCaseHack = 0;
 static NUDATHDR *curr_dat = 0;
@@ -1911,13 +1913,11 @@ i32 NuDatFileLoadBuffer(NUDATHDR *header, char *filepath, void *destination, i32
 i32 NuDatFileRead(NUFILE file, void *destination, i32 size) {
     PC_NUDATFILEINFO *info = &pc_dat_file_infos[file - 0x800];
     NUDATOPENFILEINFO *open_file = &info->header->open_files[info->open_file_index];
-    i64 remaining;
     i32 to_read;
     i32 bytes_read;
 
     if (info->compression_mode == 2) {
         i32 total_read = 0;
-        u8 *output = destination;
         while (size != 0) {
             if (decode_buffer_left == 0) {
                 NuDatFileDecodeNext();
@@ -1930,8 +1930,8 @@ i32 NuDatFileRead(NUFILE file, void *destination, i32 size) {
                 decode_buffer_left = read_buffer_decoded_size;
             }
             bytes_read = size < decode_buffer_left ? size : decode_buffer_left;
-            memcpy(output, decode_buffer + decode_buffer_pos, bytes_read);
-            output += bytes_read;
+            memcpy(destination, decode_buffer + decode_buffer_pos, bytes_read);
+            destination = (u8 *)destination + bytes_read;
             decode_buffer_pos += bytes_read;
             decode_buffer_left -= bytes_read;
             size -= bytes_read;
@@ -1945,8 +1945,7 @@ i32 NuDatFileRead(NUFILE file, void *destination, i32 size) {
         open_file->position = info->position;
     }
 
-    remaining = info->file_length + info->start - info->position;
-    to_read = (i32)MIN(size, MAX(0, remaining));
+    to_read = (i32)MIN(size, MAX(0, info->file_length + info->start - info->position));
     if (to_read != 0) {
         bytes_read = NuFileRead(open_file->dat_file, destination, to_read);
         if (bytes_read >= 0) {
