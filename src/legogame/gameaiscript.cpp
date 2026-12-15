@@ -3756,66 +3756,65 @@ extern "C" i32 Action_SnapToLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPA
     random_count = 0;
     check_terrain = 1;
     name = NULL;
-    if (first_time == 0) {
-        return 1;
-    }
-    if (packet != NULL && packet->owner != NULL && packet->owner->objptr != NULL) {
-        object = packet->owner->objptr;
-    }
-    for (i = 0; i < param_count; ++i) {
-        if ((value = NuStrIStr(params[i], "name")) != NULL) {
-            name = value + 5;
-        } else if (NuStrIStr(params[i], "personal") != NULL) {
-            personal = 1;
-        } else if (NuStrIStr(params[i], "indexed") != NULL) {
-            indexed = 1;
-        } else if ((value = NuStrIStr(params[i], "random")) != NULL) {
-            random_count = (i32)AIParamToFloat(processor, value + 9);
-        } else if ((value = NuStrIStr(params[i], "character")) != NULL) {
-            object = GetNamedGameObject(sys, value + 10);
-        } else if ((value = NuStrIStr(params[i], "player=")) != NULL) {
-            player = (i32)AIParamToFloat(processor, value + 7) - 1;
-            if ((u32)player <= 1) {
-                object = Player[player];
-            }
-        } else if (NuStrIStr(params[i], "dont_check_terrain") != NULL) {
-            check_terrain = 0;
+    if (first_time != 0) {
+        if (packet != NULL && packet->owner != NULL && packet->owner->objptr != NULL) {
+            object = packet->owner->objptr;
         }
-    }
-    if (object == NULL && packet != NULL && packet->owner != NULL && packet->owner->objptr != NULL) {
-        object = packet->owner->objptr;
-    }
-    if (object != NULL) {
-        locator = object->ai_packet.locator;
-        if (name != NULL) {
-            if (indexed && object->player_index != -1) {
-                sprintf(locator_name, "%s_%d", name, object->player_index);
-            } else if (personal && object->character_data != NULL) {
-                sprintf(locator_name, "%s_%s", name, object->character_data->name);
-            } else if (random_count != 0) {
-                sprintf(locator_name, "%s_%d", name, NuRand(NULL) % random_count);
-            } else {
-                sprintf(locator_name, name);
+        for (i = 0; i < param_count; ++i) {
+            if ((value = NuStrIStr(params[i], "name")) != NULL) {
+                name = value + 5;
+            } else if (NuStrIStr(params[i], "personal") != NULL) {
+                personal = 1;
+            } else if (NuStrIStr(params[i], "indexed") != NULL) {
+                indexed = 1;
+            } else if ((value = NuStrIStr(params[i], "random")) != NULL) {
+                random_count = (i32)AIParamToFloat(processor, value + 9);
+            } else if ((value = NuStrIStr(params[i], "character")) != NULL) {
+                object = GetNamedGameObject(sys, value + 10);
+            } else if ((value = NuStrIStr(params[i], "player=")) != NULL) {
+                player = (i32)AIParamToFloat(processor, value + 7) - 1;
+                if ((u32)player <= 1) {
+                    object = Player[player];
+                }
+            } else if (NuStrIStr(params[i], "dont_check_terrain") != NULL) {
+                check_terrain = 0;
             }
-            locator = AIPathFindLocator(sys, locator_name);
         }
-        if (locator != NULL) {
-            object->position = locator->position;
-            object->movement_angle = locator->rotation;
-            object->facing_angle = locator->rotation;
-            object->movement_facing_angle = locator->rotation;
-            object->ai_packet.path_info = locator->path_info;
-            object->collision_position = object->position;
-            object->initial_position = object->position;
-            plr_lastpos = object->collision_position;
-            object->start_position = object->collision_position;
-            object->respawn_position = object->position;
-            object->last_safe_position = object->position;
-            object->ai_update_position = object->position;
-            object->velocity = v000;
-            InitSurfaceInfo(object);
-            if (check_terrain != 0) {
-                SetObjOnSurface(object, 0);
+        if (object == NULL && packet != NULL && packet->owner != NULL && packet->owner->objptr != NULL) {
+            object = packet->owner->objptr;
+        }
+        if (object != NULL) {
+            locator = object->ai_packet.locator;
+            if (name != NULL) {
+                if (indexed && object->player_index != -1) {
+                    sprintf(locator_name, "%s_%d", name, object->player_index);
+                } else if (personal && object->character_data != NULL) {
+                    sprintf(locator_name, "%s_%s", name, object->character_data->name);
+                } else if (random_count != 0) {
+                    sprintf(locator_name, "%s_%d", name, NuRand(NULL) % random_count);
+                } else {
+                    sprintf(locator_name, name);
+                }
+                locator = AIPathFindLocator(sys, locator_name);
+            }
+            if (locator != NULL) {
+                object->position = locator->position;
+                object->movement_angle = locator->rotation;
+                object->facing_angle = locator->rotation;
+                object->movement_facing_angle = locator->rotation;
+                object->ai_packet.path_info = locator->path_info;
+                object->collision_position = object->position;
+                object->initial_position = object->position;
+                plr_lastpos = object->collision_position;
+                object->start_position = object->collision_position;
+                object->respawn_position = object->position;
+                object->last_safe_position = object->position;
+                object->ai_update_position = object->position;
+                object->velocity = v000;
+                InitSurfaceInfo(object);
+                if (check_terrain != 0) {
+                    SetObjOnSurface(object, 0);
+                }
             }
         }
     }
