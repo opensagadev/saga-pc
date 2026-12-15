@@ -415,8 +415,7 @@ void ManageGameObjects(void) {
                             GetTakeOverPos(vehicle, &object->position);
                             TakeOverGameObject(object, object->player.takeover_owner, 0, 1);
                         }
-                        if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && WORLD->current_level == SPEEDERCHASEA_LDATA &&
-                            disable_narrow_socks == 0) {
+                        if (object->player_controlled != 0 && WORLD->current_level == SPEEDERCHASEA_LDATA && disable_narrow_socks == 0) {
                             GameCam_Blend(GameCam, 0.5f, 0.0f, 0);
                         }
                     } else if (WORLD->current_level == PODSPRINTA_LDATA) {
