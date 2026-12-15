@@ -21444,22 +21444,18 @@ extern "C" {
         if (edanim_params_used == 64) {
             return -1;
         }
-        index = edanim_next_param;
-        start = index;
-        if (AnimParams[index].instance_id != -1) {
-            do {
-                if (++index > 64) {
-                    index = 0;
-                }
-                if (index == start) {
-                    edanim_next_param = index;
-                    return -1;
-                }
-            } while (AnimParams[index].instance_id != -1);
-            edanim_next_param = index;
+        start = edanim_next_param;
+        while (AnimParams[edanim_next_param].instance_id != -1) {
+            edanim_next_param++;
+            if (edanim_next_param > 64) {
+                edanim_next_param = 0;
+            }
+            if (edanim_next_param == start) {
+                return -1;
+            }
         }
-        AnimParams[index].instance_id = instance_id;
-        AnimParams[index].effect_count = 0;
+        AnimParams[edanim_next_param].instance_id = instance_id;
+        AnimParams[edanim_next_param].effect_count = 0;
         NuGScnGetSpecial(&special, edbits_base_scene, instance_id);
         AnimParams[edanim_next_param].platform_id = FindPlatInst(NuSpecialGetInstanceix(&special));
         AnimParams[edanim_next_param].bounce_impulse = 0.0f;
