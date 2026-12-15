@@ -1685,7 +1685,8 @@ i32 GizForce_FindBestForceTarget(void *system_ptr, GAMEOBJECT *object) {
                 }
                 last = force->group->forces[force->group->member_count - 1];
                 if (last != NULL &&
-                    ((last->anim_set->flags & (GAMEANIMSET_PLAYING | GAMEANIMSET_STOPPED | GAMEANIMSET_IN_ACTIVE_LIST)) != 0 ||
+                    ((last->anim_set->flags & GAMEANIMSET_PLAYING) != 0 || (last->anim_set->flags & GAMEANIMSET_STOPPED) != 0 ||
+                     (last->anim_set->flags & GAMEANIMSET_IN_ACTIVE_LIST) != 0 ||
                      last->using_object != NULL)) {
                     continue;
                 }
