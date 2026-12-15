@@ -411,8 +411,8 @@ void Customiser_LoadAll(CUSTOMISER_CONFIG *customiser, WORLDINFO *world) {
             CustomiserLoadTrace(customiser->categories[category]->scene_file);
         }
         for (piece = 0; piece < customiser->piece_counts[category]; ++piece) {
-            CUSTOM_ACCESSORY_RESOURCE *resource = &resources[piece];
             NuStrCpy(piece_name, customiser->piece_sets[category][piece].name);
+            CUSTOM_ACCESSORY_RESOURCE *resource = &resources[piece];
             NuStrCpy(path, "chars\\weirdo\\");
             NuStrCat(path, customiser->categories[category]->name);
             NuStrCat(path, "\\");
