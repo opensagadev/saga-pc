@@ -3722,12 +3722,9 @@ extern "C" {
         i32 index;
         for (index = 0; index < MAXPARTS; ++index, ++part) {
             if ((part->active & PART_IN_USE) != 0 && part->source_special != NULL && part->special.scene == scene) {
-                nuhspecial_s *special = &part->special;
-                special->scene = NULL;
-                special->special = NULL;
-                special->display_special = NULL;
-                part->active &= ~PART_IN_USE;
+                memset(&part->special, 0, sizeof(part->special));
                 part->source_special = NULL;
+                part->active &= ~PART_IN_USE;
             }
         }
     }
