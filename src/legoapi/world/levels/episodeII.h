@@ -122,7 +122,6 @@ typedef struct JEDIB_NETPACKET { // size 0x20
 extern "C" {
 #endif
     extern JEDIB_STATE jedi_b;
-    extern i32 JediBActiveCount;
     extern i16 id_PADMECLAWED;
     extern i16 id_JARJARBINKS;
     extern i16 id_OBIWANKENOBIJEDIMASTER;

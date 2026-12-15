@@ -173,7 +173,7 @@ extern "C" void DrawPaintLights(void) {
 }
 
 extern "C" i32 PAINTPUZZLESTAGE = 0;
-i32 JediBActiveCount = 0;
+static i32 JediBActiveCount = 0;
 extern "C" i32 painttry = 0;
 AREA_DATA *KAMINO_ADATA = 0;
 struct gizmo_s *paintobst[6] = {0};
@@ -863,25 +863,24 @@ void JediB_Update(WORLDINFO *world) {
             }
             baddie->object = AddDynamicCreature(baddie->id, &spawn_position, baddie->angle, "gen_bdroids", &baddie->locator.path_info, NULL,
                                                 1, NULL, NULL, 0, 0);
-            if (baddie->object == NULL) {
-                continue;
-            }
-            baddie->object->ai_packet.locator = &baddie->locator;
-            baddie->object->tag_object_callback = JediBKilledCallback;
-            if (baddie->id == id_BOB) {
-                if (baddie->saved_layer_mask == 0) {
-                    baddie->saved_layer_mask = baddie->object->layer_mask;
-                    if (baddie->object->flags_ef0 & 0x200) {
-                        baddie->flags |= 4;
+            if (baddie->object != NULL) {
+                baddie->object->ai_packet.locator = &baddie->locator;
+                baddie->object->tag_object_callback = JediBKilledCallback;
+                if (baddie->id == id_BOB) {
+                    if (baddie->saved_layer_mask == 0) {
+                        baddie->saved_layer_mask = baddie->object->layer_mask;
+                        if (baddie->object->flags_ef0 & 0x200) {
+                            baddie->flags |= 4;
+                        } else {
+                            baddie->flags &= ~4u;
+                        }
                     } else {
-                        baddie->flags &= ~4u;
-                    }
-                } else {
-                    baddie->object->layer_mask = baddie->saved_layer_mask;
-                    if (baddie->flags & 4) {
-                        baddie->object->flags_ef0 |= 0x200;
-                    } else {
-                        baddie->object->flags_ef0 &= ~0x200u;
+                        baddie->object->layer_mask = baddie->saved_layer_mask;
+                        if (baddie->flags & 4) {
+                            baddie->object->flags_ef0 |= 0x200;
+                        } else {
+                            baddie->object->flags_ef0 &= ~0x200u;
+                        }
                     }
                 }
             }
