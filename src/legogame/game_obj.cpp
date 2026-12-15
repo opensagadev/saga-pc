@@ -2801,34 +2801,32 @@ i32 KillGameObject(GAMEOBJECT *object, i32 reason, i32 unused) {
     if (group != NULL) {
         group->member_is_alive &= ~(u32)((u64)1 << object->ai_packet.group_member_index);
         AIROW *row = &object->ai_packet.group->rows[object->ai_packet.group_row];
-        row->is_alive &= ~(u8)((u64)1 << (object->ai_packet.group_member_index - object->ai_packet.group_row * group->count_across));
-        group = object->ai_packet.group;
-        if (group->leader == (APIOBJECT *)object) {
-            group->leader = NULL;
-            if ((group->flags & AIGROUP_REVERSED) != 0) {
-                for (i = group->member_count - 1; i >= 0; --i) {
-                    if (group->members[i] != NULL) {
-                        candidate = group->members[i]->owner;
+        row->is_alive &= ~(u8)((u64)1 << (object->ai_packet.group_member_index - object->ai_packet.group_row * object->ai_packet.group->count_across));
+        if (object->ai_packet.group->leader == (APIOBJECT *)object) {
+            object->ai_packet.group->leader = NULL;
+            if ((object->ai_packet.group->flags & AIGROUP_REVERSED) != 0) {
+                for (i = object->ai_packet.group->member_count - 1; i >= 0; --i) {
+                    if (object->ai_packet.group->members[i] != NULL) {
+                        candidate = object->ai_packet.group->members[i]->owner;
                         if (object != candidate && (candidate->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 &&
                             (candidate->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 && candidate->dead == 0) {
-                            group->leader = (APIOBJECT *)candidate;
+                            object->ai_packet.group->leader = (APIOBJECT *)candidate;
                             break;
                         }
                     }
                 }
             } else {
                 for (i = 0; i < object->ai_packet.group->member_count; ++i) {
-                    group = object->ai_packet.group;
-                    if (group->members[i] == NULL) {
-                        continue;
-                    }
-                    candidate = group->members[i]->owner;
-                    if (candidate == NULL) {
-                        group->members[i] = NULL;
-                    } else if (object != candidate && (candidate->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 &&
-                               (candidate->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 && candidate->dead == 0) {
-                        group->leader = (APIOBJECT *)candidate;
-                        break;
+                    if (object->ai_packet.group->members[i] != NULL) {
+                        candidate = object->ai_packet.group->members[i]->owner;
+                        if (candidate != NULL && object != candidate && (candidate->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 &&
+                            (candidate->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 && candidate->dead == 0) {
+                            object->ai_packet.group->leader = (APIOBJECT *)candidate;
+                            break;
+                        }
+                        if (candidate == NULL) {
+                            object->ai_packet.group->members[i] = NULL;
+                        }
                     }
                 }
             }
@@ -2924,10 +2922,8 @@ i32 KillGameObject(GAMEOBJECT *object, i32 reason, i32 unused) {
         i32 respawn;
         u32 limit;
         f32 delay;
-        if (requested_reason == KILL_REASON_TAKEN_OVER) {
-            object->flags_1fc_word &= ~APIOBJECT_FLAG_CHARACTER;
-            object->ai_packet.reset_mode = AIPACKET_RESET_DISABLED;
-        } else {
+        persistent = 0;
+        if (requested_reason != KILL_REASON_TAKEN_OVER) {
             persistent = object->respawnable;
             respawn = 0;
             creature = NULL;
@@ -2947,10 +2943,9 @@ i32 KillGameObject(GAMEOBJECT *object, i32 reason, i32 unused) {
                     }
                 }
             }
-            if (!persistent) {
-                object->flags_1fc_word &= ~APIOBJECT_FLAG_CHARACTER;
-                object->ai_packet.reset_mode = AIPACKET_RESET_DISABLED;
-            } else if (respawn && creature != NULL) {
+        }
+        if (persistent) {
+            if (respawn && creature != NULL) {
                 object->flags_1fc_word &= ~APIOBJECT_FLAG_CHARACTER;
                 object->ai_packet.reset_mode = AIPACKET_RESET_STAGGERED;
                 delay = (f32)(1.0 - ((f64)Game.difficulty - 1.0) / 9.0);
@@ -2963,6 +2958,9 @@ i32 KillGameObject(GAMEOBJECT *object, i32 reason, i32 unused) {
             } else {
                 object->invulnerable_timer = 1.0f;
             }
+        } else {
+            object->flags_1fc_word &= ~APIOBJECT_FLAG_CHARACTER;
+            object->ai_packet.reset_mode = AIPACKET_RESET_DISABLED;
         }
     }
     if (object->player.torpedo != NULL && object->player_index == -1) {
