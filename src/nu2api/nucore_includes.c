@@ -72,8 +72,8 @@ PC_NUFILE_READBLOCK nufile_blkinfo[1024] = {0};
 static i32 decode_buffer_pos = 0;
 static u8 decode_buffer[262144] = {0};
 static u8 read_buffer[0x40000] = {0};
-// The sizes are volatile as in the Android build (retail reloads them at every use). Retail also reads
-// and writes the position fields behind both unpack pointers one half at a time, in order.
+// The decode sizes and the records behind the unpack pointers are volatile: every use reloads them, and
+// the 64-bit positions are read and written one half at a time, in order.
 static volatile i32 read_buffer_size = 0;
 static volatile NUDATOPENFILEINFO *unpack_file_odi = 0;
 static volatile PC_NUDATFILEINFO *unpack_file_info;
