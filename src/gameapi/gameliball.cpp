@@ -20894,7 +20894,6 @@ extern "C" {
                 position.y = chunk->position.y;
                 position.z = chunk->position.z;
             }
-            drawn = 1;
             NuMtxTranslate(&matrix, &position);
             if (pass == 4) {
                 NuMtxMulVU0(&matrix, &matrix, NuCameraGetMtx());
@@ -20926,6 +20925,7 @@ extern "C" {
                                     &matrix, 0, effect->particle_parameter_a, effect->particle_parameter_b, effect->clip_extent,
                                     effect->camera_cutoff_radius);
             }
+            drawn = 1;
         }
         if (drawn != 0) {
             g_renderingDebris = g_renderingDebris == 0;
