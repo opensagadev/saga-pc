@@ -6105,7 +6105,7 @@ void AIWander(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32 checks) {
                     } else {
                         packet->movement_target_direction = 1;
                     }
-                    if (target->traversal_flags[packet->movement_target_direction] == 0) {
+                    if (packet->movement_target->traversal_flags[packet->movement_target_direction] == 0) {
                         break;
                     }
                 }
@@ -6121,8 +6121,8 @@ void AIWander(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32 checks) {
             AISysCharacterSetPathCnx(packet, &object->position, packet->movement_target, packet->movement_target_direction);
             packet->goal_path_node =
                 &packet->path_info.path->nodes[packet->path_info.connection->node_indices[packet->path_info.direction == 0]];
-            packet->movement_stopping_distance = 0.0f;
             packet->movement_destination = packet->goal_path_node->position;
+            packet->movement_stopping_distance = 0.0f;
             packet->movement_target = NULL;
         } else {
             packet->movement_destination =
