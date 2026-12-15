@@ -3973,7 +3973,6 @@ f32 AIPathNodeDistanceToPathNode(AIPATH *path, i32 start_node, i32 destination_n
     AIPATHROUTE *route = NULL;
     f32 *cached_distance = NULL;
     f32 distance = 0.0f;
-    i32 connection_index;
     i32 node_index;
 
     if (path->route_matrix == NULL) {
@@ -4008,16 +4007,13 @@ f32 AIPathNodeDistanceToPathNode(AIPATH *path, i32 start_node, i32 destination_n
     }
 
     while (node != destination) {
+        i32 connection_index = 0xff;
         if (route != NULL) {
             if (((u64)destination->route_membership_mask & ((u64)1 << route_index)) != 0) {
                 if (route->node_routes[node_index] < route->route_count && route->node_routes[destination_node] < route->route_count) {
                     connection_index = route->route_nodes[route->node_routes[node_index]][route->node_routes[destination_node]];
                 } else {
                     AIScriptMissingStateDiagnosticAlternate(route->name, node_index, destination_node);
-                    if (cached_distance != NULL) {
-                        *cached_distance = FLT_MAX;
-                    }
-                    return FLT_MAX;
                 }
             } else {
                 f32 nearest = FLT_MAX;
@@ -4040,14 +4036,14 @@ f32 AIPathNodeDistanceToPathNode(AIPATH *path, i32 start_node, i32 destination_n
                         nearest = candidate;
                     }
                 }
-                if (nearest == FLT_MAX) {
-                    if (cached_distance != NULL) {
-                        *cached_distance = FLT_MAX;
-                    }
-                    return FLT_MAX;
+                if (nearest != FLT_MAX) {
+                    distance += nearest;
+                    break;
                 }
-                distance += nearest;
-                break;
+                if (cached_distance != NULL) {
+                    *cached_distance = FLT_MAX;
+                }
+                return FLT_MAX;
             }
         } else {
             connection_index = path->route_matrix[node_index][destination_node];
