@@ -572,14 +572,11 @@ void Tag_Check(GAMEOBJECT *object) {
                 result = (object->flags_ef4 & APIOBJECT_CAN_BE_CARRIED) != 0
                              ? TakeOverYoda(object, target, 0, 1)
                              : TagCode(object, target, (object->player.tag_flags >> 3) & 1, 0, 1);
-                if (result == 0) {
-                    object->player.tag_flags &= ~APIOBJECT_TAG_PENDING;
-                }
             } else {
-                object->player.tag_flags &= ~APIOBJECT_TAG_PENDING;
                 object->player.pending_tag_target = NULL;
             }
-        } else {
+        }
+        if (result == 0) {
             object->player.tag_flags &= ~APIOBJECT_TAG_PENDING;
         }
     }
