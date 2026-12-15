@@ -1356,12 +1356,12 @@ extern "C" void Hub_UpdateFreePlaySelect(void) {
                 }
                 if (select && freeplay_time[player] <= 0) {
                     if (freeplay_selected[player] == 0) {
-                        if (Collection_Got(collection->list[freeplay_i[player]].id) == 0) {
-                            GameAudio_PlaySfx(0x32, NULL, 0, 0);
-                        } else {
+                        if (Collection_Got(collection->list[freeplay_i[player]].id) != 0) {
                             freeplay_selected[player] = 1;
                             freeplay_time[player] = HubFreePlaySelectionWait;
                             GameAudio_PlaySfx(0x30, NULL, 0, 0);
+                        } else {
+                            GameAudio_PlaySfx(0x32, NULL, 0, 0);
                         }
                     } else if (freeplay_selected[player] == 1) {
                         freeplay_selected[player] = 2;
