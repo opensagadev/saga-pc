@@ -3745,26 +3745,32 @@ extern "C" {
             CutSceneCameraMatrix = camera->matrix;
         } else {
             ANI3_HEADER *animation;
-            ANI3_HEADER *focus = (ANI3_HEADER *)system->focus_animation;
-            if ((instance->scene->version & 0xff) >= 5 && focus != NULL && focus->magic >= 0x414e4934 && focus->magic <= 0x414e4935) {
-                f32 *values = NuAnimCurveExtractAllNodeCurves_3(focus, camera->animation_node, instance->render_frame, NULL);
-                CutSceneFStop = values[2];
-                CutSceneCameraFocalLength = (f32)(values[0] * (f64)1.3f);
-                if ((camera->focus_flags & 2) != 0) {
-                    CutSceneFocusDistance = values[1];
-                } else if (system->focus_state_animation != NULL && state->focus_index >= 0) {
-                    CUT_LOAD_LOCATOR *locator = &instance->scene->locator_system->locators[state->focus_index];
-                    if (locator->animation != NULL) {
-                        NUMTX focus_matrix;
-                        NuGCutLocatorCalcMtx(locator, frame, &focus_matrix, NULL);
-                        if ((locator->flags & CUTLOC_PIVOT) != 0) {
-                            NuMtxPreTranslate(&focus_matrix, &locator->pivot);
+            ANI3_HEADER *focus;
+            if ((instance->scene->version & 0xff) >= 5) {
+                focus = (ANI3_HEADER *)system->focus_animation;
+                if (focus != NULL && focus->magic >= 0x414e4934 && focus->magic <= 0x414e4935) {
+                    f32 *values = NuAnimCurveExtractAllNodeCurves_3(focus, camera->animation_node, instance->render_frame, NULL);
+                    CutSceneFStop = values[2];
+                    CutSceneCameraFocalLength = (f32)(values[0] * (f64)1.3f);
+                    if ((camera->focus_flags & 2) != 0) {
+                        CutSceneFocusDistance = values[1];
+                    } else if (system->focus_state_animation != NULL) {
+                        i32 focus_index = state->focus_index;
+                        if (focus_index >= 0) {
+                            CUT_LOAD_LOCATOR *locator = &instance->scene->locator_system->locators[focus_index];
+                            if (locator->animation != NULL) {
+                                NUMTX focus_matrix;
+                                NuGCutLocatorCalcMtx(locator, frame, &focus_matrix, NULL);
+                                if ((locator->flags & CUTLOC_PIVOT) != 0) {
+                                    NuMtxPreTranslate(&focus_matrix, &locator->pivot);
+                                }
+                                if ((instance->flags_88 & NUGCUTSCENE_INST_OWN_MATRIX) != 0) {
+                                    NuMtxMul(&focus_matrix, &focus_matrix, &instance->matrix);
+                                }
+                                NuMtxGetTranslation(&focus_matrix, &CutSceneFocusLocation);
+                                CutSceneUseFocusLocation = 1;
+                            }
                         }
-                        if ((instance->flags_88 & NUGCUTSCENE_INST_OWN_MATRIX) != 0) {
-                            NuMtxMul(&focus_matrix, &focus_matrix, &instance->matrix);
-                        }
-                        NuMtxGetTranslation(&focus_matrix, &CutSceneFocusLocation);
-                        CutSceneUseFocusLocation = 1;
                     }
                 }
             }
