@@ -6576,10 +6576,10 @@ i32 StartSlide(GAMEOBJECT *object, i32 check_contact) {
         (object->contact_count != 0 && can_slide != 0 && object->collision_position.y > object->contact_position.y &&
          CanObjSlide(object, (i8)object->contact_material[0]) != 0)) {
         object->player.character_context = CHARACTER_CONTEXT_SLIDE;
-        object->player.context_duration = 0.25f;
         result = 1;
         object->player.context_animation = object->character_model->model_data_b[106] != NULL ? 106 : 5;
         object->player.jump_variant_state = 0;
+        object->player.context_duration = 0.25f;
     }
     return result;
 }
