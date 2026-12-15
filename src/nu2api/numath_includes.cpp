@@ -2728,8 +2728,7 @@ void VuQuatSlerpFast(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
                 (((v * 2.3154014343163e-05 - 0.0013853708514943719) * v + 0.04166358336806297) * v - 0.4999990463256836) * v;
         from_factor = sin_u * inverse_sine;
         to_factor = sin_v * inverse_sine;
-        source = _mm_load_ps(&from->x);
-        result = fun_005b2ff0(&source, &end, from_factor, to_factor);
+        result = fun_005b2ff0((const __m128 *)from, &end, from_factor, to_factor);
         _mm_store_ps(&out->x, _mm_load_ps(&result.x));
     }
 }
