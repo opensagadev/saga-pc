@@ -5084,6 +5084,7 @@ static i32 RowMoveTowards(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT
     NUVEC centre;
     AIPACKET *ai;
     AIPATHNODE *nodes;
+    AIPATHCNX *next;
     AIPATHCNX *connection = row->path_info.connection;
     AIPATHNODE *node1;
     APIOBJECT *object;
@@ -5113,27 +5114,27 @@ static i32 RowMoveTowards(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT
                 }
             }
         }
-        if (row->next_connection != NULL) {
-            reverse = row->next_connection->node_indices[0] != direction_node;
-            if (row->next_connection->traversal_flags[reverse] == 0) {
-                if (row->path_info.direction != 0) {
-                    i16 rotation = row->path_info.connection->rotation;
-                    angle = NuAngAdd(0x8000, rotation);
-                } else {
-                    angle = row->path_info.connection->rotation;
-                }
-                if (row->path_info.connection->node_indices[row->path_info.direction == 0] == row->next_connection->node_indices[0]) {
-                    row->next_direction = 0;
-                    difference = row->next_connection->rotation;
-                } else {
-                    row->next_direction = 1;
-                    difference = NuAngAdd(0x8000, row->next_connection->rotation);
-                }
-                if (NuAngSub(difference, angle) < 0) {
-                    row->flags |= 1;
-                } else {
-                    row->flags &= ~1;
-                }
+        next = row->next_connection;
+        if (next != NULL) {
+            reverse = next->node_indices[0] != direction_node;
+        }
+        if (next != NULL && next->traversal_flags[reverse] == 0) {
+            if (row->path_info.direction != 0) {
+                angle = NuAngAdd(0x8000, row->path_info.connection->rotation);
+            } else {
+                angle = row->path_info.connection->rotation;
+            }
+            if (row->path_info.connection->node_indices[row->path_info.direction == 0] == row->next_connection->node_indices[0]) {
+                row->next_direction = 0;
+                difference = row->next_connection->rotation;
+            } else {
+                row->next_direction = 1;
+                difference = NuAngAdd(0x8000, row->next_connection->rotation);
+            }
+            if (NuAngSub(difference, angle) < 0) {
+                row->flags |= 1;
+            } else {
+                row->flags &= ~1;
             }
         }
     }
