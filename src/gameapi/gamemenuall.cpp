@@ -2686,12 +2686,21 @@ extern "C" {
         MessageMtlInit = 1;
     }
 
+#define DRAW_MESSAGE_EDGE(x, y, w, h, u0, v0, u1, v1, c0, c1, c2, c3)                                                                      \
+    do {                                                                                                                                   \
+        u32 colours[4];                                                                                                                    \
+        colours[0] = c0;                                                                                                                   \
+        colours[1] = c1;                                                                                                                   \
+        colours[2] = c2;                                                                                                                   \
+        colours[3] = c3;                                                                                                                   \
+        NuRndrGradRectUV2di(x, y, w, h, u0, v0, u1, v1, colours, MessageMtl);                                                              \
+    } while (0)
+
     void DrawMessageBox(i32 unused, f32 x, f32 y, f32 width, f32 height) {
         i32 box_width;
         i32 box_height;
         i32 screen_x;
         i32 screen_y;
-        u32 colours[4];
         if (MessageMtlInit == 0) {
             MessageBoxInitMtl();
         }
@@ -2703,26 +2712,12 @@ extern "C" {
         screen_x = -(box_width / 2) - (i32)((x + 1.0f) * NuQFntHalfScale * -10240.0);
         screen_y = -(box_height / 2) - (i32)((y + 1.0f) * NuQFntHalfScale * -3584.0);
         NuRndrRect2di(screen_x, screen_y, box_width, box_height, 0x80808080, MessageMtl);
-        colours[0] = 0x808080;
-        colours[1] = 0x80808080;
-        colours[2] = 0x808080;
-        colours[3] = 0x80808080;
-        NuRndrGradRectUV2di(screen_x - 30, screen_y, 60, box_height, 0.0f, 0.0f, 0.0f, 1.0f, colours, MessageMtl);
-        colours[0] = 0x80808080;
-        colours[1] = 0x808080;
-        colours[2] = 0x80808080;
-        colours[3] = 0x808080;
-        NuRndrGradRectUV2di(screen_x + box_width, screen_y, 60, box_height, 1.0f, 0.0f, 1.0f, 1.0f, colours, MessageMtl);
-        colours[0] = 0x808080;
-        colours[1] = 0x808080;
-        colours[2] = 0x80808080;
-        colours[3] = 0x80808080;
-        NuRndrGradRectUV2di(screen_x, screen_y - 7, box_width, 30, 0.0f, 0.0f, 1.0f, 0.0f, colours, MessageMtl);
-        colours[0] = 0x80808080;
-        colours[1] = 0x80808080;
-        colours[2] = 0x808080;
-        colours[3] = 0x808080;
-        NuRndrGradRectUV2di(screen_x, screen_y + box_height - 15, box_width, 30, 0.0f, 1.0f, 1.0f, 1.0f, colours, MessageMtl);
+        DRAW_MESSAGE_EDGE(screen_x - 30, screen_y, 60, box_height, 0.0f, 0.0f, 0.0f, 1.0f, 0x808080, 0x80808080, 0x808080, 0x80808080);
+        DRAW_MESSAGE_EDGE(screen_x + box_width, screen_y, 60, box_height, 1.0f, 0.0f, 1.0f, 1.0f, 0x80808080, 0x808080, 0x80808080,
+                          0x808080);
+        DRAW_MESSAGE_EDGE(screen_x, screen_y - 7, box_width, 30, 0.0f, 0.0f, 1.0f, 0.0f, 0x808080, 0x808080, 0x80808080, 0x80808080);
+        DRAW_MESSAGE_EDGE(screen_x, screen_y + box_height - 15, box_width, 30, 0.0f, 1.0f, 1.0f, 1.0f, 0x80808080, 0x80808080, 0x808080,
+                          0x808080);
         NuRndrEndScene();
     }
 }
