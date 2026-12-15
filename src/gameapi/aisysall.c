@@ -4991,8 +4991,8 @@ static i32 RowMoveWander(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT 
                     group->rows[i].rotation = NuAngAdd(group->rows[i].rotation, 0x8000);
                     group->rows[i].path_info.direction = group->rows[i].path_info.direction == 0;
                 }
-                group->leader = NULL;
                 group->is_reversed = !group->is_reversed;
+                group->leader = NULL;
                 if (group->is_reversed) {
                     for (i = group->member_count - 1; i >= 0; --i) {
                         object = group->members[i];
@@ -5036,8 +5036,8 @@ static i32 RowMoveWander(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT 
         } else {
             row->is_turning = 0;
             row->path_info.connection = row->next_connection;
-            row->next_connection = NULL;
             row->path_info.direction = row->next_direction;
+            row->next_connection = NULL;
         }
         row->rotation = NuAngAdd(difference, row->rotation);
         NuVecRotateY(&rotated, &offset, row->rotation);
