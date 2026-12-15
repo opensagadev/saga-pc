@@ -2223,7 +2223,11 @@ extern "C" void GizmoBlowupBurstDraw(void *world_pointer, void *data, f32 frame_
                     if (blowup->type->animation_flags & GIZMOBLOWUPTYPE_AT_SPECIAL) {
                         EvalAnim(special, frame, &animated_matrix, 1);
                     } else {
-                        EvalAnim(special, (blowup->status_flags & 0x400000) ? frame : blowup->animation_time, &animated_matrix, 0);
+                        if (blowup->status_flags & 0x400000) {
+                            EvalAnim(special, frame, &animated_matrix, 0);
+                        } else {
+                            EvalAnim(special, blowup->animation_time, &animated_matrix, 0);
+                        }
                         NuMtxMulVU0(&animated_matrix, &animated_matrix, &blowup->transform);
                     }
                     blowup->drawn = NuSpecialDrawAt(special, &animated_matrix);
