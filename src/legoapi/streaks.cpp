@@ -152,15 +152,18 @@ extern "C" void AddStreakPoints(NUVEC *points, f32 duration, u32 colour, void **
     NuVecScale(&header->nodes->end_tangent, &header->nodes->end_tangent, 0.33333334f);
     node = header->nodes;
     older = node->next;
-    STREAK_NODE *oldest = older->next;
-    if (oldest != NULL) {
-        NuVecSub(&incoming, &older->position, &node->position);
-        NuVecSub(&outgoing, &oldest->position, &older->position);
+    if (node->next->next != NULL) {
+        NUVEC *older_position = &older->position;
+        NUVEC *oldest_position = &older->next->position;
+        NuVecSub(&incoming, older_position, &node->position);
+        NuVecSub(&outgoing, oldest_position, older_position);
         NuVecAddScale(&header->nodes->next->start_tangent, &incoming, &outgoing, 0.5f);
         node = header->nodes;
         older = node->next;
-        NuVecSub(&incoming, &older->previous_position, &node->previous_position);
-        NuVecSub(&outgoing, &older->next->previous_position, &older->previous_position);
+        NUVEC *older_previous = &older->previous_position;
+        NUVEC *oldest_previous = &older->next->previous_position;
+        NuVecSub(&incoming, older_previous, &node->previous_position);
+        NuVecSub(&outgoing, oldest_previous, older_previous);
         NuVecAddScale(&header->nodes->next->end_tangent, &incoming, &outgoing, 0.5f);
         NuVecScale(&header->nodes->next->start_tangent, &header->nodes->next->start_tangent, 0.33333334f);
         NuVecScale(&header->nodes->next->end_tangent, &header->nodes->next->end_tangent, 0.33333334f);
@@ -178,7 +181,7 @@ extern "C" void AddStreakPoints(NUVEC *points, f32 duration, u32 colour, void **
         }
     } else {
         NuVecSub(&older->start_tangent, &older->position, &node->position);
-        NuVecSub(&older->end_tangent, &older->previous_position, &node->previous_position);
+        NuVecSub(&header->nodes->next->end_tangent, &header->nodes->next->previous_position, &header->nodes->previous_position);
         NuVecScale(&header->nodes->next->start_tangent, &header->nodes->next->start_tangent, 0.33333334f);
         NuVecScale(&header->nodes->next->end_tangent, &header->nodes->next->end_tangent, 0.33333334f);
     }
