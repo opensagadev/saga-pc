@@ -12307,12 +12307,12 @@ gravity_done:
 }
 
 void Move_WEIRDO(GAMEOBJECT *object) {
+    u32 action_pressed = object->player.pad->buttons_pressed & GAMEPAD_ACTION;
     u32 action_held = object->player.pad->buttons_held & GAMEPAD_ACTION;
     u32 jump_pressed = object->player.pad->buttons_pressed & GAMEPAD_JUMP;
-    u32 action_pressed = object->player.pad->buttons_pressed & GAMEPAD_ACTION;
     u32 jump_held = object->player.pad->buttons_held & GAMEPAD_JUMP;
-    u32 special_held = object->player.pad->buttons_held & GAMEPAD_SPECIAL;
     u32 special_pressed = object->player.pad->buttons_pressed & GAMEPAD_SPECIAL;
+    u32 special_held = object->player.pad->buttons_held & GAMEPAD_SPECIAL;
     u32 tag_pressed = object->player.pad->buttons_pressed & GAMEPAD_TAG;
     i32 hit_effect = object->player.blade_index != -1 ? BladeTab[object->player.blade_index].hit_effect : -1;
     i32 glow_model;
@@ -12320,6 +12320,7 @@ void Move_WEIRDO(GAMEOBJECT *object) {
     i32 has_sabre;
     i32 detonator_used;
     u32 jump_animations;
+    i32 effect;
     glow_model = SuperWeirdo(object) && (object->character_data->model_flags & CHARACTER_MODEL_JEDI) == 0 ? 0xdf
                  : object->player.blade_index != -1 ? BladeTab[object->player.blade_index].glow_model
                                                     : -1;
@@ -12352,16 +12353,17 @@ void Move_WEIRDO(GAMEOBJECT *object) {
     Glide_MoveCode(object);
     if (has_sabre) {
         jump_animations = 0x1b;
+        effect = hit_effect;
     } else {
         jump_animations = 8;
-        hit_effect = -1;
+        effect = -1;
     }
     if (SuperWeirdo(object)) {
         jump_animations |= 0x101;
     } else if (!has_sabre) {
         jump_animations |= 0x200;
     }
-    JumpCode(object, jump_pressed, jump_held, jump_animations, action_pressed, action_held, hit_effect);
+    JumpCode(object, jump_pressed, jump_held, jump_animations, action_pressed, action_held, effect);
     GizPanel_MoveCode(WORLD, object, special_pressed);
     HatMachine_MoveCode(WORLD, object, special_pressed);
     ZipUp_MoveCode(object, special_pressed);
