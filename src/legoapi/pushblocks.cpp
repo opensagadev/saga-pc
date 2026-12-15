@@ -54,7 +54,6 @@ extern "C" {
     extern NUVEC p000;
     extern i32 RunOutOfPosTabSpace;
     extern f32 PushInitGroundOffset;
-    extern f32 PushInitCornerInset;
 }
 
 extern "C" {
@@ -1148,7 +1147,7 @@ extern "C" {
     f32 PushCornerInset = -0.006f;
     char *PushBlocksName = "PushBlocks";
     f32 PushInitGroundOffset = -0.001f;
-    f32 PushInitCornerInset = -0.006f;
+    static f32 PushInitCornerInset = -0.006f;
 }
 
 static char *GizPush_GetOutputName(GIZMO *gizmo, i32 output_index) {
