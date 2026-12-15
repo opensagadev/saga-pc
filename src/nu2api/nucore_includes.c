@@ -73,7 +73,8 @@ static i32 decode_buffer_pos = 0;
 static u8 decode_buffer[262144] = {0};
 static u8 read_buffer[0x40000] = {0};
 i32 read_buffer_size = 0;
-NUDATOPENFILEINFO *unpack_file_odi = 0;
+static NUDATOPENFILEINFO *unpack_file_odi = 0;
+static PC_NUDATFILEINFO *unpack_file_info;
 i32 NuApiTextLine = 0;
 static i32 read_buffer_decoded_size = 0;
 NUFPAR NuFParRecords[4] = {0};
@@ -158,7 +159,7 @@ static i32 FramePadActivated = 0;
 
 static i32 num_extensions = 0;
 static i32 ImplodePendingCopy = 0;
-i64 unpack_file_pos = 0;
+static i64 unpack_file_pos = 0;
 i32 file_criticalsection = 0;
 static i32 inlen = 0;
 
@@ -1635,7 +1636,7 @@ u16 bad_fluff[26] = {
     '!', '$', '%', '^', '&', '*', '(', ')', '_', '+', '-', '=', '{', '}', '[', ']', '@', '~', '#', '?', '<', '>', ',', '.', ' ', 0,
 };
 static NUFILE_WRITEBLOCK nufile_wblkinfo[1024];
-PC_NUDATFILEINFO *unpack_file_info = 0;
+static PC_NUDATFILEINFO *unpack_file_info = 0;
 static i32 ref_count;
 i32 DontDoFileUpperCaseHack = 0;
 static NUDATHDR *curr_dat = 0;
