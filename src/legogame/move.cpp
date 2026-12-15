@@ -1711,17 +1711,21 @@ void TurnCode(GAMEOBJECT *object, i32 mode, GAMEPAD *pad) {
             }
 
             input_angle = GamePad_InputAngle(object, pad);
-            if (object->player.in_narrow_socket && object->player.delayed_turn_timer <= 0.0f) {
-                heading = object->sock_heading;
-                if (abs(RotDiff(heading, object->movement_facing_angle)) <= 0x4000) {
-                    if (abs(RotDiff(heading, input_angle)) > 0x6000) {
+            if (object->player.in_narrow_socket) {
+                if (object->player.delayed_turn_timer <= 0.0f) {
+                    heading = object->sock_heading;
+                    if (abs(RotDiff(heading, object->movement_facing_angle)) <= 0x4000) {
+                        if (abs(RotDiff(heading, input_angle)) > 0x6000) {
+                            turn = 1;
+                        }
+                    } else if (abs(RotDiff(heading, input_angle)) < 0x2000) {
                         turn = 1;
                     }
-                } else if (abs(RotDiff(heading, input_angle)) < 0x2000) {
-                    turn = 1;
                 }
+                IsTurnRequested(object, input_angle, &turn, finish_turn);
+            } else {
+                IsTurnRequested(object, input_angle, &turn, finish_turn);
             }
-            IsTurnRequested(object, input_angle, &turn, finish_turn);
             if (!turn) {
                 return;
             }
