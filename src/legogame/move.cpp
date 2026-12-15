@@ -6527,8 +6527,8 @@ static void JumpAnimCode(GAMEOBJECT *object) {
         object->player.action_movement_state != JUMP_KIND_PUSH_OFF) {
         return;
     }
-    if (object->anim_packet.blending == 0 && object->anim_packet.animation_index == object->player.context_animation &&
-        (object->anim_packet.flags & 1) != 0) {
+    ANIMPACKET *packet = &object->anim_packet;
+    if (packet->blending == 0 && packet->animation_index == object->player.context_animation && (packet->flags & 1) != 0) {
         if (JumpAnimHoldTime > 0.0f) {
             object->player.airborne_input_timer += FRAMETIME;
         } else {
