@@ -809,18 +809,13 @@ void NuVec4Lerp(NUVEC4 *out, NUVEC4 *a, NUVEC4 *b, f32 t) {
 }
 
 i16 NuFloatToHalf(f32 value) {
-    union {
-        f32 value;
-        u32 bits;
-    } packed;
-
     i32 exponent;
+    u32 bits = *(u32 *)&value;
+    i32 sign = bits >> 31;
     i32 mantissa;
-    i32 sign;
-    memcpy(&packed.bits, &value, sizeof(packed.bits));
-    sign = packed.bits >> 31;
-    exponent = (packed.bits >> 23) & 0xff;
-    mantissa = packed.bits & 0x7fffff;
+    i16 result;
+    exponent = (bits >> 23) & 0xff;
+    mantissa = bits & 0x7fffff;
     exponent -= 112;
     if (exponent < 0) {
         exponent = 0;
@@ -828,7 +823,8 @@ i16 NuFloatToHalf(f32 value) {
     if (exponent > 31) {
         exponent = 31;
     }
-    return (i16)((sign << 15) | ((exponent & 31) << 10) | (mantissa >> 13));
+    result = (sign << 15) | ((exponent & 31) << 10) | (mantissa >> 13);
+    return result;
 }
 
 f32 NuHalfToFloat(i16 value) {
