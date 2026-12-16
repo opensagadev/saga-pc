@@ -5999,8 +5999,11 @@ static void AIRetreatFromDestinationPath(AISYS *system, AIPACKET *packet, APIOBJ
     if (packet->movement_target != NULL) {
         if (WithinConnection(system, &packet->terrain_origin, packet->path_info.path, packet->movement_target, checks, connection,
                              packet->current_route, object->object_id, NULL, object->collision_radius, 0) != 0) {
-            AISysCharacterSetPathCnx(packet, &object->position, packet->movement_target,
-                                     packet->movement_target->node_indices[0] != end_node);
+            if (packet->movement_target->node_indices[0] == end_node) {
+                AISysCharacterSetPathCnx(packet, &object->position, packet->movement_target, 0);
+            } else {
+                AISysCharacterSetPathCnx(packet, &object->position, packet->movement_target, 1);
+            }
             packet->goal_path_node = &path->nodes[packet->path_info.connection->node_indices[packet->path_info.direction == 0]];
             packet->movement_destination = packet->goal_path_node->position;
             packet->movement_target = NULL;
