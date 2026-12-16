@@ -1275,7 +1275,7 @@ void MenuDrawCustomiser(MENU *menu) {
                 cancel[1] = dat_00880760;
             }
         } else {
-            cancel[0] = cancel[1] = dat_00880858;
+            cancel[1] = cancel[0] = dat_00880858;
         }
     } else {
         for (player = 0; player < 2; ++player) {
