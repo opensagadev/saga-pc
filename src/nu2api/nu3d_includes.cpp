@@ -9305,8 +9305,8 @@ extern "C" {
             NUMTX *local;
             NUMTX transformed;
             NUMTX rotation;
-            if (override_count != 0 && override_by_joint[i] != NULL) {
-                NUHGOBJ_JOINT_OVERRIDE *item = override_by_joint[i];
+            NUHGOBJ_JOINT_OVERRIDE *item = override_count != 0 ? override_by_joint[i] : NULL;
+            if (item != NULL) {
                 NUANGVEC angles;
                 transformed = object->bind_matrices[i];
                 local = &transformed;
