@@ -1118,11 +1118,11 @@ extern "C" i32 SubItemMenu(void *menu) {
         count = &SHOPGOLDBRICKS;
         ypush = SubNormCharPush;
     } else if (picked == SHOP_SHELF_CUTSCENES) {
-        items = CutItems;
+        ypush = SubNormCharPush;
         ids = CutShelfIds;
         positions = CutCurPos;
+        items = CutItems;
         count = &SHOPCUTCOUNT;
-        ypush = SubNormCharPush;
     } else {
         ids = NULL;
         positions = NULL;
