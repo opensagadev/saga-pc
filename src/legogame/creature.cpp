@@ -1140,6 +1140,7 @@ void MovePlayerSpline(GAMEOBJECT *object) {
 
 void MovePlayer(GAMEOBJECT *object) {
     GAMEPAD *pad = object->player.pad;
+    FRAME_PAD *frame_pad = pad->bound_pad;
     i32 analog_x;
     i32 analog_y;
     i32 menu_id;
@@ -1157,9 +1158,9 @@ void MovePlayer(GAMEOBJECT *object) {
     NUANG angle;
 
     object->player.flags_e20 &= ~0x200000;
-    if (pad->bound_pad != NULL) {
-        analog_x = pad->bound_pad->analog_left_x;
-        analog_y = pad->bound_pad->analog_left_y;
+    if (frame_pad != NULL) {
+        analog_x = frame_pad->analog_left_x;
+        analog_y = frame_pad->analog_left_y;
     } else {
         analog_x = analog_y = 0;
     }
