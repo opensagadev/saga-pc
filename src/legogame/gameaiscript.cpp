@@ -3149,8 +3149,8 @@ i32 Action_SetSide(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, cha
                 }
 
                 if ((old_side & object->flags_1f8) == 0) {
-                    object->ai_packet.flags &= ~AIPACKET_OPPONENT_IS_A_THREAT;
                     object->ai_packet.opponent = NULL;
+                    object->ai_packet.flags &= ~AIPACKET_OPPONENT_IS_A_THREAT;
                     object->alert_target = NULL;
                     object->alert_timer = 0.0f;
                 }
@@ -3208,8 +3208,8 @@ i32 Action_SetSide(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, cha
                     }
 
                     if ((old_side & candidate->flags_1f8) == 0) {
-                        candidate->ai_packet.flags &= ~AIPACKET_OPPONENT_IS_A_THREAT;
                         candidate->ai_packet.opponent = NULL;
+                        candidate->ai_packet.flags &= ~AIPACKET_OPPONENT_IS_A_THREAT;
                         candidate->alert_target = NULL;
                         candidate->alert_timer = 0.0f;
                     }
