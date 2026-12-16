@@ -837,7 +837,11 @@ void MoveGameCamera(GAMECAMERA *camera) {
                                     is_player = 1;
                                 }
                             }
-                            landspeeder_lookahead = is_player ? CamWalkerLift : CamWalkerLift * 0.5;
+                            if (is_player) {
+                                landspeeder_lookahead = CamWalkerLift;
+                            } else {
+                                landspeeder_lookahead = CamWalkerLift * 0.5;
+                            }
                             distance = NuFsqrt(walker_distance_sq);
                             factor = MAX(0.0f, 1.0f - distance / CamWalkerRadius);
                             factor = (1.0f + NU_SIN_LUT(((i32)(factor * 32768.0f + 16384.0f)))) * 0.5f;
