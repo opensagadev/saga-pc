@@ -3207,13 +3207,13 @@ void InitPlayerAI(GAMEOBJECT *object) {
     } else {
         object->portal_flags &= ~APIOBJECT_GOT_GUN;
     }
+    object->doomed_escape_locator = NULL;
     object->portal_flags = (object->portal_flags & 0x25fffc27) | APIOBJECT_CAN_USE_WEAPON;
     object->flags_ef0 &= 0xc7ffe6c0;
     object->hover_height_override = 1000000000.0f;
     object->flags_ef4 &= 0x31f7e95c;
     object->collision_scale_override = 1000000000.0f;
     object->flags_ef8_word &= 0xfffffffc;
-    object->doomed_escape_locator = NULL;
     if (object->creature) {
         object->flags_ef4 &= ~APIOBJECT_CAN_HELP_WITH_TRIGGERS;
     } else {
