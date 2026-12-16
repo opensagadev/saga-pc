@@ -13898,8 +13898,8 @@ AIPATHSYS *pathEditorCreateData(VARIPTR *cursor, VARIPTR *end, void **scratch_cu
     EDAIPATH_s *editor_path;
 
     system = NULL;
-    iterator_count = 0;
     scratch.void_ptr = *scratch_cursor;
+    iterator_count = 0;
     if (aieditor->current_path != NULL) {
         path_count = 0;
         path_iter = (EDAIPATH_s *)NuLinkedListGetHead(&aieditor->paths);
@@ -13940,8 +13940,7 @@ AIPATHSYS *pathEditorCreateData(VARIPTR *cursor, VARIPTR *end, void **scratch_cu
                 system->paths = AISysBufferAlloc(cursor, end, system->path_count * sizeof(AIPATH *));
                 if (system->paths != NULL) {
                     memset(system->paths, 0, system->path_count * sizeof(AIPATH *));
-                    path_index = 0;
-                    for (editor_path = (EDAIPATH_s *)NuLinkedListGetHead(&aieditor->paths); editor_path != NULL;
+                    for (editor_path = (EDAIPATH_s *)NuLinkedListGetHead(&aieditor->paths), path_index = 0; editor_path != NULL;
                          editor_path = (EDAIPATH_s *)NuLinkedListGetNext(&aieditor->paths, &editor_path->link), ++path_index) {
                         AIPATH *path;
                         EDAIPATHNODE_s *node;
