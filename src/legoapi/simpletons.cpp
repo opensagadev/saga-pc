@@ -60,6 +60,15 @@ extern "C" {
         destination->w = source->w;
     }
 
+    static NUVEC4 SimpletonsVuVecMake(f32 x, f32 y, f32 z, f32 w) {
+        NUVEC4 v;
+        v.x = x;
+        v.y = y;
+        v.z = z;
+        v.w = w;
+        return v;
+    }
+
     static void MiniTrooperPitchMatrix(NUMTX *matrix, i32 angle) {
         const f32 cosine = NU_COS_LUT(angle);
         const f32 sine = NU_SIN_LUT(angle);
@@ -78,15 +87,14 @@ extern "C" {
     static void MiniTrooperYawMatrix(NUMTX *matrix, i32 angle) {
         const f32 cosine = NU_COS_LUT(angle);
         const f32 sine = NU_SIN_LUT(angle);
+        NUVEC4 row;
         matrix->m00 = cosine;
         matrix->m01 = 0.0f;
         matrix->m02 = -sine;
         matrix->m03 = 0.0f;
         SimpletonsVuVecCopy(&matrix->rows[1], &ANI3_EVAL_IDENTITY_MATRIX.rows[1]);
-        matrix->m20 = sine;
-        matrix->m21 = 0.0f;
-        matrix->m22 = cosine;
-        matrix->m23 = 0.0f;
+        row = SimpletonsVuVecMake(sine, 0.0f, cosine, 0.0f);
+        SimpletonsVuVecCopy(&matrix->rows[2], &row);
         SimpletonsVuVecCopy(&matrix->rows[3], &ANI3_EVAL_IDENTITY_MATRIX.rows[3]);
     }
 

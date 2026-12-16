@@ -66,6 +66,18 @@ static void GizmopickupsVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
     destination->w = source->w;
 }
 
+extern "C" {
+
+    static NUVEC4 GizmopickupsVuVecMake(f32 x, f32 y, f32 z, f32 w) {
+        NUVEC4 v;
+        v.x = x;
+        v.y = y;
+        v.z = z;
+        v.w = w;
+        return v;
+    }
+}
+
 typedef struct PICKUP_RESET_PROGRESS { // size 0x100
     u32 collected[16];                 // 0x00
     u32 enabled[16];                   // 0x40
@@ -92,15 +104,14 @@ static NUMTX *PickupSetRotationX(NUMTX *matrix, i32 angle) {
 static NUMTX *PickupSetRotationY(NUMTX *matrix, i32 angle) {
     f32 cosine = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
     f32 sine = NuTrigTable[(angle >> 1) & 0x7fff];
+    NUVEC4 row;
     matrix->m00 = cosine;
     matrix->m01 = 0.0f;
     matrix->m02 = -sine;
     matrix->m03 = 0.0f;
     GizmopickupsVuVecCopy(&matrix->rows[1], &ANI3_EVAL_IDENTITY_MATRIX.rows[1]);
-    matrix->m20 = sine;
-    matrix->m21 = 0.0f;
-    matrix->m22 = cosine;
-    matrix->m23 = 0.0f;
+    row = GizmopickupsVuVecMake(sine, 0.0f, cosine, 0.0f);
+    GizmopickupsVuVecCopy(&matrix->rows[2], &row);
     GizmopickupsVuVecCopy(&matrix->rows[3], &ANI3_EVAL_IDENTITY_MATRIX.rows[3]);
     return matrix;
 }

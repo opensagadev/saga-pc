@@ -58,6 +58,9 @@ extern "C" {
     static i32 edui_cursor_locked;
 }
 
+extern "C" void EdtoolsallNuError(void) {
+}
+
 typedef struct EDUI_EXPANDER {                                        // size 0x6c
     eduiitem_s base;                                                  // 0x00
     i32 (*interact)(edui_interact_s *interact);                       // 0x48
