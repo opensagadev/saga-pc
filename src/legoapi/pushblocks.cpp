@@ -666,7 +666,7 @@ extern "C" void UpdatePushBlocks(void *world_ptr, void *, f32) {
             p->flag_006 = 0;
             p->flag_007 = 0;
         }
-        if (p->flag_007 != 0) {
+        if ((p->packed_state_flags & 0x80u) != 0) {
             p->flag_006 = 1;
         }
         if ((p->packed_state_flags & 0x02000100u) != 0) {
