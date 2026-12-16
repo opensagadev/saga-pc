@@ -2428,7 +2428,10 @@ void UpdateGameObjects(WORLDINFO *world) {
         object = &Obj[i];
         if (world->rooms_visible_ptr[object->portal_room] != 0 && (object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 &&
             (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0) {
-            yoda_proximity = StartupGameFlag1 != 0 ? TakeOverYodaSeekDistanceHack(object, dagobah_luke, &offset) : 0;
+            yoda_proximity = 0;
+            if (StartupGameFlag1 != 0) {
+                yoda_proximity = TakeOverYodaSeekDistanceHack(object, dagobah_luke, &offset);
+            }
             target = (object->player.flags_e20 & 0x80000000) != 0 || yoda_proximity != 0 ? 1.0f : 0.0f;
             object->player.arrow_blend = SeekLinearF(object->player.arrow_blend, target, FRAMETIME + FRAMETIME);
             if (object->model_draw_result == 0) {
