@@ -1453,7 +1453,7 @@ extern "C" {
                             f32 distance = NuVecDistSqr(&player->collision_position, &target->collision_position, NULL);
                             if (player2 != NULL) {
                                 f32 second = NuVecDistSqr(&player2->collision_position, &target->collision_position, NULL);
-                                if (distance > second) {
+                                if (second < distance) {
                                     distance = second;
                                 }
                             }
