@@ -578,7 +578,11 @@ void InitShop(WORLDINFO *world) {
         HINT *hint = Hint_FindHint(ShopHintIds[i]);
         HintItems[i].type = SHOP_SHELF_HINTS;
         HintItems[i].item_id = (u16)i;
-        HintItems[i].price = hint != NULL ? hint->price : 0;
+        if (hint != NULL) {
+            HintItems[i].price = hint->price;
+        } else {
+            HintItems[i].price = 0;
+        }
         HintItems[i].unlocked = 0;
         if (((u64)save->hint_purchased_bits[i / 32] & ((u64)1 << (i % 32))) != 0) {
             HintItems[i].unlocked = 1;
