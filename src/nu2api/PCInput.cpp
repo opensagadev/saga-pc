@@ -2198,7 +2198,6 @@ extern "C" {
 }
 
 u8 *NuKeyboardOwner::PollKeyboard() {
-    u8 *page;
     i8 page_index;
     i32 i;
     i32 next_key_index;
@@ -2211,9 +2210,8 @@ u8 *NuKeyboardOwner::PollKeyboard() {
         poll_status = 1;
         if (device->methods->poll(device) < 0) {
             if (device->methods->acquire(device) < 0) {
-                page = nu_keyboard_pages + nu_keyboard_page_index * 0x100;
-                memset(page, 0, nu_keyboard_owner.key_count);
-                return page;
+                memset(nu_keyboard_pages + nu_keyboard_page_index * 0x100, 0, nu_keyboard_owner.key_count);
+                return nu_keyboard_pages + nu_keyboard_page_index * 0x100;
             }
             device->methods->poll(device);
         }
@@ -2226,7 +2224,7 @@ u8 *NuKeyboardOwner::PollKeyboard() {
             next_key_index = 0;
             pressed = 0;
             for (i = 0; i < nu_keyboard_owner.key_count; ++i) {
-                if (nu_keyboard_pages[page_index * 0x100 + i] != 0 && i != key_index) {
+                if (nu_keyboard_pages[page_index * 0x100 + i] != 0 && key_index != i) {
                     next_key_index = i;
                     break;
                 }
@@ -2252,9 +2250,8 @@ u8 *NuKeyboardOwner::PollKeyboard() {
         }
     }
 
-    page = nu_keyboard_pages + nu_keyboard_page_index * 0x100;
-    memset(page, 0, nu_keyboard_owner.key_count);
-    return page;
+    memset(nu_keyboard_pages + nu_keyboard_page_index * 0x100, 0, nu_keyboard_owner.key_count);
+    return nu_keyboard_pages + nu_keyboard_page_index * 0x100;
 }
 
 extern "C" void fun_006d5940(void) {
