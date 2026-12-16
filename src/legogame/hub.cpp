@@ -3342,8 +3342,8 @@ extern "C" void Hub_Update(WORLDINFO *world) {
                 HubMiniKitOpenTime = 0;
             }
             HubMiniKitArea = selected;
-            for (i32 i = 0; HubAreaInfo[i].area_name != NULL; ++i) {
-                if (HubAreaInfo[i].area != NULL && HubAreaInfo[i].area->index == selected) {
+            for (HUB_AREA_INFO *info = HubAreaInfo; info->area_name != NULL; ++info) {
+                if (info->area != NULL && info->area->index == HubMiniKitArea) {
                     break;
                 }
             }
