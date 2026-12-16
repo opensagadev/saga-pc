@@ -1257,6 +1257,9 @@ struct FADER_s {                         // size 0x18
     struct nuhspecial_s while_animating; // 0x0c
 };
 
+/* minitrooperteam_s.packed_state: the team_side bit as a mask. */
+#define MINITROOPER_TEAM_SIDE 0x2000000
+
 struct minitrooperteam_s { // size 0x54
     f32 origin_x;          // 0x00
     f32 origin_z;          // 0x04
@@ -2098,6 +2101,7 @@ struct GIZBUILDITSYS_s {                 // size 0x14
 #define PUSHBLOCK_PUSH_VISIBLE 0x40000
 #define PUSHBLOCK_PUSH_ACTIVE 0x1000000
 #define PUSHBLOCK_PROGRESS_STATE 0x2000000
+#define PUSHBLOCK_FLAG_007 0x80
 
 typedef struct PUSH_BOUNDS { // size 0x18
     NUVEC min;               // 0x00

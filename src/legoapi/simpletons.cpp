@@ -537,7 +537,7 @@ extern "C" {
                 if (flags & 1) {
                     shoot_due = 1;
                 }
-                if ((team->packed_state & 0x2000000) == 0) {
+                if ((team->packed_state & MINITROOPER_TEAM_SIDE) == 0) {
                     team->fire_timer = 1.0f;
                 } else {
                     team->fire_timer = 0.5f;
