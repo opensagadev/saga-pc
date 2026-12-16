@@ -469,7 +469,6 @@ void MoveGameCamera(GAMECAMERA *camera) {
                     previous_sock_position = camera->sock_position;
                     CutBorderScale = 0.0f;
                 }
-                goto choose_gameplay_camera;
             }
         } else if (ObstacleCamTime >= ObstacleCamStart && ObstacleCamEnd > ObstacleCamTime) {
             camera->mode = GAMECAM_MODE_OBSTACLE;
@@ -479,17 +478,11 @@ void MoveGameCamera(GAMECAMERA *camera) {
                 camera->previous_mode = GAMECAM_MODE_NONE;
                 CutBorderScale = 1.0f;
             }
-        } else {
-            goto choose_gameplay_camera;
         }
     } else if (Door_UseCutCam && Door_CutLookAtPlayers && Door_CutCamWait > 0.0f) {
         Door_CutCamWait -= FRAMETIME;
         camera->mode = GAMECAM_MODE_DOOR_CUT;
-    } else {
-        goto choose_gameplay_camera;
     }
-    goto mode_selected;
-choose_gameplay_camera:
     if (camera->mode == GAMECAM_MODE_NONE) {
         camera->mode = GAMECAM_MODE_DEFAULT;
         if (Door_UseCutCam && GameTimer.update_count == 0) {
@@ -503,7 +496,6 @@ choose_gameplay_camera:
             }
         }
     }
-mode_selected:
     if (camera->mode != previous_mode) {
         if (previous_mode == GAMECAM_MODE_DOOR_CUT) {
             GameCam_Blend(camera, Door_CutCamBlendTime, Door_CutLookAtPlayers ? 0.0f : Door_CutCamWait, 1);
@@ -737,9 +729,7 @@ mode_selected:
                         }
                     }
                     target.y = position.y - 0.5f;
-                    goto rail_vehicle_focus;
-                }
-                if (WORLD->area != NULL && WORLD->area == PODSPRINT_ADATA) {
+                } else if (WORLD->area != NULL && WORLD->area == PODSPRINT_ADATA) {
                     NUVEC *average;
                     u16 yaw;
                     NUVEC *floor_probe;
@@ -799,14 +789,10 @@ mode_selected:
                     }
                     position_seek = 10.0f;
                     angle_seek = CamPodSprintAngleSeek;
-                    goto rail_vehicle_focus;
-                }
-
-                if (WORLD->current_level == BONUS_GUNSHIPB_LDATA && camera->sock_position.sock_index != -1) {
+                } else if (WORLD->current_level == BONUS_GUNSHIPB_LDATA && camera->sock_position.sock_index != -1) {
                     position.x += target.x * 0.0625f;
                     position.z += target.z * 0.0625f;
                 }
-            rail_vehicle_focus:
                 if (landspeeder_lookahead != 0.0f) {
                     NUVEC *offset;
                     f32 opposite = (f32)(camera->input_yaw - 0x8000);
