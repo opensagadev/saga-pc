@@ -24552,8 +24552,8 @@ extern "C" {
         TerI = query;
         i16 *output = reinterpret_cast<i16 *>(TerI->scan_list_storage);
         while (*input > 0) {
-            output[0] = input[0];
             i32 remaining = input[0];
+            output[0] = input[0];
             output[1] = input[1];
             output += 2;
             input += 2;
