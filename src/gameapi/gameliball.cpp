@@ -21298,12 +21298,15 @@ extern "C" {
         NUINSTANIM *animation;
         nuhspecial_s special;
         f32 seconds;
-        NUMTX orientation;
         i32 index;
         i32 particle_index;
         i32 sound_index;
         i32 play;
-        seconds = NuVideoGetMode() == 3 ? elapsed / 50.0f : elapsed / 60.0f;
+        if (NuVideoGetMode() == 3) {
+            seconds = elapsed / 50.0f;
+        } else {
+            seconds = elapsed / 60.0f;
+        }
         for (index = 0; index < 64; ++index) {
             if (AnimParams[index].instance_id == -1 || edanim_page_on[AnimParams[index].page] == 0) {
                 continue;
@@ -21378,6 +21381,7 @@ extern "C" {
                         debtab[AnimParams[index].effect_ids[particle_index]] != NULL) {
                         if (AnimParams[index].effect_flags[particle_index] == 0 ||
                             (animation != NULL && (animation->flags & NUINSTANIM_FLAG_PLAYING) != 0)) {
+                            NUMTX orientation;
                             NuMtxInvRSS(&matrix, NuSpecialGetMtx(&special));
                             NuMtxMul(&matrix, &matrix, NuSpecialGetDrawMtx(&special));
                             position = *(NUVEC *)AnimParams[index].effect_positions[particle_index];
@@ -21418,11 +21422,13 @@ extern "C" {
                             }
                         }
                         if (play != -1) {
-                            NuMtxInvRSS(&matrix, NuSpecialGetMtx(&special));
-                            NuMtxMul(&matrix, &matrix, NuSpecialGetDrawMtx(&special));
+                            NUMTX sound_matrix;
+                            NUVEC sound_position;
+                            NuMtxInvRSS(&sound_matrix, NuSpecialGetMtx(&special));
+                            NuMtxMul(&sound_matrix, &sound_matrix, NuSpecialGetDrawMtx(&special));
                             /* Uses the completed particle-loop index here. */
-                            position = AnimParams[index].sound_positions[particle_index];
-                            NuVecMtxTransform(&position, &position, &matrix);
+                            sound_position = AnimParams[index].sound_positions[particle_index];
+                            NuVecMtxTransform(&sound_position, &sound_position, &sound_matrix);
                         }
                     } else if (AnimParams[index].sound_names[sound_index][0] != 0) {
                         AnimParams[index].sound_ids[sound_index] = -1;
