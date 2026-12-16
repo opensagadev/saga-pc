@@ -6287,7 +6287,6 @@ static void ZapCode(GAMEOBJECT *object, i32 pressed, i32 retract_weapon) {
 static void FireBountyHunterRocket(GAMEOBJECT *object) {
     f32 *playing;
     f32 release_frame;
-    f32 remaining;
     i32 locator;
     i16 animation;
     if (object->player.character_context == CHARACTER_CONTEXT_ROCKET) {
@@ -6302,9 +6301,8 @@ static void FireBountyHunterRocket(GAMEOBJECT *object) {
                 PlaySfx("JgRocket", &object->collision_position);
             }
         }
-        remaining = object->player.context_timer - FRAMETIME;
-        object->player.context_timer = remaining;
-        if (remaining <= 0.0f) {
+        object->player.context_timer -= FRAMETIME;
+        if (object->player.context_timer <= 0.0f) {
             object->player.character_context = CHARACTER_CONTEXT_NONE;
         }
         return;
@@ -6328,10 +6326,9 @@ static void FireBountyHunterRocket(GAMEOBJECT *object) {
     }
     animation = object->ground_flags != 0 ? 2 : 77;
     object->player.context_animation = animation;
-    remaining = AnimDuration((i16)object->id, animation, 0.0f, 0.0f, 1);
+    object->player.context_timer = AnimDuration((i16)object->id, animation, 0.0f, 0.0f, 1);
     object->player.flags_e20 &= ~APIOBJECT_SHOT_FIRED;
-    object->player.context_timer = remaining;
-    if (remaining > 0.0f) {
+    if (object->player.context_timer > 0.0f) {
         object->player.character_context = CHARACTER_CONTEXT_ROCKET;
     }
 }
