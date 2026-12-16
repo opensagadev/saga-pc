@@ -4694,7 +4694,7 @@ extern "C" {
                 }
             }
             emission_time = emitter->time_20 + interval;
-            while (partglobaltime + time > emission_time && remaining++ < 100) {
+            while (emission_time < partglobaltime + time && remaining++ < 100) {
                 while (emission_time >= emitter->time_28 && emission_time > emitter->time_24 && partglobaltime + time > emission_time) {
                     if (emitter->time_24 >= emitter->time_28) {
                         emitter->time_28 =
@@ -4727,10 +4727,10 @@ extern "C" {
                         }
                     }
                 }
-                if (partglobaltime + time <= emission_time) {
+                if (!(partglobaltime + time > emission_time)) {
                     continue;
                 }
-                if (emitter->state != 0 && (type->maximum_distance == 0.0f || type->maximum_distance > emitter->camera_distance)) {
+                if (emitter->state != 0 && (type->maximum_distance == 0.0f || emitter->camera_distance < type->maximum_distance)) {
                     params = Default_ADDPART;
                     params.model_scale = type->particle_scale;
                     position.x = NuRandFloatSeeded(&partseed) * 2.0f * type->position_random.x - type->position_random.x;
