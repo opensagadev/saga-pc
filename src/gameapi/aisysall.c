@@ -9478,6 +9478,7 @@ static i32 antinodeEditor_InsideEllipse(EDANTINODE_s *node, NUVEC *position) {
     f32 extent;
     NUVEC offset;
     NUVEC rotated;
+    NUVEC edge;
     f32 distance;
     f32 aspect;
     i32 angle;
@@ -9499,9 +9500,9 @@ static i32 antinodeEditor_InsideEllipse(EDANTINODE_s *node, NUVEC *position) {
     offset.y = 0.0f;
     NuVecRotateY(&rotated, &offset, -node->flags);
     angle = NuAtan2D(aspect * rotated.x, rotated.z);
-    offset.x = NU_SIN_LUT(angle) * node->base_radius;
-    offset.z = NU_COS_LUT(angle) * node->base_height;
-    extent = offset.x * offset.x + offset.z * offset.z;
+    edge.x = NU_SIN_LUT(angle) * node->base_radius;
+    edge.z = NU_COS_LUT(angle) * node->base_height;
+    extent = edge.x * edge.x + edge.z * edge.z;
     if (!(distance < extent)) {
         return 0;
     }
