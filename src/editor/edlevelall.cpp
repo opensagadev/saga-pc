@@ -937,7 +937,7 @@ class SplineObject : public CSListLink<SplineObject> { // size 0x58
             start.x = point.x;
             start.y = point.y;
             start.z = point.z;
-            point.y = start.y - 10.0;
+            point.y -= 10.0;
         }
     }
 
