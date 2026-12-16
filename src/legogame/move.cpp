@@ -3630,31 +3630,31 @@ void LightSabreDebris(GAMEOBJECT *object) {
 }
 
 static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
-    i8 context;
     i32 joints[2];
     i32 streak_blade;
     PLAYERCHARACTERCONFIG *data;
-    i32 joint_a;
-    i32 joint_b;
     NUVEC points[3];
     NUVEC difference;
     NUVEC minimum;
     NUVEC maximum;
+    NUVEC direction;
     f32 length;
     f32 extent;
     GAMEOBJECT *nearest;
+    GAMEOBJECT *target;
     i32 nearest_point;
     f32 nearest_distance;
     i32 i;
     if (object->player.weapon_scale < 1.0f) {
         return;
     }
-    context = object->player.character_context;
-    if ((context == CHARACTER_CONTEXT_JUMP &&
+    if ((object->player.character_context == CHARACTER_CONTEXT_JUMP &&
          (object->player.action_movement_state == JUMP_KIND_COMBO || object->player.action_movement_state == JUMP_KIND_SLAM)) ||
-        context == CHARACTER_CONTEXT_LAND_COMBO_JUMP || context == CHARACTER_CONTEXT_SWIPE ||
-        (context == CHARACTER_CONTEXT_LAND_LUNGE && object->id != (u16)id_THEEMPEROR) || context == CHARACTER_CONTEXT_LAND_SLAM ||
-        (context == CHARACTER_CONTEXT_BIG_JUMP && object->player.context_phase == 1) ||
+        object->player.character_context == CHARACTER_CONTEXT_LAND_COMBO_JUMP ||
+        object->player.character_context == CHARACTER_CONTEXT_SWIPE ||
+        (object->player.character_context == CHARACTER_CONTEXT_LAND_LUNGE && object->id != (u16)id_THEEMPEROR) ||
+        object->player.character_context == CHARACTER_CONTEXT_LAND_SLAM ||
+        (object->player.character_context == CHARACTER_CONTEXT_BIG_JUMP && object->player.context_phase == 1) ||
         (object->player_controlled != 0 && Cheat_PowerUpActive(object->player_index))) {
         object->player.sabre_flags |= SABRE_STREAK;
     }
@@ -3667,13 +3667,11 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
     if (!GetBladeJoints(object, blade, joints, &streak_blade)) {
         return;
     }
-    joint_a = joints[0];
-    joint_b = joints[1];
     object->player.blade_states[blade] = -1;
-    points[0] = object->player.locator_matrices[joint_a].translation;
-    points[1] = object->player.locator_matrices[joint_b].translation;
+    points[0] = object->player.locator_matrices[joints[0]].translation;
+    points[1] = object->player.locator_matrices[joints[1]].translation;
     if ((object->player.sabre_flags & SABRE_STREAK) != 0) {
-        const u8 *rgb;
+        BLADE *tab;
         u32 packed;
         if (object->player_index != -1 && Cheat_IsOn(25)) {
             object->player.blade_states[blade] = 0;
@@ -3686,13 +3684,13 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
         } else {
             object->player.blade_states[blade] = GCDataList[(i16)object->id].blade_colour;
         }
-        rgb = BladeTab[object->player.blade_states[blade]].colour;
-        packed = 0xff000000u | rgb[0] | (rgb[1] << 8) | (rgb[2] << 16);
+        tab = &BladeTab[object->player.blade_states[blade]];
+        packed = 0xff000000u | tab->colour[0] | (tab->colour[1] << 8) | (tab->colour[2] << 16);
         if (object->model_draw_result != 0) {
             AddStreakPoints(points, 0.25f, packed, &object->player.sabre_streaks[streak_blade][0], 0, object);
             if (object->reflection_enabled != 0 && object->reflection_height != 2000000.0f) {
-                f32 level_plane = WORLD->current_level->reflection_y;
-                f32 plane = level_plane != 2000000.0f ? level_plane : object->reflection_height;
+                f32 plane =
+                    WORLD->current_level->reflection_y != 2000000.0f ? WORLD->current_level->reflection_y : object->reflection_height;
                 NUVEC reflected[2] = {{points[0].x, plane - (points[0].y - plane), points[0].z},
                                       {points[1].x, plane - (points[1].y - plane), points[1].z}};
                 AddStreakPoints(reflected, 0.25f, packed, &object->player.sabre_streaks[streak_blade][1], 1, object);
@@ -3707,7 +3705,7 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
     } else if (object->player_index != -1 && Player_HasPurpleForce(object)) {
         effect = 4;
     } else if (object->id == (u16)id_GRIEVOUS) {
-        effect = (blade == 3 || blade == 0) ? 3 : 2;
+        effect = (blade == 0 || blade == 3) ? 3 : 2;
     }
     data = object->character_data->game_character;
     if (data->variant == CHARVARIANT_LUKE && object->player.character_context == CHARACTER_CONTEXT_COMBO &&
@@ -3730,9 +3728,13 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
     maximum.y = points[2].y + extent;
     maximum.z = points[2].z + extent;
     if ((object->player.sabre_flags & SABRE_DAMAGE) != 0) {
-        NUVEC direction;
-        NuVecRotateY(&direction, &v001,
-                     (u16)(object->movement_angle + (object->player.character_context == CHARACTER_CONTEXT_SWIPE ? 0x8000 : 0)));
+        u16 angle;
+        if (object->player.character_context == CHARACTER_CONTEXT_SWIPE) {
+            angle = object->movement_angle + 0x8000;
+        } else {
+            angle = object->movement_angle;
+        }
+        NuVecRotateY(&direction, &v001, angle);
         NuVecScale(&difference, &direction, 0.2f);
         NuVecAdd(&points[0], &object->collision_position, &difference);
         NuVecScale(&difference, &direction, 0.5f);
@@ -3740,8 +3742,8 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
         NuVecScale(&difference, &direction, 0.35f);
         NuVecAdd(&points[2], &object->collision_position, &difference);
         if (object->player.character_context == CHARACTER_CONTEXT_LAND_LUNGE) {
-            points[0].y = (f32)((f64)object->lower_position.y + (f64)(object->upper_position.y - object->lower_position.y) * (f64)0.333f);
-            points[1].y = points[2].y = points[0].y;
+            points[0].y = points[1].y = points[2].y =
+                (f32)((f64)object->lower_position.y + (f64)(object->upper_position.y - object->lower_position.y) * (f64)0.333f);
         }
         length = NuVecDist(&points[0], &points[1], &difference);
         points[2].x = difference.x * 0.5f + points[1].x;
@@ -3757,18 +3759,18 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
         maximum.z = points[2].z + extent;
     }
     if ((object->player.sabre_flags & (SABRE_PUSH | SABRE_DAMAGE)) != 0) {
+        nearest = NULL;
+        nearest_point = 0;
+        nearest_distance = 1000000.0f;
         if (object->player_index != -1 && Cheat_IsOn(25)) {
             effect = 1;
         } else if (object->player_index != -1 && Player_HasPurpleForce(object)) {
             effect = 4;
         } else if (object->id == (u16)id_GRIEVOUS) {
-            effect = (blade == 3 || blade == 0) ? 3 : 2;
+            effect = (blade == 0 || blade == 3) ? 3 : 2;
         }
-        nearest = NULL;
-        nearest_point = 0;
-        nearest_distance = 1000000.0f;
-        for (i = 0; i < HIGHGAMEOBJECT; ++i) {
-            GAMEOBJECT *target = &Obj[i];
+        target = Obj;
+        for (i = 0; i < HIGHGAMEOBJECT; ++i, ++target) {
             PLAYERCHARACTERCONFIG *target_data;
             i32 point;
             if (target == object || (target->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 ||
@@ -3796,25 +3798,25 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
                     if ((target->flags_1fc_word & APIOBJECT_FLAG_DONT_PUSH) == 0 &&
                         (target->character_data->game_character->flags_090 &
                          (CHARACTER_RUNTIME_CAN_TAKE_OVER | CHARACTER_RUNTIME_CAN_FLATTEN)) == 0) {
-                        NUVEC reaction;
                         f32 maximum_speed;
                         f32 magnitude_squared;
-                        NuVecSub(&reaction, &target->collision_position, &object->collision_position);
-                        if (reaction.x == 0.0f && reaction.z == 0.0f) {
-                            reaction.x = (f32)(qrand() * (f64)(1.0f / 65535.0f) - 0.5);
-                            reaction.z = (f32)(qrand() * (f64)(1.0f / 65535.0f) - 0.5);
+                        NuVecSub(&difference, &target->collision_position, &object->collision_position);
+                        if (difference.x == 0.0f && difference.z == 0.0f) {
+                            difference.x = (f32)(qrand() * (f64)(1.0f / 65535.0f) - 0.5);
+                            difference.z = (f32)(qrand() * (f64)(1.0f / 65535.0f) - 0.5);
                         }
-                        NuVecNorm(&reaction, &reaction);
-                        target->movement_direction_x = target->character_data->game_character->walk_speed * reaction.x + target->velocity.x;
+                        NuVecNorm(&difference, &difference);
+                        target->movement_direction_x =
+                            target->character_data->game_character->walk_speed * difference.x + target->velocity.x;
                         target->movement_direction_z =
-                            target->velocity.z + (target->character_data->game_character->walk_speed * reaction.z);
+                            target->character_data->game_character->walk_speed * difference.z + target->velocity.z;
                         maximum_speed = target->character_data->game_character->run_speed;
                         magnitude_squared = target->movement_direction_x * target->movement_direction_x +
                                             target->movement_direction_z * target->movement_direction_z;
                         if (magnitude_squared > maximum_speed * maximum_speed) {
-                            f32 scale = maximum_speed / NuFsqrt(magnitude_squared);
-                            target->movement_direction_x *= scale;
-                            target->movement_direction_z *= scale;
+                            maximum_speed /= NuFsqrt(magnitude_squared);
+                            target->movement_direction_x *= maximum_speed;
+                            target->movement_direction_z *= maximum_speed;
                         }
                     }
                     AddGameDebrisRot(WORLD->game_debris_sys, effect, &points[point], ParticlesPerSecond(10.0f, FRAMETIME), 0, 0);
@@ -3842,8 +3844,8 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
                 distance = NuVecDistSqr(&object->collision_position, &target->collision_position, NULL);
                 if (distance < nearest_distance) {
                     nearest_distance = distance;
-                    nearest_point = point;
                     nearest = target;
+                    nearest_point = point;
                 }
             }
         }
@@ -3852,7 +3854,10 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
             if (!CannotKill(nearest)) {
                 i32 damage = object->player.sabre_damage;
                 if (damage > 0 && nearest->player_controlled != 0) {
-                    damage = object->player_controlled != 0 && Player_HasDoubleWeaponDamage(object) ? 2 : 1;
+                    damage = 1;
+                    if (object->player_controlled != 0 && Player_HasDoubleWeaponDamage(object)) {
+                        damage = 2;
+                    }
                 }
                 ObjHitObj(object, nearest, damage, (u16)(ObjHitObj_Flags(object) | 0x100), 0, 1);
             } else {
@@ -3861,8 +3866,8 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
             }
             return;
         }
-        if ((object->player.sabre_flags & SABRE_DAMAGE) != 0 &&
-            (object->player_controlled != 0 || (object->portal_flags & APIOBJECT_CAN_HIT_FORCE_OBJECTS) != 0 || object->use_action == 5)) {
+        if ((object->player_controlled != 0 || (object->portal_flags & APIOBJECT_CAN_HIT_FORCE_OBJECTS) != 0 || object->use_action == 5) &&
+            (object->player.sabre_flags & SABRE_DAMAGE) != 0) {
             if (object->player_controlled == 0 && object->model_draw_result == 0) {
                 if (object->player.blowup_target != NULL) {
                     /* Prefix view of the GizmoBlowUpOpponent result. */
