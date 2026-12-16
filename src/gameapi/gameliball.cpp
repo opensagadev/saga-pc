@@ -13244,8 +13244,8 @@ extern "C" {
                     local_max_z = max_z - group->origin.z;
                     local_min_z = min_z - group->origin.z;
                 }
-                if (!(local_max_x >= group->bounds_min.x && local_max_z >= group->bounds_min.z && group->bounds_max.x >= local_min_x &&
-                      group->bounds_max.z > local_min_z) ||
+                if (!(local_max_x >= group->bounds_min.x && local_max_z >= group->bounds_min.z && local_min_x <= group->bounds_max.x &&
+                      local_min_z < group->bounds_max.z) ||
                     group->chunk_type == -1) {
                     continue;
                 }
@@ -13643,16 +13643,16 @@ extern "C" {
                                   vertices[3].x > local_min_x)) {
                                 continue;
                             }
-                            if (!(local_max_x > vertices[0].x || local_max_x > vertices[1].x || local_max_x > vertices[2].x ||
-                                  local_max_x > vertices[3].x)) {
+                            if (!(vertices[0].x < local_max_x || vertices[1].x < local_max_x || vertices[2].x < local_max_x ||
+                                  vertices[3].x < local_max_x)) {
                                 continue;
                             }
                             if (!(vertices[0].z > local_min_z || vertices[1].z > local_min_z || vertices[2].z > local_min_z ||
                                   vertices[3].z > local_min_z)) {
                                 continue;
                             }
-                            if (!(local_max_z > vertices[0].z || local_max_z > vertices[1].z || local_max_z > vertices[2].z ||
-                                  local_max_z > vertices[3].z)) {
+                            if (!(vertices[0].z < local_max_z || vertices[1].z < local_max_z || vertices[2].z < local_max_z ||
+                                  vertices[3].z < local_max_z)) {
                                 continue;
                             }
                             transformed = &ScaleTerrain[transformed_count];
@@ -13731,8 +13731,8 @@ extern "C" {
                         shape_count = 0;
                     }
                 } else {
-                    if (!(local_max_x >= group->bounds_min.x && local_max_z >= group->bounds_min.z && group->bounds_max.x >= local_min_x &&
-                          group->bounds_max.z > local_min_z) ||
+                    if (!(local_max_x >= group->bounds_min.x && local_max_z >= group->bounds_min.z && local_min_x <= group->bounds_max.x &&
+                          local_min_z < group->bounds_max.z) ||
                         group->chunk_type == -1) {
                         continue;
                     }
@@ -14628,7 +14628,7 @@ extern "C" {
                         if (time < 0.0f) {
                             time = 0.0f;
                         }
-                        if (!(TerI->hit_time > time)) {
+                        if (!(time < TerI->hit_time)) {
                             continue;
                         }
                         normal.x = edge.x * distance + TerI->position.x - WallSplList[i].position.x;
@@ -16259,7 +16259,7 @@ extern "C" {
                                 NuFsqrt(ScaleTerrain[transformed_count].normals[1].x * ScaleTerrain[transformed_count].normals[1].x +
                                         ScaleTerrain[transformed_count].normals[1].y * ScaleTerrain[transformed_count].normals[1].y +
                                         ScaleTerrain[transformed_count].normals[1].z * ScaleTerrain[transformed_count].normals[1].z);
-                            f32 inverse = 0.0f != length ? 1.0f / length : 0.0f;
+                            f32 inverse = length != 0.0f ? 1.0f / length : 0.0f;
                             ScaleTerrain[transformed_count].normals[1].x *= inverse;
                             ScaleTerrain[transformed_count].normals[1].y *= inverse;
                             ScaleTerrain[transformed_count].normals[1].z *= inverse;
@@ -16283,7 +16283,7 @@ extern "C" {
                         f32 length = NuFsqrt(ScaleTerrain[transformed_count].normals[0].x * ScaleTerrain[transformed_count].normals[0].x +
                                              ScaleTerrain[transformed_count].normals[0].y * ScaleTerrain[transformed_count].normals[0].y +
                                              ScaleTerrain[transformed_count].normals[0].z * ScaleTerrain[transformed_count].normals[0].z);
-                        f32 inverse = 0.0f == length ? 0.0f : 1.0f / length;
+                        f32 inverse = length == 0.0f ? 0.0f : 1.0f / length;
                         ScaleTerrain[transformed_count].normals[0].x *= inverse;
                         ScaleTerrain[transformed_count].normals[0].y *= inverse;
                         ScaleTerrain[transformed_count].normals[0].z *= inverse;
@@ -16382,7 +16382,7 @@ extern "C" {
                     f32 length = NuFsqrt(ScaleTerrain[transformed_count].normals[0].x * ScaleTerrain[transformed_count].normals[0].x +
                                          ScaleTerrain[transformed_count].normals[0].y * ScaleTerrain[transformed_count].normals[0].y +
                                          ScaleTerrain[transformed_count].normals[0].z * ScaleTerrain[transformed_count].normals[0].z);
-                    f32 inverse = 0.0f == length ? 0.0f : 1.0f / length;
+                    f32 inverse = length == 0.0f ? 0.0f : 1.0f / length;
                     ScaleTerrain[transformed_count].normals[0].x = inverse * ScaleTerrain[transformed_count].normals[0].x;
                     ScaleTerrain[transformed_count].normals[0].y = inverse * ScaleTerrain[transformed_count].normals[0].y;
                     ScaleTerrain[transformed_count].normals[0].z = inverse * ScaleTerrain[transformed_count].normals[0].z;
@@ -16419,7 +16419,7 @@ extern "C" {
                             (source->vertices[3].y + group->origin.y) * TerI->inverse_object_scale - group->origin.y;
                         f32 length = NuFsqrt(source->normals[1].y * source->normals[1].y * TerI->object_scale_sq +
                                              source->normals[1].x * source->normals[1].x + source->normals[1].z * source->normals[1].z);
-                        f32 inverse = 0.0f != length ? 1.0f / length : 0.0f;
+                        f32 inverse = length != 0.0f ? 1.0f / length : 0.0f;
                         ScaleTerrain[transformed_count].normals[1].x = inverse * source->normals[1].x;
                         ScaleTerrain[transformed_count].normals[1].y = TerI->object_scale * source->normals[1].y * inverse;
                         ScaleTerrain[transformed_count].normals[1].z = inverse * source->normals[1].z;
@@ -18116,7 +18116,7 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
             }
             if ((platform->flags & TERRAIN_PLATFORM_FLAG_ROTATING) == 0) {
                 if ((local_max_x >= group->bounds_min.x && local_max_y >= group->bounds_min.y && local_max_z >= group->bounds_min.z &&
-                     group->bounds_max.x >= local_min_x && group->bounds_max.y > local_min_y && group->bounds_max.z > local_min_z)) {
+                     local_min_x <= group->bounds_max.x && local_min_y < group->bounds_max.y && local_min_z < group->bounds_max.z)) {
                     for (i32 remaining = subset[0]; remaining > 0; --remaining, ++shapes) {
                         TERRAIN_POLYGON_INFO *shape = shapes->shape;
                         if ((local_max_x >= shape->min_x && shape->max_x > local_min_x && local_max_z >= shape->min_z &&
@@ -18169,7 +18169,7 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
                 }
             }
         } else if ((max_x >= group->bounds_min.x && max_y >= group->bounds_min.y && max_z >= group->bounds_min.z &&
-                    group->bounds_max.x >= min_x && group->bounds_max.y > min_y && group->bounds_max.z > min_z)) {
+                    min_x <= group->bounds_max.x && min_y < group->bounds_max.y && min_z < group->bounds_max.z)) {
             local_max_x = max_x - group->origin.x;
             local_min_x = min_x - group->origin.x;
             local_max_y = max_y - group->origin.y;
@@ -18383,7 +18383,7 @@ extern "C" {
                     shapes += handle[0];
                 } else if ((platform->flags & TERRAIN_PLATFORM_FLAG_ROTATING) == 0) {
                     if ((local_max_x >= group->bounds_min.x && local_max_y >= group->bounds_min.y && local_max_z >= group->bounds_min.z &&
-                         group->bounds_max.x >= local_min_x && group->bounds_max.y > local_min_y && group->bounds_max.z > local_min_z)) {
+                         local_min_x <= group->bounds_max.x && local_min_y < group->bounds_max.y && local_min_z < group->bounds_max.z)) {
                         for (i32 remaining = handle[0]; remaining > 0; --remaining, ++shapes) {
                             TERRAIN_POLYGON_INFO *shape = shapes->shape;
                             if ((local_max_x >= shape->min_x && shape->max_x > local_min_x && local_max_z >= shape->min_z &&
@@ -18435,7 +18435,7 @@ extern "C" {
                     }
                 }
             } else if ((max_x >= group->bounds_min.x && max_y >= group->bounds_min.y && max_z >= group->bounds_min.z &&
-                        group->bounds_max.x >= min_x && group->bounds_max.y > min_y && group->bounds_max.z > min_z)) {
+                        min_x <= group->bounds_max.x && min_y < group->bounds_max.y && min_z < group->bounds_max.z)) {
                 local_max_x = max_x - group->origin.x;
                 local_min_x = min_x - group->origin.x;
                 local_max_y = max_y - group->origin.y;
@@ -18918,7 +18918,7 @@ extern "C" {
                         batch->header.max_z > local_min_z) {
                         for (i32 remaining = count; remaining > 0; --remaining, ++source) {
                             if (!(local_max_x >= source->min_x && source->max_x > local_min_x && local_max_z >= source->min_z &&
-                                  source->max_z > local_min_z && local_max_y >= source->min_y && source->max_y > local_min_y)) {
+                                  source->max_z > local_min_z && local_max_y >= source->min_y && local_min_y < source->max_y)) {
                                 continue;
                             }
                             platinrange = 1;
