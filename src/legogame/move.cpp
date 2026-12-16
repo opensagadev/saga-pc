@@ -3782,8 +3782,8 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
             }
             target_data = target->character_data->game_character;
             if ((target_data->flags_090 & CHARACTER_RUNTIME_GHOST) != 0 || maximum.x < target->collision_min.x ||
-                target->collision_max.x < minimum.x || target->collision_min.z > maximum.z || target->collision_max.z < minimum.z ||
-                target->collision_min.y > maximum.y || target->collision_max.y < minimum.y) {
+                minimum.x > target->collision_max.x || maximum.z < target->collision_min.z || minimum.z > target->collision_max.z ||
+                maximum.y < target->collision_min.y || minimum.y > target->collision_max.y) {
                 continue;
             }
             for (point = 2; point >= 0; --point) {
