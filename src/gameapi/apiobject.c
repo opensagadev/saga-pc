@@ -1302,8 +1302,8 @@ void APIResetCharacterRemap(void) {
 }
 
 void APILoadCharacterModels(APICHARACTERMODELLIST *list, i32 area_animation, VARIPTR *buffer, VARIPTR buffer_end, i32 area_models) {
-    char animation_extension[5] = ".an3";
-    char deformation_extension[5] = ".bsa";
+    char animation_extension[10];
+    char deformation_extension[10];
     char path[0x100];
     char directory[0x40];
     char directory_pack[0x100];
@@ -1318,9 +1318,9 @@ void APILoadCharacterModels(APICHARACTERMODELLIST *list, i32 area_animation, VAR
     i32 loaded;
     i32 i;
     i32 item;
-    i32 size;
     void *pak;
-    void *data;
+    strcpy(animation_extension, ".an3");
+    strcpy(deformation_extension, ".bsa");
     if (append == 0) {
         APIResetCharacterRemap();
         model = apicharsys->models;
@@ -1422,6 +1422,8 @@ void APILoadCharacterModels(APICHARACTERMODELLIST *list, i32 area_animation, VAR
                 if ((animation->flags & CHARANIM_NO_LOAD) == 0 && ((area_animation != 0 && (animation->flags & CHARANIM_AREA) != 0) ||
                                                                    (area_animation == 0 && (animation->flags & CHARANIM_AREA) == 0))) {
                     if ((animation->flags & CHARANIM_LOAD) != 0 && model->model_data_b[animation->action_id] == NULL) {
+                        void *data;
+                        i32 size;
                         if (RedirectAnimFn == NULL || RedirectAnimFn(RedirectAnimDir, RedirectAnimList, animation, path) == 0) {
                             NuStrCpy(path, directory);
                             NuStrCat(path, animation->name);
@@ -1450,6 +1452,8 @@ void APILoadCharacterModels(APICHARACTERMODELLIST *list, i32 area_animation, VAR
                         }
                     }
                     if ((animation->flags & CHARANIM_BSA) != 0 && model->model_data_c[animation->action_id] == NULL) {
+                        void *data;
+                        i32 size;
                         if (RedirectAnimFn == NULL || RedirectAnimFn(RedirectAnimDir, RedirectAnimList, animation, path) == 0) {
                             NuStrCpy(path, directory);
                             NuStrCat(path, animation->name);
