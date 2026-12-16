@@ -4830,7 +4830,7 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
                         ((target->character_data->model_flags & CHARACTER_MODEL_DROID) == 0 || target->max_hitpoints <= 1)) {
                         i32 immune = FreePlay != 0 && (object->player.flags_e20 & APIOBJECT_FORCE_LIGHTNING) != 0 &&
                                      (target->character_data->game_character->flags_090 & CHARACTER_RUNTIME_RESIST_ZAP) != 0;
-                        i32 damage = immune != 0 ? 0 : target->player_index == -1 ? target->current_hp : 1;
+                        i32 damage = immune != 0 ? 0 : target->player_index != -1 ? 1 : target->current_hp;
                         i32 flags = WORLD->current_level == dat_0087b194 && object->creature;
                         if (ObjHitObj(object, target, damage, flags, 0, 1) != 2 &&
                             (object->player.flags_e20 & APIOBJECT_FORCE_CHOKE) != 0 && immune == 0) {
