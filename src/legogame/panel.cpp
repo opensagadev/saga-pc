@@ -817,7 +817,11 @@ extern "C" {
             }
             if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
                 x = player == 0 ? -HudHeartX : HudHeartX;
-                y = raised_hearts != 0 ? status_y : status_y + HudHeartY;
+                if (raised_hearts != 0) {
+                    y = status_y;
+                } else {
+                    y = status_y + HudHeartY;
+                }
                 DrawHitPoints(object, x, y, HudHeartScale, 1.0f, alignment, alpha, 1);
             } else if (paused == 0 && CUTSTOPGAME == 0) {
                 i32 drop_alpha = (i32)((f64)MissionDropInAlpha * 128.0);
