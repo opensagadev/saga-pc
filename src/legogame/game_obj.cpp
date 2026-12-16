@@ -3621,7 +3621,11 @@ attributed_hit:
             target->player.external_force.x = NuTrigTable[angle >> 1] * speed;
             target->player.external_force.z = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff] * speed;
             target->movement_facing_angle = angle + 0x8000;
-            target->player.attacker_slot = attacker->player_slot == 0 || attacker->player_slot == 1 ? attacker->player_index : -1;
+            if (attacker->player_slot == 0 || attacker->player_slot == 1) {
+                target->player.attacker_slot = attacker->player_index;
+            } else {
+                target->player.attacker_slot = -1;
+            }
             if (qrand() < 0x5555) {
                 target->player.context_variant_flags |= 0x100;
                 target->velocity.y = (f32)(((f64)qrand() * 1.5259021893143654e-05 * 0.30000001192092896 + 0.20000000298023224) *
