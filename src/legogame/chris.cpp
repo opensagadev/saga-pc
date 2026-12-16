@@ -335,7 +335,13 @@ extern "C" {
     f32 FlightSplineDefaultIncrement = 0.01f;
     f32 PodRaceSplineIncrement = 0.001f;
 
-    void FlightSplineCapacityDiagnostic(char *filename);
+    /* The flight spline capacity report. Its print is compiled out of the shipped build; what is left stores through
+     * a pointer to its own local, which emits nothing but keeps every call. */
+    void FlightSplineCapacityDiagnostic(char *filename, ...) {
+        i32 length;
+        i32 *out = &length;
+        *out = 0;
+    }
 
     i32 DogfightDebrisKeys[4] = {-1, -1, -1, -1};
 
