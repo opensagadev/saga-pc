@@ -559,13 +559,13 @@ void Player_ToggleCharacter(GAMEOBJECT *object, i32 direction, i32 sound) {
         ++attempts;
         collected = InCollectList_Index(id, NULL, 0);
         if (apicharsys->models[index].area == 0) {
-            goto next_character;
+            continue;
         }
         if (collected == -1 && (GCDataList[id].flags_090 & CHARACTER_RUNTIME_EXTRA_TOGGLE) == 0 &&
             ((GCDataList[id].flags_094 >> 24) & 1) == 0 &&
             !(VehicleArea != 0 && BonusArea != 0 && Cheats_CheckFlags(CHEAT_EXTRA_TOGGLE) != 0 &&
               (GCDataList[id].flags_094 & CHARACTER_OPTION_TOGGLE_IF_IN_MINIKIT_BONUS) != 0)) {
-            goto next_character;
+            continue;
         }
         if (VehicleArea != 0) {
             if ((CDataList[id].model_flags & CHARACTER_MODEL_VEHICLE) == 0 &&
@@ -573,54 +573,50 @@ void Player_ToggleCharacter(GAMEOBJECT *object, i32 direction, i32 sound) {
                 (GCDataList[id].flags_090 & CHARACTER_RUNTIME_EXTRA_TOGGLE) == 0 &&
                 !(BonusArea != 0 && Cheats_CheckFlags(CHEAT_EXTRA_TOGGLE) != 0 &&
                   (GCDataList[id].flags_094 & CHARACTER_OPTION_TOGGLE_IF_IN_MINIKIT_BONUS) != 0)) {
-                goto next_character;
+                continue;
             }
             if (BonusArea != 0) {
                 area = AreaFromMiniKitID(id);
                 if (area != -1) {
                     if (Game_AreaSave == NULL || Game_AreaSave[area].minikit_complete == 0) {
-                        goto next_character;
+                        continue;
                     }
                 } else if ((GCDataList[id].flags_090 & CHARACTER_RUNTIME_EXTRA_TOGGLE) == 0 &&
                            !(BonusArea != 0 && Cheats_CheckFlags(CHEAT_EXTRA_TOGGLE) != 0 &&
                              (GCDataList[id].flags_094 & CHARACTER_OPTION_TOGGLE_IF_IN_MINIKIT_BONUS) != 0)) {
-                    goto next_character;
+                    continue;
                 }
                 if (object->ground_layer >= 0 && object->ground_layer < 17 && (TerLayer[object->ground_layer].flags & 1) != 0 &&
                     GCDataList[id].hover_height <= 0.0f) {
-                    goto next_character;
+                    continue;
                 }
             }
         } else if ((CDataList[id].model_flags & CHARACTER_MODEL_VEHICLE) != 0 ||
                    (GCDataList[id].flags_090 & CHARACTER_RUNTIME_CAN_TAKE_OVER) != 0) {
-            goto next_character;
+            continue;
         }
         if (BonusArea == 0 || VehicleArea == 0) {
             if ((GCDataList[id].flags_090 & CHARACTER_RUNTIME_EXTRA_TOGGLE) != 0) {
                 if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 || Cheats_CheckFlags(CHEAT_EXTRA_TOGGLE) == 0) {
-                    goto next_character;
+                    continue;
                 }
             } else {
                 if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 && collected == -1 &&
                     ((GCDataList[id].flags_094 >> 24) & 1) == 0) {
-                    goto next_character;
+                    continue;
                 }
                 if (((GCDataList[id].flags_094 >> 24) & 1) == 0 && (collected == -1 || Collection_Got(id) == 0)) {
-                    goto next_character;
+                    continue;
                 }
             }
         }
         if (object->floor_height != 2000000.0f && object->roof_height != 2000000.0f && object->character_data->move_fn != Move_DEFAULT &&
             CDataList[id].top - CDataList[id].bottom >= (f32)((f64)object->roof_height - object->floor_height)) {
             GameAudio_PlaySfx(0x32, &object->collision_position, 0, 0);
-            goto next_character;
+            continue;
         }
         allowed = 1;
-    next_character:
-        if (attempts > apicharsys->loaded_model_count || allowed != 0 || id == (i16)object->id) {
-            break;
-        }
-    } while (1);
+    } while (attempts <= apicharsys->loaded_model_count && allowed == 0 && id != (i16)object->id);
     if (attempts >= apicharsys->loaded_model_count || allowed == 0) {
         return;
     }
