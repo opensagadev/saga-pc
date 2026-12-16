@@ -1319,6 +1319,8 @@ void APILoadCharacterModels(APICHARACTERMODELLIST *list, i32 area_animation, VAR
     i32 i;
     i32 item;
     void *pak;
+    i16 player_model;
+    APICHARSYS *system;
     strcpy(animation_extension, ".an3");
     strcpy(deformation_extension, ".bsa");
     if (append == 0) {
@@ -1349,9 +1351,11 @@ void APILoadCharacterModels(APICHARACTERMODELLIST *list, i32 area_animation, VAR
         NuStrCat(directory, character->dir);
         NuStrCat(directory, "\\");
         loaded = 0;
-        if (apicharsys->playermodelids[model_id] != -1) {
+        player_model = apicharsys->playermodelids[model_id];
+        system = apicharsys;
+        if (player_model != -1) {
             PCCharacterModelDiagnosticNoOp();
-            model = &apicharsys->models[apicharsys->playermodelids[model_id]];
+            model = &system->models[player_model];
         } else {
             if (area_models != 0 && list->count != 0) {
                 PCCharacterModelDiagnosticNoOp(character->name);
