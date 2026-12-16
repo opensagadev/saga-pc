@@ -11904,7 +11904,7 @@ extern "C" {
         max_z = z;
         product_x = global_camera.mtx.m00 * TerrPlatScanDist;
         x = global_camera.mtx.m20 * TerrPlatScanDist - product_x * (f64)0.35f;
-        if (min_x > x) {
+        if (x < min_x) {
             min_x = x;
         }
         if (max_x < x) {
@@ -11912,35 +11912,35 @@ extern "C" {
         }
         product_z = global_camera.mtx.m02 * TerrPlatScanDist;
         z = global_camera.mtx.m22 * TerrPlatScanDist - product_z * (f64)0.35f;
-        if (min_z > z) {
+        if (z < min_z) {
             min_z = z;
         }
         if (max_z < z) {
             max_z = z;
         }
         x = global_camera.mtx.m20 * TerrPlatScanDist + product_x * (f64)0.35f;
-        if (min_x > x) {
+        if (x < min_x) {
             min_x = x;
         }
         if (max_x < x) {
             max_x = x;
         }
         z = global_camera.mtx.m22 * TerrPlatScanDist + product_z * (f64)0.35f;
-        if (min_z > z) {
+        if (z < min_z) {
             min_z = z;
         }
         if (max_z < z) {
             max_z = z;
         }
         x = product_x * 0.25 - back_x;
-        if (min_x > x) {
+        if (x < min_x) {
             min_x = x;
         }
         if (max_x < x) {
             max_x = x;
         }
         z = product_z * 0.25 - back_z;
-        if (min_z > z) {
+        if (z < min_z) {
             min_z = z;
         }
         if (max_z < z) {
