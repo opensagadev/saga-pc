@@ -595,8 +595,8 @@
     "src/debug/skin_trace.cpp": "abb725cba9c7b82a503b462611ebe556501d61da9c554d9d2360c77018f449ba",
     "src/debug/skin_trace_windows.cpp": "7d0a9ac065f45332fc54e49a9673d5486dafdf29e115ab3c6d7080492563da23",
     "src/editor/edlevelall.cpp": "348ad143939e21b761118ada12e2021487550fcde37e4db56fa4d893a3637952",
-    "src/gameapi/edtoolsall.cpp": "8214180fd13f3e2932cac05d83f0244e0b101386beb0c96942b4a6477ec3fbf4",
-    "src/gameapi/gameliball.cpp": "a7b49c004158c5e253a4cdb387d20d7a967586c4441641717887a0af79692a19",
+    "src/gameapi/edtoolsall.cpp": "b1f69b7afd3237e2ca3fd58df5ff7c2c50f62d04c9cfb0b8e344426acb14a48b",
+    "src/gameapi/gameliball.cpp": "02b8d8e3c504d765e22918eb73c160672b2db27c8154a9f1fbb00a832042dcee",
     "src/gameapi/gamemenuall.cpp": "a5d2bf63c53c3fd9b992cec4ade6bfd52aa451666a0219caaa3e61a0bc964050",
     "src/gameapi/message.cpp": "b1f187aafbef2fedf0d5a2e855441ff7ddeff0b52ed72a4269742f8e0397c35a",
     "src/gameapi/objectsall.cpp": "14bc6deb166de9430c0ed7ce74957aa062c901acd112a7061cf651644a7a13e4",
@@ -721,7 +721,7 @@
     "src/legogame/camera.cpp": "e33adc04047046990d0e58d85746a771a193880840425612b65eaaa9fd60b633",
     "src/legogame/chris.cpp": "8480515ec521ad300ea07af467f83317898888e341be6b8d240cb04347461958",
     "src/legogame/config.cpp": "b82ce3a580c7d83d2743d5ccf1b64c3c684abbe9ecc830d071f98693dd611ef7",
-    "src/legogame/creature.cpp": "7fba731a53c147075c0710806543845c1d21c46599622a27cf0af02f11e6c829",
+    "src/legogame/creature.cpp": "0f73f2f83be4ca7ee490392f389ed986f8538bab9a389673e97663c270e99dd5",
     "src/legogame/customise.cpp": "1c5542bc9be9206030e37966dfc34508dae60db6ffb0c2ec6e6c5f3f9dbb1daa",
     "src/legogame/detonator.cpp": "ab10097fbae03375abe2e8a66c1d3fc96d9363960d5f2cbff8085809bca5c3ec",
     "src/legogame/dropinout.cpp": "f7b5f5bd1d41913b1a2e8e1c9a1e152535805791eb822b202a686f0f25561510",
@@ -730,7 +730,7 @@
     "src/legogame/episodeIII.cpp": "e111ab0a5e823af6d53841d52c7bd0ab6c66762df8d68e46a48e195ed192a308",
     "src/legogame/episodeIV.cpp": "d4bff4ff6279ad5efc0102e6bb7c39bc3931c65dcd12d35b1cf8e44dfab95a6b",
     "src/legogame/episodeV.cpp": "2ce07f595e943f2895fe7b66e5f039df629fe11950b4f96241c2782a3325c40f",
-    "src/legogame/episodeVI.cpp": "d2ebce7a1b66291f74ce024201ea30ab751fc0a25d6e2dfa31e31cfebab36139",
+    "src/legogame/episodeVI.cpp": "43365be898f60e8062c3804c6312d09fad63e0ef3990ae9ba1480d7e223bb9e2",
     "src/legogame/game.cpp": "e1edfb29ad44e3ee0da5874ddbbdfd3b9a7a2af57692e9c9ef86072d2058333d",
     "src/legogame/game_deb.cpp": "0ba2620d8ee653d52871f93765ab458c2ab9b75e453f16a4394df33745ed5222",
     "src/legogame/game_obj.cpp": "642d6bb883117fbaf596034d50b2ee46a900cdeb0b11e04c27e5a96a0bff2e0e",
@@ -742,14 +742,14 @@
     "src/legogame/gizbombgen.cpp": "8e89691324dfd3719e9e19bad9c6a292cd32391881f09ef88684830a96028bf0",
     "src/legogame/gizforce.cpp": "d7baaf4b41488b5b9c10bbdd782cae1a54e3bd9fbc7517601acfe60c2c28f806",
     "src/legogame/gizgame.cpp": "e540910b2b6e57b247aa341a3a872e3ec38f4d278376f3be4e4c96d0b5f460ef",
-    "src/legogame/gizmopickup.cpp": "85958e1b6f6640c1d71b80263425e554ff53020265331f8559cfea8cae042669",
+    "src/legogame/gizmopickup.cpp": "e9b7dd9fcf6401101e444443e9329c1dca0e50554cb4a11911eb0bcfd799506c",
     "src/legogame/gizpanel.cpp": "47c8b70f9a47bbe5413a67c318561e9df48ff92c0b6233570b9d3785b33f36b2",
     "src/legogame/giztorpedo.cpp": "d82384832f71fa73c3f7fe116bfa174fdf93164344e1878af390a65666780454",
     "src/legogame/grabber.cpp": "b39c103181cacfee0a01bdec61706bb451b1372f1be50f2875b0caf67c894e27",
     "src/legogame/hatmachine.cpp": "bb18d7c20e35347bf4443889fab9801c21a5da20ab1825ea5d847c95af21e333",
     "src/legogame/hub.cpp": "39e6634eda35523a88b8f2721ca0a9895ea861b71145cd796ae5f870a142a27c",
     "src/legogame/ledge.cpp": "332753e9f348153b831f7f8f20d8515ac81b9e68e72f7b0d03b2f983fc2242e9",
-    "src/legogame/legoapi_status.cpp": "a73ef558e490be8a81ed773e1a47ad1e92e4084e994f67e1b78671c7db01d608",
+    "src/legogame/legoapi_status.cpp": "620de623b336875589aee49cd9c963684ea30db8328ebdc38218018e38064e74",
     "src/legogame/legoapi_tag.cpp": "4ad9ebd7b3a2e21c3a12623f1daf089897d55a03598f085ee00c43a43ae4b62b",
     "src/legogame/levels.cpp": "6d363c83c17a3cb0e1f1de6af2075403b3e1620d3a9a871da47b43397c8a98c4",
     "src/legogame/lever.cpp": "e4af0ddfd0e58f3e0e934d8ebd059ef903f79ef40cfe251f515636cf27f689bf",
@@ -778,7 +778,7 @@
     "src/legogame/torpedo.cpp": "0c89bcc7c2db7b38c16afc254dc69d3e1247371c3e67f2ec02c572282518a77c",
     "src/legogame/traffic.cpp": "cb2ddc1f6cac3f9d59acc4aff54b777d03900cc367f4b09abca86fad9525f8b1",
     "src/legogame/transform.cpp": "4131894c270e0927b40bf77fad7676ef7b14059f0927550e066276f76425510d",
-    "src/legogame/zipup.cpp": "06a6cd33aaef23376310b385f46d21ebd21a870b32daef26247f829564f48c27",
+    "src/legogame/zipup.cpp": "01e51965df5709141b9af047c0b7826091164d4313d79d3f15b18c2edf264281",
     "src/nu2api/CRC16.cpp": "784741a2b29c2e3f86997c06cde1b0ec5b2f9b8017dc804f75f54cfa8b192d3b",
     "src/nu2api/PCInput.cpp": "84396057da3570cb6f9b4dde23e79bf196d4f5dbba6cee3b03f5f41af9ceafa5",
     "src/nu2api/ShaderManagerHLSL.cpp": "06e4d9e1cdf8ced83fe734dfe7e457304e407e2e040552b7dfb3c809c912b9ab",
@@ -839,7 +839,7 @@
     "src/debug/stream_capture.c": "6558f2660234fa7e86ed8ee86694665bf26cc97ecae952ea7a63125fc1ef66cf",
     "src/float_constants.c": "36996cd3bbdbcf59abddc06d04b33293a47bcfba6f04db3bd99c56208ed76862",
     "src/gameapi/aisysall.c": "5bc18bb07042c529f23bd0d8f3fd5683dbe0c34bb3b4fd001543efd767f8fe38",
-    "src/gameapi/apiobject.c": "cee89ccdab1d39e3e4288d365ef174418a06fff8fc2ca9432a8d83ef77835d6f",
+    "src/gameapi/apiobject.c": "514ab2161d3b6d0ca4b9dc02ca6b83ad2657c85f4828fe54f5978cc31dd5370c",
     "src/legoapi/debris_callbacks.c": "83247cba11f34c34ed2318a91be75d825819ac472d13c9eb76873217dd6a386e",
     "src/legoapi/debris_engine.c": "c315783e1b3fdc2e991e91813ee53daffd4b28d670700eed45762f380073f972",
     "src/legoapi/dogfight_reset_constants.c": "291c875931281b4f9814b1ac4d7e2d17ce42bfcb0a97dc68953484509ee13bcb",
@@ -949,9 +949,9 @@
     "build/obj/editor/edlevelall.obj": "cf06d9ede82b1e99deb5d98ba79b20007ecb1c7e500a366d2cd627f902467b6c",
     "build/obj/float_constants.obj": "b599b3e07ea4ee4d5861bbcd170ba1b5cc1ab9c3fc1c17ebb90519546f8964de",
     "build/obj/gameapi/aisysall.obj": "2f17f31326b42f963a477619dfcefaf3b8a32fe4d7be245e1981afc116b13dc1",
-    "build/obj/gameapi/apiobject.obj": "a5483bb6de6ddf7ce63b117f8bcb236b0609d5250fb730cfe4983ab3c7518fa1",
-    "build/obj/gameapi/edtoolsall.obj": "0d90823588fd06c73da1846cbb75eeff22f950fffd95789196286f496798fe5b",
-    "build/obj/gameapi/gameliball.obj": "779bb3b87f8a6300d7abbcde52b4b19a74ee5acaeb38523c30db50e881d42429",
+    "build/obj/gameapi/apiobject.obj": "eb4917afb3403477f291c9d3c8195bcd970a3d3453db107193a95614a63d7a7d",
+    "build/obj/gameapi/edtoolsall.obj": "f3f343926eee068eb8b0068d5f45f479ebb6c42c752e7a76c83223219594cb35",
+    "build/obj/gameapi/gameliball.obj": "ddaecc163254fcbf28e322eb42192086c526493abdc78a7a09b1fa79d65f2deb",
     "build/obj/gameapi/gamemenuall.obj": "9b477ecd4c88770765195707177fd67ecd02657da1e48b9e8e698c099faefb65",
     "build/obj/gameapi/message.obj": "103b3aa74be118a7e786ce213509e93b5daf09d3b09713adf9bd04888061adb5",
     "build/obj/gameapi/objectsall.obj": "7e3df44f86b16c30fa5aba4a186d8b1941a339db329aff4d3eada7732cc50a6b",
@@ -1087,7 +1087,7 @@
     "build/obj/legogame/camera.obj": "1104446cfc65afd5ff741ded8ff89b8d921749f563d6e76e866b9113411c5713",
     "build/obj/legogame/chris.obj": "d97c8f0c93bad23a2da6ed832cc3a21b0f0c3a46744693d81b734e575fd6bbc0",
     "build/obj/legogame/config.obj": "c5f5e7f0af9c1a2d22338746f30a8a7e0a4778cf05094fb40d1f6db3e98f0610",
-    "build/obj/legogame/creature.obj": "84eeae141b34149f09ff5ac178c158cfd9eaba85ecb8f89528853c3fcd288095",
+    "build/obj/legogame/creature.obj": "349521ab94e398123208037d48d641d1c23cf7c6e05925a6940e714f67ff53a1",
     "build/obj/legogame/customise.obj": "5d90dbb493f47a3af65827e6385e46e72c43beae100ee24a02eb7646598648bd",
     "build/obj/legogame/detonator.obj": "9f1f2d7fc7519316cb0a161fc85b29ab3fa103328c53a8b9bfb3e72628203da7",
     "build/obj/legogame/dropinout.obj": "6daa2e670a322726f13cd1a2301ae2e973aef13ebd5c74c3c9601dcd76655397",
@@ -1096,7 +1096,7 @@
     "build/obj/legogame/episodeIII.obj": "88511408aaf90c2c6ad478c70f334fb4a214b1e2a045c102a6e1c87b7259c11d",
     "build/obj/legogame/episodeIV.obj": "1e9ab70ef7e92fcf80243669a80a4c251d5e4a8d7b12e7261701eb5b9398b773",
     "build/obj/legogame/episodeV.obj": "ba795a45e27ff98276527e324078a835cf5c7310cee71ae64591c4db2c2ebb81",
-    "build/obj/legogame/episodeVI.obj": "52ae757b6ed84304e1d142617242c428b091dfcf458223eb0edfda2c23044fab",
+    "build/obj/legogame/episodeVI.obj": "aef4e03924db737f6198810d93e050351a444e5360aa7b9e09ced89ed95c38c7",
     "build/obj/legogame/game.obj": "262b1ef1cea77047607516e7f894c6bf0f3c51e8df15a5eb972cab59a5e996c6",
     "build/obj/legogame/game_deb.obj": "0f65f6b1c83c22a592d83277914615841c6eb65f61571e8cc43ecec680a59b96",
     "build/obj/legogame/game_obj.obj": "c9f59557369401e4020a5753e853ee5b61c66962ae489de5295a3863f0934621",
@@ -1108,14 +1108,14 @@
     "build/obj/legogame/gizbombgen.obj": "6bed17b6bfbfc4946938c9727ad64a8904a2751ad5a62bb2b1784ba4c46cf7bf",
     "build/obj/legogame/gizforce.obj": "d1c80495036fde14c067290e8dd924b9388342645dea551807f5900d43a2ed5d",
     "build/obj/legogame/gizgame.obj": "bc8bdd44368c457579bdcda128b0421fb24d907a5ad15ee1c8ede350d6be64f0",
-    "build/obj/legogame/gizmopickup.obj": "09e48be386d4b83aa403d27e00eb649d613fedf3b920d73786f0b44989c514d2",
+    "build/obj/legogame/gizmopickup.obj": "b0c4ebe904f86394b760dfb4e15ce78931b3e9680cf739be1973746ba41d2024",
     "build/obj/legogame/gizpanel.obj": "d36f495426d221db128b4ba970237a7fa57c2cebc4e5d2f1e545218ef119d3b1",
     "build/obj/legogame/giztorpedo.obj": "ebd3ab9adfa97cf54c8022a6450680879e175d593a2998613e23574a09e1ab69",
     "build/obj/legogame/grabber.obj": "db655e7fb979568807fe1e8b833906964f87cfb2652b90bae821dec8b3d43b2d",
     "build/obj/legogame/hatmachine.obj": "d3420aa3161dea8eead28ecd009457386c9f726ec6972a29000580f27c1eb065",
     "build/obj/legogame/hub.obj": "2ce8fe650a0cd7cfbb25412d69331dc390bcdeb435bc362a814786ee240e8170",
     "build/obj/legogame/ledge.obj": "4437b4ceb78b58e4fbf56a578bb14e74f74f177a8e394f0625e6e33cf62dfd36",
-    "build/obj/legogame/legoapi_status.obj": "9c9ade788736fb88fddccba57cb4bdb22d89e3cc7541c8f20144e0df9fd82c97",
+    "build/obj/legogame/legoapi_status.obj": "4a232edd6ec06dae6e14d570d5ab790ebdfd1272810db6354aab5a78ed2d31b1",
     "build/obj/legogame/legoapi_tag.obj": "0f60ff1fa69d917ee465ba32597e13749b4070126715a0782a4d19fe0c52a95b",
     "build/obj/legogame/levels.obj": "9b050ea8839376c6c8421da24d00c133140a01f0bb7cd7455bb109a545720070",
     "build/obj/legogame/lever.obj": "ed809ba477c02df0541cdb4f15772745fea20f5f919f683510a64f556d48e139",
@@ -1144,7 +1144,7 @@
     "build/obj/legogame/torpedo.obj": "0d62ecef4abc055725da6c0f2626ef93b06915e74a56cbb46dc1b3e4a20b616b",
     "build/obj/legogame/traffic.obj": "aa225d30f54cdae61da42f654a4378765e82377a6a2141811ba3b0a166413d3a",
     "build/obj/legogame/transform.obj": "a1edc5f10ed893c4229ba7a37e2ee873b04b8f033f74ed7a95b14a9cbc597b51",
-    "build/obj/legogame/zipup.obj": "f57bcbb5c82364cd5c0adcdaca9ac69e9182e18c4eed868b96edea51d82e6b22",
+    "build/obj/legogame/zipup.obj": "fd7064951c5847c6ab2fab4bcaf65fd577818e597d8021311b1a541d209006cc",
     "build/obj/nu2api/CRC16.obj": "052cc53141081190bca7827cfc2587adfa61432dee0390a587a5555c8d3b4da2",
     "build/obj/nu2api/PCInput.obj": "d8e306b1eba8c02c5af42ce665d3ac449ed029a42261ee77367738c0c9c1f6ca",
     "build/obj/nu2api/ShaderManagerHLSL.obj": "c7244fe8de3f7af826b9221c08a7860112d3ccb12a3725fe76005855a428b791",
@@ -8999,29 +8999,21 @@
         "src/legogame/creature.cpp"
       ],
       "target_size": 1768,
-      "exact_match": false,
+      "exact_match": true,
       "objects": [
         {
           "unit": "src/legogame/creature.cpp",
-          "base_size": 1740,
-          "exact_match": false,
+          "base_size": 1768,
+          "exact_match": true,
           "target_sha256": "367744452a1c7814b21293e11e7433d0be9e469f1ae235a944b37aa9754182de",
-          "base_sha256": "c4b8e979336b5df6de3f46f40b2ba3d575055c08fd0209713440a9290476a1a9",
+          "base_sha256": "367744452a1c7814b21293e11e7433d0be9e469f1ae235a944b37aa9754182de",
           "relocation_count": 30,
           "comparison_unit": "0041dad0-6ea36285a38b",
-          "objdiff_percent": 97.188034
+          "objdiff_percent": 100.0
         }
       ],
-      "diff_class": "structural",
-      "diff_hunks": 9,
-      "idioms": [
-        "I4",
-        "U3",
-        "U7",
-        "?"
-      ],
-      "status": "different",
-      "objdiff_percent": 97.188034
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "?DrawExtraCharacterLayerBits@@YAXPAUgameobject_s@@HHPAUnumtx_s@@PAUanimpacket_s@@1@Z",
@@ -33474,10 +33466,10 @@
           "base_size": 970,
           "exact_match": false,
           "target_sha256": "0704f927e63f4a6499d58831039b4923d7189b69d3e47f20fda9211264c7345e",
-          "base_sha256": "a9552b270e24783c4b70672bde02d29c8f7c626eb0db6aaa2c04e66f1345e13c",
+          "base_sha256": "9b3a4bb4a566304e0cd3df3fbddb77049f6db9192a980415ba4e3dc500fd7d60",
           "relocation_count": 44,
           "comparison_unit": "0046b1d0-24b0fed21f78",
-          "objdiff_percent": 91.01938
+          "objdiff_percent": 91.02713
         }
       ],
       "diff_class": "structural",
@@ -33489,7 +33481,7 @@
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 91.01938
+      "objdiff_percent": 91.02713
     },
     {
       "name": "?EndRedBrickMessage@@YAXPAUgame_message_s@@@Z",
@@ -40619,10 +40611,10 @@
           "base_size": 4992,
           "exact_match": false,
           "target_sha256": "dec37522ed6dca3fb3805829597477e40b20c153fc32706c7b8e8d7d524a7dd5",
-          "base_sha256": "b0267f384d9f120bc446da5e2a7d91dcf7495a4e75a39a0e751d63a7b2c4edd2",
+          "base_sha256": "14c9ac458d5b6714339de2e31fc7edc3820d2666708e99d43225adfb9698cded",
           "relocation_count": 504,
           "comparison_unit": "00483c70-816eb21698b2",
-          "objdiff_percent": 86.89686
+          "objdiff_percent": 86.90008
         }
       ],
       "diff_class": "structural",
@@ -40637,7 +40629,7 @@
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 86.89686
+      "objdiff_percent": 86.90008
     },
     {
       "name": "fun_00485010",
@@ -62503,14 +62495,14 @@
           "base_size": 1687,
           "exact_match": false,
           "target_sha256": "7b489f0c53d7f9fc91c6c7221ebf476d95d7304508f167626712f601005be14e",
-          "base_sha256": "2b28279842203ff3ae852a956e27c7c007a1f8f9269922c4d2d3236161e5ad49",
+          "base_sha256": "b3d951ae8977a80e3291e430582593a14e71e977d000778766bbb02a943a424f",
           "relocation_count": 54,
           "comparison_unit": "004d7930-b3e47d917dce",
-          "objdiff_percent": 87.741936
+          "objdiff_percent": 93.56576
         }
       ],
       "diff_class": "structural",
-      "diff_hunks": 39,
+      "diff_hunks": 15,
       "idioms": [
         "I4",
         "U3",
@@ -62520,7 +62512,7 @@
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 87.741936
+      "objdiff_percent": 93.56576
     },
     {
       "name": "ZipUps_DrawLines",
@@ -70218,14 +70210,14 @@
           "base_size": 3112,
           "exact_match": false,
           "target_sha256": "41c633e51ffa62f551f34983eacd8399d696c6e6cb2f6e231e76258e3544a404",
-          "base_sha256": "f79ee0d4f0cfb2f0ebf9305ca417631195fef5e0de03fe8cfb6f8666677e496c",
+          "base_sha256": "63c2c4af6204a3194e12094ced76a5ac48a432e59395d72237739810b667ed7e",
           "relocation_count": 152,
           "comparison_unit": "004eaf30-a23ba7987a67",
-          "objdiff_percent": 94.180046
+          "objdiff_percent": 94.423355
         }
       ],
       "diff_class": "structural",
-      "diff_hunks": 33,
+      "diff_hunks": 31,
       "idioms": [
         "I4",
         "I8",
@@ -70235,7 +70227,7 @@
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 94.180046
+      "objdiff_percent": 94.423355
     },
     {
       "name": "EmperorFightA_Panel",
@@ -241361,25 +241353,22 @@
       "objects": [
         {
           "unit": "src/gameapi/edtoolsall.cpp",
-          "base_size": 1594,
+          "base_size": 1602,
           "exact_match": false,
           "target_sha256": "88cb287a2d47022b5e35a12c9aa27a2ad9ad02599aa58db0df35a9fba86e0fc6",
-          "base_sha256": "ff5039290041cee5a133e8b8badf14ca5f67d9e95c583cf1d75e20d888548fdf",
+          "base_sha256": "126a9ec31df2d9a06e6fb263b944ba088786f18ad09a892f8258be1793eae8e3",
           "relocation_count": 88,
           "comparison_unit": "00626b50-f27e9dce4e30",
-          "objdiff_percent": 76.56383
+          "objdiff_percent": 99.989365
         }
       ],
-      "diff_class": "structural",
-      "diff_hunks": 64,
+      "diff_class": "stack",
+      "diff_hunks": 0,
       "idioms": [
-        "I4",
-        "U3",
-        "U7",
-        "?"
+        "U7"
       ],
       "status": "different",
-      "objdiff_percent": 76.56383
+      "objdiff_percent": 99.989365
     },
     {
       "name": "eduiSetActiveMenu",
@@ -244039,22 +244028,20 @@
           "base_size": 2636,
           "exact_match": false,
           "target_sha256": "2feb0b347cb59ecd08e4efcf99771e4c00c67fba194d0a6986772a8aa3f246a9",
-          "base_sha256": "e39d5f8f47a87e886b50841518863f17ff691ad21b83b8f4a143d8dfc27d6a87",
+          "base_sha256": "5e1336ab899fab34bd6d1763d7e10b9f6d1364d27054c6a4aa7b13f8fc5412fc",
           "relocation_count": 102,
           "comparison_unit": "0062d540-8f8eeb27c124",
-          "objdiff_percent": 98.01869
+          "objdiff_percent": 98.17089
         }
       ],
       "diff_class": "structural",
       "diff_hunks": 6,
       "idioms": [
-        "I8",
         "U3",
-        "U7",
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 98.01869
+      "objdiff_percent": 98.17089
     },
     {
       "name": "APICharacterLoaded",
@@ -282309,14 +282296,14 @@
           "base_size": 2062,
           "exact_match": false,
           "target_sha256": "32a7b09ce2bd6529e198d5a278c9e1ce3df9b47e9ff64220d2e63c8b1064d104",
-          "base_sha256": "f4780c2f1baa78cecbaf305cc7ae783fb0639ba54103490c1eb7ef35751e1db2",
+          "base_sha256": "9b1eb23a88ecc177b15112be8d40826842497c970412ec8d63ce695c99c8011d",
           "relocation_count": 79,
           "comparison_unit": "0068ee40-dbde065b5f86",
-          "objdiff_percent": 87.5
+          "objdiff_percent": 87.634056
         }
       ],
       "diff_class": "structural",
-      "diff_hunks": 29,
+      "diff_hunks": 28,
       "idioms": [
         "I4",
         "I8",
@@ -282327,7 +282314,7 @@
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 87.5
+      "objdiff_percent": 87.634056
     },
     {
       "name": "AddMSituExtraTerrRot",
@@ -912857,18 +912844,18 @@
   "progress": {
     "text_bytes": 3471246,
     "mapped_code_bytes": 3348693,
-    "matched_code_bytes": 2485826,
-    "matching_percent": 71.61192263527275,
+    "matched_code_bytes": 2487594,
+    "matching_percent": 71.6628553551088,
     "padding_bytes": 114459,
-    "matched_padding_bytes": 107081,
-    "matched_code_with_padding_bytes": 2592907,
-    "matching_with_padding_percent": 74.69672273298983,
+    "matched_padding_bytes": 107089,
+    "matched_code_with_padding_bytes": 2594683,
+    "matching_with_padding_percent": 74.74788591762152,
     "fuzzy_text_data_bytes": 6896,
     "fuzzy_denominator_bytes": 3349891,
-    "fuzzy_coverage_percent": 97.70116283650431,
+    "fuzzy_coverage_percent": 97.71719438555053,
     "mapped_functions": 15906,
-    "matched_functions": 14754,
-    "objdiff_fuzzy_percent": 98.05359,
+    "matched_functions": 14755,
+    "objdiff_fuzzy_percent": 98.06961,
     "objdiff_total_code": 3346665,
     "image_bytes": 40067072,
     "mapped_bytes": 39329774,
@@ -912977,24 +912964,24 @@
   "text_coverage": {
     "original_text_bytes": 3471246,
     "mapped_reconstruction_bytes": 3348693,
-    "exact_reconstruction_bytes": 2485826,
-    "mapped_not_exact_bytes": 862867,
+    "exact_reconstruction_bytes": 2487594,
+    "mapped_not_exact_bytes": 861099,
     "excluded_import_glue_bytes": 1194,
     "text_data_bytes": 6896,
     "exact_text_data_bytes": 6896,
     "unclassified_text_bytes": 114463,
     "strict_original_text_denominator_bytes": 3471246,
-    "strict_original_text_exact_percent": 71.61192263527275,
+    "strict_original_text_exact_percent": 71.6628553551088,
     "reconstruction_scope_denominator_bytes": 3470052,
-    "reconstruction_scope_exact_percent": 71.63656337138464,
+    "reconstruction_scope_exact_percent": 71.68751361651064,
     "mapped_scope_denominator_bytes": 3348693,
-    "mapped_scope_exact_percent": 74.2327230355246,
+    "mapped_scope_exact_percent": 74.28551975352772,
     "qualification": "Unclassified text includes undiscovered code and unproven padding; these percentages compare relocated objects, not the linked image.",
     "alignment_padding_bytes": 114459,
-    "exact_alignment_padding_bytes": 107081,
+    "exact_alignment_padding_bytes": 107089,
     "unclassified_non_padding_text_bytes": 4,
-    "exact_with_padding_bytes": 2592907,
-    "exact_with_padding_percent": 74.69672273298983,
+    "exact_with_padding_bytes": 2594683,
+    "exact_with_padding_percent": 74.74788591762152,
     "padding_qualification": "Padding is int3/nop alignment fill shorter than 16 bytes between mapped extents, shorter than the alignment of the extent start it ends on; it is exact only after an exact function."
   },
   "data_members": [
@@ -914192,7 +914179,7 @@
       "metadata_sha256": "e1b7abfd571a0d62da1e606eb324ff9ae55932705d614fc67aa928442be691f8",
       "header_path": "build/data-members/all_headers.h",
       "header_sha256": "1e873d6f469895bc3df3532b6097b3a1ed4a3431241f7a7b3a7f642577b26403",
-      "geometry_object_sha256": "cd5b165c09a25bdcd6912f47090f574f27d3f9ffd239b39b3ae16062c240ec2f",
+      "geometry_object_sha256": "bab6b96acd0c45716223f4f499b5dd24d011c85a153dd6f2c4e165859779a46a",
       "toolchain_sha256": "c4a1b51fa201190a0f051049684f4203be44a19e5a9c5b6265e7c14a0d5311bc",
       "implementation_sha256": "db6c920dfee6cbdfd88ebffcb88c8dcf396265316b3b5895402a415fc77794ac",
       "headers": {
