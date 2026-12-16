@@ -1153,6 +1153,7 @@ void MovePlayer(GAMEOBJECT *object) {
     f32 walk_speed;
     NUVEC input;
     NUVEC axis;
+    NUVEC delta;
     NUANG angle;
 
     object->player.flags_e20 &= ~0x200000;
@@ -1171,8 +1172,8 @@ void MovePlayer(GAMEOBJECT *object) {
     object->previous_ground_flags = object->ground_flags;
     pad->previous_input_angle = pad->input_angle;
     pad->previous_input_magnitude = pad->input_magnitude;
-    object->flags_ef0 &= ~0x4000;
     object->previous_movement_angle = object->movement_angle;
+    object->flags_ef0 &= ~0x4000;
     if (object->model_draw_result != 0) {
         object->offscreen_time = 0.0f;
     } else {
@@ -1209,7 +1210,7 @@ void MovePlayer(GAMEOBJECT *object) {
                         x = (f32)((f64)analog_x - 127.5);
                         z = (f32) - ((f64)analog_y - 127.5);
                         if (x * x + z * z < 1806.25) {
-                            x = z = 0.0f;
+                            z = x = 0.0f;
                         } else if (x != 0.0f || z != 0.0f) {
                             pad->input_mode = 2;
                         }
@@ -1252,7 +1253,7 @@ void MovePlayer(GAMEOBJECT *object) {
                     pad->input_direction_z = input.x;
                     pad->input_direction_x = input.z;
                     if (pad->input_magnitude > 0.0f) {
-                        pad->input_angle = NuAtan2D(pad->input_direction_z, input.z);
+                        pad->input_angle = NuAtan2D(pad->input_direction_z, pad->input_direction_x);
                     }
                     waggle = GamePad_Waggle(object->player.pad);
                     pad->waggle = waggle;
@@ -1269,20 +1270,20 @@ void MovePlayer(GAMEOBJECT *object) {
                            (object->ai_flags & APIOBJECT_CAN_MOVE_WHEN_DEACTIVATED) == 0) {
                     pad->input_magnitude = 0.0f;
                 } else {
-                    axis.x = object->ai_packet.movement_position.x - object->position.x;
-                    axis.z = object->ai_packet.movement_position.z - object->position.z;
-                    if (axis.x == 0.0f && axis.z == 0.0f) {
+                    delta.x = object->ai_packet.movement_position.x - object->position.x;
+                    delta.z = object->ai_packet.movement_position.z - object->position.z;
+                    if (delta.x == 0.0f && delta.z == 0.0f) {
                         pad->input_angle = 0;
                         pad->input_direction_x = pad->input_direction_z = pad->input_magnitude = 0.0f;
                     } else {
-                        magnitude = NuFsqrt(axis.x * axis.x + axis.z * axis.z);
+                        magnitude = NuFsqrt(delta.x * delta.x + delta.z * delta.z);
                         pad->input_magnitude = magnitude / ai_moveradius;
                         if (pad->input_magnitude > 1.0f) {
                             pad->input_magnitude = 1.0f;
                         }
                         inverse = 1.0f / magnitude;
-                        pad->input_direction_x = inverse * axis.x;
-                        pad->input_direction_z = inverse * axis.z;
+                        pad->input_direction_x = inverse * delta.x;
+                        pad->input_direction_z = inverse * delta.z;
                         pad->input_angle = NuAtan2D(pad->input_direction_x, pad->input_direction_z);
                         pad->input_angle = NuAngSub(pad->input_angle, GameCam->input_yaw);
                     }
