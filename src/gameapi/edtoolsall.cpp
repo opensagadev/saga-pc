@@ -6191,9 +6191,11 @@ extern "C" {
         indentation = property->depth * indent_width;
         if (property->editing) {
             f32 text_width = NuQFntPrintLenU(edui_font, eduiPropTextEdit) * (1.0f / EduiScaleX);
-            f32 edit_width = draw_width - property->label_width - 4.0;
+            f64 edit_width = draw_width - property->label_width - 4.0;
             f32 caret_x;
-            text_width = text_width > edit_width ? text_width : edit_width;
+            if (edit_width > text_width) {
+                text_width = edit_width;
+            }
             EduiDrawRect(draw_x, draw_y, draw_width, row_height, item->colours[2 + item->highlighted], uimtls[0]);
             EduiDrawRect(draw_x + property->label_width + 2.0, draw_y + 2.0, text_width, row_height - 4.0, 0xffffffff, uimtls[0]);
             for (depth = 0; depth < property->depth; depth++) {
