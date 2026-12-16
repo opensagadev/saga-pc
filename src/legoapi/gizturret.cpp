@@ -600,7 +600,6 @@ extern "C" {
                                             !NuSpecialGetOnScreenFn(&turret->primary_anim_obj->special)) {
                                             goto autonomous_apply;
                                         }
-                                    try_fire:
                                         if (turret->fire_cooldown == 0.0f) {
                                             turret->fire_cooldown = (NuRandFloat() + 0.5f) * turret->fire_interval;
                                             should_fire = 1;
@@ -675,8 +674,9 @@ extern "C" {
                                             !NuSpecialGetOnScreenFn(&turret->primary_anim_obj->special)) {
                                             goto autonomous_apply;
                                         }
-                                        if (distance < turret->fire_range * turret->fire_range) {
-                                            goto try_fire;
+                                        if (distance < turret->fire_range * turret->fire_range && turret->fire_cooldown == 0.0f) {
+                                            turret->fire_cooldown = (NuRandFloat() + 0.5f) * turret->fire_interval;
+                                            should_fire = 1;
                                         }
                                     } else {
                                         // The original performs this initial home seek before the common aiming seek.
