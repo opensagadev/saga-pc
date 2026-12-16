@@ -1449,8 +1449,8 @@ i32 gizmoblowup_Load(void *world_ptr, void *data) {
     for (index = 0; index < world->gizmo_blowup_count; ++index) {
         output_blowup = &world->gizmo_blowups[index];
         draw_position = *NuSpecialGetDrawPos(&output_blowup->type->animated_special);
-        if (draw_position.x == output_blowup->position.x && draw_position.y == output_blowup->position.y &&
-            draw_position.z == output_blowup->position.z) {
+        if (output_blowup->position.x == draw_position.x && output_blowup->position.y == draw_position.y &&
+            output_blowup->position.z == draw_position.z) {
             output_blowup->type->animation_flags |= GIZMOBLOWUPTYPE_AT_SPECIAL;
         }
         output_blowup->platform_id = -1;
