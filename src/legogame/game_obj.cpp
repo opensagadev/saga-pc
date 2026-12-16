@@ -347,8 +347,9 @@ void ManageGameObjects(void) {
                                                 target->ai_packet.script_processor.locator = locator;
                                                 target->ai_packet.respawn_locator = respawn_locator;
                                                 ResetAICreature(target, WORLD->ai_sys);
-                                                if (object->ai_packet.group->leader == NULL) {
-                                                    object->ai_packet.group->leader = object->ai_packet.group->members[j];
+                                                group = object->ai_packet.group;
+                                                if (group->leader == NULL) {
+                                                    group->leader = group->members[j];
                                                 }
                                             }
                                         }
