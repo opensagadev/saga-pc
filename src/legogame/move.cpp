@@ -3283,9 +3283,8 @@ static void PunchCode(GAMEOBJECT *object, i32 pressed, i32 held, i32 require_tar
                                 alternate_animations[3] = 3;
                             }
                             object->player.context_animation = object->player.queued_context_animation + object->player.combo_branch;
-                            if (object->character_model->model_data_b[object->player.context_animation] == NULL &&
-                                alternate_animations[0] != -1) {
-                                for (i = 0; i < 4; ++i) {
+                            if (object->character_model->model_data_b[object->player.context_animation] == NULL) {
+                                for (i = 0; i < 4 && alternate_animations[0] != -1; ++i) {
                                     i32 animation = object->player.queued_context_animation + alternate_animations[i];
                                     if (object->character_model->model_data_b[animation] != NULL) {
                                         object->player.context_animation = animation;
