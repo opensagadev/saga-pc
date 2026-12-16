@@ -550,7 +550,10 @@ void JumpCode(GAMEOBJECT *object, i32 jump_pressed, i32 jump_held, u32 animation
                             object->player.character_context = LEGOCONTEXT_LAND_SLAM;
                             object->player.context_animation = LEGOACT_SLAMLAND;
                             duration = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
-                            object->player.context_timer = duration <= 0.0f ? 0.75f : duration;
+                            object->player.context_timer = duration;
+                            if (duration <= 0.0f) {
+                                object->player.context_timer = 0.75f;
+                            }
                             object->player.jump_reentry_timer = 0.0f;
                             if (!restart_jump) {
                                 ResetAnimPacket(&object->anim_packet, -1);
