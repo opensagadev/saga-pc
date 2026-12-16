@@ -328,8 +328,7 @@ extern "C" {
         turret->flags |= TURRET_FLAG_ACTIVE | TURRET_FLAG_VISIBLE;
         turret->state = turret->initial_state;
         turret->shots_fired = 0;
-        turret->primary_anim_obj = NULL;
-        turret->secondary_anim_obj = NULL;
+        memset(&turret->primary_anim_obj, 0, sizeof(turret->primary_anim_obj) + sizeof(turret->secondary_anim_obj));
         if (turret->anim_set == NULL) {
             return;
         }
