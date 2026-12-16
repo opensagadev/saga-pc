@@ -1274,7 +1274,6 @@ extern "C" i32 CodeMenu(void *menu) {
     i32 confirm = 0;
     i32 cancel = 0;
     SHOP_INPUT input;
-    GAMESAVE *save = &Game;
     f32 factor;
     f32 phase;
     i32 i;
@@ -1431,8 +1430,8 @@ extern "C" i32 CodeMenu(void *menu) {
                     ShopCheatName = TTab[CDataList[CharItems[i].item_id].name_id];
                 } else if (i < extracheatix) {
                     i -= charcheatix;
-                    if (!(save->extra_purchased_bits[i / 32] & (1U << (i & 31)))) {
-                        save->extra_purchased_bits[i / 32] |= 1U << (i & 31);
+                    if (!(Game.extra_purchased_bits[i / 32] & (1U << (i & 31)))) {
+                        Game.extra_purchased_bits[i / 32] |= 1U << (i & 31);
                         ExtraItems[i].unlocked = 1;
                         AddToCompletionPoints(POINTS_PER_CHEAT);
                         area = ExtrasCheats[i].area_index;
@@ -1440,7 +1439,7 @@ extern "C" i32 CodeMenu(void *menu) {
                             Game.area_save[area].red_brick_collected = 1;
                             AddToCompletionPoints(POINTS_PER_REDBRICK);
                         }
-                        save->extra_unlocked_bits[i / 32] |= (u32)(1ULL << (i % 32));
+                        Game.extra_unlocked_bits[i / 32] |= (u32)(1ULL << (i % 32));
                         PlaySfx("Shop_BuyCheat", &SubShelfPos[3]);
                     } else {
                         PlaySfx("Shop_NotEnufMuny", &SubShelfPos[3]);
