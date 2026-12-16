@@ -5631,14 +5631,14 @@ void DrawForceGlowSprite(NUVEC *position, f32 radius, i32 model, f32 alpha, GAME
     }
     ResetShadowMapRendering();
     NuVecSub(&direction, position, &pNuCam->mtx.translation);
-    distance = NuFsqrt(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
+    distance = offset = NuFsqrt(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
     NuVecNorm(&direction, &direction);
-    if (radius < (f64)distance - 0.20000000298023224) {
+    if (radius < (f64)offset - 0.20000000298023224) {
         offset = radius;
-    } else if (distance < 0.20000000298023224) {
+    } else if (offset < 0.20000000298023224) {
         offset = 0.0f;
     } else {
-        offset = (f32)((f64)distance - 0.20000000298023224);
+        offset = (f32)((f64)offset - 0.20000000298023224);
     }
     NuVecScale(&direction, &direction, offset);
     NuVecSub(&draw_position, position, &direction);
