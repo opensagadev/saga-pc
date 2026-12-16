@@ -3811,9 +3811,9 @@ extern "C" {
 
 i32 PC_INPUT_RUNTIME::ButtonName(i32 device, i32 button, char *destination, i32 custom, i32 custom_index, i32 use_callback,
                                  i32 alternate_labels, char *delimiters) {
-    i32 result = 0;
     i32 open = 0;
     i32 close = 0;
+    char name[5];
     if (button >= 256) {
         if (TextInputNameCallback != NULL) {
             TextInputNameCallback(button, destination);
@@ -3851,18 +3851,16 @@ i32 PC_INPUT_RUNTIME::ButtonName(i32 device, i32 button, char *destination, i32 
     i32 expected = 2;
     switch (type) {
         case PC_BINDING_JOYSTICK_BUTTON: {
-            char text[5];
             *destination = 0;
             if (simple != 0) {
                 if (TextInputNameCallback != NULL && use_callback != 0) {
-                    TextInputNameCallback(value, text);
-                    if (text[0] != 0) {
+                    TextInputNameCallback(value, name);
+                    if (name[0] != 0) {
                         if (open != 0) {
                             --destination;
                         }
-                        NuStrCpy(destination, text);
-                        result = 1;
-                        break;
+                        NuStrCpy(destination, name);
+                        return 1;
                     }
                 }
                 if (value <= 10) {
@@ -3902,8 +3900,7 @@ i32 PC_INPUT_RUNTIME::ButtonName(i32 device, i32 button, char *destination, i32 
                             --destination;
                         }
                         NuStrCpy(destination, text);
-                        result = 1;
-                        break;
+                        return 1;
                     }
                 }
                 NuStrCpy(destination, labels->indexed_names[TextInputAxisLabelIndex[value]]);
@@ -3986,7 +3983,7 @@ i32 PC_INPUT_RUNTIME::ButtonName(i32 device, i32 button, char *destination, i32 
         destination[length] = (char)close;
         destination[length + 1] = 0;
     }
-    return result;
+    return 0;
 }
 
 void PC_INPUT_RUNTIME::AddInputRecord(i32 unknown_00, i32 field_01, i32 unknown_02, u16 unknown_04) {
