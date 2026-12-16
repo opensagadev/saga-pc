@@ -3416,20 +3416,16 @@ i32 ObjHitObj(GAMEOBJECT *attacker, GAMEOBJECT *target, i32 damage, u16 flags, i
         if (WORLD->current_level == SPEEDERCHASEA_LDATA && !disable_narrow_socks && (flags & OBJHIT_FROM_PLAYER) &&
             ((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE))) {
             damage = 0;
-            goto attributed_hit;
-        }
-        if (WORLD->current_level == SPEEDERCHASEA_LDATA && target->id == (u16)id_SPEEDERBIKE &&
-            !(APIOBJECT_FLAG_PLAYER_ACTIVE & target->flags_1fc_word)) {
+        } else if (WORLD->current_level == SPEEDERCHASEA_LDATA && target->id == (u16)id_SPEEDERBIKE &&
+                   !(APIOBJECT_FLAG_PLAYER_ACTIVE & target->flags_1fc_word)) {
             if (attacker && !(attacker->character_data->model_flags & CHARACTER_MODEL_VEHICLE)) {
                 damage = 0;
             } else if (target->ai_packet.creature_set != 2) {
                 damage = 0;
             }
-            goto attributed_hit;
-        }
-        if (WORLD->area == HOTHBATTLE_ADATA && (target->id == (u16)id_ATAT || (attacker && attacker->id == (u16)id_ATAT)) &&
-            !(target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) &&
-            (!attacker || !(attacker->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE))) {
+        } else if (WORLD->area == HOTHBATTLE_ADATA && (target->id == (u16)id_ATAT || (attacker && attacker->id == (u16)id_ATAT)) &&
+                   !(target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) &&
+                   (!attacker || !(attacker->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE))) {
             if (damage == -1 && target->id == (u16)id_ATAT && target->player.character_context != CHARACTER_CONTEXT_DEACTIVATED) {
                 damage = 0;
             } else if (damage == -1 && target->id == (u16)id_ATAT && target->player.character_context == CHARACTER_CONTEXT_DEACTIVATED) {
@@ -3439,46 +3435,39 @@ i32 ObjHitObj(GAMEOBJECT *attacker, GAMEOBJECT *target, i32 damage, u16 flags, i
             } else {
                 damage = 0;
             }
-            goto attributed_hit;
-        }
-        if (flags & 1) {
-            goto attributed_hit;
-        }
-        if ((flags & OBJHIT_FROM_AI) && !(APIOBJECT_FLAG_PLAYER_ACTIVE & target->flags_1fc_word) && WORLD->current_level != HUB_LDATA) {
-            if (!StartupGameFlag1 && !(target->portal_flags & APIOBJECT_BOSS) && CombatHitReactionInterval != 0 && attacker != NULL &&
-                attacker->player_index != -1 && target->player_index == -1 && !(target->flags_1fc_word & APIOBJECT_FLAG_DONT_PUSH)) {
+        } else if (!(flags & 1)) {
+            if ((flags & OBJHIT_FROM_AI) && !(APIOBJECT_FLAG_PLAYER_ACTIVE & target->flags_1fc_word) && WORLD->current_level != HUB_LDATA) {
+                if (!StartupGameFlag1 && !(target->portal_flags & APIOBJECT_BOSS) && CombatHitReactionInterval != 0 && attacker != NULL &&
+                    attacker->player_index != -1 && target->player_index == -1 && !(target->flags_1fc_word & APIOBJECT_FLAG_DONT_PUSH)) {
+                    attacker->attack_count = (u8)((attacker->attack_count + 1) % CombatHitReactionInterval);
+                    if (attacker->attack_count == 0) {
+                        reaction_trigger = 1;
+                        goto attributed_hit;
+                    }
+                }
+                damage = 0;
+            } else if ((OBJHIT_FROM_PLAYER & flags) && target->creature &&
+                       !(target->flags_1f8 & (APIOBJECT_SIDE_BADDIE | APIOBJECT_SIDE_NEUTRAL | APIOBJECT_SIDE_GOODIE_BADDIE)) &&
+                       WORLD->current_level != HUB_LDATA) {
+                damage = 0;
+            } else if ((flags & OBJHIT_FROM_GOODIE) && !(flags & OBJHIT_FROM_PLAYER) &&
+                       ((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) && WORLD->current_level != HUB_LDATA &&
+                       WORLD->current_level != VADERC_LDATA) {
+                damage = 0;
+            } else if (MiniCutCam && ((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE))) {
+                damage = 0;
+            } else if (target->player.pad == ViewCamGetGamePad()) {
+                damage = 0;
+            } else if ((target->character_data->model_flags & CHARACTER_MODEL_ONLY_ACTIVE_WHEN_TAKEN_OVER) &&
+                       target->player.rider == NULL) {
+                damage = 0;
+            } else if ((flags & OBJHIT_FROM_PLAYER) && !(target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) &&
+                       !(target->portal_flags & APIOBJECT_BOSS) && !StartupGameFlag1 && CombatHitReactionInterval != 0 &&
+                       attacker != NULL && !(APIOBJECT_FLAG_DONT_PUSH & target->flags_1fc_word)) {
                 attacker->attack_count = (u8)((attacker->attack_count + 1) % CombatHitReactionInterval);
                 if (attacker->attack_count == 0) {
                     reaction_trigger = 1;
-                    goto attributed_hit;
                 }
-            }
-            damage = 0;
-            goto attributed_hit;
-        }
-        if ((OBJHIT_FROM_PLAYER & flags) && target->creature &&
-            !(target->flags_1f8 & (APIOBJECT_SIDE_BADDIE | APIOBJECT_SIDE_NEUTRAL | APIOBJECT_SIDE_GOODIE_BADDIE)) &&
-            WORLD->current_level != HUB_LDATA) {
-            damage = 0;
-            goto attributed_hit;
-        }
-        if ((flags & OBJHIT_FROM_GOODIE) && !(flags & OBJHIT_FROM_PLAYER) && ((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) &&
-            WORLD->current_level != HUB_LDATA && WORLD->current_level != VADERC_LDATA) {
-            damage = 0;
-            goto attributed_hit;
-        }
-        if (MiniCutCam && ((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE))) {
-            damage = 0;
-        } else if (target->player.pad == ViewCamGetGamePad()) {
-            damage = 0;
-        } else if ((target->character_data->model_flags & CHARACTER_MODEL_ONLY_ACTIVE_WHEN_TAKEN_OVER) && target->player.rider == NULL) {
-            damage = 0;
-        } else if ((flags & OBJHIT_FROM_PLAYER) && !(target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) &&
-                   !(target->portal_flags & APIOBJECT_BOSS) && !StartupGameFlag1 && CombatHitReactionInterval != 0 && attacker != NULL &&
-                   !(APIOBJECT_FLAG_DONT_PUSH & target->flags_1fc_word)) {
-            attacker->attack_count = (u8)((attacker->attack_count + 1) % CombatHitReactionInterval);
-            if (attacker->attack_count == 0) {
-                reaction_trigger = 1;
             }
         }
     }
@@ -3489,12 +3478,9 @@ attributed_hit:
     if (WORLD->current_level == HUB_LDATA && attacker && (attacker->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) &&
         AIScriptSetBaseScriptStateByName(&*&target->ai_packet.script_processor, "TakenHitFromPlayer")) {
         AIScriptProcess(WORLD->ai_sys, (APIOBJECT *)target, &target->ai_packet, &*&target->ai_packet.script_processor, FRAMETIME);
-        goto impact;
-    }
-    if (AIScriptSetBaseScriptStateByName(&*&target->ai_packet.script_processor, "TakenHit")) {
+    } else if (AIScriptSetBaseScriptStateByName(&*&target->ai_packet.script_processor, "TakenHit")) {
         AIScriptProcess(WORLD->ai_sys, (APIOBJECT *)target, &target->ai_packet, &*&target->ai_packet.script_processor, FRAMETIME);
     }
-impact:
     if (!no_impact) {
         if (attacker && attacker->id == (u16)id_BODYGUARD) {
             PlaySfx("Grv_GuardImpact", &target->collision_position);
