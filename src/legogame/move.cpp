@@ -11887,38 +11887,31 @@ i32 ShootCode(GAMEOBJECT *object, i32 pressed, i32 special_pressed, i32 weapon_m
     data = object->character_data->game_character;
     if (object->player.context_animation != ACTION_SHOOTLEFT && object->player.context_animation != ACTION_SHOOTRIGHT &&
         object->player.context_animation != ACTION_SHOOTBACK && !data->always_stop_to_shoot) {
-        if (data->variant == CHARVARIANT_BATTLEDROID && object->anim_packet.animation_index == ACTION_RUN) {
-            goto immediate_shot;
-        }
-        if (object->anim_packet.animation_index == ACTION_RUN2 && object->character_model->model_data_b[0x17] != NULL) {
-            goto immediate_shot;
-        }
-        if (data->variant == CHARVARIANT_WEIRDO && object->anim_packet.animation_index == ACTION_EXTRA_RUN &&
-            object->character_model->model_data_b[0x73] != NULL) {
-            goto immediate_shot;
-        }
-        if (object->anim_packet.animation_index == ACTION_JUMP && object->character_model->model_data_b[6] != NULL) {
+        if ((data->variant == CHARVARIANT_BATTLEDROID && object->anim_packet.animation_index == ACTION_RUN) ||
+            (object->anim_packet.animation_index == ACTION_RUN2 && object->character_model->model_data_b[0x17] != NULL) ||
+            (data->variant == CHARVARIANT_WEIRDO && object->anim_packet.animation_index == ACTION_EXTRA_RUN &&
+             object->character_model->model_data_b[0x73] != NULL) ||
+            (object->anim_packet.animation_index == ACTION_JUMP && object->character_model->model_data_b[6] != NULL)) {
             goto immediate_shot;
         }
     }
     if ((object->player.context_animation == ACTION_SHOOTLEFT || object->player.context_animation == ACTION_SHOOTRIGHT ||
          object->player.context_animation == ACTION_SHOOTBACK) &&
         AnimListFrame(object->character_model, object->player.context_animation, 0) > 1.0f) {
-        f32 timer = object->player.quick_shoot_timer - animduration_blendouttime;
-        object->player.context_timer = timer;
-        if (!(timer > 0.0f)) {
-            object->player.quick_shoot_timer = 0.0f;
-            goto finish;
+        object->player.context_timer = object->player.quick_shoot_timer - animduration_blendouttime;
+        if (object->player.context_timer > 0.0f) {
+            object->player.character_context = CHARACTER_CONTEXT_SHOOT;
+            goto cooldown;
         }
-        object->player.character_context = CHARACTER_CONTEXT_SHOOT;
-        goto cooldown;
+        object->player.quick_shoot_timer = 0.0f;
+        goto finish;
     }
     {
         f32 duration = object->player.quick_shoot_timer - animduration_blendouttime;
         if (duration > 0.0f) {
+            object->player.character_context = CHARACTER_CONTEXT_SHOOT;
             object->player.context_timer = duration;
             ResetAnimPacket(&object->anim_packet, -1);
-            object->player.character_context = CHARACTER_CONTEXT_SHOOT;
             object->anim_packet.flags |= 0x10;
             SetWeaponOut(object);
             if (object->id == (u16)id_CATAPULT) {
