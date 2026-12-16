@@ -882,6 +882,7 @@ static void Grapple_Jump(GAMEOBJECT *object) {
 }
 
 extern "C" void Grapple_MoveCode(GAMEOBJECT *object) {
+    f32 maximum_length;
     object->player.flags_e24 &= ~APIOBJECT_GRAPPLE_AT_MAX_LENGTH;
     if (LEGOCONTEXT_GRAPPLE == -1) {
         return;
@@ -1039,7 +1040,6 @@ extern "C" void Grapple_MoveCode(GAMEOBJECT *object) {
                 } else {
                     speed = 0.75f;
                 }
-                f32 maximum_length;
                 maximum_length = Grapple_MaximumLength(object);
                 if (object->player.context_hover_target_y < maximum_length) {
                     object->player.context_hover_target_y += speed * FRAMETIME;
@@ -1159,7 +1159,6 @@ extern "C" void Grapple_MoveCode(GAMEOBJECT *object) {
         }
         GameCam_Blend(NULL, 0.5f, 0.0f, 1);
         Grapple_InitializeSwingAngle(object);
-        f32 maximum_length;
         maximum_length = Grapple_MaximumLength(object);
         object->player.context_hover_target_y += 0.75f * FRAMETIME;
         if (object->player.context_hover_target_y > maximum_length) {

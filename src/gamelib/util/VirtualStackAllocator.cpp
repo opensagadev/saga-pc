@@ -1,5 +1,6 @@
 #include "gamelib/util/gamelib_util_types.h"
 #include "nu2api/nu3d/ShaderManager.h"
+#include "nu2api/nu3d/ShaderObjectKey.h"
 #include "nu2api/nu3d/nushaderobject.h"
 #include "nu2api/nuwin32/d3dCalls.h"
 
@@ -50,25 +51,17 @@ void VirtualStackAllocator::TakeFrom(VirtualStackAllocator &parent, u32 size) {
     setExternalMemoryPool(memory, size);
 }
 
-/* A shader program key. */
-struct ShaderObjectKey {
-    ShaderObjectKey(const PC_SHADER_MATERIAL_FILTER &filter, bool pixel_stage);
-    bool operator==(const ShaderObjectKey &other) const;
-
-    u32 key;
-};
-
 PC_SHADER_MATERIAL_FILTER::PC_SHADER_MATERIAL_FILTER(const NUSHADERMTLDESC *desc, const NUMTL *material, i32 flags, i32 variant) {
     Initialize(desc, material, flags, variant);
 }
 
 ShaderObjectKey::ShaderObjectKey(const PC_SHADER_MATERIAL_FILTER &filter, bool pixel_stage) {
-    key = 0;
+    ClearKey(&key);
     NuShaderObjectKeyGenerate3(&key, &filter, pixel_stage != 0);
 }
 
 bool ShaderObjectKey::operator==(const ShaderObjectKey &other) const {
-    return key == other.key;
+    return KeysEqual(&key, &other.key);
 }
 
 i32 VirtualStackAllocator::GetUsed2() const {

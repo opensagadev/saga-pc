@@ -374,8 +374,8 @@ extern "C" {
             return;
         }
 
-        CS_CutInfo->sfx[slot].flags &= ~1U;
         CS_CutInfo->sfx[slot].id = static_cast<i16>(sfx_id);
+        CS_CutInfo->sfx[slot].flags &= ~1U;
         while (NuFParGetWord(fp) != 0) {
             if (NuStrICmp(fp->word_buffer_ptr, "frame") == 0) {
                 f32 frame = NuFParGetFloat(fp);
@@ -438,16 +438,14 @@ extern "C" {
     }
 
     static void CS_tex_anim(NUFPAR *fp) {
-        if (CS_texanimcount < 4) {
-            i32 index = NuFParGetInt(fp);
-            CS_CutInfo->texture_animations[CS_texanimcount].index = index;
-            if (index != -1) {
-                CUT_LOAD_TEXANIM *animation = &CS_CutInfo->texture_animations[CS_texanimcount];
-                animation->frame = static_cast<f32>(NuFParGetInt(fp));
-                if (animation->frame >= 1.0f) {
-                    ++CS_texanimcount;
-                }
-            }
+        if (CS_texanimcount >= 4) {
+            return;
+        }
+        if ((CS_CutInfo->texture_animations[CS_texanimcount].index = NuFParGetInt(fp)) == -1) {
+            return;
+        }
+        if ((CS_CutInfo->texture_animations[CS_texanimcount].frame = static_cast<f32>(NuFParGetInt(fp))) >= 1.0f) {
+            ++CS_texanimcount;
         }
     }
 
@@ -1933,7 +1931,7 @@ extern "C" {
                 return;
             }
             if ((ADataList[area_id].flags & AREAFLAG_ENDING_AREA) != 0) {
-                episode = (i8)LDataList[CutScenePlayer->clips[id].level_id].episode;
+                episode = LDataList[CutScenePlayer->clips[id].level_id].episode;
                 if (episode == -1) {
                     NuStrCpy(subtitle, "?");
                     return;

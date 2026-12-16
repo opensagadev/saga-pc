@@ -1012,14 +1012,14 @@ extern "C" {
             if ((LDataList[index].flags & LEVEL_STATUS) != 0) {
                 LDataList[index].music_index = (i16)GetMusicIndex("statusscreen", MusicInfo, -1);
                 i32 handle = music_man.GetTrackHandle(1, "statusscreen");
-                LDataList[index].music_tracks[1] = handle;
-                LDataList[index].music_tracks[0] = LDataList[index].music_tracks[1];
+                LDataList[index].music_tracks[0][1] = handle;
+                LDataList[index].music_tracks[0][0] = LDataList[index].music_tracks[0][1];
                 handle = music_man.GetTrackHandle(2, "statusscreen");
-                LDataList[index].music_tracks[3] = handle;
-                LDataList[index].music_tracks[2] = LDataList[index].music_tracks[3];
+                LDataList[index].music_tracks[1][1] = handle;
+                LDataList[index].music_tracks[1][0] = LDataList[index].music_tracks[1][1];
                 handle = music_man.GetTrackHandle(0x20, "statusscreen");
-                LDataList[index].music_tracks[5] = handle;
-                LDataList[index].music_tracks[4] = LDataList[index].music_tracks[5];
+                LDataList[index].music_tracks[2][1] = handle;
+                LDataList[index].music_tracks[2][0] = LDataList[index].music_tracks[2][1];
             }
         }
     }
@@ -1610,25 +1610,30 @@ extern "C" {
         if (world == NULL || world->current_gscn == NULL) {
             return;
         }
-        for (index = 0; index < world->current_gscn->portal_instance_count; index++) {
-            NUGSCN_INSTANCE_BOUNDS *box = &world->current_gscn->portal_boxes[index];
+        for (index = 0; index < world->current_gscn->portal_instance_count * 2; index += 2) {
             NUVEC box_minimum;
             NUVEC box_maximum;
 
-            if (world->current_gscn->display_list != NULL && (world->current_gscn->display_list->render_flags & 0x4000) > 0) {
-                box_minimum.x = box->center.x - box->extent.x;
-                box_minimum.y = box->center.y - box->extent.y;
-                box_minimum.z = box->center.z - box->extent.z;
-                box_maximum.x = box->center.x + box->extent.x;
-                box_maximum.y = box->center.y + box->extent.y;
-                box_maximum.z = box->extent.z + box->center.z;
+            if (world->current_gscn->display_list != NULL && world->current_gscn->display_list->center_extent_bounds > 0) {
+                box_minimum.x =
+                    (&world->current_gscn->portal_boxes->center)[index].x - (&world->current_gscn->portal_boxes->center)[index + 1].x;
+                box_minimum.y =
+                    (&world->current_gscn->portal_boxes->center)[index].y - (&world->current_gscn->portal_boxes->center)[index + 1].y;
+                box_minimum.z =
+                    (&world->current_gscn->portal_boxes->center)[index].z - (&world->current_gscn->portal_boxes->center)[index + 1].z;
+                box_maximum.x =
+                    (&world->current_gscn->portal_boxes->center)[index + 1].x + (&world->current_gscn->portal_boxes->center)[index].x;
+                box_maximum.y =
+                    (&world->current_gscn->portal_boxes->center)[index].y + (&world->current_gscn->portal_boxes->center)[index + 1].y;
+                box_maximum.z =
+                    (&world->current_gscn->portal_boxes->center)[index].z + (&world->current_gscn->portal_boxes->center)[index + 1].z;
             } else {
-                box_minimum.x = box->center.x;
-                box_minimum.y = box->center.y;
-                box_minimum.z = box->center.z;
-                box_maximum.x = box->extent.x;
-                box_maximum.y = box->extent.y;
-                box_maximum.z = box->extent.z;
+                box_minimum.x = (&world->current_gscn->portal_boxes->center)[index].x;
+                box_minimum.y = (&world->current_gscn->portal_boxes->center)[index].y;
+                box_minimum.z = (&world->current_gscn->portal_boxes->center)[index].z;
+                box_maximum.x = (&world->current_gscn->portal_boxes->center)[index + 1].x;
+                box_maximum.y = (&world->current_gscn->portal_boxes->center)[index + 1].y;
+                box_maximum.z = (&world->current_gscn->portal_boxes->center)[index + 1].z;
             }
             if (box_minimum.x < minimum.x) {
                 minimum.x = box_minimum.x;
@@ -1887,7 +1892,7 @@ void WorldInfo_Load(WORLDINFO *world) {
                 goto archive_selected;
             }
         }
-        NuWin32SetDFS((i8)world->current_level->dfs_mode + 1);
+        NuWin32SetDFS(world->current_level->dfs_mode + 1);
     archive_selected:
         if (PcWindowOptions.shadowmethod == 2) {
             world->current_gscn = PCGraphicsSceneReadClones(&world->giz_buffer, world->buffer_end, path, 2);
@@ -2125,12 +2130,12 @@ extern "C" void Credits_Init_Game(WORLDINFO *world) {
     }
     const char *music_name = CreditsEpisodeMusic[episode];
     world->current_level->music_index = GetMusicIndex((char *)music_name, MusicInfo, -1);
-    world->current_level->music_tracks[1] = music_man.GetTrackHandle(1, music_name);
-    world->current_level->music_tracks[0] = world->current_level->music_tracks[1];
-    world->current_level->music_tracks[3] = music_man.GetTrackHandle(2, music_name);
-    world->current_level->music_tracks[2] = world->current_level->music_tracks[3];
-    world->current_level->music_tracks[5] = music_man.GetTrackHandle(32, music_name);
-    world->current_level->music_tracks[4] = world->current_level->music_tracks[5];
+    world->current_level->music_tracks[0][1] = music_man.GetTrackHandle(1, music_name);
+    world->current_level->music_tracks[0][0] = world->current_level->music_tracks[0][1];
+    world->current_level->music_tracks[1][1] = music_man.GetTrackHandle(2, music_name);
+    world->current_level->music_tracks[1][0] = world->current_level->music_tracks[1][1];
+    world->current_level->music_tracks[2][1] = music_man.GetTrackHandle(32, music_name);
+    world->current_level->music_tracks[2][0] = world->current_level->music_tracks[2][1];
     Credits_Init(world);
     PicturesFixUp(world);
     NUVEC scale;
@@ -2527,9 +2532,9 @@ extern "C" void FixUpLevels(struct level_fixup_s *fixup) {
         TITLES_LDATA->draw = Titles_Draw;
         TITLES_LDATA->flags &= ~(LEVEL_GAMEPLAY | LEVEL_TERRAIN);
         TITLES_LDATA->music_index = GetMusicIndex("titles", MusicInfo, -1);
-        TITLES_LDATA->music_tracks[0] = TITLES_LDATA->music_tracks[1] = music_man.GetTrackHandle(1, "titles");
-        TITLES_LDATA->music_tracks[2] = TITLES_LDATA->music_tracks[3] = music_man.GetTrackHandle(2, "titles");
-        TITLES_LDATA->music_tracks[4] = TITLES_LDATA->music_tracks[5] = music_man.GetTrackHandle(0x20, "titles");
+        TITLES_LDATA->music_tracks[0][0] = TITLES_LDATA->music_tracks[0][1] = music_man.GetTrackHandle(1, "titles");
+        TITLES_LDATA->music_tracks[1][0] = TITLES_LDATA->music_tracks[1][1] = music_man.GetTrackHandle(2, "titles");
+        TITLES_LDATA->music_tracks[2][0] = TITLES_LDATA->music_tracks[2][1] = music_man.GetTrackHandle(0x20, "titles");
     }
     level = Level_FindByName("status", NULL);
     STATUS_LDATA = level;

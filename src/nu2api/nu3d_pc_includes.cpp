@@ -689,10 +689,12 @@ extern "C" {
         f32 key_rate;           // 0x1c
     };
 
-    /* One shape key of a particle set: three points blended between neighbouring keys. */
+    /* One shape key of a particle set: position, texture offset and extent, blended between neighbouring keys. */
     struct PC_PARTICLE_SHAPE_KEY { // size 0x28
-        NUVEC points[3];           // 0x00
-        u8 unknown_24[4];          // 0x24
+        NUVEC position;            // 0x00
+        NUVEC texture_offset;      // 0x0c
+        NUVEC extent;              // 0x18
+        u32 colour;                // 0x24
     };
 
     struct PC_PARTICLE_SHAPE {            // size 0xa4c
@@ -933,6 +935,18 @@ extern "C" {
         PCDeviceSetVertexDeclaration(screen_colour_uv_declaration);
     }
 
+    // A sampler tuple is a render texture's flags word and the extra word after it.
+    static void PCGraphicsSamplerTupleReset(u32 *tuple) {
+        tuple[1] = 0;
+        tuple[0] = 0x012449d0;
+    }
+
+    static i32 PCGraphicsSamplerTupleEqual(const i32 *state, const u32 *tuple) {
+        u32 flags = state[0];
+        u32 extra = state[1];
+        return flags == tuple[0] && extra == tuple[1];
+    }
+
     static i32 PCGraphicsFilterMode(i32 mode) {
         switch (mode) {
             case 0:
@@ -992,6 +1006,14 @@ extern "C" {
             default:
                 return 0;
         }
+    }
+
+    static u32 PCGraphicsUsageToD3d(i32 format, i32 usage) {
+        u32 d3d_usage = 0;
+        if (usage == 1) {
+            d3d_usage = format == PC_GRAPHICS_FORMAT_D24S8 || format == 5 || format == 6 || format == 7 ? 2 : 1;
+        }
+        return d3d_usage;
     }
 
     void NuEffectTexLockVP(VARIPTR *buffer, VARIPTR end) {
@@ -1156,8 +1178,7 @@ extern "C" {
         texture->pool = 0;
         texture->resource = NULL;
         texture->external_id = -1;
-        texture->sampler_extra = 0;
-        texture->flags = 0x012449d0;
+        PCGraphicsSamplerTupleReset(&texture->flags);
         if (texture->surface != NULL) {
             texture->surface->methods->release(texture->surface);
             texture->surface = NULL;
@@ -1185,8 +1206,7 @@ extern "C" {
         texture->pool = pool;
         texture->external_id = -1;
         texture->surface = NULL;
-        texture->sampler_extra = 0;
-        texture->flags = 0x012449d0;
+        PCGraphicsSamplerTupleReset(&texture->flags);
         if (format == PC_GRAPHICS_FORMAT_D24S8) {
             texture->pool = 0;
             texture->mip_count = 1;
@@ -1195,10 +1215,7 @@ extern "C" {
             PCGraphicsRenderTextureBytes += (i32)((u32)texture->width * texture->height * 4u);
             return;
         }
-        d3d_usage = 0;
-        if (texture->usage == 1) {
-            d3d_usage = format == 5 || format == 6 || format == 7 ? 2 : 1;
-        }
+        d3d_usage = PCGraphicsUsageToD3d(format, texture->usage);
         PCDeviceCreateTexture(texture->width, texture->height, texture->mip_count, d3d_usage, PCGraphicsFormatToD3d(format), texture->pool,
                               &texture->resource);
         if (texture->resource != NULL) {
@@ -1233,8 +1250,7 @@ extern "C" {
         texture->usage = description.usage & 1;
         texture->pool = description.pool;
         texture->external_id = id;
-        texture->sampler_extra = 0;
-        texture->flags = 0x012449d0;
+        PCGraphicsSamplerTupleReset(&texture->flags);
     }
 
     i32 PCGraphicsTextureGetExternalId(GRAPHICS_RENDER_TEXTURE *texture) {
@@ -1315,6 +1331,10 @@ extern "C" {
 
 static void PcShaderSetMaterial(NuShaderObject *shader, NUMTL *material) {
     PCShaderSetMaterialParameters(shader, material);
+}
+
+static i32 PCShaderObjectHasUniform(NuShaderObject *object, i32 uniform) {
+    return object->parameters[uniform].register_index >= 0;
 }
 
 extern "C" {
@@ -1440,6 +1460,35 @@ static void PCDisplayHandlerSetZMode(i32 mode) {
             break;
         case NUMTL_ZMODE_OFF:
             PCDeviceSetRenderState(D3DRS_ZENABLE, 0);
+            break;
+    }
+}
+
+/* PIX event groups of the display list passes. */
+enum NUDISPLAYLIST_PERF_EVENT {
+    NUDISPLAYLIST_PERF_3D_RENDER = 2,
+    NUDISPLAYLIST_PERF_POST_EFFECT = 3,
+    NUDISPLAYLIST_PERF_SHADOW = 4,
+    NUDISPLAYLIST_PERF_DEFERRED = 5,
+    NUDISPLAYLIST_PERF_BLOOM_DOF = 6,
+};
+
+static void NuDisplayListPerfBeginEvent(i32 event) {
+    switch (event) {
+        case NUDISPLAYLIST_PERF_3D_RENDER:
+            D3DPERF_BeginEvent(0xffffffff, L"3D render");
+            break;
+        case NUDISPLAYLIST_PERF_POST_EFFECT:
+            D3DPERF_BeginEvent(0xffffffff, PostEffectRenderLabel);
+            break;
+        case NUDISPLAYLIST_PERF_SHADOW:
+            D3DPERF_BeginEvent(0xffffffff, PostShadowRenderLabel);
+            break;
+        case NUDISPLAYLIST_PERF_DEFERRED:
+            D3DPERF_BeginEvent(0xffffffff, PostDeferredLabel);
+            break;
+        case NUDISPLAYLIST_PERF_BLOOM_DOF:
+            D3DPERF_BeginEvent(0xffffffff, L"bloom/dof");
             break;
     }
 }
@@ -2318,6 +2367,7 @@ extern "C" {
     void fun_005f9740(i32 unused, PC_GOBJ_REGISTRY_CHILD *child, PC_EFFECT *effect) {
         NURND_VERTEX3D *vertices;
         f32 *indices;
+        f32 *index;
         i32 i;
         effect->methods->set_vector_array(effect, "mtxWaterTable", dat_028358c8, 32);
         if (NuWaterVertexBuffer == NULL) {
@@ -2326,6 +2376,7 @@ extern "C" {
         PCDeviceLockVertexBuffer(child->auxiliary->first_vertex * 0x24, child->vertex_count * 0x24, (void **)&vertices, 0,
                                  child->vertex_buffer);
         PCDeviceLockVertexBuffer(0, 0, (void **)&indices, 0x2000, NuWaterVertexBuffer);
+        index = indices;
         for (i = 0; i < child->vertex_count; ++i) {
             NUVEC *position = &vertices[i].position;
             f32 x = position->x;
@@ -2333,7 +2384,7 @@ extern "C" {
             u32 cell_x = (u32)x;
             u32 cell_z = (u32)z;
             u32 seed = ((cell_z << 2 ^ cell_x) << 3) ^ (cell_z * cell_x);
-            indices[i] = (f32)((((i32)(NuRandFloatSeeded(&seed) * 1.5 + z)) + ((i32)(NuRandFloatSeeded(&seed) * 1.5 + x))) & 0x1f);
+            index[i] = (f32)((((i32)(NuRandFloatSeeded(&seed) * 1.5 + z)) + ((i32)(NuRandFloatSeeded(&seed) * 1.5 + x))) & 0x1f);
         }
         PCDeviceUnlockVertexBuffer(child->vertex_buffer);
         PCDeviceUnlockVertexBuffer(NuWaterVertexBuffer);
@@ -5625,13 +5676,14 @@ extern "C" {
     void NuRndrParticleDraw(i32 unused0, PC_PARTICLE_SHAPE *shape, PC_PARTICLE_LAUNCH *launches, f32 time, NUMTX *matrix, i32 unused1,
                             f32 plane_limit, i32 type) {
         PC_PARTICLE_LAUNCH *launch = &launches[1];
-        for (i32 i = 0x20; i != 0; --i, ++launch) {
+        PC_PARTICLE_SHAPE_KEY *frames = shape->keys;
+        i32 count = 32;
+        for (i32 i = 0; i != count; i++, ++launch) {
             f32 age = time - launch->start_time;
-            f32 key_time = age * launch->key_rate;
-            u32 key = (u32)key_time;
+            u32 key = (u32)(age * launch->key_rate);
             if (key < 0x3f) {
-                f32 blend = key_time - key;
-                PC_PARTICLE_SHAPE_KEY *first = &shape->keys[key];
+                f32 blend = age * launch->key_rate - key;
+                PC_PARTICLE_SHAPE_KEY *first = &frames[key];
                 NUVEC position;
                 NUVEC rotated;
                 position.x = launch->velocity.x * age + launch->position.x;
@@ -5646,19 +5698,26 @@ extern "C" {
                 if (type == 6 || type == 7) {
                     NuRndrParticleSetRepeat(&NuRndr_DebrisMtx.translation);
                 }
-                if (NuRndr_DebrisPlane.y * NuRndr_DebrisMtx.m31 + NuRndr_DebrisPlane.x * NuRndr_DebrisMtx.m30 +
-                        NuRndr_DebrisPlane.z * NuRndr_DebrisMtx.m32 + NuRndr_DebrisPlane.w >=
-                    plane_limit) {
-                    NUVEC points[3];
-                    for (i32 point = 0; point < 3; ++point) {
-                        points[point].x = first[1].points[point].x * blend + first->points[point].x * (1.0f - blend);
-                        points[point].y = first[1].points[point].y * blend + first->points[point].y * (1.0f - blend);
-                        points[point].z = first[1].points[point].z * blend + first->points[point].z * (1.0f - blend);
-                    }
-                    NuVecMtxTransform(&points[0], &points[0], &NuRndr_DebrisMtx);
-                    NuVecMtxTransform(&points[1], &points[1], &NuRndr_DebrisMtx);
-                    NuVecMtxTransform(&points[2], &points[2], &NuRndr_DebrisMtx);
+                f32 distance = NuRndr_DebrisPlane.y * NuRndr_DebrisMtx.m31 + NuRndr_DebrisPlane.x * NuRndr_DebrisMtx.m30 +
+                               NuRndr_DebrisPlane.z * NuRndr_DebrisMtx.m32 + NuRndr_DebrisPlane.w;
+                if (distance < plane_limit) {
+                    continue;
                 }
+                NUVEC offset;
+                NUVEC extent;
+                NUVEC texture_offset;
+                offset.x = first[1].position.x * blend + first->position.x * (1.0f - blend);
+                offset.y = first[1].position.y * blend + first->position.y * (1.0f - blend);
+                offset.z = first[1].position.z * blend + first->position.z * (1.0f - blend);
+                extent.x = first[1].extent.x * blend + first->extent.x * (1.0f - blend);
+                extent.y = first[1].extent.y * blend + first->extent.y * (1.0f - blend);
+                extent.z = first[1].extent.z * blend + first->extent.z * (1.0f - blend);
+                texture_offset.x = first[1].texture_offset.x * blend + first->texture_offset.x * (1.0f - blend);
+                texture_offset.y = first[1].texture_offset.y * blend + first->texture_offset.y * (1.0f - blend);
+                texture_offset.z = first[1].texture_offset.z * blend + first->texture_offset.z * (1.0f - blend);
+                NuVecMtxTransform(&offset, &offset, &NuRndr_DebrisMtx);
+                NuVecMtxTransform(&extent, &extent, &NuRndr_DebrisMtx);
+                NuVecMtxTransform(&texture_offset, &texture_offset, &NuRndr_DebrisMtx);
             }
         }
     }
@@ -7837,11 +7896,6 @@ extern "C" {
         if (index < cam_state_count) {
             CAMERA_SAVED_STATE *state = &CameraSavedStates[index];
             global_camera = state->camera;
-            zx = state->zx;
-            zy = state->zy;
-            zxs = state->zxs;
-            zys = state->zys;
-            NuCameraMode = state->effects;
             vmtx = state->view;
             pmtx = state->projection;
             smtx = state->screen;
@@ -7851,6 +7905,11 @@ extern "C" {
             pc_vport_mtx = state->viewport;
             vpsmtx = state->view_projection_screen;
             psmtx = state->projection_screen;
+            NuCameraMode = state->effects;
+            zx = state->zx;
+            zy = state->zy;
+            zxs = state->zxs;
+            zys = state->zys;
             NuAtan2D(-global_camera.mtx.m20, -global_camera.mtx.m22);
         }
     }
@@ -8096,7 +8155,7 @@ extern "C" {
     static void PCGraphicsBindStageTexture(u32 stage, GRAPHICS_RENDER_TEXTURE *texture) {
         if (texture != NULL) {
             const u32 *tuple = &texture->flags;
-            if ((u32)PCDeviceSamplerInvalidation[stage][0] != tuple[0] || (u32)PCDeviceSamplerInvalidation[stage][1] != tuple[1]) {
+            if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[stage], tuple)) {
                 PCGraphicsSetSamplerTuple(stage, tuple);
             }
             PCDeviceSetTexture(stage, texture->resource);
@@ -8348,19 +8407,19 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             PCDeviceSetPixelShaderConstantsF(0, weights, 1);
             u32 level = input_lod & 15;
             input->flags = (((input->flags & 0xfca5dbf0) | level) & 0xffffff0f) | ((level | 0xa41b0) << 4);
-            if ((u32)PCDeviceSamplerInvalidation[0][0] != input->flags || (u32)PCDeviceSamplerInvalidation[0][1] != input->sampler_extra) {
+            if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[0], &input->flags)) {
                 PCGraphicsSetSamplerTuple(0, &input->flags);
             }
             PCDeviceSetTexture(0, input->resource);
-            if ((u32)PCDeviceSamplerInvalidation[1][0] != input->flags || (u32)PCDeviceSamplerInvalidation[1][1] != input->sampler_extra) {
+            if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[1], &input->flags)) {
                 PCGraphicsSetSamplerTuple(1, &input->flags);
             }
             PCDeviceSetTexture(1, input->resource);
-            if ((u32)PCDeviceSamplerInvalidation[2][0] != input->flags || (u32)PCDeviceSamplerInvalidation[2][1] != input->sampler_extra) {
+            if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[2], &input->flags)) {
                 PCGraphicsSetSamplerTuple(2, &input->flags);
             }
             PCDeviceSetTexture(2, input->resource);
-            if ((u32)PCDeviceSamplerInvalidation[3][0] != input->flags || (u32)PCDeviceSamplerInvalidation[3][1] != input->sampler_extra) {
+            if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[3], &input->flags)) {
                 PCGraphicsSetSamplerTuple(3, &input->flags);
             }
             PCDeviceSetTexture(3, input->resource);
@@ -8383,7 +8442,7 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
                     NuDisplayHandlerPixelShaderCache = NULL;
                 }
             }
-            if ((u32)PCDeviceSamplerInvalidation[0][0] != input->flags || (u32)PCDeviceSamplerInvalidation[0][1] != input->sampler_extra) {
+            if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[0], &input->flags)) {
                 PCGraphicsSetSamplerTuple(0, &input->flags);
             }
             PCDeviceSetTexture(0, input->resource);
@@ -9136,7 +9195,7 @@ extern "C" void NuDisplayListMaterial(void *arg) {
     u32 write_mask = ~shader->stage_flags & 8;
     PCDeviceBackend.SetColorWriteMask(write_mask >> 3, write_mask >> 3, 3);
     if (PCDeviceHardwareVertexProcessingPC != PC_SHADER_MODEL_3_0 && PCShaderCurrentObject() != NULL) {
-        if (PCShaderCurrentObject() != NULL && (PCShaderCurrentObject())->parameters[0x4f].register_index >= 0) {
+        if (PCShaderCurrentObject() != NULL && PCShaderObjectHasUniform(PCShaderCurrentObject(), SHADER_UNIFORM_VERTEX_GROUP_STATES)) {
             for (i32 i = 0; i < 32; ++i) {
                 NUVEC4 group;
                 group.x = 1.0f;
@@ -9189,7 +9248,7 @@ extern "C" {
         dat_02854d88 = alpha << 24;
         dat_02854dac = (mode >> 24) & 0xff;
         NuRndrFogColour = ((colour >> 16) & 0xff) + ((colour & 0xff) << 16) + (colour & 0xff000000) + (colour & 0xff00);
-        if (near_distance != far_distance && (colour & 0xff000000) > 0x2000000) {
+        if (near_distance != far_distance && colour >> 24 > 2) {
             PCFogSetMode(1, 1);
             PCFogSetColour(NuRndrFogColour);
             PCFogSetRange(NuRndrFogNear, NuRndrFogFar);
@@ -9936,6 +9995,7 @@ extern "C" {
 }
 
 void NuMainFilter::RenderBloom() {
+    PC_VIEWPORT viewport;
     PC_FRAMEBUFFER *output = (PC_FRAMEBUFFER *)PostPortOutFramebuffer.manager->entries[PostPortOutFramebuffer.index].data;
     PC_POST_BUFFER_PROXY *color = (PC_POST_BUFFER_PROXY *)PostPortColorBuffer.manager->entries[PostPortColorBuffer.index].data;
     PC_POST_BUFFER_PROXY *normal = (PC_POST_BUFFER_PROXY *)PostPortNormalBuffer.manager->entries[PostPortNormalBuffer.index].data;
@@ -9957,7 +10017,6 @@ void NuMainFilter::RenderBloom() {
             PostBloomAttachPending = 0;
         }
         PCGraphicsBindFramebuffer(platform_fbo);
-        PC_VIEWPORT viewport;
         viewport.x = 0;
         viewport.y = 0;
         viewport.width = PCGraphicsPostEffectWidth;
@@ -9966,7 +10025,7 @@ void NuMainFilter::RenderBloom() {
         viewport.max_z = 1.0f;
         NuVpSubmit(&viewport);
         u32 *tuple = &normal_texture->flags;
-        if ((u32)PCDeviceSamplerInvalidation[0][0] != tuple[0] || (u32)PCDeviceSamplerInvalidation[0][1] != tuple[1]) {
+        if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[0], tuple)) {
             PCGraphicsSetSamplerTuple(0, tuple);
         }
         PCDeviceSetTexture(0, normal_texture->resource);
@@ -9983,7 +10042,6 @@ void NuMainFilter::RenderBloom() {
     }
     PCGraphicsBindFramebuffer(output);
     {
-        PC_VIEWPORT viewport;
         if (output != PcDefaultFramebuffer && output != PcBootSecondaryFramebuffer) {
             viewport.x = 0;
             viewport.y = 0;
@@ -10218,7 +10276,7 @@ extern "C" i32 NuRndrSwapScreen(i32 mode) {
             PCDeviceSetRenderState(D3DRS_STENCILENABLE, 0);
         }
         if (scene->scene_id != -1) {
-            D3DPERF_BeginEvent((D3DCOLOR)-1, L"3D render");
+            NuDisplayListPerfBeginEvent(NUDISPLAYLIST_PERF_3D_RENDER);
             NuDisplayListDrawRenderScene(scene->scene_id);
             D3DPERF_EndEvent();
         }

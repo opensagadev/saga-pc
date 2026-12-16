@@ -140,7 +140,7 @@ static const char *PCShaderFindConstant(ShaderUniformRecord *uniform, ID3DXConst
     } else {
         handle = NULL;
     }
-    if (handle != NULL && uniform->register_index >= 0) {
+    if (handle != NULL && uniform->HasRegister()) {
         uniform->stage_mask |= stage;
     }
     return handle;

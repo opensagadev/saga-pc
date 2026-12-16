@@ -191,6 +191,11 @@ CheckOptions:
   - key: readability-identifier-naming.MacroDefinitionCase
     value: UPPER_CASE
 
+  # The network listener slots take NETMESSAGE by value: the callee owns the
+  # message and its destructor drops the data reference (retail ABI).
+  - key: performance-unnecessary-value-param.AllowedTypes
+    value: "^NETMESSAGE$"
+
   - key: google-runtime-int.UnsignedTypePrefix
     value: "u"
   - key: google-runtime-int.SignedTypePrefix

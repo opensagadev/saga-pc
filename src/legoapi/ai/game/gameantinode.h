@@ -13,7 +13,7 @@ extern "C" {
     void GameAntinode_FindGridPosition(WORLDINFO *, NUVEC *, f32, f32, u8 *, u8 *, u8 *, u8 *);
     void GameAntinode_Update(void *);
     void GameAntinode_UnregisterAntiNode(void *, void *);
-    void *GameAntinode_UpdateAntiNodeUsingData(void *, void *, NUVEC *, u16, void *, f32, i32);
+    void *GameAntinode_UpdateAntiNodeUsingData(void *, struct antinode_s *, NUVEC *, u16, void *, f32, i32);
     extern u64 GameAntinodeGrid[64];
 #ifdef __cplusplus
 }

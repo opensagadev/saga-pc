@@ -769,8 +769,8 @@ void NuMusic::Process(f32 delta) {
                     break;
             }
             f32 duck = duck_current;
-            f32 attenuation = 1.0f;
             f32 class_volume = 1.0f;
+            f32 attenuation = 1.0f;
             if (current_track != NULL) {
                 if ((current_track->flags & 1) != 0 || current_track->duck_volume != 1.0f) {
                     duck = 1.0f;

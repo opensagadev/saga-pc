@@ -28,6 +28,46 @@ union PC_SHADER_KEY_BLOCK {
     } words;
 };
 
+/* The eight bytes from NUSHADERMTLDESC.layer_flags on, as one key word. */
+struct PC_SHADER_LAYER_WORD {
+    u32 flags;
+    u32 selectors;
+};
+
+/* The parts of a key block in the byte order the key hash reads. */
+struct PC_SHADER_KEY_VERTEX {
+    u8 bytes[4];
+    PC_SHADER_KEY_VERTEX(i32 vertex_flags);
+};
+
+struct PC_SHADER_KEY_LAYERS {
+    u8 bytes[8];
+    PC_SHADER_KEY_LAYERS(PC_SHADER_LAYER_WORD layers);
+};
+
+class PC_SHADER_KEY_BYTES {
+  public:
+    u8 bytes[104];
+    PC_SHADER_KEY_BYTES();
+};
+
+static void ClearKey(u32 *key) {
+    *key = 0;
+}
+
+static bool KeysEqual(const u32 *a, const u32 *b) {
+    return *a == *b;
+}
+
+/* A shader program key. */
+struct ShaderObjectKey {
+    ShaderObjectKey(const PC_SHADER_MATERIAL_FILTER &filter, bool pixel_stage);
+    ShaderObjectKey(u32 flags, i32 selector);
+    bool operator==(const ShaderObjectKey &other) const;
+
+    u32 key;
+};
+
 class ShaderBuilderGen { // size 0xbd0
   public:
     char save_directory[0x100];                  // 0x004

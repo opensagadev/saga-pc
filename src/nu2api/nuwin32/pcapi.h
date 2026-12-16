@@ -75,6 +75,15 @@ typedef struct PC_WINDOW_OPTIONS { // size 0x460
     void SetMusicEnabled(u8 value);
     void SetBloomMethod(i32 value);
     void SetShadowMethod(i32 value);
+
+    i32 GetShadowMethod() {
+        return shadowmethod;
+    }
+
+    i32 GetForceShaderModel() {
+        return forceshadermodel;
+    }
+
     void SetSpeedBlurSupported(u8 value);
     void Save();
     void Defaults();

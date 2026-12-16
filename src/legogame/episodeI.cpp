@@ -1302,6 +1302,13 @@ extern "C" nuhspecial_s SebulbaMineSpecial = {0};
    first frame. It is often packet->script_processor but can be an alternate processor,
    so it is not always an alias of the packet's own timer. */
 i32 Action_Sebulba(AISYS *unused0, AISCRIPTPROCESS *process, AIPACKET *packet, char **unused3, i32 unused4, i32 first_time, float unused6) {
+    NUVEC target_offset;
+    NUVEC object_offset;
+    NUVEC origin;
+    NUVEC target_delta;
+    NUVEC throw_velocity;
+    NUMTX matrix;
+    ADDPART part;
     struct gameobject_s *object;
     struct gameobject_s *target = NULL;
     SOCKSYS *sock;
@@ -1334,6 +1341,8 @@ i32 Action_Sebulba(AISYS *unused0, AISCRIPTPROCESS *process, AIPACKET *packet, c
             if (distance1 < distance2) {
                 target = player;
             }
+        } else {
+            target = player;
         }
     }
 
@@ -1342,9 +1351,6 @@ i32 Action_Sebulba(AISYS *unused0, AISCRIPTPROCESS *process, AIPACKET *packet, c
     if (target != NULL) {
         f32 wanted;
         f32 speed;
-        NUVEC target_offset;
-        NUVEC object_offset;
-        NUVEC origin;
         f64 target_distance = MidDistanceFromSockStart(WORLD->sock_sys, &target->sock_position);
         f64 object_distance = MidDistanceFromSockStart(WORLD->sock_sys, &object->sock_position);
         float difference = target_distance - object_distance;
@@ -1376,10 +1382,6 @@ i32 Action_Sebulba(AISYS *unused0, AISCRIPTPROCESS *process, AIPACKET *packet, c
                     process->action_timer = 0.0f;
                 }
             } else if (NuSpecialExistsFn(&SebulbaMineSpecial) != 0) {
-                NUVEC target_delta;
-                NUVEC throw_velocity;
-                NUMTX matrix;
-                ADDPART part;
                 origin.x = object->position.x;
                 origin.y = object->position.y + 1.0f;
                 origin.z = object->position.z;
@@ -1404,8 +1406,8 @@ i32 Action_Sebulba(AISYS *unused0, AISCRIPTPROCESS *process, AIPACKET *packet, c
             }
         }
     } else {
-        goal = ahead.midpoint;
         object->movement_speed_scale = 1.0f;
+        goal = ahead.midpoint;
     }
 
     AIMoveInstruction(packet, &goal, 0.0f, NULL, AIMOVE_TO_DESTINATION, 0.0f);

@@ -45,7 +45,7 @@ i32 NetFtpManager::Abort(const char *name, const NetAddress &address, i32 direct
 }
 
 const FtpFile *NetFtpManager::GetTransfers() const {
-    return files.items;
+    return files.ItemsBeginConst();
 }
 
 void NetFtpManager::Update() {
@@ -69,9 +69,7 @@ void FtpFile::Term() {
 /* Once an accepted send's message is no longer shared, start a fresh one. */
 void FtpFile::Update() {
     if (direction == 1 && message.GetReferenceCount() == 1 && accepted == 1) {
-        NETMESSAGE next(0xc);
-        message = next;
-        next.Release();
+        message = NETMESSAGE(0xc);
     }
 }
 
@@ -107,14 +105,6 @@ u32 NETMESSAGE::MessageData::GetReferences() const {
     return references;
 }
 
-FtpFile *FtpFileArray::ItemsEnd() {
-    return items + 32;
-}
-
-const FtpFile *FtpFileArray::ItemsEndConst() const {
-    return items + 32;
-}
-
 extern "C" void fun_006174b0() {
 }
 
@@ -140,7 +130,7 @@ i32 FtpFile::Accept() {
 }
 
 FtpFile *NetFtpManager::FindTransfer(const char *name, const NetAddress &address, i32 direction) {
-    for (FtpFile *file = files.items; file != files.items + 32; ++file) {
+    for (FtpFile *file = files.ItemsBegin(); file != files.ItemsEnd(); ++file) {
         if (file->InUse() && file->CompareAddress(address) == 0 && NuStrICmp(file->name, name) == 0 &&
             (direction == 0 || file->direction == direction)) {
             return file;
@@ -150,7 +140,7 @@ FtpFile *NetFtpManager::FindTransfer(const char *name, const NetAddress &address
 }
 
 const FtpFile *NetFtpManager::FindTransfer(const char *name, const NetAddress &address, i32 direction) const {
-    for (const FtpFile *file = files.items; file != files.items + 32; ++file) {
+    for (const FtpFile *file = files.ItemsBeginConst(); file != files.ItemsEndConst(); ++file) {
         if (file->InUse() && file->CompareAddress(address) == 0 && NuStrICmp(file->name, name) == 0 &&
             (direction == 0 || file->direction == direction)) {
             return file;
@@ -160,18 +150,13 @@ const FtpFile *NetFtpManager::FindTransfer(const char *name, const NetAddress &a
 }
 
 void NetFtpManager::Receive(NETMESSAGE message, u8 channel, const NetAddress &address) {
-    message.Release();
-}
-
-void FtpFile::ReleaseMessage() {
-    message.Release();
 }
 
 NetFtpManager::~NetFtpManager() {
 }
 
 void NetFtpManager::Reset() {
-    for (FtpFile *file = files.items; file != files.items + 32; ++file) {
+    for (FtpFile *file = files.ItemsBegin(); file != files.ItemsEnd(); ++file) {
         if (file->InUse()) {
             theTTNetwork.FtpComplete(file, (i32)0xa0200001);
             file->Term();
@@ -181,7 +166,7 @@ void NetFtpManager::Reset() {
 }
 
 void NetFtpManager::PeerLeft(const NetAddress &address, i32 reason) {
-    for (FtpFile *file = files.items; file != files.items + 32; ++file) {
+    for (FtpFile *file = files.ItemsBegin(); file != files.ItemsEnd(); ++file) {
         if (file->InUse() && file->CompareAddress(address) == 0) {
             theTTNetwork.FtpComplete(file, (i32)0xa0200001);
             file->Term();

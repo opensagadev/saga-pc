@@ -600,8 +600,8 @@ extern "C" i32 FmvStart(const char *path, f32 volume, i32 option) {
     FmvState2 = 0;
     FmvState1 = 0;
     if (FmvInitialized == 0) {
-        PC_D3D9_DEVICE *device = PCDeviceBackend.device;
-        GRAPHICS_FACTORY *factory = PCDeviceBackend.factory;
+        PC_D3D9_DEVICE *device = PCDeviceBackend.GetDevice();
+        GRAPHICS_FACTORY *factory = PCDeviceBackend.GetFactory();
         if (FmvInitialize(PCInputInstance, factory, device, NuFmvGetSoundFactory()) == 0) {
             FmvClose(&FmvMovie);
             return 0;

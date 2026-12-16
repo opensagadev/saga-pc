@@ -426,7 +426,7 @@ i16 PCPathArcSine(f32 sin) {
     quadrant = upper_step * sign + sign;
 
     return (NEG_3_OVER_40 * POW2(upper_step * sign * reduced) * POW3(upper_step * sign * reduced) +
-            (quadrant * PI_OVER_4 - (upper_step * sign * reduced) +
+            (quadrant * PI_OVER_4 + (-1.0f * (upper_step * sign * reduced)) +
              NEG_1_OVER_6 * (upper_step * sign * reduced) * POW2(upper_step * sign * reduced)) +
             NEG_5_OVER_112 * POW3(upper_step * sign * reduced) * POW4(upper_step * sign * reduced) +
             NEG_35_OVER_1152 * POW4(upper_step * sign * reduced) * POW5(upper_step * sign * reduced)) *
@@ -5075,6 +5075,7 @@ static i32 RowMoveWander(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT 
 static i32 RowMoveTowards(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT *leader) {
     i32 i;
     i32 node_index;
+    AIPATHNODE *node;
     i32 direction_node;
     i32 connection_index;
     i32 reverse;
@@ -5086,9 +5087,8 @@ static i32 RowMoveTowards(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT
     NUVEC rotated;
     NUVEC centre;
     AIPACKET *ai;
-    AIPATHCNX *connection = row->path_info.connection;
     AIPATHNODE *nodes;
-    AIPATHNODE *node;
+    AIPATHCNX *connection = row->path_info.connection;
     AIPATHNODE *node1;
     APIOBJECT *object;
     NUVEC *position;
@@ -5121,7 +5121,8 @@ static i32 RowMoveTowards(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT
             reverse = row->next_connection->node_indices[0] != direction_node;
             if (row->next_connection->traversal_flags[reverse] == 0) {
                 if (row->path_info.direction != 0) {
-                    angle = NuAngAdd(0x8000, row->path_info.connection->rotation);
+                    i16 rotation = row->path_info.connection->rotation;
+                    angle = NuAngAdd(0x8000, rotation);
                 } else {
                     angle = row->path_info.connection->rotation;
                 }
@@ -5496,8 +5497,7 @@ void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32
     f32 endpoint_distances[2];
     f32 best_distance;
     u32 attempted_routes;
-    f32 destination_distance_0;
-    f32 destination_distance_1;
+    f32 destination_distances[2];
     AIPATHNODE *node;
     f32 candidate;
     AIPATHCNX *next;
@@ -5577,8 +5577,8 @@ void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32
             }
             endpoint_distances[0] = AIPathFabs(current_distance * connection->distance);
             endpoint_distances[1] = AIPathFabs((1.0f - current_distance) * connection->distance);
-            destination_distance_0 = AIPathFabs(packet->fallback_path_info.distance * destination_connection->distance);
-            destination_distance_1 = AIPathFabs((1.0f - packet->fallback_path_info.distance) * destination_connection->distance);
+            destination_distances[0] = AIPathFabs(packet->fallback_path_info.distance * destination_connection->distance);
+            destination_distances[1] = AIPathFabs((1.0f - packet->fallback_path_info.distance) * destination_connection->distance);
             if (packet->current_route != AIPACKET_NO_ROUTE) {
                 packet->flags |= AIPACKET_NO_ROUTE_PATH;
             }
@@ -5587,20 +5587,20 @@ void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32
                     (((u64)1 << packet->current_route) & (destination_connection->route_mask)) == 0) {
                     node = &path->nodes[destination_connection->node_indices[0]];
                     if ((((u64)1 << packet->current_route) & (node->route_membership_mask & ~node->route_boundary_mask)) != 0) {
-                        destination_distance_0 = FLT_MAX;
+                        destination_distances[0] = FLT_MAX;
                     }
                     node = &path->nodes[destination_connection->node_indices[1]];
                     if ((((u64)1 << packet->current_route) & (node->route_membership_mask & ~node->route_boundary_mask)) != 0) {
-                        destination_distance_1 = FLT_MAX;
+                        destination_distances[1] = FLT_MAX;
                     }
                 }
                 if ((connection->traversal_flags[packet->path_info.direction] & AIPATHCNX_PERMANENT_BLOCK) == 0) {
-                    if (destination_distance_0 != FLT_MAX && endpoint_distances[packet->path_info.direction == 0] != FLT_MAX) {
+                    if (destination_distances[0] != FLT_MAX && endpoint_distances[packet->path_info.direction == 0] != FLT_MAX) {
                         candidate =
                             AIPathNodeDistanceToPathNode(packet->path_info.path, connection->node_indices[packet->path_info.direction == 0],
                                                          destination_connection->node_indices[0], packet->current_route, 0);
                         if (candidate != FLT_MAX) {
-                            candidate += endpoint_distances[packet->path_info.direction == 0] + destination_distance_0;
+                            candidate += endpoint_distances[packet->path_info.direction == 0] + destination_distances[0];
                         }
                     } else {
                         candidate = FLT_MAX;
@@ -5611,12 +5611,12 @@ void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32
                         direction = packet->path_info.direction;
                         packet->flags &= ~AIPACKET_NO_ROUTE_PATH;
                     }
-                    if (destination_distance_1 != FLT_MAX && endpoint_distances[packet->path_info.direction == 0] != FLT_MAX) {
+                    if (destination_distances[1] != FLT_MAX && endpoint_distances[packet->path_info.direction == 0] != FLT_MAX) {
                         candidate =
                             AIPathNodeDistanceToPathNode(packet->path_info.path, connection->node_indices[packet->path_info.direction == 0],
                                                          destination_connection->node_indices[1], packet->current_route, 0);
                         if (candidate != FLT_MAX) {
-                            candidate += endpoint_distances[packet->path_info.direction == 0] + destination_distance_1;
+                            candidate += endpoint_distances[packet->path_info.direction == 0] + destination_distances[1];
                         }
                     } else {
                         candidate = FLT_MAX;
@@ -5629,12 +5629,12 @@ void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32
                     }
                 }
                 if ((connection->traversal_flags[0 == packet->path_info.direction] & AIPATHCNX_PERMANENT_BLOCK) == 0) {
-                    if (destination_distance_0 != FLT_MAX && endpoint_distances[packet->path_info.direction] != FLT_MAX) {
+                    if (destination_distances[0] != FLT_MAX && endpoint_distances[packet->path_info.direction] != FLT_MAX) {
                         candidate =
                             AIPathNodeDistanceToPathNode(packet->path_info.path, connection->node_indices[packet->path_info.direction],
                                                          destination_connection->node_indices[0], packet->current_route, 0);
                         if (candidate != FLT_MAX) {
-                            candidate += destination_distance_0 + endpoint_distances[packet->path_info.direction];
+                            candidate += destination_distances[0] + endpoint_distances[packet->path_info.direction];
                         }
                     } else {
                         candidate = FLT_MAX;
@@ -5645,12 +5645,12 @@ void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32
                         direction = packet->path_info.direction == 0;
                         packet->flags &= ~AIPACKET_NO_ROUTE_PATH;
                     }
-                    if (destination_distance_1 != FLT_MAX && endpoint_distances[packet->path_info.direction] != FLT_MAX) {
+                    if (destination_distances[1] != FLT_MAX && endpoint_distances[packet->path_info.direction] != FLT_MAX) {
                         candidate =
                             AIPathNodeDistanceToPathNode(packet->path_info.path, connection->node_indices[packet->path_info.direction],
                                                          destination_connection->node_indices[1], packet->current_route, 0);
                         if (candidate != FLT_MAX) {
-                            candidate = candidate + (destination_distance_1 + endpoint_distances[packet->path_info.direction]);
+                            candidate = candidate + (destination_distances[1] + endpoint_distances[packet->path_info.direction]);
                         }
                     } else {
                         candidate = FLT_MAX;
@@ -5672,8 +5672,8 @@ void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32
                 if ((attempted_routes & (1u << packet->current_route)) != 0) {
                     return;
                 }
-                destination_distance_0 = AIPathFabs(packet->fallback_path_info.distance * destination_connection->distance);
-                destination_distance_1 = AIPathFabs((1.0f - packet->fallback_path_info.distance) * destination_connection->distance);
+                destination_distances[0] = AIPathFabs(packet->fallback_path_info.distance * destination_connection->distance);
+                destination_distances[1] = AIPathFabs((1.0f - packet->fallback_path_info.distance) * destination_connection->distance);
             }
             packet->goal_path_node = &path->nodes[goal_index];
             AISysCharacterSetPathCnx(packet, &object->position, connection, direction);
@@ -11591,22 +11591,22 @@ static AICONDITION *AIScriptProcessStateConditions(AISYS *system, NULISTHDR *con
                         break;
                 }
             }
-            if (!comparison_passed) {
-                while ((condition->flags & AICONDITION_AND) != 0) {
+            if (comparison_passed) {
+                if ((condition->flags & AICONDITION_AND) == 0) {
+                    AIScriptFillRemainingComplexOperands(conditions, packet, processor, condition, stack_index);
+                    processor->param_stack[stack_index].is_first_time_state = 0;
+                    return condition;
+                }
+            } else {
+                while (condition != NULL && (condition->flags & AICONDITION_AND) != 0) {
                     condition = (AICONDITION *)NuLinkedListGetNext(conditions, &condition->link);
-                    if (condition == NULL) {
-                        break;
-                    }
-                    if (processor->param_stack[stack_index].is_first_time_state != 0 && (condition->flags & AICONDITION_COMPLEX) != 0) {
+                    if (condition != NULL && processor->param_stack[stack_index].is_first_time_state != 0 &&
+                        (condition->flags & AICONDITION_COMPLEX) != 0) {
                         processor->param_stack[stack_index].complex_params[condition->param_index] =
                             AIParamToFloatEx(packet, processor, condition->complex_expression);
                         condition->param_value = processor->param_stack[stack_index].complex_params[condition->param_index];
                     }
                 }
-            } else if ((condition->flags & AICONDITION_AND) == 0) {
-                AIScriptFillRemainingComplexOperands(conditions, packet, processor, condition, stack_index);
-                processor->param_stack[stack_index].is_first_time_state = 0;
-                return condition;
             }
             if (condition != NULL) {
                 condition = (AICONDITION *)NuLinkedListGetNext(conditions, &condition->link);
@@ -14290,6 +14290,8 @@ void pathEditor_cbSetShareNode(eduimenu_s *menu, eduiitem_s *item, u32 event) {
                     pathEditor_SetSharedNode(aieditor->current_path->current_node, shared);
                 }
                 for (index = 0; index < match_count; ++index) {
+                    struct EDAIPATHNODE_s *current;
+                    struct EDAIPATH_s *path;
                     node = matches[index];
                     if (node->shared_node != NULL && node->shared_node != shared) {
                         pathEditor_ReleaseSharedNode(node);
@@ -14301,7 +14303,9 @@ void pathEditor_cbSetShareNode(eduimenu_s *menu, eduiitem_s *item, u32 event) {
                     node->radius = aieditor->current_path->current_node->radius;
                     node->lower_height = aieditor->current_path->current_node->lower_height;
                     node->upper_height = aieditor->current_path->current_node->upper_height;
-                    node->special = aieditor->current_path->current_node->special;
+                    path = aieditor->current_path;
+                    current = path->current_node;
+                    matches[index]->special = current->special;
                     node->special_position = aieditor->current_path->current_node->special_position;
                 }
             }
@@ -15365,15 +15369,19 @@ i32 Action_GoToOrigin(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, 
                 }
                 value = NuStrIStr(params[index], "waittime");
                 if (value != NULL) {
-                    processor->action_timer = AIParamToFloatEx(packet, processor, value + NuStrLen("waittime") + 1);
+                    value += NuStrLen("waittime") + 1;
+                    processor->action_timer = AIParamToFloatEx(packet, processor, value);
                 } else if ((value = NuStrIStr(params[index], "mintime")) != NULL) {
-                    min_time = AIParamToFloatEx(packet, processor, value + NuStrLen("mintime") + 1);
+                    value += NuStrLen("mintime") + 1;
+                    min_time = AIParamToFloatEx(packet, processor, value);
                 } else if ((value = NuStrIStr(params[index], "maxtime")) != NULL) {
-                    max_time = AIParamToFloatEx(packet, processor, value + NuStrLen("maxtime") + 1);
+                    value += NuStrLen("maxtime") + 1;
+                    max_time = AIParamToFloatEx(packet, processor, value);
                 } else if (NuStrICmp(params[index], "xz_rangecheck") == 0) {
                     processor->action_data_2 = 1;
                 } else if ((value = NuStrIStr(params[index], "goalrange")) != NULL) {
-                    packet->movement_instruction_parameter = AIParamToFloatEx(packet, processor, value + NuStrLen("goalrange") + 1);
+                    value += NuStrLen("goalrange") + 1;
+                    packet->movement_instruction_parameter = AIParamToFloatEx(packet, processor, value);
                 } else {
                     packet->movement_instruction_parameter = AIParamToFloatEx(packet, processor, params[index]);
                 }
@@ -15483,27 +15491,32 @@ i32 Action_GoToLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet,
 
                 value = NuStrIStr(params[index], "random");
                 if (value != NULL) {
-                    random_locator_count = AIParamToFloatEx(packet, processor, value + NuStrLen("random") + 1);
+                    value += NuStrLen("random") + 1;
+                    random_locator_count = AIParamToFloatEx(packet, processor, value);
                     continue;
                 }
                 value = NuStrIStr(params[index], "waittime");
                 if (value != NULL) {
-                    processor->action_timer = AIParamToFloatEx(packet, processor, value + NuStrLen("waittime") + 1);
+                    value += NuStrLen("waittime") + 1;
+                    processor->action_timer = AIParamToFloatEx(packet, processor, value);
                     continue;
                 }
                 value = NuStrIStr(params[index], "mintime");
                 if (value != NULL) {
-                    minimum_time = AIParamToFloatEx(packet, processor, value + NuStrLen("mintime") + 1);
+                    value += NuStrLen("mintime") + 1;
+                    minimum_time = AIParamToFloatEx(packet, processor, value);
                     continue;
                 }
                 value = NuStrIStr(params[index], "maxtime");
                 if (value != NULL) {
-                    maximum_time = AIParamToFloatEx(packet, processor, value + NuStrLen("maxtime") + 1);
+                    value += NuStrLen("maxtime") + 1;
+                    maximum_time = AIParamToFloatEx(packet, processor, value);
                     continue;
                 }
                 value = NuStrIStr(params[index], "goalrange");
                 if (value != NULL) {
-                    packet->movement_instruction_parameter = AIParamToFloatEx(packet, processor, value + NuStrLen("goalrange") + 1);
+                    value += NuStrLen("goalrange") + 1;
+                    packet->movement_instruction_parameter = AIParamToFloatEx(packet, processor, value);
                     continue;
                 }
 
@@ -15567,30 +15580,28 @@ i32 Action_GoToLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet,
     if ((processor->action_data_1 & AIGOTO_FACE_OPPONENT) != 0 && packet->opponent != NULL) {
         packet->movement_look_target = &packet->opponent->position;
     }
-    if ((processor->action_data_1 & AIGOTO_ON_GROUND) != 0 && ((APIOBJECT *)packet->owner)->grounded == 0) {
-        return 0;
-    }
-
-    distance_squared = (processor->action_data_1 & AIGOTO_XZ_RANGECHECK) != 0
-                           ? NuVecXZDistSqr(&packet->terrain_origin, &locator->position, &distance_vector)
-                           : NuVecDistSqr(&packet->terrain_origin, &locator->position, &distance_vector);
-    reach_distance = packet->movement_instruction_parameter + ai_moveradius;
-    reach_distance = elapsed * packet->owner->horizontal_velocity_magnitude + reach_distance;
-    if (distance_squared < reach_distance * reach_distance) {
-        if ((processor->action_data_1 & AIGOTO_FACE_OPPONENT) == 0 || packet->opponent == NULL) {
-            packet->movement_look_target = &processor->action_pos;
-        }
-        if (processor->action_timer > 0.0f) {
-            processor->action_timer -= elapsed;
-            if (processor->action_timer < 0.0f) {
-                processor->action_timer = 0.0f;
+    if ((processor->action_data_1 & AIGOTO_ON_GROUND) == 0 || ((APIOBJECT *)packet->owner)->grounded != 0) {
+        distance_squared = (processor->action_data_1 & AIGOTO_XZ_RANGECHECK) != 0
+                               ? NuVecXZDistSqr(&packet->terrain_origin, &locator->position, &distance_vector)
+                               : NuVecDistSqr(&packet->terrain_origin, &locator->position, &distance_vector);
+        reach_distance = packet->movement_instruction_parameter + ai_moveradius;
+        reach_distance = elapsed * packet->owner->horizontal_velocity_magnitude + reach_distance;
+        if (distance_squared < reach_distance * reach_distance) {
+            if ((processor->action_data_1 & AIGOTO_FACE_OPPONENT) == 0 || packet->opponent == NULL) {
+                packet->movement_look_target = &processor->action_pos;
             }
-        } else {
+            if (processor->action_timer > 0.0f) {
+                processor->action_timer -= elapsed;
+                if (processor->action_timer < 0.0f) {
+                    processor->action_timer = 0.0f;
+                }
+            } else {
+                return 1;
+            }
+        } else if ((packet->flags & AIPACKET_PATH_BLOCKED) != 0 && (processor->action_data_1 & AIGOTO_MUST_REACH_DESTINATION) != 0 &&
+                   AIBigJumpToDestinationFn != NULL && AIBigJumpToDestinationFn(((APIOBJECT *)packet->owner), &locator->position) != 0) {
             return 1;
         }
-    } else if ((packet->flags & AIPACKET_PATH_BLOCKED) != 0 && (processor->action_data_1 & AIGOTO_MUST_REACH_DESTINATION) != 0 &&
-               AIBigJumpToDestinationFn != NULL && AIBigJumpToDestinationFn(((APIOBJECT *)packet->owner), &locator->position) != 0) {
-        return 1;
     }
     return 0;
 }

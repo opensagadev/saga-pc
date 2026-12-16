@@ -1016,116 +1016,105 @@ extern "C" GIZMO *GizForces_GetBestBoltTarget(GIZMOSET *set, f32 *output_distanc
                                               void *object_pointer, NUVEC *origin, NUVEC *direction, f32 radius, f32 range_squared,
                                               i32 directional, i32 planar, i32 bolt_id) {
     BOLTTYPE *type = BoltType_FindByID(bolt_id, WORLD);
-    f32 near_distance = TargetDist_Near2;
     u16 near_angle = TargetDeg_Near;
-    f32 mid_distance = TargetDist_Mid2;
-    u16 far_angle = TargetDeg_Far;
     u16 mid_angle = TargetDeg_Mid;
+    u16 far_angle = TargetDeg_Far;
+    f32 near_distance = TargetDist_Near2;
+    f32 mid_distance = TargetDist_Mid2;
     GIZFORCESYS *system;
-    GAMEOBJECT *object = (GAMEOBJECT *)object_pointer;
-    GIZMO *gizmo;
-    GIZFORCE *force;
-    GIZMO *best;
-    GIZMO *previous;
-    NUVEC *best_position;
-    NUVEC *previous_position;
-    f32 best_distance;
-    NUVEC direction_copy;
-    NUVEC delta;
+    NUVEC aim;
     NUVEC minimum;
     NUVEC maximum;
-    f32 distance_spill;
-    f32 dot_spill;
-    f32 distance;
-    f32 dot;
-    u16 target_angle;
-    NUANG angle;
+    f32 best_distance;
+    GAMEOBJECT *object;
+    NUVEC *best_position;
+    NUVEC *previous_position;
+    GIZMO *best;
+    GIZMO *previous;
     i32 index;
-    if (set == NULL || set->data == NULL || type == NULL) {
-        return NULL;
-    }
-    best_distance = 1000000000.0f;
-    best = NULL;
-    previous = NULL;
-    best_position = NULL;
-    previous_position = NULL;
-    direction_copy = *direction;
-    minimum.x = (f64)origin->x - (f64)radius;
-    minimum.z = (f64)origin->z - (f64)radius;
-    maximum.x = (f64)origin->x + (f64)radius;
-    maximum.z = (f64)radius + (f64)origin->z;
-    if (directional != 0 && (type->flags_60 & 0x20000) != 0) {
-        direction_copy.y = 0.0f;
-        NuVecNorm(&direction_copy, &direction_copy);
-    }
-    system = (GIZFORCESYS *)set->data;
-    for (index = 0; index < system->hit_test_gizmo_count; ++index) {
-        gizmo = system->hit_test_gizmos[index];
-        force = (GIZFORCE *)gizmo->object;
-        if ((force->runtime_flags & GIZFORCE_VISIBLE) == 0 || (force->runtime_flags & GIZFORCE_ENABLED) == 0 ||
-            (force->runtime_flags & GIZFORCE_DESTROYED) != 0) {
-            continue;
+    if (set != NULL && set->data != NULL && type != NULL) {
+        best_distance = 1000000000.0f;
+        best = NULL;
+        previous = NULL;
+        previous_position = NULL;
+        best_position = NULL;
+        aim = *direction;
+        minimum.x = origin->x - radius;
+        minimum.z = origin->z - radius;
+        maximum.x = origin->x + radius;
+        maximum.z = origin->z + radius;
+        if (directional != 0 && (type->flags_60 & 0x20000) != 0) {
+            aim.y = 0.0f;
+            NuVecNorm(&aim, &aim);
         }
-        if (force->position.x < minimum.x || force->position.x > maximum.x || force->position.z < minimum.z ||
-            force->position.z > maximum.z) {
-            continue;
+        system = (GIZFORCESYS *)set->data;
+        object = (GAMEOBJECT *)object_pointer;
+        for (index = 0; index < system->hit_test_gizmo_count; ++index) {
+            GIZMO *gizmo = system->hit_test_gizmos[index];
+            GIZFORCE *force = (GIZFORCE *)gizmo->object;
+            NUVEC *target;
+            NUVEC delta;
+            f32 distance;
+            f32 dot;
+            u16 angle;
+            if ((force->runtime_flags & GIZFORCE_VISIBLE) == 0 || (force->runtime_flags & GIZFORCE_ENABLED) == 0 ||
+                (force->runtime_flags & GIZFORCE_DESTROYED) != 0) {
+                continue;
+            }
+            target = &force->position;
+            if (force->position.x < minimum.x || force->position.x > maximum.x || force->position.z < minimum.z ||
+                force->position.z > maximum.z) {
+                continue;
+            }
+            distance = planar == 0 ? NuVecDistSqr(target, origin, &delta) : NuVecXZDistSqr(target, origin, &delta);
+            if (!(distance < range_squared)) {
+                continue;
+            }
+            if (directional == 0) {
+                NuVecRotateY(&aim, &v001, NuAtan2D(force->position.x - origin->x, force->position.z - origin->z));
+            }
+            if ((type->flags_60 & 0x20000) != 0) {
+                delta.y = 0.0f;
+            }
+            NuVecNorm(&delta, &delta);
+            dot = NuVecDot(&delta, &aim);
+            if (distance < near_distance && directional != 0) {
+                angle = near_angle;
+            } else if (mid_distance > distance) {
+                angle = mid_angle;
+            } else {
+                angle = far_angle;
+            }
+            if (!(dot > NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff])) {
+                continue;
+            }
+            if (best_distance > distance) {
+                if (object != NULL && (void *)gizmo == (void *)object->player.collision_target) {
+                    previous = gizmo;
+                    previous_position = target;
+                } else {
+                    best_distance = distance;
+                    best = gizmo;
+                    best_position = target;
+                }
+            }
         }
-        if (planar == 0) {
-            distance_spill = NuVecDistSqr(&force->position, origin, &delta);
-        } else {
-            distance_spill = NuVecXZDistSqr(&force->position, origin, &delta);
+        if (best != NULL) {
+            *output_position = *best_position;
+            *output_distance = best_distance;
+            output_velocity->x = 0.0f;
+            output_velocity->y = 0.0f;
+            output_velocity->z = 0.0f;
+            return best;
         }
-        distance = distance_spill;
-        if (!(range_squared > distance)) {
-            continue;
+        if (previous != NULL) {
+            *output_position = *previous_position;
+            *output_distance = 1000000000.0f;
+            output_velocity->x = 0.0f;
+            output_velocity->y = 0.0f;
+            output_velocity->z = 0.0f;
+            return previous;
         }
-        if (directional == 0) {
-            angle = NuAtan2D(force->position.x - origin->x, force->position.z - origin->z);
-            NuVecRotateY(&delta, &v001, angle);
-        }
-        if ((type->flags_60 & 0x20000) != 0) {
-            delta.y = 0.0f;
-        }
-        NuVecNorm(&delta, &delta);
-        dot_spill = NuVecDot(&delta, &direction_copy);
-        dot = dot_spill;
-        if (near_distance > distance && directional != 0) {
-            target_angle = near_angle;
-        } else if (mid_distance > distance) {
-            target_angle = mid_angle;
-        } else {
-            target_angle = far_angle;
-        }
-        if (!(NuTrigTable[((target_angle + 0x4000) >> 1) & 0x7fff] < dot)) {
-            continue;
-        }
-        if (!(best_distance > distance)) {
-            continue;
-        }
-        if (object != NULL && (void *)gizmo == (void *)object->player.collision_target) {
-            previous = gizmo;
-            previous_position = &force->position;
-        } else {
-            best_distance = distance;
-            best = gizmo;
-            best_position = &force->position;
-        }
-    }
-    if (best != NULL) {
-        *output_position = *best_position;
-        *output_distance = best_distance;
-        output_velocity->x = 0.0f;
-        output_velocity->y = 0.0f;
-        output_velocity->z = 0.0f;
-        return best;
-    }
-    if (previous != NULL) {
-        *output_position = *previous_position;
-        *output_distance = 1000000000.0f;
-        output_velocity->x = 0.0f;
-        output_velocity->y = 0.0f;
-        output_velocity->z = 0.0f;
-        return previous;
     }
     return NULL;
 }
@@ -1696,9 +1685,8 @@ i32 GizForce_FindBestForceTarget(void *system_ptr, GAMEOBJECT *object) {
                     continue;
                 }
                 if (group->forces[group->member_count - 1] != NULL &&
-                    ((group->forces[group->member_count - 1]->anim_set->flags & GAMEANIMSET_PLAYING) ||
-                     (group->forces[group->member_count - 1]->anim_set->flags & GAMEANIMSET_STOPPED) ||
-                     (group->forces[group->member_count - 1]->anim_set->flags & GAMEANIMSET_IN_ACTIVE_LIST) ||
+                    ((group->forces[group->member_count - 1]->anim_set->flags &
+                      (GAMEANIMSET_PLAYING | GAMEANIMSET_STOPPED | GAMEANIMSET_IN_ACTIVE_LIST)) != 0 ||
                      group->forces[group->member_count - 1]->using_object != NULL)) {
                     continue;
                 }

@@ -592,8 +592,7 @@ extern "C" void GizSpinner_PushFail(GAMEOBJECT *object, GIZSPINNER_s *) {
     NewBuzzFrames(object->player.pad->bound_pad, 1, 0);
     NUVEC position;
     position.x = object->player.pushed_spinner->position.x;
-    i32 random = qrand();
-    position.y = random * (f64)(1.0f / 65535.0f) * (f64)0.25f + (f64)0.15f + object->player.pushed_spinner->position.y;
+    position.y = qrand() * (f64)(1.0f / 65535.0f) * (f64)0.25f + (f64)0.15f + object->player.pushed_spinner->position.y;
     position.z = object->player.pushed_spinner->position.z;
     AddGameDebris(WORLD->game_debris_sys, GizSpinnerGDeb_Fail[1], &position);
     AddGameDebris(WORLD->game_debris_sys, GizSpinnerGDeb_Fail[2], &position);
@@ -709,29 +708,44 @@ extern "C" i32 GizSpinner_Spin(GIZSPINNER_s *spinner, i32 context) {
     }
 
     f32 speed;
-    u32 flags = spinner->state_flags;
-    if ((context == 0x1e && (flags & SPINNER_STATE_REVERSED) == 0) || (context != 0x1e && (flags & SPINNER_STATE_REVERSED) != 0)) {
+    if ((context == 0x1e && (spinner->state_flags & SPINNER_STATE_REVERSED) == 0) ||
+        (context != 0x1e && (spinner->state_flags & SPINNER_STATE_REVERSED) != 0)) {
         if (spinner->anim_set->state == GAMEANIMSET_STATE_AT_END) {
             return 2;
         }
         speed = spinner->animation_speed;
-        if ((context == 0x1e && (flags & SPINNER_STATE_POSITIVE) != 0) || (context != 0x1e && (flags & SPINNER_STATE_POSITIVE) == 0)) {
-            flags |= SPINNER_STATE_TURNING_POSITIVE;
+        if (context == 0x1e) {
+            if ((spinner->state_flags & SPINNER_STATE_POSITIVE) != 0) {
+                spinner->state_flags |= SPINNER_STATE_TURNING_POSITIVE;
+            } else {
+                spinner->state_flags &= ~SPINNER_STATE_TURNING_POSITIVE;
+            }
         } else {
-            flags &= ~SPINNER_STATE_TURNING_POSITIVE;
+            if ((spinner->state_flags & SPINNER_STATE_POSITIVE) == 0) {
+                spinner->state_flags |= SPINNER_STATE_TURNING_POSITIVE;
+            } else {
+                spinner->state_flags &= ~SPINNER_STATE_TURNING_POSITIVE;
+            }
         }
     } else {
         if (GameAnimSet_IsAnimationReset(spinner->anim_set) != 0) {
             return 2;
         }
         speed = -spinner->animation_speed;
-        if ((context == 0x1f && (flags & SPINNER_STATE_POSITIVE) == 0) || (context != 0x1f && (flags & SPINNER_STATE_POSITIVE) != 0)) {
-            flags |= SPINNER_STATE_TURNING_POSITIVE;
+        if (context == 0x1f) {
+            if ((spinner->state_flags & SPINNER_STATE_POSITIVE) == 0) {
+                spinner->state_flags |= SPINNER_STATE_TURNING_POSITIVE;
+            } else {
+                spinner->state_flags &= ~SPINNER_STATE_TURNING_POSITIVE;
+            }
         } else {
-            flags &= ~SPINNER_STATE_TURNING_POSITIVE;
+            if ((spinner->state_flags & SPINNER_STATE_POSITIVE) != 0) {
+                spinner->state_flags |= SPINNER_STATE_TURNING_POSITIVE;
+            } else {
+                spinner->state_flags &= ~SPINNER_STATE_TURNING_POSITIVE;
+            }
         }
     }
-    spinner->state_flags = flags;
 
     i32 step = 0x10000 / spinner->type;
     if ((spinner->state_flags & SPINNER_STATE_TURNING_POSITIVE) != 0) {
@@ -1315,6 +1329,7 @@ animation_updated:
 }
 
 extern "C" void GizSpinners_Update(WORLDINFO *world_pointer, void *unused, f32 unused_time) {
+    NUVEC position;
     WORLDINFO *world = world_pointer;
     if (world == NULL || world->spinners == NULL) {
         return;
@@ -1347,7 +1362,7 @@ extern "C" void GizSpinners_Update(WORLDINFO *world_pointer, void *unused, f32 u
         if ((spinner->flags & (GIZSPINNER_FLAG_INACTIVE | GIZSPINNER_FLAG_INVISIBLE)) != 0) {
             spinner->state_flags = (spinner->state_flags & ~SPINNER_STATE_PUSHED) | SPINNER_STATE_HALTED;
             if ((spinner->flags & GIZSPINNER_FLAG_HIDDEN) == 0 && qrand() < 0x800) {
-                NUVEC position = spinner->position;
+                position = spinner->position;
                 position.y = (f64)position.y + (f64)0.3f;
                 if (GizSpinnerGDeb_Fail[0] != -1) {
                     AddVariableShotDebrisEffect(WORLD->game_debris_sys->entries[GizSpinnerGDeb_Fail[0]].effect, &position, 2, 0, 0);

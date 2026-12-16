@@ -922,9 +922,11 @@ typedef struct nudisplay_list_s {            // size 0x90
             u8 unknown_0077[0x1];           // 0x77
         };
 
-        struct {                         // size 0x4
-            u32 : 5;                     // 0x74:0
-            u32 material_layer_mask : 8; // 0x74:5
+        struct {                          // size 0x4
+            u32 : 5;                      // 0x74:0
+            u32 material_layer_mask : 8;  // 0x74:5
+            u32 : 1;                      // 0x74:13
+            u32 center_extent_bounds : 1; // 0x74:14 portal boxes hold centre and half extent, not minimum and maximum
         };
     }; // 0x74
     struct NUGSCN_s *gscene;                          // 0x78

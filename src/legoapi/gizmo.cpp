@@ -697,9 +697,7 @@ extern "C" i32 GizmoInfoVersion = 4;
 
 extern "C" i32 GizmoSysWriteInfo(GIZMOSYS *gizmo_sys, char *path, NUGSCN *scene) {
     nuhspecial_s special;
-    GIZMO gizmo;
     char backup[256];
-    GIZMOTYPES *types;
     GIZMOTYPE *type;
     GIZMOSET *set;
     GIZMO *entry;
@@ -719,11 +717,9 @@ extern "C" i32 GizmoSysWriteInfo(GIZMOSYS *gizmo_sys, char *path, NUGSCN *scene)
         EdFileSetMedia(1);
         if (EdFileOpen(path, 1)) {
             EdFileWriteInt(GizmoInfoVersion);
-            types = gizmotypes;
-            EdFileWriteInt(types->count);
-            types = gizmotypes;
-            if (types->count != 0) {
-                type = types->types;
+            EdFileWriteInt(gizmotypes->count);
+            if (gizmotypes->count != 0) {
+                type = gizmotypes->types;
                 set = gizmo_sys->sets;
                 for (type_index = 0; type_index < gizmotypes->count; ++type_index, ++type, ++set) {
                     length = strlen(type->name) + 1;
@@ -761,8 +757,8 @@ extern "C" i32 GizmoSysWriteInfo(GIZMOSYS *gizmo_sys, char *path, NUGSCN *scene)
                 }
             }
             if (GizmoInfoVersion == 1) {
-                definition = gizactiondefs;
-                if (definition != NULL) {
+                if (gizactiondefs != NULL) {
+                    definition = gizactiondefs;
                     while (definition->name != NULL) {
                         GIZACTIONDEF *cursor;
                         count = 0;
@@ -782,6 +778,7 @@ extern "C" i32 GizmoSysWriteInfo(GIZMOSYS *gizmo_sys, char *path, NUGSCN *scene)
             }
             if (GizmoInfoVersion >= 3) {
                 if (GizmoInfoVersion >= 4 && gizspecial_gizmotype_id != -1) {
+                    GIZMO gizmo;
                     type = &gizmotypes->types[gizspecial_gizmotype_id];
                     length = NuStrLen(type->prefix) + 1;
                     EdFileWriteChar((char)length);

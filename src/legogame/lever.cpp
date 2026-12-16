@@ -585,6 +585,10 @@ static void Levers_Draw(void *world_ptr, void *data, f32 delta_time) {
     WORLDINFO *world = (WORLDINFO *)world_ptr;
     nuhspecial_s *animated_special;
     GIZMO_LEVER *lever;
+    GAMEOBJECT *nearest_player = NULL;
+    NUMTX animated_matrix;
+    NUMTX base_matrix;
+    NUMTX target_matrix;
     u16 target_spin_angle;
     f32 target_pulse;
     f32 ready_alpha;
@@ -608,15 +612,12 @@ static void Levers_Draw(void *world_ptr, void *data, f32 delta_time) {
         animated_special = NULL;
     }
     for (index = 0; index < world->nlevers; ++index, ++lever) {
-        NUMTX animated_matrix;
-        NUMTX base_matrix;
-        NUMTX target_matrix;
         i32 status_special;
         if ((lever->flags & LEVER_FLAG_VISIBLE) == 0) {
             continue;
         }
         if (StartupGameFlag1 != 0 && animated_special != NULL) {
-            f32 animation_frame = 0.0f;
+            f32 animation_frame;
             if (lever->pull_progress > 0.0f) {
                 if (lever->auto_reset_timer > 0.0f) {
                     animation_frame = 32.0f;
@@ -625,17 +626,21 @@ static void Levers_Draw(void *world_ptr, void *data, f32 delta_time) {
                 } else {
                     animation_frame = (f32)(((f64)0.6f - (f64)lever->pull_progress) * 32.0 / (f64)0.6f + 32.0);
                 }
-            } else if ((lever->flags & (LEVER_FLAG_INTERACTING | LEVER_FLAG_BEING_PULLED | LEVER_FLAG_ENABLED)) == LEVER_FLAG_ENABLED) {
-                if (lever->idle_animation_timer > 0.0f) {
-                    lever->idle_animation_timer = lever->idle_animation_timer - FRAMETIME;
-                    if (lever->idle_animation_timer < 0.0f) {
-                        lever->idle_animation_timer = 0.0f;
-                    } else {
-                        f32 sine = NuTrigTable[((i32)((f64)lever->idle_animation_timer / (f64)0.15f * 32768.0 + 16384.0) >> 1) & 0x7fff];
-                        animation_frame = (f32)((1.0 - LeverFabs(sine)) * 1.5 + 16.0);
+            } else {
+                animation_frame = 0.0f;
+                if ((lever->flags & LEVER_FLAG_ENABLED) != 0 && (lever->flags & (LEVER_FLAG_INTERACTING | LEVER_FLAG_BEING_PULLED)) == 0) {
+                    if (lever->idle_animation_timer > 0.0f) {
+                        lever->idle_animation_timer = lever->idle_animation_timer - FRAMETIME;
+                        if (lever->idle_animation_timer < 0.0f) {
+                            lever->idle_animation_timer = 0.0f;
+                        } else {
+                            f32 sine =
+                                NuTrigTable[((i32)((f64)lever->idle_animation_timer / (f64)0.15f * 32768.0 + 16384.0) >> 1) & 0x7fff];
+                            animation_frame = (f32)((1.0 - LeverFabs(sine)) * 1.5 + 16.0);
+                        }
+                    } else if (qrand() < 0x800) {
+                        lever->idle_animation_timer = 0.15f;
                     }
-                } else if (qrand() < 0x800) {
-                    lever->idle_animation_timer = 0.15f;
                 }
             }
             EvalAnim(animated_special, animation_frame, &animated_matrix, 0);
@@ -656,12 +661,13 @@ static void Levers_Draw(void *world_ptr, void *data, f32 delta_time) {
         if (world->level_objects[31].active != 0 && (lever->flags & LEVER_FLAG_HIDE_BASE) == 0) {
             NuSpecialDrawAt(&world->level_objects[31].special, &lever->matrix);
         }
-        status_special = 43;
         if ((lever->flags & LEVER_FLAG_ENABLED) != 0) {
             i32 draw_target;
             i32 draw_ready;
             if (lever->pull_progress >= 1.0f) {
                 status_special = 42;
+            } else {
+                status_special = 43;
             }
             draw_target = (lever->flags & LEVER_FLAG_HIDE_TARGET_INDICATOR) == 0 && lever->target_offset.y != 2000000.0f &&
                           world->level_objects[85].active != 0;
@@ -670,7 +676,6 @@ static void Levers_Draw(void *world_ptr, void *data, f32 delta_time) {
                 NuSpecialDrawAtAlpha(&world->level_objects[41].special, &target_matrix, ready_alpha);
             }
             if (draw_target || draw_ready) {
-                GAMEOBJECT *nearest_player;
                 f32 distance_squared;
                 if (FindNearestPlayerToVec(&lever->position, &nearest_player, &distance_squared, 0, 0) != 0) {
                     i32 angle =
@@ -695,8 +700,11 @@ static void Levers_Draw(void *world_ptr, void *data, f32 delta_time) {
                     }
                 }
             }
-        } else if (lever->pull_progress == 0.0f && ParticlesPerSecond(0.5f, FRAMETIME) > 0) {
-            AddGameDebris(WORLD->game_debris_sys, 0x57, &lever->position);
+        } else {
+            status_special = 43;
+            if (lever->pull_progress == 0.0f && ParticlesPerSecond(0.5f, FRAMETIME) > 0) {
+                AddGameDebris(WORLD->game_debris_sys, 0x57, &lever->position);
+            }
         }
         if (world->level_objects[status_special].active != 0 && (lever->flags & LEVER_FLAG_HIDE_BASE) == 0) {
             NuSpecialDrawAt(&world->level_objects[status_special].special, &base_matrix);

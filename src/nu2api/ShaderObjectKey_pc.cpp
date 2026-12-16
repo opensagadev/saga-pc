@@ -131,20 +131,18 @@ extern "C" void NuShaderObjectKeyGenerate3(u32 *key, const PC_SHADER_MATERIAL_FI
     *key |= (u16)CRC16::hash(block.bytes, 104);
 }
 
+/* The key of a program described by flags alone. No caller. */
+ShaderObjectKey::ShaderObjectKey(u32 flags, i32 selector) {
+    ClearKey(&key);
+    NuShaderObjectKeyGenerate4(&key, flags, selector);
+}
+
 /* Builds the filter view for a descriptor and generates its key. No caller. */
 extern "C" void NuShaderObjectKeyGenerate(u32 *key, const NUSHADERMTLDESC *desc, const NUMTL *material, i32 flags, i32 variant,
                                           i32 pixel_stage) {
     PC_SHADER_MATERIAL_FILTER filter;
     filter.Initialize(desc, material, flags, variant);
     NuShaderObjectKeyGenerate3(key, &filter, pixel_stage);
-}
-
-bool ShaderCompilerDictionary::GetForceMode() const {
-    return force_mode;
-}
-
-i32 ShaderCompilerDictionary::GetProfile() const {
-    return profile;
 }
 
 PC_SHADER_MATERIAL_FILTER::PC_SHADER_MATERIAL_FILTER(const NUSHADERMTLDESC *descriptor, i32 flags, i32 parameter) {
@@ -176,11 +174,11 @@ void ShaderCompilerBase::SetForceMode(bool force) {
 }
 
 bool ShaderCompilerBase::GetDictionaryForceMode() {
-    return dictionary.force_mode;
+    return dictionary.GetForceMode();
 }
 
 i32 ShaderCompilerBase::GetDictionaryProfile() {
-    return dictionary.profile;
+    return dictionary.GetProfile();
 }
 
 void ShaderCompilerBase::Prepare(const NUSHADERMTLDESC *descriptor, ShaderCompilerDictionary *dictionary) {
@@ -321,7 +319,7 @@ void ShaderManagerHLSLPc::AdaptDescriptor(const NUSHADERMTLDESC *input, const NU
             break;
         }
     }
-    if (compiler->dictionary.force_mode) {
+    if (compiler->dictionary.GetForceMode()) {
         desc->flags &= 0xfffffbd7;
         desc->layer_flags &= 0xfffffbd7;
     }
@@ -330,11 +328,11 @@ void ShaderManagerHLSLPc::AdaptDescriptor(const NUSHADERMTLDESC *input, const NU
 bool ShaderManagerHLSL::CreateShader(const PC_SHADER_MATERIAL_FILTER *filter, bool pixel_stage, NuShaderObject *shader, i32 index) {
     u32 key = 0;
     NuShaderObjectKeyGenerate3(&key, filter, pixel_stage != 0);
-    vertex_source.length = 0;
-    pixel_source.length = 0;
+    vertex_source.Clear();
+    pixel_source.Clear();
     compiler->Generate(const_cast<PC_SHADER_MATERIAL_FILTER *>(filter), &vertex_source, &pixel_source);
-    PCShaderObjectInitHLSLPc(shader, &key, index, vertex_source.data, vertex_source.length, pixel_source.data, pixel_source.length,
-                             compiler->dictionary.profile);
+    PCShaderObjectInitHLSLPc(shader, &key, index, vertex_source.GetData(), vertex_source.GetLength(), pixel_source.GetData(),
+                             pixel_source.GetLength(), compiler->dictionary.GetProfile());
     NuShaderObjectPaths *paths = reinterpret_cast<NuShaderObjectPaths *>(&shader->stage_flags);
     paths->base = filter->variant == 0;
     paths->first = filter->first_path != 0;

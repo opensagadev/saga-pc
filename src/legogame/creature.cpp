@@ -1214,11 +1214,11 @@ void MovePlayer(GAMEOBJECT *object) {
                             pad->input_mode = 2;
                         }
                     }
-                    x = (f32)(x * (f64)0.007843138f);
-                    z = (f32)(z * (f64)0.007843138f);
-                    angle = NuAtan2D(x, z);
+                    input.x = (f32)(x * (f64)0.007843138f);
+                    input.z = (f32)(z * (f64)0.007843138f);
+                    angle = NuAtan2D(input.x, input.z);
                     axis.x = axis.y = 0.0f;
-                    axis.z = PlayersFabs(x) > PlayersFabs(z) ? PlayersFabs(x) : PlayersFabs(z);
+                    axis.z = PlayersFabs(input.x) > PlayersFabs(input.z) ? PlayersFabs(input.x) : PlayersFabs(input.z);
                     NuVecRotateY(&input, &axis, angle);
                     magnitude = NuFsqrt(input.x * input.x + input.z * input.z);
                     index = -1;
@@ -3885,7 +3885,7 @@ i32 GameDrawCharacterModel(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *animation,
     }
     draw_shadow = result != 0 && (object == NULL || ((object->flags_ef0 & 0x4000000) == 0 &&
                                                      (object->character_data->model_flags & CHARACTER_MODEL_COMPLEX_SHADOW) == 0));
-    if (PcWindowOptions.shadowmethod == 1 && draw_shadow && secondary_matrix != NULL && object != NULL) {
+    if (PcWindowOptions.GetShadowMethod() == 1 && draw_shadow && secondary_matrix != NULL && object != NULL) {
         u8 level_alpha = WORLD->current_level->blob_shadow_alpha;
         if (level_alpha > 0 && object->shadow_opacity > 0.0f && object->surface_normal.y > 0.0f &&
             (object->water_height == -1.0f || (TerLayer[object->ground_layer].flags & 1) == 0)) {
@@ -3925,17 +3925,17 @@ i32 GameDrawCharacterModel(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *animation,
 }
 
 i32 DrawGameObjectsProcess(void) {
+    NUVEC position;
+    NUVEC scale;
+    f32 drop_scale;
+    NUMTX matrix;
+    NUMTX orientation;
+    NUMTX reflected;
+    NUMTX shadow;
+    i32 angle;
     GAMEOBJECT *object = Obj;
     i32 index;
     for (index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
-        NUVEC position;
-        NUVEC scale;
-        f32 drop_scale;
-        NUMTX matrix;
-        NUMTX orientation;
-        NUMTX reflected;
-        NUMTX shadow;
-        i32 angle;
         object->flags_1f8 |= 0x800;
         if ((object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 || (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0) {
             continue;

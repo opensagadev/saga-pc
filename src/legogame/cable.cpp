@@ -156,6 +156,11 @@ f32 cable_ground_damping = 20.0f;
 AREA_DATA *HOTHBATTLE_ADATA = 0;
 
 void UpdateCables(void) {
+    f32 length;
+    i32 previous;
+    i32 next;
+    NUVEC *next_position;
+    NUVEC *previous_position;
     CABLE_s *cable = cables;
     NUVEC closest;
     NUVEC delta;
@@ -201,7 +206,7 @@ void UpdateCables(void) {
                     grounded = 0;
                 }
                 if (i < cable->point_count - 1) {
-                    f32 length = NuVecDist(&cable->points[i + 1], &cable->points[i], &delta);
+                    length = NuVecDist(&cable->points[i + 1], &cable->points[i], &delta);
                     cable->segment_lengths[i] = length;
                     cable->total_length = length + cable->total_length;
                 }
@@ -257,11 +262,9 @@ void UpdateCables(void) {
                     last = cable->wrap_indices[cable->wrap_count - 1];
                     last_position = NUMTX_GET_ROW_VEC(&target->player.locator_matrices[atat_locators[last]], 3);
                     if (cable->wrap_count > 1) {
-                        i32 previous = cable->wrap_indices[cable->wrap_count - 2];
-                        i32 next = (last + 1) % 4;
+                        previous = cable->wrap_indices[cable->wrap_count - 2];
+                        next = (last + 1) % 4;
                         i32 direction;
-                        NUVEC *next_position;
-                        NUVEC *previous_position;
                         i32 angle;
                         i32 next_angle;
                         i32 turn;
@@ -299,11 +302,11 @@ void UpdateCables(void) {
                             }
                         }
                     } else {
-                        i32 next = (last + 1) % 4;
-                        NUVEC *next_position = NUMTX_GET_ROW_VEC(&target->player.locator_matrices[atat_locators[next]], 3);
+                        next = (last + 1) % 4;
+                        next_position = NUMTX_GET_ROW_VEC(&target->player.locator_matrices[atat_locators[next]], 3);
                         NUVEC *opposite_position = NUMTX_GET_ROW_VEC(&target->player.locator_matrices[atat_locators[(last + 2) % 4]], 3);
-                        i32 previous = (last + 3) % 4;
-                        NUVEC *previous_position = NUMTX_GET_ROW_VEC(&target->player.locator_matrices[atat_locators[previous]], 3);
+                        previous = (last + 3) % 4;
+                        previous_position = NUMTX_GET_ROW_VEC(&target->player.locator_matrices[atat_locators[previous]], 3);
                         NUVEC *previous_opposite_position =
                             NUMTX_GET_ROW_VEC(&target->player.locator_matrices[atat_locators[(previous + 3) % 4]], 3);
                         if (XZLinesIntersect(&path[0], last_position, next_position, opposite_position, &along0, &along1)) {
@@ -427,7 +430,7 @@ void UpdateCables(void) {
                                         for (i = 0; i < count; ++i) {
                                             cable->points[i] = path[i];
                                             if (i < count - 1) {
-                                                f32 length = NuVecDist(&path[i + 1], &path[i], &delta);
+                                                length = NuVecDist(&path[i + 1], &path[i], &delta);
                                                 cable->segment_lengths[i] = length;
                                                 cable->total_length = length + cable->total_length;
                                             }
@@ -439,7 +442,7 @@ void UpdateCables(void) {
                                         cable->max_length = remaining;
                                         cable->point_count = 1;
                                         for (i = 0; i < count - 1; ++i) {
-                                            f32 length = NuVecDist(&path[i + 1], &path[i], &delta);
+                                            length = NuVecDist(&path[i + 1], &path[i], &delta);
                                             if (!(remaining >= length)) {
                                                 cable->segment_lengths[i] = remaining;
                                                 cable->total_length += remaining;
@@ -493,6 +496,9 @@ i32 nsegments_drawn = 0;
 i32 solid_cable = 0;
 
 void DrawCables(void) {
+    f32 fraction;
+    f32 start_fraction;
+    f32 end_fraction;
     CABLE_s *cable = cables;
     NURND_VERTEX3D vertices[2];
     NUVEC step;
@@ -519,7 +525,7 @@ void DrawCables(void) {
         } else if (cable->total_length >= tow_length) {
             cable->slack = 0.0f;
         } else {
-            f32 fraction = cable->total_length / tow_length;
+            fraction = cable->total_length / tow_length;
             if (fraction > 1.0f) {
                 fraction = 1.0f;
             }
@@ -527,8 +533,7 @@ void DrawCables(void) {
         }
         if (cable->slack == 0.0f) {
             for (segment = 0; segment < cable->point_count - 1; ++segment) {
-                f32 start_fraction = CableFdiv(distance_along, cable->total_length);
-                f32 end_fraction;
+                start_fraction = CableFdiv(distance_along, cable->total_length);
                 vertices[0].position = cable->points[segment];
                 vertices[0].position.y = (start_fraction * y_span) + cable->points[0].y;
                 distance_along += cable->segment_lengths[segment];
@@ -554,7 +559,6 @@ void DrawCables(void) {
             for (segment = 0; segment < cable->point_count - 1; ++segment) {
                 NUVEC previous;
                 NUVEC cursor;
-                f32 fraction;
                 f32 subdivisions;
                 f32 step_length;
                 f32 local_distance;
@@ -576,11 +580,9 @@ void DrawCables(void) {
                 for (local_distance = 0.0f; local_distance + 0.5f * step_length < cable->segment_lengths[segment];
                      local_distance += step_length) {
                     f32 start_sag;
-                    f32 start_fraction;
                     f32 start_floor;
                     f32 phase;
                     f32 end_sag;
-                    f32 end_fraction;
                     f32 end_floor;
                     vertices[0].position = cursor;
                     start_sag =

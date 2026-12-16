@@ -19,6 +19,7 @@
 #define PC_SHADER_LAYER_LAYER3 0x100               /* blend layer 3 */
 #define PC_SHADER_LAYER_WATER 0x200                /* VERTEX_TRANSFORM_WATER, REFRACTION_WATER */
 #define PC_SHADER_LAYER_REFRACTION 0x400           /* REFRACTION_STAGE */
+#define PC_SHADER_LAYER_VARIANT 0x1000             /* set for every variant filter */
 #define PC_SHADER_LAYER_VERTEX_DISPLACEMENT 0x2000 /* VERTEX_FETCH_DISPLACEMENT */
 #define PC_SHADER_LAYER_VTF_NORMAL_MAP 0x4000      /* VTF_SURFACE_NORMAL_MAP */
 #define PC_SHADER_LAYER_SHINEMAP 0x8000            /* PS2_SHINEMAP */
@@ -139,6 +140,8 @@
 #define SHADER_UNIFORM_SHADOW_CASTING_OBJECT 99
 
 #ifdef __cplusplus
+struct PC_SHADER_LAYER_WORD;
+
 struct PC_SHADER_MATERIAL_FILTER {
     const NUSHADERMTLDESC *descriptor;
     const NUMTL *material;
@@ -151,6 +154,14 @@ struct PC_SHADER_MATERIAL_FILTER {
     i32 parameter;
 
     PC_SHADER_MATERIAL_FILTER() {
+    }
+
+    bool IsVariant() const {
+        return variant != 0;
+    }
+
+    i32 GetLayerCount() const {
+        return layer_count;
     }
 
     PC_SHADER_MATERIAL_FILTER(const NUSHADERMTLDESC *descriptor, i32 flags, i32 parameter);
@@ -208,6 +219,7 @@ struct PC_SHADER_MATERIAL_FILTER {
     i32 HasSecondPath() const;
     bool HasExtraTexture() const;
     bool HasEnvironmentTexture() const;
+    PC_SHADER_LAYER_WORD GetLayerWord() const;
     i32 HasSurfaceLayerAbove() const;
     i32 HasSurfaceLayerAtOrBelow() const;
     i32 HasVertexRaw() const;
@@ -223,7 +235,7 @@ struct PC_SHADER_MATERIAL_FILTER {
     // Inline forms of the layer and type predicates (the shader key generator inlines these; the out-of-line ones
     // above reread the descriptor the same way).
     __forceinline u8 LayerBit(i32 bit) const {
-        return variant == 0 ? (u8)((descriptor->layer_flags >> bit) & 1) : (u8)0;
+        return (u8)(variant == 0 ? (descriptor->layer_flags >> bit) & 1 : 0);
     }
 
     __forceinline bool IsPlainType() const {

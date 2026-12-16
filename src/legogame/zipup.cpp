@@ -84,12 +84,12 @@ static i16 ZipUpArcSine(f32 sin) {
     upper_sign = MAX(MIN((abs - 0.70710677f) * 3.40282e+38f, 1.0f), -1.0f);
 
     sign = MIN(sin * 3.40282e+38f, 1.0f);
-    sign = -1.0f < sign ? sign : -1.0f;
+    sign = MAX(sign, -1.0f);
 
     base = upper_sign * sign + sign;
 
     return (NEG_3_OVER_40 * POW2(upper_sign * sign * reduced) * POW3(upper_sign * sign * reduced) +
-            (base * 0.785398f - (upper_sign * sign * reduced) +
+            (base * 0.785398f + (-1.0f * (upper_sign * sign * reduced)) +
              NEG_1_OVER_6 * (upper_sign * sign * reduced) * POW2(upper_sign * sign * reduced)) +
             NEG_5_OVER_112 * POW3(upper_sign * sign * reduced) * POW4(upper_sign * sign * reduced) +
             NEG_35_OVER_1152 * POW4(upper_sign * sign * reduced) * POW5(upper_sign * sign * reduced)) *
@@ -391,6 +391,9 @@ static i32 ZipUpFree(ZIPUP *zipup) {
 }
 
 void ZipUp_MoveCode(GAMEOBJECT *object, i32 special_pressed) {
+    NUVEC delta;
+    NUVEC offset;
+    NUVEC start_offset;
     ZIPUP *zipup;
     NUVEC *hook;
     NUVEC *destination;
@@ -400,7 +403,6 @@ void ZipUp_MoveCode(GAMEOBJECT *object, i32 special_pressed) {
 
     if (object->player.character_context == CHARACTER_CONTEXT_ZIP_UP) {
         if (object->player.action_movement_state == JUMP_KIND_FLIP) {
-            NUVEC delta;
             f32 *playing;
             f32 fraction;
             f32 duration;
@@ -532,7 +534,6 @@ void ZipUp_MoveCode(GAMEOBJECT *object, i32 special_pressed) {
             }
             zipup->flags_word |= 0x200;
             if ((zipup->flags_word & 0x200) != 0) {
-                NUVEC offset;
                 u16 axis;
                 u16 end_angle;
                 i32 difference;
@@ -622,7 +623,6 @@ void ZipUp_MoveCode(GAMEOBJECT *object, i32 special_pressed) {
         object->player.context_variant_flags |= 0x20;
         object->player.attached_zipup->flags_word |= ZIPUP_FLAG_IN_USE;
         if ((object->character_data->game_character->flags_094 & CHARACTER_OPTION_HAS_WHIP) != 0) {
-            NUVEC offset;
             f32 duration;
             ZIPUP *current;
 
@@ -653,7 +653,6 @@ void ZipUp_MoveCode(GAMEOBJECT *object, i32 special_pressed) {
             object->ground_flags = 0;
         } else {
             NUVEC end_offset;
-            NUVEC start_offset;
             NUVEC *start;
             NUVEC *heading;
             f32 dx;
@@ -1233,14 +1232,13 @@ void DrawRopeSingle(NUVEC *start, NUVEC *end, float amount, NUMTL *material, flo
 
 void ZipUps_DrawLines() {
     i32 i;
+    NURND_VERTEX3D vertices[3];
+    NURND_VERTEX3D *start;
+    NURND_VERTEX3D *end;
 
     GAMEOBJECT *object = Obj;
 
     for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
-        NURND_VERTEX3D vertices[3];
-        NURND_VERTEX3D *start;
-        NURND_VERTEX3D *end;
-
         start = &vertices[0];
         end = &vertices[1];
         if (object->player.character_context == CHARACTER_CONTEXT_ZIP_UP) {

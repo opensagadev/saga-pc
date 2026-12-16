@@ -123,7 +123,7 @@ void TrafficAnimSys_Configure(WORLDINFO *world, char *config) {
     NUFPAR *parser;
     VARIPTR old_buffer;
     VARIPTR old_end;
-    i32 parsing = 0;
+    i32 parsing;
     i32 i;
     i32 frame;
     TRAFFICANIM_s *animation;
@@ -148,6 +148,7 @@ void TrafficAnimSys_Configure(WORLDINFO *world, char *config) {
     parse_trafficanimsys = world->trafficanim_sys;
     memset(&reference_trafficanim, 0, sizeof(reference_trafficanim));
     NuFParPushCom(parser, Traffic_ConfigKeywords);
+    parsing = 0;
     while (NuFParGetLine(parser) != 0) {
         if (NuFParGetWord(parser) == 0) {
             continue;

@@ -5076,12 +5076,12 @@ void *NuAllocManagerDefrag(NUALLOC_MANAGER_PREFIX *manager, void *payload) {
     }
     next_size = NuAllocManagerGetSize(next);
     NuAllocManagerUnlink(next);
-    src = payload;
+    src = (u8 *)(block + 1);
     dst = (u8 *)payload + next_size + 0x1c;
     for (i = size - 1; i >= 0; i--) {
         dst[i] = src[i];
     }
-    moved = (NUALLOC_MANAGER_BLOCK *)dst - 1;
+    moved = (NUALLOC_MANAGER_BLOCK *)((u8 *)payload + next_size + 0x1c) - 1;
     NuAllocManagerSetNext(moved, NULL);
     NuAllocManagerSetPrevious(moved, NULL);
     moved->size = size;

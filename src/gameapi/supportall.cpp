@@ -293,9 +293,9 @@ void ThingManager::edTimingEnter() {
         eduiMenuAddItem(edTimingMenu, eduiItemSelCreate(1, EdAttr, 0, 2, (void *)cbEdTimingSelect, "System"));
         eduiMenuAddItem(edTimingMenu, eduiItemSelCreate(2, EdAttr, 0, 3, (void *)cbEdTimingSelect, "No Things"));
         eduiMenuAddItem(edTimingMenu, eduiItemSelCreate(3, EdAttr, 0, 4, (void *)cbEdTimingSelect, "All Things"));
-        for (i32 i = 0; i < theThingManager->count; i++) {
+        for (i32 i = 0; i < theThingManager->GetThingCount(); i++) {
             BaseThing *thing = theThingManager->things[i];
-            i32 selected = thing->profiling;
+            i32 selected = thing->IsProfiling();
             eduiMenuAddItem(edTimingMenu, eduiItemToggleCreate(i + 4, EdAttr, selected, i + 5, cbEdTimingSelect, (char *)thing->GetName()));
         }
     }
