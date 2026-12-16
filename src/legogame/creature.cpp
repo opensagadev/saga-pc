@@ -4141,10 +4141,7 @@ extern "C" void DrawWeapons(GAMEOBJECT *object, i32 reflection, f32 weapon_scale
     for (hand = 0; hand < 4; ++hand) {
         joint = object->character_data->game_character->weapon_joints[hand];
         if (joint != -1 && object->character_model->points_of_interest[joint] != NULL) {
-            red = 0;
-            green = 0;
-            blue = 0;
-            purple = 0;
+            red = green = blue = purple = 0;
             if (Cheat_IsOn(15) && (object->character_data->game_character->variant == CHARVARIANT_STORMTROOPER ||
                                    object->character_data->game_character->variant == CHARVARIANT_CLONE)) {
                 models[0] = 0x59;
@@ -4200,16 +4197,18 @@ extern "C" void DrawWeapons(GAMEOBJECT *object, i32 reflection, f32 weapon_scale
                     } else if (data->streak_color == 3) {
                         purple = 1;
                     }
-                    if (object->player_index != -1 && Cheat_IsOn(25)) {
-                        red = 1;
-                        green = blue = purple = 0;
-                    } else if (red || green || blue || purple) {
-                        if (object->player_index != -1 && Player_HasPurpleForce(object)) {
-                            purple = 1;
-                            red = green = blue = 0;
-                        } else if (green && object->id == (u16)id_GRIEVOUS && (hand == 0 || hand == 3)) {
-                            blue = 1;
-                            green = 0;
+                    if (red || green || blue || purple) {
+                        if (object->player_index != -1 && Cheat_IsOn(25)) {
+                            red = 1;
+                            green = blue = purple = 0;
+                        } else if (red || green || blue || purple) {
+                            if (object->player_index != -1 && Player_HasPurpleForce(object)) {
+                                purple = 1;
+                                red = green = blue = 0;
+                            } else if (green && object->id == (u16)id_GRIEVOUS && (hand == 0 || hand == 3)) {
+                                green = 0;
+                                blue = 1;
+                            }
                         }
                     }
                     if (red || green || blue || purple) {
@@ -4231,7 +4230,7 @@ extern "C" void DrawWeapons(GAMEOBJECT *object, i32 reflection, f32 weapon_scale
             }
             if (count > 0) {
                 blade_matrix = object->player.locator_matrices[joint];
-                scale.z = scale.y = scale.x = weapon_scale;
+                scale.x = scale.y = scale.z = weapon_scale;
                 if (hilt != -1) {
                     hilt_scale.x = weapon_scale + weapon_scale;
                     hilt_matrix = object->player.locator_matrices[joint];
@@ -4280,7 +4279,7 @@ extern "C" void DrawWeapons(GAMEOBJECT *object, i32 reflection, f32 weapon_scale
                     }
                     if (!side && object->id == (u16)id_DARTHMAUL &&
                         ((object->player_index != -1 && Cheat_IsOn(25)) || (object->player_index != -1 && Player_HasPurpleForce(object)))) {
-                        scale.z = scale.x = 1.0f;
+                        scale.x = scale.z = 1.0f;
                         scale.y = -1.0f;
                         blade_matrix = saved_matrix;
                         side = 1;
