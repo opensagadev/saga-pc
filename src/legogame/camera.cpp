@@ -804,7 +804,7 @@ void MoveGameCamera(GAMECAMERA *camera) {
                     NuVecNorm(&(*offset), &(*offset));
                     NuVecScale(&(*offset), &(*offset), landspeeder_lookahead);
                     position.y += landspeeder_lookahead;
-                    if (landspeeder_yaw > opposite - 4096.0f && landspeeder_yaw < opposite + 4096.0f) {
+                    if (opposite - 4096.0f < landspeeder_yaw && landspeeder_yaw < opposite + 4096.0f) {
                         landspeeder_speed *= 0.5f;
                         position.x += NU_SIN_LUT(((i32)(opposite))) * landspeeder_speed + (*offset).x;
                         position.z += NU_SIN_LUT(((i32)(opposite + 16384.0f))) * landspeeder_speed + (*offset).z;
@@ -1123,7 +1123,7 @@ void MoveGameCamera(GAMECAMERA *camera) {
         camera->blend_destination_target = target;
     }
     blend = 0.0f, angle_blend = 0.0f;
-    if (camera->blend_duration > camera->blend_time) {
+    if (camera->blend_time < camera->blend_duration) {
         if (camera->blend_curve > 0.0f) {
             camera->blend_curve -= FRAMETIME;
         } else {
@@ -1132,7 +1132,7 @@ void MoveGameCamera(GAMECAMERA *camera) {
                 camera->blend_time = camera->blend_duration;
             }
         }
-        if (camera->blend_duration > camera->blend_time) {
+        if (camera->blend_time < camera->blend_duration) {
             blend = camera->blend_time / camera->blend_duration;
             angle_blend = 2.0f * blend;
             if (angle_blend > 1.0f) {
@@ -1158,7 +1158,7 @@ void MoveGameCamera(GAMECAMERA *camera) {
         camera->position = position;
     } else {
         f32 seek;
-        if (camera->blend_duration > camera->blend_time) {
+        if (camera->blend_time < camera->blend_duration) {
             position.x = camera->blend_start_position.x + (position.x - camera->blend_start_position.x) * blend;
             position.y = camera->blend_start_position.y + (position.y - camera->blend_start_position.y) * blend;
             position.z = camera->blend_start_position.z + (position.z - camera->blend_start_position.z) * blend;
@@ -1182,7 +1182,7 @@ void MoveGameCamera(GAMECAMERA *camera) {
     if (pitch_override == -1) {
         pitch = (u16)(-NuAtan2D(target_snapshot.y - position_snapshot.y, NuFsqrt(dx * dx + dz * dz)));
     }
-    if (camera->blend_duration > camera->blend_time && camera->blend_mode == 2) {
+    if (camera->blend_time < camera->blend_duration && camera->blend_mode == 2) {
         pitch = camera->blend_start_pitch + ((i32)(RotDiff(camera->blend_start_pitch, pitch) * angle_blend));
     }
     camera->desired_pitch = pitch;
@@ -1190,7 +1190,7 @@ void MoveGameCamera(GAMECAMERA *camera) {
     if (yaw_override == -1) {
         yaw = NuAtan2D(dx, dz);
     }
-    if (camera->blend_duration > camera->blend_time && camera->blend_mode == 2) {
+    if (camera->blend_time < camera->blend_duration && camera->blend_mode == 2) {
         yaw = camera->blend_start_yaw + ((i32)(RotDiff(camera->blend_start_yaw, yaw) * angle_blend));
     }
     camera->desired_yaw = yaw;
@@ -1198,7 +1198,7 @@ void MoveGameCamera(GAMECAMERA *camera) {
     if (roll_override == -1) {
         roll = roll_hint_valid ? roll_hint : 0;
     }
-    if (camera->blend_duration > camera->blend_time && camera->blend_mode == 2) {
+    if (camera->blend_time < camera->blend_duration && camera->blend_mode == 2) {
         roll = camera->blend_start_roll + ((i32)(RotDiff(camera->blend_start_roll, roll) * angle_blend));
     }
     camera->desired_roll = roll;
