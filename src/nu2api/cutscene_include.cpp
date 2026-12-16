@@ -4604,7 +4604,7 @@ extern "C" {
                     } else {
                         instNuGCutSceneEndFirstFrame(instance);
                     }
-                } else if (!(instance->current_frame < ((f64)scene->duration - 1.0))) {
+                } else if (((f64)scene->duration - 1.0) <= instance->current_frame) {
                     CUT_SCENE_LOAD *current = instance->scene;
                     if (current->version >= 2 && (current->flags & CUTSCENE_STREAMED) != 0) {
                         if (instance->stream_index >= instance->saved_scene->last_stream) {
