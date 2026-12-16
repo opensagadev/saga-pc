@@ -1970,7 +1970,7 @@ void TerrainPlayer(GAMEOBJECT *object) {
                     const PLAYERCHARACTERCONFIG *data;
 
                     data = platform_owner->character_data->game_character;
-                    if ((data->flags_090 & CHARACTER_RUNTIME_CAN_FLATTEN) != 0 && api->position.y < platform_owner->position.y &&
+                    if ((data->flags_090 & CHARACTER_RUNTIME_CAN_FLATTEN) != 0 && platform_owner->position.y > api->position.y &&
                         platform_owner->horizontal_velocity_magnitude > 0.5f * data->run_speed) {
                         StartFlatten(platform_owner, object);
                     }
@@ -2223,7 +2223,7 @@ void TerrainPlayer(GAMEOBJECT *object) {
 
             if ((object->portal_flags & APIOBJECT_IMMUNE_TO_KILL_TERRAIN) == 0 && CurrentTerrain != NULL && api->dead == 0 &&
                 (WORLD->current_level->flags & (LEVEL_INTRO | LEVEL_MIDTRO | LEVEL_OUTRO)) == 0 &&
-                CurrentTerrain->minimum_height - 5.0f > api->position.y) {
+                api->position.y < CurrentTerrain->minimum_height - 5.0f) {
                 if (api->model_draw_result != 0) {
                     InstantKillParts(object, 0, 0.0f);
                 }
