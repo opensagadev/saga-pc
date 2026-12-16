@@ -702,7 +702,7 @@ extern "C" {
             p->next_stage = FindStatusStage(p->stage_types[0]);
             NextStatusStage(p);
             StatusDrawPlayerIcons = 1;
-            cointotal_i_obj[1] = cointotal_i_obj[0] = 0xc3;
+            cointotal_i_obj[0] = cointotal_i_obj[1] = 0xc3;
             return;
         }
         if (p->challenge_state != CHALLENGE_OFF) {
@@ -741,7 +741,7 @@ extern "C" {
             p->next_stage = FindStatusStage(p->stage_types[0]);
             NextStatusStage(p);
             StatusDrawPlayerIcons = 1;
-            cointotal_i_obj[1] = cointotal_i_obj[0] = 0xc3;
+            cointotal_i_obj[0] = cointotal_i_obj[1] = 0xc3;
             return;
         }
         if (area != -1) {

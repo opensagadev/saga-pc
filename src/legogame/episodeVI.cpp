@@ -561,8 +561,8 @@ extern "C" {
                 if (animation == NULL || !(animation->ltime > 1.0f)) {
                     continue;
                 }
-                floor_position = NuSpecialGetDrawPos(&hspecial_efloor[floor]);
                 floor_active = 1;
+                floor_position = NuSpecialGetDrawPos(&hspecial_efloor[floor]);
                 radius = EmperorFloorRadius;
                 for (i = 0; i < 2; ++i) {
                     GAMEOBJECT *player;
