@@ -4650,13 +4650,13 @@ extern "C" {
         x = FS_X;
         y = FS_Y;
         width = FS_Width;
+        full_width = width;
         NuQFntPushPrintMode(NUQFNT_MODE_2D);
         NuQFntPushCoordinateSystem(NUQFNT_CS_SIXTEENTHS);
         NuQFntSet(system_qfont);
         NuQFntSetPointSize(system_qfont, 1.0f, 1.0f);
         height = NuQFntHeight(system_qfont);
         baseline = NuQFntBaseline(system_qfont);
-        full_width = width;
         if (FS_NumFiles > 14) {
             full_width = width + 8.0;
         }
