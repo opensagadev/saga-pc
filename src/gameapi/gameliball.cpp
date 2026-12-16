@@ -11174,7 +11174,6 @@ extern "C" {
         f32 *group_min_z;
         f32 *group_max_z;
         TERRSET *terrain;
-        TERRAIN_PLATFORM *platform;
         i16 group_count;
         f32 kBoundsMinimum;
         f32 kBoundsMaximum;
@@ -11560,8 +11559,8 @@ extern "C" {
         platform_cell->first_group = (u16)(terrain->group_index_count);
 
         platform_count = 0;
-        for (group_index = 0; group_index < terrain->group_count; ++group_index) {
-            group = &terrain->groups[group_index];
+        group = terrain->groups;
+        for (group_index = 0; group_index < terrain->group_count; ++group_index, ++group) {
             if (group->chunk_type != TERRAIN_CHUNK_GROUP_SECONDARY) {
                 continue;
             }
@@ -11585,11 +11584,11 @@ extern "C" {
                 ++terrain->group_index_count;
                 ++platform_cell->group_count;
 
-                platform = &terrain->platforms[group->scene_index];
-                platform->flags = (platform->flags & ~TERRAIN_PLATFORM_FLAG_ROTATING) | (group->platform_flags & 1);
-                platform->scene_object_index = scene_object_index;
-                platform->terrain_group_index = (i16)(group_index);
-                platform->flags &= ~TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
+                terrain->platforms[group->scene_index].flags =
+                    (terrain->platforms[group->scene_index].flags & ~TERRAIN_PLATFORM_FLAG_ROTATING) | (group->platform_flags & 1);
+                terrain->platforms[group->scene_index].scene_object_index = scene_object_index;
+                terrain->platforms[group->scene_index].terrain_group_index = (i16)(group_index);
+                terrain->platforms[group->scene_index].flags &= ~TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
 
                 display_object = NULL;
                 for (object_index = 0; object_index < display_scene->object_count; ++object_index) {
@@ -11603,13 +11602,13 @@ extern "C" {
                     goto bad_platform;
                 }
 
-                if (display_object->object == NULL || display_object->object == ((void *)(-1))) {
-                    platform->scene_object = (NUMTX *)display_object->embedded_object;
+                if (display_object->object != ((void *)(-1)) && display_object->object != NULL) {
+                    terrain->platforms[group->scene_index].scene_object = (numtx_s *)display_object->object;
                 } else {
-                    platform->scene_object = (numtx_s *)display_object->object;
+                    terrain->platforms[group->scene_index].scene_object = (NUMTX *)display_object->embedded_object;
                 }
-                platform->instance_flags = &display_object->flags;
-                platform->flags |= TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
+                terrain->platforms[group->scene_index].instance_flags = &display_object->flags;
+                terrain->platforms[group->scene_index].flags |= TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
             } else {
                 if (scene_object_index >= scene->object_count) {
                     goto bad_platform;
@@ -11618,15 +11617,16 @@ extern "C" {
                 ++terrain->group_index_count;
                 ++platform_cell->group_count;
 
-                platform = &terrain->platforms[group->scene_index];
-                platform->flags = (platform->flags & ~TERRAIN_PLATFORM_FLAG_ROTATING) | (group->platform_flags & 1);
-                platform->scene_object_index = scene_object_index;
-                platform->terrain_group_index = (i16)(group_index);
-                platform->flags &= ~TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
+                terrain->platforms[group->scene_index].flags =
+                    (terrain->platforms[group->scene_index].flags & ~TERRAIN_PLATFORM_FLAG_ROTATING) | (group->platform_flags & 1);
+                terrain->platforms[group->scene_index].scene_object_index = scene_object_index;
+                terrain->platforms[group->scene_index].terrain_group_index = (i16)(group_index);
+                terrain->platforms[group->scene_index].flags &= ~TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
 
                 scene_object = &scene->objects[scene_object_index];
-                platform->scene_object = (NUMTX *)((numtx_s *)scene_object->object != NULL ? scene_object->object : scene_object);
-                platform->instance_flags = &scene_object->flags;
+                terrain->platforms[group->scene_index].scene_object =
+                    (NUMTX *)((numtx_s *)scene_object->object != NULL ? scene_object->object : scene_object);
+                terrain->platforms[group->scene_index].instance_flags = &scene_object->flags;
             }
             ++platform_count;
             continue;
