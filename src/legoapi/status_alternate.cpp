@@ -1807,7 +1807,7 @@ extern "C" {
                 for (i = 0; i <= StatusAltSuitIndex; i++) {
                     i32 shown = StatusAltSuitsShown & (1 << i);
                     if (i == StatusAltSuitIndex) {
-                        radius = blend = stage->step_time / stage->step_duration;
+                        blend = radius = stage->step_time / stage->step_duration;
                         radius = (1.0 - (NuTrigTable[((i32)((f64)radius * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0f) * 0.5) *
                                  StatusAltSuitRadius;
                         angle = (f64)i / 10.0 * 65536.0;
