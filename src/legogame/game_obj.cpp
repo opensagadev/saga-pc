@@ -2379,7 +2379,11 @@ void UpdateGameObjects(WORLDINFO *world) {
         }
         KeepOnScreen(object);
         Doors_Check(world, object);
-        object->collision_scale = object->dead == 1 ? 1.0f - object->death_timer / object->death_delay : 1.0f;
+        if (object->dead == 1) {
+            object->collision_scale = 1.0f - object->death_timer / object->death_delay;
+        } else {
+            object->collision_scale = 1.0f;
+        }
         if (FreePlay != 0 && WORLD->area != NULL && WORLD->area == PODSPRINT_ADATA && object->id != (u16)id_ANAKINSNEWPOD &&
             object->id != (u16)id_ANAKINSNEWPODGREEN && object->id != (u16)id_SEBULBASPOD) {
             object->collision_scale *= (f64)0.55f;
