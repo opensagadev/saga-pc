@@ -2113,21 +2113,17 @@ extern "C" {
                 break;
             case STATUS_STEP_RUNNING: {
                 f32 previous;
-                f32 accumulated;
                 SetDrawGoldBrick(packet, 1);
                 previous = stage->step_time;
                 stage->step_time += elapsed;
-                accumulated = stage->step_time;
-                if (accumulated < StatusAltStepDuration) {
+                if (stage->step_time < StatusAltStepDuration) {
                     StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
-                } else if (accumulated >= StatusAltStepDuration + StatusAltBrickPulseTime) {
-                    if (stage->step_time < (f64)StatusAltStepDuration * 2.0 + StatusAltBrickPulseTime) {
-                        StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
-                    } else if (stage->step_time > stage->step_duration - StatusAltBrickPulseTime) {
-                        StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
-                    } else {
-                        StatusAltSpin = 0;
-                    }
+                } else if (stage->step_time < StatusAltStepDuration + StatusAltBrickPulseTime) {
+                    StatusAltSpin = 0;
+                } else if (stage->step_time < (f64)StatusAltStepDuration * 2.0 + StatusAltBrickPulseTime) {
+                    StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
+                } else if (stage->step_time > stage->step_duration - StatusAltBrickPulseTime) {
+                    StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
                 } else {
                     StatusAltSpin = 0;
                 }
