@@ -6535,9 +6535,9 @@ extern "C" {
 }
 
 extern "C" void eduiMenuRender(eduimenu_s *menu) {
+    i32 max_item_height = 0;
     i32 x = menu->x;
     i32 y = menu->y;
-    i32 max_item_height = 0;
     ++NuPrimCSPos;
     NuPrimSetCoordinateSystem(0);
     NuQFntPushCoordinateSystem(NUQFNT_CS_SIXTEENTHS);
@@ -6557,9 +6557,9 @@ extern "C" void eduiMenuRender(eduimenu_s *menu) {
         EduiPrintClippedText(edui_font, (x + 1) << 4, (y << 3) + baseline, 16, x << 4, menu->width << 4, menu->title);
         y += title_height;
     }
-    eduiitem_s *item = menu->first_visible;
-    if (item != NULL) {
+    if (menu->first_visible != NULL) {
         i32 find_selected = menu->selected != NULL;
+        eduiitem_s *item = menu->first_visible;
         if (item != menu->first) {
             i32 scroll_height = (i32)(NuQFntHeight(edui_font) * 0.125);
             if (menu->child == NULL) {
@@ -6580,8 +6580,8 @@ extern "C" void eduiMenuRender(eduimenu_s *menu) {
             }
             y += scroll_height;
         }
-        while (item != NULL) {
-            menu->last_visible = item;
+        max_item_height = 0;
+        while ((menu->last_visible = item) != NULL) {
             if (item == menu->selected) {
                 find_selected = 0;
             }
@@ -6601,40 +6601,39 @@ extern "C" void eduiMenuRender(eduimenu_s *menu) {
             if (item == NULL) {
                 break;
             }
-            if (menu->y + menu->height > y) {
-                continue;
-            }
-            i32 scroll_height = (i32)(NuQFntHeight(edui_font) * 0.125);
-            if (menu->child == NULL) {
-                EduiAddInteraction((f32)x, (f32)y, (f32)menu->width, (f32)scroll_height, menu, NULL, cbInteractMenuScrollDown, 0x40, 0);
-            }
-            if (edui_donotdraw == 0) {
-                NuRndrRect2di(x << 4, y << 3, menu->width << 4, scroll_height << 3, 0x80000000, uimtls[ui_bgmtl]);
+            if (y >= menu->y + menu->height) {
+                i32 scroll_height = (i32)(NuQFntHeight(edui_font) * 0.125);
+                if (menu->child == NULL) {
+                    EduiAddInteraction((f32)x, (f32)y, (f32)menu->width, (f32)scroll_height, menu, NULL, cbInteractMenuScrollDown, 0x40, 0);
+                }
                 if (edui_donotdraw == 0) {
-                    i32 bottom = (y + scroll_height - 2) << 3;
-                    i32 top = (y << 3) + 8;
-                    i32 centre = (x * 2 + menu->width) << 3;
-                    NuRndrLine2di(centre, bottom, centre - ((scroll_height - 2) << 4), top, 0x80ffffff, uimtls[0]);
+                    NuRndrRect2di(x << 4, y << 3, menu->width << 4, scroll_height << 3, 0x80000000, uimtls[ui_bgmtl]);
                     if (edui_donotdraw == 0) {
-                        centre = (x * 2 + menu->width) << 3;
-                        NuRndrLine2di(centre, bottom, centre + ((scroll_height - 2) << 4), top, 0x80ffffff, uimtls[0]);
+                        i32 bottom = (y + scroll_height - 2) << 3;
+                        i32 top = (y << 3) + 8;
+                        i32 centre = (x * 2 + menu->width) << 3;
+                        NuRndrLine2di(centre, bottom, centre - ((scroll_height - 2) << 4), top, 0x80ffffff, uimtls[0]);
+                        if (edui_donotdraw == 0) {
+                            centre = (x * 2 + menu->width) << 3;
+                            NuRndrLine2di(centre, bottom, centre + ((scroll_height - 2) << 4), top, 0x80ffffff, uimtls[0]);
+                        }
                     }
                 }
+                break;
             }
-            break;
         }
         if (find_selected && menu->first_visible->next != NULL) {
             menu->first_visible = menu->first_visible->next;
         }
     }
-    if ((menu->flags & EDUI_MENU_HORIZONTAL) == 0) {
-        x = menu->x + menu->width;
-    } else {
+    if (menu->flags & EDUI_MENU_HORIZONTAL) {
         y += max_item_height;
+    } else {
+        x = menu->x + menu->width;
     }
     menu->drawn_width = x - menu->x;
     menu->drawn_height = y - menu->y;
-    if (active_menu == menu) {
+    if (menu == active_menu) {
         EduiRndrLineRect2di((menu->x - 1) << 4, (menu->y << 3) - 8, (menu->drawn_width + 2) << 4, (menu->drawn_height << 3) + 16,
                             eduimenu_selected_outline_colour, uimtls[EduiSelectionMaterial]);
     } else {
