@@ -15,7 +15,7 @@
     "src/editor/aieditor_state.h": "16429cc06484c9874f003ea714112266670ae73c135eca6751ba4b4995abeb7b",
     "src/editor/antinode_editor_private.h": "15e7f216cfbea8bfa4e26f35872aedd6cbbd74dbe73f553feb3e1f880190bbce",
     "src/editor/edcontrols.h": "be974bdbb0e86925ca0b6a0f9eda569da0e1d7cc6a2ac020d3d805317363cd1c",
-    "src/editor/edlevelall.h": "a3aff29199d4b418b0abe187fec45e92abf7f563a2a20f186815d5db04446b4b",
+    "src/editor/edlevelall.h": "ec67e95578b341f82cd06e67857c4a4e2d27bbcbc07882b90a3c852dbbb94a07",
     "src/editor/edpath.h": "d03e370c5e1ba1fa066dd4f735f756e16e0c76f1c7df60b39fd85a29377848be",
     "src/editor/edpath_types.h": "b3c34061653421a7ac20168d2e20f7077f1ddb658a34b861f5570f00b8bb2af1",
     "src/externals/bink.h": "6b32eea7b793e312853ae17b5d75696ed03080477cbe9e6b74891163d6370160",
@@ -328,7 +328,7 @@
     "src/nu2api/nucore/NuCopyFilter.h": "bf63d74cc44f6ddf15b615cb52ceb8343f8c3795911692d349f3440bb69ad7ef",
     "src/nu2api/nucore/NuDeferredFilter.h": "e7c17aa12e8c085c092fc7bbee149929db2fe4077d4f02dda200233d94636aaa",
     "src/nu2api/nucore/NuDeferredFilterGen.h": "26c03fe8683dd179e964f5833e20a310f37a82e020f5020f2e57118429e8c423",
-    "src/nu2api/nucore/NuDynamicLight.h": "5b223dce4af692951f14c358652088ba721a1892e4227f2a9abbedf8fc81c090",
+    "src/nu2api/nucore/NuDynamicLight.h": "2f513c4add2407e4974070e779f903f18bcc5c12289a03a35304536dd520a783",
     "src/nu2api/nucore/NuMainFilter.h": "c912f00c5b8c7d18b8d51876729be8375ee7729dc5f28c9784f5b9a1d076efc1",
     "src/nu2api/nucore/NuMainFilterGen.h": "aaa4a119f76fad3a16a2d06fc7a64122f2475660711e007ce3d5b981e812bd33",
     "src/nu2api/nucore/NuMotionAccumFilter.h": "420fb02851a73e5d55d60e01a6c9eebf96be527013044d3d53c31432beed7878",
@@ -367,7 +367,8 @@
     "src/nu2api/nucore/nuthread.h": "d6bf1c8919999e9e62e8efa7b27b7e2bbe38a39e567e8a0cb0ddc7ba85d7c707",
     "src/nu2api/nucore/nutime.h": "2a2ff4549e4992c150fb797dea37eb6a5c0739a3a7248aa9d3ccd4f0a80448af",
     "src/nu2api/nucore/nuvideo.h": "e8accb4c3fd99ac19c251fe7cf416a7677ad6a06ea398d1a2b97c18e3b9f97fe",
-    "src/nu2api/nucore/nuvuvectype.h": "3699a88262cb5182edf1c3949edc90d7ba8fde30c1fffca28f1824a79fdcb782",
+    "src/nu2api/nucore/nuvuvec.h": "d21d5a6fc745948c559afac5c5f9d346371ceed48a7d5260dcca89d25da538c5",
+    "src/nu2api/nucore/nuvuvectype.h": "0164f9716670d243529ca3a9300ceab28b04e83c9b29d4298fd2bbcb9ab53acc",
     "src/nu2api/nucore_pc_includes.h": "00e193a9a1b1fbcfb05b5480c88171e6655f474f43251b2a24a2bc42e7977bd4",
     "src/nu2api/nudebug_pc.h": "87ec6e28cd2fa3deeb5a7fa33ff8a884caf064acbe792c3827d9c77f2ba43109",
     "src/nu2api/nudir_gen.h": "9925d567420703e59c6665e1e017a170f4180b40569dd4279582295412ddc6fb",
@@ -429,28 +430,28 @@
     "src/nu2api/save_folder.h": "776a18c43805e45817ed6d5aecfdd524e6893c90e415e7a385697b42472acf1c",
     "src/nu2api/shader_parser.h": "7b87002bcd561844215cb89092e1feee03e5005aae326ec40c4ccc200c77eb97",
     "src/nu2api/wavreader.h": "6acb0f5ca7ccbcef5945e705cc918a66f14f3af9f07cc9b5ce7fa31e78f05043",
-    "config/budget-raises.txt": "0edf9a55c048757cff6f35139e487d73a98299012ed8e2f35a9f5b03d39330c8",
+    "config/budget-raises.txt": "8a024fd54167677aa782b29536bcf6319c5cdcfa5785d06de286633093e61da6",
     "config/candidate-only.json": "9a2946e4b29e97c26c746acd31fc95db9094c49fe16d5cf669b13938e3705ea8",
-    "config/castscan-budget.json": "92166bc435fe771a9cf132ccf39be50dd41dfd159b305c757e4ca81b848da05c",
+    "config/castscan-budget.json": "f8ac26869379658ff02b0704c8c5c3eeca88d56029e5bc04a090e383306d82b6",
     "config/castscan-keep.csv": "6b6c42ccaa83748084f5152a884ac650642b5a20db024bc243937e31bcd2e88f",
     "config/clang-format-vendored": "726e4d44212725e1d294bd517c38a52eca9d7f41b505d7246c433e30a749f683",
-    "config/code-evidence.csv": "bba76b65994d07cfc05f578c9f5f9145453c35a8f86f3deea9ac7a5aa6437acc",
+    "config/code-evidence.csv": "83e201c658cc3620e74f823cf09e3e751513d605c2336c7c742f41927a459324",
     "config/code-groups.json": "de5f0111a3321d7c5ecf3422f06cb5bda09737f85dea257915c73636bc71f98a",
     "config/data-members.json": "e1b7abfd571a0d62da1e606eb324ff9ae55932705d614fc67aa928442be691f8",
     "config/declscan-budget.json": "54721e47ff8a8428a676959b59d0916b0a37af729e4264a368dd0262122b44a1",
-    "config/header-map.csv": "0fd54cd98e350bd7d3c120e4f32934a5945faf9337197517531363bfe0094467",
+    "config/header-map.csv": "ed0c2afd3f97723a1a818ca97f464d6fe54b30d9f983c03316fc6e85a2af4fa5",
     "config/layout-android-units.csv": "e746c9966cf3cb289a48dd1df1bee1e9c8fbbbf8a1891ca973f2b865a6e89fbc",
     "config/layout-target.csv": "5736e5e9aadc6dccc3a46726a6ca8c5b6eb967219086c6af7496109878d7eeed",
     "config/library-objects.json": "4e0e91f5abb9855a0624aa79f38e17687b47eaa447383f272352c1f024b9a872",
     "config/literalscan-budget.json": "31c786e269f1756cf35489ad41e6941a8881a76410f4579c939a0d083ea69a89",
     "config/literalscan-keep.csv": "7199f587593bf41ef1063960c3fba66d57e2467536499cd18e93976500f9254a",
-    "config/oddscan-budget.json": "836dc1b3dab4e85a0e1755b91a9a4d70ba62d44da017945346bd56c7948be002",
+    "config/oddscan-budget.json": "2b6800b3ce47b5e8ec80eb8b2198500b166e453c15b80ebce1a7693b1c527b21",
     "config/ogg-vorbis.json": "e94a5fc2946a282cb184876e2152524085f47ef2e761cb386d21bbd9cdfab985",
     "config/ogg-vorbis.patch": "8fbd6a3958c9e9bbb862010aec90a60592205f9850c290d1bfa02108d24871ce",
     "config/project.json": "9a3650958be769951860d2c457f8573049ecae76e48ce8f3d7383e4ca2b761a6",
     "config/sibling-names.csv": "0412f6238a62d5d75181cb275bbaeea889f8b7e7021810b9b5261dbbe9852810",
     "config/standalone-budget.json": "7f7c580012d4dfaecc55c9c35cf3461c9c45615ddc805efb95d7aae11b86330f",
-    "config/symbols.csv": "fab4ac008f4155297c26c8539602ecb5a0dd0fab979e6161b81a46b4d3cbb2a4",
+    "config/symbols.csv": "d00cf382673640d9ed3e79c0e8ed7025c5b95beacfdffca8846c5585bd9864ce",
     "config/symbols.md": "02089691112a1e78ad0588dd73a50b7d82528da3406906fda42107c613b996a6",
     "config/toolchain.json": "c4a1b51fa201190a0f051049684f4203be44a19e5a9c5b6265e7c14a0d5311bc",
     "config/tools.json": "8e9a5f8077abc1bd9cce37004a47ea493e67a75ba964d8df3f13223958e6f4c8",
@@ -594,13 +595,13 @@
     "src/debug/crash_diagnostics.cpp": "1b60194207f0f734c9036b7f6c9f2f0e2258427c257e36d384df8d971b37b7e0",
     "src/debug/skin_trace.cpp": "abb725cba9c7b82a503b462611ebe556501d61da9c554d9d2360c77018f449ba",
     "src/debug/skin_trace_windows.cpp": "7d0a9ac065f45332fc54e49a9673d5486dafdf29e115ab3c6d7080492563da23",
-    "src/editor/edlevelall.cpp": "ea55a1270492fdfc41b3c5fb17102c6b137a050372f640f02ebd6f5fd1558d7b",
+    "src/editor/edlevelall.cpp": "b4119e04c53adc951acbf7c850d241e5bf5838398039b2ae90227a17c5ed72db",
     "src/gameapi/edtoolsall.cpp": "3cd99607c11c6cf865c4ae5bc8485e646cfc82ccbb271af503c10de8d268373a",
     "src/gameapi/gameliball.cpp": "c7f0659c9e7ad195d4decae059d7baf4470c393c4daaef2bd80d84cbb162df9f",
     "src/gameapi/gamemenuall.cpp": "7a6a96e4947b8eba914903edbea63c023e11e2c5bd16560bb229025bb786f5c8",
     "src/gameapi/message.cpp": "b1f187aafbef2fedf0d5a2e855441ff7ddeff0b52ed72a4269742f8e0397c35a",
     "src/gameapi/objectsall.cpp": "c0ca7c4a63f7dde399cba78aaa9a8ea70e315dde0148ed82203b79174159b519",
-    "src/gameapi/rtl.cpp": "d955672e32bfae199387848a0d62b2ae68dd48e5bcb1a160aed2a30b181df13d",
+    "src/gameapi/rtl.cpp": "34eeaabbee25a27bf53f169cc93c0bdbfb85cd52c92d7ade5a4b9357e57ce684",
     "src/gameapi/shop_persistence.cpp": "28e8022129f225685ad554e7362d33ac029ae42394107bc412da282eb401fdff",
     "src/gameapi/supportall.cpp": "56a400c8e8c9770213535c5774a9aad47035d3df3eb407f56af523b5118feee8",
     "src/gamelib/net/Ftp.cpp": "16ebef297b5a5297ef2f0cff1414026e9460658208316ea99c04aac5f88b69a1",
@@ -720,7 +721,7 @@
     "src/legogame/cable.cpp": "2737f7bf09004d87a2d7dae0ebe46a0b93f0eaddd1b621c3d049bfbe9f8d78dd",
     "src/legogame/camera.cpp": "9ee893efc48050560d8e3527c456b1f44b8b7a9d57ce93ea389bb26dd26d7efa",
     "src/legogame/chris.cpp": "8480515ec521ad300ea07af467f83317898888e341be6b8d240cb04347461958",
-    "src/legogame/config.cpp": "b82ce3a580c7d83d2743d5ccf1b64c3c684abbe9ecc830d071f98693dd611ef7",
+    "src/legogame/config.cpp": "de6671e1edb7f05afda0bf964d7028cd4c2940c95843d5f4140e035de3b097be",
     "src/legogame/creature.cpp": "7fba731a53c147075c0710806543845c1d21c46599622a27cf0af02f11e6c829",
     "src/legogame/customise.cpp": "1c5542bc9be9206030e37966dfc34508dae60db6ffb0c2ec6e6c5f3f9dbb1daa",
     "src/legogame/detonator.cpp": "ab10097fbae03375abe2e8a66c1d3fc96d9363960d5f2cbff8085809bca5c3ec",
@@ -779,9 +780,9 @@
     "src/legogame/traffic.cpp": "73d30f502d07d08115b41ecac3bef94f00c6f9f78e2bcfd0a0137202f6834b24",
     "src/legogame/transform.cpp": "4131894c270e0927b40bf77fad7676ef7b14059f0927550e066276f76425510d",
     "src/legogame/zipup.cpp": "06a6cd33aaef23376310b385f46d21ebd21a870b32daef26247f829564f48c27",
-    "src/nu2api/CRC16.cpp": "784741a2b29c2e3f86997c06cde1b0ec5b2f9b8017dc804f75f54cfa8b192d3b",
+    "src/nu2api/CRC16.cpp": "f0673866ddd96ee22a3a79d94ebddee79af0099d02b27e911006e4e28ce2c723",
     "src/nu2api/PCInput.cpp": "b2221bb4c5db711c4437e9ef37d6f7a6087112383c5e87c179353b953a881bbf",
-    "src/nu2api/ShaderManagerHLSL.cpp": "06e4d9e1cdf8ced83fe734dfe7e457304e407e2e040552b7dfb3c809c912b9ab",
+    "src/nu2api/ShaderManagerHLSL.cpp": "3e840881d711975f0611899929e292289cc4095f2c782c60350b3acf6a23b794",
     "src/nu2api/ShaderObjectKey.cpp": "c47eceb134505326b1f32eda7933213fcd02f6bbe3cefc10e8d438ae4ef06a52",
     "src/nu2api/ShaderObjectKey_pc.cpp": "936e4d790bf9f4809be63156e8b23a824d421f976bdebed112e9d95af3f5dd7c",
     "src/nu2api/VertexDeclarations.cpp": "abeaf0b7800fae718d6afab8f96ba194085eb5b8969dc68743cb8e7b72dec98f",
@@ -789,7 +790,7 @@
     "src/nu2api/hardware_dispatch.cpp": "dd3b62d00932e7a95b35ed9afce9a083b157d17afc960b0be9469b2589e7086d",
     "src/nu2api/input_key_names.cpp": "d5c56461939ab99148f65dfa871160c848f96265fdb71bc365e13ea81fb27375",
     "src/nu2api/input_runtime.cpp": "3ab2880eb2dad1d76e078548a10a15ba4802e36a72ed6b96e8d9f969eae0a1d2",
-    "src/nu2api/nu3d_includes.cpp": "ac1fdb513ce9450cbf7744ae08a4caddc2c878e3f4278b11d7b8888f3c025129",
+    "src/nu2api/nu3d_includes.cpp": "739c2392fd5770cb02d3551dea6fb8db5ddd372a610785b0b994fcc1892570aa",
     "src/nu2api/nu3d_pc_includes.cpp": "494c8e040dda521a26c5449b40ce5c9d6661795cff3923ec8c949614a0400f82",
     "src/nu2api/nu3d_platform.cpp": "7751c66169c2e1276ccf0001f9eb73c7f1eb53788ebef0953b8854ceaad1c04a",
     "src/nu2api/nucore_pc_includes.cpp": "73cfabd25ec3b2ca0ad86b7b339b4d28c37d3c6c11969c00b5503fae7831f524",
@@ -825,7 +826,7 @@
     "src/nu2api/posteffect_shader_pc.cpp": "8e4c32495062a9b632308177c1f351e867122c86e8b864367d6bc4355df923fd",
     "src/nu2api/posteffect_shader_tokens_pc.cpp": "fad71d02185179021f02c433c004b9212357d6df65db397eb685e4ae9afd981f",
     "src/nu2api/save_folder.cpp": "37faba290ef98f56f0a39d6c5fd80f3e02968a7b09b3cb97df8b7998079b843b",
-    "src/nu2api/shaderSemantics.cpp": "44000c48db960082c46a1c6eb5c98252521a83e7253a06cd9b160b4495138a8c",
+    "src/nu2api/shaderSemantics.cpp": "8c2d284c0c40361769f1cc42560939dcdf85878435c71eb195114d2addb42fb1",
     "src/nu2api/shader_buffer_allocator.cpp": "abf95878f924bc343e3979e39dc66db069b80b9d5c60b7394a9e40aa3021f586",
     "src/nu2api/shader_compiler.cpp": "18db561638f6f63fbf9d544fdf2f991d46ccff3851e790b57276c24c37f91ffc",
     "src/nu2api/shader_dictionary.cpp": "0cff217aa1ee7ce7b73c6ec4f814dd6d0731faeeb1b88e671e9d57e08e2f129f",
@@ -871,7 +872,7 @@
     "src/nu2api/nuwin.c": "43878585f868ec97d6267259f63251a7f79c5ad00b1df81457e68cefdef6fb2a",
     "src/nu2api/nuwind.c": "a81bbe7ce9c1fb13bf6fb974cb8fb9785f5100beb3a2913485f6ed9494553ce1",
     "src/nu2api/socksysall.c": "d532a76eb7d1578f20c4b2ddf5e40f2b0168da3bde14a2cf38c1b56ff4804d3d",
-    "src/unreferenced_data.c": "0398f1721a2023762e7c008eac385132d70d59611b8ef56f783686866dee1286",
+    "src/unreferenced_data.c": "678b1019749bbcf5129b18190d8eba15a67cc4076fe26033457cb0256acdbae0",
     "lib/ogg-vorbis/ogg_bitwise.c": "5b431d47dbb1804f38d4cd8b33cdea91c8fe4e081cdebeeb5cfdb18518a6837b",
     "lib/ogg-vorbis/ogg_framing.c": "8c4a310bf6bb4daba282927d976c8d63bba0a20017191548511226917c024f10",
     "lib/ogg-vorbis/vorbis/COPYING": "045268414de7e90eb43968f749e99b9d463d64a4c3b2029087043e2686eccec6",
@@ -944,34 +945,34 @@
     "build/obj/vendored/vorbis/vorbisfile.obj": "289dcdd56cbac7388f5c1954d1cd0f3fee3de892cebbece13d33cabe2a04153f",
     "build/obj/vendored/vorbis/window.obj": "838bf114ccdfc35060aac790573e38f5e8feecdbfb19dd9690e4bff0f589b6ce",
     "build/obj/vendored/vorbis_smallft.obj": "e5f38d99a6cc25a0fb5ddecd068319d4486baac9c52689cb2d352908c17a41a2",
-    "build/obj/batman.obj": "bb7b42499c9e0d8464c4bb7f1b7788c7f70bc53d5c3a277f514cbb1b2e6536a5",
+    "build/obj/batman.obj": "023907efdc7f4566e07d96c188c1d46d81368f65a1d7a654f70bd900d105a674",
     "build/obj/data.obj": "21197ce8b956229bdfdff641392e1d024dc758897e338dbf4ad6314f7a3512a8",
-    "build/obj/editor/edlevelall.obj": "ecf084beb19734e9dab076f0ac96d173de1f43e5682df785c28966c35538be47",
+    "build/obj/editor/edlevelall.obj": "818576c4d56cdc18fc21b45bbbf5a89033b9f3c929cfcb4149003e0488b65617",
     "build/obj/float_constants.obj": "c387cb6b80bcc35e6fb147f5a57de89479311e3910d03108c4b91bc173081f79",
     "build/obj/gameapi/aisysall.obj": "d24d8baddbc6c6bf98cddab91d46c91f333bdca632599cd4bfa594d9cb58445b",
-    "build/obj/gameapi/apiobject.obj": "640184bba1bd3053e07b077407c80298db66e6250c627a515e8eaf6b19e829b5",
+    "build/obj/gameapi/apiobject.obj": "692141b2073b1cf21822039c3cf5853575c60e3a05c9c737673ae5d2496706db",
     "build/obj/gameapi/edtoolsall.obj": "f0d7bee421f4f7abf58acfbf46b5c639597b6df41f4323bff0c6fc57bc18605d",
     "build/obj/gameapi/gameliball.obj": "3446dfb4fe6709a5254818e73af11508be3e1f28ff8667b085edd614245967e3",
-    "build/obj/gameapi/gamemenuall.obj": "9d77ca5687d1dd612772e6a36344bcab0b7ccf6d2738f50e01c55cf0d0a944d7",
-    "build/obj/gameapi/message.obj": "6f015de79e30be703d0b85c49afbcd053dcf710e600fdf39d7224ed1cfba6411",
-    "build/obj/gameapi/objectsall.obj": "d27e9c0391589f42651f0ce3690063b995fea40347eed8c8394afd2d8afb796d",
-    "build/obj/gameapi/rtl.obj": "390cc66dffed89e481cb2c6160b9c21c1341ff61538a9c376f9ee1d98f0647b0",
+    "build/obj/gameapi/gamemenuall.obj": "11b9a520fabf7720ad14166db7e6efc4e50035f87c8147b56c1cbe94815bd602",
+    "build/obj/gameapi/message.obj": "80c42b4776571f78ae99920f71d90ee3d12bebe9cabe2e2de28427d4f0a244e7",
+    "build/obj/gameapi/objectsall.obj": "2963d991824f0be8fed8c51308d2e1b5fdf662958f1038c749e857ddcc57aaf8",
+    "build/obj/gameapi/rtl.obj": "7a1c277c8fca133a6044a4c71ba571a3c4b564c4983c26a5ea3f1018bb6795ac",
     "build/obj/gameapi/shop_persistence.obj": "8c1bc4177d6661fe4cb0fae37a2ee6bdcaacf5d8cb3522723e53b9c2e5e42d0e",
     "build/obj/gameapi/supportall.obj": "f7612f173c5c15d92ef8d2f46cc4d51bdc23a638372cfa16e1768a0fad1edc7c",
-    "build/obj/gamelib/net/Ftp.obj": "a2df840d581063256ae4c4eb484e0d2825ae7f1c82251aa35091fcbeaac3ba55",
-    "build/obj/gamelib/net/NetMessagePc.obj": "9383eab86411b72a6c689b9563f51fa9fd202ecbee74174ab903baa000be00e3",
-    "build/obj/gamelib/net/NetStats.obj": "2c0d9cb6f957dd0f3c426cf9142580f807145b521dc45327c4eb76895d25f059",
-    "build/obj/gamelib/net/NetworkObjectManager.obj": "1176efe81b9cab03c742913e9d37aad0f2aa34804a4d49cfbd15759c0b5d6a95",
-    "build/obj/gamelib/net/TTNetwork.obj": "0d43097b0d4ab526a9ee0901e9611d030145974dfb64e822b2d01f879a72e64b",
-    "build/obj/gamelib/net/V2SessionManager.obj": "9e066f76a8a1c30f431eff28dba5212587cf3d7d11e87c2d054abec1bc845751",
+    "build/obj/gamelib/net/Ftp.obj": "8d3aa2a1bdbe56d46a8351790ac301bc33f5ea1eb80157b1e3e937dca937c5dc",
+    "build/obj/gamelib/net/NetMessagePc.obj": "8484a2f70a77ef3481016fed4700b24ab2c9bf7422cebbad0fc3008f32195678",
+    "build/obj/gamelib/net/NetStats.obj": "68ed209a26c64616a84de7e8daebd2f06b17eca02cdb27ce357d18477eafcbcd",
+    "build/obj/gamelib/net/NetworkObjectManager.obj": "58c94258e926814e10ad7d7bf8f3a596bd7e1c0339aa4e99024cc48490ca612e",
+    "build/obj/gamelib/net/TTNetwork.obj": "179d06191e29ead1bd8cdf1a557a2ed719470963c2eafa6367ddcd3fbba382fc",
+    "build/obj/gamelib/net/V2SessionManager.obj": "b4dcce6488a347b8e92bf5125deb66467347afb2134062d034a80d06096f245f",
     "build/obj/gamelib/util/Refpack.obj": "46534b567984be2c4e8825b4117f546c02dd198503f37f3d1b234e9b9176582f",
     "build/obj/gamelib/util/Utilities.obj": "d1da3355cb6f3cf9f781f6f439bd278840c8dfde593a859246993d24db22d158",
-    "build/obj/gamelib/util/VirtualStackAllocator.obj": "ac2135689d211a6e5ebb31e70b57b7818f401f124a081aedba106946d5feee73",
+    "build/obj/gamelib/util/VirtualStackAllocator.obj": "bed9945a10b3cbad52fae1cdb2aab0183cf9823ac2099508d42b355e18771e28",
     "build/obj/legoapi/aipathcnxhelper.obj": "b44ad93135ab6b05036a3a73a8c4791511f3f37f000df6534017d3b2eed08196",
     "build/obj/legoapi/animation.obj": "2aa25f15495ec79f4d932540e0de5d1467f76bd017f30f7981e905e7b78e6ff1",
     "build/obj/legoapi/areas.obj": "aa3f12dc326143eb528d7a3a84b666fea56f538f5718d22a5909e2ce83a4465a",
     "build/obj/legoapi/audio.obj": "a4bf0169ebfa02a0506694c6fa31513ed652354b0cae340f33063af250ece927",
-    "build/obj/legoapi/bolts.obj": "cacfcfcc1394fc1f649b0ed6850c1f184dd079640f98532a5f9668ea31bcc4f2",
+    "build/obj/legoapi/bolts.obj": "e3c6f2128b0d5b471b3f77075df4a7c6df93db2169f87a748ef0131c063cec0a",
     "build/obj/legoapi/buffers.obj": "a8ed5be71014b0a23d9995383780e531735dd442e02c58bd517abe2d53f0b1ea",
     "build/obj/legoapi/camera.obj": "afd2c2e4a357d73520d1d8a2115fce4be979f2c79c3dbd08f925c7d688c6b21b",
     "build/obj/legoapi/carrying.obj": "dbb31ab8a440154f83d28d9592acdb7931d080ccc2d5f5d3f8b98d50c8132c22",
@@ -987,7 +988,7 @@
     "build/obj/legoapi/credits.obj": "cf0103a2852931aad929550082e1da1854a00434fe5eb6e2ee44f47343cc534e",
     "build/obj/legoapi/customise_diagnostic.obj": "7bf7ce466d32773d9145f59ed4b1beb25108a5ead5a975bb2ea62f21ed205e88",
     "build/obj/legoapi/customiser.obj": "89313abcaa3293982a5c3585855ab2c6e76c357c703a94797af33aa8c31dadb5",
-    "build/obj/legoapi/cutscenes.obj": "4267b8d8a6b1921235b7278c19a35cec669b4edf626b4418cc243700c23420c7",
+    "build/obj/legoapi/cutscenes.obj": "5a6a0daa61c4722cdb2809c6753f2f8c4bea2975f24f6736b3b8603d94a342c0",
     "build/obj/legoapi/debris_callbacks.obj": "c374860f7d78d5e975f3fe64e8f168eafc9364a2133137b4622794a290a2e626",
     "build/obj/legoapi/debris_engine.obj": "11177de8375213af0c8fcd57de5d6d9c1499a1adcc70ef582a755453b2d5c206",
     "build/obj/legoapi/dogfight_reset_constants.obj": "911afa5f47eaf52dba1ba7af22970579611e74348974a066775f43bc1caacf9e",
@@ -1031,10 +1032,10 @@
     "build/obj/legoapi/hits.obj": "c2c7227d20b0de668933cbd2b04cbf67483521ac0c10843cf13d7bada5a313c9",
     "build/obj/legoapi/jumping.obj": "7107c0c4e8df204beb3862246fd3b55433d5b2a57695e43d7e0e592b462f93c6",
     "build/obj/legoapi/levels.obj": "c0a177fe09dc98e1c888b80eee887e41f5c25c37e5e8466bfb4d699adf4900bc",
-    "build/obj/legoapi/lighting.obj": "2b0582142a1601a91218ffe14d977533d951c285b40a7ba3a81c5a367933b52f",
+    "build/obj/legoapi/lighting.obj": "d120e518be8f23a498b53a590bfac6bc8e8106e26e6eebf1fe1e7cd2bcbe5581",
     "build/obj/legoapi/lsw_hub_ai.obj": "e11dc315f2e444a08eef757b7c6377617cf038092c3f598b71588100e907ec2a",
     "build/obj/legoapi/memorymanager.obj": "e4e5000c47b2bca57a0310a5d3f82f32946dc0956e462e214a38d785df425a95",
-    "build/obj/legoapi/menus.obj": "a84de0bc2735cc2f568a32bb2c77e1e492864018063804bda750577a9f0fea77",
+    "build/obj/legoapi/menus.obj": "99131ef1fd10fec0b8cb3f0b3d5009e496d195036cdf19167081ef501c17ae98",
     "build/obj/legoapi/minicamcut.obj": "8a87d96ce4e1736d24b983f4a854c6da0ce208465fccf570ea066c3975f4d334",
     "build/obj/legoapi/minikits.obj": "809324b6c1005ab9d8e59638ea7bc26f84c55647ad1d5b51eb4582feb40a62f6",
     "build/obj/legoapi/mission_diagnostic.obj": "75d6d8046b75edd72c2d94c31d4c69ae985686b0571b992d24da1cc2909e9cf0",
@@ -1053,7 +1054,7 @@
     "build/obj/legoapi/render.obj": "4e8e3e104a294310f2de079d1f3069d1d5f7ae5f88f3f2543161a867dfdaf581",
     "build/obj/legoapi/ripples.obj": "1caf8d3bcacc2b03585a7f5404a327558539f63361de6dcf079771441b30f104",
     "build/obj/legoapi/rtl_empty.obj": "668c63eae112dc52fded0c26e42f5136e2e8d65c30e30a2a92f1c43efae301b7",
-    "build/obj/legoapi/screen.obj": "a7e12696300966a01d98ce74ca5e80af5bc8c6ee4b1540803c780e70eba5a370",
+    "build/obj/legoapi/screen.obj": "46318eabab0e9521be770aae30799eb991ad987ed7d5fff56b9f3f3740d0f4e4",
     "build/obj/legoapi/shadow.obj": "218d2f0dde355c31511150cdebb3d539cb6d8d900e27afa069695eb863bfa6f7",
     "build/obj/legoapi/shard.obj": "3a528a4ca1e3fda4919e6a1e050fb819bee3088c05ed4c534aeeab6ebc349dd5",
     "build/obj/legoapi/shop_code_data.obj": "85b602b2c6d7eefc5e67c3405e01ac177b3d5f3b7e26d474d5d158ab2c70551b",
@@ -1070,7 +1071,7 @@
     "build/obj/legoapi/surfaces.obj": "93cf249acfcdd4bf918692e403fd2ead82954735c04e678e729df0eb93f2997a",
     "build/obj/legoapi/tagging.obj": "f1b476d34d082ab5649f27eb8c5f9c487be5c3229e3d041fbd713c981901e9e6",
     "build/obj/legoapi/texanim_scripts.obj": "a0ab3110533d7d025094ce3632a6d0ada7b9d4d5d75834bb441fe693cf5c2aa8",
-    "build/obj/legoapi/text.obj": "24b3ec1a3b1fc8b59c7d66b67eee08975337c62546448b74e7a4f419b5e4bcd3",
+    "build/obj/legoapi/text.obj": "91d676ed32d98d812f81bedef6e5d64970251e3ec1a31038c696472d4aa21b39",
     "build/obj/legoapi/text_tables.obj": "a357c8735638f19fcb57a0f0f362b858309e00dcf38db1e6a57aa117c8607998",
     "build/obj/legoapi/things.obj": "71e62651c9108ea91aa84f179b39665aceff17bcc142737a3ce1e5de80f1ed74",
     "build/obj/legoapi/timing.obj": "62507d18e64709cb9409f8929c9d23f54c43856946927e475a2d1df612eb8330",
@@ -1085,9 +1086,9 @@
     "build/obj/legogame/bolt.obj": "83b325a304d56adbb47c1dca8a77671bb603131b8378fe7432c446333f6d24ab",
     "build/obj/legogame/cable.obj": "b744eb16f33eec804f6d20a53117ffa405d1fbceb45a81bb668ea0db0bdb7da0",
     "build/obj/legogame/camera.obj": "6e591da5ef4dc31baf98861b7222eb39f4973ccaad0529d5ce88700e05155096",
-    "build/obj/legogame/chris.obj": "d49b3954b77cea8f84e7b4097afe5f791395735ea28ec61039a2977cc4e7cc51",
-    "build/obj/legogame/config.obj": "604ab23ff3c80e937d09a4cb8f6ecf3cd22becc8b0e78e4fa673f3a35b4c0de0",
-    "build/obj/legogame/creature.obj": "d7be08877e0e3e2573a16580c3ee00b89ef6886570537d6c8c226c2099f96ea7",
+    "build/obj/legogame/chris.obj": "02d43e659a3a97da9a20610cb847b6384d20f712c682487f1b14894d70af6140",
+    "build/obj/legogame/config.obj": "b18de4bf611b23e4422d01953de34acabfca81bc1de0c0edf195be5fa9984686",
+    "build/obj/legogame/creature.obj": "bd4d232ad373a2d015d9d63af400c1b606b0dd8907235fa7fccb8963e2b8035b",
     "build/obj/legogame/customise.obj": "46455dcc1d692f820aadbc03d6bcec4a0887c8e0286e9d5a728f80d2a6f158d6",
     "build/obj/legogame/detonator.obj": "a31033aa50f4355115418a540dcff42b8b7415664df78d3f181115c1ac1e62e9",
     "build/obj/legogame/dropinout.obj": "3278bd20a071c94b59b1b375a767a2079afbb020ee4daad62b7113a27080a0de",
@@ -1097,7 +1098,7 @@
     "build/obj/legogame/episodeIV.obj": "b5726f2949d95267998d8bc22ec8f295a237bb36ca9dee52b3a8d0a89678d640",
     "build/obj/legogame/episodeV.obj": "c7b4338ca1edc500a696652fbf07e8ad828d6456fcf83c0d9a2d44189571c453",
     "build/obj/legogame/episodeVI.obj": "dc0a557cb9b6cfdcf839bfa3730138d415ca6547dae0320a7bd6dfedafa96888",
-    "build/obj/legogame/game.obj": "d6617e488d8db58ae5cc6fe9d1321cd126baa83dc04c7689d42b1544522476ae",
+    "build/obj/legogame/game.obj": "639aed07114b67361d34992f18a315df614c924e844d6496f7acf0a8532eb124",
     "build/obj/legogame/game_deb.obj": "d43643ea66680799e122dc86b6be7c55a0c0eab89f9f771e62da8041d98ab0da",
     "build/obj/legogame/game_obj.obj": "18cd10bcb048d01336b7f6d62d080771e12a3dd1b00b353fb413b5dca623e44c",
     "build/obj/legogame/gameai.obj": "724693311bcc2301c1558a48aea9d2d4672d01b8585922d3014952f734eb16a1",
@@ -1115,9 +1116,9 @@
     "build/obj/legogame/hatmachine.obj": "10f242faace493b6941454653c1989c96ef4e061f3bb000ea80402a4fa6f6b23",
     "build/obj/legogame/hub.obj": "2491c01878d4ea2e8a5d271d60c19c053d90b4f1a598f2efd37f9b1734d9943b",
     "build/obj/legogame/ledge.obj": "615c7ec7d0aeddd756e39e057a294fb4fac5d885688f6ae9f14ac6b4cf9e473b",
-    "build/obj/legogame/legoapi_status.obj": "7af9d5a750e72123ffdaedee7d5d302f634530ecc6262c307f093c8459fd6e78",
+    "build/obj/legogame/legoapi_status.obj": "edc25a130ec49682edb33a6666757cb40059360d663c75f89911e35f538aca50",
     "build/obj/legogame/legoapi_tag.obj": "6b0595143a1a54e7e2904a70e5aef26ae490ac458e996c271e657689affe47ec",
-    "build/obj/legogame/levels.obj": "28e8c8af8fbc773ae8ac15cdc3c0c491c2da8af82502e76d521f31cdb4584402",
+    "build/obj/legogame/levels.obj": "56c22c7e4e23c177ba84a657305cd1150c987e542595348f1f39dd3a8a10cd65",
     "build/obj/legogame/lever.obj": "9b0860a70ba92601b977e2d68213b7d90936455b2aa93f918cfbddcf18d99d08",
     "build/obj/legogame/lsw_hub_ai.obj": "ddac6c846c4c8e715b9a34527d1c71849bdf07a140c9f58308829aa74fa40a92",
     "build/obj/legogame/menu.obj": "7eddc88314e40c3a74fce280ee4f4de71b3b0b32fa92d8ea6d4a69fa363d6326",
@@ -1133,93 +1134,93 @@
     "build/obj/legogame/shop.obj": "f64f7f8d6a4f5668282c617f21f99460c4ac6c324fa0b2656b3c79225961e794",
     "build/obj/legogame/signal.obj": "af11910a94554e457d85088e20d760e202a0207a1fd85acbbde72465a5f98bdc",
     "build/obj/legogame/speederchase.obj": "f74ffaafb23d974bb2d426d30f27e3ecfa4930109444e01cec1123b9eddd6721",
-    "build/obj/legogame/startup.obj": "4b720e224586b0a1591938492b3bb230575f1be3c22511a13a2330a591ce2212",
+    "build/obj/legogame/startup.obj": "e712b04b9a39e49e89f18639c220ce926cb653288ccc46883905a510fb8f941d",
     "build/obj/legogame/starwars_gameai.obj": "01dbe5b223e8f451894889dff49867f64a77ff897d9fefa06201dc1d9b2e5929",
     "build/obj/legogame/suit.obj": "339a32603cc91e52ee22d8e938dfd4a0c5d0802b25d168d471c32c56a07766f5",
     "build/obj/legogame/techno.obj": "93caaf0219b0819e0931ee70321b5aaeea70743efa32301cd118909046c3b3b6",
     "build/obj/legogame/teleport.obj": "d0839db543e348f1b887b725df0b9a42636875d2933644702d45ddb0e50501e5",
-    "build/obj/legogame/text.obj": "76c92a1f4a925ffec34ee9aed2229755e98005f8c4e9a30002a8e0beb9f6e60c",
+    "build/obj/legogame/text.obj": "9b24d65c72a416c2621138399a3cb19493d74b6bfed6dda70b6125706edc644e",
     "build/obj/legogame/thermaldetonators.obj": "354833544bdde3e635687d67e4a2df86190e3ba8c6029c489073281c065ca001",
     "build/obj/legogame/tightrope.obj": "f87c6a0a25c54a07525de12f339217f0fa8d519df71f019ba531683ac12319e5",
     "build/obj/legogame/torpedo.obj": "83aed87ee4b595d95f431679fb87c3f4381fb0ffe0bcc3bfc326572cff689564",
     "build/obj/legogame/traffic.obj": "a35e67d4fbf623ba1999a4aad049f2615aae9a21994522e56a20a62c2cc41972",
     "build/obj/legogame/transform.obj": "bbedf69b67a4b99259a493fdc249302b43637a99a5045babc7ccca0dd08a5b43",
     "build/obj/legogame/zipup.obj": "c0e294649b938ac911b02c32ed47e315c1449ac9ccdb519c378198f5701725f5",
-    "build/obj/nu2api/CRC16.obj": "43d743b1050d98584420fb85cf2a67c8971503ae577b67b66925af9313c95cfa",
-    "build/obj/nu2api/PCInput.obj": "fc502bb67da8c38cb9ebfd1717316baf06b49a1f8ab692ba5e221042d2c8f74b",
-    "build/obj/nu2api/ShaderManagerHLSL.obj": "4d3a3e0902512335aab184f1c1267345928554c4a8a1e3baff9fd892230b31a9",
-    "build/obj/nu2api/ShaderObjectKey.obj": "d3fcb218d870ca397967cdec447a333191b61eb13af9d492e852a3a368c53c51",
-    "build/obj/nu2api/ShaderObjectKey_pc.obj": "1f274ddf722523e8d080615136a3221f072ccab0a6f191f65791408161b9b506",
+    "build/obj/nu2api/CRC16.obj": "18b3a4ae3af958f5b092206e6ede1f47fff66b23ec9838d6118b8ae9ca3473fb",
+    "build/obj/nu2api/PCInput.obj": "f1d2942d8e3f086ed8b689149d6edaaa9070fbf0660d964217a5aaeb0e7adc9e",
+    "build/obj/nu2api/ShaderManagerHLSL.obj": "21e4d0b9c5f30f574212f40a456b23c171f240a6ffd2e667745c42d71dca3e70",
+    "build/obj/nu2api/ShaderObjectKey.obj": "a68f03973382dc9391a4f070f856f8ecc375d6da30a1dca9a4aba051adbc2ad6",
+    "build/obj/nu2api/ShaderObjectKey_pc.obj": "455fb97e067b7d105032ea21ba8678a3196186f89d7200d2c6f6db168fbb1038",
     "build/obj/nu2api/VertexDeclarations.obj": "4ccba73a85236f6dbcc09204ebe8fb0c620aab7e62b0cdbf2c193d603c2bbfc1",
     "build/obj/nu2api/cutscene_include.obj": "dcf45a9500aa19c81c1a4ec812cfa8c1af9213742ba707bb4b38e56c8507a818",
     "build/obj/nu2api/glutils.obj": "0b9c04c4cde79b85638ca580032b9bb9ca0041c5b0a0e74600fd15349cee1278",
-    "build/obj/nu2api/hardware_dispatch.obj": "8f30353af0df15dc7d9952b51048c14776a4e4444d3d8da4d41bb1a1ea06a142",
-    "build/obj/nu2api/input_key_names.obj": "492efe70d0ff9dc015915781ac58373efe9ce1798ddd2d1fab1883fa11018f7c",
-    "build/obj/nu2api/input_runtime.obj": "275721411af9f0d5d8fd576b7ad5eaf61ccd23e7a04e82f9f81539bb2693d30f",
+    "build/obj/nu2api/hardware_dispatch.obj": "19710391322c4819f096a8e34e7ad5af4c05e411a3cfb75b1e4f563f1e4550e8",
+    "build/obj/nu2api/input_key_names.obj": "34a01196efa8fa63cce6f68d0438a5e7837de0521dcefe7271688713c643e26d",
+    "build/obj/nu2api/input_runtime.obj": "7d464a3c69f846ec7c974002a739a39448994ddd53b31ab0879f0a0d42c14daa",
     "build/obj/nu2api/keyboard_read.obj": "e586eb997fa4dbcfdd6d61bb369744d33581900dac93fad29cec34536e48c7b1",
     "build/obj/nu2api/listman.obj": "a7f559609305c6b0a2e9d29fe7386f895d9fd31cc78505fd781024e8350600aa",
-    "build/obj/nu2api/nu3d_includes.obj": "d4412e3772d0182b1cdb789c83611cad63efa6f0ab306efe5af7f49ac49a5277",
-    "build/obj/nu2api/nu3d_pc_includes.obj": "6d0c7abd84ea8b0994cfa6894fed7a6bbb50c5315e1a7b6cac01388599082e7b",
-    "build/obj/nu2api/nu3d_platform.obj": "fda0aefa8408cee4c2a45c7df45ae9b99496d08ac8fbd733a6dbdf8fb1e86b4c",
+    "build/obj/nu2api/nu3d_includes.obj": "b2d07cfe77607970e4011d85b254979a275390ab4350ddfd4fcf7810cbbab1d2",
+    "build/obj/nu2api/nu3d_pc_includes.obj": "0ad659c21300b38dcd7c3e05a4b890f5e1411d1d0e1c14ffa94a7d85ccb784dd",
+    "build/obj/nu2api/nu3d_platform.obj": "2e308eb5f9d08d530093065b0cf438cf3b1a8a56b6db03a6a2dfe7a225ed280b",
     "build/obj/nu2api/nualloc.obj": "5dba8bcab227329785c8ada7757b63315e9e2b98d06f56baeb008f303e17230f",
     "build/obj/nu2api/nuapi.obj": "2168a88b0d32bbf134d51290e932802544a19d6447b967bea15930cf19e6ba58",
     "build/obj/nu2api/nubridge.obj": "7a34c1947aeea73492765cb16635bbd494dcd9a1523f17b9db435f4528be2e60",
-    "build/obj/nu2api/nucore_includes.obj": "4dad019a599a3d6c7ac16ac1f5b0f7242b0a4b5fb7c90e4abfd800d7e036705c",
-    "build/obj/nu2api/nucore_pc_includes.obj": "0be1e1c3be701d2db285755c6702bfd25c65bc485709a85ed23104098eff3991",
+    "build/obj/nu2api/nucore_includes.obj": "60be90af9989514b23d747a7cf59350c3e9402925f02eb83b25f9a4de40c6231",
+    "build/obj/nu2api/nucore_pc_includes.obj": "536a0782e03d4ef8e2ee09ee18f3746d57c077c2eda91bc8312d7fd63f42d55e",
     "build/obj/nu2api/nudebug.obj": "2554402226ebd9892873c4f485f41906f9ffa3d448bad7e3605b9bc3ff0ff761",
     "build/obj/nu2api/nudebug_pc.obj": "1139885b044d3a3d5b6180eb768829dd66eb0602f0d278ea64cedf2f61c91f8b",
-    "build/obj/nu2api/nudlist_material.obj": "fe769aa8b40dab4e786782b879aaf7e51d6482660a527c8668d4390b7dc7aa94",
+    "build/obj/nu2api/nudlist_material.obj": "f96d519fa5610a35a86d2eb99f844143d1c3dbe43ead246a2d8f297c8a1c36fe",
     "build/obj/nu2api/nufile_mc.obj": "02eb1cce6343c620b40823c6f720e24b119a56a81946f2fd600502f601377b72",
     "build/obj/nu2api/nufile_pc.obj": "6b037d9fb128252325ff231c309d9af7c503c6f76fda45fb5e6310643b4e99c4",
     "build/obj/nu2api/nufloat_pc.obj": "67945ad6cfe5dc9674352abaf216c4fd4a24fc6399ec30a688df9746b8174e7c",
     "build/obj/nu2api/nufmv/nufmv_gen.obj": "25cb4e9cfa75465ea690447af65f71b17a124ca07ca3f0aedc828ccf3cf9b641",
     "build/obj/nu2api/nufmv/pc/Bink/dsplay_bink.obj": "4ff36bc439cfb6b66429a770a92cbc4b0ae6fe1b75d559180991559026b9aa51",
     "build/obj/nu2api/numath_includes.obj": "35b4ec7bf0688d4d54b7f85e9322ee3edc1d39c1b587e2fa7f0c416f859f7591",
-    "build/obj/nu2api/numaths.obj": "78f5efc474e9da2a8079f27f040256be11c7bc05581d0dd2100abba70823aa9d",
+    "build/obj/nu2api/numaths.obj": "001bd8c09e7f8f64c8bf7981cf7bbda4934e47dc1e7f2f92f7182f4d774a263b",
     "build/obj/nu2api/numouse.obj": "1f509f58e53ef1539a02c55f31d5eb270d92b2b55c588a96d667a733b0a18f43",
-    "build/obj/nu2api/nunetemu.obj": "60f8d75c74db14c2b920ea10bcdfef09a28f0a0c26ad2f8b9b461e6699419560",
+    "build/obj/nu2api/nunetemu.obj": "6ea9f23af41a523aea4b8999d6b16875ebd1fbf0bfbbe805f298190b6925d795",
     "build/obj/nu2api/nuobject.obj": "75abf498b8708bf7667549c9abf7895c427fe0b9c39b160cef3e074f96821943",
     "build/obj/nu2api/nurain.obj": "2c43b1eae7a87585b0424f3004fb0251b42259158f49c1774c288ddbfc550504",
-    "build/obj/nu2api/nurndr.obj": "116b1c6ea458f86dfdb5dfb49865bec130dabcf92b539c9a731f5d5521eb175a",
-    "build/obj/nu2api/nurndr_swap.obj": "01338a4c69d31e936574e7999f292e39a578cfb45f470f42f7a694f9dcd7c260",
-    "build/obj/nu2api/nushadermanager_gen.obj": "f372f4aa48bdee5f463f5d2b9abe6f35de5411f40d9fcc38d682f75f9332a2b2",
-    "build/obj/nu2api/nushaderobject.obj": "a391362de84e07c7b769f43d758bb5ef465a4bfdca910a0b3688bd87f97079fd",
-    "build/obj/nu2api/nushaderobject_pc.obj": "ac0c31cdf759a24be5884f673f2dc0a7b45bd3233bdf5202e68ec33c56f2b063",
-    "build/obj/nu2api/nushaderobjectbase.obj": "b0052bf3eb403af4d75dc36c72d35c0c6fa656f761f9ca8c06f990ad3802e415",
+    "build/obj/nu2api/nurndr.obj": "4d7c26b50e3b04719e95d9b09a969365cf2bb710205b3440e0c1f24c3ec01ad6",
+    "build/obj/nu2api/nurndr_swap.obj": "43d6bff3e032aee1cd3bb7ffbf1dad1d12512b32d80c5164f4dfd6dc30beb199",
+    "build/obj/nu2api/nushadermanager_gen.obj": "8872675442e3afc9eb7fac67c21530898ccdac5aa64332b9fadd03dd8e94069b",
+    "build/obj/nu2api/nushaderobject.obj": "6d5f154b66806b18e014e5dbe2135464f28319141ea9f6d41e356409d37177d5",
+    "build/obj/nu2api/nushaderobject_pc.obj": "7175116d45497caf1e1241d171ec2e58204bab56b454698581f59d6b1116340d",
+    "build/obj/nu2api/nushaderobjectbase.obj": "dca0cdc02004ca5da87ddecf161acc26d02d92ad566a7ece431161212dd9b10c",
     "build/obj/nu2api/nusound.obj": "6447113f7282c1017d1c1c3c625cc062524a9a32b1985a4aab8199720397002d",
-    "build/obj/nu2api/nusound3/pc/nusound.obj": "c02ff96fcc795b063531c5ceaeb7a2ba63c25dc52fe8d82a6ec41b3a5c20936b",
+    "build/obj/nu2api/nusound3/pc/nusound.obj": "61c0b3d8aa447a4b6ae5bac7fad6ae8a059d76ce955d25ce88b3149a638cd7b6",
     "build/obj/nu2api/nusound_music.obj": "e20b181ea369efc8b70283fccd6032cad33466fa1ad815d269d3181adc4e659e",
     "build/obj/nu2api/nustream.obj": "8f928424e4595c129252745834e43fb3d8c3e4ac5d4c4861adcd6a990c978e7e",
     "build/obj/nu2api/nuvertexdecl.obj": "1c2b93601247edea41a1102f328ccf735e18a399e13dbea344baf8529de3484c",
     "build/obj/nu2api/nuvideo.obj": "3c6878f58dbd27713588c62f5a024abd0ba923320c99b796c951abf171c3026d",
     "build/obj/nu2api/nuwin.obj": "f85c98c345f6f99994bc2f62a13dbc6637d0de81bb435213078302906aa158d7",
-    "build/obj/nu2api/nuwin32/Stubs.obj": "2dd1d5e23c3993121dfd0ac4db149f8acfafb9fce5c3a694ca31efd80cedbfc2",
-    "build/obj/nu2api/nuwin32/d3dApiCalls.obj": "e5fb348e46d0c3c629eb02a68950b27ab2b665e2255a2c7c03d54fe34c45d84d",
-    "build/obj/nu2api/nuwin32/d3dCalls.obj": "af434f6ddfd06ce1f550b59198c065c86a1733af01b6b275e846ff6bbd9859d2",
-    "build/obj/nu2api/nuwin32/d3dCore.obj": "55e951fd6d9f061bdb0670d1bd69cb966e12f9e77e878b00589451d87e118347",
-    "build/obj/nu2api/nuwin32/pcapi.obj": "d4694b5ca4ba77f95904cc29069dfb0687799261537eaaf68196c4d9ea18751c",
+    "build/obj/nu2api/nuwin32/Stubs.obj": "d0203e06c12026b71927543046c60f7f43297eaf61f08c0280b186e9642cf624",
+    "build/obj/nu2api/nuwin32/d3dApiCalls.obj": "7aa319411af88f8e2b68411222ad1ef09866f891565f53daec8feede3d7eb389",
+    "build/obj/nu2api/nuwin32/d3dCalls.obj": "971816ad605967901144fa2bc746d4b005a2f2999594f1a7bc64a5df34de3826",
+    "build/obj/nu2api/nuwin32/d3dCore.obj": "72697ea28b1e6d7602700bd626ac9943248f4af8b0f2391e155da447db59f4e8",
+    "build/obj/nu2api/nuwin32/pcapi.obj": "6e667f2edde3abe0f1671920f40f5c9826fb7ddfb24f8ea237ee917ccc300b8e",
     "build/obj/nu2api/nuwind.obj": "657f130e23cff4368d2d81f682f8dec819d35a5214d00093e8e5173e93df45db",
     "build/obj/nu2api/oggreader.obj": "c901b03112c4a409f5b6683ebcfd0fb2c12de6acb946790663c85e304af70d1f",
-    "build/obj/nu2api/pc_device.obj": "b83e46de6fc34340fb3ca69ddf4140c4872a7126faad89605035e47cb018c46e",
+    "build/obj/nu2api/pc_device.obj": "bc2aac107f37f13e929648fc41c9198c282a76f4c880ce25004e392ea082b521",
     "build/obj/nu2api/pc_fmv_leaves.obj": "82f627c684d61aa218befa0d806d725a4b6cf5d1f963bb42badd1f1045d7a2fa",
-    "build/obj/nu2api/pc_fmv_player.obj": "1f913c8689aeb93798dde03f40ce18ef447752480d26b8fb7817fa0676be2d9a",
+    "build/obj/nu2api/pc_fmv_player.obj": "56db831c9e28ad7228b52b74d327bb10e94ff27bd6c4ee9b4e9b6a9e6b10ef7a",
     "build/obj/nu2api/pc_options.obj": "b5260be664567981348bdcff213bc1fdf3262fdfd02780e43e6c06c2aa3128ab",
-    "build/obj/nu2api/pc_window.obj": "5213bf95964fbfcbeb9a59476ac2b270ac223c93eb496a140d3e6b4489009c02",
+    "build/obj/nu2api/pc_window.obj": "0660b2334318883f03bb95409d0002be7704a9b6d7aa22677b2891d12ec64453",
     "build/obj/nu2api/platform_files.obj": "4a8c45e7415d4b4caffec26fc9de2f22017319bbfacaa32366185dcd4e6ac62f",
-    "build/obj/nu2api/platform_policy.obj": "7fa1794843e030d5b0c09d5dbf9ce6d32de7427bbc2772d92a7d3a2c4b2c7293",
+    "build/obj/nu2api/platform_policy.obj": "c3dcea5cc01197dbf5517091974de57facced4c7943e7edd4daf50469e851832",
     "build/obj/nu2api/posteffect_shader_pc.obj": "4c1a791d5418a1d145b61221b1f176b0f18e0e625f1d1a8ac91255e2ab635a19",
     "build/obj/nu2api/posteffect_shader_tokens_pc.obj": "e0c94c66c0d8ce915713c64cae1cd5d956a541e842bda564b4689ddd62028700",
     "build/obj/nu2api/save_folder.obj": "35316cf0fe7e98489f38576106375b8d985778c963a45f3c213e2966daaa5250",
-    "build/obj/nu2api/shaderSemantics.obj": "d813d6b4178b6851c4c91154242cac1379b8e4f0c9cfab4ee8b380f625bba078",
-    "build/obj/nu2api/shader_buffer_allocator.obj": "ae32ab7c731f0579f55bfa01d4dd557f5a1302e863eb0065997d2f59198c56cc",
-    "build/obj/nu2api/shader_compiler.obj": "57854c09f6672634bf1af2bd34b0bad1dd1595e4f52c44be94ec9cca6d6eac64",
-    "build/obj/nu2api/shader_dictionary.obj": "7d17750a715a6b4051a4bde7572bce04d1b329b6f2ca0f508de00b12d52b098a",
-    "build/obj/nu2api/shader_lexical.obj": "f5cb2caecaf7d6d05cd5dd573755f929ff98cb89549c989382f7c12e0dac9c75",
-    "build/obj/nu2api/shader_parser.obj": "786283a1f4870a74d9272bfc4e3e8b55f61e1cd5dd56f582b4f981828b15425b",
+    "build/obj/nu2api/shaderSemantics.obj": "e9c6eb1531f1a6f6da5c8f090f0e30b8d6dffbfae482547ee467ec800ac4bae3",
+    "build/obj/nu2api/shader_buffer_allocator.obj": "5a6901d7726b3c6addc4554c7d4175042f572f45b27971a33363f774c3fc65d6",
+    "build/obj/nu2api/shader_compiler.obj": "be07cc04b409e8eafe87b593fe96b57794c4690e2e7304814eee08caee7ed8a8",
+    "build/obj/nu2api/shader_dictionary.obj": "3e77ba06e72191c00f37912aca927fba237f7290f841f9abe0269a0be0bd0e63",
+    "build/obj/nu2api/shader_lexical.obj": "598d26d57f172d03e0889ef16608a4dc95a87a3c84be0908c9addbca12a68268",
+    "build/obj/nu2api/shader_parser.obj": "ed7487e0f6f12d74b92ca23eb70cfcc7acdb090dc55b1689dfe1ef6f4761b373",
     "build/obj/nu2api/socksysall.obj": "13e0f79c1a884b7aa54bae0e58cbe3f4777a723a8557448e094be1593c913d70",
-    "build/obj/nu2api/unref.obj": "df6d47b70a12bf8d22bde974a69c4509616c794680e9dc3d9926be4b6d389566",
+    "build/obj/nu2api/unref.obj": "9fd606662d9ff4ca542dc5e29ba3c379f239cc843d814f1c4fb8c9ded4eda57b",
     "build/obj/nu2api/wavreader.obj": "7b7e807bd7118bc4d1738ef7cfe89ad4af1ada69894d6a08cc3bc9ee01fdfd66",
-    "build/obj/unreferenced_data.obj": "83c061e9bfb9d67ce36233b351253d07952aed7843c1c464f885ccc5d720316e"
+    "build/obj/unreferenced_data.obj": "f1b5926d7cc81c393ae5123227434e64ee9bca0c4bdddc6923f8a13880e38036"
   },
   "functions": [
     {
@@ -1257,14 +1258,50 @@
       "status": "not implemented"
     },
     {
-      "name": "fun_00401030",
-      "symbol": "_fun_00401030",
+      "name": "??0VuVec@@QAE@MMMM@Z",
+      "symbol": "??0VuVec@@QAE@MMMM@Z",
       "address": "0x00401030",
-      "units": [],
+      "units": [
+        "src/legogame/config.cpp",
+        "src/nu2api/CRC16.cpp",
+        "src/nu2api/shaderSemantics.cpp"
+      ],
       "target_size": 32,
-      "exact_match": false,
-      "objects": [],
-      "status": "not implemented"
+      "exact_match": true,
+      "objects": [
+        {
+          "unit": "src/legogame/config.cpp",
+          "base_size": 32,
+          "exact_match": true,
+          "target_sha256": "716d8326220c5addfc90af078f2b7b154d30dcf552ecc84a2f1d79d07fa46cb6",
+          "base_sha256": "716d8326220c5addfc90af078f2b7b154d30dcf552ecc84a2f1d79d07fa46cb6",
+          "relocation_count": 0,
+          "comparison_unit": "00401030-e900eb744bb8",
+          "objdiff_percent": 100.0
+        },
+        {
+          "unit": "src/nu2api/CRC16.cpp",
+          "base_size": 32,
+          "exact_match": true,
+          "target_sha256": "716d8326220c5addfc90af078f2b7b154d30dcf552ecc84a2f1d79d07fa46cb6",
+          "base_sha256": "716d8326220c5addfc90af078f2b7b154d30dcf552ecc84a2f1d79d07fa46cb6",
+          "relocation_count": 0,
+          "comparison_unit": "00401030-3640927b4f63",
+          "objdiff_percent": 100.0
+        },
+        {
+          "unit": "src/nu2api/shaderSemantics.cpp",
+          "base_size": 32,
+          "exact_match": true,
+          "target_sha256": "716d8326220c5addfc90af078f2b7b154d30dcf552ecc84a2f1d79d07fa46cb6",
+          "base_sha256": "716d8326220c5addfc90af078f2b7b154d30dcf552ecc84a2f1d79d07fa46cb6",
+          "relocation_count": 0,
+          "comparison_unit": "00401030-66c9165847d6",
+          "objdiff_percent": 100.0
+        }
+      ],
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "?GetSfxVolume@PC_WINDOW_OPTIONS@@QAEHXZ",
@@ -7149,14 +7186,28 @@
       "objdiff_percent": 100.0
     },
     {
-      "name": "ConfigVuVecMake",
-      "symbol": "_ConfigVuVecMake",
+      "name": "?ConfigVuVecSet@@YAXPAUVuVec@@MMMM@Z",
+      "symbol": "?ConfigVuVecSet@@YAXPAUVuVec@@MMMM@Z",
       "address": "0x00413b50",
-      "units": [],
+      "units": [
+        "src/legogame/config.cpp"
+      ],
       "target_size": 28,
-      "exact_match": false,
-      "objects": [],
-      "status": "not implemented"
+      "exact_match": true,
+      "objects": [
+        {
+          "unit": "src/legogame/config.cpp",
+          "base_size": 28,
+          "exact_match": true,
+          "target_sha256": "5a331d5ffa176afac38befadb4de10a01ab45342c3acb1ab7a4ad13bb740612f",
+          "base_sha256": "5a331d5ffa176afac38befadb4de10a01ab45342c3acb1ab7a4ad13bb740612f",
+          "relocation_count": 0,
+          "comparison_unit": "00413b50-d8a93adf21af",
+          "objdiff_percent": 100.0
+        }
+      ],
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "?CC_variant@@YAXPAUnufpar_s@@@Z",
@@ -13752,14 +13803,14 @@
           "base_size": 4689,
           "exact_match": false,
           "target_sha256": "7508675a6fa9ab671ef2a3cc7bb139877037dc157beedc9e55b90d6522a7a414",
-          "base_sha256": "1485be045f0422648bb3c95479bdb805f76799ad049205e58044762cc27f6981",
+          "base_sha256": "03f8af409bdaf5f03c8cb2343a02c25e0ea2cdcef99acf874392e0e700058b91",
           "relocation_count": 592,
           "comparison_unit": "0042e160-b52a4196ceac",
-          "objdiff_percent": 85.40769
+          "objdiff_percent": 85.42051
         }
       ],
       "diff_class": "structural",
-      "diff_hunks": 114,
+      "diff_hunks": 115,
       "idioms": [
         "C",
         "I4",
@@ -13769,7 +13820,7 @@
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 85.40769
+      "objdiff_percent": 85.42051
     },
     {
       "name": "EndChallenge",
@@ -175826,14 +175877,61 @@
       "objdiff_percent": 100.0
     },
     {
-      "name": "fun_005c1e80",
-      "symbol": "_fun_005c1e80",
+      "name": "??0VuVec@@QAE@XZ",
+      "symbol": "??0VuVec@@QAE@XZ",
       "address": "0x005c1e80",
-      "units": [],
+      "units": [
+        "src/editor/edlevelall.cpp",
+        "src/gameapi/rtl.cpp",
+        "src/nu2api/nu3d_includes.cpp",
+        "src/nu2api/nu3d_pc_includes.cpp"
+      ],
       "target_size": 3,
-      "exact_match": false,
-      "objects": [],
-      "status": "not implemented"
+      "exact_match": true,
+      "objects": [
+        {
+          "unit": "src/editor/edlevelall.cpp",
+          "base_size": 3,
+          "exact_match": true,
+          "target_sha256": "58367ffa2a0179375018fa0f5c26da24391e42ebe0ed8fdda35a21fc7bdc396f",
+          "base_sha256": "58367ffa2a0179375018fa0f5c26da24391e42ebe0ed8fdda35a21fc7bdc396f",
+          "relocation_count": 0,
+          "comparison_unit": "005c1e80-d631992c88eb",
+          "objdiff_percent": 100.0
+        },
+        {
+          "unit": "src/gameapi/rtl.cpp",
+          "base_size": 3,
+          "exact_match": true,
+          "target_sha256": "58367ffa2a0179375018fa0f5c26da24391e42ebe0ed8fdda35a21fc7bdc396f",
+          "base_sha256": "58367ffa2a0179375018fa0f5c26da24391e42ebe0ed8fdda35a21fc7bdc396f",
+          "relocation_count": 0,
+          "comparison_unit": "005c1e80-75fb22f9fea9",
+          "objdiff_percent": 100.0
+        },
+        {
+          "unit": "src/nu2api/nu3d_includes.cpp",
+          "base_size": 3,
+          "exact_match": true,
+          "target_sha256": "58367ffa2a0179375018fa0f5c26da24391e42ebe0ed8fdda35a21fc7bdc396f",
+          "base_sha256": "58367ffa2a0179375018fa0f5c26da24391e42ebe0ed8fdda35a21fc7bdc396f",
+          "relocation_count": 0,
+          "comparison_unit": "005c1e80-ae05ec5bf7f3",
+          "objdiff_percent": 100.0
+        },
+        {
+          "unit": "src/nu2api/nu3d_pc_includes.cpp",
+          "base_size": 3,
+          "exact_match": true,
+          "target_sha256": "58367ffa2a0179375018fa0f5c26da24391e42ebe0ed8fdda35a21fc7bdc396f",
+          "base_sha256": "58367ffa2a0179375018fa0f5c26da24391e42ebe0ed8fdda35a21fc7bdc396f",
+          "relocation_count": 0,
+          "comparison_unit": "005c1e80-533dcfb6941c",
+          "objdiff_percent": 100.0
+        }
+      ],
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "fun_005c1e90",
@@ -175856,14 +175954,28 @@
       "status": "not implemented"
     },
     {
-      "name": "fun_005c1eb0",
-      "symbol": "_fun_005c1eb0",
+      "name": "?fun_005c1eb0@VuMtx@@QBE?AUVuVec@@H@Z",
+      "symbol": "?fun_005c1eb0@VuMtx@@QBE?AUVuVec@@H@Z",
       "address": "0x005c1eb0",
-      "units": [],
+      "units": [
+        "src/nu2api/nu3d_includes.cpp"
+      ],
       "target_size": 35,
-      "exact_match": false,
-      "objects": [],
-      "status": "not implemented"
+      "exact_match": true,
+      "objects": [
+        {
+          "unit": "src/nu2api/nu3d_includes.cpp",
+          "base_size": 35,
+          "exact_match": true,
+          "target_sha256": "53acc47216f2ebbb5f4bea14d46dcafc8a6c4f6919509da003135d0c17f3367f",
+          "base_sha256": "53acc47216f2ebbb5f4bea14d46dcafc8a6c4f6919509da003135d0c17f3367f",
+          "relocation_count": 0,
+          "comparison_unit": "005c1eb0-c53c90d3ef8c",
+          "objdiff_percent": 100.0
+        }
+      ],
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "fun_005c1ee0",
@@ -248148,11 +248260,22 @@
       "symbol": "?GetRow@VuMtx@@QAEAAUVuVec@@H@Z",
       "address": "0x006341d0",
       "units": [
+        "src/editor/edlevelall.cpp",
         "src/gameapi/rtl.cpp"
       ],
       "target_size": 12,
       "exact_match": true,
       "objects": [
+        {
+          "unit": "src/editor/edlevelall.cpp",
+          "base_size": 12,
+          "exact_match": true,
+          "target_sha256": "59b8693c6b0b8c165a91a22e592fcbbecd7cc4f0d7683eb26cf025c8fc5d8a20",
+          "base_sha256": "59b8693c6b0b8c165a91a22e592fcbbecd7cc4f0d7683eb26cf025c8fc5d8a20",
+          "relocation_count": 0,
+          "comparison_unit": "006341d0-3d351f1f6985",
+          "objdiff_percent": 100.0
+        },
         {
           "unit": "src/gameapi/rtl.cpp",
           "base_size": 12,
@@ -303625,8 +303748,8 @@
       "objdiff_percent": 100.0
     },
     {
-      "name": "?Self@ClassObject@@QAEAAU1@XZ",
-      "symbol": "?Self@ClassObject@@QAEAAU1@XZ",
+      "name": "??0EdInputContext@@QAE@XZ",
+      "symbol": "??0EdInputContext@@QAE@XZ",
       "address": "0x006b9670",
       "units": [
         "src/editor/edlevelall.cpp"
@@ -303641,7 +303764,7 @@
           "target_sha256": "58367ffa2a0179375018fa0f5c26da24391e42ebe0ed8fdda35a21fc7bdc396f",
           "base_sha256": "58367ffa2a0179375018fa0f5c26da24391e42ebe0ed8fdda35a21fc7bdc396f",
           "relocation_count": 0,
-          "comparison_unit": "006b9670-5ddabddcc4bc",
+          "comparison_unit": "006b9670-72b93576b47b",
           "objdiff_percent": 100.0
         }
       ],
@@ -305073,28 +305196,26 @@
       "objects": [
         {
           "unit": "src/editor/edlevelall.cpp",
-          "base_size": 1358,
+          "base_size": 1335,
           "exact_match": false,
           "target_sha256": "29b3bae8b8e34a03f4a70d36cc60c1438b057cae5165c91a12c5205012fbca74",
-          "base_sha256": "d1f6d7209d9bde5bfa6ec316611a9d933f080d1a5bb53dc0adcf97467ebc71bb",
+          "base_sha256": "d44a881547445372541fac3e23ad673d2c6eb3217e0e09d76ab034bf553e1eef",
           "relocation_count": 24,
           "comparison_unit": "006bb6b0-e81a1e78a4e4",
-          "objdiff_percent": 85.020996
+          "objdiff_percent": 88.29921
         }
       ],
       "diff_class": "structural",
-      "diff_hunks": 34,
+      "diff_hunks": 19,
       "idioms": [
         "I4",
         "I23",
         "U3",
         "U7",
-        "U9",
-        "U16",
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 85.020996
+      "objdiff_percent": 88.29921
     },
     {
       "name": "EdDrawPolyCylinderEx",
@@ -305946,14 +306067,14 @@
           "base_size": 1376,
           "exact_match": false,
           "target_sha256": "84628c2327dccb31e9f7e0f5bbcb0ba572be29da7300f622b2395104e9951739",
-          "base_sha256": "17473aa557194f6dfcc50a2929d4ab1daae4731d4aa5f4c9894ca82cb606aee2",
+          "base_sha256": "e4154b9fd7d38401623498ca40247f5abef8b18b87552188af3e71fc2f6eef21",
           "relocation_count": 3,
           "comparison_unit": "006bce50-28a76ee97bd4",
-          "objdiff_percent": 91.39825
+          "objdiff_percent": 91.367615
         }
       ],
       "diff_class": "structural",
-      "diff_hunks": 50,
+      "diff_hunks": 52,
       "idioms": [
         "I4",
         "I8",
@@ -305964,7 +306085,7 @@
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 91.39825
+      "objdiff_percent": 91.367615
     },
     {
       "name": "?DrawRotator@EdManipulator@@QAEXAAUVuVec@@@Z",
@@ -309005,22 +309126,21 @@
           "base_size": 932,
           "exact_match": false,
           "target_sha256": "f87602eeb30624f2f396111a167e4394998b7f384d756e98096349da977c1cb4",
-          "base_sha256": "1248937e01dfd7b34b68dbf3a782ee825522175bf3d60bc1ea6f152b0319178c",
+          "base_sha256": "3df600aaa16714fbd03e60e3f965fb1936fa7a5cb92c854bed14e0547c3e29cb",
           "relocation_count": 10,
           "comparison_unit": "006bf350-2999a179bef2",
-          "objdiff_percent": 98.176056
+          "objdiff_percent": 98.3169
         }
       ],
       "diff_class": "structural",
       "diff_hunks": 5,
       "idioms": [
-        "U3",
         "U7",
         "U9",
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 98.176056
+      "objdiff_percent": 98.3169
     },
     {
       "name": "?BezierLineLength@@YAMAAUVuVec@@000M@Z",
@@ -309037,16 +309157,17 @@
           "base_size": 833,
           "exact_match": false,
           "target_sha256": "eb783be3e300107173b8bd95e90caeb58cd01b99a2a5f3af0417fd93db6ce0af",
-          "base_sha256": "0f8970422cffce0039e6fce6c5811260c17625b1278689a766658f8022f61daa",
+          "base_sha256": "05490153465ea80b86b41543ba461d213a8347314e89ae914840c989d7588aa2",
           "relocation_count": 1,
           "comparison_unit": "006bf710-6be84274b8c0",
-          "objdiff_percent": 77.58268
+          "objdiff_percent": 75.12205
         }
       ],
       "diff_class": "structural",
-      "diff_hunks": 24,
+      "diff_hunks": 27,
       "idioms": [
         "I4",
+        "I25",
         "U3",
         "U7",
         "U9",
@@ -309054,7 +309175,7 @@
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 77.58268
+      "objdiff_percent": 75.12205
     },
     {
       "name": "?BezierLinePos@@YAHAAUVuVec@@0000M@Z",
@@ -309071,16 +309192,17 @@
           "base_size": 1310,
           "exact_match": false,
           "target_sha256": "e4aab6190370810034eea2ad46519b8dd08762f6d9817a280cff59b2bb5e2435",
-          "base_sha256": "d033cf1258b4017af9e9e7871c8064569a64619b99b9cc44dfe2c8112133e11b",
+          "base_sha256": "c5b80d0e7ae707167e4c071ae88385f4091fa18136c0703332ebafafcb7ddc3d",
           "relocation_count": 5,
           "comparison_unit": "006bfaa0-74b35d4f81fe",
-          "objdiff_percent": 80.2236
+          "objdiff_percent": 79.68012
         }
       ],
       "diff_class": "structural",
-      "diff_hunks": 26,
+      "diff_hunks": 28,
       "idioms": [
         "I4",
+        "I25",
         "U3",
         "U7",
         "U9",
@@ -309088,7 +309210,7 @@
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 80.2236
+      "objdiff_percent": 79.68012
     },
     {
       "name": "?BezierLineEval@@YAXAAUVuVec@@0000M@Z",
@@ -309129,10 +309251,10 @@
           "base_size": 1028,
           "exact_match": false,
           "target_sha256": "ed6ba344874dda72ddbc41e5e64ef09bff1ce1aaf15bd56f3bfcac31b711966e",
-          "base_sha256": "c3836cf54b2b695477e5b08fc195bcf6222dfb3c7dee90f408f6228a36fc14ae",
+          "base_sha256": "62ab5e0060e35d7047814be525d94d4560f65924d1a086da1e58fe2844c7c9cb",
           "relocation_count": 12,
           "comparison_unit": "006c0180-0c90a9df67e0",
-          "objdiff_percent": 97.02857
+          "objdiff_percent": 97.092064
         }
       ],
       "diff_class": "structural",
@@ -309143,7 +309265,7 @@
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 97.02857
+      "objdiff_percent": 97.092064
     },
     {
       "name": "??1SplinePointBlock@@UAE@XZ",
@@ -313939,14 +314061,14 @@
           "base_size": 944,
           "exact_match": false,
           "target_sha256": "bef1366366c1bbc302509e0d8e25427387761cc61657e0ec42f5d59067c7bf9c",
-          "base_sha256": "6515ee128c90671153d1486c69dfd476dd3a2add40414f8ef28c9aeccf65aacd",
+          "base_sha256": "1064924555aed44f224d47cc23fa989826174623bb04c672e5795dbb6628f428",
           "relocation_count": 17,
           "comparison_unit": "006c4600-9fcde4eaab8c",
-          "objdiff_percent": 95.98521
+          "objdiff_percent": 96.07101
         }
       ],
       "diff_class": "structural",
-      "diff_hunks": 17,
+      "diff_hunks": 14,
       "idioms": [
         "I4",
         "I25",
@@ -313956,7 +314078,7 @@
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 95.98521
+      "objdiff_percent": 96.07101
     },
     {
       "name": "?DrawAxis@EdManipulator@@QAEXAAUVuVec@@PAUVuMtx@@@Z",
@@ -313973,10 +314095,10 @@
           "base_size": 1889,
           "exact_match": false,
           "target_sha256": "2e29b8888563f98f66b53f4116bf32103438d7b8401f5826cf2a3956d29cf1a4",
-          "base_sha256": "5111269d7938a257814c07a4fea1961fae6feddf6f5a647d4bd648b1b528eca4",
+          "base_sha256": "ee0f027c7b890061e0e608d6aa938fb4c1f20ccbf3aee92ba68194541057a4d0",
           "relocation_count": 54,
           "comparison_unit": "006c49b0-cae1168e37a1",
-          "objdiff_percent": 80.97121
+          "objdiff_percent": 80.96929
         }
       ],
       "diff_class": "structural",
@@ -313989,7 +314111,7 @@
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 80.97121
+      "objdiff_percent": 80.96929
     },
     {
       "name": "?SelectRotator@EdManipulator@@QAEHAAUEdInputContext@@AAUVuVec@@1@Z",
@@ -314006,10 +314128,10 @@
           "base_size": 1421,
           "exact_match": false,
           "target_sha256": "373d163f2f05f884181e0450456ed6453212a550712ba2754f4e8b8b7810f5e6",
-          "base_sha256": "ba0c40b66b9fce14641e725113fa99b39ee2188b37d5e30c014cecd6fd252694",
+          "base_sha256": "bfe05541184dc9ab6958f142088685de77dbd29ba7b5c4329f17e5560540c817",
           "relocation_count": 20,
           "comparison_unit": "006c5190-c176ba39d0cd",
-          "objdiff_percent": 95.34524
+          "objdiff_percent": 95.49048
         }
       ],
       "diff_class": "structural",
@@ -314017,13 +314139,14 @@
       "idioms": [
         "I4",
         "I8",
+        "I25",
         "U3",
         "U7",
         "U9",
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 95.34524
+      "objdiff_percent": 95.49048
     },
     {
       "name": "??_EPlaceableNameControl@@UAEPAXI@Z",
@@ -318425,14 +318548,14 @@
           "base_size": 1708,
           "exact_match": false,
           "target_sha256": "0bbee98c4dfa69e15c53720e2f55a610ccb5873219997b15e7fb5ec589fc8d23",
-          "base_sha256": "5f73d515b4e1f390fe2759a7b85412c440a71292ea44a0fe3ad9f9cf74ade394",
+          "base_sha256": "b819fb7f2037a46009be81746814c74ac89813471c2103ac51c900088635628b",
           "relocation_count": 41,
           "comparison_unit": "006cc360-8b75d06a0be2",
-          "objdiff_percent": 91.170456
+          "objdiff_percent": 91.145454
         }
       ],
       "diff_class": "structural",
-      "diff_hunks": 24,
+      "diff_hunks": 25,
       "idioms": [
         "C",
         "I4",
@@ -318443,7 +318566,7 @@
         "?"
       ],
       "status": "different",
-      "objdiff_percent": 91.170456
+      "objdiff_percent": 91.145454
     },
     {
       "name": "?Render@EdManScale@@UAEXAAUClassObjectList@@@Z",
@@ -372644,14 +372767,28 @@
       "objdiff_percent": 100.0
     },
     {
-      "name": "?ShaderSemanticsVuVecMake@@YA?AUVuVec@@MMMM@Z",
-      "symbol": "?ShaderSemanticsVuVecMake@@YA?AUVuVec@@MMMM@Z",
+      "name": "?ShaderSemanticsVuVecSet@@YAXPAUVuVec@@MMMM@Z",
+      "symbol": "?ShaderSemanticsVuVecSet@@YAXPAUVuVec@@MMMM@Z",
       "address": "0x007442b0",
-      "units": [],
+      "units": [
+        "src/nu2api/shaderSemantics.cpp"
+      ],
       "target_size": 28,
-      "exact_match": false,
-      "objects": [],
-      "status": "not implemented"
+      "exact_match": true,
+      "objects": [
+        {
+          "unit": "src/nu2api/shaderSemantics.cpp",
+          "base_size": 28,
+          "exact_match": true,
+          "target_sha256": "5a331d5ffa176afac38befadb4de10a01ab45342c3acb1ab7a4ad13bb740612f",
+          "base_sha256": "5a331d5ffa176afac38befadb4de10a01ab45342c3acb1ab7a4ad13bb740612f",
+          "relocation_count": 0,
+          "comparison_unit": "007442b0-2c0d6dab36f4",
+          "objdiff_percent": 100.0
+        }
+      ],
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "?HasVertexRaw@PC_SHADER_MATERIAL_FILTER@@QBEHXZ",
@@ -375180,14 +375317,28 @@
       "objdiff_percent": 100.0
     },
     {
-      "name": "?CRC16VuVecMake@@YA?AUVuVec@@MMMM@Z",
-      "symbol": "?CRC16VuVecMake@@YA?AUVuVec@@MMMM@Z",
+      "name": "?CRC16VuVecSet@@YAXPAUVuVec@@MMMM@Z",
+      "symbol": "?CRC16VuVecSet@@YAXPAUVuVec@@MMMM@Z",
       "address": "0x007463e0",
-      "units": [],
+      "units": [
+        "src/nu2api/CRC16.cpp"
+      ],
       "target_size": 28,
-      "exact_match": false,
-      "objects": [],
-      "status": "not implemented"
+      "exact_match": true,
+      "objects": [
+        {
+          "unit": "src/nu2api/CRC16.cpp",
+          "base_size": 28,
+          "exact_match": true,
+          "target_sha256": "5a331d5ffa176afac38befadb4de10a01ab45342c3acb1ab7a4ad13bb740612f",
+          "base_sha256": "5a331d5ffa176afac38befadb4de10a01ab45342c3acb1ab7a4ad13bb740612f",
+          "relocation_count": 0,
+          "comparison_unit": "007463e0-4b47997018f5",
+          "objdiff_percent": 100.0
+        }
+      ],
+      "status": "exact",
+      "objdiff_percent": 100.0
     },
     {
       "name": "ShaderBufferReserve",
@@ -385294,6 +385445,7 @@
       "units": [
         "src/editor/edlevelall.cpp",
         "src/gameapi/rtl.cpp",
+        "src/legogame/config.cpp",
         "src/nu2api/ShaderManagerHLSL.cpp",
         "src/nu2api/ShaderObjectKey.cpp",
         "src/nu2api/ShaderObjectKey_pc.cpp",
@@ -385320,6 +385472,14 @@
         },
         {
           "unit": "src/gameapi/rtl.cpp",
+          "exact_match": true,
+          "target_size": 15,
+          "base_size": 15,
+          "target_sha256": "e01774f026bbb1c8fb8a4893e3c59246dcf3587f65a7d408c7fecea20e22bfb7",
+          "base_sha256": "e01774f026bbb1c8fb8a4893e3c59246dcf3587f65a7d408c7fecea20e22bfb7"
+        },
+        {
+          "unit": "src/legogame/config.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -459003,7 +459163,7 @@
         "src/gameapi/aisysall.c",
         "src/legoapi/missions.cpp",
         "src/legogame/gameaiscript.cpp",
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 5,
       "exact_match": true,
@@ -459033,7 +459193,7 @@
           "base_sha256": "68d981999c72f09a05600e1cfc825be16ebc49e51ceba4bc73a90a0c4c69efba"
         },
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 5,
           "base_size": 5,
@@ -723080,13 +723240,13 @@
       "symbol": "??_C@_0BE@GJMGLBHP@shadowCastingObject?$AA@",
       "address": "0x007e8b50",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 20,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 20,
           "base_size": 20,
@@ -723101,13 +723261,13 @@
       "symbol": "??_C@_0BG@EPNGDCKE@texAnimCurves_sampler?$AA@",
       "address": "0x007e8b64",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 22,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 22,
           "base_size": 22,
@@ -723122,13 +723282,13 @@
       "symbol": "??_C@_0BD@HFLMMBBO@texAnimMap_sampler?$AA@",
       "address": "0x007e8b7c",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 19,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 19,
           "base_size": 19,
@@ -723143,13 +723303,13 @@
       "symbol": "??_C@_0P@NLEBNNDB@lightmapOffset?$AA@",
       "address": "0x007e8b90",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -723164,13 +723324,13 @@
       "symbol": "??_C@_0BC@MFKJBPE@specularDirection?$AA@",
       "address": "0x007e8ba0",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 18,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 18,
           "base_size": 18,
@@ -723185,13 +723345,13 @@
       "symbol": "??_C@_0BB@LLEONDLK@permgrad_sampler?$AA@",
       "address": "0x007e8bb4",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 17,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 17,
           "base_size": 17,
@@ -723206,13 +723366,13 @@
       "symbol": "??_C@_0N@LFHBEDNJ@perm_sampler?$AA@",
       "address": "0x007e8bc8",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 13,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 13,
           "base_size": 13,
@@ -723227,13 +723387,13 @@
       "symbol": "??_C@_0P@OCJKCHHM@fractal_params?$AA@",
       "address": "0x007e8bd8",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -723248,13 +723408,13 @@
       "symbol": "??_C@_0P@DCLFMFPB@edgelit_params?$AA@",
       "address": "0x007e8be8",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -723269,13 +723429,13 @@
       "symbol": "??_C@_0M@FAODBDCM@worldCamPos?$AA@",
       "address": "0x007e8bf8",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 12,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 12,
           "base_size": 12,
@@ -723290,13 +723450,13 @@
       "symbol": "??_C@_0BI@NOPAONFD@fs_viewInverseTranspose?$AA@",
       "address": "0x007e8c04",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 24,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 24,
           "base_size": 24,
@@ -723311,13 +723471,13 @@
       "symbol": "??_C@_0BI@KBJLJCGO@vs_viewInverseTranspose?$AA@",
       "address": "0x007e8c1c",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 24,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 24,
           "base_size": 24,
@@ -723332,13 +723492,13 @@
       "symbol": "??_C@_0BK@FFJPBOAL@worldViewInverseTranspose?$AA@",
       "address": "0x007e8c34",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 26,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 26,
           "base_size": 26,
@@ -723353,13 +723513,13 @@
       "symbol": "??_C@_0M@NGJDKBAM@wind_params?$AA@",
       "address": "0x007e8c50",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 12,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 12,
           "base_size": 12,
@@ -723374,13 +723534,13 @@
       "symbol": "??_C@_0N@JFPBHFMG@wind_sampler?$AA@",
       "address": "0x007e8c5c",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 13,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 13,
           "base_size": 13,
@@ -723395,13 +723555,13 @@
       "symbol": "??_C@_0M@KPHGNOIG@worldParams?$AA@",
       "address": "0x007e8c6c",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 12,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 12,
           "base_size": 12,
@@ -723416,13 +723576,13 @@
       "symbol": "??_C@_0P@MJFDPPME@carpaint_tints?$AA@",
       "address": "0x007e8c78",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -723437,13 +723597,13 @@
       "symbol": "??_C@_0BA@FEKBIKEJ@carpaint_params?$AA@",
       "address": "0x007e8c88",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 16,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 16,
           "base_size": 16,
@@ -723458,13 +723618,13 @@
       "symbol": "??_C@_0BH@CBOBPGJN@diffenvmap_samplerCube?$AA@",
       "address": "0x007e8c98",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 23,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 23,
           "base_size": 23,
@@ -723479,13 +723639,13 @@
       "symbol": "??_C@_0M@EPKFALEM@dappleLimit?$AA@",
       "address": "0x007e8cb0",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 12,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 12,
           "base_size": 12,
@@ -723500,13 +723660,13 @@
       "symbol": "??_C@_0N@BDPGHAOA@fxAttributes?$AA@",
       "address": "0x007e8cbc",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 13,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 13,
           "base_size": 13,
@@ -723521,13 +723681,13 @@
       "symbol": "??_C@_0BC@LIGGMPGK@vertexGroupStates?$AA@",
       "address": "0x007e8ccc",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 18,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 18,
           "base_size": 18,
@@ -723542,13 +723702,13 @@
       "symbol": "??_C@_0M@IFDMBGA@offsetTable?$AA@",
       "address": "0x007e8ce0",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 12,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 12,
           "base_size": 12,
@@ -723563,13 +723723,13 @@
       "symbol": "??_C@_0BB@LLADDILF@lightRotationMtx?$AA@",
       "address": "0x007e8cec",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 17,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 17,
           "base_size": 17,
@@ -723584,13 +723744,13 @@
       "symbol": "??_C@_0BA@JAFEDEOA@averageLightDir?$AA@",
       "address": "0x007e8d00",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 16,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 16,
           "base_size": 16,
@@ -723605,13 +723765,13 @@
       "symbol": "??_C@_0BC@DMLOFNA@averageLightColor?$AA@",
       "address": "0x007e8d10",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 18,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 18,
           "base_size": 18,
@@ -723626,13 +723786,13 @@
       "symbol": "??_C@_0N@OJKJKAAD@noiseTexSize?$AA@",
       "address": "0x007e8d24",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 13,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 13,
           "base_size": 13,
@@ -723647,13 +723807,13 @@
       "symbol": "??_C@_0M@EDBFDEJN@ps2ShineMtx?$AA@",
       "address": "0x007e8d34",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 12,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 12,
           "base_size": 12,
@@ -723668,13 +723828,13 @@
       "symbol": "??_C@_0M@NPEDMPCO@lego_params?$AA@",
       "address": "0x007e8d40",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 12,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 12,
           "base_size": 12,
@@ -723689,13 +723849,13 @@
       "symbol": "??_C@_0BC@ILOALBML@fs_frustum_params?$AA@",
       "address": "0x007e8d4c",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 18,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 18,
           "base_size": 18,
@@ -723710,13 +723870,13 @@
       "symbol": "??_C@_0BC@KFEDONND@vs_frustum_params?$AA@",
       "address": "0x007e8d60",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 18,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 18,
           "base_size": 18,
@@ -723731,13 +723891,13 @@
       "symbol": "??_C@_0BF@FJKHOECJ@fs_projection_params?$AA@",
       "address": "0x007e8d74",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 21,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 21,
           "base_size": 21,
@@ -723752,13 +723912,13 @@
       "symbol": "??_C@_0BF@BCEDPGMF@vs_projection_params?$AA@",
       "address": "0x007e8d8c",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 21,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 21,
           "base_size": 21,
@@ -723773,13 +723933,13 @@
       "symbol": "??_C@_0L@NDKEBNMJ@fog_params?$AA@",
       "address": "0x007e8da4",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 11,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 11,
           "base_size": 11,
@@ -723794,13 +723954,13 @@
       "symbol": "??_C@_09PGJFNPIN@fog_color?$AA@",
       "address": "0x007e8db0",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 10,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 10,
           "base_size": 10,
@@ -723815,13 +723975,13 @@
       "symbol": "??_C@_09FMMDBOEB@uvOffset3?$AA@",
       "address": "0x007e8dbc",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 10,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 10,
           "base_size": 10,
@@ -723836,13 +723996,13 @@
       "symbol": "??_C@_09EFNICPAA@uvOffset2?$AA@",
       "address": "0x007e8dc8",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 10,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 10,
           "base_size": 10,
@@ -723857,13 +724017,13 @@
       "symbol": "??_C@_09GOPFHMMD@uvOffset1?$AA@",
       "address": "0x007e8dd4",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 10,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 10,
           "base_size": 10,
@@ -723878,13 +724038,13 @@
       "symbol": "??_C@_09HHOOENIC@uvOffset0?$AA@",
       "address": "0x007e8de0",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 10,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 10,
           "base_size": 10,
@@ -723899,13 +724059,13 @@
       "symbol": "??_C@_0O@JLMFCLAD@fs_screenSize?$AA@",
       "address": "0x007e8dec",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 14,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 14,
           "base_size": 14,
@@ -723920,13 +724080,13 @@
       "symbol": "??_C@_0O@PNHHBHGP@vs_screenSize?$AA@",
       "address": "0x007e8dfc",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 14,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 14,
           "base_size": 14,
@@ -723941,13 +724101,13 @@
       "symbol": "??_C@_0BD@KOMDDOG@backBuffer_sampler?$AA@",
       "address": "0x007e8e0c",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 19,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 19,
           "base_size": 19,
@@ -723962,13 +724122,13 @@
       "symbol": "??_C@_0BC@BLDGMFAL@refraction_kIndex?$AA@",
       "address": "0x007e8e20",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 18,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 18,
           "base_size": 18,
@@ -723983,13 +724143,13 @@
       "symbol": "??_C@_0BB@GILDHCGO@refraction_color?$AA@",
       "address": "0x007e8e34",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 17,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 17,
           "base_size": 17,
@@ -724004,13 +724164,13 @@
       "symbol": "??_C@_0BD@DGHFKDGK@specular2_specular?$AA@",
       "address": "0x007e8e48",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 19,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 19,
           "base_size": 19,
@@ -724025,13 +724185,13 @@
       "symbol": "??_C@_0BC@EOIIINKM@specular_specular?$AA@",
       "address": "0x007e8e5c",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 18,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 18,
           "base_size": 18,
@@ -724046,13 +724206,13 @@
       "symbol": "??_C@_05KOKJCKJP@kTint?$AA@",
       "address": "0x007e8e70",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 6,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 6,
           "base_size": 6,
@@ -724067,13 +724227,13 @@
       "symbol": "??_C@_0BB@MOKCPGAN@layer_kOpacities?$AA@",
       "address": "0x007e8e78",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 17,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 17,
           "base_size": 17,
@@ -724088,13 +724248,13 @@
       "symbol": "??_C@_0P@KLEIJPAC@layer3_diffuse?$AA@",
       "address": "0x007e8e8c",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -724109,13 +724269,13 @@
       "symbol": "??_C@_0P@EEIKPEDM@layer2_diffuse?$AA@",
       "address": "0x007e8e9c",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -724130,13 +724290,13 @@
       "symbol": "??_C@_0P@KPLNEPDP@layer1_diffuse?$AA@",
       "address": "0x007e8eac",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -724151,13 +724311,13 @@
       "symbol": "??_C@_0P@EAHPCEAB@layer0_diffuse?$AA@",
       "address": "0x007e8ebc",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -724172,13 +724332,13 @@
       "symbol": "??_C@_0BJ@MOMHHPO@fragmentUniforms_sampler?$AA@",
       "address": "0x007e8ecc",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 25,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 25,
           "base_size": 25,
@@ -724193,13 +724353,13 @@
       "symbol": "??_C@_0BC@CECBLNJC@vtfNormal_sampler?$AA@",
       "address": "0x007e8ee8",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 18,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 18,
           "base_size": 18,
@@ -724214,13 +724374,13 @@
       "symbol": "??_C@_0BF@NEJCKLKH@ps2_shinemap_sampler?$AA@",
       "address": "0x007e8efc",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 21,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 21,
           "base_size": 21,
@@ -724235,13 +724395,13 @@
       "symbol": "??_C@_0BF@KLPPDBEF@envmap_samplerSphere?$AA@",
       "address": "0x007e8f14",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 21,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 21,
           "base_size": 21,
@@ -724256,13 +724416,13 @@
       "symbol": "??_C@_0BD@FMLDFMGO@envmap_samplerCube?$AA@",
       "address": "0x007e8f2c",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 19,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 19,
           "base_size": 19,
@@ -724277,13 +724437,13 @@
       "symbol": "??_C@_0BE@PEEFMHCC@vertexFetch_sampler?$AA@",
       "address": "0x007e8f40",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 20,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 20,
           "base_size": 20,
@@ -724298,13 +724458,13 @@
       "symbol": "??_C@_0BG@JCCCEKIK@detailSurface_sampler?$AA@",
       "address": "0x007e8f54",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 22,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 22,
           "base_size": 22,
@@ -724319,13 +724479,13 @@
       "symbol": "??_C@_0BB@HCEAHGIO@surface2_sampler?$AA@",
       "address": "0x007e8f6c",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 17,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 17,
           "base_size": 17,
@@ -724340,13 +724500,13 @@
       "symbol": "??_C@_0BA@PFIBEDKN@surface_sampler?$AA@",
       "address": "0x007e8f80",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 16,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 16,
           "base_size": 16,
@@ -724361,13 +724521,13 @@
       "symbol": "??_C@_0BC@IBHHBGPH@specular2_sampler?$AA@",
       "address": "0x007e8f90",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 18,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 18,
           "base_size": 18,
@@ -724382,13 +724542,13 @@
       "symbol": "??_C@_0BB@HLJAHCLP@specular_sampler?$AA@",
       "address": "0x007e8fa4",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 17,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 17,
           "base_size": 17,
@@ -724403,13 +724563,13 @@
       "symbol": "??_C@_0P@FLIHDIPH@layer3_sampler?$AA@",
       "address": "0x007e8fb8",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -724424,13 +724584,13 @@
       "symbol": "??_C@_0P@LEEFFDMJ@layer2_sampler?$AA@",
       "address": "0x007e8fc8",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -724445,13 +724605,13 @@
       "symbol": "??_C@_0P@FPHCOIMK@layer1_sampler?$AA@",
       "address": "0x007e8fd8",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -724466,13 +724626,13 @@
       "symbol": "??_C@_0P@LALAIDPE@layer0_sampler?$AA@",
       "address": "0x007e8fe8",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -724487,13 +724647,13 @@
       "symbol": "??_C@_0P@KOKPFHPP@fs_lightParams?$AA@",
       "address": "0x007e8ff8",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -724508,13 +724668,13 @@
       "symbol": "??_C@_0P@OKMNMILA@vs_lightParams?$AA@",
       "address": "0x007e9008",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -724529,13 +724689,13 @@
       "symbol": "??_C@_0P@MHMJBHCP@blendShapes?$FL7?$FN?$AA@",
       "address": "0x007e9018",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -724550,13 +724710,13 @@
       "symbol": "??_C@_0P@MGALHNBI@blendShapes?$FL6?$FN?$AA@",
       "address": "0x007e9028",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -724571,13 +724731,13 @@
       "symbol": "??_C@_0P@MEENMDEB@blendShapes?$FL5?$FN?$AA@",
       "address": "0x007e9038",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -724592,13 +724752,13 @@
       "symbol": "??_C@_0P@MFIPKJHG@blendShapes?$FL4?$FN?$AA@",
       "address": "0x007e9048",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -724613,13 +724773,13 @@
       "symbol": "??_C@_0P@MAMALPPD@blendShapes?$FL3?$FN?$AA@",
       "address": "0x007e9058",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -724634,13 +724794,13 @@
       "symbol": "??_C@_0P@MBACNFME@blendShapes?$FL2?$FN?$AA@",
       "address": "0x007e9068",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -724655,13 +724815,13 @@
       "symbol": "??_C@_0P@MDEEGLJN@blendShapes?$FL1?$FN?$AA@",
       "address": "0x007e9078",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -724676,13 +724836,13 @@
       "symbol": "??_C@_0P@MCIGABKK@blendShapes?$FL0?$FN?$AA@",
       "address": "0x007e9088",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -724697,13 +724857,22 @@
       "symbol": "??_C@_0M@JOLKFHDJ@blendShapes?$AA@",
       "address": "0x007e9098",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/ShaderManagerHLSL.cpp",
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 12,
       "exact_match": true,
       "objects": [
         {
           "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "exact_match": true,
+          "target_size": 12,
+          "base_size": 12,
+          "target_sha256": "ab5c5d539fd8e333cfcc5fc1bc9a0c323cd725429754ab6422f9df58344635ca",
+          "base_sha256": "ab5c5d539fd8e333cfcc5fc1bc9a0c323cd725429754ab6422f9df58344635ca"
+        },
+        {
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 12,
           "base_size": 12,
@@ -724718,13 +724887,13 @@
       "symbol": "??_C@_0BB@BKLFKDJG@blendShapesCount?$AA@",
       "address": "0x007e90a4",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 17,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 17,
           "base_size": 17,
@@ -724739,13 +724908,22 @@
       "symbol": "??_C@_0L@GEOOOFBP@skinMatrix?$AA@",
       "address": "0x007e90b8",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/ShaderManagerHLSL.cpp",
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 11,
       "exact_match": true,
       "objects": [
         {
           "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "exact_match": true,
+          "target_size": 11,
+          "base_size": 11,
+          "target_sha256": "8ef8c90928106a634dc85f825f7b88c73b0e696f782c88d4132bfec29e37e157",
+          "base_sha256": "8ef8c90928106a634dc85f825f7b88c73b0e696f782c88d4132bfec29e37e157"
+        },
+        {
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 11,
           "base_size": 11,
@@ -724760,13 +724938,13 @@
       "symbol": "??_C@_0L@MINCBNBL@waterTable?$AA@",
       "address": "0x007e90c4",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 11,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 11,
           "base_size": 11,
@@ -724781,13 +724959,13 @@
       "symbol": "??_C@_06IDNJIEJJ@motion?$AA@",
       "address": "0x007e90d0",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 7,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 7,
           "base_size": 7,
@@ -724802,13 +724980,13 @@
       "symbol": "??_C@_09GFCDNODF@worldView?$AA@",
       "address": "0x007e90d8",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 10,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 10,
           "base_size": 10,
@@ -724823,13 +725001,13 @@
       "symbol": "??_C@_0O@OGCPFKPD@worldViewProj?$AA@",
       "address": "0x007e90e4",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 14,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 14,
           "base_size": 14,
@@ -724844,13 +725022,13 @@
       "symbol": "??_C@_08LPPOBMEJ@viewProj?$AA@",
       "address": "0x007e90f4",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 9,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 9,
           "base_size": 9,
@@ -724865,13 +725043,13 @@
       "symbol": "??_C@_04CHADEDPO@view?$AA@",
       "address": "0x007e9100",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 5,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 5,
           "base_size": 5,
@@ -724886,13 +725064,13 @@
       "symbol": "??_C@_07MOGEIDAJ@vs_view?$AA@",
       "address": "0x007e9108",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 8,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 8,
           "base_size": 8,
@@ -724907,13 +725085,13 @@
       "symbol": "??_C@_05MCBCHHEJ@world?$AA@",
       "address": "0x007e9110",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 6,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 6,
           "base_size": 6,
@@ -724928,13 +725106,13 @@
       "symbol": "??_C@_0N@CANJNEAC@gooch_params?$AA@",
       "address": "0x007e9118",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 13,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 13,
           "base_size": 13,
@@ -724949,13 +725127,13 @@
       "symbol": "??_C@_0M@NKKANAOO@vtf_kNormal?$AA@",
       "address": "0x007e9128",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 12,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 12,
           "base_size": 12,
@@ -724970,13 +725148,13 @@
       "symbol": "??_C@_0M@ONKMCDJD@vtf_kHeight?$AA@",
       "address": "0x007e9134",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 12,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 12,
           "base_size": 12,
@@ -724991,13 +725169,13 @@
       "symbol": "??_C@_0O@KLMNFOBD@envmap_params?$AA@",
       "address": "0x007e9140",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 14,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 14,
           "base_size": 14,
@@ -725012,13 +725190,13 @@
       "symbol": "??_C@_0BA@LJPFPEAO@specular_params?$AA@",
       "address": "0x007e9150",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 16,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 16,
           "base_size": 16,
@@ -725033,13 +725211,13 @@
       "symbol": "??_C@_0BA@IEGALNJA@surface_params2?$AA@",
       "address": "0x007e9160",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 16,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 16,
           "base_size": 16,
@@ -725054,13 +725232,13 @@
       "symbol": "??_C@_0P@BGCLBPJD@surface_params?$AA@",
       "address": "0x007e9170",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -725075,13 +725253,13 @@
       "symbol": "??_C@_0O@JGOAIMGM@bitangentFlip?$AA@",
       "address": "0x007e9180",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 14,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 14,
           "base_size": 14,
@@ -725096,13 +725274,13 @@
       "symbol": "??_C@_0P@NAJLNPGK@lightPosition2?$AA@",
       "address": "0x007e9190",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -725117,13 +725295,13 @@
       "symbol": "??_C@_0BC@NGNKABKE@vs_lightPosition2?$AA@",
       "address": "0x007e91a0",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 18,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 18,
           "base_size": 18,
@@ -725138,13 +725316,13 @@
       "symbol": "??_C@_0P@PLLGIMKJ@lightPosition1?$AA@",
       "address": "0x007e91b4",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -725159,13 +725337,13 @@
       "symbol": "??_C@_0BC@PNPHFCGH@vs_lightPosition1?$AA@",
       "address": "0x007e91c4",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 18,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 18,
           "base_size": 18,
@@ -725180,13 +725358,13 @@
       "symbol": "??_C@_0P@OCKNLNOI@lightPosition0?$AA@",
       "address": "0x007e91d8",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -725201,13 +725379,13 @@
       "symbol": "??_C@_0BC@OEOMGDCG@vs_lightPosition0?$AA@",
       "address": "0x007e91e8",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 18,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 18,
           "base_size": 18,
@@ -725222,13 +725400,13 @@
       "symbol": "??_C@_0M@HHLCFEEG@lightColor2?$AA@",
       "address": "0x007e91fc",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 12,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 12,
           "base_size": 12,
@@ -725243,13 +725421,13 @@
       "symbol": "??_C@_0P@EHOGOLEK@vs_lightColor2?$AA@",
       "address": "0x007e9208",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -725264,13 +725442,13 @@
       "symbol": "??_C@_0M@FMJPAHIF@lightColor1?$AA@",
       "address": "0x007e9218",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 12,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 12,
           "base_size": 12,
@@ -725285,13 +725463,13 @@
       "symbol": "??_C@_0P@GMMLLIIJ@vs_lightColor1?$AA@",
       "address": "0x007e9224",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -725306,13 +725484,13 @@
       "symbol": "??_C@_0M@EFIEDGME@lightColor0?$AA@",
       "address": "0x007e9234",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 12,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 12,
           "base_size": 12,
@@ -725327,13 +725505,13 @@
       "symbol": "??_C@_0P@HFNAIJMI@vs_lightColor0?$AA@",
       "address": "0x007e9240",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 15,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 15,
           "base_size": 15,
@@ -725348,13 +725526,13 @@
       "symbol": "??_C@_0BB@JCKEKGBP@incandescentGlow?$AA@",
       "address": "0x007e9250",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 17,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 17,
           "base_size": 17,
@@ -725369,13 +725547,13 @@
       "symbol": "??_C@_0BC@PKJMHJAM@sceneAmbientColor?$AA@",
       "address": "0x007e9264",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 18,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 18,
           "base_size": 18,
@@ -725390,13 +725568,13 @@
       "symbol": "??_C@_0BF@HPMNFLNH@vs_sceneAmbientColor?$AA@",
       "address": "0x007e9278",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 21,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 21,
           "base_size": 21,
@@ -725411,13 +725589,13 @@
       "symbol": "??_C@_0N@MGDHBCNF@ambientColor?$AA@",
       "address": "0x007e9290",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 13,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 13,
           "base_size": 13,
@@ -749180,13 +749358,13 @@
       "symbol": "_dat_007f1720",
       "address": "0x007f1720",
       "units": [
-        "src/unreferenced_data.c"
+        "src/legogame/config.cpp"
       ],
       "target_size": 4,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/unreferenced_data.c",
+          "unit": "src/legogame/config.cpp",
           "exact_match": true,
           "target_size": 4,
           "base_size": 4,
@@ -749222,18 +749400,144 @@
       "symbol": "_dat_007f1734",
       "address": "0x007f1734",
       "units": [
-        "src/unreferenced_data.c"
+        "src/legogame/config.cpp"
       ],
-      "target_size": 108,
+      "target_size": 12,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/unreferenced_data.c",
+          "unit": "src/legogame/config.cpp",
           "exact_match": true,
-          "target_size": 108,
-          "base_size": 108,
-          "target_sha256": "b05398bbddf4777b4fe2ec6411bfd849f0455fdd2c4c27a4e70a700a0cf26d68",
-          "base_sha256": "b05398bbddf4777b4fe2ec6411bfd849f0455fdd2c4c27a4e70a700a0cf26d68"
+          "target_size": 12,
+          "base_size": 12,
+          "target_sha256": "3414421b183188342209566fad4e0c0723070b4030630dde685ba70281e92725",
+          "base_sha256": "3414421b183188342209566fad4e0c0723070b4030630dde685ba70281e92725"
+        }
+      ],
+      "status": "exact"
+    },
+    {
+      "name": "ConfigVuVec_X",
+      "symbol": "_ConfigVuVec_X",
+      "address": "0x007f1740",
+      "units": [
+        "src/legogame/config.cpp"
+      ],
+      "target_size": 16,
+      "exact_match": true,
+      "objects": [
+        {
+          "unit": "src/legogame/config.cpp",
+          "exact_match": true,
+          "target_size": 16,
+          "base_size": 16,
+          "target_sha256": "a666c95f0822c64e01580063e9bb27c629d4d0534e3163a9611738599f97df2a",
+          "base_sha256": "a666c95f0822c64e01580063e9bb27c629d4d0534e3163a9611738599f97df2a"
+        }
+      ],
+      "status": "exact"
+    },
+    {
+      "name": "ConfigVuVec_Y",
+      "symbol": "_ConfigVuVec_Y",
+      "address": "0x007f1750",
+      "units": [
+        "src/legogame/config.cpp"
+      ],
+      "target_size": 16,
+      "exact_match": true,
+      "objects": [
+        {
+          "unit": "src/legogame/config.cpp",
+          "exact_match": true,
+          "target_size": 16,
+          "base_size": 16,
+          "target_sha256": "f184e6bb505882a540c51366151356f09989c1fff462b226c219e3932e91cb4d",
+          "base_sha256": "f184e6bb505882a540c51366151356f09989c1fff462b226c219e3932e91cb4d"
+        }
+      ],
+      "status": "exact"
+    },
+    {
+      "name": "ConfigVuVec_Z",
+      "symbol": "_ConfigVuVec_Z",
+      "address": "0x007f1760",
+      "units": [
+        "src/legogame/config.cpp"
+      ],
+      "target_size": 16,
+      "exact_match": true,
+      "objects": [
+        {
+          "unit": "src/legogame/config.cpp",
+          "exact_match": true,
+          "target_size": 16,
+          "base_size": 16,
+          "target_sha256": "d25b949c65312b91424a3cabd3065dfe18bc73e7cd8893229e9494cd75c16d92",
+          "base_sha256": "d25b949c65312b91424a3cabd3065dfe18bc73e7cd8893229e9494cd75c16d92"
+        }
+      ],
+      "status": "exact"
+    },
+    {
+      "name": "ConfigVuVec_Up",
+      "symbol": "_ConfigVuVec_Up",
+      "address": "0x007f1770",
+      "units": [
+        "src/legogame/config.cpp"
+      ],
+      "target_size": 16,
+      "exact_match": true,
+      "objects": [
+        {
+          "unit": "src/legogame/config.cpp",
+          "exact_match": true,
+          "target_size": 16,
+          "base_size": 16,
+          "target_sha256": "f184e6bb505882a540c51366151356f09989c1fff462b226c219e3932e91cb4d",
+          "base_sha256": "f184e6bb505882a540c51366151356f09989c1fff462b226c219e3932e91cb4d"
+        }
+      ],
+      "status": "exact"
+    },
+    {
+      "name": "ConfigVuVec_Down",
+      "symbol": "_ConfigVuVec_Down",
+      "address": "0x007f1780",
+      "units": [
+        "src/legogame/config.cpp"
+      ],
+      "target_size": 16,
+      "exact_match": true,
+      "objects": [
+        {
+          "unit": "src/legogame/config.cpp",
+          "exact_match": true,
+          "target_size": 16,
+          "base_size": 16,
+          "target_sha256": "427186c50c566c75be8e2b586305924fa780a1b5503a4b451a70443e1440acdf",
+          "base_sha256": "427186c50c566c75be8e2b586305924fa780a1b5503a4b451a70443e1440acdf"
+        }
+      ],
+      "status": "exact"
+    },
+    {
+      "name": "ConfigVuVec_Zero",
+      "symbol": "_ConfigVuVec_Zero",
+      "address": "0x007f1790",
+      "units": [
+        "src/legogame/config.cpp"
+      ],
+      "target_size": 16,
+      "exact_match": true,
+      "objects": [
+        {
+          "unit": "src/legogame/config.cpp",
+          "exact_match": true,
+          "target_size": 16,
+          "base_size": 16,
+          "target_sha256": "7ab8f6c26e4f9862c95a18c8e5c50403eeb64d8869fbbf9a7a6397d9a63b7b0e",
+          "base_sha256": "7ab8f6c26e4f9862c95a18c8e5c50403eeb64d8869fbbf9a7a6397d9a63b7b0e"
         }
       ],
       "status": "exact"
@@ -812787,18 +813091,144 @@
       "symbol": "_ShaderUniformRecords",
       "address": "0x0082b1e0",
       "units": [
-        "src/nu2api/ShaderManagerHLSL.cpp"
+        "src/nu2api/shaderSemantics.cpp"
       ],
       "target_size": 9200,
       "exact_match": true,
       "objects": [
         {
-          "unit": "src/nu2api/ShaderManagerHLSL.cpp",
+          "unit": "src/nu2api/shaderSemantics.cpp",
           "exact_match": true,
           "target_size": 9200,
           "base_size": 9200,
           "target_sha256": "d375158b77178cafc5439b5c36616e3effdb2fe0eb0503dcc8fd20455ab7374d",
           "base_sha256": "d375158b77178cafc5439b5c36616e3effdb2fe0eb0503dcc8fd20455ab7374d"
+        }
+      ],
+      "status": "exact"
+    },
+    {
+      "name": "ShaderSemanticsVuVec_X",
+      "symbol": "_ShaderSemanticsVuVec_X",
+      "address": "0x0082d5d0",
+      "units": [
+        "src/nu2api/shaderSemantics.cpp"
+      ],
+      "target_size": 16,
+      "exact_match": true,
+      "objects": [
+        {
+          "unit": "src/nu2api/shaderSemantics.cpp",
+          "exact_match": true,
+          "target_size": 16,
+          "base_size": 16,
+          "target_sha256": "a666c95f0822c64e01580063e9bb27c629d4d0534e3163a9611738599f97df2a",
+          "base_sha256": "a666c95f0822c64e01580063e9bb27c629d4d0534e3163a9611738599f97df2a"
+        }
+      ],
+      "status": "exact"
+    },
+    {
+      "name": "ShaderSemanticsVuVec_Y",
+      "symbol": "_ShaderSemanticsVuVec_Y",
+      "address": "0x0082d5e0",
+      "units": [
+        "src/nu2api/shaderSemantics.cpp"
+      ],
+      "target_size": 16,
+      "exact_match": true,
+      "objects": [
+        {
+          "unit": "src/nu2api/shaderSemantics.cpp",
+          "exact_match": true,
+          "target_size": 16,
+          "base_size": 16,
+          "target_sha256": "f184e6bb505882a540c51366151356f09989c1fff462b226c219e3932e91cb4d",
+          "base_sha256": "f184e6bb505882a540c51366151356f09989c1fff462b226c219e3932e91cb4d"
+        }
+      ],
+      "status": "exact"
+    },
+    {
+      "name": "ShaderSemanticsVuVec_Z",
+      "symbol": "_ShaderSemanticsVuVec_Z",
+      "address": "0x0082d5f0",
+      "units": [
+        "src/nu2api/shaderSemantics.cpp"
+      ],
+      "target_size": 16,
+      "exact_match": true,
+      "objects": [
+        {
+          "unit": "src/nu2api/shaderSemantics.cpp",
+          "exact_match": true,
+          "target_size": 16,
+          "base_size": 16,
+          "target_sha256": "d25b949c65312b91424a3cabd3065dfe18bc73e7cd8893229e9494cd75c16d92",
+          "base_sha256": "d25b949c65312b91424a3cabd3065dfe18bc73e7cd8893229e9494cd75c16d92"
+        }
+      ],
+      "status": "exact"
+    },
+    {
+      "name": "ShaderSemanticsVuVec_Up",
+      "symbol": "_ShaderSemanticsVuVec_Up",
+      "address": "0x0082d600",
+      "units": [
+        "src/nu2api/shaderSemantics.cpp"
+      ],
+      "target_size": 16,
+      "exact_match": true,
+      "objects": [
+        {
+          "unit": "src/nu2api/shaderSemantics.cpp",
+          "exact_match": true,
+          "target_size": 16,
+          "base_size": 16,
+          "target_sha256": "f184e6bb505882a540c51366151356f09989c1fff462b226c219e3932e91cb4d",
+          "base_sha256": "f184e6bb505882a540c51366151356f09989c1fff462b226c219e3932e91cb4d"
+        }
+      ],
+      "status": "exact"
+    },
+    {
+      "name": "ShaderSemanticsVuVec_Down",
+      "symbol": "_ShaderSemanticsVuVec_Down",
+      "address": "0x0082d610",
+      "units": [
+        "src/nu2api/shaderSemantics.cpp"
+      ],
+      "target_size": 16,
+      "exact_match": true,
+      "objects": [
+        {
+          "unit": "src/nu2api/shaderSemantics.cpp",
+          "exact_match": true,
+          "target_size": 16,
+          "base_size": 16,
+          "target_sha256": "427186c50c566c75be8e2b586305924fa780a1b5503a4b451a70443e1440acdf",
+          "base_sha256": "427186c50c566c75be8e2b586305924fa780a1b5503a4b451a70443e1440acdf"
+        }
+      ],
+      "status": "exact"
+    },
+    {
+      "name": "ShaderSemanticsVuVec_Zero",
+      "symbol": "_ShaderSemanticsVuVec_Zero",
+      "address": "0x0082d620",
+      "units": [
+        "src/nu2api/shaderSemantics.cpp"
+      ],
+      "target_size": 16,
+      "exact_match": true,
+      "objects": [
+        {
+          "unit": "src/nu2api/shaderSemantics.cpp",
+          "exact_match": true,
+          "target_size": 16,
+          "base_size": 16,
+          "target_sha256": "7ab8f6c26e4f9862c95a18c8e5c50403eeb64d8869fbbf9a7a6397d9a63b7b0e",
+          "base_sha256": "7ab8f6c26e4f9862c95a18c8e5c50403eeb64d8869fbbf9a7a6397d9a63b7b0e"
         }
       ],
       "status": "exact"
@@ -812966,16 +813396,142 @@
       "units": [
         "src/unreferenced_data.c"
       ],
-      "target_size": 104,
+      "target_size": 8,
       "exact_match": true,
       "objects": [
         {
           "unit": "src/unreferenced_data.c",
           "exact_match": true,
-          "target_size": 104,
-          "base_size": 104,
-          "target_sha256": "ef4a428a2efac07ab9892215ec9f4c09d4b3bca79b953ddf7456c2f74d04620c",
-          "base_sha256": "ef4a428a2efac07ab9892215ec9f4c09d4b3bca79b953ddf7456c2f74d04620c"
+          "target_size": 8,
+          "base_size": 8,
+          "target_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+          "base_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+        }
+      ],
+      "status": "exact"
+    },
+    {
+      "name": "CRC16VuVec_X",
+      "symbol": "_CRC16VuVec_X",
+      "address": "0x00854380",
+      "units": [
+        "src/nu2api/CRC16.cpp"
+      ],
+      "target_size": 16,
+      "exact_match": true,
+      "objects": [
+        {
+          "unit": "src/nu2api/CRC16.cpp",
+          "exact_match": true,
+          "target_size": 16,
+          "base_size": 16,
+          "target_sha256": "a666c95f0822c64e01580063e9bb27c629d4d0534e3163a9611738599f97df2a",
+          "base_sha256": "a666c95f0822c64e01580063e9bb27c629d4d0534e3163a9611738599f97df2a"
+        }
+      ],
+      "status": "exact"
+    },
+    {
+      "name": "CRC16VuVec_Y",
+      "symbol": "_CRC16VuVec_Y",
+      "address": "0x00854390",
+      "units": [
+        "src/nu2api/CRC16.cpp"
+      ],
+      "target_size": 16,
+      "exact_match": true,
+      "objects": [
+        {
+          "unit": "src/nu2api/CRC16.cpp",
+          "exact_match": true,
+          "target_size": 16,
+          "base_size": 16,
+          "target_sha256": "f184e6bb505882a540c51366151356f09989c1fff462b226c219e3932e91cb4d",
+          "base_sha256": "f184e6bb505882a540c51366151356f09989c1fff462b226c219e3932e91cb4d"
+        }
+      ],
+      "status": "exact"
+    },
+    {
+      "name": "CRC16VuVec_Z",
+      "symbol": "_CRC16VuVec_Z",
+      "address": "0x008543a0",
+      "units": [
+        "src/nu2api/CRC16.cpp"
+      ],
+      "target_size": 16,
+      "exact_match": true,
+      "objects": [
+        {
+          "unit": "src/nu2api/CRC16.cpp",
+          "exact_match": true,
+          "target_size": 16,
+          "base_size": 16,
+          "target_sha256": "d25b949c65312b91424a3cabd3065dfe18bc73e7cd8893229e9494cd75c16d92",
+          "base_sha256": "d25b949c65312b91424a3cabd3065dfe18bc73e7cd8893229e9494cd75c16d92"
+        }
+      ],
+      "status": "exact"
+    },
+    {
+      "name": "CRC16VuVec_Up",
+      "symbol": "_CRC16VuVec_Up",
+      "address": "0x008543b0",
+      "units": [
+        "src/nu2api/CRC16.cpp"
+      ],
+      "target_size": 16,
+      "exact_match": true,
+      "objects": [
+        {
+          "unit": "src/nu2api/CRC16.cpp",
+          "exact_match": true,
+          "target_size": 16,
+          "base_size": 16,
+          "target_sha256": "f184e6bb505882a540c51366151356f09989c1fff462b226c219e3932e91cb4d",
+          "base_sha256": "f184e6bb505882a540c51366151356f09989c1fff462b226c219e3932e91cb4d"
+        }
+      ],
+      "status": "exact"
+    },
+    {
+      "name": "CRC16VuVec_Down",
+      "symbol": "_CRC16VuVec_Down",
+      "address": "0x008543c0",
+      "units": [
+        "src/nu2api/CRC16.cpp"
+      ],
+      "target_size": 16,
+      "exact_match": true,
+      "objects": [
+        {
+          "unit": "src/nu2api/CRC16.cpp",
+          "exact_match": true,
+          "target_size": 16,
+          "base_size": 16,
+          "target_sha256": "427186c50c566c75be8e2b586305924fa780a1b5503a4b451a70443e1440acdf",
+          "base_sha256": "427186c50c566c75be8e2b586305924fa780a1b5503a4b451a70443e1440acdf"
+        }
+      ],
+      "status": "exact"
+    },
+    {
+      "name": "CRC16VuVec_Zero",
+      "symbol": "_CRC16VuVec_Zero",
+      "address": "0x008543d0",
+      "units": [
+        "src/nu2api/CRC16.cpp"
+      ],
+      "target_size": 16,
+      "exact_match": true,
+      "objects": [
+        {
+          "unit": "src/nu2api/CRC16.cpp",
+          "exact_match": true,
+          "target_size": 16,
+          "base_size": 16,
+          "target_sha256": "7ab8f6c26e4f9862c95a18c8e5c50403eeb64d8869fbbf9a7a6397d9a63b7b0e",
+          "base_sha256": "7ab8f6c26e4f9862c95a18c8e5c50403eeb64d8869fbbf9a7a6397d9a63b7b0e"
         }
       ],
       "status": "exact"
@@ -913127,22 +913683,22 @@
   "progress": {
     "text_bytes": 3471246,
     "mapped_code_bytes": 3348693,
-    "matched_code_bytes": 2464248,
-    "matching_percent": 70.99030146523755,
+    "matched_code_bytes": 2464402,
+    "matching_percent": 70.99473791255359,
     "padding_bytes": 114459,
-    "matched_padding_bytes": 106931,
-    "matched_code_with_padding_bytes": 2571179,
-    "matching_with_padding_percent": 74.07078034803641,
+    "matched_padding_bytes": 106969,
+    "matched_code_with_padding_bytes": 2571371,
+    "matching_with_padding_percent": 74.07631150313173,
     "fuzzy_text_data_bytes": 6896,
     "fuzzy_denominator_bytes": 3349891,
-    "fuzzy_coverage_percent": 97.6428300984325,
+    "fuzzy_coverage_percent": 97.64805389673545,
     "mapped_functions": 15906,
-    "matched_functions": 14736,
-    "objdiff_fuzzy_percent": 97.9919,
-    "objdiff_total_code": 3346778,
+    "matched_functions": 14742,
+    "objdiff_fuzzy_percent": 97.99266,
+    "objdiff_total_code": 3347017,
     "image_bytes": 40067072,
-    "mapped_bytes": 39329774,
-    "mapping_percent": 98.15984057931661,
+    "mapped_bytes": 39329870,
+    "mapping_percent": 98.16008017755827,
     "mapping_denominator": "code_and_data_section_virtual_sizes",
     "mapping_sections": [
       {
@@ -913170,53 +913726,53 @@
         "kind": "data",
         "address": "0x7ef000",
         "size": 35372200,
-        "mapped_bytes": 35358938,
+        "mapped_bytes": 35359034,
         "padding_bytes": 847,
         "file_backed_data_bytes": 417792,
-        "mapped_file_backed_data_bytes": 412485,
+        "mapped_file_backed_data_bytes": 412581,
         "zero_fill_data_bytes": 34954408,
         "mapped_zero_fill_data_bytes": 34946453
       }
     ],
-    "mapping_known_size_symbols": 44500,
+    "mapping_known_size_symbols": 44518,
     "mapping_unknown_size_symbols": 167,
     "mapping_code_bytes": 3356783,
     "mapping_code_total_bytes": 3471246,
     "mapping_code_percent": 96.70253851210775,
-    "mapping_data_bytes": 35972991,
+    "mapping_data_bytes": 35973087,
     "mapping_data_total_bytes": 36018966,
-    "mapping_data_percent": 99.8723589122464,
-    "mapping_code_data_bytes": 39329774,
+    "mapping_data_percent": 99.87262543849815,
+    "mapping_code_data_bytes": 39329870,
     "mapping_code_data_total_bytes": 39490212,
-    "mapping_code_data_percent": 99.5937271747237,
-    "mapping_file_backed_data_bytes": 1026538,
+    "mapping_code_data_percent": 99.59397027293751,
+    "mapping_file_backed_data_bytes": 1026634,
     "mapping_file_backed_data_total_bytes": 1064558,
-    "mapping_file_backed_data_percent": 96.42856471887863,
+    "mapping_file_backed_data_percent": 96.43758254599561,
     "mapping_zero_fill_data_bytes": 34946453,
     "mapping_zero_fill_data_total_bytes": 34954408,
     "mapping_zero_fill_data_percent": 99.97724178306781,
     "mapping_code_with_padding_bytes": 3471242,
     "mapping_code_with_padding_percent": 99.99988476760218,
-    "mapping_file_backed_data_with_padding_bytes": 1050807,
-    "mapping_file_backed_data_with_padding_percent": 98.70829020119147,
+    "mapping_file_backed_data_with_padding_bytes": 1050903,
+    "mapping_file_backed_data_with_padding_percent": 98.71730802830847,
     "mapping_zero_fill_data_with_padding_bytes": 34946453,
     "mapping_zero_fill_data_with_padding_percent": 99.97724178306781,
-    "mapping_code_named_bytes": 3344706,
-    "mapping_code_named_percent": 96.3546230949924,
-    "mapping_code_address_named_bytes": 12077,
-    "mapping_code_address_named_percent": 0.34791541711535284,
-    "mapping_code_address_named_functions": 683,
-    "reproduced_file_backed_data_exact_bytes": 567664,
+    "mapping_code_named_bytes": 3344776,
+    "mapping_code_named_percent": 96.35663966195423,
+    "mapping_code_address_named_bytes": 12007,
+    "mapping_code_address_named_percent": 0.34589885015351834,
+    "mapping_code_address_named_functions": 680,
+    "reproduced_file_backed_data_exact_bytes": 567760,
     "reproduced_file_backed_data_library_bytes": 452841,
     "reproduced_file_backed_data_different_padding_bytes": 0,
     "reproduced_file_backed_data_different_bytes": 32,
     "reproduced_file_backed_data_undefined_bytes": 6001,
     "reproduced_file_backed_data_padding_bytes": 24269,
-    "reproduced_file_backed_data_unidentified_bytes": 13751,
-    "reproduced_file_backed_data_bytes": 1020505,
+    "reproduced_file_backed_data_unidentified_bytes": 13655,
+    "reproduced_file_backed_data_bytes": 1020601,
     "reproduced_file_backed_data_total_bytes": 1040289,
     "reproduced_file_backed_data_gap_bytes": 24269,
-    "reproduced_file_backed_data_percent": 98.0982207828786,
+    "reproduced_file_backed_data_percent": 98.10744898773322,
     "reproduced_zero_fill_data_exact_bytes": 34943674,
     "reproduced_zero_fill_data_library_bytes": 2775,
     "reproduced_zero_fill_data_different_padding_bytes": 4,
@@ -913242,29 +913798,29 @@
       "exact_in_report_different_in_datadiff": 0,
       "different_in_report_exact_in_datadiff": 0
     },
-    "matched_data_region_bytes": 35518376
+    "matched_data_region_bytes": 35518472
   },
   "text_coverage": {
     "original_text_bytes": 3471246,
     "mapped_reconstruction_bytes": 3348693,
-    "exact_reconstruction_bytes": 2464248,
-    "mapped_not_exact_bytes": 884445,
+    "exact_reconstruction_bytes": 2464402,
+    "mapped_not_exact_bytes": 884291,
     "excluded_import_glue_bytes": 1194,
     "text_data_bytes": 6896,
     "exact_text_data_bytes": 6896,
     "unclassified_text_bytes": 114463,
     "strict_original_text_denominator_bytes": 3471246,
-    "strict_original_text_exact_percent": 70.99030146523755,
+    "strict_original_text_exact_percent": 70.99473791255359,
     "reconstruction_scope_denominator_bytes": 3470052,
-    "reconstruction_scope_exact_percent": 71.01472830954695,
+    "reconstruction_scope_exact_percent": 71.01916628338711,
     "mapped_scope_denominator_bytes": 3348693,
-    "mapped_scope_exact_percent": 73.58835223175132,
+    "mapped_scope_exact_percent": 73.59295104089864,
     "qualification": "Unclassified text includes undiscovered code and unproven padding; these percentages compare relocated objects, not the linked image.",
     "alignment_padding_bytes": 114459,
-    "exact_alignment_padding_bytes": 106931,
+    "exact_alignment_padding_bytes": 106969,
     "unclassified_non_padding_text_bytes": 4,
-    "exact_with_padding_bytes": 2571179,
-    "exact_with_padding_percent": 74.07078034803641,
+    "exact_with_padding_bytes": 2571371,
+    "exact_with_padding_percent": 74.07631150313173,
     "padding_qualification": "Padding is int3/nop alignment fill shorter than 16 bytes between mapped extents, shorter than the alignment of the extent start it ends on; it is exact only after an exact function."
   },
   "data_members": [
@@ -914461,8 +915017,8 @@
     "inputs": {
       "metadata_sha256": "e1b7abfd571a0d62da1e606eb324ff9ae55932705d614fc67aa928442be691f8",
       "header_path": "build/data-members/all_headers.h",
-      "header_sha256": "1e873d6f469895bc3df3532b6097b3a1ed4a3431241f7a7b3a7f642577b26403",
-      "geometry_object_sha256": "7447f86f00c5fa148ca1f2ebd3da907faba338c3abc992838dff0d921a8afcc4",
+      "header_sha256": "5a3c87d12333b967644f4dbad22c4c446c28b33dfb780c2e0aadf3ba1a8d34fc",
+      "geometry_object_sha256": "ec2b50af613137c355e7819211324a26249410e2be69c89ba00030eae3064a95",
       "toolchain_sha256": "c4a1b51fa201190a0f051049684f4203be44a19e5a9c5b6265e7c14a0d5311bc",
       "implementation_sha256": "db6c920dfee6cbdfd88ebffcb88c8dcf396265316b3b5895402a415fc77794ac",
       "headers": {
@@ -914476,7 +915032,7 @@
         "src/editor/aieditor_state.h": "16429cc06484c9874f003ea714112266670ae73c135eca6751ba4b4995abeb7b",
         "src/editor/antinode_editor_private.h": "15e7f216cfbea8bfa4e26f35872aedd6cbbd74dbe73f553feb3e1f880190bbce",
         "src/editor/edcontrols.h": "be974bdbb0e86925ca0b6a0f9eda569da0e1d7cc6a2ac020d3d805317363cd1c",
-        "src/editor/edlevelall.h": "a3aff29199d4b418b0abe187fec45e92abf7f563a2a20f186815d5db04446b4b",
+        "src/editor/edlevelall.h": "ec67e95578b341f82cd06e67857c4a4e2d27bbcbc07882b90a3c852dbbb94a07",
         "src/editor/edpath.h": "d03e370c5e1ba1fa066dd4f735f756e16e0c76f1c7df60b39fd85a29377848be",
         "src/editor/edpath_types.h": "b3c34061653421a7ac20168d2e20f7077f1ddb658a34b861f5570f00b8bb2af1",
         "src/externals/bink.h": "6b32eea7b793e312853ae17b5d75696ed03080477cbe9e6b74891163d6370160",
@@ -914789,7 +915345,7 @@
         "src/nu2api/nucore/NuCopyFilter.h": "bf63d74cc44f6ddf15b615cb52ceb8343f8c3795911692d349f3440bb69ad7ef",
         "src/nu2api/nucore/NuDeferredFilter.h": "e7c17aa12e8c085c092fc7bbee149929db2fe4077d4f02dda200233d94636aaa",
         "src/nu2api/nucore/NuDeferredFilterGen.h": "26c03fe8683dd179e964f5833e20a310f37a82e020f5020f2e57118429e8c423",
-        "src/nu2api/nucore/NuDynamicLight.h": "5b223dce4af692951f14c358652088ba721a1892e4227f2a9abbedf8fc81c090",
+        "src/nu2api/nucore/NuDynamicLight.h": "2f513c4add2407e4974070e779f903f18bcc5c12289a03a35304536dd520a783",
         "src/nu2api/nucore/NuMainFilter.h": "c912f00c5b8c7d18b8d51876729be8375ee7729dc5f28c9784f5b9a1d076efc1",
         "src/nu2api/nucore/NuMainFilterGen.h": "aaa4a119f76fad3a16a2d06fc7a64122f2475660711e007ce3d5b981e812bd33",
         "src/nu2api/nucore/NuMotionAccumFilter.h": "420fb02851a73e5d55d60e01a6c9eebf96be527013044d3d53c31432beed7878",
@@ -914828,7 +915384,8 @@
         "src/nu2api/nucore/nuthread.h": "d6bf1c8919999e9e62e8efa7b27b7e2bbe38a39e567e8a0cb0ddc7ba85d7c707",
         "src/nu2api/nucore/nutime.h": "2a2ff4549e4992c150fb797dea37eb6a5c0739a3a7248aa9d3ccd4f0a80448af",
         "src/nu2api/nucore/nuvideo.h": "e8accb4c3fd99ac19c251fe7cf416a7677ad6a06ea398d1a2b97c18e3b9f97fe",
-        "src/nu2api/nucore/nuvuvectype.h": "3699a88262cb5182edf1c3949edc90d7ba8fde30c1fffca28f1824a79fdcb782",
+        "src/nu2api/nucore/nuvuvec.h": "d21d5a6fc745948c559afac5c5f9d346371ceed48a7d5260dcca89d25da538c5",
+        "src/nu2api/nucore/nuvuvectype.h": "0164f9716670d243529ca3a9300ceab28b04e83c9b29d4298fd2bbcb9ab53acc",
         "src/nu2api/nucore_pc_includes.h": "00e193a9a1b1fbcfb05b5480c88171e6655f474f43251b2a24a2bc42e7977bd4",
         "src/nu2api/nudebug_pc.h": "87ec6e28cd2fa3deeb5a7fa33ff8a884caf064acbe792c3827d9c77f2ba43109",
         "src/nu2api/nudir_gen.h": "9925d567420703e59c6665e1e017a170f4180b40569dd4279582295412ddc6fb",
@@ -914901,16 +915458,16 @@
           "object_sha256": "b5260be664567981348bdcff213bc1fdf3262fdfd02780e43e6c06c2aa3128ab"
         },
         "src/nu2api/nu3d_includes.cpp": {
-          "source_sha256": "ac1fdb513ce9450cbf7744ae08a4caddc2c878e3f4278b11d7b8888f3c025129",
-          "object_sha256": "d4412e3772d0182b1cdb789c83611cad63efa6f0ab306efe5af7f49ac49a5277"
+          "source_sha256": "739c2392fd5770cb02d3551dea6fb8db5ddd372a610785b0b994fcc1892570aa",
+          "object_sha256": "b2d07cfe77607970e4011d85b254979a275390ab4350ddfd4fcf7810cbbab1d2"
         },
         "src/nu2api/nu3d_pc_includes.cpp": {
           "source_sha256": "494c8e040dda521a26c5449b40ce5c9d6661795cff3923ec8c949614a0400f82",
-          "object_sha256": "6d0c7abd84ea8b0994cfa6894fed7a6bbb50c5315e1a7b6cac01388599082e7b"
+          "object_sha256": "0ad659c21300b38dcd7c3e05a4b890f5e1411d1d0e1c14ffa94a7d85ccb784dd"
         },
         "src/nu2api/nurndr.cpp": {
           "source_sha256": "6580d7422567bc5661ab33ab62ed0e2cf113e9964012d3f55f26ff11371485a6",
-          "object_sha256": "116b1c6ea458f86dfdb5dfb49865bec130dabcf92b539c9a731f5d5521eb175a"
+          "object_sha256": "4d7c26b50e3b04719e95d9b09a969365cf2bb710205b3440e0c1f24c3ec01ad6"
         }
       }
     },
