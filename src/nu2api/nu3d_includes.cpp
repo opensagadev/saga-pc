@@ -17349,12 +17349,9 @@ extern "C" void PostBlurGaussianChain(GRAPHICS_RENDER_TEXTURE *source, i32 sourc
         if (lod == 0) {
             input = source;
             input_lod = source_lod;
-        } else if (mip_chain) {
-            input = textures;
-            input_lod = first_lod + lod - 1;
         } else {
-            input = textures + first_lod + lod - 1;
-            input_lod = 0;
+            input = mip_chain ? textures : textures + first_lod + lod - 1;
+            input_lod = mip_chain ? first_lod + lod - 1 : 0;
         }
         GRAPHICS_RENDER_TEXTURE *output = mip_chain ? textures : textures + first_lod + lod;
         i32 output_lod = mip_chain ? first_lod + lod : 0;
