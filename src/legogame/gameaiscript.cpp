@@ -9389,7 +9389,6 @@ i32 Action_MoveForward(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pack
 
 i32 Action_HelpWithTriggers(AISYS *unused0, AISCRIPTPROCESS *processor, AIPACKET *packet, char **unused3, i32 unused4, i32 unused5,
                             f32 elapsed) {
-    AITRIGGERSETSYS_s *system;
     AITRIGGERSET_s *set;
     i32 trigger_index;
     GAMEOBJECT *object;
@@ -9401,12 +9400,11 @@ i32 Action_HelpWithTriggers(AISYS *unused0, AISCRIPTPROCESS *processor, AIPACKET
     NUVEC spinner_position;
     NUVEC spinner_direction;
     if (WORLD->ai_trigger_set != NULL && packet != NULL && packet->owner != NULL && packet->owner->objptr != NULL) {
-        system = WORLD->ai_trigger_set;
-        if (system->assigned_trigger[packet->owner->object_id] == -1) {
+        if (WORLD->ai_trigger_set->assigned_trigger[packet->owner->object_id] == -1) {
             return 0;
         }
-        set = &system->sets[system->assigned_set[packet->owner->object_id]];
-        trigger_index = system->assigned_trigger[packet->owner->object_id];
+        set = &WORLD->ai_trigger_set->sets[WORLD->ai_trigger_set->assigned_set[packet->owner->object_id]];
+        trigger_index = WORLD->ai_trigger_set->assigned_trigger[packet->owner->object_id];
         object = packet->owner->objptr;
         target = &set->targets[trigger_index];
         gizmo = set->triggers[trigger_index];
