@@ -524,9 +524,9 @@ extern "C" {
 }
 
 void DrawBuildUpBar(f32 x, f32 y, i32 count, i32 total, f32 scale_x, f32 scale_y, f32 alpha, i32 angle) {
-    const f32 progress = (f32)(HubBuildBarSegments * count) / (f32)total;
+    f32 progress = (f32)(HubBuildBarSegments * count) / (f32)total;
     const i32 filled = (i32)progress;
-    const f32 fraction = NuFmod(progress, 1.0f);
+    progress = NuFmod(progress, 1.0f);
     i32 object = 178 - (i32)(GlobalTimer.time_elapsed_mod_seconds * 10.0);
     const f32 spacing = HubBuildBarSpacing * HubBuildBarOverallScale * scale_y * NuTrigTable[((angle + 16384) >> 1) & 0x7fff];
     f32 cursor = (f32)(x - (HubBuildBarSegments - 1) * spacing * .5);
@@ -539,7 +539,7 @@ void DrawBuildUpBar(f32 x, f32 y, i32 count, i32 total, f32 scale_x, f32 scale_y
         } else if (i < filled) {
             object = 178;
         } else if (i == filled) {
-            object = (i32)(fraction * 9.0 + 169.0);
+            object = (i32)(progress * 9.0 + 169.0);
         } else {
             object = 169;
         }
