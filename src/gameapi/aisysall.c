@@ -16633,13 +16633,12 @@ eduimenu_s *creatureEditorOptionsMenu(void) {
                                                        "Ignore Wall Splines"));
             group = 2;
         }
-        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditorsettings.display_options.stop_platforms, group,
+        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditorsettings.display_options.stop_platforms, group++,
                                                    AiEditorDisplayBit6, "Stop Platforms"));
-        ++group;
-        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditorsettings.display_options.snap_height, group,
+        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditorsettings.display_options.snap_height, group++,
                                                    AiEditorDisplayBit4, "Snap Height"));
         eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditorsettings.display_options.show_current_set,
-                                                   group + 1, aieditor_cbShowCreaturesSetToggle, "Show Current Set"));
+                                                   group++, aieditor_cbShowCreaturesSetToggle, "Show Current Set"));
         return menu;
     }
     return NULL;
