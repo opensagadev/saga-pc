@@ -1298,8 +1298,9 @@ void NetworkObjectManager::ReceiveReplicaMessage(NETMESSAGE &message, const V2Pe
             replicator->replication_group |= 8;
         }
         ReplicatorData data;
-        data.cursor = object->replicator_data + offset;
-        data.start = object->replicator_data + offset;
+        u8 *rep_data = object->replicator_data;
+        data.cursor = rep_data + offset;
+        data.start = rep_data + offset;
         data.end = data.start + replicator->data_size;
         replicator->AllowPush(object->object_class, object->object, data, 1, 0);
         stream.SetMessage(&message);
