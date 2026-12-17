@@ -8296,10 +8296,10 @@ static void pathEditorDrawRoute(void) {
         node = &path->nodes[current];
         next_node = &path->nodes[next];
         vertices[0].position = node->position;
-        vertices[1].position = next_node->position;
         vertices[0].position.y += AiEditorRouteYOffset;
-        vertices[1].position.y += AiEditorRouteYOffset;
         vertices[0].colour = 0xff0000ff;
+        vertices[1].position = next_node->position;
+        vertices[1].position.y += AiEditorRouteYOffset;
         vertices[1].colour = 0xff0000ff;
         AiRndrLine3d(vertices, NULL, NULL);
         current = next;
