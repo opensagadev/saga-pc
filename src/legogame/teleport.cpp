@@ -494,10 +494,10 @@ extern "C" void Teleport_MoveCode(GAMEOBJECT *object, i32 start_immediately) {
                     NUVEC *segment_end = &teleport->path->pts[end_index];
                     object->movement_facing_angle = object->facing_angle = object->movement_angle =
                         NuAtan2D(segment_end->x - segment_start->x, segment_end->z - segment_start->z);
-                    shadow_height = GameShadow(NULL, &object->position, 5.0f, -1);
-                    object->floor_height = shadow_height;
+                    object->floor_height = GameShadow(NULL, &object->position, 5.0f, -1);
                     landed = 1;
-                    GetSurfaceInfo(object, shadow_height != 2000000.0, shadow_height);
+                    shadow_height = object->floor_height;
+                    GetSurfaceInfo(object, object->floor_height != 2000000.0, object->floor_height);
                 } else {
                     progress = 1.0f - object->player.context_timer * 0.5;
                 }
