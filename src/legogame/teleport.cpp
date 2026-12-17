@@ -399,6 +399,8 @@ extern "C" void Teleport_NetMoveCode(GAMEOBJECT *player) {
 extern "C" void Teleport_MoveCode(GAMEOBJECT *object, i32 start_immediately) {
     f32 progress;
     TELEPORT_CONFIG *teleport;
+    i32 start_index;
+    i32 end_index;
     if ((object->character_data->model_flags & CHARACTER_MODEL_TELEPORT) == 0 && SuperWeirdo(object) == 0) {
         return;
     }
@@ -421,8 +423,6 @@ extern "C" void Teleport_MoveCode(GAMEOBJECT *object, i32 start_immediately) {
         }
         switch (object->player.context_phase) {
             case 0: {
-                i32 start_index;
-                i32 end_index;
                 i32 completed = 0;
                 if (object->character_model->model_data_b[object->player.context_animation] == NULL ||
                     CurrentAnim(&object->anim_packet) == object->player.context_animation) {
@@ -477,8 +477,6 @@ extern "C" void Teleport_MoveCode(GAMEOBJECT *object, i32 start_immediately) {
                 return;
             }
             case 1: {
-                i32 start_index;
-                i32 end_index;
                 i32 landed = 0;
                 object->player.context_timer -= FRAMETIME;
                 f32 shadow_height = 2000000.0f;
@@ -522,8 +520,6 @@ extern "C" void Teleport_MoveCode(GAMEOBJECT *object, i32 start_immediately) {
                 return;
         }
     } else {
-        i32 start_index;
-        i32 end_index;
         if (object->ground_flags == 0 || object->dead != 0) {
             return;
         }
