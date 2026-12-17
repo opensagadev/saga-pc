@@ -9411,8 +9411,8 @@ i32 Action_HelpWithTriggers(AISYS *unused0, AISCRIPTPROCESS *processor, AIPACKET
         spinner_origin = NULL;
         if (gizmo->type_id == spinner_gizmotype_id) {
             GIZSPINNER_s *spinner;
-            spinner_origin = &packet->owner->collision_position;
             spinner = (GIZSPINNER_s *)gizmo->object;
+            spinner_origin = &packet->owner->collision_position;
             if (GizSpinner_GetNearestTargetPoint(spinner, spinner_origin, &spinner_position, &spinner_direction, 1) != -1.0f) {
                 NuVecAddScale(&spinner_position, &spinner_position, &spinner_direction, 0.5f);
                 AIMoveInstruction(packet, &spinner_position, 0.0f, &target->path, AIMOVE_TO_DESTINATION, 0.0f);
