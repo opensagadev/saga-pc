@@ -8276,14 +8276,13 @@ static void pathEditorDrawRoute(void) {
         return;
     }
     if (aieditor->current_path->runtime_start < 0 || aieditor->current_path->runtime_start >= path->node_count ||
-        aieditor->current_path->runtime_end < 0 || aieditor->current_path->runtime_end >= path->node_count) {
+        aieditor->current_path->runtime_end < 0 || (end = aieditor->current_path->runtime_end) >= path->node_count) {
         return;
     }
     current = aieditor->current_path->runtime_start;
-    if (current == aieditor->current_path->runtime_end) {
+    if (aieditor->current_path->runtime_start == end) {
         return;
     }
-    end = aieditor->current_path->runtime_end;
     do {
         edge = path->route_matrix[current][end];
         if (edge == 0xff) {
