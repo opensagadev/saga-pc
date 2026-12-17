@@ -9448,7 +9448,7 @@ i32 Action_HelpWithTriggers(AISYS *unused0, AISCRIPTPROCESS *processor, AIPACKET
                 if (found != NULL) {
                     if (player->position.y > object->position.y + (double)0.05f) {
                         object->input_flags = 1;
-                    } else if (object->position.y - (double)0.05f > player->position.y) {
+                    } else if (player->position.y < object->position.y - (double)0.05f) {
                         object->input_flags = 2;
                     }
                 }
@@ -9487,47 +9487,46 @@ i32 Action_HelpWithTriggers(AISYS *unused0, AISCRIPTPROCESS *processor, AIPACKET
             }
         } else if (gizmo->type_id == force_gizmotype_id) {
             GIZFORCE *force = (GIZFORCE *)gizmo->object;
-            i32 is_category;
+            i32 valid_category = 1;
             if ((force->config_flags & GIZFORCE_CONFIG_DARK_SIDE) != 0) {
-                is_category = CharCategory_IsCategory(object, 1);
-            } else {
-                is_category = CharCategory_IsCategory(object, 0);
-            }
-            if (is_category == 0) {
-                if (FreePlay != 0) {
-                    processor->action_timer -= elapsed;
-                    if (processor->action_timer < 0.0f) {
-                        processor->action_timer = 0.5f;
-                        object->player.pad->buttons_pressed |= GAMEPAD_TOGGLERIGHT;
-                    }
+                if (CharCategory_IsCategory(object, 1) == 0) {
+                    valid_category = 0;
                 }
-                return 0;
+            } else if (CharCategory_IsCategory(object, 0) == 0) {
+                valid_category = 0;
             }
-            dist = NuVecXZDistSqr(&packet->terrain_origin, &target->position, &offset);
-            if (dist < ai_moveradius * ai_moveradius) {
-                packet->movement_look_target = &force->position;
-                object->player.pad->runtime_flags |= GAMEPAD_AI_USE_FORCE;
-                object->gizforce_target = force;
+            if (valid_category != 0) {
+                dist = NuVecXZDistSqr(&packet->terrain_origin, &target->position, &offset);
+                if (dist < ai_moveradius * ai_moveradius) {
+                    packet->movement_look_target = &force->position;
+                    object->player.pad->runtime_flags |= GAMEPAD_AI_USE_FORCE;
+                    object->gizforce_target = force;
+                }
+            } else if (FreePlay != 0) {
+                processor->action_timer -= elapsed;
+                if (processor->action_timer < 0.0f) {
+                    processor->action_timer = 0.5f;
+                    object->player.pad->buttons_pressed |= GAMEPAD_TOGGLERIGHT;
+                }
             }
         } else if (gizmo->type_id == grapple_gizmotype_id) {
             GRAPPLE_MOTION *grapple = (GRAPPLE_MOTION *)gizmo->object;
             if (processor->action_data_1 != 0) {
-                if (object->player.character_context != CHARACTER_CONTEXT_JUMP) {
+                if (object->player.character_context == CHARACTER_CONTEXT_JUMP) {
+                    GameObjectSetCanUse(object, grapple, 1, 50, 0.0f);
+                    AIMoveInstruction(packet, &grapple->ground_position, 0.0f, &target->path, AIMOVE_DIRECTLY_TO_DESTINATION,
+                                      packet->movement_instruction_parameter);
+                } else {
                     processor->action_data_1 = 1;
-                    return 0;
-                }
-                GameObjectSetCanUse(object, grapple, 1, 50, 0.0f);
-                AIMoveInstruction(packet, &grapple->ground_position, 0.0f, &target->path, AIMOVE_DIRECTLY_TO_DESTINATION,
-                                  packet->movement_instruction_parameter);
-                if (processor->action_data_1 != 0) {
-                    return 0;
                 }
             }
-            dist = NuVecXZDistSqr(&packet->terrain_origin, &target->position, &offset);
-            if (dist < ai_moveradius * ai_moveradius) {
-                processor->action_data_1 = 1;
-                GameObjectSetCanUse(object, grapple, 1, 50, 0.0f);
-                object->player.pad->buttons_pressed |= GAMEPAD_JUMP;
+            if (processor->action_data_1 == 0) {
+                dist = NuVecXZDistSqr(&packet->terrain_origin, &target->position, &offset);
+                if (dist < ai_moveradius * ai_moveradius) {
+                    processor->action_data_1 = 1;
+                    GameObjectSetCanUse(object, grapple, 1, 50, 0.0f);
+                    object->player.pad->buttons_pressed |= GAMEPAD_JUMP;
+                }
             }
         }
     }
