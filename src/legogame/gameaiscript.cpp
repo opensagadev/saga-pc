@@ -5486,128 +5486,126 @@ extern "C" i32 Action_CreateSplineCreatures(AISYS *system, AISCRIPTPROCESS *proc
     NUVEC offset;
     i16 start;
     i16 end;
-    if (!first_time) {
-        return 1;
-    }
-    for (i = 0; i < num_params; i++) {
-        char *value = NuStrIStr(params[i], "mingroupsize");
-        if (value != NULL) {
-            min_group_size = (i32)AIParamToFloat(processor, value + 13);
-        } else if ((value = NuStrIStr(params[i], "maxgroupsize")) != NULL) {
-            max_group_size = (i32)AIParamToFloat(processor, value + 13);
-        } else if ((value = NuStrIStr(params[i], "groupsize")) != NULL) {
-            group_size = (i32)AIParamToFloat(processor, value + 10);
-        } else if ((value = NuStrIStr(params[i], "type")) != NULL) {
-            if (LevelCharacterTypeIDFn != NULL && LevelCharacterGlobalIDFn != NULL) {
-                u16 type = LevelCharacterTypeIDFn(value + 5);
-                if (type != 0xff) {
-                    i16 model = LevelCharacterGlobalIDFn(type);
-                    if (model != -1 && model_count < 10) {
-                        models[model_count++] = model;
+    if (first_time) {
+        for (i = 0; i < num_params; i++) {
+            char *value = NuStrIStr(params[i], "mingroupsize");
+            if (value != NULL) {
+                min_group_size = (i32)AIParamToFloat(processor, value + 13);
+            } else if ((value = NuStrIStr(params[i], "maxgroupsize")) != NULL) {
+                max_group_size = (i32)AIParamToFloat(processor, value + 13);
+            } else if ((value = NuStrIStr(params[i], "groupsize")) != NULL) {
+                group_size = (i32)AIParamToFloat(processor, value + 10);
+            } else if ((value = NuStrIStr(params[i], "type")) != NULL) {
+                if (LevelCharacterTypeIDFn != NULL && LevelCharacterGlobalIDFn != NULL) {
+                    u16 type = LevelCharacterTypeIDFn(value + 5);
+                    if (type != 0xff) {
+                        i16 model = LevelCharacterGlobalIDFn(type);
+                        if (model != -1 && model_count < 10) {
+                            models[model_count++] = model;
+                        }
                     }
                 }
-            }
-        } else if ((value = NuStrIStr(params[i], "script")) != NULL) {
-            NuStrCpy(script_name, value + 7);
-        } else if ((value = NuStrIStr(params[i], "mindistance")) != NULL) {
-            min_distance = AIParamToFloat(processor, value + 12);
-        } else if ((value = NuStrIStr(params[i], "maxdistance")) != NULL) {
-            max_distance = AIParamToFloat(processor, value + 12);
-        } else if ((value = NuStrIStr(params[i], "distance")) != NULL) {
-            distance = AIParamToFloat(processor, value + 9);
-        } else if (script_spline_selected != NULL && NuStrICmp("use_selected_spline", params[i]) == 0) {
-            use_selected = 1;
-        } else if ((value = NuStrIStr(params[i], "splines=")) != NULL) {
-            spline_count += NuSplineFindAllBeg(WORLD->current_gscn, value + 8, &splines[spline_count], 32 - spline_count);
-        } else if (NuStrIStr(params[i], "spline=myspline") != NULL) {
-            if (processor->myspline != NULL) {
-                splines[spline_count++] = processor->myspline;
-            }
-        } else if ((value = NuStrIStr(params[i], "spline=")) != NULL) {
-            NUGSPLINE *spline = NuSplineFind(WORLD->current_gscn, value + 7);
-            if (spline != NULL && spline_count < 32) {
-                splines[spline_count++] = spline;
-            }
-        } else if ((value = NuStrIStr(params[i], "x_offset=")) != NULL) {
-            spline_offset.x = AIParamToFloat(processor, value + 9);
-        } else if ((value = NuStrIStr(params[i], "y_offset=")) != NULL) {
-            spline_offset.y = AIParamToFloat(processor, value + 9);
-        } else if ((value = NuStrIStr(params[i], "z_offset=")) != NULL) {
-            spline_offset.z = AIParamToFloat(processor, value + 9);
-        } else if (NuStrICmp(params[i], "looping") == 0) {
-            looping = 1;
-        } else if (NuStrIStr(params[i], "addtoset=myset") != NULL) {
-            creature_set = processor->creature_set;
-        } else if ((value = NuStrIStr(params[i], "addtoset=")) != NULL) {
-            creature_set = (i32)AIParamToFloat(processor, value + 9);
-        } else if (NuStrICmp(params[i], "relative_to_player") == 0) {
-            relative_to_player = 1;
-        } else if ((value = NuStrIStr(params[i], "relative_to_locator=")) != NULL) {
-            relative_locator = AIPathFindLocator(system, value + 20);
-        } else if (NuStrIStr(params[i], "ridden_by=myself") != NULL) {
-            if (packet != NULL && packet->owner != NULL) {
-                rider = packet->owner->objptr;
-            }
-        } else if ((value = NuStrIStr(params[i], "ridden_by=")) != NULL) {
-            rider = GetNamedGameObject(system, value + 10);
-        }
-    }
-    if (min_group_size >= 0 && max_group_size > min_group_size) {
-        group_size = NuRand(NULL) % (max_group_size + 1 - min_group_size) + min_group_size;
-    }
-    if (min_distance != 1000000000.0 && max_distance != 1000000000.0) {
-        f32 fraction = NuRandFloat();
-        distance = (1.0f - fraction) * min_distance + fraction * max_distance;
-    }
-    if ((use_selected == 0 && spline_count == 0) || model_count == 0 || group_size <= 0) {
-        return 1;
-    }
-    spline = use_selected ? script_spline_selected : splines[qrand() / (65535 / spline_count + 1)];
-    model = models[NuRand(NULL) % model_count];
-    for (i = 0; i < group_size; i++) {
-        GAMEOBJECT *object = AddDynamicCreature(model, NULL, 0, script_name, NULL, NULL, 0, spline, &spline_offset, looping, creature_set);
-        if (object == NULL) {
-            continue;
-        }
-        if (relative_to_player || relative_locator != NULL) {
-            start = -1;
-            end = -1;
-            if (WORLD->current_level == PODSPRINTA_LDATA) {
-                PodSprint_GetIAlongVals(spline, &start, &end);
-            }
-            if (relative_to_player) {
-                GetNearestSplinePos(&player->collision_position, &spline_position, spline, looping, start, end);
-                object->movement_spline_position = spline_position;
-            } else if (relative_locator != NULL) {
-                GetNearestSplinePos(&relative_locator->position, &spline_position, spline, looping, start, end);
-                object->movement_spline_position = spline_position;
+            } else if ((value = NuStrIStr(params[i], "script")) != NULL) {
+                NuStrCpy(script_name, value + 7);
+            } else if ((value = NuStrIStr(params[i], "mindistance")) != NULL) {
+                min_distance = AIParamToFloat(processor, value + 12);
+            } else if ((value = NuStrIStr(params[i], "maxdistance")) != NULL) {
+                max_distance = AIParamToFloat(processor, value + 12);
+            } else if ((value = NuStrIStr(params[i], "distance")) != NULL) {
+                distance = AIParamToFloat(processor, value + 9);
+            } else if (script_spline_selected != NULL && NuStrICmp("use_selected_spline", params[i]) == 0) {
+                use_selected = 1;
+            } else if ((value = NuStrIStr(params[i], "splines=")) != NULL) {
+                spline_count += NuSplineFindAllBeg(WORLD->current_gscn, value + 8, &splines[spline_count], 32 - spline_count);
+            } else if (NuStrIStr(params[i], "spline=myspline") != NULL) {
+                if (processor->myspline != NULL) {
+                    splines[spline_count++] = processor->myspline;
+                }
+            } else if ((value = NuStrIStr(params[i], "spline=")) != NULL) {
+                NUGSPLINE *spline = NuSplineFind(WORLD->current_gscn, value + 7);
+                if (spline != NULL && spline_count < 32) {
+                    splines[spline_count++] = spline;
+                }
+            } else if ((value = NuStrIStr(params[i], "x_offset=")) != NULL) {
+                spline_offset.x = AIParamToFloat(processor, value + 9);
+            } else if ((value = NuStrIStr(params[i], "y_offset=")) != NULL) {
+                spline_offset.y = AIParamToFloat(processor, value + 9);
+            } else if ((value = NuStrIStr(params[i], "z_offset=")) != NULL) {
+                spline_offset.z = AIParamToFloat(processor, value + 9);
+            } else if (NuStrICmp(params[i], "looping") == 0) {
+                looping = 1;
+            } else if (NuStrIStr(params[i], "addtoset=myset") != NULL) {
+                creature_set = processor->creature_set;
+            } else if ((value = NuStrIStr(params[i], "addtoset=")) != NULL) {
+                creature_set = (i32)AIParamToFloat(processor, value + 9);
+            } else if (NuStrICmp(params[i], "relative_to_player") == 0) {
+                relative_to_player = 1;
+            } else if ((value = NuStrIStr(params[i], "relative_to_locator=")) != NULL) {
+                relative_locator = AIPathFindLocator(system, value + 20);
+            } else if (NuStrIStr(params[i], "ridden_by=myself") != NULL) {
+                if (packet != NULL && packet->owner != NULL) {
+                    rider = packet->owner->objptr;
+                }
+            } else if ((value = NuStrIStr(params[i], "ridden_by=")) != NULL) {
+                rider = GetNamedGameObject(system, value + 10);
             }
         }
-        if (distance != 0.0f) {
-            MoveSplinePosition(&object->movement_spline_position, distance);
-            PointAlongSpline(object->movement_spline_position.spline, object->movement_spline_position.along, &position, &angle, &pitch,
-                             object->movement_spline_position.looping);
-            object->movement_facing_angle = angle;
-            object->facing_angle = angle;
-            object->movement_angle = angle;
-            object->pitch_angle = -pitch;
-            if (object->movement_spline_offset.x != 0.0f || object->movement_spline_offset.y != 0.0f ||
-                object->movement_spline_offset.z != 0.0f) {
-                NuVecRotateX(&offset, &object->movement_spline_offset, object->pitch_angle);
-                NuVecRotateY(&offset, &offset, object->movement_angle);
-                NuVecAdd(&position, &position, &offset);
-            }
-            object->position = position;
-            object->initial_position = position;
-            object->collision_position = position;
-            plr_lastpos = position;
-            object->start_position = plr_lastpos;
-            GameObjectOrigin(object);
-            object->last_safe_position = object->position;
-            object->ai_update_position = object->position;
+        if (min_group_size >= 0 && max_group_size > min_group_size) {
+            group_size = NuRand(NULL) % (max_group_size + 1 - min_group_size) + min_group_size;
         }
-        if (rider != NULL) {
-            TakeOverGameObject(rider, object, 0, 1);
+        if (min_distance != 1000000000.0 && max_distance != 1000000000.0) {
+            f32 fraction = NuRandFloat();
+            distance = (1.0f - fraction) * min_distance + fraction * max_distance;
+        }
+        if ((use_selected != 0 || spline_count != 0) && model_count != 0 && group_size > 0) {
+            spline = use_selected ? script_spline_selected : splines[qrand() / (65535 / spline_count + 1)];
+            model = models[NuRand(NULL) % model_count];
+            for (i = 0; i < group_size; i++) {
+                GAMEOBJECT *object = AddDynamicCreature(model, NULL, 0, script_name, NULL, NULL, 0, spline, &spline_offset, looping, creature_set);
+                if (object == NULL) {
+                    continue;
+                }
+                if (relative_to_player || relative_locator != NULL) {
+                    start = -1;
+                    end = -1;
+                    if (WORLD->current_level == PODSPRINTA_LDATA) {
+                        PodSprint_GetIAlongVals(spline, &start, &end);
+                    }
+                    if (relative_to_player) {
+                        GetNearestSplinePos(&player->collision_position, &spline_position, spline, looping, start, end);
+                        object->movement_spline_position = spline_position;
+                    } else if (relative_locator != NULL) {
+                        GetNearestSplinePos(&relative_locator->position, &spline_position, spline, looping, start, end);
+                        object->movement_spline_position = spline_position;
+                    }
+                }
+                if (distance != 0.0f) {
+                    MoveSplinePosition(&object->movement_spline_position, distance);
+                    PointAlongSpline(object->movement_spline_position.spline, object->movement_spline_position.along, &position, &angle, &pitch,
+                                     object->movement_spline_position.looping);
+                    object->movement_facing_angle = angle;
+                    object->facing_angle = angle;
+                    object->movement_angle = angle;
+                    object->pitch_angle = -pitch;
+                    if (object->movement_spline_offset.x != 0.0f || object->movement_spline_offset.y != 0.0f ||
+                        object->movement_spline_offset.z != 0.0f) {
+                        NuVecRotateX(&offset, &object->movement_spline_offset, object->pitch_angle);
+                        NuVecRotateY(&offset, &offset, object->movement_angle);
+                        NuVecAdd(&position, &position, &offset);
+                    }
+                    object->position = position;
+                    object->initial_position = position;
+                    object->collision_position = position;
+                    plr_lastpos = position;
+                    object->start_position = plr_lastpos;
+                    GameObjectOrigin(object);
+                    object->last_safe_position = object->position;
+                    object->ai_update_position = object->position;
+                }
+                if (rider != NULL) {
+                    TakeOverGameObject(rider, object, 0, 1);
+                }
+            }
         }
     }
     return 1;
