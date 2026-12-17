@@ -7464,12 +7464,17 @@ i32 ClassEditor::SelectObject(ClassObject &object, i32 mode) {
             goto done;
         }
         ClassObjectList *list = &selected_objects;
-        for (entry = selected_objects.first; entry != NULL; entry = entry->next) {
-            if (entry->object == object.object && entry->reference == object.reference) {
-                list->Remove(entry);
-                theMemoryManager.FreePool(entry, sizeof(ClassObjectListEntry));
-                goto done;
+        entry = selected_objects.first;
+        while (entry != NULL) {
+            if (entry->IsSameObject(object)) {
+                break;
             }
+            entry = entry->next;
+        }
+        if (entry != NULL) {
+            list->Remove(entry);
+            theMemoryManager.FreePool(entry, sizeof(ClassObjectListEntry));
+            goto done;
         }
         entry = (ClassObjectListEntry *)theMemoryManager.AllocPool(sizeof(ClassObjectListEntry), 1);
         if (entry != NULL) {
