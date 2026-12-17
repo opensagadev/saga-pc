@@ -2752,7 +2752,8 @@ bool OccluderSet::IsOccludedOBB(NUVEC const *minimum, NUVEC const *maximum, NUMT
                 delta.x = corners[corner].x - first.x;
                 delta.y = corners[corner].y - first.y;
                 delta.z = 0.0f;
-                if ((delta.y * normal.y + normal.x * delta.x + delta.z * normal.z) < 0.01f) {
+                f32 separation = delta.y * normal.y + normal.x * delta.x + delta.z * normal.z;
+                if (separation < 0.01f) {
                     separated = true;
                     break;
                 }
