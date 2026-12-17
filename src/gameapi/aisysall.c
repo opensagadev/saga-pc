@@ -8279,11 +8279,11 @@ static void pathEditorDrawRoute(void) {
         aieditor->current_path->runtime_end < 0 || aieditor->current_path->runtime_end >= path->node_count) {
         return;
     }
-    end = aieditor->current_path->runtime_end;
-    if (aieditor->current_path->runtime_start == end) {
+    current = aieditor->current_path->runtime_start;
+    if (current == aieditor->current_path->runtime_end) {
         return;
     }
-    current = aieditor->current_path->runtime_start;
+    end = aieditor->current_path->runtime_end;
     do {
         edge = path->route_matrix[current][end];
         if (edge == 0xff) {
