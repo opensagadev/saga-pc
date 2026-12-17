@@ -1,5 +1,11 @@
+#define SAGA_VUVEC_LOCAL(name) CRC16##name
+#include "nu2api/nucore/nuvuvec.h"
 #include "gamelib/util/CRC16.h"
 #include "nu2api/ShaderManagerHLSL.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+#undef SAGA_VUVEC_LOCAL
 
 extern "C" {
     u32 CRC16TablePC[256] = {0};

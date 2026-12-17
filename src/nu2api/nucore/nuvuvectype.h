@@ -2,7 +2,15 @@
 
 #include "nu2api/numath/nuvec.h"
 
+// MATCH-EXCEPTION: VC8 omits compiland and namespace qualifiers from local COFF names; the map needs unit prefixes.
+#ifndef SAGA_VUVEC_LOCAL
+#define SAGA_VUVEC_LOCAL(name) name
+#endif
+
 typedef struct VuVec VuVec;
+#ifdef __cplusplus
+static void SAGA_VUVEC_LOCAL(VuVecSet)(VuVec *output, f32 x, f32 y, f32 z, f32 w);
+#endif
 
 struct VuVec { // size 0x10
 
@@ -19,6 +27,13 @@ struct VuVec { // size 0x10
 
     f32 w; // 0xc
 #ifdef __cplusplus
+    VuVec() {
+    }
+
+    VuVec(f32 x, f32 y, f32 z, f32 w) {
+        SAGA_VUVEC_LOCAL(VuVecSet)(this, x, y, z, w);
+    }
+
     f32 Length();
     void SetOrigin();
     void SetUnitX();
@@ -29,3 +44,13 @@ struct VuVec { // size 0x10
     f32 Dot(const VuVec &other) const;
 #endif
 };
+
+#ifdef __cplusplus
+static void SAGA_VUVEC_LOCAL(VuVecSet)(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+#endif
