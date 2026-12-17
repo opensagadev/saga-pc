@@ -13294,22 +13294,19 @@ void NuRndrRectUV2diZ(i32 x, i32 y, i32 width, i32 height, f32 u0, f32 v0, f32 u
 
 void NuRndrLineStrip2di(i32 *positions, f32 *uvs, i32 count, i32 colour, NUMTL *material) {
     i32 i;
+    i32 j;
     ++NuPrimCSPos;
     NuPrimSetCoordinateSystem(0);
     NuPrim2DBegin(14, 7, material);
-    if (count > 0) {
-        i = 0;
-        do {
-            NuRndrPrimSetColourLocal(colour);
-            if (uvs != NULL) {
-                f32 v = uvs[i * 2 + 1];
-                NULGTVERTEX *vertex = NuPrimStreamBufferPointer->vertex_ptr;
-                vertex->u = uvs[i * 2];
-                vertex->v = v;
-            }
-            NuPrim2DAddXYZ((f64)positions[i * 2] * 0.0625, (f64)positions[i * 2 + 1] * 0.0625, 0.0f);
-            ++i;
-        } while (--count != 0);
+    for (i = 0, j = 0; i < count; ++i, j += 2) {
+        NuRndrPrimSetColourLocal(colour);
+        if (uvs != NULL) {
+            f32 v = uvs[j + 1];
+            NULGTVERTEX *vertex = NuPrimStreamBufferPointer->vertex_ptr;
+            vertex->u = uvs[j];
+            vertex->v = v;
+        }
+        NuPrim2DAddXYZ((f64)positions[j] * 0.0625, (f64)positions[j + 1] * 0.0625, 0.0f);
     }
     NuPrim2DEnd();
     --NuPrimCSPos;
