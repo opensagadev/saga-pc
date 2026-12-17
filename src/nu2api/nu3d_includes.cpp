@@ -10705,7 +10705,6 @@ i32 NuCameraClipTestPoints(NUVEC *points, i32 count, NUMTX *world_matrix) {
     for (i = 0; i < count; ++i) {
         NUVEC t;
         i32 flags;
-        f32 negative_z;
         NuVecMtxTransform(&t, &points[i], &matrix);
         flags = 0;
         if (t.z < global_camera.near_clip) {
@@ -10714,14 +10713,13 @@ i32 NuCameraClipTestPoints(NUVEC *points, i32 count, NUMTX *world_matrix) {
         if (t.z > global_camera.far_clip) {
             flags |= NUCAMERA_CLIP_FAR;
         }
-        negative_z = -t.z;
-        if (t.x < negative_z * zx) {
+        if (t.x < -t.z * zx) {
             flags |= NUCAMERA_CLIP_LEFT;
         }
         if (t.z * zx < t.x) {
             flags |= NUCAMERA_CLIP_RIGHT;
         }
-        if (t.y < negative_z * zy) {
+        if (t.y < -t.z * zy) {
             flags |= NUCAMERA_CLIP_BOTTOM;
         }
         if (t.y > t.z * zy) {
