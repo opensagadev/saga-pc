@@ -17694,10 +17694,10 @@ i16 *NewScanHandelFull(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_ty
         scan->min_z = (f32)(position->z + movement->z - 0.02f - radius);
         scan->max_z = (f32)(position->z + 0.02f + radius);
     }
-    scan_radius = NuFsqrt(
-        (f32)(((scan->min_x - scan->max_x) * (scan->min_x - scan->max_x) + (scan->min_y - scan->max_y) * (scan->min_y - scan->max_y) +
-               (scan->min_z - scan->max_z) * (scan->min_z - scan->max_z)) +
-              0.05f));
+    const f32 extent_sq = (scan->min_x - scan->max_x) * (scan->min_x - scan->max_x) +
+                          (scan->min_y - scan->max_y) * (scan->min_y - scan->max_y) +
+                          (scan->min_z - scan->max_z) * (scan->min_z - scan->max_z);
+    scan_radius = NuFsqrt((f32)(extent_sq + 0.05f));
     for (i32 cell_index = 0; cell_index < CurrentTerrain->used_cell_count; ++cell_index) {
         TERRAIN_CELL *cell = &CurrentTerrain->cells[cell_index];
         if (!(scan->max_x >= cell->min_x && scan->max_z >= cell->min_z && cell->max_x >= scan->min_x && cell->max_z >= scan->min_z)) {
@@ -18333,9 +18333,9 @@ extern "C" {
                     min_z = TerI->movement.z + TerI->position.z - 0.02f - TerI->collision_radius;
                     max_z = TerI->position.z + 0.02f + TerI->collision_radius;
                 }
-                scan_radius = NuFsqrt(
-                    (f32)(((min_x - max_x) * (min_x - max_x) + (min_y - max_y) * (min_y - max_y) + (min_z - max_z) * (min_z - max_z)) +
-                          (f64)1.02f));
+                const f32 extent_sq =
+                    (min_x - max_x) * (min_x - max_x) + (min_y - max_y) * (min_y - max_y) + (min_z - max_z) * (min_z - max_z);
+                scan_radius = NuFsqrt((f32)(extent_sq + (f64)1.02f));
                 break;
             }
         }
