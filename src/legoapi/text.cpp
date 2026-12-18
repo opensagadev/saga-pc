@@ -266,7 +266,8 @@ void Text_LoadAndFixUpStrings(char *path, u8 **buffer, char **table, i32 count) 
                     if (length > 0) {
                         table[index] = (char *)out;
                         do {
-                            out = NuUTF8CharFromUnicode(out, *word++);
+                            out = NuUTF8CharFromUnicode(out, *word);
+                            ++word;
                         } while (--length > 0);
                         *out++ = '\0';
                     }
