@@ -6758,16 +6758,16 @@ extern "C" {
     }
 
     i32 NuSpecialFindMultiWC(NUGSCN *scene, nuhspecial_s *dest, char (*wildcards)[20], char *pattern, i32 capacity, i32 flags) {
-        i32 count = 0;
+        NUDISPLAY_SPECIAL *display_special = NULL;
         if (scene != NULL) {
             NUSPECIAL_LEGACY *special;
-            NUDISPLAY_SPECIAL *display_special;
             i32 index;
+            i32 count;
             if (scene->display_list != NULL) {
                 return NuSpecialFindMultiWCDisplay(scene, dest, wildcards, pattern, capacity, flags);
             }
             special = scene->specials;
-            display_special = NULL;
+            count = 0;
             for (index = 0; index < scene->special_count; ++display_special, ++index, ++special) {
                 i32 result;
                 if (wildcards != NULL) {
