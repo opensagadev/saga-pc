@@ -20267,27 +20267,40 @@ extern "C" void NuRndrAxisArrows(NUVEC *position, void *unused1, f32 length, NUM
 
 void NuRndrSphere(NUVEC *centre, f32 radius, i32 colour, f32 vertical_scale) {
     f64 radius_squared = (f64)radius * radius;
+    i32 angle_step = 2048;
     i32 band;
     i32 angle;
     for (band = 0; band < 8; ++band) {
-        f32 lower_radius = radius * NU_SIN_LUT((band < 4 ? band : 8 - band) * 4096);
-        f32 upper_radius = radius * NU_SIN_LUT((band < 3 ? band + 1 : 7 - band) * 4096);
-        f32 lower_y = NuFsqrt((f32)(radius_squared - (f64)lower_radius * lower_radius)) * vertical_scale;
-        f32 upper_y = NuFsqrt((f32)(radius_squared - (f64)upper_radius * upper_radius)) * vertical_scale;
+        f32 lower_radius;
+        f32 upper_radius;
+        f32 lower_y;
+        f32 upper_y;
+        if (band < 4) {
+            lower_radius = radius * NU_SIN_LUT(band * 4096);
+        } else {
+            lower_radius = radius * NU_SIN_LUT((8 - band) * 4096);
+        }
+        if (band < 3) {
+            upper_radius = radius * NU_SIN_LUT((band + 1) * 4096);
+        } else {
+            upper_radius = radius * NU_SIN_LUT((7 - band) * 4096);
+        }
+        lower_y = NuFsqrt((f32)(radius_squared - (f64)lower_radius * lower_radius)) * vertical_scale;
+        upper_y = NuFsqrt((f32)(radius_squared - (f64)upper_radius * upper_radius)) * vertical_scale;
         if (band > 4) {
             lower_y = -lower_y;
         }
         if (band > 3) {
             upper_y = -upper_y;
         }
-        lower_y += centre->y;
-        upper_y += centre->y;
-        for (angle = 0; angle < 65536; angle += 2048) {
+        lower_y = centre->y + lower_y;
+        upper_y = centre->y + upper_y;
+        for (angle = 0; angle < 65536; angle += angle_step) {
             NuRndrLine3dDbg(centre->x + lower_radius * NU_COS_LUT(angle), lower_y, centre->z + lower_radius * NU_SIN_LUT(angle),
                             centre->x + upper_radius * NU_COS_LUT(angle), upper_y, centre->z + upper_radius * NU_SIN_LUT(angle), colour);
             NuRndrLine3dDbg(centre->x + lower_radius * NU_COS_LUT(angle), lower_y, centre->z + lower_radius * NU_SIN_LUT(angle),
-                            centre->x + lower_radius * NU_COS_LUT(angle + 2048), lower_y,
-                            centre->z + lower_radius * NU_SIN_LUT(angle + 2048), colour);
+                            centre->x + lower_radius * NU_COS_LUT(angle + angle_step), lower_y,
+                            centre->z + lower_radius * NU_SIN_LUT(angle + angle_step), colour);
         }
     }
 }
