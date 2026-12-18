@@ -6331,18 +6331,19 @@ extern "C" {
 
     static i32 eduicbRenderExpander(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32 height) {
         EDUI_EXPANDER *expander = (EDUI_EXPANDER *)item;
-        u32 button_colours[2];
-        f32 item_x = (f32)x;
-        f32 item_y = (f32)y;
-        f32 item_width = (f32)width;
+        u32 button_colours[2] = {0xff000000, 0xffffffff};
+        f32 item_x;
+        f32 item_y;
+        f32 item_width;
         f32 row_height;
         f32 baseline;
         f32 text_x;
         i32 depth;
-        button_colours[0] = 0xff000000;
-        button_colours[1] = 0xffffffff;
         item->x = x;
         item->y = y;
+        item_x = (f32)x;
+        item_y = (f32)y;
+        item_width = (f32)width;
         expander->hover = EduiExpanderOverButton(expander);
         if (edui_donotdraw == 0) {
             NuQFntSet(edui_font);
@@ -6366,7 +6367,8 @@ extern "C" {
             }
         }
         expander->button_size = row_height - 2.0f;
-        expander->button_x = item_x + expander->depth * expander->button_size + 1.0f;
+        item_x += expander->depth * (row_height - 2.0f);
+        expander->button_x = item_x + 1.0f;
         expander->button_y = item_y + 1.0f;
         if (expander->first_child) {
             {
@@ -6380,7 +6382,7 @@ extern "C" {
                 {
                     f32 line_x0 = expander->button_x + 2.0f;
                     f32 line_y0 = expander->button_y + expander->button_size * 0.5;
-                    f32 line_x1 = expander->button_x + expander->button_size - 2.0f;
+                    f32 line_x1 = expander->button_x + (expander->button_size - 2.0f);
                     f32 line_y1 = expander->button_y + expander->button_size * 0.5;
                     EduiDrawLine(line_x0, line_y0, line_x1, line_y1, button_colours[expander->hover], uimtls[0]);
                 }
@@ -6388,7 +6390,7 @@ extern "C" {
                 {
                     f32 line_x0 = expander->button_x + 2.0f;
                     f32 line_y0 = expander->button_y + expander->button_size * 0.5;
-                    f32 line_x1 = expander->button_x + expander->button_size - 2.0f;
+                    f32 line_x1 = expander->button_x + (expander->button_size - 2.0f);
                     f32 line_y1 = expander->button_y + expander->button_size * 0.5;
                     EduiDrawLine(line_x0, line_y0, line_x1, line_y1, button_colours[expander->hover], uimtls[0]);
                 }
@@ -6396,7 +6398,7 @@ extern "C" {
                     f32 line_x0 = expander->button_x + expander->button_size * 0.5;
                     f32 line_y0 = expander->button_y + 2.0f;
                     f32 line_x1 = expander->button_x + expander->button_size * 0.5;
-                    f32 line_y1 = expander->button_y + expander->button_size - 2.0f;
+                    f32 line_y1 = expander->button_y + (expander->button_size - 2.0f);
                     EduiDrawLine(line_x0, line_y0, line_x1, line_y1, button_colours[expander->hover], uimtls[0]);
                 }
             }
