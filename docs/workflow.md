@@ -1,11 +1,9 @@
 # Workflow
 
-Never push to `main`. Work on a branch and land it through a pull request;
-other people work on this repository too.
+The rules for the source you write are in [source-rules.md](source-rules.md).
 
 1. Map the function in [config/symbols.csv](../config/symbols.csv) (address,
-   linker name, size, type; see [config/symbols.md](../config/symbols.md)).
-   Unknown names are `fun_<8 hex digit VA>` and `dat_<address>`.
+   linker name, size, type; see [mapping/symbols.md](mapping/symbols.md)).
 2. Implement it under `src/`, in the file of its retail compiland
    ([docs/codebase/units.md](codebase/units.md)). Types, prototypes and
    globals go in the module header that owns them; each unit includes the
@@ -21,26 +19,23 @@ other people work on this repository too.
 5. Open a pull request against `main`.
 
 The PC executable decides identity, ABI, constants, layouts and control flow;
-Android bodies are a starting point. Use named fields with stated offsets,
-never byte-offset casts. Write globals and function statics that the original
-zero-initialised with an explicit `= 0` or `= {0}`; never zero an automatic
-local to hide an original uninitialised read.
+Android bodies are a starting point.
 
 ## Proving a change
 
 `make proof` (`tools/proof.py`) builds, compares every object's code, data,
 relocations and symbols with the last proven build (timestamps and debug
 sections ignored, so comments do not count), runs `tools/match.py --update`
-only when an object changed, runs the budget guard, the scans, the tool tests
-and `tools/sse_align.py`, and prints one line:
+only when an object changed, runs the scans, the tool tests
+and `tools/sse_align.py`, and prints one verdict line. A sample (the counts are from an older tree):
 
 ```text
 proof: PASS; functions 13513->13513 (+0 -0); data 15111->15111 (+0 -0); file data 972838->972838 bytes; bss ...; 47 s
 ```
 
 The counts compare the new `matching.json` with the committed one. Losses are
-listed by address; a loss of a function listed in
-[docs/compiler/fragile-flips.md](compiler/fragile-flips.md) is counted as a fragile flip.
+listed by address; why an unrelated edit can lose a few functions is in
+[symbol-ids.md](compiler/symbol-ids.md).
 Logs are in `build/proof/`. `--smoke` (or `SAGA_SMOKE=1`) also starts the Debug
 build under Wine and checks that it reaches the title screen without a fault;
 it skips without game data (`SAGA_GAME_DATA` or `res/`), a display or Wine.

@@ -1,6 +1,8 @@
 # Reference symbols from sibling builds
 
-Two private references help with names, source shape and file assignment. Neither is ever committed; both
+This material is available to the maintainers only; the tools marked *reference* in [tools.md](../tools.md)
+do not run fully without it. Two private references help with names, source shape and file assignment.
+Neither is ever committed; both
 stay untracked under `build/reference/` (git-ignored), and every tool that reads them prints a notice and
 exits 0 without them. The engine changed between the games, so a hint is a lead: retail bytes decide.
 

@@ -8,11 +8,11 @@ against the retail binary. Most game code is ported from the
 ## Quick start
 
 ```sh
-make setup                                   # pinned compilers, SDK libraries and objdiff (no game files needed)
-make -j"$(nproc)"                            # build the matching executable
-cp /path/to/LEGOStarWarsSaga.exe res/        # your copy of the retail executable, for matching
-make -j"$(nproc)" diff FUNC=NuRand           # compare one function
-make proof                                   # build, object identity, match, scans and tests: one verdict
+make setup                                        # pinned compilers, SDK libraries and objdiff (no game files needed)
+make -j"$(nproc)"                                 # build the matching executable
+cp /path/to/LEGOStarWarsSaga.exe res/orig/        # your copy of the retail executable, for matching
+make -j"$(nproc)" diff FUNC=NuRand                # compare one function
+make proof                                        # build, object identity, match, scans and tests: one verdict
 ```
 
 The system packages and the details are in [setup and toolchain](docs/setup.md);
@@ -20,8 +20,7 @@ the Debug build and its logs in [build kinds and logging](docs/build-kinds.md).
 
 ## How work lands
 
-- Never push to `main`. Work on a branch and open a pull request; other people
-  work on this repository too.
+- Work on a branch and open a pull request; never push to `main`.
 - Commit the `matching.json`, README badges and `docs/badges/` that
   `make proof` or `make match` wrote. A bot comments the matching changes on
   every pull request.
@@ -32,16 +31,10 @@ The steps for one function, proving a change and what the numbers mean are in
 [the workflow](docs/workflow.md); the rules CI enforces are in
 [CI checks](docs/ci-checks.md).
 
-## Rules in short
+## Rules
 
-- Source should look like the original and compile to identical code. Find
-  out why a function differs; do not game the compiler or the metrics.
-- No `goto`, branch hints or other constructs the original plausibly did
-  not have. Extra locals (parameter copies, values read into a local first)
-  are ordinary source and need no marker. Unavoidable unnatural source carries a
-  `// MATCH-EXCEPTION:` comment that says why.
-- Never write `// clang-format off`; leave an over-long line as it is.
-- No third-party precompiled files in the repository.
+[docs/source-rules.md](docs/source-rules.md) says what source may and may not
+look like. Read it before your first change.
 
 ## Where to read next
 
