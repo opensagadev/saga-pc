@@ -24144,164 +24144,168 @@ extern "C" {
         EdFileSetReadWrongEndianess(1);
 
         version = EdFileReadInt();
-        if (version < 5 || version > 41) {
+        if (version < 5) {
             EdFileSetReadWrongEndianess(0);
             EdFileClose();
             return -1;
         }
+        if (version <= 41) {
+            edpp_page_used[page_index] = 1;
+            EdppPageScenes[page_index] = scene;
 
-        edpp_page_used[page_index] = 1;
-        EdppPageScenes[page_index] = scene;
-
-        requested = EdFileReadInt();
-        if (requested + edpp_types_used > debinf_count) {
-            skipped = requested + edpp_types_used - debinf_count;
-            requested = debinf_count - edpp_types_used;
-            EdppTypesError = 300;
-        }
-
-        for (n = 0; n < requested; n++) {
-            while (debtab[type_index] != NULL) {
-                type_index++;
+            requested = EdFileReadInt();
+            if (requested + edpp_types_used > debinf_count) {
+                skipped = requested + edpp_types_used - debinf_count;
+                requested = debinf_count - edpp_types_used;
+                EdppTypesError = 300;
             }
-            FileLoadSingleEffectType(&effecttypes[type_index], version, flag);
-            effecttypes[type_index].page = (u8)(page_index);
-            effecttypes[type_index].native_data = NULL;
-            effecttypes[type_index].last_render_time = 0.0f;
-            debtab[type_index] = &effecttypes[type_index];
-            UpdateTotalPtls(debtab[type_index]);
-            edpp_types_used++;
-        }
 
-        for (n = 0; n < skipped; ++n) {
-            FileLoadSingleEffectType(&discarded, version, flag);
-        }
-
-        if (original_flag == 1 || original_flag == 2) {
-            i32 instance_index;
-            i32 instances = EdFileReadInt();
-            if (instances + edpp_instances_used > 512) {
-                instances = 512 - edpp_instances_used;
+            for (n = 0; n < requested; n++) {
+                while (debtab[type_index] != NULL) {
+                    type_index++;
+                }
+                FileLoadSingleEffectType(&effecttypes[type_index], version, flag);
+                effecttypes[type_index].page = (u8)(page_index);
+                effecttypes[type_index].native_data = NULL;
+                effecttypes[type_index].last_render_time = 0.0f;
+                debtab[type_index] = &effecttypes[type_index];
+                UpdateTotalPtls(debtab[type_index]);
+                edpp_types_used++;
             }
-            edpp_num_orphans = 0;
-            instance_index = 0;
-            for (n = 0; n < instances; ++n) {
-                i32 index;
-                while (edpp_ptls[instance_index].instance_id != -1) {
-                    ++instance_index;
-                }
-                index = instance_index;
-                edpp_ptls[index].page = (i8)(page_index);
-                edpp_ptls[index].position.x = EdFileReadFloat();
-                edpp_ptls[index].position.y = EdFileReadFloat();
-                edpp_ptls[index].position.z = EdFileReadFloat();
-                if (version < 7) {
-                    edpp_ptls[index].rotation_z = 0;
-                    edpp_ptls[index].rotation_y = 0;
-                    edpp_ptls[index].emitter_rotation_z = (i16)(EdFileReadInt());
-                    edpp_ptls[index].emitter_rotation_y = (i16)(EdFileReadInt());
-                } else {
-                    edpp_ptls[index].rotation_z = EdFileReadShort();
-                    edpp_ptls[index].rotation_y = EdFileReadShort();
-                    edpp_ptls[index].emitter_rotation_z = EdFileReadShort();
-                    edpp_ptls[index].emitter_rotation_y = EdFileReadShort();
-                }
-                if (version >= 22) {
-                    edpp_ptls[index].emitter_rotation_x = EdFileReadShort();
-                } else {
-                    edpp_ptls[index].emitter_rotation_x = 0;
-                }
-                if (version >= 34) {
-                    edpp_ptls[index].start_offset = EdFileReadFloat();
-                } else if (version >= 8) {
-                    edpp_ptls[index].start_offset = (f32)(EdFileReadInt()) / 60.0f;
-                } else {
-                    edpp_ptls[index].start_offset = 0.0f;
-                }
-                EdFileRead(edpp_ptls[index].name, 16);
-                edpp_ptls[index].instance_id = EDPP_SHELVED;
-                edpp_ptls[index].effect_index = LookupDebrisEffectPageOnly(edpp_ptls[index].name, (char)(page_index));
-                if (edpp_ptls[index].effect_index == -1) {
-                    ++edpp_num_orphans;
-                }
 
-                if (version >= 9) {
-                    edpp_ptls[index].switch_type = EdFileReadInt();
-                    edpp_ptls[index].switch_id = EdFileReadInt();
-                    edpp_ptls[index].switch_variable = EdFileReadFloat();
-                } else {
-                    edpp_ptls[index].switch_type = 0;
-                    edpp_ptls[index].switch_id = -1;
-                    edpp_ptls[index].switch_variable = 0.0f;
+            for (n = 0; n < skipped; ++n) {
+                FileLoadSingleEffectType(&discarded, version, flag);
+            }
+
+            if (original_flag == 1 || original_flag == 2) {
+                i32 instance_index;
+                i32 instances = EdFileReadInt();
+                if (instances + edpp_instances_used > 512) {
+                    instances = 512 - edpp_instances_used;
                 }
-                if (version >= 12) {
-                    edpp_ptls[index].reflection_rotation_z = EdFileReadShort();
-                    edpp_ptls[index].reflection_rotation_y = EdFileReadShort();
-                    edpp_ptls[index].reflection_offset = EdFileReadFloat();
-                } else {
-                    edpp_ptls[index].reflection_rotation_z = 0;
-                    edpp_ptls[index].reflection_rotation_y = 0;
-                    edpp_ptls[index].reflection_offset = 0.0f;
-                }
-                if (version >= 13) {
-                    edpp_ptls[index].reflection_bounce = EdFileReadFloat();
-                } else {
-                    edpp_ptls[index].reflection_bounce = 0.9f;
-                }
-                if (version >= 15) {
-                    edpp_ptls[index].render_group = EdFileReadShort();
-                } else {
-                    edpp_ptls[index].render_group = 0;
-                }
-                if (version >= 27) {
-                    edpp_ptls[index].render_priority = EdFileReadUnsignedShort();
-                    edpp_ptls[index].dynamic_priority = EdFileReadChar();
-                } else {
-                    edpp_ptls[index].render_priority = 20000;
-                    if (edpp_ptls[index].effect_index != -1) {
-                        u8 particle_type = debtab[edpp_ptls[index].effect_index]->particle_type;
-                        if (particle_type == DEBRIS_PARTICLE_MODULATIVE) {
-                            edpp_ptls[index].render_priority = 40000;
-                        } else if (particle_type == DEBRIS_PARTICLE_SUBTRACTIVE) {
-                            edpp_ptls[index].render_priority = 30000;
-                        } else if (particle_type == DEBRIS_PARTICLE_ADDITIVE) {
-                            edpp_ptls[index].render_priority = 20000;
-                        } else if (particle_type == DEBRIS_PARTICLE_GLASS) {
-                            edpp_ptls[index].render_priority = 10000;
-                        }
+                edpp_num_orphans = 0;
+                instance_index = 0;
+                for (n = 0; n < instances; ++n) {
+                    i32 index;
+                    while (edpp_ptls[instance_index].instance_id != -1) {
+                        ++instance_index;
                     }
-                    edpp_ptls[index].dynamic_priority = 0;
-                }
-                if (version >= 36) {
-                    edpp_ptls[index].detail_levels = EdFileReadChar();
-                } else {
-                    edpp_ptls[index].detail_levels = 7;
-                }
-                if (version >= 38) {
-                    edpp_ptls[index].facing_mode = EdFileReadChar();
-                    edpp_ptls[index].facing_rotation_x = EdFileReadShort();
-                    edpp_ptls[index].facing_rotation_y = EdFileReadShort();
-                } else {
-                    edpp_ptls[index].facing_mode = 0;
-                    edpp_ptls[index].facing_rotation_x = 0;
-                    edpp_ptls[index].facing_rotation_y = 0;
-                }
-                ++edpp_instances_used;
-            }
-        }
+                    index = instance_index;
+                    edpp_ptls[index].page = (i8)(page_index);
+                    edpp_ptls[index].position.x = EdFileReadFloat();
+                    edpp_ptls[index].position.y = EdFileReadFloat();
+                    edpp_ptls[index].position.z = EdFileReadFloat();
+                    if (version < 7) {
+                        edpp_ptls[index].rotation_z = 0;
+                        edpp_ptls[index].rotation_y = 0;
+                        edpp_ptls[index].emitter_rotation_z = (i16)(EdFileReadInt());
+                        edpp_ptls[index].emitter_rotation_y = (i16)(EdFileReadInt());
+                    } else {
+                        edpp_ptls[index].rotation_z = EdFileReadShort();
+                        edpp_ptls[index].rotation_y = EdFileReadShort();
+                        edpp_ptls[index].emitter_rotation_z = EdFileReadShort();
+                        edpp_ptls[index].emitter_rotation_y = EdFileReadShort();
+                    }
+                    if (version >= 22) {
+                        edpp_ptls[index].emitter_rotation_x = EdFileReadShort();
+                    } else {
+                        edpp_ptls[index].emitter_rotation_x = 0;
+                    }
+                    if (version >= 34) {
+                        edpp_ptls[index].start_offset = EdFileReadFloat();
+                    } else if (version >= 8) {
+                        edpp_ptls[index].start_offset = (f32)(EdFileReadInt()) / 60.0f;
+                    } else {
+                        edpp_ptls[index].start_offset = 0.0f;
+                    }
+                    EdFileRead(edpp_ptls[index].name, 16);
+                    edpp_ptls[index].instance_id = EDPP_SHELVED;
+                    edpp_ptls[index].effect_index = LookupDebrisEffectPageOnly(edpp_ptls[index].name, (char)(page_index));
+                    if (edpp_ptls[index].effect_index == -1) {
+                        ++edpp_num_orphans;
+                    }
 
+                    if (version >= 9) {
+                        edpp_ptls[index].switch_type = EdFileReadInt();
+                        edpp_ptls[index].switch_id = EdFileReadInt();
+                        edpp_ptls[index].switch_variable = EdFileReadFloat();
+                    } else {
+                        edpp_ptls[index].switch_type = 0;
+                        edpp_ptls[index].switch_id = -1;
+                        edpp_ptls[index].switch_variable = 0.0f;
+                    }
+                    if (version >= 12) {
+                        edpp_ptls[index].reflection_rotation_z = EdFileReadShort();
+                        edpp_ptls[index].reflection_rotation_y = EdFileReadShort();
+                        edpp_ptls[index].reflection_offset = EdFileReadFloat();
+                    } else {
+                        edpp_ptls[index].reflection_rotation_z = 0;
+                        edpp_ptls[index].reflection_rotation_y = 0;
+                        edpp_ptls[index].reflection_offset = 0.0f;
+                    }
+                    if (version >= 13) {
+                        edpp_ptls[index].reflection_bounce = EdFileReadFloat();
+                    } else {
+                        edpp_ptls[index].reflection_bounce = 0.9f;
+                    }
+                    if (version >= 15) {
+                        edpp_ptls[index].render_group = EdFileReadShort();
+                    } else {
+                        edpp_ptls[index].render_group = 0;
+                    }
+                    if (version >= 27) {
+                        edpp_ptls[index].render_priority = EdFileReadUnsignedShort();
+                        edpp_ptls[index].dynamic_priority = EdFileReadChar();
+                    } else {
+                        edpp_ptls[index].render_priority = 20000;
+                        if (edpp_ptls[index].effect_index != -1) {
+                            u8 particle_type = debtab[edpp_ptls[index].effect_index]->particle_type;
+                            if (particle_type == DEBRIS_PARTICLE_MODULATIVE) {
+                                edpp_ptls[index].render_priority = 40000;
+                            } else if (particle_type == DEBRIS_PARTICLE_SUBTRACTIVE) {
+                                edpp_ptls[index].render_priority = 30000;
+                            } else if (particle_type == DEBRIS_PARTICLE_ADDITIVE) {
+                                edpp_ptls[index].render_priority = 20000;
+                            } else if (particle_type == DEBRIS_PARTICLE_GLASS) {
+                                edpp_ptls[index].render_priority = 10000;
+                            }
+                        }
+                        edpp_ptls[index].dynamic_priority = 0;
+                    }
+                    if (version >= 36) {
+                        edpp_ptls[index].detail_levels = EdFileReadChar();
+                    } else {
+                        edpp_ptls[index].detail_levels = 7;
+                    }
+                    if (version >= 38) {
+                        edpp_ptls[index].facing_mode = EdFileReadChar();
+                        edpp_ptls[index].facing_rotation_x = EdFileReadShort();
+                        edpp_ptls[index].facing_rotation_y = EdFileReadShort();
+                    } else {
+                        edpp_ptls[index].facing_mode = 0;
+                        edpp_ptls[index].facing_rotation_x = 0;
+                        edpp_ptls[index].facing_rotation_y = 0;
+                    }
+                    ++edpp_instances_used;
+                }
+            }
+
+            EdFileSetReadWrongEndianess(0);
+            EdFileClose();
+            edppDetermineNearest(1.0f);
+
+            if (original_flag == 0) {
+                edbits_particle_general_page = page_index;
+            } else if (original_flag == 5) {
+                edbits_particle_char_page = page_index;
+            } else if (original_flag == 1) {
+                edbits_particle_level_page = page_index;
+            }
+            return page_index;
+        }
         EdFileSetReadWrongEndianess(0);
         EdFileClose();
-        edppDetermineNearest(1.0f);
-
-        if (original_flag == 0) {
-            edbits_particle_general_page = page_index;
-        } else if (original_flag == 5) {
-            edbits_particle_char_page = page_index;
-        } else if (original_flag == 1) {
-            edbits_particle_level_page = page_index;
-        }
-        return page_index;
+        return -1;
     }
 
     static __inline void edppDebrisSetTrigger(i32 handle, i32 first, i32 second, f32 variable) {
