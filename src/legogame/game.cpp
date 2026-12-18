@@ -3135,7 +3135,7 @@ void InitGameAfterConfig(void) {
     Level_RegisterGameConfigKeywords(LevelConfigKeywords_BeforeLoad, WorldLoadAfterKeywords);
     Suits_Init();
     Collection_Configure("chars\\collection.txt", &permbuffer_ptr, &permbuffer_end);
-    if ((u16)id_HANSOLOINDY != 0xffff && InCollectList_Index(id_HANSOLOINDY, NULL, 0) != -1 && TempCollectID != NULL) {
+    if (id_HANSOLOINDY != -1 && InCollectList_Index(id_HANSOLOINDY, NULL, 0) != -1 && TempCollectID != NULL) {
         TempCollectID->type = 0;
         TempCollectID->can_buy = 1;
         TempCollectID->price = 50000;
