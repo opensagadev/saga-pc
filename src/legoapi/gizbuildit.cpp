@@ -632,7 +632,9 @@ extern "C" {
     }
 
     void GizBuildit_Reset(GIZBUILDIT *buildit, WORLDINFO *world_ptr) {
-        buildit->availability_flags = (u16)((buildit->availability_flags & ~0x200u) | 3u);
+        buildit->availability.active = 1;
+        buildit->availability.visible = 1;
+        buildit->availability.reward_released = 0;
 
         buildit->start_position = buildit->position = buildit->file_position;
         buildit->bounds_radius = NuTrigTable[0x3000];
