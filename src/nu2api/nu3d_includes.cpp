@@ -3546,18 +3546,7 @@ extern "C" i32 rawClip(const NUVEC4 *input, NUVEC4 *output, i32, const NUVEC4 *p
                 ++count;
                 dst = out++;
                 f32 t = da / (da - db);
-                NUVEC4 delta;
-                delta.x = b->x - a->x;
-                delta.y = b->y - a->y;
-                delta.z = b->z - a->z;
-                NUVEC4 scaled;
-                scaled.x = delta.x * t;
-                scaled.y = delta.y * t;
-                scaled.z = delta.z * t;
-                NUVEC4 point;
-                point.x = a->x + scaled.x;
-                point.y = a->y + scaled.y;
-                point.z = a->z + scaled.z;
+                NUVEC4 point = *a + (*b - *a) * t;
                 dst->x = point.x;
                 dst->y = point.y;
                 dst->z = point.z;
@@ -3573,18 +3562,7 @@ extern "C" i32 rawClip(const NUVEC4 *input, NUVEC4 *output, i32, const NUVEC4 *p
             ++count;
             dst = out++;
             f32 t = -da / (db - da);
-            NUVEC4 delta;
-            delta.x = b->x - a->x;
-            delta.y = b->y - a->y;
-            delta.z = b->z - a->z;
-            NUVEC4 scaled;
-            scaled.x = delta.x * t;
-            scaled.y = delta.y * t;
-            scaled.z = delta.z * t;
-            __declspec(align(16)) NUVEC4 point;
-            point.x = a->x + scaled.x;
-            point.y = a->y + scaled.y;
-            point.z = a->z + scaled.z;
+            NUVEC4 point = *a + (*b - *a) * t;
             dst->x = point.x;
             dst->y = point.y;
             dst->z = point.z;
@@ -3791,35 +3769,29 @@ extern "C" i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *co
 }
 
 extern "C" void PostShadowComputeCapsule(const NUVEC4 *direction, const NUVEC4 *corners, NUVEC4 *center, NUVEC4 *endpoint, f32 *radius) {
-    *center = corners[0];
+    center->x = corners[0].x;
+    center->y = corners[0].y;
+    center->z = corners[0].z;
+    center->w = corners[0].w;
     for (i32 i = 1; i < 8; ++i) {
-        center->x += corners[i].x;
-        center->y += corners[i].y;
-        center->z += corners[i].z;
+        *center += corners[i];
     }
-    center->x = center->x * 0.125;
-    center->y = center->y * 0.125;
-    center->z = center->z * 0.125;
+    *center *= 0.125;
     *radius = 0.0f;
     f32 distance;
-    __declspec(align(16)) NUVEC4 delta;
     for (i32 i = 0; i < 8; ++i) {
-        delta.x = center->x - corners[i].x;
-        delta.y = center->y - corners[i].y;
-        delta.z = center->z - corners[i].z;
-        distance = (delta.x * delta.x + delta.y * delta.y) + delta.z * delta.z;
+        distance = (*center - corners[i]).LengthSq();
         if (distance > *radius) {
             *radius = distance;
         }
     }
     /* Passes the final vertex distance, after all maximum stores. */
     *radius = NuFsqrt(distance);
-    NUVEC scaled = {(f32)((f64)direction->x * 100.0), (f32)((f64)direction->y * 100.0), (f32)((f64)direction->z * 100.0)};
-    delta.x = center->x - scaled.x;
-    delta.y = center->y - scaled.y;
-    delta.z = center->z - scaled.z;
-    /* As in the original stack scratch, the fourth component is not assigned. */
-    OccluderVertexSet(endpoint, delta.x, delta.y, delta.z, delta.w);
+    NUVEC4 delta = *center - *direction * 100.0f;
+    endpoint->x = delta.x;
+    endpoint->y = delta.y;
+    endpoint->z = delta.z;
+    endpoint->w = delta.w;
 }
 
 /* point arrives in ECX and end in EDX; start and the radii are on the stack. Only two of EAX, ECX and EDX carry
