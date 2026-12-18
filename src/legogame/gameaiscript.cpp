@@ -6905,19 +6905,14 @@ extern "C" i32 Action_CycleCharacter(AISYS *sys, AISCRIPTPROCESS *processor, AIP
     }
 
     if (processor->action_data_5 != 0.0f) {
-        if (((APIOBJECT *)packet->owner)->character_data->game_character->run_speed >= processor->action_data_5) {
-            return 1;
+        if (((APIOBJECT *)packet->owner)->character_data->game_character->run_speed < processor->action_data_5) {
+            processor->action_timer += param_6;
+            if (processor->action_timer > processor->action_data_4) {
+                processor->action_timer = 0.0f;
+                object->player.pad->buttons_pressed |= GAMEPAD_TOGGLERIGHT;
+            }
         }
-    } else {
-        if (single_switch != 0) {
-            object->player.pad->buttons_pressed |= GAMEPAD_TOGGLERIGHT;
-        }
-        return 1;
-    }
-
-    processor->action_timer += param_6;
-    if (processor->action_timer > processor->action_data_4) {
-        processor->action_timer = 0.0f;
+    } else if (single_switch != 0) {
         object->player.pad->buttons_pressed |= GAMEPAD_TOGGLERIGHT;
     }
     return 1;
