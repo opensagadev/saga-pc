@@ -3244,7 +3244,7 @@ extern "C" void Hub_Update(WORLDINFO *world) {
     for (i32 episode = 0; episode < 6; ++episode) {
         Episode_IsComplete(HubEpisodeInfo[episode].data, &completed);
         if (completed == HubCompletedAreas) {
-            HubAreaInfo[(episode + 1) * HubAreasPerEpisode - 1].force_open = 1;
+            HubAreaInfo[episode * HubAreasPerEpisode + HubAreasPerEpisode - 1].force_open = 1;
         }
     }
     for (i32 i = 0; HubAreaInfo[i].area_name != NULL && selected_area == -1; ++i) {
