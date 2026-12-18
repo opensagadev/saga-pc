@@ -293,9 +293,9 @@ def structure_verdict(before, after):
 
 def record_verdict(before, after, open_before, open_after):
     """(functions without new text in config/functions-open.csv, summary): every function that still
-    differs and whose percent, structure or hints changed needs new `tried` or `lead` text, unless more
-    than RECORD_LIMIT changed at once."""
-    keys = ("objdiff_percent", "structure", "hints")
+    differs and whose percent or structure changed needs new `tried` or `lead` text, unless more than
+    RECORD_LIMIT changed at once. Hints alone do not count: they change when a callee is renamed."""
+    keys = ("objdiff_percent", "structure")
     changed = [new for old, new in still_different(before, after)
                if any(old.get(k) != new.get(k) for k in keys)]
     if len(changed) > RECORD_LIMIT:
