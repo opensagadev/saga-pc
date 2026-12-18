@@ -1723,8 +1723,11 @@ i32 GizForce_FindBestForceTarget(void *system_ptr, GAMEOBJECT *object) {
             PossibleForceTargets[count].force = force;
             PossibleForceTargets[count].animation = NULL;
             PossibleForceTargets[count].distance = distance;
-            PossibleForceTargets[count].index =
-                force->anim_set->objects != NULL ? force->anim_set->objects - system->anim_pool->objects : -1;
+            if (force->anim_set->objects != NULL) {
+                PossibleForceTargets[count].index = force->anim_set->objects - system->anim_pool->objects;
+            } else {
+                PossibleForceTargets[count].index = -1;
+            }
             ++count;
         }
     }
@@ -1775,10 +1778,10 @@ i32 GizForce_FindBestForceTarget(void *system_ptr, GAMEOBJECT *object) {
             }
         }
     }
-    los = object->player.gizforce_los_info;
     record = PossibleForceTargets;
     for (i = 0; i < count; ++i, ++record) {
-        if (los != NULL && record->index != -1 && !(los->clear_bits[record->index >> 5] & (1u << (record->index & 31)))) {
+        if (object->player.gizforce_los_info != NULL && record->index != -1 &&
+            !(object->player.gizforce_los_info->clear_bits[record->index >> 5] & (1u << (record->index & 31)))) {
             continue;
         }
         if (record->distance < best_distance) {
