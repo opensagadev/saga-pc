@@ -20746,13 +20746,13 @@ extern "C" {
                                ? effect->frequency / debris_thinning_level
                                : effect->frequency / (effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level));
         key->emission_epoch = emission_time;
-        emission_time += interval;
-        while (emission_time < end_time && ++count < 1000) {
-            DEBRISPARTICLE *particle = key->generator(key, effect, emission_time);
+        duration = emission_time + interval;
+        while (duration < end_time && ++count < 1000) {
+            DEBRISPARTICLE *particle = key->generator(key, effect, duration);
             if (effect->process_spheres != 0 && particle != NULL) {
-                DebrisProcessSpheres(particle, emission_time, effect, key, 0);
+                DebrisProcessSpheres(particle, duration, effect, key, 0);
             }
-            emission_time = interval + key->emission_epoch;
+            duration = interval + key->emission_epoch;
         }
     }
 
