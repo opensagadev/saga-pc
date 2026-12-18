@@ -5322,11 +5322,12 @@ static i32 AIMoveFindNearestSpecialRouteNode(AIPATH *path, NUVEC *destination, i
 }
 
 i32 AIPathSpecialRouteReaches(AISYS *system, AIPATH *path, AIPATH *target) {
+    AIPATHNODELINK *links = path->special_routes;
     i32 index;
     i32 route_index;
     AIPATHSPECIALROUTE *route;
     for (index = 0; index < path->special_route_count; ++index) {
-        route = &system->path_sys->special_routes[path->special_routes[index].special_route_index];
+        route = &system->path_sys->special_routes[links[index].special_route_index];
         /* The inner loop advances the outer index and recurses with unchanged arguments, as in the original. */
         for (route_index = 0; route_index < route->path_count; ++index) {
             if (route->paths[route_index] == target) {
