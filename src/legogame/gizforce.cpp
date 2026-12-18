@@ -1353,7 +1353,7 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
         i32 still_rising;
         i32 playing_forwards;
         i32 updating_animation;
-        i32 started_shaking = 0;
+        i32 started_shaking;
         GAMEANIMOBJ *object;
         GIZFORCEGROUP *group;
         if (force->using_object != NULL && force->group != NULL && (force->runtime_flags & GIZFORCE_IN_STACK) == 0 &&
@@ -1365,6 +1365,7 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
         }
         user = force->using_object;
         force->using_object = NULL;
+        started_shaking = 0;
         playing_forwards = 0;
         updating_animation = 0;
         force->being_used = user != NULL;
