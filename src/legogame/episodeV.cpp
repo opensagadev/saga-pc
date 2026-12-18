@@ -1354,17 +1354,10 @@ u8 aicreature_sets_alive[16] = {0};
 extern "C" void HothBattle_ManageBackgroundCreatures(void) {
     u8 wave_types = 0;
     AILOCATORSET *set = AIPathFindLocatorSet(WORLD->ai_sys, "spawn");
-    i32 type;
-    i32 last;
-    i32 index;
-    f32 radius;
-    AILOCATOR *spawn;
-    i32 count;
-    GAMEOBJECT *object;
     if (NOAICREATURES != 0) {
         return;
     }
-    for (type = 0; type < melee.creature_count; ++type) {
+    for (i32 type = 0; type < melee.creature_count; ++type) {
         i16 id = melee.waves[type].character_id;
         if (id == id_PROBEDROID) {
             wave_types |= 1;
@@ -1376,20 +1369,20 @@ extern "C" void HothBattle_ManageBackgroundCreatures(void) {
             wave_types |= 8;
         }
     }
-    radius = apicharsys->char_data[id_PROBEDROID].collision_radius;
+    f32 radius = apicharsys->char_data[id_PROBEDROID].collision_radius;
     while (aicreature_sets_alive[0] < 5 && (wave_types & 1) == 0) {
-        spawn = getSpawnLocator(radius, "spawn");
+        AILOCATOR *spawn = getSpawnLocator(radius, "spawn");
         if (spawn == NULL) {
             return;
         }
-        object =
+        GAMEOBJECT *object =
             AddDynamicCreature(id_PROBEDROID, &spawn->position, spawn->rotation, "Probe", &spawn->path_info, NULL, 1, NULL, NULL, 0, 1);
         if (object == NULL) {
             break;
         }
         object->portal_flags |= APIOBJECT_CAN_SHOOT_OBSTRUCTIONS;
-        count = set->locator_count;
-        for (index = 0; index < count; ++index) {
+        i32 count = set->locator_count;
+        for (i32 index = 0; index < count; ++index) {
             if (&WORLD->ai_sys->locators[set->locator_entries[index]] == spawn) {
                 object->ai_packet.locator = &WORLD->ai_sys->locators[set->locator_entries[index]];
                 set->assigned[index] = object->object_id;
@@ -1397,9 +1390,10 @@ extern "C" void HothBattle_ManageBackgroundCreatures(void) {
             }
         }
     }
-    last = -1;
-    for (index = 5; index >= 0; --index) {
-        object = melee.background_creatures[index];
+
+    i32 last = -1;
+    for (i32 index = 5; index >= 0; --index) {
+        GAMEOBJECT *object = melee.background_creatures[index];
         if (object == NULL) {
             continue;
         }
@@ -1411,30 +1405,32 @@ extern "C" void HothBattle_ManageBackgroundCreatures(void) {
             melee.background_creatures[index] = NULL;
         } else {
             melee.background_creatures[index] = melee.background_creatures[last];
-            melee.background_creatures[last--] = NULL;
+            melee.background_creatures[last] = NULL;
+            --last;
         }
     }
+
     radius = apicharsys->char_data[id_ATST_LOWRES].collision_radius * 2.0f;
     while (aicreature_sets_alive[2] < 6 && (wave_types & 4) == 0) {
-        spawn = getSpawnLocator(radius, "spawn");
+        AILOCATOR *spawn = getSpawnLocator(radius, "spawn");
         if (spawn == NULL) {
             return;
         }
-        object =
+        melee.background_creatures[last + 1] =
             AddDynamicCreature(id_ATST_LOWRES, &spawn->position, spawn->rotation, "rider", &spawn->path_info, NULL, 1, NULL, NULL, 0, 3);
-        melee.background_creatures[++last] = object;
-        if (object == NULL) {
+        if (melee.background_creatures[last + 1] == NULL) {
             return;
         }
-        object->portal_flags |= APIOBJECT_CAN_SHOOT_OBSTRUCTIONS;
-        count = set->locator_count;
-        for (index = 0; index < count; ++index) {
+        melee.background_creatures[last + 1]->portal_flags |= APIOBJECT_CAN_SHOOT_OBSTRUCTIONS;
+        i32 count = set->locator_count;
+        for (i32 index = 0; index < count && melee.background_creatures[last + 1] != NULL; ++index) {
             if (&WORLD->ai_sys->locators[set->locator_entries[index]] == spawn) {
-                object->ai_packet.locator = &WORLD->ai_sys->locators[set->locator_entries[index]];
-                set->assigned[index] = object->object_id;
+                melee.background_creatures[last + 1]->ai_packet.locator = &WORLD->ai_sys->locators[set->locator_entries[index]];
+                set->assigned[index] = melee.background_creatures[last + 1]->object_id;
                 break;
             }
         }
+        ++last;
     }
 }
 
