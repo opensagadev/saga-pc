@@ -23571,13 +23571,12 @@ extern "C" {
             SCENE_SPECIAL_TRANSFORM *special;
             NUGSCN_ANIM_LOOKUP *lookup;
             ANI3_HEADER *animation;
-            i32 visible;
+            i32 visible = 1;
             f32 end_frame;
             if (instance->animation_index >= gscn->num_instance_animation_data) {
                 continue;
             }
             special = &((SCENE_SPECIAL_TRANSFORM *)display->specials)[instance->instance_index];
-            visible = 1;
             if ((special->flags & 2) == 0) {
                 visible = 0;
             }
