@@ -96,7 +96,7 @@ def main(argv=None):
     names = load_names(ROOT / "config" / "symbols.csv")
     report = json.loads((ROOT / "matching.json").read_text())
     for function in report["functions"]:
-        if function["exact_match"] or not function["objects"] or (function["target_size"] or 0) < args.min_size:
+        if function["status"] != "different" or (function["target_size"] or 0) < args.min_size:
             continue
         unit = function["units"][0]
         if not any(unit.startswith(prefix) for prefix in args.prefixes):

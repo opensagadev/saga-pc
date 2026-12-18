@@ -98,7 +98,8 @@ def _rank(entry):
 
 
 def load_report(path: Path) -> Report:
-    """Headline measures and functions by address from a matching.json (format 2)."""
+    """Headline measures and functions by address from a matching.json (format 2, or 3 without per-copy
+    "objects" and hashes)."""
     with path.open(encoding="utf-8") as file:
         report = json.load(file)
     if not isinstance(report, dict) or not isinstance(report.get("functions"), list):

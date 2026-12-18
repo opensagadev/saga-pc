@@ -57,6 +57,21 @@ class MatchingDiffTests(unittest.TestCase):
         self.assertIn("### Changes by unit", grouped)
         self.assertIn("(2 of 5)", grouped)
 
+    def test_old_format_base_compares_with_committed_head(self):
+        from tools import match
+        base = report([function("Kept", 0x401000, exact=True), function("Gained", 0x401010, score=80.0)], 1)
+        base["inputs"], base["objects"] = {"Makefile": "0" * 64}, {"build/a.obj": "1" * 64}
+        head = report([function("Kept", 0x401000, exact=True), function("Gained", 0x401010, exact=True)], 2)
+        head.update(format_version=3, data=[], inputs={}, objects={})
+        old = self.load("old.json", base)
+        path = Path(self.tmp.name) / "new.json"
+        match.write_committed(path, head)
+        self.assertNotIn('"objects"', path.read_text())
+        new = matching_diff.load_report(path)
+        changes = matching_diff.compare(old.functions, new.functions)
+        self.assertEqual([c.current.label for c in changes], ["Gained"])
+        self.assertEqual(new.exact_functions, 2)
+
     def test_aliases_count_once_with_the_best_entry(self):
         rows = [function("??_EThing@@UAEPAXI@Z", 0x402000, status="unknown size", unit=None),
                 function("??_GThing@@UAEPAXI@Z", 0x402000, exact=True)]
