@@ -3,11 +3,11 @@
 This is the PC game, so a `Pc`, `_PC` or `_pc` marker only says something where the thing is specific to the
 PC. The cleanup removed the markers that existed only to tell a PC record or function from its Android twin
 (`GIZMO_PC`, `ApplyPc`, `texture_pc`): the twin was either the same thing (one record now) or a different
-thing (a descriptive name now). A name invented for PC-only code may carry a `Pc` suffix (AGENTS.md).
+thing (a descriptive name now). A name invented for PC-only code may carry a `Pc` suffix
+([source rules](../source-rules.md)).
 
 oddscan's `pc-suffix` class counts the markers in code identifiers (strings and comments are not counted):
-`python3 tools/scan/oddscan.py --list --class pc-suffix`. Its budget only goes down, so a new marker needs a
-reviewed line in `config/budget-raises.txt`. The names kept by the cleanup are below.
+`python3 tools/scan/oddscan.py --list --class pc-suffix`. The names kept by the cleanup are below.
 
 ## Kept
 

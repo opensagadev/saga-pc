@@ -472,7 +472,7 @@ def class_counts(records):
 
 
 def check_budget(args):
-    """Compare the class counts of all src/ units with the budget (budgets only go down)."""
+    """Compare the class counts of all src/ units with the budget (tools/scan/budget.py)."""
     src, facts = scan(clang_jobs(args.jobs), debug=False)
     records, failures = records_for(units_under([]), src, facts)
     if failures:
@@ -482,12 +482,11 @@ def check_budget(args):
         return 1
     counts = class_counts(records)
     if args.write_budget:
-        budget.write(args.budget, budget.lowered(budget.load(args.budget), counts) if args.budget.is_file()
-                     else counts)
+        budget.write(args.budget, budget.lowered(budget.load(args.budget), counts))
         print(f"declscan: budget {json.dumps(budget.load(args.budget))}")
         return 0
-    over, under = budget.compare(counts, budget.load(args.budget))
-    status = budget.report("declscan", over, under, "python3 tools/scan/declscan.py --write-budget")
+    status, over = budget.check("declscan", counts, budget.load(args.budget),
+                                "python3 tools/scan/declscan.py --write-budget")
     if over:
         classes = "".join(cls for cls, _, _ in over)
         print(f"declscan: new file-scope declarations in units; list them with "

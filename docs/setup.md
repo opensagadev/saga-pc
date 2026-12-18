@@ -31,7 +31,8 @@ each by default (`SAGA_CLANG_JOBS` or `--jobs` changes it).
 
 ## Original executable
 
-Put your own `LEGOStarWarsSaga.exe` in `res/` (a symlink works). The supported
+Put your own `LEGOStarWarsSaga.exe` at `res/orig/LEGOStarWarsSaga.exe` (a symlink
+works); the tools read it from there (`config/project.json`). The supported
 file is 5,111,808 bytes with SHA-256
 `239f6c09b73e5764ced7469f158b621ff34c9984b5b0a850fe77248add259113`.
 Never commit original game files, assets, compiler binaries, SDK files or
@@ -58,13 +59,15 @@ the functions of both archives in retail and records their members in
 `config/library-objects.json`; `match.py` compares them like compiled sources.
 
 ```text
-config/          target and tool pins, symbol map, layout and unit tables, budgets
+config/          target and tool pins, symbol map, layout and unit tables, scan limits
 src/nu2api/      engine, resources, rendering and Windows platform services
 src/legoapi/     characters, movement, world loading, menus and gameplay
 src/legogame/    the game library of The Complete Saga
 src/gameapi/     objects, AI, scripts and collision
 src/gamelib/, src/gameframework/, src/editor/  shared game library, framework and level editor
 src/debug/       Debug-only diagnostics
+src/externals/   the native Bink ABI declarations
+src/MechInputTouch/  the packet types of the per-frame thing processing
 lib/ogg-vorbis/  fetched adapted Ogg/Vorbis sources (DEPENDENCIES.md)
 tools/           build, checks and matching (docs/tools.md)
 build/           objects, executables, objdiff reports, pinned tools (ignored)

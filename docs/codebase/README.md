@@ -1,8 +1,8 @@
 # Codebase rules
 
-The source should read like a hand-written codebase and still compile to identical code. These pages
-state the rules for that and what is left to do. Most rules are enforced by the scans of
-`make check-core`, each held to a budget that may only go down ([CI checks](../ci-checks.md)).
+These pages explain how the source is organised and the scans that check it. The allowed and banned
+source forms are in [the source rules](../source-rules.md); what CI enforces is in
+[CI checks](../ci-checks.md).
 
 | Page | Rule or topic | Scan |
 |---|---|---|

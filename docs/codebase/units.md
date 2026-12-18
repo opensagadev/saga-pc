@@ -103,9 +103,8 @@ unchanged.
 
 ## Progress and open work
 
-`python3 tools/unitmap.py --progress` on 2026-11-30: of 273 compilands, 165 have all their code in the
-target file, 34 are still split over several files, 2 need only a rename or an extension change, and 72 are
-undetermined. 12,021 of 13,592 implemented functions are in their target file.
+`python3 tools/unitmap.py --progress` prints how many compilands have all their code in their target file,
+how many are split or undetermined, and how many implemented functions are in their target file.
 
 A move between compilands changes inlining, header-static copies, data and string order and COMDAT
 placement, so every move is its own change: `tools/fix/unitize.py plan|apply ADDRESS` moves a range into its
@@ -115,14 +114,11 @@ file's old path before renaming it (the Makefile and a few tools name files).
 
 Open:
 
-- The split compilands (`--progress --verbose` lists them). Moves deferred during the gathering because
-  they lost an exact function: `ResetPlayer` (needs
+- The split compilands (`--progress --verbose` lists them). Moves that lost an exact function and wait: `ResetPlayer` (needs
   `Player_StartPos` in view), `LoadPartFile` (after the `parts` split), `StreakBezierPointPrivate` (the
   pulses/streaks boundary), the FMV player and control files into `dsplay_bink`, `memorymanager.cpp` into
   `supportall`, the register-ABI statics of `VertexDeclarations`, `WinMain` and `PcArgc` in
   `nuwin32/windows.cpp`, and C++ pieces of C compilands (the FMV texture functions into `nurain.c`).
-  `rtl.c` and `rtlhelper.cpp` are now the one C++ unit `gameapi/rtl.cpp` (retail inlines `fogAlloc`
-  into `FogHelper::CreateObject`).
 - Undetermined compilands: the network library (0x60dee0-0x617c10), the shader compiler and parser
   (0x7493e0, 0x74bae0), nusound3 PC (0x698fe0-0x69a180), input and options (0x6d3070, 0x6dafa0-0x6dbab0),
   0x401810, 0x458470, 0x4200c0 and 0x491b90.

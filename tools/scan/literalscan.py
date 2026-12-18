@@ -53,7 +53,7 @@ name config/symbols.csv maps to another address is not changed: retail has the
 same text twice, so this copy is an object of its own; list it in the keep
 file. Neither is one whose uses sit under different `#pragma const_seg`
 settings (they would be two literals). `--check` also fails on a keep entry
-that matches no candidate. Budgets only go down (tools/scan/budget.py --guard).
+that matches no candidate. Ceilings and report counters: tools/scan/budget.py.
 """
 import argparse
 import bisect
@@ -552,12 +552,12 @@ def main(argv=None):
         return 0
     if args.write_budget:
         old = budget.load(args.budget)
-        budget.write(args.budget, budget.lowered(old, current) if old else current)
+        budget.write(args.budget, budget.lowered(old, current))
         print(f"Wrote {args.budget.relative_to(ROOT) if args.budget.is_relative_to(ROOT) else args.budget}")
         return 0
     if args.check:
-        over, under = budget.compare(current, budget.load(args.budget))
-        status = budget.report("literalscan", over, under, "python3 tools/scan/literalscan.py --write-budget")
+        status, over = budget.check("literalscan", current, budget.load(args.budget),
+                                    "python3 tools/scan/literalscan.py --write-budget")
         for row in stale:
             print(f"literalscan: config/literalscan-keep.csv lists {row['file']} {row['name']}, "
                   "which is not a constant the scan finds", file=sys.stderr)

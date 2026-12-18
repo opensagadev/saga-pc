@@ -11,12 +11,14 @@ import sys
 
 if __package__:
     from . import diffclass, idiomscan
+    from .matching import fingerprint
     from .binary import COFF, _COFFAnalysis, _PreparedBindings, compare_data, relocate_function, write_function
     from .lib import (ROOT, DefinitionIndex, bindings_for, compiled_objects, dependency_files, covered_bytes,
                       digest, external_symbols, load_code_groups, prepare_code_group_objects, library_objects, load_json, load_symbols, mapping_progress, number, object_path, project, retail, section_mapping_progress, sha256)
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from tools import diffclass, idiomscan
+    from tools.matching import fingerprint
     from tools.binary import COFF, _COFFAnalysis, _PreparedBindings, compare_data, relocate_function, write_function
     from tools.lib import (ROOT, DefinitionIndex, bindings_for, compiled_objects, dependency_files, covered_bytes,
                      digest, external_symbols, load_code_groups, prepare_code_group_objects, library_objects, load_json, load_symbols, mapping_progress, number, object_path, project, retail, section_mapping_progress, sha256)
@@ -692,9 +694,9 @@ def print_diff(diff, symbol_name):
 
 
 def input_hashes(config):
-    """Hashes of every file a report depends on (matching.json "inputs")."""
+    """Hashes of every file a report depends on (summary.json "inputs")."""
     inputs = [ROOT / "Makefile", *sorted((ROOT / "src").rglob("*.h")),
-              *sorted((ROOT / "config").glob("*")),
+              *sorted(p for p in (ROOT / "config").glob("*") if p != fingerprint.OPEN),  # agents' notes
               *sorted((ROOT / "tools").rglob("*.py")), *sorted((ROOT / "tools").rglob("*.def")),
               *sorted((ROOT / "src").rglob("*.cpp")),
               *sorted((ROOT / "src").rglob("*.c"))]
@@ -709,16 +711,42 @@ def object_hashes(objects):
             for unit, obj in sorted(objects.items())}
 
 
+def committed(report):
+    """matching.json: the report without what changes on every rebuild and no tool reads from it (the
+    input and object hashes, the data member proof and each row's per-copy "objects" with their
+    byte hashes and comparison stems). build/objdiff/summary.json keeps the whole report."""
+    kept = {k: v for k, v in report.items() if k not in ("inputs", "objects", "data_member_proof")}
+    for kind in ("functions", "data"):
+        kept[kind] = [{k: v for k, v in row.items() if k != "objects"} for row in report[kind]]
+    return kept
+
+
+def write_committed(path, report):
+    """Write matching.json with one list entry (function, data symbol, ...) per line, so a rebuild
+    diffs by row; rows keep the address order of config/symbols.csv."""
+    parts = []
+    for key, value in committed(report).items():
+        if isinstance(value, list) and value:
+            text = "[\n" + ",\n".join("    " + json.dumps(item) for item in value) + "\n  ]"
+        else:
+            text = json.dumps(value, indent=2).replace("\n", "\n  ")
+        parts.append(f"  {json.dumps(key)}: {text}")
+    Path(path).write_text("{\n" + ",\n".join(parts) + "\n}\n")
+
+
 def refresh(path=None):
-    """Re-record input, object and member-proof hashes of an existing report whose objects kept their code,
-    data and relocations (tools/proof.py checks that first); every comparison result stays as it is."""
-    path = path or ROOT / "matching.json"
+    """Re-record the input, object and member-proof hashes in build/objdiff/summary.json for objects that
+    kept their code, data and relocations (tools/proof.py checks that first); every comparison result
+    stays as it is. matching.json carries none of these hashes and is left alone."""
+    path = Path(path or OUT / "summary.json")
     config = project()
-    result = json.loads(Path(path).read_text())
+    report = json.loads((ROOT / "matching.json").read_text())
+    # A fresh clone has no summary yet: start it from the committed report.
+    result = json.loads(path.read_text()) if path.is_file() else report
     objects = compiled_objects()
     result["inputs"] = input_hashes(config)
     result["objects"] = object_hashes(objects)
-    if "data_member_proof" in result:
+    if "data_members" in report:
         if __package__:
             from .data_members import evaluate_members
         else:
@@ -726,15 +754,16 @@ def refresh(path=None):
         records = load_symbols()
         grouped = prepare_code_group_objects(objects, load_code_groups(config), records)
         members, proof = evaluate_members(config, grouped, records, config["target"], retail(config["target"]))
-        if members != result.get("data_members"):
+        if members != report["data_members"]:
             raise ValueError("Typed data members changed: run tools/match.py --update")
         result["data_member_proof"] = repository_paths(proof)
-    Path(path).write_text(json.dumps(result, indent=2) + "\n")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(result, indent=2) + "\n")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--update", action="store_true", help="Update matching.json and the README badge")
+    parser.add_argument("--update", action="store_true", help="Update matching.json, the README badges and config/functions-open.csv")
     parser.add_argument("--function", help="Show one function by linker name, C shorthand or original VA")
     parser.add_argument("--require-match", action="store_true", help="Fail if any selected implemented symbol differs")
     args = parser.parse_args()
@@ -802,6 +831,7 @@ def main():
                 migrations = reviewed_migrations(previous_report, members, standalone, restorations)
     externals = external_symbols(pe, records, objects, definition_index=definition_index)
     bindings = bindings_for(records)
+    name_of = fingerprint.namer(records)
     # Normalise the bindings once, not on every relocation.
     prepared = _PreparedBindings(bindings)
     written = {path.name for path in OUT.iterdir()}
@@ -895,6 +925,9 @@ def main():
                 fresh[key] = hit
                 if original != base and "diff_class" not in row:
                     row.update({k: v for k, v in hit.items() if k != "stem"})
+                if original != base and "structure" not in row and diffclass.available():
+                    # Not cached: the hints carry symbol names, which change without the bytes.
+                    row.update(fingerprint.fields(original, base, va, name_of))
             row["objects"].append(result)
         row["exact_match"] = all(result["exact_match"] for result in row["objects"])
         row["status"] = "exact" if row["exact_match"] else "different"
@@ -933,7 +966,7 @@ def main():
     if inlined:
         print(f"Recorded {len(inlined)} inlined symbols as part of their callers; "
               "no standalone address or byte coverage is assigned.")
-    result = {"format_version": 2, "target_sha256": target["sha256"],
+    result = {"format_version": 3, "target_sha256": target["sha256"],
               "compiler": load_json(ROOT / "config/toolchain.json")["version"],
               "objdiff_version": cli_pin["version"],
               "inputs": input_hashes(config),
@@ -978,7 +1011,8 @@ def main():
     (OUT / "summary.json").write_text(json.dumps(result, indent=2) + "\n")
     if args.update:
         update_badge(result["progress"])
-        (ROOT / "matching.json").write_text(json.dumps(result, indent=2) + "\n")
+        write_committed(ROOT / "matching.json", result)
+        fingerprint.write_open(functions)  # config/functions-open.csv: one row per differing function
         stats = result["progress"]
         print(f"Objdiff fuzzy: {stats['objdiff_fuzzy_percent']:.3f}% across "
               f"{stats['objdiff_total_code']} compared original code bytes")

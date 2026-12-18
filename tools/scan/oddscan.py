@@ -14,8 +14,8 @@ block or at file scope. It needs no compiler and no originals.
     python3 tools/scan/oddscan.py --check            # fail if a class exceeds config/oddscan-budget.json
     python3 tools/scan/oddscan.py --write-budget     # lower the budget to the current counts
 
-`--check` only fails on growth; a class that shrank is reported so the budget
-can be lowered. Budgets only go down (tools/scan/budget.py --guard). Vendored sources (lib/ogg-vorbis, fetched by tools/dependencies.py)
+`--check` fails when a ceiling class exceeds its ceiling; a ceiling above its count is reported so it
+can be lowered. Report classes never fail (tools/scan/budget.py). Vendored sources (lib/ogg-vorbis, fetched by tools/dependencies.py)
 are scanned and reported separately when present, never budgeted.
 
 The magic-number analysis keys a field by its member name and resolves it to a
@@ -97,7 +97,7 @@ CLASSES = [
     ("placeholder-field", "c", "unk_/pad_/field_0xNN/padNN identifiers"),
     ("hex-name", "c", "address-named symbols (FUN_/DAT_/sub_/data_0x.., Foo67e8), older forms"),
     ("address-name", "c", "standard address names fun_XXXXXXXX/dat_XXXXXXXX in src/ and config/symbols.csv "
-                          "(config/symbols.md): shrinks by naming"),
+                          "(docs/mapping/symbols.md): shrinks by naming"),
     ("candidate-name", "c", "identifiers with a _candidate suffix"),
     ("pc-suffix", "c", "identifiers with a pc platform marker (FooPc, FOO_PC, foo_pc, foo_pc_s) in code; the kept "
                        "names are listed in docs/codebase/names.md"),
@@ -129,8 +129,7 @@ CLASSES = [
     ("data-file", "h", f"file of more than {DATA_FILE_LINES} lines with under 2% blank lines (tables, generated look)"),
     ("commented-code", "h", "comment line that reads as code (commented-out code)"),
     ("multi-declaration", "h", "declaration with more than one declarator (`u32 a : 2, b : 1;`, `int *p, n;`, "
-                               "`typedef struct X {...} X, *PX;`): fields, globals, locals, typedefs; "
-                               "tools/fix/onedecl.py splits them"),
+                               "`typedef struct X {...} X, *PX;`): fields, globals, locals, typedefs"),
     ("enum-anonymous", "g", "anonymous enum"),
     ("enum-value-name", "g", "enum member named by its value (FOO_0x10, STATE_3)"),
 ]
@@ -1371,17 +1370,17 @@ def main(argv=None):
     counts = {row["class"]: row["count"] for row in result["classes"]}
     if args.write_budget:
         old = load_budget(args.budget)
-        budget.write(args.budget, budget.lowered(old, counts) if old else counts)
+        budget.write(args.budget, budget.lowered(old, counts))
         print(f"Wrote {args.budget.relative_to(ROOT) if args.budget.is_relative_to(ROOT) else args.budget}")
         return 0
     if args.check:
-        over, under = budget.compare(counts, load_budget(args.budget))
-        status = budget.report("oddscan", over, under, "python3 tools/scan/oddscan.py --write-budget")
+        status, over = budget.check("oddscan", counts, load_budget(args.budget),
+                                    "python3 tools/scan/oddscan.py --write-budget")
         if over:
             print("oddscan: list a class with python3 tools/scan/oddscan.py --list --class NAME "
                   "(docs/codebase/cleanup.md)", file=sys.stderr)
         else:
-            print(f"oddscan: all {len(result['classes'])} classes within budget")
+            print(f"oddscan: all {len(result['classes'])} classes within their ceilings")
         return status
     if args.json:
         json.dump(result, sys.stdout, indent=1, sort_keys=False)

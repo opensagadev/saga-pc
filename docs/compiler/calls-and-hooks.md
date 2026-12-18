@@ -229,7 +229,7 @@ likewise). And a small helper that calls the hook is no longer inlined into its 
 ConditionsParseFinalise). So for a hook that retail tail-calls or that sits in an inlined helper, the stand-in is
 not what retail had; those hooks (0x512850, 0x5c12e0) stay empty until the real form is known.
 
-### A callee that inlines a helper kills the caller's memory (round 82)
+### A callee that inlines a helper kills the caller's memory
 
 Stores through a parameter do not kill the caller's memory: `PickupSetRotationX(&matrix, angle)` writes
 only through `matrix`, and the caller keeps `pickup->rotation` in a register across the call. A call to a

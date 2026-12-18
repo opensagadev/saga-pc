@@ -134,7 +134,7 @@ of the next word). `NUMTLATTRIB` is now the 8-byte pair of attribute words of a 
 
 ## A load or store moved together with another change
 
-Worked through in round 60; each one is its own source shape.
+Each one is its own source shape.
 
 - **A helper that writes two members in one chained assignment.** `ReplicatorData::SetMemory` is
   `start = cursor = memory; end = memory + size;`. Inlined, the copy of the address goes to `start` and
