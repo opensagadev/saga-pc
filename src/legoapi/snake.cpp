@@ -126,8 +126,9 @@ void UpdateSnakeBody(GAMEOBJECT *object) {
         offset.z = -(object->snake_body->scale * SnakeSegmentSpacing);
         NuVecRotateY(&offset, &offset, object->snake_body->segments[index].yaw);
         NuVecAdd(&position, &object->snake_body->segments[index].position, &offset);
-        ground = GameShadow(NULL, &position, 5.0f, 0x1f);
-        if (ground == 2000000.0f) {
+        f32 shadow_height = GameShadow(NULL, &position, 5.0f, 0x1f);
+        ground = shadow_height;
+        if (shadow_height == 2000000.0f) {
             ground = object->snake_body->segments[index].position.y;
         }
         if (object->snake_body->segments[index].ground_height == 1000000000.0f) {
