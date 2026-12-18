@@ -766,7 +766,7 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
                 ShopLockedScale = 1.5f;
                 return 0;
             }
-            if (Game.coins < (u32)items[index].price) {
+            if (CheckCash(items, index) == 0) {
                 CoinTotalScale = 1.5f;
                 return -1;
             }
@@ -774,13 +774,14 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
                 return 1;
             }
             AddToCompletionPoints(POINTS_PER_CHARACTER);
-            break;
+            BuyShopItem(items, index, 1);
+            return 1;
         case SHOP_SHELF_HINTS:
             id = items[index].item_id;
             if (items[index].unlocked == 1 || items[index].price == 0) {
                 return 1;
             }
-            if (Game.coins < (u32)items[index].price) {
+            if (CheckCash(items, index) == 0) {
                 CoinTotalScale = 1.5f;
                 return -1;
             }
@@ -800,7 +801,7 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
                 ShopLockedScale = 1.5f;
                 return 0;
             }
-            if (Game.coins < (u32)items[index].price) {
+            if (CheckCash(items, index) == 0) {
                 CoinTotalScale = 1.5f;
                 return -1;
             }
@@ -816,7 +817,7 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
                 ShopLockedScale = 1.5f;
                 return 0;
             }
-            if (Game.coins < (u32)items[index].price) {
+            if (CheckCash(items, index) == 0) {
                 CoinTotalScale = 1.5f;
                 return -1;
             }
