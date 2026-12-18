@@ -11323,19 +11323,9 @@ extern "C" {
             batch = group->data;
             while (batch->header.kind >= 0) {
                 shape = batch->polygons;
-                for (shape_index = 0; shape_index < batch->header.count; ++shape_index, ++shape) {
-                    if (*(u32 *)&shape->normals[0].x == NU_FLOAT_NAN_BITS || *(u32 *)&shape->normals[0].y == NU_FLOAT_NAN_BITS ||
-                        *(u32 *)&shape->normals[0].z == NU_FLOAT_NAN_BITS) {
-                        shape->normals[0].x = 0;
-                        shape->normals[0].z = 0;
-                        shape->normals[0].y = 1;
-                    }
-                    if (*(u32 *)&shape->normals[1].x == NU_FLOAT_NAN_BITS || *(u32 *)&shape->normals[1].y == NU_FLOAT_NAN_BITS ||
-                        *(u32 *)&shape->normals[1].z == NU_FLOAT_NAN_BITS) {
-                        shape->normals[1].x = 0;
-                        shape->normals[1].z = 0;
-                        shape->normals[1].y = 1;
-                    }
+                for (shape_index = batch->header.count; shape_index > 0; --shape_index, ++shape) {
+                    NuVecCheckForSNANs(&shape->normals[0]);
+                    NuVecCheckForSNANs(&shape->normals[1]);
 
                     if (shape->material[1] > 0xef) {
                         legacy_material = shape->material[1];
