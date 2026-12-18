@@ -860,13 +860,14 @@ GAMEOBJECT *CarWashHack = 0;
 extern "C" void VehicleCollisionCode(GAMEOBJECT *object) {
     i32 speeder_level;
     i32 debris_type;
-    i32 effect;
     i32 damage;
     i32 angle;
     f32 random_height;
     NUVEC normal;
     NUVEC reverse_velocity;
     NUVEC debris_position;
+    NUVEC *contact_position;
+    NUVEC *contact_normal;
 
     if (object->player.character_context != CHARACTER_CONTEXT_NONE && object->player.character_context != CHARACTER_CONTEXT_BARREL_ROLL) {
         return;
@@ -879,6 +880,8 @@ extern "C" void VehicleCollisionCode(GAMEOBJECT *object) {
         return;
     }
 
+    contact_position = &object->contact_position;
+    contact_normal = &object->contact_normal;
     debris_position = object->contact_position;
     random_height = (f32)(qrand() * (object->bounds_half_height / 65535.0));
     debris_position.y = object->contact_position.y - object->bounds_half_height * 0.5f + random_height;
@@ -890,22 +893,21 @@ extern "C" void VehicleCollisionCode(GAMEOBJECT *object) {
         debris_type = -1;
     }
     if (debris_type != -1) {
-        effect = debris_type;
-        debris_type = 101;
         if (object->id == (u16)id_SPEEDERBIKE) {
             qrand();
             qrand();
         }
-        AddVariableShotDebrisEffectTimed1(WORLD->game_debris_sys->entries[effect].effect, &debris_position, 52, FRAMETIME, 0, 0, NULL);
+        AddVariableShotDebrisEffectTimed1(WORLD->game_debris_sys->entries[debris_type].effect, &debris_position, 52, FRAMETIME, 0, 0, NULL);
+        debris_type = 101;
     }
-    if (!(object->contact_normal.y <= 0.574f) || !(object->contact_normal.y >= -0.574f)) {
+    if (!(contact_normal->y <= 0.574f) || !(contact_normal->y >= -0.574f)) {
         return;
     }
     if (!(object->horizontal_velocity_magnitude > object->character_data->game_character->idle_speed)) {
         return;
     }
 
-    NuVecNorm(&normal, &object->contact_normal);
+    NuVecNorm(&normal, contact_normal);
     reverse_velocity = object->player.reset_velocity;
     NuVecNorm(&reverse_velocity, &reverse_velocity);
     reverse_velocity.x = -reverse_velocity.x;
@@ -928,7 +930,7 @@ extern "C" void VehicleCollisionCode(GAMEOBJECT *object) {
     }
     ObjHitObj(NULL, object, damage, 0, 0, 1);
     if (debris_type != -1) {
-        AddGameDebris(WORLD->game_debris_sys, debris_type, &object->contact_position);
+        AddGameDebris(WORLD->game_debris_sys, debris_type, contact_position);
     }
 }
 
