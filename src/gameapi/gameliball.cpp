@@ -20814,6 +20814,7 @@ extern "C" {
         DEBRIS_RENDER_CHUNK *chunk;
         NUMTX matrix;
         NUVEC position;
+        i32 visible;
         i32 drawn = 0;
         if (debris_suspended != 0) {
             return;
@@ -20844,9 +20845,9 @@ extern "C" {
                     continue;
                 }
             }
+            visible = 1;
             if (key != NULL) {
                 i32 assigned = 0;
-                i32 visible = 1;
                 i32 i;
                 for (i = 0; i < 8; ++i) {
                     if (effect->particle_keys[i] != -1 && &debkeydata[effect->particle_keys[i]] == key) {
@@ -20894,6 +20895,7 @@ extern "C" {
                 position.y = chunk->position.y;
                 position.z = chunk->position.z;
             }
+            drawn = 1;
             NuMtxTranslate(&matrix, &position);
             if (pass == 4) {
                 NuMtxMulVU0(&matrix, &matrix, NuCameraGetMtx());
@@ -20925,7 +20927,6 @@ extern "C" {
                                     &matrix, 0, effect->particle_parameter_a, effect->particle_parameter_b, effect->clip_extent,
                                     effect->camera_cutoff_radius);
             }
-            drawn = 1;
         }
         if (drawn != 0) {
             g_renderingDebris = g_renderingDebris == 0;
