@@ -1475,8 +1475,6 @@ void PC_CONTROL_SCREEN::Draw(void) {
                 y = -0.65f;
             }
             char formatted[0x70];
-            char *label = PcControlText[item->label];
-            f32 width = 0.7f;
             if (item->label == 43) {
                 i32 player = PcInputCapturedPort();
                 char *who = PcControlText[44];
@@ -1485,14 +1483,17 @@ void PC_CONTROL_SCREEN::Draw(void) {
                 } else if (player == 1) {
                     who = PcControlText[24];
                 }
-                NuSPrintf(formatted, "%s (%s)", label, who);
-                label = formatted;
-                width = 0.6f;
+                NuSPrintf(formatted, "%s (%s)", PcControlText[item->label], who);
+                if (item->flags & PC_CONTROL_ITEM_UNBOUND_SELECTED) {
+                    label_colour = ScaleAlpha(0.4f, label_colour);
+                }
+                y += DrawText(formatted, label_x, y, 0.0f, 0x40, 2.5f, brightness, label_colour, 1, 0.6f);
+            } else {
+                if (item->flags & PC_CONTROL_ITEM_UNBOUND_SELECTED) {
+                    label_colour = ScaleAlpha(0.4f, label_colour);
+                }
+                y += DrawText(PcControlText[item->label], label_x, y, 0.0f, 0x40, 2.5f, brightness, label_colour, 1, 0.7f);
             }
-            if (item->flags & PC_CONTROL_ITEM_UNBOUND_SELECTED) {
-                label_colour = ScaleAlpha(0.4f, label_colour);
-            }
-            y += DrawText(label, label_x, y, 0.0f, 0x40, 2.5f, brightness, label_colour, 1, width);
             previous_kind = item->kind;
         }
         PcInputSetMouseField(0);
