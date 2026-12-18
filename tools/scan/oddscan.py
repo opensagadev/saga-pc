@@ -97,7 +97,7 @@ CLASSES = [
     ("placeholder-field", "c", "unk_/pad_/field_0xNN/padNN identifiers"),
     ("hex-name", "c", "address-named symbols (FUN_/DAT_/sub_/data_0x.., Foo67e8), older forms"),
     ("address-name", "c", "standard address names fun_XXXXXXXX/dat_XXXXXXXX in src/ and config/symbols.csv "
-                          "(config/symbols.md): shrinks by naming"),
+                          "(docs/mapping/symbols.md): shrinks by naming"),
     ("candidate-name", "c", "identifiers with a _candidate suffix"),
     ("pc-suffix", "c", "identifiers with a pc platform marker (FooPc, FOO_PC, foo_pc, foo_pc_s) in code; the kept "
                        "names are listed in docs/codebase/names.md"),
