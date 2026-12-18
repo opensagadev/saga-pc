@@ -345,8 +345,8 @@ void AITriggerSetSysProcess(AITRIGGERSETSYS_s *system) {
                     }
                 }
             }
-            count = player_count;
-            for (index = 0; index < set->trigger_count && set->trigger_count > count; ++index) {
+            count = 0;
+            for (index = 0; index < set->trigger_count && set->trigger_count > count + player_count; ++index) {
                 if ((set->occupied & (1 << index)) == 0 && set->trigger_indices[index] == -1 && TriggerGizmoAvailable(set->gizmos[index])) {
                     u16 routes = set->locators[index].path_info.connection->route_mask;
                     AILOCATOR *locator = &set->locators[index];

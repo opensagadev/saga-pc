@@ -46,8 +46,7 @@ extern "C" {
                                 object->player.context_animation = LEGOACT_WHIP_GRAB;
                                 object->player.context_timer = 0.0f;
                                 object->player.context_phase = WHIP_GRAB;
-                                object->player.context_duration =
-                                    AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+                                object->player.context_duration = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
                                 object->player.context_variant_flags &= ~APIOBJECT_CONTEXT_EVENT_DONE;
                                 target = (GIZMOBLOWUP *)object->player.grapple;
                                 object->movement_facing_angle =
@@ -62,8 +61,7 @@ extern "C" {
                                 object->player.context_animation = LEGOACT_WHIP_BREAK;
                                 object->player.context_timer = 0.0f;
                                 object->player.context_phase = WHIP_BREAK;
-                                object->player.context_duration =
-                                    AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+                                object->player.context_duration = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
                                 object->player.context_variant_flags &= ~APIOBJECT_CONTEXT_EVENT_DONE;
                                 target = (GIZMOBLOWUP *)object->player.grapple;
                                 object->movement_facing_angle =
@@ -78,7 +76,7 @@ extern "C" {
                     object->player.context_animation = LEGOACT_WHIP_CRACK;
                     object->player.context_timer = 0.0f;
                     object->player.context_phase = WHIP_CRACK;
-                    object->player.context_duration = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+                    object->player.context_duration = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
                     object->player.context_variant_flags &= ~APIOBJECT_CONTEXT_EVENT_DONE;
                 }
                 return;
@@ -162,7 +160,7 @@ extern "C" {
             object->player.context_variant_flags &= ~0x100u;
             object->player.whip_action = (i8)action;
             object->player.context_phase = WHIP_START;
-            object->player.context_duration = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 0);
+            object->player.context_duration = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 0);
             GameAudio_PlaySfx(76, &object->collision_position, GameAudio_GetPlrSfxBits(object), 0);
             SetWeaponIn(object);
             object->player.grapple = target;

@@ -333,7 +333,6 @@ extern "C" {
     extern NUVEC NuPortalBoundsMinusOne;
     extern NUVEC NuPortalWorldCamera;
     extern NUVEC *NuPortalOverrideCamera;
-    extern i16 NuPortalCameraRoom;
     extern i16 NuPortalRoomsVisited[16];
     extern i32 NuPortalDebugDraw;
     extern NUPLANE NuPortalNearPlane;
@@ -362,7 +361,7 @@ extern "C" {
     extern i32 PCDisplayMaterialDeleteCount;
 #define PCDisplayMaterialRegistry (PCDynamicDisplayScene.display_materials) // NOLINT(readability-identifier-naming)
 #define PCDisplayMaterialCount (PCDynamicDisplayScene.material_count)       // NOLINT(readability-identifier-naming)
-    extern u32 numtl_renderplane;
+    extern i32 numtl_renderplane;
     extern const char *PCDynamicDisplaySceneNamePointer;
     extern i32 VisibilityEvaluateEnabled;
     extern i32 VisibilityOcclusionEnabled;
@@ -1126,7 +1125,7 @@ extern "C" {
 
     void NuRndrRect2di(i32 x, i32 y, i32 width, i32 height, i32 colour, NUMTL *material);
     void NuRndrLine2di(i32 x0, i32 y0, i32 x1, i32 y1, i32 colour, NUMTL *material);
-    void DisplaySceneRndrSpecials(NUDISPLAY_LIST *, i32, i32);
+    void DisplaySceneRndrSpecials(NUDISPLAY_LIST *, NUVISIBILITYRESULT *, i32);
 #ifdef __cplusplus
 }
 #endif

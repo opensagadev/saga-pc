@@ -395,8 +395,8 @@ extern "C" {
     extern AI_LEVEL_CHARACTER_GLOBAL_ID LevelCharacterGlobalIDFn;
     extern const char AICombatMinimumRangeName[10];
     extern i16 id_BASKETCANNON;
-    extern u16 id_GONKDROID;
-    extern u16 id_DRAGBOMB;
+    extern i16 id_GONKDROID;
+    extern i16 id_DRAGBOMB;
     extern PLAYERCHARACTERCONFIG *GCDataList;
     extern i16 id_BODYGUARD;
     extern i16 id_GEONOSIAN;
@@ -405,7 +405,7 @@ extern "C" {
     void InitFn_GetCharacterGoalSpeedFn(AI_CHARACTER_GOAL_SPEED);
 
     extern CHARACTER_CONTEXT_INFO PCContextInfoTable[101];
-    extern u16 GameObjectRotationAtstId;
+    extern i16 GameObjectRotationAtstId;
     extern i16 id_SEBULBASPOD;
 
     extern i16 id_YWING;

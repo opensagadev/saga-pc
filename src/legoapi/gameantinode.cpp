@@ -181,8 +181,8 @@ extern "C" void GameAntinode_Debug_DrawGrid(WORLDINFO *world) {
     f32 cell_x = (world->level_max.x - world->level_min.x) * (1.0 / 64.0);
     f32 cell_z = (world->level_max.z - world->level_min.z) * (1.0 / 64.0);
     f32 i;
-    f32 x;
-    f32 z;
+    f64 x;
+    f64 z;
     NUVEC start;
     NUVEC end;
     for (i = 0.0f; i < 64.0f; i++) {

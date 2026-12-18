@@ -210,7 +210,7 @@ void LedgeTerrain_MoveCode(GAMEOBJECT *object) {
     animation = LEGOACT_LEDGE_GRAB;
     if (animation != -1 && object->character_model->model_data_b[animation] != NULL) {
         object->player.context_animation = animation;
-        object->player.context_hover_target_y = AnimDuration((i16)object->id, animation, 0.0f, 0.0f, 1);
+        object->player.context_hover_target_y = AnimDuration(object->id, animation, 0.0f, 0.0f, 1);
     } else {
         animation = LEGOACT_LEDGE_IDLE;
         object->player.context_hover_target_y = 0.1f;

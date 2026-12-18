@@ -3675,35 +3675,36 @@ extern "C" {
                 }
             }
             if (closest_index != 0 && closest_distance < 1.1f) {
-                return closest_index;
-            }
-            for (i = 0; i < 128; ++i) {
-                PARTTYPE_LOOKUP *scaled;
-                PARTTYPE_LOOKUP *source;
-                if (part_types[i].effect_ids[0] != -1) {
-                    continue;
-                }
-                scaled = &part_types[i];
-                source = &part_types[effect_index];
-                *scaled = *source;
-                edpartScaleType(i, requested_scale);
-                scaled->last_used_time = partglobaltime;
-                scaled->scale = requested_scale;
-                scaled->source_type = effect_index;
-                if (strlen(source->name) > 12) {
-                    char shortened[16];
-                    sprintf(shortened, "%s", source->name);
-                    shortened[12] = '\0';
-                    sprintf(scaled->name, "%s%03d", shortened, i);
-                } else {
-                    sprintf(scaled->name, "%s%03d", source->name, i);
-                }
-                ++part_types_used;
-                result = i;
-                break;
-            }
-            if (result == 0) {
                 result = closest_index;
+            } else {
+                for (i = 0; i < 128; ++i) {
+                    PARTTYPE_LOOKUP *scaled;
+                    PARTTYPE_LOOKUP *source;
+                    if (part_types[i].effect_ids[0] != -1) {
+                        continue;
+                    }
+                    source = &part_types[effect_index];
+                    scaled = &part_types[i];
+                    *scaled = *source;
+                    edpartScaleType(i, requested_scale);
+                    part_types[i].last_used_time = partglobaltime;
+                    part_types[i].scale = requested_scale;
+                    part_types[i].source_type = effect_index;
+                    if (strlen(source->name) <= 12) {
+                        sprintf(scaled->name, "%s%03d", source->name, i);
+                    } else {
+                        char shortened[16];
+                        sprintf(shortened, "%s", source->name);
+                        shortened[12] = '\0';
+                        sprintf(scaled->name, "%s%03d", shortened, i);
+                    }
+                    ++part_types_used;
+                    result = i;
+                    break;
+                }
+                if (result == 0) {
+                    result = closest_index;
+                }
             }
         }
         return result;
@@ -3722,12 +3723,9 @@ extern "C" {
         i32 index;
         for (index = 0; index < MAXPARTS; ++index, ++part) {
             if ((part->active & PART_IN_USE) != 0 && part->source_special != NULL && part->special.scene == scene) {
-                nuhspecial_s *special = &part->special;
-                special->scene = NULL;
-                special->special = NULL;
-                special->display_special = NULL;
-                part->active &= ~PART_IN_USE;
+                memset(&part->special, 0, sizeof(part->special));
                 part->source_special = NULL;
+                part->active &= ~PART_IN_USE;
             }
         }
     }
@@ -4696,7 +4694,7 @@ extern "C" {
                 }
             }
             emission_time = emitter->time_20 + interval;
-            while (partglobaltime + time > emission_time && remaining++ < 100) {
+            while (emission_time < partglobaltime + time && remaining++ < 100) {
                 while (emission_time >= emitter->time_28 && emission_time > emitter->time_24 && partglobaltime + time > emission_time) {
                     if (emitter->time_24 >= emitter->time_28) {
                         emitter->time_28 =
@@ -4729,10 +4727,10 @@ extern "C" {
                         }
                     }
                 }
-                if (partglobaltime + time <= emission_time) {
+                if (!(partglobaltime + time > emission_time)) {
                     continue;
                 }
-                if (emitter->state != 0 && (type->maximum_distance == 0.0f || type->maximum_distance > emitter->camera_distance)) {
+                if (emitter->state != 0 && (type->maximum_distance == 0.0f || emitter->camera_distance < type->maximum_distance)) {
                     params = Default_ADDPART;
                     params.model_scale = type->particle_scale;
                     position.x = NuRandFloatSeeded(&partseed) * 2.0f * type->position_random.x - type->position_random.x;

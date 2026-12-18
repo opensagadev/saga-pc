@@ -33,8 +33,7 @@
 #include "nu2api/nucore/nucore_includes.h"
 #include "nu2api/numath/nufloat.h"
 
-// noinline: the original calls EndMissionsMenu out of line from MenuUpdateMissions; VC8 would inline it there.
-__declspec(noinline) void EndMissionsMenu(void) {
+void EndMissionsMenu(void) {
     LevLock[3] = 1;
     LevTime[3] = 0.6f;
     MenuRememberCursor(&GameMenu[GameMenuLevel]);
@@ -303,41 +302,38 @@ void MenuUpdateMissions(MENU *menu) {
     if (MissionSys == NULL) {
         cancel = 1;
     }
-    for (; player < 2; ++player) {
+    while (player < 2 && start == 0 && cancel == 0) {
         GAMEPAD *pad;
-        if (start != 0 || cancel != 0) {
-            break;
-        }
-        if (MissionMenuPacket.active_player[player] == 0) {
-            continue;
-        }
-        pad = &GamePadStorage[player];
-        if ((pad->buttons_pressed & GAMEPAD_MENUSELECT) != 0) {
-            if (MissionMenuPacket.active_player[0] == 0 || MissionMenuPacket.active_player[1] == 0) {
-                start = 1;
-            } else if (MissionMenuPacket.selected[player] == 0) {
-                MissionMenuPacket.selected[player] = 1;
-                if (MissionMenuPacket.selected[0] != 0 && MissionMenuPacket.selected[1] != 0) {
+        if (MissionMenuPacket.active_player[player] != 0) {
+            pad = &GamePadStorage[player];
+            if ((pad->buttons_pressed & GAMEPAD_MENUSELECT) != 0) {
+                if (MissionMenuPacket.active_player[0] == 0 || MissionMenuPacket.active_player[1] == 0) {
                     start = 1;
+                } else if (MissionMenuPacket.selected[player] == 0) {
+                    MissionMenuPacket.selected[player] = 1;
+                    if (MissionMenuPacket.selected[0] != 0 && MissionMenuPacket.selected[1] != 0) {
+                        start = 1;
+                    } else {
+                        GameAudio_PlaySfx(0x30, NULL, 0, 0);
+                    }
+                }
+            } else if ((pad->buttons_pressed & GAMEPAD_MENUCANCEL) != 0) {
+                if (MissionMenuPacket.active_player[0] == 0 || MissionMenuPacket.active_player[1] == 0 ||
+                    MissionMenuPacket.selected[player] == 0) {
+                    cancel = 1;
                 } else {
-                    GameAudio_PlaySfx(0x30, NULL, 0, 0);
+                    MissionMenuPacket.selected[player] = 0;
+                    GameAudio_PlaySfx(0x31, NULL, 0, 0);
+                }
+            } else if (MissionMenuPacket.selected[0] == 0 && MissionMenuPacket.selected[1] == 0) {
+                if ((pad->left_pressed & GAMEPAD_DLEFT) != 0 || (pad->buttons_pressed & GAMEPAD_DLEFT) != 0) {
+                    left = 1;
+                } else if ((pad->left_pressed & GAMEPAD_DRIGHT) != 0 || (pad->buttons_pressed & GAMEPAD_DRIGHT) != 0) {
+                    right = 1;
                 }
             }
-        } else if ((pad->buttons_pressed & GAMEPAD_MENUCANCEL) != 0) {
-            if (MissionMenuPacket.active_player[0] == 0 || MissionMenuPacket.active_player[1] == 0 ||
-                MissionMenuPacket.selected[player] == 0) {
-                cancel = 1;
-            } else {
-                MissionMenuPacket.selected[player] = 0;
-                GameAudio_PlaySfx(0x31, NULL, 0, 0);
-            }
-        } else if (MissionMenuPacket.selected[0] == 0 && MissionMenuPacket.selected[1] == 0) {
-            if ((pad->left_pressed & GAMEPAD_DLEFT) != 0 || (pad->buttons_pressed & GAMEPAD_DLEFT) != 0) {
-                left = 1;
-            } else if ((pad->left_pressed & GAMEPAD_DRIGHT) != 0 || (pad->buttons_pressed & GAMEPAD_DRIGHT) != 0) {
-                right = 1;
-            }
         }
+        ++player;
     }
     if (start != 0) {
         system = MissionSys;

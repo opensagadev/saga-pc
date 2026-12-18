@@ -56,6 +56,10 @@ struct FLOWBOX {          // size 0x20
             u16 triggered : 1;         // 0x0a:8
             u16 monitor_inputs : 1;    // 0x0a:9
             u16 output_state : 1;      // 0x0a:10
+            u16 unknown_0a_11 : 1;     // 0x0a:11
+            u16 output_only : 1;       // 0x0a:12
+            u16 freeplay : 1;          // 0x0a:13
+            u16 story_mode : 1;        // 0x0a:14
         };
     }; // 0x0a
 
@@ -68,7 +72,7 @@ struct FLOWBOX {          // size 0x20
 
 /* FLOWBOX.state_flags: the progress bits of the bit-field above (latched and triggered named after the progress
  * words GizFlowStoreProgress copies them to; monitor_inputs is the MonitorInputs keyword, the output evaluated on
- * request) and a gizmo box's options, the gizmo keywords of the flow config (cfgtab_gizmo, packed by
+ * request) and a gizmo box's options, the gizmo keywords of the flow config (cfgtab_gizmo, stored by
  * GizFlowConfigGizmo). */
 #define FLOWBOX_ENABLED 0x1
 #define FLOWBOX_START_INVISIBLE 0x4    /* StartInvisible */
@@ -79,6 +83,17 @@ struct FLOWBOX {          // size 0x20
 #define FLOWBOX_OUTPUT_ONLY 0x1000     /* OutputOnly */
 #define FLOWBOX_FREEPLAY 0x2000        /* not NotFreeplay */
 #define FLOWBOX_STORY 0x4000           /* not NotStoryMode */
+
+/* The gizmo keywords as the flow config parser collects them (load_g_flags) before GizFlowConfigGizmo moves them
+ * into the box's bit-field. */
+#define GIZFLOW_LOAD_START_INVISIBLE 0x1    /* StartInvisible */
+#define GIZFLOW_LOAD_END_INVISIBLE 0x2      /* FinishedInvisible */
+#define GIZFLOW_LOAD_REVERSE 0x4            /* Reverse */
+#define GIZFLOW_LOAD_END_DEACTIVATED 0x8    /* FinishedDeactive */
+#define GIZFLOW_LOAD_OUTPUT_ONLY 0x10       /* OutputOnly */
+#define GIZFLOW_LOAD_NOT_STORY_MODE 0x20    /* NotStoryMode */
+#define GIZFLOW_LOAD_NOT_FREEPLAY 0x40      /* NotFreeplay */
+#define GIZFLOW_LOAD_REVERSE_INVISIBLE 0x80 /* RevInvis */
 
 struct FLOWBOXGIZMOREF { // size 0x8
     void *gizmo;         // 0x0

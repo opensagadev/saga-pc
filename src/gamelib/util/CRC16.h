@@ -347,6 +347,7 @@ struct ShaderLexicalReader {
     bool Next(ShaderCompilerBufferAllocator *input, i32 *cursor, ShaderLexicalSlice *slice);
     i32 IsWordChar(u8 c);
     i32 IsTokenChar(u8 c);
+    i32 IsSpecialToken(const char *token);
 };
 
 #endif

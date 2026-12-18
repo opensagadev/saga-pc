@@ -206,8 +206,8 @@ void DropTorpedoPickups(TORPEDOPACKET *packet, i32 count) {
 }
 
 i32 getMaxTorpedos(GAMEOBJECT *object) {
-    if (object != NULL && (object->id == (u16)id_YWING || object->id == (u16)id_MINIYWING || object->id == (u16)id_TIEBOMBER ||
-                           object->id == (u16)id_MINITIEBOMBER || object->id == (u16)id_MINISTARDESTROYER)) {
+    if (object != NULL && (object->id == id_YWING || object->id == id_MINIYWING || object->id == id_TIEBOMBER ||
+                           object->id == id_MINITIEBOMBER || object->id == id_MINISTARDESTROYER)) {
         return 5;
     }
     return 3;

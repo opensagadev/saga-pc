@@ -180,7 +180,7 @@ GAMEOBJECT *FindGameObject(i32 character_id, u32 required_flags, i32 alive_only,
         if (required_flags != 0 && (object->flags_1f8 & required_flags) != required_flags) {
             continue;
         }
-        if (character_id != -1 && (i16)object->id != character_id) {
+        if (character_id != -1 && object->id != character_id) {
             continue;
         }
         if (alive_only != 0 && (object->dead != 0 || (CInfo[object->player.character_context].flags & 0x8000) != 0)) {
@@ -211,7 +211,7 @@ GAMEOBJECT *FindNearestGameObject(NUVEC *position, GAMEOBJECT *exclude, u32 requ
             object->dead != 0 || (object->player.flags_e20 & 0x20) || (CInfo[object->player.character_context].flags & 0x8000)) {
             continue;
         }
-        if (character_id != -1 && (i16)object->id != character_id) {
+        if (character_id != -1 && object->id != character_id) {
             continue;
         }
         if (player_index >= 0) {

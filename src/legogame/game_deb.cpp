@@ -94,7 +94,7 @@ void AddSurfaceDebris(GAMEOBJECT *object) {
     height_scale = 1.0f;
     height = 0.0f;
     minimum_rate = 0.0f;
-    if (object->id == (u16)id_LANDSPEEDER) {
+    if (object->id == id_LANDSPEEDER) {
         effect = 102;
         speed = object->horizontal_velocity_magnitude;
         run_speed = object->character_data->game_character->run_speed;

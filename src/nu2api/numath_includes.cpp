@@ -809,18 +809,13 @@ void NuVec4Lerp(NUVEC4 *out, NUVEC4 *a, NUVEC4 *b, f32 t) {
 }
 
 i16 NuFloatToHalf(f32 value) {
-    union {
-        f32 value;
-        u32 bits;
-    } packed;
-
     i32 exponent;
+    u32 bits = *(u32 *)&value;
+    i32 sign = bits >> 31;
     i32 mantissa;
-    i32 sign;
-    memcpy(&packed.bits, &value, sizeof(packed.bits));
-    sign = packed.bits >> 31;
-    exponent = (packed.bits >> 23) & 0xff;
-    mantissa = packed.bits & 0x7fffff;
+    i16 result;
+    exponent = (bits >> 23) & 0xff;
+    mantissa = bits & 0x7fffff;
     exponent -= 112;
     if (exponent < 0) {
         exponent = 0;
@@ -828,7 +823,8 @@ i16 NuFloatToHalf(f32 value) {
     if (exponent > 31) {
         exponent = 31;
     }
-    return (i16)((sign << 15) | ((exponent & 31) << 10) | (mantissa >> 13));
+    result = (sign << 15) | ((exponent & 31) << 10) | (mantissa >> 13);
+    return result;
 }
 
 f32 NuHalfToFloat(i16 value) {
@@ -2728,8 +2724,7 @@ void VuQuatSlerpFast(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
                 (((v * 2.3154014343163e-05 - 0.0013853708514943719) * v + 0.04166358336806297) * v - 0.4999990463256836) * v;
         from_factor = sin_u * inverse_sine;
         to_factor = sin_v * inverse_sine;
-        source = _mm_load_ps(&from->x);
-        result = fun_005b2ff0(&source, &end, from_factor, to_factor);
+        result = fun_005b2ff0((const __m128 *)from, &end, from_factor, to_factor);
         _mm_store_ps(&out->x, _mm_load_ps(&result.x));
     }
 }

@@ -60,9 +60,9 @@ extern "C" const f64 PanelVariantThreeTargetZ;
 extern "C" f32 GizPanelPictureY;
 extern "C" f32 GizPanelPictureZ;
 extern "C" f32 GizPanelFloorLift;
-extern "C" u8 PanelStormActive;
-extern "C" u8 PanelDroidActive;
-extern "C" u8 PanelBountyHunterActive;
+static u8 PanelStormActive = 0;
+static u8 PanelDroidActive = 0;
+static u8 PanelBountyHunterActive = 0;
 
 /* Terrain helper private to these callers (panel arrives in ESI). */
 static void GizPanel_CreateTerrain(PANEL_MOVEMENT *panel) {
@@ -271,12 +271,11 @@ i32 GizPanel_CanUsePanel(GAMEOBJECT *object, PANEL_MOVEMENT *panel) {
             if (object->helmet == HELMET_STORMTROOPER || (object->character_data->game_character->flags_090 & 0x40000) != 0) {
                 return 1;
             }
-            if (GCDataList[(i16)object->id].variant == CHARVARIANT_STORMTROOPER ||
-                GCDataList[(i16)object->id].variant == CHARVARIANT_CLONE) {
+            if (GCDataList[object->id].variant == CHARVARIANT_STORMTROOPER || GCDataList[object->id].variant == CHARVARIANT_CLONE) {
                 return 1;
             }
-            if ((i16)object->id == id_DARTHVADER || (i16)object->id == id_THEEMPEROR || (i16)object->id == id_GRANDMOFFTARKIN ||
-                (i16)object->id == id_IMPERIALOFFICER || (i16)object->id == id_IMPERIALSHUTTLEPILOT) {
+            if (object->id == id_DARTHVADER || object->id == id_THEEMPEROR || object->id == id_GRANDMOFFTARKIN ||
+                object->id == id_IMPERIALOFFICER || object->id == id_IMPERIALSHUTTLEPILOT) {
                 return 1;
             }
             break;
@@ -863,7 +862,7 @@ void GizPanel_MoveCode(WORLDINFO *world, GAMEOBJECT *object, i32 use) {
             LswForceUsedHintFlags |= 4;
         }
         {
-            f32 duration = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+            f32 duration = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
             object->player.context_timer = duration;
             if (duration <= 0.0f) {
                 object->player.context_timer = 2.0f;
@@ -1019,9 +1018,6 @@ void GizPanel_Activate(void *input, i32 active) {
     }
 }
 
-extern "C" u8 PanelStormActive = 0;
-extern "C" u8 PanelDroidActive = 0;
-extern "C" u8 PanelBountyHunterActive = 0;
 static ADDGIZMOTYPE GizmoRegistryGizPanelAddType = {0};
 
 ADDGIZMOTYPE *GizPanel_RegisterGizmo(i32 type_id) {

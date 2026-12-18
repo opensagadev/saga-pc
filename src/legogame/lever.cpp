@@ -180,7 +180,7 @@ void Lever_MoveCode(WORLDINFO *world, GAMEOBJECT *object) {
         object->player.character_context = CHARACTER_CONTEXT_PULL_LEVER;
         object->player.grapple = lever;
         object->player.context_animation = ACTION_PULLLEVER;
-        object->player.context_duration = AnimDuration((i16)object->id, 0x5d, 0.0f, 0.0f, 1);
+        object->player.context_duration = AnimDuration(object->id, 0x5d, 0.0f, 0.0f, 1);
         if (object->player.context_duration <= 0.0f) {
             object->player.context_duration = 1.0f;
         }

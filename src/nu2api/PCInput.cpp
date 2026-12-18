@@ -2198,7 +2198,6 @@ extern "C" {
 }
 
 u8 *NuKeyboardOwner::PollKeyboard() {
-    u8 *page;
     i8 page_index;
     i32 i;
     i32 next_key_index;
@@ -2211,9 +2210,8 @@ u8 *NuKeyboardOwner::PollKeyboard() {
         poll_status = 1;
         if (device->methods->poll(device) < 0) {
             if (device->methods->acquire(device) < 0) {
-                page = nu_keyboard_pages + nu_keyboard_page_index * 0x100;
-                memset(page, 0, nu_keyboard_owner.key_count);
-                return page;
+                memset(nu_keyboard_pages + nu_keyboard_page_index * 0x100, 0, nu_keyboard_owner.key_count);
+                return nu_keyboard_pages + nu_keyboard_page_index * 0x100;
             }
             device->methods->poll(device);
         }
@@ -2226,7 +2224,7 @@ u8 *NuKeyboardOwner::PollKeyboard() {
             next_key_index = 0;
             pressed = 0;
             for (i = 0; i < nu_keyboard_owner.key_count; ++i) {
-                if (nu_keyboard_pages[page_index * 0x100 + i] != 0 && i != key_index) {
+                if (nu_keyboard_pages[page_index * 0x100 + i] != 0 && key_index != i) {
                     next_key_index = i;
                     break;
                 }
@@ -2252,9 +2250,8 @@ u8 *NuKeyboardOwner::PollKeyboard() {
         }
     }
 
-    page = nu_keyboard_pages + nu_keyboard_page_index * 0x100;
-    memset(page, 0, nu_keyboard_owner.key_count);
-    return page;
+    memset(nu_keyboard_pages + nu_keyboard_page_index * 0x100, 0, nu_keyboard_owner.key_count);
+    return nu_keyboard_pages + nu_keyboard_page_index * 0x100;
 }
 
 extern "C" void fun_006d5940(void) {
@@ -3071,55 +3068,51 @@ i32 PC_INPUT_RUNTIME::BindingAvailable(i32 bank, i32 bank_count, i32 kind, i32 v
 }
 
 i32 PC_INPUT_RUNTIME::ResolveAuxiliaryConflicts(i32 auxiliary_index, i32 bank_count) {
-    if ((u32)(auxiliary_ports[auxiliary_index] - 10) > 3) {
+    i32 missing = 0;
+    if (!PcInput_PortIsKeyboard(auxiliary_ports[auxiliary_index])) {
         return 0;
     }
     PC_INPUT_BINDING *bindings = auxiliary_bindings[auxiliary_index];
-    i32 missing = 0;
-    PC_INPUT_BINDING *peer_bindings = auxiliary_bindings[0];
-    i32 *peer_port = auxiliary_ports;
-    for (i32 bank = 0; bank < bank_count; ++bank, peer_bindings += 32, ++peer_port) {
-        if (bank == auxiliary_index || (u32)(*peer_port - 10) > 3) {
+    for (i32 bank = 0; bank < bank_count; ++bank) {
+        if (bank == auxiliary_index || !PcInput_PortIsKeyboard(auxiliary_ports[bank])) {
             continue;
         }
+        PC_INPUT_BINDING *peer_bindings = auxiliary_bindings[bank];
         if (PcInputActionOrder[0] >= 0) {
             i8 *first_order = PcInputActionOrder;
-            for (i32 first = *first_order; first >= 0; first = *++first_order) {
-                PC_INPUT_BINDING *first_binding = &bindings[first];
-                if (!first_binding->kind) {
+            i32 first;
+            while ((first = *first_order++) >= 0) {
+                if (!bindings[first].kind) {
                     continue;
                 }
                 i8 *second_order = PcInputActionOrder;
-                for (i32 second = *second_order; second >= 0; second = *++second_order) {
-                    PC_INPUT_BINDING *selected_binding = &bindings[second];
-                    PC_INPUT_BINDING *peer_binding = &peer_bindings[second];
-                    if (selected_binding->kind && selected_binding->value != 255 && first_binding->value == peer_binding->value &&
-                        first_binding->kind == peer_binding->kind) {
-                        first_binding->value = 0;
-                        first_binding->kind = PC_BINDING_NONE;
+                i32 second;
+                while ((second = *second_order++) >= 0) {
+                    if (bindings[second].kind && bindings[second].value != 255 && bindings[first].value == peer_bindings[second].value &&
+                        bindings[first].kind == peer_bindings[second].kind) {
+                        bindings[first].value = 0;
+                        bindings[first].kind = PC_BINDING_NONE;
                     }
                 }
             }
         } else {
-            PC_INPUT_BINDING *first_binding = bindings;
-            for (i32 first = 0; first < 32; ++first, ++first_binding) {
-                if (!first_binding->kind) {
+            for (i32 first = 0; first < 32; ++first) {
+                if (!bindings[first].kind) {
                     continue;
                 }
-                PC_INPUT_BINDING *selected_binding = bindings;
-                PC_INPUT_BINDING *peer_binding = peer_bindings;
-                for (i32 second = 0; second < 32; ++second, ++selected_binding, ++peer_binding) {
-                    if (selected_binding->kind && first_binding->value == peer_binding->value &&
-                        first_binding->kind == peer_binding->kind) {
-                        first_binding->value = 0;
-                        first_binding->kind = PC_BINDING_NONE;
+                for (i32 second = 0; second < 32; ++second) {
+                    if (bindings[second].kind && bindings[first].value == peer_bindings[second].value &&
+                        bindings[first].kind == peer_bindings[second].kind) {
+                        bindings[first].value = 0;
+                        bindings[first].kind = PC_BINDING_NONE;
                     }
                 }
             }
         }
     }
-    for (i32 index = 0; PcInputActionOrder[index] >= 0; ++index) {
-        i32 command = PcInputActionOrder[index];
+    i8 *order = PcInputActionOrder;
+    i32 command;
+    while ((command = *order++) >= 0) {
         if ((PcInputCommandFilter == NULL || PcInputCommandFilter(auxiliary_ports[auxiliary_index], command)) &&
             bindings[command].kind == PC_BINDING_NONE) {
             missing = 1;
@@ -3440,7 +3433,8 @@ i32 PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 vali
             step = 1;
         }
     }
-    if (port >= 10 && port < 14 && keyboard_ui_override) {
+    i32 device = port;
+    if (device >= 10 && device < 14 && keyboard_ui_override) {
         step = 32768;
     }
     i16 sums[8];
@@ -3689,14 +3683,12 @@ void PC_INPUT_RUNTIME::CaptureBinding(i32 port) {
             return;
         }
         capture_available = 1;
-        i32 key_count = nu_keyboard_owner.key_count;
-        i32 groups = (key_count + 3) / 4;
-        const u32 *words = (const u32 *)keyboard_state;
-        for (i32 group = 0; group < groups; ++group, ++words) {
-            if (*words != 0) {
+        i32 groups = (nu_keyboard_owner.key_count + 3) / 4;
+        for (i32 group = 0; group < groups; ++group) {
+            if (((const u32 *)keyboard_state)[group] != 0) {
                 i32 key = group * 4;
                 for (i32 lane = 0; lane < 4; ++lane, ++key) {
-                    if (key >= key_count) {
+                    if (key >= nu_keyboard_owner.key_count) {
                         break;
                     }
                     if (keyboard_state[key]) {
@@ -3814,9 +3806,9 @@ extern "C" {
 
 i32 PC_INPUT_RUNTIME::ButtonName(i32 device, i32 button, char *destination, i32 custom, i32 custom_index, i32 use_callback,
                                  i32 alternate_labels, char *delimiters) {
-    i32 result = 0;
     i32 open = 0;
     i32 close = 0;
+    char name[5];
     if (button >= 256) {
         if (TextInputNameCallback != NULL) {
             TextInputNameCallback(button, destination);
@@ -3854,18 +3846,16 @@ i32 PC_INPUT_RUNTIME::ButtonName(i32 device, i32 button, char *destination, i32 
     i32 expected = 2;
     switch (type) {
         case PC_BINDING_JOYSTICK_BUTTON: {
-            char text[5];
             *destination = 0;
             if (simple != 0) {
                 if (TextInputNameCallback != NULL && use_callback != 0) {
-                    TextInputNameCallback(value, text);
-                    if (text[0] != 0) {
+                    TextInputNameCallback(value, name);
+                    if (name[0] != 0) {
                         if (open != 0) {
                             --destination;
                         }
-                        NuStrCpy(destination, text);
-                        result = 1;
-                        break;
+                        NuStrCpy(destination, name);
+                        return 1;
                     }
                 }
                 if (value <= 10) {
@@ -3905,8 +3895,7 @@ i32 PC_INPUT_RUNTIME::ButtonName(i32 device, i32 button, char *destination, i32 
                             --destination;
                         }
                         NuStrCpy(destination, text);
-                        result = 1;
-                        break;
+                        return 1;
                     }
                 }
                 NuStrCpy(destination, labels->indexed_names[TextInputAxisLabelIndex[value]]);
@@ -3989,7 +3978,7 @@ i32 PC_INPUT_RUNTIME::ButtonName(i32 device, i32 button, char *destination, i32 
         destination[length] = (char)close;
         destination[length + 1] = 0;
     }
-    return result;
+    return 0;
 }
 
 void PC_INPUT_RUNTIME::AddInputRecord(i32 unknown_00, i32 field_01, i32 unknown_02, u16 unknown_04) {

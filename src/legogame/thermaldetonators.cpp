@@ -254,7 +254,7 @@ void ThermalDetonator_Throw(GAMEOBJECT *object) {
     locator = object->character_data->game_character->throw_locator;
     blocked = 0;
     if (locator != -1 && object->character_model->points_of_interest[locator] != NULL) {
-        if (object->id == (u16)id_JANGOFETT && object->player.context_animation == ACTION_THROW2) {
+        if (object->id == id_JANGOFETT && object->player.context_animation == ACTION_THROW2) {
             NuMtxSetRotationY(&matrix, qrand());
             NuMtxRotateZ(&matrix, qrand());
             NuMtxRotateX(&matrix, qrand());
@@ -327,7 +327,7 @@ extern "C" void ThermalDetonator_ThrowMom(GAMEOBJECT *object, NUVEC *velocity) {
     }
     locator = object->character_data->game_character->throw_locator;
     if (locator != -1 && object->character_model->points_of_interest[locator] != NULL) {
-        if (object->id == (u16)id_JANGOFETT && object->player.context_animation == ACTION_THROW2) {
+        if (object->id == id_JANGOFETT && object->player.context_animation == ACTION_THROW2) {
             NuMtxSetRotationY(&matrix, qrand());
             NuMtxRotateZ(&matrix, qrand());
             NuMtxRotateX(&matrix, qrand());
@@ -436,7 +436,7 @@ i32 ThermalDetonator_MoveCode(GAMEOBJECT *object) {
                     }
                     object->player.context_variant_flags &= ~APIOBJECT_CONTEXT_EVENT_DONE;
                     if (object->character_model->action_animations[object->player.context_animation] != NULL) {
-                        object->player.context_timer = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+                        object->player.context_timer = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
                     } else {
                         object->player.context_timer = 1.0f;
                     }

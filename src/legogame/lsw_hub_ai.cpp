@@ -104,7 +104,7 @@ static void Hub_MakeListCharactersAvailable(i16 *characters) {
     object = Obj;
     for (object_index = 0; object_index < HIGHGAMEOBJECT; ++object_index, ++object) {
         if ((object->flags_1fc_half & APIOBJECT_FLAG_IN_USE) != 0) {
-            characters[(i16)object->id] = -1;
+            characters[object->id] = -1;
         }
     }
     if (id_BARMAN != -1) {

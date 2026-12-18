@@ -134,7 +134,7 @@ static void CableAtstToppled(GAMEOBJECT *target) {
     i32 i;
     target->player.character_context = CHARACTER_CONTEXT_FLATTEN;
     target->player.context_animation = ACTION_SPLAT;
-    target->player.context_duration = AnimDuration((i16)target->id, 0x85, 0.0f, 0.0f, 1);
+    target->player.context_duration = AnimDuration(target->id, 0x85, 0.0f, 0.0f, 1);
     target->flags_ef4 |= 0x800000;
     target->player.context_timer = 0.0f;
     IncrementMinikitCounter(target);
@@ -242,7 +242,7 @@ void UpdateCables(void) {
             if (target == NULL || !(target->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) || target->dead != 0) {
                 release = 1;
             } else {
-                if (target->id == (u16)id_ATAT) {
+                if (target->id == id_ATAT) {
                     i32 last;
                     NUVEC *last_position;
                     if (cable->wrap_count == 0) {
@@ -351,9 +351,8 @@ void UpdateCables(void) {
                                     (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
                                     continue;
                                 }
-                                if (WORLD->area != NULL && WORLD->area == HOTHBATTLE_ADATA && object->id != (u16)id_ATAT &&
-                                    object->id != id_DRAGBOMB && object->id != GameObjectRotationAtstId &&
-                                    object->id != (u16)id_ATST_LOWRES) {
+                                if (WORLD->area != NULL && WORLD->area == HOTHBATTLE_ADATA && object->id != id_ATAT &&
+                                    object->id != id_DRAGBOMB && object->id != GameObjectRotationAtstId && object->id != id_ATST_LOWRES) {
                                     continue;
                                 }
                                 if (object->cable != NULL &&
@@ -383,7 +382,7 @@ void UpdateCables(void) {
                             } else {
                                 target = cable->target;
                                 if (target != NULL && (target->flags_1fc_word & APIOBJECT_FLAG_CHARACTER)) {
-                                    if (target->id != (u16)id_ATAT) {
+                                    if (target->id != id_ATAT) {
                                         target->flags_ef4 |= 0x200;
                                         AIScriptSetBaseScriptStateByName(&cable->target->ai_packet.script_processor, "BeingTowed");
                                         cable->target->ai_packet.opponent = (APIOBJECT *)cable->source;
@@ -404,7 +403,7 @@ void UpdateCables(void) {
                                         NuVecScale(&delta, &delta, FRAMETIME);
                                         NuVecScale(&target_impulse, &delta, strength * targetmomf);
                                         NuVecScale(&source_impulse, &delta, strength * ownermomf);
-                                        if (cable->max_length == MoveSplineRunSpeedSentinel && cable->target->id != (u16)id_ATAT) {
+                                        if (cable->max_length == MoveSplineRunSpeedSentinel && cable->target->id != id_ATAT) {
                                             target_impulse.y = 0.0f;
                                             NuVecAdd(&cable->target->velocity, &cable->target->velocity, &target_impulse);
                                             if (cable->total_length > tow_length) {
@@ -413,8 +412,7 @@ void UpdateCables(void) {
                                             } else {
                                                 cable->pull_time = 0.0f;
                                             }
-                                            if ((cable->target->id == GameObjectRotationAtstId ||
-                                                 cable->target->id == (u16)id_ATST_LOWRES) &&
+                                            if ((cable->target->id == GameObjectRotationAtstId || cable->target->id == id_ATST_LOWRES) &&
                                                 cable->pull_time > 1.0f) {
                                                 topple = 1;
                                                 release = 1;
@@ -644,8 +642,8 @@ GAMEOBJECT *CableTargetGameObject(GAMEOBJECT *source, NUVEC *position, f32 radiu
             context == CHARACTER_CONTEXT_ACTIVATE || context == CHARACTER_CONTEXT_FLATTEN) {
             continue;
         }
-        if (candidate->id != id_DRAGBOMB && candidate->id != (u16)id_ATAT && candidate->id != GameObjectRotationAtstId &&
-            candidate->id != (u16)id_ATST_LOWRES) {
+        if (candidate->id != id_DRAGBOMB && candidate->id != id_ATAT && candidate->id != GameObjectRotationAtstId &&
+            candidate->id != id_ATST_LOWRES) {
             continue;
         }
         if (candidate->collision_position.x < minimum.x || candidate->collision_position.x > maximum.x ||
@@ -655,7 +653,7 @@ GAMEOBJECT *CableTargetGameObject(GAMEOBJECT *source, NUVEC *position, f32 radiu
         distance = NuVecDistSqr(&candidate->collision_position, position, &delta);
         if (candidate->id == id_DRAGBOMB) {
             distance = (f32)((f64)distance * (f64)0.8f);
-        } else if (candidate->id == (u16)id_ATAT) {
+        } else if (candidate->id == id_ATAT) {
             distance = (f32)((f64)distance * (f64)0.9f);
         }
         if (distance < radius_squared && distance < nearest_distance) {

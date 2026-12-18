@@ -671,5 +671,5 @@ Shapes where no natural source change was found, or only an unnatural one. Entri
   element destructors. How the original held the 32 transfers is not known.
 - U24 `DrawMessageBox` ends in `jmp NuRndrEndScene` in retail, so its `colours[4]` was out of scope at that
   call ([tail calls](calls-and-hooks.md#a-tail-call-jmp-callee-against-call-callee--ret)). An inlined static
-  helper with its own array is exact but leaves an out-of-line copy that retail lacks; the original scope
-  is not known (a macro with its own block would fit).
+  helper with its own array is exact but leaves an out-of-line copy that retail lacks; a unit macro with
+  its own `do { } while (0)` block is exact and leaves nothing, so that is the source form now.

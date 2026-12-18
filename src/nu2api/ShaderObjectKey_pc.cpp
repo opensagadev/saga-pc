@@ -46,33 +46,31 @@ extern "C" {
 extern "C" void NuShaderObjectKeyGenerate3(u32 *key, const PC_SHADER_MATERIAL_FILTER *filter, i32 pixel_stage) {
     const NUSHADERMTLDESC *desc = filter->descriptor;
     PC_SHADER_KEY_BLOCK block;
-    u64 layer_word;
-    u32 layer_low;
+    PC_SHADER_LAYER_WORD layers;
     i32 vertex_flags;
     PC_TEXTURE_LEVEL_DESC dimensions;
     memset(&block, 0, sizeof(block));
     block.bytes[0x14] = 1;
     if (pixel_stage) {
-        block.words.program_hash[0] = 0;
-        block.words.program_hash[1] = 0;
+        memset(block.words.program_hash, 0, sizeof(block.words.program_hash));
     } else {
-        block.words.program_hash[0] = ShaderProgramHashPC[0];
-        block.words.program_hash[1] = ShaderProgramHashPC[1];
+        memcpy(block.words.program_hash, ShaderProgramHashPC, sizeof(block.words.program_hash));
     }
     if (filter->variant != 0) {
-        layer_word = 0x1000;
+        memset(&layers, 0, sizeof(layers));
+        layers.flags |= PC_SHADER_LAYER_VARIANT;
     } else {
-        layer_word = *(const u64 *)&desc->layer_flags & ~(u64)0x1c0;
+        memcpy(&layers, &desc->layer_flags, sizeof(layers));
+        layers.flags &= ~(PC_SHADER_LAYER_LAYER1 | PC_SHADER_LAYER_LAYER2 | PC_SHADER_LAYER_LAYER3);
     }
-    layer_low = (u32)layer_word;
-    block.bytes[4] = (u8)layer_low;
-    block.bytes[5] = (u8)(layer_low >> 8);
-    block.bytes[6] = (u8)(layer_low >> 16);
-    block.bytes[7] = (u8)(layer_low >> 24);
-    block.bytes[8] = (u8)layer_low;
-    block.bytes[9] = (u8)(layer_low >> 8);
-    block.bytes[0xa] = (u8)(layer_low >> 16);
-    block.bytes[0xb] = (u8)(layer_low >> 24);
+    block.bytes[4] = (u8)layers.flags;
+    block.bytes[5] = (u8)(layers.flags >> 8);
+    block.bytes[6] = (u8)(layers.flags >> 16);
+    block.bytes[7] = (u8)(layers.flags >> 24);
+    block.bytes[8] = (u8)layers.flags;
+    block.bytes[9] = (u8)(layers.flags >> 8);
+    block.bytes[0xa] = (u8)(layers.flags >> 16);
+    block.bytes[0xb] = (u8)(layers.flags >> 24);
     vertex_flags = filter->GetVertexFlags();
     block.bytes[0] = (u8)vertex_flags;
     block.bytes[1] = (u8)(vertex_flags >> 8);

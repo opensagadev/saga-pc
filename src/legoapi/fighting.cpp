@@ -112,7 +112,7 @@ void SlowWeaponOut(GAMEOBJECT *object) {
                 if (finish > start) {
                     object->player.character_context = (i8)LEGOCONTEXT_WEAPONOUT;
                     object->player.context_animation = (i16)action;
-                    object->player.context_timer = AnimDuration((i16)object->id, (i16)action, 0.0f, 0.0f, 1);
+                    object->player.context_timer = AnimDuration(object->id, (i16)action, 0.0f, 0.0f, 1);
                     object->player.weapon_scale = 0.0f;
                     return;
                 }
@@ -161,7 +161,7 @@ void WeaponOutCode(GAMEOBJECT *object) {
     }
     end = AnimListFrame(object->character_model, object->player.context_animation, 1);
     object->player.weapon_draw_state = 1;
-    object->player.weapon_scale_rate = 1.0f / AnimDuration((i16)object->id, object->player.context_animation, start, end, 0);
+    object->player.weapon_scale_rate = 1.0f / AnimDuration(object->id, object->player.context_animation, start, end, 0);
     if ((object->character_data->model_flags & CHARACTER_MODEL_JEDI) != 0) {
         if (object->player_index != -1 || WeaponInOut_NoAIJediSfx == 0) {
             GameAudio_PlaySfx(0x3e, &object->collision_position, GameAudio_GetPlrSfxBits(object), 1);
@@ -238,7 +238,7 @@ void SlowWeaponIn(GAMEOBJECT *object) {
                 if (finish > start) {
                     object->player.character_context = (i8)LEGOCONTEXT_WEAPONIN;
                     object->player.context_animation = (i16)action;
-                    object->player.context_timer = AnimDuration((i16)object->id, (i16)action, 0.0f, 0.0f, 1);
+                    object->player.context_timer = AnimDuration(object->id, (i16)action, 0.0f, 0.0f, 1);
                     object->player.weapon_scale = 1.0f;
                     return;
                 }
@@ -287,7 +287,7 @@ void WeaponInCode(GAMEOBJECT *object) {
     }
     end = AnimListFrame(object->character_model, object->player.context_animation, 1);
     object->player.weapon_draw_state = 2;
-    object->player.weapon_scale_rate = 1.0f / AnimDuration((i16)object->id, object->player.context_animation, start, end, 0);
+    object->player.weapon_scale_rate = 1.0f / AnimDuration(object->id, object->player.context_animation, start, end, 0);
     if ((object->character_data->model_flags & CHARACTER_MODEL_JEDI) != 0) {
         if (object->player_index != -1 || WeaponInOut_NoAIJediSfx == 0) {
             GameAudio_PlaySfx(0x3d, &object->collision_position, GameAudio_GetPlrSfxBits(object), 1);

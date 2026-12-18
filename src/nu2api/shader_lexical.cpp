@@ -87,12 +87,7 @@ extern "C" void ShaderLexicalClassesInit(void) {
     ShaderLexicalClasses['\r'] = SHADER_CHAR_NEWLINE;
 }
 
-// This method never reads its receiver. No receiver storage or extent is inferred here.
-struct ShaderLexicalTokenPredicate {
-    i32 IsSpecialToken(const char *);
-};
-
-i32 ShaderLexicalTokenPredicate::IsSpecialToken(const char *token) {
+i32 ShaderLexicalReader::IsSpecialToken(const char *token) {
     return (ShaderLexicalClasses[(u8)token[0]] & SHADER_CHAR_OPERATOR) != 0 || strcmp(token, "defined") == 0;
 }
 
@@ -276,9 +271,7 @@ ShaderConditionNode::ShaderConditionNode(const char *token, ShaderConditionNode 
     : left(left), right(right), token(token) {
 }
 
-// noinline: the original calls AppendOperand out of line from ShaderCompilerParser::ParseExpression; VC8 would inline
-// it there.
-__declspec(noinline) ShaderConditionNode *ShaderConditionNode::AppendOperand(ShaderConditionNode *operand) {
+ShaderConditionNode *ShaderConditionNode::AppendOperand(ShaderConditionNode *operand) {
     if (left != NULL) {
         if (right != NULL) {
             return NULL;
@@ -328,31 +321,21 @@ i32 ShaderConditionPrecedence(const char *token) {
 }
 
 ShaderConditionNode *ShaderCompilerParser::ParseExpression(ShaderCompilerBufferAllocator *input, i32 *cursor) {
-    ShaderConditionNode *current = NULL;
     ShaderConditionNode *stack[100];
     i32 count = 0;
+    ShaderConditionNode *current = NULL;
     ShaderLexicalSlice slice(NULL, 0);
     ShaderLexicalReader *reader = reinterpret_cast<ShaderLexicalReader *>(&lexical_state);
     while (reader->Next(input, cursor, &slice)) {
         char *token = slice.ArenaCopy(arena);
-        ShaderConditionNode *memory = reinterpret_cast<ShaderConditionNode *>(arena->cursor);
-        ShaderConditionNode *node;
+        void *memory = arena->cursor;
         arena->cursor += sizeof(ShaderConditionNode);
-        if (memory != NULL) {
-            memory->left = NULL;
-            memory->right = NULL;
-            memory->token = token;
-            node = memory;
-        } else {
-            node = NULL;
-        }
+        ShaderConditionNode *node = new (memory) ShaderConditionNode(token, NULL, NULL);
         if (current == NULL) {
             current = node;
-            continue;
-        }
-        bool append = false;
-        if (strcmp(token, "(") == 0) {
-            append = true;
+        } else if (strcmp(token, "(") == 0) {
+            stack[count++] = current;
+            current = current->AppendOperand(node);
         } else if (strcmp(token, ")") == 0) {
             do {
                 if (strcmp(current->token, "(") == 0) {
@@ -365,11 +348,10 @@ ShaderConditionNode *ShaderCompilerParser::ParseExpression(ShaderCompilerBufferA
                 current = stack[--count];
             } while (current != NULL);
             const_cast<char *>(current->token)[0] = '\x80';
-        } else if ((ShaderLexicalClasses[(u8)token[0]] & SHADER_CHAR_OPERATOR) != 0 || strcmp(token, "defined") == 0) {
+        } else if (reader->IsSpecialToken(token)) {
             if (strcmp(current->token, "(") == 0) {
                 stack[count++] = current;
-            } else if (((ShaderLexicalClasses[(u8)current->token[0]] & SHADER_CHAR_OPERATOR) != 0 ||
-                        strcmp(current->token, "defined") == 0) &&
+            } else if (reader->IsSpecialToken(current->token) &&
                        ShaderConditionPrecedence(token) > ShaderConditionPrecedence(current->token)) {
                 stack[count++] = current;
                 current = current->AppendOperand(node);
@@ -398,21 +380,9 @@ ShaderConditionNode *ShaderCompilerParser::ParseExpression(ShaderCompilerBufferA
                     current = node;
                 }
             }
-        } else if (strcmp(current->token, "(") == 0 || (ShaderLexicalClasses[(u8)current->token[0]] & SHADER_CHAR_OPERATOR) != 0 ||
-                   strcmp(current->token, "defined") == 0) {
-            append = true;
-        }
-        if (append) {
+        } else if (strcmp(current->token, "(") == 0 || reader->IsSpecialToken(current->token)) {
             stack[count++] = current;
-            if (current->left == NULL) {
-                current->left = node;
-                current = node;
-            } else if (current->right == NULL) {
-                current->right = node;
-                current = node;
-            } else {
-                current = NULL;
-            }
+            current = current->AppendOperand(node);
         }
     }
     return stack[0];

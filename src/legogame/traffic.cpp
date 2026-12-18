@@ -237,11 +237,9 @@ void TrafficAnimSys_Reset(TRAFFICANIMSYS_s *system) {
         return;
     }
     free_list = &system->free_instances;
-    free_list->head = NULL;
-    free_list->tail = NULL;
+    memset(free_list, 0, sizeof(*free_list));
     active_list = &system->active_instances;
-    active_list->head = NULL;
-    active_list->tail = NULL;
+    memset(active_list, 0, sizeof(*active_list));
     memset(system->instances, 0, sizeof(system->instances));
 
     for (i = 0; i < 500; ++i) {

@@ -1188,10 +1188,7 @@ extern "C" {
     void fun_005f81e0(void) {
     }
 
-    // noinline: the original calls PCGraphicsInitRenderTexture out of line from PCGraphicsCreatePostEffectTextures; VC8
-    // would inline it there.
-    __declspec(noinline) void PCGraphicsInitRenderTexture(GRAPHICS_RENDER_TEXTURE *texture, i32 width, i32 height, i32 levels, i32 usage,
-                                                          i32 pool, i32 format) {
+    void PCGraphicsInitRenderTexture(GRAPHICS_RENDER_TEXTURE *texture, i32 width, i32 height, i32 levels, i32 usage, i32 pool, i32 format) {
         u32 d3d_usage;
         i32 memory_delta;
         f32 multiplier;
@@ -5010,8 +5007,8 @@ extern "C" {
         vertices[1].colour = colour;
         vertices[1].uv[0] = u1;
         vertices[1].uv[1] = v0;
-        bottom = y + height;
         vertices[2].x = x;
+        bottom = y + height;
         vertices[2].y = bottom;
         vertices[2].z = z;
         vertices[2].rhw = 1.0f;
@@ -5907,7 +5904,7 @@ extern "C" {
 
         switch (scale_mode) {
             case 0:
-                NuPrimXScale = NuPrimPS2XScale;
+                NuPrimXScale = 0.003125f;
                 NuPrimYScale = NuPrimPS2YScale;
                 NuPrimXBias = -1.0f;
                 NuPrimYBias = 1.0f;
@@ -5982,22 +5979,15 @@ extern "C" {
         if (display != NULL && (display->render_flags & 0x4000) != 0) {
             for (i = 0; i < (u32)(i32)room->instance_count; ++i) {
                 u32 index = (u32)(i32)room->instance_indices[i];
-                u32 byte_index = index >> 3;
-                u32 bit = index & 7;
-                if (((NuPortalVisibilityBits[byte_index] >> bit) & 1) != 0) {
-                    continue;
-                }
-                display = scene->display_list;
-                if (((display->portal_visibility_overrides[byte_index] >> bit) & 1) != 0) {
-                    NuPortalVisibilityBits[byte_index] |= (u8)(1 << bit);
-                } else {
-                    u8 flags = display->visibility_flags[index];
-                    if ((flags & 1) != 0) {
-                        if ((flags & 8) != 0) {
-                            NuPortalVisibilityBits[byte_index] |= (u8)(1 << bit);
+                if (((NuPortalVisibilityBits[index >> 3] >> (index & 7)) & 1) == 0) {
+                    if (((scene->display_list->portal_visibility_overrides[index >> 3] >> (index & 7)) & 1) != 0) {
+                        NuPortalVisibilityBits[index >> 3] |= (u8)(1 << (index & 7));
+                    } else if ((scene->display_list->visibility_flags[index] & 1) != 0) {
+                        if ((scene->display_list->visibility_flags[index] & 8) != 0) {
+                            NuPortalVisibilityBits[index >> 3] |= (u8)(1 << (index & 7));
                         } else if (NuPortalClipTestBox(&scene->portal_boxes[index].center.xyz, &scene->portal_boxes[index].extent.xyz,
                                                        frustum) != 0) {
-                            NuPortalVisibilityBits[byte_index] |= (u8)(1 << bit);
+                            NuPortalVisibilityBits[index >> 3] |= (u8)(1 << (index & 7));
                         }
                     }
                 }
@@ -7605,7 +7595,7 @@ extern "C" {
     void NuCameraPush(void) {
         if (NuCameraStackTop != NuCameraStack + 64) {
             NuCameraStackTop->camera = global_camera;
-            NuCameraStackTop->camera_id = (i16)render_state.camera_id;
+            NuCameraStackTop->camera_id = render_state.camera_id;
             NuCameraStackTop++;
         } else {
             PCGraphicsError();
@@ -7615,7 +7605,7 @@ extern "C" {
     void NuCameraPop(void) {
         if (NuCameraStackTop != NuCameraStack) {
             NuCameraStackTop--;
-            if (NuCameraStackTop->camera_id != (i16)render_state.camera_id) {
+            if (NuCameraStackTop->camera_id != render_state.camera_id) {
                 NuCameraSetEx(&NuCameraStackTop->camera, 0);
                 render_state.camera_id = NuCameraStackTop->camera_id;
             }
@@ -8042,6 +8032,11 @@ extern "C" {
 
     static void PcGeometrySetIdentity(NUMTX *matrix) {
         PcGeometryCopyMatrix(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
+    }
+
+    static void NuPrimPushCoordinateSystem2(i32 system) {
+        ++NuPrimCSPos;
+        NuPrimSetCoordinateSystem(system);
     }
 
     void NuPrimPopCoordinateSystem2(void) {
@@ -8730,7 +8725,7 @@ extern "C" {
             return;
         }
 
-        if ((u16)list->state->lights_id != global->lights_id) {
+        if (list->state->lights_id != global->lights_id) {
             if (global->light_packet_cache == NULL) {
                 global->light_packet_cache = DisplayListBuildLightPacket(global);
             }
@@ -8738,11 +8733,10 @@ extern "C" {
             list->state->lights_id = global->lights_id;
         }
 
-        if ((u16)list->state->camera_id != global->camera_id) {
+        if (list->state->camera_id != global->camera_id) {
             if (global->camera_packet_cache == NULL) {
                 NUMTX projection;
                 VARIPTR *cursor;
-                f32 *viewport;
                 memset(&projection.m01, 0, sizeof(projection) - sizeof(projection.m00));
                 projection.m00 = global->projection_0154;
                 projection.m11 = global->projection_0158;
@@ -8752,27 +8746,19 @@ extern "C" {
                 NuDisplayListStreamCursor->addr = (NuDisplayListStreamCursor->addr + 15) & ~15u;
                 cursor = NuDisplayListStreamCursor;
                 global->camera_packet_cache = cursor->void_ptr;
-                *cursor->i32_ptr = ((i16)global->camera_id + 5) * (global->global_id + 13) + nuapi.frame_count;
-                cursor->addr += sizeof(i32);
-                *cursor->mtx_ptr = global->camera_matrix;
-                cursor->addr += sizeof(NUMTX);
-                *cursor->mtx_ptr = projection;
-                cursor->addr += sizeof(NUMTX);
-                viewport = cursor->f32_ptr;
-                *viewport++ = global->viewport_x;
-                cursor->void_ptr = viewport;
-                *viewport++ = global->viewport_y;
-                cursor->void_ptr = viewport;
-                *viewport++ = global->viewport_width;
-                cursor->void_ptr = viewport;
-                *viewport++ = global->viewport_height;
-                cursor->void_ptr = viewport;
+                *cursor->i32_ptr++ = (global->camera_id + 5) * (global->global_id + 13) + nuapi.frame_count;
+                *cursor->mtx_ptr++ = global->camera_matrix;
+                *cursor->mtx_ptr++ = projection;
+                *cursor->f32_ptr++ = global->viewport_x;
+                *cursor->f32_ptr++ = global->viewport_y;
+                *cursor->f32_ptr++ = global->viewport_width;
+                *cursor->f32_ptr++ = global->viewport_height;
             }
             NuDisplayListLinkItem(list, NUDLIST_CAMERA, global->camera_packet_cache);
             list->state->camera_id = global->camera_id;
         }
 
-        if ((u16)list->state->fog_id != global->fog_id) {
+        if (list->state->fog_id != global->fog_id) {
             if (global->fog_packet_cache == NULL) {
                 global->fog_packet_cache = DisplayListBuildFogPacket(global);
             }
@@ -8780,7 +8766,7 @@ extern "C" {
             list->state->fog_id = global->fog_id;
         }
 
-        if ((u16)list->state->konst_id != global->konst_id) {
+        if (list->state->konst_id != global->konst_id) {
             if (global->konst_packet_cache == NULL) {
                 global->konst_packet_cache = DisplayListBuildKonstPacket(global);
             }
@@ -8788,7 +8774,7 @@ extern "C" {
             list->state->konst_id = global->konst_id;
         }
 
-        if ((u16)list->state->reflection_id != global->reflection_id) {
+        if (list->state->reflection_id != global->reflection_id) {
             if (global->reflection_packet_cache == NULL) {
                 global->reflection_packet_cache = DisplayListBuildReflectionPacket(global);
             }
@@ -8796,7 +8782,7 @@ extern "C" {
             list->state->reflection_id = global->reflection_id;
         }
 
-        if ((u16)list->state->vertex_groups_id != global->vertex_groups_id) {
+        if (list->state->vertex_groups_id != global->vertex_groups_id) {
             packet = DisplayListBuildVertexGroupPacket(global);
             if (packet != NULL) {
                 NuDisplayListLinkItem(list, NUDLIST_VERTEX_GROUPS, packet);
@@ -8814,7 +8800,7 @@ extern "C" {
         if (list->state->global_id == state->global_id) {
             return;
         }
-        if ((u16)list->state->vertex_groups_id != state->vertex_groups_id) {
+        if (list->state->vertex_groups_id != state->vertex_groups_id) {
             void *packet = DisplayListBuildVertexGroupPacket(state);
             if (packet != NULL) {
                 NuDisplayListLinkItem(list, NUDLIST_VERTEX_GROUPS, packet);
@@ -9290,8 +9276,7 @@ extern "C" {
         f32 fraction;
         f64 next_fraction;
         f64 wobble_limit;
-        f32 offset_x;
-        f32 offset_y;
+        NUVEC offset;
         f32 wobble_x;
         f32 wobble_y;
         f32 neg_y;
@@ -9449,12 +9434,12 @@ extern "C" {
             greens[0] = greens[1] = green;
             blues[0] = blues[1] = blue;
             alphas[0] = alphas[1] = alpha;
-            offset_x = width_scale * perpendicular.x;
-            offset_y = width_scale * perpendicular.y;
-            vertices[1].x = vertices[4].x - offset_x;
-            vertices[1].y = vertices[4].y - offset_y;
-            vertices[3].x = vertices[4].x + offset_x;
-            vertices[3].y = vertices[4].y + offset_y;
+            offset.x = width_scale * perpendicular.x;
+            offset.y = width_scale * perpendicular.y;
+            vertices[1].x = vertices[4].x - offset.x;
+            vertices[1].y = vertices[4].y - offset.y;
+            vertices[3].x = vertices[4].x + offset.x;
+            vertices[3].y = vertices[4].y + offset.y;
             vertices[1].z = vertices[4].z;
             vertices[3].z = vertices[4].z;
             remaining -= NuLgtLaserData[i].segment_length;
@@ -9499,20 +9484,15 @@ extern "C" {
                 } else {
                     wobble_x = wobble_y = 0.0f;
                 }
-                offset_x = width_scale * perpendicular.x;
-                offset_y = width_scale * perpendicular.y;
-                vertices[0].x = vertices[5].x - offset_x + wobble_x;
-                vertices[0].y = vertices[5].y - offset_y + wobble_y;
-                vertices[2].x = vertices[5].x + offset_x + wobble_x;
-                vertices[2].y = vertices[5].y + offset_y + wobble_y;
+                offset.x = width_scale * perpendicular.x;
+                offset.y = width_scale * perpendicular.y;
+                vertices[0].x = vertices[5].x - offset.x + wobble_x;
+                vertices[0].y = vertices[5].y - offset.y + wobble_y;
+                vertices[2].x = vertices[5].x + offset.x + wobble_x;
+                vertices[2].y = vertices[5].y + offset.y + wobble_y;
                 vertices[0].z = vertices[5].z;
                 vertices[2].z = vertices[5].z;
-                // NuPrimSetCoordinateSystem(1), pushed.
-                NuPrimCoordSystemStack[NuPrimCSPos++] = 1;
-                NuPrimXScale = 1.0f;
-                NuPrimYScale = -1.0f;
-                NuPrimXBias = 0.0f;
-                NuPrimYBias = 0.0f;
+                NuPrimPushCoordinateSystem2(1);
                 NuPrim2DBegin(13, 7, NuLgtArcMtl[0].material);
                 for (k = 0; k < 4; ++k) {
                     NuLgtSetVertexColor((alphas[1 - (k & 1)] << 24) | ((blues[1 - (k & 1)] & 0xff) << 16) |
@@ -9622,12 +9602,7 @@ extern "C" {
             NuScratchRelease();
             return;
         }
-        // NuPrimSetCoordinateSystem(0), pushed.
-        NuPrimXScale = NuPrimPS2XScale;
-        NuPrimYScale = NuPrimPS2YScale;
-        NuPrimXBias = -1.0f;
-        NuPrimYBias = 1.0f;
-        NuPrimCoordSystemStack[NuPrimCSPos++] = 0;
+        NuPrimPushCoordinateSystem2(0);
         NuPrim2DBegin(12, 5, NuLgtArcMtl[0].material);
         for (i = 0; i < NuLgtArcLaserCnt; ++i) {
             vertices[4].x = NuLgtArcLaserData[i].start.x;
@@ -10570,7 +10545,6 @@ extern "C" {
         if (header != NuDebrisLastHeader) {
             NUCAMERA camera;
             VARIPTR *buffer;
-            NATIVE_PARTICLE_PACKET *packet;
             if (material->attribs.lighting != NUMTL_LIGHTING_NONE || material->attribs.vertex_colour == 0) {
                 material->attribs.lighting = NUMTL_LIGHTING_NONE;
                 material->attribs.vertex_colour = 1;
@@ -10589,14 +10563,13 @@ extern "C" {
             header->last_render_time = time;
             NuDisplayListStreamCursor->addr = (NuDisplayListStreamCursor->addr + 15) & ~15;
             buffer = NuDisplayListStreamCursor;
-            packet = (NATIVE_PARTICLE_PACKET *)buffer->void_ptr;
-            buffer->addr = (u32)(packet + 1);
-            packet->use_system_memory_vb = NuDebrisUseSystemMemory;
-            packet->vertex_buffer_index = (u8)NuDebrisCurrentBufferIndex;
-            packet->first_vertex = (i32)NuDebrisCurrentVertexCount;
-            packet->material = material;
-            packet->vertex_count = 0;
-            NuDebrisCurrentPacket = packet;
+            NuDebrisCurrentPacket = (NATIVE_PARTICLE_PACKET *)buffer->void_ptr;
+            buffer->addr += sizeof(NATIVE_PARTICLE_PACKET);
+            NuDebrisCurrentPacket->vertex_buffer_index = (u8)NuDebrisCurrentBufferIndex;
+            NuDebrisCurrentPacket->use_system_memory_vb = NuDebrisUseSystemMemory;
+            NuDebrisCurrentPacket->first_vertex = (i32)NuDebrisCurrentVertexCount;
+            NuDebrisCurrentPacket->material = material;
+            NuDebrisCurrentPacket->vertex_count = 0;
             if (NuDebrisVertexData == NULL) {
                 PCDeviceLockVertexBuffer(0, NuDebrisVertexBufferSize, (void **)&NuDebrisVertexData, 0x2000,
                                          NuDebrisVertexBuffers[NuDebrisCurrentBufferIndex]);

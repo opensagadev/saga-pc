@@ -636,8 +636,8 @@ ShaderCompilerBufferAllocator *ShaderCompilerParser::LoadInclude(const char *nam
     }
     char directory[256];
     char path[256];
-    i32 cursor = 0;
     NUFILE file = 0;
+    i32 cursor = 0;
 
     bool more = NextIncludeDirectory(include_directories, &cursor, directory);
     while (more) {
@@ -653,14 +653,15 @@ ShaderCompilerBufferAllocator *ShaderCompilerParser::LoadInclude(const char *nam
         return NULL;
     }
     ShaderParserInclude *include = new ShaderParserInclude(_strdup(name), size);
-    if (include->buffer.capacity < size) {
-        include->buffer.Resize(size);
+    ShaderCompilerBufferAllocator *buffer = &include->buffer;
+    if (buffer->capacity < size) {
+        buffer->Resize(size);
     }
-    include->buffer.length = size;
+    buffer->length = size;
     includes.push_back(include);
-    NuFileRead(file, include->buffer.data, include->buffer.length);
+    NuFileRead(file, buffer->data, include->buffer.length);
     NuFileClose(file);
-    return &include->buffer;
+    return buffer;
 }
 
 void ShaderCompilerParser::ProcessDirective(ShaderCompilerBufferAllocator *input, i32 *cursor) {

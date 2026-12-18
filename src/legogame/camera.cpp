@@ -195,7 +195,7 @@ static void PlayerCamPos(GAMEOBJECT *object, NUVEC *position, NUVEC *reference) 
             }
             break;
     }
-    if ((object->id == (u16)id_GRABCONTROL || object->id == (u16)id_GRABR2CONTROL) && world->grabber != NULL) {
+    if ((object->id == id_GRABCONTROL || object->id == id_GRABR2CONTROL) && world->grabber != NULL) {
         GRABBER *grabber = world->grabber;
         focus.x = (world->grabber->grab_position.x + position->x) * 0.5f;
         focus.y = position->y;
@@ -469,7 +469,6 @@ void MoveGameCamera(GAMECAMERA *camera) {
                     previous_sock_position = camera->sock_position;
                     CutBorderScale = 0.0f;
                 }
-                goto choose_gameplay_camera;
             }
         } else if (ObstacleCamTime >= ObstacleCamStart && ObstacleCamEnd > ObstacleCamTime) {
             camera->mode = GAMECAM_MODE_OBSTACLE;
@@ -479,17 +478,11 @@ void MoveGameCamera(GAMECAMERA *camera) {
                 camera->previous_mode = GAMECAM_MODE_NONE;
                 CutBorderScale = 1.0f;
             }
-        } else {
-            goto choose_gameplay_camera;
         }
     } else if (Door_UseCutCam && Door_CutLookAtPlayers && Door_CutCamWait > 0.0f) {
         Door_CutCamWait -= FRAMETIME;
         camera->mode = GAMECAM_MODE_DOOR_CUT;
-    } else {
-        goto choose_gameplay_camera;
     }
-    goto mode_selected;
-choose_gameplay_camera:
     if (camera->mode == GAMECAM_MODE_NONE) {
         camera->mode = GAMECAM_MODE_DEFAULT;
         if (Door_UseCutCam && GameTimer.update_count == 0) {
@@ -503,7 +496,6 @@ choose_gameplay_camera:
             }
         }
     }
-mode_selected:
     if (camera->mode != previous_mode) {
         if (previous_mode == GAMECAM_MODE_DOOR_CUT) {
             GameCam_Blend(camera, Door_CutCamBlendTime, Door_CutLookAtPlayers ? 0.0f : Door_CutCamWait, 1);
@@ -585,13 +577,13 @@ mode_selected:
                 }
                 vehicle_player[i] = object->character_data->model_flags & CHARACTER_MODEL_VEHICLE;
                 counts = 1;
-                if (SPEEDERCHASEA_LDATA != NULL && WORLD->current_level == SPEEDERCHASEA_LDATA && (i16)object->id == id_SPEEDERBIKE &&
+                if (SPEEDERCHASEA_LDATA != NULL && WORLD->current_level == SPEEDERCHASEA_LDATA && object->id == id_SPEEDERBIKE &&
                     disable_narrow_socks) {
                     counts = 0;
                 }
                 if (vehicle_player[i] && counts) {
                     vehicle_count++;
-                    if ((i16)object->id == id_LANDSPEEDER) {
+                    if (object->id == id_LANDSPEEDER) {
                         if (landspeeder_lookahead != 0.0f) {
                             landspeeder_lookahead = (landspeeder_lookahead + (object->horizontal_velocity_magnitude * 0.6f)) * 0.5f;
                             landspeeder_yaw = (landspeeder_yaw + object->movement_angle) * 0.5f;
@@ -737,9 +729,7 @@ mode_selected:
                         }
                     }
                     target.y = position.y - 0.5f;
-                    goto rail_vehicle_focus;
-                }
-                if (WORLD->area != NULL && WORLD->area == PODSPRINT_ADATA) {
+                } else if (WORLD->area != NULL && WORLD->area == PODSPRINT_ADATA) {
                     NUVEC *average;
                     u16 yaw;
                     NUVEC *floor_probe;
@@ -799,14 +789,10 @@ mode_selected:
                     }
                     position_seek = 10.0f;
                     angle_seek = CamPodSprintAngleSeek;
-                    goto rail_vehicle_focus;
-                }
-
-                if (WORLD->current_level == BONUS_GUNSHIPB_LDATA && camera->sock_position.sock_index != -1) {
+                } else if (WORLD->current_level == BONUS_GUNSHIPB_LDATA && camera->sock_position.sock_index != -1) {
                     position.x += target.x * 0.0625f;
                     position.z += target.z * 0.0625f;
                 }
-            rail_vehicle_focus:
                 if (landspeeder_lookahead != 0.0f) {
                     NUVEC *offset;
                     f32 opposite = (f32)(camera->input_yaw - 0x8000);
@@ -818,7 +804,7 @@ mode_selected:
                     NuVecNorm(&(*offset), &(*offset));
                     NuVecScale(&(*offset), &(*offset), landspeeder_lookahead);
                     position.y += landspeeder_lookahead;
-                    if (landspeeder_yaw > opposite - 4096.0f && landspeeder_yaw < opposite + 4096.0f) {
+                    if (opposite - 4096.0f < landspeeder_yaw && landspeeder_yaw < opposite + 4096.0f) {
                         landspeeder_speed *= 0.5f;
                         position.x += NU_SIN_LUT(((i32)(opposite))) * landspeeder_speed + (*offset).x;
                         position.z += NU_SIN_LUT(((i32)(opposite + 16384.0f))) * landspeeder_speed + (*offset).z;
@@ -851,7 +837,11 @@ mode_selected:
                                     is_player = 1;
                                 }
                             }
-                            landspeeder_lookahead = is_player ? CamWalkerLift : CamWalkerLift * 0.5;
+                            if (is_player) {
+                                landspeeder_lookahead = CamWalkerLift;
+                            } else {
+                                landspeeder_lookahead = CamWalkerLift * 0.5;
+                            }
                             distance = NuFsqrt(walker_distance_sq);
                             factor = MAX(0.0f, 1.0f - distance / CamWalkerRadius);
                             factor = (1.0f + NU_SIN_LUT(((i32)(factor * 32768.0f + 16384.0f)))) * 0.5f;
@@ -955,7 +945,7 @@ mode_selected:
                 angle_seek = 10.0f;
             }
             if (ObstacleCamRotZ != 0) {
-                roll_override = (u16)ObstacleCamRotZ;
+                roll_override = ObstacleCamRotZ;
             }
             Hint_CancelCurrent();
             break;
@@ -1137,7 +1127,7 @@ mode_selected:
         camera->blend_destination_target = target;
     }
     blend = 0.0f, angle_blend = 0.0f;
-    if (camera->blend_duration > camera->blend_time) {
+    if (camera->blend_time < camera->blend_duration) {
         if (camera->blend_curve > 0.0f) {
             camera->blend_curve -= FRAMETIME;
         } else {
@@ -1146,7 +1136,7 @@ mode_selected:
                 camera->blend_time = camera->blend_duration;
             }
         }
-        if (camera->blend_duration > camera->blend_time) {
+        if (camera->blend_time < camera->blend_duration) {
             blend = camera->blend_time / camera->blend_duration;
             angle_blend = 2.0f * blend;
             if (angle_blend > 1.0f) {
@@ -1172,7 +1162,7 @@ mode_selected:
         camera->position = position;
     } else {
         f32 seek;
-        if (camera->blend_duration > camera->blend_time) {
+        if (camera->blend_time < camera->blend_duration) {
             position.x = camera->blend_start_position.x + (position.x - camera->blend_start_position.x) * blend;
             position.y = camera->blend_start_position.y + (position.y - camera->blend_start_position.y) * blend;
             position.z = camera->blend_start_position.z + (position.z - camera->blend_start_position.z) * blend;
@@ -1196,7 +1186,7 @@ mode_selected:
     if (pitch_override == -1) {
         pitch = (u16)(-NuAtan2D(target_snapshot.y - position_snapshot.y, NuFsqrt(dx * dx + dz * dz)));
     }
-    if (camera->blend_duration > camera->blend_time && camera->blend_mode == 2) {
+    if (camera->blend_time < camera->blend_duration && camera->blend_mode == 2) {
         pitch = camera->blend_start_pitch + ((i32)(RotDiff(camera->blend_start_pitch, pitch) * angle_blend));
     }
     camera->desired_pitch = pitch;
@@ -1204,7 +1194,7 @@ mode_selected:
     if (yaw_override == -1) {
         yaw = NuAtan2D(dx, dz);
     }
-    if (camera->blend_duration > camera->blend_time && camera->blend_mode == 2) {
+    if (camera->blend_time < camera->blend_duration && camera->blend_mode == 2) {
         yaw = camera->blend_start_yaw + ((i32)(RotDiff(camera->blend_start_yaw, yaw) * angle_blend));
     }
     camera->desired_yaw = yaw;
@@ -1212,7 +1202,7 @@ mode_selected:
     if (roll_override == -1) {
         roll = roll_hint_valid ? roll_hint : 0;
     }
-    if (camera->blend_duration > camera->blend_time && camera->blend_mode == 2) {
+    if (camera->blend_time < camera->blend_duration && camera->blend_mode == 2) {
         roll = camera->blend_start_roll + ((i32)(RotDiff(camera->blend_start_roll, roll) * angle_blend));
     }
     camera->desired_roll = roll;

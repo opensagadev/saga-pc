@@ -399,6 +399,8 @@ extern "C" void Teleport_NetMoveCode(GAMEOBJECT *player) {
 extern "C" void Teleport_MoveCode(GAMEOBJECT *object, i32 start_immediately) {
     f32 progress;
     TELEPORT_CONFIG *teleport;
+    i32 start_index;
+    i32 end_index;
     if ((object->character_data->model_flags & CHARACTER_MODEL_TELEPORT) == 0 && SuperWeirdo(object) == 0) {
         return;
     }
@@ -421,8 +423,6 @@ extern "C" void Teleport_MoveCode(GAMEOBJECT *object, i32 start_immediately) {
         }
         switch (object->player.context_phase) {
             case 0: {
-                i32 start_index;
-                i32 end_index;
                 i32 completed = 0;
                 if (object->character_model->model_data_b[object->player.context_animation] == NULL ||
                     CurrentAnim(&object->anim_packet) == object->player.context_animation) {
@@ -440,9 +440,8 @@ extern "C" void Teleport_MoveCode(GAMEOBJECT *object, i32 start_immediately) {
                 }
                 progress = 1.0f - object->player.context_timer / object->player.context_duration;
                 TeleportGetSegment(object, &start_index, &end_index);
-                teleport = object->player.teleport;
-                NUVEC *segment_start = &teleport->path->pts[start_index];
-                NUVEC *segment_end = &teleport->path->pts[end_index];
+                NUVEC *segment_start = &object->player.teleport->path->pts[start_index];
+                NUVEC *segment_end = &object->player.teleport->path->pts[end_index];
                 NUVEC target;
                 target.x = (segment_end->x - segment_start->x) * progress + segment_start->x;
                 target.y = (segment_end->y - segment_start->y) * progress + segment_start->y;
@@ -478,8 +477,6 @@ extern "C" void Teleport_MoveCode(GAMEOBJECT *object, i32 start_immediately) {
                 return;
             }
             case 1: {
-                i32 start_index;
-                i32 end_index;
                 i32 landed = 0;
                 object->player.context_timer -= FRAMETIME;
                 f32 shadow_height = 2000000.0f;
@@ -489,15 +486,16 @@ extern "C" void Teleport_MoveCode(GAMEOBJECT *object, i32 start_immediately) {
                     TeleportGetSegment(object, &start_index, &end_index);
                     Teleport_SetCrawlTime(object, start_index, end_index);
                     object->player.context_timer = object->player.context_duration;
-                    teleport = object->player.teleport;
-                    NUVEC *segment_start = &teleport->path->pts[start_index];
-                    NUVEC *segment_end = &teleport->path->pts[end_index];
+                    NUVEC *points = object->player.teleport->path->pts;
+                    NUVEC *segment_start = &points[start_index];
+                    NUVEC *segment_end = &points[end_index];
                     object->movement_facing_angle = object->facing_angle = object->movement_angle =
                         NuAtan2D(segment_end->x - segment_start->x, segment_end->z - segment_start->z);
-                    shadow_height = GameShadow(NULL, &object->position, 5.0f, -1);
-                    object->floor_height = shadow_height;
+                    f32 height = GameShadow(NULL, &object->position, 5.0f, -1);
+                    object->floor_height = height;
                     landed = 1;
-                    GetSurfaceInfo(object, shadow_height != 2000000.0, shadow_height);
+                    shadow_height = height;
+                    GetSurfaceInfo(object, height != 2000000.0, height);
                 } else {
                     progress = 1.0f - object->player.context_timer * 0.5;
                 }
@@ -524,8 +522,6 @@ extern "C" void Teleport_MoveCode(GAMEOBJECT *object, i32 start_immediately) {
                 return;
         }
     } else {
-        i32 start_index;
-        i32 end_index;
         if (object->ground_flags == 0 || object->dead != 0) {
             return;
         }
@@ -569,9 +565,8 @@ extern "C" void Teleport_MoveCode(GAMEOBJECT *object, i32 start_immediately) {
         TeleportGetSegment(object, &start_index, &end_index);
         Teleport_SetCrawlTime(object, start_index, end_index);
         object->player.context_timer = object->player.context_duration;
-        teleport = object->player.teleport;
-        NUVEC *segment_start = &teleport->path->pts[start_index];
-        NUVEC *segment_end = &teleport->path->pts[end_index];
+        NUVEC *segment_start = &object->player.teleport->path->pts[start_index];
+        NUVEC *segment_end = &object->player.teleport->path->pts[end_index];
         object->movement_facing_angle = NuAtan2D(segment_end->x - segment_start->x, segment_end->z - segment_start->z);
         object->velocity = v000;
         object->player.saved_pitch = 0;

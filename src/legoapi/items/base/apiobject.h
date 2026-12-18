@@ -1698,7 +1698,7 @@ typedef struct gameobject_s { // size 0x10d8
     u16 tilt_target_roll;        // 0x105e
     u16 previous_movement_angle; // 0x1060
     u16 attract_count;           // 0x1062
-    u16 id;                      // 0x1064
+    i16 id;                      // 0x1064
     i16 route_character_id;      // 0x1066
 
     union { // size 0x2

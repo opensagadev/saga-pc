@@ -64,7 +64,7 @@ typedef struct numemblk_s {  // size 0x10
     i16 free_count;          // 0xe
 } NUMEMBLK;
 
-i32 decode_buffer_left = 0;
+static i32 decode_buffer_left = 0;
 char NuFParBuffers[4][0x1000] = {0};
 FILEINFO file_info[33] = {0};
 PC_FILEEXTINFO extensions[64] = {0};
@@ -72,10 +72,13 @@ PC_NUFILE_READBLOCK nufile_blkinfo[1024] = {0};
 static i32 decode_buffer_pos = 0;
 static u8 decode_buffer[262144] = {0};
 static u8 read_buffer[0x40000] = {0};
-i32 read_buffer_size = 0;
-NUDATOPENFILEINFO *unpack_file_odi = 0;
+// The decode sizes and the records behind the unpack pointers are volatile: every use reloads them, and
+// the 64-bit positions are read and written one half at a time, in order.
+static volatile i32 read_buffer_size = 0;
+static volatile NUDATOPENFILEINFO *unpack_file_odi = 0;
+static volatile PC_NUDATFILEINFO *unpack_file_info;
 i32 NuApiTextLine = 0;
-static i32 read_buffer_decoded_size = 0;
+static volatile i32 read_buffer_decoded_size = 0;
 NUFPAR NuFParRecords[4] = {0};
 
 struct NUPPHEADER {    // size 0xc
@@ -158,7 +161,7 @@ static i32 FramePadActivated = 0;
 
 static i32 num_extensions = 0;
 static i32 ImplodePendingCopy = 0;
-i64 unpack_file_pos = 0;
+static i64 unpack_file_pos = 0;
 i32 file_criticalsection = 0;
 static i32 inlen = 0;
 
@@ -1627,7 +1630,7 @@ static i32 iff_padsize = 16;
 char *iop_image_name = "ioprp300.img";
 i32 nufile_lsn_allowed = 1;
 NUFILE_DEVICE *default_device = &host_device;
-u32 nustring_format = 1;
+i32 nustring_format = 1;
 char *NuBlankString = " ";
 // PC reads pairs of 16-bit code points, ending with a zero pair.
 u16 bad_equiv[8][2] = {{'a', '@'}, {'a', '4'}, {'e', '3'}, {'i', '1'}, {'l', '1'}, {'o', '0'}, {'t', '7'}, {0, 0}};
@@ -1635,7 +1638,7 @@ u16 bad_fluff[26] = {
     '!', '$', '%', '^', '&', '*', '(', ')', '_', '+', '-', '=', '{', '}', '[', ']', '@', '~', '#', '?', '<', '>', ',', '.', ' ', 0,
 };
 static NUFILE_WRITEBLOCK nufile_wblkinfo[1024];
-PC_NUDATFILEINFO *unpack_file_info = 0;
+static volatile PC_NUDATFILEINFO *unpack_file_info = 0;
 static i32 ref_count;
 i32 DontDoFileUpperCaseHack = 0;
 static NUDATHDR *curr_dat = 0;
@@ -1910,13 +1913,11 @@ i32 NuDatFileLoadBuffer(NUDATHDR *header, char *filepath, void *destination, i32
 i32 NuDatFileRead(NUFILE file, void *destination, i32 size) {
     PC_NUDATFILEINFO *info = &pc_dat_file_infos[file - 0x800];
     NUDATOPENFILEINFO *open_file = &info->header->open_files[info->open_file_index];
-    i64 remaining;
     i32 to_read;
     i32 bytes_read;
 
     if (info->compression_mode == 2) {
         i32 total_read = 0;
-        u8 *output = destination;
         while (size != 0) {
             if (decode_buffer_left == 0) {
                 NuDatFileDecodeNext();
@@ -1929,8 +1930,8 @@ i32 NuDatFileRead(NUFILE file, void *destination, i32 size) {
                 decode_buffer_left = read_buffer_decoded_size;
             }
             bytes_read = size < decode_buffer_left ? size : decode_buffer_left;
-            memcpy(output, decode_buffer + decode_buffer_pos, bytes_read);
-            output += bytes_read;
+            memcpy(destination, decode_buffer + decode_buffer_pos, bytes_read);
+            destination = (u8 *)destination + bytes_read;
             decode_buffer_pos += bytes_read;
             decode_buffer_left -= bytes_read;
             size -= bytes_read;
@@ -1944,8 +1945,7 @@ i32 NuDatFileRead(NUFILE file, void *destination, i32 size) {
         open_file->position = info->position;
     }
 
-    remaining = info->file_length + info->start - info->position;
-    to_read = (i32)MIN(size, MAX(0, remaining));
+    to_read = (i32)MIN(size, MAX(0, info->file_length + info->start - info->position));
     if (to_read != 0) {
         bytes_read = NuFileRead(open_file->dat_file, destination, to_read);
         if (bytes_read >= 0) {
@@ -6700,11 +6700,11 @@ i32 NuFileReadSize(NUFILE file) {
 }
 
 void NuStringTableSetFormat(i32 format) {
-    nustring_format = (u32)format;
+    nustring_format = format;
 }
 
 i32 NuStringTableGetFormat(void) {
-    return (i32)nustring_format;
+    return nustring_format;
 }
 
 i32 NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end, char *label, char *language) {

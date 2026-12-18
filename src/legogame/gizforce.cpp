@@ -291,7 +291,7 @@ extern "C" i32 GizForces_Load(void *world_pointer, void *system_pointer) {
         if (version <= 12) {
             force->config_flags |= GIZFORCE_CONFIG_LINE_OF_SIGHT;
         }
-        force->group_index = (u8)EdFileReadChar();
+        force->group_index = EdFileReadChar();
         if (version >= 11) {
             force->collision_mask = (u8)EdFileReadChar();
             if (version == 11 && force->collision_mask != 0) {
@@ -1200,7 +1200,7 @@ u32 GizForce_TotalScore(WORLDINFO *world) {
         force = system->forces;
         if (force != NULL) {
             for (i = 0; i < system->count; i++, force++) {
-                total += (u16)force->pickup_count;
+                total += force->pickup_count;
             }
         }
     }
@@ -1276,8 +1276,8 @@ extern "C" void GizForces_Reset(void *world_ptr, void *data_ptr, void *progress_
             force->completion_pending = (progress->completion_pending[word] & bit) != 0;
             force->destroyed = (progress->destroyed[word] & bit) != 0;
         }
-        if ((i8)force->group_index >= 0 && (i8)force->group_index < 8) {
-            force->group = &system->groups[(i8)force->group_index];
+        if (force->group_index >= 0 && force->group_index < 8) {
+            force->group = &system->groups[force->group_index];
             ++force->group->configured_count;
         } else {
             force->group = NULL;
@@ -1353,7 +1353,7 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
         i32 still_rising;
         i32 playing_forwards;
         i32 updating_animation;
-        i32 started_shaking = 0;
+        i32 started_shaking;
         GAMEANIMOBJ *object;
         GIZFORCEGROUP *group;
         if (force->using_object != NULL && force->group != NULL && (force->runtime_flags & GIZFORCE_IN_STACK) == 0 &&
@@ -1365,6 +1365,7 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
         }
         user = force->using_object;
         force->using_object = NULL;
+        started_shaking = 0;
         playing_forwards = 0;
         updating_animation = 0;
         force->being_used = user != NULL;
@@ -1534,9 +1535,9 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
                 if (force->pickup_count != 0 && (force->runtime_flags & GIZFORCE_REWARD_RELEASED) == 0) {
                     i32 hearts = ReleaseHearts();
                     NuVecAdd(&position, &force->position, &force->effect_position);
-                    NuVecRotateX(&direction, &v010, (u16)force->pickup_rotation_x);
-                    NuVecRotateY(&direction, &direction, (u16)force->pickup_rotation_y);
-                    AddPickups((u16)force->pickup_count, hearts, 0, 0, &position, &direction, 2.0f, -1, force->activation_radius,
+                    NuVecRotateX(&direction, &v010, force->pickup_rotation_x);
+                    NuVecRotateY(&direction, &direction, force->pickup_rotation_y);
+                    AddPickups(force->pickup_count, hearts, 0, 0, &position, &direction, 2.0f, -1, force->activation_radius,
                                LevelConfigFarDistance, NULL, 1, 0);
                     force->runtime_flags |= GIZFORCE_REWARD_RELEASED;
                 }
@@ -1665,9 +1666,9 @@ i32 GizForce_FindBestForceTarget(void *system_ptr, GAMEOBJECT *object) {
     facing.z = NuTrigTable[((object->movement_facing_angle + 0x4000) >> 1) & 0x7fff];
     for (i = 0; i < system->visible_force_count; ++i) {
         GIZFORCE *force = system->visible_forces[i];
+        GIZFORCE *last;
         GAMEANIMOBJ *animation;
         NUVEC *draw_position;
-        GIZFORCEGROUP *group;
         if (force->using_object != NULL || force->reset_word != 0) {
             continue;
         }
@@ -1675,19 +1676,18 @@ i32 GizForce_FindBestForceTarget(void *system_ptr, GAMEOBJECT *object) {
             !super_force) {
             continue;
         }
-        group = force->group;
-        if (group != NULL) {
-            if (group->member_count != 0 && force != group->forces[group->member_count - 1]) {
-                if (group->runtime_flags & GIZFORCEGROUP_MOVING) {
+        if (force->group != NULL) {
+            if (force->group->member_count != 0 && force != force->group->forces[force->group->member_count - 1]) {
+                if (force->group->runtime_flags & GIZFORCEGROUP_MOVING) {
                     continue;
                 }
                 if (force->anim_set->state == GAMEANIMSET_STATE_AT_END) {
                     continue;
                 }
-                if (group->forces[group->member_count - 1] != NULL &&
-                    ((group->forces[group->member_count - 1]->anim_set->flags &
-                      (GAMEANIMSET_PLAYING | GAMEANIMSET_STOPPED | GAMEANIMSET_IN_ACTIVE_LIST)) != 0 ||
-                     group->forces[group->member_count - 1]->using_object != NULL)) {
+                last = force->group->forces[force->group->member_count - 1];
+                if (last != NULL &&
+                    ((last->anim_set->flags & GAMEANIMSET_PLAYING) != 0 || (last->anim_set->flags & GAMEANIMSET_STOPPED) != 0 ||
+                     (last->anim_set->flags & GAMEANIMSET_IN_ACTIVE_LIST) != 0 || last->using_object != NULL)) {
                     continue;
                 }
             }
@@ -1724,8 +1724,11 @@ i32 GizForce_FindBestForceTarget(void *system_ptr, GAMEOBJECT *object) {
             PossibleForceTargets[count].force = force;
             PossibleForceTargets[count].animation = NULL;
             PossibleForceTargets[count].distance = distance;
-            PossibleForceTargets[count].index =
-                force->anim_set->objects != NULL ? force->anim_set->objects - system->anim_pool->objects : -1;
+            if (force->anim_set->objects != NULL) {
+                PossibleForceTargets[count].index = force->anim_set->objects - system->anim_pool->objects;
+            } else {
+                PossibleForceTargets[count].index = -1;
+            }
             ++count;
         }
     }
@@ -1776,10 +1779,10 @@ i32 GizForce_FindBestForceTarget(void *system_ptr, GAMEOBJECT *object) {
             }
         }
     }
-    los = object->player.gizforce_los_info;
     record = PossibleForceTargets;
     for (i = 0; i < count; ++i, ++record) {
-        if (los != NULL && record->index != -1 && !(los->clear_bits[record->index >> 5] & (1u << (record->index & 31)))) {
+        if (object->player.gizforce_los_info != NULL && record->index != -1 &&
+            !(object->player.gizforce_los_info->clear_bits[record->index >> 5] & (1u << (record->index & 31)))) {
             continue;
         }
         if (record->distance < best_distance) {

@@ -592,7 +592,7 @@ extern "C" void GizSpinner_PushFail(GAMEOBJECT *object, GIZSPINNER_s *) {
     NewBuzzFrames(object->player.pad->bound_pad, 1, 0);
     NUVEC position;
     position.x = object->player.pushed_spinner->position.x;
-    position.y = qrand() * (f64)(1.0f / 65535.0f) * (f64)0.25f + (f64)0.15f + object->player.pushed_spinner->position.y;
+    position.y = object->player.pushed_spinner->position.y + (qrand() * (f64)(1.0f / 65535.0f) * (f64)0.25f + (f64)0.15f);
     position.z = object->player.pushed_spinner->position.z;
     AddGameDebris(WORLD->game_debris_sys, GizSpinnerGDeb_Fail[1], &position);
     AddGameDebris(WORLD->game_debris_sys, GizSpinnerGDeb_Fail[2], &position);

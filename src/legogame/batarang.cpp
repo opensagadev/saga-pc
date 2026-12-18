@@ -361,7 +361,7 @@ extern "C" void Batarang_StartThrowQuick(GAMEOBJECT *object) {
     ResetAnimPacket(&object->anim_packet, -1);
     object->player.character_context = CHARACTER_CONTEXT_THROW_QUICK;
     object->player.context_animation = ACTION_THROW_QUICK;
-    object->player.context_timer = AnimDuration((i16)object->id, 0xb2, 0.0f, 0.0f, 1);
+    object->player.context_timer = AnimDuration(object->id, 0xb2, 0.0f, 0.0f, 1);
 }
 
 /* An idle slot: nothing in flight, no owner, the throw cooldown restarted. */
@@ -539,7 +539,7 @@ i32 Batarang_StartTargetting(GAMEOBJECT *object) {
     PLAYER_BATARANG_SLOT *packet;
     if ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_GOT_BATARANG) != 0) {
         packet = object->player.batarang;
-        packet->cooldown = (object->id == (u16)ID_DEFAULTCHARACTER_B) ? 51 : 50;
+        packet->cooldown = (object->id == ID_DEFAULTCHARACTER_B) ? 51 : 50;
         packet = object->player.batarang;
         if (WORLD->level_objects[packet->cooldown].active != 0) {
             object->player.context_variant_flags |= APIOBJECT_CONTEXT_INVULNERABLE;
@@ -615,7 +615,7 @@ extern "C" void Batarang_MoveCode(GAMEOBJECT *object) {
                     object->player.context_variant_flags &= ~APIOBJECT_CONTEXT_INVULNERABLE;
                     object->player.context_phase = 1;
                     object->player.context_animation = ACTION_THROW;
-                    f32 duration = AnimDuration((i16)object->id, 0x65, 0.0f, 0.0f, 1);
+                    f32 duration = AnimDuration(object->id, 0x65, 0.0f, 0.0f, 1);
                     object->player.context_duration = duration;
                     if (duration <= 0.0f) {
                         object->player.context_duration = 0.5f;
@@ -661,7 +661,7 @@ extern "C" void Batarang_MoveCode(GAMEOBJECT *object) {
                     i32 red;
                     char text[32];
                     NUVEC position;
-                    Batarang_GetSightInfo((i16)object->id, &red, &green, &blue, text);
+                    Batarang_GetSightInfo(object->id, &red, &green, &blue, text);
                     ADD_GAME_MESSAGE message;
                     memcpy(&message, &AddGameMsg_Default, sizeof(message));
                     message.scale = 1.0f;
@@ -832,7 +832,7 @@ extern "C" void Batarangs_Update(void) {
                 batarang->owner->player.character_context = CHARACTER_CONTEXT_CATCH;
                 batarang->owner->player.context_animation = ACTION_CATCH;
                 batarang->owner->player.context_timer =
-                    AnimDuration((i16)batarang->owner->id, batarang->owner->player.context_animation, 0, 0, 1);
+                    AnimDuration(batarang->owner->id, batarang->owner->player.context_animation, 0, 0, 1);
             }
             BatarangSlotReset(batarang);
             continue;
@@ -847,7 +847,7 @@ extern "C" void Batarangs_Update(void) {
         batarang->flight_state.flight_time = 0;
         if (target.type == 0) {
             GAMEOBJECT *victim = static_cast<GAMEOBJECT *>(target.object);
-            if (victim->id == (u16)PunchRangeUnitId && victim->player_index == -1) {
+            if (victim->id == PunchRangeUnitId && victim->player_index == -1) {
                 victim->portal_flags |= APIOBJECT_BEEN_HIT;
                 PlayerTakeHitReaction(victim, batarang->owner, BatarangCatwomanStunTime, 0);
             } else if (!(victim->portal_flags & APIOBJECT_BOSS)) {

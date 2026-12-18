@@ -459,12 +459,11 @@ extern "C" {
         goldbrickmsgcount = 0;
         if (netclient == 0) {
             for (i = 0; i < 2; ++i) {
-                GAMEOBJECT *object = Player[i];
-                if (object != NULL) {
-                    p->player_models[i] = object->id;
-                    p->player_active[i] = (u8)((object->flags_1fc_word >> 7) & 1);
-                    if (object->player.coin_packet != NULL) {
-                        p->coins_remaining[i] = object->player.coin_packet->coins;
+                if (Player[i] != NULL) {
+                    p->player_models[i] = Player[i]->id;
+                    p->player_active[i] = (u8)((Player[i]->flags_1fc_word >> 7) & 1);
+                    if (Player[i]->player.coin_packet != NULL) {
+                        p->coins_remaining[i] = Player[i]->player.coin_packet->coins;
                         ++p->status_flags;
                     } else {
                         p->coins_remaining[i] = 0;
@@ -540,7 +539,7 @@ extern "C" {
                 p->superstory_time = SuperStoryTimer.time_elapsed;
                 p->superstory_score = SuperStoryScore;
                 if (episode != -1) {
-                    if (p->previous_best_time > p->superstory_time) {
+                    if (Game.episode_save[episode].superstory_time_limit > p->superstory_time) {
                         p->new_best_time = p->superstory_time;
                         Game.episode_save[episode].superstory_time_limit = p->superstory_time;
                     } else {
@@ -702,7 +701,7 @@ extern "C" {
             p->next_stage = FindStatusStage(p->stage_types[0]);
             NextStatusStage(p);
             StatusDrawPlayerIcons = 1;
-            cointotal_i_obj[1] = cointotal_i_obj[0] = 0xc3;
+            cointotal_i_obj[0] = cointotal_i_obj[1] = 0xc3;
             return;
         }
         if (p->challenge_state != CHALLENGE_OFF) {
@@ -741,7 +740,7 @@ extern "C" {
             p->next_stage = FindStatusStage(p->stage_types[0]);
             NextStatusStage(p);
             StatusDrawPlayerIcons = 1;
-            cointotal_i_obj[1] = cointotal_i_obj[0] = 0xc3;
+            cointotal_i_obj[0] = cointotal_i_obj[1] = 0xc3;
             return;
         }
         if (area != -1) {

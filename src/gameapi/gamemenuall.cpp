@@ -2314,7 +2314,6 @@ void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_s
     f32 normal_width;
     f32 ratio;
     f32 scaled_width;
-    f64 half_height;
     u8 decoded[512];
     u8 normal[512];
     u8 buttons[512];
@@ -2357,12 +2356,14 @@ void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_s
     width = text3d_width;
     text3d_height = NuQFntHeight((SmartTextFont != NULL ? SmartTextFont : QFont2D));
     height = text3d_height;
-    half_height = (f64)height * 0.5;
     baseline_y = NuQFntBaseline((SmartTextFont != NULL ? SmartTextFont : QFont2D)) + y;
-    y = baseline_y - half_height;
-    if (y_scale != x_scale) {
+    y = baseline_y - height * 0.5;
+    if (x_scale != y_scale) {
         button_width = 0.0f;
         normal_width = 0.0f;
+        i = 0;
+        button_count = 0;
+        normal_count = 0;
         switch (smarttext_fwn) {
             case 1:
                 button_scale = x_scale;
@@ -2375,9 +2376,7 @@ void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_s
                 break;
         }
 
-        button_count = 0;
-        normal_count = 0;
-        for (i = 0; decoded[i] != 0;) {
+        while (decoded[i] != 0) {
             if (decoded[i] == 0xd4 && decoded[i + 1] >= 0xb1 && decoded[i + 1] <= 0xbf) {
                 buttons[button_count++] = decoded[i++];
                 while (decoded[i] >= 0x80 && decoded[i] <= 0xbf) {
@@ -2407,20 +2406,24 @@ void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_s
             ratio = (width - button_width) / normal_width;
             x_scale = ratio * x_scale;
         } else {
-            button_scale = x_scale;
-            if (smarttext_fwn == 2) {
-                button_scale = y_scale;
-                scaled_width = y_scale * width;
-                width = scaled_width / x_scale;
+            switch (smarttext_fwn) {
+                case 2:
+                    button_scale = y_scale;
+                    scaled_width = y_scale * width;
+                    width = scaled_width / x_scale;
+                    break;
+                default:
+                    button_scale = x_scale;
+                    break;
             }
         }
     } else {
         button_scale = x_scale;
     }
     if ((alignment & TEXT_ALIGN_BOTTOM) != 0) {
-        y = (f32)((f64)y - half_height);
+        y = (f32)(y - height * 0.5);
     } else if ((alignment & TEXT_ALIGN_TOP) != 0) {
-        y = (f32)((f64)y + half_height);
+        y = (f32)(y + height * 0.5);
     }
     if ((alignment & TEXT_ALIGN_LEFT) == 0) {
         if ((alignment & TEXT_ALIGN_RIGHT) != 0) {
@@ -2429,6 +2432,9 @@ void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_s
             x -= width * 0.5;
         }
     }
+    count = 0;
+    button_font = 0;
+    i = 0;
     if (followon_line == 0) {
         if (apitext_half_rgb != 0) {
             current_rgba = ((u32)alpha_byte << 24) | ((u32)(blue >> 1) << 16) | ((u32)(green >> 1) << 8) | (red >> 1);
@@ -2437,9 +2443,6 @@ void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_s
         }
     }
 
-    count = 0;
-    button_font = 0;
-    i = 0;
     if (decoded[0] != 0) {
         do {
             if (decoded[i] == '~') {
@@ -2458,7 +2461,7 @@ void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_s
                         colour = ((u32)alpha_byte << 24) | ((u32)text_preset_b[preset] << 16) | ((u32)text_preset_g[preset] << 8) |
                                  text_preset_r[preset];
                     } else {
-                        colour = (u8)(2 * text_preset_r[preset]) | ((u32)((2 * text_preset_b[preset]) & 255) << 16) |
+                        colour = ((2 * text_preset_r[preset]) & 255) | ((u32)((2 * text_preset_b[preset]) & 255) << 16) |
                                  ((u32)((2 * text_preset_g[preset]) & 255) << 8) | ((u32)alpha_byte << 24);
                     }
                 }
@@ -2683,12 +2686,21 @@ extern "C" {
         MessageMtlInit = 1;
     }
 
+#define DRAW_MESSAGE_EDGE(x, y, w, h, u0, v0, u1, v1, c0, c1, c2, c3)                                                                      \
+    do {                                                                                                                                   \
+        u32 colours[4];                                                                                                                    \
+        colours[0] = c0;                                                                                                                   \
+        colours[1] = c1;                                                                                                                   \
+        colours[2] = c2;                                                                                                                   \
+        colours[3] = c3;                                                                                                                   \
+        NuRndrGradRectUV2di(x, y, w, h, u0, v0, u1, v1, colours, MessageMtl);                                                              \
+    } while (0)
+
     void DrawMessageBox(i32 unused, f32 x, f32 y, f32 width, f32 height) {
         i32 box_width;
         i32 box_height;
         i32 screen_x;
         i32 screen_y;
-        u32 colours[4];
         if (MessageMtlInit == 0) {
             MessageBoxInitMtl();
         }
@@ -2700,26 +2712,12 @@ extern "C" {
         screen_x = -(box_width / 2) - (i32)((x + 1.0f) * NuQFntHalfScale * -10240.0);
         screen_y = -(box_height / 2) - (i32)((y + 1.0f) * NuQFntHalfScale * -3584.0);
         NuRndrRect2di(screen_x, screen_y, box_width, box_height, 0x80808080, MessageMtl);
-        colours[0] = 0x808080;
-        colours[1] = 0x80808080;
-        colours[2] = 0x808080;
-        colours[3] = 0x80808080;
-        NuRndrGradRectUV2di(screen_x - 30, screen_y, 60, box_height, 0.0f, 0.0f, 0.0f, 1.0f, colours, MessageMtl);
-        colours[0] = 0x80808080;
-        colours[1] = 0x808080;
-        colours[2] = 0x80808080;
-        colours[3] = 0x808080;
-        NuRndrGradRectUV2di(screen_x + box_width, screen_y, 60, box_height, 1.0f, 0.0f, 1.0f, 1.0f, colours, MessageMtl);
-        colours[0] = 0x808080;
-        colours[1] = 0x808080;
-        colours[2] = 0x80808080;
-        colours[3] = 0x80808080;
-        NuRndrGradRectUV2di(screen_x, screen_y - 7, box_width, 30, 0.0f, 0.0f, 1.0f, 0.0f, colours, MessageMtl);
-        colours[0] = 0x80808080;
-        colours[1] = 0x80808080;
-        colours[2] = 0x808080;
-        colours[3] = 0x808080;
-        NuRndrGradRectUV2di(screen_x, screen_y + box_height - 15, box_width, 30, 0.0f, 1.0f, 1.0f, 1.0f, colours, MessageMtl);
+        DRAW_MESSAGE_EDGE(screen_x - 30, screen_y, 60, box_height, 0.0f, 0.0f, 0.0f, 1.0f, 0x808080, 0x80808080, 0x808080, 0x80808080);
+        DRAW_MESSAGE_EDGE(screen_x + box_width, screen_y, 60, box_height, 1.0f, 0.0f, 1.0f, 1.0f, 0x80808080, 0x808080, 0x80808080,
+                          0x808080);
+        DRAW_MESSAGE_EDGE(screen_x, screen_y - 7, box_width, 30, 0.0f, 0.0f, 1.0f, 0.0f, 0x808080, 0x808080, 0x80808080, 0x80808080);
+        DRAW_MESSAGE_EDGE(screen_x, screen_y + box_height - 15, box_width, 30, 0.0f, 1.0f, 1.0f, 1.0f, 0x80808080, 0x80808080, 0x808080,
+                          0x808080);
         NuRndrEndScene();
     }
 }

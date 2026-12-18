@@ -295,25 +295,24 @@ extern "C" void PodRaceSnipersUpdate(void) {
     static i32 player_ix = 0;
     i32 bolttype = (WORLD->current_level == PODSPRINTA_LDATA) ? 0x29 : 0x28;
     BOLTTYPE *type = BoltType_FindByID(bolttype, WORLD);
-    for (i = 0; i < PodRace_nsnipers; i++) {
+    SNIPER_s *sniper = PodRace_snipers;
+    for (i = 0; i < PodRace_nsnipers; i++, sniper++) {
         i32 j;
         i32 in_range = 0;
         for (j = 0; j < 2; ++j) {
-            f32 dz;
-            f32 dx;
             f32 dist2;
             GAMEOBJECT *target = Player[j];
             if (!(target != NULL && (target->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 &&
                   (target->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0)) {
                 continue;
             }
-            dx = target->collision_position.x - PodRace_snipers[i].pos.x;
-            dz = target->collision_position.z - PodRace_snipers[i].pos.z;
-            dist2 = dx * dx + dz * dz;
+            direction.x = target->collision_position.x - sniper->pos.x;
+            direction.z = target->collision_position.z - sniper->pos.z;
+            dist2 = direction.x * direction.x + direction.z * direction.z;
             if (dist2 < PodRace_sniper_start_fire_radius * PodRace_sniper_start_fire_radius) {
                 in_range = 1;
                 if (dist2 < PodRace_sniper_fire_radius * PodRace_sniper_fire_radius) {
-                    PodRace_snipers[i].state = PodRace_sniper_fire_range_time;
+                    sniper->state = PodRace_sniper_fire_range_time;
                 }
             }
         }
@@ -324,7 +323,7 @@ extern "C" void PodRaceSnipersUpdate(void) {
                 f32 distance;
                 NUMTX mtx;
                 PodRace_snipers[i].fire_timer = 0.0f;
-                if (PodRace_snipers[i].state > 0.0f) {
+                if (sniper->state > 0.0f) {
                     GAMEOBJECT *target = player2;
                     if (target != NULL) {
                         player_ix = player_ix == 0;
@@ -334,12 +333,11 @@ extern "C" void PodRaceSnipersUpdate(void) {
                     if (player_ix == 0) {
                         target = player;
                     }
-                    CalculateInterceptVector(&PodRace_snipers[i].prev, &target->collision_position, &target->velocity, type->speed, &aim,
-                                             NULL);
-                    NuVecAdd(&aim, &aim, &PodRace_snipers[i].prev);
-                    PodRace_snipers[i].state -= FRAMETIME;
-                    if (PodRace_snipers[i].state < 0.0f) {
-                        PodRace_snipers[i].state = 0.0f;
+                    CalculateInterceptVector(&sniper->prev, &target->collision_position, &target->velocity, type->speed, &aim, NULL);
+                    NuVecAdd(&aim, &aim, &sniper->prev);
+                    sniper->state -= FRAMETIME;
+                    if (sniper->state < 0.0f) {
+                        sniper->state = 0.0f;
                     }
                 } else {
                     aim.x = 0.0f;
@@ -1536,7 +1534,7 @@ f32 PodSprint_InStartCountdown(WORLDINFO *world) {
 }
 
 float PodSprint_RollMul(GAMEOBJECT *object) {
-    i16 id = (i16)(object->id);
+    i16 id = object->id;
     if (id == id_CLONEARC || id == id_IMPERIALSHUTTLE || id == id_NABOOSTARFIGHTER) {
         return 0.6f;
     }

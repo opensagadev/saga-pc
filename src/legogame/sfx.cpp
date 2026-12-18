@@ -369,8 +369,11 @@ void SetLevelSfxBits(WORLDINFO *world) {
             AddLevelSfxFromName("Dianoga_Roar", sfx_ids, &sfx_count, 0x400);
         } else if (level == DEATHSTARESCAPEB_LDATA) {
             AddLevelSfxFromName("SqueakWash", sfx_ids, &sfx_count, 0x400);
-        } else if (level == DEATHSTARESCAPEC_LDATA || level == DEATHSTARBATTLEA_LDATA || level == DEATHSTARBATTLEB_LDATA ||
-                   level == DEATHSTARBATTLEC_LDATA || level == DEATHSTARBATTLED_LDATA) {
+        } else if (level == DEATHSTARESCAPEC_LDATA) {
+            AddLevelSfxFromName("FField", sfx_ids, &sfx_count, 0x400);
+            AddLevelSfxFromName("FFieldOff", sfx_ids, &sfx_count, 0x400);
+        } else if (level == DEATHSTARBATTLEA_LDATA || level == DEATHSTARBATTLEB_LDATA || level == DEATHSTARBATTLEC_LDATA ||
+                   level == DEATHSTARBATTLED_LDATA) {
             AddLevelSfxFromName("FField", sfx_ids, &sfx_count, 0x400);
             AddLevelSfxFromName("FFieldOff", sfx_ids, &sfx_count, 0x400);
         } else if (level == HOTHESCAPEA_LDATA) {
@@ -446,118 +449,116 @@ void SetLevelSfxBits(WORLDINFO *world) {
 
     for (character_id = 0; character_id < apicharsys->character_count; ++character_id) {
         model_id = apicharsys->playermodelids[character_id];
-        if (model_id == -1 || apicharsys->models[model_id].area == 0) {
-            continue;
-        }
+        if (model_id != -1 && apicharsys->models[model_id].area != 0) {
+            character = &CDataList[character_id];
+            game_character = character->game_character;
 
-        character = &CDataList[character_id];
-        game_character = character->game_character;
-
-        if (game_character->sfx_die != -1) {
-            sfx_ids[sfx_count++] = game_character->sfx_die;
-        } else if ((character->model_flags &
-                    (CHARACTER_MODEL_DROID | CHARACTER_MODEL_VEHICLE | CHARACTER_MODEL_MINIKIT | CHARACTER_MODEL_BEAST)) == 0) {
-            GameAudio_AddSfx((game_character->flags_090 & CHARACTER_RUNTIME_IS_A_GIRL) != 0 ? 0x1b : 0x1c, sfx_ids, &sfx_count, 0x400);
-        }
-        if (game_character->sfx_hurt != -1) {
-            sfx_ids[sfx_count++] = game_character->sfx_hurt;
-        } else if ((character->model_flags &
-                    (CHARACTER_MODEL_DROID | CHARACTER_MODEL_VEHICLE | CHARACTER_MODEL_MINIKIT | CHARACTER_MODEL_BEAST)) == 0) {
-            GameAudio_AddSfx((game_character->flags_090 & CHARACTER_RUNTIME_IS_A_GIRL) != 0 ? 0x16 : 0x17, sfx_ids, &sfx_count, 0x400);
-        }
-        if (game_character->sfx_grunt != -1) {
-            sfx_ids[sfx_count++] = game_character->sfx_grunt;
-        } else if ((character->model_flags &
-                    (CHARACTER_MODEL_DROID | CHARACTER_MODEL_VEHICLE | CHARACTER_MODEL_MINIKIT | CHARACTER_MODEL_BEAST)) == 0) {
-            GameAudio_AddSfx((game_character->flags_090 & CHARACTER_RUNTIME_IS_A_GIRL) != 0 ? 0x14 : 0x15, sfx_ids, &sfx_count, 0x400);
-        }
-
-        if (game_character->sfx_engine != -1) {
-            sfx_ids[sfx_count++] = game_character->sfx_engine;
-        }
-        if (game_character->sfx_shoot != -1) {
-            sfx_ids[sfx_count++] = game_character->sfx_shoot;
-        }
-        if (game_character->sfx_footstep != -1) {
-            sfx_ids[sfx_count++] = game_character->sfx_footstep;
-        }
-        if (game_character->sfx_chatter != -1) {
-            sfx_ids[sfx_count++] = game_character->sfx_chatter;
-        }
-        if (game_character->sfx_sabre != -1) {
-            sfx_ids[sfx_count++] = game_character->sfx_sabre;
-        }
-        for (i = 0; i < 6 && game_character->sfx_misc[i] != -1; ++i) {
-            sfx_ids[sfx_count++] = game_character->sfx_misc[i];
-        }
-
-        if ((character->model_flags & CHARACTER_MODEL_ASTROMECH) != 0) {
-            AddLevelSfxFromName("drd_r2_scope_up", sfx_ids, &sfx_count, 0x400);
-            AddLevelSfxFromName("drd_r2_scope_down", sfx_ids, &sfx_count, 0x400);
-            AddLevelSfxFromName("drd_r2_mvt_water_lp", sfx_ids, &sfx_count, 0x400);
-        }
-        if ((game_character->flags_090 & CHARACTER_RUNTIME_CAN_DRAG_BOMBS) != 0) {
-            AddLevelSfxFromName("TowCable_Fire", sfx_ids, &sfx_count, 0x400);
-            AddLevelSfxFromName("TowCable_Latch", sfx_ids, &sfx_count, 0x400);
-            AddLevelSfxFromName("TowCable_Detach", sfx_ids, &sfx_count, 0x400);
-            AddLevelSfxFromName("TowCable_Snap", sfx_ids, &sfx_count, 0x400);
-        }
-        if ((character->model_flags & CHARACTER_MODEL_VEHICLE) != 0) {
-            AddLevelSfxFromName("XWing_Torpedo", sfx_ids, &sfx_count, 0x400);
-            AddLevelSfxFromName("env_tractorbeam_lp", sfx_ids, &sfx_count, 0x400);
-            if ((character->model_flags & CHARACTER_MODEL_MINIKIT) == 0) {
-                AddLevelSfxFromName("Explode1", sfx_ids, &sfx_count, 0x400);
+            if (game_character->sfx_die != -1) {
+                sfx_ids[sfx_count++] = game_character->sfx_die;
+            } else if ((character->model_flags &
+                        (CHARACTER_MODEL_DROID | CHARACTER_MODEL_VEHICLE | CHARACTER_MODEL_MINIKIT | CHARACTER_MODEL_BEAST)) == 0) {
+                GameAudio_AddSfx((game_character->flags_090 & CHARACTER_RUNTIME_IS_A_GIRL) != 0 ? 0x1b : 0x1c, sfx_ids, &sfx_count, 0x400);
             }
-        }
-        if (character_id == id_CHEWBACCA) {
-            AddLevelSfxFromName("C3_Hurt", sfx_ids, &sfx_count, 0x400);
-            AddLevelSfxFromName("C3_Death", sfx_ids, &sfx_count, 0x400);
-        }
-        if (character->move_fn == Move_BEAST) {
-            AddLevelSfxFromName("Lego_Poo", sfx_ids, &sfx_count, 0x400);
-            AddLevelSfxFromName("Lego_PLOP", sfx_ids, &sfx_count, 0x400);
-            AddLevelSfxFromName("FliesLp", sfx_ids, &sfx_count, 0x400);
-        }
-        if (game_character->variant == CHARVARIANT_TIE) {
-            AddLevelSfxFromName("veh_tie_by", sfx_ids, &sfx_count, 0x400);
-            AddLevelSfxFromName("Tie_Spins", sfx_ids, &sfx_count, 0x400);
-        }
-        if (character_id == id_EWOK || character_id == id_WICKET) {
-            AddLevelSfxFromName("wpn_bomb_drop", sfx_ids, &sfx_count, 0x400);
-            AddLevelSfxFromName("exp_bomb", sfx_ids, &sfx_count, 0x400);
-        }
-        if ((game_character->flags_090 & CHARACTER_RUNTIME_LIGHTNING) != 0) {
-            AddLevelSfxFromName("ForceLightningLp", sfx_ids, &sfx_count, 0x400);
-        } else if ((game_character->flags_090 & CHARACTER_RUNTIME_CHOKE) != 0) {
-            AddLevelSfxFromName("ForceChokeCrunch", sfx_ids, &sfx_count, 0x400);
-        } else if ((character->model_flags & CHARACTER_MODEL_JEDI) != 0) {
-            AddLevelSfxFromName("ForceMindTrick", sfx_ids, &sfx_count, 0x400);
-        }
-        if (game_character->variant == CHARVARIANT_LUKE && (character->model_flags & CHARACTER_MODEL_JEDI) != 0 &&
-            id_GAMORREANGUARD != -1 && apicharsys->playermodelids[id_GAMORREANGUARD] != -1) {
-            AddLevelSfxFromName("ForceChokeCrunch", sfx_ids, &sfx_count, 0x400);
-        }
-        if ((game_character->flags_094 & CHARACTER_OPTION_HAS_WHIP) != 0) {
-            GameAudio_AddSfx(0x4c, sfx_ids, &sfx_count, 0x400);
-            GameAudio_AddSfx(0x4d, sfx_ids, &sfx_count, 0x400);
-            GameAudio_AddSfx(0x4e, sfx_ids, &sfx_count, 0x400);
-        }
+            if (game_character->sfx_hurt != -1) {
+                sfx_ids[sfx_count++] = game_character->sfx_hurt;
+            } else if ((character->model_flags &
+                        (CHARACTER_MODEL_DROID | CHARACTER_MODEL_VEHICLE | CHARACTER_MODEL_MINIKIT | CHARACTER_MODEL_BEAST)) == 0) {
+                GameAudio_AddSfx((game_character->flags_090 & CHARACTER_RUNTIME_IS_A_GIRL) != 0 ? 0x16 : 0x17, sfx_ids, &sfx_count, 0x400);
+            }
+            if (game_character->sfx_grunt != -1) {
+                sfx_ids[sfx_count++] = game_character->sfx_grunt;
+            } else if ((character->model_flags &
+                        (CHARACTER_MODEL_DROID | CHARACTER_MODEL_VEHICLE | CHARACTER_MODEL_MINIKIT | CHARACTER_MODEL_BEAST)) == 0) {
+                GameAudio_AddSfx((game_character->flags_090 & CHARACTER_RUNTIME_IS_A_GIRL) != 0 ? 0x14 : 0x15, sfx_ids, &sfx_count, 0x400);
+            }
 
-        effect = character->effects;
-        if (effect != NULL) {
-            while (effect->character_id != -1) {
-                if (effect->sound_id != -1) {
-                    sfx_ids[sfx_count++] = effect->sound_id;
+            if (game_character->sfx_engine != -1) {
+                sfx_ids[sfx_count++] = game_character->sfx_engine;
+            }
+            if (game_character->sfx_shoot != -1) {
+                sfx_ids[sfx_count++] = game_character->sfx_shoot;
+            }
+            if (game_character->sfx_footstep != -1) {
+                sfx_ids[sfx_count++] = game_character->sfx_footstep;
+            }
+            if (game_character->sfx_chatter != -1) {
+                sfx_ids[sfx_count++] = game_character->sfx_chatter;
+            }
+            if (game_character->sfx_sabre != -1) {
+                sfx_ids[sfx_count++] = game_character->sfx_sabre;
+            }
+            for (i = 0; i < 6 && game_character->sfx_misc[i] != -1; ++i) {
+                sfx_ids[sfx_count++] = game_character->sfx_misc[i];
+            }
+
+            if ((character->model_flags & CHARACTER_MODEL_ASTROMECH) != 0) {
+                AddLevelSfxFromName("drd_r2_scope_up", sfx_ids, &sfx_count, 0x400);
+                AddLevelSfxFromName("drd_r2_scope_down", sfx_ids, &sfx_count, 0x400);
+                AddLevelSfxFromName("drd_r2_mvt_water_lp", sfx_ids, &sfx_count, 0x400);
+            }
+            if ((game_character->flags_090 & CHARACTER_RUNTIME_CAN_DRAG_BOMBS) != 0) {
+                AddLevelSfxFromName("TowCable_Fire", sfx_ids, &sfx_count, 0x400);
+                AddLevelSfxFromName("TowCable_Latch", sfx_ids, &sfx_count, 0x400);
+                AddLevelSfxFromName("TowCable_Detach", sfx_ids, &sfx_count, 0x400);
+                AddLevelSfxFromName("TowCable_Snap", sfx_ids, &sfx_count, 0x400);
+            }
+            if ((character->model_flags & CHARACTER_MODEL_VEHICLE) != 0) {
+                AddLevelSfxFromName("XWing_Torpedo", sfx_ids, &sfx_count, 0x400);
+                AddLevelSfxFromName("env_tractorbeam_lp", sfx_ids, &sfx_count, 0x400);
+                if ((character->model_flags & CHARACTER_MODEL_MINIKIT) == 0) {
+                    AddLevelSfxFromName("Explode1", sfx_ids, &sfx_count, 0x400);
                 }
-                ++effect;
             }
-        }
-        if ((character->model_flags & CHARACTER_MODEL_PROTOCOL) != 0) {
-            AddLevelSfxFromName("TC14_VLA", sfx_ids, &sfx_count, 0x400);
-            AddLevelSfxFromName("TC14_VLN", sfx_ids, &sfx_count, 0x400);
-        }
-        if ((character->model_flags & CHARACTER_MODEL_ASTROMECH) != 0) {
-            AddLevelSfxFromName("R2D2_VLA", sfx_ids, &sfx_count, 0x400);
+            if (character_id == id_CHEWBACCA) {
+                AddLevelSfxFromName("C3_Hurt", sfx_ids, &sfx_count, 0x400);
+                AddLevelSfxFromName("C3_Death", sfx_ids, &sfx_count, 0x400);
+            }
+            if (character->move_fn == Move_BEAST) {
+                AddLevelSfxFromName("Lego_Poo", sfx_ids, &sfx_count, 0x400);
+                AddLevelSfxFromName("Lego_PLOP", sfx_ids, &sfx_count, 0x400);
+                AddLevelSfxFromName("FliesLp", sfx_ids, &sfx_count, 0x400);
+            }
+            if (game_character->variant == CHARVARIANT_TIE) {
+                AddLevelSfxFromName("veh_tie_by", sfx_ids, &sfx_count, 0x400);
+                AddLevelSfxFromName("Tie_Spins", sfx_ids, &sfx_count, 0x400);
+            }
+            if (character_id == id_EWOK || character_id == id_WICKET) {
+                AddLevelSfxFromName("wpn_bomb_drop", sfx_ids, &sfx_count, 0x400);
+                AddLevelSfxFromName("exp_bomb", sfx_ids, &sfx_count, 0x400);
+            }
+            if ((game_character->flags_090 & CHARACTER_RUNTIME_LIGHTNING) != 0) {
+                AddLevelSfxFromName("ForceLightningLp", sfx_ids, &sfx_count, 0x400);
+            } else if ((game_character->flags_090 & CHARACTER_RUNTIME_CHOKE) != 0) {
+                AddLevelSfxFromName("ForceChokeCrunch", sfx_ids, &sfx_count, 0x400);
+            } else if ((character->model_flags & CHARACTER_MODEL_JEDI) != 0) {
+                AddLevelSfxFromName("ForceMindTrick", sfx_ids, &sfx_count, 0x400);
+            }
+            if (game_character->variant == CHARVARIANT_LUKE && (character->model_flags & CHARACTER_MODEL_JEDI) != 0 &&
+                id_GAMORREANGUARD != -1 && apicharsys->playermodelids[id_GAMORREANGUARD] != -1) {
+                AddLevelSfxFromName("ForceChokeCrunch", sfx_ids, &sfx_count, 0x400);
+            }
+            if ((game_character->flags_094 & CHARACTER_OPTION_HAS_WHIP) != 0) {
+                GameAudio_AddSfx(0x4c, sfx_ids, &sfx_count, 0x400);
+                GameAudio_AddSfx(0x4d, sfx_ids, &sfx_count, 0x400);
+                GameAudio_AddSfx(0x4e, sfx_ids, &sfx_count, 0x400);
+            }
+
+            effect = character->effects;
+            if (effect != NULL) {
+                while (effect->character_id != -1) {
+                    if (effect->sound_id != -1) {
+                        sfx_ids[sfx_count++] = effect->sound_id;
+                    }
+                    ++effect;
+                }
+            }
+            if ((character->model_flags & CHARACTER_MODEL_PROTOCOL) != 0) {
+                AddLevelSfxFromName("TC14_VLA", sfx_ids, &sfx_count, 0x400);
+                AddLevelSfxFromName("TC14_VLN", sfx_ids, &sfx_count, 0x400);
+            }
+            if ((character->model_flags & CHARACTER_MODEL_ASTROMECH) != 0) {
+                AddLevelSfxFromName("R2D2_VLA", sfx_ids, &sfx_count, 0x400);
+            }
         }
     }
 

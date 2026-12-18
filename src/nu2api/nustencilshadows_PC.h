@@ -112,7 +112,6 @@ extern "C" {
     extern f32 NuPrimYScale;
     extern f32 NuPrimXBias;
     extern f32 NuPrimYBias;
-    extern const f32 NuPrimPS2XScale;
     extern const f32 NuPrimPS2YScale;
     extern u32 nuprim_field_ba8;
     extern f32 NuRndrFxHeightOverride;
@@ -428,16 +427,25 @@ extern "C" {
         void *ellipse;           // 0x40
         void *cylinder;          // 0x44
         void *third_shape;       // 0x48
-        i32 state0;              // 0x4c
-        i32 state1;              // 0x50
-        i32 state2;              // 0x54
-        i32 state_byte;          // 0x58
-        f32 near_value;          // 0x5c
-        f32 far_value;           // 0x60
-        u8 ellipse_count;        // 0x64
-        u8 cylinder_count;       // 0x65
-        u8 third_count;          // 0x66
-        u8 sequence;             // 0x67
+
+        union { // size 0xc
+
+            struct {        // size 0xc
+                i32 state0; // 0x4c
+                i32 state1; // 0x50
+                i32 state2; // 0x54
+            };
+
+            NUVEC direction;
+        }; // 0x4c
+
+        i32 state_byte;    // 0x58
+        f32 near_value;    // 0x5c
+        f32 far_value;     // 0x60
+        u8 ellipse_count;  // 0x64
+        u8 cylinder_count; // 0x65
+        u8 third_count;    // 0x66
+        u8 sequence;       // 0x67
     };
 
     extern struct PC_HG_SHADOW_PACKET PCShadowPackets[280];
