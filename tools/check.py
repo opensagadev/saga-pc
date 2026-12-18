@@ -210,11 +210,11 @@ def check_headers():
         raise ValueError("Project headers must be src/debug/diagnostics.h and optional src/externals.h "
                          "or the reviewed original Vorbis header catalog, native PC FMV ABI header "
                          "or the exact Debug skin-trace header, diagnostics header or support header, "
-                         f"or a target header of {HEADER_MAP}; unexpected: "
+                         f"or a header listed in {HEADER_LIST}; unexpected: "
                          + ", ".join(sorted(headers - allowed)[:10]))
 
 
-HEADER_MAP = "config/header-map.csv"
+HEADER_LIST = "config/headers.txt"
 
 # Project headers are `#pragma once` (first directive, after any file comment), never include guards.
 PRAGMA_ONCE = re.compile(r"#[ \t]*pragma[ \t]+once[ \t]*")
@@ -244,12 +244,12 @@ def check_header_guards(root=None):
 
 
 def split_headers():
-    """The module headers (docs/codebase/headers.md): the targets of config/header-map.csv."""
-    path = ROOT / HEADER_MAP
+    """The module headers (docs/codebase/headers.md): the entries of config/headers.txt."""
+    path = ROOT / HEADER_LIST
     if not path.is_file():
         return set()
-    with path.open(newline="", encoding="utf-8") as stream:
-        return {"src/" + row["target"].strip() for row in csv.DictReader(stream) if row["target"].strip()}
+    lines = (line.strip() for line in path.read_text(encoding="utf-8").splitlines())
+    return {"src/" + line for line in lines if line and not line.startswith("#")}
 
 
 def check_diagnostic_boundaries():

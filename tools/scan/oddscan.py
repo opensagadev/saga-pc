@@ -129,8 +129,7 @@ CLASSES = [
     ("data-file", "h", f"file of more than {DATA_FILE_LINES} lines with under 2% blank lines (tables, generated look)"),
     ("commented-code", "h", "comment line that reads as code (commented-out code)"),
     ("multi-declaration", "h", "declaration with more than one declarator (`u32 a : 2, b : 1;`, `int *p, n;`, "
-                               "`typedef struct X {...} X, *PX;`): fields, globals, locals, typedefs; "
-                               "tools/fix/onedecl.py splits them"),
+                               "`typedef struct X {...} X, *PX;`): fields, globals, locals, typedefs"),
     ("enum-anonymous", "g", "anonymous enum"),
     ("enum-value-name", "g", "enum member named by its value (FOO_0x10, STATE_3)"),
 ]

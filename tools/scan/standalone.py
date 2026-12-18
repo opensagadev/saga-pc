@@ -3,7 +3,7 @@
 
 A unit includes the module headers it uses, so each of them has to compile
 alone. This tool compiles every module header (the
-targets of config/header-map.csv) in a translation unit of its own,
+entries of config/headers.txt) in a translation unit of its own,
 
     #include "HEADER"
     #include "HEADER"
@@ -53,7 +53,7 @@ INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*"([^"]+)"', re.M)
 
 
 def module_headers(root=ROOT):
-    """The module headers (the targets of config/header-map.csv), as paths relative to src/."""
+    """The module headers (the entries of config/headers.txt), as paths relative to src/."""
     from tools import check
     return sorted(path.removeprefix("src/") for path in check.split_headers() if (root / path).is_file())
 
