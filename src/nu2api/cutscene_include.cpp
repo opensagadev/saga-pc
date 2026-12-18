@@ -660,7 +660,11 @@ extern "C" {
     }
 
     i32 instNuGCutSceneSwapBuffers(INSTNUGCUTSCENE *instance, i32 force) {
-        if (((instance->flags_8c & NUGCUTSCENE_PLAY_STREAM_LOADING) != 0 && force == 0) || instance->pending_stream != NULL) {
+        if ((instance->flags_8c & NUGCUTSCENE_PLAY_STREAM_LOADING) != 0 && force == 0) {
+            CutSceneStreamDiagnostic(instance->scene->filename);
+            return 0;
+        }
+        if (instance->pending_stream != NULL) {
             CutSceneStreamDiagnostic(instance->scene->filename);
             return 0;
         }
@@ -3625,20 +3629,7 @@ extern "C" {
             return;
         }
         if (instance->stream_index == instance->saved_scene->last_stream - 1) {
-            if ((instance->flags_8c & NUGCUTSCENE_PLAY_STREAM_LOADING) != 0) {
-                CutSceneStreamDiagnostic(instance->scene->filename);
-            } else if (instance->pending_stream != NULL) {
-                CutSceneStreamDiagnostic(instance->scene->filename);
-            } else {
-                if ((instance->flags_88 & NUGCUTSCENE_INST_STREAM_BUFFER_1) != 0) {
-                    instance->pending_stream = instance->stream_buffer_1;
-                    instance->flags_88 &= ~NUGCUTSCENE_INST_STREAM_BUFFER_1;
-                } else {
-                    instance->pending_stream = instance->stream_buffer_0;
-                    instance->flags_88 |= NUGCUTSCENE_INST_STREAM_BUFFER_1;
-                }
-                CutSceneStreamDiagnostic(instance->scene->filename);
-            }
+            instNuGCutSceneSwapBuffers(instance, 0);
             if (CutSceneSingleStreamBuffer < 2) {
                 copyAnims(instance->scene, (CUT_SCENE_LOAD *)instance->stream_buffers[instance->active_stream_buffer & 1]);
             } else {
@@ -3649,8 +3640,11 @@ extern "C" {
             instance->current_frame = instance->scene->duration - 1.0f;
         } else {
             instance->stream_index = (u8)(instance->scene->last_stream - 1);
-            instance->pending_stream =
-                (instance->flags_88 & NUGCUTSCENE_INST_STREAM_BUFFER_1) != 0 ? instance->stream_buffer_0 : instance->stream_buffer_1;
+            if ((instance->flags_88 & NUGCUTSCENE_INST_STREAM_BUFFER_1) != 0) {
+                instance->pending_stream = instance->stream_buffer_0;
+            } else {
+                instance->pending_stream = instance->stream_buffer_1;
+            }
             CutSceneLoadingInstance = instance;
         }
     }
