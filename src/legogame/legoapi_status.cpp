@@ -1386,27 +1386,29 @@ extern "C" void DrawStatusScreen(WORLDINFO *) {
         if (StatusPacket.stage->type == STATUS_STAGE_SAVE) {
             return;
         }
-        if (StatusPacket.stage->type == STATUS_STAGE_FADE) {
-            alpha = 0.0f;
-        } else if (StatusPacket.stage->type == STATUS_STAGE_EXIT) {
-            if (StatusPacket.stage->step_time < 1.0f) {
-                alpha = 1.0f - StatusPacket.stage->step_time;
-            } else {
-                alpha = 0.0f;
-            }
-        } else if (StatusPacket.stage->type == STATUS_STAGE_GOLD_BRICK && StatusPacket.stage->step != 0) {
-            if (StatusPacket.stage->step_time < 1.0f) {
-                alpha = 1.0f - StatusPacket.stage->step_time;
-            } else {
-                f32 fade_start = StatusPacket.stage->step_duration - 1.0;
-                if (StatusPacket.stage->step_time >= fade_start) {
-                    alpha = (StatusPacket.stage->step_time - fade_start) / (StatusPacket.stage->step_duration - fade_start);
+        if (StatusPacket.stage->type != STATUS_STAGE_FADE) {
+            if (StatusPacket.stage->type == STATUS_STAGE_EXIT) {
+                if (StatusPacket.stage->step_time < 1.0f) {
+                    alpha = 1.0f - StatusPacket.stage->step_time;
                 } else {
                     alpha = 0.0f;
                 }
+            } else if (StatusPacket.stage->type == STATUS_STAGE_GOLD_BRICK && StatusPacket.stage->step != 0) {
+                if (StatusPacket.stage->step_time < 1.0f) {
+                    alpha = 1.0f - StatusPacket.stage->step_time;
+                } else {
+                    f32 fade_start = StatusPacket.stage->step_duration - 1.0;
+                    if (StatusPacket.stage->step_time >= fade_start) {
+                        alpha = (StatusPacket.stage->step_time - fade_start) / (StatusPacket.stage->step_duration - fade_start);
+                    } else {
+                        alpha = 0.0f;
+                    }
+                }
+            } else {
+                alpha = 1.0f;
             }
         } else {
-            alpha = 1.0f;
+            alpha = 0.0f;
         }
         if (StatusDrawPlayerIcons != 0) {
             Status_DrawPlayerIcons(&StatusPacket, StatusIconY, iconalphaoverride >= 0.0f ? iconalphaoverride : alpha);
