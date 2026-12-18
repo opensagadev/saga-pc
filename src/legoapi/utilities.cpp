@@ -1037,8 +1037,7 @@ void GetNearestSplinePos(NUVEC *origin, SPLINEPOS *result, NUGSPLINE *spline, i3
     } while (index < last_point);
 
     current = (NUVEC *)((u8 *)(result->spline)->pts + result->segment * (result->spline)->pt_size);
-    next = (NUVEC *)((u8 *)(result->spline)->pts +
-                     ((result->segment + 1) % result->spline->length) * (result->spline)->pt_size);
+    next = (NUVEC *)((u8 *)(result->spline)->pts + ((result->segment + 1) % result->spline->length) * (result->spline)->pt_size);
     result->segment_distance = 0.0f;
     result->segment_length = NuVecDist(next, current, &offset);
     result->position = *current;
