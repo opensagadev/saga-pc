@@ -3682,14 +3682,12 @@ void PC_INPUT_RUNTIME::CaptureBinding(i32 port) {
             return;
         }
         capture_available = 1;
-        i32 key_count = nu_keyboard_owner.key_count;
-        i32 groups = (key_count + 3) / 4;
-        const u32 *words = (const u32 *)keyboard_state;
-        for (i32 group = 0; group < groups; ++group, ++words) {
-            if (*words != 0) {
+        i32 groups = (nu_keyboard_owner.key_count + 3) / 4;
+        for (i32 group = 0; group < groups; ++group) {
+            if (((const u32 *)keyboard_state)[group] != 0) {
                 i32 key = group * 4;
                 for (i32 lane = 0; lane < 4; ++lane, ++key) {
-                    if (key >= key_count) {
+                    if (key >= nu_keyboard_owner.key_count) {
                         break;
                     }
                     if (keyboard_state[key]) {
