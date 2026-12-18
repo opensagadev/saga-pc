@@ -2861,6 +2861,8 @@ void EdDrawPolyArrow(NUVEC *from, NUVEC *to, i32 segments, i32 colour, f32 min_r
 void EdDrawPolyAxis(NUMTX *transform, f32 size, i32 opacity) {
     NUVEC4 tip;
     __declspec(align(16)) NUVEC4 sum;
+    NUVEC4 up, up_sum;
+    NUVEC4 forward, forward_sum;
     NUVEC *origin = &transform->translation;
     f32 width;
     tip.x = transform->m00 * size;
@@ -2875,27 +2877,27 @@ void EdDrawPolyAxis(NUMTX *transform, f32 size, i32 opacity) {
     tip.w = sum.w;
     width = size * (f64)0.02f;
     EdDrawPolyArrow(origin, &tip.xyz, 8, ((opacity & 0xff) | 0xff000000), width, width, 0.02f, 0.0f);
-    tip.x = transform->m10 * size;
-    tip.y = transform->m11 * size;
-    tip.z = transform->m12 * size;
-    sum.x = origin->x + tip.x;
-    sum.y = origin->y + tip.y;
-    sum.z = tip.z + origin->z;
-    tip.x = sum.x;
-    tip.y = sum.y;
-    tip.z = sum.z;
-    tip.w = sum.w;
+    up.x = transform->m10 * size;
+    up.y = transform->m11 * size;
+    up.z = transform->m12 * size;
+    up_sum.x = origin->x + up.x;
+    up_sum.y = origin->y + up.y;
+    up_sum.z = up.z + origin->z;
+    tip.x = up_sum.x;
+    tip.y = up_sum.y;
+    tip.z = up_sum.z;
+    tip.w = up_sum.w;
     EdDrawPolyArrow(origin, &tip.xyz, 8, (((opacity & 0xff) << 8) | 0xff000000), width, width, 0.02f, 0.0f);
-    tip.x = transform->m20 * size;
-    tip.y = transform->m21 * size;
-    tip.z = transform->m22 * size;
-    sum.x = origin->x + tip.x;
-    sum.y = origin->y + tip.y;
-    sum.z = tip.z + origin->z;
-    tip.x = sum.x;
-    tip.y = sum.y;
-    tip.z = sum.z;
-    tip.w = sum.w;
+    forward.x = transform->m20 * size;
+    forward.y = transform->m21 * size;
+    forward.z = transform->m22 * size;
+    forward_sum.x = origin->x + forward.x;
+    forward_sum.y = origin->y + forward.y;
+    forward_sum.z = forward.z + origin->z;
+    tip.x = forward_sum.x;
+    tip.y = forward_sum.y;
+    tip.z = forward_sum.z;
+    tip.w = forward_sum.w;
     EdDrawPolyArrow(origin, &tip.xyz, 8, (((opacity & 0xff) << 16) | 0xff000000), width, width, 0.02f, 0.0f);
 }
 
