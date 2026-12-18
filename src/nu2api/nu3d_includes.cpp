@@ -3812,8 +3812,11 @@ extern "C" void PostShadowComputeCapsule(const NUVEC4 *direction, const NUVEC4 *
     }
     /* Passes the final vertex distance, after all maximum stores. */
     *radius = NuFsqrt(distance);
-    __declspec(align(16)) NUVEC scaled = {(f32)((f64)direction->x * 100.0), (f32)((f64)direction->y * 100.0), (f32)((f64)direction->z * 100.0)};
-    Nu3dIncludesVecSub(delta.xyz, center->xyz, scaled);
+    NUVEC4 scaled;
+    scaled.x = (f32)((f64)direction->x * 100.0);
+    scaled.y = (f32)((f64)direction->y * 100.0);
+    scaled.z = (f32)((f64)direction->z * 100.0);
+    Nu3dIncludesVecSub(delta.xyz, center->xyz, scaled.xyz);
     /* As in the original stack scratch, the fourth component is not assigned. */
     Nu3dIncludesVuVecCopy(*(VuVec *)endpoint, delta);
 }
