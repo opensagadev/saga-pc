@@ -162,9 +162,7 @@ extern "C" {
         GIZMOBLOWUP *shield;
         GIZMOBLOWUP *blowup;
         GAMEOBJECT *player;
-        NUVEC shield_position;
         NUVEC position;
-        NUVEC direction;
         NUVEC colour;
         NUVEC delta;
         NUVEC *mid;
@@ -182,7 +180,8 @@ extern "C" {
             if (shield != NULL && (shield->status_flags & BLOWUP_STATUS_BLOWN_UP)) {
                 if ((i32)AreaTimer.time_elapsed % 3 == 0 && (i32)AreaTimer.last_time_elapsed % 3 != 0 && NuFloatRand(&GAMERAND) < 0.5f) {
                     angle = qrand();
-                    shield_position = shield->mid_position;
+                    NUVEC shield_position = shield->mid_position;
+                    NUVEC direction;
                     direction.x = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
                     direction.y = 0.0f;
                     direction.z = NuTrigTable[(angle >> 1) & 0x7fff];
