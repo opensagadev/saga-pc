@@ -23952,16 +23952,17 @@ extern "C" void NuDisplaySceneRndr(NUDISPLAY_LIST *scene) {
         return;
     }
     for (i32 i = 0; i < scene->special_count; ++i) {
-        NUDISPLAY_SPECIAL *special = &scene->specials[i];
-        if ((special->flags & 2) == 0) {
+        if ((scene->specials[i].flags & 2) == 0) {
             continue;
         }
-        handle.display_special = &scene->specials[i];
+        NUDISPLAY_SPECIAL *special = &scene->specials[i];
+        handle.display_special = special;
         if (portal_filter != 0 && (scene->visibility_flags[special->instance_ix] & 8) == 0 &&
             ((visibility->portal_bits[(i32)special->instance_ix >> 3] >> (special->instance_ix & 7)) & 1) == 0) {
             continue;
         }
-        if (special->draw_matrix_override != reinterpret_cast<NUMTX *>(-1) && special->draw_matrix_override != NULL) {
+        if (special != NULL && special->draw_matrix_override != reinterpret_cast<NUMTX *>(-1) &&
+            special->draw_matrix_override != NULL) {
             NuDisplayListRndrSpecial(&handle, special->draw_matrix_override, 0, NULL, NULL);
         } else {
             NuDisplayListRndrSpecial(&handle, &special->draw_matrix, 0, NULL, NULL);
