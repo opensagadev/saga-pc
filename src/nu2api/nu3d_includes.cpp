@@ -953,6 +953,8 @@ static void Nu3dIncludesVuVecNormalise(VuVec &destination, VuVec &source) {
     destination.w = 1.0f;
 }
 
+typedef __declspec(align(16)) NUVEC4 NUVEC4_ALIGNED16;
+
 static inline void OccluderCross(NUVEC *dst, const NUVEC4 &a, const NUVEC4 &b) {
     NuVecCross(dst, &a.xyz, &b.xyz);
 }
@@ -2643,7 +2645,7 @@ bool OccluderSet::IsOccludedSphere(NUVEC const *center, f32 radius) {
         NUVEC cross;
         OccluderCross(&cross, record.transformed[2] - record.transformed[0], record.transformed[1] - record.transformed[0]);
         bool clockwise = cross.z > 0.0f;
-        __declspec(align(16)) NUVEC4 normal;
+        NUVEC4_ALIGNED16 normal;
         normal.z = normal.w = 0.0f;
         bool inside = true;
         for (i32 edge = 0; edge != 4; ++edge) {
@@ -2743,16 +2745,20 @@ bool OccluderSet::IsOccludedOBB(NUVEC const *minimum, NUVEC const *maximum, NUMT
         NUVEC cross;
         OccluderCross(&cross, record.transformed[2] - record.transformed[0], record.transformed[1] - record.transformed[0]);
         bool clockwise = cross.z > 0.0f;
-        NUVEC4 normal;
+        NUVEC4_ALIGNED16 normal;
         normal.z = 0.0f;
         normal.w = 0.0f;
         bool separated = false;
         for (i32 edge = 0; edge != 4; ++edge) {
-            i32 start = edge;
-            i32 end = (edge + 1) % 4;
-            if (!clockwise) {
-                end = 3 - end;
+            i32 next = (edge + 1) % 4;
+            i32 start;
+            i32 end;
+            if (clockwise) {
+                start = edge;
+                end = next;
+            } else {
                 start = 3 - edge;
+                end = 3 - next;
             }
             const NUVEC4 &first = record.transformed[start];
             const NUVEC4 &second = record.transformed[end];
@@ -2761,9 +2767,7 @@ bool OccluderSet::IsOccludedOBB(NUVEC const *minimum, NUVEC const *maximum, NUMT
             NuVecNorm(&normal.xyz, &normal.xyz);
             normal.z = normal.w = 0.0f;
             for (i32 corner = 0; corner != 8; ++corner) {
-                NUVEC delta;
-                delta.x = corners[corner].x - first.x;
-                delta.y = corners[corner].y - first.y;
+                NUVEC4_ALIGNED16 delta = corners[corner] - first;
                 delta.z = 0.0f;
                 f32 distance = delta.y * normal.y + normal.x * delta.x + delta.z * normal.z;
                 if (distance < 0.01f) {
