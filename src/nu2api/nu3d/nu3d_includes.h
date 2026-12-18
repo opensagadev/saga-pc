@@ -1126,7 +1126,7 @@ extern "C" {
 
     void NuRndrRect2di(i32 x, i32 y, i32 width, i32 height, i32 colour, NUMTL *material);
     void NuRndrLine2di(i32 x0, i32 y0, i32 x1, i32 y1, i32 colour, NUMTL *material);
-    void DisplaySceneRndrSpecials(NUDISPLAY_LIST *, i32, i32);
+    void DisplaySceneRndrSpecials(NUDISPLAY_LIST *, NUVISIBILITYRESULT *, i32);
 #ifdef __cplusplus
 }
 #endif

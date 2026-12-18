@@ -23879,9 +23879,9 @@ extern "C" {
     i32 VisibilityPortalFilterEnabled = 1;
 }
 
-extern "C" void DisplaySceneRndrSpecials(NUDISPLAY_LIST *scene, i32 unused0, i32 unused1) {
+extern "C" void DisplaySceneRndrSpecials(NUDISPLAY_LIST *scene, NUVISIBILITYRESULT *visibility, i32 unused1) {
     NUGSCN temporary_scene;
-    NUVISIBILITYRESULT *visibility = NuVisiEvaluate(scene->gscene, &unused1);
+    visibility = NuVisiEvaluate(scene->gscene, &unused1);
     i32 portal_filter =
         visibility != NULL && VisibilityPortalFilterEnabled != 0 && visibility->portal_marker != NULL && PCPortalsEnabled != 0;
     i32 shadow_filter = currentScene.dyn_light_ptr != NULL;
@@ -23896,11 +23896,11 @@ extern "C" void DisplaySceneRndrSpecials(NUDISPLAY_LIST *scene, i32 unused0, i32
     nuhspecial_s handle;
     handle.scene = gscene;
     for (i32 i = 0; i < scene->special_count; ++i) {
-        NUDISPLAY_SPECIAL *special = &scene->specials[i];
-        if ((special->flags & 2) == 0) {
+        if ((scene->specials[i].flags & 2) == 0) {
             continue;
         }
-        handle.display_special = &scene->specials[i];
+        NUDISPLAY_SPECIAL *special = &scene->specials[i];
+        handle.display_special = special;
         if (shadow_filter != 0 && (scene->visibility_flags[special->instance_ix] & 0x20) == 0) {
             continue;
         }
@@ -23908,7 +23908,7 @@ extern "C" void DisplaySceneRndrSpecials(NUDISPLAY_LIST *scene, i32 unused0, i32
             ((visibility->portal_bits[(i32)special->instance_ix >> 3] >> (special->instance_ix & 7)) & 1) == 0) {
             continue;
         }
-        if (special->draw_matrix_override != reinterpret_cast<NUMTX *>(-1) && special->draw_matrix_override != NULL) {
+        if (special != NULL && special->draw_matrix_override != reinterpret_cast<NUMTX *>(-1) && special->draw_matrix_override != NULL) {
             NuDisplayListRndrSpecial(&handle, special->draw_matrix_override, 0, NULL, NULL);
         } else {
             NuDisplayListRndrSpecial(&handle, &special->draw_matrix, 0, NULL, NULL);
@@ -23958,16 +23958,16 @@ extern "C" void NuDisplaySceneRndr(NUDISPLAY_LIST *scene) {
         return;
     }
     for (i32 i = 0; i < scene->special_count; ++i) {
-        NUDISPLAY_SPECIAL *special = &scene->specials[i];
-        if ((special->flags & 2) == 0) {
+        if ((scene->specials[i].flags & 2) == 0) {
             continue;
         }
-        handle.display_special = &scene->specials[i];
+        NUDISPLAY_SPECIAL *special = &scene->specials[i];
+        handle.display_special = special;
         if (portal_filter != 0 && (scene->visibility_flags[special->instance_ix] & 8) == 0 &&
             ((visibility->portal_bits[(i32)special->instance_ix >> 3] >> (special->instance_ix & 7)) & 1) == 0) {
             continue;
         }
-        if (special->draw_matrix_override != reinterpret_cast<NUMTX *>(-1) && special->draw_matrix_override != NULL) {
+        if (special != NULL && special->draw_matrix_override != reinterpret_cast<NUMTX *>(-1) && special->draw_matrix_override != NULL) {
             NuDisplayListRndrSpecial(&handle, special->draw_matrix_override, 0, NULL, NULL);
         } else {
             NuDisplayListRndrSpecial(&handle, &special->draw_matrix, 0, NULL, NULL);
