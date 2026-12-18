@@ -333,7 +333,6 @@ extern "C" {
     extern NUVEC NuPortalBoundsMinusOne;
     extern NUVEC NuPortalWorldCamera;
     extern NUVEC *NuPortalOverrideCamera;
-    extern i16 NuPortalCameraRoom;
     extern i16 NuPortalRoomsVisited[16];
     extern i32 NuPortalDebugDraw;
     extern NUPLANE NuPortalNearPlane;

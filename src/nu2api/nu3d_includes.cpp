@@ -21231,7 +21231,7 @@ extern "C" {
     }
 
     i16 NuPortalRoomsVisited[16] = {0};
-    i16 NuPortalCameraRoom = 0;
+    static i16 NuPortalCameraRoom = 0;
 
     static void roomRecursive(NUGSCN *scene, NUPORTAL_FRUSTUM *frustum, i16 room_id, i16 previous_room, i32 depth) {
         NUGSCNROOM *room = &scene->rooms[room_id];
@@ -21303,7 +21303,6 @@ extern "C" {
         f32 near_clip;
         NUVEC near_position;
         NUPORTAL_FRUSTUM *frustum;
-        i32 camera_room;
         u32 i;
         Initialise_PS(scene);
         camera_position = NuPortalOverrideCamera != NULL ? NuPortalOverrideCamera : &NuPortalWorldCamera;
@@ -21322,10 +21321,9 @@ extern "C" {
         NuPortalLocalView = global_camera.mtx;
         NuPortalWorldCamera = global_camera.mtx.translation;
         near_clip = global_camera.near_clip;
-        camera_room = NuPortalWhichRoom(scene, camera_position);
-        NuPortalCameraRoom = camera_room;
-        scene->camera_room = camera_room;
-        if (camera_room == -1) {
+        NuPortalCameraRoom = NuPortalWhichRoom(scene, camera_position);
+        scene->camera_room = NuPortalCameraRoom;
+        if (NuPortalCameraRoom == -1) {
             return 0;
         }
         NuPortalCameraPlane.a = NuPortalNearPlane.a = NuPortalLocalView.m20;
