@@ -3433,7 +3433,8 @@ i32 PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 vali
             step = 1;
         }
     }
-    if (port >= 10 && port < 14 && keyboard_ui_override) {
+    i32 device = port;
+    if (device >= 10 && device < 14 && keyboard_ui_override) {
         step = 32768;
     }
     i16 sums[8];
