@@ -6753,16 +6753,16 @@ extern "C" {
     }
 
     i32 NuSpecialFindMultiWC(NUGSCN *scene, nuhspecial_s *dest, char (*wildcards)[20], char *pattern, i32 capacity, i32 flags) {
-        i32 count = 0;
+        i32 count;
+        NUDISPLAY_SPECIAL *display_special = NULL;
         if (scene != NULL) {
             NUSPECIAL_LEGACY *special;
-            NUDISPLAY_SPECIAL *display_special;
             i32 index;
             if (scene->display_list != NULL) {
                 return NuSpecialFindMultiWCDisplay(scene, dest, wildcards, pattern, capacity, flags);
             }
             special = scene->specials;
-            display_special = NULL;
+            count = 0;
             for (index = 0; index < scene->special_count; ++index, ++special, ++display_special) {
                 i32 result;
                 if (wildcards != NULL) {
@@ -6817,12 +6817,13 @@ static i32 NuSpecialFindMultiDisplay(NUGSCN *scene, nuhspecial_s *dest, char *na
 
 extern "C" i32 NuSpecialFindMulti(NUGSCN *scene, nuhspecial_s *dest, char *name, i32 capacity, i32 flags) {
     NUDISPLAY_SPECIAL *display_special = NULL;
-    i32 count = 0;
+    i32 count;
     if (scene != NULL) {
         if (scene->display_list != NULL) {
             return NuSpecialFindMultiDisplay(scene, dest, name, capacity, flags);
         }
         NUSPECIAL_LEGACY *special = scene->specials;
+        count = 0;
         for (i32 index = 0; index < scene->special_count; ++index, ++special, ++display_special) {
             if (NuStrIStr(special->name, name) != NULL) {
                 dest->scene = scene;
