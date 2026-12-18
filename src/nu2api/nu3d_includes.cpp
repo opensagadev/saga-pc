@@ -10326,7 +10326,7 @@ extern "C" {
         AxisClipNearFarPlanes.m01 = CameraNearClipPlane.x;
         AxisClipNearFarPlanes.m11 = CameraNearClipPlane.y;
         AxisClipNearFarPlanes.m21 = CameraNearClipPlane.z;
-        AxisClipNearFarPlanes.m31 = near_w;
+        AxisClipNearFarPlanes.m31 = -dot - global_camera.near_clip;
 
         NU_FABS_STORE(AxisClipNearFarPlanes.m02, AxisClipNearFarPlanes.m00);
         NU_FABS_STORE(AxisClipNearFarPlanes.m12, AxisClipNearFarPlanes.m10);
