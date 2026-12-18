@@ -1324,7 +1324,8 @@ void LoadAreaCharacters(void) {
             icon_time += FRAMETIME;
             if (icon_time > 0.6f && CharacterDataLoad != 2) {
                 icon_time = 0.6f;
-            } else if ((f64)icon_time >= (f64)3.9499998f) {
+            }
+            if ((f64)icon_time >= (f64)3.9499998f) {
                 icon_stage = 2;
                 icon_time = 3.9499998f;
             }
