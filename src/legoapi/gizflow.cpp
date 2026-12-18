@@ -176,13 +176,12 @@ i32 ProcessConditionFlowBox(GIZFLOW *flow, FLOWBOX *box, u8 frame) {
                 }
                 break;
             case 4: {
-                u16 looping = box->output_state;
-                if (looping) {
+                if (box->output_state) {
                     required = box->parent_count - box->loop_parent_count;
                 } else {
                     required = box->parent_count;
                 }
-                if (required == 0 && !looping) {
+                if (required == 0 && !box->output_state) {
                     required = box->parent_count;
                 }
                 if (box->parent_count != 0) {
@@ -193,17 +192,16 @@ i32 ProcessConditionFlowBox(GIZFLOW *flow, FLOWBOX *box, u8 frame) {
                             ++count;
                         }
                     }
-                }
-                if (count < required) {
-                    return 0;
+                    if (count < required) {
+                        return 0;
+                    }
                 }
                 break;
             }
         }
         if (condition->operation == 4) {
             for (i = 0; i < box->child_count; ++i) {
-                ++gizflow_loop_checksum;
-                ResetForLoopEx(flow, box, box->children[i], gizflow_loop_checksum);
+                ResetForLoopEx(flow, box, box->children[i], GizFlow_NextLoopChecksum());
             }
         }
         return 1;
