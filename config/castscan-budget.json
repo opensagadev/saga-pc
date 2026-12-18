@@ -14,7 +14,7 @@
   "function-pointer": 511,
   "field-address": 105,
   "byte-pointer": 206,
-  "record-pun": 360,
+  "record-pun": 361,
   "scalar-pun": 284,
   "int-pointer": 614,
   "const": 980,
