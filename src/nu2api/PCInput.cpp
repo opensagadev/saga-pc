@@ -3068,55 +3068,51 @@ i32 PC_INPUT_RUNTIME::BindingAvailable(i32 bank, i32 bank_count, i32 kind, i32 v
 }
 
 i32 PC_INPUT_RUNTIME::ResolveAuxiliaryConflicts(i32 auxiliary_index, i32 bank_count) {
-    if ((u32)(auxiliary_ports[auxiliary_index] - 10) > 3) {
+    i32 missing = 0;
+    if (!PcInput_PortIsKeyboard(auxiliary_ports[auxiliary_index])) {
         return 0;
     }
     PC_INPUT_BINDING *bindings = auxiliary_bindings[auxiliary_index];
-    i32 missing = 0;
-    PC_INPUT_BINDING *peer_bindings = auxiliary_bindings[0];
-    i32 *peer_port = auxiliary_ports;
-    for (i32 bank = 0; bank < bank_count; ++bank, peer_bindings += 32, ++peer_port) {
-        if (bank == auxiliary_index || (u32)(*peer_port - 10) > 3) {
+    for (i32 bank = 0; bank < bank_count; ++bank) {
+        if (bank == auxiliary_index || !PcInput_PortIsKeyboard(auxiliary_ports[bank])) {
             continue;
         }
+        PC_INPUT_BINDING *peer_bindings = auxiliary_bindings[bank];
         if (PcInputActionOrder[0] >= 0) {
             i8 *first_order = PcInputActionOrder;
-            for (i32 first = *first_order; first >= 0; first = *++first_order) {
-                PC_INPUT_BINDING *first_binding = &bindings[first];
-                if (!first_binding->kind) {
+            i32 first;
+            while ((first = *first_order++) >= 0) {
+                if (!bindings[first].kind) {
                     continue;
                 }
                 i8 *second_order = PcInputActionOrder;
-                for (i32 second = *second_order; second >= 0; second = *++second_order) {
-                    PC_INPUT_BINDING *selected_binding = &bindings[second];
-                    PC_INPUT_BINDING *peer_binding = &peer_bindings[second];
-                    if (selected_binding->kind && selected_binding->value != 255 && first_binding->value == peer_binding->value &&
-                        first_binding->kind == peer_binding->kind) {
-                        first_binding->value = 0;
-                        first_binding->kind = PC_BINDING_NONE;
+                i32 second;
+                while ((second = *second_order++) >= 0) {
+                    if (bindings[second].kind && bindings[second].value != 255 && bindings[first].value == peer_bindings[second].value &&
+                        bindings[first].kind == peer_bindings[second].kind) {
+                        bindings[first].value = 0;
+                        bindings[first].kind = PC_BINDING_NONE;
                     }
                 }
             }
         } else {
-            PC_INPUT_BINDING *first_binding = bindings;
-            for (i32 first = 0; first < 32; ++first, ++first_binding) {
-                if (!first_binding->kind) {
+            for (i32 first = 0; first < 32; ++first) {
+                if (!bindings[first].kind) {
                     continue;
                 }
-                PC_INPUT_BINDING *selected_binding = bindings;
-                PC_INPUT_BINDING *peer_binding = peer_bindings;
-                for (i32 second = 0; second < 32; ++second, ++selected_binding, ++peer_binding) {
-                    if (selected_binding->kind && first_binding->value == peer_binding->value &&
-                        first_binding->kind == peer_binding->kind) {
-                        first_binding->value = 0;
-                        first_binding->kind = PC_BINDING_NONE;
+                for (i32 second = 0; second < 32; ++second) {
+                    if (bindings[second].kind && bindings[first].value == peer_bindings[second].value &&
+                        bindings[first].kind == peer_bindings[second].kind) {
+                        bindings[first].value = 0;
+                        bindings[first].kind = PC_BINDING_NONE;
                     }
                 }
             }
         }
     }
-    for (i32 index = 0; PcInputActionOrder[index] >= 0; ++index) {
-        i32 command = PcInputActionOrder[index];
+    i8 *order = PcInputActionOrder;
+    i32 command;
+    while ((command = *order++) >= 0) {
         if ((PcInputCommandFilter == NULL || PcInputCommandFilter(auxiliary_ports[auxiliary_index], command)) &&
             bindings[command].kind == PC_BINDING_NONE) {
             missing = 1;
