@@ -3104,7 +3104,7 @@ void InitGameAfterConfig(void) {
 
     for (i32 level_id = 0; level_id < LEVELCOUNT; ++level_id) {
         LEVELDATA *level = &LDataList[level_id];
-        if ((i16)level->title_text_id < 0 || (i16)level->title_text_id >= 800) {
+        if (level->title_text_id < 0 || level->title_text_id >= 800) {
             level->title_text_id = tUNKNOWN;
         }
         level->area_index = -1;

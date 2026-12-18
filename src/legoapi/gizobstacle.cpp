@@ -1267,7 +1267,7 @@ u32 GizObstacles_TotalScore(WORLDINFO *world) {
         obstacle = system->obstacles;
         if (obstacle != NULL) {
             for (i = 0; i < system->count; i++, obstacle++) {
-                total += (u16)obstacle->pickup_count;
+                total += obstacle->completion_score;
             }
         }
     }

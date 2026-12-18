@@ -7595,7 +7595,7 @@ extern "C" {
     void NuCameraPush(void) {
         if (NuCameraStackTop != NuCameraStack + 64) {
             NuCameraStackTop->camera = global_camera;
-            NuCameraStackTop->camera_id = (i16)render_state.camera_id;
+            NuCameraStackTop->camera_id = render_state.camera_id;
             NuCameraStackTop++;
         } else {
             PCGraphicsError();
@@ -7605,7 +7605,7 @@ extern "C" {
     void NuCameraPop(void) {
         if (NuCameraStackTop != NuCameraStack) {
             NuCameraStackTop--;
-            if (NuCameraStackTop->camera_id != (i16)render_state.camera_id) {
+            if (NuCameraStackTop->camera_id != render_state.camera_id) {
                 NuCameraSetEx(&NuCameraStackTop->camera, 0);
                 render_state.camera_id = NuCameraStackTop->camera_id;
             }
@@ -8725,7 +8725,7 @@ extern "C" {
             return;
         }
 
-        if ((u16)list->state->lights_id != global->lights_id) {
+        if (list->state->lights_id != global->lights_id) {
             if (global->light_packet_cache == NULL) {
                 global->light_packet_cache = DisplayListBuildLightPacket(global);
             }
@@ -8733,7 +8733,7 @@ extern "C" {
             list->state->lights_id = global->lights_id;
         }
 
-        if ((u16)list->state->camera_id != global->camera_id) {
+        if (list->state->camera_id != global->camera_id) {
             if (global->camera_packet_cache == NULL) {
                 NUMTX projection;
                 VARIPTR *cursor;
@@ -8747,7 +8747,7 @@ extern "C" {
                 NuDisplayListStreamCursor->addr = (NuDisplayListStreamCursor->addr + 15) & ~15u;
                 cursor = NuDisplayListStreamCursor;
                 global->camera_packet_cache = cursor->void_ptr;
-                *cursor->i32_ptr = ((i16)global->camera_id + 5) * (global->global_id + 13) + nuapi.frame_count;
+                *cursor->i32_ptr = (global->camera_id + 5) * (global->global_id + 13) + nuapi.frame_count;
                 cursor->addr += sizeof(i32);
                 *cursor->mtx_ptr = global->camera_matrix;
                 cursor->addr += sizeof(NUMTX);
@@ -8767,7 +8767,7 @@ extern "C" {
             list->state->camera_id = global->camera_id;
         }
 
-        if ((u16)list->state->fog_id != global->fog_id) {
+        if (list->state->fog_id != global->fog_id) {
             if (global->fog_packet_cache == NULL) {
                 global->fog_packet_cache = DisplayListBuildFogPacket(global);
             }
@@ -8775,7 +8775,7 @@ extern "C" {
             list->state->fog_id = global->fog_id;
         }
 
-        if ((u16)list->state->konst_id != global->konst_id) {
+        if (list->state->konst_id != global->konst_id) {
             if (global->konst_packet_cache == NULL) {
                 global->konst_packet_cache = DisplayListBuildKonstPacket(global);
             }
@@ -8783,7 +8783,7 @@ extern "C" {
             list->state->konst_id = global->konst_id;
         }
 
-        if ((u16)list->state->reflection_id != global->reflection_id) {
+        if (list->state->reflection_id != global->reflection_id) {
             if (global->reflection_packet_cache == NULL) {
                 global->reflection_packet_cache = DisplayListBuildReflectionPacket(global);
             }
@@ -8791,7 +8791,7 @@ extern "C" {
             list->state->reflection_id = global->reflection_id;
         }
 
-        if ((u16)list->state->vertex_groups_id != global->vertex_groups_id) {
+        if (list->state->vertex_groups_id != global->vertex_groups_id) {
             packet = DisplayListBuildVertexGroupPacket(global);
             if (packet != NULL) {
                 NuDisplayListLinkItem(list, NUDLIST_VERTEX_GROUPS, packet);
@@ -8809,7 +8809,7 @@ extern "C" {
         if (list->state->global_id == state->global_id) {
             return;
         }
-        if ((u16)list->state->vertex_groups_id != state->vertex_groups_id) {
+        if (list->state->vertex_groups_id != state->vertex_groups_id) {
             void *packet = DisplayListBuildVertexGroupPacket(state);
             if (packet != NULL) {
                 NuDisplayListLinkItem(list, NUDLIST_VERTEX_GROUPS, packet);

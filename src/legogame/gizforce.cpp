@@ -291,7 +291,7 @@ extern "C" i32 GizForces_Load(void *world_pointer, void *system_pointer) {
         if (version <= 12) {
             force->config_flags |= GIZFORCE_CONFIG_LINE_OF_SIGHT;
         }
-        force->group_index = (u8)EdFileReadChar();
+        force->group_index = EdFileReadChar();
         if (version >= 11) {
             force->collision_mask = (u8)EdFileReadChar();
             if (version == 11 && force->collision_mask != 0) {
@@ -1200,7 +1200,7 @@ u32 GizForce_TotalScore(WORLDINFO *world) {
         force = system->forces;
         if (force != NULL) {
             for (i = 0; i < system->count; i++, force++) {
-                total += (u16)force->pickup_count;
+                total += force->pickup_count;
             }
         }
     }
@@ -1276,8 +1276,8 @@ extern "C" void GizForces_Reset(void *world_ptr, void *data_ptr, void *progress_
             force->completion_pending = (progress->completion_pending[word] & bit) != 0;
             force->destroyed = (progress->destroyed[word] & bit) != 0;
         }
-        if ((i8)force->group_index >= 0 && (i8)force->group_index < 8) {
-            force->group = &system->groups[(i8)force->group_index];
+        if (force->group_index >= 0 && force->group_index < 8) {
+            force->group = &system->groups[force->group_index];
             ++force->group->configured_count;
         } else {
             force->group = NULL;
@@ -1536,7 +1536,7 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
                     NuVecAdd(&position, &force->position, &force->effect_position);
                     NuVecRotateX(&direction, &v010, (u16)force->pickup_rotation_x);
                     NuVecRotateY(&direction, &direction, (u16)force->pickup_rotation_y);
-                    AddPickups((u16)force->pickup_count, hearts, 0, 0, &position, &direction, 2.0f, -1, force->activation_radius,
+                    AddPickups(force->pickup_count, hearts, 0, 0, &position, &direction, 2.0f, -1, force->activation_radius,
                                LevelConfigFarDistance, NULL, 1, 0);
                     force->runtime_flags |= GIZFORCE_REWARD_RELEASED;
                 }

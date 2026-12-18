@@ -17,16 +17,16 @@ typedef struct nuglobalrndrstate_s { // size 0x1a4
     i32 tex_id;                      // 0x014
     i32 global_state_ptr;            // 0x018
     u16 texture_slots;               // 0x01c
-    u16 konst_id;                    // 0x01e
-    u32 global_id;                   // 0x020
-    u16 lights_id;                   // 0x024
+    i16 konst_id;                    // 0x01e
+    i32 global_id;                   // 0x020
+    i16 lights_id;                   // 0x024
     i16 lights_type;                 // 0x026
     i16 lights_specular_id;          // 0x028
     i16 lights_fx_id;                // 0x02a
-    u16 camera_id;                   // 0x02c
-    u16 fog_id;                      // 0x02e
-    u16 vertex_groups_id;            // 0x030
-    u16 reflection_id;               // 0x032
+    i16 camera_id;                   // 0x02c
+    i16 fog_id;                      // 0x02e
+    i16 vertex_groups_id;            // 0x030
+    i16 reflection_id;               // 0x032
     void *light_packet_cache;        // 0x034
     NUVEC ambient_intensity;         // 0x038
     NUVEC light_direction[3];        // 0x044

@@ -112,10 +112,7 @@ typedef struct level_data_s { // size 0x130
     char dir[0x40];           // 0x000
     char name[0x20];          // 0x040
 
-    union { // size 0x2
-        i16 override_index;
-        u16 title_text_id;
-    }; // 0x060
+    i16 title_text_id; // 0x060
 
     i16 index; // 0x062
     u32 flags; // 0x064

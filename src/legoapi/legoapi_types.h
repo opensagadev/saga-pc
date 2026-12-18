@@ -1394,13 +1394,18 @@ typedef struct gizobstacle_s {              // size 0xa0
     i16 trigger_box_yaw;                    // 0x84
     i16 room_id;                            // 0x86
     i16 blowup_type;                        // 0x88
-    i16 pickup_count;                       // 0x8a
-    i16 start_sfx_id;                       // 0x8c
-    i16 stop_sfx_id;                        // 0x8e
-    u8 playback_state;                      // 0x90
-    u8 mode;                                // 0x91
-    u8 trigger_mode;                        // 0x92
-    u8 unknown_093;                         // 0x93
+
+    union { // size 0x2
+        i16 pickup_count;
+        u16 completion_score;
+    }; // 0x8a
+
+    i16 start_sfx_id;  // 0x8c
+    i16 stop_sfx_id;   // 0x8e
+    u8 playback_state; // 0x90
+    u8 mode;           // 0x91
+    u8 trigger_mode;   // 0x92
+    u8 unknown_093;    // 0x93
 
     union { // size 0x4
         u32 progress_flags;
@@ -1524,7 +1529,7 @@ struct gizforce_s {                    // size 0xa4
     f32 horizontal_range;              // 0x70
     u32 config_flags;                  // 0x74
     u8 unknown_078[4];                 // 0x78
-    u8 group_index;                    // 0x7c
+    i8 group_index;                    // 0x7c
     u8 collision_mask;                 // 0x7d
     u8 activation_mode;                // 0x7e
     u8 unknown_07f;                    // 0x7f
@@ -1533,7 +1538,7 @@ struct gizforce_s {                    // size 0xa4
     i16 complete_sfx;                  // 0x84
     i16 return_sfx;                    // 0x86
     i16 blowup_type;                   // 0x88
-    i16 pickup_count;                  // 0x8a
+    u16 pickup_count;                  // 0x8a
     i16 pickup_rotation_x;             // 0x8c
     i16 pickup_rotation_y;             // 0x8e
     NUVEC effect_position;             // 0x90

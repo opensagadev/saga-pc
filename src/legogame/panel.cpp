@@ -1391,8 +1391,7 @@ extern "C" {
                     (WORLD->current_level->flags & (LEVEL_INTRO | LEVEL_MIDTRO | LEVEL_OUTRO)) == 0 &&
                     WORLD->current_level != TITLES_LDATA && WORLD->current_level != CREDITS_LDATA) {
                     LEVELDATA *level = WORLD->current_level;
-                    char *name = level->title_text_id != 0xffff && level->title_text_id != (u16)tUNKNOWN ? TTab[(i16)level->title_text_id]
-                                                                                                         : level->name;
+                    char *name = level->title_text_id != -1 && level->title_text_id != tUNKNOWN ? TTab[level->title_text_id] : level->name;
                     if (name != NULL) {
                         alpha = NuTrigTable[((i32)((f64)LevelNameTime * 16384.0) >> 1) & 0x7fff];
                         if (FadeSys.fade > 0.0f) {
