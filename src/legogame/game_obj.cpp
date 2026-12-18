@@ -3692,7 +3692,7 @@ attributed_hit:
                     char name[16];
                     nuhspecial_s special;
                     i32 i;
-                    for (i = 1; i != 12; ++i) {
+                    for (i = 1; i < 12; ++i) {
                         sprintf(name, "rock%d", i);
                         if (NuSpecialFind(WORLD->current_gscn, &special, name, 1)) {
                             NuSpecialSetVisibility(&special, 0);
