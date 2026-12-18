@@ -434,7 +434,6 @@ void DoInput(WORLDINFO *world) {
     i32 index;
     FRAME_PAD *pad;
     GAMEOBJECT *player;
-    i32 escape;
     if (world == NULL) {
         world = WorldInfo_CurrentlyActive();
     }
@@ -476,9 +475,8 @@ void DoInput(WORLDINFO *world) {
             if (GetMenuID() != -1) {
                 continue;
             }
-            escape = NuKeyboard_db(1);
             if (keyboard_mask != 0) {
-                if (!escape) {
+                if (!NuKeyboard_db(1)) {
                     continue;
                 }
                 if (keyboard_mask == 3) {
@@ -487,7 +485,7 @@ void DoInput(WORLDINFO *world) {
                     continue;
                 }
             } else {
-                if (!escape && !NuKeyboard_db(14) && !NuKeyboard_db(197)) {
+                if (!NuKeyboard_db(1) && !NuKeyboard_db(14) && !NuKeyboard_db(197)) {
                     continue;
                 }
                 if (Player[index] == NULL || !(Player[index]->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
