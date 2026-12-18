@@ -1539,8 +1539,8 @@ struct gizforce_s {                    // size 0xa4
     i16 return_sfx;                    // 0x86
     i16 blowup_type;                   // 0x88
     u16 pickup_count;                  // 0x8a
-    i16 pickup_rotation_x;             // 0x8c
-    i16 pickup_rotation_y;             // 0x8e
+    u16 pickup_rotation_x;             // 0x8c
+    u16 pickup_rotation_y;             // 0x8e
     NUVEC effect_position;             // 0x90
     f32 activation_radius;             // 0x9c
 

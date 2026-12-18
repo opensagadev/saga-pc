@@ -1630,7 +1630,7 @@ static i32 iff_padsize = 16;
 char *iop_image_name = "ioprp300.img";
 i32 nufile_lsn_allowed = 1;
 NUFILE_DEVICE *default_device = &host_device;
-u32 nustring_format = 1;
+i32 nustring_format = 1;
 char *NuBlankString = " ";
 // PC reads pairs of 16-bit code points, ending with a zero pair.
 u16 bad_equiv[8][2] = {{'a', '@'}, {'a', '4'}, {'e', '3'}, {'i', '1'}, {'l', '1'}, {'o', '0'}, {'t', '7'}, {0, 0}};
@@ -6700,11 +6700,11 @@ i32 NuFileReadSize(NUFILE file) {
 }
 
 void NuStringTableSetFormat(i32 format) {
-    nustring_format = (u32)format;
+    nustring_format = format;
 }
 
 i32 NuStringTableGetFormat(void) {
-    return (i32)nustring_format;
+    return nustring_format;
 }
 
 i32 NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end, char *label, char *language) {

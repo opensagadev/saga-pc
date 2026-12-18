@@ -14342,7 +14342,7 @@ extern "C" void NuDisplayListHtmlEnd(void) {
 
 extern "C" {
     struct PC_DISPLAY_SCENE_LIST PCDisplaySceneList = {0};
-    u32 numtl_renderplane = 0;
+    i32 numtl_renderplane = 0;
 
     void NuDisplaySceneAdd(NUDISPLAY_LIST *scene) {
         i32 i;
@@ -20398,7 +20398,7 @@ extern "C" {
     static NUMTL *RendererAlphaMaskMaterial = 0;
 
     void NuRndrInitGeneric(void) {
-        i32 saved_plane = (i32)numtl_renderplane;
+        i32 saved_plane = numtl_renderplane;
         numtl_renderplane = 22;
         if (RendererZClearMaterial == NULL) {
             NUMTL *material;

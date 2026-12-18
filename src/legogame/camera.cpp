@@ -945,7 +945,7 @@ void MoveGameCamera(GAMECAMERA *camera) {
                 angle_seek = 10.0f;
             }
             if (ObstacleCamRotZ != 0) {
-                roll_override = (u16)ObstacleCamRotZ;
+                roll_override = ObstacleCamRotZ;
             }
             Hint_CancelCurrent();
             break;

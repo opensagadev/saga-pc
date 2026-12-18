@@ -180,7 +180,7 @@ extern "C" {
     extern u16 bad_fluff[26];
     extern NUSTRINGBANK StringBank[3];
     extern i16 CurrentStringBank;
-    extern u32 nustring_format;
+    extern i32 nustring_format;
     extern u16 bad_equiv[8][2];
     i32 NuWindowsProcessMessages(void);
     extern u32 ImplodeMask[5];

@@ -26,11 +26,11 @@ extern "C" {
     void NewBuzz(void *, f32, i32);
     f32 GamePad_Rotate(GAMEOBJECT *);
     i32 GamePad_Waggle(GAMEPAD *);
-    extern i32 GAMEPAD_DUP;
-    extern i32 GAMEPAD_DDOWN;
-    extern i32 GAMEPAD_DLEFT;
-    extern i32 GAMEPAD_DRIGHT;
-    extern i32 GAMEPAD_LIFT;
+    extern u32 GAMEPAD_DUP;
+    extern u32 GAMEPAD_DDOWN;
+    extern u32 GAMEPAD_DLEFT;
+    extern u32 GAMEPAD_DRIGHT;
+    extern u32 GAMEPAD_LIFT;
     u16 GamePad_InputAngle(GAMEOBJECT *, GAMEPAD *);
     extern u32 GAMEPAD_JUMP;
     extern u32 GAMEPAD_ACTION;

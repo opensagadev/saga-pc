@@ -1534,8 +1534,8 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
                 if (force->pickup_count != 0 && (force->runtime_flags & GIZFORCE_REWARD_RELEASED) == 0) {
                     i32 hearts = ReleaseHearts();
                     NuVecAdd(&position, &force->position, &force->effect_position);
-                    NuVecRotateX(&direction, &v010, (u16)force->pickup_rotation_x);
-                    NuVecRotateY(&direction, &direction, (u16)force->pickup_rotation_y);
+                    NuVecRotateX(&direction, &v010, force->pickup_rotation_x);
+                    NuVecRotateY(&direction, &direction, force->pickup_rotation_y);
                     AddPickups(force->pickup_count, hearts, 0, 0, &position, &direction, 2.0f, -1, force->activation_radius,
                                LevelConfigFarDistance, NULL, 1, 0);
                     force->runtime_flags |= GIZFORCE_REWARD_RELEASED;

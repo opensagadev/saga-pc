@@ -283,7 +283,7 @@ extern "C" void MiniCam_Clear(void) {
     memset(&MiniCam, 0, sizeof(MiniCam));
 }
 
-i16 ObstacleCamRotZ = 0;
+u16 ObstacleCamRotZ = 0;
 
 void Minicam_CalcCamPos(void) {
     if (MiniCam.mode == MINICAM_MODE_FOLLOW) {

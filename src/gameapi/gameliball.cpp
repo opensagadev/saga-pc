@@ -12714,7 +12714,7 @@ extern "C" {
     static struct TERRAIN_SKIN_USE_RECORD *SkinMemInfo = 0;
     static i32 PlatSkinMaxStore = 0;
     static u8 *PlatSkinMem = 0;
-    static u32 TerrainUpadteCnt = 0;
+    static i32 TerrainUpadteCnt = 0;
     static i32 PlatSkinMaxSize = 0;
     static i32 PlatSkinCnt = 0;
     static struct TERRAIN_SKIN_INFO *PlatSkinInfo = 0;
@@ -12766,7 +12766,7 @@ extern "C" {
             records[selected].skin_index = -1 - group->scene_index;
             SkinPlatform(group, (TERRAIN_SKIN_STREAM *)(PlatSkinMem + PlatSkinMaxSize * selected), &infos[-(group->scene_index + 1)]);
         }
-        SkinMemInfo[selected].last_use = (i32)TerrainUpadteCnt;
+        SkinMemInfo[selected].last_use = TerrainUpadteCnt;
     }
 
     void DerotateMovementVector() {

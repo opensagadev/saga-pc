@@ -361,7 +361,7 @@ extern "C" {
     extern i32 PCDisplayMaterialDeleteCount;
 #define PCDisplayMaterialRegistry (PCDynamicDisplayScene.display_materials) // NOLINT(readability-identifier-naming)
 #define PCDisplayMaterialCount (PCDynamicDisplayScene.material_count)       // NOLINT(readability-identifier-naming)
-    extern u32 numtl_renderplane;
+    extern i32 numtl_renderplane;
     extern const char *PCDynamicDisplaySceneNamePointer;
     extern i32 VisibilityEvaluateEnabled;
     extern i32 VisibilityOcclusionEnabled;

@@ -161,7 +161,7 @@ void Players_InitPositions(WORLDINFO *world) {
 
 u32 GAMEPAD_TOGGLELEFT = PAD_BUTTON_L2 | PAD_BUTTON_L1;
 u32 GAMEPAD_TOGGLERIGHT = PAD_BUTTON_R2 | PAD_BUTTON_R1;
-i32 GAMEPAD_LIFT = PAD_BUTTON_R1;
+u32 GAMEPAD_LIFT = PAD_BUTTON_R1;
 i32 PlayerID[2] = {-1, -1};
 f32 TOGGLEHOLDTIME = 1.0f;
 f32 TOGGLEREPEATTIME = 0.25f;
@@ -502,8 +502,8 @@ void Player_ToggleCharacter(GAMEOBJECT *object, i32 direction, i32 sound) {
         left_mask = GAMEPAD_TOGGLELEFT;
         right_mask = GAMEPAD_TOGGLERIGHT;
         if (LIFTPLAYER != 0) {
-            left_mask &= ~(u32)GAMEPAD_LIFT;
-            right_mask &= ~(u32)GAMEPAD_LIFT;
+            left_mask &= ~GAMEPAD_LIFT;
+            right_mask &= ~GAMEPAD_LIFT;
         }
         left = object->player.pad->buttons_pressed & left_mask;
         right = object->player.pad->buttons_pressed & right_mask;
