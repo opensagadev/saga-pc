@@ -426,8 +426,8 @@ extern "C" void DrawPlayerIconPrompts(i32 active0, i32 select0, f32 alpha0, i32 
         if (selecting[player] != -1) {
             y -= spacing;
             y = (f32)(y - (HubPromptLabelOffset - .01));
-            const u8 colour = menu_flash != 0 ? 196 : 255;
-            SmartTextEx(TTab[selecting[player]], x, y, 1.0f, .4f, .25f, .4f, align, colour, 0, colour, max_width, 1, NULL, 0, 128);
+            SmartTextEx(TTab[selecting[player]], x, y, 1.0f, .4f, .25f, .4f, align, menu_flash != 0 ? 196 : 255, 0,
+                        menu_flash != 0 ? 196 : 255, max_width, 1, NULL, 0, 128);
         }
     }
     PcInput_SetCtrlStringPlayer(last_device);
