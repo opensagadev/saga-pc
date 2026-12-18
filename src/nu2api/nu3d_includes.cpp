@@ -16334,53 +16334,51 @@ i32 PCShadowPacketCount = 0;
 
 /* Builds the shadow-volume arena from the queued hierarchy shadow packets, one light setup per packet sequence. */
 void NuRndrArenaBuildShadowVolumes(i32 unused0, i32 unused1) {
-    PC_HG_SHADOW_PACKET *packet;
-    NUVEC *direction;
     NUVEC offset;
     f32 near_value;
     f32 far_value;
     f32 distance;
     f32 low;
     f32 high;
-    i32 sequence = -1;
     i32 visible = 0;
-    i32 mode = 1;
+    i32 sequence;
+    i32 mode;
     i32 i;
     i32 j;
 
     RendererArenaIndexCount = 0;
+    sequence = -1;
+    mode = 1;
     for (i = 0; i < PCShadowPacketCount; i++) {
-        packet = &PCShadowPackets[i];
-        if (packet->sequence != sequence) {
-            sequence = packet->sequence;
+        if (PCShadowPackets[i].sequence != sequence) {
+            sequence = PCShadowPackets[i].sequence;
             low = 10000000.0f;
             high = -10000000.0f;
-            near_value = packet->near_value;
-            far_value = packet->far_value;
-            distance = (packet->matrix.m30 - global_camera.mtx.m30) * (packet->matrix.m30 - global_camera.mtx.m30) +
-                       (packet->matrix.m31 - global_camera.mtx.m31) * (packet->matrix.m31 - global_camera.mtx.m31) +
-                       (packet->matrix.m32 - global_camera.mtx.m32) * (packet->matrix.m32 - global_camera.mtx.m32);
+            near_value = PCShadowPackets[i].near_value;
+            far_value = PCShadowPackets[i].far_value;
+            distance = (PCShadowPackets[i].matrix.m30 - global_camera.mtx.m30) * (PCShadowPackets[i].matrix.m30 - global_camera.mtx.m30) +
+                       (PCShadowPackets[i].matrix.m31 - global_camera.mtx.m31) * (PCShadowPackets[i].matrix.m31 - global_camera.mtx.m31) +
+                       (PCShadowPackets[i].matrix.m32 - global_camera.mtx.m32) * (PCShadowPackets[i].matrix.m32 - global_camera.mtx.m32);
             if (distance >= far_value * far_value) {
                 visible = 0;
                 continue;
             }
             visible = 1;
-            direction = (NUVEC *)&packet->state0;
-            if (direction->x >= 65536.0f) {
+            if (PCShadowPackets[i].direction.x >= 65536.0f) {
                 offset.x = 0.0f;
                 offset.y = -1.0f;
                 offset.z = 0.0f;
                 NuRndrShadowDirectionsSetup(&offset);
                 offset.y = -4.0f;
-                if (mode != 5 && direction->z == 0.0f) {
+                if (mode != 5 && PCShadowPackets[i].direction.z == 0.0f) {
                     mode = 5;
                 }
-                low = direction->y;
-                high = direction->z;
+                low = PCShadowPackets[i].direction.y;
+                high = PCShadowPackets[i].direction.z;
             } else {
-                offset.x = direction->x;
-                offset.y = direction->y;
-                offset.z = direction->z;
+                offset.x = PCShadowPackets[i].direction.x;
+                offset.y = PCShadowPackets[i].direction.y;
+                offset.z = PCShadowPackets[i].direction.z;
                 if (mode != 1) {
                     mode = 1;
                 }
@@ -16395,20 +16393,20 @@ void NuRndrArenaBuildShadowVolumes(i32 unused0, i32 unused1) {
         } else if (visible == 0) {
             continue;
         }
-        if (packet->cylinder != NULL) {
-            for (j = 0; j < packet->cylinder_count; j++) {
-                NuRndrArenaAddCylinderVolume((PC_SHADOW_CYLINDER *)packet->cylinder + j, packet, &offset);
+        if (PCShadowPackets[i].cylinder != NULL) {
+            for (j = 0; j < PCShadowPackets[i].cylinder_count; j++) {
+                NuRndrArenaAddCylinderVolume((PC_SHADOW_CYLINDER *)PCShadowPackets[i].cylinder + j, &PCShadowPackets[i], &offset);
             }
         }
-        if (packet->ellipse != NULL) {
-            for (j = 0; j < packet->ellipse_count; j++) {
-                NuRndrArenaAddEllipsoidVolume(((NUVEC(*)[4])packet->ellipse)[j], packet, &offset, low, high);
+        if (PCShadowPackets[i].ellipse != NULL) {
+            for (j = 0; j < PCShadowPackets[i].ellipse_count; j++) {
+                NuRndrArenaAddEllipsoidVolume(((NUVEC(*)[4])PCShadowPackets[i].ellipse)[j], &PCShadowPackets[i], &offset, low, high);
             }
         }
-        if (packet->third_shape != NULL) {
-            for (j = 0; j < packet->third_count; j++) {
-                NuRndrArenaAddEdgeVolumes(packet, ((PC_SHADOW_EDGE_SET *)packet->third_shape)->groups,
-                                          ((PC_SHADOW_EDGE_SET *)packet->third_shape)->points, &offset);
+        if (PCShadowPackets[i].third_shape != NULL) {
+            for (j = 0; j < PCShadowPackets[i].third_count; j++) {
+                NuRndrArenaAddEdgeVolumes(&PCShadowPackets[i], ((PC_SHADOW_EDGE_SET *)PCShadowPackets[i].third_shape)->groups,
+                                          ((PC_SHADOW_EDGE_SET *)PCShadowPackets[i].third_shape)->points, &offset);
             }
         }
     }
