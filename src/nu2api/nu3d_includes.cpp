@@ -3791,7 +3791,7 @@ extern "C" i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *co
 }
 
 extern "C" void PostShadowComputeCapsule(const NUVEC4 *direction, const NUVEC4 *corners, NUVEC4 *center, NUVEC4 *endpoint, f32 *radius) {
-    *center = corners[0];
+    Nu3dIncludesVuVecCopy(*(VuVec *)center, *(const VuVec *)&corners[0]);
     for (i32 i = 1; i < 8; ++i) {
         center->x += corners[i].x;
         center->y += corners[i].y;
