@@ -594,7 +594,7 @@ static char load_gizmoname[32] = {0};
 static GIZFLOW *load_gizflow = 0;
 static i32 load_gizmotype = 0;
 static i32 load_numgizmos = 0;
-static u16 load_g_flags = 0;
+static i16 load_g_flags = 0;
 static i8 load_t_randomTime = 0;
 static float load_t_time = 0;
 static i32 load_r_noutputs = 0;
@@ -618,35 +618,35 @@ static void GizFlowConfigGizmoName(NUFPAR *parser) {
 }
 
 static void GizFlowConfigStartInvis(NUFPAR *parser) {
-    load_g_flags |= 1;
+    load_g_flags |= GIZFLOW_LOAD_START_INVISIBLE;
 }
 
 static void GizFlowConfigEndInvis(NUFPAR *parser) {
-    load_g_flags |= 2;
+    load_g_flags |= GIZFLOW_LOAD_END_INVISIBLE;
 }
 
 static void GizFlowConfigReverse(NUFPAR *parser) {
-    load_g_flags |= 4;
+    load_g_flags |= GIZFLOW_LOAD_REVERSE;
 }
 
 static void GizFlowConfigEndDeact(NUFPAR *parser) {
-    load_g_flags |= 8;
+    load_g_flags |= GIZFLOW_LOAD_END_DEACTIVATED;
 }
 
 static void GizFlowConfigOutputOnly(NUFPAR *parser) {
-    load_g_flags = 0x10;
+    load_g_flags = GIZFLOW_LOAD_OUTPUT_ONLY;
 }
 
 static void GizFlowConfigNotStoryMode(NUFPAR *parser) {
-    load_g_flags |= 0x20;
+    load_g_flags |= GIZFLOW_LOAD_NOT_STORY_MODE;
 }
 
 static void GizFlowConfigNotFreeplay(NUFPAR *parser) {
-    load_g_flags |= 0x40;
+    load_g_flags |= GIZFLOW_LOAD_NOT_FREEPLAY;
 }
 
 static void GizFlowConfigReverseInvis(NUFPAR *parser) {
-    load_g_flags |= 0x80;
+    load_g_flags |= GIZFLOW_LOAD_REVERSE_INVISIBLE;
 }
 
 static void GizFlowConfigGizRandomTime(NUFPAR *parser) {
@@ -740,39 +740,14 @@ static void GizFlowConfigGizmo(NUFPAR *parser) {
         }
     }
     ++data->gizmo_count;
-    {
-        typedef union FlowGizmoFlags { // size 0x2
-            u16 value;
-
-            struct {
-                u16 unknown_00 : 2;
-                u16 start_invisible : 1;
-                u16 end_invisible : 1;
-                u16 end_deactivated : 1;
-                u16 unknown_05 : 1;
-                u16 reverse : 1;
-                u16 reverse_invisible : 1;
-                u16 unknown_08 : 4;
-                u16 output_only : 1;
-                u16 freeplay_enabled : 1;
-                u16 story_enabled : 1;
-                u16 unknown_0f : 1;
-            } bits;
-        } FlowGizmoFlags;
-
-        u32 flags = (i16)load_g_flags;
-        FlowGizmoFlags packed;
-        packed.value = load_flowbox->state_flags;
-        packed.bits.start_invisible = load_g_flags & 1;
-        packed.bits.end_invisible = (flags >> 1) & 1;
-        packed.bits.end_deactivated = (flags >> 3) & 1;
-        packed.bits.reverse = (flags >> 2) & 1;
-        packed.bits.reverse_invisible = (flags >> 7) & 1;
-        packed.bits.output_only = (flags >> 4) & 1;
-        packed.bits.freeplay_enabled = ((flags >> 6) ^ 1) & 1;
-        packed.bits.story_enabled = ((flags >> 5) ^ 1) & 1;
-        load_flowbox->state_flags = packed.value;
-    }
+    load_flowbox->start_invisible = (load_g_flags & GIZFLOW_LOAD_START_INVISIBLE) != 0;
+    load_flowbox->end_invisible = (load_g_flags & GIZFLOW_LOAD_END_INVISIBLE) != 0;
+    load_flowbox->end_deactivated = (load_g_flags & GIZFLOW_LOAD_END_DEACTIVATED) != 0;
+    load_flowbox->reverse = (load_g_flags & GIZFLOW_LOAD_REVERSE) != 0;
+    load_flowbox->reverse_invisible = (load_g_flags & GIZFLOW_LOAD_REVERSE_INVISIBLE) != 0;
+    load_flowbox->output_only = (load_g_flags & GIZFLOW_LOAD_OUTPUT_ONLY) != 0;
+    load_flowbox->story_mode = (load_g_flags & GIZFLOW_LOAD_NOT_STORY_MODE) == 0;
+    load_flowbox->freeplay = (load_g_flags & GIZFLOW_LOAD_NOT_FREEPLAY) == 0;
 }
 
 typedef struct GIZFLOW_REMAP GIZFLOW_REMAP;
