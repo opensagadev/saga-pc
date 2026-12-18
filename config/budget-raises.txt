@@ -533,3 +533,4 @@ config/oddscan-budget.json match-exception 64 Document the unavoidable unit-pref
 config/oddscan-budget.json undef-in-unit 19 Limit each unit-prefix selector and the SDK bad_alloc-message alias to its include block.
 config/oddscan-budget.json nolint 73 The local alias for the pinned SDK's _bad_alloc_Message must retain that original identifier spelling; suppress only readability-identifier-naming on this macro.
 config/castscan-budget.json other 8 FtpFile::Update assigns a NETMESSAGE temporary (`message = NETMESSAGE(0xc);`); retail passes the constructor result straight to operator= and destroys the temporary behind it. The scan counts the functional-notation temporary as a cast.
+config/oddscan-budget.json address-name 6314 fun_0069a7f0 is the empty retail function at 0x69a7f0 in oggreader.cpp (one-byte ret beside OggreaderNuError, now exact); no name evidence exists, so it keeps its address name.

@@ -5561,7 +5561,8 @@ extern "C" i32 Action_CreateSplineCreatures(AISYS *system, AISCRIPTPROCESS *proc
             spline = use_selected ? script_spline_selected : splines[qrand() / (65535 / spline_count + 1)];
             model = models[NuRand(NULL) % model_count];
             for (i = 0; i < group_size; i++) {
-                GAMEOBJECT *object = AddDynamicCreature(model, NULL, 0, script_name, NULL, NULL, 0, spline, &spline_offset, looping, creature_set);
+                GAMEOBJECT *object =
+                    AddDynamicCreature(model, NULL, 0, script_name, NULL, NULL, 0, spline, &spline_offset, looping, creature_set);
                 if (object == NULL) {
                     continue;
                 }
@@ -5581,8 +5582,8 @@ extern "C" i32 Action_CreateSplineCreatures(AISYS *system, AISCRIPTPROCESS *proc
                 }
                 if (distance != 0.0f) {
                     MoveSplinePosition(&object->movement_spline_position, distance);
-                    PointAlongSpline(object->movement_spline_position.spline, object->movement_spline_position.along, &position, &angle, &pitch,
-                                     object->movement_spline_position.looping);
+                    PointAlongSpline(object->movement_spline_position.spline, object->movement_spline_position.along, &position, &angle,
+                                     &pitch, object->movement_spline_position.looping);
                     object->movement_facing_angle = angle;
                     object->facing_angle = angle;
                     object->movement_angle = angle;

@@ -2092,6 +2092,7 @@ static i32 Shop_CanSelect(void) {
     GAMESAVE *save = &Game;
     i32 id;
     i32 index;
+
     switch (picked) {
         case SHOP_SHELF_CHARACTERS:
             if (Game.coins < (u32)CharItems[CharShelfIds[3]].price) {

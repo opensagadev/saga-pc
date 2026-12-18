@@ -976,8 +976,7 @@ void LoadGizmoSys(void *system_ptr, void *world, char *config_file) {
                 data_length = EdFileReadInt();
                 type_id = GizmoGetTypeIDByName(system, gizmo_name);
                 loaded = 0;
-                if (type_id >= 0 && data_length > 0 && type_id < gizmotypes->count &&
-                    gizmotypes->types[type_id].fns.load_fn != NULL) {
+                if (type_id >= 0 && data_length > 0 && type_id < gizmotypes->count && gizmotypes->types[type_id].fns.load_fn != NULL) {
                     set = &system->sets[type_id];
                     loaded = gizmotypes->types[type_id].fns.load_fn(world, set->data);
                 }
