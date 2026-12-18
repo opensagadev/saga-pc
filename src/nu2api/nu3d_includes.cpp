@@ -6768,7 +6768,7 @@ extern "C" {
             }
             special = scene->specials;
             display_special = NULL;
-            for (index = 0; index < scene->special_count; ++index, ++special, ++display_special) {
+            for (index = 0; index < scene->special_count; ++display_special, ++index, ++special) {
                 i32 result;
                 if (wildcards != NULL) {
                     result = NuStrICmpWC(pattern, special->name, *wildcards);
