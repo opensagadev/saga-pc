@@ -22,6 +22,11 @@
    "kind": "data"
   },
   {
+   "unit": "src/nu2api/shader_lexical.cpp",
+   "symbol": "??2@YAPAXIPAX@Z",
+   "kind": "function"
+  },
+  {
    "unit": "src/nu2api/shader_parser.cpp",
    "symbol": "??2@YAPAXIPAX@Z",
    "kind": "function"
