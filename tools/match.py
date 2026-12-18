@@ -11,12 +11,14 @@ import sys
 
 if __package__:
     from . import diffclass, idiomscan
+    from .matching import fingerprint
     from .binary import COFF, _COFFAnalysis, _PreparedBindings, compare_data, relocate_function, write_function
     from .lib import (ROOT, DefinitionIndex, bindings_for, compiled_objects, dependency_files, covered_bytes,
                       digest, external_symbols, load_code_groups, prepare_code_group_objects, library_objects, load_json, load_symbols, mapping_progress, number, object_path, project, retail, section_mapping_progress, sha256)
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from tools import diffclass, idiomscan
+    from tools.matching import fingerprint
     from tools.binary import COFF, _COFFAnalysis, _PreparedBindings, compare_data, relocate_function, write_function
     from tools.lib import (ROOT, DefinitionIndex, bindings_for, compiled_objects, dependency_files, covered_bytes,
                      digest, external_symbols, load_code_groups, prepare_code_group_objects, library_objects, load_json, load_symbols, mapping_progress, number, object_path, project, retail, section_mapping_progress, sha256)
@@ -829,6 +831,7 @@ def main():
                 migrations = reviewed_migrations(previous_report, members, standalone, restorations)
     externals = external_symbols(pe, records, objects, definition_index=definition_index)
     bindings = bindings_for(records)
+    name_of = fingerprint.namer(records)
     # Normalise the bindings once, not on every relocation.
     prepared = _PreparedBindings(bindings)
     written = {path.name for path in OUT.iterdir()}
@@ -922,6 +925,9 @@ def main():
                 fresh[key] = hit
                 if original != base and "diff_class" not in row:
                     row.update({k: v for k, v in hit.items() if k != "stem"})
+                if original != base and "structure" not in row and diffclass.available():
+                    # Not cached: the hints carry symbol names, which change without the bytes.
+                    row.update(fingerprint.fields(original, base, va, name_of))
             row["objects"].append(result)
         row["exact_match"] = all(result["exact_match"] for result in row["objects"])
         row["status"] = "exact" if row["exact_match"] else "different"

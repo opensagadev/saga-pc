@@ -70,6 +70,7 @@ stated.
 - `mutate.py`, `reduced.py`, `rewrite.py`: libraries of `permute2.py` and `idiomfix.py`.
 - `idiomfix.py`: applies one idiom's rewrite to every tagged function and keeps improvements. Changes `src/`.
 - `callset.py`: functions that call a different set of functions than retail.
+- `fingerprint.py`: what registers and order cannot change (calls, branches, accesses, frame); groups A to D.
 - `refscan.py`: functions whose retail and rebuilt code read different data, constants or strings.
 - `loopform.py`: functions whose counted loops end in a different form on the two sides; needs a current link.
 - `altbuild.py`: compiles one unit with other compiler flags and compares each function.

@@ -114,6 +114,15 @@ def main():
         return 1
     for name in CLASSES:
         print(f"{name:16} {counts[name]:6} functions {sizes[name]:9} bytes")
+    groups, group_sizes = collections.Counter(), collections.Counter()
+    for row in functions:
+        if "structure" in row:
+            groups[row["structure"]["group"]] += 1
+            group_sizes[row["structure"]["group"]] += row["target_size"]
+    if groups:
+        print("structure groups (tools/matching/fingerprint.py):")
+        for group in "ABCD":
+            print(f"group {group:10} {groups[group]:6} functions {group_sizes[group]:9} bytes")
     return 0
 
 

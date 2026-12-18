@@ -88,6 +88,26 @@ class MatchingDiffTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.load("bad.json", {"functions": []})
 
+    def test_structure_distance_changes(self):
+        def scored(name, address, distance=None):
+            row = function(name, address, score=50.0)
+            if distance is not None:
+                row["structure"] = {"group": "A", "distance": distance}
+            return row
+        old = self.load("old.json", report([scored("Fell", 0x401000, 5), scored("Rose", 0x401010, 1),
+                                            scored("Same", 0x401020, 2), scored("Unrecorded", 0x401030)], 0))
+        new = self.load("new.json", report([scored("Fell", 0x401000, 2), scored("Rose", 0x401010, 3),
+                                            scored("Same", 0x401020, 2), scored("Unrecorded", 0x401030, 4)], 0))
+        text = matching_diff.render(old, new, matching_diff.compare(old.functions, new.functions), "a", "b")
+        self.assertIn("### Structure", text)
+        self.assertIn("Fell (1):", text)
+        self.assertIn("<code>Fell</code><br><sub>0x00401000</sub> | <code>src/a.cpp</code> | 5 → 2 |", text)
+        self.assertIn("| 1 → 3 |", text)
+        self.assertNotIn("Same", text)
+        self.assertNotIn("Unrecorded", text)
+        plain = self.load("plain.json", report([scored("Fell", 0x401000)], 0))
+        self.assertNotIn("### Structure", matching_diff.render(plain, new, [], "a", "b"))
+
 
 if __name__ == "__main__":
     unittest.main()
