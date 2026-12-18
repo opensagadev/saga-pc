@@ -136,7 +136,7 @@ typedef struct hub_episode_info_s {
     u16 flags;
     const char *door_name;
     const char *lock_on_name;
-    i32 force_open;
+    u8 force_open;
     u32 unknown_10;
     EPISODEDATA *data;
     GIZMO *door;
@@ -2158,7 +2158,7 @@ extern "C" void Hub_Reset(WORLDINFO *world) {
     }
     for (i32 i = 0; HubEpisodeInfo[i].episode >= 0 && HubEpisodeInfo[i].episode < 9; i++) {
         if (HubEpisodeInfo[i].door != NULL) {
-            if (Episode_CountOpenAreas(HubEpisodeInfo[i].episode, -1, Game_AreaSave) == 0 && (u8)HubEpisodeInfo[i].force_open == 0) {
+            if (Episode_CountOpenAreas(HubEpisodeInfo[i].episode, -1, Game_AreaSave) == 0 && HubEpisodeInfo[i].force_open == 0) {
                 HubEpisodeInfo[i].door->obstacle->runtime_flags |= GIZOBSTACLE_LOCKED_SHUT;
                 NuSpecialSetVisibility(&HubEpisodeInfo[i].lock_on, 0);
             } else {
@@ -3212,10 +3212,11 @@ extern "C" void Hub_Update(WORLDINFO *world) {
         HubAreaTime = 0;
     } else {
         i32 selected = -1;
-        for (i32 i = 0; HubEpisodeInfo[i].episode >= 0 && HubEpisodeInfo[i].episode < 9 && selected == -1; ++i) {
+        for (i32 i = 0; HubEpisodeInfo[i].episode >= 0 && HubEpisodeInfo[i].episode < 9; ++i) {
             if (HubEpisodeInfo[i].door != NULL &&
                 GizmoGetOutput(world->gizmo_sys, HubEpisodeInfo[i].door, HubEpisodeInfo[i].flags, 0) != 0) {
                 selected = HubEpisodeInfo[i].episode;
+                break;
             }
         }
         i32 episode_index;
@@ -3223,14 +3224,14 @@ extern "C" void Hub_Update(WORLDINFO *world) {
             if (HubEpisodeInfo[episode_index].door != NULL) {
                 if (HubEpisodeInfo[episode_index].episode != selected && selected != -1) {
                     HubEpisodeInfo[episode_index].door->obstacle->runtime_flags |= GIZOBSTACLE_LOCKED_SHUT;
-                } else if ((u8)HubEpisodeInfo[episode_index].force_open != 0 ||
+                } else if (HubEpisodeInfo[episode_index].force_open != 0 ||
                            Episode_CountOpenAreas(HubEpisodeInfo[episode_index].episode, -1, Game_AreaSave) != 0) {
                     HubEpisodeInfo[episode_index].door->obstacle->runtime_flags &= ~GIZOBSTACLE_LOCKED_SHUT;
                 }
             }
         }
         if (Missions_PartyAvailable(MissionSys) != 0) {
-            HubEpisodeInfo[8].force_open = (HubEpisodeInfo[8].force_open & ~255) | 1;
+            HubEpisodeInfo[8].force_open = 1;
             NuSpecialSetVisibility(&HubEpisodeInfo[episode_index].lock_on, 1);
         }
         HubUpdateBonusBuildIts(world);
