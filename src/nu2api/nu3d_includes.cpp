@@ -12030,17 +12030,15 @@ extern "C" {
         {
             i16 first_portal;
 
-            first = &scene->rooms[candidates[0]];
-            second = &scene->rooms[candidates[1]];
-            for (first_portal = 0; first_portal < first->portal_count; first_portal++) {
-                i16 portal_index = first->portal_indices[first_portal];
+            for (first_portal = 0; first_portal < scene->rooms[candidates[0]].portal_count; first_portal++) {
+                i16 portal_index = scene->rooms[candidates[0]].portal_indices[first_portal];
                 i16 second_portal;
 
-                for (second_portal = 0; second_portal < second->portal_count; second_portal++) {
-                    if (portal_index == second->portal_indices[second_portal]) {
+                for (second_portal = 0; second_portal < scene->rooms[candidates[1]].portal_count; second_portal++) {
+                    if (portal_index == scene->rooms[candidates[1]].portal_indices[second_portal]) {
+                        NUPLANE *plane = &scene->portals[portal_index].plane;
                         NUPORTAL *portal = &scene->portals[portal_index];
-                        f32 side =
-                            portal->plane.a * position->x + portal->plane.b * position->y + portal->plane.c * position->z + portal->plane.d;
+                        f32 side = plane->a * position->x + plane->b * position->y + plane->c * position->z + plane->d;
                         if (side < 0.0f) {
                             return portal->front_room;
                         }
