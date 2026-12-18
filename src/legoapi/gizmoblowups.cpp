@@ -1184,8 +1184,9 @@ i32 gizmoblowup_Load(void *world_ptr, void *data) {
             if (!NuSpecialExistsFn(&type.animated_special)) {
                 missing_type = 1;
             }
-            type.particle_types[0] = -1;
-            type.particle_types[1] = -1;
+            for (particle = 0; particle < 2; ++particle) {
+                type.particle_types[particle] = -1;
+            }
             if (version >= 17) {
                 for (particle = 0; particle < 2; ++particle) {
                     length = EdFileReadChar();
@@ -1204,8 +1205,14 @@ i32 gizmoblowup_Load(void *world_ptr, void *data) {
             } else {
                 type.particle_types[0] = EdFileReadShort();
             }
-            for (particle = 2; particle < 9; ++particle) {
-                type.particle_types[particle] = -1;
+            for (particle = 0; particle < 3; ++particle) {
+                type.particle_types[particle + 4] = -1;
+            }
+            for (particle = 0; particle < 2; ++particle) {
+                type.particle_types[particle + 2] = -1;
+            }
+            for (particle = 0; particle < 2; ++particle) {
+                type.particle_types[particle + 7] = -1;
             }
             if (version >= 4) {
                 for (particle = 0; particle < 3; ++particle) {
