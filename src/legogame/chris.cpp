@@ -1313,7 +1313,7 @@ extern "C" {
         }
         target_id = spline->target_id;
         if (target_id == -1) {
-            fighter->target_id = -1;
+            fighter->target_id = spline->target_id;
             fighter->target_ready = 0;
             fighter->target = NULL;
             return;
