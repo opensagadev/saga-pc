@@ -1412,12 +1412,11 @@ def check_budget(args, casts, sizes=()):
     # Not a cast: literals that are the size or count of the object they act on (tools/fix/sizeofnames.py).
     counts["size-literal"] = sum(1 for site in sizes if site.get("new") or site.get("odd"))
     if args.write_budget:
-        budget.write(args.budget, budget.lowered(budget.load(args.budget), counts) if args.budget.is_file()
-                     else counts)
+        budget.write(args.budget, budget.lowered(budget.load(args.budget), counts))
         print(f"castscan: budget {json.dumps(budget.load(args.budget))}")
         return 0
-    over, under = budget.compare(counts, budget.load(args.budget))
-    status = budget.report("castscan", over, under, "python3 tools/scan/castscan.py --write-budget")
+    status, over = budget.check("castscan", counts, budget.load(args.budget),
+                                "python3 tools/scan/castscan.py --write-budget")
     if over:
         names = ",".join(name for name, _, _ in over)
         print(f"castscan: new casts; list them with python3 tools/scan/castscan.py --list {names} "

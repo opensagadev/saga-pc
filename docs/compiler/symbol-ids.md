@@ -18,9 +18,18 @@ one added declaration or struct view in a shared header moved unrelated function
 
 A scan of every uniform shift 1 to 63 over nearly all units made no differing function exact. Only four
 exact functions react: `BoulderSpawn`, `BlockadeRunnerDEjectCreature`, `FixUpLevels` and
-`BoltTypes_Configure` (docs/compiler/fragile-flips.md). If one of them flips after an unrelated change, it is
-this effect: restore it by moving a declaration or reference, not by editing the function, and do not
-tune headers to fix other functions.
+`BoltTypes_Configure`; header moves showed `DebrisSetup2` reacts too. If one of them flips after an unrelated
+change, it is this effect: restore it by moving a declaration or reference, not by editing the function, and
+do not tune headers to fix other functions. The compiler is deterministic: identical source and headers give
+identical code.
+
+## The fragile list
+
+[config/fragile-functions.txt](../../config/fragile-functions.txt) lists these functions by linker symbol.
+`make proof` prints a lost one as `fragile lost:` and fails. A fragile flip caused by a correct header or type
+change is accepted with `--allow-fragile` (`make proof ALLOW_FRAGILE=1`) and named in the pull request
+description. The fragile functions get one tuning pass when the headers are final; do not drop a correct type
+change to keep them exact. Add a function to the list only when it was exact and reacts to the symbol count.
 
 ## Measuring what a header edit costs
 

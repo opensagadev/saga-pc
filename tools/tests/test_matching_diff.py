@@ -57,6 +57,21 @@ class MatchingDiffTests(unittest.TestCase):
         self.assertIn("### Changes by unit", grouped)
         self.assertIn("(2 of 5)", grouped)
 
+    def test_old_format_base_compares_with_committed_head(self):
+        from tools import match
+        base = report([function("Kept", 0x401000, exact=True), function("Gained", 0x401010, score=80.0)], 1)
+        base["inputs"], base["objects"] = {"Makefile": "0" * 64}, {"build/a.obj": "1" * 64}
+        head = report([function("Kept", 0x401000, exact=True), function("Gained", 0x401010, exact=True)], 2)
+        head.update(format_version=3, data=[], inputs={}, objects={})
+        old = self.load("old.json", base)
+        path = Path(self.tmp.name) / "new.json"
+        match.write_committed(path, head)
+        self.assertNotIn('"objects"', path.read_text())
+        new = matching_diff.load_report(path)
+        changes = matching_diff.compare(old.functions, new.functions)
+        self.assertEqual([c.current.label for c in changes], ["Gained"])
+        self.assertEqual(new.exact_functions, 2)
+
     def test_aliases_count_once_with_the_best_entry(self):
         rows = [function("??_EThing@@UAEPAXI@Z", 0x402000, status="unknown size", unit=None),
                 function("??_GThing@@UAEPAXI@Z", 0x402000, exact=True)]
@@ -72,6 +87,26 @@ class MatchingDiffTests(unittest.TestCase):
         self.assertIn("No function changed", matching_diff.render(same, same, [], "a", "b"))
         with self.assertRaises(ValueError):
             self.load("bad.json", {"functions": []})
+
+    def test_structure_distance_changes(self):
+        def scored(name, address, distance=None):
+            row = function(name, address, score=50.0)
+            if distance is not None:
+                row["structure"] = {"group": "A", "distance": distance}
+            return row
+        old = self.load("old.json", report([scored("Fell", 0x401000, 5), scored("Rose", 0x401010, 1),
+                                            scored("Same", 0x401020, 2), scored("Unrecorded", 0x401030)], 0))
+        new = self.load("new.json", report([scored("Fell", 0x401000, 2), scored("Rose", 0x401010, 3),
+                                            scored("Same", 0x401020, 2), scored("Unrecorded", 0x401030, 4)], 0))
+        text = matching_diff.render(old, new, matching_diff.compare(old.functions, new.functions), "a", "b")
+        self.assertIn("### Structure", text)
+        self.assertIn("Fell (1):", text)
+        self.assertIn("<code>Fell</code><br><sub>0x00401000</sub> | <code>src/a.cpp</code> | 5 → 2 |", text)
+        self.assertIn("| 1 → 3 |", text)
+        self.assertNotIn("Same", text)
+        self.assertNotIn("Unrecorded", text)
+        plain = self.load("plain.json", report([scored("Fell", 0x401000)], 0))
+        self.assertNotIn("### Structure", matching_diff.render(plain, new, [], "a", "b"))
 
 
 if __name__ == "__main__":

@@ -99,12 +99,6 @@ jobs:
           path: build/cache
           key: scans-${{ hashFiles('tools/**/*.py', 'src/**', 'lib/ogg-vorbis/**/*.h') }}
           restore-keys: scans-
-      - name: Fetch main history for the budget guard
-        # Commits only (no trees or blobs); tools/scan/budget.py --guard compares the budget files
-        # with the merge base and reads the two files it needs on demand.
-        run: |
-          git fetch --no-tags --filter=tree:0 --unshallow origin +refs/heads/main:refs/remotes/origin/main \
-            || git fetch --no-tags --filter=tree:0 origin +refs/heads/main:refs/remotes/origin/main
       - name: Check project and tooling
         run: make -j"$(nproc)" check-core
       - name: Build executable, check symbol coverage and the warning budget
@@ -127,6 +121,9 @@ jobs:
             build/Debug/LEGOStarWarsSaga_debug.map
             build/saga_debug_capture.exe
           if-no-files-found: error
+      - name: Print all counters (ceilings and report)
+        if: always()
+        run: make stats
       - name: Upload compiler warnings
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6

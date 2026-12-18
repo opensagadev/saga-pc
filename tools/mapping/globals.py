@@ -50,6 +50,49 @@ SECTION_START = "/* Globals and constants transferred from the Android sources (
 CFLAGS = ["/nologo", "/c", "/O2", "/Gy", "/GS", "/MT", "/W3"]  # /W3 reports C4013 (no prototype)
 
 
+def function_extent(pe, start, limit):
+    """Bytes reachable from the entry by control flow, including trailing jump tables."""
+    disassembler = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    code = pe.read_va(start, limit - start)
+    end, pending, seen, tables = start, [start], set(), []
+    while pending:
+        address = pending.pop()
+        while start <= address < limit and address not in seen:
+            seen.add(address)
+            instruction = next(disassembler.disasm(code[address - start:address - start + 16], address), None)
+            if instruction is None:
+                break
+            end = max(end, address + instruction.size)
+            mnemonic, operand = instruction.mnemonic, instruction.op_str
+            if mnemonic.startswith("j") and operand.startswith("0x"):
+                target = int(operand, 16)
+                if start <= target < limit:
+                    pending.append(target)
+                if mnemonic == "jmp":
+                    break
+            elif mnemonic == "jmp":
+                table = re.search(r"\[\w+\*4 \+ (0x[0-9a-f]+)\]", operand)
+                if table:
+                    base = int(table.group(1), 16)
+                    entries = 0
+                    while start <= base + 4 * entries < limit:
+                        entry = int.from_bytes(code[base + 4 * entries - start:base + 4 * entries - start + 4], "little")
+                        if not start <= entry < limit:
+                            break
+                        pending.append(entry)
+                        entries += 1
+                    tables.append((base, base + 4 * entries))
+                break
+            elif mnemonic in ("ret", "retn") or mnemonic.startswith("int3"):
+                break
+            address += instruction.size
+    # Jump tables (and byte index tables) follow the code they belong to.
+    for low, high in sorted(tables):
+        if low <= end + 4:
+            end = max(end, high)
+    return end - start
+
+
 def compile_unit(unit, output):
     compiler, wine, env = environment()
     includes = ["/I" + windows(ROOT / "src"), "/I" + windows(ROOT / "lib/ogg-vorbis/vorbis"), "/I" + windows(compiler.parent / "include"),
@@ -428,7 +471,6 @@ def main():
                 continue
             if text_start <= address < text_end:
                 # A called function: map its extent; it still needs an implementation to link.
-                from tools.mapping.callmap import function_extent
                 starts = sorted(r["address"] for r in records if r["address"] and r["address"] > address)
                 limit = min([s for s in starts if s > address] + [text_end])
                 rows.append((address, symbol, function_extent(pe, address, limit), ""))

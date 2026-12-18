@@ -187,21 +187,18 @@ def report(target_bytes, base_bytes, va, entries, source_lines, context=1, regis
     return found
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("function", help="C name, linker name or original VA (0x...)")
-    parser.add_argument("--context", type=int, default=1, help="equal instructions shown around each spot")
-    parser.add_argument("--no-registers", action="store_true",
-                        help="only report spots that differ after register/stack normalisation")
-    args = parser.parse_args()
-    if not diffclass.available():
-        parser.error("capstone is required (pip install capstone)")
-    records = [r for r in load_symbols() if args.function in
-               (display_name(r["symbol"]), r["symbol"], f"0x{r['address']:08x}" if r["address"] else None)
-               and r["address"]]
-    if len(records) != 1:
-        parser.error(f"Expected one mapped function for {args.function!r}; found {len(records)}")
-    record = records[0]
+def current_bytes(function):
+    """(record, unit, retail bytes, our relocated bytes, listing path) of one function, compiled again.
+
+    `function` is a C name, linker name or 0xVA. Raises ValueError when it names no single compiled
+    function."""
+    records = load_symbols()
+    found = [r for r in records if function in
+             (display_name(r["symbol"]), r["symbol"], f"0x{r['address']:08x}" if r["address"] else None)
+             and r["address"]]
+    if len(found) != 1:
+        raise ValueError(f"Expected one mapped function for {function!r}; found {len(found)}")
+    record = found[0]
     symbol, va, size = record["symbol"], record["address"], record["size"]
     report_path = ROOT / "matching.json"
     known = [row["units"] for row in (json.loads(report_path.read_text())["functions"] if report_path.is_file() else [])
@@ -212,16 +209,32 @@ def main():
     else:
         definitions = DefinitionIndex(compiled_objects()).definitions_for(symbol)
     if len(definitions) != 1:
-        parser.error(f"{symbol}: expected one compiled definition, found {len(definitions)}")
+        raise ValueError(f"{symbol}: expected one compiled definition, found {len(definitions)}")
     unit, current = definitions[0]
     obj_path, listing_path = compile_listing(unit)
     listed = COFF(obj_path)
     if sections_without_debug(listed) != sections_without_debug(current):
         print(f"warning: {unit} compiled with /FAsc differs from {current.path.relative_to(ROOT)} outside "
               ".debug$S (stale object?); line info is for the fresh compile", file=sys.stderr)
-    bindings = bindings_for(load_symbols())
-    base, _ = relocate_function(listed, symbol, va, bindings)
+    base, _ = relocate_function(listed, symbol, va, bindings_for(records))
     original = retail(project()["target"]).read_va(va, size)
+    return record, unit, original, base, listing_path
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("function", help="C name, linker name or original VA (0x...)")
+    parser.add_argument("--context", type=int, default=1, help="equal instructions shown around each spot")
+    parser.add_argument("--no-registers", action="store_true",
+                        help="only report spots that differ after register/stack normalisation")
+    args = parser.parse_args()
+    if not diffclass.available():
+        parser.error("capstone is required (pip install capstone)")
+    try:
+        record, unit, original, base, listing_path = current_bytes(args.function)
+    except ValueError as error:
+        parser.error(str(error))
+    symbol, va, size = record["symbol"], record["address"], record["size"]
     print(f"{display_name(symbol)} ({symbol}) 0x{va:08x} size {size} unit {unit}")
     if base == original:
         print("exact")

@@ -279,6 +279,15 @@ class NamedMemberTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             members.reviewed_migrations(dict(data=[dict(old,target_size=4)]),[field])
 
+    def test_historical_exact_migration_from_a_committed_report_without_copies(self):
+        # matching.json rows carry no "objects": the member must be exact over the old row's extent.
+        field = self.compare()
+        old = dict(symbol="_old",address=hex(VA+4),target_size=2,exact_match=True)
+        self.assertTrue(members.reviewed_migrations(dict(data=[old]),[field])[0]["historical_exact_preserved"])
+        for changes in (dict(exact_match=False), dict(compiler_member_size=1)):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                members.reviewed_migrations(dict(data=[old]),[dict(field, **changes)])
+
     def test_new_loss_cannot_hide_behind_old_field_or_migrated_member(self):
         field=self.compare();previous=dict(data_members=[field])
         self.prepare(bytes(8),bytes(5)+b"\1"+bytes(2));changed=self.compare()

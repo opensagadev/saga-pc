@@ -256,7 +256,10 @@ def reviewed_migrations(previous, members, standalone=None, restorations=None):
         if old is None or number(old["address"]) != number(row["address"]) or old["target_size"] != row["target_size"]:
             raise ValueError("Historical member migration changes original identity/extent")
         if old["exact_match"]:
-            copies = old.get("objects", [])
+            # matching.json keeps no per-copy results (tools/match.py committed): its exact row matched
+            # retail over the whole extent, so an exact member must cover exactly that extent.
+            whole = dict(base_size=old["target_size"], base_sha256=row["base_sha256"], target_sha256=row["target_sha256"])
+            copies = old.get("objects", [whole])
             if not row["exact_match"] or not copies or any(
                     c["base_size"] != row["compiler_member_size"]
                     or c["base_sha256"] != row["base_sha256"]

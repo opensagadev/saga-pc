@@ -556,8 +556,8 @@ def analyze_in_all(path, args, root=ROOT, inputs=None):
     analyzer = Analyzer(tu, path, root)
     note_inputs(inputs, tu, root)
     if inputs is not None:
-        # The probe includes the module headers config/header-map.csv names.
-        inputs["deps"] |= {"config/header-map.csv", rel_name(path, root)}
+        # The probe includes the module headers config/headers.txt names.
+        inputs["deps"] |= {"config/headers.txt", rel_name(path, root)}
     return {"file": rel_name(path, root), "errors": errors[:5], "records": analyzer.collect_records(),
             "asserts": analyzer.evaluate_asserts(path.read_text(encoding="utf-8", errors="replace").splitlines())}
 

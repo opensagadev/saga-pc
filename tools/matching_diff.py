@@ -27,6 +27,7 @@ class Function:
     status: str
     exact: bool
     score: float | None  # objdiff percent; None when nothing was compared
+    distance: int | None = None  # structural distance (tools/matching/fingerprint.py); None when not recorded
 
 
 @dataclass(frozen=True)
@@ -88,17 +89,19 @@ def _entry(record):
         if not 0.0 <= score <= 100.0:
             raise ValueError(f"{record.get('name')}: objdiff percent outside 0..100: {score}")
     units = record.get("units") or []
+    distance = (record.get("structure") or {}).get("distance")
     return exact, score, str(record.get("name") or record.get("symbol")), units[0] if units else None, \
-        str(record.get("status") or "")
+        str(record.get("status") or ""), distance
 
 
 def _rank(entry):
-    exact, score, _, unit, status = entry
+    exact, score, _, unit, status, _ = entry
     return (exact, score is not None, score or 0.0, unit is not None, status != "unknown size")
 
 
 def load_report(path: Path) -> Report:
-    """Headline measures and functions by address from a matching.json (format 2)."""
+    """Headline measures and functions by address from a matching.json (format 2, or 3 without per-copy
+    "objects" and hashes)."""
     with path.open(encoding="utf-8") as file:
         report = json.load(file)
     if not isinstance(report, dict) or not isinstance(report.get("functions"), list):
@@ -123,10 +126,10 @@ def load_report(path: Path) -> Report:
     functions = {}
     for address, entries in grouped.items():
         entries.sort(key=_rank, reverse=True)
-        exact, score, name, unit, status = entries[0]
+        exact, score, name, unit, status, distance = entries[0]
         names = list(dict.fromkeys(entry[2] for entry in entries))
         label = " / ".join(names[:2]) + (f" / +{len(names) - 2} aliases" if len(names) > 2 else "")
-        functions[address] = Function(address, label, unit, status, exact, score)
+        functions[address] = Function(address, label, unit, status, exact, score, distance)
     return Report(exact_percent, fuzzy_percent, exact_functions, mapped_functions, functions)
 
 
@@ -207,6 +210,30 @@ def _unit_table(changes, limit):
     return lines
 
 
+def _structure(old, new, limit=30):
+    """Lines of the "Structure" section: functions that differ on both sides whose distance fell or rose."""
+    moved = []
+    for address in old.functions.keys() & new.functions.keys():
+        before, after = old.functions[address], new.functions[address]
+        if before.distance is not None and after.distance is not None and before.distance != after.distance:
+            moved.append((after.distance - before.distance, address, before, after))
+    if not moved:
+        return []
+    lines = ["", "### Structure", "",
+             "Structural distance (tools/matching/fingerprint.py) of functions that differ before and after."]
+    for title, rows in (("Fell", sorted(m for m in moved if m[0] < 0)),
+                        ("Rose", sorted((m for m in moved if m[0] > 0), key=lambda m: (-m[0], m[1])))):
+        if not rows:
+            continue
+        lines += ["", f"{title} ({len(rows)}):", "", "| Function | Unit | Distance |", "|---|---|---:|"]
+        for _, address, before, after in rows[:limit]:
+            lines.append(f"| <code>{_cell(after.label)}</code><br><sub>{address:#010x}</sub> | "
+                         f"<code>{_cell(after.unit or '(no unit)')}</code> | {before.distance} → {after.distance} |")
+        if len(rows) > limit:
+            lines.append(f"| {len(rows) - limit} more | | |")
+    return lines
+
+
 def render(old: Report, new: Report, changes: list[Change], old_label: str, new_label: str,
            detail_limit: int = 50, unit_limit: int = 25) -> str:
     gained = sum(change.gained for change in changes)
@@ -230,7 +257,7 @@ def render(old: Report, new: Report, changes: list[Change], old_label: str, new_
     ]
     if not changes:
         lines.append("✅ **No function changed.**")
-        return "\n".join(lines) + "\n"
+        return "\n".join(lines + _structure(old, new)) + "\n"
 
     verdict = "⚠️" if lost else "🟡" if regressed else "✅"
     lines += [f"{verdict} **+{gained:,} exact** · **−{lost:,} exact lost** · **{improved:,} improved** · "
@@ -242,6 +269,7 @@ def render(old: Report, new: Report, changes: list[Change], old_label: str, new_
         lines += ["", f"<details><summary>Lost exact, regressions, gained exact and largest improvements "
                       f"({detail_limit} of {len(changes)})</summary>", "",
                   *_change_table(changes[:detail_limit]), "", "</details>"]
+    lines += _structure(old, new)
     lines += ["", "<sub>Scores are objdiff's per-function match; exact means byte-identical. Functions are "
                   "compared by original address, aliases at one address count once.</sub>"]
     return "\n".join(lines) + "\n"

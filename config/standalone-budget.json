@@ -1,3 +1,6 @@
 {
-  "non-standalone": 0
+  "ceilings": {
+    "non-standalone": 0
+  },
+  "report": []
 }

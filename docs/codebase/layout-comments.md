@@ -32,16 +32,13 @@ the line of its identifier, measured from the start of the outermost record;
 members directly inside a union carry none. Offsets are lower-case hex,
 zero-padded to the digits of `size - 1`. `layoutcheck.py --fix` rewrites the
 older form, and `--convert FILE|STRUCT` writes the comments and deletes the
-size and offset asserts that agree. Why a few asserts are kept is in
-[docs/codebase/cleanup.md](layout-comments.md#layout-comments-instead-of-static_assert).
+size and offset asserts that agree.
 
 ## Layout comments instead of STATIC_ASSERT
 
-Struct layouts are stated in trailing comments, checked by `tools/scan/layoutcheck.py`; the format is in
-[layout-comments.md](layout-comments.md). The 13,127 `STATIC_ASSERT` lines the tree once had are
-converted; oddscan's `assert-offsetof-header`, `assert-offsetof-unit` and `assert-sizeof` classes are 0 and
-their budget only goes down. `STATIC_ASSERT` itself is defined in
-`nu2api/nucore/common.h`.
+Struct layouts are stated in trailing comments, checked by `tools/scan/layoutcheck.py` in the format above. The tree has no layout `STATIC_ASSERT` left (oddscan's
+`assert-offsetof-header`, `assert-offsetof-unit` and `assert-sizeof` classes). `STATIC_ASSERT` itself is
+defined in `nu2api/nucore/common.h`.
 
 **Why asserts were not removed blindly.** VC8 numbers every symbol it creates in a translation unit from
 one counter; the number shows in local label names (`$submit$136800`). A `STATIC_ASSERT` is a typedef and
@@ -56,6 +53,6 @@ its typedef with `__COUNTER__`, not `__LINE__`, which keeps line shifts from ren
 they cost the 34 C ids that kept `DebrisSetup2`, `BlockadeRunnerDEjectCreature` and `BoulderSpawn` exact,
 and `legogame/episodeIV` kept the asserts of two view types for `BlockadeRunnerDEjectCreature`. Those
 asserts are no longer in the tree; the comments in the three files that point here mark where they stood. The rule stays: a function
-that only matches because of a declaration count is a finding, recorded in
-[fragile-flips.md](../compiler/fragile-flips.md), and the fix is a declaration of the right kind in the right place, not
+that only matches because of a declaration count is a finding
+([symbol-ids.md](../compiler/symbol-ids.md)), and the fix is a declaration of the right kind in the right place, not
 padding asserts.

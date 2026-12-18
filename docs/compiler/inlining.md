@@ -4,7 +4,7 @@
 
 Read from c2.dll (`Inline`, `ShouldInlineCallTuple`, `InlCallGraphDecision`, `InlBenefit`,
 `InlCollectInfo`, `InlGetMaxLoopSize`) and measured by tracing the compiler under gdb on micro-tests
-and on the real units (2026-12-04). The decision is made per call site from four numbers; none of them
+and on the real units. The decision is made per call site from four numbers; none of them
 is the `inline` keyword, the definition order or the nesting depth.
 
 **What is not an input.** Functions are compiled callee first, whatever the order in the file: a helper
@@ -13,7 +13,7 @@ plain `static` give the same numbers; `static` only matters through the one-call
 C and C++ give the same numbers. `__forceinline` always wins, `__declspec(noinline)` always loses.
 Retail was not built with `/Ob1`. A call in tail position gets no special treatment (a 208-byte helper
 behind `return big(a);` is called; retail's 10-byte `SetFlightMatrixIdentity` tail-jumps to
-`CopyFlightMatrix`); an earlier version of this note said otherwise.
+`CopyFlightMatrix`).
 
 **The cost of one site.**
 
@@ -63,11 +63,9 @@ A call inside an inlined helper keeps the weight it had **inside that helper**, 
 outer site. So `Wrapper(x)` with `static void Wrapper(T *x) { Helper(x, &constant); }` gives `Helper`
 weight 1 at every use, while a direct `Helper(x, &constant)` takes the weight of each site.
 
-**Working a case.** Trace the caller with the inliner tracer (notes folder `push-100/inl/`, `itu <unit>
-'<caller regex>'`). For the site weight add one line to it at the entry of `InlCallGraphDecision`: the
-second stack argument is the call site, its 64-bit field at +0x10 is the weight times 1e8; the first
-stack argument is the callee record with the loop share at byte +0xaf. Read net size and weight of the
-site that goes the wrong way, and solve the cost formula for the weight retail must have had. Then look for
+**Working a case.** Find the net size and weight of the site that goes the wrong way, and solve the cost
+formula for the weight retail must have had. (The tracer that read them from `InlCallGraphDecision` is not
+in the repository.) Then look for
 the source shape that gives it: `for` against `while`, a guard as part of the loop condition against
 an inner `if ... break`, a direct helper call against a wrapper, a constant against a variable
 argument. Do not try `inline`, `static` or moving the definition.
@@ -104,8 +102,7 @@ only the exact count.
 Every inline function VC8 expands (a `static` or `static inline` free function, an in-class member, a
 template member) still leaves a standalone COMDAT copy in the object, and the retail link kept such
 copies. Retail's unreferenced copies of small helpers come from this (I48, I65); a missing copy cannot
-tell an in-class inline from a macro. (An earlier version of this note said in-class members leave no
-copy; that was wrong.)
+tell an in-class inline from a macro.
 
 A header's constant objects can be the callers. With a four-float vector constructor that calls a
 static setter, `static const VuVec axis(1, 0, 0, 1);` leaves both the 28-byte setter copy and the
