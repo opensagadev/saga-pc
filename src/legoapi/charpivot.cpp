@@ -15,7 +15,7 @@ void CharPivot_Init(CHARPIVOT *table) {
     CharPivot = table;
     if (table != NULL) {
         for (; table->name != NULL; ++table) {
-            table->character_id = (u16)CharIDFromName(table->name);
+            table->character_id = (i16)CharIDFromName(table->name);
         }
     }
 }

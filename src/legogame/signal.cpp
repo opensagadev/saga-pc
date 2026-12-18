@@ -194,7 +194,7 @@ extern "C" void Signals_Update(WORLDINFO *world, void *unused, f32 unused_time) 
                 for (player_index = 0; player_index < 8; ++player_index) {
                     GAMEOBJECT *player = Player[player_index];
                     if (player != NULL && (player->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 &&
-                        (player->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 && player->id == (u16)signal->suit->character_id &&
+                        (player->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 && player->id == signal->suit->character_id &&
                         (f64)NuVecDistSqr(&player->collision_position, &signal->target_position, NULL) < 0.49000006914138794) {
                         NUVEC offset;
                         f32 along_normal;
@@ -246,7 +246,7 @@ SIGNAL_s *Signal_FindNearest(WORLDINFO *world, NUVEC *position, GAMEOBJECT *obje
     for (index = 0; index < world->signal_count; ++index, ++signal) {
         f32 signal_distance;
         if (object != NULL) {
-            if (!signal->visible || !signal->active || signal->in_use || (u16)signal->suit->character_id != object->id) {
+            if (!signal->visible || !signal->active || signal->in_use || signal->suit->character_id != object->id) {
                 continue;
             }
             signal_distance = NuVecDistSqr(position, &signal->target_position, NULL);
@@ -497,7 +497,7 @@ void Signal_MoveCode(WORLDINFO *world, GAMEOBJECT *object) {
             object->player.character_context = CHARACTER_CONTEXT_SIGNAL;
             object->player.grapple = signal;
             object->player.context_animation = ACTION_CHANGE;
-            object->player.context_duration = AnimDuration((i16)object->id, 0x96, 0.0f, 0.0f, 1);
+            object->player.context_duration = AnimDuration(object->id, 0x96, 0.0f, 0.0f, 1);
             if (object->player.context_duration <= 0.0f) {
                 object->player.context_duration = 1.0f;
             }

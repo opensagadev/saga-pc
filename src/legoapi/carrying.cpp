@@ -258,7 +258,7 @@ void SuperCarry_Start(struct gameobject_s *object, GIZMOBLOWUP *blowup, i32 imme
     if (immediate == 0 && LEGOACT_SUPERCARRY_PICKUP != -1 && object->character_model->model_data_b[LEGOACT_SUPERCARRY_PICKUP] != NULL) {
         object->player.context_phase = SUPERCARRY_PICKUP;
         object->player.context_animation = LEGOACT_SUPERCARRY_PICKUP;
-        object->player.context_timer = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+        object->player.context_timer = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
         if (object->player.context_timer <= 0.0f) {
             object->player.context_timer = 0.5f;
         }
@@ -438,8 +438,7 @@ void SuperCarry_MoveCode(WORLDINFO *world, struct gameobject_s *object) {
                                 object->player.context_phase = SUPERCARRY_BASH;
                                 object->player.context_animation = LEGOACT_SUPERCARRY_BASH;
                                 object->player.context_variant_flags &= ~APIOBJECT_CONTEXT_EVENT_DONE;
-                                object->player.context_timer =
-                                    AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+                                object->player.context_timer = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
                                 if (object->player.context_timer <= 0.0f) {
                                     object->player.context_timer = 0.5f;
                                 }
@@ -451,8 +450,7 @@ void SuperCarry_MoveCode(WORLDINFO *world, struct gameobject_s *object) {
                                 object->player.context_phase = SUPERCARRY_THROW;
                                 object->player.context_animation = LEGOACT_SUPERCARRY_THROW;
                                 object->player.context_variant_flags &= ~APIOBJECT_CONTEXT_EVENT_DONE;
-                                object->player.context_timer =
-                                    AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+                                object->player.context_timer = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
                                 if (object->player.context_timer <= 0.0f) {
                                     object->player.context_timer = 0.5f;
                                 }
@@ -470,7 +468,7 @@ void SuperCarry_MoveCode(WORLDINFO *world, struct gameobject_s *object) {
                             object->player.context_phase = SUPERCARRY_PUTDOWN;
                             object->player.context_animation = LEGOACT_SUPERCARRY_PUTDOWN;
                             object->player.context_variant_flags &= ~APIOBJECT_CONTEXT_EVENT_DONE;
-                            object->player.context_timer = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+                            object->player.context_timer = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
                             if (object->player.context_timer <= 0.0f) {
                                 object->player.context_timer = 0.5f;
                             }
@@ -491,7 +489,7 @@ void SuperCarry_MoveCode(WORLDINFO *world, struct gameobject_s *object) {
                     object->player.context_timer = 0.0f;
                     object->velocity.y = SUPERCARRY_JUMPSPEED;
                     if (object->character_model->model_data_b[object->player.context_animation] != NULL) {
-                        object->player.context_duration = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 0);
+                        object->player.context_duration = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 0);
                     } else {
                         object->player.context_duration = (-object->velocity.y / object->character_data->game_character->gravity) * 2.0f;
                     }
@@ -601,7 +599,7 @@ void SuperCarry_MoveCode(WORLDINFO *world, struct gameobject_s *object) {
                             object->player.context_animation = LEGOACT_SUPERCARRY_LAND;
                         }
                         if (object->player.context_animation != ACTION_NONE) {
-                            object->player.context_timer = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+                            object->player.context_timer = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
                             if (object->player.context_timer <= 0.0f) {
                                 object->player.context_timer = 0.5f;
                             }

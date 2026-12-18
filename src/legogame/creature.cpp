@@ -413,8 +413,8 @@ void ExtraCharacterFixUpAfterConfig(void) {
     if (id_UGNAUGHT != -1) {
         CDataList[id_UGNAUGHT].move_fn = Move_JAWA;
     }
-    if ((i16)id_DRAGBOMB != -1) {
-        CDataList[(i16)id_DRAGBOMB].move_fn = Move_DRAGBOMB;
+    if (id_DRAGBOMB != -1) {
+        CDataList[id_DRAGBOMB].move_fn = Move_DRAGBOMB;
     }
     if (id_REPUBLICGUNSHIP != -1) {
         CDataList[id_REPUBLICGUNSHIP].move_fn = Move_REPUBLICGUNSHIP;
@@ -751,7 +751,7 @@ void ResetCharacterIdle(GAMEOBJECT *object, i32 mode, i32 animation) {
             minimum += qrand() / (0xffff / (maximum - minimum) + 1);
         }
         object->idle_animation_limit =
-            AnimDuration((i16)object->id, object->idle_animation, 0.0f, 0.0f, 0) * (f64)minimum - animduration_blendouttime;
+            AnimDuration(object->id, object->idle_animation, 0.0f, 0.0f, 0) * (f64)minimum - animduration_blendouttime;
     } else {
         object->idle_animation_limit = (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) * 7.0 + 8.0);
     }
@@ -810,7 +810,7 @@ static void NewCharacterIdle(GAMEOBJECT *object, i32 default_idle) {
         }
         object->idle_animation_time = 0.0f;
         object->idle_animation_limit =
-            AnimDuration((i16)object->id, object->idle_animation, 0.0f, 0.0f, 0) * repetitions - animduration_blendouttime;
+            AnimDuration(object->id, object->idle_animation, 0.0f, 0.0f, 0) * repetitions - animduration_blendouttime;
     } else {
         ResetCharacterIdle(object, 0, default_idle);
     }
@@ -1323,7 +1323,7 @@ void MovePlayer(GAMEOBJECT *object) {
                         (object->offscreen_time >= OFFSCREEN_CATCHUP_TIME ||
                          (object->model_draw_result == 0 && (object->player.tag_flags & APIOBJECT_TAG_DISABLED) == 0 &&
                           drop_back_in_timer > 0.0f)) &&
-                        (pad->input_magnitude + (f64)0.001f >= walk_speed || object->id == (u16)id_SPEEDERBIKE)) {
+                        (pad->input_magnitude + (f64)0.001f >= walk_speed || object->id == id_SPEEDERBIKE)) {
                         object->flags_ef0 |= 0x400;
                     }
                 }
@@ -1720,7 +1720,7 @@ void TerrainPlayer(GAMEOBJECT *object) {
                     }
                     TerrainSetImpactData(impact_records, &impact_count, 8);
                     if ((object->flags_ef0 & 0x400) != 0) {
-                        if (object->id == (u16)id_SPEEDERBIKE) {
+                        if (object->id == id_SPEEDERBIKE) {
                             if (object->ai_packet.goal_speed_mode == 1) {
                                 movement_scale = TerrainPlayerBikeMovementScale / api->character_data->game_character->walk_speed;
                             } else if (object->ai_packet.goal_speed_mode == 2) {
@@ -2075,7 +2075,7 @@ void TerrainPlayer(GAMEOBJECT *object) {
 
                         layer = api->ground_layer;
                         if ((layer == 3 ||
-                             (layer == 9 && object->id == (u16)id_TRACTOR && WORLD->area != NULL && WORLD->area == DAGOBAH_ADATA) ||
+                             (layer == 9 && object->id == id_TRACTOR && WORLD->area != NULL && WORLD->area == DAGOBAH_ADATA) ||
                              (TerLayer[layer].flags & 0x20) != 0 ||
                              ((api->character_data->model_flags & CHARACTER_MODEL_VEHICLE) == 0 &&
                               (api->character_data->game_character->flags_090 & CHARACTER_RUNTIME_HAZARD_PROTECTION) == 0)) &&
@@ -2083,8 +2083,8 @@ void TerrainPlayer(GAMEOBJECT *object) {
                             u32 layer_flags;
 
                             layer_flags = TerLayer[api->ground_layer].flags;
-                            if ((((layer_flags & 1) != 0 || (api->ground_layer == 9 && object->id == (u16)id_TRACTOR &&
-                                                             WORLD->area != NULL && WORLD->area == DAGOBAH_ADATA)) &&
+                            if ((((layer_flags & 1) != 0 || (api->ground_layer == 9 && object->id == id_TRACTOR && WORLD->area != NULL &&
+                                                             WORLD->area == DAGOBAH_ADATA)) &&
                                  api->position.y < api->water_height &&
                                  !(VehicleArea != 0 && BonusArea != 0 && api->character_data->game_character->hover_height > 0.0f) &&
                                  (((api->flags_1fc_word >> 7) & 1) != 0 ||
@@ -2161,7 +2161,7 @@ void TerrainPlayer(GAMEOBJECT *object) {
                                         }
                                     }
                                 }
-                            } else if ((api->character_data->model_flags & CHARACTER_MODEL_ASTROMECH) == 0 && object->id != (u16)id_SNAKE &&
+                            } else if ((api->character_data->model_flags & CHARACTER_MODEL_ASTROMECH) == 0 && object->id != id_SNAKE &&
                                        api->ground_layer == 9 && api->collision_max.y < api->water_height) {
                                 if (BonusWinner == -1) {
                                     i32 coins;
@@ -2294,7 +2294,7 @@ void AnimatePlayer(GAMEOBJECT *object) {
             time = &object->anim_packet.current_time;
         }
         if (time != NULL) {
-            f32 duration = AnimDuration((i16)object->id, 0x5f, 0.0f, 0.0f, 0);
+            f32 duration = AnimDuration(object->id, 0x5f, 0.0f, 0.0f, 0);
             i32 count = (i32)((f64)duration / (f64)0.3f);
             i32 phase;
             f32 start;
@@ -2316,16 +2316,16 @@ void AnimatePlayer(GAMEOBJECT *object) {
 
 static void DrawWeapon_SetSabreObjects(GAMEOBJECT *object, i32 red, i32 green, i32 blue, i32 purple, i32 *models, i32 *hilt) {
     if (red || green || blue || purple) {
-        if (object->id == (u16)id_DARTHMAUL) {
+        if (object->id == id_DARTHMAUL) {
             models[0] = *hilt = 0x12;
-        } else if (object->id == (u16)id_DOOKU && WORLD->level_objects[0x13].active) {
+        } else if (object->id == id_DOOKU && WORLD->level_objects[0x13].active) {
             models[0] = *hilt = 0x13;
         } else {
             models[0] = *hilt = 0x11;
         }
     }
     if (red) {
-        if (object->id == (u16)id_DARTHMAUL) {
+        if (object->id == id_DARTHMAUL) {
             if (object->dead != 0) {
                 return;
             }
@@ -2380,7 +2380,7 @@ AREA_DATA *JEDI_ADATA = 0;
 AREA_DATA *DOOKU_ADATA = 0;
 
 i32 AnakinGreenSabre(GAMEOBJECT *object) {
-    if (FreePlay == 0 && object->id == (u16)id_ANAKINPADAWAN && WORLD->area != NULL &&
+    if (FreePlay == 0 && object->id == id_ANAKINPADAWAN && WORLD->area != NULL &&
         (WORLD->area == JEDI_ADATA || WORLD->area == DOOKU_ADATA)) {
         return 1;
     }
@@ -2959,7 +2959,7 @@ u32 AdjustLayerBits(u32 mask, GAMEOBJECT *object) {
         mask &= ~hair;
     }
     suit = object->player.suit;
-    if (suit != NULL && object->id == (u16)ID_DEFAULTCHARACTER_A) {
+    if (suit != NULL && object->id == ID_DEFAULTCHARACTER_A) {
         if ((suit->flags & SUIT_DEMOLITION) != 0) {
             mask = (mask & ~cape) | SpecialLayer[0].mask;
             mask = (mask & ~SpecialLayer[3].mask) | SpecialLayer[5].mask;
@@ -2977,7 +2977,7 @@ u32 AdjustLayerBits(u32 mask, GAMEOBJECT *object) {
             mask |= SpecialLayer[2].mask;
             SwapSpecialLayer(&mask, 8, 11, 9, 12, 10, 13);
         }
-    } else if (suit != NULL && object->id == (u16)ID_DEFAULTCHARACTER_B) {
+    } else if (suit != NULL && object->id == ID_DEFAULTCHARACTER_B) {
         if ((suit->flags & SUIT_WATER) != 0) {
             mask = (mask & ~hair & ~cape) | SpecialLayer[27].mask;
             SwapSpecialLayer(&mask, 30, 39, 31, 40, 32, 41);
@@ -2992,25 +2992,25 @@ u32 AdjustLayerBits(u32 mask, GAMEOBJECT *object) {
         }
     }
     if (StartupGameFlag1 != 0) {
-        if (object->id == (u16)id_BODYGUARD) {
+        if (object->id == id_BODYGUARD) {
             if (object->current_hp <= 1) {
                 mask &= ~0x10u;
             }
-        } else if (object->id == (u16)id_GEONOSIAN) {
+        } else if (object->id == id_GEONOSIAN) {
             if ((object->flags_ef0 & 0x200) != 0) {
                 mask |= 0x20;
             } else {
                 mask |= 0x40;
             }
-        } else if (CharacterCustomiser != NULL && object->id == (u16)CharacterCustomiser->character_ids[0]) {
+        } else if (CharacterCustomiser != NULL && object->id == CharacterCustomiser->character_ids[0]) {
             if ((CharacterCustomiser->piece_sets[5][Game.customiser_start[0].pieces[5]].availability_flags & CUSTOM_PIECE_CAPE_OFF) == 0) {
                 mask |= cape;
             }
-        } else if (CharacterCustomiser != NULL && object->id == (u16)CharacterCustomiser->character_ids[1]) {
+        } else if (CharacterCustomiser != NULL && object->id == CharacterCustomiser->character_ids[1]) {
             if ((CharacterCustomiser->piece_sets[5][Game.customiser_start[1].pieces[5]].availability_flags & CUSTOM_PIECE_CAPE_OFF) == 0) {
                 mask |= cape;
             }
-        } else if (object->id == (u16)id_CHEWBACCA) {
+        } else if (object->id == id_CHEWBACCA) {
             if (Cheat_IsOn(4) != 0) {
                 mask |= 0xc0;
             }
@@ -3117,7 +3117,7 @@ i32 ObjLookingWithLeftStick(GAMEOBJECT *object) {
 
 i32 SuperWeirdo(GAMEOBJECT *object) {
     if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && (Game.customizer_weirdo_flags & 1) != 0 && CharacterCustomiser != NULL &&
-        (object->id == (u16)CharacterCustomiser->character_ids[0] || object->id == (u16)CharacterCustomiser->character_ids[1])) {
+        (object->id == CharacterCustomiser->character_ids[0] || object->id == CharacterCustomiser->character_ids[1])) {
         return 1;
     }
     return 0;
@@ -3173,7 +3173,7 @@ void InitPlayerAI(GAMEOBJECT *object) {
     } else {
         PlayerInitCapabilitiesDefault(object);
     }
-    can_pull_levers = CanPullLevers((i16)object->id);
+    can_pull_levers = CanPullLevers(object->id);
     object->ai_packet.flags &= ~0x10000u;
     object->flags_ef0 = (object->flags_ef0 & ~APIOBJECT_CAN_PULL_LEVERS) | (((u32)can_pull_levers << 23) & 0x800000u);
     object->ai_packet.route_mask_low = 0;
@@ -3558,21 +3558,21 @@ i32 NewPlayerCharacter(GAMEOBJECT *object, i32 id, i32 old_id, i32 unused) {
     if (lean_enabled != 0 && (object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0) {
         object->player.movement_lean_angle = (u16)lean;
     }
-    object->view_distance = apicharsys->char_data[(i16)object->id].game_character->viewdistance;
-    object->hear_distance = apicharsys->char_data[(i16)object->id].game_character->heardistance;
-    object->max_view_height = apicharsys->char_data[(i16)object->id].game_character->maxviewheight;
-    object->min_view_height = apicharsys->char_data[(i16)object->id].game_character->minviewheight;
+    object->view_distance = apicharsys->char_data[object->id].game_character->viewdistance;
+    object->hear_distance = apicharsys->char_data[object->id].game_character->heardistance;
+    object->max_view_height = apicharsys->char_data[object->id].game_character->maxviewheight;
+    object->min_view_height = apicharsys->char_data[object->id].game_character->minviewheight;
     config = object->character_data->game_character;
     object->flags_ef4 = (object->flags_ef4 & ~APIOBJECT_GIRL) | ((config->flags_090 >> 6) & 0x800);
-    if (object->id == (u16)id_MOSEISLEYCITIZEN) {
+    if (object->id == id_MOSEISLEYCITIZEN) {
         SetLayersMos(object);
-    } else if (object->id == (u16)id_CANTINAALIEN) {
+    } else if (object->id == id_CANTINAALIEN) {
         SetLayersCantina(object);
-    } else if (object->id == (u16)id_CLOUDCITYCITIZEN) {
+    } else if (object->id == id_CLOUDCITYCITIZEN) {
         SetLayersCloud(object);
-    } else if (object->id == (u16)id_BOB) {
+    } else if (object->id == id_BOB) {
         SetLayersBob(object);
-    } else if (object->id == (u16)id_GEONOSIAN) {
+    } else if (object->id == id_GEONOSIAN) {
         object->alternate_variant = qrand() < 0x8000;
     }
     InitCreatureModelFlags(object);
@@ -3802,15 +3802,15 @@ i32 InitCreature(GAMEOBJECT *object, i32 id, i32 parameter) {
     object->last_safe_position = object->position;
     object->ai_update_position = object->position;
     object->flags_ef4 = (object->flags_ef4 & ~APIOBJECT_GIRL) | ((object->character_data->game_character->flags_090 >> 6) & 0x800);
-    if (object->id == (u16)id_MOSEISLEYCITIZEN) {
+    if (object->id == id_MOSEISLEYCITIZEN) {
         SetLayersMos(object);
-    } else if (object->id == (u16)id_CANTINAALIEN) {
+    } else if (object->id == id_CANTINAALIEN) {
         SetLayersCantina(object);
-    } else if (object->id == (u16)id_CLOUDCITYCITIZEN) {
+    } else if (object->id == id_CLOUDCITYCITIZEN) {
         SetLayersCloud(object);
-    } else if (object->id == (u16)id_BOB) {
+    } else if (object->id == id_BOB) {
         SetLayersBob(object);
-    } else if (object->id == (u16)id_GEONOSIAN) {
+    } else if (object->id == id_GEONOSIAN) {
         object->alternate_variant = qrand() < 0x8000;
     }
     InitCreatureModelFlags(object);
@@ -3891,7 +3891,7 @@ i32 GameDrawCharacterModel(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *animation,
         u8 level_alpha = WORLD->current_level->blob_shadow_alpha;
         if (level_alpha > 0 && object->shadow_opacity > 0.0f && object->surface_normal.y > 0.0f &&
             (object->water_height == -1.0f || (TerLayer[object->ground_layer].flags & 1) == 0)) {
-            if ((i16)object->id == id_MOUSEDROID && WORLD->level_objects[0xa2].active != 0) {
+            if (object->id == id_MOUSEDROID && WORLD->level_objects[0xa2].active != 0) {
                 f32 opacity;
                 special_matrix = *secondary_matrix;
                 opacity = object->shadow_opacity * object->surface_normal.y;
@@ -4069,7 +4069,7 @@ i32 DrawGameObjectsProcess(void) {
             NuVecAdd(NUMTX_GET_ROW_VEC(&matrix, 3), NUMTX_GET_ROW_VEC(&matrix, 3), &displacement);
         }
         if (object->use_model_origin < 2 &&
-            (object->id == GameObjectRotationAtstId || object->id == (u16)id_ATST_LOWRES || object->id == (u16)id_ATAT)) {
+            (object->id == GameObjectRotationAtstId || object->id == id_ATST_LOWRES || object->id == id_ATAT)) {
             matrix.m31 = (f32)((f64)object->character_bottom * object->origin_scale + matrix.m31);
         }
         object->transform = matrix;
@@ -4152,7 +4152,7 @@ extern "C" void DrawWeapons(GAMEOBJECT *object, i32 reflection, f32 weapon_scale
                 models[0] = data->weapon_model;
             }
             if (models[0] != -1) {
-                if (object->id == (u16)id_JANGOFETT) {
+                if (object->id == id_JANGOFETT) {
                     rotation = 0xd1c8;
                 } else if (models[0] == 0x65 || models[0] == 0x67 || models[0] == 0x69 || models[0] == 0x6b) {
                     if (object->player_index != -1 && Cheat_IsOn(25)) {
@@ -4182,7 +4182,7 @@ extern "C" void DrawWeapons(GAMEOBJECT *object, i32 reflection, f32 weapon_scale
                 if ((object->character_data->model_flags & (CHARACTER_MODEL_DROID | CHARACTER_MODEL_BLASTER)) == 0x80) {
                     models[0] = 0xd;
                 } else {
-                    if (object->id == (u16)id_BOB) {
+                    if (object->id == id_BOB) {
                         if ((object->flags_ef0 & 0x200) != 0) {
                             green = 1;
                         } else {
@@ -4207,7 +4207,7 @@ extern "C" void DrawWeapons(GAMEOBJECT *object, i32 reflection, f32 weapon_scale
                             if (object->player_index != -1 && Player_HasPurpleForce(object)) {
                                 purple = 1;
                                 red = green = blue = 0;
-                            } else if (green && object->id == (u16)id_GRIEVOUS && (hand == 0 || hand == 3)) {
+                            } else if (green && object->id == id_GRIEVOUS && (hand == 0 || hand == 3)) {
                                 green = 0;
                                 blue = 1;
                             }
@@ -4218,7 +4218,7 @@ extern "C" void DrawWeapons(GAMEOBJECT *object, i32 reflection, f32 weapon_scale
                         sabre = 1;
                     }
                 }
-            } else if (object->id == (u16)id_HENCHMAN || (object->character_data->model_flags & CHARACTER_MODEL_BLASTER) != 0) {
+            } else if (object->id == id_HENCHMAN || (object->character_data->model_flags & CHARACTER_MODEL_BLASTER) != 0) {
                 models[0] = 0xc;
             }
             count = 0;
@@ -4279,7 +4279,7 @@ extern "C" void DrawWeapons(GAMEOBJECT *object, i32 reflection, f32 weapon_scale
                             }
                         }
                     }
-                    if (!side && object->id == (u16)id_DARTHMAUL &&
+                    if (!side && object->id == id_DARTHMAUL &&
                         ((object->player_index != -1 && Cheat_IsOn(25)) || (object->player_index != -1 && Player_HasPurpleForce(object)))) {
                         scale.x = scale.z = 1.0f;
                         scale.y = -1.0f;
@@ -4291,7 +4291,7 @@ extern "C" void DrawWeapons(GAMEOBJECT *object, i32 reflection, f32 weapon_scale
                 } while (--passes > 0);
             }
         }
-        if (sabre && object->id != (u16)id_GRIEVOUS) {
+        if (sabre && object->id != id_GRIEVOUS) {
             return;
         }
     }
@@ -4338,15 +4338,15 @@ extern "C" void DrawCharacterAttachments(GAMEOBJECT *object, NUMTX *joint_matric
     DRAW_ATTACHMENTS_PACKET animation;
     NUMTX *override_matrix = NULL;
     if (object->player.suit != NULL && (object->player.suit->flags & SUIT_GLIDE) != 0) {
-        if (object->id != (u16)ID_DEFAULTCHARACTER_A) {
+        if (object->id != ID_DEFAULTCHARACTER_A) {
             return;
         }
         character_id = id_GLIDEPACK;
         AnimPacketMiniToFull(&object->player.mini_anim_packet, &animation.packet);
-    } else if (object->id == (u16)PunchRangeUnitId && (AnimPlaying(&object->anim_packet, ACTION_PUNCH, 1, 1) != NULL ||
-                                                       AnimPlaying(&object->anim_packet, ACTION_PUNCH2, 1, 1) != NULL ||
-                                                       AnimPlaying(&object->anim_packet, ACTION_PUNCH3, 1, 1) != NULL ||
-                                                       AnimPlaying(&object->anim_packet, ACTION_PUNCH_BEHIND, 1, 1) != NULL)) {
+    } else if (object->id == PunchRangeUnitId && (AnimPlaying(&object->anim_packet, ACTION_PUNCH, 1, 1) != NULL ||
+                                                  AnimPlaying(&object->anim_packet, ACTION_PUNCH2, 1, 1) != NULL ||
+                                                  AnimPlaying(&object->anim_packet, ACTION_PUNCH3, 1, 1) != NULL ||
+                                                  AnimPlaying(&object->anim_packet, ACTION_PUNCH_BEHIND, 1, 1) != NULL)) {
         character_id = PunchRangeCompanionId;
         memcpy(&animation, (u8 *)object + offsetof(GAMEOBJECT, anim_packet), sizeof(animation));
         if (animation.packet.blending != 0 && animation.packet.blend_target_animation != ACTION_PUNCH &&
@@ -4354,11 +4354,11 @@ extern "C" void DrawCharacterAttachments(GAMEOBJECT *object, NUMTX *joint_matric
             animation.packet.blend_target_animation != ACTION_PUNCH_BEHIND) {
             return;
         }
-    } else if (object->id == (u16)id_PENGUIN) {
+    } else if (object->id == id_PENGUIN) {
         character_id = id_UMBRELLA;
         AnimPacketMiniToFull(&object->player.mini_anim_packet, &animation.packet);
-    } else if (object->id == (u16)id_INDIANAJONES || object->id == (u16)id_HANSOLOINDY) {
-        if (AnimPacketModelsCompatible(&object->anim_packet, (i16)object->id, PunchRangeCompanionId) == 0) {
+    } else if (object->id == id_INDIANAJONES || object->id == id_HANSOLOINDY) {
+        if (AnimPacketModelsCompatible(&object->anim_packet, object->id, PunchRangeCompanionId) == 0) {
             return;
         }
         character_id = PunchRangeCompanionId;
@@ -4459,7 +4459,7 @@ static void DrawParaphernalia(GAMEOBJECT *object) {
                                       carried->reflection_active, carried_layers, NULL, NULL, 1.0f, 1.0f);
             }
             DrawCharacterAttachments(carried, attachments);
-            if (((i16)(carried->id)) == PermanentWeirdo1Id || ((i16)(carried->id)) == PermanentWeirdo2Id) {
+            if (carried->id == PermanentWeirdo1Id || carried->id == PermanentWeirdo2Id) {
                 CustomiserDrawAccessories(CharacterCustomiser, carried, attachments);
             }
         }
@@ -4480,7 +4480,7 @@ static void DrawParaphernalia(GAMEOBJECT *object) {
     config = object->character_data->game_character;
     if ((config->flags_094 & CHARACTER_OPTION_MINIKIT_WITH_SCENE) != 0) {
         if (BonusArea != 0 && VehicleArea != 0) {
-            CharMiniKit_Draw(((i16)(object->id)), &object->transform, object->reflection_enabled, object->reflection_height,
+            CharMiniKit_Draw(object->id, &object->transform, object->reflection_enabled, object->reflection_height,
                              WORLD->current_level->reflection_y);
         }
     } else if ((object->character_data->flags & 1) != 0) {
@@ -4489,8 +4489,8 @@ static void DrawParaphernalia(GAMEOBJECT *object) {
                      ? object->player.locator_matrices[scene_locator]
                      : object->transform;
         reflected = object->draw_tertiary_mtx;
-        CharScene_Draw(WORLD, ((i16)(object->id)), &matrix, object->reflection_active ? &reflected : NULL);
-    } else if (((i16)(object->id)) == id_CATAPULT &&
+        CharScene_Draw(WORLD, object->id, &matrix, object->reflection_active ? &reflected : NULL);
+    } else if (object->id == id_CATAPULT &&
                (object->player.character_context != CHARACTER_CONTEXT_SHOOT ||
                 (object->player.context_variant_flags & APIOBJECT_CONTEXT_EVENT_DONE) == 0 || object->player.quick_shoot_bolt_id != -1 ||
                 (object->player.context_timer < 0.5f && GameTimer.update_count % 6 < 3))) {
@@ -4550,7 +4550,7 @@ static void DrawParaphernalia(GAMEOBJECT *object) {
                               object->player.locator_matrices, object->reflection_active, object->layer_mask, NULL, NULL, 1.0f, 1.0f);
     }
     if (object->helmet != HELMET_NONE) {
-        if ((((i16)(object->id)) == id_CHEWBACCA || ((i16)(object->id)) == id_WOOKIEE) && object->helmet != HELMET_STORMTROOPER &&
+        if ((object->id == id_CHEWBACCA || object->id == id_WOOKIEE) && object->helmet != HELMET_STORMTROOPER &&
             object->helmet != HELMET_BOUNTY_HUNTER) {
             helmet_locator = 9;
         } else {
@@ -4575,7 +4575,7 @@ static void DrawParaphernalia(GAMEOBJECT *object) {
     }
     if ((object->player.flags_e20 & 0x400000) != 0) {
         dco_prerotatez = 0x4000;
-        DrawObjectOnCharacter(WORLD, object, BatarangGetObjectFromCharId(((i16)(object->id))), NULL,
+        DrawObjectOnCharacter(WORLD, object, BatarangGetObjectFromCharId(object->id), NULL,
                               object->character_data->game_character->throw_locator, -1, object->player.locator_matrices,
                               object->reflection_active, object->layer_mask, NULL, NULL, 1.0f, 1.0f);
     }
@@ -4634,7 +4634,7 @@ static void DrawParaphernalia(GAMEOBJECT *object) {
                 NuSpecialDrawAt(&WORLD->level_objects[10].special, special_matrix);
             }
         }
-    } else if (((i16)(object->id)) == id_TWOFACE && (time = AnimPlaying(&object->anim_packet, ACTION_IDLE, 0, 0)) != NULL) {
+    } else if (object->id == id_TWOFACE && (time = AnimPlaying(&object->anim_packet, ACTION_IDLE, 0, 0)) != NULL) {
         start = AnimListFrame(object->character_model, ACTION_IDLE, 0);
         if (start >= 1.0f) {
             finish = AnimListFrame(object->character_model, ACTION_IDLE, 1);
@@ -4863,10 +4863,10 @@ void Players_Init(void) {
                 progress[object->object_id].hitpoints = object->current_hp;
                 object->attract_count = 0;
             }
-            api->view_distance = apicharsys->char_data[(i16)object->id].game_character->viewdistance;
-            api->hear_distance = apicharsys->char_data[(i16)object->id].game_character->heardistance;
-            api->max_view_height = apicharsys->char_data[(i16)object->id].game_character->maxviewheight;
-            api->min_view_height = apicharsys->char_data[(i16)object->id].game_character->minviewheight;
+            api->view_distance = apicharsys->char_data[object->id].game_character->viewdistance;
+            api->hear_distance = apicharsys->char_data[object->id].game_character->heardistance;
+            api->max_view_height = apicharsys->char_data[object->id].game_character->maxviewheight;
+            api->min_view_height = apicharsys->char_data[object->id].game_character->minviewheight;
             object->ai_packet.flags &= ~0x5000u;
             object->portal_flags &= ~0x801u;
             object->flags_ef4 |= 0x40;
@@ -4901,7 +4901,7 @@ void Players_Init(void) {
             memcpy(&BackUpPlayers[index], Player[index], sizeof(BackUpPlayers[index]));
         }
     }
-    RememberPlayerIDs(0, Player[0] != NULL ? (i16)Player[0]->id : -1, Player[1] != NULL ? (i16)Player[1]->id : -1);
+    RememberPlayerIDs(0, Player[0] != NULL ? Player[0]->id : -1, Player[1] != NULL ? Player[1]->id : -1);
 }
 
 void InitAICreatures(AISYS *system) {

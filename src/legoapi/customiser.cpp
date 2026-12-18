@@ -262,7 +262,7 @@ void CustomiserDrawAccessories(CUSTOMISER_CONFIG *customiser, GAMEOBJECT *object
     if (customiser == NULL || joint == -1 || object->character_model->points_of_interest[joint] == NULL) {
         return;
     }
-    side = object->id != (u16)customiser->character_ids[0];
+    side = object->id != customiser->character_ids[0];
     resource = KillPartsAccessories[side];
     for (category = 0; category < 9; ++category, ++resource) {
         if (customiser->piece_counts[category] <= 0 || category == 2) {
@@ -302,7 +302,7 @@ void Customiser_AddPartAccessories(CUSTOMISER_CONFIG *customiser, GAMEOBJECT *ob
     if (customiser == NULL || joint == -1 || object->character_model->points_of_interest[joint] == NULL) {
         return;
     }
-    side = ((i16)object->id) != customiser->character_ids[0];
+    side = object->id != customiser->character_ids[0];
     resource = KillPartsAccessories[side];
     for (category = 0; category < 9; ++category, ++resource) {
         nuhspecial_s *special;

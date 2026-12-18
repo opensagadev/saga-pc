@@ -205,7 +205,7 @@ GAMEOBJECT *Player_FindById(i32 id) {
     for (index = 0; index < 8; ++index) {
         GAMEOBJECT *player = Player[index];
         if (player != NULL && (player->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 &&
-            (player->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 && (i16)player->id == id) {
+            (player->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 && player->id == id) {
             return player;
         }
     }
@@ -489,7 +489,7 @@ void Player_ToggleCharacter(GAMEOBJECT *object, i32 direction, i32 sound) {
         object->player.input_toggle_hold_time = TOGGLEHOLDTIME;
         return;
     }
-    old_id = (i16)object->id;
+    old_id = object->id;
     if (direction != 0) {
         left = 0;
         right = 0;
@@ -539,7 +539,7 @@ void Player_ToggleCharacter(GAMEOBJECT *object, i32 direction, i32 sound) {
         return;
     }
     for (index = 0; index < apicharsys->loaded_model_count; ++index) {
-        if (object->id == (u16)apicharsys->models[index].model_id) {
+        if (object->id == apicharsys->models[index].model_id) {
             break;
         }
     }
@@ -616,7 +616,7 @@ void Player_ToggleCharacter(GAMEOBJECT *object, i32 direction, i32 sound) {
             continue;
         }
         allowed = 1;
-    } while (attempts <= apicharsys->loaded_model_count && allowed == 0 && id != (i16)object->id);
+    } while (attempts <= apicharsys->loaded_model_count && allowed == 0 && id != object->id);
     if (attempts >= apicharsys->loaded_model_count || allowed == 0) {
         return;
     }
@@ -627,7 +627,7 @@ void Player_ToggleCharacter(GAMEOBJECT *object, i32 direction, i32 sound) {
         }
     }
     NewPlayerCharacter(object, id, old_id, 1);
-    RememberPlayerIDs(0, Player[0] != NULL ? (i16)Player[0]->id : -1, Player[1] != NULL ? (i16)Player[1]->id : -1);
+    RememberPlayerIDs(0, Player[0] != NULL ? Player[0]->id : -1, Player[1] != NULL ? Player[1]->id : -1);
     if (Player_ToggledCharacterFn != NULL) {
         Player_ToggledCharacterFn(object, left);
     }

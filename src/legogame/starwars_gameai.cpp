@@ -153,7 +153,7 @@ i32 StarWars_PrepareR2D2Glide(AIPACKET *packet, APIOBJECT *object, i32 checks_un
     packet->path_connection_state = 0;
     SetSpecialMove(owner, destination, source, 0);
     owner->player.pad->buttons_held |= GAMEPAD_JUMP;
-    if (owner->id == (u16)id_GEONOSIAN) {
+    if (owner->id == id_GEONOSIAN) {
         if (owner->player.jump_variant_state == 0 || owner->player.jump_variant_state == 3) {
             owner->player.pad->buttons_pressed |= GAMEPAD_JUMP;
         }
@@ -550,7 +550,7 @@ void PlayerInitCapabilitiesVariant1(GAMEOBJECT *object) {
     if (object->player_index != -1) {
         object->ai_packet.capabilities |= 0x20000;
     }
-    if (object->id == (u16)id_SNAKE) {
+    if (object->id == id_SNAKE) {
         object->ai_packet.capabilities |= 0x4000;
     }
 }

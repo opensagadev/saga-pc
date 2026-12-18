@@ -791,7 +791,7 @@ static i32 CanGlide_Game(GAMEOBJECT *object) {
 }
 
 static i32 UsingExtraActions_Game(GAMEOBJECT *object) {
-    return object->id == (u16)id_GRIEVOUS && (((u8)(object->player.flags_e20 >> 16) & 1) == 0 || object->player.weapon_draw_state == 2);
+    return object->id == id_GRIEVOUS && (((u8)(object->player.flags_e20 >> 16) & 1) == 0 || object->player.weapon_draw_state == 2);
 }
 
 static i32 CanStartHold_Game(GAMEOBJECT *object) {
@@ -813,7 +813,7 @@ static i32 Slam_GetDebris_Game(GAMEOBJECT *object, i32 effect) {
             return 4;
         }
     }
-    if (object->id == (u16)id_GRIEVOUS) {
+    if (object->id == id_GRIEVOUS) {
         return (qrand() >= 0x8000) + 2;
     }
     return effect == -1 ? 2 : effect;
@@ -896,7 +896,7 @@ static i32 Player_ToggleSubCharacter_Game(GAMEOBJECT *object, i32 left, i32 soun
             } else {
                 ++selected;
             }
-            if (selected < 0 || selected == 10 || SuitRecordInit[selected].character_id != (i16)object->id || selected == previous) {
+            if (selected < 0 || selected == 10 || SuitRecordInit[selected].character_id != object->id || selected == previous) {
                 return 0;
             }
             if ((areaSuitBits & (1 << selected)) != 0) {
@@ -904,7 +904,7 @@ static i32 Player_ToggleSubCharacter_Game(GAMEOBJECT *object, i32 left, i32 soun
             }
         }
         if (selected != -1) {
-            NewPlayerCharacter(object, (i16)object->id, -1, 1);
+            NewPlayerCharacter(object, object->id, -1, 1);
             if (sound != 0) {
                 if (left != 0) {
                     GameAudio_PlaySfx(0x23, &object->collision_position, 0, 0);
@@ -922,15 +922,15 @@ static i32 Player_ToggleSubCharacter_Game(GAMEOBJECT *object, i32 left, i32 soun
 
 static void Player_ToggledCharacter_Game(GAMEOBJECT *object, i32 owned) {
     SUIT_INITIALIZER_RECORD *previous = object->player.suit;
-    if ((i16)object->id != ID_DEFAULTCHARACTER_A && (i16)object->id != ID_DEFAULTCHARACTER_B) {
+    if (object->id != ID_DEFAULTCHARACTER_A && object->id != ID_DEFAULTCHARACTER_B) {
         object->player.suit = NULL;
     } else if (owned != 0) {
-        object->player.suit = Suit_GetLast((i16)object->id, 1);
+        object->player.suit = Suit_GetLast(object->id, 1);
         if (object->player.suit == NULL) {
-            object->player.suit = Suit_GetDefault((i16)object->id);
+            object->player.suit = Suit_GetDefault(object->id);
         }
     } else {
-        object->player.suit = Suit_GetDefault((i16)object->id);
+        object->player.suit = Suit_GetDefault(object->id);
     }
     if (previous != object->player.suit) {
         u32 toggled = object->character_toggled;
@@ -962,7 +962,7 @@ static void Punch_HitExtraCode_alternate(GAMEOBJECT *object, NUVEC *position) {
 }
 
 static void Punch_HitExtraCode_LSW(GAMEOBJECT *object, NUVEC *position) {
-    if (object->id == (u16)id_GAMORREANGUARD &&
+    if (object->id == id_GAMORREANGUARD &&
         ((object->player.character_context == CHARACTER_CONTEXT_PUNCH && object->player.context_animation == ACTION_PUNCH3) ||
          object->player.character_context == CHARACTER_CONTEXT_LAND_LUNGE)) {
         NewRumbleAllPlayers(0.4f, 0.0f, 1, 0);
@@ -984,7 +984,7 @@ static i32 Punch_GetDamage_LSW(GAMEOBJECT *attacker, GAMEOBJECT *target) {
         GameCam_NewShake(NULL, 0.75f, 0.75f, 1.0f);
         return -1;
     }
-    if (target != NULL && (target->id == (u16)id_IMPERIALGUARD || target->id == (u16)id_GAMORREANGUARD) &&
+    if (target != NULL && (target->id == id_IMPERIALGUARD || target->id == id_GAMORREANGUARD) &&
         (target->player.character_context == CHARACTER_CONTEXT_BLOCK || target->player.character_context == CHARACTER_CONTEXT_HOLD)) {
         GameAudio_PlaySfx(0x4a, &target->collision_position, 0, 0);
     }
@@ -992,19 +992,19 @@ static i32 Punch_GetDamage_LSW(GAMEOBJECT *attacker, GAMEOBJECT *target) {
 }
 
 static void Punch_HitHold(GAMEOBJECT *attacker, GAMEOBJECT *target) {
-    if (attacker != NULL && target != NULL && (target->id == (u16)id_IMPERIALGUARD || target->id == (u16)id_GAMORREANGUARD)) {
+    if (attacker != NULL && target != NULL && (target->id == id_IMPERIALGUARD || target->id == id_GAMORREANGUARD)) {
         GameAudio_PlaySfx(0x4a, &target->collision_position, 0, 0);
     }
 }
 
 static void ExtraHurtSfx_LSW(GAMEOBJECT *object) {
-    if (object->id == (u16)id_CHEWBACCA && CheatC3poBitsEnabled != 0) {
+    if (object->id == id_CHEWBACCA && CheatC3poBitsEnabled != 0) {
         PlaySfx("C3_Death", &object->collision_position);
     }
 }
 
 static void ExtraDieSfx_LSW(GAMEOBJECT *object) {
-    if (object->id == (u16)id_CHEWBACCA && CheatC3poBitsEnabled != 0) {
+    if (object->id == id_CHEWBACCA && CheatC3poBitsEnabled != 0) {
         PlaySfx("C3_Death", &object->collision_position);
     }
 }
@@ -1098,7 +1098,7 @@ static i32 SetSoundFadeDistCallBackFn_LSW(WORLDINFO_s *) {
 }
 
 static void BuckStartExtra_LSW(GAMEOBJECT *object) {
-    if (WorldInfo_CurrentlyActive()->current_level != dat_0087b218 || object->id != (u16)id_SNOWMOB) {
+    if (WorldInfo_CurrentlyActive()->current_level != dat_0087b218 || object->id != id_SNOWMOB) {
         return;
     }
     for (i32 i = 0; i < 8; ++i) {
@@ -1128,14 +1128,14 @@ static void BuckStartExtra_LSW(GAMEOBJECT *object) {
 }
 
 static i32 BoltInitSfx_LSW(GAMEOBJECT *object) {
-    if (object != NULL && object->id == (u16)id_GEONOSIAN && (object->flags_ef0 & 0x200) == 0) {
+    if (object != NULL && object->id == id_GEONOSIAN && (object->flags_ef0 & 0x200) == 0) {
         return GameAudio_GetSfxId(0x49);
     }
     return -1;
 }
 
 static void GameObjectDimensionsExtra_LSW(GAMEOBJECT *object) {
-    if (object->id == (u16)id_ATAT && object->player.character_context == CHARACTER_CONTEXT_DEACTIVATED &&
+    if (object->id == id_ATAT && object->player.character_context == CHARACTER_CONTEXT_DEACTIVATED &&
         object->player.context_animation == ACTION_DEACTIVATED) {
         object->bounds_radius += object->bounds_radius;
     }
@@ -1151,7 +1151,7 @@ static void DisguiseAdjust_LSW(i32 character_id, i32 hat, NUVEC *scale, NUVEC *o
         scale->x = 4.6f;
     } else if (character_id == id_BANTHA) {
         scale->x = 3.8f;
-    } else if (character_id == (i16)GameObjectRotationAtstId) {
+    } else if (character_id == GameObjectRotationAtstId) {
         scale->x = 5.1f;
     } else if (character_id == id_SNOWMOB) {
         scale->x = 2.25f;
@@ -1200,7 +1200,7 @@ static void DisguiseAdjust_LSW(i32 character_id, i32 hat, NUVEC *scale, NUVEC *o
         offset->z = -0.00999f;
     } else if (GCDataList[character_id].variant == CHARVARIANT_STORMTROOPER) {
         offset->z = -0.03f;
-    } else if (character_id == (i16)id_GONKDROID) {
+    } else if (character_id == id_GONKDROID) {
         offset->z = -0.0075f;
     } else if (character_id == id_IMPERIALSPY || character_id == id_DARTHVADER || character_id == id_GREEDO || character_id == id_BOSSK ||
                character_id == id_CANTINABAND) {
@@ -1348,7 +1348,7 @@ static i32 LastSafePosExtra(GAMEOBJECT *object) {
         object->ground_layer == -1) {
         return 1;
     }
-    if (level == DEATHSTARESCAPEC_LDATA && (i16)object->id == id_SERVICECAR) {
+    if (level == DEATHSTARESCAPEC_LDATA && object->id == id_SERVICECAR) {
         return 1;
     }
     return 0;
@@ -1431,7 +1431,7 @@ static i32 PauseRenderOff(void) {
 }
 
 static i32 FindSlamOrigin_UseCPos(GAMEOBJECT *object) {
-    return object->id == (u16)id_GRIEVOUS;
+    return object->id == id_GRIEVOUS;
 }
 
 static i32 MatrixReflection_CanOverride(void) {
@@ -1478,7 +1478,7 @@ static f32 Hint_AlphaTarget(void) {
 }
 
 static f32 GizmoPickups_Collide2D(GAMEOBJECT *object) {
-    if (WORLD->current_level == SPEEDERCHASEA_LDATA && object->id == (u16)id_SPEEDERBIKE) {
+    if (WORLD->current_level == SPEEDERCHASEA_LDATA && object->id == id_SPEEDERBIKE) {
         return 2.0f;
     }
     return 0.0f;
@@ -1536,7 +1536,7 @@ static nuhspecial_s *GameMsg_GetExtraObj(GAME_MESSAGE *message) {
 }
 
 static void Jump_EndOfLandContext(GAMEOBJECT *object) {
-    if ((i16)object->id == id_THEEMPEROR && object->player.character_context == LEGOCONTEXT_LAND_COMBOJUMP && BigJumpLandPreferred != -1 &&
+    if (object->id == id_THEEMPEROR && object->player.character_context == LEGOCONTEXT_LAND_COMBOJUMP && BigJumpLandPreferred != -1 &&
         object->player.context_animation == BigJumpLandPreferred &&
         ((object->player.weapon_flags & 1) == 0 || object->player.weapon_draw_state == 2)) {
         ResetAnimPacket(&object->anim_packet, -1);
@@ -1544,7 +1544,7 @@ static void Jump_EndOfLandContext(GAMEOBJECT *object) {
 }
 
 static void BigJump_EndOfLand(GAMEOBJECT *object) {
-    if ((i16)object->id == id_THEEMPEROR && BigJumpLandPreferred != -1 && object->player.context_animation == BigJumpLandPreferred &&
+    if (object->id == id_THEEMPEROR && BigJumpLandPreferred != -1 && object->player.context_animation == BigJumpLandPreferred &&
         ((object->player.weapon_flags & 1) == 0 || object->player.weapon_draw_state == 2)) {
         ResetAnimPacket(&object->anim_packet, -1);
     }
@@ -2406,7 +2406,7 @@ extern "C" {
                     flags = CInfo[(object->player.character_context)].flags;
                     if ((flags & 0x4000000) != 0 ||
                         ((flags & 0x8000000) != 0 && (object->player.context_variant_flags & APIOBJECT_CONTEXT_INVULNERABLE) != 0)) {
-                        if (object->id == (u16)id_BOB) {
+                        if (object->id == id_BOB) {
                             effect = (object->flags_ef0 & 0x200) != 0 ? 2 : 3;
                         } else if (object->player.blade_index != -1) {
                             effect = BladeTab[object->player.blade_index].hit_effect;
@@ -2785,7 +2785,7 @@ extern "C" {
                     return -1;
                 }
             }
-            if (vehicle->id != (u16)id_ANAKINSPODGREEN) {
+            if (vehicle->id != id_ANAKINSPODGREEN) {
                 return -1;
             }
             return id_ANAKINSPODGREEN;
@@ -2803,12 +2803,12 @@ extern "C" {
             }
             vehicle = CutDeadVehiclePlayer;
             if (vehicle != NULL) {
-                if (vehicle->id == (u16)id_ANAKINSNEWPODGREEN) {
+                if (vehicle->id == id_ANAKINSNEWPODGREEN) {
                     return id_ANAKINSNEWPODGREEN;
                 }
                 return id_ANAKINSNEWPOD;
             }
-            if (player->id == (u16)id_ANAKINSNEWPODGREEN) {
+            if (player->id == id_ANAKINSNEWPODGREEN) {
                 return id_ANAKINSNEWPODGREEN;
             }
             return id_ANAKINSNEWPOD;
@@ -2822,7 +2822,7 @@ extern "C" {
                 return -1;
             }
             id = id_REPUBLICGUNSHIP_GREEN;
-            if (vehicle->id == (u16)id) {
+            if (vehicle->id == id) {
                 return id;
             }
             return -1;
@@ -2832,7 +2832,7 @@ extern "C" {
                 return -1;
             }
             vehicle = CutDeadVehiclePlayer;
-            if (vehicle != NULL && vehicle->id == (u16)id_NEW_REPUBLIC_GUNSHIP_GREEN) {
+            if (vehicle != NULL && vehicle->id == id_NEW_REPUBLIC_GUNSHIP_GREEN) {
                 return id_NEW_REPUBLIC_GUNSHIP_GREEN;
             }
             return id_NEW_REPUBLIC_GUNSHIP;
@@ -2846,7 +2846,7 @@ extern "C" {
                 return -1;
             }
             id = id_JEDISTARFIGHTERYELLOWEP3;
-            if (vehicle->id == (u16)id) {
+            if (vehicle->id == id) {
                 return id;
             }
         }
@@ -2867,7 +2867,7 @@ extern "C" {
                 bolt->speed += NuVecMag(momentum);
                 return 0;
             }
-            if (WORLD->current_level == SPEEDERCHASEA_LDATA && object->id == (u16)id_SPEEDERBIKE) {
+            if (WORLD->current_level == SPEEDERCHASEA_LDATA && object->id == id_SPEEDERBIKE) {
                 return 1;
             }
             if (WORLD->current_level == DEATHSTARBATTLED_LDATA) {

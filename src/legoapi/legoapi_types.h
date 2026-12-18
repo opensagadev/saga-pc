@@ -344,7 +344,7 @@ struct CHARPIVOT {         // size 0x14
     i16 point_of_interest; // 0x06
     f32 start_frame;       // 0x08
     f32 end_frame;         // 0x0c
-    u16 character_id;      // 0x10
+    i16 character_id;      // 0x10
     u8 unknown_12[2];      // 0x12
 };
 

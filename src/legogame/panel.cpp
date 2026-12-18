@@ -765,16 +765,15 @@ extern "C" {
             icon_alpha = (i32)((f64)alpha * 128.0);
             drawcharicon_i_panel = player;
             if (WORLD->current_level == dat_0087b268 && object->player.takeover_source != NULL &&
-                object->player.takeover_source->id == static_cast<u16>(id_YODA)) {
+                object->player.takeover_source->id == id_YODA) {
                 visible = object->player.hud_icon_timer <= 0.0f ||
                           (object->player.hud_icon_timer < 2.0f && (f64)NuFmod(object->player.hud_icon_timer, 0.4f) < (f64)0.2f);
-                DrawCharIcon(static_cast<i16>(object->id), icon_x, status_y, 0.0f, MissionPlayerIconSize, frame_model, alpha, alpha,
-                             visible, NULL);
+                DrawCharIcon(object->id, icon_x, status_y, 0.0f, MissionPlayerIconSize, frame_model, alpha, alpha, visible, NULL);
             } else {
                 visible = object->player.hud_icon_timer <= 0.0f ||
                           (object->player.hud_icon_timer < 2.0f && (f64)NuFmod(object->player.hud_icon_timer, 0.4f) < (f64)0.2f);
-                DrawCharIcon(static_cast<i16>(object->player.takeover_source != NULL ? object->player.takeover_source->id : object->id),
-                             icon_x, status_y, 0.0f, MissionPlayerIconSize, frame_model, alpha, alpha, visible, NULL);
+                DrawCharIcon(object->player.takeover_source != NULL ? object->player.takeover_source->id : object->id, icon_x, status_y,
+                             0.0f, MissionPlayerIconSize, frame_model, alpha, alpha, visible, NULL);
             }
             name_x = player == 0 ? -(ICONX + HudNameOffsetX) : ICONX + HudNameOffsetX;
             if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && object->character_data->name_id != -1 &&
@@ -953,7 +952,7 @@ extern "C" {
         if (boss != NULL && boss->dead == 0 && (boss->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
             if (FadeSys.fade == 0.0f) {
                 f32 alpha = statstime;
-                DrawCharIcon((i16)boss->id, 0.0f, HudBossIconY, 0.0f, HudBossIconScale, 167, alpha, alpha, 1, NULL);
+                DrawCharIcon(boss->id, 0.0f, HudBossIconY, 0.0f, HudBossIconScale, 167, alpha, alpha, 1, NULL);
                 DrawHitPoints(boss, 0.0f, HudBossHeartY, HudBossHeartScale, 1.0f, 0, alpha, 1);
                 return 1;
             }
@@ -1619,7 +1618,7 @@ void Tag_DrawIcon_Batman(GAMEOBJECT *object) {
     message.scale = MissionPlayerIconSize + MissionPlayerIconSize;
     message.text = NULL;
     message.flags = GAMEMSG_WORLD_POSITION | GAMEMSG_FOLLOW | GAMEMSG_WORLD_SCALE | GAMEMSG_ONE_FRAME | GAMEMSG_KEEP | GAMEMSG_OBJECT_ALPHA;
-    message.icon = apicharsys->char_data[(i16)object->id].icon_model;
+    message.icon = apicharsys->char_data[object->id].icon_model;
     message.special = &WORLD->level_objects[message.icon];
     AddGameMsg(&message);
     message.icon = object->player_slot != 0 ? 0xa5 : 0xa6;
@@ -1658,8 +1657,8 @@ void Tag_DrawIcon_LSW(GAMEOBJECT *object) {
     if (object->player_slot == 1) {
         message.drift += 0.002f;
     }
-    id = (i16)object->id;
-    message.icon = apicharsys->char_data[(i16)object->id].icon_model;
+    id = object->id;
+    message.icon = apicharsys->char_data[object->id].icon_model;
     if (message.icon != -1 && GCDataList[id].hover_fall_mode == 0 && message.icon != PCArcadeUnpairedIconModel) {
         message.icon++;
     }

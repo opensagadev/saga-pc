@@ -255,7 +255,7 @@ void PushCode(GAMEOBJECT *object, i32 allow_push) {
             object->player.character_context = LEGOCONTEXT_WALLJUMPWAIT;
             ResetAnimPacket(&object->anim_packet, -1);
             object->player.context_animation = LEGOACT_WALLJUMP_WAIT;
-            object->player.context_timer = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 0);
+            object->player.context_timer = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 0);
             if (object->player.context_timer <= 0.0f) {
                 object->player.context_timer = 0.3f;
             }

@@ -111,7 +111,7 @@ void SpeederChaseA_Update(WORLDINFO *world) {
     for (i = 0; i < 2; ++i) {
         object = Player[i];
         if (object != NULL) {
-            if (WORLD->current_level == SPEEDERCHASEA_LDATA && disable_narrow_socks == 0 && object->id == (u16)id_SPEEDERBIKE &&
+            if (WORLD->current_level == SPEEDERCHASEA_LDATA && disable_narrow_socks == 0 && object->id == id_SPEEDERBIKE &&
                 object->player.rider != NULL && (object->player.rider->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
                 object->flags_ef4 |= APIOBJECT_IGNORE_LAST_SAFE_PATH_POS;
             } else {
@@ -195,7 +195,7 @@ void SpeederChaseA_Panel(WORLDINFO *world) {
 }
 
 i32 ObjIsTargetSpeeder(GAMEOBJECT *object) {
-    if (object->id != (u16)id_SPEEDERBIKE) {
+    if (object->id != id_SPEEDERBIKE) {
         return 0;
     }
     if (object->player.rider == NULL) {

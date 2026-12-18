@@ -458,7 +458,7 @@ static f32 spotLightB_zrot[2] = {0.5f, 0.5f};
 
 extern "C" void DrawFalconSpotLights(GAMEOBJECT *object) {
     NUMTX matrix;
-    if ((object->player_slot != 0 && object->player_slot != 1) || (i16)object->id != id_MILLENNIUMFALCON ||
+    if ((object->player_slot != 0 && object->player_slot != 1) || object->id != id_MILLENNIUMFALCON ||
         WORLD->level_objects[0x127].active == 0) {
         return;
     }
@@ -549,7 +549,7 @@ void AsteroidChaseB_Update(WORLDINFO *world) {
         }
     }
     for (i = 0; i < 2; i++) {
-        if (Player[i] != NULL && (i16)Player[i]->id == id_MILLENNIUMFALCON && LevArea[0] != NULL &&
+        if (Player[i] != NULL && Player[i]->id == id_MILLENNIUMFALCON && LevArea[0] != NULL &&
             (*(u64 *)Player[i]->ai_area_mask & (u64)(i64)(1 << (LevArea[0] - world->ai_sys->areas))) != 0) {
             if (LevTime[i] >= 2.0f) {
                 LevTime[i] = 2.0f;
@@ -559,7 +559,7 @@ void AsteroidChaseB_Update(WORLDINFO *world) {
             } else {
                 LevTime[i] = FRAMETIME + LevTime[i];
             }
-        } else if (Player[i] != NULL && (i16)Player[i]->id == id_MILLENNIUMFALCON) {
+        } else if (Player[i] != NULL && Player[i]->id == id_MILLENNIUMFALCON) {
             if (LevTime[i] > 0.0f) {
                 LevTime[i] -= FRAMETIME;
             } else {
@@ -1646,7 +1646,7 @@ void HothBattleE_UpdateWave(void) {
                     object = Obj;
                     for (index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
                         if ((object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 &&
-                            (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 && object->id != (u16)id_ATAT &&
+                            (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 && object->id != id_ATAT &&
                             object->player_index == -1 && (object->character_data->model_flags & CHARACTER_MODEL_BADDIE) != 0) {
                             KillGameObject(object, KILL_REASON_REMOVED, 0);
                         }

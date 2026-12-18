@@ -464,7 +464,7 @@ extern "C" void GizAction_SetAIState(GIZFLOW *unused0, FLOWBOX *unused1, char **
         distance_squared = difference.x * difference.x + difference.y * difference.y + difference.z * difference.z;
         if (type_count != 0) {
             for (type_index = 0; type_index < type_count; ++type_index) {
-                if ((i16)object->id == types[type_index]) {
+                if (object->id == types[type_index]) {
                     matching_type = 1;
                 }
             }

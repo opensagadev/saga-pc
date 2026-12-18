@@ -472,7 +472,7 @@ static i32 TightRope_Attach(GAMEOBJECT *object, WORLDINFO *world) {
             ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_TIGHTROPE_WALK) == 0 ||
              (object->upper_position.y - object->lower_position.y) * 0.25f + object->lower_position.y < position.y)) {
             object->player.context_animation = ACTION_TIGHTROPE_GETON;
-            object->player.context_timer = AnimDuration((i16)object->id, 0x8f, 0.0f, 0.0f, 1);
+            object->player.context_timer = AnimDuration(object->id, 0x8f, 0.0f, 0.0f, 1);
         } else {
             object->player.context_animation = ACTION_TIGHTROPE_IDLE;
         }
@@ -553,7 +553,7 @@ extern "C" void TightRope_MoveCode(GAMEOBJECT *object, i32 jump_pressed) {
                     if (object->character_model->model_data_b[7] != NULL && object->player.pad->input_magnitude == 0.0f) {
                         object->player.character_context = CHARACTER_CONTEXT_LAND_JUMP;
                         object->player.context_animation = ACTION_LAND;
-                        object->player.context_timer = AnimDuration((i16)object->id, 7, 0.0f, 0.0f, 1);
+                        object->player.context_timer = AnimDuration(object->id, 7, 0.0f, 0.0f, 1);
                         object->player.jump_reentry_timer = 0.2f;
                         ResetAnimPacket(&object->anim_packet, -1);
                     } else {
@@ -573,7 +573,7 @@ extern "C" void TightRope_MoveCode(GAMEOBJECT *object, i32 jump_pressed) {
                 object->velocity.y = 2.0f;
                 object->player.context_animation = ACTION_JUMP;
                 object->player.context_timer = 0.0f;
-                f32 duration = AnimDuration((i16)object->id, 6, 0.0f, 0.0f, 0);
+                f32 duration = AnimDuration(object->id, 6, 0.0f, 0.0f, 0);
                 object->player.context_duration = duration;
                 if (duration <= 0.0f) {
                     object->player.context_duration = 1.0f;

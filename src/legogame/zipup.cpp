@@ -440,7 +440,7 @@ void ZipUp_MoveCode(GAMEOBJECT *object, i32 special_pressed) {
                         object->player.context_phase = 1;
                         object->player.context_animation = ZipUpSwingSwingAnimation;
                         object->player.context_timer = 0.0f;
-                        duration = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 0);
+                        duration = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 0);
                         object->player.context_duration = duration;
                         if (duration <= 0.0f) {
                             object->player.context_duration = 1.0f;
@@ -457,7 +457,7 @@ void ZipUp_MoveCode(GAMEOBJECT *object, i32 special_pressed) {
                         object->player.context_phase = 2;
                         object->player.context_animation = ZipUpSwingJumpAnimation;
                         object->player.context_timer = 0.0f;
-                        duration = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 0);
+                        duration = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 0);
                         object->player.context_duration = duration;
                         if (duration <= 0.0f) {
                             object->player.context_duration = 1.0f;
@@ -632,7 +632,7 @@ void ZipUp_MoveCode(GAMEOBJECT *object, i32 special_pressed) {
             object->player.context_phase = 0;
             object->player.context_animation = ZipUpSwingStartAnimation;
             object->player.context_timer = 0.0f;
-            duration = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 0);
+            duration = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 0);
             object->player.context_duration = duration;
             if (duration <= 0.0f) {
                 object->player.context_duration = 0.5f;
@@ -1261,7 +1261,7 @@ void ZipUps_DrawLines() {
             start->colour = 0xffffffff;
             end->colour = 0xff808080;
             end->position = object->player.zipup.entry;
-            if (object->id == (u16)ZipUpLineCharacterId) {
+            if (object->id == ZipUpLineCharacterId) {
                 start->position = object->position;
                 NuRndrLine3d(start, ZipUpLineMaterial, NULL);
                 continue;

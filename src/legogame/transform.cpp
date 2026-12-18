@@ -132,7 +132,7 @@ void Transform_MoveCode(WORLDINFO *world, GAMEOBJECT *object) {
                 object->player.character_context = CHARACTER_CONTEXT_TRANSFORM;
                 object->player.grapple = nearest;
                 object->player.context_animation = ACTION_TRANSFORM;
-                object->player.context_duration = AnimDuration((i16)object->id, 160, 0.0f, 0.0f, 1);
+                object->player.context_duration = AnimDuration(object->id, 160, 0.0f, 0.0f, 1);
                 if (object->player.context_duration <= 0.0f) {
                     object->player.context_duration = 1.0f;
                 }

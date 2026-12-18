@@ -195,7 +195,7 @@ static void PlayerCamPos(GAMEOBJECT *object, NUVEC *position, NUVEC *reference) 
             }
             break;
     }
-    if ((object->id == (u16)id_GRABCONTROL || object->id == (u16)id_GRABR2CONTROL) && world->grabber != NULL) {
+    if ((object->id == id_GRABCONTROL || object->id == id_GRABR2CONTROL) && world->grabber != NULL) {
         GRABBER *grabber = world->grabber;
         focus.x = (world->grabber->grab_position.x + position->x) * 0.5f;
         focus.y = position->y;
@@ -577,13 +577,13 @@ void MoveGameCamera(GAMECAMERA *camera) {
                 }
                 vehicle_player[i] = object->character_data->model_flags & CHARACTER_MODEL_VEHICLE;
                 counts = 1;
-                if (SPEEDERCHASEA_LDATA != NULL && WORLD->current_level == SPEEDERCHASEA_LDATA && (i16)object->id == id_SPEEDERBIKE &&
+                if (SPEEDERCHASEA_LDATA != NULL && WORLD->current_level == SPEEDERCHASEA_LDATA && object->id == id_SPEEDERBIKE &&
                     disable_narrow_socks) {
                     counts = 0;
                 }
                 if (vehicle_player[i] && counts) {
                     vehicle_count++;
-                    if ((i16)object->id == id_LANDSPEEDER) {
+                    if (object->id == id_LANDSPEEDER) {
                         if (landspeeder_lookahead != 0.0f) {
                             landspeeder_lookahead = (landspeeder_lookahead + (object->horizontal_velocity_magnitude * 0.6f)) * 0.5f;
                             landspeeder_yaw = (landspeeder_yaw + object->movement_angle) * 0.5f;

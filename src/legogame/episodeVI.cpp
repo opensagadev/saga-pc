@@ -1530,16 +1530,16 @@ extern "C" {
                   object->player.rider != NULL && object->player.rider->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER)) {
                 continue;
             }
-            if (object->id == (u16)id_TRACTOR) {
+            if (object->id == id_TRACTOR) {
                 changedTractor = ~prevOnTractor;
                 onTractor = 0xff;
-            } else if (object->id == (u16)id_TAUNTAUN) {
+            } else if (object->id == id_TAUNTAUN) {
                 changedTaunTaun = ~prevOnTaunTaun;
                 onTaunTaun = 0xff;
-            } else if (object->id == (u16)id_MOONCAR) {
+            } else if (object->id == id_MOONCAR) {
                 changedMoonCar = ~prevOnMoonCar;
                 onMoonCar = 0xff;
-            } else if (object->id == (u16)id_TOWNCAR) {
+            } else if (object->id == id_TOWNCAR) {
                 changedTownCar = ~prevOnTownCar;
                 onTownCar = 0xff;
             }
@@ -1654,13 +1654,13 @@ extern "C" {
                   object->player.rider != NULL && object->player.rider->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER)) {
                 continue;
             }
-            if (object->id == (u16)id_TAUNTAUN) {
+            if (object->id == id_TAUNTAUN) {
                 changedTaunTaun = ~prevOnTaunTaun;
                 onTaunTaun = 0xff;
-            } else if (object->id == (u16)id_FIRETRUCK) {
+            } else if (object->id == id_FIRETRUCK) {
                 changedFireTruck = ~prevOnFireTruck;
                 onFireTruck = 0xff;
-            } else if (object->id == (u16)id_LIFEBOAT) {
+            } else if (object->id == id_LIFEBOAT) {
                 changedLifeBoat = ~prevOnLifeBoat;
                 onLifeBoat = 0xff;
             }
