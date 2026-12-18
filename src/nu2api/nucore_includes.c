@@ -4961,13 +4961,15 @@ void *NuAllocManagerAllocate(NUALLOC_MANAGER_PREFIX *manager, u32 size, u32 alig
     NUALLOC_MANAGER_BLOCK *block;
     NUALLOC_MANAGER_BLOCK *allocated;
     NUALLOC_MANAGER_BLOCK *remainder;
+    u32 needed;
     NuAllocManagerCheck(manager);
     if (size == 0) {
         return NULL;
     }
     size += alignment;
+    needed = size + 16;
     for (block = list; block != NULL; block = NuAllocManagerGetNext(block)) {
-        if (NuAllocManagerGetSize(block) > size + 16) {
+        if (NuAllocManagerGetSize(block) > needed) {
             break;
         }
     }
