@@ -8172,7 +8172,7 @@ extern "C" {
         return NULL;
     }
 }
-static PC_TEXTURE_ANIM_LIST *ntal_free = 0;
+extern "C" PC_TEXTURE_ANIM_LIST *ntal_free = 0;
 static u32 nta_sig_off = 0;
 NURAND texanim_rand = {0};
 static u32 nta_sig_on = 0;
@@ -9169,12 +9169,12 @@ void NuTexAnimAddList(void *animation) {
     NuThreadCriticalSectionBegin(nutexanm_critical_section);
     if (ntal_free != NULL) {
         node = ntal_free;
-        if (node->next == NULL) {
+        if (ntal_free->next == NULL) {
             NuSevereWarning("Ran out of texture anim slots!");
         }
         ntal_free = ntal_free->next;
-        node->previous = NULL;
         node->next = ntal_first;
+        node->previous = NULL;
         node->first = animation;
         if (node->next != NULL) {
             node->next->previous = node;
