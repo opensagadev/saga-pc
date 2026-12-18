@@ -627,6 +627,9 @@ void AllMiniKits_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 cur
     f32 timer;
     f32 pulse;
     f32 inverse_pulse;
+    // MATCH-EXCEPTION: the volatile stands in for an unknown construct that keeps the scale computed and stored
+    // before the branch; retail has timer and the scale as one non-volatile variable (shared slot, read as an fmul
+    // memory operand). A plain f32 lets VC8 sink the computation into the else branch.
     volatile f32 pulse_scale;
     u8 collected;
     u8 total;
