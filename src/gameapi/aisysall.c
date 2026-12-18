@@ -13713,6 +13713,7 @@ void locatorEditor_Render(i32 x, i32 y, f32 xscale, f32 yscale) {
     NUVEC direction;
     NUVEC midpoint;
     i32 index;
+    EDLOCATOR_s *locator;
 
     if (aieditor->current_locator_set != NULL) {
         NuQFntPrintEx(system_qfont, text_x, y * 8 - 40, 16, "Locator Editor: Set=\"%s\"", aieditor->current_locator_set->name);
@@ -13767,8 +13768,9 @@ void locatorEditor_Render(i32 x, i32 y, f32 xscale, f32 yscale) {
             if (aieditor->current_locator_set->locators[index] == NULL) {
                 break;
             }
+            locator = aieditor->current_locator_set->locators[index];
             previous = current;
-            current = aieditor->current_locator_set->locators[index]->position;
+            current = locator->position;
             if (index != 0) {
                 vertices[0].position = current;
                 vertices[1].position = previous;
