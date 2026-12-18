@@ -3802,12 +3802,10 @@ extern "C" void PostShadowComputeCapsule(const NUVEC4 *direction, const NUVEC4 *
     center->z = center->z * 0.125;
     *radius = 0.0f;
     f32 distance;
-    __declspec(align(16)) NUVEC4 delta;
+    __declspec(align(16)) VuVec delta;
     for (i32 i = 0; i < 8; ++i) {
-        delta.x = center->x - corners[i].x;
-        delta.y = center->y - corners[i].y;
-        delta.z = center->z - corners[i].z;
-        distance = (delta.x * delta.x + delta.y * delta.y) + delta.z * delta.z;
+        Nu3dIncludesVecSub(delta.xyz, center->xyz, corners[i].xyz);
+        distance = Nu3dIncludesVuVecLengthSq(delta);
         if (distance > *radius) {
             *radius = distance;
         }
@@ -3815,11 +3813,9 @@ extern "C" void PostShadowComputeCapsule(const NUVEC4 *direction, const NUVEC4 *
     /* Passes the final vertex distance, after all maximum stores. */
     *radius = NuFsqrt(distance);
     NUVEC scaled = {(f32)((f64)direction->x * 100.0), (f32)((f64)direction->y * 100.0), (f32)((f64)direction->z * 100.0)};
-    delta.x = center->x - scaled.x;
-    delta.y = center->y - scaled.y;
-    delta.z = center->z - scaled.z;
+    Nu3dIncludesVecSub(delta.xyz, center->xyz, scaled);
     /* As in the original stack scratch, the fourth component is not assigned. */
-    OccluderVertexSet(endpoint, delta.x, delta.y, delta.z, delta.w);
+    Nu3dIncludesVuVecCopy(*(VuVec *)endpoint, delta);
 }
 
 /* point arrives in ECX and end in EDX; start and the radii are on the stack. Only two of EAX, ECX and EDX carry
