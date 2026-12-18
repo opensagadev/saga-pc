@@ -15280,8 +15280,9 @@ extern "C" {
         if (PCDisplaySceneList.count > 0) {
             NUDISPLAY_LIST **scenes = PCDisplaySceneList.scenes;
             do {
-                if ((*scenes)->local_state != NULL) {
-                    RndrStateResetGlobalState((*scenes)->local_state);
+                NUDISPLAY_LIST *scene = *scenes;
+                if (scene->local_state != NULL) {
+                    RndrStateResetGlobalState(scene->local_state);
                 }
                 ++i;
                 ++scenes;
