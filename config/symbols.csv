@@ -7214,7 +7214,7 @@ address,symbol,size,ctype
 0x5c16f0,?Nu3dIncludesVuVecScale@@YA?AUVuVec@@ABU1@M@Z,29,
 0x5c1710,?Nu3dIncludesVecNeg@@YAXPAUnuvec_s@@PBU1@@Z,23,"void __cdecl(NUVEC *,const NUVEC *)"
 0x5c1730,?Nu3dIncludesVuVecNormalise@@YAXAAUVuVec@@0@Z,18,
-0x5c1750,?OccluderCross@@YAXPAUnuvec_s@@ABU1@1@Z,16,"void private (NUVEC *dst stack, const NUVEC &a ECX, const NUVEC &b EAX); out-of-line copy of the inline cross-product helper, no callers"
+0x5c1750,?OccluderCross@@YAXPAUnuvec_s@@ABUNUVEC4@@1@Z,16,"void private (NUVEC *dst stack, const NUVEC4 &a ECX, const NUVEC4 &b EAX); out-of-line copy of the inline cross-product helper, no callers"
 0x5c1760,?AnimQuatNegate@@YAXPAM@Z,25,void __cdecl(f32 *)
 0x5c1780,?AnimQuatDot@@YAMPBM0@Z,53,"f32 __cdecl(const f32 *,const f32 *)"
 0x5c17c0,?AnimQuatAlign@@YAXPAMPBM@Z,71,"void __cdecl(f32 *,const f32 *)"
@@ -7247,7 +7247,7 @@ address,symbol,size,ctype
 0x5c1dc0,_fun_005c1dc0,33,
 0x5c1df0,_fun_005c1df0,33,
 0x5c1e20,_fun_005c1e20,42,
-0x5c1e50,??GNUVEC4@@QBE?AUnuvec_s@@ABU0@@Z,42,"NUVEC __thiscall NUVEC4::operator-(const NUVEC4 &other) const"
+0x5c1e50,??GNUVEC4@@QBE?AU0@ABU0@@Z,42,"NUVEC4 __thiscall NUVEC4::operator-(const NUVEC4 &other) const"
 0x5c1e80,??0VuVec@@QAE@XZ,3,
 0x5c1e90,_fun_005c1e90,3,
 0x5c1ea0,_fun_005c1ea0,14,

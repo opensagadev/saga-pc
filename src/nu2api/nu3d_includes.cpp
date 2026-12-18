@@ -953,8 +953,8 @@ static void Nu3dIncludesVuVecNormalise(VuVec &destination, VuVec &source) {
     destination.w = 1.0f;
 }
 
-static inline void OccluderCross(NUVEC *dst, const NUVEC &a, const NUVEC &b) {
-    NuVecCross(dst, &a, &b);
+static inline void OccluderCross(NUVEC *dst, const NUVEC4 &a, const NUVEC4 &b) {
+    NuVecCross(dst, &a.xyz, &b.xyz);
 }
 
 /* SSE quaternion helpers of the joint players (16-byte aligned f32[4]). */

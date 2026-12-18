@@ -21,8 +21,8 @@ typedef struct NUVEC4 { // size 0x10
 
     f32 w; // 0xc
 #ifdef __cplusplus
-    NUVEC operator-(const NUVEC4 &other) const {
-        __declspec(align(16)) NUVEC result;
+    NUVEC4 operator-(const NUVEC4 &other) const {
+        __declspec(align(16)) NUVEC4 result;
         result.x = x - other.x;
         result.y = y - other.y;
         result.z = z - other.z;
