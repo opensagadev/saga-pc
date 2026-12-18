@@ -8737,7 +8737,6 @@ extern "C" {
             if (global->camera_packet_cache == NULL) {
                 NUMTX projection;
                 VARIPTR *cursor;
-                f32 *viewport;
                 memset(&projection.m01, 0, sizeof(projection) - sizeof(projection.m00));
                 projection.m00 = global->projection_0154;
                 projection.m11 = global->projection_0158;
@@ -8747,21 +8746,13 @@ extern "C" {
                 NuDisplayListStreamCursor->addr = (NuDisplayListStreamCursor->addr + 15) & ~15u;
                 cursor = NuDisplayListStreamCursor;
                 global->camera_packet_cache = cursor->void_ptr;
-                *cursor->i32_ptr = (global->camera_id + 5) * (global->global_id + 13) + nuapi.frame_count;
-                cursor->addr += sizeof(i32);
-                *cursor->mtx_ptr = global->camera_matrix;
-                cursor->addr += sizeof(NUMTX);
-                *cursor->mtx_ptr = projection;
-                cursor->addr += sizeof(NUMTX);
-                viewport = cursor->f32_ptr;
-                *viewport++ = global->viewport_x;
-                cursor->void_ptr = viewport;
-                *viewport++ = global->viewport_y;
-                cursor->void_ptr = viewport;
-                *viewport++ = global->viewport_width;
-                cursor->void_ptr = viewport;
-                *viewport++ = global->viewport_height;
-                cursor->void_ptr = viewport;
+                *cursor->i32_ptr++ = (global->camera_id + 5) * (global->global_id + 13) + nuapi.frame_count;
+                *cursor->mtx_ptr++ = global->camera_matrix;
+                *cursor->mtx_ptr++ = projection;
+                *cursor->f32_ptr++ = global->viewport_x;
+                *cursor->f32_ptr++ = global->viewport_y;
+                *cursor->f32_ptr++ = global->viewport_width;
+                *cursor->f32_ptr++ = global->viewport_height;
             }
             NuDisplayListLinkItem(list, NUDLIST_CAMERA, global->camera_packet_cache);
             list->state->camera_id = global->camera_id;
