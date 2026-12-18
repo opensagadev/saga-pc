@@ -54,16 +54,97 @@ class VerdictTests(unittest.TestCase):
         self.assertLessEqual(names, known)
 
 
-class ProofVerdictTests(unittest.TestCase):
-    """main() with the build and the checks stubbed: a fragile loss fails without --allow-fragile."""
+def differing(address, name, distance, percent, hints=()):
+    return {"address": address, "name": name, "status": "different", "objdiff_percent": percent,
+            "structure": {"group": "A", "distance": distance}, "hints": list(hints)}
 
-    def run_main(self, *flags):
-        before = report([("0x1", "Fragile"), ("0x2", "Solid")])
-        after = report([("0x2", "Solid")])
-        shown = mock.Mock(stdout=json.dumps(before))
+
+def open_csv(*rows):
+    return "address,name,tried,lead\n" + "".join(f"{a},{n},{t},{l}\n" for a, n, t, l in rows)
+
+
+class StructureVerdictTests(unittest.TestCase):
+    def verdict(self, before, after):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            return proof.structure_verdict(before, after), out.getvalue()
+
+    def test_closer_and_worse_over_functions_that_differ_before_and_after(self):
+        before = {"functions": [differing("0x1", "Closer", 5, 90.0), differing("0x2", "Worse", 2, 95.0),
+                                differing("0x3", "Same", 1, 80.0), differing("0x4", "Exact", 3, 70.0)]}
+        after = {"functions": [differing("0x1", "Closer", 3, 85.0), differing("0x2", "Worse", 4, 97.5),
+                               differing("0x3", "Same", 1, 81.0), {"address": "0x4", "name": "Exact",
+                                                                   "status": "exact"}]}
+        (worse, text), out = self.verdict(before, after)
+        self.assertEqual(worse, 1)
+        self.assertEqual(text, "structure 1 closer, 1 worse; objdiff percent 2 up, 1 down")
+        self.assertIn("structure worse: Worse 0x2 distance 2->4, objdiff 95.00->97.50%", out)
+        self.assertNotIn("Closer", out)
+
+    def test_a_falling_percent_alone_is_not_worse(self):
+        (worse, _), out = self.verdict({"functions": [differing("0x1", "F", 2, 99.0)]},
+                                       {"functions": [differing("0x1", "F", 2, 60.0)]})
+        self.assertEqual(worse, 0)
+        self.assertEqual(out, "")
+
+    def test_a_base_row_without_structure_is_skipped(self):
+        old = differing("0x1", "F", 0, 90.0)
+        del old["structure"]
+        (worse, text), _ = self.verdict({"functions": [old]}, {"functions": [differing("0x1", "F", 9, 90.0)]})
+        self.assertEqual(worse, 0)
+        self.assertIn("structure 0 closer, 0 worse", text)
+
+
+class RecordVerdictTests(unittest.TestCase):
+    def verdict(self, before, after, head, now):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            return proof.record_verdict(before, after, proof.parse_open(head), proof.parse_open(now)), out.getvalue()
+
+    def test_a_changed_function_needs_new_text(self):
+        before = {"functions": [differing("0x1", "F", 3, 90.0), differing("0x2", "G", 1, 50.0)]}
+        after = {"functions": [differing("0x1", "F", 3, 91.0), differing("0x2", "G", 1, 50.0)]}
+        head = open_csv(("0x1", "F", "", ""), ("0x2", "G", "", ""))
+        (missing, text), out = self.verdict(before, after, head, head)
+        self.assertEqual(missing, 1)
+        self.assertEqual(text, "1 changed, 1 without record")
+        self.assertIn("record missing: F 0x1 changed; update config/functions-open.csv", out)
+        now = open_csv(("0x1", "F", "swapped the loads: 90.0 -> 91.0%", ""), ("0x2", "G", "", ""))
+        (missing, _), out = self.verdict(before, after, head, now)
+        self.assertEqual((missing, out), (0, ""))
+
+    def test_hints_or_structure_count_as_a_change(self):
+        before = {"functions": [differing("0x1", "F", 3, 90.0, ["a"]), differing("0x2", "G", 3, 90.0)]}
+        after = {"functions": [differing("0x1", "F", 3, 90.0, ["b"]), differing("0x2", "G", 2, 90.0)]}
+        (missing, _), _ = self.verdict(before, after, "", open_csv(("0x1", "F", "", ""), ("0x2", "G", "", "")))
+        self.assertEqual(missing, 2)
+
+    def test_many_changes_at_once_need_no_record(self):
+        count = proof.RECORD_LIMIT + 1
+        before = {"functions": [differing(f"0x{i:x}", f"F{i}", 3, 90.0) for i in range(count)]}
+        after = {"functions": [differing(f"0x{i:x}", f"F{i}", 3, 91.0) for i in range(count)]}
+        (missing, text), out = self.verdict(before, after, "", "")
+        self.assertEqual(missing, 0)
+        self.assertIn(f"record: {count} differing functions changed at once", out)
+        (missing, _), _ = self.verdict({"functions": before["functions"][:-1]},
+                                       {"functions": after["functions"][:-1]}, "", "")
+        self.assertEqual(missing, proof.RECORD_LIMIT)
+
+
+class ProofVerdictTests(unittest.TestCase):
+    """main() with the build and the checks stubbed: the verdict decides the exit code."""
+
+    def run_main(self, *flags, before=None, after=None, head_open="", open_now=None):
+        before = before or report([("0x1", "Fragile"), ("0x2", "Solid")])
+        after = after or report([("0x2", "Solid")])
+
+        def git(command, **kwargs):
+            shown = head_open if command[-1] == "HEAD:config/functions-open.csv" else json.dumps(before)
+            return mock.Mock(stdout=shown, returncode=0)
         with tempfile.TemporaryDirectory() as temp:
             matching = Path(temp) / "matching.json"
             matching.write_text(json.dumps(after))
+            if open_now is not None:
+                (Path(temp) / "config").mkdir()
+                (Path(temp) / "config/functions-open.csv").write_text(open_now)
             with mock.patch.object(proof, "ROOT", Path(temp)), \
                     mock.patch.object(proof, "fragile_names", return_value={"Fragile"}), \
                     mock.patch.object(proof, "run", return_value=0), \
@@ -73,7 +154,7 @@ class ProofVerdictTests(unittest.TestCase):
                     mock.patch.object(proof, "proven_state", return_value={}), \
                     mock.patch.object(proof, "record_state") as record, \
                     mock.patch("tools.match.refresh"), \
-                    mock.patch.object(proof.subprocess, "run", return_value=shown), \
+                    mock.patch.object(proof.subprocess, "run", side_effect=git), \
                     contextlib.redirect_stdout(io.StringIO()) as out:
                 code = proof.main(["--no-checks", *flags])
         return code, out.getvalue(), record.called
@@ -91,6 +172,49 @@ class ProofVerdictTests(unittest.TestCase):
         self.assertTrue(recorded)
         self.assertIn("proof: PASS", out)
         self.assertIn("1 fragile lost, allowed", out)
+
+    def structure(self, *flags):
+        """F's distance rose from 2 to 4; its row has new text."""
+        return self.run_main(*flags, before={"functions": [differing("0x1", "F", 2, 95.0)], "data": []},
+                             after={"functions": [differing("0x1", "F", 4, 97.0)], "data": []},
+                             head_open=open_csv(("0x1", "F", "", "")),
+                             open_now=open_csv(("0x1", "F", "inlined the helper: distance 2 -> 4", "")))
+
+    def test_rising_distance_fails_without_the_flag(self):
+        code, out, recorded = self.structure()
+        self.assertEqual(code, 1)
+        self.assertFalse(recorded)
+        self.assertIn("structure worse: F 0x1 distance 2->4, objdiff 95.00->97.00%", out)
+        self.assertIn("structure 0 closer, 1 worse", out)
+        self.assertIn("proof: FAIL", out)
+
+    def test_rising_distance_passes_with_the_flag(self):
+        code, out, recorded = self.structure("--allow-structure")
+        self.assertEqual(code, 0)
+        self.assertTrue(recorded)
+        self.assertIn("1 worse; objdiff percent 1 up, 0 down, allowed", out)
+        self.assertIn("proof: PASS", out)
+
+    def record(self, *flags, now="tried nothing new"):
+        """F's percent fell and its distance with it; config/functions-open.csv has `now` as its tried text."""
+        return self.run_main(*flags, before={"functions": [differing("0x1", "F", 4, 95.0)], "data": []},
+                             after={"functions": [differing("0x1", "F", 3, 90.0)], "data": []},
+                             head_open=open_csv(("0x1", "F", "tried nothing new", "")),
+                             open_now=open_csv(("0x1", "F", now, "")))
+
+    def test_a_changed_row_without_new_text_fails_also_with_the_flags(self):
+        for flags in ((), ("--allow-structure", "--allow-fragile")):
+            code, out, recorded = self.record(*flags)
+            self.assertEqual(code, 1)
+            self.assertFalse(recorded)
+            self.assertIn("record missing: F 0x1 changed; update config/functions-open.csv", out)
+            self.assertIn("proof: FAIL", out)
+
+    def test_a_falling_percent_with_new_text_passes(self):
+        code, out, recorded = self.record(now="tried nothing new; split the loop: distance 4 -> 3, 95 -> 90%")
+        self.assertEqual(code, 0)
+        self.assertIn("structure 1 closer, 0 worse; objdiff percent 0 up, 1 down", out)
+        self.assertIn("proof: PASS", out)
 
 
 class ProvenStateTests(unittest.TestCase):

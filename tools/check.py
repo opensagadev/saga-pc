@@ -695,6 +695,21 @@ def check_badges():
                          "m.update_badge(json.load(open('matching.json'))['progress'])\"): " + ", ".join(stale))
 
 
+def check_open_functions():
+    """config/functions-open.csv has one row per differing function of matching.json and short cells."""
+    if __package__:
+        from .matching.fingerprint import open_errors, read_open
+    else:
+        from tools.matching.fingerprint import open_errors, read_open
+    report = ROOT / "matching.json"
+    if not report.is_file():
+        return  # synthetic trees
+    errors = open_errors(load_json(report).get("functions", []), read_open(ROOT / "config/functions-open.csv"))
+    if errors:
+        raise ValueError("config/functions-open.csv disagrees with matching.json (make match rewrites the "
+                         "rows; keep each tried and lead cell short):\n  - " + "\n  - ".join(errors[:20]))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
@@ -742,6 +757,7 @@ def main():
     check_diagnostic_boundaries()
     check_unit_table()
     check_badges()
+    check_open_functions()
     files = subprocess.check_output(
         ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"], cwd=ROOT).decode().split("\0")
     forbidden = {".exe", ".dll", ".obj", ".o", ".pdb", ".lib", ".zip", ".7z", ".dat", ".obb", ".apk"}

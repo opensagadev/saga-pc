@@ -222,9 +222,10 @@ test:
 
 # Build, object identity against the last proven build, match only when code or data changed, scans and
 # tool tests; one verdict line (tools/proof.py).
-# ALLOW_FRAGILE=1 accepts the loss of functions listed in config/fragile-functions.txt.
+# ALLOW_FRAGILE=1 accepts the loss of functions listed in config/fragile-functions.txt;
+# ALLOW_STRUCTURE=1 accepts differing functions whose structural distance rose.
 proof:
-	$(PYTHON) tools/proof.py $(if $(filter 1,$(ALLOW_FRAGILE)),--allow-fragile)
+	$(PYTHON) tools/proof.py $(if $(filter 1,$(ALLOW_FRAGILE)),--allow-fragile) $(if $(filter 1,$(ALLOW_STRUCTURE)),--allow-structure)
 
 # Every counter of the last check-scans and check-warnings: ceilings and report counters.
 stats:

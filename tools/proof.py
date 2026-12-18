@@ -19,12 +19,20 @@ Steps, each timed:
 The verdict compares matching.json with the committed one (HEAD): exact functions and data
 gained and lost by address, and the reproduced-data bytes. Any loss fails. A lost function listed in
 config/fragile-functions.txt (it reacts to the unit's symbol count, docs/compiler/symbol-ids.md) is printed
-as "fragile lost" and fails too, unless --allow-fragile is given. A passing run records the build as the
-new proven state.
+as "fragile lost" and fails too, unless --allow-fragile is given.
 
-    python3 tools/proof.py                  # everything
-    python3 tools/proof.py --no-tests       # skip the tool tests (about 100 s)
-    python3 tools/proof.py --allow-fragile  # accept fragile losses (make proof ALLOW_FRAGILE=1)
+Over the functions that differ before and after, the verdict counts those whose structural distance
+(tools/matching/fingerprint.py) fell and rose. A rise fails, unless --allow-structure is given; a fall of
+the objdiff percent alone never fails and is printed as information. A function whose row in matching.json
+changed (percent, structure or hints) and that still differs needs new `tried` or `lead` text in
+config/functions-open.csv, also under the allow flags; when more than 40 (RECORD_LIMIT) changed at once
+(a shared header or type change) only their count is printed. A passing run records the build as the new
+proven state.
+
+    python3 tools/proof.py                    # everything
+    python3 tools/proof.py --no-tests         # skip the tool tests (about 100 s)
+    python3 tools/proof.py --allow-fragile    # accept fragile losses (make proof ALLOW_FRAGILE=1)
+    python3 tools/proof.py --allow-structure  # accept a rising distance (make proof ALLOW_STRUCTURE=1)
 """
 import argparse
 import contextlib
@@ -41,12 +49,16 @@ from pathlib import Path
 
 if __package__:
     from .lib import ROOT, compiled_objects, object_path
+    from .matching.fingerprint import parse_open
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from tools.lib import ROOT, compiled_objects, object_path
+    from tools.matching.fingerprint import parse_open
 
 STATE = ROOT / "build/proof/state.json"
 FRAGILE = ROOT / "config/fragile-functions.txt"
+OPEN = "config/functions-open.csv"
+RECORD_LIMIT = 40
 
 
 def shared_states():
@@ -252,6 +264,60 @@ def verdict(before, after):
     return lost_real, lost_fragile, "; ".join(parts)
 
 
+def still_different(before, after):
+    """[(old row, new row)] of the functions that differ in both reports, by address."""
+    old = {r["address"]: r for r in before.get("functions", []) if r.get("status") == "different"}
+    return [(old[r["address"]], r) for r in after.get("functions", [])
+            if r.get("status") == "different" and r["address"] in old]
+
+
+def structure_verdict(before, after):
+    """(functions whose structural distance rose, summary): over functions that differ before and after."""
+    closer = worse = higher = lower = 0
+    for old, new in still_different(before, after):
+        p0, p1 = old.get("objdiff_percent"), new.get("objdiff_percent")
+        if p0 is not None and p1 is not None:
+            higher += p1 > p0
+            lower += p1 < p0
+        if "structure" not in old or "structure" not in new:
+            continue
+        d0, d1 = old["structure"]["distance"], new["structure"]["distance"]
+        closer += d1 < d0
+        if d1 > d0:
+            worse += 1
+            percent = f", objdiff {p0:.2f}->{p1:.2f}%" if p0 is not None and p1 is not None else ""
+            print(f"structure worse: {new['name']} {new['address']} distance {d0}->{d1}{percent}"
+                  " (--allow-structure accepts it)")
+    return worse, f"structure {closer} closer, {worse} worse; objdiff percent {higher} up, {lower} down"
+
+
+def record_verdict(before, after, open_before, open_after):
+    """(functions without new text in config/functions-open.csv, summary): every function that still
+    differs and whose percent, structure or hints changed needs new `tried` or `lead` text, unless more
+    than RECORD_LIMIT changed at once."""
+    keys = ("objdiff_percent", "structure", "hints")
+    changed = [new for old, new in still_different(before, after)
+               if any(old.get(k) != new.get(k) for k in keys)]
+    if len(changed) > RECORD_LIMIT:
+        print(f"record: {len(changed)} differing functions changed at once (shared header or type change); "
+              "no per-function record required")
+        return 0, f"{len(changed)} changed, record not required"
+
+    def text(rows, address):
+        row = rows.get(address, {})
+        return row.get("tried") or "", row.get("lead") or ""
+    missing = [row for row in changed if text(open_before, row["address"]) == text(open_after, row["address"])]
+    for row in missing:
+        print(f"record missing: {row['name']} {row['address']} changed; update {OPEN} (tried, lead)")
+    return len(missing), f"{len(changed)} changed, {len(missing)} without record"
+
+
+def committed_text(path):
+    """A file's text at HEAD, or "" when HEAD has none."""
+    done = subprocess.run(["git", "show", f"HEAD:{path}"], cwd=ROOT, capture_output=True, text=True)
+    return done.stdout if done.returncode == 0 else ""
+
+
 def run(name, command, timings, **kwargs):
     start = time.monotonic()
     done = subprocess.run(command, cwd=ROOT, **kwargs)
@@ -271,6 +337,8 @@ def main(argv=None):
                         help="scans and tool tests only, without build or match (no lock on the shared base needed)")
     parser.add_argument("--allow-fragile", action="store_true",
                         help="accept lost functions listed in config/fragile-functions.txt")
+    parser.add_argument("--allow-structure", action="store_true",
+                        help="accept differing functions whose structural distance rose")
     args = parser.parse_args(argv)
     if args.checks_only:
         return checks_only(args)
@@ -360,12 +428,19 @@ def main(argv=None):
                                        text=True, check=True).stdout)
     after = json.loads((ROOT / "matching.json").read_text())
     lost, fragile, summary = verdict(before, after)
+    worse, structure = structure_verdict(before, after)
+    open_after = parse_open((ROOT / OPEN).read_text()) if (ROOT / OPEN).is_file() else {}
+    unrecorded, record = record_verdict(before, after, parse_open(committed_text(OPEN)), open_after)
     for name, seconds, code in timings:
         print(f"  {name:12} {seconds:7.1f} s{'  FAILED' if code else ''}")
-    ok = not failures and not lost and (not fragile or args.allow_fragile)
+    ok = (not failures and not lost and (not fragile or args.allow_fragile) and (not worse or args.allow_structure)
+          and not unrecorded)
     if fragile:
         summary += (f"; {fragile} fragile lost, allowed (name them in the pull request)" if args.allow_fragile
                     else f"; {fragile} fragile lost (--allow-fragile, ALLOW_FRAGILE=1, accepts them)")
+    summary += f"; {structure}" + (", allowed" if worse and args.allow_structure else
+                                   " (--allow-structure, ALLOW_STRUCTURE=1, accepts them)" if worse else "")
+    summary += f"; record {record}" + (f" (update {OPEN})" if unrecorded else "")
     if ok:
         record_state(digests)
     print(f"proof: {'PASS' if ok else 'FAIL'}; {summary}; {time.monotonic() - total:.0f} s"
