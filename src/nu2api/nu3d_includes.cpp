@@ -3723,8 +3723,7 @@ static void PostShadowMakePlaneFromNormal(const NUVEC4 *origin, const NUVEC *nor
     OccluderVertexSet(plane, normal->x, normal->y, normal->z, 0.0f);
     NuVecNorm(&plane->xyz, &plane->xyz);
     plane->w = 1.0f;
-    f32 dot = origin->x * plane->x + origin->y * plane->y + origin->z * plane->z;
-    plane->w = -dot;
+    plane->w = -NuGeometryVecDot(&origin->xyz, &plane->xyz);
 }
 
 extern "C" {
@@ -3736,13 +3735,12 @@ extern "C" {
 
 extern "C" i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *corners, NUVEC4 *planes) {
     f32 extrusion = -PostShadowPlaneExtrusion;
-    __declspec(align(16)) NUVEC offset = {direction->x * extrusion, direction->y * extrusion, direction->z * extrusion};
     u8 positive[6];
     __declspec(align(16)) NUVEC b;
     __declspec(align(16)) NUVEC a;
     __declspec(align(16)) NUVEC normal;
     i32 count = 0;
-    NUVEC4 *output = planes;
+    __declspec(align(16)) NUVEC offset = {direction->x * extrusion, direction->y * extrusion, direction->z * extrusion};
     for (i32 face = 0; face < 6; ++face) {
         const NUVEC4 *origin = &corners[PostShadowCubeFaceIndices[face][0]];
         const NUVEC4 *point_a = &corners[PostShadowCubeFaceIndices[face][1]];
@@ -3755,15 +3753,13 @@ extern "C" i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *co
         a.z = point_a->z - origin->z;
         NuVecCross(&normal, &a, &b);
         f32 dot = (normal.y * offset.y + normal.x * offset.x) + normal.z * offset.z;
-        positive[face] = dot >= 0.0f;
+        positive[face] = dot >= 0.0f ? 1 : 0;
         if (positive[face] == 0) {
             NUVEC inward = {-normal.x, -normal.y, -normal.z};
-            PostShadowMakePlaneFromNormal(origin, &inward, output);
+            PostShadowMakePlaneFromNormal(origin, &inward, &planes[count]);
             ++count;
-            ++output;
         }
     }
-    output = planes + count;
     for (i32 edge = 0; edge < 12 && count < 9; ++edge) {
         u8 first_positive = positive[cubeEdgeTopologies[edge][0]];
         if (first_positive != positive[cubeEdgeTopologies[edge][1]]) {
@@ -3774,12 +3770,11 @@ extern "C" i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *co
             extruded.y = origin->y + offset.y;
             extruded.z = origin->z + offset.z;
             if (first_positive != 0) {
-                PostShadowMakePlanePrivate(origin, other, &extruded, output);
+                PostShadowMakePlanePrivate(origin, other, &extruded, &planes[count]);
             } else {
-                PostShadowMakePlanePrivate(&extruded, other, origin, output);
+                PostShadowMakePlanePrivate(&extruded, other, origin, &planes[count]);
             }
             ++count;
-            ++output;
         }
     }
     return count;
