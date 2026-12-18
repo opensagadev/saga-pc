@@ -11328,7 +11328,7 @@ extern "C" {
                 12, 0);
         NuHtmlWrite(text);
         setpoint((f32)values[0] * scale);
-        setnextpoint(curx, 8.0f);
+        setnextpoint(values[0] * scale, 8.0f);
         quarter = maximum / 4;
         next_value = 1;
         for (tick = 1; tick <= 4; ++tick) {
