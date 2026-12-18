@@ -640,7 +640,7 @@ void AllMiniKits_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 cur
         icon_alpha = 0.0f;
         sliding = 1;
         if (stage->step_time < 0.5f) {
-            title_alpha = stage->step_time + stage->step_time;
+            title_alpha = stage->step_time * 2.0f;
         } else if (stage->step_time < 3.5) {
             title_alpha = 1.0f;
         } else if (stage->step_time < 4.0f) {
