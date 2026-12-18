@@ -4023,6 +4023,8 @@ extern "C" i32 Action_SetDoomedEscapeLocator(AISYS *system, AISCRIPTPROCESS *pro
             }
             object->doomed_escape_locator = AIPathFindLocator(system, locator_name);
             if (object->doomed_escape_locator != NULL) {
+                // Retail stores this through the 0xef0 union's doomed_escape_take_damage bitfield; that
+                // read-modify-write makes VC8 grow the frame to 0x60, so the mask form is kept instead.
                 object->flags_ef0 = (object->flags_ef0 & ~APIOBJECT_DOOMED_ESCAPE_TAKE_DAMAGE) | (take_damage << 11);
             }
         }
