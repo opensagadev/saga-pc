@@ -8983,7 +8983,7 @@ address,symbol,size,ctype
 0x6055b0,_PcSetAmbientLight,81,
 0x605610,_PcGeometrySetIdentity,10,
 0x605620,_fun_00605620,10,
-0x605630,_fun_00605630,15,
+0x605630,_NuPrimPushCoordinateSystem2,15,
 0x605640,_NuPrimPopCoordinateSystem2,28,
 0x605660,_PCGraphicsInitRenderTexturePool,65,"void __cdecl(VARIPTR*,VARIPTR)"
 0x6056b0,_PCGraphicsDestroyAllRenderTextures,49,
@@ -22478,7 +22478,6 @@ address,symbol,size,ctype
 0x764530,__real@c00921fb60000000,8,const f64
 0x00764538,_NuPrimPS2YScale,4,const f32
 0x00764538,__real@bc124925,4,const f32
-0x0076453c,_NuPrimPS2XScale,4,const f32
 0x0076453c,__real@3b4ccccd,4,const f32
 0x00764540,__real@42e00000,4,const f32
 0x00764544,__real@c2e00000,4,const f32

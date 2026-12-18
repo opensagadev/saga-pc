@@ -5904,7 +5904,7 @@ extern "C" {
 
         switch (scale_mode) {
             case 0:
-                NuPrimXScale = NuPrimPS2XScale;
+                NuPrimXScale = 0.003125f;
                 NuPrimYScale = NuPrimPS2YScale;
                 NuPrimXBias = -1.0f;
                 NuPrimYBias = 1.0f;
@@ -8034,6 +8034,11 @@ extern "C" {
         PcGeometryCopyMatrix(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
     }
 
+    static void NuPrimPushCoordinateSystem2(i32 system) {
+        ++NuPrimCSPos;
+        NuPrimSetCoordinateSystem(system);
+    }
+
     void NuPrimPopCoordinateSystem2(void) {
         NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[--NuPrimCSPos]);
     }
@@ -9497,12 +9502,7 @@ extern "C" {
                 vertices[2].y = vertices[5].y + offset_y + wobble_y;
                 vertices[0].z = vertices[5].z;
                 vertices[2].z = vertices[5].z;
-                // NuPrimSetCoordinateSystem(1), pushed.
-                NuPrimCoordSystemStack[NuPrimCSPos++] = 1;
-                NuPrimXScale = 1.0f;
-                NuPrimYScale = -1.0f;
-                NuPrimXBias = 0.0f;
-                NuPrimYBias = 0.0f;
+                NuPrimPushCoordinateSystem2(1);
                 NuPrim2DBegin(13, 7, NuLgtArcMtl[0].material);
                 for (k = 0; k < 4; ++k) {
                     NuLgtSetVertexColor((alphas[1 - (k & 1)] << 24) | ((blues[1 - (k & 1)] & 0xff) << 16) |
@@ -9612,12 +9612,7 @@ extern "C" {
             NuScratchRelease();
             return;
         }
-        // NuPrimSetCoordinateSystem(0), pushed.
-        NuPrimXScale = NuPrimPS2XScale;
-        NuPrimYScale = NuPrimPS2YScale;
-        NuPrimXBias = -1.0f;
-        NuPrimYBias = 1.0f;
-        NuPrimCoordSystemStack[NuPrimCSPos++] = 0;
+        NuPrimPushCoordinateSystem2(0);
         NuPrim2DBegin(12, 5, NuLgtArcMtl[0].material);
         for (i = 0; i < NuLgtArcLaserCnt; ++i) {
             vertices[4].x = NuLgtArcLaserData[i].start.x;

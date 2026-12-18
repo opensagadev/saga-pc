@@ -32,7 +32,6 @@ const f64 NuTime_MicroScale = 1000000.0;
 const f64 NuVpFixed16Scale = 1.0 / 65536.0;
 const f64 LightingSurfaceFadeSlope = -0.33399999141693115;
 const f32 NuPrimPS2YScale = -1.0f / 112.0f;
-const f32 NuPrimPS2XScale = 0.003125f;
 const f64 NuTimeBarLinesPerSecond = 15734.0;
 const f64 NuTimeBarNegativeSlotWidth = -0.02500000037252903;
 const f64 TerrainOpposingContactThreshold = -0.7f;

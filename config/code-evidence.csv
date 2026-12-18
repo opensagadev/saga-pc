@@ -1487,7 +1487,7 @@ address,size,symbol,evidence,proposed,compiland,signals,port
 0x006055b0,81,_PcSetAmbientLight,extent,,nu2api/nu3d_pc_includes.cpp,unreferenced,
 0x00605610,10,_PcGeometrySetIdentity,extent,,nu2api/nu3d_pc_includes.cpp,unreferenced,
 0x00605620,10,_fun_00605620,extent,,nu2api/nu3d_pc_includes.cpp,unreferenced,
-0x00605630,15,_fun_00605630,extent,,nu2api/nu3d_pc_includes.cpp,unreferenced,
+0x00605630,15,_NuPrimPushCoordinateSystem2,extent,,nu2api/nu3d_pc_includes.cpp,unreferenced,
 0x00605640,28,_NuPrimPopCoordinateSystem2,extent,,nu2api/nu3d_pc_includes.cpp,unreferenced,
 0x006056b0,49,_PCGraphicsDestroyAllRenderTextures,extent,,nu2api/nu3d_pc_includes.cpp,unreferenced,
 0x00605760,82,_PCGraphicsRenderTextureFromId,extent,,nu2api/nu3d_pc_includes.cpp,unreferenced,

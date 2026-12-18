@@ -112,7 +112,6 @@ extern "C" {
     extern f32 NuPrimYScale;
     extern f32 NuPrimXBias;
     extern f32 NuPrimYBias;
-    extern const f32 NuPrimPS2XScale;
     extern const f32 NuPrimPS2YScale;
     extern u32 nuprim_field_ba8;
     extern f32 NuRndrFxHeightOverride;
