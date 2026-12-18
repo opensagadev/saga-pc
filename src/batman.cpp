@@ -652,7 +652,6 @@ extern "C" int NuMain(int argc, char **argv) {
     i64 previous_vbcnt;
     f32 saved_frametime;
     i32 player_index;
-    STATUSPACKET_s *status = &StatusPacket;
 
     LOG_INFO("Game startup: argc=%d", argc);
     NuCommandLine(&argc, &argv);
@@ -1050,7 +1049,7 @@ extern "C" int NuMain(int argc, char **argv) {
         }
         if (NewLData == STATUS_LDATA || (NewLData->flags & LEVEL_STATUS) != 0) {
             InitStatusScreen(WORLD);
-            if (NewLData != STATUS_LDATA && status->status_flags != 0) {
+            if (NewLData != STATUS_LDATA && StatusPacket.status_flags != 0) {
                 NuMainStatusHelper(&StatusPacket);
             }
         }
@@ -1098,12 +1097,13 @@ extern "C" int NuMain(int argc, char **argv) {
                 }
             }
         }
-        if (status->status_flags != 0 && ((STATUS_LDATA != NULL && LastLData == STATUS_LDATA) || (LastLData->flags & LEVEL_STATUS) != 0 ||
-                                          (CREDITS_LDATA != NULL && LastLData == CREDITS_LDATA))) {
+        if (StatusPacket.status_flags != 0 &&
+            ((STATUS_LDATA != NULL && LastLData == STATUS_LDATA) || (LastLData->flags & LEVEL_STATUS) != 0 ||
+             (CREDITS_LDATA != NULL && LastLData == CREDITS_LDATA))) {
             for (player_index = 0; player_index < 8; ++player_index) {
                 if (player_index < 2) {
-                    PlayerList[player_index] = status->player_models[player_index];
-                    PlayerProgress[player_index].active = status->player_active[player_index];
+                    PlayerList[player_index] = StatusPacket.player_models[player_index];
+                    PlayerProgress[player_index].active = StatusPacket.player_active[player_index];
                 } else {
                     PlayerList[player_index] = -1;
                     PlayerProgress[player_index].active = 0;
@@ -1114,8 +1114,8 @@ extern "C" int NuMain(int argc, char **argv) {
             UsePlayerList = HUB_ADATA != NULL && Area == HUB_ADATA->index && LastLData != TITLES_LDATA ? 1 : 2;
         }
         if (HUB_ADATA != NULL && Area == HUB_ADATA->index && Area != last_area) {
-            if (CREDITS_LDATA != NULL && LastLData == CREDITS_LDATA && status->status_flags != 0) {
-                RememberPlayerIDs(1, (i16)status->player_models[0], (i16)status->player_models[1]);
+            if (CREDITS_LDATA != NULL && LastLData == CREDITS_LDATA && StatusPacket.status_flags != 0) {
+                RememberPlayerIDs(1, (i16)StatusPacket.player_models[0], (i16)StatusPacket.player_models[1]);
             }
             Hub_MakeModelList();
         }
