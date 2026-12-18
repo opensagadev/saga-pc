@@ -12,7 +12,7 @@
   "declaration-type": 825,
   "layout-compatible": 45,
   "function-pointer": 511,
-  "field-address": 99,
+  "field-address": 98,
   "byte-pointer": 205,
   "record-pun": 361,
   "scalar-pun": 284,
