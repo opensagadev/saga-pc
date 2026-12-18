@@ -2885,7 +2885,6 @@ void EdDrawPolyAxis(NUMTX *transform, f32 size, i32 opacity) {
     tip.y = sum.y;
     tip.z = sum.z;
     tip.w = sum.w;
-    width = size * (f64)0.02f;
     EdDrawPolyArrow(origin, &tip.xyz, 8, (((opacity & 0xff) << 8) | 0xff000000), width, width, 0.02f, 0.0f);
     tip.x = transform->m20 * size;
     tip.y = transform->m21 * size;
@@ -2897,7 +2896,6 @@ void EdDrawPolyAxis(NUMTX *transform, f32 size, i32 opacity) {
     tip.y = sum.y;
     tip.z = sum.z;
     tip.w = sum.w;
-    width = size * (f64)0.02f;
     EdDrawPolyArrow(origin, &tip.xyz, 8, (((opacity & 0xff) << 16) | 0xff000000), width, width, 0.02f, 0.0f);
 }
 
