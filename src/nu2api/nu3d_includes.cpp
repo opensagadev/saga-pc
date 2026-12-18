@@ -23837,13 +23837,12 @@ static void DisplayClipFallbackPC(NUDISPLAY_LIST *scene, NUVISIBILITYRESULT *vis
             if (result != 0 && NuOcclusionManagerIsEnabled() != 0) {
                 NUVEC minimum;
                 NUVEC maximum;
-                center = &scene->clip_bounds[instance_index * 2];
-                minimum.x = center->x - center[1].x;
-                minimum.y = center->y - center[1].y;
-                minimum.z = center->z - center[1].z;
-                maximum.x = center[1].x + center->x;
-                maximum.y = center[1].y + center->y;
-                maximum.z = center[1].z + center->z;
+                minimum.x = scene->clip_bounds[instance_index * 2].x - scene->clip_bounds[instance_index * 2 + 1].x;
+                minimum.y = scene->clip_bounds[instance_index * 2].y - scene->clip_bounds[instance_index * 2 + 1].y;
+                minimum.z = scene->clip_bounds[instance_index * 2].z - scene->clip_bounds[instance_index * 2 + 1].z;
+                maximum.x = scene->clip_bounds[instance_index * 2 + 1].x + scene->clip_bounds[instance_index * 2].x;
+                maximum.y = scene->clip_bounds[instance_index * 2 + 1].y + scene->clip_bounds[instance_index * 2].y;
+                maximum.z = scene->clip_bounds[instance_index * 2 + 1].z + scene->clip_bounds[instance_index * 2].z;
                 if (g_OcclusionManager.IsOccludedOBB(&minimum, &maximum, NULL)) {
                     result = 0;
                 }
