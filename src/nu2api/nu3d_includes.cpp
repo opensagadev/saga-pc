@@ -21152,7 +21152,7 @@ extern "C" {
             return;
         }
         rays[0].x = minimum->x * zx;
-        rays[0].y = zy * minimum->y;
+        rays[0].y = minimum->y * zy;
         rays[0].z = 1.0f;
         NuVecMtxRotate(&rays[0], &rays[0], &global_camera.mtx);
         rays[1].x = minimum->x * zx;
@@ -21164,7 +21164,7 @@ extern "C" {
         rays[2].z = 1.0f;
         NuVecMtxRotate(&rays[2], &rays[2], &global_camera.mtx);
         rays[3].x = maximum->x * zx;
-        rays[3].y = zy * minimum->y;
+        rays[3].y = minimum->y * zy;
         rays[3].z = 1.0f;
         NuVecMtxRotate(&rays[3], &rays[3], &global_camera.mtx);
         for (i = 0; i < 4; ++i) {
@@ -21180,9 +21180,10 @@ extern "C" {
             NuRndrLine3dDbg(a->x, a->y, a->z, b->x, b->y, b->z, (i32)0xff0000ffU);
         }
         for (i = 0; i < 4; ++i) {
-            f32 nearest_distance = 3.402823466e+38f;
+            f32 nearest_distance;
             i32 plane_index;
             NuVecNorm(&rays[i], &rays[i]);
+            nearest_distance = 3.402823466e+38f;
             for (plane_index = 0; plane_index < room->plane_count; ++plane_index) {
                 NUVEC point;
                 f32 distance = NuPlnLine3(&room->planes[plane_index], &corners[i], &rays[i], &point);
