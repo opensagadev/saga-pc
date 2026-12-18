@@ -2647,12 +2647,16 @@ bool OccluderSet::IsOccludedSphere(NUVEC const *center, f32 radius) {
         normal.z = normal.w = 0.0f;
         bool inside = true;
         for (i32 edge = 0; edge != 4; ++edge) {
-            i32 start = edge;
-            i32 end = (edge + 1) % 4;
+            i32 start;
+            i32 end;
             if (!clockwise) {
-                end = 3 - end;
                 start = 3 - edge;
+                end = 3 - (edge + 1) % 4;
+            } else {
+                start = edge;
+                end = (edge + 1) % 4;
             }
+
             const NUVEC4 &first = record.transformed[start];
             const NUVEC4 &second = record.transformed[end];
             normal.x = second.y - first.y;
