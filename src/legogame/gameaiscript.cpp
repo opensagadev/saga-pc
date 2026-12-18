@@ -4203,8 +4203,7 @@ i32 Action_SnapToSockPosition(AISYS *system, AISCRIPTPROCESS *processor, AIPACKE
         base_dy = NuRandFloat() * ActionSnapWeightedRandomZero + weighted_term;
         heading = sock_position.heading;
         random_angle = NuRand(NULL) % 65536;
-        spread = 0;
-        for (index = 0; index < 8; ++index, spread += 65536) {
+        for (index = 0, spread = 0; index < 8; ++index, spread += 65536) {
             if (party != 0) {
                 object = Player[index];
             }
@@ -4230,9 +4229,7 @@ i32 Action_SnapToSockPosition(AISYS *system, AISCRIPTPROCESS *processor, AIPACKE
                     offset.x = offset.y = offset.z = 0.0f;
                 }
                 NuVecAdd(&offset, &offset, &sock_position.midpoint);
-                object->position = offset;
-                object->collision_position = object->position;
-                object->initial_position = object->position;
+                object->initial_position = object->collision_position = object->position = offset;
                 object->movement_angle = heading;
                 object->facing_angle = heading;
                 object->movement_facing_angle = heading;
