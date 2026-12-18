@@ -11146,7 +11146,7 @@ extern "C" {
 
     static i32 platinrange = 0;
     static u8 TerrWallInfo = 0;
-    static i16 debug_index = 0;
+    i16 debug_index = 0;
     static i32 PlatImpactId = 0;
     static i32 terraincnt = 0;
     static TERRAIN_POLYGON_INFO *ShadPoly = 0;
