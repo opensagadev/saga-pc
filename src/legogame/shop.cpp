@@ -1834,7 +1834,7 @@ void DrawSubItems(void) {
                 Shop_DrawCharacter(&items[shelf_ids[slot]], &positions[slot], scale, ypush, 0, rotation, 0);
                 break;
             case SHOP_SHELF_EXTRAS:
-                if (item->unlocked == 1) {
+                if (items[shelf_ids[slot]].unlocked == 1) {
                     if (ShopPurchasePulse > 0.0f) {
                         if (slot == 3) {
                             rotation += (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25 * 65536.0);
@@ -1887,8 +1887,6 @@ void DrawSubItems(void) {
                 Shop_DrawBrick(&items[shelf_ids[slot]], &positions[slot], scale, ypush, 0, rotation, 0);
                 break;
             case SHOP_SHELF_CUTSCENES:
-                blank = &cutblank;
-                film = &cutfilm_locked;
                 id = item->item_id;
                 if (shopcutsceneplayer != NULL && CutScenePlayer_CanStart(id) != 0) {
                     blank = &toolblank;
@@ -1908,6 +1906,9 @@ void DrawSubItems(void) {
                     }
                     rotation = (u16)(id * 0x1555 - (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25 * -65536.0));
                     film = &cutfilm_unlocked;
+                } else {
+                    blank = &cutblank;
+                    film = &cutfilm_locked;
                 }
                 if (item->unlocked != 1) {
                     rotation = 0;
