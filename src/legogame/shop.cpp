@@ -1857,7 +1857,7 @@ void DrawSubItems(void) {
                     rotation += shelfang;
                     DrawItem(&toolblank, &positions[slot], scale, 1.0f, ypush, 0, rotation, 0);
                     item = &items[shelf_ids[slot]];
-                    id = item->item_id;
+                    id = items[shelf_ids[slot]].item_id;
                     if ((save->extra_purchased_bits[id / 32] & (1u << (id & 31))) != 0 || id < 8 || ExtrasCheats[id].area_index == -1 ||
                         Game.area_save[ExtrasCheats[id].area_index].red_brick_collected != 0) {
                         Shop_DrawItem(item, &positions[slot], scale, 1.0f, 1, ypush, 0, rotation, 0);
