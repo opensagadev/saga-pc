@@ -3085,7 +3085,7 @@ void KillParts(GAMEOBJECT *object, i32 animation, i32 excluded_layer, i32 mode, 
     i16 render_indices[32];
     i32 render_count;
     i32 render_index;
-    i32 part_index = 0;
+    i32 part_index;
     i32 retry = 0;
     if ((object->character_data->model_flags & CHARACTER_MODEL_NO_KILL_PARTS) != 0 ||
         (object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_GHOST) != 0) {
@@ -3140,6 +3140,7 @@ void KillParts(GAMEOBJECT *object, i32 animation, i32 excluded_layer, i32 mode, 
         return;
     }
 
+    part_index = 0;
     random_rotation_a = (u16)(((i32)(qrand() * (1.0f / 65535.0f) * 25486.0f - 12743.0f)));
     random_rotation_b = (u16)(((i32)(qrand() * (1.0f / 65535.0f) * 16384.0f - 8192.0f)));
 
