@@ -302,7 +302,8 @@ void Text_LoadAndFixUpStrings(char *path, u8 **buffer, char **table, i32 count) 
                                 if (*word < 0x80) {
                                     *out++ = *word;
                                 } else {
-                                    out = NuUTF8CharFromUnicode(out, *word);
+                                    u16 character = *word;
+                                    out = NuUTF8CharFromUnicode(out, character);
                                 }
                                 ++word;
                             } while (--length > 0);
