@@ -10546,7 +10546,6 @@ extern "C" {
         if (header != NuDebrisLastHeader) {
             NUCAMERA camera;
             VARIPTR *buffer;
-            NATIVE_PARTICLE_PACKET *packet;
             if (material->attribs.lighting != NUMTL_LIGHTING_NONE || material->attribs.vertex_colour == 0) {
                 material->attribs.lighting = NUMTL_LIGHTING_NONE;
                 material->attribs.vertex_colour = 1;
@@ -10565,14 +10564,13 @@ extern "C" {
             header->last_render_time = time;
             NuDisplayListStreamCursor->addr = (NuDisplayListStreamCursor->addr + 15) & ~15;
             buffer = NuDisplayListStreamCursor;
-            packet = (NATIVE_PARTICLE_PACKET *)buffer->void_ptr;
-            buffer->addr = (u32)(packet + 1);
-            packet->use_system_memory_vb = NuDebrisUseSystemMemory;
-            packet->vertex_buffer_index = (u8)NuDebrisCurrentBufferIndex;
-            packet->first_vertex = (i32)NuDebrisCurrentVertexCount;
-            packet->material = material;
-            packet->vertex_count = 0;
-            NuDebrisCurrentPacket = packet;
+            NuDebrisCurrentPacket = (NATIVE_PARTICLE_PACKET *)buffer->void_ptr;
+            buffer->addr += sizeof(NATIVE_PARTICLE_PACKET);
+            NuDebrisCurrentPacket->vertex_buffer_index = (u8)NuDebrisCurrentBufferIndex;
+            NuDebrisCurrentPacket->use_system_memory_vb = NuDebrisUseSystemMemory;
+            NuDebrisCurrentPacket->first_vertex = (i32)NuDebrisCurrentVertexCount;
+            NuDebrisCurrentPacket->material = material;
+            NuDebrisCurrentPacket->vertex_count = 0;
             if (NuDebrisVertexData == NULL) {
                 PCDeviceLockVertexBuffer(0, NuDebrisVertexBufferSize, (void **)&NuDebrisVertexData, 0x2000,
                                          NuDebrisVertexBuffers[NuDebrisCurrentBufferIndex]);

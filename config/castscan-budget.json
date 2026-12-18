@@ -16,7 +16,7 @@
   "byte-pointer": 205,
   "record-pun": 361,
   "scalar-pun": 277,
-  "int-pointer": 614,
+  "int-pointer": 613,
   "const": 980,
   "void-pointer-cpp": 1380,
   "unprototyped-argument": 0,
