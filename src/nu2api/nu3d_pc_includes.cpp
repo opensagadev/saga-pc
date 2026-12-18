@@ -5982,22 +5982,15 @@ extern "C" {
         if (display != NULL && (display->render_flags & 0x4000) != 0) {
             for (i = 0; i < (u32)(i32)room->instance_count; ++i) {
                 u32 index = (u32)(i32)room->instance_indices[i];
-                u32 byte_index = index >> 3;
-                u32 bit = index & 7;
-                if (((NuPortalVisibilityBits[byte_index] >> bit) & 1) != 0) {
-                    continue;
-                }
-                display = scene->display_list;
-                if (((display->portal_visibility_overrides[byte_index] >> bit) & 1) != 0) {
-                    NuPortalVisibilityBits[byte_index] |= (u8)(1 << bit);
-                } else {
-                    u8 flags = display->visibility_flags[index];
-                    if ((flags & 1) != 0) {
-                        if ((flags & 8) != 0) {
-                            NuPortalVisibilityBits[byte_index] |= (u8)(1 << bit);
+                if (((NuPortalVisibilityBits[index >> 3] >> (index & 7)) & 1) == 0) {
+                    if (((scene->display_list->portal_visibility_overrides[index >> 3] >> (index & 7)) & 1) != 0) {
+                        NuPortalVisibilityBits[index >> 3] |= (u8)(1 << (index & 7));
+                    } else if ((scene->display_list->visibility_flags[index] & 1) != 0) {
+                        if ((scene->display_list->visibility_flags[index] & 8) != 0) {
+                            NuPortalVisibilityBits[index >> 3] |= (u8)(1 << (index & 7));
                         } else if (NuPortalClipTestBox(&scene->portal_boxes[index].center.xyz, &scene->portal_boxes[index].extent.xyz,
                                                        frustum) != 0) {
-                            NuPortalVisibilityBits[byte_index] |= (u8)(1 << bit);
+                            NuPortalVisibilityBits[index >> 3] |= (u8)(1 << (index & 7));
                         }
                     }
                 }
