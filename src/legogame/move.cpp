@@ -2369,10 +2369,10 @@ GAMEOBJECT *ObjOpponent(GAMEOBJECT *object, f32 range, f32 extra_radius, i32 all
         }
         behind = 0;
         if (!(mode == 1 && object->player.combo_stage > 0) && forward.x * delta.x + forward.z * delta.z < 0.0) {
+            behind = 1;
             if (mode != 1 || object->character_model->model_data_b[0x94] == NULL) {
                 continue;
             }
-            behind = 1;
         }
         if (extra_radius > 0.0f) {
             f32 radius = target->bounds_radius + object->bounds_radius + extra_radius;
