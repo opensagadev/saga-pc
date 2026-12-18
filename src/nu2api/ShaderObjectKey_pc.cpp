@@ -52,11 +52,9 @@ extern "C" void NuShaderObjectKeyGenerate3(u32 *key, const PC_SHADER_MATERIAL_FI
     memset(&block, 0, sizeof(block));
     block.bytes[0x14] = 1;
     if (pixel_stage) {
-        block.words.program_hash[0] = 0;
-        block.words.program_hash[1] = 0;
+        memset(block.words.program_hash, 0, sizeof(block.words.program_hash));
     } else {
-        block.words.program_hash[0] = ShaderProgramHashPC[0];
-        block.words.program_hash[1] = ShaderProgramHashPC[1];
+        memcpy(block.words.program_hash, ShaderProgramHashPC, sizeof(block.words.program_hash));
     }
     if (filter->variant != 0) {
         memset(&layers, 0, sizeof(layers));
