@@ -4502,7 +4502,7 @@ void DrawBezierLine(VuVec &start, VuVec &start_control, VuVec &end, VuVec &end_c
     }
     offset = end - start;
     end_distance = offset.x * offset.x + offset.y * offset.y + offset.z * offset.z;
-    if (BezierDrawTolerance * distance < end_distance && bezierdraw_depth < 16) {
+    if (end_distance > BezierDrawTolerance * distance && bezierdraw_depth < 16) {
         bezierdraw_depth++;
         __declspec(align(16)) VuVec points[6];
         VuVecCopy(points[0], (start_control + end_control) * 0.5);
