@@ -4623,19 +4623,10 @@ extern "C" {
                             }
                             ++instance->stream_index;
                             instance->accumulated_duration += current->duration;
-                            if ((instance->flags_8c & NUGCUTSCENE_PLAY_STREAM_LOADING) != 0 || instance->pending_stream != NULL) {
-                                CutSceneStreamDiagnostic(instance->scene->filename);
+                            if (instNuGCutSceneSwapBuffers(instance, 0) == 0) {
                                 CutSceneStreamHoldFrame(instance);
                                 --instance->stream_index;
                             } else {
-                                if ((instance->flags_88 & NUGCUTSCENE_INST_STREAM_BUFFER_1) != 0) {
-                                    instance->flags_88 &= ~NUGCUTSCENE_INST_STREAM_BUFFER_1;
-                                    instance->pending_stream = instance->stream_buffer_1;
-                                } else {
-                                    instance->flags_88 |= NUGCUTSCENE_INST_STREAM_BUFFER_1;
-                                    instance->pending_stream = instance->stream_buffer_0;
-                                }
-                                CutSceneStreamDiagnostic(instance->scene->filename);
                                 if (CutSceneSingleStreamBuffer < 2) {
                                     copyAnims(instance->scene,
                                               (CUT_SCENE_LOAD *)instance->stream_buffers[instance->active_stream_buffer & 1]);
