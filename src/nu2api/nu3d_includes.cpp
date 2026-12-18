@@ -22585,40 +22585,30 @@ u32 NuPostShaderEngineFlags = 0;
 extern "C" void NuPostEffectInit(u32 flags, VARIPTR *buffer, VARIPTR end) {
     i32 width = PS2_REZ_W;
     i32 height = PS2_REZ_H;
-    u32 main_mask;
-    u32 motion_mask;
-    u32 accum_mask;
-    u32 speed_mask;
-    u32 deferred_mask;
     void *object;
     NuPostEffectInitialisedFlags = flags;
-    main_mask = flags & (NUPOSTEFFECT_BLOOM | NUPOSTEFFECT_DOF);
-    if (main_mask) {
+    if (flags & (NUPOSTEFFECT_BLOOM | NUPOSTEFFECT_DOF)) {
         object = NuPostFilterAllocator.cursor;
         NuPostFilterAllocator.cursor += sizeof(NuMainFilter);
         mainFilter = object ? (NU_POST_MAIN_VIEW *)new (object) NuMainFilter : NULL;
     }
-    motion_mask = flags & NUPOSTEFFECT_MOTION;
-    if (motion_mask) {
+    if (flags & NUPOSTEFFECT_MOTION) {
         object = NuPostFilterAllocator.cursor;
         NuPostFilterAllocator.cursor += sizeof(NuMotionFilter);
         motionFilter = object ? (NU_POST_MOTION_VIEW *)new (object) NuMotionFilter : NULL;
         NuPostShaderEngineFlags |= 0x20;
     }
-    accum_mask = flags & NUPOSTEFFECT_MOTION_ACCUM;
-    if (accum_mask) {
+    if (flags & NUPOSTEFFECT_MOTION_ACCUM) {
         object = NuPostFilterAllocator.cursor;
         NuPostFilterAllocator.cursor += sizeof(NuMotionAccumFilter);
         motionAccumFilter = object ? (NU_POST_ACCUM_VIEW *)new (object) NuMotionAccumFilter : NULL;
     }
-    speed_mask = flags & NUPOSTEFFECT_SPEED_BLUR;
-    if (speed_mask) {
+    if (flags & NUPOSTEFFECT_SPEED_BLUR) {
         object = NuPostFilterAllocator.cursor;
         NuPostFilterAllocator.cursor += sizeof(NuSpeedBlurFilter);
         speedBlurFilter = object ? (NU_POST_SPEED_VIEW *)new (object) NuSpeedBlurFilter : NULL;
     }
-    deferred_mask = flags & NUPOSTEFFECT_DEFERRED;
-    if (deferred_mask) {
+    if (flags & NUPOSTEFFECT_DEFERRED) {
         object = NuPostFilterAllocator.cursor;
         NuPostFilterAllocator.cursor += sizeof(NuDeferredFilter);
         deferredFilter = object ? (NU_POST_DEFERRED_VIEW *)new (object) NuDeferredFilter : NULL;
@@ -22629,19 +22619,19 @@ extern "C" void NuPostEffectInit(u32 flags, VARIPTR *buffer, VARIPTR end) {
     NuPostCopyFilter = object ? new (object) NuCopyFilter : NULL;
     NuEffectTexLockVP(buffer, end);
     PCGraphicsCreatePostEffectTextures(width, height);
-    if (main_mask) {
+    if (flags & (NUPOSTEFFECT_BLOOM | NUPOSTEFFECT_DOF)) {
         ((NuPostFilterGen *)mainFilter)->initTextureResources(width, height);
     }
-    if (motion_mask) {
+    if (flags & NUPOSTEFFECT_MOTION) {
         ((NuPostFilterGen *)motionFilter)->initTextureResources(width, height);
     }
-    if (accum_mask) {
+    if (flags & NUPOSTEFFECT_MOTION_ACCUM) {
         ((NuPostFilterGen *)motionAccumFilter)->initTextureResources(width, height);
     }
-    if (speed_mask) {
+    if (flags & NUPOSTEFFECT_SPEED_BLUR) {
         ((NuPostFilterGen *)speedBlurFilter)->initTextureResources(width, height);
     }
-    if (deferred_mask) {
+    if (flags & NUPOSTEFFECT_DEFERRED) {
         ((NuPostFilterGen *)deferredFilter)->initTextureResources(width, height);
     }
     if (flags & 1) {
@@ -22650,19 +22640,19 @@ extern "C" void NuPostEffectInit(u32 flags, VARIPTR *buffer, VARIPTR end) {
     NuPostCopyFilter->initTextureResources(width, height);
     NuEffectTexUnlockVP();
     PostFilterInitPrograms(width, height);
-    if (main_mask) {
+    if (flags & (NUPOSTEFFECT_BLOOM | NUPOSTEFFECT_DOF)) {
         ((NuPostFilterGen *)mainFilter)->initResources();
     }
-    if (motion_mask) {
+    if (flags & NUPOSTEFFECT_MOTION) {
         ((NuPostFilterGen *)motionFilter)->initResources();
     }
-    if (accum_mask) {
+    if (flags & NUPOSTEFFECT_MOTION_ACCUM) {
         ((NuPostFilterGen *)motionAccumFilter)->initResources();
     }
-    if (speed_mask) {
+    if (flags & NUPOSTEFFECT_SPEED_BLUR) {
         ((NuPostFilterGen *)speedBlurFilter)->initResources();
     }
-    if (deferred_mask) {
+    if (flags & NUPOSTEFFECT_DEFERRED) {
         ((NuPostFilterGen *)deferredFilter)->initResources();
     }
     NuPostCopyFilter->initResources();
