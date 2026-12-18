@@ -11187,19 +11187,19 @@ void GameObjectStuffAfterAnimation(void) {
             }
         }
         if (VehicleArea != 0 && (object->player_index == 0 || object->player_index == 1)) {
-            i32 *handle = &FalconDebKey[object->player_index];
+            i32 index = object->player_index;
             if (object->id == (u16)id_MILLENNIUMFALCON && (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
                 (object->player.flags_e24 & APIOBJECT_LOCATORS_VALID) != 0 && object->character_model->points_of_interest[2] != NULL &&
                 object->origin_scale == 1.0f) {
-                if (*handle == -1) {
-                    AddDebrisEffect(handle, WORLD->game_debris_sys->entries[136].effect, 0.0f, 0.0f, 0.0f);
+                if (FalconDebKey[index] == -1) {
+                    AddDebrisEffect(&FalconDebKey[index], WORLD->game_debris_sys->entries[136].effect, 0.0f, 0.0f, 0.0f);
                 } else {
                     matrix = object->player.locator_matrices[2];
                     NuMtxPreRotateX(&matrix, 0x4000);
-                    DebrisPosOrientationMtx(*handle, &matrix);
+                    DebrisPosOrientationMtx(FalconDebKey[index], &matrix);
                 }
             } else {
-                DebFreeInstantly(handle);
+                DebFreeInstantly(&FalconDebKey[index]);
             }
         }
         if (object->player.powerup_time > 0.0f && object->dead == 0) {
