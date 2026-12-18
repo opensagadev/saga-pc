@@ -23797,7 +23797,7 @@ static void DisplayClipFallbackPC(NUDISPLAY_LIST *scene, NUVISIBILITYRESULT *vis
         cursor->addr += scene->clip_count * sizeof(f32);
         fade_mask = 0x40;
     }
-    for (clip_index = 0; clip_index < scene->clip_count; ++clip_index, ++instance_index) {
+    for (clip_index = 0; clip_index < scene->clip_count; ++instance_index, ++clip_index) {
         i32 visible = 1;
         i32 flags;
         if (visibility != NULL && visibility->instance_tree_bits != NULL) {
