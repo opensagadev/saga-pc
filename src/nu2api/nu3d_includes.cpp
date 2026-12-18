@@ -3724,11 +3724,14 @@ extern "C" {
 extern "C" i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *corners, NUVEC4 *planes) {
     f32 extrusion = -PostShadowPlaneExtrusion;
     u8 positive[6];
-    __declspec(align(16)) NUVEC b;
-    __declspec(align(16)) NUVEC a;
-    __declspec(align(16)) NUVEC normal;
+    NUVEC4_ALIGNED16 b;
+    NUVEC4_ALIGNED16 a;
+    NUVEC4_ALIGNED16 normal;
     i32 count = 0;
-    __declspec(align(16)) NUVEC offset = {direction->x * extrusion, direction->y * extrusion, direction->z * extrusion};
+    NUVEC4_ALIGNED16 offset;
+    offset.x = direction->x * extrusion;
+    offset.y = direction->y * extrusion;
+    offset.z = direction->z * extrusion;
     for (i32 face = 0; face < 6; ++face) {
         const NUVEC4 *origin = &corners[PostShadowCubeFaceIndices[face][0]];
         const NUVEC4 *point_a = &corners[PostShadowCubeFaceIndices[face][1]];
@@ -3739,7 +3742,7 @@ extern "C" i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *co
         a.x = point_a->x - origin->x;
         a.y = point_a->y - origin->y;
         a.z = point_a->z - origin->z;
-        NuVecCross(&normal, &a, &b);
+        NuVecCross(&normal.xyz, &a.xyz, &b.xyz);
         f32 dot = (normal.y * offset.y + normal.x * offset.x) + normal.z * offset.z;
         positive[face] = dot >= 0.0f ? 1 : 0;
         if (positive[face] == 0) {
