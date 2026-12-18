@@ -9486,17 +9486,21 @@ static i32 antinodeEditor_InsideEllipse(EDANTINODE_s *node, NUVEC *position) {
     f32 distance;
     f32 aspect;
     i32 angle;
+    f32 dx;
+    f32 dz;
 
     extent = node->base_radius > node->base_height ? node->base_radius : node->base_height;
     offset.x = position->x - node->position.x;
-    if (offset.x > extent || offset.x < -extent) {
+    dx = offset.x;
+    if (dx > extent || dx < -extent) {
         return 0;
     }
     offset.z = position->z - node->position.z;
-    if (offset.z > extent || offset.z < -extent) {
+    dz = offset.z;
+    if (dz > extent || dz < -extent) {
         return 0;
     }
-    distance = offset.x * offset.x + offset.z * offset.z;
+    distance = dx * dx + dz * dz;
     if (!(distance < extent * extent)) {
         return 0;
     }
