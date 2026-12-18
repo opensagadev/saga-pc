@@ -1417,7 +1417,10 @@ void PC_CONTROL_SCREEN::Draw(void) {
                     label_colour = capture_colour;
                 }
                 for (i32 p = 0; p < player_count; ++p) {
-                    i32 excluded = p == 0 ? (item->flags >> 5) & 1 : (item->flags >> 6) & 1;
+                    i32 excluded = (item->flags >> 5) & 1;
+                    if (p != 0) {
+                        excluded = (item->flags >> 6) & 1;
+                    }
                     if (ports[p] < 0 || excluded) {
                         continue;
                     }
