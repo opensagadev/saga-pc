@@ -1140,7 +1140,7 @@ i32 gizmoblowup_Load(void *world_ptr, void *data) {
     GIZMOBLOWUPTYPE type;
     GIZMOBLOWUP blowup;
     GIZMOBLOWUPTYPE *output_type;
-    GIZMOBLOWUP *output_blowup;
+    GIZMOBLOWUP *output_blowup = NULL;
     char text[256];
     char lookup_text[256];
     char particle_text[256];
@@ -1158,6 +1158,8 @@ i32 gizmoblowup_Load(void *world_ptr, void *data) {
     NUVEC position;
     NUVEC draw_position;
     GIZMOBLOWUPTYPE *found_type;
+    u32 read_flags;
+    i32 flags_version;
     if (world->gizmo_blowup_types == NULL || world->gizmo_blowups == NULL) {
         return 0;
     }
@@ -1274,6 +1276,9 @@ i32 gizmoblowup_Load(void *world_ptr, void *data) {
             if (version >= 15) {
                 type.debris_count = (u8)EdFileReadChar();
                 type.debris_type = (u8)EdFileReadChar();
+            } else {
+                type.debris_count = 0;
+                type.debris_type = 0;
             }
             if (version >= 16) {
                 GameAntiNodeData_Read(&type.anti_node_data);
@@ -1341,6 +1346,7 @@ i32 gizmoblowup_Load(void *world_ptr, void *data) {
         world->gizmo_blowup_type_count = added_types;
     }
     for (index = 0; index < file_instances; ++index) {
+        missing_type = 0;
         memset(&blowup, 0, sizeof(blowup));
         length = EdFileReadChar();
         EdFileRead(text, length);
@@ -1350,10 +1356,12 @@ i32 gizmoblowup_Load(void *world_ptr, void *data) {
             blowup.name_terminator = 0;
         }
         found_type = GizmoBlowup_FindType(text, world);
-        missing_type = found_type == NULL;
-        if (!missing_type) {
-            output_blowup = &world->gizmo_blowups[world->gizmo_blowup_count++];
+        if (found_type != NULL) {
+            output_blowup = &world->gizmo_blowups[world->gizmo_blowup_count];
             blowup.type = found_type;
+            world->gizmo_blowup_count++;
+        } else {
+            missing_type = 1;
         }
         EdFileReadNuVec(&position);
         blowup.model_rotation_x = (u16)EdFileReadShort();
@@ -1363,23 +1371,31 @@ i32 gizmoblowup_Load(void *world_ptr, void *data) {
         blowup.score_multiplier = 1;
         blowup.file_flags = 0;
         if (version >= 2) {
+            flags_version = version;
             if (version < 20) {
+                blowup.draw_flags = 0;
                 blowup.draw_flags = (u32)(i32)EdFileReadShort();
-            } else if (version >= 28 && version < 29) {
-                blowup.draw_flags = (u32)EdFileReadInt();
+            } else if (flags_version >= 28 && flags_version < 29) {
+                blowup.draw_flags = 0;
+                read_flags = (u32)EdFileReadInt();
                 EdFileReadInt();
+                blowup.draw_flags = read_flags;
             } else {
+                blowup.draw_flags = 0;
                 blowup.draw_flags = (u32)EdFileReadInt();
             }
             blowup.secondary_flags = 0;
             if (version < 30) {
-                if (blowup.draw_flags & BLOWUP_OPTION_POWERUP) {
-                    blowup.draw_flags &= ~BLOWUP_OPTION_POWERUP;
+                read_flags = blowup.draw_flags;
+                if (read_flags & BLOWUP_OPTION_POWERUP) {
+                    read_flags &= ~BLOWUP_OPTION_POWERUP;
                     blowup.secondary_flags = 1;
+                    blowup.draw_flags = read_flags;
                 }
-                if (blowup.draw_flags & BLOWUP_OPTION_REFLECTION) {
+                if (read_flags & BLOWUP_OPTION_REFLECTION) {
+                    read_flags &= ~BLOWUP_OPTION_REFLECTION;
                     blowup.secondary_flags |= 4;
-                    blowup.draw_flags &= ~BLOWUP_OPTION_REFLECTION;
+                    blowup.draw_flags = read_flags;
                 }
             } else {
                 blowup.secondary_flags = (u32)EdFileReadInt();
@@ -1391,8 +1407,14 @@ i32 gizmoblowup_Load(void *world_ptr, void *data) {
             blowup.score_multiplier = (u8)EdFileReadChar();
             blowup.file_flags = (u8)EdFileReadChar();
         }
-        blowup.initial_damage = version >= 4 ? (u8)EdFileReadChar() : 0;
-        blowup.proximity_radius = version >= 6 ? EdFileReadFloat() : 0.0f;
+        blowup.initial_damage = 0;
+        if (version >= 4) {
+            blowup.initial_damage = (u8)EdFileReadChar();
+        }
+        blowup.proximity_radius = 0.0f;
+        if (version >= 6) {
+            blowup.proximity_radius = EdFileReadFloat();
+        }
         if (version >= 8) {
             blowup.effect_delay = EdFileReadFloat();
             blowup.proximity_delay = EdFileReadFloat();
@@ -1413,15 +1435,22 @@ i32 gizmoblowup_Load(void *world_ptr, void *data) {
             blowup.file_offset.x = EdFileReadFloat();
             blowup.file_offset.y = EdFileReadFloat();
             blowup.file_offset.z = EdFileReadFloat();
+        } else {
+            blowup.file_offset.x = 0.0f;
+            blowup.file_offset.y = 0.0f;
+            blowup.file_offset.z = 0.0f;
         }
         if (version >= 12) {
-            blowup.initial_health = blowup.remaining_health = (u8)EdFileReadChar();
+            blowup.remaining_health = blowup.initial_health = (u8)EdFileReadChar();
         } else {
-            blowup.initial_health = blowup.remaining_health = 1;
+            blowup.remaining_health = blowup.initial_health = 1;
         }
         if (version >= 13) {
             blowup.pickup_x_rotation = (u16)EdFileReadShort();
             blowup.pickup_y_rotation = (u16)EdFileReadShort();
+        } else {
+            blowup.pickup_x_rotation = 0;
+            blowup.pickup_y_rotation = 0;
         }
         if (version >= 19) {
             blowup.shadow_rotation_x = (u16)EdFileReadShort();
@@ -1432,7 +1461,10 @@ i32 gizmoblowup_Load(void *world_ptr, void *data) {
             blowup.shadow_offset.z = EdFileReadFloat();
             blowup.file_scale = EdFileReadFloat();
         }
-        blowup.animation_offset = version >= 21 ? EdFileReadFloat() : 0.0f;
+        blowup.animation_offset = 0.0f;
+        if (version >= 21) {
+            blowup.animation_offset = EdFileReadFloat();
+        }
         if (version >= 23) {
             blowup.respawn_period = EdFileReadFloat();
         }
