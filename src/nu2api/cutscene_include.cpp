@@ -4481,9 +4481,9 @@ extern "C" {
     i32 CutSceneRenderCharacters = 1;
     i32 CutSceneUpdateCameras = 1;
     static i32 cutscene_synchro_counter = 0;
-    static i32 CutSceneQuitPrompt = 0;
-    static i32 CutSceneHasQuit = 0;
-    static i32 CutSceneLockPlayer = 0;
+    i32 CutSceneQuitPrompt = 0;
+    i32 CutSceneHasQuit = 0;
+    i32 CutSceneLockPlayer = 0;
     static i32 CutSceneTerminateStream = 0;
 
     static void instNuGCutSceneUpdate(INSTNUGCUTSCENE *instance, i32 paused, i32 skip, f32 elapsed) {
@@ -4538,20 +4538,19 @@ extern "C" {
         if ((instance->flags_88 & NUGCUTSCENE_INST_PAUSED) != 0) {
             paused = 1;
         }
-        if (CutSceneTerminateStream != 0 || (instance->flags_8c & NUGCUTSCENE_PLAY_SKIPPABLE) != 0) {
-            if (scene->version >= 2 && (scene->flags & CUTSCENE_STREAMED) != 0) {
-                if (skip != 0) {
-                    instance->flags_8c |= NUGCUTSCENE_PLAY_STREAM_SKIP;
-                } else {
-                    CutSceneQuitPrompt = 1;
-                }
-            } else if ((instance->flags_8c & NUGCUTSCENE_PLAY_SKIPPABLE) != 0) {
-                if (skip != 0) {
-                    instance->current_frame = scene->duration - 1.0f - instance->rate * elapsed;
-                    CutSceneHasQuit = 1;
-                } else {
-                    CutSceneQuitPrompt = 1;
-                }
+        if ((CutSceneTerminateStream != 0 || (instance->flags_8c & NUGCUTSCENE_PLAY_SKIPPABLE) != 0) && scene->version >= 2 &&
+            (scene->flags & CUTSCENE_STREAMED) != 0) {
+            if (skip != 0) {
+                instance->flags_8c |= NUGCUTSCENE_PLAY_STREAM_SKIP;
+            } else {
+                CutSceneQuitPrompt = 1;
+            }
+        } else if ((instance->flags_8c & NUGCUTSCENE_PLAY_SKIPPABLE) != 0) {
+            if (skip != 0) {
+                instance->current_frame = scene->duration - 1.0f - instance->rate * elapsed;
+                CutSceneHasQuit = 1;
+            } else {
+                CutSceneQuitPrompt = 1;
             }
         }
         if ((instance->flags_8c & NUGCUTSCENE_PLAY_LOCK_PLAYER) != 0) {
