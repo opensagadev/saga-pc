@@ -5,4 +5,5 @@ description: Work on the saga-pc matching decompilation (MSVC 2005 PC build of L
 
 # saga-pc decompilation
 
-Follow [AGENTS.md](../../../AGENTS.md) and [docs/source-rules.md](../../../docs/source-rules.md).
+Start at [AGENTS.md](../../../AGENTS.md): the matching loop, the stop rules and what to commit. The rules for
+source are in [docs/source-rules.md](../../../docs/source-rules.md). Follow both.

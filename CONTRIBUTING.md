@@ -21,9 +21,9 @@ the Debug build and its logs in [build kinds and logging](docs/build-kinds.md).
 ## How work lands
 
 - Work on a branch and open a pull request; never push to `main`.
-- Commit the `matching.json`, README badges and `docs/badges/` that
-  `make proof` or `make match` wrote. A bot comments the matching changes on
-  every pull request.
+- Commit the `matching.json`, `config/functions-open.csv`, README badges and
+  `docs/badges/` that `make proof` or `make match` wrote. A bot comments the
+  matching changes on every pull request.
 - CI builds both build kinds, runs the scans and tool tests, and lints the
   sources.
 
@@ -41,4 +41,4 @@ look like. Read it before your first change.
 [docs/README.md](docs/README.md) lists every document by topic:
 [the compiler notes](docs/compiler/README.md) before matching work,
 [the codebase rules](docs/codebase/README.md) before cleanup work, and
-[the tools](docs/tools.md). AI agents also follow [AGENTS.md](AGENTS.md).
+[the tools](docs/tools.md). AI agents start at [AGENTS.md](AGENTS.md), which has the matching loop.

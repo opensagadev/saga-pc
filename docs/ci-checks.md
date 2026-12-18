@@ -16,10 +16,15 @@ tool tests), `make lint` in four shards, the Matching and Debug builds with `che
 | Floating literals in their shortest form: `0.1f`, not `0.10000000149011612f` | floatlit | `python3 tools/scan/floatlit.py --fix` |
 | No Android, iOS or OpenGL in `src/`; `src/decomp.h` holds no game type | oddscan | `python3 tools/scan/oddscan.py --list --class other-platform` |
 | Headers start with `#pragma once`, never an include guard | `tools/check.py` | `python3 tools/check.py` |
+| `config/functions-open.csv` has one row per differing function of `matching.json`, each cell at most 600 characters | `tools/check.py` | `make match` |
 | Every module header compiles on its own, as C and as C++ ([headers.md](codebase/headers.md)) | standalone | `python3 tools/scan/standalone.py HEADER` |
 | Struct layouts are stated in [layout comments](codebase/layout-comments.md) | layoutcheck | `python3 tools/scan/layoutcheck.py` |
 | No new MSVC warning codes, Matching and Debug | `make check-warnings` | `make build check-warnings` |
 | Every object builds and the tool tests pass | `make check-objects`, `make check-core` | `make test` |
+
+`make proof` adds two rules that need the original executable, so CI does not run them: a differing function
+whose structural distance rose fails unless `ALLOW_STRUCTURE=1`, and a differing function whose report row changed
+fails unless its `tried` or `lead` in `config/functions-open.csv` changed too (not required when more than 40 changed).
 
 ## Ceilings and report counters
 
