@@ -24118,7 +24118,7 @@ void PC_SPECIAL_SHADOW_LIGHT::SetupShadow(NURNDRLIGHTRECORD *set) {
 void PC_SPECIAL_SHADOW_LIGHT::RenderSceneShadow(NUGSCN *scene) {
     for (i32 set = 0; set < render_set_count; ++set) {
         for (i32 variant = 0; variant < 2; ++variant) {
-            render_sets[set].producer_cursor[variant] = render_sets[set].producer_first[variant] = render_sets[set].producer_last[variant] =
+            render_sets[set].producer_last[variant] = render_sets[set].producer_first[variant] = render_sets[set].producer_cursor[variant] =
                 NULL;
         }
     }
@@ -24192,22 +24192,21 @@ void PC_SPECIAL_SHADOW_LIGHT::RenderSceneShadow(NUGSCN *scene) {
     }
     DisplaySceneRndrSpecials(display, 0, 0);
     for (i32 set = 0; set < render_set_count; ++set) {
+        NURNDRLIGHTRECORD &record = render_sets[set];
         for (i32 variant = 0; variant < 2; ++variant) {
-            NURNDRLIGHTRECORD &record = render_sets[set];
             if (record.producer_first[variant] != NULL) {
                 NUDISPLAYLIST *list = &record.shadow_lists[variant];
                 NuDisplayListLinkItems(list, 1);
-                NUDISPLAYLISTITEM *item = list->items;
-                item->type = NUDLIST_MTL;
-                item->id = NUDLISTITEM_CALL;
-                item->next = scene->materials[0];
-                list->items = item + 1;
-                NUDISPLAYLIST *dlist = list;
-                dlist->mtl_last->next = record.producer_first[variant];
-                record.producer_cursor[variant]->type = NUDLIST_NEXT;
-                record.producer_cursor[variant]->next = dlist->dynamic_geometry + 1;
-                record.producer_cursor[variant]->id = NUDLISTITEM_JUMP;
-                dlist->mtl_last = record.producer_cursor[variant];
+                list->items->type = NUDLIST_MTL;
+                list->items->id = NUDLISTITEM_CALL;
+                list->items->next = scene->materials[0];
+                list->items++;
+                NUDISPLAYLISTITEM *cursor = record.producer_cursor[variant];
+                list->mtl_last->next = record.producer_first[variant];
+                cursor->type = NUDLIST_NEXT;
+                cursor->next = list->dynamic_geometry + 1;
+                cursor->id = NUDLISTITEM_JUMP;
+                list->mtl_last = cursor;
             }
         }
     }
