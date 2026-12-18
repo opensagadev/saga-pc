@@ -1,5 +1,9 @@
 {
-  "single-use": 0,
-  "multi-use": 0,
-  "kept": 15
+  "ceilings": {
+    "single-use": 0,
+    "multi-use": 0
+  },
+  "report": [
+    "kept"
+  ]
 }

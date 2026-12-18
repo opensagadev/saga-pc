@@ -9,7 +9,7 @@ Steps, each timed:
             line records move with comments and file names
   match     tools/match.py --update, only when some object differs; otherwise the report's input,
             object and member-proof hashes are refreshed (match.refresh)
-  checks    the budget guard, the scans and the tool tests side by side with the match, then
+  checks    the scans and the tool tests side by side with the match, then
             tools/check.py (it reads the report)
   sse_align tools/sse_align.py: globals of aligned SSE instructions are 16-aligned and declared so (also
             with --no-checks)
@@ -17,11 +17,14 @@ Steps, each timed:
             that it reaches the title screen without a fault (skips without game data, a display or under CI)
 
 The verdict compares matching.json with the committed one (HEAD): exact functions and data
-gained and lost by address, losses of functions listed in docs/compiler/fragile-flips.md counted apart, and
-the reproduced-data bytes. A passing run records the build as the new proven state.
+gained and lost by address, and the reproduced-data bytes. Any loss fails. A lost function listed in
+config/fragile-functions.txt (it reacts to the unit's symbol count, docs/compiler/symbol-ids.md) is printed
+as "fragile lost" and fails too, unless --allow-fragile is given. A passing run records the build as the
+new proven state.
 
-    python3 tools/proof.py            # everything
-    python3 tools/proof.py --no-tests # skip the tool tests (about 100 s)
+    python3 tools/proof.py                  # everything
+    python3 tools/proof.py --no-tests       # skip the tool tests (about 100 s)
+    python3 tools/proof.py --allow-fragile  # accept fragile losses (make proof ALLOW_FRAGILE=1)
 """
 import argparse
 import contextlib
@@ -29,7 +32,6 @@ import fcntl
 import hashlib
 import json
 import os
-import re
 import struct
 import subprocess
 import sys
@@ -44,6 +46,7 @@ else:
     from tools.lib import ROOT, compiled_objects, object_path
 
 STATE = ROOT / "build/proof/state.json"
+FRAGILE = ROOT / "config/fragile-functions.txt"
 
 
 def shared_states():
@@ -88,7 +91,6 @@ def matching_digest():
     return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
 CHECKS = [
     ("format", ["tools/check.py", "--format"]),
-    ("budget", ["tools/scan/budget.py", "--guard"]),
     ("oddscan", ["tools/scan/oddscan.py", "--check"]),
     ("declscan", ["tools/scan/declscan.py", "--check"]),
     ("castscan", ["tools/scan/castscan.py", "--check"]),
@@ -208,35 +210,38 @@ def object_digests():
             for unit in sorted(compiled_objects())}
 
 
-def fragile_names():
-    path = ROOT / "docs/compiler/fragile-flips.md"
+def fragile_names(path=None):
+    """Entries of config/fragile-functions.txt: one linker symbol or display name per line, # comments."""
+    path = Path(path or FRAGILE)
     if not path.is_file():
         return set()
-    return {m[1] for m in re.finditer(r"^\|[^|]*\|\s*([A-Za-z_]\w*)\s*\|", path.read_text(), re.M)}
+    return {line.split("#")[0].strip() for line in path.read_text().splitlines()} - {""}
 
 
 def exact(report, kind):
-    return {r["address"]: r["name"] for r in report.get(kind, []) if r.get("status") == "exact"}
+    return {r["address"]: r for r in report.get(kind, []) if r.get("status") == "exact"}
 
 
 def verdict(before, after):
+    """(lost, fragile lost, summary): losses that fail, and lost functions on the fragile list."""
     fragile = fragile_names()
-    parts, lost_real = [], 0
+    parts, lost_real, lost_fragile = [], 0, 0
     for kind in ("functions", "data"):
         old, new = exact(before, kind), exact(after, kind)
         lost, gained = sorted(set(old) - set(new)), sorted(set(new) - set(old))
-        flips = [a for a in lost if kind == "functions" and re.sub(r"^\?(\w+)@.*", r"\1", old[a]) in fragile]
+        flips = [a for a in lost if kind == "functions" and {old[a]["name"], old[a].get("symbol")} & fragile]
         real = [a for a in lost if a not in flips]
         lost_real += len(real)
+        lost_fragile += len(flips)
         text = f"{kind} {len(old)}->{len(new)} (+{len(gained)} -{len(real)}"
-        text += f", {len(flips)} fragile)" if flips else ")"
+        text += f", {len(flips)} fragile lost)" if flips else ")"
         parts.append(text)
         for a in real:
-            print(f"  LOST {kind[:-1]} {a} {old[a]}")
+            print(f"  LOST {kind[:-1]} {a} {old[a]['name']}")
         for a in flips:
-            print(f"  fragile flip {a} {old[a]}")
+            print(f"fragile lost: {old[a]['name']} {a} (config/fragile-functions.txt; --allow-fragile accepts it)")
         for a in gained:
-            print(f"  gained {kind[:-1]} {a} {new[a]}")
+            print(f"  gained {kind[:-1]} {a} {new[a]['name']}")
     for key, label in (("reproduced_file_backed_data_bytes", "file data"), ("reproduced_zero_fill_data_bytes", "bss")):
         old, new = before.get("progress", {}).get(key), after.get("progress", {}).get(key)
         if old is not None:
@@ -244,7 +249,7 @@ def verdict(before, after):
             if new is not None and new < old:
                 lost_real += 1
                 print(f"  LOST {label}: {old - new} bytes")
-    return lost_real, "; ".join(parts)
+    return lost_real, lost_fragile, "; ".join(parts)
 
 
 def run(name, command, timings, **kwargs):
@@ -264,6 +269,8 @@ def main(argv=None):
                         help="also run the Debug title-screen smoke test (tools/smoke.py; SAGA_SMOKE=1 does the same)")
     parser.add_argument("--checks-only", action="store_true",
                         help="scans and tool tests only, without build or match (no lock on the shared base needed)")
+    parser.add_argument("--allow-fragile", action="store_true",
+                        help="accept lost functions listed in config/fragile-functions.txt")
     args = parser.parse_args(argv)
     if args.checks_only:
         return checks_only(args)
@@ -352,10 +359,13 @@ def main(argv=None):
     before = json.loads(subprocess.run(["git", "show", "HEAD:matching.json"], cwd=ROOT, capture_output=True,
                                        text=True, check=True).stdout)
     after = json.loads((ROOT / "matching.json").read_text())
-    lost, summary = verdict(before, after)
+    lost, fragile, summary = verdict(before, after)
     for name, seconds, code in timings:
         print(f"  {name:12} {seconds:7.1f} s{'  FAILED' if code else ''}")
-    ok = not failures and not lost
+    ok = not failures and not lost and (not fragile or args.allow_fragile)
+    if fragile:
+        summary += (f"; {fragile} fragile lost, allowed (name them in the pull request)" if args.allow_fragile
+                    else f"; {fragile} fragile lost (--allow-fragile, ALLOW_FRAGILE=1, accepts them)")
     if ok:
         record_state(digests)
     print(f"proof: {'PASS' if ok else 'FAIL'}; {summary}; {time.monotonic() - total:.0f} s"

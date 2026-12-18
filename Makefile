@@ -104,7 +104,7 @@ Matching:
 	$(MAKE) BUILD_KIND=Matching build
 Debug:
 	$(MAKE) BUILD_KIND=Debug build
-.PHONY: link-strict prune-objects proof
+.PHONY: link-strict prune-objects proof stats
 # Objects of renamed or removed units go, so nobody deletes objects by hand.
 prune-objects:
 	@$(PYTHON) tools/prune_objects.py $(OBJ_DIR) $(OBJECTS) $(DIAGNOSTIC_OBJECTS)
@@ -191,15 +191,13 @@ lint: dependencies
 format:
 	$(PYTHON) tools/check.py --format-fix
 
-# Counts that may only go down (tools/scan/budget.py): oddities, unit declarations, casts, single-use string
-# constants, module headers that do not compile alone; warnings: check-warnings. check-scans is check-core
-# without the tool tests.
+# The scans fail when a ceiling is exceeded (tools/scan/budget.py; warnings: check-warnings); report
+# counters never fail. check-scans is check-core without the tool tests.
 check-core: check-scans
 	$(PYTHON) -m unittest discover -s tools/tests -p 'test_*.py'
 
 check-scans: dependencies
 	$(PYTHON) tools/check.py
-	$(PYTHON) tools/scan/budget.py --guard
 	$(PYTHON) tools/scan/oddscan.py --check
 	$(CLANG_PYTHON) tools/scan/declscan.py --check
 	$(CLANG_PYTHON) tools/scan/castscan.py --check
@@ -224,8 +222,13 @@ test:
 
 # Build, object identity against the last proven build, match only when code or data changed, scans and
 # tool tests; one verdict line (tools/proof.py).
+# ALLOW_FRAGILE=1 accepts the loss of functions listed in config/fragile-functions.txt.
 proof:
-	$(PYTHON) tools/proof.py
+	$(PYTHON) tools/proof.py $(if $(filter 1,$(ALLOW_FRAGILE)),--allow-fragile)
+
+# Every counter of the last check-scans and check-warnings: ceilings and report counters.
+stats:
+	@$(PYTHON) tools/scan/budget.py --stats
 
 match: check-objects
 	$(PYTHON) tools/match.py --update

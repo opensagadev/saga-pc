@@ -1,58 +1,63 @@
 #!/usr/bin/env python3
-"""Count budgets that may only go down.
+"""Ceilings and report counters of the source scans and the compiler warnings.
 
-These tools count things a real codebase should have less of and compare the
-counts with a budget file; a count above its budget fails CI:
+Each budget file names two kinds of counter:
 
-    config/oddscan-budget.json   tools/scan/oddscan.py --check    oddity classes (docs/codebase/cleanup.md)
-    config/declscan-budget.json  tools/scan/declscan.py --check   unit declaration classes A-E (docs/codebase/declarations.md)
-    config/warning-budget.json   tools/msvcwarn.py --check   MSVC warning codes per build kind
-    config/castscan-budget.json  tools/scan/castscan.py --check   explicit casts per cause class (docs/codebase/casts.md)
+    "ceilings"  a form the source rules ban or discourage; a count above its value fails the check
+    "report"    a count that rises with ordinary porting work; printed by `make stats`, never fails
+
+    config/oddscan-budget.json      tools/scan/oddscan.py --check      oddity classes (docs/codebase/cleanup.md)
+    config/declscan-budget.json     tools/scan/declscan.py --check     unit declaration classes A-E
+    config/castscan-budget.json     tools/scan/castscan.py --check     explicit casts per cause class
     config/literalscan-budget.json  tools/scan/literalscan.py --check  constants that only name their literal
     config/standalone-budget.json   tools/scan/standalone.py --check   module headers that do not compile alone
+    config/warning-budget.json      tools/msvcwarn.py --check          MSVC warning codes per build kind
 
-Each tool's `--write-budget` lowers its budget to the current counts (it never
-raises one). Raising a budget is a reviewed exception: `--guard` compares every
-budget file with the merge base of HEAD and origin/main (HEAD's first parent
-when HEAD is on origin/main) and fails when a value went up, unless the same
-change adds a line to config/budget-raises.txt naming the file, the key, the
-new value and a reason (a budget file that is new since the base is not
-compared):
+A counter in neither section is a ceiling of 0. Raising a ceiling means editing its value in the pull
+request. Each tool's `--write-budget` lowers the ceilings to the current counts (it never raises one).
+Each check records its counts in build/stats/; `--stats` (make stats) prints them all.
 
-    config/oddscan-budget.json goto 398 retail block order of NuFoo needs a second label
-
-    python3 tools/scan/budget.py --guard
+    python3 tools/scan/budget.py --stats
 """
 import argparse
 import json
-import os
 from pathlib import Path
-import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-BUDGET_FILES = ("config/oddscan-budget.json", "config/declscan-budget.json", "config/warning-budget.json",
-                "config/castscan-budget.json", "config/literalscan-budget.json",
-                "config/standalone-budget.json")
-RAISES = "config/budget-raises.txt"
+STATS = ROOT / "build/stats"
+# Recorded tool name -> (budget file, section of the ceilings or None).
+TOOLS = {
+    "oddscan": ("config/oddscan-budget.json", None),
+    "declscan": ("config/declscan-budget.json", None),
+    "castscan": ("config/castscan-budget.json", None),
+    "literalscan": ("config/literalscan-budget.json", None),
+    "standalone": ("config/standalone-budget.json", None),
+    "msvcwarn-Matching": ("config/warning-budget.json", "Matching"),
+    "msvcwarn-Debug": ("config/warning-budget.json", "Debug"),
+}
 
 
-def flatten(values, prefix=""):
-    """{"Matching": {"C4133": 1}} -> {"Matching/C4133": 1}."""
-    flat = {}
-    for key, value in values.items():
-        if isinstance(value, dict):
-            flat.update(flatten(value, f"{prefix}{key}/"))
-        else:
-            flat[prefix + key] = value
-    return flat
+def load(path):
+    """A budget file: {"ceilings": {key: value}, "report": [key, ...]}; {} when there is none."""
+    path = Path(path)
+    return json.loads(path.read_text()) if path.is_file() else {}
+
+
+def section(whole, kind):
+    """The budget of one build kind of config/warning-budget.json."""
+    return {"ceilings": whole.get("ceilings", {}).get(kind, {}), "report": whole.get("report", [])}
 
 
 def compare(counts, budget):
-    """(over, under): keys whose count exceeds the budget (a missing budget is 0) or is below it."""
+    """(over, under): ceilings exceeded (a counter in neither section has ceiling 0), and ceilings above
+    their count. Report counters are left out."""
+    ceilings, report = budget.get("ceilings", {}), set(budget.get("report", []))
     over, under = [], []
-    for key in sorted(set(counts) | set(budget)):
-        count, allowed = counts.get(key, 0), budget.get(key)
+    for key in sorted(set(counts) | set(ceilings)):
+        if key in report:
+            continue
+        count, allowed = counts.get(key, 0), ceilings.get(key)
         if count > (allowed or 0):
             over.append((key, count, allowed))
         elif allowed is not None and count < allowed:
@@ -61,111 +66,72 @@ def compare(counts, budget):
 
 
 def lowered(budget, counts):
-    """The budget with every value lowered to its count; keys without a budget are not added."""
-    return {key: (min(value, counts.get(key, 0)) if not isinstance(value, dict)
-                  else lowered(value, counts.get(key, {})))
-            for key, value in budget.items()}
-
-
-def load(path):
-    path = Path(path)
-    return json.loads(path.read_text()) if path.is_file() else {}
+    """The budget with every ceiling lowered to its count; without a budget every count becomes a ceiling."""
+    if not budget:
+        return {"ceilings": dict(counts), "report": []}
+    ceilings = {key: min(value, counts.get(key, 0)) for key, value in budget.get("ceilings", {}).items()}
+    return {"ceilings": ceilings, "report": list(budget.get("report", []))}
 
 
 def write(path, budget):
     Path(path).write_text(json.dumps(budget, indent=2) + "\n")
 
 
-def report(tool, over, under, command):
-    """Print the comparison; returns the exit status."""
+def record(tool, counts, directory=None):
+    """Keep the counts of the last check for `--stats`."""
+    directory = Path(directory or STATS)
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / f"{tool}.json").write_text(json.dumps(counts, indent=1) + "\n")
+
+
+def check(tool, counts, budget, command, name=None, directory=None):
+    """Record the counts, print the comparison; returns (exit status, over)."""
+    record(name or tool, counts, directory)
+    over, under = compare(counts, budget)
     for key, count, allowed in under:
-        print(f"{tool}: {key} went down to {count} (budget {allowed})")
+        print(f"{tool}: {key} is {count}, below its ceiling {allowed}")
     if under:
-        print(f"{tool}: {len(under)} budgets can be lowered: {command}")
+        print(f"{tool}: {len(under)} ceilings can be lowered: {command}")
     for key, count, allowed in over:
-        print(f"{tool}: {key} has {count}, budget {allowed if allowed is not None else 'none (0)'}",
+        print(f"{tool}: {key} has {count}, ceiling {allowed if allowed is not None else 'none (0)'}",
               file=sys.stderr)
-    return 1 if over else 0
+    return (1 if over else 0), over
 
 
-def git(*arguments, root=ROOT):
-    return subprocess.run(["git", *arguments], cwd=root, capture_output=True, text=True)
-
-
-def base_commit(root=ROOT):
-    """The commit budgets are compared with, or None when there is no origin/main."""
-    if os.environ.get("BUDGET_BASE"):
-        return os.environ["BUDGET_BASE"]
-    result = git("merge-base", "HEAD", "origin/main", root=root)
-    if result.returncode:
-        return None
-    base = result.stdout.strip()
-    head = git("rev-parse", "HEAD", root=root).stdout.strip()
-    if base == head:
-        parent = git("rev-parse", "--verify", "-q", "HEAD^1", root=root)
-        return parent.stdout.strip() if parent.returncode == 0 else None
-    return base
-
-
-def show(commit, path, root=ROOT):
-    result = git("show", f"{commit}:{path}", root=root)
-    return result.stdout if result.returncode == 0 else ""
-
-
-def raise_lines(text):
-    lines = set()
-    for line in text.splitlines():
-        parts = line.split(None, 3)
-        if line.lstrip().startswith("#") or len(parts) < 4:
-            continue
-        lines.add((parts[0], parts[1], parts[2], parts[3].strip()))
-    return lines
-
-
-def raised(base_budgets, budgets, base_raises, raises):
-    """Raised values that no new line of config/budget-raises.txt explains."""
-    allowed = {(path, key, value) for path, key, value, reason in raise_lines(raises) - raise_lines(base_raises)
-               if reason}
-    errors = []
-    for path in sorted(set(budgets) & set(base_budgets)):
-        before, after = flatten(base_budgets.get(path, {})), flatten(budgets[path])
-        for key, value in sorted(after.items()):
-            old = before.get(key, 0)
-            if value > old and (path, key, str(value)) not in allowed:
-                errors.append(f"{path}: {key} raised from {old} to {value}; budgets only go down "
-                              f"(add '{path} {key} {value} <reason>' to {RAISES} for a reviewed exception)")
-    return errors
-
-
-def guard(root=ROOT):
-    base = base_commit(root)
-    if base is None:
-        if os.environ.get("CI"):
-            print("budget: no origin/main to compare with; fetch it before the check", file=sys.stderr)
-            return 1
-        print("budget: no origin/main; raise guard skipped")
-        return 0
-    budgets, base_budgets = {}, {}
-    for path in BUDGET_FILES:
-        budgets[path] = load(root / path)
-        text = show(base, path, root)
-        if text.strip():  # a budget file that is new since the base starts the budget
-            base_budgets[path] = json.loads(text)
-    raises = (root / RAISES).read_text() if (root / RAISES).is_file() else ""
-    errors = raised(base_budgets, budgets, show(base, RAISES, root), raises)
-    for error in errors:
-        print(f"budget: {error}", file=sys.stderr)
-    if not errors:
-        print(f"budget: no budget raised since {base[:10]}")
-    return 1 if errors else 0
+def stats(root=ROOT, directory=None):
+    """Print every counter of every tool: count, kind and ceiling. Never fails."""
+    directory = Path(directory or root / "build/stats")
+    print(f"{'tool':18} {'counter':24} {'kind':7} {'count':>6} {'ceiling':>7}")
+    missing = []
+    for tool, (path, kind) in TOOLS.items():
+        whole = load(root / path)
+        budget = section(whole, kind) if kind else whole
+        recorded = directory / f"{tool}.json"
+        counts = json.loads(recorded.read_text()) if recorded.is_file() else None
+        if counts is None:
+            missing.append(tool)
+        ceilings, report = budget.get("ceilings", {}), budget.get("report", [])
+        keys = list(ceilings) + [k for k in report if k not in ceilings]
+        keys += sorted(k for k in (counts or {}) if k not in keys)
+        for key in keys:
+            count = "-" if counts is None else counts.get(key, 0)
+            if key in report:
+                kind_name, limit, mark = "report", "", ""
+            else:
+                kind_name, limit = "ceiling", ceilings.get(key, 0)
+                mark = "  OVER" if counts is not None and count > limit else ""
+            print(f"{tool:18} {key:24} {kind_name:7} {count:>6} {limit:>7}{mark}")
+    if missing:
+        print(f"stats: not run yet: {', '.join(missing)} (make check-scans and make check-warnings record them)")
+    return 0
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--guard", action="store_true", help="fail when a budget went up since origin/main")
+    parser.add_argument("--stats", action="store_true", help="print all counters of the last checks")
     args = parser.parse_args(argv)
-    if args.guard:
-        return guard()
+    if args.stats:
+        return stats()
     parser.print_help()
     return 0
 

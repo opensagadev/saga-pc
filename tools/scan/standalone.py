@@ -13,8 +13,8 @@ tools/check.py, parsed by libclang (as tools/scan/layoutcheck.py does). The seco
 A header is standalone when both compile without an error. Every header is C
 as well as C++.
 
-The number of headers that are not standalone has a budget in
-config/standalone-budget.json, which only goes down (tools/scan/budget.py --guard).
+The number of headers that are not standalone has a ceiling in
+config/standalone-budget.json (tools/scan/budget.py).
 
 Results are cached per header in the shared scan cache (tools/unitcache.py), keyed by the compiler,
 the flags and the content of every project file a header can reach through
@@ -264,12 +264,12 @@ def main(argv=None):
     current = {KEY: len(failing)}
     if args.write_budget:
         old = budget.load(args.budget)
-        budget.write(args.budget, budget.lowered(old, current) if old else current)
+        budget.write(args.budget, budget.lowered(old, current))
         print(f"Wrote {args.budget.relative_to(ROOT) if args.budget.is_relative_to(ROOT) else args.budget}")
         return 0
     if args.check:
-        over, under = budget.compare(current, budget.load(args.budget))
-        return budget.report("standalone", over, under, "python3 tools/scan/standalone.py --write-budget")
+        return budget.check("standalone", current, budget.load(args.budget),
+                            "python3 tools/scan/standalone.py --write-budget")[0]
     return 0
 
 
