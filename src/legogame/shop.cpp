@@ -166,7 +166,7 @@ extern "C" i32 ShopLastItem = 0;
 extern "C" i32 ShopExit = 0;
 extern "C" f32 ShopCheatTimer = 0;
 extern "C" struct CUT_PLAYER_ACTIVE *shopcutsceneplayer = NULL;
-static u16 shelfang;
+extern "C" u16 shelfang = 0;
 extern "C" f32 ShopCharTopOffset = 0;
 extern "C" i32 ShopSubMenu = 0;
 extern "C" i32 ShopMoveSfxLock = 0;
