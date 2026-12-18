@@ -15230,13 +15230,12 @@ extern "C" {
                 RndrStateUpdateFx(&state, sort->items);
             } else if ((scene->render_flags & (NUDISPLAY_RENDER_MATERIAL_ADDED | NUDISPLAY_RENDER_SCENE_ADDED)) != 0) {
                 for (i = 0; i < sort->nmtls; ++i) {
-                    i32 index = sort->mtl_first + i;
-                    NUDISPLAYLIST *list = scene->material_lists[index];
+                    NUDISPLAYLIST *list = scene->material_lists[sort->mtl_first + i];
                     NUMTL *material;
                     if (list->mtl_item->id != NUDLISTITEM_SKIP) {
                         continue;
                     }
-                    material = scene->display_materials[index];
+                    material = scene->display_materials[sort->mtl_first + i];
                     if (scene->local_state != NULL && (scene->render_flags & 4) != 0) {
                         if (list->mtl_last != list->first) {
                             DisplayListUpdateRenderState(list, scene->local_state);
