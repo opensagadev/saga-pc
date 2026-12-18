@@ -9276,8 +9276,7 @@ extern "C" {
         f32 fraction;
         f64 next_fraction;
         f64 wobble_limit;
-        f32 offset_x;
-        f32 offset_y;
+        NUVEC offset;
         f32 wobble_x;
         f32 wobble_y;
         f32 neg_y;
@@ -9435,12 +9434,12 @@ extern "C" {
             greens[0] = greens[1] = green;
             blues[0] = blues[1] = blue;
             alphas[0] = alphas[1] = alpha;
-            offset_x = width_scale * perpendicular.x;
-            offset_y = width_scale * perpendicular.y;
-            vertices[1].x = vertices[4].x - offset_x;
-            vertices[1].y = vertices[4].y - offset_y;
-            vertices[3].x = vertices[4].x + offset_x;
-            vertices[3].y = vertices[4].y + offset_y;
+            offset.x = width_scale * perpendicular.x;
+            offset.y = width_scale * perpendicular.y;
+            vertices[1].x = vertices[4].x - offset.x;
+            vertices[1].y = vertices[4].y - offset.y;
+            vertices[3].x = vertices[4].x + offset.x;
+            vertices[3].y = vertices[4].y + offset.y;
             vertices[1].z = vertices[4].z;
             vertices[3].z = vertices[4].z;
             remaining -= NuLgtLaserData[i].segment_length;
@@ -9485,12 +9484,12 @@ extern "C" {
                 } else {
                     wobble_x = wobble_y = 0.0f;
                 }
-                offset_x = width_scale * perpendicular.x;
-                offset_y = width_scale * perpendicular.y;
-                vertices[0].x = vertices[5].x - offset_x + wobble_x;
-                vertices[0].y = vertices[5].y - offset_y + wobble_y;
-                vertices[2].x = vertices[5].x + offset_x + wobble_x;
-                vertices[2].y = vertices[5].y + offset_y + wobble_y;
+                offset.x = width_scale * perpendicular.x;
+                offset.y = width_scale * perpendicular.y;
+                vertices[0].x = vertices[5].x - offset.x + wobble_x;
+                vertices[0].y = vertices[5].y - offset.y + wobble_y;
+                vertices[2].x = vertices[5].x + offset.x + wobble_x;
+                vertices[2].y = vertices[5].y + offset.y + wobble_y;
                 vertices[0].z = vertices[5].z;
                 vertices[2].z = vertices[5].z;
                 NuPrimPushCoordinateSystem2(1);
