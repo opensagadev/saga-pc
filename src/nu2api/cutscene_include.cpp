@@ -3842,8 +3842,7 @@ extern "C" {
         f32 blend;
         f32 start;
         i32 layers;
-        i32 magic = locator->animation->prefix.header.magic;
-        if (magic < 0x414e4934 || magic > 0x414e4935) {
+        if (locator->animation->prefix.header.magic < 0x414e4934 || locator->animation->prefix.header.magic > 0x414e4935) {
             return;
         }
         state = (CUT_LOOKAT_STATE *)instance->effect.index;
