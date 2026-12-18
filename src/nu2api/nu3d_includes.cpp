@@ -2645,8 +2645,8 @@ bool OccluderSet::IsOccludedSphere(NUVEC const *center, f32 radius) {
         bool clockwise = cross.z > 0.0f;
         __declspec(align(16)) NUVEC4 normal;
         normal.z = normal.w = 0.0f;
-        i32 edge;
-        for (edge = 0; edge != 4; ++edge) {
+        bool inside = true;
+        for (i32 edge = 0; edge != 4; ++edge) {
             i32 start = edge;
             i32 end = (edge + 1) % 4;
             if (!clockwise) {
@@ -2665,10 +2665,11 @@ bool OccluderSet::IsOccludedSphere(NUVEC const *center, f32 radius) {
             delta.z = 0.0f;
             f32 distance = Nu3dIncludesVuVecDot(*(VuVec *)&normal, *(VuVec *)&delta);
             if (distance - screen_radius < 0.0) {
+                inside = false;
                 break;
             }
         }
-        if (edge == 4) {
+        if (inside) {
             return true;
         }
     }
@@ -2694,7 +2695,7 @@ bool OccluderSet::IsOccludedOBB(NUVEC const *minimum, NUVEC const *maximum, NUMT
     } else {
         NuAnimMtxCopyPrivate(&transform, &projection_matrix);
     }
-    for (u32 i = 0; i < sizeof(corners) / sizeof(corners[0]); ++i) {
+    for (u32 i = 0; i != sizeof(corners) / sizeof(corners[0]); ++i) {
         NuVec4MtxTransform(&corners[i], &corners[i].xyz, &transform);
         if (corners[i].w <= 0.0f) {
             return false;
@@ -2716,7 +2717,7 @@ bool OccluderSet::IsOccludedOBB(NUVEC const *minimum, NUVEC const *maximum, NUMT
         if (max_y < y) {
             max_y = y;
         }
-        if (min_depth > corners[i].w) {
+        if (corners[i].w < min_depth) {
             min_depth = corners[i].w;
         }
     }
