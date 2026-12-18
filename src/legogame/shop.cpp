@@ -1904,7 +1904,7 @@ void DrawSubItems(void) {
                             blank = &toolblank;
                         }
                     }
-                    rotation = (u16)(id * 0x1555 - (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25 * -65536.0));
+                    rotation = (u16)(id * 0x1555 - (u16)(i32)((f64)(NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25f) * -65536.0));
                     film = &cutfilm_unlocked;
                 } else {
                     blank = &cutblank;
