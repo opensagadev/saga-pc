@@ -87,6 +87,26 @@ typedef struct NUVEC4 { // size 0x10
         return result;
     }
 
+    NUVEC4 operator-() const {
+        __declspec(align(16)) NUVEC4 result;
+        result.x = -x;
+        result.y = -y;
+        result.z = -z;
+        result.w = 1.0f;
+        return result;
+    }
+
+    NUVEC4 &Set(const NUVEC4 &v) {
+        f32 new_y = v.y;
+        f32 new_z = v.z;
+        f32 new_w = v.w;
+        x = v.x;
+        y = new_y;
+        z = new_z;
+        w = new_w;
+        return *this;
+    }
+
     void SetXYZW(f32 new_x, f32 new_y, f32 new_z, f32 new_w);
     void NormaliseXYZ();
     NUVEC4 &SetPoint(const NUVEC &v);

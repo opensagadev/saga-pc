@@ -7234,12 +7234,12 @@ address,symbol,size,ctype
 0x5c1b70,_fun_005c1b70,31,
 0x5c1b90,_fun_005c1b90,31,
 0x5c1bb0,_fun_005c1bb0,46,
-0x5c1be0,_fun_005c1be0,59,
+0x5c1be0,?Set@NUVEC4@@QAEAAU1@ABU1@@Z,59,"NUVEC4 &__thiscall NUVEC4::Set(const NUVEC4 &v)"
 0x5c1c20,?LengthSq@NUVEC4@@QBEMXZ,33,"f32 __thiscall NUVEC4::LengthSq() const"
 0x5c1c50,_fun_005c1c50,22,
 0x5c1c70,?Dot@NUVEC4@@QBEMABU1@@Z,35,"f32 __thiscall NUVEC4::Dot(const NUVEC4 &other) const"
 0x5c1ca0,_fun_005c1ca0,31,
-0x5c1cc0,_fun_005c1cc0,42,
+0x5c1cc0,??GNUVEC4@@QBE?AU0@XZ,42,"NUVEC4 __thiscall NUVEC4::operator-() const"
 0x5c1cf0,??XNUVEC4@@QAEAAU0@M@Z,33,"NUVEC4 &__thiscall NUVEC4::operator*=(f32 scale)"
 0x5c1d20,??_0NUVEC4@@QAEAAU0@M@Z,45,"NUVEC4 &__thiscall NUVEC4::operator/=(f32 scale)"
 0x5c1d50,??DNUVEC4@@QBE?AU0@M@Z,42,"NUVEC4 __thiscall NUVEC4::operator*(f32 scale) const"
