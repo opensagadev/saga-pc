@@ -804,7 +804,7 @@ extern "C" void DrawFadeScreenWipe(void) {
                 colours[3] = 0;
                 x = 0;
                 width = (i32)(edge * 10240.0f);
-                gradient_position = width;
+                gradient_position = (i32)(edge * 10240.0f);
             } else {
                 edge = 1.0f - FadeSys.fade;
                 colours[0] = 0;
@@ -833,7 +833,7 @@ extern "C" void DrawFadeScreenWipe(void) {
                 colours[3] = 0;
                 x = 0;
                 width = (i32)(edge * 10240.0f);
-                gradient_position = width;
+                gradient_position = (i32)(edge * 10240.0f);
             }
         }
         NuRndrGradRect2di(gradient_position - 0x10, -0x10, 0x410, 0xe10, colours, FadeMtl2);
@@ -847,7 +847,7 @@ extern "C" void DrawFadeScreenWipe(void) {
                 colours[3] = 0;
                 y = 0;
                 height = (i32)(edge * 3584.0f);
-                gradient_position = height;
+                gradient_position = (i32)(edge * 3584.0f);
             } else {
                 edge = 1.0f - FadeSys.fade;
                 colours[0] = 0;
@@ -876,7 +876,7 @@ extern "C" void DrawFadeScreenWipe(void) {
                 colours[3] = 0;
                 y = 0;
                 height = (i32)(edge * 3584.0f);
-                gradient_position = height;
+                gradient_position = (i32)(edge * 3584.0f);
             }
         }
         NuRndrGradRect2di(-0x10, gradient_position - 0x10, 0x2810, 0x176, colours, FadeMtl2);
