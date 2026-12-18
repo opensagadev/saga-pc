@@ -133,6 +133,18 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* Extracts the top three entries of a matrix column as a direction. */
+VuVec VuMtx::fun_005c1eb0(i32 column) const {
+    const f32 *elements = &matrix.m00;
+    const i32 row_width = sizeof(matrix.rows[0]) / sizeof(f32);
+    VuVec value;
+    value.x = elements[column];
+    value.y = elements[column + row_width];
+    value.z = elements[column + 2 * row_width];
+    value.w = 0.0f;
+    return value;
+}
+
 /* The animation load failure report. Its print is compiled out of the shipped build; what is left stores through a pointer to its own
  * local, which emits nothing but keeps every call. */
 extern "C" void PCAnimationLoadFailureNoOp(char *path, ...) {
