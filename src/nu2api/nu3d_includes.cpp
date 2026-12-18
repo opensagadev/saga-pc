@@ -2755,12 +2755,13 @@ bool OccluderSet::IsOccludedOBB(NUVEC const *minimum, NUVEC const *maximum, NUMT
             normal.y = -(second.x - first.x);
             NuVecNorm(&normal.xyz, &normal.xyz);
             normal.z = normal.w = 0.0f;
-            for (u32 corner = 0; corner < sizeof(corners) / sizeof(corners[0]); ++corner) {
+            for (i32 corner = 0; corner != 8; ++corner) {
                 NUVEC delta;
                 delta.x = corners[corner].x - first.x;
                 delta.y = corners[corner].y - first.y;
                 delta.z = 0.0f;
-                if ((delta.y * normal.y + normal.x * delta.x + delta.z * normal.z) < 0.01f) {
+                f32 distance = delta.y * normal.y + normal.x * delta.x + delta.z * normal.z;
+                if (distance < 0.01f) {
                     separated = true;
                     break;
                 }
