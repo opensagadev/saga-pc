@@ -13,6 +13,10 @@
 - [ci-checks.md](ci-checks.md): every house rule CI enforces, with the command that checks it.
 - [tools.md](tools.md): every tool, what it does and how to run it.
 
+## Mod development plans
+
+- [Four-player online co-op](multiplayer/README.md): prior co-op research, architecture, engine investigation, implementation milestones and automated QA for a separate PC mod.
+
 ## Compiler: why code matches or not
 
 Read these before matching work. [compiler/README.md](compiler/README.md) is the overview and working method.

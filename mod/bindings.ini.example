@@ -1,0 +1,7 @@
+; Copy this file to bindings.ini beside saga-multiplayer.dll after inspecting
+; the exact game executable used for the development runtime.
+[executable]
+machine=014c
+image_base=00400000
+image_size=00000000
+sha256=REPLACE_WITH_64_HEX_DIGITS

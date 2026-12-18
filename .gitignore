@@ -3,6 +3,7 @@ build/
 res/*
 !res/.gitignore
 !res/README.md
+/mod/bindings.ini
 __pycache__/
 *.pyc
 *.obj
