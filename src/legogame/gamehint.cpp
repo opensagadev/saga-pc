@@ -65,7 +65,6 @@ void DrawHint_LSW(HINT *hint, i32 max_lines) {
     i32 colour_index;
     i32 colours[3];
     char expanded[1024];
-    LEVEL_OBJECT_RUNTIME *icon;
     if (hint == NULL || FadeSys.fade != 0.0f) {
         return;
     }
@@ -109,13 +108,13 @@ void DrawHint_LSW(HINT *hint, i32 max_lines) {
         return;
     }
     wave_x = (f32)(((f64)icon_x - (f64)-1.1f) * (f64)NU_SIN_LUT((i32)((f64)alpha * 16384.0)) - (f64)1.1f);
-    icon = &WORLD->level_objects[0xd4];
     DrawPanel3DObjectNoAlpha(wave_x, text_y, 1.0f, 0.5f, 0.5f, 0.5f, 0,
-                             (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 2.5f) / 2.5 * 65536.0), 0, &icon->special, 2);
+                             (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 2.5f) / 2.5 * 65536.0), 0, &WORLD->level_objects[0xd4].special,
+                             2);
     if (alignment == 0) {
-        icon = &WORLD->level_objects[0xd4];
         DrawPanel3DObjectNoAlpha(-wave_x, text_y, 1.0f, 0.5f, 0.5f, 0.5f, 0,
-                                 (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 2.5f) / 2.5 * 65536.0), 0, &icon->special, 2);
+                                 (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 2.5f) / 2.5 * 65536.0), 0,
+                                 &WORLD->level_objects[0xd4].special, 2);
     }
 }
 
