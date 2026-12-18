@@ -21143,7 +21143,7 @@ extern "C" {
         }
     }
 
-    static void drawPartialPortal(NUVEC *maximum, NUPORTAL *portal, NUGSCNROOM *room, NUVEC *minimum) {
+    static void drawPartialPortal(NUPORTAL *portal, NUGSCNROOM *room, NUVEC *minimum, NUVEC *maximum) {
         NUVEC rays[4];
         NUVEC corners[4];
         NUVEC nearest;
@@ -21229,7 +21229,7 @@ extern "C" {
                                     &portal_maximum)) {
             return 0;
         }
-        drawPartialPortal(&portal_maximum, portal, room, &portal_minimum);
+        drawPartialPortal(portal, room, &portal_minimum, &portal_maximum);
         *result = buildFrustrum(&portal_minimum, &portal_maximum, room_id);
         return 1;
     }
