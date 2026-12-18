@@ -25516,14 +25516,14 @@ extern "C" {
                                 skipped_individuals = clump->element_count - EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP;
                                 clump->element_count = EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP;
                             }
-                            for (element = 0; element < clump->element_count; ++element) {
-                                GetIndGrassClump(individual, element)->position.x = EdFileReadFloat();
-                                GetIndGrassClump(individual, element)->position.y = EdFileReadFloat();
-                                GetIndGrassClump(individual, element)->position.z = EdFileReadFloat();
-                                GetIndGrassClump(individual, element)->scale = EdFileReadFloat();
-                                GetIndGrassClump(individual, element)->rotation_z = EdFileReadShort();
-                                GetIndGrassClump(individual, element)->rotation_y = EdFileReadShort();
-                            }
+                        }
+                        for (element = 0; element < clump->element_count; ++element) {
+                            GetIndGrassClump(individual, element)->position.x = EdFileReadFloat();
+                            GetIndGrassClump(individual, element)->position.y = EdFileReadFloat();
+                            GetIndGrassClump(individual, element)->position.z = EdFileReadFloat();
+                            GetIndGrassClump(individual, element)->scale = EdFileReadFloat();
+                            GetIndGrassClump(individual, element)->rotation_z = EdFileReadShort();
+                            GetIndGrassClump(individual, element)->rotation_y = EdFileReadShort();
                         }
                         for (element = 0; element < skipped_individuals; ++element) {
                             EdFileReadFloat();
