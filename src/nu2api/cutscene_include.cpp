@@ -4298,9 +4298,8 @@ extern "C" {
             }
         } else if ((type->flags & CUTLOCATOR_FUNCTION) != 0) {
             if (type->function_index != 0xffff) {
-                CUT_LOCATOR_FUNCTION_ENTRY *entry = &CutSceneLocatorFunctions[type->function_index];
-                if (entry->update != NULL) {
-                    entry->update(owner, system, instance, locator, frame, parent, paused);
+                if (CutSceneLocatorFunctions[type->function_index].update != NULL) {
+                    CutSceneLocatorFunctions[type->function_index].update(owner, system, instance, locator, frame, parent, paused);
                 }
             }
         } else if ((type->flags & CUTLOCATOR_VFX) != 0) {
