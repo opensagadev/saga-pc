@@ -30,14 +30,21 @@ why and what the original most likely looked like. Do not coax the compiler.
 - Extra blocks `{ }` that only steer the compiler.
 - `volatile` on data that is not shared.
 - Constant-first comparisons (`0 == x`).
+- `__declspec(noinline)`, `__forceinline` and other marks that force an inlining decision. The original
+  had none; the compiler decided per call site ([inlining.md](compiler/inlining.md)).
+- A cast, declaration or reference whose only effect is to shift the unit's symbol numbers
+  ([symbol-ids.md](compiler/symbol-ids.md)).
 
-A function that matches only with one of these stays unmatched. Casts that have no effect on the code are
-removed.
+A function that matches only with one of these stays unmatched. A cast with no effect on the code is
+removed, except an explicit narrowing cast on an assignment or argument (`u8 b = (u8)value;`), which is
+ordinary source and may stay.
 
 ## What is already in the tree
 
 - Existing `goto` statements stay until their function is reworked. Do not add new ones.
   `python3 tools/scan/oddscan.py --list --class goto` lists them.
+- Existing inlining marks and symbol-number casts stay until their function or unit is reworked, like the
+  `goto` statements. Do not add new ones.
 - Unavoidable unnatural source that is already in the tree carries `// MATCH-EXCEPTION:` with the reason.
   Do not add a new exception without the project owner's agreement.
 
