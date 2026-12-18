@@ -4406,11 +4406,11 @@ f32 BezierLineLength(VuVec &start, VuVec &first_control, VuVec &end, VuVec &seco
     VuVecCopy(points[4], (points[0] + points[2]) * 0.5);
     VuVecCopy(points[5], (points[3] + points[4]) * 0.5);
     VuVec error = (start + end) * 0.5 - points[5];
-    f32 length;
-    if (!(NuFsqrt(error.x * error.x + error.y * error.y + error.z * error.z) < BezierLineTolerance) &&
-        bezierline_depth < BezierLineMaxDepth) {
+    f32 length = NuFsqrt(error.x * error.x + error.y * error.y + error.z * error.z);
+    if (!(length < BezierLineTolerance) && bezierline_depth < BezierLineMaxDepth) {
         bezierline_depth++;
-        length = BezierLineLength(start, points[1], points[5], points[3]) + BezierLineLength(points[5], points[4], end, points[2]);
+        length = BezierLineLength(start, points[1], points[5], points[3]);
+        length += BezierLineLength(points[5], points[4], end, points[2]);
         bezierline_depth--;
         return length;
     }
