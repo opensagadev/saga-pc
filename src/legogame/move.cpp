@@ -10949,17 +10949,17 @@ void GameObjectStuffAfterAnimation(void) {
                     NuVecMtxRotate(&scratch.motion.velocity, &scratch.motion.velocity, &matrix);
                     {
                         part = Default_ADDPART;
-                        part.velocity = &scratch.motion.velocity;
                         part.matrix = &matrix;
+                        part.velocity = &scratch.motion.velocity;
                         part.part_id = 90;
-                        part.flags = PART_FLAG_KEEP_OFF_SCREEN;
                         part.gravity = -10.0f;
-                        part.start_radius = 0.05f;
                         part.end_radius = 0.05f;
+                        part.start_radius = 0.05f;
                         part.special = &WORLD->level_objects[90].special;
-                        part.stop_fn = PartStop_Flickerer;
+                        part.flags = PART_FLAG_KEEP_OFF_SCREEN;
                         part.update_fn = PartUpdate_Basketball;
                         part.impact_fn = PartImpact_Basketball;
+                        part.stop_fn = PartStop_Flickerer;
                         part.draw_fn = PartDraw_Flickerer;
                         part.time_step = FRAMETIME;
                         AddPart(&part);
@@ -11041,10 +11041,10 @@ void GameObjectStuffAfterAnimation(void) {
                 }
                 part.owner = object;
                 part.hostility_group = object->object_id;
-                part.move_fn = BobaRocket_Move;
                 part.kill_fn = BobaRocket_Kill;
-                part.collision_fn = PartCollide_3D;
+                part.move_fn = BobaRocket_Move;
                 part.deflect_fn = BobaRocket_Deflect;
+                part.collision_fn = PartCollide_3D;
                 part.time_step = FRAMETIME;
                 part.gravity = 0.0f;
                 part.fade_time =
@@ -11065,9 +11065,9 @@ void GameObjectStuffAfterAnimation(void) {
         if ((object->player.flags_e20 & 0x02000000) != 0 && object->player.force_target != NULL) {
             GAMEOBJECT *target = object->player.force_target;
             NUVEC *origin = GetZapOrigin(object);
-            NuLgtLaser(testlaser_type, testlaser_sizew, testlaser_sizel, testlaser_sizewab, origin, &delta,
-                       object->id == id_R2Q5 ? 0xff202080u : 0xff808040u, testlaser_endw,
-                       NuVecDist(&target->collision_position, origin, &delta));
+            f32 length = NuVecDist(&target->collision_position, origin, &position);
+            NuLgtLaser(testlaser_type, testlaser_sizew, testlaser_sizel, testlaser_sizewab, origin, &position,
+                       object->id == id_R2Q5 ? 0xff202080u : 0xff808040u, testlaser_endw, length);
         }
         if (drawn && (object->character_data->model_flags & CHARACTER_MODEL_JEDI) != 0 && object->player.weapon_scale == 1.0f) {
             i32 blade;
@@ -11101,18 +11101,16 @@ void GameObjectStuffAfterAnimation(void) {
                         }
                     }
                     if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
-                        NUVEC *first = &points[0];
-                        NUVEC *second = &points[1];
                         i32 hit = 0;
-                        i32 direction;
-                        for (direction = 0; direction < 2; ++direction) {
-                            NuVecSub(&delta, second, first);
-                            if (NewRayCastScaleYMask(first, &delta, 0.0f, 1.0f, 0, GetSurfaceInfoDefaultMask.word | 0x1f) != 0) {
+                        i32 side;
+                        for (side = 0; side < 2; ++side) {
+                            NuVecSub(&delta, &points[1 - side], &points[side]);
+                            if (NewRayCastScaleYMask(&points[side], &delta, 0.0f, 1.0f, 0, GetSurfaceInfoDefaultMask.word | 0x1f) != 0) {
                                 f32 fraction = NewRayCastGetTOFI();
                                 NUVEC *position = &scratch.shared.position;
-                                position->x = first->x + (second->x - first->x) * fraction;
-                                position->y = first->y + (second->y - first->y) * fraction;
-                                position->z = first->z + (second->z - first->z) * fraction;
+                                position->x = points[side].x + (points[1 - side].x - points[side].x) * fraction;
+                                position->y = points[side].y + (points[1 - side].y - points[side].y) * fraction;
+                                position->z = points[side].z + (points[1 - side].z - points[side].z) * fraction;
                                 if (object->id == id_GRIEVOUS && (blade == 1 || blade == 2) &&
                                     (object->player_index == -1 ||
                                      (!Cheat_IsOn(25) && (object->player_index == -1 || !Player_HasPurpleForce(object))))) {
@@ -11130,10 +11128,6 @@ void GameObjectStuffAfterAnimation(void) {
                                     }
                                 }
                                 hit = 1;
-                            }
-                            if (direction == 0) {
-                                first = &points[1];
-                                second = &points[0];
                             }
                         }
                         if (hit && SaberSparksTimer <= 0.0f && object->anim_blending == 0 &&
@@ -11216,7 +11210,7 @@ void GameObjectStuffAfterAnimation(void) {
             u16 angle = (u16)qrand();
             position.x = object->position.x + radius * NuTrigTable[angle >> 1];
             position.y = (object->position.y + object->character_bottom * object->origin_scale) + 0.05f;
-            position.z = object->position.z + radius * NuTrigTable[((u16)(angle + 0x4000) >> 1) & 0x7fff];
+            position.z = object->position.z + radius * NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
             PowerUp_Particles(WORLD, &position);
         }
     }

@@ -1289,6 +1289,7 @@ void PC_CONTROL_SCREEN::Draw(void) {
         draw_background(0.0f, 0.0f, fade);
     }
     f32 label_x = 0.0f;
+    f32 brightness = 1.0f;
     if (player_count > 1) {
         left = (f32)(label_x - 0.6499999761581421);
         right = (f32)(label_x + 0.6499999761581421);
@@ -1311,7 +1312,7 @@ void PC_CONTROL_SCREEN::Draw(void) {
         label_x = 0.3f;
     }
     DrawText(PcControlText[2], 0.0f, 0.9f, 0.0f, 0x40, 2.0f, 2.0f, 0x80ff2080, 2, 0.0f);
-    f32 pulse = (f32)(pulse_level + pulse_level * 0.5);
+    f32 pulse = (f32)(pulse_level * 0.5 + 0.5);
     if (missing_binding) {
         missing_colour = ScaleColour(pulse, pulse, 0x800000ff);
     }
@@ -1381,7 +1382,6 @@ void PC_CONTROL_SCREEN::Draw(void) {
             u32 binding1 = player1_colour;
             u32 label_colour = item->kind == 4 ? 0x80408040 : 0x80408080;
             i32 capturing = 0;
-            f32 brightness = pulse;
             if (capture_state != 2) {
                 brightness = (f32)(1.0 + item->pulse * 0.5);
                 if (r == selected_row && index == row->selected) {
@@ -1418,7 +1418,7 @@ void PC_CONTROL_SCREEN::Draw(void) {
                     }
                     f32 intensity = 1.0f;
                     if (p == selected_player && r == selected_row && index == row->selected) {
-                        intensity = brightness;
+                        intensity = pulse;
                     }
                     if ((item->flags & PC_CONTROL_ITEM_UNBOUND_SELECTED) || p != selected_player) {
                         intensity = (f32)(intensity * 0.4000000059604645);
@@ -1491,10 +1491,11 @@ void PC_CONTROL_SCREEN::Draw(void) {
         PcInputSetMouseField(0);
         char *prompt_left = 0;
         char *prompt_right = 0;
+        char *prompt_back = 0;
         switch (capture_state) {
             case 0:
                 if (!drop_in) {
-                    prompt_right = PcControlText[33];
+                    prompt_back = PcControlText[33];
                 }
                 if (ports[selected_player] >= 0) {
                     PC_CONTROL_ITEM *item = &row->items[row->selected];
@@ -1508,7 +1509,13 @@ void PC_CONTROL_SCREEN::Draw(void) {
                         prompt_left = PcControlText[26];
                     }
                 }
-                break;
+                if (prompt_left) {
+                    QueueText(prompt_left, primary, -0.8f, 0.0f, 0x40, 2.0f, 1.0f, 0x80c0c0c0, 1.0f, 0.54f, 0);
+                }
+                if (prompt_back) {
+                    QueueText(prompt_back, secondary, -0.8f, 0.0f, 0x40, 2.0f, 1.0f, 0x80c0c0c0, 1.0f, 0.54f, 0);
+                }
+                continue;
             case 1:
                 prompt_left = PcControlText[4];
                 break;

@@ -3554,14 +3554,14 @@ attributed_hit:
     } else {
         health = 0;
     }
-    no_impact = 0;
+    no_impact =
+        health <= 0 && players_cannot_exit_speeder && target->id == id_SPEEDERBIKE && target->player.rider && target->player_index != -1;
     if (health <= 0) {
-        no_impact = players_cannot_exit_speeder && target->id == id_SPEEDERBIKE && target->player.rider && target->player_index != -1;
         if ((target->character_data->model_flags & CHARACTER_MODEL_ONLY_ACTIVE_WHEN_TAKEN_OVER) && !ObjIsTargetSpeeder(target) &&
             !no_impact) {
             coins = 0;
             if (((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) && target->player.coin_packet &&
-                target->player.coin_packet->coins && BonusWinner == -1) {
+                target->player.coin_packet->coins > 0 && BonusWinner == -1) {
                 coins = LoseCoins(target, 1);
             }
             AddPickups(coins, 0, 0, 0, &target->collision_position, NULL, 2.0f, attacker ? attacker->player_index : -1, 1.0f, 2000000.0f,
@@ -3647,10 +3647,11 @@ attributed_hit:
         hearts = 0;
         coins = 0;
         if (target->player_index != -1) {
+            if ((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) && target->player.coin_packet &&
+                target->player.coin_packet->coins > 0 && BonusWinner == -1) {
+                coins = LoseCoins(target, 1);
+            }
             if ((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
-                if (target->player.coin_packet && target->player.coin_packet->coins && BonusWinner == -1) {
-                    coins = LoseCoins(target, 1);
-                }
                 if (!BuildUpTotal) {
                     BuildUpScale = 1.5f;
                 }
@@ -3669,11 +3670,11 @@ attributed_hit:
             DropTorpedoPickups(target->player.torpedo, target->player.torpedo->count);
         }
         if (!parts_angle) {
-            if (!attacker) {
-                parts_angle = NULL;
-            } else if (flags & (OBJHIT_PUNCH | OBJHIT_EXPLOSION)) {
+            if (attacker && (flags & (OBJHIT_PUNCH | OBJHIT_EXPLOSION))) {
                 computed_angle = NuAtan2D(target->position.x - attacker->position.x, target->position.z - attacker->position.z);
                 parts_angle = (i16 *)(&computed_angle);
+            } else {
+                parts_angle = NULL;
             }
         }
         if (WORLD->current_level == VADERC_LDATA && !netclient) {
@@ -3705,7 +3706,7 @@ attributed_hit:
             KillParts(target->player.rider, -1, target->player.rider->id == id_BODYGUARD ? 4 : -1, 1, 0.0f, 0, (u16 *)(parts_angle));
             KillGameObject(target->player.rider, KILL_REASON_KILLED, 0);
         }
-        KillParts(target, -1, id_BODYGUARD == target->id ? 4 : -1, 1, throw_up ? 1.0f : 0.0f, 0, (u16 *)(parts_angle));
+        KillParts(target, -1, target->id == id_BODYGUARD ? 4 : -1, 1, throw_up ? 1.0f : 0.0f, 0, (u16 *)(parts_angle));
         KillGameObject(target, KILL_REASON_KILLED, 0);
         if ((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
             GameCam_Judder(GameCam, 0.2f, 0, NULL);
@@ -3775,7 +3776,7 @@ finish:
     return result;
 refill:
     coins = 0;
-    if (((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) && target->player.coin_packet && target->player.coin_packet->coins &&
+    if (((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) && target->player.coin_packet && target->player.coin_packet->coins > 0 &&
         BonusWinner == -1) {
         coins = LoseCoins(target, 1);
     }

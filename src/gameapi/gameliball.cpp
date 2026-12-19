@@ -3493,16 +3493,19 @@ extern "C" {
                         if (!(interval <= 0.02f)) {
                             control->expiry_time += interval;
                             AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
-                            continue;
+                        } else {
+                            freechunkcontrols[--freechunkcontrolsptr] = control;
+                            control->particle_chunk = NULL;
                         }
+                    } else {
+                        freechunkcontrols[--freechunkcontrolsptr] = control;
+                        control->particle_chunk = NULL;
                     }
+                } else {
+                    freechunkcontrols[--freechunkcontrolsptr] = control;
+                    control->particle_chunk = NULL;
                 }
-                freechunkcontrols[--freechunkcontrolsptr] = control;
-                control->particle_chunk = NULL;
-                continue;
-            }
-
-            if (control->active == 6) {
+            } else if (control->active == 6) {
                 NUVEC normal = {1.0f, 0.0f, 0.0f};
                 DEBRISPARTICLE *particle = &control->particle_chunk->particles[control->particle_index];
                 f32 value;
@@ -3523,10 +3526,7 @@ extern "C" {
                 particle->position.z = particle->position.z - (new_z - old_z);
                 freechunkcontrols[--freechunkcontrolsptr] = control;
                 control->particle_chunk = NULL;
-                continue;
-            }
-
-            if (control->active == 3) {
+            } else if (control->active == 3) {
                 --freedebchkptr;
                 freedebchunks[freedebchkptr] = control->particle_chunk;
                 for (i = 0; i < 32; ++i) {
@@ -3535,10 +3535,7 @@ extern "C" {
                 }
                 freechunkcontrols[--freechunkcontrolsptr] = control;
                 control->particle_chunk = NULL;
-                continue;
-            }
-
-            if (control->active == 8) {
+            } else if (control->active == 8) {
                 --freedebchkptrg;
                 freedebchunksglass[freedebchkptrg] = control->particle_chunk;
                 for (i = 0; i < 12; ++i) {
@@ -3547,26 +3544,17 @@ extern "C" {
                 }
                 freechunkcontrols[--freechunkcontrolsptr] = control;
                 control->particle_chunk = NULL;
-                continue;
-            }
-
-            if (control->active == 2) {
+            } else if (control->active == 2) {
                 LinkDmaParticalSets(&control->particle_chunk, 1);
                 control->active = 3;
                 control->expiry_time += 0.1f;
                 AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
-                continue;
-            }
-
-            if (control->active == 9) {
+            } else if (control->active == 9) {
                 LinkDmaParticalSets(&control->particle_chunk, 1);
                 control->active = 8;
                 control->expiry_time += 0.1f;
                 AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
-                continue;
-            }
-
-            if (control->active == 0 || control->active == 7) {
+            } else if (control->active == 0 || control->active == 7) {
                 for (i = 0; i < debrischunks + debrischunksglass; ++i) {
                     if (ParticleChunkToRender[i].particle_chunk == control->particle_chunk) {
                         RemoveChunkFromRenderStack(&ParticleChunkToRender[i],
@@ -3584,10 +3572,7 @@ extern "C" {
                     control->active = 9;
                 }
                 AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
-                continue;
-            }
-
-            if (control->active == 1) {
+            } else if (control->active == 1) {
                 DEBRIS_INFO *effect = debtab[control->owner->effect_index];
                 i32 chunk_index = 0;
                 for (i = 0; i < control->owner->allocated_chunk_count; ++i) {
@@ -3654,7 +3639,6 @@ extern "C" {
                 control->expiry_time += 0.1f;
                 control->active = effect->particle_type == DEBRIS_PARTICLE_GLASS ? 9 : 2;
                 AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
-                continue;
             }
         }
         DebrisReleaseControlStackLock();
