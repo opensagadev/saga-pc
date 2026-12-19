@@ -567,3 +567,7 @@ A rotated loop has one bottom test. Two backward `jmp top` come from an **unrota
   `if`/`else` and VC8 merged the identical tails (`SpeedBlur_Apply`).
 - Two calls with the same argument registers are merged into one block placed at the site whose `if`
   body it is; they merge only when both sites use the same registers (`SuperCarry_SetTargetMom`).
+- A call whose result test is shared with another call's (`call A / jmp L` where `L: add esp, 4 / test
+  eax, eax / je skip` follows call B) is a separate guard of its own, `if (x == 0) continue; if (A() ==
+  0) continue;`, not `x == 0 || A() == 0`: only the separate statement leaves the call's test as the
+  same tail as B's (`Player_ToggleCharacter`, exact).

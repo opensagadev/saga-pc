@@ -2388,8 +2388,6 @@ NUDATHDR *NuDatOpenEx(const char *filepath, VARIPTR *arena, i32 *size_out, i16 m
         }
         NuFileError();
         NuFileClose(file);
-        nufile_buffering_enabled = saved_buffering;
-        return NULL;
     }
     nufile_buffering_enabled = saved_buffering;
     return NULL;

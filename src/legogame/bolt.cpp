@@ -186,10 +186,7 @@ i32 BoltType_FindIDByCreature(GAMEOBJECT *object, i32 fallback) {
         }
         return fallback;
     }
-    if (id == id_SENTRYDROID) {
-        return 0;
-    }
-    if (id == id_KAMINO_DROID) {
+    if (id == id_SENTRYDROID || id == id_KAMINO_DROID) {
         return 0;
     }
     return fallback;

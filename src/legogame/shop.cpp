@@ -774,8 +774,7 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
                 return 1;
             }
             AddToCompletionPoints(POINTS_PER_CHARACTER);
-            BuyShopItem(items, index, 1);
-            return 1;
+            break;
         case SHOP_SHELF_HINTS:
             id = items[index].item_id;
             if (items[index].unlocked == 1 || items[index].price == 0) {

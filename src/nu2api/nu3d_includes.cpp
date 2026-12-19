@@ -2651,12 +2651,11 @@ bool OccluderSet::IsOccludedSphere(NUVEC const *center, f32 radius) {
         for (i32 edge = 0; edge != 4; ++edge) {
             i32 start;
             i32 end;
+            start = edge;
+            end = (edge + 1) % 4;
             if (!clockwise) {
-                start = 3 - edge;
-                end = 3 - (edge + 1) % 4;
-            } else {
-                start = edge;
-                end = (edge + 1) % 4;
+                start = 3 - start;
+                end = 3 - end;
             }
 
             const NUVEC4 &first = record.transformed[start];
@@ -4841,18 +4840,19 @@ extern "C" {
                         u16 type = *curve_types++;
                         switch (type) {
                             case ANI3_KEY_BYTE_BLEND: {
-                                v = *(u32 *)(keys + key_stride);
                                 value0 = ANI_GetKeyParts2(keys, &blend_bits);
+                                v = *(u32 *)(keys + key_stride);
                                 value1 = v & 0xff;
-                                next = (f32)value1;
-                                start = (f32)value0;
                                 first[i] =
-                                    ((next - start) * ANI_GetBlend2(blend_bits, quarter) + start) * scale_min->scale + scale_min->minimum;
+                                    (((f32)value1 - (f32)value0) * ANI_GetBlend2(blend_bits, quarter) + (f32)value0) * scale_min->scale +
+                                    scale_min->minimum;
                                 if (quarter < 3) {
-                                    second[i] = ((next - start) * ANI_GetBlend2(blend_bits, quarter + 1) + start) * scale_min->scale +
+                                    second[i] = (((f32)value1 - (f32)value0) * ANI_GetBlend2(blend_bits, quarter + 1) + (f32)value0) *
+                                                    scale_min->scale +
                                                 scale_min->minimum;
                                 } else {
-                                    second[i] = (((f32)keys[key_stride * 2] - next) * ANI_GetBlend2(v >> 8, 0) + next) * scale_min->scale +
+                                    second[i] = (((f32)keys[key_stride * 2] - (f32)value1) * ANI_GetBlend2(v >> 8, 0) + (f32)value1) *
+                                                    scale_min->scale +
                                                 scale_min->minimum;
                                 }
                                 keys += 4;
@@ -5024,18 +5024,19 @@ extern "C" {
                         u16 type = *curve_types++;
                         switch (type) {
                             case ANI3_KEY_BYTE_BLEND: {
-                                v = *(u32 *)(keys + key_stride);
                                 value0 = ANI_GetKeyParts2(keys, &blend_bits);
+                                v = *(u32 *)(keys + key_stride);
                                 value1 = v & 0xff;
-                                next = (f32)value1;
-                                start = (f32)value0;
                                 first[i] =
-                                    ((next - start) * ANI_GetBlend2(blend_bits, quarter) + start) * scale_min->scale + scale_min->minimum;
+                                    (((f32)value1 - (f32)value0) * ANI_GetBlend2(blend_bits, quarter) + (f32)value0) * scale_min->scale +
+                                    scale_min->minimum;
                                 if (quarter < 3) {
-                                    second[i] = ((next - start) * ANI_GetBlend2(blend_bits, quarter + 1) + start) * scale_min->scale +
+                                    second[i] = (((f32)value1 - (f32)value0) * ANI_GetBlend2(blend_bits, quarter + 1) + (f32)value0) *
+                                                    scale_min->scale +
                                                 scale_min->minimum;
                                 } else {
-                                    second[i] = (((f32)keys[key_stride * 2] - next) * ANI_GetBlend2(v >> 8, 0) + next) * scale_min->scale +
+                                    second[i] = (((f32)keys[key_stride * 2] - (f32)value1) * ANI_GetBlend2(v >> 8, 0) + (f32)value1) *
+                                                    scale_min->scale +
                                                 scale_min->minimum;
                                 }
                                 keys += 4;
@@ -5169,7 +5170,7 @@ extern "C" {
                     curve_types += 3;
                 } else {
                     for (i = 0; i < 3; ++i) {
-                        u32 type = *curve_types++;
+                        u16 type = *curve_types++;
                         if (type < 16) {
                             keys += KeyStructSizes[type];
                             ++scale_min;
@@ -5205,23 +5206,23 @@ extern "C" {
                     f32 dot;
                     i32 constant_count = 0;
                     for (i = 0; i < 3; ++i) {
-                        u32 type = *curve_types++;
+                        u16 type = *curve_types++;
                         if (type != ANI3_KEY_BYTE_BLEND) {
                             ++constant_count;
                             second[i] = first[i] = (f32)constants[type] * anim->scale + anim->minimum;
                         } else {
-                            v = *(u32 *)(keys + key_stride);
                             value0 = ANI_GetKeyParts2(keys, &blend_bits);
+                            v = *(u32 *)(keys + key_stride);
                             value1 = v & 0xff;
-                            next = (f32)value1;
-                            start = (f32)value0;
-                            first[i] =
-                                ((next - start) * ANI_GetBlend2(blend_bits, quarter) + start) * scale_min->scale + scale_min->minimum;
+                            first[i] = (((f32)value1 - (f32)value0) * ANI_GetBlend2(blend_bits, quarter) + (f32)value0) * scale_min->scale +
+                                       scale_min->minimum;
                             if (quarter < 3) {
-                                second[i] = ((next - start) * ANI_GetBlend2(blend_bits, quarter + 1) + start) * scale_min->scale +
+                                second[i] = (((f32)value1 - (f32)value0) * ANI_GetBlend2(blend_bits, quarter + 1) + (f32)value0) *
+                                                scale_min->scale +
                                             scale_min->minimum;
                             } else {
-                                second[i] = (((f32)keys[key_stride * 2] - next) * ANI_GetBlend2(v >> 8, 0) + next) * scale_min->scale +
+                                second[i] = (((f32)keys[key_stride * 2] - (f32)value1) * ANI_GetBlend2(v >> 8, 0) + (f32)value1) *
+                                                scale_min->scale +
                                             scale_min->minimum;
                             }
                             keys += 4;
@@ -5253,7 +5254,7 @@ extern "C" {
                     out += 4;
                 } else {
                     for (i = 3; i != 0; --i) {
-                        u32 type = *curve_types++;
+                        u16 type = *curve_types++;
                         if (type != ANI3_KEY_BYTE_BLEND) {
                             *out = (f32)constants[type] * anim->scale + anim->minimum;
                         } else {
@@ -5540,18 +5541,19 @@ extern "C" {
                         u32 type = *curve_types++;
                         switch (type) {
                             case ANI3_KEY_BYTE_BLEND: {
-                                v = *(u32 *)(keys + key_stride);
                                 value0 = ANI_GetKeyParts2(keys, &blend_bits);
+                                v = *(u32 *)(keys + key_stride);
                                 value1 = v & 0xff;
-                                next = (f32)value1;
-                                start = (f32)value0;
                                 first[i] =
-                                    ((next - start) * ANI_GetBlend2(blend_bits, quarter) + start) * scale_min->scale + scale_min->minimum;
+                                    (((f32)value1 - (f32)value0) * ANI_GetBlend2(blend_bits, quarter) + (f32)value0) * scale_min->scale +
+                                    scale_min->minimum;
                                 if (quarter < 3) {
-                                    second[i] = ((next - start) * ANI_GetBlend2(blend_bits, quarter + 1) + start) * scale_min->scale +
+                                    second[i] = (((f32)value1 - (f32)value0) * ANI_GetBlend2(blend_bits, quarter + 1) + (f32)value0) *
+                                                    scale_min->scale +
                                                 scale_min->minimum;
                                 } else {
-                                    second[i] = (((f32)keys[key_stride * 2] - next) * ANI_GetBlend2(v >> 8, 0) + next) * scale_min->scale +
+                                    second[i] = (((f32)keys[key_stride * 2] - (f32)value1) * ANI_GetBlend2(v >> 8, 0) + (f32)value1) *
+                                                    scale_min->scale +
                                                 scale_min->minimum;
                                 }
                                 keys += 4;
@@ -5753,18 +5755,19 @@ extern "C" {
                         u32 type = *curve_types++;
                         switch (type) {
                             case ANI3_KEY_BYTE_BLEND: {
-                                v = *(u32 *)(keys + key_stride);
                                 value0 = ANI_GetKeyParts2(keys, &blend_bits);
+                                v = *(u32 *)(keys + key_stride);
                                 value1 = v & 0xff;
-                                next = (f32)value1;
-                                start = (f32)value0;
                                 first[i] =
-                                    ((next - start) * ANI_GetBlend2(blend_bits, quarter) + start) * scale_min->scale + scale_min->minimum;
+                                    (((f32)value1 - (f32)value0) * ANI_GetBlend2(blend_bits, quarter) + (f32)value0) * scale_min->scale +
+                                    scale_min->minimum;
                                 if (quarter < 3) {
-                                    second[i] = ((next - start) * ANI_GetBlend2(blend_bits, quarter + 1) + start) * scale_min->scale +
+                                    second[i] = (((f32)value1 - (f32)value0) * ANI_GetBlend2(blend_bits, quarter + 1) + (f32)value0) *
+                                                    scale_min->scale +
                                                 scale_min->minimum;
                                 } else {
-                                    second[i] = (((f32)keys[key_stride * 2] - next) * ANI_GetBlend2(v >> 8, 0) + next) * scale_min->scale +
+                                    second[i] = (((f32)keys[key_stride * 2] - (f32)value1) * ANI_GetBlend2(v >> 8, 0) + (f32)value1) *
+                                                    scale_min->scale +
                                                 scale_min->minimum;
                                 }
                                 keys += 4;
@@ -15208,13 +15211,12 @@ extern "C" {
                 RndrStateUpdateFx(&state, sort->items);
             } else if ((scene->render_flags & (NUDISPLAY_RENDER_MATERIAL_ADDED | NUDISPLAY_RENDER_SCENE_ADDED)) != 0) {
                 for (i = 0; i < sort->nmtls; ++i) {
-                    i32 index = sort->mtl_first + i;
-                    NUDISPLAYLIST *list = scene->material_lists[index];
+                    NUDISPLAYLIST *list = scene->material_lists[sort->mtl_first + i];
                     NUMTL *material;
                     if (list->mtl_item->id != NUDLISTITEM_SKIP) {
                         continue;
                     }
-                    material = scene->display_materials[index];
+                    material = scene->display_materials[sort->mtl_first + i];
                     if (scene->local_state != NULL && (scene->render_flags & 4) != 0) {
                         if (list->mtl_last != list->first) {
                             DisplayListUpdateRenderState(list, scene->local_state);
@@ -15259,8 +15261,9 @@ extern "C" {
         if (PCDisplaySceneList.count > 0) {
             NUDISPLAY_LIST **scenes = PCDisplaySceneList.scenes;
             do {
-                if ((*scenes)->local_state != NULL) {
-                    RndrStateResetGlobalState((*scenes)->local_state);
+                NUDISPLAY_LIST *scene = *scenes;
+                if (scene->local_state != NULL) {
+                    RndrStateResetGlobalState(scene->local_state);
                 }
                 ++i;
                 ++scenes;

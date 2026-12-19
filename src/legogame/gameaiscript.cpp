@@ -6983,155 +6983,152 @@ extern "C" i32 Action_CnxController(struct AISYS *sys, struct AISCRIPTPROCESS *p
     gizmo_output = 0;
     target_type = AIPATHCNX_TARGET_SPECIAL;
     path = NULL;
-    if (first_time == 0) {
-        return 1;
-    }
-
-    for (index = 0; index < param_count; ++index) {
-        char *match;
-        u32 *flag_target;
-        i32 is_on;
-        char *value;
-        if (NuStrIStr(params[index], "on_frames") != NULL) {
-            continue;
-        }
-        match = NuStrIStr(params[index], (char *)("from="));
-        if (match != NULL) {
-            from = match + 5;
-            continue;
-        }
-        match = NuStrIStr(params[index], (char *)("to="));
-        if (match != NULL) {
-            to = match + 3;
-            continue;
-        }
-        match = NuStrIStr(params[index], "pathname=");
-        if (match != NULL) {
-            path = AISysFindPath(sys, match + 9);
-            continue;
-        }
-        if (NuStrIStr(params[index], "CheckVisible") != NULL) {
-            check_visible = 1;
-            continue;
-        }
-        if (NuStrIStr(params[index], "bothways") != NULL) {
-            both_ways = 1;
-            continue;
-        }
-
-        match = NuStrIStr(params[index], "on_flag");
-        if (match == NULL) {
-            match = NuStrIStr(params[index], "off_flag");
-        }
-        if (match == NULL) {
-            if ((match = NuStrIStr(params[index], "obj=")) != NULL) {
-                target_name = match + 4;
-                target_type = AIPATHCNX_TARGET_SPECIAL;
+    if (first_time != 0) {
+        for (index = 0; index < param_count; ++index) {
+            char *match;
+            u32 *flag_target;
+            i32 is_on;
+            char *value;
+            if (NuStrIStr(params[index], "on_frames") != NULL) {
                 continue;
             }
-            if ((match = NuStrIStr(params[index], "cutscene=")) != NULL) {
-                target_name = match + 9;
-                target_type = AIPATHCNX_TARGET_CUTSCENE;
-                continue;
-            }
-            if ((match = NuStrIStr(params[index], "buildit=")) != NULL) {
-                target_name = match + 8;
-                target_type = AIPATHCNX_TARGET_BUILDIT;
-                continue;
-            }
-            match = NuStrIStr(params[index], "fakeanimid=");
+            match = NuStrIStr(params[index], (char *)("from="));
             if (match != NULL) {
-                fake_animation_id = (i32)(AIParamToFloat(processor, match + 11));
-                target_type = AIPATHCNX_TARGET_FAKE_ANIMATION;
+                from = match + 5;
                 continue;
             }
-            match = NuStrIStr(params[index], "gizmo_output=");
+            match = NuStrIStr(params[index], (char *)("to="));
             if (match != NULL) {
-                gizmo_output = (i32)(AIParamToFloat(processor, match + 13));
+                to = match + 3;
                 continue;
             }
-            if ((match = NuStrIStr(params[index], "gizmo=")) != NULL) {
-                target_name = match + 6;
-                target_type = AIPATHCNX_TARGET_GIZMO;
-            } else if ((match = NuStrIStr(params[index], "flowbox=")) != NULL) {
-                target_name = match + NuStrLen("flowbox=");
-                target_type = AIPATHCNX_TARGET_FLOW;
-            } else if ((match = NuStrIStr(params[index], "blowup=")) != NULL) {
-                target_name = match + 7;
-                target_type = AIPATHCNX_TARGET_BLOWUP;
-            } else if ((match = NuStrIStr(params[index], "force=")) != NULL) {
-                target_name = match + 6;
-                target_type = AIPATHCNX_TARGET_FORCE;
-            } else if ((match = NuStrIStr(params[index], "obstacle=")) != NULL) {
-                target_name = match + 9;
-                target_type = AIPATHCNX_TARGET_OBSTACLE;
-            } else if ((match = NuStrIStr(params[index], "zipup=")) != NULL) {
-                target_name = match + 6;
-                target_type = AIPATHCNX_TARGET_ZIPUP;
+            match = NuStrIStr(params[index], "pathname=");
+            if (match != NULL) {
+                path = AISysFindPath(sys, match + 9);
+                continue;
             }
-        } else {
-            if (NuStrIStr(params[index], "on_flag") != NULL) {
-                flag_target = &on_flags;
-                is_on = 1;
-                value = match + 8;
-            } else {
-                flag_target = &off_flags;
-                is_on = 0;
-                value = match + 9;
+            if (NuStrIStr(params[index], "CheckVisible") != NULL) {
+                check_visible = 1;
+                continue;
             }
-            if (NuStrIStr(params[index], "OBSTACLE_OPEN") != NULL) {
-                if (is_on) {
-                    on_obstacle_open = 1;
-                } else {
-                    off_obstacle_open = 1;
+            if (NuStrIStr(params[index], "bothways") != NULL) {
+                both_ways = 1;
+                continue;
+            }
+
+            match = NuStrIStr(params[index], "on_flag");
+            if (match == NULL) {
+                match = NuStrIStr(params[index], "off_flag");
+            }
+            if (match == NULL) {
+                if ((match = NuStrIStr(params[index], "obj=")) != NULL) {
+                    target_name = match + 4;
+                    target_type = AIPATHCNX_TARGET_SPECIAL;
+                    continue;
                 }
-            } else if (NuStrIStr(params[index], "OBSTACLE_CLOSED") != NULL) {
-                if (is_on) {
-                    on_obstacle_open = 0;
-                } else {
-                    off_obstacle_open = 0;
+                if ((match = NuStrIStr(params[index], "cutscene=")) != NULL) {
+                    target_name = match + 9;
+                    target_type = AIPATHCNX_TARGET_CUTSCENE;
+                    continue;
+                }
+                if ((match = NuStrIStr(params[index], "buildit=")) != NULL) {
+                    target_name = match + 8;
+                    target_type = AIPATHCNX_TARGET_BUILDIT;
+                    continue;
+                }
+                match = NuStrIStr(params[index], "fakeanimid=");
+                if (match != NULL) {
+                    fake_animation_id = (i32)(AIParamToFloat(processor, match + 11));
+                    target_type = AIPATHCNX_TARGET_FAKE_ANIMATION;
+                    continue;
+                }
+                match = NuStrIStr(params[index], "gizmo_output=");
+                if (match != NULL) {
+                    gizmo_output = (i32)(AIParamToFloat(processor, match + 13));
+                    continue;
+                }
+                if ((match = NuStrIStr(params[index], "gizmo=")) != NULL) {
+                    target_name = match + 6;
+                    target_type = AIPATHCNX_TARGET_GIZMO;
+                } else if ((match = NuStrIStr(params[index], "flowbox=")) != NULL) {
+                    target_name = match + NuStrLen("flowbox=");
+                    target_type = AIPATHCNX_TARGET_FLOW;
+                } else if ((match = NuStrIStr(params[index], "blowup=")) != NULL) {
+                    target_name = match + 7;
+                    target_type = AIPATHCNX_TARGET_BLOWUP;
+                } else if ((match = NuStrIStr(params[index], "force=")) != NULL) {
+                    target_name = match + 6;
+                    target_type = AIPATHCNX_TARGET_FORCE;
+                } else if ((match = NuStrIStr(params[index], "obstacle=")) != NULL) {
+                    target_name = match + 9;
+                    target_type = AIPATHCNX_TARGET_OBSTACLE;
+                } else if ((match = NuStrIStr(params[index], "zipup=")) != NULL) {
+                    target_name = match + 6;
+                    target_type = AIPATHCNX_TARGET_ZIPUP;
                 }
             } else {
-                *flag_target |= ParseAIPathCnxFlag(value);
+                if (NuStrIStr(params[index], "on_flag") != NULL) {
+                    is_on = 1;
+                    flag_target = &on_flags;
+                    value = match + 8;
+                } else {
+                    is_on = 0;
+                    flag_target = &off_flags;
+                    value = match + 9;
+                }
+                if (NuStrIStr(params[index], "OBSTACLE_OPEN") != NULL) {
+                    if (is_on) {
+                        on_obstacle_open = 1;
+                    } else {
+                        off_obstacle_open = 1;
+                    }
+                } else if (NuStrIStr(params[index], "OBSTACLE_CLOSED") != NULL) {
+                    if (is_on) {
+                        on_obstacle_open = 0;
+                    } else {
+                        off_obstacle_open = 0;
+                    }
+                } else {
+                    *flag_target |= ParseAIPathCnxFlag(value);
+                }
             }
         }
-    }
 
-    controller = AIPathCnxControllerCreate(WORLD->ai_path_cnx_control_sys, WORLD->ai_sys, path, from, to, target_type, target_name,
-                                           fake_animation_id, gizmo_output);
-    if (controller == NULL) {
-        return 1;
-    }
-    controller->on_flags = on_flags;
-    controller->off_flags = off_flags;
-    controller->flags_word =
-        (u16)((((((off_obstacle_open & 1) << 1 | (on_obstacle_open & 1)) << 1 | (check_visible & 1)) << 1 | (both_ways & 1)) << 1) |
-              (controller->flags_word & 0xffe1));
+        controller = AIPathCnxControllerCreate(WORLD->ai_path_cnx_control_sys, WORLD->ai_sys, path, from, to, target_type, target_name,
+                                               fake_animation_id, gizmo_output);
+        if (controller != NULL) {
+            controller->on_flags = on_flags;
+            controller->off_flags = off_flags;
+            controller->flags_word =
+                (u16)((((((off_obstacle_open & 1) << 1 | (on_obstacle_open & 1)) << 1 | (check_visible & 1)) << 1 | (both_ways & 1)) << 1) |
+                      (controller->flags_word & 0xffe1));
 
-    for (index = 0; index < param_count; ++index) {
-        char range[64];
-        char *separator;
-        i32 start_frame;
-        i32 end_frame;
-        char *match = NuStrIStr(params[index], "on_frames");
-        if (match == NULL) {
-            continue;
-        }
-        NuStrCpy(range, match + 10);
-        separator = NuStrIStr(range, "to");
-        if (separator == NULL) {
-            continue;
-        }
-        *separator = '\0';
-        separator += 2;
-        start_frame = NuStrICmp(range, "lastframe-1") == 0 ? -2
-                      : NuStrICmp(range, "lastframe") == 0 ? -1
-                                                           : (i32)(AIParamToFloat(processor, range));
-        end_frame = NuStrICmp(separator, "lastframe-1") == 0 ? -2
-                    : NuStrICmp(separator, "lastframe") == 0 ? -1
-                                                             : (i32)(AIParamToFloat(processor, separator));
-        if (end_frame >= start_frame || end_frame == -1 || end_frame == -2) {
-            AIPathCnxControllerSetOnRange(controller, start_frame, end_frame);
+            for (index = 0; index < param_count; ++index) {
+                char range[64];
+                char *separator;
+                i32 start_frame;
+                i32 end_frame;
+                char *match = NuStrIStr(params[index], "on_frames");
+                if (match == NULL) {
+                    continue;
+                }
+                NuStrCpy(range, match + 10);
+                separator = NuStrIStr(range, "to");
+                if (separator == NULL) {
+                    continue;
+                }
+                *separator = '\0';
+                separator += 2;
+                start_frame = NuStrICmp(range, "lastframe-1") == 0 ? -2
+                              : NuStrICmp(range, "lastframe") == 0 ? -1
+                                                                   : (i32)(AIParamToFloat(processor, range));
+                end_frame = NuStrICmp(separator, "lastframe-1") == 0 ? -2
+                            : NuStrICmp(separator, "lastframe") == 0 ? -1
+                                                                     : (i32)(AIParamToFloat(processor, separator));
+                if (end_frame >= start_frame || end_frame == -1 || end_frame == -2) {
+                    AIPathCnxControllerSetOnRange(controller, start_frame, end_frame);
+                }
+            }
         }
     }
     return 1;

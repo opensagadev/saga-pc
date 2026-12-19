@@ -550,6 +550,16 @@ in a local of its own, `Action_FaceLocator`; an expression more in front of the 
   integer copy, and the reverse.
 - `mov r, [m]; mov [esp+N], r; fild [esp+N]` against our `fild [m]`: the integer was read into a local
   first, or the member is volatile; no plain member type gives it.
+- Retail's unsigned conversion (`test r, r; jge; fadd [2^32]`) of a `u32` that only holds a byte
+  (`(u8)v`, `v & 0xff`) against our plain `fild`: retail writes the `(f32)value` conversion inline at
+  every use. With `f32 next = (f32)value1;` in the same block VC8 sees the zero extension and drops the
+  test (the five `ANI_SimpleAni3PlayerV4Joint_*` group-1 key pairs, as exact `Blend_EulerQuat`).
+- An integer store (`xor esi, esi`, `movzx esi, word [global]`) that retail places after the `ftol` call
+  of a float expression, where ours has it before: the scheduler does not move integer stores across
+  that call, so in source the integer assignment comes after the float statement. In a
+  switch over steps, put each arm's angle assignments after its blend expression (`RedBrick_Alt_Draw`).
+  A value copied to several floats with no `blend` local is assigned to the first target and the others
+  copy that target (`title_alpha = ...; cheat_alpha = title_alpha; ...`).
 - `movzx eax, byte; and eax, 1; je; ... mov eax, 1` is an int-returning helper expanded in place (`which
   == 0 ? descriptor->shadow_set & 1 : 0`), not `(x & 1) != 0` (`test byte, 1`).
 - A byte field stored from `mov eax, 1 / xor eax, eax` then `mov byte [field], al` (ours `mov al, 1`) is
