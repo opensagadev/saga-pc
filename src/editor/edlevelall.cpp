@@ -2861,8 +2861,10 @@ void EdDrawPolyArrow(NUVEC *from, NUVEC *to, i32 segments, i32 colour, f32 min_r
 void EdDrawPolyAxis(NUMTX *transform, f32 size, i32 opacity) {
     NUVEC4 tip;
     __declspec(align(16)) NUVEC4 sum;
-    NUVEC4 up, up_sum;
-    NUVEC4 forward, forward_sum;
+    NUVEC4 up;
+    NUVEC4 up_sum;
+    NUVEC4 forward;
+    NUVEC4 forward_sum;
     NUVEC *origin = &transform->translation;
     f32 width;
     tip.x = transform->m00 * size;
