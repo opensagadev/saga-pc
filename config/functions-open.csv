@@ -62,7 +62,6 @@ address,name,tried,lead
 0x0044ac40,Action_SetRunSpeed,,
 0x0044c750,Action_SetScaleOverride,,
 0x0044d5c0,Action_CycleCharacter,,
-0x0044d900,Action_CnxController,,
 0x00451140,Action_DynamicCameraCut,,
 0x004527e0,Action_MoveForward,,
 0x00452a60,Action_HelpWithTriggers,grapple jump arm as if/else so the action_data_1 = 1 path reaches the shared action_data_1 test: 16 to 15 (returns equal). Force test: is_category local or ternary or bool local merge the two IsCategory calls (15 or 16); FreePlay block duplicated per arm is not merged (24); && || form gives both calls but an extra flags test (16). Full chain set->targets[trigger_index] for target recomputes the index per use and merges lever and force FreePlay blocks (18); target via system->sets chain 20; order of set trigger_index gizmo target object no change,force arm in retail is two IsCategory calls jumping into one FreePlay block as the reference source label change_character does (goto banned here). Retail keeps set plus trigger_index times 60 in ebp and folds the targets offset 0x24 into each use (lea ebp+0x44 and +0x34) where ours keeps target at +0x24: find the source form of target that gives that base. Registers: retail ebx object edi trigger_index
@@ -93,7 +92,7 @@ address,name,tried,lead
 0x0047bb70,?Hub_DrawFreePlaySelect@@YAXXZ,per-index if chain for the final loop: distance 17 to 8; function scope progress opacity alpha x and source_size and t and target_size and source_y: all slots exact 99.22; two DrawCharIcon calls and x step at the loop end: worse; y as if else or as != ternary: no change; final loop: draw_alpha set first or x before dy or model after y: worse; opacity ternaries in the confirmed arms or 1.0 double in draw_alpha or int 0 icon arg or opacity = name_alpha = 0.0f: no change,parked: three passes with the tracer found no natural form. only the back edge reload block of the final loop differs: retail fldz then size then dy then fld1 and no loop alignment; ours size dy fld1 fldz and npad 13 on the loop label; pseudo registers dy gf0 size gf2 0.0f gf3 1.0f gf5 and the exit pops (size then 0.0 then 1.0) are the same in both so the order is not register number; the same reload after InCollectList_Index loads fldz before size in ours too; look at how the x87 edge adjustment orders loads and which block takes the loop label
 0x0047cdd0,Hub_Update,,
 0x0047dce0,Hub_DrawPanel,,
-0x0047e7b0,?HubUpdateSelectMode@@YAXXZ,,
+0x0047e7b0,?HubUpdateSelectMode@@YAXXZ,confirm branch: tail (time/duration) duplicated into both arms: identical code,"retail keeps two GameAudio_PlaySfx(0x30) calls in the lost_temple if/else (pushes hoisted above je, calls not); ours hoists the call itself. Find what blocks call hoisting in VC8."
 0x00480760,Indy_PrepareJump,,
 0x00481f00,Ledges_Draw,,
 0x00483190,DrawStatusTextFraction,,
@@ -111,7 +110,7 @@ address,name,tried,lead
 0x00491d50,?NuMainUpdateFrame@@YAXPAUWORLDINFO_s@@PAH@Z,,
 0x00493de0,MenuUpdateButtonHistory,,
 0x00496040,MenuDrawPauseExit,,
-0x00498590,GetVehicleHoverHeight,,
+0x00498590,GetVehicleHoverHeight,"ternary in if -> if/else on level setting i32 separate (Android form) + Android hoth_battle tail: A1 75.1% -> C0 82.3% (kept); == arm order, bool, ternary into separate: A1; correction = 0.0f before the test or at block top: worse","slots: retail puts distance alone and correction with combined_height/offset (ours distance with combined_height, correction with blend); retail arm order speeder first with jmp into the other arm's last jne; fldz held from the prologue"
 0x00498a40,PreResetCode,,
 0x00498d40,ForceTowardsMid,,
 0x00499610,VehicleCollisionCode,,
@@ -159,7 +158,7 @@ address,name,tried,lead
 0x004c6e90,ItemMenu,,
 0x004c78b0,Signals_Load,,
 0x004ca5b0,LoadPerm,,
-0x004d44a0,TrafficAnimSys_Configure,,
+0x004d44a0,TrafficAnimSys_Configure,"room < 64 && room > -1, nested ifs: identical code",parked: only spot is the U21 range fold (two signed tests in retail); no source form found
 0x004d6060,ZipUp_MoveCode,,
 0x004d7930,DrawRopeSingle,,
 0x004d9760,?PodRaceUpdatePod@@YAHPAUracepod_resource_s@@PAUWORLDINFO_s@@@Z,,

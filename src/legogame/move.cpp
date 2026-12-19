@@ -457,6 +457,8 @@ f32 GetVehicleHoverHeight(GAMEOBJECT *object, f32 *separation_offset) {
     f32 offset;
     f32 correction;
     f32 adjusted_height;
+    i32 separate;
+    i32 hoth_battle;
 
     if (object->hover_height_override != MoveSplineRunSpeedSentinel) {
         height = object->hover_height_override;
@@ -469,17 +471,20 @@ f32 GetVehicleHoverHeight(GAMEOBJECT *object, f32 *separation_offset) {
         }
     }
 
-    if (WORLD->current_level == SPEEDERCHASEA_LDATA
-            ? disable_narrow_socks == 0 && object->player_index != -1 && object->movement_spline_position.spline == NULL &&
-                  Player[0] != NULL && Player[0]->player.takeover_source != NULL && Player[0]->id == id_SPEEDERBIKE && Player[1] != NULL &&
-                  Player[1]->player.takeover_source != NULL && Player[1]->id == id_SPEEDERBIKE
-            : (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && Player[0] != NULL &&
-                  (Player[0]->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0 &&
-                  ((Player[0]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 ||
-                   Player[0]->player.character_context == CHARACTER_CONTEXT_DROP_OUT) &&
-                  Player[1] != NULL && (Player[1]->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0 &&
-                  ((Player[1]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 ||
-                   Player[1]->player.character_context == CHARACTER_CONTEXT_DROP_OUT)) {
+    if (WORLD->current_level != SPEEDERCHASEA_LDATA) {
+        separate = (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && Player[0] != NULL &&
+                   (Player[0]->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0 &&
+                   ((Player[0]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 ||
+                    Player[0]->player.character_context == CHARACTER_CONTEXT_DROP_OUT) &&
+                   Player[1] != NULL && (Player[1]->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0 &&
+                   ((Player[1]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 ||
+                    Player[1]->player.character_context == CHARACTER_CONTEXT_DROP_OUT);
+    } else {
+        separate = disable_narrow_socks == 0 && object->player_index != -1 && object->movement_spline_position.spline == NULL &&
+                   Player[0] != NULL && Player[0]->player.takeover_source != NULL && Player[0]->id == id_SPEEDERBIKE && Player[1] != NULL &&
+                   Player[1]->player.takeover_source != NULL && Player[1]->id == id_SPEEDERBIKE;
+    }
+    if (separate) {
         combined_height = (f32)((Player[1]->bounds_half_height + Player[0]->bounds_half_height) * 0.6000000238418579);
         combined_radius = Player[1]->bounds_radius + Player[0]->bounds_radius;
         outer_distance = (f32)(NuTimeBarColumnStep * combined_radius);
@@ -512,11 +517,12 @@ f32 GetVehicleHoverHeight(GAMEOBJECT *object, f32 *separation_offset) {
     } else if (separation_offset != NULL) {
         *separation_offset = 0.0f;
     }
+    hoth_battle = 0;
     if (WORLD->current_level == HOTHBATTLEA_LDATA && (TerLayer[object->ground_layer].flags & 1) != 0) {
-        getvehiclehoverheight_hothbattlehack = 1;
-        return 0.0f;
+        height = 0.0f;
+        hoth_battle = 1;
     }
-    getvehiclehoverheight_hothbattlehack = 0;
+    getvehiclehoverheight_hothbattlehack = hoth_battle;
     return height;
 }
 
