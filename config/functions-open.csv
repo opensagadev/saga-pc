@@ -33,7 +33,7 @@ address,name,tried,lead
 0x00422730,?Draw@PC_CONTROL_SCREEN@@QAEXXZ,case 0 of the prompt switch queues its own select and back prompts then continues the row loop while cases 1 to 4 share the queue after the switch (back is a third prompt variable): distance 11 to 7 then 2. pulse is pulse_level times 0.5 plus 0.5 (was 1.5 times pulse_level): distance 1. brightness declared once at 1.0 beside label_x and only reassigned when not capturing and intensity of the selected player taken from pulse: same distance with retail init placement. No change at 1: two copies of pulse as separate ScaleColour arguments (VC8 merges them),only the frame differs (retail 0x14c ours 0x138). Retail rounds pulse into a temp then stores two separate locals used as the first and second ScaleColour argument and as intensity; find the source form that keeps the two copies apart (a second name assigned in a way VC8 cannot copy propagate) which should also restore the remaining slots
 0x00423c30,Customiser_SetNameAndIcon,,
 0x00424810,CustomiserMenu_Update,,
-0x00425350,?CustomiserDrawNameEditor@@YAXPAUcustomiser_config_s@@@Z,,
+0x00425350,?CustomiserDrawNameEditor@@YAXPAUcustomiser_config_s@@@Z,"colours as if (side == 0) {red,green,blue} else {...} instead of ternaries: branches match (B4) but zero goes to EBX at entry, 91.07% -> 87.47% and MenuDrawCustomiser 98.58 -> 98.28; reverted","retail sets the three colours in an if/else on side (fallthrough side == 0, blue = lea green+0x40); with that form find why retail's zero constant stays out of EBX"
 0x00425910,Customiser_Update,,
 0x00425fa0,Customiser_Draw3D,,
 0x004265a0,MenuDrawCustomiser,,
@@ -307,7 +307,7 @@ address,name,tried,lead
 0x005c3da0,PostBlur7x7High,,
 0x005c4550,PostBlur7x7Direct,,
 0x005c4b10,PostGaussianKernel,,
-0x005c5470,?IsOccludedSphere@OccluderSet@@QAE_NPBUnuvec_s@@M@Z,,
+0x005c5470,?IsOccludedSphere@OccluderSet@@QAE_NPBUnuvec_s@@M@Z,,"edge ends set first, then mirrored when not clockwise (A4 92.57% -> B4 91.47%; (edge + 1) % 4 now computed before the clockwise test as in retail). Open: retail keeps edge + 1 in EBX as the induction variable (loop test lea ecx,[ebx-1]; cmp 4), ours keeps edge"
 0x005c5750,?IsOccludedOBB@OccluderSet@@QAE_NPBUnuvec_s@@0PBUnumtx_s@@@Z,,
 0x005c6dc0,?TestBox@PCFrustumClipSet@@QAE_NPBUnuvec_s@@0H@Z,,
 0x005c74d0,rawClip,,
@@ -576,7 +576,7 @@ address,name,tried,lead
 0x006dbb30,NuInitHardware,,
 0x006deac0,fun_006deac0,,
 0x006e0320,?UpdateGeometry@PC_NATIVE_DEBUG_STATE@@QAEXXZ,,
-0x006e2d20,?BuildDefaultPoolResources@PC_DEVICE_BACKEND@@QAEXXZ,,
+0x006e2d20,?BuildDefaultPoolResources@PC_DEVICE_BACKEND@@QAEXXZ,,zero constant in EBX (ours) vs EBP (retail; EBX = &depth_surface); two retail-only branches further down not looked at
 0x006e3720,?SetSurfaceRenderTarget@PC_DEVICE_BACKEND@@QAEXPAUPC_EFFECT_SURFACE@@I@Z,,
 0x006e3940,?CreateOrResetDevice@PC_DEVICE_BACKEND@@QAEXH@Z,,
 0x006e5d10,PCDeviceSaveSurfaceBmp,,
