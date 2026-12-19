@@ -1314,8 +1314,8 @@ extern "C" void Hub_UpdateFreePlaySelect(void) {
                 } else if ((digital & GAMEPAD_MENUCANCEL) != 0) {
                     cancel = 1;
                 } else if (freeplay_selected[player] == 0) {
-                    const u32 held = GamePadStorage[player].buttons_held | GamePadStorage[player].left_held;
-                    const u32 pressed = GamePadStorage[player].buttons_pressed | GamePadStorage[player].left_pressed;
+                    const u32 held = GamePadStorage[player].left_held | GamePadStorage[player].buttons_held;
+                    const u32 pressed = GamePadStorage[player].left_pressed | GamePadStorage[player].buttons_pressed;
                     i32 up_held = held & GAMEPAD_DUP;
                     i32 down_held = held & GAMEPAD_DDOWN;
                     i32 left_held = held & GAMEPAD_DLEFT;
@@ -1354,18 +1354,25 @@ extern "C" void Hub_UpdateFreePlaySelect(void) {
                 if (freeplay_selected[player] >= 2) {
                     ++confirmed;
                 }
-                if (select && freeplay_time[player] <= 0) {
-                    if (freeplay_selected[player] == 0) {
-                        if (Collection_Got(collection->list[freeplay_i[player]].id) != 0) {
-                            freeplay_selected[player] = 1;
-                            freeplay_time[player] = HubFreePlaySelectionWait;
-                            GameAudio_PlaySfx(0x30, NULL, 0, 0);
-                        } else {
-                            GameAudio_PlaySfx(0x32, NULL, 0, 0);
-                        }
-                    } else if (freeplay_selected[player] == 1) {
-                        freeplay_selected[player] = 2;
-                        GameAudio_PlaySfx(0x30, NULL, 0, 0);
+                if (select) {
+                    switch (freeplay_selected[player]) {
+                        case 1:
+                            if (freeplay_time[player] <= 0) {
+                                freeplay_selected[player] = 2;
+                                GameAudio_PlaySfx(0x30, NULL, 0, 0);
+                            }
+                            break;
+                        case 0:
+                            if (freeplay_time[player] <= 0 && freeplay_selected[player] == 0) {
+                                if (Collection_Got(collection->list[freeplay_i[player]].id) != 0) {
+                                    freeplay_selected[player] = 1;
+                                    freeplay_time[player] = HubFreePlaySelectionWait;
+                                    GameAudio_PlaySfx(0x30, NULL, 0, 0);
+                                } else {
+                                    GameAudio_PlaySfx(0x32, NULL, 0, 0);
+                                }
+                            }
+                            break;
                     }
                 }
                 if (cancel) {

@@ -44,7 +44,7 @@ address,name,tried,lead
 0x0042fcf0,AddSurfaceRipples,,
 0x00430430,ManageGameObjects,,
 0x00431740,GameObjectRotation,,
-0x00434a20,UpdateGameObjects,,
+0x00434a20,UpdateGameObjects,Second bound i < HIGHGAMEOBJECT at the lighting test; arrow target as if / else if / else; object pointer in the lighting loop; timer stored first in the second tag reset; use_model_origin < 0xff; super bonus test as (flags & 4 | 0x100) == 4; Player[0] and Player[1] direct: distance 19 to 9. One NUVEC for both out vectors and no config local: 4. Third loop as one wrapping if: 3. Leading block removed: 2. Bitfield stores for bit 14 of 0x1fc and bit 5 of 0xe20: 1. No effect: interval declared last; bitfields for bits 3 and 4 of 0xef4,Only register allocation is left. First loop: retail keeps interval in its stack slot and world unregistered and does not hoist 0x10; ours gives all three a register and reloads them after the tier loop which costs the extra 0xef4 store in the else arm. Second players loop: retail holds 0x2000 and zero in esi and edi where ours holds world. End block: retail has zero in edx and two ids in bp and di. Looks like constant candidate tie order so retry when the unit before this function is final
 0x00437510,KillParts_SpeederBike,,
 0x00437770,KillParts,,
 0x00438230,ObjHitObj,,
@@ -85,7 +85,7 @@ address,name,tried,lead
 0x0046e290,GizPanel_Draw,,
 0x0046eda0,GizPanel_MoveCode,,
 0x00471650,Grabber_Update,,
-0x00476da0,Hub_UpdateFreePlaySelect,,
+0x00476da0,Hub_UpdateFreePlaySelect,select handling rewritten as if select then switch on the selected state with the time test in each case and the state retested in case 0: distance 23 to 22 and branch count equal; held and pressed masks OR the left stick member first: 22 to 18; active player test as wrapping if instead of continue: no change; pointer local for the selected state: no change; pad pointer local: no change; select and cancel declared before previous and index: no change; one function scope player for the three loops: no change,only register allocation is left: retail keeps the constant 1 in ebx for the whole function from the first flag test and reloads it at the choosing loop end and keeps player and collection and index in memory across the loop body while ours keeps player and the pad pointer and zero in registers; so retail forms an address register for the selected state and merges the cancel sound calls. Find what raises the weight of the constant 1 or lowers that of player and zero in the choosing loop
 0x00477630,?HubDrawIconCursors@@YAXPAUcollection_build_s@@HMM@Z,,
 0x004778f0,Hub_LoadAndFixUpMiniKits,,
 0x00477d60,Hub_UpdateMiniKits,,
@@ -252,7 +252,6 @@ address,name,tried,lead
 0x0055eaa0,Player_ToggleCharacter,,
 0x0055f470,WorldInfo_ReArrangeBuffers,,
 0x00560b60,AddGameMsg,,
-0x00562570,JumpCode,,
 0x00565230,GameDisplaySettings,,
 0x00566000,DrawFadeScreenWipe,,
 0x00567800,GizmoBlowupBlowup,,
@@ -304,7 +303,7 @@ address,name,tried,lead
 0x005a7a00,GizmoPushBlockInitAndReset,,
 0x005a9d40,UpdateMiniSnowTroopers,,
 0x005aa7f0,DrawMiniSnowTroopers,,
-0x005ac080,GizTurrets_Update,,
+0x005ac080,GizTurrets_Update,NuVecDistSqr called in each switch case and the opponent if-else closed right after the switch with a target_position null test wrapping the rest: block layout now as retail; player flag as a local set by an if at both intercept calls; speed read into a local at the muzzle call; secondary matrix arm first; rotate sound position pointer local; scatter and sound muzzle zeros in else arms; NuAngAdd argument and NuFsqrt result in locals: distance 23 to 10. No change at 10: int home_yaw; fallback store order; target_velocity zeroed later; target_position nulled in default and else arms.,Only register allocation is left. Retail keeps bolt_type in ebx up to the first intercept call with home_yaw in edi and target_velocity zeroed in esi at the top of the no-controller branch; ours spills bolt_type and keeps a zero register from the top instead. Find which later statement makes the compiler prefer the zero register (bisect the player flag locals and the position pointer local). Then bolt_type spread is read from memory twice in retail but cached by ours and the pitch rotate tail after NuMtxMul is not merged in retail.
 0x005b1ee0,LoadEditorSplines,,
 0x005b2380,Movies_ConfigureList,,
 0x005b65a0,NuMtxAlignZ,,

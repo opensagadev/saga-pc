@@ -1214,7 +1214,9 @@ typedef struct PLAYERPACKET {        // size 0x788
         };
 
         struct {                      // size 0x4
-            u32 : 16;                 // 0x75c:0
+            u32 : 5;                  // 0x75c:0
+            u32 update_skipped : 1;   // 0x75c:5 (APIOBJECT_UPDATE_SKIPPED)
+            u32 : 10;                 // 0x75c:6
             u32 weapon_animation : 1; // 0x75c:16
             u32 : 3;                  // 0x75c:17
             /* set when a jump starts, cleared once the jump button is released (BackFlipCode) */
@@ -1347,6 +1349,7 @@ typedef struct gameobject_s { // size 0x10d8
         struct {                          // size 0x4
             u32 flags_1fc_bits_0_12 : 13; // 0x01fc:0
             u32 flags_1fc_bit_13 : 1;     // 0x01fc:13
+            u32 in_jump_context : 1;      // 0x01fc:14 (character_context is CHARACTER_CONTEXT_JUMP)
         };
 
         struct {                        // size 0x4

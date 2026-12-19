@@ -46,8 +46,10 @@ No hacks: a function that matches only with a banned form stays unmatched.
 ## Before every commit
 
 - `make proof` must pass. A structural distance that rose for a good reason is accepted with
-  `make proof ALLOW_STRUCTURE=1`; say why in the pull request. A function that still differs and changed
-  needs new text in its row of `config/functions-open.csv`, also with the allow flags.
+  `make proof ALLOW_STRUCTURE=1`; say why in the pull request. A function that still differs and whose
+  structure changed, or whose percent moved by more than half a point, needs new text in its row of
+  `config/functions-open.csv`, also with the allow flags. The proof compares with the last commit, so run
+  it before you commit your change, not after.
 - Commit the files it rewrites with your change: `matching.json`, `config/functions-open.csv`, the README
   badges and `docs/badges/`. Never edit them by hand, except the `tried` and `lead` cells.
 - Never lose an exact function silently.

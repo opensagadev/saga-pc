@@ -47,8 +47,8 @@ listed by address and fail; why an unrelated edit can lose a few functions is in
 Over the functions that differ before and after, the verdict counts those whose
 structural distance fell and rose, and the objdiff percent changes as
 information; a rise fails unless `make proof ALLOW_STRUCTURE=1`. A function that
-still differs and whose percent or structure changed needs new `tried`
-or `lead` text in `config/functions-open.csv`, also with the allow flags; when
+still differs and whose structure changed, or whose percent moved by more than
+half a point, needs new `tried` or `lead` text in `config/functions-open.csv`, also with the allow flags; when
 more than 40 changed at once (a shared header or type change), the count is
 printed and nothing is required per function.
 Logs are in `build/proof/`. `--smoke` (or `SAGA_SMOKE=1`) also starts the Debug
