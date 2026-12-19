@@ -13,7 +13,7 @@ this way (registers, x87 order, statement motion, stack slots, inlining, block l
 
 - [Using the catalogue](#using-the-catalogue)
 - Index by theme:
-  - control flow, guards and returns: I1, I14, I17, I19, I20, I21, I22, I27, I29, I30, I46, I58, I62
+  - control flow, guards and returns: I1, I14, I17, I19, I20, I21, I22, I27, I29, I30, I46, I58, I62, I86
   - comparisons and tests: I3, I23, I24, I42, I70, I81
   - statement order and placement: I4, I38, I43, I44, I56, I61, I66
   - locals, caching and parameters: I2, I5, I8, I36, I41, I45, I47, I60, I63, I76, I77, I83
@@ -611,6 +611,60 @@ destructor. Retail shows it three ways: a temporary passed by reference straight
 of the cleanup under the destructor's name. The out-of-line copy rule then also says which helpers the
 destructor used: retail keeps `MessageData::DropReference` next to `~NETMESSAGE` and no copy of
 `Release`, so the destructor called `data->DropReference()` itself.
+
+**I86: shape differences that show in the call, branch and access counts.** Each of these was found
+from `fingerprint.py` before any register work, on a function of 2 KB or more.
+
+- One more `cmp reg, -1` in retail after a chain of validity or index tests: the value was selected into
+  an `int` by `if / else if / else x = -1` (or a copy set to -1 inside nested ifs) and tested against -1
+  once (`Bolt_Shoot`, `Grapple_MoveCode`).
+- One more `lea base+index` in retail before a branch: no cached pointer local, the full member chain is
+  written at each read (`Bolt_Shoot`).
+- Retail tests again a value our build threads through, and reloads it after a call inside a branch: the
+  field was read at every test, not copied into a local first (`JumpCode`).
+- A missing dword read where ours has a byte read a few bytes higher: the test is on the dword member with
+  the shifted mask (`GameAIProcess`).
+- `xor r, [m]; and r, mask; xor [m], r` in retail against load, compute, store in ours: a real bitfield
+  member; no mask spelling gives it (`UpdateGameObjects`).
+- The same call in each arm (`push A; jmp` / `push B; call`): the call is written per arm, here through
+  the unit's small inlined helper (`PC_CONTROL_SCREEN::Update`). `add esp, N; push` between two calls, or
+  a shared tail that ours duplicates: the call is written once after the if/else
+  (`Hub_DrawFreePlaySelect`). Count retail's call sites to tell the two apart.
+- A missing compare with a dead load left over: both arms assign the same value explicitly; there is no
+  default before the chain (`DrawSubItems`).
+- A `cmp [esp+N], const` on a slot never written before it: a local reached by an existing `goto` past
+  its assignment (`DrawPanel`, as the Android source has it).
+- A unit-private global float read once and kept across float stores through pointers: the global is
+  `static` and used directly, not through a local (`EmperorFightA_Update`).
+- A constant kept on the x87 stack across the whole function where ours reloads it: fix `break` against
+  if/else, early returns against a wrapping `if`, and the switch case order first
+  (`ProcessStarFighter`).
+- A reload and retest laid out of line behind the return block: the check is written in both arms of an
+  if/else (`CharacterTestPathCnx`).
+- `jbe` after `cmp [mem], 0`: an unsigned count compared as `> 0`, not a truth test (`ObjHitObj`).
+- Call or store tails that retail keeps apart and ours shares: an if/else-if chain over the states where
+  we wrote `if` plus `continue` per block (`DebrisProcessControlChunks`). One block that every arm jumps
+  to, the reject arms too: written once after the chain, with the pointer it advances assigned in each
+  arm (`NewScanHandelSubset`).
+- Sign tests and a bias add on conversions of zero-extended bytes to float: the cast is written at each
+  use, not once into a float local (`ANI_SimpleAni3PlayerV4Joint_Blend_EulerQuat`).
+- `index * stride + absolute displacement` at each access where ours adds the base into a register once:
+  an index local and the full array expression at each use, no cached element pointer
+  (`InitStatusScreen`). A separate `lea base+disp+4` for a write cursor: the cursor is its own full
+  chain (`&x->words[1]`), not the header pointer plus one (`NewScan`).
+- A down-counter with stepping pointers and no branch on the index: array indexing on the loop variable,
+  not swapped pointers; a frame smaller than ours: one local reused across unrelated blocks
+  (`GameObjectStuffAfterAnimation`).
+- A merged or unmerged return tail can be the effect of a register shift earlier in the function, since
+  tail merging runs after register allocation (`SuperCarry_MoveCode`).
+- Retail tests a value again right after testing it: a condition that our source repeats in several arms
+  is one check after the if/else chain (`UpdateGameMenu`).
+- `mov [mem], 1` followed by `cmp [mem], 0`: the flag is set in one arm of an if/else and tested once
+  after it, not returned early in that arm (`Action_HelpWithTriggers`).
+- Retail's return block inline and the tail not copied: several separate `if (...) { cleanup; return x; }`
+  guards, not one `||` guard (`PlatformChecks`).
+- A guard that reads the global directly, with the local copy of that global assigned after the guard,
+  keeps a field address out of a saved register (`PlatformChecks`).
 
 ## Unexplained
 

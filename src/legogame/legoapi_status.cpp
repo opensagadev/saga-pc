@@ -611,8 +611,9 @@ extern "C" {
             p->elapsed_time = BonusTimer.time_elapsed;
             p->flags_word = (p->flags_word & ~STATUSPACKET_BONUS_WINNER) | (((u32)BonusWinner << 5) & 0x20u);
             p->previous_best_time = Game.area_save[area].challenge_trial_time;
-            if (p->previous_best_time <= 0.0f || p->previous_best_time > p->elapsed_time) {
-                if (WORLD->area->challenge_trial_time != 0 && p->previous_best_time >= WORLD->area->challenge_trial_time) {
+            if (Game.area_save[area].challenge_trial_time <= 0.0f || Game.area_save[area].challenge_trial_time > p->elapsed_time) {
+                if (WORLD->area->challenge_trial_time != 0 &&
+                    Game.area_save[area].challenge_trial_time >= WORLD->area->challenge_trial_time) {
                     AddToCompletionPoints(POINTS_PER_TIMETRIAL);
                     gold = AddGoldBrickMessage(p, dat_0088071c);
                 }
@@ -761,15 +762,15 @@ extern "C" {
             p->collected_score = (f32)(p->coins_remaining[0] + p->coins_remaining[1]);
         }
         p->newly_completed = 0;
-        if ((p->result_flags & STATUSPACKET_TRUE_HERO_COMPLETE) != 0) {
-            p->true_hero_percent = 100.0f;
-        } else {
+        if ((p->result_flags & STATUSPACKET_TRUE_HERO_COMPLETE) == 0) {
             f32 target = p->true_hero_target;
             f32 numerator = (f64)p->collected_score * 100.0;
             p->true_hero_percent = StatusScoreRatio(numerator, target);
             if (p->true_hero_percent > 99.0f) {
                 p->true_hero_percent = 99.0f;
             }
+        } else {
+            p->true_hero_percent = 100.0f;
         }
         p->coins_collected[0] = p->coins_remaining[0];
         p->coins_collected[1] = p->coins_remaining[1];
@@ -782,13 +783,14 @@ extern "C" {
         StatusDrawPlayerIcons = 0;
         if (area != -1) {
             for (i = 0; i < AreaGlobals.new_minikit_count; ++i) {
-                LEVELSAVE_s *save = &Game.level_save[NewMiniPiece[i].level];
+                i32 level;
                 if (Game.area_save[area].minikit_count < 10) {
                     ++Game.area_save[area].minikit_count;
                 }
-                if (save->minikit_count < 10) {
-                    NuStrCpy(save->minikit_names[save->minikit_count], NewMiniPiece[i].name);
-                    ++save->minikit_count;
+                level = NewMiniPiece[i].level;
+                if (Game.level_save[level].minikit_count < 10) {
+                    NuStrCpy(Game.level_save[level].minikit_names[Game.level_save[level].minikit_count], NewMiniPiece[i].name);
+                    ++Game.level_save[level].minikit_count;
                 }
             }
         }

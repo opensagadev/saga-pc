@@ -690,31 +690,26 @@ extern "C" {
             if (WORLD->current_level == CREDITS_LDATA) {
                 first_active = PlayerProgress[0].active;
                 second_active = PlayerProgress[1].active;
-                if (first_active == 0 && second_active == 0) {
-                    both_pads = 1;
-                    readpads_always = 1;
-                }
                 if (second_active != 0 && first_active == 0) {
                     pad = &GamePadStorage[1];
                 }
             } else if (Player[0] != NULL && Player[1] != NULL) {
-                second_active = Player[1]->player_controlled;
                 first_active = Player[0]->player_controlled;
+                second_active = Player[1]->player_controlled;
                 if (Player[0]->flags_1f8 & 0x40000) {
                     first_active = 0;
                 }
                 if (Player[1]->flags_1f8 & 0x40000) {
                     second_active = 0;
                 }
-                if (first_active == 0 && second_active == 0) {
-                    both_pads = 1;
-                    readpads_always = 1;
-                }
                 if (second_active != 0 && first_active == 0) {
                     pad = Player[1]->player.pad;
                 }
             } else {
                 first_active = 0;
+                second_active = 0;
+            }
+            if (first_active == 0 && second_active == 0) {
                 both_pads = 1;
                 readpads_always = 1;
             }
@@ -743,10 +738,10 @@ extern "C" {
             u32 alternate_held;
             u32 alternate_pressed;
             if (menu_id == MENU_NEW_GAME && GameTimer.time_elapsed < 4.0f) {
-                held = 0;
                 pressed = 0;
-                alternate_held = 0;
+                held = 0;
                 alternate_pressed = 0;
+                alternate_held = 0;
             } else if (both_pads != 0) {
                 held = GamePadStorage[0].buttons_held | GamePadStorage[1].buttons_held;
                 pressed = GamePadStorage[0].buttons_pressed | GamePadStorage[1].buttons_pressed;

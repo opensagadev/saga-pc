@@ -455,10 +455,10 @@ extern "C" {
         }
     }
 
-    f32 EmperorFloorRadius = 0.35f;
-    f32 EmperorFloorJitter = 0.2f;
-    f32 EmperorFloorPush = 0.2f;
-    f32 EmperorFloorSafeXMinimum = 1.5f;
+    static f32 EmperorFloorRadius = 0.35f;
+    static f32 EmperorFloorJitter = 0.2f;
+    static f32 EmperorFloorPush = 0.2f;
+    static f32 EmperorFloorSafeXMinimum = 1.5f;
     i32 EmperorFloorRouteOn = 0;
 
     void EmperorFightA_Update(WORLDINFO *world) {
@@ -555,20 +555,17 @@ extern "C" {
             for (floor = 0; floor < 20; ++floor) {
                 NUINSTANIM *animation;
                 NUVEC *floor_position;
-                f64 radius;
                 animation = (NUINSTANIM *)NuSpecialGetInstAnim(&hspecial_efloor[floor]);
                 if (animation == NULL || !(animation->ltime > 1.0f)) {
                     continue;
                 }
                 floor_active = 1;
                 floor_position = NuSpecialGetDrawPos(&hspecial_efloor[floor]);
-                radius = EmperorFloorRadius;
                 for (i = 0; i < 2; ++i) {
                     GAMEOBJECT *player;
                     f32 dx;
                     f32 negative_radius;
                     f32 dz;
-                    f32 push;
                     NUVEC floor_end;
                     NUVEC player_end;
                     NUVEC floor_delta;
@@ -581,8 +578,6 @@ extern "C" {
                     f32 height;
                     i32 random_integer;
                     f32 distance;
-                    NUVEC *sound_position;
-                    i32 sound;
                     player = Player[i];
                     if (player->dead || !(player->invulnerable_timer <= 0.0f) || !(emperorfighta_netpacket->player_floor_mask & (1 << i))) {
                         continue;
@@ -590,7 +585,6 @@ extern "C" {
                     if (player->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) {
                         i32 invincible;
                         invincible = Player_HasInvincibility(player);
-                        radius = EmperorFloorRadius;
                         if (invincible) {
                             continue;
                         }
@@ -600,15 +594,15 @@ extern "C" {
                         continue;
                     }
                     dx = player->position.x - floor_position->x;
-                    if (!(dx < radius)) {
+                    if (!(dx < EmperorFloorRadius)) {
                         continue;
                     }
-                    negative_radius = (f32)-radius;
+                    negative_radius = -EmperorFloorRadius;
                     if (!(dx > negative_radius)) {
                         continue;
                     }
                     dz = player->position.z - floor_position->z;
-                    if (!(dz < radius && dz > negative_radius)) {
+                    if (!(dz < EmperorFloorRadius && dz > negative_radius)) {
                         continue;
                     }
                     player->player.character_context = CHARACTER_CONTEXT_ZAPPED_BY_FLOOR;
@@ -616,21 +610,18 @@ extern "C" {
                     if (!(player->flags_1f8 & 0x40000)) {
                         ObjHitObj(NULL, player, 1, 0, 0, 1);
                     }
-                    player = Player[i];
-                    push = EmperorFloorPush;
                     if (dx > 0.0f) {
-                        player->velocity.x += push;
+                        Player[i]->velocity.x += EmperorFloorPush;
                     } else {
-                        player->velocity.x -= push;
+                        Player[i]->velocity.x -= EmperorFloorPush;
                     }
-                    player = Player[i];
                     if (dz > 0.0f) {
-                        player->velocity.z += push;
+                        Player[i]->velocity.z += EmperorFloorPush;
                     } else {
-                        player->velocity.z -= push;
+                        Player[i]->velocity.z -= EmperorFloorPush;
                     }
 
-                    floor_end.x = player->collision_position.x;
+                    floor_end.x = Player[i]->collision_position.x;
                     jitter = EmperorFloorJitter;
                     random = NuRandFloat();
                     floor_end.x = (f32)((jitter - (random + random) * jitter) + (f64)floor_end.x);
@@ -667,31 +658,27 @@ extern "C" {
                     distance = NuVecDist(&player_end, &floor_end, &floor_delta);
                     NuLgtLaser(testlaser_type, testlaser_sizew, testlaser_sizel, testlaser_sizewab, &floor_end, &floor_delta, 0xff808040,
                                testlaser_endw, distance);
-                    sound_position = &Player[i]->collision_position;
-                    sound = GetSfxId("ForceLightningLp");
-                    GameAudio_PlaySfxById(sound, sound_position, 0, 1);
+                    GameAudio_PlaySfxById(GetSfxId("ForceLightningLp"), &Player[i]->collision_position, 0, 1);
                     break;
                 }
             }
             if (floor_active) {
                 GAMEOBJECT *player;
-                f64 minimum;
                 player = Player[0];
-                minimum = EmperorFloorSafeXMinimum;
                 if (!player->dead && player->invulnerable_timer <= 0.0f && LevArea[0] != NULL &&
                     (U64_PAIR(player->ai_area_mask) & (1 << ((LevArea[0]) - world->ai_sys->areas))) &&
-                    player->collision_position.x < minimum) {
+                    player->collision_position.x < EmperorFloorSafeXMinimum) {
                     player->flags_ef4 |= 4;
-                    Player[0]->last_safe_position.x = (f32)minimum;
-                    Player[0]->respawn_position.x = (f32)minimum;
+                    Player[0]->last_safe_position.x = EmperorFloorSafeXMinimum;
+                    Player[0]->respawn_position.x = EmperorFloorSafeXMinimum;
                 }
                 player = Player[1];
                 if (!player->dead && player->invulnerable_timer <= 0.0f && LevArea[0] != NULL &&
                     (U64_PAIR(player->ai_area_mask) & (1 << ((LevArea[0]) - world->ai_sys->areas))) &&
-                    player->collision_position.x < minimum) {
+                    player->collision_position.x < EmperorFloorSafeXMinimum) {
                     player->flags_ef4 |= 4;
-                    Player[1]->last_safe_position.x = (f32)minimum;
-                    Player[1]->respawn_position.x = (f32)minimum;
+                    Player[1]->last_safe_position.x = EmperorFloorSafeXMinimum;
+                    Player[1]->respawn_position.x = EmperorFloorSafeXMinimum;
                 }
             }
         }
@@ -729,8 +716,8 @@ extern "C" {
                 for (i = 0; i < 2; ++i) {
                     GAMEOBJECT *player;
                     player = Player[i];
-                    if (player != NULL && (player->flags_1fc_word & (APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER)) ==
-                                              (APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER)) {
+                    if (player != NULL && (player->flags_1fc_word & APIOBJECT_FLAG_IN_USE) &&
+                        (player->flags_1fc_word & APIOBJECT_FLAG_CHARACTER)) {
                         AISysGetCharacterPathPos(WORLD->ai_sys, (APIOBJECT *)player, &player->ai_packet, 0xff, 1);
                     }
                 }

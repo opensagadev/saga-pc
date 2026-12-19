@@ -557,35 +557,36 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
             break;
         case PC_CONTROL_OPEN: {
             FRAME_PAD *pads[2] = {first, second};
+            u32 buttons[2];
             i32 escape = NuKeyboard(1);
             for (i32 i = 0; i < player_count; ++i) {
                 PcControlPressed[i] = 0;
                 if (!pads[i]) {
                     continue;
                 }
-                u32 buttons = pads[i]->digital_buttons;
+                buttons[i] = pads[i]->digital_buttons;
                 if (pads[i]->analog_left_y > 0xe0) {
-                    buttons |= PAD_BUTTON_DOWN;
+                    buttons[i] |= PAD_BUTTON_DOWN;
                 }
                 if (pads[i]->analog_left_y < 0x20) {
-                    buttons |= PAD_BUTTON_UP;
+                    buttons[i] |= PAD_BUTTON_UP;
                 }
                 if (pads[i]->analog_left_x > 0xe0) {
-                    buttons |= PAD_BUTTON_RIGHT;
+                    buttons[i] |= PAD_BUTTON_RIGHT;
                 }
                 if (pads[i]->analog_left_x < 0x20) {
-                    buttons |= PAD_BUTTON_LEFT;
+                    buttons[i] |= PAD_BUTTON_LEFT;
                 }
-                if (buttons == PcControlHeld[i] && buttons) {
+                if (buttons[i] == PcControlHeld[i] && buttons[i]) {
                     PcControlRepeat[i] = PcControlRepeat[i] - elapsed;
                     if (PcControlRepeat[i] <= 0.0f) {
                         PcControlPressed[i] = PcControlHeld[i];
                         PcControlRepeat[i] = (f32)(PcControlRepeat[i] + 0.10000000149011612);
                     }
                 } else {
-                    PcControlHeld[i] = buttons;
+                    PcControlHeld[i] = buttons[i];
                     PcControlRepeat[i] = 0.5f;
-                    PcControlPressed[i] = buttons;
+                    PcControlPressed[i] = buttons[i];
                 }
             }
             PcControlPulseAngle += (i32)(elapsed * 65535.0);
@@ -667,24 +668,20 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
                 case 4:
                     if (PcControlButtons & 0x3000) {
                         keyboard_deadzone = (f32)(keyboard_deadzone + 1.0);
-                        i32 sound = 5;
                         if (keyboard_deadzone > 10.0f) {
                             keyboard_deadzone = 10.0f;
-                            sound = 6;
-                        }
-                        if (play_sound) {
-                            play_sound(sound);
+                            PlaySoundCallback(6);
+                        } else {
+                            PlaySoundCallback(5);
                         }
                     }
                     if (PcControlButtons & 0xc000) {
                         keyboard_deadzone = (f32)(keyboard_deadzone - 1.0);
-                        i32 sound = 5;
                         if (keyboard_deadzone < 1.0f) {
                             keyboard_deadzone = 1.0f;
-                            sound = 6;
-                        }
-                        if (play_sound) {
-                            play_sound(sound);
+                            PlaySoundCallback(6);
+                        } else {
+                            PlaySoundCallback(5);
                         }
                     }
                     if (escape) {
@@ -708,24 +705,20 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
                 case 3:
                     if (PcControlButtons & 0x3000) {
                         deadzone[selected_player] = (f32)(deadzone[selected_player] + 5.0);
-                        i32 sound = 4;
                         if (deadzone[selected_player] > 100.0) {
                             deadzone[selected_player] = 100.0f;
-                            sound = 6;
-                        }
-                        if (play_sound) {
-                            play_sound(sound);
+                            PlaySoundCallback(6);
+                        } else {
+                            PlaySoundCallback(4);
                         }
                     }
                     if (PcControlButtons & 0xc000) {
                         deadzone[selected_player] = (f32)(deadzone[selected_player] - 5.0);
-                        i32 sound = 4;
                         if (deadzone[selected_player] < 16.0f) {
                             deadzone[selected_player] = 16.0f;
-                            sound = 6;
-                        }
-                        if (play_sound) {
-                            play_sound(sound);
+                            PlaySoundCallback(6);
+                        } else {
+                            PlaySoundCallback(4);
                         }
                     }
                     if (escape || (PcControlButtons & 0x20)) {
@@ -749,22 +742,22 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
                 case 0: {
                     if (!drop_in) {
                         if (PcControlButtons & 0x2000) {
-                            if (play_sound) {
-                                play_sound(3);
+                            i32 player = selected_player;
+                            PlaySoundCallback(3);
+                            if (++player >= player_count) {
+                                player = 0;
                             }
-                            if (++selected_player >= player_count) {
-                                selected_player = 0;
-                            }
+                            selected_player = player;
                             RefreshItems();
                             AdvanceSelection(row);
                         }
                         if (PcControlButtons & 0x8000) {
-                            if (play_sound) {
-                                play_sound(3);
+                            i32 player = selected_player;
+                            PlaySoundCallback(3);
+                            if (--player < 0) {
+                                player = player_count - 1;
                             }
-                            if (--selected_player < 0) {
-                                selected_player = player_count - 1;
-                            }
+                            selected_player = player;
                             RefreshItems();
                             AdvanceSelection(row);
                         }
@@ -797,13 +790,12 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
                         phase = PC_CONTROL_FADE_OUT;
                         result = 2;
                     } else if (PcControlButtons & 0x40) {
-                        PC_CONTROL_ITEM *item = &row->items[row->selected];
-                        switch (item->kind) {
+                        switch (row->items[row->selected].kind) {
                             case 4:
                                 if (play_sound) {
                                     play_sound(2);
                                 }
-                                switch (item->label) {
+                                switch (row->items[row->selected].label) {
                                     case 43: {
                                         i32 player = PcInputCapturedPort();
                                         if (player >= 0 && PcInputIsMouseDevice(ports[player])) {
@@ -926,8 +918,8 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
         }
     }
     for (i32 r = 0; r < row_count; ++r) {
-        for (i32 i = 0; i < rows[r].count; ++i) {
-            PC_CONTROL_ITEM *item = &rows[r].items[i];
+        PC_CONTROL_ITEM *item = rows[r].items;
+        for (i32 i = 0; i < rows[r].count; ++i, ++item) {
             if (r == selected_row && i == rows[r].selected) {
                 item->pulse = (f32)(item->pulse + elapsed * 8.0);
                 if (item->pulse > 1.0f) {
@@ -1297,6 +1289,7 @@ void PC_CONTROL_SCREEN::Draw(void) {
         draw_background(0.0f, 0.0f, fade);
     }
     f32 label_x = 0.0f;
+    f32 brightness = 1.0f;
     if (player_count > 1) {
         left = (f32)(label_x - 0.6499999761581421);
         right = (f32)(label_x + 0.6499999761581421);
@@ -1319,7 +1312,7 @@ void PC_CONTROL_SCREEN::Draw(void) {
         label_x = 0.3f;
     }
     DrawText(PcControlText[2], 0.0f, 0.9f, 0.0f, 0x40, 2.0f, 2.0f, 0x80ff2080, 2, 0.0f);
-    f32 pulse = (f32)(pulse_level + pulse_level * 0.5);
+    f32 pulse = (f32)(pulse_level * 0.5 + 0.5);
     if (missing_binding) {
         missing_colour = ScaleColour(pulse, pulse, 0x800000ff);
     }
@@ -1389,7 +1382,6 @@ void PC_CONTROL_SCREEN::Draw(void) {
             u32 binding1 = player1_colour;
             u32 label_colour = item->kind == 4 ? 0x80408040 : 0x80408080;
             i32 capturing = 0;
-            f32 brightness = pulse;
             if (capture_state != 2) {
                 brightness = (f32)(1.0 + item->pulse * 0.5);
                 if (r == selected_row && index == row->selected) {
@@ -1426,7 +1418,7 @@ void PC_CONTROL_SCREEN::Draw(void) {
                     }
                     f32 intensity = 1.0f;
                     if (p == selected_player && r == selected_row && index == row->selected) {
-                        intensity = brightness;
+                        intensity = pulse;
                     }
                     if ((item->flags & PC_CONTROL_ITEM_UNBOUND_SELECTED) || p != selected_player) {
                         intensity = (f32)(intensity * 0.4000000059604645);
@@ -1499,10 +1491,11 @@ void PC_CONTROL_SCREEN::Draw(void) {
         PcInputSetMouseField(0);
         char *prompt_left = 0;
         char *prompt_right = 0;
+        char *prompt_back = 0;
         switch (capture_state) {
             case 0:
                 if (!drop_in) {
-                    prompt_right = PcControlText[33];
+                    prompt_back = PcControlText[33];
                 }
                 if (ports[selected_player] >= 0) {
                     PC_CONTROL_ITEM *item = &row->items[row->selected];
@@ -1516,7 +1509,13 @@ void PC_CONTROL_SCREEN::Draw(void) {
                         prompt_left = PcControlText[26];
                     }
                 }
-                break;
+                if (prompt_left) {
+                    QueueText(prompt_left, primary, -0.8f, 0.0f, 0x40, 2.0f, 1.0f, 0x80c0c0c0, 1.0f, 0.54f, 0);
+                }
+                if (prompt_back) {
+                    QueueText(prompt_back, secondary, -0.8f, 0.0f, 0x40, 2.0f, 1.0f, 0x80c0c0c0, 1.0f, 0.54f, 0);
+                }
+                continue;
             case 1:
                 prompt_left = PcControlText[4];
                 break;

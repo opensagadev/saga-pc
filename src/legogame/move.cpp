@@ -10116,10 +10116,10 @@ void MovePlayer_VEHICLEDIRECTIONAL(GAMEOBJECT *object) {
                        (requested_speed == 0.0f || object->player.character_context == CHARACTER_CONTEXT_TURN ||
                         object->player.character_context == CHARACTER_CONTEXT_LOOP ||
                         object->player.character_context == CHARACTER_CONTEXT_BARREL_ROLL)) {
-                desired_angle = narrow_yaw;
                 if (abs(RotDiff(narrow_yaw, object->movement_facing_angle)) > 0x4000) {
-                    desired_angle += 0x8000;
+                    narrow_yaw += 0x8000;
                 }
+                desired_angle = narrow_yaw;
                 rate = (PODSPRINT_ADATA != NULL && WORLD->area == PODSPRINT_ADATA) ? PODSPRINT_TURNRATE
                                                                                    : object->character_data->game_character->turn_rate;
                 if (object->player.character_context != CHARACTER_CONTEXT_TURN &&
@@ -10207,9 +10207,13 @@ void MovePlayer_VEHICLEDIRECTIONAL(GAMEOBJECT *object) {
                 water_mul = 1.0f;
             } else if (object->player.character_context == CHARACTER_CONTEXT_TURN) {
                 half = 0.5f * object->player.context_duration;
-                object->player.speed_boost = object->player.context_timer >= half
-                                                 ? 1.0f - (object->player.context_duration - object->player.context_timer) / half
-                                                 : -(1.0f - object->player.context_timer / half);
+                f32 boost;
+                if (object->player.context_timer >= half) {
+                    boost = 1.0f - (object->player.context_duration - object->player.context_timer) / half;
+                } else {
+                    boost = -(1.0f - object->player.context_timer / half);
+                }
+                object->player.speed_boost = boost;
                 water_mul = 1.0f;
             } else {
                 water_mul = 1.0f;
@@ -10279,11 +10283,13 @@ void MovePlayer_VEHICLEDIRECTIONAL(GAMEOBJECT *object) {
                         desired = GetVehicleSpeedMul(object, object->character_data->game_character->run_speed * 0.75f);
                     } else if (((object->flags_1fc_word >> 7) & 1) != 0 && (PODSPRINT_ADATA != NULL && WORLD->area == PODSPRINT_ADATA)) {
                         desired = PODSPRINT_CRUISESPEED;
-                    } else if ((!IDLESPEEDINNARROWSOCKSONLY || object->player.in_narrow_socket) &&
-                               ((object->flags_1fc_word >> 7) & 1) != 0 && (object->flags_ef4 & 0x02000000) == 0) {
-                        desired = object->character_data->game_character->idle_speed / object->character_data->game_character->run_speed;
                     } else {
                         desired = 0.0f;
+                        if ((!IDLESPEEDINNARROWSOCKSONLY || object->player.in_narrow_socket) && ((object->flags_1fc_word >> 7) & 1) != 0 &&
+                            (object->flags_ef4 & 0x02000000) == 0) {
+                            desired =
+                                object->character_data->game_character->idle_speed / object->character_data->game_character->run_speed;
+                        }
                     }
                     step = (1.0f / decel) * FRAMETIME;
                     if ((PODSPRINT_ADATA != NULL && WORLD->area == PODSPRINT_ADATA)) {
@@ -10337,27 +10343,28 @@ void MovePlayer_VEHICLEDIRECTIONAL(GAMEOBJECT *object) {
             }
             speed *= water_mul;
             object->target_velocity.z = speed;
-            if (object->player.character_context == CHARACTER_CONTEXT_BARREL_ROLL) {
-                if (object->player.context_phase == 0) {
-                    object->target_velocity.x = 0.4f;
-                } else {
-                    object->target_velocity.x = -0.4f;
-                }
-                if (PODSPRINT_ADATA != NULL && WORLD->area == PODSPRINT_ADATA) {
-                    speed = (f32)((f64)object->target_velocity.x * (f64)0.4f);
-                    object->target_velocity.x = speed * PODSPRINT_RUNSPEED;
-                } else {
-                    object->target_velocity.x *= object->character_data->game_character->run_speed;
-                }
-                NuVecRotateY(&object->target_velocity, &object->target_velocity, object->facing_angle);
-            } else if ((APIOBJECT_FLAG_PLAYER_ACTIVE & object->flags_1fc) != 0 &&
-                       (PODSPRINT_ADATA != NULL && WORLD->area == PODSPRINT_ADATA) && object->player.in_narrow_socket) {
+            if (object->player.character_context != CHARACTER_CONTEXT_BARREL_ROLL && ((object->flags_1fc_word >> 7) & 1) != 0 &&
+                (PODSPRINT_ADATA != NULL && WORLD->area == PODSPRINT_ADATA) && object->player.in_narrow_socket) {
                 special_lean = (i32)(8192.0f * pad->input_direction_z);
                 object->target_velocity.x =
                     0.0f < PodSprint_InStartCountdown(WORLD) ? 0.0f : PODSPRINT_RUNSPEED * pad->input_direction_z * 0.25f;
                 NuVecRotateY(&object->target_velocity, &object->target_velocity, object->sock_heading);
             } else {
-                object->target_velocity.x = 0.0f;
+                if (object->player.character_context == CHARACTER_CONTEXT_BARREL_ROLL) {
+                    if (object->player.context_phase == 0) {
+                        object->target_velocity.x = 0.4f;
+                    } else {
+                        object->target_velocity.x = -0.4f;
+                    }
+                    if (PODSPRINT_ADATA != NULL && WORLD->area == PODSPRINT_ADATA) {
+                        speed = (f32)((f64)object->target_velocity.x * (f64)0.4f);
+                        object->target_velocity.x = speed * PODSPRINT_RUNSPEED;
+                    } else {
+                        object->target_velocity.x *= object->character_data->game_character->run_speed;
+                    }
+                } else {
+                    object->target_velocity.x = 0.0f;
+                }
                 NuVecRotateY(&object->target_velocity, &object->target_velocity, object->facing_angle);
             }
         }
@@ -10374,24 +10381,27 @@ void MovePlayer_VEHICLEDIRECTIONAL(GAMEOBJECT *object) {
         if (in_tube) {
             object->target_velocity.y = VEHICLE_TUBE_UPSPEED;
             object->velocity.y = SeekValF(object->velocity.y, object->target_velocity.y, 10.0f);
-        } else if ((object->character_data->game_character->flags_094 & CHARACTER_OPTION_LIFT_HOVER) != 0 &&
-                   ((pad->buttons_held & GAMEPAD_JUMP) != 0 || object->player.character_context != CHARACTER_CONTEXT_FLOAT)) {
-            object->target_velocity.y = (pad->buttons_held & GAMEPAD_JUMP) != 0 ? object->character_data->game_character->run_speed * 0.7f
-                                                                                : -object->character_data->game_character->run_speed * 0.7f;
-            object->velocity.y = SeekValF(object->velocity.y, object->target_velocity.y, 3.0f);
-        } else if (object->player.character_context == CHARACTER_CONTEXT_FLOAT) {
-            object->target_velocity.y =
-                (object->water_height -
-                 (object->collision_min.y + (object->collision_max.y - object->collision_min.y) * VEHICLE_SUBMARINE_DEPTH)) *
-                3.0f;
-            object->velocity.y = SeekValF(object->velocity.y, object->target_velocity.y, 10.0f);
+        } else {
+            if (object->character_data->game_character->lift_hover && (pad->buttons_held & GAMEPAD_JUMP) != 0) {
+                object->target_velocity.y = object->character_data->game_character->run_speed * 0.7f;
+                object->velocity.y = SeekValF(object->velocity.y, object->target_velocity.y, 3.0f);
+            } else if (object->player.character_context == CHARACTER_CONTEXT_FLOAT) {
+                object->target_velocity.y =
+                    (object->water_height -
+                     (object->collision_min.y + (object->collision_max.y - object->collision_min.y) * VEHICLE_SUBMARINE_DEPTH)) *
+                    3.0f;
+                object->velocity.y = SeekValF(object->velocity.y, object->target_velocity.y, 10.0f);
+            } else if (object->character_data->game_character->lift_hover && (pad->buttons_held & GAMEPAD_JUMP) == 0) {
+                object->target_velocity.y = -object->character_data->game_character->run_speed * 0.7f;
+                object->velocity.y = SeekValF(object->velocity.y, object->target_velocity.y, 3.0f);
+            }
         }
 
         if (special_lean != 0) {
             object->player.movement_lean_angle = SeekRot(object->player.movement_lean_angle, special_lean, 3.0f);
         } else if ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_BANKING) != 0) {
             i32 lean;
-            rate = 8.0f;
+            f32 lean_rate = 8.0f;
             if (object->player.character_context != CHARACTER_CONTEXT_TURN && object->player.character_context != CHARACTER_CONTEXT_LOOP &&
                 object->player.character_context != CHARACTER_CONTEXT_BARREL_ROLL) {
                 angular_speed = (i32)(RotDiff(object->previous_movement_angle, object->movement_angle) / FRAMETIME);
@@ -10399,7 +10409,7 @@ void MovePlayer_VEHICLEDIRECTIONAL(GAMEOBJECT *object) {
                 angular_speed = 0;
             }
             if ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_HAS_NO_TURN) != 0) {
-                rate = 4.0f;
+                lean_rate = 4.0f;
                 angular_speed /= 4;
             } else if (turn_multiplier != 0.0f) {
                 angular_speed = (i32)((1.0f / turn_multiplier) * angular_speed);
@@ -10415,19 +10425,22 @@ void MovePlayer_VEHICLEDIRECTIONAL(GAMEOBJECT *object) {
             } else if (lean > 0x2000) {
                 lean = 0x2000;
             }
-            object->player.movement_lean_angle = SeekRot(object->player.movement_lean_angle, lean, rate);
+            object->player.movement_lean_angle = SeekRot(object->player.movement_lean_angle, lean, lean_rate);
         } else {
             object->player.movement_lean_angle = SeekRot(object->player.movement_lean_angle, 0, 10.0f);
         }
         if (object->id == id_WOOKIEFLYER) {
-            target = object->player.character_context == CHARACTER_CONTEXT_DEACTIVATED ? 0 : (i32)(object->player.speed_boost * -2730.0f);
+            target = 0;
+            if (object->player.character_context != CHARACTER_CONTEXT_DEACTIVATED) {
+                target = (i32)(object->player.speed_boost * -2730.0f);
+            }
             object->player.secondary_lean_angle = SeekRot(object->player.secondary_lean_angle, target, 5.0f);
         }
     }
 vehicle_collision:
     GizmoBlowupCheckProximity(WORLD, object);
     if ((VehicleArea || (WORLD->area == SPEEDERCHASE_ADATA && object->id == id_SPEEDERBIKE)) &&
-        !(WORLD->area != NULL && (PODSPRINT_ADATA != NULL && WORLD->area == PODSPRINT_ADATA))) {
+        !(WORLD->area != NULL && WORLD->area == PODSPRINT_ADATA)) {
         VehicleCollisionCode(object);
     }
 }
@@ -10886,30 +10899,20 @@ static void ForceDeflectCode(GAMEOBJECT *object, i32 pressed, i32 held) {
 }
 
 void GameObjectStuffAfterAnimation(void) {
+    NUVEC streak[2];
     NUMTX matrix;
     ADDPART part;
     NUVEC direction;
     NUVEC delta;
     NUVEC position;
+    NUVEC velocity;
+    NUVEC point;
+    i32 i;
+    f32 value;
     GAMEOBJECT *object = Obj;
+    NUVEC *points = streak;
 
-    union POST_ANIMATION_EFFECT_SCRATCH { // size 0x34
-        NUVEC points[4];
-
-        struct {                    // size 0x28
-            NUVEC prefix_points[2]; // 0x00
-            NUVEC velocity;         // 0x18
-            i32 object_index;       // 0x24
-        } motion;
-
-        struct {              // size 0x34
-            f32 reserved[10]; // 0x00
-            NUVEC position;   // 0x28
-        } shared;
-    } scratch;
-
-    NUVEC *points = scratch.points;
-    for (scratch.motion.object_index = 0; scratch.motion.object_index < HIGHGAMEOBJECT; ++scratch.motion.object_index, ++object) {
+    for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
         i32 drawn;
         if ((object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 || (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0 ||
             object->dead != 0 || object->origin_joint_ready == 0) {
@@ -10937,23 +10940,23 @@ void GameObjectStuffAfterAnimation(void) {
                         matrix.m31 = object->collision_position.y;
                         matrix.m32 = object->collision_position.z;
                     }
-                    scratch.motion.velocity.x = 0.0f;
-                    scratch.motion.velocity.y = (f32)(qrand() * (f64)(1.0f / 65535.0f) * 2.0);
-                    scratch.motion.velocity.z = (f32)(-(qrand() * (f64)(1.0f / 65535.0f) * 2.0 + 3.0));
-                    NuVecMtxRotate(&scratch.motion.velocity, &scratch.motion.velocity, &matrix);
+                    velocity.x = 0.0f;
+                    velocity.y = (f32)(qrand() * (f64)(1.0f / 65535.0f) * 2.0);
+                    velocity.z = (f32)(-(qrand() * (f64)(1.0f / 65535.0f) * 2.0 + 3.0));
+                    NuVecMtxRotate(&velocity, &velocity, &matrix);
                     {
                         part = Default_ADDPART;
-                        part.velocity = &scratch.motion.velocity;
                         part.matrix = &matrix;
+                        part.velocity = &velocity;
                         part.part_id = 90;
-                        part.flags = PART_FLAG_KEEP_OFF_SCREEN;
                         part.gravity = -10.0f;
-                        part.start_radius = 0.05f;
                         part.end_radius = 0.05f;
+                        part.start_radius = 0.05f;
                         part.special = &WORLD->level_objects[90].special;
-                        part.stop_fn = PartStop_Flickerer;
+                        part.flags = PART_FLAG_KEEP_OFF_SCREEN;
                         part.update_fn = PartUpdate_Basketball;
                         part.impact_fn = PartImpact_Basketball;
+                        part.stop_fn = PartStop_Flickerer;
                         part.draw_fn = PartDraw_Flickerer;
                         part.time_step = FRAMETIME;
                         AddPart(&part);
@@ -10984,8 +10987,7 @@ void GameObjectStuffAfterAnimation(void) {
                 (joint = object->character_model->animations[object->player.context_animation]->locator) != -1 &&
                 ((object->player.context_variant_flags & APIOBJECT_CONTEXT_EVENT_DONE) == 0 || object->player.debris_joint != -1)) {
                 f64 original_y;
-                memcpy(&points[0], &object->player.locator_matrices[joint].m30, sizeof(points[0]));
-                memcpy(&points[1], &points[0], sizeof(points[1]));
+                points[0] = points[1] = object->player.locator_matrices[joint].translation;
                 original_y = points[0].y;
                 points[0].y = (f32)(original_y + (f64)0.075f);
                 points[1].y = (f32)(original_y - (f64)0.075f);
@@ -11012,16 +11014,16 @@ void GameObjectStuffAfterAnimation(void) {
                 matrix.m31 = object->collision_position.y;
                 matrix.m32 = object->collision_position.z;
             }
-            scratch.motion.velocity.x = 0.0f;
-            scratch.motion.velocity.y = 0.0f;
-            scratch.motion.velocity.z = -1.0f;
-            NuVecMtxRotate(&scratch.motion.velocity, &scratch.motion.velocity, &matrix);
+            velocity.x = 0.0f;
+            velocity.y = 0.0f;
+            velocity.z = -1.0f;
+            NuVecMtxRotate(&velocity, &velocity, &matrix);
             {
                 f32 range;
                 PART *created;
                 part = Default_ADDPART;
                 part.matrix = &matrix;
-                part.velocity = &scratch.motion.velocity;
+                part.velocity = &velocity;
                 part.start_radius = 0.1f;
                 part.end_radius = 0.1f;
                 part.part_id = 232;
@@ -11035,10 +11037,10 @@ void GameObjectStuffAfterAnimation(void) {
                 }
                 part.owner = object;
                 part.hostility_group = object->object_id;
-                part.move_fn = BobaRocket_Move;
                 part.kill_fn = BobaRocket_Kill;
-                part.collision_fn = PartCollide_3D;
+                part.move_fn = BobaRocket_Move;
                 part.deflect_fn = BobaRocket_Deflect;
+                part.collision_fn = PartCollide_3D;
                 part.time_step = FRAMETIME;
                 part.gravity = 0.0f;
                 part.fade_time =
@@ -11059,9 +11061,15 @@ void GameObjectStuffAfterAnimation(void) {
         if ((object->player.flags_e20 & 0x02000000) != 0 && object->player.force_target != NULL) {
             GAMEOBJECT *target = object->player.force_target;
             NUVEC *origin = GetZapOrigin(object);
-            NuLgtLaser(testlaser_type, testlaser_sizew, testlaser_sizel, testlaser_sizewab, origin, &delta,
-                       object->id == id_R2Q5 ? 0xff202080u : 0xff808040u, testlaser_endw,
-                       NuVecDist(&target->collision_position, origin, &delta));
+            f32 length = NuVecDist(&target->collision_position, origin, &position);
+            u32 colour;
+            if (object->id == id_R2Q5) {
+                colour = 0xff202080u;
+            } else {
+                colour = 0xff808040u;
+            }
+            NuLgtLaser(testlaser_type, testlaser_sizew, testlaser_sizel, testlaser_sizewab, origin, &position, colour, testlaser_endw,
+                       length);
         }
         if (drawn && (object->character_data->model_flags & CHARACTER_MODEL_JEDI) != 0 && object->player.weapon_scale == 1.0f) {
             i32 blade;
@@ -11070,8 +11078,8 @@ void GameObjectStuffAfterAnimation(void) {
                 if (GetBladeJoints(object, blade, joints, NULL) != 0) {
                     i32 effect;
                     i32 count;
-                    memcpy(&points[0], &object->player.locator_matrices[joints[0]].m30, sizeof(points[0]));
-                    memcpy(&points[1], &object->player.locator_matrices[joints[1]].m30, sizeof(points[1]));
+                    points[0] = object->player.locator_matrices[joints[0]].translation;
+                    points[1] = object->player.locator_matrices[joints[1]].translation;
                     if (object->player.blade_states[blade] != -1 && object->player.character_context == CHARACTER_CONTEXT_COMBO &&
                         (object->player.context_variant_flags & 0x1c) == 0 &&
                         (object->player.combo_branch == 2 || object->player.combo_branch == 6)) {
@@ -11085,28 +11093,24 @@ void GameObjectStuffAfterAnimation(void) {
                         if (effect != -1) {
                             count = ParticlesPerSecond(100.0f, FRAMETIME);
                             if (count > 0) {
-                                f32 fraction = qrand() * (1.0f / 65535.0f);
-                                NUVEC *position = &scratch.shared.position;
-                                position->x = points[0].x + (points[1].x - points[0].x) * fraction;
-                                position->y = points[0].y + (points[1].y - points[0].y) * fraction;
-                                position->z = points[0].z + (points[1].z - points[0].z) * fraction;
-                                AddVariableShotDebrisEffect(effect, position, count, 0, 0);
+                                value = qrand() * (1.0f / 65535.0f);
+                                point.x = points[0].x + (points[1].x - points[0].x) * value;
+                                point.y = points[0].y + (points[1].y - points[0].y) * value;
+                                point.z = points[0].z + (points[1].z - points[0].z) * value;
+                                AddVariableShotDebrisEffect(effect, &point, count, 0, 0);
                             }
                         }
                     }
                     if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
-                        NUVEC *first = &points[0];
-                        NUVEC *second = &points[1];
                         i32 hit = 0;
-                        i32 direction;
-                        for (direction = 0; direction < 2; ++direction) {
-                            NuVecSub(&delta, second, first);
-                            if (NewRayCastScaleYMask(first, &delta, 0.0f, 1.0f, 0, GetSurfaceInfoDefaultMask.word | 0x1f) != 0) {
+                        i32 side;
+                        for (side = 0; side < 2; ++side) {
+                            NuVecSub(&delta, &points[1 - side], &points[side]);
+                            if (NewRayCastScaleYMask(&points[side], &delta, 0.0f, 1.0f, 0, GetSurfaceInfoDefaultMask.word | 0x1f) != 0) {
                                 f32 fraction = NewRayCastGetTOFI();
-                                NUVEC *position = &scratch.shared.position;
-                                position->x = first->x + (second->x - first->x) * fraction;
-                                position->y = first->y + (second->y - first->y) * fraction;
-                                position->z = first->z + (second->z - first->z) * fraction;
+                                point.x = points[side].x + (points[1 - side].x - points[side].x) * fraction;
+                                point.y = points[side].y + (points[1 - side].y - points[side].y) * fraction;
+                                point.z = points[side].z + (points[1 - side].z - points[side].z) * fraction;
                                 if (object->id == id_GRIEVOUS && (blade == 1 || blade == 2) &&
                                     (object->player_index == -1 ||
                                      (!Cheat_IsOn(25) && (object->player_index == -1 || !Player_HasPurpleForce(object))))) {
@@ -11119,15 +11123,11 @@ void GameObjectStuffAfterAnimation(void) {
                                     if (effect != -1) {
                                         count = ParticlesPerSecond(50.0f, FRAMETIME);
                                         if (count > 0) {
-                                            AddVariableShotDebrisEffect(effect, position, count, 0, 0);
+                                            AddVariableShotDebrisEffect(effect, &point, count, 0, 0);
                                         }
                                     }
                                 }
                                 hit = 1;
-                            }
-                            if (direction == 0) {
-                                first = &points[1];
-                                second = &points[0];
                             }
                         }
                         if (hit && SaberSparksTimer <= 0.0f && object->anim_blending == 0 &&
@@ -11173,16 +11173,16 @@ void GameObjectStuffAfterAnimation(void) {
             if (effect != -1 && object->floor_height != 2000000.0) {
                 for (joint = 0; joint < 3; ++joint) {
                     if (object->character_model->points_of_interest[LandspeederExhaustJoints[joint]] != NULL) {
-                        f32 height = object->player.locator_matrices[LandspeederExhaustJoints[joint]].m31 - object->floor_height;
-                        if (height > 0.0f && height <= (f64)0.2f) {
-                            if (height < (f64)0.1f) {
-                                height = 0.1f;
+                        value = object->player.locator_matrices[LandspeederExhaustJoints[joint]].m31 - object->floor_height;
+                        if (value > 0.0f && value <= (f64)0.2f) {
+                            if (value < (f64)0.1f) {
+                                value = 0.1f;
                             }
-                            if ((i32)((1.0 - (height - (f64)0.1f) / (f64)0.1f) * 25.0 * speed) > 0) {
-                                position.x = object->player.locator_matrices[LandspeederExhaustJoints[joint]].m30;
-                                position.y = object->floor_height;
-                                position.z = object->player.locator_matrices[LandspeederExhaustJoints[joint]].m32;
-                                AddVariableShotDebrisEffectTimed1(effect, &position, 60, FRAMETIME, 0, 0, NULL);
+                            if ((i32)((1.0 - (value - (f64)0.1f) / (f64)0.1f) * 25.0 * speed) > 0) {
+                                points[0].x = object->player.locator_matrices[LandspeederExhaustJoints[joint]].m30;
+                                points[0].y = object->floor_height;
+                                points[0].z = object->player.locator_matrices[LandspeederExhaustJoints[joint]].m32;
+                                AddVariableShotDebrisEffectTimed1(effect, &points[0], 60, FRAMETIME, 0, 0, NULL);
                             }
                         }
                     }
@@ -11206,11 +11206,11 @@ void GameObjectStuffAfterAnimation(void) {
             }
         }
         if (object->player.powerup_time > 0.0f && object->dead == 0) {
-            f32 radius = object->bounds_radius * (0.5 + qrand() * (1.0f / 65535.0f) * 0.5);
+            value = object->bounds_radius * (0.5 + qrand() * (1.0f / 65535.0f) * 0.5);
             u16 angle = (u16)qrand();
-            position.x = object->position.x + radius * NuTrigTable[angle >> 1];
+            position.x = object->position.x + value * NuTrigTable[angle >> 1];
             position.y = (object->position.y + object->character_bottom * object->origin_scale) + 0.05f;
-            position.z = object->position.z + radius * NuTrigTable[((u16)(angle + 0x4000) >> 1) & 0x7fff];
+            position.z = object->position.z + value * NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
             PowerUp_Particles(WORLD, &position);
         }
     }

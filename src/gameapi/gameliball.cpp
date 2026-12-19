@@ -3493,16 +3493,19 @@ extern "C" {
                         if (!(interval <= 0.02f)) {
                             control->expiry_time += interval;
                             AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
-                            continue;
+                        } else {
+                            freechunkcontrols[--freechunkcontrolsptr] = control;
+                            control->particle_chunk = NULL;
                         }
+                    } else {
+                        freechunkcontrols[--freechunkcontrolsptr] = control;
+                        control->particle_chunk = NULL;
                     }
+                } else {
+                    freechunkcontrols[--freechunkcontrolsptr] = control;
+                    control->particle_chunk = NULL;
                 }
-                freechunkcontrols[--freechunkcontrolsptr] = control;
-                control->particle_chunk = NULL;
-                continue;
-            }
-
-            if (control->active == 6) {
+            } else if (control->active == 6) {
                 NUVEC normal = {1.0f, 0.0f, 0.0f};
                 DEBRISPARTICLE *particle = &control->particle_chunk->particles[control->particle_index];
                 f32 value;
@@ -3523,10 +3526,7 @@ extern "C" {
                 particle->position.z = particle->position.z - (new_z - old_z);
                 freechunkcontrols[--freechunkcontrolsptr] = control;
                 control->particle_chunk = NULL;
-                continue;
-            }
-
-            if (control->active == 3) {
+            } else if (control->active == 3) {
                 --freedebchkptr;
                 freedebchunks[freedebchkptr] = control->particle_chunk;
                 for (i = 0; i < 32; ++i) {
@@ -3535,10 +3535,7 @@ extern "C" {
                 }
                 freechunkcontrols[--freechunkcontrolsptr] = control;
                 control->particle_chunk = NULL;
-                continue;
-            }
-
-            if (control->active == 8) {
+            } else if (control->active == 8) {
                 --freedebchkptrg;
                 freedebchunksglass[freedebchkptrg] = control->particle_chunk;
                 for (i = 0; i < 12; ++i) {
@@ -3547,26 +3544,17 @@ extern "C" {
                 }
                 freechunkcontrols[--freechunkcontrolsptr] = control;
                 control->particle_chunk = NULL;
-                continue;
-            }
-
-            if (control->active == 2) {
+            } else if (control->active == 2) {
                 LinkDmaParticalSets(&control->particle_chunk, 1);
                 control->active = 3;
                 control->expiry_time += 0.1f;
                 AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
-                continue;
-            }
-
-            if (control->active == 9) {
+            } else if (control->active == 9) {
                 LinkDmaParticalSets(&control->particle_chunk, 1);
                 control->active = 8;
                 control->expiry_time += 0.1f;
                 AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
-                continue;
-            }
-
-            if (control->active == 0 || control->active == 7) {
+            } else if (control->active == 0 || control->active == 7) {
                 for (i = 0; i < debrischunks + debrischunksglass; ++i) {
                     if (ParticleChunkToRender[i].particle_chunk == control->particle_chunk) {
                         RemoveChunkFromRenderStack(&ParticleChunkToRender[i],
@@ -3584,10 +3572,7 @@ extern "C" {
                     control->active = 9;
                 }
                 AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
-                continue;
-            }
-
-            if (control->active == 1) {
+            } else if (control->active == 1) {
                 DEBRIS_INFO *effect = debtab[control->owner->effect_index];
                 i32 chunk_index = 0;
                 for (i = 0; i < control->owner->allocated_chunk_count; ++i) {
@@ -3654,7 +3639,6 @@ extern "C" {
                 control->expiry_time += 0.1f;
                 control->active = effect->particle_type == DEBRIS_PARTICLE_GLASS ? 9 : 2;
                 AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
-                continue;
             }
         }
         DebrisReleaseControlStackLock();
@@ -13038,7 +13022,7 @@ extern "C" {
             min_x = saved_position.x - 0.1f;
             min_z = saved_position.z - 0.1f;
             entry = CurrentTerrain->index_levels[hit_index].scan_words;
-            cursor = group_header + 1;
+            cursor = &TerI->scan_words[1];
             shape_count = 0;
             limit = cursor + 508;
             for (;;) {
@@ -13072,16 +13056,16 @@ extern "C" {
                         cursor++;
                         shape_count = 0;
                     }
+                    entry = shapes;
                 } else {
-                    shapes += count;
+                    entry = shapes + count;
                 }
-                entry = shapes;
             }
         } else {
             max_x = saved_position.x + 1.0f;
             max_z = saved_position.z + 1.0f;
             group_header = CurrentTerrain->index_levels[oldest_index].scan_words;
-            cursor = group_header + 1;
+            cursor = &CurrentTerrain->index_levels[oldest_index].scan_words[1];
             min_x = saved_position.x - 1.0f;
             limit = cursor + 508;
             min_z = saved_position.z - 1.0f;
@@ -13108,12 +13092,11 @@ extern "C" {
                     }
                     TERRAIN_SKIN_STREAM *batch = group->data;
                     while (batch->header.kind >= 0) {
-                        const i16 count = batch->header.count;
+                        i32 count = batch->header.count;
                         TERRAIN_POLYGON_INFO *shape = batch->polygons;
                         if ((local_max_x >= batch->header.min_x && batch->header.max_x > local_min_x &&
                              local_max_z >= batch->header.min_z && batch->header.max_z > local_min_z)) {
-                            i32 remaining = count;
-                            while (remaining > 0) {
+                            while (count > 0) {
                                 if ((local_max_x >= shape->min_x && shape->max_x > local_min_x && local_max_z >= shape->min_z &&
                                      shape->max_z > local_min_z) &&
                                     cursor < limit) {
@@ -13121,12 +13104,12 @@ extern "C" {
                                     ++shape_count;
                                 }
                                 ++shape;
-                                --remaining;
+                                --count;
                             }
+                            batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(shape);
                         } else {
-                            shape += count;
+                            batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(shape + count);
                         }
-                        batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(shape);
                     }
                     if (shape_count != 0) {
                         group_header->header.shape_count = (i16)shape_count;
@@ -13144,7 +13127,7 @@ extern "C" {
             group_header->header.terrain_group = 0;
             shape_count = 0;
             group_header = TerI->scan_words;
-            cursor = group_header + 1;
+            cursor = &TerI->scan_words[1];
             limit = cursor + 508;
             max_x = saved_position.x + 0.1f;
             max_z = saved_position.z + 0.1f;
@@ -13182,10 +13165,10 @@ extern "C" {
                         cursor++;
                         shape_count = 0;
                     }
+                    entry = shapes;
                 } else {
-                    shapes += count;
+                    entry = shapes + count;
                 }
-                entry = shapes;
             }
         }
 
@@ -13198,18 +13181,18 @@ extern "C" {
             for (i32 platform_index = 0; platform_index < CurrentTerrain->platform_cell.group_count; ++platform_index, ++platform_groups) {
                 TERRAIN_GROUP *group = &CurrentTerrain->groups[*platform_groups];
                 TERRAIN_PLATFORM *platform = &TERRAIN_GROUP_PLATFORM(group);
+                i32 visible = 1;
                 if (platform->instance_flags != NULL) {
-                    u32 *scene_state = platform->instance_flags;
                     if ((platform->flags & TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED) != 0) {
-                        const u32 state_flags = *scene_state;
-                        if ((state_flags & 2) == 0) {
-                            continue;
-                        }
-                    } else if ((*scene_state & 1) == 0) {
-                        continue;
+                        visible = *platform->instance_flags & 2;
+                    } else if ((*platform->instance_flags & 1) == 0) {
+                        visible = 0;
                     }
                 }
-                if (platform->scene_object != NULL) {
+                if (!visible) {
+                    continue;
+                }
+                if (TERRAIN_GROUP_MATRIX(group) != NULL) {
                     if (TERRAIN_GROUP_MATRIX(group)->m30 > TERRAIN_GROUP_PLATFORM(group).previous_matrix.m30) {
                         local_min_x = min_x - group->origin.x;
                         local_max_x = (f32)((TERRAIN_GROUP_MATRIX(group)->m30 - TERRAIN_GROUP_PLATFORM(group).previous_matrix.m30) * 1.5 +
@@ -13242,10 +13225,10 @@ extern "C" {
                 TERRAIN_SKIN_STREAM *batch = group->data;
                 while (batch->header.kind >= 0) {
                     TERRAIN_POLYGON_INFO *shape = batch->polygons;
-                    const i32 count = batch->header.count;
+                    i32 count = batch->header.count;
                     if ((local_max_x >= batch->header.min_x && batch->header.max_x > local_min_x && local_max_z >= batch->header.min_z &&
                          batch->header.max_z > local_min_z)) {
-                        for (i32 remaining = count; remaining > 0; --remaining, ++shape) {
+                        for (; count > 0; --count, ++shape) {
                             if ((local_max_x >= shape->min_x && shape->max_x > local_min_x && local_max_z >= shape->min_z &&
                                  shape->max_z > local_min_z) &&
                                 cursor < limit && TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
@@ -13253,10 +13236,10 @@ extern "C" {
                                 ++shape_count;
                             }
                         }
+                        batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(shape);
                     } else {
-                        shape += count;
+                        batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(shape + count);
                     }
-                    batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(shape);
                 }
                 if (shape_count != 0) {
                     group_header->header.shape_count = (i16)shape_count;
@@ -13786,7 +13769,7 @@ extern "C" {
     NUVEC GetSurfaceInfoWaterNormal = {0};
     f32 TerrainShadowHeight = 0;
     u16 TerrainRoofValid = 0;
-    i16 TerrainShadowFloorIndex = 0;
+    static i16 TerrainShadowFloorIndex = 0;
     NUVEC TerrainRoofNormal = {0};
     i16 TerrainRoofIndex = 0;
     i16 TerrainCastAuxIndex = 0;
@@ -13799,39 +13782,30 @@ extern "C" {
         TERRAIN_POLYGON_INFO *roof_poly = NULL;
         TERRAIN_POLYGON_INFO *efloor_poly = NULL;
         TERRAIN_POLYGON_INFO *eroof_poly = NULL;
-        f32 roof_y = 2000000.0f;
         f32 floor_y = -2000000.0f;
-        f32 eroof_y = 2000000.0f;
+        f32 roof_y = 2000000.0f;
         f32 efloor_y = -2000000.0f;
+        f32 eroof_y = 2000000.0f;
         i16 roof_group = -1;
         i16 eroof_group = -1;
         NUVEC floor_normal;
         NUVEC efloor_normal;
         NUVEC roof_normal;
         NUVEC eroof_normal;
-        TERRAIN_GROUP *groups;
 
         castnum = -1;
         TerrainShadowFloorIndex = -1;
         scan = TerI->scan_words;
-        /* MATCH-EXCEPTION: the original loads the group table once, after the
-         * loop's entry test (it hoisted CurrentTerrain->groups itself); the
-         * guarded load reproduces that placement. */
-        if (scan->header.shape_count > 0) {
-            groups = CurrentTerrain->groups;
-        }
         while (scan->header.shape_count > 0) {
             i32 group_index = scan->header.terrain_group;
-            f32 x = position->x - groups[group_index].origin.x;
-            f32 z = position->z - groups[group_index].origin.z;
+            f32 x = position->x - CurrentTerrain->groups[scan->header.terrain_group].origin.x;
+            f32 z = position->z - CurrentTerrain->groups[scan->header.terrain_group].origin.z;
             TERRAIN_SCAN_WORD *entry = scan + 1;
             i32 i;
             for (i = scan->header.shape_count; i > 0; --i, ++entry) {
                 TERRAIN_POLYGON_INFO *surface = entry->shape;
                 i32 facing;
                 i32 side;
-                i32 plane;
-                i32 corner;
                 f32 quotient;
                 f32 y;
                 if (surface->normals[1].y > 65535.0) {
@@ -13863,7 +13837,7 @@ extern "C" {
                     quotient =
                         ((z - surface->vertices[0].z) * surface->normals[0].z + (x - surface->vertices[0].x) * surface->normals[0].x) /
                         -surface->normals[0].y;
-                    y = groups[group_index].origin.y + surface->vertices[0].y + quotient;
+                    y = CurrentTerrain->groups[group_index].origin.y + surface->vertices[0].y + quotient;
                     if (surface->material[1] != 0) {
                         if (y <= position->y && y > efloor_y && facing == 1) {
                             efloor_normal = surface->normals[0];
@@ -13928,41 +13902,66 @@ extern "C" {
                     } else {
                         continue;
                     }
-                    if (side == 0 && surface->normals[1].y != 0.0f) {
-                        plane = 1;
-                        corner = 3;
-                    } else {
-                        plane = 0;
-                        corner = 0;
-                    }
                     /* The height of the chosen plane under the point; keep the nearest floor below and roof above. */
-                    quotient = ((z - surface->vertices[corner].z) * surface->normals[plane].z +
-                                (x - surface->vertices[corner].x) * surface->normals[plane].x) /
-                               -surface->normals[plane].y;
-                    y = groups[group_index].origin.y + surface->vertices[corner].y + quotient;
-                    if (surface->material[1] != 0) {
-                        if (y <= position->y && y > efloor_y && facing == 1) {
-                            efloor_normal = surface->normals[plane];
-                            efloor_poly = surface;
-                            efloor_y = y;
-                            TerrainShadowFloorIndex = group_index;
-                        } else if (position->y < y && eroof_y >= y && (y != eroof_y || surface->normals[plane].y < eroof_normal.y)) {
-                            eroof_normal = surface->normals[plane];
-                            eroof_poly = surface;
-                            eroof_y = y;
-                            eroof_group = group_index;
+                    if (side == 0 && surface->normals[1].y != 0.0f) {
+                        quotient =
+                            ((z - surface->vertices[3].z) * surface->normals[1].z + (x - surface->vertices[3].x) * surface->normals[1].x) /
+                            -surface->normals[1].y;
+                        y = CurrentTerrain->groups[group_index].origin.y + surface->vertices[3].y + quotient;
+                        if (surface->material[1] != 0) {
+                            if (y <= position->y && y > efloor_y && facing == 1) {
+                                efloor_normal = surface->normals[1];
+                                efloor_poly = surface;
+                                efloor_y = y;
+                                TerrainShadowFloorIndex = group_index;
+                            } else if (position->y < y && eroof_y >= y && (y != eroof_y || surface->normals[1].y < eroof_normal.y)) {
+                                eroof_normal = surface->normals[1];
+                                eroof_poly = surface;
+                                eroof_y = y;
+                                eroof_group = group_index;
+                            }
+                        } else {
+                            if (y <= position->y && y > floor_y && facing == 1) {
+                                floor_normal = surface->normals[1];
+                                floor_poly = surface;
+                                floor_y = y;
+                                castnum = group_index;
+                            } else if (position->y < y && roof_y >= y && (y != roof_y || surface->normals[1].y < roof_normal.y)) {
+                                roof_normal = surface->normals[1];
+                                roof_poly = surface;
+                                roof_y = y;
+                                roof_group = group_index;
+                            }
                         }
                     } else {
-                        if (y <= position->y && y > floor_y && facing == 1) {
-                            floor_normal = surface->normals[plane];
-                            floor_poly = surface;
-                            floor_y = y;
-                            castnum = group_index;
-                        } else if (position->y < y && roof_y >= y && (y != roof_y || surface->normals[plane].y < roof_normal.y)) {
-                            roof_normal = surface->normals[plane];
-                            roof_poly = surface;
-                            roof_y = y;
-                            roof_group = group_index;
+                        quotient =
+                            ((z - surface->vertices[0].z) * surface->normals[0].z + (x - surface->vertices[0].x) * surface->normals[0].x) /
+                            -surface->normals[0].y;
+                        y = CurrentTerrain->groups[group_index].origin.y + surface->vertices[0].y + quotient;
+                        if (surface->material[1] != 0) {
+                            if (y <= position->y && y > efloor_y && facing == 1) {
+                                efloor_normal = surface->normals[0];
+                                efloor_poly = surface;
+                                efloor_y = y;
+                                TerrainShadowFloorIndex = group_index;
+                            } else if (position->y < y && eroof_y >= y && (y != eroof_y || surface->normals[0].y < eroof_normal.y)) {
+                                eroof_normal = surface->normals[0];
+                                eroof_poly = surface;
+                                eroof_y = y;
+                                eroof_group = group_index;
+                            }
+                        } else {
+                            if (y <= position->y && y > floor_y && facing == 1) {
+                                floor_normal = surface->normals[0];
+                                floor_poly = surface;
+                                floor_y = y;
+                                castnum = group_index;
+                            } else if (position->y < y && roof_y >= y && (y != roof_y || surface->normals[0].y < roof_normal.y)) {
+                                roof_normal = surface->normals[0];
+                                roof_poly = surface;
+                                roof_y = y;
+                                roof_group = group_index;
+                            }
                         }
                     }
                 }
@@ -18024,8 +18023,9 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
     f32 min_z;
     f32 max_y;
     f32 min_y;
+    f32 extent_sq;
     f32 scan_radius;
-    TERRAIN_HANDLE_WALL_PAIR *walls;
+    TERRAIN_WALL_POINT **walls;
     TERRAIN_HANDLE_WALL_PAIR *source;
 
     if (subset == NULL) {
@@ -18063,13 +18063,12 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
         max_z = position->z + 0.02f + radius;
     }
     shape_count = 0;
-    {
-        // Uses the squared extent plus the margin directly as the sphere radius.
-        scan_radius = ((min_x - max_x) * (min_x - max_x) + (min_y - max_y) * (min_y - max_y) + (min_z - max_z) * (min_z - max_z)) + 0.05f;
-    }
+    // Uses the squared extent plus the margin directly as the sphere radius.
+    extent_sq = (min_x - max_x) * (min_x - max_x) + (min_y - max_y) * (min_y - max_y) + (min_z - max_z) * (min_z - max_z);
+    scan_radius = extent_sq + 0.05f;
     while (subset[0] > 0) {
         const i32 group_index = subset[1];
-        TERRAIN_SCAN_WORD *shapes = reinterpret_cast<TERRAIN_SCAN_WORD *>(subset) + 1;
+        TERRAIN_SCAN_WORD *shapes;
         TERRAIN_GROUP *group = &CurrentTerrain->groups[group_index];
         f32 local_min_x;
         f32 local_max_x;
@@ -18109,6 +18108,7 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
             if ((platform->flags & TERRAIN_PLATFORM_FLAG_ROTATING) == 0) {
                 if ((local_max_x >= group->bounds_min.x && local_max_y >= group->bounds_min.y && local_max_z >= group->bounds_min.z &&
                      local_min_x <= group->bounds_max.x && local_min_y < group->bounds_max.y && local_min_z < group->bounds_max.z)) {
+                    shapes = reinterpret_cast<TERRAIN_SCAN_WORD *>(subset) + 1;
                     for (i32 remaining = subset[0]; remaining > 0; --remaining, ++shapes) {
                         TERRAIN_POLYGON_INFO *shape = shapes->shape;
                         if ((local_max_x >= shape->min_x && shape->max_x > local_min_x && local_max_z >= shape->min_z &&
@@ -18118,22 +18118,16 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
                             ++shape_count;
                         }
                     }
-                    if (shape_count != 0) {
-                        group_header->header.shape_count = (i16)shape_count;
-                        group_header->header.terrain_group = (i16)(group_index);
-                        group_header = cursor;
-                        cursor++;
-                        shape_count = 0;
-                    }
                 } else {
-                    shapes += subset[0];
+                    shapes = reinterpret_cast<TERRAIN_SCAN_WORD *>(subset) + 1 + subset[0];
                 }
             } else {
                 const f64 dy = ((min_y + max_y) * 0.5 - group->origin.y) * TerI->inverse_object_scale;
                 const f64 dx = (min_x + max_x) * 0.5 - group->origin.x;
                 const f64 dz = (min_z + max_z) * 0.5 - group->origin.z;
                 const f32 distance_sq = dx * dx + dy * dy + dz * dz;
-                if (distance_sq < (group->radius + scan_radius) * (group->radius + scan_radius)) {
+                if ((group->radius + scan_radius) * (group->radius + scan_radius) > distance_sq) {
+                    shapes = reinterpret_cast<TERRAIN_SCAN_WORD *>(subset) + 1;
                     for (i32 remaining = subset[0]; remaining > 0; --remaining, ++shapes) {
                         TERRAIN_POLYGON_INFO *shape = shapes->shape;
                         if (cursor < limit && TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask) &&
@@ -18149,15 +18143,8 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
                             ++shape_count;
                         }
                     }
-                    if (shape_count != 0) {
-                        group_header->header.shape_count = (i16)shape_count;
-                        group_header->header.terrain_group = (i16)(group_index);
-                        group_header = cursor;
-                        cursor++;
-                        shape_count = 0;
-                    }
                 } else {
-                    shapes += subset[0];
+                    shapes = reinterpret_cast<TERRAIN_SCAN_WORD *>(subset) + 1 + subset[0];
                 }
             }
         } else if ((max_x >= group->bounds_min.x && max_y >= group->bounds_min.y && max_z >= group->bounds_min.z &&
@@ -18168,6 +18155,7 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
             local_min_y = min_y - group->origin.y;
             local_max_z = max_z - group->origin.z;
             local_min_z = min_z - group->origin.z;
+            shapes = reinterpret_cast<TERRAIN_SCAN_WORD *>(subset) + 1;
             for (i32 remaining = subset[0]; remaining > 0; --remaining, ++shapes) {
                 TERRAIN_POLYGON_INFO *shape = shapes->shape;
                 if ((local_max_x >= shape->min_x && shape->max_x > local_min_x && local_max_z >= shape->min_z &&
@@ -18177,16 +18165,16 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
                     ++shape_count;
                 }
             }
-            if (shape_count != 0) {
-                group_header->header.shape_count = (i16)shape_count;
-                group_header->header.terrain_group = (i16)(group_index);
-                group_header = cursor;
-                cursor++;
-                shape_count = 0;
-            }
         } else {
             // Skips one extra word after a rejected static group.
-            shapes += subset[0] + 1;
+            shapes = reinterpret_cast<TERRAIN_SCAN_WORD *>(subset) + 2 + subset[0];
+        }
+        if (shape_count != 0) {
+            group_header->header.shape_count = (i16)shape_count;
+            group_header->header.terrain_group = (i16)(group_index);
+            group_header = cursor;
+            cursor++;
+            shape_count = 0;
         }
         subset = reinterpret_cast<i16 *>(shapes);
     }
@@ -18196,7 +18184,7 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
     min_z = min_z - 0.02f;
     max_x = max_x + 0.02f;
     max_z = max_z + 0.02f;
-    walls = reinterpret_cast<TERRAIN_HANDLE_WALL_PAIR *>(group_header + 1);
+    walls = reinterpret_cast<TERRAIN_WALL_POINT **>(group_header + 1);
     source = reinterpret_cast<TERRAIN_HANDLE_WALL_PAIR *>(subset + 2);
     while (static_cast<i32>(reinterpret_cast<usize>(source->first)) > 0) {
         TERRAIN_WALL_POINT *wall = source->first;
@@ -18205,9 +18193,8 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
             ((wall[0].position.z >= min_z && wall[1].position.z <= max_z) ||
              (wall[1].position.z >= min_z && wall[0].position.z <= max_z)) &&
             (wall->material[1] == 0 || (wall->material[1] & terrain_mask) != 0)) {
-            walls->first = wall;
-            walls->second = source->first;
-            ++walls;
+            *walls++ = wall;
+            *walls++ = source->first;
         }
         ++source;
     }
@@ -24539,15 +24526,15 @@ extern "C" {
     }
 
     i32 PlatformChecks(i32 count, NUVEC *movement) {
-        TerrainQuery_s *old_query = TerI;
-        if (old_query->scan_list == NULL || *static_cast<i16 *>(old_query->scan_list) == 0 || CurTrackInfo == NULL ||
+        if (TerI->scan_list == NULL || *static_cast<i16 *>(TerI->scan_list) == 0 || CurTrackInfo == NULL ||
             CurTrackInfo->platform_contact_state == 0 || TerConTol == 0.0f) {
             return count;
         }
+        TerrainQuery_s *old_query = TerI;
         TerrainQuery_s *query = static_cast<TerrainQuery_s *>(NuScratchAlloc32(sizeof(TerrainQuery_s)));
-        i16 *input = static_cast<i16 *>(old_query->scan_list);
         TerI = query;
-        i16 *output = reinterpret_cast<i16 *>(TerI->scan_list_storage);
+        i16 *output = reinterpret_cast<i16 *>(query->scan_list_storage);
+        i16 *input = static_cast<i16 *>(old_query->scan_list);
         while (*input > 0) {
             i32 remaining = input[0];
             output[0] = input[0];
@@ -24572,9 +24559,8 @@ extern "C" {
         TerI->object_scale_sq = old_query->object_scale_sq;
         TerI->platform_position = old_query->position;
         if (CurTrackInfo != NULL && (CurTrackInfo->flags & TERRAIN_TRACK_FLAG_CONNECTED)) {
-            TERRAIN_PLATFORM *platform = &CurrentTerrain->platforms[CurTrackInfo->platform_index];
-            if (platform->flags & TERRAIN_PLATFORM_FLAG_ROTATING) {
-                NuMtxInvRSS(&tertempmat, reinterpret_cast<NUMTX *>(platform));
+            if (CurrentTerrain->platforms[CurTrackInfo->platform_index].flags & TERRAIN_PLATFORM_FLAG_ROTATING) {
+                NuMtxInvRSS(&tertempmat, &CurrentTerrain->platforms[CurTrackInfo->platform_index].previous_matrix);
                 tertempvec4.x = old_query->position.x - CurrentTerrain->platforms[CurTrackInfo->platform_index].previous_matrix.m30;
                 tertempvec4.y = (old_query->position.y - TerI->collision_radius) * TerI->object_scale -
                                 CurrentTerrain->platforms[CurTrackInfo->platform_index].previous_matrix.m31;
@@ -24616,90 +24602,94 @@ extern "C" {
         }
         TerI->platform_position.y = TerI->position.y - TerI->collision_radius;
         TerI = old_query;
-        if (query->hit_type == 0 ||
-            DebrisFabs(query->platform_normal.y - query->platform_position.y - old_query->collision_radius) > TerConTol * 0.5 ||
-            query->movement_normal.y < 0.707f) {
+        if (query->hit_type == 0) {
             NuScratchRelease();
             return count;
         }
-        {
-            TERRAIN_GROUP *group = &CurrentTerrain->groups[query->terrain_group_index];
-            i32 platform_index = group->scene_index;
-            if (movement->y > TerConTol * 0.5) {
-                TERRAIN_PLATFORM *platform = &CurrentTerrain->platforms[platform_index];
-                if (movement->y > TerConTol * 0.5 + platform->scene_object->m31 - platform->previous_matrix.m31) {
-                    NuScratchRelease();
-                    TerI = old_query;
-                    return count;
-                }
+        if (DebrisFabs(query->platform_normal.y - query->platform_position.y - old_query->collision_radius) > TerConTol * 0.5) {
+            NuScratchRelease();
+            return count;
+        }
+        if (query->movement_normal.y < 0.707f) {
+            NuScratchRelease();
+            return count;
+        }
+        TERRAIN_GROUP *group = &CurrentTerrain->groups[query->terrain_group_index];
+        i32 platform_index = group->scene_index;
+        if (movement->y > TerConTol * 0.5) {
+            TERRAIN_PLATFORM *platform = &CurrentTerrain->platforms[platform_index];
+            if (movement->y > TerConTol * 0.5 + platform->scene_object->m31 - platform->previous_matrix.m31) {
+                NuScratchRelease();
+                return count;
             }
-            if (query->movement_normal.y >= 0.707f && query->terrain_group_index >= 0 && group->chunk_type == 1) {
-                CurrentTerrain->platforms[group->scene_index].flags |= TERRAIN_PLATFORM_FLAG_COLLIDED;
+        }
+        if (query->movement_normal.y >= 0.707f && query->terrain_group_index >= 0 && group->chunk_type == 1) {
+            CurrentTerrain->platforms[group->scene_index].flags |= TERRAIN_PLATFORM_FLAG_COLLIDED;
+        }
+        old_query->platform_position.x = query->platform_position.x;
+        if (CurrentTerrain->platforms[CurTrackInfo->platform_index].flags & TERRAIN_PLATFORM_FLAG_ROTATING) {
+            old_query->platform_position.y = old_query->collision_radius + query->platform_position.y;
+        } else {
+            old_query->platform_position.y = old_query->collision_radius + query->platform_position.y + (f64)0.0025f;
+        }
+        const f32 platform_z = query->platform_position.z;
+        old_query->platform_position.z = platform_z;
+        NUVEC4 direction;
+        direction.x = old_query->platform_position.x - old_query->position.x;
+        direction.y = old_query->platform_position.y - old_query->position.y;
+        direction.z = platform_z - old_query->position.z;
+        direction.w = NuFsqrt(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
+        direction.x = TerrainDivideNonzeroPC(direction.x, direction.w);
+        direction.y = TerrainDivideNonzeroPC(direction.y, direction.w);
+        direction.z = TerrainDivideNonzeroPC(direction.z, direction.w);
+        NUVEC4 previous_position;
+        previous_position.x = TerI->position.x;
+        previous_position.y = TerI->position.y;
+        previous_position.z = TerI->position.z;
+        i32 clear = TerrainPlatformMoveCheck(&TerI->platform_position, &TerI->platform_normal, platform_index, 1, 0);
+        if (TerI->hit_type != 0 && TerI->terrain_group_index >= 0) {
+            TERRAIN_GROUP *hit_group = &CurrentTerrain->groups[TerI->terrain_group_index];
+            if (hit_group->chunk_type == 1) {
+                CurTrackInfo->platform_index = hit_group->scene_index;
             }
-            old_query->platform_position.x = query->platform_position.x;
-            if (CurrentTerrain->platforms[CurTrackInfo->platform_index].flags & TERRAIN_PLATFORM_FLAG_ROTATING) {
-                old_query->platform_position.y = old_query->collision_radius + query->platform_position.y;
-            } else {
-                old_query->platform_position.y = old_query->collision_radius + query->platform_position.y + (f64)0.0025f;
+            if (TerI->platform_normal.y * direction.y + TerI->platform_normal.x * direction.x + TerI->platform_normal.z * direction.z <
+                TerrainOpposingContactThreshold) {
+                clear = 1;
             }
-            const f32 platform_z = query->platform_position.z;
-            old_query->platform_position.z = platform_z;
-            NUVEC direction;
-            direction.x = old_query->platform_position.x - old_query->position.x;
-            direction.y = old_query->platform_position.y - old_query->position.y;
-            direction.z = platform_z - old_query->position.z;
-            f32 distance = NuFsqrt(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
-            direction.x = TerrainDivideNonzeroPC(direction.x, distance);
-            direction.y = TerrainDivideNonzeroPC(direction.y, distance);
-            direction.z = TerrainDivideNonzeroPC(direction.z, distance);
-            NUVEC previous_position = TerI->position;
-            i32 clear = TerrainPlatformMoveCheck(&TerI->platform_position, &TerI->platform_normal, platform_index, 1, 0);
-            if (TerI->hit_type != 0 && TerI->terrain_group_index >= 0) {
-                TERRAIN_GROUP *hit_group = &CurrentTerrain->groups[TerI->terrain_group_index];
-                if (hit_group->chunk_type == 1) {
-                    CurTrackInfo->platform_index = hit_group->scene_index;
-                }
-                if (TerI->platform_normal.y * direction.y + TerI->platform_normal.x * direction.x + TerI->platform_normal.z * direction.z <
-                    TerrainOpposingContactThreshold) {
-                    clear = 1;
-                }
-            }
-            --count;
-            if (clear == 0) {
-                if (count > 0) {
-                    const f32 travelled = (TerI->position.x - previous_position.x) * direction.x +
-                                          (TerI->position.y - previous_position.y) * direction.y +
-                                          (TerI->position.z - previous_position.z) * direction.z;
-                    if (distance > travelled && FullDeflectTest(&TerI->platform_normal, &direction, &TerI->platform_position)) {
-                        const f32 dot = TerI->platform_position.y * direction.y + TerI->platform_position.x * direction.x +
-                                        TerI->platform_position.z * direction.z;
-                        if (dot > 0.0f) {
-                            const f32 fraction = (distance - travelled) / dot;
-                            if (fraction < (f64)0.8f) {
-                                TerI->platform_position.x = TerI->platform_position.x * fraction + TerI->position.x;
-                                TerI->platform_position.y = TerI->platform_position.y * fraction + TerI->position.y;
-                                TerI->platform_position.z = TerI->platform_position.z * fraction + TerI->position.z;
-                            }
-                        }
+        }
+        --count;
+        if (clear == 0 && count > 0) {
+            const f32 travelled = (TerI->position.x - previous_position.x) * direction.x +
+                                  (TerI->position.y - previous_position.y) * direction.y +
+                                  (TerI->position.z - previous_position.z) * direction.z;
+            if (travelled < direction.w && FullDeflectTest(&TerI->platform_normal, &direction.xyz, &TerI->platform_position)) {
+                const f32 dot = TerI->platform_position.y * direction.y + TerI->platform_position.x * direction.x +
+                                TerI->platform_position.z * direction.z;
+                if (dot > 0.0f) {
+                    const f32 fraction = (direction.w - travelled) / dot;
+                    if (fraction < (f64)0.8f) {
+                        TerI->platform_position.x = TerI->platform_position.x * fraction + TerI->position.x;
+                        TerI->platform_position.y = TerI->platform_position.y * fraction + TerI->position.y;
+                        TerI->platform_position.z = TerI->platform_position.z * fraction + TerI->position.z;
                     }
                 }
-            } else {
-                TerrPoly = query->surface;
-                TerI->position = TerI->platform_position;
-                if (movement->y < 0.0f) {
-                    FullDeflect(&ShadNorm, &TerI->movement, &TerI->movement);
-                    FullDeflect(&ShadNorm, movement, movement);
-                } else {
-                    TerI->movement.y *= (f64)0.75f;
-                }
-                TerI->hit_flags[1] = 1;
-                PlatformConnect(reinterpret_cast<char *>(old_query->hit_flags), &old_query->movement, movement,
-                                CurrentTerrain->groups[query->terrain_group_index].scene_index);
             }
-            NuScratchRelease();
-            TerI = old_query;
-            return count;
+        } else if (clear != 0) {
+            TerrPoly = query->surface;
+            TerI->position = TerI->platform_position;
+            if (movement->y < 0.0f) {
+                FullDeflect(&ShadNorm, &TerI->movement, &TerI->movement);
+                FullDeflect(&ShadNorm, movement, movement);
+            } else {
+                TerI->movement.y *= (f64)0.75f;
+            }
+            TerI->hit_flags[1] = 1;
+            PlatformConnect(reinterpret_cast<char *>(old_query->hit_flags), &old_query->movement, movement,
+                            CurrentTerrain->groups[query->terrain_group_index].scene_index);
         }
+        NuScratchRelease();
+        TerI = old_query;
+        return count;
     }
 }
 
