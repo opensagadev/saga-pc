@@ -9487,11 +9487,13 @@ i32 Action_HelpWithTriggers(AISYS *unused0, AISCRIPTPROCESS *processor, AIPACKET
             }
         } else if (gizmo->type_id == force_gizmotype_id) {
             GIZFORCE *force = (GIZFORCE *)gizmo->object;
-            i32 is_category;
+            i32 is_category = 1;
             if ((force->config_flags & GIZFORCE_CONFIG_DARK_SIDE) != 0) {
-                is_category = CharCategory_IsCategory(object, 1);
-            } else {
-                is_category = CharCategory_IsCategory(object, 0);
+                if (CharCategory_IsCategory(object, 1) == 0) {
+                    is_category = 0;
+                }
+            } else if (CharCategory_IsCategory(object, 0) == 0) {
+                is_category = 0;
             }
             if (is_category == 0) {
                 if (FreePlay != 0) {
@@ -9514,11 +9516,11 @@ i32 Action_HelpWithTriggers(AISYS *unused0, AISCRIPTPROCESS *processor, AIPACKET
             if (processor->action_data_1 != 0) {
                 if (object->player.character_context != CHARACTER_CONTEXT_JUMP) {
                     processor->action_data_1 = 1;
-                    return 0;
+                } else {
+                    GameObjectSetCanUse(object, grapple, 1, 50, 0.0f);
+                    AIMoveInstruction(packet, &grapple->ground_position, 0.0f, &target->path, AIMOVE_DIRECTLY_TO_DESTINATION,
+                                      packet->movement_instruction_parameter);
                 }
-                GameObjectSetCanUse(object, grapple, 1, 50, 0.0f);
-                AIMoveInstruction(packet, &grapple->ground_position, 0.0f, &target->path, AIMOVE_DIRECTLY_TO_DESTINATION,
-                                  packet->movement_instruction_parameter);
                 if (processor->action_data_1 != 0) {
                     return 0;
                 }

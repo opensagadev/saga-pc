@@ -65,7 +65,7 @@ address,name,tried,lead
 0x0044d900,Action_CnxController,,
 0x00451140,Action_DynamicCameraCut,,
 0x004527e0,Action_MoveForward,,
-0x00452a60,Action_HelpWithTriggers,,
+0x00452a60,Action_HelpWithTriggers,grapple jump arm as if/else so the action_data_1 = 1 path reaches the shared action_data_1 test: 16 to 15 (returns equal). Force test: is_category local or ternary or bool local merge the two IsCategory calls (15 or 16); FreePlay block duplicated per arm is not merged (24); && || form gives both calls but an extra flags test (16). Full chain set->targets[trigger_index] for target recomputes the index per use and merges lever and force FreePlay blocks (18); target via system->sets chain 20; order of set trigger_index gizmo target object no change,force arm in retail is two IsCategory calls jumping into one FreePlay block as the reference source label change_character does (goto banned here). Retail keeps set plus trigger_index times 60 in ebp and folds the targets offset 0x24 into each use (lea ebp+0x44 and +0x34) where ours keeps target at +0x24: find the source form of target that gives that base. Registers: retail ebx object edi trigger_index
 0x00456c10,Action_CreateCreatures,,
 0x00457f70,DrawHint_LSW,,
 0x0045abb0,RedBrick_Alt_Draw,,
@@ -110,7 +110,6 @@ address,name,tried,lead
 0x00491380,LSW_Hub_InitAI,,
 0x00491d50,?NuMainUpdateFrame@@YAXPAUWORLDINFO_s@@PAH@Z,,
 0x00493de0,MenuUpdateButtonHistory,,
-0x00495310,UpdateGameMenu,,
 0x00496040,MenuDrawPauseExit,,
 0x00498590,GetVehicleHoverHeight,,
 0x00498a40,PreResetCode,,
@@ -260,7 +259,7 @@ address,name,tried,lead
 0x00573ca0,Area_Configure,,
 0x00574e50,GetParentMenuID,,
 0x00575920,Door_FindByIndex,,
-0x00577950,Minicam_Update,,
+0x00577950,Minicam_Update,Cause of distance 6: retail keeps two copies of the end-cut tail (CalcCamPos ObstacleCamEnd GameCam mode Reset MiniCutCam Reset) because its GameCam temp is edx in the first copy and eax in the second; ours has eax in both so VC8 cross-jumps them. Mode case: store target_pitch first then read it back after start_pitch gives retail's case code (dist 6 kept). No effect or worse: Android local order (6) and u16 target_pitch locals (6 to 8) and switch on type local (6) and while cur test before done (20) and per-case increment with continue and no done flag (15 but end tails split),Register cause: current_command (MiniCam+0x381) has priority 20 and loses ecx to the switch index temps (60 and 44) so it lands in edx and the end-cut GameCam temp cannot take edx; retail has cur in ecx and switch temps in edx. Also retail keeps pitch_rate and focus on the stack in the loop where our retry pass gives them edi and esi. Find a loop form that raises cur priority by about 40 or removes the case-block lifetime
 0x00578140,GameCameraMakeMiniCut3,,
 0x005788f0,Levels_ConfigureList,,
 0x00579e70,LevelObjects_InitForGame,,
@@ -514,7 +513,7 @@ address,name,tried,lead
 0x00685ef0,DebrisProcessGeneration,,
 0x00686fc0,edanimParamCreate,,
 0x00687850,edanimLoadPage,,
-0x0068ee40,PlatformChecks,,
+0x0068ee40,PlatformChecks,A 12 to D 0: guard via TerI with old_query = TerI after it (drops the scan_list address CSE in ebx); three separate if-return guards instead of one || guard (inline return block and no copied final tail); previous_position NUVEC4 set per member and direction NUVEC4 with the length in w (frame 0x28); full platform chain instead of a cached pointer; travelled < distance. No effect or worse: scan copy order; platform_y local; loop store order; group->scene_index index; early declared dot and fraction; dot local in hit block,Distance 0 left: slots 0x10 and 0x14 swapped (retail puts flags travelled saved_epsilon together and the fabs temp platform_index platform_z with dot and fraction) and operand order at fraction products travelled sum and radius plus y and the platform index add; dot and fraction get symbol numbers after the globals so their keys are high; find what gives them low numbers
 0x0068f940,NewTerrainScaleYMask,,
 0x00690f60,edgraLoadPage,,
 0x00695950,?Process@NuMusic@@QAEXM@Z,,

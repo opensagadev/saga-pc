@@ -657,6 +657,14 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   (`GameObjectStuffAfterAnimation`).
 - A merged or unmerged return tail can be the effect of a register shift earlier in the function, since
   tail merging runs after register allocation (`SuperCarry_MoveCode`).
+- Retail tests a value again right after testing it: a condition that our source repeats in several arms
+  is one check after the if/else chain (`UpdateGameMenu`).
+- `mov [mem], 1` followed by `cmp [mem], 0`: the flag is set in one arm of an if/else and tested once
+  after it, not returned early in that arm (`Action_HelpWithTriggers`).
+- Retail's return block inline and the tail not copied: several separate `if (...) { cleanup; return x; }`
+  guards, not one `||` guard (`PlatformChecks`).
+- A guard that reads the global directly, with the local copy of that global assigned after the guard,
+  keeps a field address out of a saved register (`PlatformChecks`).
 
 ## Unexplained
 
