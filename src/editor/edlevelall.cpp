@@ -2861,6 +2861,8 @@ void EdDrawPolyArrow(NUVEC *from, NUVEC *to, i32 segments, i32 colour, f32 min_r
 void EdDrawPolyAxis(NUMTX *transform, f32 size, i32 opacity) {
     NUVEC4 tip;
     __declspec(align(16)) NUVEC4 sum;
+    NUVEC4 up, up_sum;
+    NUVEC4 forward, forward_sum;
     NUVEC *origin = &transform->translation;
     f32 width;
     tip.x = transform->m00 * size;
@@ -2875,29 +2877,27 @@ void EdDrawPolyAxis(NUMTX *transform, f32 size, i32 opacity) {
     tip.w = sum.w;
     width = size * (f64)0.02f;
     EdDrawPolyArrow(origin, &tip.xyz, 8, ((opacity & 0xff) | 0xff000000), width, width, 0.02f, 0.0f);
-    tip.x = transform->m10 * size;
-    tip.y = transform->m11 * size;
-    tip.z = transform->m12 * size;
-    sum.x = origin->x + tip.x;
-    sum.y = origin->y + tip.y;
-    sum.z = tip.z + origin->z;
-    tip.x = sum.x;
-    tip.y = sum.y;
-    tip.z = sum.z;
-    tip.w = sum.w;
-    width = size * (f64)0.02f;
+    up.x = transform->m10 * size;
+    up.y = transform->m11 * size;
+    up.z = transform->m12 * size;
+    up_sum.x = origin->x + up.x;
+    up_sum.y = origin->y + up.y;
+    up_sum.z = up.z + origin->z;
+    tip.x = up_sum.x;
+    tip.y = up_sum.y;
+    tip.z = up_sum.z;
+    tip.w = up_sum.w;
     EdDrawPolyArrow(origin, &tip.xyz, 8, (((opacity & 0xff) << 8) | 0xff000000), width, width, 0.02f, 0.0f);
-    tip.x = transform->m20 * size;
-    tip.y = transform->m21 * size;
-    tip.z = transform->m22 * size;
-    sum.x = origin->x + tip.x;
-    sum.y = origin->y + tip.y;
-    sum.z = tip.z + origin->z;
-    tip.x = sum.x;
-    tip.y = sum.y;
-    tip.z = sum.z;
-    tip.w = sum.w;
-    width = size * (f64)0.02f;
+    forward.x = transform->m20 * size;
+    forward.y = transform->m21 * size;
+    forward.z = transform->m22 * size;
+    forward_sum.x = origin->x + forward.x;
+    forward_sum.y = origin->y + forward.y;
+    forward_sum.z = forward.z + origin->z;
+    tip.x = forward_sum.x;
+    tip.y = forward_sum.y;
+    tip.z = forward_sum.z;
+    tip.w = forward_sum.w;
     EdDrawPolyArrow(origin, &tip.xyz, 8, (((opacity & 0xff) << 16) | 0xff000000), width, width, 0.02f, 0.0f);
 }
 
@@ -4406,16 +4406,16 @@ f32 BezierLineLength(VuVec &start, VuVec &first_control, VuVec &end, VuVec &seco
     VuVecCopy(points[4], (points[0] + points[2]) * 0.5);
     VuVecCopy(points[5], (points[3] + points[4]) * 0.5);
     VuVec error = (start + end) * 0.5 - points[5];
-    f32 length;
-    if (!(NuFsqrt(error.x * error.x + error.y * error.y + error.z * error.z) < BezierLineTolerance) &&
-        bezierline_depth < BezierLineMaxDepth) {
+    f32 length = NuFsqrt(error.x * error.x + error.y * error.y + error.z * error.z);
+    if (!(length < BezierLineTolerance) && bezierline_depth < BezierLineMaxDepth) {
         bezierline_depth++;
-        length = BezierLineLength(start, points[1], points[5], points[3]) + BezierLineLength(points[5], points[4], end, points[2]);
+        length = BezierLineLength(start, points[1], points[5], points[3]);
+        length += BezierLineLength(points[5], points[4], end, points[2]);
         bezierline_depth--;
-        return length;
+    } else {
+        VuVec chord = start - end;
+        length = NuFsqrt(chord.x * chord.x + chord.y * chord.y + chord.z * chord.z);
     }
-    VuVec chord = start - end;
-    length = NuFsqrt(chord.x * chord.x + chord.y * chord.y + chord.z * chord.z);
     return length;
 }
 

@@ -4203,8 +4203,7 @@ i32 Action_SnapToSockPosition(AISYS *system, AISCRIPTPROCESS *processor, AIPACKE
         base_dy = NuRandFloat() * ActionSnapWeightedRandomZero + weighted_term;
         heading = sock_position.heading;
         random_angle = NuRand(NULL) % 65536;
-        spread = 0;
-        for (index = 0; index < 8; ++index, spread += 65536) {
+        for (index = 0, spread = 0; index < 8; ++index, spread += 65536) {
             if (party != 0) {
                 object = Player[index];
             }
@@ -4230,9 +4229,7 @@ i32 Action_SnapToSockPosition(AISYS *system, AISCRIPTPROCESS *processor, AIPACKE
                     offset.x = offset.y = offset.z = 0.0f;
                 }
                 NuVecAdd(&offset, &offset, &sock_position.midpoint);
-                object->position = offset;
-                object->collision_position = object->position;
-                object->initial_position = object->position;
+                object->initial_position = object->collision_position = object->position = offset;
                 object->movement_angle = heading;
                 object->facing_angle = heading;
                 object->movement_facing_angle = heading;
@@ -6836,7 +6833,6 @@ extern "C" i32 Action_CycleCharacter(AISYS *sys, AISCRIPTPROCESS *processor, AIP
                                      f32 param_6) {
     GAMEOBJECT *object;
     i32 single_switch;
-    i32 first_category;
     single_switch = 0;
     if (packet == NULL || packet->owner == NULL || packet->owner->objptr == NULL) {
         return 1;
@@ -6888,17 +6884,14 @@ extern "C" i32 Action_CycleCharacter(AISYS *sys, AISCRIPTPROCESS *processor, AIP
         return 0;
     }
 
-    first_category = processor->action_data_1;
-    if (first_category < CHARCATEGORYCOUNT) {
+    if (processor->action_data_1 < CHARCATEGORYCOUNT) {
         if (processor->action_data_5 == 0.0f ||
             ((APIOBJECT *)packet->owner)->character_data->game_character->run_speed >= processor->action_data_5) {
-            i32 second_category;
-            if (CharCategory_IsCategory(object, first_category) != 0) {
+            if (CharCategory_IsCategory(object, processor->action_data_1) != 0) {
                 return 1;
             }
 
-            second_category = processor->action_data_2;
-            if (second_category < CHARCATEGORYCOUNT && CharCategory_IsCategory(object, second_category) != 0) {
+            if (processor->action_data_2 < CHARCATEGORYCOUNT && CharCategory_IsCategory(object, processor->action_data_2) != 0) {
                 return 1;
             }
         }
@@ -6912,19 +6905,14 @@ extern "C" i32 Action_CycleCharacter(AISYS *sys, AISCRIPTPROCESS *processor, AIP
     }
 
     if (processor->action_data_5 != 0.0f) {
-        if (((APIOBJECT *)packet->owner)->character_data->game_character->run_speed >= processor->action_data_5) {
-            return 1;
+        if (!(((APIOBJECT *)packet->owner)->character_data->game_character->run_speed >= processor->action_data_5)) {
+            processor->action_timer += param_6;
+            if (processor->action_timer > processor->action_data_4) {
+                processor->action_timer = 0.0f;
+                object->player.pad->buttons_pressed |= GAMEPAD_TOGGLERIGHT;
+            }
         }
-    } else {
-        if (single_switch != 0) {
-            object->player.pad->buttons_pressed |= GAMEPAD_TOGGLERIGHT;
-        }
-        return 1;
-    }
-
-    processor->action_timer += param_6;
-    if (processor->action_timer > processor->action_data_4) {
-        processor->action_timer = 0.0f;
+    } else if (single_switch != 0) {
         object->player.pad->buttons_pressed |= GAMEPAD_TOGGLERIGHT;
     }
     return 1;

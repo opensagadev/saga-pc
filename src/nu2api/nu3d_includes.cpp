@@ -3791,7 +3791,7 @@ extern "C" i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *co
 }
 
 extern "C" void PostShadowComputeCapsule(const NUVEC4 *direction, const NUVEC4 *corners, NUVEC4 *center, NUVEC4 *endpoint, f32 *radius) {
-    *center = corners[0];
+    Nu3dIncludesVuVecCopy(*(VuVec *)center, *(const VuVec *)&corners[0]);
     for (i32 i = 1; i < 8; ++i) {
         center->x += corners[i].x;
         center->y += corners[i].y;
@@ -3802,24 +3802,23 @@ extern "C" void PostShadowComputeCapsule(const NUVEC4 *direction, const NUVEC4 *
     center->z = center->z * 0.125;
     *radius = 0.0f;
     f32 distance;
-    __declspec(align(16)) NUVEC4 delta;
+    __declspec(align(16)) VuVec delta;
     for (i32 i = 0; i < 8; ++i) {
-        delta.x = center->x - corners[i].x;
-        delta.y = center->y - corners[i].y;
-        delta.z = center->z - corners[i].z;
-        distance = (delta.x * delta.x + delta.y * delta.y) + delta.z * delta.z;
+        Nu3dIncludesVecSub(delta.xyz, center->xyz, corners[i].xyz);
+        distance = Nu3dIncludesVuVecLengthSq(delta);
         if (distance > *radius) {
             *radius = distance;
         }
     }
     /* Passes the final vertex distance, after all maximum stores. */
     *radius = NuFsqrt(distance);
-    NUVEC scaled = {(f32)((f64)direction->x * 100.0), (f32)((f64)direction->y * 100.0), (f32)((f64)direction->z * 100.0)};
-    delta.x = center->x - scaled.x;
-    delta.y = center->y - scaled.y;
-    delta.z = center->z - scaled.z;
+    NUVEC4 scaled;
+    scaled.x = (f32)((f64)direction->x * 100.0);
+    scaled.y = (f32)((f64)direction->y * 100.0);
+    scaled.z = (f32)((f64)direction->z * 100.0);
+    Nu3dIncludesVecSub(delta.xyz, center->xyz, scaled.xyz);
     /* As in the original stack scratch, the fourth component is not assigned. */
-    OccluderVertexSet(endpoint, delta.x, delta.y, delta.z, delta.w);
+    Nu3dIncludesVuVecCopy(*(VuVec *)endpoint, delta);
 }
 
 /* point arrives in ECX and end in EDX; start and the radii are on the stack. Only two of EAX, ECX and EDX carry
@@ -10326,7 +10325,7 @@ extern "C" {
         AxisClipNearFarPlanes.m01 = CameraNearClipPlane.x;
         AxisClipNearFarPlanes.m11 = CameraNearClipPlane.y;
         AxisClipNearFarPlanes.m21 = CameraNearClipPlane.z;
-        AxisClipNearFarPlanes.m31 = near_w;
+        AxisClipNearFarPlanes.m31 = -dot - global_camera.near_clip;
 
         NU_FABS_STORE(AxisClipNearFarPlanes.m02, AxisClipNearFarPlanes.m00);
         NU_FABS_STORE(AxisClipNearFarPlanes.m12, AxisClipNearFarPlanes.m10);
@@ -20267,27 +20266,40 @@ extern "C" void NuRndrAxisArrows(NUVEC *position, void *unused1, f32 length, NUM
 
 void NuRndrSphere(NUVEC *centre, f32 radius, i32 colour, f32 vertical_scale) {
     f64 radius_squared = (f64)radius * radius;
+    i32 angle_step = 2048;
     i32 band;
     i32 angle;
     for (band = 0; band < 8; ++band) {
-        f32 lower_radius = radius * NU_SIN_LUT((band < 4 ? band : 8 - band) * 4096);
-        f32 upper_radius = radius * NU_SIN_LUT((band < 3 ? band + 1 : 7 - band) * 4096);
-        f32 lower_y = NuFsqrt((f32)(radius_squared - (f64)lower_radius * lower_radius)) * vertical_scale;
-        f32 upper_y = NuFsqrt((f32)(radius_squared - (f64)upper_radius * upper_radius)) * vertical_scale;
+        f32 lower_radius;
+        f32 upper_radius;
+        f32 lower_y;
+        f32 upper_y;
+        if (band < 4) {
+            lower_radius = radius * NU_SIN_LUT(band * 4096);
+        } else {
+            lower_radius = radius * NU_SIN_LUT((8 - band) * 4096);
+        }
+        if (band < 3) {
+            upper_radius = radius * NU_SIN_LUT((band + 1) * 4096);
+        } else {
+            upper_radius = radius * NU_SIN_LUT((7 - band) * 4096);
+        }
+        lower_y = NuFsqrt((f32)(radius_squared - (f64)lower_radius * lower_radius)) * vertical_scale;
+        upper_y = NuFsqrt((f32)(radius_squared - (f64)upper_radius * upper_radius)) * vertical_scale;
         if (band > 4) {
             lower_y = -lower_y;
         }
         if (band > 3) {
             upper_y = -upper_y;
         }
-        lower_y += centre->y;
-        upper_y += centre->y;
-        for (angle = 0; angle < 65536; angle += 2048) {
+        lower_y = centre->y + lower_y;
+        upper_y = centre->y + upper_y;
+        for (angle = 0; angle < 65536; angle += angle_step) {
             NuRndrLine3dDbg(centre->x + lower_radius * NU_COS_LUT(angle), lower_y, centre->z + lower_radius * NU_SIN_LUT(angle),
                             centre->x + upper_radius * NU_COS_LUT(angle), upper_y, centre->z + upper_radius * NU_SIN_LUT(angle), colour);
             NuRndrLine3dDbg(centre->x + lower_radius * NU_COS_LUT(angle), lower_y, centre->z + lower_radius * NU_SIN_LUT(angle),
-                            centre->x + lower_radius * NU_COS_LUT(angle + 2048), lower_y,
-                            centre->z + lower_radius * NU_SIN_LUT(angle + 2048), colour);
+                            centre->x + lower_radius * NU_COS_LUT(angle + angle_step), lower_y,
+                            centre->z + lower_radius * NU_SIN_LUT(angle + angle_step), colour);
         }
     }
 }
@@ -23952,16 +23964,17 @@ extern "C" void NuDisplaySceneRndr(NUDISPLAY_LIST *scene) {
         return;
     }
     for (i32 i = 0; i < scene->special_count; ++i) {
-        NUDISPLAY_SPECIAL *special = &scene->specials[i];
-        if ((special->flags & 2) == 0) {
+        if ((scene->specials[i].flags & 2) == 0) {
             continue;
         }
-        handle.display_special = &scene->specials[i];
+        NUDISPLAY_SPECIAL *special = &scene->specials[i];
+        handle.display_special = special;
         if (portal_filter != 0 && (scene->visibility_flags[special->instance_ix] & 8) == 0 &&
             ((visibility->portal_bits[(i32)special->instance_ix >> 3] >> (special->instance_ix & 7)) & 1) == 0) {
             continue;
         }
-        if (special->draw_matrix_override != reinterpret_cast<NUMTX *>(-1) && special->draw_matrix_override != NULL) {
+        if (special != NULL && special->draw_matrix_override != reinterpret_cast<NUMTX *>(-1) &&
+            special->draw_matrix_override != NULL) {
             NuDisplayListRndrSpecial(&handle, special->draw_matrix_override, 0, NULL, NULL);
         } else {
             NuDisplayListRndrSpecial(&handle, &special->draw_matrix, 0, NULL, NULL);

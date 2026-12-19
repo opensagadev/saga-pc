@@ -622,7 +622,7 @@ extern "C" {
                 continue;
             }
             other = &world->push_blocks[i];
-            if ((other->packed_state_flags & 0x02000300u) == 0) {
+            if ((other->packed_state_flags & 0x02000000u) == 0 && (other->packed_state_flags & 0x300u) == 0) {
                 continue;
             }
             x = other->position->x - position->x;

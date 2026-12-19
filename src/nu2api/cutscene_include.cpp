@@ -3630,13 +3630,15 @@ extern "C" {
             } else if (instance->pending_stream != NULL) {
                 CutSceneStreamDiagnostic(instance->scene->filename);
             } else {
+                void *buf;
                 if ((instance->flags_88 & NUGCUTSCENE_INST_STREAM_BUFFER_1) != 0) {
-                    instance->pending_stream = instance->stream_buffer_1;
+                    buf = instance->stream_buffer_1;
                     instance->flags_88 &= ~NUGCUTSCENE_INST_STREAM_BUFFER_1;
                 } else {
-                    instance->pending_stream = instance->stream_buffer_0;
+                    buf = instance->stream_buffer_0;
                     instance->flags_88 |= NUGCUTSCENE_INST_STREAM_BUFFER_1;
                 }
+                instance->pending_stream = buf;
                 CutSceneStreamDiagnostic(instance->scene->filename);
             }
             if (CutSceneSingleStreamBuffer < 2) {

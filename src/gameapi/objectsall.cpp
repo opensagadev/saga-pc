@@ -5417,17 +5417,16 @@ extern "C" {
         edpart_nearest_orphans = 0;
         for (variant = 0; variant < 8; ++variant) {
             i16 effect = edpart_nearest_type->effect_ids[variant];
-            if (effect == -1 || effect == 9999) {
-                continue;
-            }
-            if (effect == 9998) {
-                ++edpart_nearest_orphans;
-                continue;
-            }
-            for (previous = 0; previous < variant; ++previous) {
-                if (edpart_nearest_type->effect_ids[previous] == effect) {
-                    ++edpart_nearest_duplicates;
-                    break;
+            if (effect != -1 && effect != 9999) {
+                if (effect == 9998) {
+                    ++edpart_nearest_orphans;
+                } else {
+                    for (previous = 0; previous < variant; ++previous) {
+                        if (edpart_nearest_type->effect_ids[previous] == effect) {
+                            ++edpart_nearest_duplicates;
+                            break;
+                        }
+                    }
                 }
             }
         }

@@ -684,7 +684,11 @@ extern "C" void Grapples_Update(WORLDINFO *world_pointer, void *unused_system, f
         }
         occupant = Grapple_Occupied(grapple, NULL, NULL);
         if (occupant != NULL) {
-            attachment = *(GrappleAttachmentPositions(occupant, positions) == 2 ? positions[1] : positions[0]);
+            if (GrappleAttachmentPositions(occupant, positions) == 2) {
+                attachment = *positions[1];
+            } else {
+                attachment = *positions[0];
+            }
         } else {
             y_offset = (f64)grapple->rope_length * (f64)0.333f;
             sway = (f64)grapple->rope_length * (f64)0.0125f;

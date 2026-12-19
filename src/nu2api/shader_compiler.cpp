@@ -502,13 +502,11 @@ extern "C" void ShaderManagerHLSLNuError(void) {
 
 void *ShaderCompilerBase::ParseSource(const char *source, i32 length, ShaderCompilerBufferAllocator *buffer, i32 prefix,
                                       VirtualStackAllocator *memory) {
-    if (length < 0) {
-        length = (i32)strlen(source);
-    }
-    i32 size = prefix + length;
+    i32 count = length < 0 ? (i32)strlen(source) : length;
+    i32 size = prefix + count;
     buffer->Clear();
     buffer->SetLength(size);
-    strncpy(buffer->data + prefix, source, length);
+    strncpy(buffer->data + prefix, source, count);
     memset(buffer->data, ' ', prefix);
     for (i32 i = 0; i < prefix; i += 100) {
         buffer->data[i] = '\n';
