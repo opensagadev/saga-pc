@@ -73,7 +73,7 @@ address,name,tried,lead
 0x0045cac0,Stage5_Alt_Draw,,
 0x0045d3d0,LevelComplete_Alt_Update,,
 0x0045d740,LevelComplete_Alt_Draw,,
-0x0045fc50,AllMiniKits_LSW_Draw,,
+0x0045fc50,AllMiniKits_LSW_Draw,"12-19 b2: step_time read into a local once (B6, worse: retail reads the field 7 times)","B1: retail loads stage->step_time onto the x87 stack before the first jne and both arms use it (step+step, compare with 3.5); ours loads it in each arm"
 0x00461c80,LevelComplete_LSW_Update,,
 0x00468460,GizForces_BoltHit,,
 0x00468b50,GizForces_Update,,
@@ -116,13 +116,13 @@ address,name,tried,lead
 0x00499610,VehicleCollisionCode,,
 0x004999e0,GetVehicleSpeedMul,,
 0x00499ca0,CurrentStart,,
-0x0049a260,MovePlayer_CIRCLE,,
+0x0049a260,MovePlayer_CIRCLE,"12-19 b2: half_speed local in else arm (A8 worse), z=0 before x (same, lower), single f32 seek_rate as Android (frame 0xc, retail 0x14 needs NUVEC)","layout: retail places ForceTowardsMid then the SeekValF tail start, and the drop-in zero arm duplicates the tail prelude; ours duplicates ForceTowardsMid into the rotate arm instead. Register swap: retail pad in EBX, const 0 in EBP (ours temp &target_velocity takes EBX)"
 0x0049ad90,LoopCode,,
 0x0049b330,TurnCode,,
 0x0049b9d0,?VehicleLaunch@@YAXPAUgameobject_s@@@Z,,
 0x0049bc30,StartFlatten,,
 0x0049c080,TakeHitCode,,
-0x0049ca80,ObjOpponent,,
+0x0049ca80,ObjOpponent,,"const 0 takes EBX in ours with benefit 1 (-1 load at 2271, +1 x2 for the global stores at 2271/2275); retail stores those zeros as immediates and keeps nearest in EBP (xor ebp, ebp), so its const 0 benefit is <= 0: find the source difference that removes one memory use or adds load weight"
 0x0049e370,?StartBlock@@YAHPAUgameobject_s@@@Z,,
 0x0049f630,MakeThrowVector,,
 0x0049f780,?GetBladeJoints@@YAHPAUgameobject_s@@HQAHPAH@Z,Tried with GameObjectStuffAfterAnimation: ternary streak_blade default; split guard; joint local; no data local; *streak_blade index; parameter copies; parameter order; permute2 natural and unnatural 17 minutes: object stays 43 against joint temporary 42 (c2trace registers).,Retail has object ecx and blade/joint eax: needs object priority at most 42 (one point) or the joint temporary at least 44; object loses only in the streak_blade NULL blocks (pressure 2 and 1).
@@ -180,7 +180,7 @@ address,name,tried,lead
 0x004f8940,NuStrICmpWC,,
 0x004f9460,ParseCommandLine,,
 0x004f9940,NuFileInitEx,,
-0x004fbb40,NuDatOpenEx,,
+0x004fbb40,NuDatOpenEx,"12-19 b2: one buffering restore + return NULL for both failure paths (A8 -> B3; objdiff shows 8% from a shifted jump, structure fine); early 'if (arena == NULL) return' form worse (A9)","B3: retail places the arena == NULL failure block right after the inlined NuStrCpy loop (ours at the end); name_storage computed in place of name_len (add eax,0x10)"
 0x004febb0,bgPostRequestV,,
 0x004fecf0,bgPostRequest,,
 0x004ffb20,NuTimeGetTicksPS,,
@@ -251,7 +251,7 @@ address,name,tried,lead
 0x00567800,GizmoBlowupBlowup,,"retail stores destroyed = 0 at entry (3 zero stores, ours 2: ours folds it on the else path) and keeps constant 1 in EDI from the burst test on (or [burst+0x50], edi); find why destroyed's 0 is not propagated in retail"
 0x0056b160,GizmoBlowupBurstDraw,,
 0x0056b8f0,LedgeTerrain_MoveCode,,
-0x0056e710,UpdateExplosion_Generic,,
+0x0056e710,UpdateExplosion_Generic,"12-19 b2: same-side test as a ternary on object->player_index (A3, worse)","B1: in the owner/object player test retail branches 'jne proceed' on owner->player_index and falls into the redundant cmp al,al block; ours mirrors it (je to the flags test), so ours reuses the owner pointer and reads explosion->owner once less; max.y/max.z x87 operand order differs"
 0x00570280,?GizmoPickups_CollideList@@YAPAUGIZMOPICKUP@@PAUgameobject_s@@PAU1@H@Z,,
 0x00571ea0,MakePartVector,,
 0x00573ca0,Area_Configure,,
@@ -268,7 +268,7 @@ address,name,tried,lead
 0x0057ef50,CutScenes_Update,,
 0x00583030,Bolts_Update,,
 0x00585760,?CC_anim_start@@YAXPAUnufpar_s@@@Z,,
-0x00589ac0,CharConfig_ConfigureAll,,
+0x00589ac0,CharConfig_ConfigureAll,"12-19 b2: Android arena/end/perm locals for the no-pak arm (A3 76.9% but retail pushes constants per arm, so not original; reverted)","retail = our if/else call pairs, tail merged by FgDoCommonTailMerge (one call per pass); ours keeps 3 extra copies because the game_keywords load (mov edx) is scheduled before the pushes in one copy ([esp+0x28]) and after in the other; retail keeps game_keywords in EBX plus a stack copy"
 0x0058ef70,GizDrawBuildItPiece,,
 0x005912e0,GizBuildIts_LateUpdate,,
 0x00592ed0,Customiser_AddPartAccessories,,
@@ -316,12 +316,12 @@ address,name,tried,lead
 0x005c82c0,PostShadowComputePlanes,,
 0x005c8a00,??4nurndrlightrecord_s@@QAEAAU0@ABU0@@Z,,
 0x005c9520,NuAnimCurve2CalcValEx,,
-0x005caaa0,ANI_SimpleAni3PlayerV4Joint_Quat3,,
-0x005cb270,ANI_SimpleAni3PlayerV4Joint_Quat3W,,
-0x005cb980,ANI_SimpleAni3PlayerV4Joint_EulerQuat,,
+0x005caaa0,ANI_SimpleAni3PlayerV4Joint_Quat3,"12-19 b2: value0 before v in the group-1 BYTE_BLEND case (no change); 12-19 b2: group-1 BYTE_BLEND pair written with inline (f32)value0/(f32)value1 conversions and value0 read first, as exact sibling Blend_EulerQuat (retail keeps the unsigned-conversion test; next/start locals let VC8 fold the range): A6 -> B2 92 -> 96%",B2: AnimQuatAlign SSE block: retail stores second[3] and reloads the vector from memory
+0x005cb270,ANI_SimpleAni3PlayerV4Joint_Quat3W,"12-19 b2: group-1 BYTE_BLEND pair written with inline (f32)value0/(f32)value1 conversions and value0 read first, as exact sibling Blend_EulerQuat (retail keeps the unsigned-conversion test; next/start locals let VC8 fold the range): A9 -> B4 97%",B4: field -0x8/+0x8 write counts differ (out pointer stores)
+0x005cb980,ANI_SimpleAni3PlayerV4Joint_EulerQuat,"12-19 b2: group-1 BYTE_BLEND pair written with inline (f32)value0/(f32)value1 conversions and value0 read first, as exact sibling Blend_EulerQuat (retail keeps the unsigned-conversion test; next/start locals let VC8 fold the range), plus u16 type in all three curve loops as Quat3: A6 -> C0 87%","C0: frame/saved registers (retail pushes esi/edi at entry), one movss vs movaps"
 0x005cc0d0,ANI_SimpleAni3PlayerV4Joint,,
-0x005cc550,ANI_SimpleAni3PlayerV4Joint_Blend_Quat3,,
-0x005ccd60,ANI_SimpleAni3PlayerV4Joint_Blend_Quat3W,,
+0x005cc550,ANI_SimpleAni3PlayerV4Joint_Blend_Quat3,"12-19 b2: group-1 BYTE_BLEND pair written with inline (f32)value0/(f32)value1 conversions and value0 read first, as exact sibling Blend_EulerQuat (retail keeps the unsigned-conversion test; next/start locals let VC8 fold the range): A14 -> B11 87%",
+0x005ccd60,ANI_SimpleAni3PlayerV4Joint_Blend_Quat3W,"12-19 b2: group-1 BYTE_BLEND pair written with inline (f32)value0/(f32)value1 conversions and value0 read first, as exact sibling Blend_EulerQuat (retail keeps the unsigned-conversion test; next/start locals let VC8 fold the range): A8 -> C0 95%",C0: retail-only cmp/jmp/xor vs ours mov x3/test
 0x005cd500,ANI_SimpleAni3PlayerV4Joint_Blend_EulerQuat,Euler group type 6 decode: dropped the next and start float locals and wrote (f32)value0 and (f32)value1 in each expression with value0 read before v so the u32 conversions keep their sign tests: distance 5 to 0 (group C). Wrote root_translation directly instead of a root copy: frame and early code now match. Moving the curve_types and scale_min loads before quarter or curve_types += 3 after the root block in group 0 made it worse,Only registers and x87 order left: ecx and edx swap at the curve_types load and fld st(3) fmul mem versus fld mem fmul st(4) for out[2] in groups 0 and 1. The same next and start fix should apply to the sibling V4Joint functions
 0x005ce350,ANI_Ani3ExtractAllNodeCurves,,
 0x005ce820,NuAnimCurveSetApplyBlendToJoint2,,
@@ -420,7 +420,7 @@ address,name,tried,lead
 0x00611290,?SplitSendPacket@NuNetEmu@@QAEHPAVEmuPacket@1@@Z,,
 0x00611970,??0EdOutputStream@@QAE@XZ,,
 0x006137a0,?AllowPush@NetPredictor@@UAEHPBUEdClass@@PBXAAUReplicatorData@@HH@Z,,
-0x00613890,?SerialiseObject@NetPredictor@@QAEHAAVEdStream@@PAVV2Peer@@PBUEdClass@@PAXAAUReplicatorData@@PAUPredictorTime@1@PAF@Z,,
+0x00613890,?SerialiseObject@NetPredictor@@QAEHAAVEdStream@@PAVV2Peer@@PBUEdClass@@PAXAAUReplicatorData@@PAUPredictorTime@1@PAF@Z,12-19 b2: AlignCursor with the cast before the add (no change),"B1, one spot: in the Allocate<PredictorData> loop retail keeps the cursor in EAX and aligns it in place (i in ECX); ours: aligned value temp #1ca outranks cursor temp #d5 and i (c2trace registers)"
 0x00613b40,?DoPrediction@NetPredictor@@QAEHPBUEdClass@@PAXAAUReplicatorData@@PAUPredictorTime@1@H@Z,,
 0x00613f40,?ReceiveReplicaMessage@NetworkObjectManager@@QAEXAAUNETMESSAGE@@ABVV2Peer@@@Z,,
 0x006148b0,?RemoteCall@NetworkObjectManager@@QAEHHUNETMESSAGE@@PBVV2Peer@@@Z,,
@@ -507,10 +507,10 @@ address,name,tried,lead
 0x00680e90,TerrainSkinPrepareGroup,,
 0x006816d0,TerrainSkinRebuildIndex,,
 0x00685340,DebrisPopulateInstance,,
-0x00685770,DebrisDraw,,
+0x00685770,DebrisDraw,,"retail copies pass into a stack local at entry and then does if (pass == 4) pass = that local (cmp esi, 4 / mov eax, [esp+8] / mov [pass], eax); source form unknown, ours has neither"
 0x00685ef0,DebrisProcessGeneration,,
 0x00686fc0,edanimParamCreate,,
-0x00687850,edanimLoadPage,,
+0x00687850,edanimLoadPage,"12-19 b2: platform_id local written once after the search (field write count fixed, distance same 7, percent down; reverted)","retail frame 0x64 (one more 4-byte stack local than ours, sits between page and the scene copy); the page == -1 return keeps its own cookie epilogue and EdFileOpen failure jumps back to it (ours shares a later one)"
 0x0068ee40,PlatformChecks,A 12 to D 0: guard via TerI with old_query = TerI after it (drops the scan_list address CSE in ebx); three separate if-return guards instead of one || guard (inline return block and no copied final tail); previous_position NUVEC4 set per member and direction NUVEC4 with the length in w (frame 0x28); full platform chain instead of a cached pointer; travelled < distance. No effect or worse: scan copy order; platform_y local; loop store order; group->scene_index index; early declared dot and fraction; dot local in hit block,Distance 0 left: slots 0x10 and 0x14 swapped (retail puts flags travelled saved_epsilon together and the fabs temp platform_index platform_z with dot and fraction) and operand order at fraction products travelled sum and radius plus y and the platform index add; dot and fraction get symbol numbers after the globals so their keys are high; find what gives them low numbers
 0x0068f940,NewTerrainScaleYMask,,
 0x00690f60,edgraLoadPage,,
@@ -546,17 +546,17 @@ address,name,tried,lead
 0x006c9bf0,?SelectObject@ClassEditor@@QAEHAAUClassObject@@H@Z,,
 0x006ca110,?Set@ClassObject@@QAEXPAD@Z,,
 0x006cb250,??0LevelEditor@@QAE@XZ,,
-0x006cc360,?Process@EdManScale@@UAEHAAUEdInputContext@@AAUClassObjectList@@@Z,,
+0x006cc360,?Process@EdManScale@@UAEHAAUEdInputContext@@AAUClassObjectList@@@Z,"12-19 b2: scaling.SetScale(scale) member call as retail (A8 -> A4 but 91 -> 85%: one VuMtxMul then inlines, and VuMtxSetScale loses its only callers); also VuMtxMul/VuMtxSetScale non-static (both worse)",retail calls VuMtx::SetScale (0x6b8470) at all three sites and VuMtxMul out of line at all three; retail VuMtxSetScale (0x6b7ed0) has no caller at all; retail frame 0x214 vs ours 0x1b4 (0x60 more: per-case matrices/vectors not shared?)
 0x006cd370,?DistanceToObject@EdClassInterface@@UAEMAAUVuVec@@PAXPAPAVEdRef@@@Z,,
 0x006ce2b0,?Smooth@SplineKnot@@QAEXXZ,,
 0x006d0240,?Save@LevelEditor@@QAEHXZ,,
 0x006d0a40,?ProcessMenu@PropertyTool@@QAEHAAUEdInputContext@@@Z,,
 0x006d0fe0,?SerialiseObjects@EdRegistry@@QAEXAAVEdStream@@PAU1@@Z,,
 0x006d1950,?UpdateSelectedObjects@ClassEditor@@QAEXAAUEdInputContext@@@Z,,
-0x006d2a20,?Process@CursorTool@@UAEHAAUEdInputContext@@@Z,,
+0x006d2a20,?Process@CursorTool@@UAEHAAUEdInputContext@@@Z,"12-19 b2: start/direction reference locals declared first (retail keeps &ray_start/&ray_direction in EDI/EBX from entry), end sum per component through them, after copied field by field from first (no derived-to-base null check): A15 -> C0 97.9%; VuVec operator+ for end (temporary copy, worse)",C0: retail stores only after.reference = 0 before the count test and zeroes ed_class/object in the empty arm (object store tail merged); ours zeroes all three first
 0x006d2cd0,?Process@ClassEditor@@UAEXAAUEdInputContext@@@Z,,
 0x006d3150,PcConfigureInputGraphicsCaps,,
-0x006d4070,?ExportConfig@PC_INPUT_RUNTIME@@QAEXHPAUPC_INPUT_CONFIG@@HHH@Z,,
+0x006d4070,?ExportConfig@PC_INPUT_RUNTIME@@QAEXHPAUPC_INPUT_CONFIG@@HHH@Z,"12-19 b2: active==3 arms write 'kind == AXIS ? 2 : 3' (setne), button test as the equality chain 2,3,1,7,4,5,6,12,13 retail tests: A6 -> D0 92.56; tried button/key merged arm with inner test (worse), commands field load order (anchor moves)",D0: kind load scheduled before the active/axis loads in ours; the joystick-button and key arms are tail merged with the other copy kept (retail keeps the button arm's)
 0x006d4880,?NormalizeAxisPair@PC_INPUT_RUNTIME@@QAEXPAF0@Z,,
 0x006d4a80,?fun_006d4a80@PC_INPUT_RUNTIME@@QAEIHI@Z,,
 0x006d5990,?PollKeyboard@NuKeyboardOwner@@QAEPAEXZ,,
@@ -564,13 +564,13 @@ address,name,tried,lead
 0x006d7040,?ResolveAuxiliaryConflicts@PC_INPUT_RUNTIME@@QAEHHH@Z,,
 0x006d7350,?InstallDropInConfiguration@PC_INPUT_RUNTIME@@QAEEHH@Z,,
 0x006d74e0,?SampleDevice@PC_INPUT_RUNTIME@@QAEHHPAUPC_INPUT_RAW_SAMPLE@@@Z,,
-0x006d7d80,?TranslateBindings@PC_INPUT_RUNTIME@@QAEHHPAUPC_INPUT_SAMPLE@@HPAUPC_INPUT_RAW_SAMPLE@@PAUPC_INPUT_MOUSE_RUNTIME@@PAPAE@Z,,
+0x006d7d80,?TranslateBindings@PC_INPUT_RUNTIME@@QAEHHPAUPC_INPUT_SAMPLE@@HPAUPC_INPUT_RAW_SAMPLE@@PAUPC_INPUT_MOUSE_RUNTIME@@PAPAE@Z,"12-19 b2: retained stores as (i16)(value > 0 ? value : 0) (retail setle/sub/and), digital ramp reads *retained in each arm (retail re-reads per arm): A9 -> C3 (89 -> 82%); split pressed / analog button test (no change)","C3: retail frame 0x40 (ours 0x3c), saves EDI not EBX; retail copies the 32767 clamp into the mouse-delta arm and keeps motion in ECX then EBX"
 0x006d8370,?CombineUiButtons@PC_INPUT_RUNTIME@@QAEIHI@Z,,
 0x006d8490,?CaptureBinding@PC_INPUT_RUNTIME@@QAEXH@Z,,
 0x006d87f0,?ButtonName@PC_INPUT_RUNTIME@@QAEHHHPADHHHH0@Z,,
 0x006d8d60,?AssignBinding@PC_INPUT_RUNTIME@@QAEXHHHHHHHI@Z,,
 0x006d9120,PcInput_ScanForAnyInput,,
-0x006d9df0,InputEnumDevices@8,,
+0x006d9df0,InputEnumDevices@8,12-19 b2: DirectInput arm moved inside the free-port test of the search loop (retail has no port >= 10 test after the loop): A4 -> B1,"B1: retail keeps instance in EBP and computes lea ecx,[ebp+4] for create_device; length lives in a stack slot ([esp+0x60]); caps stores order differs (pov/axis bytes)"
 0x006da560,??0PC_INPUT_RUNTIME@@QAE@XZ,,
 0x006daa40,?ReadSample@PC_INPUT_RUNTIME@@QAEHHPAE0000000PAI0PAH@Z,,
 0x006dbb30,NuInitHardware,,
@@ -593,5 +593,5 @@ address,name,tried,lead
 0x00748ca0,?ParseSource@ShaderBuilderGen@@QAEPAXPBDHPAUShaderCompilerBufferAllocator@@HPAUVirtualStackAllocator@@@Z,,
 0x00748db0,?Generate@ShaderBuilderGen@@QAEXPAUPC_SHADER_MATERIAL_FILTER@@PAUShaderCompilerBufferAllocator@@1@Z,,
 0x00749620,?Configure@ShaderBuilderGen@@UAEXPAUPC_SHADER_MATERIAL_FILTER@@PAUShaderCompilerDictionary@@@Z,,
-0x0074ab70,?Next@ShaderLexicalReader@@QAE_NPAUShaderCompilerBufferAllocator@@PAHPAUShaderLexicalSlice@@@Z,,
+0x0074ab70,?Next@ShaderLexicalReader@@QAE_NPAUShaderCompilerBufferAllocator@@PAHPAUShaderLexicalSlice@@@Z,"12-19 b2: digit test via inline bool helper, also (c >> 1) & 1 (both compile to test byte,2: no change)","retail digit tests are movzx+shr 1+test al,1 (other class tests are test/cmp); && and | arms compare p[1] with the token register (bl), ours folds to the literal; retail re-reads *cursor for the length and reloads slice from the stack in the digit arm"
 0x0074ca70,?ParseDeclaration@ShaderCompilerParser@@QAEXPAUShaderCompilerBufferAllocator@@PAH@Z,,
