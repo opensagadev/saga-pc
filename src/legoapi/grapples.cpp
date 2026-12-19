@@ -1005,11 +1005,15 @@ extern "C" void Grapple_MoveCode(GAMEOBJECT *object) {
             } else {
                 object->player.context_duration += FRAMETIME;
                 if (object->player.context_duration >= 0.5f) {
-                    i16 animation = LEGOACT_GRAPPLE_HANG;
-                    if (animation == -1 || object->character_model->model_data_b[animation] == NULL) {
+                    i32 animation;
+                    if (LEGOACT_GRAPPLE_HANG != -1 && object->character_model->model_data_b[LEGOACT_GRAPPLE_HANG] != NULL) {
+                        animation = LEGOACT_GRAPPLE_HANG;
+                    } else if (LEGOACT_LEDGE_IDLE != -1 && object->character_model->model_data_b[LEGOACT_LEDGE_IDLE] != NULL) {
                         animation = LEGOACT_LEDGE_IDLE;
+                    } else {
+                        animation = -1;
                     }
-                    if (animation != -1 && object->character_model->model_data_b[animation] != NULL) {
+                    if (animation != -1) {
                         object->player.context_animation = animation;
                         object->player.context_phase = 1;
                         NUVEC offset = GrapplePointOffset;

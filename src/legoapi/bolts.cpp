@@ -2858,13 +2858,17 @@ extern "C" {
             NUVEC *shot_position;
             NUMTX matrix;
             BOLT *bolt;
-            i32 skip_index = -1;
+            i32 hand = index;
             if (fire_flags == 1) {
-                skip_index = 1;
+                if (index == 1) {
+                    hand = -1;
+                }
             } else if (fire_flags == 2) {
-                skip_index = 0;
+                if (index == 0) {
+                    hand = -1;
+                }
             }
-            if (index == skip_index) {
+            if (hand == -1) {
                 continue;
             }
             if (BoltSys->alternate_fire != NULL && BoltSys->alternate_fire(object, index) == 0) {
@@ -2876,15 +2880,13 @@ extern "C" {
                 }
                 shot_position = &origin;
             } else {
-                PLAYERCHARACTERCONFIG *data;
                 i32 locator;
                 if (object->model_draw_result == 0) {
                     continue;
                 }
-                data = object->character_data->game_character;
-                locator = data->weapon_shoot_joints[index];
+                locator = object->character_data->game_character->weapon_shoot_joints[index];
                 if (locator == -1 || object->character_model->points_of_interest[locator] == NULL) {
-                    locator = data->weapon_joints[index];
+                    locator = object->character_data->game_character->weapon_joints[index];
                 }
                 if (locator == -1 || object->character_model->points_of_interest[locator] == NULL) {
                     continue;

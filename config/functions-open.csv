@@ -58,7 +58,7 @@ address,name,tried,lead
 0x00446060,Action_SnapToLocator,,
 0x00446b30,Action_SetDoomedEscapeLocator,,
 0x00447230,Action_SnapToSockPosition,,
-0x0044a190,Action_CreateSplineCreatures,,
+0x0044a190,Action_CreateSplineCreatures,All at distance 2 unless said: one result local returned by guard and end; i32(1) at the end; own counter for the second loop; guard split in two ifs; first_time return made 0 as a probe. Worse: guard turned into an enclosing if (3 and zero register moves to ebp); first_time as enclosing if (4 and esi pushed at entry); for (i = group_size; i > 0; i--) (3). Probe i = group_size; do while (--i != 0): retail mov eax 1 before the sub and the separate first_time exit appear but the loop entry test is lost (2 with branches 58 against 57).,Only difference: retail loads the return constant 1 into eax in front of the counter sub and returns it; the guard and loop entry jumps go to a stub mov eax 1 behind the ret. Ours keeps the immediate because the for loop entry test jumps to the return behind the loop which ties the constant piece to the code after the NuRand call where eax is busy (idiv and model). Find the source form where the loop entry test of group_size returns through the guard return and not through the return after the loop while the latch stays sub and jne.
 0x0044ac40,Action_SetRunSpeed,,
 0x0044c750,Action_SetScaleOverride,,
 0x0044d5c0,Action_CycleCharacter,,
@@ -152,7 +152,7 @@ address,name,tried,lead
 0x004b9110,DrawPlayerHud,,
 0x004ba2e0,DrawMeleeTargets,,
 0x004ba680,DrawMeleeTargetsNumber,,
-0x004bae40,DrawPanel,,
+0x004bae40,DrawPanel,door path now jumps to the menu label and tests an uninitialised removed_controller as retail does: distance 6 to 2; level title fade written as fade minus 0.0: distance 2 to 1; nested Arcade test inside BonusArea arm: same code kept as simpler; hide target as zero init plus if: worse reverted; status block and BonusWinner as gotos to the menu label or status block as trailing else or all wrapped in removed_controller test: same code each time,only block layout is left: retail puts the FPS and subtitle blocks right after the hub DrawCoinTotal arm and the other coin arms jump back to it which lets VC8 merge their call tails; ours puts the FPS block after the mission arm and the status block last. Retail also pops the x87 zero before push eax in the hub arm. Source order of the status block does not move it. Next: find what makes the else arms of the area test go out of line and the mission pulse multiply order
 0x004c1630,InitShop,,
 0x004c2730,SelectShopItem,,
 0x004c39a0,SubItemMenu,,
@@ -239,7 +239,7 @@ address,name,tried,lead
 0x0054b7b0,Text_LoadAndFixUpStrings,,
 0x0054c0c0,TextCrawl_Draw,,
 0x0054e0c0,Grapples_Update,,
-0x0054ea40,Grapple_MoveCode,,
+0x0054ea40,Grapple_MoveCode,hang animation pick rewritten as i32 animation set by if HANG valid / else if LEDGE_IDLE valid / else -1 then one test animation != -1: distance 1 to 0. context_duration = FRAMETIME + context_duration: no change in fld order. saved_roll -= value: distance 1 (second word read of +0x7a8) reverted. separate u16 phase copy plus old_phase: distance 0 but more differing spots reverted.,registers only. retail keeps saved_roll in ecx and copies it with movzx esi cx for old_phase and loads the pad pointer after the fistp; ours loads old_phase first and the pad early. also fld FRAMETIME before fadd context_duration at the += line.
 0x00551c40,GetNearestSplinePos,,
 0x00551db0,EvaluateSplineXZIntersection,,
 0x00552020,OutSideSplineArea,,
@@ -274,7 +274,6 @@ address,name,tried,lead
 0x0057d3a0,CutScene_DrawCharacter,,
 0x0057ef50,CutScenes_Update,,
 0x00583030,Bolts_Update,,
-0x00583af0,Bolt_Shoot,,
 0x00585760,?CC_anim_start@@YAXPAUnufpar_s@@@Z,,
 0x00589ac0,CharConfig_ConfigureAll,,
 0x0058ef70,GizDrawBuildItPiece,,

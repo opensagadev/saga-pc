@@ -1324,6 +1324,7 @@ extern "C" {
         i32 paused;
         i32 player_index;
         NUVEC coordinate_positions[8];
+        i32 removed_controller;
         char coordinate_text[512];
         char bonus_score[128];
         SetQFont2D();
@@ -1360,12 +1361,10 @@ extern "C" {
                        0.3f, 0.3f, 0, red, green, 0);
             }
             if (gone_through_door_to_new_level != 0) {
-                if (menu == -1 && editor_active == 0) {
-                    DrawMenu(paused);
-                }
-                goto finish;
+                goto draw_menu;
             }
         }
+        removed_controller = -1;
         {
             GAMEPAD *pads = GamePadStorage;
             if (pads[0].input_ready == 0 || (pads[0].bound_pad->flags & 4) == 0) {
@@ -1395,7 +1394,7 @@ extern "C" {
                     if (name != NULL) {
                         alpha = NuTrigTable[((i32)((f64)LevelNameTime * 16384.0) >> 1) & 0x7fff];
                         if (FadeSys.fade > 0.0f) {
-                            alpha = (f32)((1.0 - (f64)FadeSys.fade) * (f64)alpha);
+                            alpha = (f32)((1.0 - ((f64)FadeSys.fade - 0.0)) * (f64)alpha);
                         }
                         SmartTextEx(name, 0.0f, HudLevelTitleY, 1.0f, HudLevelTitleScale * HudLevelTitleScaleX, HudLevelTitleScale,
                                     HudLevelTitleScale, 0, 255, 255, 255, HudLevelTitleWidth, 1, NULL, 0, (u8)(i32)((f64)alpha * 64.0));
@@ -1408,26 +1407,28 @@ extern "C" {
                     if ((WORLD->current_level->flags & LEVEL_SHOW_COIN_TOTAL) != 0) {
                         DrawCoinTotal(1, hide_super_story_target);
                     }
-                } else if (BonusArea != 0 && Arcade != 0) {
-                    Arcade_DrawPanel(Paused != 0 || NetPaused != 0);
                 } else if (BonusArea != 0) {
-                    if ((WORLD->area->flags & AREAFLAG_SUPER_BONUS) != 0) {
-                        DrawCoinTotal(2, hide_super_story_target);
-                        if ((f64)DrawCoinTotalY != 2000000.0) {
-                            Text_MakeScore(BonusCoinTarget, bonus_score);
-                            NuStrCpy(coordinate_text, const_cast<char *>("("));
-                            NuStrCat(coordinate_text, bonus_score);
-                            NuStrCat(coordinate_text, const_cast<char *>(")"));
-                            Text3DEx(coordinate_text, 0.0f, DrawCoinTotalY + CoinTotalTargetOffsetY, 1.0f, 0.35f, 0.35f, 0.35f, 0, 255, 255,
-                                     255, 48);
+                    if (Arcade != 0) {
+                        Arcade_DrawPanel(Paused != 0 || NetPaused != 0);
+                    } else {
+                        if ((WORLD->area->flags & AREAFLAG_SUPER_BONUS) != 0) {
+                            DrawCoinTotal(2, hide_super_story_target);
+                            if ((f64)DrawCoinTotalY != 2000000.0) {
+                                Text_MakeScore(BonusCoinTarget, bonus_score);
+                                NuStrCpy(coordinate_text, const_cast<char *>("("));
+                                NuStrCat(coordinate_text, bonus_score);
+                                NuStrCat(coordinate_text, const_cast<char *>(")"));
+                                Text3DEx(coordinate_text, 0.0f, DrawCoinTotalY + CoinTotalTargetOffsetY, 1.0f, 0.35f, 0.35f, 0.35f, 0, 255,
+                                         255, 255, 48);
+                            }
+                        }
+                        if (FadeSys.fade == 0.0f && (WORLD->current_level->flags & LEVEL_GAMEPLAY) != 0) {
+                            DrawSuperStoryTime(
+                                -((STATSPOSY - STATSPOS2Y) * NuTrigTable[((i32)((f64)statstime * 16384.0) >> 1) & 0x7fff] + STATSPOS2Y),
+                                BonusTimer.time_elapsed, Game.area_save[WORLD->area_index].challenge_trial_time, 0, 1);
                         }
                     }
-                    if (FadeSys.fade == 0.0f && (WORLD->current_level->flags & LEVEL_GAMEPLAY) != 0) {
-                        DrawSuperStoryTime(
-                            -((STATSPOSY - STATSPOS2Y) * NuTrigTable[((i32)((f64)statstime * 16384.0) >> 1) & 0x7fff] + STATSPOS2Y),
-                            BonusTimer.time_elapsed, Game.area_save[WORLD->area_index].challenge_trial_time, 0, 1);
-                    }
-                } else if (BonusArea == 0 && ChallengeMode != CHALLENGE_OFF) {
+                } else if (ChallengeMode != CHALLENGE_OFF) {
                     remaining = (f32)ADataList[WORLD->area_index].challenge_trial_time - ChallengeTimer.time_elapsed;
                     if (remaining < 0.0f) {
                         remaining = 0.0f;
@@ -1436,7 +1437,7 @@ extern "C" {
                     Text3D(coordinate_text, 0.0f,
                            (STATSPOSY - STATSPOS2Y) * NuTrigTable[((i32)((f64)statstime * 16384.0) >> 1) & 0x7fff] + STATSPOS2Y, 1.0f, 0.6f,
                            0.6f, 0.6f, 0, 255, 191, 0);
-                } else if (BonusArea == 0 && Mission_Active(NULL) != NULL) {
+                } else if (Mission_Active(NULL) != NULL) {
                     f32 mission_y = (STATSPOSY - STATSPOS2Y) * NuTrigTable[((i32)((f64)statstime * 16384.0) >> 1) & 0x7fff] + STATSPOS2Y;
                     remaining = (f32)MissionSys->missions[MissionSys->active_mission->index].time - MissionSys->timer.time_elapsed;
                     if (remaining < 0.0f) {
@@ -1498,10 +1499,10 @@ extern "C" {
             }
         }
 
-        if (editor_active == 0) {
+    draw_menu:
+        if (removed_controller == -1 && editor_active == 0) {
             DrawMenu(paused);
         }
-    finish:
         if (drawautosaveicon != 0 && WORLD->level_objects[0].active != 0) {
             DrawPanel3DObject(
                 NuTrigTable[(u16)(NuFmod(GlobalTimer.time_elapsed, 1.1f) / 1.1f * 65536.0) >> 1] * 0.01f,
