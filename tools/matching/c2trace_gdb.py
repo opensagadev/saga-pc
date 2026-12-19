@@ -21,19 +21,32 @@ HOOK = 0x10C06670               # dop2_GetInitialTuples, entry (patched to int3)
 ENTRY = 0x10D1239C              # _Entry: the function being compiled, its decorated name at +4
 
 # registers
+ROUND = {0x10B0D155: "first",   # Color+0x215, call of Spillcosts for a register class: ebx = the class
+         0x10B0D2AB: "split"}   # Color+0x36b, Spillcosts again for the pieces of a split (same list)
 INSERT = 0x10B11970             # InsertInList, entry: eax = candidate put on the priority list
 BLOCK = 0x10B11484              # Spillcosts+0x1064: edi = pressure, ebp = weight, [esp+0x1c] = block
 COST = (0x10B1149B, 0x10B114CA)  # Spillcosts+0x107b, +0x10aa: eax = candidate, ecx = cost * pressure * weight
 IDLE = 0x10B114E0               # Spillcosts+0x10c0: eax = candidate live without use, esi = pressure * weight
 CHOOSE = 0x10B14E2A             # ChoosePhysReg+0x2ba: eax = candidate, ebx = the register chosen
+BENEFIT = {                     # Spillcosts: ebp = candidate, [esp+0x44] = instruction, [esp+0x28] = block weight
+    0x10B10957: ("load", "eax", -1),        # +0x537: the load at the start of a live range
+    0x10B109C5: ("use", "ecx", 1),          # +0x5a5: a source operand, cost (eax) x weight
+    0x10B10F85: ("store", "eax", -1),       # +0xb65: the store at the end of a live range
+    0x10B11007: ("definition", "ecx", 1),   # +0xbe7: a destination operand
+}
+CUT = (0x10B156DE, 0x10B158AA, 0x10B15AB2)  # UpdateAffectedGlobregs+0x26e, +0x43a, +0x642: esi is marked
+                                            # to be split because of the candidate just coloured
+TAKEN = 0x10B15553              # UpdateAffectedGlobregs+0xe3: esi = a neighbour, edx = the register it loses
+LOW_BENEFIT = 0x10B0D690        # SpillOrDefer, entry: ecx = candidate whose benefit is not above 0
 WEIGHTS = 0x10D14F10            # _ChoosePhysReg_weights: preference weight per register
-NOTES = {                       # address: (what happened, register holding the candidate or None for [esp+8])
+NOTES = {                       # address: (what happened, register holding the candidate, arg: [esp+4], None: [esp+8])
     0x10B17220: ("memory", None),                                        # Spill, entry
     0x10B0D6A9: ("no register: allowed set restricted, retried", "esi"),  # SpillOrDefer+0x19
     0x10B0D6E5: ("no register: deferred", "esi"),                         # SpillOrDefer+0x55
-    0x10B0D729: ("no register: split", "esi"),                            # SpillOrDefer+0x99
-    0x10B0D730: ("no register: split into single-block pieces", "esi"),   # SpillOrDefer+0xa0
-    0x10B11630: ("one definition, one use: substituted", "eax"),          # SpillObvious+0xd0
+    0x10B1B3B0: ("no register: split into single-block pieces", "arg"),  # ForceSingleBlockLives, entry
+    0x10B1B280: ("no register: split", "arg"),                            # ForceNoAirlocks, entry
+    0x10B15585: ("no register left: split", "esi"),                       # UpdateAffectedGlobregs+0x115
+    0x10B11630: ("one definition, one use: substitution tried", "eax"),   # SpillObvious+0xd0, CmdSubstDef
     0x10B0D3C5: ("no register allowed", "ebp"),                           # Color+0x485
 }
 SCRATCH = {                     # address: (how, register with the result, register with the temporary)
@@ -47,8 +60,15 @@ SCRATCH = {                     # address: (how, register with the result, regis
 # slots
 COLOR_STACK = 0x10BEAEF0        # ColorStackElements, entry
 STACK_ELEMENTS = 0x10D0FAB0     # _symStackElements: sorted element list, linked through +0x30
+ELEMENTAL = 0x10BEB760          # colorElemental, entry: [esp+4] = the element to place in a slot
+HOME = 0x10BEB1D8               # ColorStackElements+0x2e8: element ebp packed into parameter slot ebx
+UNDO = 0x10BEB2D7               # ColorStackElements+0x3e7: frame too large, packing undone, slots made again
+SORT = {0x10BEB34F: "before", 0x10BEB354: "after"}  # around the call of QSortColors
+NUM_COLORS, COLORT, LIVE_ON_DEF, NUM_PARAMETERS = 0x10D0FA98, 0x10D0FA9C, 0x10D0FAA0, 0x10D0FAA8
 # operands
 COMPARE = 0x10BB6490            # OptCmpHashVal, entry: ecx, edx = the two trees
+CUR_TUPLE = 0x10D11010          # _Cur_tuple: the instruction the optimiser works on
+BE_SYMTAB = 0x10D40E4C          # _BESymTab: [0] symbol counter, [4] first pool of 0x60-byte symbols (+0 next)
 PHASES = {
     0x10C06890: "initial optimisation",    # dop2_InitialOptsAndSetup
     0x10B49300: "after global optimisation",  # GlobalOptimize (its expression table renumbers values)
@@ -191,6 +211,62 @@ def candidate_info(candidate):
             "benefit": signed(read(candidate + 0x40))}
 
 
+def bits(vector, limit=4096):
+    """Members of a sparse bit vector: a pointer to the first node {+0 base, +4 and +8 bits, +0xc next}."""
+    result, part = [], read(vector) if vector else 0
+    while part and len(result) < limit:
+        base, word = read(part), read(part + 4) | read(part + 8) << 32
+        result += [base + i for i in range(64) if word >> i & 1]
+        part = read(part + 12)
+    return result
+
+
+def operands(instruction):
+    """The operand nodes of an instruction: its sources (+0x28) and destinations (+0x2c), each a list via +0."""
+    nodes = []
+    for head in (instruction + 0x28, instruction + 0x2C):
+        child = read(head)
+        while child and len(nodes) < 8:
+            nodes.append(child)
+            child = read(child)
+    return nodes
+
+
+def instruction_text(instruction):
+    """What an instruction computes: the source of a copy, else the operation on its sources."""
+    source = read(instruction + 0x28)
+    opcode = read(instruction + 4, 2)
+    if source and opcode == 1:              # a copy: the value copied
+        return node(source)
+    if source and opcode == 0x12:           # an address computation (lea)
+        return "&" + node(source)
+    return node(instruction)
+
+
+def has_memory_operand(instruction):
+    """A memory operand: a variable in memory (kind 2) or an address expression (5, 6)."""
+    return any(read(operand + 8, 1) in (2, 5, 6) for operand in operands(instruction))
+
+
+def user_symbols():
+    """[kind, number, name] of every parameter, local, global and static the back end holds now."""
+    table, result = read(BE_SYMTAB), []
+    pool = read(table + 0x10)
+    for _ in range(256):
+        if not pool:
+            break
+        size = read(pool + 4) - pool - 0xC
+        data = bytes(gdb.selected_inferior().read_memory(pool + 0xC, size)) if 0 < size <= 0x10000 else b""
+        for offset in range(0, len(data) - 0x5F, 0x60):
+            kind = data[offset + 4]
+            if kind in (4, 5, 7, 8):
+                symbol = pool + 0xC + offset
+                result.append([kind, int.from_bytes(data[offset + 0x1C:offset + 0x20], "little"),
+                               symbol_name(symbol)])
+        pool = read(pool)
+    return result
+
+
 def block_lines(block):
     """Source line numbers of the instructions of a basic block (1 = the function's first line)."""
     lines, instruction, end = [], read(block + 0x1C), read(block + 0x20)
@@ -214,10 +290,15 @@ class Tracer:
 
     def addresses(self):
         if self.view == "registers":
-            return [INSERT, BLOCK, *COST, IDLE, CHOOSE, *NOTES, *SCRATCH]
+            return [*ROUND, INSERT, BLOCK, *COST, IDLE, CHOOSE, *NOTES, *SCRATCH, *BENEFIT, TAKEN, *CUT,
+                    LOW_BENEFIT]
         if self.view == "slots":
-            return [COLOR_STACK]
+            return [COLOR_STACK, ELEMENTAL, HOME, UNDO, *SORT]
         return [COMPARE, *PHASES]
+
+    # Stops that only matter for some candidates: gdb tests these itself, without a Python round trip.
+    CONDITIONS = {address: "*(unsigned char *)(*(unsigned int *)$ebp + 4) == 13" for address in BENEFIT}
+    CONDITIONS[TAKEN] = "(*(unsigned int *)($ecx + 4 + ((($edx & 63) >> 5) << 2)) >> ($edx & 31)) & 1"
 
     def hook(self):
         # Emulate the replaced `push ecx` of dop2_GetInitialTuples.
@@ -227,6 +308,8 @@ class Tracer:
             for address in self.addresses():
                 self.breakpoints.append(gdb.Breakpoint(f"*{address:#x}", internal=True))
                 self.breakpoints[-1].enabled = False
+                if address in self.CONDITIONS:
+                    self.breakpoints[-1].condition = self.CONDITIONS[address]
         name = function_name()
         active = name == self.wanted
         if active:
@@ -240,12 +323,30 @@ class Tracer:
         if self.view == "registers":
             self.registers(pc)
         elif self.view == "slots":
-            self.slots()
+            self.slots(pc)
         else:
             self.operands(pc)
 
     def registers(self, pc):
-        if pc == INSERT:
+        if pc in ROUND:
+            self.emit(e="round", kind=ROUND[pc], cls=register("ebx"))
+        elif pc in BENEFIT:
+            what, holder, sign = BENEFIT[pc]
+            candidate, esp = register("ebp"), register("esp")
+            instruction = read(esp + 0x44)
+            self.emit(e="benefit", num=read(candidate + 0x1C), what=what, value=sign * signed(register(holder)),
+                      weight=read(esp + 0x28), line=read(instruction + 0x14, 2),
+                      memory=has_memory_operand(instruction))
+        elif pc == TAKEN:
+            number = register("edx")  # the breakpoint's condition: the neighbour still has this register
+            self.emit(e="taken", num=read(register("esi") + 0x1C), reg=REGISTERS.get(number, f"r{number}"))
+        elif pc in CUT:
+            self.emit(e="cut", num=read(register("esi") + 0x1C))
+        elif pc == LOW_BENEFIT:
+            candidate = register("ecx")
+            self.emit(e="note", what=f"benefit {signed(read(candidate + 0x40))} not above 0",
+                      sym=symbol_info(read(candidate)), **candidate_info(candidate))
+        elif pc == INSERT:
             candidate = register("eax")
             self.emit(e="insert", sym=symbol_info(read(candidate)), allowed=allowed(candidate),
                       **candidate_info(candidate))
@@ -264,34 +365,88 @@ class Tracer:
                       prefs={name: weight for name, weight in weights.items() if weight})
         elif pc in NOTES:
             what, holder = NOTES[pc]
-            candidate = register(holder) if holder else read(register("esp") + 8)
+            candidate = read(register("esp") + (4 if holder == "arg" else 8)) if holder in ("arg", None) \
+                else register(holder)
             self.emit(e="note", what=what, sym=symbol_info(read(candidate)), **candidate_info(candidate))
         elif pc in SCRATCH:
             how, result, holder = SCRATCH[pc]
             instruction = read(register("esp") + 0x2C)
             chosen = register(result)
             self.emit(e="scratch", id=read(register(holder) + 0x1C), op=read(instruction + 4),
-                      line=read(instruction + 0x14, 2), how=how, reg=REGISTERS.get(chosen, f"r{chosen}"))
+                      line=read(instruction + 0x14, 2), how=how, reg=REGISTERS.get(chosen, f"r{chosen}"),
+                      holds=instruction_text(instruction))
 
-    def slots(self):
-        elements, element = [], read(STACK_ELEMENTS)
-        while element and len(elements) < 4000:
-            elements.append({"kind": read(element + 4, 1), "id": read(element + 0x1C), "name": symbol_name(element),
-                             "size": read(element + 0x20), "count": read(element + 0x38),
-                             "address_taken": bool(read(element + 6, 1) & 4)})
-            element = read(element + 0x30)
-        self.emit(e="elements", list=elements)
+    def slots(self, pc):
+        if pc == COLOR_STACK:
+            # A named element's front-end symbol (+0) holds at +0x28 the number the listing appends to a
+            # block local's name (`_v$2547`).
+            elements, element = [], read(STACK_ELEMENTS)
+            while element and len(elements) < 4000:
+                elements.append({"kind": read(element + 4, 1), "id": read(element + 0x1C),
+                                 "name": symbol_name(element), "size": read(element + 0x20),
+                                 "count": read(element + 0x38), "address_taken": bool(read(element + 6, 1) & 4),
+                                 "bit": read(element + 0x3C), "uid": read(read(element) + 0x28) if read(element) else None})
+                element = read(element + 0x30)
+            self.emit(e="elements", list=elements)
+        elif pc == ELEMENTAL:
+            self.emit(e="place", **self.placement(read(register("esp") + 4)))
+        elif pc == HOME:
+            self.emit(e="home", bit=read(register("ebp") + 0x3C), slot=register("ebx"))
+        elif pc == UNDO:
+            self.emit(e="undo")
+        else:
+            self.emit(e="sort", when=SORT[pc], slots=self.colours())
+
+    def colours(self):
+        """[{members, size, count, level}] of the slots made so far (_Colort, 0x1c bytes each)."""
+        table, result = read(COLORT), []
+        for index in range(min(read(NUM_COLORS), 2000)):
+            entry = table + index * 0x1C
+            result.append({"members": bits(read(entry)), "size": signed(read(entry + 8)),
+                           "count": signed(read(entry + 0xC)), "level": read(entry + 0x18, 1)})
+        return result
+
+    def placement(self, element):
+        """colorElemental's choice for `element`, computed from its inputs before it runs: from the newest
+        slot down to the first after the parameters, the first one whose size is at least half the
+        element's and whose users neither are live at its definition nor it at theirs; else a new slot."""
+        number, size = read(element + 0x3C), read(element + 0x20)
+        table, live = read(COLORT), read(LIVE_ON_DEF)
+        mine = set(bits(read(live + 4 * number)))
+        tried = []
+        for index in range(read(NUM_COLORS) - 1, signed(read(NUM_PARAMETERS)) - 1, -1):
+            entry = table + index * 0x1C
+            if size > 2 * signed(read(entry + 8)):
+                tried.append([index, "size"])
+                continue
+            users = bits(read(entry))
+            if number in bits(read(entry + 4)):  # it is live where a user of the slot is defined
+                tried.append([index, "overlap", [user for user in users
+                                                  if number in bits(read(live + 4 * user))]])
+                continue
+            common = mine & set(users)           # a user is live where it is defined
+            if common:
+                tried.append([index, "overlap", sorted(common)])
+                continue
+            return {"bit": number, "tried": tried, "joined": index}
+        return {"bit": number, "tried": tried, "joined": None, "new": read(NUM_COLORS)}
 
     def operands(self, pc):
         if pc in PHASES:
-            self.emit(e="phase", name=PHASES[pc])
+            self.emit(e="phase", name=PHASES[pc], symbols=user_symbols())
             return
         left, right = register("ecx"), register("edx")
         symbols = []
         for tree in (left, right):
             collect(tree, symbols)
+        # An operator node carries its source line at +0x14; a leaf does not, nor do some nodes rebuilt
+        # by the last phases: then the line of the instruction the optimiser is at.
+        line = next((read(tree + 0x14, 2) for tree in (left, right)
+                     if read(tree + 8, 1) >= 13 and read(tree + 0x14, 2)), 0)
+        if not line and read(CUR_TUPLE):
+            line = read(read(CUR_TUPLE) + 0x14, 2)
         self.emit(e="compare", a=node(left), b=node(right), ka=read(left + 0x10), kb=read(right + 0x10),
-                  syms=symbols)
+                  syms=symbols, line=line)
 
 
 def collect(pointer, symbols, depth=0):

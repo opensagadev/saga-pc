@@ -122,11 +122,17 @@ give the same bytes. The sibling `HothBattleE_UpdateWave` has a `char state[16]`
 
 ## The element list, traced
 
-`python3 tools/matching/c2trace.py slots <unit> <function>` (needs gdb) prints every stack value of
-our build as `ColorStackElements` receives it, grouped by the slot the listing gives it and sorted by
-offset: name (`tvNNN` for a compiler temporary), size, the reference count the sort uses, the
-position in the sorted list (size ascending, then count descending) and whether its address is taken
-(it then overlaps everything). A value without an offset has no slot of its own. Reading it: name each
+`python3 tools/matching/c2trace.py slots <unit> <function>` (needs gdb) prints the slot colouring
+value by value in the order it runs: source lines, size, the reference count the sort uses, each slot
+the value tried and why it was refused (too large, or a lifetime overlap with a named user), and the
+slot it joined or opened. Then every value grouped by the slot the listing gives it and sorted by
+offset: name (`tvNNN` for a compiler temporary, `name$NNN` for a block local), size, count, the
+position in the sorted list (size ascending, then count descending), the slot number after the sort
+and whether its address is taken (it then overlaps everything), with the permutation of a sorted
+frame. `--retail` adds retail's stack operands of the same function by offset next to ours, with
+access counts and marks where they differ; retail's esp is tracked through the code, so after a
+branch with different depths or a callee that pops without saying so in its name the offsets are
+unreliable (the check line counts the named operands that land on their slot). Reading it: name each
 retail access with our slots; a permutation in a small frame is a count or last-use question between
 the two values with the swapped positions, a permutation in a sorted frame (over 0x80 bytes or with a
 cookie) a density question. What the list showed beyond the rules above:

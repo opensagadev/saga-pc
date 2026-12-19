@@ -158,12 +158,18 @@ else left, takes `EBX`: the reverse of the plain order. Without a byte test the 
 
 `python3 tools/matching/c2trace.py registers <unit> <function>` (needs gdb) compiles the unit with a
 patched scratch copy of the compiler and prints what the global allocator decided in our build, one
-table per allocation pass (float values have passes of their own; `gf0`.. are the float pseudo
-registers): one row per candidate in list order with its source name (a parameter, local, global or
-static by name, a constant by value, `&name` for an address, a compiler temporary with the lines where
-it is referenced), priority, uses, benefit, the tie field, the register it got (`none`: none in this
-pass, `memory`: spilled) and why (allowed set, deferred, split, preference weights). `--scratch` adds the
-scratch temporaries in the order the rotation gave them `EAX`, `ECX`, `EDX` (`turn`) or a hinted register.
+table per pass. Each register class (float first, `gf0`.. are the float pseudo registers, then
+integer) has a first allocation and, when candidates were split, retry passes over the same list for
+the pieces; the title gives the kind and the line range of the pass's blocks. One row per candidate in
+list order with its source name (a parameter, local, global or static by name, a constant by value,
+`&name` for an address, a compiler temporary by its defining tree), priority, uses, benefit, the tie
+field, the register it got (`none`, `split`: cut into pieces for a retry pass, `memory`: spilled) and
+why: benefit not above 0, deferred or put back on the list, split around a candidate, no register
+left, and `lost esi to index` for each register another candidate took while this one waited. A
+constant's benefit is broken down by use (line, memory operand or not, block weight, the load
+subtracted), and a table lists every constant that got a register. `--scratch` adds the scratch
+temporaries in code order with what each holds and its turn in the `EAX`, `ECX`, `EDX` rotation (or
+`hint`). Lines count from the function's opening brace, the compiler's line 1.
 
 Reading it: find retail's assignment from the listing, then the two candidates that must change
 places, and run `--compare A B` on them (below). A reference is `2 x pressure x weight`, a block lived
@@ -176,7 +182,7 @@ candidate number.
 
 `c2trace.py registers <unit> <function> --compare A B` (names as in the table, or `#num` for one of
 several lifetimes of a name; `--pass N` picks the pass) prints, for each basic block where A or B adds
-or loses points, its source lines, pressure, weight, what one reference is worth there, the
+or loses points (`--all-blocks`: also those where both add 0), its source lines, pressure, weight, what one reference is worth there, the
 contribution of each (`live`: lived through unused, `.`: absent), their difference and the running gap:
 
 ```
@@ -666,6 +672,13 @@ A constant used often enough becomes a variable ([Variables: priority, then a fi
 its last. VC8 also knows what every register holds at the end and uses it: an immediate equal to a
 known register value becomes that register (`push eax` for `push 0` after `test eax, eax / jne`), and a
 constant close to one is built from it (`lea eax, [ecx+2]` for `return 1` while `ECX` is -1).
+
+`c2trace.py registers` shows a constant's candidates by value (`const 0`, one per piece after a
+split) with the benefit of each use: +1 where the instruction has a memory operand the register can
+replace, 0 where an immediate does as well, minus the block weight for the load. Only a benefit above
+0 gets a register. A constant in a register that the table of held constants does not list is a
+variable or temporary known to hold that value, or a scratch value that went to `ESI`, `EDI`, `EBX` or
+`EBP` because `EAX`, `ECX` and `EDX` were taken (`--scratch`).
 
 So a U8 difference is a lifetime or use-count difference:
 
