@@ -648,9 +648,9 @@ extern "C" int NuMain(int argc, char **argv) {
     i32 current_episode;
     i32 previous_episode;
     i32 frame_flag;
-    i32 vbcnt;
-    i64 previous_vbcnt;
+    i32 previous_vbcnt;
     f32 saved_frametime;
+    f32 music_volume;
     i32 player_index;
 
     LOG_INFO("Game startup: argc=%d", argc);
@@ -686,11 +686,11 @@ extern "C" int NuMain(int argc, char **argv) {
     EndPerm();
 
     if (GAMEDEMO != 0) {
-        f32 volume = (f32)(Game.options_save.music_volume / 10.0);
         saved_world = WORLD;
         WORLD = NULL;
         PLAYERCOUNT = 0;
-        Movie_Play(Trailer[0], &characterbuffer_ptr, &characterbuffer_end, DEFAULTFRAMETIME, NULL, volume);
+        Movie_Play(Trailer[0], &characterbuffer_ptr, &characterbuffer_end, DEFAULTFRAMETIME, NULL,
+                   (f32)Game.options_save.music_volume / 10.0);
         FinishLoop(2);
         NuMainTrailerLeaf();
         WORLD = saved_world;
@@ -832,11 +832,11 @@ extern "C" int NuMain(int argc, char **argv) {
         BonusWinner = -1;
         BonusCoinTotal = 0;
         ResetFrameCounters();
-        if (NewMode == 0) {
-            reset_load = 1;
-        }
 
         for (;;) {
+            if (NewMode == 0) {
+                reset_load = 1;
+            }
             Particles_Start(WORLD);
             if (WORLD->page_grass != -1) {
                 edgraStartPage((u8)WORLD->page_grass);
@@ -889,9 +889,13 @@ extern "C" int NuMain(int argc, char **argv) {
             reset_load = 1;
             NuVideoRollingFrameRateReset();
 
-            while (((NewMode == 0 && NewLData == NULL) || FadeSys.fade < 1.0f || pFadeInfo->busy != 0 ||
-                    (((waiting_for_level != -1 && (reset_load != 0 || abort_load != 0)) || waiting_for_character != -1) && NewMode == 0)) &&
-                   (CutScenes_BGLoadManager(), NuWindowsProcessMessages() != 0)) {
+            while ((NewMode == 0 && NewLData == NULL) || FadeSys.fade < 1.0f || pFadeInfo->busy != 0 ||
+                   (waiting_for_level != -1 && (reset_load != 0 || abort_load != 0) && NewMode == 0) ||
+                   (waiting_for_character != -1 && NewMode == 0)) {
+                CutScenes_BGLoadManager();
+                if (NuWindowsProcessMessages() == 0) {
+                    break;
+                }
                 FmvPlatformUpdate();
                 NuVideoGetSwapMode();
                 NuTimeBarSlotReset(0, 0xf);
@@ -939,8 +943,8 @@ extern "C" int NuMain(int argc, char **argv) {
                 }
                 if (MainRenderTime != 1.0f) {
                     clear_screen_onstill = 0;
-                    GrabStillScreen();
                 }
+                GrabStillScreen();
                 HandleStillRender();
                 if (HubMainRenderTimeHack != 0) {
                     HubMainRenderTimeHack = 0;
@@ -951,10 +955,9 @@ extern "C" int NuMain(int argc, char **argv) {
                     PanelRender(WORLD);
                 }
                 CutScenes_End();
-                vbcnt = nuvideo_global_vbcnt;
-                previous_vbcnt = frameout_count;
-                frameout_count = vbcnt;
-                frameout = vbcnt - previous_vbcnt - 1 > 0 ? (i32)(vbcnt - previous_vbcnt - 1) : 0;
+                previous_vbcnt = (i32)frameout_count;
+                frameout_count = nuvideo_global_vbcnt;
+                frameout = frameout_count - previous_vbcnt - 1 < 0 ? 0 : (i32)(frameout_count - previous_vbcnt - 1);
                 if (nurndr_tritot_this_frame > peak_poly_count) {
                     peak_poly_count = nurndr_tritot_this_frame;
                 }
@@ -1023,8 +1026,8 @@ extern "C" int NuMain(int argc, char **argv) {
             LastAData = &ADataList[Area];
         }
         if (LastLData == CREDITS_LDATA) {
-            saved_frametime = Game_OptionsSave != NULL ? GameSetMusicVolume(Game_OptionsSave) : 1.0f;
-            legoSetMusicVolume(saved_frametime);
+            music_volume = Game_OptionsSave != NULL ? GameSetMusicVolume(Game_OptionsSave) : 1.0f;
+            legoSetMusicVolume(music_volume);
         }
         Area = NewLData->area_index;
         Level = NewLData->index;
@@ -1054,10 +1057,10 @@ extern "C" int NuMain(int argc, char **argv) {
             }
         }
         if (netclient != 0) {
+            UsePlayerList = 2;
             for (player_index = 0; player_index < 8; ++player_index) {
                 PlayerProgress[player_index].active = StatusPlayerActive[player_index];
             }
-            UsePlayerList = 2;
         } else if (Area != -1 && Area == last_area) {
             if (new_level_from_menu != 0) {
                 MakePlayerList(8);
@@ -1073,14 +1076,14 @@ extern "C" int NuMain(int argc, char **argv) {
             MakePlayerList(8);
             Door_UseCutCam = 0;
         }
-        if (Area == -1) {
+        if (Area != -1 && (ADataList[Area].flags & AREAFLAG_BONUS_AREA) != 0) {
+            NextArea_FreePlay = 1;
+            FreePlay = 1;
+        } else if (Area == -1) {
             NextArea_FreePlay = 0;
             FreePlay = 0;
-        } else {
-            if ((ADataList[Area].flags & AREAFLAG_BONUS_AREA) != 0) {
-                NextArea_FreePlay = 1;
-                FreePlay = 1;
-            }
+        }
+        if (Area != -1) {
             if (new_level_from_menu != 0 && Area != last_area) {
                 if (HUB_ADATA != NULL && Area == HUB_ADATA->index) {
                     NextArea_FreePlay = 0;
@@ -1113,7 +1116,7 @@ extern "C" int NuMain(int argc, char **argv) {
             }
             UsePlayerList = HUB_ADATA != NULL && Area == HUB_ADATA->index && LastLData != TITLES_LDATA ? 1 : 2;
         }
-        if (HUB_ADATA != NULL && Area == HUB_ADATA->index && Area != last_area) {
+        if (HUB_ADATA != NULL && Area == HUB_ADATA->index && last_area != Area) {
             if (CREDITS_LDATA != NULL && LastLData == CREDITS_LDATA && StatusPacket.status_flags != 0) {
                 RememberPlayerIDs(1, (i16)StatusPacket.player_models[0], (i16)StatusPacket.player_models[1]);
             }

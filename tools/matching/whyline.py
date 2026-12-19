@@ -105,6 +105,12 @@ def sections_without_debug(obj):
     return result
 
 
+def listing_command(compiler, unit, obj, listing):
+    """The cl.exe arguments (without Wine) that compile `unit` like the build, plus a /FAsc listing."""
+    return [str(compiler / "cl.exe"), *FLAGS, *("/I" + windows(ROOT / i) for i in INCLUDES),
+            "/FAsc", "/Fa" + windows(listing), "/Fo" + windows(obj), windows(ROOT / unit)]
+
+
 def compile_listing(unit):
     """Compile `unit` with /FAsc; return (object path, listing path)."""
     compiler, wine, env = environment()
@@ -112,9 +118,7 @@ def compile_listing(unit):
     stem = OUT / Path(unit).stem
     obj, listing = stem.with_suffix(".obj"), stem.with_suffix(".cod")
     obj.unlink(missing_ok=True)
-    flags = list(FLAGS)
-    command = [wine, str(compiler / "cl.exe"), *flags, *("/I" + windows(ROOT / i) for i in INCLUDES),
-               "/FAsc", "/Fa" + windows(listing), "/Fo" + windows(obj), windows(ROOT / unit)]
+    command = [wine, *listing_command(compiler, unit, obj, listing)]
     result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True, errors="replace")
     if result.returncode or not obj.is_file():
         raise SystemExit("Compilation failed:\n" + (result.stdout + result.stderr)[-3000:])
@@ -187,18 +191,23 @@ def report(target_bytes, base_bytes, va, entries, source_lines, context=1, regis
     return found
 
 
+def find_record(function, records):
+    """The one mapped symbol record that `function` (C name, linker name or 0xVA) names; else ValueError."""
+    found = [r for r in records if function in
+             (display_name(r["symbol"]), r["symbol"], f"0x{r['address']:08x}" if r["address"] else None)
+             and r["address"]]
+    if len(found) != 1:
+        raise ValueError(f"Expected one mapped function for {function!r}; found {len(found)}")
+    return found[0]
+
+
 def current_bytes(function):
     """(record, unit, retail bytes, our relocated bytes, listing path) of one function, compiled again.
 
     `function` is a C name, linker name or 0xVA. Raises ValueError when it names no single compiled
     function."""
     records = load_symbols()
-    found = [r for r in records if function in
-             (display_name(r["symbol"]), r["symbol"], f"0x{r['address']:08x}" if r["address"] else None)
-             and r["address"]]
-    if len(found) != 1:
-        raise ValueError(f"Expected one mapped function for {function!r}; found {len(found)}")
-    record = found[0]
+    record = find_record(function, records)
     symbol, va, size = record["symbol"], record["address"], record["size"]
     report_path = ROOT / "matching.json"
     known = [row["units"] for row in (json.loads(report_path.read_text())["functions"] if report_path.is_file() else [])

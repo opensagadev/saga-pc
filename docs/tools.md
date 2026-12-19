@@ -66,6 +66,8 @@ How to read a difference is in [the compiler notes](compiler/README.md). None of
 stated.
 
 - `whyline.py`: each spot where a function differs, with the source lines behind it. Start here.
+- `c2trace.py`: the compiler's own register, stack slot and operand order decisions for one function of our
+  build (`registers`, `slots`, `operands`; `slots --retail` sets retail's frame beside ours); needs gdb.
 - `permute2.py`: random search over source mutations of one function; writes patches to `build/permute2/` for review.
 - `mutate.py`, `reduced.py`, `rewrite.py`: libraries of `permute2.py` and `idiomfix.py`.
 - `idiomfix.py`: applies one idiom's rewrite to every tagged function and keeps improvements. Changes `src/`.

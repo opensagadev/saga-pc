@@ -1314,8 +1314,8 @@ extern "C" void Hub_UpdateFreePlaySelect(void) {
                 } else if ((digital & GAMEPAD_MENUCANCEL) != 0) {
                     cancel = 1;
                 } else if (freeplay_selected[player] == 0) {
-                    const u32 held = GamePadStorage[player].buttons_held | GamePadStorage[player].left_held;
-                    const u32 pressed = GamePadStorage[player].buttons_pressed | GamePadStorage[player].left_pressed;
+                    const u32 held = GamePadStorage[player].left_held | GamePadStorage[player].buttons_held;
+                    const u32 pressed = GamePadStorage[player].left_pressed | GamePadStorage[player].buttons_pressed;
                     i32 up_held = held & GAMEPAD_DUP;
                     i32 down_held = held & GAMEPAD_DDOWN;
                     i32 left_held = held & GAMEPAD_DLEFT;
@@ -1354,18 +1354,25 @@ extern "C" void Hub_UpdateFreePlaySelect(void) {
                 if (freeplay_selected[player] >= 2) {
                     ++confirmed;
                 }
-                if (select && freeplay_time[player] <= 0) {
-                    if (freeplay_selected[player] == 0) {
-                        if (Collection_Got(collection->list[freeplay_i[player]].id) != 0) {
-                            freeplay_selected[player] = 1;
-                            freeplay_time[player] = HubFreePlaySelectionWait;
-                            GameAudio_PlaySfx(0x30, NULL, 0, 0);
-                        } else {
-                            GameAudio_PlaySfx(0x32, NULL, 0, 0);
-                        }
-                    } else if (freeplay_selected[player] == 1) {
-                        freeplay_selected[player] = 2;
-                        GameAudio_PlaySfx(0x30, NULL, 0, 0);
+                if (select) {
+                    switch (freeplay_selected[player]) {
+                        case 1:
+                            if (freeplay_time[player] <= 0) {
+                                freeplay_selected[player] = 2;
+                                GameAudio_PlaySfx(0x30, NULL, 0, 0);
+                            }
+                            break;
+                        case 0:
+                            if (freeplay_time[player] <= 0 && freeplay_selected[player] == 0) {
+                                if (Collection_Got(collection->list[freeplay_i[player]].id) != 0) {
+                                    freeplay_selected[player] = 1;
+                                    freeplay_time[player] = HubFreePlaySelectionWait;
+                                    GameAudio_PlaySfx(0x30, NULL, 0, 0);
+                                } else {
+                                    GameAudio_PlaySfx(0x32, NULL, 0, 0);
+                                }
+                            }
+                            break;
                     }
                 }
                 if (cancel) {
@@ -2737,6 +2744,14 @@ static f32 HubFreePlayNameY = 0.125f;
 
 static void Hub_DrawFreePlaySelect(void) {
     COLLECTION_BUILD *collection;
+    f32 alpha;
+    f32 progress;
+    f32 opacity;
+    f32 x;
+    f32 source_size;
+    f32 t;
+    f32 target_size;
+    f32 source_y;
     if ((ADataList[hub_freeplay_area].flags & AREAFLAG_VEHICLE_AREA) != 0) {
         collection = (ADataList[hub_freeplay_area].flags & AREAFLAG_BONUS_AREA) != 0 ? &MiniKitCollection : &VehicleCollection;
     } else {
@@ -2746,24 +2761,22 @@ static void Hub_DrawFreePlaySelect(void) {
         return;
     }
     if (freeplaymode == FREEPLAY_MENU_OPENING) {
-        f32 alpha = (f32)(freeplaytime / (freeplayduration * .5));
+        alpha = (f32)(freeplaytime / (freeplayduration * .5));
         if (alpha > 1.0f) {
             alpha = 1.0f;
         }
         alpha = 1.0f - alpha;
         if (alpha > 0.0f) {
-            AREA_DATA *area = &ADataList[HubDoorArea];
-            if ((area->flags & AREAFLAG_SUPER_BONUS) != 0) {
-                HubDrawSuperBonusStats(area, alpha);
+            if ((ADataList[HubDoorArea].flags & AREAFLAG_SUPER_BONUS) != 0) {
+                HubDrawSuperBonusStats(&ADataList[HubDoorArea], alpha);
                 HubDrawBonusModeMenu(0, alpha);
-            } else if ((area->flags & AREAFLAG_BONUS_AREA) != 0) {
+            } else if ((ADataList[HubDoorArea].flags & AREAFLAG_BONUS_AREA) != 0) {
                 if (bonusmodearcade != 0) {
                     HubDrawArcadeStats(alpha);
-                    HubDrawBonusModeMenu(0, alpha);
                 } else {
                     HubDrawBonusStats(alpha, -1, hub_bonusepisode, hub_bonusmode);
-                    HubDrawBonusModeMenu(0, alpha);
                 }
+                HubDrawBonusModeMenu(0, alpha);
             } else {
                 HubDrawAreaStats(alpha, HubDoorArea, -1);
                 HubDrawSelectModeMenu(0, alpha);
@@ -2771,21 +2784,20 @@ static void Hub_DrawFreePlaySelect(void) {
         }
     }
     if (freeplaymode != FREEPLAY_MENU_CONFIRMED && freeplaymode != FREEPLAY_MENU_STARTING) {
-        f32 fade;
         if (freeplaymode == FREEPLAY_MENU_CANCELLED) {
             if (freeplaytime >= freeplayduration - .10000000149011612) {
-                fade = 0.0f;
+                alpha = 0.0f;
             } else {
-                fade = (f32)(1.0f - freeplaytime / (freeplayduration - .10000000149011612));
+                alpha = (f32)(1.0f - freeplaytime / (freeplayduration - .10000000149011612));
             }
         } else {
-            fade = 1.0f;
+            alpha = 1.0f;
         }
         {
             i32 model = FreePlayModelList[0].model_id;
-            f32 opacity = (MissionMenuPacket.active_player[0] != 0 ? 1.0f : MissionDropInAlpha) * fade;
+            opacity = (MissionMenuPacket.active_player[0] != 0 ? 1.0f : MissionDropInAlpha) * alpha;
             if (freeplay_time[0] > 0.0f) {
-                f32 progress = freeplay_time[0] / HubFreePlaySelectionWait;
+                progress = freeplay_time[0] / HubFreePlaySelectionWait;
                 if (freeplay_selected[0] == 0) {
                     progress = 1.0f - progress;
                 }
@@ -2799,9 +2811,9 @@ static void Hub_DrawFreePlaySelect(void) {
         }
         {
             i32 model = FreePlayModelList[1].model_id;
-            f32 opacity = (MissionMenuPacket.active_player[1] != 0 ? 1.0f : MissionDropInAlpha) * fade;
+            opacity = (MissionMenuPacket.active_player[1] != 0 ? 1.0f : MissionDropInAlpha) * alpha;
             if (freeplay_time[1] > 0.0f) {
-                f32 progress = freeplay_time[1] / HubFreePlaySelectionWait;
+                progress = freeplay_time[1] / HubFreePlaySelectionWait;
                 if (freeplay_selected[1] == 0) {
                     progress = 1.0f - progress;
                 }
@@ -2823,51 +2835,55 @@ static void Hub_DrawFreePlaySelect(void) {
                 if (Collection_Got(model) == 0) {
                     model = -1;
                 }
-                f32 opacity = 1.0f;
+                opacity = MissionMenuPacket.active_player[player] != 0 ? 1.0f : MissionDropInAlpha;
                 if (freeplay_time[player] <= 0.0f) {
                     opacity *= BigIconAlpha[player];
                 }
-                f32 base_x;
                 i32 frame;
                 f32 target_x;
                 if (player == 0) {
-                    base_x = -.4f;
+                    x = -.4f;
                     frame = 166;
                     target_x = -ICONX;
                 } else {
-                    base_x = .4f;
+                    x = .4f;
                     frame = 165;
                     target_x = ICONX;
                 }
                 if (MissionMenuPacket.active_player[other] == 0) {
-                    base_x = 0.0f;
+                    x = 0.0f;
                 }
-                f32 base_size = HubFreePlayBigSize;
+                source_size = HubFreePlayBigSize;
                 if (Game_OptionsSave != NULL && Game_OptionsSave->widescreen != 0) {
-                    base_size = (f32)(base_size * .875);
+                    source_size = (f32)(source_size * .875);
                 }
                 f32 target_y = STATSPOSY;
-                f32 target_size = COLLECTION_ICONSIZE;
-                f32 eased = 0.0f;
-                f32 progress = 1.0f;
+                target_size = COLLECTION_ICONSIZE;
+                f32 name_alpha;
                 if (freeplay_time[player] > 0.0f) {
                     progress = freeplay_time[player] / HubFreePlaySelectionWait;
                     if (freeplay_selected[player] == 0) {
                         progress = 1.0f - progress;
                     }
-                    eased = (f32)(1.0 - (NuTrigTable[((i32)((1.0f - progress) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) * .5);
-                } else if (freeplay_selected[player] != 0) {
-                    opacity = 0.0f;
-                    progress = 0.0f;
+                    t = (f32)(1.0 - (NuTrigTable[((i32)((1.0f - progress) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) * .5);
+                    name_alpha = progress;
+                } else {
+                    t = 0.0f;
+                    if (freeplay_selected[player] != 0) {
+                        opacity = 0.0f;
+                        name_alpha = 0.0f;
+                    } else {
+                        name_alpha = 1.0f;
+                    }
                 }
                 if (opacity > 0.0f) {
-                    DrawCharIcon(model, (target_x - base_x) * eased + base_x, (target_y - HubFreePlayBigY) * eased + HubFreePlayBigY, 0.0f,
-                                 (target_size - base_size) * eased + base_size, frame, opacity, opacity, 1, NULL);
+                    DrawCharIcon(model, (target_x - x) * t + x, (target_y - HubFreePlayBigY) * t + HubFreePlayBigY, 0.0f,
+                                 (target_size - source_size) * t + source_size, frame, opacity, opacity, 1, NULL);
                 }
-                if (model != -1 && progress > 0.0f) {
+                if (model != -1 && name_alpha > 0.0f) {
                     char name[64];
-                    SmartTextEx(GameObj_GetName(model, NULL, name), base_x, HubFreePlayNameY, 1.0f, .45f, .45f, .45f, 1, 255, 191, 0, 0.75f,
-                                2, NULL, 0, (i32)(progress * 128.0 * opacity));
+                    SmartTextEx(GameObj_GetName(model, NULL, name), x, HubFreePlayNameY, 1.0f, .45f, .45f, .45f, 1, 255, 191, 0, 0.75f, 2,
+                                NULL, 0, (i32)(opacity * 128.0 * name_alpha));
                 }
             }
         }
@@ -2877,8 +2893,9 @@ static void Hub_DrawFreePlaySelect(void) {
         list[0].model_id = MissionMenuPacket.player_model[0];
         list[1].model_id = MissionMenuPacket.player_model[1];
         list[2].model_id = -1;
-        const f32 offset = -((1.0f - HubFabs(COLLECTION_Y_HUB)) + 1.0f);
-        const f32 y = (COLLECTION_Y_HUB - offset) * NuTrigTable[((i32)(freeplaytime / freeplayduration * 16384.0) >> 1) & 0x7fff] + offset;
+        source_y = -((1.0f - HubFabs(COLLECTION_Y_HUB)) + 1.0f);
+        const f32 y =
+            (COLLECTION_Y_HUB - source_y) * NuTrigTable[((i32)(freeplaytime / freeplayduration * 16384.0) >> 1) & 0x7fff] + source_y;
         Collection_Draw(collection, 0.0f, y, collection->scale, list, 1.0f, 1);
         HubDrawIconCursors(collection, 1, 1.0f, 1.0f);
         return;
@@ -2934,68 +2951,81 @@ static void Hub_DrawFreePlaySelect(void) {
                 list[count++] = fplist[i];
             }
             list[count].model_id = -1;
-            f32 alpha;
+            f32 cursor_alpha;
             if (freeplaytime >= freeplayduration - .10000000149011612) {
-                alpha = 0.0f;
+                alpha = cursor_alpha = 0.0f;
             } else {
-                alpha = (f32)(1.0f - freeplaytime / (freeplayduration - .10000000149011612));
+                alpha = cursor_alpha = (f32)(1.0f - freeplaytime / (freeplayduration - .10000000149011612));
             }
             Collection_Draw(collection, 0.0f, COLLECTION_Y_HUB, collection->scale, list, alpha, 1);
-            HubDrawIconCursors(collection, 1, 1.0f, alpha);
+            HubDrawIconCursors(collection, 1, 1.0f, cursor_alpha);
             return;
         }
         return;
     }
     list[0].model_id = MissionMenuPacket.player_model[0];
     list[1].model_id = MissionMenuPacket.player_model[1];
-    list[2].model_id = -1;
     i32 count = 2;
+    list[count].model_id = -1;
     for (i32 i = 0; i < fpcount; ++i) {
         if (InModelList(list, fplist[i].model_id, NULL) == 0) {
             list[count++] = fplist[i];
             list[count].model_id = -1;
         }
     }
-    list[count].model_id = -1;
-    const f32 progress = freeplaytime / freeplayduration;
+    list[count++].model_id = -1;
+    progress = freeplaytime / freeplayduration;
     if (freeplaymode == FREEPLAY_MENU_CONFIRMED) {
-        const f32 alpha = freeplaytime < .800000011920929 ? (f32)(1.0 - freeplaytime / .800000011920929) : 0.0f;
-        Collection_Draw(collection, 0.0f, COLLECTION_Y_HUB, collection->scale, list, alpha, 1);
+        opacity = freeplaytime < .800000011920929 ? (f32)(1.0 - freeplaytime / .800000011920929) : 0.0f;
+        Collection_Draw(collection, 0.0f, COLLECTION_Y_HUB, collection->scale, list, opacity, 1);
     }
     f32 size = HubFreePlayFinalSize;
+    --count;
     if (count > 8) {
         size = (f32)(size - (count - 8) * .019999999552965164);
     }
     if (size < .10000000149011612) {
         size = .1f;
     }
-    const f32 ratio = size / COLLECTION_ICONSIZE;
-    f32 dx = COLLECTION_DX * ratio;
+    t = size / COLLECTION_ICONSIZE;
+    f32 dx = COLLECTION_DX * t;
     if (Game_OptionsSave != NULL && Game_OptionsSave->widescreen != 0) {
         dx = (f32)(dx * .75);
     }
-    const f32 dy = (f32)(ratio * COLLECTION_DY * .5 * .875);
-    f32 x = (f32)(-(count - 1) * dx * .5 * .5);
+    const f32 dy = (f32)(t * COLLECTION_DY * .5 * .875);
+    x = (f32) - ((count - 1) * dx * .5 * .5);
     for (i32 i = 0; i < count; ++i, x = (f32)(x + dx * .5)) {
-        const f32 y = (i & 1) == 0 ? -dy : dy;
-        f32 target_size = size;
-        if (Game_OptionsSave != NULL && Game_OptionsSave->widescreen != 0) {
-            target_size = (f32)(target_size * .875);
-        }
+        const i32 model = list[i].model_id;
+        f32 y = (i & 1) == 0 ? -dy : dy;
+        f32 draw_x;
+        f32 draw_size;
+        f32 draw_alpha;
+        i32 frame;
         if (freeplaymode == FREEPLAY_MENU_CONFIRMED) {
             f32 source_x;
-            f32 source_y;
-            f32 source_size;
             f32 opacity;
-            i32 frame;
-            if (i == 0 || i == 1) {
-                source_x = i == 0 ? -ICONX : ICONX;
+            if (i == 0) {
+                source_x = -ICONX;
                 source_y = STATSPOSY;
                 source_size = COLLECTION_ICONSIZE;
-                opacity = MissionMenuPacket.active_player[i] != 0 ? 1.0f : MissionDropInAlpha;
-                frame = i == 0 ? 166 : 165;
+                if (MissionMenuPacket.active_player[0] != 0) {
+                    opacity = 1.0f;
+                } else {
+                    opacity = MissionDropInAlpha;
+                }
+                frame = 166;
+            } else if (i == 1) {
+                source_x = ICONX;
+                source_y = STATSPOSY;
+                source_size = COLLECTION_ICONSIZE;
+                if (MissionMenuPacket.active_player[1] != 0) {
+                    opacity = 1.0f;
+                } else {
+                    opacity = MissionDropInAlpha;
+                }
+                frame = 165;
             } else {
-                const i32 index = InCollectList_Index(list[i].model_id, collection->list, collection->count);
+                const i32 index = InCollectList_Index(model, collection->list, collection->count);
                 if (index == -1) {
                     continue;
                 }
@@ -3008,18 +3038,26 @@ static void Hub_DrawFreePlaySelect(void) {
                 opacity = 1.0f;
                 frame = 167;
             }
-            const f32 eased = (f32)(1.0 - (NuTrigTable[((i32)(progress * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) * .5);
-            const f32 draw_alpha = eased * (1.0f - opacity) + opacity;
-            DrawCharIcon(list[i].model_id, (x - source_x) * eased + source_x, (y - source_y) * eased + source_y, 0.0f,
-                         (target_size - source_size) * eased + source_size, frame, draw_alpha, draw_alpha, 1, NULL);
+            target_size = size;
+            if (Game_OptionsSave != NULL && Game_OptionsSave->widescreen != 0) {
+                target_size = (f32)(target_size * .875);
+            }
+            t = (f32)(1.0 - (NuTrigTable[((i32)(progress * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) * .5);
+            draw_x = (x - source_x) * t + source_x;
+            y = (y - source_y) * t + source_y;
+            draw_size = (target_size - source_size) * t + source_size;
+            draw_alpha = t * (1.0f - opacity) + opacity;
         } else {
+            frame = i == 0 ? 166 : i == 1 ? 165 : 167;
             const f64 offset = 1.0 - (f64)NuTrigTable[((i32)(progress * 16384.0 + 16384.0) >> 1) & 0x7fff];
-            DrawCharIcon(list[i].model_id, offset + offset + x, y, 0.0f, target_size,
-                         i == 0   ? 166
-                         : i == 1 ? 165
-                                  : 167,
-                         1.0f, 1.0f, 1, NULL);
+            draw_x = (f32)(offset + offset + x);
+            draw_size = size;
+            if (Game_OptionsSave != NULL && Game_OptionsSave->widescreen != 0) {
+                draw_size = (f32)(draw_size * .875);
+            }
+            draw_alpha = 1.0f;
         }
+        DrawCharIcon(model, draw_x, y, 0.0f, draw_size, frame, draw_alpha, draw_alpha, 1, NULL);
     }
 }
 

@@ -111,6 +111,13 @@ class RecordVerdictTests(unittest.TestCase):
         (missing, _), out = self.verdict(before, after, head, now)
         self.assertEqual((missing, out), (0, ""))
 
+    def test_a_small_percent_drift_with_the_same_structure_needs_no_text(self):
+        before = {"functions": [differing("0x1", "F", 3, 90.0)]}
+        after = {"functions": [differing("0x1", "F", 3, 90.04)]}
+        head = open_csv(("0x1", "F", "", ""))
+        (missing, text), _ = self.verdict(before, after, head, head)
+        self.assertEqual((missing, text), (0, "0 changed, 0 without record"))
+
     def test_structure_counts_as_a_change_and_hints_alone_do_not(self):
         before = {"functions": [differing("0x1", "F", 3, 90.0, ["a"]), differing("0x2", "G", 3, 90.0)]}
         after = {"functions": [differing("0x1", "F", 3, 90.0, ["b"]), differing("0x2", "G", 2, 90.0)]}

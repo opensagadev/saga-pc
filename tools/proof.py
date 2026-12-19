@@ -59,6 +59,7 @@ STATE = ROOT / "build/proof/state.json"
 FRAGILE = ROOT / "config/fragile-functions.txt"
 OPEN = "config/functions-open.csv"
 RECORD_LIMIT = 40
+RECORD_DRIFT = 0.5  # percent points
 
 
 def shared_states():
@@ -293,11 +294,16 @@ def structure_verdict(before, after):
 
 def record_verdict(before, after, open_before, open_after):
     """(functions without new text in config/functions-open.csv, summary): every function that still
-    differs and whose percent or structure changed needs new `tried` or `lead` text, unless more than
-    RECORD_LIMIT changed at once. Hints alone do not count: they change when a callee is renamed."""
-    keys = ("objdiff_percent", "structure")
-    changed = [new for old, new in still_different(before, after)
-               if any(old.get(k) != new.get(k) for k in keys)]
+    differs and whose structure changed, or whose percent moved by more than RECORD_DRIFT points, needs
+    new `tried` or `lead` text, unless more than RECORD_LIMIT changed at once. Hints alone do not count:
+    they change when a callee is renamed. A smaller percent drift with the same structure is what a
+    shared header change does to functions nobody worked on."""
+    def moved(old, new):
+        if old.get("structure") != new.get("structure"):
+            return True
+        return abs((old.get("objdiff_percent") or 0.0) - (new.get("objdiff_percent") or 0.0)) > RECORD_DRIFT
+
+    changed = [new for old, new in still_different(before, after) if moved(old, new)]
     if len(changed) > RECORD_LIMIT:
         print(f"record: {len(changed)} differing functions changed at once (shared header or type change); "
               "no per-function record required")

@@ -916,7 +916,6 @@ extern "C" {
     extern u16 TerrainCastAuxValid;
     extern NUVEC TerrainCastAuxNormal;
     extern i16 TerrainRoofIndex;
-    extern i16 TerrainShadowFloorIndex;
     extern u16 TerrainRoofValid;
     extern u16 TerrainSurfaceClass;
     extern u16 TerrainWaterCastIndex;

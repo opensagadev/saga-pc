@@ -2013,8 +2013,6 @@ void UpdateGameObjects(WORLDINFO *world) {
     i32 setting;
     GAMEOBJECT *object;
     u32 interval;
-    PLAYERCHARACTERCONFIG *configuration;
-    NUVEC delta;
     f32 distance;
     i32 tier;
     f32 frame_time;
@@ -2028,83 +2026,82 @@ void UpdateGameObjects(WORLDINFO *world) {
     i32 yoda_proximity;
     f32 target;
     i32 result;
-    {
-        Hub_PadSpeed[0] = Hub_PadSpeed[1] = 0.0f;
-        SetPlayer();
-        AIFireIntervalMul = 1.0f;
-        CarWashHack = NULL;
-        if (Cheat_IsOn(0x2c) != 0) {
-            setting = adtab[adaptivedifficulty.level][3];
-            if (setting == 1) {
-                AIFireIntervalMul = (f64)AIFireIntervalMul * 0.5;
-            } else if (setting == -1) {
-                AIFireIntervalMul = (f64)AIFireIntervalMul * 2.0;
-            }
+    Hub_PadSpeed[0] = Hub_PadSpeed[1] = 0.0f;
+    SetPlayer();
+    AIFireIntervalMul = 1.0f;
+    CarWashHack = NULL;
+    if (Cheat_IsOn(0x2c) != 0) {
+        setting = adtab[adaptivedifficulty.level][3];
+        if (setting == 1) {
+            AIFireIntervalMul = (f64)AIFireIntervalMul * 0.5;
+        } else if (setting == -1) {
+            AIFireIntervalMul = (f64)AIFireIntervalMul * 2.0;
         }
-        GhostLightMul = SeekLinearF(GhostLightMul, (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.5 + 0.75), FRAMETIME * 2.0);
-        if (GhostLightMul == GhostLightTargetMul) {
-            GhostLightTargetMul = (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.5 + 0.75);
+    }
+    GhostLightMul = SeekLinearF(GhostLightMul, (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.5 + 0.75), FRAMETIME * 2.0);
+    if (GhostLightMul == GhostLightTargetMul) {
+        GhostLightTargetMul = (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.5 + 0.75);
+    }
+    object = Obj;
+    for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
+        if ((object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 || (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0) {
+            continue;
         }
-        object = Obj;
-        for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
-            if ((object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 || (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0) {
-                continue;
-            }
-            if ((object->flags_ef4 & APIOBJECT_AI_UPDATE_NOW) != 0) {
-                object->ai_elapsed_time = 0.0f;
-            }
-            object->ai_elapsed_time += FRAMETIME;
-            interval = 1;
-            if (timebase_updates != 0 && object->creature) {
-                if ((object->portal_flags & APIOBJECT_BOSS) != 0 || (APIOBJECT_NO_TIME_BASED_UPDATE & object->flags_ef4) != 0 ||
-                    (CInfo[object->player.character_context].flags & 0x200) != 0 || object->supporting_platform_id != -1 ||
-                    (object->player.rider != NULL && object->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER)) {
-                    object->flags_ef4 |= APIOBJECT_AI_EVERY_FRAME;
-                    interval = 1;
-                } else if (Technos_FindControllingTechno(object) != NULL) {
-                    object->flags_ef4 |= APIOBJECT_AI_EVERY_FRAME;
-                    interval = 1;
-                } else if (object->active_trigger_set != NULL && (object->active_trigger_set->flags & 2) != 0) {
-                    object->flags_ef4 |= APIOBJECT_AI_EVERY_FRAME;
-                    interval = 1;
-                } else if (object->ai_packet.group != NULL && (object->ai_packet.group->flags & AIGROUP_FORMATION) != 0) {
-                    object->flags_ef4 |= APIOBJECT_AI_EVERY_FRAME;
-                    interval = 1;
-                } else if (world->rooms_visible_ptr[object->portal_room] == 0 || object->model_draw_result == 0) {
-                    interval = 10;
-                    object->flags_ef4 &= ~APIOBJECT_AI_EVERY_FRAME;
-                } else if (object->ground_flags == 0) {
-                    object->flags_ef4 |= APIOBJECT_AI_EVERY_FRAME;
-                    interval = 1;
-                } else {
-                    distance = NuVecDistSqr(&object->collision_position, &GameCam->position, &delta);
-                    configuration = object->character_data->game_character;
-                    for (tier = 0; tier < 4; ++tier) {
-                        if (configuration->ai_update_intervals[tier] == 0) {
-                            break;
-                        }
-                        if (configuration->ai_update_distances[tier] * configuration->ai_update_distances[tier] < distance) {
-                            interval = configuration->ai_update_intervals[tier];
-                            break;
-                        }
-                    }
-                    if (interval == 1) {
-                        object->flags_ef4 |= APIOBJECT_AI_EVERY_FRAME;
-                    } else {
-                        object->flags_ef4 &= ~APIOBJECT_AI_EVERY_FRAME;
-                    }
-                }
-            } else {
+        if ((object->flags_ef4 & APIOBJECT_AI_UPDATE_NOW) != 0) {
+            object->ai_elapsed_time = 0.0f;
+        }
+        object->ai_elapsed_time += FRAMETIME;
+        interval = 1;
+        if (timebase_updates != 0 && object->creature) {
+            if ((object->portal_flags & APIOBJECT_BOSS) != 0 || (APIOBJECT_NO_TIME_BASED_UPDATE & object->flags_ef4) != 0 ||
+                (CInfo[object->player.character_context].flags & 0x200) != 0 || object->supporting_platform_id != -1 ||
+                (object->player.rider != NULL && object->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER)) {
                 object->flags_ef4 |= APIOBJECT_AI_EVERY_FRAME;
-            }
-            if (((u32)object->object_id + GameTimer.update_count) % interval == 0) {
-                object->flags_ef4 |= APIOBJECT_AI_UPDATE_NOW;
-                if (object->creature && (object->flags_1f8 & 0x40000) == 0) {
-                    object->position = object->ai_update_position;
-                }
+                interval = 1;
+            } else if (Technos_FindControllingTechno(object) != NULL) {
+                object->flags_ef4 |= APIOBJECT_AI_EVERY_FRAME;
+                interval = 1;
+            } else if (object->active_trigger_set != NULL && (object->active_trigger_set->flags & 2) != 0) {
+                object->flags_ef4 |= APIOBJECT_AI_EVERY_FRAME;
+                interval = 1;
+            } else if (object->ai_packet.group != NULL && (object->ai_packet.group->flags & AIGROUP_FORMATION) != 0) {
+                object->flags_ef4 |= APIOBJECT_AI_EVERY_FRAME;
+                interval = 1;
+            } else if (world->rooms_visible_ptr[object->portal_room] == 0 || object->model_draw_result == 0) {
+                interval = 10;
+                object->flags_ef4 &= ~APIOBJECT_AI_EVERY_FRAME;
+            } else if (object->ground_flags == 0) {
+                object->flags_ef4 |= APIOBJECT_AI_EVERY_FRAME;
+                interval = 1;
             } else {
-                object->flags_ef4 &= ~APIOBJECT_AI_UPDATE_NOW;
+                distance = NuVecDistSqr(&object->collision_position, &GameCam->position, &offset);
+                for (tier = 0; tier < 4; ++tier) {
+                    if (object->character_data->game_character->ai_update_intervals[tier] == 0) {
+                        break;
+                    }
+                    if (object->character_data->game_character->ai_update_distances[tier] *
+                            object->character_data->game_character->ai_update_distances[tier] <
+                        distance) {
+                        interval = object->character_data->game_character->ai_update_intervals[tier];
+                        break;
+                    }
+                }
+                if (interval == 1) {
+                    object->flags_ef4 |= APIOBJECT_AI_EVERY_FRAME;
+                } else {
+                    object->flags_ef4 &= ~APIOBJECT_AI_EVERY_FRAME;
+                }
             }
+        } else {
+            object->flags_ef4 |= APIOBJECT_AI_EVERY_FRAME;
+        }
+        if (((u32)object->object_id + GameTimer.update_count) % interval == 0) {
+            object->flags_ef4 |= APIOBJECT_AI_UPDATE_NOW;
+            if (object->creature && (object->flags_1f8 & 0x40000) == 0) {
+                object->position = object->ai_update_position;
+            }
+        } else {
+            object->flags_ef4 &= ~APIOBJECT_AI_UPDATE_NOW;
         }
     }
     GameAntinode_Update(world->game_antinode_sys);
@@ -2117,7 +2114,7 @@ void UpdateGameObjects(WORLDINFO *world) {
             !object->creature) {
             continue;
         }
-        object->flags_1fc_word ^= (((object->player.character_context == CHARACTER_CONTEXT_JUMP) << 14) ^ object->flags_1fc_word) & 0x4000;
+        object->in_jump_context = object->player.character_context == CHARACTER_CONTEXT_JUMP;
         flicker_decay = object->vehicle_hit_timer - FRAMETIME;
         object->vehicle_hit_timer = flicker_decay;
         if (flicker_decay < -1.0f) {
@@ -2174,11 +2171,8 @@ void UpdateGameObjects(WORLDINFO *world) {
             (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0) {
             continue;
         }
-        object->player.flags_e20 ^= (((VehicleArea != 0 && (object->player_slot == 0 || object->player_slot == 1) &&
-                                       (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0)
-                                      << 5) ^
-                                     object->player.flags_e20) &
-                                    0x20;
+        object->player.update_skipped = VehicleArea != 0 && (object->player_slot == 0 || object->player_slot == 1) &&
+                                        (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0;
         if (object->player.hud_icon_timer > 0.0f) {
             object->player.hud_icon_timer -= FRAMETIME;
         }
@@ -2213,7 +2207,7 @@ void UpdateGameObjects(WORLDINFO *world) {
         if (object->player.hit_cooldown > 0.0f) {
             object->player.hit_cooldown -= FRAMETIME;
         }
-        object->flags_1fc_word ^= (((object->player.character_context == CHARACTER_CONTEXT_JUMP) << 14) ^ object->flags_1fc_word) & 0x4000;
+        object->in_jump_context = object->player.character_context == CHARACTER_CONTEXT_JUMP;
         if ((object->flags_1f8 & 0x40000) != 0) {
             MovePlayer_NETWORK(object);
         } else {
@@ -2249,64 +2243,60 @@ void UpdateGameObjects(WORLDINFO *world) {
     // object every frame.
     object = Obj;
     for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
-        if ((object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 || (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0 ||
-            !object->creature) {
-            object->portal_flags &= ~APIOBJECT_BEEN_HIT;
-            if (object->timer_ecc > 0.0f) {
-                object->timer_ecc -= FRAMETIME;
-            }
-            continue;
-        }
-        if ((object->flags_ef4 & APIOBJECT_AI_UPDATE_NOW) != 0) {
-            frame_time = FRAMETIME;
-            FRAMETIME = object->ai_elapsed_time;
-            TerrainPlayer(object);
+        if ((object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 && (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 &&
+            object->creature) {
+            if ((object->flags_ef4 & APIOBJECT_AI_UPDATE_NOW) != 0) {
+                frame_time = FRAMETIME;
+                FRAMETIME = object->ai_elapsed_time;
+                TerrainPlayer(object);
 
-            object->ai_update_position = object->position;
+                object->ai_update_position = object->position;
 
-            vertical_displacement = object->position.y - object->start_position.y;
-            elapsed = object->ai_elapsed_time;
-            vertical_velocity = GameObjFdiv(vertical_displacement, elapsed);
-            object->ai_vertical_velocity = vertical_velocity;
-            FRAMETIME = frame_time;
-        } else {
-            PreResetCode(object);
-            PostResetCode(object);
-            if ((object->flags_1f8 & 0x40000) == 0) {
-                object->position.x += object->velocity.x * FRAMETIME;
-                object->position.y += object->ai_vertical_velocity * FRAMETIME;
-                object->position.z += object->velocity.z * FRAMETIME;
+                vertical_displacement = object->position.y - object->start_position.y;
+                elapsed = object->ai_elapsed_time;
+                vertical_velocity = GameObjFdiv(vertical_displacement, elapsed);
+                object->ai_vertical_velocity = vertical_velocity;
+                FRAMETIME = frame_time;
             } else {
-                GameObjectOrigin(object);
+                PreResetCode(object);
+                PostResetCode(object);
+                if ((object->flags_1f8 & 0x40000) == 0) {
+                    object->position.x += object->velocity.x * FRAMETIME;
+                    object->position.y += object->ai_vertical_velocity * FRAMETIME;
+                    object->position.z += object->velocity.z * FRAMETIME;
+                } else {
+                    GameObjectOrigin(object);
+                }
             }
-        }
 
-        AnimatePlayer(object);
-        object->context_target_position = NULL;
-        if (world->sock_sys != NULL && (object->portal_flags & APIOBJECT_UPDATE_SOCK_POS) != 0) {
-            ComplexSockPosition(world->sock_sys, &object->position, object->sock_position.sock_index, object->sock_position.segment,
-                                &object->sock_position);
-            ComplexSockAngles(&object->player.sock_angles);
-        } else {
-            object->sock_position.segment = -1;
-            object->sock_position.sock_index = -1;
+            AnimatePlayer(object);
+            object->context_target_position = NULL;
+            if (world->sock_sys != NULL && (object->portal_flags & APIOBJECT_UPDATE_SOCK_POS) != 0) {
+                ComplexSockPosition(world->sock_sys, &object->position, object->sock_position.sock_index, object->sock_position.segment,
+                                    &object->sock_position);
+                ComplexSockAngles(&object->player.sock_angles);
+            } else {
+                object->sock_position.segment = -1;
+                object->sock_position.sock_index = -1;
+            }
+            if (WORLD->current_level != SPEEDERCHASEA_LDATA || disable_narrow_socks != 0 || object->id != id_SPEEDERBIKE ||
+                object->dead == 0) {
+                UpdateLastSafePosition(object);
+            }
+            object->collision_scale = object->dead == 1 ? 1.0f - object->death_timer / object->death_delay : 1.0f;
+            if (object->collision_scale_override != 1000000000.0) {
+                object->collision_scale = object->collision_scale_override;
+            }
+            object->origin_scale = object->character_data->model_scale * object->collision_scale;
+            ScaleGameObject(object);
+            GameObjectDimensions(object);
+            AddSurfaceRipples(object);
+            if (object->use_model_origin < 0xff) {
+                ++object->use_model_origin;
+            }
+            NuCameraTransformScreenClip(&object->player.camera_screen_position, &object->collision_position, 1, NULL);
+            GameObjectToCameraCode(object);
         }
-        if (WORLD->current_level != SPEEDERCHASEA_LDATA || disable_narrow_socks != 0 || object->id != id_SPEEDERBIKE || object->dead == 0) {
-            UpdateLastSafePosition(object);
-        }
-        object->collision_scale = object->dead == 1 ? 1.0f - object->death_timer / object->death_delay : 1.0f;
-        if (object->collision_scale_override != 1000000000.0) {
-            object->collision_scale = object->collision_scale_override;
-        }
-        object->origin_scale = object->character_data->model_scale * object->collision_scale;
-        ScaleGameObject(object);
-        GameObjectDimensions(object);
-        AddSurfaceRipples(object);
-        if (object->use_model_origin != 0xff) {
-            ++object->use_model_origin;
-        }
-        NuCameraTransformScreenClip(&object->player.camera_screen_position, &object->collision_position, 1, NULL);
-        GameObjectToCameraCode(object);
         object->portal_flags &= ~APIOBJECT_BEEN_HIT;
         if (object->timer_ecc > 0.0f) {
             object->timer_ecc -= FRAMETIME;
@@ -2331,11 +2321,7 @@ void UpdateGameObjects(WORLDINFO *world) {
         object->ai_update_position = object->position;
         vertical_displacement = object->position.y - object->start_position.y;
         elapsed = object->ai_elapsed_time;
-        if (vertical_displacement == 0.0f || elapsed == 0.0f) {
-            vertical_velocity = 0.0f;
-        } else {
-            vertical_velocity = vertical_displacement / elapsed;
-        }
+        vertical_velocity = GameObjFdiv(vertical_displacement, elapsed);
         object->ai_vertical_velocity = vertical_velocity;
         AnimatePlayer(object);
         object->context_target_position = NULL;
@@ -2395,7 +2381,7 @@ void UpdateGameObjects(WORLDINFO *world) {
         ScaleGameObject(object);
         GameObjectDimensions(object);
         if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && FadeSys.fade == 0.0f && InDoubleScoreZone(object) != 0) {
-            DoubleScore |= (i32)(1u << (object->player_slot & 31));
+            DoubleScore |= 1 << object->player_slot;
         }
         UpdateCoinPacket(object->player.coin_packet, (object->flags_1fc_word >> 7) & 1, object->player_index);
         if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && object->dead == 0 &&
@@ -2410,7 +2396,7 @@ void UpdateGameObjects(WORLDINFO *world) {
             (object->player.flags_e20 & 0x20) == 0) {
             AddSurfaceDebris(object);
         }
-        if (object->use_model_origin != 0xff) {
+        if (object->use_model_origin < 0xff) {
             ++object->use_model_origin;
         }
         NuCameraTransformScreenClip(&object->player.camera_screen_position, &object->collision_position, 1, NULL);
@@ -2422,21 +2408,27 @@ void UpdateGameObjects(WORLDINFO *world) {
     } else {
         lighting_start = (MainFrameCounters.third_frame * HIGHGAMEOBJECT) / 3;
     }
+    object = Obj;
     dagobah_luke = FindGameObject(id_LUKESKYWALKERDAGOBAH, 0, 1, 1, 0);
-    for (i = 0; i < HIGHGAMEOBJECT; ++i) {
-        object = &Obj[i];
+    for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
         if (world->rooms_visible_ptr[object->portal_room] != 0 && (object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 &&
             (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0) {
             yoda_proximity = 0;
             if (StartupGameFlag1 != 0) {
                 yoda_proximity = TakeOverYodaSeekDistanceHack(object, dagobah_luke, &offset);
             }
-            target = (object->player.flags_e20 & 0x80000000) != 0 || yoda_proximity != 0 ? 1.0f : 0.0f;
+            if ((object->player.flags_e20 & 0x80000000) != 0) {
+                target = 1.0f;
+            } else if (yoda_proximity != 0) {
+                target = 1.0f;
+            } else {
+                target = 0.0f;
+            }
             object->player.arrow_blend = SeekLinearF(object->player.arrow_blend, target, FRAMETIME + FRAMETIME);
             if (object->model_draw_result == 0) {
                 continue;
             }
-            if (i >= lighting_start) {
+            if (i >= lighting_start && i < HIGHGAMEOBJECT) {
                 LightGameObject(object, world->rtl_set);
             }
             if (object->player.arrow_blend > 0.0f) {
@@ -2445,7 +2437,6 @@ void UpdateGameObjects(WORLDINFO *world) {
                 f32 height;
                 f32 amplitude;
                 u16 base;
-                u16 phase;
                 if (joint != -1 && object->character_model->points_of_interest[joint] != NULL) {
                     position = object->player.locator_matrices[joint].translation;
                 } else {
@@ -2457,7 +2448,8 @@ void UpdateGameObjects(WORLDINFO *world) {
                 }
                 position.y = position.y + height;
                 amplitude = object->bounds_radius * 0.05f;
-                base = (u16)((object->object_id & 7) << 13);
+                base = (u8)(object->object_id & 7);
+                base <<= 13;
                 position.x =
                     NuTrigTable[((base + (u16)(i32)(NuFmod(GameTimer.time_elapsed, 1.5f) / 1.5 * 65536.0)) >> 1) & 0x7fff] * amplitude +
                     position.x;
@@ -2474,8 +2466,11 @@ void UpdateGameObjects(WORLDINFO *world) {
                 message.scale = InteractionArrowScale;
                 message.text = text;
                 message.position = &position;
-                phase = (u16)(i32)(((f64)NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0) * 65536.0);
-                message.alpha = (u8)(i32)(((f64)NuTrigTable[phase >> 1] * 24.0 + 104.0) * object->player.arrow_blend);
+                message.alpha =
+                    (u8)(i32)(((f64)NuTrigTable[(u16)(i32)(((f64)NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0) * 65536.0) >> 1] *
+                                   24.0 +
+                               104.0) *
+                              object->player.arrow_blend);
                 message.flags = GAMEMSG_WORLD_POSITION | GAMEMSG_FOLLOW | GAMEMSG_ONE_FRAME | GAMEMSG_KEEP;
                 message.slot_flags = 4;
                 AddGameMsg(&message);
@@ -2516,36 +2511,35 @@ void UpdateGameObjects(WORLDINFO *world) {
             (player_tag_from->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 ||
             (player_tag_from->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0 || player_tag_from->dead != 0 ||
             (player_tag_from->player.tag_flags & APIOBJECT_TAG_DISABLED) != 0) {
-            player_tag_to = NULL;
             player_tag_timer = 0.0f;
+            player_tag_to = NULL;
             player_tag_from = NULL;
             do_player_tag = 0;
         }
     }
     {
-        GAMEOBJECT *player0 = Player[0];
-        GAMEOBJECT *player1 = Player[1];
         i32 show[2];
-        show[1] = show[0] = 0;
-        if ((VehicleArea != 0 || (WORLD->area != NULL && (WORLD->area->flags & AREAFLAG_SUPER_BONUS_AREA) == 4) ||
+        show[0] = show[1] = 0;
+        // The super bonus test ors the second flag in where it should mask it, so it never holds.
+        if ((VehicleArea != 0 || (WORLD->area != NULL && ((WORLD->area->flags & AREAFLAG_BONUS_AREA) | AREAFLAG_SUPER_BONUS) == 4) ||
              (WORLD->current_level == SPEEDERCHASEA_LDATA && disable_narrow_socks == 0)) &&
-            player0 != NULL && (player0->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && player1 != NULL &&
-            (player1->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
-            show[1] = show[0] = 1;
+            Player[0] != NULL && (Player[0]->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && Player[1] != NULL &&
+            (Player[1]->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
+            show[0] = show[1] = 1;
         } else {
-            if (player0 != NULL && (player0->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
-                (player0->player.flags_e24 & APIOBJECT_LOCATORS_VALID) != 0 && player0->player.rider != NULL &&
-                (player0->id == GameObjectRotationAtstId || player0->id == id_ATST_LOWRES || player0->id == id_ATAT)) {
+            if (Player[0] != NULL && (Player[0]->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
+                (Player[0]->player.flags_e24 & APIOBJECT_LOCATORS_VALID) != 0 && Player[0]->player.rider != NULL &&
+                (Player[0]->id == GameObjectRotationAtstId || Player[0]->id == id_ATST_LOWRES || Player[0]->id == id_ATAT)) {
                 show[0] = 2;
             }
-            if (player1 != NULL && (player1->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
-                (player1->player.flags_e24 & APIOBJECT_LOCATORS_VALID) != 0 && player1->player.rider != NULL &&
-                (player1->id == GameObjectRotationAtstId || player1->id == id_ATST_LOWRES || player1->id == id_ATAT)) {
+            if (Player[1] != NULL && (Player[1]->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
+                (Player[1]->player.flags_e24 & APIOBJECT_LOCATORS_VALID) != 0 && Player[1]->player.rider != NULL &&
+                (Player[1]->id == GameObjectRotationAtstId || Player[1]->id == id_ATST_LOWRES || Player[1]->id == id_ATAT)) {
                 show[1] = 2;
             }
         }
         for (i = 0; i < 2; ++i) {
-            u16 phase;
+            f64 pulse;
             object = Player[i];
             if (object == NULL || show[i] == 0 || object->dead != 0) {
                 continue;
@@ -2579,10 +2573,10 @@ void UpdateGameObjects(WORLDINFO *world) {
             message.red = SuperCarryPlayerRgb[i][0];
             message.green = SuperCarryPlayerRgb[i][1];
             message.blue = SuperCarryPlayerRgb[i][2];
-            phase = (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0 * 65536.0);
+            pulse = NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f);
             message.flags = GAMEMSG_WORLD_POSITION | GAMEMSG_FOLLOW | GAMEMSG_ONE_FRAME;
             message.slot_flags = 4;
-            message.alpha = (u8)(i32)((f64)NuTrigTable[phase >> 1] * 48.0 + 80.0);
+            message.alpha = (u8)(i32)((f64)NuTrigTable[(u16)(i32)(pulse * 2.0 * 65536.0) >> 1] * 48.0 + 80.0);
             AddGameMsg(&message);
         }
     }
@@ -3560,14 +3554,14 @@ attributed_hit:
     } else {
         health = 0;
     }
-    no_impact = 0;
+    no_impact =
+        health <= 0 && players_cannot_exit_speeder && target->id == id_SPEEDERBIKE && target->player.rider && target->player_index != -1;
     if (health <= 0) {
-        no_impact = players_cannot_exit_speeder && target->id == id_SPEEDERBIKE && target->player.rider && target->player_index != -1;
         if ((target->character_data->model_flags & CHARACTER_MODEL_ONLY_ACTIVE_WHEN_TAKEN_OVER) && !ObjIsTargetSpeeder(target) &&
             !no_impact) {
             coins = 0;
             if (((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) && target->player.coin_packet &&
-                target->player.coin_packet->coins && BonusWinner == -1) {
+                target->player.coin_packet->coins > 0 && BonusWinner == -1) {
                 coins = LoseCoins(target, 1);
             }
             AddPickups(coins, 0, 0, 0, &target->collision_position, NULL, 2.0f, attacker ? attacker->player_index : -1, 1.0f, 2000000.0f,
@@ -3653,10 +3647,11 @@ attributed_hit:
         hearts = 0;
         coins = 0;
         if (target->player_index != -1) {
+            if ((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) && target->player.coin_packet &&
+                target->player.coin_packet->coins > 0 && BonusWinner == -1) {
+                coins = LoseCoins(target, 1);
+            }
             if ((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
-                if (target->player.coin_packet && target->player.coin_packet->coins && BonusWinner == -1) {
-                    coins = LoseCoins(target, 1);
-                }
                 if (!BuildUpTotal) {
                     BuildUpScale = 1.5f;
                 }
@@ -3675,11 +3670,11 @@ attributed_hit:
             DropTorpedoPickups(target->player.torpedo, target->player.torpedo->count);
         }
         if (!parts_angle) {
-            if (!attacker) {
-                parts_angle = NULL;
-            } else if (flags & (OBJHIT_PUNCH | OBJHIT_EXPLOSION)) {
+            if (attacker && (flags & (OBJHIT_PUNCH | OBJHIT_EXPLOSION))) {
                 computed_angle = NuAtan2D(target->position.x - attacker->position.x, target->position.z - attacker->position.z);
                 parts_angle = (i16 *)(&computed_angle);
+            } else {
+                parts_angle = NULL;
             }
         }
         if (WORLD->current_level == VADERC_LDATA && !netclient) {
@@ -3711,7 +3706,7 @@ attributed_hit:
             KillParts(target->player.rider, -1, target->player.rider->id == id_BODYGUARD ? 4 : -1, 1, 0.0f, 0, (u16 *)(parts_angle));
             KillGameObject(target->player.rider, KILL_REASON_KILLED, 0);
         }
-        KillParts(target, -1, id_BODYGUARD == target->id ? 4 : -1, 1, throw_up ? 1.0f : 0.0f, 0, (u16 *)(parts_angle));
+        KillParts(target, -1, target->id == id_BODYGUARD ? 4 : -1, 1, throw_up ? 1.0f : 0.0f, 0, (u16 *)(parts_angle));
         KillGameObject(target, KILL_REASON_KILLED, 0);
         if ((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
             GameCam_Judder(GameCam, 0.2f, 0, NULL);
@@ -3781,7 +3776,7 @@ finish:
     return result;
 refill:
     coins = 0;
-    if (((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) && target->player.coin_packet && target->player.coin_packet->coins &&
+    if (((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) && target->player.coin_packet && target->player.coin_packet->coins > 0 &&
         BonusWinner == -1) {
         coins = LoseCoins(target, 1);
     }
