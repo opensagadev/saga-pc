@@ -1714,10 +1714,11 @@ void DrawSubItems(void) {
     i32 id;
     i32 area;
     i32 episode;
+    i32 owned;
     u16 rotation;
     nuhspecial_s *blank;
     nuhspecial_s *film;
-    CUT_PLAYER_ACTIVE *player;
+    i32 level;
     GAMESAVE *save = &Game;
     if (ShopPurchasePulse > 0.0f) {
         bing = ShopPurchasePulse / ShopPurchasePulseDuration;
@@ -1858,8 +1859,9 @@ void DrawSubItems(void) {
                     DrawItem(&toolblank, &positions[slot], scale, 1.0f, ypush, 0, rotation, 0);
                     item = &items[shelf_ids[slot]];
                     id = items[shelf_ids[slot]].item_id;
-                    if ((save->extra_purchased_bits[id / 32] & (1u << (id & 31))) != 0 || id < 8 || ExtrasCheats[id].area_index == -1 ||
-                        Game.area_save[ExtrasCheats[id].area_index].red_brick_collected != 0) {
+                    owned = (save->extra_purchased_bits[id / 32] & (1u << (id & 31))) != 0 || id < 8 || ExtrasCheats[id].area_index == -1 ||
+                            Game.area_save[ExtrasCheats[id].area_index].red_brick_collected != 0;
+                    if (owned) {
                         Shop_DrawItem(item, &positions[slot], scale, 1.0f, 1, ypush, 0, rotation, 0);
                     } else if (NuSpecialExistsFn(&extrasils[shelf_ids[slot]]) != 0) {
                         DrawItem(&extrasils[shelf_ids[slot]], &positions[slot], scale, 1.0f, ypush, 0, rotation, 0);
@@ -1889,9 +1891,9 @@ void DrawSubItems(void) {
             case SHOP_SHELF_CUTSCENES:
                 id = item->item_id;
                 if (shopcutsceneplayer != NULL && CutScenePlayer_CanStart(id) != 0) {
-                    player = shopcutsceneplayer;
-                    area = LDataList[player->clips[id].level_id].area_index;
-                    episode = LDataList[player->clips[id].level_id].episode;
+                    level = shopcutsceneplayer->clips[id].level_id;
+                    area = LDataList[level].area_index;
+                    episode = LDataList[level].episode;
                     if (episode != -1) {
                         if (episode & 1) {
                             blank = &codeblank;

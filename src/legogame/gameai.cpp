@@ -2218,10 +2218,10 @@ void GameAIProcess(void) {
     APIOBJECT *first_player;
     APIOBJECT *second_player;
     f32 hold_time;
-    neutral_count = 0;
     interactive_count = 0;
     goody_count = 0;
     baddy_count = 0;
+    neutral_count = 0;
     awareness = 0;
     ai_fighting = 0;
     first_player = NULL;
@@ -2242,7 +2242,7 @@ void GameAIProcess(void) {
         object->flags_ef0 &= ~APIOBJECT_WALK_BACKWARDS;
         object->flags_ef4 &= 0xfffc3fffu;
         object->ai_frame_event = 0;
-        if ((object->use_action_frames != 0)) {
+        if (object->use_action_frames != 0) {
             --object->use_action_frames;
         } else if (object->use_action_parameter > 0.0f) {
             object->use_action_parameter -= FRAMETIME;
@@ -2311,10 +2311,11 @@ void GameAIProcess(void) {
     follow_spacing = GameAiPartyFollowSpacing;
     follow_offset = 0.0f * follow_spacing + 0.0f;
     for (index = 0; index < 8; ++index) {
-        object = Player[1];
-        if (index < 2 && player == object) {
+        if (index < 2 && player == Player[1]) {
             if (index != 0) {
                 object = Player[0];
+            } else {
+                object = Player[1];
             }
         } else {
             object = Player[index];
@@ -2350,7 +2351,7 @@ void GameAIProcess(void) {
         object = Player[index];
         if (object != NULL && (object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 &&
             (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 && (object->dead == 0 || object->invulnerable_timer > 0.0f) &&
-            (object->flags_ef3 & 1) == 0 && (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
+            (object->flags_ef3 & 1) == 0 && object->player_controlled == 0) {
             party_follow_offsets[object->player_index] = follow_offset;
             follow_offset += follow_spacing;
         }
@@ -2460,7 +2461,7 @@ void GameAIProcess(void) {
             AISysProcessCharacter(WORLD->ai_sys, (APIOBJECT *)object, &object->ai_packet, ground_checks, object->ai_elapsed_time, 0,
                                   update_now);
         }
-        if (((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0)) {
+        if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
             if (object->player.character_context == CHARACTER_CONTEXT_BALLOONING) {
                 SetBallooningHeight(object, object->ai_packet.movement_destination.y);
             }
@@ -2573,7 +2574,7 @@ void GameAIProcess(void) {
                                 object->player.input_toggle_hold_time = 0.0f;
                             }
                             if (object->route_character_id == object->id &&
-                                Suit_GetIndex(object->player.suit) == object->route_suit_index) {
+                                object->route_suit_index == Suit_GetIndex(object->player.suit)) {
                                 Player_ToggleCharacter(object, -1, 0);
                                 if (object->id == id_DROIDEKA) {
                                     Player_ToggleCharacter(object, -1, 0);
