@@ -13,7 +13,7 @@ address,name,tried,lead
 0x00410170,DogfightResetWorldRecords,,
 0x004104f0,StarFighterFire,,
 0x00410940,StarFighterTarget,,
-0x00410a10,ProcessStarFighter,,
+0x00410a10,ProcessStarFighter,direction reused for the parent transform and the death step with no extra vector locals: frame layout matches. Spline loop written as if/else with no break and switch cases in the order -300 then -298/-297 then -299 and the fire result as if/else-if and the rest wrapped in if spline != NULL with return 0 last: distance 9 to 4 and the zero is now kept on the x87 stack like retail. ChrisVuVecScale for both speed products and ChrisVuVecAdd for the death impulse: distance 0. One local for length and squared length and pitch reused for the camera dot: scalar slots match. objdiff 98.64,Left: three operand pairs in the wrong order (spline_progress plus FlightSplineDefaultIncrement and dir.y times speed and velocity.x times FRAMETIME) which flip together with the count of expressions and locals before them so one more helper call or one merged local earlier in the function should fix all three. Also fstp of direction.z comes before the parent target copy and the fighter pointer is loaded after the Player test where retail loads it first: try ChrisVuVecSub for the death direction and the death scale through ChrisVuVecScale without the dead scale initialiser
 0x00411640,ProcessFlightGroup,,
 0x00411980,DogfightResetSpace,,
 0x00411f20,DrawSpaceLevel,,
@@ -109,7 +109,7 @@ address,name,tried,lead
 0x004903f0,?Levers_Draw@@YAXPAX0M@Z,,
 0x00491380,LSW_Hub_InitAI,,
 0x00491d50,?NuMainUpdateFrame@@YAXPAUWORLDINFO_s@@PAH@Z,,
-0x00492b40,NuMain,,
+0x00492b40,NuMain,frameout as Android: i32 previous from frameout_count then i64 compare below zero (distance 3 to 0 with the next items); while condition tests NewMode in each arm and the window message call is a break in the body; NewMode test moved into the inner loop; UsePlayerList store before the netclient loop; bonus area test as if and else-if on Area; volume inline in the Movie_Play call. Did not help: saved_frametime or an int local for the first volume; frame_flag declared first or in the loop. frame_flag with a zero initialiser fixes all slots but adds a store at entry,only two stack slots are swapped (frame_flag and the float temporaries) and one fild sits before push ecx at the first Movie_Play; retail keeps frame_flag out of the slot of the first volume temporary so frame_flag must be live from function entry without a store; look for a use of frame_flag or its address before the trailer block
 0x00493de0,MenuUpdateButtonHistory,,
 0x00495310,UpdateGameMenu,,
 0x00496040,MenuDrawPauseExit,,
@@ -157,7 +157,7 @@ address,name,tried,lead
 0x004c2730,SelectShopItem,,
 0x004c39a0,SubItemMenu,,
 0x004c41a0,CodeMenu,,
-0x004c58e0,DrawSubItems,,
+0x004c58e0,DrawSubItems,cutscene case: blank assigned in every arm instead of one default before the ifs and film set before the rotation statement: distance 2 to 0 and frame now equal. No effect at distance 0: extras purchase test inverted with && form; extras early break after Shop_DrawItem; cutscene id read through items[shelf_ids[slot]]; id declared before the item pointers,registers only. Retail keeps item in ebx and id in esi through the whole loop and blank and film on the stack; ours has item in esi and id in ebx and film in ebx. Retail loads LDataList into a register before the clip index is computed. Extras: retail lays the Shop_DrawItem block before the silhouette block (je to silhouette) and stores the recomputed item on the stack; the layout may follow from the register swap
 0x004c6c70,?Shop_CanSelect@@YAHXZ,,
 0x004c6e90,ItemMenu,,
 0x004c78b0,Signals_Load,,
@@ -172,7 +172,7 @@ address,name,tried,lead
 0x004e8d50,HothBattleE_Panel,,
 0x004e90e0,HothBattle_ManageBackgroundCreatures,,
 0x004e94c0,SpawnMeleeCreatureType,,
-0x004eaf30,EmperorFightA_Update,,
+0x004eaf30,EmperorFightA_Update,made the four EmperorFloor tweak floats static and read them directly instead of through f64 locals; split the 0x1001 flag test in two; nested GetSfxId in the sound call: distance 7 to 3 and group A to B. z clamp with direct statics in either operand order or with an f32 radius local gives the x clamp pattern (worse). upper = radius then += z changes nothing,x87 is equal except the z clamp upper bound: retail fld R then fld st0 then fadd [z] and ours fld R then fld [z] then fadd st1 with the f64 clamp_radius local. Rest is registers: the two route loops have world in ebx in the other loop and their blocks are laid out differently (lea count 4 against 7); WORLD is loaded before the pushes of AISysGetCharacterPathPos; Player[i] copy eax to edi before qrand
 0x004ebda0,JabbasPalaceE_Update,,
 0x004ece70,SarlaccPitB_Update,,
 0x004ef280,NuFree,,

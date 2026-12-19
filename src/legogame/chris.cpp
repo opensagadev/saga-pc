@@ -1347,13 +1347,11 @@ extern "C" {
         starfighter_s *fighter = &record->fields;
         DOGFIGHT_GROUP *parent;
         DOGFIGHT_FIGHTER *missile;
-        NUVEC4 shot_velocity;
         __declspec(align(16)) NUVEC4 direction;
+        NUVEC4 shot_velocity;
         NUMTX aim_matrix;
-        f32 magnitude;
-        f32 scale;
-        f32 distance_squared;
-        f32 camera_distance;
+        f32 scale = 0.0f;
+        f32 measure;
         f32 pitch;
         f32 distance;
         f32 speed;
@@ -1389,17 +1387,14 @@ extern "C" {
                 } else {
                     *&direction.xyz = v010;
                 }
-                magnitude = (f64)direction.y * direction.y + (f64)direction.x * direction.x + (f64)direction.z * direction.z;
-                magnitude = NuFsqrt(magnitude);
-                if (magnitude != 0.0f) {
-                    scale = qrand() * (((f64)DogfightDeathImpulseScale + 1.0) / 65535.0) / magnitude;
-                    direction.x *= scale;
-                    direction.y *= scale;
-                    direction.z *= scale;
+                measure = NuFsqrt((f64)direction.y * direction.y + (f64)direction.x * direction.x + (f64)direction.z * direction.z);
+                if (measure != 0.0f) {
+                    scale = qrand() * (((f64)DogfightDeathImpulseScale + 1.0) / 65535.0) / measure;
+                    direction.x = (f64)direction.x * scale;
+                    direction.y = (f64)direction.y * scale;
+                    direction.z = (f64)direction.z * scale;
                 }
-                fighter->velocity.x += direction.x;
-                fighter->velocity.y += direction.y;
-                fighter->velocity.z += direction.z;
+                ChrisVuVecAdd(fighter->velocity, fighter->velocity, direction);
                 fighter->death_rotate_x = qrand() * 1.0000152587890625 - 32768.0;
                 fighter->death_rotate_z = qrand() * 1.0000152587890625 - 32768.0;
                 if (fighter->spline == NULL || (fighter->spline->id != 85 && fighter->spline->id != 84)) {
@@ -1416,16 +1411,16 @@ extern "C" {
                 AddGameDebris(WORLD->game_debris_sys, 23, &fighter->matrix.translation);
                 fighter->active = 0;
             } else {
-                NUVEC step;
                 NuMtxPreRotateX(&fighter->matrix, (i16)(i32)((f64)fighter->death_rotate_x * FRAMETIME * 4.0));
                 NuMtxPreRotateZ(&fighter->matrix, (i16)(i32)((f64)fighter->death_rotate_z * FRAMETIME * 4.0));
-                step.x = (f64)fighter->velocity.x * FRAMETIME;
-                step.y = (f64)fighter->velocity.y * FRAMETIME;
-                step.z = (f64)fighter->velocity.z * FRAMETIME;
-                fighter->matrix.m30 += step.x;
-                fighter->matrix.m31 += step.y;
-                fighter->matrix.m32 += step.z;
-                AddVariableShotDebrisEffect(WORLD->game_debris_sys->entries[48].effect, &fighter->matrix.translation, 1, 0, 0);
+                direction.x = (f64)fighter->velocity.x * FRAMETIME;
+                direction.y = (f64)fighter->velocity.y * FRAMETIME;
+                direction.z = (f64)fighter->velocity.z * FRAMETIME;
+                position = &fighter->matrix.translation;
+                position->x += direction.x;
+                position->y += direction.y;
+                position->z += direction.z;
+                AddVariableShotDebrisEffect(WORLD->game_debris_sys->entries[48].effect, position, 1, 0, 0);
             }
             return 0;
         }
@@ -1436,152 +1431,147 @@ extern "C" {
             NuVecMtxTransform(&fighter->matrix.translation, &fighter->parent_offset.xyz, &parent->matrix);
             fighter->shoot_timer -= FRAMETIME;
             if (fighter->shoot_timer <= 0.0f) {
-                NUVEC4 parent_position;
-                parent_position.x = parent_position.y = 0.0f;
-                parent_position.z = -10.0f;
-                parent_position.w = 1.0f;
-                ChrisVuVecMtxTransform(&parent_position, &parent_position, &fighter->matrix);
+                direction.x = 0.0f;
+                direction.y = 0.0f;
+                direction.z = -10.0f;
+                direction.w = 1.0f;
+                ChrisVuVecMtxTransform(&direction, &direction, &fighter->matrix);
                 fighter->shoot_timer = 1.0f;
             }
             return 1;
         }
-        if (fighter->spline == NULL) {
-            return 0;
-        }
-        finished = 0;
-        target = &fighter->target_position.xyz;
-        position = &fighter->matrix.translation;
-        direction.x = target->x - position->x;
-        direction.y = target->y - position->y;
-        direction.z = target->z - position->z;
-        distance_squared = (f64)direction.y * direction.y + (f64)direction.x * direction.x + (f64)direction.z * direction.z;
-        if (fighter->death_timer >= 0.0f) {
-            fighter->death_timer -= FRAMETIME;
-        }
-        while (distance_squared < 25.0) {
-            fighter->spline_progress += FlightSplineDefaultIncrement;
-            if (fighter->spline_progress > 1.0f) {
-                finished = 1;
-                fighter->spline_progress -= 1.0;
-                distance_squared = 1000000.0f;
-                break;
-            }
-            CalcSplinePoint(fighter->spline, &fighter->target_position, fighter->spline_progress);
-            if (fighter->model_id == -307) {
-                fighter->target_position.x += (f64)fighter->matrix.m10 * MissileDist;
-                fighter->target_position.y += (f64)fighter->matrix.m11 * MissileDist;
-                fighter->target_position.z += (f64)fighter->matrix.m12 * MissileDist;
-            }
+        if (fighter->spline != NULL) {
+            finished = 0;
+            target = &fighter->target_position.xyz;
+            position = &fighter->matrix.translation;
             direction.x = target->x - position->x;
             direction.y = target->y - position->y;
             direction.z = target->z - position->z;
-            distance_squared = (f64)direction.y * direction.y + (f64)direction.x * direction.x + (f64)direction.z * direction.z;
-        }
-        camera_distance = ((f64)fighter->matrix.m31 - global_camera.mtx.m31) * global_camera.mtx.m21 +
-                          ((f64)fighter->matrix.m30 - global_camera.mtx.m30) * global_camera.mtx.m20 +
-                          ((f64)fighter->matrix.m32 - global_camera.mtx.m32) * global_camera.mtx.m22;
-        if (camera_distance >= 0.0f) {
-            camera_distance = 1.0f;
-        }
-        if (camera_distance < -2.0f) {
-            pitch = 0.5f;
-        } else {
-            pitch = (f64)camera_distance * 0.25 + 1.0;
-        }
-        switch (fighter->model_id) {
-            case -300:
-                PlaySfxAndSetPitch("Dog_CloneARC170EngLp", &fighter->matrix.translation, pitch);
-                break;
-            case -299:
-                if (fighter->health > 0) {
-                    PlaySfxAndSetPitch("Dog_TriFighterEngLp", &fighter->matrix.translation, pitch);
-                }
-                break;
-            case -298:
-            case -297:
-                if (fighter->health > 0) {
-                    PlaySfxAndSetPitch("Dog_DroidFighterEngLp", &fighter->matrix.translation, pitch);
-                }
-                break;
-        }
-        if (finished != 0) {
-            fighter->active = 0;
-        } else {
-            distance = NuFsqrt(distance_squared);
-            if (distance != 0.0f) {
-                speed = fighter->speed / distance;
-                fighter->velocity.x = (f64)direction.x * speed;
-                fighter->velocity.y = (f64)direction.y * speed;
-                fighter->velocity.z = (f64)direction.z * speed;
-                direction.x = (f64)fighter->velocity.x * FRAMETIME;
-                direction.y = (f64)fighter->velocity.y * FRAMETIME;
-                direction.z = (f64)fighter->velocity.z * FRAMETIME;
-                position->x += direction.x;
-                position->y += direction.y;
-                position->z += direction.z;
-                StarFighterAlign(fighter, &direction, (f64)distance / 5.0, fighter->death_timer > 0.0f);
-                fighter->movement = direction;
+            measure = (f64)direction.y * direction.y + (f64)direction.x * direction.x + (f64)direction.z * direction.z;
+            if (fighter->death_timer >= 0.0f) {
+                fighter->death_timer -= FRAMETIME;
             }
-        }
-        fighter->matrix.m33 = 1.0f;
-        if (fighter->delete_when_done == 0) {
-            if (fighter->initial_delay != 0.0f) {
-                fighter->initial_delay -= FRAMETIME;
-                if (fighter->initial_delay <= 0.0f) {
-                    fighter->initial_delay = 0.0f;
-                    fighter->aim_bias = DogfightAimReset;
+            while (measure < 25.0) {
+                fighter->spline_progress += FlightSplineDefaultIncrement;
+                if (fighter->spline_progress > 1.0f) {
+                    finished = 1;
+                    fighter->spline_progress -= 1.0;
+                    measure = 1000000.0f;
+                } else {
+                    CalcSplinePoint(fighter->spline, &fighter->target_position, fighter->spline_progress);
+                    if (fighter->model_id == -307) {
+                        fighter->target_position.x += (f64)fighter->matrix.m10 * MissileDist;
+                        fighter->target_position.y += (f64)fighter->matrix.m11 * MissileDist;
+                        fighter->target_position.z += (f64)fighter->matrix.m12 * MissileDist;
+                    }
+                    direction.x = target->x - position->x;
+                    direction.y = target->y - position->y;
+                    direction.z = target->z - position->z;
+                    measure = (f64)direction.y * direction.y + (f64)direction.x * direction.x + (f64)direction.z * direction.z;
                 }
-                return 1;
             }
-            if (fighter->target_ready == 0) {
-                StarFighterTarget(fighter);
-                if (fighter->target_ready == 0) {
+            pitch = ((f64)fighter->matrix.m31 - global_camera.mtx.m31) * global_camera.mtx.m21 +
+                    ((f64)fighter->matrix.m30 - global_camera.mtx.m30) * global_camera.mtx.m20 +
+                    ((f64)fighter->matrix.m32 - global_camera.mtx.m32) * global_camera.mtx.m22;
+            if (pitch >= 0.0f) {
+                pitch = 1.0f;
+            }
+            if (pitch < -2.0f) {
+                pitch = 0.5f;
+            } else {
+                pitch = (f64)pitch * 0.25 + 1.0;
+            }
+            switch (fighter->model_id) {
+                case -300:
+                    PlaySfxAndSetPitch("Dog_CloneARC170EngLp", &fighter->matrix.translation, pitch);
+                    break;
+                case -298:
+                case -297:
+                    if (fighter->health > 0) {
+                        PlaySfxAndSetPitch("Dog_DroidFighterEngLp", &fighter->matrix.translation, pitch);
+                    }
+                    break;
+                case -299:
+                    if (fighter->health > 0) {
+                        PlaySfxAndSetPitch("Dog_TriFighterEngLp", &fighter->matrix.translation, pitch);
+                    }
+                    break;
+            }
+            if (finished != 0) {
+                fighter->active = 0;
+            } else {
+                distance = NuFsqrt(measure);
+                if (distance != 0.0f) {
+                    speed = fighter->speed / distance;
+                    ChrisVuVecScale(fighter->velocity, direction, speed);
+                    ChrisVuVecScale(direction, fighter->velocity, FRAMETIME);
+                    position->x += direction.x;
+                    position->y += direction.y;
+                    position->z += direction.z;
+                    StarFighterAlign(fighter, &direction, (f64)distance / 5.0, fighter->death_timer > 0.0f);
+                    fighter->movement = direction;
+                }
+            }
+            fighter->matrix.m33 = 1.0f;
+            if (fighter->delete_when_done == 0) {
+                if (fighter->initial_delay != 0.0f) {
+                    fighter->initial_delay -= FRAMETIME;
+                    if (fighter->initial_delay <= 0.0f) {
+                        fighter->initial_delay = 0.0f;
+                        fighter->aim_bias = DogfightAimReset;
+                    }
                     return 1;
                 }
-            }
-            if (fighter->model_id == -307) {
-                return 1;
-            }
-            if (fighter->fired != 0 && fighter->aim_bias > 0.0f) {
-                fighter->aim_bias -= (f64)DogfightAimDecay * FRAMETIME;
-            }
-            if (fighter->shoot_timer > 0.0f) {
-                fighter->shoot_timer -= FRAMETIME;
-                return 1;
-            }
-            fighter->shoot_timer = NuRandFloat() * (f64)0.2f + (f64)0.2f;
-            if (info == NULL) {
-                return 1;
-            }
-            fire_result = StarFighterFire(fighter, &shot_velocity, &aim_matrix, 75.0f);
-            if (fire_result != 0) {
-                if (fire_result == 1 && fighter->fired != 0) {
-                    fighter->delete_when_done = 1;
-                }
-                return 1;
-            }
-            if (fighter->missile_count != 0 && fighter->spline->id != 85 && fighter->spline->id != 84 && NuRandFloat() < (f64)0.2f) {
-                missile = QueuedFighterSelector(WORLD->dogfight_space);
-                if (missile != NULL) {
-                    --fighter->missile_count;
-                    *missile = *record;
-                    missile->fields.speed += 10.0;
-                    missile->fields.model_id = -307;
-                    missile->fields.matrix.m30 += (f64)missile->fields.matrix.m10 * MissileDist;
-                    missile->fields.matrix.m31 += (f64)missile->fields.matrix.m11 * MissileDist;
-                    missile->fields.matrix.m32 += (f64)missile->fields.matrix.m12 * MissileDist;
-                    dx = (f64)missile->fields.matrix.m30 - global_camera.mtx.m30;
-                    dy = (f64)missile->fields.matrix.m31 - global_camera.mtx.m31;
-                    dz = (f64)missile->fields.matrix.m32 - global_camera.mtx.m32;
-                    if (dy * dy + dx * dx + dz * dz < 40000.0) {
-                        PlaySfx("Ep3_1_ProtoXWingMissile", &missile->fields.matrix.translation);
+                if (fighter->target_ready == 0) {
+                    StarFighterTarget(fighter);
+                    if (fighter->target_ready == 0) {
+                        return 1;
                     }
                 }
+                if (fighter->model_id == -307) {
+                    return 1;
+                }
+                if (fighter->fired != 0 && fighter->aim_bias > 0.0f) {
+                    fighter->aim_bias -= (f64)DogfightAimDecay * FRAMETIME;
+                }
+                if (fighter->shoot_timer > 0.0f) {
+                    fighter->shoot_timer -= FRAMETIME;
+                    return 1;
+                }
+                fighter->shoot_timer = NuRandFloat() * (f64)0.2f + (f64)0.2f;
+                if (info == NULL) {
+                    return 1;
+                }
+                fire_result = StarFighterFire(fighter, &shot_velocity, &aim_matrix, 75.0f);
+                if (fire_result == 0) {
+                    if (fighter->missile_count != 0 && fighter->spline->id != 85 && fighter->spline->id != 84 &&
+                        NuRandFloat() < (f64)0.2f) {
+                        missile = QueuedFighterSelector(WORLD->dogfight_space);
+                        if (missile != NULL) {
+                            --fighter->missile_count;
+                            *missile = *record;
+                            missile->fields.speed += 10.0;
+                            missile->fields.model_id = -307;
+                            missile->fields.matrix.m30 += (f64)missile->fields.matrix.m10 * MissileDist;
+                            missile->fields.matrix.m31 += (f64)missile->fields.matrix.m11 * MissileDist;
+                            missile->fields.matrix.m32 += (f64)missile->fields.matrix.m12 * MissileDist;
+                            dy = (f64)missile->fields.matrix.m31 - global_camera.mtx.m31;
+                            dx = (f64)missile->fields.matrix.m30 - global_camera.mtx.m30;
+                            dz = (f64)missile->fields.matrix.m32 - global_camera.mtx.m32;
+                            if (dy * dy + dx * dx + dz * dz < 40000.0) {
+                                PlaySfx("Ep3_1_ProtoXWingMissile", &missile->fields.matrix.translation);
+                            }
+                        }
+                    }
+                    QuickBoltCreate(info, &aim_matrix, &shot_velocity, 2.5f, fighter->model_id == -300, fighter->model_id);
+                    fighter->fired = 1;
+                } else if (fire_result == 1 && fighter->fired != 0) {
+                    fighter->delete_when_done = 1;
+                }
             }
-            QuickBoltCreate(info, &aim_matrix, &shot_velocity, 2.5f, fighter->model_id == -300, fighter->model_id);
-            fighter->fired = 1;
+            return 1;
         }
-        return 1;
+        return 0;
     }
 
     static void DrawStarFighter(DOGFIGHT_FIGHTER *record) {
