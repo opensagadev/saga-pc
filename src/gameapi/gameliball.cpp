@@ -13106,10 +13106,10 @@ extern "C" {
                                 ++shape;
                                 --count;
                             }
+                            batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(shape);
                         } else {
-                            shape += count;
+                            batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(shape + count);
                         }
-                        batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(shape);
                     }
                     if (shape_count != 0) {
                         group_header->header.shape_count = (i16)shape_count;
@@ -13192,7 +13192,7 @@ extern "C" {
                 if (!visible) {
                     continue;
                 }
-                if (platform->scene_object != NULL) {
+                if (TERRAIN_GROUP_MATRIX(group) != NULL) {
                     if (TERRAIN_GROUP_MATRIX(group)->m30 > TERRAIN_GROUP_PLATFORM(group).previous_matrix.m30) {
                         local_min_x = min_x - group->origin.x;
                         local_max_x = (f32)((TERRAIN_GROUP_MATRIX(group)->m30 - TERRAIN_GROUP_PLATFORM(group).previous_matrix.m30) * 1.5 +
@@ -13236,10 +13236,10 @@ extern "C" {
                                 ++shape_count;
                             }
                         }
+                        batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(shape);
                     } else {
-                        shape += count;
+                        batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(shape + count);
                     }
-                    batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(shape);
                 }
                 if (shape_count != 0) {
                     group_header->header.shape_count = (i16)shape_count;

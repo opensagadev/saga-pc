@@ -23,6 +23,11 @@ No hacks: a function that matches only with a banned form stays unmatched.
    [idioms](docs/compiler/idioms.md)).
 4. Keep a change when the structural distance falls and no exact function is lost, even when the objdiff
    percent falls.
+   Once the distance is 0, do not guess registers: write down per variable which register or stack slot
+   retail and ours use, find the first place where they part, and apply the counting rules of
+   [registers.md](docs/compiler/registers.md) and [stack-frames.md](docs/compiler/stack-frames.md) (a
+   `/FAsc` listing shows our slot of every local). `whyline.py` does not show a difference that is only a
+   jump target; compare the bytes when it lists nothing.
 5. Do not repeat what `tried` lists unless you have a new reason, and write that reason down.
 6. When you stop, write what you tried (the change and its result as distance or percent) and your lead
    into the function's row of [config/functions-open.csv](config/functions-open.csv), also when nothing

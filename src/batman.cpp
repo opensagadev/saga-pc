@@ -650,6 +650,7 @@ extern "C" int NuMain(int argc, char **argv) {
     i32 frame_flag;
     i32 previous_vbcnt;
     f32 saved_frametime;
+    f32 music_volume;
     i32 player_index;
 
     LOG_INFO("Game startup: argc=%d", argc);
@@ -942,8 +943,8 @@ extern "C" int NuMain(int argc, char **argv) {
                 }
                 if (MainRenderTime != 1.0f) {
                     clear_screen_onstill = 0;
-                    GrabStillScreen();
                 }
+                GrabStillScreen();
                 HandleStillRender();
                 if (HubMainRenderTimeHack != 0) {
                     HubMainRenderTimeHack = 0;
@@ -1025,8 +1026,8 @@ extern "C" int NuMain(int argc, char **argv) {
             LastAData = &ADataList[Area];
         }
         if (LastLData == CREDITS_LDATA) {
-            saved_frametime = Game_OptionsSave != NULL ? GameSetMusicVolume(Game_OptionsSave) : 1.0f;
-            legoSetMusicVolume(saved_frametime);
+            music_volume = Game_OptionsSave != NULL ? GameSetMusicVolume(Game_OptionsSave) : 1.0f;
+            legoSetMusicVolume(music_volume);
         }
         Area = NewLData->area_index;
         Level = NewLData->index;

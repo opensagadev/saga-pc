@@ -883,6 +883,7 @@ static void Grapple_Jump(GAMEOBJECT *object) {
 
 extern "C" void Grapple_MoveCode(GAMEOBJECT *object) {
     f32 maximum_length;
+    i32 difference;
     object->player.flags_e24 &= ~APIOBJECT_GRAPPLE_AT_MAX_LENGTH;
     if (LEGOCONTEXT_GRAPPLE == -1) {
         return;
@@ -925,7 +926,7 @@ extern "C" void Grapple_MoveCode(GAMEOBJECT *object) {
             return;
         }
         if (!object->player.grapple_motion->active || !object->player.grapple_motion->visible ||
-            (0 != object->player.grapple_motion->has_terrain_platform &&
+            (object->player.grapple_motion->has_terrain_platform != 0 &&
              (object->player.grapple_motion->attached_object == NULL || object->player.grapple_motion->ground_position.y == 2000000.0f))) {
             object->player.grapple_motion->activation_progress = 0.0f;
             object->player.character_context = CHARACTER_CONTEXT_NONE;
@@ -937,7 +938,6 @@ extern "C" void Grapple_MoveCode(GAMEOBJECT *object) {
         i32 swing_positive = 0;
         i32 swing_negative = 0;
         i32 up = 0;
-        i32 difference;
         const u16 input_angle = GamePad_InputAngle(object, object->player.pad);
         if (object->player.pad->input_magnitude == 0.0f && !object->player.grapple_motion->disabled) {
             if ((object->player.pad->buttons_pressed & GAMEPAD_SPECIAL) != 0) {
@@ -954,7 +954,7 @@ extern "C" void Grapple_MoveCode(GAMEOBJECT *object) {
         if (object->player.pad->input_magnitude != 0.0f || object->input_flags != 0) {
             const i32 difference = RotDiff(object->player.grapple_motion->y_rotation, input_angle);
             const i32 absolute_difference = abs(difference);
-            if (0x2000 >= absolute_difference || (object->input_flags & 2) != 0) {
+            if (absolute_difference <= 0x2000 || (object->input_flags & 2) != 0) {
                 down = 1;
                 if (Grapple_RopeSwingRotate == 0 || !object->player.grapple_motion->disabled) {
                     object->movement_facing_angle = object->player.grapple_motion->y_rotation;
@@ -982,7 +982,7 @@ extern "C" void Grapple_MoveCode(GAMEOBJECT *object) {
         if ((object->player.context_variant_flags & APIOBJECT_GRAPPLE_CLIMB) != 0 || (object->player.big_jump_animation <= 15 && up)) {
             if (object->player.context_hover_target_y > 0.0f) {
                 f32 speed;
-                if (-1 != LEGOACT_GRAPPLE_UP && object->character_model->model_data_b[LEGOACT_GRAPPLE_UP] != NULL) {
+                if (LEGOACT_GRAPPLE_UP != -1 && object->character_model->model_data_b[LEGOACT_GRAPPLE_UP] != NULL) {
                     object->player.context_animation = LEGOACT_GRAPPLE_UP;
                     speed = AnimSpeed(object->character_model, object->player.context_animation);
                     if (speed < 0.5f) {
@@ -1035,7 +1035,7 @@ extern "C" void Grapple_MoveCode(GAMEOBJECT *object) {
                 }
             } else if (down) {
                 f32 speed;
-                if (-1 != LEGOACT_GRAPPLE_DOWN && object->character_model->model_data_b[LEGOACT_GRAPPLE_DOWN] != NULL) {
+                if (LEGOACT_GRAPPLE_DOWN != -1 && object->character_model->model_data_b[LEGOACT_GRAPPLE_DOWN] != NULL) {
                     object->player.context_animation = LEGOACT_GRAPPLE_DOWN;
                     speed = AnimSpeed(object->character_model, object->player.context_animation);
                     if (speed < 0.5f) {
@@ -1052,7 +1052,7 @@ extern "C" void Grapple_MoveCode(GAMEOBJECT *object) {
                         object->player.flags_e24 |= APIOBJECT_GRAPPLE_AT_MAX_LENGTH;
                     }
                     object->player.context_duration = 0.0f;
-                    if (0 != Grapple_RopeSwingRotate && object->player.grapple_motion->disabled) {
+                    if (Grapple_RopeSwingRotate != 0 && object->player.grapple_motion->disabled) {
                         object->movement_facing_angle += static_cast<i32>(FRAMETIME * (static_cast<u16>(Grapple_RopeSwingRotate)));
                     }
                 } else {
@@ -1075,10 +1075,10 @@ extern "C" void Grapple_MoveCode(GAMEOBJECT *object) {
             }
         }
         const f32 period = ((f64)object->player.context_hover_target_y / 1.5) * 2.0 + 1.0;
-        const u16 old_phase = object->player.saved_roll;
         object->player.saved_pitch = 0;
-        object->player.saved_roll = old_phase - static_cast<i32>((-65536.0 * FRAMETIME) * (1.0 / period));
-        if (object->player.pad->input_magnitude > 0.0f && 0 == object->player.big_jump_animation &&
+        const u16 old_phase = object->player.saved_roll;
+        object->player.saved_roll -= static_cast<i32>((-65536.0 * FRAMETIME) * (1.0 / period));
+        if (object->player.pad->input_magnitude > 0.0f && object->player.big_jump_animation == 0 &&
             (PlayerGrappleSwingMode == 0 || (swing_positive != 0 || swing_negative != 0))) {
             Grapple_InitializeSwingAngle(object);
             object->player.big_jump_animation = 10;
@@ -1127,8 +1127,8 @@ extern "C" void Grapple_MoveCode(GAMEOBJECT *object) {
         if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 && object->use_action != 1) {
             return;
         }
-        if (ObjLandReady(object) == 0 && (-1 == LEGOCONTEXT_JUMP || object->player.character_context != LEGOCONTEXT_JUMP)) {
-            if (LEGOCONTEXT_GLIDE == -1 || object->player.character_context != LEGOCONTEXT_GLIDE || -1 == LEGOACT_GLIDE ||
+        if (ObjLandReady(object) == 0 && (LEGOCONTEXT_JUMP == -1 || object->player.character_context != LEGOCONTEXT_JUMP)) {
+            if (LEGOCONTEXT_GLIDE == -1 || object->player.character_context != LEGOCONTEXT_GLIDE || LEGOACT_GLIDE == -1 ||
                 object->player.context_animation != LEGOACT_GLIDE || object->player.grapple != NULL) {
                 return;
             }
@@ -1143,7 +1143,7 @@ extern "C" void Grapple_MoveCode(GAMEOBJECT *object) {
         if (!((grapple->disabled && grapple->activation_progress <= 0.0f &&
                (object->player.pad->input_magnitude > 0.0f || object->ground_flags == 0)) ||
               (!grapple->disabled && ((object->player.pad->buttons_pressed & GAMEPAD_SPECIAL) != 0 ||
-                                      (4 == object->player.panel_use_request && object->player.panel_request_data != NULL))))) {
+                                      (object->player.panel_use_request == 4 && object->player.panel_request_data != NULL))))) {
             SetHeadTarget(object, &grapple->hook_position, 4, 2.0f, 1.0f, 2.0f);
             return;
         }
@@ -1152,8 +1152,8 @@ extern "C" void Grapple_MoveCode(GAMEOBJECT *object) {
         object->player.context_animation = LEGOACT_GRAPPLE_IDLE;
         object->player.context_timer = 0.0f;
         object->player.context_duration = 0.0f;
-        object->player.context_phase = 0;
         object->player.context_hover_target_y = GrapplesFabs(grapple->shadow_probe_position.y - object->upper_position.y);
+        object->player.context_phase = 0;
         if (grapple->disabled) {
             object->player.context_variant_flags &= ~APIOBJECT_GRAPPLE_CLIMB;
             SetWeaponIn(object);
@@ -1177,8 +1177,7 @@ extern "C" void Grapple_MoveCode(GAMEOBJECT *object) {
                 if (object->player.big_jump_animation > 60) {
                     object->player.big_jump_animation = 60;
                 }
-                const u16 angle = object->player.takeover_start_angle;
-                if (abs(RotDiff(GamePad_InputAngle(object, object->player.pad), angle)) < 0x4000) {
+                if (abs(RotDiff(GamePad_InputAngle(object, object->player.pad), object->player.takeover_start_angle)) < 0x4000) {
                     object->player.saved_roll += 0x8000;
                 }
             }
