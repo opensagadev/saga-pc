@@ -51,7 +51,7 @@ and returns in place (`Leave(); return;`) where we `break` to the common leave a
 not tail-merge the two copies. `NuTexAnimRemoveList`.
 
 **I2: declaration order and register choice.** Two callee-saved registers swapped. Declaration order
-alone has no effect (the first version of this entry said it had); what decides is the order of the
+alone has no effect; what decides is the order of the
 first assignments ([Variables: priority, then a fixed register order](registers.md#variables-priority-then-a-fixed-register-order)), so declare without initialiser and assign where retail
 does (`cbmcfgCameraSpeed`: `edcam_s *cam; cam = gp_cam;`; `NuFileReldirFix`).
 
@@ -147,8 +147,7 @@ so an inverted jump with the blocks swapped means the original wrote the branche
 **I24: x87 comparison flags.** The mask after `fnstsw ax` (`test ah, 0x41` against `test ah, 5`) encodes
 which of `<`, `<=`, `>`, `>=` the source wrote and which operand was loaded first. Signature only.
 
-**I25: float operand order.** The first version of this entry (left operand loaded first) was wrong.
-Operand order is a sort by an internal key ([x87 code](x87.md)): the written order matters only
+**I25: float operand order.** Operand order is a sort by an internal key ([x87 code](x87.md)): the written order matters only
 between equal keys. Rule in `idiomfix.py I25`.
 
 **I26: field width (byte against dword access, bitfield store).** `xor r8, [m]; and r8, 1; xor [m], r8`
@@ -238,8 +237,8 @@ without `dllimport`, and our declarations in `externals.h` must match
 or argument list gets another register than the same value held in a local. Retail sometimes has the
 local (`ForceGroupPop`, `GoingForwardsAlongNarrowSock`, `edbriDetermineNearest`, `Detonators_Update`
 re-reading `timer` after a call) and sometimes not (`CalcSplinePointFromDist` reads
-`cumulative_distances[index]` twice). Try both forms. A copy of a *parameter* into a local is not
-accepted as natural source without evidence (U20).
+`cumulative_distances[index]` twice). Try both forms; a parameter copied into a local is allowed too
+([source rules](../source-rules.md)).
 
 **I42: operand order of an integer compare between two variables.** `a != b` and `b != a` swap the `cmp`
 operands and the register of the loaded global (`ObjLandReady`: `context != ZipUpLandCombatRollContext`,
@@ -257,8 +256,9 @@ pointers). Rule in `idiomfix.py I43`. The order of plain initialisations at the 
 
 **I45: a cast local of a parameter against the cast at each use.** `T *view = (T *)param;` and `((T
 *)param)->field` at each use give another register (U3) or base/index order (U1). A cast used once reads
-naturally inline (`DisplayListCreateSkinTransformPS`); a cast repeated at several uses is committed as a
-`MATCH-EXCEPTION` (`DestroyRippleMtls`, `Customiser_Set100PercentPieces`, `Animate_BEAST`). The cast
+naturally inline (`DisplayListCreateSkinTransformPS`); a cast repeated at several uses is also plain source
+when it changes the code (`DestroyRippleMtls`, `Customiser_Set100PercentPieces`, `Animate_BEAST`;
+[source rules](../source-rules.md)). The cast
 local at the top also decides whether a parameter lends its home slot ([Stack slots and frame size](stack-frames.md)).
 `mutate.py` rule `inline_cast`.
 
@@ -610,9 +610,7 @@ destructor. Retail shows it three ways: a temporary passed by reference straight
 `call operator delete` / `ret 4`) where the source has `p->Release(); delete p;`, and an uncalled copy
 of the cleanup under the destructor's name. The out-of-line copy rule then also says which helpers the
 destructor used: retail keeps `MessageData::DropReference` next to `~NETMESSAGE` and no copy of
-`Release`, so the destructor called `data->DropReference()` itself. On 2026-12-11 no other unnamed
-scalar deleting destructor was left in retail except FtpFile's (0x617700, nothing deletes one in our
-source).
+`Release`, so the destructor called `data->DropReference()` itself.
 
 ## Unexplained
 
@@ -654,13 +652,12 @@ Shapes where no natural source change was found, or only an unnatural one. Entri
   `PcInputSetDeadzone`, `Grapple_GetOutput`.
 - U19 the `else` block of a float `||` test placed first: closed for the memory card menus by I46;
   `MenuUpdateExtras` not tried.
-- U20 exact only with an unnatural change found by `tools/matching/permute2.py`: a parameter copied into
-  a local (`Customiser_FindPieceByName`, `NuRndrLine2di`, `EduiExpanderOverButton`, `StatusPacketReset`,
-  `DisplayListCreateSkinTransformPS`, `GetBladeJoints`), a cast repeated at each use
-  (`DestroyRippleMtls`), a duplicated store (`PushSeekComplete`), or a temporary for one operand of an
-  x87 pair. Some were committed in reduced form as `MATCH-EXCEPTION`; `GetBladeJoints`,
-  `PushSeekComplete` and `StatusPacketReset` were not. `GizMiniCut_Load` and `LineToPlaneIntersecion`
-  need a dozen temporaries.
+- U20 exact only with a change found by `tools/matching/permute2.py`. A parameter copied into a local
+  (`Customiser_FindPieceByName`, `NuRndrLine2di`, `EduiExpanderOverButton`, `StatusPacketReset`,
+  `DisplayListCreateSkinTransformPS`, `GetBladeJoints`), a cast repeated at each use (`DestroyRippleMtls`)
+  and a temporary for one operand of an x87 pair are allowed source ([source rules](../source-rules.md));
+  give the local a real name and keep the smallest form. Open: a duplicated store (`PushSeekComplete`),
+  and `GizMiniCut_Load` and `LineToPlaneIntersecion`, which need a dozen temporaries.
 - U21 a range test `x >= 0 && x < N` on a small signed value folded into one unsigned compare in ours,
   two signed tests in retail; `> -1`, `<= N-1`, the type and the test order did not change it
   (`TrafficAnimSys_Configure`, `PartImpact_ThermalDetonator`).
@@ -674,5 +671,5 @@ Shapes where no natural source change was found, or only an unnatural one. Entri
   element destructors. How the original held the 32 transfers is not known.
 - U24 `DrawMessageBox` ends in `jmp NuRndrEndScene` in retail, so its `colours[4]` was out of scope at that
   call ([tail calls](calls-and-hooks.md#a-tail-call-jmp-callee-against-call-callee--ret)). An inlined static
-  helper with its own array is exact but leaves an out-of-line copy that retail lacks; the original scope
-  is not known (a macro with its own block would fit).
+  helper with its own array is exact but leaves an out-of-line copy that retail lacks; a unit macro with
+  its own `do { } while (0)` block is exact and leaves nothing, so that is the source form now.

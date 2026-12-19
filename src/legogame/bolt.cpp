@@ -65,7 +65,7 @@ i32 BoltType_FindIDByCreature(GAMEOBJECT *object, i32 fallback) {
     if (StartupGameFlag0 != 0 && object->player.weapon.type != NULL && object->player.weapon.type->bolt_override != -1) {
         return object->player.weapon.type->bolt_override;
     }
-    id = (i16)object->id;
+    id = object->id;
     if (id == VehicleSpecialShooterId) {
         return 43;
     }
@@ -150,7 +150,7 @@ i32 BoltType_FindIDByCreature(GAMEOBJECT *object, i32 fallback) {
     if (id == id_ATAT) {
         return 24;
     }
-    if (id == (i16)GameObjectRotationAtstId || id == id_CLONEWALKER) {
+    if (id == GameObjectRotationAtstId || id == id_CLONEWALKER) {
         return 4;
     }
     if (id == id_ATST_LOWRES) {
@@ -277,7 +277,7 @@ i32 Bolt_AlternateFire_LSW(GAMEOBJECT *object, i32 index) {
         if (index != object->player.bolt_fire_phase) {
             return 0;
         }
-    } else if (id == (i16)GameObjectRotationAtstId || id == id_JEDISTARFIGHTERREDEP3 || id == id_JEDISTARFIGHTERYELLOWEP3) {
+    } else if (id == GameObjectRotationAtstId || id == id_JEDISTARFIGHTERREDEP3 || id == id_JEDISTARFIGHTERYELLOWEP3) {
         if (index != object->player.bolt_fire_phase) {
             return 0;
         }

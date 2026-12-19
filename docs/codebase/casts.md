@@ -2,15 +2,12 @@
 
 A decompilation collects casts: each one made a function compile or match when it was written, and few
 were removed when the types got better. `tools/scan/castscan.py` puts every explicit cast in `src/` into a
-class by the reason it is there, and `config/castscan-budget.json` holds the count per class, which only
-goes down (`make check-core`).
+class by the reason it is there. Which counts CI holds is in [CI checks](../ci-checks.md).
 
 ```sh
 python3 tools/scan/castscan.py --stats                       # counts per class
 python3 tools/scan/castscan.py --report                      # largest root causes; build/castscan/
 python3 tools/scan/castscan.py --list redundant-identity,redundant-implicit src/legogame/bolt.cpp
-python3 tools/scan/castscan.py --check                       # class counts against the budget
-python3 tools/scan/castscan.py --write-budget                # lower the budget after a cleanup
 python3 tools/scan/castscan.py --fix redundant-identity,redundant-implicit src   # then make format
 ```
 
@@ -23,43 +20,43 @@ units whose inputs changed.
 
 ## Classes
 
-Each cast gets the first class whose rule applies, in this order. The budget column is
-`config/castscan-budget.json` of 2026-11-30 (17,970 casts in all).
+Each cast gets the first class whose rule applies, in this order. `castscan.py --stats` prints the count
+per class.
 
-| Class | Cause | Rule | Budget |
-|---|---|---|---:|
-| redundant-identity | redundant | source and target are the same type after typedefs | 5 |
-| redundant-implicit | redundant | the implicit conversion of an assignment, initialization, return, prototyped argument or integer promotion gives the same value without a diagnostic | 3 |
-| codegen-steering | steers code | a redundant cast listed in `config/castscan-keep.csv`: VC8 compiles the unit differently without it | 52 |
-| discard | idiomatic | `(void)` of an unused value or parameter | 30 |
-| null-pointer | idiomatic | `(T *)0` | 2 |
-| address-constant | int-pointer | other integer constant cast to a pointer (fixed address, GUID table entry) | 52 |
-| raw-offset | missing field | `(T *)((u8 *)p + 0x..)`, `(T *)((u32)p + n)`: a field or a struct is missing | 353 |
-| embedded-base | idiomatic | the record is the first field of the other one (C inheritance); an upcast can become `&p->base`, a downcast stays | 887 |
-| view-type | duplicate type | a `*_VIEW` overlay type on either side | 52 |
-| duplicate-type | duplicate type | a record defined in a unit, or under one name in several files, on either side | 49 |
-| declaration-type | wrong declaration | the same declaration is cast to the same type at half or more of its uses: its declared type is wrong | 848 |
-| layout-compatible | duplicate type | records with identical fields, or one a prefix of the other | 48 |
-| function-pointer | wrong prototype | a prototype or a table element type does not fit | 514 |
-| field-address | missing field | address of a field cast to another type (`(NUVEC *)&mtx->m30`): a row or sub-struct the field list lacks | 106 |
-| byte-pointer | laundering | pointer cast from or to `void *`, `char *`, `u8 *` that is not one of the above | 228 |
-| record-pun | wrong declaration | pointer to one record cast to an unrelated record | 358 |
-| scalar-pun | steers code | `f32 *` <-> `u32 *` and similar bit access | 293 |
-| int-pointer | int-pointer | pointer to integer or integer variable to pointer (`(u32)p + n`, handles) | 639 |
-| const | const | qualifier-only cast, mostly `(char *)` of a `const char[]` passed to a parameter that lacks `const` | 981 |
-| void-pointer-cpp | necessary | `void *` to an object pointer in C++ (allocations, callbacks) | 1,300 |
-| unprototyped-argument | necessary | argument of a call without prototype | 0 |
-| vararg | necessary | argument in the variadic part of a call | 26 |
-| enum, bool | idiomatic | integer <-> enum or bool | 4 / 6 |
-| float-int | steers code | floating <-> integer | 3,022 |
-| float-width | steers code | `double` <-> `float` | 3,878 |
-| truncation | steers code | integer to a narrower integer | 2,182 |
-| signedness | steers code | integer to another signedness | 1,810 |
-| widening | steers code | value-preserving widening that changes the arithmetic type | 189 |
-| class-hierarchy | idiomatic | C++ base/derived conversion | 42 |
-| other | other | record construction, references | 7 |
+| Class | Cause | Rule |
+|---|---|---|
+| redundant-identity | redundant | source and target are the same type after typedefs |
+| redundant-implicit | redundant | the implicit conversion of an assignment, initialization, return, prototyped argument or integer promotion gives the same value without a diagnostic |
+| codegen-steering | steers code | a redundant cast listed in `config/castscan-keep.csv`: VC8 compiles the unit differently without it |
+| discard | idiomatic | `(void)` of an unused value or parameter |
+| null-pointer | idiomatic | `(T *)0` |
+| address-constant | int-pointer | other integer constant cast to a pointer (fixed address, GUID table entry) |
+| raw-offset | missing field | `(T *)((u8 *)p + 0x..)`, `(T *)((u32)p + n)`: a field or a struct is missing |
+| embedded-base | idiomatic | the record is the first field of the other one (C inheritance); an upcast can become `&p->base`, a downcast stays |
+| view-type | duplicate type | a `*_VIEW` overlay type on either side |
+| duplicate-type | duplicate type | a record defined in a unit, or under one name in several files, on either side |
+| declaration-type | wrong declaration | the same declaration is cast to the same type at half or more of its uses: its declared type is wrong |
+| layout-compatible | duplicate type | records with identical fields, or one a prefix of the other |
+| function-pointer | wrong prototype | a prototype or a table element type does not fit |
+| field-address | missing field | address of a field cast to another type (`(NUVEC *)&mtx->m30`): a row or sub-struct the field list lacks |
+| byte-pointer | laundering | pointer cast from or to `void *`, `char *`, `u8 *` that is not one of the above |
+| record-pun | wrong declaration | pointer to one record cast to an unrelated record |
+| scalar-pun | steers code | `f32 *` <-> `u32 *` and similar bit access |
+| int-pointer | int-pointer | pointer to integer or integer variable to pointer (`(u32)p + n`, handles) |
+| const | const | qualifier-only cast, mostly `(char *)` of a `const char[]` passed to a parameter that lacks `const` |
+| void-pointer-cpp | necessary | `void *` to an object pointer in C++ (allocations, callbacks) |
+| unprototyped-argument | necessary | argument of a call without prototype |
+| vararg | necessary | argument in the variadic part of a call |
+| enum, bool | idiomatic | integer <-> enum or bool |
+| float-int | steers code | floating <-> integer |
+| float-width | steers code | `double` <-> `float` |
+| truncation | steers code | integer to a narrower integer |
+| signedness | steers code | integer to another signedness |
+| widening | steers code | value-preserving widening that changes the arithmetic type |
+| class-hierarchy | idiomatic | C++ base/derived conversion |
+| other | other | record construction, references |
 
-The same check also budgets `size-literal`: literals that equal the size or element count of the object
+The same scan also counts `size-literal`: literals that equal the size or element count of the object
 they act on and should be written with `sizeof` (`tools/fix/sizeofnames.py`).
 
 Notes on the rules:
@@ -70,7 +67,7 @@ Notes on the rules:
 - *declaration-type* groups the casts of one declaration by target type and mode. A CRT or SDK declaration
   is never a candidate, and neither is a const cast.
 - The steering classes are counted, not judged: some of their casts are needed for the exact build and some
-  are not. A new one still raises the budget, which shows it in review.
+  are not.
 - `--report` groups casts by root cause across classes: one declaration change can remove a
   `byte-pointer` cast in C and a `void-pointer-cpp` cast in C++ at once.
 
@@ -85,12 +82,11 @@ unit. Typical reasons: a `(f32)` of a float expression that changes the x87 code
 removal moves `NuDeferredFilterGen::render` through the unit's symbol count.
 
 Narrowing casts also steer code: `id = (i16)object->id` loads a `u16` field with `movsx` instead of `movzx`,
-and `(u16)qrand()` passed to a function emits an explicit `movzwl` before the push. Neutral narrowing casts
-are not a cleanup target either: they state an intended narrowing.
+and `(u16)qrand()` passed to a function emits an explicit `movzwl` before the push. A cast that changes no
+code is removed ([source rules](../source-rules.md)).
 
 Removing a cast in front of a field access can uncover a literal that `tools/scan/oddscan.py` then counts as
-a magic number. The raises this caused are reviewed lines in `config/budget-raises.txt`, paid back by naming
-the constants ([magic-values.md](magic-values.md)).
+a magic number; name it ([magic-values.md](magic-values.md)).
 
 ## Open
 

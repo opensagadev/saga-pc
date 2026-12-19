@@ -135,10 +135,10 @@ extern "C" f32 GameCamShakeRadius = 0.1f;
 extern "C" f32 GameCamShakeRetarget = 0.025f;
 extern "C" f32 GameCamShakeDirSeek = 10.0f;
 extern "C" f32 GameCamShakeOffsetSeek = 2.0f;
-i32 GAMEPAD_DUP = PAD_BUTTON_UP;
-i32 GAMEPAD_DDOWN = PAD_BUTTON_DOWN;
-i32 GAMEPAD_DLEFT = PAD_BUTTON_LEFT;
-i32 GAMEPAD_DRIGHT = PAD_BUTTON_RIGHT;
+u32 GAMEPAD_DUP = PAD_BUTTON_UP;
+u32 GAMEPAD_DDOWN = PAD_BUTTON_DOWN;
+u32 GAMEPAD_DLEFT = PAD_BUTTON_LEFT;
+u32 GAMEPAD_DRIGHT = PAD_BUTTON_RIGHT;
 
 void GameCam_ResetLookRot(GAMECAMERA *camera) {
     if (camera == NULL) {

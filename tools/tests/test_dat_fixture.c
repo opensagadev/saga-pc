@@ -29,12 +29,7 @@ i32 datsys_offset;
 PC_NUDATFILEINFO pc_dat_file_infos[20];
 PC_NUMEMFILE pc_memfiles[20];
 i32 file_criticalsection;
-PC_NUDATFILEINFO *unpack_file_info;
-NUDATOPENFILEINFO *unpack_file_odi;
-i64 unpack_file_pos;
-i32 decode_buffer_left;
 u8 read_buffer[0x40000];
-i32 read_buffer_size;
 i32 read_buffer_decoded_size;
 NUAPI nuapi;
 i32 argc;
@@ -299,8 +294,7 @@ static int exercise_compressed(i32 buffered) {
     REQUIRE(header != NULL && header->file_info[0].compression_mode == 2);
     member = NuDatFileOpen(header, "D\\B.BIN", 0);
     REQUIRE(member == 0x800 && NuFileOpenSize(member) == 16);
-    REQUIRE(unpack_file_info == &pc_dat_file_infos[0] && unpack_file_odi == &header->open_files[0]);
-    REQUIRE(unpack_file_pos == 512 && NuFilePos(member) == 0);
+    REQUIRE(NuFilePos(member) == 0);
     memset(output, 0xa5, sizeof(output));
     REQUIRE(NuFileRead(member, output, 3) == 3 && memcmp(output, expected, 3) == 0);
     REQUIRE((u8)output[3] == 0xa5 && NuFilePos(member) == 19);
@@ -443,12 +437,8 @@ int main(int argc, char **argv) {
     host_device.interrogate_fn = DEVHOST_Interrogate;
     memset(pc_memfiles, 0xa5, sizeof(pc_memfiles));
     memset(pc_dat_file_infos, 0xa5, sizeof(pc_dat_file_infos));
-    unpack_file_info = pc_dat_file_infos;
-    unpack_file_odi = (NUDATOPENFILEINFO *)untouched;
-    unpack_file_pos = 123;
     REQUIRE(NuFileInitEx(7, 1, 0) == 7);
     REQUIRE(file_criticalsection == 1);
-    REQUIRE(unpack_file_info == NULL && unpack_file_odi == NULL && unpack_file_pos == -1);
     REQUIRE(extensions[62].len != 0 && extensions[63].len == 0);
     for (i = 0; i < sizeof(pc_memfiles); ++i)
         REQUIRE(((const u8 *)pc_memfiles)[i] == 0);

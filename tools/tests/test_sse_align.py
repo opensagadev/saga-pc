@@ -23,6 +23,13 @@ class SseAlignTests(unittest.TestCase):
         self.assertEqual(found[0x7DD010][0][1], "movaps")
         self.assertEqual(found[0x7DD040][0][1], "movdqa")
 
+    def test_skips_opcode_bytes_inside_another_instruction(self):
+        # push edx; call with displacement 0f 5e 0d 00 (reads as divps [abs] from its second byte); ret
+        code = b"\x52\xe8\x0f\x5e\x0d\x00\x00\x00\x00\x00\xc3"
+        self.assertTrue(aligned_sse_operands(code, VA0))
+        self.assertEqual(aligned_sse_operands(code, VA0, [VA0]), {})
+        self.assertEqual(sorted(aligned_sse_operands(CODE, VA0, [VA0])), [0x7DD010, 0x7DD040, 0x7DD058])
+
     def test_map_and_names(self):
         symbols = map_symbols(MAP)
         self.assertEqual(symbols[1], (0x7DD010, "_Aligned", "unit.obj"))

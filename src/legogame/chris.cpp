@@ -335,7 +335,13 @@ extern "C" {
     f32 FlightSplineDefaultIncrement = 0.01f;
     f32 PodRaceSplineIncrement = 0.001f;
 
-    void FlightSplineCapacityDiagnostic(char *filename);
+    /* The flight spline capacity report. Its print is compiled out of the shipped build; what is left stores through
+     * a pointer to its own local, which emits nothing but keeps every call. */
+    void FlightSplineCapacityDiagnostic(char *filename, ...) {
+        i32 length;
+        i32 *out = &length;
+        *out = 0;
+    }
 
     i32 DogfightDebrisKeys[4] = {-1, -1, -1, -1};
 
@@ -728,10 +734,10 @@ extern "C" {
         quadratic.x -= following->x;
         quadratic.y -= following->y;
         quadratic.z -= following->z;
-        sum = fraction * fraction;
-        quadratic.x *= sum;
-        quadratic.y *= sum;
-        quadratic.z *= sum;
+        scaled = fraction * fraction;
+        quadratic.x *= scaled;
+        quadratic.y *= scaled;
+        quadratic.z *= scaled;
         cubic.x = current->x - next->x;
         cubic.y = current->y - next->y;
         cubic.z = current->z - next->z;
@@ -744,10 +750,10 @@ extern "C" {
         cubic.x = cubic.x + following->x;
         cubic.y = following->y + cubic.y;
         cubic.z += following->z;
-        sum *= fraction;
-        cubic.x *= sum;
-        cubic.y *= sum;
-        cubic.z *= sum;
+        scaled = fraction * fraction * fraction;
+        cubic.x *= scaled;
+        cubic.y *= scaled;
+        cubic.z *= scaled;
         sum = linear.x + constant.x;
         sum += quadratic.x;
         sum += cubic.x;
@@ -1307,7 +1313,7 @@ extern "C" {
         }
         target_id = spline->target_id;
         if (target_id == -1) {
-            fighter->target_id = -1;
+            fighter->target_id = spline->target_id;
             fighter->target_ready = 0;
             fighter->target = NULL;
             return;
@@ -1887,7 +1893,7 @@ extern "C" {
             if (player == NULL) {
                 continue;
             }
-            if (player->id != (u16)id_JEDISTARFIGHTERYELLOWEP3 && player->id != (u16)id_JEDISTARFIGHTERREDEP3) {
+            if (player->id != id_JEDISTARFIGHTERYELLOWEP3 && player->id != id_JEDISTARFIGHTERREDEP3) {
                 if (DogfightDebrisKeys[i] != -1) {
                     DebFreeInstantly(&DogfightDebrisKeys[i]);
                 }

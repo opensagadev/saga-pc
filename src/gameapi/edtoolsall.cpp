@@ -4653,13 +4653,13 @@ extern "C" {
         x = FS_X;
         y = FS_Y;
         width = FS_Width;
+        full_width = width;
         NuQFntPushPrintMode(NUQFNT_MODE_2D);
         NuQFntPushCoordinateSystem(NUQFNT_CS_SIXTEENTHS);
         NuQFntSet(system_qfont);
         NuQFntSetPointSize(system_qfont, 1.0f, 1.0f);
         height = NuQFntHeight(system_qfont);
         baseline = NuQFntBaseline(system_qfont);
-        full_width = width;
         if (FS_NumFiles > 14) {
             full_width = width + 8.0;
         }
@@ -6193,9 +6193,11 @@ extern "C" {
         indentation = property->depth * indent_width;
         if (property->editing) {
             f32 text_width = NuQFntPrintLenU(edui_font, eduiPropTextEdit) * (1.0f / EduiScaleX);
-            f32 edit_width = draw_width - property->label_width - 4.0;
+            f64 edit_width = draw_width - property->label_width - 4.0;
             f32 caret_x;
-            text_width = text_width > edit_width ? text_width : edit_width;
+            if (edit_width > text_width) {
+                text_width = edit_width;
+            }
             EduiDrawRect(draw_x, draw_y, draw_width, row_height, item->colours[2 + item->highlighted], uimtls[0]);
             EduiDrawRect(draw_x + property->label_width + 2.0, draw_y + 2.0, text_width, row_height - 4.0, 0xffffffff, uimtls[0]);
             for (depth = 0; depth < property->depth; depth++) {
@@ -6331,18 +6333,19 @@ extern "C" {
 
     static i32 eduicbRenderExpander(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32 height) {
         EDUI_EXPANDER *expander = (EDUI_EXPANDER *)item;
-        u32 button_colours[2];
-        f32 item_x = (f32)x;
-        f32 item_y = (f32)y;
-        f32 item_width = (f32)width;
+        u32 button_colours[2] = {0xff000000, 0xffffffff};
+        f32 item_x;
+        f32 item_y;
+        f32 item_width;
         f32 row_height;
         f32 baseline;
         f32 text_x;
         i32 depth;
-        button_colours[0] = 0xff000000;
-        button_colours[1] = 0xffffffff;
         item->x = x;
         item->y = y;
+        item_x = (f32)x;
+        item_y = (f32)y;
+        item_width = (f32)width;
         expander->hover = EduiExpanderOverButton(expander);
         if (edui_donotdraw == 0) {
             NuQFntSet(edui_font);
@@ -6366,7 +6369,8 @@ extern "C" {
             }
         }
         expander->button_size = row_height - 2.0f;
-        expander->button_x = item_x + expander->depth * expander->button_size + 1.0f;
+        item_x += expander->depth * (row_height - 2.0f);
+        expander->button_x = item_x + 1.0f;
         expander->button_y = item_y + 1.0f;
         if (expander->first_child) {
             {
@@ -6380,7 +6384,7 @@ extern "C" {
                 {
                     f32 line_x0 = expander->button_x + 2.0f;
                     f32 line_y0 = expander->button_y + expander->button_size * 0.5;
-                    f32 line_x1 = expander->button_x + expander->button_size - 2.0f;
+                    f32 line_x1 = expander->button_x + (expander->button_size - 2.0f);
                     f32 line_y1 = expander->button_y + expander->button_size * 0.5;
                     EduiDrawLine(line_x0, line_y0, line_x1, line_y1, button_colours[expander->hover], uimtls[0]);
                 }
@@ -6388,7 +6392,7 @@ extern "C" {
                 {
                     f32 line_x0 = expander->button_x + 2.0f;
                     f32 line_y0 = expander->button_y + expander->button_size * 0.5;
-                    f32 line_x1 = expander->button_x + expander->button_size - 2.0f;
+                    f32 line_x1 = expander->button_x + (expander->button_size - 2.0f);
                     f32 line_y1 = expander->button_y + expander->button_size * 0.5;
                     EduiDrawLine(line_x0, line_y0, line_x1, line_y1, button_colours[expander->hover], uimtls[0]);
                 }
@@ -6396,7 +6400,7 @@ extern "C" {
                     f32 line_x0 = expander->button_x + expander->button_size * 0.5;
                     f32 line_y0 = expander->button_y + 2.0f;
                     f32 line_x1 = expander->button_x + expander->button_size * 0.5;
-                    f32 line_y1 = expander->button_y + expander->button_size - 2.0f;
+                    f32 line_y1 = expander->button_y + (expander->button_size - 2.0f);
                     EduiDrawLine(line_x0, line_y0, line_x1, line_y1, button_colours[expander->hover], uimtls[0]);
                 }
             }
@@ -6537,106 +6541,105 @@ extern "C" {
 }
 
 extern "C" void eduiMenuRender(eduimenu_s *menu) {
+    i32 max_item_height = 0;
     i32 x = menu->x;
     i32 y = menu->y;
-    i32 max_item_height = 0;
+    i32 height;
     ++NuPrimCSPos;
     NuPrimSetCoordinateSystem(0);
     NuQFntPushCoordinateSystem(NUQFNT_CS_SIXTEENTHS);
     NuQFntPushPrintMode(NUQFNT_MODE_2D);
     EduiQFntSet(edui_font);
     NuQFntSetScale(edui_font, edui_font_scale_x, edui_font_scale_y);
-    i32 title_height = (i32)(NuQFntHeight(edui_font) * 0.15625);
+    height = (i32)(NuQFntHeight(edui_font) * 0.15625);
     f64 font_height = NuQFntHeight(edui_font) * 0.125;
     i32 baseline = (i32)(NuQFntBaseline(edui_font) + font_height);
     if (menu->title != NULL && menu->title[0] != 0) {
         if (menu->child == NULL) {
-            EduiAddInteraction((f32)x, (f32)y, (f32)menu->width, (f32)title_height, menu, NULL, cbInteractMenuTitle, 0x40, 0);
+            EduiAddInteraction((f32)x, (f32)y, (f32)menu->width, (f32)height, menu, NULL, cbInteractMenuTitle, 0x40, 0);
         }
-        EduiRndrRect2di(x << 4, y << 3, menu->width << 4, title_height << 3, 0x80000000, uimtls[ui_bgmtl]);
+        EduiRndrRect2di(x << 4, y << 3, menu->width << 4, height << 3, 0x80000000, uimtls[ui_bgmtl]);
         EduiQFntSet(edui_font);
         EduiQFntSetColour(edui_font, 0x807f7f7f);
         EduiPrintClippedText(edui_font, (x + 1) << 4, (y << 3) + baseline, 16, x << 4, menu->width << 4, menu->title);
-        y += title_height;
+        y += height;
     }
-    eduiitem_s *item = menu->first_visible;
-    if (item != NULL) {
+    if (menu->first_visible != NULL) {
         i32 find_selected = menu->selected != NULL;
+        eduiitem_s *item = menu->first_visible;
         if (item != menu->first) {
-            i32 scroll_height = (i32)(NuQFntHeight(edui_font) * 0.125);
+            height = (i32)(NuQFntHeight(edui_font) * 0.125);
             if (menu->child == NULL) {
-                EduiAddInteraction((f32)x, (f32)y, (f32)menu->width, (f32)scroll_height, menu, NULL, cbInteractMenuScrollUp, 0x40, 0);
+                EduiAddInteraction((f32)x, (f32)y, (f32)menu->width, (f32)height, menu, NULL, cbInteractMenuScrollUp, 0x40, 0);
             }
             if (edui_donotdraw == 0) {
-                NuRndrRect2di(x << 4, y << 3, menu->width << 4, scroll_height << 3, 0x80000000, uimtls[ui_bgmtl]);
+                NuRndrRect2di(x << 4, y << 3, menu->width << 4, height << 3, 0x80000000, uimtls[ui_bgmtl]);
                 if (edui_donotdraw == 0) {
-                    i32 centre = (x * 2 + menu->width) << 3;
                     i32 top = (y << 3) + 8;
-                    i32 bottom = ((y + scroll_height) << 3) - 16;
-                    NuRndrLine2di(centre, top, centre - ((scroll_height - 2) << 4), bottom, 0x80ffffff, uimtls[0]);
+                    i32 bottom = ((y + height) << 3) - 16;
+                    NuRndrLine2di((x * 2 + menu->width) << 3, top, ((x * 2 + menu->width) << 3) - ((height - 2) << 4), bottom, 0x80ffffff,
+                                  uimtls[0]);
                     if (edui_donotdraw == 0) {
-                        centre = (x * 2 + menu->width) << 3;
-                        NuRndrLine2di(centre, top, centre + ((scroll_height - 2) << 4), bottom, 0x80ffffff, uimtls[0]);
+                        NuRndrLine2di((x * 2 + menu->width) << 3, top, ((x * 2 + menu->width) << 3) + ((height - 2) << 4), bottom,
+                                      0x80ffffff, uimtls[0]);
                     }
                 }
             }
-            y += scroll_height;
+            y += height;
         }
-        while (item != NULL) {
-            menu->last_visible = item;
+        max_item_height = 0;
+        while ((menu->last_visible = item) != NULL) {
             if (item == menu->selected) {
                 find_selected = 0;
             }
-            i32 item_height = EduiRenderItem(item, menu, x, y, menu->width, item == menu->selected && menu->child == NULL);
-            if (item_height > max_item_height) {
-                max_item_height = item_height;
+            height = EduiRenderItem(item, menu, x, y, menu->width, item == menu->selected && menu->child == NULL);
+            if (height > max_item_height) {
+                max_item_height = height;
             }
             if (menu->child == NULL) {
-                EduiAddInteraction((f32)x, (f32)y, (f32)menu->width, (f32)item_height, menu, item, ((edui_sel_s *)item)->interact, 0x40, 0);
+                EduiAddInteraction((f32)x, (f32)y, (f32)menu->width, (f32)height, menu, item, ((edui_sel_s *)item)->interact, 0x40, 0);
             }
             item = item->next;
             if (menu->flags & EDUI_MENU_HORIZONTAL) {
                 x += menu->width;
             } else {
-                y += item_height;
+                y += height;
             }
             if (item == NULL) {
                 break;
             }
-            if (menu->y + menu->height > y) {
-                continue;
-            }
-            i32 scroll_height = (i32)(NuQFntHeight(edui_font) * 0.125);
-            if (menu->child == NULL) {
-                EduiAddInteraction((f32)x, (f32)y, (f32)menu->width, (f32)scroll_height, menu, NULL, cbInteractMenuScrollDown, 0x40, 0);
-            }
-            if (edui_donotdraw == 0) {
-                NuRndrRect2di(x << 4, y << 3, menu->width << 4, scroll_height << 3, 0x80000000, uimtls[ui_bgmtl]);
+            if (y >= menu->y + menu->height) {
+                height = (i32)(NuQFntHeight(edui_font) * 0.125);
+                if (menu->child == NULL) {
+                    EduiAddInteraction((f32)x, (f32)y, (f32)menu->width, (f32)height, menu, NULL, cbInteractMenuScrollDown, 0x40, 0);
+                }
                 if (edui_donotdraw == 0) {
-                    i32 bottom = (y + scroll_height - 2) << 3;
-                    i32 top = (y << 3) + 8;
-                    i32 centre = (x * 2 + menu->width) << 3;
-                    NuRndrLine2di(centre, bottom, centre - ((scroll_height - 2) << 4), top, 0x80ffffff, uimtls[0]);
+                    NuRndrRect2di(x << 4, y << 3, menu->width << 4, height << 3, 0x80000000, uimtls[ui_bgmtl]);
                     if (edui_donotdraw == 0) {
-                        centre = (x * 2 + menu->width) << 3;
-                        NuRndrLine2di(centre, bottom, centre + ((scroll_height - 2) << 4), top, 0x80ffffff, uimtls[0]);
+                        i32 top = (y << 3) + 8;
+                        NuRndrLine2di((x * 2 + menu->width) << 3, (y + height - 2) << 3, ((x * 2 + menu->width) << 3) - ((height - 2) << 4),
+                                      top, 0x80ffffff, uimtls[0]);
+                        if (edui_donotdraw == 0) {
+                            NuRndrLine2di((x * 2 + menu->width) << 3, (y + height - 2) << 3,
+                                          ((x * 2 + menu->width) << 3) + ((height - 2) << 4), top, 0x80ffffff, uimtls[0]);
+                        }
                     }
                 }
+                break;
             }
-            break;
         }
         if (find_selected && menu->first_visible->next != NULL) {
             menu->first_visible = menu->first_visible->next;
         }
     }
-    if ((menu->flags & EDUI_MENU_HORIZONTAL) == 0) {
-        x = menu->x + menu->width;
-    } else {
+    if (menu->flags & EDUI_MENU_HORIZONTAL) {
         y += max_item_height;
+    } else {
+        x = menu->x + menu->width;
     }
     menu->drawn_width = x - menu->x;
     menu->drawn_height = y - menu->y;
-    if (active_menu == menu) {
+    if (menu == active_menu) {
         EduiRndrLineRect2di((menu->x - 1) << 4, (menu->y << 3) - 8, (menu->drawn_width + 2) << 4, (menu->drawn_height << 3) + 16,
                             eduimenu_selected_outline_colour, uimtls[EduiSelectionMaterial]);
     } else {

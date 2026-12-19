@@ -291,7 +291,7 @@ extern "C" void Detonator_MoveCode(GAMEOBJECT *object) {
                     ResetAnimPacket(&object->anim_packet, -1);
                 }
                 if (object->character_model->model_data_b[object->player.context_animation] != NULL) {
-                    object->player.context_timer = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+                    object->player.context_timer = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
                 } else {
                     object->player.context_timer = 1.0f;
                 }

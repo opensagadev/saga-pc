@@ -11146,7 +11146,7 @@ extern "C" {
 
     static i32 platinrange = 0;
     static u8 TerrWallInfo = 0;
-    static i16 debug_index = 0;
+    i16 debug_index = 0;
     static i32 PlatImpactId = 0;
     static i32 terraincnt = 0;
     static TERRAIN_POLYGON_INFO *ShadPoly = 0;
@@ -11174,7 +11174,6 @@ extern "C" {
         f32 *group_min_z;
         f32 *group_max_z;
         TERRSET *terrain;
-        TERRAIN_PLATFORM *platform;
         i16 group_count;
         f32 kBoundsMinimum;
         f32 kBoundsMaximum;
@@ -11324,19 +11323,9 @@ extern "C" {
             batch = group->data;
             while (batch->header.kind >= 0) {
                 shape = batch->polygons;
-                for (shape_index = 0; shape_index < batch->header.count; ++shape_index, ++shape) {
-                    if (*(u32 *)&shape->normals[0].x == NU_FLOAT_NAN_BITS || *(u32 *)&shape->normals[0].y == NU_FLOAT_NAN_BITS ||
-                        *(u32 *)&shape->normals[0].z == NU_FLOAT_NAN_BITS) {
-                        shape->normals[0].x = 0;
-                        shape->normals[0].z = 0;
-                        shape->normals[0].y = 1;
-                    }
-                    if (*(u32 *)&shape->normals[1].x == NU_FLOAT_NAN_BITS || *(u32 *)&shape->normals[1].y == NU_FLOAT_NAN_BITS ||
-                        *(u32 *)&shape->normals[1].z == NU_FLOAT_NAN_BITS) {
-                        shape->normals[1].x = 0;
-                        shape->normals[1].z = 0;
-                        shape->normals[1].y = 1;
-                    }
+                for (shape_index = batch->header.count; shape_index > 0; --shape_index, ++shape) {
+                    NuVecCheckForSNANs(&shape->normals[0]);
+                    NuVecCheckForSNANs(&shape->normals[1]);
 
                     if (shape->material[1] > 0xef) {
                         legacy_material = shape->material[1];
@@ -11560,8 +11549,8 @@ extern "C" {
         platform_cell->first_group = (u16)(terrain->group_index_count);
 
         platform_count = 0;
-        for (group_index = 0; group_index < terrain->group_count; ++group_index) {
-            group = &terrain->groups[group_index];
+        group = terrain->groups;
+        for (group_index = 0; group_index < terrain->group_count; ++group_index, ++group) {
             if (group->chunk_type != TERRAIN_CHUNK_GROUP_SECONDARY) {
                 continue;
             }
@@ -11585,11 +11574,11 @@ extern "C" {
                 ++terrain->group_index_count;
                 ++platform_cell->group_count;
 
-                platform = &terrain->platforms[group->scene_index];
-                platform->flags = (platform->flags & ~TERRAIN_PLATFORM_FLAG_ROTATING) | (group->platform_flags & 1);
-                platform->scene_object_index = scene_object_index;
-                platform->terrain_group_index = (i16)(group_index);
-                platform->flags &= ~TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
+                terrain->platforms[group->scene_index].flags =
+                    (terrain->platforms[group->scene_index].flags & ~TERRAIN_PLATFORM_FLAG_ROTATING) | (group->platform_flags & 1);
+                terrain->platforms[group->scene_index].scene_object_index = scene_object_index;
+                terrain->platforms[group->scene_index].terrain_group_index = (i16)(group_index);
+                terrain->platforms[group->scene_index].flags &= ~TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
 
                 display_object = NULL;
                 for (object_index = 0; object_index < display_scene->object_count; ++object_index) {
@@ -11603,13 +11592,13 @@ extern "C" {
                     goto bad_platform;
                 }
 
-                if (display_object->object == NULL || display_object->object == ((void *)(-1))) {
-                    platform->scene_object = (NUMTX *)display_object->embedded_object;
+                if (display_object->object != ((void *)(-1)) && display_object->object != NULL) {
+                    terrain->platforms[group->scene_index].scene_object = (numtx_s *)display_object->object;
                 } else {
-                    platform->scene_object = (numtx_s *)display_object->object;
+                    terrain->platforms[group->scene_index].scene_object = (NUMTX *)display_object->embedded_object;
                 }
-                platform->instance_flags = &display_object->flags;
-                platform->flags |= TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
+                terrain->platforms[group->scene_index].instance_flags = &display_object->flags;
+                terrain->platforms[group->scene_index].flags |= TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
             } else {
                 if (scene_object_index >= scene->object_count) {
                     goto bad_platform;
@@ -11618,15 +11607,16 @@ extern "C" {
                 ++terrain->group_index_count;
                 ++platform_cell->group_count;
 
-                platform = &terrain->platforms[group->scene_index];
-                platform->flags = (platform->flags & ~TERRAIN_PLATFORM_FLAG_ROTATING) | (group->platform_flags & 1);
-                platform->scene_object_index = scene_object_index;
-                platform->terrain_group_index = (i16)(group_index);
-                platform->flags &= ~TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
+                terrain->platforms[group->scene_index].flags =
+                    (terrain->platforms[group->scene_index].flags & ~TERRAIN_PLATFORM_FLAG_ROTATING) | (group->platform_flags & 1);
+                terrain->platforms[group->scene_index].scene_object_index = scene_object_index;
+                terrain->platforms[group->scene_index].terrain_group_index = (i16)(group_index);
+                terrain->platforms[group->scene_index].flags &= ~TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
 
                 scene_object = &scene->objects[scene_object_index];
-                platform->scene_object = (NUMTX *)((numtx_s *)scene_object->object != NULL ? scene_object->object : scene_object);
-                platform->instance_flags = &scene_object->flags;
+                terrain->platforms[group->scene_index].scene_object =
+                    (NUMTX *)((numtx_s *)scene_object->object != NULL ? scene_object->object : scene_object);
+                terrain->platforms[group->scene_index].instance_flags = &scene_object->flags;
             }
             ++platform_count;
             continue;
@@ -11904,7 +11894,7 @@ extern "C" {
         max_z = z;
         product_x = global_camera.mtx.m00 * TerrPlatScanDist;
         x = global_camera.mtx.m20 * TerrPlatScanDist - product_x * (f64)0.35f;
-        if (min_x > x) {
+        if (x < min_x) {
             min_x = x;
         }
         if (max_x < x) {
@@ -11912,35 +11902,35 @@ extern "C" {
         }
         product_z = global_camera.mtx.m02 * TerrPlatScanDist;
         z = global_camera.mtx.m22 * TerrPlatScanDist - product_z * (f64)0.35f;
-        if (min_z > z) {
+        if (z < min_z) {
             min_z = z;
         }
         if (max_z < z) {
             max_z = z;
         }
         x = global_camera.mtx.m20 * TerrPlatScanDist + product_x * (f64)0.35f;
-        if (min_x > x) {
+        if (x < min_x) {
             min_x = x;
         }
         if (max_x < x) {
             max_x = x;
         }
         z = global_camera.mtx.m22 * TerrPlatScanDist + product_z * (f64)0.35f;
-        if (min_z > z) {
+        if (z < min_z) {
             min_z = z;
         }
         if (max_z < z) {
             max_z = z;
         }
         x = product_x * 0.25 - back_x;
-        if (min_x > x) {
+        if (x < min_x) {
             min_x = x;
         }
         if (max_x < x) {
             max_x = x;
         }
         z = product_z * 0.25 - back_z;
-        if (min_z > z) {
+        if (z < min_z) {
             min_z = z;
         }
         if (max_z < z) {
@@ -12724,7 +12714,7 @@ extern "C" {
     static struct TERRAIN_SKIN_USE_RECORD *SkinMemInfo = 0;
     static i32 PlatSkinMaxStore = 0;
     static u8 *PlatSkinMem = 0;
-    static u32 TerrainUpadteCnt = 0;
+    static i32 TerrainUpadteCnt = 0;
     static i32 PlatSkinMaxSize = 0;
     static i32 PlatSkinCnt = 0;
     static struct TERRAIN_SKIN_INFO *PlatSkinInfo = 0;
@@ -12776,7 +12766,7 @@ extern "C" {
             records[selected].skin_index = -1 - group->scene_index;
             SkinPlatform(group, (TERRAIN_SKIN_STREAM *)(PlatSkinMem + PlatSkinMaxSize * selected), &infos[-(group->scene_index + 1)]);
         }
-        SkinMemInfo[selected].last_use = (i32)TerrainUpadteCnt;
+        SkinMemInfo[selected].last_use = TerrainUpadteCnt;
     }
 
     void DerotateMovementVector() {
@@ -13244,8 +13234,8 @@ extern "C" {
                     local_max_z = max_z - group->origin.z;
                     local_min_z = min_z - group->origin.z;
                 }
-                if (!(local_max_x >= group->bounds_min.x && local_max_z >= group->bounds_min.z && group->bounds_max.x >= local_min_x &&
-                      group->bounds_max.z > local_min_z) ||
+                if (!(local_max_x >= group->bounds_min.x && local_max_z >= group->bounds_min.z && local_min_x <= group->bounds_max.x &&
+                      local_min_z < group->bounds_max.z) ||
                     group->chunk_type == -1) {
                     continue;
                 }
@@ -13643,16 +13633,16 @@ extern "C" {
                                   vertices[3].x > local_min_x)) {
                                 continue;
                             }
-                            if (!(local_max_x > vertices[0].x || local_max_x > vertices[1].x || local_max_x > vertices[2].x ||
-                                  local_max_x > vertices[3].x)) {
+                            if (!(vertices[0].x < local_max_x || vertices[1].x < local_max_x || vertices[2].x < local_max_x ||
+                                  vertices[3].x < local_max_x)) {
                                 continue;
                             }
                             if (!(vertices[0].z > local_min_z || vertices[1].z > local_min_z || vertices[2].z > local_min_z ||
                                   vertices[3].z > local_min_z)) {
                                 continue;
                             }
-                            if (!(local_max_z > vertices[0].z || local_max_z > vertices[1].z || local_max_z > vertices[2].z ||
-                                  local_max_z > vertices[3].z)) {
+                            if (!(vertices[0].z < local_max_z || vertices[1].z < local_max_z || vertices[2].z < local_max_z ||
+                                  vertices[3].z < local_max_z)) {
                                 continue;
                             }
                             transformed = &ScaleTerrain[transformed_count];
@@ -13731,8 +13721,8 @@ extern "C" {
                         shape_count = 0;
                     }
                 } else {
-                    if (!(local_max_x >= group->bounds_min.x && local_max_z >= group->bounds_min.z && group->bounds_max.x >= local_min_x &&
-                          group->bounds_max.z > local_min_z) ||
+                    if (!(local_max_x >= group->bounds_min.x && local_max_z >= group->bounds_min.z && local_min_x <= group->bounds_max.x &&
+                          local_min_z < group->bounds_max.z) ||
                         group->chunk_type == -1) {
                         continue;
                     }
@@ -14628,7 +14618,7 @@ extern "C" {
                         if (time < 0.0f) {
                             time = 0.0f;
                         }
-                        if (!(TerI->hit_time > time)) {
+                        if (!(time < TerI->hit_time)) {
                             continue;
                         }
                         normal.x = edge.x * distance + TerI->position.x - WallSplList[i].position.x;
@@ -14948,8 +14938,8 @@ extern "C" void ScanWallSplineTerrain(i32 scan_type, i32 terrain_mask, i32 scan_
                     }
                 }
             }
-            WallSplCount = wall_count;
         }
+        WallSplCount = wall_count;
     }
     TerrOverRideScan = NULL;
 }
@@ -15076,11 +15066,10 @@ extern "C" void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
 
             TERRAIN_SKIN_STREAM *batch = group.data;
             while (batch->header.kind >= 0) {
-                TERRAIN_POLYGON_INFO *shapes = batch->polygons;
+                TERRAIN_POLYGON_INFO *candidate = batch->polygons;
                 const i32 shape_count = batch->header.count;
                 if (group_max_x >= batch->header.min_x && group_min_x < batch->header.max_x && group_max_z >= batch->header.min_z &&
                     group_min_z < batch->header.max_z) {
-                    TERRAIN_POLYGON_INFO *candidate = shapes;
                     for (i32 remaining = shape_count; remaining > 0; --remaining, ++candidate) {
                         if (!(group_max_x >= candidate->min_x && group_min_x < candidate->max_x && group_max_z >= candidate->min_z &&
                               group_min_z < candidate->max_z && group_max_y >= candidate->min_y && group_min_y < candidate->max_y) ||
@@ -15097,8 +15086,10 @@ extern "C" void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                         TERRAIN_POLYGON_INFO *shape = candidate;
                         TERRAIN_STORE_SCAN_SHAPE(shape, group);
                     }
+                } else {
+                    candidate += shape_count;
                 }
-                batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(shapes + shape_count);
+                batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(candidate);
             }
             TerrainFinishScanGroup(group_header, cursor, group_shape_count, group_index);
         }
@@ -15122,11 +15113,10 @@ extern "C" void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
 
             TERRAIN_SKIN_STREAM *batch = group.data;
             while (batch->header.kind >= 0) {
-                TERRAIN_POLYGON_INFO *shapes = batch->polygons;
+                TERRAIN_POLYGON_INFO *candidate = batch->polygons;
                 const i32 shape_count = batch->header.count;
                 if (local_max_x >= batch->header.min_x && local_min_x < batch->header.max_x && local_max_z >= batch->header.min_z &&
                     local_min_z < batch->header.max_z) {
-                    TERRAIN_POLYGON_INFO *candidate = shapes;
                     for (i32 remaining = shape_count; remaining > 0; --remaining, ++candidate) {
                         if (!(local_max_x >= candidate->min_x && local_min_x < candidate->max_x && local_max_z >= candidate->min_z &&
                               local_min_z < candidate->max_z && local_max_y >= candidate->min_y && local_min_y < candidate->max_y) ||
@@ -15143,8 +15133,10 @@ extern "C" void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                         TERRAIN_POLYGON_INFO *shape = candidate;
                         TERRAIN_STORE_SCAN_SHAPE(shape, group);
                     }
+                } else {
+                    candidate += shape_count;
                 }
-                batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(shapes + shape_count);
+                batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(candidate);
             }
             TerrainFinishScanGroup(group_header, cursor, group_shape_count, CurrentTerrain->max_groups + pick_index);
         }
@@ -15247,9 +15239,8 @@ extern "C" void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                 }
                 TERRAIN_SKIN_STREAM *batch = group.data;
                 while (batch->header.kind >= 0) {
-                    TERRAIN_POLYGON_INFO *shapes = batch->polygons;
+                    TERRAIN_POLYGON_INFO *shape = batch->polygons;
                     const i32 shape_count = batch->header.count;
-                    TERRAIN_POLYGON_INFO *shape = shapes;
                     for (i32 remaining = shape_count; remaining > 0; --remaining, ++shape) {
                         if (reinterpret_cast<u8 *>(cursor) >= limit) {
                             continue;
@@ -15371,7 +15362,7 @@ extern "C" void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                         ++group_shape_count;
                         ++scaled_shape_count;
                     }
-                    batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(shapes + shape_count);
+                    batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(shape);
                 }
             } else {
                 if (!(local_max_x >= group.bounds_min.x && local_max_y >= group.bounds_min.y && local_max_z >= group.bounds_min.z &&
@@ -15381,11 +15372,10 @@ extern "C" void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                 }
                 TERRAIN_SKIN_STREAM *batch = group.data;
                 while (batch->header.kind >= 0) {
-                    TERRAIN_POLYGON_INFO *shapes = batch->polygons;
+                    TERRAIN_POLYGON_INFO *candidate = batch->polygons;
                     const i32 shape_count = batch->header.count;
                     if (local_max_x >= batch->header.min_x && local_min_x < batch->header.max_x && local_max_z >= batch->header.min_z &&
                         local_min_z < batch->header.max_z) {
-                        TERRAIN_POLYGON_INFO *candidate = shapes;
                         for (i32 remaining = shape_count; remaining > 0; --remaining, ++candidate) {
                             if (!(local_max_x >= candidate->min_x && local_min_x < candidate->max_x && local_max_z >= candidate->min_z &&
                                   local_min_z < candidate->max_z && local_max_y >= candidate->min_y && local_min_y < candidate->max_y) ||
@@ -15403,8 +15393,10 @@ extern "C" void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                             TERRAIN_POLYGON_INFO *shape = candidate;
                             TERRAIN_STORE_SCAN_SHAPE(shape, group);
                         }
+                    } else {
+                        candidate += shape_count;
                     }
-                    batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(shapes + shape_count);
+                    batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(candidate);
                 }
             }
             TerrainFinishScanGroup(group_header, cursor, group_shape_count, platform_group_index);
@@ -16259,7 +16251,7 @@ extern "C" {
                                 NuFsqrt(ScaleTerrain[transformed_count].normals[1].x * ScaleTerrain[transformed_count].normals[1].x +
                                         ScaleTerrain[transformed_count].normals[1].y * ScaleTerrain[transformed_count].normals[1].y +
                                         ScaleTerrain[transformed_count].normals[1].z * ScaleTerrain[transformed_count].normals[1].z);
-                            f32 inverse = 0.0f != length ? 1.0f / length : 0.0f;
+                            f32 inverse = length != 0.0f ? 1.0f / length : 0.0f;
                             ScaleTerrain[transformed_count].normals[1].x *= inverse;
                             ScaleTerrain[transformed_count].normals[1].y *= inverse;
                             ScaleTerrain[transformed_count].normals[1].z *= inverse;
@@ -16283,7 +16275,7 @@ extern "C" {
                         f32 length = NuFsqrt(ScaleTerrain[transformed_count].normals[0].x * ScaleTerrain[transformed_count].normals[0].x +
                                              ScaleTerrain[transformed_count].normals[0].y * ScaleTerrain[transformed_count].normals[0].y +
                                              ScaleTerrain[transformed_count].normals[0].z * ScaleTerrain[transformed_count].normals[0].z);
-                        f32 inverse = 0.0f == length ? 0.0f : 1.0f / length;
+                        f32 inverse = length == 0.0f ? 0.0f : 1.0f / length;
                         ScaleTerrain[transformed_count].normals[0].x *= inverse;
                         ScaleTerrain[transformed_count].normals[0].y *= inverse;
                         ScaleTerrain[transformed_count].normals[0].z *= inverse;
@@ -16382,7 +16374,7 @@ extern "C" {
                     f32 length = NuFsqrt(ScaleTerrain[transformed_count].normals[0].x * ScaleTerrain[transformed_count].normals[0].x +
                                          ScaleTerrain[transformed_count].normals[0].y * ScaleTerrain[transformed_count].normals[0].y +
                                          ScaleTerrain[transformed_count].normals[0].z * ScaleTerrain[transformed_count].normals[0].z);
-                    f32 inverse = 0.0f == length ? 0.0f : 1.0f / length;
+                    f32 inverse = length == 0.0f ? 0.0f : 1.0f / length;
                     ScaleTerrain[transformed_count].normals[0].x = inverse * ScaleTerrain[transformed_count].normals[0].x;
                     ScaleTerrain[transformed_count].normals[0].y = inverse * ScaleTerrain[transformed_count].normals[0].y;
                     ScaleTerrain[transformed_count].normals[0].z = inverse * ScaleTerrain[transformed_count].normals[0].z;
@@ -16419,7 +16411,7 @@ extern "C" {
                             (source->vertices[3].y + group->origin.y) * TerI->inverse_object_scale - group->origin.y;
                         f32 length = NuFsqrt(source->normals[1].y * source->normals[1].y * TerI->object_scale_sq +
                                              source->normals[1].x * source->normals[1].x + source->normals[1].z * source->normals[1].z);
-                        f32 inverse = 0.0f != length ? 1.0f / length : 0.0f;
+                        f32 inverse = length != 0.0f ? 1.0f / length : 0.0f;
                         ScaleTerrain[transformed_count].normals[1].x = inverse * source->normals[1].x;
                         ScaleTerrain[transformed_count].normals[1].y = TerI->object_scale * source->normals[1].y * inverse;
                         ScaleTerrain[transformed_count].normals[1].z = inverse * source->normals[1].z;
@@ -17694,10 +17686,10 @@ i16 *NewScanHandelFull(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_ty
         scan->min_z = (f32)(position->z + movement->z - 0.02f - radius);
         scan->max_z = (f32)(position->z + 0.02f + radius);
     }
-    scan_radius = NuFsqrt(
-        (f32)(((scan->min_x - scan->max_x) * (scan->min_x - scan->max_x) + (scan->min_y - scan->max_y) * (scan->min_y - scan->max_y) +
-               (scan->min_z - scan->max_z) * (scan->min_z - scan->max_z)) +
-              0.05f));
+    const f32 extent_sq = (scan->min_x - scan->max_x) * (scan->min_x - scan->max_x) +
+                          (scan->min_y - scan->max_y) * (scan->min_y - scan->max_y) +
+                          (scan->min_z - scan->max_z) * (scan->min_z - scan->max_z);
+    scan_radius = NuFsqrt((f32)(extent_sq + 0.05f));
     for (i32 cell_index = 0; cell_index < CurrentTerrain->used_cell_count; ++cell_index) {
         TERRAIN_CELL *cell = &CurrentTerrain->cells[cell_index];
         if (!(scan->max_x >= cell->min_x && scan->max_z >= cell->min_z && cell->max_x >= scan->min_x && cell->max_z >= scan->min_z)) {
@@ -18116,7 +18108,7 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
             }
             if ((platform->flags & TERRAIN_PLATFORM_FLAG_ROTATING) == 0) {
                 if ((local_max_x >= group->bounds_min.x && local_max_y >= group->bounds_min.y && local_max_z >= group->bounds_min.z &&
-                     group->bounds_max.x >= local_min_x && group->bounds_max.y > local_min_y && group->bounds_max.z > local_min_z)) {
+                     local_min_x <= group->bounds_max.x && local_min_y < group->bounds_max.y && local_min_z < group->bounds_max.z)) {
                     for (i32 remaining = subset[0]; remaining > 0; --remaining, ++shapes) {
                         TERRAIN_POLYGON_INFO *shape = shapes->shape;
                         if ((local_max_x >= shape->min_x && shape->max_x > local_min_x && local_max_z >= shape->min_z &&
@@ -18169,7 +18161,7 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
                 }
             }
         } else if ((max_x >= group->bounds_min.x && max_y >= group->bounds_min.y && max_z >= group->bounds_min.z &&
-                    group->bounds_max.x >= min_x && group->bounds_max.y > min_y && group->bounds_max.z > min_z)) {
+                    min_x <= group->bounds_max.x && min_y < group->bounds_max.y && min_z < group->bounds_max.z)) {
             local_max_x = max_x - group->origin.x;
             local_min_x = min_x - group->origin.x;
             local_max_y = max_y - group->origin.y;
@@ -18333,9 +18325,9 @@ extern "C" {
                     min_z = TerI->movement.z + TerI->position.z - 0.02f - TerI->collision_radius;
                     max_z = TerI->position.z + 0.02f + TerI->collision_radius;
                 }
-                scan_radius = NuFsqrt(
-                    (f32)(((min_x - max_x) * (min_x - max_x) + (min_y - max_y) * (min_y - max_y) + (min_z - max_z) * (min_z - max_z)) +
-                          (f64)1.02f));
+                const f32 extent_sq =
+                    (min_x - max_x) * (min_x - max_x) + (min_y - max_y) * (min_y - max_y) + (min_z - max_z) * (min_z - max_z);
+                scan_radius = NuFsqrt((f32)(extent_sq + (f64)1.02f));
                 break;
             }
         }
@@ -18383,7 +18375,7 @@ extern "C" {
                     shapes += handle[0];
                 } else if ((platform->flags & TERRAIN_PLATFORM_FLAG_ROTATING) == 0) {
                     if ((local_max_x >= group->bounds_min.x && local_max_y >= group->bounds_min.y && local_max_z >= group->bounds_min.z &&
-                         group->bounds_max.x >= local_min_x && group->bounds_max.y > local_min_y && group->bounds_max.z > local_min_z)) {
+                         local_min_x <= group->bounds_max.x && local_min_y < group->bounds_max.y && local_min_z < group->bounds_max.z)) {
                         for (i32 remaining = handle[0]; remaining > 0; --remaining, ++shapes) {
                             TERRAIN_POLYGON_INFO *shape = shapes->shape;
                             if ((local_max_x >= shape->min_x && shape->max_x > local_min_x && local_max_z >= shape->min_z &&
@@ -18435,7 +18427,7 @@ extern "C" {
                     }
                 }
             } else if ((max_x >= group->bounds_min.x && max_y >= group->bounds_min.y && max_z >= group->bounds_min.z &&
-                        group->bounds_max.x >= min_x && group->bounds_max.y > min_y && group->bounds_max.z > min_z)) {
+                        min_x <= group->bounds_max.x && min_y < group->bounds_max.y && min_z < group->bounds_max.z)) {
                 local_max_x = max_x - group->origin.x;
                 local_min_x = min_x - group->origin.x;
                 local_max_y = max_y - group->origin.y;
@@ -18918,7 +18910,7 @@ extern "C" {
                         batch->header.max_z > local_min_z) {
                         for (i32 remaining = count; remaining > 0; --remaining, ++source) {
                             if (!(local_max_x >= source->min_x && source->max_x > local_min_x && local_max_z >= source->min_z &&
-                                  source->max_z > local_min_z && local_max_y >= source->min_y && source->max_y > local_min_y)) {
+                                  source->max_z > local_min_z && local_max_y >= source->min_y && local_min_y < source->max_y)) {
                                 continue;
                             }
                             platinrange = 1;
@@ -20460,8 +20452,13 @@ extern "C" {
             }
             if (result == 0) {
                 ratio = requested_scale / debtab[effect_index]->scale;
-                closest_distance = ratio <= 1.0f ? 1.0f - ratio : ratio - 1.0;
+                if (ratio <= 1.0f) {
+                    ratio = 1.0f - ratio;
+                } else {
+                    ratio = ratio - 1.0;
+                }
                 closest_index = effect_index;
+                closest_distance = ratio;
                 for (i = 1; i < debinf_count; ++i) {
                     if (debtab[i] != NULL && debtab[i]->base_effect_index == effect_index) {
                         ratio = TerrainDivideNonzeroPC(requested_scale, debtab[i]->scale);
@@ -20472,42 +20469,44 @@ extern "C" {
                         }
                     }
                 }
-                result = closest_index;
-                if (result == 0 || !(closest_distance < (f64)0.1f)) {
-                    for (result = 1; result < debinf_count; ++result) {
-                        if (debtab[result] == NULL) {
+                if (closest_index != 0 && closest_distance < (f64)0.1f) {
+                    result = closest_index;
+                } else {
+                    for (i = 1; i < debinf_count; ++i) {
+                        if (debtab[i] == NULL) {
+                            result = i;
+                            debtab[result] = &effecttypes[result];
+                            *debtab[result] = *debtab[effect_index];
+                            debtab[result]->native_data = NULL;
+                            for (i = 0; i < 8; ++i) {
+                                debtab[result]->particle_keys[i] = -1;
+                            }
+                            DebrisReScale(result, requested_scale);
+                            if (debtab[result]->time_group == DEBRIS_DRAW_PANEL) {
+                                debtab[result]->last_render_time = panelglobaltime;
+                            } else {
+                                debtab[result]->last_render_time = globaltime;
+                            }
+                            debtab[result]->scale = requested_scale;
+                            debtab[result]->base_effect_index = effect_index;
+                            if (strlen(debtab[effect_index]->name) <= 12) {
+                                sprintf(debtab[result]->name, "%s%03d", debtab[effect_index]->name, result);
+                            } else {
+                                sprintf(shortened, "%s", debtab[effect_index]->name);
+                                shortened[12] = 0;
+                                sprintf(debtab[result]->name, "%s%03d", shortened, result);
+                            }
+                            ++edpp_types_used;
+                            for (i = 0; i < EDPP_SCALE_TYPES; ++i) {
+                                if (debscale[i].scale == 0.0f) {
+                                    debscale[i].base_effect_index = effect_index;
+                                    debscale[i].scale = requested_scale;
+                                    debscale[i].scaled_effect_index = result;
+                                    break;
+                                }
+                            }
                             break;
                         }
-                    }
-                    if (result < debinf_count) {
-                        debtab[result] = &effecttypes[result];
-                        *debtab[result] = *debtab[effect_index];
-                        debtab[result]->native_data = NULL;
-                        for (i = 0; i < 8; ++i) {
-                            debtab[result]->particle_keys[i] = -1;
-                        }
-                        DebrisReScale(result, requested_scale);
-                        debtab[result]->last_render_time = debtab[result]->time_group == DEBRIS_DRAW_PANEL ? panelglobaltime : globaltime;
-                        debtab[result]->scale = requested_scale;
-                        debtab[result]->base_effect_index = effect_index;
-                        if (strlen(debtab[effect_index]->name) <= 12) {
-                            sprintf(debtab[result]->name, "%s%03d", debtab[effect_index]->name, result);
-                        } else {
-                            sprintf(shortened, "%s", debtab[effect_index]->name);
-                            shortened[12] = 0;
-                            sprintf(debtab[result]->name, "%s%03d", shortened, result);
-                        }
-                        ++edpp_types_used;
-                        for (i = 0; i < EDPP_SCALE_TYPES; ++i) {
-                            if (debscale[i].scale == 0.0f) {
-                                debscale[i].base_effect_index = effect_index;
-                                debscale[i].scale = requested_scale;
-                                debscale[i].scaled_effect_index = result;
-                                break;
-                            }
-                        }
-                    } else {
-                        result = 0;
                     }
                     if (result == 0) {
                         result = closest_index;
@@ -20739,13 +20738,13 @@ extern "C" {
                                ? effect->frequency / debris_thinning_level
                                : effect->frequency / (effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level));
         key->emission_epoch = emission_time;
-        emission_time += interval;
-        while (emission_time < end_time && ++count < 1000) {
-            DEBRISPARTICLE *particle = key->generator(key, effect, emission_time);
+        duration = emission_time + interval;
+        while (duration < end_time && ++count < 1000) {
+            DEBRISPARTICLE *particle = key->generator(key, effect, duration);
             if (effect->process_spheres != 0 && particle != NULL) {
-                DebrisProcessSpheres(particle, emission_time, effect, key, 0);
+                DebrisProcessSpheres(particle, duration, effect, key, 0);
             }
-            emission_time = interval + key->emission_epoch;
+            duration = interval + key->emission_epoch;
         }
     }
 
@@ -20807,6 +20806,7 @@ extern "C" {
         DEBRIS_RENDER_CHUNK *chunk;
         NUMTX matrix;
         NUVEC position;
+        i32 visible;
         i32 drawn = 0;
         if (debris_suspended != 0) {
             return;
@@ -20837,9 +20837,9 @@ extern "C" {
                     continue;
                 }
             }
+            visible = 1;
             if (key != NULL) {
                 i32 assigned = 0;
-                i32 visible = 1;
                 i32 i;
                 for (i = 0; i < 8; ++i) {
                     if (effect->particle_keys[i] != -1 && &debkeydata[effect->particle_keys[i]] == key) {
@@ -21450,22 +21450,18 @@ extern "C" {
         if (edanim_params_used == 64) {
             return -1;
         }
-        index = edanim_next_param;
-        start = index;
-        if (AnimParams[index].instance_id != -1) {
-            do {
-                if (++index > 64) {
-                    index = 0;
-                }
-                if (index == start) {
-                    edanim_next_param = index;
-                    return -1;
-                }
-            } while (AnimParams[index].instance_id != -1);
-            edanim_next_param = index;
+        start = edanim_next_param;
+        while (AnimParams[edanim_next_param].instance_id != -1) {
+            edanim_next_param++;
+            if (edanim_next_param > 64) {
+                edanim_next_param = 0;
+            }
+            if (edanim_next_param == start) {
+                return -1;
+            }
         }
-        AnimParams[index].instance_id = instance_id;
-        AnimParams[index].effect_count = 0;
+        AnimParams[edanim_next_param].instance_id = instance_id;
+        AnimParams[edanim_next_param].effect_count = 0;
         NuGScnGetSpecial(&special, edbits_base_scene, instance_id);
         AnimParams[edanim_next_param].platform_id = FindPlatInst(NuSpecialGetInstanceix(&special));
         AnimParams[edanim_next_param].bounce_impulse = 0.0f;
@@ -24148,164 +24144,168 @@ extern "C" {
         EdFileSetReadWrongEndianess(1);
 
         version = EdFileReadInt();
-        if (version < 5 || version > 41) {
+        if (version < 5) {
             EdFileSetReadWrongEndianess(0);
             EdFileClose();
             return -1;
         }
+        if (version <= 41) {
+            edpp_page_used[page_index] = 1;
+            EdppPageScenes[page_index] = scene;
 
-        edpp_page_used[page_index] = 1;
-        EdppPageScenes[page_index] = scene;
-
-        requested = EdFileReadInt();
-        if (requested + edpp_types_used > debinf_count) {
-            skipped = requested + edpp_types_used - debinf_count;
-            requested = debinf_count - edpp_types_used;
-            EdppTypesError = 300;
-        }
-
-        for (n = 0; n < requested; n++) {
-            while (debtab[type_index] != NULL) {
-                type_index++;
+            requested = EdFileReadInt();
+            if (requested + edpp_types_used > debinf_count) {
+                skipped = requested + edpp_types_used - debinf_count;
+                requested = debinf_count - edpp_types_used;
+                EdppTypesError = 300;
             }
-            FileLoadSingleEffectType(&effecttypes[type_index], version, flag);
-            effecttypes[type_index].page = (u8)(page_index);
-            effecttypes[type_index].native_data = NULL;
-            effecttypes[type_index].last_render_time = 0.0f;
-            debtab[type_index] = &effecttypes[type_index];
-            UpdateTotalPtls(debtab[type_index]);
-            edpp_types_used++;
-        }
 
-        for (n = 0; n < skipped; ++n) {
-            FileLoadSingleEffectType(&discarded, version, flag);
-        }
-
-        if (original_flag == 1 || original_flag == 2) {
-            i32 instance_index;
-            i32 instances = EdFileReadInt();
-            if (instances + edpp_instances_used > 512) {
-                instances = 512 - edpp_instances_used;
+            for (n = 0; n < requested; n++) {
+                while (debtab[type_index] != NULL) {
+                    type_index++;
+                }
+                FileLoadSingleEffectType(&effecttypes[type_index], version, flag);
+                effecttypes[type_index].page = (u8)(page_index);
+                effecttypes[type_index].native_data = NULL;
+                effecttypes[type_index].last_render_time = 0.0f;
+                debtab[type_index] = &effecttypes[type_index];
+                UpdateTotalPtls(debtab[type_index]);
+                edpp_types_used++;
             }
-            edpp_num_orphans = 0;
-            instance_index = 0;
-            for (n = 0; n < instances; ++n) {
-                i32 index;
-                while (edpp_ptls[instance_index].instance_id != -1) {
-                    ++instance_index;
-                }
-                index = instance_index;
-                edpp_ptls[index].page = (i8)(page_index);
-                edpp_ptls[index].position.x = EdFileReadFloat();
-                edpp_ptls[index].position.y = EdFileReadFloat();
-                edpp_ptls[index].position.z = EdFileReadFloat();
-                if (version < 7) {
-                    edpp_ptls[index].rotation_z = 0;
-                    edpp_ptls[index].rotation_y = 0;
-                    edpp_ptls[index].emitter_rotation_z = (i16)(EdFileReadInt());
-                    edpp_ptls[index].emitter_rotation_y = (i16)(EdFileReadInt());
-                } else {
-                    edpp_ptls[index].rotation_z = EdFileReadShort();
-                    edpp_ptls[index].rotation_y = EdFileReadShort();
-                    edpp_ptls[index].emitter_rotation_z = EdFileReadShort();
-                    edpp_ptls[index].emitter_rotation_y = EdFileReadShort();
-                }
-                if (version >= 22) {
-                    edpp_ptls[index].emitter_rotation_x = EdFileReadShort();
-                } else {
-                    edpp_ptls[index].emitter_rotation_x = 0;
-                }
-                if (version >= 34) {
-                    edpp_ptls[index].start_offset = EdFileReadFloat();
-                } else if (version >= 8) {
-                    edpp_ptls[index].start_offset = (f32)(EdFileReadInt()) / 60.0f;
-                } else {
-                    edpp_ptls[index].start_offset = 0.0f;
-                }
-                EdFileRead(edpp_ptls[index].name, 16);
-                edpp_ptls[index].instance_id = EDPP_SHELVED;
-                edpp_ptls[index].effect_index = LookupDebrisEffectPageOnly(edpp_ptls[index].name, (char)(page_index));
-                if (edpp_ptls[index].effect_index == -1) {
-                    ++edpp_num_orphans;
-                }
 
-                if (version >= 9) {
-                    edpp_ptls[index].switch_type = EdFileReadInt();
-                    edpp_ptls[index].switch_id = EdFileReadInt();
-                    edpp_ptls[index].switch_variable = EdFileReadFloat();
-                } else {
-                    edpp_ptls[index].switch_type = 0;
-                    edpp_ptls[index].switch_id = -1;
-                    edpp_ptls[index].switch_variable = 0.0f;
+            for (n = 0; n < skipped; ++n) {
+                FileLoadSingleEffectType(&discarded, version, flag);
+            }
+
+            if (original_flag == 1 || original_flag == 2) {
+                i32 instance_index;
+                i32 instances = EdFileReadInt();
+                if (instances + edpp_instances_used > 512) {
+                    instances = 512 - edpp_instances_used;
                 }
-                if (version >= 12) {
-                    edpp_ptls[index].reflection_rotation_z = EdFileReadShort();
-                    edpp_ptls[index].reflection_rotation_y = EdFileReadShort();
-                    edpp_ptls[index].reflection_offset = EdFileReadFloat();
-                } else {
-                    edpp_ptls[index].reflection_rotation_z = 0;
-                    edpp_ptls[index].reflection_rotation_y = 0;
-                    edpp_ptls[index].reflection_offset = 0.0f;
-                }
-                if (version >= 13) {
-                    edpp_ptls[index].reflection_bounce = EdFileReadFloat();
-                } else {
-                    edpp_ptls[index].reflection_bounce = 0.9f;
-                }
-                if (version >= 15) {
-                    edpp_ptls[index].render_group = EdFileReadShort();
-                } else {
-                    edpp_ptls[index].render_group = 0;
-                }
-                if (version >= 27) {
-                    edpp_ptls[index].render_priority = EdFileReadUnsignedShort();
-                    edpp_ptls[index].dynamic_priority = EdFileReadChar();
-                } else {
-                    edpp_ptls[index].render_priority = 20000;
-                    if (edpp_ptls[index].effect_index != -1) {
-                        u8 particle_type = debtab[edpp_ptls[index].effect_index]->particle_type;
-                        if (particle_type == DEBRIS_PARTICLE_MODULATIVE) {
-                            edpp_ptls[index].render_priority = 40000;
-                        } else if (particle_type == DEBRIS_PARTICLE_SUBTRACTIVE) {
-                            edpp_ptls[index].render_priority = 30000;
-                        } else if (particle_type == DEBRIS_PARTICLE_ADDITIVE) {
-                            edpp_ptls[index].render_priority = 20000;
-                        } else if (particle_type == DEBRIS_PARTICLE_GLASS) {
-                            edpp_ptls[index].render_priority = 10000;
-                        }
+                edpp_num_orphans = 0;
+                instance_index = 0;
+                for (n = 0; n < instances; ++n) {
+                    i32 index;
+                    while (edpp_ptls[instance_index].instance_id != -1) {
+                        ++instance_index;
                     }
-                    edpp_ptls[index].dynamic_priority = 0;
-                }
-                if (version >= 36) {
-                    edpp_ptls[index].detail_levels = EdFileReadChar();
-                } else {
-                    edpp_ptls[index].detail_levels = 7;
-                }
-                if (version >= 38) {
-                    edpp_ptls[index].facing_mode = EdFileReadChar();
-                    edpp_ptls[index].facing_rotation_x = EdFileReadShort();
-                    edpp_ptls[index].facing_rotation_y = EdFileReadShort();
-                } else {
-                    edpp_ptls[index].facing_mode = 0;
-                    edpp_ptls[index].facing_rotation_x = 0;
-                    edpp_ptls[index].facing_rotation_y = 0;
-                }
-                ++edpp_instances_used;
-            }
-        }
+                    index = instance_index;
+                    edpp_ptls[index].page = (i8)(page_index);
+                    edpp_ptls[index].position.x = EdFileReadFloat();
+                    edpp_ptls[index].position.y = EdFileReadFloat();
+                    edpp_ptls[index].position.z = EdFileReadFloat();
+                    if (version < 7) {
+                        edpp_ptls[index].rotation_z = 0;
+                        edpp_ptls[index].rotation_y = 0;
+                        edpp_ptls[index].emitter_rotation_z = (i16)(EdFileReadInt());
+                        edpp_ptls[index].emitter_rotation_y = (i16)(EdFileReadInt());
+                    } else {
+                        edpp_ptls[index].rotation_z = EdFileReadShort();
+                        edpp_ptls[index].rotation_y = EdFileReadShort();
+                        edpp_ptls[index].emitter_rotation_z = EdFileReadShort();
+                        edpp_ptls[index].emitter_rotation_y = EdFileReadShort();
+                    }
+                    if (version >= 22) {
+                        edpp_ptls[index].emitter_rotation_x = EdFileReadShort();
+                    } else {
+                        edpp_ptls[index].emitter_rotation_x = 0;
+                    }
+                    if (version >= 34) {
+                        edpp_ptls[index].start_offset = EdFileReadFloat();
+                    } else if (version >= 8) {
+                        edpp_ptls[index].start_offset = (f32)(EdFileReadInt()) / 60.0f;
+                    } else {
+                        edpp_ptls[index].start_offset = 0.0f;
+                    }
+                    EdFileRead(edpp_ptls[index].name, 16);
+                    edpp_ptls[index].instance_id = EDPP_SHELVED;
+                    edpp_ptls[index].effect_index = LookupDebrisEffectPageOnly(edpp_ptls[index].name, (char)(page_index));
+                    if (edpp_ptls[index].effect_index == -1) {
+                        ++edpp_num_orphans;
+                    }
 
+                    if (version >= 9) {
+                        edpp_ptls[index].switch_type = EdFileReadInt();
+                        edpp_ptls[index].switch_id = EdFileReadInt();
+                        edpp_ptls[index].switch_variable = EdFileReadFloat();
+                    } else {
+                        edpp_ptls[index].switch_type = 0;
+                        edpp_ptls[index].switch_id = -1;
+                        edpp_ptls[index].switch_variable = 0.0f;
+                    }
+                    if (version >= 12) {
+                        edpp_ptls[index].reflection_rotation_z = EdFileReadShort();
+                        edpp_ptls[index].reflection_rotation_y = EdFileReadShort();
+                        edpp_ptls[index].reflection_offset = EdFileReadFloat();
+                    } else {
+                        edpp_ptls[index].reflection_rotation_z = 0;
+                        edpp_ptls[index].reflection_rotation_y = 0;
+                        edpp_ptls[index].reflection_offset = 0.0f;
+                    }
+                    if (version >= 13) {
+                        edpp_ptls[index].reflection_bounce = EdFileReadFloat();
+                    } else {
+                        edpp_ptls[index].reflection_bounce = 0.9f;
+                    }
+                    if (version >= 15) {
+                        edpp_ptls[index].render_group = EdFileReadShort();
+                    } else {
+                        edpp_ptls[index].render_group = 0;
+                    }
+                    if (version >= 27) {
+                        edpp_ptls[index].render_priority = EdFileReadUnsignedShort();
+                        edpp_ptls[index].dynamic_priority = EdFileReadChar();
+                    } else {
+                        edpp_ptls[index].render_priority = 20000;
+                        if (edpp_ptls[index].effect_index != -1) {
+                            u8 particle_type = debtab[edpp_ptls[index].effect_index]->particle_type;
+                            if (particle_type == DEBRIS_PARTICLE_MODULATIVE) {
+                                edpp_ptls[index].render_priority = 40000;
+                            } else if (particle_type == DEBRIS_PARTICLE_SUBTRACTIVE) {
+                                edpp_ptls[index].render_priority = 30000;
+                            } else if (particle_type == DEBRIS_PARTICLE_ADDITIVE) {
+                                edpp_ptls[index].render_priority = 20000;
+                            } else if (particle_type == DEBRIS_PARTICLE_GLASS) {
+                                edpp_ptls[index].render_priority = 10000;
+                            }
+                        }
+                        edpp_ptls[index].dynamic_priority = 0;
+                    }
+                    if (version >= 36) {
+                        edpp_ptls[index].detail_levels = EdFileReadChar();
+                    } else {
+                        edpp_ptls[index].detail_levels = 7;
+                    }
+                    if (version >= 38) {
+                        edpp_ptls[index].facing_mode = EdFileReadChar();
+                        edpp_ptls[index].facing_rotation_x = EdFileReadShort();
+                        edpp_ptls[index].facing_rotation_y = EdFileReadShort();
+                    } else {
+                        edpp_ptls[index].facing_mode = 0;
+                        edpp_ptls[index].facing_rotation_x = 0;
+                        edpp_ptls[index].facing_rotation_y = 0;
+                    }
+                    ++edpp_instances_used;
+                }
+            }
+
+            EdFileSetReadWrongEndianess(0);
+            EdFileClose();
+            edppDetermineNearest(1.0f);
+
+            if (original_flag == 0) {
+                edbits_particle_general_page = page_index;
+            } else if (original_flag == 5) {
+                edbits_particle_char_page = page_index;
+            } else if (original_flag == 1) {
+                edbits_particle_level_page = page_index;
+            }
+            return page_index;
+        }
         EdFileSetReadWrongEndianess(0);
         EdFileClose();
-        edppDetermineNearest(1.0f);
-
-        if (original_flag == 0) {
-            edbits_particle_general_page = page_index;
-        } else if (original_flag == 5) {
-            edbits_particle_char_page = page_index;
-        } else if (original_flag == 1) {
-            edbits_particle_level_page = page_index;
-        }
-        return page_index;
+        return -1;
     }
 
     static __inline void edppDebrisSetTrigger(i32 handle, i32 first, i32 second, f32 variable) {
@@ -24549,8 +24549,8 @@ extern "C" {
         TerI = query;
         i16 *output = reinterpret_cast<i16 *>(TerI->scan_list_storage);
         while (*input > 0) {
-            output[0] = input[0];
             i32 remaining = input[0];
+            output[0] = input[0];
             output[1] = input[1];
             output += 2;
             input += 2;
@@ -24928,8 +24928,7 @@ extern "C" void NewTerrainScaleYMask(NUVEC *position, NUVEC *movement, u8 *hit_f
                     wall_limit = 0.707f;
                 }
 
-                TERRAIN_GROUP *group = &CurrentTerrain->groups[TerI->terrain_group_index];
-                if (group->chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
+                if (CurrentTerrain->groups[TerI->terrain_group_index].chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
                     wall_limit =
                         (TerI->hit_type & TERRAIN_HIT_TYPE_CLASS_MASK) > TERRAIN_HIT_TYPE_FACE && (f64)0.95f > wall_limit ? 0.98f : 0.707f;
                 } else {
@@ -24949,8 +24948,10 @@ extern "C" void NewTerrainScaleYMask(NUVEC *position, NUVEC *movement, u8 *hit_f
                     wall_limit = 1.1f;
                 }
 
-                if (TerI->impact_normal.y >= wall_limit && group->chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
-                    CurrentTerrain->platforms[group->scene_index].flags |= TERRAIN_PLATFORM_FLAG_COLLIDED;
+                if (TerI->impact_normal.y >= wall_limit &&
+                    CurrentTerrain->groups[TerI->terrain_group_index].chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
+                    CurrentTerrain->platforms[CurrentTerrain->groups[TerI->terrain_group_index].scene_index].flags |=
+                        TERRAIN_PLATFORM_FLAG_COLLIDED;
                 }
             }
 
@@ -25394,125 +25395,127 @@ extern "C" {
         if (EdFileOpen(path, 0)) {
             EdFileSetReadWrongEndianess(1);
             version = EdFileReadInt();
-            if (version > 9 || version < 1) {
+            if (version > 9) {
                 EdFileSetReadWrongEndianess(0);
                 EdFileClose();
                 return -1;
             }
-            if (version >= 9) {
-                edgra_global_fadein = EdFileReadFloat();
-                edgra_global_fadeout = EdFileReadFloat();
-            } else {
-                edgra_global_fadein = 15.0f;
-                edgra_global_fadeout = 25.0f;
-            }
-            clump_count = EdFileReadInt();
-            if (clump_count + edgra_clumps_used > EDGRA_MAX_CLUMPS) {
-                clump_count = EDGRA_MAX_CLUMPS - edgra_clumps_used;
-            }
-            matrix_count = version >= 8 ? EdFileReadInt() : 0x3000;
-            vector_cursor =
-                edbits_editmode == 1 && edgra_vecbuffer != NULL ? (u32)edgra_vecbuffer : matrix_base + matrix_count * sizeof(NUMTX);
-            slot = 0;
-            for (file_index = 0; file_index < clump_count; ++file_index) {
-                PC_EDGRACLUMP *clump;
-                char name[20];
-                i32 skipped_individuals;
-                i32 individual;
-                i32 element;
-                /* Proceeds with the limit record if no free slot was found. */
-                while (GrassClumps[slot].element_count != 0 && slot < EDGRA_MAX_CLUMPS) {
-                    ++slot;
-                }
-                clump = &GrassClumps[slot];
-                EdFileRead(name, sizeof(name));
-                clump->special_index = edbitsLookupInstance(name, (NUGSCN *)scene);
-                clump->element_count = EdFileReadInt();
-                clump->position.x = EdFileReadFloat();
-                clump->position.y = EdFileReadFloat();
-                clump->position.z = EdFileReadFloat();
-                clump->size = EdFileReadFloat();
-                clump->wind = EdFileReadFloat();
-                if (version >= 2) {
-                    clump->flags = EdFileReadInt();
+            if (version >= 1) {
+                if (version >= 9) {
+                    edgra_global_fadein = EdFileReadFloat();
+                    edgra_global_fadeout = EdFileReadFloat();
                 } else {
-                    clump->flags = 1;
+                    edgra_global_fadein = 15.0f;
+                    edgra_global_fadeout = 25.0f;
                 }
-                if (version >= 3) {
-                    clump->bend_height = EdFileReadFloat();
-                } else {
-                    clump->bend_height = 1.0f;
+                clump_count = EdFileReadInt();
+                if (clump_count + edgra_clumps_used > EDGRA_MAX_CLUMPS) {
+                    clump_count = EDGRA_MAX_CLUMPS - edgra_clumps_used;
                 }
-                clump->page = (u8)page;
-                if (version >= 5) {
-                    clump->area_shape = (u8)EdFileReadChar();
-                    clump->distribution = (u8)EdFileReadChar();
-                } else {
-                    clump->area_shape = 1;
-                    clump->distribution = 1;
-                }
-                if (version >= 6) {
-                    clump->kind = (u8)EdFileReadChar();
-                } else {
-                    clump->kind = 1;
-                }
-                if (version >= 4) {
-                    clump->seed = EdFileReadInt();
-                    clump->min_model_size = EdFileReadFloat();
-                    clump->max_model_size = EdFileReadFloat();
-                } else {
-                    clump->seed = 0;
-                    clump->min_model_size = 0.2f;
-                    clump->max_model_size = 1.7625f;
-                }
-                if (version >= 5) {
-                    clump->rotation_z = EdFileReadShort();
-                    clump->rotation_y = EdFileReadShort();
-                } else {
-                    clump->rotation_z = 0;
-                    clump->rotation_y = 0;
-                }
-                if (version >= 6) {
-                    clump->near_distance = EdFileReadFloat();
-                    clump->far_distance = EdFileReadFloat();
-                } else {
-                    clump->near_distance = 15.0f;
-                    clump->far_distance = 25.0f;
-                }
-                if (version >= 7) {
-                    clump->follow_terrain = (u8)EdFileReadChar();
-                    clump->follow_slope = (u8)EdFileReadChar();
-                    clump->terrain_offset = EdFileReadFloat();
-                } else if (clump->kind == 1) {
-                    clump->follow_terrain = 0;
-                    clump->follow_slope = 0;
-                    clump->terrain_offset = 0.0f;
-                    clump->near_distance = 20.0f;
-                    clump->far_distance = 20.0f;
-                } else if (clump->kind == 2) {
-                    clump->follow_terrain = 1;
-                    clump->follow_slope = 1;
-                    clump->terrain_offset = 0.05f;
-                } else if (clump->kind == 3) {
-                    clump->follow_terrain = 0;
-                    clump->follow_slope = 0;
-                    clump->terrain_offset = 0.0f;
-                }
-                if (version >= 6 && clump->kind == 3) {
-                    individual = 0;
-                    skipped_individuals = 0;
-                    if (edgra_ind_clumps_used == EDGRA_MAX_INDIVIDUAL_CLUMPS) {
-                        skipped_individuals = clump->element_count;
-                        clump->element_count = 0;
+                matrix_count = version >= 8 ? EdFileReadInt() : 0x3000;
+                vector_cursor =
+                    edbits_editmode == 1 && edgra_vecbuffer != NULL ? (u32)edgra_vecbuffer : matrix_base + matrix_count * sizeof(NUMTX);
+                slot = 0;
+                for (file_index = 0; file_index < clump_count; ++file_index) {
+                    PC_EDGRACLUMP *clump;
+                    char name[20];
+                    i32 skipped_individuals;
+                    i32 individual;
+                    i32 element;
+                    /* Proceeds with the limit record if no free slot was found. */
+                    while (GrassClumps[slot].element_count != 0 && slot < EDGRA_MAX_CLUMPS) {
+                        ++slot;
+                    }
+                    clump = &GrassClumps[slot];
+                    EdFileRead(name, sizeof(name));
+                    clump->special_index = edbitsLookupInstance(name, (NUGSCN *)scene);
+                    clump->element_count = EdFileReadInt();
+                    clump->position.x = EdFileReadFloat();
+                    clump->position.y = EdFileReadFloat();
+                    clump->position.z = EdFileReadFloat();
+                    clump->size = EdFileReadFloat();
+                    clump->wind = EdFileReadFloat();
+                    if (version >= 2) {
+                        clump->flags = EdFileReadInt();
                     } else {
-                        while (IndGrassClumpsUsed[individual] != 0) {
-                            ++individual;
-                        }
-                        clump->individual_index = (i16)individual;
-                        IndGrassClumpsUsed[individual] = 1;
-                        if (clump->element_count > EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP) {
-                            skipped_individuals = clump->element_count - EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP;
-                            clump->element_count = EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP;
+                        clump->flags = 1;
+                    }
+                    if (version >= 3) {
+                        clump->bend_height = EdFileReadFloat();
+                    } else {
+                        clump->bend_height = 1.0f;
+                    }
+                    clump->page = (u8)page;
+                    if (version >= 5) {
+                        clump->area_shape = (u8)EdFileReadChar();
+                        clump->distribution = (u8)EdFileReadChar();
+                    } else {
+                        clump->area_shape = 1;
+                        clump->distribution = 1;
+                    }
+                    if (version >= 6) {
+                        clump->kind = (u8)EdFileReadChar();
+                    } else {
+                        clump->kind = 1;
+                    }
+                    if (version >= 4) {
+                        clump->seed = EdFileReadInt();
+                        clump->min_model_size = EdFileReadFloat();
+                        clump->max_model_size = EdFileReadFloat();
+                    } else {
+                        clump->seed = 0;
+                        clump->min_model_size = 0.2f;
+                        clump->max_model_size = 1.7625f;
+                    }
+                    if (version >= 5) {
+                        clump->rotation_z = EdFileReadShort();
+                        clump->rotation_y = EdFileReadShort();
+                    } else {
+                        clump->rotation_z = 0;
+                        clump->rotation_y = 0;
+                    }
+                    if (version >= 6) {
+                        clump->near_distance = EdFileReadFloat();
+                        clump->far_distance = EdFileReadFloat();
+                    } else {
+                        clump->near_distance = 15.0f;
+                        clump->far_distance = 25.0f;
+                    }
+                    if (version >= 7) {
+                        clump->follow_terrain = (u8)EdFileReadChar();
+                        clump->follow_slope = (u8)EdFileReadChar();
+                        clump->terrain_offset = EdFileReadFloat();
+                    } else if (clump->kind == 1) {
+                        clump->follow_terrain = 0;
+                        clump->follow_slope = 0;
+                        clump->terrain_offset = 0.0f;
+                        clump->near_distance = 20.0f;
+                        clump->far_distance = 20.0f;
+                    } else if (clump->kind == 2) {
+                        clump->follow_terrain = 1;
+                        clump->follow_slope = 1;
+                        clump->terrain_offset = 0.05f;
+                    } else if (clump->kind == 3) {
+                        clump->follow_terrain = 0;
+                        clump->follow_slope = 0;
+                        clump->terrain_offset = 0.0f;
+                    }
+                    if (version >= 6 && clump->kind == 3) {
+                        individual = 0;
+                        skipped_individuals = 0;
+                        if (edgra_ind_clumps_used == EDGRA_MAX_INDIVIDUAL_CLUMPS) {
+                            skipped_individuals = clump->element_count;
+                            clump->element_count = 0;
+                        } else {
+                            while (IndGrassClumpsUsed[individual] != 0) {
+                                ++individual;
+                            }
+                            clump->individual_index = (i16)individual;
+                            IndGrassClumpsUsed[individual] = 1;
+                            if (clump->element_count > EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP) {
+                                skipped_individuals = clump->element_count - EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP;
+                                clump->element_count = EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP;
+                            }
                         }
                         for (element = 0; element < clump->element_count; ++element) {
                             GetIndGrassClump(individual, element)->position.x = EdFileReadFloat();
@@ -25522,62 +25525,65 @@ extern "C" {
                             GetIndGrassClump(individual, element)->rotation_z = EdFileReadShort();
                             GetIndGrassClump(individual, element)->rotation_y = EdFileReadShort();
                         }
+                        for (element = 0; element < skipped_individuals; ++element) {
+                            EdFileReadFloat();
+                            EdFileReadFloat();
+                            EdFileReadFloat();
+                            EdFileReadFloat();
+                            EdFileReadShort();
+                            EdFileReadShort();
+                        }
                     }
-                    for (element = 0; element < skipped_individuals; ++element) {
-                        EdFileReadFloat();
-                        EdFileReadFloat();
-                        EdFileReadFloat();
-                        EdFileReadFloat();
-                        EdFileReadShort();
-                        EdFileReadShort();
+                    clump->vector_buffer = (NUVEC *)vector_cursor;
+                    if (version >= 8) {
+                        edgra_page_vectors_valid[page] = 1;
+                        for (element = 0; element < clump->element_count; ++element) {
+                            clump->vector_buffer[element].x = EdFileReadFloat();
+                            clump->vector_buffer[element].y = EdFileReadFloat();
+                            clump->vector_buffer[element].z = EdFileReadFloat();
+                        }
+                    } else {
+                        edgra_page_vectors_valid[page] = 0;
+                    }
+                    if (clump->element_count < 4) {
+                        clump->element_count = 4;
+                    }
+                    if (clump->special_index == -1) {
+                        clump->element_count = 0;
+                    }
+                    if (file_index % edgra_clumpthin != 0 && edbits_editmode == 0) {
+                        clump->element_count = 0;
+                    } else if (edgra_elementthin != 1 && edbits_editmode == 0) {
+                        clump->element_count = (edgra_elementthin + clump->element_count - 1) / edgra_elementthin;
+                    }
+                    if (clump->element_count > 0) {
+                        ++edgra_clumps_used;
+                        vector_cursor += clump->element_count * sizeof(NUVEC);
+                        edgra_last_clump_in_buffer = slot;
+                        edgra_free_vecbuffer = (void *)vector_cursor;
                     }
                 }
-                clump->vector_buffer = (NUVEC *)vector_cursor;
-                if (version >= 8) {
-                    edgra_page_vectors_valid[page] = 1;
-                    for (element = 0; element < clump->element_count; ++element) {
-                        clump->vector_buffer[element].x = EdFileReadFloat();
-                        clump->vector_buffer[element].y = EdFileReadFloat();
-                        clump->vector_buffer[element].z = EdFileReadFloat();
-                    }
-                } else {
-                    edgra_page_vectors_valid[page] = 0;
+                EdFileSetReadWrongEndianess(0);
+                EdFileClose();
+                edgra_nearest = -1;
+                edgraDetermineNearestClump(1.0f);
+                edgra_page_used[page] = 1;
+                edgra_page_scene[page] = (NUGSCN *)scene;
+                edgra_page_terrain[page] = (void *)terrain;
+                if (edgra_page_vectors_valid[page]) {
+                    void *saved_terrain = TerrainGetCur();
+                    TerrainSetCur(edgra_page_terrain[page]);
+                    edgraCalculatePage((i8)page, 0);
+                    TerrainSetCur(saved_terrain);
                 }
-                if (clump->element_count < 4) {
-                    clump->element_count = 4;
+                if (edbits_editmode != 1 || edgra_vecbuffer == NULL) {
+                    buffer->addr = vector_cursor;
                 }
-                if (clump->special_index == -1) {
-                    clump->element_count = 0;
-                }
-                if (file_index % edgra_clumpthin != 0 && edbits_editmode == 0) {
-                    clump->element_count = 0;
-                } else if (edgra_elementthin != 1 && edbits_editmode == 0) {
-                    clump->element_count = (edgra_elementthin + clump->element_count - 1) / edgra_elementthin;
-                }
-                if (clump->element_count > 0) {
-                    ++edgra_clumps_used;
-                    vector_cursor += clump->element_count * sizeof(NUVEC);
-                    edgra_last_clump_in_buffer = slot;
-                    edgra_free_vecbuffer = (void *)vector_cursor;
-                }
+                return page;
             }
             EdFileSetReadWrongEndianess(0);
             EdFileClose();
-            edgra_nearest = -1;
-            edgraDetermineNearestClump(1.0f);
-            edgra_page_scene[page] = (NUGSCN *)scene;
-            edgra_page_terrain[page] = (void *)terrain;
-            edgra_page_used[page] = 1;
-            if (edgra_page_vectors_valid[page]) {
-                void *saved_scene = PCGrassTerrainScene;
-                PCGrassTerrainScene = (TERRAIN_SET *)scene;
-                edgraCalculatePage((i8)page, 0);
-                PCGrassTerrainScene = (TERRAIN_SET *)saved_scene;
-            }
-            if (edbits_editmode != 1 || edgra_vecbuffer == NULL) {
-                buffer->addr = vector_cursor;
-            }
-            return page;
+            return -1;
         }
         return -1;
     }

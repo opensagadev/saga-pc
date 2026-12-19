@@ -54,10 +54,10 @@ extern "C" {
     void ManageGameObjects(void);
     extern f32 CurrentSpeed;
 
-    extern u16 GameObjectRotationBuggyId;
-    extern u16 GameObjectRotationRadioCarId;
-    extern u16 GameObjectRotationPoliceCarId;
-    extern u16 GameObjectRotationMowerId;
+    extern i16 GameObjectRotationBuggyId;
+    extern i16 GameObjectRotationRadioCarId;
+    extern i16 GameObjectRotationPoliceCarId;
+    extern i16 GameObjectRotationMowerId;
     extern f32 AIFireIntervalMul;
     extern f32 GhostLightMul;
     extern f32 GhostLightTargetMul;

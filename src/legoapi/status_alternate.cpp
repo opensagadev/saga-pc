@@ -1807,7 +1807,7 @@ extern "C" {
                 for (i = 0; i <= StatusAltSuitIndex; i++) {
                     i32 shown = StatusAltSuitsShown & (1 << i);
                     if (i == StatusAltSuitIndex) {
-                        radius = blend = stage->step_time / stage->step_duration;
+                        blend = radius = stage->step_time / stage->step_duration;
                         radius = (1.0 - (NuTrigTable[((i32)((f64)radius * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0f) * 0.5) *
                                  StatusAltSuitRadius;
                         angle = (f64)i / 10.0 * 65536.0;
@@ -2113,21 +2113,17 @@ extern "C" {
                 break;
             case STATUS_STEP_RUNNING: {
                 f32 previous;
-                f32 accumulated;
                 SetDrawGoldBrick(packet, 1);
                 previous = stage->step_time;
                 stage->step_time += elapsed;
-                accumulated = stage->step_time;
-                if (accumulated < StatusAltStepDuration) {
+                if (stage->step_time < StatusAltStepDuration) {
                     StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
-                } else if (accumulated >= StatusAltStepDuration + StatusAltBrickPulseTime) {
-                    if (stage->step_time < (f64)StatusAltStepDuration * 2.0 + StatusAltBrickPulseTime) {
-                        StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
-                    } else if (stage->step_time > stage->step_duration - StatusAltBrickPulseTime) {
-                        StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
-                    } else {
-                        StatusAltSpin = 0;
-                    }
+                } else if (stage->step_time < StatusAltStepDuration + StatusAltBrickPulseTime) {
+                    StatusAltSpin = 0;
+                } else if (stage->step_time < (f64)StatusAltStepDuration * 2.0 + StatusAltBrickPulseTime) {
+                    StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
+                } else if (stage->step_time > stage->step_duration - StatusAltBrickPulseTime) {
+                    StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
                 } else {
                     StatusAltSpin = 0;
                 }

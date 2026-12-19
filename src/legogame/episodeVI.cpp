@@ -162,9 +162,7 @@ extern "C" {
         GIZMOBLOWUP *shield;
         GIZMOBLOWUP *blowup;
         GAMEOBJECT *player;
-        NUVEC shield_position;
         NUVEC position;
-        NUVEC direction;
         NUVEC colour;
         NUVEC delta;
         NUVEC *mid;
@@ -182,7 +180,8 @@ extern "C" {
             if (shield != NULL && (shield->status_flags & BLOWUP_STATUS_BLOWN_UP)) {
                 if ((i32)AreaTimer.time_elapsed % 3 == 0 && (i32)AreaTimer.last_time_elapsed % 3 != 0 && NuFloatRand(&GAMERAND) < 0.5f) {
                     angle = qrand();
-                    shield_position = shield->mid_position;
+                    NUVEC shield_position = shield->mid_position;
+                    NUVEC direction;
                     direction.x = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
                     direction.y = 0.0f;
                     direction.z = NuTrigTable[(angle >> 1) & 0x7fff];
@@ -561,8 +560,8 @@ extern "C" {
                 if (animation == NULL || !(animation->ltime > 1.0f)) {
                     continue;
                 }
-                floor_position = NuSpecialGetDrawPos(&hspecial_efloor[floor]);
                 floor_active = 1;
+                floor_position = NuSpecialGetDrawPos(&hspecial_efloor[floor]);
                 radius = EmperorFloorRadius;
                 for (i = 0; i < 2; ++i) {
                     GAMEOBJECT *player;
@@ -1530,16 +1529,16 @@ extern "C" {
                   object->player.rider != NULL && object->player.rider->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER)) {
                 continue;
             }
-            if (object->id == (u16)id_TRACTOR) {
+            if (object->id == id_TRACTOR) {
                 changedTractor = ~prevOnTractor;
                 onTractor = 0xff;
-            } else if (object->id == (u16)id_TAUNTAUN) {
+            } else if (object->id == id_TAUNTAUN) {
                 changedTaunTaun = ~prevOnTaunTaun;
                 onTaunTaun = 0xff;
-            } else if (object->id == (u16)id_MOONCAR) {
+            } else if (object->id == id_MOONCAR) {
                 changedMoonCar = ~prevOnMoonCar;
                 onMoonCar = 0xff;
-            } else if (object->id == (u16)id_TOWNCAR) {
+            } else if (object->id == id_TOWNCAR) {
                 changedTownCar = ~prevOnTownCar;
                 onTownCar = 0xff;
             }
@@ -1654,13 +1653,13 @@ extern "C" {
                   object->player.rider != NULL && object->player.rider->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER)) {
                 continue;
             }
-            if (object->id == (u16)id_TAUNTAUN) {
+            if (object->id == id_TAUNTAUN) {
                 changedTaunTaun = ~prevOnTaunTaun;
                 onTaunTaun = 0xff;
-            } else if (object->id == (u16)id_FIRETRUCK) {
+            } else if (object->id == id_FIRETRUCK) {
                 changedFireTruck = ~prevOnFireTruck;
                 onFireTruck = 0xff;
-            } else if (object->id == (u16)id_LIFEBOAT) {
+            } else if (object->id == id_LIFEBOAT) {
                 changedLifeBoat = ~prevOnLifeBoat;
                 onLifeBoat = 0xff;
             }

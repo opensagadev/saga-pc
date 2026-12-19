@@ -136,7 +136,7 @@ typedef struct hub_episode_info_s {
     u16 flags;
     const char *door_name;
     const char *lock_on_name;
-    i32 force_open;
+    u8 force_open;
     u32 unknown_10;
     EPISODEDATA *data;
     GIZMO *door;
@@ -824,7 +824,7 @@ extern "C" {
             Arcade_NeedTwoPlayers_Scale = 1.5f;
             return;
         }
-        character_id = (i16)Player[player_index]->id;
+        character_id = Player[player_index]->id;
         icon = CDataList[character_id].icon_model;
         if (icon == -1) {
             return;
@@ -1356,12 +1356,12 @@ extern "C" void Hub_UpdateFreePlaySelect(void) {
                 }
                 if (select && freeplay_time[player] <= 0) {
                     if (freeplay_selected[player] == 0) {
-                        if (Collection_Got(collection->list[freeplay_i[player]].id) == 0) {
-                            GameAudio_PlaySfx(0x32, NULL, 0, 0);
-                        } else {
+                        if (Collection_Got(collection->list[freeplay_i[player]].id) != 0) {
                             freeplay_selected[player] = 1;
                             freeplay_time[player] = HubFreePlaySelectionWait;
                             GameAudio_PlaySfx(0x30, NULL, 0, 0);
+                        } else {
+                            GameAudio_PlaySfx(0x32, NULL, 0, 0);
                         }
                     } else if (freeplay_selected[player] == 1) {
                         freeplay_selected[player] = 2;
@@ -2158,7 +2158,7 @@ extern "C" void Hub_Reset(WORLDINFO *world) {
     }
     for (i32 i = 0; HubEpisodeInfo[i].episode >= 0 && HubEpisodeInfo[i].episode < 9; i++) {
         if (HubEpisodeInfo[i].door != NULL) {
-            if (Episode_CountOpenAreas(HubEpisodeInfo[i].episode, -1, Game_AreaSave) == 0 && (u8)HubEpisodeInfo[i].force_open == 0) {
+            if (Episode_CountOpenAreas(HubEpisodeInfo[i].episode, -1, Game_AreaSave) == 0 && HubEpisodeInfo[i].force_open == 0) {
                 HubEpisodeInfo[i].door->obstacle->runtime_flags |= GIZOBSTACLE_LOCKED_SHUT;
                 NuSpecialSetVisibility(&HubEpisodeInfo[i].lock_on, 0);
             } else {
@@ -3029,7 +3029,7 @@ extern "C" {
     i32 hub_bonusmode = 0;
     i32 HubDoorNewLevel = 0;
     i32 freeplay_i[2] = {0};
-    f32 HubStatsTime = 0.0f;
+    static f32 HubStatsTime = 0.0f;
     static i32 fpcount = 0;
     f32 selectmodetime = 0.0f;
     i32 HubDoorArea = 0;
@@ -3212,10 +3212,11 @@ extern "C" void Hub_Update(WORLDINFO *world) {
         HubAreaTime = 0;
     } else {
         i32 selected = -1;
-        for (i32 i = 0; HubEpisodeInfo[i].episode >= 0 && HubEpisodeInfo[i].episode < 9 && selected == -1; ++i) {
+        for (i32 i = 0; HubEpisodeInfo[i].episode >= 0 && HubEpisodeInfo[i].episode < 9; ++i) {
             if (HubEpisodeInfo[i].door != NULL &&
                 GizmoGetOutput(world->gizmo_sys, HubEpisodeInfo[i].door, HubEpisodeInfo[i].flags, 0) != 0) {
                 selected = HubEpisodeInfo[i].episode;
+                break;
             }
         }
         i32 episode_index;
@@ -3223,14 +3224,14 @@ extern "C" void Hub_Update(WORLDINFO *world) {
             if (HubEpisodeInfo[episode_index].door != NULL) {
                 if (HubEpisodeInfo[episode_index].episode != selected && selected != -1) {
                     HubEpisodeInfo[episode_index].door->obstacle->runtime_flags |= GIZOBSTACLE_LOCKED_SHUT;
-                } else if ((u8)HubEpisodeInfo[episode_index].force_open != 0 ||
+                } else if (HubEpisodeInfo[episode_index].force_open != 0 ||
                            Episode_CountOpenAreas(HubEpisodeInfo[episode_index].episode, -1, Game_AreaSave) != 0) {
                     HubEpisodeInfo[episode_index].door->obstacle->runtime_flags &= ~GIZOBSTACLE_LOCKED_SHUT;
                 }
             }
         }
         if (Missions_PartyAvailable(MissionSys) != 0) {
-            HubEpisodeInfo[8].force_open = (HubEpisodeInfo[8].force_open & ~255) | 1;
+            HubEpisodeInfo[8].force_open = 1;
             NuSpecialSetVisibility(&HubEpisodeInfo[episode_index].lock_on, 1);
         }
         HubUpdateBonusBuildIts(world);
@@ -3243,7 +3244,7 @@ extern "C" void Hub_Update(WORLDINFO *world) {
     for (i32 episode = 0; episode < 6; ++episode) {
         Episode_IsComplete(HubEpisodeInfo[episode].data, &completed);
         if (completed == HubCompletedAreas) {
-            HubAreaInfo[(episode + 1) * HubAreasPerEpisode - 1].force_open = 1;
+            HubAreaInfo[episode * HubAreasPerEpisode + HubAreasPerEpisode - 1].force_open = 1;
         }
     }
     for (i32 i = 0; HubAreaInfo[i].area_name != NULL && selected_area == -1; ++i) {
@@ -3342,8 +3343,8 @@ extern "C" void Hub_Update(WORLDINFO *world) {
                 HubMiniKitOpenTime = 0;
             }
             HubMiniKitArea = selected;
-            for (i32 i = 0; HubAreaInfo[i].area_name != NULL; ++i) {
-                if (HubAreaInfo[i].area != NULL && HubAreaInfo[i].area->index == selected) {
+            for (HUB_AREA_INFO *info = HubAreaInfo; info->area_name != NULL; ++info) {
+                if (info->area != NULL && info->area->index == HubMiniKitArea) {
                     break;
                 }
             }
@@ -5056,7 +5057,7 @@ extern "C" {
         if ((object->character_data->model_flags & CHARACTER_MODEL_ZIPUP) != 0) {
             object->ai_packet.capabilities |= 8;
         }
-        if (object->id == (u16)id_INDIANAJONES) {
+        if (object->id == id_INDIANAJONES) {
             object->ai_packet.capabilities |= 0x400;
         }
         if (object->character_model->action_animations[0xcd] != NULL) {

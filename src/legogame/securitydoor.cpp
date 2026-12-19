@@ -388,7 +388,7 @@ static void SecurityDoorStart(GAMEOBJECT *object, SECURITY_DOOR_RECORD *door, i3
     object->player.character_context = CHARACTER_CONTEXT_SECURITY;
     object->player.grapple = door;
     object->player.context_animation = ACTION_SECURITY;
-    object->player.context_duration = AnimDuration((i16)object->id, 0xad, 0.0f, 0.0f, 1);
+    object->player.context_duration = AnimDuration(object->id, 0xad, 0.0f, 0.0f, 1);
     if (object->player.context_duration <= 0.0f) {
         object->player.context_duration = 1.0f;
     }

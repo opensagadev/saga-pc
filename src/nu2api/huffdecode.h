@@ -161,9 +161,6 @@ extern "C" {
     i32 GetLineW(u16 *buffer, NUFILE file);
     extern void (*fnInterpreterError)(struct nufpar_s *parser);
     extern i32 ShowingError;
-    extern PC_NUDATFILEINFO *unpack_file_info;
-    extern NUDATOPENFILEINFO *unpack_file_odi;
-    extern i64 unpack_file_pos;
     extern FILEINFO file_info[33];
     extern FILEBUFF file_buff[4];
     extern PC_NUDATFILEINFO pc_dat_file_infos[20];
@@ -183,7 +180,7 @@ extern "C" {
     extern u16 bad_fluff[26];
     extern NUSTRINGBANK StringBank[3];
     extern i16 CurrentStringBank;
-    extern u32 nustring_format;
+    extern i32 nustring_format;
     extern u16 bad_equiv[8][2];
     i32 NuWindowsProcessMessages(void);
     extern u32 ImplodeMask[5];

@@ -562,7 +562,7 @@ void Attracto_MoveCode(WORLDINFO *world, GAMEOBJECT *object) {
             }
         }
         KeepPointOnScreen(&object->player.external_force, &object->player.launch_origin);
-        Batarang_GetSightInfo((i16)object->id, &red, &green, &blue, NULL);
+        Batarang_GetSightInfo(object->id, &red, &green, &blue, NULL);
         AddGameMessage("[  ]", &object->player.external_force, 1.0f, NULL, 0.0f, red, green, blue, GAMEMSG_ONE_FRAME | GAMEMSG_KEEP, 0.0f);
         return;
     }

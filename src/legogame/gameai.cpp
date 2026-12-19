@@ -147,7 +147,7 @@ void GameCreatureOpponentSelection(AISYS *system, i32 count, APIOBJECT **objects
     APIOBJECT *baddy;
     i32 have_distance;
     GAMEOBJECT *baddy_object;
-    u16 baddy_id;
+    i16 baddy_id;
     AIPACKET *packet;
     f32 metric;
     u64 bit;
@@ -268,13 +268,13 @@ void GameCreatureOpponentSelection(AISYS *system, i32 count, APIOBJECT **objects
                     }
                     baddy_object = baddy->owner;
                     baddy_id = baddy_object->id;
-                    if (baddy_id == (u16)id_JAWA || baddy_id == (u16)id_UGNAUGHT) {
+                    if (baddy_id == id_JAWA || baddy_id == id_UGNAUGHT) {
                         if (!ZapTarget(goody->owner)) {
                             baddy->owner->excluded_opponents |= (u64)1 << goody->object_id;
                         }
                     } else if ((goody->character_data->model_flags & CHARACTER_MODEL_UNTARGETABLE) ||
                                ((((u8 *)&baddy_object->portal_flags)[3] & 1) && goody->owner != player && goody->owner != player2) ||
-                               (goody->owner->id == id_DRAGBOMB && baddy_id != (u16)id_ATAT)) {
+                               (goody->owner->id == id_DRAGBOMB && baddy_id != id_ATAT)) {
                         baddy_object->excluded_opponents |= (u64)1 << goody->object_id;
                     }
                     if (!(baddy->owner->excluded_opponents & ((u64)1 << goody->object_id))) {
@@ -305,7 +305,7 @@ void GameCreatureOpponentSelection(AISYS *system, i32 count, APIOBJECT **objects
                             }
                         }
                     }
-                    if (baddy->owner->id == (u16)id_JAWA || baddy->owner->id == (u16)id_UGNAUGHT ||
+                    if (baddy->owner->id == id_JAWA || baddy->owner->id == id_UGNAUGHT ||
                         (baddy->character_data->model_flags & CHARACTER_MODEL_UNTARGETABLE)) {
                         goody->owner->excluded_opponents |= (u64)1 << baddy->object_id;
                     }
@@ -520,13 +520,13 @@ i32 CanFightLikeAJedi(GAMEOBJECT *object) {
     if (CharCategory_IsCategory(object, 0) != 0) {
         return 1;
     }
-    if (object->id == (u16)id_GRIEVOUS) {
+    if (object->id == id_GRIEVOUS) {
         return 1;
     }
-    if (object->id == (u16)id_BODYGUARD) {
+    if (object->id == id_BODYGUARD) {
         return 1;
     }
-    return object->id == (u16)id_IMPERIALGUARD;
+    return object->id == id_IMPERIALGUARD;
 }
 
 static void CreatureInteractionOrbit(APIOBJECT *object, NUVEC *difference, APIOBJECT *centre, f32 radius) {
@@ -1853,7 +1853,7 @@ GAMEOBJECT *AddDynamicCreature(i32 model, NUVEC *position, i32 angle, char *scri
     if (position == NULL && spline == NULL) {
         return NULL;
     }
-    if (NOAICREATURES != 0 && model != (i16)id_DRAGBOMB) {
+    if (NOAICREATURES != 0 && model != id_DRAGBOMB) {
         return NULL;
     }
     if (Arcade_GetMode(NULL) == 0 || (u32)model > 0x153 || apicharsys->playermodelids[model] == -1) {
@@ -2461,7 +2461,7 @@ void GameAIProcess(void) {
             if (object->player.character_context == CHARACTER_CONTEXT_BALLOONING) {
                 SetBallooningHeight(object, object->ai_packet.movement_destination.y);
             }
-            if ((WORLD->current_level == JEDI_B_LDATA) && object->id == (u16)id_JANGOFETT && (object->portal_flags & APIOBJECT_BOSS) != 0 &&
+            if ((WORLD->current_level == JEDI_B_LDATA) && object->id == id_JANGOFETT && (object->portal_flags & APIOBJECT_BOSS) != 0 &&
                 object->hover_height_override != 1.0e9f && object->player.jump_variant_state == 0) {
                 object->player.jump_variant_state = 1;
             }
@@ -2491,7 +2491,7 @@ void GameAIProcess(void) {
                         object->player.input_toggle_hold_time = hold_time;
                         if (hold_time <= 0.0f) {
                             Player_ToggleCharacter(object, 1, 0);
-                            if (object->id == (u16)id_DROIDEKA) {
+                            if (object->id == id_DROIDEKA) {
                                 Player_ToggleCharacter(object, 1, 0);
                             }
                             if (object->model_draw_result != 0) {
@@ -2557,14 +2557,14 @@ void GameAIProcess(void) {
                         object->player.input_toggle_hold_time -= FRAMETIME;
                         if (object->player.input_toggle_hold_time <= 0.0f) {
                             Player_ToggleCharacter(object, 1, 0);
-                            if (object->id == (u16)id_DROIDEKA) {
+                            if (object->id == id_DROIDEKA) {
                                 Player_ToggleCharacter(object, 1, 0);
                             }
                             object->player.input_toggle_hold_time = object->model_draw_result != 0 ? 0.25f : 0.0f;
                             if (object->id == object->route_character_id &&
                                 Suit_GetIndex(object->player.suit) == object->route_suit_index) {
                                 Player_ToggleCharacter(object, -1, 0);
-                                if (object->id == (u16)id_DROIDEKA) {
+                                if (object->id == id_DROIDEKA) {
                                     Player_ToggleCharacter(object, -1, 0);
                                 }
                                 object->route_character_id = object->id;
@@ -2612,14 +2612,14 @@ void GameAIProcess(void) {
                 }
                 defend = 1;
             }
-            if (FreePlay != 0 && !object->creature && object->id == (u16)id_DROIDEKA) {
+            if (FreePlay != 0 && !object->creature && object->id == id_DROIDEKA) {
                 object->player.pad->buttons_pressed |= GAMEPAD_TOGGLERIGHT;
             }
             if ((object->combat_flags & APIOBJECT_CAN_DEFEND) != 0 &&
                 (object->creature || party_under_cover == 0 || (object->flags_ef3 & 1) != 0) &&
-                ((CharCategory_IsCategory(object, 0) != 0 || object->id == (u16)id_GRIEVOUS || object->id == (u16)id_BODYGUARD ||
-                  object->id == (u16)id_IMPERIALGUARD) != 0 ||
-                 object->id == (u16)id_GAMORREANGUARD)) {
+                ((CharCategory_IsCategory(object, 0) != 0 || object->id == id_GRIEVOUS || object->id == id_BODYGUARD ||
+                  object->id == id_IMPERIALGUARD) != 0 ||
+                 object->id == id_GAMORREANGUARD)) {
                 if ((object->combat_flags & 1) != 0 || object->ai_packet.opponent != NULL || (object->player.weapon_flags & 8) != 0) {
                     object->timer_ecc = DEFENDTIME;
                 }
@@ -2639,8 +2639,8 @@ void GameAIProcess(void) {
             }
             if ((object->combat_flags & APIOBJECT_CAN_USE_WEAPON) != 0 &&
                 (defend || (object->combat_flags & 0x30) != 0 ||
-                 ((object->id == (u16)id_YODA || object->id == (u16)id_YODAGHOST) &&
-                  (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 && object->player_index != -1))) {
+                 ((object->id == id_YODA || object->id == id_YODAGHOST) && (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 &&
+                  object->player_index != -1))) {
                 if ((object->player.weapon_flags & 1) == 0 && object->player.character_context != CHARACTER_CONTEXT_WEAPON_OUT &&
                     object->player.weapon_draw_state == 0) {
                     object->player.pad->buttons_pressed |= GAMEPAD_ACTION;

@@ -288,7 +288,7 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level, i32 para
             if (models[index] != -1) {
                 World_AppendFreePlayPrivate(models[index]);
             } else if (Player[index] != NULL) {
-                World_AppendFreePlayPrivate((i16)Player[index]->id);
+                World_AppendFreePlayPrivate(Player[index]->id);
             }
         }
         if (FreePlayModelCount == 1) {

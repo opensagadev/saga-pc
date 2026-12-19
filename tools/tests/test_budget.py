@@ -1,63 +1,67 @@
-"""Budgets only go down (tools/scan/budget.py); no build or originals needed."""
+"""Ceilings and report counters (tools/scan/budget.py); no build or originals needed."""
+import contextlib
+import io
 import json
-import os
 from pathlib import Path
-import subprocess
 import tempfile
 import unittest
-from unittest import mock
 
 from tools.scan import budget
 
+BUDGET = {"ceilings": {"goto": 2, "noinline": 4}, "report": ["address-name"]}
+
 
 class BudgetTests(unittest.TestCase):
-    def test_compare_reports_growth_shrink_and_missing(self):
-        over, under = budget.compare({"goto": 3, "noinline": 1, "new": 2, "zero": 0}, {"goto": 2, "noinline": 4})
-        self.assertEqual(over, [("goto", 3, 2), ("new", 2, None)])
-        self.assertEqual(under, [("noinline", 1, 4)])
+    def test_ceiling_exceeded_fails(self):
+        with tempfile.TemporaryDirectory() as temp, contextlib.redirect_stderr(io.StringIO()) as err:
+            status, over = budget.check("oddscan", {"goto": 3, "noinline": 4}, BUDGET, "lower", directory=temp)
+        self.assertEqual(status, 1)
+        self.assertEqual(over, [("goto", 3, 2)])
+        self.assertIn("goto has 3, ceiling 2", err.getvalue())
+
+    def test_report_counter_rising_passes(self):
+        with tempfile.TemporaryDirectory() as temp, contextlib.redirect_stdout(io.StringIO()):
+            status, over = budget.check("oddscan", {"goto": 2, "address-name": 9999}, BUDGET, "lower", directory=temp)
+            self.assertEqual(json.loads((Path(temp) / "oddscan.json").read_text())["address-name"], 9999)
+        self.assertEqual((status, over), (0, []))
+
+    def test_counter_in_neither_section_is_a_ceiling_of_zero(self):
+        over, under = budget.compare({"goto": 1, "new": 2, "zero": 0}, BUDGET)
+        self.assertEqual(over, [("new", 2, None)])
+        self.assertEqual(under, [("goto", 1, 2), ("noinline", 0, 4)])
 
     def test_lowered_never_raises_or_adds(self):
-        old = {"a": 5, "b": 2, "kind": {"C4133": 10, "C4700": 3}}
-        new = budget.lowered(old, {"a": 4, "b": 7, "c": 9, "kind": {"C4133": 8, "C4005": 1}})
-        self.assertEqual(new, {"a": 4, "b": 2, "kind": {"C4133": 8, "C4700": 0}})
+        new = budget.lowered(BUDGET, {"goto": 1, "noinline": 7, "c": 9, "address-name": 5})
+        self.assertEqual(new, {"ceilings": {"goto": 1, "noinline": 4}, "report": ["address-name"]})
+        self.assertEqual(budget.lowered({}, {"a": 1}), {"ceilings": {"a": 1}, "report": []})
 
-    def test_raise_needs_a_new_allow_list_line_with_reason(self):
-        path = "config/oddscan-budget.json"
-        base, now = {path: {"goto": 3, "kind": {"C4133": 1}}}, {path: {"goto": 4, "kind": {"C4133": 1}, "new": 1}}
-        errors = budget.raised(base, now, "", "")
-        self.assertEqual(len(errors), 2)
-        self.assertIn("goto raised from 3 to 4", errors[0])
-        self.assertIn("new raised from 0 to 1", errors[1])
-        allow = f"{path} goto 4 retail order needs it\n{path} new 1 new class\n"
-        self.assertEqual(budget.raised(base, now, "", allow), [])
-        # An old line does not cover a new raise, and a line without a reason covers nothing.
-        self.assertEqual(len(budget.raised(base, now, allow, allow)), 2)
-        self.assertEqual(len(budget.raised(base, now, "", f"{path} goto 4\n{path} new 1 x\n")), 1)
-        self.assertEqual(budget.raised(now, base, "", ""), [])
+    def test_warning_section(self):
+        whole = {"ceilings": {"Matching": {"C4133": 1}, "Debug": {"C4133": 2}}, "report": []}
+        self.assertEqual(budget.compare({"C4133": 2}, budget.section(whole, "Matching"))[0], [("C4133", 2, 1)])
+        self.assertEqual(budget.compare({"C4133": 2}, budget.section(whole, "Debug")), ([], []))
 
-    def test_guard_against_merge_base(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+    def test_stats_prints_every_counter(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "config").mkdir()
+            budget.write(root / "config/oddscan-budget.json", BUDGET)
+            budget.record("oddscan", {"goto": 3, "noinline": 1, "address-name": 50}, root / "build/stats")
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(budget.stats(root), 0)
+        lines = out.getvalue().splitlines()
+        self.assertTrue(any(line.split()[:4] == ["oddscan", "goto", "ceiling", "3"] and "OVER" in line
+                            for line in lines))
+        self.assertTrue(any(line.split() == ["oddscan", "address-name", "report", "50"] for line in lines))
+        self.assertIn("not run yet: declscan", lines[-1])
 
-            def run(*arguments):
-                subprocess.run(["git", *arguments], cwd=root, check=True, capture_output=True)
-
-            def commit(values, message):
-                (root / "config").mkdir(exist_ok=True)
-                (root / "config/oddscan-budget.json").write_text(json.dumps(values))
-                run("add", "-A")
-                run("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", message)
-
-            run("init", "-q", "-b", "main")
-            commit({"goto": 3}, "base")
-            run("update-ref", "refs/remotes/origin/main", "HEAD")
-            commit({"goto": 2}, "lower")
-            with mock.patch.dict(os.environ, {"BUDGET_BASE": "", "CI": ""}):
-                self.assertEqual(budget.guard(root), 0)
-                commit({"goto": 4}, "raise")
-                self.assertEqual(budget.guard(root), 1)
-                (root / budget.RAISES).write_text("config/oddscan-budget.json goto 4 reviewed\n")
-                self.assertEqual(budget.guard(root), 0)
+    def test_config_files_name_each_counter_once(self):
+        for path, _ in set(budget.TOOLS.values()):
+            whole = budget.load(budget.ROOT / path)
+            self.assertEqual(set(whole), {"ceilings", "report"}, path)
+            ceilings = whole["ceilings"]
+            for value in ceilings.values():
+                keys = set(value) if isinstance(value, dict) else set(ceilings)
+                self.assertFalse(keys & set(whole["report"]), path)
 
 
 if __name__ == "__main__":

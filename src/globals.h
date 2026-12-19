@@ -100,7 +100,7 @@ extern "C" {
     extern f32 ObstacleCamStart;
     extern f32 ObstacleCamEnd;
     extern f32 ObstacleCamTime;
-    extern i16 ObstacleCamRotZ;
+    extern u16 ObstacleCamRotZ;
     extern f32 ObstacleCamBlendInTime;
     extern f32 ObstacleCamBlendOutTime;
     extern NUVEC *ObstacleCamCutTgtPtr;

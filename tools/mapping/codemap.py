@@ -17,7 +17,7 @@ config/code-evidence.csv, one evidence class per row (strongest first):
             file, with at least one agreeing content signal (named callees,
             float constants, named globals); `--reference DIR`
   extent    bounded, no name proven: the standard address name `_fun_XXXXXXXX`
-            (lowercase hex of the retail address; config/symbols.md)
+            (lowercase hex of the retail address; docs/mapping/symbols.md)
 
 Library code is named by tools/mapping/libmatch.py (config/library-objects.json) and is
 not repeated here. A name is written only where the class proves it; where a

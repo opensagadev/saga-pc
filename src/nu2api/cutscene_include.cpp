@@ -660,7 +660,11 @@ extern "C" {
     }
 
     i32 instNuGCutSceneSwapBuffers(INSTNUGCUTSCENE *instance, i32 force) {
-        if (((instance->flags_8c & NUGCUTSCENE_PLAY_STREAM_LOADING) != 0 && force == 0) || instance->pending_stream != NULL) {
+        if ((instance->flags_8c & NUGCUTSCENE_PLAY_STREAM_LOADING) != 0 && force == 0) {
+            CutSceneStreamDiagnostic(instance->scene->filename);
+            return 0;
+        }
+        if (instance->pending_stream != NULL) {
             CutSceneStreamDiagnostic(instance->scene->filename);
             return 0;
         }
@@ -3625,22 +3629,7 @@ extern "C" {
             return;
         }
         if (instance->stream_index == instance->saved_scene->last_stream - 1) {
-            if ((instance->flags_8c & NUGCUTSCENE_PLAY_STREAM_LOADING) != 0) {
-                CutSceneStreamDiagnostic(instance->scene->filename);
-            } else if (instance->pending_stream != NULL) {
-                CutSceneStreamDiagnostic(instance->scene->filename);
-            } else {
-                void *buf;
-                if ((instance->flags_88 & NUGCUTSCENE_INST_STREAM_BUFFER_1) != 0) {
-                    buf = instance->stream_buffer_1;
-                    instance->flags_88 &= ~NUGCUTSCENE_INST_STREAM_BUFFER_1;
-                } else {
-                    buf = instance->stream_buffer_0;
-                    instance->flags_88 |= NUGCUTSCENE_INST_STREAM_BUFFER_1;
-                }
-                instance->pending_stream = buf;
-                CutSceneStreamDiagnostic(instance->scene->filename);
-            }
+            instNuGCutSceneSwapBuffers(instance, 0);
             if (CutSceneSingleStreamBuffer < 2) {
                 copyAnims(instance->scene, (CUT_SCENE_LOAD *)instance->stream_buffers[instance->active_stream_buffer & 1]);
             } else {
@@ -3651,8 +3640,11 @@ extern "C" {
             instance->current_frame = instance->scene->duration - 1.0f;
         } else {
             instance->stream_index = (u8)(instance->scene->last_stream - 1);
-            instance->pending_stream =
-                (instance->flags_88 & NUGCUTSCENE_INST_STREAM_BUFFER_1) != 0 ? instance->stream_buffer_0 : instance->stream_buffer_1;
+            if ((instance->flags_88 & NUGCUTSCENE_INST_STREAM_BUFFER_1) != 0) {
+                instance->pending_stream = instance->stream_buffer_0;
+            } else {
+                instance->pending_stream = instance->stream_buffer_1;
+            }
             CutSceneLoadingInstance = instance;
         }
     }
@@ -3747,26 +3739,32 @@ extern "C" {
             CutSceneCameraMatrix = camera->matrix;
         } else {
             ANI3_HEADER *animation;
-            ANI3_HEADER *focus = (ANI3_HEADER *)system->focus_animation;
-            if ((instance->scene->version & 0xff) >= 5 && focus != NULL && focus->magic >= 0x414e4934 && focus->magic <= 0x414e4935) {
-                f32 *values = NuAnimCurveExtractAllNodeCurves_3(focus, camera->animation_node, instance->render_frame, NULL);
-                CutSceneFStop = values[2];
-                CutSceneCameraFocalLength = (f32)(values[0] * (f64)1.3f);
-                if ((camera->focus_flags & 2) != 0) {
-                    CutSceneFocusDistance = values[1];
-                } else if (system->focus_state_animation != NULL && state->focus_index >= 0) {
-                    CUT_LOAD_LOCATOR *locator = &instance->scene->locator_system->locators[state->focus_index];
-                    if (locator->animation != NULL) {
-                        NUMTX focus_matrix;
-                        NuGCutLocatorCalcMtx(locator, frame, &focus_matrix, NULL);
-                        if ((locator->flags & CUTLOC_PIVOT) != 0) {
-                            NuMtxPreTranslate(&focus_matrix, &locator->pivot);
+            ANI3_HEADER *focus;
+            if ((instance->scene->version & 0xff) >= 5) {
+                focus = (ANI3_HEADER *)system->focus_animation;
+                if (focus != NULL && focus->magic >= 0x414e4934 && focus->magic <= 0x414e4935) {
+                    f32 *values = NuAnimCurveExtractAllNodeCurves_3(focus, camera->animation_node, instance->render_frame, NULL);
+                    CutSceneFStop = values[2];
+                    CutSceneCameraFocalLength = (f32)(values[0] * (f64)1.3f);
+                    if ((camera->focus_flags & 2) != 0) {
+                        CutSceneFocusDistance = values[1];
+                    } else if (system->focus_state_animation != NULL) {
+                        i32 focus_index = state->focus_index;
+                        if (focus_index >= 0) {
+                            CUT_LOAD_LOCATOR *locator = &instance->scene->locator_system->locators[focus_index];
+                            if (locator->animation != NULL) {
+                                NUMTX focus_matrix;
+                                NuGCutLocatorCalcMtx(locator, frame, &focus_matrix, NULL);
+                                if ((locator->flags & CUTLOC_PIVOT) != 0) {
+                                    NuMtxPreTranslate(&focus_matrix, &locator->pivot);
+                                }
+                                if ((instance->flags_88 & NUGCUTSCENE_INST_OWN_MATRIX) != 0) {
+                                    NuMtxMul(&focus_matrix, &focus_matrix, &instance->matrix);
+                                }
+                                NuMtxGetTranslation(&focus_matrix, &CutSceneFocusLocation);
+                                CutSceneUseFocusLocation = 1;
+                            }
                         }
-                        if ((instance->flags_88 & NUGCUTSCENE_INST_OWN_MATRIX) != 0) {
-                            NuMtxMul(&focus_matrix, &focus_matrix, &instance->matrix);
-                        }
-                        NuMtxGetTranslation(&focus_matrix, &CutSceneFocusLocation);
-                        CutSceneUseFocusLocation = 1;
                     }
                 }
             }
@@ -3844,8 +3842,7 @@ extern "C" {
         f32 blend;
         f32 start;
         i32 layers;
-        i32 magic = locator->animation->prefix.header.magic;
-        if (magic < 0x414e4934 || magic > 0x414e4935) {
+        if (locator->animation->prefix.header.magic < 0x414e4934 || locator->animation->prefix.header.magic > 0x414e4935) {
             return;
         }
         state = (CUT_LOOKAT_STATE *)instance->effect.index;
@@ -4294,9 +4291,8 @@ extern "C" {
             }
         } else if ((type->flags & CUTLOCATOR_FUNCTION) != 0) {
             if (type->function_index != 0xffff) {
-                CUT_LOCATOR_FUNCTION_ENTRY *entry = &CutSceneLocatorFunctions[type->function_index];
-                if (entry->update != NULL) {
-                    entry->update(owner, system, instance, locator, frame, parent, paused);
+                if (CutSceneLocatorFunctions[type->function_index].update != NULL) {
+                    CutSceneLocatorFunctions[type->function_index].update(owner, system, instance, locator, frame, parent, paused);
                 }
             }
         } else if ((type->flags & CUTLOCATOR_VFX) != 0) {
@@ -4484,14 +4480,15 @@ extern "C" {
     i32 CutSceneRenderCharacters = 1;
     i32 CutSceneUpdateCameras = 1;
     static i32 cutscene_synchro_counter = 0;
-    static i32 CutSceneQuitPrompt = 0;
-    static i32 CutSceneHasQuit = 0;
-    static i32 CutSceneLockPlayer = 0;
+    i32 CutSceneQuitPrompt = 0;
+    i32 CutSceneHasQuit = 0;
+    i32 CutSceneLockPlayer = 0;
     static i32 CutSceneTerminateStream = 0;
 
     static void instNuGCutSceneUpdate(INSTNUGCUTSCENE *instance, i32 paused, i32 skip, f32 elapsed) {
         CUT_SCENE_LOAD *scene = instance->scene;
         f32 overflow;
+        f32 end_frame;
         instance->flags_8c &= ~NUGCUTSCENE_PLAY_CAMERA_CHANGED;
         instance->synchro = cutscene_synchro_counter;
         if ((instance->flags_88 & NUGCUTSCENE_INST_SUSPENDED) != 0 || (scene->flags & CUTSCENE_STREAM_PENDING) != 0) {
@@ -4540,20 +4537,19 @@ extern "C" {
         if ((instance->flags_88 & NUGCUTSCENE_INST_PAUSED) != 0) {
             paused = 1;
         }
-        if (CutSceneTerminateStream != 0 || (instance->flags_8c & NUGCUTSCENE_PLAY_SKIPPABLE) != 0) {
-            if (scene->version >= 2 && (scene->flags & CUTSCENE_STREAMED) != 0) {
-                if (skip != 0) {
-                    instance->flags_8c |= NUGCUTSCENE_PLAY_STREAM_SKIP;
-                } else {
-                    CutSceneQuitPrompt = 1;
-                }
-            } else if ((instance->flags_8c & NUGCUTSCENE_PLAY_SKIPPABLE) != 0) {
-                if (skip != 0) {
-                    instance->current_frame = scene->duration - 1.0f - instance->rate * elapsed;
-                    CutSceneHasQuit = 1;
-                } else {
-                    CutSceneQuitPrompt = 1;
-                }
+        if ((CutSceneTerminateStream != 0 || (instance->flags_8c & NUGCUTSCENE_PLAY_SKIPPABLE) != 0) && scene->version >= 2 &&
+            (scene->flags & CUTSCENE_STREAMED) != 0) {
+            if (skip != 0) {
+                instance->flags_8c |= NUGCUTSCENE_PLAY_STREAM_SKIP;
+            } else {
+                CutSceneQuitPrompt = 1;
+            }
+        } else if ((instance->flags_8c & NUGCUTSCENE_PLAY_SKIPPABLE) != 0) {
+            if (skip != 0) {
+                instance->current_frame = scene->duration - 1.0f - instance->rate * elapsed;
+                CutSceneHasQuit = 1;
+            } else {
+                CutSceneQuitPrompt = 1;
             }
         }
         if ((instance->flags_8c & NUGCUTSCENE_PLAY_LOCK_PLAYER) != 0) {
@@ -4600,99 +4596,93 @@ extern "C" {
                     } else {
                         instNuGCutSceneEndFirstFrame(instance);
                     }
-                } else if (!(instance->current_frame < ((f64)scene->duration - 1.0))) {
-                    CUT_SCENE_LOAD *current = instance->scene;
-                    if (current->version >= 2 && (current->flags & CUTSCENE_STREAMED) != 0) {
-                        if (instance->stream_index >= instance->saved_scene->last_stream) {
-                            if ((instance->flags_8c & NUGCUTSCENE_PLAY_HOLD_LAST_FRAME) != 0) {
-                                instance->flags_88 |= NUGCUTSCENE_INST_ENDED;
-                                instance->current_frame = (f64)scene->duration - 1.0;
-                            } else {
-                                instNuGCutSceneEnd(instance);
-                                instance->accumulated_duration = 0.0f;
-                            }
-                        } else if ((instance->flags_88 & NUGCUTSCENE_INST_NEXT_STREAM_READY) == 0) {
-                            CutSceneStreamHoldFrame(instance);
-                        } else {
-                            overflow = instance->current_frame - ((f64)current->duration - 1.0);
-                            if (overflow > current->duration) {
-                                overflow = 0.0f;
-                            }
-                            ++instance->stream_index;
-                            instance->accumulated_duration += current->duration;
-                            if ((instance->flags_8c & NUGCUTSCENE_PLAY_STREAM_LOADING) != 0 || instance->pending_stream != NULL) {
-                                CutSceneStreamDiagnostic(instance->scene->filename);
+                } else {
+                    end_frame = scene->duration - 1.0f;
+                    if (end_frame <= instance->current_frame) {
+                        CUT_SCENE_LOAD *current = instance->scene;
+                        if (current->version >= 2 && (current->flags & CUTSCENE_STREAMED) != 0) {
+                            if (instance->stream_index >= instance->saved_scene->last_stream) {
+                                if ((instance->flags_8c & NUGCUTSCENE_PLAY_HOLD_LAST_FRAME) != 0) {
+                                    instance->flags_88 |= NUGCUTSCENE_INST_ENDED;
+                                    instance->current_frame = end_frame;
+                                } else {
+                                    instNuGCutSceneEnd(instance);
+                                    instance->accumulated_duration = 0.0f;
+                                }
+                            } else if ((instance->flags_88 & NUGCUTSCENE_INST_NEXT_STREAM_READY) == 0) {
                                 CutSceneStreamHoldFrame(instance);
-                                --instance->stream_index;
                             } else {
-                                if ((instance->flags_88 & NUGCUTSCENE_INST_STREAM_BUFFER_1) != 0) {
-                                    instance->flags_88 &= ~NUGCUTSCENE_INST_STREAM_BUFFER_1;
-                                    instance->pending_stream = instance->stream_buffer_1;
-                                } else {
-                                    instance->flags_88 |= NUGCUTSCENE_INST_STREAM_BUFFER_1;
-                                    instance->pending_stream = instance->stream_buffer_0;
+                                overflow = instance->current_frame - ((f64)current->duration - 1.0);
+                                if (overflow > current->duration) {
+                                    overflow = 0.0f;
                                 }
-                                CutSceneStreamDiagnostic(instance->scene->filename);
-                                if (CutSceneSingleStreamBuffer < 2) {
-                                    copyAnims(instance->scene,
-                                              (CUT_SCENE_LOAD *)instance->stream_buffers[instance->active_stream_buffer & 1]);
+                                ++instance->stream_index;
+                                instance->accumulated_duration += current->duration;
+                                if (instNuGCutSceneSwapBuffers(instance, 0) == 0) {
+                                    CutSceneStreamHoldFrame(instance);
+                                    --instance->stream_index;
                                 } else {
-                                    CutSceneSwapStreamAsset(instance);
+                                    if (CutSceneSingleStreamBuffer < 2) {
+                                        copyAnims(instance->scene,
+                                                  (CUT_SCENE_LOAD *)instance->stream_buffers[instance->active_stream_buffer & 1]);
+                                    } else {
+                                        CutSceneSwapStreamAsset(instance);
+                                    }
+                                    instance->flags_88 &= ~NUGCUTSCENE_INST_NEXT_STREAM_READY;
+                                    instNuGCutSceneStart(instance);
+                                    instance->current_frame += overflow;
+                                    instance->flags_88 |= NUGCUTSCENE_INST_ADVANCING;
                                 }
-                                instance->flags_88 &= ~NUGCUTSCENE_INST_NEXT_STREAM_READY;
+                            }
+                        } else if ((instance->flags_88 & NUGCUTSCENE_INST_PING_PONG) != 0) {
+                            overflow = instance->current_frame - ((f64)scene->duration - 1.0);
+                            instance->current_frame = ((f64)scene->duration - 1.0) - overflow;
+                            if (instance->rate > 0.0f) {
+                                instance->rate = -instance->rate;
+                            }
+                        } else if ((instance->flags_8c & NUGCUTSCENE_PLAY_HOLD_LAST_FRAME) != 0) {
+                            instance->flags_88 |= NUGCUTSCENE_INST_ENDED;
+                            instance->current_frame = end_frame;
+                        } else {
+                            if (instance->end_callback != NULL) {
+                                void (*callback)(INSTNUGCUTSCENE *) = instance->end_callback;
+                                instance->end_callback = NULL;
+                                callback(instance);
+                            }
+                            if (instance->repeat_count > 0) {
+                                instance->repeat_count--;
+                                overflow = instance->current_frame - ((f64)scene->duration - 1.0);
+                                if (overflow > scene->duration) {
+                                    overflow = 0.0f;
+                                }
                                 instNuGCutSceneStart(instance);
                                 instance->flags_88 |= NUGCUTSCENE_INST_ADVANCING;
                                 instance->current_frame += overflow;
+                            } else if (instance->chained_instance != NULL) {
+                                INSTNUGCUTSCENE *next;
+                                overflow = instance->current_frame - ((f64)scene->duration - 1.0);
+                                if (overflow > scene->duration) {
+                                    overflow = 0.0f;
+                                }
+                                instNuGCutSceneEnd(instance);
+                                instNuGCutSceneStart(instance->chained_instance);
+                                next = instance->chained_instance;
+                                next->current_frame += overflow;
+                                instNuGCutSceneClipTest(next);
+                                instNuGCutSceneUpdate(instance->chained_instance, 0, skip, elapsed);
+                                instance->chained_instance = NULL;
+                                return;
+                            } else if ((instance->flags_88 & NUGCUTSCENE_INST_LOOP) != 0) {
+                                overflow = instance->current_frame - ((f64)scene->duration - 1.0);
+                                if (overflow > scene->duration) {
+                                    overflow = 0.0f;
+                                }
+                                instNuGCutSceneStart(instance);
+                                instance->flags_88 |= NUGCUTSCENE_INST_ADVANCING;
+                                instance->current_frame += overflow;
+                            } else {
+                                instNuGCutSceneEnd(instance);
                             }
-                        }
-                    } else if ((instance->flags_88 & NUGCUTSCENE_INST_PING_PONG) != 0) {
-                        overflow = instance->current_frame - ((f64)scene->duration - 1.0);
-                        instance->current_frame = ((f64)scene->duration - 1.0) - overflow;
-                        if (instance->rate > 0.0f) {
-                            instance->rate = -instance->rate;
-                        }
-                    } else if ((instance->flags_8c & NUGCUTSCENE_PLAY_HOLD_LAST_FRAME) != 0) {
-                        instance->flags_88 |= NUGCUTSCENE_INST_ENDED;
-                        instance->current_frame = (f64)scene->duration - 1.0;
-                    } else {
-                        if (instance->end_callback != NULL) {
-                            void (*callback)(INSTNUGCUTSCENE *) = instance->end_callback;
-                            instance->end_callback = NULL;
-                            callback(instance);
-                        }
-                        if (instance->repeat_count > 0) {
-                            instance->repeat_count--;
-                            overflow = instance->current_frame - ((f64)scene->duration - 1.0);
-                            if (overflow > scene->duration) {
-                                overflow = 0.0f;
-                            }
-                            instNuGCutSceneStart(instance);
-                            instance->flags_88 |= NUGCUTSCENE_INST_ADVANCING;
-                            instance->current_frame += overflow;
-                        } else if (instance->chained_instance != NULL) {
-                            INSTNUGCUTSCENE *next;
-                            overflow = instance->current_frame - ((f64)scene->duration - 1.0);
-                            if (overflow > scene->duration) {
-                                overflow = 0.0f;
-                            }
-                            instNuGCutSceneEnd(instance);
-                            instNuGCutSceneStart(instance->chained_instance);
-                            next = instance->chained_instance;
-                            next->current_frame += overflow;
-                            instNuGCutSceneClipTest(next);
-                            instNuGCutSceneUpdate(instance->chained_instance, 0, skip, elapsed);
-                            instance->chained_instance = NULL;
-                            return;
-                        } else if ((instance->flags_88 & NUGCUTSCENE_INST_LOOP) != 0) {
-                            overflow = instance->current_frame - ((f64)scene->duration - 1.0);
-                            if (overflow > scene->duration) {
-                                overflow = 0.0f;
-                            }
-                            instNuGCutSceneStart(instance);
-                            instance->flags_88 |= NUGCUTSCENE_INST_ADVANCING;
-                            instance->current_frame += overflow;
-                        } else {
-                            instNuGCutSceneEnd(instance);
                         }
                     }
                 }
@@ -4706,7 +4696,7 @@ extern "C" {
         instance->render_frame = instance->current_frame;
         if ((instance->flags_88 & 0x40000) != 0) {
             if (CutSceneRenderCharacters != 0 && instance->character_instance != NULL) {
-                CutSceneCharacterSysUpdate(instance, scene->duration - instance->current_frame, paused);
+                CutSceneCharacterSysUpdate(instance, scene->duration - instance->render_frame, paused);
             }
             if (CutSceneUpdateCameras != 0 && instance->camera_instance != NULL) {
                 CutSceneCameraSysUpdate(instance, scene->duration - instance->current_frame);
@@ -4719,7 +4709,7 @@ extern "C" {
             }
         } else {
             if (CutSceneRenderCharacters != 0 && instance->character_instance != NULL) {
-                CutSceneCharacterSysUpdate(instance, instance->current_frame, paused);
+                CutSceneCharacterSysUpdate(instance, instance->render_frame, paused);
             }
             if (CutSceneUpdateCameras != 0 && instance->camera_instance != NULL) {
                 CutSceneCameraSysUpdate(instance, instance->current_frame);

@@ -160,7 +160,7 @@ static void BombGeneratorsApplyReset(GIZBOMBGENSYS_s *system, BOMB_GENERATOR_PRO
             position.z = -2.0f;
             NuVecRotateY(&position, &position, Player[index]->movement_angle);
             NuVecAdd(&position, &position, &Player[index]->collision_position);
-            bomb = AddDynamicCreature((i16)id_DRAGBOMB, &position, 0, "dragbomb", NULL, NULL, 0, NULL, NULL, 0, 0);
+            bomb = AddDynamicCreature(id_DRAGBOMB, &position, 0, "dragbomb", NULL, NULL, 0, NULL, NULL, 0, 0);
         }
         if (bomb != NULL) {
             CABLE_s *created = CreateCable(Player[index], bomb, 0);
@@ -176,7 +176,7 @@ static void BombGeneratorsApplyReset(GIZBOMBGENSYS_s *system, BOMB_GENERATOR_PRO
 extern "C" void GizBombGens_Update(void *world_pointer, void *system_pointer, f32 delta_time) {
     WORLDINFO *world = (WORLDINFO *)world_pointer;
     GIZBOMBGENSYS_s *system = (GIZBOMBGENSYS_s *)system_pointer;
-    u16 model;
+    i16 model;
     GAMEOBJECT *player;
     CABLE_s *cable;
     if (system != NULL) {
@@ -209,7 +209,7 @@ extern "C" void GizBombGens_Update(void *world_pointer, void *system_pointer, f3
                     GameAnimSet_GetAveragePos(generator->anim_set, &position, 2, 1, 1);
                     if (netclient == 0) {
                         generator->generated_bomb =
-                            AddDynamicCreature((i16)id_DRAGBOMB, &position, 0, "dragbomb", NULL, NULL, 1, NULL, NULL, 0, 0);
+                            AddDynamicCreature(id_DRAGBOMB, &position, 0, "dragbomb", NULL, NULL, 1, NULL, NULL, 0, 0);
                         if (Cheat_IsOn(5) != 0) {
                             AddGameDebris(world->game_debris_sys, 0x7d, &position);
                             AddGameDebris(world->game_debris_sys, 0x7e, &position);

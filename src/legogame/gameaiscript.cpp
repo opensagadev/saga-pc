@@ -668,7 +668,7 @@ extern "C" void *Condition_IAmAInit(AISYS *system, char *name, AISCRIPT *script)
 }
 
 extern "C" f32 Condition_IAmA(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
-    if (packet != NULL && packet->owner != NULL && packet->owner->objptr != NULL && (i16)packet->owner->objptr->id == (i32)argument) {
+    if (packet != NULL && packet->owner != NULL && packet->owner->objptr != NULL && packet->owner->objptr->id == (i32)argument) {
         return 1.0f;
     }
     return 0.0f;
@@ -687,8 +687,7 @@ extern "C" void *Condition_OpponentIsAInit(AISYS *system, char *name, AISCRIPT *
 }
 
 extern "C" f32 Condition_OpponentIsA(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
-    if (packet != NULL && packet->opponent != NULL && packet->opponent->owner != NULL &&
-        (i16)packet->opponent->owner->id == (i32)argument) {
+    if (packet != NULL && packet->opponent != NULL && packet->opponent->owner != NULL && packet->opponent->owner->id == (i32)argument) {
         return 1.0f;
     }
     return 0.0f;
@@ -2204,7 +2203,7 @@ extern "C" f32 Condition_OnSpeederBike(AISYS *system, AISCRIPTPROCESS *process, 
         object = packet->owner->objptr;
     }
     if (object != NULL && object->player.rider != NULL && object->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER &&
-        object->player.rider->id == (u16)id_SPEEDERBIKE) {
+        object->player.rider->id == id_SPEEDERBIKE) {
         return 1.0f;
     }
     return 0.0f;
@@ -2257,7 +2256,7 @@ extern "C" f32 Condition_CharacterTypeExists(AISYS *system, AISCRIPTPROCESS *pro
     i32 index;
     if (argument != NULL) {
         for (index = 0; index < HIGHGAMEOBJECT; ++index) {
-            if ((i16)Obj[index].id == (i32)argument) {
+            if (Obj[index].id == (i32)argument) {
                 return 1.0f;
             }
         }
@@ -2350,7 +2349,7 @@ extern "C" f32 Condition_EmptyTakeOver(AISYS *system, AISCRIPTPROCESS *process, 
         for (index = 0; index < HIGHGAMEOBJECT; ++index) {
             object = &Obj[index];
             if ((object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) != 0 && (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 &&
-                object->creature && (i16)object->id == character) {
+                object->creature && object->id == character) {
                 if (object->takeover_target == NULL || object->player.takeover_source == NULL ||
                     object->player.takeover_source->player.character_context != CHARACTER_CONTEXT_BEEN_TAKEN_OVER) {
                     return 1.0f;
@@ -2678,7 +2677,7 @@ extern "C" f32 Condition_ShouldAttackOpponent(AISYS *system, AISCRIPTPROCESS *pr
     object = packet->owner->objptr;
     if (object->ai_packet.opponent != NULL && object->ai_packet.opponent->owner != NULL &&
         (object->ai_packet.flags & AIPACKET_OPPONENT_IS_A_THREAT) != 0 && object->ai_packet.opponent_metric < 1.0f &&
-        (object->ai_packet.opponent->owner->id == (u16)id_BAT || object->ai_packet.opponent->owner->id == (u16)id_SNAKE)) {
+        (object->ai_packet.opponent->owner->id == id_BAT || object->ai_packet.opponent->owner->id == id_SNAKE)) {
         return 1.0f;
     }
     return 0.0f;
@@ -2766,7 +2765,7 @@ i32 Action_SetTakeOverTarget(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET
         for (index = 0; index < HIGHGAMEOBJECT; ++index) {
             candidate = &Obj[index];
             if (!(candidate->flags_1fc_word & APIOBJECT_FLAG_IN_USE) || !(candidate->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) ||
-                (i16)candidate->id != type) {
+                candidate->id != type) {
                 continue;
             }
             if (candidate->takeover_target != NULL && candidate->takeover_target != object) {
@@ -3149,8 +3148,8 @@ i32 Action_SetSide(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, cha
                 }
 
                 if ((old_side & object->flags_1f8) == 0) {
-                    object->ai_packet.flags &= ~AIPACKET_OPPONENT_IS_A_THREAT;
                     object->ai_packet.opponent = NULL;
+                    object->ai_packet.flags &= ~AIPACKET_OPPONENT_IS_A_THREAT;
                     object->alert_target = NULL;
                     object->alert_timer = 0.0f;
                 }
@@ -3165,7 +3164,7 @@ i32 Action_SetSide(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, cha
                 }
 
                 for (type_index = 0; type_index < type_count; ++type_index) {
-                    if ((i16)candidate->id == type_ids[type_index]) {
+                    if (candidate->id == type_ids[type_index]) {
                         type_matches = 1;
                     }
                 }
@@ -3208,8 +3207,8 @@ i32 Action_SetSide(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, cha
                     }
 
                     if ((old_side & candidate->flags_1f8) == 0) {
-                        candidate->ai_packet.flags &= ~AIPACKET_OPPONENT_IS_A_THREAT;
                         candidate->ai_packet.opponent = NULL;
+                        candidate->ai_packet.flags &= ~AIPACKET_OPPONENT_IS_A_THREAT;
                         candidate->alert_target = NULL;
                         candidate->alert_timer = 0.0f;
                     }
@@ -3286,7 +3285,7 @@ i32 Action_SetStateArea(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet
         if (type_count != 0) {
             matching_type = 0;
             for (type_index = 0; type_index < type_count; ++type_index) {
-                if ((i16)object->id == types[type_index]) {
+                if (object->id == types[type_index]) {
                     matching_type = 1;
                 }
             }
@@ -3756,66 +3755,65 @@ extern "C" i32 Action_SnapToLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPA
     random_count = 0;
     check_terrain = 1;
     name = NULL;
-    if (first_time == 0) {
-        return 1;
-    }
-    if (packet != NULL && packet->owner != NULL && packet->owner->objptr != NULL) {
-        object = packet->owner->objptr;
-    }
-    for (i = 0; i < param_count; ++i) {
-        if ((value = NuStrIStr(params[i], "name")) != NULL) {
-            name = value + 5;
-        } else if (NuStrIStr(params[i], "personal") != NULL) {
-            personal = 1;
-        } else if (NuStrIStr(params[i], "indexed") != NULL) {
-            indexed = 1;
-        } else if ((value = NuStrIStr(params[i], "random")) != NULL) {
-            random_count = (i32)AIParamToFloat(processor, value + 9);
-        } else if ((value = NuStrIStr(params[i], "character")) != NULL) {
-            object = GetNamedGameObject(sys, value + 10);
-        } else if ((value = NuStrIStr(params[i], "player=")) != NULL) {
-            player = (i32)AIParamToFloat(processor, value + 7) - 1;
-            if ((u32)player <= 1) {
-                object = Player[player];
-            }
-        } else if (NuStrIStr(params[i], "dont_check_terrain") != NULL) {
-            check_terrain = 0;
+    if (first_time != 0) {
+        if (packet != NULL && packet->owner != NULL && packet->owner->objptr != NULL) {
+            object = packet->owner->objptr;
         }
-    }
-    if (object == NULL && packet != NULL && packet->owner != NULL && packet->owner->objptr != NULL) {
-        object = packet->owner->objptr;
-    }
-    if (object != NULL) {
-        locator = object->ai_packet.locator;
-        if (name != NULL) {
-            if (indexed && object->player_index != -1) {
-                sprintf(locator_name, "%s_%d", name, object->player_index);
-            } else if (personal && object->character_data != NULL) {
-                sprintf(locator_name, "%s_%s", name, object->character_data->name);
-            } else if (random_count != 0) {
-                sprintf(locator_name, "%s_%d", name, NuRand(NULL) % random_count);
-            } else {
-                sprintf(locator_name, name);
+        for (i = 0; i < param_count; ++i) {
+            if ((value = NuStrIStr(params[i], "name")) != NULL) {
+                name = value + 5;
+            } else if (NuStrIStr(params[i], "personal") != NULL) {
+                personal = 1;
+            } else if (NuStrIStr(params[i], "indexed") != NULL) {
+                indexed = 1;
+            } else if ((value = NuStrIStr(params[i], "random")) != NULL) {
+                random_count = (i32)AIParamToFloat(processor, value + 9);
+            } else if ((value = NuStrIStr(params[i], "character")) != NULL) {
+                object = GetNamedGameObject(sys, value + 10);
+            } else if ((value = NuStrIStr(params[i], "player=")) != NULL) {
+                player = (i32)AIParamToFloat(processor, value + 7) - 1;
+                if ((u32)player <= 1) {
+                    object = Player[player];
+                }
+            } else if (NuStrIStr(params[i], "dont_check_terrain") != NULL) {
+                check_terrain = 0;
             }
-            locator = AIPathFindLocator(sys, locator_name);
         }
-        if (locator != NULL) {
-            object->position = locator->position;
-            object->movement_angle = locator->rotation;
-            object->facing_angle = locator->rotation;
-            object->movement_facing_angle = locator->rotation;
-            object->ai_packet.path_info = locator->path_info;
-            object->collision_position = object->position;
-            object->initial_position = object->position;
-            plr_lastpos = object->collision_position;
-            object->start_position = object->collision_position;
-            object->respawn_position = object->position;
-            object->last_safe_position = object->position;
-            object->ai_update_position = object->position;
-            object->velocity = v000;
-            InitSurfaceInfo(object);
-            if (check_terrain != 0) {
-                SetObjOnSurface(object, 0);
+        if (object == NULL && packet != NULL && packet->owner != NULL && packet->owner->objptr != NULL) {
+            object = packet->owner->objptr;
+        }
+        if (object != NULL) {
+            locator = object->ai_packet.locator;
+            if (name != NULL) {
+                if (indexed && object->player_index != -1) {
+                    sprintf(locator_name, "%s_%d", name, object->player_index);
+                } else if (personal && object->character_data != NULL) {
+                    sprintf(locator_name, "%s_%s", name, object->character_data->name);
+                } else if (random_count != 0) {
+                    sprintf(locator_name, "%s_%d", name, NuRand(NULL) % random_count);
+                } else {
+                    sprintf(locator_name, name);
+                }
+                locator = AIPathFindLocator(sys, locator_name);
+            }
+            if (locator != NULL) {
+                object->position = locator->position;
+                object->movement_angle = locator->rotation;
+                object->facing_angle = locator->rotation;
+                object->movement_facing_angle = locator->rotation;
+                object->ai_packet.path_info = locator->path_info;
+                object->collision_position = object->position;
+                object->initial_position = object->position;
+                plr_lastpos = object->collision_position;
+                object->start_position = object->collision_position;
+                object->respawn_position = object->position;
+                object->last_safe_position = object->position;
+                object->ai_update_position = object->position;
+                object->velocity = v000;
+                InitSurfaceInfo(object);
+                if (check_terrain != 0) {
+                    SetObjOnSurface(object, 0);
+                }
             }
         }
     }
@@ -4300,7 +4298,7 @@ extern "C" i32 Action_SetOpponent(AISYS *system, AISCRIPTPROCESS *processor, AIP
                 }
                 for (object_index = 0; object_index < HIGHGAMEOBJECT; object_index++) {
                     candidate = &Obj[object_index];
-                    if ((i16)candidate->id == type) {
+                    if (candidate->id == type) {
                         opponent = candidate;
                         break;
                     }
@@ -5058,7 +5056,7 @@ i32 Action_SetInvulnerable(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pac
                 continue;
             }
             for (type_index = 0; type_index < type_count; ++type_index) {
-                if ((i16)candidate->id == types[type_index]) {
+                if (candidate->id == types[type_index]) {
                     if (enabled) {
                         candidate->invulnerable = 1;
                         candidate->still_take_hit = still_take_hit;
@@ -5170,7 +5168,7 @@ i32 Action_GameDontPush(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet
                 continue;
             }
             for (type_index = 0; type_index < type_count; ++type_index) {
-                if ((i16)candidate->id == types[type_index]) {
+                if (candidate->id == types[type_index]) {
                     candidate->flags_1fc_word = (candidate->flags_1fc_word & ~APIOBJECT_FLAG_DONT_PUSH) | ((dont_push & 1) << 1);
                 }
             }
@@ -5327,13 +5325,12 @@ extern "C" i32 Action_SetFormationCommander(AISYS *unused0, AISCRIPTPROCESS *unu
             (group->count_across == 1 || group->member_count % group->count_across == 1)) {
             object = packet->owner->objptr;
             packet->flags |= AIPACKET_FORMATION_COMMANDER;
-            if ((i16)object->id == id_BATTLEDROID || (i16)object->id == id_BATTLEDROIDSECURITY ||
-                (i16)object->id == id_BATTLEDROIDGEONOSIAN) {
-                NewPlayerCharacter(object, id_BATTLEDROIDCOMMANDER, (i16)object->id, 1);
+            if (object->id == id_BATTLEDROID || object->id == id_BATTLEDROIDSECURITY || object->id == id_BATTLEDROIDGEONOSIAN) {
+                NewPlayerCharacter(object, id_BATTLEDROIDCOMMANDER, object->id, 1);
                 object->current_hp = object->character_data->game_character->hitpoints;
                 object->max_hitpoints = object->character_data->game_character->hitpoints;
-            } else if ((i16)object->id == id_CLONEEP3) {
-                NewPlayerCharacter(object, id_CLONEEP3SAND, (i16)object->id, 1);
+            } else if (object->id == id_CLONEEP3) {
+                NewPlayerCharacter(object, id_CLONEEP3SAND, object->id, 1);
                 object->current_hp = object->character_data->game_character->hitpoints;
                 object->max_hitpoints = object->character_data->game_character->hitpoints;
             }
@@ -10650,7 +10647,7 @@ extern "C" i32 Action_ThrowDetonator(AISYS *system, AISCRIPTPROCESS *processor, 
     }
     object->player.context_variant_flags &= ~APIOBJECT_CONTEXT_EVENT_DONE;
     if (model->model_data_b[object->player.context_animation] != NULL) {
-        object->player.context_timer = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+        object->player.context_timer = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
     } else {
         object->player.context_timer = 1.0f;
     }

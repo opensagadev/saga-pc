@@ -151,7 +151,7 @@ extern "C" {
 
                 current_level->dir[0] = '\0';
                 current_level->name[0] = '\0';
-                current_level->override_index = -1;
+                current_level->title_text_id = -1;
                 current_level->index = (i16)level_count;
                 current_level->flags = 0xe;
                 current_level->callbacks[0] = NULL;

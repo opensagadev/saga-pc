@@ -140,7 +140,7 @@ extern "C" void HatMachine_MoveCode(WORLDINFO *world, GAMEOBJECT *object, i32 sp
             if (StartupGameFlag1 != 0) {
                 machine->state_duration = 3.0f;
             } else {
-                machine->state_duration = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+                machine->state_duration = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
             }
             f32 end_frame = -AnimListFrame(object->character_model, object->player.context_animation, 0);
             machine->flags |= HATMACHINE_FLAG_IN_USE;
@@ -153,7 +153,7 @@ extern "C" void HatMachine_MoveCode(WORLDINFO *world, GAMEOBJECT *object, i32 sp
                 ResetAnimPacket(&object->anim_packet, -1);
             }
             AlertSurroundingCreatures(object, &object->collision_position);
-            object->player.context_timer = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+            object->player.context_timer = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
             object->player.hat_machine->state_duration = object->player.context_timer;
             if (object->player.context_timer <= 0.0f) {
                 object->player.context_timer = 2.0f;
@@ -182,11 +182,11 @@ extern "C" void HatMachine_MoveCode(WORLDINFO *world, GAMEOBJECT *object, i32 sp
                 }
                 if (object->character_model->model_data_b[0x6d] != NULL &&
                     ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_ALREADY_GOT_HAT) != 0 ||
-                     (object->id == (u16)id_PRINCESSLEIABOUSHH && FreePlay != 0))) {
+                     (object->id == id_PRINCESSLEIABOUSHH && FreePlay != 0))) {
                     if (machine->animation_state == HATMACHINE_ANIM_ARMS_OUT) {
                         object->player.context_animation = ACTION_HELMETON2;
                         object->player.context_phase = 1;
-                        object->player.context_timer = AnimDuration((i16)object->id, 0x6d, 0.0f, 0.0f, 1);
+                        object->player.context_timer = AnimDuration(object->id, 0x6d, 0.0f, 0.0f, 1);
                         machine->state_duration = (f64)object->player.context_timer * (f64)0.35f;
                         return;
                     }
@@ -197,7 +197,7 @@ extern "C" void HatMachine_MoveCode(WORLDINFO *world, GAMEOBJECT *object, i32 sp
                     if (machine->animation_state == HATMACHINE_ANIM_ARMS_OUT) {
                         object->player.context_animation = ACTION_HELMETON;
                         object->player.context_phase = 1;
-                        object->player.context_timer = AnimDuration((i16)object->id, 0x5e, 0.0f, 0.0f, 1);
+                        object->player.context_timer = AnimDuration(object->id, 0x5e, 0.0f, 0.0f, 1);
                         if (StartupGameFlag1 == 0) {
                             machine->state_duration = (f64)object->player.context_timer * (f64)0.35f;
                         }
@@ -218,7 +218,7 @@ extern "C" void HatMachine_MoveCode(WORLDINFO *world, GAMEOBJECT *object, i32 sp
                     return;
                 }
                 if ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_ALREADY_GOT_HAT) == 0 &&
-                    (object->id != (u16)id_PRINCESSLEIABOUSHH || FreePlay == 0)) {
+                    (object->id != id_PRINCESSLEIABOUSHH || FreePlay == 0)) {
                     PlaySfx("HatOn", &object->upper_position);
                     object->helmet = object->player.hat_machine->displayed_hat;
                     if (object->helmet == HELMET_STORMTROOPER) {

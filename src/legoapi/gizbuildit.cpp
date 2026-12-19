@@ -666,9 +666,9 @@ extern "C" {
                     data->start_mtx.m31 -= buildit->linked_buildit->file_position.y;
                     data->start_mtx.m32 -= buildit->linked_buildit->file_position.z;
                     NuMtxRotateY(&data->start_mtx, buildit->linked_rotation);
-                    data->start_mtx.m30 = buildit->file_position.x + data->start_mtx.m30;
-                    data->start_mtx.m31 = buildit->file_position.y + data->start_mtx.m31;
-                    data->start_mtx.m32 = buildit->file_position.z + data->start_mtx.m32;
+                    data->start_mtx.m30 += buildit->file_position.x;
+                    data->start_mtx.m31 += buildit->file_position.y;
+                    data->start_mtx.m32 += buildit->file_position.z;
                     data->draw_mtx = data->start_mtx;
                 }
 
@@ -679,9 +679,9 @@ extern "C" {
                     data->end_mtx.m31 -= buildit->linked_buildit->file_position.y;
                     data->end_mtx.m32 -= buildit->linked_buildit->file_position.z;
                     NuMtxRotateY(&data->end_mtx, buildit->linked_rotation);
-                    data->end_mtx.m30 = buildit->file_position.x + data->end_mtx.m30;
-                    data->end_mtx.m31 = buildit->file_position.y + data->end_mtx.m31;
-                    data->end_mtx.m32 = buildit->file_position.z + data->end_mtx.m32;
+                    data->end_mtx.m30 += buildit->file_position.x;
+                    data->end_mtx.m31 += buildit->file_position.y;
+                    data->end_mtx.m32 += buildit->file_position.z;
                 }
 
                 if (data->start_mtx.m30 < start_min.x) {

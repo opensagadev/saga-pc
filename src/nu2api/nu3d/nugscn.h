@@ -30,7 +30,7 @@ typedef struct nuvisibilityresult_s {                   // size 0x2c
     struct nuvisioctree_s *octree;                      // 0x04
     struct NUGSCN_s *source_scene;                      // 0x08
     struct visibility_occlusion_grid_s *occlusion_data; // 0x0c
-    u8 unknown_10[4];                                   // 0x10
+    u32 unknown_10;                                     // 0x10
     struct visibility_instance_tree_s *instance_tree;   // 0x14
     void *portal_marker;                                // 0x18
     u8 *portal_bits;                                    // 0x1c

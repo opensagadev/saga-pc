@@ -21,12 +21,90 @@ typedef struct NUVEC4 { // size 0x10
 
     f32 w; // 0xc
 #ifdef __cplusplus
-    NUVEC operator-(const NUVEC4 &other) const {
-        __declspec(align(16)) NUVEC result;
+    f32 LengthSq() const {
+        return Dot(*this);
+    }
+
+    f32 Dot(const NUVEC4 &other) const {
+        return x * other.x + y * other.y + z * other.z;
+    }
+
+    NUVEC4 &operator*=(f32 scale) {
+        x *= scale;
+        y *= scale;
+        z *= scale;
+        return *this;
+    }
+
+    NUVEC4 &operator/=(f32 scale) {
+        return *this *= 1.0f / scale;
+    }
+
+    NUVEC4 operator*(f32 scale) const {
+        __declspec(align(16)) NUVEC4 result;
+        result.x = x * scale;
+        result.y = y * scale;
+        result.z = z * scale;
+        return result;
+    }
+
+    NUVEC4 operator*(i32 scale) const {
+        __declspec(align(16)) NUVEC4 result;
+        f32 factor = scale;
+        result.x = x * factor;
+        result.y = y * factor;
+        result.z = z * factor;
+        return result;
+    }
+
+    NUVEC4 &operator+=(const NUVEC4 &other) {
+        x += other.x;
+        y += other.y;
+        z += other.z;
+        return *this;
+    }
+
+    NUVEC4 &operator-=(const NUVEC4 &other) {
+        x -= other.x;
+        y -= other.y;
+        z -= other.z;
+        return *this;
+    }
+
+    NUVEC4 operator+(const NUVEC4 &other) const {
+        __declspec(align(16)) NUVEC4 result;
+        result.x = x + other.x;
+        result.y = y + other.y;
+        result.z = z + other.z;
+        return result;
+    }
+
+    NUVEC4 operator-(const NUVEC4 &other) const {
+        __declspec(align(16)) NUVEC4 result;
         result.x = x - other.x;
         result.y = y - other.y;
         result.z = z - other.z;
         return result;
+    }
+
+    NUVEC4 operator-() const {
+        __declspec(align(16)) NUVEC4 result;
+        result.x = -x;
+        result.y = -y;
+        result.z = -z;
+        result.w = 1.0f;
+        return result;
+    }
+
+    NUVEC4 &Set(const NUVEC4 &v) {
+        f32 new_y = v.y;
+        f32 new_z = v.z;
+        f32 new_w = v.w;
+        x = v.x;
+        y = new_y;
+        z = new_z;
+        w = new_w;
+        return *this;
     }
 
     void SetXYZW(f32 new_x, f32 new_y, f32 new_z, f32 new_w);

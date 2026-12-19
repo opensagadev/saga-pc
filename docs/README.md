@@ -1,7 +1,7 @@
 # Documentation
 
 [CONTRIBUTING.md](../CONTRIBUTING.md) is the entry point; AI agents also follow
-[AGENTS.md](../AGENTS.md).
+[AGENTS.md](../AGENTS.md). [source-rules.md](source-rules.md) owns the rules for how source is written.
 
 ## Getting started
 
@@ -11,7 +11,7 @@
 - [workflow.md](workflow.md): the steps for one function, proving a change with `make proof`, the matching
   comment on pull requests and what the README numbers measure.
 - [ci-checks.md](ci-checks.md): every house rule CI enforces, with the command that checks it.
-- [tools.md](tools.md): every tool, what it does and how to run it.
+- [tools.md](tools.md): the tools, what each does and when to use it.
 
 ## Compiler: why code matches or not
 
@@ -19,8 +19,7 @@ Read these before matching work. [compiler/README.md](compiler/README.md) is the
 
 - [registers.md](compiler/registers.md): variables and temporaries, register order, address operands,
   constants in registers.
-- [symbol-ids.md](compiler/symbol-ids.md) and [fragile-flips.md](compiler/fragile-flips.md): why unrelated edits
-  flip a few functions, and which ones do.
+- [symbol-ids.md](compiler/symbol-ids.md): why unrelated edits flip a few functions.
 - [calls-and-hooks.md](compiler/calls-and-hooks.md): registers that survive a call, and the empty debug hooks.
 - [x87.md](compiler/x87.md): float operand order and other float differences.
 - [instruction-order.md](compiler/instruction-order.md), [stack-frames.md](compiler/stack-frames.md),
@@ -33,8 +32,8 @@ Read these before matching work. [compiler/README.md](compiler/README.md) is the
 
 [codebase/README.md](codebase/README.md) gives the overview.
 
-- [cleanup.md](codebase/cleanup.md): what a hand-written codebase would not have, what is left, and the rules
-  for enums, flags and bitfields.
+- [cleanup.md](codebase/cleanup.md): the oddity scan, what steers code generation, and the rules for enums,
+  flags and bitfields.
 - [layout-comments.md](codebase/layout-comments.md): struct layouts stated in comments, and the asserts that stay.
 - [headers.md](codebase/headers.md) and [declarations.md](codebase/declarations.md): module headers, where a
   declaration goes, and file-scope declarations in units.
@@ -45,7 +44,9 @@ Read these before matching work. [compiler/README.md](compiler/README.md) is the
 
 ## Mapping: what the symbol map covers
 
-- [mapping/status.md](mapping/status.md): what the README numbers count, and every byte they do not cover.
+- [mapping/status.md](mapping/status.md): what the README numbers count, and how the uncovered bytes are
+  classified.
+- [mapping/symbols.md](mapping/symbols.md): the format and naming rules of `config/symbols.csv`.
 - [mapping/reference-symbols.md](mapping/reference-symbols.md): the private sibling references in
   `build/reference/` and the tools that read them.
 

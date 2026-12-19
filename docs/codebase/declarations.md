@@ -16,12 +16,10 @@ file-scope prototype or `extern` without a definition into one class:
 python3 tools/scan/declscan.py                       # per-unit counts, records in build/declscan.json
 python3 tools/scan/declscan.py src/legoapi --list --classes BD
 python3 tools/scan/declscan.py src/legoapi --fix --dry-run
-python3 tools/scan/declscan.py --check               # class counts against config/declscan-budget.json
-python3 tools/scan/declscan.py --write-budget        # lower the budget after removing declarations
 ```
 
-`make check-core` runs `--check`, so a unit that adds a declaration fails; declare it in the owner's header
-instead ([headers.md](headers.md) says which header owns what). `--fix` deletes only whole-line
+Declare a new function or global in the owner's header ([headers.md](headers.md) says which header owns
+what); [CI checks](../ci-checks.md) says what fails. `--fix` deletes only whole-line
 declarations without a comment of their own: a comment above, a trailing comment or a nearby
 `MATCH-EXCEPTION` keeps a declaration.
 
@@ -33,8 +31,7 @@ declarations without a comment of their own: a comment above, a trailing comment
   noise) gets a comment that says why; the comment makes `--fix` keep it.
 - Deleting a redundant declaration is not always codegen-neutral: it changes the symbol-id count of the
   unit ([Layout comments instead of STATIC_ASSERT](layout-comments.md#layout-comments-instead-of-static_assert)). Prove every removal with `make proof`, bisect a
-  change to the declaration that causes it, and keep that declaration with a comment. The first pass found
-  two such cases: `ShaderLexicalClassesInit` in `shader_dictionary.cpp` (it moved
+  change to the declaration that causes it, and keep that declaration with a comment. Known cases: `ShaderLexicalClassesInit` in `shader_dictionary.cpp` (it moved
   `ShaderCompilerDictionary::EmitAttribute`) and five declarations in `nu3d_includes.cpp` (they moved
   `NuDeferredFilterGen::render`).
 - Build the Debug kind too (`make -k BUILD_KIND=Debug build`): a declaration used only in a diagnostic macro
@@ -43,8 +40,8 @@ declarations without a comment of their own: a comment above, a trailing comment
 ## Classes C and D wait for the layout move
 
 Classes C and D depend on which unit holds which function, so they are left alone until the move to the
-retail compilands ([units.md](units.md)) is finished. The budgets in
-`config/declscan-budget.json` have their current counts (2026-11-30: A 20, B 1, C 462, D 32, E 5).
+retail compilands ([units.md](units.md)) is finished. `python3 tools/scan/declscan.py`
+prints the current counts per class.
 
 1. Re-run the scan after each move: moving functions into their original units turns class D declarations
    into C or into nothing.

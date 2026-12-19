@@ -347,7 +347,7 @@ i32 PlayersDropInOut(void) {
                  object->player.camera_screen_position.x < 0.8500000238418579 &&
                  object->player.camera_screen_position.y > -0.8500000238418579 &&
                  object->player.camera_screen_position.y < 0.8500000238418579) &&
-                (force_join || object->ground_flags != 0 || object->id == (u16)id_SPEEDERBIKE ||
+                (force_join || object->ground_flags != 0 || object->id == id_SPEEDERBIKE ||
                  (object->player.jump_variant_state == 1 && object->character_data->game_character->hover_height > 0.0f))) {
                 join = 1;
             } else if (force_join) {

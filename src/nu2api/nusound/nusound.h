@@ -404,14 +404,13 @@ struct SoundQueue {                  // size 0x400
     i32 SetFormat(const WAVEFORMATEX *);
     i32 FillBuffer(i32, u32);
     i32 SendCommand(i32 command, i32 argument);
-    // noinline: the original calls these out of line from the NuSound3*StereoStream wrappers; VC8 would inline them.
-    __declspec(noinline) i32 Stop();
-    __declspec(noinline) i32 Pause();
-    __declspec(noinline) i32 Resume();
-    __declspec(noinline) i32 SetVolume(i32 volume);
+    i32 Stop();
+    i32 Pause();
+    i32 Resume();
+    i32 SetVolume(i32 volume);
     bool HasCommand(i32 command);
     i32 IsStreamIdle();
-    __declspec(noinline) i32 GetStatus();
+    i32 GetStatus();
     void StartTimer();
     void StopTimer();
     i32 SetStreamFile(const char *path, f32 offset);

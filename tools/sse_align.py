@@ -41,13 +41,37 @@ MAP_ROW = re.compile(r"\s*([0-9a-fA-F]{4}):([0-9a-fA-F]{8})\s+(\S+)\s+([0-9a-fA-
 ALIGN = re.compile(r"__declspec\s*\(\s*align\s*\(\s*(\d+)\s*\)\s*\)")
 
 
-def aligned_sse_operands(code, va0):
-    """{operand va: [(instruction va, mnemonic)]} for aligned SSE accesses to absolute addresses in `code`."""
+def instruction_boundary(code, va0, start, function_starts, cache):
+    """False when a linear decode from the enclosing function's start steps over `start` (a byte inside another
+    instruction, such as a call displacement, that only looks like an SSE opcode). True when an instruction
+    begins there, or when the decode cannot tell (no enclosing function, or undecodable bytes on the way)."""
+    import capstone
+    k = bisect.bisect_right(function_starts, va0 + start) - 1
+    if k < 0:
+        return True
+    begin = function_starts[k] - va0
+    if begin < 0:
+        return True
+    if begin not in cache:
+        md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+        end = function_starts[k + 1] - va0 if k + 1 < len(function_starts) else len(code)
+        cache[begin] = ({address - va0 for address, _, _, _ in md.disasm_lite(code[begin:end], va0 + begin)},
+                        end)
+    boundaries, _ = cache[begin]
+    return start in boundaries or not any(b > start for b in boundaries)
+
+
+def aligned_sse_operands(code, va0, function_starts=None):
+    """{operand va: [(instruction va, mnemonic)]} for aligned SSE accesses to absolute addresses in `code`.
+
+    With `function_starts` (sorted code VAs), candidates that a linear decode of their function shows to sit
+    inside another instruction are skipped."""
     import capstone
     from capstone import x86
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     md.detail = True
     found = {}
+    cache = {}
     position = code.find(b"\x0f")
     while position != -1:
         if position + 2 < len(code) and (code[position + 2] & 0xC7) == 0x05:
@@ -55,6 +79,10 @@ def aligned_sse_operands(code, va0):
             prefix = code[position - 1] if position else None
             if op in PACKED or (prefix == 0x66 and op in INTEGER):
                 start = position - 1 if prefix in (0x66, 0xF2, 0xF3) else position
+                if function_starts is not None and not instruction_boundary(code, va0, start, function_starts,
+                                                                             cache):
+                    position = code.find(b"\x0f", position + 1)
+                    continue
                 for insn in md.disasm(code[start:start + 16], va0 + start, 1):
                     mnemonic = insn.mnemonic
                     if mnemonic in UNALIGNED or mnemonic.endswith(("ss", "sd")) and not mnemonic.endswith("pd"):
@@ -182,8 +210,10 @@ def main(argv=None):
     pe = PE(exe)
     text = next(s for s in pe.sections if s["name"] == ".text")
     code = pe.data[text["raw_offset"]:text["raw_offset"] + text["virtual_size"]]
-    targets = aligned_sse_operands(code, pe.image_base + text["virtual_address"])
     symbols = map_symbols(linker_map.read_text(encoding="latin-1"))
+    text_va = pe.image_base + text["virtual_address"]
+    function_starts = sorted({va for va, _, _ in symbols if text_va <= va < text_va + len(code)})
+    targets = aligned_sse_operands(code, text_va, function_starts)
     sources = project_sources(ROOT)
     problems = check(targets, symbols, project_objects(ROOT), sources)
     if args.list:

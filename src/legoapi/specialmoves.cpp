@@ -143,10 +143,10 @@ i32 SpecialMove_Check(GAMEOBJECT *attacker, GAMEOBJECT *victim) {
     }
     for (i = 0; i < SpecialMoveCount; ++i) {
         SPECIALMOVE *move = &moves[i];
-        if ((attacker->id == (u16)move->attacker_id ||
+        if ((attacker->id == move->attacker_id ||
              (move->attacker_variant != -1 && attacker->character_data->game_character->variant == move->attacker_variant)) &&
             attacker->character_model->model_data_b[move->attacker_animation] != NULL &&
-            (victim->id == (u16)move->victim_id ||
+            (victim->id == move->victim_id ||
              (move->victim_variant != -1 && victim->character_data->game_character->variant == move->victim_variant)) &&
             victim->character_model->model_data_b[move->victim_animation] != NULL &&
             (!(victim->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) ||

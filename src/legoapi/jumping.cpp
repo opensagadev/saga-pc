@@ -128,7 +128,7 @@ i32 StartBigJump(GAMEOBJECT *object, NUVEC *destination, i32 mode, f32 height, f
     object->player.character_context = (i8)LEGOCONTEXT_BIGJUMP;
     object->player.context_phase = 1;
     object->player.context_animation = (i16)BigJump_JumpActionFn(object);
-    object->player.context_duration = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 0);
+    object->player.context_duration = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 0);
     if (object->player.context_duration == 0.0f) {
         object->player.context_duration = 1.0f;
         object->player.context_animation = LEGOACT_FALL;
@@ -230,7 +230,7 @@ i32 StartFallLand(GAMEOBJECT *object, i32 action) {
             ResetAnimPacket(&object->anim_packet, -1);
             ResetMiniAnimPacket(&object->player.mini_anim_packet, -1);
             object->player.fall_animation_timer = 0.0f;
-            object->player.context_timer = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+            object->player.context_timer = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
             object->player.flags_e24 =
                 (object->player.flags_e24 & ~APIOBJECT_FALL_LANDING) | ((object->player.flags_e24 & APIOBJECT_FALL_LAND) << 1);
             return 1;
@@ -247,7 +247,7 @@ i32 StartBackFlip(GAMEOBJECT *object) {
     object->player.character_context = (i8)JumpBackFlipContext;
     ResetAnimPacket(&object->anim_packet, -1);
     object->player.context_animation = JumpBackFlipAction;
-    object->player.context_timer = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+    object->player.context_timer = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
     if (object->player.context_timer <= 0.0f) {
         object->player.context_timer = 1.0f;
     }
@@ -525,7 +525,7 @@ void JumpCode(GAMEOBJECT *object, i32 jump_pressed, i32 jump_held, u32 animation
                             NewRumble(object->player.pad->bound_pad, 0.6f, 0);
                             object->player.character_context = LEGOCONTEXT_LAND_LUNGE;
                             object->player.context_animation = LEGOACT_LUNGELAND;
-                            object->player.context_timer = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+                            object->player.context_timer = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
                             object->player.context_variant_flags = object->player.context_variant_flags & (~APIOBJECT_CONTEXT_EVENT_DONE);
                             object->player.jump_reentry_timer = 0.0f;
                             if (!restart_jump) {
@@ -549,8 +549,11 @@ void JumpCode(GAMEOBJECT *object, i32 jump_pressed, i32 jump_held, u32 animation
                             }
                             object->player.character_context = LEGOCONTEXT_LAND_SLAM;
                             object->player.context_animation = LEGOACT_SLAMLAND;
-                            duration = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
-                            object->player.context_timer = duration <= 0.0f ? 0.75f : duration;
+                            duration = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+                            object->player.context_timer = duration;
+                            if (duration <= 0.0f) {
+                                object->player.context_timer = 0.75f;
+                            }
                             object->player.jump_reentry_timer = 0.0f;
                             if (!restart_jump) {
                                 ResetAnimPacket(&object->anim_packet, -1);
@@ -580,7 +583,7 @@ void JumpCode(GAMEOBJECT *object, i32 jump_pressed, i32 jump_held, u32 animation
                             } else {
                                 object->player.context_animation = BigJumpLandPreferred;
                             }
-                            object->player.context_timer = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+                            object->player.context_timer = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
                         } else {
                             object->player.character_context = CHARACTER_CONTEXT_NONE;
                         }
@@ -590,7 +593,7 @@ void JumpCode(GAMEOBJECT *object, i32 jump_pressed, i32 jump_held, u32 animation
                         if (object->player.pad->input_magnitude == 0.0f) {
                             object->player.character_context = LEGOCONTEXT_LAND_FLIP;
                             object->player.context_animation = LEGOACT_FLIPLAND;
-                            object->player.context_timer = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+                            object->player.context_timer = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
                             if (!restart_jump) {
                                 ResetAnimPacket(&object->anim_packet, -1);
                             }
@@ -603,7 +606,7 @@ void JumpCode(GAMEOBJECT *object, i32 jump_pressed, i32 jump_held, u32 animation
                             object->player.character_context = ZipUpLandCombatRollContext;
                             object->player.context_phase = 0;
                             object->player.context_animation = LEGOACT_COMBATROLL_LAND;
-                            object->player.context_timer = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+                            object->player.context_timer = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
                             object->player.context_variant_flags &= ~APIOBJECT_CONTEXT_EVENT_DONE;
                             object->player.jump_reentry_timer = 0.0f;
                             if (!restart_jump) {
@@ -641,8 +644,7 @@ void JumpCode(GAMEOBJECT *object, i32 jump_pressed, i32 jump_held, u32 animation
                                 } else {
                                     object->player.context_animation = BigJumpLandSecondary;
                                 }
-                                object->player.context_timer =
-                                    AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+                                object->player.context_timer = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
                                 if (!restart_jump) {
                                     ResetAnimPacket(&object->anim_packet, -1);
                                 }
@@ -665,8 +667,7 @@ void JumpCode(GAMEOBJECT *object, i32 jump_pressed, i32 jump_held, u32 animation
                                     object->character_model->model_data_b[LEGOACT_MAGNET_JUMP] != NULL) {
                                     object->player.context_animation = LEGOACT_MAGNET_JUMP;
                                 }
-                                object->player.context_timer =
-                                    AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+                                object->player.context_timer = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
                                 object->player.jump_reentry_timer = object->player.jump_sequence > 1 ? 0.0f : 0.2f;
                                 if (!restart_jump) {
                                     ResetAnimPacket(&object->anim_packet, -1);
@@ -760,8 +761,7 @@ void JumpCode(GAMEOBJECT *object, i32 jump_pressed, i32 jump_held, u32 animation
                             object->player.action_movement_state = JUMP_KIND_COMBAT_ROLL;
                             object->player.context_variant_flags &= ~APIOBJECT_JUMP_FALLING;
                             object->player.context_animation = LEGOACT_COMBATROLL_JUMP;
-                            object->player.context_duration =
-                                AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+                            object->player.context_duration = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
                         }
                     } else {
                         i16 action;
@@ -949,7 +949,7 @@ void BigJumpCode(GAMEOBJECT *object) {
                 ResetAnimPacket(&object->anim_packet, -1);
                 object->player.context_phase = 2;
                 object->player.context_animation = (i16)BigJump_LandActionFn(object);
-                object->player.context_duration = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+                object->player.context_duration = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
                 if (object->player.context_duration == 0.0f) {
                     object->player.context_duration = 1.0f;
                 }

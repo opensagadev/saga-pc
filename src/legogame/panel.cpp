@@ -396,7 +396,11 @@ extern "C" void DrawPlayerIconPrompts(i32 active0, i32 select0, f32 alpha0, i32 
             i32 green;
             i32 blue;
             GetHubPromptColour(&red, &green, &blue);
-            Text_ExpandButtonString((char *)(alternate[player] == dat_00880780 ? "[T]" : "[O]"), text);
+            if (alternate[player] == dat_00880780) {
+                Text_ExpandButtonString("[T]", text);
+            } else {
+                Text_ExpandButtonString("[O]", text);
+            }
             SmartText(text, x, y, 1.0f, .275f, .275f, .275f, align, 255, 255, 255, .6f, 2);
             y = (f32)(y - (HubPromptLabelOffset - .01));
             SmartTextEx(TTab[alternate[player]], x, y, 1.0f, .4f, .25f, .4f, align, red, green, blue, max_width, 1, NULL, 0, 128);
@@ -422,8 +426,8 @@ extern "C" void DrawPlayerIconPrompts(i32 active0, i32 select0, f32 alpha0, i32 
         if (selecting[player] != -1) {
             y -= spacing;
             y = (f32)(y - (HubPromptLabelOffset - .01));
-            const u8 colour = menu_flash != 0 ? 196 : 255;
-            SmartTextEx(TTab[selecting[player]], x, y, 1.0f, .4f, .25f, .4f, align, colour, 0, colour, max_width, 1, NULL, 0, 128);
+            SmartTextEx(TTab[selecting[player]], x, y, 1.0f, .4f, .25f, .4f, align, menu_flash != 0 ? 196 : 255, 0,
+                        menu_flash != 0 ? 196 : 255, max_width, 1, NULL, 0, 128);
         }
     }
     PcInput_SetCtrlStringPlayer(last_device);
@@ -761,16 +765,15 @@ extern "C" {
             icon_alpha = (i32)((f64)alpha * 128.0);
             drawcharicon_i_panel = player;
             if (WORLD->current_level == dat_0087b268 && object->player.takeover_source != NULL &&
-                object->player.takeover_source->id == static_cast<u16>(id_YODA)) {
+                object->player.takeover_source->id == id_YODA) {
                 visible = object->player.hud_icon_timer <= 0.0f ||
                           (object->player.hud_icon_timer < 2.0f && (f64)NuFmod(object->player.hud_icon_timer, 0.4f) < (f64)0.2f);
-                DrawCharIcon(static_cast<i16>(object->id), icon_x, status_y, 0.0f, MissionPlayerIconSize, frame_model, alpha, alpha,
-                             visible, NULL);
+                DrawCharIcon(object->id, icon_x, status_y, 0.0f, MissionPlayerIconSize, frame_model, alpha, alpha, visible, NULL);
             } else {
                 visible = object->player.hud_icon_timer <= 0.0f ||
                           (object->player.hud_icon_timer < 2.0f && (f64)NuFmod(object->player.hud_icon_timer, 0.4f) < (f64)0.2f);
-                DrawCharIcon(static_cast<i16>(object->player.takeover_source != NULL ? object->player.takeover_source->id : object->id),
-                             icon_x, status_y, 0.0f, MissionPlayerIconSize, frame_model, alpha, alpha, visible, NULL);
+                DrawCharIcon(object->player.takeover_source != NULL ? object->player.takeover_source->id : object->id, icon_x, status_y,
+                             0.0f, MissionPlayerIconSize, frame_model, alpha, alpha, visible, NULL);
             }
             name_x = player == 0 ? -(ICONX + HudNameOffsetX) : ICONX + HudNameOffsetX;
             if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && object->character_data->name_id != -1 &&
@@ -813,7 +816,11 @@ extern "C" {
             }
             if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
                 x = player == 0 ? -HudHeartX : HudHeartX;
-                y = raised_hearts != 0 ? status_y : status_y + HudHeartY;
+                if (raised_hearts != 0) {
+                    y = status_y;
+                } else {
+                    y = status_y + HudHeartY;
+                }
                 DrawHitPoints(object, x, y, HudHeartScale, 1.0f, alignment, alpha, 1);
             } else if (paused == 0 && CUTSTOPGAME == 0) {
                 i32 drop_alpha = (i32)((f64)MissionDropInAlpha * 128.0);
@@ -945,7 +952,7 @@ extern "C" {
         if (boss != NULL && boss->dead == 0 && (boss->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
             if (FadeSys.fade == 0.0f) {
                 f32 alpha = statstime;
-                DrawCharIcon((i16)boss->id, 0.0f, HudBossIconY, 0.0f, HudBossIconScale, 167, alpha, alpha, 1, NULL);
+                DrawCharIcon(boss->id, 0.0f, HudBossIconY, 0.0f, HudBossIconScale, 167, alpha, alpha, 1, NULL);
                 DrawHitPoints(boss, 0.0f, HudBossHeartY, HudBossHeartScale, 1.0f, 0, alpha, 1);
                 return 1;
             }
@@ -1384,8 +1391,7 @@ extern "C" {
                     (WORLD->current_level->flags & (LEVEL_INTRO | LEVEL_MIDTRO | LEVEL_OUTRO)) == 0 &&
                     WORLD->current_level != TITLES_LDATA && WORLD->current_level != CREDITS_LDATA) {
                     LEVELDATA *level = WORLD->current_level;
-                    char *name = level->title_text_id != 0xffff && level->title_text_id != (u16)tUNKNOWN ? TTab[(i16)level->title_text_id]
-                                                                                                         : level->name;
+                    char *name = level->title_text_id != -1 && level->title_text_id != tUNKNOWN ? TTab[level->title_text_id] : level->name;
                     if (name != NULL) {
                         alpha = NuTrigTable[((i32)((f64)LevelNameTime * 16384.0) >> 1) & 0x7fff];
                         if (FadeSys.fade > 0.0f) {
@@ -1449,7 +1455,7 @@ extern "C" {
                             f32 distance = NuVecDistSqr(&player->collision_position, &target->collision_position, NULL);
                             if (player2 != NULL) {
                                 f32 second = NuVecDistSqr(&player2->collision_position, &target->collision_position, NULL);
-                                if (distance > second) {
+                                if (second < distance) {
                                     distance = second;
                                 }
                             }
@@ -1611,7 +1617,7 @@ void Tag_DrawIcon_Batman(GAMEOBJECT *object) {
     message.scale = MissionPlayerIconSize + MissionPlayerIconSize;
     message.text = NULL;
     message.flags = GAMEMSG_WORLD_POSITION | GAMEMSG_FOLLOW | GAMEMSG_WORLD_SCALE | GAMEMSG_ONE_FRAME | GAMEMSG_KEEP | GAMEMSG_OBJECT_ALPHA;
-    message.icon = apicharsys->char_data[(i16)object->id].icon_model;
+    message.icon = apicharsys->char_data[object->id].icon_model;
     message.special = &WORLD->level_objects[message.icon];
     AddGameMsg(&message);
     message.icon = object->player_slot != 0 ? 0xa5 : 0xa6;
@@ -1650,8 +1656,8 @@ void Tag_DrawIcon_LSW(GAMEOBJECT *object) {
     if (object->player_slot == 1) {
         message.drift += 0.002f;
     }
-    id = (i16)object->id;
-    message.icon = apicharsys->char_data[(i16)object->id].icon_model;
+    id = object->id;
+    message.icon = apicharsys->char_data[object->id].icon_model;
     if (message.icon != -1 && GCDataList[id].hover_fall_mode == 0 && message.icon != PCArcadeUnpairedIconModel) {
         message.icon++;
     }

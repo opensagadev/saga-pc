@@ -166,7 +166,7 @@ extern "C" i32 ShopLastItem = 0;
 extern "C" i32 ShopExit = 0;
 extern "C" f32 ShopCheatTimer = 0;
 extern "C" struct CUT_PLAYER_ACTIVE *shopcutsceneplayer = NULL;
-static u16 shelfang;
+extern "C" u16 shelfang = 0;
 extern "C" f32 ShopCharTopOffset = 0;
 extern "C" i32 ShopSubMenu = 0;
 extern "C" i32 ShopMoveSfxLock = 0;
@@ -578,7 +578,11 @@ void InitShop(WORLDINFO *world) {
         HINT *hint = Hint_FindHint(ShopHintIds[i]);
         HintItems[i].type = SHOP_SHELF_HINTS;
         HintItems[i].item_id = (u16)i;
-        HintItems[i].price = hint != NULL ? hint->price : 0;
+        if (hint != NULL) {
+            HintItems[i].price = hint->price;
+        } else {
+            HintItems[i].price = 0;
+        }
         HintItems[i].unlocked = 0;
         if (((u64)save->hint_purchased_bits[i / 32] & ((u64)1 << (i % 32))) != 0) {
             HintItems[i].unlocked = 1;
@@ -762,7 +766,7 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
                 ShopLockedScale = 1.5f;
                 return 0;
             }
-            if (Game.coins < (u32)items[index].price) {
+            if (CheckCash(items, index) == 0) {
                 CoinTotalScale = 1.5f;
                 return -1;
             }
@@ -770,13 +774,14 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
                 return 1;
             }
             AddToCompletionPoints(POINTS_PER_CHARACTER);
-            break;
+            BuyShopItem(items, index, 1);
+            return 1;
         case SHOP_SHELF_HINTS:
             id = items[index].item_id;
             if (items[index].unlocked == 1 || items[index].price == 0) {
                 return 1;
             }
-            if (Game.coins < (u32)items[index].price) {
+            if (CheckCash(items, index) == 0) {
                 CoinTotalScale = 1.5f;
                 return -1;
             }
@@ -796,7 +801,7 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
                 ShopLockedScale = 1.5f;
                 return 0;
             }
-            if (Game.coins < (u32)items[index].price) {
+            if (CheckCash(items, index) == 0) {
                 CoinTotalScale = 1.5f;
                 return -1;
             }
@@ -812,7 +817,7 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
                 ShopLockedScale = 1.5f;
                 return 0;
             }
-            if (Game.coins < (u32)items[index].price) {
+            if (CheckCash(items, index) == 0) {
                 CoinTotalScale = 1.5f;
                 return -1;
             }
@@ -1073,6 +1078,7 @@ extern "C" i32 SubItemMenu(void *menu) {
     i32 scrolling = 0;
     i32 left = 0;
     i32 right = 0;
+    i32 confirm = 0;
     i32 cancel = 0;
     f32 ypush = 0.0f;
     f32 phase;
@@ -1117,11 +1123,11 @@ extern "C" i32 SubItemMenu(void *menu) {
         count = &SHOPGOLDBRICKS;
         ypush = SubNormCharPush;
     } else if (picked == SHOP_SHELF_CUTSCENES) {
-        items = CutItems;
+        ypush = SubNormCharPush;
         ids = CutShelfIds;
         positions = CutCurPos;
+        items = CutItems;
         count = &SHOPCUTCOUNT;
-        ypush = SubNormCharPush;
     } else {
         ids = NULL;
         positions = NULL;
@@ -1173,8 +1179,7 @@ extern "C" i32 SubItemMenu(void *menu) {
         } else if (input.right_held != 0) {
             right = 1;
         } else if (input.confirm != 0 && ShopExit == 0) {
-            SelectSubItem();
-            goto finish;
+            confirm = 1;
         } else if (input.cancel != 0) {
             cancel = 1;
         }
@@ -1221,8 +1226,10 @@ extern "C" i32 SubItemMenu(void *menu) {
             ShopExit = 1;
             GameAudio_PlaySfx(0x31, NULL, 0, 0);
         }
+        if (confirm != 0) {
+            SelectSubItem();
+        }
     }
-finish:
     if (ShopExit != 0 && ShopSlideTimer < 0.0f) {
         ShopSlideTimer = 0.125f;
         ShopExit = 0;
@@ -1272,7 +1279,6 @@ extern "C" i32 CodeMenu(void *menu) {
     i32 confirm = 0;
     i32 cancel = 0;
     SHOP_INPUT input;
-    GAMESAVE *save = &Game;
     f32 factor;
     f32 phase;
     i32 i;
@@ -1429,8 +1435,8 @@ extern "C" i32 CodeMenu(void *menu) {
                     ShopCheatName = TTab[CDataList[CharItems[i].item_id].name_id];
                 } else if (i < extracheatix) {
                     i -= charcheatix;
-                    if (!(save->extra_purchased_bits[i / 32] & (1U << (i & 31)))) {
-                        save->extra_purchased_bits[i / 32] |= 1U << (i & 31);
+                    if (!(Game.extra_purchased_bits[i / 32] & (1U << (i & 31)))) {
+                        Game.extra_purchased_bits[i / 32] |= 1U << (i & 31);
                         ExtraItems[i].unlocked = 1;
                         AddToCompletionPoints(POINTS_PER_CHEAT);
                         area = ExtrasCheats[i].area_index;
@@ -1438,7 +1444,7 @@ extern "C" i32 CodeMenu(void *menu) {
                             Game.area_save[area].red_brick_collected = 1;
                             AddToCompletionPoints(POINTS_PER_REDBRICK);
                         }
-                        save->extra_unlocked_bits[i / 32] |= (u32)(1ULL << (i % 32));
+                        Game.extra_unlocked_bits[i / 32] |= (u32)(1ULL << (i % 32));
                         PlaySfx("Shop_BuyCheat", &SubShelfPos[3]);
                     } else {
                         PlaySfx("Shop_NotEnufMuny", &SubShelfPos[3]);
@@ -1828,7 +1834,7 @@ void DrawSubItems(void) {
                 Shop_DrawCharacter(&items[shelf_ids[slot]], &positions[slot], scale, ypush, 0, rotation, 0);
                 break;
             case SHOP_SHELF_EXTRAS:
-                if (item->unlocked == 1) {
+                if (items[shelf_ids[slot]].unlocked == 1) {
                     if (ShopPurchasePulse > 0.0f) {
                         if (slot == 3) {
                             rotation += (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25 * 65536.0);
@@ -1851,7 +1857,7 @@ void DrawSubItems(void) {
                     rotation += shelfang;
                     DrawItem(&toolblank, &positions[slot], scale, 1.0f, ypush, 0, rotation, 0);
                     item = &items[shelf_ids[slot]];
-                    id = item->item_id;
+                    id = items[shelf_ids[slot]].item_id;
                     if ((save->extra_purchased_bits[id / 32] & (1u << (id & 31))) != 0 || id < 8 || ExtrasCheats[id].area_index == -1 ||
                         Game.area_save[ExtrasCheats[id].area_index].red_brick_collected != 0) {
                         Shop_DrawItem(item, &positions[slot], scale, 1.0f, 1, ypush, 0, rotation, 0);
@@ -1881,8 +1887,6 @@ void DrawSubItems(void) {
                 Shop_DrawBrick(&items[shelf_ids[slot]], &positions[slot], scale, ypush, 0, rotation, 0);
                 break;
             case SHOP_SHELF_CUTSCENES:
-                blank = &cutblank;
-                film = &cutfilm_locked;
                 id = item->item_id;
                 if (shopcutsceneplayer != NULL && CutScenePlayer_CanStart(id) != 0) {
                     blank = &toolblank;
@@ -1900,8 +1904,11 @@ void DrawSubItems(void) {
                             blank = &toolblank;
                         }
                     }
-                    rotation = (u16)(id * 0x1555 - (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25 * -65536.0));
+                    rotation = (u16)(id * 0x1555 - (u16)(i32)((f64)(NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25f) * -65536.0));
                     film = &cutfilm_unlocked;
+                } else {
+                    blank = &cutblank;
+                    film = &cutfilm_locked;
                 }
                 if (item->unlocked != 1) {
                     rotation = 0;
@@ -2163,7 +2170,6 @@ extern "C" i32 ItemMenu(void *menu) {
     i32 candidate = picked;
     i32 selection = -1;
     i32 cancel = 0;
-    f32 reverse_phase;
     f32 old_factor;
     f32 forward_factor;
     i32 old_angle;
@@ -2235,11 +2241,11 @@ extern "C" i32 ItemMenu(void *menu) {
     }
     if (ShopSlideTimer >= 0.0f) {
         if ((ShopLastItem != picked || ShopEntered != 0) && ShopSubMenu == 0) {
-            reverse_phase = (f32)((f64)ShopSlideTimer * 8.0);
-            old_factor = 1.0f - reverse_phase;
+            forward_factor = (f32)((f64)ShopSlideTimer * 8.0);
+            old_factor = 1.0f - forward_factor;
             old_angle = (i32)((f64)old_factor * 32768.0 + 16384.0);
             old_factor = (f32)(1.0 - ((f64)NuTrigTable[(old_angle >> 1) & 0x7fff] + 1.0) * 0.5);
-            forward_angle = (i32)((f64)reverse_phase * 32768.0 + 16384.0);
+            forward_angle = (i32)((f64)forward_factor * 32768.0 + 16384.0);
             forward_factor = (f32)(1.0 - ((f64)NuTrigTable[(forward_angle >> 1) & 0x7fff] + 1.0) * 0.5);
             if (ShopLastItem != -1) {
                 old_factor = MAX(0.0f, MIN(old_factor, 1.0f));
@@ -2261,10 +2267,10 @@ extern "C" i32 ItemMenu(void *menu) {
         ShopInOutScale = 0.0f;
         picked = ShopLastItem;
         ShopSlideTimer = 0.125f;
-        ++ShopMenuLevel;
-        ShopMenuParent[ShopMenuLevel] = menuptr;
         ShopSubMenu = 0;
         ShopEaseSubIn = 1;
+        ++ShopMenuLevel;
+        ShopMenuParent[ShopMenuLevel] = menuptr;
         if (TopShelf[ShopLastItem].type == SHOP_SHELF_CODES) {
             memset(ShopUserCode, 'A', sizeof(ShopUserCode));
             ShopMenu = 11;

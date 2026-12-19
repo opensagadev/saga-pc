@@ -109,13 +109,16 @@ def main(argv=None):
     counts = report["codes"]
     whole = budget.load(args.budget)
     if args.write_budget:
-        whole[args.kind] = budget.lowered(whole[args.kind], counts) if args.kind in whole else counts
+        old = budget.section(whole, args.kind)
+        new = budget.lowered(old if old["ceilings"] else {}, counts)
+        whole.setdefault("ceilings", {})[args.kind] = new["ceilings"]
+        whole.setdefault("report", [])
         budget.write(args.budget, whole)
-        print(f"msvcwarn: {args.kind} budget {json.dumps(whole[args.kind])}")
+        print(f"msvcwarn: {args.kind} ceilings {json.dumps(new['ceilings'])}")
         return 0
-    over, under = budget.compare(counts, whole.get(args.kind, {}))
-    status = budget.report(f"msvcwarn ({args.kind})", over, under, "make lower-warning-budget"
-                           + (" BUILD_KIND=Debug" if args.kind == "Debug" else ""))
+    status, over = budget.check(f"msvcwarn ({args.kind})", counts, budget.section(whole, args.kind),
+                                "make lower-warning-budget" + (" BUILD_KIND=Debug" if args.kind == "Debug" else ""),
+                                name=f"msvcwarn-{args.kind}")
     if over:
         for code, _, _ in over:
             files = ", ".join(f"{file} {count}" for file, count in list(report["files"][code].items())[:10])

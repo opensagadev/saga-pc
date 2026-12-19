@@ -229,7 +229,7 @@ likewise). And a small helper that calls the hook is no longer inlined into its 
 ConditionsParseFinalise). So for a hook that retail tail-calls or that sits in an inlined helper, the stand-in is
 not what retail had; those hooks (0x512850, 0x5c12e0) stay empty until the real form is known.
 
-### A callee that inlines a helper kills the caller's memory (round 82)
+### A callee that inlines a helper kills the caller's memory
 
 Stores through a parameter do not kill the caller's memory: `PickupSetRotationX(&matrix, angle)` writes
 only through `matrix`, and the caller keeps `pickup->rotation` in a register across the call. A call to a
@@ -336,6 +336,6 @@ array in its `if` arm). An early `return` does not matter.
   loop or arm was declared at function scope (`Levers_Draw`, `DebrisDraw`: moving the matrices up removes
   the tail call and lowers the diff).
 - Retail `jmp` where ours calls: the array lived in a narrower scope. `DrawMessageBox` (four
-  `NuRndrGradRectUV2di` calls with one `colours[4]`, then `NuRndrEndScene`) is exact when the four calls go
-  through a static helper with its own array, but that helper's out-of-line copy has no retail
-  counterpart, so the form is not landed (U24).
+  `NuRndrGradRectUV2di` calls, then `NuRndrEndScene`) is exact with each edge drawn through a unit macro
+  `DRAW_MESSAGE_EDGE` whose `do { u32 colours[4]; ... } while (0)` body gives each array its own scope; a
+  static helper is also exact but leaves an out-of-line copy that retail lacks.

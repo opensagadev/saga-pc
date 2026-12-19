@@ -92,7 +92,7 @@ static GAMEOBJECT *Tag_FindGameObject_TRANSFER(GAMEOBJECT *object) {
         if (candidate->player.character_context == CHARACTER_CONTEXT_DEACTIVATED ||
             candidate->player.character_context == CHARACTER_CONTEXT_FLATTEN ||
             (CInfo[candidate->player.character_context].flags & 0x8000) != 0 ||
-            ((candidate->flags_ef4 & APIOBJECT_CAN_BE_CARRIED) != 0 && object->id != (u16)id_LUKESKYWALKERDAGOBAH)) {
+            ((candidate->flags_ef4 & APIOBJECT_CAN_BE_CARRIED) != 0 && object->id != id_LUKESKYWALKERDAGOBAH)) {
             continue;
         }
         distance = NuVecDistSqr(&object->position, &candidate->position, &direction);
@@ -150,46 +150,47 @@ static void TakeOver_SetAction(GAMEOBJECT *rider, GAMEOBJECT *vehicle) {
     i32 action;
     if (vehicle->id == GameObjectRotationBuggyId) {
         action = ACTION_RIDE2;
-    } else if (vehicle->id == (u16)id_GYROCOPTER) {
+    } else if (vehicle->id == id_GYROCOPTER) {
         action = ACTION_RIDE3;
     } else if (StartupGameFlag1 == 0) {
-        goto no_action;
+        rider->player.context_animation = ACTION_RIDE;
+        return;
     } else if (vehicle->character_data->game_character->variant == CHARVARIANT_LUKE) {
         if (CurrentAnim(&vehicle->anim_packet) == 3 || CurrentAnim(&vehicle->anim_packet) == 0x17) {
             action = ACTION_RIDE10;
         } else {
             action = ACTION_RIDE9;
         }
-    } else if (vehicle->id == (u16)id_BANTHA || vehicle->id == (u16)id_BOMARRMONK) {
+    } else if (vehicle->id == id_BANTHA || vehicle->id == id_BOMARRMONK) {
         action = ACTION_RIDE2;
-    } else if (vehicle->id == (u16)id_DEWBACK) {
+    } else if (vehicle->id == id_DEWBACK) {
         action = ACTION_RIDE3;
-    } else if (vehicle->id == (u16)id_LANDSPEEDER || vehicle->id == (u16)id_FLASHSPEEDER) {
+    } else if (vehicle->id == id_LANDSPEEDER || vehicle->id == id_FLASHSPEEDER) {
         action = ACTION_RIDE4;
-    } else if (vehicle->id == (u16)id_TAUNTAUN) {
+    } else if (vehicle->id == id_TAUNTAUN) {
         action = ACTION_RIDE5;
-    } else if (vehicle->id == (u16)id_SPEEDERBIKE) {
+    } else if (vehicle->id == id_SPEEDERBIKE) {
         action = ACTION_RIDE6;
-    } else if (vehicle->id == (u16)id_HEAVYREPEATINGCANNON || vehicle->id == (u16)id_BIGGUN) {
+    } else if (vehicle->id == id_HEAVYREPEATINGCANNON || vehicle->id == id_BIGGUN) {
         action = ACTION_RIDE7;
-    } else if (vehicle->id == (u16)id_TROOPERCANNON) {
+    } else if (vehicle->id == id_TROOPERCANNON) {
         action = ACTION_RIDE8;
         if (rider->character_model->action_animations[0xc2] == NULL) {
             action = ACTION_RIDE7;
         }
-    } else if (vehicle->id == (u16)id_STAP2) {
+    } else if (vehicle->id == id_STAP2) {
         action = ACTION_RIDE7;
-    } else if (vehicle->id == (u16)id_CLONEWALKER) {
+    } else if (vehicle->id == id_CLONEWALKER) {
         action = ACTION_RIDE6;
     } else {
-        goto no_action;
+        rider->player.context_animation = ACTION_RIDE;
+        return;
     }
     if (rider->character_model->action_animations[action] != NULL) {
         rider->player.context_animation = (i16)action;
-        return;
+    } else {
+        rider->player.context_animation = ACTION_RIDE;
     }
-no_action:
-    rider->player.context_animation = ACTION_RIDE;
 }
 
 extern "C" i32 TakeOverYoda(GAMEOBJECT *rider, GAMEOBJECT *vehicle, i32 blend_camera, i32 unused) {
@@ -238,12 +239,12 @@ extern "C" void TakeOver2GetIn(GAMEOBJECT *rider, GAMEOBJECT *vehicle) {
     if (model->action_animations[6] != NULL) {
         ResetAnimPacket(&rider->anim_packet, -1);
         rider->player.context_animation = ACTION_JUMP;
-        rider->player.context_duration = AnimDuration((i16)rider->id, 6, 0.0f, 0.0f, 1);
+        rider->player.context_duration = AnimDuration(rider->id, 6, 0.0f, 0.0f, 1);
     } else {
         rider->player.context_animation = ACTION_FALL;
         rider->player.context_duration = 0.5f;
     }
-    if (vehicle->id == (u16)id_ATAT && WORLD->current_level == SPEEDERCHASEA_LDATA) {
+    if (vehicle->id == id_ATAT && WORLD->current_level == SPEEDERCHASEA_LDATA) {
         NUVEC position;
         GetTakeOverPos(vehicle, &position);
         rider->player.context_duration *= 2.0f * SpeederChaseATATInOutMul(&rider->position, &position);
@@ -509,7 +510,7 @@ void Tag_Check(GAMEOBJECT *object) {
                             if (context == CHARACTER_CONTEXT_NONE || context == CHARACTER_CONTEXT_DEACTIVATED || (context_flags & 4) != 0 ||
                                 (context_flags & 0x1000000000ull) != 0) {
                                 target = Tag_FindGameObject_TRANSFER(object);
-                                if (target != NULL && InCollectList_Index((i16)target->id, NULL, 0) == -1) {
+                                if (target != NULL && InCollectList_Index(target->id, NULL, 0) == -1) {
                                     GameAudio_PlaySfx(0x32, &object->collision_position, 0, 0);
                                     NewRumble(object->player.pad->bound_pad, 0.5f, 0.0f);
                                     if (AIScriptSetBaseScriptStateByName(&target->ai_packet.script_processor, "MapRunAway") != 0) {
@@ -572,14 +573,11 @@ void Tag_Check(GAMEOBJECT *object) {
                 result = (object->flags_ef4 & APIOBJECT_CAN_BE_CARRIED) != 0
                              ? TakeOverYoda(object, target, 0, 1)
                              : TagCode(object, target, (object->player.tag_flags >> 3) & 1, 0, 1);
-                if (result == 0) {
-                    object->player.tag_flags &= ~APIOBJECT_TAG_PENDING;
-                }
             } else {
-                object->player.tag_flags &= ~APIOBJECT_TAG_PENDING;
                 object->player.pending_tag_target = NULL;
             }
-        } else {
+        }
+        if (result == 0) {
             object->player.tag_flags &= ~APIOBJECT_TAG_PENDING;
         }
     }
@@ -591,7 +589,7 @@ void Tag_Check(GAMEOBJECT *object) {
         } else {
             GameCam_Reset(GameCam);
         }
-        RememberPlayerIDs(0, Player[0] != NULL ? (i16)Player[0]->id : -1, Player[1] != NULL ? (i16)Player[1]->id : -1);
+        RememberPlayerIDs(0, Player[0] != NULL ? Player[0]->id : -1, Player[1] != NULL ? Player[1]->id : -1);
         if (Tag_Mode == 1 || Tag_Mode == 3) {
             Tag_NewTransfer(object, target);
         }
@@ -652,7 +650,7 @@ void ReleaseTakeOver(GAMEOBJECT *target, i32 unused) {
     GameObjectOrigin(rider);
     rider->player.rider = NULL;
     rider->player.character_context = CHARACTER_CONTEXT_NONE;
-    if (object->id == (u16)id_ATAT && WORLD->current_level == SPEEDERCHASEA_LDATA) {
+    if (object->id == id_ATAT && WORLD->current_level == SPEEDERCHASEA_LDATA) {
         f32 multiplier = SpeederChaseATATInOutMul(&rider->position, &SpeederChaseATATExitLandPos);
         f32 duration = SpeederChaseATATExitHeight * multiplier;
         f32 speed = SpeederChaseATATExitSpeed * multiplier;
@@ -741,7 +739,7 @@ void TakeOverCode(GAMEOBJECT *object, i32 tag_pressed) {
         if (object->player.context_timer >= object->player.context_duration) {
             object->player.character_context = CHARACTER_CONTEXT_NONE;
             if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
-                if (target->id == (u16)id_GRABCONTROL || target->id == (u16)id_GRABR2CONTROL) {
+                if (target->id == id_GRABCONTROL || target->id == id_GRABR2CONTROL) {
                     Hint_SetComplete(0x28a);
                 } else if (target->character_data->move_fn == Move_BEAST) {
                     if (StartupGameFlag1 != 0) {
@@ -750,7 +748,7 @@ void TakeOverCode(GAMEOBJECT *object, i32 tag_pressed) {
                         Hint_SetComplete(8);
                     }
                 } else if (StartupGameFlag1 != 0) {
-                    if (object->id == (u16)id_ATAT) {
+                    if (object->id == id_ATAT) {
                         Hint_SetComplete(0x28d);
                     } else {
                         Hint_SetComplete(0x25d);
@@ -760,7 +758,7 @@ void TakeOverCode(GAMEOBJECT *object, i32 tag_pressed) {
                 }
             }
             if (WORLD->grabber != NULL &&
-                (object->player.force_target->id == (u16)id_GRABCONTROL || object->player.force_target->id == (u16)id_GRABR2CONTROL)) {
+                (object->player.force_target->id == id_GRABCONTROL || object->player.force_target->id == id_GRABR2CONTROL)) {
                 PlaySfx("env_crane_in", &object->collision_position);
             } else {
                 PlayLandSfx(object, 0, 0);
@@ -780,7 +778,7 @@ void TakeOverCode(GAMEOBJECT *object, i32 tag_pressed) {
                 height = object->character_data->game_character->jump_height;
             }
         }
-        if (target->id == (u16)id_ATAT && WORLD->current_level == SPEEDERCHASEA_LDATA) {
+        if (target->id == id_ATAT && WORLD->current_level == SPEEDERCHASEA_LDATA) {
             height *= TakeOverATATJumpScale * SpeederChaseATATInOutMul(&destination, &object->player.external_force);
         }
         phase = (f64)fraction * 32768.0;
@@ -795,7 +793,7 @@ void TakeOverCode(GAMEOBJECT *object, i32 tag_pressed) {
     target = object->player.rider;
     if (target != NULL) {
         if (object->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER) {
-            if (players_cannot_exit_speeder != 0 && target->id == (u16)id_SPEEDERBIKE) {
+            if (players_cannot_exit_speeder != 0 && target->id == id_SPEEDERBIKE) {
                 SetRiderPos(object, NULL);
                 object->player.takeover_timer = 1.0f;
                 return;
@@ -863,7 +861,7 @@ void TakeOverCode(GAMEOBJECT *object, i32 tag_pressed) {
                 (candidate->player.tag_flags & APIOBJECT_TAG_DISABLED) != 0) {
                 continue;
             }
-            if (candidate->id == (u16)id_ATAT && WORLD->current_level == SPEEDERCHASEA_LDATA) {
+            if (candidate->id == id_ATAT && WORLD->current_level == SPEEDERCHASEA_LDATA) {
                 if (object->jump_animation_state == 0x13) {
                     nearest = candidate;
                 }
@@ -885,7 +883,7 @@ void TakeOverCode(GAMEOBJECT *object, i32 tag_pressed) {
             }
         }
         if (nearest != NULL) {
-            if (tag_pressed != 0 || (nearest->id == (u16)id_ATAT && WORLD->current_level == SPEEDERCHASEA_LDATA)) {
+            if (tag_pressed != 0 || (nearest->id == id_ATAT && WORLD->current_level == SPEEDERCHASEA_LDATA)) {
                 TakeOver2GetIn(object, nearest);
             } else {
                 object->player.tag_flags |= 1;

@@ -283,7 +283,7 @@ extern "C" void MiniCam_Clear(void) {
     memset(&MiniCam, 0, sizeof(MiniCam));
 }
 
-i16 ObstacleCamRotZ = 0;
+u16 ObstacleCamRotZ = 0;
 
 void Minicam_CalcCamPos(void) {
     if (MiniCam.mode == MINICAM_MODE_FOLLOW) {
@@ -663,7 +663,10 @@ void GameCameraMakeMiniCut3(u32 flags, float distance, i32 pitch, i32 yaw, i32 r
         } else if (flags & MINICUT_HOLD_TIME) {
             remaining_duration = end_time - hold_time;
         }
-        Minicam_AddCommand(MINICAM_COMMAND_END_TIME, MAX(remaining_duration, 0.0f), 0, NULL, command_origin);
+        if (remaining_duration < 0.0f) {
+            remaining_duration = 0.0f;
+        }
+        Minicam_AddCommand(MINICAM_COMMAND_END_TIME, remaining_duration, 0, NULL, command_origin);
         ObstacleCamBlendOutTime = blend_out_time;
     }
     if (borders != 0) {

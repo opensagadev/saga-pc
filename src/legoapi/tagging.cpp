@@ -88,7 +88,7 @@ void StoreStatusTakeOverObjectSys(void) {
             object->player.rider->player.character_context == LEGOCONTEXT_BEENTAKENOVER && object->player_index != -1 &&
             Door_Last != NULL && Door_Last->takeover_character_mask != 0 &&
             (Door_Last->takeover_character_mask == CharacterMaskAll ||
-             ((character_index = (u8)Area_CharIDInCurrentList((i16)object->id)) < 63 &&
+             ((character_index = (u8)Area_CharIDInCurrentList(object->id)) < 63 &&
               (Door_Last->takeover_character_mask & ((u64)1 << character_index)) != 0))) {
             takeoverobjects[index].contact_index = takeoverobjects[index].object->player_slot;
         } else {
@@ -303,7 +303,7 @@ void Buck_Start(GAMEOBJECT *object, GAMEOBJECT *rider) {
     }
     object->player.character_context = (i8)LEGOCONTEXT_BUCK;
     object->player.context_animation = LEGOACT_BUCK;
-    object->player.context_timer = AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1);
+    object->player.context_timer = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
     if (BuckStartExtraFn != NULL) {
         BuckStartExtraFn(object);
     }
