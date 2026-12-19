@@ -120,15 +120,16 @@ it. What the marks fix and what they leave open:
 The stored expression itself is a reconstruction; several two-temporary expressions on `character_id`
 give the same bytes. The sibling `HothBattleE_UpdateWave` has a `char state[16]` that is used.
 
-## The element list, traced (round 29)
+## The element list, traced
 
-A gdb tracer on a scratch copy of c2.dll prints the stack elements of one function as
-`ColorStackElements` sees them: the list in its final order (size, count, flags), each element's
-conflict set, the colours and the offsets (round 29 research tools: `stu <unit> <function
-regex>`, `KTADD=1` adds the reference sequence; `sim.py` replays the colouring from that dump and
-reproduced all 316 traced functions of `nu3d_includes.cpp`; `lay.py <unit> <function>` names retail's
-slots with our variables; `solve.py` searches which count or tie change gives retail's layout). What
-it showed beyond the rules above:
+`python3 tools/matching/c2trace.py slots <unit> <function>` (needs gdb) prints every stack value of
+our build as `ColorStackElements` receives it, grouped by the slot the listing gives it and sorted by
+offset: name (`tvNNN` for a compiler temporary), size, the reference count the sort uses, the
+position in the sorted list (size ascending, then count descending) and whether its address is taken
+(it then overlaps everything). A value without an offset has no slot of its own. Reading it: name each
+retail access with our slots; a permutation in a small frame is a count or last-use question between
+the two values with the swapped positions, a permutation in a sorted frame (over 0x80 bytes or with a
+cookie) a density question. What the list showed beyond the rules above:
 
 - **References are collected from the instruction stream as it stands at stack packing**, block after
   block, the sources of an instruction before its destination. Later tail merging does not take
@@ -171,7 +172,7 @@ it showed beyond the rules above:
   with fewer final operands in front of one with more (`GameDisplaySettings`: `alpha` with 3 in front
   of `bottom_g` with 4; `FireCode`; `GizmoPickups_CollideList`: `radius_y` needs 4 against 3), the
   source had more copies of a statement than the final code shows (if/else per arm, a tail written
-  twice). `solve.py` prints the smallest count change; the rewrite then often moves an x87 pair
+  twice). The rewrite then often moves an x87 pair
   (`GizmoPickups_CollideList` with both `radius_y` ternaries as if/else has retail's slots and one
   swapped `fld`/`fadd` pair).
 - **A loop step written in the `for` header.** In a sorted frame two loop variables with equal counts
@@ -180,11 +181,11 @@ it showed beyond the rules above:
   first, and retail's order needs `i` first: the step was `for (...; ++i, y = ...)`, which puts the
   increment of `i` ahead of the update of `y` in the stream at stack packing although the final code
   stores both in the same order.
-- Round 30 applied the aligned-vector rule to `AiRndrLine3d` (`first`, `second`: exact) and
+- The aligned-vector rule applied to `AiRndrLine3d` (`first`, `second`: exact) and
   `OcclusionManager::AddOccluder` (`normal`: 40 to 2 differing; the two left are the return-value
   temporaries of `NUVEC4::operator-`, which retail keeps at 16-byte multiples 16 bytes apart; an aligned
   typedef as return type and named aligned locals for the differences did not reproduce it).
-- Open, with the colouring replayed by `sim.py`: `Attracto_MoveCode` reaches retail's layout when
+- Open: `Attracto_MoveCode` reaches retail's layout when
   `radius`, `distance` and the temporary of the deposit block come before `red`, `green` and `blue` in
   the element list (all count 2, so their references must come first in the stream), which no source
   order tried gives. `NuGCutCharAnimProcess` passes a compiler temporary that shares `rotation`'s slot
@@ -193,8 +194,8 @@ it showed beyond the rules above:
 - Declaration order was tried again on a real case (11 positions of one vector in
   `EdDrawPolyArrow`): no change in slots or x87 order.
 
-Census at c85070c (859 non-exact functions; `r29/census.py` hides `[esp+N]`/`[ebp-N]`, `sub esp`
-and `and esp`): 29 have no other difference, 16 one more differing instruction, 53 two. Of the 29:
+Census of the non-exact functions with `[esp+N]`/`[ebp-N]`, `sub esp` and `and esp` hidden: 29 have
+no other difference, 16 one more differing instruction, 53 two. Of the 29:
 2 are no stack cases (branch encodings), 3 are x87 or operand order seen through two slots of one
 variable (`Shop_GetInput`, `EdClassInterface::DistanceToObject`, the rest of `EdDrawPolyArrow`),
 9 have another frame size (the aligned-vector and aggregate cases above, `CubeImpact` +16 and
@@ -202,7 +203,7 @@ variable (`Shop_GetInput`, `EdClassInterface::DistanceToObject`, the rest of `Ed
 and `FireCode` +4, two editor functions 16 bytes too large in ours), and the rest are permutations
 or other sharing in an equal frame (sorted frames: tie order; small frames: counts before merging).
 
-## A zeroed 8-byte local in a parser: the cleared temporary (round 82)
+## A zeroed 8-byte local in a parser: the cleared temporary
 
 Retail zeroing two adjacent stack slots with one `xor` (`mov [esp+0x14], eax / mov [esp+0x18], eax`)
 in a `*_Configure` parser, one slot then counted in memory (`add dword [esp+0x14], 1`) and the other never

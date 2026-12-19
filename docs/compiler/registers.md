@@ -156,43 +156,35 @@ else left, takes `EBX`: the reverse of the plain order. Without a byte test the 
 
 ### Tracing a function
 
-The notes folder `push-100/c2/` has the gdb tracer of the allocator (`gt`, `gtu`, `ties.md`). The
-round 19 version of it (`gt.py`, `gtu`, `rs`, to be filed in the same folder) adds a per-function switch (a breakpoint on `Globregs` enables the others only inside
-the wanted function, so a large unit takes 4 seconds, not 90), the allowed register set of every
-candidate, the value and type of constant candidates, and a summary (`rs <unit> <function regex> -v`):
-one line per candidate with priority, tie field, uses, benefit, register and cost list, the blocks
-with pressure and weight, and the temporaries in allocation order with `turn` or `hint`.
+`python3 tools/matching/c2trace.py registers <unit> <function>` (needs gdb) compiles the unit with a
+patched scratch copy of the compiler and prints what the global allocator decided in our build, one
+table per allocation pass (float values have passes of their own; `gf0`.. are the float pseudo
+registers): one row per candidate in list order with its source name (a parameter, local, global or
+static by name, a constant by value, `&name` for an address, a compiler temporary with the lines where
+it is referenced), priority, uses, benefit, the tie field, the register it got (`none`: none in this
+pass, `memory`: spilled) and why (allowed set, deferred, split, preference weights). `--scratch` adds the
+scratch temporaries in the order the rotation gave them `EAX`, `ECX`, `EDX` (`turn`) or a hinted register.
 
 Reading it: find retail's assignment from the listing, then the two candidates that must change
-places. Their block lines show how many points are missing (a reference is 2 x pressure x weight, a
-block lived through costs pressure x weight); look for a source form that adds or removes exactly
-that. If the priorities already agree with retail and a cost entry decides, find the waiting candidate
-behind the cost. Parameter ids count from 1 in reverse order (in a member function `this` is 1 and the
-written parameters count from 2, last one first), locals follow
-([Two variables, block by block](#two-variables-block-by-block-round-71) has the order seen in the trace).
+places, and run `--compare A B` on them (below). A reference is `2 x pressure x weight`, a block lived
+through costs `pressure x weight`; look for a source form that adds or removes exactly the missing
+points. If the priorities already agree with retail and a preference weight decides, find the waiting
+candidate behind the weight. On equal priority the larger tie field goes first, then the later
+candidate number.
 
-### Two variables, block by block (round 71)
+### Two variables, block by block
 
-`pri2 <unit> <function> <A> <B>` (filed with the tracer scripts; `-s` adds the source text of every
-block, `-p N` picks the allocation pass) runs the tracer on one function and prints the candidates in
-allocation order and, for the two named variables, one line per basic block: file lines, pressure,
-weight, what one reference is worth there (`2 x pressure x weight`), the references and contribution
-of each variable, the running gap, and the other candidates of the block. A variable is named as in
-the source or as `par#N`, `loc#N`, `tmp#N`, `num=X` from the candidate list. The names are guessed
-from the ids (parameters from the last; locals in the order of their first mention in the body, an
-initialised declaration being a mention; the `/GS` cookie of a function with local arrays takes id 1
-and shifts all of them), so check them against the reference counts. A variable listed twice has two
-lifetimes. Float code has an allocation pass of its own; the tool takes the first pass that has both
-names.
+`c2trace.py registers <unit> <function> --compare A B` (names as in the table, or `#num` for one of
+several lifetimes of a name; `--pass N` picks the pass) prints, for each basic block where A or B adds
+or loses points, its source lines, pressure, weight, what one reference is worth there, the
+contribution of each (`live`: lived through unused, `.`: absent), their difference and the running gap:
 
 ```
-A = processor (par#6)  pri -1 -> EBP
-B = packet (par#5)     pri 0 -> EBX
-blk  lines      press wt  ref=2pw | A refs contrib | B refs contrib | A-B  run | other candidates
-2    2044           5   1      10 | live       -5 |    0       +0 |   -5   -5 | params (K) (K) (K) count~ i~
-4    2047-2048      3   2      12 |    1      +12 |    1      +12 |   +0   -5 | value params~ count~ i~
-13   2059           1   1       2 |    1       +2 |    .        . |   +2   -3 |
-14   2055-2057      1   1       2 |    1       +2 |    .        . |   +2   -1 |
+pass 4: A = slot (#c) priority 623 -> edi; B = blank (#32) priority 82 -> none; A - B = 541
+  block  lines           pressure  weight  ref=2pw  A         B         A-B   running
+     93  1912-1914              5       2       20  live -10  live -10  +0    +509
+     95  1915-1916              4       2       16  live -8   +16       -24   +485
+     98  1921-1923              9       2       36  +72       +36       +36   +521
 ```
 
 Reading it: the two variables only move against each other in the blocks where one is referenced or

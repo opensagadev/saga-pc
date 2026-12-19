@@ -25,8 +25,10 @@ No hacks: a function that matches only with a banned form stays unmatched.
    percent falls.
    Once the distance is 0, do not guess registers: write down per variable which register or stack slot
    retail and ours use, find the first place where they part, and apply the counting rules of
-   [registers.md](docs/compiler/registers.md) and [stack-frames.md](docs/compiler/stack-frames.md) (a
-   `/FAsc` listing shows our slot of every local). `whyline.py` does not show a difference that is only a
+   [registers.md](docs/compiler/registers.md), [stack-frames.md](docs/compiler/stack-frames.md) and
+   [x87.md](docs/compiler/x87.md) to what the compiler decided in our build:
+   `python3 tools/matching/c2trace.py registers UNIT NAME` (`--compare A B` for two variables),
+   `c2trace.py slots UNIT NAME` and `c2trace.py operands UNIT NAME`. `whyline.py` does not show a difference that is only a
    jump target; compare the bytes when it lists nothing.
 5. Do not repeat what `tried` lists unless you have a new reason, and write that reason down.
 6. When you stop, write what you tried (the change and its result as distance or percent) and your lead
