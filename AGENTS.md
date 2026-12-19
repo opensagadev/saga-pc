@@ -35,6 +35,17 @@ No hacks: a function that matches only with a banned form stays unmatched.
    into the function's row of [config/functions-open.csv](config/functions-open.csv), also when nothing
    helped. A `lead` starting with `parked:` takes the function out of the queue; give the reason after it.
 
+## Where the work pays
+
+- Shape first, registers second: one worker does both passes on a function before moving on.
+- Prefer functions of 0.5 to 2 KB with a low distance. Functions over 2 KB have several defects each and
+  cost many times more per closed function; take one only with a concrete lead in its row.
+- A row whose `lead` names one compiler decision with no natural source form is finished. Park it; do not
+  run it again.
+- Never run a permuter or any other search over source variants. Find the cause with `fingerprint.py`,
+  `whyline.py` and `c2trace.py`, then write the form a programmer would have written.
+- A rule that will help on other functions goes into [idioms](docs/compiler/idioms.md) in the same commit.
+
 ## Stop rules
 
 - Use the token or time budget per function that your task gives. Without one, stop a function after
