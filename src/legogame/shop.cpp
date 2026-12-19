@@ -1717,7 +1717,7 @@ void DrawSubItems(void) {
     u16 rotation;
     nuhspecial_s *blank;
     nuhspecial_s *film;
-    LEVELDATA *level;
+    CUT_PLAYER_ACTIVE *player;
     GAMESAVE *save = &Game;
     if (ShopPurchasePulse > 0.0f) {
         bing = ShopPurchasePulse / ShopPurchasePulseDuration;
@@ -1889,9 +1889,9 @@ void DrawSubItems(void) {
             case SHOP_SHELF_CUTSCENES:
                 id = item->item_id;
                 if (shopcutsceneplayer != NULL && CutScenePlayer_CanStart(id) != 0) {
-                    level = &LDataList[shopcutsceneplayer->clips[id].level_id];
-                    area = level->area_index;
-                    episode = level->episode;
+                    player = shopcutsceneplayer;
+                    area = LDataList[player->clips[id].level_id].area_index;
+                    episode = LDataList[player->clips[id].level_id].episode;
                     if (episode != -1) {
                         if (episode & 1) {
                             blank = &codeblank;

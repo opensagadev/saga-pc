@@ -366,7 +366,7 @@ extern "C" {
     static void StarFighterAlign(starfighter_s *fighter, NUVEC4 *direction, f32 distance, i32 mode);
     static i32 StarFighterFire(starfighter_s *fighter, NUVEC4 *velocity, NUMTX *aim_matrix, f32 shot_speed);
     static void StarFighterTarget(starfighter_s *fighter);
-    i32 ProcessStarFighter(DOGFIGHT_FIGHTER *record, DOGFIGHT_QUICK_BUFFER *info);
+    static i32 ProcessStarFighter(DOGFIGHT_FIGHTER *record, DOGFIGHT_QUICK_BUFFER *info);
     static void DrawStarFighter(DOGFIGHT_FIGHTER *record);
     static DOGFIGHT_GROUP *SelectFreeFlightGroup(void);
     static void ProcessFlightGroup(DOGFIGHT_GROUP *group, DOGFIGHT_QUICK_BUFFER *buffer);
@@ -1343,7 +1343,7 @@ extern "C" {
         }
     }
 
-    i32 ProcessStarFighter(DOGFIGHT_FIGHTER *record, DOGFIGHT_QUICK_BUFFER *info) {
+    static i32 ProcessStarFighter(DOGFIGHT_FIGHTER *record, DOGFIGHT_QUICK_BUFFER *info) {
         starfighter_s *fighter = &record->fields;
         DOGFIGHT_GROUP *parent;
         DOGFIGHT_FIGHTER *missile;
@@ -1387,12 +1387,10 @@ extern "C" {
                 } else {
                     *&direction.xyz = v010;
                 }
-                measure = NuFsqrt((f64)direction.y * direction.y + (f64)direction.x * direction.x + (f64)direction.z * direction.z);
+                measure = ChrisVuVecLength(direction);
                 if (measure != 0.0f) {
                     scale = qrand() * (((f64)DogfightDeathImpulseScale + 1.0) / 65535.0) / measure;
-                    direction.x = (f64)direction.x * scale;
-                    direction.y = (f64)direction.y * scale;
-                    direction.z = (f64)direction.z * scale;
+                    ChrisVuVecScale(direction, direction, scale);
                 }
                 ChrisVuVecAdd(fighter->velocity, fighter->velocity, direction);
                 fighter->death_rotate_x = qrand() * 1.0000152587890625 - 32768.0;
@@ -1447,7 +1445,7 @@ extern "C" {
             direction.x = target->x - position->x;
             direction.y = target->y - position->y;
             direction.z = target->z - position->z;
-            measure = (f64)direction.y * direction.y + (f64)direction.x * direction.x + (f64)direction.z * direction.z;
+            measure = ChrisVuVecLengthSq(direction);
             if (fighter->death_timer >= 0.0f) {
                 fighter->death_timer -= FRAMETIME;
             }
@@ -1467,7 +1465,7 @@ extern "C" {
                     direction.x = target->x - position->x;
                     direction.y = target->y - position->y;
                     direction.z = target->z - position->z;
-                    measure = (f64)direction.y * direction.y + (f64)direction.x * direction.x + (f64)direction.z * direction.z;
+                    measure = ChrisVuVecLengthSq(direction);
                 }
             }
             pitch = ((f64)fighter->matrix.m31 - global_camera.mtx.m31) * global_camera.mtx.m21 +

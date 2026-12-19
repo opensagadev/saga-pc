@@ -2744,6 +2744,10 @@ static f32 HubFreePlayNameY = 0.125f;
 
 static void Hub_DrawFreePlaySelect(void) {
     COLLECTION_BUILD *collection;
+    f32 alpha;
+    f32 progress;
+    f32 opacity;
+    f32 x;
     if ((ADataList[hub_freeplay_area].flags & AREAFLAG_VEHICLE_AREA) != 0) {
         collection = (ADataList[hub_freeplay_area].flags & AREAFLAG_BONUS_AREA) != 0 ? &MiniKitCollection : &VehicleCollection;
     } else {
@@ -2753,7 +2757,7 @@ static void Hub_DrawFreePlaySelect(void) {
         return;
     }
     if (freeplaymode == FREEPLAY_MENU_OPENING) {
-        f32 alpha = (f32)(freeplaytime / (freeplayduration * .5));
+        alpha = (f32)(freeplaytime / (freeplayduration * .5));
         if (alpha > 1.0f) {
             alpha = 1.0f;
         }
@@ -2776,21 +2780,20 @@ static void Hub_DrawFreePlaySelect(void) {
         }
     }
     if (freeplaymode != FREEPLAY_MENU_CONFIRMED && freeplaymode != FREEPLAY_MENU_STARTING) {
-        f32 fade;
         if (freeplaymode == FREEPLAY_MENU_CANCELLED) {
             if (freeplaytime >= freeplayduration - .10000000149011612) {
-                fade = 0.0f;
+                alpha = 0.0f;
             } else {
-                fade = (f32)(1.0f - freeplaytime / (freeplayduration - .10000000149011612));
+                alpha = (f32)(1.0f - freeplaytime / (freeplayduration - .10000000149011612));
             }
         } else {
-            fade = 1.0f;
+            alpha = 1.0f;
         }
         {
             i32 model = FreePlayModelList[0].model_id;
-            f32 opacity = (MissionMenuPacket.active_player[0] != 0 ? 1.0f : MissionDropInAlpha) * fade;
+            opacity = (MissionMenuPacket.active_player[0] != 0 ? 1.0f : MissionDropInAlpha) * alpha;
             if (freeplay_time[0] > 0.0f) {
-                f32 progress = freeplay_time[0] / HubFreePlaySelectionWait;
+                progress = freeplay_time[0] / HubFreePlaySelectionWait;
                 if (freeplay_selected[0] == 0) {
                     progress = 1.0f - progress;
                 }
@@ -2804,9 +2807,9 @@ static void Hub_DrawFreePlaySelect(void) {
         }
         {
             i32 model = FreePlayModelList[1].model_id;
-            f32 opacity = (MissionMenuPacket.active_player[1] != 0 ? 1.0f : MissionDropInAlpha) * fade;
+            opacity = (MissionMenuPacket.active_player[1] != 0 ? 1.0f : MissionDropInAlpha) * alpha;
             if (freeplay_time[1] > 0.0f) {
-                f32 progress = freeplay_time[1] / HubFreePlaySelectionWait;
+                progress = freeplay_time[1] / HubFreePlaySelectionWait;
                 if (freeplay_selected[1] == 0) {
                     progress = 1.0f - progress;
                 }
@@ -2828,24 +2831,23 @@ static void Hub_DrawFreePlaySelect(void) {
                 if (Collection_Got(model) == 0) {
                     model = -1;
                 }
-                f32 opacity = MissionMenuPacket.active_player[player] != 0 ? 1.0f : MissionDropInAlpha;
+                opacity = MissionMenuPacket.active_player[player] != 0 ? 1.0f : MissionDropInAlpha;
                 if (freeplay_time[player] <= 0.0f) {
                     opacity *= BigIconAlpha[player];
                 }
-                f32 base_x;
                 i32 frame;
                 f32 target_x;
                 if (player == 0) {
-                    base_x = -.4f;
+                    x = -.4f;
                     frame = 166;
                     target_x = -ICONX;
                 } else {
-                    base_x = .4f;
+                    x = .4f;
                     frame = 165;
                     target_x = ICONX;
                 }
                 if (MissionMenuPacket.active_player[other] == 0) {
-                    base_x = 0.0f;
+                    x = 0.0f;
                 }
                 f32 base_size = HubFreePlayBigSize;
                 if (Game_OptionsSave != NULL && Game_OptionsSave->widescreen != 0) {
@@ -2856,7 +2858,7 @@ static void Hub_DrawFreePlaySelect(void) {
                 f32 eased;
                 f32 name_alpha;
                 if (freeplay_time[player] > 0.0f) {
-                    f32 progress = freeplay_time[player] / HubFreePlaySelectionWait;
+                    progress = freeplay_time[player] / HubFreePlaySelectionWait;
                     if (freeplay_selected[player] == 0) {
                         progress = 1.0f - progress;
                     }
@@ -2872,13 +2874,13 @@ static void Hub_DrawFreePlaySelect(void) {
                     }
                 }
                 if (opacity > 0.0f) {
-                    DrawCharIcon(model, (target_x - base_x) * eased + base_x, (target_y - HubFreePlayBigY) * eased + HubFreePlayBigY, 0.0f,
+                    DrawCharIcon(model, (target_x - x) * eased + x, (target_y - HubFreePlayBigY) * eased + HubFreePlayBigY, 0.0f,
                                  (target_size - base_size) * eased + base_size, frame, opacity, opacity, 1, NULL);
                 }
                 if (model != -1 && name_alpha > 0.0f) {
                     char name[64];
-                    SmartTextEx(GameObj_GetName(model, NULL, name), base_x, HubFreePlayNameY, 1.0f, .45f, .45f, .45f, 1, 255, 191, 0, 0.75f,
-                                2, NULL, 0, (i32)(name_alpha * 128.0 * opacity));
+                    SmartTextEx(GameObj_GetName(model, NULL, name), x, HubFreePlayNameY, 1.0f, .45f, .45f, .45f, 1, 255, 191, 0, 0.75f, 2,
+                                NULL, 0, (i32)(opacity * 128.0 * name_alpha));
                 }
             }
         }
@@ -2945,15 +2947,14 @@ static void Hub_DrawFreePlaySelect(void) {
                 list[count++] = fplist[i];
             }
             list[count].model_id = -1;
-            f32 alpha;
-            f32 list_alpha;
+            f32 cursor_alpha;
             if (freeplaytime >= freeplayduration - .10000000149011612) {
-                list_alpha = alpha = 0.0f;
+                alpha = cursor_alpha = 0.0f;
             } else {
-                list_alpha = alpha = (f32)(1.0f - freeplaytime / (freeplayduration - .10000000149011612));
+                alpha = cursor_alpha = (f32)(1.0f - freeplaytime / (freeplayduration - .10000000149011612));
             }
-            Collection_Draw(collection, 0.0f, COLLECTION_Y_HUB, collection->scale, list, list_alpha, 1);
-            HubDrawIconCursors(collection, 1, 1.0f, alpha);
+            Collection_Draw(collection, 0.0f, COLLECTION_Y_HUB, collection->scale, list, alpha, 1);
+            HubDrawIconCursors(collection, 1, 1.0f, cursor_alpha);
             return;
         }
         return;
@@ -2969,10 +2970,10 @@ static void Hub_DrawFreePlaySelect(void) {
         }
     }
     list[count++].model_id = -1;
-    const f32 progress = freeplaytime / freeplayduration;
+    progress = freeplaytime / freeplayduration;
     if (freeplaymode == FREEPLAY_MENU_CONFIRMED) {
-        const f32 alpha = freeplaytime < .800000011920929 ? (f32)(1.0 - freeplaytime / .800000011920929) : 0.0f;
-        Collection_Draw(collection, 0.0f, COLLECTION_Y_HUB, collection->scale, list, alpha, 1);
+        opacity = freeplaytime < .800000011920929 ? (f32)(1.0 - freeplaytime / .800000011920929) : 0.0f;
+        Collection_Draw(collection, 0.0f, COLLECTION_Y_HUB, collection->scale, list, opacity, 1);
     }
     f32 size = HubFreePlayFinalSize;
     --count;
@@ -2988,7 +2989,7 @@ static void Hub_DrawFreePlaySelect(void) {
         dx = (f32)(dx * .75);
     }
     const f32 dy = (f32)(ratio * COLLECTION_DY * .5 * .875);
-    f32 x = (f32) - ((count - 1) * dx * .5 * .5);
+    x = (f32) - ((count - 1) * dx * .5 * .5);
     for (i32 i = 0; i < count; ++i, x = (f32)(x + dx * .5)) {
         const i32 model = list[i].model_id;
         f32 y = (i & 1) == 0 ? -dy : dy;
@@ -3040,8 +3041,8 @@ static void Hub_DrawFreePlaySelect(void) {
                 target_size = (f32)(target_size * .875);
             }
             const f32 eased = (f32)(1.0 - (NuTrigTable[((i32)(progress * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) * .5);
-            draw_x = (x - source_x) * eased + source_x;
             y = (y - source_y) * eased + source_y;
+            draw_x = (x - source_x) * eased + source_x;
             draw_size = (target_size - source_size) * eased + source_size;
             draw_alpha = eased * (1.0f - opacity) + opacity;
         } else {

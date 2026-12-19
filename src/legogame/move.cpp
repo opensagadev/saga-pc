@@ -10892,30 +10892,19 @@ static void ForceDeflectCode(GAMEOBJECT *object, i32 pressed, i32 held) {
 }
 
 void GameObjectStuffAfterAnimation(void) {
+    NUVEC streak[2];
     NUMTX matrix;
     ADDPART part;
     NUVEC direction;
     NUVEC delta;
     NUVEC position;
+    NUVEC velocity;
+    NUVEC point;
+    i32 i;
     GAMEOBJECT *object = Obj;
+    NUVEC *points = streak;
 
-    union POST_ANIMATION_EFFECT_SCRATCH { // size 0x34
-        NUVEC points[4];
-
-        struct {                    // size 0x28
-            NUVEC prefix_points[2]; // 0x00
-            NUVEC velocity;         // 0x18
-            i32 object_index;       // 0x24
-        } motion;
-
-        struct {              // size 0x34
-            f32 reserved[10]; // 0x00
-            NUVEC position;   // 0x28
-        } shared;
-    } scratch;
-
-    NUVEC *points = scratch.points;
-    for (scratch.motion.object_index = 0; scratch.motion.object_index < HIGHGAMEOBJECT; ++scratch.motion.object_index, ++object) {
+    for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
         i32 drawn;
         if ((object->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 || (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0 ||
             object->dead != 0 || object->origin_joint_ready == 0) {
@@ -10943,14 +10932,14 @@ void GameObjectStuffAfterAnimation(void) {
                         matrix.m31 = object->collision_position.y;
                         matrix.m32 = object->collision_position.z;
                     }
-                    scratch.motion.velocity.x = 0.0f;
-                    scratch.motion.velocity.y = (f32)(qrand() * (f64)(1.0f / 65535.0f) * 2.0);
-                    scratch.motion.velocity.z = (f32)(-(qrand() * (f64)(1.0f / 65535.0f) * 2.0 + 3.0));
-                    NuVecMtxRotate(&scratch.motion.velocity, &scratch.motion.velocity, &matrix);
+                    velocity.x = 0.0f;
+                    velocity.y = (f32)(qrand() * (f64)(1.0f / 65535.0f) * 2.0);
+                    velocity.z = (f32)(-(qrand() * (f64)(1.0f / 65535.0f) * 2.0 + 3.0));
+                    NuVecMtxRotate(&velocity, &velocity, &matrix);
                     {
                         part = Default_ADDPART;
                         part.matrix = &matrix;
-                        part.velocity = &scratch.motion.velocity;
+                        part.velocity = &velocity;
                         part.part_id = 90;
                         part.gravity = -10.0f;
                         part.end_radius = 0.05f;
@@ -10990,8 +10979,7 @@ void GameObjectStuffAfterAnimation(void) {
                 (joint = object->character_model->animations[object->player.context_animation]->locator) != -1 &&
                 ((object->player.context_variant_flags & APIOBJECT_CONTEXT_EVENT_DONE) == 0 || object->player.debris_joint != -1)) {
                 f64 original_y;
-                memcpy(&points[0], &object->player.locator_matrices[joint].m30, sizeof(points[0]));
-                memcpy(&points[1], &points[0], sizeof(points[1]));
+                points[0] = points[1] = object->player.locator_matrices[joint].translation;
                 original_y = points[0].y;
                 points[0].y = (f32)(original_y + (f64)0.075f);
                 points[1].y = (f32)(original_y - (f64)0.075f);
@@ -11018,16 +11006,16 @@ void GameObjectStuffAfterAnimation(void) {
                 matrix.m31 = object->collision_position.y;
                 matrix.m32 = object->collision_position.z;
             }
-            scratch.motion.velocity.x = 0.0f;
-            scratch.motion.velocity.y = 0.0f;
-            scratch.motion.velocity.z = -1.0f;
-            NuVecMtxRotate(&scratch.motion.velocity, &scratch.motion.velocity, &matrix);
+            velocity.x = 0.0f;
+            velocity.y = 0.0f;
+            velocity.z = -1.0f;
+            NuVecMtxRotate(&velocity, &velocity, &matrix);
             {
                 f32 range;
                 PART *created;
                 part = Default_ADDPART;
                 part.matrix = &matrix;
-                part.velocity = &scratch.motion.velocity;
+                part.velocity = &velocity;
                 part.start_radius = 0.1f;
                 part.end_radius = 0.1f;
                 part.part_id = 232;
@@ -11076,8 +11064,8 @@ void GameObjectStuffAfterAnimation(void) {
                 if (GetBladeJoints(object, blade, joints, NULL) != 0) {
                     i32 effect;
                     i32 count;
-                    memcpy(&points[0], &object->player.locator_matrices[joints[0]].m30, sizeof(points[0]));
-                    memcpy(&points[1], &object->player.locator_matrices[joints[1]].m30, sizeof(points[1]));
+                    points[0] = object->player.locator_matrices[joints[0]].translation;
+                    points[1] = object->player.locator_matrices[joints[1]].translation;
                     if (object->player.blade_states[blade] != -1 && object->player.character_context == CHARACTER_CONTEXT_COMBO &&
                         (object->player.context_variant_flags & 0x1c) == 0 &&
                         (object->player.combo_branch == 2 || object->player.combo_branch == 6)) {
@@ -11092,11 +11080,10 @@ void GameObjectStuffAfterAnimation(void) {
                             count = ParticlesPerSecond(100.0f, FRAMETIME);
                             if (count > 0) {
                                 f32 fraction = qrand() * (1.0f / 65535.0f);
-                                NUVEC *position = &scratch.shared.position;
-                                position->x = points[0].x + (points[1].x - points[0].x) * fraction;
-                                position->y = points[0].y + (points[1].y - points[0].y) * fraction;
-                                position->z = points[0].z + (points[1].z - points[0].z) * fraction;
-                                AddVariableShotDebrisEffect(effect, position, count, 0, 0);
+                                point.x = points[0].x + (points[1].x - points[0].x) * fraction;
+                                point.y = points[0].y + (points[1].y - points[0].y) * fraction;
+                                point.z = points[0].z + (points[1].z - points[0].z) * fraction;
+                                AddVariableShotDebrisEffect(effect, &point, count, 0, 0);
                             }
                         }
                     }
@@ -11107,10 +11094,9 @@ void GameObjectStuffAfterAnimation(void) {
                             NuVecSub(&delta, &points[1 - side], &points[side]);
                             if (NewRayCastScaleYMask(&points[side], &delta, 0.0f, 1.0f, 0, GetSurfaceInfoDefaultMask.word | 0x1f) != 0) {
                                 f32 fraction = NewRayCastGetTOFI();
-                                NUVEC *position = &scratch.shared.position;
-                                position->x = points[side].x + (points[1 - side].x - points[side].x) * fraction;
-                                position->y = points[side].y + (points[1 - side].y - points[side].y) * fraction;
-                                position->z = points[side].z + (points[1 - side].z - points[side].z) * fraction;
+                                point.x = points[side].x + (points[1 - side].x - points[side].x) * fraction;
+                                point.y = points[side].y + (points[1 - side].y - points[side].y) * fraction;
+                                point.z = points[side].z + (points[1 - side].z - points[side].z) * fraction;
                                 if (object->id == id_GRIEVOUS && (blade == 1 || blade == 2) &&
                                     (object->player_index == -1 ||
                                      (!Cheat_IsOn(25) && (object->player_index == -1 || !Player_HasPurpleForce(object))))) {
@@ -11123,7 +11109,7 @@ void GameObjectStuffAfterAnimation(void) {
                                     if (effect != -1) {
                                         count = ParticlesPerSecond(50.0f, FRAMETIME);
                                         if (count > 0) {
-                                            AddVariableShotDebrisEffect(effect, position, count, 0, 0);
+                                            AddVariableShotDebrisEffect(effect, &point, count, 0, 0);
                                         }
                                     }
                                 }
@@ -11179,10 +11165,10 @@ void GameObjectStuffAfterAnimation(void) {
                                 height = 0.1f;
                             }
                             if ((i32)((1.0 - (height - (f64)0.1f) / (f64)0.1f) * 25.0 * speed) > 0) {
-                                position.x = object->player.locator_matrices[LandspeederExhaustJoints[joint]].m30;
-                                position.y = object->floor_height;
-                                position.z = object->player.locator_matrices[LandspeederExhaustJoints[joint]].m32;
-                                AddVariableShotDebrisEffectTimed1(effect, &position, 60, FRAMETIME, 0, 0, NULL);
+                                points[0].x = object->player.locator_matrices[LandspeederExhaustJoints[joint]].m30;
+                                points[0].y = object->floor_height;
+                                points[0].z = object->player.locator_matrices[LandspeederExhaustJoints[joint]].m32;
+                                AddVariableShotDebrisEffectTimed1(effect, &points[0], 60, FRAMETIME, 0, 0, NULL);
                             }
                         }
                     }
