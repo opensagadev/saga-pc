@@ -2219,33 +2219,33 @@ extern "C" {
         if (current == 0 || stage->step <= STATUS_STEP_START) {
             return;
         }
+        title_scale = 0.0f;
         cheat_scale = 0.0f;
         title_alpha = 0.0f;
-        title_scale = 0.0f;
         cheat_alpha = 0.0f;
         title_angle = 0;
         cheat_angle = 0;
         brick_scale = 1.0f;
         switch (stage->step) {
             case REDBRICK_ALT_STEP_BRICK_IN:
-                title_angle = 0;
-                cheat_angle = 0;
                 brick_scale =
                     1.0 -
                     ((f64)NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) *
                         0.5;
+                title_angle = 0;
+                cheat_angle = 0;
                 cheat_alpha = 0.0f;
                 cheat_scale = 0.0f;
                 title_alpha = 0.0f;
                 title_scale = 0.0f;
                 break;
             case REDBRICK_ALT_STEP_CHEAT_IN:
-                cheat_angle = StatusAltSpin;
-                title_angle = 0;
                 cheat_alpha =
                     1.0 -
                     ((f64)NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) *
                         0.5;
+                cheat_angle = StatusAltSpin;
+                title_angle = 0;
                 cheat_scale = cheat_alpha;
                 title_alpha = 0.0f;
                 title_scale = 0.0f;
@@ -2261,12 +2261,12 @@ extern "C" {
             case REDBRICK_ALT_STEP_TITLE_IN:
                 cheat_alpha = 1.0f;
                 cheat_scale = 1.0f;
-                cheat_angle = 0;
-                title_angle = (u16)-StatusAltSpin;
                 title_alpha =
                     1.0 -
                     ((f64)NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) *
                         0.5;
+                cheat_angle = 0;
+                title_angle = (u16)-StatusAltSpin;
                 title_scale = title_alpha;
                 break;
             case REDBRICK_ALT_STEP_TITLE:
@@ -2287,22 +2287,19 @@ extern "C" {
                 brick_scale =
                     (f64)NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0) >> 1) & 0x7fff] * 0.25 + 1.0;
                 break;
-            case REDBRICK_ALT_STEP_OUT: {
-                f32 blend;
-                cheat_angle = StatusAltSpin;
-                title_angle = (u16)-StatusAltSpin;
-                blend =
+            case REDBRICK_ALT_STEP_OUT:
+                title_alpha =
                     1.0 -
                     (1.0 -
                      ((f64)NuTrigTable[((i32)((f64)(stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) *
                          0.5);
-                title_alpha = blend;
-                cheat_alpha = blend;
-                title_scale = blend;
-                cheat_scale = blend;
-                brick_scale = blend;
+                cheat_angle = StatusAltSpin;
+                title_angle = (u16)-StatusAltSpin;
+                cheat_alpha = title_alpha;
+                title_scale = title_alpha;
+                cheat_scale = title_alpha;
+                brick_scale = title_alpha;
                 break;
-            }
         }
         cheat_scale = StatusAltScale * cheat_scale;
         title_scale = StatusAltScale * title_scale;
