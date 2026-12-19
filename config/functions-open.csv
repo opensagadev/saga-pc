@@ -97,7 +97,7 @@ address,name,tried,lead
 0x00480760,Indy_PrepareJump,,
 0x00481f00,Ledges_Draw,,
 0x00483190,DrawStatusTextFraction,,
-0x00483c70,InitStatusScreen,,
+0x00483c70,InitStatusScreen,bonus time trial tests read Game.area_save[area].challenge_trial_time directly instead of p->previous_best_time (14 to 9); minikit loop indexes Game.level_save[level] with a level local read after the area_save increment instead of a cached LEVELSAVE pointer (9 to 3); true hero percent if tests the flag == 0 first as in Android (3 same but block order now matches); no change: u64 total local for the 4000000000 test; worse: completed_episode hoisted to function scope (4 or 5); worse: wrapping the rest of the function in if status_flags == 2 with the reset in the else (7),left: register allocation only. Ours keeps a zero constant register (ebp) through the whole function where retail drops its zero register (ebx) once area is loaded and keeps -1 in ebp instead; the extra retail branch is the u64 >= 4000000000 test done as cmp hi with a zero register (ja jb jae) where ours folds it to jne. Look for a source difference that shifts zero versus -1 constant weight
 0x004857d0,AddStatusMiniKitParts,,
 0x00486200,DrawStatusScreen,,
 0x00487270,?TakeOver_SetAction@@YAXPAUgameobject_s@@0@Z,,
@@ -328,7 +328,7 @@ address,name,tried,lead
 0x005cc0d0,ANI_SimpleAni3PlayerV4Joint,,
 0x005cc550,ANI_SimpleAni3PlayerV4Joint_Blend_Quat3,,
 0x005ccd60,ANI_SimpleAni3PlayerV4Joint_Blend_Quat3W,,
-0x005cd500,ANI_SimpleAni3PlayerV4Joint_Blend_EulerQuat,,
+0x005cd500,ANI_SimpleAni3PlayerV4Joint_Blend_EulerQuat,Euler group type 6 decode: dropped the next and start float locals and wrote (f32)value0 and (f32)value1 in each expression with value0 read before v so the u32 conversions keep their sign tests: distance 5 to 0 (group C). Wrote root_translation directly instead of a root copy: frame and early code now match. Moving the curve_types and scale_min loads before quarter or curve_types += 3 after the root block in group 0 made it worse,Only registers and x87 order left: ecx and edx swap at the curve_types load and fld st(3) fmul mem versus fld mem fmul st(4) for out[2] in groups 0 and 1. The same next and start fix should apply to the sibling V4Joint functions
 0x005ce350,ANI_Ani3ExtractAllNodeCurves,,
 0x005ce820,NuAnimCurveSetApplyBlendToJoint2,,
 0x005cfc00,NuSpecialSetVisibility,,
@@ -489,7 +489,7 @@ address,name,tried,lead
 0x0066d720,TerrDrawSitu,,
 0x0066ed90,TerrainSkin,,
 0x0066f170,SkinPlatform,,
-0x00670640,NewScan,,
+0x00670640,NewScan,cursor as its own full chain to scan_words[1] in all three passes not group_header plus one: 13 to 4. platform visibility via an i32 visible local (flags and 2 / else 0) then one continue as in the sibling platform scan: 4 to 1. batch and platform loops count down on an i32 count itself with no remaining copy: 1 to 0. scan-word loops assign entry in each arm (shapes or shapes + count): x87 counts equal. i32 count copy beside the i16 one: 2 (reverted). shape_count zeroed at its declaration: worse (reverted),only registers left: ours keeps a zero in ebp from the hit pass on (cmp esi ebp where retail tests) and shape_count stays in memory where retail has it in ebx; platform loop holds platform and instance_flags in swapped registers
 0x00671750,NewScanRot,,
 0x006729e0,NewCast,quad height code written twice with constant plane and corner like retail: 56 to 8. TerrainShadowFloorIndex static like castnum so the group table load hoists by itself and the guarded load exception is gone: 8. x and z indexed by the scan header terrain group and y by group_index stops the shared group pointer and keeps the table base in ebx: 7 and frame equal. floor roof efloor eroof declaration order: first constant load equal. no gain: side as i16 8; group_index as i16 9; facing zeroed and tested after or set per arm 14 since VC8 threads it; order or block scope of side and facing 7,left is register choice in the quad: retail keeps facing in esi as in the triangle and side in edi while ours swaps them so the tail merges of the floor and roof copies differ. Find what raises the priority of the quad facing over side. After that x87 order in the quad InsideLineF copies and in the result tail
 0x00673850,CheckCylinder,,
@@ -507,7 +507,7 @@ address,name,tried,lead
 0x0067bb40,NewRayCastSet,,
 0x0067bcd0,NewRayCastSetMask,,
 0x0067cb40,?NewScanHandelFull@@YAPAFPAUnuvec_s@@0MHH@Z,,
-0x0067dca0,?NewScanHandelSubset@@YAPAFPAFPAUnuvec_s@@1MH@Z,,
+0x0067dca0,?NewScanHandelSubset@@YAPAFPAFPAUnuvec_s@@1MH@Z,one shared shape_count finish tail after the three group arms instead of one per arm and the sphere test flipped to reach squared > distance (distance 15 to 11); shapes pointer assigned per arm (before each shape loop and in each reject from subset) instead of at the top of the loop (11 to 2); walls written as a single TERRAIN_WALL_POINT pointer stepped twice per accepted wall (2 to 0 group C); squared extent stored in an f32 local before adding the margin (two x87 instructions closer); y term first in the extent sum (no change; reverted),x87 only: retail keeps max_x on the x87 stack across the group loop where ours keeps min_x (extent sum loads both and copies max_x; x arm then reads min_x from memory). Look for a source form that makes max_x the long-lived value such as the order of the bound locals or the platform arm writing max before min as in the Android source
 0x0067eac0,ScanTerrainHandel,,
 0x0067fd40,ScanTerrainPlatform,,
 0x00680e90,TerrainSkinPrepareGroup,,

@@ -641,6 +641,20 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   (`ProcessStarFighter`).
 - A reload and retest laid out of line behind the return block: the check is written in both arms of an
   if/else (`CharacterTestPathCnx`).
+- `jbe` after `cmp [mem], 0`: an unsigned count compared as `> 0`, not a truth test (`ObjHitObj`).
+- Call or store tails that retail keeps apart and ours shares: an if/else-if chain over the states where
+  we wrote `if` plus `continue` per block (`DebrisProcessControlChunks`). One block that every arm jumps
+  to, the reject arms too: written once after the chain, with the pointer it advances assigned in each
+  arm (`NewScanHandelSubset`).
+- Sign tests and a bias add on conversions of zero-extended bytes to float: the cast is written at each
+  use, not once into a float local (`ANI_SimpleAni3PlayerV4Joint_Blend_EulerQuat`).
+- `index * stride + absolute displacement` at each access where ours adds the base into a register once:
+  an index local and the full array expression at each use, no cached element pointer
+  (`InitStatusScreen`). A separate `lea base+disp+4` for a write cursor: the cursor is its own full
+  chain (`&x->words[1]`), not the header pointer plus one (`NewScan`).
+- A down-counter with stepping pointers and no branch on the index: array indexing on the loop variable,
+  not swapped pointers; a frame smaller than ours: one local reused across unrelated blocks
+  (`GameObjectStuffAfterAnimation`).
 - A merged or unmerged return tail can be the effect of a register shift earlier in the function, since
   tail merging runs after register allocation (`SuperCarry_MoveCode`).
 

@@ -5858,7 +5858,6 @@ extern "C" {
         i32 count;
         const u8 *end_flags;
         u8 *joint_flags;
-        NUVEC *root;
         i32 group;
         i32 i;
         u32 value0;
@@ -5893,9 +5892,8 @@ extern "C" {
         }
         end_flags = node_flags + first_joint;
         joint_flags = buffer->joint_flags + first_joint;
-        root = root_translation;
         if (first_joint != 0) {
-            root = NULL;
+            root_translation = NULL;
         }
         for (; node_flags < end_flags; ++node_flags) {
             u8 flags = *node_flags;
@@ -5925,9 +5923,9 @@ extern "C" {
                         out[1] *= inverse_blend;
                         out[2] *= inverse_blend;
                         curve_types += 3;
-                        if (root != NULL) {
-                            root->x = root->y = root->z = 0.0f;
-                            root = NULL;
+                        if (root_translation != NULL) {
+                            root_translation->x = root_translation->y = root_translation->z = 0.0f;
+                            root_translation = NULL;
                         }
                     } else if (group == 1) {
                         __m128 rotation;
@@ -5963,18 +5961,18 @@ extern "C" {
                         if (type != ANI3_KEY_BYTE_BLEND) {
                             second[i] = first[i] = (f32)constants[type] * anim->scale + anim->minimum;
                         } else {
-                            v = *(u32 *)(keys + key_stride);
                             value0 = ANI_GetKeyParts2(keys, &blend_bits);
+                            v = *(u32 *)(keys + key_stride);
                             value1 = v & 0xff;
-                            next = (f32)value1;
-                            start = (f32)value0;
-                            first[i] =
-                                ((next - start) * ANI_GetBlend2(blend_bits, quarter) + start) * scale_min->scale + scale_min->minimum;
+                            first[i] = (((f32)value1 - (f32)value0) * ANI_GetBlend2(blend_bits, quarter) + (f32)value0) * scale_min->scale +
+                                       scale_min->minimum;
                             if (quarter < 3) {
-                                second[i] = ((next - start) * ANI_GetBlend2(blend_bits, quarter + 1) + start) * scale_min->scale +
+                                second[i] = (((f32)value1 - (f32)value0) * ANI_GetBlend2(blend_bits, quarter + 1) + (f32)value0) *
+                                                scale_min->scale +
                                             scale_min->minimum;
                             } else {
-                                second[i] = (((f32)keys[key_stride * 2] - next) * ANI_GetBlend2(v >> 8, 0) + next) * scale_min->scale +
+                                second[i] = (((f32)keys[key_stride * 2] - (f32)value1) * ANI_GetBlend2(v >> 8, 0) + (f32)value1) *
+                                                scale_min->scale +
                                             scale_min->minimum;
                             }
                             keys += 4;
@@ -6029,14 +6027,14 @@ extern "C" {
                             ++scale_min;
                         }
                         delta = value - *out;
-                        if (root != NULL) {
+                        if (root_translation != NULL) {
                             if (i == 0) {
-                                root->x = value;
+                                root_translation->x = value;
                             } else if (i == 1) {
-                                root->y = value;
+                                root_translation->y = value;
                             } else {
-                                root->z = -value;
-                                root = NULL;
+                                root_translation->z = -value;
+                                root_translation = NULL;
                             }
                         }
                         *out = delta * blend + *out;
