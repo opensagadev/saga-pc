@@ -2099,31 +2099,47 @@ static i32 Shop_CanSelect(void) {
     GAMESAVE *save = &Game;
     i32 id;
     i32 index;
+
     switch (picked) {
         case SHOP_SHELF_CHARACTERS:
             if (Game.coins < (u32)CharItems[CharShelfIds[3]].price) {
-                return 0;
+                break;
             }
             item = &CharItems[CharShelfIds[3]];
-            return Shop_CharacterUnlocked(item->item_id) != 0 && item->unlocked != 1;
+            if (Shop_CharacterUnlocked(item->item_id) != 0 && item->unlocked != 1) {
+                return 1;
+            }
+            break;
         case SHOP_SHELF_HINTS:
             index = HintShelfIds[3];
-            return Game.coins >= (u32)HintItems[index].price && HintItems[index].unlocked != 1;
+            if (Game.coins >= (u32)HintItems[index].price && HintItems[index].unlocked != 1) {
+                return 1;
+            }
+            break;
         case SHOP_SHELF_EXTRAS:
             if (Game.coins < (u32)ExtraItems[ExtraShelfIds[3]].price) {
-                return 0;
+                break;
             }
             item = &ExtraItems[ExtraShelfIds[3]];
             id = item->item_id;
             if (id >= 8 && ExtrasCheats[id].area_index != -1 && Game.area_save[ExtrasCheats[id].area_index].red_brick_collected == 0) {
-                return 0;
+                break;
             }
-            return (save->extra_purchased_bits[id / 32] & (1u << (id & 31))) == 0 && item->unlocked != 1;
+            if ((save->extra_purchased_bits[id / 32] & (1u << (id & 31))) == 0 && item->unlocked != 1) {
+                return 1;
+            }
+            break;
         case SHOP_SHELF_GOLD_BRICKS:
             index = BrickShelfIds[3];
-            return Game.coins >= (u32)BrickItems[index].price && !(Game.game_time < index * 3600);
+            if (Game.coins >= (u32)BrickItems[index].price && !(Game.game_time < index * 3600)) {
+                return 1;
+            }
+            break;
         case SHOP_SHELF_CUTSCENES:
-            return CutScenePlayer_CanStart(CutShelfIds[3]) != 0;
+            if (CutScenePlayer_CanStart(CutShelfIds[3]) != 0) {
+                return 1;
+            }
+            break;
     }
     return 0;
 }

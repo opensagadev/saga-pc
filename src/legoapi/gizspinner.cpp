@@ -93,18 +93,29 @@ static void GizspinnerVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
     destination->w = source->w;
 }
 
+extern "C" {
+
+    static NUVEC4 GizspinnerVuVecMake(f32 x, f32 y, f32 z, f32 w) {
+        NUVEC4 v;
+        v.x = x;
+        v.y = y;
+        v.z = z;
+        v.w = w;
+        return v;
+    }
+}
+
 static void SpinnerMatrixSetRotationY(NUMTX *matrix, i32 angle) {
     f32 cosine = NuTrigTable[(((i32)((u32)angle + 0x4000u)) >> 1) & 0x7fff];
     f32 sine = NuTrigTable[(angle >> 1) & 0x7fff];
+    NUVEC4 row;
     matrix->m00 = cosine;
     matrix->m01 = 0.0f;
     matrix->m02 = -sine;
     matrix->m03 = 0.0f;
     GizspinnerVuVecCopy(&matrix->rows[1], &ANI3_EVAL_IDENTITY_MATRIX.rows[1]);
-    matrix->m20 = sine;
-    matrix->m21 = 0.0f;
-    matrix->m22 = cosine;
-    matrix->m23 = 0.0f;
+    row = GizspinnerVuVecMake(sine, 0.0f, cosine, 0.0f);
+    GizspinnerVuVecCopy(&matrix->rows[2], &row);
     GizspinnerVuVecCopy(&matrix->rows[3], &ANI3_EVAL_IDENTITY_MATRIX.rows[3]);
 }
 

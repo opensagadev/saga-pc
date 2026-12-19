@@ -58,6 +58,9 @@ extern "C" {
     static i32 edui_cursor_locked;
 }
 
+extern "C" void EdtoolsallNuError(void) {
+}
+
 typedef struct EDUI_EXPANDER {                                        // size 0x6c
     eduiitem_s base;                                                  // 0x00
     i32 (*interact)(edui_interact_s *interact);                       // 0x48
@@ -5651,7 +5654,6 @@ extern "C" {
         i32 property_label_width = 0;
         i32 property_value_width = 0;
         i32 item_text_width = 0;
-        i32 property_width;
         eduicbMenuOpenAllexpanders(menu);
         NuQFntPushCoordinateSystem(NUQFNT_CS_SIXTEENTHS);
         NuQFntSetScale(edui_font, edui_font_scale_x, edui_font_scale_y);
@@ -5706,9 +5708,9 @@ extern "C" {
                 width = item_text_width;
             }
         }
-        property_width = property_label_width + property_value_width + ((i32)NuQFntHeight(edui_font) >> 3);
-        if (width < property_width) {
-            width = property_width;
+        i32 h = (i32)NuQFntHeight(edui_font) >> 3;
+        if (width < property_label_width + property_value_width + h) {
+            width = property_label_width + property_value_width + h;
         }
         for (item = menu->first; item != NULL; item = item->next) {
             if (item->type == EDUIITEM_PROP) {

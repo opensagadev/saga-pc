@@ -973,15 +973,19 @@ f32 GetVehicleSpeedMul(GAMEOBJECT *object, f32 speed) {
             speed = 0.0f;
         }
         speed = (f32)((0.5 + (f64)speed * 0.5) * object->character_data->game_character->run_speed);
-    } else if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
-               (!IDLESPEEDINNARROWSOCKSONLY || object->player.in_narrow_socket) && (object->flags_ef4 & 0x02000000) == 0) {
-        if (speed < object->character_data->game_character->idle_speed) {
+    } else {
+        i32 use_idle = 0;
+        if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
+            (!IDLESPEEDINNARROWSOCKSONLY || object->player.in_narrow_socket) && (object->flags_ef4 & 0x02000000) == 0) {
+            use_idle = 1;
+        }
+        if (!use_idle) {
+            speed = (speed - object->character_data->game_character->idle_speed) /
+                    (object->character_data->game_character->run_speed - object->character_data->game_character->idle_speed);
+            speed = speed * object->character_data->game_character->run_speed;
+        } else if (speed < object->character_data->game_character->idle_speed) {
             speed = object->character_data->game_character->idle_speed;
         }
-    } else {
-        speed = (speed - object->character_data->game_character->idle_speed) /
-                (object->character_data->game_character->run_speed - object->character_data->game_character->idle_speed);
-        speed = speed * object->character_data->game_character->run_speed;
     }
     if (speed < 0.0f) {
         speed = 0.0f;
@@ -1856,6 +1860,7 @@ void StartFlatten(GAMEOBJECT *source, GAMEOBJECT *target) {
     PLAYERCHARACTERCONFIG *data;
     NUVEC direction;
     u16 angle;
+    i32 angle_int;
     if (target->player.character_context == CHARACTER_CONTEXT_FLATTEN || target->player.character_context == CHARACTER_CONTEXT_SLIDE) {
         return;
     }
@@ -1885,8 +1890,9 @@ void StartFlatten(GAMEOBJECT *source, GAMEOBJECT *target) {
     } else {
         target->player.context_phase = 0;
     }
+    angle_int = angle;
     if (target->player.context_animation != ACTION_SPLAT) {
-        target->movement_facing_angle = target->facing_angle = target->movement_angle = angle;
+        target->movement_facing_angle = target->facing_angle = target->movement_angle = angle_int;
     }
     target->player.delayed_turn_timer = 0.0f;
     NewBuzzFrames(source->player.pad->bound_pad, 1, 0);
@@ -5252,7 +5258,6 @@ i32 ForcePushed_SetTargetMom(GAMEOBJECT *object, f32 *seek_rate) {
     GAMEOBJECT *nearest;
     GAMEOBJECT *candidate;
     NUVEC direction;
-    NUVEC target;
     f32 distance_squared;
     f32 distance;
     f32 nearest_distance_squared;
@@ -5263,6 +5268,7 @@ i32 ForcePushed_SetTargetMom(GAMEOBJECT *object, f32 *seek_rate) {
         if ((source->player.flags_e20 & APIOBJECT_FORCE_CHOKE) != 0 || (source->player.flags_e20 & APIOBJECT_FORCE_LIGHTNING) != 0) {
             object->target_velocity.x = object->target_velocity.z = 0.0f;
             if (source->player.character_context == CHARACTER_CONTEXT_FORCE_PUSH && source->player.context_phase == 1) {
+                NUVEC target;
                 target.x = source->player.external_force.x;
                 target.y = source->player.external_force.y - object->character_bottom * object->origin_scale;
                 target.z = source->player.external_force.z;
@@ -5295,6 +5301,7 @@ i32 ForcePushed_SetTargetMom(GAMEOBJECT *object, f32 *seek_rate) {
                 (source->player.flags_e20 & APIOBJECT_FORCE_CHOKE) == 0) {
                 nearest_distance_squared = 2.25f;
                 nearest = NULL;
+                NUVEC target;
                 target.x = object->position.x - source->position.x;
                 target.z = object->position.z - source->position.z;
                 candidate = Obj;

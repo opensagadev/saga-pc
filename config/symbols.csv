@@ -7201,7 +7201,7 @@ address,symbol,size,ctype
 0x5c1360,?Nu3dIncludesFabs@@YAMM@Z,18,
 0x5c1380,_NuFdiv,54,"f32 __cdecl(f32,f32)"
 0x5c13c0,_RenderPostASin,320,i16 __cdecl(f32)
-0x5c1500,?Nu3dIncludesACos@@YAMM@Z,27,
+0x5c1500,?Nu3dIncludesACos@@YAFM@Z,27,
 0x5c1520,?Nu3dIncludesVecZero@@YAXPAUnuvec_s@@@Z,11,
 0x5c1530,?Nu3dIncludesMtxFlipZ@@YAXPAUnumtx_s@@@Z,49,
 0x5c1570,_fun_005c1570,129,"void __cdecl(NUVEC *,NUVEC4 *)"

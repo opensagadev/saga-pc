@@ -1277,8 +1277,13 @@ void MenuUpdateFormatConfirm(MENU *menu) {
         MenuSFX = MENUSFX_MENUSELECT;
     } else if (menu->cancel_pressed != 0 && MenuInfo[GameMenu[GameMenuLevel - 1].menu].id != MENU_CARD_WARNING) {
         MenuSFX = MENUSFX_MENUSELECT;
-        BackupMenuNoFn();
-        NewMenu(MENU_FORMAT_CANCEL, 1, -1);
+        if (MenuInfo[GameMenu[GameMenuLevel - 1].menu].id == MENU_SAVE) {
+            BackupMenuNoFn();
+            NewMenu(MENU_FORMAT_CANCEL, 1, -1);
+        } else {
+            BackupMenuNoFn();
+            NewMenu(MENU_FORMAT_CANCEL, 1, -1);
+        }
     }
 }
 

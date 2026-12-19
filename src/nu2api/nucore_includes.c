@@ -4961,13 +4961,15 @@ void *NuAllocManagerAllocate(NUALLOC_MANAGER_PREFIX *manager, u32 size, u32 alig
     NUALLOC_MANAGER_BLOCK *block;
     NUALLOC_MANAGER_BLOCK *allocated;
     NUALLOC_MANAGER_BLOCK *remainder;
+    u32 needed;
     NuAllocManagerCheck(manager);
     if (size == 0) {
         return NULL;
     }
     size += alignment;
+    needed = size + 16;
     for (block = list; block != NULL; block = NuAllocManagerGetNext(block)) {
-        if (NuAllocManagerGetSize(block) > size + 16) {
+        if (NuAllocManagerGetSize(block) > needed) {
             break;
         }
     }
@@ -7222,8 +7224,8 @@ static u16 **BadWords;
 static i32 NumBadWords;
 u32 NuTimeStartMilliseconds = 0;
 void (*NuApiEndFrameCallback)(void) = 0;
-i32 argc = 0;
-char **argv = 0;
+static i32 argc = 0;
+static char **argv = 0;
 i32 ShowingError = 0;
 
 void NuStringFilterLoad(char *path, VARIPTR *buf, VARIPTR buf_end) {
@@ -7937,35 +7939,29 @@ void fun_004f4050(void) {
 }
 
 void ParseCommandLine() {
-    i32 argument_count = argc;
-    if (argument_count > 0) {
-        char **argument = argv;
-        do {
-            if (*argument == NULL) {
-                break;
+    while (argc > 0) {
+        if (*argv == NULL) {
+            break;
+        }
+        if (NuStrICmp(*argv, "PADRECORD") == 0) {
+            argv++;
+            argc--;
+            if (argc == 0) {
+                NuFileError();
             }
-            if (NuStrICmp(*argument, "PADRECORD") == 0) {
-                ++argument;
-                --argument_count;
-                if (argument_count == 0) {
-                    NuFileError();
-                }
-                nuapi.frame_pad_record.filepath = *argument;
-                nuapi.frame_pad_record.mode = NUPAD_RECORD;
-            } else if (NuStrICmp(*argument, "PADPLAY") == 0) {
-                ++argument;
-                --argument_count;
-                if (argument_count == 0) {
-                    NuFileError();
-                }
-                nuapi.frame_pad_record.filepath = *argument;
-                nuapi.frame_pad_record.mode = NUPAD_PLAY;
+            nuapi.frame_pad_record.filepath = *argv;
+            nuapi.frame_pad_record.mode = NUPAD_RECORD;
+        } else if (NuStrICmp(*argv, "PADPLAY") == 0) {
+            argv++;
+            argc--;
+            if (argc == 0) {
+                NuFileError();
             }
-            --argument_count;
-            ++argument;
-        } while (argument_count > 0);
-        argv = argument;
-        argc = argument_count;
+            nuapi.frame_pad_record.filepath = *argv;
+            nuapi.frame_pad_record.mode = NUPAD_PLAY;
+        }
+        argc--;
+        argv++;
     }
 }
 

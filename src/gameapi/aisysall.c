@@ -8277,14 +8277,13 @@ static void pathEditorDrawRoute(void) {
         return;
     }
     if (aieditor->current_path->runtime_start < 0 || aieditor->current_path->runtime_start >= path->node_count ||
-        aieditor->current_path->runtime_end < 0 || aieditor->current_path->runtime_end >= path->node_count) {
-        return;
-    }
-    end = aieditor->current_path->runtime_end;
-    if (aieditor->current_path->runtime_start == end) {
+        aieditor->current_path->runtime_end < 0 || (end = aieditor->current_path->runtime_end) >= path->node_count) {
         return;
     }
     current = aieditor->current_path->runtime_start;
+    if (aieditor->current_path->runtime_start == end) {
+        return;
+    }
     do {
         edge = path->route_matrix[current][end];
         if (edge == 0xff) {
@@ -8298,10 +8297,10 @@ static void pathEditorDrawRoute(void) {
         node = &path->nodes[current];
         next_node = &path->nodes[next];
         vertices[0].position = node->position;
-        vertices[1].position = next_node->position;
         vertices[0].position.y += AiEditorRouteYOffset;
-        vertices[1].position.y += AiEditorRouteYOffset;
         vertices[0].colour = 0xff0000ff;
+        vertices[1].position = next_node->position;
+        vertices[1].position.y += AiEditorRouteYOffset;
         vertices[1].colour = 0xff0000ff;
         AiRndrLine3d(vertices, NULL, NULL);
         current = next;
@@ -16631,13 +16630,12 @@ eduimenu_s *creatureEditorOptionsMenu(void) {
                                                        "Ignore Wall Splines"));
             group = 2;
         }
-        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditorsettings.display_options.stop_platforms, group,
+        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditorsettings.display_options.stop_platforms, group++,
                                                    AiEditorDisplayBit6, "Stop Platforms"));
-        ++group;
-        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditorsettings.display_options.snap_height, group,
+        eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditorsettings.display_options.snap_height, group++,
                                                    AiEditorDisplayBit4, "Snap Height"));
         eduiMenuAddItem(menu, eduiItemToggleCreate(1, &AiEditorSaveMessageColours, aieditorsettings.display_options.show_current_set,
-                                                   group + 1, aieditor_cbShowCreaturesSetToggle, "Show Current Set"));
+                                                   group++, aieditor_cbShowCreaturesSetToggle, "Show Current Set"));
         return menu;
     }
     return NULL;
