@@ -2,7 +2,7 @@ address,name,tried,lead
 0x00401e40,AITriggerSetSysProcess,,
 0x00402c30,Attractos_Reset,,
 0x004036a0,Attracto_MoveCode,,
-0x00407e40,BoltType_FindIDByCreature,,
+0x00407e40,BoltType_FindIDByCreature,,"SENTRYDROID || KAMINO_DROID share one return 0 (A2 97.88% -> C0 97.14%, retail je to a shared return 0 block). Open: id in ECX (ours) vs EAX (retail; object in ECX); the return 11 block sits by the line-95 return in retail, by the line-83 one in ours"
 0x00408af0,UpdateCables,,
 0x00409980,DrawCables,,
 0x0040ade0,MoveGameCamera,,
@@ -11,7 +11,7 @@ address,name,tried,lead
 0x0040eff0,CalcSplinePoint,,
 0x0040ffa0,DogfightResetCrosses,,
 0x00410170,DogfightResetWorldRecords,,
-0x004104f0,StarFighterFire,,
+0x004104f0,StarFighterFire,else arm as else-if test with else return 1: identical; switch on target_id: A1 80.06% (movsx/cmp -3 first),block layout: retail lays the -2 arm straight into the shared aim code and puts the -3 and target arms behind it (target arm ends in jne back); ours jumps from the -2 arm to the shared code
 0x00410940,StarFighterTarget,,
 0x00410a10,ProcessStarFighter,Symbols by first reference: scale #4 (dead init) direction.x #7 y #8/#9 z #a/#b speed #15. No help: open-coded velocity scale - target copy moved - inverted parent test - ChrisVuVecSub death direction - impulse local - pitch ternary - death_timer ternary - (i16) without (i32) - no (f64) on death_rotate - target as NUVEC4 pointer to CalcSplinePoint - position in the PlaySfx calls (spline residue stays 2). Spline part without position pointer: residue 0 but death branch loses add ebx 0x30. ChrisVuVecScale for death movement: same death code but flips both position y adds,parked: three passes with the tracer found no natural form. direction.y times speed needs x #7 < speed < y #9: no local of ours is referenced there so the original referenced speed or a counterpart inside the death direction code - looks unreachable without a dummy statement. spline_progress add: tmp#746 residue 2 needs 0 and counts the whole function (an op added after the loop moves it by 1) so any code-neutral shift of 2 works. Death movement has the same code pattern as the final ChrisVuVecScale so that helper is likely original there - try it with another shift
 0x00411640,ProcessFlightGroup,,
@@ -50,7 +50,7 @@ address,name,tried,lead
 0x00438230,ObjHitObj,coins tests as coins > 0 (retail jbe) and the LoseCoins test split from the BuildUp player-active test; parts_angle if attacker and flags else NULL; no_impact computed as health <= 0 && ...; KillParts id compare target first: distance 5 to 1. A 1-bit is_boss bitfield at eec bit 27 and (portal_flags >> 27) & 1 and is_boss == 1 all still compile to a mask test: no change,Only the boss test of the damage clamp is left: retail reads portal_flags into eax and extracts bit 27 by mov edx eax / shr 27 / and 1 / jne and loads WORLD only after that branch (so the SPEEDERCHASEA test reloads WORLD); ours hoists the WORLD load above the test and reuses it. Find the value form of the boss read that VC8 keeps (an inline helper returning the bit or a local)
 0x00439a50,GameCreatureOpponentSelection,outer loop as while (budget > 0 && !complete) without the inner break: branches equal and group A to B; tail loops cache owner = x->owner in the else arm before the seen_opponents test: distance 10 to 4 and saved registers equal; separate u64 locals for the goody and the baddy awareness test: frame equal and distance 3; baddy index i and goody index j in the tail loops: no change; source operand order of u64 and or float add: no change; alert loop with baddy instead of object: fixes float add order but breaks two and sites; u64 local for the bit in the goody block or nested ifs: no change,left: packet in the goody block is spilled where retail keeps it in ebx and homes the shifted bit on the stack; first tail awareness and is bit then memory in retail; one lea eax edx+1 for the constant 1. Commutative operand order follows the order in which locals are first referenced not the source order: find the first-use order of goody baddy and the tail loop pointers that gives goody first in the main loop and baddy first in the tail loops; the tail loops may use their own pointer locals
 0x0043ae00,?CreatureInteractionOrbit@@YAXPAUAPIOBJECT@@PAUnuvec_s@@0M@Z,,
-0x0043d0c0,AIPathCnxControlSysUpdate,,
+0x0043d0c0,AIPathCnxControlSysUpdate,"special case without goto (&& test, else frame = 1): A6 84.9%; goto kept, data local dropped (array read twice like retail's lea): A4 84.4%","retail reads instance_animation_data[i] twice through one lea address and has one more conditional branch; frame_one goto shape (mov eax,1 then shared --frame) matches retail layout"
 0x0043d450,oneAtOnce_GetHoldRange,,
 0x0043e530,GameAIProcess,update flag dword bit 3 32 to 25; route flags dword and suit index if else 22; noise check split 20; dword tests and Yoda defend if else 5; los time if else and hop magnitude 2; f64 spacing 1; Player[1] in both arms 99.55; player_controlled bitfield; suit compare flipped 99.71; no gain from Android store order or memcpy or movsd casts or object_lists[3] as movsd source; no slot change from split cursor stores or neutral store order or cursor init moved or doubled; cursors at the top 39 spots; spacing before AITriggerSetSysProcess 63 spots; spacing from the global same code,parked: three passes with the tracer found no natural form. slots: retail order is S8 S9 baddy_count goody_count interactive_count baddy_cursor goody_cursor neutral_count neutral_cursor interactive_cursor and direction below position (entry leas and stores follow it). A QSortColors model that reproduces ours shows one count change gives all of it: neutral_cursor 6 refs at stack packing instead of 5 (reaching 6 before neutral_count); no other single change does. Needs a hidden neutral_cursor load or store merged away after packing (cursors are split around the party loop). x87: spacing priority
 0x00442310,Condition_NumForceObjects,,
@@ -82,7 +82,7 @@ address,name,tried,lead
 0x0046ad10,Pup_CollectCharKit,,
 0x0046b1d0,GizmoPickup_CollectCoin,,
 0x0046e290,GizPanel_Draw,,
-0x0046eda0,GizPanel_MoveCode,,
+0x0046eda0,GizPanel_MoveCode,,"retail reads flags_e20 & 0x1000 at the start of the interface branch into EDX (was clear), and at the end sets the bit when it is clear now OR was clear at the start, else returns; Android/ours test once. Source form unknown (inlined helper?)"
 0x00471650,Grabber_Update,,
 0x00476da0,Hub_UpdateFreePlaySelect,select handling rewritten as if select then switch on the selected state with the time test in each case and the state retested in case 0: distance 23 to 22 and branch count equal; held and pressed masks OR the left stick member first: 22 to 18; active player test as wrapping if instead of continue: no change; pointer local for the selected state: no change; pad pointer local: no change; select and cancel declared before previous and index: no change; one function scope player for the three loops: no change,only register allocation is left: retail keeps the constant 1 in ebx for the whole function from the first flag test and reloads it at the choosing loop end and keeps player and collection and index in memory across the loop body while ours keeps player and the pad pointer and zero in registers; so retail forms an address register for the selected state and merges the cancel sound calls. Find what raises the weight of the constant 1 or lowers that of player and zero in the choosing loop
 0x00477630,?HubDrawIconCursors@@YAXPAUcollection_build_s@@HMM@Z,,
@@ -93,7 +93,7 @@ address,name,tried,lead
 0x0047cdd0,Hub_Update,,
 0x0047dce0,Hub_DrawPanel,,
 0x0047e7b0,?HubUpdateSelectMode@@YAXXZ,confirm branch: tail (time/duration) duplicated into both arms: identical code,"retail keeps two GameAudio_PlaySfx(0x30) calls in the lost_temple if/else (pushes hoisted above je, calls not); ours hoists the call itself. Find what blocks call hoisting in VC8."
-0x00480760,Indy_PrepareJump,,
+0x00480760,Indy_PrepareJump,AIJUMP_RUN_UP: u8 masked local tested twice: threaded (A3); i32 masked local: movzx (A2),"AIJUMP_RUN_UP as u8 node_flags = src|dst, two separate ifs on (node_flags & 2): A2 99.13% -> C0 96.70%, retail's and cl,2 / test cl,cl kept; now the constant 2 takes EBX (retail EBX = 4, the switch bound): find a form with one use of 2"
 0x00481f00,Ledges_Draw,,
 0x00483190,DrawStatusTextFraction,,
 0x00483c70,InitStatusScreen,bonus time trial tests read Game.area_save[area].challenge_trial_time directly instead of p->previous_best_time (14 to 9); minikit loop indexes Game.level_save[level] with a level local read after the area_save increment instead of a cached LEVELSAVE pointer (9 to 3); true hero percent if tests the flag == 0 first as in Android (3 same but block order now matches); no change: u64 total local for the 4000000000 test; worse: completed_episode hoisted to function scope (4 or 5); worse: wrapping the rest of the function in if status_flags == 2 with the reset in the else (7),left: register allocation only. Ours keeps a zero constant register (ebp) through the whole function where retail drops its zero register (ebx) once area is loaded and keeps -1 in ebp instead; the extra retail branch is the u64 >= 4000000000 test done as cmp hi with a zero register (ja jb jae) where ours folds it to jne. Look for a source difference that shifts zero versus -1 constant weight
@@ -151,7 +151,7 @@ address,name,tried,lead
 0x004ba680,DrawMeleeTargetsNumber,,
 0x004bae40,DrawPanel,door path now jumps to the menu label and tests an uninitialised removed_controller as retail does: distance 6 to 2; level title fade written as fade minus 0.0: distance 2 to 1; nested Arcade test inside BonusArea arm: same code kept as simpler; hide target as zero init plus if: worse reverted; status block and BonusWinner as gotos to the menu label or status block as trailing else or all wrapped in removed_controller test: same code each time,only block layout is left: retail puts the FPS and subtitle blocks right after the hub DrawCoinTotal arm and the other coin arms jump back to it which lets VC8 merge their call tails; ours puts the FPS block after the mission arm and the status block last. Retail also pops the x87 zero before push eax in the hub arm. Source order of the status block does not move it. Next: find what makes the else arms of the area test go out of line and the mission pulse multiply order
 0x004c1630,InitShop,,
-0x004c2730,SelectShopItem,,
+0x004c2730,SelectShopItem,,"character case ends in break into the shared BuyShopItem/return 1 (A3 91.98% -> C0 89.09%); retail keeps that shared tail at the character case (other cases jmp back into it, AddToCollection == 0 enters its pops) and pops AddToCompletionPoints' argument on its own: a block boundary between the two calls"
 0x004c39a0,SubItemMenu,,
 0x004c41a0,CodeMenu,,
 0x004c6c70,?Shop_CanSelect@@YAHXZ,,
@@ -244,12 +244,11 @@ address,name,tried,lead
 0x00555a70,GizSpinner_GetBestBoltTarget,,
 0x005568e0,GizSpinners_Update,,
 0x0055ad70,LoadGizmoSys,,
-0x0055eaa0,Player_ToggleCharacter,,
 0x0055f470,WorldInfo_ReArrangeBuffers,,
 0x00560b60,AddGameMsg,,
 0x00565230,GameDisplaySettings,,
 0x00566000,DrawFadeScreenWipe,,
-0x00567800,GizmoBlowupBlowup,,
+0x00567800,GizmoBlowupBlowup,,"retail stores destroyed = 0 at entry (3 zero stores, ours 2: ours folds it on the else path) and keeps constant 1 in EDI from the burst test on (or [burst+0x50], edi); find why destroyed's 0 is not propagated in retail"
 0x0056b160,GizmoBlowupBurstDraw,,
 0x0056b8f0,LedgeTerrain_MoveCode,,
 0x0056e710,UpdateExplosion_Generic,,
@@ -281,7 +280,7 @@ address,name,tried,lead
 0x00598880,SuperCarry_MoveCode,locals offset position forward delta message moved into the blocks that use them: frame equal to retail and distance 6 to 5 (kept). break in place of return after the idle or walk case: distance 5 no change. local for pad buttons_pressed in the action button arm: no change. event done flag tested as shift by 6 and mask 1 (bitfield probe): distance 5 and three fadd pairs with context_timer and drop x come right but the drop z pair flips wrong (not kept). plus equals forms for timer and drop: same code. flag read hoisted before the frame test: distance 10,only shape difference left: retail keeps the idle tail of the idle or walk case and ours merges it with the land case tail because the temp register rotation is one step off. cause is upstream in the idle or walk case: ours loads pad before the UseActionButton branch (retail loads it in each arm) and at the bash throw and putdown checks ours emits movsx of the action index before the two model loads where retail sign extends in place after them. fix those and the merge and the fadd pairs should follow; the event done bit is probably a bitfield member
 0x0059b360,Episodes_ConfigureList,,
 0x0059bd40,PushCode,,
-0x0059db00,ProcessConditionFlowBox,,
+0x0059db00,ProcessConditionFlowBox,dropping the parent_count != 0 wrappers: A6 54.8% (worse; the wrappers are real),
 0x0059eeb0,?GizFlowConfigAction@@YAXPAUnufpar_s@@@Z,,
 0x0059ff80,Tag_UpdateTransfers,,
 0x005a1270,GameAnimSet_JumpToAnimPos,,
@@ -401,7 +400,7 @@ address,name,tried,lead
 0x005ff390,NuVpUpdate,,
 0x00600260,GenericDebinfoDmaTypeUpdate,,
 0x00601c60,NuLgtArcLaserEx,,
-0x00601e20,NuGScnUploadGfxDataFromFilePS,,
+0x00601e20,NuGScnUploadGfxDataFromFilePS,,"52 spots, one extra retail branch and SceneVideoResourcesPC+0x14 read; retail keeps zero in EDI at entry, loop constant 8 in EDI; not attempted (too many spots for the budget)"
 0x00602d90,fun_00602d90,,
 0x00603f10,NuVecMtxTransformBlock,,
 0x006042e0,NuCameraClipTestExtents,,
@@ -453,7 +452,7 @@ address,name,tried,lead
 0x00626b50,eduiMenuRender,,
 0x00627da0,eduiAddTextPickEntEx,,
 0x006287f0,cbgpcfgCopy,,
-0x0062e9b0,UpdateAnimPacket,,
+0x0062e9b0,UpdateAnimPacket,separate model/packet guards: identical code,"retail keeps the zero in ECX at entry (backwards in EBP) and pushes EBX late for paused (home = model's parameter slot); ours keeps zero in EBX from the entry, so EBX is pushed at entry and the guard returns merge (7 vs 6 returns). Constant-register cause, see registers.md"
 0x0062f520,BlendRootFn,,
 0x0062fbf0,APIDrawCharacterModel,,
 0x00631940,FmvOpen,,

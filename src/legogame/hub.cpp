@@ -4595,6 +4595,7 @@ extern "C" {
         f32 jump_distance;
         i32 skip_ahead;
         GAMEOBJECT *other;
+        u8 node_flags;
 
         owner = object->owner;
         flags = packet->path_info.connection->traversal_flags[packet->path_info.direction] & packet->capabilities;
@@ -4695,11 +4696,11 @@ extern "C" {
                         packet->path_connection_state = AIJUMP_TAKE_OFF;
                     } else {
                         distance = NuVecDist(&object->position, &destination->position, &offset);
-                        if (((source->runtime_flags | destination->runtime_flags) & 2) != 0) {
-                            if (!(distance - destination->radius < jump_distance)) {
-                                break;
-                            }
-                        } else {
+                        node_flags = source->runtime_flags | destination->runtime_flags;
+                        if ((node_flags & 2) != 0 && !(distance - destination->radius < jump_distance)) {
+                            break;
+                        }
+                        if ((node_flags & 2) == 0) {
                             owner->ai_jump_destination_distance = 0.0f;
                         }
                         if (owner->ai_jump_destination_distance < distance) {

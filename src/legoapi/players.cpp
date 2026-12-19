@@ -523,7 +523,7 @@ void Player_ToggleCharacter(GAMEOBJECT *object, i32 direction, i32 sound) {
             } else {
                 hold_time = object->player.input_toggle_hold_time - FRAMETIME;
                 object->player.input_toggle_hold_time = hold_time;
-                if (hold_time <= 0.0f) {
+                if (object->player.input_toggle_hold_time <= 0.0f) {
                     object->player.input_toggle_hold_time = TOGGLEREPEATTIME;
                 } else {
                     right = 0;
@@ -599,7 +599,10 @@ void Player_ToggleCharacter(GAMEOBJECT *object, i32 direction, i32 sound) {
         }
         if (BonusArea == 0 || VehicleArea == 0) {
             if ((GCDataList[id].flags_090 & CHARACTER_RUNTIME_EXTRA_TOGGLE) != 0) {
-                if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 || Cheats_CheckFlags(CHEAT_EXTRA_TOGGLE) == 0) {
+                if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
+                    continue;
+                }
+                if (Cheats_CheckFlags(CHEAT_EXTRA_TOGGLE) == 0) {
                     continue;
                 }
             } else {
