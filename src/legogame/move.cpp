@@ -10901,6 +10901,7 @@ void GameObjectStuffAfterAnimation(void) {
     NUVEC velocity;
     NUVEC point;
     i32 i;
+    f32 value;
     GAMEOBJECT *object = Obj;
     NUVEC *points = streak;
 
@@ -11054,8 +11055,14 @@ void GameObjectStuffAfterAnimation(void) {
             GAMEOBJECT *target = object->player.force_target;
             NUVEC *origin = GetZapOrigin(object);
             f32 length = NuVecDist(&target->collision_position, origin, &position);
-            NuLgtLaser(testlaser_type, testlaser_sizew, testlaser_sizel, testlaser_sizewab, origin, &position,
-                       object->id == id_R2Q5 ? 0xff202080u : 0xff808040u, testlaser_endw, length);
+            u32 colour;
+            if (object->id == id_R2Q5) {
+                colour = 0xff202080u;
+            } else {
+                colour = 0xff808040u;
+            }
+            NuLgtLaser(testlaser_type, testlaser_sizew, testlaser_sizel, testlaser_sizewab, origin, &position, colour, testlaser_endw,
+                       length);
         }
         if (drawn && (object->character_data->model_flags & CHARACTER_MODEL_JEDI) != 0 && object->player.weapon_scale == 1.0f) {
             i32 blade;
@@ -11079,10 +11086,10 @@ void GameObjectStuffAfterAnimation(void) {
                         if (effect != -1) {
                             count = ParticlesPerSecond(100.0f, FRAMETIME);
                             if (count > 0) {
-                                f32 fraction = qrand() * (1.0f / 65535.0f);
-                                point.x = points[0].x + (points[1].x - points[0].x) * fraction;
-                                point.y = points[0].y + (points[1].y - points[0].y) * fraction;
-                                point.z = points[0].z + (points[1].z - points[0].z) * fraction;
+                                value = qrand() * (1.0f / 65535.0f);
+                                point.x = points[0].x + (points[1].x - points[0].x) * value;
+                                point.y = points[0].y + (points[1].y - points[0].y) * value;
+                                point.z = points[0].z + (points[1].z - points[0].z) * value;
                                 AddVariableShotDebrisEffect(effect, &point, count, 0, 0);
                             }
                         }
@@ -11159,12 +11166,12 @@ void GameObjectStuffAfterAnimation(void) {
             if (effect != -1 && object->floor_height != 2000000.0) {
                 for (joint = 0; joint < 3; ++joint) {
                     if (object->character_model->points_of_interest[LandspeederExhaustJoints[joint]] != NULL) {
-                        f32 height = object->player.locator_matrices[LandspeederExhaustJoints[joint]].m31 - object->floor_height;
-                        if (height > 0.0f && height <= (f64)0.2f) {
-                            if (height < (f64)0.1f) {
-                                height = 0.1f;
+                        value = object->player.locator_matrices[LandspeederExhaustJoints[joint]].m31 - object->floor_height;
+                        if (value > 0.0f && value <= (f64)0.2f) {
+                            if (value < (f64)0.1f) {
+                                value = 0.1f;
                             }
-                            if ((i32)((1.0 - (height - (f64)0.1f) / (f64)0.1f) * 25.0 * speed) > 0) {
+                            if ((i32)((1.0 - (value - (f64)0.1f) / (f64)0.1f) * 25.0 * speed) > 0) {
                                 points[0].x = object->player.locator_matrices[LandspeederExhaustJoints[joint]].m30;
                                 points[0].y = object->floor_height;
                                 points[0].z = object->player.locator_matrices[LandspeederExhaustJoints[joint]].m32;
@@ -11192,11 +11199,11 @@ void GameObjectStuffAfterAnimation(void) {
             }
         }
         if (object->player.powerup_time > 0.0f && object->dead == 0) {
-            f32 radius = object->bounds_radius * (0.5 + qrand() * (1.0f / 65535.0f) * 0.5);
+            value = object->bounds_radius * (0.5 + qrand() * (1.0f / 65535.0f) * 0.5);
             u16 angle = (u16)qrand();
-            position.x = object->position.x + radius * NuTrigTable[angle >> 1];
+            position.x = object->position.x + value * NuTrigTable[angle >> 1];
             position.y = (object->position.y + object->character_bottom * object->origin_scale) + 0.05f;
-            position.z = object->position.z + radius * NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
+            position.z = object->position.z + value * NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
             PowerUp_Particles(WORLD, &position);
         }
     }

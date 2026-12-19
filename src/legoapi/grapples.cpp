@@ -890,7 +890,7 @@ extern "C" void Grapple_MoveCode(GAMEOBJECT *object) {
     }
 
     if (object->player.character_context == LEGOCONTEXT_GRAPPLE) {
-        if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 && object->can_use_object != object->player.grapple) {
+        if (!object->player_controlled && object->can_use_object != object->player.grapple) {
             object->player.grapple_motion->activation_progress = 0.0f;
             object->player.character_context = CHARACTER_CONTEXT_NONE;
             return;
