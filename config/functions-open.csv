@@ -320,7 +320,7 @@ address,name,tried,lead
 0x005cb980,ANI_SimpleAni3PlayerV4Joint_EulerQuat,"12-19 b2: group-1 BYTE_BLEND pair written with inline (f32)value0/(f32)value1 conversions and value0 read first, as exact sibling Blend_EulerQuat (retail keeps the unsigned-conversion test; next/start locals let VC8 fold the range), plus u16 type in all three curve loops as Quat3: A6 -> C0 87%","C0: frame/saved registers (retail pushes esi/edi at entry), one movss vs movaps"
 0x005cc0d0,ANI_SimpleAni3PlayerV4Joint,,
 0x005cc550,ANI_SimpleAni3PlayerV4Joint_Blend_Quat3,"12-19 b2: group-1 BYTE_BLEND pair written with inline (f32)value0/(f32)value1 conversions and value0 read first, as exact sibling Blend_EulerQuat (retail keeps the unsigned-conversion test; next/start locals let VC8 fold the range): A14 -> B11 87%",
-0x005ccd60,ANI_SimpleAni3PlayerV4Joint_Blend_Quat3W,"12-19 b2: group-1 BYTE_BLEND pair written with inline (f32)value0/(f32)value1 conversions and value0 read first, as exact sibling Blend_EulerQuat (retail keeps the unsigned-conversion test; next/start locals let VC8 fold the range): A8 -> C0 95%",C0: retail-only cmp/jmp/xor vs ours mov x3/test
+0x005ccd60,ANI_SimpleAni3PlayerV4Joint_Blend_Quat3W,"12-19 b2: group-1 BYTE_BLEND pair written with inline (f32)value0/(f32)value1 conversions and value0 read first, as exact sibling Blend_EulerQuat (retail keeps the unsigned-conversion test; next/start locals let VC8 fold the range): A8 -> C0 95%","C0 slot residue: 119 spots, all stack-slot sharing of block locals and temporaries (c2trace slots), no source lead"
 0x005cd500,ANI_SimpleAni3PlayerV4Joint_Blend_EulerQuat,Euler group type 6 decode: dropped the next and start float locals and wrote (f32)value0 and (f32)value1 in each expression with value0 read before v so the u32 conversions keep their sign tests: distance 5 to 0 (group C). Wrote root_translation directly instead of a root copy: frame and early code now match. Moving the curve_types and scale_min loads before quarter or curve_types += 3 after the root block in group 0 made it worse,Only registers and x87 order left: ecx and edx swap at the curve_types load and fld st(3) fmul mem versus fld mem fmul st(4) for out[2] in groups 0 and 1. The same next and start fix should apply to the sibling V4Joint functions
 0x005ce350,ANI_Ani3ExtractAllNodeCurves,,slot/register residue: retail keeps stride in a stack slot (esp+0x14) and reuses the whole_key ftol slot (esp+0x44) for the curve pointer; ours keeps stride in ecx
 0x005ce820,NuAnimCurveSetApplyBlendToJoint2,,
@@ -349,7 +349,6 @@ address,name,tried,lead
 0x005dee40,NuDisplaySceneDestroy,,
 0x005dfe80,NuDisplayListBurstRndrSpecial,,
 0x005e0bd0,UpdateMaterialClipBitsPC,,
-0x005e0d00,DisplayProcessMaterialRenderStatesPC,"index local dropped, sort->mtl_first + i written at both array reads: B1 to D0 99.74; tail scene loop as for over scenes[i] (worse), for with pointer walk (worse), increment order (no change)","D0: tail loop i in esi and scenes in edi, retail swapped (c2trace: i priority 35 vs scenes 30)"
 0x005e1170,DrawAlphaGrid,,
 0x005e2920,NuRndrArenaAddCylinderVolume,,
 0x005e3b50,NuRndrArenaAddEllipsoidVolume,,
@@ -552,7 +551,7 @@ address,name,tried,lead
 0x006d0a40,?ProcessMenu@PropertyTool@@QAEHAAUEdInputContext@@@Z,,
 0x006d0fe0,?SerialiseObjects@EdRegistry@@QAEXAAVEdStream@@PAU1@@Z,,
 0x006d1950,?UpdateSelectedObjects@ClassEditor@@QAEXAAUEdInputContext@@@Z,,
-0x006d2a20,?Process@CursorTool@@UAEHAAUEdInputContext@@@Z,"12-19 b2: start/direction reference locals declared first (retail keeps &ray_start/&ray_direction in EDI/EBX from entry), end sum per component through them, after copied field by field from first (no derived-to-base null check): A15 -> C0 97.9%; VuVec operator+ for end (temporary copy, worse)",C0: retail stores only after.reference = 0 before the count test and zeroes ed_class/object in the empty arm (object store tail merged); ours zeroes all three first
+0x006d2a20,?Process@CursorTool@@UAEHAAUEdInputContext@@@Z,"12-19 b2: start/direction reference locals declared first (retail keeps &ray_start/&ray_direction in EDI/EBX from entry), end sum per component through them, after copied field by field from first (no derived-to-base null check): A15 -> C0 97.9%; VuVec operator+ for end (temporary copy, worse); register pass: after = *first slicing copy (95.73, worse), reference assigned first (no gain)",D0: retail sinks the ClassObject ctor zero stores of ed_class and object into the else path (object stored at the join) and keeps reference's zero up front; ours stores all three zeros before the count test
 0x006d2cd0,?Process@ClassEditor@@UAEXAAUEdInputContext@@@Z,,
 0x006d3150,PcConfigureInputGraphicsCaps,,
 0x006d4070,?ExportConfig@PC_INPUT_RUNTIME@@QAEXHPAUPC_INPUT_CONFIG@@HHH@Z,"12-19 b2: active==3 arms write 'kind == AXIS ? 2 : 3' (setne), button test as the equality chain 2,3,1,7,4,5,6,12,13 retail tests: A6 -> D0 92.56; tried button/key merged arm with inner test (worse), commands field load order (anchor moves)","D0 scheduler residue: retail loads the three command bytes before the kind byte, ours interleaves"
