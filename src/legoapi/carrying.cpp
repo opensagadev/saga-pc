@@ -323,11 +323,6 @@ i32 SuperCarryEnable = 0;
 i32 CombatRollEnable = 0;
 
 void SuperCarry_MoveCode(WORLDINFO *world, struct gameobject_s *object) {
-    NUVEC offset;
-    NUVEC position;
-    NUVEC forward;
-    NUVEC delta;
-    ADD_GAME_MESSAGE message;
     if (LEGOCONTEXT_SUPERCARRY == -1) {
         return;
     }
@@ -465,6 +460,7 @@ void SuperCarry_MoveCode(WORLDINFO *world, struct gameobject_s *object) {
                         if (put_down && (blowup->secondary_flags & 4) != 0 && LEGOACT_SUPERCARRY_PUTDOWN != -1 &&
                             object->character_model->model_data_b[LEGOACT_SUPERCARRY_PUTDOWN] != NULL &&
                             object->floor_height != 2000000.0f && object->lower_position.y - object->floor_height < 0.1f) {
+                            NUVEC offset;
                             object->player.context_phase = SUPERCARRY_PUTDOWN;
                             object->player.context_animation = LEGOACT_SUPERCARRY_PUTDOWN;
                             object->player.context_variant_flags &= ~APIOBJECT_CONTEXT_EVENT_DONE;
@@ -569,6 +565,7 @@ void SuperCarry_MoveCode(WORLDINFO *world, struct gameobject_s *object) {
                     object->player.context_variant_flags &= ~APIOBJECT_CONTEXT_EVENT_DONE;
                 }
                 if ((object->player.context_variant_flags & APIOBJECT_CONTEXT_EVENT_DONE) != 0) {
+                    NUVEC position;
                     struct GIZMOBLOWUP *blowup;
                     i32 effect;
                     SuperCarry_GetObjectPos(object, &position, NULL);
@@ -637,6 +634,7 @@ void SuperCarry_MoveCode(WORLDINFO *world, struct gameobject_s *object) {
                 return;
         }
     } else {
+        NUVEC forward;
         struct GIZMOBLOWUP *nearest;
         f32 best;
         struct GIZMOBLOWUP *blowup;
@@ -662,6 +660,7 @@ void SuperCarry_MoveCode(WORLDINFO *world, struct gameobject_s *object) {
             if ((blowup->status_flags & BLOWUP_STATUS_BLOWN_UP) == 0 && (blowup->status_flags & BLOWUP_STATUS_ACTIVE) != 0 &&
                 (blowup->status_flags & BLOWUP_STATUS_VISIBLE) != 0 && (blowup->status_flags & BLOWUP_STATUS_DRAWN) != 0 &&
                 (blowup->secondary_flags & 1) != 0) {
+                NUVEC delta;
                 f32 distance;
                 f32 radius;
                 if ((blowup->draw_flags & BLOWUP_OPTION_SHADOW_MODE_ONLY) != 0 && ShadowMode == 0) {
@@ -690,6 +689,7 @@ void SuperCarry_MoveCode(WORLDINFO *world, struct gameobject_s *object) {
         }
         player = object->player_index;
         if (player == 0 || player == 1) {
+            ADD_GAME_MESSAGE message;
             message = AddGameMsg_Default;
             message.text = LEGOASCII_DOWN != NULL ? LEGOASCII_DOWN : txt_UNKNOWN;
             message.position = &nearest->mid_position;

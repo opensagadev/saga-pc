@@ -686,10 +686,12 @@ typedef struct APIOBJECT {                          // size 0x2b8
     union { // size 0x4
         u32 flags_low;
 
-        struct {                      // size 0x4
-            u32 : 17;                 // 0x1fc:0
-            u32 ignore_antinodes : 1; // 0x1fc:17
-            u32 : 14;                 // 0x1fc:18
+        struct {                       // size 0x4
+            u32 : 7;                   // 0x1fc:0
+            u32 player_controlled : 1; // 0x1fc:7
+            u32 : 9;                   // 0x1fc:8
+            u32 ignore_antinodes : 1;  // 0x1fc:17
+            u32 : 14;                  // 0x1fc:18
         };
     }; // 0x1fc
 

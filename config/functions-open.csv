@@ -29,7 +29,7 @@ address,name,tried,lead
 0x0041b0a0,InitPlayerAI,,
 0x0041b420,ResetPlayer,,
 0x00420920,?DrawDeadzone@PC_CONTROL_SCREEN@@QAEXMMMMMMMM@Z,,
-0x00421720,?Update@PC_CONTROL_SCREEN@@QAEHPAUFRAME_PAD@@0M@Z,,
+0x00421720,?Update@PC_CONTROL_SCREEN@@QAEHPAUFRAME_PAD@@0M@Z,buttons as u32 array of two written per step: frame equal but distance 28 to 32 alone; with sound if/else through PlaySoundCallback per arm and selected_player read into a local before the sound and label and kind read through row items each time and item pointer stepped in the pulse loop: distance 3. No change at 3: loop index at function scope; arrays declared at top; row and escape declared before device; clamp in an inline helper. Worse at 4: ternary clamp; row computed before WaitForRelease,device is the only real difference: retail keeps it in its stack slot for the whole function (test eax then store then store 0 and one reload into eax after the ftol call) while ours splits it into edi at entry. All other spots are the scratch register rotation that follows. Find what makes device a whole spill: an interfering value in edi at entry or a lower use benefit
 0x00422730,?Draw@PC_CONTROL_SCREEN@@QAEXXZ,,
 0x00423c30,Customiser_SetNameAndIcon,,
 0x00424810,CustomiserMenu_Update,,
@@ -40,7 +40,7 @@ address,name,tried,lead
 0x00427b40,DropInOutCode,,
 0x00427c10,StartDropIn,,
 0x00427ec0,PlayersDropInOut,,
-0x0042e160,InitGameAfterConfig,,
+0x0042e160,InitGameAfterConfig,a shared header fix for another function moved the percent by 0.04 with the distance unchanged,
 0x0042fcf0,AddSurfaceRipples,,
 0x00430430,ManageGameObjects,,
 0x00431740,GameObjectRotation,,
@@ -48,11 +48,11 @@ address,name,tried,lead
 0x00437510,KillParts_SpeederBike,,
 0x00437770,KillParts,,
 0x00438230,ObjHitObj,,
-0x00439a50,GameCreatureOpponentSelection,,
+0x00439a50,GameCreatureOpponentSelection,outer loop as while (budget > 0 && !complete) without the inner break: branches equal and group A to B; tail loops cache owner = x->owner in the else arm before the seen_opponents test: distance 10 to 4 and saved registers equal; separate u64 locals for the goody and the baddy awareness test: frame equal and distance 3; baddy index i and goody index j in the tail loops: no change; source operand order of u64 and or float add: no change; alert loop with baddy instead of object: fixes float add order but breaks two and sites; u64 local for the bit in the goody block or nested ifs: no change,left: packet in the goody block is spilled where retail keeps it in ebx and homes the shifted bit on the stack; first tail awareness and is bit then memory in retail; one lea eax edx+1 for the constant 1. Commutative operand order follows the order in which locals are first referenced not the source order: find the first-use order of goody baddy and the tail loop pointers that gives goody first in the main loop and baddy first in the tail loops; the tail loops may use their own pointer locals
 0x0043ae00,?CreatureInteractionOrbit@@YAXPAUAPIOBJECT@@PAUnuvec_s@@0M@Z,,
 0x0043d0c0,AIPathCnxControlSysUpdate,,
 0x0043d450,oneAtOnce_GetHoldRange,,
-0x0043e530,GameAIProcess,,
+0x0043e530,GameAIProcess,update flag read as dword bit 3 of flags_ef4 after the awareness merge 32 to 25; route flags tested on dword ai_packet.flags and suit index as if else 22; noise check split on WALKSTEALTH 20; dword tests on flags_e20 and portal_flags plus Yoda defend as its own if plus can fire as if else plus defend cleared before the test plus flipped float compares 5; los time as if else and defend set after bolt lookup and hop compares as magnitude against threshold 2; f64 follow spacing and delta kept in direction 1; no gain from cursor declaration order or hop timer via a local or swapped add operands,left is register allocation in the party loop: retail keeps baddy_cursor on the stack and holds zero in edi and one in edx while ours gives the three cursors registers; also the hop timer add loads the timer first in retail and the movsd operands are set up in dest count source order
 0x00442310,Condition_NumForceObjects,,
 0x00444940,Action_SetSide,,
 0x00446060,Action_SnapToLocator,,
@@ -90,7 +90,7 @@ address,name,tried,lead
 0x004778f0,Hub_LoadAndFixUpMiniKits,,
 0x00477d60,Hub_UpdateMiniKits,,
 0x00478450,Hub_DrawMiniKits,,
-0x0047bb70,?Hub_DrawFreePlaySelect@@YAXXZ,,
+0x0047bb70,?Hub_DrawFreePlaySelect@@YAXXZ,final icon loop rewritten as per-index if chain with one DrawCharIcon and a model local: distance 17 to 8; choosing loop opacity taken from active_player with drop-in alpha and progress split into progress and name alpha: branch count equal; cancelled alpha as chained assignment and count incremented past the terminator then decremented: equal; shared HubDrawBonusModeMenu after the arcade test and ADataList indexed directly: distance 0; reordering the prompt arrays and dx operand order or a non const ratio: no change; else-if form of the selected arm: worse,still differs in block layout: ours places the name text block right after the selected arm and retail after the icon draw; retail loads COLLECTION_DX before reloading ratio for dx; final loop head loads zero first; stack slots of float locals and the three prompt arrays differ. Try other scopes and declaration places for the float locals
 0x0047cdd0,Hub_Update,,
 0x0047dce0,Hub_DrawPanel,,
 0x0047e7b0,?HubUpdateSelectMode@@YAXXZ,,
@@ -143,7 +143,7 @@ address,name,tried,lead
 0x004ab1f0,CatchUpCode,,
 0x004ab910,Animate_POD,,
 0x004ac620,MovePlayer_DIRECTIONAL,,
-0x004af0c0,MovePlayer_VEHICLEDIRECTIONAL,,
+0x004af0c0,MovePlayer_VEHICLEDIRECTIONAL,hover block as lift_hover and jump then FLOAT then lift_hover and no jump; desired zero before the idle test; target zero before the wookie test; area test without the pointer null test: distance 14 to 6. TURN boost as if else into a block local: 6 to 5. f32 cast on the input ratio and narrow_yaw += 0x8000 before desired_angle and a block local lean rate: spots only. facing NuVecRotateY shared by barrel and default arms inside one else: 5 to 4 and later scratch registers in step. No gain: angular_speed zero first or as ternary; sock x as if else; bitfield or shift form in the sock test.,Retail has no temporary turn for a barrel copy of the facing NuVecRotateY so the source shared that call between the barrel arm and the default arm while the sock arm skipped it. The nested if written now gives every instruction of the tail but tests character_context twice and lays the sock arm first; retail tests once and lays barrel first which only a jump over the call gives. Then: lea of target_velocity before the sock ternary branch; angular_speed stored once behind the join; xor eax zero for the two lean stores after MoveInactiveVehicle; frame one slot larger.
 0x004b0c80,?DeactivatedCode@@YAXPAUgameobject_s@@@Z,,
 0x004b1ab0,GameObjectStuffAfterAnimation,,
 0x004b3d40,ShootCode,,
@@ -224,7 +224,7 @@ address,name,tried,lead
 0x0052bcb0,AIScriptOpenPakFileParse,,
 0x0052c470,AIScriptLoadAllPakFile,,
 0x0052cc90,AIScriptProcess,,
-0x0052e9c0,CharacterTestPathCnx,,
+0x0052e9c0,CharacterTestPathCnx,early return for the checksum test: own epilogue like retail; direction test as if (direction == -1) check else reload flags and check: path goes to the stack and direction to edi (objdiff 88.88 to 95.42); if (!(wall.z > length)) return 0 closing the wall.z < 0 block and no second wall.z < 0 test; second circle block ends with return 0 and the wall block follows without else: tail host right (distance 7); second circle tail as distance <= second_radius; player_controlled bitfield: fixes one fadd pair; no effect: ternary for flags; block local u8 node_index; declaration or operand order,ours merges the second circle mark and return 1 with the wall block copy and sends every conditional return 1 to one label; retail keeps a return 1 label per block. The two circle blocks are the same code for first and second so the original may be one static helper inlined twice. First circle should host the object position copy the second circle jumps to. Two fadd pairs (margin plus collision_radius and wall.x plus first x) need one or two more table entries before first is assigned and as many fewer before delta.z
 0x0052f800,AISysGetCharacterPathPos,,
 0x005322d0,pathEditorCreateData,,
 0x00533ed0,routeEditor_cbDeleteRoute,,
@@ -285,7 +285,7 @@ address,name,tried,lead
 0x00594c30,Collection_Draw,,
 0x00595af0,LightGameObject,,
 0x00597380,UpdateSnakeBody,,
-0x00598880,SuperCarry_MoveCode,,
+0x00598880,SuperCarry_MoveCode,locals offset position forward delta message moved into the blocks that use them: frame equal to retail and distance 6 to 5 (kept). break in place of return after the idle or walk case: distance 5 no change. local for pad buttons_pressed in the action button arm: no change. event done flag tested as shift by 6 and mask 1 (bitfield probe): distance 5 and three fadd pairs with context_timer and drop x come right but the drop z pair flips wrong (not kept). plus equals forms for timer and drop: same code. flag read hoisted before the frame test: distance 10,only shape difference left: retail keeps the idle tail of the idle or walk case and ours merges it with the land case tail because the temp register rotation is one step off. cause is upstream in the idle or walk case: ours loads pad before the UseActionButton branch (retail loads it in each arm) and at the bash throw and putdown checks ours emits movsx of the action index before the two model loads where retail sign extends in place after them. fix those and the merge and the fadd pairs should follow; the event done bit is probably a bitfield member
 0x0059b360,Episodes_ConfigureList,,
 0x0059bd40,PushCode,,
 0x0059db00,ProcessConditionFlowBox,,
@@ -493,7 +493,7 @@ address,name,tried,lead
 0x0066f170,SkinPlatform,,
 0x00670640,NewScan,,
 0x00671750,NewScanRot,,
-0x006729e0,NewCast,,
+0x006729e0,NewCast,quad height code written twice with constant plane and corner like retail: 56 to 8. TerrainShadowFloorIndex static like castnum so the group table load hoists by itself and the guarded load exception is gone: 8. x and z indexed by the scan header terrain group and y by group_index stops the shared group pointer and keeps the table base in ebx: 7 and frame equal. floor roof efloor eroof declaration order: first constant load equal. no gain: side as i16 8; group_index as i16 9; facing zeroed and tested after or set per arm 14 since VC8 threads it; order or block scope of side and facing 7,left is register choice in the quad: retail keeps facing in esi as in the triangle and side in edi while ours swaps them so the tail merges of the floor and roof copies differ. Find what raises the priority of the quad facing over side. After that x87 order in the quad InsideLineF copies and in the result tail
 0x00673850,CheckCylinder,,
 0x00674490,HitPoly,,
 0x00674b30,HitWallSpline,,

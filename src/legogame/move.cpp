@@ -10109,10 +10109,10 @@ void MovePlayer_VEHICLEDIRECTIONAL(GAMEOBJECT *object) {
                        (requested_speed == 0.0f || object->player.character_context == CHARACTER_CONTEXT_TURN ||
                         object->player.character_context == CHARACTER_CONTEXT_LOOP ||
                         object->player.character_context == CHARACTER_CONTEXT_BARREL_ROLL)) {
-                desired_angle = narrow_yaw;
                 if (abs(RotDiff(narrow_yaw, object->movement_facing_angle)) > 0x4000) {
-                    desired_angle += 0x8000;
+                    narrow_yaw += 0x8000;
                 }
+                desired_angle = narrow_yaw;
                 rate = (PODSPRINT_ADATA != NULL && WORLD->area == PODSPRINT_ADATA) ? PODSPRINT_TURNRATE
                                                                                    : object->character_data->game_character->turn_rate;
                 if (object->player.character_context != CHARACTER_CONTEXT_TURN &&
@@ -10200,9 +10200,13 @@ void MovePlayer_VEHICLEDIRECTIONAL(GAMEOBJECT *object) {
                 water_mul = 1.0f;
             } else if (object->player.character_context == CHARACTER_CONTEXT_TURN) {
                 half = 0.5f * object->player.context_duration;
-                object->player.speed_boost = object->player.context_timer >= half
-                                                 ? 1.0f - (object->player.context_duration - object->player.context_timer) / half
-                                                 : -(1.0f - object->player.context_timer / half);
+                f32 boost;
+                if (object->player.context_timer >= half) {
+                    boost = 1.0f - (object->player.context_duration - object->player.context_timer) / half;
+                } else {
+                    boost = -(1.0f - object->player.context_timer / half);
+                }
+                object->player.speed_boost = boost;
                 water_mul = 1.0f;
             } else {
                 water_mul = 1.0f;
@@ -10272,11 +10276,13 @@ void MovePlayer_VEHICLEDIRECTIONAL(GAMEOBJECT *object) {
                         desired = GetVehicleSpeedMul(object, object->character_data->game_character->run_speed * 0.75f);
                     } else if (((object->flags_1fc_word >> 7) & 1) != 0 && (PODSPRINT_ADATA != NULL && WORLD->area == PODSPRINT_ADATA)) {
                         desired = PODSPRINT_CRUISESPEED;
-                    } else if ((!IDLESPEEDINNARROWSOCKSONLY || object->player.in_narrow_socket) &&
-                               ((object->flags_1fc_word >> 7) & 1) != 0 && (object->flags_ef4 & 0x02000000) == 0) {
-                        desired = object->character_data->game_character->idle_speed / object->character_data->game_character->run_speed;
                     } else {
                         desired = 0.0f;
+                        if ((!IDLESPEEDINNARROWSOCKSONLY || object->player.in_narrow_socket) && ((object->flags_1fc_word >> 7) & 1) != 0 &&
+                            (object->flags_ef4 & 0x02000000) == 0) {
+                            desired =
+                                object->character_data->game_character->idle_speed / object->character_data->game_character->run_speed;
+                        }
                     }
                     step = (1.0f / decel) * FRAMETIME;
                     if ((PODSPRINT_ADATA != NULL && WORLD->area == PODSPRINT_ADATA)) {
@@ -10330,27 +10336,28 @@ void MovePlayer_VEHICLEDIRECTIONAL(GAMEOBJECT *object) {
             }
             speed *= water_mul;
             object->target_velocity.z = speed;
-            if (object->player.character_context == CHARACTER_CONTEXT_BARREL_ROLL) {
-                if (object->player.context_phase == 0) {
-                    object->target_velocity.x = 0.4f;
-                } else {
-                    object->target_velocity.x = -0.4f;
-                }
-                if (PODSPRINT_ADATA != NULL && WORLD->area == PODSPRINT_ADATA) {
-                    speed = (f32)((f64)object->target_velocity.x * (f64)0.4f);
-                    object->target_velocity.x = speed * PODSPRINT_RUNSPEED;
-                } else {
-                    object->target_velocity.x *= object->character_data->game_character->run_speed;
-                }
-                NuVecRotateY(&object->target_velocity, &object->target_velocity, object->facing_angle);
-            } else if ((APIOBJECT_FLAG_PLAYER_ACTIVE & object->flags_1fc) != 0 &&
-                       (PODSPRINT_ADATA != NULL && WORLD->area == PODSPRINT_ADATA) && object->player.in_narrow_socket) {
+            if (object->player.character_context != CHARACTER_CONTEXT_BARREL_ROLL && ((object->flags_1fc_word >> 7) & 1) != 0 &&
+                (PODSPRINT_ADATA != NULL && WORLD->area == PODSPRINT_ADATA) && object->player.in_narrow_socket) {
                 special_lean = (i32)(8192.0f * pad->input_direction_z);
                 object->target_velocity.x =
                     0.0f < PodSprint_InStartCountdown(WORLD) ? 0.0f : PODSPRINT_RUNSPEED * pad->input_direction_z * 0.25f;
                 NuVecRotateY(&object->target_velocity, &object->target_velocity, object->sock_heading);
             } else {
-                object->target_velocity.x = 0.0f;
+                if (object->player.character_context == CHARACTER_CONTEXT_BARREL_ROLL) {
+                    if (object->player.context_phase == 0) {
+                        object->target_velocity.x = 0.4f;
+                    } else {
+                        object->target_velocity.x = -0.4f;
+                    }
+                    if (PODSPRINT_ADATA != NULL && WORLD->area == PODSPRINT_ADATA) {
+                        speed = (f32)((f64)object->target_velocity.x * (f64)0.4f);
+                        object->target_velocity.x = speed * PODSPRINT_RUNSPEED;
+                    } else {
+                        object->target_velocity.x *= object->character_data->game_character->run_speed;
+                    }
+                } else {
+                    object->target_velocity.x = 0.0f;
+                }
                 NuVecRotateY(&object->target_velocity, &object->target_velocity, object->facing_angle);
             }
         }
@@ -10367,24 +10374,27 @@ void MovePlayer_VEHICLEDIRECTIONAL(GAMEOBJECT *object) {
         if (in_tube) {
             object->target_velocity.y = VEHICLE_TUBE_UPSPEED;
             object->velocity.y = SeekValF(object->velocity.y, object->target_velocity.y, 10.0f);
-        } else if ((object->character_data->game_character->flags_094 & CHARACTER_OPTION_LIFT_HOVER) != 0 &&
-                   ((pad->buttons_held & GAMEPAD_JUMP) != 0 || object->player.character_context != CHARACTER_CONTEXT_FLOAT)) {
-            object->target_velocity.y = (pad->buttons_held & GAMEPAD_JUMP) != 0 ? object->character_data->game_character->run_speed * 0.7f
-                                                                                : -object->character_data->game_character->run_speed * 0.7f;
-            object->velocity.y = SeekValF(object->velocity.y, object->target_velocity.y, 3.0f);
-        } else if (object->player.character_context == CHARACTER_CONTEXT_FLOAT) {
-            object->target_velocity.y =
-                (object->water_height -
-                 (object->collision_min.y + (object->collision_max.y - object->collision_min.y) * VEHICLE_SUBMARINE_DEPTH)) *
-                3.0f;
-            object->velocity.y = SeekValF(object->velocity.y, object->target_velocity.y, 10.0f);
+        } else {
+            if (object->character_data->game_character->lift_hover && (pad->buttons_held & GAMEPAD_JUMP) != 0) {
+                object->target_velocity.y = object->character_data->game_character->run_speed * 0.7f;
+                object->velocity.y = SeekValF(object->velocity.y, object->target_velocity.y, 3.0f);
+            } else if (object->player.character_context == CHARACTER_CONTEXT_FLOAT) {
+                object->target_velocity.y =
+                    (object->water_height -
+                     (object->collision_min.y + (object->collision_max.y - object->collision_min.y) * VEHICLE_SUBMARINE_DEPTH)) *
+                    3.0f;
+                object->velocity.y = SeekValF(object->velocity.y, object->target_velocity.y, 10.0f);
+            } else if (object->character_data->game_character->lift_hover && (pad->buttons_held & GAMEPAD_JUMP) == 0) {
+                object->target_velocity.y = -object->character_data->game_character->run_speed * 0.7f;
+                object->velocity.y = SeekValF(object->velocity.y, object->target_velocity.y, 3.0f);
+            }
         }
 
         if (special_lean != 0) {
             object->player.movement_lean_angle = SeekRot(object->player.movement_lean_angle, special_lean, 3.0f);
         } else if ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_BANKING) != 0) {
             i32 lean;
-            rate = 8.0f;
+            f32 lean_rate = 8.0f;
             if (object->player.character_context != CHARACTER_CONTEXT_TURN && object->player.character_context != CHARACTER_CONTEXT_LOOP &&
                 object->player.character_context != CHARACTER_CONTEXT_BARREL_ROLL) {
                 angular_speed = (i32)(RotDiff(object->previous_movement_angle, object->movement_angle) / FRAMETIME);
@@ -10392,7 +10402,7 @@ void MovePlayer_VEHICLEDIRECTIONAL(GAMEOBJECT *object) {
                 angular_speed = 0;
             }
             if ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_HAS_NO_TURN) != 0) {
-                rate = 4.0f;
+                lean_rate = 4.0f;
                 angular_speed /= 4;
             } else if (turn_multiplier != 0.0f) {
                 angular_speed = (i32)((1.0f / turn_multiplier) * angular_speed);
@@ -10408,19 +10418,22 @@ void MovePlayer_VEHICLEDIRECTIONAL(GAMEOBJECT *object) {
             } else if (lean > 0x2000) {
                 lean = 0x2000;
             }
-            object->player.movement_lean_angle = SeekRot(object->player.movement_lean_angle, lean, rate);
+            object->player.movement_lean_angle = SeekRot(object->player.movement_lean_angle, lean, lean_rate);
         } else {
             object->player.movement_lean_angle = SeekRot(object->player.movement_lean_angle, 0, 10.0f);
         }
         if (object->id == id_WOOKIEFLYER) {
-            target = object->player.character_context == CHARACTER_CONTEXT_DEACTIVATED ? 0 : (i32)(object->player.speed_boost * -2730.0f);
+            target = 0;
+            if (object->player.character_context != CHARACTER_CONTEXT_DEACTIVATED) {
+                target = (i32)(object->player.speed_boost * -2730.0f);
+            }
             object->player.secondary_lean_angle = SeekRot(object->player.secondary_lean_angle, target, 5.0f);
         }
     }
 vehicle_collision:
     GizmoBlowupCheckProximity(WORLD, object);
     if ((VehicleArea || (WORLD->area == SPEEDERCHASE_ADATA && object->id == id_SPEEDERBIKE)) &&
-        !(WORLD->area != NULL && (PODSPRINT_ADATA != NULL && WORLD->area == PODSPRINT_ADATA))) {
+        !(WORLD->area != NULL && WORLD->area == PODSPRINT_ADATA)) {
         VehicleCollisionCode(object);
     }
 }
