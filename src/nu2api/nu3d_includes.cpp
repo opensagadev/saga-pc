@@ -5201,7 +5201,6 @@ extern "C" {
                     NUQUAT second_quat;
                     __m128 products;
                     __m128 result;
-                    f32 dot;
                     i32 constant_count = 0;
                     for (i = 0; i < 3; ++i) {
                         u16 type = *curve_types++;
@@ -5240,12 +5239,7 @@ extern "C" {
                                            (NUANG)(first[2] * 10430.378f));
                         NuQuatFromEulerXYZ(&second_quat, (NUANG)(second[0] * 10430.378f), (NUANG)(second[1] * 10430.378f),
                                            (NUANG)(second[2] * 10430.378f));
-                        products = _mm_mul_ps(_mm_load_ps(&second_quat.x), _mm_load_ps(&first_quat.x));
-                        products = _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
-                        _mm_store_ss(&dot, _mm_add_ss(_mm_shuffle_ps(products, products, 0xb1), products));
-                        if (dot < 0.0f) {
-                            _mm_store_ps(&second_quat.x, _mm_sub_ps(_mm_setzero_ps(), _mm_load_ps(&second_quat.x)));
-                        }
+                        AnimQuatAlign(&second_quat.x, &first_quat.x);
                         result = _mm_add_ps(
                             _mm_mul_ps(_mm_sub_ps(_mm_load_ps(&second_quat.x), _mm_load_ps(&first_quat.x)), _mm_set1_ps(fraction)),
                             _mm_load_ps(&first_quat.x));
@@ -5965,7 +5959,6 @@ extern "C" {
                     NUQUAT sampled;
                     __m128 products;
                     __m128 result;
-                    f32 dot;
                     for (i = 0; i < 3; ++i) {
                         u32 type = *curve_types++;
                         if (type != ANI3_KEY_BYTE_BLEND) {
@@ -5993,12 +5986,7 @@ extern "C" {
                                        (NUANG)(first[2] * 10430.378f));
                     NuQuatFromEulerXYZ(&second_quat, (NUANG)(second[0] * 10430.378f), (NUANG)(second[1] * 10430.378f),
                                        (NUANG)(second[2] * 10430.378f));
-                    products = _mm_mul_ps(_mm_load_ps(&second_quat.x), _mm_load_ps(&first_quat.x));
-                    products = _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
-                    _mm_store_ss(&dot, _mm_add_ss(_mm_shuffle_ps(products, products, 0xb1), products));
-                    if (dot < 0.0f) {
-                        _mm_store_ps(&second_quat.x, _mm_sub_ps(_mm_setzero_ps(), _mm_load_ps(&second_quat.x)));
-                    }
+                    AnimQuatAlign(&second_quat.x, &first_quat.x);
                     result =
                         _mm_add_ps(_mm_mul_ps(_mm_sub_ps(_mm_load_ps(&second_quat.x), _mm_load_ps(&first_quat.x)), _mm_set1_ps(fraction)),
                                    _mm_load_ps(&first_quat.x));
