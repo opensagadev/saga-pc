@@ -1629,7 +1629,7 @@ extern "C" {
             if (group->state == 0) {
                 NUVEC4 *velocity = &group->velocity;
                 NuVecSub(&velocity->xyz, &GameCam->render_mtx.translation, &group->matrix.translation);
-                velocity->w = 1.0f;
+                group->velocity.w = 1.0f;
                 NuVecNorm(&velocity->xyz, &velocity->xyz);
                 velocity->w = 1.0f;
                 speed = group->speed;

@@ -406,10 +406,9 @@ extern "C" void Collection_Draw(COLLECTION_BUILD *collection, f32 x, f32 y, f32 
         for (i32 col = 0; col < columns; ++col, px += dx) {
             const i32 index = row * columns + col;
             if (index < count) {
-                COLLECTID *list = collection->list;
-                i32 id = list[index].id;
-                list[index].grid_x = px;
-                list[index].grid_y = py;
+                i32 id = collection->list[index].id;
+                collection->list[index].grid_x = px;
+                collection->list[index].grid_y = py;
                 if (!(alpha <= 0.0f)) {
                     i32 frame = LEGOOBJ_ICON_FRAME_NEUTRAL;
                     f32 opacity = 1.0f;
