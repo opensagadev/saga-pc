@@ -2860,6 +2860,7 @@ void EdDrawPolyArrow(NUVEC *from, NUVEC *to, i32 segments, i32 colour, f32 min_r
 
 void EdDrawPolyAxis(NUMTX *transform, f32 size, i32 opacity) {
     NUVEC4 tip;
+    NUVEC4 axis;
     __declspec(align(16)) NUVEC4 sum;
     NUVEC *origin = &transform->translation;
     f32 width;
@@ -2875,29 +2876,27 @@ void EdDrawPolyAxis(NUMTX *transform, f32 size, i32 opacity) {
     tip.w = sum.w;
     width = size * (f64)0.02f;
     EdDrawPolyArrow(origin, &tip.xyz, 8, ((opacity & 0xff) | 0xff000000), width, width, 0.02f, 0.0f);
-    tip.x = transform->m10 * size;
-    tip.y = transform->m11 * size;
-    tip.z = transform->m12 * size;
-    sum.x = origin->x + tip.x;
-    sum.y = origin->y + tip.y;
-    sum.z = tip.z + origin->z;
+    axis.x = transform->m10 * size;
+    axis.y = transform->m11 * size;
+    axis.z = transform->m12 * size;
+    sum.x = origin->x + axis.x;
+    sum.y = origin->y + axis.y;
+    sum.z = axis.z + origin->z;
     tip.x = sum.x;
     tip.y = sum.y;
     tip.z = sum.z;
     tip.w = sum.w;
-    width = size * (f64)0.02f;
     EdDrawPolyArrow(origin, &tip.xyz, 8, (((opacity & 0xff) << 8) | 0xff000000), width, width, 0.02f, 0.0f);
-    tip.x = transform->m20 * size;
-    tip.y = transform->m21 * size;
-    tip.z = transform->m22 * size;
-    sum.x = origin->x + tip.x;
-    sum.y = origin->y + tip.y;
-    sum.z = tip.z + origin->z;
+    axis.x = transform->m20 * size;
+    axis.y = transform->m21 * size;
+    axis.z = transform->m22 * size;
+    sum.x = origin->x + axis.x;
+    sum.y = origin->y + axis.y;
+    sum.z = axis.z + origin->z;
     tip.x = sum.x;
     tip.y = sum.y;
     tip.z = sum.z;
     tip.w = sum.w;
-    width = size * (f64)0.02f;
     EdDrawPolyArrow(origin, &tip.xyz, 8, (((opacity & 0xff) << 16) | 0xff000000), width, width, 0.02f, 0.0f);
 }
 

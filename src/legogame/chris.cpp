@@ -2202,7 +2202,6 @@ extern "C" {
         NUVEC other;
         i32 i;
         i32 end;
-        f32 square;
         if (position->sock_index == -1 || mode != 5) {
             return;
         }
@@ -2211,9 +2210,9 @@ extern "C" {
         b = sock->b->pts[0];
         c = sock->c->pts[0];
         d = sock->d->pts[0];
-        difference.x = (f64)c.x + b.x;
-        difference.y = (f64)c.y + b.y;
-        difference.z = (f64)c.z + b.z;
+        difference.x = c.x + b.x;
+        difference.y = c.y + b.y;
+        difference.z = c.z + b.z;
         difference.x -= a.x;
         difference.y -= a.y;
         difference.z -= a.z;
@@ -2221,17 +2220,16 @@ extern "C" {
         difference.y -= d.y;
         difference.z -= d.z;
         ChrisVuVecLength(*(NUVEC4 *)&difference);
-        other.x = (f64)b.x + a.x;
-        other.y = (f64)b.y + a.y;
-        other.z = (f64)b.z + a.z;
+        other.x = b.x + a.x;
+        other.y = b.y + a.y;
+        other.z = b.z + a.z;
         other.x -= c.x;
         other.y -= c.y;
         other.z -= c.z;
         other.x -= d.x;
         other.y -= d.y;
         other.z -= d.z;
-        square = (f64)other.y * other.y + (f64)other.x * other.x + (f64)other.z * other.z;
-        (void)NuFsqrt(square);
+        ChrisVuVecLength(*(NUVEC4 *)&other);
         i = position->segment - (count >> 1) * radius;
         end = i + radius * count;
         for (; i < end; ++i) {
@@ -2239,28 +2237,26 @@ extern "C" {
             b = sock->b->pts[i];
             c = sock->c->pts[i];
             d = sock->d->pts[i];
-            difference.x = (f64)c.x + b.x;
-            difference.y = (f64)c.y + b.y;
-            difference.z = (f64)c.z + b.z;
+            difference.x = c.x + b.x;
+            difference.y = c.y + b.y;
+            difference.z = c.z + b.z;
             difference.x -= a.x;
             difference.y -= a.y;
             difference.z -= a.z;
             difference.x -= d.x;
             difference.y -= d.y;
             difference.z -= d.z;
-            square = (f64)difference.y * difference.y + (f64)difference.x * difference.x + (f64)difference.z * difference.z;
-            (void)NuFsqrt(square);
-            other.x = (f64)b.x + a.x;
-            other.y = (f64)b.y + a.y;
-            other.z = (f64)b.z + a.z;
+            ChrisVuVecLength(*(NUVEC4 *)&difference);
+            other.x = b.x + a.x;
+            other.y = b.y + a.y;
+            other.z = b.z + a.z;
             other.x -= c.x;
             other.y -= c.y;
             other.z -= c.z;
             other.x -= d.x;
             other.y -= d.y;
             other.z -= d.z;
-            square = (f64)other.y * other.y + (f64)other.x * other.x + (f64)other.z * other.z;
-            (void)NuFsqrt(square);
+            ChrisVuVecLength(*(NUVEC4 *)&other);
         }
     }
 

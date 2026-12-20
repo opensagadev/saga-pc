@@ -8,7 +8,7 @@ address,name,tried,lead
 0x0040ade0,MoveGameCamera,,
 0x0040ea30,ChrisAnakinCUpdate,,
 0x0040ebf0,ProcessQuickBolts,,
-0x0040eff0,CalcSplinePoint,,
+0x0040eff0,CalcSplinePoint,cubic.x as += and as following->x + cubic.x (same code),x87 operand order of the cubic.x add (fld cubic first in retail) and the scaled slot; operand order is the address-temp hash
 0x0040ffa0,DogfightResetCrosses,,
 0x00410170,DogfightResetWorldRecords,,
 0x004104f0,StarFighterFire,else arm as else-if test with else return 1: identical; switch on target_id: A1 80.06% (movsx/cmp -3 first),block layout: retail lays the -2 arm straight into the shared aim code and puts the -3 and target arms behind it (target arm ends in jne back); ours jumps from the -2 arm to the shared code
@@ -18,14 +18,14 @@ address,name,tried,lead
 0x00411980,DogfightResetSpace,,
 0x00411f20,DrawSpaceLevel,,
 0x00412760,CollideBoltStarFighter,,
-0x00412bd0,DrawSelectedSock,,
+0x00412bd0,DrawSelectedSock,"ChrisVuVecLength for all four lengths and no-effect (f64) casts removed (same code, kept); difference/other merged (frame smaller)","x87 stack mapper: retail squares z last with fmul st0,st0; load scheduling of the pts copies"
 0x00413470,ProcessFlightSpline,,
 0x004136c0,ProcessFormationActions,,
 0x00414ad0,ResetPlayerAI,,
 0x004151c0,?NewCharacterIdle@@YAXPAUgameobject_s@@H@Z,,
 0x00415370,UpdateCharacterIdle,,
 0x00416d60,TerrainPlayer,,
-0x00419550,ParaphernaliaCommunicate,,
+0x00419550,ParaphernaliaCommunicate,"model = 0x19 early (any spot before NuMtxSetScale) fixes the mov but locator address is then not folded (add esi,ebx); source pointer local, translation copy worse",the two spots trade; register/CSE choice
 0x0041b0a0,InitPlayerAI,,
 0x0041b420,ResetPlayer,"Android speed local with the test inside the vehicle arm (B5, retail reads speed_boost 3 times); sin index masked (no change); 0x1f8 xor moved after effect_flags (worse)",retail reloads facing_angle for the cos index (no CSE) and stores 0x1f8 after the byte clears
 0x00420920,?DrawDeadzone@PC_CONTROL_SCREEN@@QAEXMMMMMMMM@Z,,
@@ -36,7 +36,7 @@ address,name,tried,lead
 0x00425350,?CustomiserDrawNameEditor@@YAXPAUcustomiser_config_s@@@Z,"colours as if (side == 0) {red,green,blue} else {...} instead of ternaries: branches match (B4) but zero goes to EBX at entry, 91.07% -> 87.47% and MenuDrawCustomiser 98.58 -> 98.28; reverted","retail sets the three colours in an if/else on side (fallthrough side == 0, blue = lea green+0x40); with that form find why retail's zero constant stays out of EBX"
 0x00425910,Customiser_Update,,
 0x00425fa0,Customiser_Draw3D,,
-0x004265a0,MenuDrawCustomiser,,
+0x004265a0,MenuDrawCustomiser,,"register choice only: the select/action/toggle pairs land in esi/edi/ebx in retail, ebp/ebx/edi in ours"
 0x00427b40,DropInOutCode,,
 0x00427c10,StartDropIn,,
 0x00427ec0,PlayersDropInOut,,
@@ -57,7 +57,7 @@ address,name,tried,lead
 0x00444940,Action_SetSide,,
 0x00446060,Action_SnapToLocator,,
 0x00446b30,Action_SetDoomedEscapeLocator,,
-0x00447230,Action_SnapToSockPosition,,
+0x00447230,Action_SnapToSockPosition,"collision/initial copies chained, from collision, or from offset: all distance 2 (97.39)","retail copies the stack vector into position, then reads position x and y back from the object for collision_position with z forwarded in ecx; ours forwards all three from the stack"
 0x0044a190,Action_CreateSplineCreatures,All at distance 2 unless said: one result local returned by guard and end; i32(1) at the end; own counter for the second loop; guard split in two ifs; first_time return made 0 as a probe. Worse: guard turned into an enclosing if (3 and zero register moves to ebp); first_time as enclosing if (4 and esi pushed at entry); for (i = group_size; i > 0; i--) (3). Probe i = group_size; do while (--i != 0): retail mov eax 1 before the sub and the separate first_time exit appear but the loop entry test is lost (2 with branches 58 against 57).,Only difference: retail loads the return constant 1 into eax in front of the counter sub and returns it; the guard and loop entry jumps go to a stub mov eax 1 behind the ret. Ours keeps the immediate because the for loop entry test jumps to the return behind the loop which ties the constant piece to the code after the NuRand call where eax is busy (idiv and model). Find the source form where the loop entry test of group_size returns through the guard return and not through the return after the loop while the latch stays sub and jne.
 0x0044ac40,Action_SetRunSpeed,,
 0x0044c750,Action_SetScaleOverride,,
@@ -101,7 +101,7 @@ address,name,tried,lead
 0x00487270,?TakeOver_SetAction@@YAXPAUgameobject_s@@0@Z,,
 0x00487ca0,TagCharacter,,
 0x00488770,TakeOverCode,,
-0x00489150,MakeFreePlayModelList,,
+0x00489150,MakeFreePlayModelList,,"two residues: the LOSTTEMPLE_ADATA global load lands in edi early in retail; CharCategory[index] addressing is [pointer + offset] in retail, [offset + pointer] in ours"
 0x0048afe0,LoadAreaData,,
 0x0048b540,LoadAreaCharacters,,
 0x004903f0,?Levers_Draw@@YAXPAX0M@Z,,
@@ -118,7 +118,7 @@ address,name,tried,lead
 0x0049a260,MovePlayer_CIRCLE,"12-19 b2: half_speed local in else arm (A8 worse), z=0 before x (same, lower), single f32 seek_rate as Android (frame 0xc, retail 0x14 needs NUVEC)","layout: retail places ForceTowardsMid then the SeekValF tail start, and the drop-in zero arm duplicates the tail prelude; ours duplicates ForceTowardsMid into the rotate arm instead. Register swap: retail pad in EBX, const 0 in EBP (ours temp &target_velocity takes EBX)"
 0x0049ad90,LoopCode,,
 0x0049b330,TurnCode,,
-0x0049b9d0,?VehicleLaunch@@YAXPAUgameobject_s@@@Z,,
+0x0049b9d0,?VehicleLaunch@@YAXPAUgameobject_s@@@Z,operand swap run_speed*0.5*(1-time) (identical code),"x87 order: retail evaluates run_speed*0.5 before 1-time (operand hash), keeps 0.5 on the stack"
 0x0049bc30,StartFlatten,,
 0x0049c080,TakeHitCode,,
 0x0049ca80,ObjOpponent,,"const 0 takes EBX in ours with benefit 1 (-1 load at 2271, +1 x2 for the global stores at 2271/2275); retail stores those zeros as immediates and keeps nearest in EBP (xor ebp, ebp), so its const 0 benefit is <= 0: find the source difference that removes one memory use or adds load weight"
@@ -140,14 +140,14 @@ address,name,tried,lead
 0x004ab910,Animate_POD,,
 0x004ac620,MovePlayer_DIRECTIONAL,,
 0x004af0c0,MovePlayer_VEHICLEDIRECTIONAL,hover block as lift_hover and jump then FLOAT then lift_hover and no jump; desired zero before the idle test; target zero before the wookie test; area test without the pointer null test: distance 14 to 6. TURN boost as if else into a block local: 6 to 5. f32 cast on the input ratio and narrow_yaw += 0x8000 before desired_angle and a block local lean rate: spots only. facing NuVecRotateY shared by barrel and default arms inside one else: 5 to 4 and later scratch registers in step. No gain: angular_speed zero first or as ternary; sock x as if else; bitfield or shift form in the sock test.,Retail has no temporary turn for a barrel copy of the facing NuVecRotateY so the source shared that call between the barrel arm and the default arm while the sock arm skipped it. The nested if written now gives every instruction of the tail but tests character_context twice and lays the sock arm first; retail tests once and lays barrel first which only a jump over the call gives. Then: lea of target_velocity before the sock ternary branch; angular_speed stored once behind the join; xor eax zero for the two lean stores after MoveInactiveVehicle; frame one slot larger.
-0x004b0c80,?DeactivatedCode@@YAXPAUgameobject_s@@@Z,,
+0x004b0c80,?DeactivatedCode@@YAXPAUgameobject_s@@@Z,"f32 elapsed (C1, 95.3), field compares (B4), chained/compound/cast forms (identical code), extra f32 local (identical)","retail keeps f64 elapsed on the x87 stack and spills it lazily before each AnimDuration call; x87 enregistering choice, no source lead"
 0x004b1ab0,GameObjectStuffAfterAnimation,Earlier: plain locals for the scratch union; punch points[0] = points[1]; laser colour if/else u32 local; one f32 value for three uses (slots exact); 98.67 to 99.69. Local i8 for blade_states: no change. Now in callee GetBladeJoints (c2trace registers): ternary streak_blade default (object 41 but new temporaries); split guard; joint local; no data local; *streak_blade index; parameter copies; parameter order: object stays 43 against joint temporary 42. streak[] for points[] in caller: no change. permute2 on GetBladeJoints 17 minutes: no exact.,parked: three passes with the tracer found no natural form. Distance 0 in code; 9 spots. Spot 1 is the callee: GetBladeJoints needs its joints[0] temporary (42 tie 17) at or above object (43 tie 4) so blade and the temporary take eax and object ecx. Caller: blade_states byte temporary (84) must fall below combo_branch temporary (80 tie larger) for cl/al: 4 points; one less candidate in the points copy block (pressure 6 weight 4) or one more in the context/variant flag blocks would do it. points[1] lea order is scheduling in the same block.
 0x004b3d40,ShootCode,,
 0x004b79a0,DrawPlayerIconPrompts,,
 0x004b86f0,DrawBuildUpBar,"locals not const, count * segments order (no change); fraction inline at its use (worse)","only the stack slot order differs (c2trace slots: progress -8, fraction -4, both 2 refs; retail has them swapped), the rest is padding"
 0x004b9110,DrawPlayerHud,,
 0x004ba2e0,DrawMeleeTargets,,
-0x004ba680,DrawMeleeTargetsNumber,,
+0x004ba680,DrawMeleeTargetsNumber,read only,time_spill store chain differs (fst vs fstp of the same slot) and counts pointer kept on the stack in retail; register/x87 choice
 0x004bae40,DrawPanel,door path now jumps to the menu label and tests an uninitialised removed_controller as retail does: distance 6 to 2; level title fade written as fade minus 0.0: distance 2 to 1; nested Arcade test inside BonusArea arm: same code kept as simpler; hide target as zero init plus if: worse reverted; status block and BonusWinner as gotos to the menu label or status block as trailing else or all wrapped in removed_controller test: same code each time,only block layout is left: retail puts the FPS and subtitle blocks right after the hub DrawCoinTotal arm and the other coin arms jump back to it which lets VC8 merge their call tails; ours puts the FPS block after the mission arm and the status block last. Retail also pops the x87 zero before push eax in the hub arm. Source order of the status block does not move it. Next: find what makes the else arms of the area test go out of line and the mission pulse multiply order
 0x004c1630,InitShop,,
 0x004c2730,SelectShopItem,,"character case ends in break into the shared BuyShopItem/return 1 (A3 91.98% -> C0 89.09%); retail keeps that shared tail at the character case (other cases jmp back into it, AddToCollection == 0 enters its pops) and pops AddToCompletionPoints' argument on its own: a block boundary between the two calls"
@@ -197,7 +197,7 @@ address,name,tried,lead
 0x0050c780,Text3DEx,,
 0x0050d910,SmartTextEx,,
 0x0050ed50,TextButtonString,,
-0x0050fb30,DrawMenuButtonPromptsEx,,
+0x0050fb30,DrawMenuButtonPromptsEx,,register choice only: the red/green/blue/alpha parameters (3 uses each) take edi/ebx/ebp in a different order
 0x005103e0,APIMenuDrawMemCardSlots,,
 0x00513400,AIScriptOpenParser,,
 0x00513cc0,AIScriptCopyState,,
@@ -240,16 +240,16 @@ address,name,tried,lead
 0x00552520,VecRotateAxis,,
 0x005549e0,?GizSpinner_WithinOutput@@YAHPAUGIZSPINNER_s@@@Z,,
 0x00554e30,GizSpinner_Push,,
-0x00555a70,GizSpinner_GetBestBoltTarget,,
+0x00555a70,GizSpinner_GetBestBoltTarget,,"70 spots from the entry on: world pointer in edi (retail) vs esi, v000 copy into target_position ordered differently; 5 more instructions in retail"
 0x005568e0,GizSpinners_Update,,
 0x0055ad70,LoadGizmoSys,,
 0x0055f470,WorldInfo_ReArrangeBuffers,,
 0x00560b60,AddGameMsg,,
 0x00565230,GameDisplaySettings,,
-0x00566000,DrawFadeScreenWipe,,
+0x00566000,DrawFadeScreenWipe,gradient_position = (i32)(edge * 10240.0f) in the fade arms (53%),retail stores and reloads edge = FadeSys.fade (one use) in the two fade arms; tail-merged arms; no source lead
 0x00567800,GizmoBlowupBlowup,,"retail stores destroyed = 0 at entry (3 zero stores, ours 2: ours folds it on the else path) and keeps constant 1 in EDI from the burst test on (or [burst+0x50], edi); find why destroyed's 0 is not propagated in retail"
 0x0056b160,GizmoBlowupBurstDraw,"type-> instead of blowup->type-> in the animation arm (97.5, worse); orders of the three blowup pointer locals (no gain)",slots only: type and decal_blowup (both 3 refs) swap slots
-0x0056b8f0,LedgeTerrain_MoveCode,,
+0x0056b8f0,LedgeTerrain_MoveCode,"Android form with LEGOACT_LEDGE_GRAB read directly (B2, retail reads the global twice: local is right); context_timer += FRAMETIME and AnimDuration from the stored field (same code)","retail sign-extends animation again for the AnimDuration argument (movsx eax, ax) and loads object->id first; ours reuses the index register"
 0x0056e710,UpdateExplosion_Generic,"12-19 b2: same-side test as a ternary on object->player_index (A3, worse)","B1: in the owner/object player test retail branches 'jne proceed' on owner->player_index and falls into the redundant cmp al,al block; ours mirrors it (je to the flags test), so ours reuses the owner pointer and reads explosion->owner once less; max.y/max.z x87 operand order differs"
 0x00570280,?GizmoPickups_CollideList@@YAPAUGIZMOPICKUP@@PAUgameobject_s@@PAU1@H@Z,,
 0x00571ea0,MakePartVector,,
@@ -286,7 +286,7 @@ address,name,tried,lead
 0x005a22b0,ResetRippleSet,,
 0x005a2400,?RippleAlloc@@YAPAUripple_node_s@@PAUripple_set_s@@@Z,,
 0x005a3730,AddStreakPoints,,
-0x005a4eb0,BlockInBlock,,
+0x005a4eb0,BlockInBlock,,struct copy order of offset = *position: retail copies z later (scheduling)
 0x005a51f0,MoveBlocksOverBlock,,
 0x005a5ac0,SnapPosTaken,,
 0x005a5bd0,UpdatePushBlocks,,
@@ -329,7 +329,7 @@ address,name,tried,lead
 0x005d0d60,NuQFntPrintLenU,,
 0x005d1150,NuQFntWrite,,
 0x005d2c70,?TextureAnimationCrossReferencePrivate@@YAXHPAUPC_TEXTURE_ANIM_ENV@@@Z,,
-0x005d2d10,NuTexAnimEnvProc,,
+0x005d2d10,NuTexAnimEnvProc,"Android form (cases break, one shared clamp tail after the loop): 90.05, worse; WAIT falling into END: same code","only the last tail differs: retail pops ebp before the jge (epilogue scheduled into the clamp), ours after"
 0x005d36d0,NuHGobjEval,,
 0x005d49b0,NuHGobjRndrRandShadowSurfacePoints,,
 0x005d5500,NuCameraBuildClipPlanes,,
@@ -525,7 +525,7 @@ address,name,tried,lead
 0x006bb6b0,EdDrawPolyCylinder,,
 0x006bbc30,EdDrawPolyCylinderEx,,
 0x006bbec0,EdDrawPolyArrow,,
-0x006bc200,EdDrawPolyAxis,,
+0x006bc200,EdDrawPolyAxis,"width once (Android); separate axis local for rows 1-2 (C1 -> D0, 91.4 -> 99.7); tip = sum struct copy worse; decl order inert",slot tie: retail tip below sum (both 21 refs); no natural extra tip ref found
 0x006bce50,?GetAxisLocators@EdManipulator@@QAEXAAUVuVec@@PAU2@PAUVuMtx@@@Z,,
 0x006bf350,?BezierLineLength@@YAMAAUVuVec@@000@Z,,
 0x006bf710,?BezierLineLength@@YAMAAUVuVec@@000M@Z,,
