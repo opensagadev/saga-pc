@@ -8421,24 +8421,7 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             }
             PCDeviceSetTexture(3, input->resource);
             PCDeviceBackend.DrawPostEffectQuad();
-            {
-                POST_SHADER_PROGRAM *bound = PostBlurAuxProgram;
-                if (bound != NULL) {
-                    if (NuDisplayHandlerVertexShaderCache != bound->vertex_shader) {
-                        PCDeviceSetVertexShader(bound->vertex_shader);
-                        NuDisplayHandlerVertexShaderCache = bound->vertex_shader;
-                    }
-                    if (NuDisplayHandlerPixelShaderCache != bound->pixel_shader) {
-                        PCDeviceSetPixelShader(bound->pixel_shader);
-                        NuDisplayHandlerPixelShaderCache = bound->pixel_shader;
-                    }
-                } else {
-                    PCDeviceSetVertexShader(NULL);
-                    PCDeviceSetPixelShader(NULL);
-                    NuDisplayHandlerVertexShaderCache = NULL;
-                    NuDisplayHandlerPixelShaderCache = NULL;
-                }
-            }
+            PCDisplayHandlerBindPrograms(PostBlurAuxProgram);
             if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[0], &input->flags)) {
                 PCGraphicsSetSamplerTuple(0, &input->flags);
             }
@@ -8480,24 +8463,7 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             viewport.min_z = 0;
             viewport.max_z = 1;
             NuVpSubmit(&viewport);
-            {
-                POST_SHADER_PROGRAM *bound = program;
-                if (bound != NULL) {
-                    if (NuDisplayHandlerVertexShaderCache != bound->vertex_shader) {
-                        PCDeviceSetVertexShader(bound->vertex_shader);
-                        NuDisplayHandlerVertexShaderCache = bound->vertex_shader;
-                    }
-                    if (NuDisplayHandlerPixelShaderCache != bound->pixel_shader) {
-                        PCDeviceSetPixelShader(bound->pixel_shader);
-                        NuDisplayHandlerPixelShaderCache = bound->pixel_shader;
-                    }
-                } else {
-                    PCDeviceSetVertexShader(NULL);
-                    PCDeviceSetPixelShader(NULL);
-                    NuDisplayHandlerVertexShaderCache = NULL;
-                    NuDisplayHandlerPixelShaderCache = NULL;
-                }
-            }
+            PCDisplayHandlerBindPrograms(program);
             PCDeviceSetVertexShaderConstantsF(0, &vertical[0].x, 4);
             PCDeviceSetVertexShaderConstantsF(4, output_bias, 1);
             PCDeviceSetPixelShaderConstantsF(0, weights, 1);
