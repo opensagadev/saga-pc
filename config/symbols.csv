@@ -2174,7 +2174,7 @@ address,symbol,size,ctype
 0x4bdcd0,_GameAudio_OverrideFootStep_LSW,243,
 0x4bddd0,_GameAudio_CheckReverb_LSW,55,i32 __cdecl(void)
 0x4bde10,_SetLevelSfxBits,8845,void __cdecl(WORLDINFO*)
-0x4c00a0,_fun_004c00a0,28,
+0x4c00a0,legogame/shadow.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x004c00c0,_Shadow_SetMode,60,void __cdecl (void)
 0x4c0100,_ShardNuError,1,
 0x4c0110,legogame/shard.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
@@ -38154,14 +38154,19 @@ address,symbol,size,ctype
 0x7fc5b4,_dat_007fc5b4,4,u8[4]
 0x7fc5b8,_GameAudioLsw,512,GAMEAUDIO
 0x7fc7b8,_GameAudioAlternate,512,GAMEAUDIO
-0x7fc9b8,_dat_007fc9b8,104,u8[104]
+0x7fc9c0,legogame/sfx.cpp:_VuVec_X,16,const VuVec
+0x7fc9d0,legogame/sfx.cpp:_VuVec_Y,16,const VuVec
+0x7fc9e0,legogame/sfx.cpp:_VuVec_Z,16,const VuVec
+0x7fc9f0,legogame/sfx.cpp:_VuVec_Up,16,const VuVec
+0x7fca00,legogame/sfx.cpp:_VuVec_Down,16,const VuVec
+0x7fca10,legogame/sfx.cpp:_VuVec_Zero,16,const VuVec
 0x7fca20,_dat_007fca20,4,const char *
-0x7fca30,legogame/sfx.cpp:_VuVec_X,16,const VuVec
-0x7fca40,legogame/sfx.cpp:_VuVec_Y,16,const VuVec
-0x7fca50,legogame/sfx.cpp:_VuVec_Z,16,const VuVec
-0x7fca60,legogame/sfx.cpp:_VuVec_Up,16,const VuVec
-0x7fca70,legogame/sfx.cpp:_VuVec_Down,16,const VuVec
-0x7fca80,legogame/sfx.cpp:_VuVec_Zero,16,const VuVec
+0x7fca30,legogame/shadow.cpp:_VuVec_X,16,const VuVec
+0x7fca40,legogame/shadow.cpp:_VuVec_Y,16,const VuVec
+0x7fca50,legogame/shadow.cpp:_VuVec_Z,16,const VuVec
+0x7fca60,legogame/shadow.cpp:_VuVec_Up,16,const VuVec
+0x7fca70,legogame/shadow.cpp:_VuVec_Down,16,const VuVec
+0x7fca80,legogame/shadow.cpp:_VuVec_Zero,16,const VuVec
 0x7fca90,_dat_007fca90,4,const char *
 0x7fca94,_Shard_OutputName,4,char *
 0x7fcaa0,legogame/shard.cpp:_VuVec_X,16,const VuVec

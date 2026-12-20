@@ -591,15 +591,3 @@ void SetLevelSfxBits(WORLDINFO *world) {
     }
     SfxBitsStore(&CurrentSFXTAB);
 }
-
-void Shadow_SetMode(void) {
-    i32 i;
-    ShadowMode = 0;
-    for (i = 0; i < 8; ++i) {
-        GAMEOBJECT *player = Player[i];
-        if (player != NULL && player->player.suit != NULL && (player->player.suit->flags & SUIT_SHADOW) != 0) {
-            ShadowMode = 1;
-            return;
-        }
-    }
-}
