@@ -1052,9 +1052,9 @@ void Customiser_Update(CUSTOMISER_CONFIG *customiser, WORLDINFO *world) {
                 (active_count == 2 || side == preview_side) && control_side != -1 &&
                 (locator = customiser->locator_indices[category]) != -1 && model->points_of_interest[locator] != NULL) {
                 NUVEC position;
-                position = customiser->joint_matrices[side][locator].translation;
                 message.text = InitAsciiLeft;
                 message.slot_flags = 2;
+                position = customiser->joint_matrices[side][locator].translation;
                 if (customiser->locator_x_offsets[category] != 0.0f) {
                     position.x += NuTrigTable[(angle >> 1) & 0x7fff] * customiser->locator_x_offsets[category];
                     position.z += NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff] * customiser->locator_x_offsets[category];
