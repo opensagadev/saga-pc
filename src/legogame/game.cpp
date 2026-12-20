@@ -3056,12 +3056,13 @@ void InitGameAfterConfig(void) {
         CompletionPointInfo[0] += points;
     }
 
-    for (i32 area_id = 0; area_id < AREACOUNT; ++area_id) {
-        AREA_DATA *area = &ADataList[area_id];
-        i32 area_index;
+    i32 area_index;
+    AREA_DATA *area = ADataList;
+    for (i32 area_id = 0; area_id < AREACOUNT; ++area_id, ++area) {
         area->episode_index = (u8)Episode_ContainsArea(area_id, &area_index);
         area->area_index = (u8)area_index;
-        if (area == HUB_ADATA || (area->flags & (AREAFLAG_ENDING_AREA | AREAFLAG_TEST_AREA | AREAFLAG_NO_COMPLETION_POINTS)) != 0) {
+        if (area == HUB_ADATA || (area->flags & (AREAFLAG_ENDING_AREA | AREAFLAG_TEST_AREA)) != 0 ||
+            (area->flags & AREAFLAG_NO_COMPLETION_POINTS) != 0) {
             continue;
         }
         if ((area->flags & AREAFLAG_SUPER_BONUS) != 0) {
@@ -3105,17 +3106,17 @@ void InitGameAfterConfig(void) {
         }
     }
 
-    for (i32 level_id = 0; level_id < LEVELCOUNT; ++level_id) {
-        LEVELDATA *level = &LDataList[level_id];
+    LEVELDATA *level = LDataList;
+    for (i32 level_id = 0; level_id < LEVELCOUNT; ++level_id, ++level) {
         if (level->title_text_id < 0 || level->title_text_id >= 800) {
             level->title_text_id = tUNKNOWN;
         }
         level->area_index = -1;
         level->area_level_index = 0xff;
-        for (i32 area_id = 0; level->area_index == -1 && area_id < AREACOUNT; ++area_id) {
-            for (i32 child = 0; level->area_index == -1 && child < ADataList[area_id].level_count; ++child) {
-                if (ADataList[area_id].levels[child] == level_id) {
-                    level->area_index = (u8)area_id;
+        for (area_index = 0; area_index < AREACOUNT && level->area_index == -1; ++area_index) {
+            for (i32 child = 0; level->area_index == -1 && child < ADataList[area_index].level_count; ++child) {
+                if (ADataList[area_index].levels[child] == level_id) {
+                    level->area_index = (u8)area_index;
                     level->area_level_index = (u8)child;
                 }
             }
