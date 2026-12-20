@@ -678,6 +678,12 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   guards, not one `||` guard (`PlatformChecks`).
 - A guard that reads the global directly, with the local copy of that global assigned after the guard,
   keeps a field address out of a saved register (`PlatformChecks`).
+- The same element address computed again (field and index re-read, even back to back) for groups of
+  one call's arguments, where ours computes it once: some arguments are small structs passed by value
+  (Android's `RGBA` colour union), and each by-value copy ends the address reuse (`AddSurfaceRipples`).
+- A colour store in each arm of the overbright test instead of one store after it: this caller inlines a
+  helper that stores in each arm (Android `NuRndrPrimSetColour`), not the converted-local form
+  (`NuRndrSphereMtx`, not landed: the shared helper is right for the other callers).
 
 ## Unexplained
 
