@@ -735,7 +735,8 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   `MiniKit_InitPieces(..., 10, ...)` as in Android).
 - `movzx eax, ax` twice in a row on a call result before it is passed on: the result was stored to a
   u16 local and the local passed (`u16 angle = qrand(); NuVecRotateY(..., angle);`); a `(u16)` cast at
-  the argument gives one `movzx` (`GizForces_Update` B 3 -> 2).
+  the argument gives one `movzx` (`GizForces_Update` B 3 -> 2; `Text_LoadAndFixUpStrings` C -> D with
+  `u16 character = *word;` for a u8 byte passed to a u16 parameter: `movzx ax, al; movzx eax, ax`).
 
 ## Unexplained
 
