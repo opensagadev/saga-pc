@@ -22217,8 +22217,6 @@ extern "C" {
     i32 NuDisplayListRndrSpecial(nuhspecial_s *handle, NUMTX *matrix, i32 skinned, NUMTX *skin_matrices, void *blend_values) {
         NUMTX wind_matrix;
         NUVEC center;
-        NUVEC minimum;
-        NUVEC maximum;
         void *transform_packet;
         NUDISPLAYLISTITEM *first_and_last[3];
         if (handle == NULL) {
@@ -22239,6 +22237,8 @@ extern "C" {
         i32 previous_shadow;
         i32 shadow_clip;
         if ((scene->visibility_flags[special->instance_ix] & 0x20) != 0 && PCSpecialActiveShadowLights > 0) {
+            NUVEC minimum;
+            NUVEC maximum;
             previous_shadow = PCSpecialShadowClipResultsPresent;
             NuVecMtxTransform(&minimum, &special->bounds_min.xyz, matrix);
             NuVecMtxTransform(&maximum, &special->bounds_max.xyz, matrix);
@@ -22291,11 +22291,10 @@ extern "C" {
                 replacement = PCSpecialForcedMaterial;
             }
             if (replacement != NULL) {
-                NUMTL *replacement_material = replacement;
-                if (material->shader.vertex_format != replacement_material->shader.vertex_format) {
+                if (material->shader.vertex_format != replacement->shader.vertex_format) {
                     material = NuMtlFindVariantMtl(material, replacement);
                 } else {
-                    material = replacement_material;
+                    material = replacement;
                 }
             }
             for (; material != NULL; material = material->next) {
@@ -22312,7 +22311,7 @@ extern "C" {
                 if (clip != 0) {
                     NUDISPLAYLIST *list = material->display_list;
                     list->scene->render_flags |= 2;
-                    u8 *used = (list->scene->render_flags & 0x8000) != 0 ? list->scene->material_used[1] : list->scene->material_used[0];
+                    u8 *used = list->scene->material_used[(list->scene->render_flags >> 15) & 1];
                     used[list->material_id / 8] |= static_cast<u8>(1u << (list->material_id % 8));
                     RndrStateSetConstAlphaTint(nuspecial_const_alpha_enabled, nuspecial_const_tint_enabled, nuspecial_const_alpha,
                                                &nuspecial_const_tint, material);
@@ -22327,8 +22326,9 @@ extern "C" {
                 if (shadow_clip != 0 && PCSpecialReflectionPass == 0 && alpha_mode != 1 && alpha_mode != 3) {
                     for (i32 light_index = 0; light_index < PCSpecialActiveShadowLights; ++light_index) {
                         PC_SPECIAL_SHADOW_LIGHT *light = PCSpecialShadowLights[light_index];
+                        const i32 render_set_count = light->active_render_set_count;
                         i32 visible = PCSpecialShadowClipResultsPresent == 0 ? -1 : PCSpecialShadowClipResults[light_index];
-                        for (i32 set = 0; set < light->active_render_set_count; ++set) {
+                        for (i32 set = 0; set < render_set_count; ++set) {
                             if (((visible >> set) & 1) == 0) {
                                 continue;
                             }
