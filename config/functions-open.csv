@@ -6,7 +6,7 @@ address,name,tried,lead
 0x00408af0,UpdateCables,,
 0x00409980,DrawCables,,
 0x0040ade0,MoveGameCamera,,
-0x0040ea30,ChrisAnakinCUpdate,,
+0x0040ea30,ChrisAnakinCUpdate,"12-20: Android body (end pointer loop, offset reads per component, block-free): 90.33 -> 70.27","scheduling only: retail places fstp m33 (fld1) after the three memcpy word stores, right before the call; ours stores it first (14 spots, same instructions)"
 0x0040ebf0,ProcessQuickBolts,,
 0x0040eff0,CalcSplinePoint,cubic.x as += and as following->x + cubic.x (same code),x87 operand order of the cubic.x add (fld cubic first in retail) and the scaled slot; operand order is the address-temp hash
 0x0040ffa0,DogfightResetCrosses,,
@@ -60,7 +60,7 @@ address,name,tried,lead
 0x0044a190,Action_CreateSplineCreatures,All at distance 2 unless said: one result local returned by guard and end; i32(1) at the end; own counter for the second loop; guard split in two ifs; first_time return made 0 as a probe. Worse: guard turned into an enclosing if (3 and zero register moves to ebp); first_time as enclosing if (4 and esi pushed at entry); for (i = group_size; i > 0; i--) (3). Probe i = group_size; do while (--i != 0): retail mov eax 1 before the sub and the separate first_time exit appear but the loop entry test is lost (2 with branches 58 against 57).,Only difference: retail loads the return constant 1 into eax in front of the counter sub and returns it; the guard and loop entry jumps go to a stub mov eax 1 behind the ret. Ours keeps the immediate because the for loop entry test jumps to the return behind the loop which ties the constant piece to the code after the NuRand call where eax is busy (idiv and model). Find the source form where the loop entry test of group_size returns through the guard return and not through the return after the loop while the latch stays sub and jne.
 0x0044ac40,Action_SetRunSpeed,,
 0x0044c750,Action_SetScaleOverride,"12-20: value + NuStrLen(""time"") + 1 passed directly 99.96 -> 99.87 (reverted)","1 spot: retail lea ebx,[ebx+eax+1] keeps value += len + 1 in value's register (the store is live in retail), ours lea eax (dead assignment folded into a temp): something reads value after the time arm in the original"
-0x0044d5c0,Action_CycleCharacter,,
+0x0044d5c0,Action_CycleCharacter,12-20: timer = timer + param_6 (same code); Android timer block inside the != 0.0f arm (same code); == 0.0f arm first (88.55),"x87 operand order of action_timer += param_6 (retail fld field first) in both copies + return-1 block with fstp st(0) placed after, not before, the second timer block"
 0x00451140,Action_DynamicCameraCut,,
 0x004527e0,Action_MoveForward,,
 0x00452a60,Action_HelpWithTriggers,grapple jump arm as if/else so the action_data_1 = 1 path reaches the shared action_data_1 test: 16 to 15 (returns equal). Force test: is_category local or ternary or bool local merge the two IsCategory calls (15 or 16); FreePlay block duplicated per arm is not merged (24); && || form gives both calls but an extra flags test (16). Full chain set->targets[trigger_index] for target recomputes the index per use and merges lever and force FreePlay blocks (18); target via system->sets chain 20; order of set trigger_index gizmo target object no change,force arm in retail is two IsCategory calls jumping into one FreePlay block as the reference source label change_character does (goto banned here). Retail keeps set plus trigger_index times 60 in ebp and folds the targets offset 0x24 into each use (lea ebp+0x44 and +0x34) where ours keeps target at +0x24: find the source form of target that gives that base. Registers: retail ebx object edi trigger_index
@@ -131,11 +131,11 @@ address,name,tried,lead
 0x004a4a20,ForcedBackCode,12-20: analysed only,"1 spot: context_hover_target_y += FRAMETIME, retail fld FRAMETIME; fadd [esi+0x778], ours the other way (x87 operand key of the field address temp vs the global)"
 0x004a4ff0,?ForceGlowCode@@YAXPAUgameobject_s@@H@Z,,
 0x004a6c30,?FireCode@@YAXPAUgameobject_s@@HHMH@Z,12-20: analysed only; block-scoped progress: no change,Stack only (52 spots): retail frame 0x44 vs 0x40; the 1 - x/y temp at line 0x63 is at esp+8 in retail (ours 0xc) and every slot above it is +4 in retail: ours has 4 bytes more below that temp and retail 8 more above (c2trace slots next)
-0x004a74e0,StartSlide,,
+0x004a74e0,StartSlide,read only,"scratch rotation only: from the CanObjSlide arg on, retail eax/ecx/edx where ours ecx/edx/eax (5 spots, same instructions)"
 0x004a7da0,PooCode,,
 0x004a82a0,AwkwardShapeCode,analysed only (c2trace registers),pure esi/edi swap: ours position (prio 96) takes esi before the &object->collision_position temp (88) and the split zero; retail gives position edi
 0x004ab1f0,CatchUpCode,,
-0x004ab910,Animate_POD,,
+0x004ab910,Animate_POD,12-20: Android compound pod_animtime[index] += / -= form (91.78),"scheduling + register: retail keeps index in al and sign-extends it (movsx ecx,al) between the two delta flds; ours in cl, extends later (8 spots)"
 0x004ac620,MovePlayer_DIRECTIONAL,,
 0x004af0c0,MovePlayer_VEHICLEDIRECTIONAL,hover block as lift_hover and jump then FLOAT then lift_hover and no jump; desired zero before the idle test; target zero before the wookie test; area test without the pointer null test: distance 14 to 6. TURN boost as if else into a block local: 6 to 5. f32 cast on the input ratio and narrow_yaw += 0x8000 before desired_angle and a block local lean rate: spots only. facing NuVecRotateY shared by barrel and default arms inside one else: 5 to 4 and later scratch registers in step. No gain: angular_speed zero first or as ternary; sock x as if else; bitfield or shift form in the sock test.,Retail has no temporary turn for a barrel copy of the facing NuVecRotateY so the source shared that call between the barrel arm and the default arm while the sock arm skipped it. The nested if written now gives every instruction of the tail but tests character_context twice and lays the sock arm first; retail tests once and lays barrel first which only a jump over the call gives. Then: lea of target_velocity before the sock ternary branch; angular_speed stored once behind the join; xor eax zero for the two lean stores after MoveInactiveVehicle; frame one slot larger.
 0x004b0c80,?DeactivatedCode@@YAXPAUgameobject_s@@@Z,"f32 elapsed (C1, 95.3), field compares (B4), chained/compound/cast forms (identical code), extra f32 local (identical)","retail keeps f64 elapsed on the x87 stack and spills it lazily before each AnimDuration call; x87 enregistering choice, no source lead"
@@ -168,8 +168,8 @@ address,name,tried,lead
 0x004eaf30,EmperorFightA_Update,made the four EmperorFloor tweak floats static and read them directly instead of through f64 locals; split the 0x1001 flag test in two; nested GetSfxId in the sound call: distance 7 to 3 and group A to B. z clamp with direct statics in either operand order or with an f32 radius local gives the x clamp pattern (worse). upper = radius then += z changes nothing,x87 is equal except the z clamp upper bound: retail fld R then fld st0 then fadd [z] and ours fld R then fld [z] then fadd st1 with the f64 clamp_radius local. Rest is registers: the two route loops have world in ebx in the other loop and their blocks are laid out differently (lea count 4 against 7); WORLD is loaded before the pushes of AISysGetCharacterPathPos; Player[i] copy eax to edi before qrand
 0x004ebda0,JabbasPalaceE_Update,Android rancor local for LevGameObject[0] (84.14 -> 81.78: retail re-reads the global at each use),"register residue: retail keeps 1 in ebx and 0 in edi for the whole function; ours keeps LevArea[1]/[2] in ebx/ebp across the unrolled player loop (c2trace temporary #228 line 838, priority 140) and loads 1 per site"
 0x004ece70,SarlaccPitB_Update,12-20: Android f32 z local for the curtain z: no change,"Stack only (7 spots, frame 0x18 vs 0x14): retail stores the curtain z value (line 1316) across the NuSpecialGetDrawPos call in a slot of its own at the frame top; ours shares it with dx/tv temporaries (c2trace slots slot 3). Its lifetime must overlap every other slot"
-0x004ef280,NuFree,,
-0x004ef450,NuAllocCheckRecords,,
+0x004ef280,NuFree,12-20: memcmp directly in the if (80.62),"inlined memcmp byte tail of the tail compare: retail loads s1 first, ours s2 first (same flip as NuAllocCheckRecords header compare)"
+0x004ef450,NuAllocCheckRecords,"12-20: swapped memcmp args (97.36); memcmp directly in the if, no 'different' local (77.80)","inlined memcmp byte tail: retail loads s1 first (sub ebx,ebp) in the header compare, ours s2 first; tail compare matches; looks like temp-number order, no source lead"
 0x004ef5c0,NuAllocDumpRecords,12-20: i32 size local for requested_size: identical code (reverted),"5 spots: retail copies requested_size to esi before pushing it (mov esi, ecx; push esi) and keeps ecx for the lea; ours pushes ecx directly. Register copy choice, no source lead"
 0x004ef720,NuMemBufAlloc,,
 0x004efa40,NuAllocManagerAllocate,read only,"retail keeps size in EAX (the size == 0 return reuses it as NULL), ours ECX plus xor eax; size + 16 hoisted before the push in retail; register choice"
@@ -212,7 +212,7 @@ address,name,tried,lead
 0x00525cb0,pathEditor_Enter,,
 0x00526350,AiEditorRenameRoute,,
 0x00526800,pathEditorCreateSpecialRouteData,,
-0x00527960,antinodeEditor_InsideEllipse,,
+0x00527960,antinodeEditor_InsideEllipse,12-20: each || range test split into two early returns (75.54),"x87 pop vs xor eax,eax order in two return-0 blocks (4 spots, same instructions); no source lead"
 0x0052a630,creatureEditor_CalculatePos,,
 0x0052bcb0,AIScriptOpenPakFileParse,"12-20: looked at, not changed","20 spots from the frame: retail /GS-shadows the buffer parameter (copies it to [esp+0x14] at entry, slot later reused for parser) and so has a 4-byte larger frame; ours makes no shadow copy. Find what makes VC8 shadow that pointer parameter (type of buffer/end or their use after script_name)"
 0x0052c470,AIScriptLoadAllPakFile,message[0x80]: same code (shares filepath slot); message[0x100]: frame 0xd24,"B2: retail frame 0xd48 vs 0xca4; retail message (esp+0x40) does not share filepath's slot (0xd4), region 0x94 bytes; ours message and filepath share one slot (c2trace slots)"
@@ -233,7 +233,7 @@ address,name,tried,lead
 0x0054c0c0,TextCrawl_Draw,,
 0x0054e0c0,Grapples_Update,,
 0x00551c40,GetNearestSplinePos,12-20: no point_count local (spline->length direct) or point_count before the ternary 95.72 -> 93.94 (spline gets eax as retail but result->looping store moves before result->spline); index check order and looping-param ternary: no change,"Retail: spline in eax, point_count in cx (scratch, 16-bit cmp dx,cx), first_point in di; ours point_count copied to edi and spline in ecx (eax lost to the memset zero temp #166, c2trace registers). Spline needs more priority without moving the stores"
-0x00551db0,EvaluateSplineXZIntersection,,
+0x00551db0,EvaluateSplineXZIntersection,12-20: second==NULL tested first (91.95); full Android body with block-scoped consts and inline NuVecDist args (65.84),"register choice of the four pointer params (retail esi=first, edi=first_position, ebx=second_position; 34 spots follow); c2trace registers not run yet"
 0x00552020,OutSideSplineArea,,
 0x00552520,VecRotateAxis,sz/sy operand swaps inert,"x87 stack scheduling (retail +2 instructions: fld sine kept, fmulp); f64 temps match"
 0x005549e0,?GizSpinner_WithinOutput@@YAHPAUGIZSPINNER_s@@@Z,,
@@ -353,7 +353,7 @@ address,name,tried,lead
 0x005e5630,NuTexDestroy,"Android order (ref > 0 first, return) 48.9; NuTextureGetDimensions in the destroy call (identical); Android order (ref > 0 first, return) 48.9; NuTextureGetDimensions in the destroy call, GetRefCount/RemoveReference without locals (all identical); Android early-return form (48.91), ternary NuTextureGetDimensions (loses 2 exact)","retail copies the looked-up texture into esi (mov esi,eax) before the inlined NuTexRemoveReference decrement; same in the inlined copy in NuGScnReadForMultiRender"
 0x005e5a80,PostShadowCopyVectors,12-20: for loops on in<end with out++/in++ in the header or the body: identical code. index loop out[i].x = in[i].x: 0.00. NUVEC4::Set member per element: 37,retail unrolls with a second pointer pair (in+0x18 and out+0x18) for the y z w fields while x goes through the plain in and out pointers; ours uses one pointer each. Something makes x a different address expression from y z w (union member path or a cast pointer)
 0x005e5d80,?render@NuMainFilterGen@@UAEXXZ,12-20: intensity * direction_near_scale swap: no change; Android all-inline directional[4] initialiser 100.00 -> 97.64 (reverted),"One spot: x87 operand order at directional[0] (c2trace operands: address temps tmp#39e intensity mod 4 = 2 beats tmp#398 direction_near_scale mod 0; retail the other way), needs a different temp count earlier in the bloom block"
-0x005e6a80,NuPostEffectRender,,
+0x005e6a80,NuPostEffectRender,12-20: c2trace registers read,"register choice in the filter block: retail count=ebp, const 0=edi, const 1=ebx; ours count=edi (priority 74), const 0 split (priority 12, lost to color/normal); 23 spots follow"
 0x005e6e60,PostBlurGaussianChain,"input pointer as textures[first_lod + lod - 1], parenthesised and swapped operands (no change); output pair as if/else (worse)","register residue in the lod != 0 arm (first_lod + lod into eax, textures second); the three blur-chain preludes (7x7High, 7x7Direct, Gaussian) all differ the same way"
 0x005e96d0,NuAnimBuffEvaluate_3_QuatB,,
 0x005e9d90,NuAnimBuffEvaluate_3,"12-20: register/schedule residue (retail keeps [ebp+0x16c] in edi, [edx+8] in ebx early; 0x168 compare in ecx); no source lead",
@@ -440,7 +440,7 @@ address,name,tried,lead
 0x00621d90,RenderFileSel3,,
 0x00622bc0,FS_SortStrings,12-20: start + (candidate_length + 1) and &start[candidate_length + 1]: no change,"1 spot: lea eax,[ebx+esi+1] (retail, candidate_length base) vs [esi+ebx+1]; address operand order of start + candidate_length"
 0x006242b0,eduiMenuFitWidth,"property_width operand orders (value+label+h, h+label+value): identical code","retail loads both width locals into registers before the adds, ours uses one as memory operand; register/load-order only"
-0x00624840,eduicbRenderTextPick,,
+0x00624840,eduicbRenderTextPick,"12-20: MAX(width, height * 10) as Android (94.06); plus item->y stored before item->x (94.00)","register rotation from the width compare on (46 spots, same instruction count); retail eax=width, ecx=height*10"
 0x006256a0,eduicbRenderProp,,
 0x00626320,eduicbRenderExpander,,
 0x00626b50,eduiMenuRender,,
@@ -492,7 +492,7 @@ address,name,tried,lead
 0x0067b430,NewRayCastScaleYMask,no source change,instruction scheduling only (fld of constants placed one store later/earlier than retail); no source lead
 0x0067b9b0,NewRayCastMask,12-20: TerrOverRideScan store after the inverse scales as exact NewRayCastPlatForm: same code,scheduling only: retail loads 0.01f (separation_epsilon) after the movement x store and reads scan_flags before the z copy; ours the other way round
 0x0067bb40,NewRayCastSet,read only,scheduling only (store order of ray fields around fld)
-0x0067bcd0,NewRayCastSetMask,,
+0x0067bcd0,NewRayCastSetMask,12-20: Android 'if (scan_flags != 0) scan_flags = 0x40;' before the call in all six ternary callers: all worse (NewRayCast 99.57 -> 87.03),scheduling only: retail pushes the ternary before loading terrain_mask and storing compare_epsilon (5 spots); exact siblings have no ternary
 0x0067cb40,?NewScanHandelFull@@YAPAFPAUnuvec_s@@0MHH@Z,,
 0x0067dca0,?NewScanHandelSubset@@YAPAFPAFPAUnuvec_s@@1MH@Z,one shared shape_count finish tail after the three group arms instead of one per arm and the sphere test flipped to reach squared > distance (distance 15 to 11); shapes pointer assigned per arm (before each shape loop and in each reject from subset) instead of at the top of the loop (11 to 2); walls written as a single TERRAIN_WALL_POINT pointer stepped twice per accepted wall (2 to 0 group C); squared extent stored in an f32 local before adding the margin (two x87 instructions closer); y term first in the extent sum (no change; reverted),x87 only: retail keeps max_x on the x87 stack across the group loop where ours keeps min_x (extent sum loads both and copies max_x; x arm then reads min_x from memory). Look for a source form that makes max_x the long-lived value such as the order of the bound locals or the platform arm writing max before min as in the Android source
 0x0067eac0,ScanTerrainHandel,,
