@@ -6821,13 +6821,13 @@ static i32 NuSpecialFindMultiDisplay(NUGSCN *scene, nuhspecial_s *dest, char *na
 
 extern "C" i32 NuSpecialFindMulti(NUGSCN *scene, nuhspecial_s *dest, char *name, i32 capacity, i32 flags) {
     NUDISPLAY_SPECIAL *display_special = NULL;
-    i32 count = 0;
     if (scene != NULL) {
         if (scene->display_list != NULL) {
             return NuSpecialFindMultiDisplay(scene, dest, name, capacity, flags);
         }
         NUSPECIAL_LEGACY *special = scene->specials;
-        for (i32 index = 0; index < scene->special_count; ++index, ++special, ++display_special) {
+        i32 count = 0;
+        for (i32 index = 0; index < scene->special_count; ++display_special, ++index, ++special) {
             if (NuStrIStr(special->name, name) != NULL) {
                 dest->scene = scene;
                 dest->special = (NUMTX *)special;
@@ -23973,8 +23973,7 @@ extern "C" void NuDisplaySceneRndr(NUDISPLAY_LIST *scene) {
             ((visibility->portal_bits[(i32)special->instance_ix >> 3] >> (special->instance_ix & 7)) & 1) == 0) {
             continue;
         }
-        if (special != NULL && special->draw_matrix_override != reinterpret_cast<NUMTX *>(-1) &&
-            special->draw_matrix_override != NULL) {
+        if (special != NULL && special->draw_matrix_override != reinterpret_cast<NUMTX *>(-1) && special->draw_matrix_override != NULL) {
             NuDisplayListRndrSpecial(&handle, special->draw_matrix_override, 0, NULL, NULL);
         } else {
             NuDisplayListRndrSpecial(&handle, &special->draw_matrix, 0, NULL, NULL);
