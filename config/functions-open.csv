@@ -126,7 +126,7 @@ address,name,tried,lead
 0x0049fa50,?LightSabreStreakCode@@YAXPAUgameobject_s@@HH@Z,,
 0x004a0bc0,?JediLightCode@@YAXPAUgameobject_s@@@Z,,
 0x004a28e0,?ForcePushCode@@YAXPAUgameobject_s@@H@Z,,
-0x004a3270,FindForcePushTarget,,
+0x004a3270,FindForcePushTarget,read only; Android block differs (selected_choke = best->id == id_GAMORREANGUARD),"register choice: retail keeps candidate_direct in eax (xor eax,eax; lea edx,[eax+1] for choke=1; mov eax,1 for direct=1), ours keeps it in ebx/stack; c2trace registers not run"
 0x004a3eb0,ForcePushed_SetTargetMom,"target and direction NUVECs block-scoped per arm as in Android (the loop direction inside the loop body): slot swap fixed, 16 to 4 spots, 98.70 to 98.75","left: the add esp 8 after both NuAtan2D calls: retail pops in each arm before the tail merge (first arm jumps after the trig load), ours defers one pop into the merged tail"
 0x004a4a20,ForcedBackCode,12-20: analysed only,"1 spot: context_hover_target_y += FRAMETIME, retail fld FRAMETIME; fadd [esi+0x778], ours the other way (x87 operand key of the field address temp vs the global)"
 0x004a4ff0,?ForceGlowCode@@YAXPAUgameobject_s@@H@Z,,
@@ -231,7 +231,7 @@ address,name,tried,lead
 0x0054b0b0,DoInput,"12-20: c2trace slots + retail stack refs, not changed","14 spots, mostly frame: retail has an unreferenced 4-byte hole at esp+0x1c between the pad-pointer IV slot and input[2] (keyboard_mask 0x10, changed 0x14, IV 0x18, input 0x20); ours has no hole. Also retail loads keyboard_mask into esi before the NuKeyboard_db(1) call. No source form for a hole found"
 0x0054b7b0,Text_LoadAndFixUpStrings,"block-scoped length (Android, same code), Android continue form in utf8 arm (same code); u8 character local (same), (u16)/(wchar_t) arg casts (same), (u16)(char) (worse)","plus: retail widens the u8 arm's u16 argument again (movzx ax,al; movzx eax,ax) where ours pushes the 16-bit reg; cause unknown"
 0x0054c0c0,TextCrawl_Draw,,
-0x0054e0c0,Grapples_Update,,
+0x0054e0c0,Grapples_Update,"12-20: attachment/direction declaration swap (same code); slack * 0.1f rounded to f32 via (f32) cast (either operand order), via a wave_scale = slack*0.1 then *= / = A * wave_scale: all 95.75","retail rounds (f64)slack * (f64)0.1f to f32 in the wave_scale slot AFTER computing (point + 1) / 6.0 (fild, fdiv, fxch, fmul, fstp [1c], fmul [1c], fstp [1c]); all our rounded forms evaluate slack*0.1 first. Also target_rope_points x/y/z: retail loads direction.x on the stack (fld, fmulp, faddp) instead of memory operands"
 0x00551c40,GetNearestSplinePos,12-20: no point_count local (spline->length direct) or point_count before the ternary 95.72 -> 93.94 (spline gets eax as retail but result->looping store moves before result->spline); index check order and looping-param ternary: no change,"Retail: spline in eax, point_count in cx (scratch, 16-bit cmp dx,cx), first_point in di; ours point_count copied to edi and spline in ecx (eax lost to the memset zero temp #166, c2trace registers). Spline needs more priority without moving the stores"
 0x00551db0,EvaluateSplineXZIntersection,12-20: second==NULL tested first (91.95); full Android body with block-scoped consts and inline NuVecDist args (65.84),"register choice of the four pointer params (retail esi=first, edi=first_position, ebx=second_position; 34 spots follow); c2trace registers not run yet"
 0x00552020,OutSideSplineArea,,
@@ -258,7 +258,7 @@ address,name,tried,lead
 0x005788f0,Levels_ConfigureList,"in_level_config = 1 at the top of the level_start block (86.17 -> 86.24, not kept)","store scheduling only: in the level_start defaults retail emits every -1 (eax) and float store first, then in_level_config = 1, then the zero (bl) and immediate stores; ours keeps source order. Source cause unknown"
 0x00579e70,LevelObjects_InitForGame,,
 0x0057bd50,CutScene_Configure,"12-20: looked at, not changed","10 spots: one scratch swap (the slot pointer ecx vs the -1 constant edx; retail the reverse) carried through the 6-entry loop and later stores; scratch rotation, no source lead"
-0x0057c110,CutScenesLoadListed,,
+0x0057c110,CutScenesLoadListed,read only (earlier rounds: no gain),"retail keeps initial (= *mark) in ebp and saves it to a stack slot at once; the 0x193 align uses a copy (mov edx,eax; add) where ours adds in place; slot/register residue"
 0x0057c3e0,CutScenes_Load,,
 0x0057d3a0,CutScene_DrawCharacter,,
 0x0057ef50,CutScenes_Update,12-20: analysed only,"HUB_LDATA: retail loads it into edx right after the fade and the StoppedFn call and keeps it (5 loads, PRE across the skip_level arms), ours 3; NewCutScene inlined in the else arm (0x57c970 find + list append). 77 spots of register residue (zero in ebp vs esi from entry)"
@@ -428,7 +428,7 @@ address,name,tried,lead
 0x0061a8c0,eduiGradPickRead,,
 0x0061b470,eduicbRenderColourPick,12-20: Android marker_mid = y + (bar_height >> 1) with (mid << 3) - 8 86.59 -> 85.78 (lea count now as retail but a sar retail lacks; reverted),"121 spots: retail frame +4 (one more local), retail forms middle-8 as lea [eax*4-8] from y + bar*2 (ours sub after shift), add -2/-1 for x-2 / x-1"
 0x0061bb10,eduicbRenderGreyPick,,
-0x0061cb40,eduiRenderGraphLine,,
+0x0061cb40,eduiRenderGraphLine,12-20: bottom as an expression argument to the inlined EduiRndrLine2di (same code),"retail evaluates bottom (fheight * bound, ftol, <<3 as three adds) before the inlined edui_donotdraw test, ours sinks it into the draw arm; plus graph/height in ebx/ebp swapped. Android has no debug-bound half"
 0x0061cd60,eduicbRenderGraph,,
 0x0061d990,eduicbProcessSlider,12-20: l2 read after the global stores 99.29 -> 99.19; stores swapped no change; field reads instead of l2 97.02 (all reverted),2 spots: retail schedules fld1 before the l2 byte load in the else arm; scheduler order
 0x0061dd30,eduicbRenderSlider,12-20: Android bottom/top (no y += height) 97.85 -> 92.02; top declared before marker 94.73 (reverted),"5 spots: retail computes bottom (y+height in eax, then edi) before the marker conversion; ours builds bottom in edi in place after it. Same in eduicbRenderSliderInt (8 spots). Scheduling/temp register, no source lead"
