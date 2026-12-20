@@ -694,6 +694,11 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
 - `lea r, [items - 0x10]` after the cursor step where ours keeps the old cursor (`lea r, [items]`): the
   step comes first and the element is taken back from it, `list->items++; first = list->items - 1;`, not
   `first = list->items++;` (`NuDisplayListBurstRndrSpecial`, as its sibling `DisplayListProcessGeomPC`).
+- `fst [slot]; fld [slot]` of the same x87 value before each inlined operator call, where ours keeps it
+  on the stack: the argument of the inlined by-value `f32` parameter is an expression, written again at
+  each call (`v * (1.0f - t)`; VC8 computes it once but stores each copy to the parameter's slot), not a
+  local computed once (`f32 complement = 1.0f - t;`); a plain variable argument such as `t` is not stored
+  (`BezierLineLength` with t 75 -> 94, `BezierLinePos` 80 -> 97).
 
 ## Unexplained
 

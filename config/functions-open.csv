@@ -241,7 +241,7 @@ address,name,tried,lead
 0x00554e30,GizSpinner_Push,,
 0x00555a70,GizSpinner_GetBestBoltTarget,,"70 spots from the entry on: world pointer in edi (retail) vs esi, v000 copy into target_position ordered differently; 5 more instructions in retail"
 0x005568e0,GizSpinners_Update,,
-0x0055ad70,LoadGizmoSys,,
+0x0055ad70,LoadGizmoSys,no source change (register residue only),"register residue (2 spots): retail forms &system->sets[type_id] with lea into eax before loading data (no address folding), plus loop alignment padding; no source lead"
 0x0055f470,WorldInfo_ReArrangeBuffers,,
 0x00560b60,AddGameMsg,,
 0x00565230,GameDisplaySettings,,
@@ -268,7 +268,7 @@ address,name,tried,lead
 0x00589ac0,CharConfig_ConfigureAll,"12-19 b2: Android arena/end/perm locals for the no-pak arm (A3 76.9% but retail pushes constants per arm, so not original; reverted)","retail = our if/else call pairs, tail merged by FgDoCommonTailMerge (one call per pass); ours keeps 3 extra copies because the game_keywords load (mov edx) is scheduled before the pushes in one copy ([esp+0x28]) and after in the other; retail keeps game_keywords in EBX plus a stack copy"
 0x0058ef70,GizDrawBuildItPiece,,
 0x005912e0,GizBuildIts_LateUpdate,,
-0x00592ed0,Customiser_AddPartAccessories,,
+0x00592ed0,Customiser_AddPartAccessories,category 0 hat tests as two nested ifs (no change),register residue: retail keeps customiser->save in eax and recomputes side*7 for the pieces[0] read; ours keeps &save[side] in ecx (CSE of the whole address). Sibling Customiser_AddCustomAccessories uses a pieces local
 0x005931a0,Customiser_LoadAll,,
 0x005939a0,Customiser_Configure,,
 0x00594c30,Collection_Draw,,
@@ -330,7 +330,7 @@ address,name,tried,lead
 0x005d2d10,NuTexAnimEnvProc,"Android form (cases break, one shared clamp tail after the loop): 90.05, worse; WAIT falling into END: same code","only the last tail differs: retail pops ebp before the jge (epilogue scheduled into the clamp), ours after"
 0x005d36d0,NuHGobjEval,,
 0x005d49b0,NuHGobjRndrRandShadowSurfacePoints,i16 *slot = &counts[index] pointer local: same code,B3: retail tests counts[index] in si but re-reads n with movsx [lea'd address] after the matrix call; ours keeps it in ebx
-0x005d5500,NuCameraBuildClipPlanes,,
+0x005d5500,NuCameraBuildClipPlanes,AxisClipNearFarPlanes.m31 = CameraNearClipPlane.w instead of near_w (98.89 -> 94.89),x87 stack residue only (4 spots): retail pops near_w at the m31 store (fstp) and reloads m31 for the m33 fabs; ours keeps it on the stack (fst) because one more value is live at that point
 0x005d59b0,NuCameraClipTestExtentsGeneric,,
 0x005d69a0,NuCameraClipTestExtentsAxisAligned,,
 0x005d7b30,NuHtmlHLineGraph,,
@@ -525,9 +525,9 @@ address,name,tried,lead
 0x006bbec0,EdDrawPolyArrow,"all 6 term orders of the length sum, VuVecLength helper (identical code)",x87 load order of delta.x/delta.y (operand hash)
 0x006bc200,EdDrawPolyAxis,"width once (Android); separate axis local for rows 1-2 (C1 -> D0, 91.4 -> 99.7); tip = sum struct copy worse; decl order inert",slot tie: retail tip below sum (both 21 refs); no natural extra tip ref found
 0x006bce50,?GetAxisLocators@EdManipulator@@QAEXAAUVuVec@@PAU2@PAUVuMtx@@@Z,12-20: __declspec(align(16)) sum and product in the unit operator+ and operator*: 91.37 to 92.69 but their out-of-line copies (29 B each) fall 95/97 to 49/55 (not kept),"retail aligns the frame (push ebp, and esp -16, 0x30) and keeps the operator+ result and the * 0.5f product as two 16-byte stack temporaries, copying the product's unset w into points[4..6].w; ours has no aligned frame and folds the temporaries. The aligned temporaries must come from this caller (an aligned VuVec local or another aligned value), not from the operators"
-0x006bf350,?BezierLineLength@@YAMAAUVuVec@@000@Z,,
-0x006bf710,?BezierLineLength@@YAMAAUVuVec@@000M@Z,,
-0x006bfaa0,?BezierLinePos@@YAHAAUVuVec@@0000M@Z,,
+0x006bf350,?BezierLineLength@@YAMAAUVuVec@@000@Z,"sqrt result into length, then length = first half; length += second half (98.32 -> 99.11, f32 slots as retail)",slot offsets only: retail VuVec temporaries of operator+/- are 16-aligned (0x10) with length at 0xc; ours are at 0xc. Same cause as GetAxisLocators (aligning the operators breaks their out-of-line copies)
+0x006bf710,?BezierLineLength@@YAMAAUVuVec@@000M@Z,"static inline BezierLerp(a, b, t) helper with its own complement (not inlined: call, 0%); operator*(const VuVec &, const f32 &) (no change here, GetAxisLocators -1.8); (1.0f - t) written at each product instead of the complement local: 75.12 -> 94.05",x87 operand order only on the points[3] line (retail loads points[0].x from the stack copy before the complement)
+0x006bfaa0,?BezierLinePos@@YAHAAUVuVec@@0000M@Z,(1.0f - t) written at each product instead of the complement local: 79.68 -> 97.32,"x87 operand order only on the points[3] line, as BezierLineLength with t"
 0x006c0180,?DrawBezierLine@@YAXAAUVuVec@@000PAUnumtl_s@@H@Z,,
 0x006c3240,?Update@EdInputContext@@QAEXPAUnucamera_s@@PAUFRAME_PAD@@M_N@Z,,
 0x006c4600,?SelectAxis@EdManipulator@@QAEHAAUEdInputContext@@AAUVuVec@@11PAUVuMtx@@@Z,,

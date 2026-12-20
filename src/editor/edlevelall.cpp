@@ -4405,11 +4405,11 @@ f32 BezierLineLength(VuVec &start, VuVec &first_control, VuVec &end, VuVec &seco
     VuVecCopy(points[4], (points[0] + points[2]) * 0.5);
     VuVecCopy(points[5], (points[3] + points[4]) * 0.5);
     VuVec error = (start + end) * 0.5 - points[5];
-    f32 length;
-    if (!(NuFsqrt(error.x * error.x + error.y * error.y + error.z * error.z) < BezierLineTolerance) &&
-        bezierline_depth < BezierLineMaxDepth) {
+    f32 length = NuFsqrt(error.x * error.x + error.y * error.y + error.z * error.z);
+    if (!(length < BezierLineTolerance) && bezierline_depth < BezierLineMaxDepth) {
         bezierline_depth++;
-        length = BezierLineLength(start, points[1], points[5], points[3]) + BezierLineLength(points[5], points[4], end, points[2]);
+        length = BezierLineLength(start, points[1], points[5], points[3]);
+        length += BezierLineLength(points[5], points[4], end, points[2]);
         bezierline_depth--;
         return length;
     }
@@ -4420,14 +4420,13 @@ f32 BezierLineLength(VuVec &start, VuVec &first_control, VuVec &end, VuVec &seco
 
 /* Length of the segment from its start to parameter t. */
 f32 BezierLineLength(VuVec &start, VuVec &first_control, VuVec &end, VuVec &second_control, f32 t) {
-    f32 complement = 1.0f - t;
     __declspec(align(16)) VuVec points[6];
-    VuVecCopy(points[0], first_control * t + second_control * complement);
-    VuVecCopy(points[1], start * t + first_control * complement);
-    VuVecCopy(points[2], second_control * t + end * complement);
-    VuVecCopy(points[3], points[1] * t + points[0] * complement);
-    VuVecCopy(points[4], points[0] * t + points[2] * complement);
-    VuVecCopy(points[5], points[3] * t + points[4] * complement);
+    VuVecCopy(points[0], first_control * t + second_control * (1.0f - t));
+    VuVecCopy(points[1], start * t + first_control * (1.0f - t));
+    VuVecCopy(points[2], second_control * t + end * (1.0f - t));
+    VuVecCopy(points[3], points[1] * t + points[0] * (1.0f - t));
+    VuVecCopy(points[4], points[0] * t + points[2] * (1.0f - t));
+    VuVecCopy(points[5], points[3] * t + points[4] * (1.0f - t));
     return BezierLineLength(start, points[1], points[5], points[3]);
 }
 
@@ -4437,13 +4436,12 @@ i32 BezierLinePos(VuVec &result, VuVec &start, VuVec &first_control, VuVec &end,
     f32 step = 0.25f;
     __declspec(align(16)) VuVec points[6];
     for (i32 count = 0; count < 256; count++) {
-        f32 complement = 1.0f - t;
-        VuVecCopy(points[0], first_control * t + second_control * complement);
-        VuVecCopy(points[1], start * t + first_control * complement);
-        VuVecCopy(points[2], second_control * t + end * complement);
-        VuVecCopy(points[3], points[1] * t + points[0] * complement);
-        VuVecCopy(points[4], points[0] * t + points[2] * complement);
-        VuVecCopy(points[5], points[3] * t + points[4] * complement);
+        VuVecCopy(points[0], first_control * t + second_control * (1.0f - t));
+        VuVecCopy(points[1], start * t + first_control * (1.0f - t));
+        VuVecCopy(points[2], second_control * t + end * (1.0f - t));
+        VuVecCopy(points[3], points[1] * t + points[0] * (1.0f - t));
+        VuVecCopy(points[4], points[0] * t + points[2] * (1.0f - t));
+        VuVecCopy(points[5], points[3] * t + points[4] * (1.0f - t));
         points[5].w = 1.0f;
         f32 length = BezierLineLength(start, points[1], points[5], points[3]);
         f32 difference = distance - length;
