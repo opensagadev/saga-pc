@@ -22358,7 +22358,7 @@ void DrawAlphaImage(i32 rows, i32 cols, NUMTL *material, i32 use_pixel_offsets, 
     f32 scale_delta = far_scale - near_scale;
     f32 angle_delta = far_angle - near_angle;
     RENDER_POST_VIEWPORT_PREFIX saved_prefix = RenderPostViewportPrefix;
-    __declspec(align(16)) NUCAMERA camera;
+    NUCAMERA camera;
     static f32 pixelOffsetX = 0;
     static f32 pixelOffsetY = 0;
     static i32 first = 1;
@@ -22406,7 +22406,7 @@ void DrawAlphaImage(i32 rows, i32 cols, NUMTL *material, i32 use_pixel_offsets, 
         const i32 strip_row = row > 0;
         NuPrim2DBegin(13, 7, material);
         for (col = 0; col < cols; ++col) {
-            NUVEC4 direction;
+            __declspec(align(16)) NUVEC4 direction;
             u32 colour;
             i32 alpha;
             f32 brightness;
