@@ -436,7 +436,7 @@ void GizmoPickup_CollectCoin(WORLDINFO *world, NUVEC *position, i32 type_index, 
     if (multiplier > 0) {
         sprintf(text, "x%i", multiplier);
         message = AddGameMsg_Default;
-        message.scale = message.target_scale = 2.0f;
+        message.target_scale = message.scale = 2.0f;
         message.duration = 0.25f;
         message.text = text;
         message.position = position;
