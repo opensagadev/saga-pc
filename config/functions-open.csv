@@ -237,7 +237,7 @@ address,name,tried,lead
 0x00552020,OutSideSplineArea,,
 0x00552520,VecRotateAxis,sz/sy operand swaps inert,"x87 stack scheduling (retail +2 instructions: fld sine kept, fmulp); f64 temps match"
 0x005549e0,?GizSpinner_WithinOutput@@YAHPAUGIZSPINNER_s@@@Z,,
-0x00554e30,GizSpinner_Push,,
+0x00554e30,GizSpinner_Push,read only (Android form uses gotos into shared stop/rotate tails),A2: retail one fewer conditional branch and one fewer anim_set->object_count byte read than our stop-flag form; Android merges the paths with gotos (not allowed); a goto-free shape with shared tails not found
 0x00555a70,GizSpinner_GetBestBoltTarget,,"70 spots from the entry on: world pointer in edi (retail) vs esi, v000 copy into target_position ordered differently; 5 more instructions in retail"
 0x005568e0,GizSpinners_Update,,
 0x0055ad70,LoadGizmoSys,no source change (register residue only),"register residue (2 spots): retail forms &system->sets[type_id] with lea into eax before loading data (no address folding), plus loop alignment padding; no source lead"
@@ -429,7 +429,7 @@ address,name,tried,lead
 0x0061b470,eduicbRenderColourPick,12-20: Android marker_mid = y + (bar_height >> 1) with (mid << 3) - 8 86.59 -> 85.78 (lea count now as retail but a sar retail lacks; reverted),"121 spots: retail frame +4 (one more local), retail forms middle-8 as lea [eax*4-8] from y + bar*2 (ours sub after shift), add -2/-1 for x-2 / x-1"
 0x0061bb10,eduicbRenderGreyPick,,
 0x0061cb40,eduiRenderGraphLine,12-20: bottom as an expression argument to the inlined EduiRndrLine2di (same code),"retail evaluates bottom (fheight * bound, ftol, <<3 as three adds) before the inlined edui_donotdraw test, ours sinks it into the draw arm; plus graph/height in ebx/ebp swapped. Android has no debug-bound half"
-0x0061cd60,eduicbRenderGraph,,
+0x0061cd60,eduicbRenderGraph,"12-20: Android plot_bottom local for the 7 (plot_y + graph_height) uses (85.85, distance 2)","register/slot: retail spills total_width to a slot at once and computes graph_width with mov+add, ours keeps total_width in ecx and uses lea (the B1 lea hint); total_height likewise"
 0x0061d990,eduicbProcessSlider,12-20: l2 read after the global stores 99.29 -> 99.19; stores swapped no change; field reads instead of l2 97.02 (all reverted),2 spots: retail schedules fld1 before the l2 byte load in the else arm; scheduler order
 0x0061dd30,eduicbRenderSlider,12-20: Android bottom/top (no y += height) 97.85 -> 92.02; top declared before marker 94.73 (reverted),"5 spots: retail computes bottom (y+height in eax, then edi) before the marker conversion; ours builds bottom in edi in place after it. Same in eduicbRenderSliderInt (8 spots). Scheduling/temp register, no source lead"
 0x0061dfd0,eduicbRenderSliderInt,"12-20: looked at with eduicbRenderSlider, not changed","8 spots: same bottom scheduling as eduicbRenderSlider (retail lea eax/lea edi before the marker fild/fstp), plus marker operand order"
