@@ -501,14 +501,17 @@ f32 GetVehicleHoverHeight(GAMEOBJECT *object, f32 *separation_offset) {
             correction = 0.0f;
         }
         if (object == Player[0]) {
-            adjusted_height = height + offset;
+            height = height + offset;
             if (separation_offset != NULL) {
                 *separation_offset = offset;
             }
-        } else if (separation_offset != NULL) {
-            *separation_offset = -offset;
+        } else {
+            height = height - offset;
+            if (separation_offset != NULL) {
+                *separation_offset = -offset;
+            }
         }
-        height = correction + adjusted_height;
+        height = correction + height;
     } else if (separation_offset != NULL) {
         *separation_offset = 0.0f;
     }
