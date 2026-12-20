@@ -747,10 +747,11 @@ void GizPanel_MoveCode(WORLDINFO *world, GAMEOBJECT *object, i32 use) {
     if (object->player.use_cooldown > 0.0f) {
         object->player.use_cooldown -= FRAMETIME;
     }
+    i8 context = object->player.character_context;
     PanelStormActive = 0;
     PanelDroidActive = 0;
     PanelBountyHunterActive = 0;
-    if (object->player.character_context == CHARACTER_CONTEXT_INTERFACE && object->player.grapple != NULL) {
+    if (context == CHARACTER_CONTEXT_INTERFACE && object->player.grapple != NULL) {
         if (object->character_model->model_data_b[object->player.context_animation] == NULL ||
             AnimPlaying(&object->anim_packet, object->player.context_animation, 1, 0) != NULL) {
             object->player.context_hover_target_y += FRAMETIME;
