@@ -2836,13 +2836,16 @@ extern "C" {
 extern "C" void PcKeyDown(i32 scan_code) {
     PcPressedScanCodes[scan_code] = 1;
     i32 modifiers = 0;
-    if (PcPressedScanCodes[42] || PcPressedScanCodes[54]) {
+    u8 shift = PcPressedScanCodes[42];
+    u8 ctrl = PcPressedScanCodes[29];
+    u8 alt = PcPressedScanCodes[184];
+    if (shift || PcPressedScanCodes[54]) {
         modifiers = 1;
     }
-    if (PcPressedScanCodes[29] || PcPressedScanCodes[157]) {
+    if (ctrl || PcPressedScanCodes[157]) {
         modifiers |= 2;
     }
-    if (PcPressedScanCodes[184]) {
+    if (alt) {
         modifiers |= 4;
     }
     switch (scan_code) {
