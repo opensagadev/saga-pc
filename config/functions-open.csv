@@ -256,7 +256,7 @@ address,name,tried,lead
 0x00574e50,GetParentMenuID,,
 0x00575920,Door_FindByIndex,,
 0x00577950,Minicam_Update,Cause of distance 6: retail keeps two copies of the end-cut tail (CalcCamPos ObstacleCamEnd GameCam mode Reset MiniCutCam Reset) because its GameCam temp is edx in the first copy and eax in the second; ours has eax in both so VC8 cross-jumps them. Mode case: store target_pitch first then read it back after start_pitch gives retail's case code (dist 6 kept). No effect or worse: Android local order (6) and u16 target_pitch locals (6 to 8) and switch on type local (6) and while cur test before done (20) and per-case increment with continue and no done flag (15 but end tails split),Register cause: current_command (MiniCam+0x381) has priority 20 and loses ecx to the switch index temps (60 and 44) so it lands in edx and the end-cut GameCam temp cannot take edx; retail has cur in ecx and switch temps in edx. Also retail keeps pitch_rate and focus on the stack in the loop where our retry pass gives them edi and esi. Find a loop form that raises cur priority by about 40 or removes the case-block lifetime
-0x005788f0,Levels_ConfigureList,,
+0x005788f0,Levels_ConfigureList,"in_level_config = 1 at the top of the level_start block (86.17 -> 86.24, not kept)","store scheduling only: in the level_start defaults retail emits every -1 (eax) and float store first, then in_level_config = 1, then the zero (bl) and immediate stores; ours keeps source order. Source cause unknown"
 0x00579e70,LevelObjects_InitForGame,,
 0x0057bd50,CutScene_Configure,,
 0x0057c110,CutScenesLoadListed,,
@@ -303,7 +303,7 @@ address,name,tried,lead
 0x005c1880,@NuQuatMulAligned@12,,"read only: besides the SSE register choice and schedule (retail multiplies a*p after both shuffles), retail returns with plain ret (caller pops the out pointer) while __fastcall gives ret 4: the calling convention itself is not reproduced, so the function cannot be exact in this form"
 0x005c3da0,PostBlur7x7High,"12-19 b3: work-texture sampler block written on the global without the texture local (B3, global re-read after calls; worse)","B1: retail reads PCGraphicsPostEffectWorkTexture into EAX, tests it, then copies to EBX (ours loads EBX directly); the input = textures + first_lod + lod - 1 address arithmetic keeps lod in ECX and adds in place (register choice)"
 0x005c4550,PostBlur7x7Direct,,
-0x005c4b10,PostGaussianKernel,,
+0x005c4b10,PostGaussianKernel,"PostGaussianWeight((f32)i, (f32)j, 1.0f) instead of x, y (88.92 -> 85.70)","retail has a 16-aligned ebp frame (and esp, -16; frame 0x24 vs 0x18) with no aligned local in our source, keeps i in a stack slot (fild [esp+0xc]) and stores x/y to slots before the inlined weight; an aligned local (NUVEC4 tap?) is missing"
 0x005c5470,?IsOccludedSphere@OccluderSet@@QAE_NPBUnuvec_s@@M@Z,"12-20 delta = projected - first as an aligned NUVEC4 (operator-, as the OBB sibling): retail frame 0x94 reached, B4 -> B3 (91.47 -> 91.15)",retail keeps edge + 1 in EBX as the induction variable with two byte-offset IVs (0 and 0x30) for start/mirrored start; ours keeps edge
 0x005c5750,?IsOccludedOBB@OccluderSet@@QAE_NPBUnuvec_s@@0PBUnumtx_s@@@Z,,
 0x005c6dc0,?TestBox@PCFrustumClipSet@@QAE_NPBUnuvec_s@@0H@Z,,
@@ -425,7 +425,7 @@ address,name,tried,lead
 0x00616230,?Push@NetworkObjectManager@@QAEHPBUNetworkObject@@PAVNetReplicator@@AAUReplicatorData@@PAUNetPeerPush@1@@Z,,7 spots: scratch rotation in inlined Write16 calls (eax/ecx/edx)
 0x006165f0,?Receive@NetworkObjectManager@@UAEXUNETMESSAGE@@EABVV2Peer@@@Z,Read8 read_offset + GetBytes() order inert,1 spot: add operand dest in inlined Read8 (commutative hash)
 0x00617790,??1FtpFileArray@@QAE@XZ,,
-0x00619a40,eduicbRenderCheck,,
+0x00619a40,eduicbRenderCheck,no source change,register/schedule residue after the box call (retail reloads x into edi; ours into edx and keeps the add esp later); frame retail 8 larger (one more 8-byte local or f64 temp)
 0x0061a8c0,eduiGradPickRead,,
 0x0061b470,eduicbRenderColourPick,,"121 spots: retail frame +4 (one more local), retail forms middle-8 as lea [eax*4-8] from y + bar*2 (ours sub after shift), add -2/-1 for x-2 / x-1"
 0x0061bb10,eduicbRenderGreyPick,,
@@ -476,7 +476,7 @@ address,name,tried,lead
 0x0066cc60,TerrainPlatformNewUpdate,,
 0x0066d3a0,TerrDraw,,
 0x0066d720,TerrDrawSitu,,
-0x0066ed90,TerrainSkin,,
+0x0066ed90,TerrainSkin,no source change,"default arm: retail copies position->x and ->y into point through scalar slots (fld; fstp [esp+0x1c]; fld; fstp point.x), like by-value arguments of an inlined helper; frame retail 0x10 larger; weight / 10.0 as fidivr from the ftol slot"
 0x0066f170,SkinPlatform,,
 0x00670640,NewScan,cursor full chain to scan_words[1] (13 to 4). visible local plus one continue (4 to 1). count down on i32 count (1 to 0). batch set in each arm not shape += count. scene_object test via matrix macro. dropping shape_count = 0 after the oldest pass: registers closer but slots shift (97.56). platform_index = 0 before the if and chained or cast stores: no change. terminator stores = shape_count after the reset: identical code. shape_count = 0 moved later in the oldest block or first in the else arm (97.28) or terminator order as Android or group_header = cursor++: no gain,tracer pass 16 (else arm plus oldest end plus platform entry): const 0 #a4 benefit 2 allowed only ebp (ebx blocked by shape_count in the else entry) so group_header #b1 there pays ebp+200 and takes edi. Retail: group_header ebp over cell loop finish and oldest end and the zero split per block (ebx at the oldest end and edx at the platform entry). Benefit 2 reads as six memory stores (shape_count slot and two terminators at the oldest end and platform_index and two final terminators) minus four loads. Needs that piece at 0 or below or ebx allowed to it
 0x00671750,NewScanRot,,
@@ -491,7 +491,7 @@ address,name,tried,lead
 0x00679310,TerrainPlatformEmbedded,,
 0x0067af00,CubeImpact,,
 0x0067b280,NewRayCast,,"3 spots: scratch rotation after HitTerrain (retail eax, ours ecx) though the tail is identical to exact NewRayCastPlatForm"
-0x0067b430,NewRayCastScaleYMask,,
+0x0067b430,NewRayCastScaleYMask,no source change,instruction scheduling only (fld of constants placed one store later/earlier than retail); no source lead
 0x0067b9b0,NewRayCastMask,,
 0x0067bb40,NewRayCastSet,,
 0x0067bcd0,NewRayCastSetMask,,
