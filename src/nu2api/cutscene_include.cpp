@@ -4579,13 +4579,11 @@ extern "C" {
                                 instance->flags_88 |= NUGCUTSCENE_INST_ADVANCING;
                                 instance->current_frame += overflow;
                             } else if (instance->chained_instance != NULL) {
-                                INSTNUGCUTSCENE *next;
                                 overflow = 1.0f - instance->current_frame;
                                 instNuGCutSceneEndFirstFrame(instance);
                                 instNuGCutSceneStart(instance->chained_instance);
-                                next = instance->chained_instance;
-                                next->current_frame += overflow;
-                                instNuGCutSceneClipTest(next);
+                                instance->chained_instance->current_frame += overflow;
+                                instNuGCutSceneClipTest(instance->chained_instance);
                                 instNuGCutSceneUpdate(instance->chained_instance, 0, skip, elapsed);
                                 instance->chained_instance = NULL;
                                 return;
@@ -4662,16 +4660,14 @@ extern "C" {
                                 instance->flags_88 |= NUGCUTSCENE_INST_ADVANCING;
                                 instance->current_frame += overflow;
                             } else if (instance->chained_instance != NULL) {
-                                INSTNUGCUTSCENE *next;
                                 overflow = instance->current_frame - ((f64)scene->duration - 1.0);
                                 if (overflow > scene->duration) {
                                     overflow = 0.0f;
                                 }
                                 instNuGCutSceneEnd(instance);
                                 instNuGCutSceneStart(instance->chained_instance);
-                                next = instance->chained_instance;
-                                next->current_frame += overflow;
-                                instNuGCutSceneClipTest(next);
+                                instance->chained_instance->current_frame += overflow;
+                                instNuGCutSceneClipTest(instance->chained_instance);
                                 instNuGCutSceneUpdate(instance->chained_instance, 0, skip, elapsed);
                                 instance->chained_instance = NULL;
                                 return;
