@@ -2260,10 +2260,10 @@ extern "C" i32 ItemMenu(void *menu) {
         ShopInOutScale = 0.0f;
         picked = ShopLastItem;
         ShopSlideTimer = 0.125f;
-        ++ShopMenuLevel;
-        ShopMenuParent[ShopMenuLevel] = menuptr;
         ShopSubMenu = 0;
         ShopEaseSubIn = 1;
+        ++ShopMenuLevel;
+        ShopMenuParent[ShopMenuLevel] = menuptr;
         if (TopShelf[ShopLastItem].type == SHOP_SHELF_CODES) {
             memset(ShopUserCode, 'A', sizeof(ShopUserCode));
             ShopMenu = 11;
