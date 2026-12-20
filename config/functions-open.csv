@@ -353,7 +353,7 @@ address,name,tried,lead
 0x005e4280,NuRndrArenaAddEdgeVolumes,,
 0x005e54b0,NuChecksumAsHex,,
 0x005e5630,NuTexDestroy,"Android order (ref > 0 first, return) 48.9; NuTextureGetDimensions in the destroy call (identical); Android order (ref > 0 first, return) 48.9; NuTextureGetDimensions in the destroy call, GetRefCount/RemoveReference without locals (all identical)",retail keeps the table base in ECX and copies the entry to ESI in the RemoveReference arm (ours: one temporary #a5 in EAX for both inlines; c2trace registers); inlined into NuGScnRemove and NuGScnReadForMultiRender
-0x005e5a80,PostShadowCopyVectors,,
+0x005e5a80,PostShadowCopyVectors,12-20: for loops on in<end with out++/in++ in the header or the body: identical code. index loop out[i].x = in[i].x: 0.00. NUVEC4::Set member per element: 37,retail unrolls with a second pointer pair (in+0x18 and out+0x18) for the y z w fields while x goes through the plain in and out pointers; ours uses one pointer each. Something makes x a different address expression from y z w (union member path or a cast pointer)
 0x005e5d80,?render@NuMainFilterGen@@UAEXXZ,,
 0x005e6a80,NuPostEffectRender,,
 0x005e6e60,PostBlurGaussianChain,"input pointer as textures[first_lod + lod - 1], parenthesised and swapped operands (no change); output pair as if/else (worse)","register residue in the lod != 0 arm (first_lod + lod into eax, textures second); the three blur-chain preludes (7x7High, 7x7Direct, Gaussian) all differ the same way"
@@ -468,7 +468,7 @@ address,name,tried,lead
 0x00653f40,GenDebIndexRadialRotor,,
 0x006561d0,AddVariableShotDebrisEffectTimed5,,
 0x00657110,DebrisProcessControlChunks,Top-level state tests turned from if plus continue into one else-if chain (distance 8 to 6: 2/9 tail direction and release tails fixed). Case 5 written with an else Release on each failed test instead of continue (6 to 1). Android form with shared Add at the bottom and else continue: inlined the shared call. Both nested and && forms of case 5 give distance 1; nested has the better percent. Swapping the interval arms gave jp instead of jnp,Retail has one Release in case 5 reached by all three failed tests with x87 pops chained in front (lifetime fail first) and case 6 keeps its own Release; ours has two copies and case 6 jumps into one. A single Release after continue merges the case 5 Add call with the 0/7 Add call so find what keeps them apart
-0x00657a00,DebrisTimeSlip,,
+0x00657a00,DebrisTimeSlip,"12-20: particle start_time -= 800.0f, = x - 800.0, = (f32)(x - 800.0), via an f32 time local, or through *(f32 *)& (Android may_alias form): identical code each. Android key pointer local: 69.30 -> 55.49","key fields and tests already match; only the two particle loops differ: retail rounds each result through one f32 stack slot (fstp [esp+0x14] / fld / fstp field, frame 8) after reloading debkeydata and the chunk pointer, ours stores straight through a lea. Android needed a may_alias cast here, so the original particle type of the chunk may differ from DEBRISPARTICLE (a union or a second struct)"
 0x0065b830,edbitsDrawBasicCube,,
 0x0065e0e0,edgraCalculatePage,,
 0x0066b0c0,edppFindAllSounds,,
@@ -548,15 +548,14 @@ address,name,tried,lead
 0x006d0240,?Save@LevelEditor@@QAEHXZ,,
 0x006d0a40,?ProcessMenu@PropertyTool@@QAEHAAUEdInputContext@@@Z,,
 0x006d0fe0,?SerialiseObjects@EdRegistry@@QAEXAAVEdStream@@PAU1@@Z,,
-0x006d1950,?UpdateSelectedObjects@ClassEditor@@QAEXAAUEdInputContext@@@Z,,
 0x006d2a20,?Process@CursorTool@@UAEHAAUEdInputContext@@@Z,"12-19 b2: start/direction reference locals declared first (retail keeps &ray_start/&ray_direction in EDI/EBX from entry), end sum per component through them, after copied field by field from first (no derived-to-base null check): A15 -> C0 97.9%; VuVec operator+ for end (temporary copy, worse); register pass: after = *first slicing copy (95.73, worse), reference assigned first (no gain)",D0: retail sinks the ClassObject ctor zero stores of ed_class and object into the else path (object stored at the join) and keeps reference's zero up front; ours stores all three zeros before the count test
 0x006d2cd0,?Process@ClassEditor@@UAEXAAUEdInputContext@@@Z,,
-0x006d3150,PcConfigureInputGraphicsCaps,,
+0x006d3150,PcConfigureInputGraphicsCaps,12-20: pixel read after the PcCapsConfigured store; no pixel local (field read at each test): identical code,"registers only: c2trace pass 1 gives original_class priority 2 (edx) over pixel -1 (esi); retail has pixel in edx and original_class in esi pushed late (push esi just before the class test, pop before NuLanguageGet). Needs original_class below pixel in priority"
 0x006d4070,?ExportConfig@PC_INPUT_RUNTIME@@QAEXHPAUPC_INPUT_CONFIG@@HHH@Z,"12-19 b2: active==3 arms write 'kind == AXIS ? 2 : 3' (setne), button test as the equality chain 2,3,1,7,4,5,6,12,13 retail tests: A6 -> D0 92.56; tried button/key merged arm with inner test (worse), commands field load order (anchor moves)","D0 scheduler residue: retail loads the three command bytes before the kind byte, ours interleaves"
 0x006d4880,?NormalizeAxisPair@PC_INPUT_RUNTIME@@QAEXPAF0@Z,,
 0x006d4a80,?fun_006d4a80@PC_INPUT_RUNTIME@@QAEIHI@Z,,
 0x006d5990,?PollKeyboard@NuKeyboardOwner@@QAEPAEXZ,,
-0x006d6a10,PcKeyDown,,
+0x006d6a10,PcKeyDown,"12-20: bool array, a u8 *keys local: identical code","volatile u8 PcPressedScanCodes[256] (definition and the PCInput.h extern) makes it EXACT (retail loads each key into cl and tests it, and keeps the store of 1 before the zero). Not landed: needs the volatile-other ceiling 73 -> 75 and the array is only written by the window procedure on the main thread, so it waits for an owner decision"
 0x006d7040,?ResolveAuxiliaryConflicts@PC_INPUT_RUNTIME@@QAEHHH@Z,,
 0x006d7350,?InstallDropInConfiguration@PC_INPUT_RUNTIME@@QAEEHH@Z,"removed the key copy local (same code, kept)",retail loads port into EBX before player_index into ESI at the second loop (same registers); load order of split pieces
 0x006d74e0,?SampleDevice@PC_INPUT_RUNTIME@@QAEHHPAUPC_INPUT_RAW_SAMPLE@@@Z,,

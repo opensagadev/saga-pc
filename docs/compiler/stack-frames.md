@@ -45,6 +45,11 @@ source:
   the top (`i32 packed = colour;`) and so died in the first block (`OccluderDrawTriangle`). A local
   that takes a parameter's slot in ours while retail gives it its own: the local was declared before the
   declaration that reads the parameter (`NetworkObjectManager::SendPushMessage`).
+- **A local loaded from a slot before any store to it.** Retail reading a pointer local from a slot
+  that holds a parameter or an earlier temporary (`mov ebx, [esp+0x24]` where ours has `xor ebx, ebx`)
+  and a frame 4 bytes smaller: the original left the local uninitialised (`void *previous;` assigned
+  only inside the loop), so it shares the slot and starts with whatever is there
+  (`ClassEditor::UpdateSelectedObjects`).
 - **Space nobody uses.** A frame larger by `4n` next to a loop of calls whose results ours discards: the
   results went into a local array that VC8 kept after removing the dead stores
   (`PC_INPUT_RUNTIME::SelectConfiguration`). A dead zero store into an otherwise unused slot: a small

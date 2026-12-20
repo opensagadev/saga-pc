@@ -10145,8 +10145,8 @@ void ClassEditor::UpdateSelectedObjects(EdInputContext &input) {
     ClassObjectListEntry *next;
     for (entry = selected_objects.first; entry != NULL; entry = next) {
         EdClassInterface *object_interface = entry->ed_class->object_interface;
-        void *selected = entry->object;
         next = entry->next;
+        void *selected = entry->object;
         void *object = object_interface->GetNextObject(NULL);
         while (object != NULL && object != selected) {
             object = object_interface->GetNextObject(object);
@@ -10187,7 +10187,7 @@ void ClassEditor::UpdateSelectedObjects(EdInputContext &input) {
     }
     if (input.GetPress(20) != 0.0f) {
         void *current = entry->object;
-        void *previous = NULL;
+        void *previous;
         i32 steps = 0;
         do {
             if (Editable(current, entry->ed_class, -1)) {
