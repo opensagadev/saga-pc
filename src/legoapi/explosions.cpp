@@ -150,7 +150,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
             if ((explosion->flags & EXPLOSION_KNOCKBACK) != 0) {
                 x = object->collision_position.x - explosion->position.x;
                 z = object->collision_position.z - explosion->position.z;
-                if (z == 0.0f && x == 0.0f) {
+                if (x == 0.0f && z == 0.0f) {
                     x = qrand() * (1.0f / 65535.0f) - 0.5;
                     z = qrand() * (1.0f / 65535.0f) - 0.5;
                 }
@@ -172,9 +172,9 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
                 continue;
             }
             if (explosion->owner != NULL && !(Arcade_GetMode(NULL) == 0 && (explosion->flags & 0x10010) != 0)) {
-                if (((object->player_index == -1 && explosion->owner->player_index == -1) ||
-                     (object->player_index != -1 && explosion->owner->player_index != -1 && target->player.shield_scale != 1.0f)) &&
-                    ((explosion->owner->flags_1f8 ^ object->flags_1f8) & 1) == 0) {
+                if (((object->player_index != -1 || explosion->owner->player_index == -1) &&
+                     (object->player_index == -1 || (explosion->owner->player_index != -1 && target->player.shield_scale != 1.0f)) &&
+                     ((explosion->owner->flags_1f8 ^ object->flags_1f8) & 1) == 0)) {
                     continue;
                 }
             }
