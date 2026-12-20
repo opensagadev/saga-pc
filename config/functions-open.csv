@@ -382,7 +382,7 @@ address,name,tried,lead
 0x005f9130,NuTexLoadBmp,12-20: while (--levels != 0) and u32 levels both give retail's jne but 99.81 -> 93.76 (registers of width/height/mips before the loop change),"1 spot: retail ends the mip size loop with test ebp,ebp; jne (unsigned or != 0 test), ours jg. The != 0 forms move mips/width/height to other registers from line 2234 on; find the counter form that keeps them"
 0x005f9740,fun_005f9740,,
 0x005faaf0,NuQFntAtlasReadPS,read only,load scheduling of a stack argument and lea of the y_scale field (register/scheduling)
-0x005fac80,NuQFntCreateFromBmp,,
+0x005fac80,NuQFntCreateFromBmp,"12-20 b21: text[i] index loop: B6 -> B3 (read counts match) but 96.40 -> 95.48, frame +4 and an index register, retail walks a pointer (add esi,2): not landed; micro tests (for/while/do, *t vs *t != 0, const u16 *) all CSE the loop-test load into the body","retail compares the loop test from memory (cmp word [esi],0 at entry and bottom) and reloads *text in the body (5 reads); ours carries the test load (movzx [ebx+2]) into the next iteration. Something between the test and the body blocks the CSE in retail; then the zero register (retail edi, ours esi)"
 0x005fb450,PCGraphicsResizePostEffectTextures,read only,"width kept in edx (scratch) in retail, ours in esi with an extra push; register choice"
 0x005fbd80,PcTransformDynamicGeometry,analysed only,zero kept in esi for the whole function (retail) + x87 operand order in the scale products (hash residue)
 0x005fc690,PCGeometrySortItems,"12-20: looked at, not changed","2 spots: retail pops the x87 pivot copy (fstp st0) before loading first at loop exit, ours after; scheduler order, no source lead"
