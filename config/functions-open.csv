@@ -77,7 +77,7 @@ address,name,tried,lead
 0x00468b50,GizForces_Update,,
 0x00469820,GizForce_FindBestForceTarget,"12-20 analysed only (Android form is a different game version: words[] array, clear flag)","retail spills oldest to the stack and keeps los in ebx; per-object index reads differ from the register choice, not a field re-read; register pass needed"
 0x0046a7f0,GizObstacle_CheckExcludeFlagsFn_LSW,,
-0x0046ad10,Pup_CollectCharKit,,
+0x0046ad10,Pup_CollectCharKit,read only,"scratch rotation from WORLD load on (eax/edx swapped, 6 spots)"
 0x0046b1d0,GizmoPickup_CollectCoin,,
 0x0046e290,GizPanel_Draw,"astromech base/animated as Android ternaries (? 0x107 : 0x106, ? 0x109 : 0x108): object identical, kept as the natural form",registers only: in the astromech arm retail computes base straight into esi (and/or) where ours computes in edx and copies; after that every scratch register in the body is rotated by one (ecx/edx/eax) and retail stores the panel->position address into a slot one push earlier
 0x0046eda0,GizPanel_MoveCode,,"retail reads flags_e20 & 0x1000 at the start of the interface branch into EDX (was clear), and at the end sets the bit when it is clear now OR was clear at the start, else returns; Android/ours test once. Source form unknown (inlined helper?)"
@@ -171,15 +171,15 @@ address,name,tried,lead
 0x004ef280,NuFree,12-20: memcmp directly in the if (80.62),"inlined memcmp byte tail of the tail compare: retail loads s1 first, ours s2 first (same flip as NuAllocCheckRecords header compare)"
 0x004ef450,NuAllocCheckRecords,"12-20: swapped memcmp args (97.36); memcmp directly in the if, no 'different' local (77.80)","inlined memcmp byte tail: retail loads s1 first (sub ebx,ebp) in the header compare, ours s2 first; tail compare matches; looks like temp-number order, no source lead"
 0x004ef5c0,NuAllocDumpRecords,12-20: i32 size local for requested_size: identical code (reverted),"5 spots: retail copies requested_size to esi before pushing it (mov esi, ecx; push esi) and keeps ecx for the lea; ours pushes ecx directly. Register copy choice, no source lead"
-0x004ef720,NuMemBufAlloc,,
+0x004ef720,NuMemBufAlloc,"12-20: buffer declared first, pool initialised at declaration, size + sizeof order: all same code","register tie: c2trace pool and size both priority 16, tie 14 vs 9 so ours pool=esi, size=edi; retail the other way; no source lever found"
 0x004efa40,NuAllocManagerAllocate,read only,"retail keeps size in EAX (the size == 0 return reuses it as NULL), ours ECX plus xor eax; size + 16 hoisted before the push in retail; register choice"
 0x004f37c0,NuPPUnpack,,
 0x004f8940,NuStrICmpWC,,
 0x004f9460,ParseCommandLine,"12-20: Android form on the argc/argv globals with the NuFileError checks (92.50->70.00), char *text local for the NULL test and first compare (same code)",Only difference: ours keeps *argument in ebx across the first NuStrICmp call (extra push ebx); retail tests it in eax and reloads [esi] for the PADPLAY compare. So retail did not CSE the load across the same-unit call
-0x004f9940,NuFileInitEx,,
+0x004f9940,NuFileInitEx,"12-20: unpack_file_pos = -1 first (same code); call to the unit's uncalled NuFileUnpackReset (same 3 stores, inlined: same code)","store scheduling: retail stores the two NULLs before the i64 -1 halves, ours the i64 first; source order does not change it"
 0x004fbb40,NuDatOpenEx,"12-19 b2: one buffering restore + return NULL for both failure paths (A8 -> B3; objdiff shows 8% from a shifted jump, structure fine); early 'if (arena == NULL) return' form worse (A9)","B3: retail places the arena == NULL failure block right after the inlined NuStrCpy loop (ours at the end); name_storage computed in place of name_len (add eax,0x10)"
 0x004febb0,bgPostRequestV,do_fn/ack_fn stores before the bitfield clear (Android order) 98.11 -> 95.66,retail loads do_fn/ack_fn args before the and on the volatile bitfield word; scheduling only
-0x004fecf0,bgPostRequest,,
+0x004fecf0,bgPostRequest,12-20: work_started/work_finished cleared after the fn stores (86.36),"scheduling: retail loads do_fn and ack_fn before the merged bitfield clear (and [esi+8],~3), ours clears first (2 spots)"
 0x004ffb20,NuTimeGetTicksPS,"12-20: wrap arm as counter + (MAX - base), MAX - base + counter, two statements, ULL constant: all the same code as (counter - base) + MAX","Retail wrap arm computes 0x7fffffffffffffff - NuTime_TickBase first in edi:esi (push edi; or edi, -1; sub; sbb from 0x7fffffff) and then adds the counter; VC8 folds every source order we tried into (counter - base) + MAX. The constant was probably not a literal in that expression"
 0x00503050,NuGCutCharAnimProcess,"separate NUVEC out temp for NuMtxGetScale at function scope (frame +12, 99.85)","only slots differ: retail copies scale from a NuMtxGetScale result slot that shares the low temporaries (Android returns NUVEC by value, so a compiler temporary) and orders angle before scale"
 0x00505200,CutTriggerEntryTest,12-20: analysed only,1 spot: x87 operand order of the fadd with [edi+4] (retail loads [edi+4] first)
@@ -325,7 +325,7 @@ address,name,tried,lead
 0x005cfe70,NuSpecialGetOnScreenFn,,
 0x005d0c50,NuQFntPrintLenW,,
 0x005d0d60,NuQFntPrintLenU,,
-0x005d2c70,?TextureAnimationCrossReferencePrivate@@YAXHPAUPC_TEXTURE_ANIM_ENV@@@Z,,
+0x005d2c70,?TextureAnimationCrossReferencePrivate@@YAXHPAUPC_TEXTURE_ANIM_ENV@@@Z,read only,"register choice: other in esi (retail) vs ecx (ours), 8 spots"
 0x005d2d10,NuTexAnimEnvProc,"Android form (cases break, one shared clamp tail after the loop): 90.05, worse; WAIT falling into END: same code","only the last tail differs: retail pops ebp before the jge (epilogue scheduled into the clamp), ours after"
 0x005d36d0,NuHGobjEval,,
 0x005d49b0,NuHGobjRndrRandShadowSurfacePoints,i16 *slot = &counts[index] pointer local: same code,B3: retail tests counts[index] in si but re-reads n with movsx [lea'd address] after the matrix call; ours keeps it in ebx
@@ -342,9 +342,9 @@ address,name,tried,lead
 0x005dc2f0,NuRndrTriStrip2di,12-20: a separate remaining counter copied from count inside the count > 0 guard: 92.11 to 93.31 (kept; retail keeps the counter in count's home slot after a register copy). for loop on i: 81.32; remaining initialised at its declaration: 86.97,"left: retail loads count into ecx and stores the counter after the pointer setup (positions in eax), ours loads it into eax and stores it at once; c2trace gives count and positions eax because count dies first in ours"
 0x005dc690,NuRndrSphereMtx,"12-20 Android for-header increments (same code); radius read after colour (worse 80.99); per-arm colour store form of NuRndrPrimSetColourLocal (Android nuprim_internal.h form) gives C0 here (85.65 -> 91.79) but costs NuRndrGrid, NuRndrLineStrip2d, the helper itself (-1415 B exact)","retail stores the converted colour in each arm (no tail merge): this function inlines a per-arm-store copy of the colour helper; a second helper copy would be invented, not landed. Rest after that: 57 register/slot spots (ebx/ebp/esi swap)"
 0x005de440,DisplayListLinkDynamicMtls,,
-0x005dee40,NuDisplaySceneDestroy,,
+0x005dee40,NuDisplaySceneDestroy,read only,scheduling of the loop pointer init around jle + register choice ebx vs ecx for a pushed arg (9 spots)
 0x005dfe80,NuDisplayListBurstRndrSpecial,"12-20: first and last item pointers as list->items++ then list->items - 1 (sibling DisplayListProcessGeomPC form, lea -0x10): distance 6 to 2, 87.91 to 93.86 (kept)","left: registers and layout: retail keeps object in a stack slot and ebx during the clip-range skip loop (mov ebx, ecx after the step) and reads handle from its slot for the scene load; the count-arm store and loop alignment jumps follow"
-0x005e0bd0,UpdateMaterialClipBitsPC,,
+0x005e0bd0,UpdateMaterialClipBitsPC,read only,"scheduling: retail computes current = material_used[flags & 1] before loading material_lists, ours loads [esi+0x54] first (14 spots follow)"
 0x005e1170,DrawAlphaGrid,,"slots only (180 spots, first: x0 retail esp+0x34 ours 0x3c): c2trace slots shows ties among x0/y0/x1 (11 refs), near/far_angle and far_scale (10), scale/angle_delta and y1 (9); the slot each gets follows the sort order inside a tie"
 0x005e2920,NuRndrArenaAddCylinderVolume,,
 0x005e3b50,NuRndrArenaAddEllipsoidVolume,12-20: analysed only,"Stack only: retail frame 0x27c vs 0x25c, v at +0x20, centre lower; retail has two unreferenced blocks (16 and 36 bytes = a NUVEC4 and a NUVEC[3] whose uses were optimised away, e.g. out-params of an inlined helper). Sibling NuRndrArenaAddCylinderVolume also 0x38 short (0x2b0 vs 0x278): look for a shared inline helper both used"
@@ -387,10 +387,10 @@ address,name,tried,lead
 0x005f9740,fun_005f9740,,
 0x005faaf0,NuQFntAtlasReadPS,read only,load scheduling of a stack argument and lea of the y_scale field (register/scheduling)
 0x005fac80,NuQFntCreateFromBmp,,
-0x005fb450,PCGraphicsResizePostEffectTextures,,
+0x005fb450,PCGraphicsResizePostEffectTextures,read only,"width kept in edx (scratch) in retail, ours in esi with an extra push; register choice"
 0x005fbd80,PcTransformDynamicGeometry,analysed only,zero kept in esi for the whole function (retail) + x87 operand order in the scale products (hash residue)
 0x005fc690,PCGeometrySortItems,"12-20: looked at, not changed","2 spots: retail pops the x87 pivot copy (fstp st0) before loading first at loop exit, ours after; scheduler order, no source lead"
-0x005fe810,NuRndrFxSet,,
+0x005fe810,NuRndrFxSet,"12-20: colour & 0xff (same code), colour % 256 first operand (same), one expression (worse)","retail low byte via mov edx,eax; and edx,0xff (6-byte and) after the shl, ours movzx edx,al before it; (colour >> 16) & 0xff matches; no source form found"
 0x005ff390,NuVpUpdate,,
 0x00600260,GenericDebinfoDmaTypeUpdate,12-20: Android if/else rotation interpolation with (elapsed / duration) first (94.47),"x87 CSE in the position/texture lines: retail keeps 16384.0 on the x87 stack for the loop, spills one sin product as an f64 temporary (fst qword [esp+0x38]) and reuses it with fsubrp; ours recomputes with memory operands (retail 517 vs ours 511 instructions). Android has no rotation -= 16384.0 line (uses 16384.0f); not tried since it changes values"
 0x00601c60,NuLgtArcLaserEx,,
@@ -511,7 +511,7 @@ address,name,tried,lead
 0x00696fa0,?LoadWavSample@SoundVoiceManagerPC@@QAEHPBDH@Z,analysed only (c2trace slots),"plus: retail frame order is the dwords, then reader (64 B) at esp+0x20, then format and descriptor; ours sorts reader after descriptor by size, so retail's slot sort does not rank reader by its size (cause unknown)"
 0x00697bc0,PCSoundSampleWorker@4,,
 0x006992c0,?FillBuffer@SoundQueue@@QAEHHI@Z,12-20: looked only,"retail has a /GS cookie (frame 0x20, cookie at +0x1c, 4 returns) = a small never-read char array in the original (stack-frames.md cookie rule); no evidence what it held"
-0x0069a680,?Read@WavReader@@UAEJPAXIPAI@Z,,
+0x0069a680,?Read@WavReader@@UAEJPAXIPAI@Z,12-20: amount = format.nBlockAlign * count (same code); amount computed before offset (94.46),"register targeting: retail copies nBlockAlign into ebx and multiplies there (amount lives in ebx), ours multiplies in ecx then copies to ebx (15 spots follow)"
 0x006b7cf0,??H@YA?AUVuVec@@ABU0@0@Z,,
 0x006b7d10,??G@YA?AUVuVec@@ABU0@0@Z,,
 0x006b7d30,??D@YA?AUVuVec@@ABU0@M@Z,,
@@ -575,10 +575,10 @@ address,name,tried,lead
 0x00741970,NuGetVertexDeclaration,"D3DCOLOR/UBYTE4N ternary as the PCVertexElementSet type argument (87.65 -> 0: one hardware test, group A)","retail sinks the UBYTE4N type store into the else arm for tangent/binormal but not for normal (store, then overwrite); offsets/counts are expressed from each other (lea ecx,[eax+0xb], lea eax,[ecx-0xa]) = constant propagation through element_count/offset; source cause unknown"
 0x007420c0,?SetMatrixValues@PC_SHADER_PARAMETER_LOCAL@@QAEXHHPBM@Z,,
 0x007427e0,PCShaderSetMaterialParameters,,
-0x007446b0,?GetVertexFlags@PC_SHADER_MATERIAL_FILTER@@QBEIXZ,,
-0x00744aa0,NuShaderObjectKeyGenerate4,,
+0x007446b0,?GetVertexFlags@PC_SHADER_MATERIAL_FILTER@@QBEIXZ,12-20: c2trace registers read,"register choice: retail result=eax, descriptor temp=ebp; ours result=ebp (priority -15, preference eax-3), descriptor temp #101=eax (-18); costs mov eax,ebp at the end + 3 more instructions"
+0x00744aa0,NuShaderObjectKeyGenerate4,"12-20: byte pointer over flags (86.46, VC8 merges to dword copies); shifts interleaved 4,8,5,9.. (74.52, 50/50 instructions but shr); byte pointer interleaved (78.52, merged)","retail loads each flags byte from the param slot (mov al/cl/dl/bl, byte [esp+0x88..0x8b], ebx saved) and stores bytes 4/8, 5/9.. without merging; form not found"
 0x00744c20,NuShaderObjectKeyGenerate3,"12-20: LayerBit returning i32 (96.15 -> 95.98: fixes lines 95/98, breaks the cmp al, bl uses elsewhere), returning bool (87.81)","Retail tests LayerBit(0) and LayerBit(1) in the lightmap ifs (lines 95, 98) as an int (and eax, 1; je) but every other LayerBit as u8 (cmp al, bl): those two lines used a different, int-valued predicate. Also texture->resource is compared in memory and read again for the call (ours caches it)"
-0x00745810,?CreateShader@ShaderManagerHLSL@@UAE_NPBUPC_SHADER_MATERIAL_FILTER@@_NPAVNuShaderObject@@H@Z,,
+0x00745810,?CreateShader@ShaderManagerHLSL@@UAE_NPBUPC_SHADER_MATERIAL_FILTER@@_NPAVNuShaderObject@@H@Z,read only,"argument load registers for PCShaderObjectInitHLSLPc (retail ecx/eax/ebp, ours eax/ecx/edx; 13 spots)"
 0x007459a0,?BuildPrecompiledShader@ShaderManagerHLSL@@QAEXHHPBDH0H@Z,,
 0x007469b0,?IsNumericToken@ShaderCompilerDictionary@@QAE_NPBD@Z,,
 0x00747970,?EmitAttribute@ShaderCompilerDictionary@@QAEXPAUShaderCompilerBufferAllocator@@@Z,,
