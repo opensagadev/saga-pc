@@ -5040,8 +5040,8 @@ static i32 RowMoveWander(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT 
         } else {
             row->is_turning = 0;
             row->path_info.connection = row->next_connection;
-            row->next_connection = NULL;
             row->path_info.direction = row->next_direction;
+            row->next_connection = NULL;
         }
         row->rotation = NuAngAdd(difference, row->rotation);
         NuVecRotateY(&rotated, &offset, row->rotation);
