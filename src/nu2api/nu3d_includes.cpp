@@ -5484,6 +5484,7 @@ extern "C" {
             u8 flags = *node_flags;
             for (group = 0; group < 3; ++group) {
                 if (!(flags & CurveGroupMasks[group])) {
+                    out += 4;
                     curve_types += 3;
                 } else {
                     for (i = 0; i < 3; ++i) {
@@ -5493,8 +5494,8 @@ extern "C" {
                             ++scale_min;
                         }
                     }
+                    out += 4;
                 }
-                out += 4;
             }
         }
         end_flags += count;
