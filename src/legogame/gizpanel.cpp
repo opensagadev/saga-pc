@@ -754,6 +754,10 @@ void GizPanel_MoveCode(WORLDINFO *world, GAMEOBJECT *object, i32 use) {
     if (context == CHARACTER_CONTEXT_INTERFACE && object->player.grapple != NULL) {
         if (object->character_model->model_data_b[object->player.context_animation] == NULL ||
             AnimPlaying(&object->anim_packet, object->player.context_animation, 1, 0) != NULL) {
+            i32 set_flag = 0;
+            if ((object->player.flags_e20 & 0x1000) == 0) {
+                set_flag = 1;
+            }
             object->player.context_hover_target_y += FRAMETIME;
             if (object->player.context_hover_target_y > 1.0f) {
                 object->player.context_hover_target_y = 1.0f;
@@ -764,8 +768,11 @@ void GizPanel_MoveCode(WORLDINFO *world, GAMEOBJECT *object, i32 use) {
                 object->player.panel->flags &= (u8)~PANEL_IN_USE;
                 object->player.panel->flags |= PANEL_USED;
                 object->player.grapple = NULL;
+                if ((object->player.flags_e20 & 0x1000) == 0) {
+                    set_flag = 1;
+                }
             }
-            if ((object->player.flags_e20 & 0x1000) == 0) {
+            if (set_flag != 0) {
                 object->player.flags_e20 |= 0x1000;
             }
         } else {
