@@ -436,7 +436,7 @@ address,name,tried,lead
 0x0061dfd0,eduicbRenderSliderInt,"12-20: looked at with eduicbRenderSlider, not changed","8 spots: same bottom scheduling as eduicbRenderSlider (retail lea eax/lea edi before the marker fild/fstp), plus marker operand order"
 0x0061fa90,eduicbProcessColourSlider,12-20: (u32)l2 * scale (sibling form) compiles identical (reverted),"4 spots: x87 operand order of scale * l2 in both circle arms: retail fild the byte temp then fmul [EduiColourSliderDynamicScale]; ours fld the global first, fild, fmulp. Operand key order (global number vs conversion temp), no source lead"
 0x0061fd70,eduicbRenderColourSlider,,
-0x006200d0,do_Pad_flymode_camera,,
+0x006200d0,do_Pad_flymode_camera,12-20: written operand order of both EdcamFabs products swapped: identical code (reverted),"5 spots: x87 operand order of EdcamFabs(distance) * scale (move: retail field first, zoom: retail fabs first, ours the reverse of each) and position.y += offset.y; key order of the inlined fabs temp, no source lead"
 0x00620870,do_maya_mouse_camera,,
 0x00621d90,RenderFileSel3,,
 0x00622bc0,FS_SortStrings,12-20: start + (candidate_length + 1) and &start[candidate_length + 1]: no change,"1 spot: lea eax,[ebx+esi+1] (retail, candidate_length base) vs [esi+ebx+1]; address operand order of start + candidate_length"
@@ -472,7 +472,7 @@ address,name,tried,lead
 0x0065e0e0,edgraCalculatePage,,
 0x0066b0c0,edppFindAllSounds,,
 0x0066b8c0,TerrainInitEx,,
-0x0066c810,terrainpickupinit,,
+0x0066c810,terrainpickupinit,"12-20: looked at against Android (same expression), not changed","10 spots: x87 load order in the unrolled length_squared (retail loads y, x, z; ours x, y, z) in each of the 4 copies; operand order, no source lead"
 0x0066cc60,TerrainPlatformNewUpdate,,
 0x0066d3a0,TerrDraw,,
 0x0066d720,TerrDrawSitu,,
@@ -487,7 +487,7 @@ address,name,tried,lead
 0x00675840,ScanWallSplineTerrain,,
 0x00675f60,ScanTerrain,,
 0x006786f0,TerrainImpact,,
-0x00679080,TerrainPlatformMoveCheck,,
+0x00679080,TerrainPlatformMoveCheck,"12-20: looked at, not changed","13 spots: stack slots and load order of the saved TerI fields (retail saved_time at esp+0x10, hit_type load before surface; ours saved_time at esp+0x44). Slot order of the nine saved_* locals; next step c2trace slots"
 0x00679310,TerrainPlatformEmbedded,,
 0x0067af00,CubeImpact,,
 0x0067b280,NewRayCast,,"3 spots: scratch rotation after HitTerrain (retail eax, ours ecx) though the tail is identical to exact NewRayCastPlatForm"
@@ -501,7 +501,7 @@ address,name,tried,lead
 0x0067fd40,ScanTerrainPlatform,,
 0x00680e90,TerrainSkinPrepareGroup,,
 0x006816d0,TerrainSkinRebuildIndex,,
-0x00685340,DebrisPopulateInstance,,
+0x00685340,DebrisPopulateInstance,"12-20: c2trace slots, not changed","9 spots, all stack slots: retail puts interval at -16 (shared with the conversion temps), emission_time -12, end_time -8 (8-byte f64 copy with it); ours emission -16, end -12, interval -4. All three have 3 refs, so retail's sort lists interval first: interval needs a 4th ref or an earlier number; no natural form found (x87 table also needs +3 here)"
 0x00685770,DebrisDraw,,"retail copies pass into a stack local at entry and then does if (pass == 4) pass = that local (cmp esi, 4 / mov eax, [esp+8] / mov [pass], eax); source form unknown, ours has neither"
 0x00685ef0,DebrisProcessGeneration,,
 0x00686fc0,edanimParamCreate,,
@@ -573,7 +573,7 @@ address,name,tried,lead
 0x006e2d20,?BuildDefaultPoolResources@PC_DEVICE_BACKEND@@QAEXXZ,,zero constant in EBX (ours) vs EBP (retail; EBX = &depth_surface); two retail-only branches further down not looked at
 0x006e3720,?SetSurfaceRenderTarget@PC_DEVICE_BACKEND@@QAEXPAUPC_EFFECT_SURFACE@@I@Z,"12-20: valid-target arm first (as if/else or with an early return): identical code; index test as if (index == 0) {...} else SetRenderTarget(index, NULL) in either arm order: 54.63 (index call moves to the end as in retail but the tail still merges the other way)","layout only (D0): retail keeps the PS2 resolution tail in the valid-target arm and the null arm jumps into it, with the SetRenderTarget(index, NULL) block at the function end; ours keeps the tail in the null arm. Tail-merge direction, no source lead"
 0x006e3940,?CreateOrResetDevice@PC_DEVICE_BACKEND@@QAEXH@Z,,
-0x006e5d10,PCDeviceSaveSurfaceBmp,,
+0x006e5d10,PCDeviceSaveSurfaceBmp,"12-20: looked at, not changed","6 spots: retail pushes the NULL rect argument of lock_rect right after push 0x10, before the header zero stores; ours pushes it after them (and the 1 into esi later). Pure scheduling of the header stores vs argument pushes, no source lead"
 0x00741970,NuGetVertexDeclaration,"D3DCOLOR/UBYTE4N ternary as the PCVertexElementSet type argument (87.65 -> 0: one hardware test, group A)","retail sinks the UBYTE4N type store into the else arm for tangent/binormal but not for normal (store, then overwrite); offsets/counts are expressed from each other (lea ecx,[eax+0xb], lea eax,[ecx-0xa]) = constant propagation through element_count/offset; source cause unknown"
 0x007420c0,?SetMatrixValues@PC_SHADER_PARAMETER_LOCAL@@QAEXHHPBM@Z,,
 0x007427e0,PCShaderSetMaterialParameters,,
