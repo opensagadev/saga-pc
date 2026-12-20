@@ -20015,10 +20015,10 @@ extern "C" {
                 VUFNTCHAR *glyph = &font->glyphs[character];
                 ++text;
                 f32 glyph_width = character == 0x20 ? space_width : glyph->width * *font->x_scale;
-                f32 advance = glyph_width;
                 f32 left;
                 f32 top;
                 f32 bottom;
+                f32 right;
 
                 if (is_3d) {
                     top = y - height;
@@ -20027,27 +20027,41 @@ extern "C" {
                     top = y;
                     bottom = y + height;
                 }
-                left = x;
                 if ((flags & 1) != 0 && (u16)(character - 0x30) <= 9) {
                     i16 zero_index = (i16)NuQFntEncodeUnicodeChar(font, 0x30);
                     VUFNTCHAR *zero = &font->glyphs[zero_index];
                     f32 digit_width = zero->width * *font->x_scale;
                     left = (digit_width - glyph_width) + x;
-                    advance = digit_width;
+                    right = left + glyph_width;
+                    glyph_width = digit_width;
+                } else {
+                    left = x;
+                    right = left + glyph_width;
                 }
                 if (character != 0x20) {
-                    f32 right = left + glyph_width;
                     if (is_3d) {
                         f32 u0 = inverse_texture_width * glyph->x;
                         f32 v0 = inverse_texture_height * glyph->y;
                         f32 u1 = (glyph->width + glyph->x) * inverse_texture_width;
                         f32 v1 = (glyph->y + font->height) * inverse_texture_height;
-                        QFONT_VERTEX(colour, left, top, z, u0, v1);
-                        QFONT_VERTEX(colour, right, top, z, u1, v1);
-                        QFONT_VERTEX(colour, right, bottom, z, u1, v0);
-                        QFONT_VERTEX(colour, right, bottom, z, u1, v0);
-                        QFONT_VERTEX(colour, left, bottom, z, u0, v0);
-                        QFONT_VERTEX(colour, left, top, z, u0, v1);
+                        NuRndrPrimSetColourPrivate((i32)colour);
+                        NuPrimSetUV(u0, v1);
+                        NuRndrPrimPosition(left, top, z);
+                        NuRndrPrimSetColourPrivate((i32)colour);
+                        NuPrimSetUV(u1, v1);
+                        NuRndrPrimPosition(right, top, z);
+                        NuRndrPrimSetColourPrivate((i32)colour);
+                        NuPrimSetUV(u1, v0);
+                        NuRndrPrimPosition(right, bottom, z);
+                        NuRndrPrimSetColourPrivate((i32)colour);
+                        NuPrimSetUV(u1, v0);
+                        NuRndrPrimPosition(right, bottom, z);
+                        NuRndrPrimSetColourPrivate((i32)colour);
+                        NuPrimSetUV(u0, v0);
+                        NuRndrPrimPosition(left, bottom, z);
+                        NuRndrPrimSetColourPrivate((i32)colour);
+                        NuPrimSetUV(u0, v1);
+                        NuRndrPrimPosition(left, top, z);
                     } else {
                         NULGTVERTEX *vertex;
                         f32 u0;
@@ -20070,7 +20084,7 @@ extern "C" {
                         NuPrim2DAddXYZ(right, bottom, 0.0f);
                     }
                 }
-                x = x + font->ic_gap * *font->x_scale + advance;
+                x = x + font->ic_gap * *font->x_scale + glyph_width;
             }
 
             if (is_3d) {

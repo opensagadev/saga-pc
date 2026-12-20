@@ -41,7 +41,7 @@ address,name,tried,lead
 0x00427c10,StartDropIn,,
 0x00427ec0,PlayersDropInOut,,
 0x0042e160,InitGameAfterConfig,a shared header fix for another function moved the percent by 0.04 with the distance unchanged,
-0x0042fcf0,AddSurfaceRipples,,
+0x0042fcf0,AddSurfaceRipples,"12-20 Android RGBA colour type (union u32 value / u8 r,g,b,a) for RIPPLE_EFFECT start/end colour and AddRipple's by-value colour params: retail re-reads the effect address per argument group (struct by-value copies break the CSE): B11 -> C0, 82.59 -> 96.82. Android seed form 78.28; seed multiply operand forms no change","C0: retail loads normal.x before FRAMETIME (fld x; fld FT; fmulp) for seed.x, ours fld FT; fmul [x]; 2 x87 fewer"
 0x00430430,ManageGameObjects,,
 0x00431740,GameObjectRotation,,
 0x00434a20,UpdateGameObjects,Lighting bound and arrow target forms; lighting object pointer; timer first in tag reset; use_model_origin < 0xff; super bonus mask; Player[0] and Player[1] direct: 19 to 9. One NUVEC and no config local: 4. Third loop one if: 3. Leading block removed: 2. Bitfield stores 0x1fc bit 14 and 0xe20 bit 5: 1. No effect: interval set before the UPDATE_NOW test; 0xef4 bit 4 bitfield stores in all arms; mask operand order at the 0x20 test; prev sock_index as (i8)0xff. Worse: timebase test first with its else arm on top (182 spots); interval set per arm not at the top (distance 5),Registers only. The extra 0xef4 write is the interval 10 arm: retail stores 10 and jumps to the shared and ~0x10 which needs interval in memory. Tracer pass 4: the flags_ef4 CSE temp (lines 2050 to 2096; 84) beats character_context and the zero (56 each) and takes ecx so the first arm and else arm reuse it; retail keeps it in eax for the two tests only. Later passes give interval edi (pass 5) world ebp (pass 13) and world esi in the second players loop (pass 7 over const 0) where retail colours 0x2000 and 0. Needs a model of the retry passes
@@ -313,7 +313,7 @@ address,name,tried,lead
 0x005c8030,PostShadowComputeFrustumCube,,
 0x005c82c0,PostShadowComputePlanes,,
 0x005c8a00,??4nurndrlightrecord_s@@QAEAAU0@ABU0@@Z,,
-0x005c9520,NuAnimCurve2CalcValEx,,
+0x005c9520,NuAnimCurve2CalcValEx,12-20 next_time before first_time in SCALED4 (93.54 -> 93.14),"retail materialises the first pointer (lea, [esi+3]) for first[0] fields but reads first[1].frame by SIB; ours the reverse in SCALED4/PACKED4; plus prologue time/curve load order. Scheduling residue, no source lead"
 0x005caaa0,ANI_SimpleAni3PlayerV4Joint_Quat3,"12-19 b2: value0 before v in the group-1 BYTE_BLEND case (no change); 12-19 b2: group-1 BYTE_BLEND pair written with inline (f32)value0/(f32)value1 conversions and value0 read first, as exact sibling Blend_EulerQuat (retail keeps the unsigned-conversion test; next/start locals let VC8 fold the range): A6 -> B2 92 -> 96%",B2: AnimQuatAlign SSE block: retail stores second[3] and reloads the vector from memory
 0x005cb270,ANI_SimpleAni3PlayerV4Joint_Quat3W,"12-19 b2: group-1 BYTE_BLEND pair written with inline (f32)value0/(f32)value1 conversions and value0 read first, as exact sibling Blend_EulerQuat (retail keeps the unsigned-conversion test; next/start locals let VC8 fold the range): A9 -> B4 97%",B4: field -0x8/+0x8 write counts differ (out pointer stores)
 0x005cb980,ANI_SimpleAni3PlayerV4Joint_EulerQuat,"12-19 b2: group-1 BYTE_BLEND pair written with inline (f32)value0/(f32)value1 conversions and value0 read first, as exact sibling Blend_EulerQuat (retail keeps the unsigned-conversion test; next/start locals let VC8 fold the range), plus u16 type in all three curve loops as Quat3: A6 -> C0 87%","C0: frame/saved registers (retail pushes esi/edi at entry), one movss vs movaps"
@@ -343,7 +343,7 @@ address,name,tried,lead
 0x005da520,StateAnimEvaluate,,
 0x005dc200,NuRndrLineStrip2di,,
 0x005dc2f0,NuRndrTriStrip2di,,
-0x005dc690,NuRndrSphereMtx,,
+0x005dc690,NuRndrSphereMtx,"12-20 Android for-header increments (same code); radius read after colour (worse 80.99); per-arm colour store form of NuRndrPrimSetColourLocal (Android nuprim_internal.h form) gives C0 here (85.65 -> 91.79) but costs NuRndrGrid, NuRndrLineStrip2d, the helper itself (-1415 B exact)","retail stores the converted colour in each arm (no tail merge): this function inlines a per-arm-store copy of the colour helper; a second helper copy would be invented, not landed. Rest after that: 57 register/slot spots (ebx/ebp/esi swap)"
 0x005de440,DisplayListLinkDynamicMtls,,
 0x005dee40,NuDisplaySceneDestroy,,
 0x005dfe80,NuDisplayListBurstRndrSpecial,,
@@ -360,7 +360,7 @@ address,name,tried,lead
 0x005e6e60,PostBlurGaussianChain,"input pointer as textures[first_lod + lod - 1], parenthesised and swapped operands (no change); output pair as if/else (worse)","register residue in the lod != 0 arm (first_lod + lod into eax, textures second); the three blur-chain preludes (7x7High, 7x7Direct, Gaussian) all differ the same way"
 0x005e96d0,NuAnimBuffEvaluate_3_QuatB,,
 0x005e9d90,NuAnimBuffEvaluate_3,,
-0x005eb250,NuQFntPrintCharW,,
+0x005eb250,NuQFntPrintCharW,"12-20 Android per-vertex helpers (SetColour, NuPrimSetUV, NuRndrPrimPosition) instead of the QFONT_VERTEX macro: B13 -> C1; right computed after the digit block, glyph_width reused as the advance (retail slot share): 84.57 -> 94.22. Tried: offset local 94.85 (invented), do-while Android loop 85.03, y/z/x load order neutral","frame retail 0x44 ours 0x40: retail stores digit_width - glyph_width to its own slot (0x3c) and keeps left with fst, ours reloads left; x87 206 vs 198"
 0x005ec760,NuRndrHighResScreenGrab,,
 0x005ee110,drawPortalRectangle,,
 0x005ee440,drawPartialPortal,,

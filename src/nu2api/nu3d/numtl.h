@@ -270,21 +270,23 @@ extern "C" {
 }
 #endif
 
+typedef union rgba_u { // size 0x4
+    u32 value;
+
+    struct {  // size 0x4
+        u8 r; // 0x0
+        u8 g; // 0x1
+        u8 b; // 0x2
+        u8 a; // 0x3
+    };
+} RGBA;
+
 typedef struct ripple_effect_s { // size 0x28
-
-    union { // size 0x4
-        u32 start_color;
-        u8 start_rgba[4];
-    }; // 0x00
-
-    union { // size 0x4
-        u32 end_color;
-        u8 end_rgba[4];
-    }; // 0x04
-
-    f32 lifetime;          // 0x08
-    f32 initial_size;      // 0x0c
-    f32 end_size;          // 0x10
-    char texture_name[16]; // 0x14
-    NUMTL *material;       // 0x24
+    RGBA start_color;            // 0x00
+    RGBA end_color;              // 0x04
+    f32 lifetime;                // 0x08
+    f32 initial_size;            // 0x0c
+    f32 end_size;                // 0x10
+    char texture_name[16];       // 0x14
+    NUMTL *material;             // 0x24
 } RIPPLE_EFFECT;
