@@ -223,7 +223,7 @@ address,name,tried,lead
 0x005322d0,pathEditorCreateData,,
 0x00533ed0,routeEditor_cbDeleteRoute,,
 0x00537900,AISYSRebuildFromEditorData,,
-0x00539900,creatureEditorOptionsMenu,,
+0x00539900,creatureEditorOptionsMenu,"12-20: group, group + 1, group + 2 (Android offset form) 98.89 -> 87.33 (no CSE, lea per call); group++ as the Stop Platforms argument: no change","3 spots: Show Current Set's group + 1 is lea eax,[edi+1] in retail but add edi,1 in ours (temp shares the dying group register); Snap Height's ++group add in place matches. Find what keeps group live or separates the temp"
 0x0053b7b0,pathEditor_MainMenu,,
 0x0053bc50,pathEditor_Process,,
 0x0053d6a0,?Receive@AINet@@UAEXUNETMESSAGE@@EABVV2Peer@@@Z,,
@@ -233,7 +233,7 @@ address,name,tried,lead
 0x0054b7b0,Text_LoadAndFixUpStrings,,
 0x0054c0c0,TextCrawl_Draw,,
 0x0054e0c0,Grapples_Update,,
-0x00551c40,GetNearestSplinePos,,
+0x00551c40,GetNearestSplinePos,12-20: no point_count local (spline->length direct) or point_count before the ternary 95.72 -> 93.94 (spline gets eax as retail but result->looping store moves before result->spline); index check order and looping-param ternary: no change,"Retail: spline in eax, point_count in cx (scratch, 16-bit cmp dx,cx), first_point in di; ours point_count copied to edi and spline in ecx (eax lost to the memset zero temp #166, c2trace registers). Spline needs more priority without moving the stores"
 0x00551db0,EvaluateSplineXZIntersection,,
 0x00552020,OutSideSplineArea,,
 0x00552520,VecRotateAxis,sz/sy operand swaps inert,"x87 stack scheduling (retail +2 instructions: fld sine kept, fmulp); f64 temps match"
@@ -251,7 +251,7 @@ address,name,tried,lead
 0x0056b8f0,LedgeTerrain_MoveCode,"Android form with LEGOACT_LEDGE_GRAB read directly (B2, retail reads the global twice: local is right); context_timer += FRAMETIME and AnimDuration from the stored field (same code)","retail sign-extends animation again for the AnimDuration argument (movsx eax, ax) and loads object->id first; ours reuses the index register"
 0x0056e710,UpdateExplosion_Generic,"12-19 b2: same-side test as a ternary on object->player_index (A3, worse)","B1: in the owner/object player test retail branches 'jne proceed' on owner->player_index and falls into the redundant cmp al,al block; ours mirrors it (je to the flags test), so ours reuses the owner pointer and reads explosion->owner once less; max.y/max.z x87 operand order differs"
 0x00570280,?GizmoPickups_CollideList@@YAPAUGIZMOPICKUP@@PAUgameobject_s@@PAU1@H@Z,"radius_y declared first, block-scoped radius_x/radius_y: inert","5 spots: radius_x and radius_y slots swapped; c2trace slots: radius_x (refs 3) joins collide_scale slot, retail gives it to radius_y (so retail radius_y sorts first: more refs?)"
-0x00571ea0,MakePartVector,,
+0x00571ea0,MakePartVector,"12-20: (x * 2 + 1) * 65536, x + x + 1, and a separate divisor = x * 2 + 1 statement: no code change","5 spots: retail computes the spread as lea eax,[eax+eax+1]; shl eax,0x10 (not distributed), ours shl ecx,0x11; add ecx,0x10000, and loads the spread before velocity->y is copied. Form that keeps (2x+1) << 16 undistributed unknown"
 0x00573ca0,Area_Configure,,
 0x00574e50,GetParentMenuID,,
 0x00575920,Door_FindByIndex,,
@@ -376,7 +376,7 @@ address,name,tried,lead
 0x005f45c0,NuTimeBarSetRenderHorizontal,"12-20 NuQFntSetScale via NuQFntSetScaleRS (Android), SetScale(NULL, ...), Pop with separate decrement: all same code","inlined SetScale: ours re-reads system_qfont after the x_scale store, retail keeps the font in eax; Pop: retail decrements before the stack load (ours folds -4 into the displacement); scheduling, no source lead yet"
 0x005f4b90,NuGScnUpdate,,
 0x005f5380,?DisplayClipFallbackPC@@YAXPAUnudisplay_list_s@@PAUnuvisibilityresult_s@@@Z,occlusion box without the second center = &clip_bounds[...] (first read via the array): 96.79 -> 96.01,"retail reloads scene->clip_bounds and the saved index offset, reads x as [base + offset] and only then forms the center pointer (add after the load); ours forms the pointer first"
-0x005f56d0,DisplaySceneRndrSpecials,,
+0x005f56d0,DisplaySceneRndrSpecials,12-20: special pointer before the flags test 97.24 -> 95.32 (reverted),"6 spots: retail tests [edi+ecx+0xb8] then lea eax,[edi+ecx] (specials base in ecx), ours add eax,edi first; and loads scene->visibility_flags before special->instance_ix. Address operand order residue"
 0x005f5830,NuDisplaySceneRndr,,
 0x005f5ce0,??0nurndrlightrecord_s@@QAE@XZ,"ResetStateCache(list->state) and a state local (both 71.0: copy gone, this/counter registers swap)",retail loads render_states[i] once into EDX and passes a copy in EAX; ours reloads it after the list->state store
 0x005f5ee0,?RenderSceneShadow@PC_SPECIAL_SHADOW_LIGHT@@QAEXPAUNUGSCN_s@@@Z,,
@@ -403,7 +403,7 @@ address,name,tried,lead
 0x00605ef0,PCGraphicsCreatePostEffectTextures,,
 0x00605ff0,PostBlur7x7Low,,
 0x00606d20,PcInitializeGeometryBasis,,
-0x00607d70,NuPrim2DBegin,,
+0x00607d70,NuPrim2DBegin,12-20: analysed only,"6 spots, scratch rotation: retail primitive_type in edx (stored twice), packet copied to ecx (mov ecx,eax; [ecx]=type; add ecx,0x18 for NuPrimVertexCountPointer); ours type in ecx, lea edx,[eax+0x18]. NuPrim3DBegin's same statements are fine"
 0x00608590,NuLgtLaserDraw,,
 0x006091c0,NuLgtArcLaserDraw,,
 0x0060a910,?RenderBloom@NuMainFilter@@QAEXXZ,width/height locals stored after the output-viewport if/else (92.65 -> 88.25),retail loads the viewport width/height into edx/eax in each arm and stores them once after the join (tail-merged stores); ours stores in each arm. Same at the CopySurfaceTarget call (texture_surface fields). Source cause unknown
@@ -553,7 +553,7 @@ address,name,tried,lead
 0x006d4070,?ExportConfig@PC_INPUT_RUNTIME@@QAEXHPAUPC_INPUT_CONFIG@@HHH@Z,"12-19 b2: active==3 arms write 'kind == AXIS ? 2 : 3' (setne), button test as the equality chain 2,3,1,7,4,5,6,12,13 retail tests: A6 -> D0 92.56; tried button/key merged arm with inner test (worse), commands field load order (anchor moves)","D0 scheduler residue: retail loads the three command bytes before the kind byte, ours interleaves"
 0x006d4880,?NormalizeAxisPair@PC_INPUT_RUNTIME@@QAEXPAF0@Z,,
 0x006d4a80,?fun_006d4a80@PC_INPUT_RUNTIME@@QAEIHI@Z,,
-0x006d5990,?PollKeyboard@NuKeyboardOwner@@QAEPAEXZ,,
+0x006d5990,?PollKeyboard@NuKeyboardOwner@@QAEPAEXZ,"12-20: result local (poll, acquire, if (result >= 0) {flip...}) so acquire failure falls to the final memset 94.02 -> 92.26 (reverted)","Retail acquire-fail path loads key_count into eax, push, jmp into the final memset tail after its own mov ecx/push ecx (partial cross-jump); ours merges both copies fully (same register). Then key_index/next regs swap (esi/edi)"
 0x006d6a10,PcKeyDown,"12-20: bool array, a u8 *keys local: identical code","volatile u8 PcPressedScanCodes[256] (definition and the PCInput.h extern) makes it EXACT (retail loads each key into cl and tests it, and keeps the store of 1 before the zero). Not landed: needs the volatile-other ceiling 73 -> 75 and the array is only written by the window procedure on the main thread, so it waits for an owner decision"
 0x006d7040,?ResolveAuxiliaryConflicts@PC_INPUT_RUNTIME@@QAEHHH@Z,,
 0x006d7350,?InstallDropInConfiguration@PC_INPUT_RUNTIME@@QAEEHH@Z,"removed the key copy local (same code, kept)",retail loads port into EBX before player_index into ESI at the second loop (same registers); load order of split pieces
