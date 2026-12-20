@@ -90,6 +90,12 @@
 #include "legogame/gamestatus.h"
 #include "nu2api/nucore/nucore_includes.h"
 #include "legoapi/world/areas.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+extern "C" void fun_004c9a30(void) {
+}
 
 extern "C" char *lsw_memcard_objname;
 extern "C" void Alt_registerStatusScreen(void);

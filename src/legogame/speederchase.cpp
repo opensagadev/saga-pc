@@ -445,6 +445,3 @@ f32 SpeederChaseATATInOutMul(NUVEC *start, NUVEC *end) {
     }
     return multiplier;
 }
-
-extern "C" void fun_004c9a30(void) {
-}

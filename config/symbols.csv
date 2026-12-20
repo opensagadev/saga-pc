@@ -2286,7 +2286,7 @@ address,symbol,size,ctype
 0x4c9260,?SpeederChase_SetMode@@YAXPAUAISCRIPTPROCESS@@H@Z,33,"static void (AISCRIPTPROCESS *, i32)"
 0x4c9290,_Action_SpeederBeingChased,1812,"i32 __cdecl (AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32)"
 0x004c99b0,_SpeederChaseATATInOutMul,85,f32 __cdecl (GAMEOBJECT *)
-0x4c9a10,?StartupVuVecMake@@YA?AUVuVec@@MMMM@Z,28,
+0x4c9a10,legogame/startup.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4c9a30,_fun_004c9a30,1,
 0x004c9a40,_NuPrim2DSetColor,108,void __cdecl (i32)
 0x4c9ab0,_NuPrim2DSetUV,22,"void __cdecl (f32, f32)"
