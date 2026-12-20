@@ -4659,8 +4659,8 @@ void AISysGetPathPosEx(AISYS *system, NUVEC *position, AIPATHINFO *info, AIPATH 
                                                               &info->path->nodes[connection->node_indices[1]].position, position, NULL);
                         if (distance < *nearest_distance_squared) {
                             *nearest_distance_squared = distance;
-                            saved_connection = candidate;
                             saved_path = info->path;
+                            saved_connection = candidate;
                         }
                     }
                 }
