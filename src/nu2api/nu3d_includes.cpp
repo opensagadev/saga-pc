@@ -14130,12 +14130,13 @@ extern "C" {
             NUDISPLAYLIST *unused;
             NUDISPLAYLISTITEM *items;
             VARIPTR cursor;
-            i32 index = -1;
-            i32 insert = -1;
-            i32 stream_index = -1;
+            i32 index;
+            i32 insert;
+            i32 stream_index;
             i32 key;
-            i32 sort_index = -1;
+            i32 sort_index;
             i32 i;
+            index = -1;
             for (i = 0; i < (i32)scene->material_count; ++i) {
                 if (scene->display_materials[i] == material) {
                     index = i;
@@ -14156,6 +14157,7 @@ extern "C" {
                 AnimationDiagnosticNoOp();
                 continue;
             }
+            stream_index = -1;
             for (i = 0; i < (i32)scene->material_count; ++i) {
                 if (PCDisplayMaterialStreamUsed[i] == 0) {
                     PCDisplayMaterialStreamUsed[i] = 1;
@@ -14164,11 +14166,13 @@ extern "C" {
                 }
             }
             key = material->sort_layer * 131072 + material->sort_priority;
+            sort_index = -1;
             for (i = 0; i < scene->sort_count; ++i) {
                 if (scene->sort_pris[i].sort_pri == key) {
                     sort_index = i;
                 }
             }
+            insert = -1;
             for (i = 0; i < (i32)scene->material_count; ++i) {
                 if (PCDisplayMaterialReferenceCounts[i] != 0) {
                     NUMTL *other = scene->display_materials[i];
