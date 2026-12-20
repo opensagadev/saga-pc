@@ -997,22 +997,3 @@ void BigJumpCode(GAMEOBJECT *object) {
         object->ai_packet.flags |= AIPACKET_KEEP_PATH_POS;
     }
 }
-
-extern "C" void fun_005644b0() {
-}
-
-FADETYPE_VALUE Fade::GetFadeType() const {
-    return FADE_TYPE_SCREEN;
-}
-
-FADETYPE_VALUE FadeWipe::GetFadeType() const {
-    return FADE_TYPE_WIPE;
-}
-
-FADETYPE_VALUE FadeStillWipe::GetFadeType() const {
-    return FADE_TYPE_STILL_WIPE;
-}
-
-FADETYPE_VALUE FadeStill::GetFadeType() const {
-    return FADE_TYPE_STILL;
-}

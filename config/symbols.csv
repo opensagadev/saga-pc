@@ -5199,7 +5199,7 @@ address,symbol,size,ctype
 0x5624d0,_Slam_Start,146,"i32 __cdecl (GAMEOBJECT *, f32)"
 0x562570,_JumpCode,6473,"void __cdecl (GAMEOBJECT *, i32, i32, u32, i32, i32, i32)"
 0x563ec0,_BigJumpCode,1068,void __cdecl (GAMEOBJECT *)
-0x5642f0,_fun_005642f0,28,
+0x5642f0,legoapi/screen.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x564310,??0FadeBase@@QAE@XZ,16,
 0x564320,??1FadeBase@@UAE@XZ,7,
 0x564330,??_EFadeBase@@UAEPAXI@Z,,COFF weak alias of ??_GFadeBase@@UAEPAXI@Z; no independent body
@@ -39097,12 +39097,12 @@ address,symbol,size,ctype
 0x802e24,_ScreenPauseFadeSpeed,4,f32
 0x802e28,_dat_00802e28,8,u8[8]
 0x00802e30,_clear_screen_onstill,4,i32
-0x802e40,legoapi/fade.cpp:_VuVec_X,16,const VuVec
-0x802e50,legoapi/fade.cpp:_VuVec_Y,16,const VuVec
-0x802e60,legoapi/fade.cpp:_VuVec_Z,16,const VuVec
-0x802e70,legoapi/fade.cpp:_VuVec_Up,16,const VuVec
-0x802e80,legoapi/fade.cpp:_VuVec_Down,16,const VuVec
-0x802e90,legoapi/fade.cpp:_VuVec_Zero,16,const VuVec
+0x802e40,legoapi/screen.cpp:_VuVec_X,16,const VuVec
+0x802e50,legoapi/screen.cpp:_VuVec_Y,16,const VuVec
+0x802e60,legoapi/screen.cpp:_VuVec_Z,16,const VuVec
+0x802e70,legoapi/screen.cpp:_VuVec_Up,16,const VuVec
+0x802e80,legoapi/screen.cpp:_VuVec_Down,16,const VuVec
+0x802e90,legoapi/screen.cpp:_VuVec_Zero,16,const VuVec
 0x802ea0,_fade,8,Fade
 0x802ea8,_fadeWipe,8,FadeWipe
 0x802eb0,_fadeStillWipe,8,FadeStillWipe
@@ -39875,15 +39875,20 @@ address,symbol,size,ctype
 0x0080638c,??_R0?AVGameThingManager@@@8,31,
 0x8063ab,_dat_008063ab,5,u8[5]
 0x8063b0,_dat_008063b0,4,const char *
-0x8063b4,_dat_008063b4,108,u8[108]
+0x8063c0,legoapi/gizminicut.cpp:_VuVec_X,16,const VuVec
+0x8063d0,legoapi/gizminicut.cpp:_VuVec_Y,16,const VuVec
+0x8063e0,legoapi/gizminicut.cpp:_VuVec_Z,16,const VuVec
+0x8063f0,legoapi/gizminicut.cpp:_VuVec_Up,16,const VuVec
+0x806400,legoapi/gizminicut.cpp:_VuVec_Down,16,const VuVec
+0x806410,legoapi/gizminicut.cpp:_VuVec_Zero,16,const VuVec
 0x806420,_dat_00806420,4,const char *
 0x806424,_EDSPLINE_FILECHECK,4,const char *
-0x806430,legoapi/gizminicut.cpp:_VuVec_X,16,const VuVec
-0x806440,legoapi/gizminicut.cpp:_VuVec_Y,16,const VuVec
-0x806450,legoapi/gizminicut.cpp:_VuVec_Z,16,const VuVec
-0x806460,legoapi/gizminicut.cpp:_VuVec_Up,16,const VuVec
-0x806470,legoapi/gizminicut.cpp:_VuVec_Down,16,const VuVec
-0x806480,legoapi/gizminicut.cpp:_VuVec_Zero,16,const VuVec
+0x806430,legoapi/fade.cpp:_VuVec_X,16,const VuVec
+0x806440,legoapi/fade.cpp:_VuVec_Y,16,const VuVec
+0x806450,legoapi/fade.cpp:_VuVec_Z,16,const VuVec
+0x806460,legoapi/fade.cpp:_VuVec_Up,16,const VuVec
+0x806470,legoapi/fade.cpp:_VuVec_Down,16,const VuVec
+0x806480,legoapi/fade.cpp:_VuVec_Zero,16,const VuVec
 0x806490,_dat_00806490,4,const char *
 0x8064a0,legoapi/specialsfx.cpp:_VuVec_X,16,const VuVec
 0x8064b0,legoapi/specialsfx.cpp:_VuVec_Y,16,const VuVec

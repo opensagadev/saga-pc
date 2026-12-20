@@ -105,8 +105,8 @@ start,end,unit,inner_files,area,evidence,confidence,marker,functions,bytes,imple
 0x55ddc0,0x55f3a7,src/legoapi/players.cpp,,legoapi,batman,medium,,22,5436,5436,2321,117,0,legoapi/players.cpp:5436
 0x55f3b0,0x560ab2,src/legoapi/worldinfo.cpp,,legoapi,batman+code+marker,high,ret 28,28,5658,5630,4033,15,0,legoapi/worldinfo.cpp:5630
 0x560ac0,0x561b7e,src/legoapi/gamemessages.cpp,,legoapi,batman+marker,high,fabs 54 28,13,4208,4180,1600,238,0,legoapi/gamemessages.cpp:4180
-0x561b80,0x5644b1,src/legoapi/jumping.cpp,,legoapi,batman+marker,high,,39,10293,10237,3544,842,0,legoapi/jumping.cpp:9963 legoapi/fade.cpp:274
-0x5644c0,0x5665f9,src/legoapi/screen.cpp,,legoapi,batman+code,medium,,34,8252,8252,7194,17,0,legoapi/screen.cpp:8252
+0x561b80,0x5642ec,src/legoapi/jumping.cpp,,legoapi,batman+marker,high,,39,10293,10237,3544,842,0,legoapi/jumping.cpp:9963 legoapi/fade.cpp:274
+0x5642f0,0x5665f9,src/legoapi/screen.cpp,,legoapi,batman+code,medium,,34,8252,8252,7194,17,0,legoapi/screen.cpp:8252
 0x566600,0x56b6ea,src/legoapi/gizmoblowups.cpp,,legoapi,batman+marker,high,ret 28,69,20246,20218,8545,628,0,legoapi/gizmoblowups.cpp:20218
 0x56b6f0,0x56cd72,src/legoapi/climbing.cpp,,legoapi,batman+marker,high,fabs 28,17,5638,5610,4024,28,0,legoapi/climbing.cpp:5610
 0x56cd80,0x56cdac,src/legoapi/?0x56cd80,,legoapi,marker+android,none,ret 28,2,29,1,1,0,0,legoapi/guidelines.cpp:1

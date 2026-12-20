@@ -45,6 +45,29 @@
 #include "nu2api/nuwin32/pcapi.h"
 
 #include <stdio.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+FADETYPE_VALUE Fade::GetFadeType() const {
+    return FADE_TYPE_SCREEN;
+}
+
+FADETYPE_VALUE FadeWipe::GetFadeType() const {
+    return FADE_TYPE_WIPE;
+}
+
+FADETYPE_VALUE FadeStillWipe::GetFadeType() const {
+    return FADE_TYPE_STILL_WIPE;
+}
+
+FADETYPE_VALUE FadeStill::GetFadeType() const {
+    return FADE_TYPE_STILL;
+}
+
+extern "C" void fun_005644b0() {
+}
+
 static NUMTL *pause_rndr_mtl = 0;
 static i32 pause_rt = 0;
 extern "C" {
