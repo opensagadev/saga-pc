@@ -309,7 +309,7 @@ address,name,tried,lead
 0x005c5750,?IsOccludedOBB@OccluderSet@@QAE_NPBUnuvec_s@@0PBUnumtx_s@@@Z,,
 0x005c6dc0,?TestBox@PCFrustumClipSet@@QAE_NPBUnuvec_s@@0H@Z,,
 0x005c74d0,rawClip,,
-0x005c79f0,PostShadowComputeClippingPlanes,,
+0x005c79f0,PostShadowComputeClippingPlanes,"12-20 corners written in place and divided with NUVEC4 operator/= (retail stores into corners[i] and its 1/w goes through the f32 parameter slot): B14 -> B1, 85.28 -> 89.22, and the out-of-line NUVEC4::operator/= copy becomes exact; differences as NUVEC4 operator- (same code). *= 1/w form 89.27 but loses the /= copy","B1: retail fmul [x] memory operand in the in-place scale, x87 operand order of the matrix products (hash; source text order inert), w stored then reloaded vs ours via the param slot"
 0x005c8030,PostShadowComputeFrustumCube,,
 0x005c82c0,PostShadowComputePlanes,,
 0x005c8a00,??4nurndrlightrecord_s@@QAEAAU0@ABU0@@Z,,
@@ -375,7 +375,7 @@ address,name,tried,lead
 0x005f1dd0,NuMtlInitEx,,
 0x005f28d0,?ComputeShadowMatrix@PC_SPECIAL_SHADOW_LIGHT@@QAEXPAUnurndrlightrecord_s@@@Z,,
 0x005f3d60,NuTimeBarSetRender,,
-0x005f45c0,NuTimeBarSetRenderHorizontal,,
+0x005f45c0,NuTimeBarSetRenderHorizontal,"12-20 NuQFntSetScale via NuQFntSetScaleRS (Android), SetScale(NULL, ...), Pop with separate decrement: all same code","inlined SetScale: ours re-reads system_qfont after the x_scale store, retail keeps the font in eax; Pop: retail decrements before the stack load (ours folds -4 into the displacement); scheduling, no source lead yet"
 0x005f4b90,NuGScnUpdate,,
 0x005f5380,?DisplayClipFallbackPC@@YAXPAUnudisplay_list_s@@PAUnuvisibilityresult_s@@@Z,,
 0x005f56d0,DisplaySceneRndrSpecials,,
