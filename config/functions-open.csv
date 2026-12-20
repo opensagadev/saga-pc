@@ -520,7 +520,7 @@ address,name,tried,lead
 0x006b7f50,?VuMtxMul@@YAXABUVuMtx@@0AAU1@@Z,,
 0x006b8110,?VuMtxRotateX@@YAXAAUVuMtx@@H@Z,,
 0x006bb430,EdDrawPolySector,Android const f32 negative_radius before the loop: 77.52 (B2),"B2: retail rounds each -radius and -radius*0 product through a stack temp (fstp/fld), stores one value to two fields, and one arm uses the f64 0.0 constant from memory; ours CSEs the products (12 fewer x87 ops)"
-0x006bb6b0,EdDrawPolyCylinder,,
+0x006bb6b0,EdDrawPolyCylinder,"s0 * scale / c0 * scale written as VuVecMake arguments instead of top_s/top_c locals (88.30 -> 94.05, x87 counts equal); tri_colour = 0 declared first (-> 96.09); cap loop as for (i = 2; i < segments; i++) with (i << 16) / segments (85.17, no down counter)","cap loop: retail keeps cap_top in edi and the count in memory (sub [esp+0x3c], 1; jne); ours keeps count in edi and tests with cmp/jg. Slots shifted"
 0x006bbc30,EdDrawPolyCylinderEx,,
 0x006bbec0,EdDrawPolyArrow,"all 6 term orders of the length sum, VuVecLength helper (identical code)",x87 load order of delta.x/delta.y (operand hash)
 0x006bc200,EdDrawPolyAxis,"width once (Android); separate axis local for rows 1-2 (C1 -> D0, 91.4 -> 99.7); tip = sum struct copy worse; decl order inert",slot tie: retail tip below sum (both 21 refs); no natural extra tip ref found
@@ -531,7 +531,7 @@ address,name,tried,lead
 0x006c0180,?DrawBezierLine@@YAXAAUVuVec@@000PAUnumtl_s@@H@Z,"chord length into an f32 local, compared as length_squared > BezierDrawTolerance * distance (97.09 -> 99.60, group C -> D)","slots only: retail's 16-byte values (camera, offset, chord, operator temporaries) lie 8 bytes lower than ours (camera esp+4 vs esp+0xc); scalars at the same offsets"
 0x006c3240,?Update@EdInputContext@@QAEXPAUnucamera_s@@PAUFRAME_PAD@@M_N@Z,,
 0x006c4600,?SelectAxis@EdManipulator@@QAEHAAUEdInputContext@@AAUVuVec@@11PAUVuMtx@@@Z,"radius > distance (96.30 but fcom/jp form, compare reversed: reverted)","retail stores the radius ternary to its slot before loading distance (ours loads distance, fxch, stores); slots of distance/radius/nearest differ; VuMtxRotateVec products in the other operand order (x87 hash)"
-0x006c49b0,?DrawAxis@EdManipulator@@QAEXAAUVuVec@@PAUVuMtx@@@Z,,
+0x006c49b0,?DrawAxis@EdManipulator@@QAEXAAUVuVec@@PAUVuMtx@@@Z,"ManipulatorHandleRadius * Scale written per product instead of size (B5, Scale/ManipulatorHandleRadius read more often than retail: size local is right); offset * 0.5 double (no change)",arrow block: retail rounds each (points[i] - points[7]) * size component through a scalar slot (fstp [esp+0xc]; fld; fst offset) and recomputes offset * 0.5 for end instead of reusing start's product; looks like one more inlined by-value VuVec temporary per operator than ours. Frame retail 0x10 larger
 0x006c5190,?SelectRotator@EdManipulator@@QAEHAAUEdInputContext@@AAUVuVec@@1@Z,VuVec copies of point and/or normal: distance 9-17 worse,"B3: retail frame 0x20 larger (two more 16-byte temporaries?), field +0x0 read 14 vs 13, +0xc 1 vs 2"
 0x006c7660,?GenLinearPoints@SplineObject@@QAEXXZ,point = knot->position (85.6); += forms identical,same x87 operand key as GenBezierPoints
 0x006c7730,?GenBezierPoints@SplineObject@@QAEXXZ,point.y = point.y + height / height + point.y (identical),"x87 operand key: tmp for height is mod 4 = 3 (c2trace operands), retail evaluates point.y first"

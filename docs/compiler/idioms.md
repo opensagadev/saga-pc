@@ -698,7 +698,8 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   on the stack: the argument of the inlined by-value `f32` parameter is an expression, written again at
   each call (`v * (1.0f - t)`; VC8 computes it once but stores each copy to the parameter's slot), not a
   local computed once (`f32 complement = 1.0f - t;`); a plain variable argument such as `t` is not stored
-  (`BezierLineLength` with t 75 -> 94, `BezierLinePos` 80 -> 97).
+  (`BezierLineLength` with t 75 -> 94, `BezierLinePos` 80 -> 97; `VuVecMake(s0 * scale, ...)` rather than
+  `top_s` locals in `EdDrawPolyCylinder`, 88 -> 94).
 
 ## Unexplained
 

@@ -2670,18 +2670,16 @@ void EdDrawPolyCylinder(NUMTX *matrix, f32 half_height, f32 radius, f32 top_radi
     VuVec a;
     __declspec(align(16)) VuVec b;
     VuVec c;
+    i32 tri_colour = 0;
     f32 scale = top_radius / radius;
     i32 dark = (((((u8)(((colour >> 16) & 0xff) * 0xdc / 256)) << 8) | ((u8)(((colour >> 8) & 0xff) * 0xdc / 256))) << 8) |
                (((colour & 0xff) * 0xdc / 256) & 0xff) | (colour & 0xff000000);
-    i32 tri_colour = 0;
     f32 s0;
     f32 c0;
     f32 s1;
     f32 c1;
     f32 s2;
     f32 c2;
-    f32 top_s;
-    f32 top_c;
     i32 i;
     i32 count;
 
@@ -2694,13 +2692,11 @@ void EdDrawPolyCylinder(NUMTX *matrix, f32 half_height, f32 radius, f32 top_radi
         angle = ((i + 1) << 16) / segments;
         s1 = NU_SIN_LUT(angle) * radius;
         c1 = NU_COS_LUT(angle) * radius;
-        top_s = s0 * scale;
-        top_c = c0 * scale;
-        VuVecCopy(a, VuVecMake(top_s, top_c, half_height, 1.0f));
+        VuVecCopy(a, VuVecMake(s0 * scale, c0 * scale, half_height, 1.0f));
         VuVecCopy(b, VuVecMake(s1 * scale, c1 * scale, half_height, 1.0f));
         VuVecCopy(c, VuVecMake(s1, c1, -half_height, 1.0f));
         EdDrawPolyTri(&a.xyz, &b.xyz, &c.xyz, tri_colour);
-        VuVecCopy(a, VuVecMake(top_s, top_c, half_height, 1.0f));
+        VuVecCopy(a, VuVecMake(s0 * scale, c0 * scale, half_height, 1.0f));
         VuVecCopy(b, VuVecMake(s1, c1, -half_height, 1.0f));
         VuVecCopy(c, VuVecMake(s0, c0, -half_height, 1.0f));
         EdDrawPolyTri(&a.xyz, &b.xyz, &c.xyz, tri_colour);
