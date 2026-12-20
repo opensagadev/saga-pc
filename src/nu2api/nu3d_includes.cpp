@@ -20583,7 +20583,9 @@ extern "C" {
             f32 left;
             f32 right;
             f64 x0;
+            f64 border_x;
             f64 y0;
+            f64 border_y;
             xPos += 1.0f;
             if (xPos >= xTiles) {
                 xPos = 0.0f;
@@ -20591,8 +20593,9 @@ extern "C" {
             }
             w = (f32)PS2_VREZ_W;
             x0 = w * xPos * 0.75;
-            left = (f32)((-0.125 * w + x0) / scale);
-            right = (f32)((x0 + w + -0.125 * w) / scale);
+            border_x = -0.125 * w;
+            left = (f32)((x0 + border_x) / scale);
+            right = (f32)((w + x0 + border_x) / scale);
             if (right > w) {
                 xOffsetHack = (i32)(right - w);
                 right = w;
@@ -20602,7 +20605,8 @@ extern "C" {
             }
             h = (f32)PS2_VREZ_H;
             y0 = h * yPos * 0.75;
-            RenderPostViewportSet(left, (f32)((y0 + -0.125 * h) / scale), right, (f32)((h + y0 + -0.125 * h) / scale), 0.0f, 0.0f, w, h);
+            border_y = -0.125 * h;
+            RenderPostViewportSet(left, (f32)((y0 + border_y) / scale), right, (f32)((h + y0 + border_y) / scale), 0.0f, 0.0f, w, h);
             delay = 3;
             return 1;
         }
