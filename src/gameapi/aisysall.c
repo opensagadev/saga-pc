@@ -3136,12 +3136,10 @@ void AISysProcess(AISYS *system, APIOBJECT *player_1, APIOBJECT *player_2) {
     }
     locator = system->locators;
     for (index = 0; index < system->locator_count; ++index, ++locator) {
-        AIPATH *path = locator->path_info.path;
-        AIPATHCNX *connection = locator->path_info.connection;
-        if ((path->nodes[connection->node_indices[0]].runtime_flags & 0x02) != 0 ||
-            (path->nodes[connection->node_indices[1]].runtime_flags & 0x02) != 0) {
-            AIPATHNODE *start = &path->nodes[connection->node_indices[0]];
-            AIPATHNODE *end = &path->nodes[connection->node_indices[1]];
+        if ((locator->path_info.path->nodes[locator->path_info.connection->node_indices[0]].runtime_flags & 0x02) != 0 ||
+            (locator->path_info.path->nodes[locator->path_info.connection->node_indices[1]].runtime_flags & 0x02) != 0) {
+            AIPATHNODE *end = &locator->path_info.path->nodes[locator->path_info.connection->node_indices[1]];
+            AIPATHNODE *start = &locator->path_info.path->nodes[locator->path_info.connection->node_indices[0]];
             NUVEC delta;
             NUVEC direction;
             NUVEC offset;
@@ -12916,10 +12914,9 @@ void AISysGetCharacterPathPos(AISYS *system, APIOBJECT *object, AIPACKET *packet
     }
 
     if ((packet->navigation_flags & AIPACKET_NAV_FIRST_PATH) == 0) {
-        path = packet->path_info.path;
         remaining_checks = checks;
-        if (remaining_checks > path->node_count) {
-            remaining_checks = path->node_count;
+        if (remaining_checks > packet->path_info.path->node_count) {
+            remaining_checks = packet->path_info.path->node_count;
         }
         for (; remaining_checks > 0; --remaining_checks) {
             node = &packet->path_info.path->nodes[packet->path_info.next_check];
@@ -12928,8 +12925,7 @@ void AISysGetCharacterPathPos(AISYS *system, APIOBJECT *object, AIPACKET *packet
                     return;
                 }
             }
-            path = packet->path_info.path;
-            packet->path_info.next_check = (packet->path_info.next_check + 1) % path->node_count;
+            packet->path_info.next_check = (packet->path_info.next_check + 1) % packet->path_info.path->node_count;
         }
         return;
     }
@@ -12946,12 +12942,11 @@ void AISysGetCharacterPathPos(AISYS *system, APIOBJECT *object, AIPACKET *packet
         packet->path_info.path_index = 0;
     }
 
-    path = system->path_sys->paths[packet->path_info.path_index];
-    packet->path_info.path = path;
-    if (packet->path_info.next_check >= path->node_count) {
+    packet->path_info.path = system->path_sys->paths[packet->path_info.path_index];
+    if (packet->path_info.next_check >= packet->path_info.path->node_count) {
         packet->path_info.next_check = 0;
     }
-    AISysResetPathSearchConnectionChecks(path);
+    AISysResetPathSearchConnectionChecks(packet->path_info.path);
 
     position_inside_path_bounds = 0;
     for (remaining_checks = checks; remaining_checks > 0; --remaining_checks) {
@@ -12960,8 +12955,7 @@ void AISysGetCharacterPathPos(AISYS *system, APIOBJECT *object, AIPACKET *packet
         }
 
         if (position_inside_path_bounds) {
-            path = packet->path_info.path;
-            node = &path->nodes[packet->path_info.next_check];
+            node = &packet->path_info.path->nodes[packet->path_info.next_check];
             for (connection_index = 0; connection_index < node->connection_count; ++connection_index) {
                 if (CharacterTestPathCnx(system, object, packet, node->connections[connection_index], -1, &nearest_distance_squared) != 0) {
                     return;
@@ -12980,8 +12974,7 @@ void AISysGetCharacterPathPos(AISYS *system, APIOBJECT *object, AIPACKET *packet
             packet->path_info.path_index = 0;
         }
 
-        path = system->path_sys->paths[packet->path_info.path_index];
-        packet->path_info.path = path;
+        packet->path_info.path = system->path_sys->paths[packet->path_info.path_index];
         packet->path_info.connection = NULL;
         packet->current_route = AIPACKET_NO_ROUTE;
         packet->next_route = 0;

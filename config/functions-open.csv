@@ -202,7 +202,7 @@ address,name,tried,lead
 0x00513400,AIScriptOpenParser,,
 0x00513cc0,AIScriptCopyState,,
 0x00517430,AISysLoadPaths,,
-0x00518210,AISysProcess,,
+0x00518210,AISysProcess,"12-20 locator loop reads locator->path_info.path/connection at each use (retail field re-reads): B18 -> B2, objdiff 98.62 -> 95.68; path local 93.87 B20, connection local no change, start/end before test 82.45","retail keeps idx0*0x5c CSE in EBP for start, mov ebx,edx nodes copy, frame 0x4c vs 0x48 (one more 4-byte slot)"
 0x0051b1f0,WithinConnection,,
 0x0051ba10,AISysGetPathPosEx,,
 0x0051c6a0,RowMoveWander,,
@@ -220,7 +220,7 @@ address,name,tried,lead
 0x0052c470,AIScriptLoadAllPakFile,,
 0x0052cc90,AIScriptProcess,,
 0x0052e9c0,CharacterTestPathCnx,early return for the checksum test: own epilogue like retail; direction test as if (direction == -1) check else reload flags and check: path goes to the stack and direction to edi (objdiff 88.88 to 95.42); if (!(wall.z > length)) return 0 closing the wall.z < 0 block and no second wall.z < 0 test; second circle block ends with return 0 and the wall block follows without else: tail host right (distance 7); second circle tail as distance <= second_radius; player_controlled bitfield: fixes one fadd pair; no effect: ternary for flags; block local u8 node_index; declaration or operand order,ours merges the second circle mark and return 1 with the wall block copy and sends every conditional return 1 to one label; retail keeps a return 1 label per block. The two circle blocks are the same code for first and second so the original may be one static helper inlined twice. First circle should host the object position copy the second circle jumps to. Two fadd pairs (margin plus collision_radius and wall.x plus first x) need one or two more table entries before first is assigned and as many fewer before delta.z
-0x0052f800,AISysGetCharacterPathPos,,
+0x0052f800,AISysGetCharacterPathPos,"packet->path_info.path read at each use in the node-check loop, the path-index reset and the final switch (no path local there): B3 -> D0, 94.3 -> 98.5",left: scratch register choice for the CharacterTestPathCnx arguments and the slots of original_direction/original_connection
 0x005322d0,pathEditorCreateData,,
 0x00533ed0,routeEditor_cbDeleteRoute,,
 0x00537900,AISYSRebuildFromEditorData,,
@@ -418,11 +418,11 @@ address,name,tried,lead
 0x00611970,??0EdOutputStream@@QAE@XZ,,
 0x006137a0,?AllowPush@NetPredictor@@UAEHPBUEdClass@@PBXAAUReplicatorData@@HH@Z,,
 0x00613890,?SerialiseObject@NetPredictor@@QAEHAAVEdStream@@PAVV2Peer@@PBUEdClass@@PAXAAUReplicatorData@@PAUPredictorTime@1@PAF@Z,12-19 b2: AlignCursor with the cast before the add (no change),"B1, one spot: in the Allocate<PredictorData> loop retail keeps the cursor in EAX and aligns it in place (i in ECX); ours: aligned value temp #1ca outranks cursor temp #d5 and i (c2trace registers)"
-0x00613b40,?DoPrediction@NetPredictor@@QAEHPBUEdClass@@PAXAAUReplicatorData@@PAUPredictorTime@1@H@Z,,"register residue only: Allocate loop cursor add vs lea (retail keeps cursor in eax), vtable slot load placed after the pushes"
+0x00613b40,?DoPrediction@NetPredictor@@QAEHPBUEdClass@@PAXAAUReplicatorData@@PAUPredictorTime@1@H@Z,read only,scratch register rotation in the inlined Allocate and the CheckPredictionError argument loads
 0x00613f40,?ReceiveReplicaMessage@NetworkObjectManager@@QAEXAAUNETMESSAGE@@ABVV2Peer@@@Z,,
 0x006148b0,?RemoteCall@NetworkObjectManager@@QAEHHUNETMESSAGE@@PBVV2Peer@@@Z,PrependByte as &bytes[read_offset] / read_offset + bytes (identical),lea operand order data+read_offset in the inlined PrependByte (commutative sort)
 0x00614a30,?ObjectCall@NetworkObjectManager@@QAEHPAXHUNETMESSAGE@@PBVV2Peer@@@Z,,
-0x00614c30,?ObjectOwnerCall@NetworkObjectManager@@QAEHPAXHUNETMESSAGE@@@Z,,"register/order residue around the inlined Prepend8: retail lea eax,[edi+esi] keeps esi, ours add esi,edi"
+0x00614c30,?ObjectOwnerCall@NetworkObjectManager@@QAEHPAXHUNETMESSAGE@@@Z,read only,"last inlined Prepend8: retail forms data+offset in a new register (lea eax) and stores read_offset after; ours reuses ESI (add esi, edi); register choice"
 0x006160b0,?ConstructObject@NetworkObjectManager@@QAEXPAUNetworkObject@@PAUNetPeerPush@1@@Z,,
 0x00616230,?Push@NetworkObjectManager@@QAEHPBUNetworkObject@@PAVNetReplicator@@AAUReplicatorData@@PAUNetPeerPush@1@@Z,,
 0x006165f0,?Receive@NetworkObjectManager@@UAEXUNETMESSAGE@@EABVV2Peer@@@Z,,
@@ -462,7 +462,7 @@ address,name,tried,lead
 0x0063f930,InitUI,,
 0x00642570,CastPart,,
 0x0064daa0,UpdatePartEmits,,
-0x0064e550,AddVariableShotPARTEffect,,
+0x0064e550,AddVariableShotPARTEffect,"loop test as emission_time <= end_time / while form (identical), count from 1 with ++count in the step (89.6)",retail keeps count in ESI and end_time as a dword local; ours keeps count on the stack and spills end_time as a qword before the loop test
 0x0064eb00,UpdateParts,,
 0x0064f7e0,edpartDoInput,,
 0x00650f20,PlaySfxByIdEx,,
