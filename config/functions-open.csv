@@ -344,7 +344,7 @@ address,name,tried,lead
 0x005dc690,NuRndrSphereMtx,"12-20 Android for-header increments (same code); radius read after colour (worse 80.99); per-arm colour store form of NuRndrPrimSetColourLocal (Android nuprim_internal.h form) gives C0 here (85.65 -> 91.79) but costs NuRndrGrid, NuRndrLineStrip2d, the helper itself (-1415 B exact)","retail stores the converted colour in each arm (no tail merge): this function inlines a per-arm-store copy of the colour helper; a second helper copy would be invented, not landed. Rest after that: 57 register/slot spots (ebx/ebp/esi swap)"
 0x005de440,DisplayListLinkDynamicMtls,,
 0x005dee40,NuDisplaySceneDestroy,,
-0x005dfe80,NuDisplayListBurstRndrSpecial,,
+0x005dfe80,NuDisplayListBurstRndrSpecial,"12-20: first and last item pointers as list->items++ then list->items - 1 (sibling DisplayListProcessGeomPC form, lea -0x10): distance 6 to 2, 87.91 to 93.86 (kept)","left: registers and layout: retail keeps object in a stack slot and ebx during the clip-range skip loop (mov ebx, ecx after the step) and reads handle from its slot for the scene load; the count-arm store and loop alignment jumps follow"
 0x005e0bd0,UpdateMaterialClipBitsPC,,
 0x005e1170,DrawAlphaGrid,,
 0x005e2920,NuRndrArenaAddCylinderVolume,,
@@ -452,7 +452,7 @@ address,name,tried,lead
 0x0062fbf0,APIDrawCharacterModel,,
 0x00631940,FmvOpen,,"B2: ours keeps bink->width (sign test register) across the aspect switch, retail re-reads it at the x_scale line (field +0 read 18 vs 17); +4 read 9 vs 10"
 0x00631c30,FmvFrame,,
-0x00632790,?RadFmvCreateTiled@@YAPAURADFMV_IMAGE@@PAURADFMV_CONTEXT@@IIII@Z,,
+0x00632790,?RadFmvCreateTiled@@YAPAURADFMV_IMAGE@@PAURADFMV_CONTEXT@@IIII@Z,,"not tried yet, read only: retail stores the bytes ternary into a stack slot before saving any register (frame 0x18, ours 0x10 with all four saved first), keeps the computed fields in stack slots and param homes and the row counter in a param home; ours has them in registers. Look for locals the original kept that ours folds (the ternary written as if/else into bytes, separate locals per field)"
 0x006335e0,?AddThing@ThingManager@@UAEXPAVBaseThing@@@Z,,
 0x00633b60,?cbEdTimingSelect@ThingManager@@SAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,,
 0x00635b10,IndexLights,,

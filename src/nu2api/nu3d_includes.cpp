@@ -14805,11 +14805,13 @@ extern "C" void NuDisplayListBurstRndrSpecial(nuhspecial_s *handle, u32 count, N
                 list->items->type = NUDLIST_TRANSFORM_REF;
                 list->items->id = NUDLISTITEM_CALL;
                 list->items->next = transform;
-                NUDISPLAYLISTITEM *first = list->items++;
+                list->items++;
+                NUDISPLAYLISTITEM *first = list->items - 1;
                 list->items->type = NUDLIST_GEOMCALL;
                 list->items->id = NUDLISTITEM_CALL;
                 list->items->next = geometry_data;
-                NUDISPLAYLISTITEM *last = list->items++;
+                list->items++;
+                NUDISPLAYLISTITEM *last = list->items - 1;
                 DisplayListSetAlphaPS(first, last, 1.0f);
             }
         } else {
@@ -14821,11 +14823,13 @@ extern "C" void NuDisplayListBurstRndrSpecial(nuhspecial_s *handle, u32 count, N
                 list->items->type = NUDLIST_FACEON_TRANSFORM;
                 list->items->id = NUDLISTITEM_CALL;
                 list->items->next = transform;
-                NUDISPLAYLISTITEM *first = list->items++;
+                list->items++;
+                NUDISPLAYLISTITEM *first = list->items - 1;
                 list->items->type = NUDLIST_FACEON;
                 list->items->id = NUDLISTITEM_CALL;
                 list->items->next = faceon;
-                NUDISPLAYLISTITEM *last = list->items++;
+                list->items++;
+                NUDISPLAYLISTITEM *last = list->items - 1;
                 DisplayListSetAlphaPS(first, last, 1.0f);
             }
         }

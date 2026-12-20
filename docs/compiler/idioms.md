@@ -691,6 +691,9 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
 - `movzx r32, byte [field]` for an argument where ours reads the whole field and masks it with `and 0xff`:
   the argument is a `(u8)` cast, not `& 255`; a `movzx` of a byte register after a ternary is the cast
   of the whole ternary (`(u8)(i < 32 ? 1 : i)`) (`NuQFntWrite`).
+- `lea r, [items - 0x10]` after the cursor step where ours keeps the old cursor (`lea r, [items]`): the
+  step comes first and the element is taken back from it, `list->items++; first = list->items - 1;`, not
+  `first = list->items++;` (`NuDisplayListBurstRndrSpecial`, as its sibling `DisplayListProcessGeomPC`).
 
 ## Unexplained
 
