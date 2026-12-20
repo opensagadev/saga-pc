@@ -432,9 +432,9 @@ address,name,tried,lead
 0x0061cb40,eduiRenderGraphLine,,
 0x0061cd60,eduicbRenderGraph,,
 0x0061d990,eduicbProcessSlider,12-20: l2 read after the global stores 99.29 -> 99.19; stores swapped no change; field reads instead of l2 97.02 (all reverted),2 spots: retail schedules fld1 before the l2 byte load in the else arm; scheduler order
-0x0061dd30,eduicbRenderSlider,,
-0x0061dfd0,eduicbRenderSliderInt,,
-0x0061fa90,eduicbProcessColourSlider,,
+0x0061dd30,eduicbRenderSlider,12-20: Android bottom/top (no y += height) 97.85 -> 92.02; top declared before marker 94.73 (reverted),"5 spots: retail computes bottom (y+height in eax, then edi) before the marker conversion; ours builds bottom in edi in place after it. Same in eduicbRenderSliderInt (8 spots). Scheduling/temp register, no source lead"
+0x0061dfd0,eduicbRenderSliderInt,"12-20: looked at with eduicbRenderSlider, not changed","8 spots: same bottom scheduling as eduicbRenderSlider (retail lea eax/lea edi before the marker fild/fstp), plus marker operand order"
+0x0061fa90,eduicbProcessColourSlider,12-20: (u32)l2 * scale (sibling form) compiles identical (reverted),"4 spots: x87 operand order of scale * l2 in both circle arms: retail fild the byte temp then fmul [EduiColourSliderDynamicScale]; ours fld the global first, fild, fmulp. Operand key order (global number vs conversion temp), no source lead"
 0x0061fd70,eduicbRenderColourSlider,,
 0x006200d0,do_Pad_flymode_camera,,
 0x00620870,do_maya_mouse_camera,,
