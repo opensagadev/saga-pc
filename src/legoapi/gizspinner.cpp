@@ -45,6 +45,9 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* One saved entry per spinner; the gizmo progress block holds eight of them. */
 typedef struct SpinnerProgressEntry { // size 0x8

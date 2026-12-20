@@ -16,6 +16,9 @@
 #include "legoapi/world/area.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static CHEATSYSTEM CheatSystem = {0};
 static f32 Cheat_PowerUpTime = 0;

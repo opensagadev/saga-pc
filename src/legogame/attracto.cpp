@@ -33,6 +33,9 @@
 #include "nu2api/numath/nuvec.h"
 #include <stdio.h>
 #include "legoapi/items/collect/batarang.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void AttractoNuError(void) {
 }

@@ -78,6 +78,9 @@
 #include <string.h>
 #include <stdio.h>
 #include "legoapi/props/objects/tightrope.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void GameaiNuError(void) {
 }

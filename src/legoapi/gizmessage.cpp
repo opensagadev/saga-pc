@@ -5,6 +5,9 @@
 #include "legoapi/world/levels/levels.h"
 #include "nu2api/nucore/nulist.h"
 #include "nu2api/nucore/nustring.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void ResetGizAIMessageSys(GIZAIMESSAGESYS *sys) {
     i32 i;

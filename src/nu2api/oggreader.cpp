@@ -15,6 +15,9 @@
 #include "vorbis/vorbisfile.h"
 #undef _ov_header_fseek_wrap
 #include "nu2api/oggreader.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     struct PC_OGG_CACHE_RECORD *PCOggCachePool = 0;

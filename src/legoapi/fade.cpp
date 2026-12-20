@@ -12,6 +12,9 @@
 #include "nu2api/nu3d/numtl.h"
 #include "nu2api/numath/nutrig.h"
 #include "legoapi/menus/screens/gamestatus_lsw.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     FadeSystem FadeSys;

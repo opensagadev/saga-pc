@@ -64,6 +64,9 @@
 #include <string.h>
 #include "nu2api/nusound/nusound.h"
 #include "nu2api/nustencilshadows_PC.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static void AsteroidChaseD_SetTurretTarget(i32 index, NUVEC *position) {
     if (StarDestroyerTurrets[index] != NULL && StarDestroyerTurrets[index]->opponent == NULL) {

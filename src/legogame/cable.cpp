@@ -33,6 +33,9 @@
 #include "nu2api/numusic/sfx.h"
 #include <math.h>
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 // The cable code tests the character context flags as a 64-bit field.
 

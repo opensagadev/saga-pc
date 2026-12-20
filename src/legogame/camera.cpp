@@ -58,6 +58,9 @@
 #include "nu2api/nuwin32/pcapi.h"
 #include "legoapi/gizmos/transport/grapples.h"
 #include "legoapi/menus/screens/customise.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     extern NUMTX CutCamMtx;

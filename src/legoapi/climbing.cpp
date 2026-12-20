@@ -27,6 +27,9 @@
 #include "nu2api/numath/nuvec.h"
 #include <string.h>
 #include "legoapi/gizmo/object/gizbuildit.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static __inline f32 ClimbingFabs(f32 value) {
     u32 bits = *(u32 *)&value & 0x7fffffff;

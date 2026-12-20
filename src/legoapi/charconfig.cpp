@@ -17,6 +17,9 @@
 #include "nu2api/nufile/nufilepak.h"
 #include "nu2api/nufile/nufpar.h"
 #include "nu2api/numusic/sfx.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 CHARCONFIG charconfig = {0};
 

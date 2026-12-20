@@ -30,6 +30,9 @@
 #include "legoapi/world/levels/levels.h"
 #include "legoapi/world/world.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 i16 id_FOURLOM = -1;
 i16 id_TRAININGREMOTE = -1;

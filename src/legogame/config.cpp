@@ -1,7 +1,6 @@
 // The alias must use the pinned SDK's original spelling.
 // NOLINTNEXTLINE(readability-identifier-naming)
 #define _bad_alloc_Message dat_007f1720
-#define SAGA_VUVEC_LOCAL(name) Config##name
 #include <new>
 #include "legoapi/characters/core/character.h"
 #include "legoapi/characters/core/charconfig.h"
@@ -13,7 +12,6 @@
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 #undef _bad_alloc_Message
-#undef SAGA_VUVEC_LOCAL
 
 static void CC_variant(NUFPAR *parser) {
     if (NuFParGetWord(parser) == 0) {

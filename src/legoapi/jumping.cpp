@@ -28,6 +28,9 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static i32 BigJump_JumpAction_Default(GAMEOBJECT *object);
 static i32 BigJump_LandAction_Default(GAMEOBJECT *object);

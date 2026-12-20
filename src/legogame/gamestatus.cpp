@@ -44,6 +44,9 @@
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
 #include "legoapi/core/startup/text.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static f32 StatusLerp(f32 to, f32 from, f32 blend) {
     f32 result = (to - from) * blend + from;

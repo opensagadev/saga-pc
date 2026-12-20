@@ -103,6 +103,9 @@
 #include "nu2api/nucore/numem.h"
 #include "legoapi/render/core/terrain_internal.h"
 #include "nu2api/numath/nuang.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* The unit's report function. Its print is compiled out of the shipped build; what is left stores through a pointer to its own
  * local, which emits nothing but keeps every call. */

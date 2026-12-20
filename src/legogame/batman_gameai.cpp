@@ -52,6 +52,9 @@
 #include "gameapi/ai/aisys/gameaiscript.h"
 #include "legoapi/gizmo/object/gizbuildit.h"
 #include "legoapi/world/levels/episodeV.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct batman_prepare_s {      // size 0x8
     u32 capabilities;                  // 0x0

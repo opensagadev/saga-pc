@@ -18,6 +18,9 @@
 #include "nu2api/numath/nuvec.h"
 
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static nuhspecial_s snake_hspecials[3] = {0};
 SNAKE_BODY snakebodies[4] = {0};

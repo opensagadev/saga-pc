@@ -51,6 +51,9 @@
 #include <stdlib.h>
 #include "legoapi/menus/core/text.h"
 #include "legoapi/menus/screens/gamestatus_lsw.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static f32 UtilitiesFabs(f32 value);
 

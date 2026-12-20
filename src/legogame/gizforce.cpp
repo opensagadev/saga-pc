@@ -86,6 +86,9 @@
 #include "legoapi/gizmos/transport/grapples.h"
 #include "legoapi/props/objects/legoapi_signal.h"
 #include "legoapi/props/objects/tightrope.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void GizforceNuError(void) {
 }

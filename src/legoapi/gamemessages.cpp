@@ -18,6 +18,9 @@
 #include "nu2api/numath/nuvec.h"
 
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Out-of-line copies of the SDK's static float helpers (nufloat.h). */
 static f32 GameMessagesFabs(f32 f) {

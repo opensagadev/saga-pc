@@ -17,6 +17,9 @@
 #include "legoapi/core/input/gamepads.h"
 #include "editor/aieditor_state.h"
 #include "nu2api/nucore/nustring.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     i32 CHARACTERBUFFERSIZE = 0x02800000;

@@ -56,6 +56,9 @@
 #include "nu2api/nuwin32/d3dApiCalls.h"
 #include <stdio.h>
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void WorldinfoNuError(void) {
 }

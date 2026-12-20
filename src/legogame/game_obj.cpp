@@ -105,6 +105,9 @@
 #include <math.h>
 #include <float.h>
 #include "legoapi/actions/movement/carrying.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void GameObjNuError(void) {
 }

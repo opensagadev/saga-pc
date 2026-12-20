@@ -18,6 +18,9 @@
 #include "legoapi/world/levels/levels.h"
 #include "batman.h"
 #include "nu2api/numath/nutrig.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static i32 CollectCount = 0;
 static COLLECTID *CollectList = 0;

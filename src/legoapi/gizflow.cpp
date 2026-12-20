@@ -12,6 +12,9 @@
 #include "nu2api/nufile/nufpar.h"
 #include "nu2api/nufpar_gen.h"
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void GizFlowStoreProgress(GIZFLOW *system, GIZFLOWPROGRESS *progress) {
     FLOWBOX *box;

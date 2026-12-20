@@ -8,6 +8,9 @@
 #include "nu2api/pc_fmv_native.h"
 #include <stdlib.h>
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" i32 RadFmvCheckFormat(GRAPHICS_FACTORY *factory, u32 format, u32 display_format) {
     return factory->methods->check_device_format(factory, 0, 1, display_format, 0, 3, format) >= 0;

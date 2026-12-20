@@ -29,6 +29,9 @@
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static __inline f32 PushingFabs(f32 value) {
     u32 bits = *(u32 *)&value & 0x7fffffff;

@@ -5,6 +5,9 @@
 #include "legoapi/world/level.h"
 #include "legogame/startup.h"
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void *LevelHackData = 0;
 i32 LevelHackDataSize = 0;

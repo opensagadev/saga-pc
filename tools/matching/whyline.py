@@ -31,15 +31,15 @@ if __package__:
     from .. import diffclass
     from ..binary import COFF, relocate_function
     from ..cc import environment, windows
-    from ..lib import (ROOT, DefinitionIndex, bindings_for, compiled_objects, load_symbols, object_path, project,
-                      retail)
+    from ..lib import (ROOT, DefinitionIndex, bindings_for, compiled_objects, load_symbols, localize_unit_statics,
+                      object_path, project, retail)
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     from tools import diffclass
     from tools.binary import COFF, relocate_function
     from tools.cc import environment, windows
-    from tools.lib import (ROOT, DefinitionIndex, bindings_for, compiled_objects, load_symbols, object_path, project,
-                           retail)
+    from tools.lib import (ROOT, DefinitionIndex, bindings_for, compiled_objects, load_symbols,
+                           localize_unit_statics, object_path, project, retail)
 
 FLAGS = ["/nologo", "/c", "/O2", "/Gy", "/GS", "/MT"]
 INCLUDES = ["src", "lib/ogg-vorbis/vorbis", "build/tools/msvc8/include", "build/tools/msvc8/PlatformSDK/Include"]
@@ -214,14 +214,14 @@ def current_bytes(function):
              if row["symbol"] == symbol and row.get("units")]
     if known and len(known[0]) == 1 and object_path(known[0][0]).is_file():
         # One object is enough, and other objects may be rebuilding meanwhile.
-        definitions = [(known[0][0], COFF(object_path(known[0][0])))]
+        definitions = [(known[0][0], localize_unit_statics(COFF(object_path(known[0][0])), known[0][0]))]
     else:
         definitions = DefinitionIndex(compiled_objects()).definitions_for(symbol)
     if len(definitions) != 1:
         raise ValueError(f"{symbol}: expected one compiled definition, found {len(definitions)}")
     unit, current = definitions[0]
     obj_path, listing_path = compile_listing(unit)
-    listed = COFF(obj_path)
+    listed = localize_unit_statics(COFF(obj_path), unit)
     if sections_without_debug(listed) != sections_without_debug(current):
         print(f"warning: {unit} compiled with /FAsc differs from {current.path.relative_to(ROOT)} outside "
               ".debug$S (stale object?); line info is for the fresh compile", file=sys.stderr)

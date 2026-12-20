@@ -37,6 +37,9 @@
 #include "nu2api/nuvport_gen.h"
 #include <string.h>
 #include <stdio.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void DebrisKillPlayers(void) {
     i32 i;

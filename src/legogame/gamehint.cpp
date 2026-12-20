@@ -26,6 +26,9 @@
 #include "legoapi/menus/screens/shop.h"
 #include "legoapi/props/objects/zipup.h"
 #include "legoapi/core/startup/text.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 f32 CurrentHintAlpha(void) {
     f32 alpha;

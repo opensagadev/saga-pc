@@ -14,6 +14,9 @@
 #include "legoapi/world/world.h"
 #include "legogame/game.h"
 #include "nu2api/nucore/nustring.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Hint updater records keep their packed field offsets. */
 

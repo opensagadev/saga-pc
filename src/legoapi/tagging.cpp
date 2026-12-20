@@ -30,6 +30,9 @@
 #include "legoapi/misc/utilities.h"
 #include "legoapi/props/doors/doors.h"
 #include "legoapi/world/areas.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 TAKEOVEROBJECT takeoverobjects[8] = {0};
 i32 num_takeoverobjects = 0;

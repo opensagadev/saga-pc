@@ -1,7 +1,7 @@
 address,symbol,size,ctype
 0x400000,___ImageBase,,
 0x401000,_PcbatmanNuError,1,
-0x401010,?PcbatmanVuVecMake@@YA?AUVuVec@@MMMM@Z,28,
+0x401010,legogame/pcbatman.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x401030,??0VuVec@@QAE@MMMM@Z,32,
 0x401050,?GetSfxVolume@PC_WINDOW_OPTIONS@@QAEHXZ,7,
 0x401060,?GetMusicVolume@PC_WINDOW_OPTIONS@@QAEHXZ,7,
@@ -21,7 +21,7 @@ address,symbol,size,ctype
 0x401850,_GameRestoreResources,3,i32 __cdecl(void)
 0x401860,_GameReleaseResources,3,i32 __cdecl(void)
 0x00401870,_NuMainTrailerLeaf,1,void __cdecl(void)
-0x401880,_AitriggerVuVecMake,28,
+0x401880,legogame/aitrigger.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4018a0,_AITriggerSetSysReset,81,void __cdecl (TRIGGER_SYSTEM *)
 0x401900,_AITriggerSetCreate,62,"AITRIGGERSET_s *__cdecl(AITRIGGERSETSYS_s *,FLOWBOX *)"
 0x401940,_AITriggerSetAddTrigger,1052,
@@ -32,7 +32,7 @@ address,symbol,size,ctype
 0x402890,_AITriggerSetSysCreate,36,"void * __cdecl (VARIPTR *, VARIPTR *)"
 0x4028c0,_AttractoNuError,1,
 0x4028d0,?AttractoFabs@@YAMM@Z,18,"f32 __cdecl (f32)"
-0x4028f0,_AttractoVuVecMake,28,
+0x4028f0,legogame/attracto.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x402910,_Attractos_Load,203,"i32 __cdecl(WORLDINFO *,void *)"
 0x4029e0,_Attractos_InitTerrain,69,void __cdecl(WORLDINFO *)
 0x402a30,_Attractos_ReserveBufferSpace,77,void * __cdecl(WORLDINFO *)
@@ -63,7 +63,7 @@ address,symbol,size,ctype
 0x00403cb0,_BatarangFdiv,54,"f32 __cdecl (f32, f32)"
 0x403cf0,?BatarangASin@@YAFM@Z,320,
 0x403e30,?BatarangACos@@YAFM@Z,27,
-0x403e50,_BatarangVuVecMake,28,
+0x403e50,legogame/batarang.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x403e70,?BatarangContainsTarget@@YAHPAUplayer_batarang_slot_s@@PAX@Z,40,
 0x403ea0,?BatarangAppendTarget@@YAHPAUplayer_batarang_slot_s@@PAXH@Z,178,
 0x403f60,_Batarang_FindTarget,1720,
@@ -83,7 +83,7 @@ address,symbol,size,ctype
 0x4050c0,_Batarang_MoveCode,2006,
 0x4058a0,_Batarang_SeekToTarget,530,
 0x405ac0,_Batarangs_Update,651,
-0x405d50,_BatmanGameaiVuVecMake,28,
+0x405d50,legogame/batman_gameai.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x405d70,_Batman_MidSpecialMove_Default,700,
 0x406030,_Batman_PrepareJump,1856,"i32 __cdecl(AIPACKET *, APIOBJECT *, i32)"
 0x406770,_Batman_PrepareSpecialUse,347,
@@ -106,7 +106,7 @@ address,symbol,size,ctype
 0x407ad0,_Batman_GameAISysInit,144,
 0x407b60,_PlayerInitCapabilitiesDefault,403,void __cdecl(GAMEOBJECT *)
 0x407d00,_AIPathParseBatmanFlag,285,
-0x407e20,_BoltVuVecMake,28,
+0x407e20,legogame/bolt.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x00407e40,_BoltType_FindIDByCreature,1317,"i32 __cdecl(GAMEOBJECT*,i32)"
 0x408370,_Bolt_Debris_LSW,650,
 0x408600,_Bolt_HitPart_LSW,63,"i32 __cdecl(BOLT *, PART *)"
@@ -116,7 +116,7 @@ address,symbol,size,ctype
 0x408760,_ceilf,27,float __cdecl ceilf(float)
 0x408780,?ceil@@YAMM@Z,27,float __cdecl ceil(float)
 0x4087a0,?CableFdiv@@YAMMM@Z,54,"f32 __cdecl(f32, f32)"
-0x4087e0,_CableVuVecMake,28,
+0x4087e0,legogame/cable.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x00408800,_InitCables,127,void __cdecl (WORLDINFO *)
 0x408880,_CreateCable,147,"CABLE_RECORD *__cdecl(GAMEOBJECT*,GAMEOBJECT*,i32)"
 0x408920,_DestroyCable,49,
@@ -127,7 +127,7 @@ address,symbol,size,ctype
 0x40a2a0,_CableTargetGameObject,517,"GAMEOBJECT *__cdecl(GAMEOBJECT*,NUVEC*,f32)"
 0x40a4b0,?CameraFabs@@YAMM@Z,18,
 0x40a4d0,?CameraVuAngleDifference@@YAHHH@Z,22,
-0x40a4f0,_CameraVuVecMake,28,
+0x40a4f0,legogame/camera.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x40a510,?GetAspectMode@PC_WINDOW_OPTIONS@@QAEHXZ,7,i32 __thiscall(void)
 0x40a520,?GetActiveAspect@PC_DEVICE_BACKEND@@QAEMXZ,64,f32 __thiscall(void)
 0x40a560,_fun_0040a560,4,
@@ -242,7 +242,7 @@ address,symbol,size,ctype
 0x413a20,_ChrisDogFightAInit,126,void __cdecl (WORLDINFO *)
 0x413aa0,_ChrisDogFightAUpdate,107,void __cdecl (WORLDINFO *)
 0x413b10,_ChrisDogFightADraw,64,void __cdecl (WORLDINFO *)
-0x413b50,?ConfigVuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x413b50,legogame/config.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x413b70,?CC_variant@@YAXPAUnufpar_s@@@Z,910,
 0x413f00,?PlayersFabs@@YAMM@Z,18,static f32 __cdecl(f32)
 0x413f20,?CreatureMtxSetRotationXY@@YAXPAUnumtx_s@@HH@Z,28,
@@ -397,7 +397,7 @@ address,symbol,size,ctype
 0x425fa0,_Customiser_Draw3D,1087,
 0x004263e0,_MenuUpdateCustomiser,446,void __cdecl(MENU *)
 0x004265a0,_MenuDrawCustomiser,1382,code
-0x426b10,_DetonatorVuVecMake,28,
+0x426b10,legogame/detonator.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x426b30,_Detonators_Reset,21,void __cdecl (void)
 0x426b50,_DetonatorPlacementSlot,81,static DETONATOR_s *(GAMEOBJECT *)
 0x426bb0,_Detonator_FindNearest,146,"DETONATOR_s *__cdecl(NUVEC *, f32, GAMEOBJECT *)"
@@ -407,7 +407,7 @@ address,symbol,size,ctype
 0x426fa0,_Detonators_Update,202,void __cdecl(void)
 0x427070,_Detonators_Draw,318,void __cdecl(void)
 0x4271b0,_Detonator_MoveCode,1522,void __cdecl(GAMEOBJECT *)
-0x4277b0,_DropinoutVuVecMake,28,
+0x4277b0,legogame/dropinout.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x004277d0,_CheckForPlayersTurnedOff,164,void __cdecl (void)
 0x427880,_GetNumLocalPlayers,61,i32 __cdecl(void)
 0x4278c0,_FreePlay_DropInToPlayerPos,521,
@@ -514,7 +514,7 @@ address,symbol,size,ctype
 0x0042e0c0,?GizBuildIt_FinishFn_Game@@YAXPAUGIZBUILDIT@@@Z,158,
 0x0042e160,_InitGameAfterConfig,4659,void __cdecl(void)
 0x42f3a0,_EndChallenge,193,"void __cdecl (i32,i32)"
-0x42f470,_GameDebVuVecMake,28,
+0x42f470,legogame/game_deb.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x42f490,?IsEnabled@PC_SPECIAL_SHADOW_LIGHT@@QAEHXZ,12,"i32 __thiscall(void)"
 0x0042f4a0,_DebrisKillPlayers,319,void __cdecl(void)
 0x42f5e0,_AddSurfaceDebris,869,void __cdecl(GAMEOBJECT *)
@@ -527,7 +527,7 @@ address,symbol,size,ctype
 0x430120,_GameObjNuError,1,
 0x430130,?GameObjFabs@@YAMM@Z,18,
 0x430150,?GameObjFdiv@@YAMMM@Z,54,
-0x430190,_GameObjVuVecMake,28,
+0x430190,legogame/game_obj.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4301b0,?CreatureCrate_Stop@@YAXPAUPART@@@Z,206,
 0x430280,?CreatureCrate_MoveFn@@YAXPAUPART@@M@Z,54,
 0x4302c0,?CreatureCrate_DrawFn@@YAHPAUPART@@@Z,28,
@@ -572,7 +572,7 @@ address,symbol,size,ctype
 0x4381e0,_InstantKillParts,69,"void __cdecl (GAMEOBJECT *, i32, f32)"
 0x438230,_ObjHitObj,5764,"i32 __cdecl(GAMEOBJECT*,GAMEOBJECT*,i32,u16,i32,i32)"
 0x4398c0,_GameaiNuError,1,
-0x4398d0,_GameaiVuVecMake,28,
+0x4398d0,legogame/gameai.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x004398f0,_OpponentCanAcquire,225,
 0x4399e0,_AlertSurroundingCreatures,101,"void __cdecl(GAMEOBJECT*,NUVEC*)"
 0x00439a50,_GameCreatureOpponentSelection,3763,"void __cdecl(AISYS *,i32,APIOBJECT **,i32,APIOBJECT **,i32,APIOBJECT **,u64,f32)"
@@ -643,7 +643,7 @@ address,symbol,size,ctype
 0x43ffa0,_GameaiscriptNuError,1,
 0x43ffb0,?GameaiscriptFabs@@YAMM@Z,18,
 0x43ffd0,?GameaiscriptFdiv@@YAMMM@Z,54,"f32 __cdecl(f32,f32)"
-0x440010,_GameaiscriptVuVecMake,28,
+0x440010,legogame/gameaiscript.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x440030,_GetGenericGoon,226,
 0x00440120,_GetNamedGameObject,34,"GAMEOBJECT *__cdecl (void *, char *)"
 0x440150,?PartyMemberInWay@@YAHPAUgameobject_s@@0@Z,312,"i32 __cdecl (GAMEOBJECT *, GAMEOBJECT *)"
@@ -1090,7 +1090,7 @@ address,symbol,size,ctype
 0x004568b0,_GameAIScriptAddLevelSfx,255,"void __cdecl (WORLDINFO *, NULISTHDR *)"
 0x004569b0,_Action_RaceOpponent,606,
 0x456c10,_Action_CreateCreatures,4739,
-0x457ea0,_GamehintVuVecMake,28,
+0x457ea0,legogame/gamehint.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x457ec0,_CurrentHintAlpha,145,
 0x00457f60,_Alt_registerStatusScreenExtra,1,void __cdecl(void)
 0x457f70,_DrawHint_LSW,1217,"void __cdecl (HINT *, i32)"
@@ -1141,7 +1141,7 @@ address,symbol,size,ctype
 0x0045e2e0,_Alt_registerStatusScreen,101,void __cdecl(void)
 0x0045e350,?StatusFabs@@YAMM@Z,18,static f32 __cdecl(f32)
 0x0045e370,?StatusCoinsRatio@@YAMMM@Z,54,"static f32 __cdecl(f32, f32)"
-0x45e3b0,_GamestatusVuVecMake,28,
+0x45e3b0,legogame/gamestatus.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x0045e3d0,_ResetStatusPacket_LSW,13,void __cdecl(STATUSPACKET_s *)
 0x0045e3e0,_InitStatusScreen_LSW,3,"i32 __cdecl(WORLDINFO *, STATUSPACKET_s *)"
 0x0045e3f0,_FinishStatusPacket_LSW,3,"i32 __cdecl(WORLDINFO *, STATUSPACKET_s *, i32)"
@@ -1198,7 +1198,7 @@ address,symbol,size,ctype
 0x00464140,_Save_LSW_Update,212,"void __cdecl(STATUS_STAGE_s *, STATUSPACKET_s *, f32)"
 0x00464220,_Fade_LSW_Update,192,"void __cdecl(STATUS_STAGE_s *, STATUSPACKET_s *, f32)"
 0x004642e0,_LSW_registerStatusScreen,94,void __cdecl(void)
-0x464340,_GizactionsVuVecMake,28,
+0x464340,legogame/gizactions.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x464360,_GizAction_ActivateEffect,154,
 0x464400,_GizAction_ActivatePartEffect,125,
 0x464480,_GizActions_SetVisibility,172,"void __cdecl(GIZFLOW *, FLOWBOX *, char **, i32)"
@@ -1224,7 +1224,7 @@ address,symbol,size,ctype
 0x465cc0,_GizActions_EnableSock,251,
 0x465dc0,_GameRegisterGizActions,12,
 0x465dd0,_GizbombgenNuError,1,
-0x465de0,_GizbombgenVuVecMake,28,
+0x465de0,legogame/gizbombgen.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x465e00,_GizBombGens_Load,147,
 0x465ea0,_GizBombGens_ReserveBufferSpace,183,void * __cdecl(void *)
 0x465f60,_GizmoBombGen_Activate,30,"void __cdecl(GIZMO *, i32)"
@@ -1247,7 +1247,7 @@ address,symbol,size,ctype
 0x466650,_GizBombGens_StoreProgress,122,"void __cdecl(void *, void *, void *)"
 0x4666d0,_GizBombGen_RegisterGizmo,283,ADDGIZMOTYPE * __cdecl(i32)
 0x4667f0,_GizforceNuError,1,
-0x466800,_GizforceVuVecMake,28,
+0x466800,legogame/gizforce.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x466820,_GizForce_ResetLOS,31,void __cdecl(GAMEOBJECT *)
 0x466840,?FindForceForSfx@@YAPAUgizforce_s@@PAUWORLDINFO_s@@PAD@Z,109,
 0x4668b0,?GizForceSFX_forcename@@YAXPAUnufpar_s@@@Z,55,
@@ -1313,7 +1313,7 @@ address,symbol,size,ctype
 0x46a7f0,_GizObstacle_CheckExcludeFlagsFn_LSW,69,"i32 __cdecl(GIZOBSTACLE*,GAMEOBJECT*)"
 0x46a840,_GizmoSysSetGame,40,
 0x46a870,?GizmopickupFdiv@@YAMMM@Z,54,
-0x46a8b0,_GizmopickupVuVecMake,28,
+0x46a8b0,legogame/gizmopickup.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x46a8d0,_PowerUp_Particles,101,"void __cdecl(WORLDINFO*,NUVEC*)"
 0x46a940,_Pup_UpdatePowerUp,35,"void __cdecl (WORLDINFO *, GIZMOPICKUP *)"
 0x46a970,?PowerUp_UpdateMsg@@YAXPAUgame_message_s@@@Z,118,void __cdecl (GAME_MESSAGE *)
@@ -1363,7 +1363,7 @@ address,symbol,size,ctype
 0x46d270,_AddPickups,1284,"void __cdecl (i32, i32, i32, i32, NUVEC *, NUVEC *, f32, i32, f32, f32, GAMEOBJECT *, i32, i32)"
 0x46d780,_AddMiscPickups,98,
 0x46d7f0,_GizpanelNuError,1,
-0x46d800,_GizpanelVuVecMake,28,
+0x46d800,legogame/gizpanel.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x46d820,?GizPanel_CreateTerrain@@YAXPAUpanel_movement_s@@@Z,112,
 0x46d890,_GizPanel_InitTerrain,91,
 0x46d8f0,?PanelGetTrackingPosition@@YAPAUnuvec_s@@PAUpanel_movement_s@@PAU1@@Z,81,
@@ -1395,7 +1395,7 @@ address,symbol,size,ctype
 0x46f730,_GizPanel_Activate,50,"void __cdecl(GIZMO *, i32)"
 0x46f770,_GizPanel_RegisterGizmo,282,
 0x46f890,_GiztorpedoNuError,1,
-0x46f8a0,_GiztorpedoVuVecMake,28,
+0x46f8a0,legogame/giztorpedo.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x46f8c0,_GizTorp_Load,195,
 0x46f990,_GizTorps_ReserveBufferSpace,174,void * __cdecl(void *)
 0x46fa40,_GizTorp_SetVisibility,30,"void __cdecl(GIZMO *, i32)"
@@ -1439,7 +1439,7 @@ address,symbol,size,ctype
 0x472770,_HatmachineNuError,1,
 0x472780,_HatmachineFabs,18,
 0x4727a0,?NuFdiv@@YAMMM@Z,54,
-0x4727e0,_HatmachineVuVecMake,28,
+0x4727e0,legogame/hatmachine.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x472800,_Hat_GetAbsTargetPos,111,"void __cdecl(HATMACHINE *, NUVEC *)"
 0x472870,_HatMachineSetModelSpecial,23,
 0x472890,_HatMachine_Load,308,
@@ -1585,7 +1585,7 @@ address,symbol,size,ctype
 0x00481950,_LostTempleC_Update,287,void __cdecl(WORLDINFO *)
 0x481a70,_LedgeNuError,1,
 0x481a80,_LedgeFabs,18,
-0x481aa0,_LedgeVuVecMake,28,
+0x481aa0,legogame/ledge.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x481ac0,_Ledges_Load,235,"i32 __cdecl(WORLDINFO *,void *)"
 0x481bb0,_Ledges_ReserveBufferSpace,93,void * __cdecl(WORLDINFO *)
 0x481c10,_Ledge_Reset,347,void __cdecl(LEDGE_s *)
@@ -1640,7 +1640,7 @@ address,symbol,size,ctype
 0x00486c10,_RegisterStatusScreen,67,"void __cdecl(STATUS_STAGE_s *, i32 *, const REGISTER_STATUS_PACKET *)"
 0x00486c60,_UpdateStatusScreen,698,void __cdecl(WORLDINFO *)
 0x00486f20,_TakeOverReleaseDiagnostic,1,"void __cdecl (char *, char *)"
-0x486f30,_LegoapiTagVuVecMake,28,
+0x486f30,legogame/legoapi_tag.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x486f50,_Tag_SetMode,10,void __cdecl (i32)
 0x00486f60,_Tag_FindGameObject_CYCLICAL,187,i32 __cdecl (GAMEOBJECT *)
 0x00487020,?Tag_FindGameObject_TRANSFER@@YAPAUgameobject_s@@PAU1@@Z,378,GAMEOBJECT * __cdecl (GAMEOBJECT *)
@@ -1751,7 +1751,7 @@ address,symbol,size,ctype
 0x0048f9b0,_NewArea,631,void __cdecl (void)
 0x48fc30,_LeverNuError,1,
 0x48fc40,?LeverFabs@@YAMM@Z,18,
-0x48fc60,_LeverVuVecMake,28,
+0x48fc60,legogame/lever.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x48fc80,?Lever_SelectModel@@YAXPAUGIZMO_LEVER@@@Z,132,
 0x48fd10,?Levers_Load@@YAHPAX0@Z,485,
 0x48ff00,_Levers_InitTerrain,108,void __cdecl(WORLDINFO *)
@@ -1779,7 +1779,7 @@ address,symbol,size,ctype
 0x491130,?Lever_Activate@@YAXPAUgizmo_s@@H@Z,59,
 0x491170,?Levers_Reset@@YAXPAX00@Z,207,
 0x491240,_Levers_RegisterGizmo,288,struct addgizmotype_s * __cdecl(i32)
-0x491360,_LswHubAiVuVecMake,28,
+0x491360,legogame/lsw_hub_ai.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x491380,_LSW_Hub_InitAI,481,
 0x491570,_LSW_Hub_ResetAI,39,void __cdecl(WORLDINFO *)
 0x4915a0,_Hub_CurrentArea,31,i32 __cdecl(void)
@@ -1803,7 +1803,7 @@ address,symbol,size,ctype
 0x4927f0,?NuMainRenderWorld@@YAXPAUWORLDINFO_s@@@Z,845,void __cdecl (WORLDINFO *)
 0x00492b40,_NuMain,4332,"i32 __cdecl (i32, char **)"
 0x493c30,?MenuFabs@@YAMM@Z,18,
-0x493c50,?MenuVuVecMake@@YA?AUVuVec@@MMMM@Z,28,
+0x493c50,legogame/menu.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x493c70,?GetAspectMode@PC_DEVICE_BACKEND@@QAEHXZ,17,
 0x493c90,_MenuSettingsString,22,
 0x493cb0,_MenuEnterControlSetup,17,
@@ -1851,7 +1851,7 @@ address,symbol,size,ctype
 0x496d40,_MenuUpdateBonusComplete,83,void __cdecl(MENU *)
 0x496da0,_MenuDrawBonusComplete,113,void __cdecl(MENU *)
 0x496e20,?MissionsFabs@@YAMM@Z,18,
-0x496e40,_MissionsVuVecMake,28,
+0x496e40,legogame/missions.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x496e60,_EndMissionsMenu,65,void __cdecl(void)
 0x496eb0,?UpdateMissionIconX@@YAXPAUmission_sys_s@@H@Z,214,
 0x496f90,_MenuInitMissions,97,void __cdecl(MENU *)
@@ -2093,7 +2093,7 @@ address,symbol,size,ctype
 0x4b6800,_Move_POD,883,void __cdecl(GAMEOBJECT*)
 0x4b6b80,_PostResetCode,111,void __cdecl(GAMEOBJECT*)
 0x4b6bf0,_MovePlayer_NETWORK,1121,
-0x4b7060,?PanelVuVecMake@@YA?AUVuVec@@MMMM@Z,28,
+0x4b7060,legogame/panel.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4b7080,_NuRndrPrimSetColour,108,
 0x4b70f0,_PanelPushCoordinateSystem,15,
 0x4b7100,_PanelPopCoordinateSystem,28,
@@ -2125,7 +2125,7 @@ address,symbol,size,ctype
 0x4bbbf0,_PanelRender,286,void __cdecl (WORLDINFO *)
 0x004bbd10,?Tag_DrawIcon_Batman@@YAXPAUgameobject_s@@@Z,927,
 0x004bc0b0,?Tag_DrawIcon_LSW@@YAXPAUgameobject_s@@@Z,491,
-0x4bc2a0,_PursuitVuVecMake,28,
+0x4bc2a0,legogame/pursuit.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4bc2c0,_fun_004bc2c0,42,
 0x4bc2f0,?UpdateZamArrow@@YAXPAUWORLDINFO_s@@@Z,436,private same-TU void (WORLDINFO *)
 0x004bc4b0,_BountyHunterPursuitA_Init,1,void __cdecl(WORLDINFO *)
@@ -2140,12 +2140,12 @@ address,symbol,size,ctype
 0x004bc800,_BountyHunterPursuitD_Init,1,void __cdecl(WORLDINFO *)
 0x4bc810,_BountyHunterPursuitD_Reset,382,
 0x004bc990,_BountyHunterPursuitD_Update,310,void __cdecl(WORLDINFO *)
-0x4bcad0,_RadioVuVecMake,28,
+0x4bcad0,legogame/radio.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4bcaf0,_ResetRadios,31,
 0x4bcb10,_UpdateRadios,421,
 0x4bccc0,_PlayRadio,353,
 0x4bce30,_SecuritydoorNuError,1,
-0x4bce40,_SecuritydoorVuVecMake,28,
+0x4bce40,legogame/securitydoor.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4bce60,?SecurityDoorUpdateMatrices@@YAXPAUsecurity_door_record_s@@G@Z,146,"static void(SECURITY_DOOR_RECORD *, u16)"
 0x4bcf00,_SecurityDoors_Load,109,"i32 __cdecl(WORLDINFO *, void *)"
 0x4bcf70,_SecurityDoors_InitTerrain,105,void __cdecl(WORLDINFO *)
@@ -2170,14 +2170,14 @@ address,symbol,size,ctype
 0x4bd930,_SecurityDoors_RegisterGizmo,278,ADDGIZMOTYPE *__cdecl(i32)
 0x4bda50,?SecurityDoorStart@@YAXPAUgameobject_s@@PAUsecurity_door_record_s@@H@Z,160,"static void(GAMEOBJECT *, SECURITY_DOOR_RECORD *, i32)"
 0x4bdaf0,_SecurityDoor_MoveCode,436,"void __cdecl(WORLDINFO *, GAMEOBJECT *)"
-0x4bdcb0,_SfxVuVecMake,28,
+0x4bdcb0,legogame/sfx.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4bdcd0,_GameAudio_OverrideFootStep_LSW,243,
 0x4bddd0,_GameAudio_CheckReverb_LSW,55,i32 __cdecl(void)
 0x4bde10,_SetLevelSfxBits,8845,void __cdecl(WORLDINFO*)
 0x4c00a0,_fun_004c00a0,28,
 0x004c00c0,_Shadow_SetMode,60,void __cdecl (void)
 0x4c0100,_ShardNuError,1,
-0x4c0110,_ShardVuVecMake,28,
+0x4c0110,legogame/shard.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4c0130,_Shards_Load,163,"i32 __cdecl(WORLDINFO *,void *)"
 0x4c01e0,_Shards_ReserveBufferSpace,77,void * __cdecl(WORLDINFO *)
 0x4c0230,?ShardInitRecord@@YAXPAUWORLDINFO_s@@PAUSHARD_s@@@Z,151,
@@ -2203,7 +2203,7 @@ address,symbol,size,ctype
 0x4c0ce0,_fun_004c0ce0,1,
 0x4c0cf0,_fun_004c0cf0,1,
 0x4c0d00,?ShopMtxSetRotateXYZ@@YAXPAUnumtx_s@@HHH@Z,36,
-0x4c0d30,_ShopVuVecMake,28,
+0x4c0d30,legogame/shop.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4c0d50,?ShopMtxCopy@@YAXPAUnumtx_s@@PBU1@@Z,95,
 0x4c0db0,?NuMtxRotateXInline@@YAXPAUnumtx_s@@H@Z,217,
 0x4c0e90,?NuMtxRotateYInline@@YAXPAUnumtx_s@@H@Z,219,
@@ -2247,7 +2247,7 @@ address,symbol,size,ctype
 0x4c7750,_DrawShopPrompts,201,void __cdecl(void)
 0x4c7820,_GetShopCamLookPos,89,void __cdecl (NUVEC *)
 0x4c7880,_SignalNuError,1,
-0x4c7890,_SignalVuVecMake,28,
+0x4c7890,legogame/signal.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4c78b0,_Signals_Load,198,"i32 __cdecl(WORLDINFO *, void *)"
 0x4c7980,_Signals_InitTerrain,75,void __cdecl(WORLDINFO *)
 0x4c79d0,_Signals_ReserveBufferSpace,80,void *__cdecl(WORLDINFO *)
@@ -2274,7 +2274,7 @@ address,symbol,size,ctype
 0x004c85e0,_Signal_MoveCode,697,"void __cdecl(WORLDINFO *, GAMEOBJECT *)"
 0x4c88a0,_fun_004c88a0,28,
 0x004c88c0,_SuitBlowupCode,749,"void __cdecl (WORLDINFO *, GAMEOBJECT *)"
-0x4c8bb0,_SpeederchaseVuVecMake,28,
+0x4c8bb0,legogame/speederchase.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4c8bd0,_SpeederBlowupHack,98,"i32 __cdecl (GIZMOBLOWUP *, i32)"
 0x4c8c40,_SpeederChaseA_Init,323,void __cdecl (WORLDINFO *)
 0x4c8d90,_SpeederChaseA_Reset,168,void __cdecl (WORLDINFO *)
@@ -2305,7 +2305,7 @@ address,symbol,size,ctype
 0x004c9f60,?Init@memorymanager_s@@QAEXPATvariptr_u@@0I@Z,71,
 0x004c9fb0,_LoadPermData,1532,void __cdecl (void *)
 0x004ca5b0,_LoadPerm,2004,void __cdecl (void)
-0x4cad90,_StarwarsGameaiVuVecMake,28,
+0x4cad90,legogame/starwars_gameai.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4cadb0,_StarWars_MidSpecialMove_Default,742,
 0x4cb0a0,_StarWars_MidSpecialMove_StartJump,118,
 0x4cb120,_StarWars_PrepareR2D2Glide,492,"i32 __cdecl(AIPACKET *, APIOBJECT *, i32)"
@@ -2322,7 +2322,7 @@ address,symbol,size,ctype
 0x4cbe50,_PlayerInitCapabilitiesVariant1,283,void __cdecl(GAMEOBJECT *)
 0x4cbf70,_AIPathParseStarWarsFlag,485,
 0x4cc160,_StarWars_PrepareJump,1884,"i32 __cdecl(AIPACKET *, APIOBJECT *, i32)"
-0x4cc8c0,_SuitVuVecMake,28,
+0x4cc8c0,legogame/suit.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4cc8e0,_Suits_Init,51,void __cdecl(void)
 0x4cc920,_Suit_GetIndex,42,i32 __cdecl(SUIT_INITIALIZER_RECORD *)
 0x004cc950,_Suit_FindFromLetter,47,SUIT_INITIALIZER_RECORD *__cdecl(char)
@@ -2333,7 +2333,7 @@ address,symbol,size,ctype
 0x4cca50,_fun_004cca50,1,
 0x4cca60,_TechnoTargetDiagnostic,1,void __cdecl (char *)
 0x4cca60,_TechnoMoveSpecialTarget,1,void __cdecl (void)
-0x4cca70,_TechnoVuVecMake,28,
+0x4cca70,legogame/techno.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x004cca90,_Technos_FindControllingTechno,57,TECHNO *__cdecl (GAMEOBJECT *)
 0x4ccad0,_Technos_FindTgt,388,
 0x4ccc60,_Technos_MoveTarget,424,"void __cdecl(TECHNO *, GAMEOBJECT *)"
@@ -2365,7 +2365,7 @@ address,symbol,size,ctype
 0x4cdab0,_Techno_MoveCode,604,"void __cdecl(WORLDINFO *, GAMEOBJECT *)"
 0x4cdd10,_TeleportNuError,1,
 0x4cdd20,_TeleportFabs,18,
-0x4cdd40,_TeleportVuVecMake,28,
+0x4cdd40,legogame/teleport.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4cdd60,_Tel_spline,200,
 0x4cde30,_Tel_duration,23,
 0x4cde50,_Tel_range,38,
@@ -2402,7 +2402,7 @@ address,symbol,size,ctype
 0x004cf480,_Text_DecodeButtons,41,"void __cdecl (char *, char *)"
 0x4cf4b0,_Text_FillInExtendedSaveInfo,1,void __cdecl(void)
 0x004cf4c0,_Text_LoadStrings,403,"void __cdecl (VARIPTR *, VARIPTR *)"
-0x4cf660,_ThermaldetonatorsVuVecMake,28,
+0x4cf660,legogame/thermaldetonators.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4cf680,_PartImpact_ThermalDetonator,413,void __cdecl(PART *)
 0x4cf820,_PartUpdate_ThermalDetonator,451,void __cdecl(PART *)
 0x4cf9f0,_PartDraw_ThermalDetonator,313,i32 __cdecl(PART *)
@@ -2413,7 +2413,7 @@ address,symbol,size,ctype
 0x4d0570,_ShinyMetal_UpdateHint,214,i32 __cdecl(HINT*)
 0x4d0650,_TightropeNuError,1,
 0x4d0660,_TightropeFabs,18,
-0x4d0680,_TightropeVuVecMake,28,
+0x4d0680,legogame/tightrope.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4d06a0,_TightRopes_Load,253,"i32 __cdecl(WORLDINFO *, void *)"
 0x004d07a0,_TightRopes_ReserveBufferSpace,85,void *__cdecl(WORLDINFO *)
 0x4d0800,_TightRopeInitRecord,99,
@@ -2475,7 +2475,7 @@ address,symbol,size,ctype
 0x4d3800,_TorpedoCode,1820,"void __cdecl(GAMEOBJECT*,i32,f32)"
 0x4d3f20,_DrawTorpedos,663,void __cdecl (GAMEOBJECT *)
 0x4d41c0,_TrafficNuError,1,
-0x4d41d0,_TrafficVuVecMake,28,
+0x4d41d0,legogame/traffic.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4d41f0,?TrafficAnim_yoffset@@YAXPAUnufpar_s@@@Z,32,void __cdecl (NUFPAR *)
 0x4d4210,?Traffic_animobj@@YAXPAUnufpar_s@@@Z,258,void __cdecl (NUFPAR *)
 0x4d4320,?Traffic_frame_interval@@YAXPAUnufpar_s@@@Z,20,void __cdecl (NUFPAR *)
@@ -2489,7 +2489,7 @@ address,symbol,size,ctype
 0x4d4810,_TrafficAnimSys_Reset,363,
 0x4d4980,_TrafficAnimSys_Update,373,
 0x4d4b00,_TrafficAnimSys_Draw,434,
-0x4d4cc0,_TransformVuVecMake,28,
+0x4d4cc0,legogame/transform.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4d4ce0,?RotateTargetMatrix@@YAXPAUnumtx_s@@H@Z,215,"void __cdecl(NUMTX *, i32)"
 0x4d4dc0,_Transform_MoveCode,1102,"void __cdecl(WORLDINFO *, GAMEOBJECT *)"
 0x4d5210,_TransformDrawTarget,685,"void __cdecl(NUVEC *, f32, f32)"
@@ -2625,7 +2625,7 @@ address,symbol,size,ctype
 0x4dd770,_PodRaceCReset,151,
 0x4dd810,_Action_CreatePod,1135,"i32 __cdecl (void *, void *, void *, char **, i32, i32, f32)"
 0x4ddc80,_KaminoEGizmoMissing,1,void __cdecl(char *)
-0x4ddc90,_EpisodeIIVuVecMake,28,
+0x4ddc90,legogame/episodeII.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4ddcb0,?PaintMixColour@@YAHHH@Z,64,"private same-TU i32(i32, i32)"
 0x4ddcf0,?RandomisePaints@@YAXXZ,105,private same-TU void(void)
 0x4ddd60,_DrawPaintLights,134,void __cdecl(void)
@@ -2680,7 +2680,7 @@ address,symbol,size,ctype
 0x4e2ae0,_BonusGunshipB_Panel,53,void __cdecl (WORLDINFO *)
 0x4e2b20,_InitPaintPuzzle,311,
 0x004e2c60,_FactoryB_Init,110,void __cdecl(WORLDINFO *)
-0x4e2cd0,_EpisodeIIIVuVecMake,28,
+0x4e2cd0,legogame/episodeIII.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x004e2cf0,_CruiserAInit,81,void __cdecl(WORLDINFO *)
 0x004e2d50,_CruiserAUpdate,81,void __cdecl(WORLDINFO *)
 0x004e2db0,_CruiserCReset,43,void __cdecl(WORLDINFO *)
@@ -2723,7 +2723,7 @@ address,symbol,size,ctype
 0x004e4470,_VaderC_Reset,13,void __cdecl(WORLDINFO *)
 0x004e4480,_VaderC_Update,1344,void __cdecl(WORLDINFO *)
 0x004e49c0,_VaderC_DrawPanel,84,void __cdecl(WORLDINFO *)
-0x4e4a20,_EpisodeIVVuVecMake,28,
+0x4e4a20,legogame/episodeIV.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x004e4a40,_MosEisleyB_Init,56,void __cdecl(WORLDINFO *)
 0x4e4a80,_MosEisleyC_PastBarrier,48,i32 __cdecl(GAMEOBJECT*)
 0x004e4ab0,_MosEisleyD_AlwaysUpdate,32,void __cdecl(WORLDINFO *)
@@ -2761,7 +2761,7 @@ address,symbol,size,ctype
 0x004e5ea0,_DeathStarBattleDDraw,1,void __cdecl(WORLDINFO *)
 0x4e5eb0,_fun_004e5eb0,1,
 0x4e5ec0,?AsteroidMtxSetRotateXYZ@@YAXPAUnumtx_s@@HHH@Z,36,
-0x4e5ef0,_EpisodeVVuVecMake,28,
+0x4e5ef0,legogame/episodeV.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4e5f10,?KilledTrooperCannon@@YAXPAUgameobject_s@@@Z,198,
 0x4e5fe0,_InitTrooperCannons,21,void __cdecl(WORLDINFO *)
 0x4e6000,_ResetTrooperCannons,600,
@@ -2840,7 +2840,7 @@ address,symbol,size,ctype
 0x4e9980,_HothBattle_StartNewWave,400,
 0x4e9b10,_HothBattleE_UpdateWave,977,
 0x4e9ef0,_HothBattleE_Update,28,
-0x4e9f10,_EpisodeVIVuVecMake,28,
+0x4e9f10,legogame/episodeVI.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x004e9f30,_DeathStar2BattleA_AlwaysUpdate,28,void __cdecl(WORLDINFO *)
 0x004e9f50,_DeathStar2BattleD_Init,242,void __cdecl(WORLDINFO *)
 0x4ea050,_DeathStar2BattleD_InZapRange,191,GIZMOBLOWUP *__cdecl(GAMEOBJECT *)
@@ -3460,7 +3460,7 @@ address,symbol,size,ctype
 0x4fff20,_CutSceneStreamDiagnostic,1,void __cdecl CutSceneStreamDiagnostic(char *)
 0x4fff30,_CutTriggerFabs,18,
 0x4fff50,_CutSceneFdiv,54,"f32 (f32, f32)"
-0x4fff90,?CutsceneIncludeVuVecMake@@YA?AUVuVec@@MMMM@Z,28,
+0x4fff90,nu2api/cutscene_include.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4fffb0,_CutMatrixAssignPrivate,95,
 0x500010,_fun_00500010,14,
 0x500020,_CutSceneSetPrimitiveColour,108,
@@ -4661,12 +4661,12 @@ address,symbol,size,ctype
 0x547640,_NuLstMovePrev,86,"i32 __cdecl (NULSTHDR *, NULNKHDR *)"
 0x5476a0,_NuLstGetFree,10,"NULNKHDR *__cdecl (NULSTHDR *)"
 0x5476b0,_NuLstAlloc,5,NULNKHDR* __cdecl(NULSTHDR*)
-0x5476c0,_BuffersVuVecMake,28,
+0x5476c0,legoapi/buffers.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x005476e0,_StartPerm,23,void __cdecl (void)
 0x00547700,_EndPerm,124,void __cdecl (void)
 0x00547780,_ResetCharacterBuffer,87,void __cdecl (i32)
 0x5477e0,?AudioFabs@@YAMM@Z,18,
-0x547800,?AudioVuVecMake@@YA?AUVuVec@@MMMM@Z,28,
+0x547800,legoapi/audio.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x00547820,_GameAudio_GetPlrSfxBits,34,i32 __cdecl (void *)
 0x547850,_GameAudio_Reset,73,
 0x005478a0,_GameAudio_PlaySfxById,141,
@@ -4714,7 +4714,7 @@ address,symbol,size,ctype
 0x00548f00,_UpdateBackgroundMusic,1,void __cdecl (void)
 0x00548f10,_SetBackgroundMusic,1,void __cdecl (i32)
 0x548f20,_GameAudio_Init,101,
-0x548f90,_TimingVuVecMake,28,
+0x548f90,legoapi/timing.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x00548fb0,_ResetTimer,46,"void __cdecl (TIMER *, f32)"
 0x00548fe0,_UpdateTimer,97,void __cdecl (TIMER *)
 0x549050,_GameTiming,987,
@@ -4722,7 +4722,7 @@ address,symbol,size,ctype
 0x00549450,_UpdateFrameCounters,119,void __cdecl (void)
 0x5494d0,?LegoapiCameraFabs@@YAMM@Z,18,
 0x5494f0,?CameraSetSpecularLight@@YAXPAUnuvec_s@@PAUNUVEC4@@@Z,129,
-0x549580,_LegoapiCameraVuVecMake,28,
+0x549580,legoapi/camera.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5495a0,_GameCam_ResetLookRot,52,void __cdecl (GAMECAMERA *)
 0x5495e0,_GameCam_UpdateLookRot,974,void __cdecl (GAMECAMERA *)
 0x5499b0,?MakePlayPlane@@YAXPAUKEEP_SCREEN_PLANE@@PAUnuvec_s@@111@Z,128,"void __cdecl (KEEP_SCREEN_PLANE *, NUVEC *, NUVEC *, NUVEC *, NUVEC *)"
@@ -4743,7 +4743,7 @@ address,symbol,size,ctype
 0x54a510,_GameCam_GetAdjustedYRot,60,u16 __cdecl (GAMECAMERA *)
 0x54a550,_GamepadsNuError,1,
 0x54a560,?HitsFabs@@YAMM@Z,18,"f32 __cdecl (f32)"
-0x54a580,_GamepadsVuVecMakePc,28,
+0x54a580,legoapi/gamepads.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x54a5a0,_GamePad_Allocate,49,GAMEPAD *__cdecl (void)
 0x0054a5e0,_GamePads_Init,117,void __cdecl (void)
 0x54a660,_GamePads_NetClient,1,
@@ -4795,7 +4795,7 @@ address,symbol,size,ctype
 0x54c9a0,_MenuDrawViewTextStrings,909,
 0x54cd30,_GrapplesNuError,1,
 0x54cd40,_GrapplesFabs,18,
-0x54cd60,_GrapplesVuVecMake,28,
+0x54cd60,legoapi/grapples.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x54cd80,_Grapples_Load,545,
 0x54cfb0,_Grapples_ReserveBufferSpace,80,void * __cdecl(void *)
 0x54d000,?Grapple_ResetRopeTargets@@YAXPAUGRAPPLE_MOTION@@@Z,242,
@@ -4839,7 +4839,7 @@ address,symbol,size,ctype
 0x0054f970,_NuTexAnimScriptMissing,1,void __cdecl(char *)
 0x54f980,?UtilitiesFabs@@YAMM@Z,18,
 0x54f9a0,?UtilitiesFdiv@@YAMMM@Z,54,
-0x54f9e0,_UtilitiesVuVecMake,28,
+0x54f9e0,legoapi/utilities.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x54fa00,?ReflectionCopyMatrix@@YAXPAUnumtx_s@@0@Z,95,
 0x0054fa60,_qrand,25,i32 __cdecl (void)
 0x0054fa80,_getqseed,6,i32 __cdecl (void)
@@ -4912,7 +4912,7 @@ address,symbol,size,ctype
 0x553710,_SpinnerMissingSpecial,1,"void __cdecl(char *,char *)"
 0x00553720,?SpinnerFabs@@YAMM@Z,18,static f32 __cdecl(f32)
 0x553740,?GizspinnerVuVecCopy@@YAXPAUNUVEC4@@PBU1@@Z,23,
-0x553760,_GizspinnerVuVecMake,28,
+0x553760,legoapi/gizspinner.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x00553780,?SpinnerMatrixSetRotationY@@YAXPAUnumtx_s@@H@Z,162,
 0x00553830,?SpinnerMatrixRotateY@@YAXPAUnumtx_s@@H@Z,219,
 0x00553910,?SpinnerOwner@@YAPAUgameobject_s@@PAUGIZSPINNER_s@@@Z,59,
@@ -4958,7 +4958,7 @@ address,symbol,size,ctype
 0x556f40,_GizSpinner_HasBoltHit,3,"i32 __cdecl(WORLDINFO *, void *, GAMEOBJECT *, NUVEC *, i32, f32, NUVEC *, NUVEC *, BOLT *, i32, u8 *)"
 0x556f50,_Spinner_RegisterGizmo,312,
 0x557090,_GizobstacleNuError,1,
-0x5570a0,_GizobstacleVuVecMake,28,
+0x5570a0,legoapi/gizobstacle.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5570c0,?Gizobstacle_ReadAnimSetData@@YAXPAUgameanimobj_s@@E@Z,53,
 0x557100,_GizObstacles_Load,732,"i32 __cdecl (void *, void *)"
 0x5573e0,_GizObstacles_PostLoad,80,"void __cdecl (void *, void *)"
@@ -5008,7 +5008,7 @@ address,symbol,size,ctype
 0x00559430,_GizObstacles_RegisterGizmo,318,ADD_GIZMO_CONFIG_TYPE_PC * __cdecl (i32)
 0x00559570,_GizmoDiagnostic,1,"void __cdecl (char *, ...)"
 0x00559580,_GizmoNameDiagnostic,1,void __cdecl (char *)
-0x559590,_GizmoVuVecMake,28,
+0x559590,legoapi/gizmo.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5595b0,_GizmoFileReadName,35,i32 __cdecl (char *)
 0x5595e0,?DefaultGizmo_GetOutput@@YAHPAUgizmo_s@@HH@Z,3,
 0x5595f0,?DefaultGizmo_GetOutputName@@YAPADPAUgizmo_s@@H@Z,6,
@@ -5054,7 +5054,7 @@ address,symbol,size,ctype
 0x55afd0,_GizmoTypeGetProgress,119,
 0x55b050,_GizmoTypeStoreProgress,139,"void __cdecl(GIZMOSYS *, void *, i32, i32, char *)"
 0x0055b0e0,_GizmoActivateReverse,146,"void __cdecl(void *system, void *gizmo, i32 reverse, i32 visibility, i32 mode)"
-0x55b180,_CharactersVuVecMake,28,
+0x55b180,legoapi/characters.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x55b1a0,_fun_0055b1a0,28,
 0x0055b1c0,_CharIDFromName,69,i32 __cdecl (char *)
 0x55b210,_CDataFromName,77,
@@ -5084,7 +5084,7 @@ address,symbol,size,ctype
 0x55c080,_CharVariants_Init,28,"void __cdecl(char **,i32)"
 0x55c0a0,_CharVariant_Find,76,i32 __cdecl(char *)
 0x55c0f0,_GamestructureNuError,1,
-0x55c100,?GamestructureVuVecMake@@YA?AUVuVec@@MMMM@Z,28,
+0x55c100,legoapi/gamestructure.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x55c120,_PauseGame,550,
 0x55c350,_NetworkSyncPause,519,
 0x0055c560,_ResumeGame,126,void __cdecl(i32)
@@ -5100,7 +5100,7 @@ address,symbol,size,ctype
 0x55c8a0,_AddToGoldBricks,70,
 0x55c8f0,_Game_AllGoldBricksComplete,24,
 0x55c910,_Memcard_AutosaveBusy,27,
-0x55c930,_GameobjectsVuVecMake,28,
+0x55c930,legoapi/gameobjects.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x0055c950,_ClearGameObjects,42,void __cdecl(APIOBJECTSYS *)
 0x0055c980,?RecomputeHighGameObject@@YAXXZ,111,void (void)
 0x55c9f0,_AddGameObject,212,GAMEOBJECT * __cdecl(void)
@@ -5119,7 +5119,7 @@ address,symbol,size,ctype
 0x0055d720,_SnapCreaturePos,408,"void __cdecl (GAMEOBJECT *, NUVEC *, i32, AIPATHINFO *, i32)"
 0x55d8c0,_UpdateLastSafePosition,1198,void __cdecl (GAMEOBJECT *)
 0x55dd70,_GameObjectSetCanUse,47,"void __cdecl(GAMEOBJECT *, void *, u8, u8, f32)"
-0x55dda0,_PlayersVuVecMake,28,
+0x55dda0,legoapi/players.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x55ddc0,_Players_InitPositions,1008,void __cdecl(WORLDINFO*)
 0x55e1b0,_RememberPlayerIDs,249,"void __cdecl(i32,i32,i32)"
 0x55e2b0,_Player_FindById,67,
@@ -5143,7 +5143,7 @@ address,symbol,size,ctype
 0x0055f320,_Player_HasDoubleWeaponDamage,49,i32 __cdecl (GAMEOBJECT *)
 0x55f360,_CanWearHatsInFreePlay,71,i32 __cdecl(i32)
 0x55f3b0,_WorldinfoNuError,1,
-0x55f3c0,?WorldinfoVuVecMake@@YA?AUVuVec@@MMMM@Z,28,
+0x55f3c0,legoapi/worldinfo.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x55f3e0,?SetEnabled@PC_SPECIAL_SHADOW_LIGHT@@QAEXH@Z,73,void __thiscall PC_SPECIAL_SHADOW_LIGHT::SetEnabled(i32)
 0x0055f430,_WorldInfo_InitOnce,21,void __cdecl (void)
 0x0055f450,_WorldInfo_CurrentlyActive,6,WORLDINFO *__cdecl (void)
@@ -5172,7 +5172,7 @@ address,symbol,size,ctype
 0x00560aa0,_WorldInfo_Activate,18,void __cdecl (void)
 0x560ac0,?GameMessagesFabs@@YAMM@Z,18,"f32 __cdecl (f32)"
 0x560ae0,?GameMessagesFdiv@@YAMMM@Z,54,"f32 __cdecl (f32, f32)"
-0x560b20,_GamemessagesVuVecMake,28,
+0x560b20,legoapi/gamemessages.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x560b40,_ResetGameMessages,32,void __cdecl (void)
 0x560b60,_AddGameMsg,1078,GAME_MESSAGE * __cdecl (ADD_GAME_MESSAGE *)
 0x560fa0,_AddGameMessage,123,"GAME_MESSAGE * __cdecl (char *,NUVEC *,f32,NUVEC *,f32,u8,u8,u8,u32,f32)"
@@ -5183,7 +5183,7 @@ address,symbol,size,ctype
 0x561940,_AddGameMsgCount,191,
 0x561a00,_AddFancyMessageRGB,282,"void __cdecl(char *,f32,f32,f32,f32,i32,u8,u8,u8)"
 0x561b20,_AddFancyMessage,94,
-0x561b80,?JumpingVuVecMake@@YA?AUVuVec@@MMMM@Z,28,
+0x561b80,legoapi/jumping.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x00561ba0,_StartJump,244,"void __cdecl (GAMEOBJECT *, i32)"
 0x561ca0,_MakeJumpReachHeight,126,"void __cdecl (GAMEOBJECT *, f32, i32)"
 0x561d20,_StartEndOfJump,92,void __cdecl (GAMEOBJECT *)
@@ -5262,7 +5262,7 @@ address,symbol,size,ctype
 0x00566290,_FinishLoop,271,void __cdecl (i32)
 0x5663a0,_FadeLoop,601,
 0x566600,_GizmoblowupsNuError,1,
-0x566610,_GizmoblowupsVuVecMake,28,
+0x566610,legoapi/gizmoblowups.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x00566630,_SetLevelExBlowupFlags,10,void __cdecl (u32)
 0x566640,_SetLevelBlowupCallback,14,void __cdecl (LEVEL_BLOWUP_CALLBACK)
 0x566650,_RemapTypeFlagToBlowupFlag,34,u32 __cdecl (u32)
@@ -5331,7 +5331,7 @@ address,symbol,size,ctype
 0x56b160,_GizmoBlowupBurstDraw,1120,
 0x56b5c0,_NewBlowup_RegisterGizmo,298,ADDGIZMOTYPE * __cdecl(i32)
 0x56b6f0,?ClimbingFabs@@YAMM@Z,18,
-0x56b710,_ClimbingVuVecMake,28,
+0x56b710,legoapi/climbing.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x56b730,?LedgeTerrain_Attach@@YAHPAUgameobject_s@@GPAUnuvec_s@@PAG@Z,447,
 0x56b8f0,_LedgeTerrain_MoveCode,1586,void __cdecl(GAMEOBJECT *)
 0x56bf30,_LedgeTerrain_SetTargetMom,126,i32 __cdecl(GAMEOBJECT *)
@@ -5348,7 +5348,7 @@ address,symbol,size,ctype
 0x56cc00,_InitClimbObjectSys,262,
 0x56cd10,_FindClimbObject,98,"CLIMB_SLOT *__cdecl(CLIMB_SYSTEM *, AIPATHCNX *)"
 0x56cd80,_GuidelinesNuError,1,
-0x56cd90,_GuidelinesVuVecMake,28,
+0x56cd90,legoapi/guidelines.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x0056cdb0,_GuideLines_Load,126,"i32 __cdecl(void *, void *)"
 0x0056ce30,_GuideLines_ReserveBufferSpace,85,void *__cdecl(WORLDINFO *)
 0x56ce90,?GuideLine_Init@@YAXPAUguideline_record_s@@@Z,5,
@@ -5369,7 +5369,7 @@ address,symbol,size,ctype
 0x0056d1e0,_GuideLines_RegisterGizmo,268,ADDGIZMOTYPE *__cdecl(i32)
 0x56d2f0,_TubesNuError,1,
 0x56d300,?TubesFabs@@YAMM@Z,18,"f32 __cdecl (f32)"
-0x56d320,_TubesVuVecMake,28,
+0x56d320,legoapi/tubes.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x56d340,?Tubes_Load@@YAHPAX0@Z,158,
 0x56d3e0,?Tubes_ReserveBufferSpace@@YAPAXPAX@Z,77,
 0x56d430,?Tube_Activate@@YAXPAUgizmo_s@@H@Z,28,
@@ -5396,7 +5396,7 @@ address,symbol,size,ctype
 0x0056db40,_ObjInTube,64,i32 __cdecl (GAMEOBJECT *)
 0x56db80,?Tubes_Update@@YAXPAX0M@Z,786,
 0x56dea0,_Tubes_RegisterGizmo,283,
-0x56dfc0,_CheatsVuVecMake,28,
+0x56dfc0,legoapi/cheats.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x56dfe0,_fun_0056dfe0,28,
 0x0056e000,_Cheats_Init,45,void __cdecl (CHEAT *)
 0x0056e030,_Cheat_FindByName,69,i32 __cdecl (char *)
@@ -5415,7 +5415,7 @@ address,symbol,size,ctype
 0x56e560,_Cheats_Reset,13,void __cdecl(void)
 0x56e570,_Cheats_FrameUpdate,10,void __cdecl(void)
 0x0056e580,_Cheat_SetArea,45,"void __cdecl (i32, i32)"
-0x56e5b0,_ExplosionsVuVecMake,28,
+0x56e5b0,legoapi/explosions.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x0056e5d0,_ResetExplosions,31,void __cdecl (void)
 0x0056e5f0,_AddExplosion,168,"EXPLOSION *__cdecl (NUVEC *, f32, f32, GAMEOBJECT *, i32, u32)"
 0x56e6a0,_DrawExplosions,1,void __cdecl (void)
@@ -5424,7 +5424,7 @@ address,symbol,size,ctype
 0x56ee80,_UpdateExplosions,114,void __cdecl (void)
 0x56ef00,_GizmopickupsNuError,1,
 0x56ef10,?GizmopickupsVuVecCopy@@YAXPAUNUVEC4@@PBU1@@Z,23,
-0x56ef30,_GizmopickupsVuVecMake,28,
+0x56ef30,legoapi/gizmopickups.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x0056ef50,?PickupSetRotationX@@YAPAUnumtx_s@@PAU1@H@Z,160,
 0x0056eff0,?PickupSetRotationY@@YAPAUnumtx_s@@PAU1@H@Z,162,
 0x0056f0a0,?PickupRotateY@@YAPAUnumtx_s@@PAU1@H@Z,219,
@@ -5488,7 +5488,7 @@ address,symbol,size,ctype
 0x571ea0,_MakePartVector,380,"void __cdecl (NUVEC *, NUVEC *, f32)"
 0x572020,_TargetPart,692,"PART* __cdecl(GAMEOBJECT*,NUVEC*,NUVEC*,f32,f32,i32,i32)"
 0x5722e0,_Part_FindFromHSpecial,90,PART *__cdecl(nuhspecial_s *)
-0x572340,_SurfacesVuVecMake,28,
+0x572340,legoapi/surfaces.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x00572360,_SurfaceMaskOn,11,void __cdecl (u32 *)
 0x00572370,_SurfaceMaskOff,11,void __cdecl (u32 *)
 0x00572380,_Surfaces_Reset,182,void __cdecl (void)
@@ -5501,7 +5501,7 @@ address,symbol,size,ctype
 0x005728a0,_InitSurfaceInfo,538,
 0x572ac0,_fun_00572ac0,1,
 0x572ad0,_AreasConfigDiagnostic,1,void __cdecl (char *)
-0x572ae0,_AreasVuVecMake,28,
+0x572ae0,legoapi/areas.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x00572b00,_Areas_ConfigureList,1853,"AREA_DATA *__cdecl (char *, VARIPTR *, VARIPTR *, i32, i32 *)"
 0x00573240,_Areas_ConfigureResidents,481,"void __cdecl (VARIPTR *, VARIPTR *)"
 0x00573430,_Area_FindByName,107,"AREA_DATA * __cdecl (char *, i32 *)"
@@ -5527,7 +5527,7 @@ address,symbol,size,ctype
 0x00574e50,_GetParentMenuID,56,i32 __cdecl (void)
 0x574e90,_DoorsNuError,1,
 0x574ea0,?DoorsFabs@@YAMM@Z,18,
-0x574ec0,_DoorsVuVecMake,28,
+0x574ec0,legoapi/doors.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x574ee0,?D_spline@@YAXPAUnufpar_s@@@Z,191,
 0x574fa0,?D_level@@YAXPAUnufpar_s@@@Z,64,
 0x574fe0,?D_level_freeplay@@YAXPAUnufpar_s@@@Z,85,
@@ -5561,7 +5561,7 @@ address,symbol,size,ctype
 0x575c20,_Door_GoThrough,751,
 0x575f10,_Doors_SetLastDoor,50,void __cdecl (DOOR_s *)
 0x575f50,_Doors_Check,974,
-0x576320,_HintVuVecMake,28,
+0x576320,legoapi/hint.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x576340,_Hint_ExpandButtons,279,
 0x576460,_Hint_CurrentId,17,i32 __cdecl (void)
 0x576480,_Hint_FindHint,45,HINT * __cdecl (i32)
@@ -5587,7 +5587,7 @@ address,symbol,size,ctype
 0x576bc0,_fun_00576bc0,1,
 0x576bd0,_MinicamcutNuError,1,
 0x576be0,?MinicamcutFdiv@@YAMMM@Z,54,
-0x576c20,_MinicamcutVuVecMake,28,
+0x576c20,legoapi/minicamcut.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x576c40,_Minicam_InitSystem,21,void __cdecl(void)
 0x576c60,_Minicam_AddCommand,1020,"void __cdecl(i32,f32,i32,void *,NUVEC)"
 0x577060,_MiniCam_ChangeMode,122,void __cdecl(i32)
@@ -5600,7 +5600,7 @@ address,symbol,size,ctype
 0x577880,_GameCameraMakeMiniCut2,196,"void __cdecl(NUVEC *,NUVEC *,i32,f32,f32,f32,f32,i32,i32,i32)"
 0x577950,_Minicam_Update,2020,void __cdecl(void)
 0x578140,_GameCameraMakeMiniCut3,1496,"void __cdecl(u32,f32,i32,i32,i32,void *,i32,NUVEC *,f32,f32,f32,f32,f32,f32,f32,i32,NUGSPLINE *,i8,i8)"
-0x578720,_NetplayVuVecMake,28,
+0x578720,legoapi/netplay.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x578740,_RegisterHelpers,1,void __cdecl (void)
 0x00578750,_SetLevelHack,64,void *__cdecl (i32)
 0x578790,_objInNetWaitContext,52,"i32 __cdecl(GAMEOBJECT *,i32)"
@@ -5612,7 +5612,7 @@ address,symbol,size,ctype
 0x578890,_LevelsConfigDiagnostic,1,void __cdecl (char *)
 0x578890,_LevelObjectsArenaDiagnostic,1,void __cdecl (i32)
 0x5788a0,_fun_005788a0,1,
-0x5788b0,?LegoapiLevelsVuVecMake@@YA?AUVuVec@@MMMM@Z,28,
+0x5788b0,legoapi/levels.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x005788d0,_Level_RegisterGameConfigKeywords,20,"void __cdecl (NUFPCOMJMP *, NUFPCOMJMP *)"
 0x005788f0,_Levels_ConfigureList,1196,"LEVELDATA *__cdecl (char *, VARIPTR *, VARIPTR *, i32, i32 *, void *)"
 0x00578da0,_Level_FindByName,107,"LEVELDATA * __cdecl (char *, i32 *)"
@@ -5859,7 +5859,7 @@ address,symbol,size,ctype
 0x5845b0,_CharConfigPakDiagnostic,1,void __cdecl ()
 0x5845c0,_CharConfigAbsFloat,18,f32 (f32 value)
 0x5845e0,?CharConfigFdiv@@YAMMM@Z,54,"f32 (f32 a, f32 b)"
-0x584620,_CharconfigVuVecMake,28,
+0x584620,legoapi/charconfig.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x584640,?RedirectTextFile@@YAHPAD0H@Z,238,"i32 (char *text, char *filename, i32 filename_capacity)"
 0x584730,_fun_00584730,3,
 0x584740,?CC_name_id@@YAXPAUnufpar_s@@@Z,22,void (NUFPAR *parser)
@@ -6080,12 +6080,12 @@ address,symbol,size,ctype
 0x589390,_CharConfig_CalculateJumpStats,116,"void (float jump_speed, float gravity, float *duration, float *height)"
 0x589410,?CharConfig@@YAHHPAD0PATvariptr_u@@1H0HHPAUnufpcomjmp_s@@@Z,1704,"i32 (i32 character_id, char *directory, char *filename, VARIPTR *arena, VARIPTR *arena_end, i32 permanent, char *text, i32 text_length, i32 redirect, NUFPCOMJMP *game_keywords)"
 0x589ac0,_CharConfig_ConfigureAll,1139,"void (i32 permanent, NUFPCOMJMP *game_keywords)"
-0x589f40,_CharshadowsVuVecMake,28,
+0x589f40,legoapi/charshadows.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x00589f60,_CharShadows_Reset,26,void __cdecl(CHARACTER_SHADOW_PACKET *)
 0x589f80,_CharShadows_Update,742,void __cdecl(void)
 0x58a270,_CharShadows_Draw,660,void __cdecl(void)
 0x0058a510,_MissionsConfigMissing,1,void __cdecl (char *)
-0x58a520,_LegoapiMissionsVuVecMake,28,
+0x58a520,legoapi/missions.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x58a540,_Missions_Configure,911,"MISSIONSYS *__cdecl(char *, VARIPTR *, VARIPTR *, MISSION_SAVE_READER *)"
 0x0058a8d0,_Mission_Clear,44,void __cdecl (void *)
 0x0058a900,_Mission_Active,33,MISSIONDATA *__cdecl (MISSIONSYS *)
@@ -6095,7 +6095,7 @@ address,symbol,size,ctype
 0x58aa40,_Mission_FindTarget,107,"GAMEOBJECT *__cdecl(MISSIONSYS *, u64 *)"
 0x58aab0,_Missions_PickupsOff,44,i32 __cdecl(MISSIONSYS *)
 0x58aae0,_SpecialMovesConfigMissing,1,void __cdecl (char *)
-0x58aaf0,_SpecialmovesVuVecMake,28,
+0x58aaf0,legoapi/specialmoves.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x58ab10,?SpecialMove_ConfigParticipant@@YAXPAUnufpar_s@@PAFPAC1@Z,219,
 0x58abf0,_SpecialMoves_Configure,718,"void __cdecl(char*,VARIPTR*,VARIPTR*)"
 0x58aec0,_SpecialMove_GetAttackerAction,27,i32 __cdecl(i32)
@@ -6110,22 +6110,22 @@ address,symbol,size,ctype
 0x58b2a0,_SpecialMove_Attacker_SetTargetMom,172,void __cdecl(GAMEOBJECT *)
 0x58b350,_ShovesysNuError,1,
 0x58b360,?ShovesysFabs@@YAMM@Z,18,
-0x58b380,_ShovesysVuVecMake,28,
+0x58b380,legoapi/shovesys.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x58b3a0,_ShoveObjectSysReset,11,void __cdecl (void)
 0x58b3b0,_AddShoveObject,135,"void __cdecl (nuhspecial_s *, i16)"
 0x58b440,_ShoveSystemCheckGameObject,698,void __cdecl (GAMEOBJECT *)
-0x58b700,_HitsVuVecMake,28,
+0x58b700,legoapi/hits.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x0058b720,_ObjHitObj_Flags,67,i32 __cdecl (GAMEOBJECT *)
 0x58b770,_RegenerateHearts,121,void __cdecl(GAMEOBJECT *)
 0x0058b7f0,_CannotKill,71,i32 __cdecl (GAMEOBJECT *)
 0x0058b840,_NoLayerKill,40,i32 __cdecl (GAMEOBJECT *)
 0x58b870,_BossKilled,58,GAMEOBJECT* __cdecl(i32)
-0x58b8b0,_CharplatformsVuVecMakePc,28,
+0x58b8b0,legoapi/charplatforms.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x58b8d0,_CharPlatforms_Configure,358,"void __cdecl(WORLDINFO *, char *)"
 0x58ba40,_CharPlatforms_Reset,174,
 0x58baf0,_CharPlatforms_Update,245,
 0x58bbf0,_CharPlatform_FindObjFromPlatID,72,"GAMEOBJECT * __cdecl (void *, i32)"
-0x58bc40,_AnimationVuVecMake,28,
+0x58bc40,legoapi/animation.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x58bc60,_AddFootSteps,628,void __cdecl(GAMEOBJECT *)
 0x58bee0,_SetHeadTarget,194,"void __cdecl(GAMEOBJECT*,NUVEC*,i8,f32,f32,f32)"
 0x58bfb0,_SetObjAsHeadTarget,96,"void __cdecl(GAMEOBJECT *, GAMEOBJECT *, i8, f32, f32, f32)"
@@ -6135,7 +6135,7 @@ address,symbol,size,ctype
 0x58cef0,_HeadMovement,84,void __cdecl(GAMEOBJECT *)
 0x58cf50,_CloakMovement,501,void __cdecl(GAMEOBJECT *)
 0x58d150,_HairMovement,449,void __cdecl(GAMEOBJECT *)
-0x58d320,_FightingVuVecMake,28,
+0x58d320,legoapi/fighting.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x58d340,_ObjOpponentStillThere,229,"i32 __cdecl(GAMEOBJECT *,GAMEOBJECT *,f32)"
 0x58d430,_SetWeaponOut,66,void __cdecl(GAMEOBJECT *)
 0x58d480,_FastWeaponOut,220,"void __cdecl(GAMEOBJECT *, i32)"
@@ -6161,7 +6161,7 @@ address,symbol,size,ctype
 0x58e8f0,_GizbuilditNuError,1,
 0x58e900,_GizbuilditFabs,18,
 0x58e920,_BuildItSafeRatio,54,
-0x58e960,_GizbuilditVuVecMake,28,
+0x58e960,legoapi/gizbuildit.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x58e980,_GizBuildIt_Find,80,"void *__cdecl(WORLDINFO *,char *)"
 0x58e9d0,_BuildItFindActiveBuilder,69,
 0x58ea20,_BuildItAxisWobbleFactor,115,
@@ -6210,7 +6210,7 @@ address,symbol,size,ctype
 0x592280,_BuildIt_MoveCode,825,
 0x5925c0,_Customiser_Dump,1,void __cdecl(void)
 0x5925c0,_CustomiserLoadTrace,1,void __cdecl (char *)
-0x5925d0,_CustomiserVuVecMake,28,
+0x5925d0,legoapi/customiser.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5925f0,?Customiser_ResourceAvailable@@YAHPAUcustomiser_config_s@@HH@Z,101,
 0x592660,?CustomiserPieceAvailableDefaultPrivate@@YAHPAUcustom_piece_config_s@@@Z,28,i32 __cdecl(CUSTOMPIECE_LAYERS *)
 0x592680,?CustomiserFindSetFromNamePrivate@@YAHPAD@Z,212,
@@ -6233,7 +6233,7 @@ address,symbol,size,ctype
 0x5939a0,_Customiser_Configure,2155,"CUSTOMISER_LAYERS * __cdecl(char *,VARIPTR *,VARIPTR *,i32,i32,i32 (__cdecl *)(CUSTOMPIECE_LAYERS *),void (__cdecl *)(CUSTOMPIECE_LAYERS *,NUFPAR *),i32 (__cdecl *)(char *),void *,i16 *)"
 0x594210,_fun_00594210,1,
 0x594220,_CollectionConfigDiagnostic,1,
-0x594230,_CollectionVuVecMake,28,
+0x594230,legoapi/collection.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x00594250,_InCollectList_Index,82,"i32 __cdecl (i32, COLLECTID *, i32)"
 0x5942b0,_Collection_Configure,833,"void __cdecl(char *,VARIPTR *,VARIPTR *)"
 0x594600,_Collection_CreateMaster,54,"void __cdecl(char*,i16*,COLLECTION_BUILD*,i32,f32)"
@@ -6291,7 +6291,7 @@ address,symbol,size,ctype
 0x5970b0,?SnakeFabs@@YAMM@Z,18,
 0x5970d0,_SnakeASin,320,i32 __cdecl(f32)
 0x597210,?SnakeMtxSetRotationXY@@YAXPAUnumtx_s@@HH@Z,28,
-0x597230,_SnakeVuVecMake,28,
+0x597230,legoapi/snake.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x00597250,_InitSnakes,99,void __cdecl (WORLDINFO *)
 0x5972c0,_CreateSnakeBody,129,"void *__cdecl (GAMEOBJECT *, u16)"
 0x597350,_DestroySnakeBody,47,void __cdecl(GAMEOBJECT *)
@@ -6299,7 +6299,7 @@ address,symbol,size,ctype
 0x597620,_DrawSnakeBody,340,
 0x597780,_BlowUpSnakeBody,583,void __cdecl (GAMEOBJECT *)
 0x5979d0,_SnakeBeenHit,549,void __cdecl(GAMEOBJECT*)
-0x597c00,_CarryingVuVecMake,28,
+0x597c00,legoapi/carrying.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x597c20,_SuperCarry_TurnBlowupBackOn,213,"i32 __cdecl(GIZMOBLOWUP *, NUVEC *, u16, i32)"
 0x597d00,_SuperCarry_PartImpact,134,void __cdecl(PART *)
 0x597d90,?SuperCarry_PartKill@@YAXPAUPART@@H@Z,61,"void __cdecl(PART *, i32)"
@@ -6314,7 +6314,7 @@ address,symbol,size,ctype
 0x599960,_SuperCarry_Carrying,53,i32 __cdecl(GAMEOBJECT *)
 0x5999a0,_SuperCarry_Release,64,void __cdecl(GAMEOBJECT *)
 0x5999e0,_MinikitsNuError,1,
-0x5999f0,_MinikitsVuVecMake,28,
+0x5999f0,legoapi/minikits.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x00599a10,_MiniKits_Init,34,"void __cdecl(VARIPTR *, VARIPTR *)"
 0x599a40,_MiniKit_Load,220,"void __cdecl(MINIKIT *, i32, VARIPTR *, VARIPTR *, void *)"
 0x599b20,_MiniKit_InitPieces,442,"void __cdecl(MINIKIT *, i32, VARIPTR *, VARIPTR *)"
@@ -6328,7 +6328,7 @@ address,symbol,size,ctype
 0x59a4c0,_MiniKit_GameMsg_End,213,void __cdecl (GAME_MESSAGE *)
 0x59a5a0,?GameantinodeFabs@@YAMM@Z,18,
 0x59a5c0,?GameantinodeFdiv@@YAMMM@Z,54,
-0x59a600,_GameantinodeVuVecMake,28,
+0x59a600,legoapi/gameantinode.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x59a620,_GameAntnode_CreateSys,137,"void *__cdecl (WORLDINFO *, VARIPTR *, VARIPTR *, i32)"
 0x59a6b0,_GameAntinode_UnregisterAntiNode,97,"void __cdecl (void *, void *)"
 0x59a720,_GameAntinode_FindGridPosition,550,"void __cdecl(WORLDINFO *, NUVEC *, f32, f32, u8 *, u8 *, u8 *, u8 *)"
@@ -6340,7 +6340,7 @@ address,symbol,size,ctype
 0x59b0e0,_GameAntinode_RegisterAntiNodeUsingData,211,"void* __cdecl(void*,NUVEC*,u16,void*,f32,i32)"
 0x59b1c0,_GameAntinode_UpdateAntiNodeUsingData,365,"void *__cdecl (void *, void *, NUVEC *, u16, void *, f32, i32)"
 0x59b330,_EpisodesConfigDiagnostic,1,void __cdecl (char *)
-0x59b340,_EpisodesVuVecMake,28,
+0x59b340,legoapi/episodes.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x0059b360,_Episodes_ConfigureList,702,"EPISODEDATA * __cdecl (char *, VARIPTR *, VARIPTR *, i32, i32 *)"
 0x59b620,_Episode_ContainsArea,114,"i32 __cdecl(i32,i32 *)"
 0x59b6a0,_Episode_FindAreaFromFlags,83,"u32 __cdecl(EPISODEDATA*,u32,u32)"
@@ -6349,13 +6349,13 @@ address,symbol,size,ctype
 0x59b7e0,_Episode_FindByArea,85,
 0x59b840,?Episode_CountOpenAreas@@YAHHHPAUcollection_area_save_s@@@Z,688,"i32 __cdecl(i32,i32,COLLECTION_AREA_SAVE *)"
 0x59baf0,?PushingFabs@@YAMM@Z,18,
-0x59bb10,_PushingVuVecMake,28,
+0x59bb10,legoapi/pushing.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x59bb30,_Pushing,389,"i32 __cdecl(GAMEOBJECT *,u16 *,i32 *,i32 *)"
 0x59bcc0,_SetPushAngle,126,void __cdecl(GAMEOBJECT *)
 0x59bd40,_PushCode,3127,"void __cdecl(GAMEOBJECT *, i32)"
 0x59c980,_WallShuffle_SetTargetMom,376,"i32 __cdecl(GAMEOBJECT *, u16)"
 0x59cb00,_ReleasePush,98,void __cdecl(GAMEOBJECT*)
-0x59cb70,?CreditsVuVecMake@@YA?AUVuVec@@MMMM@Z,28,
+0x59cb70,legoapi/credits.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x59cb90,?CreditsFindType@@YAPAUcredit_type_s@@PAD@Z,66,
 0x59cbe0,?CreditsReadColour@@YAXPAUnufpar_s@@PAEH@Z,173,
 0x59cc90,?CreditsCopyString@@YAPADPADPATvariptr_u@@1@Z,51,
@@ -6369,7 +6369,7 @@ address,symbol,size,ctype
 0x59d750,_fun_0059d750,1,
 0x0059d760,_GizFlowLoadDiagnostic,1,void __cdecl (char *)
 0x0059d770,_GizFlowMissingName,1,"void __cdecl (char *, i32)"
-0x59d780,_GizflowVuVecMake,28,
+0x59d780,legoapi/gizflow.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x59d7a0,_DynamicAddGizmoToFlow,309,
 0x0059d8e0,_ResetGizmoFlowBox,67,"void __cdecl (GIZFLOW *, FLOWBOX *)"
 0x0059d930,_CheckOutputGizmoFlowBox,141,"i32 __cdecl(GIZFLOW *, FLOWBOX *, u8 output)"
@@ -6429,7 +6429,7 @@ address,symbol,size,ctype
 0x0059f7a0,_FlowBoxFindByName,89,"FLOWBOX * __cdecl(GIZFLOW *, char *)"
 0x0059f800,_ProcessGizmoFlowBox,193,"i32 __cdecl(GIZFLOW *, FLOWBOX *, u8)"
 0x0059f8d0,_ProcessActionFlowBox,114,"i32 __cdecl(GIZFLOW *, FLOWBOX *, u8)"
-0x59f950,_TaggingVuVecMake,28,
+0x59f950,legoapi/tagging.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x0059f970,_ClearTakeOverObjectSys,31,void __cdecl (void)
 0x59f990,_RegisterTakeOverObject,225,void __cdecl (GAMEOBJECT *)
 0x0059fa80,_StoreStatusTakeOverObjectSys,342,void __cdecl (void)
@@ -6485,12 +6485,12 @@ address,symbol,size,ctype
 0x5a1b10,_GameAnimSet_AddObjectByName,105,"GAMEANIMOBJ * __cdecl (GAMEANIMSET *, NUGSCN *, char *, f32, f32, i32, void *, char *, char *)"
 0x5a1b80,_GameAnimSet_RemoveSpecial,77,
 0x5a1bd0,_FadersNuError,1,
-0x5a1be0,_FadersVuVecMake,28,
+0x5a1be0,legoapi/faders.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x005a1c00,_Faders_Configure,376,"void __cdecl (WORLDINFO *, char *)"
 0x5a1d80,_Faders_Reset,69,
 0x5a1dd0,_Faders_Draw,266,
 0x5a1ee0,_RipplesNuError,1,
-0x5a1ef0,_RipplesVuVecMake,28,
+0x5a1ef0,legoapi/ripples.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5a1f10,?RippleTextureName@@YAXPAUnufpar_s@@@Z,65,
 0x5a1f60,?RippleStartColour@@YAXPAUnufpar_s@@@Z,69,
 0x5a1fb0,?RippleEndColour@@YAXPAUnufpar_s@@@Z,70,
@@ -6516,7 +6516,7 @@ address,symbol,size,ctype
 0x005a29d0,_DestroyRippleMtls,80,void __cdecl (WORLDINFO *)
 0x5a2a20,?RippleEffectType@@YAXPAUnufpar_s@@@Z,59,
 0x5a2a60,?PulsesFabs@@YAMM@Z,18,static f32 __cdecl(f32)
-0x5a2a80,_PulsesVuVecMake,28,
+0x5a2a80,legoapi/pulses.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5a2aa0,_Pulses_Configure,1327,"void __cdecl(WORLDINFO *,char *)"
 0x5a2fd0,_Pulses_Reset,121,void __cdecl(LEVEL_SFX_PULSE *)
 0x5a3050,_Pulses_Update,1024,void __cdecl(LEVEL_SFX_PULSE *)
@@ -6532,7 +6532,7 @@ address,symbol,size,ctype
 0x5a3cc0,_DrawStreaks,1036,void __cdecl(void)
 0x5a40d0,_ResetStreaks,143,void __cdecl(void)
 0x5a4160,_InitStreaks,558,"void __cdecl(VARIPTR *,VARIPTR,char *)"
-0x5a4390,_PushblocksVuVecMake,28,
+0x5a4390,legoapi/pushblocks.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5a43b0,_PushblocksNuError,1,
 0x5a43c0,_PushblocksFabs,18,
 0x5a43e0,_fun_005a43e0,28,
@@ -6570,7 +6570,7 @@ address,symbol,size,ctype
 0x5a7860,_Push_RegisterGizmo,278,
 0x5a7980,_ResetSinglePushBlockHeight,126,"void __cdecl (WORLDINFO_s *, pushblock_s *, i32)"
 0x5a7a00,_GizmoPushBlockInitAndReset,1634,
-0x5a8070,_ParticlesVuVecMake,28,
+0x5a8070,legoapi/particles.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5a8090,_Particles_Load,188,"void __cdecl(WORLDINFO *,char **,i32,i32)"
 0x5a8150,_Particles_LoadAreaPage,48,
 0x5a8180,_Particles_DumpAreaPage,43,
@@ -6578,10 +6578,10 @@ address,symbol,size,ctype
 0x005a8200,_Particles_Stop,113,void __cdecl (WORLDINFO *)
 0x005a8280,_SetEffectVisibility,55,"void __cdecl (char *, i32)"
 0x005a82c0,_AddCameraRain,171,"void __cdecl(WORLDINFO *, i32)"
-0x5a8370,_CharpivotVuVecMake,28,
+0x5a8370,legoapi/charpivot.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x005a8390,_CharPivot_Init,45,void __cdecl (struct CHARPIVOT *)
 0x005a83c0,_CharPivot_Check,419,"void __cdecl (GAMEOBJECT *, NUVEC *)"
-0x5a8570,_PlayeritemsVuVecMake,28,
+0x5a8570,legoapi/playeritems.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5a8590,_PlayerItemTypes_Init,64,void __cdecl(PLAYER_ITEM_TYPE_RESET*)
 0x5a85d0,_PlayerItemTypes_Reset,74,void __cdecl(WORLDINFO*)
 0x5a8620,_PlayerItem_Set,36,
@@ -6589,7 +6589,7 @@ address,symbol,size,ctype
 0x5a86a0,_PlayerItem_GotAmmo,36,i32 __cdecl(WEAPON_AMMO *)
 0x5a86d0,_SimpletonsFabs,18,
 0x5a86f0,_SimpletonsVuVecCopy,23,
-0x5a8710,_SimpletonsVuVecMake,28,
+0x5a8710,legoapi/simpletons.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5a8730,_MiniTrooperPitchMatrix,160,"void (NUMTX *, i32)"
 0x5a87d0,_MiniTrooperYawMatrix,162,"void (NUMTX *, i32)"
 0x5a8880,_MiniTrooperRotateYaw,219,"void (NUMTX *, i32)"
@@ -6605,7 +6605,7 @@ address,symbol,size,ctype
 0x5a9b30,_TrooperShoot,515,
 0x5a9d40,_UpdateMiniSnowTroopers,2725,
 0x5aa7f0,_DrawMiniSnowTroopers,821,
-0x5aab30,_GizmessageVuVecMake,28,
+0x5aab30,legoapi/gizmessage.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x005aab50,_ResetGizAIMessageSys,99,void __cdecl (GIZAIMESSAGESYS *)
 0x005aabc0,_ClearGizAIMessageSys,53,void __cdecl (GIZAIMESSAGESYS *)
 0x005aac00,_CheckGizAIMessage,324,"GIZAIMESSAGE *__cdecl (GIZAIMESSAGESYS *, const char *, GIZAIMESSAGE *)"
@@ -6621,14 +6621,14 @@ address,symbol,size,ctype
 0x005aafb0,_CreateGizAIMessageSys,104,"GIZAIMESSAGESYS *__cdecl (VARIPTR *, VARIPTR *, i32)"
 0x005ab020,_GetGizAIMessage,34,"f32 __cdecl (GIZAIMESSAGESYS *, const char *, GIZAIMESSAGE *)"
 0x005ab050,_SetGizAIMessage,35,"GIZAIMESSAGE *__cdecl (GIZAIMESSAGESYS *, const char *, f32, GIZAIMESSAGE *)"
-0x5ab080,_AipathcnxhelperVuVecMake,28,
+0x5ab080,legoapi/aipathcnxhelper.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5ab0a0,_AIPathCnxHelperSysCreate,73,"void * __cdecl (VARIPTR *, VARIPTR *, i32)"
 0x5ab0f0,_AIPathCnxHelperSysReset,66,"void __cdecl(WORLDINFO *, AI_HELPER_SYSTEM *)"
 0x5ab140,_AIPathCnxHelperSys_AddHelper,153,"AI_HELPER_SLOT *__cdecl(AI_HELPER_SYSTEM *, AIPATHCNX *, u8, void *, u8)"
 0x5ab1e0,_AIPathCnxHelperSys_Find,148,"AI_HELPER_SLOT *__cdecl(AI_HELPER_SYSTEM *, GAMEOBJECT *, AIPATHCNX *, u8, u8, AI_HELPER_FILTER)"
 0x5ab280,_fun_005ab280,1,
 0x5ab290,?GizturretMtxSetRotationXY@@YAXPAUnumtx_s@@HH@Z,28,
-0x5ab2b0,_GizturretVuVecMake,28,
+0x5ab2b0,legoapi/gizturret.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x005ab2d0,_GizTurretClear,185,
 0x005ab390,_GizTurretReadAnimSetData,62,"void __cdecl(GAMEANIMOBJ *, u8)"
 0x5ab3d0,_GizTurrets_Load,857,
@@ -6667,7 +6667,7 @@ address,symbol,size,ctype
 0x5adf80,_GizTurrets_TotalScore,55,u32 __cdecl (WORLDINFO *)
 0x5adfc0,_GizTurrets_RegisterGizmo,318,ADDGIZMOTYPE * __cdecl(i32)
 0x5ae100,_GizspecialNuError,1,
-0x5ae110,_GizspecialVuVecMake,28,
+0x5ae110,legoapi/gizspecial.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5ae130,?GizSpecial_GetMaxGizmos@@YAHPAX@Z,18,
 0x5ae150,?GizSpecial_AddGizmos@@YAXPAXH00@Z,98,
 0x005ae1c0,_createGizSpecial,344,"GIZMO *__cdecl (void *, char *)"
@@ -6688,14 +6688,14 @@ address,symbol,size,ctype
 0x5ae720,?GizSpecial_StoreProgress@@YAXPAX00@Z,170,
 0x5ae7d0,?GizSpecial_ReserveBuffer@@YAPAXPAX@Z,261,
 0x5ae8e0,_GizSpecial_RegisterGizmo,279,
-0x5aea00,_EdbobsVuVecMake,28,
+0x5aea00,legoapi/edbobs.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5aea20,_GetAnimDirection,56,i32 __cdecl(NUINSTANIM_TIME_VIEW *)
 0x5aea60,_DrawCross,401,"void __cdecl (NUVEC *, f32, NUMTL *, i32)"
 0x5aec00,_edbobsDrawBox,631,"void __cdecl (NUVEC *, NUVEC *, i32)"
 0x5aee80,_edbobs_DrawCoordinateInfo,140,
 0x5aef10,_GizmoFileReadGameAnimSet,413,"i32 __cdecl (GAMEANIMSET *, void *, void (__cdecl *)(GAMEANIMOBJ *, u8), u8, char *, char *)"
 0x5af0b0,_GizportalNuError,1,
-0x5af0c0,_GizportalVuVecMake,28,
+0x5af0c0,legoapi/gizportal.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5af0e0,?Portal_GetMaxGizmos@@YAHPAX@Z,25,
 0x5af100,?Portal_AddGizmos@@YAXPAXH00@Z,85,
 0x5af160,?Portal_GetGizmoName@@YAPADPAUgizmo_s@@@Z,53,
@@ -6709,7 +6709,7 @@ address,symbol,size,ctype
 0x5af320,?Portals_ClearProgress@@YAXPAX0@Z,15,
 0x5af330,?Portals_StoreProgress@@YAXPAX00@Z,130,
 0x5af3c0,_Portal_RegisterGizmo,260,PORTAL_REGISTRATION * __cdecl (i32)
-0x5af4d0,_EdgizshadowVuVecMake,28,
+0x5af4d0,legoapi/edgizshadow.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5af4f0,?Shadow_GetMaxGizmos@@YAHPAX@Z,6,
 0x5af500,?Shadow_AddGizmos@@YAXPAXH00@Z,26,
 0x5af520,?Shadow_GetGizmoName@@YAPADPAUgizmo_s@@@Z,6,
@@ -6721,7 +6721,7 @@ address,symbol,size,ctype
 0x5af720,?Shadow_Load@@YAHPAX0@Z,304,
 0x5af850,_EdGizShadowMachine_RegisterGizmo,229,SHADOW_REGISTRATION * __cdecl (i32)
 0x5af940,_PlugsNuError,1,
-0x5af950,_PlugsVuVecMake,28,
+0x5af950,legoapi/plugs.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5af970,?Plugs_Load@@YAHPAX0@Z,179,
 0x5afa30,?Plugs_ReserveBufferSpace@@YAPAXPAX@Z,109,
 0x5afaa0,?Plug_Activate@@YAXPAUgizmo_s@@H@Z,28,
@@ -6744,7 +6744,7 @@ address,symbol,size,ctype
 0x5afe70,?Plug_GetPos@@YAPAUnuvec_s@@PAUgizmo_s@@@Z,15,
 0x5afe80,_Plugs_RegisterGizmo,288,
 0x5affa0,_GizrandomNuError,1,
-0x5affb0,_GizrandomVuVecMake,28,
+0x5affb0,legoapi/gizrandom.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5affd0,_GizRandom_GetMaxGizmos,29,
 0x5afff0,_GizRandom_AddGizmos,98,
 0x5b0060,_GizRandom_GetGizmoName,14,
@@ -6756,7 +6756,7 @@ address,symbol,size,ctype
 0x005b01b0,_createGizRandom,148,"GIZMO *__cdecl (void *, i32, i32 *, char *)"
 0x5b0250,_GizRandom_RegisterGizmo,229,
 0x5b0340,_GiztimersNuError,1,
-0x5b0350,_GiztimersVuVecMake,28,
+0x5b0350,legoapi/giztimers.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5b0370,_GizTimer_GetMaxGizmos,29,
 0x5b0390,_GizTimer_AddGizmos,99,
 0x5b0400,_GizTimer_Update,69,
@@ -6770,7 +6770,7 @@ address,symbol,size,ctype
 0x5b05e0,_GizTimer_Load,132,
 0x5b0670,_GizTimer_RegisterGizmo,249,
 0x5b0770,_GizminicutNuError,1,
-0x5b0780,_GizminicutVuVecMake,28,
+0x5b0780,legoapi/gizminicut.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5b07a0,_GizMiniCut_Load,330,
 0x5b08f0,?GizMiniCut_GetGizmoName@@YAPADPAUgizmo_s@@@Z,14,
 0x5b0900,?GizMiniCut_GetMaxGizmos@@YAHPAX@Z,18,
@@ -6786,7 +6786,7 @@ address,symbol,size,ctype
 0x5b0dd0,_fun_005b0dd0,23,
 0x5b0df0,_GizMiniCut_Reset,246,
 0x5b0ef0,_MiniCut_RegisterGizmo,250,
-0x5b0ff0,?FadeVuVecMake@@YA?AUVuVec@@MMMM@Z,28,
+0x5b0ff0,legoapi/fade.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5b1010,?SetFadeStarted@FadeSystem@@QAEXH@Z,10,
 0x5b1020,?GetFadeStarted@FadeSystem@@QAEHXZ,4,
 0x5b1030,_MiniCut_SetFramesToWait,10,
@@ -6827,7 +6827,7 @@ address,symbol,size,ctype
 0x5b16e0,?CreateThingManager@@YAXXZ,56,
 0x5b1720,??_EGameThingManager@@UAEPAXI@Z,,COFF weak alias of ??_GGameThingManager@@UAEPAXI@Z; no independent body
 0x5b1720,??_GGameThingManager@@UAEPAXI@Z,45,
-0x5b1750,_SpecialsfxVuVecMake,28,
+0x5b1750,legoapi/specialsfx.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5b1770,_InitSpecialSfx,142,i32 __cdecl (void *)
 0x5b1800,_fun_005b1800,1,
 0x5b1810,_SpecialSfxLoad,596,"i32 __cdecl (char *, void *)"
@@ -6837,18 +6837,18 @@ address,symbol,size,ctype
 0x5b1e30,_LoadSpecialSfxFile,103,void __cdecl (void *)
 0x5b1ea0,_fun_005b1ea0,1,
 0x5b1eb0,?EdsplinesNuError@@YAXPBDZZ,1,
-0x5b1ec0,_EdsplinesVuVecMake,28,
+0x5b1ec0,legoapi/edsplines.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5b1ee0,_LoadEditorSplines,550,"i32 __cdecl(char *, VARIPTR *, VARIPTR *)"
 0x5b2110,_edSpline_SplineFind,102,"NUGSPLINE *__cdecl(NUGSCN *,char *)"
 0x5b2180,_edSpline_SplineList,105,
 0x5b21f0,_edSpline_FindAllBeg,169,
 0x5b22a0,_edSpline_FindAllSub,167,
 0x005b2350,_MoviesListNoOp,1,void __cdecl(char *)
-0x5b2360,_MoviesVuVecMake,28,
+0x5b2360,legoapi/movies.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x005b2380,_Movies_ConfigureList,233,"void __cdecl(char *, VARIPTR *, VARIPTR *)"
 0x5b2470,_Movie_CallBack,153,i32 __cdecl(void)
 0x5b2510,_Movie_Play,384,
-0x5b2690,_WhipVuVecMake,28,
+0x5b2690,legoapi/whip.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5b26b0,_Whip_MoveCode,1597,
 0x5b2cf0,_Whip_Release,163,void __cdecl(GAMEOBJECT*)
 0x5b2da0,_fun_005b2da0,1,
@@ -9622,7 +9622,7 @@ address,symbol,size,ctype
 0x617c20,_EdcamFabs,18,static f32 __cdecl(f32)
 0x617c40,_EdtoolsallVuAngleDifference,22,"i32 __cdecl(i32,i32)"
 0x617c60,_EdcamVecZero,11,void __cdecl(NUVEC *)
-0x617c70,?EdtoolsallVuVecMake@@YA?AUVuVec@@MMMM@Z,28,
+0x617c70,gameapi/edtoolsall.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x617c90,_fun_00617c90,16,
 0x617ca0,_fun_00617ca0,1,
 0x00617cb0,_EduiPrimSetColour,108,void (i32)
@@ -10113,7 +10113,7 @@ address,symbol,size,ctype
 0x630e00,_NuFmvPlayV,612,
 0x631070,_NuFmvPlay,70,
 0x6310c0,_DsplayBinkNuError,1,
-0x6310d0,?DsplayBinkVuVecMake@@YA?AUVuVec@@MMMM@Z,28,
+0x6310d0,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x6310f0,?GetDevice@PC_DEVICE_BACKEND@@QAEPAUPC_D3D9_DEVICE@@XZ,4,
 0x631100,?GetFactory@PC_DEVICE_BACKEND@@QAEPAUGRAPHICS_FACTORY@@XZ,3,
 0x631110,_FmvGetTime,78,f32 __cdecl(void)
@@ -10774,7 +10774,7 @@ address,symbol,size,ctype
 0x0064fdc0,_DebrisFabs,18,f32 __cdecl (f32)
 0x64fde0,_TerrainDivideNonzeroPC,54,"f32 __cdecl(f32,f32)"
 0x0064fe20,_DebrisNuASin,320,i32 __cdecl (f32)
-0x64ff60,?GameliballVuVecMake@@YA?AUVuVec@@MMMM@Z,28,
+0x64ff60,gameapi/gameliball.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x64ff80,_DebrisMtxCopyPrivate,95,"void private (NUMTX *, const NUMTX *); PC source EAX,destination ECX"
 0x64ffe0,_DebrisMtxRotateXPrivate,217,"void private (NUMTX *, i32); PC matrix EAX,angle ECX"
 0x6500c0,_DebrisMtxRotateYPrivate,219,"void private (NUMTX *, i32); PC matrix EAX,angle ECX"
@@ -11664,7 +11664,7 @@ address,symbol,size,ctype
 0x693b10,_NewTerrain,71,
 0x693b60,_PCStereoUnknownToken,1,void __cdecl(...) [C++ logical prototype; true retail RET no arguments consumed]
 0x00693b70,_PCMusicTrackNotFound,1,void __cdecl(...) [C++ logical prototype; retail passes the track name]
-0x693b80,?Nusound3IncludeVuVecMake@@YA?AUVuVec@@MMMM@Z,28,
+0x693b80,nu2api/nusound_music.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x693ba0,?GetDuck@NuMusic@@QAEMXZ,14,
 0x00693bb0,?GetPlayer@NuMusic@@SAPAV1@XZ,6,NuMusic *__cdecl (void)
 0x00693bc0,??0NuMusic@@QAE@XZ,66,NuMusic *__thiscall (NuMusic *)
@@ -11927,7 +11927,7 @@ address,symbol,size,ctype
 0x699eb0,_PCSoundStreamWorker@4,12,DWORD __stdcall(void *)
 0x699ec0,??0SoundQueue@@QAE@PAUIDirectSound8@@H@Z,696,"SoundQueue::SoundQueue(IDirectSound8 *factory, i32 mode)"
 0x69a180,_PCDecoderDiagnosticNoOp,1,void __cdecl (...)
-0x69a190,?WavreaderVuVecMake@@YA?AUVuVec@@MMMM@Z,28,
+0x69a190,nu2api/wavreader.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x69a1b0,??0WavReader@@QAE@XZ,16,WavReader *__thiscall(WavReader *)
 0x69a1c0,?Unknown08@WavReader@@UAEJII@Z,8,"HRESULT __thiscall(WavReader *,u32,u32)"
 0x69a1d0,?GetFormat@WavReader@@UAEPAUtWAVEFORMATEX@@XZ,4,WAVEFORMATEX *__thiscall(WavReader *)
@@ -11946,7 +11946,7 @@ address,symbol,size,ctype
 0x69a7b0,??_GWavReader@@UAEPAXI@Z,52,"void *__thiscall(WavReader *,u32)"
 0x69a7f0,_fun_0069a7f0,1,
 0x69a800,_OggreaderNuError,1,
-0x69a810,?OggreaderVuVecMake@@YA?AUVuVec@@MMMM@Z,28,
+0x69a810,nu2api/oggreader.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x69a830,_OggreaderOvHeaderFseekWrap,32,
 0x69a850,??0OggReader@@QAE@XZ,139,OggReader::OggReader(void)
 0x69a8e0,?Unknown08@OggReader@@UAEJII@Z,8,"virtual HRESULT Unknown08(u32, u32)"
@@ -15628,7 +15628,7 @@ address,symbol,size,ctype
 0x744110,_NuShaderObjectSetElementsfv,128,"void __cdecl(PC_SHADER_OBJECT_FULL_VIEW*,i32,i32,i32,const f32*)"
 0x744190,_NuShaderObjectSetElementsfv_transpose,128,"void __cdecl(PC_SHADER_OBJECT_FULL_VIEW*,i32,i32,i32,const f32*)"
 0x744210,_NuShaderUniformGetByString,154,ShaderUniformRecord *__cdecl NuShaderUniformGetByString(const char *name)
-0x7442b0,?ShaderSemanticsVuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x7442b0,nu2api/shaderSemantics.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x7442d0,?HasVertexRaw@PC_SHADER_MATERIAL_FILTER@@QBEHXZ,15,
 0x7442e0,?HasVertexSkin@PC_SHADER_MATERIAL_FILTER@@QBE_NXZ,31,bool __thiscall PC_SHADER_MATERIAL_FILTER::HasVertexSkin() const
 0x744300,?HasVertexSkinAlt@PC_SHADER_MATERIAL_FILTER@@QBE_NXZ,31,bool __thiscall PC_SHADER_MATERIAL_FILTER::HasVertexSkinAlt() const
@@ -15746,7 +15746,7 @@ address,symbol,size,ctype
 0x746260,??0CRC16@@QAE@XZ,255,__thiscall CRC16::CRC16(void)
 0x746360,?hash@CRC16@@SAIPBEH@Z,61,"u32 __cdecl CRC16::hash(const u8*,i32)"
 0x7463a0,?hashInverse@CRC16@@SAIPBEH@Z,64,"u32 __cdecl CRC16::hashInverse(const u8*,i32)"
-0x7463e0,?CRC16VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x7463e0,nu2api/CRC16.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x746400,_ShaderBufferReserve,17,
 0x746420,_fun_00746420,12,
 0x746430,_fun_00746430,20,
@@ -37035,12 +37035,12 @@ address,symbol,size,ctype
 0x7f1720,_dat_007f1720,4,const char *
 0x7f1724,_ConfigChar_GameKeywords,16,NUFPCOMJMP[2]
 0x7f1734,_dat_007f1734,12,u8[12]
-0x7f1740,_ConfigVuVec_X,16,const VuVec
-0x7f1750,_ConfigVuVec_Y,16,const VuVec
-0x7f1760,_ConfigVuVec_Z,16,const VuVec
-0x7f1770,_ConfigVuVec_Up,16,const VuVec
-0x7f1780,_ConfigVuVec_Down,16,const VuVec
-0x7f1790,_ConfigVuVec_Zero,16,const VuVec
+0x7f1740,legogame/config.cpp:_VuVec_X,16,const VuVec
+0x7f1750,legogame/config.cpp:_VuVec_Y,16,const VuVec
+0x7f1760,legogame/config.cpp:_VuVec_Z,16,const VuVec
+0x7f1770,legogame/config.cpp:_VuVec_Up,16,const VuVec
+0x7f1780,legogame/config.cpp:_VuVec_Down,16,const VuVec
+0x7f1790,legogame/config.cpp:_VuVec_Zero,16,const VuVec
 0x7f17a0,_dat_007f17a0,4,const char *
 0x7f17a4,_PlayerHitPointsTwoHearts,4,i32
 0x7f17a8,_DrawGameObjectsFarClip,4,f32
@@ -40095,12 +40095,12 @@ address,symbol,size,ctype
 0x82b178,_PCShaderWaterLastFrame,4,i32
 0x82b17c,_dat_0082b17c,100,u8[100]
 0x82b1e0,_ShaderUniformRecords,9200,ShaderUniformRecord[100]
-0x82d5d0,_ShaderSemanticsVuVec_X,16,const VuVec
-0x82d5e0,_ShaderSemanticsVuVec_Y,16,const VuVec
-0x82d5f0,_ShaderSemanticsVuVec_Z,16,const VuVec
-0x82d600,_ShaderSemanticsVuVec_Up,16,const VuVec
-0x82d610,_ShaderSemanticsVuVec_Down,16,const VuVec
-0x82d620,_ShaderSemanticsVuVec_Zero,16,const VuVec
+0x82d5d0,nu2api/shaderSemantics.cpp:_VuVec_X,16,const VuVec
+0x82d5e0,nu2api/shaderSemantics.cpp:_VuVec_Y,16,const VuVec
+0x82d5f0,nu2api/shaderSemantics.cpp:_VuVec_Z,16,const VuVec
+0x82d600,nu2api/shaderSemantics.cpp:_VuVec_Up,16,const VuVec
+0x82d610,nu2api/shaderSemantics.cpp:_VuVec_Down,16,const VuVec
+0x82d620,nu2api/shaderSemantics.cpp:_VuVec_Zero,16,const VuVec
 0x82d700,?uberShader2@@3PADA,158576,char [158576]
 0x854270,_ShaderProgramHashPC,16,u32[4]
 0x854280,_dat_00854280,96,u8[96]
@@ -40109,12 +40109,12 @@ address,symbol,size,ctype
 0x00854320,??_R0?AV?$ShaderManagerTemplate@VNuShaderObject@@@@@8,56,
 0x00854358,??_R0?AVShaderManagerHLSL@@@8,32,
 0x854378,_dat_00854378,8,u8[8]
-0x854380,_CRC16VuVec_X,16,const VuVec
-0x854390,_CRC16VuVec_Y,16,const VuVec
-0x8543a0,_CRC16VuVec_Z,16,const VuVec
-0x8543b0,_CRC16VuVec_Up,16,const VuVec
-0x8543c0,_CRC16VuVec_Down,16,const VuVec
-0x8543d0,_CRC16VuVec_Zero,16,const VuVec
+0x854380,nu2api/CRC16.cpp:_VuVec_X,16,const VuVec
+0x854390,nu2api/CRC16.cpp:_VuVec_Y,16,const VuVec
+0x8543a0,nu2api/CRC16.cpp:_VuVec_Z,16,const VuVec
+0x8543b0,nu2api/CRC16.cpp:_VuVec_Up,16,const VuVec
+0x8543c0,nu2api/CRC16.cpp:_VuVec_Down,16,const VuVec
+0x8543d0,nu2api/CRC16.cpp:_VuVec_Zero,16,const VuVec
 0x8543e0,_ShaderCompilerTypeNames,88,
 0x854438,_dat_00854438,176,u8[176]
 0x8544e8,_dat_008544e8,24,u8[24]

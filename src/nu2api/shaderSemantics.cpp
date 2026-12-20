@@ -1,4 +1,3 @@
-#define SAGA_VUVEC_LOCAL(name) ShaderSemantics##name
 #include "nu2api/nucore/nuvuvec.h"
 #include "nu2api/nu3d/ShaderManager.h"
 #include "nu2api/nu3d/nushader.h"
@@ -6,8 +5,6 @@
 #include <string.h>
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
-
-#undef SAGA_VUVEC_LOCAL
 
 extern "C" {
     ShaderUniformRecord ShaderUniformRecords[100] = {

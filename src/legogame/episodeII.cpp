@@ -59,6 +59,9 @@
 #include <stdio.h>
 #include <math.h>
 #include "gameapi/ai/aisys/gameaiscript.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* The Factory B paint puzzle state shared with the network partner (SetLevelHack(4)). */
 typedef struct factoryb_netpacket_s { // size 0x4

@@ -50,6 +50,9 @@
 #include "nu2api/numath/nuvec.h"
 #include <stdio.h>
 #include "legoapi/world/levels.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" shopitem_s *CodeItems;
 extern "C" i32 SHOPEXTRACOUNT;

@@ -6,6 +6,9 @@
 #include <string.h>
 
 #include <stdio.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void GizportalNuError(void) {
 }

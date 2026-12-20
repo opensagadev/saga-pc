@@ -36,6 +36,9 @@
 #include "nu2api/numusic/numusic.h"
 #include "nu2api/nusound/nusound.h"
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* The area list report. Its print is compiled out of the shipped build; what is left stores through a pointer to its own local,
  * which emits nothing but keeps every call. */

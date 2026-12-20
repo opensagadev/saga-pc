@@ -15,6 +15,9 @@
 #include <string.h>
 #include <float.h>
 #include <stdarg.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static NuMusic *the_music_player = 0;
 

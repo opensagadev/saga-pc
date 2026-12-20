@@ -29,6 +29,9 @@
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     i32 droid_hack = 0;

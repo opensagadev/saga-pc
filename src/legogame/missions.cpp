@@ -32,6 +32,9 @@
 #include "legogame/game.h"
 #include "nu2api/nucore/nucore_includes.h"
 #include "nu2api/numath/nufloat.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void EndMissionsMenu(void) {
     LevLock[3] = 1;

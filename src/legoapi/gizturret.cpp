@@ -44,6 +44,9 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numusic/sfx.h"
 #include "gameapi/ai/aisys/gameaiscript.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static void GizturretMtxSetRotationXY(NUMTX *matrix, NUANG x, NUANG y) {
     NUANGVEC angles;

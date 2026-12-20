@@ -44,6 +44,9 @@
 #include "nu2api/nucore/nuhgobj.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec4.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct CUT_LOOKAT_LOCATOR_INFO { // size 0x60
     u8 unknown_00[0x5b];                 // 0x00

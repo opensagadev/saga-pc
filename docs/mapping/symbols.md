@@ -26,7 +26,11 @@ Progress counts their covered-byte union so they do not inflate the totals.
 Repeating the same address and symbol is an error, including with a different size.
 
 The matcher searches the compiled objects corresponding to the current source
-list for each exact `symbol`; there is no source-unit column. A missing definition
+list for each exact `symbol`; there is no source-unit column. A header's static
+function or data compiled into many units has the same local COFF name in each
+(`nuvuvectype.h`'s `VuVecSet`, the `nuvuvec.h` constants). Such a row names the unit
+before a colon, `legogame/attracto.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z`, and binds
+only that unit's copy (`tools/lib.py` `localize_unit_statics`). A missing definition
 means the entry is unimplemented. Multiple definitions of one mapped symbol are
 compared independently, and all must match for that entry to count. A linker name
 mapped to multiple original addresses produces an ambiguous relocation binding;

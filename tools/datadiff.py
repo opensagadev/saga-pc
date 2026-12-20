@@ -36,11 +36,13 @@ from pathlib import Path
 
 if __package__:
     from .binary import BinaryError, COFF, _COFFAnalysis, _mapped_code_label
-    from .lib import ROOT, dependency_files, load_symbols, number, object_path, project, retail
+    from .lib import (ROOT, dependency_files, load_symbols, localize_unit_statics, number, object_path, project,
+                      retail)
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from tools.binary import BinaryError, COFF, _COFFAnalysis, _mapped_code_label
-    from tools.lib import ROOT, dependency_files, load_symbols, number, object_path, project, retail
+    from tools.lib import (ROOT, dependency_files, load_symbols, localize_unit_statics, number, object_path, project,
+                           retail)
 
 PRIORITY = "aebcfdgup"
 NAMES = {"a": "function slot NULL in ours", "b": "function pointer differs",
@@ -180,7 +182,7 @@ def available_objects():
             continue
         path = object_path(unit)
         if path.is_file():
-            objects[unit] = _COFFAnalysis(COFF(path))  # definitions indexed once
+            objects[unit] = _COFFAnalysis(localize_unit_statics(COFF(path), unit))  # definitions indexed once
         else:
             missing.append(unit)
     return objects, missing

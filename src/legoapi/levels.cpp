@@ -40,6 +40,9 @@
 #include "nu2api/numusic/sfx.h"
 #include <string.h>
 #include <stdio.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* The level list and level object reports (one function in the shipped build). Its print is compiled out of the shipped build; what is left
  * stores through a pointer to its own local, which emits nothing but keeps every call. */

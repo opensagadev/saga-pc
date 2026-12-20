@@ -57,6 +57,9 @@
 #include <string.h>
 #include "legoapi/core/startup/text.h"
 #include "nu2api/nusound/nusound.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     extern f32 ExtrasFadeStart;

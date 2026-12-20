@@ -6,6 +6,9 @@
 #include "legoapi/props/objects/legoapi_signal.h"
 #include "legoapi/world/levels.h"
 #include "legogame/game.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 SUIT_INITIALIZER_RECORD SuitRecordInit[10] = {{"batman", "batman", &tBATMANSUIT, 0, 98, 'b', 0x0, 0, 0, 0},
                                               {"batman", "batman_shadow", &tSHADOWSUIT, 1, 98, 'i', 0x0, 0, 0, 0},
