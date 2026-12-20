@@ -1086,9 +1086,6 @@ extern "C" {
         f32 x;
         f32 y;
         f32 alpha_target;
-        /* Keeps a stack copy of the flash time and re-reads the spilled one. */
-        volatile f32 time_spill;
-        f32 time;
         i32 red;
         i32 green;
         i32 i;
@@ -1125,21 +1122,18 @@ extern "C" {
                 meleeTarg_flashTime[i] = 0.01f;
             }
             if (meleeTarg_flashTime[i] != 0.0f) {
-                time_spill = meleeTarg_flashTime[i] + FRAMETIME;
-                time = time_spill;
-                time_spill = time;
-                meleeTarg_flashTime[i] = time;
-                if (time < 0.375) {
-                    green = (i32)(time / 0.375 * 255.0);
-                    red = (i32)(255.0 - time_spill / 0.375 * 255.0);
+                meleeTarg_flashTime[i] += FRAMETIME;
+                if (meleeTarg_flashTime[i] < 0.375) {
+                    green = (i32)(meleeTarg_flashTime[i] / 0.375 * 255.0);
+                    red = (i32)(255.0 - meleeTarg_flashTime[i] / 0.375 * 255.0);
                     meleeTarg_scaleSize[i] = SeekLinearF(meleeTarg_scaleSize[i], 0.0f, 0.1f);
-                } else if (time < 0.625f) {
+                } else if (meleeTarg_flashTime[i] < 0.625f) {
                     green = 255;
                     red = 0;
                     meleeTarg_localCount[i] = counts[i];
-                } else if (time < 1.0f) {
-                    green = (i32)(255.0 - (time - 0.5) * 2.0 * 255.0);
-                    red = (i32)((time_spill - 0.5) * 2.0 * 255.0);
+                } else if (meleeTarg_flashTime[i] < 1.0f) {
+                    green = (i32)(255.0 - (meleeTarg_flashTime[i] - 0.5) * 2.0 * 255.0);
+                    red = (i32)((meleeTarg_flashTime[i] - 0.5) * 2.0 * 255.0);
                     meleeTarg_scaleSize[i] = SeekLinearF(meleeTarg_scaleSize[i], 0.5f, 0.1f);
                 } else {
                     green = 0;
