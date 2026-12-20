@@ -11742,13 +11742,13 @@ extern "C" i32 Action_CreateCreatures(AISYS *sys, AISCRIPTPROCESS *processor, AI
                     }
                     if (zipup != NULL) {
                         ZIPUP *attached_zipup;
-                        ZIPUP *current_zipup;
+                        NUVEC *hook;
                         f32 dx;
                         f32 dz;
                         i32 rotation;
                         i32 angle;
                         object->player.attached_zipup = zipup;
-                        zipup->runtime_flags |= 1;
+                        zipup->flags_word |= ZIPUP_FLAG_IN_USE;
                         attached_zipup = object->player.attached_zipup;
                         object->player.context_variant_flags |= 0x20;
                         object->player.character_context = CHARACTER_CONTEXT_ZIP_UP;
@@ -11766,10 +11766,10 @@ extern "C" i32 Action_CreateCreatures(AISYS *sys, AISCRIPTPROCESS *processor, AI
                         PlaySfx("ZipUp", &object->collision_position);
                         PlayJumpSfx(object, 0);
                         object->player.jump_variant_state = 0;
-                        current_zipup = object->player.attached_zipup;
-                        dx = current_zipup->hook_origin.x - attached_zipup->lower_position.x;
-                        dz = current_zipup->hook_origin.z - attached_zipup->lower_position.z;
-                        angle = NuAtan2D(current_zipup->hook_origin.y - attached_zipup->lower_position.y, NuFsqrt(dx * dx + dz * dz));
+                        hook = &object->player.attached_zipup->hook_origin;
+                        dx = hook->x - attached_zipup->lower_position.x;
+                        dz = hook->z - attached_zipup->lower_position.z;
+                        angle = NuAtan2D(hook->y - attached_zipup->lower_position.y, NuFsqrt(dx * dx + dz * dz));
                         rotation = 0x4000 - abs(angle);
                         if (angle < 0) {
                             rotation = -rotation;
