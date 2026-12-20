@@ -2163,7 +2163,6 @@ extern "C" i32 ItemMenu(void *menu) {
     i32 candidate = picked;
     i32 selection = -1;
     i32 cancel = 0;
-    f32 reverse_phase;
     f32 old_factor;
     f32 forward_factor;
     i32 old_angle;
@@ -2235,11 +2234,11 @@ extern "C" i32 ItemMenu(void *menu) {
     }
     if (ShopSlideTimer >= 0.0f) {
         if ((ShopLastItem != picked || ShopEntered != 0) && ShopSubMenu == 0) {
-            reverse_phase = (f32)((f64)ShopSlideTimer * 8.0);
-            old_factor = 1.0f - reverse_phase;
+            forward_factor = (f32)((f64)ShopSlideTimer * 8.0);
+            old_factor = 1.0f - forward_factor;
             old_angle = (i32)((f64)old_factor * 32768.0 + 16384.0);
             old_factor = (f32)(1.0 - ((f64)NuTrigTable[(old_angle >> 1) & 0x7fff] + 1.0) * 0.5);
-            forward_angle = (i32)((f64)reverse_phase * 32768.0 + 16384.0);
+            forward_angle = (i32)((f64)forward_factor * 32768.0 + 16384.0);
             forward_factor = (f32)(1.0 - ((f64)NuTrigTable[(forward_angle >> 1) & 0x7fff] + 1.0) * 0.5);
             if (ShopLastItem != -1) {
                 old_factor = MAX(0.0f, MIN(old_factor, 1.0f));
