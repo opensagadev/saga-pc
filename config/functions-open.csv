@@ -204,7 +204,7 @@ address,name,tried,lead
 0x00518210,AISysProcess,"12-20 locator loop reads locator->path_info.path/connection at each use (retail field re-reads): B18 -> B2, objdiff 98.62 -> 95.68; path local 93.87 B20, connection local no change, start/end before test 82.45","retail keeps idx0*0x5c CSE in EBP for start, mov ebx,edx nodes copy, frame 0x4c vs 0x48 (one more 4-byte slot)"
 0x0051b1f0,WithinConnection,,
 0x0051ba10,AISysGetPathPosEx,,
-0x0051c6a0,RowMoveWander,function-scope path local: same as block,"B2 -> D0 99.36 kept: compare path_info.connection == next_connection, index through path_info.connection (sibling RowMoveTowards form), AIPATH *path read once before the arms. Left: scratch rotation (path eax vs retail edx)"
+0x0051c6a0,RowMoveWander,function-scope path local: same as block; connection / next_connection locals before the test: same code,"B2 -> D0 99.36 kept: compare path_info.connection == next_connection, index through path_info.connection (sibling RowMoveTowards form), AIPATH *path read once before the arms. Left: scratch rotation (path eax vs retail edx)"
 0x0051d7b0,AIMoveToDestination,,
 0x0051e910,AIRetreatFromDestinationPath,,
 0x0051fc60,CheckAIMessage,,
@@ -216,7 +216,7 @@ address,name,tried,lead
 0x00527960,antinodeEditor_InsideEllipse,,
 0x0052a630,creatureEditor_CalculatePos,,
 0x0052bcb0,AIScriptOpenPakFileParse,,
-0x0052c470,AIScriptLoadAllPakFile,,
+0x0052c470,AIScriptLoadAllPakFile,message[0x80]: same code (shares filepath slot); message[0x100]: frame 0xd24,"B2: retail frame 0xd48 vs 0xca4; retail message (esp+0x40) does not share filepath's slot (0xd4), region 0x94 bytes; ours message and filepath share one slot (c2trace slots)"
 0x0052cc90,AIScriptProcess,,
 0x0052e9c0,CharacterTestPathCnx,early return for the checksum test: own epilogue like retail; direction test as if (direction == -1) check else reload flags and check: path goes to the stack and direction to edi (objdiff 88.88 to 95.42); if (!(wall.z > length)) return 0 closing the wall.z < 0 block and no second wall.z < 0 test; second circle block ends with return 0 and the wall block follows without else: tail host right (distance 7); second circle tail as distance <= second_radius; player_controlled bitfield: fixes one fadd pair; no effect: ternary for flags; block local u8 node_index; declaration or operand order,ours merges the second circle mark and return 1 with the wall block copy and sends every conditional return 1 to one label; retail keeps a return 1 label per block. The two circle blocks are the same code for first and second so the original may be one static helper inlined twice. First circle should host the object position copy the second circle jumps to. Two fadd pairs (margin plus collision_radius and wall.x plus first x) need one or two more table entries before first is assigned and as many fewer before delta.z
 0x0052f800,AISysGetCharacterPathPos,"packet->path_info.path read at each use in the node-check loop, the path-index reset and the final switch (no path local there): B3 -> D0, 94.3 -> 98.5",left: scratch register choice for the CharacterTestPathCnx arguments and the slots of original_direction/original_connection
@@ -368,7 +368,7 @@ address,name,tried,lead
 0x005ef490,NuGScnReadForMultiRender,,
 0x005ef880,NuGScnRemove,see NuTexDestroy,residue is the inlined NuTexDestroy
 0x005f0470,NuDisplaySceneClone,,
-0x005f0ac0,DisplayClipMaterialsPC,,
+0x005f0ac0,DisplayClipMaterialsPC,Nu3dIncludesVecSub for delta: B4 worse,"B3: retail drops the clip_bounds base after delta (add eax,ebx) and re-reads scene->clip_bounds for center; ours keeps it in edx (field +0x44 read 3 vs 2)"
 0x005f0f00,NuDisplayListRndrSpecial,,
 0x005f14e0,DrawAlphaImage,,
 0x005f1dd0,NuMtlInitEx,,
@@ -381,7 +381,7 @@ address,name,tried,lead
 0x005f5830,NuDisplaySceneRndr,,
 0x005f5ce0,??0nurndrlightrecord_s@@QAE@XZ,"ResetStateCache(list->state) and a state local (both 71.0: copy gone, this/counter registers swap)",retail loads render_states[i] once into EDX and passes a copy in EAX; ours reloads it after the list->state store
 0x005f5ee0,?RenderSceneShadow@PC_SPECIAL_SHADOW_LIGHT@@QAEXPAUNUGSCN_s@@@Z,,
-0x005f6470,NuQFntPrintJustifiedRSW,,
+0x005f6470,NuQFntPrintJustifiedRSW,saved != 0 ? saved : font form same code; if-assign form 88.31,"B2: retail keeps saved_space_width on x87 for the ternary (fst; fldz; fucomp st1), ours stores and reloads it; 10 more x87 ops ours"
 0x005f6c60,?render@NuDeferredFilterGen@@UAEXXZ,"NuShaderProgramMakeCurrent per arm of the programs[2]/[3] test (retail mov esi; jmp into one call = tail-merged per-arm calls), A18 -> A17; definition moved to its retail place after PostSetPixelShaderFloats (same code). Inliner traced (itu): light-loop site weight 12.5 inlines (retail too), arms 1.25 and 3.75. Inner shadow loop as while: all call sets equal (C0) but the light-loop site is then called and the composite one inlined (reversed). Wrapping if for the light test: no change","retail calls both composite arms, so the else arm weight is at most 2.97 (net 95) while the color Nu3dIncludesBindEffectTexture site (net 55, && arm) must stay above 0.29: the code after the light loop has weight in (1.17, 3.96), ours 5. Micro tests: after for 5, after for with && 7.5, after if-return 2.5, after if/do 1"
 0x005f81f0,PCGraphicsInitRenderTexture,,
 0x005f83a0,PCGraphicsRenderTextureFromTexture,,
@@ -451,7 +451,7 @@ address,name,tried,lead
 0x0062e9b0,UpdateAnimPacket,separate model/packet guards: identical code,"retail keeps the zero in ECX at entry (backwards in EBP) and pushes EBX late for paused (home = model's parameter slot); ours keeps zero in EBX from the entry, so EBX is pushed at entry and the guard returns merge (7 vs 6 returns). Constant-register cause, see registers.md"
 0x0062f520,BlendRootFn,swap source_motion/target_motion declarations (no change),"slots only: every local sits 12 bytes higher in retail; retail has one 12-byte local below all others (likely blended_offset, ours highest with 4 refs)"
 0x0062fbf0,APIDrawCharacterModel,,
-0x00631940,FmvOpen,,
+0x00631940,FmvOpen,,"B2: ours keeps bink->width (sign test register) across the aspect switch, retail re-reads it at the x_scale line (field +0 read 18 vs 17); +4 read 9 vs 10"
 0x00631c30,FmvFrame,,
 0x00632790,?RadFmvCreateTiled@@YAPAURADFMV_IMAGE@@PAURADFMV_CONTEXT@@IIII@Z,,
 0x006335e0,?AddThing@ThingManager@@UAEXPAVBaseThing@@@Z,,
@@ -520,7 +520,7 @@ address,name,tried,lead
 0x006b7d30,??D@YA?AUVuVec@@ABU0@M@Z,,
 0x006b7f50,?VuMtxMul@@YAXABUVuMtx@@0AAU1@@Z,,
 0x006b8110,?VuMtxRotateX@@YAXAAUVuMtx@@H@Z,,
-0x006bb430,EdDrawPolySector,,
+0x006bb430,EdDrawPolySector,Android const f32 negative_radius before the loop: 77.52 (B2),"B2: retail rounds each -radius and -radius*0 product through a stack temp (fstp/fld), stores one value to two fields, and one arm uses the f64 0.0 constant from memory; ours CSEs the products (12 fewer x87 ops)"
 0x006bb6b0,EdDrawPolyCylinder,,
 0x006bbc30,EdDrawPolyCylinderEx,,
 0x006bbec0,EdDrawPolyArrow,"all 6 term orders of the length sum, VuVecLength helper (identical code)",x87 load order of delta.x/delta.y (operand hash)
