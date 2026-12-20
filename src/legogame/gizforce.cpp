@@ -1326,6 +1326,7 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
     NUVEC position;
     NUVEC centre;
     f32 radius;
+    u16 angle;
     GIZMOSYS *gizmos;
     GIZMOSET *set;
     GIZMO *gizmo;
@@ -1592,7 +1593,8 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
                     }
                     particle_offset.z = 0.0f;
                     NuVecRotateZ(&particle_offset, &particle_offset, qrand());
-                    NuVecRotateY(&particle_offset, &particle_offset, (u16)qrand());
+                    angle = qrand();
+                    NuVecRotateY(&particle_offset, &particle_offset, angle);
                     NuVecAdd(&centre, &centre, &particle_offset);
                     if ((force->config_flags & GIZFORCE_CONFIG_DARK_SIDE) != 0) {
                         if ((force->runtime_flags & 0x20000) == 0) {
@@ -1616,7 +1618,8 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
                 }
                 particle_offset.z = 0.0f;
                 NuVecRotateZ(&particle_offset, &particle_offset, qrand());
-                NuVecRotateY(&particle_offset, &particle_offset, (u16)qrand());
+                angle = qrand();
+                NuVecRotateY(&particle_offset, &particle_offset, angle);
                 NuVecAdd(&centre, &centre, &particle_offset);
                 if ((force->config_flags & GIZFORCE_CONFIG_DARK_SIDE) != 0) {
                     AddVariableShotDebrisEffectTimed1(WORLD->game_debris_sys->entries[110].effect, &centre, (i32)((f64)radius * 90.0),

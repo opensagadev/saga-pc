@@ -74,7 +74,7 @@ address,name,tried,lead
 0x0045fc50,AllMiniKits_LSW_Draw,"12-19 b2: step_time read into a local once (B6, worse: retail reads the field 7 times)","B1: retail loads stage->step_time onto the x87 stack before the first jne and both arms use it (step+step, compare with 3.5); ours loads it in each arm"
 0x00461c80,LevelComplete_LSW_Update,,
 0x00468460,GizForces_BoltHit,"operand swap radius+position.x inert (x87 hash, 1 spot)",x87 commutative operand order only
-0x00468b50,GizForces_Update,,
+0x00468b50,GizForces_Update,"12-20 b19: u16 angle local for both (u16)qrand() NuVecRotateY args: distance 3->2, 97.99->97.56 (kept)","retail double movzx = qrand() stored to a u16 local then passed (micro test: only a u16 local gives movzx;movzx); remaining: saved esi, lea count, register residue"
 0x00469820,GizForce_FindBestForceTarget,"12-20 analysed only (Android form is a different game version: words[] array, clear flag)","retail spills oldest to the stack and keeps los in ebx; per-object index reads differ from the register choice, not a field re-read; register pass needed"
 0x0046a7f0,GizObstacle_CheckExcludeFlagsFn_LSW,"12-20 b16: micro tests for retail's dead load: expression statement, (void) read, unused local, inline/empty-hook/variadic argument, & 0 and * 0 of a macro flag: VC8 removes all","retail ends with a dead load mov edx, WORLD; mov eax, [edx+0x128] before xor eax, eax (like Condition_NumForceObjects' dead argument load); only volatile keeps such a load"
 0x0046ad10,Pup_CollectCharKit,read only,"scratch rotation from WORLD load on (eax/edx swapped, 6 spots)"
@@ -318,7 +318,7 @@ address,name,tried,lead
 0x005ce350,ANI_Ani3ExtractAllNodeCurves,"12-20: looked at, not changed",slot/register residue: retail keeps stride in a stack slot (esp+0x14) and reuses the whole_key ftol slot (esp+0x44) for the curve pointer; ours keeps stride in ecx
 0x005ce820,NuAnimCurveSetApplyBlendToJoint2,"12-20 Android ternary unwrap (f32 consts: no retail constant; f64: 80.40), Android if/else rotation curve loop 86.40 (vs 87.04)","retail unwrap is the bool * 2pi form (fild of the compare result), as ours; retail has 13 fewer x87 ops: rotate-override and translation forms still to compare (Android adds the override inside the angle conversion, y z x order)"
 0x005cfc00,NuSpecialSetVisibility,12-20 b16: Android display_scene local per arm 95.20 -> 90.05,"retail keeps handle in eax/display in ecx, copies display_list (mov eax, edx) and loads visibility_flags before instance_ix; ours the reverse"
-0x005cfe70,NuSpecialGetOnScreenFn,,
+0x005cfe70,NuSpecialGetOnScreenFn,"12-20 b19: early-return guard, NUSPECIAL_LEGACY_OF one-expression form: object identical","retail keeps special in ecx (ours eax, the return register); register preference only"
 0x005d0c50,NuQFntPrintLenW,"12-20: width + ic_gap + length (U sibling form, same code); length + ic_gap + width (99.85); length + (ic_gap + width) (same)","1 x87 spot: ours reloads the spilled width (fst [esp+0x18]) first and adds ic_gap from memory, retail loads ic_gap and adds the spilled width; c2trace keys say ic_gap (0x10300d6) is first in both"
 0x005d0d60,NuQFntPrintLenU,,
 0x005d2c70,?TextureAnimationCrossReferencePrivate@@YAXHPAUPC_TEXTURE_ANIM_ENV@@@Z,read only,"register choice: other in esi (retail) vs ecx (ours), 8 spots"
@@ -394,7 +394,7 @@ address,name,tried,lead
 0x00602d90,fun_00602d90,12-20 b16: struct assignment instead of memcpy 92.00 -> 91.96,"scheduling only: retail pops the inlined NuAlloc+memset args (add esp, 0x18) before rep movsd, ours after"
 0x00603f10,NuVecMtxTransformBlock,analysed only (Android form already),x87 operand order of the unrolled product terms (operand hash)
 0x006042e0,NuCameraClipTestExtents,analysed only,"x87 stack only, one spot in the second unrolled clip-code macro: retail keeps zx on the stack (fld st(3)) and compares with fcompp and test ah 5, ours reloads and multiplies in place (fmul st(5), fcomp, test ah 41); the stack mapper decision, no source lead"
-0x006057c0,PCGraphicsFrameRenderTexture,,
+0x006057c0,PCGraphicsFrameRenderTexture,"12-20 b19: no index local identical, signed range test 99.09->70.00",retail puts the pointer-difference quotient in eax (ours ecx); register choice only
 0x00605ef0,PCGraphicsCreatePostEffectTextures,read only,height kept in edx (retail) vs esi (ours) across the clamp (6 spots)
 0x00605ff0,PostBlur7x7Low,,
 0x00606d20,PcInitializeGeometryBasis,analysed only,x87 operand order (operand hash) in the inlined matrix products + address base/index order
