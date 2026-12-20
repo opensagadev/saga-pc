@@ -2683,11 +2683,9 @@ bool OccluderSet::IsOccludedSphere(NUVEC const *center, f32 radius) {
             normal.y = -(second.x - first.x);
             NuVecNorm(&normal.xyz, &normal.xyz);
             normal.z = normal.w = 0.0f;
-            NUVEC delta;
-            delta.x = projected.x - first.x;
-            delta.y = projected.y - first.y;
+            NUVEC4_ALIGNED16 delta = projected - first;
             delta.z = 0.0f;
-            f32 distance = Nu3dIncludesVuVecDot(*(VuVec *)&normal, *(VuVec *)&delta);
+            f32 distance = normal.Dot(delta);
             if (distance - screen_radius < 0.0) {
                 inside = false;
                 break;

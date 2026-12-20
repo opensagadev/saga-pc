@@ -104,7 +104,6 @@ address,name,tried,lead
 0x00489150,MakeFreePlayModelList,,"two residues: the LOSTTEMPLE_ADATA global load lands in edi early in retail; CharCategory[index] addressing is [pointer + offset] in retail, [offset + pointer] in ours"
 0x0048afe0,LoadAreaData,,
 0x0048b540,LoadAreaCharacters,,
-0x0048da50,FixUpLevels,,
 0x004903f0,?Levers_Draw@@YAXPAX0M@Z,,
 0x00491380,LSW_Hub_InitAI,,
 0x00491d50,?NuMainUpdateFrame@@YAXPAUWORLDINFO_s@@PAH@Z,,
@@ -164,7 +163,6 @@ address,name,tried,lead
 0x004d9760,?PodRaceUpdatePod@@YAHPAUracepod_resource_s@@PAUWORLDINFO_s@@@Z,,
 0x004dbbe0,?PodSprint_InitAISpline@@YAXPAUWORLDINFO_s@@PAUPODSPRINT_AI@@PAD@Z,,
 0x004de100,?JediBInitLocator@@YAHPAUWORLDINFO_s@@PAUnuvec_s@@HPAUAILOCATOR@@M@Z,,
-0x004e4c10,?BlockadeRunnerDEjectCreature@@YAXH@Z,,
 0x004e6000,ResetTrooperCannons,,
 0x004e8d50,HothBattleE_Panel,,
 0x004e90e0,HothBattle_ManageBackgroundCreatures,,
@@ -307,11 +305,11 @@ address,name,tried,lead
 0x005c3da0,PostBlur7x7High,"12-19 b3: work-texture sampler block written on the global without the texture local (B3, global re-read after calls; worse)","B1: retail reads PCGraphicsPostEffectWorkTexture into EAX, tests it, then copies to EBX (ours loads EBX directly); the input = textures + first_lod + lod - 1 address arithmetic keeps lod in ECX and adds in place (register choice)"
 0x005c4550,PostBlur7x7Direct,,
 0x005c4b10,PostGaussianKernel,,
-0x005c5470,?IsOccludedSphere@OccluderSet@@QAE_NPBUnuvec_s@@M@Z,,"edge ends set first, then mirrored when not clockwise (A4 92.57% -> B4 91.47%; (edge + 1) % 4 now computed before the clockwise test as in retail). Open: retail keeps edge + 1 in EBX as the induction variable (loop test lea ecx,[ebx-1]; cmp 4), ours keeps edge"
+0x005c5470,?IsOccludedSphere@OccluderSet@@QAE_NPBUnuvec_s@@M@Z,"12-20 delta = projected - first as an aligned NUVEC4 (operator-, as the OBB sibling): retail frame 0x94 reached, B4 -> B3 (91.47 -> 91.15)",retail keeps edge + 1 in EBX as the induction variable with two byte-offset IVs (0 and 0x30) for start/mirrored start; ours keeps edge
 0x005c5750,?IsOccludedOBB@OccluderSet@@QAE_NPBUnuvec_s@@0PBUnumtx_s@@@Z,,
 0x005c6dc0,?TestBox@PCFrustumClipSet@@QAE_NPBUnuvec_s@@0H@Z,,
 0x005c74d0,rawClip,,
-0x005c79f0,PostShadowComputeClippingPlanes,"12-20 corners written in place and divided with NUVEC4 operator/= (retail stores into corners[i] and its 1/w goes through the f32 parameter slot): B14 -> B1, 85.28 -> 89.22, and the out-of-line NUVEC4::operator/= copy becomes exact; differences as NUVEC4 operator- (same code). *= 1/w form 89.27 but loses the /= copy; 12-20 corners written in place and divided with NUVEC4 operator/=: B14 -> B1 (operator/= copy exact); a NUVEC4::Cross(a, b) member used for the six crosses makes retail's 0x5c1c50 thiscall NuVecCross wrapper exact, but the new class member costs fragile FixUpLevels and BlockadeRunnerDEjectCreature (net -1, not landed)","B1: x87 operand order of the matrix products, in-place scale operand form; 0x5c1c50 is a NUVEC4 member wrapping NuVecCross (lands when a member-count-neutral form is known)"
+0x005c79f0,PostShadowComputeClippingPlanes,"12-20 corners in place + NUVEC4 operator/=: B14 -> B1, operator/= copy exact. A NUVEC4::Cross member makes 0x5c1c50 (thiscall NuVecCross wrapper) exact but the new member costs fragile FixUpLevels, BlockadeRunnerDEjectCreature (net -1, not landed)","B1: x87 operand order of the matrix products (hash), in-place scale operand form"
 0x005c8030,PostShadowComputeFrustumCube,"12-20 far corners as corners[k + 4].Set(corners[k] * far_scale) (NUVEC4 members; Set copies the unwritten w): same code as the old scratch macro, and the out-of-line NUVEC4::Set copy becomes exact; plain assignment 65.66",D0 residue unchanged (98.64)
 0x005c82c0,PostShadowComputePlanes,"12-20 inward = -normal (NUVEC4 unary operator-, its out-of-line copy becomes exact) + extruded = *origin + offset: D0 99.90 -> 98.58 (net +1 exact); unary minus alone 91.75 C0; a/b via operator- B2 85.61; offset via operator* 92.60; offset + *origin inert","5 spots: x87 operand order of a dot product and of extruded.x (hash), ecx/edx in the edge loop"
 0x005c8a00,??4nurndrlightrecord_s@@QAEAAU0@ABU0@@Z,,
