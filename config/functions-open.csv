@@ -100,7 +100,7 @@ address,name,tried,lead
 0x00487270,?TakeOver_SetAction@@YAXPAUgameobject_s@@0@Z,,
 0x00487ca0,TagCharacter,,
 0x00488770,TakeOverCode,,
-0x00489150,MakeFreePlayModelList,,"two residues: the LOSTTEMPLE_ADATA global load lands in edi early in retail; CharCategory[index] addressing is [pointer + offset] in retail, [offset + pointer] in ours"
+0x00489150,MakeFreePlayModelList,12-20: vehicle id loop as an i16 pointer walk (Android) 99.01 -> 97.11 (reverted),"8 spots: loop-head alignment pads sit before the second StartupGameFlag1/lost_temple test in retail (0x24c) but before the vehicle id loop's call in ours (0x42c), so retail lays out a loop head at line 307 (the goto extras test) and not at the vehicle loop; plus two loads swapped at entry and a base/index swap at 0x4d5"
 0x0048afe0,LoadAreaData,,"B3: retail keeps 0x10 in edi for the three render_flags |= 0x10; area==-1 path calls AreaSelectModelListsPrivate with or edi,-1 (constant split), one CharacterDataLoad = 2 store where ours has two"
 0x0048b540,LoadAreaCharacters,,
 0x004903f0,?Levers_Draw@@YAXPAX0M@Z,,
@@ -217,7 +217,7 @@ address,name,tried,lead
 0x0052a630,creatureEditor_CalculatePos,,
 0x0052bcb0,AIScriptOpenPakFileParse,,
 0x0052c470,AIScriptLoadAllPakFile,message[0x80]: same code (shares filepath slot); message[0x100]: frame 0xd24,"B2: retail frame 0xd48 vs 0xca4; retail message (esp+0x40) does not share filepath's slot (0xd4), region 0x94 bytes; ours message and filepath share one slot (c2trace slots)"
-0x0052cc90,AIScriptProcess,,
+0x0052cc90,AIScriptProcess,"12-20: looked at, not changed","9 spots: retail keeps the zero constant in ebp for the reset stores (mov [esi+0x6c], ebp ...); ours materialises xor eax, eax there, so the zero stores move. Constant-register residue (c2trace registers --constants)"
 0x0052e9c0,CharacterTestPathCnx,early return for the checksum test: own epilogue like retail; direction test as if (direction == -1) check else reload flags and check: path goes to the stack and direction to edi (objdiff 88.88 to 95.42); if (!(wall.z > length)) return 0 closing the wall.z < 0 block and no second wall.z < 0 test; second circle block ends with return 0 and the wall block follows without else: tail host right (distance 7); second circle tail as distance <= second_radius; player_controlled bitfield: fixes one fadd pair; no effect: ternary for flags; block local u8 node_index; declaration or operand order,ours merges the second circle mark and return 1 with the wall block copy and sends every conditional return 1 to one label; retail keeps a return 1 label per block. The two circle blocks are the same code for first and second so the original may be one static helper inlined twice. First circle should host the object position copy the second circle jumps to. Two fadd pairs (margin plus collision_radius and wall.x plus first x) need one or two more table entries before first is assigned and as many fewer before delta.z
 0x0052f800,AISysGetCharacterPathPos,"packet->path_info.path read at each use in the node-check loop, the path-index reset and the final switch (no path local there): B3 -> D0, 94.3 -> 98.5",left: scratch register choice for the CharacterTestPathCnx arguments and the slots of original_direction/original_connection
 0x005322d0,pathEditorCreateData,,
@@ -332,7 +332,7 @@ address,name,tried,lead
 0x005d49b0,NuHGobjRndrRandShadowSurfacePoints,i16 *slot = &counts[index] pointer local: same code,B3: retail tests counts[index] in si but re-reads n with movsx [lea'd address] after the matrix call; ours keeps it in ebx
 0x005d5500,NuCameraBuildClipPlanes,AxisClipNearFarPlanes.m31 = CameraNearClipPlane.w instead of near_w (98.89 -> 94.89),x87 stack residue only (4 spots): retail pops near_w at the m31 store (fstp) and reloads m31 for the m33 fabs; ours keeps it on the stack (fst) because one more value is live at that point
 0x005d59b0,NuCameraClipTestExtentsGeneric,12-20: analysed only,"Retail keeps the memset zero in edi for the whole function (both memsets store edi, lea ebx,[edi+1]); ours xor eax per memset, so edi is not saved. Constant-register residue, no source lead yet"
-0x005d69a0,NuCameraClipTestExtentsAxisAligned,,
+0x005d69a0,NuCameraClipTestExtentsAxisAligned,"12-20: looked at, not changed","8 spots: x87 operand order of the z term only (point z [esi+8] * matrix element) in each transformed corner; x and y terms right. Address-temp residue of the +8 member, no source lead"
 0x005d7b30,NuHtmlHLineGraph,,
 0x005d9060,NuPortalSetActive,,
 0x005d90e0,NuPortalResetActive,,
@@ -475,7 +475,7 @@ address,name,tried,lead
 0x0066c810,terrainpickupinit,"12-20: looked at against Android (same expression), not changed","10 spots: x87 load order in the unrolled length_squared (retail loads y, x, z; ours x, y, z) in each of the 4 copies; operand order, no source lead"
 0x0066cc60,TerrainPlatformNewUpdate,,
 0x0066d3a0,TerrDraw,,
-0x0066d720,TerrDrawSitu,,
+0x0066d720,TerrDrawSitu,"12-20: looked at, not changed","8 spots: x87 operand order of situation->x/y/z + record->vertices[k] sums in the line arguments (retail loads situation->x first in the first pair, the vertex first in the z pairs); keys, no source lead"
 0x0066ed90,TerrainSkin,no source change,"default arm: retail copies position->x and ->y into point through scalar slots (fld; fstp [esp+0x1c]; fld; fstp point.x), like by-value arguments of an inlined helper; frame retail 0x10 larger; weight / 10.0 as fidivr from the ftol slot"
 0x0066f170,SkinPlatform,,
 0x00670640,NewScan,cursor full chain to scan_words[1] (13 to 4). visible local plus one continue (4 to 1). count down on i32 count (1 to 0). batch set in each arm not shape += count. scene_object test via matrix macro. dropping shape_count = 0 after the oldest pass: registers closer but slots shift (97.56). platform_index = 0 before the if and chained or cast stores: no change. terminator stores = shape_count after the reset: identical code. shape_count = 0 moved later in the oldest block or first in the else arm (97.28) or terminator order as Android or group_header = cursor++: no gain,tracer pass 16 (else arm plus oldest end plus platform entry): const 0 #a4 benefit 2 allowed only ebp (ebx blocked by shape_count in the else entry) so group_header #b1 there pays ebp+200 and takes edi. Retail: group_header ebp over cell loop finish and oldest end and the zero split per block (ebx at the oldest end and edx at the platform entry). Benefit 2 reads as six memory stores (shape_count slot and two terminators at the oldest end and platform_index and two final terminators) minus four loads. Needs that piece at 0 or below or ebx allowed to it
@@ -517,7 +517,7 @@ address,name,tried,lead
 0x006b7cf0,??H@YA?AUVuVec@@ABU0@0@Z,,
 0x006b7d10,??G@YA?AUVuVec@@ABU0@0@Z,,
 0x006b7d30,??D@YA?AUVuVec@@ABU0@M@Z,,
-0x006b7f50,?VuMtxMul@@YAXABUVuMtx@@0AAU1@@Z,,
+0x006b7f50,?VuMtxMul@@YAXABUVuMtx@@0AAU1@@Z,"12-20: looked at, not changed","5 spots: x87 operand order of every product with an offset-0 element (a.m00 * b.m01, b.m00 * a.m10 ...): retail loads the [reg] operand first, ours the displaced one. Key of the bare parameter deref vs an address temp; parameters are numbered by the fixed signature, no source lead"
 0x006b8110,?VuMtxRotateX@@YAXAAUVuMtx@@H@Z,12-20: sine * m02 and cosine * y0 operand swaps: no code change,"x87 operand order only (9 spots). c2trace operands: m02's address temp tmp#11c has number mod 4 = 0 (key 0x20025 < sine), m22's tmp#137 mod 3; retail order fits every row temp numbered one higher (m02 mod 1, m22 mod 0), so retail makes one more address temp before line 1320. Siblings VuMtxRotateY/Z exact"
 0x006bb430,EdDrawPolySector,Android const f32 negative_radius before the loop: 77.52 (B2),"B2: retail rounds each -radius and -radius*0 product through a stack temp (fstp/fld), stores one value to two fields, and one arm uses the f64 0.0 constant from memory; ours CSEs the products (12 fewer x87 ops)"
 0x006bb6b0,EdDrawPolyCylinder,"s0 * scale / c0 * scale written as VuVecMake arguments instead of top_s/top_c locals (88.30 -> 94.05, x87 counts equal); tri_colour = 0 declared first (-> 96.09); cap loop as for (i = 2; i < segments; i++) with (i << 16) / segments (85.17, no down counter)","cap loop: retail keeps cap_top in edi and the count in memory (sub [esp+0x3c], 1; jne); ours keeps count in edi and tests with cmp/jg. Slots shifted"
