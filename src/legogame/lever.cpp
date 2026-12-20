@@ -661,7 +661,7 @@ static void Levers_Draw(void *world_ptr, void *data, f32 delta_time) {
         if (world->level_objects[lever->model_special_index].active != 0) {
             NuSpecialDrawAt(&world->level_objects[lever->model_special_index].special, &animated_matrix);
         }
-        if (world->level_objects[31].active != 0 && (lever->flags & LEVER_FLAG_HIDE_BASE) == 0) {
+        if (world->level_objects[31].active != 0 && lever->hide_base == 0) {
             NuSpecialDrawAt(&world->level_objects[31].special, &lever->matrix);
         }
         if ((lever->flags & LEVER_FLAG_ENABLED) != 0) {
@@ -709,7 +709,7 @@ static void Levers_Draw(void *world_ptr, void *data, f32 delta_time) {
                 AddGameDebris(WORLD->game_debris_sys, 0x57, &lever->position);
             }
         }
-        if (world->level_objects[status_special].active != 0 && (lever->flags & LEVER_FLAG_HIDE_BASE) == 0) {
+        if (world->level_objects[status_special].active != 0 && lever->hide_base == 0) {
             NuSpecialDrawAt(&world->level_objects[status_special].special, &base_matrix);
         }
     }

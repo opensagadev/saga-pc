@@ -102,7 +102,6 @@ address,name,tried,lead
 0x00489150,MakeFreePlayModelList,12-20: vehicle id loop as an i16 pointer walk (Android) 99.01 -> 97.11 (reverted),"8 spots: loop-head alignment pads sit before the second StartupGameFlag1/lost_temple test in retail (0x24c) but before the vehicle id loop's call in ours (0x42c), so retail lays out a loop head at line 307 (the goto extras test) and not at the vehicle loop; plus two loads swapped at entry and a base/index swap at 0x4d5"
 0x0048afe0,LoadAreaData,"CharacterDataLoad = 2 in its own same-area arm without the list NULL test (A4, 73.84), || form of the select test (same code)","retail tail-duplicates the helper call for area == -1 (or edi,-1) and merges CharacterDataLoad = 2 of the same-area arm with the list == NULL test; ours duplicates the store instead"
 0x0048b540,LoadAreaCharacters,,
-0x004903f0,?Levers_Draw@@YAXPAX0M@Z,,
 0x00491380,LSW_Hub_InitAI,,
 0x00491d50,?NuMainUpdateFrame@@YAXPAUWORLDINFO_s@@PAH@Z,,
 0x00493de0,MenuUpdateButtonHistory,"12-20: for (key = 0x3f; key <= 0x42; ++key) NuKeyboard_db(key): not unrolled, 79.33 -> 70.44","Retail has a 4-byte frame that nothing uses (push ecx / pop ecx), pops the stack after each NuKeyboard_db call (add esp, 4 x4, ours one add esp, 0x10) and enters the history loop with a jmp to an aligned head. Something with a frame slot (an address-taken or dead local) was in the source"

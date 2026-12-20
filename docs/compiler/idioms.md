@@ -710,6 +710,9 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   (`x * 0.25 * -65536.0`, `-(x * 0.25 * 65536.0)`, `x / 4.0 * -65536.0` all give the same code). Retail's
   order comes from the first product held in a local, `f64 turn = NuFmod(t, 4.0f) * 0.25;` then
   `turn * -65536.0`; the local takes no slot (`DrawPlayerHud` group B 4 -> D 0).
+- `test byte [field + 1], 1` where ours has `test word [field], 0x100`: the flag is a bitfield member of
+  the u16 (`lever->hide_base == 0`), not a mask test on the whole word; VC8 narrows a member test to its
+  byte, a mask test it keeps at the field's width (`Levers_Draw` exact; GIZMO_LEVER has both forms).
 
 ## Unexplained
 
