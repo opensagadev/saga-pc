@@ -215,7 +215,7 @@ address,name,tried,lead
 0x00526800,pathEditorCreateSpecialRouteData,,
 0x00527960,antinodeEditor_InsideEllipse,,
 0x0052a630,creatureEditor_CalculatePos,,
-0x0052bcb0,AIScriptOpenPakFileParse,,
+0x0052bcb0,AIScriptOpenPakFileParse,"12-20: looked at, not changed","20 spots from the frame: retail /GS-shadows the buffer parameter (copies it to [esp+0x14] at entry, slot later reused for parser) and so has a 4-byte larger frame; ours makes no shadow copy. Find what makes VC8 shadow that pointer parameter (type of buffer/end or their use after script_name)"
 0x0052c470,AIScriptLoadAllPakFile,message[0x80]: same code (shares filepath slot); message[0x100]: frame 0xd24,"B2: retail frame 0xd48 vs 0xca4; retail message (esp+0x40) does not share filepath's slot (0xd4), region 0x94 bytes; ours message and filepath share one slot (c2trace slots)"
 0x0052cc90,AIScriptProcess,"12-20: looked at, not changed","9 spots: retail keeps the zero constant in ebp for the reset stores (mov [esi+0x6c], ebp ...); ours materialises xor eax, eax there, so the zero stores move. Constant-register residue (c2trace registers --constants)"
 0x0052e9c0,CharacterTestPathCnx,early return for the checksum test: own epilogue like retail; direction test as if (direction == -1) check else reload flags and check: path goes to the stack and direction to edi (objdiff 88.88 to 95.42); if (!(wall.z > length)) return 0 closing the wall.z < 0 block and no second wall.z < 0 test; second circle block ends with return 0 and the wall block follows without else: tail host right (distance 7); second circle tail as distance <= second_radius; player_controlled bitfield: fixes one fadd pair; no effect: ternary for flags; block local u8 node_index; declaration or operand order,ours merges the second circle mark and return 1 with the wall block copy and sends every conditional return 1 to one label; retail keeps a return 1 label per block. The two circle blocks are the same code for first and second so the original may be one static helper inlined twice. First circle should host the object position copy the second circle jumps to. Two fadd pairs (margin plus collision_radius and wall.x plus first x) need one or two more table entries before first is assigned and as many fewer before delta.z
@@ -229,7 +229,7 @@ address,name,tried,lead
 0x0053d6a0,?Receive@AINet@@UAEXUNETMESSAGE@@EABVV2Peer@@@Z,,
 0x00541e60,SockSysCamera,,
 0x00544420,NuBridgeUpdate,"12-20: looked at against Android (same source), not changed","14 spots, x87 only: far_clip * far_clip is fmul st0,st0 in retail but fld st0 + fmulp in ours; then operand order of the edge-position products and stack order in the contact block. No source lead"
-0x0054b0b0,DoInput,,
+0x0054b0b0,DoInput,"12-20: c2trace slots + retail stack refs, not changed","14 spots, mostly frame: retail has an unreferenced 4-byte hole at esp+0x1c between the pad-pointer IV slot and input[2] (keyboard_mask 0x10, changed 0x14, IV 0x18, input 0x20); ours has no hole. Also retail loads keyboard_mask into esi before the NuKeyboard_db(1) call. No source form for a hole found"
 0x0054b7b0,Text_LoadAndFixUpStrings,,
 0x0054c0c0,TextCrawl_Draw,,
 0x0054e0c0,Grapples_Update,,
@@ -435,7 +435,7 @@ address,name,tried,lead
 0x0061dd30,eduicbRenderSlider,12-20: Android bottom/top (no y += height) 97.85 -> 92.02; top declared before marker 94.73 (reverted),"5 spots: retail computes bottom (y+height in eax, then edi) before the marker conversion; ours builds bottom in edi in place after it. Same in eduicbRenderSliderInt (8 spots). Scheduling/temp register, no source lead"
 0x0061dfd0,eduicbRenderSliderInt,"12-20: looked at with eduicbRenderSlider, not changed","8 spots: same bottom scheduling as eduicbRenderSlider (retail lea eax/lea edi before the marker fild/fstp), plus marker operand order"
 0x0061fa90,eduicbProcessColourSlider,12-20: (u32)l2 * scale (sibling form) compiles identical (reverted),"4 spots: x87 operand order of scale * l2 in both circle arms: retail fild the byte temp then fmul [EduiColourSliderDynamicScale]; ours fld the global first, fild, fmulp. Operand key order (global number vs conversion temp), no source lead"
-0x0061fd70,eduicbRenderColourSlider,,
+0x0061fd70,eduicbRenderColourSlider,"12-20: looked at with eduicbRenderSlider, not changed","8 spots: same bottom scheduling as eduicbRenderSlider (retail lea eax,[ebx+ebp] / lea edi,[eax*8-8] before the marker conversion)"
 0x006200d0,do_Pad_flymode_camera,12-20: written operand order of both EdcamFabs products swapped: identical code (reverted),"5 spots: x87 operand order of EdcamFabs(distance) * scale (move: retail field first, zoom: retail fabs first, ours the reverse of each) and position.y += offset.y; key order of the inlined fabs temp, no source lead"
 0x00620870,do_maya_mouse_camera,,
 0x00621d90,RenderFileSel3,,
