@@ -733,6 +733,9 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   (retail `push 0xa`) means the source passed the constant, not the variable (`Hub_LoadAndFixUpMiniKits`
   exact: `if (flags & AREAFLAG_MINIKIT) piece_count = 10; else piece_count = 0;` and
   `MiniKit_InitPieces(..., 10, ...)` as in Android).
+- `movzx eax, ax` twice in a row on a call result before it is passed on: the result was stored to a
+  u16 local and the local passed (`u16 angle = qrand(); NuVecRotateY(..., angle);`); a `(u16)` cast at
+  the argument gives one `movzx` (`GizForces_Update` B 3 -> 2).
 
 ## Unexplained
 
