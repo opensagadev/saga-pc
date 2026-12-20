@@ -11342,17 +11342,17 @@ extern "C" {
                     if (shape->min_x < min_x) {
                         min_x = shape->min_x;
                     }
-                    if (shape->max_x > max_x) {
-                        max_x = shape->max_x;
-                    }
                     if (shape->min_y < min_y) {
                         min_y = shape->min_y;
                     }
+                    if (shape->min_z < min_z) {
+                        min_z = shape->min_z;
+                    }
+                    if (shape->max_x > max_x) {
+                        max_x = shape->max_x;
+                    }
                     if (shape->max_y > max_y) {
                         max_y = shape->max_y;
-                    }
-                    if (min_z > shape->min_z) {
-                        min_z = shape->min_z;
                     }
                     if (shape->max_z > max_z) {
                         max_z = shape->max_z;
@@ -13463,7 +13463,7 @@ extern "C" {
                     f32 local_max_z;
                     i16 remaining;
 
-                    if ((max_x >= group->bounds_min.x && max_z >= group->bounds_min.z && group->bounds_max.x >= min_x &&
+                    if ((max_x >= group->bounds_min.x && group->bounds_max.x >= min_x && max_z >= group->bounds_min.z &&
                          group->bounds_max.z > min_z) &&
                         group->chunk_type != -1) {
                         local_max_x = max_x - group->origin.x;
@@ -13663,7 +13663,7 @@ extern "C" {
                                                   transformed->normals[1].y * transformed->normals[1].y) +
                                                  transformed->normals[1].z * transformed->normals[1].z;
                                 length = NuFsqrt(length_squared);
-                                inverse = length == 0.0f ? 0.0f : 1.0f / length;
+                                inverse = length != 0.0f ? 1.0f / length : 0.0f;
                                 transformed = &ScaleTerrain[transformed_count];
                                 transformed->normals[1].x *= inverse;
                                 transformed->normals[1].y *= inverse;
@@ -13688,7 +13688,7 @@ extern "C" {
                                               transformed->normals[0].y * transformed->normals[0].y) +
                                              transformed->normals[0].z * transformed->normals[0].z;
                             length = NuFsqrt(length_squared);
-                            inverse = length == 0.0f ? 0.0f : 1.0f / length;
+                            inverse = length != 0.0f ? 1.0f / length : 0.0f;
                             transformed = &ScaleTerrain[transformed_count];
                             transformed->normals[0].x *= inverse;
                             transformed->normals[0].y *= inverse;
@@ -16279,7 +16279,7 @@ extern "C" {
                         f32 length = NuFsqrt(ScaleTerrain[transformed_count].normals[0].x * ScaleTerrain[transformed_count].normals[0].x +
                                              ScaleTerrain[transformed_count].normals[0].y * ScaleTerrain[transformed_count].normals[0].y +
                                              ScaleTerrain[transformed_count].normals[0].z * ScaleTerrain[transformed_count].normals[0].z);
-                        f32 inverse = length == 0.0f ? 0.0f : 1.0f / length;
+                        f32 inverse = length != 0.0f ? 1.0f / length : 0.0f;
                         ScaleTerrain[transformed_count].normals[0].x *= inverse;
                         ScaleTerrain[transformed_count].normals[0].y *= inverse;
                         ScaleTerrain[transformed_count].normals[0].z *= inverse;
@@ -16378,7 +16378,7 @@ extern "C" {
                     f32 length = NuFsqrt(ScaleTerrain[transformed_count].normals[0].x * ScaleTerrain[transformed_count].normals[0].x +
                                          ScaleTerrain[transformed_count].normals[0].y * ScaleTerrain[transformed_count].normals[0].y +
                                          ScaleTerrain[transformed_count].normals[0].z * ScaleTerrain[transformed_count].normals[0].z);
-                    f32 inverse = length == 0.0f ? 0.0f : 1.0f / length;
+                    f32 inverse = length != 0.0f ? 1.0f / length : 0.0f;
                     ScaleTerrain[transformed_count].normals[0].x = inverse * ScaleTerrain[transformed_count].normals[0].x;
                     ScaleTerrain[transformed_count].normals[0].y = inverse * ScaleTerrain[transformed_count].normals[0].y;
                     ScaleTerrain[transformed_count].normals[0].z = inverse * ScaleTerrain[transformed_count].normals[0].z;

@@ -2125,7 +2125,7 @@ extern "C" {
                     StatusAltSpin = 0;
                 } else if (stage->step_time < (f64)StatusAltStepDuration * 2.0 + StatusAltBrickPulseTime) {
                     StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
-                } else if (stage->step_time > stage->step_duration - StatusAltBrickPulseTime) {
+                } else if (stage->step_time > stage->step_duration - StatusAltStepDuration) {
                     StatusAltSpin += (i16)((f64)elapsed * 65536.0 * 4.0);
                 } else {
                     StatusAltSpin = 0;
@@ -2140,9 +2140,18 @@ extern "C" {
                     NextStatusStage(packet);
                     return;
                 }
-                if ((previous < StatusAltStepDuration && stage->step_time >= StatusAltStepDuration) ||
-                    (previous < (f64)StatusAltStepDuration * 2.0 + StatusAltBrickPulseTime &&
-                     stage->step_time >= (f64)StatusAltStepDuration * 2.0 + StatusAltBrickPulseTime)) {
+                if (previous < StatusAltStepDuration && stage->step_time >= StatusAltStepDuration) {
+                    if ((packet->stage->type == STATUS_STAGE_CHALLENGE && packet->challenge_state == CHALLENGE_TIME_UP) ||
+                        (packet->stage->type == STATUS_STAGE_MISSION && packet->mission_state == MISSION_STATE_TIME_UP)) {
+                        GameAudio_PlaySfx(0x32, NULL, 0, 0);
+                    } else {
+                        PlaySfx("StatusAward", NULL);
+                    }
+                    NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+                    return;
+                }
+                if (previous < (f64)StatusAltStepDuration * 2.0 + StatusAltBrickPulseTime &&
+                    stage->step_time >= (f64)StatusAltStepDuration * 2.0 + StatusAltBrickPulseTime) {
                     if ((packet->stage->type == STATUS_STAGE_CHALLENGE && packet->challenge_state == CHALLENGE_TIME_UP) ||
                         (packet->stage->type == STATUS_STAGE_MISSION && packet->mission_state == MISSION_STATE_TIME_UP)) {
                         GameAudio_PlaySfx(0x32, NULL, 0, 0);

@@ -768,6 +768,12 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   `switch` on the byte with a `case 1:` (micro test: an `if (x != 1)` gives the byte compare, a switch
   with one case and a default gives `movzx; sub; je`). `TerrainComputeScanBounds` switches on
   `TerI->scan_result` (ScanWallSplineTerrain, ScanTerrain).
+- Retail falls from the first true `&&` pair of an `a || b` test into a short block that pops the x87
+  stack and jumps to the body, and tests the second pair after it: the source had two `if`s with copied
+  bodies, which VC8 tail-merged (`LevelComplete_Alt_Update` exact: two `if (previous < T && time >= T)`
+  blocks, each ending in `return;`). Ternaries: retail `test ah, 0x44; jnp` with the division arm falling
+  through is `length != 0.0f ? 1.0f / length : 0.0f`; `== 0.0f ? 0.0f : ...` gives `jp`
+  (`NewScanRot`, `TerrainPlatformEmbedded`).
 
 ## Unexplained
 
