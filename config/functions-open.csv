@@ -490,7 +490,7 @@ address,name,tried,lead
 0x0067af00,CubeImpact,,
 0x0067b280,NewRayCast,,"3 spots: scratch rotation after HitTerrain (retail eax, ours ecx) though the tail is identical to exact NewRayCastPlatForm"
 0x0067b430,NewRayCastScaleYMask,no source change,instruction scheduling only (fld of constants placed one store later/earlier than retail); no source lead
-0x0067b9b0,NewRayCastMask,,
+0x0067b9b0,NewRayCastMask,12-20: TerrOverRideScan store after the inverse scales as exact NewRayCastPlatForm: same code,scheduling only: retail loads 0.01f (separation_epsilon) after the movement x store and reads scan_flags before the z copy; ours the other way round
 0x0067bb40,NewRayCastSet,read only,scheduling only (store order of ray fields around fld)
 0x0067bcd0,NewRayCastSetMask,,
 0x0067cb40,?NewScanHandelFull@@YAPAFPAUnuvec_s@@0MHH@Z,,
@@ -540,7 +540,7 @@ address,name,tried,lead
 0x006ca110,?Set@ClassObject@@QAEXPAD@Z,"member block-scoped in the loop (identical); member without align(16) (94.9, no aligned frame)",ours has a 16-byte gap between member (-416) and class_name (-392); retail frame 0x10 smaller with the aligned frame kept
 0x006cb250,??0LevelEditor@@QAE@XZ,"12-20: reset_pending(0), active(0) initialisers 94.28 -> 92.35 (reverted)",retail stores the active/reset_pending zeros before camera_position; ours after info_background
 0x006cc360,?Process@EdManScale@@UAEHAAUEdInputContext@@AAUClassObjectList@@@Z,"12-19 b2: scaling.SetScale(scale) member call as retail (A8 -> A4 but 91 -> 85%: one VuMtxMul then inlines, and VuMtxSetScale loses its only callers); also VuMtxMul/VuMtxSetScale non-static (both worse); 12-20 b7: member SetScale + per-case VuMtx result with VuMtxCopy in each case (84.85, the three VuMtxMul tails still merge; VuMtxSetScale non-static 79.33 since retail's copy takes register args)","retail's per-case result matrices sit at different addresses (0x1a0 vs 0x1e0), so the three VuMtxMul+VuMtxCopy tails do not merge; retail VuMtxSetScale has the static register-argument convention, so its one caller was a function the linker dropped (keep it static and called, or lose that exact)"
-0x006cd370,?DistanceToObject@EdClassInterface@@UAEMAAUVuVec@@PAXPAPAVEdRef@@@Z,VuVecLength(point - position) (identical code),"x87 load order x/y of the length sum (operand hash), same as EdDrawPolyArrow and DrawSelectedSock"
+0x006cd370,?DistanceToObject@EdClassInterface@@UAEMAAUVuVec@@PAXPAPAVEdRef@@@Z,"VuVecLength(point - position) (identical code); 12-20: parenthesised squares, and x*x + (y*y + z*z): same code","x87 load order x/y of the length sum (operand hash), same as EdDrawPolyArrow and DrawSelectedSock"
 0x006ce2b0,?Smooth@SplineKnot@@QAEXXZ,12-20: local VuVec out/in copies for the drop adjustment 86.84 -> 74.89 (reverted),Retail copies the final after.y into centre.y's slot (0x34) and before.y into delta.y's slot (0x24) before the spline test and stores out_tangent.y/in_tangent.y from there; x/z/w come from after/before. So the y values are separate scalars sharing slots of dead members: look for split members (centre/delta scalar?)
 0x006d0240,?Save@LevelEditor@@QAEHXZ,analysed only,"this in ebx vs retail ebp (register tie), rest follows"
 0x006d0a40,?ProcessMenu@PropertyTool@@QAEHAAUEdInputContext@@@Z,"while loops for the order pass and the metrics pass (inliner site weights, itu): A42 0% -> A18 42.2%",retail inlines the first FindItemMenu (site weight > 5) and calls the second; ours calls both (cost 74 = limit at weight 5); GetActiveMenu inlining differs
