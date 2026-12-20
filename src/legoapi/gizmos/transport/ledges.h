@@ -30,3 +30,13 @@ struct LEDGE_s {    // size 0x38
     NUVEC bounds_min;  // 0x20
     NUVEC bounds_max;  // 0x2c
 };
+
+struct addgizmotype_s;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+    struct addgizmotype_s *Ledges_RegisterGizmo(i32 type_id);
+#ifdef __cplusplus
+}
+#endif

@@ -1304,7 +1304,7 @@ address,symbol,size,ctype
 0x468b50,_GizForces_Update,3265,
 0x00469820,_GizForce_FindBestForceTarget,1988,"i32 __cdecl(void*,GAMEOBJECT*)"
 0x469ff0,_GizForce_RegisterGizmo,318,ADDGIZMOTYPE * __cdecl(i32)
-0x46a130,_fun_0046a130,28,
+0x46a130,legogame/gizgame.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x46a150,_RegisterDefaultGizmoTypes,221,"void __cdecl(VARIPTR *, VARIPTR *)"
 0x0046a230,_RegisterAlternateGizmoTypes,267,"void __cdecl(VARIPTR *, VARIPTR *)"
 0x0046a340,_RegisterLswGizmoTypes,267,"void __cdecl(VARIPTR *, VARIPTR *)"
@@ -37647,7 +37647,12 @@ address,symbol,size,ctype
 0x7f8d70,_GizmoRegistryGizForceNamePtr,4,char *
 0x7f8d74,_dat_007f8d74,12,u8[12]
 0x7f8d80,_dat_007f8d80,4,const char *
-0x7f8d84,_dat_007f8d84,108,u8[108]
+0x7f8d90,legogame/gizgame.cpp:_VuVec_X,16,const VuVec
+0x7f8da0,legogame/gizgame.cpp:_VuVec_Y,16,const VuVec
+0x7f8db0,legogame/gizgame.cpp:_VuVec_Z,16,const VuVec
+0x7f8dc0,legogame/gizgame.cpp:_VuVec_Up,16,const VuVec
+0x7f8dd0,legogame/gizgame.cpp:_VuVec_Down,16,const VuVec
+0x7f8de0,legogame/gizgame.cpp:_VuVec_Zero,16,const VuVec
 0x7f8df0,_dat_007f8df0,4,const char *
 0x7f8df4,_PartExtraCoinRate,4,f32
 0x7f8df8,_GizmoPickupType,560,GIZMO_PICKUP_TYPE[10]
