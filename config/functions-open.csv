@@ -69,7 +69,7 @@ address,name,tried,lead
 0x0045b290,Coins_Alt_Draw,text_x = coin_x = ternary (no change),"retail frame +4: text_x has its own slot (fst coin_x, fstp text_x from one value), ours copy-propagates it; also entry zero registers ebx/ebp swapped"
 0x0045c8c0,Stage5_Alt_Update,"12-20: looked at, not changed","3 spots: at the first loop's exit ours schedules pop edi before fstp st0 + the index store, so the exit tail is not shared; retail ends that block with pop edi/pop esi/ret and sends the jp (no step) and switch default there (ours: separate return block at the end). Scheduler, no source lead; Android has no copy"
 0x0045cac0,Stage5_Alt_Draw,"radius = blend = ..., blend then radius = blend, y = blend = step_time + step_time (all drop a store: 97.34)","retail stores the step ratio to two slots (fst 0x14, fstp 0x18, reload 0x18) and keeps the dead blend store before y"
-0x0045d3d0,LevelComplete_Alt_Update,,
+0x0045d3d0,LevelComplete_Alt_Update,12-20: packet->stage->type / stage->type swaps in the time-up and reward tests (counts match but wrong: retail uses the original forms),retail duplicates the packet->stage->type load into both arms of the step-time || (two entries into the time-up test); ours merges; plus stage/packet register swap edi/esi
 0x0045d740,LevelComplete_Alt_Draw,colour operands as (a1 << 8) | StatusBlue (no change at all),"first spot is the DrawStatusText argument order: retail builds the colour before loading the TTab index (movsx dat_00880728), ours loads the index first"
 0x0045fc50,AllMiniKits_LSW_Draw,"12-19 b2: step_time read into a local once (B6, worse: retail reads the field 7 times)","B1: retail loads stage->step_time onto the x87 stack before the first jne and both arms use it (step+step, compare with 3.5); ours loads it in each arm"
 0x00461c80,LevelComplete_LSW_Update,,
@@ -290,7 +290,7 @@ address,name,tried,lead
 0x005a5bd0,UpdatePushBlocks,,
 0x005a70e0,?PushBlock_GetOutput@@YAHPAUpushblock_s@@H@Z,,
 0x005a7120,?GizPush_GetOutput@@YAHPAUgizmo_s@@HH@Z,12-20: Android form (NULL guard + PushBlock_GetOutput(...) != 0) 97.39 -> 1.96 (stays a call); index-0 arm with its own return 1/return 0 52.57 (reverted),"1 spot: the else arm ends with test + jmp into the index-0 arm's jne (cross-jump) in ours; retail ends it with je to the return-0 block and falls into return 1. Tail-merge choice, no form found"
-0x005a7a00,GizmoPushBlockInitAndReset,,
+0x005a7a00,GizmoPushBlockInitAndReset,12-20: looked only,retail re-reads giz_buffer.addr after storing push_block_positions (ours reuses the void_ptr load); loop entry jmp/padding
 0x005a9d40,UpdateMiniSnowTroopers,,
 0x005aa7f0,DrawMiniSnowTroopers,&teams[team_index] in the loop: B28 worse,"B3: retail saves ebp (zero in ebp) and reads world from the stack, ours keeps world in ebx and zero in esi"
 0x005ac080,GizTurrets_Update,NuVecDistSqr called in each switch case and the opponent if-else closed right after the switch with a target_position null test wrapping the rest: block layout now as retail; player flag as a local set by an if at both intercept calls; speed read into a local at the muzzle call; secondary matrix arm first; rotate sound position pointer local; scatter and sound muzzle zeros in else arms; NuAngAdd argument and NuFsqrt result in locals: distance 23 to 10. No change at 10: int home_yaw; fallback store order; target_velocity zeroed later; target_position nulled in default and else arms.,Only register allocation is left. Retail keeps bolt_type in ebx up to the first intercept call with home_yaw in edi and target_velocity zeroed in esi at the top of the no-controller branch; ours spills bolt_type and keeps a zero register from the top instead. Find which later statement makes the compiler prefer the zero register (bisect the player flag locals and the position pointer local). Then bolt_type spread is read from memory twice in retail but cached by ours and the pitch rotate tail after NuMtxMul is not merged in retail.
@@ -485,7 +485,7 @@ address,name,tried,lead
 0x00674b30,HitWallSpline,"12-20: Android body (query local, dx/dz, inline divide) A31 57% (retail calls TerrainDivideNonzeroPC, reads TerI each use)","B8: retail reads TerI position.x/.z/collision_radius once more and WallSpl x 3 more, z 1 less; asymmetric x/z forms somewhere"
 0x00675840,ScanWallSplineTerrain,,
 0x00675f60,ScanTerrain,,
-0x006786f0,TerrainImpact,,
+0x006786f0,TerrainImpact,12-20: swapped operand order of hit_time and collision_radius products (object identical),"6 spots: x87 operand order (hash) in travelled_y and records position.x/y, switch byte-table offset 4"
 0x00679080,TerrainPlatformMoveCheck,"12-20: looked at, not changed","13 spots: stack slots and load order of the saved TerI fields (retail saved_time at esp+0x10, hit_type load before surface; ours saved_time at esp+0x44). Slot order of the nine saved_* locals; next step c2trace slots"
 0x00679310,TerrainPlatformEmbedded,,
 0x0067af00,CubeImpact,,
@@ -508,7 +508,7 @@ address,name,tried,lead
 0x0068ee40,PlatformChecks,A 12 to D 0: guard via TerI with old_query = TerI after it (drops the scan_list address CSE in ebx); three separate if-return guards instead of one || guard (inline return block and no copied final tail); previous_position NUVEC4 set per member and direction NUVEC4 with the length in w (frame 0x28); full platform chain instead of a cached pointer; travelled < distance. No effect or worse: scan copy order; platform_y local; loop store order; group->scene_index index; early declared dot and fraction; dot local in hit block,Distance 0 left: slots 0x10 and 0x14 swapped (retail puts flags travelled saved_epsilon together and the fabs temp platform_index platform_z with dot and fraction) and operand order at fraction products travelled sum and radius plus y and the platform index add; dot and fraction get symbol numbers after the globals so their keys are high; find what gives them low numbers
 0x0068f940,NewTerrainScaleYMask,,
 0x00690f60,edgraLoadPage,,
-0x00695950,?Process@NuMusic@@QAEXM@Z,,
+0x00695950,?Process@NuMusic@@QAEXM@Z,12-20: looked only,"3 spots: play_time += delta, retail loads play_time first (fld mem, fld delta, faddp); ours fadd memory operand (x87 operand residue)"
 0x00696fa0,?LoadWavSample@SoundVoiceManagerPC@@QAEHPBDH@Z,analysed only (c2trace slots),"plus: retail frame order is the dwords, then reader (64 B) at esp+0x20, then format and descriptor; ours sorts reader after descriptor by size, so retail's slot sort does not rank reader by its size (cause unknown)"
 0x00697bc0,PCSoundSampleWorker@4,,
 0x006992c0,?FillBuffer@SoundQueue@@QAEHHI@Z,12-20: looked only,"retail has a /GS cookie (frame 0x20, cookie at +0x1c, 4 returns) = a small never-read char array in the original (stack-frames.md cookie rule); no evidence what it held"
