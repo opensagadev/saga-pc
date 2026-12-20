@@ -705,6 +705,11 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   loads once but does not thread, not an `i32 type` local. A register copy of a pointer (`mov edx, ecx`)
   in one arm can be that arm reading the pointer field again (`picker->selected_stage->hue`) instead of
   the local that holds it (`cbgpcfgCopy` exact, the same form as its exact sibling `cbgpcfgPaste`).
+- `fmul [0.25]; fmul [-65536.0]` where ours has `fmul [-0.25]; fmul [65536.0]`: VC8 moves the sign of a
+  negative constant factor onto the first constant of a product chain, in every one-expression form
+  (`x * 0.25 * -65536.0`, `-(x * 0.25 * 65536.0)`, `x / 4.0 * -65536.0` all give the same code). Retail's
+  order comes from the first product held in a local, `f64 turn = NuFmod(t, 4.0f) * 0.25;` then
+  `turn * -65536.0`; the local takes no slot (`DrawPlayerHud` group B 4 -> D 0).
 
 ## Unexplained
 
