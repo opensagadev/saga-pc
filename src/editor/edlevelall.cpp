@@ -9845,8 +9845,10 @@ i32 PropertyTool::ProcessMenu(EdInputContext &input) {
     PropertyMenuList list;
     i32 order = 0;
     PropertyMenu *menu;
-    for (menu = menus.First(); menu != NULL; menu = menu->Next()) {
+    menu = menus.First();
+    while (menu != NULL) {
         menu->order = order++;
+        menu = menu->Next();
     }
     for (ClassObjectListEntry *entry = theClassEditor.selected_objects.first; entry != NULL; entry = entry->Next()) {
         ClassObject &object = *entry;
@@ -9861,8 +9863,10 @@ i32 PropertyTool::ProcessMenu(EdInputContext &input) {
             if (menu != NULL) {
                 menu->AddObject(object);
             } else {
-                for (PropertyMenu *other = menus.First(); other != NULL; other = other->Next()) {
+                PropertyMenu *other = menus.First();
+                while (other != NULL) {
                     ediMenuStoreMetrics(other->menu);
+                    other = other->Next();
                 }
                 menu = CreatePropertyMenu(object);
                 ediMenuRetrieveMetrics(menu->menu);

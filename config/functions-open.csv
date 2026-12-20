@@ -509,7 +509,7 @@ address,name,tried,lead
 0x0068f940,NewTerrainScaleYMask,,
 0x00690f60,edgraLoadPage,,
 0x00695950,?Process@NuMusic@@QAEXM@Z,,
-0x00696fa0,?LoadWavSample@SoundVoiceManagerPC@@QAEHPBDH@Z,,"B3: name/index in ebx/esi swapped vs retail; WavReader reader slot lowest in retail (esp+0x1c), ours 0x54"
+0x00696fa0,?LoadWavSample@SoundVoiceManagerPC@@QAEHPBDH@Z,analysed only (c2trace slots),"plus: retail frame order is the dwords, then reader (64 B) at esp+0x20, then format and descriptor; ours sorts reader after descriptor by size, so retail's slot sort does not rank reader by its size (cause unknown)"
 0x00697bc0,PCSoundSampleWorker@4,,
 0x006992c0,?FillBuffer@SoundQueue@@QAEHHI@Z,,
 0x0069a680,?Read@WavReader@@UAEJPAXIPAI@Z,,
@@ -543,8 +543,8 @@ address,name,tried,lead
 0x006cc360,?Process@EdManScale@@UAEHAAUEdInputContext@@AAUClassObjectList@@@Z,"12-19 b2: scaling.SetScale(scale) member call as retail (A8 -> A4 but 91 -> 85%: one VuMtxMul then inlines, and VuMtxSetScale loses its only callers); also VuMtxMul/VuMtxSetScale non-static (both worse)",retail calls VuMtx::SetScale (0x6b8470) at all three sites and VuMtxMul out of line at all three; retail VuMtxSetScale (0x6b7ed0) has no caller at all; retail frame 0x214 vs ours 0x1b4 (0x60 more: per-case matrices/vectors not shared?)
 0x006cd370,?DistanceToObject@EdClassInterface@@UAEMAAUVuVec@@PAXPAPAVEdRef@@@Z,VuVecLength(point - position) (identical code),"x87 load order x/y of the length sum (operand hash), same as EdDrawPolyArrow and DrawSelectedSock"
 0x006ce2b0,?Smooth@SplineKnot@@QAEXXZ,12-20: local VuVec out/in copies for the drop adjustment 86.84 -> 74.89 (reverted),Retail copies the final after.y into centre.y's slot (0x34) and before.y into delta.y's slot (0x24) before the spline test and stores out_tangent.y/in_tangent.y from there; x/z/w come from after/before. So the y values are separate scalars sharing slots of dead members: look for split members (centre/delta scalar?)
-0x006d0240,?Save@LevelEditor@@QAEHXZ,,
-0x006d0a40,?ProcessMenu@PropertyTool@@QAEHAAUEdInputContext@@@Z,,
+0x006d0240,?Save@LevelEditor@@QAEHXZ,analysed only,"this in ebx vs retail ebp (register tie), rest follows"
+0x006d0a40,?ProcessMenu@PropertyTool@@QAEHAAUEdInputContext@@@Z,"while loops for the order pass and the metrics pass (inliner site weights, itu): A42 0% -> A18 42.2%",retail inlines the first FindItemMenu (site weight > 5) and calls the second; ours calls both (cost 74 = limit at weight 5); GetActiveMenu inlining differs
 0x006d0fe0,?SerialiseObjects@EdRegistry@@QAEXAAVEdStream@@PAU1@@Z,,
 0x006d2a20,?Process@CursorTool@@UAEHAAUEdInputContext@@@Z,"12-19 b2: start/direction reference locals declared first (retail keeps &ray_start/&ray_direction in EDI/EBX from entry), end sum per component through them, after copied field by field from first (no derived-to-base null check): A15 -> C0 97.9%; VuVec operator+ for end (temporary copy, worse); register pass: after = *first slicing copy (95.73, worse), reference assigned first (no gain)",D0: retail sinks the ClassObject ctor zero stores of ed_class and object into the else path (object stored at the join) and keeps reference's zero up front; ours stores all three zeros before the count test
 0x006d2cd0,?Process@ClassEditor@@UAEXAAUEdInputContext@@@Z,,
