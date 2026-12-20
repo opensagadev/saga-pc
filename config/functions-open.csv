@@ -152,7 +152,7 @@ address,name,tried,lead
 0x004c2730,SelectShopItem,,"character case ends in break into the shared BuyShopItem/return 1 (A3 91.98% -> C0 89.09%); retail keeps that shared tail at the character case (other cases jmp back into it, AddToCollection == 0 enters its pops) and pops AddToCompletionPoints' argument on its own: a block boundary between the two calls"
 0x004c39a0,SubItemMenu,,
 0x004c41a0,CodeMenu,,
-0x004c6c70,?Shop_CanSelect@@YAHXZ,,
+0x004c6c70,?Shop_CanSelect@@YAHXZ,12-20: cutscene case as if (CanStart) return 1; break; 97.58 -> 79.81 (the other && arms then jump into that return 1); ?: form identical (reverted),"3 spots: retail compiles the cutscene case's != 0 as test/je to the shared return 0 + mov eax,1 like the && arms; ours as neg/sbb/neg. Needs a branch form that keeps every arm's own return-1 tail"
 0x004c6e90,ItemMenu,,"38 spots: candidate esi vs retail edi, const 0 split (c2trace registers: ShopLastItem 64, picked 58, candidate 27 priorities)"
 0x004c78b0,Signals_Load,,
 0x004ca5b0,LoadPerm,,
@@ -290,7 +290,7 @@ address,name,tried,lead
 0x005a5ac0,SnapPosTaken,,
 0x005a5bd0,UpdatePushBlocks,,
 0x005a70e0,?PushBlock_GetOutput@@YAHPAUpushblock_s@@H@Z,,
-0x005a7120,?GizPush_GetOutput@@YAHPAUgizmo_s@@HH@Z,,
+0x005a7120,?GizPush_GetOutput@@YAHPAUgizmo_s@@HH@Z,12-20: Android form (NULL guard + PushBlock_GetOutput(...) != 0) 97.39 -> 1.96 (stays a call); index-0 arm with its own return 1/return 0 52.57 (reverted),"1 spot: the else arm ends with test + jmp into the index-0 arm's jne (cross-jump) in ours; retail ends it with je to the return-0 block and falls into return 1. Tail-merge choice, no form found"
 0x005a7a00,GizmoPushBlockInitAndReset,,
 0x005a9d40,UpdateMiniSnowTroopers,,
 0x005aa7f0,DrawMiniSnowTroopers,&teams[team_index] in the loop: B28 worse,"B3: retail saves ebp (zero in ebp) and reads world from the stack, ours keeps world in ebx and zero in esi"
