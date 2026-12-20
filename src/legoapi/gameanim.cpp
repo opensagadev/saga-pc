@@ -28,6 +28,9 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/nuvec4.h"
 #include "legoapi/menus/screens/gamestatus_lsw.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 GAMEANIMPROGRESS gameanimsysprogress = {0};
 
@@ -39,10 +42,10 @@ void GameAnimSys_AllocateLevelProgressData(VARIPTR *buf, VARIPTR *end, i32 capac
     }
     gameanimsysprogress.count = level_count;
     gameanimsysprogress.entry_size = capacity;
-    gameanimsysprogress.entries = GameBufferAlloc(buf, end, level_count * sizeof(u8 *));
+    gameanimsysprogress.entries = (u8 **)GameBufferAlloc(buf, end, level_count * sizeof(u8 *));
     if (gameanimsysprogress.entries != NULL) {
         for (i = 0; i < level_count; ++i) {
-            gameanimsysprogress.entries[i] = GameBufferAlloc(buf, end, capacity);
+            gameanimsysprogress.entries[i] = (u8 *)GameBufferAlloc(buf, end, capacity);
         }
     }
 }
@@ -81,10 +84,10 @@ void GameAnimSys_ClearProgress(i32 index) {
 }
 
 GAMEANIMSYS *GameAnimSys_Create(VARIPTR *buf, VARIPTR *end) {
-    GAMEANIMSYS *system = GameBufferAlloc(buf, end, sizeof(GAMEANIMSYS));
+    GAMEANIMSYS *system = (GAMEANIMSYS *)GameBufferAlloc(buf, end, sizeof(GAMEANIMSYS));
 
     if (system != NULL && gameanimsysprogress.entry_size != 0) {
-        system->sets = GameBufferAlloc(buf, end, gameanimsysprogress.entry_size * sizeof(GAMEANIMSET *));
+        system->sets = (GAMEANIMSET **)GameBufferAlloc(buf, end, gameanimsysprogress.entry_size * sizeof(GAMEANIMSET *));
     }
     return system;
 }
@@ -94,7 +97,7 @@ GAMEANIMSET *GameAnimSet_Create(VARIPTR *buf, VARIPTR *end, GAMEANIMOBJPOOL *poo
     i32 index;
 
     if (pool != NULL) {
-        set = GameBufferAlloc(buf, end, sizeof(GAMEANIMSET));
+        set = (GAMEANIMSET *)GameBufferAlloc(buf, end, sizeof(GAMEANIMSET));
         if (set != NULL) {
             set->object_pool = pool;
             set->system = system;
@@ -185,11 +188,11 @@ GAMEANIMOBJPOOL *GameAnimSet_CreateObjectPool(VARIPTR *buf, VARIPTR *end, i32 ob
     i32 i;
 
     if (capacity != 0) {
-        pool = GameBufferAlloc(buf, end, sizeof(GAMEANIMOBJPOOL));
+        pool = (GAMEANIMOBJPOOL *)GameBufferAlloc(buf, end, sizeof(GAMEANIMOBJPOOL));
         if (pool != NULL) {
             pool->object_data_size = (u16)object_data_size;
             pool->capacity = (u16)capacity;
-            pool->objects = GameBufferAlloc(buf, end, (u16)capacity * sizeof(GAMEANIMOBJ));
+            pool->objects = (GAMEANIMOBJ *)GameBufferAlloc(buf, end, (u16)capacity * sizeof(GAMEANIMOBJ));
             if (object_data_size != 0) {
                 pool->object_data = GameBufferAlloc(buf, end, pool->object_data_size * pool->capacity);
             }
@@ -578,7 +581,7 @@ GAMEANIMOBJ *GameAnimSet_AddObject(GAMEANIMSET *set, nuhspecial_s *special, f32 
         object_index = object - pool->objects;
         object->object_data = (u8 *)pool->object_data + pool->object_data_size * object_index;
         object->special = *special;
-        object->instance_animation = NuSpecialGetInstAnim(&object->special);
+        object->instance_animation = (NUINSTANIM *)NuSpecialGetInstAnim(&object->special);
         if (object->instance_animation != NULL) {
             object->animation = object->special.scene->instance_animation_data[object->instance_animation->animation_index];
             last_frame = NuSpecialGetAnimEndFrame(&object->special);
@@ -697,7 +700,7 @@ void GameAnimSet_EvalAnim(GAMEANIMSET *set) {
     }
 }
 
-f32 GameAnimSet_AutoSetReflectY(GAMEANIMSET *set, NUVEC *position, NUMTX *matrix) {
+extern "C" f32 GameAnimSet_AutoSetReflectY(GAMEANIMSET *set, NUVEC *position, NUMTX *matrix) {
     if (set != NULL && set->objects != NULL) {
         f32 height;
         f32 ground;
@@ -917,7 +920,7 @@ GAMEANIMOBJ *GameAnimSet_AddObjectByName(GAMEANIMSET *set, NUGSCN *scene, char *
     return NULL;
 }
 
-void GameAnimSet_RemoveSpecial(GAMEANIMSET *set, nuhspecial_s *special) {
+extern "C" void GameAnimSet_RemoveSpecial(GAMEANIMSET *set, nuhspecial_s *special) {
     struct gameanimobj_s *object;
     if (set == NULL || special == NULL) {
         return;

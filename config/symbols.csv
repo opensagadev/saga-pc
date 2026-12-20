@@ -5473,7 +5473,7 @@ address,symbol,size,ctype
 0x00571330,?GizmoPickups_UpdateList@@YAXPAUWORLDINFO_s@@PAUGIZMOPICKUP@@HH@Z,903,
 0x5716c0,_GizmoPickups_Update,55,"void __cdecl(void *, void *, f32)"
 0x571700,_GizmoPickups_RegisterGizmo,293,ADDGIZMOTYPE * __cdecl(i32)
-0x571830,_PartsVuVecMake,28,
+0x571830,legoapi/parts.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x571850,_InitPartTable,50,
 0x571890,_InitPartDebris,352,"PARTDEBRISSYS * __cdecl (VARIPTR *, VARIPTR *, i32, i32, char **, i32)"
 0x5719f0,_FindPartDebris,86,"i32 __cdecl(PARTDEBRISSYS *,char *)"
@@ -6443,7 +6443,7 @@ address,symbol,size,ctype
 0x005a03d0,_Buck_MoveCode,110,"void __cdecl (GAMEOBJECT *, i32)"
 0x5a0440,_fun_005a0440,1,
 0x005a0450,_GameAnimMissingAnimDiagnostic,1,void __cdecl (char *)
-0x5a0460,_GameanimVuVecMake,28,
+0x5a0460,legoapi/gameanim.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x005a0480,_GameAnimSys_AllocateLevelProgressData,108,"void __cdecl (VARIPTR *, VARIPTR *, i32, i32)"
 0x005a04f0,_GameAnimSys_StoreProgress,83,"void __cdecl (GAMEANIMSYS *, i32)"
 0x005a0550,_GameAnimSys_GetProgressData,29,u8 *__cdecl (i32)
@@ -7144,7 +7144,7 @@ address,symbol,size,ctype
 0x005c0040,_NuMtxGetPerspectiveBlend,155,"void __cdecl (NUMTX *, f32 *, f32 *, f32 *, f32 *)"
 0x5c00e0,_NuPlnLine2,282,
 0x5c0200,_NuFsqrtf,18,
-0x5c0220,_NufloatPcVuVecMake,28,
+0x5c0220,nu2api/nufloat_pc.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x005c0240,_NuFsqrt,34,f32 __cdecl (f32)
 0x5c0270,_NuFrsqrt,46,f32 __cdecl (f32)
 0x5c02a0,_NuFmax,39,"f32 __cdecl (f32, f32)"

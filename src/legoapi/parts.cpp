@@ -68,6 +68,9 @@
 #include <string.h>
 #include <float.h>
 #include "gameapi/edbits.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static i32 PartVectorSpreadDegrees = 30;
 i32 MAXPARTS = 32;
@@ -327,7 +330,7 @@ PART *TargetPart(GAMEOBJECT *object, NUVEC *position, NUVEC *direction, f32 radi
         if (!(dot > NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff]) || !(nearest_distance > distance)) {
             continue;
         }
-        if (part == object->player.collision_target) {
+        if (part == (PART *)object->player.collision_target) {
             previous = part;
         } else {
             nearest_distance = distance;
@@ -356,8 +359,8 @@ PART *Part_FindFromHSpecial(nuhspecial_s *special) {
 }
 
 /* The SDK NuFabs; this unit keeps its own out-of-line copy. */
-void fun_0064fd90(void) {
+extern "C" void fun_0064fd90(void) {
 }
 
-void fun_0064fda0(void) {
+extern "C" void fun_0064fda0(void) {
 }
