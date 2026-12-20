@@ -8,14 +8,14 @@ f32 NuFsqrt(f32 f) {
     if (f < 0.0f) {
         return 0.0f;
     }
-    return sqrt(f);
+    return (f32)sqrt((f64)f);
 }
 
 extern "C" f32 NuFrsqrt(f32 value) {
     if (value <= 0.0f) {
         return 0.0f;
     }
-    return 1.0f / sqrt(value);
+    return 1.0f / (f32)sqrt((f64)value);
 }
 
 f32 NuFmax(f32 a, f32 b) {

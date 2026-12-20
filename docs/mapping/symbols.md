@@ -30,7 +30,11 @@ list for each exact `symbol`; there is no source-unit column. A header's static
 function or data compiled into many units has the same local COFF name in each
 (`nuvuvectype.h`'s `VuVecSet`, the `nuvuvec.h` constants). Such a row names the unit
 before a colon, `legogame/attracto.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z`, and binds
-only that unit's copy (`tools/lib.py` `localize_unit_statics`). A missing definition
+only that unit's copy (`tools/lib.py` `localize_unit_statics`). Retail `.data` holds
+226 byte-identical sets of the six constants; a unit's set is placed where its other
+mapped data predicts it, and otherwise in link order between two such placed sets, so
+a swapped placement changes no matched byte. Sets with no unit yet stay as `dat_` rows
+in `src/unreferenced_data.c`. A missing definition
 means the entry is unimplemented. Multiple definitions of one mapped symbol are
 compared independently, and all must match for that entry to count. A linker name
 mapped to multiple original addresses produces an ambiguous relocation binding;

@@ -36931,27 +36931,57 @@ address,symbol,size,ctype
 0x7ef018,_dat_007ef018,4,u8[4]
 0x007ef01c,_SUPERBUFFERSIZE,4,i32
 0x007ef020,_CHARACTERBUFFERSIZE,4,i32
-0x7ef024,_dat_007ef024,108,u8[108]
+0x7ef030,legogame/pcbatman.cpp:_VuVec_X,16,const VuVec
+0x7ef040,legogame/pcbatman.cpp:_VuVec_Y,16,const VuVec
+0x7ef050,legogame/pcbatman.cpp:_VuVec_Z,16,const VuVec
+0x7ef060,legogame/pcbatman.cpp:_VuVec_Up,16,const VuVec
+0x7ef070,legogame/pcbatman.cpp:_VuVec_Down,16,const VuVec
+0x7ef080,legogame/pcbatman.cpp:_VuVec_Zero,16,const VuVec
 0x007ef090,_StartupDatNames,28,const char *[7]
 0x7ef0ac,_dat_007ef0ac,4,u8[4]
 0x7ef0b0,_dat_007ef0b0,4,const char *
-0x7ef0b4,_dat_007ef0b4,108,u8[108]
+0x7ef0c0,legogame/aitrigger.cpp:_VuVec_X,16,const VuVec
+0x7ef0d0,legogame/aitrigger.cpp:_VuVec_Y,16,const VuVec
+0x7ef0e0,legogame/aitrigger.cpp:_VuVec_Z,16,const VuVec
+0x7ef0f0,legogame/aitrigger.cpp:_VuVec_Up,16,const VuVec
+0x7ef100,legogame/aitrigger.cpp:_VuVec_Down,16,const VuVec
+0x7ef110,legogame/aitrigger.cpp:_VuVec_Zero,16,const VuVec
 0x7ef120,_dat_007ef120,4,const char *
-0x7ef124,_dat_007ef124,108,u8[108]
+0x7ef130,legogame/attracto.cpp:_VuVec_X,16,const VuVec
+0x7ef140,legogame/attracto.cpp:_VuVec_Y,16,const VuVec
+0x7ef150,legogame/attracto.cpp:_VuVec_Z,16,const VuVec
+0x7ef160,legogame/attracto.cpp:_VuVec_Up,16,const VuVec
+0x7ef170,legogame/attracto.cpp:_VuVec_Down,16,const VuVec
+0x7ef180,legogame/attracto.cpp:_VuVec_Zero,16,const VuVec
 0x7ef190,_dat_007ef190,4,const char *
 0x7ef194,_AttractoBackPackCountPos,12,
 0x7ef1a0,_Attracto_OutputName,4,char *
-0x7ef1a4,_dat_007ef1a4,108,u8[108]
+0x7ef1b0,legogame/batarang.cpp:_VuVec_X,16,const VuVec
+0x7ef1c0,legogame/batarang.cpp:_VuVec_Y,16,const VuVec
+0x7ef1d0,legogame/batarang.cpp:_VuVec_Z,16,const VuVec
+0x7ef1e0,legogame/batarang.cpp:_VuVec_Up,16,const VuVec
+0x7ef1f0,legogame/batarang.cpp:_VuVec_Down,16,const VuVec
+0x7ef200,legogame/batarang.cpp:_VuVec_Zero,16,const VuVec
 0x7ef210,_AttractoRegistryName,4,char *
 0x7ef214,_dat_007ef214,12,u8[12]
 0x7ef220,_dat_007ef220,4,const char *
 0x7ef224,_BatarangCatwomanStunTime,4,f32
-0x7ef228,_dat_007ef228,104,u8[104]
+0x7ef230,legogame/batman_gameai.cpp:_VuVec_X,16,const VuVec
+0x7ef240,legogame/batman_gameai.cpp:_VuVec_Y,16,const VuVec
+0x7ef250,legogame/batman_gameai.cpp:_VuVec_Z,16,const VuVec
+0x7ef260,legogame/batman_gameai.cpp:_VuVec_Up,16,const VuVec
+0x7ef270,legogame/batman_gameai.cpp:_VuVec_Down,16,const VuVec
+0x7ef280,legogame/batman_gameai.cpp:_VuVec_Zero,16,const VuVec
 0x7ef290,_dat_007ef290,4,const char *
 0x7ef294,_BatmanJumpDistance,12,f32[3]
 0x7ef2a0,_batman_midspecialmovefns,32,AI_MID_SPECIAL_MOVE[8]
 0x7ef2c0,_batman_prepareforspecialmove,88,BATMAN_PREPARE[11]
-0x7ef318,_dat_007ef318,104,u8[104]
+0x7ef320,legogame/bolt.cpp:_VuVec_X,16,const VuVec
+0x7ef330,legogame/bolt.cpp:_VuVec_Y,16,const VuVec
+0x7ef340,legogame/bolt.cpp:_VuVec_Z,16,const VuVec
+0x7ef350,legogame/bolt.cpp:_VuVec_Up,16,const VuVec
+0x7ef360,legogame/bolt.cpp:_VuVec_Down,16,const VuVec
+0x7ef370,legogame/bolt.cpp:_VuVec_Zero,16,const VuVec
 0x7ef380,_dat_007ef380,4,const char *
 0x7ef384,_dat_007ef384,4,u8[4]
 0x007ef388,_GlobalBoltType,7216,BOLTTYPE[44]
@@ -36973,7 +37003,12 @@ address,symbol,size,ctype
 0x7f1064,_nsegments_per_unit,4,f32
 0x7f1068,_cable_slack,4,f32
 0x7f106c,_slack_factor,4,f32
-0x7f1070,_dat_007f1070,96,u8[96]
+0x7f1070,legogame/cable.cpp:_VuVec_X,16,const VuVec
+0x7f1080,legogame/cable.cpp:_VuVec_Y,16,const VuVec
+0x7f1090,legogame/cable.cpp:_VuVec_Z,16,const VuVec
+0x7f10a0,legogame/cable.cpp:_VuVec_Up,16,const VuVec
+0x7f10b0,legogame/cable.cpp:_VuVec_Down,16,const VuVec
+0x7f10c0,legogame/cable.cpp:_VuVec_Zero,16,const VuVec
 0x7f10d0,_dat_007f10d0,4,const char *
 0x7f10d4,_CamStopBlend,4,f32
 0x7f10d8,_CamTitlesSplineEnd,4,f32
@@ -36996,7 +37031,12 @@ address,symbol,size,ctype
 0x7f1148,_CamDewbackLift,4,f32
 0x7f114c,_dat_007f114c,12,u8[12]
 0x007f1158,_NarrowSockExceptionsLsw,64,NARROWSOCKEXCEPTION[4]
-0x7f1198,_dat_007f1198,104,u8[104]
+0x7f11a0,legogame/camera.cpp:_VuVec_X,16,const VuVec
+0x7f11b0,legogame/camera.cpp:_VuVec_Y,16,const VuVec
+0x7f11c0,legogame/camera.cpp:_VuVec_Z,16,const VuVec
+0x7f11d0,legogame/camera.cpp:_VuVec_Up,16,const VuVec
+0x7f11e0,legogame/camera.cpp:_VuVec_Down,16,const VuVec
+0x7f11f0,legogame/camera.cpp:_VuVec_Zero,16,const VuVec
 0x7f1200,_dat_007f1200,4,const char *
 0x7f1204,_FlightSplineExtension,4,char *
 0x7f1208,_dat_007f1208,4,u8[4]
@@ -37320,18 +37360,33 @@ address,symbol,size,ctype
 0x7f3880,_CustomiseNameArrowOffset,4,f32
 0x7f3884,_CustomiseNameBracketOffsetX,4,f32
 0x7f3888,_CustomiseNameBracketOffsetY,4,f32
-0x7f388c,_dat_007f388c,100,u8[100]
+0x7f3890,legogame/startup.cpp:_VuVec_X,16,const VuVec
+0x7f38a0,legogame/startup.cpp:_VuVec_Y,16,const VuVec
+0x7f38b0,legogame/startup.cpp:_VuVec_Z,16,const VuVec
+0x7f38c0,legogame/startup.cpp:_VuVec_Up,16,const VuVec
+0x7f38d0,legogame/startup.cpp:_VuVec_Down,16,const VuVec
+0x7f38e0,legogame/startup.cpp:_VuVec_Zero,16,const VuVec
 0x7f38f0,_dat_007f38f0,4,const char *
 0x7f38f4,_DetonatorHitScaleArmed,4,f32
 0x7f38f8,_DetonatorHitScaleIdle,4,f32
 0x7f38fc,_BatarangDetonatorHitDelay,4,f32
-0x7f3900,_dat_007f3900,96,u8[96]
+0x7f3900,legogame/detonator.cpp:_VuVec_X,16,const VuVec
+0x7f3910,legogame/detonator.cpp:_VuVec_Y,16,const VuVec
+0x7f3920,legogame/detonator.cpp:_VuVec_Z,16,const VuVec
+0x7f3930,legogame/detonator.cpp:_VuVec_Up,16,const VuVec
+0x7f3940,legogame/detonator.cpp:_VuVec_Down,16,const VuVec
+0x7f3950,legogame/detonator.cpp:_VuVec_Zero,16,const VuVec
 0x7f3960,_dat_007f3960,4,const char *
 0x7f3964,_drop_in_teleport,4,i32
 0x7f3968,_teleport_all_freeplay_modes,4,i32
 0x007f396c,_DropInPendingPlayer,1,i8
 0x007f396d,_DropInConfigurationPlayer,1,i8
-0x7f396e,_dat_007f396e,98,u8[98]
+0x7f3970,legogame/dropinout.cpp:_VuVec_X,16,const VuVec
+0x7f3980,legogame/dropinout.cpp:_VuVec_Y,16,const VuVec
+0x7f3990,legogame/dropinout.cpp:_VuVec_Z,16,const VuVec
+0x7f39a0,legogame/dropinout.cpp:_VuVec_Up,16,const VuVec
+0x7f39b0,legogame/dropinout.cpp:_VuVec_Down,16,const VuVec
+0x7f39c0,legogame/dropinout.cpp:_VuVec_Zero,16,const VuVec
 0x007f39d0,_DropInCaptureDelay,2,u8[2]
 0x007f39d4,_DropInCapturePort,4,i16[2]
 0x7f39d8,_dat_007f39d8,8,u8[8]
@@ -37392,7 +37447,13 @@ address,symbol,size,ctype
 0x7f5dcc,_GunshipDustEmissionRate,4,f32
 0x7f5dd0,_debris_name,588,char *[147]
 0x7f6410,_partdebris_name,72,char *[18]
-0x7f6458,_dat_007f6458,280,u8[280]
+0x7f6458,_dat_007f6458,184,u8[184]
+0x7f6510,legogame/game_deb.cpp:_VuVec_X,16,const VuVec
+0x7f6520,legogame/game_deb.cpp:_VuVec_Y,16,const VuVec
+0x7f6530,legogame/game_deb.cpp:_VuVec_Z,16,const VuVec
+0x7f6540,legogame/game_deb.cpp:_VuVec_Up,16,const VuVec
+0x7f6550,legogame/game_deb.cpp:_VuVec_Down,16,const VuVec
+0x7f6560,legogame/game_deb.cpp:_VuVec_Zero,16,const VuVec
 0x7f6570,_RippleRandomRadius,4,f32
 0x7f6574,_RipplePerturbation,4,f32
 0x7f6578,_RippleSfxCooldown,4,f32
@@ -37410,7 +37471,12 @@ address,symbol,size,ctype
 0x7f6684,_KillPartsTieSpinRate,4,i32
 0x7f6688,_CombatHitReactionInterval,4,i32
 0x7f668c,_CombatReactionDuration,4,f32
-0x7f6690,_dat_007f6690,96,u8[96]
+0x7f6690,legogame/game_obj.cpp:_VuVec_X,16,const VuVec
+0x7f66a0,legogame/game_obj.cpp:_VuVec_Y,16,const VuVec
+0x7f66b0,legogame/game_obj.cpp:_VuVec_Z,16,const VuVec
+0x7f66c0,legogame/game_obj.cpp:_VuVec_Up,16,const VuVec
+0x7f66d0,legogame/game_obj.cpp:_VuVec_Down,16,const VuVec
+0x7f66e0,legogame/game_obj.cpp:_VuVec_Zero,16,const VuVec
 0x7f66f0,_KillPartsTieTrailScale,4,f32
 0x7f66f4,_KillPartsTieSpinTranslation,12,NUVEC
 0x7f6700,_objhit_damage_joints,3,u8[3]
@@ -37431,7 +37497,12 @@ address,symbol,size,ctype
 0x7f6744,_GameAiPartyFollowSpacing,4,f32
 0x7f6748,_dat_007f6748,12,u8[12]
 0x7f6754,_GameAISkipCharacters,16,
-0x7f6764,_dat_007f6764,108,u8[108]
+0x7f6770,legogame/gameai.cpp:_VuVec_X,16,const VuVec
+0x7f6780,legogame/gameai.cpp:_VuVec_Y,16,const VuVec
+0x7f6790,legogame/gameai.cpp:_VuVec_Z,16,const VuVec
+0x7f67a0,legogame/gameai.cpp:_VuVec_Up,16,const VuVec
+0x7f67b0,legogame/gameai.cpp:_VuVec_Down,16,const VuVec
+0x7f67c0,legogame/gameai.cpp:_VuVec_Zero,16,const VuVec
 0x007f67d0,_OpponentSelectionHysteresis,4,f32
 0x007f67d8,_AIProcessingOutputText,11,char[11]
 0x7f67e3,_dat_007f67e3,61,u8[61]
@@ -37448,11 +37519,21 @@ address,symbol,size,ctype
 0x7f6848,_dat_007f6848,16,u8[16]
 0x7f6858,_lego_aiconditiondefs,2052,AICONDITIONDEF[171]
 0x7f7060,_lego_aiactiondefs,2496,AIACTIONDEF[208]
-0x7f7a20,_dat_007f7a20,96,u8[96]
+0x7f7a20,legogame/gameaiscript.cpp:_VuVec_X,16,const VuVec
+0x7f7a30,legogame/gameaiscript.cpp:_VuVec_Y,16,const VuVec
+0x7f7a40,legogame/gameaiscript.cpp:_VuVec_Z,16,const VuVec
+0x7f7a50,legogame/gameaiscript.cpp:_VuVec_Up,16,const VuVec
+0x7f7a60,legogame/gameaiscript.cpp:_VuVec_Down,16,const VuVec
+0x7f7a70,legogame/gameaiscript.cpp:_VuVec_Zero,16,const VuVec
 0x7f7a80,_dat_007f7a80,4,const char *
 0x7f7a84,_dat_007f7a84,4,u8[4]
 0x7f7a88,_Hints_LSW,1820,HINT[65]
-0x7f81a4,_dat_007f81a4,108,u8[108]
+0x7f81b0,legogame/gamehint.cpp:_VuVec_X,16,const VuVec
+0x7f81c0,legogame/gamehint.cpp:_VuVec_Y,16,const VuVec
+0x7f81d0,legogame/gamehint.cpp:_VuVec_Z,16,const VuVec
+0x7f81e0,legogame/gamehint.cpp:_VuVec_Up,16,const VuVec
+0x7f81f0,legogame/gamehint.cpp:_VuVec_Down,16,const VuVec
+0x7f8200,legogame/gamehint.cpp:_VuVec_Zero,16,const VuVec
 0x7f8210,_dat_007f8210,4,const char *
 0x007f8214,_StatusAltCountTextScale,4,f32
 0x007f8218,_StatusAltScale,4,f32
@@ -37515,14 +37596,29 @@ address,symbol,size,ctype
 0x7f865c,_StatusMiniKitPieceDuration,4,f32
 0x7f8660,_StatusTrueHeroNextSoundPercent,4,f32
 0x007f8668,_StatusStagesLsw,1088,STATUS_STAGE_s [34]
-0x7f8aa8,_dat_007f8aa8,104,u8[104]
+0x7f8ab0,legogame/gamestatus.cpp:_VuVec_X,16,const VuVec
+0x7f8ac0,legogame/gamestatus.cpp:_VuVec_Y,16,const VuVec
+0x7f8ad0,legogame/gamestatus.cpp:_VuVec_Z,16,const VuVec
+0x7f8ae0,legogame/gamestatus.cpp:_VuVec_Up,16,const VuVec
+0x7f8af0,legogame/gamestatus.cpp:_VuVec_Down,16,const VuVec
+0x7f8b00,legogame/gamestatus.cpp:_VuVec_Zero,16,const VuVec
 0x7f8b10,_dat_007f8b10,4,const char *
 0x7f8b14,_dat_007f8b14,4,u8[4]
 0x7f8b18,_game_gizactiondefs,192,GIZACTIONDEF[24]
-0x7f8bd8,_dat_007f8bd8,104,u8[104]
+0x7f8be0,legogame/gizactions.cpp:_VuVec_X,16,const VuVec
+0x7f8bf0,legogame/gizactions.cpp:_VuVec_Y,16,const VuVec
+0x7f8c00,legogame/gizactions.cpp:_VuVec_Z,16,const VuVec
+0x7f8c10,legogame/gizactions.cpp:_VuVec_Up,16,const VuVec
+0x7f8c20,legogame/gizactions.cpp:_VuVec_Down,16,const VuVec
+0x7f8c30,legogame/gizactions.cpp:_VuVec_Zero,16,const VuVec
 0x7f8c40,_dat_007f8c40,4,const char *
 0x7f8c44,_bombgen_gizmotype_id,4,i32
-0x7f8c48,_dat_007f8c48,104,u8[104]
+0x7f8c50,legogame/gizbombgen.cpp:_VuVec_X,16,const VuVec
+0x7f8c60,legogame/gizbombgen.cpp:_VuVec_Y,16,const VuVec
+0x7f8c70,legogame/gizbombgen.cpp:_VuVec_Z,16,const VuVec
+0x7f8c80,legogame/gizbombgen.cpp:_VuVec_Up,16,const VuVec
+0x7f8c90,legogame/gizbombgen.cpp:_VuVec_Down,16,const VuVec
+0x7f8ca0,legogame/gizbombgen.cpp:_VuVec_Zero,16,const VuVec
 0x7f8cb0,_GizmoRegistryGizBombGenNamePtr,4,char *
 0x7f8cb4,_dat_007f8cb4,12,u8[12]
 0x7f8cc0,_dat_007f8cc0,4,const char *
@@ -37530,7 +37626,12 @@ address,symbol,size,ctype
 0x7f8cc8,_GizForceSFX_load_version,4,
 0x007f8cc8,_GizForceSfxLoadVersion,,
 0x007f8ccc,_GizForceSFX_ConfigKeywords,40,
-0x7f8cf4,_dat_007f8cf4,108,u8[108]
+0x7f8d00,legogame/gizforce.cpp:_VuVec_X,16,const VuVec
+0x7f8d10,legogame/gizforce.cpp:_VuVec_Y,16,const VuVec
+0x7f8d20,legogame/gizforce.cpp:_VuVec_Z,16,const VuVec
+0x7f8d30,legogame/gizforce.cpp:_VuVec_Up,16,const VuVec
+0x7f8d40,legogame/gizforce.cpp:_VuVec_Down,16,const VuVec
+0x7f8d50,legogame/gizforce.cpp:_VuVec_Zero,16,const VuVec
 0x7f8d60,_ForceAnimationSeekRate,4,f32
 0x7f8d64,_ForceThrowMaulPosition,12,NUVEC
 0x7f8d70,_GizmoRegistryGizForceNamePtr,4,char *
@@ -37548,16 +37649,32 @@ address,symbol,size,ctype
 0x7f9048,_PartVehicleHeartPodraceScale,4,f32
 0x7f904c,_PartVehicleHeartGunshipScale,4,f32
 0x7f9050,_PartVehicleHeartScale,4,f32
-0x7f9054,_dat_007f9054,108,u8[108]
+0x7f9060,legogame/gizmopickup.cpp:_VuVec_X,16,const VuVec
+0x7f9070,legogame/gizmopickup.cpp:_VuVec_Y,16,const VuVec
+0x7f9080,legogame/gizmopickup.cpp:_VuVec_Z,16,const VuVec
+0x7f9090,legogame/gizmopickup.cpp:_VuVec_Up,16,const VuVec
+0x7f90a0,legogame/gizmopickup.cpp:_VuVec_Down,16,const VuVec
+0x7f90b0,legogame/gizmopickup.cpp:_VuVec_Zero,16,const VuVec
 0x7f90c0,_dat_007f90c0,4,const char *
 0x007f90c4,_GizPanelPictureZ,4,f32
 0x007f90c8,_GizPanelPictureY,4,f32
 0x7f90cc,_GizPanelFloorLift,4,f32
 0x7f90d0,_gizpanel_gizmotype_id,4,i32
-0x7f90d4,_dat_007f90d4,108,u8[108]
+0x7f90e0,legogame/gizpanel.cpp:_VuVec_X,16,const VuVec
+0x7f90f0,legogame/gizpanel.cpp:_VuVec_Y,16,const VuVec
+0x7f9100,legogame/gizpanel.cpp:_VuVec_Z,16,const VuVec
+0x7f9110,legogame/gizpanel.cpp:_VuVec_Up,16,const VuVec
+0x7f9120,legogame/gizpanel.cpp:_VuVec_Down,16,const VuVec
+0x7f9130,legogame/gizpanel.cpp:_VuVec_Zero,16,const VuVec
 0x7f9140,_dat_007f9140,4,const char *
 0x7f9144,_TorpedoGrabRangeSquared,4,f32
-0x7f9148,_dat_007f9148,104,u8[104]
+0x7f9148,_dat_007f9148,8,u8[8]
+0x7f9150,legogame/giztorpedo.cpp:_VuVec_X,16,const VuVec
+0x7f9160,legogame/giztorpedo.cpp:_VuVec_Y,16,const VuVec
+0x7f9170,legogame/giztorpedo.cpp:_VuVec_Z,16,const VuVec
+0x7f9180,legogame/giztorpedo.cpp:_VuVec_Up,16,const VuVec
+0x7f9190,legogame/giztorpedo.cpp:_VuVec_Down,16,const VuVec
+0x7f91a0,legogame/giztorpedo.cpp:_VuVec_Zero,16,const VuVec
 0x7f91b0,_dat_007f91b0,4,const char *
 0x7f91b4,_GrabConfigData,76,
 0x7f9200,_dat_007f9200,96,u8[96]
@@ -37565,7 +37682,12 @@ address,symbol,size,ctype
 0x7f9264,_dat_007f9264,8,u8[8]
 0x7f926c,_hatmachine_gizmotype_id,4,i32
 0x7f9270,_HatMachine_HatOffset,12,NUVEC
-0x7f927c,_dat_007f927c,100,u8[100]
+0x7f9280,legogame/hatmachine.cpp:_VuVec_X,16,const VuVec
+0x7f9290,legogame/hatmachine.cpp:_VuVec_Y,16,const VuVec
+0x7f92a0,legogame/hatmachine.cpp:_VuVec_Z,16,const VuVec
+0x7f92b0,legogame/hatmachine.cpp:_VuVec_Up,16,const VuVec
+0x7f92c0,legogame/hatmachine.cpp:_VuVec_Down,16,const VuVec
+0x7f92d0,legogame/hatmachine.cpp:_VuVec_Zero,16,const VuVec
 0x7f92e0,_dat_007f92e0,4,const char *
 0x007f92e4,_HubEpisodeTitleY,4,f32
 0x007f92e8,_HubEpisodeTitleSize,4,f32
@@ -37631,6 +37753,12 @@ address,symbol,size,ctype
 0x7fa370,_dat_007fa370,4,const char *
 0x7fa374,_LedgeOutputName,4,char *
 0x7fa378,_LedgePiece,192,LEDGEPIECE[6]
+0x7fa440,legogame/ledge.cpp:_VuVec_X,16,const VuVec
+0x7fa450,legogame/ledge.cpp:_VuVec_Y,16,const VuVec
+0x7fa460,legogame/ledge.cpp:_VuVec_Z,16,const VuVec
+0x7fa470,legogame/ledge.cpp:_VuVec_Up,16,const VuVec
+0x7fa480,legogame/ledge.cpp:_VuVec_Down,16,const VuVec
+0x7fa490,legogame/ledge.cpp:_VuVec_Zero,16,const VuVec
 0x7fa4a0,_LedgeRegistryName,4,char *
 0x7fa4a4,_dat_007fa4a4,12,u8[12]
 0x7fa4b0,_dat_007fa4b0,4,const char *
@@ -37651,14 +37779,24 @@ address,symbol,size,ctype
 0x7fa4ec,_StatusPromptHintY,4,f32
 0x7fa4f0,_StatusPromptStepY,4,f32
 0x7fa4f4,_StatusBonusTimeY,4,f32
-0x7fa4f8,_dat_007fa4f8,104,u8[104]
+0x7fa500,legogame/legoapi_status.cpp:_VuVec_X,16,const VuVec
+0x7fa510,legogame/legoapi_status.cpp:_VuVec_Y,16,const VuVec
+0x7fa520,legogame/legoapi_status.cpp:_VuVec_Z,16,const VuVec
+0x7fa530,legogame/legoapi_status.cpp:_VuVec_Up,16,const VuVec
+0x7fa540,legogame/legoapi_status.cpp:_VuVec_Down,16,const VuVec
+0x7fa550,legogame/legoapi_status.cpp:_VuVec_Zero,16,const VuVec
 0x7fa560,_dat_007fa560,4,const char *
 0x007fa564,_Tag_Mode,4,i32
 0x007fa568,_TakeOverATATJumpScale,4,f32
 0x007fa56c,_SpeederChaseATATExitSpeed,4,f32
 0x007fa570,_SpeederChaseATATExitHeight,4,f32
 0x007fa574,_SpeederChaseATATExitLandPos,12,NUVEC
-0x7fa580,_dat_007fa580,96,u8[96]
+0x7fa580,legogame/legoapi_tag.cpp:_VuVec_X,16,const VuVec
+0x7fa590,legogame/legoapi_tag.cpp:_VuVec_Y,16,const VuVec
+0x7fa5a0,legogame/legoapi_tag.cpp:_VuVec_Z,16,const VuVec
+0x7fa5b0,legogame/legoapi_tag.cpp:_VuVec_Up,16,const VuVec
+0x7fa5c0,legogame/legoapi_tag.cpp:_VuVec_Down,16,const VuVec
+0x7fa5d0,legogame/legoapi_tag.cpp:_VuVec_Zero,16,const VuVec
 0x7fa5e0,_dat_007fa5e0,4,const char *
 0x7fa5e4,_CreditsPictureAlpha,4,f32
 0x7fa5e8,_TitleScale,4,f32
@@ -37677,7 +37815,12 @@ address,symbol,size,ctype
 0x007fa7d8,_AreaFixUpLSW,520,AREAFIXUP[65]
 0x007fa9e0,_AreaFixUpLostTemple,16,AREAFIXUP[2]
 0x007fa9f0,_AreaFixUpGotham,40,AREAFIXUP[5]
-0x7faa18,_dat_007faa18,104,u8[104]
+0x7faa20,legogame/levels.cpp:_VuVec_X,16,const VuVec
+0x7faa30,legogame/levels.cpp:_VuVec_Y,16,const VuVec
+0x7faa40,legogame/levels.cpp:_VuVec_Z,16,const VuVec
+0x7faa50,legogame/levels.cpp:_VuVec_Up,16,const VuVec
+0x7faa60,legogame/levels.cpp:_VuVec_Down,16,const VuVec
+0x7faa70,legogame/levels.cpp:_VuVec_Zero,16,const VuVec
 0x7faa80,?crawl_music@?1??LoadAreaCharacters@@9@4PAPBDA,24,const char *[6]
 0x7faa98,_WorldLightUserId,4,i32
 0x7faa9c,_dat_007faa9c,4,u8[4]
@@ -37685,12 +37828,23 @@ address,symbol,size,ctype
 0x7faaa4,_lever_gizmotype_id,4,i32
 0x7faaa8,_TechnoDefaultObject,2,i16
 0x7faaac,_LeverOutputDownNamePtr,4,char *
-0x7faab0,_dat_007faab0,96,u8[96]
+0x7faab0,legogame/lever.cpp:_VuVec_X,16,const VuVec
+0x7faac0,legogame/lever.cpp:_VuVec_Y,16,const VuVec
+0x7faad0,legogame/lever.cpp:_VuVec_Z,16,const VuVec
+0x7faae0,legogame/lever.cpp:_VuVec_Up,16,const VuVec
+0x7faaf0,legogame/lever.cpp:_VuVec_Down,16,const VuVec
+0x7fab00,legogame/lever.cpp:_VuVec_Zero,16,const VuVec
 0x7fab10,_LeverTypeNamePtr,4,char *
 0x7fab14,_dat_007fab14,12,u8[12]
 0x7fab20,_dat_007fab20,4,const char *
 0x7fab24,_HubAreaNames,40,const char *[10]
-0x7fab4c,_dat_007fab4c,100,u8[100]
+0x7fab4c,_dat_007fab4c,4,u8[4]
+0x7fab50,legogame/lsw_hub_ai.cpp:_VuVec_X,16,const VuVec
+0x7fab60,legogame/lsw_hub_ai.cpp:_VuVec_Y,16,const VuVec
+0x7fab70,legogame/lsw_hub_ai.cpp:_VuVec_Z,16,const VuVec
+0x7fab80,legogame/lsw_hub_ai.cpp:_VuVec_Up,16,const VuVec
+0x7fab90,legogame/lsw_hub_ai.cpp:_VuVec_Down,16,const VuVec
+0x7faba0,legogame/lsw_hub_ai.cpp:_VuVec_Zero,16,const VuVec
 0x7fabb0,_dat_007fabb0,4,const char *
 0x7fabb4,_SaveIconName,4,const char *
 0x7fabb8,_SaveUnicodeName,20,char[20]
@@ -37701,7 +37855,13 @@ address,symbol,size,ctype
 0x7fac08,_Trailer,24,char *[6]
 0x007fac20,_PlayTrailer,4,i32
 0x007fac24,_NuMainRendererControl,4,i32
-0x7fac28,_dat_007fac28,136,u8[136]
+0x7fac28,_dat_007fac28,40,u8[40]
+0x7fac50,legogame/menu.cpp:_VuVec_X,16,const VuVec
+0x7fac60,legogame/menu.cpp:_VuVec_Y,16,const VuVec
+0x7fac70,legogame/menu.cpp:_VuVec_Z,16,const VuVec
+0x7fac80,legogame/menu.cpp:_VuVec_Up,16,const VuVec
+0x7fac90,legogame/menu.cpp:_VuVec_Down,16,const VuVec
+0x7faca0,legogame/menu.cpp:_VuVec_Zero,16,const VuVec
 0x7facb0,_dat_007facb0,4,const char *
 0x7facb4,_dat_007facb4,4,u8[4]
 0x7facb8,_MenuNewGameY,4,f32
@@ -37730,7 +37890,12 @@ address,symbol,size,ctype
 0x7fb004,_MissionBestTimeX,4,f32
 0x7fb008,_MissionBestTimeY,4,f32
 0x7fb00c,_MissionBestTimeScale,4,f32
-0x7fb010,_dat_007fb010,96,u8[96]
+0x7fb010,legogame/missions.cpp:_VuVec_X,16,const VuVec
+0x7fb020,legogame/missions.cpp:_VuVec_Y,16,const VuVec
+0x7fb030,legogame/missions.cpp:_VuVec_Z,16,const VuVec
+0x7fb040,legogame/missions.cpp:_VuVec_Up,16,const VuVec
+0x7fb050,legogame/missions.cpp:_VuVec_Down,16,const VuVec
+0x7fb060,legogame/missions.cpp:_VuVec_Zero,16,const VuVec
 0x7fb070,_dat_007fb070,4,const char *
 0x7fb074,_dat_007fb074,4,u8[4]
 0x7fb078,_PlayerFloatHeightFraction,4,f32
@@ -37928,7 +38093,12 @@ address,symbol,size,ctype
 0x7fc3c0,_TimerAlpha,4,f32
 0x007fc3c4,_PanelWideWidth,4,f32
 0x007fc3c8,_PanelWideHeight,4,f32
-0x7fc3cc,_dat_007fc3cc,100,u8[100]
+0x7fc3d0,legogame/panel.cpp:_VuVec_X,16,const VuVec
+0x7fc3e0,legogame/panel.cpp:_VuVec_Y,16,const VuVec
+0x7fc3f0,legogame/panel.cpp:_VuVec_Z,16,const VuVec
+0x7fc400,legogame/panel.cpp:_VuVec_Up,16,const VuVec
+0x7fc410,legogame/panel.cpp:_VuVec_Down,16,const VuVec
+0x7fc420,legogame/panel.cpp:_VuVec_Zero,16,const VuVec
 0x7fc430,_dat_007fc430,4,const char *
 0x7fc434,_pursuit_laser_range,4,f32
 0x7fc438,_pursuit_laser_width,4,f32
@@ -37939,15 +38109,30 @@ address,symbol,size,ctype
 0x7fc44c,_zamarrow_height,4,f32
 0x7fc450,_traffic_test_z,4,f32
 0x7fc454,_pursuit_c_hack,4,i32
-0x7fc458,_dat_007fc458,104,u8[104]
+0x7fc460,legogame/pursuit.cpp:_VuVec_X,16,const VuVec
+0x7fc470,legogame/pursuit.cpp:_VuVec_Y,16,const VuVec
+0x7fc480,legogame/pursuit.cpp:_VuVec_Z,16,const VuVec
+0x7fc490,legogame/pursuit.cpp:_VuVec_Up,16,const VuVec
+0x7fc4a0,legogame/pursuit.cpp:_VuVec_Down,16,const VuVec
+0x7fc4b0,legogame/pursuit.cpp:_VuVec_Zero,16,const VuVec
 0x7fc4c0,_dat_007fc4c0,4,const char *
 0x7fc4c4,?RadioLifetime@@3MA,4,f32
 0x7fc4c8,?RadioPhasePeriod@@3MA,4,f32
 0x7fc4cc,?RadioScaleFactor@@3MA,4,f32
-0x7fc4d0,_dat_007fc4d0,96,u8[96]
+0x7fc4d0,legogame/radio.cpp:_VuVec_X,16,const VuVec
+0x7fc4e0,legogame/radio.cpp:_VuVec_Y,16,const VuVec
+0x7fc4f0,legogame/radio.cpp:_VuVec_Z,16,const VuVec
+0x7fc500,legogame/radio.cpp:_VuVec_Up,16,const VuVec
+0x7fc510,legogame/radio.cpp:_VuVec_Down,16,const VuVec
+0x7fc520,legogame/radio.cpp:_VuVec_Zero,16,const VuVec
 0x7fc530,_dat_007fc530,4,const char *
 0x7fc534,_SecurityDoor_OutputName,4,char *
-0x7fc538,_dat_007fc538,104,u8[104]
+0x7fc540,legogame/securitydoor.cpp:_VuVec_X,16,const VuVec
+0x7fc550,legogame/securitydoor.cpp:_VuVec_Y,16,const VuVec
+0x7fc560,legogame/securitydoor.cpp:_VuVec_Z,16,const VuVec
+0x7fc570,legogame/securitydoor.cpp:_VuVec_Up,16,const VuVec
+0x7fc580,legogame/securitydoor.cpp:_VuVec_Down,16,const VuVec
+0x7fc590,legogame/securitydoor.cpp:_VuVec_Zero,16,const VuVec
 0x7fc5a0,_SecurityDoorRegistryName,4,char *
 0x7fc5a4,_dat_007fc5a4,12,u8[12]
 0x7fc5b0,_dat_007fc5b0,4,const char *
@@ -37956,10 +38141,20 @@ address,symbol,size,ctype
 0x7fc7b8,_GameAudioAlternate,512,GAMEAUDIO
 0x7fc9b8,_dat_007fc9b8,104,u8[104]
 0x7fca20,_dat_007fca20,4,const char *
-0x7fca24,_dat_007fca24,108,u8[108]
+0x7fca30,legogame/sfx.cpp:_VuVec_X,16,const VuVec
+0x7fca40,legogame/sfx.cpp:_VuVec_Y,16,const VuVec
+0x7fca50,legogame/sfx.cpp:_VuVec_Z,16,const VuVec
+0x7fca60,legogame/sfx.cpp:_VuVec_Up,16,const VuVec
+0x7fca70,legogame/sfx.cpp:_VuVec_Down,16,const VuVec
+0x7fca80,legogame/sfx.cpp:_VuVec_Zero,16,const VuVec
 0x7fca90,_dat_007fca90,4,const char *
 0x7fca94,_Shard_OutputName,4,char *
-0x7fca98,_dat_007fca98,104,u8[104]
+0x7fcaa0,legogame/shard.cpp:_VuVec_X,16,const VuVec
+0x7fcab0,legogame/shard.cpp:_VuVec_Y,16,const VuVec
+0x7fcac0,legogame/shard.cpp:_VuVec_Z,16,const VuVec
+0x7fcad0,legogame/shard.cpp:_VuVec_Up,16,const VuVec
+0x7fcae0,legogame/shard.cpp:_VuVec_Down,16,const VuVec
+0x7fcaf0,legogame/shard.cpp:_VuVec_Zero,16,const VuVec
 0x7fcb00,_ShardRegistryName,4,char *
 0x7fcb04,_dat_007fcb04,12,u8[12]
 0x7fcb10,_dat_007fcb10,4,const char *
@@ -37990,11 +38185,21 @@ address,symbol,size,ctype
 0x7fcc80,_ShopCharacterPeriod,4,f32
 0x7fcc84,_dat_007fcc84,12,u8[12]
 0x7fcc90,_dat_007fcc90,4,const char *
-0x7fcc94,_dat_007fcc94,108,u8[108]
+0x7fcca0,legogame/shop.cpp:_VuVec_X,16,const VuVec
+0x7fccb0,legogame/shop.cpp:_VuVec_Y,16,const VuVec
+0x7fccc0,legogame/shop.cpp:_VuVec_Z,16,const VuVec
+0x7fccd0,legogame/shop.cpp:_VuVec_Up,16,const VuVec
+0x7fcce0,legogame/shop.cpp:_VuVec_Down,16,const VuVec
+0x7fccf0,legogame/shop.cpp:_VuVec_Zero,16,const VuVec
 0x007fcd00,_SignalRegistryName,4,char *
 0x7fcd04,_dat_007fcd04,12,u8[12]
 0x7fcd10,_dat_007fcd10,4,const char *
-0x7fcd14,_dat_007fcd14,108,u8[108]
+0x7fcd20,legogame/signal.cpp:_VuVec_X,16,const VuVec
+0x7fcd30,legogame/signal.cpp:_VuVec_Y,16,const VuVec
+0x7fcd40,legogame/signal.cpp:_VuVec_Z,16,const VuVec
+0x7fcd50,legogame/signal.cpp:_VuVec_Up,16,const VuVec
+0x7fcd60,legogame/signal.cpp:_VuVec_Down,16,const VuVec
+0x7fcd70,legogame/signal.cpp:_VuVec_Zero,16,const VuVec
 0x7fcd80,_dat_007fcd80,4,const char *
 0x7fcd84,_players_going_forward,4,i32
 0x7fcd88,_speeder_ahead_time,4,f32
@@ -38008,7 +38213,12 @@ address,symbol,size,ctype
 0x7fce14,_speeder_level_height_lerpf,4,f32
 0x7fce18,_zoom_ahead_extra_time,4,f32
 0x7fce1c,_zoom_ahead_extra,4,f32
-0x7fce20,_dat_007fce20,96,u8[96]
+0x7fce20,legogame/speederchase.cpp:_VuVec_X,16,const VuVec
+0x7fce30,legogame/speederchase.cpp:_VuVec_Y,16,const VuVec
+0x7fce40,legogame/speederchase.cpp:_VuVec_Z,16,const VuVec
+0x7fce50,legogame/speederchase.cpp:_VuVec_Up,16,const VuVec
+0x7fce60,legogame/speederchase.cpp:_VuVec_Down,16,const VuVec
+0x7fce70,legogame/speederchase.cpp:_VuVec_Zero,16,const VuVec
 0x7fce80,_dat_007fce80,4,const char *
 0x007fce84,_PermDataLoaded,4,i32
 0x7fce88,_dat_007fce88,104,u8[104]
@@ -38016,19 +38226,40 @@ address,symbol,size,ctype
 0x7fcef4,_StarWarsJumpDistance,12,f32[3]
 0x7fcf00,_starwars_midspecialmovefns,16,
 0x7fcf10,_starwars_prepareforspecialmove,64,
-0x7fcf50,_dat_007fcf50,96,u8[96]
+0x7fcf50,legogame/starwars_gameai.cpp:_VuVec_X,16,const VuVec
+0x7fcf60,legogame/starwars_gameai.cpp:_VuVec_Y,16,const VuVec
+0x7fcf70,legogame/starwars_gameai.cpp:_VuVec_Z,16,const VuVec
+0x7fcf80,legogame/starwars_gameai.cpp:_VuVec_Up,16,const VuVec
+0x7fcf90,legogame/starwars_gameai.cpp:_VuVec_Down,16,const VuVec
+0x7fcfa0,legogame/starwars_gameai.cpp:_VuVec_Zero,16,const VuVec
 0x7fcfb0,_dat_007fcfb0,4,const char *
 0x7fcfb4,_dat_007fcfb4,4,u8[4]
 0x7fcfb8,_SuitRecordInit,240,SUIT_INITIALIZER_RECORD[10]
+0x7fd0b0,legogame/suit.cpp:_VuVec_X,16,const VuVec
+0x7fd0c0,legogame/suit.cpp:_VuVec_Y,16,const VuVec
+0x7fd0d0,legogame/suit.cpp:_VuVec_Z,16,const VuVec
+0x7fd0e0,legogame/suit.cpp:_VuVec_Up,16,const VuVec
+0x7fd0f0,legogame/suit.cpp:_VuVec_Down,16,const VuVec
+0x7fd100,legogame/suit.cpp:_VuVec_Zero,16,const VuVec
 0x7fd118,_TechnoSys,76,TECHNO_CONFIG
 0x7fd164,_techno_gizmotype_id,4,i32
-0x7fd168,_dat_007fd168,104,u8[104]
+0x7fd170,legogame/techno.cpp:_VuVec_X,16,const VuVec
+0x7fd180,legogame/techno.cpp:_VuVec_Y,16,const VuVec
+0x7fd190,legogame/techno.cpp:_VuVec_Z,16,const VuVec
+0x7fd1a0,legogame/techno.cpp:_VuVec_Up,16,const VuVec
+0x7fd1b0,legogame/techno.cpp:_VuVec_Down,16,const VuVec
+0x7fd1c0,legogame/techno.cpp:_VuVec_Zero,16,const VuVec
 0x7fd1d0,_TechnoRegistrationName,4,const char *
 0x7fd1d4,_dat_007fd1d4,12,u8[12]
 0x7fd1e0,_dat_007fd1e0,4,const char *
 0x7fd1e4,_TeleportConfigData,100,
 0x7fd248,_teleport_gizmotype_id,4,i32
-0x7fd24c,_dat_007fd24c,100,u8[100]
+0x7fd250,legogame/teleport.cpp:_VuVec_X,16,const VuVec
+0x7fd260,legogame/teleport.cpp:_VuVec_Y,16,const VuVec
+0x7fd270,legogame/teleport.cpp:_VuVec_Z,16,const VuVec
+0x7fd280,legogame/teleport.cpp:_VuVec_Up,16,const VuVec
+0x7fd290,legogame/teleport.cpp:_VuVec_Down,16,const VuVec
+0x7fd2a0,legogame/teleport.cpp:_VuVec_Zero,16,const VuVec
 0x7fd2b0,_dat_007fd2b0,4,const char *
 0x7fd2b4,_TextCrawlLsw,16,struct text_crawl_view_s
 0x007fd2c8,_Text_TableMenu,1336,TEXTENTRY[167]
@@ -38038,22 +38269,47 @@ address,symbol,size,ctype
 0x007ff950,_Game_LanguageList,56,LANGUAGEDATA[7]
 0x7ff988,_dat_007ff988,8,u8[8]
 0x7ff990,_dat_007ff990,4,const char *
-0x7ff994,_dat_007ff994,108,u8[108]
+0x7ff9a0,legogame/text.cpp:_VuVec_X,16,const VuVec
+0x7ff9b0,legogame/text.cpp:_VuVec_Y,16,const VuVec
+0x7ff9c0,legogame/text.cpp:_VuVec_Z,16,const VuVec
+0x7ff9d0,legogame/text.cpp:_VuVec_Up,16,const VuVec
+0x7ff9e0,legogame/text.cpp:_VuVec_Down,16,const VuVec
+0x7ff9f0,legogame/text.cpp:_VuVec_Zero,16,const VuVec
 0x7ffa00,_dat_007ffa00,4,const char *
-0x7ffa04,_dat_007ffa04,108,u8[108]
+0x7ffa10,legogame/thermaldetonators.cpp:_VuVec_X,16,const VuVec
+0x7ffa20,legogame/thermaldetonators.cpp:_VuVec_Y,16,const VuVec
+0x7ffa30,legogame/thermaldetonators.cpp:_VuVec_Z,16,const VuVec
+0x7ffa40,legogame/thermaldetonators.cpp:_VuVec_Up,16,const VuVec
+0x7ffa50,legogame/thermaldetonators.cpp:_VuVec_Down,16,const VuVec
+0x7ffa60,legogame/thermaldetonators.cpp:_VuVec_Zero,16,const VuVec
 0x007ffa70,_TightRopeRegistryName,4,char *
 0x7ffa74,_dat_007ffa74,12,u8[12]
 0x7ffa80,_dat_007ffa80,4,const char *
 0x7ffa84,_TorpedoStealTimer,4,f32
 0x7ffa88,_TorpedoStealRange,4,f32
-0x7ffa8c,_dat_007ffa8c,100,u8[100]
+0x7ffa90,legogame/tightrope.cpp:_VuVec_X,16,const VuVec
+0x7ffaa0,legogame/tightrope.cpp:_VuVec_Y,16,const VuVec
+0x7ffab0,legogame/tightrope.cpp:_VuVec_Z,16,const VuVec
+0x7ffac0,legogame/tightrope.cpp:_VuVec_Up,16,const VuVec
+0x7ffad0,legogame/tightrope.cpp:_VuVec_Down,16,const VuVec
+0x7ffae0,legogame/tightrope.cpp:_VuVec_Zero,16,const VuVec
 0x7ffaf0,_dat_007ffaf0,4,const char *
 0x7ffaf4,_traffic_portalling,4,i32
 0x7ffaf8,_TrafficAnim_ConfigKeywords,16,NUFPCOMJMP[2]
 0x7ffb08,_Traffic_ConfigKeywords,48,NUFPCOMJMP[6]
-0x7ffb38,_dat_007ffb38,104,u8[104]
+0x7ffb40,legogame/traffic.cpp:_VuVec_X,16,const VuVec
+0x7ffb50,legogame/traffic.cpp:_VuVec_Y,16,const VuVec
+0x7ffb60,legogame/traffic.cpp:_VuVec_Z,16,const VuVec
+0x7ffb70,legogame/traffic.cpp:_VuVec_Up,16,const VuVec
+0x7ffb80,legogame/traffic.cpp:_VuVec_Down,16,const VuVec
+0x7ffb90,legogame/traffic.cpp:_VuVec_Zero,16,const VuVec
 0x7ffba0,_dat_007ffba0,4,const char *
-0x7ffba4,_dat_007ffba4,108,u8[108]
+0x7ffbb0,legogame/transform.cpp:_VuVec_X,16,const VuVec
+0x7ffbc0,legogame/transform.cpp:_VuVec_Y,16,const VuVec
+0x7ffbd0,legogame/transform.cpp:_VuVec_Z,16,const VuVec
+0x7ffbe0,legogame/transform.cpp:_VuVec_Up,16,const VuVec
+0x7ffbf0,legogame/transform.cpp:_VuVec_Down,16,const VuVec
+0x7ffc00,legogame/transform.cpp:_VuVec_Zero,16,const VuVec
 0x7ffc10,_dat_007ffc10,4,const char *
 0x7ffc14,_ZipUpHookOffset,12,NUVEC
 0x7ffc20,_zipup_gizmotype_id,4,i32
@@ -38161,24 +38417,12 @@ address,symbol,size,ctype
 0x7fffe4,_gunshipb_seekmom,4,f32
 0x7fffe8,_gunshipb_seekmomseek,4,f32
 0x007fffec,_GUNSHIPAHACK,4,i32
-0x800004,_dat_00800004,4,u8[4]
-0x800008,_dat_00800008,4,u8[4]
-0x80000c,_dat_0080000c,4,u8[4]
-0x800014,_dat_00800014,4,u8[4]
-0x800018,_dat_00800018,4,u8[4]
-0x80001c,_dat_0080001c,4,u8[4]
-0x800020,_dat_00800020,4,u8[4]
-0x800024,_dat_00800024,4,u8[4]
-0x800028,_dat_00800028,4,u8[4]
-0x80002c,_dat_0080002c,4,u8[4]
-0x800030,_dat_00800030,4,u8[4]
-0x800034,_dat_00800034,4,u8[4]
-0x800038,_dat_00800038,4,u8[4]
-0x80003c,_dat_0080003c,4,u8[4]
-0x800040,_dat_00800040,4,u8[4]
-0x800044,_dat_00800044,4,u8[4]
-0x800048,_dat_00800048,4,u8[4]
-0x80004c,_dat_0080004c,4,u8[4]
+0x7ffff0,legogame/episodeII.cpp:_VuVec_X,16,const VuVec
+0x800000,legogame/episodeII.cpp:_VuVec_Y,16,const VuVec
+0x800010,legogame/episodeII.cpp:_VuVec_Z,16,const VuVec
+0x800020,legogame/episodeII.cpp:_VuVec_Up,16,const VuVec
+0x800030,legogame/episodeII.cpp:_VuVec_Down,16,const VuVec
+0x800040,legogame/episodeII.cpp:_VuVec_Zero,16,const VuVec
 0x800050,_KaminoDiscoTileTime,4,f32
 0x800054,_KaminoDiscoTileRadius,4,f32
 0x800058,_KaminoShipSeekRate,4,f32
@@ -38207,14 +38451,12 @@ address,symbol,size,ctype
 0x8000bc,_VaderA_TimeLimits,12,f32[3]
 0x8000c8,_vadar_cam_pos,12,NUVEC
 0x8000d4,_vadar_cam_tgt,12,NUVEC
-0x8000e0,_dat_008000e0,4,u8[4]
-0x8000e4,_dat_008000e4,4,u8[4]
-0x8000e8,_dat_008000e8,4,u8[4]
-0x8000ec,_dat_008000ec,4,u8[4]
-0x8000f0,_dat_008000f0,4,u8[4]
-0x8000f4,_dat_008000f4,4,u8[4]
-0x8000f8,_dat_008000f8,4,u8[4]
-0x8000fc,_dat_008000fc,68,u8[68]
+0x8000e0,legogame/episodeIII.cpp:_VuVec_X,16,const VuVec
+0x8000f0,legogame/episodeIII.cpp:_VuVec_Y,16,const VuVec
+0x800100,legogame/episodeIII.cpp:_VuVec_Z,16,const VuVec
+0x800110,legogame/episodeIII.cpp:_VuVec_Up,16,const VuVec
+0x800120,legogame/episodeIII.cpp:_VuVec_Down,16,const VuVec
+0x800130,legogame/episodeIII.cpp:_VuVec_Zero,16,const VuVec
 0x800140,_dat_00800140,4,const char *
 0x800144,_test_tb,4,i32
 0x800148,_TrenchLaneOffset,4,f32
@@ -38236,8 +38478,12 @@ address,symbol,size,ctype
 0x800214,_spotLightB_yrot,8,f32[2]
 0x80021c,_spotLightB_zrot,8,f32[2]
 0x800224,_melee_wavePhase,1,i8
-0x800225,_dat_00800225,95,u8[95]
-0x800284,_dat_00800284,12,u8[12]
+0x800230,legogame/episodeIV.cpp:_VuVec_X,16,const VuVec
+0x800240,legogame/episodeIV.cpp:_VuVec_Y,16,const VuVec
+0x800250,legogame/episodeIV.cpp:_VuVec_Z,16,const VuVec
+0x800260,legogame/episodeIV.cpp:_VuVec_Up,16,const VuVec
+0x800270,legogame/episodeIV.cpp:_VuVec_Down,16,const VuVec
+0x800280,legogame/episodeIV.cpp:_VuVec_Zero,16,const VuVec
 0x800290,_maxrotspd,12,i32[3]
 0x80029c,?pos@?1??CloudCityTrapA_Update@@9@4Unuvec_s@@A,12,
 0x8002a8,_dat_008002a8,8,u8[8]
@@ -38255,13 +38501,23 @@ address,symbol,size,ctype
 0x8002dc,_SarlaccDiscoSeek,4,f32
 0x8002e0,_SarlaccDiscoTime,4,f32
 0x8002e4,_SarlaccDiscoBaseOffset,4,f32
-0x8002e8,_dat_008002e8,104,u8[104]
+0x8002f0,legogame/episodeV.cpp:_VuVec_X,16,const VuVec
+0x800300,legogame/episodeV.cpp:_VuVec_Y,16,const VuVec
+0x800310,legogame/episodeV.cpp:_VuVec_Z,16,const VuVec
+0x800320,legogame/episodeV.cpp:_VuVec_Up,16,const VuVec
+0x800330,legogame/episodeV.cpp:_VuVec_Down,16,const VuVec
+0x800340,legogame/episodeV.cpp:_VuVec_Zero,16,const VuVec
 0x800350,_SarlaccDiscoTimeout,4,f32
 0x800354,_SarlaccDiscoRadius,4,f32
 0x800358,_EndorBattleAPartTime,4,f32
 0x80035c,_EndorBattleAPartTimer,4,f32
 0x800360,_dat_00800360,4,const char *
-0x800364,_dat_00800364,108,u8[108]
+0x800370,legogame/episodeVI.cpp:_VuVec_X,16,const VuVec
+0x800380,legogame/episodeVI.cpp:_VuVec_Y,16,const VuVec
+0x800390,legogame/episodeVI.cpp:_VuVec_Z,16,const VuVec
+0x8003a0,legogame/episodeVI.cpp:_VuVec_Up,16,const VuVec
+0x8003b0,legogame/episodeVI.cpp:_VuVec_Down,16,const VuVec
+0x8003c0,legogame/episodeVI.cpp:_VuVec_Zero,16,const VuVec
 0x8003d0,_dat_008003d0,4,const char *
 0x8003d4,_dat_008003d4,80,u8[80]
 0x800424,_dat_00800424,28,u8[28]
@@ -38297,8 +38553,12 @@ address,symbol,size,ctype
 0x008007a0,_pc_file_handles,128,HANDLE[32]
 0x00800820,_NuThreadDisableThreadSwap,4,void (__cdecl *)(void)
 0x00800824,_NuThreadEnableThreadSwap,4,void (__cdecl *)(void)
-0x800828,_dat_00800828,100,u8[100]
-0x80088c,_dat_0080088c,4,u8[4]
+0x800830,nu2api/nucore_pc_includes.cpp:_VuVec_X,16,const VuVec
+0x800840,nu2api/nucore_pc_includes.cpp:_VuVec_Y,16,const VuVec
+0x800850,nu2api/nucore_pc_includes.cpp:_VuVec_Z,16,const VuVec
+0x800860,nu2api/nucore_pc_includes.cpp:_VuVec_Up,16,const VuVec
+0x800870,nu2api/nucore_pc_includes.cpp:_VuVec_Down,16,const VuVec
+0x800880,nu2api/nucore_pc_includes.cpp:_VuVec_Zero,16,const VuVec
 0x800890,_CutSceneSingleStreamBuffer,4,i32
 0x800894,_CutSceneUpdateCameras,4,i32
 0x800898,_CutSceneRenderRigids,4,i32
@@ -38311,7 +38571,13 @@ address,symbol,size,ctype
 0x8008b4,_CutLocatorSfxFilter,2,char[2]
 0x8008b8,_CutLocatorFilter,3,char[3]
 0x8008bc,_CutLocatorScaleFilter,4,char[4]
-0x8008c0,_dat_008008c0,128,u8[128]
+0x8008c0,_dat_008008c0,32,u8[32]
+0x8008e0,nu2api/cutscene_include.cpp:_VuVec_X,16,const VuVec
+0x8008f0,nu2api/cutscene_include.cpp:_VuVec_Y,16,const VuVec
+0x800900,nu2api/cutscene_include.cpp:_VuVec_Z,16,const VuVec
+0x800910,nu2api/cutscene_include.cpp:_VuVec_Up,16,const VuVec
+0x800920,nu2api/cutscene_include.cpp:_VuVec_Down,16,const VuVec
+0x800930,nu2api/cutscene_include.cpp:_VuVec_Zero,16,const VuVec
 0x00800940,_MenuSFX,4,i32
 0x00800944,_GameMenuLevel,4,i32
 0x00800948,_MenuLanguages,4,i32
@@ -38428,8 +38694,12 @@ address,symbol,size,ctype
 0x8015f4,_MenuPromptPositionScale,4,f32
 0x008015f8,_TextInputButtonGlyphs,48,const char *[12]
 0x00801628,_TextInputAxisGlyphs,16,const char *[4]
-0x801638,_dat_00801638,76,u8[76]
-0x801684,_dat_00801684,28,u8[28]
+0x801640,gameapi/gamemenuall.cpp:_VuVec_X,16,const VuVec
+0x801650,gameapi/gamemenuall.cpp:_VuVec_Y,16,const VuVec
+0x801660,gameapi/gamemenuall.cpp:_VuVec_Z,16,const VuVec
+0x801670,gameapi/gamemenuall.cpp:_VuVec_Up,16,const VuVec
+0x801680,gameapi/gamemenuall.cpp:_VuVec_Down,16,const VuVec
+0x801690,gameapi/gamemenuall.cpp:_VuVec_Zero,16,const VuVec
 0x8016a0,_MenuAutoSaveCancelFirst,1,u8
 0x008016a8,_HubButtonStringBuffer,72,char[72]
 0x8016f0,_dat_008016f0,4,const char *
@@ -38474,7 +38744,12 @@ address,symbol,size,ctype
 0x801d54,_AIPathDefaultChecks,4,i32
 0x801d58,_dat_00801d58,8,u8[8]
 0x801d60,_dat_00801d60,4,const char *
-0x801d64,_dat_00801d64,108,u8[108]
+0x801d70,legoapi/buffers.cpp:_VuVec_X,16,const VuVec
+0x801d80,legoapi/buffers.cpp:_VuVec_Y,16,const VuVec
+0x801d90,legoapi/buffers.cpp:_VuVec_Z,16,const VuVec
+0x801da0,legoapi/buffers.cpp:_VuVec_Up,16,const VuVec
+0x801db0,legoapi/buffers.cpp:_VuVec_Down,16,const VuVec
+0x801dc0,legoapi/buffers.cpp:_VuVec_Zero,16,const VuVec
 0x00801dd0,??_R0?AVNetListenerInterface@@@8,35,
 0x00801df4,??_R0?AVAINet@@@8,20,
 0x801e08,_tSockCAM,4,const char *
@@ -38512,9 +38787,19 @@ address,symbol,size,ctype
 0x8020d4,_MusicOnFlag,4,i32
 0x8020d8,_CurrentMusicPair_Quiet,4,i32
 0x8020dc,_last_currentmusicpair_quiet,4,i32
-0x8020e0,_dat_008020e0,96,u8[96]
+0x8020e0,legoapi/audio.cpp:_VuVec_X,16,const VuVec
+0x8020f0,legoapi/audio.cpp:_VuVec_Y,16,const VuVec
+0x802100,legoapi/audio.cpp:_VuVec_Z,16,const VuVec
+0x802110,legoapi/audio.cpp:_VuVec_Up,16,const VuVec
+0x802120,legoapi/audio.cpp:_VuVec_Down,16,const VuVec
+0x802130,legoapi/audio.cpp:_VuVec_Zero,16,const VuVec
 0x802140,_dat_00802140,4,const char *
-0x802144,_dat_00802144,108,u8[108]
+0x802150,legoapi/timing.cpp:_VuVec_X,16,const VuVec
+0x802160,legoapi/timing.cpp:_VuVec_Y,16,const VuVec
+0x802170,legoapi/timing.cpp:_VuVec_Z,16,const VuVec
+0x802180,legoapi/timing.cpp:_VuVec_Up,16,const VuVec
+0x802190,legoapi/timing.cpp:_VuVec_Down,16,const VuVec
+0x8021a0,legoapi/timing.cpp:_VuVec_Zero,16,const VuVec
 0x8021b0,_dat_008021b0,4,const char *
 0x008021b4,_GameCam,4,GAMECAMERA *
 0x8021b8,_LEGOCAMMODE_DOORCUT,4,i32
@@ -38527,7 +38812,12 @@ address,symbol,size,ctype
 0x802200,_GameCamShakeRetarget,4,f32
 0x802204,_GameCamShakeDirSeek,4,f32
 0x802208,_GameCamShakeOffsetSeek,4,f32
-0x80220c,_dat_0080220c,100,u8[100]
+0x802210,legoapi/camera.cpp:_VuVec_X,16,const VuVec
+0x802220,legoapi/camera.cpp:_VuVec_Y,16,const VuVec
+0x802230,legoapi/camera.cpp:_VuVec_Z,16,const VuVec
+0x802240,legoapi/camera.cpp:_VuVec_Up,16,const VuVec
+0x802250,legoapi/camera.cpp:_VuVec_Down,16,const VuVec
+0x802260,legoapi/camera.cpp:_VuVec_Zero,16,const VuVec
 0x802270,_dat_00802270,4,const char *
 0x802274,_GAMEPAD_START,4,u32
 0x802278,_GAMEPAD_JUMP,4,u32
@@ -38546,7 +38836,12 @@ address,symbol,size,ctype
 0x008022c0,_GAMEPAD_LIFT,4,i32
 0x8022c4,_GAMEPAD_MENUSELECT,4,u32
 0x8022c8,_GAMEPAD_MENUCANCEL,4,u32
-0x8022cc,_dat_008022cc,100,u8[100]
+0x8022d0,legoapi/gamepads.cpp:_VuVec_X,16,const VuVec
+0x8022e0,legoapi/gamepads.cpp:_VuVec_Y,16,const VuVec
+0x8022f0,legoapi/gamepads.cpp:_VuVec_Z,16,const VuVec
+0x802300,legoapi/gamepads.cpp:_VuVec_Up,16,const VuVec
+0x802310,legoapi/gamepads.cpp:_VuVec_Down,16,const VuVec
+0x802320,legoapi/gamepads.cpp:_VuVec_Zero,16,const VuVec
 0x802330,_dat_00802330,4,const char *
 0x00802334,_Text_ErrorString,4,char *
 0x00802338,_txt_NULL,4,char *
@@ -38572,7 +38867,12 @@ address,symbol,size,ctype
 0x802390,_TextCrawlBlue,1,u8
 0x802394,_TextCrawlGreen,4,u32
 0x802398,_TextCrawlRotateX,2,u16
-0x80239a,_dat_0080239a,102,u8[102]
+0x8023a0,legoapi/text.cpp:_VuVec_X,16,const VuVec
+0x8023b0,legoapi/text.cpp:_VuVec_Y,16,const VuVec
+0x8023c0,legoapi/text.cpp:_VuVec_Z,16,const VuVec
+0x8023d0,legoapi/text.cpp:_VuVec_Up,16,const VuVec
+0x8023e0,legoapi/text.cpp:_VuVec_Down,16,const VuVec
+0x8023f0,legoapi/text.cpp:_VuVec_Zero,16,const VuVec
 0x00802400,_Text_LanguageList_Default,56,LANGUAGEDATA[7]
 0x802438,_dat_00802438,8,u8[8]
 0x802440,_dat_00802440,4,const char *
@@ -38584,13 +38884,12 @@ address,symbol,size,ctype
 0x00802460,_grapple_gizmotype_id,4,i32
 0x00802464,_GrappleCurvedRopeEnabled,4,i32
 0x00802468,_GrappleRopeSeekRates,24,f32[6]
-0x802484,_dat_00802484,8,u8[8]
-0x80248c,_dat_0080248c,8,u8[8]
-0x802494,_dat_00802494,8,u8[8]
-0x80249c,_dat_0080249c,16,u8[16]
-0x8024ac,_dat_008024ac,8,u8[8]
-0x8024b4,_dat_008024b4,8,u8[8]
-0x8024bc,_dat_008024bc,36,u8[36]
+0x802480,legoapi/grapples.cpp:_VuVec_X,16,const VuVec
+0x802490,legoapi/grapples.cpp:_VuVec_Y,16,const VuVec
+0x8024a0,legoapi/grapples.cpp:_VuVec_Z,16,const VuVec
+0x8024b0,legoapi/grapples.cpp:_VuVec_Up,16,const VuVec
+0x8024c0,legoapi/grapples.cpp:_VuVec_Down,16,const VuVec
+0x8024d0,legoapi/grapples.cpp:_VuVec_Zero,16,const VuVec
 0x8024e0,_GizmoRegistryGrapplesNamePtr,4,char *
 0x8024e4,_dat_008024e4,12,u8[12]
 0x8024f0,_dat_008024f0,4,const char *
@@ -38605,24 +38904,44 @@ address,symbol,size,ctype
 0x0080253c,_qseed,4,i32
 0x802540,_dco_id,4,i32
 0x802544,_dco_reflectcoord,4,f32
-0x802548,_dat_00802548,104,u8[104]
+0x802550,legoapi/utilities.cpp:_VuVec_X,16,const VuVec
+0x802560,legoapi/utilities.cpp:_VuVec_Y,16,const VuVec
+0x802570,legoapi/utilities.cpp:_VuVec_Z,16,const VuVec
+0x802580,legoapi/utilities.cpp:_VuVec_Up,16,const VuVec
+0x802590,legoapi/utilities.cpp:_VuVec_Down,16,const VuVec
+0x8025a0,legoapi/utilities.cpp:_VuVec_Zero,16,const VuVec
 0x8025b0,_dat_008025b0,4,const char *
 0x8025b4,_LEGOTHINGSSCENE_TER_SPINBASE,4,i32
 0x8025b8,_LEGOTHINGSSCENE_TER_SPINARM,4,i32
 0x8025bc,_GizSpinnerGDeb_Fail,6,i16[3]
 0x008025c4,_SpinnerOutputBuffer,14,char[14]
 0x8025d4,_spinner_gizmotype_id,4,i32
-0x8025d8,_dat_008025d8,104,u8[104]
+0x8025e0,legoapi/gizspinner.cpp:_VuVec_X,16,const VuVec
+0x8025f0,legoapi/gizspinner.cpp:_VuVec_Y,16,const VuVec
+0x802600,legoapi/gizspinner.cpp:_VuVec_Z,16,const VuVec
+0x802610,legoapi/gizspinner.cpp:_VuVec_Up,16,const VuVec
+0x802620,legoapi/gizspinner.cpp:_VuVec_Down,16,const VuVec
+0x802630,legoapi/gizspinner.cpp:_VuVec_Zero,16,const VuVec
 0x802640,_dat_00802640,4,const char *
 0x00802644,_obstacle_gizmotype_id,4,i32
 0x802684,_GizObstacleUpdateFns,32,void (__cdecl *[8])(GIZOBSTACLE *)
-0x8026a4,_dat_008026a4,108,u8[108]
+0x8026b0,legoapi/gizobstacle.cpp:_VuVec_X,16,const VuVec
+0x8026c0,legoapi/gizobstacle.cpp:_VuVec_Y,16,const VuVec
+0x8026d0,legoapi/gizobstacle.cpp:_VuVec_Z,16,const VuVec
+0x8026e0,legoapi/gizobstacle.cpp:_VuVec_Up,16,const VuVec
+0x8026f0,legoapi/gizobstacle.cpp:_VuVec_Down,16,const VuVec
+0x802700,legoapi/gizobstacle.cpp:_VuVec_Zero,16,const VuVec
 0x802710,_GizObstacleRegistrationNamePtr,4,const char *
 0x802714,_dat_00802714,12,u8[12]
 0x802720,_dat_00802720,4,const char *
 0x00802724,_gizmoerrorlogsize,4,i32
 0x802728,_Default_ADDGIZMOTYPE,120,ADD_GIZMO_CONFIG_TYPE_PC
-0x8027a0,_dat_008027a0,96,u8[96]
+0x8027a0,legoapi/gizmo.cpp:_VuVec_X,16,const VuVec
+0x8027b0,legoapi/gizmo.cpp:_VuVec_Y,16,const VuVec
+0x8027c0,legoapi/gizmo.cpp:_VuVec_Z,16,const VuVec
+0x8027d0,legoapi/gizmo.cpp:_VuVec_Up,16,const VuVec
+0x8027e0,legoapi/gizmo.cpp:_VuVec_Down,16,const VuVec
+0x8027f0,legoapi/gizmo.cpp:_VuVec_Zero,16,const VuVec
 0x802800,_GizmoInfoVersion,4,i32
 0x802804,_dat_00802804,12,u8[12]
 0x802810,_dat_00802810,4,const char *
@@ -38666,27 +38985,51 @@ address,symbol,size,ctype
 0x008028a8,_LEGOCONTEXT_BUCK,4,i32
 0x008028ac,_LEGOCONTEXT_WHIP,4,i32
 0x8028b0,_LegoContextNetWait,4,i32
-0x8028b4,_dat_008028b4,52,u8[52]
-0x8028e8,_dat_008028e8,56,u8[56]
+0x8028c0,legoapi/characters.cpp:_VuVec_X,16,const VuVec
+0x8028d0,legoapi/characters.cpp:_VuVec_Y,16,const VuVec
+0x8028e0,legoapi/characters.cpp:_VuVec_Z,16,const VuVec
+0x8028f0,legoapi/characters.cpp:_VuVec_Up,16,const VuVec
+0x802900,legoapi/characters.cpp:_VuVec_Down,16,const VuVec
+0x802910,legoapi/characters.cpp:_VuVec_Zero,16,const VuVec
 0x802920,_dat_00802920,4,const char *
 0x802924,_drawcharicon_i_panel,4,i32
 0x802928,_AreaIconPathPrivate,64,char[64]
 0x802968,_GCDATA_DEFAULT,288,PLAYERCHARACTERCONFIG
-0x802a88,_dat_00802a88,104,u8[104]
+0x802a90,legogame/game.cpp:_VuVec_X,16,const VuVec
+0x802aa0,legogame/game.cpp:_VuVec_Y,16,const VuVec
+0x802ab0,legogame/game.cpp:_VuVec_Z,16,const VuVec
+0x802ac0,legogame/game.cpp:_VuVec_Up,16,const VuVec
+0x802ad0,legogame/game.cpp:_VuVec_Down,16,const VuVec
+0x802ae0,legogame/game.cpp:_VuVec_Zero,16,const VuVec
 0x802af0,_dat_00802af0,4,const char *
 0x802af4,_SuperStoryEpisode,4,i32
 0x802af8,_pause_i_pad,4,i32
-0x802afc,_dat_00802afc,100,u8[100]
+0x802b00,legoapi/gamestructure.cpp:_VuVec_X,16,const VuVec
+0x802b10,legoapi/gamestructure.cpp:_VuVec_Y,16,const VuVec
+0x802b20,legoapi/gamestructure.cpp:_VuVec_Z,16,const VuVec
+0x802b30,legoapi/gamestructure.cpp:_VuVec_Up,16,const VuVec
+0x802b40,legoapi/gamestructure.cpp:_VuVec_Down,16,const VuVec
+0x802b50,legoapi/gamestructure.cpp:_VuVec_Zero,16,const VuVec
 0x802b60,_dat_00802b60,4,const char *
 0x802b64,_grapple_attach_frames,1,u8
-0x802b65,_dat_00802b65,107,u8[107]
+0x802b70,legoapi/gameobjects.cpp:_VuVec_X,16,const VuVec
+0x802b80,legoapi/gameobjects.cpp:_VuVec_Y,16,const VuVec
+0x802b90,legoapi/gameobjects.cpp:_VuVec_Z,16,const VuVec
+0x802ba0,legoapi/gameobjects.cpp:_VuVec_Up,16,const VuVec
+0x802bb0,legoapi/gameobjects.cpp:_VuVec_Down,16,const VuVec
+0x802bc0,legoapi/gameobjects.cpp:_VuVec_Zero,16,const VuVec
 0x802bd0,_dat_00802bd0,4,const char *
 0x00802bd4,_DEFAULT_PLAYERHITPOINTS,4,i32
 0x00802bd8,_PlayerID,8,i32[2]
 0x802be0,_SuperCarryPlayerRgb,6,u8[2][3]
 0x00802be8,_TOGGLEHOLDTIME,4,f32
 0x802bec,_TOGGLEREPEATTIME,4,f32
-0x802bf0,_dat_00802bf0,96,u8[96]
+0x802bf0,legoapi/worldinfo.cpp:_VuVec_X,16,const VuVec
+0x802c00,legoapi/worldinfo.cpp:_VuVec_Y,16,const VuVec
+0x802c10,legoapi/worldinfo.cpp:_VuVec_Z,16,const VuVec
+0x802c20,legoapi/worldinfo.cpp:_VuVec_Up,16,const VuVec
+0x802c30,legoapi/worldinfo.cpp:_VuVec_Down,16,const VuVec
+0x802c40,legoapi/worldinfo.cpp:_VuVec_Zero,16,const VuVec
 0x802c50,_dat_00802c50,4,const char *
 0x00802c54,_WORLD,4,WORLDINFO *
 0x00802c58,_LWORLD,4,WORLDINFO *
@@ -38695,8 +39038,12 @@ address,symbol,size,ctype
 0x802c64,_dat_00802c64,4,u8[4]
 0x00802c68,_level_already_loaded,4,i32
 0x00802c6c,_reset_load,4,i32
-0x802c70,_dat_00802c70,20,u8[20]
-0x802c84,_dat_00802c84,76,u8[76]
+0x802c70,legoapi/gamemessages.cpp:_VuVec_X,16,const VuVec
+0x802c80,legoapi/gamemessages.cpp:_VuVec_Y,16,const VuVec
+0x802c90,legoapi/gamemessages.cpp:_VuVec_Z,16,const VuVec
+0x802ca0,legoapi/gamemessages.cpp:_VuVec_Up,16,const VuVec
+0x802cb0,legoapi/gamemessages.cpp:_VuVec_Down,16,const VuVec
+0x802cc0,legoapi/gamemessages.cpp:_VuVec_Zero,16,const VuVec
 0x802cd0,_dat_00802cd0,4,const char *
 0x802cd4,_dat_00802cd4,4,u8[4]
 0x802cd8,_AddGameMsg_Default,80,ADD_GAME_MESSAGE
@@ -38707,7 +39054,12 @@ address,symbol,size,ctype
 0x802d9c,_BigJump_LandActionFn,4,i32 (__cdecl *)(GAMEOBJECT *)
 0x802da0,_SLAMJUMPSPEED,4,f32
 0x802da4,_SLAMGRAVITY,4,f32
-0x802da8,_dat_00802da8,104,u8[104]
+0x802db0,legoapi/jumping.cpp:_VuVec_X,16,const VuVec
+0x802dc0,legoapi/jumping.cpp:_VuVec_Y,16,const VuVec
+0x802dd0,legoapi/jumping.cpp:_VuVec_Z,16,const VuVec
+0x802de0,legoapi/jumping.cpp:_VuVec_Up,16,const VuVec
+0x802df0,legoapi/jumping.cpp:_VuVec_Down,16,const VuVec
+0x802e00,legoapi/jumping.cpp:_VuVec_Zero,16,const VuVec
 0x802e10,_dat_00802e10,4,const char *
 0x00802e14,_FinishLoop_On,4,i32
 0x802e18,_RenderBackdropTargetBottomB,4,f32
@@ -38716,7 +39068,12 @@ address,symbol,size,ctype
 0x802e24,_ScreenPauseFadeSpeed,4,f32
 0x802e28,_dat_00802e28,8,u8[8]
 0x00802e30,_clear_screen_onstill,4,i32
-0x802e34,_dat_00802e34,108,u8[108]
+0x802e40,legoapi/fade.cpp:_VuVec_X,16,const VuVec
+0x802e50,legoapi/fade.cpp:_VuVec_Y,16,const VuVec
+0x802e60,legoapi/fade.cpp:_VuVec_Z,16,const VuVec
+0x802e70,legoapi/fade.cpp:_VuVec_Up,16,const VuVec
+0x802e80,legoapi/fade.cpp:_VuVec_Down,16,const VuVec
+0x802e90,legoapi/fade.cpp:_VuVec_Zero,16,const VuVec
 0x802ea0,_fade,8,Fade
 0x802ea8,_fadeWipe,8,FadeWipe
 0x802eb0,_fadeStillWipe,8,FadeStillWipe
@@ -38737,19 +39094,31 @@ address,symbol,size,ctype
 0x00802f5c,_BlowupOutputNames,12,char *[3]
 0x802f68,_flagremaptab,256,u32[32][2]
 0x803068,_GizmoBlowupHitMultiplier,4,GIZMO_BLOWUP_HIT_MULTIPLIER_STORAGE
-0x80306c,_dat_0080306c,32,u8[32]
-0x80308c,_dat_0080308c,68,u8[68]
+0x803070,legoapi/gizmoblowups.cpp:_VuVec_X,16,const VuVec
+0x803080,legoapi/gizmoblowups.cpp:_VuVec_Y,16,const VuVec
+0x803090,legoapi/gizmoblowups.cpp:_VuVec_Z,16,const VuVec
+0x8030a0,legoapi/gizmoblowups.cpp:_VuVec_Up,16,const VuVec
+0x8030b0,legoapi/gizmoblowups.cpp:_VuVec_Down,16,const VuVec
+0x8030c0,legoapi/gizmoblowups.cpp:_VuVec_Zero,16,const VuVec
 0x8030d0,_GizmoRegistryNewBlowupNamePtr,4,char *
 0x8030d4,_dat_008030d4,12,u8[12]
 0x8030e0,_dat_008030e0,4,const char *
 0x8030e4,_LedgeTerrain_CheckAnims,4,i32
 0x8030e8,_LEDGETERRAINLOOKAHEAD,4,f32
 0x8030ec,_ClimbNormalProbeCount,4,i32
-0x8030f0,_dat_008030f0,96,u8[96]
+0x8030f0,legoapi/climbing.cpp:_VuVec_X,16,const VuVec
+0x803100,legoapi/climbing.cpp:_VuVec_Y,16,const VuVec
+0x803110,legoapi/climbing.cpp:_VuVec_Z,16,const VuVec
+0x803120,legoapi/climbing.cpp:_VuVec_Up,16,const VuVec
+0x803130,legoapi/climbing.cpp:_VuVec_Down,16,const VuVec
+0x803140,legoapi/climbing.cpp:_VuVec_Zero,16,const VuVec
 0x803150,_dat_00803150,4,const char *
-0x803154,_dat_00803154,64,u8[64]
-0x803194,_dat_00803194,40,u8[40]
-0x8031bc,_dat_008031bc,4,u8[4]
+0x803160,legoapi/guidelines.cpp:_VuVec_X,16,const VuVec
+0x803170,legoapi/guidelines.cpp:_VuVec_Y,16,const VuVec
+0x803180,legoapi/guidelines.cpp:_VuVec_Z,16,const VuVec
+0x803190,legoapi/guidelines.cpp:_VuVec_Up,16,const VuVec
+0x8031a0,legoapi/guidelines.cpp:_VuVec_Down,16,const VuVec
+0x8031b0,legoapi/guidelines.cpp:_VuVec_Zero,16,const VuVec
 0x008031c0,_GuideLineRegistryName,4,char *
 0x8031c4,_dat_008031c4,12,u8[12]
 0x8031d0,_dat_008031d0,4,const char *
@@ -38758,17 +39127,30 @@ address,symbol,size,ctype
 0x803240,_TubeGizmoName,4,const char *
 0x803244,_dat_00803244,12,u8[12]
 0x803250,_dat_00803250,4,const char *
-0x803254,_dat_00803254,48,u8[48]
-0x803284,_dat_00803284,16,u8[16]
-0x803294,_dat_00803294,44,u8[44]
+0x803260,legoapi/tubes.cpp:_VuVec_X,16,const VuVec
+0x803270,legoapi/tubes.cpp:_VuVec_Y,16,const VuVec
+0x803280,legoapi/tubes.cpp:_VuVec_Z,16,const VuVec
+0x803290,legoapi/tubes.cpp:_VuVec_Up,16,const VuVec
+0x8032a0,legoapi/tubes.cpp:_VuVec_Down,16,const VuVec
+0x8032b0,legoapi/tubes.cpp:_VuVec_Zero,16,const VuVec
 0x8032c0,_dat_008032c0,4,const char *
 0x008032c4,_CheatSystemPtr,4,CHEATSYSTEM *
 0x8032c8,_CHEAT_POWERUPTIME,4,f32
 0x008032cc,_ONEPLAYERPOWERUPS,4,i32
-0x8032d0,_dat_008032d0,96,u8[96]
+0x8032d0,legoapi/cheats.cpp:_VuVec_X,16,const VuVec
+0x8032e0,legoapi/cheats.cpp:_VuVec_Y,16,const VuVec
+0x8032f0,legoapi/cheats.cpp:_VuVec_Z,16,const VuVec
+0x803300,legoapi/cheats.cpp:_VuVec_Up,16,const VuVec
+0x803310,legoapi/cheats.cpp:_VuVec_Down,16,const VuVec
+0x803320,legoapi/cheats.cpp:_VuVec_Zero,16,const VuVec
 0x803330,_dat_00803330,4,const char *
 0x803334,_ExplosionKnockbackScale,4,f32
-0x803338,_dat_00803338,104,u8[104]
+0x803340,legoapi/explosions.cpp:_VuVec_X,16,const VuVec
+0x803350,legoapi/explosions.cpp:_VuVec_Y,16,const VuVec
+0x803360,legoapi/explosions.cpp:_VuVec_Z,16,const VuVec
+0x803370,legoapi/explosions.cpp:_VuVec_Up,16,const VuVec
+0x803380,legoapi/explosions.cpp:_VuVec_Down,16,const VuVec
+0x803390,legoapi/explosions.cpp:_VuVec_Zero,16,const VuVec
 0x8033a0,_dat_008033a0,4,const char *
 0x8033a4,_gizmopickup_typeid,4,i32
 0x8033a8,_COINMSGTIME,4,f32
@@ -38777,12 +39159,22 @@ address,symbol,size,ctype
 0x8033b8,_dat_008033b8,3,char[3]
 0x8033c4,_dat_008033c4,8,u8[8]
 0x008033cc,_GizmoPickup_OutputName,4,char *
-0x8033d0,_dat_008033d0,96,u8[96]
+0x8033d0,legoapi/gizmopickups.cpp:_VuVec_X,16,const VuVec
+0x8033e0,legoapi/gizmopickups.cpp:_VuVec_Y,16,const VuVec
+0x8033f0,legoapi/gizmopickups.cpp:_VuVec_Z,16,const VuVec
+0x803400,legoapi/gizmopickups.cpp:_VuVec_Up,16,const VuVec
+0x803410,legoapi/gizmopickups.cpp:_VuVec_Down,16,const VuVec
+0x803420,legoapi/gizmopickups.cpp:_VuVec_Zero,16,const VuVec
 0x803430,_GizmoRegistryGizmoPickupsNamePtr,4,char *
 0x803434,_dat_00803434,12,u8[12]
 0x803440,_dat_00803440,4,const char *
 0x803444,_PARTPAGE_GENERAL,4,i32
-0x803448,_dat_00803448,104,u8[104]
+0x803450,legoapi/parts.cpp:_VuVec_X,16,const VuVec
+0x803460,legoapi/parts.cpp:_VuVec_Y,16,const VuVec
+0x803470,legoapi/parts.cpp:_VuVec_Z,16,const VuVec
+0x803480,legoapi/parts.cpp:_VuVec_Up,16,const VuVec
+0x803490,legoapi/parts.cpp:_VuVec_Down,16,const VuVec
+0x8034a0,legoapi/parts.cpp:_VuVec_Zero,16,const VuVec
 0x8034b0,_PartVectorSpreadDegrees,4,i32
 0x8034b4,_dat_008034b4,12,u8[12]
 0x8034c0,_dat_008034c0,4,const char *
@@ -38790,24 +39182,45 @@ address,symbol,size,ctype
 0x008034c8,_TerSurface,384,TERRAIN_SURFACE[32]
 0x803648,_dat_00803648,4,u8[4]
 0x0080364c,_TerLayer,204,TERRAIN_LAYER[17]
-0x803718,_dat_00803718,104,u8[104]
+0x803720,legoapi/surfaces.cpp:_VuVec_X,16,const VuVec
+0x803730,legoapi/surfaces.cpp:_VuVec_Y,16,const VuVec
+0x803740,legoapi/surfaces.cpp:_VuVec_Z,16,const VuVec
+0x803750,legoapi/surfaces.cpp:_VuVec_Up,16,const VuVec
+0x803760,legoapi/surfaces.cpp:_VuVec_Down,16,const VuVec
+0x803770,legoapi/surfaces.cpp:_VuVec_Zero,16,const VuVec
 0x803780,_dat_00803780,4,const char *
 0x00803784,_Area,4,i32
 0x00803788,_AREA_DEFAULTBONUSTIMETRIALTIME,2,u16 [observed low word; full owner unknown]
 0x0080378c,_AREA_DEFAULTCHALLENGETIME,2,u16 [observed low word; full owner unknown]
-0x80378e,_dat_0080378e,98,u8[98]
+0x803790,legoapi/areas.cpp:_VuVec_X,16,const VuVec
+0x8037a0,legoapi/areas.cpp:_VuVec_Y,16,const VuVec
+0x8037b0,legoapi/areas.cpp:_VuVec_Z,16,const VuVec
+0x8037c0,legoapi/areas.cpp:_VuVec_Up,16,const VuVec
+0x8037d0,legoapi/areas.cpp:_VuVec_Down,16,const VuVec
+0x8037e0,legoapi/areas.cpp:_VuVec_Zero,16,const VuVec
 0x8037f0,_dat_008037f0,4,const char *
 0x8037f4,_LEGOMENU_TITLES,4,i32
 0x8037f8,_LEGOMENU_NEWGAME,4,i32
 0x8037fc,_LEGOMENU_PAUSEMAIN,4,i32
 0x803800,_LEGOMENU_PAUSESYNC,4,i32
 0x803804,_LEGOMENU_CREDITS,4,i32
-0x803808,_dat_00803808,104,u8[104]
+0x803808,_dat_00803808,8,u8[8]
+0x803810,legoapi/menus.cpp:_VuVec_X,16,const VuVec
+0x803820,legoapi/menus.cpp:_VuVec_Y,16,const VuVec
+0x803830,legoapi/menus.cpp:_VuVec_Z,16,const VuVec
+0x803840,legoapi/menus.cpp:_VuVec_Up,16,const VuVec
+0x803850,legoapi/menus.cpp:_VuVec_Down,16,const VuVec
+0x803860,legoapi/menus.cpp:_VuVec_Zero,16,const VuVec
 0x803870,_dat_00803870,4,const char *
 0x803874,_Door_NextSock,4,i32
 0x803878,_Door_ConfigKeywords,160,
 0x803918,_door_gizmotype_id,1,char
-0x803919,_dat_00803919,103,u8[103]
+0x803920,legoapi/doors.cpp:_VuVec_X,16,const VuVec
+0x803930,legoapi/doors.cpp:_VuVec_Y,16,const VuVec
+0x803940,legoapi/doors.cpp:_VuVec_Z,16,const VuVec
+0x803950,legoapi/doors.cpp:_VuVec_Up,16,const VuVec
+0x803960,legoapi/doors.cpp:_VuVec_Down,16,const VuVec
+0x803970,legoapi/doors.cpp:_VuVec_Zero,16,const VuVec
 0x803980,_dat_00803980,4,const char *
 0x803984,_LEGOHINT_PUNCH,4,i32
 0x803988,_LEGOHINT_SHOOTCAMERAS,4,i32
@@ -38815,13 +39228,29 @@ address,symbol,size,ctype
 0x803990,_LEGOHINT_BUILD,4,i32
 0x803994,_LEGOHINT_GRAPPLE,4,i32
 0x803998,_LEGOHINT_FREEPLAYTOGGLE,4,i32
-0x80399c,_dat_0080399c,100,u8[100]
+0x8039a0,legoapi/hint.cpp:_VuVec_X,16,const VuVec
+0x8039b0,legoapi/hint.cpp:_VuVec_Y,16,const VuVec
+0x8039c0,legoapi/hint.cpp:_VuVec_Z,16,const VuVec
+0x8039d0,legoapi/hint.cpp:_VuVec_Up,16,const VuVec
+0x8039e0,legoapi/hint.cpp:_VuVec_Down,16,const VuVec
+0x8039f0,legoapi/hint.cpp:_VuVec_Zero,16,const VuVec
 0x803a00,_dat_00803a00,4,const char *
-0x803a04,_dat_00803a04,108,u8[108]
+0x803a10,legoapi/minicamcut.cpp:_VuVec_X,16,const VuVec
+0x803a20,legoapi/minicamcut.cpp:_VuVec_Y,16,const VuVec
+0x803a30,legoapi/minicamcut.cpp:_VuVec_Z,16,const VuVec
+0x803a40,legoapi/minicamcut.cpp:_VuVec_Up,16,const VuVec
+0x803a50,legoapi/minicamcut.cpp:_VuVec_Down,16,const VuVec
+0x803a60,legoapi/minicamcut.cpp:_VuVec_Zero,16,const VuVec
 0x803a70,_dat_00803a70,4,const char *
 0x803a74,_dat_00803a74,4,u8[4]
 0x803a80,_dat_00803a80,4,u8[4]
-0x803a84,_dat_00803a84,220,u8[220]
+0x803a84,_dat_00803a84,124,u8[124]
+0x803b00,legoapi/netplay.cpp:_VuVec_X,16,const VuVec
+0x803b10,legoapi/netplay.cpp:_VuVec_Y,16,const VuVec
+0x803b20,legoapi/netplay.cpp:_VuVec_Z,16,const VuVec
+0x803b30,legoapi/netplay.cpp:_VuVec_Up,16,const VuVec
+0x803b40,legoapi/netplay.cpp:_VuVec_Down,16,const VuVec
+0x803b50,legoapi/netplay.cpp:_VuVec_Zero,16,const VuVec
 0x803b60,_dat_00803b60,4,const char *
 0x00803b64,_MAXLDATA,4,i32
 0x00803b68,_levspl_i_start,4,i32
@@ -38847,7 +39276,12 @@ address,symbol,size,ctype
 0x00803be0,_LevelConfig_AfterLoad_GenericKeywords,424,NUFPCOMJMP[53]
 0x803d88,_KNOBS,4,i32
 0x00803d8c,_newlevelfrommenu_newmenuid,4,i32
-0x803d90,_dat_00803d90,96,u8[96]
+0x803d90,legoapi/levels.cpp:_VuVec_X,16,const VuVec
+0x803da0,legoapi/levels.cpp:_VuVec_Y,16,const VuVec
+0x803db0,legoapi/levels.cpp:_VuVec_Z,16,const VuVec
+0x803dc0,legoapi/levels.cpp:_VuVec_Up,16,const VuVec
+0x803dd0,legoapi/levels.cpp:_VuVec_Down,16,const VuVec
+0x803de0,legoapi/levels.cpp:_VuVec_Zero,16,const VuVec
 0x803df0,_dat_00803df0,4,const char *
 0x00803df4,_newlevel_resumecutaudio,4,i32
 0x803df8,_CutSceneDrawSettings,8,CUT_DRAW_SETTINGS
@@ -38863,37 +39297,82 @@ address,symbol,size,ctype
 0x803e18,_CutScene_ConfigKeywords,352,NUFPCOMJMP[44]
 0x803f78,_CutSceneMusicStartFrame,4,i32
 0x803f7c,_cutscene_locatorfns,40,CUT_LOCATOR_FUNCTION_ENTRY[2]
-0x803fa4,_dat_00803fa4,92,u8[92]
-0x804004,_dat_00804004,12,u8[12]
+0x803fb0,legoapi/cutscenes.cpp:_VuVec_X,16,const VuVec
+0x803fc0,legoapi/cutscenes.cpp:_VuVec_Y,16,const VuVec
+0x803fd0,legoapi/cutscenes.cpp:_VuVec_Z,16,const VuVec
+0x803fe0,legoapi/cutscenes.cpp:_VuVec_Up,16,const VuVec
+0x803ff0,legoapi/cutscenes.cpp:_VuVec_Down,16,const VuVec
+0x804000,legoapi/cutscenes.cpp:_VuVec_Zero,16,const VuVec
 0x804010,_dat_00804010,4,const char *
 0x00804014,_BoltShootParameter,4,f32
 0x00804018,_GlobalBoltType_Default,164,BOLTTYPE
 0x008040bc,_BoltSys,4,BOLTSYS *
 0x8040c0,_BoltType_ConfigKeywords,216,NUFPCOMJMP[27]
 0x00804198,_GlobalBoltSystem_Default,32,BOLTSYS
-0x8041b8,_dat_008041b8,104,u8[104]
+0x8041c0,legoapi/bolts.cpp:_VuVec_X,16,const VuVec
+0x8041d0,legoapi/bolts.cpp:_VuVec_Y,16,const VuVec
+0x8041e0,legoapi/bolts.cpp:_VuVec_Z,16,const VuVec
+0x8041f0,legoapi/bolts.cpp:_VuVec_Up,16,const VuVec
+0x804200,legoapi/bolts.cpp:_VuVec_Down,16,const VuVec
+0x804210,legoapi/bolts.cpp:_VuVec_Zero,16,const VuVec
 0x804220,_dat_00804220,4,const char *
 0x00804224,_vehicle_timebase_dist,16,f32[4]
 0x00804234,_vehicle_timebase_nframes,16,i32[4]
 0x804248,_ConfigChar_Keywords,1664,NUFPCOMJMP[208]
-0x8048c8,_dat_008048c8,104,u8[104]
+0x8048d0,legoapi/charconfig.cpp:_VuVec_X,16,const VuVec
+0x8048e0,legoapi/charconfig.cpp:_VuVec_Y,16,const VuVec
+0x8048f0,legoapi/charconfig.cpp:_VuVec_Z,16,const VuVec
+0x804900,legoapi/charconfig.cpp:_VuVec_Up,16,const VuVec
+0x804910,legoapi/charconfig.cpp:_VuVec_Down,16,const VuVec
+0x804920,legoapi/charconfig.cpp:_VuVec_Zero,16,const VuVec
 0x804930,_dat_00804930,4,const char *
 0x804934,_CharacterBlobShadowsOn,4,i32
-0x804938,_dat_00804938,104,u8[104]
+0x804940,legoapi/charshadows.cpp:_VuVec_X,16,const VuVec
+0x804950,legoapi/charshadows.cpp:_VuVec_Y,16,const VuVec
+0x804960,legoapi/charshadows.cpp:_VuVec_Z,16,const VuVec
+0x804970,legoapi/charshadows.cpp:_VuVec_Up,16,const VuVec
+0x804980,legoapi/charshadows.cpp:_VuVec_Down,16,const VuVec
+0x804990,legoapi/charshadows.cpp:_VuVec_Zero,16,const VuVec
 0x8049a0,_dat_008049a0,4,const char *
-0x8049a4,_dat_008049a4,108,u8[108]
+0x8049b0,legoapi/missions.cpp:_VuVec_X,16,const VuVec
+0x8049c0,legoapi/missions.cpp:_VuVec_Y,16,const VuVec
+0x8049d0,legoapi/missions.cpp:_VuVec_Z,16,const VuVec
+0x8049e0,legoapi/missions.cpp:_VuVec_Up,16,const VuVec
+0x8049f0,legoapi/missions.cpp:_VuVec_Down,16,const VuVec
+0x804a00,legoapi/missions.cpp:_VuVec_Zero,16,const VuVec
 0x804a10,_dat_00804a10,4,const char *
-0x804a14,_dat_00804a14,108,u8[108]
+0x804a20,legoapi/specialmoves.cpp:_VuVec_X,16,const VuVec
+0x804a30,legoapi/specialmoves.cpp:_VuVec_Y,16,const VuVec
+0x804a40,legoapi/specialmoves.cpp:_VuVec_Z,16,const VuVec
+0x804a50,legoapi/specialmoves.cpp:_VuVec_Up,16,const VuVec
+0x804a60,legoapi/specialmoves.cpp:_VuVec_Down,16,const VuVec
+0x804a70,legoapi/specialmoves.cpp:_VuVec_Zero,16,const VuVec
 0x804a80,_dat_00804a80,4,const char *
 0x804a84,_ShoveMaximumSpeed,4,f32
 0x804a88,_ShoveMaximumPenetration,4,f32
 0x804a8c,_ShoveCollisionExpansion,4,f32
-0x804a90,_dat_00804a90,112,u8[112]
+0x804a90,_dat_00804a90,16,u8[16]
+0x804aa0,legoapi/shovesys.cpp:_VuVec_X,16,const VuVec
+0x804ab0,legoapi/shovesys.cpp:_VuVec_Y,16,const VuVec
+0x804ac0,legoapi/shovesys.cpp:_VuVec_Z,16,const VuVec
+0x804ad0,legoapi/shovesys.cpp:_VuVec_Up,16,const VuVec
+0x804ae0,legoapi/shovesys.cpp:_VuVec_Down,16,const VuVec
+0x804af0,legoapi/shovesys.cpp:_VuVec_Zero,16,const VuVec
 0x804b00,_dat_00804b00,4,const char *
 0x804b04,_DEACTIVATEDTIME,4,f32
-0x804b08,_dat_00804b08,104,u8[104]
+0x804b10,legoapi/hits.cpp:_VuVec_X,16,const VuVec
+0x804b20,legoapi/hits.cpp:_VuVec_Y,16,const VuVec
+0x804b30,legoapi/hits.cpp:_VuVec_Z,16,const VuVec
+0x804b40,legoapi/hits.cpp:_VuVec_Up,16,const VuVec
+0x804b50,legoapi/hits.cpp:_VuVec_Down,16,const VuVec
+0x804b60,legoapi/hits.cpp:_VuVec_Zero,16,const VuVec
 0x804b70,_dat_00804b70,4,const char *
-0x804b74,_dat_00804b74,108,u8[108]
+0x804b80,legoapi/charplatforms.cpp:_VuVec_X,16,const VuVec
+0x804b90,legoapi/charplatforms.cpp:_VuVec_Y,16,const VuVec
+0x804ba0,legoapi/charplatforms.cpp:_VuVec_Z,16,const VuVec
+0x804bb0,legoapi/charplatforms.cpp:_VuVec_Up,16,const VuVec
+0x804bc0,legoapi/charplatforms.cpp:_VuVec_Down,16,const VuVec
+0x804bd0,legoapi/charplatforms.cpp:_VuVec_Zero,16,const VuVec
 0x804be0,_dat_00804be0,4,const char *
 0x804be4,_LEGOACT_IDLE,2,i16
 0x804be8,_LEGOACT_WALK,2,i16
@@ -38979,7 +39458,12 @@ address,symbol,size,ctype
 0x804d28,_ZipUpSwingJumpAnimation,2,u16
 0x804d2c,_GameDrawCharacterModelFlag,4,i32
 0x804d30,_HeadMovementThreshold,4,f32
-0x804d34,_dat_00804d34,108,u8[108]
+0x804d40,legoapi/animation.cpp:_VuVec_X,16,const VuVec
+0x804d50,legoapi/animation.cpp:_VuVec_Y,16,const VuVec
+0x804d60,legoapi/animation.cpp:_VuVec_Z,16,const VuVec
+0x804d70,legoapi/animation.cpp:_VuVec_Up,16,const VuVec
+0x804d80,legoapi/animation.cpp:_VuVec_Down,16,const VuVec
+0x804d90,legoapi/animation.cpp:_VuVec_Zero,16,const VuVec
 0x804da0,_CloakMovementRecoverRate,4,f32
 0x804da4,_CloakMovementFallRate,4,f32
 0x804da8,_HairMovementRecoverRate,4,f32
@@ -38990,24 +39474,45 @@ address,symbol,size,ctype
 0x804dc4,_PUNCHGAP,4,f32
 0x804dc8,_PUNCHCHARGAP,4,f32
 0x804dcc,_CanPunchGirls,4,i32
-0x804dd0,_dat_00804dd0,96,u8[96]
+0x804dd0,legoapi/fighting.cpp:_VuVec_X,16,const VuVec
+0x804de0,legoapi/fighting.cpp:_VuVec_Y,16,const VuVec
+0x804df0,legoapi/fighting.cpp:_VuVec_Z,16,const VuVec
+0x804e00,legoapi/fighting.cpp:_VuVec_Up,16,const VuVec
+0x804e10,legoapi/fighting.cpp:_VuVec_Down,16,const VuVec
+0x804e20,legoapi/fighting.cpp:_VuVec_Zero,16,const VuVec
 0x804e30,_dat_00804e30,4,const char *
 0x804e34,_GIZBUILDITWOBBLEJUMPHEIGHT,4,f32
 0x804e38,_GizBuilditGDeb,12,i16[6]
 0x804e44,_gizbuildit_gizmotype_id,4,i32
-0x804e48,_dat_00804e48,104,u8[104]
+0x804e50,legoapi/gizbuildit.cpp:_VuVec_X,16,const VuVec
+0x804e60,legoapi/gizbuildit.cpp:_VuVec_Y,16,const VuVec
+0x804e70,legoapi/gizbuildit.cpp:_VuVec_Z,16,const VuVec
+0x804e80,legoapi/gizbuildit.cpp:_VuVec_Up,16,const VuVec
+0x804e90,legoapi/gizbuildit.cpp:_VuVec_Down,16,const VuVec
+0x804ea0,legoapi/gizbuildit.cpp:_VuVec_Zero,16,const VuVec
 0x804eb0,_GizmoRegistryGizBuildItsNamePtr,4,char *
 0x804eb4,_dat_00804eb4,12,u8[12]
 0x804ec0,_dat_00804ec0,4,const char *
 0x804ec4,_CustomiserUseBigScenes,4,i32
 0x804ec8,_CustomiserSetDataPrivate,108,CUSTOM_CATEGORY_CONFIG[9]
+0x804f40,legoapi/customiser.cpp:_VuVec_X,16,const VuVec
+0x804f50,legoapi/customiser.cpp:_VuVec_Y,16,const VuVec
+0x804f60,legoapi/customiser.cpp:_VuVec_Z,16,const VuVec
+0x804f70,legoapi/customiser.cpp:_VuVec_Up,16,const VuVec
+0x804f80,legoapi/customiser.cpp:_VuVec_Down,16,const VuVec
+0x804f90,legoapi/customiser.cpp:_VuVec_Zero,16,const VuVec
 0x00804fa4,_COLLECTION_DX,4,f32
 0x00804fa8,_COLLECTION_DY,4,f32
 0x804fac,_PermCollectionScale,4,f32
 0x00804fb0,_COLLECTION_ICONSIZE,4,f32
 0x00804fb4,_COLLECTION_Y_HUB,4,f32
 0x804fb8,_StatusCollectionY,4,f32
-0x804fbc,_dat_00804fbc,100,u8[100]
+0x804fc0,legoapi/collection.cpp:_VuVec_X,16,const VuVec
+0x804fd0,legoapi/collection.cpp:_VuVec_Y,16,const VuVec
+0x804fe0,legoapi/collection.cpp:_VuVec_Z,16,const VuVec
+0x804ff0,legoapi/collection.cpp:_VuVec_Up,16,const VuVec
+0x805000,legoapi/collection.cpp:_VuVec_Down,16,const VuVec
+0x805010,legoapi/collection.cpp:_VuVec_Zero,16,const VuVec
 0x805020,_dat_00805020,4,const char *
 0x805024,_dat_00805024,12,u8[12]
 0x00805030,_GhostLightMul,4,f32
@@ -39036,7 +39541,12 @@ address,symbol,size,ctype
 0x805140,_SnakeSegmentHeight,4,f32
 0x805144,_SnakeDebrisUpwardSpeed,4,f32
 0x805148,_SnakeBodyDefaultScale,4,f32
-0x80514c,_dat_0080514c,100,u8[100]
+0x805150,legoapi/snake.cpp:_VuVec_X,16,const VuVec
+0x805160,legoapi/snake.cpp:_VuVec_Y,16,const VuVec
+0x805170,legoapi/snake.cpp:_VuVec_Z,16,const VuVec
+0x805180,legoapi/snake.cpp:_VuVec_Up,16,const VuVec
+0x805190,legoapi/snake.cpp:_VuVec_Down,16,const VuVec
+0x8051a0,legoapi/snake.cpp:_VuVec_Zero,16,const VuVec
 0x8051b0,_dat_008051b0,4,const char *
 0x008051b4,_SUPERCARRY_THROWSPEED_XZ,4,f32
 0x008051b8,_SUPERCARRY_THROWSPEED_Y,4,f32
@@ -39049,7 +39559,12 @@ address,symbol,size,ctype
 0x8051d4,_SuperCarry_PutDownDrop,4,i32
 0x8051d8,_SUPERCARRY_JUMPSPEED,4,f32
 0x8051dc,_SuperCarryImpactSpeed,4,f32
-0x8051e0,_dat_008051e0,96,u8[96]
+0x8051e0,legoapi/carrying.cpp:_VuVec_X,16,const VuVec
+0x8051f0,legoapi/carrying.cpp:_VuVec_Y,16,const VuVec
+0x805200,legoapi/carrying.cpp:_VuVec_Z,16,const VuVec
+0x805210,legoapi/carrying.cpp:_VuVec_Up,16,const VuVec
+0x805220,legoapi/carrying.cpp:_VuVec_Down,16,const VuVec
+0x805230,legoapi/carrying.cpp:_VuVec_Zero,16,const VuVec
 0x805240,_dat_00805240,4,const char *
 0x805244,_MiniKitDirectionNames,24,
 0x80525c,_KITPOSX,4,f32
@@ -39060,17 +39575,43 @@ address,symbol,size,ctype
 0x805270,_PANEL_MINIKITY,4,f32
 0x00805274,_PANEL_MINIKITCOUNTSCALE,4,f32
 0x00805278,_PANEL_MINIKITCOUNTY,4,f32
-0x80527c,_dat_0080527c,100,u8[100]
+0x805280,legoapi/minikits.cpp:_VuVec_X,16,const VuVec
+0x805290,legoapi/minikits.cpp:_VuVec_Y,16,const VuVec
+0x8052a0,legoapi/minikits.cpp:_VuVec_Z,16,const VuVec
+0x8052b0,legoapi/minikits.cpp:_VuVec_Up,16,const VuVec
+0x8052c0,legoapi/minikits.cpp:_VuVec_Down,16,const VuVec
+0x8052d0,legoapi/minikits.cpp:_VuVec_Zero,16,const VuVec
 0x8052e0,_dat_008052e0,4,const char *
-0x8052e4,_dat_008052e4,108,u8[108]
+0x8052f0,legoapi/gameantinode.cpp:_VuVec_X,16,const VuVec
+0x805300,legoapi/gameantinode.cpp:_VuVec_Y,16,const VuVec
+0x805310,legoapi/gameantinode.cpp:_VuVec_Z,16,const VuVec
+0x805320,legoapi/gameantinode.cpp:_VuVec_Up,16,const VuVec
+0x805330,legoapi/gameantinode.cpp:_VuVec_Down,16,const VuVec
+0x805340,legoapi/gameantinode.cpp:_VuVec_Zero,16,const VuVec
 0x805350,_dat_00805350,4,const char *
-0x805354,_dat_00805354,108,u8[108]
+0x805360,legoapi/episodes.cpp:_VuVec_X,16,const VuVec
+0x805370,legoapi/episodes.cpp:_VuVec_Y,16,const VuVec
+0x805380,legoapi/episodes.cpp:_VuVec_Z,16,const VuVec
+0x805390,legoapi/episodes.cpp:_VuVec_Up,16,const VuVec
+0x8053a0,legoapi/episodes.cpp:_VuVec_Down,16,const VuVec
+0x8053b0,legoapi/episodes.cpp:_VuVec_Zero,16,const VuVec
 0x8053c0,_dat_008053c0,4,const char *
 0x8053c4,_PlayerPushSpinnerDegrees,4,i32
-0x8053c8,_dat_008053c8,104,u8[104]
+0x8053d0,legoapi/pushing.cpp:_VuVec_X,16,const VuVec
+0x8053e0,legoapi/pushing.cpp:_VuVec_Y,16,const VuVec
+0x8053f0,legoapi/pushing.cpp:_VuVec_Z,16,const VuVec
+0x805400,legoapi/pushing.cpp:_VuVec_Up,16,const VuVec
+0x805410,legoapi/pushing.cpp:_VuVec_Down,16,const VuVec
+0x805420,legoapi/pushing.cpp:_VuVec_Zero,16,const VuVec
 0x805430,_dat_00805430,4,const char *
 0x805434,_Credits_Duration,4,f32
 0x805438,_CreditType,120,CREDIT_TYPE[5]
+0x8054b0,legoapi/credits.cpp:_VuVec_X,16,const VuVec
+0x8054c0,legoapi/credits.cpp:_VuVec_Y,16,const VuVec
+0x8054d0,legoapi/credits.cpp:_VuVec_Z,16,const VuVec
+0x8054e0,legoapi/credits.cpp:_VuVec_Up,16,const VuVec
+0x8054f0,legoapi/credits.cpp:_VuVec_Down,16,const VuVec
+0x805500,legoapi/credits.cpp:_VuVec_Zero,16,const VuVec
 0x00805514,_flowbox_callbacks,36,FLOWBOX_CALLBACKS[3]
 0x00805538,_gizflow_condition_types,84,
 0x0080558c,_cfgtab_gitcount,16,
@@ -39079,29 +39620,71 @@ address,symbol,size,ctype
 0x00805600,_cfgtab_collapse,24,
 0x00805618,_cfgtab_gizmo,120,
 0x00805690,_cfgtab_condition,24,
-0x8056a8,_dat_008056a8,104,u8[104]
+0x8056b0,legoapi/gizflow.cpp:_VuVec_X,16,const VuVec
+0x8056c0,legoapi/gizflow.cpp:_VuVec_Y,16,const VuVec
+0x8056d0,legoapi/gizflow.cpp:_VuVec_Z,16,const VuVec
+0x8056e0,legoapi/gizflow.cpp:_VuVec_Up,16,const VuVec
+0x8056f0,legoapi/gizflow.cpp:_VuVec_Down,16,const VuVec
+0x805700,legoapi/gizflow.cpp:_VuVec_Zero,16,const VuVec
 0x805710,_dat_00805710,4,const char *
 0x00805714,_BUCK_RIDERJUMPCLEARANCE,4,f32
-0x805718,_dat_00805718,56,u8[56]
+0x805720,legoapi/tagging.cpp:_VuVec_X,16,const VuVec
+0x805730,legoapi/tagging.cpp:_VuVec_Y,16,const VuVec
+0x805740,legoapi/tagging.cpp:_VuVec_Z,16,const VuVec
+0x805750,legoapi/tagging.cpp:_VuVec_Up,16,const VuVec
+0x805760,legoapi/tagging.cpp:_VuVec_Down,16,const VuVec
+0x805770,legoapi/tagging.cpp:_VuVec_Zero,16,const VuVec
+0x805790,legoapi/gameanim.cpp:_VuVec_X,16,const VuVec
+0x8057a0,legoapi/gameanim.cpp:_VuVec_Y,16,const VuVec
+0x8057b0,legoapi/gameanim.cpp:_VuVec_Z,16,const VuVec
+0x8057c0,legoapi/gameanim.cpp:_VuVec_Up,16,const VuVec
+0x8057d0,legoapi/gameanim.cpp:_VuVec_Down,16,const VuVec
+0x8057e0,legoapi/gameanim.cpp:_VuVec_Zero,16,const VuVec
+0x805800,legoapi/faders.cpp:_VuVec_X,16,const VuVec
+0x805810,legoapi/faders.cpp:_VuVec_Y,16,const VuVec
+0x805820,legoapi/faders.cpp:_VuVec_Z,16,const VuVec
+0x805830,legoapi/faders.cpp:_VuVec_Up,16,const VuVec
+0x805840,legoapi/faders.cpp:_VuVec_Down,16,const VuVec
+0x805850,legoapi/faders.cpp:_VuVec_Zero,16,const VuVec
 0x805864,_RippleEffectNames,8,
 0x805870,_RippleEffectConfigKeywords,64,
-0x8058b0,_dat_008058b0,96,u8[96]
+0x8058b0,legoapi/ripples.cpp:_VuVec_X,16,const VuVec
+0x8058c0,legoapi/ripples.cpp:_VuVec_Y,16,const VuVec
+0x8058d0,legoapi/ripples.cpp:_VuVec_Z,16,const VuVec
+0x8058e0,legoapi/ripples.cpp:_VuVec_Up,16,const VuVec
+0x8058f0,legoapi/ripples.cpp:_VuVec_Down,16,const VuVec
+0x805900,legoapi/ripples.cpp:_VuVec_Zero,16,const VuVec
 0x805910,_dat_00805910,4,const char *
 0x805914,_dat_00805914,108,u8[108]
 0x805980,_dat_00805980,4,const char *
 0x805984,_StreakAlphaScale,4,f32
-0x805988,_dat_00805988,104,u8[104]
+0x805990,legoapi/pulses.cpp:_VuVec_X,16,const VuVec
+0x8059a0,legoapi/pulses.cpp:_VuVec_Y,16,const VuVec
+0x8059b0,legoapi/pulses.cpp:_VuVec_Z,16,const VuVec
+0x8059c0,legoapi/pulses.cpp:_VuVec_Up,16,const VuVec
+0x8059d0,legoapi/pulses.cpp:_VuVec_Down,16,const VuVec
+0x8059e0,legoapi/pulses.cpp:_VuVec_Zero,16,const VuVec
 0x8059f0,_dat_008059f0,4,const char *
 0x8059f4,_hub_from_superstory,4,i32
 0x8059f8,_hub_from_mission,4,i32
 0x8059fc,_hub_startoutsidebonusdoor_area,4,i32
 0x00805a00,_hub_from_arcade,4,i32
-0x805a04,_dat_00805a04,108,u8[108]
+0x805a10,legoapi/players.cpp:_VuVec_X,16,const VuVec
+0x805a20,legoapi/players.cpp:_VuVec_Y,16,const VuVec
+0x805a30,legoapi/players.cpp:_VuVec_Z,16,const VuVec
+0x805a40,legoapi/players.cpp:_VuVec_Up,16,const VuVec
+0x805a50,legoapi/players.cpp:_VuVec_Down,16,const VuVec
+0x805a60,legoapi/players.cpp:_VuVec_Zero,16,const VuVec
 0x805a70,_dat_00805a70,4,const char *
 0x805a74,_PushBlockGapEpsilon,4,f32
 0x805a80,_dat_00805a80,8,u8[8]
 0x805a88,_outputName,13,
-0x805a95,_dat_00805a95,107,u8[107]
+0x805aa0,legoapi/pushblocks.cpp:_VuVec_X,16,const VuVec
+0x805ab0,legoapi/pushblocks.cpp:_VuVec_Y,16,const VuVec
+0x805ac0,legoapi/pushblocks.cpp:_VuVec_Z,16,const VuVec
+0x805ad0,legoapi/pushblocks.cpp:_VuVec_Up,16,const VuVec
+0x805ae0,legoapi/pushblocks.cpp:_VuVec_Down,16,const VuVec
+0x805af0,legoapi/pushblocks.cpp:_VuVec_Zero,16,const VuVec
 0x805b00,_PushBlockFacingTolerance,2,u16
 0x805b04,_PushRumbleWindow,4,f32
 0x805b08,_PushRumblePeriod,4,f32
@@ -39119,17 +39702,36 @@ address,symbol,size,ctype
 0x805b38,_DEBPAGE_CHARACTER,4,i32
 0x805b3c,_DEBPAGE_AREA,4,i32
 0x805b40,_LegoGameDebrisSplash,4,i32
-0x805b44,_dat_00805b44,108,u8[108]
+0x805b50,legoapi/particles.cpp:_VuVec_X,16,const VuVec
+0x805b60,legoapi/particles.cpp:_VuVec_Y,16,const VuVec
+0x805b70,legoapi/particles.cpp:_VuVec_Z,16,const VuVec
+0x805b80,legoapi/particles.cpp:_VuVec_Up,16,const VuVec
+0x805b90,legoapi/particles.cpp:_VuVec_Down,16,const VuVec
+0x805ba0,legoapi/particles.cpp:_VuVec_Zero,16,const VuVec
 0x805bb0,_dat_00805bb0,4,const char *
-0x805bb4,_dat_00805bb4,52,u8[52]
-0x805be8,_dat_00805be8,56,u8[56]
+0x805bc0,legoapi/charpivot.cpp:_VuVec_X,16,const VuVec
+0x805bd0,legoapi/charpivot.cpp:_VuVec_Y,16,const VuVec
+0x805be0,legoapi/charpivot.cpp:_VuVec_Z,16,const VuVec
+0x805bf0,legoapi/charpivot.cpp:_VuVec_Up,16,const VuVec
+0x805c00,legoapi/charpivot.cpp:_VuVec_Down,16,const VuVec
+0x805c10,legoapi/charpivot.cpp:_VuVec_Zero,16,const VuVec
 0x805c20,_dat_00805c20,4,const char *
-0x805c24,_dat_00805c24,108,u8[108]
+0x805c30,legoapi/playeritems.cpp:_VuVec_X,16,const VuVec
+0x805c40,legoapi/playeritems.cpp:_VuVec_Y,16,const VuVec
+0x805c50,legoapi/playeritems.cpp:_VuVec_Z,16,const VuVec
+0x805c60,legoapi/playeritems.cpp:_VuVec_Up,16,const VuVec
+0x805c70,legoapi/playeritems.cpp:_VuVec_Down,16,const VuVec
+0x805c80,legoapi/playeritems.cpp:_VuVec_Zero,16,const VuVec
 0x805c90,_dat_00805c90,4,const char *
 0x00805c94,_TrooperStepFrames,16,i32[4]
 0x00805ca4,_trooperspeedtab,16,f32[4]
 0x805cb4,_TrooperGameDebris,16,i32[4]
-0x805cc4,_dat_00805cc4,108,u8[108]
+0x805cd0,legoapi/simpletons.cpp:_VuVec_X,16,const VuVec
+0x805ce0,legoapi/simpletons.cpp:_VuVec_Y,16,const VuVec
+0x805cf0,legoapi/simpletons.cpp:_VuVec_Z,16,const VuVec
+0x805d00,legoapi/simpletons.cpp:_VuVec_Up,16,const VuVec
+0x805d10,legoapi/simpletons.cpp:_VuVec_Down,16,const VuVec
+0x805d20,legoapi/simpletons.cpp:_VuVec_Zero,16,const VuVec
 0x805d30,_MiniTrooperTurnRate,4,f32
 0x805d34,_MiniTrooperHopHeight,4,f32
 0x805d38,_MiniTrooperGroundRefreshMask,4,i32
@@ -39137,38 +39739,78 @@ address,symbol,size,ctype
 0x805d40,_dat_00805d40,4,const char *
 0x805d44,_gizaimessage_gizmotype_id,4,i32
 0x00805d48,_gizaimessage_prefix,5,char[5]
-0x805d4d,_dat_00805d4d,99,u8[99]
+0x805d50,legoapi/gizmessage.cpp:_VuVec_X,16,const VuVec
+0x805d60,legoapi/gizmessage.cpp:_VuVec_Y,16,const VuVec
+0x805d70,legoapi/gizmessage.cpp:_VuVec_Z,16,const VuVec
+0x805d80,legoapi/gizmessage.cpp:_VuVec_Up,16,const VuVec
+0x805d90,legoapi/gizmessage.cpp:_VuVec_Down,16,const VuVec
+0x805da0,legoapi/gizmessage.cpp:_VuVec_Zero,16,const VuVec
 0x805db0,_dat_00805db0,4,const char *
-0x805db4,_dat_00805db4,108,u8[108]
+0x805dc0,legoapi/aipathcnxhelper.cpp:_VuVec_X,16,const VuVec
+0x805dd0,legoapi/aipathcnxhelper.cpp:_VuVec_Y,16,const VuVec
+0x805de0,legoapi/aipathcnxhelper.cpp:_VuVec_Z,16,const VuVec
+0x805df0,legoapi/aipathcnxhelper.cpp:_VuVec_Up,16,const VuVec
+0x805e00,legoapi/aipathcnxhelper.cpp:_VuVec_Down,16,const VuVec
+0x805e10,legoapi/aipathcnxhelper.cpp:_VuVec_Zero,16,const VuVec
 0x805e20,_dat_00805e20,4,const char *
 0x805e24,_turret_gizmotype_id,4,i32
 0x00805e28,_GizTurretAnimDataVersion,4,i32
 0x805e2c,_gizturret_test_ang,4,i32
 0x805e30,_gizturret_rapid_fire_rate,4,f32
-0x805e34,_dat_00805e34,108,u8[108]
+0x805e40,legoapi/gizturret.cpp:_VuVec_X,16,const VuVec
+0x805e50,legoapi/gizturret.cpp:_VuVec_Y,16,const VuVec
+0x805e60,legoapi/gizturret.cpp:_VuVec_Z,16,const VuVec
+0x805e70,legoapi/gizturret.cpp:_VuVec_Up,16,const VuVec
+0x805e80,legoapi/gizturret.cpp:_VuVec_Down,16,const VuVec
+0x805e90,legoapi/gizturret.cpp:_VuVec_Zero,16,const VuVec
 0x805ea0,_gizturret_aim_tolerance,2,u16
 0x805ea4,_GizmoRegistryGizTurretsNamePtr,4,char *
 0x805ea8,_dat_00805ea8,8,u8[8]
 0x805eb0,_dat_00805eb0,4,const char *
 0x00805eb4,_gizspecial_prefix,8,
 0x00805ebc,_gizspecial_gizmotype_id,4,i32
-0x805ec0,_dat_00805ec0,96,u8[96]
+0x805ec0,legoapi/gizspecial.cpp:_VuVec_X,16,const VuVec
+0x805ed0,legoapi/gizspecial.cpp:_VuVec_Y,16,const VuVec
+0x805ee0,legoapi/gizspecial.cpp:_VuVec_Z,16,const VuVec
+0x805ef0,legoapi/gizspecial.cpp:_VuVec_Up,16,const VuVec
+0x805f00,legoapi/gizspecial.cpp:_VuVec_Down,16,const VuVec
+0x805f10,legoapi/gizspecial.cpp:_VuVec_Zero,16,const VuVec
 0x805f20,_dat_00805f20,4,const char *
-0x805f24,_dat_00805f24,108,u8[108]
+0x805f30,legoapi/edbobs.cpp:_VuVec_X,16,const VuVec
+0x805f40,legoapi/edbobs.cpp:_VuVec_Y,16,const VuVec
+0x805f50,legoapi/edbobs.cpp:_VuVec_Z,16,const VuVec
+0x805f60,legoapi/edbobs.cpp:_VuVec_Up,16,const VuVec
+0x805f70,legoapi/edbobs.cpp:_VuVec_Down,16,const VuVec
+0x805f80,legoapi/edbobs.cpp:_VuVec_Zero,16,const VuVec
 0x805f90,_dat_00805f90,4,const char *
 0x805f94,_PortalRegistrationPrefix,4,const char *
-0x805f98,_dat_00805f98,104,u8[104]
+0x805fa0,legoapi/gizportal.cpp:_VuVec_X,16,const VuVec
+0x805fb0,legoapi/gizportal.cpp:_VuVec_Y,16,const VuVec
+0x805fc0,legoapi/gizportal.cpp:_VuVec_Z,16,const VuVec
+0x805fd0,legoapi/gizportal.cpp:_VuVec_Up,16,const VuVec
+0x805fe0,legoapi/gizportal.cpp:_VuVec_Down,16,const VuVec
+0x805ff0,legoapi/gizportal.cpp:_VuVec_Zero,16,const VuVec
 0x806000,_portal_output_name,64,
 0x806040,_dat_00806040,4,const char *
 0x806044,_dat_00806044,4,u8[4]
-0x806048,_dat_00806048,40,u8[40]
+0x806050,legoapi/edgizshadow.cpp:_VuVec_X,16,const VuVec
+0x806060,legoapi/edgizshadow.cpp:_VuVec_Y,16,const VuVec
+0x806070,legoapi/edgizshadow.cpp:_VuVec_Z,16,const VuVec
+0x806080,legoapi/edgizshadow.cpp:_VuVec_Up,16,const VuVec
+0x806090,legoapi/edgizshadow.cpp:_VuVec_Down,16,const VuVec
+0x8060a0,legoapi/edgizshadow.cpp:_VuVec_Zero,16,const VuVec
 0x8060b0,_ShadowGizmoName,4,const char *
 0x8060b4,_ShadowOutputName,4,const char *
 0x8060b8,_dat_008060b8,8,u8[8]
 0x8060c0,_dat_008060c0,4,const char *
 0x8060c4,_plug_gizmotype_id,4,i32
 0x8060c8,_PlugOutputName,4,const char *
-0x8060cc,_dat_008060cc,100,u8[100]
+0x8060d0,legoapi/plugs.cpp:_VuVec_X,16,const VuVec
+0x8060e0,legoapi/plugs.cpp:_VuVec_Y,16,const VuVec
+0x8060f0,legoapi/plugs.cpp:_VuVec_Z,16,const VuVec
+0x806100,legoapi/plugs.cpp:_VuVec_Up,16,const VuVec
+0x806110,legoapi/plugs.cpp:_VuVec_Down,16,const VuVec
+0x806120,legoapi/plugs.cpp:_VuVec_Zero,16,const VuVec
 0x806130,_PlugGizmoName,4,const char *
 0x806134,_dat_00806134,12,u8[12]
 0x806140,_dat_00806140,4,const char *
@@ -39182,9 +39824,19 @@ address,symbol,size,ctype
 0x806224,_dat_00806224,108,u8[108]
 0x806290,_dat_00806290,4,const char *
 0x806294,_FRAMES_TO_WAIT,4,i32
-0x806298,_dat_00806298,104,u8[104]
+0x8062a0,legoapi/gizrandom.cpp:_VuVec_X,16,const VuVec
+0x8062b0,legoapi/gizrandom.cpp:_VuVec_Y,16,const VuVec
+0x8062c0,legoapi/gizrandom.cpp:_VuVec_Z,16,const VuVec
+0x8062d0,legoapi/gizrandom.cpp:_VuVec_Up,16,const VuVec
+0x8062e0,legoapi/gizrandom.cpp:_VuVec_Down,16,const VuVec
+0x8062f0,legoapi/gizrandom.cpp:_VuVec_Zero,16,const VuVec
 0x806300,_dat_00806300,4,const char *
-0x806304,_dat_00806304,108,u8[108]
+0x806310,legoapi/giztimers.cpp:_VuVec_X,16,const VuVec
+0x806320,legoapi/giztimers.cpp:_VuVec_Y,16,const VuVec
+0x806330,legoapi/giztimers.cpp:_VuVec_Z,16,const VuVec
+0x806340,legoapi/giztimers.cpp:_VuVec_Up,16,const VuVec
+0x806350,legoapi/giztimers.cpp:_VuVec_Down,16,const VuVec
+0x806360,legoapi/giztimers.cpp:_VuVec_Zero,16,const VuVec
 0x00806370,??_R0?AVThingManager@@@8,27,
 0x0080638c,??_R0?AVGameThingManager@@@8,31,
 0x8063ab,_dat_008063ab,5,u8[5]
@@ -39192,11 +39844,26 @@ address,symbol,size,ctype
 0x8063b4,_dat_008063b4,108,u8[108]
 0x806420,_dat_00806420,4,const char *
 0x806424,_EDSPLINE_FILECHECK,4,const char *
-0x806428,_dat_00806428,104,u8[104]
+0x806430,legoapi/gizminicut.cpp:_VuVec_X,16,const VuVec
+0x806440,legoapi/gizminicut.cpp:_VuVec_Y,16,const VuVec
+0x806450,legoapi/gizminicut.cpp:_VuVec_Z,16,const VuVec
+0x806460,legoapi/gizminicut.cpp:_VuVec_Up,16,const VuVec
+0x806470,legoapi/gizminicut.cpp:_VuVec_Down,16,const VuVec
+0x806480,legoapi/gizminicut.cpp:_VuVec_Zero,16,const VuVec
 0x806490,_dat_00806490,4,const char *
-0x806494,_dat_00806494,108,u8[108]
+0x8064a0,legoapi/specialsfx.cpp:_VuVec_X,16,const VuVec
+0x8064b0,legoapi/specialsfx.cpp:_VuVec_Y,16,const VuVec
+0x8064c0,legoapi/specialsfx.cpp:_VuVec_Z,16,const VuVec
+0x8064d0,legoapi/specialsfx.cpp:_VuVec_Up,16,const VuVec
+0x8064e0,legoapi/specialsfx.cpp:_VuVec_Down,16,const VuVec
+0x8064f0,legoapi/specialsfx.cpp:_VuVec_Zero,16,const VuVec
 0x806500,_dat_00806500,4,const char *
-0x806504,_dat_00806504,108,u8[108]
+0x806510,legoapi/edsplines.cpp:_VuVec_X,16,const VuVec
+0x806520,legoapi/edsplines.cpp:_VuVec_Y,16,const VuVec
+0x806530,legoapi/edsplines.cpp:_VuVec_Z,16,const VuVec
+0x806540,legoapi/edsplines.cpp:_VuVec_Up,16,const VuVec
+0x806550,legoapi/edsplines.cpp:_VuVec_Down,16,const VuVec
+0x806560,legoapi/edsplines.cpp:_VuVec_Zero,16,const VuVec
 0x806570,_NuPortalBoundsOne,12,NUVEC
 0x80657c,_NuPortalBoundsMinusOne,12,NUVEC
 0x806588,_LightingUnitDirection,12,NUVEC
@@ -39439,9 +40106,19 @@ address,symbol,size,ctype
 0x80ec00,_dat_0080ec00,4,const char *
 0x80ec04,_dat_0080ec04,108,u8[108]
 0x80ec70,_dat_0080ec70,4,const char *
-0x80ec74,_dat_0080ec74,108,u8[108]
+0x80ec80,legoapi/movies.cpp:_VuVec_X,16,const VuVec
+0x80ec90,legoapi/movies.cpp:_VuVec_Y,16,const VuVec
+0x80eca0,legoapi/movies.cpp:_VuVec_Z,16,const VuVec
+0x80ecb0,legoapi/movies.cpp:_VuVec_Up,16,const VuVec
+0x80ecc0,legoapi/movies.cpp:_VuVec_Down,16,const VuVec
+0x80ecd0,legoapi/movies.cpp:_VuVec_Zero,16,const VuVec
 0x80ece0,_dat_0080ece0,4,const char *
-0x80ece4,_dat_0080ece4,108,u8[108]
+0x80ecf0,legoapi/whip.cpp:_VuVec_X,16,const VuVec
+0x80ed00,legoapi/whip.cpp:_VuVec_Y,16,const VuVec
+0x80ed10,legoapi/whip.cpp:_VuVec_Z,16,const VuVec
+0x80ed20,legoapi/whip.cpp:_VuVec_Up,16,const VuVec
+0x80ed30,legoapi/whip.cpp:_VuVec_Down,16,const VuVec
+0x80ed40,legoapi/whip.cpp:_VuVec_Zero,16,const VuVec
 0x0080ed50,??_R0?AVV2SessionManager@@@8,31,
 0x80ed6f,_dat_0080ed6f,1,u8[1]
 0x80ed70,_dat_0080ed70,4,const char *
@@ -39449,7 +40126,12 @@ address,symbol,size,ctype
 0x0080ed78,_crctab,1024,u32[256]
 0x80f178,_dat_0080f178,104,u8[104]
 0x80f1e0,_dat_0080f1e0,4,const char *
-0x80f1e4,_dat_0080f1e4,108,u8[108]
+0x80f1f0,nu2api/nufloat_pc.cpp:_VuVec_X,16,const VuVec
+0x80f200,nu2api/nufloat_pc.cpp:_VuVec_Y,16,const VuVec
+0x80f210,nu2api/nufloat_pc.cpp:_VuVec_Z,16,const VuVec
+0x80f220,nu2api/nufloat_pc.cpp:_VuVec_Up,16,const VuVec
+0x80f230,nu2api/nufloat_pc.cpp:_VuVec_Down,16,const VuVec
+0x80f240,nu2api/nufloat_pc.cpp:_VuVec_Zero,16,const VuVec
 0x0080f250,??_R0?AVPackStats@NuNetEmu@@@8,33,
 0x80f271,_dat_0080f271,15,u8[15]
 0x80f280,_dat_0080f280,4,const char *
@@ -39520,7 +40202,12 @@ address,symbol,size,ctype
 0x0080fafc,_EduiColourClipboardRed,4,"f32; minimum4Bworkingview Nativeextentunknown"
 0x0080fb00,_EduiColourClipboardGreen,4,"f32; minimum4Bworkingview Nativeextentunknown"
 0x0080fb04,_EduiColourClipboardBlue,4,"f32; minimum4Bworkingview Nativeextentunknown"
-0x80fb08,_dat_0080fb08,104,u8[104]
+0x80fb10,gameapi/edtoolsall.cpp:_VuVec_X,16,const VuVec
+0x80fb20,gameapi/edtoolsall.cpp:_VuVec_Y,16,const VuVec
+0x80fb30,gameapi/edtoolsall.cpp:_VuVec_Z,16,const VuVec
+0x80fb40,gameapi/edtoolsall.cpp:_VuVec_Up,16,const VuVec
+0x80fb50,gameapi/edtoolsall.cpp:_VuVec_Down,16,const VuVec
+0x80fb60,gameapi/edtoolsall.cpp:_VuVec_Zero,16,const VuVec
 0x80fb70,_EduiGraphDebugIterations,4,i32
 0x80fb74,_EduiGraphDebugBoundIterations,4,i32
 0x80fb78,_EduiSliderAcceleration,4,f32
@@ -39535,7 +40222,12 @@ address,symbol,size,ctype
 0x80fbf4,_dat_0080fbf4,108,u8[108]
 0x80fc60,_FmvCopyFlags,4,i32
 0x80fc64,_FmvVolume,4,f32
-0x80fc68,_dat_0080fc68,104,u8[104]
+0x80fc70,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:_VuVec_X,16,const VuVec
+0x80fc80,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:_VuVec_Y,16,const VuVec
+0x80fc90,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:_VuVec_Z,16,const VuVec
+0x80fca0,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:_VuVec_Up,16,const VuVec
+0x80fcb0,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:_VuVec_Down,16,const VuVec
+0x80fcc0,nu2api/nufmv/pc/Bink/dsplay_bink.cpp:_VuVec_Zero,16,const VuVec
 0x80fcd0,_FmvFrequency,8,LARGE_INTEGER
 0x80fcd8,_dat_0080fcd8,8,u8[8]
 0x80fce0,_dat_0080fce0,4,const char *
@@ -39575,7 +40267,12 @@ address,symbol,size,ctype
 0x80ff40,_numsegs,4,i32
 0x0080ff44,_help_line,4,i32
 0x80ff48,_edrtldesc,56,ed_module_s
-0x80ff80,_dat_0080ff80,96,u8[96]
+0x80ff80,gameapi/rtl.cpp:_VuVec_X,16,const VuVec
+0x80ff90,gameapi/rtl.cpp:_VuVec_Y,16,const VuVec
+0x80ffa0,gameapi/rtl.cpp:_VuVec_Z,16,const VuVec
+0x80ffb0,gameapi/rtl.cpp:_VuVec_Up,16,const VuVec
+0x80ffc0,gameapi/rtl.cpp:_VuVec_Down,16,const VuVec
+0x80ffd0,gameapi/rtl.cpp:_VuVec_Zero,16,const VuVec
 0x80ffe0,?theRTLHelper@@3VRTLHelper@@A,12,RTLHelper
 0x80ffec,?theFogHelper@@3VFogHelper@@A,8,FogHelper
 0x0080fff4,??_R0?AVEdClassInterface@@@8,31,
@@ -39614,7 +40311,12 @@ address,symbol,size,ctype
 0x008102e4,_PARTSCALEUPTIME,4,f32
 0x008102e8,_partseed,4,u32
 0x8102ec,_PartRaycastsEnabledPrivate,4,i32
-0x8102f0,_dat_008102f0,96,u8[96]
+0x8102f0,gameapi/objectsall.cpp:_VuVec_X,16,const VuVec
+0x810300,gameapi/objectsall.cpp:_VuVec_Y,16,const VuVec
+0x810310,gameapi/objectsall.cpp:_VuVec_Z,16,const VuVec
+0x810320,gameapi/objectsall.cpp:_VuVec_Up,16,const VuVec
+0x810330,gameapi/objectsall.cpp:_VuVec_Down,16,const VuVec
+0x810340,gameapi/objectsall.cpp:_VuVec_Zero,16,const VuVec
 0x810350,_dat_00810350,2,char[2]
 0x810354,_dat_00810354,2,char[2]
 0x00810358,_MusicVolume,4,f32
@@ -39694,6 +40396,12 @@ address,symbol,size,ctype
 0x810c14,_NuMusicDebugColour,4,u32
 0x810c18,?track_jmp_tab@NuMusic@@2PAUnufpcomjmpctx_s@@A,120,NUFPCOMJMPCTX[15]
 0x810c90,?top_jmp_tab@NuMusic@@2PAUnufpcomjmpctx_s@@A,88,NUFPCOMJMPCTX[11]
+0x810cf0,nu2api/nusound_music.cpp:_VuVec_X,16,const VuVec
+0x810d00,nu2api/nusound_music.cpp:_VuVec_Y,16,const VuVec
+0x810d10,nu2api/nusound_music.cpp:_VuVec_Z,16,const VuVec
+0x810d20,nu2api/nusound_music.cpp:_VuVec_Up,16,const VuVec
+0x810d30,nu2api/nusound_music.cpp:_VuVec_Down,16,const VuVec
+0x810d40,nu2api/nusound_music.cpp:_VuVec_Zero,16,const VuVec
 0x00810d90,_PCSoundOggExtension,4,const char *
 0x810d94,_PCSampleFilenameExtension,4,char *
 0x00810d98,_nusound_fade_end,4,f32
@@ -39710,7 +40418,31 @@ address,symbol,size,ctype
 0x810dcc,_dat_00810dcc,4,u8[4]
 0x810dd0,_PCSampleLoadEnabled,4,i32
 0x00810dd4,_PCSoundVolumeMultiplier,4,i32
+0x810de0,nu2api/nusound3/pc/nusound.cpp:_VuVec_X,16,const VuVec
+0x810df0,nu2api/nusound3/pc/nusound.cpp:_VuVec_Y,16,const VuVec
+0x810e00,nu2api/nusound3/pc/nusound.cpp:_VuVec_Z,16,const VuVec
+0x810e10,nu2api/nusound3/pc/nusound.cpp:_VuVec_Up,16,const VuVec
+0x810e20,nu2api/nusound3/pc/nusound.cpp:_VuVec_Down,16,const VuVec
+0x810e30,nu2api/nusound3/pc/nusound.cpp:_VuVec_Zero,16,const VuVec
+0x810e80,nu2api/wavreader.cpp:_VuVec_X,16,const VuVec
+0x810e90,nu2api/wavreader.cpp:_VuVec_Y,16,const VuVec
+0x810ea0,nu2api/wavreader.cpp:_VuVec_Z,16,const VuVec
+0x810eb0,nu2api/wavreader.cpp:_VuVec_Up,16,const VuVec
+0x810ec0,nu2api/wavreader.cpp:_VuVec_Down,16,const VuVec
+0x810ed0,nu2api/wavreader.cpp:_VuVec_Zero,16,const VuVec
 0x810ee0,??_R0?AVWavReader@@@8,24,MSVC RTTI type descriptor for WavReader
+0x810f00,nu2api/oggreader.cpp:_VuVec_X,16,const VuVec
+0x810f10,nu2api/oggreader.cpp:_VuVec_Y,16,const VuVec
+0x810f20,nu2api/oggreader.cpp:_VuVec_Z,16,const VuVec
+0x810f30,nu2api/oggreader.cpp:_VuVec_Up,16,const VuVec
+0x810f40,nu2api/oggreader.cpp:_VuVec_Down,16,const VuVec
+0x810f50,nu2api/oggreader.cpp:_VuVec_Zero,16,const VuVec
+0x810fa0,gameapi/gameliball.cpp:_VuVec_X,16,const VuVec
+0x810fb0,gameapi/gameliball.cpp:_VuVec_Y,16,const VuVec
+0x810fc0,gameapi/gameliball.cpp:_VuVec_Z,16,const VuVec
+0x810fd0,gameapi/gameliball.cpp:_VuVec_Up,16,const VuVec
+0x810fe0,gameapi/gameliball.cpp:_VuVec_Down,16,const VuVec
+0x810ff0,gameapi/gameliball.cpp:_VuVec_Zero,16,const VuVec
 0x00811000,??_R0?AVOggReader@@@8,24,
 0x811018,_OV_CALLBACKS_DEFAULT,16,
 0x811028,_OV_CALLBACKS_NOCLOSE,16,
@@ -39835,7 +40567,12 @@ address,symbol,size,ctype
 0x8203d8,_rotation_axis,4,i32
 0x008203dc,??_R0?AVPropertyTool@@@8,27,
 0x008203f8,??_R0?AVSplineTool@@@8,25,
-0x820411,_dat_00820411,111,u8[111]
+0x820420,editor/edlevelall.cpp:_VuVec_X,16,const VuVec
+0x820430,editor/edlevelall.cpp:_VuVec_Y,16,const VuVec
+0x820440,editor/edlevelall.cpp:_VuVec_Z,16,const VuVec
+0x820450,editor/edlevelall.cpp:_VuVec_Up,16,const VuVec
+0x820460,editor/edlevelall.cpp:_VuVec_Down,16,const VuVec
+0x820470,editor/edlevelall.cpp:_VuVec_Zero,16,const VuVec
 0x820480,?TextInputLabelsEnglish@@3UTEXT_INPUT_LABELS@@A,192,TEXT_INPUT_LABELS
 0x820560,?TextInputLabelsJapanese@@3UTEXT_INPUT_LABELS@@A,192,TEXT_INPUT_LABELS
 0x820620,_dat_00820620,4,u8[4]
@@ -39925,7 +40662,18 @@ address,symbol,size,ctype
 0x827644,_PcToggleKeys,8,TOGGLEKEYS
 0x82764c,_PcFilterKeys,24,FILTERKEYS
 0x827664,_PcArgc,4,i32
-0x827668,_dat_00827668,200,u8[200]
+0x827670,nu2api/PCInput.cpp:_VuVec_X,16,const VuVec
+0x827680,nu2api/PCInput.cpp:_VuVec_Y,16,const VuVec
+0x827690,nu2api/PCInput.cpp:_VuVec_Z,16,const VuVec
+0x8276a0,nu2api/PCInput.cpp:_VuVec_Up,16,const VuVec
+0x8276b0,nu2api/PCInput.cpp:_VuVec_Down,16,const VuVec
+0x8276c0,nu2api/PCInput.cpp:_VuVec_Zero,16,const VuVec
+0x8276d0,nu2api/nuwin32/pcapi.cpp:_VuVec_X,16,const VuVec
+0x8276e0,nu2api/nuwin32/pcapi.cpp:_VuVec_Y,16,const VuVec
+0x8276f0,nu2api/nuwin32/pcapi.cpp:_VuVec_Z,16,const VuVec
+0x827700,nu2api/nuwin32/pcapi.cpp:_VuVec_Up,16,const VuVec
+0x827710,nu2api/nuwin32/pcapi.cpp:_VuVec_Down,16,const VuVec
+0x827720,nu2api/nuwin32/pcapi.cpp:_VuVec_Zero,16,const VuVec
 0x00827730,_ps2_scratch_free,4,
 0x827734,_dat_00827734,180,u8[180]
 0x8277e8,_dat_008277e8,8,u8[8]
@@ -39937,11 +40685,29 @@ address,symbol,size,ctype
 0x827d00,_MenuSettingsStringsItalian,320,MENU_SETTINGS_STRING_ENTRY[40]
 0x827e40,_MenuSettingsStringsSpanish,320,MENU_SETTINGS_STRING_ENTRY[40]
 0x827f80,_MenuSettingsStringsDanish,320,MENU_SETTINGS_STRING_ENTRY[40]
-0x8280c0,_dat_008280c0,288,u8[288]
+0x8280c0,nu2api/nuwin32/Stubs.cpp:_VuVec_X,16,const VuVec
+0x8280d0,nu2api/nuwin32/Stubs.cpp:_VuVec_Y,16,const VuVec
+0x8280e0,nu2api/nuwin32/Stubs.cpp:_VuVec_Z,16,const VuVec
+0x8280f0,nu2api/nuwin32/Stubs.cpp:_VuVec_Up,16,const VuVec
+0x828100,nu2api/nuwin32/Stubs.cpp:_VuVec_Down,16,const VuVec
+0x828110,nu2api/nuwin32/Stubs.cpp:_VuVec_Zero,16,const VuVec
+0x828120,_dat_00828120,96,u8[96]
+0x828180,nu2api/nuwin32/d3dApiCalls.cpp:_VuVec_X,16,const VuVec
+0x828190,nu2api/nuwin32/d3dApiCalls.cpp:_VuVec_Y,16,const VuVec
+0x8281a0,nu2api/nuwin32/d3dApiCalls.cpp:_VuVec_Z,16,const VuVec
+0x8281b0,nu2api/nuwin32/d3dApiCalls.cpp:_VuVec_Up,16,const VuVec
+0x8281c0,nu2api/nuwin32/d3dApiCalls.cpp:_VuVec_Down,16,const VuVec
+0x8281d0,nu2api/nuwin32/d3dApiCalls.cpp:_VuVec_Zero,16,const VuVec
 0x8281e0,_PCGraphicsPositionUvDeclaration,24,PC_VERTEX_ELEMENT[3]
 0x8281f8,_PCGraphicsScreenUvDeclaration,24,PC_VERTEX_ELEMENT[3]
 0x828210,_PCGraphicsScreenColourUvDeclaration,32,PC_VERTEX_ELEMENT[4]
 0x00828230,_PCGraphicsMultisampleTypes,20,u32[5]
+0x828250,nu2api/nuwin32/d3dCore.cpp:_VuVec_X,16,const VuVec
+0x828260,nu2api/nuwin32/d3dCore.cpp:_VuVec_Y,16,const VuVec
+0x828270,nu2api/nuwin32/d3dCore.cpp:_VuVec_Z,16,const VuVec
+0x828280,nu2api/nuwin32/d3dCore.cpp:_VuVec_Up,16,const VuVec
+0x828290,nu2api/nuwin32/d3dCore.cpp:_VuVec_Down,16,const VuVec
+0x8282a0,nu2api/nuwin32/d3dCore.cpp:_VuVec_Zero,16,const VuVec
 0x8282b4,_PCDeviceStateCacheEnabled,1,u8
 0x8282b5,_dat_008282b5,219,u8[219]
 0x828390,_CpuVendorAmd,16,CPU_VENDOR_WORDS
@@ -39952,7 +40718,12 @@ address,symbol,size,ctype
 0x8283e0,_PCGraphicsQueriedGpu,8,PC_GRAPHICS_QUERIED_GPU
 0x8283e8,_PCGraphicsGpuRecords,4288,PC_GRAPHICS_GPU_RECORD[268]
 0x8294a8,_PCGraphicsGpuFallback,16,PC_GRAPHICS_GPU_RECORD
-0x8294b8,_dat_008294b8,104,u8[104]
+0x8294c0,nu2api/nuwin32/d3dCalls.cpp:_VuVec_X,16,const VuVec
+0x8294d0,nu2api/nuwin32/d3dCalls.cpp:_VuVec_Y,16,const VuVec
+0x8294e0,nu2api/nuwin32/d3dCalls.cpp:_VuVec_Z,16,const VuVec
+0x8294f0,nu2api/nuwin32/d3dCalls.cpp:_VuVec_Up,16,const VuVec
+0x829500,nu2api/nuwin32/d3dCalls.cpp:_VuVec_Down,16,const VuVec
+0x829510,nu2api/nuwin32/d3dCalls.cpp:_VuVec_Zero,16,const VuVec
 0x829520,_dat_00829520,4,const char *
 0x00829524,??_R0?AVinvalid_argument@std@@@8,35,
 0x00829548,??_R0?AVout_of_range@std@@@8,31,
@@ -40087,13 +40858,34 @@ address,symbol,size,ctype
 0x82aed0,_g_shaderSaveFolder,256,char[256]
 0x82afd0,_dat_0082afd0,96,u8[96]
 0x82b030,_PCShaderShininessFactorStorage,4,f32
-0x82b034,_dat_0082b034,204,u8[204]
+0x82b040,gamelib/util/VirtualStackAllocator.cpp:_VuVec_X,16,const VuVec
+0x82b050,gamelib/util/VirtualStackAllocator.cpp:_VuVec_Y,16,const VuVec
+0x82b060,gamelib/util/VirtualStackAllocator.cpp:_VuVec_Z,16,const VuVec
+0x82b070,gamelib/util/VirtualStackAllocator.cpp:_VuVec_Up,16,const VuVec
+0x82b080,gamelib/util/VirtualStackAllocator.cpp:_VuVec_Down,16,const VuVec
+0x82b090,gamelib/util/VirtualStackAllocator.cpp:_VuVec_Zero,16,const VuVec
+0x82b0a0,nu2api/nushadermanager_gen.cpp:_VuVec_X,16,const VuVec
+0x82b0b0,nu2api/nushadermanager_gen.cpp:_VuVec_Y,16,const VuVec
+0x82b0c0,nu2api/nushadermanager_gen.cpp:_VuVec_Z,16,const VuVec
+0x82b0d0,nu2api/nushadermanager_gen.cpp:_VuVec_Up,16,const VuVec
+0x82b0e0,nu2api/nushadermanager_gen.cpp:_VuVec_Down,16,const VuVec
+0x82b0f0,nu2api/nushadermanager_gen.cpp:_VuVec_Zero,16,const VuVec
 0x82b100,_PCShaderWaterThetaStep,4,f32
-0x82b104,_dat_0082b104,108,u8[108]
+0x82b110,nu2api/nushaderobject.cpp:_VuVec_X,16,const VuVec
+0x82b120,nu2api/nushaderobject.cpp:_VuVec_Y,16,const VuVec
+0x82b130,nu2api/nushaderobject.cpp:_VuVec_Z,16,const VuVec
+0x82b140,nu2api/nushaderobject.cpp:_VuVec_Up,16,const VuVec
+0x82b150,nu2api/nushaderobject.cpp:_VuVec_Down,16,const VuVec
+0x82b160,nu2api/nushaderobject.cpp:_VuVec_Zero,16,const VuVec
 0x82b170,_PCShaderWaterAmplitudeScale,4,f32
 0x82b174,_PCShaderWaterTheta,4,f32
 0x82b178,_PCShaderWaterLastFrame,4,i32
-0x82b17c,_dat_0082b17c,100,u8[100]
+0x82b180,nu2api/nushaderobjectbase.cpp:_VuVec_X,16,const VuVec
+0x82b190,nu2api/nushaderobjectbase.cpp:_VuVec_Y,16,const VuVec
+0x82b1a0,nu2api/nushaderobjectbase.cpp:_VuVec_Z,16,const VuVec
+0x82b1b0,nu2api/nushaderobjectbase.cpp:_VuVec_Up,16,const VuVec
+0x82b1c0,nu2api/nushaderobjectbase.cpp:_VuVec_Down,16,const VuVec
+0x82b1d0,nu2api/nushaderobjectbase.cpp:_VuVec_Zero,16,const VuVec
 0x82b1e0,_ShaderUniformRecords,9200,ShaderUniformRecord[100]
 0x82d5d0,nu2api/shaderSemantics.cpp:_VuVec_X,16,const VuVec
 0x82d5e0,nu2api/shaderSemantics.cpp:_VuVec_Y,16,const VuVec
@@ -40101,9 +40893,20 @@ address,symbol,size,ctype
 0x82d600,nu2api/shaderSemantics.cpp:_VuVec_Up,16,const VuVec
 0x82d610,nu2api/shaderSemantics.cpp:_VuVec_Down,16,const VuVec
 0x82d620,nu2api/shaderSemantics.cpp:_VuVec_Zero,16,const VuVec
+0x82d6a0,nu2api/ShaderObjectKey.cpp:_VuVec_X,16,const VuVec
+0x82d6b0,nu2api/ShaderObjectKey.cpp:_VuVec_Y,16,const VuVec
+0x82d6c0,nu2api/ShaderObjectKey.cpp:_VuVec_Z,16,const VuVec
+0x82d6d0,nu2api/ShaderObjectKey.cpp:_VuVec_Up,16,const VuVec
+0x82d6e0,nu2api/ShaderObjectKey.cpp:_VuVec_Down,16,const VuVec
+0x82d6f0,nu2api/ShaderObjectKey.cpp:_VuVec_Zero,16,const VuVec
 0x82d700,?uberShader2@@3PADA,158576,char [158576]
 0x854270,_ShaderProgramHashPC,16,u32[4]
-0x854280,_dat_00854280,96,u8[96]
+0x854280,nu2api/ShaderManagerHLSL.cpp:_VuVec_X,16,const VuVec
+0x854290,nu2api/ShaderManagerHLSL.cpp:_VuVec_Y,16,const VuVec
+0x8542a0,nu2api/ShaderManagerHLSL.cpp:_VuVec_Z,16,const VuVec
+0x8542b0,nu2api/ShaderManagerHLSL.cpp:_VuVec_Up,16,const VuVec
+0x8542c0,nu2api/ShaderManagerHLSL.cpp:_VuVec_Down,16,const VuVec
+0x8542d0,nu2api/ShaderManagerHLSL.cpp:_VuVec_Zero,16,const VuVec
 0x008542e0,??_R0?AVShaderBuilderGen@@@8,31,
 0x00854300,??_R0?AVHLSLShaderBuilder@@@8,32,
 0x00854320,??_R0?AV?$ShaderManagerTemplate@VNuShaderObject@@@@@8,56,
