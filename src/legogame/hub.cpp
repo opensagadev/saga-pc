@@ -3293,10 +3293,11 @@ extern "C" void Hub_Update(WORLDINFO *world) {
             HubAreaInfo[episode * HubAreasPerEpisode + HubAreasPerEpisode - 1].force_open = 1;
         }
     }
-    for (i32 i = 0; HubAreaInfo[i].area_name != NULL && selected_area == -1; ++i) {
+    for (i32 i = 0; HubAreaInfo[i].area_name != NULL; ++i) {
         if (HubAreaInfo[i].area != NULL && HubAreaInfo[i].door != NULL &&
             GizmoGetOutput(world->gizmo_sys, HubAreaInfo[i].door, 1, 0) != 0) {
             selected_area = HubAreaInfo[i].area->index;
+            break;
         }
     }
     if (selected_area != -1) {
