@@ -74,6 +74,9 @@
 #include "nu2api/nustencilshadows_PC.h"
 #include <float.h>
 #include "gameapi/edbits.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     extern struct eduimenu_s *edpart_varemit_menu;

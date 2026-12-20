@@ -58,6 +58,9 @@
 #include "nu2api/nuwin32/pcapi.h"
 #include <stdio.h>
 #include "legoapi/menus/screens/gamestatus_lsw.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* The cutscene list report. Its print is compiled out of the shipped build; what is left stores through a pointer to its own local,
  * which emits nothing but keeps every call. */

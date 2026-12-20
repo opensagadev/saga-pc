@@ -24,6 +24,9 @@
 #include "nu2api/nustencilshadows_PC.h"
 
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     i32 PauseMenus_Align = 0;

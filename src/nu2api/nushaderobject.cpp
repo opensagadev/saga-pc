@@ -17,6 +17,9 @@
 #include "nu2api/NuEffectTex_pc.h"
 #include "nu2api/nutex_pc.h"
 #include "nu2api/nucore/nuapi.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" const f32 PCSamplerBiasMinimum;
 

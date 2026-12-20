@@ -35,6 +35,9 @@
 #include "legoapi/legoapi_types.h"
 #include "legoapi/world/levels/levels.h"
 #include "nu2api/nucore/nuerror.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     /* PC-only state for the critical-section wrappers; their higher-level names

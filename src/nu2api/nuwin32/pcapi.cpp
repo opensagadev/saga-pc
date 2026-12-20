@@ -46,6 +46,9 @@
 #include <stdio.h>
 #include <shlobj.h>
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 u32 PC_DEVICE_BACKEND::GetShaderFlags() {
     return shader_flags;

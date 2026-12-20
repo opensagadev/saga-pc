@@ -25,6 +25,9 @@
 #include "nu2api/nuwin32/pcapi.h"
 #include "nu2api/pc_fmv_native.h"
 #include "legoapi/core/input/gamepads.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* The D3DX matrix type with its sixteen-float constructor (only the parts used here). */
 struct D3DXMATRIX { // size 0x40

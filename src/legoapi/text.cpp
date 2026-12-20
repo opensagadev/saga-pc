@@ -35,6 +35,9 @@
 #include <stdio.h>
 #include <string.h>
 #include "nu2api/nucore/nucore_includes.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static char **TTab_Original = 0;
 char **TTab = 0;

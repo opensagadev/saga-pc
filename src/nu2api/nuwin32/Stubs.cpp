@@ -40,6 +40,9 @@
 #include "nu2api/nufile/nufile.h"
 #include "legoapi/menus/screens/movies.h"
 #include "nu2api/nucore/nupad.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void fun_006de680(void) {
 }

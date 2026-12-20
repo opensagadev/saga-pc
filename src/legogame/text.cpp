@@ -13,6 +13,9 @@
 #include <stdio.h>
 #include <string.h>
 #include "legoapi/text_tables.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void TextNuError(void) {
 }

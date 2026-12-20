@@ -139,6 +139,9 @@
 #include "legoapi/gizmos/door/securitydoors.h"
 #include "legoapi/props/objects/legoapi_signal.h"
 #include "legoapi/characters/motion/chris.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void LevelsNuError(void) {
 }

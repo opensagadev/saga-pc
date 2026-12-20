@@ -36,6 +36,9 @@
 #include "nu2api/nu3d/nuqfnt.h"
 #include "nu2api/nu3d/nurndr.h"
 #include "pc_fmv_native.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* C view of PC_INPUT_RUNTIME (a C++ class): devices[].action_keys_active and captured_port. */
 typedef struct NuKeyboardActionRecord { // size 0x17c

@@ -98,6 +98,9 @@
 #include "nu2api/nuwin32/d3dCalls.h"
 #include <math.h>
 #include <stdlib.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" i32 saveload_slotused[];
 #ifdef __cplusplus

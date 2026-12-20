@@ -3,6 +3,9 @@
 #include "nu2api/nu3d/ShaderObjectKey.h"
 #include "nu2api/nu3d/nushaderobject.h"
 #include "nu2api/nuwin32/d3dCalls.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 VirtualStackAllocator::VirtualStackAllocator() {
     owns_memory = 0;

@@ -149,6 +149,9 @@
 #include "legoapi/actions/character/transform.h"
 #include "nu2api/nu3d/nurndr.h"
 #include "legoapi/characters/motion/chris.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static NUVEC BuckSnowmobForward = {0.0f, 0.0f, 1.0f};
 static f32 BuckSnowmobJumpDuration = 1.0f;

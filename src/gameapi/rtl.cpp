@@ -36,6 +36,9 @@
 #include <new>
 #include <stdio.h>
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* The real-time light unit, one C++ compiland: the light sets, fog volumes and burnouts with their
  * editor, and the EdClassInterface glue for lights (RTLHelper) and fog (FogHelper). The C entry

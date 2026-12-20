@@ -12,6 +12,9 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/nuvec4.h"
 #include "nu2api/nuwin32/d3dCalls.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Minimum accessed cohort, not a whole NUMTL allocation/size claim. */
 

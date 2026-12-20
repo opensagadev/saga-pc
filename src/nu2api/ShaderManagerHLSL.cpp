@@ -15,6 +15,9 @@
 #include "nu2api/nuwin32/pcapi.h"
 #include <string.h>
 #include <new>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Builds (or rebuilds in place) the shader object for a precompiled key. */
 void ShaderManagerHLSL::BuildPrecompiledShader(i32 flags, i32 selector, const char *vertex_text, i32 vertex_length, const char *pixel_text,
