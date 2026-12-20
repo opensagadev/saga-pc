@@ -754,6 +754,10 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
 - Retail `movzx eax, word ptr [...]; cmp eax, 0xffff` and the index taken from `eax` where ours has
   `cmp ax, 0xffff` and a second `movzx`: the u16 field was read into an `i32` local first
   (`NuGScnUpdate`, `i32 special_index = instance->instance_index;`).
+- Retail `fstp dword ptr [slot]; fld dword ptr [slot]` on a sum right before `fmul [scale global]` and
+  the `ftol` call, where ours multiplies the sum on the stack: the sum went through an inlined helper's
+  f32 parameter (`eduicbRenderProp`, `points[0] = EduiScreenX(button_x + button_size * 0.1f)` with
+  `static i32 EduiScreenX(f32 x) { return (i32)(x * EduiScaleX); }`: 91.2 -> 95.8).
 
 ## Unexplained
 
