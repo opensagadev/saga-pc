@@ -13259,11 +13259,13 @@ void NuRndrRectUV2diZ(i32 x, i32 y, i32 width, i32 height, f32 u0, f32 v0, f32 u
 
 void NuRndrLineStrip2di(i32 *positions, f32 *uvs, i32 count, i32 colour, NUMTL *material) {
     i32 i;
+    i32 remaining;
     ++NuPrimCSPos;
     NuPrimSetCoordinateSystem(0);
     NuPrim2DBegin(14, 7, material);
     if (count > 0) {
         i = 0;
+        remaining = count;
         do {
             NuRndrPrimSetColourLocal(colour);
             if (uvs != NULL) {
@@ -13274,7 +13276,7 @@ void NuRndrLineStrip2di(i32 *positions, f32 *uvs, i32 count, i32 colour, NUMTL *
             }
             NuPrim2DAddXYZ((f64)positions[i * 2] * 0.0625, (f64)positions[i * 2 + 1] * 0.0625, 0.0f);
             ++i;
-        } while (--count != 0);
+        } while (--remaining != 0);
     }
     NuPrim2DEnd();
     --NuPrimCSPos;
@@ -13283,11 +13285,13 @@ void NuRndrLineStrip2di(i32 *positions, f32 *uvs, i32 count, i32 colour, NUMTL *
 
 void NuRndrTriStrip2di(i32 *positions, f32 *uvs, i32 count, i32 colour, NUMTL *material) {
     i32 i;
+    i32 remaining;
     ++NuPrimCSPos;
     NuPrimSetCoordinateSystem(0);
     NuPrim2DBegin(13, 7, material);
     if (count > 0) {
         i = 0;
+        remaining = count;
         do {
             NuRndrPrimSetColourLocal(colour);
             if (uvs != NULL) {
@@ -13298,7 +13302,7 @@ void NuRndrTriStrip2di(i32 *positions, f32 *uvs, i32 count, i32 colour, NUMTL *m
             }
             NuPrim2DAddXYZ((f64)positions[i * 2] * 0.0625, (f64)positions[i * 2 + 1] * 0.0625, 0.0f);
             ++i;
-        } while (--count != 0);
+        } while (--remaining != 0);
     }
     NuPrim2DEnd();
     --NuPrimCSPos;

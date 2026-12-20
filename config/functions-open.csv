@@ -37,7 +37,7 @@ address,name,tried,lead
 0x00425910,Customiser_Update,,
 0x00425fa0,Customiser_Draw3D,"12-20: pieces = Game.customiser_start[side].pieces local for the loop (as Customiser_ConfigureAll's selection), one index local for the resource and the piece, weapon special drawn through world->level_objects[weapon->weapon_model] again (object local only for the active test): distance 6 to 1, 91.66 to 91.52 (kept)","left: one more world->level_objects read in retail (4 vs 3) and registers: retail keeps side in ebp with a stack copy, the pieces pointer as a stepped stack IV (0x86e50c + 0x38) and the side counter both ways"
 0x004265a0,MenuDrawCustomiser,,"register choice only: the select/action/toggle pairs land in esi/edi/ebx in retail, ebp/ebx/edi in ours"
-0x00427b40,DropInOutCode,,
+0x00427b40,DropInOutCode,12-20: Android order (not-finished arm first with its own return): 96.94 to 61.53,"only the PODSPRINTA copy at the end differs: ours turns the dead object pointer into the destination (add ecx 0x5c, stores at +0 +4 +8) where retail stores at [ecx+0x5c..0x64] as in the drop-out arm. Something keeps object live or makes the two copies different source (a helper or an inline vector copy)"
 0x00427c10,StartDropIn,,
 0x00427ec0,PlayersDropInOut,,
 0x0042e160,InitGameAfterConfig,a shared header fix for another function moved the percent by 0.04 with the distance unchanged,
@@ -300,7 +300,7 @@ address,name,tried,lead
 0x005b65a0,NuMtxAlignZ,,6 spots: x87 operand order in inlined NuVecCross (hash)
 0x005c0530,NuMtxMulnVU0,,
 0x005c13c0,RenderPostASin,,
-0x005c1880,@NuQuatMulAligned@12,,
+0x005c1880,@NuQuatMulAligned@12,,"read only: besides the SSE register choice and schedule (retail multiplies a*p after both shuffles), retail returns with plain ret (caller pops the out pointer) while __fastcall gives ret 4: the calling convention itself is not reproduced, so the function cannot be exact in this form"
 0x005c3da0,PostBlur7x7High,"12-19 b3: work-texture sampler block written on the global without the texture local (B3, global re-read after calls; worse)","B1: retail reads PCGraphicsPostEffectWorkTexture into EAX, tests it, then copies to EBX (ours loads EBX directly); the input = textures + first_lod + lod - 1 address arithmetic keeps lod in ECX and adds in place (register choice)"
 0x005c4550,PostBlur7x7Direct,,
 0x005c4b10,PostGaussianKernel,,
@@ -339,8 +339,8 @@ address,name,tried,lead
 0x005d9770,NuPortalClipTestBox,,
 0x005d9a00,buildFrustrum,,
 0x005da520,StateAnimEvaluate,12-20: while loops A9 50.17 -> guarded do-while loops (retail rotates both loops) + explicit return 0 before second loop: B3 69.98,"rest: retail keeps 0 in esi and 1 in edi (lea edi,[esi+1]) with ebx saved; frame copy fld st(0)/fstp st(1) in first loop; one more byte read of field +0"
-0x005dc200,NuRndrLineStrip2di,,
-0x005dc2f0,NuRndrTriStrip2di,,
+0x005dc200,NuRndrLineStrip2di,12-20: a separate remaining counter copied from count inside the count > 0 guard: 92.11 to 93.31 (kept; retail keeps the counter in count's home slot after a register copy). for loop on i: 81.32; remaining initialised at its declaration: 86.97,"left: retail loads count into ecx and stores the counter after the pointer setup (positions in eax), ours loads it into eax and stores it at once; c2trace gives count and positions eax because count dies first in ours"
+0x005dc2f0,NuRndrTriStrip2di,12-20: a separate remaining counter copied from count inside the count > 0 guard: 92.11 to 93.31 (kept; retail keeps the counter in count's home slot after a register copy). for loop on i: 81.32; remaining initialised at its declaration: 86.97,"left: retail loads count into ecx and stores the counter after the pointer setup (positions in eax), ours loads it into eax and stores it at once; c2trace gives count and positions eax because count dies first in ours"
 0x005dc690,NuRndrSphereMtx,"12-20 Android for-header increments (same code); radius read after colour (worse 80.99); per-arm colour store form of NuRndrPrimSetColourLocal (Android nuprim_internal.h form) gives C0 here (85.65 -> 91.79) but costs NuRndrGrid, NuRndrLineStrip2d, the helper itself (-1415 B exact)","retail stores the converted colour in each arm (no tail merge): this function inlines a per-arm-store copy of the colour helper; a second helper copy would be invented, not landed. Rest after that: 57 register/slot spots (ebx/ebp/esi swap)"
 0x005de440,DisplayListLinkDynamicMtls,,
 0x005dee40,NuDisplaySceneDestroy,,
@@ -571,7 +571,7 @@ address,name,tried,lead
 0x006deac0,fun_006deac0,,
 0x006e0320,?UpdateGeometry@PC_NATIVE_DEBUG_STATE@@QAEXXZ,,
 0x006e2d20,?BuildDefaultPoolResources@PC_DEVICE_BACKEND@@QAEXXZ,,zero constant in EBX (ours) vs EBP (retail; EBX = &depth_surface); two retail-only branches further down not looked at
-0x006e3720,?SetSurfaceRenderTarget@PC_DEVICE_BACKEND@@QAEXPAUPC_EFFECT_SURFACE@@I@Z,,
+0x006e3720,?SetSurfaceRenderTarget@PC_DEVICE_BACKEND@@QAEXPAUPC_EFFECT_SURFACE@@I@Z,"12-20: valid-target arm first (as if/else or with an early return): identical code; index test as if (index == 0) {...} else SetRenderTarget(index, NULL) in either arm order: 54.63 (index call moves to the end as in retail but the tail still merges the other way)","layout only (D0): retail keeps the PS2 resolution tail in the valid-target arm and the null arm jumps into it, with the SetRenderTarget(index, NULL) block at the function end; ours keeps the tail in the null arm. Tail-merge direction, no source lead"
 0x006e3940,?CreateOrResetDevice@PC_DEVICE_BACKEND@@QAEXH@Z,,
 0x006e5d10,PCDeviceSaveSurfaceBmp,,
 0x00741970,NuGetVertexDeclaration,,
