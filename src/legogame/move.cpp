@@ -5257,8 +5257,6 @@ i32 ForcePushed_SetTargetMom(GAMEOBJECT *object, f32 *seek_rate) {
     GAMEOBJECT *source = object->player.force_target;
     GAMEOBJECT *nearest;
     GAMEOBJECT *candidate;
-    NUVEC direction;
-    NUVEC target;
     f32 distance_squared;
     f32 distance;
     f32 nearest_distance_squared;
@@ -5269,6 +5267,8 @@ i32 ForcePushed_SetTargetMom(GAMEOBJECT *object, f32 *seek_rate) {
         if ((source->player.flags_e20 & APIOBJECT_FORCE_CHOKE) != 0 || (source->player.flags_e20 & APIOBJECT_FORCE_LIGHTNING) != 0) {
             object->target_velocity.x = object->target_velocity.z = 0.0f;
             if (source->player.character_context == CHARACTER_CONTEXT_FORCE_PUSH && source->player.context_phase == 1) {
+                NUVEC target;
+                NUVEC direction;
                 target.x = source->player.external_force.x;
                 target.y = source->player.external_force.y - object->character_bottom * object->origin_scale;
                 target.z = source->player.external_force.z;
@@ -5301,6 +5301,7 @@ i32 ForcePushed_SetTargetMom(GAMEOBJECT *object, f32 *seek_rate) {
                 (source->player.flags_e20 & APIOBJECT_FORCE_CHOKE) == 0) {
                 nearest_distance_squared = 2.25f;
                 nearest = NULL;
+                NUVEC target;
                 target.x = object->position.x - source->position.x;
                 target.z = object->position.z - source->position.z;
                 candidate = Obj;
@@ -5309,6 +5310,7 @@ i32 ForcePushed_SetTargetMom(GAMEOBJECT *object, f32 *seek_rate) {
                         candidate->collision_min.y > object->collision_max.y || candidate->collision_max.y < object->collision_min.y) {
                         continue;
                     }
+                    NUVEC direction;
                     direction.x = candidate->position.x - object->position.x;
                     direction.z = candidate->position.z - object->position.z;
                     if (!(direction.x * target.x + direction.z * target.z < 0.0)) {

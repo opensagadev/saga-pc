@@ -95,7 +95,7 @@ address,name,tried,lead
 0x00480760,Indy_PrepareJump,AIJUMP_RUN_UP: u8 masked local tested twice: threaded (A3); i32 masked local: movzx (A2),"AIJUMP_RUN_UP as u8 node_flags = src|dst, two separate ifs on (node_flags & 2): A2 99.13% -> C0 96.70%, retail's and cl,2 / test cl,cl kept; now the constant 2 takes EBX (retail EBX = 4, the switch bound): find a form with one use of 2"
 0x00481f00,Ledges_Draw,,
 0x00483c70,InitStatusScreen,bonus time trial tests read Game.area_save[area].challenge_trial_time directly instead of p->previous_best_time (14 to 9); minikit loop indexes Game.level_save[level] with a level local read after the area_save increment instead of a cached LEVELSAVE pointer (9 to 3); true hero percent if tests the flag == 0 first as in Android (3 same but block order now matches); no change: u64 total local for the 4000000000 test; worse: completed_episode hoisted to function scope (4 or 5); worse: wrapping the rest of the function in if status_flags == 2 with the reset in the else (7),left: register allocation only. Ours keeps a zero constant register (ebp) through the whole function where retail drops its zero register (ebx) once area is loaded and keeps -1 in ebp instead; the extra retail branch is the u64 >= 4000000000 test done as cmp hi with a zero register (ja jb jae) where ours folds it to jne. Look for a source difference that shifts zero versus -1 constant weight
-0x004857d0,AddStatusMiniKitParts,,
+0x004857d0,AddStatusMiniKitParts,Android separate velocity stores: 98.13 to 96.76; nested player_active / player tests in NewStatusRumbleBuzz: identical code; Android StatusRumbleTargetsPlayer helper (player == index first): loses exact NewStatusRumbleBuzz,"registers only: ours promotes the constant 1 to ebx for the whole function (byte store target_is_coin_total, i++ and coin countdown, priority copy) and ends the inlined rumble loop on the rumble pointer; retail stores immediates, loads priority 1 into ebx just before the inlined loop and tests i < 2"
 0x00486200,DrawStatusScreen,,
 0x00487270,?TakeOver_SetAction@@YAXPAUgameobject_s@@0@Z,,
 0x00487ca0,TagCharacter,,
@@ -128,7 +128,7 @@ address,name,tried,lead
 0x004a0bc0,?JediLightCode@@YAXPAUgameobject_s@@@Z,,
 0x004a28e0,?ForcePushCode@@YAXPAUgameobject_s@@H@Z,,
 0x004a3270,FindForcePushTarget,,
-0x004a3eb0,ForcePushed_SetTargetMom,,
+0x004a3eb0,ForcePushed_SetTargetMom,"target and direction NUVECs block-scoped per arm as in Android (the loop direction inside the loop body): slot swap fixed, 16 to 4 spots, 98.70 to 98.75","left: the add esp 8 after both NuAtan2D calls: retail pops in each arm before the tail merge (first arm jumps after the trig load), ours defers one pop into the merged tail"
 0x004a4a20,ForcedBackCode,12-20: analysed only,"1 spot: context_hover_target_y += FRAMETIME, retail fld FRAMETIME; fadd [esi+0x778], ours the other way (x87 operand key of the field address temp vs the global)"
 0x004a4ff0,?ForceGlowCode@@YAXPAUgameobject_s@@H@Z,,
 0x004a6c30,?FireCode@@YAXPAUgameobject_s@@HHMH@Z,12-20: analysed only; block-scoped progress: no change,Stack only (52 spots): retail frame 0x44 vs 0x40; the 1 - x/y temp at line 0x63 is at esp+8 in retail (ours 0xc) and every slot above it is +4 in retail: ours has 4 bytes more below that temp and retail 8 more above (c2trace slots next)
@@ -366,7 +366,7 @@ address,name,tried,lead
 0x005ef1d0,NuReadGraphicsData,"12-20: header sub-struct at +8 (version, pointer_block) read through a header pointer: identical code; max-end loop through scene->texture_animations[i], link loop through scene->texture_animations at each use (no animations local), program_name read into a name local before the program search: distance 5 to 2, 90.63 to 95.67 (kept)","left: zero constant in ebp for the version tests and the two adds for the pointer block (scene_data in edi in retail, esi in ours from entry); frame 4 smaller (retail 0x414)"
 0x005ef490,NuGScnReadForMultiRender,,
 0x005ef880,NuGScnRemove,see NuTexDestroy,residue is the inlined NuTexDestroy
-0x005f0470,NuDisplaySceneClone,,
+0x005f0470,NuDisplaySceneClone,analysed only,registers only: ours keeps zero in esi across the final sort_pris loop (cmp eax esi for numtl_renderplane and the inlined DisplayInsertSortPC NULL tests) and i offset in edi; retail has no zero register (test reg reg) and the offset in esi; plus two base+index operand orders in the copy loops
 0x005f0ac0,DisplayClipMaterialsPC,Nu3dIncludesVecSub for delta: B4 worse,"B3: retail drops the clip_bounds base after delta (add eax,ebx) and re-reads scene->clip_bounds for center; ours keeps it in edx (field +0x44 read 3 vs 2)"
 0x005f0f00,NuDisplayListRndrSpecial,,
 0x005f14e0,DrawAlphaImage,,
@@ -398,7 +398,7 @@ address,name,tried,lead
 0x00601e20,NuGScnUploadGfxDataFromFilePS,,"52 spots, one extra retail branch and SceneVideoResourcesPC+0x14 read; retail keeps zero in EDI at entry, loop constant 8 in EDI; not attempted (too many spots for the budget)"
 0x00602d90,fun_00602d90,,
 0x00603f10,NuVecMtxTransformBlock,,
-0x006042e0,NuCameraClipTestExtents,,
+0x006042e0,NuCameraClipTestExtents,analysed only,"x87 stack only, one spot in the second unrolled clip-code macro: retail keeps zx on the stack (fld st(3)) and compares with fcompp and test ah 5, ours reloads and multiplies in place (fmul st(5), fcomp, test ah 41); the stack mapper decision, no source lead"
 0x006057c0,PCGraphicsFrameRenderTexture,,
 0x00605ef0,PCGraphicsCreatePostEffectTextures,,
 0x00605ff0,PostBlur7x7Low,,
@@ -482,7 +482,7 @@ address,name,tried,lead
 0x00671750,NewScanRot,,
 0x006729e0,NewCast,quad height code written twice with constant plane and corner like retail: 56 to 8. TerrainShadowFloorIndex static like castnum so the group table load hoists by itself and the guarded load exception is gone: 8. x and z indexed by the scan header terrain group and y by group_index stops the shared group pointer and keeps the table base in ebx: 7 and frame equal. floor roof efloor eroof declaration order: first constant load equal. no gain: side as i16 8; group_index as i16 9; facing zeroed and tested after or set per arm 14 since VC8 threads it; order or block scope of side and facing 7,left is register choice in the quad: retail keeps facing in esi as in the triangle and side in edi while ours swaps them so the tail merges of the floor and roof copies differ. Find what raises the priority of the quad facing over side. After that x87 order in the quad InsideLineF copies and in the result tail
 0x00673850,CheckCylinder,,
-0x00674490,HitPoly,,"93 spots: surface->normals address CSE (retail [edi+0x48] then lea ebx later; ours lea first), register order"
+0x00674490,HitPoly,analysed only,"93 spots: surface->normals address CSE (retail [edi+0x48] then lea ebx later; ours lea first), register order"
 0x00674b30,HitWallSpline,,
 0x00675840,ScanWallSplineTerrain,,
 0x00675f60,ScanTerrain,,
