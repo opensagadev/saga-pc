@@ -22808,24 +22808,12 @@ void PC_SPECIAL_SHADOW_LIGHT::ComputeShadowMatrix(NURNDRLIGHTRECORD *set) {
     PostShadowBuildBasis(&light_direction, &camera_direction, &basis, &basis_inverse);
     PostShadowCopyVectors(corners, set->corners, 8);
     {
-        NUVEC temporary;
-        NUVEC4 sum;
-        temporary.x = shadow_direction.x * 200.0;
-        temporary.y = shadow_direction.y * 200.0;
-        temporary.z = shadow_direction.z * 200.0;
-        sum.x = captured_inverse.m30 + temporary.x;
-        sum.y = captured_inverse.m31 + temporary.y;
-        sum.z = captured_inverse.m32 + temporary.z;
+        NUVEC4 sum = captured_inverse.rows[3] + light_direction4 * 200.0f;
         corners[8].x = sum.x;
         corners[8].y = sum.y;
         corners[8].z = sum.z;
         corners[8].w = sum.w;
-        temporary.x = shadow_direction.x * 200.0;
-        temporary.y = shadow_direction.y * 200.0;
-        temporary.z = shadow_direction.z * 200.0;
-        sum.x = captured_inverse.m30 - temporary.x;
-        sum.y = captured_inverse.m31 - temporary.y;
-        sum.z = captured_inverse.m32 - temporary.z;
+        sum = captured_inverse.rows[3] - light_direction4 * 200.0f;
         corners[9].x = sum.x;
         corners[9].y = sum.y;
         corners[9].z = sum.z;
