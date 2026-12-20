@@ -227,7 +227,7 @@ address,name,tried,lead
 0x0053b7b0,pathEditor_MainMenu,,
 0x0053bc50,pathEditor_Process,,
 0x0053d6a0,?Receive@AINet@@UAEXUNETMESSAGE@@EABVV2Peer@@@Z,,
-0x00541e60,SockSysCamera,,
+0x00541e60,SockSysCamera,Android form of the three distance lines (no f64 casts) and swapped product operands: code identical; a distance local read before the three lines: 99.98 to 96.30,"c2trace operands: the field deref is address temp key 0x20025, below scratch 0x2021d, so scratch loads first; retail needs the field key higher (address-temp number mod 4 = expression values counted before it)"
 0x00544420,NuBridgeUpdate,"12-20: looked at against Android (same source), not changed","14 spots, x87 only: far_clip * far_clip is fmul st0,st0 in retail but fld st0 + fmulp in ours; then operand order of the edge-position products and stack order in the contact block. No source lead"
 0x0054b0b0,DoInput,"12-20: c2trace slots + retail stack refs, not changed","14 spots, mostly frame: retail has an unreferenced 4-byte hole at esp+0x1c between the pad-pointer IV slot and input[2] (keyboard_mask 0x10, changed 0x14, IV 0x18, input 0x20); ours has no hole. Also retail loads keyboard_mask into esi before the NuKeyboard_db(1) call. No source form for a hole found"
 0x0054b7b0,Text_LoadAndFixUpStrings,,

@@ -2341,10 +2341,10 @@ i32 SockSysCamera(SOCKSYS *sock_sys, NUVEC *fallback_camera_position, i32 socket
                     NuVecSub(&scratch, camera_target, &candidate_camera);
                 }
                 NuVecNorm(&scratch, &scratch);
-                candidate_camera.x = (f64)camera_target->x - (f64)scratch.x * sock->camera_distance_to_target;
-                candidate_camera.z = (f64)camera_target->z - (f64)scratch.z * sock->camera_distance_to_target;
+                candidate_camera.x = camera_target->x - scratch.x * sock->camera_distance_to_target;
+                candidate_camera.z = camera_target->z - scratch.z * sock->camera_distance_to_target;
                 if ((sock->flags & SOCK_FLAG_CAMERA_DISTANCE_XZ) == 0) {
-                    candidate_camera.y = (f64)camera_target->y - (f64)scratch.y * sock->camera_distance_to_target;
+                    candidate_camera.y = camera_target->y - scratch.y * sock->camera_distance_to_target;
                 }
             } else {
                 if (sock->camera_pullback_ratio != 0.0f) {
