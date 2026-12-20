@@ -22336,11 +22336,10 @@ extern "C" {
                                                                                   : &light->render_sets[set].shadow_lists[0];
                             list->scene = scene;
                             NuDisplayListLinkItems(list, 1);
-                            NUDISPLAYLISTITEM *item = list->items;
-                            item->type = NUDLIST_MTL;
-                            item->id = NUDLISTITEM_CALL;
-                            item->next = material;
-                            list->items = item + 1;
+                            list->items->type = NUDLIST_MTL;
+                            list->items->id = NUDLISTITEM_CALL;
+                            list->items->next = material;
+                            list->items++;
                             DisplayListUpdateRenderStateShadow(list, &render_state);
                             i32 index = object->item_indices[i];
                             NUDISPLAYLISTITEM *geometry = scene->items + index;
