@@ -8985,10 +8985,11 @@ void SceneObjectHelper::SubRender() {
 /* Sets both tangents to a tenth of the neighbour-to-neighbour vector; a
  * spline that drops onto the terrain lowers them by 10. */
 void SplineKnot::Smooth() {
-    VuVec before;
     VuVec after;
+    VuVec before;
     VuVec centre;
     __declspec(align(16)) VuVec delta;
+    SplineObject *spline_knot;
     before.x = 0.0f;
     before.y = 0.0f;
     before.z = 0.0f;
@@ -9029,17 +9030,18 @@ void SplineKnot::Smooth() {
     before.x = delta.x * 0.1f;
     before.y = delta.y * 0.1f;
     before.z = delta.z * 0.1f;
-    after.x = before.x + centre.x;
     after.y = before.y + centre.y;
+    after.x = before.x + centre.x;
     after.z = before.z + centre.z;
     before.x = centre.x - before.x;
     before.y = centre.y - before.y;
     before.z = centre.z - before.z;
-    if (spline != NULL) {
-        if (spline->drop) {
+    spline_knot = spline;
+    if (spline_knot != NULL) {
+        if (spline_knot->drop) {
             after.y = after.y - 10.0;
         }
-        if (spline->drop) {
+        if (spline_knot->drop) {
             before.y = before.y - 10.0;
         }
     }
