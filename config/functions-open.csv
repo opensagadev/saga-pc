@@ -100,7 +100,7 @@ address,name,tried,lead
 0x00487ca0,TagCharacter,,
 0x00488770,TakeOverCode,,
 0x00489150,MakeFreePlayModelList,12-20: vehicle id loop as an i16 pointer walk (Android) 99.01 -> 97.11 (reverted),"8 spots: loop-head alignment pads sit before the second StartupGameFlag1/lost_temple test in retail (0x24c) but before the vehicle id loop's call in ours (0x42c), so retail lays out a loop head at line 307 (the goto extras test) and not at the vehicle loop; plus two loads swapped at entry and a base/index swap at 0x4d5"
-0x0048afe0,LoadAreaData,,"B3: retail keeps 0x10 in edi for the three render_flags |= 0x10; area==-1 path calls AreaSelectModelListsPrivate with or edi,-1 (constant split), one CharacterDataLoad = 2 store where ours has two"
+0x0048afe0,LoadAreaData,"CharacterDataLoad = 2 in its own same-area arm without the list NULL test (A4, 73.84), || form of the select test (same code)","retail tail-duplicates the helper call for area == -1 (or edi,-1) and merges CharacterDataLoad = 2 of the same-area arm with the list == NULL test; ours duplicates the store instead"
 0x0048b540,LoadAreaCharacters,,
 0x004903f0,?Levers_Draw@@YAXPAX0M@Z,,
 0x00491380,LSW_Hub_InitAI,,
@@ -133,7 +133,7 @@ address,name,tried,lead
 0x004a6c30,?FireCode@@YAXPAUgameobject_s@@HHMH@Z,12-20: analysed only; block-scoped progress: no change,Stack only (52 spots): retail frame 0x44 vs 0x40; the 1 - x/y temp at line 0x63 is at esp+8 in retail (ours 0xc) and every slot above it is +4 in retail: ours has 4 bytes more below that temp and retail 8 more above (c2trace slots next)
 0x004a74e0,StartSlide,,
 0x004a7da0,PooCode,,
-0x004a82a0,AwkwardShapeCode,,
+0x004a82a0,AwkwardShapeCode,analysed only (c2trace registers),pure esi/edi swap: ours position (prio 96) takes esi before the &object->collision_position temp (88) and the split zero; retail gives position edi
 0x004ab1f0,CatchUpCode,,
 0x004ab910,Animate_POD,,
 0x004ac620,MovePlayer_DIRECTIONAL,,
@@ -205,7 +205,7 @@ address,name,tried,lead
 0x0051ba10,AISysGetPathPosEx,no source change (register residue only),"after the node loop retail keeps 1 in ebp (add word [esi+0xc], bp) and compares the reloaded word in ax; ours adds the immediate and compares memory with cx"
 0x0051c6a0,RowMoveWander,function-scope path local: same as block; connection / next_connection locals before the test: same code,"B2 -> D0 99.36 kept: compare path_info.connection == next_connection, index through path_info.connection (sibling RowMoveTowards form), AIPATH *path read once before the arms. Left: scratch rotation (path eax vs retail edx)"
 0x0051d7b0,AIMoveToDestination,,
-0x0051e910,AIRetreatFromDestinationPath,,
+0x0051e910,AIRetreatFromDestinationPath,"Android AIRetreatFromDestination form of the else arm (length/remaining locals, partial per arm, connection re-read: 79.54, x87 +6), side local + node_indices[side] re-reads (85.50, extra SetPathCnx call), u8 end_node (84.47, distance 8)",retail keeps 0 in ebp for the whole function and reads 3 more bytes at +0x0; PC body differs from the Android one
 0x0051fc60,CheckAIMessage,,
 0x00520a90,FindAIDirectionedRandomPointOnNetwork2D,"12-20: Android one-expression clamp MIN(MAX(distance/len)) 93.38 -> 47.54 (macro double eval, reverted). Residue: static AIOrientConnection reg-arg setup order (ecx before edi in retail), clamp result store/reload, x87 operand order",
 0x00524b70,pathEditorDrawRoute,,
@@ -277,7 +277,7 @@ address,name,tried,lead
 0x0059b360,Episodes_ConfigureList,,
 0x0059bd40,PushCode,,
 0x0059db00,ProcessConditionFlowBox,dropping the parent_count != 0 wrappers: A6 54.8% (worse; the wrappers are real),
-0x0059eeb0,?GizFlowConfigAction@@YAXPAUnufpar_s@@@Z,,
+0x0059eeb0,?GizFlowConfigAction@@YAXPAUnufpar_s@@@Z,parameters[i] indexing instead of the parameter_text walk (84.25),"retail frame +4 and 0 in ebp, parser in edi (ours parser ebx, 0 in edi); register/slot residue"
 0x0059ff80,Tag_UpdateTransfers,,
 0x005a1270,GameAnimSet_JumpToAnimPos,,
 0x005a1780,GameAnimSys_Update,12-20: Android overshoot expressions (no local) 98.10 -> 96.07; Android directed_frame local 96.92 (reverted),"3 spots: x87 operand order of field * direction. Last-phase keys of the field temps (0x24025/0x28025/0x2c025 = residues 1-3) all sort above direction 0x2015d; retail needs residue 0 for several temps with different shifts (+1 and +2), so no single extra expression explains it (c2trace operands)"
@@ -350,7 +350,7 @@ address,name,tried,lead
 0x005e3b50,NuRndrArenaAddEllipsoidVolume,12-20: analysed only,"Stack only: retail frame 0x27c vs 0x25c, v at +0x20, centre lower; retail has two unreferenced blocks (16 and 36 bytes = a NUVEC4 and a NUVEC[3] whose uses were optimised away, e.g. out-params of an inlined helper). Sibling NuRndrArenaAddCylinderVolume also 0x38 short (0x2b0 vs 0x278): look for a shared inline helper both used"
 0x005e4280,NuRndrArenaAddEdgeVolumes,,
 0x005e54b0,NuChecksumAsHex,12-20: i32 high digit (Android type) 84.90 -> 85.94 kept; u8 hex_digits no change; Android indexed for loop 17.12 (reverted),"Retail shifts the byte in cl (8-bit shr), copies it to bl for the shl and zero-extends a third copy for the index; hex chars loaded with movzx into ecx"
-0x005e5630,NuTexDestroy,"Android order (ref > 0 first, return) 48.9; NuTextureGetDimensions in the destroy call (identical); Android order (ref > 0 first, return) 48.9; NuTextureGetDimensions in the destroy call, GetRefCount/RemoveReference without locals (all identical)",retail keeps the table base in ECX and copies the entry to ESI in the RemoveReference arm (ours: one temporary #a5 in EAX for both inlines; c2trace registers); inlined into NuGScnRemove and NuGScnReadForMultiRender
+0x005e5630,NuTexDestroy,"Android order (ref > 0 first, return) 48.9; NuTextureGetDimensions in the destroy call (identical); Android order (ref > 0 first, return) 48.9; NuTextureGetDimensions in the destroy call, GetRefCount/RemoveReference without locals (all identical); Android early-return form (48.91), ternary NuTextureGetDimensions (loses 2 exact)","retail copies the looked-up texture into esi (mov esi,eax) before the inlined NuTexRemoveReference decrement; same in the inlined copy in NuGScnReadForMultiRender"
 0x005e5a80,PostShadowCopyVectors,12-20: for loops on in<end with out++/in++ in the header or the body: identical code. index loop out[i].x = in[i].x: 0.00. NUVEC4::Set member per element: 37,retail unrolls with a second pointer pair (in+0x18 and out+0x18) for the y z w fields while x goes through the plain in and out pointers; ours uses one pointer each. Something makes x a different address expression from y z w (union member path or a cast pointer)
 0x005e5d80,?render@NuMainFilterGen@@UAEXXZ,12-20: intensity * direction_near_scale swap: no change; Android all-inline directional[4] initialiser 100.00 -> 97.64 (reverted),"One spot: x87 operand order at directional[0] (c2trace operands: address temps tmp#39e intensity mod 4 = 2 beats tmp#398 direction_near_scale mod 0; retail the other way), needs a different temp count earlier in the bloom block"
 0x005e6a80,NuPostEffectRender,,
@@ -363,7 +363,7 @@ address,name,tried,lead
 0x005ee440,drawPartialPortal,"12-20: c2trace operands, not changed","3 spots: x87 operand order of minimum->y * zy only (rays[0].y, rays[3].y; maximum->y * zy is right). minimum+4 is address temp #45 key 0x1030096 > zy 0x2045d; retail needs the other order = a different residue for that temp only, no source form found"
 0x005ee750,clipPartialPortal,,
 0x005ef1d0,NuReadGraphicsData,"12-20: header sub-struct at +8 (version, pointer_block) read through a header pointer: identical code; max-end loop through scene->texture_animations[i], link loop through scene->texture_animations at each use (no animations local), program_name read into a name local before the program search: distance 5 to 2, 90.63 to 95.67 (kept)","left: zero constant in ebp for the version tests and the two adds for the pointer block (scene_data in edi in retail, esi in ours from entry); frame 4 smaller (retail 0x414)"
-0x005ef490,NuGScnReadForMultiRender,,
+0x005ef490,NuGScnReadForMultiRender,analysed only,inlined NuTexDestroy copy (see NuTexDestroy row) + scratch rotation after it
 0x005ef880,NuGScnRemove,see NuTexDestroy,residue is the inlined NuTexDestroy
 0x005f0470,NuDisplaySceneClone,analysed only,registers only: ours keeps zero in esi across the final sort_pris loop (cmp eax esi for numtl_renderplane and the inlined DisplayInsertSortPC NULL tests) and i offset in edi; retail has no zero register (test reg reg) and the offset in esi; plus two base+index operand orders in the copy loops
 0x005f0ac0,DisplayClipMaterialsPC,Nu3dIncludesVecSub for delta: B4 worse,"B3: retail drops the clip_bounds base after delta (add eax,ebx) and re-reads scene->clip_bounds for center; ours keeps it in edx (field +0x44 read 3 vs 2)"
@@ -451,10 +451,10 @@ address,name,tried,lead
 0x0062fbf0,APIDrawCharacterModel,,
 0x00631940,FmvOpen,"12-20: looked at, not changed","13 spots: at the ratio line retail puts bink->width in eax and height in edx (ours edx/eax), so the switch's aspect_mode load kills width in retail and it is re-read at x_scale (field +0 read 18 vs 17); later height goes through a stack copy in retail. Scratch rotation at the ratio line decides it, no source lead"
 0x00631c30,FmvFrame,,
-0x00632790,?RadFmvCreateTiled@@YAPAURADFMV_IMAGE@@PAURADFMV_CONTEXT@@IIII@Z,,"not tried yet, read only: retail stores the bytes ternary into a stack slot before saving any register (frame 0x18, ours 0x10 with all four saved first), keeps the computed fields in stack slots and param homes and the row counter in a param home; ours has them in registers. Look for locals the original kept that ours folds (the ternary written as if/else into bytes, separate locals per field)"
+0x00632790,?RadFmvCreateTiled@@YAPAURADFMV_IMAGE@@PAURADFMV_CONTEXT@@IIII@Z,analysed only,plus: retail stores the width/maximum quotient into the maximum parameter home ([esp+0x3c] while maximum lives in ebx) and the remainders/rounded sizes into stack slots
 0x006335e0,?AddThing@ThingManager@@UAEXPAVBaseThing@@@Z,,
 0x00633b60,?cbEdTimingSelect@ThingManager@@SAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,,
-0x00635b10,IndexLights,,
+0x00635b10,IndexLights,Android unused start = *buffer copy (same code),"register choice: buffer takes edi in ours (c2trace pass 2, after the grid temp in esi), ebp in retail"
 0x00636810,rtlApplySetScaleLoop,analysed only,"retail loads rtltimer1 into edx before the shift (imul reg,reg) where ours folds the global (imul reg,mem), 3 sites; dbg_rtlindex store sunk below the enabled test; scratch rotation"
 0x0063f930,InitUI,,
 0x00642570,CastPart,"12-20: Android movement.y order, velocity*time operand swap: no code change (x87 operand hash residue, time loaded first in retail)",
