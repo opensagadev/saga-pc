@@ -87,7 +87,7 @@ address,name,tried,lead
 0x00477630,?HubDrawIconCursors@@YAXPAUcollection_build_s@@HMM@Z,,
 0x004778f0,Hub_LoadAndFixUpMiniKits,,
 0x00477d60,Hub_UpdateMiniKits,count[i] inline for visible local worse (98.24),"2 spots: address operand order [eax+edi] vs [edi+eax] in the pieces loop (base/index order, likely hash)"
-0x00478450,Hub_DrawMiniKits,,
+0x00478450,Hub_DrawMiniKits,offset = HubMiniKitViewerStep then arms modify it: 90.61 (static) / C0 90.75 (non-static),B3 -> B1 kept: step local read before the arm chain + HubMiniKitViewerStep non-static (a static one is hoisted out of the loop). Left: retail puts the +2 arm test after the x code and keeps 2.0 loaded on x87 before the loop (17 fewer x87 ops ours)
 0x0047bb70,?Hub_DrawFreePlaySelect@@YAXXZ,per-index if chain for the final loop: distance 17 to 8; function scope progress opacity alpha x and source_size and t and target_size and source_y: all slots exact 99.22; two DrawCharIcon calls and x step at the loop end: worse; y as if else or as != ternary: no change; final loop: draw_alpha set first or x before dy or model after y: worse; opacity ternaries in the confirmed arms or 1.0 double in draw_alpha or int 0 icon arg or opacity = name_alpha = 0.0f: no change,parked: three passes with the tracer found no natural form. only the back edge reload block of the final loop differs: retail fldz then size then dy then fld1 and no loop alignment; ours size dy fld1 fldz and npad 13 on the loop label; pseudo registers dy gf0 size gf2 0.0f gf3 1.0f gf5 and the exit pops (size then 0.0 then 1.0) are the same in both so the order is not register number; the same reload after InCollectList_Index loads fldz before size in ours too; look at how the x87 edge adjustment orders loads and which block takes the loop label
 0x0047cdd0,Hub_Update,,
 0x0047dce0,Hub_DrawPanel,,
@@ -250,7 +250,7 @@ address,name,tried,lead
 0x0056b160,GizmoBlowupBurstDraw,"type-> instead of blowup->type-> in the animation arm (97.5, worse); orders of the three blowup pointer locals (no gain)",slots only: type and decal_blowup (both 3 refs) swap slots
 0x0056b8f0,LedgeTerrain_MoveCode,"Android form with LEGOACT_LEDGE_GRAB read directly (B2, retail reads the global twice: local is right); context_timer += FRAMETIME and AnimDuration from the stored field (same code)","retail sign-extends animation again for the AnimDuration argument (movsx eax, ax) and loads object->id first; ours reuses the index register"
 0x0056e710,UpdateExplosion_Generic,"12-19 b2: same-side test as a ternary on object->player_index (A3, worse)","B1: in the owner/object player test retail branches 'jne proceed' on owner->player_index and falls into the redundant cmp al,al block; ours mirrors it (je to the flags test), so ours reuses the owner pointer and reads explosion->owner once less; max.y/max.z x87 operand order differs"
-0x00570280,?GizmoPickups_CollideList@@YAPAUGIZMOPICKUP@@PAUgameobject_s@@PAU1@H@Z,,
+0x00570280,?GizmoPickups_CollideList@@YAPAUGIZMOPICKUP@@PAUgameobject_s@@PAU1@H@Z,"radius_y declared first, block-scoped radius_x/radius_y: inert","5 spots: radius_x and radius_y slots swapped; c2trace slots: radius_x (refs 3) joins collide_scale slot, retail gives it to radius_y (so retail radius_y sorts first: more refs?)"
 0x00571ea0,MakePartVector,,
 0x00573ca0,Area_Configure,,
 0x00574e50,GetParentMenuID,,
@@ -411,7 +411,7 @@ address,name,tried,lead
 0x0060aff0,NuRndrSwapScreen,,
 0x0060b5d0,BuildDebrisVerts,,
 0x0060c6e0,NuGobjRegistryCleanup,,
-0x0060f850,?Draw@NetStats@@UAEXMMMMW4eInfo@NetSmallStats@@@Z,,
+0x0060f850,?Draw@NetStats@@UAEXMMMMW4eInfo@NetSmallStats@@@Z,,12 spots: slot order of font_height/right/text_y (c2trace slots: tv807 = x + half_width CSE lives 162-230 into right)
 0x00610690,refpack,,
 0x00611290,?SplitSendPacket@NuNetEmu@@QAEHPAVEmuPacket@1@@Z,,
 0x00611970,??0EdOutputStream@@QAE@XZ,,
@@ -428,7 +428,7 @@ address,name,tried,lead
 0x00617790,??1FtpFileArray@@QAE@XZ,,
 0x00619a40,eduicbRenderCheck,,
 0x0061a8c0,eduiGradPickRead,,
-0x0061b470,eduicbRenderColourPick,,
+0x0061b470,eduicbRenderColourPick,,"121 spots: retail frame +4 (one more local), retail forms middle-8 as lea [eax*4-8] from y + bar*2 (ours sub after shift), add -2/-1 for x-2 / x-1"
 0x0061bb10,eduicbRenderGreyPick,,
 0x0061cb40,eduiRenderGraphLine,,
 0x0061cd60,eduicbRenderGraph,,
@@ -483,7 +483,7 @@ address,name,tried,lead
 0x00671750,NewScanRot,,
 0x006729e0,NewCast,quad height code written twice with constant plane and corner like retail: 56 to 8. TerrainShadowFloorIndex static like castnum so the group table load hoists by itself and the guarded load exception is gone: 8. x and z indexed by the scan header terrain group and y by group_index stops the shared group pointer and keeps the table base in ebx: 7 and frame equal. floor roof efloor eroof declaration order: first constant load equal. no gain: side as i16 8; group_index as i16 9; facing zeroed and tested after or set per arm 14 since VC8 threads it; order or block scope of side and facing 7,left is register choice in the quad: retail keeps facing in esi as in the triangle and side in edi while ours swaps them so the tail merges of the floor and roof copies differ. Find what raises the priority of the quad facing over side. After that x87 order in the quad InsideLineF copies and in the result tail
 0x00673850,CheckCylinder,,
-0x00674490,HitPoly,,
+0x00674490,HitPoly,,"93 spots: surface->normals address CSE (retail [edi+0x48] then lea ebx later; ours lea first), register order"
 0x00674b30,HitWallSpline,,
 0x00675840,ScanWallSplineTerrain,,
 0x00675f60,ScanTerrain,,
