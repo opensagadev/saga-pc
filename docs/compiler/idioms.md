@@ -783,6 +783,10 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
 - Retail `fstp dword [esp+N]; fld dword [esp+N]` on a call result right before the epilogue means the
   returned float is one variable assigned in both arms of an `if`/`else` and returned once after the
   join; an early `return length;` in the first arm keeps the result in st(0) (`BezierLineLength` exact).
+- `add reg, -1` against `sub reg, 1` (micro-tested): a decrement of a field through a pointer
+  (`s->n--`, `if (d->references > 1) d->references--;`, even when kept in a register) or of a stack
+  parameter (`return x - 1;` with `x` a parameter) gives `add reg, -1`; `local - 1`, `--local`,
+  `local -= 1`, `field - 1` into a local, a global decrement and an inlined helper all give `sub reg, 1`.
 
 ## Unexplained
 
