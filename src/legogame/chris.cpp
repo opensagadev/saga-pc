@@ -2453,8 +2453,6 @@ extern "C" {
     }
 
     static void ProcessFormationActions(DOGFIGHT_ACTION_STATE *state) {
-        NUVEC4 start;
-        __declspec(align(16)) NUVEC4 target;
         if (state->actions == NULL) {
             return;
         }
@@ -2468,31 +2466,37 @@ extern "C" {
                 state->command = state->actions[0].command;
             }
             switch (state->command) {
-                case 2:
-                    start.x = -10.0f;
-                    start.y = -5.0f;
-                    start.z = -10.0f;
-                    start.w = 1.0f;
-                    NuVecRotateZ(&start.xyz, &start.xyz, qrand());
-                    ChrisVuVecMtxTransform(&start, &start, &GameCam->render_mtx);
-                    target.x = 0.0f;
-                    target.y = 0.0f;
-                    target.z = 400.0f;
-                    target.w = 1.0f;
-                    ChrisVuVecMtxTransform(&target, &target, &GameCam->render_mtx);
-                    MakeWingFormation(&start, &target, state->current->value, 0);
+                case 2: {
+                    __declspec(align(16)) NUVEC4 passing_start;
+                    __declspec(align(16)) NUVEC4 passing_target;
+                    passing_start.x = -10.0f;
+                    passing_start.y = -5.0f;
+                    passing_start.z = -10.0f;
+                    passing_start.w = 1.0f;
+                    NuVecRotateZ(&passing_start.xyz, &passing_start.xyz, qrand());
+                    ChrisVuVecMtxTransform(&passing_start, &passing_start, &GameCam->render_mtx);
+                    passing_target.x = 0.0f;
+                    passing_target.y = 0.0f;
+                    passing_target.z = 400.0f;
+                    passing_target.w = 1.0f;
+                    ChrisVuVecMtxTransform(&passing_target, &passing_target, &GameCam->render_mtx);
+                    MakeWingFormation(&passing_start, &passing_target, state->current->value, 0);
                     state->command = 4;
                     break;
-                case 1:
-                    *&start.xyz = *&GameCam->render_mtx.translation;
-                    target.x = 0.0f;
-                    target.y = 0.0f;
-                    target.z = 300.0f;
-                    target.w = 1.0f;
-                    ChrisVuVecMtxTransform(&target, &target, &GameCam->render_mtx);
-                    MakeWingFormation(&target, &start, state->current->value, 1);
+                }
+                case 1: {
+                    __declspec(align(16)) NUVEC4 formation_start;
+                    __declspec(align(16)) NUVEC4 formation_target;
+                    formation_target.xyz = GameCam->render_mtx.translation;
+                    formation_start.x = 0.0f;
+                    formation_start.y = 0.0f;
+                    formation_start.z = 300.0f;
+                    formation_start.w = 1.0f;
+                    ChrisVuVecMtxTransform(&formation_start, &formation_start, &GameCam->render_mtx);
+                    MakeWingFormation(&formation_start, &formation_target, state->current->value, 1);
                     state->command = 4;
                     break;
+                }
                 case 0:
                     state->timer = state->current->value;
                     break;

@@ -20,7 +20,6 @@ address,name,tried,lead
 0x00412760,CollideBoltStarFighter,12-20: NUVEC4 relative_velocity + ChrisVuVecLengthSq 91.07 -> 85.62 (reverted). Residue = x87 temp slot swap 0x14/0x18 and operand order in the dot sums,
 0x00412bd0,DrawSelectedSock,"ChrisVuVecLength for all four lengths and no-effect (f64) casts removed (same code, kept); difference/other merged (frame smaller)","x87 stack mapper: retail squares z last with fmul st0,st0; load scheduling of the pts copies"
 0x00413470,ProcessFlightSpline,,
-0x004136c0,ProcessFormationActions,,
 0x00414ad0,ResetPlayerAI,,
 0x004151c0,?NewCharacterIdle@@YAXPAUgameobject_s@@H@Z,,
 0x00415370,UpdateCharacterIdle,Android condition order A2 82.81; requested i32 84.83; alternate i16 70.72; field read in first test 87.86,"A1: retail re-tests requested == 1 on the requested == alternate path (no jump threading), ours threads it away (15 vs 16 branches)"
@@ -221,10 +220,10 @@ address,name,tried,lead
 0x0052e9c0,CharacterTestPathCnx,early return for the checksum test: own epilogue like retail; direction test as if (direction == -1) check else reload flags and check: path goes to the stack and direction to edi (objdiff 88.88 to 95.42); if (!(wall.z > length)) return 0 closing the wall.z < 0 block and no second wall.z < 0 test; second circle block ends with return 0 and the wall block follows without else: tail host right (distance 7); second circle tail as distance <= second_radius; player_controlled bitfield: fixes one fadd pair; no effect: ternary for flags; block local u8 node_index; declaration or operand order,ours merges the second circle mark and return 1 with the wall block copy and sends every conditional return 1 to one label; retail keeps a return 1 label per block. The two circle blocks are the same code for first and second so the original may be one static helper inlined twice. First circle should host the object position copy the second circle jumps to. Two fadd pairs (margin plus collision_radius and wall.x plus first x) need one or two more table entries before first is assigned and as many fewer before delta.z
 0x0052f800,AISysGetCharacterPathPos,"packet->path_info.path read at each use in the node-check loop, the path-index reset and the final switch (no path local there): B3 -> D0, 94.3 -> 98.5",left: scratch register choice for the CharacterTestPathCnx arguments and the slots of original_direction/original_connection
 0x005322d0,pathEditorCreateData,,
-0x00533ed0,routeEditor_cbDeleteRoute,,
+0x00533ed0,routeEditor_cbDeleteRoute,analysed only,scratch rotation only (eax/ecx/edx start one step off from the first global load)
 0x00537900,AISYSRebuildFromEditorData,,
 0x00539900,creatureEditorOptionsMenu,"12-20: group, group + 1, group + 2 (Android offset form) 98.89 -> 87.33 (no CSE, lea per call); group++ as the Stop Platforms argument: no change","3 spots: Show Current Set's group + 1 is lea eax,[edi+1] in retail but add edi,1 in ours (temp shares the dying group register); Snap Height's ++group add in place matches. Find what keeps group live or separates the temp"
-0x0053b7b0,pathEditor_MainMenu,,
+0x0053b7b0,pathEditor_MainMenu,"swapped & operands (same code), Android index + 2 row argument (worse 97.47)",retail loads the type flag ([ebx]) before connection->flags in the toggle loop; then scratch rotation shifted by one through the rest
 0x0053bc50,pathEditor_Process,,
 0x0053d6a0,?Receive@AINet@@UAEXUNETMESSAGE@@EABVV2Peer@@@Z,,
 0x00541e60,SockSysCamera,Android form of the three distance lines (no f64 casts) and swapped product operands: code identical; a distance local read before the three lines: 99.98 to 96.30,"c2trace operands: the field deref is address temp key 0x20025, below scratch 0x2021d, so scratch loads first; retail needs the field key higher (address-temp number mod 4 = expression values counted before it)"
@@ -302,7 +301,7 @@ address,name,tried,lead
 0x005c13c0,RenderPostASin,12-20: unknown_b as two statements like unknown_c 81.89 -> 74.45 (reverted),Clamp of unknown_b: retail loads -1.0 (qword 0x751770) before the first MIN branch and compares fld st(3)/fcomp; ours loads it after. x87 stack scheduling in the nested MAX(MIN()) form
 0x005c1880,@NuQuatMulAligned@12,,"read only: besides the SSE register choice and schedule (retail multiplies a*p after both shuffles), retail returns with plain ret (caller pops the out pointer) while __fastcall gives ret 4: the calling convention itself is not reproduced, so the function cannot be exact in this form"
 0x005c3da0,PostBlur7x7High,"12-19 b3: work-texture sampler block written on the global without the texture local (B3, global re-read after calls; worse)","B1: retail reads PCGraphicsPostEffectWorkTexture into EAX, tests it, then copies to EBX (ours loads EBX directly); the input = textures + first_lod + lod - 1 address arithmetic keeps lod in ECX and adds in place (register choice)"
-0x005c4550,PostBlur7x7Direct,,
+0x005c4550,PostBlur7x7Direct,analysed only (shape same as sibling PostBlur7x7High),scratch rotation (lod in ecx vs eax) in the lod setup + x87 stack depth in the 14 OccluderVertexSet args (retail keeps one more value live)
 0x005c4b10,PostGaussianKernel,"PostGaussianWeight((f32)i, (f32)j, 1.0f) instead of x, y (88.92 -> 85.70)","retail has a 16-aligned ebp frame (and esp, -16; frame 0x24 vs 0x18) with no aligned local in our source, keeps i in a stack slot (fild [esp+0xc]) and stores x/y to slots before the inlined weight; an aligned local (NUVEC4 tap?) is missing"
 0x005c5470,?IsOccludedSphere@OccluderSet@@QAE_NPBUnuvec_s@@M@Z,"12-20 delta = projected - first as an aligned NUVEC4 (operator-, as the OBB sibling): retail frame 0x94 reached, B4 -> B3 (91.47 -> 91.15)",retail keeps edge + 1 in EBX as the induction variable with two byte-offset IVs (0 and 0x30) for start/mirrored start; ours keeps edge
 0x005c5750,?IsOccludedOBB@OccluderSet@@QAE_NPBUnuvec_s@@0PBUnumtx_s@@@Z,,
@@ -389,7 +388,7 @@ address,name,tried,lead
 0x005faaf0,NuQFntAtlasReadPS,read only,load scheduling of a stack argument and lea of the y_scale field (register/scheduling)
 0x005fac80,NuQFntCreateFromBmp,,
 0x005fb450,PCGraphicsResizePostEffectTextures,,
-0x005fbd80,PcTransformDynamicGeometry,,
+0x005fbd80,PcTransformDynamicGeometry,analysed only,zero kept in esi for the whole function (retail) + x87 operand order in the scale products (hash residue)
 0x005fc690,PCGeometrySortItems,"12-20: looked at, not changed","2 spots: retail pops the x87 pivot copy (fstp st0) before loading first at loop exit, ours after; scheduler order, no source lead"
 0x005fe810,NuRndrFxSet,,
 0x005ff390,NuVpUpdate,,
@@ -397,12 +396,12 @@ address,name,tried,lead
 0x00601c60,NuLgtArcLaserEx,,
 0x00601e20,NuGScnUploadGfxDataFromFilePS,,"52 spots, one extra retail branch and SceneVideoResourcesPC+0x14 read; retail keeps zero in EDI at entry, loop constant 8 in EDI; not attempted (too many spots for the budget)"
 0x00602d90,fun_00602d90,,
-0x00603f10,NuVecMtxTransformBlock,,
+0x00603f10,NuVecMtxTransformBlock,analysed only (Android form already),x87 operand order of the unrolled product terms (operand hash)
 0x006042e0,NuCameraClipTestExtents,analysed only,"x87 stack only, one spot in the second unrolled clip-code macro: retail keeps zx on the stack (fld st(3)) and compares with fcompp and test ah 5, ours reloads and multiplies in place (fmul st(5), fcomp, test ah 41); the stack mapper decision, no source lead"
 0x006057c0,PCGraphicsFrameRenderTexture,,
 0x00605ef0,PCGraphicsCreatePostEffectTextures,,
 0x00605ff0,PostBlur7x7Low,,
-0x00606d20,PcInitializeGeometryBasis,,
+0x00606d20,PcInitializeGeometryBasis,analysed only,x87 operand order (operand hash) in the inlined matrix products + address base/index order
 0x00607d70,NuPrim2DBegin,12-20: analysed only,"6 spots, scratch rotation: retail primitive_type in edx (stored twice), packet copied to ecx (mov ecx,eax; [ecx]=type; add ecx,0x18 for NuPrimVertexCountPointer); ours type in ecx, lea edx,[eax+0x18]. NuPrim3DBegin's same statements are fine"
 0x00608590,NuLgtLaserDraw,,
 0x006091c0,NuLgtArcLaserDraw,,
@@ -456,7 +455,7 @@ address,name,tried,lead
 0x006335e0,?AddThing@ThingManager@@UAEXPAVBaseThing@@@Z,,
 0x00633b60,?cbEdTimingSelect@ThingManager@@SAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,,
 0x00635b10,IndexLights,,
-0x00636810,rtlApplySetScaleLoop,,
+0x00636810,rtlApplySetScaleLoop,analysed only,"retail loads rtltimer1 into edx before the shift (imul reg,reg) where ours folds the global (imul reg,mem), 3 sites; dbg_rtlindex store sunk below the enabled test; scratch rotation"
 0x0063f930,InitUI,,
 0x00642570,CastPart,"12-20: Android movement.y order, velocity*time operand swap: no code change (x87 operand hash residue, time loaded first in retail)",
 0x0064daa0,UpdatePartEmits,,
@@ -499,7 +498,7 @@ address,name,tried,lead
 0x0067dca0,?NewScanHandelSubset@@YAPAFPAFPAUnuvec_s@@1MH@Z,one shared shape_count finish tail after the three group arms instead of one per arm and the sphere test flipped to reach squared > distance (distance 15 to 11); shapes pointer assigned per arm (before each shape loop and in each reject from subset) instead of at the top of the loop (11 to 2); walls written as a single TERRAIN_WALL_POINT pointer stepped twice per accepted wall (2 to 0 group C); squared extent stored in an f32 local before adding the margin (two x87 instructions closer); y term first in the extent sum (no change; reverted),x87 only: retail keeps max_x on the x87 stack across the group loop where ours keeps min_x (extent sum loads both and copies max_x; x arm then reads min_x from memory). Look for a source form that makes max_x the long-lived value such as the order of the bound locals or the platform arm writing max before min as in the Android source
 0x0067eac0,ScanTerrainHandel,,
 0x0067fd40,ScanTerrainPlatform,,
-0x00680e90,TerrainSkinPrepareGroup,,
+0x00680e90,TerrainSkinPrepareGroup,"Android SkinPlatformSize form (MIN/MAX macros, -= stores, no z local): 92.13 -> 88.68; p->z = z = ... chain (same code)","retail stores the z result to two stack locals (fstp A; fld A; fst A; fst B; fstp p->z): the min_z test reads A from memory, the min/max stores and z*z use B; frame +0x14; x read before y in the length sum"
 0x006816d0,TerrainSkinRebuildIndex,,
 0x00685340,DebrisPopulateInstance,"12-20: c2trace slots, not changed","9 spots, all stack slots: retail puts interval at -16 (shared with the conversion temps), emission_time -12, end_time -8 (8-byte f64 copy with it); ours emission -16, end -12, interval -4. All three have 3 refs, so retail's sort lists interval first: interval needs a 4th ref or an earlier number; no natural form found (x87 table also needs +3 here)"
 0x00685770,DebrisDraw,,"retail copies pass into a stack local at entry and then does if (pass == 4) pass = that local (cmp esi, 4 / mov eax, [esp+8] / mov [pass], eax); source form unknown, ours has neither"
