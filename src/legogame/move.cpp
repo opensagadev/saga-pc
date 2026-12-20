@@ -733,13 +733,12 @@ f32 ForceTowardsMid(GAMEOBJECT *object) {
         if ((sock->flags & SOCK_FLAG_MID_FORCE_DOWN) != 0 && object->position.y >= object->sock_position.midpoint.y) {
             CHARACTERDATA *data = object->character_data;
             f32 ceiling = data->model_scale * data->collision_radius * 3.0 + object->sock_position.midpoint.y;
-            f32 vertical;
             if (object->position.y < ceiling) {
-                vertical = (object->position.y - object->sock_position.midpoint.y) / (ceiling - object->sock_position.midpoint.y);
+                ratio = (object->position.y - object->sock_position.midpoint.y) / (ceiling - object->sock_position.midpoint.y);
             } else {
-                vertical = 1.0f;
+                ratio = 1.0f;
             }
-            object->target_velocity.y -= vertical * data->game_character->run_speed;
+            object->target_velocity.y -= ratio * data->game_character->run_speed;
         }
     }
 done:
