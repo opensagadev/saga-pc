@@ -764,6 +764,10 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   `(i32)` cast, an i32/u32 local or an inlined helper parameter do not). The ANI players were
   `switch (type) { case ANI3_KEY_BYTE_BLEND: ... default: ... }` like the exact sibling
   `ANI_SimpleAni3PlayerV4Joint_Blend` (`EulerQuat` 86.8 -> 95.7, `Quat3`, `Quat3W` up).
+- Retail `movzx eax, byte ptr [field]; sub eax, 1; je` where ours has `cmp byte ptr [field], 1`: a
+  `switch` on the byte with a `case 1:` (micro test: an `if (x != 1)` gives the byte compare, a switch
+  with one case and a default gives `movzx; sub; je`). `TerrainComputeScanBounds` switches on
+  `TerI->scan_result` (ScanWallSplineTerrain, ScanTerrain).
 
 ## Unexplained
 

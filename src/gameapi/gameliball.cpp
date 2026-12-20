@@ -14831,40 +14831,42 @@ extern "C" {
 // sphere around the start position.
 static __forceinline f32 TerrainComputeScanBounds(f32 &min_x, f32 &min_y, f32 &min_z, f32 &max_x, f32 &max_y, f32 &max_z) {
     f32 scan_radius;
-    if (TerI->scan_result != 1) {
-        scan_radius =
-            NuFsqrt(TerI->movement.x * TerI->movement.x + TerI->movement.y * TerI->movement.y + TerI->movement.z * TerI->movement.z);
-        scan_radius = TerI->collision_radius + 0.1f + scan_radius;
-        max_x = TerI->position.x + 0.05f + scan_radius;
-        max_y = TerI->position.y + 0.05f + TerI->object_scale * scan_radius;
-        max_z = TerI->position.z + 0.05f + scan_radius;
-        min_x = TerI->position.x - 0.05f - scan_radius;
-        min_y = TerI->position.y - 0.05f - TerI->object_scale * scan_radius;
-        min_z = TerI->position.z - 0.05f - scan_radius;
-        return scan_radius;
+    switch (TerI->scan_result) {
+        case 1:
+            if (TerI->movement.x > 0.0f) {
+                min_x = TerI->position.x - 0.02f - TerI->collision_radius;
+                max_x = TerI->position.x + TerI->movement.x + 0.02f + TerI->collision_radius;
+            } else {
+                min_x = TerI->position.x + TerI->movement.x - 0.02f - TerI->collision_radius;
+                max_x = TerI->position.x + 0.02f + TerI->collision_radius;
+            }
+            if (TerI->movement.y > 0.0f) {
+                min_y = TerI->position.y - 0.02f - TerI->collision_radius;
+                max_y = TerI->position.y + TerI->movement.y + 0.02f + TerI->collision_radius;
+            } else {
+                min_y = TerI->position.y + TerI->movement.y - 0.02f - TerI->collision_radius;
+                max_y = TerI->position.y + 0.02f + TerI->collision_radius;
+            }
+            if (TerI->movement.z > 0.0f) {
+                min_z = TerI->position.z - 0.02f - TerI->collision_radius;
+                max_z = TerI->position.z + TerI->movement.z + 0.02f + TerI->collision_radius;
+            } else {
+                min_z = TerI->position.z + TerI->movement.z - 0.02f - TerI->collision_radius;
+                max_z = TerI->position.z + 0.02f + TerI->collision_radius;
+            }
+            return NuFsqrt((min_x - max_x) * (min_x - max_x) + (min_y - max_y) * (min_y - max_y) + (min_z - max_z) * (min_z - max_z));
+        default:
+            scan_radius =
+                NuFsqrt(TerI->movement.x * TerI->movement.x + TerI->movement.y * TerI->movement.y + TerI->movement.z * TerI->movement.z);
+            scan_radius = TerI->collision_radius + 0.1f + scan_radius;
+            max_x = TerI->position.x + 0.05f + scan_radius;
+            max_y = TerI->position.y + 0.05f + TerI->object_scale * scan_radius;
+            max_z = TerI->position.z + 0.05f + scan_radius;
+            min_x = TerI->position.x - 0.05f - scan_radius;
+            min_y = TerI->position.y - 0.05f - TerI->object_scale * scan_radius;
+            min_z = TerI->position.z - 0.05f - scan_radius;
+            return scan_radius;
     }
-    if (TerI->movement.x > 0.0f) {
-        min_x = TerI->position.x - 0.02f - TerI->collision_radius;
-        max_x = TerI->position.x + TerI->movement.x + 0.02f + TerI->collision_radius;
-    } else {
-        min_x = TerI->position.x + TerI->movement.x - 0.02f - TerI->collision_radius;
-        max_x = TerI->position.x + 0.02f + TerI->collision_radius;
-    }
-    if (TerI->movement.y > 0.0f) {
-        min_y = TerI->position.y - 0.02f - TerI->collision_radius;
-        max_y = TerI->position.y + TerI->movement.y + 0.02f + TerI->collision_radius;
-    } else {
-        min_y = TerI->position.y + TerI->movement.y - 0.02f - TerI->collision_radius;
-        max_y = TerI->position.y + 0.02f + TerI->collision_radius;
-    }
-    if (TerI->movement.z > 0.0f) {
-        min_z = TerI->position.z - 0.02f - TerI->collision_radius;
-        max_z = TerI->position.z + TerI->movement.z + 0.02f + TerI->collision_radius;
-    } else {
-        min_z = TerI->position.z + TerI->movement.z - 0.02f - TerI->collision_radius;
-        max_z = TerI->position.z + 0.02f + TerI->collision_radius;
-    }
-    return NuFsqrt((min_x - max_x) * (min_x - max_x) + (min_y - max_y) * (min_y - max_y) + (min_z - max_z) * (min_z - max_z));
 }
 
 extern "C" {

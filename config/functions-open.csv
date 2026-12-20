@@ -478,8 +478,8 @@ address,name,tried,lead
 0x00673850,CheckCylinder,read only,"retail stores horizontal length both as qword [0x18] and as dword right after the sum (fst qword; fstp dword), ours keeps only the dword; frame retail +4; line_cross operand order"
 0x00674490,HitPoly,analysed only,"93 spots: surface->normals address CSE (retail [edi+0x48] then lea ebx later; ours lea first), register order"
 0x00674b30,HitWallSpline,"12-20: Android body (query local, dx/dz, inline divide) A31 57% (retail calls TerrainDivideNonzeroPC, reads TerI each use)","B8: retail reads TerI position.x/.z/collision_radius once more and WallSpl x 3 more, z 1 less; asymmetric x/z forms somewhere"
-0x00675840,ScanWallSplineTerrain,,
-0x00675f60,ScanTerrain,,
+0x00675840,ScanWallSplineTerrain,12-20 b28: TerrainComputeScanBounds as switch (TerI->scan_result) { case 1 / default } 94.58 -> 95.19 (retail movzx; sub 1; je = switch),left: slot order of the bounds locals and the material/mask registers in the node loop
+0x00675f60,ScanTerrain,12-20 b28: scan_result switch in TerrainComputeScanBounds 82.13 -> 82.36,
 0x006786f0,TerrainImpact,12-20: swapped operand order of hit_time and collision_radius products (object identical),"6 spots: x87 operand order (hash) in travelled_y and records position.x/y, switch byte-table offset 4"
 0x00679080,TerrainPlatformMoveCheck,"12-20: looked at, not changed","13 spots: stack slots and load order of the saved TerI fields (retail saved_time at esp+0x10, hit_type load before surface; ours saved_time at esp+0x44). Slot order of the nine saved_* locals; next step c2trace slots"
 0x00679310,TerrainPlatformEmbedded,,
