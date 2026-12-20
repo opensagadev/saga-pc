@@ -751,6 +751,9 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   where ours reloads the base each iteration (`mov eax, [esp+x]; fld [edi + eax]`): the buffer pointer had
   its address taken (a lock or alloc out-parameter) and the source copied it to a plain local before the
   loop (`fun_005f9740` C -> D with `vertex = vertices;` after `PCDeviceLockVertexBuffer(..., &vertices, ...)`).
+- Retail `movzx eax, word ptr [...]; cmp eax, 0xffff` and the index taken from `eax` where ours has
+  `cmp ax, 0xffff` and a second `movzx`: the u16 field was read into an `i32` local first
+  (`NuGScnUpdate`, `i32 special_index = instance->instance_index;`).
 
 ## Unexplained
 

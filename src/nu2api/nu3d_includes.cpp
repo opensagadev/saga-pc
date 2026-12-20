@@ -23625,15 +23625,16 @@ extern "C" {
                     i32 changed = StateAnimEvaluate2((STATE_ANIM *)lookup, &index, &value, frame);
                     instance->flags = (flags & ~0x3fc000U) | ((u32)index << 14);
                     if (changed != 0) {
-                        if (instance->instance_index != 0xffff) {
-                            special = &((SCENE_SPECIAL_TRANSFORM *)display->specials)[instance->instance_index];
+                        i32 special_index = instance->instance_index;
+                        if (special_index != 0xffff) {
+                            special = &((SCENE_SPECIAL_TRANSFORM *)display->specials)[special_index];
                             if (value != 0) {
                                 special->flags |= 2;
                             } else {
                                 special->flags &= ~2U;
-                                animation = NULL;
                             }
-                        } else if (value == 0) {
+                        }
+                        if (value == 0) {
                             animation = NULL;
                         }
                     }
