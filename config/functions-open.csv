@@ -363,7 +363,7 @@ address,name,tried,lead
 0x005ee110,drawPortalRectangle,,
 0x005ee440,drawPartialPortal,,
 0x005ee750,clipPartialPortal,,
-0x005ef1d0,NuReadGraphicsData,,
+0x005ef1d0,NuReadGraphicsData,"12-20: header sub-struct at +8 (version, pointer_block) read through a header pointer: identical code; max-end loop through scene->texture_animations[i], link loop through scene->texture_animations at each use (no animations local), program_name read into a name local before the program search: distance 5 to 2, 90.63 to 95.67 (kept)","left: zero constant in ebp for the version tests and the two adds for the pointer block (scene_data in edi in retail, esi in ours from entry); frame 4 smaller (retail 0x414)"
 0x005ef490,NuGScnReadForMultiRender,,
 0x005ef880,NuGScnRemove,see NuTexDestroy,residue is the inlined NuTexDestroy
 0x005f0470,NuDisplaySceneClone,,
@@ -412,7 +412,7 @@ address,name,tried,lead
 0x0060c6e0,NuGobjRegistryCleanup,,
 0x0060f850,?Draw@NetStats@@UAEXMMMMW4eInfo@NetSmallStats@@@Z,,12 spots: slot order of font_height/right/text_y (c2trace slots: tv807 = x + half_width CSE lives 162-230 into right)
 0x00610690,refpack,,
-0x00611290,?SplitSendPacket@NuNetEmu@@QAEHPAVEmuPacket@1@@Z,,
+0x00611290,?SplitSendPacket@NuNetEmu@@QAEHPAVEmuPacket@1@@Z,"12-20: refpack result into the size local and stored to packed_size (no re-read): distance 3 to 2, 87.57 to 92.17 (kept; this esi and packet ebp now as retail)",retail still re-reads packed_size after the pack_time update (field read 1 vs 0) and keeps start_time in edi; with the re-read form c2trace pass 1 ties this and packet at priority 93 and this wins ebp (retail gives packet ebp). Find the form that keeps the field read with packet one priority point higher
 0x00611970,??0EdOutputStream@@QAE@XZ,,
 0x006137a0,?AllowPush@NetPredictor@@UAEHPBUEdClass@@PBXAAUReplicatorData@@HH@Z,,
 0x00613890,?SerialiseObject@NetPredictor@@QAEHAAVEdStream@@PAVV2Peer@@PBUEdClass@@PAXAAUReplicatorData@@PAUPredictorTime@1@PAF@Z,12-19 b2: AlignCursor with the cast before the add (no change),"B1, one spot: in the Allocate<PredictorData> loop retail keeps the cursor in EAX and aligns it in place (i in ECX); ours: aligned value temp #1ca outranks cursor temp #d5 and i (c2trace registers)"

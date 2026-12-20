@@ -21472,7 +21472,6 @@ extern "C" {
 
     static NUGSCN *NuReadGraphicsData(VARIPTR *buffer, VARIPTR *buffer_end, char *path, SCENE_INGEST_FILE *scene_data) {
         NUGSCN *scene;
-        SCENE_INGEST_TEXTURE_ANIMATION *animations;
         SCENE_INGEST_TEXTURE_PROGRAM *program;
         i32 version;
         i32 i;
@@ -21522,10 +21521,9 @@ extern "C" {
             }
         }
         NuGScnFixupTIDs(scene);
-        animations = scene->texture_animations;
         texture_count = 0;
         for (i = 0; i < scene->num_texture_anims; ++i) {
-            end = (u32)animations[i].texture_ids + animations[i].texture_count;
+            end = (u32)scene->texture_animations[i].texture_ids + scene->texture_animations[i].texture_count;
             if (texture_count < end) {
                 texture_count = end;
             }
@@ -21541,9 +21539,10 @@ extern "C" {
             animation->texture_ids = scene->texture_anim_ids + (u32)animation->texture_ids;
             animation->flags = 0;
             animation->material = scene->materials[(u32)animation->material];
+            char *name = animation->program_name;
             program = (SCENE_INGEST_TEXTURE_PROGRAM *)GHGTextureProgramsPC;
             while (program != NULL) {
-                if (NuStrICmp(animation->program_name, program->name) == 0) {
+                if (NuStrICmp(name, program->name) == 0) {
                     break;
                 }
                 program = program->next;
@@ -21551,9 +21550,8 @@ extern "C" {
             animation->environment = NuTexAnimEnvCreate(buffer, animation->material, animation->texture_ids, program);
         }
         for (i = 0; i < scene->num_texture_anims - 1; ++i) {
-            animations = scene->texture_animations;
-            animations[i].next = &animations[i + 1];
-            animations[i + 1].previous = &animations[i];
+            scene->texture_animations[i].next = &scene->texture_animations[i + 1];
+            scene->texture_animations[i + 1].previous = &scene->texture_animations[i];
         }
         NuTexAnimAddList(scene->texture_animations);
         if (scene->display_list != NULL) {
