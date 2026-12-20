@@ -16,7 +16,7 @@ address,name,tried,lead
 0x00410a10,ProcessStarFighter,Symbols by first reference: scale #4 (dead init) direction.x #7 y #8/#9 z #a/#b speed #15. No help: open-coded velocity scale - target copy moved - inverted parent test - ChrisVuVecSub death direction - impulse local - pitch ternary - death_timer ternary - (i16) without (i32) - no (f64) on death_rotate - target as NUVEC4 pointer to CalcSplinePoint - position in the PlaySfx calls (spline residue stays 2). Spline part without position pointer: residue 0 but death branch loses add ebx 0x30. ChrisVuVecScale for death movement: same death code but flips both position y adds,parked: three passes with the tracer found no natural form. direction.y times speed needs x #7 < speed < y #9: no local of ours is referenced there so the original referenced speed or a counterpart inside the death direction code - looks unreachable without a dummy statement. spline_progress add: tmp#746 residue 2 needs 0 and counts the whole function (an op added after the loop moves it by 1) so any code-neutral shift of 2 works. Death movement has the same code pattern as the final ChrisVuVecScale so that helper is likely original there - try it with another shift
 0x00411640,ProcessFlightGroup,,
 0x00411980,DogfightResetSpace,,
-0x00411f20,DrawSpaceLevel,,
+0x00411f20,DrawSpaceLevel,,"4 spots: scratch register rotation (Player[i>>1] eax vs edx, WORLD chain); Android has DrawSpaceJet helper x4 but retail is the loop"
 0x00412760,CollideBoltStarFighter,,
 0x00412bd0,DrawSelectedSock,"ChrisVuVecLength for all four lengths and no-effect (f64) casts removed (same code, kept); difference/other merged (frame smaller)","x87 stack mapper: retail squares z last with fmul st0,st0; load scheduling of the pts copies"
 0x00413470,ProcessFlightSpline,,
@@ -74,7 +74,7 @@ address,name,tried,lead
 0x0045d740,LevelComplete_Alt_Draw,colour operands as (a1 << 8) | StatusBlue (no change at all),"first spot is the DrawStatusText argument order: retail builds the colour before loading the TTab index (movsx dat_00880728), ours loads the index first"
 0x0045fc50,AllMiniKits_LSW_Draw,"12-19 b2: step_time read into a local once (B6, worse: retail reads the field 7 times)","B1: retail loads stage->step_time onto the x87 stack before the first jne and both arms use it (step+step, compare with 3.5); ours loads it in each arm"
 0x00461c80,LevelComplete_LSW_Update,,
-0x00468460,GizForces_BoltHit,,
+0x00468460,GizForces_BoltHit,"operand swap radius+position.x inert (x87 hash, 1 spot)",x87 commutative operand order only
 0x00468b50,GizForces_Update,,
 0x00469820,GizForce_FindBestForceTarget,"12-20 analysed only (Android form is a different game version: words[] array, clear flag)","retail spills oldest to the stack and keeps los in ebx; per-object index reads differ from the register choice, not a field re-read; register pass needed"
 0x0046a7f0,GizObstacle_CheckExcludeFlagsFn_LSW,,
@@ -86,7 +86,7 @@ address,name,tried,lead
 0x00476da0,Hub_UpdateFreePlaySelect,select handling rewritten as if select then switch on the selected state with the time test in each case and the state retested in case 0: distance 23 to 22 and branch count equal; held and pressed masks OR the left stick member first: 22 to 18; active player test as wrapping if instead of continue: no change; pointer local for the selected state: no change; pad pointer local: no change; select and cancel declared before previous and index: no change; one function scope player for the three loops: no change,only register allocation is left: retail keeps the constant 1 in ebx for the whole function from the first flag test and reloads it at the choosing loop end and keeps player and collection and index in memory across the loop body while ours keeps player and the pad pointer and zero in registers; so retail forms an address register for the selected state and merges the cancel sound calls. Find what raises the weight of the constant 1 or lowers that of player and zero in the choosing loop
 0x00477630,?HubDrawIconCursors@@YAXPAUcollection_build_s@@HMM@Z,,
 0x004778f0,Hub_LoadAndFixUpMiniKits,,
-0x00477d60,Hub_UpdateMiniKits,,
+0x00477d60,Hub_UpdateMiniKits,count[i] inline for visible local worse (98.24),"2 spots: address operand order [eax+edi] vs [edi+eax] in the pieces loop (base/index order, likely hash)"
 0x00478450,Hub_DrawMiniKits,,
 0x0047bb70,?Hub_DrawFreePlaySelect@@YAXXZ,per-index if chain for the final loop: distance 17 to 8; function scope progress opacity alpha x and source_size and t and target_size and source_y: all slots exact 99.22; two DrawCharIcon calls and x step at the loop end: worse; y as if else or as != ternary: no change; final loop: draw_alpha set first or x before dy or model after y: worse; opacity ternaries in the confirmed arms or 1.0 double in draw_alpha or int 0 icon arg or opacity = name_alpha = 0.0f: no change,parked: three passes with the tracer found no natural form. only the back edge reload block of the final loop differs: retail fldz then size then dy then fld1 and no loop alignment; ours size dy fld1 fldz and npad 13 on the loop label; pseudo registers dy gf0 size gf2 0.0f gf3 1.0f gf5 and the exit pops (size then 0.0 then 1.0) are the same in both so the order is not register number; the same reload after InCollectList_Index loads fldz before size in ours too; look at how the x87 edge adjustment orders loads and which block takes the loop label
 0x0047cdd0,Hub_Update,,
@@ -94,7 +94,6 @@ address,name,tried,lead
 0x0047e7b0,?HubUpdateSelectMode@@YAXXZ,confirm branch: tail (time/duration) duplicated into both arms: identical code,"retail keeps two GameAudio_PlaySfx(0x30) calls in the lost_temple if/else (pushes hoisted above je, calls not); ours hoists the call itself. Find what blocks call hoisting in VC8."
 0x00480760,Indy_PrepareJump,AIJUMP_RUN_UP: u8 masked local tested twice: threaded (A3); i32 masked local: movzx (A2),"AIJUMP_RUN_UP as u8 node_flags = src|dst, two separate ifs on (node_flags & 2): A2 99.13% -> C0 96.70%, retail's and cl,2 / test cl,cl kept; now the constant 2 takes EBX (retail EBX = 4, the switch bound): find a form with one use of 2"
 0x00481f00,Ledges_Draw,,
-0x00483190,DrawStatusTextFraction,,slots only: full_width and height swap places in retail (ours height shares the low slot with the block temporaries)
 0x00483c70,InitStatusScreen,bonus time trial tests read Game.area_save[area].challenge_trial_time directly instead of p->previous_best_time (14 to 9); minikit loop indexes Game.level_save[level] with a level local read after the area_save increment instead of a cached LEVELSAVE pointer (9 to 3); true hero percent if tests the flag == 0 first as in Android (3 same but block order now matches); no change: u64 total local for the 4000000000 test; worse: completed_episode hoisted to function scope (4 or 5); worse: wrapping the rest of the function in if status_flags == 2 with the reset in the else (7),left: register allocation only. Ours keeps a zero constant register (ebp) through the whole function where retail drops its zero register (ebx) once area is loaded and keeps -1 in ebp instead; the extra retail branch is the u64 >= 4000000000 test done as cmp hi with a zero register (ja jb jae) where ours folds it to jne. Look for a source difference that shifts zero versus -1 constant weight
 0x004857d0,AddStatusMiniKitParts,,
 0x00486200,DrawStatusScreen,,
@@ -113,7 +112,7 @@ address,name,tried,lead
 0x00498a40,PreResetCode,,
 0x00498d40,ForceTowardsMid,,
 0x00499610,VehicleCollisionCode,,
-0x004999e0,GetVehicleSpeedMul,,
+0x004999e0,GetVehicleSpeedMul,Android ternary idle arm 77.33; full Android effective/data form 71.23; !(ef4 & M) inert,"retail inverts the last ef4 test (je to idle arm, else arm falls through first); Android tests bitfield no_idle_speed (flags_ef4 is a mask word here, 130 uses)"
 0x00499ca0,CurrentStart,,
 0x0049a260,MovePlayer_CIRCLE,"12-19 b2: half_speed local in else arm (A8 worse), z=0 before x (same, lower), single f32 seek_rate as Android (frame 0xc, retail 0x14 needs NUVEC)","layout: retail places ForceTowardsMid then the SeekValF tail start, and the drop-in zero arm duplicates the tail prelude; ours duplicates ForceTowardsMid into the rotate arm instead. Register swap: retail pad in EBX, const 0 in EBP (ours temp &target_velocity takes EBX)"
 0x0049ad90,LoopCode,inner roll_request = 0 removed (95.6),"retail loads one stack value into ECX once at the top of the delayed_turn branch, ours at each exit; extra loop_request = 1 block in ours (tail merge)"
@@ -154,7 +153,7 @@ address,name,tried,lead
 0x004c39a0,SubItemMenu,,
 0x004c41a0,CodeMenu,,
 0x004c6c70,?Shop_CanSelect@@YAHXZ,,
-0x004c6e90,ItemMenu,,
+0x004c6e90,ItemMenu,,"38 spots: candidate esi vs retail edi, const 0 split (c2trace registers: ShopLastItem 64, picked 58, candidate 27 priorities)"
 0x004c78b0,Signals_Load,,
 0x004ca5b0,LoadPerm,,
 0x004d44a0,TrafficAnimSys_Configure,"room < 64 && room > -1, nested ifs: identical code",parked: only spot is the U21 range fold (two signed tests in retail); no source form found
@@ -237,7 +236,7 @@ address,name,tried,lead
 0x00551c40,GetNearestSplinePos,,
 0x00551db0,EvaluateSplineXZIntersection,,
 0x00552020,OutSideSplineArea,,
-0x00552520,VecRotateAxis,,
+0x00552520,VecRotateAxis,sz/sy operand swaps inert,"x87 stack scheduling (retail +2 instructions: fld sine kept, fmulp); f64 temps match"
 0x005549e0,?GizSpinner_WithinOutput@@YAHPAUGIZSPINNER_s@@@Z,,
 0x00554e30,GizSpinner_Push,,
 0x00555a70,GizSpinner_GetBestBoltTarget,,"70 spots from the entry on: world pointer in edi (retail) vs esi, v000 copy into target_position ordered differently; 5 more instructions in retail"
@@ -298,7 +297,7 @@ address,name,tried,lead
 0x005ac080,GizTurrets_Update,NuVecDistSqr called in each switch case and the opponent if-else closed right after the switch with a target_position null test wrapping the rest: block layout now as retail; player flag as a local set by an if at both intercept calls; speed read into a local at the muzzle call; secondary matrix arm first; rotate sound position pointer local; scatter and sound muzzle zeros in else arms; NuAngAdd argument and NuFsqrt result in locals: distance 23 to 10. No change at 10: int home_yaw; fallback store order; target_velocity zeroed later; target_position nulled in default and else arms.,Only register allocation is left. Retail keeps bolt_type in ebx up to the first intercept call with home_yaw in edi and target_velocity zeroed in esi at the top of the no-controller branch; ours spills bolt_type and keeps a zero register from the top instead. Find which later statement makes the compiler prefer the zero register (bisect the player flag locals and the position pointer local). Then bolt_type spread is read from memory twice in retail but cached by ours and the pitch rotate tail after NuMtxMul is not merged in retail.
 0x005b1ee0,LoadEditorSplines,,
 0x005b2380,Movies_ConfigureList,,
-0x005b65a0,NuMtxAlignZ,,
+0x005b65a0,NuMtxAlignZ,,6 spots: x87 operand order in inlined NuVecCross (hash)
 0x005c0530,NuMtxMulnVU0,,
 0x005c13c0,RenderPostASin,,
 0x005c1880,@NuQuatMulAligned@12,,
@@ -424,8 +423,8 @@ address,name,tried,lead
 0x00614a30,?ObjectCall@NetworkObjectManager@@QAEHPAXHUNETMESSAGE@@PBVV2Peer@@@Z,,
 0x00614c30,?ObjectOwnerCall@NetworkObjectManager@@QAEHPAXHUNETMESSAGE@@@Z,read only,"last inlined Prepend8: retail forms data+offset in a new register (lea eax) and stores read_offset after; ours reuses ESI (add esi, edi); register choice"
 0x006160b0,?ConstructObject@NetworkObjectManager@@QAEXPAUNetworkObject@@PAUNetPeerPush@1@@Z,,
-0x00616230,?Push@NetworkObjectManager@@QAEHPBUNetworkObject@@PAVNetReplicator@@AAUReplicatorData@@PAUNetPeerPush@1@@Z,,
-0x006165f0,?Receive@NetworkObjectManager@@UAEXUNETMESSAGE@@EABVV2Peer@@@Z,,
+0x00616230,?Push@NetworkObjectManager@@QAEHPBUNetworkObject@@PAVNetReplicator@@AAUReplicatorData@@PAUNetPeerPush@1@@Z,,7 spots: scratch rotation in inlined Write16 calls (eax/ecx/edx)
+0x006165f0,?Receive@NetworkObjectManager@@UAEXUNETMESSAGE@@EABVV2Peer@@@Z,Read8 read_offset + GetBytes() order inert,1 spot: add operand dest in inlined Read8 (commutative hash)
 0x00617790,??1FtpFileArray@@QAE@XZ,,
 0x00619a40,eduicbRenderCheck,,
 0x0061a8c0,eduiGradPickRead,,
@@ -538,7 +537,7 @@ address,name,tried,lead
 0x006c7660,?GenLinearPoints@SplineObject@@QAEXXZ,point = knot->position (85.6); += forms identical,same x87 operand key as GenBezierPoints
 0x006c7730,?GenBezierPoints@SplineObject@@QAEXXZ,point.y = point.y + height / height + point.y (identical),"x87 operand key: tmp for height is mod 4 = 3 (c2trace operands), retail evaluates point.y first"
 0x006c8260,?BeginBlock@EdFileInputStream@@UAEPBDPBD@Z,,
-0x006c8cc0,?FindNearestObject@ClassEditor@@QAEHAAUVuVec@@AAUClassObject@@H@Z,,
+0x006c8cc0,?FindNearestObject@ClassEditor@@QAEHAAUVuVec@@AAUClassObject@@H@Z,separate dx/dy/dz worse; block-scoped distance/radius worse,"slot order only (retail best_class, best_distance, distance low; best_object high)"
 0x006c9180,?FindNearestObject@ClassEditor@@QAEHAAUVuVec@@0AAUClassObject@@H@Z,,
 0x006c9bf0,?SelectObject@ClassEditor@@QAEHAAUClassObject@@H@Z,,
 0x006ca110,?Set@ClassObject@@QAEXPAD@Z,"member block-scoped in the loop (identical); member without align(16) (94.9, no aligned frame)",ours has a 16-byte gap between member (-416) and class_name (-392); retail frame 0x10 smaller with the aligned frame kept
@@ -588,7 +587,7 @@ address,name,tried,lead
 0x007469b0,?IsNumericToken@ShaderCompilerDictionary@@QAE_NPBD@Z,,
 0x00747970,?EmitAttribute@ShaderCompilerDictionary@@QAEXPAUShaderCompilerBufferAllocator@@@Z,,
 0x00748ca0,?ParseSource@ShaderBuilderGen@@QAEPAXPBDHPAUShaderCompilerBufferAllocator@@HPAUVirtualStackAllocator@@@Z,,
-0x00748db0,?Generate@ShaderBuilderGen@@QAEXPAUPC_SHADER_MATERIAL_FILTER@@PAUShaderCompilerBufferAllocator@@1@Z,,
+0x00748db0,?Generate@ShaderBuilderGen@@QAEXPAUPC_SHADER_MATERIAL_FILTER@@PAUShaderCompilerBufferAllocator@@1@Z,,1 spot: vertex arm loads length/data into eax/ecx swapped; pixel arm with same source matches (register tie)
 0x00749620,?Configure@ShaderBuilderGen@@UAEXPAUPC_SHADER_MATERIAL_FILTER@@PAUShaderCompilerDictionary@@@Z,,
 0x0074ab70,?Next@ShaderLexicalReader@@QAE_NPAUShaderCompilerBufferAllocator@@PAHPAUShaderLexicalSlice@@@Z,"12-19 b2: digit test via inline bool helper, also (c >> 1) & 1 (both compile to test byte,2: no change)","retail digit tests are movzx+shr 1+test al,1 (other class tests are test/cmp); && and | arms compare p[1] with the token register (bl), ours folds to the literal; retail re-reads *cursor for the length and reloads slice from the stack in the digit arm"
 0x0074ca70,?ParseDeclaration@ShaderCompilerParser@@QAEXPAUShaderCompilerBufferAllocator@@PAH@Z,,
