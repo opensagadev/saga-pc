@@ -171,7 +171,7 @@ address,name,tried,lead
 0x004ece70,SarlaccPitB_Update,12-20: Android f32 z local for the curtain z: no change,"Stack only (7 spots, frame 0x18 vs 0x14): retail stores the curtain z value (line 1316) across the NuSpecialGetDrawPos call in a slot of its own at the frame top; ours shares it with dx/tv temporaries (c2trace slots slot 3). Its lifetime must overlap every other slot"
 0x004ef280,NuFree,,
 0x004ef450,NuAllocCheckRecords,,
-0x004ef5c0,NuAllocDumpRecords,,
+0x004ef5c0,NuAllocDumpRecords,12-20: i32 size local for requested_size: identical code (reverted),"5 spots: retail copies requested_size to esi before pushing it (mov esi, ecx; push esi) and keeps ecx for the lea; ours pushes ecx directly. Register copy choice, no source lead"
 0x004ef720,NuMemBufAlloc,,
 0x004efa40,NuAllocManagerAllocate,read only,"retail keeps size in EAX (the size == 0 return reuses it as NULL), ours ECX plus xor eax; size + 16 hoisted before the push in retail; register choice"
 0x004f37c0,NuPPUnpack,,
@@ -228,7 +228,7 @@ address,name,tried,lead
 0x0053bc50,pathEditor_Process,,
 0x0053d6a0,?Receive@AINet@@UAEXUNETMESSAGE@@EABVV2Peer@@@Z,,
 0x00541e60,SockSysCamera,,
-0x00544420,NuBridgeUpdate,,
+0x00544420,NuBridgeUpdate,"12-20: looked at against Android (same source), not changed","14 spots, x87 only: far_clip * far_clip is fmul st0,st0 in retail but fld st0 + fmulp in ours; then operand order of the edge-position products and stack order in the contact block. No source lead"
 0x0054b0b0,DoInput,,
 0x0054b7b0,Text_LoadAndFixUpStrings,,
 0x0054c0c0,TextCrawl_Draw,,
