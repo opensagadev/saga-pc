@@ -9,7 +9,7 @@ address,name,tried,lead
 0x0040ea30,ChrisAnakinCUpdate,"12-20: Android body (end pointer loop, offset reads per component, block-free): 90.33 -> 70.27","scheduling only: retail places fstp m33 (fld1) after the three memcpy word stores, right before the call; ours stores it first (14 spots, same instructions)"
 0x0040ebf0,ProcessQuickBolts,,
 0x0040eff0,CalcSplinePoint,cubic.x as += and as following->x + cubic.x (same code),x87 operand order of the cubic.x add (fld cubic first in retail) and the scaled slot; operand order is the address-temp hash
-0x0040ffa0,DogfightResetCrosses,,
+0x0040ffa0,DogfightResetCrosses,crosses[i] indexing: same code,"retail stores enabled (word +0x42) at the top and flags (word +0x40) after the colour separately, ours merges both zero stores into one dword; retail also has 7 more fxch, a zero in esi, crosses in ecx and count in edx (ours count ecx, crosses eax)"
 0x00410170,DogfightResetWorldRecords,,
 0x004104f0,StarFighterFire,else arm as else-if test with else return 1: identical; switch on target_id: A1 80.06% (movsx/cmp -3 first),block layout: retail lays the -2 arm straight into the shared aim code and puts the -3 and target arms behind it (target arm ends in jne back); ours jumps from the -2 arm to the shared code
 0x00410940,StarFighterTarget,,
@@ -19,7 +19,7 @@ address,name,tried,lead
 0x00411f20,DrawSpaceLevel,"12-20: looked at, not changed","4 spots: scratch register rotation only (i>>1 temp eax vs edx, the WORLD chain eax/ecx/edx rotated), no source lead"
 0x00412760,CollideBoltStarFighter,12-20: NUVEC4 relative_velocity + ChrisVuVecLengthSq 91.07 -> 85.62 (reverted). Residue = x87 temp slot swap 0x14/0x18 and operand order in the dot sums,
 0x00412bd0,DrawSelectedSock,"ChrisVuVecLength for all four lengths and no-effect (f64) casts removed (same code, kept); difference/other merged (frame smaller)","x87 stack mapper: retail squares z last with fmul st0,st0; load scheduling of the pts copies"
-0x00413470,ProcessFlightSpline,,
+0x00413470,ProcessFlightSpline,"--remaining then <= 0: 98.38 (cmp comes back but jle); --x == 0 inside if, -= 1, x = x - 1: same code; split decrement and test ifs 90.27","1 spot: retail re-reads remaining after add -1 (cmp [esi+0x518], 0; je) where ours uses the add flags; a u32 field or another statement between would do it"
 0x00414ad0,ResetPlayerAI,,
 0x004151c0,?NewCharacterIdle@@YAXPAUgameobject_s@@H@Z,,
 0x00415370,UpdateCharacterIdle,Android condition order A2 82.81; requested i32 84.83; alternate i16 70.72; field read in first test 87.86,"A1: retail re-tests requested == 1 on the requested == alternate path (no jump threading), ours threads it away (15 vs 16 branches)"
@@ -211,7 +211,7 @@ address,name,tried,lead
 0x00526350,AiEditorRenameRoute,,
 0x00526800,pathEditorCreateSpecialRouteData,looked only (c2trace slots),"58 of 59 spots stack offsets: /GS copies (path, end, cursor) and block locals of the route loops sorted differently; no single shared-variable candidate seen"
 0x00527960,antinodeEditor_InsideEllipse,12-20: each || range test split into two early returns (75.54),"x87 pop vs xor eax,eax order in two return-0 blocks (4 spots, same instructions); no source lead"
-0x0052a630,creatureEditor_CalculatePos,,
+0x0052a630,creatureEditor_CalculatePos,z product operand orders and (f32) casts: same code,"retail re-reads across_count and does a second idiv for index / across after the offset.x negation (no CSE with the % idiv), fild + fmulp; ours shares one idiv, spills the quotient and uses fimul"
 0x0052bcb0,AIScriptOpenPakFileParse,"12-20: looked at, not changed","20 spots from the frame: retail /GS-shadows the buffer parameter (copies it to [esp+0x14] at entry, slot later reused for parser) and so has a 4-byte larger frame; ours makes no shadow copy. Find what makes VC8 shadow that pointer parameter (type of buffer/end or their use after script_name)"
 0x0052c470,AIScriptLoadAllPakFile,message[0x80]: same code (shares filepath slot); message[0x100]: frame 0xd24,"B2: retail frame 0xd48 vs 0xca4; retail message (esp+0x40) does not share filepath's slot (0xd4), region 0x94 bytes; ours message and filepath share one slot (c2trace slots)"
 0x0052cc90,AIScriptProcess,"12-20: looked at, not changed","9 spots: retail keeps the zero constant in ebp for the reset stores (mov [esi+0x6c], ebp ...); ours materialises xor eax, eax there, so the zero stores move. Constant-register residue (c2trace registers --constants)"
@@ -280,7 +280,7 @@ address,name,tried,lead
 0x005a1270,GameAnimSet_JumpToAnimPos,,
 0x005a1780,GameAnimSys_Update,12-20: Android overshoot expressions (no local) 98.10 -> 96.07; Android directed_frame local 96.92 (reverted),"3 spots: x87 operand order of field * direction. Last-phase keys of the field temps (0x24025/0x28025/0x2c025 = residues 1-3) all sort above direction 0x2015d; retail needs residue 0 for several temps with different shifts (+1 and +2), so no single extra expression explains it (c2trace operands)"
 0x005a22b0,ResetRippleSet,"12-20: count declared before nodes and the memset size read from set->capacity again: 69.83 to 78.50 (kept; distance stays 1, the two reads are CSE'd); u16 count (Android type): 59; memset(set->nodes, ...): same 78.50","retail reads capacity twice (memset size, then count into edi before the call) and copies nodes into ecx for the memset argument; something in the original kept the two reads apart (an inline helper for the node clear, or the size computed from another expression)"
-0x005a2400,?RippleAlloc@@YAPAUripple_node_s@@PAUripple_set_s@@@Z,,
+0x005a2400,?RippleAlloc@@YAPAUripple_node_s@@PAUripple_set_s@@@Z,looked only,"retail forms &node->next once (lea edx, [eax + 0x78]) and reads/writes next through it while previous goes through node+0x7c: an inline list-link helper on a {next, previous} pair is likely"
 0x005a3730,AddStreakPoints,12-20: older->next test instead of node->next->next (99.38 -> 98.68),"scratch rotation: retail nodes in eax, older in ecx at line 153; ours swapped"
 0x005a4eb0,BlockInBlock,,struct copy order of offset = *position: retail copies z later (scheduling)
 0x005a51f0,MoveBlocksOverBlock,,
