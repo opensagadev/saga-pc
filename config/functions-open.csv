@@ -237,7 +237,7 @@ address,name,tried,lead
 0x00552020,OutSideSplineArea,,
 0x00552520,VecRotateAxis,sz/sy operand swaps inert,"x87 stack scheduling (retail +2 instructions: fld sine kept, fmulp); f64 temps match"
 0x005549e0,?GizSpinner_WithinOutput@@YAHPAUGIZSPINNER_s@@@Z,,
-0x00554e30,GizSpinner_Push,read only (Android form uses gotos into shared stop/rotate tails),A2: retail one fewer conditional branch and one fewer anim_set->object_count byte read than our stop-flag form; Android merges the paths with gotos (not allowed); a goto-free shape with shared tails not found
+0x00554e30,GizSpinner_Push,"read only (Android form uses gotos into shared stop/rotate tails); 12-20: stop/rotate tails written out per leaf, no flag (14.83, distance 6: VC8 does not tail-merge them)",A2: retail one fewer conditional branch and one fewer anim_set->object_count byte read than our stop-flag form; Android merges the paths with gotos (not allowed); a goto-free shape with shared tails not found
 0x00555a70,GizSpinner_GetBestBoltTarget,,"70 spots from the entry on: world pointer in edi (retail) vs esi, v000 copy into target_position ordered differently; 5 more instructions in retail"
 0x005568e0,GizSpinners_Update,,
 0x0055ad70,LoadGizmoSys,no source change (register residue only),"register residue (2 spots): retail forms &system->sets[type_id] with lea into eax before loading data (no address folding), plus loop alignment padding; no source lead"
