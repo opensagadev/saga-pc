@@ -3541,7 +3541,8 @@ extern "C" i32 rawClip(const NUVEC4 *input, NUVEC4 *output, i32, const NUVEC4 *p
     for (i32 edge = 0; edge < 12; ++edge) {
         const NUVEC4 *a = &input[cubeEdgeIndices[edge][0]];
         const NUVEC4 *b = &input[cubeEdgeIndices[edge][1]];
-        f32 da = (a->x * plane->x + a->y * plane->y + a->z * plane->z) + plane->w;
+        f32 dot_a = a->x * plane->x + a->y * plane->y + a->z * plane->z;
+        f32 da = dot_a + plane->w;
         f32 dot_b = plane->x * b->x + plane->y * b->y + b->z * plane->z;
         f32 db = dot_b + plane->w;
         if (da > 0.0f) {

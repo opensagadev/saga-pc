@@ -307,7 +307,7 @@ address,name,tried,lead
 0x005c5470,?IsOccludedSphere@OccluderSet@@QAE_NPBUnuvec_s@@M@Z,"12-20 delta = projected - first as an aligned NUVEC4 (operator-, as the OBB sibling): retail frame 0x94 reached, B4 -> B3 (91.47 -> 91.15)",retail keeps edge + 1 in EBX as the induction variable with two byte-offset IVs (0 and 0x30) for start/mirrored start; ours keeps edge
 0x005c5750,?IsOccludedOBB@OccluderSet@@QAE_NPBUnuvec_s@@0PBUnumtx_s@@@Z,,
 0x005c6dc0,?TestBox@PCFrustumClipSet@@QAE_NPBUnuvec_s@@0H@Z,,
-0x005c74d0,rawClip,,
+0x005c74d0,rawClip,"t inline as the operator argument (74.68, worse); dot_a local like dot_b (93.91 -> 93.64, x87 counts now equal: retail stores the a-side dot before adding w; kept)","else-if arm: retail keeps the two ++count as separate add edi, 1 around the b copy; ours merges them into add edi, 2; first dot product operand order (a->x loaded first in retail)"
 0x005c79f0,PostShadowComputeClippingPlanes,"12-20 corners in place + NUVEC4 operator/=: B14 -> B1, operator/= copy exact. A NUVEC4::Cross member makes 0x5c1c50 (thiscall NuVecCross wrapper) exact but the new member costs fragile FixUpLevels, BlockadeRunnerDEjectCreature (net -1, not landed)","B1: x87 operand order of the matrix products (hash), in-place scale operand form"
 0x005c8030,PostShadowComputeFrustumCube,"12-20 far corners as corners[k + 4].Set(corners[k] * far_scale) (NUVEC4 members; Set copies the unwritten w): same code as the old scratch macro, and the out-of-line NUVEC4::Set copy becomes exact; plain assignment 65.66",D0 residue unchanged (98.64)
 0x005c82c0,PostShadowComputePlanes,"12-20 inward = -normal (NUVEC4 unary operator-, its out-of-line copy becomes exact) + extruded = *origin + offset: D0 99.90 -> 98.58 (net +1 exact); unary minus alone 91.75 C0; a/b via operator- B2 85.61; offset via operator* 92.60; offset + *origin inert","5 spots: x87 operand order of a dot product and of extruded.x (hash), ecx/edx in the edge loop"
@@ -357,7 +357,7 @@ address,name,tried,lead
 0x005e6a80,NuPostEffectRender,,
 0x005e6e60,PostBlurGaussianChain,"input pointer as textures[first_lod + lod - 1], parenthesised and swapped operands (no change); output pair as if/else (worse)","register residue in the lod != 0 arm (first_lod + lod into eax, textures second); the three blur-chain preludes (7x7High, 7x7Direct, Gaussian) all differ the same way"
 0x005e96d0,NuAnimBuffEvaluate_3_QuatB,,
-0x005e9d90,NuAnimBuffEvaluate_3,,
+0x005e9d90,NuAnimBuffEvaluate_3,"12-20: register/schedule residue (retail keeps [ebp+0x16c] in edi, [edx+8] in ebx early; 0x168 compare in ecx); no source lead",
 0x005eb250,NuQFntPrintCharW,"12-20 Android per-vertex helpers (SetColour, NuPrimSetUV, NuRndrPrimPosition) instead of the QFONT_VERTEX macro: B13 -> C1; right computed after the digit block, glyph_width reused as the advance (retail slot share): 84.57 -> 94.22. Tried: offset local 94.85 (invented), do-while Android loop 85.03, y/z/x load order neutral","frame retail 0x44 ours 0x40: retail stores digit_width - glyph_width to its own slot (0x3c) and keeps left with fst, ours reloads left; x87 206 vs 198"
 0x005ec760,NuRndrHighResScreenGrab,"next-tile viewport: border_x/border_y f64 locals as in the dump_state == -1 block (92.80 -> 93.15, distance 8 -> 6: fadd of -0.125 * w like retail)","left: zero/one constant registers swapped (retail ebp = 0, ebx = 1), channel-swizzle loop reads params.width into ebx per row, 1-byte padding slot placement; frame retail 8 smaller"
 0x005ee110,drawPortalRectangle,,
