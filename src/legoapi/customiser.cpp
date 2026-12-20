@@ -394,7 +394,7 @@ void Customiser_LoadAll(CUSTOMISER_CONFIG *customiser, WORLDINFO *world) {
     for (category = 0; category < 9; ++category) {
         if (customiser->piece_counts[category] > 0 && customiser->categories[category]->name != NULL) {
             world->customiser_resources[category] = (CUSTOM_ACCESSORY_RESOURCE *)world->giz_buffer.void_ptr;
-            memset(world->giz_buffer.void_ptr, 0, customiser->piece_counts[category] * sizeof(CUSTOM_ACCESSORY_RESOURCE));
+            memset(world->customiser_resources[category], 0, customiser->piece_counts[category] * sizeof(CUSTOM_ACCESSORY_RESOURCE));
             world->giz_buffer.addr += customiser->piece_counts[category] * sizeof(CUSTOM_ACCESSORY_RESOURCE);
         } else {
             world->customiser_resources[category] = NULL;

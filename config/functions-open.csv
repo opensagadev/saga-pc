@@ -160,7 +160,7 @@ address,name,tried,lead
 0x004d7930,DrawRopeSingle,"magnitude = scale default then the modulation arm overrides: 93.57 to 93.51, one more fst",retail lays the modulation arm so it falls through into the time <= grow_time compare (no jmp; else arm placed elsewhere) and keeps 1.0 on the x87 stack across both arms; ours jumps from the modulation arm and reloads; plus slot swaps for magnitude/fraction temporaries (esp+8/0xc/0x10)
 0x004d9760,?PodRaceUpdatePod@@YAHPAUracepod_resource_s@@PAUWORLDINFO_s@@@Z,,
 0x004dbbe0,?PodSprint_InitAISpline@@YAXPAUWORLDINFO_s@@PAUPODSPRINT_AI@@PAD@Z,,
-0x004de100,?JediBInitLocator@@YAHPAUWORLDINFO_s@@PAUnuvec_s@@HPAUAILOCATOR@@M@Z,,
+0x004de100,?JediBInitLocator@@YAHPAUWORLDINFO_s@@PAUnuvec_s@@HPAUAILOCATOR@@M@Z,12-20: sqrt result in its own local (object identical),"B2 -> C1: scale = r / NuFsqrt(dist_sqr) (retail reads radius twice); left: ours keeps r on the x87 stack across the call (f64 spill, frame +4), retail reloads r from its slot"
 0x004e6000,ResetTrooperCannons,,
 0x004e8d50,HothBattleE_Panel,,
 0x004e90e0,HothBattle_ManageBackgroundCreatures,,
@@ -208,7 +208,7 @@ address,name,tried,lead
 0x0051e910,AIRetreatFromDestinationPath,"Android AIRetreatFromDestination form of the else arm (length/remaining locals, partial per arm, connection re-read: 79.54, x87 +6), side local + node_indices[side] re-reads (85.50, extra SetPathCnx call), u8 end_node (84.47, distance 8)",retail keeps 0 in ebp for the whole function and reads 3 more bytes at +0x0; PC body differs from the Android one
 0x0051fc60,CheckAIMessage,,
 0x00520a90,FindAIDirectionedRandomPointOnNetwork2D,"12-20: Android one-expression clamp MIN(MAX(distance/len)) 93.38 -> 47.54 (macro double eval, reverted). Residue: static AIOrientConnection reg-arg setup order (ecx before edi in retail), clamp result store/reload, x87 operand order",
-0x00524b70,pathEditorDrawRoute,,
+0x00524b70,pathEditorDrawRoute,12-20: end local read before the range check (97.24 -> 84.92),"retail keeps runtime_end in eax from the range test (no re-read); ours loads it into ecx and clobbers it with movsx, so re-reads (register choice)"
 0x00525cb0,pathEditor_Enter,,
 0x00526350,AiEditorRenameRoute,,
 0x00526800,pathEditorCreateSpecialRouteData,,
@@ -268,7 +268,7 @@ address,name,tried,lead
 0x0058ef70,GizDrawBuildItPiece,,
 0x005912e0,GizBuildIts_LateUpdate,,
 0x00592ed0,Customiser_AddPartAccessories,category 0 hat tests as two nested ifs (no change),register residue: retail keeps customiser->save in eax and recomputes side*7 for the pieces[0] read; ours keeps &save[side] in ecx (CSE of the whole address). Sibling Customiser_AddCustomAccessories uses a pieces local
-0x005931a0,Customiser_LoadAll,,
+0x005931a0,Customiser_LoadAll,12-20: Android bytes+resources locals (B7 86.15); bytes local after the store (B3 91.93),B2 -> B1: memset through world->customiser_resources[category] (retail reads void_ptr once); left: retail keeps piece_counts*32 across memset in a stack slot (ours re-reads the count)
 0x005939a0,Customiser_Configure,,
 0x00594c30,Collection_Draw,12-20: looked at Android (declaration only),"B2 -> C1: no list local in the draw loop (collection->list per use, retail field reads 4); left: retail reloads collection from the stack and strength-reduces index into ebx, ours keeps collection in ebx (register priority)"
 0x00595af0,LightGameObject,12-20: Android surface_fade = 0.0f; if (...) = 1.0f 93.61 -> 87.76; if/else per-arm stores and 1.0f : 0.0f ternary both 89.00 (reverted),"Float allocator: retail keeps 0.0 in gf0 from line 343 (fldz before the floor test, fst for the 0 arm) through the reset arms, split around the SeekLinearF/SeekValF calls; ours makes a ternary temporary (#55) at 343 and the 0.0f piece gets gf0 only in the retry pass (c2trace registers)"
@@ -283,7 +283,7 @@ address,name,tried,lead
 0x005a1780,GameAnimSys_Update,12-20: Android overshoot expressions (no local) 98.10 -> 96.07; Android directed_frame local 96.92 (reverted),"3 spots: x87 operand order of field * direction. Last-phase keys of the field temps (0x24025/0x28025/0x2c025 = residues 1-3) all sort above direction 0x2015d; retail needs residue 0 for several temps with different shifts (+1 and +2), so no single extra expression explains it (c2trace operands)"
 0x005a22b0,ResetRippleSet,"12-20: count declared before nodes and the memset size read from set->capacity again: 69.83 to 78.50 (kept; distance stays 1, the two reads are CSE'd); u16 count (Android type): 59; memset(set->nodes, ...): same 78.50","retail reads capacity twice (memset size, then count into edi before the call) and copies nodes into ecx for the memset argument; something in the original kept the two reads apart (an inline helper for the node clear, or the size computed from another expression)"
 0x005a2400,?RippleAlloc@@YAPAUripple_node_s@@PAUripple_set_s@@@Z,,
-0x005a3730,AddStreakPoints,,
+0x005a3730,AddStreakPoints,12-20: older->next test instead of node->next->next (99.38 -> 98.68),"scratch rotation: retail nodes in eax, older in ecx at line 153; ours swapped"
 0x005a4eb0,BlockInBlock,,struct copy order of offset = *position: retail copies z later (scheduling)
 0x005a51f0,MoveBlocksOverBlock,,
 0x005a5ac0,SnapPosTaken,,
@@ -315,7 +315,7 @@ address,name,tried,lead
 0x005caaa0,ANI_SimpleAni3PlayerV4Joint_Quat3,"12-19 b2: value0 before v in the group-1 BYTE_BLEND case (no change); 12-19 b2: group-1 BYTE_BLEND pair written with inline (f32)value0/(f32)value1 conversions and value0 read first, as exact sibling Blend_EulerQuat (retail keeps the unsigned-conversion test; next/start locals let VC8 fold the range): A6 -> B2 92 -> 96%",B2: AnimQuatAlign SSE block: retail stores second[3] and reloads the vector from memory
 0x005cb270,ANI_SimpleAni3PlayerV4Joint_Quat3W,"12-19 b2: group-1 BYTE_BLEND pair written with inline (f32)value0/(f32)value1 conversions and value0 read first, as exact sibling Blend_EulerQuat (retail keeps the unsigned-conversion test; next/start locals let VC8 fold the range): A9 -> B4 97%",B4: field -0x8/+0x8 write counts differ (out pointer stores)
 0x005cb980,ANI_SimpleAni3PlayerV4Joint_EulerQuat,"12-19 b2: group-1 BYTE_BLEND pair written with inline (f32)value0/(f32)value1 conversions and value0 read first, as exact sibling Blend_EulerQuat (retail keeps the unsigned-conversion test; next/start locals let VC8 fold the range), plus u16 type in all three curve loops as Quat3: A6 -> C0 87%","C0: frame/saved registers (retail pushes esi/edi at entry), one movss vs movaps"
-0x005cc0d0,ANI_SimpleAni3PlayerV4Joint,,
+0x005cc0d0,ANI_SimpleAni3PlayerV4Joint,"12-20: sibling idiom, inline (f32)value0/value1 without start/next locals (object identical)",71 spots: stack slot order from the key_count-1 temp on (retail 4 lower); slot residue
 0x005cc550,ANI_SimpleAni3PlayerV4Joint_Blend_Quat3,"12-19 b2: group-1 BYTE_BLEND pair written with inline (f32)value0/(f32)value1 conversions and value0 read first, as exact sibling Blend_EulerQuat (retail keeps the unsigned-conversion test; next/start locals let VC8 fold the range): A14 -> B11 87%",
 0x005ccd60,ANI_SimpleAni3PlayerV4Joint_Blend_Quat3W,"12-19 b2: group-1 BYTE_BLEND pair written with inline (f32)value0/(f32)value1 conversions and value0 read first, as exact sibling Blend_EulerQuat (retail keeps the unsigned-conversion test; next/start locals let VC8 fold the range): A8 -> C0 95%","C0 slot residue: 119 spots, all stack-slot sharing of block locals and temporaries (c2trace slots), no source lead"
 0x005cd500,ANI_SimpleAni3PlayerV4Joint_Blend_EulerQuat,Euler group type 6 decode: dropped the next and start float locals and wrote (f32)value0 and (f32)value1 in each expression with value0 read before v so the u32 conversions keep their sign tests: distance 5 to 0 (group C). Wrote root_translation directly instead of a root copy: frame and early code now match. Moving the curve_types and scale_min loads before quarter or curve_types += 3 after the root block in group 0 made it worse,Only registers and x87 order left: ecx and edx swap at the curve_types load and fld st(3) fmul mem versus fld mem fmul st(4) for out[2] in groups 0 and 1. The same next and start fix should apply to the sibling V4Joint functions
@@ -482,7 +482,7 @@ address,name,tried,lead
 0x006729e0,NewCast,quad height code written twice with constant plane and corner like retail: 56 to 8. TerrainShadowFloorIndex static like castnum so the group table load hoists by itself and the guarded load exception is gone: 8. x and z indexed by the scan header terrain group and y by group_index stops the shared group pointer and keeps the table base in ebx: 7 and frame equal. floor roof efloor eroof declaration order: first constant load equal. no gain: side as i16 8; group_index as i16 9; facing zeroed and tested after or set per arm 14 since VC8 threads it; order or block scope of side and facing 7,left is register choice in the quad: retail keeps facing in esi as in the triangle and side in edi while ours swaps them so the tail merges of the floor and roof copies differ. Find what raises the priority of the quad facing over side. After that x87 order in the quad InsideLineF copies and in the result tail
 0x00673850,CheckCylinder,read only,"retail stores horizontal length both as qword [0x18] and as dword right after the sum (fst qword; fstp dword), ours keeps only the dword; frame retail +4; line_cross operand order"
 0x00674490,HitPoly,analysed only,"93 spots: surface->normals address CSE (retail [edi+0x48] then lea ebx later; ours lea first), register order"
-0x00674b30,HitWallSpline,,
+0x00674b30,HitWallSpline,"12-20: Android body (query local, dx/dz, inline divide) A31 57% (retail calls TerrainDivideNonzeroPC, reads TerI each use)","B8: retail reads TerI position.x/.z/collision_radius once more and WallSpl x 3 more, z 1 less; asymmetric x/z forms somewhere"
 0x00675840,ScanWallSplineTerrain,,
 0x00675f60,ScanTerrain,,
 0x006786f0,TerrainImpact,,
@@ -511,7 +511,7 @@ address,name,tried,lead
 0x00695950,?Process@NuMusic@@QAEXM@Z,,
 0x00696fa0,?LoadWavSample@SoundVoiceManagerPC@@QAEHPBDH@Z,analysed only (c2trace slots),"plus: retail frame order is the dwords, then reader (64 B) at esp+0x20, then format and descriptor; ours sorts reader after descriptor by size, so retail's slot sort does not rank reader by its size (cause unknown)"
 0x00697bc0,PCSoundSampleWorker@4,,
-0x006992c0,?FillBuffer@SoundQueue@@QAEHHI@Z,,
+0x006992c0,?FillBuffer@SoundQueue@@QAEHHI@Z,12-20: looked only,"retail has a /GS cookie (frame 0x20, cookie at +0x1c, 4 returns) = a small never-read char array in the original (stack-frames.md cookie rule); no evidence what it held"
 0x0069a680,?Read@WavReader@@UAEJPAXIPAI@Z,,
 0x006b7cf0,??H@YA?AUVuVec@@ABU0@0@Z,,
 0x006b7d10,??G@YA?AUVuVec@@ABU0@0@Z,,
