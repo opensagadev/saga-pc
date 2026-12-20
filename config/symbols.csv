@@ -37365,12 +37365,7 @@ address,symbol,size,ctype
 0x7f3880,_CustomiseNameArrowOffset,4,f32
 0x7f3884,_CustomiseNameBracketOffsetX,4,f32
 0x7f3888,_CustomiseNameBracketOffsetY,4,f32
-0x7f3890,legogame/startup.cpp:_VuVec_X,16,const VuVec
-0x7f38a0,legogame/startup.cpp:_VuVec_Y,16,const VuVec
-0x7f38b0,legogame/startup.cpp:_VuVec_Z,16,const VuVec
-0x7f38c0,legogame/startup.cpp:_VuVec_Up,16,const VuVec
-0x7f38d0,legogame/startup.cpp:_VuVec_Down,16,const VuVec
-0x7f38e0,legogame/startup.cpp:_VuVec_Zero,16,const VuVec
+0x7f3890,_dat_007f3890,96,u8[96]
 0x7f38f0,_dat_007f38f0,4,const char *
 0x7f38f4,_DetonatorHitScaleArmed,4,f32
 0x7f38f8,_DetonatorHitScaleIdle,4,f32
@@ -38246,7 +38241,12 @@ address,symbol,size,ctype
 0x7fce70,legogame/speederchase.cpp:_VuVec_Zero,16,const VuVec
 0x7fce80,_dat_007fce80,4,const char *
 0x007fce84,_PermDataLoaded,4,i32
-0x7fce88,_dat_007fce88,104,u8[104]
+0x7fce90,legogame/startup.cpp:_VuVec_X,16,const VuVec
+0x7fcea0,legogame/startup.cpp:_VuVec_Y,16,const VuVec
+0x7fceb0,legogame/startup.cpp:_VuVec_Z,16,const VuVec
+0x7fcec0,legogame/startup.cpp:_VuVec_Up,16,const VuVec
+0x7fced0,legogame/startup.cpp:_VuVec_Down,16,const VuVec
+0x7fcee0,legogame/startup.cpp:_VuVec_Zero,16,const VuVec
 0x7fcef0,_dat_007fcef0,4,const char *
 0x7fcef4,_StarWarsJumpDistance,12,f32[3]
 0x7fcf00,_starwars_midspecialmovefns,16,

@@ -560,7 +560,7 @@ address,name,tried,lead
 0x006d8370,?CombineUiButtons@PC_INPUT_RUNTIME@@QAEIHI@Z,,"registers only (C0): retail keeps port in esi for both keyboard tests and buttons in eax until the triangle test, then in esi; c2trace pass 2 gives buttons priority 30 (esi, preference eax-2) over port -15 (eax). Needs buttons to prefer eax (return value) or port to outrank it"
 0x006d8490,?CaptureBinding@PC_INPUT_RUNTIME@@QAEXH@Z,"12-20: y arm with value[2] = 1 after the kind if/else (fuzzy +1 but setle/add form, spots 10->16)","Mouse axis arms: retail keeps kind+value stores in both x arms and both z arms (no hoist), sinks value=1 below the y kind branch (jle/mov 5/jmp/mov dl), and holds 6 (REVERSED) in dl; ours hoists every value store above its kind branch and holds 5 in dl"
 0x006d87f0,?ButtonName@PC_INPUT_RUNTIME@@QAEHHHPADHHHH0@Z,,
-0x006d8d60,?AssignBinding@PC_INPUT_RUNTIME@@QAEXHHHHHHHI@Z,,
+0x006d8d60,?AssignBinding@PC_INPUT_RUNTIME@@QAEXHHHHHHHI@Z,"12-20: i == action as a continue guard (worse, still unrolled), one function-scope i for all loops (same code)","Most of the distance is one loop: ours unrolls the active == 3 remap loop four times (324 vs 223 instructions), retail keeps it rolled (i in esi, commands[i].active through a pointer IV homed in the excluded slot, action reloaded). The rest of the body is the same shape. Find what keeps VC8 from unrolling it (body size, a store or a test the original had)"
 0x006d9120,PcInput_ScanForAnyInput,,
 0x006d9df0,InputEnumDevices@8,12-19 b2: DirectInput arm moved inside the free-port test of the search loop (retail has no port >= 10 test after the loop): A4 -> B1,"B1: retail keeps instance in EBP and computes lea ecx,[ebp+4] for create_device; length lives in a stack slot ([esp+0x60]); caps stores order differs (pov/axis bytes)"
 0x006da560,??0PC_INPUT_RUNTIME@@QAE@XZ,"keyboard_state = NULL after either memset (99.29, worse)","D0: the auxiliary_bindings memset address gets eax in retail (turn 5 of the scratch rotation would be ecx, as ours); one scratch decision"
@@ -577,7 +577,7 @@ address,name,tried,lead
 0x007427e0,PCShaderSetMaterialParameters,,
 0x007446b0,?GetVertexFlags@PC_SHADER_MATERIAL_FILTER@@QBEIXZ,,
 0x00744aa0,NuShaderObjectKeyGenerate4,,
-0x00744c20,NuShaderObjectKeyGenerate3,,
+0x00744c20,NuShaderObjectKeyGenerate3,"12-20: LayerBit returning i32 (96.15 -> 95.98: fixes lines 95/98, breaks the cmp al, bl uses elsewhere), returning bool (87.81)","Retail tests LayerBit(0) and LayerBit(1) in the lightmap ifs (lines 95, 98) as an int (and eax, 1; je) but every other LayerBit as u8 (cmp al, bl): those two lines used a different, int-valued predicate. Also texture->resource is compared in memory and read again for the call (ours caches it)"
 0x00745810,?CreateShader@ShaderManagerHLSL@@UAE_NPBUPC_SHADER_MATERIAL_FILTER@@_NPAVNuShaderObject@@H@Z,,
 0x007459a0,?BuildPrecompiledShader@ShaderManagerHLSL@@QAEXHHPBDH0H@Z,,
 0x007469b0,?IsNumericToken@ShaderCompilerDictionary@@QAE_NPBD@Z,,
