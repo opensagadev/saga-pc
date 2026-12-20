@@ -3739,8 +3739,8 @@ extern "C" i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *co
         f32 dot = (normal.y * offset.y + normal.x * offset.x) + normal.z * offset.z;
         positive[face] = dot >= 0.0f ? 1 : 0;
         if (positive[face] == 0) {
-            NUVEC inward = {-normal.x, -normal.y, -normal.z};
-            PostShadowMakePlaneFromNormal(origin, &inward, &planes[count]);
+            NUVEC4 inward = -normal;
+            PostShadowMakePlaneFromNormal(origin, &inward.xyz, &planes[count]);
             ++count;
         }
     }
@@ -3749,10 +3749,7 @@ extern "C" i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *co
         if (first_positive != positive[cubeEdgeTopologies[edge][1]]) {
             const NUVEC4 *origin = &corners[cubeEdgeIndices[edge][0]];
             const NUVEC4 *other = &corners[cubeEdgeIndices[edge][1]];
-            NUVEC4 extruded;
-            extruded.x = origin->x + offset.x;
-            extruded.y = origin->y + offset.y;
-            extruded.z = origin->z + offset.z;
+            NUVEC4 extruded = *origin + offset;
             if (first_positive != 0) {
                 PostShadowMakePlanePrivate(origin, other, &extruded, &planes[count]);
             } else {
