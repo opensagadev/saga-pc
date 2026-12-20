@@ -11716,7 +11716,6 @@ void AIScriptProcess(AISYS *system, APIOBJECT *object, AIPACKET *packet, AISCRIP
         while (processor->action_node != NULL) {
             action = processor->action_node;
             if (action->definition != NULL && action->definition->eval_fn != NULL) {
-                first_time = 0;
                 if ((processor->flags & AISCRIPTPROCESS_NEW_ACTION) != 0) {
                     processor->action_data_1 = 0;
                     processor->action_data_2 = 0;
@@ -11742,6 +11741,8 @@ void AIScriptProcess(AISYS *system, APIOBJECT *object, AIPACKET *packet, AISCRIP
                     if (action->definition->replicate_on_first_action != 0) {
                         AINetReplicateAction(action, packet);
                     }
+                } else {
+                    first_time = 0;
                 }
                 if (action->definition->eval_fn(system, processor, packet, action->params, action->param_count, first_time, elapsed) == 0) {
                     break;
