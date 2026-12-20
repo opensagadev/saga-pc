@@ -174,7 +174,7 @@ address,name,tried,lead
 0x004ef720,NuMemBufAlloc,"12-20: buffer declared first, pool initialised at declaration, size + sizeof order: all same code","register tie: c2trace pool and size both priority 16, tie 14 vs 9 so ours pool=esi, size=edi; retail the other way; no source lever found"
 0x004efa40,NuAllocManagerAllocate,read only,"retail keeps size in EAX (the size == 0 return reuses it as NULL), ours ECX plus xor eax; size + 16 hoisted before the push in retail; register choice"
 0x004f37c0,NuPPUnpack,,
-0x004f8940,NuStrICmpWC,,
+0x004f8940,NuStrICmpWC,read only,"inlined NuToUpper: retail subtracts in al and compares the copy in cl, ours the other way (5 spots, register rotation)"
 0x004f9460,ParseCommandLine,"12-20: Android form on the argc/argv globals with the NuFileError checks (92.50->70.00), char *text local for the NULL test and first compare (same code)",Only difference: ours keeps *argument in ebx across the first NuStrICmp call (extra push ebx); retail tests it in eax and reloads [esi] for the PADPLAY compare. So retail did not CSE the load across the same-unit call
 0x004f9940,NuFileInitEx,"12-20: unpack_file_pos = -1 first (same code); call to the unit's uncalled NuFileUnpackReset (same 3 stores, inlined: same code)","store scheduling: retail stores the two NULLs before the i64 -1 halves, ours the i64 first; source order does not change it"
 0x004fbb40,NuDatOpenEx,"12-19 b2: one buffering restore + return NULL for both failure paths (A8 -> B3; objdiff shows 8% from a shifted jump, structure fine); early 'if (arena == NULL) return' form worse (A9)","B3: retail places the arena == NULL failure block right after the inlined NuStrCpy loop (ours at the end); name_storage computed in place of name_len (add eax,0x10)"
@@ -323,7 +323,7 @@ address,name,tried,lead
 0x005ce820,NuAnimCurveSetApplyBlendToJoint2,"12-20 Android ternary unwrap (f32 consts: no retail constant; f64: 80.40), Android if/else rotation curve loop 86.40 (vs 87.04)","retail unwrap is the bool * 2pi form (fild of the compare result), as ours; retail has 13 fewer x87 ops: rotate-override and translation forms still to compare (Android adds the override inside the angle conversion, y z x order)"
 0x005cfc00,NuSpecialSetVisibility,,
 0x005cfe70,NuSpecialGetOnScreenFn,,
-0x005d0c50,NuQFntPrintLenW,,
+0x005d0c50,NuQFntPrintLenW,"12-20: width + ic_gap + length (U sibling form, same code); length + ic_gap + width (99.85); length + (ic_gap + width) (same)","1 x87 spot: ours reloads the spilled width (fst [esp+0x18]) first and adds ic_gap from memory, retail loads ic_gap and adds the spilled width; c2trace keys say ic_gap (0x10300d6) is first in both"
 0x005d0d60,NuQFntPrintLenU,,
 0x005d2c70,?TextureAnimationCrossReferencePrivate@@YAXHPAUPC_TEXTURE_ANIM_ENV@@@Z,read only,"register choice: other in esi (retail) vs ecx (ours), 8 spots"
 0x005d2d10,NuTexAnimEnvProc,"Android form (cases break, one shared clamp tail after the loop): 90.05, worse; WAIT falling into END: same code","only the last tail differs: retail pops ebp before the jge (epilogue scheduled into the clamp), ours after"
@@ -399,7 +399,7 @@ address,name,tried,lead
 0x00603f10,NuVecMtxTransformBlock,analysed only (Android form already),x87 operand order of the unrolled product terms (operand hash)
 0x006042e0,NuCameraClipTestExtents,analysed only,"x87 stack only, one spot in the second unrolled clip-code macro: retail keeps zx on the stack (fld st(3)) and compares with fcompp and test ah 5, ours reloads and multiplies in place (fmul st(5), fcomp, test ah 41); the stack mapper decision, no source lead"
 0x006057c0,PCGraphicsFrameRenderTexture,,
-0x00605ef0,PCGraphicsCreatePostEffectTextures,,
+0x00605ef0,PCGraphicsCreatePostEffectTextures,read only,height kept in edx (retail) vs esi (ours) across the clamp (6 spots)
 0x00605ff0,PostBlur7x7Low,,
 0x00606d20,PcInitializeGeometryBasis,analysed only,x87 operand order (operand hash) in the inlined matrix products + address base/index order
 0x00607d70,NuPrim2DBegin,12-20: analysed only,"6 spots, scratch rotation: retail primitive_type in edx (stored twice), packet copied to ecx (mov ecx,eax; [ecx]=type; add ecx,0x18 for NuPrimVertexCountPointer); ours type in ecx, lea edx,[eax+0x18]. NuPrim3DBegin's same statements are fine"
@@ -579,10 +579,10 @@ address,name,tried,lead
 0x00744aa0,NuShaderObjectKeyGenerate4,"12-20: byte pointer over flags (86.46, VC8 merges to dword copies); shifts interleaved 4,8,5,9.. (74.52, 50/50 instructions but shr); byte pointer interleaved (78.52, merged)","retail loads each flags byte from the param slot (mov al/cl/dl/bl, byte [esp+0x88..0x8b], ebx saved) and stores bytes 4/8, 5/9.. without merging; form not found"
 0x00744c20,NuShaderObjectKeyGenerate3,"12-20: LayerBit returning i32 (96.15 -> 95.98: fixes lines 95/98, breaks the cmp al, bl uses elsewhere), returning bool (87.81)","Retail tests LayerBit(0) and LayerBit(1) in the lightmap ifs (lines 95, 98) as an int (and eax, 1; je) but every other LayerBit as u8 (cmp al, bl): those two lines used a different, int-valued predicate. Also texture->resource is compared in memory and read again for the call (ours caches it)"
 0x00745810,?CreateShader@ShaderManagerHLSL@@UAE_NPBUPC_SHADER_MATERIAL_FILTER@@_NPAVNuShaderObject@@H@Z,read only,"argument load registers for PCShaderObjectInitHLSLPc (retail ecx/eax/ebp, ours eax/ecx/edx; 13 spots)"
-0x007459a0,?BuildPrecompiledShader@ShaderManagerHLSL@@QAEXHHPBDH0H@Z,,
+0x007459a0,?BuildPrecompiledShader@ShaderManagerHLSL@@QAEXHHPBDH0H@Z,read only,this kept in edi (retail) vs ebx (ours) + slot choice (9 spots)
 0x007469b0,?IsNumericToken@ShaderCompilerDictionary@@QAE_NPBD@Z,,
 0x00747970,?EmitAttribute@ShaderCompilerDictionary@@QAEXPAUShaderCompilerBufferAllocator@@@Z,,
-0x00748ca0,?ParseSource@ShaderBuilderGen@@QAEPAXPBDHPAUShaderCompilerBufferAllocator@@HPAUVirtualStackAllocator@@@Z,,
+0x00748ca0,?ParseSource@ShaderBuilderGen@@QAEPAXPBDHPAUShaderCompilerBufferAllocator@@HPAUVirtualStackAllocator@@@Z,12-20: no size local (same code),"register choice: retail length=ebp (loaded after push ebp), ours length=ebx; 6 spots follow"
 0x00748db0,?Generate@ShaderBuilderGen@@QAEXPAUPC_SHADER_MATERIAL_FILTER@@PAUShaderCompilerBufferAllocator@@1@Z,,1 spot: vertex arm loads length/data into eax/ecx swapped; pixel arm with same source matches (register tie)
 0x00749620,?Configure@ShaderBuilderGen@@UAEXPAUPC_SHADER_MATERIAL_FILTER@@PAUShaderCompilerDictionary@@@Z,,
 0x0074ab70,?Next@ShaderLexicalReader@@QAE_NPAUShaderCompilerBufferAllocator@@PAHPAUShaderLexicalSlice@@@Z,"12-19 b2: digit test via inline bool helper, also (c >> 1) & 1 (both compile to test byte,2: no change)","retail digit tests are movzx+shr 1+test al,1 (other class tests are test/cmp); && and | arms compare p[1] with the token register (bl), ours folds to the literal; retail re-reads *cursor for the length and reloads slice from the stack in the digit arm"
