@@ -255,7 +255,6 @@ void Text_LoadAndFixUpStrings(char *path, u8 **buffer, char **table, i32 count) 
     u8 *out = *buffer;
     NUFPAR *parser = NuFParCreate(path);
     i32 index;
-    i32 length;
 
     if (parser != NULL) {
         if (parser->is_utf16 != 0) {
@@ -265,7 +264,7 @@ void Text_LoadAndFixUpStrings(char *path, u8 **buffer, char **table, i32 count) 
                     u16 *word;
                     NuFParGetWordW(parser);
                     word = parser->word_buffer_wide;
-                    length = NuStrLenW(word);
+                    i32 length = NuStrLenW(word);
                     if (length > 0) {
                         table[index] = (char *)out;
                         do {
@@ -283,7 +282,7 @@ void Text_LoadAndFixUpStrings(char *path, u8 **buffer, char **table, i32 count) 
                     if (index > 0 && index < count) {
                         NuFParGetWord(parser);
                         if (Text_IsOtherPlatformWord(parser) == 0) {
-                            length = NuStrLen(parser->word_buffer_ptr);
+                            i32 length = NuStrLen(parser->word_buffer_ptr);
                             table[index] = (char *)out;
                             NuStrCpy((char *)out, parser->word_buffer_ptr);
                             out += length + 1;
@@ -298,7 +297,7 @@ void Text_LoadAndFixUpStrings(char *path, u8 **buffer, char **table, i32 count) 
                     NuFParGetWord(parser);
                     if (Text_IsOtherPlatformWord(parser) == 0) {
                         u8 *word = (u8 *)parser->word_buffer_ptr;
-                        length = NuStrLen((char *)word);
+                        i32 length = NuStrLen((char *)word);
                         if (length > 0) {
                             table[index] = (char *)out;
                             do {

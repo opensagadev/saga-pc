@@ -80,7 +80,7 @@ address,name,tried,lead
 0x0046a7f0,GizObstacle_CheckExcludeFlagsFn_LSW,,
 0x0046ad10,Pup_CollectCharKit,,
 0x0046b1d0,GizmoPickup_CollectCoin,,
-0x0046e290,GizPanel_Draw,,
+0x0046e290,GizPanel_Draw,"astromech base/animated as Android ternaries (? 0x107 : 0x106, ? 0x109 : 0x108): object identical, kept as the natural form",registers only: in the astromech arm retail computes base straight into esi (and/or) where ours computes in edx and copies; after that every scratch register in the body is rotated by one (ecx/edx/eax) and retail stores the panel->position address into a slot one push earlier
 0x0046eda0,GizPanel_MoveCode,,"retail reads flags_e20 & 0x1000 at the start of the interface branch into EDX (was clear), and at the end sets the bit when it is clear now OR was clear at the start, else returns; Android/ours test once. Source form unknown (inlined helper?)"
 0x00471650,Grabber_Update,,
 0x00476da0,Hub_UpdateFreePlaySelect,select handling rewritten as if select then switch on the selected state with the time test in each case and the state retested in case 0: distance 23 to 22 and branch count equal; held and pressed masks OR the left stick member first: 22 to 18; active player test as wrapping if instead of continue: no change; pointer local for the selected state: no change; pad pointer local: no change; select and cancel declared before previous and index: no change; one function scope player for the three loops: no change,only register allocation is left: retail keeps the constant 1 in ebx for the whole function from the first flag test and reloads it at the choosing loop end and keeps player and collection and index in memory across the loop body while ours keeps player and the pad pointer and zero in registers; so retail forms an address register for the selected state and merges the cancel sound calls. Find what raises the weight of the constant 1 or lowers that of player and zero in the choosing loop
@@ -158,7 +158,7 @@ address,name,tried,lead
 0x004ca5b0,LoadPerm,,
 0x004d44a0,TrafficAnimSys_Configure,"room < 64 && room > -1, nested ifs: identical code",parked: only spot is the U21 range fold (two signed tests in retail); no source form found
 0x004d6060,ZipUp_MoveCode,,
-0x004d7930,DrawRopeSingle,,
+0x004d7930,DrawRopeSingle,"magnitude = scale default then the modulation arm overrides: 93.57 to 93.51, one more fst",retail lays the modulation arm so it falls through into the time <= grow_time compare (no jmp; else arm placed elsewhere) and keeps 1.0 on the x87 stack across both arms; ours jumps from the modulation arm and reloads; plus slot swaps for magnitude/fraction temporaries (esp+8/0xc/0x10)
 0x004d9760,?PodRaceUpdatePod@@YAHPAUracepod_resource_s@@PAUWORLDINFO_s@@@Z,,
 0x004dbbe0,?PodSprint_InitAISpline@@YAXPAUWORLDINFO_s@@PAUPODSPRINT_AI@@PAD@Z,,
 0x004de100,?JediBInitLocator@@YAHPAUWORLDINFO_s@@PAUnuvec_s@@HPAUAILOCATOR@@M@Z,,
@@ -230,7 +230,7 @@ address,name,tried,lead
 0x00541e60,SockSysCamera,Android form of the three distance lines (no f64 casts) and swapped product operands: code identical; a distance local read before the three lines: 99.98 to 96.30,"c2trace operands: the field deref is address temp key 0x20025, below scratch 0x2021d, so scratch loads first; retail needs the field key higher (address-temp number mod 4 = expression values counted before it)"
 0x00544420,NuBridgeUpdate,"12-20: looked at against Android (same source), not changed","14 spots, x87 only: far_clip * far_clip is fmul st0,st0 in retail but fld st0 + fmulp in ours; then operand order of the edge-position products and stack order in the contact block. No source lead"
 0x0054b0b0,DoInput,"12-20: c2trace slots + retail stack refs, not changed","14 spots, mostly frame: retail has an unreferenced 4-byte hole at esp+0x1c between the pad-pointer IV slot and input[2] (keyboard_mask 0x10, changed 0x14, IV 0x18, input 0x20); ours has no hole. Also retail loads keyboard_mask into esi before the NuKeyboard_db(1) call. No source form for a hole found"
-0x0054b7b0,Text_LoadAndFixUpStrings,,
+0x0054b7b0,Text_LoadAndFixUpStrings,"block-scoped length (Android, same code), Android continue form in utf8 arm (same code); u8 character local (same), (u16)/(wchar_t) arg casts (same), (u16)(char) (worse)","plus: retail widens the u8 arm's u16 argument again (movzx ax,al; movzx eax,ax) where ours pushes the 16-bit reg; cause unknown"
 0x0054c0c0,TextCrawl_Draw,,
 0x0054e0c0,Grapples_Update,,
 0x00551c40,GetNearestSplinePos,12-20: no point_count local (spline->length direct) or point_count before the ternary 95.72 -> 93.94 (spline gets eax as retail but result->looping store moves before result->spline); index check order and looping-param ternary: no change,"Retail: spline in eax, point_count in cx (scratch, 16-bit cmp dx,cx), first_point in di; ours point_count copied to edi and spline in ecx (eax lost to the memset zero temp #166, c2trace registers). Spline needs more priority without moving the stores"
@@ -411,7 +411,7 @@ address,name,tried,lead
 0x0060b5d0,BuildDebrisVerts,,
 0x0060c6e0,NuGobjRegistryCleanup,,
 0x0060f850,?Draw@NetStats@@UAEXMMMMW4eInfo@NetSmallStats@@@Z,,12 spots: slot order of font_height/right/text_y (c2trace slots: tv807 = x + half_width CSE lives 162-230 into right)
-0x00610690,refpack,,
+0x00610690,refpack,"input - source per use instead of an input_index local (86.65 -> 96.71), RefpackHashTable[hash] read in the literal arm instead of an initial_candidate local, while loop, ++literal_count first in the literal arm, command_size stored before match_offset (97.55); candidate_index = table value then copy (worse)","slot order: retail ranks maximum before the input - source temporary (ours tv has 5 refs, maximum 4); chain_limit kept in ecx for the loop test after a new best match"
 0x00611290,?SplitSendPacket@NuNetEmu@@QAEHPAVEmuPacket@1@@Z,"12-20: refpack result into the size local and stored to packed_size (no re-read): distance 3 to 2, 87.57 to 92.17 (kept; this esi and packet ebp now as retail)",retail still re-reads packed_size after the pack_time update (field read 1 vs 0) and keeps start_time in edi; with the re-read form c2trace pass 1 ties this and packet at priority 93 and this wins ebp (retail gives packet ebp). Find the form that keeps the field read with packet one priority point higher
 0x00611970,??0EdOutputStream@@QAE@XZ,,
 0x006137a0,?AllowPush@NetPredictor@@UAEHPBUEdClass@@PBXAAUReplicatorData@@HH@Z,"12-20: early returns per arm (*last_push = now; return 1 in force/success/retry arms, return 0 at end) 83.90 -> 80.30: the force arm still cross-jumps into the success block (now in eax in both)","Retail has four separate returns because the force arm keeps now in ecx: retail zeroes eax for cmp [force],eax (const 0 in a register, benefit > 0 needs another zero use in lines 1686-1694); ours const 0 #3 benefit -1 (c2trace registers --constants)"
