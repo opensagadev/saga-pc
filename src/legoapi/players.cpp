@@ -508,24 +508,20 @@ void Player_ToggleCharacter(GAMEOBJECT *object, i32 direction, i32 sound) {
         left = object->player.pad->buttons_pressed & left_mask;
         right = object->player.pad->buttons_pressed & right_mask;
         if (left != 0 && right != 0) {
-            left = 0;
-            right = 0;
+            left = right = 0;
         }
         if (left == 0 && right == 0 && object->player_controlled) {
             left = object->player.pad->buttons_held & left_mask;
             right = object->player.pad->buttons_held & right_mask;
             if ((left != 0 && right != 0) || (left == 0 && right == 0)) {
-                left = 0;
-                right = 0;
+                left = right = 0;
                 object->player.input_toggle_hold_time = TOGGLEHOLDTIME;
             } else {
-                hold_time = object->player.input_toggle_hold_time - FRAMETIME;
-                object->player.input_toggle_hold_time = hold_time;
-                if (hold_time <= 0.0f) {
+                object->player.input_toggle_hold_time -= FRAMETIME;
+                if (object->player.input_toggle_hold_time <= 0.0f) {
                     object->player.input_toggle_hold_time = TOGGLEREPEATTIME;
                 } else {
-                    left = 0;
-                    right = 0;
+                    left = right = 0;
                 }
             }
         }
