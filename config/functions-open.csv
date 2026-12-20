@@ -131,7 +131,7 @@ address,name,tried,lead
 0x004a3eb0,ForcePushed_SetTargetMom,,
 0x004a4a20,ForcedBackCode,,
 0x004a4ff0,?ForceGlowCode@@YAXPAUgameobject_s@@H@Z,,
-0x004a6c30,?FireCode@@YAXPAUgameobject_s@@HHMH@Z,,frame: retail has one more 4-byte slot (0x44 vs 0x40); the rest follows from it
+0x004a6c30,?FireCode@@YAXPAUgameobject_s@@HHMH@Z,12-20: analysed only; block-scoped progress: no change,Stack only (52 spots): retail frame 0x44 vs 0x40; the 1 - x/y temp at line 0x63 is at esp+8 in retail (ours 0xc) and every slot above it is +4 in retail: ours has 4 bytes more below that temp and retail 8 more above (c2trace slots next)
 0x004a74e0,StartSlide,,
 0x004a7da0,PooCode,,
 0x004a82a0,AwkwardShapeCode,,
@@ -168,7 +168,7 @@ address,name,tried,lead
 0x004e94c0,SpawnMeleeCreatureType,,
 0x004eaf30,EmperorFightA_Update,made the four EmperorFloor tweak floats static and read them directly instead of through f64 locals; split the 0x1001 flag test in two; nested GetSfxId in the sound call: distance 7 to 3 and group A to B. z clamp with direct statics in either operand order or with an f32 radius local gives the x clamp pattern (worse). upper = radius then += z changes nothing,x87 is equal except the z clamp upper bound: retail fld R then fld st0 then fadd [z] and ours fld R then fld [z] then fadd st1 with the f64 clamp_radius local. Rest is registers: the two route loops have world in ebx in the other loop and their blocks are laid out differently (lea count 4 against 7); WORLD is loaded before the pushes of AISysGetCharacterPathPos; Player[i] copy eax to edi before qrand
 0x004ebda0,JabbasPalaceE_Update,Android rancor local for LevGameObject[0] (84.14 -> 81.78: retail re-reads the global at each use),"register residue: retail keeps 1 in ebx and 0 in edi for the whole function; ours keeps LevArea[1]/[2] in ebx/ebp across the unrolled player loop (c2trace temporary #228 line 838, priority 140) and loads 1 per site"
-0x004ece70,SarlaccPitB_Update,,
+0x004ece70,SarlaccPitB_Update,12-20: Android f32 z local for the curtain z: no change,"Stack only (7 spots, frame 0x18 vs 0x14): retail stores the curtain z value (line 1316) across the NuSpecialGetDrawPos call in a slot of its own at the frame top; ours shares it with dx/tv temporaries (c2trace slots slot 3). Its lifetime must overlap every other slot"
 0x004ef280,NuFree,,
 0x004ef450,NuAllocCheckRecords,,
 0x004ef5c0,NuAllocDumpRecords,,
@@ -537,7 +537,7 @@ address,name,tried,lead
 0x006c7730,?GenBezierPoints@SplineObject@@QAEXXZ,point.y = point.y + height / height + point.y (identical),"x87 operand key: tmp for height is mod 4 = 3 (c2trace operands), retail evaluates point.y first"
 0x006c8260,?BeginBlock@EdFileInputStream@@UAEPBDPBD@Z,blocks.count field for either test: same code,"A1: retail tests count > 0 from memory (cmp [esi+0x80],0) and reloads it for the < 1 check; ours loads once into ecx (8 vs 7 branches from tail layout at Count() < 8)"
 0x006c8cc0,?FindNearestObject@ClassEditor@@QAEHAAUVuVec@@AAUClassObject@@H@Z,separate dx/dy/dz worse; block-scoped distance/radius worse,"slot order only (retail best_class, best_distance, distance low; best_object high)"
-0x006c9180,?FindNearestObject@ClassEditor@@QAEHAAUVuVec@@0AAUClassObject@@H@Z,,
+0x006c9180,?FindNearestObject@ClassEditor@@QAEHAAUVuVec@@0AAUClassObject@@H@Z,"12-20: plain EdRef *reference (no align) 99.89 -> 79.33 (frame loses and esp,-16; reverted)",Retail: reference at a 16-aligned slot and best (12 bytes) directly above it in the same 16 bytes (frame 0x24); ours gives the aligned pointer its own 16 bytes (0x34). stack-frames.md open case
 0x006c9bf0,?SelectObject@ClassEditor@@QAEHAAUClassObject@@H@Z,"search loop with break then if (entry != NULL) Remove: Remove inlined, A15 68.76",A2: retail tests entry != NULL (test edi; je) right before the Remove call in the toggle loop; ours has no test
 0x006ca110,?Set@ClassObject@@QAEXPAD@Z,"member block-scoped in the loop (identical); member without align(16) (94.9, no aligned frame)",ours has a 16-byte gap between member (-416) and class_name (-392); retail frame 0x10 smaller with the aligned frame kept
 0x006cb250,??0LevelEditor@@QAE@XZ,,
