@@ -1111,7 +1111,7 @@ extern "C" {
             if (LOSTTEMPLE_ADATA != NULL && area == LOSTTEMPLE_ADATA->index) {
                 Particles_LoadAreaPage("levels\\losttemple\\losttemple.ptl");
             } else if (area != -1 && (ADataList[area].flags & (AREAFLAG_ENDING_AREA | AREAFLAG_TEST_AREA | AREAFLAG_HUB_AREA)) == 0 &&
-                       ((ADataList[area].episode_index >= 0 && ADataList[area].episode_index <= 2) ||
+                       ((ADataList[area].episode_index >= 0 && ADataList[area].episode_index < 3) ||
                         (ANEWHOPE_ADATA != NULL && area == ANEWHOPE_ADATA->index) ||
                         (PODSPRINT_ADATA != NULL && area == PODSPRINT_ADATA->index) ||
                         (BONUS_GUNSHIP_ADATA != NULL && area == BONUS_GUNSHIP_ADATA->index))) {
