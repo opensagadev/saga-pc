@@ -1121,6 +1121,7 @@ void Customiser_Draw3D(CUSTOMISER_CONFIG *input) {
         RTL_DATA light_data;
         NUMTX matrix;
         u32 mask;
+        const u16 *pieces;
         if (model == NULL || customiser->animation_state[side] > 0) {
             continue;
         }
@@ -1130,10 +1131,11 @@ void Customiser_Draw3D(CUSTOMISER_CONFIG *input) {
             helmet = -1;
         }
         selected = CustomiseMenuY[side];
+        pieces = Game.customiser_start[side].pieces;
         rtlResetEx(&light_data, 1);
         rtlApplySetScale(world->rtl_set, &light_data, &CustomisePos[side], NULL, -1, 1.0f);
         SetLights_RTLDATA(&light_data, 1.0f);
-        mask = CustomiserPreviewLayerMask(customiser, Game.customiser_start[side].pieces, selected, character);
+        mask = CustomiserPreviewLayerMask(customiser, pieces, selected, character);
         NuMtxSetRotationY(&matrix, CustomiseYRot[side] + 0x8000);
         NuMtxTranslate(&matrix, &CustomisePos[side]);
         if (GameDrawCharacterModel(model, &customiser->animation_packets[side].packet, &matrix, NULL, NULL,
@@ -1145,14 +1147,16 @@ void Customiser_Draw3D(CUSTOMISER_CONFIG *input) {
                 CUSTOM_ACCESSORY_RESOURCE *resources = world->customiser_resources[category];
                 CUSTOM_ACCESSORY_RESOURCE *resource;
                 CUSTOM_PIECE_CONFIG *piece;
+                i32 index;
                 if (resources == NULL || customiser->piece_counts[category] <= 0 || customiser->categories[category]->uses_special == 0) {
                     continue;
                 }
-                resource = &resources[Game.customiser_start[side].pieces[category]];
+                index = pieces[category];
+                resource = &resources[index];
                 if (NuSpecialExistsFn(&resource->special) == 0) {
                     continue;
                 }
-                piece = &customiser->piece_sets[category][Game.customiser_start[side].pieces[category]];
+                piece = &customiser->piece_sets[category][index];
                 if (GetMenuID() == MENU_CUSTOMISER && customiser_quit == 0 && category == selected &&
                     (active_count == 2 || side == preview_side)) {
                     NuFmod(CustomiseMenuTime[side], 0.3f);
@@ -1173,7 +1177,7 @@ void Customiser_Draw3D(CUSTOMISER_CONFIG *input) {
             if (hand == -1 || model->points_of_interest[hand] == NULL) {
                 continue;
             }
-            weapon = &customiser->piece_sets[2][Game.customiser_start[side].pieces[2]];
+            weapon = &customiser->piece_sets[2][pieces[2]];
             if (weapon->weapon_model == -1) {
                 continue;
             }
@@ -1182,7 +1186,7 @@ void Customiser_Draw3D(CUSTOMISER_CONFIG *input) {
                 i32 blade;
                 nuhspecial_s *special;
                 matrix = customiser->joint_matrices[side][hand];
-                NuSpecialDrawAt(&object->special, &matrix);
+                NuSpecialDrawAt(&world->level_objects[weapon->weapon_model].special, &matrix);
                 if (LightSabre_ColourFromObj(weapon->weapon_model, &blade) != -1) {
                     if (blade != -1) {
                         special = &world->level_objects[blade].special;

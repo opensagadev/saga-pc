@@ -325,9 +325,9 @@ void InitRipples(RIPPLE_SET **result, VARIPTR *buffer, VARIPTR *unused_end, i32 
 }
 
 void ResetRippleSet(RIPPLE_SET *set) {
-    RIPPLE_NODE *nodes = set->nodes;
     i32 count = set->capacity;
-    memset(nodes, 0, count * sizeof(*nodes));
+    RIPPLE_NODE *nodes = set->nodes;
+    memset(nodes, 0, set->capacity * sizeof(*nodes));
     memset(set, 0, sizeof(*set));
     set->nodes = nodes;
     set->capacity = count;

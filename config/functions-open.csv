@@ -35,7 +35,7 @@ address,name,tried,lead
 0x00424810,CustomiserMenu_Update,,
 0x00425350,?CustomiserDrawNameEditor@@YAXPAUcustomiser_config_s@@@Z,"colours as if (side == 0) {red,green,blue} else {...} instead of ternaries: branches match (B4) but zero goes to EBX at entry, 91.07% -> 87.47% and MenuDrawCustomiser 98.58 -> 98.28; reverted","retail sets the three colours in an if/else on side (fallthrough side == 0, blue = lea green+0x40); with that form find why retail's zero constant stays out of EBX"
 0x00425910,Customiser_Update,,
-0x00425fa0,Customiser_Draw3D,,
+0x00425fa0,Customiser_Draw3D,"12-20: pieces = Game.customiser_start[side].pieces local for the loop (as Customiser_ConfigureAll's selection), one index local for the resource and the piece, weapon special drawn through world->level_objects[weapon->weapon_model] again (object local only for the active test): distance 6 to 1, 91.66 to 91.52 (kept)","left: one more world->level_objects read in retail (4 vs 3) and registers: retail keeps side in ebp with a stack copy, the pieces pointer as a stepped stack IV (0x86e50c + 0x38) and the side counter both ways"
 0x004265a0,MenuDrawCustomiser,,"register choice only: the select/action/toggle pairs land in esi/edi/ebx in retail, ebp/ebx/edi in ours"
 0x00427b40,DropInOutCode,,
 0x00427c10,StartDropIn,,
@@ -282,7 +282,7 @@ address,name,tried,lead
 0x0059ff80,Tag_UpdateTransfers,,
 0x005a1270,GameAnimSet_JumpToAnimPos,,
 0x005a1780,GameAnimSys_Update,,
-0x005a22b0,ResetRippleSet,,
+0x005a22b0,ResetRippleSet,"12-20: count declared before nodes and the memset size read from set->capacity again: 69.83 to 78.50 (kept; distance stays 1, the two reads are CSE'd); u16 count (Android type): 59; memset(set->nodes, ...): same 78.50","retail reads capacity twice (memset size, then count into edi before the call) and copies nodes into ecx for the memset argument; something in the original kept the two reads apart (an inline helper for the node clear, or the size computed from another expression)"
 0x005a2400,?RippleAlloc@@YAPAUripple_node_s@@PAUripple_set_s@@@Z,,
 0x005a3730,AddStreakPoints,,
 0x005a4eb0,BlockInBlock,,struct copy order of offset = *position: retail copies z later (scheduling)
@@ -311,7 +311,7 @@ address,name,tried,lead
 0x005c79f0,PostShadowComputeClippingPlanes,"12-20 corners in place + NUVEC4 operator/=: B14 -> B1, operator/= copy exact. A NUVEC4::Cross member makes 0x5c1c50 (thiscall NuVecCross wrapper) exact but the new member costs fragile FixUpLevels, BlockadeRunnerDEjectCreature (net -1, not landed)","B1: x87 operand order of the matrix products (hash), in-place scale operand form"
 0x005c8030,PostShadowComputeFrustumCube,"12-20 far corners as corners[k + 4].Set(corners[k] * far_scale) (NUVEC4 members; Set copies the unwritten w): same code as the old scratch macro, and the out-of-line NUVEC4::Set copy becomes exact; plain assignment 65.66",D0 residue unchanged (98.64)
 0x005c82c0,PostShadowComputePlanes,"12-20 inward = -normal (NUVEC4 unary operator-, its out-of-line copy becomes exact) + extruded = *origin + offset: D0 99.90 -> 98.58 (net +1 exact); unary minus alone 91.75 C0; a/b via operator- B2 85.61; offset via operator* 92.60; offset + *origin inert","5 spots: x87 operand order of a dot product and of extruded.x (hash), ecx/edx in the edge loop"
-0x005c8a00,??4nurndrlightrecord_s@@QAEAAU0@ABU0@@Z,,
+0x005c8a00,??4nurndrlightrecord_s@@QAEAAU0@ABU0@@Z,"12-20: planes copy statement orders y z w x, w x y z, y x z w: 98.4; x y w z: 99.52 with the source pointer base right (+0xc) but the destination still +0 (not kept, not a natural order)","only the unrolled planes copy loop differs: its two stepping pointers start 4 bytes later in retail (this planes+4 and other planes+0xc; ours +0 and +8), all other code equal. Same kind of induction-pointer base choice as PostShadowCopyVectors; cause not known (statement order and field forms of the copy are the obvious knobs)"
 0x005c9520,NuAnimCurve2CalcValEx,12-20 next_time before first_time in SCALED4 (93.54 -> 93.14),"retail materialises the first pointer (lea, [esi+3]) for first[0] fields but reads first[1].frame by SIB; ours the reverse in SCALED4/PACKED4; plus prologue time/curve load order. Scheduling residue, no source lead"
 0x005caaa0,ANI_SimpleAni3PlayerV4Joint_Quat3,"12-19 b2: value0 before v in the group-1 BYTE_BLEND case (no change); 12-19 b2: group-1 BYTE_BLEND pair written with inline (f32)value0/(f32)value1 conversions and value0 read first, as exact sibling Blend_EulerQuat (retail keeps the unsigned-conversion test; next/start locals let VC8 fold the range): A6 -> B2 92 -> 96%",B2: AnimQuatAlign SSE block: retail stores second[3] and reloads the vector from memory
 0x005cb270,ANI_SimpleAni3PlayerV4Joint_Quat3W,"12-19 b2: group-1 BYTE_BLEND pair written with inline (f32)value0/(f32)value1 conversions and value0 read first, as exact sibling Blend_EulerQuat (retail keeps the unsigned-conversion test; next/start locals let VC8 fold the range): A9 -> B4 97%",B4: field -0x8/+0x8 write counts differ (out pointer stores)
@@ -524,7 +524,7 @@ address,name,tried,lead
 0x006bbc30,EdDrawPolyCylinderEx,,
 0x006bbec0,EdDrawPolyArrow,"all 6 term orders of the length sum, VuVecLength helper (identical code)",x87 load order of delta.x/delta.y (operand hash)
 0x006bc200,EdDrawPolyAxis,"width once (Android); separate axis local for rows 1-2 (C1 -> D0, 91.4 -> 99.7); tip = sum struct copy worse; decl order inert",slot tie: retail tip below sum (both 21 refs); no natural extra tip ref found
-0x006bce50,?GetAxisLocators@EdManipulator@@QAEXAAUVuVec@@PAU2@PAUVuMtx@@@Z,,
+0x006bce50,?GetAxisLocators@EdManipulator@@QAEXAAUVuVec@@PAU2@PAUVuMtx@@@Z,12-20: __declspec(align(16)) sum and product in the unit operator+ and operator*: 91.37 to 92.69 but their out-of-line copies (29 B each) fall 95/97 to 49/55 (not kept),"retail aligns the frame (push ebp, and esp -16, 0x30) and keeps the operator+ result and the * 0.5f product as two 16-byte stack temporaries, copying the product's unset w into points[4..6].w; ours has no aligned frame and folds the temporaries. The aligned temporaries must come from this caller (an aligned VuVec local or another aligned value), not from the operators"
 0x006bf350,?BezierLineLength@@YAMAAUVuVec@@000@Z,,
 0x006bf710,?BezierLineLength@@YAMAAUVuVec@@000M@Z,,
 0x006bfaa0,?BezierLinePos@@YAHAAUVuVec@@0000M@Z,,
