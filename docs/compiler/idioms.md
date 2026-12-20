@@ -688,6 +688,9 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
 - A colour store in each arm of the overbright test instead of one store after it: this caller inlines a
   helper that stores in each arm (Android `NuRndrPrimSetColour`), not the converted-local form
   (`NuRndrSphereMtx`, not landed: the shared helper is right for the other callers).
+- `movzx r32, byte [field]` for an argument where ours reads the whole field and masks it with `and 0xff`:
+  the argument is a `(u8)` cast, not `& 255`; a `movzx` of a byte register after a ternary is the cast
+  of the whole ternary (`(u8)(i < 32 ? 1 : i)`) (`NuQFntWrite`).
 
 ## Unexplained
 

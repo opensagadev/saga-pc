@@ -326,7 +326,6 @@ address,name,tried,lead
 0x005cfe70,NuSpecialGetOnScreenFn,,
 0x005d0c50,NuQFntPrintLenW,,
 0x005d0d60,NuQFntPrintLenU,,
-0x005d1150,NuQFntWrite,,
 0x005d2c70,?TextureAnimationCrossReferencePrivate@@YAXHPAUPC_TEXTURE_ANIM_ENV@@@Z,,
 0x005d2d10,NuTexAnimEnvProc,"Android form (cases break, one shared clamp tail after the loop): 90.05, worse; WAIT falling into END: same code","only the last tail differs: retail pops ebp before the jge (epilogue scheduled into the clamp), ours after"
 0x005d36d0,NuHGobjEval,,
