@@ -1235,10 +1235,10 @@ extern "C" {
             TransformFlightVector(&velocity->xyz, &velocity->xyz, aim_matrix);
             return 0;
         }
-        front = &fighter->matrix.rows[2];
         offset.x = target_position->x - fighter->matrix.m30;
         offset.y = target_position->y - fighter->matrix.m31;
         offset.z = target_position->z - fighter->matrix.m32;
+        front = &fighter->matrix.rows[2];
         forward = (f64)front->y * offset.y + (f64)front->x * offset.x + (f64)front->z * offset.z;
         if (forward < DogfightFireNear || forward > DogfightFireFar) {
             return 1;
