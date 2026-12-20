@@ -12557,8 +12557,7 @@ extern "C" {
         TERRAIN_POLYGON_INFO *polygon;
         NUVEC *p;
         NUVEC transformed;
-        NUVEC a;
-        NUVEC b;
+        NUVEC4 vertices[4];
         i32 count;
         i32 vertex;
         f32 z;
@@ -12650,19 +12649,19 @@ extern "C" {
                 polygon->max_y = pmax_y + (f64)0.05f;
                 polygon->max_z = pmax_z + (f64)0.05f;
                 if (source->normals[1].y < 65535.0) {
-                    a.x = polygon->vertices[1].x - polygon->vertices[3].x;
-                    a.y = polygon->vertices[1].y - polygon->vertices[3].y;
-                    a.z = polygon->vertices[1].z - polygon->vertices[3].z;
-                    b.x = polygon->vertices[2].x - polygon->vertices[3].x;
-                    b.y = polygon->vertices[2].y - polygon->vertices[3].y;
-                    b.z = polygon->vertices[2].z - polygon->vertices[3].z;
+                    vertices[0].x = polygon->vertices[1].x - polygon->vertices[3].x;
+                    vertices[0].y = polygon->vertices[1].y - polygon->vertices[3].y;
+                    vertices[0].z = polygon->vertices[1].z - polygon->vertices[3].z;
+                    vertices[1].x = polygon->vertices[2].x - polygon->vertices[3].x;
+                    vertices[1].y = polygon->vertices[2].y - polygon->vertices[3].y;
+                    vertices[1].z = polygon->vertices[2].z - polygon->vertices[3].z;
                     {
                         NUVEC cross;
                         f32 length;
                         f32 inverse;
-                        cross.x = a.y * b.z - a.z * b.y;
-                        cross.y = a.z * b.x - a.x * b.z;
-                        cross.z = a.x * b.y - a.y * b.x;
+                        cross.x = vertices[0].y * vertices[1].z - vertices[0].z * vertices[1].y;
+                        cross.y = vertices[0].z * vertices[1].x - vertices[1].z * vertices[0].x;
+                        cross.z = vertices[0].x * vertices[1].y - vertices[1].x * vertices[0].y;
                         polygon->normals[1] = cross;
                         length = NuFsqrt(polygon->normals[1].x * polygon->normals[1].x + polygon->normals[1].y * polygon->normals[1].y +
                                          polygon->normals[1].z * polygon->normals[1].z);
@@ -12672,19 +12671,19 @@ extern "C" {
                         polygon->normals[1].z = polygon->normals[1].z * inverse;
                     }
                 }
-                a.x = polygon->vertices[2].x - polygon->vertices[0].x;
-                a.y = polygon->vertices[2].y - polygon->vertices[0].y;
-                a.z = polygon->vertices[2].z - polygon->vertices[0].z;
-                b.x = polygon->vertices[1].x - polygon->vertices[0].x;
-                b.y = polygon->vertices[1].y - polygon->vertices[0].y;
-                b.z = polygon->vertices[1].z - polygon->vertices[0].z;
+                vertices[0].x = polygon->vertices[2].x - polygon->vertices[0].x;
+                vertices[0].y = polygon->vertices[2].y - polygon->vertices[0].y;
+                vertices[0].z = polygon->vertices[2].z - polygon->vertices[0].z;
+                vertices[1].x = polygon->vertices[1].x - polygon->vertices[0].x;
+                vertices[1].y = polygon->vertices[1].y - polygon->vertices[0].y;
+                vertices[1].z = polygon->vertices[1].z - polygon->vertices[0].z;
                 {
                     NUVEC cross;
                     f32 length;
                     f32 inverse;
-                    cross.x = a.y * b.z - a.z * b.y;
-                    cross.y = a.z * b.x - a.x * b.z;
-                    cross.z = a.x * b.y - a.y * b.x;
+                    cross.x = vertices[0].y * vertices[1].z - vertices[0].z * vertices[1].y;
+                    cross.y = vertices[0].z * vertices[1].x - vertices[1].z * vertices[0].x;
+                    cross.z = vertices[0].x * vertices[1].y - vertices[1].x * vertices[0].y;
                     polygon->normals[0] = cross;
                     length = NuFsqrt(polygon->normals[0].x * polygon->normals[0].x + polygon->normals[0].y * polygon->normals[0].y +
                                      polygon->normals[0].z * polygon->normals[0].z);
