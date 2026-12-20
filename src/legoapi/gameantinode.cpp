@@ -181,16 +181,13 @@ extern "C" void GameAntinode_Debug_DrawGrid(WORLDINFO *world) {
     f32 cell_x = (world->level_max.x - world->level_min.x) * (1.0 / 64.0);
     f32 cell_z = (world->level_max.z - world->level_min.z) * (1.0 / 64.0);
     f32 i;
-    f32 x;
-    f32 z;
     NUVEC start;
     NUVEC end;
     for (i = 0.0f; i < 64.0f; i++) {
-        x = i * cell_x + world->level_min.x;
-        start.x = x;
+        start.x = i * cell_x + world->level_min.x;
         start.y = Player[0]->collision_position.y;
         start.z = world->level_min.z;
-        end.x = x;
+        end.x = i * cell_x + world->level_min.x;
         end.y = Player[0]->collision_position.y;
         end.z = world->level_max.z;
         NuRndrLine3dDbg(start.x, start.y, start.z, end.x, end.y, end.z, 0xff0000ff);
@@ -198,11 +195,10 @@ extern "C" void GameAntinode_Debug_DrawGrid(WORLDINFO *world) {
     for (i = 0.0f; i < 64.0f; i++) {
         start.x = world->level_min.x;
         start.y = Player[0]->collision_position.y;
-        z = i * cell_z + world->level_min.z;
-        start.z = z;
+        start.z = i * cell_z + world->level_min.z;
         end.x = world->level_max.x;
         end.y = Player[0]->collision_position.y;
-        end.z = z;
+        end.z = i * cell_z + world->level_min.z;
         NuRndrLine3dDbg(start.x, start.y, start.z, end.x, end.y, end.z, 0xff00ff00);
     }
 }
