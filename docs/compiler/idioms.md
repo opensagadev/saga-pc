@@ -758,6 +758,12 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   the `ftol` call, where ours multiplies the sum on the stack: the sum went through an inlined helper's
   f32 parameter (`eduicbRenderProp`, `points[0] = EduiScreenX(button_x + button_size * 0.1f)` with
   `static i32 EduiScreenX(f32 x) { return (i32)(x * EduiScaleX); }`: 91.2 -> 95.8).
+- Retail `movzx eax, word ptr [p]; movzx eax, ax; cmp eax, K` (two `movzx` in a row, then a 32-bit
+  compare) where ours has `cmp ax, K`: the u16 value was the operand of a `switch`, which promotes it
+  to int (micro test: `switch (type) { case 6: ... default: ... }` gives exactly this; an `if`, an
+  `(i32)` cast, an i32/u32 local or an inlined helper parameter do not). The ANI players were
+  `switch (type) { case ANI3_KEY_BYTE_BLEND: ... default: ... }` like the exact sibling
+  `ANI_SimpleAni3PlayerV4Joint_Blend` (`EulerQuat` 86.8 -> 95.7, `Quat3`, `Quat3W` up).
 
 ## Unexplained
 
