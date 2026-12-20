@@ -10124,7 +10124,7 @@ address,symbol,size,ctype
 0x631250,_FmvRestore,21,void __cdecl(void)
 0x631270,_FmvSkip,24,
 0x631290,_FmvMtxSetIdentity,56,
-0x6312d0,_fun_006312d0,28,
+0x6312d0,nu2api/pc_fmv_player.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x6312f0,_FmvInitializeFormats,101,
 0x631360,_FmvSleep,224,
 0x631440,_FmvDraw,871,
@@ -40270,6 +40270,12 @@ address,symbol,size,ctype
 0x80fcf4,_dat_0080fcf4,8,u8[8]
 0x80fcfc,_dat_0080fcfc,4,const char *
 0x80fd04,_dat_0080fd04,4,u8[4]
+0x80fd30,nu2api/pc_fmv_player.cpp:_VuVec_X,16,const VuVec
+0x80fd40,nu2api/pc_fmv_player.cpp:_VuVec_Y,16,const VuVec
+0x80fd50,nu2api/pc_fmv_player.cpp:_VuVec_Z,16,const VuVec
+0x80fd60,nu2api/pc_fmv_player.cpp:_VuVec_Up,16,const VuVec
+0x80fd70,nu2api/pc_fmv_player.cpp:_VuVec_Down,16,const VuVec
+0x80fd80,nu2api/pc_fmv_player.cpp:_VuVec_Zero,16,const VuVec
 0x80fd94,_rtl_helper_grab_distance,4,f32
 0x80fd98,_rtl_helper_type_items,72,EdEnumControl::Item[9]
 0x80fde0,_rtl_helper_radius,4,f32

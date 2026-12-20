@@ -13,6 +13,9 @@
 #include "nu2api/nuwin32/pcapi.h"
 #include "pc_fmv_native.h"
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 extern "C" {
     PC_FMV_MOVIE FmvMovie = {0};          // 0x02913198
     i32 FmvInitialized = 0;               // 0x029131e0
