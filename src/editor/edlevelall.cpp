@@ -1317,14 +1317,14 @@ static inline void VuMtxRotateX(VuMtx &matrix, i32 angle) {
     f32 y1 = matrix.matrix.m11;
     f32 y2 = matrix.matrix.m21;
     f32 y3 = matrix.matrix.m31;
-    matrix.matrix.m01 = y0 * cosine - matrix.matrix.m02 * sine;
-    matrix.matrix.m02 = matrix.matrix.m02 * cosine + y0 * sine;
-    matrix.matrix.m11 = y1 * cosine - matrix.matrix.m12 * sine;
-    matrix.matrix.m12 = matrix.matrix.m12 * cosine + y1 * sine;
-    matrix.matrix.m21 = y2 * cosine - matrix.matrix.m22 * sine;
-    matrix.matrix.m22 = matrix.matrix.m22 * cosine + y2 * sine;
-    matrix.matrix.m31 = y3 * cosine - matrix.matrix.m32 * sine;
-    matrix.matrix.m32 = matrix.matrix.m32 * cosine + y3 * sine;
+    matrix.matrix.m01 = (y0 * cosine) - (matrix.matrix.m02 * sine);
+    matrix.matrix.m02 = (matrix.matrix.m02 * cosine) + (y0 * sine);
+    matrix.matrix.m11 = (y1 * cosine) - (matrix.matrix.m12 * sine);
+    matrix.matrix.m12 = (matrix.matrix.m12 * cosine) + (y1 * sine);
+    matrix.matrix.m21 = (y2 * cosine) - (matrix.matrix.m22 * sine);
+    matrix.matrix.m22 = (matrix.matrix.m22 * cosine) + (y2 * sine);
+    matrix.matrix.m31 = (y3 * cosine) - (matrix.matrix.m32 * sine);
+    matrix.matrix.m32 = (matrix.matrix.m32 * cosine) + (y3 * sine);
 }
 
 static inline void VuMtxRotateY(VuMtx &matrix, i32 angle) {
