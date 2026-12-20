@@ -22349,8 +22349,8 @@ void DrawAlphaImage(i32 rows, i32 cols, NUMTL *material, i32 use_pixel_offsets, 
     f32 y0 = 0.0f * inv_col * 2.0f - 1.0f;
     f32 y_start = y0;
     f32 x1 = inv_row * 2.0f - 1.0f;
-    f32 step_x = inv_row * 2.0f;
     f32 step_y = inv_col * 2.0f;
+    f32 step_x = inv_row * 2.0f;
     f32 near_scale = parameters->near_scale * 128.0f;
     f32 far_scale = parameters->far_scale * 128.0f;
     f32 near_angle = parameters->near_angle / 180.0f;
