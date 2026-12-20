@@ -21146,7 +21146,7 @@ extern "C" {
         }
     }
 
-    static void drawPartialPortal(NUVEC *maximum, NUPORTAL *portal, NUGSCNROOM *room, NUVEC *minimum) {
+    static void drawPartialPortal(NUPORTAL *portal, NUGSCNROOM *room, NUVEC *minimum, NUVEC *maximum) {
         NUVEC rays[4];
         NUVEC corners[4];
         NUVEC nearest;
@@ -21183,9 +21183,10 @@ extern "C" {
             NuRndrLine3dDbg(a->x, a->y, a->z, b->x, b->y, b->z, (i32)0xff0000ffU);
         }
         for (i = 0; i < 4; ++i) {
-            f32 nearest_distance = 3.402823466e+38f;
+            f32 nearest_distance;
             i32 plane_index;
             NuVecNorm(&rays[i], &rays[i]);
+            nearest_distance = 3.402823466e+38f;
             for (plane_index = 0; plane_index < room->plane_count; ++plane_index) {
                 NUVEC point;
                 f32 distance = NuPlnLine3(&room->planes[plane_index], &corners[i], &rays[i], &point);
@@ -21232,7 +21233,7 @@ extern "C" {
                                     &portal_maximum)) {
             return 0;
         }
-        drawPartialPortal(&portal_maximum, portal, room, &portal_minimum);
+        drawPartialPortal(portal, room, &portal_minimum, &portal_maximum);
         *result = buildFrustrum(&portal_minimum, &portal_maximum, room_id);
         return 1;
     }
