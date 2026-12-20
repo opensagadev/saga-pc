@@ -17,7 +17,7 @@ address,name,tried,lead
 0x00411640,ProcessFlightGroup,,
 0x00411980,DogfightResetSpace,,
 0x00411f20,DrawSpaceLevel,,"4 spots: scratch register rotation (Player[i>>1] eax vs edx, WORLD chain); Android has DrawSpaceJet helper x4 but retail is the loop"
-0x00412760,CollideBoltStarFighter,,
+0x00412760,CollideBoltStarFighter,12-20: NUVEC4 relative_velocity + ChrisVuVecLengthSq 91.07 -> 85.62 (reverted). Residue = x87 temp slot swap 0x14/0x18 and operand order in the dot sums,
 0x00412bd0,DrawSelectedSock,"ChrisVuVecLength for all four lengths and no-effect (f64) casts removed (same code, kept); difference/other merged (frame smaller)","x87 stack mapper: retail squares z last with fmul st0,st0; load scheduling of the pts copies"
 0x00413470,ProcessFlightSpline,,
 0x004136c0,ProcessFormationActions,,
@@ -192,7 +192,7 @@ address,name,tried,lead
 0x005080f0,instNuGCutSceneCleanUp,,
 0x00508340,instNuGCutSceneUpdate,,
 0x0050aa80,MenuUpdateFormatConfirm,,
-0x0050b9a0,UpdateSaveSlots,,
+0x0050b9a0,UpdateSaveSlots,12-20: if (saveload_error != 0) {fail} else {success} swap: no code change,"Only block layout: retail puts the save-error arm after the delete-needed then block (jmp back to the shared memcard_autosavestarted = 0 store, merged into the success arm's copy); ours keeps it inline and merges into the error arm's copy"
 0x0050c780,Text3DEx,,
 0x0050d910,SmartTextEx,,
 0x0050ed50,TextButtonString,,
@@ -208,7 +208,7 @@ address,name,tried,lead
 0x0051d7b0,AIMoveToDestination,,
 0x0051e910,AIRetreatFromDestinationPath,,
 0x0051fc60,CheckAIMessage,,
-0x00520a90,FindAIDirectionedRandomPointOnNetwork2D,,
+0x00520a90,FindAIDirectionedRandomPointOnNetwork2D,"12-20: Android one-expression clamp MIN(MAX(distance/len)) 93.38 -> 47.54 (macro double eval, reverted). Residue: static AIOrientConnection reg-arg setup order (ecx before edi in retail), clamp result store/reload, x87 operand order",
 0x00524b70,pathEditorDrawRoute,,
 0x00525cb0,pathEditor_Enter,,
 0x00526350,AiEditorRenameRoute,,
@@ -272,7 +272,7 @@ address,name,tried,lead
 0x005931a0,Customiser_LoadAll,,
 0x005939a0,Customiser_Configure,,
 0x00594c30,Collection_Draw,,
-0x00595af0,LightGameObject,,
+0x00595af0,LightGameObject,12-20: Android surface_fade = 0.0f; if (...) = 1.0f 93.61 -> 87.76; if/else per-arm stores and 1.0f : 0.0f ternary both 89.00 (reverted),"Float allocator: retail keeps 0.0 in gf0 from line 343 (fldz before the floor test, fst for the 0 arm) through the reset arms, split around the SeekLinearF/SeekValF calls; ours makes a ternary temporary (#55) at 343 and the 0.0f piece gets gf0 only in the retry pass (c2trace registers)"
 0x00597380,UpdateSnakeBody,,
 0x00598880,SuperCarry_MoveCode,locals offset position forward delta message moved into the blocks that use them: frame equal to retail and distance 6 to 5 (kept). break in place of return after the idle or walk case: distance 5 no change. local for pad buttons_pressed in the action button arm: no change. event done flag tested as shift by 6 and mask 1 (bitfield probe): distance 5 and three fadd pairs with context_timer and drop x come right but the drop z pair flips wrong (not kept). plus equals forms for timer and drop: same code. flag read hoisted before the frame test: distance 10,only shape difference left: retail keeps the idle tail of the idle or walk case and ours merges it with the land case tail because the temp register rotation is one step off. cause is upstream in the idle or walk case: ours loads pad before the UseActionButton branch (retail loads it in each arm) and at the bash throw and putdown checks ours emits movsx of the action index before the two model loads where retail sign extends in place after them. fix those and the merge and the fadd pairs should follow; the event done bit is probably a bitfield member
 0x0059b360,Episodes_ConfigureList,,
@@ -331,7 +331,7 @@ address,name,tried,lead
 0x005d36d0,NuHGobjEval,,
 0x005d49b0,NuHGobjRndrRandShadowSurfacePoints,i16 *slot = &counts[index] pointer local: same code,B3: retail tests counts[index] in si but re-reads n with movsx [lea'd address] after the matrix call; ours keeps it in ebx
 0x005d5500,NuCameraBuildClipPlanes,AxisClipNearFarPlanes.m31 = CameraNearClipPlane.w instead of near_w (98.89 -> 94.89),x87 stack residue only (4 spots): retail pops near_w at the m31 store (fstp) and reloads m31 for the m33 fabs; ours keeps it on the stack (fst) because one more value is live at that point
-0x005d59b0,NuCameraClipTestExtentsGeneric,,
+0x005d59b0,NuCameraClipTestExtentsGeneric,12-20: analysed only,"Retail keeps the memset zero in edi for the whole function (both memsets store edi, lea ebx,[edi+1]); ours xor eax per memset, so edi is not saved. Constant-register residue, no source lead yet"
 0x005d69a0,NuCameraClipTestExtentsAxisAligned,,
 0x005d7b30,NuHtmlHLineGraph,,
 0x005d9060,NuPortalSetActive,,
@@ -348,12 +348,12 @@ address,name,tried,lead
 0x005e0bd0,UpdateMaterialClipBitsPC,,
 0x005e1170,DrawAlphaGrid,,
 0x005e2920,NuRndrArenaAddCylinderVolume,,
-0x005e3b50,NuRndrArenaAddEllipsoidVolume,,
+0x005e3b50,NuRndrArenaAddEllipsoidVolume,12-20: analysed only,"Stack only: retail frame 0x27c vs 0x25c, v at +0x20, centre lower; retail has two unreferenced blocks (16 and 36 bytes = a NUVEC4 and a NUVEC[3] whose uses were optimised away, e.g. out-params of an inlined helper). Sibling NuRndrArenaAddCylinderVolume also 0x38 short (0x2b0 vs 0x278): look for a shared inline helper both used"
 0x005e4280,NuRndrArenaAddEdgeVolumes,,
 0x005e54b0,NuChecksumAsHex,,
 0x005e5630,NuTexDestroy,"Android order (ref > 0 first, return) 48.9; NuTextureGetDimensions in the destroy call (identical); Android order (ref > 0 first, return) 48.9; NuTextureGetDimensions in the destroy call, GetRefCount/RemoveReference without locals (all identical)",retail keeps the table base in ECX and copies the entry to ESI in the RemoveReference arm (ours: one temporary #a5 in EAX for both inlines; c2trace registers); inlined into NuGScnRemove and NuGScnReadForMultiRender
 0x005e5a80,PostShadowCopyVectors,12-20: for loops on in<end with out++/in++ in the header or the body: identical code. index loop out[i].x = in[i].x: 0.00. NUVEC4::Set member per element: 37,retail unrolls with a second pointer pair (in+0x18 and out+0x18) for the y z w fields while x goes through the plain in and out pointers; ours uses one pointer each. Something makes x a different address expression from y z w (union member path or a cast pointer)
-0x005e5d80,?render@NuMainFilterGen@@UAEXXZ,,
+0x005e5d80,?render@NuMainFilterGen@@UAEXXZ,12-20: intensity * direction_near_scale swap: no change; Android all-inline directional[4] initialiser 100.00 -> 97.64 (reverted),"One spot: x87 operand order at directional[0] (c2trace operands: address temps tmp#39e intensity mod 4 = 2 beats tmp#398 direction_near_scale mod 0; retail the other way), needs a different temp count earlier in the bloom block"
 0x005e6a80,NuPostEffectRender,,
 0x005e6e60,PostBlurGaussianChain,"input pointer as textures[first_lod + lod - 1], parenthesised and swapped operands (no change); output pair as if/else (worse)","register residue in the lod != 0 arm (first_lod + lod into eax, textures second); the three blur-chain preludes (7x7High, 7x7Direct, Gaussian) all differ the same way"
 0x005e96d0,NuAnimBuffEvaluate_3_QuatB,,
@@ -458,7 +458,7 @@ address,name,tried,lead
 0x00635b10,IndexLights,,
 0x00636810,rtlApplySetScaleLoop,,
 0x0063f930,InitUI,,
-0x00642570,CastPart,,
+0x00642570,CastPart,"12-20: Android movement.y order, velocity*time operand swap: no code change (x87 operand hash residue, time loaded first in retail)",
 0x0064daa0,UpdatePartEmits,,
 0x0064e550,AddVariableShotPARTEffect,"loop test as emission_time <= end_time / while form (identical), count from 1 with ++count in the step (89.6)",retail keeps count in ESI and end_time as a dword local; ours keeps count on the stack and spills end_time as a qword before the loop test
 0x0064eb00,UpdateParts,,
