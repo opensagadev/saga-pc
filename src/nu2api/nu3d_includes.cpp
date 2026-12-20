@@ -12489,15 +12489,18 @@ extern "C" {
         u8 next = *index;
         i32 changed = 0;
 
-        while (*index < state->count && frame >= state->times[*index]) {
-            *value = state->values[*index];
-            ++*index;
-            changed = 1;
-        }
-        if (changed != 0) {
+        if (*index < state->count && frame >= state->times[*index]) {
+            do {
+                *value = state->values[*index];
+                ++*index;
+                changed = 1;
+            } while (*index < state->count && frame >= state->times[*index]);
             return changed;
         }
-        while (next != 0 && state->times[next - 1] > frame) {
+        if (next == 0 || !(state->times[next - 1] > frame)) {
+            return 0;
+        }
+        do {
             *index = --next;
             if (next != 0) {
                 *value = state->values[next - 1];
@@ -12507,7 +12510,7 @@ extern "C" {
             }
             next = *index;
             changed = 1;
-        }
+        } while (next != 0 && state->times[next - 1] > frame);
         return changed;
     }
 }

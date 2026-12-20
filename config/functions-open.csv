@@ -23,7 +23,7 @@ address,name,tried,lead
 0x004136c0,ProcessFormationActions,,
 0x00414ad0,ResetPlayerAI,,
 0x004151c0,?NewCharacterIdle@@YAXPAUgameobject_s@@H@Z,,
-0x00415370,UpdateCharacterIdle,,
+0x00415370,UpdateCharacterIdle,Android condition order A2 82.81; requested i32 84.83; alternate i16 70.72; field read in first test 87.86,"A1: retail re-tests requested == 1 on the requested == alternate path (no jump threading), ours threads it away (15 vs 16 branches)"
 0x00416d60,TerrainPlayer,,
 0x00419550,ParaphernaliaCommunicate,"model = 0x19 early (any spot before NuMtxSetScale) fixes the mov but locator address is then not folded (add esi,ebx); source pointer local, translation copy worse",the two spots trade; register/CSE choice
 0x0041b0a0,InitPlayerAI,,
@@ -198,7 +198,7 @@ address,name,tried,lead
 0x0050ed50,TextButtonString,,
 0x0050fb30,DrawMenuButtonPromptsEx,,register choice only: the red/green/blue/alpha parameters (3 uses each) take edi/ebx/ebp in a different order
 0x005103e0,APIMenuDrawMemCardSlots,,
-0x00513400,AIScriptOpenParser,,
+0x00513400,AIScriptOpenParser,"early return NULL for no extension: returns 2, 62.80","A5: ours duplicates the return NuFParCreate tail for pak == NULL (4 returns vs 3); retail keeps 0 in ebp (cmp ai_onlyusepackfile, ebp) and shares one NuFParCreate tail"
 0x00513cc0,AIScriptCopyState,,
 0x00517430,AISysLoadPaths,,
 0x00518210,AISysProcess,"12-20 locator loop reads locator->path_info.path/connection at each use (retail field re-reads): B18 -> B2, objdiff 98.62 -> 95.68; path local 93.87 B20, connection local no change, start/end before test 82.45","retail keeps idx0*0x5c CSE in EBP for start, mov ebx,edx nodes copy, frame 0x4c vs 0x48 (one more 4-byte slot)"
@@ -339,7 +339,7 @@ address,name,tried,lead
 0x005d90e0,NuPortalResetActive,,
 0x005d9770,NuPortalClipTestBox,,
 0x005d9a00,buildFrustrum,,
-0x005da520,StateAnimEvaluate,,
+0x005da520,StateAnimEvaluate,12-20: while loops A9 50.17 -> guarded do-while loops (retail rotates both loops) + explicit return 0 before second loop: B3 69.98,"rest: retail keeps 0 in esi and 1 in edi (lea edi,[esi+1]) with ebx saved; frame copy fld st(0)/fstp st(1) in first loop; one more byte read of field +0"
 0x005dc200,NuRndrLineStrip2di,,
 0x005dc2f0,NuRndrTriStrip2di,,
 0x005dc690,NuRndrSphereMtx,"12-20 Android for-header increments (same code); radius read after colour (worse 80.99); per-arm colour store form of NuRndrPrimSetColourLocal (Android nuprim_internal.h form) gives C0 here (85.65 -> 91.79) but costs NuRndrGrid, NuRndrLineStrip2d, the helper itself (-1415 B exact)","retail stores the converted colour in each arm (no tail merge): this function inlines a per-arm-store copy of the colour helper; a second helper copy would be invented, not landed. Rest after that: 57 register/slot spots (ebx/ebp/esi swap)"
@@ -491,7 +491,7 @@ address,name,tried,lead
 0x00679080,TerrainPlatformMoveCheck,,
 0x00679310,TerrainPlatformEmbedded,,
 0x0067af00,CubeImpact,,
-0x0067b280,NewRayCast,,
+0x0067b280,NewRayCast,,"3 spots: scratch rotation after HitTerrain (retail eax, ours ecx) though the tail is identical to exact NewRayCastPlatForm"
 0x0067b430,NewRayCastScaleYMask,,
 0x0067b9b0,NewRayCastMask,,
 0x0067bb40,NewRayCastSet,,
@@ -536,15 +536,15 @@ address,name,tried,lead
 0x006c5190,?SelectRotator@EdManipulator@@QAEHAAUEdInputContext@@AAUVuVec@@1@Z,VuVec copies of point and/or normal: distance 9-17 worse,"B3: retail frame 0x20 larger (two more 16-byte temporaries?), field +0x0 read 14 vs 13, +0xc 1 vs 2"
 0x006c7660,?GenLinearPoints@SplineObject@@QAEXXZ,point = knot->position (85.6); += forms identical,same x87 operand key as GenBezierPoints
 0x006c7730,?GenBezierPoints@SplineObject@@QAEXXZ,point.y = point.y + height / height + point.y (identical),"x87 operand key: tmp for height is mod 4 = 3 (c2trace operands), retail evaluates point.y first"
-0x006c8260,?BeginBlock@EdFileInputStream@@UAEPBDPBD@Z,,
+0x006c8260,?BeginBlock@EdFileInputStream@@UAEPBDPBD@Z,blocks.count field for either test: same code,"A1: retail tests count > 0 from memory (cmp [esi+0x80],0) and reloads it for the < 1 check; ours loads once into ecx (8 vs 7 branches from tail layout at Count() < 8)"
 0x006c8cc0,?FindNearestObject@ClassEditor@@QAEHAAUVuVec@@AAUClassObject@@H@Z,separate dx/dy/dz worse; block-scoped distance/radius worse,"slot order only (retail best_class, best_distance, distance low; best_object high)"
 0x006c9180,?FindNearestObject@ClassEditor@@QAEHAAUVuVec@@0AAUClassObject@@H@Z,,
-0x006c9bf0,?SelectObject@ClassEditor@@QAEHAAUClassObject@@H@Z,,
+0x006c9bf0,?SelectObject@ClassEditor@@QAEHAAUClassObject@@H@Z,"search loop with break then if (entry != NULL) Remove: Remove inlined, A15 68.76",A2: retail tests entry != NULL (test edi; je) right before the Remove call in the toggle loop; ours has no test
 0x006ca110,?Set@ClassObject@@QAEXPAD@Z,"member block-scoped in the loop (identical); member without align(16) (94.9, no aligned frame)",ours has a 16-byte gap between member (-416) and class_name (-392); retail frame 0x10 smaller with the aligned frame kept
 0x006cb250,??0LevelEditor@@QAE@XZ,,
 0x006cc360,?Process@EdManScale@@UAEHAAUEdInputContext@@AAUClassObjectList@@@Z,"12-19 b2: scaling.SetScale(scale) member call as retail (A8 -> A4 but 91 -> 85%: one VuMtxMul then inlines, and VuMtxSetScale loses its only callers); also VuMtxMul/VuMtxSetScale non-static (both worse)",retail calls VuMtx::SetScale (0x6b8470) at all three sites and VuMtxMul out of line at all three; retail VuMtxSetScale (0x6b7ed0) has no caller at all; retail frame 0x214 vs ours 0x1b4 (0x60 more: per-case matrices/vectors not shared?)
 0x006cd370,?DistanceToObject@EdClassInterface@@UAEMAAUVuVec@@PAXPAPAVEdRef@@@Z,VuVecLength(point - position) (identical code),"x87 load order x/y of the length sum (operand hash), same as EdDrawPolyArrow and DrawSelectedSock"
-0x006ce2b0,?Smooth@SplineKnot@@QAEXXZ,,
+0x006ce2b0,?Smooth@SplineKnot@@QAEXXZ,,"A1: retail keeps after.y/before.y on the x87 stack through the two spline->drop tests and does not merge them (7 vs 6 branches, 9 more x87 ops); ours merges the two drop tests"
 0x006d0240,?Save@LevelEditor@@QAEHXZ,,
 0x006d0a40,?ProcessMenu@PropertyTool@@QAEHAAUEdInputContext@@@Z,,
 0x006d0fe0,?SerialiseObjects@EdRegistry@@QAEXAAVEdStream@@PAU1@@Z,,
