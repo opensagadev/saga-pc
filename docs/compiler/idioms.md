@@ -722,6 +722,11 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
 - `test byte [field + 1], 1` where ours has `test word [field], 0x100`: the flag is a bitfield member of
   the u16 (`lever->hide_base == 0`), not a mask test on the whole word; VC8 narrows a member test to its
   byte, a mask test it keeps at the field's width (`Levers_Draw` exact; GIZMO_LEVER has both forms).
+- `mov eax, [field]; cmp eax, imm` where ours compares memory directly and eax is dead after the jump:
+  the value was tested a second time in source and the arms of that test were identical, so VC8 merged
+  them after it had given the value a register. Write the second test with its two copied arms, as the
+  sibling that needs different arms does (`MenuUpdateFormatConfirm` exact: `id == MENU_SAVE` with both
+  arms `BackupMenuNoFn(); NewMenu(MENU_FORMAT_CANCEL, 1, -1);`, like `MenuUpdateFileCorrupt`).
 
 ## Unexplained
 
