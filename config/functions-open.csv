@@ -433,7 +433,7 @@ address,name,tried,lead
 0x0061fd70,eduicbRenderColourSlider,"12-20: looked at with eduicbRenderSlider, not changed","8 spots: same bottom scheduling as eduicbRenderSlider (retail lea eax,[ebx+ebp] / lea edi,[eax*8-8] before the marker conversion)"
 0x006200d0,do_Pad_flymode_camera,12-20: written operand order of both EdcamFabs products swapped: identical code (reverted),"5 spots: x87 operand order of EdcamFabs(distance) * scale (move: retail field first, zoom: retail fabs first, ours the reverse of each) and position.y += offset.y; key order of the inlined fabs temp, no source lead"
 0x00620870,do_maya_mouse_camera,,
-0x00621d90,RenderFileSel3,,
+0x00621d90,RenderFileSel3,12-20 b21: looked only,"B1: x87 scheduling of the column x - const (0x753170) and * 0x751a68 products around NuQFntPrintLenU calls: retail computes the subtraction before the push/sub esp, ours after; plus a slot for the scaled width (fstp/fld [esp+0x30] in retail)"
 0x00622bc0,FS_SortStrings,12-20: start + (candidate_length + 1) and &start[candidate_length + 1]: no change,"1 spot: lea eax,[ebx+esi+1] (retail, candidate_length base) vs [esi+ebx+1]; address operand order of start + candidate_length"
 0x006242b0,eduiMenuFitWidth,"property_width operand orders (value+label+h, h+label+value): identical code","retail loads both width locals into registers before the adds, ours uses one as memory operand; register/load-order only"
 0x00624840,eduicbRenderTextPick,"12-20: MAX(width, height * 10) as Android (94.06); plus item->y stored before item->x (94.00)","register rotation from the width compare on (46 spots, same instruction count); retail eax=width, ecx=height*10"
