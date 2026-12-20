@@ -40,6 +40,22 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+extern "C" {
+    /* Endian swap of a loaded light file and the report of a debug menu that could not be made. Both
+     * are compiled out on PC, like bgProcDataOversize; the callers know they preserve all registers. */
+    void rtlSwapSetEndianess(...) {
+        i32 length;
+        i32 *out = &length;
+        *out = 0;
+    }
+
+    void RtlUiCreateFailed(...) {
+        i32 length;
+        i32 *out = &length;
+        *out = 0;
+    }
+}
+
 /* The real-time light unit, one C++ compiland: the light sets, fog volumes and burnouts with their
  * editor, and the EdClassInterface glue for lights (RTLHelper) and fog (FogHelper). The C entry
  * points keep C linkage. */

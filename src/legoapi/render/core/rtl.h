@@ -198,7 +198,6 @@ extern "C" {
     i32 rtlDynamicSetDirection(i32, NUVEC *);
     void IndexLights(RTL_SET *, VARIPTR *, i32);
     void rtlProcessLights(void *, f32);
-    void rtlSwapSetEndianess(void *);
     RTL_SET *rtlLoadSet(char *, VARIPTR *, VARIPTR);
     i32 rtlInitDynamic(VARIPTR *, VARIPTR, i32);
 
@@ -244,7 +243,6 @@ extern "C" {
     void fogFree(RTL_FOG_MIGRATION *fog);
     void rtlFree(RTL_LIGHT *light);
     void cbModifierAdjust(struct eduimenu_s *menu, struct eduiitem_s *item, u32 buttons);
-    void RtlUiCreateFailed(void);
 #ifdef __cplusplus
 }
 #endif

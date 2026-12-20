@@ -38,7 +38,7 @@ address,name,tried,lead
 0x004265a0,MenuDrawCustomiser,read only (register-only diff),"register choice only: the select/action/toggle pairs land in esi/edi/ebx in retail, ebp/ebx/edi in ours"
 0x00427b40,DropInOutCode,12-20: Android order (not-finished arm first with its own return): 96.94 to 61.53,"only the PODSPRINTA copy at the end differs: ours turns the dead object pointer into the destination (add ecx 0x5c, stores at +0 +4 +8) where retail stores at [ecx+0x5c..0x64] as in the drop-out arm. Something keeps object live or makes the two copies different source (a helper or an inline vector copy)"
 0x00427c10,StartDropIn,,
-0x00427ec0,PlayersDropInOut,,
+0x00427ec0,PlayersDropInOut,12-20: clear loop with a GAMEOBJECT *other local (same code),"B1 Player+0x1c hint = last unrolled iteration of the flags_ef0 clear loop: retail cmp [Player+0x1c],0 then reloads, ours loads once; plus scheduling at the drop-in tests"
 0x0042e160,InitGameAfterConfig,a shared header fix for another function moved the percent by 0.04 with the distance unchanged,
 0x0042fcf0,AddSurfaceRipples,"12-20 Android RGBA colour type (union u32 value / u8 r,g,b,a) for RIPPLE_EFFECT start/end colour and AddRipple's by-value colour params: retail re-reads the effect address per argument group (struct by-value copies break the CSE): B11 -> C0, 82.59 -> 96.82. Android seed form 78.28; seed multiply operand forms no change","C0: retail loads normal.x before FRAMETIME (fld x; fld FT; fmulp) for seed.x, ours fld FT; fmul [x]; 2 x87 fewer"
 0x00430430,ManageGameObjects,,
@@ -455,7 +455,7 @@ address,name,tried,lead
 0x00633b60,?cbEdTimingSelect@ThingManager@@SAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,,
 0x00635b10,IndexLights,Android unused start = *buffer copy (same code),"register choice: buffer takes edi in ours (c2trace pass 2, after the grid temp in esi), ebp in retail"
 0x00636810,rtlApplySetScaleLoop,analysed only,"retail loads rtltimer1 into edx before the shift (imul reg,reg) where ours folds the global (imul reg,mem), 3 sites; dbg_rtlindex store sunk below the enabled test; scratch rotation"
-0x0063f930,InitUI,,
+0x0063f930,InitUI,rtl hooks moved into rtl.cpp (hook form): InitUI unchanged; FitWidth(menu) 88.02,retail keeps menu in eax across RtlUiCreateFailed on the empty-loop path (spot 1); cause not the hook's unit
 0x00642570,CastPart,"12-20: Android movement.y order, velocity*time operand swap: no code change (x87 operand hash residue, time loaded first in retail)",
 0x0064daa0,UpdatePartEmits,,
 0x0064e550,AddVariableShotPARTEffect,"loop test as emission_time <= end_time / while form (identical), count from 1 with ++count in the step (89.6)",retail keeps count in ESI and end_time as a dword local; ours keeps count on the stack and spills end_time as a qword before the loop test
