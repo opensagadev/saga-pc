@@ -727,6 +727,12 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   them after it had given the value a register. Write the second test with its two copied arms, as the
   sibling that needs different arms does (`MenuUpdateFormatConfirm` exact: `id == MENU_SAVE` with both
   arms `BackupMenuNoFn(); NewMenu(MENU_FORMAT_CANCEL, 1, -1);`, like `MenuUpdateFileCorrupt`).
+- `neg / sbb / and reg, K` followed by `test reg, reg` where ours has `test reg, K`: the value comes from
+  an if/else that assigns two constants, not from a `c ? K : 0` ternary. VC8 folds a ternary into the
+  later `> 0` test but turns the if/else into the select only after that. A literal at a later use
+  (retail `push 0xa`) means the source passed the constant, not the variable (`Hub_LoadAndFixUpMiniKits`
+  exact: `if (flags & AREAFLAG_MINIKIT) piece_count = 10; else piece_count = 0;` and
+  `MiniKit_InitPieces(..., 10, ...)` as in Android).
 
 ## Unexplained
 

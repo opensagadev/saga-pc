@@ -1544,14 +1544,18 @@ extern "C" {
             i32 minikit_id;
             i32 piece_count;
             world->minikit_pieces_by_id[i] = NULL;
-            piece_count = (ADataList[i].flags & AREAFLAG_MINIKIT) != 0 ? 10 : 0;
+            if ((ADataList[i].flags & AREAFLAG_MINIKIT) != 0) {
+                piece_count = 10;
+            } else {
+                piece_count = 0;
+            }
             minikit_id = ADataList[i].minikit_id;
             if (piece_count > 0 && minikit_id != -1) {
                 world->minikit_pieces_by_id[i] = (MINIKIT *)buffer->void_ptr;
                 buffer->addr += 0x18;
                 MiniKit_Load(world->minikit_pieces_by_id[i], minikit_id, buffer, end, NULL);
                 if (world->minikit_pieces_by_id[i]->scene != NULL) {
-                    MiniKit_InitPieces(world->minikit_pieces_by_id[i], piece_count, buffer, end);
+                    MiniKit_InitPieces(world->minikit_pieces_by_id[i], 10, buffer, end);
                     world->minikit_pieces_by_id[i]->area_index = (i8)i;
                 } else {
                     world->minikit_pieces_by_id[i] = NULL;
