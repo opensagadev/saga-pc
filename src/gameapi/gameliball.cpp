@@ -21033,8 +21033,8 @@ extern "C" {
         i32 emission;
         i32 handle;
         for (key = debris_keystack; key != NULL; key = next) {
-            pause = 0.0f;
             emission_interval = 0.0f;
+            pause = 0.0f;
             volume = 1.0f;
             emission = 0;
             next = key->previous;
@@ -21112,11 +21112,12 @@ extern "C" {
             key->emission_position.y = key->emitter_momentum.y * (now - key->last_update_time);
             key->emission_position.z = key->emitter_momentum.z * (now - key->last_update_time);
             if ((f32)effect->frequency > 0.0f) {
-                emission_interval =
-                    1.0f /
-                    (forced_debris_thinning != 0
-                         ? (f32)effect->frequency / debris_thinning_level
-                         : (f32)effect->frequency / (effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level));
+                if (forced_debris_thinning != 0) {
+                    emission_interval = 1.0f / ((f32)effect->frequency / debris_thinning_level);
+                } else {
+                    emission_interval = 1.0f / ((f32)effect->frequency /
+                                                (effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level));
+                }
             }
             emission_time = emission_interval + key->emission_epoch;
             while (emission_time < now + debris_time_increment && ++emission < 100) {
