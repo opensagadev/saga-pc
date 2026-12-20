@@ -116,11 +116,11 @@ address,name,tried,lead
 0x004999e0,GetVehicleSpeedMul,,
 0x00499ca0,CurrentStart,,
 0x0049a260,MovePlayer_CIRCLE,"12-19 b2: half_speed local in else arm (A8 worse), z=0 before x (same, lower), single f32 seek_rate as Android (frame 0xc, retail 0x14 needs NUVEC)","layout: retail places ForceTowardsMid then the SeekValF tail start, and the drop-in zero arm duplicates the tail prelude; ours duplicates ForceTowardsMid into the rotate arm instead. Register swap: retail pad in EBX, const 0 in EBP (ours temp &target_velocity takes EBX)"
-0x0049ad90,LoopCode,,
+0x0049ad90,LoopCode,inner roll_request = 0 removed (95.6),"retail loads one stack value into ECX once at the top of the delayed_turn branch, ours at each exit; extra loop_request = 1 block in ours (tail merge)"
 0x0049b330,TurnCode,,
 0x0049b9d0,?VehicleLaunch@@YAXPAUgameobject_s@@@Z,operand swap run_speed*0.5*(1-time) (identical code),"x87 order: retail evaluates run_speed*0.5 before 1-time (operand hash), keeps 0.5 on the stack"
 0x0049bc30,StartFlatten,,
-0x0049c080,TakeHitCode,,
+0x0049c080,TakeHitCode,read only,block layout of the DIE_AIR early returns (retail pops the kept fldz in each arm and jumps to one exit); single KillParts via the existing kill_object label
 0x0049ca80,ObjOpponent,,"const 0 takes EBX in ours with benefit 1 (-1 load at 2271, +1 x2 for the global stores at 2271/2275); retail stores those zeros as immediates and keeps nearest in EBP (xor ebp, ebp), so its const 0 benefit is <= 0: find the source difference that removes one memory use or adds load weight"
 0x0049e370,?StartBlock@@YAHPAUgameobject_s@@@Z,,
 0x0049f630,MakeThrowVector,,
@@ -174,7 +174,7 @@ address,name,tried,lead
 0x004ef450,NuAllocCheckRecords,,
 0x004ef5c0,NuAllocDumpRecords,,
 0x004ef720,NuMemBufAlloc,,
-0x004efa40,NuAllocManagerAllocate,,
+0x004efa40,NuAllocManagerAllocate,read only,"retail keeps size in EAX (the size == 0 return reuses it as NULL), ours ECX plus xor eax; size + 16 hoisted before the push in retail; register choice"
 0x004f37c0,NuPPUnpack,,
 0x004f8940,NuStrICmpWC,,
 0x004f9460,ParseCommandLine,,
@@ -353,7 +353,7 @@ address,name,tried,lead
 0x005e3b50,NuRndrArenaAddEllipsoidVolume,,
 0x005e4280,NuRndrArenaAddEdgeVolumes,,
 0x005e54b0,NuChecksumAsHex,,
-0x005e5630,NuTexDestroy,,
+0x005e5630,NuTexDestroy,"Android order (ref > 0 first, return) 48.9; NuTextureGetDimensions in the destroy call (identical); Android order (ref > 0 first, return) 48.9; NuTextureGetDimensions in the destroy call, GetRefCount/RemoveReference without locals (all identical)",retail keeps the table base in ECX and copies the entry to ESI in the RemoveReference arm (ours: one temporary #a5 in EAX for both inlines; c2trace registers); inlined into NuGScnRemove and NuGScnReadForMultiRender
 0x005e5a80,PostShadowCopyVectors,,
 0x005e5d80,?render@NuMainFilterGen@@UAEXXZ,,
 0x005e6a80,NuPostEffectRender,,
@@ -367,7 +367,7 @@ address,name,tried,lead
 0x005ee750,clipPartialPortal,,
 0x005ef1d0,NuReadGraphicsData,,
 0x005ef490,NuGScnReadForMultiRender,,
-0x005ef880,NuGScnRemove,,
+0x005ef880,NuGScnRemove,see NuTexDestroy,residue is the inlined NuTexDestroy
 0x005f0470,NuDisplaySceneClone,,
 0x005f0ac0,DisplayClipMaterialsPC,,
 0x005f0f00,NuDisplayListRndrSpecial,,
@@ -380,15 +380,15 @@ address,name,tried,lead
 0x005f5380,?DisplayClipFallbackPC@@YAXPAUnudisplay_list_s@@PAUnuvisibilityresult_s@@@Z,,
 0x005f56d0,DisplaySceneRndrSpecials,,
 0x005f5830,NuDisplaySceneRndr,,
-0x005f5ce0,??0nurndrlightrecord_s@@QAE@XZ,,
+0x005f5ce0,??0nurndrlightrecord_s@@QAE@XZ,"ResetStateCache(list->state) and a state local (both 71.0: copy gone, this/counter registers swap)",retail loads render_states[i] once into EDX and passes a copy in EAX; ours reloads it after the list->state store
 0x005f5ee0,?RenderSceneShadow@PC_SPECIAL_SHADOW_LIGHT@@QAEXPAUNUGSCN_s@@@Z,,
 0x005f6470,NuQFntPrintJustifiedRSW,,
-0x005f6c60,?render@NuDeferredFilterGen@@UAEXXZ,,
+0x005f6c60,?render@NuDeferredFilterGen@@UAEXXZ,"NuShaderProgramMakeCurrent per arm of the programs[2]/[3] test (retail mov esi; jmp into one call = tail-merged per-arm calls), A18 -> A17; definition moved to its retail place after PostSetPixelShaderFloats (same code). Inliner traced (itu): light-loop site weight 12.5 inlines (retail too), arms 1.25 and 3.75. Inner shadow loop as while: all call sets equal (C0) but the light-loop site is then called and the composite one inlined (reversed). Wrapping if for the light test: no change","retail calls both composite arms, so the else arm weight is at most 2.97 (net 95) while the color Nu3dIncludesBindEffectTexture site (net 55, && arm) must stay above 0.29: the code after the light loop has weight in (1.17, 3.96), ours 5. Micro tests: after for 5, after for with && 7.5, after if-return 2.5, after if/do 1"
 0x005f81f0,PCGraphicsInitRenderTexture,,
 0x005f83a0,PCGraphicsRenderTextureFromTexture,,
 0x005f9130,NuTexLoadBmp,,
 0x005f9740,fun_005f9740,,
-0x005faaf0,NuQFntAtlasReadPS,,
+0x005faaf0,NuQFntAtlasReadPS,read only,load scheduling of a stack argument and lea of the y_scale field (register/scheduling)
 0x005fac80,NuQFntCreateFromBmp,,
 0x005fb450,PCGraphicsResizePostEffectTextures,,
 0x005fbd80,PcTransformDynamicGeometry,,
@@ -420,7 +420,7 @@ address,name,tried,lead
 0x00613890,?SerialiseObject@NetPredictor@@QAEHAAVEdStream@@PAVV2Peer@@PBUEdClass@@PAXAAUReplicatorData@@PAUPredictorTime@1@PAF@Z,12-19 b2: AlignCursor with the cast before the add (no change),"B1, one spot: in the Allocate<PredictorData> loop retail keeps the cursor in EAX and aligns it in place (i in ECX); ours: aligned value temp #1ca outranks cursor temp #d5 and i (c2trace registers)"
 0x00613b40,?DoPrediction@NetPredictor@@QAEHPBUEdClass@@PAXAAUReplicatorData@@PAUPredictorTime@1@H@Z,,"register residue only: Allocate loop cursor add vs lea (retail keeps cursor in eax), vtable slot load placed after the pushes"
 0x00613f40,?ReceiveReplicaMessage@NetworkObjectManager@@QAEXAAUNETMESSAGE@@ABVV2Peer@@@Z,,
-0x006148b0,?RemoteCall@NetworkObjectManager@@QAEHHUNETMESSAGE@@PBVV2Peer@@@Z,,
+0x006148b0,?RemoteCall@NetworkObjectManager@@QAEHHUNETMESSAGE@@PBVV2Peer@@@Z,PrependByte as &bytes[read_offset] / read_offset + bytes (identical),lea operand order data+read_offset in the inlined PrependByte (commutative sort)
 0x00614a30,?ObjectCall@NetworkObjectManager@@QAEHPAXHUNETMESSAGE@@PBVV2Peer@@@Z,,
 0x00614c30,?ObjectOwnerCall@NetworkObjectManager@@QAEHPAXHUNETMESSAGE@@@Z,,"register/order residue around the inlined Prepend8: retail lea eax,[edi+esi] keeps esi, ours add esi,edi"
 0x006160b0,?ConstructObject@NetworkObjectManager@@QAEXPAUNetworkObject@@PAUNetPeerPush@1@@Z,,
@@ -524,7 +524,7 @@ address,name,tried,lead
 0x006bb430,EdDrawPolySector,,
 0x006bb6b0,EdDrawPolyCylinder,,
 0x006bbc30,EdDrawPolyCylinderEx,,
-0x006bbec0,EdDrawPolyArrow,,
+0x006bbec0,EdDrawPolyArrow,"all 6 term orders of the length sum, VuVecLength helper (identical code)",x87 load order of delta.x/delta.y (operand hash)
 0x006bc200,EdDrawPolyAxis,"width once (Android); separate axis local for rows 1-2 (C1 -> D0, 91.4 -> 99.7); tip = sum struct copy worse; decl order inert",slot tie: retail tip below sum (both 21 refs); no natural extra tip ref found
 0x006bce50,?GetAxisLocators@EdManipulator@@QAEXAAUVuVec@@PAU2@PAUVuMtx@@@Z,,
 0x006bf350,?BezierLineLength@@YAMAAUVuVec@@000@Z,,
@@ -535,16 +535,16 @@ address,name,tried,lead
 0x006c4600,?SelectAxis@EdManipulator@@QAEHAAUEdInputContext@@AAUVuVec@@11PAUVuMtx@@@Z,,
 0x006c49b0,?DrawAxis@EdManipulator@@QAEXAAUVuVec@@PAUVuMtx@@@Z,,
 0x006c5190,?SelectRotator@EdManipulator@@QAEHAAUEdInputContext@@AAUVuVec@@1@Z,,
-0x006c7660,?GenLinearPoints@SplineObject@@QAEXXZ,,
-0x006c7730,?GenBezierPoints@SplineObject@@QAEXXZ,,
+0x006c7660,?GenLinearPoints@SplineObject@@QAEXXZ,point = knot->position (85.6); += forms identical,same x87 operand key as GenBezierPoints
+0x006c7730,?GenBezierPoints@SplineObject@@QAEXXZ,point.y = point.y + height / height + point.y (identical),"x87 operand key: tmp for height is mod 4 = 3 (c2trace operands), retail evaluates point.y first"
 0x006c8260,?BeginBlock@EdFileInputStream@@UAEPBDPBD@Z,,
 0x006c8cc0,?FindNearestObject@ClassEditor@@QAEHAAUVuVec@@AAUClassObject@@H@Z,,
 0x006c9180,?FindNearestObject@ClassEditor@@QAEHAAUVuVec@@0AAUClassObject@@H@Z,,
 0x006c9bf0,?SelectObject@ClassEditor@@QAEHAAUClassObject@@H@Z,,
-0x006ca110,?Set@ClassObject@@QAEXPAD@Z,,
+0x006ca110,?Set@ClassObject@@QAEXPAD@Z,"member block-scoped in the loop (identical); member without align(16) (94.9, no aligned frame)",ours has a 16-byte gap between member (-416) and class_name (-392); retail frame 0x10 smaller with the aligned frame kept
 0x006cb250,??0LevelEditor@@QAE@XZ,,
 0x006cc360,?Process@EdManScale@@UAEHAAUEdInputContext@@AAUClassObjectList@@@Z,"12-19 b2: scaling.SetScale(scale) member call as retail (A8 -> A4 but 91 -> 85%: one VuMtxMul then inlines, and VuMtxSetScale loses its only callers); also VuMtxMul/VuMtxSetScale non-static (both worse)",retail calls VuMtx::SetScale (0x6b8470) at all three sites and VuMtxMul out of line at all three; retail VuMtxSetScale (0x6b7ed0) has no caller at all; retail frame 0x214 vs ours 0x1b4 (0x60 more: per-case matrices/vectors not shared?)
-0x006cd370,?DistanceToObject@EdClassInterface@@UAEMAAUVuVec@@PAXPAPAVEdRef@@@Z,,
+0x006cd370,?DistanceToObject@EdClassInterface@@UAEMAAUVuVec@@PAXPAPAVEdRef@@@Z,VuVecLength(point - position) (identical code),"x87 load order x/y of the length sum (operand hash), same as EdDrawPolyArrow and DrawSelectedSock"
 0x006ce2b0,?Smooth@SplineKnot@@QAEXXZ,,
 0x006d0240,?Save@LevelEditor@@QAEHXZ,,
 0x006d0a40,?ProcessMenu@PropertyTool@@QAEHAAUEdInputContext@@@Z,,
@@ -559,7 +559,7 @@ address,name,tried,lead
 0x006d5990,?PollKeyboard@NuKeyboardOwner@@QAEPAEXZ,,
 0x006d6a10,PcKeyDown,,
 0x006d7040,?ResolveAuxiliaryConflicts@PC_INPUT_RUNTIME@@QAEHHH@Z,,
-0x006d7350,?InstallDropInConfiguration@PC_INPUT_RUNTIME@@QAEEHH@Z,,
+0x006d7350,?InstallDropInConfiguration@PC_INPUT_RUNTIME@@QAEEHH@Z,"removed the key copy local (same code, kept)",retail loads port into EBX before player_index into ESI at the second loop (same registers); load order of split pieces
 0x006d74e0,?SampleDevice@PC_INPUT_RUNTIME@@QAEHHPAUPC_INPUT_RAW_SAMPLE@@@Z,,
 0x006d7d80,?TranslateBindings@PC_INPUT_RUNTIME@@QAEHHPAUPC_INPUT_SAMPLE@@HPAUPC_INPUT_RAW_SAMPLE@@PAUPC_INPUT_MOUSE_RUNTIME@@PAPAE@Z,"12-19 b2: retained stores as (i16)(value > 0 ? value : 0) (retail setle/sub/and), digital ramp reads *retained in each arm (retail re-reads per arm): A9 -> C3 (89 -> 82%); split pressed / analog button test (no change)","C3: retail frame 0x40 (ours 0x3c), saves EDI not EBX; retail copies the 32767 clamp into the mouse-delta arm and keeps motion in ECX then EBX"
 0x006d8370,?CombineUiButtons@PC_INPUT_RUNTIME@@QAEIHI@Z,,

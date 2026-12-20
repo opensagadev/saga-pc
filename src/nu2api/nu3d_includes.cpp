@@ -1431,7 +1431,26 @@ static void PostSetPixelShaderFloats(i32 reg, const f32 *values, i32 count) {
     PCDeviceSetPixelShaderConstantsF(reg, values, (count + 3) / 4);
 }
 
+/* Bound by the post filters only; private to this unit, so the program is passed in ESI. */
 extern "C" {
+
+    static void NuShaderProgramMakeCurrent(POST_SHADER_PROGRAM *program) {
+        if (program != NULL) {
+            if (NuDisplayHandlerVertexShaderCache != program->vertex_shader) {
+                PCDeviceSetVertexShader(program->vertex_shader);
+                NuDisplayHandlerVertexShaderCache = program->vertex_shader;
+            }
+            if (NuDisplayHandlerPixelShaderCache != program->pixel_shader) {
+                PCDeviceSetPixelShader(program->pixel_shader);
+                NuDisplayHandlerPixelShaderCache = program->pixel_shader;
+            }
+        } else {
+            PCDeviceSetVertexShader(NULL);
+            PCDeviceSetPixelShader(NULL);
+            NuDisplayHandlerVertexShaderCache = NULL;
+            NuDisplayHandlerPixelShaderCache = NULL;
+        }
+    }
 
     void NuDisplayHandlerResetShaderCache(void) {
         NuDisplayHandlerVertexShaderCache = NULL;
@@ -24501,13 +24520,11 @@ void NuDeferredFilterGen::render() {
     i32 width = NuFramebufferGetWidth(output);
     i32 height = NuFramebufferGetHeight(output);
     PCGraphicsSubmitViewport(0, 0, width, height);
-    POST_SHADER_PROGRAM *program;
     if (output == NuFramebufferGetObject(1) && PCDeviceBackend.textures[0] != NULL) {
-        program = programs[2];
+        NuShaderProgramMakeCurrent(programs[2]);
     } else {
-        program = programs[3];
+        NuShaderProgramMakeCurrent(programs[3]);
     }
-    NuShaderProgramMakeCurrent(program);
     f32 shader_parameters[4] = {parameters[1], last_sample, parameters[2], parameters[3]};
     PCDeviceSetPixelShaderConstantsF(0xa0, shader_parameters, 1);
     if (output == NuFramebufferGetObject(1) && PCDeviceBackend.textures[0] != NULL) {
@@ -24599,27 +24616,6 @@ extern "C" {
 // ---- nupostfilter (generic post-filter code; the PC members are in nu3d_platform.cpp) ----
 
 /* The reset clears these three adjacent flags together. */
-
-/* Bound by the post filters only; private to this unit, so the program is passed in ESI. */
-extern "C" {
-    static void NuShaderProgramMakeCurrent(POST_SHADER_PROGRAM *program) {
-        if (program != NULL) {
-            if (NuDisplayHandlerVertexShaderCache != program->vertex_shader) {
-                PCDeviceSetVertexShader(program->vertex_shader);
-                NuDisplayHandlerVertexShaderCache = program->vertex_shader;
-            }
-            if (NuDisplayHandlerPixelShaderCache != program->pixel_shader) {
-                PCDeviceSetPixelShader(program->pixel_shader);
-                NuDisplayHandlerPixelShaderCache = program->pixel_shader;
-            }
-        } else {
-            PCDeviceSetVertexShader(NULL);
-            PCDeviceSetPixelShader(NULL);
-            NuDisplayHandlerVertexShaderCache = NULL;
-            NuDisplayHandlerPixelShaderCache = NULL;
-        }
-    }
-}
 
 static void PostFilterBindProgram(const POST_SHADER_PROGRAM *program) {
     if (program != NULL) {

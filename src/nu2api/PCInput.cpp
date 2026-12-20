@@ -3162,9 +3162,8 @@ u8 PC_INPUT_RUNTIME::InstallDropInConfiguration(i32 port, i32 player_index) {
         auxiliary_ports[bank] = linked_port;
         PCByteCopy(auxiliary_bindings[bank], devices[linked_port].bindings, 0x80);
     }
-    i32 key = player_index;
     PC_INPUT_CONFIG *config = NULL;
-    i32 search_key = key;
+    i32 search_key = player_index;
     for (i32 attempt = 0; attempt < 3; ++attempt) {
         config = FindConfig(3, port, search_key);
         if (config != NULL) {
