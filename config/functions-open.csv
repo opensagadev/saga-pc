@@ -299,7 +299,7 @@ address,name,tried,lead
 0x005b2380,Movies_ConfigureList,,
 0x005b65a0,NuMtxAlignZ,,6 spots: x87 operand order in inlined NuVecCross (hash)
 0x005c0530,NuMtxMulnVU0,,
-0x005c13c0,RenderPostASin,,
+0x005c13c0,RenderPostASin,12-20: unknown_b as two statements like unknown_c 81.89 -> 74.45 (reverted),Clamp of unknown_b: retail loads -1.0 (qword 0x751770) before the first MIN branch and compares fld st(3)/fcomp; ours loads it after. x87 stack scheduling in the nested MAX(MIN()) form
 0x005c1880,@NuQuatMulAligned@12,,"read only: besides the SSE register choice and schedule (retail multiplies a*p after both shuffles), retail returns with plain ret (caller pops the out pointer) while __fastcall gives ret 4: the calling convention itself is not reproduced, so the function cannot be exact in this form"
 0x005c3da0,PostBlur7x7High,"12-19 b3: work-texture sampler block written on the global without the texture local (B3, global re-read after calls; worse)","B1: retail reads PCGraphicsPostEffectWorkTexture into EAX, tests it, then copies to EBX (ours loads EBX directly); the input = textures + first_lod + lod - 1 address arithmetic keeps lod in ECX and adds in place (register choice)"
 0x005c4550,PostBlur7x7Direct,,
@@ -350,7 +350,7 @@ address,name,tried,lead
 0x005e2920,NuRndrArenaAddCylinderVolume,,
 0x005e3b50,NuRndrArenaAddEllipsoidVolume,12-20: analysed only,"Stack only: retail frame 0x27c vs 0x25c, v at +0x20, centre lower; retail has two unreferenced blocks (16 and 36 bytes = a NUVEC4 and a NUVEC[3] whose uses were optimised away, e.g. out-params of an inlined helper). Sibling NuRndrArenaAddCylinderVolume also 0x38 short (0x2b0 vs 0x278): look for a shared inline helper both used"
 0x005e4280,NuRndrArenaAddEdgeVolumes,,
-0x005e54b0,NuChecksumAsHex,,
+0x005e54b0,NuChecksumAsHex,12-20: i32 high digit (Android type) 84.90 -> 85.94 kept; u8 hex_digits no change; Android indexed for loop 17.12 (reverted),"Retail shifts the byte in cl (8-bit shr), copies it to bl for the shl and zero-extends a third copy for the index; hex chars loaded with movzx into ecx"
 0x005e5630,NuTexDestroy,"Android order (ref > 0 first, return) 48.9; NuTextureGetDimensions in the destroy call (identical); Android order (ref > 0 first, return) 48.9; NuTextureGetDimensions in the destroy call, GetRefCount/RemoveReference without locals (all identical)",retail keeps the table base in ECX and copies the entry to ESI in the RemoveReference arm (ours: one temporary #a5 in EAX for both inlines; c2trace registers); inlined into NuGScnRemove and NuGScnReadForMultiRender
 0x005e5a80,PostShadowCopyVectors,12-20: for loops on in<end with out++/in++ in the header or the body: identical code. index loop out[i].x = in[i].x: 0.00. NUVEC4::Set member per element: 37,retail unrolls with a second pointer pair (in+0x18 and out+0x18) for the y z w fields while x goes through the plain in and out pointers; ours uses one pointer each. Something makes x a different address expression from y z w (union member path or a cast pointer)
 0x005e5d80,?render@NuMainFilterGen@@UAEXXZ,12-20: intensity * direction_near_scale swap: no change; Android all-inline directional[4] initialiser 100.00 -> 97.64 (reverted),"One spot: x87 operand order at directional[0] (c2trace operands: address temps tmp#39e intensity mod 4 = 2 beats tmp#398 direction_near_scale mod 0; retail the other way), needs a different temp count earlier in the bloom block"
