@@ -814,8 +814,8 @@ void GizPanel_MoveCode(WORLDINFO *world, GAMEOBJECT *object, i32 use) {
         }
         return;
     }
-    if (object->player.character_context != CHARACTER_CONTEXT_NONE && object->player.character_context != CHARACTER_CONTEXT_LAND_JUMP &&
-        object->player.character_context != CHARACTER_CONTEXT_LAND_JUMP_2 && !objInNetWaitContext(object, 0x0b)) {
+    if (context != CHARACTER_CONTEXT_NONE && context != CHARACTER_CONTEXT_LAND_JUMP && context != CHARACTER_CONTEXT_LAND_JUMP_2 &&
+        !objInNetWaitContext(object, 0x0b)) {
         return;
     }
     panel = GizPanel_FindNearest(WORLD, &object->position, object, &distance, 1);
