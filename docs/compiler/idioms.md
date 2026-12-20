@@ -780,6 +780,9 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   Retail reloading a union field after a store to another field of the same struct means the union was
   written through a pointer local (`VARIPTR *buffer = &world->giz_buffer;`, micro-tested;
   `GizmoPushBlockInitAndReset`).
+- Retail `fstp dword [esp+N]; fld dword [esp+N]` on a call result right before the epilogue means the
+  returned float is one variable assigned in both arms of an `if`/`else` and returned once after the
+  join; an early `return length;` in the first arm keeps the result in st(0) (`BezierLineLength` exact).
 
 ## Unexplained
 

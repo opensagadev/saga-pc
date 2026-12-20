@@ -4410,10 +4410,10 @@ f32 BezierLineLength(VuVec &start, VuVec &first_control, VuVec &end, VuVec &seco
         length = BezierLineLength(start, points[1], points[5], points[3]);
         length += BezierLineLength(points[5], points[4], end, points[2]);
         bezierline_depth--;
-        return length;
+    } else {
+        VuVec chord = start - end;
+        length = NuFsqrt(chord.x * chord.x + chord.y * chord.y + chord.z * chord.z);
     }
-    VuVec chord = start - end;
-    length = NuFsqrt(chord.x * chord.x + chord.y * chord.y + chord.z * chord.z);
     return length;
 }
 
