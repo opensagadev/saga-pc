@@ -593,7 +593,10 @@ void Player_ToggleCharacter(GAMEOBJECT *object, i32 direction, i32 sound) {
         }
         if (BonusArea == 0 || VehicleArea == 0) {
             if ((GCDataList[id].flags_090 & CHARACTER_RUNTIME_EXTRA_TOGGLE) != 0) {
-                if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 || Cheats_CheckFlags(CHEAT_EXTRA_TOGGLE) == 0) {
+                if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
+                    goto next_character;
+                }
+                if (Cheats_CheckFlags(CHEAT_EXTRA_TOGGLE) == 0) {
                     goto next_character;
                 }
             } else {
