@@ -11297,16 +11297,19 @@ extern "C" {
     }
 
     void NuHtmlHLineGraph(char *title, i32 width, i32 height, i32 *values, i32 count, i32 maximum, char **labels) {
-        char text[256];
         f32 width_f;
         i32 quarter_width;
+        char text[256];
+        i32 maximum_local = maximum;
         i32 tick_width;
         i32 label_width;
+        i32 row;
         f32 scale;
         i32 quarter;
         i32 tick;
         i32 next_value;
-        i32 row;
+        i32 count_local = count;
+        double percent;
         sprintf(text,
                 "<TABLE bgColor=white height=16 width=%d cellSpacing=0 cellPadding=\"1\" "
                 "border=1><TR><TD><Center>%s</Center></TD></TR></TABLE>\r\n",
@@ -11322,8 +11325,9 @@ extern "C" {
         width_f = (f32)width;
         quarter_width = (i32)(width_f * 0.88f * 0.25);
         label_width = (i32)(width_f * 0.12f);
-        tick_width = (i32)(quarter_width / 600.0 * 100.0);
-        scale = (f32)(quarter_width * 4) / maximum;
+        percent = quarter_width / 600.0 * 100.0;
+        tick_width = (i32)(percent);
+        scale = (f32)(quarter_width * 4) / maximum_local;
         sprintf(text,
                 "<TD width=\"%d%%%%\" bgColor=gray Align=right><DIV style=\"FONT-SIZE: 10pt; WIDTH: "
                 "10pt;\">%d</DIV></TD>\r\n",
@@ -11331,7 +11335,7 @@ extern "C" {
         NuHtmlWrite(text);
         setpoint((f32)values[0] * scale);
         setnextpoint((f32)values[0] * scale, 8.0f);
-        quarter = maximum / 4;
+        quarter = maximum_local / 4;
         next_value = 1;
         for (tick = 1; tick <= 4; ++tick) {
             sprintf(text,
@@ -11342,7 +11346,7 @@ extern "C" {
         }
         sprintf(text, "</TD></tr></TABLE>");
         NuHtmlWrite(text);
-        for (row = 0; row < count; ++row) {
+        for (row = 0; row < count_local; ++row) {
             i32 line;
             sprintf(text,
                     "<TABLE  BORDER=0 CELLPADDING=0 CELLSPACING=0><TD width=\"12%%%%\" height=30 bgColor=lightgrey> "
@@ -11357,7 +11361,7 @@ extern "C" {
                 if (getnextdatapoint(&value, &delta) < 0) {
                     setnextpoint((f32)values[next_value++] * scale, 17.0f);
                     getnextdatapoint(&value, &delta);
-                    if (row + 1 == count) {
+                    if (row + 1 == count_local) {
                         dx = 0.0f;
                     }
                 }
