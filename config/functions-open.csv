@@ -563,7 +563,7 @@ address,name,tried,lead
 0x006d9df0,InputEnumDevices@8,12-19 b2: DirectInput arm moved inside the free-port test of the search loop (retail has no port >= 10 test after the loop): A4 -> B1,"B1: retail keeps instance in EBP and computes lea ecx,[ebp+4] for create_device; length lives in a stack slot ([esp+0x60]); caps stores order differs (pov/axis bytes)"
 0x006da560,??0PC_INPUT_RUNTIME@@QAE@XZ,"keyboard_state = NULL after either memset (99.29, worse)","D0: the auxiliary_bindings memset address gets eax in retail (turn 5 of the scratch rotation would be ecx, as ours); one scratch decision"
 0x006daa40,?ReadSample@PC_INPUT_RUNTIME@@QAEHHPAE0000000PAI0PAH@Z,,
-0x006dbb30,NuInitHardware,12-20: case NUAPI_SETUP_END: break; (same code),"selector switch: retail = one direct 84-entry jump table over 0..0x53 (no sub 4, no byte index table; 40 distinct targets, same 64 case labels as ours); ours = byte index table + table from 4. Retail frame 0x40 larger and a stack local reloaded into ecx at the loop top. What makes VC8 pick the direct table not found"
+0x006dbb30,NuInitHardware,"12-20: case NUAPI_SETUP_END: break; (same code); 12-20: one body per case label (Android form) + case NUAPI_SETUP_END: continue: 86.59 -> 90.92 (direct table from 0 as retail, kept)","left: retail frame 0x44 larger (stack bytes 0x9c..0xd4 never addressed directly) and its locals in another slot order; MenuAppliedAspect stored twice in ours, once in retail"
 0x006deac0,fun_006deac0,,
 0x006e0320,?UpdateGeometry@PC_NATIVE_DEBUG_STATE@@QAEXXZ,,
 0x006e2d20,?BuildDefaultPoolResources@PC_DEVICE_BACKEND@@QAEXXZ,,zero constant in EBX (ours) vs EBP (retail; EBX = &depth_surface); two retail-only branches further down not looked at

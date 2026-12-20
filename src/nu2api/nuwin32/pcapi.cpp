@@ -127,6 +127,8 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, i32 allocate, ...) 
     do {
         selector = va_arg(args, i32);
         switch (selector) {
+            case NUAPI_SETUP_END:
+                continue;
             case NUAPI_SETUP_ANIMATIONCOUNT:
                 animation_count = va_arg(args, i32);
                 break;
@@ -140,25 +142,65 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, i32 allocate, ...) 
                 hostfs = va_arg(args, i32);
                 break;
             case NUAPI_SETUP_CDDVDMODE:
+                va_arg(args, i32);
+                break;
             case NUAPI_SETUP_GLASSRPLANE:
+                va_arg(args, i32);
+                break;
             case NUAPI_SETUP_TEXFILTERMODE:
+                va_arg(args, i32);
+                break;
             case NUAPI_SETUP_ENABLE_PROFILE:
+                va_arg(args, i32);
+                break;
             case NUAPI_SETUP_FLICKERFIX:
+                va_arg(args, i32);
+                break;
             case NUAPI_SETUP_SWAPMODE:
+                va_arg(args, i32);
+                break;
             case NUAPI_SETUP_ZMODE:
+                va_arg(args, i32);
+                break;
             case NUAPI_SETUP_IOPSTEREOSIZE:
+                va_arg(args, i32);
+                break;
             case NUAPI_SETUP_IOPMONOSIZE:
+                va_arg(args, i32);
+                break;
             case NUAPI_SETUP_IOPDATASIZE:
+                va_arg(args, i32);
+                break;
             case NUAPI_SETUP_FRAMEBUFFERDEPTH:
+                va_arg(args, i32);
+                break;
             case 54:
+                va_arg(args, i32);
+                break;
             case 55:
+                va_arg(args, i32);
+                break;
             case 59:
+                va_arg(args, i32);
+                break;
             case 69:
+                va_arg(args, i32);
+                break;
             case 70:
+                va_arg(args, i32);
+                break;
             case 71:
+                va_arg(args, i32);
+                break;
             case 72:
+                va_arg(args, i32);
+                break;
             case 73:
+                va_arg(args, i32);
+                break;
             case 75:
+                va_arg(args, i32);
+                break;
             case 78:
                 va_arg(args, i32);
                 break;
@@ -179,8 +221,17 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, i32 allocate, ...) 
                 stream_size = va_arg(args, i32);
                 break;
             case NUAPI_SETUP_TB:
+                va_arg(args, i32);
+                va_arg(args, i32);
+                break;
             case NUAPI_SETUP_SCREENPOS:
+                va_arg(args, i32);
+                va_arg(args, i32);
+                break;
             case NUAPI_SETUP_FILEPARSER:
+                va_arg(args, i32);
+                va_arg(args, i32);
+                break;
             case 53:
                 va_arg(args, i32);
                 va_arg(args, i32);
@@ -277,7 +328,11 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, i32 allocate, ...) 
                 supplied_window = va_arg(args, HWND);
                 break;
             case 56:
+                va_arg(args, i32);
+                continue;
             case 57:
+                va_arg(args, i32);
+                continue;
             case 58:
                 va_arg(args, i32);
                 continue;

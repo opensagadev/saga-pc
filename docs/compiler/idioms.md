@@ -173,6 +173,15 @@ default:` or no `case 0` gives a decrement chain (`GizSpecial_GetOutputName`, `P
 case that returns (`case 0: return;`) where the others break also gives the `sub eax, 0; je` step
 (`EdFileFillBuffer`).
 
+Large tables, measured: VC8 picks the table form from the case targets that exist when it lowers
+the switch, before identical case bodies are merged. Labels stacked on one body (`case A: case B:
+va_arg(args, i32); break;`) count as one target and give a byte index table (`movzx edx, byte ptr
+[eax + T]` then `jmp [edx*4 + J]`); the same labels each with their own copy of the body give a direct
+`jmp [eax*4 + J]` table, and the copies are merged later, so the table entries still share targets.
+The table starts at the lowest case value (`lea eax, [ecx - 4]`) unless a case 0 survives to the
+lowering: `case 0: break;` is dropped as a default, `case END: continue;` in a `do { } while (tag !=
+END)` loop is kept and makes a table from 0 with no subtraction (`NuInitHardware`).
+
 **I31: parentheses steer x87 operand order.** A parenthesised sub-expression is evaluated as written:
 `det = (a * A) - (b * B) + (c * C);` made `NuMtxInvRSSH` exact. Redundant parentheses around casts also
 move code, but nothing in the source would explain them, so they were not kept. Rule in `idiomfix.py
