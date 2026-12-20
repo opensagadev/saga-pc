@@ -1134,9 +1134,9 @@ extern "C" {
                     red = (i32)(255.0 - time_spill / 0.375 * 255.0);
                     meleeTarg_scaleSize[i] = SeekLinearF(meleeTarg_scaleSize[i], 0.0f, 0.1f);
                 } else if (time < 0.625f) {
-                    meleeTarg_localCount[i] = counts[i];
-                    red = 0;
                     green = 255;
+                    red = 0;
+                    meleeTarg_localCount[i] = counts[i];
                 } else if (time < 1.0f) {
                     green = (i32)(255.0 - (time - 0.5) * 2.0 * 255.0);
                     red = (i32)((time_spill - 0.5) * 2.0 * 255.0);
