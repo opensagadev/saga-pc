@@ -3686,12 +3686,11 @@ extern "C" void PostShadowComputeFrustumCube(const NUCAMERA *camera, NUVEC4 *cor
     OccluderVertexSet(&corners[1], -width, height, camera->near_clip, 1.0f);
     OccluderVertexSet(&corners[2], width, height, camera->near_clip, 1.0f);
     OccluderVertexSet(&corners[3], width, -height, camera->near_clip, 1.0f);
-    /* Each far corner goes through its own XYZ scratch (every unwritten fourth word is reloaded, so the four
-       copies do not share one loop variable); the original copies that unwritten word. */
-    POST_SHADOW_FAR_CORNER(corners, far_scale, 0);
-    POST_SHADOW_FAR_CORNER(corners, far_scale, 1);
-    POST_SHADOW_FAR_CORNER(corners, far_scale, 2);
-    POST_SHADOW_FAR_CORNER(corners, far_scale, 3);
+    /* operator* leaves w unwritten, and Set copies that word too. */
+    corners[4].Set(corners[0] * far_scale);
+    corners[5].Set(corners[1] * far_scale);
+    corners[6].Set(corners[2] * far_scale);
+    corners[7].Set(corners[3] * far_scale);
     NUMTX matrix;
     NuAnimMtxCopyPrivate(&matrix, &camera->mtx);
     for (i32 i = 0; i < 8; ++i) {
