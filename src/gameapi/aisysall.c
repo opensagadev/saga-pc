@@ -4980,8 +4980,9 @@ static i32 RowMoveWander(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT 
     NuVecRotateY(&rotated, &offset, row->rotation);
     NuVecAdd(&centre, &rotated, &row->position);
     if (!(row->flags & 2u)) {
-        if (row->next_connection == row->path_info.connection) {
-            node = &row->path_info.path->nodes[row->next_connection->node_indices[row->path_info.direction == 0]];
+        AIPATH *path = row->path_info.path;
+        if (row->path_info.connection == row->next_connection) {
+            node = &path->nodes[row->path_info.connection->node_indices[row->path_info.direction == 0]];
             distance = NuVecXZDistSqr(&row->position, &node->position, &rotated);
             if (distance < node->radius_squared) {
                 for (i = 0; i < group->row_count; ++i) {
@@ -5011,7 +5012,7 @@ static i32 RowMoveWander(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT 
                 return 1;
             }
         } else {
-            nodes = row->path_info.path->nodes;
+            nodes = path->nodes;
             node = &nodes[row->next_connection->node_indices[0]];
             other = &nodes[row->next_connection->node_indices[1]];
             distance = NuInfiniteLineToPointDistSqr(&node->position, &other->position, &centre);

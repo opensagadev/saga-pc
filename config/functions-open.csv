@@ -101,7 +101,7 @@ address,name,tried,lead
 0x00487ca0,TagCharacter,,
 0x00488770,TakeOverCode,,
 0x00489150,MakeFreePlayModelList,,"two residues: the LOSTTEMPLE_ADATA global load lands in edi early in retail; CharCategory[index] addressing is [pointer + offset] in retail, [offset + pointer] in ours"
-0x0048afe0,LoadAreaData,,
+0x0048afe0,LoadAreaData,,"B3: retail keeps 0x10 in edi for the three render_flags |= 0x10; area==-1 path calls AreaSelectModelListsPrivate with or edi,-1 (constant split), one CharacterDataLoad = 2 store where ours has two"
 0x0048b540,LoadAreaCharacters,,
 0x004903f0,?Levers_Draw@@YAXPAX0M@Z,,
 0x00491380,LSW_Hub_InitAI,,
@@ -204,7 +204,7 @@ address,name,tried,lead
 0x00518210,AISysProcess,"12-20 locator loop reads locator->path_info.path/connection at each use (retail field re-reads): B18 -> B2, objdiff 98.62 -> 95.68; path local 93.87 B20, connection local no change, start/end before test 82.45","retail keeps idx0*0x5c CSE in EBP for start, mov ebx,edx nodes copy, frame 0x4c vs 0x48 (one more 4-byte slot)"
 0x0051b1f0,WithinConnection,,
 0x0051ba10,AISysGetPathPosEx,,
-0x0051c6a0,RowMoveWander,,
+0x0051c6a0,RowMoveWander,function-scope path local: same as block,"B2 -> D0 99.36 kept: compare path_info.connection == next_connection, index through path_info.connection (sibling RowMoveTowards form), AIPATH *path read once before the arms. Left: scratch rotation (path eax vs retail edx)"
 0x0051d7b0,AIMoveToDestination,,
 0x0051e910,AIRetreatFromDestinationPath,,
 0x0051fc60,CheckAIMessage,,
@@ -293,7 +293,7 @@ address,name,tried,lead
 0x005a7120,?GizPush_GetOutput@@YAHPAUgizmo_s@@HH@Z,,
 0x005a7a00,GizmoPushBlockInitAndReset,,
 0x005a9d40,UpdateMiniSnowTroopers,,
-0x005aa7f0,DrawMiniSnowTroopers,,
+0x005aa7f0,DrawMiniSnowTroopers,&teams[team_index] in the loop: B28 worse,"B3: retail saves ebp (zero in ebp) and reads world from the stack, ours keeps world in ebx and zero in esi"
 0x005ac080,GizTurrets_Update,NuVecDistSqr called in each switch case and the opponent if-else closed right after the switch with a target_position null test wrapping the rest: block layout now as retail; player flag as a local set by an if at both intercept calls; speed read into a local at the muzzle call; secondary matrix arm first; rotate sound position pointer local; scatter and sound muzzle zeros in else arms; NuAngAdd argument and NuFsqrt result in locals: distance 23 to 10. No change at 10: int home_yaw; fallback store order; target_velocity zeroed later; target_position nulled in default and else arms.,Only register allocation is left. Retail keeps bolt_type in ebx up to the first intercept call with home_yaw in edi and target_velocity zeroed in esi at the top of the no-controller branch; ours spills bolt_type and keeps a zero register from the top instead. Find which later statement makes the compiler prefer the zero register (bisect the player flag locals and the position pointer local). Then bolt_type spread is read from memory twice in retail but cached by ours and the pitch rotate tail after NuMtxMul is not merged in retail.
 0x005b1ee0,LoadEditorSplines,,
 0x005b2380,Movies_ConfigureList,,
@@ -330,7 +330,7 @@ address,name,tried,lead
 0x005d2c70,?TextureAnimationCrossReferencePrivate@@YAXHPAUPC_TEXTURE_ANIM_ENV@@@Z,,
 0x005d2d10,NuTexAnimEnvProc,"Android form (cases break, one shared clamp tail after the loop): 90.05, worse; WAIT falling into END: same code","only the last tail differs: retail pops ebp before the jge (epilogue scheduled into the clamp), ours after"
 0x005d36d0,NuHGobjEval,,
-0x005d49b0,NuHGobjRndrRandShadowSurfacePoints,,
+0x005d49b0,NuHGobjRndrRandShadowSurfacePoints,i16 *slot = &counts[index] pointer local: same code,B3: retail tests counts[index] in si but re-reads n with movsx [lea'd address] after the matrix call; ours keeps it in ebx
 0x005d5500,NuCameraBuildClipPlanes,,
 0x005d59b0,NuCameraClipTestExtentsGeneric,,
 0x005d69a0,NuCameraClipTestExtentsAxisAligned,,
@@ -511,7 +511,7 @@ address,name,tried,lead
 0x0068f940,NewTerrainScaleYMask,,
 0x00690f60,edgraLoadPage,,
 0x00695950,?Process@NuMusic@@QAEXM@Z,,
-0x00696fa0,?LoadWavSample@SoundVoiceManagerPC@@QAEHPBDH@Z,,
+0x00696fa0,?LoadWavSample@SoundVoiceManagerPC@@QAEHPBDH@Z,,"B3: name/index in ebx/esi swapped vs retail; WavReader reader slot lowest in retail (esp+0x1c), ours 0x54"
 0x00697bc0,PCSoundSampleWorker@4,,
 0x006992c0,?FillBuffer@SoundQueue@@QAEHHI@Z,,
 0x0069a680,?Read@WavReader@@UAEJPAXIPAI@Z,,
@@ -533,7 +533,7 @@ address,name,tried,lead
 0x006c3240,?Update@EdInputContext@@QAEXPAUnucamera_s@@PAUFRAME_PAD@@M_N@Z,,
 0x006c4600,?SelectAxis@EdManipulator@@QAEHAAUEdInputContext@@AAUVuVec@@11PAUVuMtx@@@Z,,
 0x006c49b0,?DrawAxis@EdManipulator@@QAEXAAUVuVec@@PAUVuMtx@@@Z,,
-0x006c5190,?SelectRotator@EdManipulator@@QAEHAAUEdInputContext@@AAUVuVec@@1@Z,,
+0x006c5190,?SelectRotator@EdManipulator@@QAEHAAUEdInputContext@@AAUVuVec@@1@Z,VuVec copies of point and/or normal: distance 9-17 worse,"B3: retail frame 0x20 larger (two more 16-byte temporaries?), field +0x0 read 14 vs 13, +0xc 1 vs 2"
 0x006c7660,?GenLinearPoints@SplineObject@@QAEXXZ,point = knot->position (85.6); += forms identical,same x87 operand key as GenBezierPoints
 0x006c7730,?GenBezierPoints@SplineObject@@QAEXXZ,point.y = point.y + height / height + point.y (identical),"x87 operand key: tmp for height is mod 4 = 3 (c2trace operands), retail evaluates point.y first"
 0x006c8260,?BeginBlock@EdFileInputStream@@UAEPBDPBD@Z,,
