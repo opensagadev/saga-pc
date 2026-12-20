@@ -137,13 +137,6 @@ struct edui_separator_s {               // size 0x4c
     i32 (*interact)(edui_interact_s *); // 0x48
 };
 
-struct EDUI_COLOUR_CLIPBOARD { // size 0x10
-    f32 hue;                   // 0x0
-    f32 saturation;            // 0x4
-    f32 value;                 // 0x8
-    f32 gray;                  // 0xc
-};
-
 typedef union edui_gradient_colour_u { // size 0x4
     u32 word;
     u8 channel[4];
@@ -1192,9 +1185,10 @@ i32 eduicbRenderSel(eduimenu_s *unused_menu, eduiitem_s *item, i32 x, i32 y, i32
     return height;
 }
 
-extern "C" {
-    EDUI_COLOUR_CLIPBOARD EduiColourClipboard = {0.0f, 0.0f, 0.0f, 0.0f};
-}
+static f32 cliph;
+static f32 clips;
+static f32 clipv;
+static f32 clipg;
 
 extern "C" i32 eduicbRenderSelWithClipColour(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32 selected) {
     i32 height = (i32)(NuQFntHeight(edui_font) * 1.25) >> 3;
@@ -1210,9 +1204,9 @@ extern "C" i32 eduicbRenderSelWithClipColour(eduimenu_s *menu, eduiitem_s *item,
     f32 green;
     f32 blue;
     if (item->type == EDUIITEM_GRAD_PICK) {
-        eduiHSVToRGB(EduiColourClipboard.hue, EduiColourClipboard.saturation, EduiColourClipboard.value, red, green, blue);
+        eduiHSVToRGB(cliph, clips, clipv, red, green, blue);
     } else {
-        eduiHSVToRGB(0.0f, 0.0f, EduiColourClipboard.gray, red, green, blue);
+        eduiHSVToRGB(0.0f, 0.0f, clipg, red, green, blue);
     }
     i32 colour = ((u32)(blue * 255.0) << 16) + ((u32)(green * 255.0) << 8) + (u32)(red * 255.0) + 0x80000000;
     EduiDrawGradientSpan(x + width - 45, y, 40, height, colour, colour, 0.0f, 1.0f);
@@ -7340,14 +7334,13 @@ extern "C" void cbgpcfgCopy(eduimenu_s *menu, eduiitem_s *item, u32 value) {
     edui_gradient_pick_s *picker = (edui_gradient_pick_s *)item->data_ptr;
     edui_gradient_node_s *stage = picker->selected_stage;
     if (stage != NULL) {
-        i32 type = item->type;
-        if (type == EDUIITEM_GRAD_PICK) {
-            EduiColourClipboard.hue = stage->hue;
-            EduiColourClipboard.saturation = stage->saturation;
-            EduiColourClipboard.value = stage->value;
+        if (item->type == EDUIITEM_GRAD_PICK) {
+            cliph = picker->selected_stage->hue;
+            clips = picker->selected_stage->saturation;
+            clipv = picker->selected_stage->value;
         }
-        if (type == EDUIITEM_GREY_GRAD_PICK) {
-            EduiColourClipboard.gray = stage->value;
+        if (item->type == EDUIITEM_GREY_GRAD_PICK) {
+            clipg = picker->selected_stage->value;
         }
         if (picker->copy != NULL) {
             picker->copy(menu, item, value);
@@ -7362,10 +7355,10 @@ extern "C" void cbgpcfgPaste(eduimenu_s *menu, eduiitem_s *item, u32 value) {
     edui_gradient_node_s *stage = picker->selected_stage;
     if (stage != NULL) {
         if (item->type == EDUIITEM_GRAD_PICK) {
-            eduiGradStageSetHSV(stage, EduiColourClipboard.hue, EduiColourClipboard.saturation, EduiColourClipboard.value);
+            eduiGradStageSetHSV(stage, cliph, clips, clipv);
         }
         if (item->type == EDUIITEM_GREY_GRAD_PICK) {
-            eduiGradStageSetHSV(picker->selected_stage, 0.0f, 0.0f, EduiColourClipboard.gray);
+            eduiGradStageSetHSV(picker->selected_stage, 0.0f, 0.0f, clipg);
         }
         if (picker->paste != NULL) {
             picker->paste(menu, item, value);

@@ -175,7 +175,7 @@ address,name,tried,lead
 0x004efa40,NuAllocManagerAllocate,read only,"retail keeps size in EAX (the size == 0 return reuses it as NULL), ours ECX plus xor eax; size + 16 hoisted before the push in retail; register choice"
 0x004f37c0,NuPPUnpack,,
 0x004f8940,NuStrICmpWC,,
-0x004f9460,ParseCommandLine,,
+0x004f9460,ParseCommandLine,"12-20: Android form on the argc/argv globals with the NuFileError checks (92.50->70.00), char *text local for the NULL test and first compare (same code)",Only difference: ours keeps *argument in ebx across the first NuStrICmp call (extra push ebx); retail tests it in eax and reloads [esi] for the PADPLAY compare. So retail did not CSE the load across the same-unit call
 0x004f9940,NuFileInitEx,,
 0x004fbb40,NuDatOpenEx,"12-19 b2: one buffering restore + return NULL for both failure paths (A8 -> B3; objdiff shows 8% from a shifted jump, structure fine); early 'if (arena == NULL) return' form worse (A9)","B3: retail places the arena == NULL failure block right after the inlined NuStrCpy loop (ours at the end); name_storage computed in place of name_len (add eax,0x10)"
 0x004febb0,bgPostRequestV,do_fn/ack_fn stores before the bitfield clear (Android order) 98.11 -> 95.66,retail loads do_fn/ack_fn args before the and on the volatile bitfield word; scheduling only
@@ -445,7 +445,6 @@ address,name,tried,lead
 0x00626320,eduicbRenderExpander,,
 0x00626b50,eduiMenuRender,,
 0x00627da0,eduiAddTextPickEntEx,"inliner trace: eduiMenuAttach straight-line site weight 1, cost 66 < 74 = inlined (retail calls it); source already as Android",retail calls eduiMenuAttach here though cost 66 < 74; something raises retail's cost (callee loop share or caller budget); unknown
-0x006287f0,cbgpcfgCopy,,
 0x0062e9b0,UpdateAnimPacket,separate model/packet guards: identical code,"retail keeps the zero in ECX at entry (backwards in EBP) and pushes EBX late for paused (home = model's parameter slot); ours keeps zero in EBX from the entry, so EBX is pushed at entry and the guard returns merge (7 vs 6 returns). Constant-register cause, see registers.md"
 0x0062f520,BlendRootFn,swap source_motion/target_motion declarations (no change),"slots only: every local sits 12 bytes higher in retail; retail has one 12-byte local below all others (likely blended_offset, ours highest with 4 refs)"
 0x0062fbf0,APIDrawCharacterModel,,

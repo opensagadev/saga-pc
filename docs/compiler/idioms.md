@@ -700,6 +700,11 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   local computed once (`f32 complement = 1.0f - t;`); a plain variable argument such as `t` is not stored
   (`BezierLineLength` with t 75 -> 94, `BezierLinePos` 80 -> 97; `VuVecMake(s0 * scale, ...)` rather than
   `top_s` locals in `EdDrawPolyCylinder`, 88 -> 94).
+- Two `if (type == 7)` / `if (type == 8)` tests on one register without the jump from the first arm past
+  the second test (ours threads that jump): the type is the field read twice (`item->type`), which VC8
+  loads once but does not thread, not an `i32 type` local. A register copy of a pointer (`mov edx, ecx`)
+  in one arm can be that arm reading the pointer field again (`picker->selected_stage->hue`) instead of
+  the local that holds it (`cbgpcfgCopy` exact, the same form as its exact sibling `cbgpcfgPaste`).
 
 ## Unexplained
 
