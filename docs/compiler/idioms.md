@@ -737,6 +737,12 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   u16 local and the local passed (`u16 angle = qrand(); NuVecRotateY(..., angle);`); a `(u16)` cast at
   the argument gives one `movzx` (`GizForces_Update` B 3 -> 2; `Text_LoadAndFixUpStrings` C -> D with
   `u16 character = *word;` for a u8 byte passed to a u16 parameter: `movzx ax, al; movzx eax, ax`).
+- A 16-bit load into a register (`mov dx, word ptr [...]`) that is then tested (`test dx, di`) where ours
+  tests memory (`test word ptr [...], di`) or zero-extends (`movzx edx, word ptr`): a volatile u16 read.
+  VC8 never folds a volatile load into the test; `& (u16)mask` makes the test 16-bit
+  (`PCSoundSampleWorker`, the bit array shared with the mixer thread: 98.64 -> 99.20 with
+  `((volatile u16 *)PCSoundMixDestination)[i / 16] & (u16)(1 << (i & 15))`, not landed because the
+  volatile ceilings are full).
 
 ## Unexplained
 
