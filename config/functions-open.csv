@@ -346,7 +346,7 @@ address,name,tried,lead
 0x005dee40,NuDisplaySceneDestroy,,
 0x005dfe80,NuDisplayListBurstRndrSpecial,"12-20: first and last item pointers as list->items++ then list->items - 1 (sibling DisplayListProcessGeomPC form, lea -0x10): distance 6 to 2, 87.91 to 93.86 (kept)","left: registers and layout: retail keeps object in a stack slot and ebx during the clip-range skip loop (mov ebx, ecx after the step) and reads handle from its slot for the scene load; the count-arm store and loop alignment jumps follow"
 0x005e0bd0,UpdateMaterialClipBitsPC,,
-0x005e1170,DrawAlphaGrid,,
+0x005e1170,DrawAlphaGrid,,"slots only (180 spots, first: x0 retail esp+0x34 ours 0x3c): c2trace slots shows ties among x0/y0/x1 (11 refs), near/far_angle and far_scale (10), scale/angle_delta and y1 (9); the slot each gets follows the sort order inside a tie"
 0x005e2920,NuRndrArenaAddCylinderVolume,,
 0x005e3b50,NuRndrArenaAddEllipsoidVolume,12-20: analysed only,"Stack only: retail frame 0x27c vs 0x25c, v at +0x20, centre lower; retail has two unreferenced blocks (16 and 36 bytes = a NUVEC4 and a NUVEC[3] whose uses were optimised away, e.g. out-params of an inlined helper). Sibling NuRndrArenaAddCylinderVolume also 0x38 short (0x2b0 vs 0x278): look for a shared inline helper both used"
 0x005e4280,NuRndrArenaAddEdgeVolumes,,
