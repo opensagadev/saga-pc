@@ -560,6 +560,9 @@ in a local of its own, `Action_FaceLocator`; an expression more in front of the 
   switch over steps, put each arm's angle assignments after its blend expression (`RedBrick_Alt_Draw`).
   A value copied to several floats with no `blend` local is assigned to the first target and the others
   copy that target (`title_alpha = ...; cheat_alpha = title_alpha; ...`).
+- A constant vector global (`v000`) whose components retail keeps in ESI/EDI/EBP for several by-value
+  calls, in the reverse order to ours (z in ESI): the global is passed directly at each call, with no
+  local copy (`GameCameraMakeMiniCut3`).
 - `movzx eax, byte; and eax, 1; je; ... mov eax, 1` is an int-returning helper expanded in place (`which
   == 0 ? descriptor->shadow_set & 1 : 0`), not `(x & 1) != 0` (`test byte, 1`).
 - A byte field stored from `mov eax, 1 / xor eax, eax` then `mov byte [field], al` (ours `mov al, 1`) is

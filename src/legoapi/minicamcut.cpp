@@ -571,7 +571,6 @@ void Minicam_Update(void) {
 void GameCameraMakeMiniCut3(u32 flags, float distance, i32 pitch, i32 yaw, i32 roll, void *focus, i32 target_guid, NUVEC *position,
                             float start_time, float blend_in_time, float end_time, float blend_out_time, float blend_time, float hold_time,
                             float max_time, i32 borders, NUGSPLINE *spline, i8 mode, i8 easing) {
-    NUVEC command_origin;
     f32 remaining_duration;
     GameCam->blend_time = 0.0f;
     if (flags & MINICUT_START_TIME) {
@@ -601,38 +600,37 @@ void GameCameraMakeMiniCut3(u32 flags, float distance, i32 pitch, i32 yaw, i32 r
         blend_time = 0.0f;
         flags |= MINICUT_BLEND_TIME;
     }
-    command_origin = v000;
     if (flags & MINICUT_TARGET) {
-        Minicam_AddCommand(MINICAM_COMMAND_FOCUS, 0.0f, 0, focus, command_origin);
+        Minicam_AddCommand(MINICAM_COMMAND_FOCUS, 0.0f, 0, focus, v000);
     }
     if (flags & MINICUT_CAMERA_POSITION) {
         Minicam_AddCommand(MINICAM_COMMAND_POSITION, 0.0f, 0, NULL, *position);
     } else if (flags & MINICUT_ATTACH_TO_SPLINE) {
-        Minicam_AddCommand(MINICAM_COMMAND_SPLINE, 0.0f, 0, spline, command_origin);
+        Minicam_AddCommand(MINICAM_COMMAND_SPLINE, 0.0f, 0, spline, v000);
     } else if (flags & MINICUT_RANGE) {
-        Minicam_AddCommand(MINICAM_COMMAND_DISTANCE, distance, 0, NULL, command_origin);
+        Minicam_AddCommand(MINICAM_COMMAND_DISTANCE, distance, 0, NULL, v000);
     }
     if (flags & MINICUT_CONT_ROTX) {
-        Minicam_AddCommand(MINICAM_COMMAND_PITCH_RATE, 0.0f, pitch, NULL, command_origin);
+        Minicam_AddCommand(MINICAM_COMMAND_PITCH_RATE, 0.0f, pitch, NULL, v000);
     } else if (flags & MINICUT_ROTX) {
-        Minicam_AddCommand(MINICAM_COMMAND_PITCH, 0.0f, pitch, NULL, command_origin);
+        Minicam_AddCommand(MINICAM_COMMAND_PITCH, 0.0f, pitch, NULL, v000);
     }
     if (flags & MINICUT_CONT_ROTY) {
-        Minicam_AddCommand(MINICAM_COMMAND_YAW_RATE, 0.0f, yaw, NULL, command_origin);
+        Minicam_AddCommand(MINICAM_COMMAND_YAW_RATE, 0.0f, yaw, NULL, v000);
     } else if (flags & MINICUT_ROTY) {
-        Minicam_AddCommand(MINICAM_COMMAND_YAW, 0.0f, yaw, NULL, command_origin);
+        Minicam_AddCommand(MINICAM_COMMAND_YAW, 0.0f, yaw, NULL, v000);
     }
     if (flags & MINICUT_CONT_ROTZ) {
-        Minicam_AddCommand(MINICAM_COMMAND_ROLL_RATE, 0.0f, roll, NULL, command_origin);
+        Minicam_AddCommand(MINICAM_COMMAND_ROLL_RATE, 0.0f, roll, NULL, v000);
     }
     if (flags & MINICUT_ROTZ) {
-        Minicam_AddCommand(MINICAM_COMMAND_ROLL, 0.0f, roll, NULL, command_origin);
+        Minicam_AddCommand(MINICAM_COMMAND_ROLL, 0.0f, roll, NULL, v000);
     }
     if (mode != -1) {
-        Minicam_AddCommand(MINICAM_COMMAND_MODE, 0.0f, mode, NULL, command_origin);
+        Minicam_AddCommand(MINICAM_COMMAND_MODE, 0.0f, mode, NULL, v000);
     }
     if (easing != -1) {
-        Minicam_AddCommand(MINICAM_COMMAND_EASING, 0.0f, easing, NULL, command_origin);
+        Minicam_AddCommand(MINICAM_COMMAND_EASING, 0.0f, easing, NULL, v000);
     }
 
     if ((flags & MINICUT_RANGE) && (flags & MINICUT_ROTY) && blend_in_time > 0.0f && blend_time == 0.0f) {
@@ -640,15 +638,15 @@ void GameCameraMakeMiniCut3(u32 flags, float distance, i32 pitch, i32 yaw, i32 r
     }
     if ((flags & MINICUT_BLEND_TIME) && (flags & MINICUT_HOLD_TIME)) {
         if (hold_time > blend_time) {
-            Minicam_AddCommand(MINICAM_COMMAND_BLEND, blend_time, 0, NULL, command_origin);
-            Minicam_AddCommand(MINICAM_COMMAND_HOLD, hold_time - blend_time, 0, NULL, command_origin);
+            Minicam_AddCommand(MINICAM_COMMAND_BLEND, blend_time, 0, NULL, v000);
+            Minicam_AddCommand(MINICAM_COMMAND_HOLD, hold_time - blend_time, 0, NULL, v000);
         } else {
-            Minicam_AddCommand(MINICAM_COMMAND_BLEND, blend_time, 0, NULL, command_origin);
+            Minicam_AddCommand(MINICAM_COMMAND_BLEND, blend_time, 0, NULL, v000);
         }
     } else if (flags & MINICUT_BLEND_TIME) {
-        Minicam_AddCommand(MINICAM_COMMAND_BLEND, blend_time, 0, NULL, command_origin);
+        Minicam_AddCommand(MINICAM_COMMAND_BLEND, blend_time, 0, NULL, v000);
     } else if (flags & MINICUT_HOLD_TIME) {
-        Minicam_AddCommand(MINICAM_COMMAND_HOLD, hold_time, 0, NULL, command_origin);
+        Minicam_AddCommand(MINICAM_COMMAND_HOLD, hold_time, 0, NULL, v000);
     }
     if (flags & MINICUT_END_TIME) {
         remaining_duration = end_time;
@@ -666,7 +664,7 @@ void GameCameraMakeMiniCut3(u32 flags, float distance, i32 pitch, i32 yaw, i32 r
         if (remaining_duration < 0.0f) {
             remaining_duration = 0.0f;
         }
-        Minicam_AddCommand(MINICAM_COMMAND_END_TIME, remaining_duration, 0, NULL, command_origin);
+        Minicam_AddCommand(MINICAM_COMMAND_END_TIME, remaining_duration, 0, NULL, v000);
         ObstacleCamBlendOutTime = blend_out_time;
     }
     if (borders != 0) {
