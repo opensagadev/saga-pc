@@ -22299,12 +22299,14 @@ extern "C" {
                 }
             }
             for (; material != NULL; material = material->next) {
+                bool draw;
                 if (PCDeviceHardwareVertexProcessingPC == PC_SHADER_MODEL_1_1) {
-                    if (material->shader.blend_ops[0] != 255 &&
-                        material->shader.blend_ops[0] + material->shader.blend_ops[1] + material->shader.blend_ops[2] != 0) {
-                        continue;
-                    }
-                } else if (material->shader.blend_ops[0] == 255) {
+                    draw = material->shader.blend_ops[0] == 255 ||
+                           material->shader.blend_ops[0] + material->shader.blend_ops[1] + material->shader.blend_ops[2] == 0;
+                } else {
+                    draw = material->shader.blend_ops[0] != 255;
+                }
+                if (!draw) {
                     continue;
                 }
                 if (clip != 0) {
@@ -22325,9 +22327,9 @@ extern "C" {
                 if (shadow_clip != 0 && PCSpecialReflectionPass == 0 && alpha_mode != 1 && alpha_mode != 3) {
                     for (i32 light_index = 0; light_index < PCSpecialActiveShadowLights; ++light_index) {
                         PC_SPECIAL_SHADOW_LIGHT *light = PCSpecialShadowLights[light_index];
-                        u32 visible = PCSpecialShadowClipResultsPresent == 0 ? ~0u : PCSpecialShadowClipResults[light_index];
+                        i32 visible = PCSpecialShadowClipResultsPresent == 0 ? -1 : PCSpecialShadowClipResults[light_index];
                         for (i32 set = 0; set < light->active_render_set_count; ++set) {
-                            if (((visible >> (set & 31)) & 1) == 0) {
+                            if (((visible >> set) & 1) == 0) {
                                 continue;
                             }
                             NUDISPLAYLIST *list = material->shader.shadow_set > 0 ? &light->render_sets[set].shadow_lists[1]
