@@ -744,7 +744,7 @@ extern "C" {
         cubic.x = cubic.x + following->x;
         cubic.y = following->y + cubic.y;
         cubic.z += following->z;
-        sum *= fraction;
+        sum = fraction * fraction * fraction;
         cubic.x *= sum;
         cubic.y *= sum;
         cubic.z *= sum;
