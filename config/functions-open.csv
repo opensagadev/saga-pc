@@ -83,7 +83,7 @@ address,name,tried,lead
 0x0046eda0,GizPanel_MoveCode,,"retail reads flags_e20 & 0x1000 at the start of the interface branch into EDX (was clear), and at the end sets the bit when it is clear now OR was clear at the start, else returns; Android/ours test once. Source form unknown (inlined helper?)"
 0x00471650,Grabber_Update,,
 0x00476da0,Hub_UpdateFreePlaySelect,select handling rewritten as if select then switch on the selected state with the time test in each case and the state retested in case 0: distance 23 to 22 and branch count equal; held and pressed masks OR the left stick member first: 22 to 18; active player test as wrapping if instead of continue: no change; pointer local for the selected state: no change; pad pointer local: no change; select and cancel declared before previous and index: no change; one function scope player for the three loops: no change,only register allocation is left: retail keeps the constant 1 in ebx for the whole function from the first flag test and reloads it at the choosing loop end and keeps player and collection and index in memory across the loop body while ours keeps player and the pad pointer and zero in registers; so retail forms an address register for the selected state and merges the cancel sound calls. Find what raises the weight of the constant 1 or lowers that of player and zero in the choosing loop
-0x00477630,?HubDrawIconCursors@@YAXPAUcollection_build_s@@HMM@Z,,
+0x00477630,?HubDrawIconCursors@@YAXPAUcollection_build_s@@HMM@Z,"12-20: HubIconWibbleAngle[player * 2] inline (91.51->84.95), const u16 *angle pointer (92.98 but spots 28->34, SR moves to freeplay_time), ratio recomputed as Android (same code), do-while loop (same code)","Retail strength-reduces nothing in the player loop (player in [esp+0x18], every array via player*scale: add ecx,ecx then [ecx*2+HubIconWibbleAngle]); ours makes a pointer IV for &HubIconWibbleAngle[player*2] (extra frame slot 0x14 vs 0x10). Find the source form that stops VC8 strength reduction here"
 0x004778f0,Hub_LoadAndFixUpMiniKits,,
 0x00477d60,Hub_UpdateMiniKits,count[i] inline for visible local worse (98.24),"2 spots: address operand order [eax+edi] vs [edi+eax] in the pieces loop (base/index order, likely hash)"
 0x00478450,Hub_DrawMiniKits,offset = HubMiniKitViewerStep then arms modify it: 90.61 (static) / C0 90.75 (non-static),B3 -> B1 kept: step local read before the arm chain + HubMiniKitViewerStep non-static (a static one is hoisted out of the loop). Left: retail puts the +2 arm test after the x code and keeps 2.0 loaded on x87 before the loop (17 fewer x87 ops ours)
@@ -162,7 +162,7 @@ address,name,tried,lead
 0x004dbbe0,?PodSprint_InitAISpline@@YAXPAUWORLDINFO_s@@PAUPODSPRINT_AI@@PAD@Z,,
 0x004de100,?JediBInitLocator@@YAHPAUWORLDINFO_s@@PAUnuvec_s@@HPAUAILOCATOR@@M@Z,12-20: sqrt result in its own local (object identical),"B2 -> C1: scale = r / NuFsqrt(dist_sqr) (retail reads radius twice); left: ours keeps r on the x87 stack across the call (f64 spill, frame +4), retail reloads r from its slot"
 0x004e6000,ResetTrooperCannons,,
-0x004e8d50,HothBattleE_Panel,,
+0x004e8d50,HothBattleE_Panel,"12-20: Android store order (93.46->92.85), Android do-while alpha loop (84.6), (u8)(n/2)+1 (same code); residue = case 1/2 register choice (bound in ebp, id via movzx) and retail keeps fld1 on the x87 stack across the alpha loop with two stores",
 0x004e90e0,HothBattle_ManageBackgroundCreatures,,
 0x004e94c0,SpawnMeleeCreatureType,,
 0x004eaf30,EmperorFightA_Update,made the four EmperorFloor tweak floats static and read them directly instead of through f64 locals; split the 0x1001 flag test in two; nested GetSfxId in the sound call: distance 7 to 3 and group A to B. z clamp with direct statics in either operand order or with an f32 radius local gives the x clamp pattern (worse). upper = radius then += z changes nothing,x87 is equal except the z clamp upper bound: retail fld R then fld st0 then fadd [z] and ours fld R then fld [z] then fadd st1 with the f64 clamp_radius local. Rest is registers: the two route loops have world in ebx in the other loop and their blocks are laid out differently (lea count 4 against 7); WORLD is loaded before the pushes of AISysGetCharacterPathPos; Player[i] copy eax to edi before qrand
@@ -261,7 +261,7 @@ address,name,tried,lead
 0x0057c110,CutScenesLoadListed,,
 0x0057c3e0,CutScenes_Load,,
 0x0057d3a0,CutScene_DrawCharacter,,
-0x0057ef50,CutScenes_Update,,
+0x0057ef50,CutScenes_Update,12-20: analysed only,"HUB_LDATA: retail loads it into edx right after the fade and the StoppedFn call and keeps it (5 loads, PRE across the skip_level arms), ours 3; NewCutScene inlined in the else arm (0x57c970 find + list append). 77 spots of register residue (zero in ebp vs esi from entry)"
 0x00583030,Bolts_Update,,
 0x00585760,?CC_anim_start@@YAXPAUnufpar_s@@@Z,,
 0x00589ac0,CharConfig_ConfigureAll,"12-19 b2: Android arena/end/perm locals for the no-pak arm (A3 76.9% but retail pushes constants per arm, so not original; reverted)","retail = our if/else call pairs, tail merged by FgDoCommonTailMerge (one call per pass); ours keeps 3 extra copies because the game_keywords load (mov edx) is scheduled before the pushes in one copy ([esp+0x28]) and after in the other; retail keeps game_keywords in EBX plus a stack copy"
@@ -407,7 +407,7 @@ address,name,tried,lead
 0x006091c0,NuLgtArcLaserDraw,,
 0x0060a910,?RenderBloom@NuMainFilter@@QAEXXZ,width/height locals stored after the output-viewport if/else (92.65 -> 88.25),retail loads the viewport width/height into edx/eax in each arm and stores them once after the join (tail-merged stores); ours stores in each arm. Same at the CopySurfaceTarget call (texture_surface fields). Source cause unknown
 0x0060aff0,NuRndrSwapScreen,,
-0x0060b5d0,BuildDebrisVerts,,
+0x0060b5d0,BuildDebrisVerts,12-20: NULGTVERTEX without the x/y/z union (position only): no change,"Retail reloads NuDebrisVertexData after every integer store (position copy, colour) but NOT after the float u store (v and the next vertex's position reuse global+index*24); ours reloads after the float store too. Find what lets VC8 keep the global across a float store (global type, address-taken lock call, store form)"
 0x0060c6e0,NuGobjRegistryCleanup,,
 0x0060f850,?Draw@NetStats@@UAEXMMMMW4eInfo@NetSmallStats@@@Z,,12 spots: slot order of font_height/right/text_y (c2trace slots: tv807 = x + half_width CSE lives 162-230 into right)
 0x00610690,refpack,"input - source per use instead of an input_index local (86.65 -> 96.71), RefpackHashTable[hash] read in the literal arm instead of an initial_candidate local, while loop, ++literal_count first in the literal arm, command_size stored before match_offset (97.55); candidate_index = table value then copy (worse)","slot order: retail ranks maximum before the input - source temporary (ours tv has 5 refs, maximum 4); chain_limit kept in ecx for the loop test after a new best match"
@@ -559,7 +559,7 @@ address,name,tried,lead
 0x006d74e0,?SampleDevice@PC_INPUT_RUNTIME@@QAEHHPAUPC_INPUT_RAW_SAMPLE@@@Z,,
 0x006d7d80,?TranslateBindings@PC_INPUT_RUNTIME@@QAEHHPAUPC_INPUT_SAMPLE@@HPAUPC_INPUT_RAW_SAMPLE@@PAUPC_INPUT_MOUSE_RUNTIME@@PAPAE@Z,"12-19 b2: retained stores as (i16)(value > 0 ? value : 0) (retail setle/sub/and), digital ramp reads *retained in each arm (retail re-reads per arm): A9 -> C3 (89 -> 82%); split pressed / analog button test (no change)","C3: retail frame 0x40 (ours 0x3c), saves EDI not EBX; retail copies the 32767 clamp into the mouse-delta arm and keeps motion in ECX then EBX"
 0x006d8370,?CombineUiButtons@PC_INPUT_RUNTIME@@QAEIHI@Z,,"registers only (C0): retail keeps port in esi for both keyboard tests and buttons in eax until the triangle test, then in esi; c2trace pass 2 gives buttons priority 30 (esi, preference eax-2) over port -15 (eax). Needs buttons to prefer eax (return value) or port to outrank it"
-0x006d8490,?CaptureBinding@PC_INPUT_RUNTIME@@QAEXH@Z,,
+0x006d8490,?CaptureBinding@PC_INPUT_RUNTIME@@QAEXH@Z,"12-20: y arm with value[2] = 1 after the kind if/else (fuzzy +1 but setle/add form, spots 10->16)","Mouse axis arms: retail keeps kind+value stores in both x arms and both z arms (no hoist), sinks value=1 below the y kind branch (jle/mov 5/jmp/mov dl), and holds 6 (REVERSED) in dl; ours hoists every value store above its kind branch and holds 5 in dl"
 0x006d87f0,?ButtonName@PC_INPUT_RUNTIME@@QAEHHHPADHHHH0@Z,,
 0x006d8d60,?AssignBinding@PC_INPUT_RUNTIME@@QAEXHHHHHHHI@Z,,
 0x006d9120,PcInput_ScanForAnyInput,,
