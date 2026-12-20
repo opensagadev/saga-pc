@@ -743,6 +743,10 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   (`PCSoundSampleWorker`, the bit array shared with the mixer thread: 98.64 -> 99.20 with
   `((volatile u16 *)PCSoundMixDestination)[i / 16] & (u16)(1 << (i & 15))`, not landed because the
   volatile ceilings are full).
+- Retail `fcomp qword ptr [zero constant]` + `test ah, 0x41` where ours has `fldz; fcompp` +
+  `test ah, 5`: the comparison was written with the constant first (`0.0 < x`). `x > 0.0`, `x > 0` and
+  `x > 0.0f` all load the zero with `fldz` (`SmartTextEx` B 2 -> 1 with `if (0.0 < limit)`). Products on
+  both sides do not follow source order (`GameAnimSet_JumpToAnimPos` got worse when swapped).
 
 ## Unexplained
 

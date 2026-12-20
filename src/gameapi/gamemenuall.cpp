@@ -2859,7 +2859,7 @@ void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 
                     end = bytes - 1;
                 } else {
                     f64 limit = max_width;
-                    if (limit > 0.0) {
+                    if (0.0 < limit) {
                         next = begin;
                         do {
                             end = next;
