@@ -11329,9 +11329,8 @@ extern "C" {
                 "10pt;\">%d</DIV></TD>\r\n",
                 12, 0);
         NuHtmlWrite(text);
-        f32 first = (f32)values[0] * scale;
-        setpoint(first);
-        setnextpoint(first, 8.0f);
+        setpoint((f32)values[0] * scale);
+        setnextpoint((f32)values[0] * scale, 8.0f);
         quarter = maximum / 4;
         next_value = 1;
         for (tick = 1; tick <= 4; ++tick) {
