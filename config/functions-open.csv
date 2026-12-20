@@ -26,7 +26,7 @@ address,name,tried,lead
 0x00415370,UpdateCharacterIdle,Android condition order A2 82.81; requested i32 84.83; alternate i16 70.72; field read in first test 87.86,"A1: retail re-tests requested == 1 on the requested == alternate path (no jump threading), ours threads it away (15 vs 16 branches)"
 0x00416d60,TerrainPlayer,,
 0x00419550,ParaphernaliaCommunicate,"model = 0x19 early (any spot before NuMtxSetScale) fixes the mov but locator address is then not folded (add esi,ebx); source pointer local, translation copy worse",the two spots trade; register/CSE choice
-0x0041b0a0,InitPlayerAI,,
+0x0041b0a0,InitPlayerAI,12-20: analysed only,"1 spot: suit ternary else arm loads character_data into edx in retail, eax in ours (scratch rotation)"
 0x0041b420,ResetPlayer,"Android speed local with the test inside the vehicle arm (B5, retail reads speed_boost 3 times); sin index masked (no change); 0x1f8 xor moved after effect_flags (worse)",retail reloads facing_angle for the cos index (no CSE) and stores 0x1f8 after the byte clears
 0x00420920,?DrawDeadzone@PC_CONTROL_SCREEN@@QAEXMMMMMMMM@Z,,
 0x00421720,?Update@PC_CONTROL_SCREEN@@QAEHPAUFRAME_PAD@@0M@Z,buttons as u32 array of two written per step: frame equal but distance 28 to 32 alone; with sound if/else through PlaySoundCallback per arm and selected_player read into a local before the sound and label and kind read through row items each time and item pointer stepped in the pulse loop: distance 3. No change at 3: loop index at function scope; arrays declared at top; row and escape declared before device; clamp in an inline helper. Worse at 4: ternary clamp; row computed before WaitForRelease,device is the only real difference: retail keeps it in its stack slot for the whole function (test eax then store then store 0 and one reload into eax after the ftol call) while ours splits it into edi at entry. All other spots are the scratch register rotation that follows. Find what makes device a whole spill: an interfering value in edi at entry or a lower use benefit
@@ -60,7 +60,7 @@ address,name,tried,lead
 0x00447230,Action_SnapToSockPosition,"collision/initial copies chained, from collision, or from offset: all distance 2 (97.39)","retail copies the stack vector into position, then reads position x and y back from the object for collision_position with z forwarded in ecx; ours forwards all three from the stack"
 0x0044a190,Action_CreateSplineCreatures,All at distance 2 unless said: one result local returned by guard and end; i32(1) at the end; own counter for the second loop; guard split in two ifs; first_time return made 0 as a probe. Worse: guard turned into an enclosing if (3 and zero register moves to ebp); first_time as enclosing if (4 and esi pushed at entry); for (i = group_size; i > 0; i--) (3). Probe i = group_size; do while (--i != 0): retail mov eax 1 before the sub and the separate first_time exit appear but the loop entry test is lost (2 with branches 58 against 57).,Only difference: retail loads the return constant 1 into eax in front of the counter sub and returns it; the guard and loop entry jumps go to a stub mov eax 1 behind the ret. Ours keeps the immediate because the for loop entry test jumps to the return behind the loop which ties the constant piece to the code after the NuRand call where eax is busy (idiv and model). Find the source form where the loop entry test of group_size returns through the guard return and not through the return after the loop while the latch stays sub and jne.
 0x0044ac40,Action_SetRunSpeed,,
-0x0044c750,Action_SetScaleOverride,,
+0x0044c750,Action_SetScaleOverride,"12-20: value + NuStrLen(""time"") + 1 passed directly 99.96 -> 99.87 (reverted)","1 spot: retail lea ebx,[ebx+eax+1] keeps value += len + 1 in value's register (the store is live in retail), ours lea eax (dead assignment folded into a temp): something reads value after the time arm in the original"
 0x0044d5c0,Action_CycleCharacter,,
 0x00451140,Action_DynamicCameraCut,,
 0x004527e0,Action_MoveForward,,
@@ -129,7 +129,7 @@ address,name,tried,lead
 0x004a28e0,?ForcePushCode@@YAXPAUgameobject_s@@H@Z,,
 0x004a3270,FindForcePushTarget,,
 0x004a3eb0,ForcePushed_SetTargetMom,,
-0x004a4a20,ForcedBackCode,,
+0x004a4a20,ForcedBackCode,12-20: analysed only,"1 spot: context_hover_target_y += FRAMETIME, retail fld FRAMETIME; fadd [esi+0x778], ours the other way (x87 operand key of the field address temp vs the global)"
 0x004a4ff0,?ForceGlowCode@@YAXPAUgameobject_s@@H@Z,,
 0x004a6c30,?FireCode@@YAXPAUgameobject_s@@HHMH@Z,12-20: analysed only; block-scoped progress: no change,Stack only (52 spots): retail frame 0x44 vs 0x40; the 1 - x/y temp at line 0x63 is at esp+8 in retail (ours 0xc) and every slot above it is +4 in retail: ours has 4 bytes more below that temp and retail 8 more above (c2trace slots next)
 0x004a74e0,StartSlide,,
@@ -183,8 +183,8 @@ address,name,tried,lead
 0x004fecf0,bgPostRequest,,
 0x004ffb20,NuTimeGetTicksPS,,
 0x00503050,NuGCutCharAnimProcess,"separate NUVEC out temp for NuMtxGetScale at function scope (frame +12, 99.85)","only slots differ: retail copies scale from a NuMtxGetScale result slot that shares the low temporaries (Android returns NUVEC by value, so a compiler temporary) and orders angle before scale"
-0x00505200,CutTriggerEntryTest,,
-0x00505820,NuGCutSceneLoad,,
+0x00505200,CutTriggerEntryTest,12-20: analysed only,1 spot: x87 operand order of the fadd with [edi+4] (retail loads [edi+4] first)
+0x00505820,NuGCutSceneLoad,12-20: analysed only,"1 spot: scene->rigid_system->rigids loaded into edx in retail, ecx reused in ours (scratch rotation)"
 0x00506490,instNuGCutSceneServiceLoad,,
 0x00506880,CutSceneCameraSysUpdate,,
 0x00506e40,CutSceneLocatorLookAtUpdate,,
@@ -439,7 +439,7 @@ address,name,tried,lead
 0x006200d0,do_Pad_flymode_camera,,
 0x00620870,do_maya_mouse_camera,,
 0x00621d90,RenderFileSel3,,
-0x00622bc0,FS_SortStrings,,
+0x00622bc0,FS_SortStrings,12-20: start + (candidate_length + 1) and &start[candidate_length + 1]: no change,"1 spot: lea eax,[ebx+esi+1] (retail, candidate_length base) vs [esi+ebx+1]; address operand order of start + candidate_length"
 0x006242b0,eduiMenuFitWidth,,
 0x00624840,eduicbRenderTextPick,,
 0x006256a0,eduicbRenderProp,,
@@ -521,7 +521,7 @@ address,name,tried,lead
 0x006b8110,?VuMtxRotateX@@YAXAAUVuMtx@@H@Z,12-20: sine * m02 and cosine * y0 operand swaps: no code change,"x87 operand order only (9 spots). c2trace operands: m02's address temp tmp#11c has number mod 4 = 0 (key 0x20025 < sine), m22's tmp#137 mod 3; retail order fits every row temp numbered one higher (m02 mod 1, m22 mod 0), so retail makes one more address temp before line 1320. Siblings VuMtxRotateY/Z exact"
 0x006bb430,EdDrawPolySector,Android const f32 negative_radius before the loop: 77.52 (B2),"B2: retail rounds each -radius and -radius*0 product through a stack temp (fstp/fld), stores one value to two fields, and one arm uses the f64 0.0 constant from memory; ours CSEs the products (12 fewer x87 ops)"
 0x006bb6b0,EdDrawPolyCylinder,"s0 * scale / c0 * scale written as VuVecMake arguments instead of top_s/top_c locals (88.30 -> 94.05, x87 counts equal); tri_colour = 0 declared first (-> 96.09); cap loop as for (i = 2; i < segments; i++) with (i << 16) / segments (85.17, no down counter)","cap loop: retail keeps cap_top in edi and the count in memory (sub [esp+0x3c], 1; jne); ours keeps count in edi and tests with cmp/jg. Slots shifted"
-0x006bbc30,EdDrawPolyCylinderEx,,
+0x006bbc30,EdDrawPolyCylinderEx,"12-20: VuVecCopy(direction, direction * inverse_length) 97.94 -> 92.12; block-scoped inverse_length: no change","4 spots, x87 operand order of direction.x *= inverse_length: c2trace operands gives direction+0x0 #e (key 0x101c0) above inverse_length #d, so direction.x is loaded first; retail loads inverse_length first and keeps it on the stack (needs the direction members numbered before inverse_length)"
 0x006bbec0,EdDrawPolyArrow,"all 6 term orders of the length sum, VuVecLength helper (identical code)",x87 load order of delta.x/delta.y (operand hash)
 0x006bc200,EdDrawPolyAxis,"width once (Android); separate axis local for rows 1-2 (C1 -> D0, 91.4 -> 99.7); tip = sum struct copy worse; decl order inert",slot tie: retail tip below sum (both 21 refs); no natural extra tip ref found
 0x006bce50,?GetAxisLocators@EdManipulator@@QAEXAAUVuVec@@PAU2@PAUVuMtx@@@Z,12-20: __declspec(align(16)) sum and product in the unit operator+ and operator*: 91.37 to 92.69 but their out-of-line copies (29 B each) fall 95/97 to 49/55 (not kept),"retail aligns the frame (push ebp, and esp -16, 0x30) and keeps the operator+ result and the * 0.5f product as two 16-byte stack temporaries, copying the product's unset w into points[4..6].w; ours has no aligned frame and folds the temporaries. The aligned temporaries must come from this caller (an aligned VuVec local or another aligned value), not from the operators"
