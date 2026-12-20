@@ -23374,6 +23374,7 @@ extern "C" {
                     f32 vrez_w;
                     i32 text_x;
                     i32 text_y;
+                    f32 height;
 
                     NuRndrRect2di((i32)(left * screen_width), (i32)(0.05f * screen_height), (i32)((right - left) * screen_width),
                                   (i32)((bottom - 0.05f) * screen_height), timebar->colours[slot], NULL);
@@ -23404,8 +23405,9 @@ extern "C" {
                         text_y -= (i32)NuQFntHeight(system_qfont);
                         NuQFntPrintEx(system_qfont, text_x << 4, text_y, 0x40, "%d", digits % 10);
                         digits /= 10;
+                        height = NuQFntHeight(system_qfont);
                         if (digits != 0) {
-                            text_y -= (i32)NuQFntHeight(system_qfont);
+                            text_y -= (i32)height;
                             NuQFntPrintEx(system_qfont, text_x << 4, text_y, 0x40, "%d", digits % 10);
                         }
                     }
