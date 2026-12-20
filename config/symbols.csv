@@ -2888,7 +2888,7 @@ address,symbol,size,ctype
 0x004ee970,_FairgroundbadA_Init,30,void __cdecl(WORLDINFO *)
 0x004ee990,_FairgroundbadA_Update,327,void __cdecl(WORLDINFO *)
 0x004eeae0,_FairgroundbadA_Draw,1,void __cdecl(WORLDINFO *)
-0x4eeaf0,_fun_004eeaf0,28,
+0x4eeaf0,legoapi/rope.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x004eeb10,_DrawRopeCurved,641,"void __cdecl(NUVEC *, NUVEC *, i32, i32, NUMTL *)"
 0x004eed92,_SendMessageA@16,6,"LRESULT __stdcall (HWND, UINT, WPARAM, LPARAM)"
 0x4eeda0,_NuAllocBadPointer,1,void __cdecl(void)
@@ -38539,8 +38539,12 @@ address,symbol,size,ctype
 0x8003b0,legogame/episodeVI.cpp:_VuVec_Down,16,const VuVec
 0x8003c0,legogame/episodeVI.cpp:_VuVec_Zero,16,const VuVec
 0x8003d0,_dat_008003d0,4,const char *
-0x8003d4,_dat_008003d4,80,u8[80]
-0x800424,_dat_00800424,28,u8[28]
+0x8003e0,legoapi/rope.cpp:_VuVec_X,16,const VuVec
+0x8003f0,legoapi/rope.cpp:_VuVec_Y,16,const VuVec
+0x800400,legoapi/rope.cpp:_VuVec_Z,16,const VuVec
+0x800410,legoapi/rope.cpp:_VuVec_Up,16,const VuVec
+0x800420,legoapi/rope.cpp:_VuVec_Down,16,const VuVec
+0x800430,legoapi/rope.cpp:_VuVec_Zero,16,const VuVec
 0x00800440,_RopeCurveSubdivisions,4,i32
 0x00800444,_NuAllocHeaderMetadata,12,u32[3]
 0x00800454,_NuAllocTailMetadata,12,u32[3]
