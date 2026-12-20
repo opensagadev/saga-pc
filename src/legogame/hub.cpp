@@ -98,6 +98,9 @@
 #include "gameapi/ai/aisys/gameaiscript.h"
 #include "legoapi/props/doors/doors.h"
 #include "legoapi/world/levels/episodeV.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void HubNuError(void) {
 }

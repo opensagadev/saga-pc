@@ -24,6 +24,9 @@
 #include <stdio.h>
 #include <math.h>
 #include <stdlib.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     HRESULT PCDeviceLastResult = 0;

@@ -12,6 +12,9 @@
 #include "nu2api/shader_parser.h"
 #include <stdio.h>
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 i32 PC_SHADER_MATERIAL_FILTER::HasAnisoFlip() const {
     if (IsVariant()) {

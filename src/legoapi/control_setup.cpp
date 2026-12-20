@@ -20,6 +20,9 @@
 #include "nu2api/nustencilshadows_PC.h"
 #include "legoapi/menus/screens/customise.h"
 #include "legoapi/text_tables.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 i32 PC_CONTROL_SCREEN::ItemAllowsBinding(PC_CONTROL_ROW *row, i32 index, i32 player) {
     PC_CONTROL_ITEM *item = &row->items[index];

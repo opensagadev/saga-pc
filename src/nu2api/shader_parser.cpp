@@ -7,6 +7,9 @@
 #include <new>
 #include <stdio.h>
 #include <stdlib.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 // Copies a NUL-terminated string into the parse arena.
 inline char *ShaderCompilerParser::CopyToArena(const char *string) {

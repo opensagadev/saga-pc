@@ -444,7 +444,7 @@ address,name,tried,lead
 0x006256a0,eduicbRenderProp,,
 0x00626320,eduicbRenderExpander,,
 0x00626b50,eduiMenuRender,,
-0x00627da0,eduiAddTextPickEntEx,,
+0x00627da0,eduiAddTextPickEntEx,"inliner trace: eduiMenuAttach straight-line site weight 1, cost 66 < 74 = inlined (retail calls it); source already as Android",retail calls eduiMenuAttach here though cost 66 < 74; something raises retail's cost (callee loop share or caller budget); unknown
 0x006287f0,cbgpcfgCopy,,
 0x0062e9b0,UpdateAnimPacket,separate model/packet guards: identical code,"retail keeps the zero in ECX at entry (backwards in EBP) and pushes EBX late for paused (home = model's parameter slot); ours keeps zero in EBX from the entry, so EBX is pushed at entry and the guard returns merge (7 vs 6 returns). Constant-register cause, see registers.md"
 0x0062f520,BlendRootFn,swap source_motion/target_motion declarations (no change),"slots only: every local sits 12 bytes higher in retail; retail has one 12-byte local below all others (likely blended_offset, ours highest with 4 refs)"
@@ -492,7 +492,7 @@ address,name,tried,lead
 0x0067b280,NewRayCast,,"3 spots: scratch rotation after HitTerrain (retail eax, ours ecx) though the tail is identical to exact NewRayCastPlatForm"
 0x0067b430,NewRayCastScaleYMask,no source change,instruction scheduling only (fld of constants placed one store later/earlier than retail); no source lead
 0x0067b9b0,NewRayCastMask,,
-0x0067bb40,NewRayCastSet,,
+0x0067bb40,NewRayCastSet,read only,scheduling only (store order of ray fields around fld)
 0x0067bcd0,NewRayCastSetMask,,
 0x0067cb40,?NewScanHandelFull@@YAPAFPAUnuvec_s@@0MHH@Z,,
 0x0067dca0,?NewScanHandelSubset@@YAPAFPAFPAUnuvec_s@@1MH@Z,one shared shape_count finish tail after the three group arms instead of one per arm and the sphere test flipped to reach squared > distance (distance 15 to 11); shapes pointer assigned per arm (before each shape loop and in each reject from subset) instead of at the top of the loop (11 to 2); walls written as a single TERRAIN_WALL_POINT pointer stepped twice per accepted wall (2 to 0 group C); squared extent stored in an f32 local before adding the margin (two x87 instructions closer); y term first in the extent sum (no change; reverted),x87 only: retail keeps max_x on the x87 stack across the group loop where ours keeps min_x (extent sum loads both and copies max_x; x arm then reads min_x from memory). Look for a source form that makes max_x the long-lived value such as the order of the bound locals or the platform arm writing max before min as in the Android source

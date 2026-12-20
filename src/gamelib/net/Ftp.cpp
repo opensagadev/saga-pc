@@ -1,5 +1,8 @@
 #include "gamelib/util/gamelib_util_types.h"
 #include "nu2api/nucore/nustring.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Network file transfer manager. Only the bookkeeping survives on PC; the
  * transfer bodies are empty. */

@@ -41,6 +41,9 @@
 #include "nu2api/nuwin32/pcapi.h"
 #include <string.h>
 #include <stdio.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     /* PC_SPECIAL_SHADOW_LIGHT::SetEnabled, inlined here. */

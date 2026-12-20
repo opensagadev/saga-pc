@@ -5,6 +5,9 @@
 #include "globals.h"
 #include "legoapi/items/collect/bolts.h"
 #include "nu2api/nucore/NuNetEmu.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Network object system: replicates editor objects between peers on
  * listener channel 3. */

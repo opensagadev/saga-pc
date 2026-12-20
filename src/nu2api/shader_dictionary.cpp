@@ -7,6 +7,9 @@
 #include "nu2api/nucore/nustring.h"
 #include <stdio.h>
 #include <new>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 // Repeats its header, but deleting it changes ShaderCompilerDictionary::EmitAttribute (declaration noise).
 extern "C" void ShaderLexicalClassesInit(void);
 

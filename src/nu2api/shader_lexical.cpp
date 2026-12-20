@@ -2,6 +2,9 @@
 #include "gamelib/util/CRC16.h"
 #include "gamelib/util/gamelib_util_types.h"
 #include "nu2api/shader_parser.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 static u8 ShaderLexicalClasses[256] = {0};
 
 extern "C" void ShaderLexicalClassesInit(void) {
