@@ -1045,12 +1045,13 @@ void CurrentStart(GAMEOBJECT *object, i32 allow_any_level, i32 use_socket_rotati
     if (index == -1 || world->sock_sys == NULL) {
         return;
     }
-    if (world->sock_sys->socks[object->sock_position.sock_index].current_speed == 0.0f) {
+    if (world->sock_sys->socks[index].current_speed == 0.0f) {
         return;
     }
     if (!allow_any_level && !TwistLevel(world->current_level)) {
         return;
     }
+    index = object->sock_position.sock_index;
     object->player.socket_current_speed = world->sock_sys->socks[index].current_speed;
     current.x = current.y = 0.0f;
     if ((object->flags_ef4 & APIOBJECT_USE_CURRENT_SPEED) != 0) {
