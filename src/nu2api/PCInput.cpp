@@ -3653,28 +3653,29 @@ u32 PC_INPUT_RUNTIME::CombineUiButtons(i32 port, u32 buttons) {
     if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0x3b]) {
         buttons |= PAD_BUTTON_SQUARE;
     }
+    u32 result = buttons;
     if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0x3c]) {
-        buttons |= PAD_BUTTON_TRIANGLE;
+        result |= PAD_BUTTON_TRIANGLE;
     }
     if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0xcd]) {
-        buttons |= PAD_BUTTON_RIGHT;
+        result |= PAD_BUTTON_RIGHT;
     }
     if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0xcb]) {
-        buttons |= PAD_BUTTON_LEFT;
+        result |= PAD_BUTTON_LEFT;
     }
     if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0xd0]) {
-        buttons |= PAD_BUTTON_DOWN;
+        result |= PAD_BUTTON_DOWN;
     }
     if (mouse.delta[2] < 0.0f) {
-        buttons |= PAD_BUTTON_DOWN;
+        result |= PAD_BUTTON_DOWN;
     }
     if (nu_keyboard_pages[nu_keyboard_page_index * 256 + 0xc8]) {
-        buttons |= PAD_BUTTON_UP;
+        result |= PAD_BUTTON_UP;
     }
     if (mouse.delta[2] > 0.0f) {
-        buttons |= PAD_BUTTON_UP;
+        result |= PAD_BUTTON_UP;
     }
-    return buttons;
+    return result;
 }
 
 void PC_INPUT_RUNTIME::CaptureBinding(i32 port) {
