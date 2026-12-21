@@ -1059,29 +1059,16 @@ extern "C" {
 
     static void DogfightResetCrosses(DOGFIGHT_CROSS *crosses, i32 count) {
         i32 i;
-        DOGFIGHT_CROSS *cross = crosses;
-        for (i = 0; i < count; ++i, ++cross) {
-            cross->enabled = 0;
-            cross->matrix.m00 = 80.0f;
-            cross->matrix.m01 = 55.0f;
-            cross->matrix.m02 = 200.0f;
-            cross->matrix.m03 = 1.0f;
-            cross->matrix.m33 = 1.0f;
-            cross->matrix.m30 = 0.0f;
-            cross->matrix.m31 = 0.0f;
-            cross->matrix.m32 = 0.0f;
-            cross->matrix.m10 = 0.0f;
-            cross->matrix.m11 = 0.0f;
-            cross->matrix.m12 = 0.0f;
-            cross->matrix.m13 = 1.0f;
-            cross->matrix.m23 = 1.0f;
-            cross->matrix.m20 = 0.0f;
-            cross->matrix.m21 = 0.0f;
-            cross->matrix.m22 = 0.0f;
-            cross->colour = 0xffffff;
-            cross->matrix.m12 = cross->matrix.m02;
-            cross->flags = 0;
-            cross->scale = 5.0f;
+        for (i = 0; i < count; ++i, ++crosses) {
+            crosses->enabled = 0;
+            ChrisVuVecSet(&crosses->matrix.rows[0], 80.0f, 55.0f, 200.0f, 1.0f);
+            ChrisVuVecSetOrigin(crosses->matrix.rows[3]);
+            ChrisVuVecSetOrigin(crosses->matrix.rows[1]);
+            ChrisVuVecSetOrigin(crosses->matrix.rows[2]);
+            crosses->colour = 0xffffff;
+            crosses->matrix.rows[1].z = crosses->matrix.rows[0].z;
+            crosses->flags = 0;
+            crosses->scale = 5.0f;
         }
     }
 
@@ -1104,20 +1091,21 @@ extern "C" {
     }
 
     static void DogfightResetWorldRecords(WORLDINFO *world, DOGFIGHT_SPACE *space) {
-        ChrisVuVecSet(&DogfightDrawScale, 4.0f, 4.0f, 4.0f, 1.0f);
-        space->formation.draw_scale.x = DogfightOriginEndXPc;
-        space->formation.draw_scale.y = DogfightOriginEndY;
-        space->formation.draw_scale.z = DogfightOriginEndZ;
-        space->formation.draw_scale.w = 1.0f;
-        space->formation.actions = NULL;
-        if (world->current_level != DOGFIGHTA_LDATA) {
+        if (world->current_level == DOGFIGHTA_LDATA) {
+            ChrisVuVecSet(&DogfightDrawScale, 4.0f, 4.0f, 4.0f, 1.0f);
+            ChrisVuVecSet(&space->formation.draw_scale, -141.0f, -121.0f, -1034.0f, 1.0f);
+            space->formation.actions = NULL;
+        } else {
+            ChrisVuVecSet(&DogfightDrawScale, 4.0f, 4.0f, 4.0f, 1.0f);
+            ChrisVuVecSet(&space->formation.draw_scale, -141.0f, -121.0f, -1034.0f, 1.0f);
             space->formation.actions = DogfightAnakinActions;
         }
         ClearResetBuffer(&space->reset_buffer);
-        space->formation.current = NULL;
-        space->formation.next_index = 0;
-        space->formation.command = 4;
-        space->formation.owner = space;
+        DOGFIGHT_ACTION_STATE *formation = &space->formation;
+        formation->current = NULL;
+        formation->next_index = 0;
+        formation->command = 4;
+        formation->owner = space;
         space->value_one_a = 1.0f;
         space->value_one_b = 1.0f;
     }
@@ -1695,33 +1683,19 @@ extern "C" {
     }
 
     static void DogfightResetSpace(WORLDINFO *world, DOGFIGHT_SPACE *space) {
-        NUVEC4 *direction;
+        f32 length;
         f32 value;
         i32 i = 6;
         GAMEOBJECT *first;
         GAMEOBJECT *second;
-        space->origin_end.x = DogfightOriginEndXPc;
-        space->origin_end.y = DogfightOriginEndY;
-        space->origin_end.z = DogfightOriginEndZ;
-        space->origin_end.w = 0.0f;
-        space->origin_start.x = DogfightOriginStartX;
-        space->origin_start.y = 326.5f;
-        space->origin_start.z = -394.0f;
-        space->origin_start.w = 0.0f;
-        direction = &space->direction;
-        direction->x = space->origin_end.x - space->origin_start.x;
-        direction->y = space->origin_end.y - space->origin_start.y;
-        direction->z = space->origin_end.z - space->origin_start.z;
-        direction->x *= (f64)1.1f;
-        direction->y *= (f64)1.1f;
-        direction->z *= (f64)1.1f;
-        space->origin_end.x = space->direction.x + space->origin_start.x;
-        space->origin_end.y = space->origin_start.y + space->direction.y;
-        space->origin_end.z = space->origin_start.z + space->direction.z;
-        value = space->direction.x * space->direction.x + space->direction.y * space->direction.y + space->direction.z * space->direction.z;
-        value = NuFsqrt(value);
-        space->direction_length = value;
-        space->inverse_direction_length = (f32)(1.0 / value);
+        ChrisVuVecSet(&space->origin_end, -141.0f, -121.0f, -1034.0f, 0.0f);
+        ChrisVuVecSet(&space->origin_start, -1456.9f, 326.5f, -394.0f, 0.0f);
+        ChrisVuVecSub(space->direction, space->origin_end, space->origin_start);
+        ChrisVuVecScale(space->direction, space->direction, 1.1f);
+        ChrisVuVecAdd(space->origin_end, space->origin_start, space->direction);
+        length = ChrisVuVecLength(space->direction);
+        space->direction_length = length;
+        space->inverse_direction_length = (f32)(1.0 / length);
         second = Player[1];
         first = Player[0];
         for (; i != -1; --i) {

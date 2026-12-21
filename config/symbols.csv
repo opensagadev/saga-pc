@@ -16619,9 +16619,9 @@ address,symbol,size,ctype
 0x00751c08,__real@43480000,4,const f32
 0x00751c0c,__real@425c0000,4,const f32
 0x751c10,__real@42a00000,4,const f32
-0x751c14,_DogfightOriginEndZ,4,const f32
-0x751c18,_DogfightOriginEndY,4,const f32
-0x751c1c,_DogfightOriginEndXPc,4,const f32
+0x751c14,__real@c4814000,4,const f32
+0x751c18,__real@c2f20000,4,const f32
+0x751c1c,__real@c30d0000,4,const f32
 0x751c20,__real@c0d7700000000000,8,const f64
 0x751c28,__real@40d7700000000000,8,const f64
 0x00751c30,__real@4049000000000000,8,const f64
@@ -16647,7 +16647,7 @@ address,symbol,size,ctype
 0x751cf8,__real@3ff19999a0000000,8,const f64
 0x751d00,__real@c3c50000,4,const f32
 0x751d04,__real@43a34000,4,const f32
-0x751d08,_DogfightOriginStartX,4,const f32
+0x751d08,__real@c4b61ccd,4,const f32
 0x00751d0c,__real@3eb33333,4,const f32
 0x751d10,__real@4041800000000000,8,const f64
 0x751d18,__real@c20c0000,4,const f32

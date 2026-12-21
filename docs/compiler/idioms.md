@@ -791,7 +791,20 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   schedule (`LoadGizmoSys`: retail forms it after the guard tests, not landed).
 - Retail stores a field, stores it again and re-reads the source of the second store where ours forwards
   the value and drops the first store: the second store's source is read through another pointer that may
-  alias (`cross->matrix.m12 = crosses[i].matrix.m02` reproduces it in `DogfightResetCrosses`).
+  alias. In `DogfightResetCrosses` (exact) that pointer is the reference parameter of an inlined vector
+  helper: the matrix rows are filled with `ChrisVuVecSet` and `ChrisVuVecSetOrigin`, and only then
+  `rows[1].z = rows[0].z`. Look for the unit's small vector helpers behind any run of component stores;
+  they also move the base of the loop pointer and the x87 operand keys (`DogfightResetSpace` exact with
+  `ChrisVuVecSub`, `Scale`, `Add` and `Length` in place of the written-out components).
+- Retail `add [field], -1; cmp [field], 0; je` where ours branches on the flags of the `add`: the
+  decrement goes through a second pointer (`i32 *remaining = &spline->remaining; --*remaining;`) and the
+  test reads the member (`ProcessFlightSpline` exact; micro test: both through the same pointer, a `u32`,
+  a `switch` or an inlined helper all use the flags).
+- A compare that retail schedules above a run of stores while its branch stays behind them, with an
+  if/else of two stores that ours turns into `sbb; and`: the whole run is written in both arms and VC8
+  hoists it above the branch (`DogfightResetWorldRecords` exact). Float stores that retail keeps behind
+  integer stores of another member: the integer stores go through a pointer local (same function,
+  `formation = &space->formation`), which stops the scheduler from moving them past each other.
 
 - One more `cmp reg, -1` in retail after a chain of validity or index tests: the value was selected into
   an `int` by `if / else if / else x = -1` (or a copy set to -1 inside nested ifs) and tested against -1
