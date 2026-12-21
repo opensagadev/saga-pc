@@ -39255,7 +39255,9 @@ address,symbol,size,ctype
 0x8033a8,_COINMSGTIME,4,f32
 0x8033ac,_COINMAGNETSCALE,4,f32
 0x8033b0,_GizmoPickupSys,4,PICKUP_TYPE_SYSTEM*
+0x8033b4,_dat_008033b4,4,char[4]
 0x8033b8,_dat_008033b8,3,char[3]
+0x8033bc,_dat_008033bc,8,char[8]
 0x8033c4,_dat_008033c4,8,u8[8]
 0x008033cc,_GizmoPickup_OutputName,4,char *
 0x8033d0,legoapi/gizmopickups.cpp:_VuVec_X,16,const VuVec
@@ -39342,6 +39344,7 @@ address,symbol,size,ctype
 0x803a60,legoapi/minicamcut.cpp:_VuVec_Zero,16,const VuVec
 0x803a70,legoapi/netplay.cpp:__bad_alloc_Message,4,const char *
 0x803a74,_dat_00803a74,4,u8[4]
+0x803a78,_dat_00803a78,8,char[8]
 0x803a80,_dat_00803a80,4,u8[4]
 0x803a84,_dat_00803a84,124,u8[124]
 0x803b00,legoapi/netplay.cpp:_VuVec_X,16,const VuVec
