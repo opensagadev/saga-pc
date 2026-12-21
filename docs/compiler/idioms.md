@@ -338,7 +338,12 @@ by `object ? new (object) T : NULL` is `new (allocator) T` through an `operator 
 VirtualStackAllocator &)` that calls the allocator's inline `Alloc`; the NULL test is the one VC8 adds
 after every operator new, and both helpers leave copies. An uncalled `std::vector` iterator copy that
 copies `*this` to a hidden result, checks the container and steps the pointer (`ret 8`) is the postfix
-`operator++(int)`: the loop was written `it++`, which inlines to the same loop code as `++it`.
+`operator++(int)`: the loop was written `it++`, which inlines to the same loop code as `++it`. A register-argument copy that pushes
+`(n + 3) / 4` (signed `cdq; and edx,3`) as the count of `PCDeviceSet*ShaderConstantsF` is a static
+counterpart of Android's `NuShaderProgramSetVertexParamfv`/`SetFragmentParamfv`: callers pass the count
+in floats (16 for a matrix, 4 for a vector) and the call inlines to the register count. Tiny eax-argument
+copies `add [eax+4],-1` and `mov eax,[eax]` in a unit that handles `NuShaderObject`s are static
+reference-count and marker helpers on it.
 
 **I49: `fabs` on a float in a C++ unit is the float overload.** Under C++ `<math.h>` adds inline `float
 fabs(float)` and `fabsf`, which leave COMDATs (`?fabs@@YAMM@Z`, `_fabsf`). Retail's uncalled `NuFabs`

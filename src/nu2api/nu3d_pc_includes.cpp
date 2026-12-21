@@ -1327,6 +1327,14 @@ extern "C" {
     }
 }
 
+static void PcShaderDecRefCount(NuShaderObject *shader) {
+    shader->ref_count--;
+}
+
+static i32 PcShaderGetMarker(NuShaderObject *shader) {
+    return shader->marker;
+}
+
 static void PcShaderSetMaterial(NuShaderObject *shader, NUMTL *material) {
     PCShaderSetMaterialParameters(shader, material);
 }
@@ -2612,6 +2620,15 @@ extern "C" {
             }
         }
     }
+}
+
+/* Shader parameters are counted in floats; the device takes whole four-float registers. */
+static void NuShaderProgramSetVertexParamfv(u32 register_index, const f32 *values, i32 component_count) {
+    PCDeviceSetVertexShaderConstantsF(register_index, values, (component_count + 3) / 4);
+}
+
+static void NuShaderProgramSetFragmentParamfv(u32 register_index, const f32 *values, i32 component_count) {
+    PCDeviceSetPixelShaderConstantsF(register_index, values, (component_count + 3) / 4);
 }
 
 static void PCDisplayHandlerBindPrograms(struct POST_SHADER_PROGRAM *programs) {
@@ -4387,16 +4404,16 @@ extern "C" void NuDisplayListFaceOnTransform(void *arg) {
     opacity = matrix->m33;
     matrix->m33 = 1.0f;
     NuMtxTranspose(matrix, matrix);
-    PCDeviceSetVertexShaderConstantsF(0x50, &matrix->m00, 4);
+    NuShaderProgramSetVertexParamfv(0x50, &matrix->m00, 16);
     packet.char_ptr += sizeof(NUMTX);
-    PCDeviceSetVertexShaderConstantsF(0x59, &values.x, 1);
+    NuShaderProgramSetVertexParamfv(0x59, &values.x, 4);
     values.x = *packet.f32_ptr;
     packet.char_ptr += sizeof(f32);
     values.y = 1.0f;
     values.z = values.w = 0.0f;
-    PCDeviceSetVertexShaderConstantsF(0x54, &values.x, 1);
+    NuShaderProgramSetVertexParamfv(0x54, &values.x, 4);
     NuMtxTranspose(packet.mtx_ptr, packet.mtx_ptr);
-    PCDeviceSetVertexShaderConstantsF(0x55, packet.f32_ptr, 4);
+    NuShaderProgramSetVertexParamfv(0x55, packet.f32_ptr, 16);
     tint = NuDisplayHandlerTint;
     if (opacity < 1.0f) {
         tint.w *= opacity;
@@ -4404,12 +4421,12 @@ extern "C" void NuDisplayListFaceOnTransform(void *arg) {
         PCDeviceSetRenderState(D3DRS_ZENABLE, 1);
         PCDeviceSetRenderState(D3DRS_ZWRITEENABLE, 0);
         PCDeviceSetRenderState(D3DRS_ZFUNC, 4);
-        /* The count is 4 registers despite only four initialized tint floats. */
-        PCDeviceSetVertexShaderConstantsF(0x28, &tint.x, 4);
+        /* The count is 16 floats (4 registers) despite only four initialized tint floats. */
+        NuShaderProgramSetVertexParamfv(0x28, &tint.x, 16);
     } else {
         NUMTL *material = NuDisplayHandlerMaterial;
         PCDisplayHandlerSetZMode((material->attribs.word >> 14) & 3);
-        PCDeviceSetVertexShaderConstantsF(0x28, &tint.x, 4);
+        NuShaderProgramSetVertexParamfv(0x28, &tint.x, 16);
     }
 }
 
@@ -4604,12 +4621,12 @@ extern "C" {
         values.y = record->enabled > 0 ? 1.0f : 0.0f;
         values.z = record->vertex_parameter_x;
         values.w = record->vertex_parameter_y;
-        PCDeviceSetVertexShaderConstantsF(0xc8, &values.x, 1);
+        NuShaderProgramSetVertexParamfv(0xc8, &values.x, 4);
         values.x = record->vertex_parameter_z;
         values.y = 0.0f;
         values.z = 0.0f;
         values.w = 0.0f;
-        PCDeviceSetVertexShaderConstantsF(0xc9, &values.x, 1);
+        NuShaderProgramSetVertexParamfv(0xc9, &values.x, 4);
         colour0 = record->colours.colour[0];
         colour1 = record->colours.colour[1];
         colour2 = record->colours.colour[2];
@@ -4619,37 +4636,37 @@ extern "C" {
         values.y = colour0.y;
         values.z = colour0.z;
         values.w = 1.0f;
-        PCDeviceSetPixelShaderConstantsF(0xca, &values.x, 1);
+        NuShaderProgramSetFragmentParamfv(0xca, &values.x, 4);
         values.x = colour1.x;
         values.y = colour1.y;
         values.z = colour1.z;
         values.w = 1.0f;
-        PCDeviceSetPixelShaderConstantsF(0xcb, &values.x, 1);
+        NuShaderProgramSetFragmentParamfv(0xcb, &values.x, 4);
         values.x = colour2.x;
         values.y = colour2.y;
         values.z = colour2.z;
         values.w = 1.0f;
-        PCDeviceSetPixelShaderConstantsF(0xcc, &values.x, 1);
+        NuShaderProgramSetFragmentParamfv(0xcc, &values.x, 4);
         values.x = colour3.x;
         values.y = colour3.y;
         values.z = colour3.z;
         values.w = 1.0f;
-        PCDeviceSetPixelShaderConstantsF(0xcd, &values.x, 1);
+        NuShaderProgramSetFragmentParamfv(0xcd, &values.x, 4);
         values.x = colour4.x;
         values.y = colour4.y;
         values.z = colour4.z;
         values.w = 1.0f;
-        PCDeviceSetPixelShaderConstantsF(0xce, &values.x, 1);
+        NuShaderProgramSetFragmentParamfv(0xce, &values.x, 4);
         values.x = record->pixel_parameter;
         values.y = record->pixel_parameter_x;
         values.z = record->pixel_parameter_y;
         values.w = record->pixel_parameter_z;
-        PCDeviceSetPixelShaderConstantsF(0xd3, &values.x, 1);
+        NuShaderProgramSetFragmentParamfv(0xd3, &values.x, 4);
         values.x = record->pixel_scalar;
         values.y = 0.0f;
         values.z = 0.0f;
         values.w = 0.0f;
-        PCDeviceSetPixelShaderConstantsF(0xd4, &values.x, 1);
+        NuShaderProgramSetFragmentParamfv(0xd4, &values.x, 4);
         PCDeviceSetStreamSource(0, packet->vertex_buffer, 0, 0x10);
         PCDeviceSetStreamSourceFreq(0, instances | 0x40000000u);
         PCDeviceSetStreamSource(1, packet->instance_buffer, 0, 0x50);
@@ -6075,12 +6092,12 @@ extern "C" {
         }
         if ((mtl->attribs.word2 & 0x800000) != 0 && mtl->display_list == NULL) {
             shader = NuShaderManagerRetrieveShader(&mtl->shader, mtl);
-            mtl->shader.shader_handles[0] = (i16)shader->marker;
+            mtl->shader.shader_handles[0] = (i16)PcShaderGetMarker(shader);
         } else {
             shader = NuShaderManagerRetrieveShaderVariant(&mtl->shader, mtl, device->ShaderVariant16());
             variant = NuShaderManagerRetrieveShaderVariant(&mtl->shader, mtl, device->ShaderVariant1());
-            mtl->shader.shader_handles[0] = (i16)shader->marker;
-            mtl->shader.shader_handles[1] = (i16)variant->marker;
+            mtl->shader.shader_handles[0] = (i16)PcShaderGetMarker(shader);
+            mtl->shader.shader_handles[1] = (i16)PcShaderGetMarker(variant);
         }
         mtl->vertex_declaration = NuGetVertexDeclaration(mtl->shader.vertex_format);
         if (mtl->texture_id == 0) {
@@ -6793,8 +6810,7 @@ extern "C" {
         for (i = 0; i < scene->material_count; ++i, ++material) {
             for (j = 0; j < 2; ++j) {
                 if (material->shader.shader_handles[j] > 0) {
-                    NuShaderObject *record = PCShaderRecordFromHandle(material->shader.shader_handles[j]);
-                    record->ref_count--;
+                    PcShaderDecRefCount(PCShaderRecordFromHandle(material->shader.shader_handles[j]));
                 }
             }
         }
