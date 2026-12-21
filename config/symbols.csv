@@ -40394,9 +40394,7 @@ address,symbol,size,ctype
 0x80fcd8,_dat_0080fcd8,8,u8[8]
 0x80fce0,gameapi/supportall.cpp:__bad_alloc_Message,4,const char *
 0x80fce4,_EdAttr,16,u32[4]
-0x80fcf4,_dat_0080fcf4,8,u8[8]
-0x80fcfc,_dat_0080fcfc,4,const char *
-0x80fd04,_dat_0080fd04,4,u8[4]
+0x80fcf4,_edtimingdesc,56,ed_module_s
 0x80fd30,nu2api/pc_fmv_player.cpp:_VuVec_X,16,const VuVec
 0x80fd40,nu2api/pc_fmv_player.cpp:_VuVec_Y,16,const VuVec
 0x80fd50,nu2api/pc_fmv_player.cpp:_VuVec_Z,16,const VuVec

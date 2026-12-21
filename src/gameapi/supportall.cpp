@@ -312,3 +312,21 @@ i32 ThingManager::edTimingProc(f32 delta_time, FRAME_PAD *pad) {
 void ThingManager::edTimingRender() {
     eduiMenuRender(edTimingMenu);
 }
+
+/* The timings editor module. Nothing registers it in the PC build. */
+extern "C" {
+    ed_module_s edtimingdesc = {NULL,
+                                NULL,
+                                "Timings",
+                                ThingManager::edTimingInit,
+                                NULL,
+                                ThingManager::edTimingEnter,
+                                NULL,
+                                NULL,
+                                NULL,
+                                NULL,
+                                0x656d6974,
+                                ThingManager::edTimingProc,
+                                ThingManager::edTimingRender,
+                                NULL};
+}
