@@ -523,6 +523,10 @@ Natural changes that move a value between the kinds or add or remove a turn:
   rotation for everything after it;
 - an expression written out twice (a sum in a guard and again in the call) instead of a local
   (`ShaderCompilerBufferAllocator::AppendBytes`);
+- a minimum written as `x = a < limit ? a : limit;` instead of `x = limit; if (a < limit) x = a;`:
+  the ternary names `a` twice, which adds a reference to every variable inside it and can break a
+  priority tie. `PC_SHADER_PARAMETER_LOCAL::SetMatrixValues` went exact with `count * 4 < available ?
+  count * 4 : available` (retail: `count` in `EBP`, `this` spilled to the stack);
 - the position of a register argument of a `static` callee: arguments are evaluated from the last
   to the first, the register argument included, so its loads take their turns where its parameter
   stands. Retail evaluating the pushed `reflection` flag before the register `locator` means the

@@ -56,10 +56,8 @@ void PC_SHADER_PARAMETER_LOCAL::SetMatrixValues(i32 first_element, i32 count, co
     for (i32 i = 0; i < count; ++i) {
         NuMtxTranspose(&transposed[i], (NUMTX *)(values + i * 16));
     }
-    i32 vector_count = (i8)register_count - first_element * 4;
-    if (count * 4 < vector_count) {
-        vector_count = count * 4;
-    }
+    i32 available = (i8)register_count - first_element * 4;
+    i32 vector_count = count * 4 < available ? count * 4 : available;
     if ((metadata & 0xf0000000U) == 0x10000000U) {
         PCDeviceSetVertexShaderConstantsF(register_index + first_element * 4, (const f32 *)transposed, vector_count);
     } else {
