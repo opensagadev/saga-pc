@@ -4961,10 +4961,10 @@ extern "C" {
         out = &buffer->joints->translation.x;
         whole = (i32)frame;
         quarter = whole & 3;
+        key_stride = anim->key_stride;
         curve_types = anim->curve_types;
         scale_min = anim->scale_min;
         fraction = frame - (f32)whole;
-        key_stride = anim->key_stride;
         constants = (const u16 *)anim->constants - 16;
         keys = anim->keys + (whole / 4) * key_stride;
         count = joint_count;
@@ -5002,15 +5002,16 @@ extern "C" {
                 if (!(flags & CurveGroupMasks[group])) {
                     if (group == 0) {
                         out[0] = out[1] = out[2] = 0.0f;
+                        curve_types += 3;
                     } else if (group == 1) {
                         out[0] = out[1] = out[2] = 0.0f;
                         out[3] = 1.0f;
-                        ++curve_types;
+                        curve_types += 4;
                     } else {
                         out[0] = out[1] = out[2] = 1.0f;
+                        curve_types += 3;
                     }
                     out += 4;
-                    curve_types += 3;
                 } else if (group == 1) {
                     f32 first[4];
                     f32 second[4];
