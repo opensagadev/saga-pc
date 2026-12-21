@@ -5,8 +5,8 @@
     "codegen-steering": 52,
     "null-pointer": 2,
     "view-type": 37,
-    "duplicate-type": 42,
-    "layout-compatible": 45,
+    "duplicate-type": 40,
+    "layout-compatible": 44,
     "unprototyped-argument": 0,
     "other": 8,
     "size-literal": 4

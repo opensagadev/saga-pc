@@ -28,7 +28,8 @@ Repeating the same address and symbol is an error, including with a different si
 The matcher searches the compiled objects corresponding to the current source
 list for each exact `symbol`; there is no source-unit column. A header's static
 function or data compiled into many units has the same local COFF name in each
-(`nuvuvectype.h`'s `VuVecSet`, the `nuvuvec.h` constants). Such a row names the unit
+(`nuvuvectype.h`'s `VuVecSet`, the `nuvuvec.h` constants, `vorbisfile.h`'s `OV_CALLBACKS_*`
+tables and `_ov_header_fseek_wrap`); never rename such a static with a `#define` around the include. Such a row names the unit
 before a colon, `legogame/attracto.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z`, and binds
 only that unit's copy (`tools/lib.py` `localize_unit_statics`). Retail `.data` holds
 226 byte-identical sets of the six constants; a unit's set is placed where its other

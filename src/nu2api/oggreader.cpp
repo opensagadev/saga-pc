@@ -8,12 +8,7 @@
 #include "nu2api/nufile/nufile.h"
 #include "nu2api/wavreader.h"
 #include <string.h>
-/* vorbisfile.h's static seek callback (the OV_CALLBACKS tables use it): each unit including the header carries
- * its own copy; this one is named apart from the other units' copies. */
-// NOLINTNEXTLINE(readability-identifier-naming): vorbisfile.h names the static
-#define _ov_header_fseek_wrap OggreaderOvHeaderFseekWrap
 #include "vorbis/vorbisfile.h"
-#undef _ov_header_fseek_wrap
 #include "nu2api/oggreader.h"
 #include "nu2api/nucore/nuvuvec.h"
 

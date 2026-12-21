@@ -11770,7 +11770,7 @@ address,symbol,size,ctype
 0x696aa0,_fun_00696aa0,1,
 0x00696ab0,_PCSoundFailure,1,PC RET-only diagnostic hook; observed varying cdecl arguments
 0x696ac0,nu2api/nusound3/pc/nusound.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x696ae0,_NusoundOvHeaderFseekWrap,32,
+0x696ae0,nu2api/nusound3/pc/nusound.cpp:__ov_header_fseek_wrap,32,
 0x696b00,_NuSound3ResumeAfterFocus,32,void __cdecl(void)
 0x00696b20,_PCSoundVolumeLookup,21,f32 __cdecl (i32)
 0x00696b40,_PCSoundSetRawVolume,48,"HRESULT __cdecl (IDirectSoundBuffer *, i32)"
@@ -11903,7 +11903,7 @@ address,symbol,size,ctype
 0x698fe0,_fun_00698fe0,1,
 0x698ff0,_NuStreamNuError,1,
 0x699000,nu2api/nustream.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x699020,_NustreamOvHeaderFseekWrap,32,
+0x699020,nu2api/nustream.cpp:__ov_header_fseek_wrap,32,
 0x699040,?FormatDiffers@SoundQueue@@QAEHPBUtWAVEFORMATEX@@@Z,38,
 0x699070,?SetFormat@SoundQueue@@QAEHPBUtWAVEFORMATEX@@@Z,266,"i32 __thiscall(SoundQueue *,const WAVEFORMATEX *)"
 0x00699180,?SendCommand@SoundQueue@@QAEHHH@Z,117,"i32 __thiscall (SoundQueue *, i32, i32)"
@@ -11947,7 +11947,7 @@ address,symbol,size,ctype
 0x69a7f0,_fun_0069a7f0,1,
 0x69a800,_OggreaderNuError,1,
 0x69a810,nu2api/oggreader.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x69a830,_OggreaderOvHeaderFseekWrap,32,
+0x69a830,nu2api/oggreader.cpp:__ov_header_fseek_wrap,32,
 0x69a850,??0OggReader@@QAE@XZ,139,OggReader::OggReader(void)
 0x69a8e0,?Unknown08@OggReader@@UAEJII@Z,8,"virtual HRESULT Unknown08(u32, u32)"
 0x69a8f0,?GetSize@OggReader@@UAEHXZ,54,virtual i32 GetSize(void)
@@ -37134,7 +37134,7 @@ address,symbol,size,ctype
 0x7f1690,_dat_007f1690,112,u8[112]
 0x7f1700,_DogfightBoltModelsSecond,16,i32[4]
 0x7f1710,_DogfightBoltModelsFirst,16,i32[4]
-0x7f1720,_dat_007f1720,4,const char *
+0x7f1720,legogame/config.cpp:__bad_alloc_Message,4,const char *
 0x7f1724,_ConfigChar_GameKeywords,16,NUFPCOMJMP[2]
 0x7f1734,_dat_007f1734,12,u8[12]
 0x7f1740,legogame/config.cpp:_VuVec_X,16,const VuVec
@@ -40577,6 +40577,10 @@ address,symbol,size,ctype
 0x810d20,nu2api/nusound_music.cpp:_VuVec_Up,16,const VuVec
 0x810d30,nu2api/nusound_music.cpp:_VuVec_Down,16,const VuVec
 0x810d40,nu2api/nusound_music.cpp:_VuVec_Zero,16,const VuVec
+0x810d50,nu2api/nusound3/pc/nusound.cpp:_OV_CALLBACKS_DEFAULT,16,ov_callbacks
+0x810d60,nu2api/nusound3/pc/nusound.cpp:_OV_CALLBACKS_NOCLOSE,16,ov_callbacks
+0x810d70,nu2api/nusound3/pc/nusound.cpp:_OV_CALLBACKS_STREAMONLY,16,ov_callbacks
+0x810d80,nu2api/nusound3/pc/nusound.cpp:_OV_CALLBACKS_STREAMONLY_NOCLOSE,16,ov_callbacks
 0x00810d90,_PCSoundOggExtension,4,const char *
 0x810d94,_PCSampleFilenameExtension,4,char *
 0x00810d98,_nusound_fade_end,4,f32
@@ -40599,6 +40603,10 @@ address,symbol,size,ctype
 0x810e10,nu2api/nusound3/pc/nusound.cpp:_VuVec_Up,16,const VuVec
 0x810e20,nu2api/nusound3/pc/nusound.cpp:_VuVec_Down,16,const VuVec
 0x810e30,nu2api/nusound3/pc/nusound.cpp:_VuVec_Zero,16,const VuVec
+0x810e40,nu2api/nustream.cpp:_OV_CALLBACKS_DEFAULT,16,ov_callbacks
+0x810e50,nu2api/nustream.cpp:_OV_CALLBACKS_NOCLOSE,16,ov_callbacks
+0x810e60,nu2api/nustream.cpp:_OV_CALLBACKS_STREAMONLY,16,ov_callbacks
+0x810e70,nu2api/nustream.cpp:_OV_CALLBACKS_STREAMONLY_NOCLOSE,16,ov_callbacks
 0x810e80,nu2api/nustream.cpp:_VuVec_X,16,const VuVec
 0x810e90,nu2api/nustream.cpp:_VuVec_Y,16,const VuVec
 0x810ea0,nu2api/nustream.cpp:_VuVec_Z,16,const VuVec
@@ -40612,6 +40620,10 @@ address,symbol,size,ctype
 0x810f30,nu2api/wavreader.cpp:_VuVec_Up,16,const VuVec
 0x810f40,nu2api/wavreader.cpp:_VuVec_Down,16,const VuVec
 0x810f50,nu2api/wavreader.cpp:_VuVec_Zero,16,const VuVec
+0x810f60,nu2api/oggreader.cpp:_OV_CALLBACKS_DEFAULT,16,ov_callbacks
+0x810f70,nu2api/oggreader.cpp:_OV_CALLBACKS_NOCLOSE,16,ov_callbacks
+0x810f80,nu2api/oggreader.cpp:_OV_CALLBACKS_STREAMONLY,16,ov_callbacks
+0x810f90,nu2api/oggreader.cpp:_OV_CALLBACKS_STREAMONLY_NOCLOSE,16,ov_callbacks
 0x810fa0,nu2api/oggreader.cpp:_VuVec_X,16,const VuVec
 0x810fb0,nu2api/oggreader.cpp:_VuVec_Y,16,const VuVec
 0x810fc0,nu2api/oggreader.cpp:_VuVec_Z,16,const VuVec
