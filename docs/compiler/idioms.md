@@ -841,6 +841,11 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   once (`Bolt_Shoot`, `Grapple_MoveCode`).
 - One more `lea base+index` in retail before a branch: no cached pointer local, the full member chain is
   written at each read (`Bolt_Shoot`).
+- A count that runs in the parameter's home slot (`mov [esp+x], n` / `sub [esp+x], 1`) next to a byte
+  offset that steps by the element pair: the loop had a second index (`for (i = 0, component = 0; i < count;
+  ++i, component += 2)`, `NuRndrLineStrip2di`, `NuRndrTriStrip2di`).
+- An `fld` / `fmul` in retail above a `rep movsd` whose product is only converted below it: the product was
+  assigned to an `f64` local before the struct copy (`NuHGobjEval`).
 - Retail tests again a value our build threads through, and reloads it after a call inside a branch: the
   field was read at every test, not copied into a local first (`JumpCode`).
 - A missing dword read where ours has a byte read a few bytes higher: the test is on the dword member with

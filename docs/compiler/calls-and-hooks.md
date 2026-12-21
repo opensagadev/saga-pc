@@ -335,6 +335,10 @@ array in its `if` arm). An early `return` does not matter.
 - Retail `call` where ours ends in `jmp`: an address-taken local (a matrix, a vector) that we declared in a
   loop or arm was declared at function scope (`Levers_Draw`, `DebrisDraw`: moving the matrices up removes
   the tail call and lowers the diff).
+- A small wrapper that calls and returns with no frame at all, although its last statement passes the
+  arguments on: a variadic wrapper that reads the last one with `va_arg` does this (`NuMtxMulnVU0`). The
+  original declaration is not known, nothing calls it; an address-taken local that leaves no code is the
+  other possible cause.
 - Retail `jmp` where ours calls: the array lived in a narrower scope. `DrawMessageBox` (four
   `NuRndrGradRectUV2di` calls, then `NuRndrEndScene`) is exact with each edge drawn through a unit macro
   `DRAW_MESSAGE_EDGE` whose `do { u32 colours[4]; ... } while (0)` body gives each array its own scope; a
