@@ -16117,12 +16117,12 @@ extern "C" {
         if (position->y > TerI->position.y && position->y < TerI->position.y + (f64)0.01f) {
             TerI->position.y = position->y;
         }
-        const f32 saved_time = TerI->hit_time;
         const NUVEC saved_movement = TerI->movement;
         const i16 saved_group = TerI->terrain_group_index;
+        TERRAIN_POLYGON_INFO *saved_surface = TerI->surface;
+        const f32 saved_time = TerI->hit_time;
         const f32 saved_unclamped_time = TerI->unclamped_hit_time;
         const u16 saved_hit_type = TerI->hit_type;
-        TERRAIN_POLYGON_INFO *saved_surface = TerI->surface;
         const i16 saved_scan_group = TerI->scan_group_index;
         const NUVEC saved_movement_normal = TerI->movement_normal;
         const NUVEC saved_impact_normal = TerI->impact_normal;
@@ -16139,12 +16139,12 @@ extern "C" {
             }
             *position = TerI->position;
         }
-        TerI->hit_time = saved_time;
-        TerI->unclamped_hit_time = saved_unclamped_time;
         TerI->movement = saved_movement;
         TerI->terrain_group_index = saved_group;
         TerI->surface = saved_surface;
         TerI->scan_group_index = saved_scan_group;
+        TerI->hit_time = saved_time;
+        TerI->unclamped_hit_time = saved_unclamped_time;
         TerI->movement_normal = saved_movement_normal;
         TerI->impact_normal = saved_impact_normal;
         entry = static_cast<i16 *>(TerI->scan_list);
