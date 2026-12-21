@@ -1148,6 +1148,8 @@ static EdStringControl *edObjectNameControl;
 static EdClassObjectNameControl *edClassObjectNameControl;
 
 EdEnumControl::Item EdEnumControl::YesNoItems[] = {{"Yes", 1}, {"No", 0}, {NULL, 0}};
+EdEnumControl::Item OnOffItems[] = {{"On", 1}, {"Off", 0}, {NULL, 0}};
+EdEnumControl::Item OpenClosedItems[] = {{"Open", 1}, {"Closed", 0}, {NULL, 0}};
 
 /* The editor message hooks; the format strings were compiled out, leaving
  * empty variadic bodies. */

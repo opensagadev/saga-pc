@@ -22875,6 +22875,8 @@ address,symbol,size,ctype
 0x0076b484,??_C@_0BC@MKBIODEM@SQR?$DNADD?0?5O?$DNSELECT?$AA@,18,const char[]
 0x76b498,??_C@_04BMKKBFLH@?4rtl?$AA@,5,char[5]
 0x76b49d,_dat_0076b49d,3,u8[3]
+0x76b4a0,??_C@_03BLIIKFAI@bar?$AA@,4,const char[4]
+0x76b4a4,??_C@_03GBBIHDEJ@foo?$AA@,4,const char[4]
 0x0076b4a8,??_C@_05OKKAGJKI@NO?5ID?$AA@,6,const char[]
 0x0076b4b0,??_C@_05OMLDBJFO@ID?515?$AA@,6,const char[]
 0x0076b4b8,??_C@_05PFKICIBP@ID?514?$AA@,6,const char[]
@@ -23908,6 +23910,7 @@ address,symbol,size,ctype
 0x76f648,??_C@_04HJFBHGFE@?4led?$AA@,5,char []
 0x76f650,??_C@_06EFCDMIMC@Closed?$AA@,7,const char[7]
 0x76f657,_dat_0076f657,1,u8[1]
+0x76f658,??_C@_04DNCDCIAE@Open?$AA@,5,const char[5]
 0x76f660,??_C@_02IAAGKKDJ@On?$AA@,3,char[3]
 0x76f668,??_7EdTool@@6B@,20,native exactVT binding; unimplemented extent unclaimed
 0x76f680,??_7BaseEditor@@6B@,52,native exactVT binding; unimplemented extent unclaimed
@@ -40420,6 +40423,7 @@ address,symbol,size,ctype
 0x80feec,_camscale_factor,4,f32
 0x80fef0,_min_r,4,f32
 0x80fef4,_def_fr,4,f32
+0x80fef8,_dat_0080fef8,12,char *[3]
 0x80ff04,_rtl_ext,4,char *
 0x0080ff08,?help_text@?1??edrtlDrawHelp@@9@4PAY05PBDA,48,const char *[2][6]
 0x0080ff38,_lockflash_rate,4,f32
@@ -40654,6 +40658,8 @@ address,symbol,size,ctype
 0x81f8d0,_FROMdB2_LOOKUP,128,
 0x81f950,_dat_0081f950,4,const char *
 0x81f954,?YesNoItems@EdEnumControl@@2PAUItem@1@A,24,EdEnumControl::Item[3]
+0x81f96c,?OnOffItems@@3PAUItem@EdEnumControl@@A,24,EdEnumControl::Item[3]
+0x81f984,?OpenClosedItems@@3PAUItem@EdEnumControl@@A,24,EdEnumControl::Item[3]
 0x81f99c,_EdLevelFntScale,4,i32
 0x81f9a0,_EdLevelAttr,16,struct eduiiattr_s
 0x81f9b0,?EdLevelFileExtension@@3PADA,4,char *

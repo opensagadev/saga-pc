@@ -631,6 +631,9 @@ extern "C" {
 
     f32 def_fr = 2.0f;
 
+    /* Unread placeholder names. */
+    char *dat_0080fef8[3] = {"foo", "bar", NULL};
+
     static i32 edrtl_mode = 0;
 
     static u32 ctl[2][8] = {
