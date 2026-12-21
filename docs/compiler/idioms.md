@@ -165,6 +165,9 @@ elements out one by one (`ScanTerrain` scan-shape macro, 82.4 -> 88.7, Android f
 The reverse: ours unrolls a constant-count loop (x4) where retail keeps it rolled when the loop body
 stores a ternary (`x = k ? v : 0;`, a branch-free select); an `if (k) x = v; else x = 0;` keeps the
 branches and the loop stays rolled (`AssignBinding` remap loop, 34.0 -> 68.9).
+Store-then-overwrite vs if/else: retail `mov [x], K1; jg skip; mov [x], K2` is `x = K1; if (c) x = K2;`, while
+`jle else; mov [x], K1; jmp; else: mov [x], K2` is an if/else with the K1 arm first (`NuGetVertexDeclaration`
+hardware tests: each site read from the retail branch, 87.7 -> 97.4).
 
 **I29: two guards instead of one `||` guard.** `if (a == NULL || a->x == 0) return 0;` jumps both tests
 to one return at the end; two guards keep the first return inline and send the second test back to it.
