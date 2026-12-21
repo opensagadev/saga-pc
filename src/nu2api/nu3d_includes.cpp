@@ -22192,7 +22192,6 @@ extern "C" {
         NUMTX wind_matrix;
         NUVEC center;
         void *transform_packet;
-        NUDISPLAYLISTITEM *first_and_last[3];
         if (handle == NULL) {
             return 0;
         }
@@ -22257,11 +22256,14 @@ extern "C" {
         }
         transform_packet = NULL;
         for (u32 i = 0; i < static_cast<u32>(object->material_count); ++i) {
+            NUDISPLAYLISTITEM *first_and_last[3];
             NUMTL *material = scene->display_materials[object->material_ids[i]];
-            NUMTL *replacement;
+            NUMTL *replacement = NULL;
             if (PCSpecialForcedMaterialTable != NULL && material->override_slot != 0) {
-                replacement = PCSpecialForcedMaterialTable[material->override_slot];
-            } else {
+                if (PCSpecialForcedMaterialTable[material->override_slot] != NULL) {
+                    replacement = PCSpecialForcedMaterialTable[material->override_slot];
+                }
+            } else if (PCSpecialForcedMaterial != NULL) {
                 replacement = PCSpecialForcedMaterial;
             }
             if (replacement != NULL) {
