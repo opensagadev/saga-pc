@@ -794,6 +794,11 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   `switch` on the byte with a `case 1:` (micro test: an `if (x != 1)` gives the byte compare, a switch
   with one case and a default gives `movzx; sub; je`). `TerrainComputeScanBounds` switches on
   `TerI->scan_result` (ScanWallSplineTerrain, ScanTerrain).
+- `fstp [slot]; fld [slot]; fst [vertex.z]` and the value kept on the x87 stack for the next products,
+  where retail stores straight to the vertex and reads it back (`fstp [esi+0x18]` ... `fmul [esi+0x18]`):
+  the products read the edge vectors through pointers. Written on the array (`vertices[1].z`) VC8
+  forwards the stored value; through `const NUVEC4 *edge_b = &vertices[1];` it reloads it
+  (`NewScanRot` A 16 -> 12, as in its sibling `TerrainPlatformEmbedded`).
 - Retail falls from the first true `&&` pair of an `a || b` test into a short block that pops the x87
   stack and jumps to the body, and tests the second pair after it: the source had two `if`s with copied
   bodies, which VC8 tail-merged (`LevelComplete_Alt_Update` exact: two `if (previous < T && time >= T)`

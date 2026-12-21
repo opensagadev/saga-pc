@@ -13653,9 +13653,11 @@ extern "C" {
                                 vertices[1].z = transformed->vertices[2].z - transformed->vertices[3].z;
                                 {
                                     NUVEC cross;
-                                    cross.x = vertices[0].y * vertices[1].z - vertices[0].z * vertices[1].y;
-                                    cross.y = vertices[0].z * vertices[1].x - vertices[0].x * vertices[1].z;
-                                    cross.z = vertices[0].x * vertices[1].y - vertices[0].y * vertices[1].x;
+                                    const NUVEC4 *edge_a = &vertices[0];
+                                    const NUVEC4 *edge_b = &vertices[1];
+                                    cross.x = edge_a->y * edge_b->z - edge_a->z * edge_b->y;
+                                    cross.y = edge_a->z * edge_b->x - edge_a->x * edge_b->z;
+                                    cross.z = edge_a->x * edge_b->y - edge_a->y * edge_b->x;
                                     transformed->normals[1] = cross;
                                 }
                                 length_squared = (transformed->normals[1].x * transformed->normals[1].x +
@@ -13678,9 +13680,11 @@ extern "C" {
                             vertices[1].z = transformed->vertices[1].z - transformed->vertices[0].z;
                             {
                                 NUVEC cross;
-                                cross.x = vertices[0].y * vertices[1].z - vertices[0].z * vertices[1].y;
-                                cross.y = vertices[0].z * vertices[1].x - vertices[0].x * vertices[1].z;
-                                cross.z = vertices[0].x * vertices[1].y - vertices[0].y * vertices[1].x;
+                                const NUVEC4 *edge_a = &vertices[0];
+                                const NUVEC4 *edge_b = &vertices[1];
+                                cross.x = edge_a->y * edge_b->z - edge_a->z * edge_b->y;
+                                cross.y = edge_a->z * edge_b->x - edge_a->x * edge_b->z;
+                                cross.z = edge_a->x * edge_b->y - edge_a->y * edge_b->x;
                                 transformed->normals[0] = cross;
                             }
                             length_squared = (transformed->normals[0].x * transformed->normals[0].x +
