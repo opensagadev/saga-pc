@@ -798,6 +798,12 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   `ChrisVuVecSub`, `Scale`, `Add` and `Length` in place of the written-out components).
   The same helpers with the matrix rows passed directly (`ChrisVuVecDot(fighter->matrix.rows[2], offset)`),
   and no row pointer locals, made `ProcessFlightGroup`, `CollideBoltStarFighter` and `StarFighterFire` exact.
+- Declare vector locals in the block that uses them when retail schedules stores freely around them and
+  gives them shared slots (`ProcessStarFighter`: `direction` per block); declare them at function scope
+  when retail holds a load back until after the store before it (`ChrisAnakinCUpdate`: `position` copied
+  to a matrix row). A scalar that is used once goes straight into the helper's argument: every extra
+  `f32` local shifts the x87 operand keys (`CalcSplinePoint`, `fraction * fraction` passed to the scale
+  helper; `ChrisVuVecAdd(d, v, v)` gives the `fadd st, st` of a doubled vector).
 - Retail forms a pointer and jumps on the flags of that very `add` (`add eax, 0x30; lea edx, [esi+0x60];
   jne`), with one arm's code behind the jump: the arms only set the pointer, one of them to NULL, and
   one `if (target_position == NULL)` after the chain holds that arm's code. VC8 threads the arms with a

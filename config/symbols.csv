@@ -194,7 +194,7 @@ address,symbol,size,ctype
 0x4102c0,_StarFighterAlign,548,"static void(starfighter_s *, NUVEC4 *, f32, i32)"
 0x4104f0,_StarFighterFire,1101,"static i32(starfighter_s *, NUVEC4 *, NUMTX *, f32)"
 0x410940,_StarFighterTarget,206,static void(starfighter_s *)
-0x410a10,_ProcessStarFighter,2656,"i32 __cdecl (DOGFIGHT_FIGHTER *, DOGFIGHT_QUICK_BUFFER *)"
+0x410a10,_ProcessStarFighter,2656,"i32 __cdecl (starfighter_s *, DOGFIGHT_QUICK_BUFFER *)"
 0x411470,_DrawStarFighter,380,static void (DOGFIGHT_FIGHTER *)
 0x4115f0,_SelectFreeFlightGroup,68,DOGFIGHT_GROUP * __cdecl (void)
 0x411640,_ProcessFlightGroup,501,"static void (DOGFIGHT_GROUP *, DOGFIGHT_QUICK_BUFFER *)"

@@ -367,7 +367,7 @@ extern "C" {
     static void StarFighterAlign(starfighter_s *fighter, NUVEC4 *direction, f32 distance, i32 mode);
     static i32 StarFighterFire(starfighter_s *fighter, NUVEC4 *velocity, NUMTX *aim_matrix, f32 shot_speed);
     static void StarFighterTarget(starfighter_s *fighter);
-    static i32 ProcessStarFighter(DOGFIGHT_FIGHTER *record, DOGFIGHT_QUICK_BUFFER *info);
+    static i32 ProcessStarFighter(starfighter_s *fighter, DOGFIGHT_QUICK_BUFFER *info);
     static void DrawStarFighter(DOGFIGHT_FIGHTER *record);
     static DOGFIGHT_GROUP *SelectFreeFlightGroup(void);
     static void ProcessFlightGroup(DOGFIGHT_GROUP *group, DOGFIGHT_QUICK_BUFFER *buffer);
@@ -450,36 +450,28 @@ extern "C" {
     void ChrisAnakinCUpdate() {
         anakin_door_s *door = AnakinC;
         i32 i;
+        __declspec(align(16)) NUVEC4 translation;
+        __declspec(align(16)) NUVEC4 position;
         for (i = 0; i < 12; ++i, ++door) {
-            NUVEC4 *direction;
             if (door->active == 0) {
                 continue;
             }
-            direction = (NUVEC4 *)&door->direction;
-            {
-                f32 minimum = door->minimum_offset;
-                f32 offset = door->offset - door->speed * FRAMETIME;
-                door->offset = offset;
-                if (offset <= minimum) {
-                    door->offset = minimum;
-                }
+            f32 minimum = door->minimum_offset;
+            f32 offset = door->offset - door->speed * FRAMETIME;
+            door->offset = offset;
+            if (offset <= minimum) {
+                door->offset = minimum;
             }
-            // The transform temporaries require a 16-byte-aligned stack.
-            {
-                f32 offset = door->offset;
-                __declspec(align(16)) NUVEC4 translation;
-                __declspec(align(16)) NUVEC4 position;
-                ChrisVuVecScale(translation, *direction, offset);
-                ChrisVuVecMtxTransform(&position, &translation, &door->original_matrix);
-                door->matrix.rows[3] = position;
-                door->matrix.rows[3].w = 1.0f;
-                NuSpecialSetDrawMtx(&door->special, &door->matrix);
-                if (door->has_secondary != 0) {
-                    ChrisVuVecMtxTransform(&position, &translation, &door->original_secondary_matrix);
-                    door->secondary_matrix.rows[3] = position;
-                    door->secondary_matrix.rows[3].w = 1.0f;
-                    NuSpecialSetDrawMtx(&door->secondary_special, &door->secondary_matrix);
-                }
+            ChrisVuVecScale(translation, *(NUVEC4 *)&door->direction, door->offset);
+            ChrisVuVecMtxTransform(&position, &translation, &door->original_matrix);
+            door->matrix.rows[3] = position;
+            door->matrix.m33 = 1.0f;
+            NuSpecialSetDrawMtx(&door->special, &door->matrix);
+            if (door->has_secondary != 0) {
+                ChrisVuVecMtxTransform(&position, &translation, &door->original_secondary_matrix);
+                door->secondary_matrix.rows[3] = position;
+                door->secondary_matrix.m33 = 1.0f;
+                NuSpecialSetDrawMtx(&door->secondary_special, &door->secondary_matrix);
             }
         }
     }
@@ -658,21 +650,12 @@ extern "C" {
         NUVEC4 *current;
         NUVEC4 *next;
         NUVEC4 *following;
-        f32 squared;
-        f32 cubed;
-        f32 sum;
         if (index <= 0) {
-            direction.x = spline->points[0].x - spline->points[1].x;
-            direction.y = spline->points[0].y - spline->points[1].y;
-            direction.z = spline->points[0].z - spline->points[1].z;
             index = 0;
+            ChrisVuVecSub(direction, spline->points[0], spline->points[1]);
             ChrisVuVecNormalise(direction, direction);
-            direction.x *= 10.0;
-            direction.y *= 10.0;
-            direction.z *= 10.0;
-            first.x = spline->points[0].x + direction.x;
-            first.y = spline->points[0].y + direction.y;
-            first.z = spline->points[0].z + direction.z;
+            ChrisVuVecScale(direction, direction, 10.0f);
+            ChrisVuVecAdd(first, spline->points[0], direction);
             first.w = spline->points[0].w;
             previous = &first;
         } else {
@@ -684,83 +667,34 @@ extern "C" {
         current = &spline->points[index];
         next = &spline->points[index + 1];
         if (index >= spline->point_count - 2) {
-            NUVEC4 *before_end = &spline->points[spline->point_count - 2];
-            NUVEC4 *end_point = &spline->points[spline->point_count - 1];
-            direction.x = end_point->x - before_end->x;
-            direction.y = end_point->y - before_end->y;
-            direction.z = end_point->z - before_end->z;
-            NuVecNorm(&direction.xyz, &direction.xyz);
-            direction.w = 1.0f;
-            direction.x *= 10.0;
-            direction.y *= 10.0;
-            direction.z *= 10.0;
-            last.x = spline->points[spline->point_count - 1].x + direction.x;
-            last.y = spline->points[spline->point_count - 1].y + direction.y;
-            last.z = spline->points[spline->point_count - 1].z + direction.z;
+            ChrisVuVecSub(direction, spline->points[spline->point_count - 1], spline->points[spline->point_count - 2]);
+            ChrisVuVecNormalise(direction, direction);
+            ChrisVuVecScale(direction, direction, 10.0f);
+            ChrisVuVecAdd(last, spline->points[spline->point_count - 1], direction);
             last.w = spline->points[spline->point_count - 1].w;
             following = &last;
         } else {
             following = &spline->points[index + 2];
         }
-        constant.x = current->x + current->x;
-        constant.y = current->y + current->y;
-        constant.z = current->z + current->z;
-        linear.x = next->x - previous->x;
-        linear.y = next->y - previous->y;
-        linear.z = next->z - previous->z;
-        linear.x *= fraction;
-        linear.y *= fraction;
-        linear.z *= fraction;
-        quadratic.x = previous->x + previous->x;
-        quadratic.y = previous->y + previous->y;
-        quadratic.z = previous->z + previous->z;
-        coefficient.x = current->x * 5.0;
-        coefficient.y = current->y * 5.0;
-        coefficient.z = current->z * 5.0;
-        quadratic.x -= coefficient.x;
-        quadratic.y -= coefficient.y;
-        quadratic.z -= coefficient.z;
-        coefficient.x = next->x * 4.0;
-        coefficient.y = next->y * 4.0;
-        coefficient.z = next->z * 4.0;
-        quadratic.x += coefficient.x;
-        quadratic.y += coefficient.y;
-        quadratic.z += coefficient.z;
-        quadratic.x -= following->x;
-        quadratic.y -= following->y;
-        quadratic.z -= following->z;
-        scaled = fraction * fraction;
-        quadratic.x *= scaled;
-        quadratic.y *= scaled;
-        quadratic.z *= scaled;
-        cubic.x = current->x - next->x;
-        cubic.y = current->y - next->y;
-        cubic.z = current->z - next->z;
-        cubic.x *= 3.0;
-        cubic.y *= 3.0;
-        cubic.z *= 3.0;
-        cubic.x -= previous->x;
-        cubic.y -= previous->y;
-        cubic.z -= previous->z;
-        cubic.x = cubic.x + following->x;
-        cubic.y = following->y + cubic.y;
-        cubic.z += following->z;
-        scaled = fraction * fraction * fraction;
-        cubic.x *= scaled;
-        cubic.y *= scaled;
-        cubic.z *= scaled;
-        sum = linear.x + constant.x;
-        sum += quadratic.x;
-        sum += cubic.x;
-        result->x = sum * 0.5;
-        sum = linear.y + constant.y;
-        sum += quadratic.y;
-        sum += cubic.y;
-        result->y = sum * 0.5;
-        sum = linear.z + constant.z;
-        sum += quadratic.z;
-        sum += cubic.z;
-        result->z = sum * 0.5;
+        ChrisVuVecAdd(constant, *current, *current);
+        ChrisVuVecSub(linear, *next, *previous);
+        ChrisVuVecScale(linear, linear, fraction);
+        ChrisVuVecAdd(quadratic, *previous, *previous);
+        ChrisVuVecScale(coefficient, *current, 5.0f);
+        ChrisVuVecSub(quadratic, quadratic, coefficient);
+        ChrisVuVecScale(coefficient, *next, 4.0f);
+        ChrisVuVecAdd(quadratic, quadratic, coefficient);
+        ChrisVuVecSub(quadratic, quadratic, *following);
+        ChrisVuVecScale(quadratic, quadratic, fraction * fraction);
+        ChrisVuVecSub(cubic, *current, *next);
+        ChrisVuVecScale(cubic, cubic, 3.0f);
+        ChrisVuVecSub(cubic, cubic, *previous);
+        ChrisVuVecAdd(cubic, cubic, *following);
+        ChrisVuVecScale(cubic, cubic, fraction * fraction * fraction);
+        ChrisVuVecAdd(*result, constant, linear);
+        ChrisVuVecAdd(*result, *result, quadratic);
+        ChrisVuVecAdd(*result, *result, cubic);
+        ChrisVuVecScale(*result, *result, 0.5f);
         result->w = (next->w - current->w) * fraction + current->w;
     }
 
@@ -1311,25 +1245,19 @@ extern "C" {
         }
     }
 
-    static i32 ProcessStarFighter(DOGFIGHT_FIGHTER *record, DOGFIGHT_QUICK_BUFFER *info) {
-        starfighter_s *fighter = &record->fields;
+    static i32 ProcessStarFighter(starfighter_s *fighter, DOGFIGHT_QUICK_BUFFER *info) {
         DOGFIGHT_GROUP *parent;
         DOGFIGHT_FIGHTER *missile;
-        __declspec(align(16)) NUVEC4 direction;
         NUVEC4 shot_velocity;
         NUMTX aim_matrix;
-        f32 scale = 0.0f;
         f32 measure;
         f32 pitch;
         f32 distance;
-        f32 speed;
         f64 dx;
         f64 dy;
         f64 dz;
         i32 finished;
         i32 fire_result;
-        NUVEC *target;
-        NUVEC *position;
         if (Player[0] != NULL && Player[0]->sock_position.distance > 435.0) {
             MissileDist = 2.0f;
         }
@@ -1341,6 +1269,7 @@ extern "C" {
             }
             --fighter->hit_count;
             if (fighter->health == 0) {
+                __declspec(align(16)) NUVEC4 direction;
                 if (fighter->spline != NULL && (fighter->spline->id == 85 || fighter->spline->id == 84)) {
                     fighter->death_timer = 1.0f;
                 } else {
@@ -1348,17 +1277,14 @@ extern "C" {
                 }
                 parent = (DOGFIGHT_GROUP *)fighter->parent;
                 if (parent != NULL) {
-                    direction.x = fighter->matrix.m30 - parent->matrix.m30;
-                    direction.y = fighter->matrix.m31 - parent->matrix.m31;
-                    direction.z = fighter->matrix.m32 - parent->matrix.m32;
-                    parent->target = *(NUVEC4 *)&fighter->matrix.m30;
+                    ChrisVuVecSub(direction, fighter->matrix.rows[3], parent->matrix.rows[3]);
+                    parent->target = fighter->matrix.rows[3];
                 } else {
-                    *&direction.xyz = v010;
+                    direction.xyz = v010;
                 }
                 measure = ChrisVuVecLength(direction);
                 if (measure != 0.0f) {
-                    scale = qrand() * (((f64)DogfightDeathImpulseScale + 1.0) / 65535.0) / measure;
-                    ChrisVuVecScale(direction, direction, scale);
+                    ChrisVuVecScale(direction, direction, qrand() * (((f64)DogfightDeathImpulseScale + 1.0) / 65535.0) / measure);
                 }
                 ChrisVuVecAdd(fighter->velocity, fighter->velocity, direction);
                 fighter->death_rotate_x = qrand() * 1.0000152587890625 - 32768.0;
@@ -1377,16 +1303,12 @@ extern "C" {
                 AddGameDebris(WORLD->game_debris_sys, 23, &fighter->matrix.translation);
                 fighter->active = 0;
             } else {
+                __declspec(align(16)) NUVEC4 direction;
                 NuMtxPreRotateX(&fighter->matrix, (i16)(i32)((f64)fighter->death_rotate_x * FRAMETIME * 4.0));
                 NuMtxPreRotateZ(&fighter->matrix, (i16)(i32)((f64)fighter->death_rotate_z * FRAMETIME * 4.0));
-                direction.x = (f64)fighter->velocity.x * FRAMETIME;
-                direction.y = (f64)fighter->velocity.y * FRAMETIME;
-                direction.z = (f64)fighter->velocity.z * FRAMETIME;
-                position = &fighter->matrix.translation;
-                position->x += direction.x;
-                position->y += direction.y;
-                position->z += direction.z;
-                AddVariableShotDebrisEffect(WORLD->game_debris_sys->entries[48].effect, position, 1, 0, 0);
+                ChrisVuVecScale(direction, fighter->velocity, FRAMETIME);
+                ChrisVuVecAdd(fighter->matrix.rows[3], fighter->matrix.rows[3], direction);
+                AddVariableShotDebrisEffect(WORLD->game_debris_sys->entries[48].effect, &fighter->matrix.translation, 1, 0, 0);
             }
             return 0;
         }
@@ -1397,22 +1319,17 @@ extern "C" {
             NuVecMtxTransform(&fighter->matrix.translation, &fighter->parent_offset.xyz, &parent->matrix);
             fighter->shoot_timer -= FRAMETIME;
             if (fighter->shoot_timer <= 0.0f) {
-                direction.x = 0.0f;
-                direction.y = 0.0f;
-                direction.z = -10.0f;
-                direction.w = 1.0f;
+                __declspec(align(16)) NUVEC4 direction;
+                ChrisVuVecSet(&direction, 0.0f, 0.0f, -10.0f, 1.0f);
                 ChrisVuVecMtxTransform(&direction, &direction, &fighter->matrix);
                 fighter->shoot_timer = 1.0f;
             }
             return 1;
         }
         if (fighter->spline != NULL) {
+            __declspec(align(16)) NUVEC4 direction;
             finished = 0;
-            target = &fighter->target_position.xyz;
-            position = &fighter->matrix.translation;
-            direction.x = target->x - position->x;
-            direction.y = target->y - position->y;
-            direction.z = target->z - position->z;
+            ChrisVuVecSub(direction, fighter->target_position, fighter->matrix.rows[3]);
             measure = ChrisVuVecLengthSq(direction);
             if (fighter->death_timer >= 0.0f) {
                 fighter->death_timer -= FRAMETIME;
@@ -1430,9 +1347,7 @@ extern "C" {
                         fighter->target_position.y += (f64)fighter->matrix.m11 * MissileDist;
                         fighter->target_position.z += (f64)fighter->matrix.m12 * MissileDist;
                     }
-                    direction.x = target->x - position->x;
-                    direction.y = target->y - position->y;
-                    direction.z = target->z - position->z;
+                    ChrisVuVecSub(direction, fighter->target_position, fighter->matrix.rows[3]);
                     measure = ChrisVuVecLengthSq(direction);
                 }
             }
@@ -1468,12 +1383,9 @@ extern "C" {
             } else {
                 distance = NuFsqrt(measure);
                 if (distance != 0.0f) {
-                    speed = fighter->speed / distance;
-                    ChrisVuVecScale(fighter->velocity, direction, speed);
+                    ChrisVuVecScale(fighter->velocity, direction, fighter->speed / distance);
                     ChrisVuVecScale(direction, fighter->velocity, FRAMETIME);
-                    position->x += direction.x;
-                    position->y += direction.y;
-                    position->z += direction.z;
+                    ChrisVuVecAdd(fighter->matrix.rows[3], fighter->matrix.rows[3], direction);
                     StarFighterAlign(fighter, &direction, (f64)distance / 5.0, fighter->death_timer > 0.0f);
                     fighter->movement = direction;
                 }
@@ -1515,7 +1427,7 @@ extern "C" {
                         missile = QueuedFighterSelector(WORLD->dogfight_space);
                         if (missile != NULL) {
                             --fighter->missile_count;
-                            *missile = *record;
+                            *missile = *(DOGFIGHT_FIGHTER *)fighter;
                             missile->fields.speed += 10.0;
                             missile->fields.model_id = -307;
                             missile->fields.matrix.m30 += (f64)missile->fields.matrix.m10 * MissileDist;
@@ -1610,7 +1522,7 @@ extern "C" {
         }
         for (i = 0; i < 5; ++i) {
             if (group->fighters[i].fields.active != 0) {
-                active |= ProcessStarFighter(&group->fighters[i], buffer);
+                active |= ProcessStarFighter(&group->fighters[i].fields, buffer);
             }
         }
         if (active == 0) {
@@ -2437,7 +2349,7 @@ extern "C" {
         }
         for (i = 0; i < 96; ++i) {
             if (space->queued_fighters[i].fields.active != 0) {
-                ProcessStarFighter(&space->queued_fighters[i], buffer);
+                ProcessStarFighter(&space->queued_fighters[i].fields, buffer);
             }
         }
         player1 = Player[1];
