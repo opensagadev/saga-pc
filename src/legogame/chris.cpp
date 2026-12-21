@@ -503,13 +503,8 @@ extern "C" {
         __declspec(align(16)) NUVEC4 step;
         DOGFIGHT_QUICK_BOLT *bolt;
         DOGFIGHT_QUICK_BOLT *end;
-        NUVEC4 *position;
-        NUVEC4 *velocity;
         i32 valid0;
         i32 valid1;
-        f64 dx;
-        f64 dy;
-        f64 dz;
         if (buffer == NULL || buffer->capacity == 0) {
             return;
         }
@@ -535,11 +530,12 @@ extern "C" {
             if (bolt->duration == 0.0f) {
                 continue;
             }
-            velocity = &bolt->velocity;
-            position = &bolt->matrix.rows[3];
-            ChrisVuVecScale(step, *velocity, FRAMETIME);
-            ChrisVuVecAdd(*position, *position, step);
+            ChrisVuVecScale(step, bolt->velocity, FRAMETIME);
+            ChrisVuVecAdd(bolt->matrix.rows[3], bolt->matrix.rows[3], step);
             if (Player[0] != NULL && valid0 != 0) {
+                f64 dx;
+                f64 dy;
+                f64 dz;
                 dy = bolt->matrix.m31 - player0.y;
                 dx = bolt->matrix.m30 - player0.x;
                 dz = bolt->matrix.m32 - player0.z;
@@ -549,6 +545,9 @@ extern "C" {
                 }
             }
             if (valid1 != 0 && Player[1] != NULL) {
+                f64 dx;
+                f64 dy;
+                f64 dz;
                 dy = bolt->matrix.m31 - player1.y;
                 dx = bolt->matrix.m30 - player1.x;
                 dz = bolt->matrix.m32 - player1.z;

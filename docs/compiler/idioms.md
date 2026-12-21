@@ -804,6 +804,14 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   to a matrix row). A scalar that is used once goes straight into the helper's argument: every extra
   `f32` local shifts the x87 operand keys (`CalcSplinePoint`, `fraction * fraction` passed to the scale
   helper; `ChrisVuVecAdd(d, v, v)` gives the `fadd st, st` of a doubled vector).
+- The end of a scope decides slot sharing for address-taken locals: they block the slot until their scope
+  ends. Retail keeps the slots of `&red, &green, &blue` out of reach of a later arm's locals: declare them
+  in the block that holds both arms (`else { i32 red; ...; if (...) {...} else if (...) {...} }`,
+  `Attracto_MoveCode` exact), not in the arm that uses them.
+- Two registers swapped between a pointer or index local and a parameter: assign the pointer inside the
+  guard, `if (world == NULL || (attracto = world->attractos) == NULL)` (`Attractos_Reset` exact).
+- A run of zero stores that retail keeps as one unit, with other constant stores (`or edx, -1`) placed in
+  front of it: a `memset` over adjacent members, not single assignments (`ResetPlayerAI` exact).
 - Retail forms a pointer and jumps on the flags of that very `add` (`add eax, 0x30; lea edx, [esi+0x60];
   jne`), with one arm's code behind the jump: the arms only set the pointer, one of them to NULL, and
   one `if (target_position == NULL)` after the chain holds that arm's code. VC8 threads the arms with a
