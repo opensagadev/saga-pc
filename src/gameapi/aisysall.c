@@ -786,7 +786,8 @@ static NUFPAR *AIScriptOpenParser(void *pak, char *filename, char *path) {
     i32 item;
     i32 size;
     void *data;
-    NUFILE file;
+    NUFILE file = 0;
+    NUFPAR *parser = NULL;
     NuStrCpy(script_name, filename);
     extension = NuStrIStr(script_name, ".scp");
     if (extension != NULL) {
@@ -797,16 +798,15 @@ static NUFPAR *AIScriptOpenParser(void *pak, char *filename, char *path) {
             if (item != 0) {
                 NuFilePakGetItemInfo(pak, item, &data, &size);
                 file = NuMemFileOpen(data, size, 0);
-                if (file != 0) {
-                    return NuFParOpen(file);
+                if (file == 0) {
+                    AIScriptMissingConditionDiagnostic(filename);
                 }
-                AIScriptMissingConditionDiagnostic(filename);
             } else if (AIActionDiagnosticMode == 1) {
                 AIScriptMissingConditionDiagnostic(filename);
             } else {
                 AIScriptMissingStateDiagnostic(filename);
             }
-            if (ai_onlyusepackfile != 0) {
+            if (file == 0 && ai_onlyusepackfile != 0) {
                 if (AIActionDiagnosticMode == 1) {
                     AIScriptMissingStateDiagnosticAlternate(filename);
                 } else {
@@ -814,9 +814,13 @@ static NUFPAR *AIScriptOpenParser(void *pak, char *filename, char *path) {
                 }
             }
         }
-        return NuFParCreate(filepath);
+        if (file != 0) {
+            parser = NuFParOpen(file);
+        } else {
+            parser = NuFParCreate(filepath);
+        }
     }
-    return NULL;
+    return parser;
 }
 
 void xState(NUFPAR *parser) {
