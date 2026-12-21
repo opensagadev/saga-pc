@@ -10596,8 +10596,8 @@ static void DeactivatedCode(GAMEOBJECT *object) {
         }
     }
     object->player.context_duration = object->player.context_duration + FRAMETIME;
-    elapsed = object->player.context_duration;
     if (playing != NULL) {
+        elapsed = object->player.context_duration;
         if (object->player.context_animation == ACTION_DEACTIVATE) {
             if (AnimDuration((i16)object->id, 0x81, 0.0f, 0.0f, 1) <= elapsed) {
                 if (object->character_model->model_data_b[0x41] == NULL) {
