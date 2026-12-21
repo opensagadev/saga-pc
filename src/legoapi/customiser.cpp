@@ -317,7 +317,7 @@ void Customiser_AddPartAccessories(CUSTOMISER_CONFIG *customiser, GAMEOBJECT *ob
         }
         if (category == 0 &&
             ((customiser->piece_sets[1][customiser->save[side].pieces[1]].availability_flags & CUSTOM_PIECE_NO_HAT) != 0 ||
-             (customiser->piece_sets[0][customiser->save[side].pieces[0]].availability_flags & CUSTOM_PIECE_HAT_OFF) != 0)) {
+             (customiser->piece_sets[category][customiser->save[side].pieces[category]].availability_flags & CUSTOM_PIECE_HAT_OFF) != 0)) {
             continue;
         }
         special = &resource->special;
