@@ -331,7 +331,12 @@ template: the post data ports (`PC_POST_DATA_PORT<PC_FRAMEBUFFER *>` and
 make a global dynamic: VC8 still initialises the object in `.data` and its `??__E` only registers the
 destructor, so `{-1, NULL}` aggregate initialisers in place of a constructor hide the copy. Keep such a
 template in a header that only its users include (`nucore/NuDataPortManager.h`, as in Android), so
-other units do not see its extra types.
+other units do not see its extra types. An array of such objects is different: it gets a dynamic
+initialiser, so retail's statically initialised `PostProxyBuffers` were five separate objects
+(Android's `proxyColorBuffer`, ...), and their constructor is the uncalled copy. A cursor bump followed
+by `object ? new (object) T : NULL` is `new (allocator) T` through an `operator new(size,
+VirtualStackAllocator &)` that calls the allocator's inline `Alloc`; the NULL test is the one VC8 adds
+after every operator new, and both helpers leave copies.
 
 **I49: `fabs` on a float in a C++ unit is the float overload.** Under C++ `<math.h>` adds inline `float
 fabs(float)` and `fabsf`, which leave COMDATs (`?fabs@@YAMM@Z`, `_fabsf`). Retail's uncalled `NuFabs`
