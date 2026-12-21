@@ -6137,8 +6137,8 @@ extern "C" {
     static i32 eduicbRenderProp(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32 height) {
         edui_prop_s *property = (edui_prop_s *)item;
         char prefix[256];
-        u32 divider_colours[2];
-        u32 button_colours[2];
+        u32 divider_colours[2] = {0x0ff00000, 0xffffffff};
+        u32 button_colours[2] = {0xff000000, 0xffffffff};
         i32 points[6];
         f32 draw_x = (f32)x;
         f32 draw_y = (f32)y;
@@ -6147,15 +6147,9 @@ extern "C" {
         f32 baseline;
         f64 indent_width;
         f32 indentation;
-        f32 value_x;
-        f32 clip_x;
         i32 depth;
         item->x = x;
         item->y = y;
-        divider_colours[0] = 0x0ff00000;
-        divider_colours[1] = 0xffffffff;
-        button_colours[0] = 0xff000000;
-        button_colours[1] = 0xffffffff;
         if ((EduiPropOverButton(property) && eduiInteractLocked == NULL) || property->button_held) {
             property->button_hover = 1;
         } else {
@@ -6210,8 +6204,9 @@ extern "C" {
             EduiFntPrintScaled(edui_font, draw_x + property->label_width + 2.0f, draw_y + baseline, EDUI_ALIGN_LEFT, eduiPropTextEdit);
             NuStrNCpy(prefix, eduiPropTextEdit, eduiPropTextPos + 1);
             prefix[eduiPropTextPos + 1] = '\0';
-            caret_x = draw_x + property->label_width + 2.0f + NuQFntPrintLenU(edui_font, prefix) * (1.0f / EduiScaleX);
-            EduiDrawLine(caret_x, draw_y, caret_x, draw_y + row_height, 0xff000000, uimtls[0]);
+            caret_x = NuQFntPrintLenU(edui_font, prefix) * (1.0f / EduiScaleX);
+            EduiDrawLine(draw_x + property->label_width + 2.0f + caret_x, draw_y, draw_x + property->label_width + 2.0f + caret_x,
+                         draw_y + row_height, 0xff000000, uimtls[0]);
         } else {
             property->button_size = indent_width;
             property->button_x = draw_x + draw_width - (property->button_size + 1.0f);
@@ -6227,9 +6222,8 @@ extern "C" {
             }
             eduiFntPrintClipEx(edui_font, draw_x + indentation, draw_y + baseline, 16, draw_x - indentation, property->label_width,
                                item->text);
-            value_x = property->button_x - 1.0;
-            clip_x = draw_x + property->label_width;
-            eduiFntPrintClipEx(edui_font, value_x, draw_y + baseline, 32, clip_x, value_x - clip_x, property->property_text);
+            eduiFntPrintClipEx(edui_font, property->button_x - 1.0, draw_y + baseline, 32, draw_x + property->label_width,
+                               property->button_x - 1.0 - (draw_x + property->label_width), property->property_text);
             if (property->button_type == 3 && edui_donotdraw == 0) {
                 NuRndrRect2di((i32)(property->button_x * EduiScaleX), (i32)(property->button_y * EduiScaleY),
                               (i32)(property->button_size * EduiScaleX), (i32)(property->button_size * EduiScaleY), property->button_colour,
