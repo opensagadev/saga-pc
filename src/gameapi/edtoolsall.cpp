@@ -6332,7 +6332,6 @@ extern "C" {
         f32 item_width;
         f32 row_height;
         f32 baseline;
-        f32 text_x;
         i32 depth;
         item->x = x;
         item->y = y;
@@ -6398,8 +6397,8 @@ extern "C" {
                 }
             }
         }
-        text_x = expander->button_x + expander->button_size + 2.0f;
-        eduiFntPrintClipEx(edui_font, text_x, item_y + baseline, 16, text_x, item_width - (expander->button_size - 2.0f), item->text);
+        eduiFntPrintClipEx(edui_font, expander->button_x + expander->button_size + 2.0f, item_y + baseline, 16,
+                           expander->button_x + expander->button_size + 2.0f, item_width - (expander->button_size - 2.0f), item->text);
         return (i32)row_height;
     }
 
