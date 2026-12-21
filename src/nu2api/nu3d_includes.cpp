@@ -13398,6 +13398,7 @@ void NuRndrSphereMtx(NUMTX *matrix, i32 colour, i32 segments, NUMTL *material) {
     f32 step = (f32)(65536.0 / segments);
     f32 theta = 0.0f;
     f32 angle;
+    f32 radius;
     i32 ring;
     i32 i;
     NuPrim3DBegin(15, 5, material, matrix);
@@ -13406,7 +13407,7 @@ void NuRndrSphereMtx(NUMTX *matrix, i32 colour, i32 segments, NUMTL *material) {
         f32 cos_theta = NuTrigTable[((i32)(theta + 16384.0) >> 1) & 0x7fff];
         angle = 0.0f;
         for (i = 0; i <= segments; ++i) {
-            f32 radius = NuTrigTable[((i32)angle >> 1) & 0x7fff];
+            radius = NuTrigTable[((i32)angle >> 1) & 0x7fff];
             NuRndrPrimSetColourLocal(colour);
             NuRndrPrimPosition(radius * sin_theta, NuTrigTable[((i32)(angle + 16384.0) >> 1) & 0x7fff], radius * cos_theta);
             angle += step;
@@ -13416,7 +13417,7 @@ void NuRndrSphereMtx(NUMTX *matrix, i32 colour, i32 segments, NUMTL *material) {
     NuPrim3DEnd();
     theta = step;
     for (ring = 1; ring < segments / 2; ++ring) {
-        f32 radius = NuTrigTable[((i32)theta >> 1) & 0x7fff];
+        radius = NuTrigTable[((i32)theta >> 1) & 0x7fff];
         f32 y = NuTrigTable[((i32)(theta + 16384.0) >> 1) & 0x7fff];
         angle = 0.0f;
         NuPrim3DBegin(15, 5, material, matrix);
