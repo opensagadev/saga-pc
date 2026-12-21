@@ -9602,7 +9602,7 @@ address,symbol,size,ctype
 0x617630,?Receive@NetFtpManager@@UAEXUNETMESSAGE@@EABUNetAddress@@@Z,44,
 0x617660,?Update@FtpFile@@QAEXXZ,108,void __thiscall FtpFile::Update(void)
 0x6176d0,??1FtpFile@@QAE@XZ,42,
-0x617700,_fun_00617700,67,
+0x617700,??_GFtpFile@@QAEPAXI@Z,67,
 0x617750,?Close@FtpFile@@QAEXXZ,63,
 0x617790,??1FtpFileArray@@QAE@XZ,85,FtpFileArray::~FtpFileArray(void)
 0x6177f0,?Reset@NetFtpManager@@QAEXXZ,108,

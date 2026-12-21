@@ -569,13 +569,8 @@ struct FtpFile { // size 0xb0
     }
 
     void Close() {
-        if (InUse() && message.data != NULL) {
-            NETMESSAGE::MessageData *data = message.data;
-            if (data->references > 1) {
-                data->references--;
-            } else {
-                data->references = 0;
-            }
+        if (InUse()) {
+            this->~FtpFile();
         }
         transfer = 0;
     }

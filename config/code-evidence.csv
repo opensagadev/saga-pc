@@ -1622,7 +1622,7 @@ address,size,symbol,evidence,proposed,compiland,signals,port
 0x006174b0,1,_fun_006174b0,extent,,,unreferenced,
 0x006174c0,15,?GetReferenceCount@NETMESSAGE@@QBEIXZ,extent,,,unreferenced,
 0x006176d0,42,??1FtpFile@@QAE@XZ,extent,,,unreferenced,
-0x00617700,67,_fun_00617700,extent,,,unreferenced,
+0x00617700,67,??_GFtpFile@@QAEPAXI@Z,extent,,gamelib/net/Ftp.cpp,unreferenced,
 0x006178e0,5,_fun_006178e0,extent,,,unreferenced,
 0x006179a0,28,_fun_006179a0,copy,VuVecMake,,bytes equal ?VuVecMake@@YA?AUVuVec@@MMMM@Z,
 0x00617c10,1,_EdtoolsallNuError,copy,,gameapi/edtoolsall.cpp,"empty static directly before the Fabs copy at 0x617c20; sibling build: the empty extern ""C"" NuError heads each object's header statics",

@@ -396,7 +396,9 @@ unit-static set-identity wrapper over that unit's register-argument matrix copy 
 matrix. An uncalled scalar deleting destructor around a single store, next to an uncalled copy of that
 store, is a destructor that a `delete p` in the unit inlined (`PC_INPUT_RUNTIME`: `delete nu_input_state`
 in `NuKeyboardOwner::Shutdown`). A hand-written `p->field = 0; operator delete(p);` gives the same caller
-code but leaves neither copy.
+code but leaves neither copy. An explicit destructor call (`this->~FtpFile();`) also leaves the scalar
+deleting destructor: with no inlined `operator delete` call anywhere near, that is the source
+(`FtpFile::Close` destroys its message that way).
 
 **I49: `fabs` on a float in a C++ unit is the float overload.** Under C++ `<math.h>` adds inline `float
 fabs(float)` and `fabsf`, which leave COMDATs (`?fabs@@YAMM@Z`, `_fabsf`). Retail's uncalled `NuFabs`
@@ -1012,7 +1014,8 @@ Shapes where no natural source change was found, or only an unnatural one. Entri
   exactly that (`if (packet == NULL || packet->owner == NULL) return 0.0f; return 0.0f;`), so the
   original probably had a guard in front of code that the PC build compiled out; the body is not known.
 - U23 `~FtpFileArray` destroys no elements in retail although `FtpFile` has a destructor there (0x6176d0
-  releases the message at +0x9c, 0x617700 is its scalar deleting destructor), and `~NetFtpManager`
+  releases the message at +0x9c, 0x617700 is its scalar deleting destructor, left by the explicit
+  destructor call in `Close`), and `~NetFtpManager`
   destroys nothing after calling it. With `FtpFile items[32]` VC8 adds a second, backward loop over the
   element destructors. How the original held the 32 transfers is not known.
 - U24 `DrawMessageBox` ends in `jmp NuRndrEndScene` in retail, so its `colours[4]` was out of scope at that
