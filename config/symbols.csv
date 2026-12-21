@@ -8147,7 +8147,7 @@ address,symbol,size,ctype
 0x5e5be0,?SetOccupied@?$LightObjectPool@Unurndrlibstate_s@@@@QAEXH_N@Z,44,
 0x5e5c10,?IsOccupied@?$LightObjectPool@Unudisplaylistitem_s@@@@QAEHH@Z,30,
 0x5e5c30,?SetOccupied@?$LightObjectPool@Unudisplaylistitem_s@@@@QAEXH_N@Z,44,
-0x5e5c60,_fun_005e5c60,10,
+0x5e5c60,_NuAnimMtxSetIdentityPrivate,10,
 0x5e5c70,??0NuMainFilterGen@@QAE@XZ,97,native ctor fullvptr/field proof
 0x5e5ce0,?isEnabled@NuMainFilterGen@@UAE_NXZ,12,native exactVT binding; unimplemented extent unclaimed
 0x5e5cf0,??1NuMainFilterGen@@UAE@XZ,7,
@@ -11468,7 +11468,7 @@ address,symbol,size,ctype
 0x6816d0,_TerrainSkinRebuildIndex,1509,u8 *__cdecl(i32)
 0x681cc0,_TerrainFindInstanceGroup,105,
 0x681d30,_TerrErrorString,21,
-0x681d50,_fun_00681d50,10,
+0x681d50,_DebrisMtxSetIdentityPrivate,10,
 0x681d60,_RegisterSounds,76,
 0x681db0,_SetSoundBitsById,122,"void __cdecl (const i32 *, void (__cdecl *)(i32))"
 0x681e30,_SetSoundBitsBySingleId,95,

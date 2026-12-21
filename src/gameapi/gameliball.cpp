@@ -374,6 +374,10 @@ extern "C" {
         destination->m33 = source->m33;
     }
 
+    static void DebrisMtxSetIdentityPrivate(NUMTX *matrix) {
+        DebrisMtxCopyPrivate(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
+    }
+
     static void DebrisMtxRotateXPrivate(NUMTX *m, i32 a) {
         f32 cosx;
         f32 sinx;
@@ -19604,7 +19608,7 @@ extern "C" {
         NuVecRotateZ(&vector, &vector, angle_z);
         NuVecRotateY(&vector, &vector, angle_y);
 
-        DebrisMtxCopyPrivate(&scale, &ANI3_EVAL_IDENTITY_MATRIX);
+        DebrisMtxSetIdentityPrivate(&scale);
         scale.m00 = effect->emitter_random_extent.x;
         scale.m11 = effect->emitter_random_extent.y;
         scale.m22 = effect->emitter_random_extent.z;
@@ -20385,7 +20389,7 @@ extern "C" {
         if (handle == -1) {
             return;
         }
-        DebrisMtxCopyPrivate(&debkeydata[handle].effect_orientation, &ANI3_EVAL_IDENTITY_MATRIX);
+        DebrisMtxSetIdentityPrivate(&debkeydata[handle].effect_orientation);
         DebrisMtxRotateZPrivate(&debkeydata[handle].effect_orientation, z);
         DebrisMtxRotateYPrivate(&debkeydata[handle].effect_orientation, y);
         debkeydata[handle].orientation_dirty = 0.0f;
@@ -20395,7 +20399,7 @@ extern "C" {
         if (handle == -1) {
             return;
         }
-        DebrisMtxCopyPrivate(&debkeydata[handle].emitter_orientation, &ANI3_EVAL_IDENTITY_MATRIX);
+        DebrisMtxSetIdentityPrivate(&debkeydata[handle].emitter_orientation);
         DebrisMtxRotateZPrivate(&debkeydata[handle].emitter_orientation, z);
         DebrisMtxRotateYPrivate(&debkeydata[handle].emitter_orientation, y);
         DebrisMtxRotateXPrivate(&debkeydata[handle].emitter_orientation, x);
@@ -20405,7 +20409,7 @@ extern "C" {
     void DebrisSetFacing(i32 handle, u8 enabled, i16 x_angle, i16 y_angle) {
         if (handle != -1) {
             debkeydata[handle].custom_facing = enabled;
-            DebrisMtxCopyPrivate(&debkeydata[handle].particle_orientation, &ANI3_EVAL_IDENTITY_MATRIX);
+            DebrisMtxSetIdentityPrivate(&debkeydata[handle].particle_orientation);
             DebrisMtxRotateXPrivate(&debkeydata[handle].particle_orientation, x_angle);
             DebrisMtxRotateYPrivate(&debkeydata[handle].particle_orientation, y_angle);
         }
@@ -20521,7 +20525,7 @@ extern "C" {
     void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count, f32 time, i16 z_rotation, i16 y_rotation,
                                            NUMTX *particle_orientation) {
         NUMTX orientation;
-        DebrisMtxCopyPrivate(&orientation, &ANI3_EVAL_IDENTITY_MATRIX);
+        DebrisMtxSetIdentityPrivate(&orientation);
         DebrisMtxRotateZPrivate(&orientation, z_rotation);
         DebrisMtxRotateYPrivate(&orientation, y_rotation);
         AddVariableShotDebrisEffectTimed3(effect, position, &APIObjectZeroMomentumPC, count, time, &orientation, particle_orientation);
@@ -20530,7 +20534,7 @@ extern "C" {
     void AddVariableShotDebrisEffectMtx(i32 effect, NUVEC *position, i32 count, i16 z_rotation, i16 y_rotation,
                                         NUMTX *particle_orientation) {
         NUMTX orientation;
-        DebrisMtxCopyPrivate(&orientation, &ANI3_EVAL_IDENTITY_MATRIX);
+        DebrisMtxSetIdentityPrivate(&orientation);
         DebrisMtxRotateZPrivate(&orientation, z_rotation);
         DebrisMtxRotateYPrivate(&orientation, y_rotation);
         AddVariableShotDebrisEffectMtx3(effect, position, &APIObjectZeroMomentumPC, count, &orientation, particle_orientation);

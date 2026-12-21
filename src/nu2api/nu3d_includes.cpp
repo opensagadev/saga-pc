@@ -1077,6 +1077,10 @@ extern "C" {
         destination->m33 = source->m33;
     }
 
+    static void NuAnimMtxSetIdentityPrivate(NUMTX *matrix) {
+        NuAnimMtxCopyPrivate(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
+    }
+
     /* The post shadow code's own copy of the matrix copy helper. */
     static void PostShadowMtxCopy(NUMTX *destination, const NUMTX *source) {
         destination->m00 = source->m00;
@@ -20733,7 +20737,7 @@ void NuCameraSetEx(NUCAMERA *camera, i32 fast) {
         NUMTX mirror;
         NUMTX camera_inverse;
         NUMTX reflection_inverse;
-        NuAnimMtxCopyPrivate(&mirror, &ANI3_EVAL_IDENTITY_MATRIX);
+        NuAnimMtxSetIdentityPrivate(&mirror);
         mirror.m11 = -1.0f;
         NuMtxInv(&camera_inverse, &global_camera.mtx);
         NuMtxInv(&reflection_inverse, &global_reflect.mtx);

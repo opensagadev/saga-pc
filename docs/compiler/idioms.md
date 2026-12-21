@@ -348,7 +348,10 @@ stack argument, ecx and eax for `NuVecMtxTransform` is the unit's own static tra
 (`Nu3dIncludesVecMtxTransform`, `RtlVecMtxTransform`, `EdtoolsallVecMtxTransform`), used by the line-draw
 helper that transforms both end points. An uncalled `AllocPool(size, 1)` copy among a unit's editor
 classes is a class-scope `operator new` of a class the unit allocates (`EdRefRTL`, `EdRefFog`), even
-when its base already has one.
+when its base already has one. `mov eax, ANI3_EVAL_IDENTITY_MATRIX; jmp <unit matrix copy>` is a
+unit-static set-identity wrapper over that unit's register-argument matrix copy (`PcGeometrySetIdentity`,
+`NuAnimMtxSetIdentityPrivate`, `DebrisMtxSetIdentityPrivate`); its users are the copies from the identity
+matrix.
 
 **I49: `fabs` on a float in a C++ unit is the float overload.** Under C++ `<math.h>` adds inline `float
 fabs(float)` and `fabsf`, which leave COMDATs (`?fabs@@YAMM@Z`, `_fabsf`). Retail's uncalled `NuFabs`
