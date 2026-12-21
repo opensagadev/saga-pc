@@ -14971,12 +14971,18 @@ static __forceinline void TerrainFinishScanGroup(u8 *&group_header, TERRAIN_POLY
         ScaleTerrain[scaled_shape_count].material[1] = source->material[1];                                                                \
         ScaleTerrain[scaled_shape_count].flags = source->flags;                                                                            \
         ScaleTerrain[scaled_shape_count].normal_flags = source->normal_flags;                                                              \
-        for (i32 i = 0; i < 3; i++) {                                                                                                      \
-            ScaleTerrain[scaled_shape_count].vertices[i].x = source->vertices[i].x;                                                        \
-            ScaleTerrain[scaled_shape_count].vertices[i].z = source->vertices[i].z;                                                        \
-            ScaleTerrain[scaled_shape_count].vertices[i].y =                                                                               \
-                (source->vertices[i].y + group.origin.y) * TerI->inverse_object_scale - group.origin.y;                                    \
-        }                                                                                                                                  \
+        ScaleTerrain[scaled_shape_count].vertices[0].x = source->vertices[0].x;                                                            \
+        ScaleTerrain[scaled_shape_count].vertices[0].z = source->vertices[0].z;                                                            \
+        ScaleTerrain[scaled_shape_count].vertices[0].y =                                                                                   \
+            (source->vertices[0].y + group.origin.y) * TerI->inverse_object_scale - group.origin.y;                                        \
+        ScaleTerrain[scaled_shape_count].vertices[1].x = source->vertices[1].x;                                                            \
+        ScaleTerrain[scaled_shape_count].vertices[1].z = source->vertices[1].z;                                                            \
+        ScaleTerrain[scaled_shape_count].vertices[1].y =                                                                                   \
+            (source->vertices[1].y + group.origin.y) * TerI->inverse_object_scale - group.origin.y;                                        \
+        ScaleTerrain[scaled_shape_count].vertices[2].x = source->vertices[2].x;                                                            \
+        ScaleTerrain[scaled_shape_count].vertices[2].z = source->vertices[2].z;                                                            \
+        ScaleTerrain[scaled_shape_count].vertices[2].y =                                                                                   \
+            (source->vertices[2].y + group.origin.y) * TerI->inverse_object_scale - group.origin.y;                                        \
         if (source->normals[1].y < 65535.0f) {                                                                                             \
             ScaleTerrain[scaled_shape_count].vertices[3].x = source->vertices[3].x;                                                        \
             ScaleTerrain[scaled_shape_count].vertices[3].z = source->vertices[3].z;                                                        \

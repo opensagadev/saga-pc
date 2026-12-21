@@ -159,6 +159,9 @@ field or a bitfield of a smaller unit. Signature only; more in I81.
 
 **I28: one loop clearing two arrays instead of two `memset`s.** Interleaved `mov [a+4k], eax` / `mov
 [b+4k], eax` is one unrolled loop `for (i = 0; i < 8; ++i) { a[i] = 0; b[i] = 0; }` (`ParticleReset`).
+A copy loop `for (i = 0; i < 3; i++) { d[i].x = s[i].x; ... }` with float element expressions is NOT
+unrolled: fingerprint "field +0x18 write retail 4 ours 1" for each element field means retail wrote the
+elements out one by one (`ScanTerrain` scan-shape macro, 82.4 -> 88.7, Android form).
 
 **I29: two guards instead of one `||` guard.** `if (a == NULL || a->x == 0) return 0;` jumps both tests
 to one return at the end; two guards keep the first return inline and send the second test back to it.
