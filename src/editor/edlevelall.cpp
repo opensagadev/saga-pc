@@ -10196,7 +10196,7 @@ void ClassEditor::UpdateSelectedObjects(EdInputContext &input) {
     }
     if (input.GetPress(20) != 0.0f) {
         void *current = entry->object;
-        void *previous = NULL;
+        void *previous;
         i32 steps = 0;
         do {
             if (Editable(current, entry->ed_class, -1)) {
