@@ -1754,11 +1754,11 @@ void NuPostEffectReset(void) {
 }
 
 extern "C" {
-    PC_POST_BUFFER_PROXY PostProxyBuffers[5] = {{NULL, 0, true, true, {0, 0}},
-                                                {NULL, 0, true, true, {0, 0}},
-                                                {NULL, 0, true, true, {0, 0}},
-                                                {NULL, 0, true, true, {0, 0}},
-                                                {NULL, 0, true, true, {0, 0}}};
+    PC_POST_BUFFER_PROXY PostProxyColorBuffer;
+    PC_POST_BUFFER_PROXY PostProxyNormalBuffer;
+    PC_POST_BUFFER_PROXY PostProxyVelocityBuffer;
+    PC_POST_BUFFER_PROXY PostProxyDepthRTBuffer;
+    PC_POST_BUFFER_PROXY PostProxyDepthBuffer;
     NU_POST_MAIN_VIEW *mainFilter = NULL;
     NU_POST_DEFERRED_VIEW *deferredFilter = NULL;
     static NU_POST_MOTION_VIEW *motionFilter = NULL;
@@ -1778,22 +1778,22 @@ extern "C" void NuPostEffectEnd(void) {
     if (motionAccumFilter != NULL) {
         ((NuPostFilterGen *)motionAccumFilter)->resetAll();
     }
-    PostProxyBuffers[0].texture = NULL;
-    PostProxyBuffers[0].kind = 0;
-    PostProxyBuffers[0].resolved = false;
-    PostProxyBuffers[1].texture = NULL;
-    PostProxyBuffers[1].resolved = false;
-    PostProxyBuffers[2].texture = NULL;
-    PostProxyBuffers[2].resolved = false;
-    PostProxyBuffers[4].texture = NULL;
-    PostProxyBuffers[4].resolved = false;
-    PostProxyBuffers[0].enabled = true;
-    PostProxyBuffers[1].kind = 1;
-    PostProxyBuffers[1].enabled = true;
-    PostProxyBuffers[2].kind = 2;
-    PostProxyBuffers[2].enabled = true;
-    PostProxyBuffers[4].kind = 4;
-    PostProxyBuffers[4].enabled = true;
+    PostProxyColorBuffer.texture = NULL;
+    PostProxyColorBuffer.kind = 0;
+    PostProxyColorBuffer.resolved = false;
+    PostProxyNormalBuffer.texture = NULL;
+    PostProxyNormalBuffer.resolved = false;
+    PostProxyVelocityBuffer.texture = NULL;
+    PostProxyVelocityBuffer.resolved = false;
+    PostProxyDepthBuffer.texture = NULL;
+    PostProxyDepthBuffer.resolved = false;
+    PostProxyColorBuffer.enabled = true;
+    PostProxyNormalBuffer.kind = 1;
+    PostProxyNormalBuffer.enabled = true;
+    PostProxyVelocityBuffer.kind = 2;
+    PostProxyVelocityBuffer.enabled = true;
+    PostProxyDepthBuffer.kind = 4;
+    PostProxyDepthBuffer.enabled = true;
 }
 
 extern "C" {
@@ -2002,7 +2002,7 @@ extern "C" {
 extern "C" GRAPHICS_RENDER_TEXTURE *NuPostEffectGetDepthBuffer(i32 frame) {
     if (NuPostDepthBufferFrame != frame) {
         NuPostDepthBufferFrame = frame;
-        PC_POST_BUFFER_PROXY *depth = &PostProxyBuffers[4];
+        PC_POST_BUFFER_PROXY *depth = &PostProxyDepthBuffer;
         GRAPHICS_RENDER_TEXTURE *texture;
         if (depth->texture != NULL) {
             if (!depth->resolved) {
@@ -17211,31 +17211,31 @@ extern "C" void NuPostEffectRender(PC_FRAMEBUFFER *output) {
     GRAPHICS_RENDER_TEXTURE *depth_rt = NuFramebufferGetAttachedTex(bound, 2, NULL, NULL);
     GRAPHICS_RENDER_TEXTURE *depth = NuFramebufferGetAttachedTex(bound, 4, NULL, NULL);
     PCGraphicsFramebufferAction(0);
-    PostProxyBuffers[0].texture = color;
-    PostProxyBuffers[0].kind = 0;
-    PostProxyBuffers[0].enabled = true;
-    PostProxyBuffers[0].resolved = true;
-    PostProxyBuffers[1].texture = normal;
-    PostProxyBuffers[1].kind = 1;
-    PostProxyBuffers[1].enabled = true;
-    PostProxyBuffers[1].resolved = true;
-    PostProxyBuffers[2].texture = velocity;
-    PostProxyBuffers[2].kind = 2;
-    PostProxyBuffers[2].enabled = true;
-    PostProxyBuffers[2].resolved = true;
-    PostProxyBuffers[3].texture = depth_rt;
-    PostProxyBuffers[3].kind = 2;
-    PostProxyBuffers[3].enabled = true;
-    PostProxyBuffers[3].resolved = true;
-    PostProxyBuffers[4].texture = depth;
-    PostProxyBuffers[4].kind = 4;
-    PostProxyBuffers[4].enabled = true;
-    PostProxyBuffers[4].resolved = true;
-    PostPortColorBuffer.Set(&PostProxyBuffers[0]);
-    PostPortNormalBuffer.Set(&PostProxyBuffers[1]);
-    PostPortVelocityBuffer.Set(&PostProxyBuffers[2]);
-    PostPortDepthRTBuffer.Set(&PostProxyBuffers[3]);
-    PostPortDepthBuffer.Set(&PostProxyBuffers[4]);
+    PostProxyColorBuffer.texture = color;
+    PostProxyColorBuffer.kind = 0;
+    PostProxyColorBuffer.enabled = true;
+    PostProxyColorBuffer.resolved = true;
+    PostProxyNormalBuffer.texture = normal;
+    PostProxyNormalBuffer.kind = 1;
+    PostProxyNormalBuffer.enabled = true;
+    PostProxyNormalBuffer.resolved = true;
+    PostProxyVelocityBuffer.texture = velocity;
+    PostProxyVelocityBuffer.kind = 2;
+    PostProxyVelocityBuffer.enabled = true;
+    PostProxyVelocityBuffer.resolved = true;
+    PostProxyDepthRTBuffer.texture = depth_rt;
+    PostProxyDepthRTBuffer.kind = 2;
+    PostProxyDepthRTBuffer.enabled = true;
+    PostProxyDepthRTBuffer.resolved = true;
+    PostProxyDepthBuffer.texture = depth;
+    PostProxyDepthBuffer.kind = 4;
+    PostProxyDepthBuffer.enabled = true;
+    PostProxyDepthBuffer.resolved = true;
+    PostPortColorBuffer.Set(&PostProxyColorBuffer);
+    PostPortNormalBuffer.Set(&PostProxyNormalBuffer);
+    PostPortVelocityBuffer.Set(&PostProxyVelocityBuffer);
+    PostPortDepthRTBuffer.Set(&PostProxyDepthRTBuffer);
+    PostPortDepthBuffer.Set(&PostProxyDepthBuffer);
     PCPerfBeginEvent(3);
     NuPostFilterGen *filters[10];
     i32 count = 0;

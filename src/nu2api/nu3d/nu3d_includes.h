@@ -1236,6 +1236,13 @@ typedef struct PC_POST_BUFFER_PROXY { // size 0xc
     u8 resolved;                      // 0x9
     u8 unknown_0a[2];                 // 0xa
 #ifdef __cplusplus
+    PC_POST_BUFFER_PROXY() {
+        texture = NULL;
+        kind = 0;
+        enabled = true;
+        resolved = true;
+    }
+
     void SetProxy(GRAPHICS_RENDER_TEXTURE *texture, i32 kind, u8 enabled, u8 resolved);
     u8 IsResolved();
     void Resolve();
@@ -1246,7 +1253,11 @@ typedef struct PC_POST_BUFFER_PROXY { // size 0xc
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern PC_POST_BUFFER_PROXY PostProxyBuffers[5];
+    extern PC_POST_BUFFER_PROXY PostProxyColorBuffer;
+    extern PC_POST_BUFFER_PROXY PostProxyNormalBuffer;
+    extern PC_POST_BUFFER_PROXY PostProxyVelocityBuffer;
+    extern PC_POST_BUFFER_PROXY PostProxyDepthRTBuffer;
+    extern PC_POST_BUFFER_PROXY PostProxyDepthBuffer;
 #ifdef __cplusplus
 }
 #endif
