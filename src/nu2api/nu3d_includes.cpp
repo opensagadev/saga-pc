@@ -4778,13 +4778,13 @@ extern "C" {
         }
         out = &buffer->joints->translation.x;
         whole = (i32)frame;
+        quarter = whole & 3;
         key_stride = anim->key_stride;
         curve_types = anim->curve_types;
         scale_min = anim->scale_min;
         fraction = frame - (f32)whole;
         constants = (const u16 *)anim->constants - 16;
         keys = anim->keys + (whole / 4) * key_stride;
-        quarter = whole & 3;
         count = joint_count;
         if (anim->node_count < count) {
             count = anim->node_count;
