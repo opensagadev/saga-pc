@@ -173,6 +173,12 @@ NUVEC4 *source = &other.planes[i]; NUVEC4 *target = &planes[i];` in an index loo
 (`nurndrlightrecord_s::operator=`; target first swaps the two pointer increments). Field copies straight
 through `out->x` / `planes[i].x` give one pointer per side. NUVEC4 cannot take a user `operator=`
 (it is a member of unions such as `numtx_s::rows`), so `*out++ = *in++` is not the source.
+A rolled count-down loop over a run-time count with `test r, r; jle` before it and `sub r, 1; ...;
+test r, r; jg` at its bottom (32-bit register, decrement after the body's stores) is `if (count > 0) {
+do { ...; ++p; } while (--count > 0); }`. VC8 unrolls `while (count > 0) { ...; --count; }` and every
+`for (; count > 0; --count)` form x4 (`shr r, 2` trip count set-up); `while (count-- > 0)` stays rolled but
+moves the `sub` to the loop top; an `i16` counter stays rolled with `test di, di` (`NewScanHandelFull`,
+`NewScanRot` polygon and scan-word loops).
 A step written in every arm of an if/else chain (`curve_types += 3;` in each skip arm) is hoisted by VC8
 into one add before the chain. Retail `add [slot], 6` at the end of each arm is the step written once after
 the chain; VC8 copies it back into each arm when it duplicates the join. With two steps, their order

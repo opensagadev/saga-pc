@@ -13325,7 +13325,7 @@ extern "C" {
                 f32 local_max_x;
                 f32 local_min_z;
                 f32 local_max_z;
-                i16 remaining;
+                i32 remaining;
 
                 if ((max_x >= group->bounds_min.x && max_z >= group->bounds_min.z && group->bounds_max.x >= min_x &&
                      group->bounds_max.z > min_z) &&
@@ -13334,14 +13334,18 @@ extern "C" {
                     local_max_z = max_z - group->origin.z;
                     local_min_x = min_x - group->origin.x;
                     local_min_z = min_z - group->origin.z;
-                    for (remaining = count; remaining > 0; --remaining, ++shapes) {
-                        TERRAIN_POLYGON_INFO *shape = shapes->shape;
-                        if ((local_max_x >= shape->min_x && shape->max_x > local_min_x && local_max_z >= shape->min_z &&
-                             shape->max_z > local_min_z) &&
-                            cursor < limit && TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
-                            (cursor++)->shape = shape;
-                            ++shape_count;
-                        }
+                    remaining = count;
+                    if (remaining > 0) {
+                        do {
+                            TERRAIN_POLYGON_INFO *shape = shapes->shape;
+                            if ((local_max_x >= shape->min_x && shape->max_x > local_min_x && local_max_z >= shape->min_z &&
+                                 shape->max_z > local_min_z) &&
+                                cursor < limit && TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+                                (cursor++)->shape = shape;
+                                ++shape_count;
+                            }
+                            ++shapes;
+                        } while (--remaining > 0);
                     }
                     if (shape_count != 0) {
                         group_header->header.shape_count = (i16)shape_count;
@@ -13412,15 +13416,19 @@ extern "C" {
 
                         if (local_max_x >= batch->header.min_x && batch->header.max_x > local_min_x && local_max_z >= batch->header.min_z &&
                             batch->header.max_z > local_min_z) {
-                            i16 remaining;
+                            i32 remaining;
 
-                            for (remaining = count; remaining > 0; --remaining, ++shape) {
-                                if ((local_max_x >= shape->min_x && shape->max_x > local_min_x && local_max_z >= shape->min_z &&
-                                     shape->max_z > local_min_z) &&
-                                    cursor < limit && TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
-                                    (cursor++)->shape = shape;
-                                    ++shape_count;
-                                }
+                            remaining = count;
+                            if (remaining > 0) {
+                                do {
+                                    if ((local_max_x >= shape->min_x && shape->max_x > local_min_x && local_max_z >= shape->min_z &&
+                                         shape->max_z > local_min_z) &&
+                                        cursor < limit && TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+                                        (cursor++)->shape = shape;
+                                        ++shape_count;
+                                    }
+                                    ++shape;
+                                } while (--remaining > 0);
                             }
                         } else {
                             shape += count;
@@ -13462,7 +13470,7 @@ extern "C" {
                     f32 local_max_x;
                     f32 local_min_z;
                     f32 local_max_z;
-                    i16 remaining;
+                    i32 remaining;
 
                     if ((max_x >= group->bounds_min.x && group->bounds_max.x >= min_x && max_z >= group->bounds_min.z &&
                          group->bounds_max.z > min_z) &&
@@ -13471,14 +13479,18 @@ extern "C" {
                         local_max_z = max_z - group->origin.z;
                         local_min_x = min_x - group->origin.x;
                         local_min_z = min_z - group->origin.z;
-                        for (remaining = count; remaining > 0; --remaining, ++shapes) {
-                            TERRAIN_POLYGON_INFO *shape = shapes->shape;
-                            if ((local_max_x >= shape->min_x && shape->max_x > local_min_x && local_max_z >= shape->min_z &&
-                                 shape->max_z > local_min_z) &&
-                                TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask) && cursor < limit) {
-                                (cursor++)->shape = shape;
-                                ++shape_count;
-                            }
+                        remaining = count;
+                        if (remaining > 0) {
+                            do {
+                                TERRAIN_POLYGON_INFO *shape = shapes->shape;
+                                if ((local_max_x >= shape->min_x && shape->max_x > local_min_x && local_max_z >= shape->min_z &&
+                                     shape->max_z > local_min_z) &&
+                                    TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask) && cursor < limit) {
+                                    (cursor++)->shape = shape;
+                                    ++shape_count;
+                                }
+                                ++shapes;
+                            } while (--remaining > 0);
                         }
                         if (shape_count != 0) {
                             group_header->header.shape_count = (i16)shape_count;
@@ -13582,77 +13594,106 @@ extern "C" {
                         TERRAIN_POLYGON_INFO *shape = batch->polygons;
                         i32 remaining;
 
-                        for (remaining = batch->header.count; remaining > 0; --remaining, ++shape) {
-                            TERRAIN_POLYGON_INFO *transformed;
-                            f32 length_squared;
-                            f32 length;
-                            f32 inverse;
+                        remaining = batch->header.count;
+                        if (remaining > 0) {
+                            do {
+                                TERRAIN_POLYGON_INFO *transformed;
+                                f32 length_squared;
+                                f32 length;
+                                f32 inverse;
 
-                            if (shape->material[1] != 0 && (shape->material[1] & terrain_mask) == 0) {
-                                continue;
-                            }
-                            if (cursor >= limit) {
-                                continue;
-                            }
-                            vertices[0].x = shape->vertices[0].x;
-                            vertices[0].y = shape->vertices[0].y;
-                            vertices[0].z = shape->vertices[0].z;
-                            vertices[0].w = 0.0f;
-                            vertices[1].x = shape->vertices[1].x;
-                            vertices[1].y = shape->vertices[1].y;
-                            vertices[1].z = shape->vertices[1].z;
-                            vertices[1].w = 0.0f;
-                            vertices[2].x = shape->vertices[2].x;
-                            vertices[2].y = shape->vertices[2].y;
-                            vertices[2].z = shape->vertices[2].z;
-                            vertices[2].w = 0.0f;
-                            NuVec4MtxTransformVU0x3(vertices, vertices, TERRAIN_GROUP_MATRIX(group));
-                            if (shape->normals[1].y < BoltTargetRandomDenominator) {
-                                vertices[3].x = shape->vertices[3].x;
-                                vertices[3].y = shape->vertices[3].y;
-                                vertices[3].z = shape->vertices[3].z;
-                                vertices[3].w = 0.0f;
-                                NuVec4MtxTransformVU0(&vertices[3], &vertices[3], TERRAIN_GROUP_MATRIX(group));
-                            } else {
-                                vertices[3] = vertices[2];
-                            }
-                            if (!(vertices[0].x > local_min_x || vertices[1].x > local_min_x || vertices[2].x > local_min_x ||
-                                  vertices[3].x > local_min_x)) {
-                                continue;
-                            }
-                            if (!(vertices[0].x < local_max_x || vertices[1].x < local_max_x || vertices[2].x < local_max_x ||
-                                  vertices[3].x < local_max_x)) {
-                                continue;
-                            }
-                            if (!(vertices[0].z > local_min_z || vertices[1].z > local_min_z || vertices[2].z > local_min_z ||
-                                  vertices[3].z > local_min_z)) {
-                                continue;
-                            }
-                            if (!(vertices[0].z < local_max_z || vertices[1].z < local_max_z || vertices[2].z < local_max_z ||
-                                  vertices[3].z < local_max_z)) {
-                                continue;
-                            }
-                            transformed = &ScaleTerrain[transformed_count];
-                            transformed->packed_metadata = shape->packed_metadata;
-                            transformed->vertices[0].x = vertices[0].x;
-                            transformed->vertices[0].y = vertices[0].y;
-                            transformed->vertices[0].z = vertices[0].z;
-                            transformed->vertices[1].x = vertices[1].x;
-                            transformed->vertices[1].y = vertices[1].y;
-                            transformed->vertices[1].z = vertices[1].z;
-                            transformed->vertices[2].x = vertices[2].x;
-                            transformed->vertices[2].y = vertices[2].y;
-                            transformed->vertices[2].z = vertices[2].z;
-                            if (shape->normals[1].y < BoltTargetRandomDenominator) {
-                                transformed->vertices[3].x = vertices[3].x;
-                                transformed->vertices[3].y = vertices[3].y;
-                                transformed->vertices[3].z = vertices[3].z;
-                                vertices[0].x = transformed->vertices[1].x - transformed->vertices[3].x;
-                                vertices[0].y = transformed->vertices[1].y - transformed->vertices[3].y;
-                                vertices[0].z = transformed->vertices[1].z - transformed->vertices[3].z;
-                                vertices[1].x = transformed->vertices[2].x - transformed->vertices[3].x;
-                                vertices[1].y = transformed->vertices[2].y - transformed->vertices[3].y;
-                                vertices[1].z = transformed->vertices[2].z - transformed->vertices[3].z;
+                                if (shape->material[1] != 0 && (shape->material[1] & terrain_mask) == 0) {
+                                    continue;
+                                }
+                                if (cursor >= limit) {
+                                    continue;
+                                }
+                                vertices[0].x = shape->vertices[0].x;
+                                vertices[0].y = shape->vertices[0].y;
+                                vertices[0].z = shape->vertices[0].z;
+                                vertices[0].w = 0.0f;
+                                vertices[1].x = shape->vertices[1].x;
+                                vertices[1].y = shape->vertices[1].y;
+                                vertices[1].z = shape->vertices[1].z;
+                                vertices[1].w = 0.0f;
+                                vertices[2].x = shape->vertices[2].x;
+                                vertices[2].y = shape->vertices[2].y;
+                                vertices[2].z = shape->vertices[2].z;
+                                vertices[2].w = 0.0f;
+                                NuVec4MtxTransformVU0x3(vertices, vertices, TERRAIN_GROUP_MATRIX(group));
+                                if (shape->normals[1].y < BoltTargetRandomDenominator) {
+                                    vertices[3].x = shape->vertices[3].x;
+                                    vertices[3].y = shape->vertices[3].y;
+                                    vertices[3].z = shape->vertices[3].z;
+                                    vertices[3].w = 0.0f;
+                                    NuVec4MtxTransformVU0(&vertices[3], &vertices[3], TERRAIN_GROUP_MATRIX(group));
+                                } else {
+                                    vertices[3] = vertices[2];
+                                }
+                                if (!(vertices[0].x > local_min_x || vertices[1].x > local_min_x || vertices[2].x > local_min_x ||
+                                      vertices[3].x > local_min_x)) {
+                                    continue;
+                                }
+                                if (!(vertices[0].x < local_max_x || vertices[1].x < local_max_x || vertices[2].x < local_max_x ||
+                                      vertices[3].x < local_max_x)) {
+                                    continue;
+                                }
+                                if (!(vertices[0].z > local_min_z || vertices[1].z > local_min_z || vertices[2].z > local_min_z ||
+                                      vertices[3].z > local_min_z)) {
+                                    continue;
+                                }
+                                if (!(vertices[0].z < local_max_z || vertices[1].z < local_max_z || vertices[2].z < local_max_z ||
+                                      vertices[3].z < local_max_z)) {
+                                    continue;
+                                }
+                                transformed = &ScaleTerrain[transformed_count];
+                                transformed->packed_metadata = shape->packed_metadata;
+                                transformed->vertices[0].x = vertices[0].x;
+                                transformed->vertices[0].y = vertices[0].y;
+                                transformed->vertices[0].z = vertices[0].z;
+                                transformed->vertices[1].x = vertices[1].x;
+                                transformed->vertices[1].y = vertices[1].y;
+                                transformed->vertices[1].z = vertices[1].z;
+                                transformed->vertices[2].x = vertices[2].x;
+                                transformed->vertices[2].y = vertices[2].y;
+                                transformed->vertices[2].z = vertices[2].z;
+                                if (shape->normals[1].y < BoltTargetRandomDenominator) {
+                                    transformed->vertices[3].x = vertices[3].x;
+                                    transformed->vertices[3].y = vertices[3].y;
+                                    transformed->vertices[3].z = vertices[3].z;
+                                    vertices[0].x = transformed->vertices[1].x - transformed->vertices[3].x;
+                                    vertices[0].y = transformed->vertices[1].y - transformed->vertices[3].y;
+                                    vertices[0].z = transformed->vertices[1].z - transformed->vertices[3].z;
+                                    vertices[1].x = transformed->vertices[2].x - transformed->vertices[3].x;
+                                    vertices[1].y = transformed->vertices[2].y - transformed->vertices[3].y;
+                                    vertices[1].z = transformed->vertices[2].z - transformed->vertices[3].z;
+                                    {
+                                        NUVEC cross;
+                                        const NUVEC4 *edge_a = &vertices[0];
+                                        const NUVEC4 *edge_b = &vertices[1];
+                                        cross.x = edge_a->y * edge_b->z - edge_a->z * edge_b->y;
+                                        cross.y = edge_a->z * edge_b->x - edge_a->x * edge_b->z;
+                                        cross.z = edge_a->x * edge_b->y - edge_a->y * edge_b->x;
+                                        transformed->normals[1] = cross;
+                                    }
+                                    length_squared = (transformed->normals[1].x * transformed->normals[1].x +
+                                                      transformed->normals[1].y * transformed->normals[1].y) +
+                                                     transformed->normals[1].z * transformed->normals[1].z;
+                                    length = NuFsqrt(length_squared);
+                                    inverse = length != 0.0f ? 1.0f / length : 0.0f;
+                                    transformed = &ScaleTerrain[transformed_count];
+                                    transformed->normals[1].x *= inverse;
+                                    transformed->normals[1].y *= inverse;
+                                    transformed->normals[1].z *= inverse;
+                                } else {
+                                    transformed->normals[1].y = 65536.0f;
+                                }
+                                vertices[0].x = transformed->vertices[2].x - transformed->vertices[0].x;
+                                vertices[0].y = transformed->vertices[2].y - transformed->vertices[0].y;
+                                vertices[0].z = transformed->vertices[2].z - transformed->vertices[0].z;
+                                vertices[1].x = transformed->vertices[1].x - transformed->vertices[0].x;
+                                vertices[1].y = transformed->vertices[1].y - transformed->vertices[0].y;
+                                vertices[1].z = transformed->vertices[1].z - transformed->vertices[0].z;
                                 {
                                     NUVEC cross;
                                     const NUVEC4 *edge_a = &vertices[0];
@@ -13660,47 +13701,22 @@ extern "C" {
                                     cross.x = edge_a->y * edge_b->z - edge_a->z * edge_b->y;
                                     cross.y = edge_a->z * edge_b->x - edge_a->x * edge_b->z;
                                     cross.z = edge_a->x * edge_b->y - edge_a->y * edge_b->x;
-                                    transformed->normals[1] = cross;
+                                    transformed->normals[0] = cross;
                                 }
-                                length_squared = (transformed->normals[1].x * transformed->normals[1].x +
-                                                  transformed->normals[1].y * transformed->normals[1].y) +
-                                                 transformed->normals[1].z * transformed->normals[1].z;
+                                length_squared = (transformed->normals[0].x * transformed->normals[0].x +
+                                                  transformed->normals[0].y * transformed->normals[0].y) +
+                                                 transformed->normals[0].z * transformed->normals[0].z;
                                 length = NuFsqrt(length_squared);
                                 inverse = length != 0.0f ? 1.0f / length : 0.0f;
                                 transformed = &ScaleTerrain[transformed_count];
-                                transformed->normals[1].x *= inverse;
-                                transformed->normals[1].y *= inverse;
-                                transformed->normals[1].z *= inverse;
-                            } else {
-                                transformed->normals[1].y = 65536.0f;
-                            }
-                            vertices[0].x = transformed->vertices[2].x - transformed->vertices[0].x;
-                            vertices[0].y = transformed->vertices[2].y - transformed->vertices[0].y;
-                            vertices[0].z = transformed->vertices[2].z - transformed->vertices[0].z;
-                            vertices[1].x = transformed->vertices[1].x - transformed->vertices[0].x;
-                            vertices[1].y = transformed->vertices[1].y - transformed->vertices[0].y;
-                            vertices[1].z = transformed->vertices[1].z - transformed->vertices[0].z;
-                            {
-                                NUVEC cross;
-                                const NUVEC4 *edge_a = &vertices[0];
-                                const NUVEC4 *edge_b = &vertices[1];
-                                cross.x = edge_a->y * edge_b->z - edge_a->z * edge_b->y;
-                                cross.y = edge_a->z * edge_b->x - edge_a->x * edge_b->z;
-                                cross.z = edge_a->x * edge_b->y - edge_a->y * edge_b->x;
-                                transformed->normals[0] = cross;
-                            }
-                            length_squared = (transformed->normals[0].x * transformed->normals[0].x +
-                                              transformed->normals[0].y * transformed->normals[0].y) +
-                                             transformed->normals[0].z * transformed->normals[0].z;
-                            length = NuFsqrt(length_squared);
-                            inverse = length != 0.0f ? 1.0f / length : 0.0f;
-                            transformed = &ScaleTerrain[transformed_count];
-                            transformed->normals[0].x *= inverse;
-                            transformed->normals[0].y *= inverse;
-                            transformed->normals[0].z *= inverse;
-                            (cursor++)->shape = transformed;
-                            ++shape_count;
-                            ++transformed_count;
+                                transformed->normals[0].x *= inverse;
+                                transformed->normals[0].y *= inverse;
+                                transformed->normals[0].z *= inverse;
+                                (cursor++)->shape = transformed;
+                                ++shape_count;
+                                ++transformed_count;
+                                ++shape;
+                            } while (--remaining > 0);
                         }
                         batch = (TERRAIN_SKIN_STREAM *)shape;
                     }
@@ -17731,14 +17747,16 @@ i16 *NewScanHandelFull(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_ty
                     TERRAIN_POLYGON_INFO *source = batch->polygons;
                     if (local_max_x >= batch->header.min_x && batch->header.max_x > local_min_x && local_max_z >= batch->header.min_z &&
                         batch->header.max_z > local_min_z) {
-                        while (count-- > 0) {
-                            if ((local_max_x >= source->min_x && source->max_x > local_min_x && local_max_z >= source->min_z &&
-                                 source->max_z > local_min_z && local_max_y >= source->min_y && source->max_y > local_min_y) &&
-                                cursor < limit && TERRAIN_SHAPE_MATERIAL_OK(source, terrain_mask)) {
-                                (cursor++)->shape = source;
-                                ++shape_count;
-                            }
-                            ++source;
+                        if (count > 0) {
+                            do {
+                                if ((local_max_x >= source->min_x && source->max_x > local_min_x && local_max_z >= source->min_z &&
+                                     source->max_z > local_min_z && local_max_y >= source->min_y && source->max_y > local_min_y) &&
+                                    cursor < limit && TERRAIN_SHAPE_MATERIAL_OK(source, terrain_mask)) {
+                                    (cursor++)->shape = source;
+                                    ++shape_count;
+                                }
+                                ++source;
+                            } while (--count > 0);
                         }
                     } else {
                         source += count;
@@ -17822,16 +17840,18 @@ i16 *NewScanHandelFull(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_ty
                             TERRAIN_POLYGON_INFO *source = batch->polygons;
                             if (local_max_x >= batch->header.min_x && batch->header.max_x > local_min_x &&
                                 local_max_z >= batch->header.min_z && batch->header.max_z > local_min_z) {
-                                while (count-- > 0) {
-                                    if ((local_max_x >= source->min_x && source->max_x > local_min_x && local_max_z >= source->min_z &&
-                                         source->max_z > local_min_z && local_max_y >= source->min_y && source->max_y > local_min_y)) {
-                                        platinrange = 1;
-                                        if (cursor < limit && TERRAIN_SHAPE_MATERIAL_OK(source, terrain_mask)) {
-                                            (cursor++)->shape = source;
-                                            ++shape_count;
+                                if (count > 0) {
+                                    do {
+                                        if ((local_max_x >= source->min_x && source->max_x > local_min_x && local_max_z >= source->min_z &&
+                                             source->max_z > local_min_z && local_max_y >= source->min_y && source->max_y > local_min_y)) {
+                                            platinrange = 1;
+                                            if (cursor < limit && TERRAIN_SHAPE_MATERIAL_OK(source, terrain_mask)) {
+                                                (cursor++)->shape = source;
+                                                ++shape_count;
+                                            }
                                         }
-                                    }
-                                    ++source;
+                                        ++source;
+                                    } while (--count > 0);
                                 }
                             } else {
                                 source += count;
