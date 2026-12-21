@@ -7123,10 +7123,14 @@ extern "C" {
     i32 NuSpecialGetOnScreenFn(nuhspecial_s *special) {
         NUSPECIAL_LEGACY *legacy;
         NUINSTANCE *instance;
-        if (special->scene != NULL && special->special != NULL) {
+        if (special->scene != NULL) {
             legacy = (NUSPECIAL_LEGACY *)special->special;
-            instance = (NUINSTANCE *)legacy->instance;
-            return (instance->flags >> 1) & 1;
+            if (legacy != NULL) {
+                instance = (NUINSTANCE *)legacy->instance;
+                return (instance->flags >> 1) & 1;
+            } else if (special->display_special != NULL) {
+                return 1;
+            }
         }
         return 1;
     }
