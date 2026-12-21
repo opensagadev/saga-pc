@@ -22287,8 +22287,8 @@ extern "C" {
                 if (clip != 0) {
                     NUDISPLAYLIST *list = material->display_list;
                     list->scene->render_flags |= 2;
-                    u8 *used = list->scene->material_used[(list->scene->render_flags >> 15) & 1];
-                    used[list->material_id / 8] |= static_cast<u8>(1u << (list->material_id % 8));
+                    list->scene->material_used[(list->scene->render_flags >> 15) & 1][list->material_id / 8] |= 1
+                                                                                                                << (list->material_id % 8);
                     RndrStateSetConstAlphaTint(nuspecial_const_alpha_enabled, nuspecial_const_tint_enabled, nuspecial_const_alpha,
                                                &nuspecial_const_tint, material);
                     DisplayListUpdateRenderState(list, &render_state);
