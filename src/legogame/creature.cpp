@@ -1917,7 +1917,10 @@ void TerrainPlayer(GAMEOBJECT *object) {
                     }
                 }
 
-                api->ground_flags = object->terrain_contact_mask != 0 ? 1 : 0;
+                api->ground_flags = 0;
+                if (object->terrain_contact_mask != 0) {
+                    api->ground_flags = 1;
+                }
                 if (GameObjectNearFloor(object, 1.0f, NULL) != 0) {
                     api->ground_flags |= GROUND_NEAR;
                 }
