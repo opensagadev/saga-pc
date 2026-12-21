@@ -4043,13 +4043,13 @@ static void AfterAnimationSabreCode(GAMEOBJECT *object, i32 effect) {
 
 static void JediLightCode(GAMEOBJECT *object) {
     if (object->player.dynamic_light_id != -1) {
-        NUVEC colour;
         NUVEC position;
         NUVEC delta;
         GAMEOBJECT *target;
         if (object->player.character_context == CHARACTER_CONTEXT_FORCE_PUSH &&
             (object->player.flags_e20 & APIOBJECT_FORCE_LIGHTNING) != 0 &&
             (object->player.flags_e20 & APIOBJECT_FORCE_HIGHLIGHT_ONLY) == 0 && (target = object->player.force_target) != NULL) {
+            NUVEC colour;
             f32 radius;
             rtlDynamicEnable(object->player.dynamic_light_id, 1);
             radius = NuVecDist(&target->collision_position, &object->collision_position, &delta) * 0.5f;
@@ -4068,6 +4068,7 @@ static void JediLightCode(GAMEOBJECT *object) {
             f32 radius;
             f32 brightness;
             i32 blade;
+            NUVEC colour;
             position = v000;
             point_count = 0;
             for (i = 0; i < 4; ++i) {
