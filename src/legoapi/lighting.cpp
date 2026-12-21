@@ -343,7 +343,13 @@ extern "C" {
         i32 index;
         rtlResetEx(&object->lighting_packet, 1);
         rtlApplySetScale(set, &object->lighting_packet, &object->collision_position, NULL, -1, 1.0f);
-        surface_fade = object->floor_height != 2000000.0f && (TerSurface[object->floor_surface].flags & 8) != 0 ? 1.0 : 0.0;
+        if (object->floor_height == 2000000.0f) {
+            surface_fade = 0.0f;
+        } else if ((TerSurface[object->floor_surface].flags & 8) != 0) {
+            surface_fade = 1.0f;
+        } else {
+            surface_fade = 0.0f;
+        }
         if (object->flags_ef0 & 0x80) {
             object->player.surface_flag8_scale = surface_fade;
         } else {
