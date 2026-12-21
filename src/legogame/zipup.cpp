@@ -501,15 +501,16 @@ void ZipUp_MoveCode(GAMEOBJECT *object, i32 special_pressed) {
                 return;
             }
         }
-        zipup = object->player.attached_zipup;
-        if ((zipup->flags_word & ZIPUP_FLAG_ACTIVE) == 0 || (zipup->flags_word & ZIPUP_FLAG_VISIBLE) == 0 ||
-            (zipup->flags_word & ZIPUP_FLAG_IN_USE) == 0 || (object->player.context_variant_flags & 0x20) == 0) {
+        if ((object->player.attached_zipup->flags_word & ZIPUP_FLAG_ACTIVE) == 0 ||
+            (object->player.attached_zipup->flags_word & ZIPUP_FLAG_VISIBLE) == 0 ||
+            (object->player.attached_zipup->flags_word & ZIPUP_FLAG_IN_USE) == 0 || (object->player.context_variant_flags & 0x20) == 0) {
             object->player.context_variant_flags &= ~0x20u;
             object->player.character_context = CHARACTER_CONTEXT_NONE;
-            zipup->flags_word &= ~ZIPUP_FLAG_IN_USE;
+            object->player.attached_zipup->flags_word &= ~ZIPUP_FLAG_IN_USE;
             object->player.grapple = NULL;
             return;
         }
+        zipup = object->player.attached_zipup;
         if ((zipup->flags_word & ZIPUP_FLAG_CONFIG_0) != 0) {
             if (object->player.context_timer >= ZipUpSwingDuration) {
                 object->player.context_timer = 0.0f;

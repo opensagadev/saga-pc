@@ -3123,7 +3123,6 @@ extern "C" {
         i32 particle_key_slot;
         i32 new_key_index;
         DEBRISKEY *key;
-        i32 required_particles;
         i32 required_chunks;
         i32 new_chunk_count;
         i32 total_chunk_count;
@@ -3221,13 +3220,12 @@ extern "C" {
         if (key == NULL) {
             return;
         }
-        required_particles = particle_count + key->particle_count;
         if (effect->particle_type == DEBRIS_PARTICLE_GLASS) {
-            if (required_particles > key->allocated_chunk_count * 12) {
+            if (particle_count + key->particle_count > key->allocated_chunk_count * 12) {
                 if (key->allocated_chunk_count < 0) {
                     key->allocated_chunk_count = 0;
                 }
-                required_chunks = (required_particles + 12 - 1) / 12;
+                required_chunks = (particle_count + key->particle_count + 12 - 1) / 12;
                 new_chunk_count = required_chunks - key->allocated_chunk_count;
                 if (freedebchkptrg + new_chunk_count >= debrischunksglass || required_chunks > 32) {
                     return;
@@ -3257,11 +3255,11 @@ extern "C" {
                 }
             }
         } else {
-            if (required_particles > key->allocated_chunk_count * 32) {
+            if (particle_count + key->particle_count > key->allocated_chunk_count * 32) {
                 if (key->allocated_chunk_count < 0) {
                     key->allocated_chunk_count = 0;
                 }
-                required_chunks = (required_particles + 32 - 1) / 32;
+                required_chunks = (particle_count + key->particle_count + 32 - 1) / 32;
                 new_chunk_count = required_chunks - key->allocated_chunk_count;
                 if (freedebchkptr + new_chunk_count >= debrischunks || required_chunks > 32) {
                     return;
