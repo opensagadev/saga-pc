@@ -1304,7 +1304,9 @@ void HothBattleE_Panel(WORLDINFO *world) {
                 break;
         }
         for (index = 0; index < count; ++index) {
-            if (targets[index] != -1 && defeated[index] != 0) {
+            if (targets[index] == -1) {
+                HothBattleEPanelAlpha[index] = 1.0f;
+            } else if (defeated[index] != 0) {
                 HothBattleEPanelAlpha[index] = SeekLinearF(HothBattleEPanelAlpha[index], 0.4f, 0.1f);
             } else {
                 HothBattleEPanelAlpha[index] = 1.0f;

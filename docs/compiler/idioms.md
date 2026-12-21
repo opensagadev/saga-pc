@@ -800,6 +800,10 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   blocks, each ending in `return;`). Ternaries: retail `test ah, 0x44; jnp` with the division arm falling
   through is `length != 0.0f ? 1.0f / length : 0.0f`; `== 0.0f ? 0.0f : ...` gives `jp`
   (`NewScanRot`, `TerrainPlatformEmbedded`).
+- Retail storing the same float constant from two places in a loop body (`fld1` kept on the x87 stack
+  across the loop, two `fst`s) where ours has one store after an `a && b` test: the source tested `!a`
+  first with its own copy of the store, `if (!a) x = K; else if (b) x = f(); else x = K;`
+  (`HothBattleE_Panel` 93.5 -> 98.4).
 - Retail `mov [esp+N], -1` or `or reg, -1` right before a search loop means the source set the
   sentinel there (`index = -1;` before each loop), not in the declaration: `i32 index = -1, insert = -1;`
   at the top gives -1 a register for the whole block (`DisplayListLinkDynamicMtls` 84.5 -> 94.3).
