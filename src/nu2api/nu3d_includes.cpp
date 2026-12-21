@@ -3834,10 +3834,12 @@ nurndrlightrecord_s &nurndrlightrecord_s::operator=(const nurndrlightrecord_s &o
         corners[i].w = other.corners[i].w;
     }
     for (i = 0; i < 12; ++i) {
-        planes[i].x = other.planes[i].x;
-        planes[i].y = other.planes[i].y;
-        planes[i].z = other.planes[i].z;
-        planes[i].w = other.planes[i].w;
+        const NUVEC4 *source = &other.planes[i];
+        NUVEC4 *target = &planes[i];
+        target->x = source->x;
+        target->y = source->y;
+        target->z = source->z;
+        target->w = source->w;
     }
     shadow_plane_count = other.shadow_plane_count;
     far_plane.x = other.far_plane.x;
@@ -16899,12 +16901,12 @@ extern "C" i32 NuTexCreateFramebufferCopy(VARIPTR *buffer, VARIPTR end) {
 extern "C" void PostShadowCopyVectors(NUVEC4 *out, const NUVEC4 *in, i32 count) {
     const NUVEC4 *end = in + count;
     while (in < end) {
-        out->x = in->x;
-        out->y = in->y;
-        out->z = in->z;
-        out->w = in->w;
-        ++out;
-        ++in;
+        NUVEC4 *target = out++;
+        const NUVEC4 *source = in++;
+        target->x = source->x;
+        target->y = source->y;
+        target->z = source->z;
+        target->w = source->w;
     }
 }
 

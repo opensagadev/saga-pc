@@ -165,6 +165,14 @@ elements out one by one (`ScanTerrain` scan-shape macro, 82.4 -> 88.7, Android f
 The reverse: ours unrolls a constant-count loop (x4) where retail keeps it rolled when the loop body
 stores a ternary (`x = k ? v : 0;`, a branch-free select); an `if (k) x = v; else x = 0;` keeps the
 branches and the loop stays rolled (`AssignBinding` remap loop, 34.0 -> 68.9).
+An unrolled 4-float copy loop where the offset-0 field goes through the plain stepping pointers and the
+other fields through a second pointer pair set up before the loop (`lea eax, [edx+0x18]; lea ecx,
+[esi+0x18]`) is a copy through element pointer locals: `NUVEC4 *target = out++; const NUVEC4 *source =
+in++; target->x = source->x; ...` in a `while (in < end)` loop (`PostShadowCopyVectors`), or `const
+NUVEC4 *source = &other.planes[i]; NUVEC4 *target = &planes[i];` in an index loop, source declared first
+(`nurndrlightrecord_s::operator=`; target first swaps the two pointer increments). Field copies straight
+through `out->x` / `planes[i].x` give one pointer per side. NUVEC4 cannot take a user `operator=`
+(it is a member of unions such as `numtx_s::rows`), so `*out++ = *in++` is not the source.
 Store-then-overwrite vs if/else: retail `mov [x], K1; jg skip; mov [x], K2` is `x = K1; if (c) x = K2;`, while
 `jle else; mov [x], K1; jmp; else: mov [x], K2` is an if/else with the K1 arm first (`NuGetVertexDeclaration`
 hardware tests: each site read from the retail branch, 87.7 -> 97.4).
