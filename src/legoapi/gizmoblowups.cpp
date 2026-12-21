@@ -710,7 +710,8 @@ i32 GizmoBlowupBlowup(GIZMOBLOWUP *blowup, i32 effects, i32 hit_type, i32 damage
     if (damage == -1 || (i8)blowup->remaining_health <= 0) {
         destroyed = 1;
         blowup->remaining_health = 0;
-        if ((type->animation_flags & GIZMOBLOWUPTYPE_AT_SPECIAL) != 0 && (blowup->draw_flags & BLOWUP_OPTION_SPECIAL_ANIMATION) != 0) {
+        if ((blowup->type->animation_flags & GIZMOBLOWUPTYPE_AT_SPECIAL) != 0 &&
+            (blowup->draw_flags & BLOWUP_OPTION_SPECIAL_ANIMATION) != 0) {
             NuSpecialSetVisibility(&type->animated_special, 0);
         }
         blowup->status_flags = (blowup->status_flags & 0xfe733fff) | BLOWUP_STATUS_BLOWN_UP;
