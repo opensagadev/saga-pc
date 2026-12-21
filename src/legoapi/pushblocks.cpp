@@ -626,7 +626,8 @@ extern "C" {
                 continue;
             }
             other = &world->push_blocks[i];
-            if ((other->packed_state_flags & 0x02000300u) == 0) {
+            if ((other->packed_state_flags & 0x100u) == 0 && (other->packed_state_flags & 0x200u) == 0 &&
+                (other->packed_state_flags & PUSHBLOCK_PROGRESS_STATE) == 0) {
                 continue;
             }
             x = other->position->x - position->x;
@@ -1114,7 +1115,10 @@ i32 PushBlock_GetOutput(PUSH_BLOCK *block, i32 output_index) {
         if (output_index == 0) {
             return block->completed_snap_positions != 0;
         }
-        return (block->completed_snap_positions & (u8)(1 << output_index)) != 0;
+        if ((block->completed_snap_positions & (u8)(1 << output_index)) != 0) {
+            return 1;
+        }
+        return 0;
     }
     return -1;
 }
@@ -1129,14 +1133,8 @@ static char *GizPush_GetGizmoName(GIZMO *gizmo) {
 static i32 GizPush_GetOutput(GIZMO *gizmo, i32 output_index, i32) {
     PUSH_BLOCK *block = gizmo->push_block;
     if (block != NULL) {
-        if (output_index == 0) {
-            if (block->completed_snap_positions == 0) {
-                return 0;
-            }
-        } else if ((block->completed_snap_positions & (1 << output_index)) == 0) {
-            return 0;
-        }
-        return 1;
+        return (output_index == 0 && block->completed_snap_positions != 0) ||
+               (output_index != 0 && (block->completed_snap_positions & (1 << output_index)) != 0);
     }
     return 0;
 }
