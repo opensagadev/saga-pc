@@ -884,8 +884,12 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   stack and jumps to the body, and tests the second pair after it: the source had two `if`s with copied
   bodies, which VC8 tail-merged (`LevelComplete_Alt_Update` exact: two `if (previous < T && time >= T)`
   blocks, each ending in `return;`). Ternaries: retail `test ah, 0x44; jnp` with the division arm falling
-  through is `length != 0.0f ? 1.0f / length : 0.0f`; `== 0.0f ? 0.0f : ...` gives `jp`
-  (`NewScanRot`, `TerrainPlatformEmbedded`).
+  through is `length != 0.0f ...`; `== 0.0f ? 0.0f : ...` gives `jp` (`NewScanRot`,
+  `TerrainPlatformEmbedded`). When retail loads the zero twice (`fldz; fld st(0)`) before the compare
+  and the zero arm only pops the length (`fstp st(0)`, no second `fldz`), the source was `if (length !=
+  0.0f) { inverse = 1.0f / length; } else { inverse = 0.0f; }`: the ternary reloads the zero in its else
+  arm (`fstp st(0); fldz`). Same terrain normal blocks in `NewScanHandelFull`, `ScanTerrainPlatform`,
+  `TerrainSkinPrepareGroup` (92.1 -> 96.4).
 - Nested float tests whose failed arms all run the same release code: retail chains them into one copy,
   each failure entering after the pops of the deeper ones (`fstp st(0)` x2, then x1, then the code),
   where ours keeps two copies. The outer failure was written as the first arm with the test the other

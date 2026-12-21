@@ -13680,7 +13680,11 @@ extern "C" {
                                                       transformed->normals[1].y * transformed->normals[1].y) +
                                                      transformed->normals[1].z * transformed->normals[1].z;
                                     length = NuFsqrt(length_squared);
-                                    inverse = length != 0.0f ? 1.0f / length : 0.0f;
+                                    if (length != 0.0f) {
+                                        inverse = 1.0f / length;
+                                    } else {
+                                        inverse = 0.0f;
+                                    }
                                     transformed = &ScaleTerrain[transformed_count];
                                     transformed->normals[1].x *= inverse;
                                     transformed->normals[1].y *= inverse;
@@ -13707,7 +13711,11 @@ extern "C" {
                                                   transformed->normals[0].y * transformed->normals[0].y) +
                                                  transformed->normals[0].z * transformed->normals[0].z;
                                 length = NuFsqrt(length_squared);
-                                inverse = length != 0.0f ? 1.0f / length : 0.0f;
+                                if (length != 0.0f) {
+                                    inverse = 1.0f / length;
+                                } else {
+                                    inverse = 0.0f;
+                                }
                                 transformed = &ScaleTerrain[transformed_count];
                                 transformed->normals[0].x *= inverse;
                                 transformed->normals[0].y *= inverse;
@@ -16282,7 +16290,12 @@ extern "C" {
                                 NuFsqrt(ScaleTerrain[transformed_count].normals[1].x * ScaleTerrain[transformed_count].normals[1].x +
                                         ScaleTerrain[transformed_count].normals[1].y * ScaleTerrain[transformed_count].normals[1].y +
                                         ScaleTerrain[transformed_count].normals[1].z * ScaleTerrain[transformed_count].normals[1].z);
-                            f32 inverse = length != 0.0f ? 1.0f / length : 0.0f;
+                            f32 inverse;
+                            if (length != 0.0f) {
+                                inverse = 1.0f / length;
+                            } else {
+                                inverse = 0.0f;
+                            }
                             ScaleTerrain[transformed_count].normals[1].x *= inverse;
                             ScaleTerrain[transformed_count].normals[1].y *= inverse;
                             ScaleTerrain[transformed_count].normals[1].z *= inverse;
@@ -16306,7 +16319,12 @@ extern "C" {
                         f32 length = NuFsqrt(ScaleTerrain[transformed_count].normals[0].x * ScaleTerrain[transformed_count].normals[0].x +
                                              ScaleTerrain[transformed_count].normals[0].y * ScaleTerrain[transformed_count].normals[0].y +
                                              ScaleTerrain[transformed_count].normals[0].z * ScaleTerrain[transformed_count].normals[0].z);
-                        f32 inverse = length != 0.0f ? 1.0f / length : 0.0f;
+                        f32 inverse;
+                        if (length != 0.0f) {
+                            inverse = 1.0f / length;
+                        } else {
+                            inverse = 0.0f;
+                        }
                         ScaleTerrain[transformed_count].normals[0].x *= inverse;
                         ScaleTerrain[transformed_count].normals[0].y *= inverse;
                         ScaleTerrain[transformed_count].normals[0].z *= inverse;
@@ -16381,7 +16399,12 @@ extern "C" {
                         f32 length = NuFsqrt((ScaleTerrain[transformed_count].normals[1].z * ScaleTerrain[transformed_count].normals[1].z) +
                                              (ScaleTerrain[transformed_count].normals[1].x * ScaleTerrain[transformed_count].normals[1].x +
                                               ScaleTerrain[transformed_count].normals[1].y * ScaleTerrain[transformed_count].normals[1].y));
-                        f32 inverse = length != 0.0f ? 1.0f / length : 0.0f;
+                        f32 inverse;
+                        if (length != 0.0f) {
+                            inverse = 1.0f / length;
+                        } else {
+                            inverse = 0.0f;
+                        }
                         ScaleTerrain[transformed_count].normals[1].x *= inverse;
                         ScaleTerrain[transformed_count].normals[1].y *= inverse;
                         ScaleTerrain[transformed_count].normals[1].z *= inverse;
@@ -16405,7 +16428,12 @@ extern "C" {
                     f32 length = NuFsqrt(ScaleTerrain[transformed_count].normals[0].x * ScaleTerrain[transformed_count].normals[0].x +
                                          ScaleTerrain[transformed_count].normals[0].y * ScaleTerrain[transformed_count].normals[0].y +
                                          ScaleTerrain[transformed_count].normals[0].z * ScaleTerrain[transformed_count].normals[0].z);
-                    f32 inverse = length != 0.0f ? 1.0f / length : 0.0f;
+                    f32 inverse;
+                    if (length != 0.0f) {
+                        inverse = 1.0f / length;
+                    } else {
+                        inverse = 0.0f;
+                    }
                     ScaleTerrain[transformed_count].normals[0].x = inverse * ScaleTerrain[transformed_count].normals[0].x;
                     ScaleTerrain[transformed_count].normals[0].y = inverse * ScaleTerrain[transformed_count].normals[0].y;
                     ScaleTerrain[transformed_count].normals[0].z = inverse * ScaleTerrain[transformed_count].normals[0].z;
@@ -16442,7 +16470,12 @@ extern "C" {
                             (source->vertices[3].y + group->origin.y) * TerI->inverse_object_scale - group->origin.y;
                         f32 length = NuFsqrt(source->normals[1].y * source->normals[1].y * TerI->object_scale_sq +
                                              source->normals[1].x * source->normals[1].x + source->normals[1].z * source->normals[1].z);
-                        f32 inverse = length != 0.0f ? 1.0f / length : 0.0f;
+                        f32 inverse;
+                        if (length != 0.0f) {
+                            inverse = 1.0f / length;
+                        } else {
+                            inverse = 0.0f;
+                        }
                         ScaleTerrain[transformed_count].normals[1].x = inverse * source->normals[1].x;
                         ScaleTerrain[transformed_count].normals[1].y = TerI->object_scale * source->normals[1].y * inverse;
                         ScaleTerrain[transformed_count].normals[1].z = inverse * source->normals[1].z;
@@ -16451,7 +16484,12 @@ extern "C" {
                     }
                     f32 length = NuFsqrt(source->normals[0].y * source->normals[0].y * TerI->object_scale_sq +
                                          source->normals[0].x * source->normals[0].x + source->normals[0].z * source->normals[0].z);
-                    f32 inverse = length != 0.0f ? 1.0f / length : 0.0f;
+                    f32 inverse;
+                    if (length != 0.0f) {
+                        inverse = 1.0f / length;
+                    } else {
+                        inverse = 0.0f;
+                    }
                     ScaleTerrain[transformed_count].normals[0].x = source->normals[0].x * inverse;
                     ScaleTerrain[transformed_count].normals[0].y = TerI->object_scale * source->normals[0].y * inverse;
                     ScaleTerrain[transformed_count].normals[0].z = inverse * source->normals[0].z;
@@ -17940,7 +17978,12 @@ i16 *NewScanHandelFull(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_ty
                                     const f32 length = NuFsqrt(surface->normals[1].x * surface->normals[1].x +
                                                                surface->normals[1].y * surface->normals[1].y +
                                                                surface->normals[1].z * surface->normals[1].z);
-                                    const f32 inverse = length != 0.0f ? 1.0f / length : 0.0f;
+                                    f32 inverse;
+                                    if (length != 0.0f) {
+                                        inverse = 1.0f / length;
+                                    } else {
+                                        inverse = 0.0f;
+                                    }
                                     surface = &ScaleTerrain[scaled_count];
                                     surface->normals[1].x *= inverse;
                                     surface->normals[1].y *= inverse;
@@ -17966,7 +18009,12 @@ i16 *NewScanHandelFull(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_ty
                                 const f32 length =
                                     NuFsqrt(surface->normals[0].x * surface->normals[0].x + surface->normals[0].y * surface->normals[0].y +
                                             surface->normals[0].z * surface->normals[0].z);
-                                const f32 inverse = length != 0.0f ? 1.0f / length : 0.0f;
+                                f32 inverse;
+                                if (length != 0.0f) {
+                                    inverse = 1.0f / length;
+                                } else {
+                                    inverse = 0.0f;
+                                }
                                 surface = &ScaleTerrain[scaled_count];
                                 surface->normals[0].x *= inverse;
                                 surface->normals[0].y *= inverse;
@@ -18880,7 +18928,12 @@ extern "C" {
                             const f32 length = NuFsqrt(ScaleTerrain[scaled_count].normals[1].x * ScaleTerrain[scaled_count].normals[1].x +
                                                        ScaleTerrain[scaled_count].normals[1].y * ScaleTerrain[scaled_count].normals[1].y +
                                                        ScaleTerrain[scaled_count].normals[1].z * ScaleTerrain[scaled_count].normals[1].z);
-                            const f32 inverse = length != 0.0f ? 1.0f / length : 0.0f;
+                            f32 inverse;
+                            if (length != 0.0f) {
+                                inverse = 1.0f / length;
+                            } else {
+                                inverse = 0.0f;
+                            }
                             ScaleTerrain[scaled_count].normals[1].x *= inverse;
                             ScaleTerrain[scaled_count].normals[1].y *= inverse;
                             ScaleTerrain[scaled_count].normals[1].z *= inverse;
@@ -18905,7 +18958,12 @@ extern "C" {
                         const f32 length = NuFsqrt(ScaleTerrain[scaled_count].normals[0].x * ScaleTerrain[scaled_count].normals[0].x +
                                                    ScaleTerrain[scaled_count].normals[0].y * ScaleTerrain[scaled_count].normals[0].y +
                                                    ScaleTerrain[scaled_count].normals[0].z * ScaleTerrain[scaled_count].normals[0].z);
-                        const f32 inverse = length != 0.0f ? 1.0f / length : 0.0f;
+                        f32 inverse;
+                        if (length != 0.0f) {
+                            inverse = 1.0f / length;
+                        } else {
+                            inverse = 0.0f;
+                        }
                         ScaleTerrain[scaled_count].normals[0].x *= inverse;
                         ScaleTerrain[scaled_count].normals[0].y *= inverse;
                         ScaleTerrain[scaled_count].normals[0].z *= inverse;
@@ -19196,7 +19254,12 @@ extern "C" {
                         polygon->normals[1] = TerCrossProduct(&a, &b);
                         f32 squared = polygon->normals[1].x * polygon->normals[1].x + polygon->normals[1].y * polygon->normals[1].y +
                                       polygon->normals[1].z * polygon->normals[1].z;
-                        f32 inverse = squared != 0.0f ? 1.0f / NuFsqrt(squared) : 0.0f;
+                        f32 inverse;
+                        if (squared != 0.0f) {
+                            inverse = 1.0f / NuFsqrt(squared);
+                        } else {
+                            inverse = 0.0f;
+                        }
                         polygon->normals[1].x = polygon->normals[1].x * inverse;
                         polygon->normals[1].y = polygon->normals[1].y * inverse;
                         polygon->normals[1].z = polygon->normals[1].z * inverse;
@@ -19212,7 +19275,12 @@ extern "C" {
                     polygon->normals[0] = TerCrossProduct(&a, &b);
                     f32 squared = polygon->normals[0].x * polygon->normals[0].x + polygon->normals[0].y * polygon->normals[0].y +
                                   polygon->normals[0].z * polygon->normals[0].z;
-                    f32 inverse = squared != 0.0f ? 1.0f / NuFsqrt(squared) : 0.0f;
+                    f32 inverse;
+                    if (squared != 0.0f) {
+                        inverse = 1.0f / NuFsqrt(squared);
+                    } else {
+                        inverse = 0.0f;
+                    }
                     polygon->normals[0].x = polygon->normals[0].x * inverse;
                     polygon->normals[0].y = polygon->normals[0].y * inverse;
                     polygon->normals[0].z = polygon->normals[0].z * inverse;
