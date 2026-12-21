@@ -6757,6 +6757,7 @@ void FindAIDirectionedRandomPointOnNetwork2D(AIPACKET *packet, NUVEC *position, 
     AIPATHNODE *end;
     AIPATHNODE *junction;
     NUVEC delta;
+    f32 projection;
     f32 along;
     f32 best_dot;
     i32 best_index;
@@ -6774,8 +6775,8 @@ void FindAIDirectionedRandomPointOnNetwork2D(AIPACKET *packet, NUVEC *position, 
     if (flags & 2) {
         distance *= connection->horizontal_distance;
     }
-    along = (position->z - start->position.z) * delta.z + (position->x - start->position.x) * delta.x;
-    distance += along;
+    projection = (position->z - start->position.z) * delta.z + (position->x - start->position.x) * delta.x;
+    distance += projection;
     if (distance > connection->horizontal_distance || distance < 0.0f) {
         best_dot = -FLT_MAX;
         best_index = -1;
