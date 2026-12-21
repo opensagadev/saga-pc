@@ -5150,12 +5150,12 @@ extern "C" {
         }
         out = &buffer->joints->translation.x;
         whole = (i32)frame;
-        fraction = frame - (f32)whole;
-        scale_min = anim->scale_min;
         quarter = whole & 3;
-        constants = (const u16 *)anim->constants - 16;
-        curve_types = anim->curve_types;
         key_stride = anim->key_stride;
+        curve_types = anim->curve_types;
+        scale_min = anim->scale_min;
+        fraction = frame - (f32)whole;
+        constants = (const u16 *)anim->constants - 16;
         keys = anim->keys + (whole / 4) * key_stride;
         count = joint_count;
         if (anim->node_count < count) {
@@ -5343,17 +5343,17 @@ extern "C" {
         }
         out = &buffer->joints->translation.x;
         whole = (i32)frame;
-        scale_min = anim->scale_min;
-        constants = (const u16 *)anim->constants - 16;
-        fraction = frame - (f32)whole;
         quarter = whole & 3;
         key_stride = anim->key_stride;
+        curve_types = anim->curve_types;
+        scale_min = anim->scale_min;
+        fraction = frame - (f32)whole;
+        constants = (const u16 *)anim->constants - 16;
         keys = anim->keys + (whole / 4) * key_stride;
         count = joint_count;
         if (anim->node_count < count) {
             count = anim->node_count;
         }
-        curve_types = anim->curve_types;
         joint_flags = buffer->joint_flags + first_joint;
         end_flags = node_flags + first_joint;
         for (; node_flags < end_flags; ++node_flags) {
@@ -5466,11 +5466,11 @@ extern "C" {
         }
         out = &buffer->joints->translation.x;
         whole = (i32)frame;
+        quarter = whole & 3;
+        key_stride = anim->key_stride;
         curve_types = anim->curve_types;
         scale_min = anim->scale_min;
-        quarter = whole & 3;
         fraction = frame - whole;
-        key_stride = anim->key_stride;
         constants = (const u16 *)anim->constants - 16;
         keys = anim->keys + (whole / 4) * key_stride;
         count = joint_count;
@@ -5674,11 +5674,11 @@ extern "C" {
         }
         out = &buffer->joints->translation.x;
         whole = (i32)frame;
+        quarter = whole & 3;
+        key_stride = anim->key_stride;
         curve_types = anim->curve_types;
         scale_min = anim->scale_min;
-        quarter = whole & 3;
         fraction = frame - whole;
-        key_stride = anim->key_stride;
         constants = (const u16 *)anim->constants - 16;
         keys = anim->keys + (whole / 4) * key_stride;
         count = joint_count;
@@ -5886,10 +5886,10 @@ extern "C" {
         out = &buffer->joints->translation.x;
         whole = (i32)frame;
         quarter = whole & 3;
+        key_stride = anim->key_stride;
         curve_types = anim->curve_types;
         scale_min = anim->scale_min;
         fraction = frame - whole;
-        key_stride = anim->key_stride;
         constants = (const u16 *)anim->constants - 16;
         keys = anim->keys + (whole / 4) * key_stride;
         count = joint_count;
