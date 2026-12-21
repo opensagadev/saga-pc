@@ -846,8 +846,9 @@ extern "C" {
             return NULL;
         }
         sys->records = reinterpret_cast<CUTINFO **>(buf->void_ptr);
-        PCByteCopy(sys->records, entries, sys->count * 4);
-        buf->addr = (buf->addr + sys->count * 4 * sys->count + 3) & ~3U;
+        i32 record_bytes = sys->count * 4;
+        PCByteCopy(sys->records, entries, record_bytes);
+        buf->addr = (buf->addr + record_bytes * sys->count + 3) & ~3U;
         return sys;
     }
 }
