@@ -5958,11 +5958,13 @@ static void AIRetreatFromDestinationPath(AISYS *system, AIPACKET *packet, APIOBJ
     connection = packet->path_info.connection;
     end_node = connection->node_indices[packet->path_info.direction == 0];
     packet->goal_path_node = &path->nodes[end_node];
-    if (packet->movement_target != NULL && packet->movement_target->node_indices[0] != end_node &&
-        packet->movement_target->node_indices[1] != end_node) {
+    if (packet->movement_target != NULL &&
+        packet->movement_target->node_indices[0] != connection->node_indices[packet->path_info.direction == 0] &&
+        packet->movement_target->node_indices[1] != connection->node_indices[packet->path_info.direction == 0]) {
         packet->movement_target = NULL;
     }
     if (packet->movement_target == NULL) {
+        end_node = connection->node_indices[packet->path_info.direction == 0];
         node_2 = &packet->path_info.path->nodes[end_node];
         start = NuRandInt() % node_2->connection_count;
         connection = packet->path_info.connection;
