@@ -3118,8 +3118,11 @@ i32 PC_INPUT_RUNTIME::ResolveAuxiliaryConflicts(i32 auxiliary_index, i32 bank_co
     i8 *order = PcInputActionOrder;
     i32 command;
     while ((command = *order++) >= 0) {
-        if ((PcInputCommandFilter == NULL || PcInputCommandFilter(auxiliary_ports[auxiliary_index], command)) &&
-            bindings[command].kind == PC_BINDING_NONE) {
+        i32 allowed = 1;
+        if (PcInputCommandFilter != NULL) {
+            allowed = PcInputCommandFilter(auxiliary_ports[auxiliary_index], command);
+        }
+        if (allowed && bindings[command].kind == PC_BINDING_NONE) {
             missing = 1;
             break;
         }
