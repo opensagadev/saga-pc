@@ -7999,6 +7999,7 @@ void CatchUpCode(GAMEOBJECT *object, f32 divisor, f32 maximum, i32 mode) {
     i32 looping;
     GAMEOBJECT *other;
     f32 distance;
+    f32 other_distance;
     f32 catchup;
     if (object->player_index == -1) {
         return;
@@ -8022,13 +8023,16 @@ void CatchUpCode(GAMEOBJECT *object, f32 divisor, f32 maximum, i32 mode) {
     if (other != NULL &&
         ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 || (other->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) &&
         other->sock_index == socket_index && (mode == 0 || (other->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0)) {
-        distance = object->sock_position.normalized_distance - other->sock_position.normalized_distance;
+        other_distance = other->sock_position.normalized_distance;
         if (looping) {
+            distance = object->sock_position.normalized_distance - other_distance;
             if (distance >= 0.5f) {
                 distance = (f32)((f64)distance - 1.0);
             } else if (distance <= -0.5f) {
                 distance = (f32)((f64)distance + 1.0);
             }
+        } else {
+            distance = object->sock_position.normalized_distance - other_distance;
         }
         if (distance < 0.0f) {
             catchup = -distance / divisor;
