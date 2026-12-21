@@ -979,15 +979,19 @@ f32 GetVehicleSpeedMul(GAMEOBJECT *object, f32 speed) {
             speed = 0.0f;
         }
         speed = (f32)((0.5 + (f64)speed * 0.5) * object->character_data->game_character->run_speed);
-    } else if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
-               (!IDLESPEEDINNARROWSOCKSONLY || object->player.in_narrow_socket) && (object->flags_ef4 & 0x02000000) == 0) {
-        if (speed < object->character_data->game_character->idle_speed) {
-            speed = object->character_data->game_character->idle_speed;
-        }
     } else {
-        speed = (speed - object->character_data->game_character->idle_speed) /
-                (object->character_data->game_character->run_speed - object->character_data->game_character->idle_speed);
-        speed = speed * object->character_data->game_character->run_speed;
+        const i32 keep_idle_speed = (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
+                                    (!IDLESPEEDINNARROWSOCKSONLY || object->player.in_narrow_socket) &&
+                                    (object->flags_ef4 & 0x02000000) == 0;
+        if (!keep_idle_speed) {
+            speed = (speed - object->character_data->game_character->idle_speed) /
+                    (object->character_data->game_character->run_speed - object->character_data->game_character->idle_speed);
+            speed = speed * object->character_data->game_character->run_speed;
+        } else {
+            if (speed < object->character_data->game_character->idle_speed) {
+                speed = object->character_data->game_character->idle_speed;
+            }
+        }
     }
     if (speed < 0.0f) {
         speed = 0.0f;
