@@ -1,3 +1,4 @@
+#include <new>
 #define SAGA_SHADER_PARSER_TYPES
 #include "gamelib/util/CRC16.h"
 #include "gamelib/util/gamelib_util_types.h"

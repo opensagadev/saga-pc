@@ -1,3 +1,4 @@
+#include <new>
 #include "globals.h"
 #include "legoapi/actions/character/suit.h"
 #include "legoapi/audio/sfx.h"

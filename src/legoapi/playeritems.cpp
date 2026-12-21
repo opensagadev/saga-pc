@@ -1,3 +1,4 @@
+#include <new>
 #include "legoapi/characters/core/playeritems.h"
 #include "legoapi/characters/core/players.h"
 #include "legoapi/items/collect/bolt.h"

@@ -12,11 +12,6 @@
    "kind": "data"
   },
   {
-   "unit": "src/nu2api/shader_compiler.cpp",
-   "symbol": "__bad_alloc_Message",
-   "kind": "data"
-  },
-  {
    "unit": "src/nu2api/shader_lexical.cpp",
    "symbol": "__bad_alloc_Message",
    "kind": "data"
@@ -60,11 +55,6 @@
    "unit": "src/nu2api/shader_parser.cpp",
    "symbol": "?length@?$char_traits@D@std@@SAIPBD@Z",
    "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/shader_parser.cpp",
-   "symbol": "__bad_alloc_Message",
-   "kind": "data"
   },
   {
    "unit": "src/legogame/episodeV.cpp",

@@ -1,3 +1,4 @@
+#include <new>
 #include "legoapi/characters/core/character.h"
 #include "legoapi/core/input/timer.h"
 #include "legoapi/items/base/apiobject.h"

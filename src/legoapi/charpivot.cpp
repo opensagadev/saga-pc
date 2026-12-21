@@ -1,3 +1,4 @@
+#include <new>
 #include "legoapi/characters/core/character.h"
 #include "legoapi/characters/motion.h"
 #include "legoapi/characters/motion/charpivot.h"

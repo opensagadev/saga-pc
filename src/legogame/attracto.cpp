@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edtools/edfile.h"
 #include "globals.h"
 #include "legoapi/actions/character/suit.h"

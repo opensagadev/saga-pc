@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edtools/edrender.h"
 #include "legoapi/actions/character/streaks.h"
 #include "legoapi/items/base/apiobject.h"

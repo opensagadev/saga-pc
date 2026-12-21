@@ -1,3 +1,4 @@
+#include <new>
 #include "legoapi/actions/character/specialmoves.h"
 #include "legoapi/actions/character/specialmoves_types.h"
 #include "legoapi/actions/combat/hits.h"

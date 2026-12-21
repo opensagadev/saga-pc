@@ -1,3 +1,4 @@
+#include <new>
 #include "globals.h"
 #include "legoapi/lib/hub.h"
 #include "legoapi/world/area.h"

@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edpart.h"
 #include "gameapi/edptl.h"
 #include "gameapi/edtools/edanim_internal.h"

@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edtools/edfile.h"
 #include "legoapi/render/fx/edsplines.h"
 #include "legoapi/world/world_shared.h"

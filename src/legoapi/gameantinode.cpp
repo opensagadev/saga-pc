@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/ai/aisys/aisys.h"
 #include "gameapi/edtools/edfile.h"
 #include "legoapi/ai/core/gameai.h"

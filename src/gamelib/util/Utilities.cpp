@@ -1,3 +1,4 @@
+#include <new>
 #include "gamelib/util/Utilities.h"
 #include "nu2api/nucore/nutime.h"
 #include "nu2api/nucore/nuvuvec.h"

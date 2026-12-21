@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/apitext.h"
 #include "gameapi/gui/apimenu.h"
 #include "globals.h"

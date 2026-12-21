@@ -1,3 +1,4 @@
+#include <new>
 #include "globals.h"
 #include "legoapi/gizmos/transport/grapples.h"
 #include "legoapi/legoapi_types.h"

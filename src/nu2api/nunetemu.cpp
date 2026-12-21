@@ -1,3 +1,4 @@
+#include <new>
 #include "editor/edlevelall.h"
 #include "gamelib/util/Refpack.h"
 #include "gamelib/util/Utilities.h"

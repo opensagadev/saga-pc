@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edptl.h"
 #include "gameapi/gui/apimenu.h"
 #include "gamelib/util/Utilities.h"
