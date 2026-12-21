@@ -2207,8 +2207,6 @@ u8 *NuKeyboardOwner::PollKeyboard() {
     i8 page_index;
     i32 i;
     i32 next_key_index;
-    i32 key_index;
-    i32 key_count;
     i32 pressed;
 
     poll_status = 0;
@@ -2223,37 +2221,38 @@ u8 *NuKeyboardOwner::PollKeyboard() {
         }
 
         nu_keyboard_page_index ^= 1;
-        if (device->methods->get_state(device, 0x100, nu_keyboard_pages + nu_keyboard_page_index * 0x100) == 0) {
-            page_index = nu_keyboard_page_index;
-            key_index = nu_keyboard_key_index;
-            nu_keyboard_previous_key_index = key_index;
-            next_key_index = 0;
-            pressed = 0;
-            for (i = 0; i < nu_keyboard_owner.key_count; ++i) {
-                if (nu_keyboard_pages[page_index * 0x100 + i] != 0 && key_index != i) {
-                    next_key_index = i;
-                    break;
-                }
-            }
-
-            if (nu_keyboard_repeat_countdown != 0) {
-                --nu_keyboard_repeat_countdown;
-                if (next_key_index != 0) {
-                    nu_keyboard_repeat_countdown = 6;
-                }
-                memset(nu_keyboard_pages + page_index * 0x100, 0, nu_keyboard_owner.key_count);
-            } else if (next_key_index != 0) {
-                nu_keyboard_key_index = key_index = next_key_index;
-                pressed = 1;
-            }
-            if (!pressed && key_index != 0 && nu_keyboard_pages[page_index * 0x100 + key_index] == 0) {
-                nu_keyboard_key_index = key_index = 0;
-            }
-            if (key_index == 0) {
-                nu_keyboard_no_key_state = 0;
-            }
-            return nu_keyboard_pages + page_index * 0x100;
+        if (device->methods->get_state(device, 0x100, nu_keyboard_pages + nu_keyboard_page_index * 0x100) != 0) {
+            memset(nu_keyboard_pages + nu_keyboard_page_index * 0x100, 0, nu_keyboard_owner.key_count);
+            return nu_keyboard_pages + nu_keyboard_page_index * 0x100;
         }
+        page_index = nu_keyboard_page_index;
+        nu_keyboard_previous_key_index = nu_keyboard_key_index;
+        next_key_index = 0;
+        pressed = 0;
+        for (i = 0; i < nu_keyboard_owner.key_count; ++i) {
+            if (nu_keyboard_pages[page_index * 0x100 + i] != 0 && nu_keyboard_key_index != i) {
+                next_key_index = i;
+                break;
+            }
+        }
+
+        if (nu_keyboard_repeat_countdown != 0) {
+            --nu_keyboard_repeat_countdown;
+            if (next_key_index != 0) {
+                nu_keyboard_repeat_countdown = 6;
+            }
+            memset(nu_keyboard_pages + page_index * 0x100, 0, nu_keyboard_owner.key_count);
+        } else if (next_key_index != 0) {
+            nu_keyboard_key_index = next_key_index;
+            pressed = 1;
+        }
+        if (!pressed && nu_keyboard_key_index != 0 && nu_keyboard_pages[page_index * 0x100 + nu_keyboard_key_index] == 0) {
+            nu_keyboard_key_index = 0;
+        }
+        if (nu_keyboard_key_index == 0) {
+            nu_keyboard_no_key_state = 0;
+        }
+        return nu_keyboard_pages + page_index * 0x100;
     }
 
     memset(nu_keyboard_pages + nu_keyboard_page_index * 0x100, 0, nu_keyboard_owner.key_count);
