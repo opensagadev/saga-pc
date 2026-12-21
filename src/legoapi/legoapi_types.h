@@ -2346,7 +2346,7 @@ class ThingManager { // size 0x24
         theMemoryManager.FreePool(memory, sizeof(ThingManager));
     }
 
-    virtual void AddThing(BaseThing *thing);
+    virtual BaseThing *AddThing(BaseThing *thing);
     virtual BaseThing *AddThingAfterThis(BaseThing *thing);
     virtual void RemoveTemporaryThings();
     virtual i32 RemoveDependanciesThings(ThingRemoveData *data);

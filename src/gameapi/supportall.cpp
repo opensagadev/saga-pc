@@ -82,12 +82,13 @@ ThingManager::ThingManager(i32 max_things) {
 }
 
 /* Appends at count; a pending AddThingAfterThis reservation is folded in. */
-void ThingManager::AddThing(BaseThing *thing) {
+BaseThing *ThingManager::AddThing(BaseThing *thing) {
     if (thing != NULL && count < max_things) {
         things[count++] = thing;
     }
     count += pending;
     pending = 0;
+    return thing;
 }
 
 /* Reserves the slot after the tail; the next AddThing folds it into count. */

@@ -10184,7 +10184,7 @@ address,symbol,size,ctype
 0x633530,?Display@BaseThing@@UAEXPAUThingRenderData@@@Z,3,
 0x633540,??1BaseThing@@UAE@XZ,7,
 0x633550,??0ThingManager@@QAE@H@Z,133,
-0x6335e0,?AddThing@ThingManager@@UAEXPAVBaseThing@@@Z,44,
+0x6335e0,?AddThing@ThingManager@@UAEPAVBaseThing@@PAV2@@Z,44,
 0x633610,?AddThingAfterThis@ThingManager@@UAEPAVBaseThing@@PAV2@@Z,41,
 0x633640,?EnableActions@ThingManager@@QAEXIIH@Z,84,
 0x6336a0,?RemoveTemporaryThings@ThingManager@@UAEXXZ,70,
