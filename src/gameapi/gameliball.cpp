@@ -24931,10 +24931,11 @@ extern "C" {
 
 extern "C" void NewTerrainScaleYMask(NUVEC *position, NUVEC *movement, u8 *hit_flags, i32 object_index, f32 radius, f32 collision_radius,
                                      f32 object_scale, i32 embedded_retry, i32 scan_flags, i32 terrain_mask) {
-    TerrPolyInfo.material[0] = 0;
-    TerrPolyInfo.material[1] = 0;
-    TerrPolyInfo.flags = 0;
-    TerrPolyInfo.normal_flags = 0;
+    u8 *info = TerrPolyInfo.material;
+    info[0] = 0;
+    info[1] = 0;
+    info[2] = 0;
+    info[3] = 0;
     TerrImpact = 0;
     plathitid = -1;
     TerrPolyObj = -1;
@@ -24963,27 +24964,13 @@ extern "C" void NewTerrainScaleYMask(NUVEC *position, NUVEC *movement, u8 *hit_f
     inverse = TerrainDivideNonzeroPC(1.0f, collision_radius);
     TerI->inverse_collision_radius = inverse;
     TerI->collision_radius_sq = collision_radius * collision_radius;
-    castnum = -1;
 
-    TERRAIN_FLOAT_BITS value;
-    value.value = position->x;
-    TerI->position.x = value.value;
-    TerI->start_position.x = value.value;
-    value.value = collision_radius * object_scale + position->y;
-    TerI->position.y = value.value;
-    TerI->start_position.y = value.value;
-    value.value = position->z;
-    TerI->position.z = value.value;
-    TerI->start_position.z = value.value;
-    value.value = movement->x;
-    TerI->movement.x = value.value;
-    TerI->start_movement.x = value.value;
-    value.value = movement->y;
-    TerI->movement.y = value.value;
-    TerI->start_movement.y = value.value;
-    value.value = movement->z;
-    TerI->movement.z = value.value;
-    TerI->start_movement.z = value.value;
+    TerI->start_position.x = TerI->position.x = position->x;
+    TerI->start_position.y = TerI->position.y = collision_radius * object_scale + position->y;
+    TerI->start_position.z = TerI->position.z = position->z;
+    TerI->start_movement.x = TerI->movement.x = movement->x;
+    TerI->start_movement.y = TerI->movement.y = movement->y;
+    TerI->start_movement.z = TerI->movement.z = movement->z;
     TerI->flags &= ~1u;
     TerI->radius = radius;
     TerI->separation_epsilon = 0.005f;
@@ -24991,7 +24978,13 @@ extern "C" void NewTerrainScaleYMask(NUVEC *position, NUVEC *movement, u8 *hit_f
     TerI->hit_flags = hit_flags;
     TerI->compare_epsilon = 0.000005f;
     TerI->scan_result = 0;
-    ScanTerrain(1, terrain_mask, scan_flags != 0 ? 0x40 : 0);
+    castnum = -1;
+    if (scan_flags != 0) {
+        scan_flags = 0x40;
+    } else {
+        scan_flags = 0;
+    }
+    ScanTerrain(1, terrain_mask, scan_flags);
 
     if (hit_flags[1] != 0) {
         f32 absolute_x;
