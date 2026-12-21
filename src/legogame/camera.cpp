@@ -414,11 +414,8 @@ void MoveGameCamera(GAMECAMERA *camera) {
             CUTCAM = 1;
             return;
         }
-    } else if (CUTSTOPGAME) {
-        GameCam_ResetLookRot(camera);
-        return;
     }
-    if (NewMode || NewLData != NULL) {
+    if ((!CutSceneCameraCTRL && CUTSTOPGAME) || NewMode || NewLData != NULL) {
         GameCam_ResetLookRot(camera);
         return;
     }
