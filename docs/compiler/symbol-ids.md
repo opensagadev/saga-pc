@@ -19,8 +19,9 @@ one added declaration or struct view in a shared header moved unrelated function
 A scan of every uniform shift 1 to 63 over nearly all units made no differing function exact. Only four
 exact functions react: `BoulderSpawn`, `BlockadeRunnerDEjectCreature`, `FixUpLevels` and
 `BoltTypes_Configure`; header moves showed `DebrisSetup2` reacts too. If one of them flips after an unrelated
-change, it is this effect: restore it by moving a declaration or reference, not by editing the function, and
-do not tune headers to fix other functions. The compiler is deterministic: identical source and headers give
+change, it is this effect. Do not edit the function, and do not add or move a declaration only to flip it back
+([source rules](../source-rules.md)): accept the flip of a correct change as described below, and do not tune
+headers to fix other functions. The compiler is deterministic: identical source and headers give
 identical code.
 
 ## The fragile list

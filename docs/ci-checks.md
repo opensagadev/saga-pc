@@ -32,7 +32,8 @@ Each scan counts its classes against a budget file in `config/` (`*-budget.json`
 sections:
 
 - `ceilings`: forms the rules ban or discourage. A count above its ceiling fails. A class in neither
-  section is a ceiling of 0. To raise a ceiling, edit its value in the pull request and say why.
+  section is a ceiling of 0. Raising one needs the project
+  owner's agreement; edit its value in the pull request and say why.
 - `report`: counts that rise with ordinary porting work (address names, magic numbers, most cast classes).
   They are printed and never fail.
 
