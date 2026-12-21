@@ -14373,15 +14373,17 @@ extern "C" {
         i32 i;
         i32 removed = 0;
         i32 found = 0;
-        NUDISPLAY_LIST **cursor;
+        PC_DISPLAY_SCENE_LIST *list = &PCDisplaySceneList;
         if (scene == NULL) {
             return;
         }
         NuThreadCriticalSectionBegin(nudlist_field_fc4);
         NuDisplaySceneDestroyPS(scene);
-        for (i = 0, cursor = PCDisplaySceneList.scenes; i < PCDisplaySceneList.count; ++i, ++cursor) {
-            if (*cursor == scene) {
+        for (i = 0; i < list->count; ++i) {
+            if (list->scenes[i] == scene) {
                 found = 1;
+                /* The folded no-op diagnostic takes the scene name as its argument. */
+                PCSpecialEmptyHandler(scene->name);
                 break;
             }
         }
@@ -14390,8 +14392,6 @@ extern "C" {
             for (;;) {
             }
         }
-        /* The folded no-op diagnostic takes the scene name as its argument. */
-        PCSpecialEmptyHandler(scene->name);
         for (i = 0; i < scene->sort_count; ++i) {
             NUSORTPRI *previous = NULL;
             NUSORTPRI *sort;
@@ -14417,14 +14417,14 @@ extern "C" {
                 animation->next = animation->next->next;
             }
         }
-        for (i = 0, cursor = PCDisplaySceneList.scenes; i < PCDisplaySceneList.count; ++i, ++cursor) {
-            PCDisplaySceneList.scenes[i - removed] = *cursor;
-            if (*cursor == scene) {
+        for (i = 0; i < list->count; ++i) {
+            list->scenes[i - removed] = list->scenes[i];
+            if (list->scenes[i] == scene) {
                 ++removed;
             }
         }
         if (removed != 0) {
-            --PCDisplaySceneList.count;
+            --list->count;
         }
         NuThreadCriticalSectionEnd(nudlist_field_fc4);
     }
