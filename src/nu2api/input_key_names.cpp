@@ -48,6 +48,14 @@ TEXT_INPUT_LABELS TextInputLabelsEnglish = {{{"Hat Up",
                                             {"Mouse Left Button", "Mouse Right Button", "Mouse Middle Button"},
                                             "Mouse Button %d",
                                             "No Input"};
+char *TextInputConfigTextsEnglish[8] = {"Controller Not Supported",
+                                        "Not Enough Buttons",
+                                        "You must configure these items",
+                                        "You must configure all items",
+                                        "POV Up",
+                                        "POV Right",
+                                        "POV Down",
+                                        "POV Left"};
 TEXT_INPUT_LABELS TextInputLabelsJapanese = {
     {{"\343\203\217\343\203\203\343\203\210 \344\270\212",
       "\343\203\217\343\203\203\343\203\210 \345\217\263",
@@ -95,6 +103,18 @@ TEXT_INPUT_LABELS TextInputLabelsJapanese = {
      "\343\203\236\343\202\246\343\202\271 \344\270\255\345\244\256\343\203\234\343\202\277\343\203\263"},
     "\343\203\236\343\202\246\343\202\271 \343\203\234\343\202\277\343\203\263 %d",
     "\345\205\245\345\212\233\343\201\252\343\201\227"};
+char *TextInputConfigTextsJapanese[8] = {
+    "\343\202\263\343\203\263\343\203\210\343\203\255\343\203\274\343\203\251\343\203\274\343\201\214\343\202\265\343\203\235\343\203\274"
+    "\343\203\210\343\201\225\343\202\214\343\201\246\343\201\204\343\201\276\343\201\233\343\202\223",
+    "\343\203\234\343\202\277\343\203\263\343\201\214\350\266\263\343\202\212\343\201\276\343\201\233\343\202\223",
+    "\343\201\223\343\202\214\343\202\211\343\201\256\351\240\205\347\233\256\343\202\222\350\250\255\345\256\232\343\201\231\343\202\213"
+    "\345\277\205\350\246\201\343\201\214\343\201\202\343\202\212\343\201\276\343\201\231",
+    "\343\201\231\343\201\271\343\201\246\343\201\256\351\240\205\347\233\256\343\202\222\350\250\255\345\256\232\343\201\231\343\202\213"
+    "\345\277\205\350\246\201\343\201\214\343\201\202\343\202\212\343\201\276\343\201\231",
+    "POV \344\270\212",
+    "POV \345\217\263",
+    "POV \344\270\213",
+    "POV \345\267\246"};
 TEXT_INPUT_LABELS TextInputLabelsDutch = {{{"Navigatiepad Omhoog",
                                             "Navigatiepad Rechts",
                                             "Navigatiepad Omlaag",
@@ -137,6 +157,14 @@ TEXT_INPUT_LABELS TextInputLabelsDutch = {{{"Navigatiepad Omhoog",
                                           {"Linkermuisknop", "Rechtermuisknop", "Middelste muisknop"},
                                           "Muisknop N",
                                           "Geen invoer"};
+char *TextInputConfigTextsDutch[8] = {"Controller niet ondersteund",
+                                      "Niet genoeg knoppen",
+                                      "Je moet deze knoppen configureren",
+                                      "Je moet alle knoppen configureren",
+                                      "Perspectief omhoog",
+                                      "Perspectief naar rechts",
+                                      "Perspectief omlaag",
+                                      "Perspectief naar links"};
 TEXT_INPUT_LABELS TextInputLabelsNorwegian = {{{"Hatteknapp opp",
                                                 "Hatteknapp h\303\270yre",
                                                 "Hatteknapp ned",
@@ -179,6 +207,14 @@ TEXT_INPUT_LABELS TextInputLabelsNorwegian = {{{"Hatteknapp opp",
                                               {"Venstre museknapp", "H\303\270yre museknapp", "Midtre museknapp"},
                                               "Museknapp N",
                                               "Ingen input"};
+char *TextInputConfigTextsNorwegian[8] = {"H\303\245ndkontrollen st\303\270ttes ikke",
+                                          "Ikke nok knapper",
+                                          "Du m\303\245 konfigurere disse",
+                                          "Du m\303\245 konfigurere alle",
+                                          "Syn opp",
+                                          "Syn h\303\270yre",
+                                          "Syn ned",
+                                          "Syn venstre"};
 TEXT_INPUT_LABELS TextInputLabelsSwedish = {{{"Riktningsknapp Upp",
                                               "Riktningsknapp H\303\266ger",
                                               "Riktningsknapp Ner",
@@ -221,6 +257,14 @@ TEXT_INPUT_LABELS TextInputLabelsSwedish = {{{"Riktningsknapp Upp",
                                             {"V\303\244nster musknapp", "H\303\266ger musknapp", "Mittersta musknappen"},
                                             "Musknapp N",
                                             "Ingen inmatning"};
+char *TextInputConfigTextsSwedish[8] = {"Handkontrollen st\303\266ds inte",
+                                        "F\303\266r f\303\245 knappar",
+                                        "Du m\303\245ste konfigurera dessa alternativ",
+                                        "Du m\303\245ste konfigurera alla alternativ",
+                                        "Synvinkel upp",
+                                        "Synvinkel h\303\266ger",
+                                        "Synvinkel ned",
+                                        "Synvinkel v\303\244nster"};
 TEXT_INPUT_LABELS TextInputLabelsFinnish = {{{"Hattu yl\303\266s",
                                               "Hattu oikea",
                                               "Hattu alas",
@@ -263,6 +307,14 @@ TEXT_INPUT_LABELS TextInputLabelsFinnish = {{{"Hattu yl\303\266s",
                                             {"Hiiren vasen painike", "Hiiren oikea painike", "Hiiren rullapainike"},
                                             "Hiiren painike N",
                                             "Ei sy\303\266tett\303\244"};
+char *TextInputConfigTextsFinnish[8] = {"Ohjainta ei tueta",
+                                        "Ei tarpeeksi painikkeita",
+                                        "N\303\244m\303\244 kohteet on m\303\244\303\244ritett\303\244v\303\244",
+                                        "Kaikki kohteet on m\303\244\303\244ritett\303\244v\303\244",
+                                        "Kuva yl\303\266s",
+                                        "Kuva oikealle",
+                                        "Kuva alas",
+                                        "Kuva vasemmalle"};
 TEXT_INPUT_LABELS TextInputLabelsPortuguese = {{{"Direc. p/ cima",
                                                  "Direc. p/ direita",
                                                  "Direc. p/ baixo",
@@ -305,6 +357,14 @@ TEXT_INPUT_LABELS TextInputLabelsPortuguese = {{{"Direc. p/ cima",
                                                {"Mouse bot\303\243o esquerdo", "Mouse bot\303\243o direito", "Mouse bot\303\243o do meio"},
                                                "Mouse bot\303\243o N",
                                                "Sem entrada"};
+char *TextInputConfigTextsPortuguese[8] = {"Controle sem suporte",
+                                           "N\303\243o h\303\241 bot\303\265es suficientes",
+                                           "Voc\303\252 deve configurar os seguintes itens",
+                                           "Voc\303\252 deve configurar todos os itens",
+                                           "Ponto de vista para cima",
+                                           "Ponto de vista para a direita",
+                                           "Ponto de vista para baixo",
+                                           "Ponto de vista para a esquerda"};
 TEXT_INPUT_LABELS TextInputLabelsFrench = {{{"BMD Haut",
                                              "BMD Droite",
                                              "BMD Bas",
@@ -347,6 +407,14 @@ TEXT_INPUT_LABELS TextInputLabelsFrench = {{{"BMD Haut",
                                            {"Bouton souris gauche", "Bouton souris droit", "Bouton souris milieu"},
                                            "Souris bouton N",
                                            "Aucune touche saisie"};
+char *TextInputConfigTextsFrench[8] = {"Manette non pris en charge",
+                                       "Pas assez de boutons",
+                                       "Vous devez configurer ces touches",
+                                       "Vous devez configurer toutes les touches",
+                                       "Cam\303\251ra Haut",
+                                       "Cam\303\251ra Droite",
+                                       "Cam\303\251ra Bas",
+                                       "Cam\303\251ra Gauche"};
 TEXT_INPUT_LABELS TextInputLabelsItalian = {{{"Tasto direzionale su",
                                               "Tasto direzionale destra",
                                               "Tasto direzionale gi\303\271",
@@ -389,6 +457,14 @@ TEXT_INPUT_LABELS TextInputLabelsItalian = {{{"Tasto direzionale su",
                                             {"Tasto sinistro del mouse", "Tasto destro del mouse", "Tasto centrale del mouse"},
                                             "Tasto N del mouse",
                                             "Nessun Input"};
+char *TextInputConfigTextsItalian[8] = {"Controller non supportato",
+                                        "Non ci sono abbastanza tasti",
+                                        "Devi configurare queste voci",
+                                        "Devi configurare tutte le voci",
+                                        "Pdv su",
+                                        "Pdv destra",
+                                        "Pdv gi\303\271",
+                                        "Pdv sinistra"};
 TEXT_INPUT_LABELS TextInputLabelsGerman = {{{"Steuerkreuz oben",
                                              "Steuerkreuz rechts",
                                              "Steuerkreuz unten",
@@ -431,6 +507,14 @@ TEXT_INPUT_LABELS TextInputLabelsGerman = {{{"Steuerkreuz oben",
                                            {"Linke Maustaste", "Rechte Maustaste", "Mittlere Maustaste"},
                                            "Maustaste N",
                                            "Keine Eingabe"};
+char *TextInputConfigTextsGerman[8] = {"Kontroller nicht unterst\303\274tzt",
+                                       "Nicht gen\303\274gend Tasten",
+                                       "Du musst alle Eintr\303\244ge konfigurieren",
+                                       "You must configure all items",
+                                       "Ansicht Oben",
+                                       "Ansicht Rechts",
+                                       "Ansicht Unten",
+                                       "Ansicht Links"};
 TEXT_INPUT_LABELS TextInputLabelsSpanish = {
     {{"Mando de direcci\303\263n arriba",
       "Mando de direcci\303\263n derecha",
@@ -474,6 +558,14 @@ TEXT_INPUT_LABELS TextInputLabelsSpanish = {
     {"Bot\303\263n izquierdo del rat\303\263n", "Bot\303\263n derecho del rat\303\263n", "Bot\303\263n central del rat\303\263n"},
     "Bot\303\263n rat\303\263n N",
     "Vac\303\255o"};
+char *TextInputConfigTextsSpanish[8] = {"Mando no compatible",
+                                        "No hay botones suficientes",
+                                        "Tienes que configurar estos elementos",
+                                        "Tienes que configurar todos los elementos",
+                                        "Vista arriba",
+                                        "Vista derecha",
+                                        "Vista abajo",
+                                        "Vista izquierda"};
 TEXT_INPUT_LABELS TextInputLabelsDanish = {{{"Hat-switch Op",
                                              "Hat-switch h\303\270jre",
                                              "Hat-switch ned",
@@ -516,6 +608,14 @@ TEXT_INPUT_LABELS TextInputLabelsDanish = {{{"Hat-switch Op",
                                            {"Venstre museknap", "H\303\270jre museknap", "Midterste museknap"},
                                            "Museknap N",
                                            "Ingen input"};
+char *TextInputConfigTextsDanish[8] = {"Controller ikke underst\303\270ttet",
+                                       "Ikke nok knapper",
+                                       "Du skal konfigurere disse genstande",
+                                       "Du skal konfigurere alle genstande",
+                                       "POV op",
+                                       "POV h\303\270jre",
+                                       "POV ned",
+                                       "POV venstre"};
 TEXT_INPUT_LABELS TextInputLabelsPolish = {
     {{"Kapturek w g\303\263r\304\231",
       "Kapturek w prawo",
@@ -559,6 +659,14 @@ TEXT_INPUT_LABELS TextInputLabelsPolish = {
     {"Lewy przycisk myszki", "Prawy przycisk myszki", "\305\232rodkowy przycisk myszki"},
     "Myszka - przycisk N",
     "Brak wej\305\233cia"};
+char *TextInputConfigTextsPolish[8] = {"Kontroler nie obs\305\202ugiwany",
+                                       "Za ma\305\202o przycisk\303\263w",
+                                       "Nale\305\274y skonfigurowa\304\207 te pozycje",
+                                       "Nale\305\274y skonfigurowa\304\207 wszystkie pozycje",
+                                       "Widok w g\303\263r\304\231",
+                                       "Widok w prawo",
+                                       "Widok w d\303\263\305\202",
+                                       "Widok w lewo"};
 TEXT_INPUT_LABELS TextInputLabelsRussian = {
     {{"\320\222\320\262\320\265\321\200\321\205",
       "\320\222\320\277\321\200\320\260\320\262\320\276",
@@ -622,6 +730,19 @@ TEXT_INPUT_LABELS TextInputLabelsRussian = {
     "\320\232\320\275\320\276\320\277\320\272\320\260 \320\274\321\213\321\210\320\270 N",
     "\320\235\320\265\321\202 \321\203\321\201\321\202\321\200\320\276\320\271\321\201\321\202\320\262\320\260 "
     "\320\262\320\262\320\276\320\264\320\260"};
+char *TextInputConfigTextsRussian[8] = {
+    "\320\232\320\276\320\275\321\202\321\200\320\276\320\273\320\273\320\265\321\200 \320\275\320\265 "
+    "\320\277\320\276\320\264\320\264\320\265\321\200\320\266\320\270\320\262\320\260\320\265\321\202\321\201\321\217",
+    "\320\235\320\265\320\264\320\276\321\201\321\202\320\260\321\202\320\276\321\207\320\275\320\276 "
+    "\320\272\320\275\320\276\320\277\320\276\320\272",
+    "\320\235\320\265\320\276\320\261\321\205\320\276\320\264\320\270\320\274\320\276 \320\267\320\260\320\264\320\260\321\202\321\214 "
+    "\321\215\321\202\320\270 \320\275\320\260\321\201\321\202\321\200\320\276\320\271\320\272\320\270",
+    "\320\235\320\265\320\276\320\261\321\205\320\276\320\264\320\270\320\274\320\276 \320\267\320\260\320\264\320\260\321\202\321\214 "
+    "\320\262\321\201\320\265 \320\275\320\260\321\201\321\202\321\200\320\276\320\271\320\272\320\270",
+    "\320\236\320\261\320\267\320\276\321\200 \320\262\320\262\320\265\321\200\321\205",
+    "\320\236\320\261\320\267\320\276\321\200 \320\262\320\277\321\200\320\260\320\262\320\276",
+    "\320\236\320\261\320\267\320\276\321\200 \320\262\320\275\320\270\320\267",
+    "\320\236\320\261\320\267\320\276\321\200 \320\262\320\273\320\265\320\262\320\276"};
 TEXT_INPUT_LABELS TextInputLabelsCzech = {
     {{"Sm\304\233r. k\305\231\303\255\305\276 nahoru",
       "Sm\304\233r. k\305\231\303\255\305\276 vpravo",
@@ -666,6 +787,14 @@ TEXT_INPUT_LABELS TextInputLabelsCzech = {
      "St\305\231edn\303\255 tla\304\215\303\255tko my\305\241i"},
     "Tla\304\215\303\255tko my\305\241i A",
     "\305\275\303\241dn\303\275 vstup"};
+char *TextInputConfigTextsCzech[8] = {"Ovlada\304\215 nen\303\255 podporov\303\241n",
+                                      "Nedostatek tla\304\215\303\255tek",
+                                      "Mus\303\255\305\241 konfigurovat tyto polo\305\276ky",
+                                      "Mus\303\255\305\241 konfigurovat v\305\241echny polo\305\276ky",
+                                      "POV nahoru",
+                                      "POV vpravo",
+                                      "POV dol\305\257",
+                                      "POV vlevo"};
 extern "C" {
     char *TextInputKeyNameTable[238] = {"(empty)",
                                         "Esc",

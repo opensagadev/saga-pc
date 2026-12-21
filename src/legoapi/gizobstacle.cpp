@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/ai/aisys/gameaiscript.h"
 #include "gameapi/edtools/edfile.h"
 #include "gamelib/util/Utilities.h"
@@ -42,6 +43,13 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+
+/* Editor data the PC build never reads: a step size and the names of the
+ * obstacle animation modes and trigger kinds, each list ending in NULL. */
+f32 dat_00802648 = 0.01f;
+const char *ObstacleAnimModeNames[5] = {"Play Once", "Open/Close", "Looping", "Play Once Then Reset", NULL};
+const char *ObstacleTriggerNames[9] = {
+    "AutoStart", "Proximity", "ProximityGround", "No Trigger", "Techno Only", "In Box", "In Box and on ground", "Push Only", NULL};
 
 extern "C" void GizobstacleNuError(void) {
 }
