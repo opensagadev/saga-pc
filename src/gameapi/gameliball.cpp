@@ -11161,7 +11161,6 @@ extern "C" {
         f32 *group_min_z;
         f32 *group_max_z;
         TERRSET *terrain;
-        i16 group_count;
         f32 kBoundsMinimum;
         f32 kBoundsMaximum;
         TERRAIN_GROUP *group;
@@ -11281,9 +11280,8 @@ extern "C" {
         TerrWallInfo = 0;
         PlatImpactId = -1;
 
-        group_count = (i16)(ReadTerrain(((unsigned char *)(path)), 0, ((i16 **)(cursor)), terrain));
-        terrain->group_count = group_count;
-        if (group_count < 0) {
+        terrain->group_count = (i16)ReadTerrain(((unsigned char *)(path)), 0, ((i16 **)(cursor)), terrain);
+        if (terrain->group_count < 0) {
             *cursor = saved_cursor;
             return NULL;
         }
