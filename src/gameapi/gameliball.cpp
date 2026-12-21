@@ -14218,7 +14218,7 @@ extern "C" {
         NUVEC cylinder_side;
         cylinder_side.x = edge_direction.x * edge_direction.z;
         cylinder_side.y = -(edge_direction.y * edge_direction.z);
-        cylinder_side.z = -edge_direction.x * edge_direction.x - edge_direction.y * edge_direction.y;
+        cylinder_side.z = horizontal_perpendicular.x * edge_direction.y - horizontal_perpendicular.y * edge_direction.x;
         const f32 cylinder_side_z =
             TerrainDivideNonzeroPC(cylinder_side.z, NuFsqrt(cylinder_side.x * cylinder_side.x + cylinder_side.y * cylinder_side.y +
                                                             cylinder_side.z * cylinder_side.z));
@@ -14231,8 +14231,9 @@ extern "C" {
             hit_distance = closest_height - height_offset;
         }
         if (hit_distance >= 0.0f && hit_distance <= TerI->movement_length) {
-            const f32 edge_parameter = -TerI->transformed_vertices[first_vertex].x * edge_direction.x +
-                                       -TerI->transformed_vertices[first_vertex].y * edge_direction.y +
+            const f32 start_x = -TerI->transformed_vertices[first_vertex].x;
+            const f32 start_y = -TerI->transformed_vertices[first_vertex].y;
+            const f32 edge_parameter = start_x * edge_direction.x + start_y * edge_direction.y +
                                        (hit_distance - TerI->transformed_vertices[first_vertex].z) * edge_direction.z;
             if (edge_parameter > 0.0f && edge_parameter <= edge_length) {
                 if (TerrainDivideNonzeroPC(hit_distance, TerI->movement_length) < TerI->hit_time) {
@@ -14253,11 +14254,11 @@ extern "C" {
         // No forward-time hit was found. Test whether the sphere already overlaps
         // the finite edge at the start of the sweep.
         const f32 negative_start_radius = -TerI->collision_radius;
-        if (TerI->transformed_vertices[first_vertex].z < negative_start_radius &&
-            TerI->transformed_vertices[second_vertex].z < negative_start_radius) {
+        if (!(TerI->transformed_vertices[first_vertex].z >= negative_start_radius) &&
+            !(TerI->transformed_vertices[second_vertex].z >= negative_start_radius)) {
             return 0;
         }
-        if (TerI->transformed_vertices[first_vertex].z > TerI->collision_radius &&
+        if (!(TerI->transformed_vertices[first_vertex].z <= TerI->collision_radius) &&
             TerI->transformed_vertices[second_vertex].z > TerI->collision_radius) {
             return 0;
         }
@@ -14284,8 +14285,9 @@ extern "C" {
             if (distance - TerI->collision_radius < TerI->hit_time) {
                 NUVEC rotated;
                 RotateVec(&edge_direction, &rotated);
-                const NUVEC &surface_normal = TerI->working_surface->normals[0];
-                if (surface_normal.y * rotated.y + surface_normal.x * rotated.x + surface_normal.z * rotated.z < 0.0) {
+                if (TerI->working_surface->normals[0].y * rotated.y + TerI->working_surface->normals[0].x * rotated.x +
+                        TerI->working_surface->normals[0].z * rotated.z <
+                    0.0) {
                     TerI->hit_type = TERRAIN_HIT_TYPE_CYLINDER | TERRAIN_HIT_TYPE_SECOND_NORMAL;
                     TerI->hit_time = distance - TerI->collision_radius;
                     const f32 inverse_distance = 1.0f / distance;

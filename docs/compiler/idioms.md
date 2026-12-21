@@ -103,6 +103,11 @@ A negated `(f64)` quotient moves the sign after the divide: `-(f64)n / x` gives 
 while `-(f32)n / x` keeps `fild; fchs; fdiv` (`NuVpUpdate` offset Y). Retail `fidivr [int]` (no `fild`)
 for an int divided by a constant = a float divisor: `(i32)(w * 10.0 + 0.5) / 10.0f`; with `/ 10.0`
 VC8 loads the int with `fild` and uses `fdivrp` (`TerrainSkin`).
+Inside one expression VC8 folds negated product terms into subtractions: `-a * x + -b * y + c * z` becomes
+`c * z - a * x - b * y` with no `fchs`. Retail `fld a; fchs; fmul x` per term means the negated values were
+locals (`const f32 start_x = -v.x;` and then `start_x * x + ...`) (`CheckCylinder`). A NaN-aware test
+`!(a >= n)` gives `test ah, 0x41; jnp` for the first operand and `test ah, 1; je` after `fcompp`, where
+`a < n` gives `jne` and `test ah, 5; jp` (`CheckCylinder` start-overlap rejects, Android form).
 
 **I14: a NULL guard that retail does not have.** An extra `test/je` pair and a shifted block layout.
 Remove the guard only when the callers show the pointer cannot be NULL (`Plugs_AddGizmos`).
