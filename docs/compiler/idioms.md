@@ -178,6 +178,12 @@ into one add before the chain. Retail `add [slot], 6` at the end of each arm is 
 the chain; VC8 copies it back into each arm when it duplicates the join. With two steps, their order
 after the chain also counts (`out += 4; curve_types += 3;` in `ANI_SimpleAni3PlayerV4Joint_Blend_EulerQuat`,
 C -> D, and `_Blend_Quat3`).
+An identical call at the head of both if/else arms is hoisted whole (pushes and call) above the branch.
+Retail pushes hoisted above the `je` with a separate `call` in each arm means the arms differed for that
+pass: the result is used in one arm (`if (Sfx(...)) ...`), or one arm has a store before its call; an unused
+result, a dead `r = Sfx(...)` local, `(void *)0` against `0`, a `return` in one arm or a /GS frame still
+hoist the call (micro tests). `HubUpdateSelectMode` keeps two `GameAudio_PlaySfx(0x30, ...)` calls; which
+of these differences it had is not known.
 Store-then-overwrite vs if/else: retail `mov [x], K1; jg skip; mov [x], K2` is `x = K1; if (c) x = K2;`, while
 `jle else; mov [x], K1; jmp; else: mov [x], K2` is an if/else with the K1 arm first (`NuGetVertexDeclaration`
 hardware tests: each site read from the retail branch, 87.7 -> 97.4).
