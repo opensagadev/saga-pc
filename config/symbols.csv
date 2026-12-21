@@ -4455,14 +4455,14 @@ address,symbol,size,ctype
 0x53d420,?End@?$TPool@UMessageData@NETMESSAGE@@$0CAA@@@QAEPAUMessageData@NETMESSAGE@@XZ,7,
 0x53d430,?IsReferenced@MessageData@NETMESSAGE@@QBEHXZ,13,
 0x53d440,_fun_0053d440,3,
-0x53d450,_fun_0053d450,1,
+0x53d450,??1MessageData@NETMESSAGE@@QAE@XZ,1,
 0x53d460,??0NETMESSAGE@@QAE@ABU0@@Z,60,
 0x53d4a0,?WriteString@NETMESSAGE@@QAEXPAD@Z,57,
 0x53d4e0,?ReadString@NETMESSAGE@@QAEXPADH@Z,68,
 0x53d530,??_GAINet@@UAEPAXI@Z,45,
 0x53d530,??_EAINet@@UAEPAXI@Z,,COFF weak alias of ??_GAINet@@UAEPAXI@Z
 0x53d560,?AcquireFirstReference@MessageData@NETMESSAGE@@QAEPAU12@XZ,13,
-0x53d570,_fun_0053d570,25,
+0x53d570,??_GMessageData@NETMESSAGE@@QAEPAXI@Z,25,
 0x53d590,?Allocate@?$TPool@UMessageData@NETMESSAGE@@$0CAA@@@QAEPAUMessageData@NETMESSAGE@@XZ,48,
 0x53d5c0,?ResetReferences@MessageData@NETMESSAGE@@QAEXXZ,11,
 0x53d5d0,??0NETMESSAGE@@QAE@I@Z,66,NETMESSAGE::NETMESSAGE(u32)
@@ -7459,7 +7459,7 @@ address,symbol,size,ctype
 0x5c67f0,?Nu3dIncludesAddMaterialState@@YAXPAUnudisplaylistitem_s@@PAUnumtl_s@@@Z,11,
 0x5c6800,?Nu3dIncludesAddMicrocode@@YAXPAUnudisplaylistitem_s@@PAUnumtl_s@@@Z,12,
 0x5c6810,?Nu3dIncludesAddLightState@@YAXPAUnudisplaylistitem_s@@PAUnumtl_s@@@Z,12,
-0x5c6820,_fun_005c6820,1,
+0x5c6820,??1PC_SPECIAL_SHADOW_LIGHT@@QAE@XZ,1,
 0x5c6830,??0NuVec@@QAE@XZ,3,
 0x5c6840,??0NuVec@@QAE@M@Z,17,
 0x5c6860,??0NuVec@@QAE@MMM@Z,25,
@@ -7496,7 +7496,7 @@ address,symbol,size,ctype
 0x5c6d20,_NuDynamicLightAddRenderScene,39,"void __cdecl(NURNDRLIGHTRECORD*,i32,i32)"
 0x5c6d50,_NuDynamicLightIsUsedOnSpecials,11,
 0x5c6d60,_NuDynamicLightSetUsedOnSpecials,15,
-0x5c6d70,_fun_005c6d70,25,
+0x5c6d70,??_GPC_SPECIAL_SHADOW_LIGHT@@QAEPAXI@Z,25,
 0x5c6d90,?SetPostShadowMatrices@PC_SPECIAL_SHADOW_LIGHT@@QAEXPAUnumtx_s@@0@Z,39,
 0x5c6dc0,?TestBox@PCFrustumClipSet@@QAE_NPBUnuvec_s@@0H@Z,642,"bool __thiscall PCFrustumClipSet::TestBox(const NUVEC *,const NUVEC *,i32)"
 0x005c7050,?TestBoxes@PCFrustumClipSet@@QAEHPBUnuvec_s@@0@Z,69,"i32 __thiscall PCFrustumClipSet::TestBoxes(const NUVEC *,const NUVEC *)"

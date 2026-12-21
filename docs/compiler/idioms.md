@@ -398,7 +398,10 @@ store, is a destructor that a `delete p` in the unit inlined (`PC_INPUT_RUNTIME`
 in `NuKeyboardOwner::Shutdown`). A hand-written `p->field = 0; operator delete(p);` gives the same caller
 code but leaves neither copy. An explicit destructor call (`this->~FtpFile();`) also leaves the scalar
 deleting destructor: with no inlined `operator delete` call anywhere near, that is the source
-(`FtpFile::Close` destroys its message that way).
+(`FtpFile::Close` destroys its message that way). A 25-byte one around an empty body is an empty
+destructor called that way (VC8 emits nothing for a pseudo-destructor call on a class with no declared
+destructor): retail lays it out just before its first user, so `TPool::Allocate` destroys the old
+`MessageData` before reusing the slot, and the light pool frees through `light->~PC_SPECIAL_SHADOW_LIGHT()`.
 
 **I49: `fabs` on a float in a C++ unit is the float overload.** Under C++ `<math.h>` adds inline `float
 fabs(float)` and `fabsf`, which leave COMDATs (`?fabs@@YAMM@Z`, `_fabsf`). Retail's uncalled `NuFabs`

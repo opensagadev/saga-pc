@@ -75,9 +75,6 @@ i32 NETMESSAGE::MessageData::IsReferenced() const {
     return references > 0;
 }
 
-extern "C" void fun_0053d450(void) {
-}
-
 /* Writes the string with a leading length byte. */
 void NETMESSAGE::WriteString(char *text) {
     if (data != NULL) {

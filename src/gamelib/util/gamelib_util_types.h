@@ -135,6 +135,7 @@ template <typename T, u32 COUNT> struct TPool {
     T *Allocate() {
         for (T *entry = Begin(); entry != End(); ++entry) {
             if (entry->references <= 0) {
+                entry->~T();
                 entry->references = 1;
                 return entry;
             }
@@ -152,6 +153,9 @@ struct NETMESSAGE { // size 0x10
         u32 references;
 
         MessageData() : references(0) {
+        }
+
+        ~MessageData() {
         }
 
         u8 *GetBytes() {

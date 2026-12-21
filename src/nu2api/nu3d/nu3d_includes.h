@@ -1307,6 +1307,10 @@ struct PC_SPECIAL_SHADOW_LIGHT {      // size 0x828
     i32 used_on_specials; // 0x824
 #ifdef __cplusplus
     PC_SPECIAL_SHADOW_LIGHT();
+
+    ~PC_SPECIAL_SHADOW_LIGHT() {
+    }
+
     void LookAt(NUVEC *, NUVEC *, NUVEC *);
     void SetupCustomCameraFrustum(NUCAMERA *, const f32 *, i32);
     void RenderSceneShadow(NUGSCN *scene);

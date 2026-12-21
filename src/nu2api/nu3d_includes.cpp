@@ -3221,9 +3221,6 @@ static void Nu3dIncludesAddLightState(NUDISPLAYLISTITEM *item, NUMTL *material) 
     Nu3dIncludesItemSetSkip(item);
 }
 
-extern "C" void fun_005c6820(void) {
-}
-
 NuVec::NuVec() {
 }
 
@@ -22704,6 +22701,7 @@ extern "C" void NuDynamicLightResetGeometry(NuDynamicLight *light) {
 static LightObjectPool<PC_SPECIAL_SHADOW_LIGHT> dynamicLightPool;
 
 extern "C" void PCSpecialShadowLightFree(PC_SPECIAL_SHADOW_LIGHT *light) {
+    light->~PC_SPECIAL_SHADOW_LIGHT();
     i32 index = (LightObjectPool<PC_SPECIAL_SHADOW_LIGHT>::Slot *)light - dynamicLightPool.slots;
     dynamicLightPool.occupied[index >> 3] &= ~(1 << (index & 7));
     dynamicLightPool.next = index;
@@ -23948,6 +23946,7 @@ extern "C" {
 }
 
 extern "C" void PCSpecialShadowLightFree2(PC_SPECIAL_SHADOW_LIGHT *light) {
+    light->~PC_SPECIAL_SHADOW_LIGHT();
     i32 index = (LightObjectPool<PC_SPECIAL_SHADOW_LIGHT>::Slot *)light - dynamicLightPool.slots;
     dynamicLightPool.occupied[index >> 3] &= ~(1 << (index & 7));
     dynamicLightPool.next = index;
