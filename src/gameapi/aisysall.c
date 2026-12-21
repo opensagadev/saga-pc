@@ -12794,11 +12794,13 @@ static u32 CharacterTestPathCnx(AISYS *system, APIOBJECT *object, AIPACKET *pack
             if (NuVecXZDistSqr(&object->position, &first->position, &radial) <= first_radius * first_radius) {
                 path->inside_node_bits[connection->node_indices[0] / 8] |= 1 << (connection->node_indices[0] % 8);
                 packet->inside_path_node = connection->node_indices[0];
+                return 1;
             }
         } else if (local.z > length - second_radius) {
             if (NuVecXZDistSqr(&object->position, &second->position, &radial) <= second_radius * second_radius) {
                 path->inside_node_bits[connection->node_indices[1] / 8] |= 1 << (connection->node_indices[1] % 8);
                 packet->inside_path_node = connection->node_indices[1];
+                return 1;
             }
         }
         return 1;
