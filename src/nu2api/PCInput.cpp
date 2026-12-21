@@ -4050,9 +4050,12 @@ void PC_INPUT_RUNTIME::AssignBinding(i32 action, i32 port, i32 kind, i32 value, 
                 if (commands[i].active == 3) {
                     index += 8;
                 }
-                u8 remapped_kind = PcInputAxisRemap[index];
-                bindings[i].kind = remapped_kind;
-                bindings[i].value = (u16)(remapped_kind ? value : 0);
+                bindings[i].kind = PcInputAxisRemap[index];
+                if (bindings[i].kind != PC_BINDING_NONE) {
+                    bindings[i].value = (u16)value;
+                } else {
+                    bindings[i].value = 0;
+                }
             }
         }
         return;
