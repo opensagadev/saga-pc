@@ -1501,18 +1501,17 @@ void TerrainPlayer(GAMEOBJECT *object) {
             } else if ((api->flags_1fc_word & 0x40) == 0 && (CInfo[object->player.character_context].flags & 0x8000) == 0) {
                 i32 ordinary_ai_path;
 
-                ordinary_ai_path =
-                    ai_controlled && object->movement_spline_position.spline == NULL && (path_info->flags & AIPATHINFO_FLAG_ON_PATH) != 0 &&
-                    (path_info->flags & AIPATHINFO_FLAG_NARROW_PATH) == 0 &&
-                    object->player.character_context != CHARACTER_CONTEXT_FORCE_PUSHED && object->context_target_position == NULL &&
-                    !special_path_endpoints && Technos_FindControllingTechno(object) == NULL && (api->flags_1fc_word & 0x40000) == 0 &&
-                    !(path_info->connection != NULL &&
-                      (path_info->connection->original_traversal_flags[0] & (u32)(LEGO_AIPATHCNX_BLOCKAGE)) != 0) &&
-                    !(path_info->connection != NULL &&
-                      (path_info->connection->traversal_flags[0] & (u32)(LEGO_AIPATHCNX_WALLSHUFFLE)) != 0) &&
-                    !(path_info->connection != NULL &&
-                      (path_info->connection->traversal_flags[0] & (u32)(LEGO_AIPATHCNX_FULLTERRAIN)) != 0) &&
-                    (object->player.character_context != CHARACTER_CONTEXT_STUNNED || object->player.context_phase != 0);
+                ordinary_ai_path = ai_controlled && object->movement_spline_position.spline == NULL && path_info->on_path &&
+                                   !path_info->narrow_path && object->player.character_context != CHARACTER_CONTEXT_FORCE_PUSHED &&
+                                   object->context_target_position == NULL && !special_path_endpoints &&
+                                   Technos_FindControllingTechno(object) == NULL && (api->flags_1fc_word & 0x40000) == 0 &&
+                                   !(path_info->connection != NULL &&
+                                     (path_info->connection->original_traversal_flags[0] & (u32)(LEGO_AIPATHCNX_BLOCKAGE)) != 0) &&
+                                   !(path_info->connection != NULL &&
+                                     (path_info->connection->traversal_flags[0] & (u32)(LEGO_AIPATHCNX_WALLSHUFFLE)) != 0) &&
+                                   !(path_info->connection != NULL &&
+                                     (path_info->connection->traversal_flags[0] & (u32)(LEGO_AIPATHCNX_FULLTERRAIN)) != 0) &&
+                                   (object->player.character_context != CHARACTER_CONTEXT_STUNNED || object->player.context_phase != 0);
                 if (ordinary_ai_path) {
                     retain_floor = (api->flags_1fc_word & 0x10) != 0;
                     shadow_grounding = 1;
@@ -1594,7 +1593,7 @@ void TerrainPlayer(GAMEOBJECT *object) {
                 object->player.flags_e20 |= 2;
                 api->ground_flags = 0;
                 api->supporting_platform_id = -1;
-                object->contact_material_word = 0;
+                object->contact_material[0] = 0;
                 api->position.x += api->velocity.x * FRAMETIME;
                 api->position.y += api->velocity.y * FRAMETIME;
                 api->position.z += api->velocity.z * FRAMETIME;
@@ -1662,7 +1661,7 @@ void TerrainPlayer(GAMEOBJECT *object) {
                         }
                         object->terrain_impact_speed = -api->velocity.y;
                     } else {
-                        object->contact_material_word = 0;
+                        object->contact_material[0] = 0;
                     }
                 }
             } else {
