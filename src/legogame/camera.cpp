@@ -988,7 +988,8 @@ void MoveGameCamera(GAMECAMERA *camera) {
                 NuVecRotateY(&offset, &offset, camera->input_yaw);
                 NuVecAdd(&ViewCam.target, &ViewCam.target, &offset);
                 ViewCam.pitch = (i16)(ViewCam.pitch + ((i32)(right_y * 16384.0f * FRAMETIME)));
-                ViewCam.pitch = MIN(0x4000, MAX(-0x4000, ViewCam.pitch));
+                ViewCam.pitch = MIN(0x4000, ViewCam.pitch);
+                ViewCam.pitch = MAX(-0x4000, ViewCam.pitch);
                 ViewCam.yaw -= (i16)(right_x * 16384.0f * FRAMETIME);
                 if ((ViewCam.gamepad->bound_pad->digital_buttons & GAMEPAD_SELECT) == 0) {
                     f32 zoom_step = 0.1f / ViewCam.zoom_step;
