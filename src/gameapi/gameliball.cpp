@@ -13312,7 +13312,7 @@ extern "C" {
             min_x = saved_position.x - 0.10000000149011612;
             min_z = saved_position.z - 0.10000000149011612;
             cache->cache_age = 8;
-            cursor = group_header + 1;
+            cursor = TerI->scan_words + 1;
             limit = cursor + 508;
             shape_count = 0;
             entry = CurrentTerrain->index_levels[hit_index].scan_words;
@@ -13365,14 +13365,15 @@ extern "C" {
                 min_x = saved_position.x - 1.0;
                 min_z = saved_position.z - 1.0;
                 group_header = cache->scan_words;
+                cursor = cache->scan_words + 1;
             } else {
                 max_x = saved_position.x + 0.10000000149011612;
                 max_z = saved_position.z + 0.10000000149011612;
                 min_x = saved_position.x - 0.10000000149011612;
                 min_z = saved_position.z - 0.10000000149011612;
                 group_header = TerI->scan_words;
+                cursor = TerI->scan_words + 1;
             }
-            cursor = group_header + 1;
             limit = cursor + 508;
             shape_count = 0;
             for (cell_index = 0; cell_index < CurrentTerrain->used_cell_count; ++cell_index) {
@@ -13444,7 +13445,7 @@ extern "C" {
                 group_header->header.shape_count = 0;
                 group_header->header.terrain_group = 0;
                 group_header = TerI->scan_words;
-                cursor = group_header + 1;
+                cursor = TerI->scan_words + 1;
                 limit = cursor + 508;
                 shape_count = 0;
                 max_x = saved_position.x + 0.10000000149011612;
