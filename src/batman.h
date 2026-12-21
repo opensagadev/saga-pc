@@ -24,7 +24,6 @@ extern "C" {
     extern const char EpisodeIVDat[15];
     extern const char EpisodeVDat[14];
     extern const char EpisodeVIDat[15];
-    extern i32 argc;
     extern OPTIONSSAVE *Game_OptionsSave;
     extern f32 MainRenderTime;
     extern f32 MainRenderTargetTime;
