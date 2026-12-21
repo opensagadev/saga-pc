@@ -826,6 +826,7 @@ void PC_DEVICE_BACKEND::BuildDefaultPoolResources() {
         switch (target_kinds[i]) {
             case -1:
             case 2:
+                fun_006e2160();
                 break;
             case 0:
             case 1:

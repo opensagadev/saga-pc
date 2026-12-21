@@ -215,6 +215,13 @@ The table starts at the lowest case value (`lea eax, [ecx - 4]`) unless a case 0
 lowering: `case 0: break;` is dropped as a default, `case END: continue;` in a `do { } while (tag !=
 END)` loop is kept and makes a table from 0 with no subtraction (`NuInitHardware`).
 
+A retail table whose entries for some cases point straight at the code after the switch (table from
+-1 in `BuildDefaultPoolResources`: -1 and 2 go to the `textures[i]` test) means those labels had a body
+at lowering that left no code: a call to the unit's empty hook (`case -1: case 2: fun_006e2160();
+break;`). VC8 deletes the call to the visible empty function after the switch is lowered, so the
+labels stay in the table, and the hook keeps its uncalled one-byte copy. A `break`-only label is
+dropped and the remaining three cases give a compare chain.
+
 **I31: parentheses steer x87 operand order.** A parenthesised sub-expression is evaluated as written:
 `det = (a * A) - (b * B) + (c * C);` made `NuMtxInvRSSH` exact. Redundant parentheses around casts also
 move code, but nothing in the source would explain them, so they were not kept. Rule in `idiomfix.py
