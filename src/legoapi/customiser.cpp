@@ -1,3 +1,4 @@
+#include <new>
 #include "globals.h"
 #include "legoapi/characters/core/character.h"
 #include "legoapi/characters/core/characters.h"

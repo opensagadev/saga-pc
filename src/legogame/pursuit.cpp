@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/ai/aisys/gameaiscript.h"
 #include "globals.h"
 #include "legoapi/characters/motion/gameanim.h"

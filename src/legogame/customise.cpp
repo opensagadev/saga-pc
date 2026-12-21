@@ -1,3 +1,4 @@
+#include <new>
 #include <stdio.h>
 #include <string.h>
 #include "gameapi/edptl.h"

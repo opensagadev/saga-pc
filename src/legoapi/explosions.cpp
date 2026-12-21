@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edtools/edui.h"
 #include "globals.h"
 #include "legoapi/actions/combat/hits.h"

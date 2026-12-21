@@ -268,11 +268,6 @@
   },
   {
    "unit": "src/editor/edlevelall.cpp",
-   "symbol": "__bad_alloc_Message",
-   "kind": "data"
-  },
-  {
-   "unit": "src/editor/edlevelall.cpp",
    "symbol": "?Allocate@MemoryBuffer@@QAEPAXI@Z",
    "kind": "function"
   },

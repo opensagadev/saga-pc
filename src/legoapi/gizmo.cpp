@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edtools/edfile.h"
 #include "legoapi/gizmo/base/gizactions.h"
 #include "legoapi/gizmo/base/gizflow.h"

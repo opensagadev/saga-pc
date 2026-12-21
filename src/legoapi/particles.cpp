@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edptl.h"
 #include "legoapi/items/base/apiobject.h"
 #include "legoapi/items/collect/bolt.h"

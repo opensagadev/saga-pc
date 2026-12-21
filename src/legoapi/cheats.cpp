@@ -1,3 +1,4 @@
+#include <new>
 #include "globals.h"
 #include "legoapi/ai/core/legoai.h"
 #include "legoapi/audio/audio.h"

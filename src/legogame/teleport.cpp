@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edptl.h"
 #include "legoapi/ai/core/gameai.h"
 #include "legoapi/audio/audio.h"

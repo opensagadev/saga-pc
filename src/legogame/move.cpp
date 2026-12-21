@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/ai/aisys/aipath.h"
 #include "gameapi/ai/aisys/gameaiscript.h"
 #include "gameapi/edptl.h"

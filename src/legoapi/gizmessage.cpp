@@ -1,3 +1,4 @@
+#include <new>
 #include <stdio.h>
 #include "gameapi/ai/aisys/aisys.h"
 #include "legoapi/gizmo/base/gizmessage.h"

@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edptl.h"
 #include "gameapi/edtools/edui.h"
 #include "gameapi/gui/apimenu.h"

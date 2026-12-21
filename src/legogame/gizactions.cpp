@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/ai/aisys/aiscript_types.h"
 #include "gameapi/ai/aisys/aisys.h"
 #include "gameapi/ai/aisys/gameaiscript.h"

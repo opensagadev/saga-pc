@@ -1,3 +1,4 @@
+#include <new>
 #include "batman.h"
 #include "globals.h"
 #include "legoapi/audio/audio.h"

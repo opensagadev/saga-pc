@@ -1,3 +1,4 @@
+#include <new>
 #include "legoapi/actions/combat/shovesys.h"
 #include "legoapi/items/base/apiobject.h"
 #include "nu2api/nu3d/nuhspecial.h"

@@ -1,3 +1,4 @@
+#include <new>
 #include "legoapi/gizmo/base/gizmo.h"
 #include "legoapi/gizmos/transport/gizportal.h"
 #include "legoapi/world/world.h"

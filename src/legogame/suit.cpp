@@ -1,3 +1,4 @@
+#include <new>
 #include "legoapi/actions/character/suit.h"
 #include "legoapi/actions/movement/carrying.h"
 #include "legoapi/characters/core/character.h"

@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edtools/edfile.h"
 #include "gamelib/util/Utilities.h"
 #include "globals.h"

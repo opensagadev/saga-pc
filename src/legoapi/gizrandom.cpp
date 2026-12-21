@@ -1,3 +1,4 @@
+#include <new>
 #include "legoapi/characters/motion/move.h"
 #include "legoapi/core/input/qrand.h"
 #include "legoapi/gizmo/base/gizmo.h"

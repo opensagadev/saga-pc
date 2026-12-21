@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edtools/edfile.h"
 #include "legoapi/characters/motion/gameanim.h"
 #include "legoapi/core/config/cheats.h"

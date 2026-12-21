@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/ai/aisys/aisys.h"
 #include "globals.h"
 #include "legoapi/actions/combat/fighting.h"

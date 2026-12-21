@@ -1,3 +1,4 @@
+#include <new>
 #include "MechInputTouch/MechInputTouch_types.h"
 #include "globals.h"
 #include "legoapi/actions/movement/dropinout.h"

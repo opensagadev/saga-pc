@@ -1,3 +1,4 @@
+#include <new>
 #include "batman.h"
 #include "gameapi/gui/apimenu.h"
 #include "gamelib/util/Utilities.h"

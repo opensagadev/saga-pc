@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/ai/aisys/aiscript_types.h"
 #include "globals.h"
 #include "legoapi/actions/character/legoapi_tag.h"

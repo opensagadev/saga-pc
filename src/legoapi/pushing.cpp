@@ -1,3 +1,4 @@
+#include <new>
 #include "globals.h"
 #include "legoapi/actions/movement/climbing.h"
 #include "legoapi/actions/movement/jumping.h"

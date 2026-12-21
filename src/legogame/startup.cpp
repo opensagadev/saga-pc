@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/apitext.h"
 #include "gameapi/edtools/edgra.h"
 #include "gameapi/gui/apimenu.h"

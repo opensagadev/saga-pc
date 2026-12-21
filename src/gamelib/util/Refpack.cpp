@@ -1,3 +1,4 @@
+#include <new>
 #include "gamelib/util/Refpack.h"
 #include "globals.h"
 #include "legoapi/items/collect/bolts.h"

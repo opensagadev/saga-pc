@@ -1,3 +1,4 @@
+#include <new>
 #include "batman.h"
 #include "gameapi/edtools/edgra.h"
 #include "gameapi/edtools/edui.h"

@@ -1,3 +1,4 @@
+#include <new>
 #include "MechInputTouch/MechInputTouch_types.h"
 #include "gameapi/edpart.h"
 #include "gameapi/edtools/edui.h"

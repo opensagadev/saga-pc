@@ -1,3 +1,4 @@
+#include <new>
 #include "legoapi/actions/character/snake.h"
 #include "legoapi/characters/motion.h"
 #include "legoapi/items/base/apiobject.h"

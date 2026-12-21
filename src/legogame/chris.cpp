@@ -1,3 +1,4 @@
+#include <new>
 // Dogfight translation unit: the space-battle levels, their flight splines, the Anakin C doors and
 // the dogfight music points, compiled as one C++ unit.
 

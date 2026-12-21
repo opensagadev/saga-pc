@@ -1,3 +1,4 @@
+#include <new>
 #include "globals.h"
 #include "legoapi/characters/motion.h"
 #include "legoapi/core/net/netplay.h"

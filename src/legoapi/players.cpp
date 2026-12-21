@@ -1,3 +1,4 @@
+#include <new>
 #include "globals.h"
 #include "legoapi/actions/character/specialmoves.h"
 #include "legoapi/actions/combat/whip.h"
