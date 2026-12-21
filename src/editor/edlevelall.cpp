@@ -7127,9 +7127,8 @@ i32 ClassEditor::FindNearestObject(VuVec &point, ClassObject &nearest, i32 filte
         if (filter != 0) {
             distance = NuFsqrt(best_distance);
             radius = 1.0f;
-            if ((best_class->flags & EDREF_ATTR_RADIUS) && best_class->FindMember(&member, best_object, EDREF_ATTR_RADIUS, 1) &&
-                (member.reference->attributes & EDREF_ATTR_RADIUS)) {
-                member.reference->GetMemberData(member.object, EdType_Float, &radius, 0);
+            if ((best_class->flags & EDREF_ATTR_RADIUS) && best_class->FindMember(&member, best_object, EDREF_ATTR_RADIUS, 1)) {
+                member.GetAttributeValue(EDREF_ATTR_RADIUS, EdType_Float, &radius, 0);
             }
             if (distance > radius) {
                 best_object = NULL;
