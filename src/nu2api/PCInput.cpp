@@ -1561,10 +1561,10 @@ void PC_INPUT_RUNTIME::NormalizeAxisPair(i16 *x, i16 *y) {
     f32 square = ax * ax + ay * ay;
     f32 magnitude = NuFsqrt(square);
     f32 ratio;
-    if (ax > ay) {
-        ratio = (f32)(32767.0 / ax);
-    } else if (ay != 0.0f) {
+    if (ay > ax) {
         ratio = (f32)(32767.0 / ay);
+    } else if (ax != 0.0f) {
+        ratio = (f32)(32767.0 / ax);
     } else {
         ratio = 1.0f;
     }
