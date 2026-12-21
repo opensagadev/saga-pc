@@ -13397,13 +13397,14 @@ extern "C" void NuRndrGradRect2diZ(i32 x, i32 y, i32 width, i32 height, u32 *col
 void NuRndrSphereMtx(NUMTX *matrix, i32 colour, i32 segments, NUMTL *material) {
     f32 step = (f32)(65536.0 / segments);
     f32 theta = 0.0f;
+    f32 angle;
     i32 ring;
     i32 i;
     NuPrim3DBegin(15, 5, material, matrix);
     for (ring = 0; ring < segments / 2; ++ring) {
         f32 sin_theta = NuTrigTable[((i32)theta >> 1) & 0x7fff];
         f32 cos_theta = NuTrigTable[((i32)(theta + 16384.0) >> 1) & 0x7fff];
-        f32 angle = 0.0f;
+        angle = 0.0f;
         for (i = 0; i <= segments; ++i) {
             f32 radius = NuTrigTable[((i32)angle >> 1) & 0x7fff];
             NuRndrPrimSetColourLocal(colour);
@@ -13417,7 +13418,7 @@ void NuRndrSphereMtx(NUMTX *matrix, i32 colour, i32 segments, NUMTL *material) {
     for (ring = 1; ring < segments / 2; ++ring) {
         f32 radius = NuTrigTable[((i32)theta >> 1) & 0x7fff];
         f32 y = NuTrigTable[((i32)(theta + 16384.0) >> 1) & 0x7fff];
-        f32 angle = 0.0f;
+        angle = 0.0f;
         NuPrim3DBegin(15, 5, material, matrix);
         for (i = 0; i <= segments; ++i) {
             NuRndrPrimSetColourLocal(colour);
