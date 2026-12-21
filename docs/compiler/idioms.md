@@ -756,6 +756,10 @@ in a local of its own, `Action_FaceLocator`; an expression more in front of the 
 - Float sums stored and reloaded as `f32` after every term, starting with `+ 0.0`, were accumulated in
   place (`r.x = 0.0; r.x += a; r.x += b;`), with double terms computed row by row (`VecRotateAxis`,
   closer but not exact).
+- A loop-invariant sum computed before the loop's entry test (`lea ecx, [eax+0x10]` above the first `je`),
+  where ours adds it after that test, is a named local assigned before the loop (`needed = size + 16;`
+  then `GetSize(block) > needed`); the same sum written in the loop condition is hoisted only into the
+  guarded preheader (`NuAllocManagerAllocate`).
 
 **I84: vector and array locals.** Several same-typed vector locals in ascending address order (first at
 the lowest slot) were one array (`NUVEC4 corners[4]`); separate locals come out descending. Three
