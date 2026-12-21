@@ -107,7 +107,11 @@ Inside one expression VC8 folds negated product terms into subtractions: `-a * x
 `c * z - a * x - b * y` with no `fchs`. Retail `fld a; fchs; fmul x` per term means the negated values were
 locals (`const f32 start_x = -v.x;` and then `start_x * x + ...`) (`CheckCylinder`). A NaN-aware test
 `!(a >= n)` gives `test ah, 0x41; jnp` for the first operand and `test ah, 1; je` after `fcompp`, where
-`a < n` gives `jne` and `test ah, 5; jp` (`CheckCylinder` start-overlap rejects, Android form).
+`a < n` gives `jne` and `test ah, 5; jp` (`CheckCylinder` start-overlap rejects, Android form). The
+same holds for other tests: where retail has `test ah, 1` or `test ah, 0x41; jnp` and ours `test ah, 5`
+or `test ah, 0x41; jne` at the same compare, try the negated or the reversed operator (`!(t >= 0.5f)`,
+`!((f64)w < 0.1)`, `d * d <= m`, `!(d < r)`) and keep the one that gives retail's mask and jump
+(`LoadAreaCharacters`, `HitWallSpline`); only the constant-first spelling is ruled out.
 
 **I14: a NULL guard that retail does not have.** An extra `test/je` pair and a shifted block layout.
 Remove the guard only when the callers show the pointer cannot be NULL (`Plugs_AddGizmos`).

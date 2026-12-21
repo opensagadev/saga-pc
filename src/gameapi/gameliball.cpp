@@ -14259,7 +14259,7 @@ extern "C" {
             return 0;
         }
         if (!(TerI->transformed_vertices[first_vertex].z <= TerI->collision_radius) &&
-            TerI->transformed_vertices[second_vertex].z > TerI->collision_radius) {
+            !(TerI->transformed_vertices[second_vertex].z <= TerI->collision_radius)) {
             return 0;
         }
 
@@ -14619,10 +14619,10 @@ extern "C" {
                   NU_FABS_COPY(WallSplList[i].position.z - TerI->position.z, temp, absolute_z) < 64.0f)) {
                 continue;
             }
-            if (!(((TerI->collision_radius + 0.005f + TerI->horizontal_movement_length) *
-                   (TerI->collision_radius + 0.005f + TerI->horizontal_movement_length)) >
-                  (WallSplList[i].position.x - TerI->position.x) * (WallSplList[i].position.x - TerI->position.x) +
-                      (WallSplList[i].position.z - TerI->position.z) * (WallSplList[i].position.z - TerI->position.z))) {
+            if (!(((WallSplList[i].position.x - TerI->position.x) * (WallSplList[i].position.x - TerI->position.x) +
+                   (WallSplList[i].position.z - TerI->position.z) * (WallSplList[i].position.z - TerI->position.z)) <
+                  ((TerI->collision_radius + 0.005f + TerI->horizontal_movement_length) *
+                   (TerI->collision_radius + 0.005f + TerI->horizontal_movement_length)))) {
                 continue;
             }
             edge.x = TerI->movement.x;
@@ -14645,7 +14645,7 @@ extern "C" {
                     const f32 inside = TerI->collision_radius * TerI->collision_radius - side_x * side_x - side_z * side_z;
                     const f32 distance = along - NuFsqrt(inside);
                     if (distance >= -0.0005f &&
-                        TerI->movement.x * TerI->movement.x + TerI->movement.z * TerI->movement.z >= distance * distance) {
+                        distance * distance <= TerI->movement.x * TerI->movement.x + TerI->movement.z * TerI->movement.z) {
                         const f32 movement_sq = TerI->movement.x * TerI->movement.x + TerI->movement.z * TerI->movement.z;
                         time = TerrainDivideNonzeroPC(distance, NuFsqrt(movement_sq));
                         if (time < 0.0f) {

@@ -1376,12 +1376,12 @@ void LoadAreaCharacters(void) {
                         for (i32 player = 0; player < 2; ++player) {
                             f32 phase = icon_time;
                             if (player == 0) {
-                                if (!((f64)phase < 3.6999998092651367)) {
+                                if ((f64)phase >= 3.6999998092651367) {
                                     continue;
                                 }
                             } else {
                                 phase = (f32)((f64)icon_time - 0.25);
-                                if (!((f64)phase > 0.0)) {
+                                if ((f64)phase <= 0.0) {
                                     continue;
                                 }
                             }
@@ -1426,13 +1426,13 @@ void LoadAreaCharacters(void) {
             i32 top = ((-128 << 8 | (top_b & 0xff)) << 8 | (top_g & 0xff)) << 8 | (top_r & 0xff);
             i32 bottom = ((-128 << 8 | (bottom_b & 0xff)) << 8 | (bottom_g & 0xff)) << 8 | (bottom_r & 0xff);
             NuRndrGradClear(0xf00, top, bottom, 1.0f);
-            f32 alpha = loadareacharacters_no_backdrop_reset == 0 && LoadTime < 0.5f ? LoadTime * 2.0f : 1.0f;
+            f32 alpha = loadareacharacters_no_backdrop_reset == 0 && !(LoadTime >= 0.5f) ? LoadTime * 2.0f : 1.0f;
             BackDrop_Draw(alpha, 1);
             {
                 f32 crawl_alpha;
                 if (AreaDataLoaded == 0) {
                     crawl_alpha = 1.0f;
-                } else if ((f64)LoadWait >= (f64)0.1f) {
+                } else if (!((f64)LoadWait < (f64)0.1f)) {
                     crawl_alpha = (f32)(((f64)LoadWait - (f64)0.1f) / ((f64)LOADWAITTIME - (f64)0.1f));
                 } else {
                     crawl_alpha = 0.0f;
