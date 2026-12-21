@@ -9908,48 +9908,42 @@ extern "C" {
                 matrix_ready = 0;
                 for (i = 0; i < group->ellipse_count; ++i) {
                     i32 n;
+                    i32 j;
 
                     if (exclusion_mask != 0 && (group->ellipses[i].filter.flags & exclusion_mask) != 0) {
                         continue;
                     }
-                    if (counts[index] != 0) {
+                    n = counts[index];
+                    if (n != 0) {
                         if (matrix_ready == 0) {
                             NuMtxMulVU0(&combined, &joints[group->joint_index], world);
                             matrix_ready = 1;
                         }
-                        if (counts[index] > 0) {
-                            NUVEC *out = &positions[count];
-
-                            n = counts[index];
-                            count -= n;
-                            do {
-                                NuRndrCalcRandEllipsePos(&point, &combined, group->ellipses[i].axes);
-                                *--out = point.xyz;
-                            } while (--n != 0);
+                        for (j = 0; j < n; ++j) {
+                            NuRndrCalcRandEllipsePos(&point, &combined, group->ellipses[i].axes);
+                            --count;
+                            positions[count] = point.xyz;
                         }
                     }
                     ++index;
                 }
                 for (i = 0; i < group->cylinder_count; ++i) {
                     i32 n;
+                    i32 j;
 
                     if (exclusion_mask != 0 && (group->ellipses[i].filter.flags & exclusion_mask) != 0) {
                         continue;
                     }
-                    if (counts[index] != 0) {
+                    n = counts[index];
+                    if (n != 0) {
                         if (matrix_ready == 0) {
                             NuMtxMulVU0(&combined, &joints[group->joint_index], world);
                             matrix_ready = 1;
                         }
-                        if (counts[index] > 0) {
-                            NUVEC *out = &positions[count];
-
-                            n = counts[index];
-                            count -= n;
-                            do {
-                                NuRndrCalcRandCylinderPos(&point, &combined, group->cylinders[i].position.axes);
-                                *--out = point.xyz;
-                            } while (--n != 0);
+                        for (j = 0; j < n; ++j) {
+                            NuRndrCalcRandCylinderPos(&point, &combined, group->cylinders[i].position.axes);
+                            --count;
+                            positions[count] = point.xyz;
                         }
                     }
                     ++index;
