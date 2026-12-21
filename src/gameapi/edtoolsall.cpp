@@ -6130,14 +6130,6 @@ extern "C" {
         return 0;
     }
 
-    static i32 EduiScreenX(f32 x) {
-        return (i32)(x * EduiScaleX);
-    }
-
-    static i32 EduiScreenY(f32 y) {
-        return (i32)(y * EduiScaleY);
-    }
-
     static i32 eduicbRenderProp(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32 height) {
         edui_prop_s *property = (edui_prop_s *)item;
         char prefix[256];
@@ -6242,31 +6234,31 @@ extern "C" {
             EduiDrawLineRect(property->button_x, property->button_y, property->button_size, property->button_size, 0xff000000,
                              uimtls[EduiSelectionMaterial]);
             if (property->button_type == 1) {
-                points[0] = EduiScreenX(property->button_x + property->button_size * 0.1f);
-                points[1] = EduiScreenY(property->button_y + property->button_size * 0.1f);
-                points[2] = EduiScreenX(property->button_x + property->button_size * 0.9f);
-                points[3] = EduiScreenY(property->button_y + property->button_size * 0.5);
+                points[0] = EduiScaledX(property->button_x + property->button_size * 0.1f);
+                points[1] = EduiScaledY(property->button_y + property->button_size * 0.1f);
+                points[2] = EduiScaledX(property->button_x + property->button_size * 0.9f);
+                points[3] = EduiScaledY(property->button_y + property->button_size * 0.5);
                 points[4] = points[0];
-                points[5] = EduiScreenY(property->button_y + property->button_size * 0.9f);
+                points[5] = EduiScaledY(property->button_y + property->button_size * 0.9f);
                 if (edui_donotdraw == 0) {
                     NuRndrTriStrip2di(points, NULL, 3, button_colours[property->button_hover], uimtls[0]);
                 }
             }
             if (property->button_type == 2) {
-                points[0] = EduiScreenX(property->button_x + property->button_size * 0.1f);
-                points[1] = EduiScreenY(property->button_y + property->button_size * 0.45f);
-                points[2] = EduiScreenX(property->button_x + property->button_size * 0.5);
-                points[3] = EduiScreenY(property->button_y + property->button_size * 0.1f);
-                points[4] = EduiScreenX(property->button_x + property->button_size * 0.9f);
+                points[0] = EduiScaledX(property->button_x + property->button_size * 0.1f);
+                points[1] = EduiScaledY(property->button_y + property->button_size * 0.45f);
+                points[2] = EduiScaledX(property->button_x + property->button_size * 0.5);
+                points[3] = EduiScaledY(property->button_y + property->button_size * 0.1f);
+                points[4] = EduiScaledX(property->button_x + property->button_size * 0.9f);
                 points[5] = points[1];
                 if (edui_donotdraw == 0) {
                     NuRndrTriStrip2di(points, NULL, 3, button_colours[property->button_hover], uimtls[0]);
                 }
-                points[0] = EduiScreenX(property->button_x + property->button_size * 0.1f);
-                points[1] = EduiScreenY(property->button_y + property->button_size * 0.55f);
-                points[2] = EduiScreenX(property->button_x + property->button_size * 0.5);
-                points[3] = EduiScreenY(property->button_y + property->button_size * 0.9f);
-                points[4] = EduiScreenX(property->button_x + property->button_size * 0.9f);
+                points[0] = EduiScaledX(property->button_x + property->button_size * 0.1f);
+                points[1] = EduiScaledY(property->button_y + property->button_size * 0.55f);
+                points[2] = EduiScaledX(property->button_x + property->button_size * 0.5);
+                points[3] = EduiScaledY(property->button_y + property->button_size * 0.9f);
+                points[4] = EduiScaledX(property->button_x + property->button_size * 0.9f);
                 points[5] = points[1];
                 if (edui_donotdraw == 0) {
                     NuRndrTriStrip2di(points, NULL, 3, button_colours[property->button_hover], uimtls[0]);

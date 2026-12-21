@@ -756,8 +756,9 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   (`NuGScnUpdate`, `i32 special_index = instance->instance_index;`).
 - Retail `fstp dword ptr [slot]; fld dword ptr [slot]` on a sum right before `fmul [scale global]` and
   the `ftol` call, where ours multiplies the sum on the stack: the sum went through an inlined helper's
-  f32 parameter (`eduicbRenderProp`, `points[0] = EduiScreenX(button_x + button_size * 0.1f)` with
-  `static i32 EduiScreenX(f32 x) { return (i32)(x * EduiScaleX); }`: 91.2 -> 95.8).
+  f32 parameter (`eduicbRenderProp`, `points[0] = EduiScaledX(button_x + button_size * 0.1f)` through
+  the unit's existing `i32 EduiScaledX(f32 x)`, whose retail copy is at 0x617fe0: 91.2 -> 95.8). Look
+  for the helper's out-of-line copy first; a new helper with no retail copy fails `make check-objects`.
 - Retail `movzx eax, word ptr [p]; movzx eax, ax; cmp eax, K` (two `movzx` in a row, then a 32-bit
   compare) where ours has `cmp ax, K`: the u16 value was the operand of a `switch`, which promotes it
   to int (micro test: `switch (type) { case 6: ... default: ... }` gives exactly this; an `if`, an
