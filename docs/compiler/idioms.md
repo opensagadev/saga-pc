@@ -294,7 +294,8 @@ whether our build already emits it under a name `config/symbols.csv` lacks
 `PostShadowComputeClippingPlanes`, `PostShadowComputeFrustumCube` and `PostShadowComputePlanes` used them,
 `NUVEC4::Cross` (0x5c1c50) once the clipping planes called `left->Cross(near_up, depth_left)`, and
 `operator-=` once `OcclusionManager::AddOccluder(center, radius)` wrote its corner offsets as
-`corners[0] -= right;`; `operator*(i32)` still lacks its user.
+`corners[0] -= right;`, and `operator*(i32)` once `ComputeShadowMatrix` scaled the light direction by an
+integer literal (`light_direction4 * 200`; the inlined code is the same as with `200.0f`).
 A new member changes the class's symbol count, which can cost fragile functions in other units.
 
 **I49: `fabs` on a float in a C++ unit is the float overload.** Under C++ `<math.h>` adds inline `float
