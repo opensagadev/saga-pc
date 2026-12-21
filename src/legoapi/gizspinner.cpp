@@ -520,23 +520,20 @@ extern "C" i32 GizSpinner_GetNumOutputs(void *gizmo) {
 }
 
 static i32 GizSpinner_WithinOutput(GIZSPINNER_s *spinner) {
-    GAMEANIMOBJ *object;
     NUINSTANIM *instance;
-    if (spinner == NULL || spinner->anim_set == NULL || (object = spinner->primary_anim_obj) == NULL ||
-        (instance = object->instance_animation) == NULL) {
-        return -1;
-    }
-    f32 length = (f64)object->end_frame - object->start_frame + 1.0;
-    f32 margin = length / 40.0;
-    i32 last = spinner->output_count - 1;
-    for (i32 output = 0; output < last; ++output) {
-        f32 point = spinner->animation_points[output + 1];
-        if (instance->ltime < (f64)point + margin && instance->ltime > (f64)point - margin) {
-            return output;
+    if (spinner != NULL && spinner->anim_set != NULL && spinner->primary_anim_obj != NULL &&
+        (instance = spinner->primary_anim_obj->instance_animation) != NULL) {
+        f32 length = (f64)spinner->primary_anim_obj->end_frame - spinner->primary_anim_obj->start_frame + 1.0;
+        f32 margin = length / 40.0;
+        for (i32 output = 0; output < spinner->output_count - 1; ++output) {
+            f32 point = spinner->animation_points[output + 1];
+            if (instance->ltime < (f64)point + margin && instance->ltime > (f64)point - margin) {
+                return output;
+            }
         }
-    }
-    if (instance->ltime < (f64)length + margin && instance->ltime > (f64)length - margin) {
-        return last;
+        if (instance->ltime < (f64)length + margin && instance->ltime > (f64)length - margin) {
+            return spinner->output_count - 1;
+        }
     }
     return -1;
 }
