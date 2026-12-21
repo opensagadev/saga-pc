@@ -275,7 +275,7 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
     // The three layer paths are distinct and ordered. Their record indices are fixed 1,2,3.
     if (filter->HasLayer(1) && profile != PC_SHADER_MODEL_1_1) {
         definitions->AddDefinition("COMBINE_OP_1", combine[descriptor->blend_ops[0]], 1);
-        if ((filter->variant == 0 || filter->descriptor->shadow_set != 0) && ((filter->descriptor->vertex_format >> 9) & 3) >= 1) {
+        if ((filter->variant == 0 || filter->descriptor->shadow_set != 0) ? (i8)((filter->descriptor->vertex_format >> 9) & 3) >= 1 : 0) {
             definitions->AddDefinition("LAYER1_ALPHA", NULL, 0);
             definitions->AddDefinition("LAYER1_COLORSET", "varying_colorSet1", 1);
         }
@@ -288,7 +288,7 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
     }
     if (filter->HasLayer(2) && profile != PC_SHADER_MODEL_1_1) {
         definitions->AddDefinition("COMBINE_OP_2", combine[descriptor->blend_ops[1]], 1);
-        if ((0 == filter->variant || filter->descriptor->shadow_set != 0) && ((filter->descriptor->vertex_format >> 9) & 3) >= 2) {
+        if ((filter->variant == 0 || filter->descriptor->shadow_set != 0) ? (i8)((filter->descriptor->vertex_format >> 9) & 3) >= 2 : 0) {
             definitions->AddDefinition("LAYER2_ALPHA", NULL, 0);
             definitions->AddDefinition("LAYER1_COLORSET", "varying_colorSet1", 1);
         }
@@ -301,7 +301,7 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
     }
     if (filter->HasLayer(3) && profile != PC_SHADER_MODEL_1_1) {
         definitions->AddDefinition("COMBINE_OP_3", combine[descriptor->blend_ops[2]], 1);
-        if ((filter->variant == 0 || filter->descriptor->shadow_set != 0) && ((filter->descriptor->vertex_format >> 9) & 3) > 2) {
+        if ((filter->variant == 0 || filter->descriptor->shadow_set != 0) ? (i8)((filter->descriptor->vertex_format >> 9) & 3) >= 3 : 0) {
             definitions->AddDefinition("LAYER3_ALPHA", NULL, 0);
             definitions->AddDefinition("LAYER1_COLORSET", "varying_colorSet1", 1);
         }
@@ -442,7 +442,13 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
         definitions->AddDefinition("MOTION_OUTPUT", "2", 1);
     }
     if (filter->second_path) {
-        definitions->AddDefinition("DEPTHRT_OUTPUT", filter->variant ? "0" : filter->deferred_path ? "3" : "2", 1);
+        if (filter->variant) {
+            definitions->AddDefinition("DEPTHRT_OUTPUT", "0", 1);
+        } else if (filter->deferred_path) {
+            definitions->AddDefinition("DEPTHRT_OUTPUT", "3", 1);
+        } else {
+            definitions->AddDefinition("DEPTHRT_OUTPUT", "2", 1);
+        }
     }
     if (filter->variant) {
         definitions->AddDefinition("RENDER_FOR_SHADOW", NULL, 0);
