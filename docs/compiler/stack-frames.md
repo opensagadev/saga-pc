@@ -167,6 +167,12 @@ cookie) a density question. What the list showed beyond the rules above:
   (`RTLHelper::Process`: `difference`; `EdDrawPolyArrow`: `rotated`). An aligned local without a stack
   slot does not align the frame, and an aligned pointer takes 16 bytes
   (`ClassEditor::FindNearestObject` has one in ours and is 16 bytes too large: open).
+- **An aligned frame that no local explains.** Retail has `and esp, -16` but no local at a multiple of
+  16, and the unused bytes at the frame bottom fill the saved registers up to 16: an inlined callee of
+  the same unit declares an aligned local in an arm that folds away at this call site, and the frame
+  keeps the alignment. `ClassObject::Set` calls `member.GetAttributeValue(EDREF_ATTR_NAME, ...)`,
+  which inlines `EdRef::GetAttributeData`; its `NUMTX` arm needs attribute bit 8, so only the
+  alignment stays. An aligned `member` instead put the whole frame 16 bytes higher.
 - **Two scalars that never share and a hole next to them.** In a sorted frame two 4-byte values with
   disjoint lifetimes (one shared slot in ours) lie side by side behind a much larger colour, with
   4 unused bytes after them: they are members of one 12-byte local, which is one element with the

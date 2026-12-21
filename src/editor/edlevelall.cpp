@@ -7620,7 +7620,7 @@ void ClassObject::Set(char *name) {
     char class_name[128];
     char object_name[128];
     char candidate_name[128];
-    __declspec(align(16)) EdMember member;
+    EdMember member;
     *separator = '\0';
     NuStrCpy(class_name, name);
     *separator = '.';
@@ -7632,9 +7632,7 @@ void ClassObject::Set(char *name) {
     for (object = ed_class->object_interface->GetNextObject(NULL); object != NULL;
          object = ed_class->object_interface->GetNextObject(object)) {
         if (ed_class->FindMember(&member, object, EDREF_ATTR_NAME, 1)) {
-            if (member.reference->attributes & EDREF_ATTR_NAME) {
-                member.reference->GetMemberData(member.object, EdType_String, candidate_name, sizeof(candidate_name));
-            }
+            member.GetAttributeValue(EDREF_ATTR_NAME, EdType_String, candidate_name, sizeof(candidate_name));
             if (NuStrICmp(object_name, candidate_name) == 0) {
                 break;
             }
