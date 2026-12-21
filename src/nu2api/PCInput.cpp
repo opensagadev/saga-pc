@@ -4906,7 +4906,7 @@ i32 PC_INPUT_RUNTIME::ReadSample(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry, u8 *l
             if (PcInput_PortIsKeyboard(port)) {
                 sample->buttons = 0;
             }
-            i32 linked = NuPadGetPort(TextInputLastDeviceIndex);
+            i32 linked = NuPadGetPort(PcInput_GetCtrlStringPlayer());
             if (port == linked || (linked == -1 && PcInput_PortIsKeyboard(port))) {
                 sample->buttons = CombineUiButtons(port, sample->buttons);
             }
