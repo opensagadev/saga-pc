@@ -9090,8 +9090,8 @@ address,symbol,size,ctype
 0x60b5b0,_NuRndrSwapScreenEx,24,"i32 __cdecl(i32,void (__cdecl*)(void))"
 0x60b5d0,_BuildDebrisVerts,1360,"void __cdecl (DEBRIS_PART_HEADER *, DEBRIS_PARTICLE_CHUNK *, NUMTL *, f32, NUMTX *, i32, f32, f32, f32, f32)"
 0x60bb20,_NuGobjRegistryRelease,78,
-0x60bb70,_fun_0060bb70,53,
-0x60bbb0,_fun_0060bbb0,53,
+0x60bb70,??E?$_Vector_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QAE?AV01@H@Z,53,
+0x60bbb0,??E?$_Vector_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QAE?AV01@H@Z,53,
 0x0060bbf0,?_Tidy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEX_NI@Z,74,
 0x0060bc40,??0?$_Vector_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QAE@PAUPOST_VERTEX_SHADER_CACHE_ENTRY@@PBU_Container_base@1@@Z,51,
 0x0060bc80,??0?$_Vector_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QAE@PAUPOST_PIXEL_SHADER_CACHE_ENTRY@@PBU_Container_base@1@@Z,51,
@@ -15951,7 +15951,7 @@ address,symbol,size,ctype
 0x74c470,?AddDeclaration@ShaderCompilerParser@@QAEXIHHPBDH0HH@Z,259,
 0x74c580,?EmitDeclarations@ShaderCompilerParser@@QAEXI@Z,95,
 0x74c5e0,?ParseExpression@ShaderCompilerParser@@QAEPAUShaderConditionNode@@PAUShaderCompilerBufferAllocator@@PAH@Z,705,"ShaderConditionNode *__thiscall ShaderCompilerParser::ParseExpression(ShaderCompilerBufferAllocator *, i32 *)"
-0x74c8b0,_fun_0074c8b0,53,
+0x74c8b0,??E?$_Vector_iterator@PAUShaderParserInclude@@V?$allocator@PAUShaderParserInclude@@@std@@@std@@QAE?AV01@H@Z,53,
 0x74c8f0,??0?$_Vector_iterator@PAUShaderParserInclude@@V?$allocator@PAUShaderParserInclude@@@std@@@std@@QAE@PAPAUShaderParserInclude@@PBU_Container_base@1@@Z,51,
 0x0074c920,?_Destroy@?$vector@PAUShaderParserInclude@@V?$allocator@PAUShaderParserInclude@@@std@@@std@@IAEXPAPAUShaderParserInclude@@0@Z,3,
 0x74c930,_fun_0074c930,3,

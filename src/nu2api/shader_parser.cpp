@@ -556,7 +556,7 @@ ShaderCompilerParser::ShaderCompilerParser() : text((ShaderLexicalClassesInit(),
 }
 
 void ShaderCompilerParser::ClearIncludes() {
-    for (std::vector<ShaderParserInclude *>::iterator i = includes.begin(); i < includes.end(); ++i) {
+    for (std::vector<ShaderParserInclude *>::iterator i = includes.begin(); i < includes.end(); i++) {
         delete *i;
     }
     includes.clear();
@@ -631,7 +631,7 @@ extern "C" void ShaderParserNuError(void) {
 }
 
 ShaderCompilerBufferAllocator *ShaderCompilerParser::LoadInclude(const char *name) {
-    for (std::vector<ShaderParserInclude *>::iterator i = includes.begin(); i < includes.end(); ++i) {
+    for (std::vector<ShaderParserInclude *>::iterator i = includes.begin(); i < includes.end(); i++) {
         ShaderParserInclude *include = *i;
         if (strcmp(include->name, name) == 0) {
             return &include->buffer;

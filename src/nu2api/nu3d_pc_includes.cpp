@@ -10629,7 +10629,7 @@ extern "C" POST_SHADER_PROGRAM *PostShaderProgramCreate(i32 mode, const DWORD *v
     POST_VERTEX_SHADER_CACHE_ENTRY vertex = {NULL, vertex_tokens};
     POST_PIXEL_SHADER_CACHE_ENTRY pixel = {NULL, pixel_tokens};
     std::vector<POST_VERTEX_SHADER_CACHE_ENTRY>::iterator vertex_it = PostVertexShaderCache.begin();
-    for (; vertex_it != PostVertexShaderCache.end(); ++vertex_it) {
+    for (; vertex_it != PostVertexShaderCache.end(); vertex_it++) {
         if (vertex_it->tokens == vertex.tokens) {
             vertex = *vertex_it;
             break;
@@ -10640,7 +10640,7 @@ extern "C" POST_SHADER_PROGRAM *PostShaderProgramCreate(i32 mode, const DWORD *v
         PostVertexShaderCache.push_back(vertex);
     }
     std::vector<POST_PIXEL_SHADER_CACHE_ENTRY>::iterator pixel_it = PostPixelShaderCache.begin();
-    for (; pixel_it != PostPixelShaderCache.end(); ++pixel_it) {
+    for (; pixel_it != PostPixelShaderCache.end(); pixel_it++) {
         if (pixel_it->tokens == pixel.tokens) {
             pixel = *pixel_it;
             break;

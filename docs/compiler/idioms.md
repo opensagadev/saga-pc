@@ -336,7 +336,9 @@ initialiser, so retail's statically initialised `PostProxyBuffers` were five sep
 (Android's `proxyColorBuffer`, ...), and their constructor is the uncalled copy. A cursor bump followed
 by `object ? new (object) T : NULL` is `new (allocator) T` through an `operator new(size,
 VirtualStackAllocator &)` that calls the allocator's inline `Alloc`; the NULL test is the one VC8 adds
-after every operator new, and both helpers leave copies.
+after every operator new, and both helpers leave copies. An uncalled `std::vector` iterator copy that
+copies `*this` to a hidden result, checks the container and steps the pointer (`ret 8`) is the postfix
+`operator++(int)`: the loop was written `it++`, which inlines to the same loop code as `++it`.
 
 **I49: `fabs` on a float in a C++ unit is the float overload.** Under C++ `<math.h>` adds inline `float
 fabs(float)` and `fabsf`, which leave COMDATs (`?fabs@@YAMM@Z`, `_fabsf`). Retail's uncalled `NuFabs`
