@@ -10620,15 +10620,13 @@ void creatureEditor_PathDeleted(EDAIPATH_s *path) {
 }
 
 i32 creatureEditor_CalculatePos(EDAICREATURE_s *creature, i32 index, NUVEC *position, i32 check_path) {
-    i32 column;
     NUVEC offset;
     if (index == 0) {
         *position = creature->position;
         return 1;
     }
-    column = index % creature->across_count;
-    offset.x = ((column + 1) / 2) * creature->x_spacing;
-    if (column & 1) {
+    offset.x = ((index % creature->across_count + 1) / 2) * creature->x_spacing;
+    if ((index % creature->across_count) & 1) {
         offset.x = -offset.x;
     }
     offset.y = 0.0f;
