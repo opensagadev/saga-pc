@@ -3300,13 +3300,7 @@ extern "C" void Hub_Update(WORLDINFO *world) {
             break;
         }
     }
-    if (selected_area != -1) {
-        for (i32 i = 0; HubAreaInfo[i].area_name != NULL; ++i) {
-            if (HubAreaInfo[i].door != NULL && HubAreaInfo[i].area != NULL && HubAreaInfo[i].area->index != selected_area) {
-                HubAreaInfo[i].door->obstacle->runtime_flags |= GIZOBSTACLE_LOCKED_SHUT;
-            }
-        }
-    } else {
+    if (selected_area == -1) {
         for (i32 i = 0; HubAreaInfo[i].area_name != NULL; ++i) {
             if (HubAreaInfo[i].door != NULL &&
                 (Episode_CountOpenAreas(HubAreaInfo[i].area->episode_index, HubAreaInfo[i].area->index, Game_AreaSave) != 0 ||
@@ -3314,6 +3308,12 @@ extern "C" void Hub_Update(WORLDINFO *world) {
                  HubAreaInfo[i].force_open == 1)) {
                 HubAreaInfo[i].door->obstacle->runtime_flags &= ~GIZOBSTACLE_LOCKED_SHUT;
                 NuSpecialSetVisibility(&HubAreaInfo[i].lock, 1);
+            }
+        }
+    } else {
+        for (i32 i = 0; HubAreaInfo[i].area_name != NULL; ++i) {
+            if (HubAreaInfo[i].door != NULL && HubAreaInfo[i].area != NULL && HubAreaInfo[i].area->index != selected_area) {
+                HubAreaInfo[i].door->obstacle->runtime_flags |= GIZOBSTACLE_LOCKED_SHUT;
             }
         }
     }
