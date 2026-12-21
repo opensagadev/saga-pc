@@ -10,7 +10,10 @@
 #include "legoapi/legoapi_types.h"
 #include "nu2api/nucore/NuNetEmu.h"
 #include "nu2api/nucore/nustring.h"
+#include "nu2api/nucore/nuvuvec.h"
 #include "nu2api/nufile/nufile.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 NetSessionManager *theNetSessionManager;
 

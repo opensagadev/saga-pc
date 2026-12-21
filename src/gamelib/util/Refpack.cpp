@@ -1,6 +1,9 @@
 #include "gamelib/util/Refpack.h"
 #include "globals.h"
 #include "legoapi/items/collect/bolts.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Linear allocation from the memory manager's arena. */
 void *memorymanager_s::AllocLinear(u32 bytes, u32 alignment, i32 clear) {

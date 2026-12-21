@@ -1,5 +1,8 @@
 #include "gamelib/net/NetMessagePc.h"
 #include "gamelib/util/gamelib_util_types.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Network message pool support object. */
 

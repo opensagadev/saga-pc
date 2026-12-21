@@ -7,7 +7,10 @@
 #include "nu2api/nu3d/nuqfnt.h"
 #include "nu2api/nucore/NuNetEmu.h"
 #include "nu2api/nucore/nucore_includes.h"
+#include "nu2api/nucore/nuvuvec.h"
 #include "nu2api/numath/nurand.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Network condition emulator. */
 

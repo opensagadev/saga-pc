@@ -3,7 +3,10 @@
 #include "nu2api/nu3d/nuprim.h"
 #include "nu2api/nu3d/nuqfnt.h"
 #include "nu2api/nucore/nucore_includes.h"
+#include "nu2api/nucore/nuvuvec.h"
 #include "nu2api/nustencilshadows_PC.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Network statistics overlays: NetSmallStats::Draw and NetStats::Draw. */
 

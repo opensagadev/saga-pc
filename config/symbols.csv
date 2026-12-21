@@ -9191,7 +9191,7 @@ address,symbol,size,ctype
 0x60ddc0,_Nu360MtlInit,265,void __cdecl(void)
 0x60ded0,_NuMtlInitExPS,5,void __cdecl(VARIPTR*)
 0x60dee0,_Nu3dPlatformNuError,1,
-0x60def0,_fun_0060def0,28,
+0x60def0,gamelib/net/NetStats.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x60df10,??0NetStatCounters@@QAE@XZ,16,
 0x60df20,??0NetSmallStats@@QAE@PBD@Z,32,
 0x60df40,?Update@NetSmallStats@@UAEXXZ,1,
@@ -9223,7 +9223,7 @@ address,symbol,size,ctype
 0x60e590,?RecordSent@TTNetwork@@QAEXUNETMESSAGE@@E@Z,92,
 0x60e5f0,?RecordReceived@TTNetwork@@QAEXUNETMESSAGE@@E@Z,92,
 0x60e650,_TtNetworkNuError,1,
-0x60e660,_fun_0060e660,28,
+0x60e660,gamelib/net/TTNetwork.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x60e680,_fun_0060e680,1,
 0x60e690,?GetClassCount@EdRegistry@@QAEHXZ,4,
 0x60e6a0,??0NetTransporterInterface@@QAE@XZ,9,
@@ -9284,7 +9284,7 @@ address,symbol,size,ctype
 0x60efd0,?SendEx@TTNetwork@@UAEXUNETMESSAGE@@EPAVV2Peer@@HH@Z,190,
 0x60f090,?Broadcast@TTNetwork@@UAEXUNETMESSAGE@@E@Z,256,
 0x60f190,?BroadcastEx@TTNetwork@@UAEXUNETMESSAGE@@E@Z,260,
-0x60f2a0,_fun_0060f2a0,28,
+0x60f2a0,gamelib/net/NetMessagePc.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x60f2c0,?SetMessagePoolError@V2SessionManager@@QAEXXZ,8,
 0x60f2d0,?NetMessagePoolError@@YAXXZ,13,
 0x60f2e0,_fun_0060f2e0,1,
@@ -9342,13 +9342,13 @@ address,symbol,size,ctype
 0x610490,?SendInvitation@V2SessionManager@@UAEXPAD@Z,3,
 0x6104a0,?ViewInvitations@V2SessionManager@@UAEXXZ,1,
 0x6104b0,_V2SessionManagerNuError,1,
-0x6104c0,_fun_006104c0,28,
+0x6104c0,gamelib/util/Refpack.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x6104e0,?AllocLinear@memorymanager_s@@QAEPAXIIH@Z,92,"void *__thiscall(u32,u32,i32)"
 0x00610540,_RefpackGetMatchLength,46,"u32 __cdecl(u8 *,u8 *,u32)"
 0x00610570,_RefpackHashString,55,"u32 __cdecl(u8 *)"
 0x6105b0,_refpack_init,211,
 0x00610690,_refpack,918,"i32 __cdecl(u8 *,i32,u8 *)"
-0x610a30,_fun_00610a30,28,
+0x610a30,nu2api/nunetemu.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x610a50,??0PackStats@NuNetEmu@@QAE@PBD@Z,25,
 0x610a70,??2EmuPacket@NuNetEmu@@SAPAXI@Z,18,
 0x610a90,??3EmuPacket@NuNetEmu@@SAXPAX@Z,18,
@@ -39922,7 +39922,13 @@ address,symbol,size,ctype
 0x008066c8,_ang,1026,u16[513]
 0x806acc,_RenderPostLogFirst,4,i32
 0x806ad0,_NuExp10FirstTime,4,i32
-0x806ad4,_dat_00806ad4,156,u8[156]
+0x806ad4,_dat_00806ad4,60,u8[60]
+0x806b10,nu2api/nufloat_pc.cpp:_VuVec_X,16,const VuVec
+0x806b20,nu2api/nufloat_pc.cpp:_VuVec_Y,16,const VuVec
+0x806b30,nu2api/nufloat_pc.cpp:_VuVec_Z,16,const VuVec
+0x806b40,nu2api/nufloat_pc.cpp:_VuVec_Up,16,const VuVec
+0x806b50,nu2api/nufloat_pc.cpp:_VuVec_Down,16,const VuVec
+0x806b60,nu2api/nufloat_pc.cpp:_VuVec_Zero,16,const VuVec
 0x806b70,_NuSpeedBlurDepthScale,4,f32
 0x00806b74,_motionFactorPan,4,private f32
 0x00806b78,_motionFactorPanClamp,4,private f32
@@ -40136,19 +40142,34 @@ address,symbol,size,ctype
 0x0080ea40,??_R0?AVlength_error@std@@@8,31,
 0x80ea5f,_dat_0080ea5f,1,u8[1]
 0x80ea60,_dat_0080ea60,4,const char *
-0x80ea64,_dat_0080ea64,108,u8[108]
+0x80ea70,gamelib/net/NetStats.cpp:_VuVec_X,16,const VuVec
+0x80ea80,gamelib/net/NetStats.cpp:_VuVec_Y,16,const VuVec
+0x80ea90,gamelib/net/NetStats.cpp:_VuVec_Z,16,const VuVec
+0x80eaa0,gamelib/net/NetStats.cpp:_VuVec_Up,16,const VuVec
+0x80eab0,gamelib/net/NetStats.cpp:_VuVec_Down,16,const VuVec
+0x80eac0,gamelib/net/NetStats.cpp:_VuVec_Zero,16,const VuVec
 0x0080ead0,??_R0?AVNetSmallStats@@@8,28,
 0x0080eaec,??_R0?AVNetStats@@@8,23,
 0x80eb03,_dat_0080eb03,13,u8[13]
 0x80eb10,_dat_0080eb10,4,const char *
-0x80eb14,_dat_0080eb14,108,u8[108]
+0x80eb20,gamelib/net/TTNetwork.cpp:_VuVec_X,16,const VuVec
+0x80eb30,gamelib/net/TTNetwork.cpp:_VuVec_Y,16,const VuVec
+0x80eb40,gamelib/net/TTNetwork.cpp:_VuVec_Z,16,const VuVec
+0x80eb50,gamelib/net/TTNetwork.cpp:_VuVec_Up,16,const VuVec
+0x80eb60,gamelib/net/TTNetwork.cpp:_VuVec_Down,16,const VuVec
+0x80eb70,gamelib/net/TTNetwork.cpp:_VuVec_Zero,16,const VuVec
 0x0080eb80,??_R0?AVNetTransporterInterface@@@8,38,
 0x0080eba8,??_R0?AVNetTransporter@@@8,29,
 0x0080ebc8,??_R0?AVTTNetwork@@@8,24,
 0x0080ebe0,??_R0?AVBaseThing@@@8,24,
 0x80ebf8,_dat_0080ebf8,8,u8[8]
 0x80ec00,_dat_0080ec00,4,const char *
-0x80ec04,_dat_0080ec04,108,u8[108]
+0x80ec10,gamelib/net/NetMessagePc.cpp:_VuVec_X,16,const VuVec
+0x80ec20,gamelib/net/NetMessagePc.cpp:_VuVec_Y,16,const VuVec
+0x80ec30,gamelib/net/NetMessagePc.cpp:_VuVec_Z,16,const VuVec
+0x80ec40,gamelib/net/NetMessagePc.cpp:_VuVec_Up,16,const VuVec
+0x80ec50,gamelib/net/NetMessagePc.cpp:_VuVec_Down,16,const VuVec
+0x80ec60,gamelib/net/NetMessagePc.cpp:_VuVec_Zero,16,const VuVec
 0x80ec70,_dat_0080ec70,4,const char *
 0x80ec80,legoapi/movies.cpp:_VuVec_X,16,const VuVec
 0x80ec90,legoapi/movies.cpp:_VuVec_Y,16,const VuVec
@@ -40168,14 +40189,19 @@ address,symbol,size,ctype
 0x80ed70,_dat_0080ed70,4,const char *
 0x80ed74,_dat_0080ed74,4,u8[4]
 0x0080ed78,_crctab,1024,u32[256]
-0x80f178,_dat_0080f178,104,u8[104]
+0x80f180,gamelib/util/Refpack.cpp:_VuVec_X,16,const VuVec
+0x80f190,gamelib/util/Refpack.cpp:_VuVec_Y,16,const VuVec
+0x80f1a0,gamelib/util/Refpack.cpp:_VuVec_Z,16,const VuVec
+0x80f1b0,gamelib/util/Refpack.cpp:_VuVec_Up,16,const VuVec
+0x80f1c0,gamelib/util/Refpack.cpp:_VuVec_Down,16,const VuVec
+0x80f1d0,gamelib/util/Refpack.cpp:_VuVec_Zero,16,const VuVec
 0x80f1e0,_dat_0080f1e0,4,const char *
-0x80f1f0,nu2api/nufloat_pc.cpp:_VuVec_X,16,const VuVec
-0x80f200,nu2api/nufloat_pc.cpp:_VuVec_Y,16,const VuVec
-0x80f210,nu2api/nufloat_pc.cpp:_VuVec_Z,16,const VuVec
-0x80f220,nu2api/nufloat_pc.cpp:_VuVec_Up,16,const VuVec
-0x80f230,nu2api/nufloat_pc.cpp:_VuVec_Down,16,const VuVec
-0x80f240,nu2api/nufloat_pc.cpp:_VuVec_Zero,16,const VuVec
+0x80f1f0,nu2api/nunetemu.cpp:_VuVec_X,16,const VuVec
+0x80f200,nu2api/nunetemu.cpp:_VuVec_Y,16,const VuVec
+0x80f210,nu2api/nunetemu.cpp:_VuVec_Z,16,const VuVec
+0x80f220,nu2api/nunetemu.cpp:_VuVec_Up,16,const VuVec
+0x80f230,nu2api/nunetemu.cpp:_VuVec_Down,16,const VuVec
+0x80f240,nu2api/nunetemu.cpp:_VuVec_Zero,16,const VuVec
 0x0080f250,??_R0?AVPackStats@NuNetEmu@@@8,33,
 0x80f271,_dat_0080f271,15,u8[15]
 0x80f280,_dat_0080f280,4,const char *

@@ -34,7 +34,9 @@ only that unit's copy (`tools/lib.py` `localize_unit_statics`). Retail `.data` h
 226 byte-identical sets of the six constants; a unit's set is placed where its other
 mapped data predicts it, and otherwise in link order between two such placed sets, so
 a swapped placement changes no matched byte. Sets with no unit yet stay as `dat_` rows
-in `src/unreferenced_data.c`. A missing definition
+in `src/unreferenced_data.c`. An unmapped `VuVecSet` copy at the start of a unit (next to its
+`XxxNuError` hook) together with such a `dat_` set in that unit's data means the unit defined the
+constants (`TTNetwork.cpp`, `NetStats.cpp`, `Refpack.cpp`). A missing definition
 means the entry is unimplemented. Multiple definitions of one mapped symbol are
 compared independently, and all must match for that entry to count. A linker name
 mapped to multiple original addresses produces an ambiguous relocation binding;
