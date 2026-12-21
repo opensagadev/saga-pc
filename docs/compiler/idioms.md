@@ -527,7 +527,8 @@ a scratch register and moved into the variable with the last step is `n = a + b 
 & 0xfd) == 57` and `count <= 1` are what clang made of two flag tests, of `context == 59 || context ==
 57` and of `count < 2`; VC8 compiles each source test as written. Write the tests one by one
 (`LightSabreStreakCode`, `UpdateGameObjects`). The mask form is right where retail has the `and`/`cmp`
-pair (`TightRope_InRange`).
+pair (`TightRope_InRange`). Retail `test al, al; je; cmp al, 1; je` on one byte where ours has `cmp [m], 1; jbe` is
+`x == 0 || x == 1`, not `(u8)x <= 1` (`MoveGameCamera` sock index).
 
 **I71: stack slots name variables.** Replaced by the stack-slot algorithm in [Stack slots and frame size](stack-frames.md)
 (the old wording, slots ordered by reference count, was incomplete). Its examples still hold:
