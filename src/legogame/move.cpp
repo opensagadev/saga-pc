@@ -1683,7 +1683,7 @@ void TurnCode(GAMEOBJECT *object, i32 mode, GAMEPAD *pad) {
     } else {
         GAMEOBJECT *other;
         i32 finish_turn;
-        i32 turn = 0;
+        i32 turn;
         u16 input_angle;
         u16 heading;
 
@@ -1699,9 +1699,7 @@ void TurnCode(GAMEOBJECT *object, i32 mode, GAMEPAD *pad) {
             object->player.in_narrow_socket) {
             if ((object->player.character_context != CHARACTER_CONTEXT_LOOP || finish_turn) && other != NULL &&
                 other->player.in_narrow_socket) {
-                i32 other_forwards = GoingForwardsAlongNarrowSock(other);
-                i32 forwards = GoingForwardsAlongNarrowSock(object);
-                if (forwards != other_forwards) {
+                if (GoingForwardsAlongNarrowSock(object) != GoingForwardsAlongNarrowSock(other)) {
                     if (other->player.character_context == CHARACTER_CONTEXT_TURN &&
                         other->player.context_timer >= 0.75f * other->player.context_duration) {
                         return;
@@ -1717,6 +1715,7 @@ void TurnCode(GAMEOBJECT *object, i32 mode, GAMEPAD *pad) {
             return;
         }
 
+        turn = 0;
         if ((object->player.flags_e24 & APIOBJECT_BOUNDARY_TURN) == 0 &&
             (mode == 0 || object->player.character_context != CHARACTER_CONTEXT_NONE)) {
             if ((object->flags_ef0 & APIOBJECT_CAN_TURN) == 0 && UnderPlayerControl(object) == 0) {
