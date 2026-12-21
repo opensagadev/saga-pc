@@ -758,6 +758,12 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
 - A down-counter with stepping pointers and no branch on the index: array indexing on the loop variable,
   not swapped pointers; a frame smaller than ours: one local reused across unrelated blocks
   (`GameObjectStuffAfterAnimation`).
+- `cmp a, b; jge; sub b, a; je; mov r, b-a` then a loop ending in `sub r, 1; jne`, where ours steps the
+  index and compares with a bound reloaded from the stack: the bound is its own local, not an
+  address-taken one (`&section_size` passed to a read keeps it in memory), and the loop counts up to
+  the difference inside a range test: `total = size + 4; if (read < total) for (n = 0; n != total - read;
+  ++n)` (`NuGScnUploadGfxDataFromFilePS`, the Android form). A zero stored to a slot before a loop and
+  passed by address inside it: the out-parameter local is set once before the loop.
 - A merged or unmerged return tail can be the effect of a register shift earlier in the function, since
   tail merging runs after register allocation (`SuperCarry_MoveCode`).
 - Retail tests a value again right after testing it: a condition that our source repeats in several arms
