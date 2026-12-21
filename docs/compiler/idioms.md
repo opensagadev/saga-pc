@@ -99,6 +99,10 @@ object = &Obj[i]; ... }`; VC8 rotates and strength-reduces the loop itself (`Con
 
 **I13: explicit `(f64)` casts change negation folding.** `(f32)(-(f64)value * 0.25)` emits `fld; fchs;
 fmul`; `-value * 0.25` folds the sign into the constant (`fmul [-0.25]`) (`ConfigureComplexShadow`).
+A negated `(f64)` quotient moves the sign after the divide: `-(f64)n / x` gives `fild; fdiv; fchs`,
+while `-(f32)n / x` keeps `fild; fchs; fdiv` (`NuVpUpdate` offset Y). Retail `fidivr [int]` (no `fild`)
+for an int divided by a constant = a float divisor: `(i32)(w * 10.0 + 0.5) / 10.0f`; with `/ 10.0`
+VC8 loads the int with `fild` and uses `fdivrp` (`TerrainSkin`).
 
 **I14: a NULL guard that retail does not have.** An extra `test/je` pair and a shifted block layout.
 Remove the guard only when the callers show the pointer cannot be NULL (`Plugs_AddGizmos`).

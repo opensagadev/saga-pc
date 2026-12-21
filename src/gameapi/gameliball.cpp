@@ -12456,7 +12456,7 @@ extern "C" {
                     weight = (i32)(weight * 8.0 + 0.5) * 0.125;
                 } else {
                     // NOLINTNEXTLINE(bugprone-incorrect-roundings): snaps the weight to tenths.
-                    weight = (i32)(weight * 10.0 + 0.5) / 10.0;
+                    weight = (i32)(weight * 10.0 + 0.5) / 10.0f;
                 }
                 point.z = position->z - info->scale * weight;
                 point.w = 1.0f;

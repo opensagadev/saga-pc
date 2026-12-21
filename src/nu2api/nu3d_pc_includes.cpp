@@ -5337,7 +5337,7 @@ extern "C" {
                 rounded_height = (f32)height;
                 NuCameraProjectionGlobalScaleY = (f64)vpCurrent.height / rounded_height;
                 NuCameraProjectionGlobalOffsetX = (f64)(i32)((u32)vpCurrent.width - (u32)width) / rounded_width;
-                NuCameraProjectionGlobalOffsetY = (f32)(-(f64)(i32)((u32)vpCurrent.height - (u32)height) / (f64)rounded_height);
+                NuCameraProjectionGlobalOffsetY = -(f32)(i32)((u32)vpCurrent.height - (u32)height) / rounded_height;
                 if (clipped_left != 0) {
                     NuCameraProjectionGlobalOffsetX = -NuCameraProjectionGlobalOffsetX;
                 }
