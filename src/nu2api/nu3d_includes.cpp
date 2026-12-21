@@ -24242,7 +24242,7 @@ extern "C" {
                 scale = width / words_width;
             } else {
                 f32 ratio = width / ((f32)(words - 1 + punctuation_spaces) * printed_space_width + words_width);
-                scale = qfnt_justify_stretch < ratio ? qfnt_justify_stretch : ratio;
+                scale = ratio > qfnt_justify_stretch ? qfnt_justify_stretch : ratio;
             }
             NuQFntSetScaleRS(stream, font, sx * scale, sy);
             words_width *= scale;
