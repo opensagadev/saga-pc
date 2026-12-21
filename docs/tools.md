@@ -68,14 +68,14 @@ stated.
 - `whyline.py`: each spot where a function differs, with the source lines behind it. Start here.
 - `c2trace.py`: the compiler's own register, stack slot and operand order decisions for one function of our
   build (`registers`, `slots`, `operands`; `slots --retail` sets retail's frame beside ours); needs gdb.
-- `permute2.py`: random search over source mutations of one function; writes patches to `build/permute2/` for review.
+- `permute2.py`: random search over source mutations of one function; writes patches to `build/permute2/` for review. Not for agents.
 - `mutate.py`, `reduced.py`, `rewrite.py`: libraries of `permute2.py` and `idiomfix.py`.
-- `idiomfix.py`: applies one idiom's rewrite to every tagged function and keeps improvements. Changes `src/`.
+- `idiomfix.py`: applies one idiom's rewrite to every tagged function and keeps improvements. Changes `src/`. Not for agents.
 - `callset.py`: functions that call a different set of functions than retail.
 - `fingerprint.py`: what registers and order cannot change (calls, branches, accesses, frame); groups A to D.
   `NAME` also prints the function's row of `config/functions-open.csv`; `--next` lists the work queue.
 - `config/functions-open.csv`: one row per differing function, `address,name,tried,lead`. `match.py --update`
-  adds and removes rows; agents write `tried` and `lead` ([AGENTS.md](../AGENTS.md)), at most 600 characters each.
+  adds and removes rows; agents write `tried` and `lead` ([the matching skill](../.agents/skills/saga-pc-decomp/SKILL.md)), at most 600 characters each.
 - `refscan.py`: functions whose retail and rebuilt code read different data, constants or strings.
 - `loopform.py`: functions whose counted loops end in a different form on the two sides; needs a current link.
 - `altbuild.py`: compiles one unit with other compiler flags and compares each function.
