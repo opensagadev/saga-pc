@@ -516,6 +516,15 @@ one side and a variable on the other, or one side has one temporary more before 
 Natural changes that move a value between the kinds or add or remove a turn:
 - a ternary or boolean expression (`c ? 1 : 0`, `!x`, `a == b` as a value) is a temporary; a variable
   assigned in `if`/`else` is a variable;
+- the same for a selected argument that both sides compile to `neg / sbb / and`: `f(c != 0 ? K : 0)` is a
+  temporary and takes a turn, `if (c != 0) { c = K; } else { c = 0; } f(c);` is a variable. Retail then has
+  the next argument in the same scratch register (`push eax / mov eax, [arg] / push eax`), the pushes
+  stand before the stores instead of behind them, and every later scratch register is one step on. The
+  Android form without the `else` keeps a branch here (`NewRayCast`, `NewRayCastSet`, `NewRayCastSetMask`,
+  `NewRayCastMask`, all exact by this one change; `scan_flags = c ? K : 0;` as a statement does nothing);
+- a virtual or uncalled function that returns nothing in our source while retail keeps a parameter in `EAX`
+  to the end and gives the last temporaries `ECX` and `EDX`: it returned that parameter
+  (`ThingManager::AddThing` ends in `return thing;`, like `AddThingAfterThis`);
 - `p = p + n; use(p);` keeps `p` a variable; `use(p + n)` makes a temporary;
 - reading a field twice where retail read it once into a local (or the reverse);
 - a global only its own unit uses is probably `static` in retail, and loads move across its stores;

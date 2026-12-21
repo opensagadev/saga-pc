@@ -17051,7 +17051,12 @@ extern "C" i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 scan
     TerI->scan_result = 1;
     TerI->separation_epsilon = 0.01f;
     TerI->compare_epsilon = 0.00001f;
-    ScanTerrain(1, 0, scan_flags != 0 ? 0x40 : 0);
+    if (scan_flags != 0) {
+        scan_flags = 0x40;
+    } else {
+        scan_flags = 0;
+    }
+    ScanTerrain(1, 0, scan_flags);
     DerotateMovementVector();
     HitTerrain();
     if (TerI->hit_type != 0) {
@@ -17105,7 +17110,12 @@ extern "C" i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius
     TerI->scan_result = 1;
     TerI->separation_epsilon = 0.01f;
     TerI->compare_epsilon = 0.00001f;
-    ScanTerrain(1, terrain_mask, scan_flags != 0 ? 0x40 : 0);
+    if (scan_flags != 0) {
+        scan_flags = 0x40;
+    } else {
+        scan_flags = 0;
+    }
+    ScanTerrain(1, terrain_mask, scan_flags);
     TerI->position.y *= TerI->inverse_object_scale;
     TerI->movement.y = TerI->movement.y * TerI->inverse_object_scale;
     DerotateMovementVector();
@@ -17213,7 +17223,12 @@ extern "C" i32 NewRayCastMask(NUVEC *position, NUVEC *movement, f32 radius, i32 
     TerI->scan_result = 1;
     TerI->separation_epsilon = 0.01f;
     TerI->compare_epsilon = 0.00001f;
-    ScanTerrain(1, terrain_mask, scan_flags != 0 ? 0x40 : 0);
+    if (scan_flags != 0) {
+        scan_flags = 0x40;
+    } else {
+        scan_flags = 0;
+    }
+    ScanTerrain(1, terrain_mask, scan_flags);
     DerotateMovementVector();
     HitTerrain();
     if (TerI->hit_type != 0) {
@@ -17258,7 +17273,12 @@ extern "C" i32 NewRayCastSet(NUVEC *position, NUVEC *movement, f32 radius, f32 s
     TerI->scan_result = 1;
     TerI->separation_epsilon = separation_epsilon;
     TerI->compare_epsilon = compare_epsilon;
-    ScanTerrain(scan_type, 0, scan_flags != 0 ? 0x40 : 0);
+    if (scan_flags != 0) {
+        scan_flags = 0x40;
+    } else {
+        scan_flags = 0;
+    }
+    ScanTerrain(scan_type, 0, scan_flags);
     DerotateMovementVector();
     HitTerrain();
     if (TerI->hit_type != 0) {
@@ -17302,7 +17322,12 @@ extern "C" i32 NewRayCastSetMask(NUVEC *position, NUVEC *movement, f32 radius, f
     TerI->scan_result = 1;
     TerI->separation_epsilon = separation_epsilon;
     TerI->compare_epsilon = compare_epsilon;
-    ScanTerrain(scan_type, terrain_mask, scan_flags != 0 ? 0x40 : 0);
+    if (scan_flags != 0) {
+        scan_flags = 0x40;
+    } else {
+        scan_flags = 0;
+    }
+    ScanTerrain(scan_type, terrain_mask, scan_flags);
     DerotateMovementVector();
     HitTerrain();
     if (TerI->hit_type != 0) {
