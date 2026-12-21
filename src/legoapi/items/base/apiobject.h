@@ -897,13 +897,15 @@ typedef struct INDY_GUIDELINE_STATE {     // size 0x6
 #define COMBO_STYLE_NONE 0xff
 
 /* The player packet: the per-character control state ResetPlayerPacket clears (GAMEOBJECT.player). */
+typedef struct PLAYERSUSPENSION { // size 0x8
+    f32 height;                   // 0x0
+    f32 velocity;                 // 0x4
+} PLAYERSUSPENSION;
+
 typedef struct PLAYERPACKET {        // size 0x788
     CHARACTER_SHADOW_PACKET shadows; // 0x000
 
-    struct {          // size 0x8
-        f32 height;   // 0x064
-        f32 velocity; // 0x068
-    } suspension[4];  // 0x064
+    PLAYERSUSPENSION suspension[4]; // 0x064
 
     union { // size 0x30
 

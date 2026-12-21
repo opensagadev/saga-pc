@@ -730,6 +730,7 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
         NUVEC second_edge;
         NUVEC points[4];
         const NUVEC *offsets;
+        PLAYERSUSPENSION *suspension = object->player.suspension;
         f32 drop = object->position.y - object->start_position.y;
         f32 rate = drop / FRAMETIME;
         f32 height;
@@ -745,37 +746,37 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
         } else {
             offsets = GAMEOBJECT_ROTATION_DEFAULT_OFFSETS;
         }
-        for (index = 0; index < 4; ++index) {
+        for (index = 0; index < 4; ++index, ++suspension) {
             NuVecRotateY(&points[index], (NUVEC *)&offsets[index], object->movement_angle);
             NuVecAdd(&points[index], &points[index], &object->lower_position);
             height = GameShadow(NULL, &points[index], 5.0f, -1);
             if (height == GameObjectNearFloorNoFloorHeight) {
-                object->player.suspension[index].height = object->lower_position.y;
-                object->player.suspension[index].velocity = drop / FRAMETIME;
+                suspension->height = object->lower_position.y;
+                suspension->velocity = drop / FRAMETIME;
             } else {
                 f64 gravity_delta;
-                object->player.suspension[index].height = drop + object->player.suspension[index].height;
+                suspension->height = drop + suspension->height;
                 gravity_delta = (f64)FRAMETIME * -5.0;
-                object->player.suspension[index].velocity = (f32)(gravity_delta + object->player.suspension[index].velocity);
-                object->player.suspension[index].height += object->player.suspension[index].velocity * FRAMETIME;
-                if (object->player.suspension[index].height < height) {
-                    object->player.suspension[index].height = height;
-                    object->player.suspension[index].velocity = rate;
+                suspension->velocity = (f32)(gravity_delta + suspension->velocity);
+                suspension->height += suspension->velocity * FRAMETIME;
+                if (suspension->height < height) {
+                    suspension->height = height;
+                    suspension->velocity = rate;
                 }
                 height = object->lower_position.y - object->bounds_radius * 2.0f;
-                if (object->player.suspension[index].height < height) {
-                    object->player.suspension[index].height = height;
-                    object->player.suspension[index].velocity = rate;
+                if (suspension->height < height) {
+                    suspension->height = height;
+                    suspension->velocity = rate;
                 } else {
                     height = object->bounds_radius * 3.0 + object->lower_position.y;
-                    if (object->player.suspension[index].height > height) {
-                        object->player.suspension[index].height = height;
-                        object->player.suspension[index].velocity = rate;
+                    if (suspension->height > height) {
+                        suspension->height = height;
+                        suspension->velocity = rate;
                     }
                 }
             }
             corner[0].x = points[index].x;
-            corner[0].y = object->player.suspension[index].height;
+            corner[0].y = suspension->height;
             corner[0].z = points[index].z;
         }
         normal = v000;
