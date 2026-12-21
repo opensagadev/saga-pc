@@ -3492,7 +3492,10 @@ extern "C" {
                 particle->position.y = height;
                 height -= control->collision_plane;
                 if (SolveQuadratic(effect->gravity, particle->momentum.y, height, &first, &second) != 0) {
-                    if (MAX(first, second) < effect->particle_lifetime) {
+                    if (MAX(first, second) >= effect->particle_lifetime) {
+                        freechunkcontrols[--freechunkcontrolsptr] = control;
+                        control->particle_chunk = NULL;
+                    } else {
                         const f32 interval = MAX(first, second) - control->collision_time;
                         control->collision_time = MAX(first, second);
                         if (!(interval <= 0.02f)) {
@@ -3502,9 +3505,6 @@ extern "C" {
                             freechunkcontrols[--freechunkcontrolsptr] = control;
                             control->particle_chunk = NULL;
                         }
-                    } else {
-                        freechunkcontrols[--freechunkcontrolsptr] = control;
-                        control->particle_chunk = NULL;
                     }
                 } else {
                     freechunkcontrols[--freechunkcontrolsptr] = control;

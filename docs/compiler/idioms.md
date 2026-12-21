@@ -870,6 +870,11 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   blocks, each ending in `return;`). Ternaries: retail `test ah, 0x44; jnp` with the division arm falling
   through is `length != 0.0f ? 1.0f / length : 0.0f`; `== 0.0f ? 0.0f : ...` gives `jp`
   (`NewScanRot`, `TerrainPlatformEmbedded`).
+- Nested float tests whose failed arms all run the same release code: retail chains them into one copy,
+  each failure entering after the pops of the deeper ones (`fstp st(0)` x2, then x1, then the code),
+  where ours keeps two copies. The outer failure was written as the first arm with the test the other
+  way round: `if (MAX(first, second) >= lifetime) { release } else { ... if (interval > K) ... else
+  { release } }` (`DebrisProcessControlChunks` B1 -> C0).
 - Retail storing the same float constant from two places in a loop body (`fld1` kept on the x87 stack
   across the loop, two `fst`s) where ours has one store after an `a && b` test: the source tested `!a`
   first with its own copy of the store, `if (!a) x = K; else if (b) x = f(); else x = K;`
