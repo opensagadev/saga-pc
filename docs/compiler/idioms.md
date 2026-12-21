@@ -754,6 +754,10 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   literal: VC8 propagates a tested constant only into the variable that was tested. Retail tested another
   expression of the same value (`*p == '&'`) and compared the variable (`p[1] == token`)
   (`ShaderLexicalReader::Next`; the arms then become identical and merge, so it is not landed there).
+- Retail forms an element address with its own `lea r, [base + index*4]` and reads `[r + disp]` where ours
+  folds it into one operand: the element went through a pointer or reference local, even one used once
+  (micro test). VC8 computes it where the local is assigned, so the place of the assignment shows in the
+  schedule (`LoadGizmoSys`: retail forms it after the guard tests, not landed).
 - Retail stores a field, stores it again and re-reads the source of the second store where ours forwards
   the value and drops the first store: the second store's source is read through another pointer that may
   alias (`cross->matrix.m12 = crosses[i].matrix.m02` reproduces it in `DogfightResetCrosses`).
