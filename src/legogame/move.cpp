@@ -1867,6 +1867,7 @@ void StartFlatten(GAMEOBJECT *source, GAMEOBJECT *target) {
     PLAYERCHARACTERCONFIG *data;
     NUVEC direction;
     u16 angle;
+    i32 heading;
     if (target->player.character_context == CHARACTER_CONTEXT_FLATTEN || target->player.character_context == CHARACTER_CONTEXT_SLIDE) {
         return;
     }
@@ -1896,8 +1897,9 @@ void StartFlatten(GAMEOBJECT *source, GAMEOBJECT *target) {
     } else {
         target->player.context_phase = 0;
     }
+    heading = angle;
     if (target->player.context_animation != ACTION_SPLAT) {
-        target->movement_facing_angle = target->facing_angle = target->movement_angle = angle;
+        target->movement_facing_angle = target->facing_angle = target->movement_angle = heading;
     }
     target->player.delayed_turn_timer = 0.0f;
     NewBuzzFrames(source->player.pad->bound_pad, 1, 0);
