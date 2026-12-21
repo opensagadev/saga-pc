@@ -9850,7 +9850,8 @@ i32 PropertyTool::ProcessMenu(EdInputContext &input) {
         menu->order = order++;
         menu = menu->Next();
     }
-    for (ClassObjectListEntry *entry = theClassEditor.selected_objects.first; entry != NULL; entry = entry->Next()) {
+    ClassObjectListEntry *entry = theClassEditor.selected_objects.first;
+    while (entry != NULL) {
         ClassObject &object = *entry;
         menu = FindItemMenu(menus.First(), entry);
         if (menu != NULL) {
@@ -9874,6 +9875,7 @@ i32 PropertyTool::ProcessMenu(EdInputContext &input) {
                 list.InsertSorted(menu);
             }
         }
+        entry = entry->Next();
     }
     while ((menu = menus.First()) != NULL) {
         menus.Remove(menu);
