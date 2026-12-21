@@ -401,7 +401,9 @@ the `??2X@@SAPAXI@Z` copy retail keeps.
 a `switch` lays out the case blocks in source order. Retail's display-list `SetOp` lists `case CALL`
 first. Callers that pass a constant fold the switch, so only the copy shows it.
 `NuDisplayListCreateMtlDlist` became exact once its items were written with the `Init` helper instead of
-three stores.
+three stores. The same holds in any function: the order of the bodies a retail jump table points at is
+the case order of the source (`rtlApplySetScaleLoop`: `case RTL_LIGHT_ANTILIGHT` before `case
+RTL_LIGHT_CAMDIR`). Comparing the sorted table targets of retail and ours finds such swaps.
 
 **I55: a static helper's parameter order picks its argument registers.** `SockAngleDifference(u16 to,
 u16 from)` zero-extended `ax` before `cx`; declaring `(u16 from, u16 to)` and swapping the call sites
