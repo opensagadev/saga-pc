@@ -5510,7 +5510,6 @@ extern "C" {
                         out[0] *= inverse_blend;
                         out[1] *= inverse_blend;
                         out[2] *= inverse_blend;
-                        curve_types += 3;
                         if (root != NULL) {
                             root->x = root->y = root->z = 0.0f;
                             root = NULL;
@@ -5522,7 +5521,6 @@ extern "C" {
                         out[1] *= inverse_blend;
                         out[2] *= inverse_blend;
                         out[3] = inverse_blend * out[3] + blend;
-                        curve_types += 3;
                         rotation = _mm_load_ps(out);
                         squared = _mm_mul_ps(rotation, rotation);
                         squared = _mm_add_ps(_mm_shuffle_ps(squared, squared, 0x4e), squared);
@@ -5532,8 +5530,8 @@ extern "C" {
                         out[0] = out[0] * inverse_blend + blend;
                         out[1] = out[1] * inverse_blend + blend;
                         out[2] = out[2] * inverse_blend + blend;
-                        curve_types += 3;
                     }
+                    curve_types += 3;
                     out += 4;
                 } else if (group == 1) {
                     f32 second[4];
