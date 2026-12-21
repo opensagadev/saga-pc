@@ -314,7 +314,9 @@ or argument list gets another register than the same value held in a local. Reta
 local (`ForceGroupPop`, `GoingForwardsAlongNarrowSock`, `edbriDetermineNearest`, `Detonators_Update`
 re-reading `timer` after a call) and sometimes not (`CalcSplinePointFromDist` reads
 `cumulative_distances[index]` twice). Try both forms; a parameter copied into a local is allowed too
-([source rules](../source-rules.md)).
+([source rules](../source-rules.md)). Retail `fld [global]; fst [slot]` with the value kept on x87 for a
+following select means the select read the global again, not the saved copy (`NuQFntPrintJustifiedRSW`
+space width: the copy-local select stores and reloads).
 
 **I42: operand order of an integer compare between two variables.** `a != b` and `b != a` swap the `cmp`
 operands and the register of the loaded global (`ObjLandReady`: `context != ZipUpLandCombatRollContext`,
