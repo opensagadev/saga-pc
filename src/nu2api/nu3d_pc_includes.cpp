@@ -1213,7 +1213,7 @@ extern "C" {
             texture->pool = 0;
             texture->mip_count = 1;
             PCDeviceCreateDepthSurface(texture->width, texture->height, PCGraphicsFormatToD3d(format), PCDeviceBackend.GetMultisampleType(),
-                                       PCDeviceBackend.quality[PCDeviceBackend.multisample_index], FALSE, &texture->surface, NULL);
+                                       PCDeviceBackend.GetMultisampleQuality(), FALSE, &texture->surface, NULL);
             PCGraphicsRenderTextureBytes += (i32)((u32)texture->width * texture->height * 4u);
             return;
         }
