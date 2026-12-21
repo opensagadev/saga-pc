@@ -451,11 +451,11 @@ extern "C" {
         anakin_door_s *door = AnakinC;
         i32 i;
         for (i = 0; i < 12; ++i, ++door) {
-            NUVEC *direction;
+            NUVEC4 *direction;
             if (door->active == 0) {
                 continue;
             }
-            direction = &door->direction;
+            direction = (NUVEC4 *)&door->direction;
             {
                 f32 minimum = door->minimum_offset;
                 f32 offset = door->offset - door->speed * FRAMETIME;
@@ -467,19 +467,17 @@ extern "C" {
             // The transform temporaries require a 16-byte-aligned stack.
             {
                 f32 offset = door->offset;
-                __declspec(align(16)) NUVEC translation;
-                __declspec(align(16)) NUVEC position;
-                translation.x = direction->x * offset;
-                translation.y = direction->y * offset;
-                translation.z = direction->z * offset;
-                NuVecMtxTransform(&position, &translation, &door->original_matrix);
-                memcpy(&door->matrix.m30, &position, sizeof(position));
-                door->matrix.m33 = 1.0f;
+                __declspec(align(16)) NUVEC4 translation;
+                __declspec(align(16)) NUVEC4 position;
+                ChrisVuVecScale(translation, *direction, offset);
+                ChrisVuVecMtxTransform(&position, &translation, &door->original_matrix);
+                door->matrix.rows[3] = position;
+                door->matrix.rows[3].w = 1.0f;
                 NuSpecialSetDrawMtx(&door->special, &door->matrix);
                 if (door->has_secondary != 0) {
-                    NuVecMtxTransform(&position, &translation, &door->original_secondary_matrix);
-                    memcpy(&door->secondary_matrix.m30, &position, sizeof(position));
-                    door->secondary_matrix.m33 = 1.0f;
+                    ChrisVuVecMtxTransform(&position, &translation, &door->original_secondary_matrix);
+                    door->secondary_matrix.rows[3] = position;
+                    door->secondary_matrix.rows[3].w = 1.0f;
                     NuSpecialSetDrawMtx(&door->secondary_special, &door->secondary_matrix);
                 }
             }
@@ -508,13 +506,13 @@ extern "C" {
     }
 
     static void ProcessQuickBolts(DOGFIGHT_QUICK_BUFFER *buffer) {
-        __declspec(align(16)) NUVEC player0;
-        __declspec(align(16)) NUVEC player1;
-        __declspec(align(16)) NUVEC step;
+        __declspec(align(16)) NUVEC4 player0;
+        __declspec(align(16)) NUVEC4 player1;
+        __declspec(align(16)) NUVEC4 step;
         DOGFIGHT_QUICK_BOLT *bolt;
         DOGFIGHT_QUICK_BOLT *end;
-        NUVEC *position;
-        NUVEC *velocity;
+        NUVEC4 *position;
+        NUVEC4 *velocity;
         i32 valid0;
         i32 valid1;
         f64 dx;
@@ -545,14 +543,10 @@ extern "C" {
             if (bolt->duration == 0.0f) {
                 continue;
             }
-            velocity = &bolt->velocity.xyz;
-            position = &bolt->matrix.translation;
-            step.x = velocity->x * FRAMETIME;
-            step.y = velocity->y * FRAMETIME;
-            step.z = velocity->z * FRAMETIME;
-            position->x += step.x;
-            position->y += step.y;
-            position->z += step.z;
+            velocity = &bolt->velocity;
+            position = &bolt->matrix.rows[3];
+            ChrisVuVecScale(step, *velocity, FRAMETIME);
+            ChrisVuVecAdd(*position, *position, step);
             if (Player[0] != NULL && valid0 != 0) {
                 dy = bolt->matrix.m31 - player0.y;
                 dx = bolt->matrix.m30 - player0.x;
@@ -1179,12 +1173,9 @@ extern "C" {
     static i32 StarFighterFire(starfighter_s *fighter, NUVEC4 *velocity, NUMTX *aim_matrix, f32 shot_speed) {
         __declspec(align(16)) NUVEC4 offset;
         __declspec(align(16)) NUVEC4 local;
-        NUVEC *target_position;
-        NUVEC *target_velocity;
+        NUVEC4 *target_position;
+        NUVEC4 *target_velocity;
         NUVEC4 *axis;
-        NUVEC4 *front;
-        NUVEC4 *right;
-        NUVEC4 *up;
         GAMEOBJECT *player;
         f32 forward;
         f32 square;
@@ -1198,11 +1189,6 @@ extern "C" {
         i16 yaw;
         i16 pitch;
 
-        union {
-            f32 value;
-            u32 bits;
-        } absolute;
-
         if (fighter->target_id == -1) {
             return 1;
         }
@@ -1212,62 +1198,55 @@ extern "C" {
                 DogfightCachedPlayerPosition = player->collision_position;
                 DogfightCachedPlayerVelocity = player->velocity;
             }
-            target_position = &DogfightCachedPlayerPosition;
-            target_velocity = &DogfightCachedPlayerVelocity;
+            target_position = (NUVEC4 *)&DogfightCachedPlayerPosition;
+            target_velocity = (NUVEC4 *)&DogfightCachedPlayerVelocity;
         } else if (fighter->target_id == -3) {
+            target_position = NULL;
+            target_velocity = NULL;
+        } else {
+            if (fighter->target == NULL || fighter->target->active == 0) {
+                return 1;
+            }
+            target_position = &fighter->target->matrix.rows[3];
+            target_velocity = &fighter->velocity;
+        }
+        if (target_position == NULL) {
             *aim_matrix = fighter->matrix;
             velocity->y = velocity->x = 0.0f;
             velocity->z = shot_speed;
             velocity->w = 0.0f;
             TransformFlightVector(&velocity->xyz, &velocity->xyz, aim_matrix);
             return 0;
-        } else {
-            if (fighter->target == NULL || fighter->target->active == 0) {
-                return 1;
-            }
-            target_position = &fighter->target->matrix.translation;
-            target_velocity = &fighter->velocity.xyz;
         }
-        front = &fighter->matrix.rows[2];
-        offset.x = target_position->x - fighter->matrix.m30;
-        offset.y = target_position->y - fighter->matrix.m31;
-        offset.z = target_position->z - fighter->matrix.m32;
-        forward = (f64)front->y * offset.y + (f64)front->x * offset.x + (f64)front->z * offset.z;
+        ChrisVuVecSub(offset, *target_position, fighter->matrix.rows[3]);
+        forward = ChrisVuVecDot(fighter->matrix.rows[2], offset);
         if (forward < DogfightFireNear || forward > DogfightFireFar) {
             return 1;
         }
-        square = (f64)offset.y * offset.y + (f64)offset.x * offset.x + (f64)offset.z * offset.z;
+        square = ChrisVuVecLengthSq(offset);
         ratio = (f64)forward * forward / square;
         if (ratio < (f64)0.969f) {
             return 2;
         }
-        closing_speed = (f64)front->y * target_velocity->y + (f64)target_velocity->x * front->x + (f64)front->z * target_velocity->z;
+        closing_speed = ChrisVuVecDot(*target_velocity, fighter->matrix.rows[2]);
         closing_speed = 50.0 - (f64)closing_speed;
         if (closing_speed < 1.0f) {
             return 2;
         }
         travel_time = forward / closing_speed;
-        local.x = (f64)target_velocity->x * travel_time;
-        local.y = (f64)target_velocity->y * travel_time;
-        local.z = (f64)target_velocity->z * travel_time;
+        ChrisVuVecScale(local, *target_velocity, travel_time);
         ChrisVuVecAdd(offset, offset, local);
         if (fighter->fired == 0) {
-            right = &fighter->matrix.rows[0];
-            up = &fighter->matrix.rows[1];
-            least = ChrisFabs((f64)right->y * offset.y + (f64)right->x * offset.x + (f64)right->z * offset.z);
-            absolute.value = (f64)up->y * offset.y + (f64)up->x * offset.x + (f64)up->z * offset.z;
-            absolute.bits &= 0x7fffffff;
-            up_dot = absolute.value;
-            absolute.value = ChrisVuVecDot(*front, offset);
-            absolute.bits &= 0x7fffffff;
-            front_dot = absolute.value;
-            axis = front;
+            least = ChrisFabs(ChrisVuVecDot(fighter->matrix.rows[0], offset));
+            up_dot = ChrisFabs(ChrisVuVecDot(fighter->matrix.rows[1], offset));
+            front_dot = ChrisFabs(ChrisVuVecDot(fighter->matrix.rows[2], offset));
+            axis = &fighter->matrix.rows[2];
             if (least < up_dot) {
                 if (front_dot > least) {
-                    axis = right;
+                    axis = &fighter->matrix.rows[0];
                 }
             } else if (front_dot > up_dot) {
-                axis = up;
+                axis = &fighter->matrix.rows[1];
             }
             ChrisVuVecCross(fighter->aim_direction, offset, *axis);
             ChrisVuVecNormalise(fighter->aim_direction, fighter->aim_direction);
@@ -1301,8 +1280,8 @@ extern "C" {
             return;
         }
         target_id = spline->target_id;
-        if (target_id == -1) {
-            fighter->target_id = spline->target_id;
+        if (spline->target_id == -1) {
+            fighter->target_id = (i16)target_id;
             fighter->target_ready = 0;
             fighter->target = NULL;
             return;
@@ -1607,8 +1586,7 @@ extern "C" {
     }
 
     static void ProcessFlightGroup(DOGFIGHT_GROUP *group, DOGFIGHT_QUICK_BUFFER *buffer) {
-        __declspec(align(16)) NUVEC step;
-        f32 speed;
+        __declspec(align(16)) NUVEC4 step;
         i32 i;
         i32 active = 0;
         if (group->active == 0) {
@@ -1616,25 +1594,13 @@ extern "C" {
         }
         if ((u32)group->state <= 1) {
             if (group->state == 0) {
-                NUVEC4 *velocity = &group->velocity;
-                NuVecSub(&velocity->xyz, &GameCam->render_mtx.translation, &group->matrix.translation);
+                NuVecSub(&group->velocity.xyz, &GameCam->render_mtx.translation, &group->matrix.translation);
                 group->velocity.w = 1.0f;
-                NuVecNorm(&velocity->xyz, &velocity->xyz);
-                velocity->w = 1.0f;
-                speed = group->speed;
-                velocity->x *= speed;
-                velocity->y *= speed;
-                velocity->z *= speed;
+                ChrisVuVecNormalise(group->velocity, group->velocity);
+                ChrisVuVecScale(group->velocity, group->velocity, group->speed);
             }
-            step.x = (f64)group->velocity.x * FRAMETIME;
-            step.y = (f64)group->velocity.y * FRAMETIME;
-            step.z = (f64)group->velocity.z * FRAMETIME;
-            {
-                NUVEC *position = &group->matrix.translation;
-                position->x += step.x;
-                position->y += step.y;
-                position->z += step.z;
-            }
+            ChrisVuVecScale(step, group->velocity, FRAMETIME);
+            ChrisVuVecAdd(group->matrix.rows[3], group->matrix.rows[3], step);
             NuVecInvMtxTransform(&group->camera_position.xyz, &group->matrix.translation, &GameCam->render_mtx);
             group->duration -= FRAMETIME;
             if (group->duration < 0.0f || (group->camera_position.z > 800.0 && group->state == 1) ||
@@ -1651,12 +1617,8 @@ extern "C" {
             group->draw_target = 1;
         }
         if (group->draw_target != 0) {
-            step.x = (f64)group->velocity.x * FRAMETIME;
-            step.y = (f64)group->velocity.y * FRAMETIME;
-            step.z = (f64)group->velocity.z * FRAMETIME;
-            group->target.x = group->matrix.m30 + (f64)step.x;
-            group->target.y = group->matrix.m31 + (f64)step.y;
-            group->target.z = group->matrix.m32 + (f64)step.z;
+            ChrisVuVecScale(step, group->velocity, FRAMETIME);
+            ChrisVuVecAdd(group->target, group->matrix.rows[3], step);
         }
     }
 
@@ -2042,14 +2004,14 @@ extern "C" {
     }
 
     static i32 CollideBoltStarFighter(BOLT *bolt, starfighter_s *fighter, NUVEC *position, NUVEC *velocity) {
-        NUVEC relative_position;
-        __declspec(align(16)) NUVEC relative_velocity;
-        __declspec(align(16)) NUVEC step;
+        __declspec(align(16)) NUVEC4 relative_position;
+        __declspec(align(16)) NUVEC4 relative_velocity;
+        __declspec(align(16)) NUVEC4 step;
         NUVEC *ship_position = &fighter->matrix.translation;
         f32 a;
-        f32 dot;
         f32 b;
         f32 c;
+        f32 discriminant;
         f32 root;
         f32 enter;
         f32 leave;
@@ -2059,78 +2021,69 @@ extern "C" {
         f64 dy;
         f64 dz;
         i32 coins;
+        i32 hit = 0;
         i32 player_index;
-        relative_position.x = position->x - ship_position->x;
-        relative_position.y = position->y - ship_position->y;
-        relative_position.z = position->z - ship_position->z;
-        relative_velocity.x = velocity->x - fighter->velocity.x;
-        relative_velocity.y = velocity->y - fighter->velocity.y;
-        relative_velocity.z = velocity->z - fighter->velocity.z;
-        a = (f64)relative_velocity.y * relative_velocity.y + (f64)relative_velocity.x * relative_velocity.x +
-            (f64)relative_velocity.z * relative_velocity.z;
-        dot = (f64)relative_position.y * relative_velocity.y + (f64)relative_position.x * relative_velocity.x +
-              (f64)relative_position.z * relative_velocity.z;
-        b = dot + dot;
-        c = (f64)relative_position.y * relative_position.y + (f64)relative_position.x * relative_position.x +
-            (f64)relative_position.z * relative_position.z;
+        ChrisVuVecSub(relative_position, *(NUVEC4 *)position, fighter->matrix.rows[3]);
+        ChrisVuVecSub(relative_velocity, *(NUVEC4 *)velocity, fighter->velocity);
+        a = ChrisVuVecLengthSq(relative_velocity);
+        b = 2.0f * ChrisVuVecDot(relative_position, relative_velocity);
+        c = ChrisVuVecLengthSq(relative_position);
         c -= DogfightCollisionRadiusSquared;
         if (a > 0.0f) {
-            c = (f64)b * b - ((f64)a * 4.0) * c;
-            if (!(c >= 0.0f)) {
-                return 0;
-            }
-            root = NuFsqrt(c);
-            denominator = (f64)a + a;
-            enter = (-(f64)b - root) / denominator;
-            time = -FRAMETIME;
-            leave = ((f64)root - b) / denominator;
-            if (!(leave >= time) || !(enter <= 0.0f)) {
-                return 0;
-            }
-            if (enter < time) {
-                enter = time;
-            }
-            step.x = (f64)relative_velocity.x * enter;
-            step.y = (f64)relative_velocity.y * enter;
-            step.z = (f64)relative_velocity.z * enter;
-            position->x += step.x;
-            position->y += step.y;
-            position->z += step.z;
-        } else if (!(c <= 0.0f)) {
-            return 0;
-        }
-        if (fighter->spline == NULL || (fighter->spline->id != 85 && fighter->spline->id != 84)) {
-            BoltSys->debris(bolt, position, 0, &fighter->velocity.xyz, 0);
-            bolt->active = 0;
-            if (ShipDropCoins(fighter) != 0) {
-                coins = fighter->model_id == -299 ? 500 : 1000;
-            } else {
-                coins = 0;
-            }
-            player_index = bolt->owner != NULL ? bolt->owner->player_index : -1;
-            AddPickups(coins, ReleaseHearts(), 0, 0, ship_position, NULL, 2.0f, player_index, 1.0f, 2000000.0f, NULL, 1, 1);
-            AddFiniteShotPART(PARTLookupType("DogBits"), ship_position, 1);
-            dy = (f64)fighter->matrix.m31 - global_camera.mtx.m31;
-            dx = (f64)fighter->matrix.m30 - global_camera.mtx.m30;
-            dz = (f64)fighter->matrix.m32 - global_camera.mtx.m32;
-            if (dy * dy + dx * dx + dz * dz < 40000.0) {
-                if (fighter->health > 0) {
-                    switch (fighter->model_id) {
-                        case -299:
-                            PlaySfx("Dog_TriFighterHit", ship_position);
-                            break;
-                        case -298:
-                        case -297:
-                            PlaySfx("Dog_DroidFighterHit", ship_position);
-                            break;
+            discriminant = (f64)b * b - ((f64)a * 4.0) * c;
+            if (discriminant >= 0.0f) {
+                root = NuFsqrt(discriminant);
+                denominator = (f64)a + a;
+                enter = (-(f64)b - root) / denominator;
+                time = -FRAMETIME;
+                leave = ((f64)root - b) / denominator;
+                if (leave >= time && enter <= 0.0f) {
+                    if (enter < time) {
+                        enter = time;
                     }
-                } else {
-                    PlaySfx("Ep3_1_ExplosionXXL", ship_position);
+                    ChrisVuVecScale(step, relative_velocity, enter);
+                    ChrisVuVecAdd(*(NUVEC4 *)position, *(NUVEC4 *)position, step);
+                    hit = 1;
                 }
             }
+        } else if (c <= 0.0f) {
+            hit = 1;
         }
-        ++fighter->hit_count;
-        return 1;
+        if (hit != 0) {
+            if (fighter->spline == NULL || (fighter->spline->id != 85 && fighter->spline->id != 84)) {
+                BoltSys->debris(bolt, position, 0, &fighter->velocity.xyz, 0);
+                bolt->active = 0;
+                if (ShipDropCoins(fighter) != 0) {
+                    coins = fighter->model_id == -299 ? 500 : 1000;
+                } else {
+                    coins = 0;
+                }
+                player_index = bolt->owner != NULL ? bolt->owner->player_index : -1;
+                AddPickups(coins, ReleaseHearts(), 0, 0, ship_position, NULL, 2.0f, player_index, 1.0f, 2000000.0f, NULL, 1, 1);
+                AddFiniteShotPART(PARTLookupType("DogBits"), ship_position, 1);
+                dy = (f64)fighter->matrix.m31 - global_camera.mtx.m31;
+                dx = (f64)fighter->matrix.m30 - global_camera.mtx.m30;
+                dz = (f64)fighter->matrix.m32 - global_camera.mtx.m32;
+                if (dy * dy + dx * dx + dz * dz < 40000.0) {
+                    if (fighter->health > 0) {
+                        switch (fighter->model_id) {
+                            case -299:
+                                PlaySfx("Dog_TriFighterHit", ship_position);
+                                break;
+                            case -298:
+                            case -297:
+                                PlaySfx("Dog_DroidFighterHit", ship_position);
+                                break;
+                        }
+                    } else {
+                        PlaySfx("Ep3_1_ExplosionXXL", ship_position);
+                    }
+                }
+            }
+            ++fighter->hit_count;
+            return 1;
+        }
+        return 0;
     }
 
     i32 ChrisExtraBoltCollision(BOLT *bolt, NUVEC *points) {
@@ -2169,68 +2122,46 @@ extern "C" {
 
     static void DrawSelectedSock(SOCKSYS *system, i32 radius, SOCKPOSITION *position, i32 mode, i32 count) {
         SOCK *sock;
-        __declspec(align(16)) NUVEC a;
-        __declspec(align(16)) NUVEC b;
-        __declspec(align(16)) NUVEC c;
-        __declspec(align(16)) NUVEC d;
+        __declspec(align(16)) NUVEC4 a;
+        __declspec(align(16)) NUVEC4 b;
+        __declspec(align(16)) NUVEC4 c;
+        __declspec(align(16)) NUVEC4 d;
         __declspec(align(16)) NUVEC difference;
-        NUVEC other;
+        __declspec(align(16)) NUVEC other;
         i32 i;
         i32 end;
         if (position->sock_index == -1 || mode != 5) {
             return;
         }
         sock = &system->socks[position->sock_index];
-        a = sock->a->pts[0];
-        b = sock->b->pts[0];
-        c = sock->c->pts[0];
-        d = sock->d->pts[0];
-        difference.x = c.x + b.x;
-        difference.y = c.y + b.y;
-        difference.z = c.z + b.z;
-        difference.x -= a.x;
-        difference.y -= a.y;
-        difference.z -= a.z;
-        difference.x -= d.x;
-        difference.y -= d.y;
-        difference.z -= d.z;
+        a.xyz = sock->a->pts[0];
+        b.xyz = sock->b->pts[0];
+        c.xyz = sock->c->pts[0];
+        d.xyz = sock->d->pts[0];
+        ChrisVuVecAdd(*(NUVEC4 *)&difference, b, c);
+        ChrisVuVecSub(*(NUVEC4 *)&difference, *(NUVEC4 *)&difference, a);
+        ChrisVuVecSub(*(NUVEC4 *)&difference, *(NUVEC4 *)&difference, d);
         ChrisVuVecLength(*(NUVEC4 *)&difference);
-        other.x = b.x + a.x;
-        other.y = b.y + a.y;
-        other.z = b.z + a.z;
-        other.x -= c.x;
-        other.y -= c.y;
-        other.z -= c.z;
-        other.x -= d.x;
-        other.y -= d.y;
-        other.z -= d.z;
+        ChrisVuVecAdd(*(NUVEC4 *)&other, b, a);
+        ChrisVuVecSub(*(NUVEC4 *)&other, *(NUVEC4 *)&other, c);
+        ChrisVuVecSub(*(NUVEC4 *)&other, *(NUVEC4 *)&other, d);
         ChrisVuVecLength(*(NUVEC4 *)&other);
         i = position->segment - (count >> 1) * radius;
         end = i + radius * count;
         for (; i < end; ++i) {
-            a = sock->a->pts[i];
-            b = sock->b->pts[i];
-            c = sock->c->pts[i];
-            d = sock->d->pts[i];
-            difference.x = c.x + b.x;
-            difference.y = c.y + b.y;
-            difference.z = c.z + b.z;
-            difference.x -= a.x;
-            difference.y -= a.y;
-            difference.z -= a.z;
-            difference.x -= d.x;
-            difference.y -= d.y;
-            difference.z -= d.z;
+            __declspec(align(16)) NUVEC difference;
+            __declspec(align(16)) NUVEC other;
+            a.xyz = sock->a->pts[i];
+            b.xyz = sock->b->pts[i];
+            c.xyz = sock->c->pts[i];
+            d.xyz = sock->d->pts[i];
+            ChrisVuVecAdd(*(NUVEC4 *)&difference, b, c);
+            ChrisVuVecSub(*(NUVEC4 *)&difference, *(NUVEC4 *)&difference, a);
+            ChrisVuVecSub(*(NUVEC4 *)&difference, *(NUVEC4 *)&difference, d);
             ChrisVuVecLength(*(NUVEC4 *)&difference);
-            other.x = b.x + a.x;
-            other.y = b.y + a.y;
-            other.z = b.z + a.z;
-            other.x -= c.x;
-            other.y -= c.y;
-            other.z -= c.z;
-            other.x -= d.x;
-            other.y -= d.y;
-            other.z -= d.z;
+            ChrisVuVecAdd(*(NUVEC4 *)&other, b, a);
+            ChrisVuVecSub(*(NUVEC4 *)&other, *(NUVEC4 *)&other, c);
+            ChrisVuVecSub(*(NUVEC4 *)&other, *(NUVEC4 *)&other, d);
             ChrisVuVecLength(*(NUVEC4 *)&other);
         }
     }

@@ -796,6 +796,15 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   `rows[1].z = rows[0].z`. Look for the unit's small vector helpers behind any run of component stores;
   they also move the base of the loop pointer and the x87 operand keys (`DogfightResetSpace` exact with
   `ChrisVuVecSub`, `Scale`, `Add` and `Length` in place of the written-out components).
+  The same helpers with the matrix rows passed directly (`ChrisVuVecDot(fighter->matrix.rows[2], offset)`),
+  and no row pointer locals, made `ProcessFlightGroup`, `CollideBoltStarFighter` and `StarFighterFire` exact.
+- Retail forms a pointer and jumps on the flags of that very `add` (`add eax, 0x30; lea edx, [esi+0x60];
+  jne`), with one arm's code behind the jump: the arms only set the pointer, one of them to NULL, and
+  one `if (target_position == NULL)` after the chain holds that arm's code. VC8 threads the arms with a
+  known value past the test (`StarFighterFire`: also the order of the blocks).
+- One shared `return 0` block at the very end of a function that ours places between the arms: the arms
+  set a flag and the common code sits in `if (hit != 0) { ...; return 1; } return 0;`, not behind early
+  `return 0;` guards (`CollideBoltStarFighter`; the threaded flag leaves no trace).
 - Retail `add [field], -1; cmp [field], 0; je` where ours branches on the flags of the `add`: the
   decrement goes through a second pointer (`i32 *remaining = &spline->remaining; --*remaining;`) and the
   test reads the member (`ProcessFlightSpline` exact; micro test: both through the same pointer, a `u32`,
