@@ -1981,9 +1981,6 @@ extern "C" {
                                 lighting_data->cached_value = 0.0000001f;
                             }
                             break;
-                        case RTL_LIGHT_CAMDIR:
-                            InsertLight(light, lighting_data, 2.0f);
-                            break;
                         case RTL_LIGHT_ANTILIGHT:
                             if (position != NULL &&
                                 (distance_sq = ((position->x - light->position.x) * (position->x - light->position.x) +
@@ -2011,6 +2008,9 @@ extern "C" {
                                     InsertAntiLight(light, lighting_data, strength);
                                 }
                             }
+                            break;
+                        case RTL_LIGHT_CAMDIR:
+                            InsertLight(light, lighting_data, 2.0f);
                             break;
                     }
                 }
