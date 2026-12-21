@@ -40171,6 +40171,7 @@ address,symbol,size,ctype
 0x80e5f0,_NuMaterialDefaultElements,32,PC_VERTEX_ELEMENT[4]
 0x80e610,_NuMaterialDebrisElements,32,PC_VERTEX_ELEMENT[4]
 0x80e630,_NuMaterialFaceOnElements,40,PC_VERTEX_ELEMENT[5]
+0x80e658,_NuMaterialInstancedElements,56,PC_VERTEX_ELEMENT[7]
 0x80e690,_NuDisplayHandlerZMode,4,i32
 0x0080e694,_PS2_VREZ_W,4,i32
 0x0080e698,_PS2_VREZ_H,4,i32
