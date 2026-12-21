@@ -3,6 +3,5 @@
 # `make proof` fails when one of them stops being exact; ALLOW_FRAGILE=1 accepts that for a correct
 # header or type change, which the pull request then names.
 ?BlockadeRunnerDEjectCreature@@YAXH@Z  # episodeIV.cpp; flips with one typedef or anonymous struct in a shared header
-_FixUpLevels                           # levels.cpp; reacts in the scan of uniform symbol shifts 1-63
 _BoltTypes_Configure                   # bolts.cpp; flipped when two layout asserts left the unit
 _DebrisSetup2                          # gameliball.cpp; flips with declarations moved into shared headers

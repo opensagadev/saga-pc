@@ -25,7 +25,21 @@ struct VirtualStackAllocator { // size 0x10
     void setExternalMemoryPool(void *, u32);
     void TakeFrom(VirtualStackAllocator &parent, u32 size);
     i32 GetUsed2() const;
+
+    void *Alloc(u32 size) {
+        u8 *memory = cursor;
+        cursor += size;
+        return memory;
+    }
+
+    void Reset() {
+        cursor = base;
+    }
 };
+
+inline void *operator new(u32 size, VirtualStackAllocator &allocator) {
+    return allocator.Alloc(size);
+}
 
 #endif
 #ifdef __cplusplus
