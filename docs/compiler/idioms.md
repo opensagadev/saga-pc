@@ -376,6 +376,11 @@ keeps one pointer to a field and addresses the others from it, picking the field
 Caching one field in a local moves the base and every displacement (`MenuUpdateMissions`,
 `UpdateStatusScreen`, `AITriggerSetSysProcess`).
 
+- Retail recomputing a 2D index each iteration (`shl`/`add` of row and index, then `[reg*8+array]`)
+  where ours walks a pointer: the read before the loop uses the literal `[row][0]`, not the index
+  variable. With `[row][index]` before the loop VC8 strength-reduces the in-loop read
+  (`oneAtOnce_GetHoldRange`).
+
 **I64: conversion targets are visible in the code.**
 
 - Float to `u16`/`i16` converts inline (`fnstcw`, `fistp`, `movzx`); float to `i32` calls `_ftol2_sse`.

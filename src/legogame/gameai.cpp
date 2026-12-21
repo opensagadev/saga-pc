@@ -1720,7 +1720,7 @@ f32 oneAtOnce_GetHoldRange(GAMEOBJECT *object) {
     i32 player_index = object->ai_packet.opponent->locator_name_index;
     if ((u32)player_index <= 8) {
         i32 index = 0;
-        GAMEOBJECT *candidate = AtOnce_attackingPlayer[player_index][index].object;
+        GAMEOBJECT *candidate = AtOnce_attackingPlayer[player_index][0].object;
         while (candidate != NULL && index < 17) {
             if (candidate == object) {
                 return (f32)row * AtOnce_RowDist + AtOnce_InitialRowDist;
