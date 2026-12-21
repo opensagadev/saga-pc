@@ -8964,7 +8964,8 @@ static void AiEditorRenameRoute(eduimenu_s *menu, eduiitem_s *item, u32 event) {
         char *name = ((edui_textpicker_s *)item)->value;
         if (strlen(name) != 0) {
             for (index = 0; index < 16; ++index) {
-                if (NuStrICmp(aieditor->current_path->routes[index].name, name) == 0) {
+                EDAIPATHROUTE_s *route = &aieditor->current_path->routes[index];
+                if (NuStrICmp(route->name, name) == 0) {
                     return;
                 }
             }
