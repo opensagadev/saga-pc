@@ -391,18 +391,16 @@ static i32 ZipUpFree(ZIPUP *zipup) {
 }
 
 void ZipUp_MoveCode(GAMEOBJECT *object, i32 special_pressed) {
-    NUVEC delta;
     NUVEC offset;
-    NUVEC start_offset;
     ZIPUP *zipup;
     NUVEC *hook;
     NUVEC *destination;
     i32 endpoint;
     i32 player_active;
-    NUVEC end_offset;
 
     if (object->player.character_context == CHARACTER_CONTEXT_ZIP_UP) {
         if (object->player.action_movement_state == JUMP_KIND_FLIP) {
+            NUVEC delta;
             f32 *playing;
             f32 fraction;
             f32 duration;
@@ -534,6 +532,7 @@ void ZipUp_MoveCode(GAMEOBJECT *object, i32 special_pressed) {
             }
             zipup->flags_word |= 0x200;
             if ((zipup->flags_word & 0x200) != 0) {
+                NUVEC end_offset;
                 u16 axis;
                 u16 end_angle;
                 i32 difference;
@@ -652,6 +651,7 @@ void ZipUp_MoveCode(GAMEOBJECT *object, i32 special_pressed) {
                                                      object->player.zipup.landing.z - object->player.zipup.start.z);
             object->ground_flags = 0;
         } else {
+            NUVEC start_offset;
             NUVEC end_offset;
             NUVEC *start;
             NUVEC *heading;
