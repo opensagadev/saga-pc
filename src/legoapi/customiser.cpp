@@ -385,6 +385,7 @@ void Customiser_LoadAll(CUSTOMISER_CONFIG *customiser, WORLDINFO *world) {
     char piece_name[0x80];
     char path[0x80];
     void *texture_pack;
+    i32 size;
     i32 category;
     i32 piece;
     if (customiser == NULL) {
@@ -395,8 +396,9 @@ void Customiser_LoadAll(CUSTOMISER_CONFIG *customiser, WORLDINFO *world) {
     for (category = 0; category < 9; ++category) {
         if (customiser->piece_counts[category] > 0 && customiser->categories[category]->name != NULL) {
             world->customiser_resources[category] = (CUSTOM_ACCESSORY_RESOURCE *)world->giz_buffer.void_ptr;
-            memset(world->customiser_resources[category], 0, customiser->piece_counts[category] * sizeof(CUSTOM_ACCESSORY_RESOURCE));
-            world->giz_buffer.addr += customiser->piece_counts[category] * sizeof(CUSTOM_ACCESSORY_RESOURCE);
+            size = customiser->piece_counts[category] * sizeof(CUSTOM_ACCESSORY_RESOURCE);
+            memset(world->customiser_resources[category], 0, size);
+            world->giz_buffer.addr += size;
         } else {
             world->customiser_resources[category] = NULL;
         }
@@ -414,9 +416,9 @@ void Customiser_LoadAll(CUSTOMISER_CONFIG *customiser, WORLDINFO *world) {
                 NuGScnRead(&world->giz_buffer, world->buffer_end, customiser->categories[category]->scene_file);
             CustomiserLoadTrace(customiser->categories[category]->scene_file);
         }
-        for (piece = 0; piece < customiser->piece_counts[category]; ++piece) {
+        CUSTOM_ACCESSORY_RESOURCE *resource = resources;
+        for (piece = 0; piece < customiser->piece_counts[category]; ++piece, ++resource) {
             NuStrCpy(piece_name, customiser->piece_sets[category][piece].name);
-            CUSTOM_ACCESSORY_RESOURCE *resource = &resources[piece];
             NuStrCpy(path, "chars\\weirdo\\");
             NuStrCat(path, customiser->categories[category]->name);
             NuStrCat(path, "\\");
@@ -437,7 +439,6 @@ void Customiser_LoadAll(CUSTOMISER_CONFIG *customiser, WORLDINFO *world) {
                 NuStrCat(path, ".pnt");
                 if (texture_pack != NULL) {
                     i32 item;
-                    i32 size;
                     void *data;
                     NuFileExtConvert(converted_path, path, 0x80);
                     item = NuFilePakGetItem(texture_pack, converted_path);
