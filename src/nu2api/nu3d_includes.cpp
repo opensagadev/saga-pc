@@ -16801,10 +16801,11 @@ extern "C" {
         char *cursor = out;
         i = 16;
         do {
-            u8 check_digit = *checksum++;
-            i32 high_digit = check_digit >> 4;
+            u8 high_digit = *checksum >> 4;
+            u8 low_digit = *checksum - (high_digit << 4);
+            ++checksum;
             cursor[0] = hex_digits[high_digit];
-            cursor[1] = hex_digits[(u8)(check_digit - (high_digit << 4))];
+            cursor[1] = hex_digits[low_digit];
             cursor += 2;
         } while (--i != 0);
         out[32] = '\0';
