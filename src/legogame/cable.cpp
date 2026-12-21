@@ -526,11 +526,11 @@ void DrawCables(void) {
         } else if (cable->total_length >= tow_length) {
             cable->slack = 0.0f;
         } else {
-            fraction = cable->total_length / tow_length;
-            if (fraction > 1.0f) {
-                fraction = 1.0f;
+            f32 tow_fraction = cable->total_length / tow_length;
+            if (tow_fraction > 1.0f) {
+                tow_fraction = 1.0f;
             }
-            cable->slack = (1.0f - fraction) * cable_slack;
+            cable->slack = (1.0f - tow_fraction) * cable_slack;
         }
         if (cable->slack == 0.0f) {
             for (segment = 0; segment < cable->point_count - 1; ++segment) {
