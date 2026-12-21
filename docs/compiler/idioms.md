@@ -562,6 +562,9 @@ in a local of its own, `Action_FaceLocator`; an expression more in front of the 
   `d->bit = s->bit` is `mov r, [s]; xor r, [d]; and r, mask; xor [d], r` (`GameCreatureInteraction2D`,
   `antinode_clockwise`); an `int` stored into bit 0, `p->rotating = group->platform_flags`, is the same
   with no shift (`TerrainInitEx`).
+- `movzx eax, word [p+N]; test al, 1; ...; test al, 8` where ours reads `mov al, byte [p+N]` is two
+  members of one `u16` bitfield in one condition (`path_info->on_path && !path_info->narrow_path`); the
+  mask tests of a `u8` view (`(flags & 1) != 0 && (flags & 8) == 0`) load the byte (`TerrainPlayer`).
 - `fld`/`fstp` against our `mov` for a float member is member-wise float assignment against a struct or
   integer copy, and the reverse.
 - `mov r, [m]; mov [esp+N], r; fild [esp+N]` against our `fild [m]`: the integer was read into a local
