@@ -7163,7 +7163,7 @@ address,symbol,size,ctype
 0x5c0490,_NuVec4MtxRotateVU0,105,"void __cdecl(NUVEC4 *,NUVEC4 *,NUMTX *)"
 0x005c0500,_NuMtxMulVU0,21,"void __cdecl (NUMTX *, NUMTX *, NUMTX *)"
 0x5c0520,_fun_005c0520,1,
-0x5c0530,_NuMtxMulnVU0,26,"void __cdecl (NUMTX *, NUMTX *, NUMTX **)"
+0x5c0530,_NuMtxMulnVU0,26,"void __cdecl (NUMTX *, NUMTX *, ...)"
 0x5c0550,_NuVec4MtxTransformVU0x2,196,"void __cdecl (NUVEC4 *, NUVEC4 *, NUMTX *)"
 0x005c0620,_NuVec4MtxTransformVU0x3,196,
 0x5c06f0,_NuVec4MtxTransformVU0x4,196,"void __cdecl (NUVEC4 *, NUVEC4 *, NUMTX *)"

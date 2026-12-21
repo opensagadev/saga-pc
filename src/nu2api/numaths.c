@@ -170,8 +170,13 @@ void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right) {
 void fun_005c0520(void) {
 }
 
-void NuMtxMulnVU0(NUMTX *out, NUMTX *left, NUMTX **right) {
+void NuMtxMulnVU0(NUMTX *out, NUMTX *left, ...) {
+    va_list args;
+    NUMTX **right;
+    va_start(args, left);
+    right = va_arg(args, NUMTX **);
     NuMtxMul(out, left, *right);
+    va_end(args);
 }
 
 void NuVec4MtxTransformVU0x2(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
