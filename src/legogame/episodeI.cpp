@@ -196,7 +196,7 @@ static void EpisodeIVuVecInvMtxRotate(NUVEC4 *destination, NUVEC4 *v, NUMTX *mat
 
 extern "C" GUNGAN_A gungan_a = {0};
 i16 id_KAADU = -1;
-i16 dat_007f19b0 = -1;
+i16 id_GUNGAN = -1;
 i16 id_FALUMPASET = -1;
 
 void GunganA_Init(WORLDINFO *world) {
@@ -205,9 +205,9 @@ void GunganA_Init(WORLDINFO *world) {
     if (netclient == 0) {
         memset(&gungan_a, 0, sizeof(gungan_a));
         gungan_a.models[0] = id_KAADU;
-        gungan_a.models[1] = dat_007f19b0;
+        gungan_a.models[1] = id_GUNGAN;
         gungan_a.models[2] = id_FALUMPASET;
-        gungan_a.models[3] = dat_007f19b0;
+        gungan_a.models[3] = id_GUNGAN;
         for (i = 0; i < 32; i++) {
             sprintf(name, "origin_%d", i);
             gungan_a.origins[i] = AIPathFindLocator(world->ai_sys, name);

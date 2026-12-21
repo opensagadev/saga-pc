@@ -428,7 +428,7 @@ extern "C" {
             {const_cast<char *>("millenniumfalcon"), &id_MILLENNIUMFALCON},
             {const_cast<char *>("speederbikesnow"), &id_SPEEDERBIKESNOW},
             {const_cast<char *>("Kaadu"), &id_KAADU},
-            {const_cast<char *>(AreaFixUpName_Gungan), &dat_007f19b0},
+            {const_cast<char *>(AreaFixUpName_Gungan), &id_GUNGAN},
             {const_cast<char *>("Falumpaset"), &id_FALUMPASET},
             {const_cast<char *>("Stap"), &id_STAP},
             {const_cast<char *>("Stap2"), &id_STAP2},

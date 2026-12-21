@@ -36851,7 +36851,7 @@
     {"name": "id_MILLENNIUMFALCON", "symbol": "_id_MILLENNIUMFALCON", "address": "0x007f19a4", "units": ["src/legogame/episodeV.cpp"], "target_size": 2, "exact_match": true, "status": "exact"},
     {"name": "id_SPEEDERBIKESNOW", "symbol": "_id_SPEEDERBIKESNOW", "address": "0x007f19a8", "units": ["src/legogame/episodeV.cpp"], "target_size": 2, "exact_match": true, "status": "exact"},
     {"name": "id_KAADU", "symbol": "_id_KAADU", "address": "0x007f19ac", "units": ["src/legogame/episodeI.cpp"], "target_size": 2, "exact_match": true, "status": "exact"},
-    {"name": "dat_007f19b0", "symbol": "_dat_007f19b0", "address": "0x007f19b0", "units": ["src/legogame/episodeI.cpp"], "target_size": 2, "exact_match": true, "status": "exact"},
+    {"name": "id_GUNGAN", "symbol": "_id_GUNGAN", "address": "0x007f19b0", "units": ["src/legogame/episodeI.cpp"], "target_size": 2, "exact_match": true, "status": "exact"},
     {"name": "id_FALUMPASET", "symbol": "_id_FALUMPASET", "address": "0x007f19b4", "units": ["src/legogame/episodeI.cpp"], "target_size": 2, "exact_match": true, "status": "exact"},
     {"name": "id_STAP", "symbol": "_id_STAP", "address": "0x007f19b8", "units": ["src/legogame/move.cpp"], "target_size": 2, "exact_match": true, "status": "exact"},
     {"name": "id_STAP2", "symbol": "_id_STAP2", "address": "0x007f19bc", "units": ["src/legogame/move.cpp"], "target_size": 2, "exact_match": true, "status": "exact"},
