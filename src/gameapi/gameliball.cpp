@@ -3171,7 +3171,7 @@ extern "C" {
         emission_epoch = ((f32)(i32)TerrainDivideNonzeroPC(now, emission_interval)) * emission_interval;
         emission_time = emission_epoch + emission_interval;
         emission_count = 0;
-        next_emission_time = emission_time;
+        next_emission_time = emission_epoch + emission_interval;
         i = 0;
         while (next_emission_time <= end_time) {
             if (++i >= 100) {
@@ -16549,8 +16549,8 @@ extern "C" {
                 if (delta < 0.01f) {
                     new_query->position.y = delta + new_query->position.y;
                     flags[0] = 1;
-                } else if (new_query->movement.x * new_query->movement.x + new_query->movement.z * new_query->movement.z >
-                           (delta - (f64)0.0025f) * (delta - (f64)0.0025f)) {
+                } else if ((delta - (f64)0.0025f) * (delta - (f64)0.0025f) <
+                           new_query->movement.x * new_query->movement.x + new_query->movement.z * new_query->movement.z) {
                     new_query->position.y = delta + new_query->position.y;
                     flags[0] = 1;
                 }

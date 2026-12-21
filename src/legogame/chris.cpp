@@ -1273,7 +1273,7 @@ extern "C" {
             absolute.bits &= 0x7fffffff;
             front_dot = absolute.value;
             axis = front;
-            if (up_dot > least) {
+            if (least < up_dot) {
                 if (front_dot > least) {
                     axis = right;
                 }
