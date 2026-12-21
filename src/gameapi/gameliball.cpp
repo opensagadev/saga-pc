@@ -15392,7 +15392,12 @@ extern "C" void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                                 NuFsqrt(ScaleTerrain[scaled_shape_count].normals[0].x * ScaleTerrain[scaled_shape_count].normals[0].x +
                                         ScaleTerrain[scaled_shape_count].normals[0].y * ScaleTerrain[scaled_shape_count].normals[0].y +
                                         ScaleTerrain[scaled_shape_count].normals[0].z * ScaleTerrain[scaled_shape_count].normals[0].z);
-                            const f32 inverse = length == 0.0f ? 0.0f : 1.0f / length;
+                            f32 inverse;
+                            if (length != 0.0f) {
+                                inverse = 1.0f / length;
+                            } else {
+                                inverse = 0.0f;
+                            }
                             ScaleTerrain[scaled_shape_count].normals[0].x *= inverse;
                             ScaleTerrain[scaled_shape_count].normals[0].y *= inverse;
                             ScaleTerrain[scaled_shape_count].normals[0].z *= inverse;

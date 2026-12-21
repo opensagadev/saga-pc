@@ -889,7 +889,7 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   and the zero arm only pops the length (`fstp st(0)`, no second `fldz`), the source was `if (length !=
   0.0f) { inverse = 1.0f / length; } else { inverse = 0.0f; }`: the ternary reloads the zero in its else
   arm (`fstp st(0); fldz`). Same terrain normal blocks in `NewScanHandelFull`, `ScanTerrainPlatform`,
-  `TerrainSkinPrepareGroup` (92.1 -> 96.4).
+  `ScanTerrain`, `TerrainSkinPrepareGroup` (92.1 -> 96.4).
 - Nested float tests whose failed arms all run the same release code: retail chains them into one copy,
   each failure entering after the pops of the deeper ones (`fstp st(0)` x2, then x1, then the code),
   where ours keeps two copies. The outer failure was written as the first arm with the test the other
