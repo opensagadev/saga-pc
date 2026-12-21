@@ -248,11 +248,13 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
     } else {
         definitions->AddDefinition("SURFACE_TYPE", "SURFACE_SMOOTH", 0);
     }
-    if (filter->variant == 0 && (filter->descriptor->layer_flags & (PC_SHADER_LAYER_NORMAL_MAP | PC_SHADER_LAYER_PARALLAX_MAP)) &&
+    if (filter->variant == 0 && (filter->descriptor->layer_flags & PC_SHADER_LAYER_PARALLAX_MAP) &&
         filter->descriptor->lightmap_tids[1] > filter->parameter) {
-        definitions->AddDefinition(
-            "SURFACE_TYPE2", filter->descriptor->layer_flags & PC_SHADER_LAYER_PARALLAX_MAP ? "SURFACE_PARALLAX_MAP" : "SURFACE_NORMAL_MAP",
-            0);
+        definitions->AddDefinition("SURFACE_TYPE2", "SURFACE_PARALLAX_MAP", 0);
+        definitions->AddDefinition("LAYER1_UVSET", uv_names[descriptor->sampler_indices[2] - 1], 1);
+    } else if (filter->variant == 0 && (filter->descriptor->layer_flags & PC_SHADER_LAYER_NORMAL_MAP) &&
+               filter->descriptor->lightmap_tids[1] > filter->parameter) {
+        definitions->AddDefinition("SURFACE_TYPE2", "SURFACE_NORMAL_MAP", 0);
         definitions->AddDefinition("LAYER1_UVSET", uv_names[descriptor->sampler_indices[2] - 1], 1);
     } else {
         definitions->AddDefinition("SURFACE_TYPE2", "SURFACE_SMOOTH", 0);
@@ -348,7 +350,9 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
         definitions->AddDefinition("CAR_PAINT", NULL, 0);
     }
     definitions->AddDefinition("LIGHTING_LIGHTS_COUNT", "3", 0);
-    if (filter->variant == 0 && ((i32)filter->descriptor->flags < 0) && descriptor->texture_unit_count > 0) {
+    if (((filter->variant == 0 && (i32)filter->descriptor->flags < 0 && (filter->descriptor->flags & 0x800000)) ||
+         (filter->variant == 0 && (i32)filter->descriptor->flags < 0 && !(filter->descriptor->flags & 0x800000))) &&
+        descriptor->texture_unit_count > 0) {
         if (profile == PC_SHADER_MODEL_1_1) {
             u32 selector = (descriptor->selectors >> 2) & 3;
             if (selector == 0) {
@@ -371,7 +375,7 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
         definitions->AddDefinition("LIGHTMAP_STAGE", "DISABLE", 0);
     }
     bool environment = false;
-    if (filter->HasLayerFlag5() || ((filter->HasLayerFlag29() || filter->HasLayerFlag30()) && profile != PC_SHADER_MODEL_1_1)) {
+    if (filter->HasLayerFlag5() || ((filter->HasLayerFlag30() || filter->HasLayerFlag29()) && profile != PC_SHADER_MODEL_1_1)) {
         environment = true;
         definitions->AddDefinition("ENVMAP_STAGE", "ENVMAP_CUBE", 0);
         if (filter->HasLayerFlag29() && profile != PC_SHADER_MODEL_1_1) {
@@ -380,6 +384,9 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
     } else if (filter->HasLayerFlag15()) {
         environment = true;
         definitions->AddDefinition("ENVMAP_STAGE", "PS2_SHINEMAP", 0);
+    } else if (filter->HasLayerFlags5And15()) {
+        environment = true;
+        definitions->AddDefinition("ENVMAP_STAGE", "ENVMAP_SPHERE", 0);
     }
     const bool lighting = filter->HasPhongLighting() || filter->HasLayerFlag4();
     if (environment || lighting) {
@@ -392,13 +399,14 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
         } else {
             definitions->AddDefinition("SPECULAR_SPECULARENABLE", NULL, 0);
         }
-        if (filter->variant == 0 && (filter->descriptor->layer_flags & PC_SHADER_LAYER_REFLECTIVITY2)) {
+        if (filter->variant == 0 && (filter->descriptor->layer_flags & PC_SHADER_LAYER_REFLECTIVITY2) &&
+            filter->descriptor->lightmap_tids[0] > filter->parameter) {
             definitions->AddDefinition("REFLECTIVITY_STAGE2", NULL, 0);
-            if (filter->descriptor->lightmap_tids[0] > filter->parameter) {
-                definitions->AddDefinition("LAYER1_UVSET", uv_names[descriptor->sampler_indices[2] - 1], 1);
-            } else {
-                definitions->AddDefinition("SPECULAR_SPECULARENABLE2", NULL, 0);
-            }
+            definitions->AddDefinition("LAYER1_UVSET", uv_names[descriptor->sampler_indices[2] - 1], 1);
+        } else if (filter->variant == 0 && (filter->descriptor->layer_flags & PC_SHADER_LAYER_REFLECTIVITY2) &&
+                   filter->descriptor->lightmap_tids[0] <= filter->parameter) {
+            definitions->AddDefinition("REFLECTIVITY_STAGE2", NULL, 0);
+            definitions->AddDefinition("SPECULAR_SPECULARENABLE2", NULL, 0);
         }
     }
     if (environment || lighting || filter->HasLayerFlag10()) {
@@ -425,8 +433,9 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
     if (filter->first_path) {
         definitions->AddDefinition("NORMAL_OUTPUT", "1", 1);
         if ((filter->descriptor->vertex_format & 0xc) &&
-            !(filter->variant == 0 &&
-              ((i32)filter->descriptor->flags < 0 || (filter->descriptor->layer_flags & PC_SHADER_LAYER_PRELIGHT_FX)))) {
+            !(filter->variant == 0 && (i32)filter->descriptor->flags < 0 && (filter->descriptor->flags & 0x800000)) &&
+            !(filter->variant == 0 && (i32)filter->descriptor->flags < 0 && !(filter->descriptor->flags & 0x800000)) &&
+            !(filter->variant == 0 && (filter->descriptor->layer_flags & PC_SHADER_LAYER_PRELIGHT_FX))) {
             definitions->AddDefinition("NORMAL_OUTPUT_NOT_NULL", NULL, 0);
         }
     }
@@ -443,7 +452,8 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
         definitions->AddDefinition("RENDER_FOR_SHADOW", NULL, 0);
     }
     definitions->AddDefinition("RENDER_TARGET_COUNT", numbers[filter->GetLayerCount() < 1 ? 1 : filter->GetLayerCount()], 1);
-    if (filter->deferred_path && (filter->descriptor->vertex_format & 0x30000)) {
+    if (filter->deferred_path && (((filter->descriptor->vertex_format & 0x30000) && !(filter->descriptor->vertex_format & 0x400000)) ||
+                                  ((filter->descriptor->vertex_format & 0x30000) && (filter->descriptor->vertex_format & 0x400000)))) {
         definitions->AddDefinition("HACK_MOTION_VECTOR_NULL", NULL, 0);
     }
     definitions->AddDefinition("COLOR_FACTOR", "1.0", 1);

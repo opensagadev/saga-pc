@@ -35928,6 +35928,7 @@ address,symbol,size,ctype
 0x7e9a50,??_C@_0P@GNHOBOJA@SPECULAR_STAGE?$AA@,15,const char []
 0x7e9a60,??_C@_0P@JDMCDIID@SPECULAR_PHONG?$AA@,15,const char []
 0x7e9a70,??_C@_0M@BFKJHHMH@ENVMAP_CUBE?$AA@,12,const char []
+0x7e9a7c,??_C@_0O@NFEPOEPN@ENVMAP_SPHERE?$AA@,14,const char []
 0x7e9a8c,??_C@_0N@KHJMBFIP@ENVMAP_STAGE?$AA@,13,const char []
 0x7e9a9c,??_C@_0N@ONBFDLMP@PS2_SHINEMAP?$AA@,13,const char []
 0x7e9aac,??_C@_0P@MINHCDKI@LIGHTMAP_STAGE?$AA@,15,const char []
