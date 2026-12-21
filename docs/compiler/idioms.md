@@ -173,6 +173,11 @@ NUVEC4 *source = &other.planes[i]; NUVEC4 *target = &planes[i];` in an index loo
 (`nurndrlightrecord_s::operator=`; target first swaps the two pointer increments). Field copies straight
 through `out->x` / `planes[i].x` give one pointer per side. NUVEC4 cannot take a user `operator=`
 (it is a member of unions such as `numtx_s::rows`), so `*out++ = *in++` is not the source.
+A step written in every arm of an if/else chain (`curve_types += 3;` in each skip arm) is hoisted by VC8
+into one add before the chain. Retail `add [slot], 6` at the end of each arm is the step written once after
+the chain; VC8 copies it back into each arm when it duplicates the join. With two steps, their order
+after the chain also counts (`out += 4; curve_types += 3;` in `ANI_SimpleAni3PlayerV4Joint_Blend_EulerQuat`,
+C -> D, and `_Blend_Quat3`).
 Store-then-overwrite vs if/else: retail `mov [x], K1; jg skip; mov [x], K2` is `x = K1; if (c) x = K2;`, while
 `jle else; mov [x], K1; jmp; else: mov [x], K2` is an if/else with the K1 arm first (`NuGetVertexDeclaration`
 hardware tests: each site read from the retail branch, 87.7 -> 97.4).
