@@ -7236,7 +7236,7 @@ address,symbol,size,ctype
 0x5c1bb0,_fun_005c1bb0,46,
 0x5c1be0,?Set@NUVEC4@@QAEAAU1@ABU1@@Z,59,"NUVEC4 &__thiscall NUVEC4::Set(const NUVEC4 &v)"
 0x5c1c20,?LengthSq@NUVEC4@@QBEMXZ,33,"f32 __thiscall NUVEC4::LengthSq() const"
-0x5c1c50,_fun_005c1c50,22,
+0x5c1c50,?Cross@NUVEC4@@QAEXABU1@0@Z,22,"void __thiscall NUVEC4::Cross(const NUVEC4 &a,const NUVEC4 &b)"
 0x5c1c70,?Dot@NUVEC4@@QBEMABU1@@Z,35,"f32 __thiscall NUVEC4::Dot(const NUVEC4 &other) const"
 0x5c1ca0,_fun_005c1ca0,31,
 0x5c1cc0,??GNUVEC4@@QBE?AU0@XZ,42,"NUVEC4 __thiscall NUVEC4::operator-() const"

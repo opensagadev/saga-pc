@@ -29,6 +29,10 @@ typedef struct NUVEC4 { // size 0x10
         return x * other.x + y * other.y + z * other.z;
     }
 
+    void Cross(const NUVEC4 &a, const NUVEC4 &b) {
+        NuVecCross(&xyz, &a.xyz, &b.xyz);
+    }
+
     NUVEC4 &operator*=(f32 scale) {
         x *= scale;
         y *= scale;

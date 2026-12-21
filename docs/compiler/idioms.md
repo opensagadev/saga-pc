@@ -291,8 +291,9 @@ external linkage is emitted unreferenced; a `static` copy needs a real call. Bef
 whether our build already emits it under a name `config/symbols.csv` lacks
 (`??0ReplicatorList@NetworkObjectManager@@QAE@XZ` only needed its row). The `NUVEC4` members in
 `nu3d_includes.cpp` show it well: `operator/=`, `Set` and unary `operator-` copies appeared once
-`PostShadowComputeClippingPlanes`, `PostShadowComputeFrustumCube` and `PostShadowComputePlanes` used them;
-`operator*(i32)`, `operator-=` and the `NuVecCross` member wrapper at 0x5c1c50 still lack their user.
+`PostShadowComputeClippingPlanes`, `PostShadowComputeFrustumCube` and `PostShadowComputePlanes` used them,
+and `NUVEC4::Cross` (0x5c1c50) once the clipping planes called `left->Cross(near_up, depth_left)`;
+`operator*(i32)` and `operator-=` still lack their user.
 A new member changes the class's symbol count, which can cost fragile functions in other units.
 
 **I49: `fabs` on a float in a C++ unit is the float overload.** Under C++ `<math.h>` adds inline `float
