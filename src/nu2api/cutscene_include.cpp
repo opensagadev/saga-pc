@@ -3829,6 +3829,9 @@ extern "C" {
         NUVEC4 direction;
         NUVEC4 local_direction;
         f32 *values;
+        f32 position_x;
+        f32 position_y;
+        f32 position_z;
         f32 x = 0.0f;
         f32 y = 0.0f;
         f32 amount;
@@ -3861,6 +3864,9 @@ extern "C" {
         if (parent != NULL) {
             NuMtxMul(&locator_matrix, &locator_matrix, parent);
         }
+        position_x = locator_matrix.m30;
+        position_y = locator_matrix.m31;
+        position_z = locator_matrix.m32;
         first = (i32)(values[3] < 0.0f ? (f64)values[3] - 0.5 : (f64)values[3] + 0.5);
         second = (i32)(values[4] < 0.0f ? (f64)values[4] - 0.5 : (f64)values[4] + 0.5);
         if (state->secondary_material != 0) {
@@ -3876,9 +3882,9 @@ extern "C" {
                 CutGetJointOverrideMatrix(hierarchy, state->joint - 1, &joint_offset);
                 NuMtxMulVU0(&joint_world, &joint_offset, &joints[state->joint - 1]);
                 NuMtxMulVU0(&joint_world, &joint_world, &character_matrix);
-                direction.x = joint_world.m30 - locator_matrix.m30;
-                direction.y = joint_world.m31 - locator_matrix.m31;
-                direction.z = joint_world.m32 - locator_matrix.m32;
+                direction.x = joint_world.m30 - position_x;
+                direction.y = joint_world.m31 - position_y;
+                direction.z = joint_world.m32 - position_z;
                 direction.w = 0.0f;
                 NuMtxTranspose(&inverse, &joint_world);
                 NuVec4MtxRotateVU0(&local_direction, &direction, &inverse);
@@ -3886,6 +3892,9 @@ extern "C" {
                 if ((f64)local_direction.z > 0.10000000149011612) {
                     x = local_direction.x * 0.5;
                     y = local_direction.y * 0.5;
+                } else {
+                    x = 0.0f;
+                    y = 0.0f;
                 }
             }
             eye_material = hierarchy->materials[state->secondary_material - 1];
