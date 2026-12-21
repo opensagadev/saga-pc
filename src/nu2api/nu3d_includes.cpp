@@ -16420,7 +16420,7 @@ extern "C" {
         ++material->version;
     }
 
-    NUMTL *PCMaterialPool = 0;
+    static NUMTL *PCMaterialPool = 0;
     static i32 PCMaterialPoolCount = 0;
 
     static NUMTL *NuMtlCreatePoolPC(i32 count, u32 render_plane, i32 is_3d) {
@@ -22496,13 +22496,11 @@ extern "C" {
         NUSHADERMTLDESC desc2d;
         NUSHADERMTLDESC desc3d;
         NUMTL *material;
-        NUMTL *pool;
         NuMtlInitExPS(buffer);
         PCMaterialPoolCount = material_count;
-        pool = (NUMTL *)((buffer->addr + 15u) & ~15u);
-        buffer->addr = ((buffer->addr + 15u) & ~15u) + material_count * sizeof(NUMTL);
-        PCMaterialPool = pool;
-        memset(pool, 0, material_count * sizeof(NUMTL));
+        PCMaterialPool = (NUMTL *)ALIGN_UP(buffer->addr, 16);
+        buffer->addr = ALIGN_UP(buffer->addr, 16) + material_count * sizeof(NUMTL);
+        memset(PCMaterialPool, 0, material_count * sizeof(NUMTL));
         numtl_defaultmtl3d = NuMtlCreatePoolPC(1, numtl_renderplane, 1);
         numtl_defaultmtl2d = NuMtlCreatePoolPC(1, numtl_renderplane, 0);
         memset(&desc2d, 0, sizeof(desc2d));

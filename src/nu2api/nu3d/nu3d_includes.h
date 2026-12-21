@@ -984,7 +984,6 @@ extern "C" {
 #endif
     extern NUMTL **PCSpecialForcedMaterialTable;
     extern NUMTL *PCSpecialForcedMaterial;
-    extern NUMTL *PCMaterialPool;
     void NuRndrRectUV2diZ(i32 x, i32 y, i32 width, i32 height, f32 u0, f32 v0, f32 u1, f32 v1, i32 colour, NUMTL *material, i32 z);
 
     typedef struct NUQFNT_LEGACY_FONT { // size 0x1520
