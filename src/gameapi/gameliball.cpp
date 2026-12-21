@@ -15191,7 +15191,7 @@ extern "C" void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
             groups = CurrentTerrain->group_indices + cell.first_group;
             count = cell.group_count;
         }
-        for (i32 i = 0; i < count; ++i, ++groups) {
+        for (; count > 0; --count, ++groups) {
             const i32 platform_group_index = *groups;
             TERRAIN_GROUP &group = terrain_groups[platform_group_index];
             if (group.origin.x - group.radius > max_x || group.origin.x + group.radius < min_x || group.origin.z - group.radius > max_z ||
