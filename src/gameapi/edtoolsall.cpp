@@ -5794,7 +5794,8 @@ extern "C" i32 eduicbRenderTextPick(eduimenu_s *unused_menu, eduiitem_s *item, i
     item->x = x;
     item->y = y;
     if (picker->editing) {
-        EduiRenderWidth = MAX(height * 10, width);
+        width = MAX(width, height * 10);
+        EduiRenderWidth = width;
         if (picker->keyboard_flags & 2) {
             EduiRndrRect2di(x << 4, y << 3, EduiRenderWidth << 4, (height * 6) << 3, item->colours[2], uimtls[ui_bgmtl]);
         } else {
@@ -5816,9 +5817,8 @@ extern "C" i32 eduicbRenderTextPick(eduimenu_s *unused_menu, eduiitem_s *item, i
         }
         EduiQFntSet(edui_font);
         EduiQFntSetColour(edui_font, item->colours[1]);
-        i32 value_y = ((y + height * row) << 3) + baseline;
-        EduiPrintAlignedText(edui_font, x << 4, value_y, 16, picker->value);
-        EduiRenderTextCursor(picker->value, picker->cursor, x << 4, value_y, item->colours[1] ^ 0xffffff);
+        EduiPrintAlignedText(edui_font, x << 4, ((y + height * row) << 3) + baseline, 16, picker->value);
+        EduiRenderTextCursor(picker->value, picker->cursor, x << 4, ((y + height * row) << 3) + baseline, item->colours[1] ^ 0xffffff);
         ++row;
         if (picker->keyboard_flags & 2) {
             EduiQFntSet(edui_font);

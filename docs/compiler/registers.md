@@ -525,6 +525,10 @@ Natural changes that move a value between the kinds or add or remove a turn:
 - a virtual or uncalled function that returns nothing in our source while retail keeps a parameter in `EAX`
   to the end and gives the last temporaries `ECX` and `EDX`: it returned that parameter
   (`ThingManager::AddThing` ends in `return thing;`, like `AddThingAfterThis`);
+- an expression written out at each use is one shared temporary, not a variable: against a local that holds
+  it, argument loads, stack slots, x87 operand pairs and `jne` placement can all differ while the code is
+  otherwise the same. When only such a detail is left, remove the local and write the expression in each
+  argument (`eduiMenuRender`, `eduicbRenderExpander`, `eduicbRenderProp`, `eduicbRenderTextPick`);
 - `p = p + n; use(p);` keeps `p` a variable; `use(p + n)` makes a temporary;
 - reading a field twice where retail read it once into a local (or the reverse);
 - a global only its own unit uses is probably `static` in retail, and loads move across its stores;
