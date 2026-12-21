@@ -6308,16 +6308,18 @@ void ClearAIMessageSys(AIMESSAGESYS *sys) {
 AIMESSAGE *CheckAIMessage(AIMESSAGESYS *sys, char *name, AIMESSAGE *message) {
     AIMESSAGE *result = NULL;
     if (sys != NULL) {
-        if (message == NULL && name != NULL) {
+        if (message != NULL) {
+            result = message;
+        } else if (name != NULL) {
             for (message = (AIMESSAGE *)NuLinkedListGetHead(&sys->active_list); message != NULL;
                  message = (AIMESSAGE *)NuLinkedListGetNext(&sys->active_list, &message->links)) {
                 if (NuStrNICmp(name, message->name, 32) == 0) {
+                    result = message;
                     break;
                 }
             }
         }
-        result = message;
-        if (message == NULL) {
+        if (result == NULL) {
             message = (AIMESSAGE *)NuLinkedListGetHead(&sys->free_list);
             if (message != NULL) {
                 NuLinkedListRemove(&sys->free_list, &message->links);
