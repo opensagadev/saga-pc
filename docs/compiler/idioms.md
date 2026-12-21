@@ -595,6 +595,13 @@ in a local of its own, `Action_FaceLocator`; an expression more in front of the 
 - A `return result;` read from the stack slot inside a switch or loop: the branch set a flag (`lost =
   true; break;`), the rest sits under `if (!lost)`, and there is one `return result;`
   (`NuNetEmu::SendTo`).
+- A search loop whose `break` jumps straight into the found arm, where ours re-tests the loop bound
+  after the loop (`cmp eax, ebx; jae`): a flag set before the `break` (`shared = 1; break;` then
+  `if (shared)`), not `if (other < end)`. VC8 threads the constant flag but not the bound
+  (`instNuGCutSceneCleanUp`).
+- `f(...)->field = value;` evaluates `value` before the call (the float goes through a stack slot);
+  retail loading it after the call is a result local and a second statement (`instance = f(...);
+  instance->field = value;`, `instNuGCutSceneCleanUp`).
 - Exit-block shapes of result variables: [Returns, guards and loops](control-flow.md).
 
 **I78: inline string and memory intrinsics.**
