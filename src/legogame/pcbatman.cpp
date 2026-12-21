@@ -26,6 +26,9 @@ extern "C" {
     i32 CHARACTERBUFFERSIZE = 0x02800000;
 }
 
+/* Unread title string. */
+const char *dat_007ef004 = "Lego Starwars";
+
 extern "C" void PcbatmanNuError(void) {
 }
 

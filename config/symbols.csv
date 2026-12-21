@@ -16401,6 +16401,7 @@ address,symbol,size,ctype
 0x751450,saga_debug_directory,28,
 0x75146c,??_C@_0BC@MDMGKAHA@stuff?2pc_bits?4gsc?$AA@,18,const char[]
 0x75147e,_dat_0075147e,2,u8[2]
+0x751480,??_C@_0O@BFIOFOPA@Lego?5Starwars?$AA@,14,const char[14]
 0x751490,??_C@_0P@GHFPNOJB@bad?5allocation?$AA@,15,
 0x75149f,_dat_0075149f,21,u8[21]
 0x7514b4,_dat_007514b4,2,char[2]
@@ -20955,6 +20956,7 @@ address,symbol,size,ctype
 0x75efa4,??_C@_04CJMKDEDB@P1?5?$DP?$AA@,5,char[5]
 0x75efac,??_C@_09OGOKENH@FE?5Start?$DP?$AA@,10,char[10]
 0x75efb6,_dat_0075efb6,2,u8[2]
+0x75efb8,??_C@_0M@NIFDFJOB@Press?5START?$AA@,12,const char[12]
 0x75efc8,??_C@_0IF@DACBOAGP@The?5controller?5in?5controller?5por@,133,char[133]
 0x75f050,??_C@_0BA@HLBEIGKN@Time?5Played?3?5?$CFs?$AA@,16,char[16]
 0x75f060,??_C@_0BB@HNLDCIPK@Progress?3?5?$CF?41f?$CF?$CF?$AA@,17,char[17]
@@ -20997,6 +20999,7 @@ address,symbol,size,ctype
 0x75f2c0,??_C@_02JINPPBEP@No?$AA@,3,const char [3]
 0x75f2c4,_YesText,4,const char[4]
 0x75f2c4,??_C@_03CCLAEDDF@Yes?$AA@,4,const char [4]
+0x75f2c8,??_C@_0L@IOKKFEJO@Nederlands?$AA@,11,const char[11]
 0x0075f2d4,??_C@_05HFOBKMIO@Dansk?$AA@,6,char[6]
 0x0075f2dc,??_C@_08BFECEPM@Espa?C?$LBol?$AA@,9,char[9]
 0x0075f2e8,??_C@_08KGLOFNAP@Italiano?$AA@,9,char[9]
@@ -36982,6 +36985,7 @@ address,symbol,size,ctype
 0x7eee3e,saga_import_name_d3dx9_35_dll_D3DXCreateEffectCompiler,28,
 0x7eee5a,saga_import_name_d3dx9_35_dll_D3DXCreateBuffer,20,
 0x7ef000,legogame/pcbatman.cpp:__bad_alloc_Message,4,const char *
+0x7ef004,?dat_007ef004@@3PBDB,4,const char *
 0x7ef008,_dat_007ef008,2,char[2]
 0x7ef00c,_InitOnceFileMode,4,i32
 0x7ef010,_dat_007ef010,4,u8[4]
@@ -38707,6 +38711,7 @@ address,symbol,size,ctype
 0x008009bc,_apitxt_ITALIAN,4,char *
 0x008009c0,_apitxt_SPANISH,4,char *
 0x008009c4,_apitxt_DANISH,4,char *
+0x8009c8,?apitxt_DUTCH@@3PADA,4,char *
 0x8009cc,_apitxt_YES,4,char *
 0x8009d0,_apitxt_NO,4,char *
 0x8009d4,_apitxt_OK,4,char *
@@ -38745,6 +38750,7 @@ address,symbol,size,ctype
 0x800a58,_apitxt_PROGRESS,4,char *
 0x800a5c,_apitxt_TIMEPLAYED,4,char *
 0x800a60,_apitxt_CONTROLLERREMOVED,4,char *
+0x800a64,?apitxt_PRESSSTART@@3PADA,4,char *
 0x800a68,_apitxt_PCPRESSSTARTFE,4,char *
 0x800a6c,_apitxt_PCPRESSSTARTP1,4,char *
 0x800a70,_apitxt_PCPRESSSTARTP2,4,char *

@@ -1744,6 +1744,7 @@ char *apitxt_TIMEPLAYED = "Time Played: %s";
 char *apitxt_CONTROLLERREMOVED =
     "The controller in controller port %i has been removed. Please insert a controller into controller port %i to "
     "continue with the game.";
+char *apitxt_PRESSSTART = "Press START";
 char *apitxt_PCPRESSSTARTFE = "FE Start?";
 char *apitxt_PCPRESSSTARTP1 = "P1 ?";
 char *apitxt_PCPRESSSTARTP2 = "P2 ?";
