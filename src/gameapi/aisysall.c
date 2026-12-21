@@ -6764,6 +6764,7 @@ void FindAIDirectionedRandomPointOnNetwork2D(AIPACKET *packet, NUVEC *position, 
     i32 count;
     i32 i;
     f32 fraction;
+    f32 ratio;
     f32 radius;
 
     if (connection == NULL) {
@@ -6814,8 +6815,8 @@ void FindAIDirectionedRandomPointOnNetwork2D(AIPACKET *packet, NUVEC *position, 
             AIPathDirectionXZ(&delta, &start->position, &end->position, connection->horizontal_distance);
         }
     }
-    fraction = distance / connection->horizontal_distance;
-    fraction = MIN(MAX(fraction, 0.0f), 1.0f);
+    ratio = distance / connection->horizontal_distance;
+    fraction = MIN(MAX(ratio, 0.0f), 1.0f);
     along = connection->horizontal_distance * fraction;
     radius = end->radius * fraction + start->radius * (1.0f - fraction);
     if (flags & 1) {
