@@ -6567,13 +6567,11 @@ extern "C" void eduiMenuRender(eduimenu_s *menu) {
             if (edui_donotdraw == 0) {
                 NuRndrRect2di(x << 4, y << 3, menu->width << 4, height << 3, 0x80000000, uimtls[ui_bgmtl]);
                 if (edui_donotdraw == 0) {
-                    i32 top = (y << 3) + 8;
-                    i32 bottom = ((y + height) << 3) - 16;
-                    NuRndrLine2di((x * 2 + menu->width) << 3, top, ((x * 2 + menu->width) << 3) - ((height - 2) << 4), bottom, 0x80ffffff,
-                                  uimtls[0]);
+                    NuRndrLine2di((x * 2 + menu->width) << 3, (y << 3) + 8, ((x * 2 + menu->width) << 3) - ((height - 2) << 4),
+                                  (y + height - 2) << 3, 0x80ffffff, uimtls[0]);
                     if (edui_donotdraw == 0) {
-                        NuRndrLine2di((x * 2 + menu->width) << 3, top, ((x * 2 + menu->width) << 3) + ((height - 2) << 4), bottom,
-                                      0x80ffffff, uimtls[0]);
+                        NuRndrLine2di((x * 2 + menu->width) << 3, (y << 3) + 8, ((x * 2 + menu->width) << 3) + ((height - 2) << 4),
+                                      (y + height - 2) << 3, 0x80ffffff, uimtls[0]);
                     }
                 }
             }
@@ -6608,12 +6606,11 @@ extern "C" void eduiMenuRender(eduimenu_s *menu) {
                 if (edui_donotdraw == 0) {
                     NuRndrRect2di(x << 4, y << 3, menu->width << 4, height << 3, 0x80000000, uimtls[ui_bgmtl]);
                     if (edui_donotdraw == 0) {
-                        i32 top = (y << 3) + 8;
                         NuRndrLine2di((x * 2 + menu->width) << 3, (y + height - 2) << 3, ((x * 2 + menu->width) << 3) - ((height - 2) << 4),
-                                      top, 0x80ffffff, uimtls[0]);
+                                      (y << 3) + 8, 0x80ffffff, uimtls[0]);
                         if (edui_donotdraw == 0) {
                             NuRndrLine2di((x * 2 + menu->width) << 3, (y + height - 2) << 3,
-                                          ((x * 2 + menu->width) << 3) + ((height - 2) << 4), top, 0x80ffffff, uimtls[0]);
+                                          ((x * 2 + menu->width) << 3) + ((height - 2) << 4), (y << 3) + 8, 0x80ffffff, uimtls[0]);
                         }
                     }
                 }
