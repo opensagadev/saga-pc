@@ -2364,7 +2364,8 @@ extern "C" {
         SpawnFlightFighter(fighter, spline);
         if (spline->spawn_interval != 0.0f) {
             if (spline->repeat_limit != 0) {
-                --spline->remaining;
+                i32 *remaining = &spline->remaining;
+                --*remaining;
                 if (spline->remaining == 0) {
                     spline->next_spawn = -1.0f;
                     return;
