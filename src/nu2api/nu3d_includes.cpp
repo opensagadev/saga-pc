@@ -21032,42 +21032,38 @@ extern "C" {
 
     static void drawPortalRectangle(NUVEC *minimum, NUVEC *maximum, i32 colour) {
         PORTAL_LINE_VERTEX vertices[8];
-        f32 min_x;
-        f32 min_y;
-        f32 max_x;
-        f32 max_y;
-        i32 i;
-        for (i = 0; i < 8; ++i) {
-            vertices[i].colour = (u32)colour;
-        }
-        min_x = minimum->x * 0.5 + 0.5;
-        vertices[0].x = min_x;
-        min_y = 0.5 - minimum->y * 0.5;
-        vertices[0].y = min_y;
+        vertices[0].x = minimum->x * 0.5 + 0.5;
+        vertices[0].y = 0.5 - minimum->y * 0.5;
         vertices[0].z = 1.0f;
-        vertices[1].x = min_x;
-        max_y = 0.5 - maximum->y * 0.5;
-        vertices[1].y = max_y;
+        vertices[0].colour = (u32)colour;
+        vertices[1].x = minimum->x * 0.5 + 0.5;
+        vertices[1].y = 0.5 - maximum->y * 0.5;
         vertices[1].z = 1.0f;
-        vertices[2].x = min_x;
-        vertices[2].y = max_y;
+        vertices[1].colour = (u32)colour;
+        vertices[2].x = minimum->x * 0.5 + 0.5;
+        vertices[2].y = 0.5 - maximum->y * 0.5;
         vertices[2].z = 1.0f;
-        max_x = maximum->x * 0.5 + 0.5;
-        vertices[3].x = max_x;
-        vertices[3].y = max_y;
+        vertices[2].colour = (u32)colour;
+        vertices[3].x = maximum->x * 0.5 + 0.5;
+        vertices[3].y = 0.5 - maximum->y * 0.5;
         vertices[3].z = 1.0f;
-        vertices[4].x = max_x;
-        vertices[4].y = max_y;
+        vertices[3].colour = (u32)colour;
+        vertices[4].x = maximum->x * 0.5 + 0.5;
+        vertices[4].y = 0.5 - maximum->y * 0.5;
         vertices[4].z = 1.0f;
-        vertices[5].x = max_x;
-        vertices[5].y = min_y;
+        vertices[4].colour = (u32)colour;
+        vertices[5].x = maximum->x * 0.5 + 0.5;
+        vertices[5].y = 0.5 - minimum->y * 0.5;
         vertices[5].z = 1.0f;
-        vertices[6].x = max_x;
-        vertices[6].y = min_y;
+        vertices[5].colour = (u32)colour;
+        vertices[6].x = maximum->x * 0.5 + 0.5;
+        vertices[6].y = 0.5 - minimum->y * 0.5;
         vertices[6].z = 1.0f;
-        vertices[7].x = min_x;
-        vertices[7].y = min_y;
+        vertices[6].colour = (u32)colour;
+        vertices[7].x = minimum->x * 0.5 + 0.5;
+        vertices[7].y = 0.5 - minimum->y * 0.5;
         vertices[7].z = 1.0f;
+        vertices[7].colour = (u32)colour;
         /* The line-strip consumer reads only x/y/z/colour; rhw and uv are not written. */
         NuRndrLineStrip2d(vertices, NULL, 8);
     }
