@@ -609,7 +609,7 @@ void PreResetCode(GAMEOBJECT *object) {
     } else if (object->player.ground_contact_grace_timer > 0.0f) {
         object->player.ground_contact_grace_timer -= FRAMETIME;
     }
-    if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && PreResetCanAccelerateFall(object)) {
+    if (object->player_controlled && PreResetCanAccelerateFall(object)) {
         object->fall_acceleration_timer = 0.1f;
     } else if (object->fall_acceleration_timer > 0.0f) {
         object->fall_acceleration_timer -= FRAMETIME;
@@ -629,8 +629,8 @@ void PreResetCode(GAMEOBJECT *object) {
         object->player.blade_index = -1;
     }
     if ((object->player.pad->buttons_held & GAMEPAD_ACTION) != 0) {
-        object->player.flags_e24 &= 0xffff5fff;
         object->player.hold_timer += FRAMETIME;
+        object->player.flags_e24 &= 0xffff5fff;
     } else {
         if (object->player.hold_timer > 0.0f && object->player.hold_timer < 0.25f) {
             object->player.flags_e24 |= APIOBJECT_ACTION_TAPPED;
