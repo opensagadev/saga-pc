@@ -3276,12 +3276,12 @@ extern "C" {
             target_width = 1;
             target_height = 1;
             while (target_width <= (width < 512 ? width : 512)) {
-                target_width += target_width;
+                target_width <<= 1;
             }
             target_width >>= 1;
             PCGraphicsPostEffectWidth = target_width;
             while (target_height <= (height < 512 ? height : 512)) {
-                target_height += target_height;
+                target_height <<= 1;
             }
             target_height >>= 1;
             PCGraphicsPostEffectHeight = target_height;
@@ -8324,11 +8324,11 @@ extern "C" {
             u32 width_power = 1;
             u32 height_power = 1;
             while (width_power <= (width < 512 ? width : 512)) {
-                width_power += width_power;
+                width_power <<= 1;
             }
             PCGraphicsPostEffectWidth = width_power >> 1;
             while (height_power <= (height < 512 ? height : 512)) {
-                height_power += height_power;
+                height_power <<= 1;
             }
             PCGraphicsPostEffectHeight = height_power >> 1;
         }
