@@ -1515,7 +1515,7 @@ void LoopCode(GAMEOBJECT *object, i32 jump_pressed, i32 unused, GAMEPAD *pad, i3
             loop_request = 1;
         }
     }
-    if (allow_loop == 0) {
+    if ((loop_request != 0 || turn_request != 0) && allow_loop == 0) {
         loop_request = 0;
         turn_request = 0;
     }
