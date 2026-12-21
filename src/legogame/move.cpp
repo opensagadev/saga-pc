@@ -8187,13 +8187,13 @@ void SetPodMergeAnims(ANIMPACKET *packet, i32 index) {
 }
 
 void Animate_POD(GAMEOBJECT *object) {
-    i8 index;
+    i32 index;
     f32 delta;
     f32 time;
     object->anim_packet.requested_animation = ACTION_IDLE;
     if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
-        index = object->player_index;
-        if (index != -1 && (object->id == id_ANAKINSPOD || object->id == id_ANAKINSPODGREEN)) {
+        if (object->player_index != -1 && (object->id == id_ANAKINSPOD || object->id == id_ANAKINSPODGREEN)) {
+            index = object->player_index;
             delta = (f32)((f64)FRAMETIME * 30.0);
             object->anim_packet.requested_animation = ACTION_IDLE;
             if (object->character_model->action_animations[1] != NULL) {
