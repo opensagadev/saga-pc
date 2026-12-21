@@ -7263,7 +7263,7 @@ address,symbol,size,ctype
 0x005c2000,?NuRndrPrimPosition@@YAXMMM@Z,51,"void __cdecl(f32,f32,f32)"
 0x5c2040,?Nu3dIncludesPushCoordinateSystem@@YAXH@Z,15,
 0x5c2050,_NuPrimPopCoordinateSystem3,28,
-0x5c2070,_fun_005c2070,10,
+0x5c2070,??0PC_POST_DATA_PORT_ENTRY@@QAE@XZ,10,
 0x5c2080,_fun_005c2080,1,
 0x5c2090,?NameEquals@PC_POST_DATA_PORT_ENTRY@@QAE_NPBD@Z,27,
 0x5c20b0,?AssignPort@PC_POST_DATA_PORT_ENTRY@@QAEXPBDPAX@Z,46,
@@ -7272,7 +7272,7 @@ address,symbol,size,ctype
 0x5c2100,?SetData@PC_POST_DATA_PORT_ENTRY@@QAEXPAX@Z,9,
 0x5c2110,?GetData@PC_POST_DATA_PORT_ENTRY@@QAEPAXXZ,3,
 0x5c2120,?ReleaseEntry@PC_POST_DATA_PORT_MANAGER@@QAEPAUPC_POST_DATA_PORT_ENTRY@@H@Z,18,
-0x5c2140,_fun_005c2140,17,
+0x5c2140,?SetEntryData@PC_POST_DATA_PORT_MANAGER@@QAEXHPAX@Z,17,
 0x5c2160,?GetEntryData@PC_POST_DATA_PORT_MANAGER@@QAEPAXH@Z,13,
 0x5c2170,_fun_005c2170,23,
 0x5c2190,?GetTargetTexture@PC_DEVICE_BACKEND@@QAEPAUGRAPHICS_RENDER_TEXTURE@@G@Z,15,
@@ -8139,8 +8139,8 @@ address,symbol,size,ctype
 0x5e5a40,??0?$LightObjectPool@Unurndrlibstate_s@@@@QAE@XZ,17,
 0x5e5a60,??0?$LightObjectPool@Unudisplaylistitem_s@@@@QAE@XZ,17,
 0x5e5a80,_PostShadowCopyVectors,200,cdecl
-0x5e5b50,_fun_005e5b50,8,
-0x5e5b60,_fun_005e5b60,8,
+0x5e5b50,?IsValid@?$PC_POST_DATA_PORT@PAUPC_FRAMEBUFFER@@@@QAE_NXZ,8,
+0x5e5b60,?IsValid@?$PC_POST_DATA_PORT@PAUPC_POST_BUFFER_PROXY@@@@QAE_NXZ,8,
 0x5e5b70,?SetOccupied@?$LightObjectPool@UPC_SPECIAL_SHADOW_LIGHT@@@@QAEXH_N@Z,44,
 0x5e5ba0,?IsOccupied@?$LightObjectPool@UPC_SPECIAL_SHADOW_LIGHT@@@@QAEHH@Z,30,
 0x5e5bc0,?IsOccupied@?$LightObjectPool@Unurndrlibstate_s@@@@QAEHH@Z,30,

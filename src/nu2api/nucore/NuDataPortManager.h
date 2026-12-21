@@ -10,6 +10,7 @@ struct PC_POST_DATA_PORT_ENTRY { // size 0x28
     char name[32];               // 0x04
     i32 references;              // 0x24
 
+    PC_POST_DATA_PORT_ENTRY();
     bool NameEquals(const char *other);
     void AssignPort(const char *other, void *value);
     void PortReleaseReference();
@@ -22,6 +23,7 @@ struct PC_POST_DATA_PORT_MANAGER {        // size 0x2800
     PC_POST_DATA_PORT_ENTRY entries[256]; // 0x0000
     PC_POST_DATA_PORT_MANAGER();
     PC_POST_DATA_PORT_ENTRY *ReleaseEntry(i32 index);
+    void SetEntryData(i32 index, void *data);
     void *GetEntryData(i32 index);
     ~PC_POST_DATA_PORT_MANAGER();
     i32 Register(const char *name, void *data);
@@ -37,10 +39,14 @@ template <class T> struct PC_POST_DATA_PORT { // size 0x8
     }
 
     ~PC_POST_DATA_PORT() {
-        if (index >= 0) {
+        if (IsValid()) {
             PC_POST_DATA_PORT_ENTRY *entry = &manager->entries[index];
             --entry->references;
         }
+    }
+
+    bool IsValid() {
+        return index >= 0;
     }
 
     void Set(T data) {
@@ -57,7 +63,7 @@ template <class T> struct PC_POST_DATA_PORT { // size 0x8
     }
 
     void Attach(const char *name, T data, PC_POST_DATA_PORT_MANAGER *owner) {
-        if (index >= 0) {
+        if (IsValid()) {
             PC_POST_DATA_PORT_ENTRY *entry = &manager->entries[index];
             --entry->references;
         }

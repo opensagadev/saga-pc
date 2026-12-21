@@ -1166,6 +1166,10 @@ extern "C" void NuPrimPopCoordinateSystem3(void) {
     NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[--NuPrimCSPos]);
 }
 
+PC_POST_DATA_PORT_ENTRY::PC_POST_DATA_PORT_ENTRY() {
+    references = 0;
+}
+
 extern "C" void fun_005c2080(void) {
 }
 
@@ -1199,6 +1203,10 @@ PC_POST_DATA_PORT_ENTRY *PC_POST_DATA_PORT_MANAGER::ReleaseEntry(i32 index) {
     PC_POST_DATA_PORT_ENTRY *entry = &entries[index];
     --entry->references;
     return entry;
+}
+
+void PC_POST_DATA_PORT_MANAGER::SetEntryData(i32 index, void *data) {
+    entries[index].data = data;
 }
 
 void *PC_POST_DATA_PORT_MANAGER::GetEntryData(i32 index) {
@@ -17268,11 +17276,6 @@ extern "C" void NuPostEffectRender(PC_FRAMEBUFFER *output) {
 }
 
 PC_POST_DATA_PORT_MANAGER::PC_POST_DATA_PORT_MANAGER() {
-    PC_POST_DATA_PORT_ENTRY *entry = entries;
-    for (i32 i = 255; i >= 0; --i) {
-        entry->references = 0;
-        ++entry;
-    }
 }
 
 extern "C" {
