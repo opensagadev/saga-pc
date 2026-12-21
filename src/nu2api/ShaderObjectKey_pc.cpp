@@ -79,28 +79,28 @@ extern "C" void NuShaderObjectKeyGenerate3(u32 *key, const PC_SHADER_MATERIAL_FI
     block.bytes[0x21] = filter->first_path != 0;
     block.bytes[0x23] = filter->second_path != 0;
     block.bytes[0x22] = filter->deferred_path != 0;
-    block.bytes[0x15] = filter->LayerBit(0) || filter->LayerBit(1) ? desc->sampler_indices[0] : 0;
+    block.bytes[0x15] = PC_SHADER_FILTER_LAYER_BIT(filter, 0) || PC_SHADER_FILTER_LAYER_BIT(filter, 1) ? desc->sampler_indices[0] : 0;
     block.bytes[0x16] =
         (u8)(filter->variant == 0 ? filter->descriptor->specular_map_tid > filter->parameter : 0) ? desc->sampler_indices[1] : 0;
     block.bytes[0x17] = filter->HasDiffuse(0) != 0;
     block.bytes[0x18] = filter->HasDiffuse(1) ? desc->sampler_indices[2] : 0;
     block.bytes[0x19] = filter->HasDiffuse(2) ? desc->sampler_indices[3] : 0;
     block.bytes[0x1a] = filter->HasDiffuse(3) ? desc->sampler_indices[4] : 0;
-    block.bytes[0x1b] = filter->LayerBit(13) || filter->LayerBit(14) ? desc->sampler_indices[5] : 0;
+    block.bytes[0x1b] = PC_SHADER_FILTER_LAYER_BIT(filter, 13) || PC_SHADER_FILTER_LAYER_BIT(filter, 14) ? desc->sampler_indices[5] : 0;
     block.bytes[0x1c] = filter->HasLayer(1) ? desc->blend_ops[0] : 0;
     block.bytes[0x1d] = filter->HasLayer(2) ? desc->blend_ops[1] : 0;
     block.bytes[0x1e] = filter->HasLayer(3) ? desc->blend_ops[2] : 0;
     block.bytes[0x20] = 1;
     block.bytes[0x1f] = 1;
-    if (filter->LayerBit(0) && filter->descriptor->lightmap_tids[1] > filter->parameter) {
+    if (PC_SHADER_FILTER_LAYER_BIT(filter, 0) && filter->descriptor->lightmap_tids[1] > filter->parameter) {
         block.bytes[0x24] = 2;
     } else {
-        block.bytes[0x24] = (filter->LayerBit(1) && filter->descriptor->lightmap_tids[1] > filter->parameter) != 0;
+        block.bytes[0x24] = (PC_SHADER_FILTER_LAYER_BIT(filter, 1) && filter->descriptor->lightmap_tids[1] > filter->parameter) != 0;
     }
-    if (filter->LayerBit(20) && filter->descriptor->lightmap_tids[0] > filter->parameter) {
+    if (PC_SHADER_FILTER_LAYER_BIT(filter, 20) && filter->descriptor->lightmap_tids[0] > filter->parameter) {
         block.bytes[0x25] = 2;
     } else {
-        block.bytes[0x25] = (filter->LayerBit(20) && filter->descriptor->lightmap_tids[0] <= filter->parameter) != 0;
+        block.bytes[0x25] = (PC_SHADER_FILTER_LAYER_BIT(filter, 20) && filter->descriptor->lightmap_tids[0] <= filter->parameter) != 0;
     }
     block.bytes[0x26] = filter->descriptor->extra_texture > 0;
     block.bytes[0x27] = filter->descriptor->environment_texture > 0;

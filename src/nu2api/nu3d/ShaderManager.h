@@ -36,6 +36,9 @@
 #define PC_SHADER_LAYER_LEGO 0x40000000            /* LEGO */
 #define PC_SHADER_LAYER_PRELIGHT_FX 0x80000000     /* PRELIGHT_FX */
 
+/* One layer bit of a filter's descriptor as 0 or 1; always 0 for a variant (shadow) filter. */
+#define PC_SHADER_FILTER_LAYER_BIT(filter, bit) (u8)((filter)->variant == 0 ? ((filter)->descriptor->layer_flags >> (bit)) & 1 : 0)
+
 /* Shader uniform semantics: the index of a uniform in ShaderUniformRecords, named after its record's vertex or
  * fragment name (without vs_/fs_), as NuShaderManagerSetfv, NuShaderObjectSetElementsfv and the material update take it. */
 #define SHADER_UNIFORM_AMBIENT_COLOR 0
@@ -234,10 +237,6 @@ struct PC_SHADER_MATERIAL_FILTER {
 
     // Inline forms of the layer and type predicates (the shader key generator inlines these; the out-of-line ones
     // above reread the descriptor the same way).
-    __forceinline u8 LayerBit(i32 bit) const {
-        return (u8)(variant == 0 ? (descriptor->layer_flags >> bit) & 1 : 0);
-    }
-
     __forceinline bool IsPlainType() const {
         return variant == 0 && (descriptor->flags & 0x80000000) && (descriptor->flags & 0x800000) == 0;
     }

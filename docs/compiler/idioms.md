@@ -565,6 +565,11 @@ in a local of its own, `Action_FaceLocator`; an expression more in front of the 
 - `movzx eax, word [p+N]; test al, 1; ...; test al, 8` where ours reads `mov al, byte [p+N]` is two
   members of one `u16` bitfield in one condition (`path_info->on_path && !path_info->narrow_path`); the
   mask tests of a `u8` view (`(flags & 1) != 0 && (flags & 8) == 0`) load the byte (`TerrainPlayer`).
+- `mov eax, [m]; shr eax, N; and eax, 1; je` (or `shr eax, 0x1f; test al, al`) where ours has
+  `test [m], mask` is a flag read as a value: `(u8)(filter->variant == 0 ? (flags >> N) & 1 : 0)`
+  (`PC_SHADER_FILTER_LAYER_BIT`), not `filter->variant == 0 && (flags & mask)`; a 1-bit bitfield member
+  still gives the mask test. The ternary also has no `&&`, so calls after it keep a higher inline site
+  weight (`ShaderBuilderGen::Configure`: the last `HasLayerFlag4` site inlines only with the value form).
 - `fld`/`fstp` against our `mov` for a float member is member-wise float assignment against a struct or
   integer copy, and the reverse.
 - `mov r, [m]; mov [esp+N], r; fild [esp+N]` against our `fild [m]`: the integer was read into a local

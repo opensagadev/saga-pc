@@ -237,23 +237,21 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
     if (filter->descriptor->vertex_format & 0x1000000) {
         definitions->AddDefinition("FUNC_WATERCOEF", "WATERCOEF_AMPLITUDE", 1);
     }
-    if (filter->variant == 0 && (filter->descriptor->layer_flags & PC_SHADER_LAYER_PARALLAX_MAP)) {
+    if (PC_SHADER_FILTER_LAYER_BIT(filter, 1)) {
         used_uvs[descriptor->sampler_indices[0] - 1] = 1;
         definitions->AddDefinition("SURFACE_UVSET", uv_names[descriptor->sampler_indices[0] - 1], 1);
         definitions->AddDefinition("SURFACE_TYPE", "SURFACE_PARALLAX_MAP", 0);
-    } else if (filter->variant == 0 && (filter->descriptor->layer_flags & PC_SHADER_LAYER_NORMAL_MAP)) {
+    } else if (PC_SHADER_FILTER_LAYER_BIT(filter, 0)) {
         used_uvs[descriptor->sampler_indices[0] - 1] = 1;
         definitions->AddDefinition("SURFACE_UVSET", uv_names[descriptor->sampler_indices[0] - 1], 1);
         definitions->AddDefinition("SURFACE_TYPE", "SURFACE_NORMAL_MAP", 0);
     } else {
         definitions->AddDefinition("SURFACE_TYPE", "SURFACE_SMOOTH", 0);
     }
-    if (filter->variant == 0 && (filter->descriptor->layer_flags & PC_SHADER_LAYER_PARALLAX_MAP) &&
-        filter->descriptor->lightmap_tids[1] > filter->parameter) {
+    if (PC_SHADER_FILTER_LAYER_BIT(filter, 1) && filter->descriptor->lightmap_tids[1] > filter->parameter) {
         definitions->AddDefinition("SURFACE_TYPE2", "SURFACE_PARALLAX_MAP", 0);
         definitions->AddDefinition("LAYER1_UVSET", uv_names[descriptor->sampler_indices[2] - 1], 1);
-    } else if (filter->variant == 0 && (filter->descriptor->layer_flags & PC_SHADER_LAYER_NORMAL_MAP) &&
-               filter->descriptor->lightmap_tids[1] > filter->parameter) {
+    } else if (PC_SHADER_FILTER_LAYER_BIT(filter, 0) && filter->descriptor->lightmap_tids[1] > filter->parameter) {
         definitions->AddDefinition("SURFACE_TYPE2", "SURFACE_NORMAL_MAP", 0);
         definitions->AddDefinition("LAYER1_UVSET", uv_names[descriptor->sampler_indices[2] - 1], 1);
     } else {
@@ -327,7 +325,7 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
         } else {
             definitions->AddDefinition("LIGHTING_STAGE", filter->HasPhongLighting() ? "LIGHTING_PHONG" : "LIGHTING_LAMBERT", 0);
         }
-    } else if (filter->variant == 0 && (filter->descriptor->layer_flags & PC_SHADER_LAYER_PRELIGHT_FX)) {
+    } else if (PC_SHADER_FILTER_LAYER_BIT(filter, 31)) {
         definitions->AddDefinition("PRELIGHT_FX", NULL, 0);
         if (filter->HasPhongLighting() || filter->HasLayerFlag4()) {
             definitions->AddDefinition("PRELIGHT_FX_LIVE_SPECULAR", NULL, 0);
@@ -399,12 +397,10 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
         } else {
             definitions->AddDefinition("SPECULAR_SPECULARENABLE", NULL, 0);
         }
-        if (filter->variant == 0 && (filter->descriptor->layer_flags & PC_SHADER_LAYER_REFLECTIVITY2) &&
-            filter->descriptor->lightmap_tids[0] > filter->parameter) {
+        if (PC_SHADER_FILTER_LAYER_BIT(filter, 20) && filter->descriptor->lightmap_tids[0] > filter->parameter) {
             definitions->AddDefinition("REFLECTIVITY_STAGE2", NULL, 0);
             definitions->AddDefinition("LAYER1_UVSET", uv_names[descriptor->sampler_indices[2] - 1], 1);
-        } else if (filter->variant == 0 && (filter->descriptor->layer_flags & PC_SHADER_LAYER_REFLECTIVITY2) &&
-                   filter->descriptor->lightmap_tids[0] <= filter->parameter) {
+        } else if (PC_SHADER_FILTER_LAYER_BIT(filter, 20) && filter->descriptor->lightmap_tids[0] <= filter->parameter) {
             definitions->AddDefinition("REFLECTIVITY_STAGE2", NULL, 0);
             definitions->AddDefinition("SPECULAR_SPECULARENABLE2", NULL, 0);
         }
@@ -435,11 +431,11 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
         if ((filter->descriptor->vertex_format & 0xc) &&
             !(filter->variant == 0 && (i32)filter->descriptor->flags < 0 && (filter->descriptor->flags & 0x800000)) &&
             !(filter->variant == 0 && (i32)filter->descriptor->flags < 0 && !(filter->descriptor->flags & 0x800000)) &&
-            !(filter->variant == 0 && (filter->descriptor->layer_flags & PC_SHADER_LAYER_PRELIGHT_FX))) {
+            !PC_SHADER_FILTER_LAYER_BIT(filter, 31)) {
             definitions->AddDefinition("NORMAL_OUTPUT_NOT_NULL", NULL, 0);
         }
     }
-    if (filter->variant == 0 && (filter->descriptor->layer_flags & PC_SHADER_LAYER_GLOW)) {
+    if (PC_SHADER_FILTER_LAYER_BIT(filter, 16)) {
         definitions->AddDefinition("GLOW_OUTPUT", "1", 1);
     }
     if (filter->deferred_path) {

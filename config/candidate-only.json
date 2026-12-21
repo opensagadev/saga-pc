@@ -377,11 +377,6 @@
    "kind": "function"
   },
   {
-   "unit": "src/nu2api/ShaderObjectKey_pc.cpp",
-   "symbol": "?LayerBit@PC_SHADER_MATERIAL_FILTER@@QBEEH@Z",
-   "kind": "function"
-  },
-  {
    "unit": "src/nu2api/nu3d_pc_includes.cpp",
    "symbol": "_PCGraphicsSetTextureFilter",
    "kind": "function"
