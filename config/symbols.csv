@@ -22336,6 +22336,8 @@ address,symbol,size,ctype
 0x763d34,__real@3eaaaaab,4,const f32
 0x763d38,__real@3f8147ae,4,const f32
 0x763d3c,__real@3f7d70a4,4,const f32
+0x763d40,??_C@_09FMJLAIFO@Radius?5?$DN?5?$AA@,10,
+0x763d4c,??_C@_0M@PBMLAPHE@Snap?5Radius?$AA@,12,
 0x763d58,__real@c61c4000,4,const f32
 0x763d60,__real@3f647ae160000000,8,const f64
 0x763d68,__real@3ee4f8b580000000,8,const f64
@@ -39789,6 +39791,7 @@ address,symbol,size,ctype
 0x805a60,legoapi/players.cpp:_VuVec_Zero,16,const VuVec
 0x805a70,legoapi/pushblocks.cpp:__bad_alloc_Message,4,const char *
 0x805a74,_PushBlockGapEpsilon,4,f32
+0x805a78,?dat_00805a78@@3PAPBDA,8,const char *[2]
 0x805a80,_dat_00805a80,8,u8[8]
 0x805a88,_outputName,13,
 0x805aa0,legoapi/pushblocks.cpp:_VuVec_X,16,const VuVec

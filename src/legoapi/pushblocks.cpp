@@ -50,6 +50,7 @@ extern "C" {
     i32 PushBlockHintId = -1;
 }
 static f32 PushBlockGapEpsilon = 0.00999999978f;
+const char *dat_00805a78[2] = {"Snap Radius", "Radius = "};
 
 extern "C" ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 extern "C" char *PushBlocksName;
