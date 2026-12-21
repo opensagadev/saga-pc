@@ -1330,7 +1330,7 @@ void MoveGameCamera(GAMECAMERA *camera) {
                         object = Player[i];
                         if (object->pod_boost_timer > 0.0f && WORLD->area != NULL &&
                             (WORLD->area == PODRACE_ADATA || WORLD->area == PODSPRINT_ADATA)) {
-                            camera_shake = object->pod_boost_timer * CamPodShakeScale;
+                            camera_shake = Player[i]->pod_boost_timer * CamPodShakeScale;
                             break;
                         }
                     }
