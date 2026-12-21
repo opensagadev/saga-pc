@@ -232,6 +232,10 @@ extern "C" {
         v->x = v->y = v->z = 0.0f;
     }
 
+    static void EdtoolsallVecMtxTransform(NUVEC *result, const NUVEC *v, const NUMTX *matrix) {
+        NuVecMtxTransform(result, v, matrix);
+    }
+
     void fun_00617ca0(void) {
     }
 
@@ -5471,8 +5475,8 @@ static void RndrVtxLine3d(NUMTX *matrix, NURND_VERTEX3D *vertices) {
             matrix_copy = *transform;
             transform = &matrix_copy;
         }
-        NuVecMtxTransform(&first, &first, transform);
-        NuVecMtxTransform(&second, &second, transform);
+        EdtoolsallVecMtxTransform(&first, &first, transform);
+        EdtoolsallVecMtxTransform(&second, &second, transform);
     }
     NuRndrLine3dDbg(first.x, first.y, first.z, second.x, second.y, second.z, vertices[0].colour);
 }

@@ -9623,7 +9623,7 @@ address,symbol,size,ctype
 0x617c40,_EdtoolsallVuAngleDifference,22,"i32 __cdecl(i32,i32)"
 0x617c60,_EdcamVecZero,11,void __cdecl(NUVEC *)
 0x617c70,gameapi/edtoolsall.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x617c90,_fun_00617c90,16,
+0x617c90,_EdtoolsallVecMtxTransform,16,
 0x617ca0,_fun_00617ca0,1,
 0x00617cb0,_EduiPrimSetColour,108,void (i32)
 0x617d20,_EduiPushCoordinateSystem,15,
@@ -10221,7 +10221,7 @@ address,symbol,size,ctype
 0x634080,?RtlVuVecLengthSq@@YAMABUVuVec@@@Z,33,static f32 (const VuVec &)
 0x6340b0,?RtlVuVecLength@@YAMABUVuVec@@@Z,46,static f32 (const VuVec &)
 0x6340e0,?RtlHelperCopyMtx@@YAXPAUnumtx_s@@PBU1@@Z,95,
-0x634140,_fun_00634140,16,
+0x634140,?RtlVecMtxTransform@@YAXPAUnuvec_s@@PBU1@PBUnumtx_s@@@Z,16,
 0x634150,?fun_00634150@@YAXAAUVuMtx@@ABUVuVec@@@Z,29,"static void (VuMtx &, const VuVec &); native translation-row helper"
 0x634170,?Length@VuVec@@QAEMXZ,46,
 0x6341a0,?SetTranslation@VuMtx@@QAEXABUVuVec@@@Z,35,
@@ -10271,8 +10271,8 @@ address,symbol,size,ctype
 0x634530,??0EdBitControl@@QAE@IPAUItem@EdEnumControl@@@Z,25,
 0x634550,??3EdBitControl@@SAXPAX@Z,18,
 0x634570,??1EdBitControl@@UAE@XZ,7,
-0x634580,_fun_00634580,18,
-0x6345a0,_fun_006345a0,18,
+0x634580,??2EdRefRTL@@SAPAXI@Z,18,
+0x6345a0,??2EdRefFog@@SAPAXI@Z,18,
 0x6345c0,??0ClassObject@@QAE@PAUEdClass@@PAX@Z,25,
 0x6345e0,??0RTLHelper@@QAE@XZ,17,
 0x634600,??1RTLHelper@@UAE@XZ,7,

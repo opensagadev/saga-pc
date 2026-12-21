@@ -343,7 +343,12 @@ copies `*this` to a hidden result, checks the container and steps the pointer (`
 counterpart of Android's `NuShaderProgramSetVertexParamfv`/`SetFragmentParamfv`: callers pass the count
 in floats (16 for a matrix, 4 for a vector) and the call inlines to the register count. Tiny eax-argument
 copies `add [eax+4],-1` and `mov eax,[eax]` in a unit that handles `NuShaderObject`s are static
-reference-count and marker helpers on it.
+reference-count and marker helpers on it. A 16-byte copy with eax and ecx arguments that pushes a
+stack argument, ecx and eax for `NuVecMtxTransform` is the unit's own static transform wrapper
+(`Nu3dIncludesVecMtxTransform`, `RtlVecMtxTransform`, `EdtoolsallVecMtxTransform`), used by the line-draw
+helper that transforms both end points. An uncalled `AllocPool(size, 1)` copy among a unit's editor
+classes is a class-scope `operator new` of a class the unit allocates (`EdRefRTL`, `EdRefFog`), even
+when its base already has one.
 
 **I49: `fabs` on a float in a C++ unit is the float overload.** Under C++ `<math.h>` adds inline `float
 fabs(float)` and `fabsf`, which leave COMDATs (`?fabs@@YAMM@Z`, `_fabsf`). Retail's uncalled `NuFabs`

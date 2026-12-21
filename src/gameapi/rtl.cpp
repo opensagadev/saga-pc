@@ -214,6 +214,10 @@ FogHelper theFogHelper;
  * (0x80000002 up) instead of a byte offset. */
 class EdRefRTL : public EdRef {
   public:
+    static void *operator new(size_t size) {
+        return theMemoryManager.AllocPool(size, 1);
+    }
+
     EdRefRTL(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *member_control)
         : EdRef(type_name, member_name, offset, member_size, member_attributes, member_control, 0) {
     }
@@ -236,6 +240,10 @@ extern "C" {
  * vectors, alphas and the low-quality density as 0..1 against 128. */
 class EdRefFog : public EdRef {
   public:
+    static void *operator new(size_t size) {
+        return theMemoryManager.AllocPool(size, 1);
+    }
+
     EdRefFog(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *member_control)
         : EdRef(type_name, member_name, offset, member_size, member_attributes, member_control, 0) {
     }
@@ -771,6 +779,10 @@ static void RtlHelperCopyMtx(NUMTX *dst, const NUMTX *src) {
     dst->m31 = src->m31;
     dst->m32 = src->m32;
     dst->m33 = src->m33;
+}
+
+static void RtlVecMtxTransform(NUVEC *result, const NUVEC *v, const NUMTX *matrix) {
+    NuVecMtxTransform(result, v, matrix);
 }
 
 f32 VuVec::Length() {
@@ -4150,8 +4162,8 @@ extern "C" {
                 matrix_copy = *transform;
                 transform = &matrix_copy;
             }
-            NuVecMtxTransform(&first, &first, transform);
-            NuVecMtxTransform(&second, &second, transform);
+            RtlVecMtxTransform(&first, &first, transform);
+            RtlVecMtxTransform(&second, &second, transform);
         }
         NuRndrLine3dDbg(first.x, first.y, first.z, second.x, second.y, second.z, vertices[0].colour);
     }
