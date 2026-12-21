@@ -1,3 +1,4 @@
+#include <new>
 #include "legoapi/items/fx/ripples.h"
 #include "legoapi/legoapi_types.h"
 #include "legoapi/misc/gamemain.h"

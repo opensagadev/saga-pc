@@ -1,3 +1,4 @@
+#include <new>
 #include "gameapi/edtools/edui.h"
 #include "gameframework/saveload.h"
 #include "globals.h"

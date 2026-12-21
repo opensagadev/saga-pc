@@ -36,7 +36,10 @@ mapped data predicts it, and otherwise in link order between two such placed set
 a swapped placement changes no matched byte. Sets with no unit yet stay as `dat_` rows
 in `src/unreferenced_data.c`. An unmapped `VuVecSet` copy at the start of a unit (next to its
 `XxxNuError` hook) together with such a `dat_` set in that unit's data means the unit defined the
-constants (`TTNetwork.cpp`, `NetStats.cpp`, `Refpack.cpp`). A missing definition
+constants (`TTNetwork.cpp`, `NetStats.cpp`, `Refpack.cpp`). Likewise a pointer to the
+`"bad allocation"` literal as the first word of a unit's `.data` is `<exception>`'s static
+`_bad_alloc_Message`: the unit included `<new>` (`faders.cpp`, `techno.cpp`), and the row is
+`legoapi/faders.cpp:__bad_alloc_Message`. A missing definition
 means the entry is unimplemented. Multiple definitions of one mapped symbol are
 compared independently, and all must match for that entry to count. A linker name
 mapped to multiple original addresses produces an ambiguous relocation binding;

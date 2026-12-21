@@ -1,3 +1,4 @@
+#include <new>
 #include "decomp.h"
 #include "globals.h"
 #include "legoapi/gizmo/base/gizactions.h"

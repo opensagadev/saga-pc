@@ -298,11 +298,6 @@
   },
   {
    "unit": "src/gameapi/rtl.cpp",
-   "symbol": "__bad_alloc_Message",
-   "kind": "data"
-  },
-  {
-   "unit": "src/gameapi/rtl.cpp",
    "symbol": "??0?$EdValueControl@H@@QAE@XZ",
    "kind": "function"
   },
