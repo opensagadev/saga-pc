@@ -6521,7 +6521,7 @@ address,symbol,size,ctype
 0x5a2fd0,_Pulses_Reset,121,void __cdecl(LEVEL_SFX_PULSE *)
 0x5a3050,_Pulses_Update,1024,void __cdecl(LEVEL_SFX_PULSE *)
 0x5a3450,_Pulses_AddSfx,158,"void __cdecl (LEVEL_SFX_PULSE *, i32 *, i32 *, i32)"
-0x5a34f0,_fun_005a34f0,28,
+0x5a34f0,legoapi/streaks.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5a3510,?StreakNodeFree@@YAXPAUSTREAK_NODE@@PAUSTREAK_HEADER@@@Z,62,
 0x5a3550,?StreakNodeAlloc@@YAPAUSTREAK_NODE@@PAUSTREAK_HEADER@@@Z,40,
 0x5a3580,?StreakHeaderFree@@YAXPAUSTREAK_HEADER@@@Z,61,
@@ -11902,7 +11902,7 @@ address,symbol,size,ctype
 0x698fd0,_fun_00698fd0,5,
 0x698fe0,_fun_00698fe0,1,
 0x698ff0,_NuStreamNuError,1,
-0x699000,_fun_00699000,28,
+0x699000,nu2api/nustream.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x699020,_NustreamOvHeaderFseekWrap,32,
 0x699040,?FormatDiffers@SoundQueue@@QAEHPBUtWAVEFORMATEX@@@Z,38,
 0x699070,?SetFormat@SoundQueue@@QAEHPBUtWAVEFORMATEX@@@Z,266,"i32 __thiscall(SoundQueue *,const WAVEFORMATEX *)"
@@ -39690,7 +39690,12 @@ address,symbol,size,ctype
 0x8058f0,legoapi/ripples.cpp:_VuVec_Down,16,const VuVec
 0x805900,legoapi/ripples.cpp:_VuVec_Zero,16,const VuVec
 0x805910,_dat_00805910,4,const char *
-0x805914,_dat_00805914,108,u8[108]
+0x805920,legoapi/streaks.cpp:_VuVec_X,16,const VuVec
+0x805930,legoapi/streaks.cpp:_VuVec_Y,16,const VuVec
+0x805940,legoapi/streaks.cpp:_VuVec_Z,16,const VuVec
+0x805950,legoapi/streaks.cpp:_VuVec_Up,16,const VuVec
+0x805960,legoapi/streaks.cpp:_VuVec_Down,16,const VuVec
+0x805970,legoapi/streaks.cpp:_VuVec_Zero,16,const VuVec
 0x805980,_dat_00805980,4,const char *
 0x805984,_StreakAlphaScale,4,f32
 0x805990,legoapi/pulses.cpp:_VuVec_X,16,const VuVec
@@ -40480,7 +40485,12 @@ address,symbol,size,ctype
 0x00810b34,_TerrPlatScanDist,4,f32
 0x00810b38,_SkinFlipTab,32,i32[8]
 0x810b58,_errstr,28,const char *[7]
-0x810b74,_dat_00810b74,108,u8[108]
+0x810b80,gameapi/gameliball.cpp:_VuVec_X,16,const VuVec
+0x810b90,gameapi/gameliball.cpp:_VuVec_Y,16,const VuVec
+0x810ba0,gameapi/gameliball.cpp:_VuVec_Z,16,const VuVec
+0x810bb0,gameapi/gameliball.cpp:_VuVec_Up,16,const VuVec
+0x810bc0,gameapi/gameliball.cpp:_VuVec_Down,16,const VuVec
+0x810bd0,gameapi/gameliball.cpp:_VuVec_Zero,16,const VuVec
 0x810be0,_DebrisDmaCleanupIndex,4,i32
 0x810bf0,_PCMusicDuckOverride,4,f32
 0x810bf4,_NuMusicVoiceStatusText,32,const char *[8]
@@ -40515,25 +40525,25 @@ address,symbol,size,ctype
 0x810e10,nu2api/nusound3/pc/nusound.cpp:_VuVec_Up,16,const VuVec
 0x810e20,nu2api/nusound3/pc/nusound.cpp:_VuVec_Down,16,const VuVec
 0x810e30,nu2api/nusound3/pc/nusound.cpp:_VuVec_Zero,16,const VuVec
-0x810e80,nu2api/wavreader.cpp:_VuVec_X,16,const VuVec
-0x810e90,nu2api/wavreader.cpp:_VuVec_Y,16,const VuVec
-0x810ea0,nu2api/wavreader.cpp:_VuVec_Z,16,const VuVec
-0x810eb0,nu2api/wavreader.cpp:_VuVec_Up,16,const VuVec
-0x810ec0,nu2api/wavreader.cpp:_VuVec_Down,16,const VuVec
-0x810ed0,nu2api/wavreader.cpp:_VuVec_Zero,16,const VuVec
+0x810e80,nu2api/nustream.cpp:_VuVec_X,16,const VuVec
+0x810e90,nu2api/nustream.cpp:_VuVec_Y,16,const VuVec
+0x810ea0,nu2api/nustream.cpp:_VuVec_Z,16,const VuVec
+0x810eb0,nu2api/nustream.cpp:_VuVec_Up,16,const VuVec
+0x810ec0,nu2api/nustream.cpp:_VuVec_Down,16,const VuVec
+0x810ed0,nu2api/nustream.cpp:_VuVec_Zero,16,const VuVec
 0x810ee0,??_R0?AVWavReader@@@8,24,MSVC RTTI type descriptor for WavReader
-0x810f00,nu2api/oggreader.cpp:_VuVec_X,16,const VuVec
-0x810f10,nu2api/oggreader.cpp:_VuVec_Y,16,const VuVec
-0x810f20,nu2api/oggreader.cpp:_VuVec_Z,16,const VuVec
-0x810f30,nu2api/oggreader.cpp:_VuVec_Up,16,const VuVec
-0x810f40,nu2api/oggreader.cpp:_VuVec_Down,16,const VuVec
-0x810f50,nu2api/oggreader.cpp:_VuVec_Zero,16,const VuVec
-0x810fa0,gameapi/gameliball.cpp:_VuVec_X,16,const VuVec
-0x810fb0,gameapi/gameliball.cpp:_VuVec_Y,16,const VuVec
-0x810fc0,gameapi/gameliball.cpp:_VuVec_Z,16,const VuVec
-0x810fd0,gameapi/gameliball.cpp:_VuVec_Up,16,const VuVec
-0x810fe0,gameapi/gameliball.cpp:_VuVec_Down,16,const VuVec
-0x810ff0,gameapi/gameliball.cpp:_VuVec_Zero,16,const VuVec
+0x810f00,nu2api/wavreader.cpp:_VuVec_X,16,const VuVec
+0x810f10,nu2api/wavreader.cpp:_VuVec_Y,16,const VuVec
+0x810f20,nu2api/wavreader.cpp:_VuVec_Z,16,const VuVec
+0x810f30,nu2api/wavreader.cpp:_VuVec_Up,16,const VuVec
+0x810f40,nu2api/wavreader.cpp:_VuVec_Down,16,const VuVec
+0x810f50,nu2api/wavreader.cpp:_VuVec_Zero,16,const VuVec
+0x810fa0,nu2api/oggreader.cpp:_VuVec_X,16,const VuVec
+0x810fb0,nu2api/oggreader.cpp:_VuVec_Y,16,const VuVec
+0x810fc0,nu2api/oggreader.cpp:_VuVec_Z,16,const VuVec
+0x810fd0,nu2api/oggreader.cpp:_VuVec_Up,16,const VuVec
+0x810fe0,nu2api/oggreader.cpp:_VuVec_Down,16,const VuVec
+0x810ff0,nu2api/oggreader.cpp:_VuVec_Zero,16,const VuVec
 0x00811000,??_R0?AVOggReader@@@8,24,
 0x811018,_OV_CALLBACKS_DEFAULT,16,
 0x811028,_OV_CALLBACKS_NOCLOSE,16,

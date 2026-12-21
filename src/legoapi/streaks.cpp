@@ -5,7 +5,10 @@
 #include "nu2api/nu3d/numtl.h"
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/nu3d/nutex.h"
+#include "nu2api/nucore/nuvuvec.h"
 #include "nu2api/numath/nuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 extern "C" {
     STREAK_NODE StreakNodes[128] = {0};
     NUMTL *streakmtl_ref = 0;

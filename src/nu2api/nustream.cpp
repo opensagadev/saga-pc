@@ -12,6 +12,9 @@
 #include "nu2api/oggreader.h"
 #include <stdio.h>
 #include "nu2api/nu3d/nushaderobject.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 SoundVoiceManagerPC::~SoundVoiceManagerPC() {
     i32 i;
