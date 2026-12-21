@@ -1746,9 +1746,11 @@ i32 GizForce_FindBestForceTarget(void *system_ptr, GAMEOBJECT *object) {
         }
         if (oldest != NULL) {
             los->queried_at[oldest->index] = LevelTimer.update_count;
-            visible = 1;
-            if (oldest->force->config_flags & GIZFORCE_CONFIG_LINE_OF_SIGHT) {
+            if (!(oldest->force->config_flags & GIZFORCE_CONFIG_LINE_OF_SIGHT)) {
+                object->player.gizforce_los_info->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
+            } else {
                 object->player.gizforce_los_info->clear_bits[oldest->index >> 5] &= ~(1u << (oldest->index & 31));
+                visible = 1;
                 if (oldest->animation != NULL) {
                     NUVEC *draw_position = NuSpecialGetDrawPos(&oldest->animation->special);
                     NuVecSub(&direction, draw_position, &object->collision_position);
@@ -1775,9 +1777,9 @@ i32 GizForce_FindBestForceTarget(void *system_ptr, GAMEOBJECT *object) {
                         }
                     }
                 }
-            }
-            if (visible) {
-                object->player.gizforce_los_info->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
+                if (visible) {
+                    object->player.gizforce_los_info->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
+                }
             }
         }
     }
