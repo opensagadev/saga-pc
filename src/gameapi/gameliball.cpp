@@ -14559,10 +14559,10 @@ extern "C" {
         f32 temp;
         f32 absolute_x;
         f32 absolute_z;
-        normal.y = 0.0f;
         if (WallSplCount == 0) {
             return hit;
         }
+        normal.y = 0.0f;
         for (i32 i = 0; i < WallSplCount; i += 2) {
             if (!(NU_FABS_COPY(TerI->position.x - WallSplList[i].position.x, temp, absolute_x) < 64.0f &&
                   NU_FABS_COPY(TerI->position.z - WallSplList[i].position.z, temp, absolute_z) < 64.0f)) {

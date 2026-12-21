@@ -750,6 +750,14 @@ destructor used: retail keeps `MessageData::DropReference` next to `~NETMESSAGE`
 **I86: shape differences that show in the call, branch and access counts.** Each of these was found
 from `fingerprint.py` before any register work, on a function of 2 KB or more.
 
+- Retail compares with the register of a tested value (`cmp byte [p+1], bl`) where ours compares with the
+  literal: VC8 propagates a tested constant only into the variable that was tested. Retail tested another
+  expression of the same value (`*p == '&'`) and compared the variable (`p[1] == token`)
+  (`ShaderLexicalReader::Next`; the arms then become identical and merge, so it is not landed there).
+- Retail stores a field, stores it again and re-reads the source of the second store where ours forwards
+  the value and drops the first store: the second store's source is read through another pointer that may
+  alias (`cross->matrix.m12 = crosses[i].matrix.m02` reproduces it in `DogfightResetCrosses`).
+
 - One more `cmp reg, -1` in retail after a chain of validity or index tests: the value was selected into
   an `int` by `if / else if / else x = -1` (or a copy set to -1 inside nested ifs) and tested against -1
   once (`Bolt_Shoot`, `Grapple_MoveCode`).
