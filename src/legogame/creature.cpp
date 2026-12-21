@@ -518,9 +518,8 @@ void ResetPlayerAI(GAMEOBJECT *object) {
     object->helper_wait = 0;
     object->creature_flags = 0;
     object->helper_retry_delay = 0;
-    object->can_use_object = NULL;
-    object->use_action_word = 0;
-    object->use_action_parameter_word = 0;
+    // The requested use (object, action, frames, parameter) is cleared as one record.
+    memset(&object->can_use_object, 0, offsetof(GAMEOBJECT, route_frame_state) - offsetof(GAMEOBJECT, can_use_object));
     object->ai_packet.frame_state = 0;
     object->route_frame_state = 0;
     memset(&object->ai_packet.path_info, 0, sizeof(object->ai_packet.path_info));
