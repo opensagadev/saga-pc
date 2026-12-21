@@ -1842,8 +1842,9 @@ void TerrainPlayer(GAMEOBJECT *object) {
                         i32 wall_impact;
 
                         wall_impact = 0;
-                        if (object->contact_count != 0 && (api->flags_1fc_word & 0x84) == 0 &&
+                        if (object->contact_count != 0 && (api->flags_1fc_word & 4) == 0 &&
                             object->player.character_context != CHARACTER_CONTEXT_JUMP &&
+                            (api->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 &&
                             object->player.character_context != CHARACTER_CONTEXT_CLIMB &&
                             object->player.character_context != CHARACTER_CONTEXT_WALL_SHUFFLE && (object->flags_ef4 & 0x10000) == 0) {
                             i32 i;
@@ -1931,12 +1932,9 @@ void TerrainPlayer(GAMEOBJECT *object) {
 
             if (api->ground_flags != 0 && entry_platform == -1 && api->supporting_platform_id != -1 &&
                 api->supporting_platform_id == object->terrain_platform_id && entry_vertical_velocity < 0.0f) {
-                GRABBER *grabber;
-
-                grabber = WORLD->grabber;
-                if (grabber != NULL && grabber->platform_id == api->supporting_platform_id) {
-                    if (grabber->platform_contact_timer <= 0.0f) {
-                        grabber->platform_contact_timer = 0.25f;
+                if (WORLD->grabber != NULL && WORLD->grabber->platform_id == api->supporting_platform_id) {
+                    if (WORLD->grabber->platform_contact_timer <= 0.0f) {
+                        WORLD->grabber->platform_contact_timer = 0.25f;
                     }
                 } else {
                     GAMEOBJECT *platform_owner;
@@ -1949,12 +1947,9 @@ void TerrainPlayer(GAMEOBJECT *object) {
             }
             if (api->ground_flags == 0 && entry_platform != -1 && api->supporting_platform_id == -1 &&
                 object->terrain_platform_id == entry_platform) {
-                GRABBER *grabber;
-
-                grabber = WORLD->grabber;
-                if (grabber != NULL && grabber->platform_id == entry_platform) {
-                    if (grabber->platform_contact_timer <= 0.0f) {
-                        grabber->platform_contact_timer = 0.25f;
+                if (WORLD->grabber != NULL && WORLD->grabber->platform_id == entry_platform) {
+                    if (WORLD->grabber->platform_contact_timer <= 0.0f) {
+                        WORLD->grabber->platform_contact_timer = 0.25f;
                     }
                 } else {
                     GAMEOBJECT *platform_owner;
