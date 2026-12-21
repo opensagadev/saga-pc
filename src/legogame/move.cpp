@@ -5345,7 +5345,6 @@ i32 ForcePushed_SetTargetMom(GAMEOBJECT *object, f32 *seek_rate) {
                 object->target_velocity.x = NuTrigTable[angle >> 1] * ForcePush_Speed;
                 object->target_velocity.z = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff] * ForcePush_Speed;
             }
-            return 0;
         }
     } else {
         object->target_velocity.x = object->target_velocity.z = 0.0f;
