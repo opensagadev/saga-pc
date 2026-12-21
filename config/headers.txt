@@ -317,6 +317,7 @@ nu2api/nuanimation_gen.h
 nu2api/nubridge.h
 nu2api/nucamera_dlist.h
 nu2api/nucore/NuCopyFilter.h
+nu2api/nucore/NuDataPortManager.h
 nu2api/nucore/NuDeferredFilter.h
 nu2api/nucore/NuDeferredFilterGen.h
 nu2api/nucore/NuDynamicLight.h

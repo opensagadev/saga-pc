@@ -324,6 +324,14 @@ whether our build already emits it under a name `config/symbols.csv` lacks
 `corners[0] -= right;`, and `operator*(i32)` once `ComputeShadowMatrix` scaled the light direction by an
 integer literal (`light_direction4 * 200`; the inlined code is the same as with `200.0f`).
 A new member changes the class's symbol count, which can cost fragile functions in other units.
+Two runs of byte-identical uncalled member copies in one unit are two instantiations of a class
+template: the post data ports (`PC_POST_DATA_PORT<PC_FRAMEBUFFER *>` and
+`PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *>`, Android `NuDataPort<T>`) each leave a constructor, `Set`,
+`Get`, `Release`, destructor and `Attach`. An inline constructor that only stores constants does not
+make a global dynamic: VC8 still initialises the object in `.data` and its `??__E` only registers the
+destructor, so `{-1, NULL}` aggregate initialisers in place of a constructor hide the copy. Keep such a
+template in a header that only its users include (`nucore/NuDataPortManager.h`, as in Android), so
+other units do not see its extra types.
 
 **I49: `fabs` on a float in a C++ unit is the float overload.** Under C++ `<math.h>` adds inline `float
 fabs(float)` and `fabsf`, which leave COMDATs (`?fabs@@YAMM@Z`, `_fabsf`). Retail's uncalled `NuFabs`

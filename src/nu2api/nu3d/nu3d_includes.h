@@ -468,49 +468,6 @@ struct NU_POST_BLOOM_PARAMETERS { // size 0x54
     f32 unknown_50;               // 0x50
 };
 
-#ifdef __cplusplus
-struct PC_POST_DATA_PORT_ENTRY { // size 0x28
-    void *data;                  // 0x00
-    char name[32];               // 0x04
-    i32 references;              // 0x24
-
-    bool NameEquals(const char *other);
-    void AssignPort(const char *other, void *value);
-    void PortReleaseReference();
-    i32 PortReferenceCount();
-    void SetData(void *value);
-    void *GetData();
-};
-
-struct PC_POST_DATA_PORT_MANAGER {        // size 0x2800
-    PC_POST_DATA_PORT_ENTRY entries[256]; // 0x0000
-    PC_POST_DATA_PORT_MANAGER();
-    PC_POST_DATA_PORT_ENTRY *ReleaseEntry(i32 index);
-    void *GetEntryData(i32 index);
-    ~PC_POST_DATA_PORT_MANAGER();
-    i32 Register(const char *name, void *data);
-};
-
-struct PC_POST_DATA_PORT {              // size 0x8
-    i32 index;                          // 0x0
-    PC_POST_DATA_PORT_MANAGER *manager; // 0x4
-
-    ~PC_POST_DATA_PORT() {
-        if (index >= 0) {
-            PC_POST_DATA_PORT_ENTRY *entry = &manager->entries[index];
-            --entry->references;
-        }
-    }
-};
-
-extern "C" PC_POST_DATA_PORT PostPortOutFramebuffer;
-extern "C" PC_POST_DATA_PORT PostPortColorBuffer;
-extern "C" PC_POST_DATA_PORT PostPortNormalBuffer;
-extern "C" PC_POST_DATA_PORT PostPortVelocityBuffer;
-extern "C" PC_POST_DATA_PORT PostPortDepthRTBuffer;
-extern "C" PC_POST_DATA_PORT PostPortDepthBuffer;
-#endif
-
 typedef struct NU_POST_DOF_PARAMETERS { // size 0x18
     i32 enabled;                        // 0x00
     f32 strength;                       // 0x04

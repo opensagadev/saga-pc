@@ -56,6 +56,7 @@
 #include "nu2api/nu3d_pc_includes.h"
 #include "nu2api/nuanimation_gen.h"
 #include "nu2api/nucamera_dlist.h"
+#include "nu2api/nucore/NuDataPortManager.h"
 #include "nu2api/nucore/NuDeferredFilter.h"
 #include "nu2api/nucore/NuDeferredFilterGen.h"
 #include "nu2api/nucore/NuMainFilter.h"
@@ -8525,8 +8526,8 @@ extern "C" {
 }
 
 void NuSpeedBlurFilter::render() {
-    PC_FRAMEBUFFER *output = (PC_FRAMEBUFFER *)PostPortOutFramebuffer.manager->entries[PostPortOutFramebuffer.index].data;
-    PC_POST_BUFFER_PROXY *color = (PC_POST_BUFFER_PROXY *)PostPortColorBuffer.manager->entries[PostPortColorBuffer.index].data;
+    PC_FRAMEBUFFER *output = PostPortOutFramebuffer.Get();
+    PC_POST_BUFFER_PROXY *color = PostPortColorBuffer.Get();
     if (!color->resolved) {
         color->resolved = true;
     }
@@ -9939,9 +9940,9 @@ extern "C" {
 
 void NuMainFilter::RenderBloom() {
     PC_VIEWPORT viewport;
-    PC_FRAMEBUFFER *output = (PC_FRAMEBUFFER *)PostPortOutFramebuffer.manager->entries[PostPortOutFramebuffer.index].data;
-    PC_POST_BUFFER_PROXY *color = (PC_POST_BUFFER_PROXY *)PostPortColorBuffer.manager->entries[PostPortColorBuffer.index].data;
-    PC_POST_BUFFER_PROXY *normal = (PC_POST_BUFFER_PROXY *)PostPortNormalBuffer.manager->entries[PostPortNormalBuffer.index].data;
+    PC_FRAMEBUFFER *output = PostPortOutFramebuffer.Get();
+    PC_POST_BUFFER_PROXY *color = PostPortColorBuffer.Get();
+    PC_POST_BUFFER_PROXY *normal = PostPortNormalBuffer.Get();
     if (!color->resolved) {
         color->resolved = true;
     }
@@ -10078,7 +10079,7 @@ void NuMainFilter::RenderBloom() {
     color->kind = 0;
     color->enabled = true;
     color->resolved = false;
-    PostPortColorBuffer.manager->entries[PostPortColorBuffer.index].data = color;
+    PostPortColorBuffer.Set(color);
 }
 
 extern "C" {

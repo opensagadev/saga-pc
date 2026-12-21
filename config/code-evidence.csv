@@ -1176,7 +1176,7 @@ address,size,symbol,evidence,proposed,compiland,signals,port
 0x005efb60,40,_NuTexDestroySlot,extent,,nu2api/nu3d_includes.cpp,unreferenced,
 0x005efb90,89,_fun_005efb90,extent,,nu2api/nu3d_includes.cpp,unreferenced,
 0x005f1f50,102,_NuTexDestroyId,extent,,nu2api/nu3d_includes.cpp,unreferenced,
-0x005f1fc0,21,??1PC_POST_DATA_PORT@@QAE@XZ,extent,,nu2api/nu3d_includes.cpp,unreferenced,
+0x005f1fc0,21,??1?$PC_POST_DATA_PORT@PAUPC_FRAMEBUFFER@@@@QAE@XZ,extent,,nu2api/nu3d_includes.cpp,unreferenced,
 0x005f1fe0,51,_fun_005f1fe0,extent,,nu2api/nu3d_includes.cpp,unreferenced,
 0x005f2020,21,_fun_005f2020,extent,,nu2api/nu3d_includes.cpp,unreferenced,
 0x005f2040,51,_fun_005f2040,extent,,nu2api/nu3d_includes.cpp,unreferenced,

@@ -73,6 +73,7 @@
 #include "nu2api/nuanimation_gen.h"
 #include "nu2api/nucamera_dlist.h"
 #include "nu2api/nucore/NuCopyFilter.h"
+#include "nu2api/nucore/NuDataPortManager.h"
 #include "nu2api/nucore/NuDeferredFilter.h"
 #include "nu2api/nucore/NuDeferredFilterGen.h"
 #include "nu2api/nucore/NuDynamicLight.h"
@@ -745,10 +746,10 @@ extern "C" {
 }
 u8 NuPostFilterMemory[0x800] = {0};
 extern "C" {
-    PC_POST_DATA_PORT PostLocalPortOutFramebuffer = {-1, NULL};
-    PC_POST_DATA_PORT PostLocalPortMainNormalBuffer = {-1, NULL};
-    PC_POST_DATA_PORT PostLocalPortMainDepthBuffer = {-1, NULL};
-    PC_POST_DATA_PORT PostLocalPortMotionVelocityBuffer = {-1, NULL};
+    PC_POST_DATA_PORT<PC_FRAMEBUFFER *> PostLocalPortOutFramebuffer;
+    PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *> PostLocalPortMainNormalBuffer;
+    PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *> PostLocalPortMainDepthBuffer;
+    PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *> PostLocalPortMotionVelocityBuffer;
     u8 PostBloomAttachPending = 1;
     u8 OcclusionBitArray[0x320] = {0};
 }
@@ -16942,18 +16943,18 @@ void NuMainFilterGen::destroyResources() {
 
 extern "C" {
     f32 NuMainFilterDofWeight = 1.0f;
-    PC_POST_DATA_PORT PostPortOutFramebuffer = {-1, NULL};
-    PC_POST_DATA_PORT PostPortColorBuffer = {-1, NULL};
-    PC_POST_DATA_PORT PostPortNormalBuffer = {-1, NULL};
-    PC_POST_DATA_PORT PostPortDepthBuffer = {-1, NULL};
+    PC_POST_DATA_PORT<PC_FRAMEBUFFER *> PostPortOutFramebuffer;
+    PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *> PostPortColorBuffer;
+    PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *> PostPortNormalBuffer;
+    PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *> PostPortDepthBuffer;
 }
 
 void NuMainFilterGen::render() {
     PCPerfBeginEvent(6);
-    PC_FRAMEBUFFER *output = (PC_FRAMEBUFFER *)PostPortOutFramebuffer.manager->entries[PostPortOutFramebuffer.index].data;
-    PC_POST_BUFFER_PROXY *color = (PC_POST_BUFFER_PROXY *)PostPortColorBuffer.manager->entries[PostPortColorBuffer.index].data;
-    PC_POST_BUFFER_PROXY *normal = (PC_POST_BUFFER_PROXY *)PostPortNormalBuffer.manager->entries[PostPortNormalBuffer.index].data;
-    PC_POST_BUFFER_PROXY *depth = (PC_POST_BUFFER_PROXY *)PostPortDepthBuffer.manager->entries[PostPortDepthBuffer.index].data;
+    PC_FRAMEBUFFER *output = PostPortOutFramebuffer.Get();
+    PC_POST_BUFFER_PROXY *color = PostPortColorBuffer.Get();
+    PC_POST_BUFFER_PROXY *normal = PostPortNormalBuffer.Get();
+    PC_POST_BUFFER_PROXY *depth = PostPortDepthBuffer.Get();
     if (!color->resolved) {
         PCGraphicsFramebufferBarrier(color->kind, color->enabled);
         color->resolved = true;
@@ -17069,26 +17070,26 @@ void NuMainFilterGen::render() {
     color->kind = 0;
     color->enabled = true;
     color->resolved = false;
-    PostPortColorBuffer.manager->entries[PostPortColorBuffer.index].data = color;
+    PostPortColorBuffer.Set(color);
     if (depth_destination != NULL) {
         depth->texture = depth_destination;
         depth->kind = 4;
         depth->enabled = true;
         depth->resolved = false;
-        PostPortDepthBuffer.manager->entries[PostPortDepthBuffer.index].data = depth;
+        PostPortDepthBuffer.Set(depth);
     }
     D3DPERF_EndEvent();
 }
 
 f32 NuMotionFilterCentre = 0.5f;
 extern "C" {
-    PC_POST_DATA_PORT PostPortVelocityBuffer = {-1, NULL};
+    PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *> PostPortVelocityBuffer;
 }
 
 void NuMotionFilterGen::render() {
-    PC_FRAMEBUFFER *output = (PC_FRAMEBUFFER *)PostPortOutFramebuffer.manager->entries[PostPortOutFramebuffer.index].data;
-    PC_POST_BUFFER_PROXY *color = (PC_POST_BUFFER_PROXY *)PostPortColorBuffer.manager->entries[PostPortColorBuffer.index].data;
-    PC_POST_BUFFER_PROXY *velocity = (PC_POST_BUFFER_PROXY *)PostPortVelocityBuffer.manager->entries[PostPortVelocityBuffer.index].data;
+    PC_FRAMEBUFFER *output = PostPortOutFramebuffer.Get();
+    PC_POST_BUFFER_PROXY *color = PostPortColorBuffer.Get();
+    PC_POST_BUFFER_PROXY *velocity = PostPortVelocityBuffer.Get();
     if (!color->resolved) {
         PCGraphicsFramebufferBarrier(color->kind, color->enabled);
         color->resolved = true;
@@ -17128,7 +17129,7 @@ void NuMotionFilterGen::render() {
     color->kind = 4;
     color->enabled = true;
     color->resolved = false;
-    PostPortColorBuffer.manager->entries[PostPortColorBuffer.index].data = color;
+    PostPortColorBuffer.Set(color);
 }
 
 i32 PCFrustumClipSet::TestSpecial(nuhspecial_s *special, NUMTX *matrix) {
@@ -17189,7 +17190,7 @@ extern "C" f32 NuPostEffectTiming(i32 *last_frame) {
 }
 
 extern "C" {
-    PC_POST_DATA_PORT PostPortDepthRTBuffer = {-1, NULL};
+    PC_POST_DATA_PORT<PC_POST_BUFFER_PROXY *> PostPortDepthRTBuffer;
 }
 
 extern "C" void NuPostEffectRender(PC_FRAMEBUFFER *output) {
@@ -17222,11 +17223,11 @@ extern "C" void NuPostEffectRender(PC_FRAMEBUFFER *output) {
     PostProxyBuffers[4].kind = 4;
     PostProxyBuffers[4].enabled = true;
     PostProxyBuffers[4].resolved = true;
-    PostPortColorBuffer.manager->entries[PostPortColorBuffer.index].data = &PostProxyBuffers[0];
-    PostPortNormalBuffer.manager->entries[PostPortNormalBuffer.index].data = &PostProxyBuffers[1];
-    PostPortVelocityBuffer.manager->entries[PostPortVelocityBuffer.index].data = &PostProxyBuffers[2];
-    PostPortDepthRTBuffer.manager->entries[PostPortDepthRTBuffer.index].data = &PostProxyBuffers[3];
-    PostPortDepthBuffer.manager->entries[PostPortDepthBuffer.index].data = &PostProxyBuffers[4];
+    PostPortColorBuffer.Set(&PostProxyBuffers[0]);
+    PostPortNormalBuffer.Set(&PostProxyBuffers[1]);
+    PostPortVelocityBuffer.Set(&PostProxyBuffers[2]);
+    PostPortDepthRTBuffer.Set(&PostProxyBuffers[3]);
+    PostPortDepthBuffer.Set(&PostProxyBuffers[4]);
     PCPerfBeginEvent(3);
     NuPostFilterGen *filters[10];
     i32 count = 0;
@@ -17254,7 +17255,7 @@ extern "C" void NuPostEffectRender(PC_FRAMEBUFFER *output) {
         if (i + 1 >= count) {
             destination = target;
         }
-        PostPortOutFramebuffer.manager->entries[PostPortOutFramebuffer.index].data = destination;
+        PostPortOutFramebuffer.Set(destination);
         filters[i]->render();
         filters[i]->reset();
         for (u32 stage = 0; stage != 6; ++stage) {
@@ -17280,26 +17281,11 @@ extern "C" {
 
 /* Drops this module's references to the shared post ports and frees the auxiliary and work targets. */
 extern "C" void NuPostEffectReleasePorts(void) {
-    {
-        PC_POST_DATA_PORT_ENTRY *entry = &PostPortOutFramebuffer.manager->entries[PostPortOutFramebuffer.index];
-        entry->references--;
-    }
-    {
-        PC_POST_DATA_PORT_ENTRY *entry = &PostPortColorBuffer.manager->entries[PostPortColorBuffer.index];
-        entry->references--;
-    }
-    {
-        PC_POST_DATA_PORT_ENTRY *entry = &PostPortNormalBuffer.manager->entries[PostPortNormalBuffer.index];
-        entry->references--;
-    }
-    {
-        PC_POST_DATA_PORT_ENTRY *entry = &PostPortDepthRTBuffer.manager->entries[PostPortDepthRTBuffer.index];
-        entry->references--;
-    }
-    {
-        PC_POST_DATA_PORT_ENTRY *entry = &PostPortDepthBuffer.manager->entries[PostPortDepthBuffer.index];
-        entry->references--;
-    }
+    PostPortOutFramebuffer.Release();
+    PostPortColorBuffer.Release();
+    PostPortNormalBuffer.Release();
+    PostPortDepthRTBuffer.Release();
+    PostPortDepthBuffer.Release();
     if (PCGraphicsPostEffectAuxTexture != NULL) {
         PCGraphicsDestroyRenderTexture(PCGraphicsPostEffectAuxTexture);
         PCGraphicsPostEffectAuxTexture = NULL;
@@ -17365,8 +17351,8 @@ extern "C" void PostBlurGaussianChain(GRAPHICS_RENDER_TEXTURE *source, i32 sourc
 }
 
 void NuMotionAccumFilterGen::render() {
-    PC_FRAMEBUFFER *output = (PC_FRAMEBUFFER *)PostPortOutFramebuffer.manager->entries[PostPortOutFramebuffer.index].data;
-    PC_POST_BUFFER_PROXY *color = (PC_POST_BUFFER_PROXY *)PostPortColorBuffer.manager->entries[PostPortColorBuffer.index].data;
+    PC_FRAMEBUFFER *output = PostPortOutFramebuffer.Get();
+    PC_POST_BUFFER_PROXY *color = PostPortColorBuffer.Get();
     if (!color->resolved) {
         PCGraphicsFramebufferBarrier(color->kind, color->enabled);
         color->resolved = true;
@@ -17430,7 +17416,7 @@ void NuMotionAccumFilterGen::render() {
     color->kind = 4;
     color->enabled = true;
     color->resolved = false;
-    PostPortColorBuffer.manager->entries[PostPortColorBuffer.index].data = color;
+    PostPortColorBuffer.Set(color);
 }
 
 extern "C" {
@@ -17438,9 +17424,9 @@ extern "C" {
 }
 
 void NuSpeedBlurFilterGen::render() {
-    PC_FRAMEBUFFER *output = (PC_FRAMEBUFFER *)PostPortOutFramebuffer.manager->entries[PostPortOutFramebuffer.index].data;
-    PC_POST_BUFFER_PROXY *color = (PC_POST_BUFFER_PROXY *)PostPortColorBuffer.manager->entries[PostPortColorBuffer.index].data;
-    PC_POST_BUFFER_PROXY *depth = (PC_POST_BUFFER_PROXY *)PostPortDepthBuffer.manager->entries[PostPortDepthBuffer.index].data;
+    PC_FRAMEBUFFER *output = PostPortOutFramebuffer.Get();
+    PC_POST_BUFFER_PROXY *color = PostPortColorBuffer.Get();
+    PC_POST_BUFFER_PROXY *depth = PostPortDepthBuffer.Get();
     if (!color->resolved) {
         PCGraphicsFramebufferBarrier(color->kind, color->enabled);
         color->resolved = true;
@@ -17477,7 +17463,7 @@ void NuSpeedBlurFilterGen::render() {
     color->kind = 0;
     color->enabled = true;
     color->resolved = false;
-    PostPortColorBuffer.manager->entries[PostPortColorBuffer.index].data = color;
+    PostPortColorBuffer.Set(color);
 }
 
 OcclusionManager::OcclusionManager()
@@ -22648,42 +22634,12 @@ extern "C" {
 }
 
 extern "C" void PostFilterInitSharedResources(void) {
-    if (PostPortOutFramebuffer.index >= 0) {
-        PC_POST_DATA_PORT_ENTRY *entry = &PostPortOutFramebuffer.manager->entries[PostPortOutFramebuffer.index];
-        --entry->references;
-    }
-    PostPortOutFramebuffer.manager = &PostResourceManager;
-    PostPortOutFramebuffer.index = PostResourceManager.Register("postEffect.outFramebuffer", NULL);
-    if (PostPortColorBuffer.index >= 0) {
-        PC_POST_DATA_PORT_ENTRY *entry = &PostPortColorBuffer.manager->entries[PostPortColorBuffer.index];
-        --entry->references;
-    }
-    PostPortColorBuffer.manager = &PostResourceManager;
-    PostPortColorBuffer.index = PostResourceManager.Register("postEffect.colorBuffer", NULL);
-    if (PostPortNormalBuffer.index >= 0) {
-        PC_POST_DATA_PORT_ENTRY *entry = &PostPortNormalBuffer.manager->entries[PostPortNormalBuffer.index];
-        --entry->references;
-    }
-    PostPortNormalBuffer.manager = &PostResourceManager;
-    PostPortNormalBuffer.index = PostResourceManager.Register("postEffect.normalBuffer", NULL);
-    if (PostPortVelocityBuffer.index >= 0) {
-        PC_POST_DATA_PORT_ENTRY *entry = &PostPortVelocityBuffer.manager->entries[PostPortVelocityBuffer.index];
-        --entry->references;
-    }
-    PostPortVelocityBuffer.manager = &PostResourceManager;
-    PostPortVelocityBuffer.index = PostResourceManager.Register("postEffect.velocityBuffer", NULL);
-    if (PostPortDepthRTBuffer.index >= 0) {
-        PC_POST_DATA_PORT_ENTRY *entry = &PostPortDepthRTBuffer.manager->entries[PostPortDepthRTBuffer.index];
-        --entry->references;
-    }
-    PostPortDepthRTBuffer.manager = &PostResourceManager;
-    PostPortDepthRTBuffer.index = PostResourceManager.Register("postEffect.depthRTBuffer", NULL);
-    if (PostPortDepthBuffer.index >= 0) {
-        PC_POST_DATA_PORT_ENTRY *entry = &PostPortDepthBuffer.manager->entries[PostPortDepthBuffer.index];
-        --entry->references;
-    }
-    PostPortDepthBuffer.manager = &PostResourceManager;
-    PostPortDepthBuffer.index = PostResourceManager.Register("postEffect.depthBuffer", NULL);
+    PostPortOutFramebuffer.Attach("postEffect.outFramebuffer", NULL, &PostResourceManager);
+    PostPortColorBuffer.Attach("postEffect.colorBuffer", NULL, &PostResourceManager);
+    PostPortNormalBuffer.Attach("postEffect.normalBuffer", NULL, &PostResourceManager);
+    PostPortVelocityBuffer.Attach("postEffect.velocityBuffer", NULL, &PostResourceManager);
+    PostPortDepthRTBuffer.Attach("postEffect.depthRTBuffer", NULL, &PostResourceManager);
+    PostPortDepthBuffer.Attach("postEffect.depthBuffer", NULL, &PostResourceManager);
     PostBlurFramebuffer = PCGraphicsCreateFramebuffer();
     PostCopyFramebuffer = PCGraphicsCreateFramebuffer();
 }
@@ -24398,11 +24354,11 @@ void PC_SPECIAL_SHADOW_LIGHT::RenderShadow(i32 index, PC_FRAMEBUFFER *) {
 
 void NuDeferredFilterGen::render() {
     PCPerfBeginEvent(5);
-    PC_FRAMEBUFFER *output = (PC_FRAMEBUFFER *)PostPortOutFramebuffer.manager->entries[PostPortOutFramebuffer.index].data;
-    PC_POST_BUFFER_PROXY *color = (PC_POST_BUFFER_PROXY *)PostPortColorBuffer.manager->entries[PostPortColorBuffer.index].data;
-    PC_POST_BUFFER_PROXY *normal = (PC_POST_BUFFER_PROXY *)PostPortNormalBuffer.manager->entries[PostPortNormalBuffer.index].data;
-    PC_POST_BUFFER_PROXY *depth_rt = (PC_POST_BUFFER_PROXY *)PostPortDepthRTBuffer.manager->entries[PostPortDepthRTBuffer.index].data;
-    PC_POST_BUFFER_PROXY *depth = (PC_POST_BUFFER_PROXY *)PostPortDepthBuffer.manager->entries[PostPortDepthBuffer.index].data;
+    PC_FRAMEBUFFER *output = PostPortOutFramebuffer.Get();
+    PC_POST_BUFFER_PROXY *color = PostPortColorBuffer.Get();
+    PC_POST_BUFFER_PROXY *normal = PostPortNormalBuffer.Get();
+    PC_POST_BUFFER_PROXY *depth_rt = PostPortDepthRTBuffer.Get();
+    PC_POST_BUFFER_PROXY *depth = PostPortDepthBuffer.Get();
     if (!color->resolved) {
         PCGraphicsFramebufferBarrier(color->kind, color->enabled);
         color->resolved = true;
@@ -24533,7 +24489,7 @@ void NuDeferredFilterGen::render() {
     color->kind = 0;
     color->enabled = true;
     color->resolved = false;
-    PostPortColorBuffer.manager->entries[PostPortColorBuffer.index].data = color;
+    PostPortColorBuffer.Set(color);
     PCDeviceSetRenderState(D3DRS_COLORWRITEENABLE1, 0xffffffff);
     PCDeviceSetRenderState(D3DRS_COLORWRITEENABLE2, 0xffffffff);
     PCDeviceSetRenderState(D3DRS_COLORWRITEENABLE3, 0xffffffff);
