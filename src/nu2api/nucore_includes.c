@@ -161,7 +161,7 @@ static i32 FramePadActivated = 0;
 
 static i32 num_extensions = 0;
 static i32 ImplodePendingCopy = 0;
-static i64 unpack_file_pos = 0;
+static volatile i64 unpack_file_pos = 0;
 i32 file_criticalsection = 0;
 static i32 inlen = 0;
 
@@ -1638,7 +1638,6 @@ u16 bad_fluff[26] = {
     '!', '$', '%', '^', '&', '*', '(', ')', '_', '+', '-', '=', '{', '}', '[', ']', '@', '~', '#', '?', '<', '>', ',', '.', ' ', 0,
 };
 static NUFILE_WRITEBLOCK nufile_wblkinfo[1024];
-static volatile PC_NUDATFILEINFO *unpack_file_info = 0;
 static i32 ref_count;
 i32 DontDoFileUpperCaseHack = 0;
 static NUDATHDR *curr_dat = 0;
