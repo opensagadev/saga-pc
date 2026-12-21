@@ -7011,12 +7011,13 @@ extern "C" {
             return;
         }
         if (visible != 0) {
-            display->flags |= 0x202;
+            display->flags |= 0x2;
+            display->flags |= 0x200;
             if ((handle->scene->display_list->instance_visibility_enabled & 1) != 0) {
                 handle->scene->display_list->visibility_flags[display->instance_ix] |= 1;
             }
         } else {
-            display->flags &= ~0x2;
+            handle->display_special->flags &= ~0x2;
             handle->display_special->flags &= ~0x200;
             if ((handle->scene->display_list->instance_visibility_enabled & 1) != 0) {
                 handle->scene->display_list->visibility_flags[display->instance_ix] &= ~1;
