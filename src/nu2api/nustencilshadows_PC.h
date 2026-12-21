@@ -257,7 +257,6 @@ extern "C" {
     } PC_GOBJ_REGISTRY_AUX;
 
     extern i32 NuGobjRegistryInitialized;
-    extern i32 NuGobjRegistryCount;
 #ifdef __cplusplus
     void PCGraphicsSubmitViewport(i32, i32, i32, i32);
     void PCGraphicsSetSamplerTuple(u32, const u32 *);

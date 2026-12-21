@@ -6899,7 +6899,7 @@ extern "C" {
     }
 
     PC_GOBJ_REGISTRY_ENTRY *NuGobjRegistryFirst = 0;
-    i32 NuGobjRegistryCount = 0;
+    static i32 NuGobjRegistryCount = 0;
 
     PC_GOBJ_REGISTRY_ENTRY *NuGobjRegistryAlloc(void) {
         PC_GOBJ_REGISTRY_ENTRY *entry =
@@ -10434,7 +10434,6 @@ extern "C" {
     void NuGobjRegistryRelease(PC_GOBJ_REGISTRY_ENTRY *entry) {
         PC_GOBJ_REGISTRY_CHILD *child = entry->children;
         PC_GOBJ_REGISTRY_AUX *aux = entry->auxiliary;
-        PC_GOBJ_REGISTRY_ENTRY *next;
         while (child != NULL) {
             PC_GOBJ_REGISTRY_CHILD *next_child = child->next;
             NuGobjReleaseChild(child);
@@ -10446,11 +10445,10 @@ extern "C" {
         if (entry->previous != NULL) {
             entry->previous->next = entry->next;
         }
-        next = entry->next;
-        --NuGobjRegistryCount;
-        if (next != NULL) {
-            next->previous = entry->previous;
+        if (entry->next != NULL) {
+            entry->next->previous = entry->previous;
         }
+        --NuGobjRegistryCount;
     }
 }
 
@@ -10603,28 +10601,10 @@ extern "C" {
 
     void NuGobjRegistryCleanup(void) {
         if (NuGobjRegistryInitialized != 0) {
-            PC_GOBJ_REGISTRY_ENTRY *entry = NuGobjRegistryFirst;
-            while (entry != NULL) {
-                PC_GOBJ_REGISTRY_ENTRY *next = entry->next;
-                PC_GOBJ_REGISTRY_CHILD *child = entry->children;
-                PC_GOBJ_REGISTRY_AUX *aux = entry->auxiliary;
-                while (child != NULL) {
-                    PC_GOBJ_REGISTRY_CHILD *next_child = child->next;
-                    NuGobjReleaseChild(child);
-                    child = next_child;
-                }
-                while (aux != NULL) {
-                    aux = aux->next;
-                }
-                if (entry->previous != NULL) {
-                    entry->previous->next = entry->next;
-                }
-                if (entry->next != NULL) {
-                    entry->next->previous = entry->previous;
-                }
-                --NuGobjRegistryCount;
-                entry = next;
-                NuGobjRegistryFirst = entry;
+            while (NuGobjRegistryFirst != NULL) {
+                PC_GOBJ_REGISTRY_ENTRY *next = NuGobjRegistryFirst->next;
+                NuGobjRegistryRelease(NuGobjRegistryFirst);
+                NuGobjRegistryFirst = next;
             }
         }
     }
