@@ -15621,7 +15621,7 @@ address,symbol,size,ctype
 0x743da0,_fun_00743da0,21,
 0x743dc0,_fun_00743dc0,21,
 0x743de0,_NushaderobjectbaseNuError,1,
-0x743df0,_fun_00743df0,28,
+0x743df0,nu2api/nushaderobject_pc.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x743e10,?SetClassValues@PC_SHADER_PARAMETER_LOCAL@@QAEXHHPBM@Z,60,
 0x743e50,_PCShaderObjectInitHLSLPc,612,"void __cdecl(PC_SHADER_OBJECT_FULL_VIEW*,const u32*,i32,const char*,i32,const char*,i32,i32)"
 0x7440c0,_PCShaderNativeUnInit,72,void __cdecl(PC_SHADER_OBJECT_FULL_VIEW*)
@@ -40971,38 +40971,43 @@ address,symbol,size,ctype
 0x82aca8,__pow10neg,348,
 0x82ae04,__lpdays,52,
 0x82ae38,__days,52,
-0x82ae6c,_dat_0082ae6c,100,u8[100]
+0x82ae70,gamelib/util/VirtualStackAllocator.cpp:_VuVec_X,16,const VuVec
+0x82ae80,gamelib/util/VirtualStackAllocator.cpp:_VuVec_Y,16,const VuVec
+0x82ae90,gamelib/util/VirtualStackAllocator.cpp:_VuVec_Z,16,const VuVec
+0x82aea0,gamelib/util/VirtualStackAllocator.cpp:_VuVec_Up,16,const VuVec
+0x82aeb0,gamelib/util/VirtualStackAllocator.cpp:_VuVec_Down,16,const VuVec
+0x82aec0,gamelib/util/VirtualStackAllocator.cpp:_VuVec_Zero,16,const VuVec
 0x82aed0,_g_shaderSaveFolder,256,char[256]
-0x82afd0,_dat_0082afd0,96,u8[96]
+0x82afd0,nu2api/nushadermanager_gen.cpp:_VuVec_X,16,const VuVec
+0x82afe0,nu2api/nushadermanager_gen.cpp:_VuVec_Y,16,const VuVec
+0x82aff0,nu2api/nushadermanager_gen.cpp:_VuVec_Z,16,const VuVec
+0x82b000,nu2api/nushadermanager_gen.cpp:_VuVec_Up,16,const VuVec
+0x82b010,nu2api/nushadermanager_gen.cpp:_VuVec_Down,16,const VuVec
+0x82b020,nu2api/nushadermanager_gen.cpp:_VuVec_Zero,16,const VuVec
 0x82b030,_PCShaderShininessFactorStorage,4,f32
-0x82b040,gamelib/util/VirtualStackAllocator.cpp:_VuVec_X,16,const VuVec
-0x82b050,gamelib/util/VirtualStackAllocator.cpp:_VuVec_Y,16,const VuVec
-0x82b060,gamelib/util/VirtualStackAllocator.cpp:_VuVec_Z,16,const VuVec
-0x82b070,gamelib/util/VirtualStackAllocator.cpp:_VuVec_Up,16,const VuVec
-0x82b080,gamelib/util/VirtualStackAllocator.cpp:_VuVec_Down,16,const VuVec
-0x82b090,gamelib/util/VirtualStackAllocator.cpp:_VuVec_Zero,16,const VuVec
-0x82b0a0,nu2api/nushadermanager_gen.cpp:_VuVec_X,16,const VuVec
-0x82b0b0,nu2api/nushadermanager_gen.cpp:_VuVec_Y,16,const VuVec
-0x82b0c0,nu2api/nushadermanager_gen.cpp:_VuVec_Z,16,const VuVec
-0x82b0d0,nu2api/nushadermanager_gen.cpp:_VuVec_Up,16,const VuVec
-0x82b0e0,nu2api/nushadermanager_gen.cpp:_VuVec_Down,16,const VuVec
-0x82b0f0,nu2api/nushadermanager_gen.cpp:_VuVec_Zero,16,const VuVec
+0x82b040,_dat_0082b040,96,u8[96]
+0x82b0a0,nu2api/nushaderobject.cpp:_VuVec_X,16,const VuVec
+0x82b0b0,nu2api/nushaderobject.cpp:_VuVec_Y,16,const VuVec
+0x82b0c0,nu2api/nushaderobject.cpp:_VuVec_Z,16,const VuVec
+0x82b0d0,nu2api/nushaderobject.cpp:_VuVec_Up,16,const VuVec
+0x82b0e0,nu2api/nushaderobject.cpp:_VuVec_Down,16,const VuVec
+0x82b0f0,nu2api/nushaderobject.cpp:_VuVec_Zero,16,const VuVec
 0x82b100,_PCShaderWaterThetaStep,4,f32
-0x82b110,nu2api/nushaderobject.cpp:_VuVec_X,16,const VuVec
-0x82b120,nu2api/nushaderobject.cpp:_VuVec_Y,16,const VuVec
-0x82b130,nu2api/nushaderobject.cpp:_VuVec_Z,16,const VuVec
-0x82b140,nu2api/nushaderobject.cpp:_VuVec_Up,16,const VuVec
-0x82b150,nu2api/nushaderobject.cpp:_VuVec_Down,16,const VuVec
-0x82b160,nu2api/nushaderobject.cpp:_VuVec_Zero,16,const VuVec
+0x82b110,nu2api/nushaderobjectbase.cpp:_VuVec_X,16,const VuVec
+0x82b120,nu2api/nushaderobjectbase.cpp:_VuVec_Y,16,const VuVec
+0x82b130,nu2api/nushaderobjectbase.cpp:_VuVec_Z,16,const VuVec
+0x82b140,nu2api/nushaderobjectbase.cpp:_VuVec_Up,16,const VuVec
+0x82b150,nu2api/nushaderobjectbase.cpp:_VuVec_Down,16,const VuVec
+0x82b160,nu2api/nushaderobjectbase.cpp:_VuVec_Zero,16,const VuVec
 0x82b170,_PCShaderWaterAmplitudeScale,4,f32
 0x82b174,_PCShaderWaterTheta,4,f32
 0x82b178,_PCShaderWaterLastFrame,4,i32
-0x82b180,nu2api/nushaderobjectbase.cpp:_VuVec_X,16,const VuVec
-0x82b190,nu2api/nushaderobjectbase.cpp:_VuVec_Y,16,const VuVec
-0x82b1a0,nu2api/nushaderobjectbase.cpp:_VuVec_Z,16,const VuVec
-0x82b1b0,nu2api/nushaderobjectbase.cpp:_VuVec_Up,16,const VuVec
-0x82b1c0,nu2api/nushaderobjectbase.cpp:_VuVec_Down,16,const VuVec
-0x82b1d0,nu2api/nushaderobjectbase.cpp:_VuVec_Zero,16,const VuVec
+0x82b180,nu2api/nushaderobject_pc.cpp:_VuVec_X,16,const VuVec
+0x82b190,nu2api/nushaderobject_pc.cpp:_VuVec_Y,16,const VuVec
+0x82b1a0,nu2api/nushaderobject_pc.cpp:_VuVec_Z,16,const VuVec
+0x82b1b0,nu2api/nushaderobject_pc.cpp:_VuVec_Up,16,const VuVec
+0x82b1c0,nu2api/nushaderobject_pc.cpp:_VuVec_Down,16,const VuVec
+0x82b1d0,nu2api/nushaderobject_pc.cpp:_VuVec_Zero,16,const VuVec
 0x82b1e0,_ShaderUniformRecords,9200,ShaderUniformRecord[100]
 0x82d5d0,nu2api/shaderSemantics.cpp:_VuVec_X,16,const VuVec
 0x82d5e0,nu2api/shaderSemantics.cpp:_VuVec_Y,16,const VuVec
