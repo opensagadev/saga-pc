@@ -459,6 +459,11 @@ Caching one field in a local moves the base and every displacement (`MenuUpdateM
   where ours walks a pointer: the read before the loop uses the literal `[row][0]`, not the index
   variable. With `[row][index]` before the loop VC8 strength-reduces the in-loop read
   (`oneAtOnce_GetHoldRange`).
+- A loop that only stores fields of `array[i]` (micro test, four- and five-field records): the base is the
+  field of the second store in source order (`force, anim, dist` gives `anim`; `anim, force` gives
+  `force`). Writing the stores in another order moves the base, but it also moves the registers
+  (`GizForce_FindBestForceTarget`: base right, distance worse). An element pointer local, an
+  `++element` cursor and a direct `array[i].field` give the same object (`edgraCalculatePage`).
 
 **I64: conversion targets are visible in the code.**
 
