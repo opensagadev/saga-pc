@@ -9312,11 +9312,14 @@ extern "C" {
             NUHGOBJ_JOINT_OVERRIDE *item = override_count != 0 ? override_by_joint[i] : NULL;
             if (item != NULL) {
                 NUANGVEC angles;
+                f64 angle = item->rotation.x * 10430.3779296875;
                 transformed = object->bind_matrices[i];
                 local = &transformed;
-                angles.x = (i32)(item->rotation.x * 10430.3779296875);
-                angles.y = (i32)(item->rotation.y * 10430.3779296875);
-                angles.z = (i32)(item->rotation.z * 10430.3779296875);
+                angles.x = (i32)angle;
+                angle = item->rotation.y * 10430.3779296875;
+                angles.y = (i32)angle;
+                angle = item->rotation.z * 10430.3779296875;
+                angles.z = (i32)angle;
                 NuMtxSetRotateXYZVU0(&rotation, &angles);
                 NuMtxTranslate(&rotation, &item->translation);
                 NuMtxMulVU0(local, &rotation, local);
