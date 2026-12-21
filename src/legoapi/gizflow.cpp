@@ -133,23 +133,13 @@ i32 ProcessConditionFlowBox(GIZFLOW *flow, FLOWBOX *box, u8 frame) {
 
     if (condition != NULL) {
         i32 count = 0;
-        i32 required;
+        i32 required = condition->threshold;
         switch (condition->operation) {
-            case 0:
-                if (box->parent_count != 0) {
-                    parents = box->parents;
-                    outputs = box->output_indices;
-                    for (i = 0; i < box->parent_count; ++i, ++parents, ++outputs) {
-                        if (!flowbox_callbacks[(*parents)->type].check_output(flow, *parents, *outputs)) {
-                            return 0;
-                        }
-                    }
-                }
-                break;
             case 1:
+                required = 1;
+                /* fall through */
             case 3:
             case 5:
-                required = condition->operation == 1 ? 1 : condition->threshold;
                 if (box->parent_count != 0) {
                     parents = box->parents;
                     outputs = box->output_indices;
@@ -201,6 +191,17 @@ i32 ProcessConditionFlowBox(GIZFLOW *flow, FLOWBOX *box, u8 frame) {
                 }
                 break;
             }
+            case 0:
+                if (box->parent_count != 0) {
+                    parents = box->parents;
+                    outputs = box->output_indices;
+                    for (i = 0; i < box->parent_count; ++i, ++parents, ++outputs) {
+                        if (!flowbox_callbacks[(*parents)->type].check_output(flow, *parents, *outputs)) {
+                            return 0;
+                        }
+                    }
+                }
+                break;
         }
         if (condition->operation == 4) {
             for (i = 0; i < box->child_count; ++i) {

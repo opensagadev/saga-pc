@@ -222,6 +222,14 @@ break;`). VC8 deletes the call to the visible empty function after the switch is
 labels stay in the table, and the hook keeps its uncalled one-byte copy. A `break`-only label is
 dropped and the remaining three cases give a compare chain.
 
+A table in which one label of a shared case body has its own entry that sets a value and jumps
+into the body: the source set that value in the label and fell through, with the other value
+assigned before the switch (`i32 required = condition->threshold;` ... `case 1: required = 1; /* fall
+through */ case 3: case 5:`); `required = op == 1 ? 1 : threshold` inside the shared body keeps one
+entry and a compare. The block after the switch follows the case written last: retail placing it
+right after the first case's code means that case came last in the source (`ProcessConditionFlowBox`
+A3 -> B1).
+
 **I31: parentheses steer x87 operand order.** A parenthesised sub-expression is evaluated as written:
 `det = (a * A) - (b * B) + (c * C);` made `NuMtxInvRSSH` exact. Redundant parentheses around casts also
 move code, but nothing in the source would explain them, so they were not kept. Rule in `idiomfix.py
