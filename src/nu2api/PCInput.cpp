@@ -4133,39 +4133,43 @@ void NuKeyboardOwner::Shutdown() {
 extern "C" i32 PcInput_ScanForAnyInput(u32 excluded, u8 kinds, i32 *kind, i32 *value, i32 skip_active) {
     PC_INPUT_RUNTIME *runtime = nu_input_state;
     runtime->action_mask = (u32)-1;
-    for (i32 port = 0; port < 14; ++port) {
+    i32 selected_kind = 0;
+    i32 selected_value;
+    i32 port;
+    for (port = 0; port < 14; ++port) {
         if ((skip_active && runtime->mouse.port_activity[port]) || (excluded & (1u << port))) {
             continue;
         }
-        i32 selected_kind;
-        i32 selected_value;
         if ((u32)(port - 10) <= 3) {
             if ((kinds & 16) && runtime->staged_capture[port].kind[0]) {
                 selected_kind = runtime->staged_capture[port].kind[0];
                 selected_value = runtime->staged_capture[port].value[0];
-            } else if ((kinds & 8) && runtime->staged_capture[port].kind[1]) {
+                break;
+            }
+            if ((kinds & 8) && runtime->staged_capture[port].kind[1]) {
                 selected_kind = runtime->staged_capture[port].kind[1];
                 selected_value = runtime->staged_capture[port].value[1];
-            } else if ((kinds & 4) && runtime->staged_capture[port].kind[2]) {
+                break;
+            }
+            if ((kinds & 4) && runtime->staged_capture[port].kind[2]) {
                 selected_kind = runtime->staged_capture[port].kind[2];
                 selected_value = runtime->staged_capture[port].value[2];
-            } else {
-                continue;
+                break;
             }
         } else {
             if ((kinds & 2) && runtime->staged_capture[port].kind[0]) {
                 selected_kind = runtime->staged_capture[port].kind[0];
                 selected_value = runtime->staged_capture[port].value[0];
-            } else if ((kinds & 1) && runtime->staged_capture[port].kind[2]) {
+                break;
+            }
+            if ((kinds & 1) && runtime->staged_capture[port].kind[2]) {
                 selected_kind = runtime->staged_capture[port].kind[2];
                 selected_value = runtime->staged_capture[port].value[2];
-            } else {
-                continue;
+                break;
             }
         }
-        if (!selected_kind) {
-            return -1;
-        }
+    }
+    if (selected_kind) {
         if (kind != NULL) {
             *kind = selected_kind;
         }
