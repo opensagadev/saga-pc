@@ -289,10 +289,10 @@ static i32 JediBInitLocator(WORLDINFO *world, NUVEC *position, i32 angle, AILOCA
                     f32 dist_sqr = dx * dx + dz * dz;
                     f32 r = node->radius + 1.0f;
                     if (dist_sqr < r * r) {
-                        f32 scale = r / NuFsqrt(dist_sqr);
-                        dx *= scale;
+                        dist_sqr = NuFsqrt(dist_sqr);
+                        dx *= r / dist_sqr;
                         position->x = dx + node->position.x;
-                        dz *= scale;
+                        dz *= r / dist_sqr;
                         position->z = dz + node->position.z;
                         break;
                     }
