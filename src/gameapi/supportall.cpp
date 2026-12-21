@@ -315,7 +315,7 @@ void ThingManager::edTimingRender() {
 
 /* The timings editor module. Nothing registers it in the PC build. */
 extern "C" {
-    ed_module_s edtimingdesc = {NULL,
+    ed_module_s edTimingDesc = {NULL,
                                 NULL,
                                 "Timings",
                                 ThingManager::edTimingInit,

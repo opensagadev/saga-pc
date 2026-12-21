@@ -1746,7 +1746,7 @@ address,size,symbol,evidence,proposed,compiland,signals,port
 0x0064a1a0,120,_fun_0064a1a0,extent,,gameapi/objectsall.cpp,111 of 120 bytes decoded; unreferenced,
 0x0064a380,13,_edpartClose,extent,,gameapi/objectsall.cpp,pointer in unmapped data at 0x8101e4,
 0x0064a390,160,_edpartEnter,extent,,gameapi/objectsall.cpp,pointer in unmapped data at 0x8101e8,
-0x0064a430,1,_fun_0064a430,extent,,gameapi/objectsall.cpp,pointer in unmapped data at 0x8101f0,
+0x0064a430,1,_edpartApply,extent,,gameapi/objectsall.cpp,pointer in unmapped data at 0x8101f0,
 0x0064b150,1,_fun_0064b150,extent,,gameapi/objectsall.cpp,unreferenced,
 0x0064b850,10,_PartRuntimeMatrixSetIdentity,extent,,gameapi/objectsall.cpp,unreferenced,
 0x0064fd90,1,_fun_0064fd90,extent,,gameapi/gameliball.cpp,unreferenced,

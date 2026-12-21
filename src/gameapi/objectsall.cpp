@@ -3238,7 +3238,7 @@ extern "C" {
         edpart_nearest = -1;
     }
 
-    void fun_0064a430(void) {
+    void edpartApply(void) {
     }
 
     static i32 PartRaycastsEnabledPrivate = 1;
@@ -5446,4 +5446,7 @@ extern "C" {
         edpartDetermineNearest(1.0f);
         return (pad->digital_buttons_pressed >> 11) & 1;
     }
+
+    ed_module_s edpartdesc = {NULL,        NULL, "PART Editor", edpartInit, edpartClose, edpartEnter,  NULL,
+                              edpartApply, NULL, NULL,          0x74726170, edpartProc,  edpartRender, NULL};
 }

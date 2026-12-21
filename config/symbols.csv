@@ -10713,7 +10713,7 @@ address,symbol,size,ctype
 0x64a270,_edpartInit,262,
 0x64a380,_edpartClose,13,
 0x64a390,_edpartEnter,160,
-0x64a430,_fun_0064a430,1,
+0x64a430,_edpartApply,1,
 0x64a440,_NuPartEnableRayCasts,10,void __cdecl NuPartEnableRayCasts(i32 enabled)
 0x0064a450,_NuPartSetSeed,10,void __cdecl (i32)
 0x0064a460,_NuPartGetSeed,6,u32 __cdecl (void)
@@ -40394,7 +40394,7 @@ address,symbol,size,ctype
 0x80fcd8,_dat_0080fcd8,8,u8[8]
 0x80fce0,gameapi/supportall.cpp:__bad_alloc_Message,4,const char *
 0x80fce4,_EdAttr,16,u32[4]
-0x80fcf4,_edtimingdesc,56,ed_module_s
+0x80fcf4,_edTimingDesc,56,ed_module_s
 0x80fd30,nu2api/pc_fmv_player.cpp:_VuVec_X,16,const VuVec
 0x80fd40,nu2api/pc_fmv_player.cpp:_VuVec_Y,16,const VuVec
 0x80fd50,nu2api/pc_fmv_player.cpp:_VuVec_Z,16,const VuVec
@@ -40471,6 +40471,7 @@ address,symbol,size,ctype
 0x8101bc,_edpart_superscale,4,i32
 0x8101c0,_dat_008101c0,4,u8[4]
 0x8101c4,_PartNullInstanceName,14,char[14]
+0x8101d4,_edpartdesc,56,ed_module_s
 0x0081020c,_MAXPARTS,4,i32
 0x00810210,_Default_ADDPART,200,ADDPART
 0x008102d8,_part_slot_cursor,4,i32
