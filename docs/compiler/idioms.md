@@ -393,7 +393,10 @@ classes is a class-scope `operator new` of a class the unit allocates (`EdRefRTL
 when its base already has one. `mov eax, ANI3_EVAL_IDENTITY_MATRIX; jmp <unit matrix copy>` is a
 unit-static set-identity wrapper over that unit's register-argument matrix copy (`PcGeometrySetIdentity`,
 `NuAnimMtxSetIdentityPrivate`, `DebrisMtxSetIdentityPrivate`); its users are the copies from the identity
-matrix.
+matrix. An uncalled scalar deleting destructor around a single store, next to an uncalled copy of that
+store, is a destructor that a `delete p` in the unit inlined (`PC_INPUT_RUNTIME`: `delete nu_input_state`
+in `NuKeyboardOwner::Shutdown`). A hand-written `p->field = 0; operator delete(p);` gives the same caller
+code but leaves neither copy.
 
 **I49: `fabs` on a float in a C++ unit is the float overload.** Under C++ `<math.h>` adds inline `float
 fabs(float)` and `fabsf`, which leave COMDATs (`?fabs@@YAMM@Z`, `_fabsf`). Retail's uncalled `NuFabs`

@@ -13262,7 +13262,7 @@ address,symbol,size,ctype
 0x6d35e0,?SetActionKeysActive@PC_INPUT_RUNTIME@@QAEXHE@Z,24,
 0x6d3600,?SetCapturedPort@PC_INPUT_RUNTIME@@QAEXH@Z,13,
 0x6d3610,?GetCapturedPort@PC_INPUT_RUNTIME@@QAEHXZ,7,
-0x6d3620,?ResetShutdownState@PC_INPUT_RUNTIME@@QAEXXZ,11,
+0x6d3620,??1PC_INPUT_RUNTIME@@QAE@XZ,11,
 0x6d3630,?SetThresholds@PC_INPUT_RUNTIME@@QAEXMHM@Z,95,
 0x6d3690,?SetMouseAxisModes@PC_INPUT_RUNTIME@@QAEXEEE@Z,44,"void __thiscall PC_INPUT_RUNTIME::SetMouseAxisModes(u8,u8,u8)"
 0x6d36c0,_PcInputGetRuntime,6,
@@ -13330,7 +13330,7 @@ address,symbol,size,ctype
 0x6d58c0,_PcMouseGetPressedMask,6,
 0x6d58d0,_NuMouseButtonDown,30,
 0x6d58f0,_PcMouseButtonPressed,30,
-0x6d5910,_fun_006d5910,35,
+0x6d5910,??_GPC_INPUT_RUNTIME@@QAEPAXI@Z,35,
 0x6d5940,_fun_006d5940,1,
 0x6d5950,?ScheduleRescan@NuKeyboardOwner@@QAEXMH@Z,19,"void __thiscall(f32,i32)"
 0x6d5970,?HasMouse@NuKeyboardOwner@@QAEHXZ,9,

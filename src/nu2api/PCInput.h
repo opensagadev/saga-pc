@@ -495,6 +495,7 @@ struct PC_INPUT_RUNTIME {          // size 0x68b4
     PC_INPUT_COMMAND commands[32]; // 0x67f0
     u8 *keyboard_state;            // 0x68b0
     PC_INPUT_RUNTIME();
+    ~PC_INPUT_RUNTIME();
     i32 ButtonName(i32 device, i32 button, char *destination, i32 custom, i32 custom_index, i32 use_callback, i32 alternate_labels,
                    char *delimiters);
     i32 ButtonNameDefault(i32 device, i32 button, char *destination, i32 custom, i32 custom_index);
@@ -575,7 +576,6 @@ struct PC_INPUT_RUNTIME {          // size 0x68b4
     void SetActionKeysActive(i32 port, u8 value);
     void SetCapturedPort(i32 port);
     i32 GetCapturedPort();
-    void ResetShutdownState();
     void SetThresholds(f32 threshold, i32 motion, f32 ramp);
     void SetMouseAxisModes(u8 x_mode, u8 y_mode, u8 wheel_mode);
     void ClearResetPairs();

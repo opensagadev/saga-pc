@@ -448,7 +448,7 @@ i32 PC_INPUT_RUNTIME::GetCapturedPort() {
     return captured_port;
 }
 
-void PC_INPUT_RUNTIME::ResetShutdownState() {
+PC_INPUT_RUNTIME::~PC_INPUT_RUNTIME() {
     shutdown_state = 0;
 }
 
@@ -4127,11 +4127,7 @@ void NuKeyboardOwner::Shutdown() {
         factory->methods->release(factory);
         factory = NULL;
     }
-    PC_INPUT_RUNTIME *released = nu_input_state;
-    if (released != NULL) {
-        released->shutdown_state = 0;
-        ::operator delete(released);
-    }
+    delete nu_input_state;
 }
 
 extern "C" i32 PcInput_ScanForAnyInput(u32 excluded, u8 kinds, i32 *kind, i32 *value, i32 skip_active) {
