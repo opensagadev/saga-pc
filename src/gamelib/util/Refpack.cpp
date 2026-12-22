@@ -127,10 +127,7 @@ extern "C" i32 refpack(u8 *source, i32 source_size, u8 *destination) {
             --source_size;
         } else {
             while (literal_count > 3u) {
-                u32 count = literal_count & ~3u;
-                if (count > 0x70u) {
-                    count = 0x70u;
-                }
+                u32 count = MIN(0x70u, literal_count & ~3u);
                 literal_count -= count;
                 *output++ = (u8)((count >> 2) - 0x21u);
                 PCByteCopy(output, literal_start, count);
@@ -165,10 +162,7 @@ extern "C" i32 refpack(u8 *source, i32 source_size, u8 *destination) {
     }
 
     while (literal_count > 3u) {
-        u32 count = literal_count & ~3u;
-        if (count > 0x70u) {
-            count = 0x70u;
-        }
+        u32 count = MIN(0x70u, literal_count & ~3u);
         literal_count -= count;
         *output++ = (u8)((count >> 2) - 0x21u);
         PCByteCopy(output, literal_start, count);
