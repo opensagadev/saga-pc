@@ -337,8 +337,7 @@ ShaderConditionNode *ShaderCompilerParser::ParseExpression(ShaderCompilerBufferA
     i32 count = 0;
     ShaderConditionNode *current = NULL;
     ShaderLexicalSlice slice(NULL, 0);
-    ShaderLexicalReader *reader = reinterpret_cast<ShaderLexicalReader *>(&lexical_state);
-    while (reader->Next(input, cursor, &slice)) {
+    while (lexer.Next(input, cursor, &slice)) {
         char *token = slice.ArenaCopy(arena);
         void *memory = arena->cursor;
         arena->cursor += sizeof(ShaderConditionNode);
@@ -360,10 +359,10 @@ ShaderConditionNode *ShaderCompilerParser::ParseExpression(ShaderCompilerBufferA
                 current = stack[--count];
             } while (current != NULL);
             const_cast<char *>(current->token)[0] = '\x80';
-        } else if (reader->IsSpecialToken(token)) {
+        } else if (lexer.IsSpecialToken(token)) {
             if (strcmp(current->token, "(") == 0) {
                 stack[count++] = current;
-            } else if (reader->IsSpecialToken(current->token) &&
+            } else if (lexer.IsSpecialToken(current->token) &&
                        ShaderConditionPrecedence(token) > ShaderConditionPrecedence(current->token)) {
                 stack[count++] = current;
                 current = current->AppendOperand(node);
@@ -392,7 +391,7 @@ ShaderConditionNode *ShaderCompilerParser::ParseExpression(ShaderCompilerBufferA
                     current = node;
                 }
             }
-        } else if (strcmp(current->token, "(") == 0 || reader->IsSpecialToken(current->token)) {
+        } else if (strcmp(current->token, "(") == 0 || lexer.IsSpecialToken(current->token)) {
             stack[count++] = current;
             current = current->AppendOperand(node);
         }

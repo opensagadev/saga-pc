@@ -243,8 +243,7 @@ void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *input
     ShaderLexicalSlice token(NULL, 0);
     u8 show;
     bool uniform;
-    ShaderLexicalReader *reader = reinterpret_cast<ShaderLexicalReader *>(&lexical_state);
-    while (state != SHADER_PARSE_DONE && reader->Next(input, cursor, &token)) {
+    while (state != SHADER_PARSE_DONE && lexer.Next(input, cursor, &token)) {
         switch (state) {
             case SHADER_PARSE_KEYWORD:
                 if (token.Equals("nu2_use")) {
@@ -544,7 +543,7 @@ struct ShaderParserInclude {              // size 0x14
     }
 };
 
-ShaderCompilerParser::ShaderCompilerParser() : text((ShaderLexicalClassesInit(), 0x1000), true) {
+ShaderCompilerParser::ShaderCompilerParser() : text(0x1000, true) {
     include_directories[0] = 0;
     head = NULL;
     tail = NULL;
@@ -674,8 +673,7 @@ void ShaderCompilerParser::ProcessDirective(ShaderCompilerBufferAllocator *input
     char *name = NULL;
     ShaderLexicalSlice token(NULL, 0);
     i32 state = SHADER_DIRECTIVE_KEYWORD;
-    ShaderLexicalReader *reader = reinterpret_cast<ShaderLexicalReader *>(&lexical_state);
-    while (state != SHADER_DIRECTIVE_DONE && reader->Next(input, cursor, &token)) {
+    while (state != SHADER_DIRECTIVE_DONE && lexer.Next(input, cursor, &token)) {
         switch (state) {
             case SHADER_DIRECTIVE_KEYWORD:
                 if (token.Equals("define")) {

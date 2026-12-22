@@ -2651,6 +2651,10 @@ extern "C" {
         *output = *input;
     }
 
+    static void fun_005b2f90(__m128 *output, const __m128 *input) {
+        *output = _mm_sub_ps(_mm_setzero_ps(), *input);
+    }
+
     static f32 fun_005b2fb0(const __m128 *left, const __m128 *right) {
         __m128 products = _mm_mul_ps(*right, *left);
         __m128 sum = _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
@@ -2686,7 +2690,7 @@ void VuQuatSlerpFast(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
 
     if (dot < 0.0f) {
         dot = -dot;
-        end = _mm_sub_ps(_mm_setzero_ps(), target);
+        fun_005b2f90(&end, &target);
     } else {
         fun_005b2f80(&end, &target);
     }

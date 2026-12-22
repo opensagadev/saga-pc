@@ -7973,6 +7973,10 @@ extern "C" {
     }
 }
 
+inline FRAME_NATIVE_TEXTURE *FRAME_NATIVE_TEXTURE_POOL::GetRecord(i32 index) {
+    return &records[index];
+}
+
 FRAME_NATIVE_TEXTURE_POOL *FRAME_NATIVE_TEXTURE_POOL::ResetTextures() {
     memset(occupied, 0, sizeof(occupied));
     cursor = 0;
@@ -8033,6 +8037,10 @@ extern "C" {
 
     static void PcGeometrySetIdentity(NUMTX *matrix) {
         PcGeometryCopyMatrix(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
+    }
+
+    static void PcGeometryBasisSetIdentity(NUMTX *matrix) {
+        PcGeometrySetIdentity(matrix);
     }
 
     static void NuPrimPushCoordinateSystem2(i32 system) {
@@ -8570,7 +8578,7 @@ extern "C" {
             PCGraphicsError();
             return 0;
         }
-        PcGeometrySetIdentity(&identity);
+        PcGeometryBasisSetIdentity(&identity);
         morph_count = source->morph_count;
         if (morph == NULL) {
             morph_count = 0;
@@ -9732,14 +9740,14 @@ extern "C" {
             if (((occupied[index >> 3] >> (index & 7)) & 1) == 0) {
                 occupied[index >> 3] |= (u8)(1u << (index & 7));
                 cursor = (index + 1) % 16;
-                return &records[index];
+                return GetRecord(index);
             }
         }
         for (index = 0; index < cursor; ++index) {
             if (((occupied[index >> 3] >> (index & 7)) & 1) == 0) {
                 occupied[index >> 3] |= (u8)(1u << (index & 7));
                 cursor = (index + 1) % 16;
-                return &records[index];
+                return GetRecord(index);
             }
         }
         return NULL;
@@ -9770,7 +9778,7 @@ extern "C" {
     void PCGraphicsClearFrameTextures(void) {
         PC_EFFECT_SURFACE surface;
         for (i32 i = 0; i < 16; ++i) {
-            FRAME_NATIVE_TEXTURE *record = &FrameNativeTexturePool.records[i];
+            FRAME_NATIVE_TEXTURE *record = FrameNativeTexturePool.GetRecord(i);
             if (record->texture_id != 0 && record->render_texture != NULL) {
                 record->dimensions.resource = record->render_texture->resource;
                 surface.Attach(record->render_texture, 0, false);

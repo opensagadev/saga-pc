@@ -1632,6 +1632,11 @@ void NuMotionFilterGen::SetMotion(const NUMTX *previous, const NUMTX *current, f
     this->falloff = falloff;
 }
 
+static void NuPostEffectGetSize(i32 *width, i32 *height) {
+    *width = PS2_REZ_W;
+    *height = PS2_REZ_H;
+}
+
 extern "C" void fun_005c2ea0(void) {
 }
 
@@ -2045,8 +2050,9 @@ extern "C" {
 
 /* Re-creates the size-dependent filter textures after a device reset. */
 extern "C" void NuPostEffectResize(void) {
-    i32 width = PS2_REZ_W;
-    i32 height = PS2_REZ_H;
+    i32 width;
+    i32 height;
+    NuPostEffectGetSize(&width, &height);
     if (mainFilter != NULL) {
         ((NuMainFilter *)mainFilter)->ResizeTextures(width, height);
     }
@@ -10023,6 +10029,12 @@ void NuBackbufferCopy(i32 texture_id) {
 
 extern "C" void NuRndrRequestFrameFlags(void) {
     currentScene.render_frame_flags = 1;
+}
+
+static i32 kPRIM_COORD_LOOKUP[3] = {0, 1, 2};
+
+static i32 RndrMaskCoordinateSystem(i32 coordinate_mode) {
+    return kPRIM_COORD_LOOKUP[coordinate_mode];
 }
 
 i32 dat_0080b6e4 = 13;
@@ -22367,8 +22379,9 @@ extern "C" {
 u32 NuPostShaderEngineFlags = 0;
 
 extern "C" void NuPostEffectInit(u32 flags, VARIPTR *buffer, VARIPTR end) {
-    i32 width = PS2_REZ_W;
-    i32 height = PS2_REZ_H;
+    i32 width;
+    i32 height;
+    NuPostEffectGetSize(&width, &height);
     NuPostEffectInitialisedFlags = flags;
     if (flags & (NUPOSTEFFECT_BLOOM | NUPOSTEFFECT_DOF)) {
         mainFilter = (NU_POST_MAIN_VIEW *)new (NuPostFilterAllocator) NuMainFilter;
@@ -22947,8 +22960,6 @@ extern "C" {
         NuRndrEndScene();
     }
 
-    static i32 kPRIM_COORD_LOOKUP[3] = {0, 1, 2};
-
     void RndrMaskScreen(i32 texture, f32 clear_x, f32 clear_y, f32 clear_width, f32 clear_height, f32 mask_x, f32 mask_y, f32 mask_width,
                         f32 mask_height, i32 coordinate_mode) {
         NULGTVERTEX *vertex;
@@ -22960,7 +22971,7 @@ extern "C" {
         NuMtlUpdate(RendererAlphaMaskMaterial);
         NuRndrBeginScene(1);
         ++NuPrimCSPos;
-        NuPrimSetCoordinateSystem(kPRIM_COORD_LOOKUP[coordinate_mode]);
+        NuPrimSetCoordinateSystem(RndrMaskCoordinateSystem(coordinate_mode));
         NuPrim2DBegin(13, 7, RendererZClearMaterial);
         NuRndrPrimSetColourPrivate((i32)0xff000000);
         vertex = NuPrimStreamBufferPointer->vertex_ptr;
@@ -22987,7 +22998,7 @@ extern "C" {
         NuPrim2DEnd();
         NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[--NuPrimCSPos]);
         ++NuPrimCSPos;
-        NuPrimSetCoordinateSystem(kPRIM_COORD_LOOKUP[coordinate_mode]);
+        NuPrimSetCoordinateSystem(RndrMaskCoordinateSystem(coordinate_mode));
         NuPrim2DBegin(13, 7, RendererAlphaMaskMaterial);
         NuRndrPrimSetColourPrivate((i32)0xff000000);
         vertex = NuPrimStreamBufferPointer->vertex_ptr;

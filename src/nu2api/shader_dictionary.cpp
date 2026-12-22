@@ -10,13 +10,9 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
-// Repeats its header, but deleting it changes ShaderCompilerDictionary::EmitAttribute (declaration noise).
-extern "C" void ShaderLexicalClassesInit(void);
 
 ShaderCompilerDictionary::ShaderCompilerDictionary(VirtualStackAllocator &parent, i32 input_mode)
-    : scratch(parent, 0x3000), output_memory(parent, 0x4000), register_buffer(parent, 0x100) {
-    active_output = NULL;
-    ShaderLexicalClassesInit();
+    : scratch(parent, 0x3000), output_memory(parent, 0x4000), register_buffer(parent, 0x100), active_output(NULL) {
     mode = input_mode;
     program_count = 0;
     definition_count = 0;

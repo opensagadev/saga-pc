@@ -21,6 +21,7 @@ struct __declspec(align(16)) VuMtx { // size 0x40
 
     NUMTX matrix; // 0x00
 #ifdef __cplusplus
+    VuMtx &operator=(const NUMTX &other);
     VuMtx &operator=(const VuMtx &other);
     void SetTranslation(const VuVec &translation);
 

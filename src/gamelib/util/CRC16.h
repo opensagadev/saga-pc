@@ -255,6 +255,11 @@ struct ShaderCompilerBufferAllocator { // size 0x10
 #ifdef __cplusplus
 
 struct ShaderLexicalReader { // size 0x1
+
+    ShaderLexicalReader() {
+        ShaderLexicalClassesInit();
+    }
+
     bool IsDigitChar(char c);
     bool Next(ShaderCompilerBufferAllocator *input, i32 *cursor, struct ShaderLexicalSlice *slice);
     i32 IsWordChar(u8 c);

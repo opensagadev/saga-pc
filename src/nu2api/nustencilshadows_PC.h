@@ -574,6 +574,7 @@ extern "C" {
         i32 cursor;                            // 0x304
 #ifdef __cplusplus
         FRAME_NATIVE_TEXTURE *Allocate();
+        FRAME_NATIVE_TEXTURE *GetRecord(i32 index);
         FRAME_NATIVE_TEXTURE_POOL *ResetTextures();
         i32 ContainsRecord(FRAME_NATIVE_TEXTURE *record);
         void SetTextureOccupied(i32 index, bool set);

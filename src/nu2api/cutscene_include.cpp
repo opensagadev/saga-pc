@@ -44,6 +44,7 @@
 #include "nu2api/nucore/nuhgobj.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec4.h"
+#include "nu2api/nucore/NuDynamicLight.h"
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
@@ -229,7 +230,7 @@ extern "C" {
         return a / b;
     }
 
-    static void CutMatrixAssignPrivate(NUMTX *destination, NUMTX *source) {
+    static void CutMatrixAssignPrivate(NUMTX *destination, const NUMTX *source) {
         destination->m00 = source->m00;
         destination->m01 = source->m01;
         destination->m02 = source->m02;
@@ -247,7 +248,14 @@ extern "C" {
         destination->m32 = source->m32;
         destination->m33 = source->m33;
     }
+}
 
+inline VuMtx &VuMtx::operator=(const NUMTX &other) {
+    CutMatrixAssignPrivate(&matrix, &other);
+    return *this;
+}
+
+extern "C" {
     static void CutSceneSetPrimitiveColour(i32 colour) {
         i32 converted;
         if (NuPrimNeedsOverbrightening != 0) {
@@ -1330,7 +1338,7 @@ extern "C" {
         NUANIM_TIME2 time;
         f32 scale = 0.0f;
         NUMTX matrix;
-        __declspec(align(16)) NUMTX aligned_matrix;
+        VuMtx aligned_matrix;
         if (effect < 0 || TriggerLocatorVfxFn == NULL || ReleaseLocatorVfxFn == NULL) {
             return;
         }
@@ -1345,11 +1353,11 @@ extern "C" {
             if (parent != NULL) {
                 NuMtxMul(&matrix, &matrix, parent);
             }
-            CutMatrixAssignPrivate(&aligned_matrix, &matrix);
+            aligned_matrix = matrix;
             if (instance->effect.index >= 0 && UpdateLocatorVfxFn != NULL) {
-                UpdateLocatorVfxFn(instance->effect.index, &aligned_matrix);
+                UpdateLocatorVfxFn(instance->effect.index, &aligned_matrix.matrix);
             } else {
-                instance->effect.index = TriggerLocatorVfxFn(effect, &aligned_matrix);
+                instance->effect.index = TriggerLocatorVfxFn(effect, &aligned_matrix.matrix);
             }
         } else {
             if (instance->effect.index >= 0) {
