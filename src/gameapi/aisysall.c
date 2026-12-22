@@ -14541,7 +14541,6 @@ void routeEditor_cbDeleteRoute(eduimenu_s *parent, eduiitem_s *item, u32 event) 
     EDAIPATHNODE_s *node;
     i32 index;
     i32 i;
-    EDAIPATH_s *path;
     if (item == NULL) {
         return;
     }
@@ -14558,8 +14557,8 @@ void routeEditor_cbDeleteRoute(eduimenu_s *parent, eduiitem_s *item, u32 event) 
             if (aieditor->current_path->current_route == NULL) {
                 return;
             }
-            path = aieditor->current_path;
-            index = path->current_route - path->routes;
+            index =
+                aieditor->current_path->current_route != NULL ? aieditor->current_path->current_route - aieditor->current_path->routes : 0;
             aieditor->current_path->current_route->flags &= ~1;
             aieditor->current_path->current_route = NULL;
             for (node = (EDAIPATHNODE_s *)NuLinkedListGetHead(&aieditor->current_path->nodes); node != NULL;
