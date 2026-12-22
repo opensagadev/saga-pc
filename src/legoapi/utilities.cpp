@@ -1063,8 +1063,7 @@ extern "C" void EvaluateSplineXZIntersection(NUGSPLINE *first, i32 first_looping
     NUVEC *first_start;
     NUVEC *first_end;
     NUVEC *second_start;
-    NUVEC *current;
-    NUVEC *next;
+    NUVEC *second_end;
     f32 distance;
     f32 first_fraction;
     f32 second_fraction;
@@ -1096,8 +1095,8 @@ extern "C" void EvaluateSplineXZIntersection(NUGSPLINE *first, i32 first_looping
         for (j = 0; j < second_count; ++j) {
             second_segment = j % second->length;
             second_start = &second->pts[second_segment];
-            distance = XZLinesClosest(first_start, first_end, second_start, &second->pts[(j + 1) % second->length], &first_fraction,
-                                      &second_fraction);
+            second_end = &second->pts[(j + 1) % second->length];
+            distance = XZLinesClosest(first_start, first_end, second_start, second_end, &first_fraction, &second_fraction);
             if (distance < closest) {
                 closest = distance;
                 first_position->segment = (i16)first_segment;
@@ -1110,14 +1109,14 @@ extern "C" void EvaluateSplineXZIntersection(NUGSPLINE *first, i32 first_looping
             }
         }
     }
-    current = &first->pts[first_position->segment];
-    next = &first->pts[(first_position->segment + 1) % first->length];
-    first_position->segment_length = NuVecDist(next, current, &direction);
+    first_start = &first->pts[first_position->segment];
+    first_end = &first->pts[(first_position->segment + 1) % first->length];
+    first_position->segment_length = NuVecDist(first_end, first_start, &direction);
     first_position->segment_distance *= first_position->segment_length;
     MoveSplinePosition(first_position, 0.00001f);
-    current = &second->pts[second_position->segment];
-    next = &second->pts[(second_position->segment + 1) % second->length];
-    second_position->segment_length = NuVecDist(next, current, &direction);
+    second_start = &second->pts[second_position->segment];
+    second_end = &second->pts[(second_position->segment + 1) % second->length];
+    second_position->segment_length = NuVecDist(second_end, second_start, &direction);
     second_position->segment_distance *= second_position->segment_length;
     MoveSplinePosition(second_position, 0.00001f);
 }
