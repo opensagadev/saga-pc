@@ -232,11 +232,6 @@
    "kind": "function"
   },
   {
-   "unit": "src/nu2api/nu3d_includes.cpp",
-   "symbol": "?PostFilterBindProgram@@YAXPBUPOST_SHADER_PROGRAM@@@Z",
-   "kind": "function"
-  },
-  {
    "unit": "src/nu2api/nu3d_pc_includes.cpp",
    "symbol": "_PCGraphicsAllocRenderTexture",
    "kind": "function"

@@ -747,7 +747,6 @@ extern "C" {
     static void *NuAnimRebaseChar(void *pointer, i32 amount);
     static void NuShaderProgramMakeCurrent(POST_SHADER_PROGRAM *program);
 }
-static void PostFilterBindProgram(const POST_SHADER_PROGRAM *program);
 template <class FILTER> static void NuPostFilterRelease(FILTER *&filter);
 extern "C" {
     i32 PCShadowSubmissionEnabled = 1;
@@ -2569,7 +2568,7 @@ bool OccluderSet::IsOccludedSphere(NUVEC const *center, f32 radius) {
     if (!queries_prepared) {
         return false;
     }
-    NUVEC4 projected;
+    NUVEC4_ALIGNED16 projected;
     NuVec4MtxTransform(&projected, center, &projection_matrix);
     if (projected.w < radius) {
         return false;
@@ -2591,20 +2590,19 @@ bool OccluderSet::IsOccludedSphere(NUVEC const *center, f32 radius) {
             projected.x + screen_radius < record.min_x || projected.y + screen_radius < record.min_y) {
             continue;
         }
-        NUVEC cross;
-        OccluderCross(&cross, record.transformed[2] - record.transformed[0], record.transformed[1] - record.transformed[0]);
+        NUVEC4_ALIGNED16 cross;
+        cross.Cross(record.transformed[2] - record.transformed[0], record.transformed[1] - record.transformed[0]);
         bool clockwise = cross.z > 0.0f;
         NUVEC4_ALIGNED16 normal;
-        normal.z = normal.w = 0.0f;
+        normal.z = 0.0f;
+        normal.w = 0.0f;
         bool inside = true;
         for (i32 edge = 0; edge != 4; ++edge) {
-            i32 start;
-            i32 end;
-            start = edge;
-            end = (edge + 1) % 4;
+            i32 start = edge;
+            i32 end = (edge + 1) % 4;
             if (!clockwise) {
-                start = 3 - start;
-                end = 3 - end;
+                start = 3 - edge;
+                end = 3 - (edge + 1) % 4;
             }
 
             const NUVEC4 &first = record.transformed[start];
@@ -2631,9 +2629,9 @@ bool OccluderSet::IsOccludedSphere(NUVEC const *center, f32 radius) {
 bool OccluderSet::IsOccludedOBB(NUVEC const *minimum, NUVEC const *maximum, NUMTX const *matrix) {
     float min_x = 1000000.0f;
     float min_y = 1000000.0f;
-    float min_depth = 1000000.0f;
     float max_x = -1000000.0f;
     float max_y = -1000000.0f;
+    float min_depth = 1000000.0f;
     if (!queries_prepared) {
         return false;
     }
@@ -2652,22 +2650,20 @@ bool OccluderSet::IsOccludedOBB(NUVEC const *minimum, NUVEC const *maximum, NUMT
         if (corners[i].w <= 0.0f) {
             return false;
         }
-        float x = corners[i].x / corners[i].w;
-        corners[i].x = x;
-        float y = corners[i].y / corners[i].w;
-        corners[i].y = y;
+        corners[i].x /= corners[i].w;
+        corners[i].y /= corners[i].w;
         corners[i].z /= corners[i].w;
-        if (min_x > x) {
-            min_x = x;
+        if (corners[i].x < min_x) {
+            min_x = corners[i].x;
         }
-        if (min_y > y) {
-            min_y = y;
+        if (corners[i].y < min_y) {
+            min_y = corners[i].y;
         }
-        if (max_x < x) {
-            max_x = x;
+        if (corners[i].x > max_x) {
+            max_x = corners[i].x;
         }
-        if (max_y < y) {
-            max_y = y;
+        if (corners[i].y > max_y) {
+            max_y = corners[i].y;
         }
         if (corners[i].w < min_depth) {
             min_depth = corners[i].w;
@@ -2682,29 +2678,25 @@ bool OccluderSet::IsOccludedOBB(NUVEC const *minimum, NUVEC const *maximum, NUMT
             continue;
         }
         PC_OCCLUDER_RECORD &record = occluders[indices[i]];
-        if (record.depth > min_depth - 2.0f) {
+        if (record.depth > min_depth - 2.0) {
             return false;
         }
         if (min_x > record.max_x || min_y > record.max_y || max_x < record.min_x || max_y < record.min_y) {
             continue;
         }
-        NUVEC cross;
-        OccluderCross(&cross, record.transformed[2] - record.transformed[0], record.transformed[1] - record.transformed[0]);
+        NUVEC4_ALIGNED16 cross;
+        cross.Cross(record.transformed[2] - record.transformed[0], record.transformed[1] - record.transformed[0]);
         bool clockwise = cross.z > 0.0f;
         NUVEC4_ALIGNED16 normal;
         normal.z = 0.0f;
         normal.w = 0.0f;
         bool separated = false;
         for (i32 edge = 0; edge != 4; ++edge) {
-            i32 next = (edge + 1) % 4;
-            i32 start;
-            i32 end;
-            if (clockwise) {
-                start = edge;
-                end = next;
-            } else {
+            i32 start = edge;
+            i32 end = (edge + 1) % 4;
+            if (!clockwise) {
                 start = 3 - edge;
-                end = 3 - next;
+                end = 3 - (edge + 1) % 4;
             }
             const NUVEC4 &first = record.transformed[start];
             const NUVEC4 &second = record.transformed[end];
@@ -2715,7 +2707,7 @@ bool OccluderSet::IsOccludedOBB(NUVEC const *minimum, NUVEC const *maximum, NUMT
             for (i32 corner = 0; corner != 8; ++corner) {
                 NUVEC4_ALIGNED16 delta = corners[corner] - first;
                 delta.z = 0.0f;
-                f32 distance = delta.y * normal.y + normal.x * delta.x + delta.z * normal.z;
+                f32 distance = normal.Dot(delta);
                 if (distance < 0.01f) {
                     separated = true;
                     break;
@@ -17232,7 +17224,7 @@ void NuMotionAccumFilterGen::render() {
     if (++current_frame == frames) {
         current_frame = 0;
     }
-    PostFilterBindProgram(program);
+    NuShaderProgramMakeCurrent(program);
     f32 params[4];
     params[1] = 0.0f;
     params[2] = 0.0f;
@@ -17253,7 +17245,7 @@ void NuMotionAccumFilterGen::render() {
     PostFilterSetDepthMode(0);
     PCGraphicsDrawPostEffectQuad();
     PCGraphicsFramebufferBarrier(0, 1);
-    PostFilterBindProgram(program);
+    NuShaderProgramMakeCurrent(program);
     PCDeviceSetPixelShaderConstantsF(0x8a, params, 1);
     PCGraphicsEffectTextureSetFilterFields(color_texture, 1, 1, 0);
     PCGraphicsEffectTextureSetWrapFields(color_texture, 2, 2);
@@ -24358,24 +24350,6 @@ extern "C" {
 // ---- nupostfilter (generic post-filter code; the PC members are in nu3d_platform.cpp) ----
 
 /* The reset clears these three adjacent flags together. */
-
-static void PostFilterBindProgram(const POST_SHADER_PROGRAM *program) {
-    if (program != NULL) {
-        if (NuDisplayHandlerVertexShaderCache != program->vertex_shader) {
-            PCDeviceSetVertexShader(program->vertex_shader);
-            NuDisplayHandlerVertexShaderCache = program->vertex_shader;
-        }
-        if (NuDisplayHandlerPixelShaderCache != program->pixel_shader) {
-            PCDeviceSetPixelShader(program->pixel_shader);
-            NuDisplayHandlerPixelShaderCache = program->pixel_shader;
-        }
-    } else {
-        PCDeviceSetVertexShader(NULL);
-        PCDeviceSetPixelShader(NULL);
-        NuDisplayHandlerVertexShaderCache = NULL;
-        NuDisplayHandlerPixelShaderCache = NULL;
-    }
-}
 
 /* Frees a post filter's textures and resources and clears the pointer to it. */
 template <class FILTER> static void NuPostFilterRelease(FILTER *&filter) {
