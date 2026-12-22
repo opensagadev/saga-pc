@@ -4754,7 +4754,7 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
         if ((object->player.flags_e20 & APIOBJECT_FORCE_HIGHLIGHT_ONLY) != 0) {
             object->player.glow_pending = target;
             object->player.glow_pending_kind = 2;
-            if (target != NULL && (object->player.flags_e20 & APIOBJECT_FORCE_LIGHTNING) != 0) {
+            if (target != NULL && ((object->player.flags_e20 >> 8) & 1) != 0) {
                 DrawLightningBolts(object, target, 0);
             }
         } else {
@@ -4763,7 +4763,7 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
             i32 complete;
             if (target != NULL) {
                 NewRumble(target->player.pad->bound_pad, (f64)qrand() * PlayerRandomScale * 0.4f, 0);
-                if ((object->player.flags_e20 & APIOBJECT_FORCE_LIGHTNING) != 0) {
+                if (((object->player.flags_e20 >> 8) & 1) != 0) {
                     DrawLightningBolts(object, target, 1);
                 }
             }
@@ -4851,8 +4851,6 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
                         }
                         SetFlicker(target, 0.4f);
                     }
-                    object->player.context_duration = 0.0f;
-                    GameCam_HitJudder();
                 } else {
                     if (((object->player.flags_e20 >> 9) & 1) == 0 && target->id != id_GONKDROID &&
                         ((target->character_data->model_flags & CHARACTER_MODEL_DROID) == 0 || target->max_hitpoints <= 1)) {
@@ -4873,9 +4871,7 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
                         }
                         object->player.force_target = NULL;
                         object->player.pad->runtime_flags &= ~GAMEPAD_AI_FORCE_PUSH;
-                        object->player.context_duration = 0.0f;
                         object->player.force_action_target = 0;
-                        GameCam_HitJudder();
                     } else {
                         if (((object->player.flags_e20 >> 9) & 1) != 0) {
                             if (DeactivatePlayer(target, 5.0f, NULL) != 0) {
@@ -4890,10 +4886,10 @@ static void ForcePushCode(GAMEOBJECT *object, i32 held) {
                         }
                         NewBuzz(object->player.pad->bound_pad, 0.1f, 0);
                         GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
-                        object->player.context_duration = 0.0f;
-                        GameCam_HitJudder();
                     }
                 }
+                object->player.context_duration = 0.0f;
+                GameCam_HitJudder();
             }
         }
     }
