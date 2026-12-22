@@ -512,9 +512,9 @@ extern "C" {
                                         secondary_draw = NuSpecialGetDrawMtx(&turret->secondary_anim_obj->special);
                                         reference = secondary_base;
                                     } else {
-                                        reference = primary_base;
-                                        secondary_draw = NULL;
                                         secondary_base = NULL;
+                                        secondary_draw = NULL;
+                                        reference = primary_base;
                                     }
                                 } else {
                                     NuMtxSetTranslation(&fallback_draw, &turret->position);
@@ -522,12 +522,12 @@ extern "C" {
                                     NuMtxPreRotateY(&fallback_draw, turret->yaw);
                                     NuMtxSetTranslation(&fallback_base, &turret->position);
                                     NuMtxPreRotateY(&fallback_base, turret->base_y_rotation);
+                                    home_yaw = turret->base_y_rotation;
+                                    reference = &fallback_base;
                                     primary_draw = &fallback_draw;
                                     primary_base = NULL;
-                                    secondary_draw = NULL;
                                     secondary_base = NULL;
-                                    reference = &fallback_base;
-                                    home_yaw = turret->base_y_rotation;
+                                    secondary_draw = NULL;
                                 }
                                 turret->fire_cooldown -= frame_time;
                                 if (turret->fire_cooldown < 0.0f) {
@@ -614,8 +614,8 @@ extern "C" {
                                         switch (static_cast<i8>(turret->opponent_type)) {
                                             case 0: {
                                                 GAMEOBJECT *target = static_cast<GAMEOBJECT *>(turret->opponent);
-                                                target_velocity = &target->velocity;
                                                 target_position = &target->collision_position;
+                                                target_velocity = &target->velocity;
                                                 distance = NuVecDistSqr(target_position, &turret->initial_origin, &local_direction);
                                                 break;
                                             }
@@ -706,14 +706,17 @@ extern "C" {
                                                 NuMtxPreRotateY(secondary_draw, turret->yaw);
                                             }
                                             NuMtxMul(primary_draw, &turret->relative_matrix, secondary_draw);
+                                            if (turret->pitch != 0 && !(turret->behavior_flags & TURRET_NO_PITCH)) {
+                                                NuMtxPreRotateX(primary_draw, turret->pitch);
+                                            }
                                         } else {
                                             *primary_draw = *primary_base;
                                             if (turret->yaw != 0) {
                                                 NuMtxPreRotateY(primary_draw, turret->yaw);
                                             }
-                                        }
-                                        if (turret->pitch != 0 && !(turret->behavior_flags & TURRET_NO_PITCH)) {
-                                            NuMtxPreRotateX(primary_draw, turret->pitch);
+                                            if (turret->pitch != 0 && !(turret->behavior_flags & TURRET_NO_PITCH)) {
+                                                NuMtxPreRotateX(primary_draw, turret->pitch);
+                                            }
                                         }
                                     }
                                     if (turret->primary_anim_obj != NULL) {
