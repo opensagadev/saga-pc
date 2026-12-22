@@ -3668,6 +3668,10 @@ extern "C" void MenuDrawFreePlay(MENU *) {
 
 static void HubUpdateSelectMode(void) {
     i16 ids[340];
+    i32 first;
+    i32 second;
+    FADETYPE play_fade;
+    FADETYPE story_fade;
     if (((FADEINFO *)&FadeSys)->fade > 0 || MainRenderTime > 0) {
         return;
     }
@@ -3676,11 +3680,13 @@ static void HubUpdateSelectMode(void) {
     const i32 lost_temple = LOSTTEMPLE_ADATA != NULL && LOSTTEMPLE_ADATA->index == area;
     switch (selectmodemode) {
         case 0: {
-            i32 confirm = 0;
-            i32 cancel = 0;
-            i32 up = 0;
-            i32 down = 0;
+            i32 confirm;
+            i32 cancel;
+            i32 up;
+            i32 down;
             i32 last_choice;
+            i32 player = 0;
+            confirm = cancel = up = down = 0;
             if (lost_temple) {
                 last_choice = 1;
             } else {
@@ -3692,7 +3698,7 @@ static void HubUpdateSelectMode(void) {
                     }
                 }
             }
-            for (i32 player = 0; player < 2 && !confirm && !cancel; ++player) {
+            for (; player < 2 && !confirm && !cancel; ++player) {
                 if (MissionMenuPacket.active_player[player] != 0) {
                     if ((GamePadStorage[player].buttons_pressed & GAMEPAD_MENUSELECT) != 0) {
                         confirm = 1;
@@ -3711,6 +3717,8 @@ static void HubUpdateSelectMode(void) {
                 if (lost_temple) {
                     GameAudio_PlaySfx(0x30, NULL, 0, 0);
                     selectmodemode = 4;
+                    selectmodetime = 0;
+                    selectmodeduration = 0.6f;
                 } else {
                     GameAudio_PlaySfx(0x30, NULL, 0, 0);
                     switch (hub_selectmode) {
@@ -3719,8 +3727,6 @@ static void HubUpdateSelectMode(void) {
                             break;
                         case 1:
                             if ((ADataList[area].flags & AREAFLAG_VEHICLE_AREA) != 0) {
-                                i32 first;
-                                i32 second;
                                 const i32 count = Collection_GetIDList(
                                     &VehicleCollection, CHARACTER_MODEL_VEHICLE | CHARACTER_MODEL_MINIKIT, 0x2000, ids, &first, &second, 0);
                                 if (count == 1) {
@@ -3746,9 +3752,9 @@ static void HubUpdateSelectMode(void) {
                         default:
                             return;
                     }
+                    selectmodetime = 0;
+                    selectmodeduration = 0.6f;
                 }
-                selectmodetime = 0;
-                selectmodeduration = 0.6f;
             } else if (cancel) {
                 GameAudio_PlaySfx(0x31, NULL, 0, 0);
                 selectmodemode = 3;
@@ -3789,10 +3795,8 @@ static void HubUpdateSelectMode(void) {
             FreePlay = 1;
             NewLData = Area_FindNextPlayLevel(HubDoorNewLevel);
             loadareacharacters_no_backdrop_reset = 1;
-            {
-                const FADETYPE fade = {FADE_TYPE_STILL};
-                FadeSys.SetFade(fade, 0);
-            }
+            play_fade.type = FADE_TYPE_STILL;
+            FadeSys.SetFade(play_fade, 0);
             FinishLoop_On = 0;
             return;
         case 2:
@@ -3804,10 +3808,8 @@ static void HubUpdateSelectMode(void) {
             FreePlay = 0;
             NewLData = level;
             loadareacharacters_no_backdrop_reset = 1;
-            {
-                const FADETYPE fade = {FADE_TYPE_STILL};
-                FadeSys.SetFade(fade, 0);
-            }
+            story_fade.type = FADE_TYPE_STILL;
+            FadeSys.SetFade(story_fade, 0);
             FinishLoop_On = 0;
             return;
         case 3:
