@@ -663,19 +663,6 @@ bool ShaderCompilerBase::LoadFile(const char *name) {
     return parsed_source != NULL;
 }
 
-/* Method table of ID3DXEffectCompiler as far as it is called here. */
-typedef struct D3DX_EFFECT_COMPILER_METHODS {
-    HRESULT(__stdcall *query_interface)(ID3DXEffectCompiler *, const IID *, void **);
-    ULONG(__stdcall *add_ref)(ID3DXEffectCompiler *);
-    ULONG(__stdcall *release)(ID3DXEffectCompiler *);
-    void *unknown_0c[56];
-    HRESULT(__stdcall *compile_effect)(ID3DXEffectCompiler *, DWORD, ID3DXBuffer **, ID3DXBuffer **);
-} D3DX_EFFECT_COMPILER_METHODS;
-
-struct ID3DXEffectCompiler {
-    const D3DX_EFFECT_COMPILER_METHODS *methods;
-};
-
 /* Compiles an effect from source into output; returns the compiled size. No caller. */
 i32 ShaderCompilerBase::CompileEffect(const char *source, i32 length, void *output, i32 unused) {
     ID3DXBuffer *effect;
@@ -683,12 +670,12 @@ i32 ShaderCompilerBase::CompileEffect(const char *source, i32 length, void *outp
     i32 size;
     D3DXCreateBuffer(0x80, &effect);
     D3DXCreateEffectCompiler(source, length, NULL, NULL, 0, &compiler, NULL);
-    compiler->methods->compile_effect(compiler, 0, &effect, NULL);
+    compiler->CompileEffect(0, &effect, NULL);
     size = effect->GetBufferSize();
     PCByteCopy(output, effect->GetBufferPointer(), size);
     effect->Release();
     if (compiler != NULL) {
-        compiler->methods->release(compiler);
+        compiler->Release();
     }
     return size;
 }

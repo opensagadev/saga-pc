@@ -193,6 +193,76 @@ struct ID3DXBuffer {
     virtual void *STDMETHODCALLTYPE GetBufferPointer() = 0;                     // 0x0c
     virtual DWORD STDMETHODCALLTYPE GetBufferSize() = 0;                        // 0x10
 };
+
+// ID3DXBaseEffect as d3dx9effect.h declares it for C++, methods in table order; a handle is a name string.
+struct ID3DXBaseEffect {
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(const IID *, void **) = 0;                                    // 0x00
+    virtual ULONG STDMETHODCALLTYPE AddRef() = 0;                                                                  // 0x04
+    virtual ULONG STDMETHODCALLTYPE Release() = 0;                                                                 // 0x08
+    virtual HRESULT STDMETHODCALLTYPE GetDesc(void *) = 0;                                                         // 0x0c
+    virtual HRESULT STDMETHODCALLTYPE GetParameterDesc(const char *, void *) = 0;                                  // 0x10
+    virtual HRESULT STDMETHODCALLTYPE GetTechniqueDesc(const char *, void *) = 0;                                  // 0x14
+    virtual HRESULT STDMETHODCALLTYPE GetPassDesc(const char *, void *) = 0;                                       // 0x18
+    virtual HRESULT STDMETHODCALLTYPE GetFunctionDesc(const char *, void *) = 0;                                   // 0x1c
+    virtual const char *STDMETHODCALLTYPE GetParameter(const char *, UINT) = 0;                                    // 0x20
+    virtual const char *STDMETHODCALLTYPE GetParameterByName(const char *, const char *) = 0;                      // 0x24
+    virtual const char *STDMETHODCALLTYPE GetParameterBySemantic(const char *, const char *) = 0;                  // 0x28
+    virtual const char *STDMETHODCALLTYPE GetParameterElement(const char *, UINT) = 0;                             // 0x2c
+    virtual const char *STDMETHODCALLTYPE GetTechnique(UINT) = 0;                                                  // 0x30
+    virtual const char *STDMETHODCALLTYPE GetTechniqueByName(const char *) = 0;                                    // 0x34
+    virtual const char *STDMETHODCALLTYPE GetPass(const char *, UINT) = 0;                                         // 0x38
+    virtual const char *STDMETHODCALLTYPE GetPassByName(const char *, const char *) = 0;                           // 0x3c
+    virtual const char *STDMETHODCALLTYPE GetFunction(UINT) = 0;                                                   // 0x40
+    virtual const char *STDMETHODCALLTYPE GetFunctionByName(const char *) = 0;                                     // 0x44
+    virtual const char *STDMETHODCALLTYPE GetAnnotation(const char *, UINT) = 0;                                   // 0x48
+    virtual const char *STDMETHODCALLTYPE GetAnnotationByName(const char *, const char *) = 0;                     // 0x4c
+    virtual HRESULT STDMETHODCALLTYPE SetValue(const char *, const void *, UINT) = 0;                              // 0x50
+    virtual HRESULT STDMETHODCALLTYPE GetValue(const char *, void *, UINT) = 0;                                    // 0x54
+    virtual HRESULT STDMETHODCALLTYPE SetBool(const char *, BOOL) = 0;                                             // 0x58
+    virtual HRESULT STDMETHODCALLTYPE GetBool(const char *, BOOL *) = 0;                                           // 0x5c
+    virtual HRESULT STDMETHODCALLTYPE SetBoolArray(const char *, const BOOL *, UINT) = 0;                          // 0x60
+    virtual HRESULT STDMETHODCALLTYPE GetBoolArray(const char *, BOOL *, UINT) = 0;                                // 0x64
+    virtual HRESULT STDMETHODCALLTYPE SetInt(const char *, i32) = 0;                                               // 0x68
+    virtual HRESULT STDMETHODCALLTYPE GetInt(const char *, i32 *) = 0;                                             // 0x6c
+    virtual HRESULT STDMETHODCALLTYPE SetIntArray(const char *, const i32 *, UINT) = 0;                            // 0x70
+    virtual HRESULT STDMETHODCALLTYPE GetIntArray(const char *, i32 *, UINT) = 0;                                  // 0x74
+    virtual HRESULT STDMETHODCALLTYPE SetFloat(const char *, f32) = 0;                                             // 0x78
+    virtual HRESULT STDMETHODCALLTYPE GetFloat(const char *, f32 *) = 0;                                           // 0x7c
+    virtual HRESULT STDMETHODCALLTYPE SetFloatArray(const char *, const f32 *, UINT) = 0;                          // 0x80
+    virtual HRESULT STDMETHODCALLTYPE GetFloatArray(const char *, f32 *, UINT) = 0;                                // 0x84
+    virtual HRESULT STDMETHODCALLTYPE SetVector(const char *, const struct NUVEC4 *) = 0;                          // 0x88
+    virtual HRESULT STDMETHODCALLTYPE GetVector(const char *, struct NUVEC4 *) = 0;                                // 0x8c
+    virtual HRESULT STDMETHODCALLTYPE SetVectorArray(const char *, const struct NUVEC4 *, UINT) = 0;               // 0x90
+    virtual HRESULT STDMETHODCALLTYPE GetVectorArray(const char *, struct NUVEC4 *, UINT) = 0;                     // 0x94
+    virtual HRESULT STDMETHODCALLTYPE SetMatrix(const char *, const D3DXMATRIX *) = 0;                             // 0x98
+    virtual HRESULT STDMETHODCALLTYPE GetMatrix(const char *, D3DXMATRIX *) = 0;                                   // 0x9c
+    virtual HRESULT STDMETHODCALLTYPE SetMatrixArray(const char *, const D3DXMATRIX *, UINT) = 0;                  // 0xa0
+    virtual HRESULT STDMETHODCALLTYPE GetMatrixArray(const char *, D3DXMATRIX *, UINT) = 0;                        // 0xa4
+    virtual HRESULT STDMETHODCALLTYPE SetMatrixPointerArray(const char *, const D3DXMATRIX **, UINT) = 0;          // 0xa8
+    virtual HRESULT STDMETHODCALLTYPE GetMatrixPointerArray(const char *, D3DXMATRIX **, UINT) = 0;                // 0xac
+    virtual HRESULT STDMETHODCALLTYPE SetMatrixTranspose(const char *, const D3DXMATRIX *) = 0;                    // 0xb0
+    virtual HRESULT STDMETHODCALLTYPE GetMatrixTranspose(const char *, D3DXMATRIX *) = 0;                          // 0xb4
+    virtual HRESULT STDMETHODCALLTYPE SetMatrixTransposeArray(const char *, const D3DXMATRIX *, UINT) = 0;         // 0xb8
+    virtual HRESULT STDMETHODCALLTYPE GetMatrixTransposeArray(const char *, D3DXMATRIX *, UINT) = 0;               // 0xbc
+    virtual HRESULT STDMETHODCALLTYPE SetMatrixTransposePointerArray(const char *, const D3DXMATRIX **, UINT) = 0; // 0xc0
+    virtual HRESULT STDMETHODCALLTYPE GetMatrixTransposePointerArray(const char *, D3DXMATRIX **, UINT) = 0;       // 0xc4
+    virtual HRESULT STDMETHODCALLTYPE SetString(const char *, const char *) = 0;                                   // 0xc8
+    virtual HRESULT STDMETHODCALLTYPE GetString(const char *, const char **) = 0;                                  // 0xcc
+    virtual HRESULT STDMETHODCALLTYPE SetTexture(const char *, PC_TEXTURE_RESOURCE *) = 0;                         // 0xd0
+    virtual HRESULT STDMETHODCALLTYPE GetTexture(const char *, PC_TEXTURE_RESOURCE **) = 0;                        // 0xd4
+    virtual HRESULT STDMETHODCALLTYPE GetPixelShader(const char *, void **) = 0;                                   // 0xd8
+    virtual HRESULT STDMETHODCALLTYPE GetVertexShader(const char *, void **) = 0;                                  // 0xdc
+    virtual HRESULT STDMETHODCALLTYPE SetArrayRange(const char *, UINT, UINT) = 0;                                 // 0xe0
+};
+
+// ID3DXEffectCompiler as d3dx9effect.h declares it for C++.
+struct ID3DXEffectCompiler : ID3DXBaseEffect {
+    virtual HRESULT STDMETHODCALLTYPE SetLiteral(const char *, BOOL) = 0;                       // 0xe4
+    virtual HRESULT STDMETHODCALLTYPE GetLiteral(const char *, BOOL *) = 0;                     // 0xe8
+    virtual HRESULT STDMETHODCALLTYPE CompileEffect(DWORD, ID3DXBuffer **, ID3DXBuffer **) = 0; // 0xec
+    virtual HRESULT STDMETHODCALLTYPE CompileShader(const char *, const char *, DWORD, ID3DXBuffer **, ID3DXBuffer **,
+                                                    ID3DXConstantTable **) = 0; // 0xf0
+};
 #endif
 
 #ifdef __cplusplus
