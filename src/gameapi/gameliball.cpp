@@ -3471,63 +3471,63 @@ extern "C" {
         i32 i;
 
         DebrisGetControlStackLock();
-        for (; control != NULL && control->expiry_time <= now; control = debris_chunk_control_stack[panel_time]) {
+        while (control != NULL && control->expiry_time <= now) {
             debris_chunk_control_stack[panel_time] = control->next;
             control->next = NULL;
 
             if (control->active == 5) {
                 DEBRIS_INFO *effect = debtab[control->effect_index];
                 DEBRISPARTICLE *particle = &control->particle_chunk->particles[control->particle_index];
-                f32 old_term = particle->momentum.y * control->collision_time;
-                f32 bounce = particle->momentum.y + effect->gravity * control->collision_time * 2.0f;
+                f32 old_momentum;
+                f32 new_momentum;
+                f32 old_term;
                 f32 new_term;
-                f32 height;
                 f32 first;
                 f32 second;
-                bounce = -control->restitution * bounce;
-                particle->momentum.y = bounce - effect->gravity * control->collision_time * 2.0f;
+                i32 requeued;
+                f32 interval;
+                old_term = particle->momentum.y * control->collision_time;
+                old_momentum = particle->momentum.y + effect->gravity * control->collision_time * 2.0f;
+                new_momentum = -control->restitution * old_momentum;
+                particle->momentum.y = new_momentum - effect->gravity * control->collision_time * 2.0f;
                 new_term = particle->momentum.y * control->collision_time;
-                height = particle->position.y - (new_term - old_term);
-                particle->position.y = height;
-                height -= control->collision_plane;
-                if (SolveQuadratic(effect->gravity, particle->momentum.y, height, &first, &second) != 0) {
-                    if (MAX(first, second) >= effect->particle_lifetime) {
-                        freechunkcontrols[--freechunkcontrolsptr] = control;
-                        control->particle_chunk = NULL;
-                    } else {
-                        const f32 interval = MAX(first, second) - control->collision_time;
+                particle->position.y = particle->position.y - (new_term - old_term);
+                requeued = 0;
+                if (SolveQuadratic(effect->gravity, particle->momentum.y, particle->position.y - control->collision_plane, &first,
+                                   &second) != 0) {
+                    if (MAX(first, second) < effect->particle_lifetime) {
+                        interval = MAX(first, second) - control->collision_time;
                         control->collision_time = MAX(first, second);
                         if (!(interval <= 0.02f)) {
                             control->expiry_time += interval;
                             AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
-                        } else {
-                            freechunkcontrols[--freechunkcontrolsptr] = control;
-                            control->particle_chunk = NULL;
+                            requeued = 1;
                         }
                     }
-                } else {
+                }
+                if (requeued == 0) {
                     freechunkcontrols[--freechunkcontrolsptr] = control;
                     control->particle_chunk = NULL;
                 }
             } else if (control->active == 6) {
                 NUVEC normal = {1.0f, 0.0f, 0.0f};
                 DEBRISPARTICLE *particle = &control->particle_chunk->particles[control->particle_index];
-                f32 value;
+                f32 dot_product;
                 f32 old_x;
                 f32 old_z;
+                f32 new_x;
                 f32 new_z;
                 NuVecRotateY(&normal, &normal, control->rotation_y);
-                value = particle->momentum.x * normal.x + particle->momentum.z * normal.z;
-                value = -(value * (control->restitution + 1.0));
+                dot_product = particle->momentum.x * normal.x + particle->momentum.z * normal.z;
+                dot_product = -(dot_product * (control->restitution + 1.0));
                 old_x = particle->momentum.x * control->collision_time;
                 old_z = particle->momentum.z * control->collision_time;
-                particle->momentum.x = value * normal.x + particle->momentum.x;
-                value = value * normal.z + particle->momentum.z;
-                particle->momentum.z = value;
-                new_z = value * control->collision_time;
-                value = particle->momentum.x * control->collision_time;
-                particle->position.x = particle->position.x - (value - old_x);
-                particle->position.z = particle->position.z - (new_z - old_z);
+                particle->momentum.x = dot_product * normal.x + particle->momentum.x;
+                particle->momentum.z = dot_product * normal.z + particle->momentum.z;
+                new_x = particle->momentum.x * control->collision_time;
+                new_z = particle->momentum.z * control->collision_time;
+                particle->position.x -= new_x - old_x;
+                particle->position.z -= new_z - old_z;
                 freechunkcontrols[--freechunkcontrolsptr] = control;
                 control->particle_chunk = NULL;
             } else if (control->active == 3) {
@@ -3644,6 +3644,7 @@ extern "C" {
                 control->active = effect->particle_type == DEBRIS_PARTICLE_GLASS ? 9 : 2;
                 AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
             }
+            control = debris_chunk_control_stack[panel_time];
         }
         DebrisReleaseControlStackLock();
     }
