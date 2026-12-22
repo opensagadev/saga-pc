@@ -566,8 +566,8 @@ u8 rightrepeatcount[2] = {0};
 /* 00424810..004252bc: PC control returns its quit decision to the wrapper. */
 i32 CustomiserMenu_Update(void) {
     i32 quit = 0;
-    i32 cancel_name = 0;
     i32 toggle = 0;
+    i32 cancel_name = 0;
     CUSTOMISER_CONFIG *customiser = CharacterCustomiser;
     i32 active_index;
     i32 active_count;
@@ -647,10 +647,10 @@ i32 CustomiserMenu_Update(void) {
                 f32 repeat_delay = old_mode == 1 ? 0.1f : 0.25f;
                 i32 category = CustomiseMenuY[side];
                 i32 piece_count = customiser->piece_counts[category];
-                i32 old_piece = Game.customiser_start[side].pieces[category];
+                i32 next_piece = Game.customiser_start[side].pieces[category];
                 u16 *slot = &Game.customiser_start[side].pieces[category];
                 i32 old_category = category;
-                i32 next_piece = old_piece;
+                i32 old_piece = next_piece;
                 i32 up;
                 i32 up_held;
                 i32 down;
@@ -659,13 +659,13 @@ i32 CustomiserMenu_Update(void) {
                 i32 left_held;
                 i32 right;
                 i32 right_held;
-                up_held = held & GAMEPAD_DUP;
-                down_held = held & GAMEPAD_DDOWN;
-                down = pressed & GAMEPAD_DDOWN;
-                left_held = held & GAMEPAD_DLEFT;
-                left = pressed & GAMEPAD_DLEFT;
-                right = pressed & GAMEPAD_DRIGHT;
                 up = pressed & GAMEPAD_DUP;
+                up_held = held & GAMEPAD_DUP;
+                down = pressed & GAMEPAD_DDOWN;
+                down_held = held & GAMEPAD_DDOWN;
+                left = pressed & GAMEPAD_DLEFT;
+                left_held = held & GAMEPAD_DLEFT;
+                right = pressed & GAMEPAD_DRIGHT;
                 right_held = held & GAMEPAD_DRIGHT;
                 if (up != 0 && down != 0) {
                     up = down = 0;
@@ -687,27 +687,25 @@ i32 CustomiserMenu_Update(void) {
                     i32 old_x = CustomiseNameX[side];
                     i32 old_y = CustomiseNameY[side];
                     if (left != 0) {
-                        if (old_x > 0) {
-                            Game.customiser_start[side].name[old_x] = CustomiseLetter[old_y];
-                            CustomiseNameX[side] = old_x - 1;
+                        if (CustomiseNameX[side] > 0) {
+                            Game.customiser_start[side].name[CustomiseNameX[side]] = CustomiseLetter[CustomiseNameY[side]];
+                            CustomiseNameX[side]--;
                             CustomiseNameY[side] = Customise_FindLetter(Game.customiser_start[side].name[CustomiseNameX[side]]);
                         }
                     } else if (right != 0) {
-                        i32 x;
                         NuStrLen(Game.customiser_start[side].name);
-                        x = CustomiseNameX[side];
-                        if (x < 14) {
-                            Game.customiser_start[side].name[x] = CustomiseLetter[CustomiseNameY[side]];
-                            CustomiseNameX[side] = x + 1;
-                            CustomiseNameY[side] = Customise_FindLetter(Game.customiser_start[side].name[x + 1]);
+                        if (CustomiseNameX[side] < 14) {
+                            Game.customiser_start[side].name[CustomiseNameX[side]] = CustomiseLetter[CustomiseNameY[side]];
+                            CustomiseNameX[side]++;
+                            CustomiseNameY[side] = Customise_FindLetter(Game.customiser_start[side].name[CustomiseNameX[side]]);
                         }
                     } else if (up != 0) {
-                        CustomiseNameY[side] = old_y + 1;
+                        CustomiseNameY[side]++;
                         if (CustomiseNameY[side] == 38) {
                             CustomiseNameY[side] = 0;
                         }
                     } else if (down != 0) {
-                        CustomiseNameY[side] = old_y - 1;
+                        CustomiseNameY[side]--;
                         if (CustomiseNameY[side] == -1) {
                             CustomiseNameY[side] = 37;
                         }
@@ -736,9 +734,9 @@ i32 CustomiserMenu_Update(void) {
                             ++category;
                         }
                     } else if (left != 0) {
-                        next_piece = Customiser_NextPieceLeft(customiser, old_piece, piece_count, side, category);
+                        next_piece = Customiser_NextPieceLeft(customiser, next_piece, piece_count, side, category);
                     } else if (right != 0) {
-                        next_piece = Customiser_NextPieceRight(customiser, old_piece, piece_count, side, category);
+                        next_piece = Customiser_NextPieceRight(customiser, next_piece, piece_count, side, category);
                     }
                     *slot = (u16)next_piece;
                     CustomiseMenuY[side] = category;
@@ -764,12 +762,11 @@ i32 CustomiserMenu_Update(void) {
                     CustomiseNameLetterBlipScale[side] = 1.0f;
                 } else if (old_mode == 1) {
                     if (cancel_name == 0) {
-                        i32 last = 14;
+                        i32 last;
                         Game.customiser_start[side].name[CustomiseNameX[side]] = CustomiseLetter[CustomiseNameY[side]];
-                        if (Game.customiser_start[side].name[last] == ' ') {
-                            do {
-                                --last;
-                            } while (Game.customiser_start[side].name[last] == ' ');
+                        last = 14;
+                        while (Game.customiser_start[side].name[last] == ' ') {
+                            --last;
                         }
                         if (last < 0) {
                             i16 text_id = side == 0 ? dat_00880894 : dat_00880898;
