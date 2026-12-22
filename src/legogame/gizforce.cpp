@@ -1642,9 +1642,8 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
 
 i32 GizForce_FindBestForceTarget(void *system_ptr, GAMEOBJECT *object) {
     GIZFORCESYS *system = (GIZFORCESYS *)system_ptr;
-    PLAYER_FORCE_LOS_SLOT *los;
-    GIZFORCE_TARGET_RECORD *oldest = NULL;
     GIZFORCE_TARGET_RECORD *best = NULL;
+    GIZFORCE_TARGET_RECORD *oldest = NULL;
     GIZFORCE_TARGET_RECORD *record;
     f32 best_distance = 1000000000.0f;
     f32 oldest_time = 1000000000.0f;
@@ -1652,7 +1651,6 @@ i32 GizForce_FindBestForceTarget(void *system_ptr, GAMEOBJECT *object) {
     i32 super_force;
     i32 count = 0;
     i32 i;
-    i32 visible;
     NUVEC delta;
     NUVEC direction;
     NUVEC facing;
@@ -1714,9 +1712,9 @@ i32 GizForce_FindBestForceTarget(void *system_ptr, GAMEOBJECT *object) {
                 if (delta.x * facing.x + delta.z * facing.z < 0.0f) {
                     continue;
                 }
+                PossibleForceTargets[count].distance = distance;
                 PossibleForceTargets[count].force = force;
                 PossibleForceTargets[count].animation = animation;
-                PossibleForceTargets[count].distance = distance;
                 PossibleForceTargets[count].index = animation - system->anim_pool->objects;
                 ++count;
             }
@@ -1724,9 +1722,9 @@ i32 GizForce_FindBestForceTarget(void *system_ptr, GAMEOBJECT *object) {
             if (delta.x * facing.x + delta.z * facing.z < 0.0f) {
                 continue;
             }
+            PossibleForceTargets[count].distance = distance;
             PossibleForceTargets[count].force = force;
             PossibleForceTargets[count].animation = NULL;
-            PossibleForceTargets[count].distance = distance;
             if (force->anim_set->objects != NULL) {
                 PossibleForceTargets[count].index = force->anim_set->objects - system->anim_pool->objects;
             } else {
@@ -1735,52 +1733,47 @@ i32 GizForce_FindBestForceTarget(void *system_ptr, GAMEOBJECT *object) {
             ++count;
         }
     }
-    los = object->player.gizforce_los_info;
-    if (los != NULL) {
+    if (object->player.gizforce_los_info != NULL) {
         record = PossibleForceTargets;
         for (i = 0; i < count; ++i, ++record) {
-            f32 time = (f32)los->queried_at[record->index];
+            f32 time = (f32)object->player.gizforce_los_info->queried_at[record->index];
             if (time < oldest_time) {
                 oldest_time = time;
                 oldest = record;
             }
         }
         if (oldest != NULL) {
-            los->queried_at[oldest->index] = LevelTimer.update_count;
-            if (!(oldest->force->config_flags & GIZFORCE_CONFIG_LINE_OF_SIGHT)) {
-                object->player.gizforce_los_info->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
-            } else {
+            object->player.gizforce_los_info->queried_at[oldest->index] = LevelTimer.update_count;
+            if (oldest->force->config_flags & GIZFORCE_CONFIG_LINE_OF_SIGHT) {
                 object->player.gizforce_los_info->clear_bits[oldest->index >> 5] &= ~(1u << (oldest->index & 31));
-                visible = 1;
                 if (oldest->animation != NULL) {
                     NUVEC *draw_position = NuSpecialGetDrawPos(&oldest->animation->special);
                     NuVecSub(&direction, draw_position, &object->collision_position);
                     if (NewRayCastScaleYMask(&object->collision_position, &direction, 0.0f, 1.0f, 0, 0) != 0) {
-                        if (TerrainPlatId() == -1 || oldest->animation->force_data->platform_id != TerrainPlatId()) {
-                            visible = 0;
+                        if (TerrainPlatId() != -1 && oldest->animation->force_data->platform_id == TerrainPlatId()) {
+                            object->player.gizforce_los_info->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
                         }
+                    } else {
+                        object->player.gizforce_los_info->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
                     }
                 } else {
                     GAMEANIMOBJ *animation;
                     NuVecSub(&direction, &oldest->force->position, &object->collision_position);
                     if (NewRayCastScaleYMask(&object->collision_position, &direction, 0.0f, 1.0f, 0, 0) != 0) {
-                        if (!(oldest->force->runtime_flags & GIZFORCE_ON_PLATFORM) || TerrainPlatId() == -1) {
-                            visible = 0;
-                        } else {
+                        if ((oldest->force->runtime_flags & GIZFORCE_ON_PLATFORM) && TerrainPlatId() != -1) {
                             for (animation = oldest->force->anim_set->objects; animation != NULL; animation = animation->next) {
                                 if (animation->force_data->platform_id == TerrainPlatId()) {
+                                    object->player.gizforce_los_info->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
                                     break;
                                 }
                             }
-                            if (animation == NULL) {
-                                visible = 0;
-                            }
                         }
+                    } else {
+                        object->player.gizforce_los_info->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
                     }
                 }
-                if (visible) {
-                    object->player.gizforce_los_info->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
-                }
+            } else {
+                object->player.gizforce_los_info->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
             }
         }
     }
