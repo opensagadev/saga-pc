@@ -1164,7 +1164,7 @@ static void HubUpdateIconWibble(void) {
     }
 }
 
-static i32 HubMoveFreePlayCursor(COLLECTION_BUILD *collection, i32 player, i32 direction, i32 current) {
+static i32 HubMoveFreePlayCursor(i32 player, COLLECTION_BUILD *collection, i32 direction, i32 current) {
     const i32 other = (player - 1) & 1;
     const i32 count = collection->count;
     const i32 columns = collection->columns;
@@ -1299,113 +1299,112 @@ extern "C" void Hub_UpdateFreePlaySelect(void) {
             }
             break;
         case FREEPLAY_MENU_CHOOSING: {
-            i32 active = 0;
-            i32 confirmed = 0;
             i32 exit = 0;
+            i32 confirmed = 0;
+            i32 active = 0;
             for (i32 player = 0; player < 2; ++player) {
                 const i32 other = (player - 1) & 1;
-                const i32 previous = freeplay_i[player];
-                i32 index = previous;
                 i32 select = 0;
                 i32 cancel = 0;
-                if (MissionMenuPacket.active_player[player] == 0) {
-                    continue;
-                }
-                const u32 digital = GamePadStorage[player].bound_pad->digital_buttons_pressed;
-                if ((digital & GAMEPAD_MENUSELECT) != 0) {
-                    select = 1;
-                } else if ((digital & GAMEPAD_MENUCANCEL) != 0) {
-                    cancel = 1;
-                } else if (freeplay_selected[player] == 0) {
-                    const u32 held = GamePadStorage[player].left_held | GamePadStorage[player].buttons_held;
-                    const u32 pressed = GamePadStorage[player].left_pressed | GamePadStorage[player].buttons_pressed;
-                    i32 up_held = held & GAMEPAD_DUP;
-                    i32 down_held = held & GAMEPAD_DDOWN;
-                    i32 left_held = held & GAMEPAD_DLEFT;
-                    i32 right_held = held & GAMEPAD_DRIGHT;
-                    i32 up = pressed & GAMEPAD_DUP;
-                    i32 down = pressed & GAMEPAD_DDOWN;
-                    i32 left = pressed & GAMEPAD_DLEFT;
-                    i32 right = pressed & GAMEPAD_DRIGHT;
-                    if (up && down) {
-                        up = down = 0;
+                const i32 previous = freeplay_i[player];
+                i32 index = previous;
+                if (MissionMenuPacket.active_player[player] != 0) {
+                    if ((GamePadStorage[player].bound_pad->digital_buttons_pressed & GAMEPAD_MENUSELECT) != 0) {
+                        select = 1;
+                    } else if ((GamePadStorage[player].bound_pad->digital_buttons_pressed & GAMEPAD_MENUCANCEL) != 0) {
+                        cancel = 1;
+                    } else if (freeplay_selected[player] == 0) {
+                        const u32 held = GamePadStorage[player].left_held | GamePadStorage[player].buttons_held;
+                        const u32 pressed = GamePadStorage[player].left_pressed | GamePadStorage[player].buttons_pressed;
+                        i32 up = pressed & GAMEPAD_DUP;
+                        i32 up_held = held & GAMEPAD_DUP;
+                        i32 down = pressed & GAMEPAD_DDOWN;
+                        i32 down_held = held & GAMEPAD_DDOWN;
+                        i32 left = pressed & GAMEPAD_DLEFT;
+                        i32 left_held = held & GAMEPAD_DLEFT;
+                        i32 right = pressed & GAMEPAD_DRIGHT;
+                        i32 right_held = held & GAMEPAD_DRIGHT;
+                        if (up && down) {
+                            up = down = 0;
+                        }
+                        if (left && right) {
+                            left = right = 0;
+                        }
+                        if (up_held && down_held) {
+                            up_held = down_held = 0;
+                        }
+                        if (left_held && right_held) {
+                            left_held = right_held = 0;
+                        }
+                        MenuRepeat(&up_held, &up, &uprepeattime[player], &uprepeatcount[player], 0.1f, FRAMETIME);
+                        MenuRepeat(&down_held, &down, &downrepeattime[player], &downrepeatcount[player], 0.1f, FRAMETIME);
+                        MenuRepeat(&left_held, &left, &leftrepeattime[player], &leftrepeatcount[player], 0.1f, FRAMETIME);
+                        MenuRepeat(&right_held, &right, &rightrepeattime[player], &rightrepeatcount[player], 0.1f, FRAMETIME);
+                        if (up) {
+                            index = HubMoveFreePlayCursor(player, collection, 0, previous);
+                        } else if (down) {
+                            index = HubMoveFreePlayCursor(player, collection, 1, previous);
+                        } else if (left) {
+                            index = HubMoveFreePlayCursor(player, collection, 2, previous);
+                        } else if (right) {
+                            index = HubMoveFreePlayCursor(player, collection, 3, previous);
+                        }
                     }
-                    if (left && right) {
-                        left = right = 0;
+                    ++active;
+                    if (freeplay_selected[player] >= 2) {
+                        ++confirmed;
                     }
-                    if (up_held && down_held) {
-                        up_held = down_held = 0;
-                    }
-                    if (left_held && right_held) {
-                        left_held = right_held = 0;
-                    }
-                    MenuRepeat(&up_held, &up, &uprepeattime[player], &uprepeatcount[player], 0.1f, FRAMETIME);
-                    MenuRepeat(&down_held, &down, &downrepeattime[player], &downrepeatcount[player], 0.1f, FRAMETIME);
-                    MenuRepeat(&left_held, &left, &leftrepeattime[player], &leftrepeatcount[player], 0.1f, FRAMETIME);
-                    MenuRepeat(&right_held, &right, &rightrepeattime[player], &rightrepeatcount[player], 0.1f, FRAMETIME);
-                    if (up) {
-                        index = HubMoveFreePlayCursor(collection, player, 0, previous);
-                    } else if (down) {
-                        index = HubMoveFreePlayCursor(collection, player, 1, previous);
-                    } else if (left) {
-                        index = HubMoveFreePlayCursor(collection, player, 2, previous);
-                    } else if (right) {
-                        index = HubMoveFreePlayCursor(collection, player, 3, previous);
-                    }
-                }
-                ++active;
-                if (freeplay_selected[player] >= 2) {
-                    ++confirmed;
-                }
-                if (select) {
-                    switch (freeplay_selected[player]) {
-                        case 1:
-                            if (freeplay_time[player] <= 0) {
-                                freeplay_selected[player] = 2;
-                                GameAudio_PlaySfx(0x30, NULL, 0, 0);
-                            }
-                            break;
-                        case 0:
-                            if (freeplay_time[player] <= 0 && freeplay_selected[player] == 0) {
-                                if (Collection_Got(collection->list[freeplay_i[player]].id) != 0) {
-                                    freeplay_selected[player] = 1;
-                                    freeplay_time[player] = HubFreePlaySelectionWait;
+                    if (select) {
+                        switch (freeplay_selected[player]) {
+                            case 1:
+                                if (freeplay_time[player] <= 0) {
+                                    freeplay_selected[player] = 2;
                                     GameAudio_PlaySfx(0x30, NULL, 0, 0);
-                                } else {
-                                    GameAudio_PlaySfx(0x32, NULL, 0, 0);
                                 }
-                            }
-                            break;
+                                break;
+                            case 0:
+                                if (freeplay_time[player] <= 0 && freeplay_selected[player] == 0) {
+                                    const i32 model = collection->list[freeplay_i[player]].id;
+                                    if (Collection_Got(model) != 0) {
+                                        freeplay_selected[player] = 1;
+                                        freeplay_time[player] = HubFreePlaySelectionWait;
+                                        GameAudio_PlaySfx(0x30, NULL, 0, 0);
+                                    } else {
+                                        GameAudio_PlaySfx(0x32, NULL, 0, 0);
+                                    }
+                                }
+                                break;
+                        }
                     }
-                }
-                if (cancel) {
-                    switch (freeplay_selected[player]) {
-                        case 2:
-                            if (MissionMenuPacket.active_player[other] != 0 && freeplay_selected[other] < freeplay_selected[player]) {
-                                freeplay_selected[player] = 1;
-                                GameAudio_PlaySfx(0x31, NULL, 0, 0);
-                            }
-                            break;
-                        case 1:
-                            if (freeplay_time[player] <= 0) {
-                                BigIconAlpha[player] = 0;
-                                freeplay_selected[player] = 0;
-                                freeplay_time[player] = HubFreePlaySelectionWait;
-                                GameAudio_PlaySfx(0x31, NULL, 0, 0);
-                            }
-                            break;
-                        case 0:
-                            if (freeplay_time[player] <= 0) {
-                                exit = 1;
-                            }
-                            break;
+                    if (cancel) {
+                        switch (freeplay_selected[player]) {
+                            case 2:
+                                if (MissionMenuPacket.active_player[other] != 0 && freeplay_selected[other] < freeplay_selected[player]) {
+                                    freeplay_selected[player] = 1;
+                                    GameAudio_PlaySfx(0x31, NULL, 0, 0);
+                                }
+                                break;
+                            case 1:
+                                if (freeplay_time[player] <= 0) {
+                                    BigIconAlpha[player] = 0;
+                                    freeplay_selected[player] = 0;
+                                    freeplay_time[player] = HubFreePlaySelectionWait;
+                                    GameAudio_PlaySfx(0x31, NULL, 0, 0);
+                                }
+                                break;
+                            case 0:
+                                if (freeplay_time[player] <= 0) {
+                                    exit = 1;
+                                }
+                                break;
+                        }
                     }
-                }
-                if (index != previous) {
-                    freeplay_i[player] = index;
-                    MissionMenuPacket.player_model[player] = collection->list[index].id;
-                    GameAudio_PlaySfx(0x2f, NULL, 0, 0);
-                    BigIconAlpha[player] = 0;
+                    if (index != previous) {
+                        freeplay_i[player] = index;
+                        MissionMenuPacket.player_model[player] = collection->list[index].id;
+                        GameAudio_PlaySfx(0x2f, NULL, 0, 0);
+                        BigIconAlpha[player] = 0;
+                    }
                 }
             }
             if (confirmed == active) {

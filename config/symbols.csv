@@ -1508,7 +1508,7 @@ address,symbol,size,ctype
 0x476a50,?HubCopyNetworkFreePlayList@@YAHXZ,282,
 0x476b70,_fun_00476b70,45,
 0x476ba0,?HubUpdateIconWibble@@YAXXZ,220,
-0x476c80,?HubMoveFreePlayCursor@@YAHPAUcollection_build_s@@HHH@Z,277,
+0x476c80,?HubMoveFreePlayCursor@@YAHHPAUcollection_build_s@@HH@Z,277,
 0x476da0,_Hub_UpdateFreePlaySelect,2192,
 0x00477630,?HubDrawIconCursors@@YAXPAUcollection_build_s@@HMM@Z,668,
 0x4778d0,_Hub_Load,21,
