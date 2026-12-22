@@ -1596,8 +1596,11 @@ extern "C" void *Condition_NumForceObjectsInit(AISYS *system, char *name, AISCRI
     return (void *)flags;
 }
 
-/* Returns zero unconditionally. */
-extern "C" f32 Condition_NumForceObjects(AISYS *unused0, AISCRIPTPROCESS *unused1, AIPACKET *unused2, char *unused3, void *unused4) {
+/* The count was never written: only the packet guard is left, and every path returns zero. */
+extern "C" f32 Condition_NumForceObjects(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
+    if (packet == NULL || packet->owner == NULL) {
+        return 0.0f;
+    }
     return 0.0f;
 }
 
