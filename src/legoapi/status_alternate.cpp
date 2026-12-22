@@ -1666,10 +1666,8 @@ extern "C" {
             grow = grow * size;
             shrink = 1.0f - total_ratio * 0.5;
             shrink = shrink * size;
-            Text3DEx(total, 0.0f, 0.0f, 1.0f, shrink, shrink, shrink, 0, 0xff, 0xbf, 0,
-                     (u8)(i32)((1.0f - total_ratio) * 128.0));
-            Text3DEx(total, 0.0f, 0.0f, 1.0f, grow, grow, grow, 0, 0xff, 0xbf, 0,
-                     (u8)(i32)((1.0f - total_ratio) * 128.0));
+            Text3DEx(total, 0.0f, 0.0f, 1.0f, shrink, shrink, shrink, 0, 0xff, 0xbf, 0, (u8)(i32)((1.0f - total_ratio) * 128.0));
+            Text3DEx(total, 0.0f, 0.0f, 1.0f, grow, grow, grow, 0, 0xff, 0xbf, 0, (u8)(i32)((1.0f - total_ratio) * 128.0));
             coin_scale = StatusAltScale * total_scale * 1.5;
             coin_size = COINTOTAL_COINSIZE * coin_scale * NuTrigTable[((i32)((f64)title_alpha * 16384.0) >> 1) & 0x7fff];
             if (WORLD->level_objects[cointotal_i_obj[0]].active != 0) {
@@ -1822,8 +1820,12 @@ extern "C" {
                     i32 shown = StatusAltSuitsShown & (1 << i);
                     if (i == StatusAltSuitIndex) {
                         blend = (f64)stage->step_time / stage->step_duration;
-                        radius = (1.0 - (NuTrigTable[((i32)((f32)((f64)stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0f) * 0.5) *
-                                 StatusAltSuitRadius;
+                        radius =
+                            (1.0 -
+                             (NuTrigTable[((i32)((f32)((f64)stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] +
+                              1.0f) *
+                                 0.5) *
+                            StatusAltSuitRadius;
                         angle = (f64)i / 10.0 * 65536.0;
                         x = NuTrigTable[((i32)angle >> 1) & 0x7fff] * radius;
                         y = radius * NuTrigTable[((i32)(angle + 16384.0) >> 1) & 0x7fff];
