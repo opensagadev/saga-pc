@@ -229,18 +229,20 @@ void ShaderCompilerParser::EmitDeclarations(u32 flags) {
 void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *input, i32 *cursor) {
     char temporary[200];
     VirtualStackAllocator memory(temporary, sizeof(temporary));
+    u32 flags = 1;
     i32 count = -1;
-    i32 pixel = -1;
-    char *custom = NULL;
     i32 vertex = -1;
+    i32 depth = 0;
     char *name = NULL;
+    char *custom = NULL;
+    i32 pixel = -1;
+    i32 semantic = SHADER_SEMANTIC_DEFAULT;
     i32 state = SHADER_PARSE_KEYWORD;
     i32 type = 0;
     u8 shared = 0;
-    u32 flags = 1;
-    i32 depth = 0;
     ShaderLexicalSlice token(NULL, 0);
-    i32 semantic = SHADER_SEMANTIC_DEFAULT;
+    u8 show;
+    bool uniform;
     ShaderLexicalReader *reader = reinterpret_cast<ShaderLexicalReader *>(&lexical_state);
     while (state != SHADER_PARSE_DONE && reader->Next(input, cursor, &token)) {
         switch (state) {
@@ -260,13 +262,11 @@ void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *input
                 break;
             case SHADER_PARSE_SHOW_DEFINE_VALUE:
                 if (token.Equals("true")) {
-                    SetShowDefinitions(1);
-                } else {
-                    if (token.Equals("false")) {
-                        count = count & ~255;
-                    }
-                    SetShowDefinitions((u8)count);
+                    show = 1;
+                } else if (token.Equals("false")) {
+                    show = 0;
                 }
+                SetShowDefinitions(show);
                 state = SHADER_PARSE_DONE;
                 break;
             case SHADER_PARSE_USE_OPEN:
@@ -348,7 +348,7 @@ void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *input
                 break;
             case SHADER_PARSE_DECLARE_REGISTER:
                 if (token.Equals(",")) {
-                    flags |= shared ? 0x4000 : 0;
+                    flags = SHADER_DECL_UNIFORM | SHADER_DECL_PIXEL | SHADER_DECL_VERTEX | (shared ? SHADER_DECL_SHARED : 0);
                     state = SHADER_PARSE_DECLARE_TYPE;
                 } else {
                     if (token.StartsWith("vreg")) {
@@ -361,8 +361,8 @@ void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *input
                 break;
             case SHADER_PARSE_DECLARE_REGISTER2:
                 if (token.Equals(",")) {
-                    flags = ShaderDeclarationFlags(shared, vertex >= 0, pixel >= 0);
                     state = SHADER_PARSE_DECLARE_TYPE;
+                    flags = ShaderDeclarationFlags(shared, vertex >= 0, pixel >= 0);
                 } else {
                     if (token.StartsWith("vreg")) {
                         vertex = token.AsInteger(4);
@@ -374,7 +374,8 @@ void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *input
                 break;
             case SHADER_PARSE_DECLARE_STORAGE_COMMA:
                 token.Equals(",");
-                if ((flags & SHADER_DECL_UNIFORM) != 0) {
+                uniform = (flags & SHADER_DECL_UNIFORM) != 0;
+                if (uniform) {
                     flags = ShaderDeclarationFlags(shared, vertex >= 0, pixel >= 0);
                 }
                 state = SHADER_PARSE_DECLARE_TYPE;
