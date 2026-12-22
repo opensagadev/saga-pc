@@ -1040,15 +1040,14 @@ extern "C" void MenuDrawPauseExit(MENU *menu) {
         SmartTextEx(title, PauseMenus_X, menu->draw_y - spacing * MENUDY, 1.0f, MenuTextScale, MenuTextScale, MenuTextScale,
                     PauseMenus_Align, AlternateHudColourBytes[0], AlternateHudColourBytes[1], AlternateHudRgb[0], 1.7f, 1, NULL, 0, MenuA);
         if (warning && menu->selected_item == menu->first_row) {
-            u32 angle = (u16)(i32)(NuFmod(GlobalTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0);
-            f32 blend = (f32)(NuTrigTable[angle >> 1] * 0.5 + 0.5);
+            f32 blend =
+                (f32)(NuTrigTable[(u16)(i32)(NuFmod(GlobalTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0) >> 1] * 0.5 + 0.5);
             i32 red = (i32)(AlternateHudColourBytes[2] + (AlternateHudColourBytes[5] - AlternateHudColourBytes[2]) * blend);
             i32 blue = (i32)(AlternateHudColourBytes[3] + (AlternateHudColourBytes[6] - AlternateHudColourBytes[3]) * blend);
             i32 green = (i32)(AlternateHudRgb[1] + (AlternateHudRgb[2] - AlternateHudRgb[1]) * blend);
             i32 alpha_base = (i32)(AlternateHudColourBytes[4] + (AlternateHudColourBytes[7] - AlternateHudColourBytes[4]) * blend);
             i32 alpha = (i32)(alpha_base * (MenuA * 0.0078125));
-            f32 draw_y = menu->draw_y;
-            SmartTextEx(warning, PauseMenus_X, draw_y + (save_level ? 2.0f : 1.0f) * MENUDY + spacing * MENUDY, 1.0f, MenuTextScale,
+            SmartTextEx(warning, PauseMenus_X, menu->draw_y + (save_level ? 2.0f : 1.0f) * MENUDY + spacing * MENUDY, 1.0f, MenuTextScale,
                         MenuTextScale, MenuTextScale, PauseMenus_Align, red, blue, green, 1.7f, 1, NULL, 0, alpha);
         }
     }
