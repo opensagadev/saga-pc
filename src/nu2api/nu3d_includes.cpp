@@ -22553,18 +22553,8 @@ void PC_SPECIAL_SHADOW_LIGHT::ComputeShadowMatrix(NURNDRLIGHTRECORD *set) {
     camera_direction = captured_inverse.rows[2].xyz;
     PostShadowBuildBasis(&light_direction, &camera_direction, &basis, &basis_inverse);
     PostShadowCopyVectors(corners, set->corners, 8);
-    {
-        NUVEC4 sum = captured_inverse.rows[3] + light_direction4 * 200;
-        corners[8].x = sum.x;
-        corners[8].y = sum.y;
-        corners[8].z = sum.z;
-        corners[8].w = sum.w;
-        sum = captured_inverse.rows[3] - light_direction4 * 200;
-        corners[9].x = sum.x;
-        corners[9].y = sum.y;
-        corners[9].z = sum.z;
-        corners[9].w = sum.w;
-    }
+    corners[8].Set(captured_inverse.rows[3] + light_direction4 * 200);
+    corners[9].Set(captured_inverse.rows[3] - light_direction4 * 200);
     NUVEC minimum;
     NUVEC maximum;
     minimum.x = 3.402823466e38f;
@@ -22575,7 +22565,8 @@ void PC_SPECIAL_SHADOW_LIGHT::ComputeShadowMatrix(NURNDRLIGHTRECORD *set) {
     maximum.z = -3.402823466e38f;
     for (i32 i = 0; i < 10; ++i) {
         __declspec(align(16)) NUVEC4 result;
-        NUVEC bound;
+        NUVEC lower;
+        NUVEC upper;
         f32 bound_x;
         f32 bound_y;
         f32 bound_z;
@@ -22588,17 +22579,17 @@ void PC_SPECIAL_SHADOW_LIGHT::ComputeShadowMatrix(NURNDRLIGHTRECORD *set) {
         bound_z = minimum.z > result.z ? result.z : minimum.z;
         bound_y = minimum.y > result.y ? result.y : minimum.y;
         bound_x = minimum.x > result.x ? result.x : minimum.x;
-        bound.x = bound_x;
-        bound.y = bound_y;
-        bound.z = bound_z;
-        minimum = bound;
+        lower.x = bound_x;
+        lower.y = bound_y;
+        lower.z = bound_z;
+        minimum = lower;
         bound_z = maximum.z < result.z ? result.z : maximum.z;
         bound_y = maximum.y < result.y ? result.y : maximum.y;
         bound_x = maximum.x < result.x ? result.x : maximum.x;
-        bound.x = bound_x;
-        bound.y = bound_y;
-        bound.z = bound_z;
-        maximum = bound;
+        upper.x = bound_x;
+        upper.y = bound_y;
+        upper.z = bound_z;
+        maximum = upper;
     }
     f32 fovy;
     f32 aspect;
