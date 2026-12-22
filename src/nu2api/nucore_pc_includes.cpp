@@ -866,15 +866,14 @@ extern "C" {
 
     void NuTimeGetTicksPS(u32 *low, i32 *high) {
         LARGE_INTEGER counter;
-        i64 elapsed;
         QueryPerformanceCounter(&counter);
         if (counter.QuadPart > NuTime_TickBase) {
-            elapsed = counter.QuadPart - NuTime_TickBase;
+            counter.QuadPart -= NuTime_TickBase;
         } else {
-            elapsed = (counter.QuadPart - NuTime_TickBase) + 0x7fffffffffffffffLL;
+            counter.QuadPart += 0x7fffffffffffffffLL - NuTime_TickBase;
         }
-        *low = (u32)elapsed;
-        *high = (i32)(elapsed >> 32);
+        *low = (u32)counter.QuadPart;
+        *high = (i32)(counter.QuadPart >> 32);
     }
 
     i64 NuTime_PerformanceFrequency = 0;
