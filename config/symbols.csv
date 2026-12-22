@@ -1947,7 +1947,7 @@ address,symbol,size,ctype
 0x49ea00,?PunchRanges@@YAXPAUgameobject_s@@PAM1@Z,107,
 0x0049ea70,?PunchCode@@YAXPAUgameobject_s@@HHHHM@Z,3000,
 0x0049f630,_MakeThrowVector,329,"void __cdecl (NUVEC *, NUVEC *, NUVEC *, NUVEC *, f32, f32)"
-0x0049f780,?GetBladeJoints@@YAHPAUgameobject_s@@HQAHPAH@Z,115,"i32 (GAMEOBJECT *, i32, i32 *, i32 *) [private stack object; EAX blade; ESI joints; EDX optional output]"
+0x0049f780,?GetBladeJoints@@YAHPAUgameobject_s@@QAHHPAH@Z,115,"i32 (GAMEOBJECT *, i32, i32 *, i32 *) [private stack object; EAX blade; ESI joints; EDX optional output]"
 0x49f800,_LightSabre_ColourFromObj,69,
 0x49f850,_LightSabreDebris,512,void __cdecl(GAMEOBJECT*)
 0x0049fa50,?LightSabreStreakCode@@YAXPAUgameobject_s@@HH@Z,3747,"void (GAMEOBJECT *, i32, i32) [private EDI object; two stack arguments]"

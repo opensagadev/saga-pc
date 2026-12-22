@@ -3568,7 +3568,7 @@ void MakeThrowVector(NUVEC *result, NUVEC *origin, NUVEC *target, NUVEC *target_
     result->z = speed * NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
 }
 
-static i32 GetBladeJoints(GAMEOBJECT *object, i32 blade, i32 joints[2], i32 *streak_blade) {
+static i32 GetBladeJoints(GAMEOBJECT *object, i32 joints[2], i32 blade, i32 *streak_blade) {
     i32 local_blade;
     if (object->origin_joint_ready == 0 || (object->player.flags_e20 & 0x08000000) == 0) {
         return 0;
@@ -3685,7 +3685,7 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
     if (object->player.sabre_flags == 0) {
         return;
     }
-    if (!GetBladeJoints(object, blade, joints, &streak_blade)) {
+    if (!GetBladeJoints(object, joints, blade, &streak_blade)) {
         return;
     }
     object->player.blade_states[blade] = -1;
@@ -3823,8 +3823,8 @@ static void LightSabreStreakCode(GAMEOBJECT *object, i32 blade, i32 effect) {
                         f32 magnitude_squared;
                         NuVecSub(&difference, &target->collision_position, &object->collision_position);
                         if (difference.x == 0.0f && difference.z == 0.0f) {
-                            difference.x = (f32)(qrand() * (f64)(1.0f / 65535.0f) - 0.5);
-                            difference.z = (f32)(qrand() * (f64)(1.0f / 65535.0f) - 0.5);
+                            difference.x = qrand() * (f64)(1.0f / 65535.0f) - 0.5;
+                            difference.z = qrand() * (f64)(1.0f / 65535.0f) - 0.5;
                         }
                         NuVecNorm(&difference, &difference);
                         target->movement_direction_x =
@@ -11096,7 +11096,7 @@ void GameObjectStuffAfterAnimation(void) {
             i32 blade;
             for (blade = 0; blade < 4; ++blade) {
                 i32 joints[2];
-                if (GetBladeJoints(object, blade, joints, NULL) != 0) {
+                if (GetBladeJoints(object, joints, blade, NULL) != 0) {
                     i32 effect;
                     i32 count;
                     points[0] = object->player.locator_matrices[joints[0]].translation;
