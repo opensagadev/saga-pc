@@ -1821,8 +1821,8 @@ extern "C" {
                 for (i = 0; i <= StatusAltSuitIndex; i++) {
                     i32 shown = StatusAltSuitsShown & (1 << i);
                     if (i == StatusAltSuitIndex) {
-                        blend = radius = stage->step_time / stage->step_duration;
-                        radius = (1.0 - (NuTrigTable[((i32)((f64)radius * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0f) * 0.5) *
+                        blend = (f64)stage->step_time / stage->step_duration;
+                        radius = (1.0 - (NuTrigTable[((i32)((f32)((f64)stage->step_time / stage->step_duration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0f) * 0.5) *
                                  StatusAltSuitRadius;
                         angle = (f64)i / 10.0 * 65536.0;
                         x = NuTrigTable[((i32)angle >> 1) & 0x7fff] * radius;
@@ -1850,7 +1850,7 @@ extern "C" {
                 if (stage->step_time < 0.5f) {
                     blend = stage->step_time + stage->step_time;
                     y = blend;
-                    blend = NuTrigTable[((i32)((f64)y * 16384.0 + 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0;
+                    blend = NuTrigTable[((i32)((f64)blend * 16384.0 + 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0;
                     DrawCharIcon(StatusAltSuitIndex, 0.0f, 0.0f, 0.0f, (f64)y * 0.3f, 0xa7, blend, blend, 1, NULL);
                     title_alpha = stage->step_time / (f64)0.833333373f;
                     title_alpha = 1.0f - title_alpha;
@@ -1881,19 +1881,20 @@ extern "C" {
                     }
                 } else {
                     f32 pulse;
+                    f32 phase;
                     angle = (f64)StatusAltSuitIndex / 10.0 * 65536.0;
                     x = NuTrigTable[((i32)angle >> 1) & 0x7fff] * StatusAltSuitRadius;
                     y = StatusAltSuitRadius * NuTrigTable[((i32)(angle + 16384.0) >> 1) & 0x7fff];
-                    blend = stage->step_time - 1.0f;
-                    blend = blend + blend;
-                    pulse = StatusAltFabs(NuTrigTable[((i32)((f64)blend * 32768.0 + 16384.0) >> 1) & 0x7fff]);
-                    blend = 1.0f - pulse;
-                    blend = (f64)blend * 0.1f + 0.3f;
+                    phase = stage->step_time - 1.0f;
+                    phase = phase + phase;
+                    pulse = StatusAltFabs(NuTrigTable[((i32)((f64)phase * 32768.0 + 16384.0) >> 1) & 0x7fff]);
+                    phase = 1.0f - pulse;
+                    phase = (f64)phase * 0.1f + 0.3f;
                     if (StatusAltSuitAppearSfxPlayed == 0) {
                         PlaySfx("Char_Icon_App", NULL);
                         StatusAltSuitAppearSfxPlayed = 1;
                     }
-                    DrawCharIcon(StatusAltSuitIndex, x, y, 0.0f, blend, 0xa7, 1.0f, 1.0f, 1, NULL);
+                    DrawCharIcon(StatusAltSuitIndex, x, y, 0.0f, phase, 0xa7, 1.0f, 1.0f, 1, NULL);
                 }
                 break;
             case SUITS_ALT_STEP_HOLD:
