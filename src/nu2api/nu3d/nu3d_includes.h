@@ -275,7 +275,6 @@ extern "C" {
     extern const f64 NuTimeBarRight;
     extern const f64 NuTimeBarNameMargin;
     extern const f32 NuTimeBarHalfFontScale;
-    extern const f64 NuTimeBarLinesPerSecond;
     extern i32 NuTimeBarPeakResetInterval;
     extern i32 NuTimeBarRenderPeakReset;
     extern i32 NuTimeBarHorizontalPeakReset;

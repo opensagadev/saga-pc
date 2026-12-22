@@ -16636,7 +16636,6 @@ address,symbol,size,ctype
 0x751cb0,__real@4039000000000000,8,const f64
 0x751cb8,__real@c1200000,4,const f32
 0x751cc0,__real@3ff0001000000000,8,const f64
-0x00751cc8,_BoltTargetRandomDenominator,8,const f64
 0x751cc8,__real@40efffe000000000,8,const f64
 0x751cd0,__real@407b300000000000,8,const f64
 0x751cd8,__real@3ff2666660000000,8,const f64
@@ -22555,7 +22554,6 @@ address,symbol,size,ctype
 0x764fd8,??_C@_0EK@LLOIBKII@?$DMTABLE?5height?$DN10?5width?$DN?$CC100?$CF?$CF?$CF?$CF?$CC@,74,
 0x00765024,??_C@_0DD@GLKNOCIH@d?3?2projects?2game_saga?2nu2api?4sag@,51,char[51]
 0x00765058,__real@404fc72b020c49ba,8,const f64
-0x00765060,_NuTimeBarLinesPerSecond,8,const f64
 0x00765060,__real@40cebb0000000000,8,const f64
 0x00765068,__real@4070680000000000,8,const f64
 0x765070,__real@3e70000020000000,8,const f64

@@ -456,7 +456,6 @@ extern "C" {
     void PlaySfxAndSetPitch(char *, NUVEC *, f32);
     void PlaySfxById(i32, NUVEC *);
     void PlaySfxByIdAndSetVolume(i32, NUVEC *, f32);
-    extern const f64 BoltTargetRandomDenominator;
     extern struct TERRAIN_SET *CurrentTerrain;
     i32 PlatInstGetHit(i32);
     void ScanTerrIDRemovePlat(i32);

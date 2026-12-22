@@ -1752,7 +1752,7 @@ extern "C" {
     f32 Bolt_ObjTargetPosYAdjust(GAMEOBJECT *object) {
         f32 height = object->collision_half_height;
         f64 random = qrand();
-        return (f32)(random * ((height * 2.0f) / BoltTargetRandomDenominator) - height);
+        return (f32)(random * ((height * 2.0f) / 65535.0) - height);
     }
 
     i32 Bolt_HitPartMode(BOLT *bolt) {

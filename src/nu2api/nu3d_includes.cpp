@@ -11497,7 +11497,7 @@ extern "C" {
     }
 
     static f32 NuTimeBarMicrosecondsToLines(u32 microseconds) {
-        return (f32)microseconds * NuTimeBarLinesPerSecond / NuTime_MicroScale;
+        return (f32)microseconds * 15734.0 / NuTime_MicroScale;
     }
 
     i32 NuTimeBarSlotLastValue(i32 set, i32 slot) {
@@ -23241,7 +23241,7 @@ extern "C" {
                 f32 top = (f32)((slot + 1) * 0.025f * 2.0 + 0.15000000596046448);
                 f32 elapsed_frames = NuTimeBarMicrosecondsToFrames(timebar->frame_peak_times[slot]);
                 f32 right = left + elapsed_frames * vertical_scale;
-                f32 bottom = (f32)(top + 0.025f);
+                f32 bottom = top + 0.025f;
                 i32 x = (i32)(left * (f32)(PS2_VREZ_W << 4));
                 i32 y = (i32)(top * (f32)(PS2_VREZ_H << 4));
                 i32 width = (i32)((right - left) * (f32)(PS2_VREZ_W << 4));
