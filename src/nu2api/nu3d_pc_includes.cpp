@@ -3723,11 +3723,14 @@ extern "C" {
             }
             items[left] = pivot;
         }
-        if (first < left) {
-            PCGeometrySortItems(items, output, first, left - 1);
+        middle = left;
+        left = first;
+        right = last;
+        if (left < middle) {
+            PCGeometrySortItems(items, output, left, middle - 1);
         }
-        if (last > left) {
-            PCGeometrySortItems(items, output, left + 1, last);
+        if (right > middle) {
+            PCGeometrySortItems(items, output, middle + 1, right);
         }
         return 1;
     }
