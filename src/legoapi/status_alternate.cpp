@@ -2025,14 +2025,14 @@ extern "C" {
                 a2 = alpha2 * 255.0;
                 if (stage->type == STATUS_STAGE_LEVEL_COMPLETE) {
                     DrawStatusText(TTab[dat_00880728], angle1, 0.0f, scale1 * StatusCoinsTitleY, scale1,
-                                   (((((u8)StatusBlue | (a1 << 8)) << 8) | (u8)StatusGreen) << 8) | (u8)StatusRed, 0);
+                                   (((((StatusBlue & 0xff) | (a1 << 8)) << 8) | (StatusGreen & 0xff)) << 8) | (StatusRed & 0xff), 0);
                     DrawStatusText(TTab[dat_0088072c], angle2, 0.0f, -StatusCoinsTitleY * scale2, scale2,
-                                   (((((u8)StatusBlue | (a2 << 8)) << 8) | (u8)StatusGreen) << 8) | (u8)StatusRed, 0);
+                                   (((((StatusBlue & 0xff) | (a2 << 8)) << 8) | (StatusGreen & 0xff)) << 8) | (StatusRed & 0xff), 0);
                 } else if (stage->type == STATUS_STAGE_GOTHAM_COMPLETE) {
                     DrawStatusText(TTab[dat_00880864], angle1, 0.0f, scale1 * StatusCoinsTitleY, scale1,
-                                   (((((u8)StatusBlue | (a1 << 8)) << 8) | (u8)StatusGreen) << 8) | (u8)StatusRed, 0);
+                                   (((((StatusBlue & 0xff) | (a1 << 8)) << 8) | (StatusGreen & 0xff)) << 8) | (StatusRed & 0xff), 0);
                     DrawStatusText(TTab[dat_00880874], angle2, 0.0f, -StatusCoinsTitleY * scale2, scale2,
-                                   (((((u8)StatusBlue | (a2 << 8)) << 8) | (u8)StatusGreen) << 8) | (u8)StatusRed, 0);
+                                   (((((StatusBlue & 0xff) | (a2 << 8)) << 8) | (StatusGreen & 0xff)) << 8) | (StatusRed & 0xff), 0);
                 } else if (stage->type == STATUS_STAGE_CHALLENGE) {
                     i32 red;
                     i32 green;
@@ -2045,12 +2045,12 @@ extern "C" {
                         blue = StatusBlue;
                     }
                     DrawStatusText(TTab[dat_00880864], angle2, 0.0f, scale2 * StatusCoinsTitleY, scale2,
-                                   (((((u8)blue | (a2 << 8)) << 8) | (u8)green) << 8) | (u8)red, 0);
+                                   (((((blue & 0xff) | (a2 << 8)) << 8) | (green & 0xff)) << 8) | (red & 0xff), 0);
                 } else if (stage->type == STATUS_STAGE_MISSION) {
                     i32 red;
                     i32 green;
                     i32 blue;
-                    i16 id;
+                    i32 id;
                     if (packet->mission_state == MISSION_STATE_COMPLETE) {
                         id = dat_008806e4;
                         red = green = blue = 0xff;
@@ -2061,7 +2061,7 @@ extern "C" {
                         id = dat_008806f4;
                     }
                     DrawStatusText(TTab[id], angle2, 0.0f, 0.0f, StatusAltTextScale,
-                                   (((((u8)blue | (a2 << 8)) << 8) | (u8)green) << 8) | (u8)red, 0);
+                                   (((((blue & 0xff) | (a2 << 8)) << 8) | (green & 0xff)) << 8) | (red & 0xff), 0);
                 }
             }
         }
