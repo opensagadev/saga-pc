@@ -255,6 +255,32 @@ struct ID3DXBaseEffect {
     virtual HRESULT STDMETHODCALLTYPE SetArrayRange(const char *, UINT, UINT) = 0;                                 // 0xe0
 };
 
+// ID3DXEffect as d3dx9effect.h declares it for C++.
+struct ID3DXEffect : ID3DXBaseEffect {
+    virtual HRESULT STDMETHODCALLTYPE GetPool(ID3DXEffectPool **) = 0;                          // 0xe4
+    virtual HRESULT STDMETHODCALLTYPE SetTechnique(const char *) = 0;                           // 0xe8
+    virtual const char *STDMETHODCALLTYPE GetCurrentTechnique() = 0;                            // 0xec
+    virtual HRESULT STDMETHODCALLTYPE ValidateTechnique(const char *) = 0;                      // 0xf0
+    virtual HRESULT STDMETHODCALLTYPE FindNextValidTechnique(const char *, const char **) = 0;  // 0xf4
+    virtual BOOL STDMETHODCALLTYPE IsParameterUsed(const char *, const char *) = 0;             // 0xf8
+    virtual HRESULT STDMETHODCALLTYPE Begin(UINT *, DWORD) = 0;                                 // 0xfc
+    virtual HRESULT STDMETHODCALLTYPE BeginPass(UINT) = 0;                                      // 0x100
+    virtual HRESULT STDMETHODCALLTYPE CommitChanges() = 0;                                      // 0x104
+    virtual HRESULT STDMETHODCALLTYPE EndPass() = 0;                                            // 0x108
+    virtual HRESULT STDMETHODCALLTYPE End() = 0;                                                // 0x10c
+    virtual HRESULT STDMETHODCALLTYPE GetDevice(struct PC_D3D9_DEVICE **) = 0;                  // 0x110
+    virtual HRESULT STDMETHODCALLTYPE OnLostDevice() = 0;                                       // 0x114
+    virtual HRESULT STDMETHODCALLTYPE OnResetDevice() = 0;                                      // 0x118
+    virtual HRESULT STDMETHODCALLTYPE SetStateManager(void *) = 0;                              // 0x11c
+    virtual HRESULT STDMETHODCALLTYPE GetStateManager(void **) = 0;                             // 0x120
+    virtual HRESULT STDMETHODCALLTYPE BeginParameterBlock() = 0;                                // 0x124
+    virtual const char *STDMETHODCALLTYPE EndParameterBlock() = 0;                              // 0x128
+    virtual HRESULT STDMETHODCALLTYPE ApplyParameterBlock(const char *) = 0;                    // 0x12c
+    virtual HRESULT STDMETHODCALLTYPE DeleteParameterBlock(const char *) = 0;                   // 0x130
+    virtual HRESULT STDMETHODCALLTYPE CloneEffect(struct PC_D3D9_DEVICE *, ID3DXEffect **) = 0; // 0x134
+    virtual HRESULT STDMETHODCALLTYPE SetRawValue(const char *, const void *, UINT, UINT) = 0;  // 0x138
+};
+
 // ID3DXEffectCompiler as d3dx9effect.h declares it for C++.
 struct ID3DXEffectCompiler : ID3DXBaseEffect {
     virtual HRESULT STDMETHODCALLTYPE SetLiteral(const char *, BOOL) = 0;                       // 0xe4

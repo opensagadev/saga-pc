@@ -8527,7 +8527,7 @@ address,symbol,size,ctype
 0x005f9530,_NuWaterReset,21,void __cdecl (void)
 0x5f9550,_fun_005f9550,455,"void __cdecl(f32,i32,NUMTL *)"
 0x5f9720,_NuWaterReleaseVertexBuffer,28,void __cdecl(void)
-0x5f9740,_fun_005f9740,482,"void __cdecl(i32,PC_GOBJ_REGISTRY_CHILD *,PC_EFFECT *)"
+0x5f9740,_fun_005f9740,482,"void __cdecl(i32,PC_GOBJ_REGISTRY_CHILD *,ID3DXEffect *)"
 0x5f9930,_fun_005f9930,5,
 0x5f9940,_NuWaterSpeed,15,void __cdecl(f32)
 0x5f9950,_fun_005f9950,1,

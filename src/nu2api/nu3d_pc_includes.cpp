@@ -681,19 +681,6 @@ extern "C" {
     __declspec(align(16)) u32 ClipOutcodeMask8[4] = {8, 8, 8, 8};
     __declspec(align(16)) u32 ClipOutcodeMask4[4] = {4, 4, 4, 4};
     __declspec(align(16)) f32 ClipOutcodeMinusOne[4] = {-1.0f, -1.0f, -1.0f, -1.0f};
-    typedef struct PC_EFFECT PC_EFFECT;
-
-    /* ID3DXEffect method table up to ID3DXBaseEffect::SetTexture (slot 52). */
-    typedef struct PC_EFFECT_METHODS {                                                         // size 0xd4
-        void *unknown_00[36];                                                                  // 0x00
-        HRESULT(__stdcall *set_vector_array)(PC_EFFECT *, const char *, const NUVEC4 *, UINT); // 0x90
-        void *unknown_94[15];                                                                  // 0x94
-        HRESULT(__stdcall *set_texture)(PC_EFFECT *, const char *, PC_TEXTURE_RESOURCE *);     // 0xd0
-    } PC_EFFECT_METHODS;
-
-    struct PC_EFFECT {                    // size 0x4
-        const PC_EFFECT_METHODS *methods; // 0x0
-    };
 
     /* A launched particle: start position, launch time, velocity and the time scale of its shape keys. */
     struct PC_PARTICLE_LAUNCH { // size 0x20
@@ -1300,8 +1287,8 @@ extern "C" {
         }
     }
 
-    void PCGraphicsEffectSetTexture(GRAPHICS_RENDER_TEXTURE *texture, PC_EFFECT *effect, const char *parameter) {
-        effect->methods->set_texture(effect, parameter, texture->resource);
+    void PCGraphicsEffectSetTexture(GRAPHICS_RENDER_TEXTURE *texture, ID3DXEffect *effect, const char *parameter) {
+        effect->SetTexture(parameter, texture->resource);
     }
 
     void PCGraphicsReleaseEffectTextures(void) {
@@ -2382,13 +2369,13 @@ extern "C" {
         }
     }
 
-    void fun_005f9740(i32 unused, PC_GOBJ_REGISTRY_CHILD *child, PC_EFFECT *effect) {
+    void fun_005f9740(i32 unused, PC_GOBJ_REGISTRY_CHILD *child, ID3DXEffect *effect) {
         NURND_VERTEX3D *vertices;
         NURND_VERTEX3D *vertex;
         f32 *indices;
         f32 *index;
         i32 i;
-        effect->methods->set_vector_array(effect, "mtxWaterTable", dat_028358c8, 32);
+        effect->SetVectorArray("mtxWaterTable", dat_028358c8, 32);
         if (NuWaterVertexBuffer == NULL) {
             PCDeviceCreateVertexBuffer(0x17700, 0x208, 0, 0, &NuWaterVertexBuffer);
         }
