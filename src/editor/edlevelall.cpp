@@ -1281,9 +1281,9 @@ static inline void VuVecMtxTransform(VuVec &result, VuVec &v, NUMTX *matrix) {
 
 /* Rotates a direction by the matrix's 3x3 part. */
 static inline void VuMtxRotateVec(VuVec &result, const VuVec &v, const VuMtx &matrix) {
-    f32 x = v.x * matrix.matrix.m00 + v.y * matrix.matrix.m10 + v.z * matrix.matrix.m20;
-    f32 y = v.x * matrix.matrix.m01 + v.y * matrix.matrix.m11 + v.z * matrix.matrix.m21;
-    result.z = v.x * matrix.matrix.m02 + v.y * matrix.matrix.m12 + v.z * matrix.matrix.m22;
+    f32 x = (v.x * matrix.matrix.m00) + (v.y * matrix.matrix.m10) + (v.z * matrix.matrix.m20);
+    f32 y = (v.x * matrix.matrix.m01) + (v.y * matrix.matrix.m11) + (v.z * matrix.matrix.m21);
+    result.z = (v.x * matrix.matrix.m02) + (v.y * matrix.matrix.m12) + (v.z * matrix.matrix.m22);
     result.x = x;
     result.y = y;
 }
