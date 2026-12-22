@@ -63,6 +63,7 @@
 #include "nu2api/numath/nuvec.h"
 #include <float.h>
 #include <math.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -11330,6 +11331,7 @@ static AISCRIPT *AIScriptLoadPakFile(void *pak, char *filename, char *path, VARI
 }
 
 void AIScriptLoadAllPakFile(void *pak, char *path, VARIPTR *buffer, VARIPTR *end_buffer, AISYS *sys) {
+    AICREATURE creature;
     NULISTHDR *scripts;
     NUFPAR *parser;
     NUFILE file;
@@ -11340,7 +11342,6 @@ void AIScriptLoadAllPakFile(void *pak, char *path, VARIPTR *buffer, VARIPTR *end
     i32 i;
     i32 done;
     char filepath[0x80];
-    char message[0x40];
     char script_files[0x80][0x18];
     AISCRIPT *script;
 
@@ -11379,8 +11380,8 @@ void AIScriptLoadAllPakFile(void *pak, char *path, VARIPTR *buffer, VARIPTR *end
         if (parser != NULL) {
             while (NuFParGetLine(parser) != 0) {
                 NuFParGetWord(parser);
-                if (NuStrLen(parser->word_buffer_ptr) > 15u) {
-                    AIScriptMissingStateDiagnostic(message);
+                if (NuStrLen(parser->word_buffer_ptr) > sizeof(creature.script_name) - 1) {
+                    AIScriptMissingStateDiagnostic(creature.script_name);
                 }
                 NuStrCpy(script_files[file_count], parser->word_buffer_ptr);
                 NuStrCat(script_files[file_count], ".scp");
@@ -11389,14 +11390,14 @@ void AIScriptLoadAllPakFile(void *pak, char *path, VARIPTR *buffer, VARIPTR *end
             NuFreeFPar(parser);
         }
         NuFileClose(file);
+    }
 
-        for (i = 0; i < file_count; i++) {
-            script = AIScriptLoadPakFile(pak, script_files[i], path, buffer, end_buffer);
-            if (script != NULL) {
-                NuLinkedListAppend(scripts, &script->link);
-                if (sys != NULL) {
-                    script->flags_3c |= 1u;
-                }
+    for (i = 0; i < file_count; i++) {
+        script = AIScriptLoadPakFile(pak, script_files[i], path, buffer, end_buffer);
+        if (script != NULL) {
+            NuLinkedListAppend(scripts, &script->link);
+            if (sys != NULL) {
+                script->flags_3c |= 1u;
             }
         }
     }
@@ -17761,6 +17762,9 @@ i32 fun_0053d170(i32 first, i32 second) {
  * the calls stay out of line while callers still know they preserve every register. The first keeps an empty body:
  * with the stand-in store below, VC8 would stop inlining AIScriptBufferAllocOrWarn into its callers. */
 void AIScriptMissingStateDiagnostic(const char *format, ...) {
+    va_list args;
+    va_start(args, format);
+    va_end(args);
 }
 
 void AIScriptMissingStateDiagnosticAlternate(const char *format, ...) {
