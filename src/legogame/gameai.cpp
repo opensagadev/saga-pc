@@ -1563,23 +1563,22 @@ void AIPathCnxControlSysUpdate(AI_CONTROL_SYSTEM *system) {
                     break;
                 }
                 animation = (NUINSTANIM *)NuSpecialGetInstAnim(&controller->special);
-                if (animation == NULL) {
-                    goto frame_one;
-                }
-                data = controller->special.scene->instance_animation_data[animation->animation_index];
-                if (data == NULL) {
-                    goto frame_one;
-                }
-                end = (i32)NuAnimEndFrameOld(data);
-                if (end > 1024) {
-                    end = 1024;
-                }
-                frame = (i32)animation->ltime;
-                if (frame < 1) {
-                frame_one:
+                if (animation != NULL && controller->special.scene->instance_animation_data[animation->animation_index] != NULL) {
+                    data = controller->special.scene->instance_animation_data[animation->animation_index];
+                    end = (i32)NuAnimEndFrameOld(data);
+                    if (end > 1024) {
+                        end = 1024;
+                    }
+                    frame = (i32)animation->ltime;
+                    if (frame >= 1) {
+                        if (frame > end) {
+                            frame = end;
+                        }
+                    } else {
+                        frame = 1;
+                    }
+                } else {
                     frame = 1;
-                } else if (frame > end) {
-                    frame = end;
                 }
                 --frame;
                 active = controller->on_frames[frame / 32] & (1 << (frame % 32));
@@ -1610,8 +1609,9 @@ void AIPathCnxControlSysUpdate(AI_CONTROL_SYSTEM *system) {
                 }
                 break;
             case AIPATHCNX_TARGET_BLOWUP:
-                if ((controller->target_blowup->status_flags & BLOWUP_STATUS_BLOWN_UP) != 0) {
-                    active = 0;
+                active = 0;
+                if (!controller->target_blowup->blown_up) {
+                    active = 1;
                 }
                 break;
             case AIPATHCNX_TARGET_FLOW:
