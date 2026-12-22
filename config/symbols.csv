@@ -8390,20 +8390,20 @@ address,symbol,size,ctype
 0x005f7490,_PCGraphicsError,1,void __cdecl (...)
 0x5f74a0,_NuPtlDmaSlotsExhausted,1,void __cdecl(void)
 0x5f74b0,_Nu3dPlatformIncludesNuError,1,
-0x005f74c0,?fun_005f74c0@@YAXAAUVuVec@@MMMM@Z,28,
+0x005f74c0,?fun_005f74c0@@YAXAAUPC_GEOMETRY_BASIS_VECTOR@@MMMM@Z,28,
 0x005f74e0,?fun_005f74e0@@YAXAAUnuvec_s@@ABU1@1@Z,29,
 0x005f7500,?fun_005f7500@@YAXAAUnuvec_s@@ABU1@1@Z,29,
 0x005f7520,?fun_005f7520@@YAXAAUnuvec_s@@ABU1@M@Z,29,
-0x005f7540,?fun_005f7540@@YAXAAUVuVec@@0@Z,18,
+0x005f7540,?fun_005f7540@@YAXAAUPC_GEOMETRY_BASIS_VECTOR@@0@Z,18,
 0x5f7560,_PcVecCross,16,
 0x5f7570,?Nu3dPcIncludesVuVecLengthSq@@YAMABUVuVec@@@Z,33,
 0x005f75a0,_PcGeometryCopyMatrix,95,"void __cdecl(NUMTX *, const NUMTX *)"
 0x5f7600,_PcVecMtxTransform,16,
 0x5f7610,_PCSpecialTransposeMatrix,133,"void __cdecl(NUMTX *,NUMTX *)"
 0x5f76a0,_fun_005f76a0,91,"void __cdecl (NUVEC *, const NUVEC *, const NUMTX *)"
-0x5f7700,_fun_005f7700,59,
-0x5f7740,_fun_005f7740,3,
-0x5f7750,_fun_005f7750,116,
+0x5f7700,??0PC_GEOMETRY_BASIS_VECTOR@@QAE@ABUNUVEC4@@@Z,59,
+0x5f7740,??0PC_GEOMETRY_BASIS_VECTOR@@QAE@XZ,3,
+0x5f7750,??0PC_GEOMETRY_TRANSFORM@@QAE@MMMMMMMMMMMMMMMM@Z,116,
 0x005f77d0,_NuLgtSetVertexColor,108,
 0x5f7840,_NuPrimSetVertexUV,22,
 0x5f7860,?GetMultisampleQuality@PC_DEVICE_BACKEND@@QAEHXZ,14,

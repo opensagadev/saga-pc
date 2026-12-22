@@ -204,7 +204,33 @@ extern "C" {
 
         PC_GEOMETRY_BASIS_VECTOR() {
         }
+
+        PC_GEOMETRY_BASIS_VECTOR(const NUVEC4 &vector);
     } PC_GEOMETRY_BASIS_VECTOR;
+
+    /* A matrix that is built from its sixteen elements. */
+    struct PC_GEOMETRY_TRANSFORM : NUMTX { // size 0x40
+
+        PC_GEOMETRY_TRANSFORM(f32 new_m00, f32 new_m01, f32 new_m02, f32 new_m03, f32 new_m10, f32 new_m11, f32 new_m12, f32 new_m13,
+                              f32 new_m20, f32 new_m21, f32 new_m22, f32 new_m23, f32 new_m30, f32 new_m31, f32 new_m32, f32 new_m33) {
+            m00 = new_m00;
+            m01 = new_m01;
+            m02 = new_m02;
+            m03 = new_m03;
+            m10 = new_m10;
+            m11 = new_m11;
+            m12 = new_m12;
+            m13 = new_m13;
+            m20 = new_m20;
+            m21 = new_m21;
+            m22 = new_m22;
+            m23 = new_m23;
+            m30 = new_m30;
+            m31 = new_m31;
+            m32 = new_m32;
+            m33 = new_m33;
+        }
+    };
 
     struct PC_GEOMETRY_BASIS_INPUT_RECORD { // size 0x40
         PC_GEOMETRY_BASIS_VECTOR rows[3];   // 0x00
@@ -805,7 +831,7 @@ static void fun_005f7500(NUVEC &difference, const NUVEC &a, const NUVEC &b) {
     difference.z = a.z - b.z;
 }
 
-static void fun_005f74c0(VuVec &output, f32 x, f32 y, f32 z, f32 w) {
+static void fun_005f74c0(PC_GEOMETRY_BASIS_VECTOR &output, f32 x, f32 y, f32 z, f32 w) {
     output.x = x;
     output.y = y;
     output.z = z;
@@ -824,6 +850,10 @@ static void fun_005f7520(NUVEC &product, const NUVEC &a, f32 scale) {
     product.z = a.z * scale;
 }
 
+inline PC_GEOMETRY_BASIS_VECTOR::PC_GEOMETRY_BASIS_VECTOR(const NUVEC4 &vector) {
+    fun_005f74c0(*this, vector.x, vector.y, vector.z, vector.w);
+}
+
 inline PC_GEOMETRY_BASIS_VECTOR operator+(const PC_GEOMETRY_BASIS_VECTOR &a, const PC_GEOMETRY_BASIS_VECTOR &b) {
     PC_GEOMETRY_BASIS_VECTOR sum;
     fun_005f74e0(sum.xyz, a.xyz, b.xyz);
@@ -836,7 +866,7 @@ inline PC_GEOMETRY_BASIS_VECTOR operator*(const PC_GEOMETRY_BASIS_VECTOR &a, f32
     return product;
 }
 
-static void fun_005f7540(VuVec &output, VuVec &input) {
+static void fun_005f7540(PC_GEOMETRY_BASIS_VECTOR &output, PC_GEOMETRY_BASIS_VECTOR &input) {
     NuVecNorm(&output.xyz, &input.xyz);
     output.w = 1.0f;
 }
@@ -3538,54 +3568,38 @@ extern "C" {
                 PC_GEOMETRY_BASIS_VECTOR cross;
                 i32 corner;
                 PcVecCross(&cross.xyz, &row1.xyz, &row2.xyz);
-                PC_GEOMETRY_CORNER *corners = output->corners;
                 if (input->skin_indices[0] >= 0 && geometry->matrix_count > 1) {
-                    corners[0] = input->corners[0];
+                    output->corners[0] = input->corners[0];
                     for (corner = 1; corner < 4; ++corner) {
                         NUVEC delta;
                         NuVecSub(&delta, &input->corners[corner].position, &input->corners[corner - 1].position);
-                        corners[corner] = corners[corner - 1];
+                        output->corners[corner] = output->corners[corner - 1];
                         for (i32 j = 0; j < 3; ++j) {
                             if (input->skin_indices[j] >= 0 && input->skin_indices[j] < (i32)geometry->matrix_count) {
                                 NUVEC transformed;
                                 f32 weight = (f64)input->skin_weights[j] * (1.0f / 255.0f);
                                 PcVecMtxTransform(&transformed, &delta, &geometry->matrices[input->skin_indices[j] * 3 + corner - 1]);
                                 NuVecScale(&transformed, &transformed, weight);
-                                NuVecAdd(&corners[corner].position, &corners[corner].position, &transformed);
+                                NuVecAdd(&output->corners[corner].position, &output->corners[corner].position, &transformed);
                             }
                         }
                     }
                 } else {
                     for (corner = 0; corner < 4; ++corner) {
-                        corners[corner] = input->corners[corner];
+                        output->corners[corner] = input->corners[corner];
                     }
                 }
-                NUMTX matrix;
-                matrix.m00 = row2.x;
-                matrix.m01 = row2.y;
-                matrix.m02 = row2.z;
-                matrix.m03 = 0;
-                matrix.m10 = cross.x;
-                matrix.m11 = cross.y;
-                matrix.m12 = cross.z;
-                matrix.m13 = 0;
-                matrix.m20 = row1.x;
-                matrix.m21 = row1.y;
-                matrix.m22 = row1.z;
-                matrix.m23 = 0;
-                matrix.m30 = row0.x;
-                matrix.m31 = row0.y;
-                matrix.m32 = row0.z;
-                matrix.m33 = 1;
+                PC_GEOMETRY_TRANSFORM transform(row2.x, row2.y, row2.z, 0.0f, cross.x, cross.y, cross.z, 0.0f, row1.x, row1.y, row1.z, 0.0f,
+                                                row0.x, row0.y, row0.z, 1.0f);
                 for (corner = 0; corner < 4; ++corner) {
-                    NuVecMtxTransform(&corners[corner].position, &corners[corner].position, &matrix);
+                    NuVecMtxTransform(&output->corners[corner].position, &output->corners[corner].position, &transform);
                 }
                 output->basis_axis.x = row1.x;
                 output->basis_axis.y = row1.y;
                 output->basis_axis.z = row1.z;
                 output->distance_squared = 0;
                 for (corner = 0; corner < 4; ++corner) {
-                    corners[corner].w = input->output_w[corner];
+                    output->corners[corner].w = input->output_w[corner];
                 }
                 ++*output_index;
             }
@@ -3594,10 +3608,7 @@ extern "C" {
     }
 
     i32 PcUpdateGeometryDistances(PC_GEOMETRY_OUTPUT *output, PC_GEOMETRY_SORT_ITEM *items, i32 count) {
-        PC_GEOMETRY_BASIS_VECTOR origin;
-        origin.x = PcGeometryDistanceOrigin.x;
-        origin.y = PcGeometryDistanceOrigin.y;
-        origin.z = PcGeometryDistanceOrigin.z;
+        PC_GEOMETRY_BASIS_VECTOR origin(PcGeometryDistanceOrigin);
         for (i32 i = 0; i < count; ++i) {
             VuVec delta;
             NUVEC *position = &output[i].corners[2].position;
@@ -9936,7 +9947,7 @@ void NuMainFilter::RenderBloom() {
         const NUVEC *source = &bloom->direction;
         f32 direction_y = source->y;
         f32 direction_z = source->z;
-        VuVec direction;
+        PC_GEOMETRY_BASIS_VECTOR direction;
         fun_005f74c0(direction, source->x, direction_y, direction_z, 1.0f);
         fun_005f7540(direction, direction);
         direction.w = bloom->direction_bias;
