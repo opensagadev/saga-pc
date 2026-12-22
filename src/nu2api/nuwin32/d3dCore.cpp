@@ -1258,8 +1258,11 @@ void PC_DEVICE_BACKEND::CreateOrResetDevice(i32 reposition_window) {
     active_aspect_mode = FindAspect(parameters.width, parameters.height);
     active_aspect = (f32)parameters.width / (f32)parameters.height;
     nuapi.video_aspect = GetAspectMode();
-    u32 refresh = parameters.windowed != 0 ? modes[requested_mode].refresh_rate : parameters.refresh_rate;
-    active_mode = FindMode(parameters.width, parameters.height, refresh);
+    if (parameters.windowed != 0) {
+        active_mode = FindMode(parameters.width, parameters.height, modes[requested_mode].refresh_rate);
+    } else {
+        active_mode = FindMode(parameters.width, parameters.height, parameters.refresh_rate);
+    }
     PC_D3D9_DEVICE *view = device;
     view->GetDeviceCaps(&caps);
     if (rebuild_resources) {
