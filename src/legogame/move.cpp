@@ -5772,13 +5772,15 @@ static void ForceGlowCode(GAMEOBJECT *object, i32 model) {
         }
         case 1: {
             GAMEANIMOBJ *animation = (GAMEANIMOBJ *)object->player.glow_object;
+            NUMTX *matrix;
             f32 scale = object->player.glow_radius;
             if (!NuSpecialExistsFn(&animation->special)) {
                 ResetForceGlow(&object->player);
                 return;
             }
             NuSpecialGetRadius(&animation->special, &object->player.glow_position, &object->player.glow_radius);
-            NuVecMtxTransformVU0(&object->player.glow_position, &object->player.glow_position, NuSpecialGetDrawMtx(&animation->special));
+            matrix = NuSpecialGetDrawMtx(&animation->special);
+            NuVecMtxTransformVU0(&object->player.glow_position, &object->player.glow_position, matrix);
             object->player.glow_model = (i16)model;
             object->player.glow_radius *= scale;
             if (animation->force_data != NULL) {
