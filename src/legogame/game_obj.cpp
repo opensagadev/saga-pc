@@ -3277,9 +3277,10 @@ i32 ObjHitObj(GAMEOBJECT *attacker, GAMEOBJECT *target, i32 damage, u16 flags, i
 
     i32 no_hurt;
     i32 no_impact;
+    i32 kill_rider;
+    i32 reaction_result;
     i32 no_rumble;
     i32 throw_up;
-    i32 random;
     i32 original_damage;
     i32 result;
     i32 health;
@@ -3294,16 +3295,15 @@ i32 ObjHitObj(GAMEOBJECT *attacker, GAMEOBJECT *target, i32 damage, u16 flags, i
         (target->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0 || target->dead != 0 || target->invulnerable_timer > 0.0f) {
         return 0;
     }
+    result = 0;
+    reaction_trigger = 0;
     no_hurt = objhitobj_nohurtsfx;
     no_impact = objhitobj_noimpactsfx;
     no_rumble = objhitobj_noattackerrumble;
     throw_up = objhitobj_throwkillpartsup;
     parts_angle = objhitobj_killparts_yrot;
-    result = 0;
-    reaction_trigger = 0;
-    random = qrand();
+    random_unit = (f64)qrand() * 1.5259021893143654e-05;
     original_damage = damage;
-    random_unit = (f64)random * 1.5259021893143654e-05;
     objhitobj_nohurtsfx = 0;
     objhitobj_noimpactsfx = 0;
     objhitobj_noattackerrumble = 0;
@@ -3375,22 +3375,24 @@ i32 ObjHitObj(GAMEOBJECT *attacker, GAMEOBJECT *target, i32 damage, u16 flags, i
         }
     }
     if (target->player.shield_scale >= 1.0f) {
+        i32 shield_damage;
         if (flags & OBJHIT_SABRE) {
             if (damage == -1 || (LEGOCONTEXT_COMBO != -1 && attacker->player.character_context == LEGOCONTEXT_COMBO &&
                                  attacker->player.combo_branch == 6)) {
-                ObjHitShield(attacker, target, target->player.shield_hitpoints, bolt);
+                shield_damage = target->player.shield_hitpoints;
             } else {
-                ObjHitShield(attacker, target, original_damage, bolt);
+                shield_damage = original_damage;
             }
         } else {
-            ObjHitShield(attacker, target, 0, bolt);
+            shield_damage = 0;
         }
+        ObjHitShield(attacker, target, shield_damage, bolt);
         return 0;
     }
     if (flags == 0) {
         flags = ObjHitObj_Flags(attacker);
     }
-    if ((target->portal_flags & APIOBJECT_BOSS) || WORLD->current_level == VADERC_LDATA) {
+    if (((target->portal_flags >> 27) & 1) || WORLD->current_level == VADERC_LDATA) {
         if (damage > 1 || damage < 0) {
             damage = 1;
         }
@@ -3425,15 +3427,17 @@ i32 ObjHitObj(GAMEOBJECT *attacker, GAMEOBJECT *target, i32 damage, u16 flags, i
             }
         } else if (!(flags & 1)) {
             if ((flags & OBJHIT_FROM_AI) && !(APIOBJECT_FLAG_PLAYER_ACTIVE & target->flags_1fc_word) && WORLD->current_level != HUB_LDATA) {
-                if (!StartupGameFlag1 && !(target->portal_flags & APIOBJECT_BOSS) && CombatHitReactionInterval != 0 && attacker != NULL &&
+                if (!StartupGameFlag1 && !((target->portal_flags >> 27) & 1) && CombatHitReactionInterval != 0 && attacker != NULL &&
                     attacker->player_index != -1 && target->player_index == -1 && !(target->flags_1fc_word & APIOBJECT_FLAG_DONT_PUSH)) {
                     attacker->attack_count = (u8)((attacker->attack_count + 1) % CombatHitReactionInterval);
                     if (attacker->attack_count == 0) {
                         reaction_trigger = 1;
-                        goto attributed_hit;
+                    } else {
+                        damage = 0;
                     }
+                } else {
+                    damage = 0;
                 }
-                damage = 0;
             } else if ((OBJHIT_FROM_PLAYER & flags) && target->creature &&
                        !(target->flags_1f8 & (APIOBJECT_SIDE_BADDIE | APIOBJECT_SIDE_NEUTRAL | APIOBJECT_SIDE_GOODIE_BADDIE)) &&
                        WORLD->current_level != HUB_LDATA) {
@@ -3459,7 +3463,6 @@ i32 ObjHitObj(GAMEOBJECT *attacker, GAMEOBJECT *target, i32 damage, u16 flags, i
             }
         }
     }
-attributed_hit:
     if (attacker) {
         target->last_attacker = attacker;
     }
@@ -3503,30 +3506,23 @@ attributed_hit:
         if (target->flags_ef0 & 0x00001000) {
             PlayerTakeHit(target, attacker);
         }
-        goto finish;
-    }
-    if (target->player.character_context == CHARACTER_CONTEXT_TAKE_HIT && (target->portal_flags & APIOBJECT_BOSS)) {
+    } else if (target->player.character_context == CHARACTER_CONTEXT_TAKE_HIT && (target->portal_flags & APIOBJECT_BOSS)) {
         target->spawn_protection_timer = 2.5f;
-        goto finish;
-    }
-    if ((target->character_data->model_flags & CHARACTER_MODEL_DROID) && !target->current_hp && (flags & OBJHIT_PUNCH) &&
-        random_unit > 0.75f) {
+    } else if ((target->character_data->model_flags & CHARACTER_MODEL_DROID) && !target->current_hp && (flags & OBJHIT_PUNCH) &&
+               random_unit > 0.75f) {
         DeactivatePlayer(target, 5.0f, NULL);
-        goto finish;
-    }
-    if (damage != -1 && !(target->vehicle_hit_timer <= 0.0f) && (!attacker || !(attacker->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE))) {
-        goto finish;
-    }
-    if (target->player.character_context == CHARACTER_CONTEXT_BUILD_IT && !Player_HasFastBuild(target)) {
-        GizBuildIt_SetToStart(target->player.grapple, 1, 1);
-    }
-    Player_ClearContext(target, 0);
-    ReleaseForce(target, 1);
-    if (target->helmet != HELMET_NONE) {
-        LoseHelmet(target, 0, 0);
-    }
-    if (damage != -1) {
-        if (!target->current_hp || (((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) && Player_HasInvincibility(target))) {
+    } else if (damage == -1 || target->vehicle_hit_timer <= 0.0f ||
+               (attacker && (attacker->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE))) {
+        if (target->player.character_context == CHARACTER_CONTEXT_BUILD_IT && !Player_HasFastBuild(target)) {
+            GizBuildIt_SetToStart(target->player.grapple, 1, 1);
+        }
+        Player_ClearContext(target, 0);
+        ReleaseForce(target, 1);
+        if (target->helmet != HELMET_NONE) {
+            LoseHelmet(target, 0, 0);
+        }
+        if (damage != -1 &&
+            (!target->current_hp || (((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) && Player_HasInvincibility(target)))) {
             if (target->id == id_ROYALGUARD || target->id == id_WOOKIEE) {
                 SetFlicker(target, 0.4f);
             }
@@ -3534,219 +3530,218 @@ attributed_hit:
             if ((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
                 TakeHitRumble(target, 0.666f);
             }
-            goto hurt;
-        }
-        health = target->current_hp - damage;
-    } else {
-        health = 0;
-    }
-    no_impact =
-        health <= 0 && players_cannot_exit_speeder && target->id == id_SPEEDERBIKE && target->player.rider && target->player_index != -1;
-    if (health <= 0) {
-        if ((target->character_data->model_flags & CHARACTER_MODEL_ONLY_ACTIVE_WHEN_TAKEN_OVER) && !ObjIsTargetSpeeder(target) &&
-            !no_impact) {
-            coins = 0;
-            if (((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) && target->player.coin_packet &&
-                target->player.coin_packet->coins > 0 && BonusWinner == -1) {
-                coins = LoseCoins(target, 1);
+        } else {
+            if (damage == -1) {
+                health = 0;
+            } else {
+                health = target->current_hp - damage;
             }
-            AddPickups(coins, 0, 0, 0, &target->collision_position, NULL, 2.0f, attacker ? attacker->player_index : -1, 1.0f, 2000000.0f,
-                       attacker, 1, 0);
-            DeactivatePlayer(target, 1000000000.0f, NULL);
-            target->current_hp = target->max_hitpoints;
-            SetFlicker(target, 0.4f);
-            goto hurt;
-        }
-    }
-    if ((target->character_data->model_flags & CHARACTER_MODEL_BEAST) &&
-        (health <= 0 || target->player.character_context == CHARACTER_CONTEXT_DEACTIVATED)) {
-        goto refill;
-    }
-    if (health <= 0 && !((target->portal_flags & APIOBJECT_BOSS) && (!FreePlay || WORLD->current_level != CRUISERC_LDATA))) {
-        if (probe) {
-            result = 2;
-            goto finish;
-        }
-        if (target->player.character_context == CHARACTER_CONTEXT_BALLOONING) {
-            PopBalloon(target);
-            target->current_hp = 1;
-            goto hurt;
-        }
-        if (!StartupGameFlag1) {
-            u16 angle;
-            f32 speed;
-            if (reaction_trigger) {
-                i32 reaction_result = PlayerTakeHitReaction(target, attacker, CombatReactionDuration, flags);
-                if (reaction_result != 0) {
+            kill_rider = health <= 0 && players_cannot_exit_speeder && target->id == id_SPEEDERBIKE && target->player.rider &&
+                         target->player_index != -1;
+            if (health <= 0 && (target->character_data->model_flags & CHARACTER_MODEL_ONLY_ACTIVE_WHEN_TAKEN_OVER) &&
+                !ObjIsTargetSpeeder(target) && !kill_rider) {
+                coins = 0;
+                if (((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) && target->player.coin_packet &&
+                    target->player.coin_packet->coins > 0 && BonusWinner == -1) {
+                    coins = LoseCoins(target, 1);
+                }
+                AddPickups(coins, 0, 0, 0, &target->collision_position, NULL, 2.0f, attacker ? attacker->player_index : -1, 1.0f,
+                           2000000.0f, attacker, 1, 0);
+                DeactivatePlayer(target, 1000000000.0f, NULL);
+                target->current_hp = target->max_hitpoints;
+                SetFlicker(target, 0.4f);
+            } else if ((target->character_data->model_flags & CHARACTER_MODEL_BEAST) &&
+                       (health <= 0 || target->player.character_context == CHARACTER_CONTEXT_DEACTIVATED)) {
+                coins = 0;
+                if (((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) && target->player.coin_packet &&
+                    target->player.coin_packet->coins > 0 && BonusWinner == -1) {
+                    coins = LoseCoins(target, 1);
+                }
+                AddPickups(coins, 0, 0, 0, &target->collision_position, NULL, 2.0f, attacker ? attacker->player_index : -1, 1.0f,
+                           2000000.0f, attacker, 1, 0);
+                if (target->player.character_context != CHARACTER_CONTEXT_DEACTIVATED) {
+                    SetFlicker(target, 0.4f);
+                }
+                Player_ClearContext(target, 1);
+                target->current_hp = target->max_hitpoints;
+            } else if (health <= 0 && !((target->portal_flags & APIOBJECT_BOSS) && (!FreePlay || WORLD->current_level != CRUISERC_LDATA))) {
+                if (probe) {
+                    result = 2;
+                } else if (target->player.character_context == CHARACTER_CONTEXT_BALLOONING) {
+                    PopBalloon(target);
+                    target->current_hp = 1;
+                } else if (!StartupGameFlag1 && reaction_trigger &&
+                           (reaction_result = PlayerTakeHitReaction(target, attacker, CombatReactionDuration, flags)) != 0) {
                     target->current_hp = 1;
                     SetFlicker(target, 0.4f);
                     if (reaction_result == 2 && attacker != NULL && (attacker->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) &&
                         !no_rumble) {
                         KillRumble(attacker);
                     }
-                    goto hurt;
-                }
-            }
-            if (StartupGameFlag1 || (flags & OBJHIT_EXPLOSION) || attacker == NULL || target->player_index != -1 ||
-                (target->portal_flags & APIOBJECT_BOSS) || qrand() >= 0x8000 || (target->flags_1fc_word & APIOBJECT_FLAG_DONT_PUSH)) {
-                goto ordinary_death;
-            }
-            target->player.character_context = CHARACTER_CONTEXT_DIE_AIR;
-            target->player.context_animation = ACTION_DIE_AIR;
-            if (target->character_model->model_data_b[0xb8] == NULL) {
-                target->player.context_animation = ACTION_FALL;
-            }
-            target->current_hp = 1;
-            target->player.context_timer = 0.0f;
-            target->player.context_duration = 2.0f;
-            angle = NuAtan2D(target->collision_position.x - attacker->collision_position.x,
-                             target->collision_position.z - attacker->collision_position.z);
-            speed = (f32)(((f64)qrand() * 1.5259021893143654e-05 * 0.4000000059604645 + 0.800000011920929) * CombatReactionHorizontalScale);
-            target->player.external_force.x = NuTrigTable[angle >> 1] * speed;
-            target->player.external_force.z = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff] * speed;
-            target->movement_facing_angle = angle + 0x8000;
-            if (attacker->player_slot == 0 || attacker->player_slot == 1) {
-                target->player.attacker_slot = attacker->player_index;
-            } else {
-                target->player.attacker_slot = -1;
-            }
-            if (qrand() < 0x5555) {
-                target->player.context_variant_flags |= 0x100;
-                target->velocity.y = (f32)(((f64)qrand() * 1.5259021893143654e-05 * 0.30000001192092896 + 0.20000000298023224) *
-                                           CombatReactionVerticalScale);
-                target->player.external_force.x *= 2.0f;
-                target->player.external_force.z *= 2.0f;
-            } else {
-                target->player.context_variant_flags &= ~0x100;
-                target->velocity.y =
-                    (f32)(((f64)qrand() * 1.5259021893143654e-05 * 0.4000000059604645 + 0.800000011920929) * CombatReactionVerticalScale);
-            }
-            ResetAnimPacket(&target->anim_packet, -1);
-            SetFlicker(target, 0.4f);
-            if ((attacker->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) && !no_rumble) {
-                KillRumble(attacker);
-            }
-            goto hurt;
-        }
-    ordinary_death:
-        target->current_hp = 0;
-        hearts = 0;
-        coins = 0;
-        if (target->player_index != -1) {
-            if ((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) && target->player.coin_packet &&
-                target->player.coin_packet->coins > 0 && BonusWinner == -1) {
-                coins = LoseCoins(target, 1);
-            }
-            if ((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
-                if (!BuildUpTotal) {
-                    BuildUpScale = 1.5f;
-                }
-                DrawBuildUpTime = 1.0f;
-                builduptime = 1.0f;
-            }
-        } else if (!(target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
-            coins = BonusArea ? (u16)(target->character_data->game_character->coin_value) : (Cheat_IsOn(16) ? 350 : 0);
-            hearts = ReleaseHearts();
-        }
-        if (coins > 0 || hearts) {
-            AddPickups(coins, hearts, 0, 0, &target->collision_position, NULL, 2.0f, -1, 1.0f, 2000000.0f, attacker,
-                       !BonusArea && coins < 2500, BonusArea ? 1 : 0);
-        }
-        if (target->player.torpedo && WORLD->area != SPEEDERCHASE_ADATA && (!WORLD->area || !(WORLD->area->flags & AREAFLAG_BONUS_AREA))) {
-            DropTorpedoPickups(target->player.torpedo, target->player.torpedo->count);
-        }
-        if (!parts_angle) {
-            if (attacker && (flags & (OBJHIT_PUNCH | OBJHIT_EXPLOSION))) {
-                computed_angle = NuAtan2D(target->position.x - attacker->position.x, target->position.z - attacker->position.z);
-                parts_angle = (i16 *)(&computed_angle);
-            } else {
-                parts_angle = NULL;
-            }
-        }
-        if (WORLD->current_level == VADERC_LDATA && !netclient) {
-            GIZAIMESSAGE *message = CheckGizAIMessage(gizaimessagesys, "FinalFight", NULL);
-            if (message && message->value == 1.0f && (!attacker || ((attacker->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)))) {
-                LevelCompletionFallbackFlagPC = 1;
-                if (FreePlay) {
-                    CompleteLevel(WORLD);
+                } else if (!StartupGameFlag1 && !(flags & OBJHIT_EXPLOSION) && attacker != NULL && target->player_index == -1 &&
+                           !(target->portal_flags & APIOBJECT_BOSS) && qrand() < 0x8000 &&
+                           !(target->flags_1fc_word & APIOBJECT_FLAG_DONT_PUSH)) {
+                    u16 angle;
+                    f32 speed;
+                    target->player.character_context = CHARACTER_CONTEXT_DIE_AIR;
+                    target->player.context_animation = ACTION_DIE_AIR;
+                    if (target->character_model->model_data_b[0xb8] == NULL) {
+                        target->player.context_animation = ACTION_FALL;
+                    }
+                    target->current_hp = 1;
+                    target->player.context_timer = 0.0f;
+                    target->player.context_duration = 2.0f;
+                    angle = NuAtan2D(target->collision_position.x - attacker->collision_position.x,
+                                     target->collision_position.z - attacker->collision_position.z);
+                    speed = (f32)(((f64)qrand() * 1.5259021893143654e-05 * 0.4000000059604645 + 0.800000011920929) *
+                                  CombatReactionHorizontalScale);
+                    target->player.external_force.x = NuTrigTable[angle >> 1] * speed;
+                    target->player.external_force.z = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff] * speed;
+                    target->movement_facing_angle = angle + 0x8000;
+                    if (attacker->player_slot == 0 || attacker->player_slot == 1) {
+                        target->player.attacker_slot = attacker->player_index;
+                    } else {
+                        target->player.attacker_slot = -1;
+                    }
+                    if (qrand() < 0x5555) {
+                        target->player.context_variant_flags |= 0x100;
+                        target->velocity.y = (f32)(((f64)qrand() * 1.5259021893143654e-05 * 0.30000001192092896 + 0.20000000298023224) *
+                                                   CombatReactionVerticalScale);
+                        target->player.external_force.x *= 2.0f;
+                        target->player.external_force.z *= 2.0f;
+                    } else {
+                        target->player.context_variant_flags &= ~0x100;
+                        target->velocity.y = (f32)(((f64)qrand() * 1.5259021893143654e-05 * 0.4000000059604645 + 0.800000011920929) *
+                                                   CombatReactionVerticalScale);
+                    }
+                    ResetAnimPacket(&target->anim_packet, -1);
+                    SetFlicker(target, 0.4f);
+                    if ((attacker->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) && !no_rumble) {
+                        KillRumble(attacker);
+                    }
                 } else {
-                    char name[16];
-                    nuhspecial_s special;
-                    i32 i;
-                    for (i = 1; i < 12; ++i) {
-                        sprintf(name, "rock%d", i);
-                        if (NuSpecialFind(WORLD->current_gscn, &special, name, 1)) {
-                            NuSpecialSetVisibility(&special, 0);
+                    target->current_hp = 0;
+                    hearts = 0;
+                    coins = 0;
+                    if (target->player_index != -1) {
+                        if ((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) && target->player.coin_packet &&
+                            target->player.coin_packet->coins > 0 && BonusWinner == -1) {
+                            coins = LoseCoins(target, 1);
+                        }
+                        if ((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
+                            if (!BuildUpTotal) {
+                                BuildUpScale = 1.5f;
+                            }
+                            DrawBuildUpTime = 1.0f;
+                            builduptime = 1.0f;
+                        }
+                    } else if (!(target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
+                        coins = BonusArea ? (u16)(target->character_data->game_character->coin_value) : (Cheat_IsOn(16) ? 350 : 0);
+                        hearts = ReleaseHearts();
+                    }
+                    if (coins > 0 || hearts) {
+                        AddPickups(coins, hearts, 0, 0, &target->collision_position, NULL, 2.0f, -1, 1.0f, 2000000.0f, attacker,
+                                   !BonusArea && coins < 2500, BonusArea ? 1 : 0);
+                    }
+                    if (target->player.torpedo && WORLD->area != SPEEDERCHASE_ADATA &&
+                        (!WORLD->area || !(WORLD->area->flags & AREAFLAG_BONUS_AREA))) {
+                        DropTorpedoPickups(target->player.torpedo, target->player.torpedo->count);
+                    }
+                    if (!parts_angle) {
+                        if (attacker && (flags & (OBJHIT_PUNCH | OBJHIT_EXPLOSION))) {
+                            computed_angle = NuAtan2D(target->position.x - attacker->position.x, target->position.z - attacker->position.z);
+                            parts_angle = (i16 *)(&computed_angle);
+                        } else {
+                            parts_angle = NULL;
                         }
                     }
-                    if (attacker && attacker->id == id_OBIWANKENOBIEP3 && target->id == id_ANAKINJEDI) {
-                        NewCutScene(NULL, WORLD->cutscene_sys, (char *)"ep3_darthvader_outro2", 1);
-                    } else {
-                        NewCutScene(NULL, WORLD->cutscene_sys, (char *)"ep3_darthvader_outro1", 1);
+                    if (WORLD->current_level == VADERC_LDATA && !netclient) {
+                        GIZAIMESSAGE *message = CheckGizAIMessage(gizaimessagesys, "FinalFight", NULL);
+                        if (message && message->value == 1.0f &&
+                            (!attacker || ((attacker->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)))) {
+                            LevelCompletionFallbackFlagPC = 1;
+                            if (FreePlay) {
+                                CompleteLevel(WORLD);
+                            } else {
+                                char name[16];
+                                nuhspecial_s special;
+                                i32 i;
+                                for (i = 1; i < 12; ++i) {
+                                    sprintf(name, "rock%d", i);
+                                    if (NuSpecialFind(WORLD->current_gscn, &special, name, 1)) {
+                                        NuSpecialSetVisibility(&special, 0);
+                                    }
+                                }
+                                if (attacker && attacker->id == id_OBIWANKENOBIEP3 && target->id == id_ANAKINJEDI) {
+                                    NewCutScene(NULL, WORLD->cutscene_sys, (char *)"ep3_darthvader_outro2", 1);
+                                } else {
+                                    NewCutScene(NULL, WORLD->cutscene_sys, (char *)"ep3_darthvader_outro1", 1);
+                                }
+                            }
+                            return 0;
+                        }
+                    }
+                    if (kill_rider && target->player.rider) {
+                        KillParts(target->player.rider, -1, target->player.rider->id == id_BODYGUARD ? 4 : -1, 1, 0.0f, 0,
+                                  (u16 *)(parts_angle));
+                        KillGameObject(target->player.rider, KILL_REASON_KILLED, 0);
+                    }
+                    KillParts(target, -1, target->id == id_BODYGUARD ? 4 : -1, 1, throw_up ? 1.0f : 0.0f, 0, (u16 *)(parts_angle));
+                    KillGameObject(target, KILL_REASON_KILLED, 0);
+                    if ((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
+                        GameCam_Judder(GameCam, 0.2f, 0, NULL);
+                    }
+                    if (attacker != NULL && (attacker->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) &&
+                        (target->flags_1f8 & APIOBJECT_SIDE_BADDIE) &&
+                        !(target->character_data->model_flags & CHARACTER_MODEL_UNTARGETABLE) && (flags & OBJHIT_FROM_PLAYER)) {
+                        AdaptiveDifficultyChange(&adaptivedifficulty, CombatNpcKillDifficultyAmount);
+                    } else if ((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) && (flags & OBJHIT_FROM_AI)) {
+                        AdaptiveDifficultyChange(&adaptivedifficulty, CombatPlayerDeathDifficultyAmount);
+                    }
+                    result = 2;
+                }
+            } else {
+                if ((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
+                    TakeHitRumble(target, 0.666f);
+                }
+                target->current_hp = health;
+                if (damage != 0) {
+                    if (AIScriptSetBaseScriptStateByName(&*&target->ai_packet.script_processor, "LostHitPoints")) {
+                        AIScriptProcess(WORLD->ai_sys, (APIOBJECT *)target, &target->ai_packet, &*&target->ai_packet.script_processor,
+                                        FRAMETIME);
+                    }
+                    SetFlicker(target, 0.4f);
+                    if (target->id == id_SNAKE) {
+                        SnakeBeenHit(target);
                     }
                 }
-                return 0;
+                result = 1;
+                PlayerTakeHit(target, attacker);
+                if (target->player_index != -1 && damage > 0) {
+                    target->player.saved_hitpoints -= damage;
+                    if (target->player.saved_hitpoints < 1) {
+                        target->player.saved_hitpoints = 1;
+                    }
+                    if ((target->character_data->model_flags & CHARACTER_MODEL_PROTOCOL) && target->origin_joint_ready) {
+                        i32 index = target->player.saved_hitpoints - 1;
+                        if (index > 2) {
+                            index = 2;
+                        }
+                        index = objhit_damage_joints[2 - index];
+                        if (target->character_model->points_of_interest[index]) {
+                            AddGameDebris(WORLD->game_debris_sys, 113, &target->player.locator_matrices[index].translation);
+                        }
+                    }
+                }
+                if (target->id == id_BODYGUARD && target->current_hp == 1) {
+                    KillParts(target, 4, -1, 1, 0.0f, 0, NULL);
+                }
             }
         }
-        if (no_impact && target->player.rider) {
-            KillParts(target->player.rider, -1, target->player.rider->id == id_BODYGUARD ? 4 : -1, 1, 0.0f, 0, (u16 *)(parts_angle));
-            KillGameObject(target->player.rider, KILL_REASON_KILLED, 0);
-        }
-        KillParts(target, -1, target->id == id_BODYGUARD ? 4 : -1, 1, throw_up ? 1.0f : 0.0f, 0, (u16 *)(parts_angle));
-        KillGameObject(target, KILL_REASON_KILLED, 0);
-        if ((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
-            GameCam_Judder(GameCam, 0.2f, 0, NULL);
-        }
-        if (attacker != NULL && (attacker->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) && (target->flags_1f8 & APIOBJECT_SIDE_BADDIE) &&
-            !(target->character_data->model_flags & CHARACTER_MODEL_UNTARGETABLE) && (flags & OBJHIT_FROM_PLAYER)) {
-            AdaptiveDifficultyChange(&adaptivedifficulty, CombatNpcKillDifficultyAmount);
-        } else if ((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) && (flags & OBJHIT_FROM_AI)) {
-            AdaptiveDifficultyChange(&adaptivedifficulty, CombatPlayerDeathDifficultyAmount);
-        }
-        result = 2;
-        goto finish;
-    }
-    if ((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) {
-        TakeHitRumble(target, 0.666f);
-    }
-    target->current_hp = health;
-    if (damage != 0) {
-        if (AIScriptSetBaseScriptStateByName(&*&target->ai_packet.script_processor, "LostHitPoints")) {
-            AIScriptProcess(WORLD->ai_sys, (APIOBJECT *)target, &target->ai_packet, &*&target->ai_packet.script_processor, FRAMETIME);
-        }
-        SetFlicker(target, 0.4f);
-        if (target->id == id_SNAKE) {
-            SnakeBeenHit(target);
+        if (!no_hurt && result != 2 && target->player.character_context != CHARACTER_CONTEXT_DEACTIVATED) {
+            PlayHurtSfx(target);
         }
     }
-    result = 1;
-    PlayerTakeHit(target, attacker);
-    if (target->player_index != -1 && damage > 0) {
-        target->player.saved_hitpoints -= damage;
-        if (target->player.saved_hitpoints < 1) {
-            target->player.saved_hitpoints = 1;
-        }
-        if ((target->character_data->model_flags & CHARACTER_MODEL_PROTOCOL) && target->origin_joint_ready) {
-            i32 index = target->player.saved_hitpoints - 1;
-            if (index > 2) {
-                index = 2;
-            }
-            index = objhit_damage_joints[2 - index];
-            if (target->character_model->points_of_interest[index]) {
-                AddGameDebris(WORLD->game_debris_sys, 113, &target->player.locator_matrices[index].translation);
-            }
-        }
-    }
-    if (target->id == id_BODYGUARD && target->current_hp == 1) {
-        KillParts(target, 4, -1, 1, 0.0f, 0, NULL);
-    }
-    goto hurt;
-hurt:
-    if (!no_hurt && result != 2 && target->player.character_context != CHARACTER_CONTEXT_DEACTIVATED) {
-        PlayHurtSfx(target);
-    }
-    goto finish;
-finish:
     if (attacker && ((attacker->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE))) {
         if (!no_rumble) {
             if (result == 2) {
@@ -3760,18 +3755,4 @@ finish:
         }
     }
     return result;
-refill:
-    coins = 0;
-    if (((target->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE)) && target->player.coin_packet && target->player.coin_packet->coins > 0 &&
-        BonusWinner == -1) {
-        coins = LoseCoins(target, 1);
-    }
-    AddPickups(coins, 0, 0, 0, &target->collision_position, NULL, 2.0f, attacker ? attacker->player_index : -1, 1.0f, 2000000.0f, attacker,
-               1, 0);
-    if (target->player.character_context != CHARACTER_CONTEXT_DEACTIVATED) {
-        SetFlicker(target, 0.4f);
-    }
-    Player_ClearContext(target, 1);
-    target->current_hp = target->max_hitpoints;
-    goto hurt;
 }
