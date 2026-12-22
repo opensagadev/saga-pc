@@ -337,9 +337,9 @@ void ViewCamDraw(void) {
 
 void MoveGameCamera(GAMECAMERA *camera) {
     NUVEC rail_position;
-    NUVEC average_position;
     NUVEC ahead;
-    NUVEC delta;
+    // Work vector: the pull-back direction, the players' average position, a player's offset from the gunship spline.
+    NUVEC scratch;
     NUMTX orientation;
     i32 menu_id;
     i32 previous_mode;
@@ -361,12 +361,13 @@ void MoveGameCamera(GAMECAMERA *camera) {
     i32 roll_override;
     u16 roll_hint;
     i32 roll_hint_valid;
-    f32 magnitude;
     f32 blend;
     f32 angle_blend;
-    NUVEC position_snapshot;
-    NUVEC target_snapshot;
+    f32 separation_scale;
+    // How far a nearby walker or dewback lifts the camera, as a fraction.
+    f32 lift;
     f32 dx;
+    f32 dy;
     f32 dz;
     i32 pitch;
     i32 yaw;
@@ -535,26 +536,22 @@ void MoveGameCamera(GAMECAMERA *camera) {
     blend_duration = 0.5f;
     selected_pad = camera->mode == GAMECAM_MODE_VIEWCAM ? ViewCam.gamepad : &GamePadStorage[0];
     left_y = ((f32)(((i32)(selected_pad->bound_pad->analog_left_y)))) - 127.5f;
-    magnitude = CameraFabs(left_y);
-    if (magnitude < 34.0f) {
+    if (CameraFabs(left_y) < 34.0f) {
         left_y = 0.0f;
     }
     left_y /= 127.5f;
     left_x = ((f32)(((i32)(selected_pad->bound_pad->analog_left_x)))) - 127.5f;
-    magnitude = CameraFabs(left_x);
-    if (magnitude < 34.0f) {
+    if (CameraFabs(left_x) < 34.0f) {
         left_x = 0.0f;
     }
     left_x /= 127.5f;
     right_y = ((f32)(((i32)(selected_pad->bound_pad->analog_right_y)))) - 127.5f;
-    magnitude = CameraFabs(right_y);
-    if (magnitude < 34.0f) {
+    if (CameraFabs(right_y) < 34.0f) {
         right_y = 0.0f;
     }
     right_y /= 127.5f;
     right_x = ((f32)(((i32)(selected_pad->bound_pad->analog_right_x)))) - 127.5f;
-    magnitude = CameraFabs(right_x);
-    if (magnitude < 34.0f) {
+    if (CameraFabs(right_x) < 34.0f) {
         right_x = 0.0f;
     }
     right_x /= 127.5f;
@@ -629,7 +626,6 @@ void MoveGameCamera(GAMECAMERA *camera) {
                 player_count++;
             }
             if (player_count > 0) {
-                f32 separation_scale;
                 complexsockposition_forcesock = movegamecamera_forcesock;
 
                 LOG_WARN_ONCE("SockSysCamera before: player_count=%d camera=%p world=%p", player_count, camera, WORLD);
@@ -643,7 +639,7 @@ void MoveGameCamera(GAMECAMERA *camera) {
                     f32 pullback;
                     f32 lateral;
                     i32 angle = NuAtan2D(target.x - position.x, target.z - position.z);
-                    NUVEC *pullback_direction = &offset;
+                    NUVEC *pullback_direction = &scratch;
                     NUVEC *pullback_offset = &mode_scratch;
                     NuVecSub(&(*pullback_direction), &position, &target);
                     (*pullback_direction).y = 0.0f;
@@ -819,15 +815,12 @@ void MoveGameCamera(GAMECAMERA *camera) {
                     i32 near_walker = 0;
                     if ((SPEEDERCHASEA_LDATA != NULL && WORLD->current_level == SPEEDERCHASEA_LDATA) ||
                         (ENDORBATTLEC_LDATA != NULL && WORLD->current_level == ENDORBATTLEC_LDATA)) {
-                        Players_AveragePos(&average_position, NULL);
+                        Players_AveragePos(&scratch, NULL);
                     } else if (GameObjectRotationAtstId != -1) {
                         GAMEOBJECT *walker = FindNearestGameObject(&position, NULL, 0, CamWalkerRadius, 0.0f, -1, GameObjectRotationAtstId,
                                                                    -1, &walker_distance_sq, 0, NULL);
                         if (walker != NULL) {
-                            f32 distance;
-                            f32 factor;
                             NUVEC *offset;
-                            f32 amount;
                             i32 is_player = 0;
                             for (i = 0; i < 8; ++i) {
                                 if (Player[i] != NULL && Player[i] == walker) {
@@ -839,15 +832,15 @@ void MoveGameCamera(GAMECAMERA *camera) {
                             } else {
                                 landspeeder_lookahead = CamWalkerLift * 0.5;
                             }
-                            distance = NuFsqrt(walker_distance_sq);
-                            factor = MAX(0.0f, 1.0f - distance / CamWalkerRadius);
-                            factor = (1.0f + NU_SIN_LUT(((i32)(factor * 32768.0f + 16384.0f)))) * 0.5f;
+                            // Nearness of the walker, 0 at the radius; then eased.
+                            lift = 1.0f - NuFsqrt(walker_distance_sq) / CamWalkerRadius;
+                            lift = MAX(0.0f, lift);
+                            lift = 1.0f - (1.0f + NU_SIN_LUT(((i32)(lift * 32768.0f + 16384.0f)))) * 0.5f;
                             offset = &mode_scratch;
                             NuVecSub(&(*offset), &position, &target);
                             NuVecNorm(&(*offset), &(*offset));
-                            amount = landspeeder_lookahead * (1.0f - factor);
-                            NuVecScale(&(*offset), &(*offset), amount);
-                            position.y += amount;
+                            NuVecScale(&(*offset), &(*offset), lift * landspeeder_lookahead);
+                            position.y += lift * landspeeder_lookahead;
                             position.x += (*offset).x;
                             position.z += (*offset).z;
                             near_walker = landspeeder_lookahead != 0.0f;
@@ -856,14 +849,12 @@ void MoveGameCamera(GAMECAMERA *camera) {
                     if (!near_walker && id_DEWBACK != -1) {
                         if (FindNearestGameObject(&position, NULL, 0, CamWalkerRadius, 0.0f, -1, id_DEWBACK, -1, &walker_distance_sq, 0,
                                                   NULL) != NULL) {
-                            f32 amount;
-                            f32 distance = NuFsqrt(walker_distance_sq);
                             NUVEC *offset = &mode_scratch;
+                            lift = 1.0f - NuFsqrt(walker_distance_sq) / CamDewbackRadius;
                             NuVecSub(&(*offset), &position, &target);
                             NuVecNorm(&(*offset), &(*offset));
-                            amount = CamDewbackLift * (1.0f - distance / CamDewbackRadius);
-                            NuVecScale(&(*offset), &(*offset), amount);
-                            position.y += amount;
+                            NuVecScale(&(*offset), &(*offset), lift * CamDewbackLift);
+                            position.y += lift * CamDewbackLift;
                             position.x += (*offset).x;
                             position.z += (*offset).z;
                         }
@@ -874,8 +865,8 @@ void MoveGameCamera(GAMECAMERA *camera) {
                     f32 blend;
                     f32 scale;
                     NUVEC *offset = &mode_scratch;
-                    Players_AveragePos(&average_position, NULL);
-                    NuVecSub(&(*offset), &rail_position, &average_position);
+                    Players_AveragePos(&scratch, NULL);
+                    NuVecSub(&(*offset), &rail_position, &scratch);
                     magnitude = NuVecMagSqr(&(*offset));
                     blend = 0.0f;
                     if (player2 == NULL) {
@@ -1010,16 +1001,16 @@ void MoveGameCamera(GAMECAMERA *camera) {
             target = WORLD->camera_splines[15]->pts[1];
             Customiser_GetActiveWeirdoIndex(&i, &shared_count);
             if (shared_count == 1) {
-                NUVEC offset;
+                NUVEC *offset = &mode_scratch;
                 if (MissionMenuPacket.customise_other_player[i] != 0) {
                     i = !i;
                 }
                 target.x = CustomisePos[i].x;
                 target.z = CustomisePos[i].z;
 
-                NuVecSub(&offset, &target, &position);
-                NuVecScale(&offset, &offset, 0.25f);
-                NuVecAdd(&position, &position, &offset);
+                NuVecSub(&(*offset), &target, &position);
+                NuVecScale(&(*offset), &(*offset), 0.25f);
+                NuVecAdd(&position, &position, &(*offset));
                 target.y -= 0.075f;
             }
             position.x += NU_SIN_LUT(((u16)((i32)(NuFmod(GameTimer.time_elapsed, 9.321f) / 9.321f * 65536.0f)))) * 0.05f;
@@ -1082,9 +1073,9 @@ void MoveGameCamera(GAMECAMERA *camera) {
                 if (Player[i] != NULL) {
                     f32 projection;
                     ++shared_count;
-                    delta.x = Player[i]->collision_position.x - target.x;
-                    delta.z = Player[i]->collision_position.z - target.z;
-                    projection = delta.z * direction.z + delta.x * direction.x;
+                    scratch.x = Player[i]->collision_position.x - target.x;
+                    scratch.z = Player[i]->collision_position.z - target.z;
+                    projection = scratch.z * direction.z + scratch.x * direction.x;
                     (*offset).x = direction.x * projection + (*offset).x;
                     (*offset).z = projection * direction.z + (*offset).z;
                 }
@@ -1180,21 +1171,22 @@ void MoveGameCamera(GAMECAMERA *camera) {
     }
     camera->desired_position = position;
     camera->target = target;
-    position_snapshot = camera->position;
-    target_snapshot = camera->target;
-    dx = target_snapshot.x - position_snapshot.x;
-    dz = target_snapshot.z - position_snapshot.z;
-    pitch = pitch_override;
+    dx = camera->target.x - camera->position.x;
+    dy = camera->target.y - camera->position.y;
+    dz = camera->target.z - camera->position.z;
     if (pitch_override == -1) {
-        pitch = (u16)(-NuAtan2D(target_snapshot.y - position_snapshot.y, NuFsqrt(dx * dx + dz * dz)));
+        pitch = -NuAtan2D(dy, NuFsqrt(dx * dx + dz * dz)) & 0xffff;
+    } else {
+        pitch = pitch_override;
     }
     if (camera->blend_time < camera->blend_duration && camera->blend_mode == 2) {
         pitch = camera->blend_start_pitch + ((i32)(RotDiff(camera->blend_start_pitch, pitch) * angle_blend));
     }
     camera->desired_pitch = pitch;
-    yaw = yaw_override;
     if (yaw_override == -1) {
         yaw = NuAtan2D(dx, dz);
+    } else {
+        yaw = yaw_override;
     }
     if (camera->blend_time < camera->blend_duration && camera->blend_mode == 2) {
         yaw = camera->blend_start_yaw + ((i32)(RotDiff(camera->blend_start_yaw, yaw) * angle_blend));
