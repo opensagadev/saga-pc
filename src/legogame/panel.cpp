@@ -344,23 +344,23 @@ extern "C" void DrawPlayerIconPrompts(i32 active0, i32 select0, f32 alpha0, i32 
     for (i32 player = 0; player < 2; ++player) {
         PcInput_PortIsUC(NuPadGetPort(player));
         PcInput_SetCtrlStringPlayer(player);
+        f32 y = .7f;
         i32 count = 0;
         if (select[player] != -1) {
-            count = 1;
-            if (other[player] != -1) {
-                count++;
-                if (back[player] != -1) {
-                    count++;
-                    if (alternate[player] != -1) {
-                        count++;
-                        if (selecting[player] != -1) {
-                            count++;
-                        }
-                    }
-                }
-            }
+            count++;
         }
-        f32 y = .7f;
+        if (other[player] != -1) {
+            count++;
+        }
+        if (back[player] != -1) {
+            count++;
+        }
+        if (alternate[player] != -1) {
+            count++;
+        }
+        if (selecting[player] != -1) {
+            count++;
+        }
         if (count == 5) {
             y = (f32)(spacing * 3.5 + .7f);
         } else if (count == 4) {
