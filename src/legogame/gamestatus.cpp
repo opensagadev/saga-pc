@@ -628,15 +628,13 @@ void AllMiniKits_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 cur
     f32 alpha;
     f32 reveal;
     i32 opacity;
-    f32 timer;
+    f32 scale;
     f32 pulse;
     f32 inverse_pulse;
-    volatile f32 pulse_scale;
     u8 collected;
     u8 total;
     if (current != 0) {
         f32 icon_alpha;
-        f32 title_alpha;
         i32 sliding;
         if (stage->step <= STATUS_STEP_START) {
             return;
@@ -644,14 +642,14 @@ void AllMiniKits_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 cur
         icon_alpha = 0.0f;
         sliding = 1;
         if (stage->step_time < 0.5f) {
-            title_alpha = stage->step_time + stage->step_time;
+            alpha = stage->step_time * 2.0f;
         } else if (stage->step_time < 3.5) {
-            title_alpha = 1.0f;
+            alpha = 1.0f;
         } else if (stage->step_time < 4.0f) {
             icon_alpha = (stage->step_time - 3.5) * 2.0;
-            title_alpha = 1.0f - icon_alpha;
+            alpha = 1.0f - icon_alpha;
         } else {
-            title_alpha = 0.0f;
+            alpha = 0.0f;
             if (stage->step_time < 6.0f) {
                 icon_alpha = 1.0f;
             } else if (stage->step_time < 6.5) {
@@ -669,9 +667,9 @@ void AllMiniKits_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 cur
                         StatusAllMiniKitsCharacterTextScale, StatusAllMiniKitsCharacterTextScale, 0, (u8)StatusRed, (u8)StatusGreen,
                         (u8)StatusBlue, 1.7f, 1, NULL, 0, (i32)(icon_alpha * 128.0f));
         }
-        if (title_alpha > 0.0f) {
+        if (alpha > 0.0f) {
             Text3DEx(TTab[dat_00880740], 0.0f, 0.225f, 1.0f, StatusAllMiniKitsTitleScale, StatusAllMiniKitsTitleScale,
-                     StatusAllMiniKitsTitleScale, 0, (u8)StatusRed, (u8)StatusGreen, (u8)StatusBlue, (u8)(title_alpha * 128.0f));
+                     StatusAllMiniKitsTitleScale, 0, (u8)StatusRed, (u8)StatusGreen, (u8)StatusBlue, (u8)(alpha * 128.0f));
         }
         return;
     }
@@ -681,20 +679,19 @@ void AllMiniKits_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 cur
     alpha = getFinishedStatusAlpha(packet);
     reveal = NuTrigTable[((i32)(alpha * 16384.0f) >> 1) & 0x7fff];
     opacity = (i32)(alpha * 128.0f);
-    timer = GameTimer.time_elapsed_mod_seconds;
-    if (timer > 0.25f) {
-        timer = 0.0f;
+    scale = GameTimer.time_elapsed_mod_seconds;
+    if (scale > 0.25f) {
+        scale = 0.0f;
     }
-    pulse = StatusFabs(NuTrigTable[((i32)(timer * 32768.0f + 16384.0f) >> 1) & 0x7fff]);
+    pulse = StatusFabs(NuTrigTable[((i32)(scale * 32768.0f + 16384.0f) >> 1) & 0x7fff]);
     inverse_pulse = 1.0f - pulse;
-    pulse_scale = 1.0f + inverse_pulse;
+    scale = 1.0f + inverse_pulse;
     if (Game.area_save[packet->area->index].minikit_count > 0) {
         DrawStatusMiniKit(StatusAllMiniKitsX, StatusAllMiniKitsY, StatusAllMiniKitsZ, StatusAllMiniKitsScale * reveal, 1.0f,
                           Game.area_save[packet->area->index].minikit_count, packet, 0.0f);
     } else {
-        f32 size;
-        size = StatusAllMiniKitsQuestionScale * pulse_scale;
-        Text3DEx("?", StatusAllMiniKitsX, StatusAllMiniKitsQuestionYOffset + StatusAllMiniKitsY, StatusAllMiniKitsZ, size, size, size, 0,
+        Text3DEx("?", StatusAllMiniKitsX, StatusAllMiniKitsQuestionYOffset + StatusAllMiniKitsY, StatusAllMiniKitsZ,
+                 StatusAllMiniKitsQuestionScale * scale, StatusAllMiniKitsQuestionScale * scale, StatusAllMiniKitsQuestionScale * scale, 0,
                  255, 255, 255, opacity);
     }
     collected = Game.area_save[packet->area->index].minikit_count;
