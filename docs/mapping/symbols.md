@@ -32,9 +32,10 @@ function or data compiled into many units has the same local COFF name in each
 tables and `_ov_header_fseek_wrap`); never rename such a static with a `#define` around the include. Such a row names the unit
 before a colon, `legogame/attracto.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z`, and binds
 only that unit's copy (`tools/lib.py` `localize_unit_statics`). Retail `.data` holds
-226 byte-identical sets of the six constants; a unit's set is placed where its other
-mapped data predicts it, and otherwise in link order between two such placed sets, so
-a swapped placement changes no matched byte. Sets with no unit yet stay as `dat_` rows
+226 byte-identical sets of the six constants and `.text` holds 226 `VuVecSet` copies. Both are in link order,
+so the n-th copy and the n-th set by address belong to one unit; count both before you place one, and check the
+unit's other data beside the set (`batarang.cpp`, `whip.cpp`). No code refers to a set, so a swapped placement
+changes no matched byte and nothing reports it. Sets with no unit yet stay as `dat_` rows
 in `src/unreferenced_data.c`. An unmapped `VuVecSet` copy at the start of a unit (next to its
 `XxxNuError` hook) together with such a `dat_` set in that unit's data means the unit defined the
 constants (`TTNetwork.cpp`, `NetStats.cpp`, `Refpack.cpp`). Likewise a pointer to the

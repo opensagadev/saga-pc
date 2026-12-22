@@ -21,6 +21,9 @@
 #include "nu2api/shader_parser.h"
 #include <stdio.h>
 #include "nu2api/nucore/nustring.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 // for the header: NuShaderObject::stage_flags is a bitfield (each path bit is stored with xor/and/xor).
 struct NuShaderObjectPaths {

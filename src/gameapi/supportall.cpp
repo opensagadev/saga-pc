@@ -9,6 +9,9 @@
 #include "nu2api/nu3d/nuqfnt.h"
 #include "nu2api/nu3d/nutimebar_plain.h"
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void SupportallNuError(void) {
 }

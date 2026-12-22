@@ -1,9 +1,13 @@
+#include <new>
 #include "gamelib/util/V2SessionManager.h"
 #include "gamelib/util/gamelib_util_types.h"
 #include "nu2api/nucore/bgproc.h"
 #include "nu2api/nucore/nustring.h"
 #include <stdarg.h>
 #include <stdio.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* PC-only network session manager, never constructed outside this
  * object. */

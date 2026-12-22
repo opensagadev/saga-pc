@@ -18,6 +18,9 @@
 #include <shellapi.h>
 #include <stdlib.h>
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static i32 PcArgc = 1; // not address-exposed: kept in a register across the tokenizer
 

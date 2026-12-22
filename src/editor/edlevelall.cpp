@@ -1190,13 +1190,6 @@ inline VuVec &VuVec::operator=(const VuVec &other) {
     return *this;
 }
 
-static inline void VuVecSet(VuVec &v, f32 x, f32 y, f32 z, f32 w) {
-    v.x = x;
-    v.y = y;
-    v.z = z;
-    v.w = w;
-}
-
 /* The origin as a point: 0 0 0 1. */
 static inline void VuVecSetOrigin(VuVec &v) {
     v.x = 0.0f;
@@ -8325,7 +8318,7 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
             f32 movement;
             f32 length;
             VuVec unit;
-            VuVecSet(unit, 1.0f, 1.0f, 1.0f, 1.0f);
+            VuVecSet(&unit, 1.0f, 1.0f, 1.0f, 1.0f);
             entry->item.GetAttributeData(0x20, EdType_VuMtx, &transform, 0);
             switch (axis) {
                 case 1:
@@ -8376,7 +8369,7 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
                         continue;
                     }
                     movement = movement * 0.005f;
-                    VuVecSet(scale, movement, movement, movement, 1.0f);
+                    VuVecSet(&scale, movement, movement, movement, 1.0f);
                     scale = scale + unit;
                     scaling.SetScale(scale);
                     scaling[3].w = 1.0f;

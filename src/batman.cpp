@@ -1,3 +1,4 @@
+#include <new>
 #include "MechInputTouch/MechInputTouch_types.h"
 #include "batman.h"
 #include "decomp.h"
@@ -122,6 +123,9 @@
 #include "legoapi/items/objects/grabber.h"
 #include "legoapi/menus/screens/gamestatus_lsw.h"
 #include "legoapi/misc/utilities.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {
     i32 BURNOUTON = 1;
