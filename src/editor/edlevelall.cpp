@@ -1466,7 +1466,7 @@ f32 VuVec::Dot(const VuVec &other) const {
 }
 
 /* A scaling matrix with the vector's components on the diagonal. */
-void VuMtx::SetScale(const VuVec &scale) {
+inline void VuMtx::SetScale(const VuVec &scale) {
     VuMtxSetScale(*this, scale);
 }
 
@@ -8326,8 +8326,7 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
                 case 2:
                 case 3: {
                     VuMtxRotateVec(scale, first, transform);
-                    length = VuVecLength(scale);
-                    length = Scale * length;
+                    length = VuVecLength(scale) * Scale;
                     movement = VuVecDot(delta, first);
                     if (movement == 0.0f) {
                         continue;
@@ -8335,20 +8334,20 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
                     VuMtxInvRotateVec(transform, first, first);
                     VuVecNormalise(first, first);
                     length = (movement + length) / length;
-                    length -= 1.0f;
-                    scale = first * length + unit;
+                    movement = length - 1.0f;
+                    scale = first * movement + unit;
                     scaling.SetScale(scale);
-                    scaling.matrix.m33 = 1.0f;
+                    scaling.GetRow(3).w = 1.0f;
                     position = transform.GetRow(3);
                     transform = scaling * transform;
+                    transform.GetRow(3) = position;
                     break;
                 }
                 case 4:
                 case 5:
                 case 6: {
                     VuMtxRotateVec(scale, first, transform);
-                    length = VuVecLength(scale);
-                    length = Scale * length;
+                    length = VuVecLength(scale) * Scale;
                     movement = VuVecDot(delta, first) + VuVecDot(delta, second);
                     if (movement == 0.0f) {
                         continue;
@@ -8356,12 +8355,13 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
                     VuMtxInvRotateVec(transform, first, first);
                     VuVecNormalise(first, first);
                     length = (movement + length) / length;
-                    length -= 1.0f;
-                    scale = first * length + second * length + unit;
+                    movement = length - 1.0f;
+                    scale = first * movement + second * movement + unit;
                     scaling.SetScale(scale);
-                    scaling.matrix.m33 = 1.0f;
+                    scaling.GetRow(3).w = 1.0f;
                     position = transform.GetRow(3);
                     transform = scaling * transform;
+                    transform.GetRow(3) = position;
                     break;
                 }
                 case 7: {
@@ -8369,19 +8369,19 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
                     if (movement == 0.0f) {
                         continue;
                     }
-                    movement = movement * (f64)0.005f;
-                    length = movement + 1.0f;
-                    scale = unit * length;
+                    movement = movement * 0.005f;
+                    VuVecSet(scale, movement, movement, movement, 1.0f);
+                    scale = scale + unit;
                     scaling.SetScale(scale);
-                    scaling.matrix.m33 = 1.0f;
+                    scaling.GetRow(3).w = 1.0f;
                     position = transform.GetRow(3);
                     transform = scaling * transform;
+                    transform.GetRow(3) = position;
                     break;
                 }
                 default:
                     continue;
             }
-            transform.GetRow(3) = position;
             object->SetAttributeData(0x20, EdType_VuMtx, &transform, 0);
         }
         return axis != 0;
