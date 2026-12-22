@@ -14381,9 +14381,9 @@ extern "C" {
         f32 candidate_time;
         NUVEC contact_point;
 
-        contact_point.x = TerI->local_start.x - surface->normals[0].x * TerI->collision_radius - surface->vertices[0].x;
-        contact_point.y = TerI->local_start.y - surface->normals[0].y * TerI->collision_radius - surface->vertices[0].y;
-        contact_point.z = TerI->local_start.z - surface->normals[0].z * TerI->collision_radius - surface->vertices[0].z;
+        contact_point.x = -(surface->normals[0].x * TerI->collision_radius) + TerI->local_start.x - surface->vertices[0].x;
+        contact_point.y = -(surface->normals[0].y * TerI->collision_radius) + TerI->local_start.y - surface->vertices[0].y;
+        contact_point.z = -(surface->normals[0].z * TerI->collision_radius) + TerI->local_start.z - surface->vertices[0].z;
         test_face = 1;
         if (primary_start > 0.0f && primary_end < 0.0f) {
             candidate_time = primary_start / (primary_start - primary_end);
@@ -14418,9 +14418,9 @@ extern "C" {
             TerI->shape_adjusted = surface->normal_flags & 1;
         }
         if (surface->normals[1].y < 65536.0f) {
-            contact_point.x = TerI->local_start.x - surface->normals[1].x * TerI->collision_radius - surface->vertices[3].x;
-            contact_point.y = TerI->local_start.y - surface->normals[1].y * TerI->collision_radius - surface->vertices[3].y;
-            contact_point.z = TerI->local_start.z - surface->normals[1].z * TerI->collision_radius - surface->vertices[3].z;
+            contact_point.x = -(surface->normals[1].x * TerI->collision_radius) + TerI->local_start.x - surface->vertices[3].x;
+            contact_point.y = -(surface->normals[1].y * TerI->collision_radius) + TerI->local_start.y - surface->vertices[3].y;
+            contact_point.z = -(surface->normals[1].z * TerI->collision_radius) + TerI->local_start.z - surface->vertices[3].z;
             test_face = 1;
             if (secondary_start > 0.0f && secondary_end < 0.0f) {
                 candidate_time = secondary_start / (secondary_start - secondary_end);
