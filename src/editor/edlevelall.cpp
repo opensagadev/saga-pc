@@ -1282,7 +1282,7 @@ static inline void VuMtxRotateVec(VuVec &result, const VuVec &v, const VuMtx &ma
 static inline void VuMtxMul(const VuMtx &a, const VuMtx &b, VuMtx &result) {
     __declspec(align(16)) VuMtx product;
     product.matrix.m00 =
-        (a.matrix.m00 * b.matrix.m00) + a.matrix.m01 * b.matrix.m10 + a.matrix.m02 * b.matrix.m20 + a.matrix.m03 * b.matrix.m30;
+        a.matrix.m00 * b.matrix.m00 + a.matrix.m01 * b.matrix.m10 + a.matrix.m02 * b.matrix.m20 + a.matrix.m03 * b.matrix.m30;
     product.matrix.m01 =
         a.matrix.m00 * b.matrix.m01 + a.matrix.m01 * b.matrix.m11 + a.matrix.m02 * b.matrix.m21 + a.matrix.m03 * b.matrix.m31;
     product.matrix.m02 =
