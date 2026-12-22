@@ -113,20 +113,6 @@ typedef struct PC_SOUND_COMMIT {
 #else
 typedef struct PC_SOUND_COMMIT PC_SOUND_COMMIT;
 
-typedef struct PC_SOUND_COMMIT_METHODS {                                                                     // size 0x48
-    void *unknown_00[2];                                                                                     // 0x00
-    ULONG(__stdcall *release)(PC_SOUND_COMMIT *);                                                            // 0x08
-    void *unknown_0c[10];                                                                                    // 0x0c
-    HRESULT(__stdcall *set_orientation)(PC_SOUND_COMMIT *, float, float, float, float, float, float, DWORD); // 0x34
-    HRESULT(__stdcall *set_position)(PC_SOUND_COMMIT *, float, float, float, DWORD);                         // 0x38
-    HRESULT(__stdcall *set_rolloff_factor)(PC_SOUND_COMMIT *, float, DWORD);                                 // 0x3c
-    void *unknown_40;                                                                                        // 0x40
-    HRESULT(__stdcall *commit_deferred_settings)(PC_SOUND_COMMIT *);                                         // 0x44
-} PC_SOUND_COMMIT_METHODS;
-
-struct PC_SOUND_COMMIT {
-    const PC_SOUND_COMMIT_METHODS *vtable;
-};
 #endif
 
 struct nusound_filename_info_s;
