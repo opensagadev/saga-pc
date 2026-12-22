@@ -17321,10 +17321,10 @@ eduimenu_s *pathEditor_MainMenu(void) {
 }
 
 eduimenu_s *pathEditor_Process(FRAME_PAD *pad) {
-    EDAIPATH_s *path;
-    EDAIPATHNODE_s *previous;
-    EDAIPATHNODE_s *nearest;
     EDAIPATHNODE_s *node;
+    EDAIPATHNODE_s *previous;
+    NUVEC delta;
+    EDAIPATHNODE_s *nearest;
     EDAIPATHNODE_s *start;
     f32 step;
     i32 named;
@@ -17358,7 +17358,6 @@ eduimenu_s *pathEditor_Process(FRAME_PAD *pad) {
             return NULL;
         }
         if (pad->digital_buttons & PAD_BUTTON_CROSS) {
-            NUVEC position;
             nearest = aieditor->current_path->nearest_node;
             if (nearest != NULL) {
                 if (pad->digital_buttons_pressed & PAD_BUTTON_CROSS) {
@@ -17368,7 +17367,7 @@ eduimenu_s *pathEditor_Process(FRAME_PAD *pad) {
                         AiEditorSetCameraPos(&node->position, 0);
                     }
                 } else if ((node = aieditor->current_path->current_node) != NULL && nearest == node) {
-                    position = node->position;
+                    delta = node->position;
                     node->position = aieditor->camera_position;
                     pathEditor_PathNodeMoved(aieditor->current_path->current_node);
                     locatorEditor_PathNodeMoved(aieditor->current_path->current_node);
@@ -17376,20 +17375,19 @@ eduimenu_s *pathEditor_Process(FRAME_PAD *pad) {
                         AIPathNodeDeletedFn(aieditor->current_path->current_node);
                     }
                     if (pad->digital_buttons & PAD_BUTTON_L3) {
-                        path = aieditor->current_path;
-                        start = path->current_node;
-                        position.x = start->position.x - position.x;
-                        position.z = start->position.z - position.z;
-                        for (node = (EDAIPATHNODE_s *)NuLinkedListGetHead(&path->nodes); node != NULL;
-                             node = (EDAIPATHNODE_s *)NuLinkedListGetNext(&aieditor->current_path->nodes, &node->link)) {
+                        delta.x = aieditor->current_path->current_node->position.x - delta.x;
+                        delta.z = aieditor->current_path->current_node->position.z - delta.z;
+                        node = (EDAIPATHNODE_s *)NuLinkedListGetHead(&aieditor->current_path->nodes);
+                        while (node != NULL) {
                             if (node != aieditor->current_path->current_node) {
-                                node->position.x += position.x;
-                                node->position.z = position.z + node->position.z;
+                                node->position.x += delta.x;
+                                node->position.z += delta.z;
                                 locatorEditor_PathNodeMoved(node);
                                 if (AIPathNodeDeletedFn != NULL) {
                                     AIPathNodeDeletedFn(node);
                                 }
                             }
+                            node = (EDAIPATHNODE_s *)NuLinkedListGetNext(&aieditor->current_path->nodes, &node->link);
                         }
                     }
                 }
