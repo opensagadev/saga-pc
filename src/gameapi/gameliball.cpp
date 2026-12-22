@@ -19218,26 +19218,23 @@ extern "C" {
         TERRAIN_SKIN_STREAM *input;
         TERRAIN_POLYGON_INFO *source;
         TERRAIN_POLYGON_INFO *polygon;
-        NUVEC *p;
         NUVEC transformed;
         i32 count;
         i32 vertex;
         i32 bytes;
-        f32 z;
+        NUVEC4 edges[4];
         f32 length_squared;
-        f32 min_x;
-        f32 min_y;
-        f32 min_z;
-        f32 max_x;
-        f32 max_y;
-        f32 max_z;
+        f32 inverse;
+        f32 squared;
+        NUVEC min;
+        NUVEC max;
         f32 radius_squared;
         if (CurrentTerrain == NULL || group_index < 0) {
             return;
         }
-        min_x = min_y = min_z = 123456789.0f;
+        min.x = min.y = min.z = 123456789.0f;
         group = &CurrentTerrain->groups[group_index];
-        max_x = max_y = max_z = -123456789.0f;
+        max.x = max.y = max.z = -123456789.0f;
         radius_squared = 0.0f;
         if (group->chunk_type == 0 || group->chunk_type == 1) {
             input = group->data;
@@ -19254,78 +19251,73 @@ extern "C" {
                         vertex = 3;
                     }
                     *polygon = *source;
-                    for (p = &polygon->vertices[vertex]; vertex >= 0; --vertex, --p) {
-                        *p = *TerrainSkin(&transformed, info, &source->vertices[SkinFlipTab[vertex + info->vertex_order * 4]], -1.0f,
-                                          info->mode);
-                        p->x = p->x - info->matrix->m30;
-                        p->y = p->y - info->matrix->m31;
-                        z = p->z - info->matrix->m32;
-                        p->z = z;
-                        if (p->x < min_x) {
-                            min_x = p->x;
+                    for (; vertex >= 0; --vertex) {
+                        polygon->vertices[vertex] = *TerrainSkin(
+                            &transformed, info, &source->vertices[SkinFlipTab[vertex + info->vertex_order * 4]], -1.0f, info->mode);
+                        polygon->vertices[vertex].x -= info->matrix->m30;
+                        polygon->vertices[vertex].y -= info->matrix->m31;
+                        polygon->vertices[vertex].z -= info->matrix->m32;
+                        if (polygon->vertices[vertex].x < min.x) {
+                            min.x = polygon->vertices[vertex].x;
                         }
-                        if (p->x > max_x) {
-                            max_x = p->x;
+                        if (polygon->vertices[vertex].x > max.x) {
+                            max.x = polygon->vertices[vertex].x;
                         }
-                        if (p->y < min_y) {
-                            min_y = p->y;
+                        if (polygon->vertices[vertex].y < min.y) {
+                            min.y = polygon->vertices[vertex].y;
                         }
-                        if (p->y > max_y) {
-                            max_y = p->y;
+                        if (polygon->vertices[vertex].y > max.y) {
+                            max.y = polygon->vertices[vertex].y;
                         }
-                        if (z < min_z) {
-                            min_z = z;
+                        if (polygon->vertices[vertex].z < min.z) {
+                            min.z = polygon->vertices[vertex].z;
                         }
-                        if (z > max_z) {
-                            max_z = z;
+                        if (polygon->vertices[vertex].z > max.z) {
+                            max.z = polygon->vertices[vertex].z;
                         }
-                        length_squared = p->x * p->x + p->y * p->y + z * z;
+                        length_squared = polygon->vertices[vertex].x * polygon->vertices[vertex].x +
+                                         polygon->vertices[vertex].y * polygon->vertices[vertex].y +
+                                         polygon->vertices[vertex].z * polygon->vertices[vertex].z;
                         if (radius_squared < length_squared) {
                             radius_squared = length_squared;
                         }
                     }
                     if (source->normals[1].y < 65535.0) {
-                        NUVEC a;
-                        NUVEC b;
-                        a.x = polygon->vertices[1].x - polygon->vertices[3].x;
-                        a.y = polygon->vertices[1].y - polygon->vertices[3].y;
-                        a.z = polygon->vertices[1].z - polygon->vertices[3].z;
-                        b.x = polygon->vertices[2].x - polygon->vertices[3].x;
-                        b.y = polygon->vertices[2].y - polygon->vertices[3].y;
-                        b.z = polygon->vertices[2].z - polygon->vertices[3].z;
-                        polygon->normals[1] = TerCrossProduct(&a, &b);
-                        f32 squared = polygon->normals[1].x * polygon->normals[1].x + polygon->normals[1].y * polygon->normals[1].y +
-                                      polygon->normals[1].z * polygon->normals[1].z;
-                        f32 inverse;
+                        edges[0].x = polygon->vertices[1].x - polygon->vertices[3].x;
+                        edges[0].y = polygon->vertices[1].y - polygon->vertices[3].y;
+                        edges[0].z = polygon->vertices[1].z - polygon->vertices[3].z;
+                        edges[1].x = polygon->vertices[2].x - polygon->vertices[3].x;
+                        edges[1].y = polygon->vertices[2].y - polygon->vertices[3].y;
+                        edges[1].z = polygon->vertices[2].z - polygon->vertices[3].z;
+                        polygon->normals[1] = TerCrossProduct(&edges[0].xyz, &edges[1].xyz);
+                        squared = polygon->normals[1].x * polygon->normals[1].x + polygon->normals[1].y * polygon->normals[1].y +
+                                  polygon->normals[1].z * polygon->normals[1].z;
                         if (squared != 0.0f) {
                             inverse = 1.0f / NuFsqrt(squared);
                         } else {
                             inverse = 0.0f;
                         }
-                        polygon->normals[1].x = polygon->normals[1].x * inverse;
-                        polygon->normals[1].y = polygon->normals[1].y * inverse;
-                        polygon->normals[1].z = polygon->normals[1].z * inverse;
+                        polygon->normals[1].x *= inverse;
+                        polygon->normals[1].y *= inverse;
+                        polygon->normals[1].z *= inverse;
                     }
-                    NUVEC a;
-                    NUVEC b;
-                    a.x = polygon->vertices[2].x - polygon->vertices[0].x;
-                    a.y = polygon->vertices[2].y - polygon->vertices[0].y;
-                    a.z = polygon->vertices[2].z - polygon->vertices[0].z;
-                    b.x = polygon->vertices[1].x - polygon->vertices[0].x;
-                    b.y = polygon->vertices[1].y - polygon->vertices[0].y;
-                    b.z = polygon->vertices[1].z - polygon->vertices[0].z;
-                    polygon->normals[0] = TerCrossProduct(&a, &b);
-                    f32 squared = polygon->normals[0].x * polygon->normals[0].x + polygon->normals[0].y * polygon->normals[0].y +
-                                  polygon->normals[0].z * polygon->normals[0].z;
-                    f32 inverse;
+                    edges[0].x = polygon->vertices[2].x - polygon->vertices[0].x;
+                    edges[0].y = polygon->vertices[2].y - polygon->vertices[0].y;
+                    edges[0].z = polygon->vertices[2].z - polygon->vertices[0].z;
+                    edges[1].x = polygon->vertices[1].x - polygon->vertices[0].x;
+                    edges[1].y = polygon->vertices[1].y - polygon->vertices[0].y;
+                    edges[1].z = polygon->vertices[1].z - polygon->vertices[0].z;
+                    polygon->normals[0] = TerCrossProduct(&edges[0].xyz, &edges[1].xyz);
+                    squared = polygon->normals[0].x * polygon->normals[0].x + polygon->normals[0].y * polygon->normals[0].y +
+                              polygon->normals[0].z * polygon->normals[0].z;
                     if (squared != 0.0f) {
                         inverse = 1.0f / NuFsqrt(squared);
                     } else {
                         inverse = 0.0f;
                     }
-                    polygon->normals[0].x = polygon->normals[0].x * inverse;
-                    polygon->normals[0].y = polygon->normals[0].y * inverse;
-                    polygon->normals[0].z = polygon->normals[0].z * inverse;
+                    polygon->normals[0].x *= inverse;
+                    polygon->normals[0].y *= inverse;
+                    polygon->normals[0].z *= inverse;
                     ++source;
                     ++polygon;
                 }
@@ -19341,12 +19333,12 @@ extern "C" {
         group->origin.x = info->matrix->m30;
         group->origin.y = info->matrix->m31;
         group->origin.z = info->matrix->m32;
-        group->bounds_min.x = min_x - (f64)0.1f + group->origin.x;
-        group->bounds_min.y = min_y - (f64)0.1f + group->origin.y;
-        group->bounds_min.z = min_z - (f64)0.1f + group->origin.z;
-        group->bounds_max.x = max_x + (f64)0.1f + group->origin.x;
-        group->bounds_max.y = max_y + (f64)0.1f + group->origin.y;
-        group->bounds_max.z = max_z + (f64)0.1f + group->origin.z;
+        group->bounds_min.x = min.x - (f64)0.1f + group->origin.x;
+        group->bounds_min.y = min.y - (f64)0.1f + group->origin.y;
+        group->bounds_min.z = min.z - (f64)0.1f + group->origin.z;
+        group->bounds_max.x = max.x + (f64)0.1f + group->origin.x;
+        group->bounds_max.y = max.y + (f64)0.1f + group->origin.y;
+        group->bounds_max.z = max.z + (f64)0.1f + group->origin.z;
         group->radius = NuFsqrt(radius_squared);
         if (bytes > PlatSkinMaxSize) {
             PlatSkinMaxSize = bytes;
