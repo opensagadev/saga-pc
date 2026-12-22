@@ -17578,6 +17578,9 @@ eduimenu_s *pathEditor_Process(FRAME_PAD *pad) {
                         }
                     } while (NuStrLen(aieditor->current_path->current_node->name) == 0);
                 }
+                if (aieditor->current_path->current_node != NULL) {
+                    edcamSetPos(&aieditor->current_path->current_node->position);
+                }
             } else {
                 if (aieditor->current_path->current_node != NULL) {
                     aieditor->current_path->current_node =
@@ -17602,9 +17605,9 @@ eduimenu_s *pathEditor_Process(FRAME_PAD *pad) {
                         }
                     } while (NuStrLen(aieditor->current_path->current_node->name) == 0);
                 }
-            }
-            if (aieditor->current_path->current_node != NULL) {
-                edcamSetPos(&aieditor->current_path->current_node->position);
+                if (aieditor->current_path->current_node != NULL) {
+                    edcamSetPos(&aieditor->current_path->current_node->position);
+                }
             }
         }
         aieditor->current_path->nearest_node = pathEditor_GetNearestNode(aieditor->current_path, 1);
