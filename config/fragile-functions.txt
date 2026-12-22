@@ -2,5 +2,6 @@
 # One linker symbol per line (the `symbol` of matching.json; a display name also works), then a # reason.
 # `make proof` fails when one of them stops being exact; ALLOW_FRAGILE=1 accepts that for a correct
 # header or type change, which the pull request then names.
+?Draw@NetStats@@UAEXMMMMW4eInfo@NetSmallStats@@@Z # NetStats.cpp; flipped when two inline bodies left edlevelall.h
 _BoltTypes_Configure                   # bolts.cpp; flipped when two layout asserts left the unit
 _DebrisSetup2                          # gameliball.cpp; flips with declarations moved into shared headers

@@ -1,10 +1,7 @@
-// Key names and input labels of every language; input_runtime.cpp selects them by language.
+#pragma once
+
+// Key names and input labels of every language; PCInput.cpp includes them and selects them by language.
 #include "nu2api/PCInput.h"
-#include "gamelib/util/CRC16.h"
-#include "legoapi/items/collect/torpedo.h"
-#include "nu2api/huffdecode.h"
-#include "gameapi/ai/aisys/aisys.h"
-#include "legoapi/gizmos/object/lever.h"
 
 TEXT_INPUT_LABELS TextInputLabelsEnglish = {{{"Hat Up",
                                               "Hat Right",

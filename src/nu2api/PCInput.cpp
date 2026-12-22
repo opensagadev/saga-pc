@@ -37,6 +37,7 @@
 #include "nu2api/nu3d/nurndr.h"
 #include "pc_fmv_native.h"
 #include "nu2api/nucore/nuvuvec.h"
+#include "nu2api/input_key_names.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
@@ -3431,6 +3432,7 @@ extern "C" {
 i32 PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 valid, PC_INPUT_RAW_SAMPLE *raw, PC_INPUT_MOUSE_RUNTIME *motion,
                                         u8 **keys) {
     u8 *key_state = *keys;
+    u32 buttons = 0;
     i32 step;
     if (ramp_seconds == 0.0f) {
         step = 32768;
@@ -3446,7 +3448,6 @@ i32 PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 vali
     }
     i16 sums[8];
     memset(sums, 0, sizeof(sums));
-    u32 buttons = 0;
     for (i32 n = 0; n < shutdown_state; ++n) {
         PC_INPUT_BINDING *binding = &devices[port].bindings[n];
         PC_INPUT_COMMAND *command = &commands[n];
@@ -3555,9 +3556,17 @@ i32 PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 vali
                     }
                     break;
             }
-            if (command->button >= 0) {
-                if (pressed || (!digital && (*retained > axis_threshold || *retained < -axis_threshold))) {
-                    buttons |= 1u << command->button;
+            i8 button = command->button;
+            if (button >= 0) {
+                if (pressed) {
+                    buttons |= 1u << button;
+                } else if (!digital) {
+                    if (*retained > axis_threshold) {
+                        buttons |= 1u << button;
+                    }
+                    if (*retained < -axis_threshold) {
+                        buttons |= 1u << button;
+                    }
                 }
             }
         }
@@ -3819,7 +3828,7 @@ i32 PC_INPUT_RUNTIME::ButtonName(i32 device, i32 button, char *destination, i32 
                                  i32 alternate_labels, char *delimiters) {
     i32 open = 0;
     i32 close = 0;
-    char name[5];
+    char name[16];
     if (button >= 256) {
         if (TextInputNameCallback != NULL) {
             TextInputNameCallback(button, destination);
@@ -3828,10 +3837,7 @@ i32 PC_INPUT_RUNTIME::ButtonName(i32 device, i32 button, char *destination, i32 
         }
         return 1;
     }
-    TEXT_INPUT_LABELS *labels = TextInputDefaultLabels;
-    if (alternate_labels != 0) {
-        labels = TextInputAlternateLabels;
-    }
+    TEXT_INPUT_LABELS *labels = alternate_labels == 0 ? TextInputDefaultLabels : TextInputAlternateLabels;
     i32 simple = device < 4;
     if (delimiters != NULL && delimiters[0] != 0 && delimiters[1] != 0) {
         open = delimiters[0];
@@ -3846,6 +3852,7 @@ i32 PC_INPUT_RUNTIME::ButtonName(i32 device, i32 button, char *destination, i32 
         type = auxiliary_bindings[custom_index][button].kind;
         value = auxiliary_bindings[custom_index][button].value;
     } else {
+        simple = device < 4;
         type = devices[device].bindings[button].kind;
         value = devices[device].bindings[button].value;
     }
@@ -3893,13 +3900,17 @@ i32 PC_INPUT_RUNTIME::ButtonName(i32 device, i32 button, char *destination, i32 
             }
             if (simple != 0 && value < 8) {
                 char text[5] = "";
-                value = value * 2 + (command->active == expected);
+                value *= 2;
+                if (command->active == expected) {
+                    ++value;
+                }
+                void (*callback)(i32, char *) = TextInputNameCallback;
                 *destination = 0;
-                if (TextInputNameCallback != NULL) {
+                if (callback != NULL) {
                     if (value == 13 || value == 14) {
-                        TextInputNameCallback(11, text);
+                        callback(11, text);
                     } else if (value == 15 || value == 12) {
-                        TextInputNameCallback(10, text);
+                        callback(10, text);
                     }
                     if (text[0] != 0) {
                         if (open != 0) {

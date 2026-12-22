@@ -1473,7 +1473,15 @@ inline void VuMtx::SetScale(const VuVec &scale) {
 EdTool::~EdTool() {
 }
 
+char const *EdTool::GetName() {
+    return "";
+}
+
 BaseEditor::~BaseEditor() {
+}
+
+char const *BaseEditor::GetName() {
+    return "";
 }
 
 EdTool *ClassEditor::GetFirstTool() {

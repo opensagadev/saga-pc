@@ -790,9 +790,7 @@ class EdTool : public CSListLink<EdTool> { // size 0xc
     virtual void Initialise(variptr_u &, variptr_u &, i32) {
     }
 
-    virtual char const *GetName() {
-        return "";
-    }
+    virtual char const *GetName();
 
     virtual i32 Process(struct EdInputContext &) {
         return 0;
@@ -810,9 +808,7 @@ class BaseEditor : public CSListLink<BaseEditor> { // size 0x10
         this->id = id;
     }
 
-    virtual char const *GetName() {
-        return "";
-    }
+    virtual char const *GetName();
 
     virtual i32 ReadBlock(DATAPTR *) {
         return 0;

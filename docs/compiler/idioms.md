@@ -1086,6 +1086,16 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   work on the hit inside the loop, and a found flag tested after it; what follows the loop indexes the
   array again. A zeroed stack slot between global resets is a local initialised there
   (`TerrainInitEx`: 83.2 to 94.2 with these and pointer walks in its group loops).
+- `char text[N] = "";` stores an immediate 0 when a function is the first user of `""` in the unit, and loads
+  the byte from the literal (`mov cl, [""]`) when the first user is a data initialiser
+  (`char *apiGameSubTitle = "";`). A load in retail therefore proves that a table naming `""` stood above in
+  the same source file and that no header before it had an inline function returning `""`: the key name
+  tables belong to PCInput.cpp (`PC_INPUT_RUNTIME::ButtonName`), and `EdTool::GetName` and
+  `BaseEditor::GetName` are defined in edlevelall.cpp (`TextButtonString`).
+- `cmp [mem], 0; mov [p], K; je`, where our store comes first: the tested value was read into a local
+  before the store (`callback = TextInputNameCallback; *destination = 0; if (callback != NULL)` in
+  `PC_INPUT_RUNTIME::ButtonName`). One value kept both in a register and in a slot, and stored to the slot
+  again in only one arm, was assigned the same expression again in that arm.
 
 ## Unexplained
 

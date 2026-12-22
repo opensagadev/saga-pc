@@ -73,9 +73,10 @@ Two refinements keep the code identical and the files readable:
   `src/float_constants.c`: VC8 folds a `const` defined in the same C++ unit
   into an immediate or a `__real@` constant, while retail reads the named
   object from memory.
-- The key names and input labels of every language that
-  nu2api/input_runtime.cpp selects by language are a unit of their own,
-  nu2api/input_key_names.cpp.
+- The key names and input labels of every language are in
+  nu2api/input_key_names.h, which only nu2api/PCInput.cpp includes: they belong
+  to that unit (the empty string literal under I86 in
+  [idioms](../compiler/idioms.md) proves it).
 
 A table goes after the definitions in its unit that its initialiser names, and
 the unit includes the module headers those names come from. A definition that
