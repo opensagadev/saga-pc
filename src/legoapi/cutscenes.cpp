@@ -1096,21 +1096,14 @@ extern "C" {
 }
 
 CUTINFO *NewCutScene(CUTINFO *cutscene, CUTSYS *system, char *name, i32 unused_4) {
-    i32 count;
-
     if (cutscene == NULL) {
         if (system == NULL || name == NULL) {
             return NULL;
         }
         cutscene = CutScene_Find(system, name);
-        if (cutscene == NULL) {
-            return NULL;
-        }
     }
-    count = NewCutInfoCount;
-    if (count < 8) {
-        NewCutInfo[count] = cutscene;
-        NewCutInfoCount = count + 1;
+    if (cutscene != NULL && NewCutInfoCount < 8) {
+        NewCutInfo[NewCutInfoCount++] = cutscene;
         return cutscene;
     }
     return NULL;
@@ -2185,49 +2178,38 @@ extern "C" {
             if ((instance->flags_88 & NUGCUTSCENE_INST_PLAYING) != 0) {
                 cut->previous_frame = instance->current_frame;
                 active_before[i] = 1;
-                f32 elapsed = cut->current_frame + FRAMETIME;
-                cut->current_frame = elapsed;
-                if (cutaudiopaused != 0 && elapsed >= 23.0f) {
+                cut->current_frame += FRAMETIME;
+                if (cutaudiopaused != 0 && cut->current_frame >= 23.0f) {
                     cutaudiopaused = 0;
                 }
                 if (stop_index != -1 && i != stop_index) {
                     instance->rate = 0.0f;
                     instNuGCutScenePause(cut->instance, 1);
-                    ++ACTIVECUTCOUNT;
-                    continue;
-                }
-                bool wait = false;
-                if (NOSOUND == 0 && NOMUSIC == 0 && i == stop_index && cut->music_handle != -1 && instance->rate == 0.0f &&
-                    cutaudiopaused != 0 && music_man.GetStatus(16, NULL) != 4) {
-                    cut->instance->rate = 0.0f;
-                    CutSceneWaiting = 1;
-                    wait = true;
-                }
-                if (!wait) {
-                    if (CutSceneMusicStartFrame != -1) {
-                        if (nuapi.frame_count < static_cast<i32>(static_cast<u32>(CutSceneMusicStartFrame) + 5U)) {
-                            cut->instance->rate = 0.0f;
-                            CutSceneWaiting = 1;
-                            wait = true;
-                        } else {
+                } else {
+                    if (NOSOUND == 0 && NOMUSIC == 0 && i == stop_index && cut->music_handle != -1 && instance->rate == 0.0f &&
+                        cutaudiopaused != 0 && music_man.GetStatus(16, NULL) != 4) {
+                        cut->instance->rate = 0.0f;
+                        CutSceneWaiting = 1;
+                    } else if (CutSceneMusicStartFrame != -1 && nuapi.frame_count < CutSceneMusicStartFrame + 5) {
+                        cut->instance->rate = 0.0f;
+                        CutSceneWaiting = 1;
+                    } else {
+                        if (CutSceneMusicStartFrame != -1) {
                             CutSceneMusicStartFrame = -1;
                             music_man.PlayTrack(16, 0);
                         }
-                    }
-                    if (!wait) {
-                        f32 rate = cut->frames_per_second * FRAMETIME;
-                        cut->instance->rate = rate;
+                        cut->instance->rate = cut->frames_per_second * FRAMETIME;
                         if (i == stop_index && CutSceneWaiting != 0) {
                             CutSceneWaiting = 0;
                             cutaudiopaused = 0;
                         }
                     }
+                    instNuGCutScenePause(cut->instance, 0);
+                    if (CutScene_PreUpdateFn != NULL) {
+                        CutScene_PreUpdateFn(cut);
+                    }
+                    CutSceneUpdateTextureAnimationsPrivate(cut);
                 }
-                instNuGCutScenePause(cut->instance, 0);
-                if (CutScene_PreUpdateFn != NULL) {
-                    CutScene_PreUpdateFn(cut);
-                }
-                CutSceneUpdateTextureAnimationsPrivate(cut);
                 ++ACTIVECUTCOUNT;
             } else {
                 active_before[i] = 0;
