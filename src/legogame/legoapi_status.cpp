@@ -495,7 +495,6 @@ extern "C" {
             area = (i8)world->area_index;
             p->flags_word &= ~STATUSPACKET_NEXT_AREA_UNLOCKED;
             p->previous_completion = (u8)Game.completion_points;
-            p->flags_word &= ~(STATUSPACKET_VEHICLE_AREA | STATUSPACKET_BONUS_MODE | STATUSPACKET_SUPER_BONUS_MODE);
             p->next_area = -1;
             p->pending_area = -1;
             p->score = &Game.coins;
@@ -503,6 +502,9 @@ extern "C" {
             p->displayed_gold_bricks = Game.gold_bricks;
             p->newly_completed = 0;
             p->completion_shown = 0;
+            p->flags_word &= ~STATUSPACKET_VEHICLE_AREA;
+            p->flags_word &= ~STATUSPACKET_BONUS_MODE;
+            p->flags_word &= ~STATUSPACKET_SUPER_BONUS_MODE;
             p->area_id = (i16)area;
             if (area != -1) {
                 p->area = &ADataList[area];
@@ -534,11 +536,12 @@ extern "C" {
                 /* Tests the current level separately for loaded and unloaded worlds. */
                 if (NewLData == STATUS_LDATA || (WORLD->loaded && WORLD->current_level == STATUS_LDATA) ||
                     (!WORLD->loaded && WORLD->current_level == STATUS_LDATA)) {
-                    i32 gold = 0;
-                    p->previous_best_time = Game.episode_save[episode].superstory_time_limit;
+                    i32 gold;
                     p->previous_best_score = Game.episode_save[episode].superstory_score_target;
+                    p->previous_best_time = Game.episode_save[episode].superstory_time_limit;
                     p->superstory_time = SuperStoryTimer.time_elapsed;
                     p->superstory_score = SuperStoryScore;
+                    gold = 0;
                     if (episode != -1) {
                         if (Game.episode_save[episode].superstory_time_limit > p->superstory_time) {
                             p->new_best_time = p->superstory_time;
@@ -875,8 +878,9 @@ extern "C" {
             if (p->minikit_max > 0 &&
                 (p->area->flags & (AREAFLAG_ENDING_AREA | AREAFLAG_BONUS_AREA | AREAFLAG_MINIKIT | AREAFLAG_TEST_AREA)) == 0x10 &&
                 Game.area_save[area].minikit_complete == 0 && AreaGlobals.new_minikit_count > 0) {
-                i32 gold = 0;
+                i32 gold;
                 p->new_minikits = AreaGlobals.new_minikit_count;
+                gold = 0;
                 if (Game.area_save[area].minikit_count >= p->minikit_max) {
                     Game.area_save[area].minikit_complete = 1;
                     p->flags_word |= STATUSPACKET_NEW_MINIKIT_COMPLETE;
