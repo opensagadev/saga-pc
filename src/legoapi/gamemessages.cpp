@@ -101,10 +101,7 @@ found:
         if (!NuSpecialExistsFn((nuhspecial_s *)message->special)) {
             return NULL;
         }
-    } else {
-        if (message->text == NULL) {
-            return NULL;
-        }
+    } else if (message->text != NULL) {
         length = NuStrLen(message->text);
         if (message->flags & GAMEMSG_TEXT_POINTER) {
             if (length < 1) {
@@ -119,6 +116,8 @@ found:
                 return NULL;
             }
         }
+    } else {
+        return NULL;
     }
     slot->text_buffer[text_index] = 0;
     slot->parameter_d4 = 0.0f;
