@@ -16988,8 +16988,7 @@ extern "C" void CubeImpact(NUMTX *current, NUMTX *previous, NUVEC *normal, f32 s
         {-1.0f, -1.0f, -1.0f}, {1.0f, -1.0f, -1.0f}, {1.0f, 1.0f, -1.0f}, {-1.0f, 1.0f, -1.0f},
         {-1.0f, -1.0f, 1.0f},  {1.0f, -1.0f, 1.0f},  {1.0f, 1.0f, 1.0f},  {-1.0f, 1.0f, 1.0f},
     };
-    NUVEC4 transformed[8];
-    NUVEC4 old_position;
+    NUVEC4 transformed[10];
     f32 closest = 10000.0f;
     i32 selected = 0;
     for (i32 index = 0; index < 8; ++index) {
@@ -16997,10 +16996,10 @@ extern "C" void CubeImpact(NUMTX *current, NUMTX *previous, NUVEC *normal, f32 s
         transformed[index].y = corners[index].y;
         transformed[index].z = corners[index].z;
         transformed[index].w = 0.0f;
-        NuVec4MtxTransformVU0(&old_position, &transformed[index], previous);
+        NuVec4MtxTransformVU0(&transformed[8], &transformed[index], previous);
         NuVec4MtxTransformVU0(&transformed[index], &transformed[index], current);
         const f32 current_distance = normal->x * transformed[index].x + normal->y * transformed[index].y + normal->z * transformed[index].z;
-        const f32 old_distance = normal->x * old_position.x + normal->y * old_position.y + normal->z * old_position.z;
+        const f32 old_distance = normal->x * transformed[8].x + normal->y * transformed[8].y + normal->z * transformed[8].z;
         if (current_distance > old_distance && current_distance < closest) {
             closest = current_distance;
             selected = index;
