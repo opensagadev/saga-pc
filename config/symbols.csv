@@ -11936,7 +11936,7 @@ address,symbol,size,ctype
 0x69a230,?Reset@WavReader@@UAEJXZ,21,HRESULT __thiscall(WavReader *)
 0x69a250,?Close@WavReader@@UAEJXZ,35,HRESULT __thiscall(WavReader *)
 0x69a280,?SeekTime@WavReader@@UAEHM@Z,103,"i32 __thiscall(WavReader *,f32)"
-0x69a2f0,?WavReaderSetFilePointer@@YGHPAXT_LARGE_INTEGER@@PAT1@K@Z,55,"BOOL __stdcall(HANDLE, LARGE_INTEGER, LARGE_INTEGER *, DWORD)"
+0x69a2f0,?WavReaderSetFilePointer@@YGHPAX_JPA_JK@Z,55,"BOOL __stdcall(HANDLE, i64, i64 *, DWORD)"
 0x69a330,??1WavReader@@UAE@XZ,32,void __thiscall(WavReader *)
 0x69a350,?FindChunk@WavReader@@QAEHPAXPBDPAUPC_WAVE_CHUNK@@@Z,181,"i32 __thiscall(WavReader *,HANDLE,const char *,PC_WAVE_CHUNK *)"
 0x69a410,?SkipChunk@WavReader@@QAEHPAXPBUPC_WAVE_CHUNK@@@Z,66,"i32 __thiscall(WavReader *,HANDLE,const PC_WAVE_CHUNK *)"
