@@ -162,8 +162,6 @@ AREA_DATA *HOTHBATTLE_ADATA = 0;
 void UpdateCables(void) {
     i32 previous;
     i32 next;
-    NUVEC *next_position;
-    NUVEC *previous_position;
     CABLE_s *cable = cables;
     NUVEC closest;
     NUVEC delta;
@@ -183,7 +181,7 @@ void UpdateCables(void) {
         i32 topple;
         i32 count;
         i32 i;
-        f32 distance_sq;
+        f32 distance;
 
         if (!(flags & 1)) {
             continue;
@@ -192,9 +190,9 @@ void UpdateCables(void) {
             i32 grounded = 1;
             cable->total_length = 0.0f;
             for (i = 0; i < cable->point_count; ++i) {
-                f32 ground = GameShadow(NULL, &cable->points[i], 5.0f, -1);
-                if (ground == GameObjectNearFloorNoFloorHeight) {
-                    ground = cable->points[i].y;
+                distance = GameShadow(NULL, &cable->points[i], 5.0f, -1);
+                if (distance == GameObjectNearFloorNoFloorHeight) {
+                    distance = cable->points[i].y;
                 }
                 cable->velocities[i].x -= (cable->velocities[i].x * cable_damping) * FRAMETIME;
                 cable->velocities[i].y -= FRAMETIME * cable_gravity;
@@ -202,8 +200,8 @@ void UpdateCables(void) {
                 cable->points[i].x += FRAMETIME * cable->velocities[i].x;
                 cable->points[i].y += cable->velocities[i].y * FRAMETIME;
                 cable->points[i].z += FRAMETIME * cable->velocities[i].z;
-                if (ground > cable->points[i].y) {
-                    cable->points[i].y = ground;
+                if (distance > cable->points[i].y) {
+                    cable->points[i].y = distance;
                     cable->velocities[i].x -= (cable->velocities[i].x * cable_ground_damping) * FRAMETIME;
                     cable->velocities[i].z -= (cable_ground_damping * cable->velocities[i].z) * FRAMETIME;
                 } else {
@@ -253,7 +251,7 @@ void UpdateCables(void) {
                         f32 nearest = AIPositionUnset;
                         i32 selected = 0;
                         for (i = 0; i < 4; ++i) {
-                            f32 distance = NuVecDistSqr(
+                            distance = NuVecDistSqr(
                                 &path[0], NUMTX_GET_ROW_VEC(&cable->target->player.locator_matrices[atat_locators[i]], 3), &delta);
                             if (distance < nearest) {
                                 nearest = distance;
@@ -278,8 +276,8 @@ void UpdateCables(void) {
                         } else {
                             direction = 1;
                         }
-                        next_position = NUMTX_GET_ROW_VEC(&target->player.locator_matrices[atat_locators[next]], 3);
-                        previous_position = NUMTX_GET_ROW_VEC(&target->player.locator_matrices[atat_locators[previous]], 3);
+                        NUVEC *next_position = NUMTX_GET_ROW_VEC(&target->player.locator_matrices[atat_locators[next]], 3);
+                        NUVEC *previous_position = NUMTX_GET_ROW_VEC(&target->player.locator_matrices[atat_locators[previous]], 3);
                         NuVecSub(&delta, &path[0], last_position);
                         angle = NuAtan2D(delta.x, delta.z);
                         NuVecSub(&delta, next_position, last_position);
@@ -307,10 +305,10 @@ void UpdateCables(void) {
                         }
                     } else {
                         next = (last + 1) % 4;
-                        next_position = NUMTX_GET_ROW_VEC(&target->player.locator_matrices[atat_locators[next]], 3);
+                        NUVEC *next_position = NUMTX_GET_ROW_VEC(&target->player.locator_matrices[atat_locators[next]], 3);
                         NUVEC *opposite_position = NUMTX_GET_ROW_VEC(&target->player.locator_matrices[atat_locators[(last + 2) % 4]], 3);
                         previous = (last + 3) % 4;
-                        previous_position = NUMTX_GET_ROW_VEC(&target->player.locator_matrices[atat_locators[previous]], 3);
+                        NUVEC *previous_position = NUMTX_GET_ROW_VEC(&target->player.locator_matrices[atat_locators[previous]], 3);
                         NUVEC *previous_opposite_position =
                             NUMTX_GET_ROW_VEC(&target->player.locator_matrices[atat_locators[(previous + 3) % 4]], 3);
                         if (XZLinesIntersect(&path[0], last_position, next_position, opposite_position, &along0, &along1)) {
@@ -340,7 +338,7 @@ void UpdateCables(void) {
                 if (!(cable->source->character_data->game_character->flags_090 & CHARACTER_RUNTIME_CAN_DRAG_BOMBS)) {
                     release = 1;
                 } else {
-                    distance_sq = NuVecDistSqr(&path[0], &path[1], &delta);
+                    distance = NuVecDistSqr(&path[0], &path[1], &delta);
                     if (NewRayCastScaleYMask(&path[1], &delta, 0.0f, 1.0f, 0, GetSurfaceInfoRuntimeMask.word | 0x1f)) {
                         release = 1;
                         snapped = 1;
@@ -400,10 +398,10 @@ void UpdateCables(void) {
                             cable->target->ai_packet.goal_speed_mode = 1;
                             cable->target->flags_ef0 |= APIOBJECT_WALK_BACKWARDS;
                         }
-                        if (distance_sq > tow_length * tow_length) {
+                        if (distance > tow_length * tow_length) {
                             f32 strength = 1.0f;
-                            if (distance_sq > max_cable_length * max_cable_length) {
-                                strength = distance_sq / (max_cable_length * max_cable_length);
+                            if (distance > max_cable_length * max_cable_length) {
+                                strength = distance / (max_cable_length * max_cable_length);
                             }
                             NuVecScale(&delta, &delta, FRAMETIME);
                             NuVecScale(&offset, &delta, strength * targetmomf);
