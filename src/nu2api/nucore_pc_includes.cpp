@@ -288,11 +288,11 @@ extern "C" {
     }
 
     NULSTHDR *bgproc_procinfo_pool = 0;
-    static BGPROCINFO *bgproc_active = 0;
+    static volatile BGPROCINFO *bgproc_active = 0;
 
     BGPROCINFO *bgGetProcActive(void) {
         if (bgproc_active != NULL) {
-            return bgproc_active;
+            return (BGPROCINFO *)bgproc_active;
         }
         return (BGPROCINFO *)NuLstGetNext(bgproc_procinfo_pool, NULL);
     }
@@ -306,9 +306,10 @@ extern "C" {
         EnterCriticalSection(&bgproc_critical_section);
         info = (BGPROCINFO *)NuLstAllocTail(bgproc_procinfo_pool);
         if (info != NULL) {
-            info->work_finished = info->work_started = 0;
             info->do_fn = do_fn;
             info->ack_fn = ack_fn;
+            info->work_started = 0;
+            info->work_finished = 0;
             var = (BGVAR *)info->data;
             info->vars = var;
             string_end = (u8 *)&info->vars;
@@ -365,10 +366,10 @@ extern "C" {
         EnterCriticalSection(&bgproc_critical_section);
         info = (BGPROCINFO *)NuLstAllocTail(bgproc_procinfo_pool);
         if (info != NULL) {
-            info->work_started = 0;
-            info->work_finished = 0;
             info->do_fn = do_fn;
             info->ack_fn = ack_fn;
+            info->work_started = 0;
+            info->work_finished = 0;
             info->vars = NULL;
             info->var_count = 0;
             if (data != NULL && data_size != 0) {
@@ -400,10 +401,10 @@ extern "C" {
             if (bgproc_active != NULL) {
                 bgproc_active->work_started = 1;
                 if (bgproc_active->do_fn != NULL) {
-                    bgproc_active->do_fn(bgproc_active);
+                    bgproc_active->do_fn((BGPROCINFO *)bgproc_active);
                 }
                 if (bgproc_active->ack_fn != NULL) {
-                    bgproc_active->ack_fn(bgproc_active);
+                    bgproc_active->ack_fn((BGPROCINFO *)bgproc_active);
                 }
             }
             EnterCriticalSection(&bgproc_critical_section);
