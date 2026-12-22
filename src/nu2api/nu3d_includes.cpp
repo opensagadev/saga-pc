@@ -138,12 +138,7 @@
 VuVec VuMtx::fun_005c1eb0(i32 column) const {
     const f32 *elements = &matrix.m00;
     const i32 row_width = sizeof(matrix.rows[0]) / sizeof(f32);
-    VuVec value;
-    value.x = elements[column];
-    value.y = elements[column + row_width];
-    value.z = elements[column + 2 * row_width];
-    value.w = 0.0f;
-    return value;
+    return VuVec(elements[column], elements[column + row_width], elements[column + 2 * row_width], 0.0f);
 }
 
 /* The animation load failure report. Its print is compiled out of the shipped build; what is left stores through a pointer to its own
@@ -2400,26 +2395,16 @@ static void PostGaussianKernel(i32 width, i32 height, NUVEC4 *taps, f32 scale) {
     i32 count = 0;
     i32 i;
     i32 j;
+    __declspec(align(16)) NUVEC4 white = {1.0f, 1.0f, 1.0f, 1.0f};
 
     for (i = -2; i <= 2; i++) {
-        f32 x = (f32)i;
         for (j = -2; j <= 2; j++) {
-            f32 value;
-            f32 abs_x;
-            f32 abs_y;
-            f32 y;
-            /* NuFabs: clear the sign bit through memory. */
-            value = x;
-            *(i32 *)&abs_x = *(i32 *)&value & 0x7fffffff;
-            y = (f32)j;
-            value = y;
-            *(i32 *)&abs_y = *(i32 *)&value & 0x7fffffff;
-            if (abs_y + abs_x > 2.0) {
+            if (Nu3dIncludesFabs((f32)i) + Nu3dIncludesFabs((f32)j) > 2.0) {
                 continue;
             }
-            taps[count].x = x * texel_width;
-            taps[count].y = y * texel_height;
-            taps[count].z = PostGaussianWeight(x, y, 1.0f);
+            taps[count].x = (f32)i * texel_width;
+            taps[count].y = (f32)j * texel_height;
+            taps[count].z = white.x * PostGaussianWeight((f32)i, (f32)j, 1.0f);
             taps[count].w = 0.0f;
             total += taps[count].z;
             count++;
@@ -10246,7 +10231,6 @@ extern "C" {
         __declspec(align(16)) NUMTX scissor_planes;
 
         f32 dot;
-        f32 near_w;
 
         near_dist = global_camera.near_clip;
         near_dist_sq = near_dist * near_dist;
@@ -10299,8 +10283,7 @@ extern "C" {
         dot = global_camera.mtx.m20 * global_camera.mtx.m30 + global_camera.mtx.m21 * global_camera.mtx.m31 +
               global_camera.mtx.m22 * global_camera.mtx.m32;
         memcpy(&CameraNearClipPlane, &global_camera.mtx.m20, sizeof(NUVEC));
-        near_w = -dot - global_camera.near_clip;
-        CameraNearClipPlane.w = near_w;
+        CameraNearClipPlane.w = -dot - global_camera.near_clip;
 
         AxisClipNearFarPlanes.m00 = -global_camera.mtx.m20;
         AxisClipNearFarPlanes.m10 = -global_camera.mtx.m21;
@@ -10310,7 +10293,7 @@ extern "C" {
         AxisClipNearFarPlanes.m01 = CameraNearClipPlane.x;
         AxisClipNearFarPlanes.m11 = CameraNearClipPlane.y;
         AxisClipNearFarPlanes.m21 = CameraNearClipPlane.z;
-        AxisClipNearFarPlanes.m31 = near_w;
+        AxisClipNearFarPlanes.m31 = -dot - global_camera.near_clip;
 
         NU_FABS_STORE(AxisClipNearFarPlanes.m02, AxisClipNearFarPlanes.m00);
         NU_FABS_STORE(AxisClipNearFarPlanes.m12, AxisClipNearFarPlanes.m10);
@@ -12205,7 +12188,7 @@ extern "C" {
         frustum->transposed_planes[31] = planes[7].d;
     }
 
-    NUCAMERA *NuPortalCamera = 0;
+    static NUCAMERA *NuPortalCamera = 0;
     NUMTX NuPortalLocalView = {0};
 
     static NUPORTAL_FRUSTUM *buildFrustrum(const NUVEC *minimum, const NUVEC *maximum, i16 room_id) {
@@ -12216,7 +12199,7 @@ extern "C" {
         f32 edge;
         f32 squared;
         f32 inverse_length;
-        NUVEC camera_position;
+        NUVEC4 camera_position;
         NUPLANE *planes;
         u32 phase;
 
@@ -17259,11 +17242,11 @@ extern "C" void NuPostEffectRender(PC_FRAMEBUFFER *output) {
     NuDisplayHandlerPixelShaderCache = NULL;
     PostFilterSetDepthMode(0);
     for (i32 i = 0; i < count; ++i) {
-        PC_FRAMEBUFFER *destination = intermediate;
-        if (i + 1 >= count) {
-            destination = target;
+        if (i + 1 < count) {
+            PostPortOutFramebuffer.Set(intermediate);
+        } else {
+            PostPortOutFramebuffer.Set(target);
         }
-        PostPortOutFramebuffer.Set(destination);
         filters[i]->render();
         filters[i]->reset();
         for (u32 stage = 0; stage != 6; ++stage) {
@@ -18264,7 +18247,6 @@ extern "C" {
         NUVEC *scale;
         NUVEC *parent_scale;
         NUVEC root_scale;
-        NUVEC base_scale;
         NUVEC root_values;
         ANI3_JOINT *joint;
         NUMTX *matrix;
@@ -18302,7 +18284,7 @@ extern "C" {
             }
         }
         if (base != NULL) {
-            root_scale = *NuMtxGetScale(&base_scale, base);
+            root_scale = NuMtxGetScale(base);
             NuMtxToQuat(base, &quaternions[255]);
         } else {
             root_scale.x = root_scale.y = root_scale.z = 1.0f;
@@ -23517,8 +23499,10 @@ extern "C" {
                 if ((instance->flags & 4) == 0) {
                     if (instance->ltime >= instance->interval + end_frame) {
                         if ((instance->flags & NUINSTANIM_FLAG_REPEATING) != 0) {
-                            f32 repeats = NuFloor((instance->ltime - 1.0f) / (instance->interval + end_frame - 1.0f));
-                            f32 elapsed = (instance->interval + end_frame - 1.0f) * repeats;
+                            f32 repeats = (instance->ltime - 1.0f) / (instance->interval + end_frame - 1.0f);
+                            f32 elapsed;
+                            repeats = NuFloor(repeats);
+                            elapsed = (instance->interval + end_frame - 1.0f) * repeats;
                             instance->ltime -= elapsed;
                             frame = instance->ltime;
                         } else {

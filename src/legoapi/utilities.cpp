@@ -1134,14 +1134,15 @@ i32 OutSideSplineArea(NUVEC *position, NUGSPLINE *spline, NUVEC *edge_end, NUVEC
         NUVEC ray_start;
         NUVEC ray_end;
         NUVEC end;
+        f32 start_y;
         f32 end_y;
         i32 intersections;
         i32 odd;
         ray_end = *position;
         ray_start = *position;
-        end_y = ray_start.y;
+        start_y = ray_start.y;
         ray_start.y = -ray_start.z;
-        ray_start.z = end_y;
+        ray_start.z = start_y;
         ray_end.z = ray_end.y;
         ray_end.y = 100000.0f;
         end = spline->pts[0];
@@ -1151,10 +1152,11 @@ i32 OutSideSplineArea(NUVEC *position, NUGSPLINE *spline, NUVEC *edge_end, NUVEC
         intersections = 0;
         for (i = 1; i < spline->length; ++i) {
             NUVEC start = end;
+            f32 next_y;
             end = spline->pts[i];
-            end_y = end.y;
+            next_y = end.y;
             end.y = -end.z;
-            end.z = end_y;
+            end.z = next_y;
             intersections += LineIntersectXY(&ray_start, &ray_end, &start, &end, NULL, NULL);
         }
         odd = intersections & 1;
@@ -1185,14 +1187,11 @@ i32 OutSideSplineArea(NUVEC *position, NUGSPLINE *spline, NUVEC *edge_end, NUVEC
     {
         NUVEC next_point;
         NUVEC previous_point;
-        NUVEC end_point;
         NUVEC start_point;
         i32 previous;
         i32 next;
-        f32 ax;
-        f32 az;
-        f32 bx;
-        f32 bz;
+        NUVEC to_next;
+        NUVEC to_previous;
         f32 next_distance;
         f32 previous_distance;
         if (closest_index == 0) {
@@ -1207,21 +1206,20 @@ i32 OutSideSplineArea(NUVEC *position, NUGSPLINE *spline, NUVEC *edge_end, NUVEC
         }
         next_point = spline->pts[next];
         previous_point = spline->pts[previous];
-        ax = next_point.x - position->x;
-        az = next_point.z - position->z;
-        bx = previous_point.x - position->x;
-        bz = previous_point.z - position->z;
-        next_distance = ax * ax + az * az;
-        previous_distance = bx * bx + bz * bz;
-        if (previous_distance < next_distance) {
-            end_point = closest;
-            start_point = previous_point;
-        } else {
-            end_point = next_point;
+        to_next.x = next_point.x - position->x;
+        to_next.z = next_point.z - position->z;
+        to_previous.x = previous_point.x - position->x;
+        to_previous.z = previous_point.z - position->z;
+        next_distance = to_next.x * to_next.x + to_next.z * to_next.z;
+        previous_distance = to_previous.x * to_previous.x + to_previous.z * to_previous.z;
+        if (next_distance < previous_distance) {
             start_point = closest;
+            closest = next_point;
+        } else {
+            start_point = previous_point;
         }
         if (edge_end != NULL) {
-            *edge_end = end_point;
+            *edge_end = closest;
         }
         if (edge_start != NULL) {
             *edge_start = start_point;

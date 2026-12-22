@@ -603,9 +603,9 @@ extern "C" void GizSpinner_PushFail(GAMEOBJECT *object, GIZSPINNER_s *) {
 extern "C" i32 GizSpinner_Push(GIZSPINNER_s *spinner, i32 context) {
     f32 frame_time = FRAMETIME;
     i32 rotation_step = (i32)((f64)frame_time * 5461.0);
+    i32 result = 0;
     spinner->state_flags &= ~(SPINNER_STATE_NUDGE_POSITIVE | SPINNER_STATE_NUDGE_NEGATIVE);
 
-    i32 result = 0;
     if ((spinner->state_flags & SPINNER_STATE_HALTED) != 0) {
         spinner->state_flags &= ~SPINNER_STATE_HALTED;
     } else {
@@ -614,22 +614,32 @@ extern "C" i32 GizSpinner_Push(GIZSPINNER_s *spinner, i32 context) {
         u32 flags = spinner->state_flags;
         i32 clear_context = 0;
         i32 stop = 0;
+        i32 at_limit = 0;
         u32 end_flag = flags & SPINNER_STATE_RELEASE_AT_END;
 
         if (context == 0x1e) {
             if ((flags & SPINNER_STATE_REVERSED) != 0) {
                 if (at_start != 0) {
-                    if (spinner->anim_set->object_count != 0) {
-                        stop = 1;
-                    }
+                    at_limit = 1;
                 } else if (at_end && end_flag != 0) {
                     clear_context = 1;
                     stop = 1;
                 }
-            } else if (at_end && spinner->anim_set->object_count != 0) {
+            } else if (at_end) {
+                at_limit = 1;
+            }
+            if (at_limit && spinner->anim_set->object_count != 0) {
                 stop = 1;
             }
-            if (stop) {
+            if (!stop) {
+                if ((flags & SPINNER_STATE_POSITIVE) != 0) {
+                    spinner->rotation += rotation_step;
+                } else {
+                    spinner->rotation -= rotation_step;
+                }
+                spinner->state_flags = flags | SPINNER_STATE_PUSHED;
+                result = 1;
+            } else {
                 flags &= ~SPINNER_STATE_PUSHED;
                 spinner->state_flags = flags;
                 if ((flags & SPINNER_STATE_POSITIVE) != 0) {
@@ -637,25 +647,34 @@ extern "C" i32 GizSpinner_Push(GIZSPINNER_s *spinner, i32 context) {
                 } else {
                     flags |= SPINNER_STATE_NUDGE_NEGATIVE;
                 }
-            } else if ((flags & SPINNER_STATE_POSITIVE) != 0) {
-                spinner->rotation += rotation_step;
-            } else {
-                spinner->rotation -= rotation_step;
+                spinner->state_flags = flags;
+                if (clear_context != 0) {
+                    context = -1;
+                }
             }
         } else {
             if ((flags & SPINNER_STATE_REVERSED) != 0) {
-                if (at_end && spinner->anim_set->object_count != 0) {
-                    stop = 1;
+                if (at_end) {
+                    at_limit = 1;
                 }
             } else if (at_start != 0) {
-                if (spinner->anim_set->object_count != 0) {
-                    stop = 1;
-                }
+                at_limit = 1;
             } else if (at_end && end_flag != 0) {
                 clear_context = 1;
                 stop = 1;
             }
-            if (stop) {
+            if (at_limit && spinner->anim_set->object_count != 0) {
+                stop = 1;
+            }
+            if (!stop) {
+                if ((flags & SPINNER_STATE_POSITIVE) != 0) {
+                    spinner->rotation -= rotation_step;
+                } else {
+                    spinner->rotation += rotation_step;
+                }
+                spinner->state_flags = flags | SPINNER_STATE_PUSHED;
+                result = 1;
+            } else {
                 flags &= ~SPINNER_STATE_PUSHED;
                 spinner->state_flags = flags;
                 if ((flags & SPINNER_STATE_POSITIVE) != 0) {
@@ -663,20 +682,11 @@ extern "C" i32 GizSpinner_Push(GIZSPINNER_s *spinner, i32 context) {
                 } else {
                     flags |= SPINNER_STATE_NUDGE_POSITIVE;
                 }
-            } else if ((flags & SPINNER_STATE_POSITIVE) != 0) {
-                spinner->rotation -= rotation_step;
-            } else {
-                spinner->rotation += rotation_step;
+                spinner->state_flags = flags;
+                if (clear_context != 0) {
+                    context = -1;
+                }
             }
-        }
-        if (stop) {
-            spinner->state_flags = flags;
-            if (clear_context != 0) {
-                context = -1;
-            }
-        } else {
-            spinner->state_flags = flags | SPINNER_STATE_PUSHED;
-            result = 1;
         }
     }
 
@@ -1346,14 +1356,12 @@ extern "C" void GizSpinners_Update(WORLDINFO *world_pointer, void *unused, f32 u
         NuMtxRotateY(&matrix, spinner->initial_rotation + spinner->rotation);
         NuMtxTranslate(&matrix, &spinner->position);
         spinner->matrix = matrix;
-        i32 angle = 0;
         for (i32 arm = 0; arm < spinner->type; ++arm) {
             NuMtxSetRotationY(&matrix, 0);
             NuMtxRotateY(&matrix, spinner->initial_rotation + spinner->rotation);
-            NuMtxRotateY(&matrix, angle);
+            NuMtxRotateY(&matrix, arm * step);
             NuMtxTranslate(&matrix, &spinner->position);
             spinner->arms[arm].matrix = matrix;
-            angle += step;
         }
         if (GameAnimSet_GetVisibility(spinner->anim_set) == 0) {
             spinner->flags |= GIZSPINNER_FLAG_INVISIBLE;

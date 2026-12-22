@@ -1596,8 +1596,11 @@ extern "C" void *Condition_NumForceObjectsInit(AISYS *system, char *name, AISCRI
     return (void *)flags;
 }
 
-/* Returns zero unconditionally. */
-extern "C" f32 Condition_NumForceObjects(AISYS *unused0, AISCRIPTPROCESS *unused1, AIPACKET *unused2, char *unused3, void *unused4) {
+/* The count was never written: only the packet guard is left, and every path returns zero. */
+extern "C" f32 Condition_NumForceObjects(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
+    if (packet == NULL || packet->owner == NULL) {
+        return 0.0f;
+    }
     return 0.0f;
 }
 
@@ -3067,7 +3070,6 @@ i32 Action_SetSide(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, cha
     i32 local_type;
     i32 global_type;
     u32 old_side;
-    u32 model_flags;
     AICREATURE *creature;
     f32 distance_squared;
     GAMEOBJECT *candidate;
@@ -3133,10 +3135,9 @@ i32 Action_SetSide(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, cha
                     case AISIDE_DEFAULT:
                         if (object->creature && object->ai_packet.creature_index != AIPACKET_NO_CREATURE) {
                             creature = sys->creatures + object->ai_packet.creature_index;
-                            model_flags = apicharsys->char_data[creature->type].model_flags;
-                            if ((model_flags & 0x200) != 0) {
+                            if ((apicharsys->char_data[creature->type].model_flags & 0x200) != 0) {
                                 object->flags_1f8 |= APIOBJECT_SIDE_NEUTRAL;
-                            } else if ((model_flags & 4) != 0) {
+                            } else if ((apicharsys->char_data[creature->type].model_flags & 4) != 0) {
                                 object->flags_1f8 |= APIOBJECT_SIDE_BADDIE;
                             }
                         }
@@ -3192,10 +3193,9 @@ i32 Action_SetSide(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, cha
                         case AISIDE_DEFAULT:
                             if (candidate->creature && candidate->ai_packet.creature_index != AIPACKET_NO_CREATURE) {
                                 creature = sys->creatures + candidate->ai_packet.creature_index;
-                                model_flags = apicharsys->char_data[creature->type].model_flags;
-                                if ((model_flags & 0x200) != 0) {
+                                if ((apicharsys->char_data[creature->type].model_flags & 0x200) != 0) {
                                     candidate->flags_1f8 |= APIOBJECT_SIDE_NEUTRAL;
-                                } else if ((model_flags & 4) != 0) {
+                                } else if ((apicharsys->char_data[creature->type].model_flags & 4) != 0) {
                                     candidate->flags_1f8 |= APIOBJECT_SIDE_BADDIE;
                                 }
                             }
@@ -6162,10 +6162,9 @@ extern "C" i32 Action_LaunchGuidedMissile(AISYS *system, AISCRIPTPROCESS *proces
             NUMTX matrix = *NuSpecialGetDrawMtx(&source);
             NUVEC scale;
             NUVEC direction;
-            NUVEC returned_scale;
             NUVEC centre;
             ADDPART part;
-            scale = *NuMtxGetScale(&returned_scale, &matrix);
+            scale = NuMtxGetScale(&matrix);
             scale.x = 1.0f / scale.x;
             scale.y = 1.0f / scale.y;
             scale.z = 1.0f / scale.z;
@@ -6919,6 +6918,7 @@ extern "C" i32 Action_CycleCharacter(AISYS *sys, AISCRIPTPROCESS *processor, AIP
         }
     } else if (single_switch != 0) {
         object->player.pad->buttons_pressed |= GAMEPAD_TOGGLERIGHT;
+        return 1;
     }
     return 1;
 }
@@ -8798,13 +8798,13 @@ i32 Action_DynamicCameraCut(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET 
 
     start_time = 0.0f;
     end_time = 1000000000.0f;
+    have_camera_position = 0;
+    use_current_position = 0;
     borders = 1;
     flags = 0;
     blend_time = 0.0f;
     hold_time = 0.0f;
-    have_camera_position = 0;
     max_time = 0.0f;
-    use_current_position = 0;
     blend_in_time = 0.0f;
     blend_out_time = 0.0f;
     target = NULL;

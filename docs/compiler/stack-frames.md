@@ -86,9 +86,10 @@ source:
   first assignments in retail's store order (`GizObstacles_GetBestBoltTarget`: `best`, `previous`,
   `previous_position`, `best_position`). A struct copy counts as one assignment at its place, though its
   member stores are spread among the others: retail's `previous = NULL` store in front of the last
-  member store of `aim = *direction` means `previous` was initialised first (`TargetGameObject`). Not
-  every case is one: in `Action_DynamicCameraCut` the constant is loaded where the assignment stands
-  and stored two stores later, and moving the assignment moves the load too (store sinking, open).
+  member store of `aim = *direction` means `previous` was initialised first (`TargetGameObject`). A
+  constant whose load stands before two other stores but whose own store comes after them is the same
+  case: move those two assignments in front, not the constant's behind them
+  (`Action_DynamicCameraCut`: `have_camera_position`, `use_current_position`, then `borders = 1`).
 - **`?:` against `if`/`else`, counted.** Each assignment statement is one reference of the variable,
   so `x = c ? a : b;` is one where `if (c) x = a; else x = b;` is two, even when VC8 emits the same
   code for both. That moves `x` in the slot order (`GizmoPickups_CollideList`: `radius_x` and
@@ -164,15 +165,20 @@ cookie) a density question. What the list showed beyond the rules above:
   frame is larger by 4 to 16 bytes, one 16-byte vector lies at a multiple of 16 from the frame top
   where ours does not, and unused bytes sit above it and at the frame bottom: that vector is
   `__declspec(align(16))`. One aligned vector moves all the 16-byte ones below it
-  (`RTLHelper::Process`: `difference`; `EdDrawPolyArrow`: `rotated`). An aligned local without a stack
-  slot does not align the frame, and an aligned pointer takes 16 bytes
-  (`ClassEditor::FindNearestObject` has one in ours and is 16 bytes too large: open).
+  (`RTLHelper::Process`: `difference`). An aligned local without a stack slot does not align the frame,
+  and an aligned pointer takes 16 bytes. For `VuVec` and `VuMtx` the alignment belongs to the type, not
+  to the variable: it also gives the padding of a class that holds them behind its vtable pointer
+  (`EdManipulator`) and aligns the unnamed results of the by-value operators (`EdManipulator::DrawAxis`).
 - **An aligned frame that no local explains.** Retail has `and esp, -16` but no local at a multiple of
   16, and the unused bytes at the frame bottom fill the saved registers up to 16: an inlined callee of
   the same unit declares an aligned local in an arm that folds away at this call site, and the frame
   keeps the alignment. `ClassObject::Set` calls `member.GetAttributeValue(EDREF_ATTR_NAME, ...)`,
   which inlines `EdRef::GetAttributeData`; its `NUMTX` arm needs attribute bit 8, so only the
   alignment stays. An aligned `member` instead put the whole frame 16 bytes higher.
+  The other cause is an aligned vector initialised with constants whose uses all fold away:
+  `PostGaussianKernel` is the DirectX SDK sample's Gaussian kernel, whose `white` vector (all 1.0)
+  multiplies the weight. The `(f32)i` conversions written at each use, as in the sample, also give its
+  store and reload of both arguments before the inlined weight function.
 - **Two scalars that never share and a hole next to them.** In a sorted frame two 4-byte values with
   disjoint lifetimes (one shared slot in ours) lie side by side behind a much larger colour, with
   4 unused bytes after them: they are members of one 12-byte local, which is one element with the
@@ -205,9 +211,16 @@ cookie) a density question. What the list showed beyond the rules above:
 - Open: `Attracto_MoveCode` reaches retail's layout when
   `radius`, `distance` and the temporary of the deposit block come before `red`, `green` and `blue` in
   the element list (all count 2, so their references must come first in the stream), which no source
-  order tried gives. `NuGCutCharAnimProcess` passes a compiler temporary that shares `rotation`'s slot
-  as the output of `NuMtxGetScale` and copies it into `scale`; a named local (`base_scale`, as the
-  other callers use) conflicts with every address-taken local and gets a slot of its own.
+  order tried gives.
+- **A result vector that shares a low slot.** `*F(&out, ...)` where retail passes a compiler temporary that
+  shares the slot of a finished vector: `F` returns the structure by value (`NuMtxGetScale`); a named
+  `out` local conflicts with every address-taken local and gets a slot of its own (`NuGCutCharAnimProcess`).
+- **One 4-byte value behind an 8-byte slot, frame 4 bytes larger.** It is the last member of a 12-byte
+  vector that joined and widened the slot (`SarlaccPitB_Update`: `position.z`).
+- **Locals that share a slot in retail and not in ours are one variable.** Map every retail slot to our
+  names, then merge: loop counters used by all loops (`pathEditorCreateSpecialRouteData`,
+  `pathEditorCreateData`), one distance variable (`AIMoveToDestination`). Two elements of our array in
+  slots that are not adjacent are two scalars.
 - Declaration order was tried again on a real case (11 positions of one vector in
   `EdDrawPolyArrow`): no change in slots or x87 order.
 
@@ -216,9 +229,8 @@ no other difference, 16 one more differing instruction, 53 two. Of the 29:
 2 are no stack cases (branch encodings), 3 are x87 or operand order seen through two slots of one
 variable (`Shop_GetInput`, `EdClassInterface::DistanceToObject`, the rest of `EdDrawPolyArrow`),
 9 have another frame size (the aligned-vector and aggregate cases above, `CubeImpact` +16 and
-`NuRndrArenaAddEllipsoidVolume` +32 with an unused block of 16 and 36 bytes, `SarlaccPitB_Update`
-and `FireCode` +4, two editor functions 16 bytes too large in ours), and the rest are permutations
-or other sharing in an equal frame (sorted frames: tie order; small frames: counts before merging).
+`NuRndrArenaAddEllipsoidVolume` +32 with an unused block of 16 and 36 bytes, `FireCode` +4, two
+editor functions 16 bytes too large in ours), and the rest are permutations or other sharing in an equal frame (sorted frames: tie order; small frames: counts before merging).
 
 ## A zeroed 8-byte local in a parser: the cleared temporary
 

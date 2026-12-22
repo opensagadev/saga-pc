@@ -249,6 +249,10 @@ i32 GizObstacle_CheckExcludeFlagsFn_LSW(GIZOBSTACLE *obstacle, GAMEOBJECT *objec
     if ((obstacle->exclude_flags & 2) != 0 && object->character_data->move_fn != Move_BEAST) {
         return 1;
     }
+    /* A level and a field of the obstacle are tested here, but every path returns zero: both names are guesses. */
+    if (WORLD->current_level == DEATHSTAR2BATTLEE_LDATA && obstacle->anim_set == NULL) {
+        return 0;
+    }
     return 0;
 }
 

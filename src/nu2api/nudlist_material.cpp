@@ -35,7 +35,6 @@
 
 // NuShaderProgramMakeCurrent and the per-stage sampler binds, inlined here.
 extern "C" {
-    f32 RenderFrameShaderTime = 0.0f;
     f32 PostBlurDirectOutputBias = 0;
     f32 PostBlurDirectInputBias = 0;
 }

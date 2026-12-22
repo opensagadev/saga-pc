@@ -56,7 +56,7 @@ extern "C" {
     void EdDrawLineSegment(NUVEC *a, NUVEC *b, i32 colour);
     void EdDrawLineSphere(NUVEC *center, f32 radius, f32 scale, i32 colour);
     void EdDrawMtx(NUMTX *matrix);
-    void EdDrawPolyArrow(NUVEC *from, NUVEC *to, i32 segments, i32 colour, f32 min_radius, f32 max_radius, f32 radius_scale,
+    void EdDrawPolyArrow(struct VuVec *from, struct VuVec *to, i32 segments, i32 colour, f32 min_radius, f32 max_radius, f32 radius_scale,
                          f32 radius_bias);
     void EdDrawPolyAxis(NUMTX *transform, f32 size, i32 opacity);
     void EdDrawPolyCylinderEx(struct VuVec *start, struct VuVec *end, i32 sides, i32 colour, i32 cap_colour, f32 radius, f32 limit,

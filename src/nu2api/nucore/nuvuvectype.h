@@ -7,7 +7,7 @@ typedef struct VuVec VuVec;
 static void VuVecSet(VuVec *output, f32 x, f32 y, f32 z, f32 w);
 #endif
 
-struct VuVec { // size 0x10
+struct __declspec(align(16)) VuVec { // size 0x10
 
     union { // size 0xc
 
@@ -29,6 +29,7 @@ struct VuVec { // size 0x10
         VuVecSet(this, x, y, z, w);
     }
 
+    VuVec &operator=(const VuVec &other);
     f32 Length();
     void SetOrigin();
     void SetUnitX();

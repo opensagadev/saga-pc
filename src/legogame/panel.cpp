@@ -344,23 +344,23 @@ extern "C" void DrawPlayerIconPrompts(i32 active0, i32 select0, f32 alpha0, i32 
     for (i32 player = 0; player < 2; ++player) {
         PcInput_PortIsUC(NuPadGetPort(player));
         PcInput_SetCtrlStringPlayer(player);
+        f32 y = .7f;
         i32 count = 0;
         if (select[player] != -1) {
-            count = 1;
-            if (other[player] != -1) {
-                count++;
-                if (back[player] != -1) {
-                    count++;
-                    if (alternate[player] != -1) {
-                        count++;
-                        if (selecting[player] != -1) {
-                            count++;
-                        }
-                    }
-                }
-            }
+            count++;
         }
-        f32 y = .7f;
+        if (other[player] != -1) {
+            count++;
+        }
+        if (back[player] != -1) {
+            count++;
+        }
+        if (alternate[player] != -1) {
+            count++;
+        }
+        if (selecting[player] != -1) {
+            count++;
+        }
         if (count == 5) {
             y = (f32)(spacing * 3.5 + .7f);
         } else if (count == 4) {
@@ -531,9 +531,9 @@ extern "C" {
 }
 
 void DrawBuildUpBar(f32 x, f32 y, i32 count, i32 total, f32 scale_x, f32 scale_y, f32 alpha, i32 angle) {
-    const f32 progress = (f32)(HubBuildBarSegments * count) / (f32)total;
+    f32 progress = (f32)(HubBuildBarSegments * count) / (f32)total;
     const i32 filled = (i32)progress;
-    const f32 fraction = NuFmod(progress, 1.0f);
+    progress = NuFmod(progress, 1.0f);
     i32 object = 178 - (i32)(GlobalTimer.time_elapsed_mod_seconds * 10.0);
     const f32 spacing = HubBuildBarSpacing * HubBuildBarOverallScale * scale_y * NuTrigTable[((angle + 16384) >> 1) & 0x7fff];
     f32 cursor = (f32)(x - (HubBuildBarSegments - 1) * spacing * .5);
@@ -546,7 +546,7 @@ void DrawBuildUpBar(f32 x, f32 y, i32 count, i32 total, f32 scale_x, f32 scale_y
         } else if (i < filled) {
             object = 178;
         } else if (i == filled) {
-            object = (i32)(fraction * 9.0 + 169.0);
+            object = (i32)(progress * 9.0 + 169.0);
         } else {
             object = 169;
         }
@@ -980,7 +980,6 @@ extern "C" {
         f32 left;
         f32 right;
         f64 wave;
-        i32 split;
         i32 index;
         if (FadeSys.fade != 0.0f || count <= 0) {
             return;
@@ -989,22 +988,22 @@ extern "C" {
         scale = HudBossIconScale;
         spacing = MeleeRowsSpacing;
         time = SuperStory != 0 ? 1.0f : minikittime;
-        split = (count + 1) / 2;
-        half_count = (f32)split;
-        wave = ((f64)NU_SIN_LUT((i32)((f64)time * 32768.0 + 16384.0)) + 1.0) * 0.5;
+        half_count = (f32)((count + 1) / 2);
         if ((count & 1) != 0) {
-            left = (f32)(0.0 - ((f64)0.4f + 0.5 * (f64)spacing - (f64)0.05f * half_count) * (1.0 - wave));
+            wave = 1.0 - ((f64)NU_SIN_LUT((i32)((f64)time * 32768.0 + 16384.0)) + 1.0) * 0.5;
+            left = (f32)(0.0 - ((f64)0.4f + 0.5 * (f64)spacing - (f64)0.05f * half_count) * wave);
             half_count = half_count - 1.0;
-            right = (f32)(((f64)0.4f - 0.5 * (f64)spacing - (f64)0.05f * half_count) * (1.0 - wave) + spacing);
+            right = (f32)(((f64)0.4f - 0.5 * (f64)spacing - (f64)0.05f * half_count) * wave + spacing);
         } else {
-            left = (f32)((f32)(-(0.5 * (f64)spacing)) - ((f64)0.4f - (f64)0.05f * half_count) * (1.0 - wave));
-            right = (f32)(((f64)0.4f - (f64)0.05f * half_count) * (1.0 - wave) + (f32)(0.5 * (f64)spacing));
+            wave = 1.0 - ((f64)NU_SIN_LUT((i32)((f64)time * 32768.0 + 16384.0)) + 1.0) * 0.5;
+            left = (f32)((f32)(-spacing * 0.5) - ((f64)0.4f - (f64)0.05f * half_count) * wave);
+            right = (f32)(((f64)0.4f - (f64)0.05f * half_count) * wave + (f32)(0.5 * (f64)spacing));
         }
         alpha = (f32)((1.0 - CurrentHintAlpha()) * alpha);
         for (index = 0; index < count; ++index) {
             f32 dimmed = status[index] != 0 ? 0.25f : 1.0f;
             f32 icon_alpha = dimmed * alpha;
-            if (index < split) {
+            if (index < (count + 1) / 2) {
                 DrawCharIcon(targets[index], left, KITPOSY, 0.0f, scale, 0xa7, icon_alpha, icon_alpha, 1, NULL);
                 left -= spacing;
             } else {
@@ -1097,9 +1096,6 @@ extern "C" {
         f32 x;
         f32 y;
         f32 alpha_target;
-        /* Keeps a stack copy of the flash time and re-reads the spilled one. */
-        volatile f32 time_spill;
-        f32 time;
         i32 red;
         i32 green;
         i32 i;
@@ -1136,21 +1132,18 @@ extern "C" {
                 meleeTarg_flashTime[i] = 0.01f;
             }
             if (meleeTarg_flashTime[i] != 0.0f) {
-                time_spill = meleeTarg_flashTime[i] + FRAMETIME;
-                time = time_spill;
-                time_spill = time;
-                meleeTarg_flashTime[i] = time;
-                if (time < 0.375) {
-                    green = (i32)(time / 0.375 * 255.0);
-                    red = (i32)(255.0 - time_spill / 0.375 * 255.0);
+                meleeTarg_flashTime[i] += FRAMETIME;
+                if (meleeTarg_flashTime[i] < 0.375) {
+                    green = (i32)(meleeTarg_flashTime[i] / 0.375 * 255.0);
+                    red = (i32)(255.0 - meleeTarg_flashTime[i] / 0.375 * 255.0);
                     meleeTarg_scaleSize[i] = SeekLinearF(meleeTarg_scaleSize[i], 0.0f, 0.1f);
-                } else if (time < 0.625f) {
-                    meleeTarg_localCount[i] = counts[i];
-                    red = 0;
+                } else if (meleeTarg_flashTime[i] < 0.625f) {
                     green = 255;
-                } else if (time < 1.0f) {
-                    green = (i32)(255.0 - (time - 0.5) * 2.0 * 255.0);
-                    red = (i32)((time_spill - 0.5) * 2.0 * 255.0);
+                    red = 0;
+                    meleeTarg_localCount[i] = counts[i];
+                } else if (meleeTarg_flashTime[i] < 1.0f) {
+                    green = (i32)(255.0 - (meleeTarg_flashTime[i] - 0.5) * 2.0 * 255.0);
+                    red = (i32)((meleeTarg_flashTime[i] - 0.5) * 2.0 * 255.0);
                     meleeTarg_scaleSize[i] = SeekLinearF(meleeTarg_scaleSize[i], 0.5f, 0.1f);
                 } else {
                     green = 0;

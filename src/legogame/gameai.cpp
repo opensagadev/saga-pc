@@ -538,13 +538,17 @@ i32 CanFightLikeAJedi(GAMEOBJECT *object) {
 }
 
 static void CreatureInteractionOrbit(APIOBJECT *object, NUVEC *difference, APIOBJECT *centre, f32 radius) {
-    f32 squared_distance;
+    f32 magnitude_squared;
+    f64 squared_distance;
+    f64 radius_squared;
     f32 fraction;
     i32 angle;
     i32 turn;
     i32 limit;
-    squared_distance = difference->x * difference->x + difference->z * difference->z;
-    if (squared_distance < (f64)radius * radius) {
+    magnitude_squared = difference->x * difference->x + difference->z * difference->z;
+    squared_distance = magnitude_squared;
+    radius_squared = radius * radius;
+    if (squared_distance < radius_squared) {
         difference->x = object->position.x - centre->position.x;
         difference->z = object->position.z - centre->position.z;
         angle = NuAtan2D(difference->x, difference->z);

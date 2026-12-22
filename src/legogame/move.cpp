@@ -450,16 +450,14 @@ f32 GetHoverPosY(GAMEOBJECT *object) {
 
 f32 GetVehicleHoverHeight(GAMEOBJECT *object, f32 *separation_offset) {
     f32 height;
-    f32 combined_height;
+    f32 offset;
     f32 combined_radius;
     f32 outer_distance;
     f32 distance;
     f32 blend;
-    f32 offset;
     f32 correction;
     f32 adjusted_height;
     i32 separate;
-    i32 hoth_battle;
 
     if (object->hover_height_override != MoveSplineRunSpeedSentinel) {
         height = object->hover_height_override;
@@ -472,21 +470,24 @@ f32 GetVehicleHoverHeight(GAMEOBJECT *object, f32 *separation_offset) {
         }
     }
 
-    if (WORLD->current_level != SPEEDERCHASEA_LDATA) {
-        separate = (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && Player[0] != NULL &&
-                   (Player[0]->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0 &&
-                   ((Player[0]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 ||
-                    Player[0]->player.character_context == CHARACTER_CONTEXT_DROP_OUT) &&
-                   Player[1] != NULL && (Player[1]->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0 &&
-                   ((Player[1]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 ||
-                    Player[1]->player.character_context == CHARACTER_CONTEXT_DROP_OUT);
-    } else {
-        separate = disable_narrow_socks == 0 && object->player_index != -1 && object->movement_spline_position.spline == NULL &&
-                   Player[0] != NULL && Player[0]->player.takeover_source != NULL && Player[0]->id == id_SPEEDERBIKE && Player[1] != NULL &&
-                   Player[1]->player.takeover_source != NULL && Player[1]->id == id_SPEEDERBIKE;
+    separate = 0;
+    if (WORLD->current_level == SPEEDERCHASEA_LDATA) {
+        if (disable_narrow_socks == 0 && object->player_index != -1 && object->movement_spline_position.spline == NULL &&
+            Player[0] != NULL && Player[0]->player.takeover_source != NULL && Player[0]->id == id_SPEEDERBIKE && Player[1] != NULL &&
+            Player[1]->player.takeover_source != NULL && Player[1]->id == id_SPEEDERBIKE) {
+            separate = 1;
+        }
+    } else if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && Player[0] != NULL &&
+               (Player[0]->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0 &&
+               ((Player[0]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 ||
+                Player[0]->player.character_context == CHARACTER_CONTEXT_DROP_OUT) &&
+               Player[1] != NULL && (Player[1]->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0 &&
+               ((Player[1]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 ||
+                Player[1]->player.character_context == CHARACTER_CONTEXT_DROP_OUT)) {
+        separate = 1;
     }
     if (separate) {
-        combined_height = (f32)((Player[1]->bounds_half_height + Player[0]->bounds_half_height) * 0.6000000238418579);
+        offset = (f32)((Player[1]->bounds_half_height + Player[0]->bounds_half_height) * 0.6000000238418579);
         combined_radius = Player[1]->bounds_radius + Player[0]->bounds_radius;
         outer_distance = (f32)(NuTimeBarColumnStep * combined_radius);
         combined_radius = combined_radius * combined_radius;
@@ -499,7 +500,7 @@ f32 GetVehicleHoverHeight(GAMEOBJECT *object, f32 *separation_offset) {
         } else {
             blend = 0.0f;
         }
-        offset = blend * combined_height;
+        offset = blend * offset;
         adjusted_height = height - offset;
         if (adjusted_height < offset) {
             correction = offset - adjusted_height;
@@ -507,23 +508,25 @@ f32 GetVehicleHoverHeight(GAMEOBJECT *object, f32 *separation_offset) {
             correction = 0.0f;
         }
         if (object == Player[0]) {
-            adjusted_height = height + offset;
+            height += offset;
             if (separation_offset != NULL) {
                 *separation_offset = offset;
             }
-        } else if (separation_offset != NULL) {
-            *separation_offset = -offset;
+        } else {
+            height -= offset;
+            if (separation_offset != NULL) {
+                *separation_offset = -offset;
+            }
         }
-        height = correction + adjusted_height;
+        height += correction;
     } else if (separation_offset != NULL) {
         *separation_offset = 0.0f;
     }
-    hoth_battle = 0;
     if (WORLD->current_level == HOTHBATTLEA_LDATA && (TerLayer[object->ground_layer].flags & 1) != 0) {
-        height = 0.0f;
-        hoth_battle = 1;
+        getvehiclehoverheight_hothbattlehack = 1;
+        return 0.0f;
     }
-    getvehiclehoverheight_hothbattlehack = hoth_battle;
+    getvehiclehoverheight_hothbattlehack = 0;
     return height;
 }
 
@@ -1093,6 +1096,8 @@ extern "C" i32 PodLevel(AREA_DATA *area) {
     return 0;
 }
 
+static i32 CircleLeanDegrees = 30;
+
 i32 MovePlayer_GUNSHIPIN(GAMEOBJECT *object) {
     WORLDINFO *world = WorldInfo_CurrentlyActive();
     GAMEPAD *pad = object->player.pad;
@@ -1199,11 +1204,11 @@ i32 MovePlayer_CIRCLE(GAMEOBJECT *object) {
     GAMEPAD *pad = object->player.pad;
     GAMEOBJECT *vehicle;
     u16 heading;
-    u16 facing;
     NUVEC seek_rates;
     f32 maximum;
     f32 fraction;
     f32 half_speed;
+    f64 impulse;
     i32 flicker;
     i32 lean;
     if (object->player_index == -1) {
@@ -1223,14 +1228,14 @@ i32 MovePlayer_CIRCLE(GAMEOBJECT *object) {
     object->player.current_input_angle = heading + pad->input_angle;
     object->player.flags_e20 |= 0x200000;
     object->movement_facing_angle = heading;
-    facing = SeekRot(object->facing_angle, heading, 8.0f);
-    lean = CircleLeanDegrees << 16;
-    object->movement_angle = object->facing_angle = facing;
-    lean = (i32)((lean / 360) * pad->input_direction_z);
+    object->movement_angle = object->facing_angle = SeekRot(object->facing_angle, heading, 8.0f);
+    lean = (i32)((f64)((CircleLeanDegrees << 16) / 360) * pad->input_direction_z);
     object->player.movement_lean_angle = SeekRot(object->player.movement_lean_angle, lean, 8.0f);
     seek_rates.x = seek_rates.z = object->character_data->game_character->velocity_seek_rate;
     if (object->player.character_context == CHARACTER_CONTEXT_DROP_IN || object->player.character_context == CHARACTER_CONTEXT_DROP_OUT) {
         object->target_velocity.x = object->target_velocity.y = object->target_velocity.z = 0.0f;
+        object->velocity.x = SeekValF(object->velocity.x, object->target_velocity.x, seek_rates.x);
+        object->velocity.z = SeekValF(object->velocity.z, object->target_velocity.z, seek_rates.z);
     } else if ((object->player.flags_e20 & APIOBJECT_UPDATE_SKIPPED) != 0) {
         MoveInactiveVehicle(object, 0, &vehicle);
         if (vehicle != NULL) {
@@ -1250,7 +1255,7 @@ i32 MovePlayer_CIRCLE(GAMEOBJECT *object) {
             object->movement_direction_x = object->movement_direction_z = 0.0f;
         } else {
             if (pad->input_magnitude > 0.0f) {
-                object->target_velocity.x = pad->input_direction_z * pad->input_magnitude;
+                object->target_velocity.x = pad->input_magnitude * pad->input_direction_z;
             } else {
                 object->target_velocity.x = 0.0f;
             }
@@ -1265,7 +1270,9 @@ i32 MovePlayer_CIRCLE(GAMEOBJECT *object) {
                         object->target_velocity.x = -maximum;
                     }
                 } else {
-                    object->target_velocity.x = fraction * maximum + object->target_velocity.x * 0.5f;
+                    impulse = fraction * maximum;
+                    object->target_velocity.x *= 0.5f;
+                    object->target_velocity.x += impulse;
                     if (object->target_velocity.x > maximum) {
                         object->target_velocity.x = maximum;
                     }
@@ -1275,9 +1282,9 @@ i32 MovePlayer_CIRCLE(GAMEOBJECT *object) {
             NuVecRotateY(&object->target_velocity, &object->target_velocity, heading);
         }
         ForceTowardsMid(object);
+        object->velocity.x = SeekValF(object->velocity.x, object->target_velocity.x, seek_rates.x);
+        object->velocity.z = SeekValF(object->velocity.z, object->target_velocity.z, seek_rates.z);
     }
-    object->velocity.x = SeekValF(object->velocity.x, object->target_velocity.x, seek_rates.x);
-    object->velocity.z = SeekValF(object->velocity.z, object->target_velocity.z, seek_rates.z);
     return 1;
 }
 
@@ -8247,7 +8254,6 @@ i32 TwistPitchLeanDegrees = 15;
 f32 TwistLateralSpeed = 8.0f;
 f32 CurrentSpeed = 10.0f;
 f32 BaseCurrentSpeed = 10.0f;
-i32 CircleLeanDegrees = 30;
 static f32 ApplyGravityContextHoverHeight = 0.2f;
 API_EXTRA_ACTION PlayerExtraActionInfo[33] = {{"run1", 3},
                                               {"idle1", 1},

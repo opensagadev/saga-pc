@@ -47,7 +47,6 @@ extern "C" {
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern f32 RenderFrameShaderTime;
     extern void (*RenderFrameCallback)(void);
     HRESULT PCDeviceEndScene(void);
     i32 NuTexRegisterRenderTarget(struct GRAPHICS_RENDER_TEXTURE *target);

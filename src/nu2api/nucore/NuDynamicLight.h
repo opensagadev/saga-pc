@@ -17,10 +17,11 @@ extern "C" {
 typedef struct NuDynamicLight NuDynamicLight;
 typedef struct VuMtx VuMtx;
 
-struct VuMtx { // size 0x40
+struct __declspec(align(16)) VuMtx { // size 0x40
 
     NUMTX matrix; // 0x00
 #ifdef __cplusplus
+    VuMtx &operator=(const VuMtx &other);
     void SetTranslation(const VuVec &translation);
 
     VuVec &GetRow(i32 row) {

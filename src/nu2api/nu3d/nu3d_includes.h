@@ -805,7 +805,6 @@ typedef struct NUANIMDATA2_SKELETAL { // size 0x18
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern NUCAMERA *NuPortalCamera;
     extern NUCAMERA NuPortalDebugCamera;
     extern NUCAMERA NuPortalRestoreCamera;
     void NuAnimData2CalcTime(NUANIMDATA2 *, f32, NUANIM_TIME2 *);

@@ -187,7 +187,21 @@ extern "C" {
         u32 vertex_stream_count;                    // 0x1c
     } SCENE_FIXUP_NATIVE;
 
-    typedef __declspec(align(16)) VuVec PC_GEOMETRY_BASIS_VECTOR;
+    typedef struct __declspec(align(16)) PC_GEOMETRY_BASIS_VECTOR { // size 0x10
+
+        union { // size 0xc
+
+            struct {   // size 0xc
+                f32 x; // 0x0
+                f32 y; // 0x4
+                f32 z; // 0x8
+            };
+
+            NUVEC xyz;
+        }; // 0x0
+
+        f32 w; // 0xc
+    } PC_GEOMETRY_BASIS_VECTOR;
 
     struct PC_GEOMETRY_BASIS_INPUT_RECORD { // size 0x40
         PC_GEOMETRY_BASIS_VECTOR rows[3];   // 0x00
@@ -2983,9 +2997,9 @@ extern "C" {
         font->platform_data = (NUQFNT_RENDER_DATA *)buffer->void_ptr;
         buffer->addr += sizeof(*platform);
         platform = font->platform_data;
-        font->color_abgr = &platform->colour;
         font->x_scale = &platform->x_scale;
         font->y_scale = &platform->y_scale;
+        font->color_abgr = &platform->colour;
         font->material = NuMtlCreateEx(1, plane);
         if (font->material != NULL) {
             font->material->diffuse_r = 1.0f;
@@ -3665,7 +3679,7 @@ extern "C" {
         origin.y = PcGeometryDistanceOrigin.y;
         origin.z = PcGeometryDistanceOrigin.z;
         for (i32 i = 0; i < count; ++i) {
-            PC_GEOMETRY_BASIS_VECTOR delta;
+            VuVec delta;
             NUVEC *position = &output[i].corners[2].position;
             NUVEC difference;
             fun_005f7500(difference, origin.xyz, *position);
@@ -5299,21 +5313,21 @@ extern "C" {
         if (vport_inval == 0) {
             return;
         }
-        clipped_left = 0;
-        clipped_top = 0;
         NuCameraProjectionGlobalScaleX = 1.0f;
         NuCameraProjectionGlobalOffsetX = 0.0f;
         NuCameraProjectionGlobalOffsetY = 0.0f;
         NuCameraProjectionGlobalScaleY = 1.0f;
         viewport = vpCurrent.viewport;
-        x = vpCurrent.x;
-        y = vpCurrent.y;
-        width = vpCurrent.width;
         height = vpCurrent.height;
-        right = (i32)((u32)x + (u32)width);
-        bottom = (i32)((u32)y + (u32)height);
-        limit_x = (i32)((u32)PS2_REZ_W << 4);
-        limit_y = (i32)((u32)PS2_REZ_H << 4);
+        width = vpCurrent.width;
+        y = vpCurrent.y;
+        x = vpCurrent.x;
+        clipped_left = 0;
+        clipped_top = 0;
+        limit_x = PS2_REZ_W * 16;
+        limit_y = PS2_REZ_H * 16;
+        right = x + width;
+        bottom = y + height;
         if (right < 0 || x >= limit_x || bottom < 0 || y >= limit_y) {
             x = y = width = height = 0;
         } else {
@@ -8008,8 +8022,8 @@ FRAME_NATIVE_TEXTURE_POOL *FRAME_NATIVE_TEXTURE_POOL::ResetTextures() {
 }
 
 i32 FRAME_NATIVE_TEXTURE_POOL::ContainsRecord(FRAME_NATIVE_TEXTURE *record) {
-    u32 index = record - records;
-    return index <= 15;
+    i32 index = record - records;
+    return index >= 0 && index < 16;
 }
 
 POST_SHADER_PROGRAM_POOL *POST_SHADER_PROGRAM_POOL::ResetPrograms() {
@@ -8116,8 +8130,7 @@ extern "C" {
     /* Returns the render texture behind a frame-copy texture id, or NULL for other textures. */
     GRAPHICS_RENDER_TEXTURE *PCGraphicsFrameRenderTexture(i32 texture_id) {
         FRAME_NATIVE_TEXTURE *texture = (FRAME_NATIVE_TEXTURE *)NuTextureGetDimensions(texture_id);
-        u32 index = (u32)(texture - FrameNativeTexturePool.records);
-        if (index > 15) {
+        if (!FrameNativeTexturePool.ContainsRecord(texture)) {
             return NULL;
         }
         return texture->render_texture;
@@ -10124,11 +10137,14 @@ extern "C" {
         }
         currentScene.clear_flags = 1;
     }
+
+    static f32 RenderFrameShaderTime = 0.0f;
 }
 
 extern "C" i32 NuRndrSwapScreen(i32 mode) {
     i32 last_effect_scene = -1;
-    RenderFrameShaderTime += nuapi.frame_time;
+    f32 frame_time = nuapi.frame_time;
+    RenderFrameShaderTime += frame_time;
     rndr_blend_shape_deformer_wt_cnt = 0xef00;
     rndr_blend_shape_deformer_wt_ptrs_cnt = 0x800;
     PCFrameBeginScene(1);
@@ -10258,19 +10274,14 @@ extern "C" i32 NuRndrSwapScreen(i32 mode) {
             PCDeviceResetSamplerDefaults();
         }
         if (scene->backbuffer_copy_texture != 0) {
-            FRAME_NATIVE_TEXTURE *texture =
-                reinterpret_cast<FRAME_NATIVE_TEXTURE *>(NuTextureGetDimensions(scene->backbuffer_copy_texture));
-            i32 index = (i32)((u32)texture - (u32)&FrameNativeTexturePool.records[0]) / (i32)sizeof(FRAME_NATIVE_TEXTURE);
-            if ((u32)index <= 15u) {
-                GRAPHICS_RENDER_TEXTURE *render_texture = texture->render_texture;
-                if (render_texture != NULL) {
-                    i32 width = NuTexGetWidth(scene->backbuffer_copy_texture);
-                    i32 height = NuTexGetHeight(scene->backbuffer_copy_texture);
-                    bool resize = width != PS2_REZ_W || height != PS2_REZ_H;
-                    PC_EFFECT_SURFACE target;
-                    target.Attach(render_texture, 0, false);
-                    PCDeviceBackend.CopySurfaceTarget(&target, resize ? 2 : 1, 0);
-                }
+            GRAPHICS_RENDER_TEXTURE *render_texture = PCGraphicsFrameRenderTexture(scene->backbuffer_copy_texture);
+            if (render_texture != NULL) {
+                i32 width = NuTexGetWidth(scene->backbuffer_copy_texture);
+                i32 height = NuTexGetHeight(scene->backbuffer_copy_texture);
+                bool resize = width != PS2_REZ_W || height != PS2_REZ_H;
+                PC_EFFECT_SURFACE target;
+                target.Attach(render_texture, 0, false);
+                PCDeviceBackend.CopySurfaceTarget(&target, resize ? 2 : 1, 0);
             }
         }
     }
