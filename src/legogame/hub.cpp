@@ -3565,37 +3565,32 @@ extern "C" void Hub_DrawPanel(WORLDINFO *) {
             stats_xscale = 1.0f;
         } else if (HubArea == 7) {
             if (MissionSys) {
-                const i32 total = MissionSys->count;
-                const i32 count = Missions_NumCompleted(MissionSys, &Game.mission_save, 0);
-                Hub_DrawImportantBrick(211, 0.0f, HubEpisodeSubtitleY, HubAreaTime, count, total);
+                Hub_DrawImportantBrick(211, 0.0f, HubEpisodeSubtitleY, HubAreaTime,
+                                       Missions_NumCompleted(MissionSys, &Game.mission_save, 0), MissionSys->count);
             }
         } else if (HubArea == 8) {
-            i32 gold_count = 0;
             i32 gold_total = 0;
-            i32 count = AREACOUNT;
+            i32 gold_count = 0;
             AREA_DATA *area = ADataList;
             AREA_SAVE_PICKUP *save = Game.area_save;
-            if (count > 0) {
-                for (; count != 0; ++save, ++area, --count) {
-                    if (area == HUB_ADATA || (area->flags & (AREAFLAG_ENDING_AREA | AREAFLAG_TEST_AREA)) != 0 ||
-                        area->episode_index != -1 || (area->flags & AREAFLAG_MINIKIT) != 0 ||
-                        (area->flags & AREAFLAG_NO_COMPLETION_POINTS) != 0) {
-                        continue;
-                    }
-                    if ((area->flags & AREAFLAG_SUPER_BONUS) != 0) {
-                        if (EpisodeGoldBrickForSuperBonus == 0) {
-                            continue;
-                        }
-                    } else if ((area->flags & AREAFLAG_BONUS_AREA) != 0) {
+            for (i32 i = 0; i < AREACOUNT; ++i, ++save, ++area) {
+                if (area == HUB_ADATA || (area->flags & (AREAFLAG_ENDING_AREA | AREAFLAG_TEST_AREA)) != 0 || area->episode_index != -1 ||
+                    (area->flags & AREAFLAG_MINIKIT) != 0 || (area->flags & AREAFLAG_NO_COMPLETION_POINTS) != 0) {
+                    continue;
+                }
+                if ((area->flags & AREAFLAG_SUPER_BONUS) != 0) {
+                    if (EpisodeGoldBrickForSuperBonus != 0) {
                         ++gold_total;
-                        if (!(save->challenge_trial_time < area->challenge_trial_time)) {
-                            continue;
+                        if (save->area_complete != 0) {
+                            ++gold_count;
                         }
-                        ++gold_count;
-                        continue;
-                    } else if ((area->flags & AREAFLAG_NO_GOLD_BRICK) != 0) {
-                        continue;
                     }
+                } else if ((area->flags & AREAFLAG_BONUS_AREA) != 0) {
+                    ++gold_total;
+                    if (save->challenge_trial_time < area->challenge_trial_time) {
+                        ++gold_count;
+                    }
+                } else if ((area->flags & AREAFLAG_NO_GOLD_BRICK) == 0) {
                     ++gold_total;
                     if (save->area_complete != 0) {
                         ++gold_count;
@@ -3615,11 +3610,10 @@ extern "C" void Hub_DrawPanel(WORLDINFO *) {
         }
     }
     if (HubLastArea != -1 && HubEpisodeTime > 0.0f) {
-        AREA_DATA *area = &ADataList[HubLastArea];
-        if (area->flags & AREAFLAG_SUPER_BONUS) {
-            HubDrawSuperBonusStats(area, HubEpisodeTime);
-        } else if (area->flags & AREAFLAG_BONUS_AREA) {
-            if (SENATE_ADATA && SENATE_ADATA->index == HubLastArea) {
+        if (ADataList[HubLastArea].flags & AREAFLAG_SUPER_BONUS) {
+            HubDrawSuperBonusStats(&ADataList[HubLastArea], HubEpisodeTime);
+        } else if (ADataList[HubLastArea].flags & AREAFLAG_BONUS_AREA) {
+            if (SENATE_ADATA && HubLastArea == SENATE_ADATA->index) {
                 HubDrawArcadeStats(HubEpisodeTime);
             } else {
                 HubDrawBonusStats(HubEpisodeTime, HubLastArea, -1, -1);
@@ -3642,12 +3636,12 @@ extern "C" void Hub_DrawPanel(WORLDINFO *) {
             } else {
                 GIZMO *gizmo = HubAreaInfo[HubEpisode].bonus_gizmo;
                 if (gizmo != NULL) {
+                    GIZBUILDIT *buildit = gizmo->buildit;
                     i32 count = Game.gold_bricks;
-                    total = gizmo->buildit->anim_object_count;
-                    if (count > total) {
-                        count = total;
+                    if (count > buildit->anim_object_count) {
+                        count = buildit->anim_object_count;
                     }
-                    Hub_DrawImportantBrick(211, 0.0f, HubEpisodeSubtitleY, alpha, count, total);
+                    Hub_DrawImportantBrick(211, 0.0f, HubEpisodeSubtitleY, alpha, count, buildit->anim_object_count);
                 }
             }
         }
