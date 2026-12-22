@@ -2292,7 +2292,6 @@ GAMEOBJECT *ObjOpponent(GAMEOBJECT *object, f32 range, f32 extra_radius, i32 all
     nearest = NULL;
     nearest_distance = 1.0e8f;
     for (i = 0, target = Obj; i < HIGHGAMEOBJECT; ++i, ++target) {
-        i8 context;
         NUVEC delta;
         f32 distance;
         i32 behind;
@@ -2318,8 +2317,7 @@ GAMEOBJECT *ObjOpponent(GAMEOBJECT *object, f32 range, f32 extra_radius, i32 all
                 }
                 break;
         }
-        context = target->player.character_context;
-        if (context == CHARACTER_CONTEXT_DEACTIVATED) {
+        if (target->player.character_context == CHARACTER_CONTEXT_DEACTIVATED) {
             if (target->current_hp == 0) {
                 continue;
             }
@@ -2327,16 +2325,20 @@ GAMEOBJECT *ObjOpponent(GAMEOBJECT *object, f32 range, f32 extra_radius, i32 all
                 continue;
             }
         }
-        if ((CInfo[context].flags & 0x8000) != 0 || context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER || context == CHARACTER_CONTEXT_EATEN ||
-            context == CHARACTER_CONTEXT_GET_IN) {
+        if ((CInfo[target->player.character_context].flags & 0x8000) != 0 ||
+            target->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER ||
+            target->player.character_context == CHARACTER_CONTEXT_EATEN || target->player.character_context == CHARACTER_CONTEXT_GET_IN) {
             continue;
         }
-        if (context == CHARACTER_CONTEXT_JUMP &&
+        if (target->player.character_context == CHARACTER_CONTEXT_JUMP &&
             (target->player.action_movement_state == JUMP_KIND_SLAM || target->player.action_movement_state == JUMP_KIND_LUNGE)) {
             continue;
         }
-        if (context == CHARACTER_CONTEXT_LAND_SLAM || context == CHARACTER_CONTEXT_LAND_LUNGE || context == CHARACTER_CONTEXT_ZIP_UP ||
-            context == CHARACTER_CONTEXT_ZIP_DOWN || context == CHARACTER_CONTEXT_GRAPPLE) {
+        if (target->player.character_context == CHARACTER_CONTEXT_LAND_SLAM ||
+            target->player.character_context == CHARACTER_CONTEXT_LAND_LUNGE ||
+            target->player.character_context == CHARACTER_CONTEXT_ZIP_UP ||
+            target->player.character_context == CHARACTER_CONTEXT_ZIP_DOWN ||
+            target->player.character_context == CHARACTER_CONTEXT_GRAPPLE) {
             continue;
         }
         if ((target->character_data->game_character->flags_090 & CHARACTER_RUNTIME_GHOST) != 0 ||
@@ -2348,10 +2350,11 @@ GAMEOBJECT *ObjOpponent(GAMEOBJECT *object, f32 range, f32 extra_radius, i32 all
             continue;
         }
         if (mode != 0) {
-            if (context == CHARACTER_CONTEXT_DIE_AIR || context == CHARACTER_CONTEXT_DIE_GROUND ||
-                (context == CHARACTER_CONTEXT_STUNNED &&
+            if (target->player.character_context == CHARACTER_CONTEXT_DIE_AIR ||
+                target->player.character_context == CHARACTER_CONTEXT_DIE_GROUND ||
+                (target->player.character_context == CHARACTER_CONTEXT_STUNNED &&
                  (target->player.context_phase == 0 || (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0)) ||
-                (context == CHARACTER_CONTEXT_DEACTIVATED && target->max_hitpoints == 0)) {
+                (target->player.character_context == CHARACTER_CONTEXT_DEACTIVATED && target->max_hitpoints == 0)) {
                 continue;
             }
             if (object->player_index != -1) {
@@ -2389,12 +2392,15 @@ GAMEOBJECT *ObjOpponent(GAMEOBJECT *object, f32 range, f32 extra_radius, i32 all
         if (!(distance < range_squared)) {
             continue;
         }
-        behind = 0;
-        if (!(mode == 1 && object->player.combo_stage > 0) && forward.x * delta.x + forward.z * delta.z < 0.0) {
+        if (mode == 1 && object->player.combo_stage > 0) {
+            behind = 0;
+        } else if (forward.x * delta.x + forward.z * delta.z < 0.0) {
             behind = 1;
-            if (mode != 1 || object->character_model->model_data_b[0x94] == NULL) {
-                continue;
-            }
+        } else {
+            behind = 0;
+        }
+        if (behind != 0 && (mode != 1 || object->character_model->model_data_b[0x94] == NULL)) {
+            continue;
         }
         if (extra_radius > 0.0f) {
             f32 radius = target->bounds_radius + object->bounds_radius + extra_radius;
