@@ -370,16 +370,16 @@ void Minicam_Update(void) {
     i32 pitch = MiniCam.pitch;
     i32 yaw = MiniCam.yaw;
     i32 roll = MiniCam.roll;
+    NUVEC *focus = MiniCam.focus;
     NUVEC position = MiniCam.position;
     i32 pitch_rate = 0;
     i32 yaw_rate = 0;
     i32 roll_rate = 0;
-    NUVEC *focus = MiniCam.focus;
     f32 command_duration = 0.0f;
     i32 type;
     i32 done = 0;
 
-    while (!done && MiniCam.current_command < MiniCam.command_count) {
+    for (; MiniCam.current_command < MiniCam.command_count; ++MiniCam.current_command) {
         switch (MiniCam.commands[MiniCam.current_command].type) {
             case 0:
                 return;
@@ -461,8 +461,8 @@ void Minicam_Update(void) {
                 ++MiniCam.current_command;
                 return;
         }
-        if (!done) {
-            ++MiniCam.current_command;
+        if (done) {
+            break;
         }
     }
 
