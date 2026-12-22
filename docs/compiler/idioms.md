@@ -1030,6 +1030,11 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   `for (i = first; i < end; ++i)` unrolls x4: `if (first < end) { count = end - first; i = first; do {...;
   ++i; } while (--count != 0); }` (`NewScanHandelFull` wall loop; `ScanWallSplineTerrain` has the same loop
   unrolled in retail, so there the `for` is right).
+- A rolled count-down that tests a 32-bit register (`sub r,1; test r,r; jg`) where ours tests 16 bits
+  (`movzx`, `test dx,dx`) has no `i16` counter: the loop counts the batch `count` itself down, `if (count > 0)
+  { do {...; ++shape; } while (--count > 0); }`; the same loop as a `for` unrolls x4 (`NewScanRot` last
+  platform loop). A loop entry that tests the carried count (`movzx edx, word [eax]; test dx,dx`) is
+  `count = entry->count; while (count > 0) {...; count = entry->count; }` (`NewScanRot` entry loops).
 
 ## Unexplained
 
