@@ -2743,13 +2743,13 @@ void AIScriptClearInterrupt(AISCRIPTPROCESS *processor, char *state_name) {
 }
 
 // One inline function: the compiler expands it at some sites and calls the standalone copy at others.
-void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, u32 size) {
+void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, i32 size) {
     void *result = NULL;
 
     if (cursor != NULL && end != NULL) {
-        if (cursor->addr + size < end->addr) {
-            result = (void *)((cursor->addr + 15) & ~15u);
-            cursor->addr = ((cursor->addr + 15) & ~15u) + size;
+        if (cursor->char_ptr + size < end->char_ptr) {
+            result = (void *)((cursor->int_addr + 15) & ~15);
+            cursor->addr = ((cursor->int_addr + 15) & ~15) + size;
             memset(result, 0, size);
         } else {
             AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingStateDiagnostic);
@@ -2842,6 +2842,7 @@ static AIPATHSYS *AISysLoadPaths(VARIPTR *cursor, i32 version, NUGSCN *scene, VA
     i32 row;
     i32 length;
     i32 character_count;
+    f32 distance;
     char special_name[256];
     if (count != 0) {
         system = AISysBufferAlloc(cursor, end, sizeof(*system));
@@ -2882,8 +2883,9 @@ static AIPATHSYS *AISysLoadPaths(VARIPTR *cursor, i32 version, NUGSCN *scene, VA
                         connection->rotation = EdFileReadShort();
                         connection->route_mask = (u16)EdFileReadShort();
                         connection->distance = EdFileReadFloat();
-                        connection->horizontal_distance = EdFileReadFloat();
-                        if (connection->horizontal_distance == 0.0f) {
+                        distance = EdFileReadFloat();
+                        connection->horizontal_distance = distance;
+                        if (distance == 0.0f) {
                             connection->horizontal_distance = 0.00001f;
                         }
                     }
@@ -14023,7 +14025,6 @@ AIPATHSYS *pathEditorCreateData(VARIPTR *cursor, VARIPTR *end, void **scratch_cu
                                                         }
                                                     }
                                                 } else {
-                                                    AIPATHCNX *connection;
                                                     runtime->connections[next] = &path->connections[connection_index++];
                                                     runtime->connections[next]->node_indices[0] = node->index;
                                                     runtime->connections[next]->node_indices[1] = node->connections[slot].node->index;
@@ -14033,9 +14034,8 @@ AIPATHSYS *pathEditorCreateData(VARIPTR *cursor, VARIPTR *end, void **scratch_cu
                                                         NuVecDist(&node->connections[slot].node->position, &node->position, &difference);
                                                     runtime->connections[next]->horizontal_distance =
                                                         NuVecXZDist(&node->connections[slot].node->position, &node->position, &difference);
-                                                    connection = runtime->connections[next];
-                                                    if (connection->horizontal_distance == 0.0f) {
-                                                        connection->horizontal_distance = 0.0001f;
+                                                    if (runtime->connections[next]->horizontal_distance == 0.0f) {
+                                                        runtime->connections[next]->horizontal_distance = 0.0001f;
                                                     }
                                                     runtime->connections[next]->rotation =
                                                         (i16)(NuAtan2(difference.x, difference.z) * AIPathAngularScale);
