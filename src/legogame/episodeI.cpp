@@ -733,11 +733,9 @@ static i32 PodRaceUpdatePod(RACEPOD_RESOURCE *pod, WORLDINFO *world) {
     }
     if (!(ActivePodRace->lap_countdown > 0.0f)) {
         point = &pod->previous_position;
-        direction.x = point->x - pod->matrix.m30;
-        direction.y = point->y - pod->matrix.m31;
-        direction.z = point->z - pod->matrix.m32;
+        EpisodeIVuVecSub(&direction, point, &pod->matrix.rows[3]);
         length_sq = EpisodeIVuVecLengthSq(&direction);
-        dot = EpisodeIVuVecDot(&direction, (NUVEC4 *)&pod->matrix.m20);
+        dot = EpisodeIVuVecDot(&direction, &pod->matrix.rows[2]);
         if (!(pod->start >= 1.0f)) {
             while (length_sq < 1.0f || dot < 0.0f) {
                 pod->start = pod->start + PodRaceSplineIncrement;
@@ -746,11 +744,9 @@ static i32 PodRaceUpdatePod(RACEPOD_RESOURCE *pod, WORLDINFO *world) {
                     break;
                 }
                 CalcSplinePoint(pod->spline, point, pod->start);
-                direction.x = point->x - pod->matrix.m30;
-                direction.y = point->y - pod->matrix.m31;
-                direction.z = point->z - pod->matrix.m32;
-                length_sq = direction.x * direction.x + direction.y * direction.y + direction.z * direction.z;
-                dot = direction.y * pod->matrix.m21 + direction.x * pod->matrix.m20 + direction.z * pod->matrix.m22;
+                EpisodeIVuVecSub(&direction, point, &pod->matrix.rows[3]);
+                length_sq = EpisodeIVuVecLengthSq(&direction);
+                dot = EpisodeIVuVecDot(&direction, &pod->matrix.rows[2]);
             }
         }
         length = NuFsqrt(length_sq);
@@ -760,8 +756,8 @@ static i32 PodRaceUpdatePod(RACEPOD_RESOURCE *pod, WORLDINFO *world) {
             RacePodAlignPrivate(pod, &direction, (f32)(length / 5.0), 0);
             pod->previous_displacement = direction;
         } else if (length != 0.0f) {
-            ratio = ActivePodRace->mushroom_timer / ActivePodRace->previous_lap_display;
             speed = pod->speed;
+            ratio = ActivePodRace->mushroom_timer / ActivePodRace->previous_lap_display;
             if (ratio > 1.0f) {
                 ratio = 1.0f;
             }
@@ -775,8 +771,7 @@ static i32 PodRaceUpdatePod(RACEPOD_RESOURCE *pod, WORLDINFO *world) {
             } else {
                 speed = (f32)(speed * 1.5 - ratio * speed);
             }
-            speed = speed / length;
-            EpisodeIVuVecScale(&pod->previous_axis, &direction, speed);
+            EpisodeIVuVecScale(&pod->previous_axis, &direction, speed / length);
             EpisodeIVuVecScale(&direction, &pod->previous_axis, FRAMETIME);
             EpisodeIVuVecAdd(&pod->matrix.rows[3], &pod->matrix.rows[3], &direction);
             RacePodAlignPrivate(pod, &direction, (f32)(length / 5.0), 0);
@@ -786,13 +781,14 @@ static i32 PodRaceUpdatePod(RACEPOD_RESOURCE *pod, WORLDINFO *world) {
             NuSpecialExistsFn(&minesys.mine_special) != 0) {
             pod->object->special_move_timer -= FRAMETIME;
             if (pod->object->special_move_timer < 0.0f) {
+                GAMEOBJECT *heading_player;
                 object = pod->object;
                 origin.x = object->position.x;
                 origin.y = (f32)(object->position.y + 1.0);
                 origin.z = object->position.z;
-                if (player != NULL) {
-                    GAMEOBJECT *heading_player = player;
-                    distance_sq = NuVecDistSqr(&player->collision_position, &object->collision_position, &difference);
+                heading_player = player;
+                if (heading_player != NULL) {
+                    distance_sq = NuVecDistSqr(&heading_player->collision_position, &object->collision_position, &difference);
                     if (distance_sq > 4.0 * PodSebulbaThrowAhead * PodSebulbaThrowAhead) {
                         target.x = PodSebulbaThrowSpread - (PodSebulbaThrowSpread + PodSebulbaThrowSpread) * NuRandFloat();
                         target.y = 0.0f;
@@ -830,11 +826,8 @@ static i32 PodRaceUpdatePod(RACEPOD_RESOURCE *pod, WORLDINFO *world) {
                     part.time_step = FRAMETIME;
                     part.fade_time = 5.0f;
                     AddPart(&part);
-                    {
-                        const f64 random = NuRandFloat();
-                        pod->object->special_move_timer =
-                            (PodSebulbaThrowJitter + PodSebulbaThrowJitter) * random + (PodSebulbaThrowTime - PodSebulbaThrowJitter);
-                    }
+                    pod->object->special_move_timer =
+                        NuRandFloat() * (PodSebulbaThrowJitter * 2.0f) + (PodSebulbaThrowTime - PodSebulbaThrowJitter);
                 }
             }
         }
