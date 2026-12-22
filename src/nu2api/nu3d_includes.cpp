@@ -4795,9 +4795,8 @@ extern "C" {
         end_flags = node_flags + first_joint;
         joint_flags = buffer->joint_flags + first_joint;
         for (; node_flags < end_flags; ++node_flags) {
-            u8 flags = *node_flags;
             for (group = 0; group < 3; ++group) {
-                if (!(flags & CurveGroupMasks[group])) {
+                if (!(*node_flags & CurveGroupMasks[group])) {
                     out += 4;
                     curve_types += 3;
                 } else {
@@ -4879,9 +4878,19 @@ extern "C" {
                     }
                     first[3] = NuFsqrt(1.0f - (first[0] * first[0] + first[1] * first[1] + first[2] * first[2]));
                     second[3] = NuFsqrt(1.0f - (second[0] * second[0] + second[1] * second[1] + second[2] * second[2]));
-                    AnimQuatAlign(second, first);
-                    AnimQuatLerp(out, first, second, fraction);
-                    AnimQuatNormalise(out, out);
+                    __m128 from = _mm_load_ps(first);
+                    __m128 to = _mm_load_ps(second);
+                    __m128 products;
+                    __m128 result;
+                    products = _mm_mul_ps(to, from);
+                    products = _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
+                    products = _mm_add_ss(_mm_shuffle_ps(products, products, 0xb1), products);
+                    if (products.m128_f32[0] < 0.0f) {
+                        to = _mm_sub_ps(_mm_setzero_ps(), to);
+                        _mm_store_ps(second, to);
+                    }
+                    result = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(to, from), _mm_set1_ps(fraction)), from);
+                    AnimQuatNormalise(out, (f32 *)&result);
                     out += 4;
                 } else {
                     for (i = 3; i != 0; --i) {
@@ -4977,13 +4986,12 @@ extern "C" {
         end_flags = node_flags + first_joint;
         joint_flags = buffer->joint_flags + first_joint;
         for (; node_flags < end_flags; ++node_flags) {
-            u8 flags = *node_flags;
             for (group = 0; group < 3; ++group) {
                 i32 curve_count = 3;
                 if (group == 1) {
                     curve_count = 4;
                 }
-                if (!(flags & CurveGroupMasks[group])) {
+                if (!(*node_flags & CurveGroupMasks[group])) {
                     curve_types += curve_count;
                 } else {
                     for (i = 0; i < curve_count; ++i) {
@@ -5960,8 +5968,6 @@ extern "C" {
                     NUQUAT first_quat;
                     NUQUAT second_quat;
                     NUQUAT sampled;
-                    __m128 products;
-                    __m128 result;
                     for (i = 0; i < 3; ++i) {
                         u32 type = *curve_types++;
                         if (type != ANI3_KEY_BYTE_BLEND) {
@@ -5990,13 +5996,8 @@ extern "C" {
                     NuQuatFromEulerXYZ(&second_quat, (NUANG)(second[0] * 10430.378f), (NUANG)(second[1] * 10430.378f),
                                        (NUANG)(second[2] * 10430.378f));
                     AnimQuatAlign(&second_quat.x, &first_quat.x);
-                    result =
-                        _mm_add_ps(_mm_mul_ps(_mm_sub_ps(_mm_load_ps(&second_quat.x), _mm_load_ps(&first_quat.x)), _mm_set1_ps(fraction)),
-                                   _mm_load_ps(&first_quat.x));
-                    products = _mm_mul_ps(result, result);
-                    products = _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
-                    products = _mm_add_ps(_mm_shuffle_ps(products, products, 0xb1), products);
-                    _mm_store_ps(&sampled.x, _mm_mul_ps(_mm_rsqrt_ps(products), result));
+                    AnimQuatLerp(&sampled.x, &first_quat.x, &second_quat.x, fraction);
+                    AnimQuatNormalise(&sampled.x, &sampled.x);
                     VuQuatSlerpFast((NUQUAT *)out, (NUQUAT *)out, &sampled, blend);
                     out += 4;
                 } else {
@@ -16161,14 +16162,14 @@ extern "C" void NuRndrArenaAddEllipsoidVolume(NUVEC *axes, PC_HG_SHADOW_PACKET *
         v[0].y = axis[0].y * axis[3].x + axis[1].y * axis[3].y + axis[2].y * axis[3].z;
         v[0].z = axis[0].z * axis[3].x + axis[1].z * axis[3].y + axis[2].z * axis[3].z;
         axis[3].x = (NuRndrShadowDirections[(i + 1) & 7].x * axis[0].x + NuRndrShadowDirections[(i + 1) & 7].y * axis[0].y +
-                   NuRndrShadowDirections[(i + 1) & 7].z * axis[0].z) *
-                  axis[4].x;
+                     NuRndrShadowDirections[(i + 1) & 7].z * axis[0].z) *
+                    axis[4].x;
         axis[3].y = (NuRndrShadowDirections[(i + 1) & 7].x * axis[1].x + NuRndrShadowDirections[(i + 1) & 7].y * axis[1].y +
-                   NuRndrShadowDirections[(i + 1) & 7].z * axis[1].z) *
-                  axis[4].y;
+                     NuRndrShadowDirections[(i + 1) & 7].z * axis[1].z) *
+                    axis[4].y;
         axis[3].z = (NuRndrShadowDirections[(i + 1) & 7].x * axis[2].x + NuRndrShadowDirections[(i + 1) & 7].y * axis[2].y +
-                   NuRndrShadowDirections[(i + 1) & 7].z * axis[2].z) *
-                  axis[4].z;
+                     NuRndrShadowDirections[(i + 1) & 7].z * axis[2].z) *
+                    axis[4].z;
         v[1].x = axis[0].x * axis[3].x + axis[1].x * axis[3].y + axis[2].x * axis[3].z;
         v[1].y = axis[0].y * axis[3].x + axis[1].y * axis[3].y + axis[2].y * axis[3].z;
         v[1].z = axis[0].z * axis[3].x + axis[1].z * axis[3].y + axis[2].z * axis[3].z;
