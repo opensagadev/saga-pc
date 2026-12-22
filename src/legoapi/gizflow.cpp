@@ -79,6 +79,8 @@ i32 CheckOutputGizmoFlowBox(GIZFLOW *system, FLOWBOX *box, u8 output) {
     return result;
 }
 
+static u8 gizflow_loop_checksum = 0;
+
 extern "C" u8 GizFlow_NextLoopChecksum(void) {
     return ++gizflow_loop_checksum;
 }
@@ -131,16 +133,32 @@ i32 ProcessConditionFlowBox(GIZFLOW *flow, FLOWBOX *box, u8 frame) {
     i32 i;
     FLOWBOX **parents;
     u8 *outputs;
+    i32 satisfied = 1;
 
     if (condition != NULL) {
         i32 count = 0;
-        i32 required = condition->threshold;
+        i32 required = 0;
         switch (condition->operation) {
+            case 0:
+                if (box->parent_count != 0) {
+                    parents = box->parents;
+                    outputs = box->output_indices;
+                    for (i = 0; i < box->parent_count; ++i, ++parents, ++outputs) {
+                        if (!flowbox_callbacks[(*parents)->type].check_output(flow, *parents, *outputs)) {
+                            satisfied = 0;
+                            break;
+                        }
+                    }
+                }
+                break;
             case 1:
                 required = 1;
                 /* fall through */
             case 3:
             case 5:
+                if (required == 0) {
+                    required = condition->threshold;
+                }
                 if (box->parent_count != 0) {
                     parents = box->parents;
                     outputs = box->output_indices;
@@ -149,13 +167,15 @@ i32 ProcessConditionFlowBox(GIZFLOW *flow, FLOWBOX *box, u8 frame) {
                             ++count;
                         }
                     }
-                }
-                if (condition->operation == 5) {
-                    if (count != required) {
-                        return 0;
+                    if (condition->operation == 5) {
+                        if (count != required) {
+                            satisfied = 0;
+                        }
+                    } else if (count < required) {
+                        satisfied = 0;
                     }
-                } else if (count < required) {
-                    return 0;
+                } else if (required != 0) {
+                    satisfied = 0;
                 }
                 break;
             case 2:
@@ -164,12 +184,13 @@ i32 ProcessConditionFlowBox(GIZFLOW *flow, FLOWBOX *box, u8 frame) {
                     outputs = box->output_indices;
                     for (i = 0; i < box->parent_count; ++i, ++parents, ++outputs) {
                         if (flowbox_callbacks[(*parents)->type].check_output(flow, *parents, *outputs)) {
-                            return 0;
+                            satisfied = 0;
+                            break;
                         }
                     }
                 }
                 break;
-            case 4: {
+            case 4:
                 if (box->output_state) {
                     required = box->parent_count - box->loop_parent_count;
                 } else {
@@ -187,40 +208,30 @@ i32 ProcessConditionFlowBox(GIZFLOW *flow, FLOWBOX *box, u8 frame) {
                         }
                     }
                     if (count < required) {
-                        return 0;
-                    }
-                }
-                break;
-            }
-            case 0:
-                if (box->parent_count != 0) {
-                    parents = box->parents;
-                    outputs = box->output_indices;
-                    for (i = 0; i < box->parent_count; ++i, ++parents, ++outputs) {
-                        if (!flowbox_callbacks[(*parents)->type].check_output(flow, *parents, *outputs)) {
-                            return 0;
-                        }
+                        satisfied = 0;
                     }
                 }
                 break;
         }
-        if (condition->operation == 4) {
+    } else if (box->parent_count != 0) {
+        parents = box->parents;
+        outputs = box->output_indices;
+        for (i = 0; i < box->parent_count; ++i, ++parents, ++outputs) {
+            if (!flowbox_callbacks[(*parents)->type].check_output(flow, *parents, *outputs)) {
+                satisfied = 0;
+                break;
+            }
+        }
+    }
+    if (satisfied != 0) {
+        if (condition != NULL && condition->operation == 4) {
             for (i = 0; i < box->child_count; ++i) {
                 ResetForLoopEx(flow, box, box->children[i], GizFlow_NextLoopChecksum());
             }
         }
         return 1;
     }
-    if (box->parent_count != 0) {
-        parents = box->parents;
-        outputs = box->output_indices;
-        for (i = 0; i < box->parent_count; ++i, ++parents, ++outputs) {
-            if (!flowbox_callbacks[(*parents)->type].check_output(flow, *parents, *outputs)) {
-                return 0;
-            }
-        }
-    }
-    return 1;
+    return 0;
 }
 
 i32 CheckOutputConditionFlowBox(GIZFLOW *system, FLOWBOX *box, u8 output) {
@@ -767,7 +778,6 @@ static GIZFLOW_REMAP *remap = 0;
 static i32 numRemaps = 0;
 static i32 load_nparents = 0;
 static i32 load_nchildren = 0;
-u8 gizflow_loop_checksum = 0;
 static i32 load_parents[16] = {0};
 static i32 load_children[32] = {0};
 static u8 load_parent_output_ix[16] = {0};
