@@ -65,7 +65,7 @@ extern "C" char TextInputActionLabelBuffer[128]; /*2975970..29759ef*/
 extern const GUID PcWbemClassId = {0x4590f811, 0x1d3a, 0x11d0, {0x89, 0x1f, 0x00, 0xaa, 0x00, 0x4b, 0x2e, 0x24}};
 extern const GUID PcWbemInterfaceId = {0xdc12a687, 0x737f, 0x11cf, {0x88, 0x4d, 0x00, 0xaa, 0x00, 0x4b, 0x2e, 0x24}};
 extern "C" {
-    u8 PcInputPovBits[8] = {1, 3, 2, 6, 4, 12, 8, 9};
+    char PcInputPovBits[8] = {1, 3, 2, 6, 4, 12, 8, 9};
 }
 
 struct PC_DI_JOYSTICK_STATE { // size 0x110
@@ -3246,21 +3246,21 @@ i32 PC_INPUT_RUNTIME::SampleDevice(i32 port, PC_INPUT_RAW_SAMPLE *sample) {
                 InitXInputCaps(&caps, &devices[port]);
             }
         }
-        sample->buttons[7] = (u8)((state.gamepad.buttons >> 4) & 1);
-        sample->buttons[6] = (u8)((state.gamepad.buttons >> 5) & 1);
+        sample->buttons[7] = (state.gamepad.buttons & 0x10) != 0;
+        sample->buttons[6] = (state.gamepad.buttons & 0x20) != 0;
         devices[port].back_pressed = sample->buttons[6];
         sample->buttons[128] = (u8)(state.gamepad.buttons & 1);
-        sample->buttons[130] = (u8)((state.gamepad.buttons >> 1) & 1);
-        sample->buttons[131] = (u8)((state.gamepad.buttons >> 2) & 1);
-        sample->buttons[129] = (u8)((state.gamepad.buttons >> 3) & 1);
-        sample->buttons[3] = (u8)((state.gamepad.buttons >> 15) & 1);
-        sample->buttons[1] = (u8)((state.gamepad.buttons >> 13) & 1);
-        sample->buttons[0] = (u8)((state.gamepad.buttons >> 12) & 1);
-        sample->buttons[5] = (u8)((state.gamepad.buttons >> 9) & 1);
-        sample->buttons[2] = (u8)((state.gamepad.buttons >> 14) & 1);
-        sample->buttons[4] = (u8)((state.gamepad.buttons >> 8) & 1);
-        sample->buttons[8] = (u8)((state.gamepad.buttons >> 6) & 1);
-        sample->buttons[9] = (u8)((state.gamepad.buttons >> 7) & 1);
+        sample->buttons[130] = (state.gamepad.buttons & 0x2) != 0;
+        sample->buttons[131] = (state.gamepad.buttons & 0x4) != 0;
+        sample->buttons[129] = (state.gamepad.buttons & 0x8) != 0;
+        sample->buttons[3] = (state.gamepad.buttons & 0x8000) != 0;
+        sample->buttons[1] = (state.gamepad.buttons & 0x2000) != 0;
+        sample->buttons[0] = (state.gamepad.buttons & 0x1000) != 0;
+        sample->buttons[2] = (state.gamepad.buttons & 0x4000) != 0;
+        sample->buttons[4] = (state.gamepad.buttons & 0x100) != 0;
+        sample->buttons[5] = (state.gamepad.buttons & 0x200) != 0;
+        sample->buttons[8] = (state.gamepad.buttons & 0x40) != 0;
+        sample->buttons[9] = (state.gamepad.buttons & 0x80) != 0;
         sample->axes[0] = state.gamepad.thumb_lx;
         if (state.gamepad.thumb_ly == -32768) {
             state.gamepad.thumb_ly = -32767;
@@ -3325,9 +3325,9 @@ i32 PC_INPUT_RUNTIME::SampleDevice(i32 port, PC_INPUT_RAW_SAMPLE *sample) {
         if (state.pov[0] >= 0) {
             i32 direction = state.pov[0] / 4500;
             sample->buttons[128] = PcInputPovBits[direction] & 1;
-            sample->buttons[129] = (PcInputPovBits[direction] >> 1) & 1;
-            sample->buttons[130] = (PcInputPovBits[direction] >> 2) & 1;
-            sample->buttons[131] = (PcInputPovBits[direction] >> 3) & 1;
+            sample->buttons[129] = (PcInputPovBits[direction] & 2) != 0;
+            sample->buttons[130] = (PcInputPovBits[direction] & 4) != 0;
+            sample->buttons[131] = (PcInputPovBits[direction] & 8) != 0;
         } else {
             sample->buttons[131] = 0;
             sample->buttons[130] = 0;

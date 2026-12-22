@@ -40827,7 +40827,7 @@ address,symbol,size,ctype
 0x825ea0,nu2api/input_runtime.cpp:_VuVec_Down,16,const VuVec
 0x825eb0,nu2api/input_runtime.cpp:_VuVec_Zero,16,const VuVec
 0x825ec0,?PcInputBindingKindNames@@3PAPBDA,56,
-0x825ef8,_PcInputPovBits,8,u8[8]
+0x825ef8,_PcInputPovBits,8,char[8]
 0x825f00,_TextInputAxisLabelIndex,16,i8[16]
 0x825f10,_TextInputButtonLabelIndex,11,i8[11]
 0x825f20,_PCOptionsCommands,224,NUFPCOMJMP[28]

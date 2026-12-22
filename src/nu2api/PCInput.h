@@ -726,7 +726,7 @@ extern "C" {
     i32 GamePadReadBackend(struct FRAME_PAD *pad, i32 ignored);
     i32 NuPadReadOutputs(i32 port, u8 *, u8 *, u8 *, u8 *, u8 *, u8 *, u8 *, u8 *, u32 *, u8 *, i32 *);
     void PcInputEndFrame(void);
-    extern u8 PcInputPovBits[8];
+    extern char PcInputPovBits[8];
     extern u8 PcMouseAxisModes[8];
     u32 NuMouseButtonDown(i32 button);
     extern f32 PcMouseAxisIdle[3];
