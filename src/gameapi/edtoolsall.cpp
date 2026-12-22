@@ -124,7 +124,7 @@ typedef struct EDUI_FILE_SELECT {                                     // size 0x
 extern "C" NUMTL *uimtls[5];
 extern "C" f32 EduiScaleX;
 extern "C" i32 EduiSelectionMaterial;
-static void EduiDrawGradientSpan(i32 x, i32 y, i32 width, i32 height, u32 first_colour, u32 second_colour, f32 start, f32 end);
+static void EduiDrawGradientSpan(i32 x, i32 y, i32 width, i32 height, f32 start, f32 end, i32 first_colour, i32 second_colour);
 static void eduiHSVToRGB(f32 hue, f32 saturation, f32 value, f32 &red, f32 &green, f32 &blue);
 
 struct edui_text_selector_s { // size 0x70
@@ -698,7 +698,7 @@ extern "C" {
 }
 i32 ui_bgmtl = 0;
 
-static void EduiDrawGradientSpan(i32 x, i32 y, i32 width, i32 height, u32 first_colour, u32 second_colour, f32 start, f32 end) {
+static void EduiDrawGradientSpan(i32 x, i32 y, i32 width, i32 height, f32 start, f32 end, i32 first_colour, i32 second_colour) {
     u32 colours[4];
     width <<= 4;
     colours[0] = colours[2] = first_colour;
@@ -1202,7 +1202,7 @@ extern "C" i32 eduicbRenderSelWithClipColour(eduimenu_s *menu, eduiitem_s *item,
         eduiHSVToRGB(0.0f, 0.0f, clipg, red, green, blue);
     }
     i32 colour = ((u32)(blue * 255.0) << 16) + ((u32)(green * 255.0) << 8) + (u32)(red * 255.0) + 0x80000000;
-    EduiDrawGradientSpan(x + width - 45, y, 40, height, colour, colour, 0.0f, 1.0f);
+    EduiDrawGradientSpan(x + width - 45, y, 40, height, 0.0f, 1.0f, colour, colour);
     return height;
 }
 
@@ -1669,7 +1669,7 @@ i32 eduicbRenderGradPick(eduimenu_s *unused_menu, eduiitem_s *item, i32 x, i32 y
         u32 stage_colour = first->colour;
         edui_gradient_node_s *next = first->next;
         while (next != NULL) {
-            EduiDrawGradientSpan(x, y + (height >> 1), width, height >> 1, stage_colour, next->colour, stage_time, next->time);
+            EduiDrawGradientSpan(x, y + (height >> 1), width, height >> 1, stage_time, next->time, stage_colour, next->colour);
             stage_time = next->time;
             stage_colour = next->colour;
             next = next->next;
@@ -1841,24 +1841,23 @@ extern "C" i32 eduicbRenderColourPick(eduimenu_s *unused_menu, eduiitem_s *item,
     edui_colour_pick_s *picker = (edui_colour_pick_s *)item;
     item->x = x;
     item->y = y;
-    i32 main_height = width * 3 / 4;
-    EduiDrawGradientGrid(x, y, width, main_height, 0.0f, 1.0f / 6.0f, 0x80000000, 0x80000000, 0x800000ff, 0x8000ffff, 8);
-    EduiDrawGradientGrid(x, y, width, main_height, 1.0f / 6.0f, 2.0f / 6.0f, 0x80000000, 0x80000000, 0x8000ffff, 0x8000ff00, 8);
-    EduiDrawGradientGrid(x, y, width, main_height, 2.0f / 6.0f, 0.5f, 0x80000000, 0x80000000, 0x8000ff00, 0x80ffff00, 8);
-    EduiDrawGradientGrid(x, y, width, main_height, 0.5f, 4.0f / 6.0f, 0x80000000, 0x80000000, 0x80ffff00, 0x80ff0000, 8);
-    EduiDrawGradientGrid(x, y, width, main_height, 4.0f / 6.0f, 5.0f / 6.0f, 0x80000000, 0x80000000, 0x80ff0000, 0x80ff00ff, 8);
-    EduiDrawGradientGrid(x, y, width, main_height, 5.0f / 6.0f, 1.0f, 0x80000000, 0x80000000, 0x80ff00ff, 0x800000ff, 8);
+    i32 height = width * 3 / 4;
+    EduiDrawGradientGrid(x, y, width, height, 0.0f, 1.0f / 6.0f, 0x80000000, 0x80000000, 0x800000ff, 0x8000ffff, 8);
+    EduiDrawGradientGrid(x, y, width, height, 1.0f / 6.0f, 2.0f / 6.0f, 0x80000000, 0x80000000, 0x8000ffff, 0x8000ff00, 8);
+    EduiDrawGradientGrid(x, y, width, height, 2.0f / 6.0f, 0.5f, 0x80000000, 0x80000000, 0x8000ff00, 0x80ffff00, 8);
+    EduiDrawGradientGrid(x, y, width, height, 0.5f, 4.0f / 6.0f, 0x80000000, 0x80000000, 0x80ffff00, 0x80ff0000, 8);
+    EduiDrawGradientGrid(x, y, width, height, 4.0f / 6.0f, 5.0f / 6.0f, 0x80000000, 0x80000000, 0x80ff0000, 0x80ff00ff, 8);
+    EduiDrawGradientGrid(x, y, width, height, 5.0f / 6.0f, 1.0f, 0x80000000, 0x80000000, 0x80ff00ff, 0x800000ff, 8);
     if (edui_donotdraw == 0) {
-        f32 line_height = (f32)main_height;
-        NuRndrLine2di(x << 4, (i32)(y + (i32)line_height * picker->cursor_y) << 3, ((x + width) << 4) - 16,
-                      (i32)(y + line_height * picker->cursor_y) << 3, 0x80ffffff, uimtls[0]);
+        NuRndrLine2di(x << 4, (i32)(y + (i32)(f32)height * picker->cursor_y) << 3, (x + width - 1) << 4,
+                      (i32)(y + height * picker->cursor_y) << 3, 0x80ffffff, uimtls[0]);
         if (edui_donotdraw == 0) {
-            NuRndrLine2di((i32)(x + width * picker->cursor_x) << 4, y << 3, (i32)(x + width * picker->cursor_x) << 4,
-                          ((y + main_height) << 3) - 8, 0x80ffffff, uimtls[0]);
+            NuRndrLine2di((i32)(x + width * picker->cursor_x) << 4, y << 3, (i32)(x + width * picker->cursor_x) << 4, (y + height - 1) << 3,
+                          0x80ffffff, uimtls[0]);
         }
     }
-    i32 bar_height = width / 8;
-    y += main_height;
+    y += height;
+    height = width / 8;
     f32 red;
     f32 green;
     f32 blue;
@@ -1866,34 +1865,34 @@ extern "C" i32 eduicbRenderColourPick(eduimenu_s *unused_menu, eduiitem_s *item,
     i32 full = ((u32)(blue * 255.0) << 16) + ((u32)(green * 255.0) << 8) + (u32)(red * 255.0) + 0x80000000;
     eduiHSVToRGB(picker->hue, 0.0f, picker->value, red, green, blue);
     i32 grey = ((u32)(blue * 255.0) << 16) + ((u32)(green * 255.0) << 8) + (u32)(red * 255.0) + 0x80000000;
-    EduiDrawGradientSpan(x, y, width, bar_height, grey, full, 0.0f, 1.0f);
+    EduiDrawGradientSpan(x, y, width, height, 0.0f, 1.0f, grey, full);
     if (edui_donotdraw == 0) {
         NuRndrLine2di((i32)(picker->saturation * (width - 2) + (x + 1)) << 4, y << 3,
-                      (i32)(picker->saturation * (width - 2) + (x + 1)) << 4, (y + (bar_height >> 1) - 1) << 3, 0x80ffffff, uimtls[0]);
+                      (i32)(picker->saturation * (width - 2) + (x + 1)) << 4, (y + (height >> 1) - 1) << 3, 0x80ffffff, uimtls[0]);
     }
     if (edui_donotdraw == 0) {
         NuRndrLine2di((i32)(picker->saturation * (width - 2) + x) << 4, y << 3, (i32)(picker->saturation * (width - 2) + x) << 4,
-                      (y + (bar_height >> 1) - 1) << 3, 0x80ffffff, uimtls[0]);
+                      (y + (height >> 1) - 1) << 3, 0x80ffffff, uimtls[0]);
     }
     if (edui_donotdraw == 0) {
         NuRndrLine2di((i32)(picker->saturation * (width - 2) + (x - 1)) << 4, y << 3,
-                      (i32)(picker->saturation * (width - 2) + (x - 1)) << 4, (y + (bar_height >> 1) - 1) << 3, 0x80ffffff, uimtls[0]);
+                      (i32)(picker->saturation * (width - 2) + (x - 1)) << 4, (y + (height >> 1) - 1) << 3, 0x80ffffff, uimtls[0]);
     }
     if (edui_donotdraw == 0) {
-        NuRndrLine2di((i32)(picker->saturation * (width - 2) + (x + 1)) << 4, (y + (bar_height >> 1)) << 3,
-                      (i32)(picker->saturation * (width - 2) + (x + 1)) << 4, (y + bar_height - 1) << 3, 0x80000000, uimtls[0]);
+        NuRndrLine2di((i32)(picker->saturation * (width - 2) + (x + 1)) << 4, (y + (height >> 1)) << 3,
+                      (i32)(picker->saturation * (width - 2) + (x + 1)) << 4, (y + height - 1) << 3, 0x80000000, uimtls[0]);
     }
     if (edui_donotdraw == 0) {
-        NuRndrLine2di((i32)(picker->saturation * (width - 2) + x) << 4, (y + (bar_height >> 1)) << 3,
-                      (i32)(picker->saturation * (width - 2) + x) << 4, (y + bar_height - 1) << 3, 0x80000000, uimtls[0]);
+        NuRndrLine2di((i32)(picker->saturation * (width - 2) + x) << 4, (y + (height >> 1)) << 3,
+                      (i32)(picker->saturation * (width - 2) + x) << 4, (y + height - 1) << 3, 0x80000000, uimtls[0]);
     }
     if (edui_donotdraw == 0) {
-        NuRndrLine2di((i32)(picker->saturation * (width - 2) + (x - 1)) << 4, (y + (bar_height >> 1)) << 3,
-                      (i32)(picker->saturation * (width - 2) + (x - 1)) << 4, (y + bar_height - 1) << 3, 0x80000000, uimtls[0]);
+        NuRndrLine2di((i32)(picker->saturation * (width - 2) + (x - 1)) << 4, (y + (height >> 1)) << 3,
+                      (i32)(picker->saturation * (width - 2) + (x - 1)) << 4, (y + height - 1) << 3, 0x80000000, uimtls[0]);
     }
     eduiHSVToRGB(picker->hue, picker->saturation, picker->value, red, green, blue);
     i32 selected = ((u32)(blue * 255.0) << 16) + ((u32)(green * 255.0) << 8) + (u32)(red * 255.0) + 0x80000000;
-    EduiDrawGradientSpan(x, y + bar_height, width, bar_height, selected, selected, 0.0f, 1.0f);
+    EduiDrawGradientSpan(x, y + height, width, height, 0.0f, 1.0f, selected, selected);
     return width;
 }
 
@@ -1901,7 +1900,7 @@ extern "C" i32 eduicbRenderGreyPick(eduimenu_s *unused_menu, eduiitem_s *item, i
     i32 height = width / 4;
     item->x = x;
     item->y = y;
-    EduiDrawGradientSpan(x, y, width, height, 0x80000000, 0x80ffffff, 0.0f, 1.0f);
+    EduiDrawGradientSpan(x, y, width, height, 0.0f, 1.0f, 0x80000000, 0x80ffffff);
     if (edui_donotdraw == 0) {
         NuRndrLine2di((i32)(((edui_colour_pick_s *)item)->value * (width - 2) + (x + 1)) << 4, y << 3,
                       (i32)(((edui_colour_pick_s *)item)->value * (width - 2) + (x + 1)) << 4, (y + (height >> 1) - 1) << 3, 0x80ffffff,
@@ -3610,7 +3609,7 @@ i32 eduicbRenderColourSlider(eduimenu_s *unused_menu, eduiitem_s *item, i32 x, i
     EduiPrintAlignedText(edui_font, (x + 116) << 4, (y << 3) + baseline, 64, slider->base.format, (i32)slider->base.value);
     u32 colour = slider->red + (slider->green << 8) + (slider->blue << 16);
     y += height;
-    EduiDrawGradientSpan(x, y, width, height, 0xff000000, colour, 0.0f, 1.0f);
+    EduiDrawGradientSpan(x, y, width, height, 0.0f, 1.0f, 0xff000000, colour);
     if (edui_donotdraw == 0) {
         NuRndrLine2di((i32)(slider->base.normalized_value * width + (x + 1)) << 4, y << 3,
                       (i32)(slider->base.normalized_value * width + (x + 1)) << 4, (y + height - 1) << 3, item->colours[item->highlighted],

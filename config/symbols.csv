@@ -9664,7 +9664,7 @@ address,symbol,size,ctype
 0x618850,?EduiRndrLineRect2di@@YAXHHHHHPAUnumtl_s@@@Z,40,
 0x618880,_EduiDrawLineRect,80,
 0x6188d0,?EduiRndrRectUV2di@@YAXHHHHMMMMHPAUnumtl_s@@@Z,74,
-0x00618920,?EduiDrawGradientSpan@@YAXHHHHIIMM@Z,148,"ordinary private C++ colour-span renderer; native colours ECX/EAX and six stack words"
+0x00618920,?EduiDrawGradientSpan@@YAXHHHHMMHH@Z,148,"ordinary private C++ colour-span renderer; native colours ECX/EAX and six stack words"
 0x6189c0,?EduiDrawGradientGrid@@YAXHHHHMMIIIIH@Z,615,ordinary private source helper; full native CFG extent
 0x618c30,_eduiInitMaterials,418,
 0x618de0,_eduiSetRenderPlane,42,
