@@ -257,6 +257,11 @@ A3 -> B1).
 `det = (a * A) - (b * B) + (c * C);` made `NuMtxInvRSSH` exact. Redundant parentheses around casts also
 move code, but nothing in the source would explain them, so they were not kept. Rule in `idiomfix.py
 I31`.
+Each grouped product adds one entry to the operand table, so grouping every product of a formula alike
+(`(v.x * m00) + (v.y * m10) + (v.z * m20)`) shifts the later pairs step by step: solve the wanted
+residues from `c2trace.py operands` first, then write the whole helper that way (`VuMtxRotateVec`, inlined
+in `EdManipulator::SelectAxis` and `GetAxisLocators`). Vector operators written as members instead of free
+functions shift the pairs of inlined sums as well (`GetAxisLocators`, `EdManMove::Process`).
 
 **I32: a file-static global lets VC8 move loads above its store.** `ed_curr = module; if
 (module->reserved == NULL)`: retail tests through `module` before the store to `ed_curr`, which VC8 does

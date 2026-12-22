@@ -38,6 +38,10 @@ struct __declspec(align(16)) VuVec { // size 0x10
     f32 &Component(i32 index);
     VuVec DividedBy(f32 value) const;
     f32 Dot(const VuVec &other) const;
+    VuVec &operator+=(const VuVec &other);
+    VuVec operator+(const VuVec &other) const;
+    VuVec operator-(const VuVec &other) const;
+    VuVec operator*(f32 scale) const;
 #endif
 };
 

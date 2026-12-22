@@ -69,6 +69,10 @@ source:
   Two address-taken locals used in each of several sibling arms, whose slots retail swaps from one arm
   to the next, were declared in each arm's block: the copies share the two slots in the order of their
   last references (`edanimDoInput`: `special` and `position` per mode).
+- **An address-taken local that shares a slot with a later scalar: the callee is in the same unit.** VC8
+  sees in the callee's body that the address does not outlive the call, so the slot is free afterwards.
+  With the callee in another file of ours the frame is 4 bytes larger. Move the callee into the caller's
+  unit (`NuGetVertexDeclaration` and its slot search `PCVertexDeclarationFindSlot`).
 - **Ternary against if/else.** `x = c ? a : b;` and the if/else that assigns `x` on both arms give
   different slot sharing. When the slots are wrong around a `?:`, try the if/else form
   (`FindNearestGameObject`).

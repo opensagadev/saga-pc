@@ -1215,22 +1215,27 @@ static inline void VuVecScale(VuVec &product, const VuVec &a, f32 scale) {
     product.z = a.z * scale;
 }
 
-inline VuVec operator+(const VuVec &a, const VuVec &b) {
+inline VuVec VuVec::operator+(const VuVec &other) const {
     VuVec sum;
-    VuVecAdd(sum, a, b);
+    VuVecAdd(sum, *this, other);
     return sum;
 }
 
-inline VuVec operator-(const VuVec &a, const VuVec &b) {
+inline VuVec VuVec::operator-(const VuVec &other) const {
     VuVec difference;
-    VuVecSub(difference, a, b);
+    VuVecSub(difference, *this, other);
     return difference;
 }
 
-inline VuVec operator*(const VuVec &a, f32 scale) {
+inline VuVec VuVec::operator*(f32 scale) const {
     VuVec product;
-    VuVecScale(product, a, scale);
+    VuVecScale(product, *this, scale);
     return product;
+}
+
+inline VuVec &VuVec::operator+=(const VuVec &other) {
+    VuVecAdd(*this, *this, other);
+    return *this;
 }
 
 /* Unit-length copy of a direction, as a point (w = 1). */
@@ -3196,7 +3201,7 @@ void EdManipulator::GetAxisLocators(VuVec &origin, VuVec *points, VuMtx *matrix)
     points[2].y += length;
     points[3].z += length;
     points[4] = (points[1] + points[2]) * 0.5f;
-    points[5] = (points[3] + points[1]) * 0.5f;
+    points[5] = (points[1] + points[3]) * 0.5f;
     points[6] = (points[2] + points[3]) * 0.5f;
     if (matrix != NULL) {
         for (i32 index = 0; index < 8; index++) {
@@ -3204,9 +3209,7 @@ void EdManipulator::GetAxisLocators(VuVec &origin, VuVec *points, VuMtx *matrix)
         }
     }
     for (i32 index = 0; index < 8; index++) {
-        points[index].x += origin.x;
-        points[index].y += origin.y;
-        points[index].z += origin.z;
+        points[index] += origin;
     }
 }
 
@@ -8149,15 +8152,9 @@ i32 EdManMove::Process(EdInputContext &input, ClassObjectList &objects) {
                 case 1:
                 case 2:
                 case 3: {
-                    f32 amount = VuVecDot(first, delta);
+                    f32 amount = first.Dot(delta);
                     if (amount != 0.0f) {
-                        VuVec offset = first * amount;
-                        f32 x = position.x;
-                        f32 y = position.y;
-                        f32 z = position.z;
-                        position.x = x + offset.x;
-                        position.y = y + offset.y;
-                        position.z = z + offset.z;
+                        position += first * amount;
                         moved = 1;
                     }
                     break;
@@ -8165,20 +8162,14 @@ i32 EdManMove::Process(EdInputContext &input, ClassObjectList &objects) {
                 case 4:
                 case 5:
                 case 6: {
-                    f32 amount = VuVecDot(delta, first);
+                    f32 amount = first.Dot(delta);
                     if (amount != 0.0f) {
-                        VuVec offset = first * amount;
-                        position.x += offset.x;
-                        position.y += offset.y;
-                        position.z += offset.z;
+                        position += first * amount;
                         moved = 1;
                     }
-                    amount = VuVecDot(delta, second);
+                    amount = second.Dot(delta);
                     if (amount != 0.0f) {
-                        VuVec offset = second * amount;
-                        position.x += offset.x;
-                        position.y += offset.y;
-                        position.z += offset.z;
+                        position += second * amount;
                         moved = 1;
                     }
                     break;
