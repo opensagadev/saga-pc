@@ -1064,7 +1064,7 @@ extern "C" i32 *GizSpinner_GetBestBoltTarget(GIZMOSET *, f32 *, NUVEC *result_po
     for (i32 index = 0; index < set->count; ++index, set = &world->gizmo_sys->sets[spinner_gizmotype_id]) {
         GIZMO *gizmo = &set->gizmos[index];
         GIZSPINNER_s *spinner = &world->spinners[index];
-        if (spinner->flags == 0 ||
+        if (((!spinner->flags) & GIZSPINNER_FLAG_VALID) != 0 ||
             (spinner->flags & (GIZSPINNER_FLAG_INACTIVE | GIZSPINNER_FLAG_HIDDEN | GIZSPINNER_FLAG_INVISIBLE)) != 0 ||
             (spinner->state_flags & SPINNER_STATE_PUSHABLE) != 0 || spinner->position.x < minimum.x || spinner->position.x > maximum.x ||
             spinner->position.z < minimum.z || spinner->position.z > maximum.z) {
@@ -1081,14 +1081,14 @@ extern "C" i32 *GizSpinner_GetBestBoltTarget(GIZMOSET *, f32 *, NUVEC *result_po
             tangent.x = NuTrigTable[tangent_angle >> 1];
             tangent.z = NuTrigTable[((tangent_angle + 0x4000) >> 1) & 0x7fff];
             NUVEC facing;
-            f32 absolute_dot;
+            f32 alignment;
             if (directional == 0) {
                 NuVecRotateY(&facing, &v001, NuAtan2D(spinner->position.x - position->x, spinner->position.z - position->z));
-                absolute_dot = SpinnerFabs(facing.z * tangent.z + facing.x * tangent.x);
+                alignment = SpinnerFabs(facing.z * tangent.z + facing.x * tangent.x);
             } else {
-                absolute_dot = SpinnerFabs(direction->z * tangent.z + direction->x * tangent.x);
+                alignment = SpinnerFabs(direction->z * tangent.z + direction->x * tangent.x);
             }
-            if (!(absolute_dot > NuTrigTable[0x3000])) {
+            if (!(alignment > NuTrigTable[0x3000])) {
                 continue;
             }
             NUVEC delta;
@@ -1115,7 +1115,7 @@ extern "C" i32 *GizSpinner_GetBestBoltTarget(GIZMOSET *, f32 *, NUVEC *result_po
                 continue;
             }
             NuVecRotateY(&delta, &v001, NuAtan2D(target_position.x - position->x, target_position.z - position->z));
-            f32 alignment = delta.x * aim.x + delta.z * aim.z;
+            alignment = delta.x * aim.x + delta.z * aim.z;
             if (!(alignment > best_alignment)) {
                 continue;
             }
