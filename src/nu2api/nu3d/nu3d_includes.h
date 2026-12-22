@@ -856,7 +856,7 @@ typedef struct nudisplay_list_s {            // size 0x90
     u8 *clip_used[2];                        // 0x30
     u8 unknown_0038[0xc];                    // 0x38
     NUVEC4 *clip_bounds;                     // 0x44
-    u8 *visibility_flags;                    // 0x48
+    i8 *visibility_flags;                    // 0x48
     u32 material_count;                      // 0x4c
     NUMTL **display_materials;               // 0x50
     struct nudisplaylist_s **material_lists; // 0x54

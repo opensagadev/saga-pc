@@ -22084,7 +22084,7 @@ extern "C" {
             return 0;
         }
         NUDISPLAY_SPECIAL *special = handle->display_special;
-        if (special->wind_scale != 0) {
+        if (handle->display_special->wind_scale != 0) {
             WindShear(&wind_matrix, matrix, special->wind_scale, special->wind_speed);
             matrix = &wind_matrix;
         }
@@ -22120,17 +22120,19 @@ extern "C" {
         }
         PC_DISPLAY_CLIP_OBJECT *object;
         if (special->clip_range[0] != 0.0f) {
-            i32 lod = 0;
             if (PCSpecialForcedLOD != 0) {
+                i32 lod = 0;
                 while (special->clip_range[lod] != 0.0f && lod != PCSpecialForcedLOD) {
                     ++lod;
                 }
+                object = &special->clip_objects[lod];
             } else {
+                i32 lod = 0;
                 while (distance < special->clip_range[lod]) {
                     ++lod;
                 }
+                object = &special->clip_objects[lod];
             }
-            object = &special->clip_objects[lod];
         } else {
             object = special->clip_objects;
         }
@@ -22144,7 +22146,6 @@ extern "C" {
         }
         transform_packet = NULL;
         for (u32 i = 0; i < static_cast<u32>(object->material_count); ++i) {
-            NUDISPLAYLISTITEM *first_and_last[3];
             NUMTL *material = scene->display_materials[object->material_ids[i]];
             NUMTL *replacement = NULL;
             if (PCSpecialForcedMaterialTable != NULL && material->override_slot != 0) {
@@ -22173,6 +22174,7 @@ extern "C" {
                     continue;
                 }
                 if (clip != 0) {
+                    NUDISPLAYLISTITEM *first_and_last[3];
                     NUDISPLAYLIST *list = material->display_list;
                     list->scene->render_flags |= 2;
                     list->scene->material_used[(list->scene->render_flags >> 15) & 1][list->material_id / 8] |= 1
@@ -22180,15 +22182,19 @@ extern "C" {
                     RndrStateSetConstAlphaTint(nuspecial_const_alpha_enabled, nuspecial_const_tint_enabled, nuspecial_const_alpha,
                                                &nuspecial_const_tint, material);
                     DisplayListUpdateRenderState(list, &render_state);
-                    i32 shadow_caster = (scene->visibility_flags[special->instance_ix] & 0x20) != 0 && PCSpecialReflectionPass == 0;
+                    i32 shadow_caster = (scene->visibility_flags[special->instance_ix] & 0x20) > 0 && PCSpecialReflectionPass == 0;
                     i32 index = object->item_indices[i];
                     NUDISPLAYLISTITEM *geometry = scene->items + index;
                     DisplayListProcessSpecialItemPC(material, list, geometry, index, first_and_last, matrix, &transform_packet,
                                                     skin_matrices, blend_values, alpha, shadow_caster);
                 }
                 u32 alpha_mode = (material->attribs.word >> 14) & 3;
-                if (shadow_clip != 0 && PCSpecialReflectionPass == 0 && alpha_mode != 1 && alpha_mode != 3) {
-                    for (i32 light_index = 0; light_index < PCSpecialActiveShadowLights; ++light_index) {
+                i32 blended = 0;
+                if (alpha_mode == 1 || alpha_mode == 3) {
+                    blended = 1;
+                }
+                if (shadow_clip != 0 && PCSpecialReflectionPass == 0 && !blended) {
+                    for (i32 light_index = 0; light_index != PCSpecialActiveShadowLights; ++light_index) {
                         PC_SPECIAL_SHADOW_LIGHT *light = PCSpecialShadowLights[light_index];
                         const i32 render_set_count = light->active_render_set_count;
                         i32 visible = PCSpecialShadowClipResultsPresent == 0 ? -1 : PCSpecialShadowClipResults[light_index];
@@ -22196,6 +22202,7 @@ extern "C" {
                             if (((visible >> set) & 1) == 0) {
                                 continue;
                             }
+                            NUDISPLAYLISTITEM *first_and_last[3];
                             NUDISPLAYLIST *list = material->shader.shadow_set > 0 ? &light->render_sets[set].shadow_lists[1]
                                                                                   : &light->render_sets[set].shadow_lists[0];
                             list->scene = scene;
@@ -23617,7 +23624,7 @@ static void DisplayClipFallbackPC(NUDISPLAY_LIST *scene, NUVISIBILITYRESULT *vis
         if (visibility != NULL && visibility->instance_tree_bits != NULL) {
             visible = (visibility->instance_tree_bits[instance_index >> 3] >> (instance_index % 8)) & 1;
         }
-        flags = static_cast<i8>(scene->visibility_flags[instance_index]);
+        flags = scene->visibility_flags[instance_index];
         if (visibility->portal_marker != NULL && PCPortalsEnabled != 0) {
             if ((flags & 8) != 0) {
                 visible = 1;
