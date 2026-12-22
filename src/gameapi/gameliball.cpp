@@ -18163,8 +18163,7 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
         f32 local_max_z;
         f32 local_min_y;
         f32 local_max_y;
-        TERRAIN_PLATFORM *platform;
-        if (group->chunk_type == 1 && (platform = &TERRAIN_GROUP_PLATFORM(group))->scene_object != NULL) {
+        if (group->chunk_type == 1 && TERRAIN_GROUP_MATRIX(group) != NULL) {
             if (TERRAIN_GROUP_MATRIX(group)->m30 > TERRAIN_GROUP_PLATFORM(group).previous_matrix.m30) {
                 local_min_x = min_x - group->origin.x;
                 local_max_x = (f32)((TERRAIN_GROUP_MATRIX(group)->m30 - TERRAIN_GROUP_PLATFORM(group).previous_matrix.m30) * 1.5 + max_x -
@@ -18192,7 +18191,7 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
                 local_min_z = (f32)((TERRAIN_GROUP_MATRIX(group)->m32 - TERRAIN_GROUP_PLATFORM(group).previous_matrix.m32) * 1.5 + min_z -
                                     group->origin.z);
             }
-            if ((platform->flags & TERRAIN_PLATFORM_FLAG_ROTATING) == 0) {
+            if ((TERRAIN_GROUP_PLATFORM(group).flags & TERRAIN_PLATFORM_FLAG_ROTATING) == 0) {
                 if ((local_max_x >= group->bounds_min.x && local_max_y >= group->bounds_min.y && local_max_z >= group->bounds_min.z &&
                      local_min_x <= group->bounds_max.x && local_min_y < group->bounds_max.y && local_min_z < group->bounds_max.z)) {
                     shapes = reinterpret_cast<TERRAIN_SCAN_WORD *>(subset) + 1;
@@ -18212,12 +18211,16 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
                 const f64 dy = ((min_y + max_y) * 0.5 - group->origin.y) * TerI->inverse_object_scale;
                 const f64 dx = (min_x + max_x) * 0.5 - group->origin.x;
                 const f64 dz = (min_z + max_z) * 0.5 - group->origin.z;
+                const f64 reach = group->radius + scan_radius;
                 const f32 distance_sq = dx * dx + dy * dy + dz * dz;
-                if ((group->radius + scan_radius) * (group->radius + scan_radius) > distance_sq) {
+                if (distance_sq < reach * reach) {
                     shapes = reinterpret_cast<TERRAIN_SCAN_WORD *>(subset) + 1;
                     for (i32 remaining = subset[0]; remaining > 0; --remaining, ++shapes) {
+                        if (cursor >= limit) {
+                            continue;
+                        }
                         TERRAIN_POLYGON_INFO *shape = shapes->shape;
-                        if (cursor < limit && TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask) &&
+                        if (TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask) &&
                             ((shape->vertices[0].x > local_min_x || shape->vertices[1].x > local_min_x ||
                               shape->vertices[2].x > local_min_x || shape->vertices[3].x > local_min_x) &&
                              (shape->vertices[0].x < local_max_x || shape->vertices[1].x < local_max_x ||
@@ -18234,27 +18237,29 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
                     shapes = reinterpret_cast<TERRAIN_SCAN_WORD *>(subset) + 1 + subset[0];
                 }
             }
-        } else if ((max_x >= group->bounds_min.x && max_y >= group->bounds_min.y && max_z >= group->bounds_min.z &&
-                    min_x <= group->bounds_max.x && min_y < group->bounds_max.y && min_z < group->bounds_max.z)) {
+        } else {
             local_max_x = max_x - group->origin.x;
             local_min_x = min_x - group->origin.x;
             local_max_y = max_y - group->origin.y;
             local_min_y = min_y - group->origin.y;
             local_max_z = max_z - group->origin.z;
             local_min_z = min_z - group->origin.z;
-            shapes = reinterpret_cast<TERRAIN_SCAN_WORD *>(subset) + 1;
-            for (i32 remaining = subset[0]; remaining > 0; --remaining, ++shapes) {
-                TERRAIN_POLYGON_INFO *shape = shapes->shape;
-                if ((local_max_x >= shape->min_x && shape->max_x > local_min_x && local_max_z >= shape->min_z &&
-                     shape->max_z > local_min_z && local_max_y >= shape->min_y && shape->max_y > local_min_y) &&
-                    cursor < limit && TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
-                    (cursor++)->shape = shape;
-                    ++shape_count;
+            if (max_x >= group->bounds_min.x && max_y >= group->bounds_min.y && max_z >= group->bounds_min.z &&
+                min_x <= group->bounds_max.x && min_y < group->bounds_max.y && min_z < group->bounds_max.z) {
+                shapes = reinterpret_cast<TERRAIN_SCAN_WORD *>(subset) + 1;
+                for (i32 remaining = subset[0]; remaining > 0; --remaining, ++shapes) {
+                    TERRAIN_POLYGON_INFO *shape = shapes->shape;
+                    if ((local_max_x >= shape->min_x && shape->max_x > local_min_x && local_max_z >= shape->min_z &&
+                         shape->max_z > local_min_z && local_max_y >= shape->min_y && shape->max_y > local_min_y) &&
+                        cursor < limit && TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+                        (cursor++)->shape = shape;
+                        ++shape_count;
+                    }
                 }
+            } else {
+                // Skips one extra word after a rejected static group.
+                shapes = reinterpret_cast<TERRAIN_SCAN_WORD *>(subset) + 2 + subset[0];
             }
-        } else {
-            // Skips one extra word after a rejected static group.
-            shapes = reinterpret_cast<TERRAIN_SCAN_WORD *>(subset) + 2 + subset[0];
         }
         if (shape_count != 0) {
             group_header->header.shape_count = (i16)shape_count;
