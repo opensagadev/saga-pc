@@ -9099,68 +9099,67 @@ static i32 routeEditor_AddToRoute(EDAIPATHNODE_s *node, EDAIPATHNODE_s *other) {
 static void pathEditorCreateSpecialRouteData(AIPATH *path, EDAIPATH_s *editor_path, VARIPTR *cursor, VARIPTR *end) {
     i32 route_indices[16] = {0};
     u8 route_members[16][32] = {{0}};
-    i32 slot;
-    for (slot = 0; slot < 16; ++slot) {
-        if (editor_path->routes[slot].flags & 1) {
-            route_indices[slot] = path->route_count;
+    i32 i;
+    i32 j;
+    i32 k;
+    for (i = 0; i < 16; ++i) {
+        if (editor_path->routes[i].flags & 1) {
+            route_indices[i] = path->route_count;
             path->route_count++;
         }
     }
     if (path->route_count == 0) {
     } else {
         EDAIPATHNODE_s *editor_node;
-        i32 route_index;
         path->routes = AISysBufferAlloc(cursor, end, path->route_count * sizeof(AIPATHROUTE));
         memset(path->routes, 0, path->route_count * sizeof(AIPATHROUTE));
-        for (slot = 0; slot < 16; ++slot) {
+        for (i = 0; i < 16; ++i) {
             AIPATHROUTE *route;
             i32 name_length;
-            if (!(editor_path->routes[slot].flags & 1)) {
+            if (!(editor_path->routes[i].flags & 1)) {
                 continue;
             }
-            route = &path->routes[route_indices[slot]];
-            name_length = strlen(editor_path->routes[slot].name);
+            route = &path->routes[route_indices[i]];
+            name_length = strlen(editor_path->routes[i].name);
             if ((name_length != 0)) {
                 route->name = AISysBufferAlloc(cursor, end, name_length + 1);
-                strcpy(route->name, editor_path->routes[slot].name);
+                strcpy(route->name, editor_path->routes[i].name);
             }
-            route->character_masks[0] = editor_path->routes[slot].user_mask;
+            route->character_masks[0] = editor_path->routes[i].user_mask;
             if (route->character_masks[0] & (1ull << 63)) {
                 route->character_masks[0] = 0xffffffffffffffff;
             }
-            route->character_masks[1] = editor_path->routes[slot].user_mask;
+            route->character_masks[1] = editor_path->routes[i].user_mask;
         }
 
         for (editor_node = (EDAIPATHNODE_s *)NuLinkedListGetHead(&editor_path->nodes); editor_node != NULL;
              editor_node = (EDAIPATHNODE_s *)NuLinkedListGetNext(&editor_path->nodes, &editor_node->link)) {
             AIPATHNODE *runtime_node = &path->nodes[editor_node->index];
             if (editor_node->route_mask != 0) {
-                for (slot = 0; slot < 16; ++slot) {
-                    if (editor_node->route_mask & (((u64)1) << slot)) {
-                        runtime_node->route_boundary_mask |= ((u64)1) << route_indices[slot];
+                for (i = 0; i < 16; ++i) {
+                    if (editor_node->route_mask & (((u64)1) << i)) {
+                        runtime_node->route_boundary_mask |= ((u64)1) << route_indices[i];
                     }
                 }
             }
-            for (slot = 0; slot < 8; ++slot) {
-                i32 edge;
-                if (editor_node->connections[slot].node == NULL || editor_node->connections[slot].route_mask == 0) {
+            for (i = 0; i < 8; ++i) {
+                if (editor_node->connections[i].node == NULL || editor_node->connections[i].route_mask == 0) {
                     continue;
                 }
-                for (edge = 0; edge < runtime_node->connection_count; ++edge) {
-                    i32 route_slot;
-                    if (runtime_node->connections[edge]->node_indices[0] != editor_node->connections[slot].node->index &&
-                        runtime_node->connections[edge]->node_indices[1] != editor_node->connections[slot].node->index) {
+                for (j = 0; j < runtime_node->connection_count; ++j) {
+                    if (runtime_node->connections[j]->node_indices[0] != editor_node->connections[i].node->index &&
+                        runtime_node->connections[j]->node_indices[1] != editor_node->connections[i].node->index) {
                         continue;
                     }
-                    for (route_slot = 0; route_slot < 16; ++route_slot) {
-                        if (editor_node->connections[slot].route_mask & (((u64)1) << route_slot)) {
-                            i32 member_route = route_indices[route_slot];
-                            if ((runtime_node->connections[edge]->route_mask & (((u64)1) << member_route)) == 0) {
-                                runtime_node->connections[edge]->route_mask |= ((u64)1) << member_route;
-                                route_members[member_route][runtime_node->connections[edge]->node_indices[0] / 8] |=
-                                    1 << (runtime_node->connections[edge]->node_indices[0] % 8);
-                                route_members[member_route][runtime_node->connections[edge]->node_indices[1] / 8] |=
-                                    1 << (runtime_node->connections[edge]->node_indices[1] % 8);
+                    for (k = 0; k < 16; ++k) {
+                        if (editor_node->connections[i].route_mask & (((u64)1) << k)) {
+                            i32 member_route = route_indices[k];
+                            if ((runtime_node->connections[j]->route_mask & (((u64)1) << member_route)) == 0) {
+                                runtime_node->connections[j]->route_mask |= ((u64)1) << member_route;
+                                route_members[member_route][runtime_node->connections[j]->node_indices[0] / 8] |=
+                                    1 << (runtime_node->connections[j]->node_indices[0] % 8);
+                                route_members[member_route][runtime_node->connections[j]->node_indices[1] / 8] |=
+                                    1 << (runtime_node->connections[j]->node_indices[1] % 8);
                             }
                         }
                     }
@@ -9168,21 +9167,17 @@ static void pathEditorCreateSpecialRouteData(AIPATH *path, EDAIPATH_s *editor_pa
             }
         }
 
-        for (route_index = 0; route_index < path->route_count; ++route_index) {
-            AIPATHROUTE *route = &path->routes[route_index];
-            i32 node;
-            i32 member_index;
+        for (i = 0; i < path->route_count; ++i) {
+            AIPATHROUTE *route = &path->routes[i];
             i32 exit_index;
-            i32 source;
             VARIPTR scratch;
             f32 **distances;
             u8 **next_hops;
-            i32 next_source;
-            for (node = 0; node < path->node_count; ++node) {
-                if (route_members[route_index][node / 8] & (1 << (node % 8))) {
+            for (j = 0; j < path->node_count; ++j) {
+                if (route_members[i][j / 8] & (1 << (j % 8))) {
                     ++route->route_count;
                 }
-                if (path->nodes[node].route_boundary_mask & (((u64)1) << route_indices[route_index])) {
+                if (path->nodes[j].route_boundary_mask & (((u64)1) << route_indices[i])) {
                     ++route->exit_node_count;
                 }
             }
@@ -9198,49 +9193,48 @@ static void pathEditorCreateSpecialRouteData(AIPATH *path, EDAIPATH_s *editor_pa
                 route->exit_nodes = AISysBufferAlloc(cursor, end, route->exit_node_count);
                 memset(route->exit_nodes, 0, route->exit_node_count);
             }
-            member_index = 0;
+            k = 0;
             exit_index = 0;
-            for (node = 0; node < path->node_count; ++node) {
-                route->node_routes[node] = 0xff;
-                if (!(route_members[route_index][node / 8] & (1 << (node % 8)))) {
+            for (j = 0; j < path->node_count; ++j) {
+                route->node_routes[j] = 0xff;
+                if (!(route_members[i][j / 8] & (1 << (j % 8)))) {
                     continue;
                 }
-                path->nodes[node].route_membership_mask |= ((u64)1) << route_indices[route_index];
-                route->node_routes[node] = member_index;
-                route->node_directions[member_index] = node;
-                if (path->nodes[node].route_boundary_mask & (((u64)1) << route_indices[route_index])) {
-                    route->exit_nodes[exit_index++] = node;
+                path->nodes[j].route_membership_mask |= ((u64)1) << route_indices[i];
+                route->node_routes[j] = k;
+                route->node_directions[k] = j;
+                if (path->nodes[j].route_boundary_mask & (((u64)1) << route_indices[i])) {
+                    route->exit_nodes[exit_index++] = j;
                 }
-                ++member_index;
+                ++k;
             }
             if (route->route_count == 0) {
                 continue;
             }
             route->route_nodes = AISysBufferAlloc(cursor, end, route->route_count * sizeof(u8 *));
             memset(route->route_nodes, 0, route->route_count * sizeof(u8 *));
-            for (source = 0; source < route->route_count; ++source) {
-                route->route_nodes[source] = AISysBufferAlloc(cursor, end, route->route_count);
-                memset(route->route_nodes[source], 0, route->route_count);
+            for (j = 0; j < route->route_count; ++j) {
+                route->route_nodes[j] = AISysBufferAlloc(cursor, end, route->route_count);
+                memset(route->route_nodes[j], 0, route->route_count);
             }
             // The distance and full-node next-hop tables are temporary. Keep their
             // allocations beyond the persistent route data without advancing it.
             scratch = *cursor;
-            distances = pathEditorCalculateDistanceTable(path, ((u64)1) << route_index, &scratch, end);
+            distances = pathEditorCalculateDistanceTable(path, ((u64)1) << i, &scratch, end);
             if (distances == NULL) {
                 continue;
             }
             next_hops = AISysBufferAlloc(&scratch, end, path->node_count * sizeof(u8 *));
             memset(next_hops, 0, path->node_count * sizeof(u8 *));
-            for (next_source = 0; next_source < path->node_count; ++next_source) {
-                next_hops[next_source] = AISysBufferAlloc(&scratch, end, path->node_count);
-                memset(next_hops[next_source], 0, path->node_count);
+            for (j = 0; j < path->node_count; ++j) {
+                next_hops[j] = AISysBufferAlloc(&scratch, end, path->node_count);
+                memset(next_hops[j], 0, path->node_count);
             }
-            pathEditorPopulateRouteMatrix(path, (i32)(((u64)1) << route_index), distances, next_hops);
-            for (source = 0; source < route->route_count; ++source) {
-                i32 destination;
-                for (destination = 0; destination < route->route_count; ++destination) {
-                    route->route_nodes[source][destination] =
-                        next_hops[route->node_directions[source]][route->node_directions[destination]];
+            pathEditorPopulateRouteMatrix(path, (i32)(((u64)1) << i), distances, next_hops);
+            for (j = 0; j < route->route_count; ++j) {
+                for (k = 0; k < route->route_count; ++k) {
+                    route->route_nodes[j][k] =
+                        next_hops[route->node_directions[j]][route->node_directions[k]];
                 }
             }
         }
