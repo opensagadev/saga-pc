@@ -15791,7 +15791,7 @@ extern "C" i32 RendererArenaIndexCount = 0;
 /* Extrudes the silhouette of a queued cylinder along the light offset into arena quads: ten edges of a capsule outline
  * when bit 0 of the record is set, otherwise the four edges of a box. */
 extern "C" void NuRndrArenaAddCylinderVolume(PC_SHADOW_CYLINDER *cylinder, PC_HG_SHADOW_PACKET *packet, NUVEC *offset) {
-    NUVEC axis[3];
+    NUVEC axis[8];
     NUVEC4 v[32];
     NUVEC4 centre;
     NUVEC length;
@@ -16106,9 +16106,7 @@ extern "C" NUVEC NuRndrShadowDirections[8] = {0};
 extern "C" void NuRndrArenaAddEllipsoidVolume(NUVEC *axes, PC_HG_SHADOW_PACKET *packet, NUVEC *offset, f32 near_value, f32 far_value) {
     NUVEC4 v[32];
     NUVEC4 centre;
-    NUVEC axis[3];
-    NUVEC local;
-    f32 scale[3];
+    NUVEC axis[8];
     i32 i;
 
     v[4].x = axes[0].x;
@@ -16140,9 +16138,9 @@ extern "C" void NuRndrArenaAddEllipsoidVolume(NUVEC *axes, PC_HG_SHADOW_PACKET *
     axis[2].x = v[2].x - centre.x;
     axis[2].y = v[2].y - centre.y;
     axis[2].z = v[2].z - centre.z;
-    scale[0] = NuFdiv(1.0f, NuFsqrt((axis[0].x * axis[0].x) + (axis[0].y * axis[0].y) + (axis[0].z * axis[0].z)));
-    scale[1] = NuFdiv(1.0f, NuFsqrt(axis[1].x * axis[1].x + axis[1].y * axis[1].y + axis[1].z * axis[1].z));
-    scale[2] = NuFdiv(1.0f, NuFsqrt(axis[2].x * axis[2].x + axis[2].y * axis[2].y + axis[2].z * axis[2].z));
+    axis[4].x = NuFdiv(1.0f, NuFsqrt((axis[0].x * axis[0].x) + (axis[0].y * axis[0].y) + (axis[0].z * axis[0].z)));
+    axis[4].y = NuFdiv(1.0f, NuFsqrt(axis[1].x * axis[1].x + axis[1].y * axis[1].y + axis[1].z * axis[1].z));
+    axis[4].z = NuFdiv(1.0f, NuFsqrt(axis[2].x * axis[2].x + axis[2].y * axis[2].y + axis[2].z * axis[2].z));
     if ((u32)RendererArenaCount < 250) {
         RendererArenaOffsets[RendererArenaCount] = RendererArenaVertexCount;
         RendererArenaTypes[RendererArenaCount] = 8;
@@ -16150,30 +16148,30 @@ extern "C" void NuRndrArenaAddEllipsoidVolume(NUVEC *axes, PC_HG_SHADOW_PACKET *
     }
     for (i = 0; i < 8; i++) {
         RendererArenaIndexCount += 2;
-        local.x =
+        axis[3].x =
             (NuRndrShadowDirections[i].x * axis[0].x + NuRndrShadowDirections[i].y * axis[0].y + NuRndrShadowDirections[i].z * axis[0].z) *
-            scale[0];
-        local.y =
+            axis[4].x;
+        axis[3].y =
             (NuRndrShadowDirections[i].x * axis[1].x + NuRndrShadowDirections[i].y * axis[1].y + NuRndrShadowDirections[i].z * axis[1].z) *
-            scale[1];
-        local.z =
+            axis[4].y;
+        axis[3].z =
             (NuRndrShadowDirections[i].x * axis[2].x + NuRndrShadowDirections[i].y * axis[2].y + NuRndrShadowDirections[i].z * axis[2].z) *
-            scale[2];
-        v[0].x = axis[0].x * local.x + axis[1].x * local.y + axis[2].x * local.z;
-        v[0].y = axis[0].y * local.x + axis[1].y * local.y + axis[2].y * local.z;
-        v[0].z = axis[0].z * local.x + axis[1].z * local.y + axis[2].z * local.z;
-        local.x = (NuRndrShadowDirections[(i + 1) & 7].x * axis[0].x + NuRndrShadowDirections[(i + 1) & 7].y * axis[0].y +
+            axis[4].z;
+        v[0].x = axis[0].x * axis[3].x + axis[1].x * axis[3].y + axis[2].x * axis[3].z;
+        v[0].y = axis[0].y * axis[3].x + axis[1].y * axis[3].y + axis[2].y * axis[3].z;
+        v[0].z = axis[0].z * axis[3].x + axis[1].z * axis[3].y + axis[2].z * axis[3].z;
+        axis[3].x = (NuRndrShadowDirections[(i + 1) & 7].x * axis[0].x + NuRndrShadowDirections[(i + 1) & 7].y * axis[0].y +
                    NuRndrShadowDirections[(i + 1) & 7].z * axis[0].z) *
-                  scale[0];
-        local.y = (NuRndrShadowDirections[(i + 1) & 7].x * axis[1].x + NuRndrShadowDirections[(i + 1) & 7].y * axis[1].y +
+                  axis[4].x;
+        axis[3].y = (NuRndrShadowDirections[(i + 1) & 7].x * axis[1].x + NuRndrShadowDirections[(i + 1) & 7].y * axis[1].y +
                    NuRndrShadowDirections[(i + 1) & 7].z * axis[1].z) *
-                  scale[1];
-        local.z = (NuRndrShadowDirections[(i + 1) & 7].x * axis[2].x + NuRndrShadowDirections[(i + 1) & 7].y * axis[2].y +
+                  axis[4].y;
+        axis[3].z = (NuRndrShadowDirections[(i + 1) & 7].x * axis[2].x + NuRndrShadowDirections[(i + 1) & 7].y * axis[2].y +
                    NuRndrShadowDirections[(i + 1) & 7].z * axis[2].z) *
-                  scale[2];
-        v[1].x = axis[0].x * local.x + axis[1].x * local.y + axis[2].x * local.z;
-        v[1].y = axis[0].y * local.x + axis[1].y * local.y + axis[2].y * local.z;
-        v[1].z = axis[0].z * local.x + axis[1].z * local.y + axis[2].z * local.z;
+                  axis[4].z;
+        v[1].x = axis[0].x * axis[3].x + axis[1].x * axis[3].y + axis[2].x * axis[3].z;
+        v[1].y = axis[0].y * axis[3].x + axis[1].y * axis[3].y + axis[2].y * axis[3].z;
+        v[1].z = axis[0].z * axis[3].x + axis[1].z * axis[3].y + axis[2].z * axis[3].z;
         v[0].x += centre.x;
         v[0].y += centre.y;
         v[0].z += centre.z;
