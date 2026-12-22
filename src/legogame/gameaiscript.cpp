@@ -6919,6 +6919,7 @@ extern "C" i32 Action_CycleCharacter(AISYS *sys, AISCRIPTPROCESS *processor, AIP
         }
     } else if (single_switch != 0) {
         object->player.pad->buttons_pressed |= GAMEPAD_TOGGLERIGHT;
+        return 1;
     }
     return 1;
 }
