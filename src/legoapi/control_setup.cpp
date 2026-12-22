@@ -1315,12 +1315,13 @@ void PC_CONTROL_SCREEN::Draw(void) {
         label_x = 0.3f;
     }
     DrawText(PcControlText[2], 0.0f, 0.9f, 0.0f, 0x40, 2.0f, 2.0f, 0x80ff2080, 2, 0.0f);
+    f32 pulse_alpha = (f32)(pulse_level * 0.5 + 0.5);
     f32 pulse = (f32)(pulse_level * 0.5 + 0.5);
     if (missing_binding) {
-        missing_colour = ScaleColour(pulse, pulse, 0x800000ff);
+        missing_colour = ScaleColour(pulse, pulse_alpha, 0x800000ff);
     }
-    u32 selected_colour = ScaleColour(pulse, pulse, 0x80c0c0c0);
-    u32 capture_colour = ScaleColour(pulse, pulse, 0x80c0c000);
+    u32 selected_colour = ScaleColour(pulse, pulse_alpha, 0x80c0c0c0);
+    u32 capture_colour = ScaleColour(pulse, pulse_alpha, 0x80c0c000);
     for (i32 r = 0; r < row_count; ++r) {
         PC_CONTROL_ROW *row = &rows[r];
         PC_CONTROL_ITEM *item = row->items;
@@ -1331,11 +1332,11 @@ void PC_CONTROL_SCREEN::Draw(void) {
             player0_colour = 0x80a0a0a0;
             player1_colour = 0x80303030;
         } else {
-            player0_colour = 0x80303030;
             player1_colour = 0x80a0a0a0;
+            player0_colour = 0x80303030;
         }
         if (drop_in) {
-            player0_colour = player1_colour = 0x80a0a0a0;
+            player1_colour = player0_colour = 0x80a0a0a0;
         }
         if (capture_state == 2) {
             if (selected_player == 0) {
@@ -1348,9 +1349,9 @@ void PC_CONTROL_SCREEN::Draw(void) {
         u32 heading1 = 0x80808020;
         if (!drop_in) {
             if (selected_player == 0) {
-                heading0 = ScaleColour(pulse, pulse, heading0);
+                heading0 = ScaleColour(pulse, pulse_alpha, heading0);
             } else {
-                heading1 = ScaleColour(pulse, pulse, heading1);
+                heading1 = ScaleColour(pulse, pulse_alpha, heading1);
             }
         }
         f32 sx;
@@ -1381,10 +1382,10 @@ void PC_CONTROL_SCREEN::Draw(void) {
             if ((((item->flags >> 6) & 1) & ((item->flags >> 5) & 1)) != 0) {
                 continue;
             }
-            u32 binding0 = player0_colour;
-            u32 binding1 = player1_colour;
             u32 label_colour = item->kind == 4 ? 0x80408040 : 0x80408080;
             i32 capturing = 0;
+            u32 binding0 = player0_colour;
+            u32 binding1 = player1_colour;
             if (capture_state != 2) {
                 brightness = (f32)(1.0 + item->pulse * 0.5);
                 if (r == selected_row && index == row->selected) {
@@ -1395,15 +1396,15 @@ void PC_CONTROL_SCREEN::Draw(void) {
                     }
                     label_colour = selected_colour;
                     if (capture_state == 1) {
-                        binding0 = player0_colour;
-                        binding1 = player1_colour;
                         if (selected_player == 0) {
                             binding0 = capture_colour;
+                            binding1 = player1_colour;
                         } else {
                             binding1 = capture_colour;
+                            binding0 = player0_colour;
                         }
-                        label_colour = capture_colour;
                         capturing = 1;
+                        label_colour = capture_colour;
                     }
                 }
             }
@@ -1420,7 +1421,7 @@ void PC_CONTROL_SCREEN::Draw(void) {
                         continue;
                     }
                     f32 intensity = 1.0f;
-                    if (p == selected_player && r == selected_row && index == row->selected) {
+                    if (selected_player == p && r == selected_row && index == row->selected) {
                         intensity = pulse;
                     }
                     if ((item->flags & PC_CONTROL_ITEM_UNBOUND_SELECTED) || p != selected_player) {
@@ -1469,7 +1470,7 @@ void PC_CONTROL_SCREEN::Draw(void) {
                 label_x = 0.0f;
                 y = -0.65f;
             }
-            char formatted[0x70];
+            char formatted[0x80];
             if (item->label == 43) {
                 i32 player = PcInputCapturedPort();
                 char *who = PcControlText[44];
@@ -1495,50 +1496,57 @@ void PC_CONTROL_SCREEN::Draw(void) {
         char *prompt_left = 0;
         char *prompt_right = 0;
         char *prompt_back = 0;
+        i32 capturing_prompt = 0;
         switch (capture_state) {
             case 0:
                 if (!drop_in) {
                     prompt_back = PcControlText[33];
                 }
                 if (ports[selected_player] >= 0) {
-                    PC_CONTROL_ITEM *item = &row->items[row->selected];
-                    if (item->kind == 0) {
+                    if (row->items[row->selected].kind == 0) {
                         if (ItemAllowsBinding(row, row->selected, selected_player)) {
                             prompt_left = PcControlText[25];
                         }
-                    } else if (item->kind == 2) {
+                    } else if (row->items[row->selected].kind == 2) {
                         prompt_left = PcControlText[32];
                     } else {
                         prompt_left = PcControlText[26];
                     }
                 }
-                if (prompt_left) {
-                    QueueText(prompt_left, primary, -0.8f, 0.0f, 0x40, 2.0f, 1.0f, 0x80c0c0c0, 1.0f, 0.54f, 0);
-                }
-                if (prompt_back) {
-                    QueueText(prompt_back, secondary, -0.8f, 0.0f, 0x40, 2.0f, 1.0f, 0x80c0c0c0, 1.0f, 0.54f, 0);
-                }
-                continue;
+                break;
             case 1:
                 prompt_left = PcControlText[4];
+                capturing_prompt = 1;
                 break;
             case 2:
                 prompt_left = PcControlText[5];
+                capturing_prompt = 1;
                 break;
             case 3:
                 prompt_left = PcControlText[28];
                 prompt_right = PcControlText[29];
+                capturing_prompt = 1;
                 break;
             case 4:
                 prompt_left = PcControlText[30];
                 prompt_right = PcControlText[31];
+                capturing_prompt = 1;
                 break;
         }
-        if (prompt_left) {
-            QueueText(prompt_left, primary, -0.8f, 0.0f, 0x40, 2.0f, 1.0f, 0x80c0c0c0, 1.0f, 0.54f, 0);
-        }
-        if (prompt_right) {
-            QueueText(prompt_right, secondary, -0.8f, 0.0f, 0x40, 2.0f, 1.0f, 0x80c0c0c0, 1.0f, 0.54f, 0);
+        if (capturing_prompt) {
+            if (prompt_left) {
+                QueueText(prompt_left, primary, -0.8f, 0.0f, 0x40, 2.0f, 1.0f, 0x80c0c0c0, 1.0f, 0.54f, 0);
+            }
+            if (prompt_right) {
+                QueueText(prompt_right, secondary, -0.8f, 0.0f, 0x40, 2.0f, 1.0f, 0x80c0c0c0, 1.0f, 0.54f, 0);
+            }
+        } else {
+            if (prompt_left) {
+                QueueText(prompt_left, primary, -0.8f, 0.0f, 0x40, 2.0f, 1.0f, 0x80c0c0c0, 1.0f, 0.54f, 0);
+            }
+            if (prompt_back) {
+                QueueText(prompt_back, secondary, -0.8f, 0.0f, 0x40, 2.0f, 1.0f, 0x80c0c0c0, 1.0f, 0.54f, 0);
+            }
         }
     }
     DrawQueuedText(elapsed);
