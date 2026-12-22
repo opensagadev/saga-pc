@@ -1514,8 +1514,8 @@ i32 NetworkObjectManager::ObjectCall(void *instance, i32 call_id, NETMESSAGE mes
         NETMESSAGE outgoing(message);
         outgoing.Prepend16(class_id);
         outgoing.Prepend16(object->id);
-        outgoing.Prepend8(call_id);
-        outgoing.Prepend8(8);
+        outgoing.PrependByte(call_id);
+        outgoing.PrependByte(8);
         if (peer != NULL) {
             if (peer->local) {
                 ((void (*)(void *, NETMESSAGE &))registered_calls[call_id - 1].callback)(instance, message);
@@ -1543,8 +1543,8 @@ i32 NetworkObjectManager::ObjectOwnerCall(void *instance, i32 call_id, NETMESSAG
             NETMESSAGE outgoing(message);
             outgoing.Prepend16(class_id);
             outgoing.Prepend16(object_id);
-            outgoing.Prepend8(call_id);
-            outgoing.Prepend8(8);
+            outgoing.PrependByte(call_id);
+            outgoing.PrependByte(8);
             /* Passes the address of the owner field, not the owner. */
             theTTNetwork.SendEx(outgoing, 3, (V2Peer *)&object->owner, 0, 0);
         }
@@ -1563,8 +1563,8 @@ i32 NetworkObjectManager::ObjectOtherCall(void *instance, i32 call_id, NETMESSAG
             NETMESSAGE outgoing(message);
             outgoing.Prepend16(class_id);
             outgoing.Prepend16(object_id);
-            outgoing.Prepend8(call_id);
-            outgoing.Prepend8(8);
+            outgoing.PrependByte(call_id);
+            outgoing.PrependByte(8);
             theTTNetwork.BroadcastEx(outgoing, 3);
         }
         result = 1;
@@ -1593,7 +1593,7 @@ i32 NetReplicator::SerialiseObject(EdStream &stream, V2Peer *peer, const EdClass
                                    i16 *class_mapping) {
     u8 member_data[256];
     memset(member_data, 0, sizeof(member_data));
-    for (EdRef *member = object_class->members.first; member != NULL; member = member->next) {
+    for (EdRef *member = object_class->members.first; member != NULL; member = member->Next()) {
         if (member->attributes & EDREF_ATTR_CLASS) {
             EdClass *member_class = theRegistry.GetClass(member->type_id);
             void *member_object = member->GetMemberObject(object);
@@ -1649,7 +1649,7 @@ i32 NetSimpleReplicator::AllowPush(const EdClass *, const void *, ReplicatorData
 }
 
 void NetChangedReplicator::CheckSumObject(const EdClass *object_class, const void *object, u32 &checksum) const {
-    for (EdRef *member = object_class->members.first; member != NULL; member = member->next) {
+    for (EdRef *member = object_class->members.first; member != NULL; member = member->Next()) {
         if (member->attributes & EDREF_ATTR_CLASS) {
             EdClass *member_class = theRegistry.GetClass(member->type_id);
             void *member_object = member->GetMemberObject((void *)object);
@@ -1725,7 +1725,7 @@ i32 NetPredictor::SerialiseObject(EdStream &stream, V2Peer *peer, const EdClass 
     } member_data;
 
     u8 continuity_break = (replication_group >> 3) & 1;
-    for (EdRef *member = object_class->members.first; member != NULL; member = member->next) {
+    for (EdRef *member = object_class->members.first; member != NULL; member = member->Next()) {
         if (member->attributes & EDREF_ATTR_CLASS) {
             EdClass *member_class = theRegistry.GetClass(member->type_id);
             void *member_object = member->GetMemberObject(object);
@@ -1791,7 +1791,7 @@ i32 NetPredictor::DoPrediction(const EdClass *object_class, void *object, Replic
         i8 char_value;
     } member_data;
 
-    for (EdRef *member = object_class->members.first; member != NULL; member = member->next) {
+    for (EdRef *member = object_class->members.first; member != NULL; member = member->Next()) {
         if (member->attributes & EDREF_ATTR_CLASS) {
             object_class = theRegistry.GetClass(member->type_id);
             void *member_object = member->GetMemberObject(object);

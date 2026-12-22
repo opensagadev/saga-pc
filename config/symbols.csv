@@ -7201,7 +7201,7 @@ address,symbol,size,ctype
 0x5c1360,?Nu3dIncludesFabs@@YAMM@Z,18,
 0x5c1380,_NuFdiv,54,"f32 __cdecl(f32,f32)"
 0x5c13c0,_RenderPostASin,320,i16 __cdecl(f32)
-0x5c1500,?Nu3dIncludesACos@@YAMM@Z,27,
+0x5c1500,?Nu3dIncludesACos@@YAFM@Z,27,
 0x5c1520,?Nu3dIncludesVecZero@@YAXPAUnuvec_s@@@Z,11,
 0x5c1530,?Nu3dIncludesMtxFlipZ@@YAXPAUnumtx_s@@@Z,49,
 0x5c1570,_fun_005c1570,129,"void __cdecl(NUVEC *,NUVEC4 *)"
@@ -7209,7 +7209,7 @@ address,symbol,size,ctype
 0x5c1660,?Nu3dIncludesVuVecCopy@@YAXAAUVuVec@@ABU1@@Z,23,
 0x5c1680,?OccluderVertexSet@@YAXPAUNUVEC4@@MMMM@Z,28,"void private (NUVEC4 *vertex EAX, f32 x, f32 y, f32 z, f32 w)"
 0x5c16a0,?Nu3dIncludesVuVecSetOrigin@@YAXAAUVuVec@@@Z,16,
-0x5c16b0,?Nu3dIncludesVuVecAdd@@YA?AUVuVec@@ABU1@0@Z,29,
+0x5c16b0,?Nu3dIncludesVecAdd@@YAXAAUnuvec_s@@ABU1@1@Z,29,
 0x5c16d0,?Nu3dIncludesVecSub@@YAXAAUnuvec_s@@ABU1@1@Z,29,
 0x5c16f0,?Nu3dIncludesVuVecScale@@YA?AUVuVec@@ABU1@M@Z,29,
 0x5c1710,?Nu3dIncludesVecNeg@@YAXPAUnuvec_s@@PBU1@@Z,23,"void __cdecl(NUVEC *,const NUVEC *)"
@@ -7238,7 +7238,7 @@ address,symbol,size,ctype
 0x5c1c20,?LengthSq@NUVEC4@@QBEMXZ,33,"f32 __thiscall NUVEC4::LengthSq() const"
 0x5c1c50,?Cross@NUVEC4@@QAEXABU1@0@Z,22,"void __thiscall NUVEC4::Cross(const NUVEC4 &a,const NUVEC4 &b)"
 0x5c1c70,?Dot@NUVEC4@@QBEMABU1@@Z,35,"f32 __thiscall NUVEC4::Dot(const NUVEC4 &other) const"
-0x5c1ca0,_fun_005c1ca0,31,
+0x5c1ca0,??4VuVec@@QAEAAU0@ABU0@@Z,31,
 0x5c1cc0,??GNUVEC4@@QBE?AU0@XZ,42,"NUVEC4 __thiscall NUVEC4::operator-() const"
 0x5c1cf0,??XNUVEC4@@QAEAAU0@M@Z,33,"NUVEC4 &__thiscall NUVEC4::operator*=(f32 scale)"
 0x5c1d20,??_0NUVEC4@@QAEAAU0@M@Z,45,"NUVEC4 &__thiscall NUVEC4::operator/=(f32 scale)"
@@ -8911,12 +8911,12 @@ address,symbol,size,ctype
 0x604c50,_NuHGobjGetPOI,49,"NUHGOBJ_POI *__cdecl(NUHGOBJ_EVAL *, u8)"
 0x604c90,_fun_00604c90,6,
 0x604ca0,_fun_00604ca0,15,
-0x604cb0,_fun_00604cb0,18,
-0x604cd0,_fun_00604cd0,20,
-0x604cf0,_fun_00604cf0,19,
-0x604d10,_fun_00604d10,18,
-0x604d30,_fun_00604d30,20,
-0x604d50,_fun_00604d50,19,
+0x604cb0,??0POST_VERTEX_SHADER_CACHE_ENTRY@@QAE@PBKPAUPC_TEXTURE_RESOURCE@@@Z,18,
+0x604cd0,??8POST_VERTEX_SHADER_CACHE_ENTRY@@QBE_NABU0@@Z,20,
+0x604cf0,??4POST_VERTEX_SHADER_CACHE_ENTRY@@QAEAAU0@ABU0@@Z,19,
+0x604d10,??0POST_PIXEL_SHADER_CACHE_ENTRY@@QAE@PBKPAUPC_TEXTURE_RESOURCE@@@Z,18,
+0x604d30,??8POST_PIXEL_SHADER_CACHE_ENTRY@@QBE_NABU0@@Z,20,
+0x604d50,??4POST_PIXEL_SHADER_CACHE_ENTRY@@QAEAAU0@ABU0@@Z,19,
 0x00604d70,?c_str@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEPBDXZ,14,
 0x00604d80,?capacity@?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QBEIXZ,19,
 0x00604da0,?size@?$vector@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QBEIXZ,19,
@@ -9038,7 +9038,7 @@ address,symbol,size,ctype
 0x609c40,_fun_00609c40,111,
 0x00609cb0,??D?$_Vector_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QBEAAUPOST_VERTEX_SHADER_CACHE_ENTRY@@XZ,37,
 0x00609ce0,??9?$_Vector_const_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QBE_NABV01@@Z,41,
-0x00609d10,??C?$_Vector_iterator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@QBEPAUPOST_VERTEX_SHADER_CACHE_ENTRY@@XZ,37,
+0x00609d10,??D?$_Vector_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QBEAAUPOST_PIXEL_SHADER_CACHE_ENTRY@@XZ,37,
 0x00609d40,??9?$_Vector_const_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QBE_NABV01@@Z,41,
 0x00609d70,??0?$_String_val@DV?$allocator@D@std@@@std@@QAE@ABV01@@Z,5,
 0x00609d80,??0?$_Vector_val@UPOST_VERTEX_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@std@@@std@@IAE@V?$allocator@UPOST_VERTEX_SHADER_CACHE_ENTRY@@@1@@Z,5,
@@ -9250,8 +9250,8 @@ address,symbol,size,ctype
 0x60e8b0,?Update@TTNetwork@@QAEXXZ,79,
 0x60e900,?ProcessEvenWhenPaused@TTNetwork@@UAEXPAUThingProcessData@@@Z,159,
 0x60e9a0,??0?$CSList@VNetTransportEntry@@@@QAE@XZ,13,
-0x60e9b0,_fun_0060e9b0,3,
-0x60e9c0,_fun_0060e9c0,3,
+0x60e9b0,?First@?$CSList@VV2Peer@@@@QAEPAVV2Peer@@XZ,3,
+0x60e9c0,?Next@?$CSListLink@VV2Peer@@@@QAEPAVV2Peer@@XZ,3,
 0x60e9d0,??0NetLogFile@@QAE@XZ,13,
 0x60e9e0,?Flush@NetLogFile@@QAEHXZ,124,
 0x60ea60,?UnreadU8Copy@NETMESSAGE@@QAEXABE@Z,35,
@@ -9310,11 +9310,11 @@ address,symbol,size,ctype
 0x60ffd0,?SetHostGameData@V2SessionManager@@QAEXPBHH@Z,52,
 0x610010,?Log@V2SessionManager@@SAXPBDZZ,107,
 0x610080,?VerifyStrings@V2SessionManager@@UAEHPAPAE0HPAE@Z,71,
-0x6100d0,??0V2HostList@@QAE@XZ,13,
-0x6100e0,?GetCount@V2HostList@@QAEHXZ,4,
-0x6100f0,??0V2PeerList@@QAE@XZ,13,
-0x610100,?Remove@V2PeerList@@QAEXPAVV2Peer@@@Z,68,
-0x610150,?GetCount@V2PeerList@@QAEHXZ,4,
+0x6100d0,??0?$CSList@VNetHost@@@@QAE@XZ,13,
+0x6100e0,?Count@?$CSList@VNetHost@@@@QAEHXZ,4,
+0x6100f0,??0?$CSList@VV2Peer@@@@QAE@XZ,13,
+0x610100,?Remove@?$CSList@VV2Peer@@@@QAEXPAVV2Peer@@@Z,68,
+0x610150,?Count@?$CSList@VV2Peer@@@@QAEHXZ,4,
 0x610160,??0V2PendingList@@QAE@XZ,13,
 0x610170,??0V2ClosingList@@QAE@XZ,13,
 0x610180,?Reset@V2SessionManager@@QAEXXZ,104,
@@ -9475,7 +9475,7 @@ address,symbol,size,ctype
 0x612df0,?ReceiveStopMessage@NetworkObjectManager@@QAEXAAUNETMESSAGE@@ABVV2Peer@@@Z,71,
 0x612e40,?GetPeerStatus@NetworkObjectManager@@QAEHXZ,177,
 0x612f00,_fun_00612f00,3,
-0x612f10,_fun_00612f10,3,
+0x612f10,?Next@?$CSListLink@VEdRef@@@@QAEPAVEdRef@@XZ,3,
 0x612f20,??0?$CSListLink@VNetReplicator@@@@QAE@XZ,20,
 0x612f40,?Next@?$CSListLink@VNetReplicator@@@@QAEPAVNetReplicator@@XZ,3,
 0x612f50,??0?$CSList@VNetReplicator@@@@QAE@XZ,13,
@@ -10258,9 +10258,9 @@ address,symbol,size,ctype
 0x6343d0,??_EEdControl@@UAEPAXI@Z,,COFF weak alias of ??_GEdControl@@UAEPAXI@Z; no independent body
 0x6343d0,??_GEdControl@@UAEPAXI@Z,35,native scalar-deleting dtor exactVTidentity
 0x634400,??2EdStringControl@@SAPAXI@Z,18,
-0x634420,??1EdStringControl@@UAE@XZ,7,identical rtlhelper COMDAT copy kept by the linker; owner of this unlabelled copy not verified
+0x634420,??1?$EdValueControl@H@@UAE@XZ,7,
 0x634430,??2EdColourControl@@SAPAXI@Z,18,
-0x634450,_fun_00634450,7,
+0x634450,??1?$EdValueControl@M@@UAE@XZ,7,
 0x634460,??2EdVectorControl@@SAPAXI@Z,18,
 0x634480,??2EdMatrixControl@@SAPAXI@Z,18,
 0x6344a0,??2EdEnumControl@@SAPAXI@Z,18,
@@ -12350,8 +12350,8 @@ address,symbol,size,ctype
 0x6b8400,?DividedBy@VuVec@@QBE?AU1@M@Z,57,
 0x6b8440,?Dot@VuVec@@QBEMABU1@@Z,35,
 0x6b8470,?SetScale@VuMtx@@QAEXABUVuVec@@@Z,91,
-0x6b84d0,_fun_006b84d0,12,
-0x6b84e0,_fun_006b84e0,29,
+0x6b84d0,??AVuMtx@@QAEAAUVuVec@@H@Z,12,
+0x6b84e0,??DVuMtx@@QBE?AU0@ABU0@@Z,29,
 0x6b8500,_fun_006b8500,1,
 0x6b8510,_EdDrawSetVertexColour,108,
 0x6b8580,_EdDrawAddXYZ,51,
@@ -12363,7 +12363,7 @@ address,symbol,size,ctype
 0x6b8630,?Allocate@MemoryBuffer@@QAEPAXIIH@Z,82,
 0x6b8690,??0EdString@@QAE@XZ,9,
 0x6b86a0,?GetText@EdString@@QAEPADXZ,13,
-0x6b86b0,_fun_006b86b0,4,
+0x6b86b0,?GetVersion@EdStream@@QAEHXZ,4,
 0x6b86c0,?Close@EdFileInputStream@@QAEXXZ,11,
 0x6b86d0,??1EdFileInputStream@@UAE@XZ,7,
 0x6b86e0,?Close@EdFileOutputStream@@QAEXXZ,8,
@@ -12459,7 +12459,7 @@ address,symbol,size,ctype
 0x6b8ef0,??_EEdSubSystem@@UAEPAXI@Z,,COFF weak alias of ??_GEdSubSystem@@UAEPAXI@Z; no independent body
 0x6b8ef0,??_GEdSubSystem@@UAEPAXI@Z,11,native scalar-deleting dtor exactVTidentity
 0x6b8f00,_fun_006b8f00,5,
-0x6b8f10,_fun_006b8f10,4,
+0x6b8f10,?IsEditorOwned@SceneObject@@QAEHXZ,4,
 0x6b8f20,??2EdClassObjectNameControl@@SAPAXI@Z,18,
 0x6b8f40,??1SceneObjectHelper@@UAE@XZ,33,
 0x6b8f70,??2SplineObject@@SAPAXI@Z,18,
@@ -12631,7 +12631,7 @@ address,symbol,size,ctype
 0x6bdb50,?cbButton@PlaceableNameControl@@SAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,455,
 0x6bdd20,?Process@PlaceableNameControl@@UAEXAAUEdInputContext@@@Z,194,
 0x6bddf0,?Render@PlaceableNameControl@@UAEXXZ,1,
-0x6bde00,??1PropertyMenu@@QAE@XZ,68,
+0x6bde00,?Destroy@PropertyMenu@@QAEXXZ,68,
 0x6bde50,?ContainsObject@PropertyMenu@@QAEHAAUClassObject@@@Z,63,
 0x6bde90,?ContainsObject@PropertyMenu@@QAEHPAX@Z,46,
 0x6bdec0,?AddObject@PropertyMenu@@QAEXAAUClassObject@@@Z,46,
@@ -12860,7 +12860,7 @@ address,symbol,size,ctype
 0x6c2080,??_EEdMatrixControl@@UAEPAXI@Z,,COFF weak alias of ??_GEdMatrixControl@@UAEPAXI@Z; no independent body
 0x6c2080,??_GEdMatrixControl@@UAEPAXI@Z,46,
 0x6c20b0,??0EdTool@@QAE@XZ,29,
-0x6c20d0,_fun_006c20d0,5,
+0x6c20d0,??1PropertyMenu@@QAE@XZ,5,
 0x6c20e0,?InsertSorted@PropertyMenuList@@QAEXPAVPropertyMenu@@@Z,77,
 0x6c2130,??0CursorTool@@QAE@XZ,29,
 0x6c2150,?GetName@CursorTool@@UAEPBDXZ,6,
@@ -12918,7 +12918,7 @@ address,symbol,size,ctype
 0x6c3190,?IsInList@ClassObjectList@@QAEHPAUEdClass@@@Z,40,
 0x6c31c0,??0EdClassObjectNameControl@@QAE@XZ,20,
 0x6c31e0,??3EdClassObjectNameControl@@SAXPAX@Z,18,
-0x6c3200,_fun_006c3200,7,
+0x6c3200,??1EdStringControl@@UAE@XZ,7,
 0x6c3210,??_EEdClassObjectNameControl@@UAEPAXI@Z,,COFF weak alias of ??_GEdClassObjectNameControl@@UAEPAXI@Z; no independent body
 0x6c3210,??_GEdClassObjectNameControl@@UAEPAXI@Z,35,
 0x6c3240,?Update@EdInputContext@@QAEXPAUnucamera_s@@PAUFRAME_PAD@@M_N@Z,2104,

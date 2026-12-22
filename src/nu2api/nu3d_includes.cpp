@@ -866,6 +866,12 @@ static f32 Nu3dIncludesFabs(f32 f) {
     return rv;
 }
 
+extern "C" i16 RenderPostASin(f32 sin);
+
+static i16 Nu3dIncludesACos(f32 cosine) {
+    return 0x4000 - RenderPostASin(cosine);
+}
+
 extern "C" {
 
     i16 RenderPostASin(f32 sin) {
@@ -934,6 +940,12 @@ static void Nu3dIncludesVecSub(NUVEC &difference, const NUVEC &a, const NUVEC &b
     difference.z = a.z - b.z;
 }
 
+static void Nu3dIncludesVecAdd(NUVEC &sum, const NUVEC &a, const NUVEC &b) {
+    sum.x = a.x + b.x;
+    sum.y = a.y + b.y;
+    sum.z = a.z + b.z;
+}
+
 static inline void OccluderVertexSet(NUVEC4 *vertex, f32 x, f32 y, f32 z, f32 w) {
     vertex->x = x;
     vertex->y = y;
@@ -945,6 +957,11 @@ static void Nu3dIncludesVecNeg(NUVEC *destination, const NUVEC *source) {
     destination->x = -source->x;
     destination->y = -source->y;
     destination->z = -source->z;
+}
+
+inline VuVec &VuVec::operator=(const VuVec &other) {
+    Nu3dIncludesVuVecCopy(*this, other);
+    return *this;
 }
 
 /* Unit-length copy of a direction, as a point (w = 1). */
@@ -15332,7 +15349,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                 }
                 if (parameters->directional) {
                     f32 dot = NuVecDot(&parameters->direction, &direction.xyz);
-                    f32 angle = (i16)(0x4000 - RenderPostASin(dot)) * 0.005493164f;
+                    f32 angle = Nu3dIncludesACos(dot) * 0.005493164f;
                     if (angle < parameters->direction_near_angle) {
                         brightness += 128.0f * parameters->direction_far_scale;
                     } else if (!(angle > parameters->direction_far_angle)) {
@@ -15366,7 +15383,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                 }
                 if (parameters->directional) {
                     f32 dot = NuVecDot(&parameters->direction, &direction.xyz);
-                    f32 angle = (i16)(0x4000 - RenderPostASin(dot)) * 0.005493164f;
+                    f32 angle = Nu3dIncludesACos(dot) * 0.005493164f;
                     if (angle < parameters->direction_near_angle) {
                         brightness += 128.0f * parameters->direction_far_scale;
                     } else if (!(angle > parameters->direction_far_angle)) {
@@ -15401,7 +15418,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                     }
                     if (parameters->directional) {
                         f32 dot = NuVecDot(&parameters->direction, &direction.xyz);
-                        f32 angle = (i16)(0x4000 - RenderPostASin(dot)) * 0.005493164f;
+                        f32 angle = Nu3dIncludesACos(dot) * 0.005493164f;
                         if (angle < parameters->direction_near_angle) {
                             brightness += 128.0f * parameters->direction_far_scale;
                         } else if (!(angle > parameters->direction_far_angle)) {
@@ -15436,7 +15453,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                     }
                     if (parameters->directional) {
                         f32 dot = NuVecDot(&parameters->direction, &direction.xyz);
-                        f32 angle = (i16)(0x4000 - RenderPostASin(dot)) * 0.005493164f;
+                        f32 angle = Nu3dIncludesACos(dot) * 0.005493164f;
                         if (angle < parameters->direction_near_angle) {
                             brightness += 128.0f * parameters->direction_far_scale;
                         } else if (!(angle > parameters->direction_far_angle)) {
@@ -15471,7 +15488,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                     }
                     if (parameters->directional) {
                         f32 dot = NuVecDot(&parameters->direction, &direction.xyz);
-                        f32 angle = (i16)(0x4000 - RenderPostASin(dot)) * 0.005493164f;
+                        f32 angle = Nu3dIncludesACos(dot) * 0.005493164f;
                         if (angle < parameters->direction_near_angle) {
                             brightness += 128.0f * parameters->direction_far_scale;
                         } else if (!(angle > parameters->direction_far_angle)) {
@@ -15506,7 +15523,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                     }
                     if (parameters->directional) {
                         f32 dot = NuVecDot(&parameters->direction, &direction.xyz);
-                        f32 angle = (i16)(0x4000 - RenderPostASin(dot)) * 0.005493164f;
+                        f32 angle = Nu3dIncludesACos(dot) * 0.005493164f;
                         if (angle < parameters->direction_near_angle) {
                             brightness += 128.0f * parameters->direction_far_scale;
                         } else if (!(angle > parameters->direction_far_angle)) {
@@ -15541,7 +15558,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                     }
                     if (parameters->directional) {
                         f32 dot = NuVecDot(&parameters->direction, &direction.xyz);
-                        f32 angle = (i16)(0x4000 - RenderPostASin(dot)) * 0.005493164f;
+                        f32 angle = Nu3dIncludesACos(dot) * 0.005493164f;
                         if (angle < parameters->direction_near_angle) {
                             brightness += 128.0f * parameters->direction_far_scale;
                         } else if (!(angle > parameters->direction_far_angle)) {
@@ -15576,7 +15593,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                     }
                     if (parameters->directional) {
                         f32 dot = NuVecDot(&parameters->direction, &direction.xyz);
-                        f32 angle = (i16)(0x4000 - RenderPostASin(dot)) * 0.005493164f;
+                        f32 angle = Nu3dIncludesACos(dot) * 0.005493164f;
                         if (angle < parameters->direction_near_angle) {
                             brightness += 128.0f * parameters->direction_far_scale;
                         } else if (!(angle > parameters->direction_far_angle)) {
@@ -17639,8 +17656,8 @@ NUVEC *PC_POST_SHADOW_VECTOR::Normalize(NUVEC *out) const {
 extern "C" i32 NuDynamicLightTestShadowExtrusions(PCFrustumClipSet *light, const VuVec *first, const VuVec *second) {
     VuVec second_copy;
     __declspec(align(16)) VuVec first_copy;
-    Nu3dIncludesVuVecCopy(second_copy, *second);
-    Nu3dIncludesVuVecCopy(first_copy, *first);
+    second_copy = *second;
+    first_copy = *first;
     return light->TestBoxes(&first_copy.xyz, &second_copy.xyz);
 }
 
@@ -17663,12 +17680,8 @@ extern "C" i32 NuDynamicLightTestShadowExtrusionsExtent(PCFrustumClipSet *light,
     middle.x = center->x;
     middle.y = center->y;
     middle.z = center->z;
-    minimum.x = middle.x - size.x;
-    minimum.y = middle.y - size.y;
-    minimum.z = middle.z - size.z;
-    maximum.x = size.x + middle.x;
-    maximum.y = size.y + middle.y;
-    maximum.z = size.z + middle.z;
+    Nu3dIncludesVecSub(minimum, middle, size);
+    Nu3dIncludesVecAdd(maximum, size, middle);
     return light->TestBoxes(&minimum, &maximum);
 }
 
@@ -22215,7 +22228,7 @@ void DrawAlphaImage(i32 rows, i32 cols, NUMTL *material, i32 use_pixel_offsets, 
                 if (parameters->directional) {
                     {
                         f32 dot = NuVecDot(&parameters->direction, &direction.xyz);
-                        f32 angle = (i16)(0x4000 - RenderPostASin(dot)) * 0.0054931640625;
+                        f32 angle = Nu3dIncludesACos(dot) * 0.0054931640625;
                         if (angle < parameters->direction_near_angle) {
                             brightness += parameters->direction_far_scale * 128.0;
                         } else if (!(angle > parameters->direction_far_angle)) {
@@ -22258,7 +22271,7 @@ void DrawAlphaImage(i32 rows, i32 cols, NUMTL *material, i32 use_pixel_offsets, 
             if (parameters->directional) {
                 {
                     f32 dot = NuVecDot(&parameters->direction, &direction.xyz);
-                    f32 angle = (i16)(0x4000 - RenderPostASin(dot)) * 0.0054931640625;
+                    f32 angle = Nu3dIncludesACos(dot) * 0.0054931640625;
                     if (angle < parameters->direction_near_angle) {
                         brightness += parameters->direction_far_scale * 128.0;
                     } else if (!(angle > parameters->direction_far_angle)) {
@@ -23844,12 +23857,8 @@ void PC_SPECIAL_SHADOW_LIGHT::RenderSceneShadow(NUGSCN *scene) {
                 center.z = scene->portal_boxes[instance].center.z;
                 VuVec minimum;
                 VuVec maximum;
-                minimum.x = center.x - extent.x;
-                minimum.y = center.y - extent.y;
-                minimum.z = center.z - extent.z;
-                maximum.x = center.x + extent.x;
-                maximum.y = center.y + extent.y;
-                maximum.z = center.z + extent.z;
+                Nu3dIncludesVecSub(minimum.xyz, center.xyz, extent.xyz);
+                Nu3dIncludesVecAdd(maximum.xyz, center.xyz, extent.xyz);
                 if (reinterpret_cast<PCFrustumClipSet *>(this)->TestBox(&minimum.xyz, &maximum.xyz, set)) {
                     for (i32 material_index = 0; material_index < object->material_count; ++material_index) {
                         NUMTL *material = scene->materials[object->material_ids[material_index]];

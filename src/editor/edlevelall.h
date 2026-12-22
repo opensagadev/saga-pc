@@ -449,6 +449,11 @@ class EdStream { // size 0x20
 
     EdStream(MemoryBuffer *buffer);
     i32 GetMode();
+
+    i32 GetVersion() {
+        return version;
+    }
+
     i32 HasFlags(i32 mask);
     void SetMemoryBuffer(MemoryBuffer *buffer);
     i32 SerialiseInt32(i32 &value);

@@ -344,13 +344,6 @@ struct NETMESSAGE { // size 0x10
     }
 
     /* Prepend writes go in front of the unread data (used to add headers). */
-    void Prepend8(u8 value) {
-        if (data != NULL) {
-            read_offset--;
-            PCByteCopy(data->GetBytes() + read_offset, &value, 1);
-        }
-    }
-
     void Prepend16(const i16 &value) {
         if (data != NULL) {
             read_offset -= 2;
@@ -419,7 +412,7 @@ extern "C" {
 #endif
 #ifdef __cplusplus
 
-class V2Peer { // size 0x2a0
+class V2Peer : public CSListLink<V2Peer> { // size 0x2a0
   public:
     virtual ~V2Peer();
     virtual void Disconnect();
@@ -428,8 +421,6 @@ class V2Peer { // size 0x2a0
     virtual void unknown_slot_10();
     virtual i32 GetAvailableMessages();
 
-    V2Peer *next;        // 0x004
-    V2Peer *prev;        // 0x008
     u8 local;            // 0x00c
     u8 unknown_0d[3];    // 0x00d
     NetStats stats;      // 0x010
@@ -446,27 +437,6 @@ class V2Peer { // size 0x2a0
 #endif
 
 #ifdef __cplusplus
-
-class V2HostList {
-  public:
-    V2HostList();
-    i32 GetCount();
-
-    V2Peer *head;
-    V2Peer *tail;
-    i32 count;
-};
-
-class V2PeerList {
-  public:
-    V2PeerList();
-    void Remove(V2Peer *peer);
-    i32 GetCount();
-
-    V2Peer *head;
-    V2Peer *tail;
-    i32 count;
-};
 
 /* Listener interface registered with a NetTransporter. The
  * default bodies are emitted at 0x53d1b0-0x53d240 and 0x53d670. */
@@ -1041,27 +1011,27 @@ class V2SessionManager { // size 0x2c0
     void Reset();
     void RemoveAllPeers(i32 reason);
 
-    i32 state;             // 0x004
-    u32 unknown_08[3];     // 0x008
-    char name[0x20];       // 0x014
-    i32 error;             // 0x034
-    i32 host_visibility;   // 0x038
-    i32 num_local_players; // 0x03c
-    i32 slot_mode;         // 0x040
-    i32 local_slot;        // 0x044
-    i32 player_slots[8];   // 0x048
-    f32 timer_68;          // 0x068
-    f32 timer_6c;          // 0x06c
-    u32 unknown_70;        // 0x070
-    f32 timer_74;          // 0x074
-    u8 joining;            // 0x078
-    u8 unknown_79[3];      // 0x079
-    i32 host_lost;         // 0x07c
-    u32 unknown_80;        // 0x080
-    V2Peer *local_peer;    // 0x084
-    V2HostList host_list;  // 0x088
-    V2PeerList peer_list;  // 0x094
-    NetStats stats;        // 0x0a0
+    i32 state;                 // 0x004
+    u32 unknown_08[3];         // 0x008
+    char name[0x20];           // 0x014
+    i32 error;                 // 0x034
+    i32 host_visibility;       // 0x038
+    i32 num_local_players;     // 0x03c
+    i32 slot_mode;             // 0x040
+    i32 local_slot;            // 0x044
+    i32 player_slots[8];       // 0x048
+    f32 timer_68;              // 0x068
+    f32 timer_6c;              // 0x06c
+    u32 unknown_70;            // 0x070
+    f32 timer_74;              // 0x074
+    u8 joining;                // 0x078
+    u8 unknown_79[3];          // 0x079
+    i32 host_lost;             // 0x07c
+    u32 unknown_80;            // 0x080
+    V2Peer *local_peer;        // 0x084
+    CSList<NetHost> host_list; // 0x088
+    CSList<V2Peer> peer_list;  // 0x094
+    NetStats stats;            // 0x0a0
 
     static V2SessionManager *GetInstance() {
         return mpSessionManager;
@@ -1073,7 +1043,7 @@ class V2SessionManager { // size 0x2c0
     }
 
     V2Peer *GetFirstPeer() {
-        return peer_list.head;
+        return peer_list.First();
     }
 
     NetStats *GetStats() {

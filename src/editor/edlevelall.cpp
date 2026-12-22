@@ -307,7 +307,11 @@ class PropertyMenu : public CSListLink<PropertyMenu> { // size 0x78
     i32 object_count;       // 0x70
     i32 order;              // 0x74
 
-    ~PropertyMenu();
+    ~PropertyMenu() {
+        Destroy();
+    }
+
+    void Destroy();
     i32 ContainsObject(ClassObject &object);
     i32 ContainsObject(void *object);
     void AddObject(ClassObject &object);
@@ -555,6 +559,10 @@ class SceneObject : public SpecialObject { // size 0x2c
     SceneObject();
     virtual ~SceneObject();
     virtual Placeable *Clone(i32 attributes) const;
+
+    i32 IsEditorOwned() {
+        return editor_owned;
+    }
 
     i32 editor_owned; // 0x24
     i32 hidden;       // 0x28
@@ -1332,9 +1340,9 @@ inline VuMtx &VuMtx::operator=(const VuMtx &other) {
     return *this;
 }
 
-inline VuMtx operator*(const VuMtx &a, const VuMtx &b) {
+inline VuMtx VuMtx::operator*(const VuMtx &other) const {
     VuMtx product;
-    VuMtxMul(a, b, product);
+    VuMtxMul(*this, other, product);
     return product;
 }
 
@@ -3461,7 +3469,7 @@ void PlaceableNameControl::Render() {
 }
 
 /* Deletes the controls of the menu's items with the menu. */
-PropertyMenu::~PropertyMenu() {
+void PropertyMenu::Destroy() {
     eduicbMenuCloseAllexpanders(menu);
     if (menu != NULL) {
         for (eduiitem_s *item = menu->first; item != NULL; item = item->next) {
@@ -4164,7 +4172,7 @@ void *SceneObjectHelper::GetNextObject(void *object) {
         iteration_object_index = 0;
     }
     if (object != NULL) {
-        if (static_cast<SceneObject *>(object)->editor_owned == 0) {
+        if (static_cast<SceneObject *>(object)->IsEditorOwned() == 0) {
             return owned.First();
         }
         return static_cast<SceneInstance *>(object)->next;
@@ -4184,7 +4192,7 @@ void *SceneObjectHelper::CreateObject(void *, i32, i32) {
 void SceneObjectHelper::DestroyObject(void *object, i32) {
     SceneInstance *instance = static_cast<SceneInstance *>(object);
     theLevelEditor.destroying_objects = 1;
-    if (instance->editor_owned == 0) {
+    if (instance->IsEditorOwned() == 0) {
         return;
     }
     owned.Remove(instance);
@@ -5961,7 +5969,7 @@ EdRef::EdRef(char *type_name, char *member_name, i32 offset, i32 member_size, i3
 /* Writes (or reads) one member description; version 0 streams carry no
  * size. Class-typed members are written with their stream class index. */
 void EdRef::Serialise(EdStream &stream, i32 *class_mapping) {
-    if (stream.version == 0) {
+    if (stream.GetVersion() == 0) {
         stream.SerialiseBuffer(&type_id, sizeof(i32), 1);
         stream.SerialiseString(&name);
         stream.SerialiseBuffer(&member_offset, sizeof(i32), 1);
@@ -8335,10 +8343,10 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
                     movement = length - 1.0f;
                     scale = first * movement + unit;
                     scaling.SetScale(scale);
-                    scaling.GetRow(3).w = 1.0f;
-                    position = transform.GetRow(3);
+                    scaling[3].w = 1.0f;
+                    position = transform[3];
                     transform = scaling * transform;
-                    transform.GetRow(3) = position;
+                    transform[3] = position;
                     break;
                 }
                 case 4:
@@ -8356,10 +8364,10 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
                     movement = length - 1.0f;
                     scale = first * movement + second * movement + unit;
                     scaling.SetScale(scale);
-                    scaling.GetRow(3).w = 1.0f;
-                    position = transform.GetRow(3);
+                    scaling[3].w = 1.0f;
+                    position = transform[3];
                     transform = scaling * transform;
-                    transform.GetRow(3) = position;
+                    transform[3] = position;
                     break;
                 }
                 case 7: {
@@ -8371,10 +8379,10 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
                     VuVecSet(scale, movement, movement, movement, 1.0f);
                     scale = scale + unit;
                     scaling.SetScale(scale);
-                    scaling.GetRow(3).w = 1.0f;
-                    position = transform.GetRow(3);
+                    scaling[3].w = 1.0f;
+                    position = transform[3];
                     transform = scaling * transform;
-                    transform.GetRow(3) = position;
+                    transform[3] = position;
                     break;
                 }
                 default:
@@ -8685,7 +8693,7 @@ void EdClass::Serialise(EdStream &stream, i32 *class_mapping) {
         return;
     }
     stream.SerialiseString(&name);
-    if (stream.version == 0) {
+    if (stream.GetVersion() == 0) {
         i32 version_count;
         stream.SerialiseBuffer(&version_count, sizeof(version_count), 1);
     }
@@ -8706,7 +8714,7 @@ void EdClass::Serialise(EdStream &stream, i32 *class_mapping) {
         }
     }
     if (stream.mode == 1) {
-        if (stream.version < 3) {
+        if (stream.GetVersion() < 3) {
             stream.SerialiseBuffer(&count, sizeof(count), 1);
             for (i32 index = 0; index < count; index++) {
                 EdRef *member = ::new (stream.secondary_buffer->Allocate(sizeof(EdRef))) EdRef;
@@ -9908,7 +9916,7 @@ void EdRegistry::SerialiseObjects(EdStream &stream, EdRegistry *source_registry)
     }
 
     if (stream.mode == 1) {
-        if (stream.version > 3) {
+        if (stream.GetVersion() > 3) {
             stream.SerialiseBuffer(&count, sizeof(count), 1);
             for (index = 0; index < count; index++) {
                 if (stream.BeginBlock("ObjectList") != NULL) {

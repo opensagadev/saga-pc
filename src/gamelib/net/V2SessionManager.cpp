@@ -40,42 +40,6 @@ i32 V2SessionManager::VerifyStrings(u8 **source, u8 **destination, i32 count, u8
     return result;
 }
 
-V2HostList::V2HostList() {
-    head = NULL;
-    tail = NULL;
-    count = 0;
-}
-
-i32 V2HostList::GetCount() {
-    return count;
-}
-
-V2PeerList::V2PeerList() {
-    head = NULL;
-    tail = NULL;
-    count = 0;
-}
-
-void V2PeerList::Remove(V2Peer *peer) {
-    if (peer->next != NULL) {
-        peer->next->prev = peer->prev;
-    } else {
-        tail = peer->prev;
-    }
-    if (peer->prev != NULL) {
-        peer->prev->next = peer->next;
-    } else {
-        head = peer->next;
-    }
-    peer->next = NULL;
-    peer->prev = NULL;
-    --count;
-}
-
-i32 V2PeerList::GetCount() {
-    return count;
-}
-
 V2PendingList::V2PendingList() {
     head = NULL;
     tail = NULL;
@@ -90,10 +54,10 @@ V2ClosingList::V2ClosingList() {
 
 void V2SessionManager::Reset() {
     i32 i;
-    if (host_list.count != 0) {
+    if (host_list.Count() != 0) {
         printf("mHostList\n");
     }
-    if (peer_list.count != 0) {
+    if (peer_list.Count() != 0) {
         printf("mPeerList\n");
     }
     timer_6c = 0.0f;
@@ -110,7 +74,7 @@ void V2SessionManager::Reset() {
 void V2SessionManager::Update() {
     V2Peer *peer;
     stats.totals.Clear();
-    for (peer = peer_list.head; peer != NULL; peer = peer->next) {
+    for (peer = peer_list.First(); peer != NULL; peer = peer->Next()) {
         stats.totals += peer->stats.totals;
     }
     stats.Update();
@@ -120,8 +84,8 @@ void V2SessionManager::RemoveAllPeers(i32 reason) {
     V2Peer *peer;
     V2Peer *next;
     Log("V2SessionManager::RemoveAllPeers() called");
-    for (peer = peer_list.head; peer != NULL; peer = next) {
-        next = peer->next;
+    for (peer = peer_list.First(); peer != NULL; peer = next) {
+        next = peer->Next();
         RemovePeer(peer, reason);
     }
     if (local_peer != NULL) {

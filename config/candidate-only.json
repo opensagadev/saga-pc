@@ -108,16 +108,6 @@
   },
   {
    "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "??D?$_Vector_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QBEAAUPOST_PIXEL_SHADER_CACHE_ENTRY@@XZ",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
-   "symbol": "??C?$_Vector_iterator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@V?$allocator@UPOST_PIXEL_SHADER_CACHE_ENTRY@@@std@@@std@@QBEPAUPOST_PIXEL_SHADER_CACHE_ENTRY@@XZ",
-   "kind": "function"
-  },
-  {
-   "unit": "src/nu2api/nu3d_pc_includes.cpp",
    "symbol": "??$copy_s@U?$char_traits@D@std@@@_Traits_helper@std@@YAPADPADIPBDI@Z",
    "kind": "function"
   },
@@ -252,11 +242,6 @@
    "kind": "function"
   },
   {
-   "unit": "src/gamelib/net/NetworkObjectManager.cpp",
-   "symbol": "?Prepend8@NETMESSAGE@@QAEXE@Z",
-   "kind": "function"
-  },
-  {
    "unit": "src/editor/edlevelall.cpp",
    "symbol": "??2@YAPAXIPAX@Z",
    "kind": "function"
@@ -284,21 +269,6 @@
   {
    "unit": "src/gameapi/rtl.cpp",
    "symbol": "??0?$EdValueControl@M@@QAE@XZ",
-   "kind": "function"
-  },
-  {
-   "unit": "src/gameapi/rtl.cpp",
-   "symbol": "??1?$EdValueControl@H@@UAE@XZ",
-   "kind": "function"
-  },
-  {
-   "unit": "src/gameapi/rtl.cpp",
-   "symbol": "??1?$EdValueControl@M@@UAE@XZ",
-   "kind": "function"
-  },
-  {
-   "unit": "src/editor/edlevelall.cpp",
-   "symbol": "??1?$EdValueControl@M@@UAE@XZ",
    "kind": "function"
   },
   {
@@ -409,16 +379,6 @@
   {
    "unit": "src/editor/edlevelall.cpp",
    "symbol": "??4VuMtx@@QAEAAU0@ABU0@@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/editor/edlevelall.cpp",
-   "symbol": "??4VuVec@@QAEAAU0@ABU0@@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/editor/edlevelall.cpp",
-   "symbol": "??D@YA?AUVuMtx@@ABU0@0@Z",
    "kind": "function"
   },
   {
