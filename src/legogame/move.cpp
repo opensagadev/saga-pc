@@ -6585,6 +6585,7 @@ i32 CanObjSlide(GAMEOBJECT *object, i32 unused_surface) {
 
 i32 StartSlide(GAMEOBJECT *object, i32 check_contact) {
     i32 can_slide;
+    i32 surface;
     i32 result = 0;
     i16 id;
     if (VehicleArea || (object->flags_ef4 & APIOBJECT_IGNORE_SLIDE_TERRAIN) != 0 ||
@@ -6596,7 +6597,8 @@ i32 StartSlide(GAMEOBJECT *object, i32 check_contact) {
         id == id_MINIATTE) {
         return 0;
     }
-    can_slide = CanObjSlide(object, object->floor_surface);
+    surface = object->floor_surface;
+    can_slide = CanObjSlide(object, surface);
     if (((check_contact == 0 || object->ground_flags != 0) && can_slide != 0) ||
         (object->contact_count != 0 && can_slide != 0 && object->collision_position.y > object->contact_position.y &&
          CanObjSlide(object, (i8)object->contact_material[0]) != 0)) {
