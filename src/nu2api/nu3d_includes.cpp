@@ -502,10 +502,18 @@ extern "C" {
         NUGSCN *scene;                      // 0x4
     } SCENE_INGEST_PTR_BLOCK;
 
+    typedef struct SCENE_INGEST_FILE_HEADER { // size 0x8
+        u8 unknown_00[8];                     // 0x0
+    } SCENE_INGEST_FILE_HEADER;
+
+    typedef struct SCENE_INGEST_SCENE_HEADER { // size 0x10
+        i32 version;                           // 0x0
+        u8 unknown_04[0xc];                    // 0x4
+    } SCENE_INGEST_SCENE_HEADER;
+
     typedef struct SCENE_INGEST_FILE {        // size 0x20
-        u8 unknown_00[8];                     // 0x00
-        i32 version;                          // 0x08
-        u8 unknown_0c[0xc];                   // 0x0c
+        SCENE_INGEST_FILE_HEADER file;        // 0x00
+        SCENE_INGEST_SCENE_HEADER header;     // 0x08
         SCENE_INGEST_PTR_BLOCK pointer_block; // 0x18
     } SCENE_INGEST_FILE;
 
@@ -21431,17 +21439,18 @@ extern "C" {
 
     static NUGSCN *NuReadGraphicsData(VARIPTR *buffer, VARIPTR *buffer_end, char *path, SCENE_INGEST_FILE *scene_data) {
         NUGSCN *scene;
+        void *data;
         SCENE_INGEST_TEXTURE_PROGRAM *program;
         i32 version;
         i32 i;
         u32 texture_count;
         u32 end;
         if (scene_data == NULL) {
-            char converted_path[1024];
+            char converted_path[1024 + 1];
             NUFILE file;
             i32 remaining;
             i32 uploaded;
-            NuFileExtConvert(converted_path, path, sizeof(converted_path));
+            NuFileExtConvert(converted_path, path, sizeof(converted_path) - 1);
             file = NuFileOpen(converted_path, 0);
             if (file == 0) {
                 PCAnimationLoadFailureNoOp(path);
@@ -21452,13 +21461,17 @@ extern "C" {
             uploaded = NuGScnUploadGfxDataFromFilePS(buffer, *buffer_end, file);
             remaining -= uploaded;
             buffer->addr = (buffer->addr + 31) & ~31u;
-            scene_data = (SCENE_INGEST_FILE *)buffer->void_ptr;
+            data = buffer->void_ptr;
             buffer->addr += remaining;
-            NuFileRead(file, scene_data, remaining);
+            NuFileRead(file, data, remaining);
             NuFileClose(file);
+        } else {
+            data = scene_data;
         }
-        version = scene_data->version;
-        scene = *(NUGSCN **)NuPtrBlockFix(&scene_data->pointer_block);
+        data = (SCENE_INGEST_FILE_HEADER *)data + 1;
+        version = ((SCENE_INGEST_SCENE_HEADER *)data)->version;
+        data = (SCENE_INGEST_SCENE_HEADER *)data + 1;
+        scene = *(NUGSCN **)NuPtrBlockFix(data);
         if (scene->character_version_selector > 0) {
             if (version < 0 || version > 2) {
                 NuSevereWarning("Your Character version is %d, whereas the Engine only accepts Character versions from %d to %d", version,
@@ -21483,7 +21496,7 @@ extern "C" {
         texture_count = 0;
         for (i = 0; i < scene->num_texture_anims; ++i) {
             end = (u32)scene->texture_animations[i].texture_ids + scene->texture_animations[i].texture_count;
-            if (texture_count < end) {
+            if (end > texture_count) {
                 texture_count = end;
             }
         }
