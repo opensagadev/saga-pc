@@ -187,7 +187,10 @@ void TrafficAnimSys_Configure(WORLDINFO *world, char *config) {
                 matrix.m31 += animation->y_offset;
                 animation->rooms[frame] = -1;
                 room = NuPortalWhichRoom(world->current_gscn, &matrix.translation);
-                if (room >= 0 && room < 64) {
+                if (room >= 64) {
+                    room = -1;
+                }
+                if (room >= 0) {
                     animation->rooms[frame] = (i8)room;
                 }
             }
