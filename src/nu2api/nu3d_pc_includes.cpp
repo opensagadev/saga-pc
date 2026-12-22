@@ -2362,6 +2362,7 @@ extern "C" {
     }
 
     void fun_005f9740(i32 unused, PC_GOBJ_REGISTRY_CHILD *child, PC_EFFECT *effect) {
+        void *locked;
         NURND_VERTEX3D *vertices;
         f32 *indices;
         f32 *index;
@@ -2370,9 +2371,9 @@ extern "C" {
         if (NuWaterVertexBuffer == NULL) {
             PCDeviceCreateVertexBuffer(0x17700, 0x208, 0, 0, &NuWaterVertexBuffer);
         }
-        PCDeviceLockVertexBuffer(child->auxiliary->first_vertex * 0x24, child->vertex_count * 0x24, (void **)&vertices, 0,
-                                 child->vertex_buffer);
+        PCDeviceLockVertexBuffer(child->auxiliary->first_vertex * 0x24, child->vertex_count * 0x24, &locked, 0, child->vertex_buffer);
         PCDeviceLockVertexBuffer(0, 0, (void **)&indices, 0x2000, NuWaterVertexBuffer);
+        vertices = (NURND_VERTEX3D *)locked;
         index = indices;
         for (i = 0; i < child->vertex_count; ++i) {
             NUVEC *position = &vertices[i].position;

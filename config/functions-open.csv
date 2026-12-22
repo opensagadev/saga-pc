@@ -156,7 +156,7 @@ address,name,tried,lead
 0x004d9760,?PodRaceUpdatePod@@YAHPAUracepod_resource_s@@PAUWORLDINFO_s@@@Z,,
 0x004dbbe0,?PodSprint_InitAISpline@@YAXPAUWORLDINFO_s@@PAUPODSPRINT_AI@@PAD@Z,,
 0x004de100,?JediBInitLocator@@YAHPAUWORLDINFO_s@@PAUnuvec_s@@HPAUAILOCATOR@@M@Z,,
-0x004e6000,ResetTrooperCannons,,
+0x004e6000,ResetTrooperCannons,a GIZBUILDIT *buildit local for the non-netclient block (test and three calls): 96.54 to 86.36,"Retail loads buildit into eax for its NULL test (mov eax, [edi] / test) and reuses eax for GizBuildIt_SetToStart in the else arm, so base is then reloaded ([ebp]) for its test; ours folds the buildit test (cmp [edi], 0), keeps the GizmoFindByName result in eax for base, and reloads buildit in the else arm. Ours also puts the 0x30 loop step in eax for the five pointer adds. The buildit load has two uses in retail: a local holding buildit for that block, or a test written so the else arm shares it"
 0x004e8d50,HothBattleE_Panel,,
 0x004e90e0,HothBattle_ManageBackgroundCreatures,,
 0x004e94c0,SpawnMeleeCreatureType,,
@@ -365,7 +365,7 @@ address,name,tried,lead
 0x005f81f0,PCGraphicsInitRenderTexture,,
 0x005f83a0,PCGraphicsRenderTextureFromTexture,,
 0x005f9130,NuTexLoadBmp,,
-0x005f9740,fun_005f9740,,
+0x005f9740,fun_005f9740,"vertex buffer locked into a void *locked and copied into vertices (as index copies indices): group C to D, retail's pointer walk over the vertices (edi += 0x24) loaded after the loop guard, 96.47 to 95.96; a walking vertex pointer copied before the loop: D but six spots (load before the guard)","Order only: retail loads x and z (fld [edi] / fstp / fld [edi+8]) before the fnstcw of the first float-to-int conversion, ours loads z inside it. Statement order of the x and z reads or of the two conversions"
 0x005fac80,NuQFntCreateFromBmp,,
 0x005fb450,PCGraphicsResizePostEffectTextures,,
 0x005fbd80,PcTransformDynamicGeometry,,
