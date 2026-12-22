@@ -364,8 +364,10 @@ void MoveGameCamera(GAMECAMERA *camera) {
     f32 blend;
     f32 angle_blend;
     f32 separation_scale;
-    // How far a nearby walker or dewback lifts the camera, as a fraction.
-    f32 lift;
+    // Work value: each block that uses it says what it holds.
+    f32 scratch_value;
+    // Heading of the vehicles, of the pod sprint camera, of the gunship spline.
+    u16 heading;
     f32 dx;
     f32 dy;
     f32 dz;
@@ -637,16 +639,13 @@ void MoveGameCamera(GAMECAMERA *camera) {
                 blend_duration *= 1.5f;
                 if (WORLD->current_level->cam_pullback_dist > 0.0f) {
                     f32 pullback;
-                    f32 lateral;
                     i32 angle = NuAtan2D(target.x - position.x, target.z - position.z);
                     NUVEC *pullback_direction = &scratch;
                     NUVEC *pullback_offset = &mode_scratch;
                     NuVecSub(&(*pullback_direction), &position, &target);
                     (*pullback_direction).y = 0.0f;
                     NuVecNorm(&(*pullback_direction), &(*pullback_direction));
-                    pullback = 0.0f;
                     if (vehicle_count > 0) {
-                        u16 heading;
                         if (player_count == 2 && vehicle_player[0] && vehicle_player[1]) {
                             heading = player_yaw[0] + RotDiff(player_yaw[0], player_yaw[1]) / player_count;
                         } else if (vehicle_player[0]) {
@@ -655,26 +654,30 @@ void MoveGameCamera(GAMECAMERA *camera) {
                             heading = player_yaw[1];
                         }
                         i = RotDiff(angle, heading);
+                        pullback = 0.0f;
                         if ((camera->sock_position.sock_index == -1 ||
                              (WORLD->sock_sys->socks[camera->sock_position.sock_index].flags & SOCK_FLAG_MISC_2) == 0) &&
                             abs(i) > 0x4000) {
                             pullback = (abs(i) - 0x4000) * (1.0f / 16384.0f);
                         }
+                    } else {
+                        pullback = 0.0f;
                     }
                     camera->pullback_target = SeekLinearF(camera->pullback_target, pullback, FRAMETIME);
                     camera->pullback = SeekValF(camera->pullback, camera->pullback_target, 3.0f);
                     NuVecScale(&(*pullback_offset), &(*pullback_direction), camera->pullback * WORLD->current_level->cam_pullback_dist);
                     NuVecAdd(&position, &position, &(*pullback_offset));
                     NuVecAdd(&target, &target, &(*pullback_offset));
-                    lateral = 0.0f;
+                    // Sideways shift, signed by the side the vehicles head to.
+                    scratch_value = 0.0f;
                     if (vehicle_count > 0 && (camera->sock_position.sock_index == -1 ||
                                               (WORLD->sock_sys->socks[camera->sock_position.sock_index].flags & SOCK_FLAG_MISC_2) == 0)) {
-                        lateral = 1.0f - abs(0x4000 - abs(i)) * (1.0f / 16384.0f);
+                        scratch_value = 1.0f - abs(0x4000 - abs(i)) * (1.0f / 16384.0f);
                         if (i < 0) {
-                            lateral = -lateral;
+                            scratch_value = -scratch_value;
                         }
                     }
-                    camera->lateral_target = SeekLinearF(camera->lateral_target, lateral, FRAMETIME);
+                    camera->lateral_target = SeekLinearF(camera->lateral_target, scratch_value, FRAMETIME);
                     camera->lateral = SeekValF(camera->lateral, camera->lateral_target, 3.0f);
                     NuVecRotateY(&(*pullback_offset), &(*pullback_direction), 0x4000);
                     NuVecScale(&(*pullback_offset), &(*pullback_offset), (0.5f * WORLD->current_level->cam_lateral_dist) * camera->lateral);
@@ -724,7 +727,6 @@ void MoveGameCamera(GAMECAMERA *camera) {
                     target.y = position.y - 0.5f;
                 } else if (WORLD->area != NULL && WORLD->area == PODSPRINT_ADATA) {
                     NUVEC *average;
-                    u16 yaw;
                     NUVEC *floor_probe;
                     f32 floor;
                     f32 countdown = PodSprint_InStartCountdown(WORLD);
@@ -750,21 +752,21 @@ void MoveGameCamera(GAMECAMERA *camera) {
                         NuVecScale(&(*average), &(*average), 1.0f / player_count);
                     }
                     target = *average;
-                    yaw = camera_players[0]->movement_facing_angle;
+                    heading = camera_players[0]->movement_facing_angle;
                     if (player_count == 2) {
-                        yaw += RotDiff(yaw, camera_players[1]->movement_facing_angle) / player_count;
+                        heading += RotDiff(heading, camera_players[1]->movement_facing_angle) / player_count;
                     }
-                    position.x = target.x - NU_SIN_LUT(yaw) * PodCamDist;
+                    position.x = target.x - NU_SIN_LUT(heading) * PodCamDist;
                     position.y = target.y + CamPodSprintHeight;
-                    position.z = target.z - NU_COS_LUT(yaw) * PodCamDist;
+                    position.z = target.z - NU_COS_LUT(heading) * PodCamDist;
                     if (countdown <= 0.0f) {
                         i = player_roll[0];
                         if (player_count == 2) {
                             i += RotDiff((u16)i, (u16)player_roll[1]) / player_count;
                         }
-                        yaw += (i32)(i * CamPodSprintRollScale);
-                        target.x = position.x + NU_SIN_LUT(yaw) * PodCamDist;
-                        target.z = position.z + NU_COS_LUT(yaw) * PodCamDist;
+                        heading += (i32)(i * CamPodSprintRollScale);
+                        target.x = position.x + NU_SIN_LUT(heading) * PodCamDist;
+                        target.z = position.z + NU_COS_LUT(heading) * PodCamDist;
                     }
                     floor_probe = &mode_scratch;
                     (*floor_probe).x = position.x;
@@ -833,14 +835,14 @@ void MoveGameCamera(GAMECAMERA *camera) {
                                 landspeeder_lookahead = CamWalkerLift * 0.5;
                             }
                             // Nearness of the walker, 0 at the radius; then eased.
-                            lift = 1.0f - NuFsqrt(walker_distance_sq) / CamWalkerRadius;
-                            lift = MAX(0.0f, lift);
-                            lift = 1.0f - (1.0f + NU_SIN_LUT(((i32)(lift * 32768.0f + 16384.0f)))) * 0.5f;
+                            scratch_value = 1.0f - NuFsqrt(walker_distance_sq) / CamWalkerRadius;
+                            scratch_value = MAX(0.0f, scratch_value);
+                            scratch_value = 1.0f - (1.0f + NU_SIN_LUT(((i32)(scratch_value * 32768.0f + 16384.0f)))) * 0.5f;
                             offset = &mode_scratch;
                             NuVecSub(&(*offset), &position, &target);
                             NuVecNorm(&(*offset), &(*offset));
-                            NuVecScale(&(*offset), &(*offset), lift * landspeeder_lookahead);
-                            position.y += lift * landspeeder_lookahead;
+                            NuVecScale(&(*offset), &(*offset), scratch_value * landspeeder_lookahead);
+                            position.y += scratch_value * landspeeder_lookahead;
                             position.x += (*offset).x;
                             position.z += (*offset).z;
                             near_walker = landspeeder_lookahead != 0.0f;
@@ -850,11 +852,11 @@ void MoveGameCamera(GAMECAMERA *camera) {
                         if (FindNearestGameObject(&position, NULL, 0, CamWalkerRadius, 0.0f, -1, id_DEWBACK, -1, &walker_distance_sq, 0,
                                                   NULL) != NULL) {
                             NUVEC *offset = &mode_scratch;
-                            lift = 1.0f - NuFsqrt(walker_distance_sq) / CamDewbackRadius;
+                            scratch_value = 1.0f - NuFsqrt(walker_distance_sq) / CamDewbackRadius;
                             NuVecSub(&(*offset), &position, &target);
                             NuVecNorm(&(*offset), &(*offset));
-                            NuVecScale(&(*offset), &(*offset), lift * CamDewbackLift);
-                            position.y += lift * CamDewbackLift;
+                            NuVecScale(&(*offset), &(*offset), scratch_value * CamDewbackLift);
+                            position.y += scratch_value * CamDewbackLift;
                             position.x += (*offset).x;
                             position.z += (*offset).z;
                         }
@@ -862,20 +864,20 @@ void MoveGameCamera(GAMECAMERA *camera) {
                 }
                 if (TATOOINEE_LDATA != NULL && WORLD->current_level == TATOOINEE_LDATA && landspeeder_lookahead == 0.0f) {
                     f32 magnitude;
-                    f32 blend;
                     f32 scale;
                     NUVEC *offset = &mode_scratch;
                     Players_AveragePos(&scratch, NULL);
                     NuVecSub(&(*offset), &rail_position, &scratch);
                     magnitude = NuVecMagSqr(&(*offset));
-                    blend = 0.0f;
+                    // How far the camera has left the rail.
+                    scratch_value = 0.0f;
                     if (player2 == NULL) {
-                        blend = magnitude / 125.0f;
-                        if (blend > 0.75f) {
-                            blend = 0.6f;
+                        scratch_value = magnitude / 125.0f;
+                        if (scratch_value > 0.75f) {
+                            scratch_value = 0.6f;
                         }
                     }
-                    scale = 1.0f + NU_SIN_LUT(((i32)(blend * 16384.0f + 32768.0f + 16384.0f)));
+                    scale = 1.0f + NU_SIN_LUT(((i32)(scratch_value * 16384.0f + 32768.0f + 16384.0f)));
                     NuVecScale(&(*offset), &(*offset), scale);
                     (*offset).y = 0.0f;
                     NuVecSub(&position, &position, &(*offset));
@@ -885,7 +887,6 @@ void MoveGameCamera(GAMECAMERA *camera) {
                 }
                 if (WORLD->current_level->cam_tilt != 0.0f && camera->mode == camera->previous_mode) {
                     i32 total;
-                    f32 scale;
                     NuVecRotateY(&direction, &v001, camera->input_yaw);
                     total = 0;
                     i = 0;
@@ -897,20 +898,22 @@ void MoveGameCamera(GAMECAMERA *camera) {
                         }
                         ++i;
                     } while (i < player_count);
-                    scale = WORLD->current_level->cam_tilt;
+                    // Tilt per unit of summed player roll.
+                    scratch_value = WORLD->current_level->cam_tilt;
                     if (player_count > 1) {
-                        scale *= 1.0f / player_count;
+                        scratch_value *= 1.0f / player_count;
                     }
-                    roll_hint = (i32)(total * scale);
+                    roll_hint = (i32)(total * scratch_value);
                     roll_hint_valid = 1;
                     roll_seek_override = 1.0f;
                     roll_override = -1;
                 }
                 if (BonusWinner != -1) {
                     NUVEC *offset = &mode_scratch;
-                    f32 distance = NuVecDist(&position, &target, &(*offset));
+                    // Distance from the target to the camera.
+                    scratch_value = NuVecDist(&position, &target, &(*offset));
                     NuVecNorm(&(*offset), &(*offset));
-                    NuVecScale(&(*offset), &(*offset), distance * 0.666f);
+                    NuVecScale(&(*offset), &(*offset), scratch_value * 0.666f);
                     NuVecAdd(&position, &target, &(*offset));
                 }
             }
@@ -1043,17 +1046,18 @@ void MoveGameCamera(GAMECAMERA *camera) {
         }
 
         case GAMECAM_MODE_GUNSHIP: {
-            u16 yaw;
             NUVEC *offset;
-            f32 spline_position =
+            f32 ahead_position;
+            // Position along the gunship spline.
+            scratch_value =
                 (GamePlayTimer.time_elapsed + (LevFlag.gunship.progress == GUNSHIP_PROGRESS_LATE ? CamTitlesBonusTime : 6.0f)) / 100.0f;
-            f32 ahead_position = spline_position;
-            if (spline_position > CamTitlesSplineEnd) {
+            ahead_position = scratch_value;
+            if (scratch_value > CamTitlesSplineEnd) {
                 LevFlag.gunship.secondary = 1;
-                spline_position = CamTitlesSplineEnd;
+                scratch_value = CamTitlesSplineEnd;
             }
 
-            PointAlongSpline(WORLD->sock_sys->socks[0].mid, spline_position, &target, &yaw, NULL, 0);
+            PointAlongSpline(WORLD->sock_sys->socks[0].mid, scratch_value, &target, &heading, NULL, 0);
 
             if (ahead_position > 1.0f) {
                 ahead_position = 1.0f;
@@ -1061,7 +1065,7 @@ void MoveGameCamera(GAMECAMERA *camera) {
             PointAlongSpline(WORLD->sock_sys->socks[0].mid, ahead_position, &ahead, NULL, NULL, 0);
 
             // The spline's direction, then turned to point across it.
-            NuVecRotateY(&direction, &v001, yaw);
+            NuVecRotateY(&direction, &v001, heading);
             GunshipANorm = direction;
             NuVecRotateY(&direction, &direction, 0x4000);
             offset = &mode_scratch;
@@ -1154,20 +1158,20 @@ void MoveGameCamera(GAMECAMERA *camera) {
     if (camera->mode != previous_mode && camera->blend_time >= camera->blend_duration) {
         camera->position = position;
     } else {
-        f32 seek;
         if (camera->blend_time < camera->blend_duration) {
             position.x = camera->blend_start_position.x + (position.x - camera->blend_start_position.x) * blend;
             position.y = camera->blend_start_position.y + (position.y - camera->blend_start_position.y) * blend;
             position.z = camera->blend_start_position.z + (position.z - camera->blend_start_position.z) * blend;
         }
-        seek = position_seek * FRAMETIME;
-        if (seek > 1.0f) {
-            seek = 1.0f;
+        // Fraction of the way to the wanted position this frame.
+        scratch_value = position_seek * FRAMETIME;
+        if (scratch_value > 1.0f) {
+            scratch_value = 1.0f;
         }
-        seek *= CamStopBlend;
-        camera->position.x += (position.x - camera->position.x) * seek;
-        camera->position.y += (position.y - camera->position.y) * seek;
-        camera->position.z += (position.z - camera->position.z) * seek;
+        scratch_value *= CamStopBlend;
+        camera->position.x += (position.x - camera->position.x) * scratch_value;
+        camera->position.y += (position.y - camera->position.y) * scratch_value;
+        camera->position.z += (position.z - camera->position.z) * scratch_value;
     }
     camera->desired_position = position;
     camera->target = target;
@@ -1254,10 +1258,11 @@ void MoveGameCamera(GAMECAMERA *camera) {
         if (shared_count > 0) {
             NuMtxSetIdentity(&camera->mtx);
             if (shared_count > 1) {
-                f32 scale = 1.0f / shared_count;
-                NuVecScale(NUMTX_GET_ROW_VEC(&orientation, 0), NUMTX_GET_ROW_VEC(&orientation, 0), scale);
-                NuVecScale(NUMTX_GET_ROW_VEC(&orientation, 1), NUMTX_GET_ROW_VEC(&orientation, 1), scale);
-                NuVecScale(NUMTX_GET_ROW_VEC(&orientation, 2), NUMTX_GET_ROW_VEC(&orientation, 2), scale);
+                // Averages the vehicles' axes.
+                scratch_value = 1.0f / shared_count;
+                NuVecScale(NUMTX_GET_ROW_VEC(&orientation, 0), NUMTX_GET_ROW_VEC(&orientation, 0), scratch_value);
+                NuVecScale(NUMTX_GET_ROW_VEC(&orientation, 1), NUMTX_GET_ROW_VEC(&orientation, 1), scratch_value);
+                NuVecScale(NUMTX_GET_ROW_VEC(&orientation, 2), NUMTX_GET_ROW_VEC(&orientation, 2), scratch_value);
                 NuVecNorm(NUMTX_GET_ROW_VEC(&orientation, 0), NUMTX_GET_ROW_VEC(&orientation, 0));
                 NuVecNorm(NUMTX_GET_ROW_VEC(&orientation, 1), NUMTX_GET_ROW_VEC(&orientation, 1));
                 NuVecNorm(NUMTX_GET_ROW_VEC(&orientation, 2), NUMTX_GET_ROW_VEC(&orientation, 2));
@@ -1288,16 +1293,17 @@ void MoveGameCamera(GAMECAMERA *camera) {
             if (camera->judder_time > 0.0f) {
                 i32 phase = (i32)(((((((i32)(camera->judder_duration / 0.333f)) + 1) * 360) * 0x10000) / 360) *
                                   ((camera->judder_duration - camera->judder_time) / camera->judder_duration));
-                f32 amount = (camera->judder_time / camera->judder_duration) * ((546.0f * camera->judder_duration) * NU_SIN_LUT(phase));
+                // Judder angle.
+                scratch_value = (camera->judder_time / camera->judder_duration) * ((546.0f * camera->judder_duration) * NU_SIN_LUT(phase));
                 if (camera->judder_reverse) {
-                    amount = -amount;
+                    scratch_value = -scratch_value;
                 }
                 if (camera->judder_axis == 0) {
-                    NuMtxPreRotateX(&camera->render_mtx, ((u16)(((i32)(amount)))));
+                    NuMtxPreRotateX(&camera->render_mtx, ((u16)(((i32)(scratch_value)))));
                 } else if (camera->judder_axis == 1) {
-                    NuMtxPreRotateY(&camera->render_mtx, ((u16)(amount)));
+                    NuMtxPreRotateY(&camera->render_mtx, ((u16)(scratch_value)));
                 } else {
-                    NuMtxPreRotateZ(&camera->render_mtx, ((u16)(amount)));
+                    NuMtxPreRotateZ(&camera->render_mtx, ((u16)(scratch_value)));
                 }
             }
         }
