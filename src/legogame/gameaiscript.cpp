@@ -3785,38 +3785,39 @@ extern "C" i32 Action_SnapToLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPA
         if (object == NULL && packet != NULL && packet->owner != NULL && packet->owner->objptr != NULL) {
             object = packet->owner->objptr;
         }
-        if (object != NULL) {
-            locator = object->ai_packet.locator;
-            if (name != NULL) {
-                if (indexed && object->player_index != -1) {
-                    sprintf(locator_name, "%s_%d", name, object->player_index);
-                } else if (personal && object->character_data != NULL) {
-                    sprintf(locator_name, "%s_%s", name, object->character_data->name);
-                } else if (random_count != 0) {
-                    sprintf(locator_name, "%s_%d", name, NuRand(NULL) % random_count);
-                } else {
-                    sprintf(locator_name, name);
-                }
-                locator = AIPathFindLocator(sys, locator_name);
+        if (object == NULL) {
+            return 1;
+        }
+        locator = object->ai_packet.locator;
+        if (name != NULL) {
+            if (indexed && object->player_index != -1) {
+                sprintf(locator_name, "%s_%d", name, object->player_index);
+            } else if (personal && object->character_data != NULL) {
+                sprintf(locator_name, "%s_%s", name, object->character_data->name);
+            } else if (random_count != 0) {
+                sprintf(locator_name, "%s_%d", name, NuRand(NULL) % random_count);
+            } else {
+                sprintf(locator_name, name);
             }
-            if (locator != NULL) {
-                object->position = locator->position;
-                object->movement_angle = locator->rotation;
-                object->facing_angle = locator->rotation;
-                object->movement_facing_angle = locator->rotation;
-                object->ai_packet.path_info = locator->path_info;
-                object->collision_position = object->position;
-                object->initial_position = object->position;
-                plr_lastpos = object->collision_position;
-                object->start_position = object->collision_position;
-                object->respawn_position = object->position;
-                object->last_safe_position = object->position;
-                object->ai_update_position = object->position;
-                object->velocity = v000;
-                InitSurfaceInfo(object);
-                if (check_terrain != 0) {
-                    SetObjOnSurface(object, 0);
-                }
+            locator = AIPathFindLocator(sys, locator_name);
+        }
+        if (locator != NULL) {
+            object->position = locator->position;
+            object->movement_angle = locator->rotation;
+            object->facing_angle = locator->rotation;
+            object->movement_facing_angle = locator->rotation;
+            object->ai_packet.path_info = locator->path_info;
+            object->collision_position = object->position;
+            object->initial_position = object->position;
+            plr_lastpos = object->collision_position;
+            object->start_position = object->collision_position;
+            object->respawn_position = object->position;
+            object->last_safe_position = object->position;
+            object->ai_update_position = object->position;
+            object->velocity = v000;
+            InitSurfaceInfo(object);
+            if (check_terrain != 0) {
+                SetObjOnSurface(object, 0);
             }
         }
     }
@@ -3983,48 +3984,47 @@ extern "C" i32 Action_SetDoomedEscapeLocator(AISYS *system, AISCRIPTPROCESS *pro
     random_count = 0;
     take_damage = 0;
     object = NULL;
-    if (!first_time) {
-        return 1;
-    }
-    if (packet != NULL && packet->owner != NULL && packet->owner->objptr != NULL) {
-        object = packet->owner->objptr;
-    }
-    if (param_count == 0) {
-        return 1;
-    }
-    for (index = 0; index < param_count; ++index) {
-        value = NuStrIStr(params[index], "character=");
-        if (value != NULL) {
-            lookup = GetNamedGameObjectCallback != NULL ? GetNamedGameObjectCallback(system, value + 10) : NULL;
-            object = lookup != NULL ? lookup->owner : NULL;
-        } else if ((value = NuStrIStr(params[index], "name")) != NULL) {
-            name = value + 5;
-        } else if (NuStrIStr(params[index], "personal") != NULL) {
-            personal = 1;
-        } else if (NuStrIStr(params[index], "indexed") != NULL) {
-            indexed = 1;
-        } else if (NuStrIStr(params[index], "take_damage") != NULL) {
-            take_damage = 1;
-        } else if ((value = NuStrIStr(params[index], "random")) != NULL) {
-            random_count = (i32)(AIParamToFloat(processor, value + 9));
+    if (first_time) {
+        if (packet != NULL && packet->owner != NULL && packet->owner->objptr != NULL) {
+            object = packet->owner->objptr;
         }
-    }
-    if (object != NULL) {
-        object->flags_ef0 &= ~APIOBJECT_DOOMED_ESCAPE_TAKE_DAMAGE;
-        object->doomed_escape_locator = NULL;
-        if (name != NULL) {
-            if (indexed && object->player_index != -1) {
-                sprintf(locator_name, "%s_%d", name, object->player_index);
-            } else if (personal && object->character_data != NULL) {
-                sprintf(locator_name, "%s_%s", name, object->character_data->name);
-            } else if (random_count != 0) {
-                sprintf(locator_name, "%s_%d", name, NuRand(NULL) % random_count);
-            } else {
-                sprintf(locator_name, name);
+        if (param_count == 0) {
+            return 1;
+        }
+        for (index = 0; index < param_count; ++index) {
+            value = NuStrIStr(params[index], "character=");
+            if (value != NULL) {
+                lookup = GetNamedGameObjectCallback != NULL ? GetNamedGameObjectCallback(system, value + 10) : NULL;
+                object = lookup != NULL ? lookup->owner : NULL;
+            } else if ((value = NuStrIStr(params[index], "name")) != NULL) {
+                name = value + 5;
+            } else if (NuStrIStr(params[index], "personal") != NULL) {
+                personal = 1;
+            } else if (NuStrIStr(params[index], "indexed") != NULL) {
+                indexed = 1;
+            } else if (NuStrIStr(params[index], "take_damage") != NULL) {
+                take_damage = 1;
+            } else if ((value = NuStrIStr(params[index], "random")) != NULL) {
+                random_count = (i32)(AIParamToFloat(processor, value + 9));
             }
-            object->doomed_escape_locator = AIPathFindLocator(system, locator_name);
-            if (object->doomed_escape_locator != NULL) {
-                object->flags_ef0 = (object->flags_ef0 & ~APIOBJECT_DOOMED_ESCAPE_TAKE_DAMAGE) | (take_damage << 11);
+        }
+        if (object != NULL) {
+            object->flags_ef0 &= ~APIOBJECT_DOOMED_ESCAPE_TAKE_DAMAGE;
+            object->doomed_escape_locator = NULL;
+            if (name != NULL) {
+                if (indexed && object->player_index != -1) {
+                    sprintf(locator_name, "%s_%d", name, object->player_index);
+                } else if (personal && object->character_data != NULL) {
+                    sprintf(locator_name, "%s_%s", name, object->character_data->name);
+                } else if (random_count != 0) {
+                    sprintf(locator_name, "%s_%d", name, NuRand(NULL) % random_count);
+                } else {
+                    sprintf(locator_name, name);
+                }
+                object->doomed_escape_locator = AIPathFindLocator(system, locator_name);
+                if (object->doomed_escape_locator != NULL) {
+                    object->doomed_escape_take_damage = take_damage;
+                }
             }
         }
     }
@@ -5756,9 +5756,9 @@ extern "C" i32 Action_SetRunSpeed(AISYS *system, AISCRIPTPROCESS *processor, AIP
         object->run_speed_override = SeekValF(object->run_speed_override, processor->action_data_5, processor->action_data_4);
         if (GameaiscriptFabs(object->run_speed_override - processor->action_data_5) < 0.01f) {
             object->run_speed_override = processor->action_data_5;
-        } else {
-            return 0;
+            return 1;
         }
+        return 0;
     }
     return 1;
 }
@@ -6835,7 +6835,6 @@ extern "C" i32 Action_CycleCharacter(AISYS *sys, AISCRIPTPROCESS *processor, AIP
                                      f32 param_6) {
     GAMEOBJECT *object;
     i32 single_switch;
-    i32 first_category;
     single_switch = 0;
     if (packet == NULL || packet->owner == NULL || packet->owner->objptr == NULL) {
         return 1;
@@ -6887,12 +6886,11 @@ extern "C" i32 Action_CycleCharacter(AISYS *sys, AISCRIPTPROCESS *processor, AIP
         return 0;
     }
 
-    first_category = processor->action_data_1;
-    if (first_category < CHARCATEGORYCOUNT) {
+    if (processor->action_data_1 < CHARCATEGORYCOUNT) {
         if (processor->action_data_5 == 0.0f ||
             ((APIOBJECT *)packet->owner)->character_data->game_character->run_speed >= processor->action_data_5) {
             i32 second_category;
-            if (CharCategory_IsCategory(object, first_category) != 0) {
+            if (CharCategory_IsCategory(object, processor->action_data_1) != 0) {
                 return 1;
             }
 
@@ -6914,16 +6912,12 @@ extern "C" i32 Action_CycleCharacter(AISYS *sys, AISCRIPTPROCESS *processor, AIP
         if (((APIOBJECT *)packet->owner)->character_data->game_character->run_speed >= processor->action_data_5) {
             return 1;
         }
-    } else {
-        if (single_switch != 0) {
+        processor->action_timer += param_6;
+        if (processor->action_timer > processor->action_data_4) {
+            processor->action_timer = 0.0f;
             object->player.pad->buttons_pressed |= GAMEPAD_TOGGLERIGHT;
         }
-        return 1;
-    }
-
-    processor->action_timer += param_6;
-    if (processor->action_timer > processor->action_data_4) {
-        processor->action_timer = 0.0f;
+    } else if (single_switch != 0) {
         object->player.pad->buttons_pressed |= GAMEPAD_TOGGLERIGHT;
     }
     return 1;
@@ -9332,10 +9326,7 @@ i32 Action_MoveForward(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pack
     i32 index;
     char *value;
     NUVEC destination;
-    if (player != NULL) {
-        if (packet == NULL || packet->owner == NULL || ((APIOBJECT *)packet->owner)->owner == NULL) {
-            return 0;
-        }
+    if (player != NULL && packet != NULL && packet->owner != NULL && ((APIOBJECT *)packet->owner)->owner != NULL) {
         object = ((APIOBJECT *)packet->owner)->owner;
         if (first_time != 0) {
             processor->action_data_4 = (f32)object->movement_angle;
@@ -9373,16 +9364,14 @@ i32 Action_MoveForward(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pack
                 processor->action_data_4 = (f32)NuAngAdd((NUANG)processor->action_data_4, turn);
             }
         }
-        if ((packet->path_info.flags & AIPATHINFO_FLAG_ON_PATH) == 0) {
-            return 0;
+        if ((packet->path_info.flags & AIPATHINFO_FLAG_ON_PATH) != 0) {
+            destination.x = 0.0f;
+            destination.y = 0.0f;
+            destination.z = 10.0f;
+            NuVecRotateY(&destination, &destination, (NUANG)processor->action_data_4);
+            NuVecAdd(&destination, &destination, &object->position);
+            AIMoveInstruction(packet, &destination, 0.0f, &packet->path_info, AIMOVE_TO_DESTINATION, 0.01f);
         }
-        destination.x = 0.0f;
-        destination.y = 0.0f;
-        destination.z = 10.0f;
-        NuVecRotateY(&destination, &destination, (NUANG)processor->action_data_4);
-        NuVecAdd(&destination, &destination, &object->position);
-        AIMoveInstruction(packet, &destination, 0.0f, &packet->path_info, AIMOVE_TO_DESTINATION, 0.01f);
-        return 0;
     }
     return 0;
 }

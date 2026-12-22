@@ -812,6 +812,13 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   guard, `if (world == NULL || (attracto = world->attractos) == NULL)` (`Attractos_Reset` exact).
 - A run of zero stores that retail keeps as one unit, with other constant stores (`or edx, -1`) placed in
   front of it: a `memset` over adjacent members, not single assignments (`ResetPlayerAI` exact).
+- `return` guard or enclosing `if`: the condition compiles to the same branch, but the blocks count
+  differently for register priority, shared constants and the order of the return blocks. Try the other form
+  when only registers, a constant in a register or the epilogue copies differ (all exact):
+  `Action_SetDoomedEscapeLocator` (`if (first_time) { ... } return 1;` gives `name` its register),
+  `Action_SnapToLocator` (`if (object == NULL) return 1;` stops a register for the constant 1),
+  `Action_MoveForward` (one `&&` chain around the body, no early return 0), `Action_SetRunSpeed`
+  (`return 1;` inside the arm and `return 0;` behind it).
 - Retail forms a pointer and jumps on the flags of that very `add` (`add eax, 0x30; lea edx, [esi+0x60];
   jne`), with one arm's code behind the jump: the arms only set the pointer, one of them to NULL, and
   one `if (target_position == NULL)` after the chain holds that arm's code. VC8 threads the arms with a
