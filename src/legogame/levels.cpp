@@ -1094,17 +1094,19 @@ extern "C" {
             } else {
                 MakeFreePlayModelList(id_DEFAULTCHARACTER[0], id_DEFAULTCHARACTER[1], area, level, 0);
             }
-            story = Area_StoryModelList;
             list = FreePlayModelList;
+            story = Area_StoryModelList;
             makefreeplaymodellist = 0;
-        } else if (area != -1 && area == last_area) {
-            story = list = NULL;
+        } else if (area != -1) {
+            if (area != last_area) {
+                AreaSelectModelListsPrivate(area, &list, &story);
+            } else {
+                story = list = NULL;
+            }
         } else {
             AreaSelectModelListsPrivate(area, &list, &story);
         }
-        if (list == NULL) {
-            CharacterDataLoad = 2;
-        } else {
+        if (list != NULL) {
             CurrentCList = list;
             IconScenes_Load(list, 1, &characterbuffer_ptr, &characterbuffer_end);
             Customiser_SetAnimsToLoad(CharacterCustomiser, HUB_ADATA != NULL && area == HUB_ADATA->index);
@@ -1127,6 +1129,8 @@ extern "C" {
                 Customiser_LoadAccessories(CharacterCustomiser, list);
             }
             Customiser_ResetModelTextureIDs(CharacterCustomiser);
+        } else {
+            CharacterDataLoad = 2;
         }
         if (story != NULL) {
             CurrentStoryCList = story;
