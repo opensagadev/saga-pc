@@ -85,12 +85,20 @@ extern "C" i32 NuShaderObjectGetHardwareVertexProcessing(void) {
     return PCDeviceHardwareVertexProcessingPC;
 }
 
-static f32 *PCShaderUnpackColour(f32 *output, i32 colour) {
-    output[0] = (colour & 255) / 255.0f;
-    output[1] = ((colour >> 8) & 255) / 255.0f;
-    output[2] = ((colour >> 16) & 255) / 255.0f;
-    output[3] = ((colour >> 24) & 255) / 255.0f;
-    return output;
+// The constructor lets a returned colour be built in the caller's local, as retail does.
+struct PCShaderColour : NUVEC4 { // size 0x10
+
+    PCShaderColour() {
+    }
+};
+
+static PCShaderColour PCShaderUnpackColour(i32 colour) {
+    PCShaderColour result;
+    result.x = (colour & 255) / 255.0f;
+    result.y = ((colour >> 8) & 255) / 255.0f;
+    result.z = ((colour >> 16) & 255) / 255.0f;
+    result.w = ((colour >> 24) & 255) / 255.0f;
+    return result;
 }
 
 extern "C" i32 fun_00742230(i32 value) {
@@ -311,15 +319,13 @@ void PC_SHADER_PARAMETER_LOCAL::SetFloat3(const f32 *values) {
     }
 }
 
-extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *original_material) {
-    NUMTL *material = original_material;
+extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *material) {
+    NUSHADERMTLDESC *desc = &material->shader;
     PC_SHADER_PARAMETER_LOCAL *parameter = shader->active_parameters;
-    NUVEC4 vector_2;
     NUVEC4 vector_10;
     NUVEC4 vector_11;
     NUVEC4 vector_16;
     NUVEC4 vector_83;
-    NUVEC4 vector_51;
     NUVEC4 palette[4];
     NUVEC4 vector_91;
     NUVEC4 vector_92;
@@ -327,65 +333,59 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
     NUVEC4 vector_13;
     NUVEC4 vector_80_0;
     NUVEC4 vector_80_1;
-    NUVEC4 vector_52;
-    NUVEC4 vector_53;
-    NUVEC4 vector_54;
-    NUVEC4 vector_57;
     NUVEC4 vector_55;
-    NUVEC4 vector_58;
-    NUVEC4 diffuse_vector;
-    NUVEC4 vector_59;
     NUVEC4 vector_72;
     NUVEC4 vector_87;
     while (parameter != NULL) {
         const i32 semantic = (i8)parameter->semantic;
         switch (semantic) {
             case SHADER_UNIFORM_AMBIENT_COLOR: {
-                parameter->SetVector(PCShaderUnpackColour(&diffuse_vector.x, material->shader.diffuse_colour));
+                PCShaderColour colour = PCShaderUnpackColour(desc->diffuse_colour);
+                parameter->SetVector(&colour.x);
                 break;
             }
             case SHADER_UNIFORM_INCANDESCENT_GLOW: {
-                const f32 *values = PCShaderUnpackColour(&vector_2.x, material->shader.specular_colour);
-                vector_2.w = material->shader.parameter_100;
-                parameter->SetVector(values);
+                PCShaderColour vector_2 = PCShaderUnpackColour(desc->specular_colour);
+                vector_2.w = desc->parameter_100;
+                parameter->SetVector(&vector_2.x);
                 break;
             }
             case SHADER_UNIFORM_BITANGENT_FLIP: {
-                const f32 sign = material->shader.flip_sign == 0 ? 1.0f : -1.0f;
+                const f32 sign = desc->flip_sign == 0 ? 1.0f : -1.0f;
                 parameter->SetScalar(sign);
                 break;
             }
             case SHADER_UNIFORM_SURFACE_PARAMS: {
-                vector_10.x = material->shader.parameter_080;
+                vector_10.x = desc->parameter_080;
                 vector_10.y = 1.0f;
-                vector_10.z = (f64)0.035f * material->shader.parameter_084;
-                vector_10.w = material->shader.parameter_098;
+                vector_10.z = (f64)0.035f * desc->parameter_084;
+                vector_10.w = desc->parameter_098;
                 parameter->SetVector(&vector_10.x);
                 break;
             }
             case SHADER_UNIFORM_SURFACE_PARAMS2: {
-                vector_11.x = material->shader.texture_lerp;
-                vector_11.y = material->shader.parameter_1d0 / material->shader.parameter_1c0;
+                vector_11.x = desc->texture_lerp;
+                vector_11.y = desc->parameter_1d0 / desc->parameter_1c0;
                 vector_11.z = 0.0f;
                 vector_11.w = 0.0f;
                 parameter->SetVector(&vector_11.x);
                 break;
             }
             case SHADER_UNIFORM_VTF_K_NORMAL: {
-                parameter->SetScalar(material->shader.parameter_064);
+                parameter->SetScalar(desc->parameter_064);
                 break;
             }
             case SHADER_UNIFORM_GOOCH_PARAMS: {
-                vector_16.x = material->shader.parameter_104;
-                vector_16.y = material->shader.parameter_108;
+                vector_16.x = desc->parameter_104;
+                vector_16.y = desc->parameter_108;
                 vector_16.z = 0.0f;
                 vector_16.w = 0.0f;
                 parameter->SetVector(&vector_16.x);
                 break;
             }
             case SHADER_UNIFORM_CARPAINT_PARAMS: {
-                vector_83.x = material->shader.parameter_1ac;
-                vector_83.y = material->shader.parameter_1b0;
+                vector_83.x = desc->parameter_1ac;
+                vector_83.y = desc->parameter_1b0;
                 vector_83.z = 0.0f;
                 vector_83.w = 0.0f;
                 parameter->SetVector(&vector_83.x);
@@ -393,9 +393,7 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
             }
             case SHADER_UNIFORM_CARPAINT_TINTS: {
                 for (i32 i = 0; i < 4; ++i) {
-                    NUVEC4 vector_84;
-                    const f32 *unpacked = PCShaderUnpackColour(&vector_84.x, material->shader.palette_colours[i]);
-                    palette[i] = *reinterpret_cast<const NUVEC4 *>(unpacked);
+                    palette[i] = PCShaderUnpackColour(desc->palette_colours[i]);
                 }
                 if ((parameter->metadata & 0xf0000000u) == 0x10000000u) {
                     PCDeviceSetVertexShaderConstantsF(parameter->GetRegisterIndex(), &palette[0].x, 4);
@@ -405,43 +403,43 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 break;
             }
             case SHADER_UNIFORM_EDGELIT_PARAMS: {
-                vector_91.x = 1.0 / material->shader.parameter_1dc;
-                vector_91.y = material->shader.parameter_1d4;
-                vector_91.z = material->shader.parameter_1d8;
-                vector_91.w = material->shader.parameter_1e0;
+                vector_91.x = 1.0 / desc->parameter_1dc;
+                vector_91.y = desc->parameter_1d4;
+                vector_91.z = desc->parameter_1d8;
+                vector_91.w = desc->parameter_1e0;
                 parameter->SetVector(&vector_91.x);
                 break;
             }
             case SHADER_UNIFORM_FRACTAL_PARAMS: {
-                vector_92.x = (f64)0.1f * material->shader.parameter_1c0;
-                vector_92.y = material->shader.parameter_1c8;
-                vector_92.z = material->shader.parameter_1cc;
-                vector_92.w = material->shader.parameter_1c4;
+                vector_92.x = (f64)0.1f * desc->parameter_1c0;
+                vector_92.y = desc->parameter_1c8;
+                vector_92.z = desc->parameter_1cc;
+                vector_92.w = desc->parameter_1c4;
                 parameter->SetVector(&vector_92.x);
                 break;
             }
             case SHADER_UNIFORM_VTF_K_HEIGHT: {
-                parameter->SetScalar(material->shader.parameter_060);
+                parameter->SetScalar(desc->parameter_060);
                 break;
             }
             case SHADER_UNIFORM_SPECULAR_PARAMS: {
-                vector_12.x = NuShaderManagerGetShininessFactor() * material->shader.parameter_07c;
-                vector_12.y = material->shader.parameter_078;
-                vector_12.z = material->shader.parameter_090;
-                vector_12.w = material->shader.parameter_094;
+                vector_12.x = NuShaderManagerGetShininessFactor() * desc->parameter_07c;
+                vector_12.y = desc->parameter_078;
+                vector_12.z = desc->parameter_090;
+                vector_12.w = desc->parameter_094;
                 parameter->SetVector(&vector_12.x);
                 break;
             }
             case SHADER_UNIFORM_ENVMAP_PARAMS: {
-                vector_13.x = material->shader.parameter_08c;
-                vector_13.y = material->shader.shininess;
-                vector_13.z = material->shader.parameter_194;
+                vector_13.x = desc->parameter_08c;
+                vector_13.y = desc->shininess;
+                vector_13.z = desc->parameter_194;
                 vector_13.w = 0.0f;
                 parameter->SetVector(&vector_13.x);
                 break;
             }
             case SHADER_UNIFORM_FX_ATTRIBUTES: {
-                if ((material->shader.layer_flags & 0x8000u) && material->transform_scale == 0.0f) {
+                if ((desc->layer_flags & 0x8000u) && material->transform_scale == 0.0f) {
                     vector_80_0.x = 1.0f;
                     vector_80_0.y = material->effect_scale;
                     vector_80_0.z = material->effect_factor;
@@ -467,7 +465,7 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MAGFILTER, 2);
                 PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MINFILTER, 2);
                 PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPFILTER, 2);
-                const f32 bias = material->shader.texture_bias[0] + PCShaderMaterialSamplerBiasOffset;
+                const f32 bias = desc->texture_bias[0] + PCShaderMaterialSamplerBiasOffset;
                 PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPMAPLODBIAS, PCShaderSamplerBiasBits(bias));
                 break;
             }
@@ -475,7 +473,7 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 const i32 stage = parameter->GetRegisterIndex();
                 PCDeviceSetTexture(stage, PCShaderMaterialTextureNative(material, 1));
                 PCShaderSamplerWrap((material->attribs.word >> 8) & 3, parameter->GetRegisterIndex(), (material->attribs.word >> 10) & 3);
-                const f32 bias = material->shader.texture_bias[1] + PCShaderMaterialSamplerBiasOffset;
+                const f32 bias = desc->texture_bias[1] + PCShaderMaterialSamplerBiasOffset;
                 PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPMAPLODBIAS, PCShaderSamplerBiasBits(bias));
                 break;
             }
@@ -483,7 +481,7 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 const i32 stage = parameter->GetRegisterIndex();
                 PCDeviceSetTexture(stage, PCShaderMaterialTextureNative(material, 2));
                 PCShaderSamplerWrap((material->attribs.word >> 8) & 3, parameter->GetRegisterIndex(), (material->attribs.word >> 10) & 3);
-                const f32 bias = material->shader.texture_bias[2] + PCShaderMaterialSamplerBiasOffset;
+                const f32 bias = desc->texture_bias[2] + PCShaderMaterialSamplerBiasOffset;
                 PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPMAPLODBIAS, PCShaderSamplerBiasBits(bias));
                 break;
             }
@@ -491,12 +489,12 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 const i32 stage = parameter->GetRegisterIndex();
                 PCDeviceSetTexture(stage, PCShaderMaterialTextureNative(material, 3));
                 PCShaderSamplerWrap((material->attribs.word >> 8) & 3, parameter->GetRegisterIndex(), (material->attribs.word >> 10) & 3);
-                const f32 bias = material->shader.texture_bias[3] + PCShaderMaterialSamplerBiasOffset;
+                const f32 bias = desc->texture_bias[3] + PCShaderMaterialSamplerBiasOffset;
                 PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPMAPLODBIAS, PCShaderSamplerBiasBits(bias));
                 break;
             }
             case SHADER_UNIFORM_SPECULAR_SAMPLER: {
-                const i32 id = material->shader.specular_map_tid;
+                const i32 id = desc->specular_map_tid;
                 void *texture;
                 if (id != 0) {
                     texture = NuTextureGetDimensions(id)->resource;
@@ -506,12 +504,12 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 PCDeviceSetTexture(parameter->GetRegisterIndex(), texture);
                 PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSU, 1);
                 PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSV, 1);
-                const f32 bias = material->shader.texture_bias[4] + PCShaderMaterialSamplerBiasOffset;
+                const f32 bias = desc->texture_bias[4] + PCShaderMaterialSamplerBiasOffset;
                 PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPMAPLODBIAS, PCShaderSamplerBiasBits(bias));
                 break;
             }
             case SHADER_UNIFORM_SPECULAR2_SAMPLER: {
-                const i32 id = material->shader.lightmap_tids[0];
+                const i32 id = desc->lightmap_tids[0];
                 void *texture;
                 if (id != 0) {
                     texture = NuTextureGetDimensions(id)->resource;
@@ -521,12 +519,12 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 PCDeviceSetTexture(parameter->GetRegisterIndex(), texture);
                 PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSU, 1);
                 PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSV, 1);
-                const f32 bias = material->shader.parameter_0fc + PCShaderMaterialSamplerBiasOffset;
+                const f32 bias = desc->parameter_0fc + PCShaderMaterialSamplerBiasOffset;
                 PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPMAPLODBIAS, PCShaderSamplerBiasBits(bias));
                 break;
             }
             case SHADER_UNIFORM_SURFACE_SAMPLER: {
-                const i32 id = material->shader.normal_map_tid;
+                const i32 id = desc->normal_map_tid;
                 void *texture;
                 if (id != 0) {
                     texture = NuTextureGetDimensions(id)->resource;
@@ -539,12 +537,12 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MAGFILTER, 2);
                 PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MINFILTER, 2);
                 PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPFILTER, 2);
-                const f32 bias = material->shader.texture_bias[5] + PCShaderMaterialSamplerBiasOffset;
+                const f32 bias = desc->texture_bias[5] + PCShaderMaterialSamplerBiasOffset;
                 PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPMAPLODBIAS, PCShaderSamplerBiasBits(bias));
                 break;
             }
             case SHADER_UNIFORM_SURFACE2_SAMPLER: {
-                const i32 id = material->shader.lightmap_tids[1];
+                const i32 id = desc->lightmap_tids[1];
                 void *texture;
                 if (id != 0) {
                     texture = NuTextureGetDimensions(id)->resource;
@@ -554,12 +552,12 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 PCDeviceSetTexture(parameter->GetRegisterIndex(), texture);
                 PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSU, 1);
                 PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSV, 1);
-                const f32 bias = material->shader.parameter_0f8 + PCShaderMaterialSamplerBiasOffset;
+                const f32 bias = desc->parameter_0f8 + PCShaderMaterialSamplerBiasOffset;
                 PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPMAPLODBIAS, PCShaderSamplerBiasBits(bias));
                 break;
             }
             case SHADER_UNIFORM_VERTEX_FETCH_SAMPLER: {
-                const i32 id = material->shader.vtf_height_map_tid;
+                const i32 id = desc->vtf_height_map_tid;
                 void *texture;
                 if (id != 0) {
                     texture = NuTextureGetDimensions(id)->resource;
@@ -575,7 +573,7 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 break;
             }
             case SHADER_UNIFORM_VTF_NORMAL_SAMPLER: {
-                const i32 id = material->shader.vtf_normal_map_tid;
+                const i32 id = desc->vtf_normal_map_tid;
                 void *texture;
                 if (id != 0) {
                     texture = NuTextureGetDimensions(id)->resource;
@@ -585,12 +583,12 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 PCDeviceSetTexture(parameter->GetRegisterIndex(), texture);
                 PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSU, 1);
                 PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSV, 1);
-                const f32 bias = material->shader.parameter_0f4 + PCShaderMaterialSamplerBiasOffset;
+                const f32 bias = desc->parameter_0f4 + PCShaderMaterialSamplerBiasOffset;
                 PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_MIPMAPLODBIAS, PCShaderSamplerBiasBits(bias));
                 break;
             }
             case SHADER_UNIFORM_DIFFENVMAP_SAMPLER_CUBE: {
-                const i32 id = material->shader.clamp_map_tid;
+                const i32 id = desc->clamp_map_tid;
                 void *texture;
                 if (id != 0) {
                     texture = NuTextureGetDimensions(id)->resource;
@@ -606,13 +604,12 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
             case SHADER_UNIFORM_ENVMAP_SAMPLER_CUBE: {
                 PC_TEXTURE_RESOURCE *texture;
                 if (PCDeviceHardwareVertexProcessingPC == PC_SHADER_MODEL_1_1 &&
-                    ((material->shader.flags & 8u) != 0 || (material->shader.flags & 0x50000u) != 0)) {
+                    ((desc->flags & 8u) != 0 || (desc->flags & 0x50000u) != 0)) {
                     texture = NuTexturePhongCube;
-                } else if (PCDeviceHardwareVertexProcessingPC != PC_SHADER_MODEL_1_1 && (material->shader.flags & 0x50000u) != 0) {
+                } else if (PCDeviceHardwareVertexProcessingPC != PC_SHADER_MODEL_1_1 && (desc->flags & 0x50000u) != 0) {
                     texture = NuTextureEnvironmentCube;
                 } else {
-                    texture =
-                        material->shader.envmap_cubic_tid > 0 ? NuTextureGetDimensions(material->shader.envmap_cubic_tid)->resource : NULL;
+                    texture = desc->envmap_cubic_tid > 0 ? NuTextureGetDimensions(desc->envmap_cubic_tid)->resource : NULL;
                 }
                 PCDeviceSetTexture(parameter->GetRegisterIndex(), texture);
                 PCDeviceSetSamplerState(parameter->GetRegisterIndex(), D3DSAMP_ADDRESSU, 3);
@@ -621,7 +618,7 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 break;
             }
             case SHADER_UNIFORM_PS2_SHINEMAP_SAMPLER: {
-                const i32 id = material->shader.shine_map_tid;
+                const i32 id = desc->shine_map_tid;
                 void *texture;
                 if (id != 0) {
                     texture = NuTextureGetDimensions(id)->resource;
@@ -634,45 +631,51 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 break;
             }
             case SHADER_UNIFORM_LAYER0_DIFFUSE: {
-                parameter->SetVector(PCShaderUnpackColour(&vector_51.x, material->shader.diffuse_colours[0]));
+                PCShaderColour colour = PCShaderUnpackColour(desc->diffuse_colours[0]);
+                parameter->SetVector(&colour.x);
                 break;
             }
             case SHADER_UNIFORM_LAYER1_DIFFUSE: {
-                parameter->SetVector(PCShaderUnpackColour(&vector_52.x, material->shader.diffuse_colours[1]));
+                PCShaderColour colour = PCShaderUnpackColour(desc->diffuse_colours[1]);
+                parameter->SetVector(&colour.x);
                 break;
             }
             case SHADER_UNIFORM_LAYER2_DIFFUSE: {
-                parameter->SetVector(PCShaderUnpackColour(&vector_53.x, material->shader.diffuse_colours[2]));
+                PCShaderColour colour = PCShaderUnpackColour(desc->diffuse_colours[2]);
+                parameter->SetVector(&colour.x);
                 break;
             }
             case SHADER_UNIFORM_LAYER3_DIFFUSE: {
-                parameter->SetVector(PCShaderUnpackColour(&vector_54.x, material->shader.diffuse_colours[3]));
+                PCShaderColour colour = PCShaderUnpackColour(desc->diffuse_colours[3]);
+                parameter->SetVector(&colour.x);
                 break;
             }
             case SHADER_UNIFORM_LAYER_K_OPACITIES: {
-                vector_55.x = material->shader.default_scale;
-                vector_55.y = material->shader.parameter_028;
-                vector_55.z = material->shader.parameter_02c;
-                vector_55.w = material->shader.parameter_030;
+                vector_55.x = desc->default_scale;
+                vector_55.y = desc->parameter_028;
+                vector_55.z = desc->parameter_02c;
+                vector_55.w = desc->parameter_030;
                 parameter->SetVector(&vector_55.x);
                 break;
             }
             case SHADER_UNIFORM_SPECULAR_SPECULAR: {
-                parameter->SetVector(PCShaderUnpackColour(&vector_57.x, material->shader.shadow_colour));
+                PCShaderColour colour = PCShaderUnpackColour(desc->shadow_colour);
+                parameter->SetVector(&colour.x);
                 break;
             }
             case SHADER_UNIFORM_SPECULAR2_SPECULAR: {
-                parameter->SetVector(PCShaderUnpackColour(&vector_58.x, material->shader.reflection_colour));
+                PCShaderColour colour = PCShaderUnpackColour(desc->reflection_colour);
+                parameter->SetVector(&colour.x);
                 break;
             }
             case SHADER_UNIFORM_REFRACTION_COLOR: {
-                const f32 *values = PCShaderUnpackColour(&vector_59.x, material->shader.tint_colour);
-                vector_59.w = material->shader.parameter_0a4;
-                parameter->SetVector(values);
+                PCShaderColour vector_59 = PCShaderUnpackColour(desc->tint_colour);
+                vector_59.w = desc->parameter_0a4;
+                parameter->SetVector(&vector_59.x);
                 break;
             }
             case SHADER_UNIFORM_REFRACTION_K_INDEX: {
-                const f32 value = (material->shader.parameter_09c - 1.0) * (f64)0.1f;
+                const f32 value = (desc->parameter_09c - 1.0) * (f64)0.1f;
                 parameter->SetScalar(value);
                 break;
             }
@@ -685,19 +688,19 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 break;
             }
             case SHADER_UNIFORM_UV_OFFSET0: {
-                parameter->SetFloat2(material->shader.animation_offsets[0]);
+                parameter->SetFloat2(desc->animation_offsets[0]);
                 break;
             }
             case SHADER_UNIFORM_UV_OFFSET1: {
-                parameter->SetFloat2(material->shader.animation_offsets[1]);
+                parameter->SetFloat2(desc->animation_offsets[1]);
                 break;
             }
             case SHADER_UNIFORM_UV_OFFSET2: {
-                parameter->SetFloat2(material->shader.animation_offsets[2]);
+                parameter->SetFloat2(desc->animation_offsets[2]);
                 break;
             }
             case SHADER_UNIFORM_UV_OFFSET3: {
-                parameter->SetFloat2(material->shader.animation_offsets[3]);
+                parameter->SetFloat2(desc->animation_offsets[3]);
                 break;
             }
             case SHADER_UNIFORM_LEGO_PARAMS: {
@@ -720,14 +723,13 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 break;
             }
             case SHADER_UNIFORM_WIND_PARAMS: {
-                NUWIND *wind = nuapi.wind;
-                if (wind != NULL) {
-                    const f32 parameter24 = wind->parameter_24;
-                    const i32 angle0 = (i32)(wind->accumulated_time * 10430.3779296875);
+                if (nuapi.wind != NULL) {
+                    const f32 parameter24 = nuapi.wind->parameter_24;
+                    const i32 angle0 = (i32)(nuapi.wind->accumulated_time * 10430.3779296875);
                     const f32 component0 = NuTrigTable[(angle0 >> 1) & 0x7fff] / 10.0;
-                    const i32 angle1 = (i32)(wind->scaled_accumulated_time * 10430.3779296875);
+                    const i32 angle1 = (i32)(nuapi.wind->scaled_accumulated_time * 10430.3779296875);
                     const f32 component1 = NuTrigTable[(angle1 >> 1) & 0x7fff] / 30.0;
-                    vector_87.x = wind->phase;
+                    vector_87.x = nuapi.wind->phase;
                     vector_87.y = parameter24;
                     vector_87.z = component0;
                     vector_87.w = component1;
@@ -736,7 +738,7 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 break;
             }
             case SHADER_UNIFORM_TEX_ANIM_MAP_SAMPLER: {
-                const i32 id = material->shader.extra_texture;
+                const i32 id = desc->extra_texture;
                 void *texture;
                 if (id != 0) {
                     texture = NuTextureGetDimensions(id)->resource;
@@ -752,7 +754,7 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 break;
             }
             case SHADER_UNIFORM_TEX_ANIM_CURVES_SAMPLER: {
-                const i32 id = material->shader.environment_texture;
+                const i32 id = desc->environment_texture;
                 void *texture;
                 if (id != 0) {
                     texture = NuTextureGetDimensions(id)->resource;
@@ -768,7 +770,7 @@ extern "C" void PCShaderSetMaterialParameters(NuShaderObject *shader, NUMTL *ori
                 break;
             }
             case SHADER_UNIFORM_DAPPLE_LIMIT: {
-                parameter->SetScalar(material->shader.parameter_0a0);
+                parameter->SetScalar(desc->parameter_0a0);
                 break;
             }
         }
