@@ -4606,6 +4606,7 @@ extern "C" {
         i32 switch_changes[32][2];
         i32 i;
         i32 sound;
+        i32 axis;
         i32 remaining;
         i32 variant;
         PART_EMIT *emitter;
@@ -4620,6 +4621,7 @@ extern "C" {
         f32 previous_distance;
         f32 emission_time;
         f32 pause;
+        f32 range;
         i16 angle_x;
         i16 angle_y;
         i16 angle_z;
@@ -4775,18 +4777,16 @@ extern "C" {
                     }
                     params.fade_time = type->lifetime + NuRandFloatSeeded(&partseed) * type->lifetime_random;
                     NuMtxSetIdentity(&matrix);
-                    angle_x = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f * type->rotation_random[0] + type->rotation[0] -
-                                         type->rotation_random[0]);
-                    angle_y = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f * type->rotation_random[1] + type->rotation[1] -
-                                         type->rotation_random[1]);
-                    angle_z = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f * type->rotation_random[2] + type->rotation[2] -
-                                         type->rotation_random[2]);
-                    params.rotation_parameters[0] = type->rotation[0];
-                    params.rotation_parameters[1] = type->rotation[1];
-                    params.rotation_parameters[2] = type->rotation[2];
-                    params.rotation_parameters[3] = type->rotation_random[0];
-                    params.rotation_parameters[4] = type->rotation_random[1];
-                    params.rotation_parameters[5] = type->rotation_random[2];
+                    range = (f32)type->rotation_random[0];
+                    angle_x = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f * range + type->rotation[0] - range);
+                    range = (f32)type->rotation_random[1];
+                    angle_y = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f * range + type->rotation[1] - range);
+                    range = (f32)type->rotation_random[2];
+                    angle_z = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f * range + type->rotation[2] - range);
+                    for (axis = 0; axis < 3; ++axis) {
+                        params.rotation_parameters[axis] = type->rotation[axis];
+                        params.rotation_parameters[axis + 3] = type->rotation_random[axis];
+                    }
                     NuMtxRotateX(&matrix, angle_x);
                     NuMtxRotateY(&matrix, angle_y);
                     NuMtxRotateZ(&matrix, angle_z);
