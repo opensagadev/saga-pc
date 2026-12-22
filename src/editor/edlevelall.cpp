@@ -2743,14 +2743,13 @@ void EdDrawPolyCylinderEx(VuVec *start, VuVec *end, i32 sides, i32 colour, i32 c
     VuVec center;
     NUANGVEC angles;
     f32 length;
-    f32 inverse_length;
     f32 half_length;
     f32 first_radius;
     f32 second_radius;
     VuVecCopy(direction, *end - *start);
-    length = VuVecLength(direction);
+    length = NuFsqrt(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
     if (length > 0.0f) {
-        inverse_length = 1.0f / length;
+        f32 inverse_length = 1.0f / length;
         direction.x *= inverse_length;
         direction.y *= inverse_length;
         direction.z *= inverse_length;
@@ -2785,32 +2784,21 @@ void EdDrawPolyCylinderEx(VuVec *start, VuVec *end, i32 sides, i32 colour, i32 c
     }
 }
 
-void EdDrawPolyArrow(NUVEC *from, NUVEC *to, i32 segments, i32 colour, f32 min_radius, f32 max_radius, f32 radius_scale, f32 radius_bias) {
+void EdDrawPolyArrow(VuVec *from, VuVec *to, i32 segments, i32 colour, f32 min_radius, f32 max_radius, f32 radius_scale, f32 radius_bias) {
     __declspec(align(16)) NUMTX matrix;
-    NUVEC4 delta;
-    NUVEC4 dir;
-    __declspec(align(16)) NUVEC4 rotated;
-    NUVEC4 offset;
-    NUVEC4 position;
+    __declspec(align(16)) VuVec rotated;
+    VuVec position;
     NUANGVEC angles;
     f32 length;
     f32 inverse;
     f32 half_length;
     f32 radius;
 
-    delta.x = to->x - from->x;
-    delta.y = to->y - from->y;
-    delta.z = to->z - from->z;
-    length = NuFsqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
+    VuVec delta = *to - *from;
+    length = NuFsqrt(delta.y * delta.y + delta.x * delta.x + delta.z * delta.z);
     if (length > 0.0f) {
         inverse = 1.0f / length;
-        dir.x = delta.x * inverse;
-        dir.y = delta.y * inverse;
-        dir.z = delta.z * inverse;
-        rotated.x = dir.x;
-        rotated.y = dir.y;
-        rotated.z = dir.z;
-        rotated.w = dir.w;
+        VuVecCopy(rotated, delta * inverse);
         half_length = length * (f64)0.4f;
         radius = half_length * radius_scale + radius_bias;
         if (rotated.x == 0.0f && rotated.z == 0.0f) {
@@ -2828,30 +2816,12 @@ void EdDrawPolyArrow(NUVEC *from, NUVEC *to, i32 segments, i32 colour, f32 min_r
         if (radius > max_radius) {
             radius = max_radius;
         }
-        offset.x = delta.x * (f64)0.4f;
-        offset.y = delta.y * (f64)0.4f;
-        offset.z = delta.z * (f64)0.4f;
-        dir.x = offset.x + from->x;
-        dir.y = offset.y + from->y;
-        dir.z = from->z + offset.z;
-        position.x = dir.x;
-        position.y = dir.y;
-        position.z = dir.z;
-        position.w = dir.w;
+        VuVecCopy(position, *from + delta * 0.4f);
         NuMtxSetRotateXYZVU0(&matrix, &angles);
         NuMtxTranslate(&matrix, &position.xyz);
         EdDrawPolyCylinder(&matrix, half_length, radius, radius, segments, colour, 1, 0);
         NuMtxTranslateNeg(&matrix, &position.xyz);
-        offset.x = delta.x * (f64)0.1f;
-        offset.y = delta.y * (f64)0.1f;
-        offset.z = delta.z * (f64)0.1f;
-        dir.x = to->x - offset.x;
-        dir.y = to->y - offset.y;
-        dir.z = to->z - offset.z;
-        position.x = dir.x;
-        position.y = dir.y;
-        position.z = dir.z;
-        position.w = dir.w;
+        VuVecCopy(position, *to - delta * 0.1f);
         NuMtxTranslate(&matrix, &position.xyz);
         radius *= (f64)1.6f;
         half_length *= 0.25f;
@@ -2860,45 +2830,15 @@ void EdDrawPolyArrow(NUVEC *from, NUVEC *to, i32 segments, i32 colour, f32 min_r
 }
 
 void EdDrawPolyAxis(NUMTX *transform, f32 size, i32 opacity) {
-    NUVEC4 tip;
-    NUVEC4 axis;
-    __declspec(align(16)) NUVEC4 sum;
-    NUVEC *origin = &transform->translation;
-    f32 width;
-    tip.x = transform->m00 * size;
-    tip.y = transform->m01 * size;
-    tip.z = transform->m02 * size;
-    sum.x = origin->x + tip.x;
-    sum.y = origin->y + tip.y;
-    sum.z = tip.z + origin->z;
-    tip.x = sum.x;
-    tip.y = sum.y;
-    tip.z = sum.z;
-    tip.w = sum.w;
-    width = size * (f64)0.02f;
-    EdDrawPolyArrow(origin, &tip.xyz, 8, ((opacity & 0xff) | 0xff000000), width, width, 0.02f, 0.0f);
-    axis.x = transform->m10 * size;
-    axis.y = transform->m11 * size;
-    axis.z = transform->m12 * size;
-    sum.x = origin->x + axis.x;
-    sum.y = origin->y + axis.y;
-    sum.z = axis.z + origin->z;
-    tip.x = sum.x;
-    tip.y = sum.y;
-    tip.z = sum.z;
-    tip.w = sum.w;
-    EdDrawPolyArrow(origin, &tip.xyz, 8, (((opacity & 0xff) << 8) | 0xff000000), width, width, 0.02f, 0.0f);
-    axis.x = transform->m20 * size;
-    axis.y = transform->m21 * size;
-    axis.z = transform->m22 * size;
-    sum.x = origin->x + axis.x;
-    sum.y = origin->y + axis.y;
-    sum.z = axis.z + origin->z;
-    tip.x = sum.x;
-    tip.y = sum.y;
-    tip.z = sum.z;
-    tip.w = sum.w;
-    EdDrawPolyArrow(origin, &tip.xyz, 8, (((opacity & 0xff) << 16) | 0xff000000), width, width, 0.02f, 0.0f);
+    VuVec *origin = reinterpret_cast<VuVec *>(&transform->translation);
+    __declspec(align(16)) VuVec tip = *reinterpret_cast<VuVec *>(&transform->m00) * size;
+    VuVecCopy(tip, *origin + tip);
+    f32 width = size * 0.02f;
+    EdDrawPolyArrow(origin, &tip, 8, ((opacity & 0xff) | 0xff000000), width, width, 0.02f, 0.0f);
+    VuVecCopy(tip, *origin + *reinterpret_cast<VuVec *>(&transform->m10) * size);
+    EdDrawPolyArrow(origin, &tip, 8, (((opacity & 0xff) << 8) | 0xff000000), width, width, 0.02f, 0.0f);
+    VuVecCopy(tip, *origin + *reinterpret_cast<VuVec *>(&transform->m20) * size);
+    EdDrawPolyArrow(origin, &tip, 8, (((opacity & 0xff) << 16) | 0xff000000), width, width, 0.02f, 0.0f);
 }
 
 void eduiSetPinnedMenu(eduimenu_s *menu) {
@@ -5690,15 +5630,15 @@ void EdManipulator::DrawAxis(VuVec &origin, VuMtx *matrix) {
     VuVecCopy(start, points[1] - offset * 0.5f);
     VuVecCopy(end, points[1] + offset * 0.5f);
     f32 radius = size * 0.2f;
-    EdDrawPolyArrow(&start.xyz, &end.xyz, 8, attribute_selected ? AxisColour[1] : 0xff808080, radius, radius, 0.5f, 0.0f);
+    EdDrawPolyArrow(&start, &end, 8, attribute_selected ? AxisColour[1] : 0xff808080, radius, radius, 0.5f, 0.0f);
     VuVecCopy(offset, (points[2] - points[7]) * size);
     VuVecCopy(start, points[2] - offset * 0.5f);
     VuVecCopy(end, points[2] + offset * 0.5f);
-    EdDrawPolyArrow(&start.xyz, &end.xyz, 8, attribute_selected ? AxisColour[2] : 0xff808080, radius, radius, 0.2f, 0.0f);
+    EdDrawPolyArrow(&start, &end, 8, attribute_selected ? AxisColour[2] : 0xff808080, radius, radius, 0.2f, 0.0f);
     VuVecCopy(offset, (points[3] - points[7]) * size);
     VuVecCopy(start, points[3] - offset * 0.5f);
     VuVecCopy(end, points[3] + offset * 0.5f);
-    EdDrawPolyArrow(&start.xyz, &end.xyz, 8, attribute_selected ? AxisColour[3] : 0xff808080, radius, radius, 0.2f, 0.0f);
+    EdDrawPolyArrow(&start, &end, 8, attribute_selected ? AxisColour[3] : 0xff808080, radius, radius, 0.2f, 0.0f);
     if (NewPrim != EDDRAW_PRIM_NONE) {
         if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
             NuPrim3DEnd();
@@ -7099,7 +7039,6 @@ i32 ClassEditor::FindNearestObject(VuVec &point, ClassObject &nearest, i32 filte
     EdClass *best_class = NULL;
     void *best_object = NULL;
     EdMember member;
-    f32 distance;
     f32 radius;
     for (i32 class_index = 0; class_index < theRegistry.class_count; class_index++) {
         EdClass *object_class = &theRegistry.classes[class_index];
@@ -7113,11 +7052,8 @@ i32 ClassEditor::FindNearestObject(VuVec &point, ClassObject &nearest, i32 filte
             }
             VuVec position;
             member.GetAttributeValue(8, EdType_VuVec, &position, 0);
-            VuVec delta;
-            delta.x = position.x - point.x;
-            delta.y = position.y - point.y;
-            delta.z = position.z - point.z;
-            distance = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
+            VuVec delta = position - point;
+            f32 distance = delta.y * delta.y + delta.x * delta.x + delta.z * delta.z;
             if (distance < best_distance) {
                 best_distance = distance;
                 best_object = object;
@@ -7127,7 +7063,7 @@ i32 ClassEditor::FindNearestObject(VuVec &point, ClassObject &nearest, i32 filte
     }
     if (best_object != NULL) {
         if (filter != 0) {
-            distance = NuFsqrt(best_distance);
+            f32 distance = NuFsqrt(best_distance);
             radius = 1.0f;
             if ((best_class->flags & EDREF_ATTR_RADIUS) && best_class->FindMember(&member, best_object, EDREF_ATTR_RADIUS, 1)) {
                 member.GetAttributeValue(EDREF_ATTR_RADIUS, EdType_Float, &radius, 0);
@@ -7308,7 +7244,7 @@ void ClassEditor::DrawObjectSphere(ClassObject &selected, i32 colour) {
             tip.y = difference.y;
             tip.z = difference.z;
             tip.w = difference.w;
-            EdDrawPolyArrow(&transform.matrix.translation, &tip.xyz, 4, colour, ClassEditorArrowMinRadius, ClassEditorArrowMaxRadius,
+            EdDrawPolyArrow(reinterpret_cast<VuVec *>(&transform.matrix.translation), &tip, 4, colour, ClassEditorArrowMinRadius, ClassEditorArrowMaxRadius,
                             ClassEditorArrowRadiusScale, ClassEditorArrowRadiusBias);
         }
     } else {
@@ -8706,10 +8642,8 @@ f32 EdClassInterface::DistanceToObject(VuVec &point, void *object, EdRef **refer
         if (object_class->FindMember(&member, object, EDREF_ATTR_RADIUS, 1)) {
             member.GetAttributeValue(0x40, EdType_Float, &radius, 0);
         }
-        delta.x = point.x - position.x;
-        delta.y = point.y - position.y;
-        delta.z = point.z - position.z;
-        f32 length = NuFsqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
+        delta = point - position;
+        f32 length = NuFsqrt(delta.y * delta.y + delta.x * delta.x + delta.z * delta.z);
         distance = length - radius;
         if (distance < 0.0f) {
             distance = 0.0f;
