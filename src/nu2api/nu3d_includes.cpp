@@ -16749,12 +16749,16 @@ extern "C" {
     }
 
     void NuTexDestroy(i32 texture_id) {
+        i32 index = texture_id - 1;
         if (texture_id > 0) {
             if (NuTexGetRefCount(texture_id) <= 0) {
-                NuTexDestroyPS(NuTextureDimensions[texture_id - 1]);
-                NuTextureDimensions[texture_id - 1] = NULL;
+                NuTexDestroyPS(NuTextureDimensions[index]);
+                NuTextureDimensions[index] = NULL;
             } else {
-                NuTexRemoveReference(texture_id);
+                NUTEXDIM *texture = NuTextureDimensions[index];
+                if (texture != NULL) {
+                    --texture->ref_count;
+                }
             }
         }
     }
