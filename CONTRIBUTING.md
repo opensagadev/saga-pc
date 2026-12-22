@@ -41,4 +41,4 @@ look like. Read it before your first change.
 [docs/README.md](docs/README.md) lists every document by topic:
 [the compiler notes](docs/compiler/README.md) before matching work,
 [the codebase rules](docs/codebase/README.md) before cleanup work, and
-[the tools](docs/tools.md). AI agents start at [AGENTS.md](AGENTS.md), which has the matching loop.
+[the tools](docs/tools.md). AI agents start at [AGENTS.md](AGENTS.md).
