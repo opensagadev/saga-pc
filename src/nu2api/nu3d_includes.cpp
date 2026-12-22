@@ -22543,7 +22543,7 @@ void PC_SPECIAL_SHADOW_LIGHT::ComputeShadowMatrix(NURNDRLIGHTRECORD *set) {
     NUMTX captured_inverse;
     NUMTX basis;
     NUMTX basis_inverse;
-    NUMTX basis_copy;
+    __declspec(align(16)) NUMTX basis_copy;
     NUMTX translation;
     NUMTX frustum;
     NUMTX translated_basis;
@@ -22562,8 +22562,8 @@ void PC_SPECIAL_SHADOW_LIGHT::ComputeShadowMatrix(NURNDRLIGHTRECORD *set) {
     camera_direction = captured_inverse.rows[2].xyz;
     PostShadowBuildBasis(&light_direction, &camera_direction, &basis, &basis_inverse);
     PostShadowCopyVectors(corners, set->corners, 8);
-    corners[8].Set(captured_inverse.rows[3] + light_direction4 * 200);
-    corners[9].Set(captured_inverse.rows[3] - light_direction4 * 200);
+    corners[8].Set(corners[0] + light_direction4 * 200);
+    corners[9].Set(corners[0] - light_direction4 * 200);
     VuVec minimum;
     VuVec maximum;
     minimum.x = 3.402823466e38f;
@@ -22588,7 +22588,7 @@ void PC_SPECIAL_SHADOW_LIGHT::ComputeShadowMatrix(NURNDRLIGHTRECORD *set) {
     f32 far_plane;
     NuMtxGetPerspectiveD3D(&PostShadowProjection, &fovy, &aspect, &near_plane, &far_plane);
     far_plane = maximum.z - minimum.z;
-    f32 dot = camera_direction.y * light_direction.y + light_direction.x * camera_direction.x + camera_direction.z * light_direction.z;
+    f32 dot = NuGeometryVecDot(&camera_direction, &light_direction);
 
     union {
         f32 f;
