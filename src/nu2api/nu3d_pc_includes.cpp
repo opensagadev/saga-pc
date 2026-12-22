@@ -201,6 +201,9 @@ extern "C" {
         }; // 0x0
 
         f32 w; // 0xc
+
+        PC_GEOMETRY_BASIS_VECTOR() {
+        }
     } PC_GEOMETRY_BASIS_VECTOR;
 
     struct PC_GEOMETRY_BASIS_INPUT_RECORD { // size 0x40
@@ -261,10 +264,6 @@ extern "C" {
     typedef struct PC_GEOMETRY_BASIS_MATRIX {
         PC_GEOMETRY_BASIS_VECTOR rows[4];
     } PC_GEOMETRY_BASIS_MATRIX;
-
-    typedef struct PC_GEOMETRY_BASIS {        // size 0xc0
-        PC_GEOMETRY_BASIS_MATRIX matrices[3]; // 0x00
-    } PC_GEOMETRY_BASIS;
 }
 extern "C" PC_GEOMETRY_BASIS_MATRIX *PcGeometryTransforms;
 extern "C" PC_GEOMETRY_OUTPUT *PcGeometryOutput;
@@ -823,6 +822,18 @@ static void fun_005f7520(NUVEC &product, const NUVEC &a, f32 scale) {
     product.x = a.x * scale;
     product.y = a.y * scale;
     product.z = a.z * scale;
+}
+
+inline PC_GEOMETRY_BASIS_VECTOR operator+(const PC_GEOMETRY_BASIS_VECTOR &a, const PC_GEOMETRY_BASIS_VECTOR &b) {
+    PC_GEOMETRY_BASIS_VECTOR sum;
+    fun_005f74e0(sum.xyz, a.xyz, b.xyz);
+    return sum;
+}
+
+inline PC_GEOMETRY_BASIS_VECTOR operator*(const PC_GEOMETRY_BASIS_VECTOR &a, f32 scale) {
+    PC_GEOMETRY_BASIS_VECTOR product;
+    fun_005f7520(product.xyz, a.xyz, scale);
+    return product;
 }
 
 static void fun_005f7540(VuVec &output, VuVec &input) {
@@ -3515,107 +3526,41 @@ extern "C" {
     u8 PcTransformDynamicGeometry(PC_DYNAMIC_GEOMETRY *geometry, PC_GEOMETRY_MESH *mesh, u32 *output_index) {
         for (u32 group_index = 0; group_index < mesh->group_count; ++group_index) {
             PC_GEOMETRY_GROUP *group = &mesh->groups[group_index];
-            PC_GEOMETRY_BASIS *basis = (PC_GEOMETRY_BASIS *)&PcGeometryTransforms[group->transform_index * 3];
+            u32 transform_index = group->transform_index;
+            PC_GEOMETRY_BASIS_MATRIX *basis0 = &PcGeometryTransforms[transform_index * 3];
+            PC_GEOMETRY_BASIS_MATRIX *basis1 = &PcGeometryTransforms[transform_index * 3 + 1];
+            PC_GEOMETRY_BASIS_MATRIX *basis2 = &PcGeometryTransforms[transform_index * 3 + 2];
             for (u32 element = 0; element < group->element_count; ++element) {
                 PC_GEOMETRY_INPUT *input = &mesh->elements[group->first_element + element];
                 PC_GEOMETRY_OUTPUT *output = &PcGeometryOutput[*output_index];
-                PC_GEOMETRY_BASIS_VECTOR p00;
-                PC_GEOMETRY_BASIS_VECTOR p01;
-                PC_GEOMETRY_BASIS_VECTOR p02;
-                PC_GEOMETRY_BASIS_VECTOR partial0;
-                PC_GEOMETRY_BASIS_VECTOR row0;
-                {
-                    f32 scale = input->basis_weights.z;
-                    p02.x = basis->matrices[2].rows[0].x * scale;
-                    p02.y = basis->matrices[2].rows[0].y * scale;
-                    p02.z = basis->matrices[2].rows[0].z * scale;
-                }
-                {
-                    f32 scale = input->basis_weights.y;
-                    p01.x = basis->matrices[1].rows[0].x * scale;
-                    p01.y = basis->matrices[1].rows[0].y * scale;
-                    p01.z = basis->matrices[1].rows[0].z * scale;
-                }
-                {
-                    f32 scale = input->basis_weights.x;
-                    p00.x = basis->matrices[0].rows[0].x * scale;
-                    p00.y = basis->matrices[0].rows[0].y * scale;
-                    p00.z = basis->matrices[0].rows[0].z * scale;
-                }
-                fun_005f74e0(partial0.xyz, p00.xyz, p01.xyz);
-                fun_005f74e0(row0.xyz, partial0.xyz, p02.xyz);
-                PC_GEOMETRY_BASIS_VECTOR p10;
-                PC_GEOMETRY_BASIS_VECTOR p11;
-                PC_GEOMETRY_BASIS_VECTOR p12;
-                PC_GEOMETRY_BASIS_VECTOR partial1;
-                PC_GEOMETRY_BASIS_VECTOR row1;
-                {
-                    f32 scale = input->basis_weights.z;
-                    p12.x = basis->matrices[2].rows[1].x * scale;
-                    p12.y = basis->matrices[2].rows[1].y * scale;
-                    p12.z = basis->matrices[2].rows[1].z * scale;
-                }
-                {
-                    f32 scale = input->basis_weights.y;
-                    p11.x = basis->matrices[1].rows[1].x * scale;
-                    p11.y = basis->matrices[1].rows[1].y * scale;
-                    p11.z = basis->matrices[1].rows[1].z * scale;
-                }
-                {
-                    f32 scale = input->basis_weights.x;
-                    p10.x = basis->matrices[0].rows[1].x * scale;
-                    p10.y = basis->matrices[0].rows[1].y * scale;
-                    p10.z = basis->matrices[0].rows[1].z * scale;
-                }
-                fun_005f74e0(partial1.xyz, p10.xyz, p11.xyz);
-                fun_005f74e0(row1.xyz, partial1.xyz, p12.xyz);
-                PC_GEOMETRY_BASIS_VECTOR p20;
-                PC_GEOMETRY_BASIS_VECTOR p21;
-                PC_GEOMETRY_BASIS_VECTOR p22;
-                PC_GEOMETRY_BASIS_VECTOR partial2;
-                PC_GEOMETRY_BASIS_VECTOR row2;
-                {
-                    f32 scale = input->basis_weights.z;
-                    p22.x = basis->matrices[2].rows[2].x * scale;
-                    p22.y = basis->matrices[2].rows[2].y * scale;
-                    p22.z = basis->matrices[2].rows[2].z * scale;
-                }
-                {
-                    f32 scale = input->basis_weights.y;
-                    p21.x = basis->matrices[1].rows[2].x * scale;
-                    p21.y = basis->matrices[1].rows[2].y * scale;
-                    p21.z = basis->matrices[1].rows[2].z * scale;
-                }
-                {
-                    f32 scale = input->basis_weights.x;
-                    p20.x = basis->matrices[0].rows[2].x * scale;
-                    p20.y = basis->matrices[0].rows[2].y * scale;
-                    p20.z = basis->matrices[0].rows[2].z * scale;
-                }
-                fun_005f74e0(partial2.xyz, p20.xyz, p21.xyz);
-                fun_005f74e0(row2.xyz, partial2.xyz, p22.xyz);
+                PC_GEOMETRY_BASIS_VECTOR row0 = basis0->rows[0] * input->basis_weights.x + basis1->rows[0] * input->basis_weights.y +
+                                                basis2->rows[0] * input->basis_weights.z;
+                PC_GEOMETRY_BASIS_VECTOR row1 = basis0->rows[1] * input->basis_weights.x + basis1->rows[1] * input->basis_weights.y +
+                                                basis2->rows[1] * input->basis_weights.z;
+                PC_GEOMETRY_BASIS_VECTOR row2 = basis0->rows[2] * input->basis_weights.x + basis1->rows[2] * input->basis_weights.y +
+                                                basis2->rows[2] * input->basis_weights.z;
                 PC_GEOMETRY_BASIS_VECTOR cross;
+                i32 corner;
                 PcVecCross(&cross.xyz, &row1.xyz, &row2.xyz);
                 PC_GEOMETRY_CORNER *corners = output->corners;
                 if (input->skin_indices[0] >= 0 && geometry->matrix_count > 1) {
                     corners[0] = input->corners[0];
-                    for (i32 corner = 1; corner < 4; ++corner) {
+                    for (corner = 1; corner < 4; ++corner) {
                         NUVEC delta;
                         NuVecSub(&delta, &input->corners[corner].position, &input->corners[corner - 1].position);
                         corners[corner] = corners[corner - 1];
                         for (i32 j = 0; j < 3; ++j) {
-                            i32 index = input->skin_indices[j];
-                            if (index >= 0 && index < (i32)geometry->matrix_count) {
+                            if (input->skin_indices[j] >= 0 && input->skin_indices[j] < (i32)geometry->matrix_count) {
                                 NUVEC transformed;
                                 f32 weight = (f64)input->skin_weights[j] * (1.0f / 255.0f);
-                                PcVecMtxTransform(&transformed, &delta, &geometry->matrices[index * 3 + corner - 1]);
+                                PcVecMtxTransform(&transformed, &delta, &geometry->matrices[input->skin_indices[j] * 3 + corner - 1]);
                                 NuVecScale(&transformed, &transformed, weight);
                                 NuVecAdd(&corners[corner].position, &corners[corner].position, &transformed);
                             }
                         }
                     }
                 } else {
-                    for (i32 corner = 0; corner < 4; ++corner) {
+                    for (corner = 0; corner < 4; ++corner) {
                         corners[corner] = input->corners[corner];
                     }
                 }
@@ -3636,14 +3581,14 @@ extern "C" {
                 matrix.m31 = row0.y;
                 matrix.m32 = row0.z;
                 matrix.m33 = 1;
-                for (i32 corner = 0; corner < 4; ++corner) {
+                for (corner = 0; corner < 4; ++corner) {
                     NuVecMtxTransform(&corners[corner].position, &corners[corner].position, &matrix);
                 }
                 output->basis_axis.x = row1.x;
                 output->basis_axis.y = row1.y;
                 output->basis_axis.z = row1.z;
                 output->distance_squared = 0;
-                for (i32 corner = 0; corner < 4; ++corner) {
+                for (corner = 0; corner < 4; ++corner) {
                     corners[corner].w = input->output_w[corner];
                 }
                 ++*output_index;
@@ -8623,78 +8568,15 @@ extern "C" {
             NuVecMtxTransform(&t0.xyz, &point.xyz, matrices[0]);
             NuVecMtxTransform(&t1.xyz, &point.xyz, matrices[1]);
             NuVecMtxTransform(&t2.xyz, &point.xyz, matrices[2]);
-            {
-                PC_GEOMETRY_BASIS_VECTOR p0;
-                PC_GEOMETRY_BASIS_VECTOR p1;
-                PC_GEOMETRY_BASIS_VECTOR p2;
-                PC_GEOMETRY_BASIS_VECTOR partial;
-                PC_GEOMETRY_BASIS_VECTOR sum;
-                {
-                    f32 scale = input->weights.z;
-                    fun_005f7520(p2.xyz, t2.xyz, scale);
-                }
-                {
-                    f32 scale = input->weights.y;
-                    fun_005f7520(p1.xyz, t1.xyz, scale);
-                }
-                {
-                    f32 scale = input->weights.x;
-                    fun_005f7520(p0.xyz, t0.xyz, scale);
-                }
-                fun_005f74e0(partial.xyz, p0.xyz, p1.xyz);
-                fun_005f74e0(sum.xyz, partial.xyz, p2.xyz);
-                PcGeometryTransforms[i].rows[0] = sum;
-            }
+            PcGeometryTransforms[i].rows[0] = t0 * input->weights.x + t1 * input->weights.y + t2 * input->weights.z;
             fun_005f76a0(&t0.xyz, &input->rows[1].xyz, matrices[0]);
             fun_005f76a0(&t1.xyz, &input->rows[1].xyz, matrices[1]);
             fun_005f76a0(&t2.xyz, &input->rows[1].xyz, matrices[2]);
-            {
-                PC_GEOMETRY_BASIS_VECTOR p0;
-                PC_GEOMETRY_BASIS_VECTOR p1;
-                PC_GEOMETRY_BASIS_VECTOR p2;
-                PC_GEOMETRY_BASIS_VECTOR partial;
-                PC_GEOMETRY_BASIS_VECTOR sum;
-                {
-                    f32 scale = input->weights.z;
-                    fun_005f7520(p2.xyz, t2.xyz, scale);
-                }
-                {
-                    f32 scale = input->weights.y;
-                    fun_005f7520(p1.xyz, t1.xyz, scale);
-                }
-                {
-                    f32 scale = input->weights.x;
-                    fun_005f7520(p0.xyz, t0.xyz, scale);
-                }
-                fun_005f74e0(partial.xyz, p0.xyz, p1.xyz);
-                fun_005f74e0(sum.xyz, partial.xyz, p2.xyz);
-                PcGeometryTransforms[i].rows[1] = sum;
-            }
+            PcGeometryTransforms[i].rows[1] = t0 * input->weights.x + t1 * input->weights.y + t2 * input->weights.z;
             fun_005f76a0(&t0.xyz, &input->rows[2].xyz, matrices[0]);
             fun_005f76a0(&t1.xyz, &input->rows[2].xyz, matrices[1]);
             fun_005f76a0(&t2.xyz, &input->rows[2].xyz, matrices[2]);
-            {
-                PC_GEOMETRY_BASIS_VECTOR p0;
-                PC_GEOMETRY_BASIS_VECTOR p1;
-                PC_GEOMETRY_BASIS_VECTOR p2;
-                PC_GEOMETRY_BASIS_VECTOR partial;
-                PC_GEOMETRY_BASIS_VECTOR sum;
-                {
-                    f32 scale = input->weights.z;
-                    fun_005f7520(p2.xyz, t2.xyz, scale);
-                }
-                {
-                    f32 scale = input->weights.y;
-                    fun_005f7520(p1.xyz, t1.xyz, scale);
-                }
-                {
-                    f32 scale = input->weights.x;
-                    fun_005f7520(p0.xyz, t0.xyz, scale);
-                }
-                fun_005f74e0(partial.xyz, p0.xyz, p1.xyz);
-                fun_005f74e0(sum.xyz, partial.xyz, p2.xyz);
-                PcGeometryTransforms[i].rows[2] = sum;
-            }
+            PcGeometryTransforms[i].rows[2] = t0 * input->weights.x + t1 * input->weights.y + t2 * input->weights.z;
         }
         return 1;
     }

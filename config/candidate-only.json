@@ -427,6 +427,21 @@
    "kind": "function"
   },
   {
+   "unit": "src/nu2api/nu3d_pc_includes.cpp",
+   "symbol": "??0PC_GEOMETRY_BASIS_VECTOR@@QAE@XZ",
+   "kind": "function"
+  },
+  {
+   "unit": "src/nu2api/nu3d_pc_includes.cpp",
+   "symbol": "??D@YA?AUPC_GEOMETRY_BASIS_VECTOR@@ABU0@M@Z",
+   "kind": "function"
+  },
+  {
+   "unit": "src/nu2api/nu3d_pc_includes.cpp",
+   "symbol": "??H@YA?AUPC_GEOMETRY_BASIS_VECTOR@@ABU0@0@Z",
+   "kind": "function"
+  },
+  {
    "unit": "src/editor/edlevelall.cpp",
    "symbol": "??D@YA?AUVuVec@@ABU0@M@Z",
    "kind": "function"
