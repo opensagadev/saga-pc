@@ -6915,12 +6915,13 @@ void AwkwardShapeCode(GAMEOBJECT *object, i32 forced) {
         }
     }
     for (i = 0; i < count; ++i) {
-        position = positions[i];
-        if (position == NULL) {
+        if (positions[i] == NULL) {
             if (object->character_model->points_of_interest[joints[i]] == NULL) {
                 continue;
             }
             position = &object->player.locator_matrices[joints[i]].translation;
+        } else {
+            position = positions[i];
         }
         if (position == NULL) {
             continue;
