@@ -652,11 +652,6 @@ extern "C" {
         u32 colours_important;
     } NUTEXBMP_INFO_HEADER;
 
-    typedef struct PC_TEXTURE_LEVEL_COUNT_METHODS {             // size 0x38
-        void *reserved00[13];                                   // 0x00
-        u32(__stdcall *get_level_count)(PC_TEXTURE_RESOURCE *); // 0x34
-    } PC_TEXTURE_LEVEL_COUNT_METHODS;
-
     typedef struct nuprim_packet_s { // size 0x38
         u32 primitive_type;          // 0x00
         u8 unknown_0004[0x14];       // 0x04
@@ -1093,11 +1088,11 @@ extern "C" {
             if (&PCGraphicsRenderTextures[i] == texture) {
                 if (texture->external_id == -1) {
                     if (PCGraphicsRenderTextures[i].resource != NULL) {
-                        PCGraphicsRenderTextures[i].resource->methods->release(PCGraphicsRenderTextures[i].resource);
+                        PCGraphicsRenderTextures[i].resource->Release();
                         PCGraphicsRenderTextures[i].resource = NULL;
                     }
                     if (PCGraphicsRenderTextures[i].surface != NULL) {
-                        PCGraphicsRenderTextures[i].surface->methods->release(PCGraphicsRenderTextures[i].surface);
+                        PCGraphicsRenderTextures[i].surface->Release();
                         PCGraphicsRenderTextures[i].surface = NULL;
                     }
                 }
@@ -1183,7 +1178,7 @@ extern "C" {
         memory_delta = (i32)((0u - (u32)texture->width * (u32)texture->height) * 4u);
         PCGraphicsRenderTextureBytes += (u32)(memory_delta * multiplier);
         if (texture->external_id == -1 && texture->resource != NULL) {
-            texture->resource->methods->release(texture->resource);
+            texture->resource->Release();
             texture->resource = NULL;
         }
         texture->width = 0;
@@ -1199,7 +1194,7 @@ extern "C" {
         texture->external_id = -1;
         PCGraphicsSamplerTupleReset(&texture->flags);
         if (texture->surface != NULL) {
-            texture->surface->methods->release(texture->surface);
+            texture->surface->Release();
             texture->surface = NULL;
         }
     }
@@ -1235,8 +1230,7 @@ extern "C" {
         PCDeviceCreateTexture(texture->width, texture->height, texture->mip_count, d3d_usage, PCGraphicsFormatToD3d(format), texture->pool,
                               &texture->resource);
         if (texture->resource != NULL) {
-            texture->mip_count =
-                (u16)((const PC_TEXTURE_LEVEL_COUNT_METHODS *)texture->resource->methods)->get_level_count(texture->resource);
+            texture->mip_count = (u16)texture->resource->GetLevelCount();
             multiplier = texture->mip_count != 1 ? 1.5f : 1.0f;
             memory_delta = (i32)((u32)texture->width * texture->height * 4u);
             PCGraphicsRenderTextureBytes += (u32)(memory_delta * multiplier);
@@ -1256,11 +1250,11 @@ extern "C" {
             memset(texture, 0, sizeof(*texture));
             return;
         }
-        texture->resource->methods->get_level_desc(texture->resource, 0, &description);
+        texture->resource->GetLevelDesc(0, &description);
         texture->width = description.width;
         texture->height = description.height;
         texture->depth = 0;
-        texture->original_mip_count = texture->mip_count = texture->resource->methods->get_level_count(texture->resource);
+        texture->original_mip_count = texture->mip_count = texture->resource->GetLevelCount();
         texture->texture_type = 1;
         texture->format = PCGraphicsFormatFromD3d(description.format);
         texture->usage = description.usage & 1;
@@ -1287,11 +1281,11 @@ extern "C" {
         i32 memory_delta = (i32)((0u - (u32)texture->width * texture->height) * 4u);
         PCGraphicsRenderTextureBytes += (u32)(memory_delta * multiplier);
         if (texture->external_id == -1 && texture->resource != NULL) {
-            texture->resource->methods->release(texture->resource);
+            texture->resource->Release();
             texture->resource = NULL;
         }
         if (texture->surface != NULL) {
-            texture->surface->methods->release(texture->surface);
+            texture->surface->Release();
             texture->surface = NULL;
         }
         PCGraphicsInitRenderTexture(texture, width > 0 ? width : texture->width, height > 0 ? height : texture->height,
@@ -1314,11 +1308,11 @@ extern "C" {
         for (i32 index = 0; index != 32; ++index) {
             if (PCGraphicsRenderTextureActive[index] && PCGraphicsRenderTextures[index].external_id == -1) {
                 if (PCGraphicsRenderTextures[index].resource != NULL) {
-                    PCGraphicsRenderTextures[index].resource->methods->release(PCGraphicsRenderTextures[index].resource);
+                    PCGraphicsRenderTextures[index].resource->Release();
                     PCGraphicsRenderTextures[index].resource = NULL;
                 }
                 if (PCGraphicsRenderTextures[index].surface != NULL) {
-                    PCGraphicsRenderTextures[index].surface->methods->release(PCGraphicsRenderTextures[index].surface);
+                    PCGraphicsRenderTextures[index].surface->Release();
                     PCGraphicsRenderTextures[index].surface = NULL;
                 }
                 f32 multiplier = PCGraphicsRenderTextures[index].mip_count != 1 ? 1.5f : 1.0f;
@@ -1701,7 +1695,7 @@ extern "C" {
         if (texture != NULL && texture->image_data != NULL && texture->image_size != 0) {
             NudxFw_D3DBeginCriticalSection();
             PCDeviceCreateTextureFromMemory(texture->image_data, texture->image_size, &texture->resource);
-            texture->resource->methods->get_level_desc(texture->resource, 0, &description);
+            texture->resource->GetLevelDesc(0, &description);
             NudxFw_D3DEndCriticalSection();
             texture->width = (i32)description.width;
             texture->height = (i32)description.height;
@@ -3225,7 +3219,7 @@ extern "C" {
                 PCGraphicsError();
             }
             resource = NuTextureGetDimensions(texture_id)->resource;
-            if (resource->methods->lock_rect(resource, 0, &locked, NULL, 0) >= 0) {
+            if (resource->LockRect(0, &locked, NULL, 0) >= 0) {
                 source = bitmap->data;
                 row_size = bitmap->width * 4;
                 destination = (u8 *)locked.bits;
@@ -3235,7 +3229,7 @@ extern "C" {
                     source += row_size;
                 }
                 resource = NuTextureGetDimensions(texture_id)->resource;
-                resource->methods->unlock_rect(resource, 0);
+                resource->UnlockRect(0);
             }
             NuFree(bitmap->data, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nuqfnt_PC.cpp", 0x264);
             NuFree(bitmap, "d:\\projects\\game_saga\\nu2api.saga\\nu3d\\pc\\nuqfnt_PC.cpp", 0x265);
@@ -3356,7 +3350,7 @@ extern "C" {
             surface = NULL;
         }
         if (surface != NULL) {
-            surface->methods->release(surface);
+            surface->Release();
             surface = NULL;
         }
         if (texture != NULL && owns_texture) {
@@ -3394,8 +3388,8 @@ extern "C" {
             height = new_texture->height;
         } else {
             PC_TEXTURE_LEVEL_DESC description;
-            new_texture->resource->methods->get_surface_level(new_texture->resource, level, &surface);
-            texture->resource->methods->get_level_desc(texture->resource, level, &description);
+            new_texture->resource->GetSurfaceLevel(level, &surface);
+            texture->resource->GetLevelDesc(level, &description);
             width = (u16)description.width;
             height = (u16)description.height;
         }
@@ -3411,7 +3405,7 @@ extern "C" {
             PC_EFFECT_SURFACE *item = PcSurfaceRegistry[index];
             if (item != NULL && item->surface != NULL) {
                 if (item->texture->surface == NULL) {
-                    item->surface->methods->release(item->surface);
+                    item->surface->Release();
                 }
                 PcSurfaceRegistry[index]->surface = NULL;
             }
@@ -3428,11 +3422,9 @@ extern "C" {
                         PcSurfaceRegistry[index]->height = PcSurfaceRegistry[index]->texture->height;
                     } else {
                         PC_TEXTURE_LEVEL_DESC description;
-                        PcSurfaceRegistry[index]->texture->resource->methods->get_surface_level(PcSurfaceRegistry[index]->texture->resource,
-                                                                                                PcSurfaceRegistry[index]->level,
-                                                                                                &PcSurfaceRegistry[index]->surface);
-                        PcSurfaceRegistry[index]->texture->resource->methods->get_level_desc(PcSurfaceRegistry[index]->texture->resource,
-                                                                                             PcSurfaceRegistry[index]->level, &description);
+                        PcSurfaceRegistry[index]->texture->resource->GetSurfaceLevel(PcSurfaceRegistry[index]->level,
+                                                                                     &PcSurfaceRegistry[index]->surface);
+                        PcSurfaceRegistry[index]->texture->resource->GetLevelDesc(PcSurfaceRegistry[index]->level, &description);
                         PcSurfaceRegistry[index]->width = (u16)description.width;
                         PcSurfaceRegistry[index]->height = (u16)description.height;
                     }

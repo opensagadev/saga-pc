@@ -45,21 +45,32 @@ typedef struct PC_TEXTURE_LEVEL_DESC { // size 0x20
     u32 height;                        // 0x1c
 } PC_TEXTURE_LEVEL_DESC;
 
-typedef struct PC_TEXTURE_RESOURCE_METHODS {                                                        // size 0x54
-    void *unknown_0000[2];                                                                          // 0x00
-    ULONG(__stdcall *release)(PC_TEXTURE_RESOURCE *);                                               // 0x08
-    void *unknown_000c[10];                                                                         // 0x0c
-    u32(__stdcall *get_level_count)(PC_TEXTURE_RESOURCE *);                                         // 0x34
-    void *unknown_0038[3];                                                                          // 0x38
-    HRESULT(__stdcall *get_level_desc)(PC_TEXTURE_RESOURCE *, u32, PC_TEXTURE_LEVEL_DESC *);        // 0x44
-    HRESULT(__stdcall *get_surface_level)(PC_TEXTURE_RESOURCE *, u32, PC_TEXTURE_RESOURCE **);      // 0x48
-    HRESULT(__stdcall *lock_rect)(PC_TEXTURE_RESOURCE *, u32, PC_LOCKED_RECT *, const void *, u32); // 0x4c
-    HRESULT(__stdcall *unlock_rect)(PC_TEXTURE_RESOURCE *, u32);                                    // 0x50
-} PC_TEXTURE_RESOURCE_METHODS;
-
-struct PC_TEXTURE_RESOURCE {                    // size 0x4
-    const PC_TEXTURE_RESOURCE_METHODS *methods; // 0x0
+#ifdef __cplusplus
+// IDirect3DTexture9 as d3d9.h declares it for C++, methods in table order.
+struct PC_TEXTURE_RESOURCE {
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(const IID *, void **) = 0;                 // 0x00
+    virtual ULONG STDMETHODCALLTYPE AddRef() = 0;                                               // 0x04
+    virtual ULONG STDMETHODCALLTYPE Release() = 0;                                              // 0x08
+    virtual HRESULT STDMETHODCALLTYPE GetDevice(struct PC_D3D9_DEVICE **) = 0;                  // 0x0c
+    virtual HRESULT STDMETHODCALLTYPE SetPrivateData(const GUID *, const void *, u32, u32) = 0; // 0x10
+    virtual HRESULT STDMETHODCALLTYPE GetPrivateData(const GUID *, void *, u32 *) = 0;          // 0x14
+    virtual HRESULT STDMETHODCALLTYPE FreePrivateData(const GUID *) = 0;                        // 0x18
+    virtual u32 STDMETHODCALLTYPE SetPriority(u32) = 0;                                         // 0x1c
+    virtual u32 STDMETHODCALLTYPE GetPriority() = 0;                                            // 0x20
+    virtual void STDMETHODCALLTYPE PreLoad() = 0;                                               // 0x24
+    virtual i32 STDMETHODCALLTYPE GetType() = 0;                                                // 0x28
+    virtual u32 STDMETHODCALLTYPE SetLOD(u32) = 0;                                              // 0x2c
+    virtual u32 STDMETHODCALLTYPE GetLOD() = 0;                                                 // 0x30
+    virtual u32 STDMETHODCALLTYPE GetLevelCount() = 0;                                          // 0x34
+    virtual HRESULT STDMETHODCALLTYPE SetAutoGenFilterType(i32) = 0;                            // 0x38
+    virtual i32 STDMETHODCALLTYPE GetAutoGenFilterType() = 0;                                   // 0x3c
+    virtual void STDMETHODCALLTYPE GenerateMipSubLevels() = 0;                                  // 0x40
+    virtual HRESULT STDMETHODCALLTYPE GetLevelDesc(u32, PC_TEXTURE_LEVEL_DESC *) = 0;           // 0x44
+    virtual HRESULT STDMETHODCALLTYPE GetSurfaceLevel(u32, PC_TEXTURE_RESOURCE **) = 0;         // 0x48
+    virtual HRESULT STDMETHODCALLTYPE LockRect(u32, PC_LOCKED_RECT *, const void *, u32) = 0;   // 0x4c
+    virtual HRESULT STDMETHODCALLTYPE UnlockRect(u32) = 0;                                      // 0x50
 };
+#endif
 
 typedef struct PC_VERTEX_ELEMENT { // size 0x8
     u16 stream;                    // 0x0

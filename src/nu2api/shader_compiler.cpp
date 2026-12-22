@@ -476,7 +476,7 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
     if (filter->material != NULL && filter->material->texture_id != 0) {
         NUTEXDIM *texture = NuTextureGetDimensions(filter->material->texture_id);
         if (texture != NULL && texture->resource != NULL) {
-            texture->resource->methods->get_level_desc(texture->resource, 0, &dimensions);
+            texture->resource->GetLevelDesc(0, &dimensions);
             if (dimensions.format == 0x31545844) {
                 swizzle = false;
             }

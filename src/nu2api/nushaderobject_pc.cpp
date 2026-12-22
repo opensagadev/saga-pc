@@ -153,11 +153,11 @@ void PCShaderObjectInitHLSLPc(NuShaderObject *shader, const u32 *key, i32 index,
 
 void PCShaderNativeUnInit(NuShaderObject *shader) {
     if (shader->vertex_shader != NULL) {
-        shader->vertex_shader->methods->release(shader->vertex_shader);
+        shader->vertex_shader->Release();
         shader->vertex_shader = NULL;
     }
     if (shader->pixel_shader != NULL) {
-        shader->pixel_shader->methods->release(shader->pixel_shader);
+        shader->pixel_shader->Release();
         shader->pixel_shader = NULL;
     }
     NuShaderObjectUnInit(shader);

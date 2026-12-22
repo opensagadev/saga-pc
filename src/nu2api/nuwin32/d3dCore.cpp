@@ -401,11 +401,11 @@ u16 PC_DEVICE_BACKEND::GetSimultaneousRenderTargets() {
 
 void PC_DEVICE_BACKEND::ReleaseDefaultPoolResources() {
     if (back_buffer != NULL) {
-        back_buffer->methods->release(back_buffer);
+        back_buffer->Release();
         back_buffer = NULL;
     }
     if (depth_surface != NULL) {
-        depth_surface->methods->release(depth_surface);
+        depth_surface->Release();
         depth_surface = NULL;
     }
     if (quad_buffer != NULL) {
@@ -426,7 +426,7 @@ void PC_DEVICE_BACKEND::ReleaseDefaultPoolResources() {
     }
     for (i32 i = 0; i != 4; ++i) {
         if (target_surfaces[i] != NULL) {
-            target_surfaces[i]->methods->release(target_surfaces[i]);
+            target_surfaces[i]->Release();
             target_surfaces[i] = NULL;
         }
         PCGraphicsDestroyRenderTexture(textures[i]);
@@ -706,11 +706,11 @@ u32 PC_DEVICE_BACKEND::CaptureScreenshot(u32 width, u32 height, void **data) {
         }
     }
     if (target != NULL) {
-        target->methods->release(target);
+        target->Release();
         target = NULL;
     }
     if (copy != NULL) {
-        copy->methods->release(copy);
+        copy->Release();
         copy = NULL;
     }
     if (buffer != NULL) {
@@ -754,11 +754,11 @@ void PC_DEVICE_BACKEND::Shutdown() {
     }
     ReleaseDefaultPoolResources();
     if (position_uv_declaration != NULL) {
-        position_uv_declaration->methods->release(position_uv_declaration);
+        position_uv_declaration->Release();
         position_uv_declaration = NULL;
     }
     if (screen_colour_uv_declaration != NULL) {
-        screen_colour_uv_declaration->methods->release(screen_colour_uv_declaration);
+        screen_colour_uv_declaration->Release();
         screen_colour_uv_declaration = NULL;
     }
     if (device != NULL) {
@@ -781,11 +781,11 @@ void PC_DEVICE_BACKEND::RequestDisplayMode(u32 width, u32 height, u32 refresh) {
 
 void PC_DEVICE_BACKEND::BuildDefaultPoolResources() {
     if (back_buffer != NULL) {
-        back_buffer->methods->release(back_buffer);
+        back_buffer->Release();
         back_buffer = NULL;
     }
     if (depth_surface != NULL) {
-        depth_surface->methods->release(depth_surface);
+        depth_surface->Release();
         depth_surface = NULL;
     }
     if (quad_buffer != NULL) {
@@ -811,7 +811,7 @@ void PC_DEVICE_BACKEND::BuildDefaultPoolResources() {
     ConfigureTargetKinds();
     for (i32 i = 0; i != 4; ++i) {
         if (target_surfaces[i] != NULL) {
-            target_surfaces[i]->methods->release(target_surfaces[i]);
+            target_surfaces[i]->Release();
             target_surfaces[i] = NULL;
         }
         PCGraphicsDestroyRenderTexture(textures[i]);
@@ -837,8 +837,7 @@ void PC_DEVICE_BACKEND::BuildDefaultPoolResources() {
                 break;
         }
         if (textures[i] != NULL) {
-            PC_TEXTURE_RESOURCE *texture = textures[i]->resource;
-            texture->methods->get_surface_level(texture, 0, &target_surfaces[i]);
+            textures[i]->resource->GetSurfaceLevel(0, &target_surfaces[i]);
         }
     }
     PC_GRAPHICS_SCREEN_VERTEX triangle[3] = {{0.0f, 0.0f, 0.0f, 0.0f},

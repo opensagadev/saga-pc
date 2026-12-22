@@ -119,7 +119,7 @@ extern "C" void NuShaderObjectKeyGenerate3(u32 *key, const PC_SHADER_MATERIAL_FI
     if (filter->material != NULL && filter->material->shader.normal_map_tid != 0) {
         NUTEXDIM *texture = NuTextureGetDimensions(filter->material->shader.normal_map_tid);
         if (texture != NULL && texture->resource != NULL) {
-            texture->resource->methods->get_level_desc(texture->resource, 0, &dimensions);
+            texture->resource->GetLevelDesc(0, &dimensions);
             if (dimensions.format == 0x31545844) {
                 block.bytes[0x2c] = 0;
             }

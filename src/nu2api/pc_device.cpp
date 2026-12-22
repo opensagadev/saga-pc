@@ -239,8 +239,7 @@ extern "C" HRESULT PCDeviceCheckFormat(i32 format, i32 resource_type, u32 usage)
     GRAPHICS_DISPLAY_MODE mode;
     PCDeviceBackend.device->GetDeviceCaps(&caps);
     PCDeviceBackend.factory->GetAdapterDisplayMode(caps.adapter_ordinal, &mode);
-    return PCDeviceBackend.factory->CheckDeviceFormat(caps.adapter_ordinal, caps.device_type,
-                                                                 mode.format, usage, resource_type, format);
+    return PCDeviceBackend.factory->CheckDeviceFormat(caps.adapter_ordinal, caps.device_type, mode.format, usage, resource_type, format);
 }
 
 extern "C" void PCDeviceGetDisplayMode(u32 swap_chain, void *mode) {

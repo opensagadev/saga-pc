@@ -406,12 +406,12 @@ extern "C" void PCDeviceCreateEffect(const void *data, u32 size, const D3DXMACRO
 }
 
 extern "C" void PCDeviceReleaseResource(PC_TEXTURE_RESOURCE *resource) {
-    PCDeviceLastResult = static_cast<HRESULT>(resource->methods->release(resource));
+    PCDeviceLastResult = static_cast<HRESULT>(resource->Release());
 }
 
 extern "C" void PCDeviceReleaseTexture(PC_TEXTURE_RESOURCE **texture) {
     if (*texture != NULL) {
-        (*texture)->methods->release(*texture);
+        (*texture)->Release();
         *texture = NULL;
     }
 }
@@ -482,7 +482,7 @@ extern "C" void PCDeviceSaveSurfaceBmp(const char *prefix, PC_SURFACE *surface) 
     height = desc.height;
     device = PCDeviceBackend.device;
     PCDeviceLastResult = device->CreateTexture(width, height, 1, 0, desc.format, 2, reinterpret_cast<RADFMV_TEXTURE **>(&texture), NULL);
-    texture->methods->get_surface_level(texture, 0, reinterpret_cast<PC_TEXTURE_RESOURCE **>(&copy));
+    texture->GetSurfaceLevel(0, reinterpret_cast<PC_TEXTURE_RESOURCE **>(&copy));
     index = 0;
     sprintf(path, "%s_pc%03d.bmp", prefix, index++);
     while (NuFileSize(path) > 0) {
@@ -520,7 +520,7 @@ extern "C" void PCDeviceSaveSurfaceBmp(const char *prefix, PC_SURFACE *surface) 
     NuFileClose(file);
     copy->UnlockRect();
     if (texture != NULL) {
-        texture->methods->release(texture);
+        texture->Release();
         texture = NULL;
     }
     if (copy != NULL) {
