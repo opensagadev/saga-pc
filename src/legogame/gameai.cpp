@@ -171,31 +171,31 @@ void GameCreatureOpponentSelection(AISYS *system, i32 count, APIOBJECT **objects
         (alert_obj->flags_1f8 & (APIOBJECT_SIDE_BADDIE | APIOBJECT_SIDE_NEUTRAL)) == 0 &&
         (alert_obj->character_data->game_character->flags_090 & CHARACTER_RUNTIME_GHOST) == 0) {
         for (i = 0; i < baddy_count; ++i) {
-            object = baddies[i];
-            if ((((u64)1 << alert_obj->object_id) & object->awareness) != 0) {
-                object->owner->alert_target = alert_obj;
-                object->owner->alert_timer = 5.0f;
-            } else if (WORLD->rooms_visible_ptr[object->owner->portal_room] != 0) {
-                difference.x = alert_pos.x - object->collision_position.x;
-                if (difference.x < object->hear_distance) {
-                    difference.z = alert_pos.z - object->collision_position.z;
-                    if (difference.z < object->hear_distance) {
-                        difference.y = alert_pos.y - object->collision_position.y;
-                        if (difference.y < object->max_view_height && difference.y > object->min_view_height) {
+            baddy = baddies[i];
+            if ((baddy->awareness & ((u64)1 << alert_obj->object_id)) != 0) {
+                baddy->owner->alert_target = alert_obj;
+                baddy->owner->alert_timer = 5.0f;
+            } else if (WORLD->rooms_visible_ptr[baddy->owner->portal_room] != 0) {
+                difference.x = alert_pos.x - baddy->collision_position.x;
+                if (difference.x < baddy->hear_distance) {
+                    difference.z = alert_pos.z - baddy->collision_position.z;
+                    if (difference.z < baddy->hear_distance) {
+                        difference.y = alert_pos.y - baddy->collision_position.y;
+                        if (difference.y < baddy->max_view_height && difference.y > baddy->min_view_height) {
                             distance = difference.x * difference.x + difference.z * difference.z;
-                            if (!(distance < object->hear_distance * object->hear_distance)) {
+                            if (!(distance < baddy->hear_distance * baddy->hear_distance)) {
                                 continue;
                             }
-                            if ((((u64)1 << alert_obj->object_id) & WORLD->object_sys->line_of_sight[object->object_id]) != 0 ||
-                                ((f64)alert_obj->collision_position.x - (f64)object->collision_position.x) *
-                                            ((f64)alert_obj->collision_position.x - (f64)object->collision_position.x) +
-                                        ((f64)alert_obj->collision_position.z - (f64)object->collision_position.z) *
-                                            ((f64)alert_obj->collision_position.z - (f64)object->collision_position.z) >
-                                    (f64)object->view_distance * (f64)object->view_distance) {
-                                object->owner->alert_target = alert_obj;
-                                object->awareness |= (u64)1 << alert_obj->object_id;
-                                awareness |= object->awareness;
-                                object->owner->alert_timer = 5.0f;
+                            if ((((u64)1 << alert_obj->object_id) & WORLD->object_sys->line_of_sight[baddy->object_id]) != 0 ||
+                                (alert_obj->collision_position.x - baddy->collision_position.x) *
+                                            (alert_obj->collision_position.x - baddy->collision_position.x) +
+                                        (alert_obj->collision_position.z - baddy->collision_position.z) *
+                                            (alert_obj->collision_position.z - baddy->collision_position.z) >
+                                    baddy->view_distance * baddy->view_distance) {
+                                baddy->owner->alert_target = alert_obj;
+                                baddy->awareness |= (u64)1 << alert_obj->object_id;
+                                awareness |= baddy->awareness;
+                                baddy->owner->alert_timer = 5.0f;
                             }
                         }
                     }
@@ -278,7 +278,7 @@ void GameCreatureOpponentSelection(AISYS *system, i32 count, APIOBJECT **objects
                             baddy->owner->excluded_opponents |= (u64)1 << goody->object_id;
                         }
                     } else if ((goody->character_data->model_flags & CHARACTER_MODEL_UNTARGETABLE) ||
-                               ((((u8 *)&baddy_object->portal_flags)[3] & 1) && goody->owner != player && goody->owner != player2) ||
+                               ((baddy_object->combat_flags4 & 1) && goody->owner != player && goody->owner != player2) ||
                                (goody->owner->id == id_DRAGBOMB && baddy_id != id_ATAT)) {
                         baddy_object->excluded_opponents |= (u64)1 << goody->object_id;
                     }
@@ -294,8 +294,8 @@ void GameCreatureOpponentSelection(AISYS *system, i32 count, APIOBJECT **objects
                         }
                         if (baddy->awareness & ((u64)1 << goody->object_id)) {
                             if (baddy->ai->pending_opponent != NULL) {
-                                if ((goody->flags_low & 0x80) && (baddy->owner->portal_flags & APIOBJECT_PREFERS_PLAYERS)) {
-                                    if (!(baddy->ai->pending_opponent->flags_low & 0x80) || metric < baddy->ai->pending_opponent_metric) {
+                                if (goody->player_controlled && (baddy->owner->portal_flags & APIOBJECT_PREFERS_PLAYERS)) {
+                                    if (!baddy->ai->pending_opponent->player_controlled || metric < baddy->ai->pending_opponent_metric) {
                                         best_distance = distance;
                                         best_baddy = baddy;
                                     }
@@ -310,8 +310,9 @@ void GameCreatureOpponentSelection(AISYS *system, i32 count, APIOBJECT **objects
                             }
                         }
                     }
-                    if (baddy->owner->id == id_JAWA || baddy->owner->id == id_UGNAUGHT ||
-                        (baddy->character_data->model_flags & CHARACTER_MODEL_UNTARGETABLE)) {
+                    if (baddy->owner->id == id_JAWA || baddy->owner->id == id_UGNAUGHT) {
+                        goody->owner->excluded_opponents |= (u64)1 << baddy->object_id;
+                    } else if (baddy->character_data->model_flags & CHARACTER_MODEL_UNTARGETABLE) {
                         goody->owner->excluded_opponents |= (u64)1 << baddy->object_id;
                     }
                     if (!(goody->owner->excluded_opponents & ((u64)1 << baddy->object_id))) {
@@ -319,20 +320,21 @@ void GameCreatureOpponentSelection(AISYS *system, i32 count, APIOBJECT **objects
                             goody->ai->pending_nearest_opponent = baddy;
                             goody->ai->pending_nearest_metric = distance;
                         }
-                        packet = goody->ai;
-                        if (packet->opponent == baddy) {
+                        if (goody->ai->opponent == baddy) {
                             metric = distance - OpponentSelectionHysteresis;
                         } else {
                             metric = distance;
                         }
                         if ((goody->awareness & ((u64)1 << baddy->object_id)) &&
-                            (!(packet->flags & AIPACKET_NEEDS_LINE_OF_SIGHT) ||
+                            (!(goody->ai->flags & AIPACKET_NEEDS_LINE_OF_SIGHT) ||
                              (WORLD->object_sys->line_of_sight[goody->object_id] & ((u64)1 << baddy->object_id)))) {
-                            if (metric < packet->pending_opponent_metric ||
-                                (packet->pending_opponent != NULL && packet->pending_opponent->owner != NULL &&
-                                 packet->pending_opponent->owner->player.character_context == CHARACTER_CONTEXT_STUNNED &&
-                                 baddy->owner->player.character_context != CHARACTER_CONTEXT_STUNNED)) {
-                                packet->pending_opponent = baddy;
+                            if (metric < goody->ai->pending_opponent_metric) {
+                                goody->ai->pending_opponent = baddy;
+                                goody->ai->pending_opponent_metric = distance;
+                            } else if (goody->ai->pending_opponent != NULL && goody->ai->pending_opponent->owner != NULL &&
+                                       goody->ai->pending_opponent->owner->player.character_context == CHARACTER_CONTEXT_STUNNED &&
+                                       baddy->owner->player.character_context != CHARACTER_CONTEXT_STUNNED) {
+                                goody->ai->pending_opponent = baddy;
                                 goody->ai->pending_opponent_metric = distance;
                             }
                         }
@@ -372,20 +374,20 @@ void GameCreatureOpponentSelection(AISYS *system, i32 count, APIOBJECT **objects
     nbaddies_can_see_players = 0;
     // Losing LOS alone does not erase the seen history; losing awareness does.
     for (j = 0; j < goody_count; ++j) {
-        goody = goodies[j];
+        object = goodies[j];
         for (i = 0; i < baddy_count; ++i) {
             baddy = baddies[i];
             bit = (u64)1 << baddy->object_id;
-            goody_knows = bit & goody->awareness;
-            if (goody_knows != 0 && (WORLD->object_sys->line_of_sight[goody->object_id] & bit) != 0) {
-                goody->owner->seen_opponents |= bit;
+            goody_knows = bit & object->awareness;
+            if (goody_knows != 0 && (WORLD->object_sys->line_of_sight[object->object_id] & bit) != 0) {
+                object->owner->seen_opponents |= bit;
             } else {
-                owner = goody->owner;
+                owner = object->owner;
                 if ((owner->seen_opponents & bit) != 0 && goody_knows == 0) {
                     owner->seen_opponents &= ~bit;
                 }
             }
-            bit = (u64)1 << goody->object_id;
+            bit = (u64)1 << object->object_id;
             baddy_knows = baddy->awareness & bit;
             if (baddy_knows != 0 && (WORLD->object_sys->line_of_sight[baddy->object_id] & bit) != 0) {
                 baddy->owner->seen_opponents |= bit;
