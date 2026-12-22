@@ -8846,12 +8846,7 @@ void pathEditor_Enter(void) {
                             if (source->special_route_index < runtime->special_route_count) {
                                 AIPATHNODELINK *link = &runtime->special_routes[source->special_route_index];
                                 if (shared_nodes[link->special_route_index] == NULL) {
-                                    shared = (EDAISHAREDPATHNODE_s *)NuLinkedListGetHead(&aieditor->free_shared_nodes);
-                                    if (shared != NULL) {
-                                        NuLinkedListRemove(&aieditor->free_shared_nodes, &shared->link);
-                                        NuLinkedListAppend(&aieditor->shared_path_nodes, &shared->link);
-                                    }
-                                    shared_nodes[link->special_route_index] = shared;
+                                    shared_nodes[link->special_route_index] = pathEditor_AllocSharedNode();
                                 }
                                 shared = shared_nodes[link->special_route_index];
                                 if (shared != NULL) {
@@ -8877,32 +8872,10 @@ void pathEditor_Enter(void) {
                                 cnx = source->connections[connection];
                                 direction = cnx->node_indices[0] != index;
                                 other = &aieditor->node_storage[node_base + cnx->node_indices[direction == 0]];
-                                {
-                                    i32 connection_slot;
-                                    found = NULL;
-                                    if (node != NULL && other != NULL) {
-                                        for (connection_slot = 0; connection_slot < 8; ++connection_slot) {
-                                            if (node->connections[connection_slot].node == other) {
-                                                found = &node->connections[connection_slot];
-                                                break;
-                                            }
-                                        }
-                                    }
-                                }
+                                found = pathEditor_FindConnection(node, other);
                                 if (found == NULL) {
                                     pathEditor_ConnectNodes(node, other);
-                                    {
-                                        i32 connection_slot;
-                                        found = NULL;
-                                        if (node != NULL && other != NULL) {
-                                            for (connection_slot = 0; connection_slot < 8; ++connection_slot) {
-                                                if (node->connections[connection_slot].node == other) {
-                                                    found = &node->connections[connection_slot];
-                                                    break;
-                                                }
-                                            }
-                                        }
-                                    }
+                                    found = pathEditor_FindConnection(node, other);
                                     if (found == NULL) {
                                         continue;
                                     }
@@ -8922,10 +8895,8 @@ void pathEditor_Enter(void) {
         }
     }
     if (aieditor->cached_path_system == NULL) {
-        path = (EDAIPATH_s *)NuLinkedListGetHead(&aieditor->free_paths);
+        path = pathEditorAllocPath();
         if (path != NULL) {
-            NuLinkedListRemove(&aieditor->free_paths, &path->link);
-            NuLinkedListAppend(&aieditor->paths, &path->link);
             strcpy(path->name, "LevelPath");
             path->flags |= 1;
         }
