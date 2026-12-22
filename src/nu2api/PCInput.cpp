@@ -3737,6 +3737,7 @@ void PC_INPUT_RUNTIME::CaptureBinding(i32 port) {
                     break;
                 }
             }
+            i16 *value = captures[10].value;
             i32 x = (i32)mouse.accumulated[0];
             i32 y = (i32)mouse.accumulated[1];
             i32 z = (i32)mouse.accumulated[2];
@@ -3744,28 +3745,28 @@ void PC_INPUT_RUNTIME::CaptureBinding(i32 port) {
                 if (abs(x) > motion_threshold) {
                     if (x > 0) {
                         captures[10].kind[2] = PC_BINDING_MOUSE_AXIS;
-                        captures[10].value[2] = 0;
+                        value[2] = 0;
                     } else {
                         captures[10].kind[2] = PC_BINDING_MOUSE_AXIS_REVERSED;
-                        captures[10].value[2] = 0;
+                        value[2] = 0;
                     }
                 }
             } else if (abs(y) > motion_threshold) {
                 if (y > 0) {
                     captures[10].kind[2] = PC_BINDING_MOUSE_AXIS;
-                    captures[10].value[2] = 1;
+                    value[2] = 1;
                 } else {
                     captures[10].kind[2] = PC_BINDING_MOUSE_AXIS_REVERSED;
-                    captures[10].value[2] = 1;
+                    value[2] = 1;
                 }
             }
             if (z) {
                 if (z > 0) {
                     captures[10].kind[2] = PC_BINDING_MOUSE_AXIS;
-                    captures[10].value[2] = 2;
+                    value[2] = 2;
                 } else {
                     captures[10].kind[2] = PC_BINDING_MOUSE_AXIS_REVERSED;
-                    captures[10].value[2] = 2;
+                    value[2] = 2;
                 }
             }
         }
