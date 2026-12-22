@@ -2212,17 +2212,15 @@ extern "C" {
     i32 EduiGraphDebugBoundIterations = 10;
 
     void eduiRenderGraphLine(nugraph_s *graph, i32 x, i32 y, i32 width, i32 height, u32 colour) {
-        f32 fheight;
-        f32 fwidth;
+        i32 px[2];
+        i32 py[2];
         if (EduiGraphDrawCurve != 0) {
-            fheight = (f32)height;
             i32 previous_x = 0;
-            i32 previous_y = height - (i32)(graph->y[0] * fheight);
+            i32 previous_y = height - (i32)(graph->y[0] * height);
             f32 fraction = 0.0f;
-            fwidth = (f32)width;
             do {
-                i32 current_x = (i32)(fwidth * fraction);
-                i32 current_y = height - (i32)(nugraphGetYatX(graph, fraction * graph->x_extent * graph->x_scale, 2) * fheight);
+                i32 current_x = (i32)(width * fraction);
+                i32 current_y = height - (i32)(nugraphGetYatX(graph, fraction * graph->x_extent * graph->x_scale, 2) * height);
                 EduiRndrLine2di((previous_x + x) << 4, (previous_y + y) << 3, (current_x + x) << 4, (current_y + y) << 3, colour,
                                 uimtls[0]);
                 previous_x = current_x;
@@ -2232,23 +2230,19 @@ extern "C" {
         }
         if (EduiGraphDrawDebug != 0) {
             i32 index;
-            fwidth = (f32)width;
-            fheight = (f32)height;
             for (index = 1; index < 100; ++index) {
                 f32 t = index / 100.0;
                 f32 bound;
-                i32 px;
-                i32 top;
-                i32 bottom;
                 if (EduiGraphDrawDebugBound != 0) {
                     bound = nugraphGetYatX(graph, t, EduiGraphDebugBoundIterations);
                 } else {
                     bound = 0.0f;
                 }
-                px = (i32)(fwidth * t) + x;
-                top = y - (i32)(nugraphGetYatX(graph, t, EduiGraphDebugIterations) * fheight) + height;
-                bottom = y - (i32)(fheight * bound) + height;
-                EduiRndrLine2di(px << 4, top << 3, px << 4, bottom << 3, 0x80000080, uimtls[0]);
+                px[0] = x + (i32)(width * t);
+                px[1] = x + (i32)(width * t);
+                py[0] = y - (i32)(nugraphGetYatX(graph, t, EduiGraphDebugIterations) * height) + height;
+                py[1] = y - (i32)(height * bound) + height;
+                EduiRndrLine2di(px[0] << 4, py[0] << 3, px[1] << 4, py[1] << 3, 0x80000080, uimtls[0]);
             }
         }
     }
@@ -2266,14 +2260,18 @@ extern "C" i32 eduicbRenderGraph(eduimenu_s *unused_menu, eduiitem_s *item, i32 
     edui_graph_s *picker = (edui_graph_s *)item;
     f32 cursor_x = picker->cursor_x;
     f32 cursor_y = 1.0f - picker->cursor_y;
+    i32 index;
+    f32 tick_count;
+    i32 label_interval;
+    u32 colour;
     item->x = x;
     item->y = y;
-    i32 total_width = picker->width;
-    i32 graph_width = total_width - 60;
     i32 total_height = picker->height;
+    i32 total_width = picker->width;
+    i32 graph_height = total_height - 60;
+    i32 graph_width = total_width - 60;
     i32 plot_x = x + 30;
     i32 plot_y = y + 30;
-    i32 graph_height = total_height - 60;
     EduiRndrRect2di(x << 4, y << 3, total_width << 4, total_height << 3, 0x80000000, uimtls[0]);
     EduiRndrRect2di(plot_x << 4, plot_y << 3, graph_width << 4, graph_height << 3, 0x80100000, uimtls[0]);
     if (picker->graph == NULL) {
@@ -2285,16 +2283,15 @@ extern "C" i32 eduicbRenderGraph(eduimenu_s *unused_menu, eduiitem_s *item, i32 
     EduiQFntSet(edui_font);
     EduiQFntSetColour(edui_font, 0x80808080);
     if (picker->x_scale > 0.0f) {
-        f32 tick_count = picker->graph->x_extent * picker->graph->x_scale / picker->x_scale;
-        i32 label_interval = 1 - (i32)(tick_count / -10.0);
-        for (i32 tick = 1; tick <= (i32)tick_count; ++tick) {
-            f32 tick_offset = (f32)(graph_width * tick) / tick_count;
-            u32 colour;
-            if (tick % label_interval == 0) {
+        tick_count = picker->graph->x_extent * picker->graph->x_scale / picker->x_scale;
+        label_interval = 1 - (i32)(tick_count / -10.0);
+        for (index = 1; index <= (i32)tick_count; ++index) {
+            f32 tick_offset = (f32)(graph_width * index) / tick_count;
+            if (index % label_interval == 0) {
                 EduiQFntSet(edui_font);
                 EduiPrintAlignedText(edui_font, (i32)(plot_x + tick_offset) << 4,
                                      ((plot_y + graph_height) << 3) - 48 + (i32)NuQFntHeight(edui_font), 64, (char *)"%1.01f",
-                                     (f32)tick * picker->x_scale);
+                                     (f32)index * picker->x_scale);
                 colour = 0x80340000;
             } else {
                 colour = 0x80260000;
@@ -2306,16 +2303,15 @@ extern "C" i32 eduicbRenderGraph(eduimenu_s *unused_menu, eduiitem_s *item, i32 
         }
     }
     if (picker->y_scale > 0.0f) {
-        f32 tick_count = picker->graph->y_extent * picker->graph->y_scale / picker->y_scale;
-        i32 label_interval = 1 - (i32)(tick_count / -10.0);
-        for (i32 tick = 1; tick <= (i32)tick_count; ++tick) {
-            f32 tick_offset = (f32)(graph_height * tick) / tick_count;
-            u32 colour;
-            if (tick % label_interval == 0) {
+        tick_count = picker->graph->y_extent * picker->graph->y_scale / picker->y_scale;
+        label_interval = 1 - (i32)(tick_count / -10.0);
+        for (index = 1; index <= (i32)tick_count; ++index) {
+            f32 tick_offset = (f32)(graph_height * index) / tick_count;
+            if (index % label_interval == 0) {
                 EduiQFntSet(edui_font);
                 EduiPrintAlignedText(edui_font, (plot_x - 2) << 4,
                                      ((i32)((plot_y + graph_height) - tick_offset) << 3) + ((i32)NuQFntHeight(edui_font) >> 1), 32,
-                                     (char *)"%1.01f", (f32)tick * picker->y_scale);
+                                     (char *)"%1.01f", (f32)index * picker->y_scale);
                 colour = 0x80340000;
             } else {
                 colour = 0x80260000;
@@ -2346,22 +2342,22 @@ extern "C" i32 eduicbRenderGraph(eduimenu_s *unused_menu, eduiitem_s *item, i32 
     }
     picker->selected_point = -1;
     f32 closest = 1.0f;
-    for (i32 point = 0; point < picker->graph->point_count; ++point) {
-        i32 px = plot_x + (i32)(picker->graph->x[point] * (f32)graph_width);
-        i32 py = plot_y - (i32)(picker->graph->y[point] * (f32)graph_height) + graph_height;
+    for (index = 0; index < picker->graph->point_count; ++index) {
+        i32 px = plot_x + (i32)(picker->graph->x[index] * (f32)graph_width);
+        i32 py = plot_y - (i32)(picker->graph->y[index] * (f32)graph_height) + graph_height;
         EduiRndrLine2di((px - 10) << 4, py << 3, (px + 10) << 4, py << 3, 0x80505050, uimtls[0]);
         EduiRndrLine2di(px << 4, (py << 3) - 80, px << 4, (py << 3) + 80, 0x80505050, uimtls[0]);
-        f32 dx = picker->cursor_x - picker->graph->x[point];
-        f32 dy = picker->cursor_y - picker->graph->y[point];
+        f32 dx = picker->cursor_x - picker->graph->x[index];
+        f32 dy = picker->cursor_y - picker->graph->y[index];
         f32 distance = EduiFabs(dx) + EduiFabs(dy);
         if (distance < closest && distance < 0.05f) {
-            picker->selected_point = point;
+            picker->selected_point = index;
             closest = distance;
         }
     }
-    for (i32 skin = 0; skin < 8; ++skin) {
-        if (picker->onion_skins[skin] != NULL) {
-            eduiRenderGraphLine(picker->onion_skins[skin], plot_x, plot_y, graph_width, graph_height, 0x80402000);
+    for (index = 0; index < 8; ++index) {
+        if (picker->onion_skins[index] != NULL) {
+            eduiRenderGraphLine(picker->onion_skins[index], plot_x, plot_y, graph_width, graph_height, 0x80402000);
         }
     }
     eduiRenderGraphLine(picker->graph, plot_x, plot_y, graph_width, graph_height, 0x80800000);
