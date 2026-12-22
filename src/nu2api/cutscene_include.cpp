@@ -3796,11 +3796,17 @@ extern "C" {
         translation = CutSceneCameraMatrix.translation;
         look_at = CutSceneCameraMatrix;
         NuMtxLookAtZ(&look_at, target->target);
-        blend = 1.0f;
         if (duration > 0.01f) {
             blend = (frame - target->start_frame) / duration;
+            if (blend > 1.0f) {
+                reverse = 1;
+            } else if (blend < 0.0f) {
+                reverse = 0;
+            }
+        } else {
+            blend = 1.0f;
         }
-        if (blend > 1.0f || (!(blend < 0.0f) && reverse)) {
+        if (reverse) {
             blend = 1.0f - blend;
         }
         NuMtxToQuat(&look_at, &target_rotation);
