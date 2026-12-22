@@ -678,7 +678,7 @@ void NuMusic::Process(f32 delta) {
         Track *track = voice[index].tracks[voice[index].track_index];
         if (track != NULL && voice[index].status == NUMUSIC_VOICE_PLAYING) {
             duck_gain = MIN(duck_gain, track->duck_volume);
-            duck_rate = 1.0f / track->duck_fade > duck_rate ? 1.0f / track->duck_fade : duck_rate;
+            duck_rate = MAX(1.0f / track->duck_fade, duck_rate);
         }
     }
     if (duck_gain < duck_current) {
