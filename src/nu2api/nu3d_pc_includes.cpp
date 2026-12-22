@@ -6495,18 +6495,19 @@ extern "C" {
     void NuLgtArcLaserEx(i32 type, NUVEC *start, NUVEC *end, NUVEC *bend, f32 width, f32 segment_length, f32 wobble, f32 bend_amount,
                          i32 colour, i32 flags) {
         i32 i;
-        i32 index;
         u32 red;
         u32 green;
         u32 blue;
         u32 alpha;
+        u32 channel;
+        u8 *bytes = (u8 *)&colour;
 
-        alpha = ((u32)colour >> 24) * 2;
-        if (alpha > 255) {
-            alpha = 255;
+        channel = ((u32)colour >> 24) * 2;
+        if (channel > 255) {
+            channel = 255;
         }
-        alpha <<= 24;
-        blue = ((u8)((u32)colour >> 16)) * 2;
+        alpha = channel << 24;
+        blue = bytes[2] * 2;
         if (blue > 255) {
             blue = 255;
         }
@@ -6514,28 +6515,27 @@ extern "C" {
         if (green > 0xff00) {
             green = 0xff00;
         }
-        red = ((u8)colour) * 2;
+        red = (colour & 0xff) * 2;
         if (red > 255) {
             red = 255;
         }
 
-        index = NuLgtArcLaserCnt;
-        if (index >= 16) {
+        if (NuLgtArcLaserCnt >= 16) {
             return;
         }
 
-        NuLgtArcLaserData[index].type = (u8)type;
-        NuLgtArcLaserData[index].start = *start;
-        NuLgtArcLaserData[index].end = *end;
-        NuLgtArcLaserData[index].bend = *bend;
-        NuLgtArcLaserData[index].width = width;
-        NuLgtArcLaserData[index].segment_length = segment_length;
-        NuLgtArcLaserData[index].wobble = wobble;
-        NuLgtArcLaserData[index].bend_amount = bend_amount;
-        NuLgtArcLaserData[index].colour = (red << 16) | green | blue | alpha;
-        NuLgtArcLaserData[index].flags = flags;
-        if ((NuLgtArcLaserFrame & 1) == 0 || NuLgtArcLaserData[index].seed == 0) {
-            NuLgtArcLaserData[index].seed = NU_LGT_RAND();
+        NuLgtArcLaserData[NuLgtArcLaserCnt].type = (u8)type;
+        NuLgtArcLaserData[NuLgtArcLaserCnt].start = *start;
+        NuLgtArcLaserData[NuLgtArcLaserCnt].end = *end;
+        NuLgtArcLaserData[NuLgtArcLaserCnt].bend = *bend;
+        NuLgtArcLaserData[NuLgtArcLaserCnt].width = width;
+        NuLgtArcLaserData[NuLgtArcLaserCnt].segment_length = segment_length;
+        NuLgtArcLaserData[NuLgtArcLaserCnt].wobble = wobble;
+        NuLgtArcLaserData[NuLgtArcLaserCnt].bend_amount = bend_amount;
+        NuLgtArcLaserData[NuLgtArcLaserCnt].colour = (red << 16) | green | blue | alpha;
+        NuLgtArcLaserData[NuLgtArcLaserCnt].flags = flags;
+        if ((NuLgtArcLaserFrame & 1) == 0 || NuLgtArcLaserData[NuLgtArcLaserCnt].seed == 0) {
+            NuLgtArcLaserData[NuLgtArcLaserCnt].seed = NU_LGT_RAND();
         }
         for (i = 0; i < 6; ++i) {
             NU_LGT_RAND();
