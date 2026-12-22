@@ -150,7 +150,7 @@ void ResetTrooperCannons(WORLDINFO *world, i32 trooper_id) {
                 }
                 GizBuildIt_Finish(troopercannons[index].buildit);
                 GizBuildit_SetVisibility(troopercannons[index].buildit, 0);
-                troopercannons[index].rebuilding = 0;
+                troopercannons[cannon].rebuilding = 0;
                 ActivateCharacter(name, NULL, 0);
                 AddGameDebris(world->game_debris_sys, 0x5c, &troopercannons[index].object->collision_position);
                 trooper = AddDynamicCreature(trooper_id, &troopercannons[index].object->collision_position,
@@ -161,7 +161,7 @@ void ResetTrooperCannons(WORLDINFO *world, i32 trooper_id) {
                 }
             } else {
                 GizBuildIt_SetToStart(troopercannons[index].buildit, 0, 0);
-                troopercannons[index].rebuilding = 1;
+                troopercannons[cannon].rebuilding = 1;
             }
         }
         ++index;
