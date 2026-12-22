@@ -45442,8 +45442,8 @@ address,symbol,size,ctype
 0x2975920,_PcKeyboardPressedKey,4,i32
 0x2975924,_PcKeyboardPreviousKey,4,i32
 0x2975928,_PcKeyboardHeldKey,4,i32
-0x297592c,?PcInputAxisRemap@@3PAEA,16,
-0x297593c,?PcInputAxisRemapInitialized@@3IA,4,
+0x297592c,?axis_remap@?M@??AssignBinding@PC_INPUT_RUNTIME@@QAEXHHHHHHHI@Z@4PAEA,16,
+0x297593c,?$S1@?M@??AssignBinding@PC_INPUT_RUNTIME@@QAEXHHHHHHHI@Z@4IA,4,u32
 0x2975940,?PcKeyboardCapabilities@@3UPC_DI_CAPS@@A,44,PC_DI_CAPS
 0x02975970,_TextInputActionLabelBuffer,128,char[128]
 0x29759f0,_NuHwParameter19,4,u32

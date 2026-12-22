@@ -701,10 +701,10 @@ void PC_INPUT_RUNTIME::ExportConfig(i32 port, PC_INPUT_CONFIG *config, i32 auxil
         config->buttons[i][1] = 0;
     }
     for (i32 action = 0; action < shutdown_state; ++action) {
-        i32 button = commands[action].button;
-        i32 axis = commands[action].axis;
-        i32 active = commands[action].active;
         i32 kind = bindings[action].kind;
+        i32 active = commands[action].active;
+        i32 axis = commands[action].axis;
+        i32 button = commands[action].button;
         if (!kind) {
             continue;
         }
@@ -3999,12 +3999,16 @@ void PC_INPUT_RUNTIME::AddInputRecord(i32 unknown_00, i32 field_01, i32 unknown_
     }
 }
 
-u8 PcInputAxisRemap[16] = {0};
-u32 PcInputAxisRemapInitialized = 0;
-
 void PC_INPUT_RUNTIME::AssignBinding(i32 action, i32 port, i32 kind, i32 value, i32 unused, i32 auxiliary, i32 bank, u32 excluded) {
-    PC_INPUT_BINDING *bindings = auxiliary ? auxiliary_bindings[bank] : devices[port].bindings;
-    i32 simple = (u32)port <= 3;
+    PC_INPUT_BINDING *bindings;
+    i32 simple;
+    if (auxiliary) {
+        simple = (u32)port <= 3;
+        bindings = auxiliary_bindings[bank];
+    } else {
+        simple = (u32)port <= 3;
+        bindings = devices[port].bindings;
+    }
     i32 active = commands[action].active;
     i32 positive;
     i32 negative;
@@ -4015,15 +4019,9 @@ void PC_INPUT_RUNTIME::AssignBinding(i32 action, i32 port, i32 kind, i32 value, 
         positive = PC_BINDING_JOYSTICK_AXIS;
         negative = PC_BINDING_JOYSTICK_AXIS_REVERSED;
     }
-    if (!(PcInputAxisRemapInitialized & 1)) {
-        PcInputAxisRemapInitialized |= 1;
-        PcInputAxisRemap[10] = (u8)positive;
-        PcInputAxisRemap[11] = (u8)positive;
-        PcInputAxisRemap[12] = (u8)negative;
-        PcInputAxisRemap[13] = (u8)negative;
-        PcInputAxisRemap[14] = 0;
-        PcInputAxisRemap[15] = 0;
-    }
+    static u8 axis_remap[16] = {
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, (u8)positive, (u8)positive, (u8)negative, (u8)negative, 0, 0,
+    };
     if (kind != positive && kind != negative) {
         for (i32 i = 0; i < 32; ++i) {
             if (bindings[i].kind == kind && bindings[i].value == value && !(excluded & (1u << i))) {
@@ -4039,13 +4037,12 @@ void PC_INPUT_RUNTIME::AssignBinding(i32 action, i32 port, i32 kind, i32 value, 
         bindings[action].kind = (u8)kind;
         bindings[action].value = (u16)value;
         for (i32 i = 0; i < 32; ++i) {
-            i32 other_kind = bindings[i].kind;
-            if (i != action && (other_kind == positive || other_kind == negative) && bindings[i].value == value) {
+            if (i != action && (bindings[i].kind == positive || bindings[i].kind == negative) && bindings[i].value == value) {
                 i32 index = 0;
                 if (kind == positive) {
                     index = 4;
                 }
-                if (other_kind == positive) {
+                if (bindings[i].kind == positive) {
                     index += 2;
                 }
                 if (commands[i].active == 2) {
@@ -4054,7 +4051,7 @@ void PC_INPUT_RUNTIME::AssignBinding(i32 action, i32 port, i32 kind, i32 value, 
                 if (commands[i].active == 3) {
                     index += 8;
                 }
-                bindings[i].kind = PcInputAxisRemap[index];
+                bindings[i].kind = axis_remap[index];
                 if (bindings[i].kind != PC_BINDING_NONE) {
                     bindings[i].value = (u16)value;
                 } else {
@@ -4064,9 +4061,7 @@ void PC_INPUT_RUNTIME::AssignBinding(i32 action, i32 port, i32 kind, i32 value, 
         }
         return;
     }
-    if (kind == positive && active == 2) {
-        kind = positive;
-    } else if (kind == negative && active == 1) {
+    if ((kind == positive && active == 2) || (kind == negative && active == 1)) {
         kind = positive;
     } else {
         kind = negative;
@@ -4732,12 +4727,7 @@ PC_INPUT_RUNTIME::PC_INPUT_RUNTIME() {
     mouse.custom_bindings_active = 0;
     suppress_key_1 = 0;
     blocked_keys[0] = '\xff';
-    for (i32 i = 0; i < 14; ++i) {
-        for (i32 j = 0; j < 32; ++j) {
-            devices[i].reset_pairs[j].first = 0;
-            devices[i].reset_pairs[j].second = 0;
-        }
-    }
+    ClearResetPairs();
     ramp_seconds = 0.1f;
     axis_threshold = 0x1fff;
     motion_threshold = 32;
