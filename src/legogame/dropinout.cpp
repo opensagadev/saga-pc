@@ -140,16 +140,18 @@ void DropInOutCode(GAMEOBJECT *object) {
 }
 
 extern "C" void StartDropIn(GAMEOBJECT *object) {
-    i16 animation;
     if (WORLD->current_level == PODSPRINTA_LDATA || (PODRACE_ADATA != NULL && WORLD->area == PODRACE_ADATA)) {
         return;
     }
 
     object->player.character_context = CHARACTER_CONTEXT_DROP_IN;
-    animation = (object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) == 0 ? 5 : 1;
+    if (object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) {
+        object->player.context_animation = 1;
+    } else {
+        object->player.context_animation = 5;
+    }
     object->player.context_timer = 0.0f;
     object->player.context_duration = 0.5f;
-    object->player.context_animation = animation;
 }
 
 extern "C" void StartDropOut(GAMEOBJECT *object) {
