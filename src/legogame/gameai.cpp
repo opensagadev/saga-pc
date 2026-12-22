@@ -87,10 +87,6 @@ extern "C" void GameaiNuError(void) {
 
 extern "C" void *CutScene_FindInst(void *, char *);
 
-// The VC8 intrinsic declaration (<intrin.h>), with its own types.
-// NOLINTNEXTLINE(google-runtime-int)
-extern "C" void __movsd(unsigned long *, unsigned long const *, unsigned int);
-
 extern "C" char AIGizmoNameBuffer[16];
 
 extern "C" char AIProcessingOutputText[11];
@@ -1717,7 +1713,7 @@ f32 DEFENDTIME = 4.0f;
 f32 OFFSCREEN_CATCHUP_TIME = 1.0f;
 f32 jump_stuck_time = 0.1f;
 f32 draw_attention_distance = 2.0f;
-f32 GameAiPartyFollowSpacing = 0.2f;
+static f32 GameAiPartyFollowSpacing = 0.2f;
 
 f32 oneAtOnce_GetHoldRange(GAMEOBJECT *object) {
     i32 unassigned = 0;
@@ -2193,13 +2189,11 @@ void GameAIProcess(void) {
     GAMEOBJECT *object;
     f32 frame_time;
     f32 follow_offset;
-    f64 follow_spacing;
     i32 all_under_cover;
-    APIOBJECT *object_lists[4][64];
-    APIOBJECT **neutral_objects;
-    APIOBJECT **interactive_objects;
-    APIOBJECT **goodies;
-    APIOBJECT **baddies;
+    APIOBJECT *neutral_objects[64];
+    APIOBJECT *interactive_objects[64];
+    APIOBJECT *goodies[64];
+    APIOBJECT *baddies[64];
     i32 neutral_count;
     i32 interactive_count;
     i32 goody_count;
@@ -2279,15 +2273,11 @@ void GameAIProcess(void) {
             }
         }
     }
-    neutral_objects = object_lists[3];
-    interactive_objects = object_lists[2];
-    goodies = object_lists[1];
-    baddies = object_lists[0];
     interactive_cursor = interactive_objects;
-    baddy_cursor = baddies;
-    goody_cursor = goodies;
-    neutral_cursor = neutral_objects;
     active_neutral_count = 0;
+    goody_cursor = goodies;
+    baddy_cursor = baddies;
+    neutral_cursor = neutral_objects;
     party_under_cover = 0;
     all_under_cover = 1;
     for (index = 0; index < 8; ++index) {
@@ -2316,8 +2306,7 @@ void GameAIProcess(void) {
     }
     AITriggerSetSysProcess(WORLD->ai_trigger_set);
 
-    follow_spacing = GameAiPartyFollowSpacing;
-    follow_offset = 0.0f * follow_spacing + 0.0f;
+    follow_offset = 0.0f * GameAiPartyFollowSpacing + 0.0f;
     for (index = 0; index < 8; ++index) {
         if (index < 2 && player == Player[1]) {
             if (index != 0) {
@@ -2361,7 +2350,7 @@ void GameAIProcess(void) {
             (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 && (object->dead == 0 || object->invulnerable_timer > 0.0f) &&
             (object->flags_ef3 & 1) == 0 && object->player_controlled == 0) {
             party_follow_offsets[object->player_index] = follow_offset;
-            follow_offset += follow_spacing;
+            follow_offset += GameAiPartyFollowSpacing;
         }
     }
     object = Obj;
@@ -2771,10 +2760,8 @@ void GameAIProcess(void) {
     active_baddy_count = baddy_count;
     active_neutral_count = neutral_count;
     los_count = baddy_count;
-    if (neutral_count > 0) {
-        // NOLINTNEXTLINE(google-runtime-int)
-        __movsd((unsigned long *)&baddies[baddy_count], (unsigned long *)neutral_objects, neutral_count);
-        los_count = neutral_count + baddy_count;
+    for (index = 0; index < neutral_count; ++index) {
+        baddies[los_count++] = neutral_objects[index];
     }
     if (GameAiLosDivisor != 0) {
         timetogetlos = (f32)(los_count * los_count) * FRAMETIME / GameAiLosDivisor;
