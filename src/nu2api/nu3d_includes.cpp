@@ -674,9 +674,14 @@ typedef struct RENDERER_ARENA_VERTEX { // size 0x10
 } RENDERER_ARENA_VERTEX;
 
 /* Shadow outline records: a direction or point with a count (or a -1 marker in the arena) in the fourth word. */
-typedef struct pc_shadow_edge_s { // size 0x10
-    NUVEC v;                      // 0x0
-    i32 count;                    // 0xc
+typedef union pc_shadow_edge_u { // size 0x10
+
+    struct {
+        NUVEC v;   // 0x0
+        i32 count; // 0xc
+    };
+
+    NUVEC4 vector; // 0x0
 } PC_SHADOW_EDGE;
 
 /* Shadow cylinder records: a centre, the axis and two side vectors in object space. Bit 0 of the first word selects a
@@ -16134,11 +16139,12 @@ extern "C" void NuRndrArenaAddEdgeVolumes(PC_HG_SHADOW_PACKET *packet, PC_SHADOW
     i32 group_count;
     v += 4;
     *matrix = packet->matrix;
-    for (group_count = points->count; group_count > 0; group_count--) {
-        v[0].xyz = groups->v;
+    for (group_count = points->count; group_count > 0; group_count--, groups++) {
+        v[0] = groups->vector;
         v[0].w = 1.0f;
         NuVec4MtxRotateVU0(&v[0], &v[0], matrix);
-        if (!(v[0].x * offset->x + v[0].y * offset->y + v[0].z * offset->z > 0.0)) {
+        f64 facing = v[0].x * offset->x + v[0].y * offset->y + v[0].z * offset->z;
+        if (!(facing > 0.0)) {
             PC_SHADOW_EDGE *point = points;
             i32 remaining;
             if ((u32)RendererArenaCount < 250) {
@@ -16148,13 +16154,13 @@ extern "C" void NuRndrArenaAddEdgeVolumes(PC_HG_SHADOW_PACKET *packet, PC_SHADOW
             }
             for (remaining = groups->count; remaining > 0; remaining--) {
                 RendererArenaIndexCount += 6;
-                v[0].xyz = point->v;
+                v[0] = point->vector;
                 v[0].w = 1.0f;
                 NuVec4MtxTransformVU0(&v[0], &v[0], matrix);
                 if (remaining == 1) {
-                    v[1] = *(NUVEC4 *)points;
+                    v[1] = points->vector;
                 } else {
-                    v[1] = *(NUVEC4 *)&point[1];
+                    v[1] = point[1].vector;
                 }
                 v[1].w = 1.0f;
                 NuVec4MtxTransformVU0(&v[1], &v[1], matrix);
@@ -16185,10 +16191,10 @@ extern "C" void NuRndrArenaAddEdgeVolumes(PC_HG_SHADOW_PACKET *packet, PC_SHADOW
                 RendererArenaVertexCount += 4;
                 point++;
             }
-            v[8] = v[1];
+            NUVEC4 *last = v + 8;
+            *last = v[1];
         }
         points += groups->count;
-        groups++;
     }
 }
 
