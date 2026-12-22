@@ -3610,12 +3610,14 @@ i32 PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 vali
             sums[command->axis] = (i16)((u16)sums[command->axis] + (u16)*retained);
         }
     }
-    for (i32 axis = 0; axis < 4; ++axis) {
-        out->analog[axis] = (u8)((sums[axis] + 32768) >> 8);
-    }
-    for (i32 axis = 4; axis < 8; ++axis) {
-        out->analog[axis] = (u8)(sums[axis] >> 7);
-    }
+    out->analog[0] = (u8)((sums[0] + 32768) >> 8);
+    out->analog[1] = (u8)((sums[1] + 32768) >> 8);
+    out->analog[2] = (u8)((sums[2] + 32768) >> 8);
+    out->analog[3] = (u8)((sums[3] + 32768) >> 8);
+    out->analog[4] = (u8)(sums[4] >> 7);
+    out->analog[5] = (u8)(sums[5] >> 7);
+    out->analog[6] = (u8)(sums[6] >> 7);
+    out->analog[7] = (u8)(sums[7] >> 7);
     out->buttons = buttons;
     return 1;
 }
