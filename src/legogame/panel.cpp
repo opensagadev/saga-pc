@@ -911,7 +911,7 @@ extern "C" {
                     f64 turn = NuFmod(GlobalTimer.time_elapsed, 4.0f) * 0.25;
                     u16 angle = (u16)(0x1555 - (u16)(i32)(turn * -65536.0));
                     u16 pitch = (u16)(i32)((f64)NU_SIN_LUT(angle * 2) * 1820.0);
-                    scale = RedBrickScale * PANEL_REDBRICKSCALE;
+                    scale = PANEL_REDBRICKSCALE * RedBrickScale;
                     DrawPanel3DObjectNoAlpha(brick_x, status_y, 1.0f, scale, scale, scale, pitch, angle, 0,
                                              &WORLD->level_objects[210].special, 2);
                 }
