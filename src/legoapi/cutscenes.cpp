@@ -804,8 +804,9 @@ extern "C" {
         char config_path[128];
         initial = buf->void_ptr;
         CS_area = area;
-        sys = reinterpret_cast<CUTSYS *>((reinterpret_cast<u32>(initial) + 3) & ~3U);
-        buf->addr = (reinterpret_cast<u32>(sys) + 15) & ~3U;
+        buf->addr = (buf->addr + 3) & ~3U;
+        sys = reinterpret_cast<CUTSYS *>(buf->void_ptr);
+        buf->addr = (buf->addr + sizeof(CUTSYS) + 3) & ~3U;
         sys->character_bits = buf->u32_ptr;
         CS_cutsys = sys;
         CS_worldinfo = world;
@@ -845,14 +846,15 @@ extern "C" {
             }
             buf->void_ptr = mark;
         }
-        if (sys->count <= 0) {
-            buf->void_ptr = initial;
-            return NULL;
+        if (sys->count > 0) {
+            sys->records = reinterpret_cast<CUTINFO **>(buf->void_ptr);
+            u32 size = sys->count * sizeof(CUTINFO *);
+            PCByteCopy(sys->records, entries, size);
+            buf->addr = (buf->addr + sys->count * size + 3) & ~3U;
+            return sys;
         }
-        sys->records = reinterpret_cast<CUTINFO **>(buf->void_ptr);
-        PCByteCopy(sys->records, entries, sys->count * 4);
-        buf->addr = (buf->addr + sys->count * 4 * sys->count + 3) & ~3U;
-        return sys;
+        buf->void_ptr = initial;
+        return NULL;
     }
 }
 
