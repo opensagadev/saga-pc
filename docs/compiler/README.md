@@ -59,6 +59,7 @@ differently, usually a little *before* the first differing instruction.
    field or pointer read into a local just before its use, or a second pointer to the same global.
    What is allowed and what is banned is in [the source rules](../source-rules.md).
 
+Agents do not run the two search tools below.
 `python3 tools/matching/permute2.py <function>` tries random rewrites
 (`tools/matching/mutate.py`) and writes a patch to `build/permute2/` for review. Nearly all its exact
 finds rely on a temporary local (the x87 key of [x87 code](x87.md)): give it a real name and keep the
