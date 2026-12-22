@@ -288,7 +288,7 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
             if (filter->HasAnisoFlip()) {
                 definitions->AddDefinition("ANISO_FLIP", NULL, 0);
             }
-        } else {
+        } else if (!filter->HasNoExtraLighting()) {
             if (filter->HasPhongLighting()) {
                 definitions->AddDefinition("LIGHTING_STAGE", "LIGHTING_PHONG", 0);
             } else {
