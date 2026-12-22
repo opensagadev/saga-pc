@@ -17276,6 +17276,7 @@ eduimenu_s *pathEditor_MainMenu(void) {
     EDAIPATHCNX_s *connection;
     i32 index;
     i32 row;
+    AI_PATH_CONNECTION_TYPE *types = AIPathConnectionTypes;
     if (menu != NULL) {
         eduiMenuAddItem(menu,
                         eduiItemSelCreate(AiEditorRouteModeId, &AiEditorSaveMessageColours, 0, 0, AiEditorModeMenu, "Select Editor Mode"));
@@ -17309,17 +17310,17 @@ eduimenu_s *pathEditor_MainMenu(void) {
             if (connection != NULL && AIPathConnectionTypeCount != 0) {
                 eduiMenuAddItem(menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, NULL, "================="));
                 for (index = 0; index < AIPathConnectionTypeCount; ++index) {
-                    eduiMenuAddItem(menu, eduiItemToggleCreate(index, &AiEditorSaveMessageColours,
-                                                               (AIPathConnectionTypes[index].connection_flag & connection->flags) != 0, row,
-                                                               pathEditor_cbCnxFlagsToggle, AIPathConnectionTypes[index].name));
+                    i32 checked = (types[index].connection_flag & connection->flags) != 0;
+                    eduiMenuAddItem(menu, eduiItemToggleCreate(index, &AiEditorSaveMessageColours, checked, row,
+                                                               pathEditor_cbCnxFlagsToggle, types[index].name));
                     ++row;
                 }
                 eduiMenuAddItem(menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, NULL, "================="));
             }
             if (aieditor->current_path->current_node != NULL) {
-                eduiMenuAddItem(menu,
-                                eduiItemToggleCreate(0x80, &AiEditorSaveMessageColours, aieditor->current_path->current_node->flags >> 7,
-                                                     row, pathEditor_cbNodeFlagsToggle, "Never On A Platform"));
+                i32 checked = aieditor->current_path->current_node->flags >> 7;
+                eduiMenuAddItem(menu, eduiItemToggleCreate(0x80, &AiEditorSaveMessageColours, checked, row, pathEditor_cbNodeFlagsToggle,
+                                                           "Never On A Platform"));
                 ++row;
             }
         }
