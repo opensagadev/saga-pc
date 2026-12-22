@@ -11712,6 +11712,7 @@ extern "C" {
             f32 max_y;
             f32 max_z;
             f32 radius_squared;
+            f32 length_squared;
             if (group->chunk_type != TERRAIN_CHUNK_GROUP_PRIMARY && group->chunk_type != TERRAIN_CHUNK_GROUP_SECONDARY) {
                 continue;
             }
@@ -11727,7 +11728,6 @@ extern "C" {
                 TERRAIN_POLYGON_INFO *shape = batch->polygons;
                 i32 j;
                 for (j = batch->header.count; j > 0; --j, ++shape) {
-                    i32 k;
                     if (shape->material[0] == 0xff) {
                         shape->material[0] = shape->material[1];
                         shape->material[1] = 0;
@@ -11751,12 +11751,25 @@ extern "C" {
                     if (shape->max_z > max_z) {
                         max_z = shape->max_z;
                     }
-                    for (k = 0; k < 4; ++k) {
-                        f32 length_squared = shape->vertices[k].x * shape->vertices[k].x + shape->vertices[k].y * shape->vertices[k].y +
-                                             shape->vertices[k].z * shape->vertices[k].z;
-                        if (radius_squared < length_squared) {
-                            radius_squared = length_squared;
-                        }
+                    length_squared = shape->vertices[0].x * shape->vertices[0].x + shape->vertices[0].y * shape->vertices[0].y +
+                                     shape->vertices[0].z * shape->vertices[0].z;
+                    if (radius_squared < length_squared) {
+                        radius_squared = length_squared;
+                    }
+                    length_squared = shape->vertices[1].x * shape->vertices[1].x + shape->vertices[1].y * shape->vertices[1].y +
+                                     shape->vertices[1].z * shape->vertices[1].z;
+                    if (radius_squared < length_squared) {
+                        radius_squared = length_squared;
+                    }
+                    length_squared = shape->vertices[2].x * shape->vertices[2].x + shape->vertices[2].y * shape->vertices[2].y +
+                                     shape->vertices[2].z * shape->vertices[2].z;
+                    if (radius_squared < length_squared) {
+                        radius_squared = length_squared;
+                    }
+                    length_squared = shape->vertices[3].x * shape->vertices[3].x + shape->vertices[3].y * shape->vertices[3].y +
+                                     shape->vertices[3].z * shape->vertices[3].z;
+                    if (radius_squared < length_squared) {
+                        radius_squared = length_squared;
                     }
                 }
                 batch = (TERRAIN_SKIN_STREAM *)shape;
@@ -11772,8 +11785,8 @@ extern "C" {
             group->bounds_max.z = max_z;
         }
         group = terrain->groups;
-        for (i = 0; i < 32; ++i) {
-            group[i].scene_index = (i16)i;
+        for (i = 0; i < 32; ++group, ++i) {
+            group->scene_index = i;
             terrain->platforms[i].scene_object = NULL;
         }
         PickupTerr = terrain;
