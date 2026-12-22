@@ -2276,19 +2276,19 @@ extern "C" void GizmoBlowupBurstDraw(void *world_pointer, void *data, f32 frame_
                     }
                     blowup->drawn = NuSpecialDrawAt(special, &animated_matrix);
                     draw_matrix = animated_matrix;
-                    if (blowup->status_flags & BLOWUP_STATUS_DRAWN) {
+                    if (blowup->drawn) {
                         NuCameraTransformScreenClip(&blowup->screen_position, NUMTX_GET_ROW_VEC(&animated_matrix, 3), 1, NULL);
                     }
                 } else {
                     blowup->drawn = NuSpecialDrawAt(special, &blowup->transform);
                     draw_matrix = blowup->transform;
-                    if (blowup->status_flags & BLOWUP_STATUS_DRAWN) {
+                    if (blowup->drawn) {
                         NuCameraTransformScreenClip(&blowup->screen_position, &blowup->position, 1, NULL);
                     }
                 }
                 ResetShadowMapRendering();
-                if ((blowup->status_flags & BLOWUP_STATUS_ACTIVE) && (blowup->status_flags & BLOWUP_STATUS_DRAWN) &&
-                    (blowup->draw_flags & BLOWUP_OPTION_TRANSFORMABLE) && GizmoBlowup_TransformDrawFn != NULL) {
+                if (blowup->active && blowup->drawn && (blowup->draw_flags & BLOWUP_OPTION_TRANSFORMABLE) &&
+                    GizmoBlowup_TransformDrawFn != NULL) {
                     GizmoBlowup_TransformDrawFn(blowup);
                 }
                 if (blowup->draw_flags & BLOWUP_OPTION_REFLECTION) {
