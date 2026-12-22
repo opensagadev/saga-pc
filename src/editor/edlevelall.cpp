@@ -6760,12 +6760,12 @@ void EdFileInputStream::Open(NUFILE handle, i32 stream_version) {
 char const *EdFileInputStream::BeginBlock(char const *name) {
     i32 position = (i32)NuFilePos(file);
     char *block_name;
-    if (blocks.count > 0) {
+    if (blocks.Count() > 0) {
         EdStack<Block, 8> *stack = &blocks;
         if (stack->count < 1) {
             EdTrace();
         }
-        Block &parent = stack->items[stack->count - 1];
+        Block &parent = stack->Top();
         if (position >= parent.position + parent.size) {
             EdMessage(block_names + parent.name_offset);
             return NULL;
