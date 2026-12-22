@@ -523,14 +523,20 @@ void TextCrawl_Draw(f32 dt, i32 paragraphs, f32 alpha, char *text) {
             }
             body_text_id = Arcade_TextCrawlID;
             paragraph_count = Arcade_TextCrawlParagraphs;
-        } else if (episode_index != -1) {
-            if (EDataList[episode_index].name_id != -1) {
-                lines[0] = TTab[EDataList[episode_index].name_id];
+        } else {
+            if (episode_index != -1) {
+                if (EDataList[episode_index].name_id != -1) {
+                    lines[0] = TTab[EDataList[episode_index].name_id];
+                }
+                if (EDataList[episode_index].text_id != -1) {
+                    lines[1] = TTab[EDataList[episode_index].text_id];
+                }
+            } else {
+                if (area != NULL && area->name_id != -1) {
+                    lines[3] = TTab[area->name_id];
+                }
             }
-            if (EDataList[episode_index].text_id != -1) {
-                lines[1] = TTab[EDataList[episode_index].text_id];
-            }
-            if (area_index != -1) {
+            if (episode_index != -1 && area_index != -1) {
                 if (area->flags & AREAFLAG_BONUS_AREA) {
                     if (area->flags & AREAFLAG_VEHICLE_AREA) {
                         if (TextCrawlCurrent->vehicle_bonus_text != NULL) {
@@ -550,10 +556,6 @@ void TextCrawl_Draw(f32 dt, i32 paragraphs, f32 alpha, char *text) {
                 if (area->name_id != -1) {
                     lines[3] = TTab[area->name_id];
                 }
-            }
-        } else {
-            if (area != NULL && area->name_id != -1) {
-                lines[3] = TTab[area->name_id];
             }
         }
     }
