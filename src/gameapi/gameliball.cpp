@@ -19373,7 +19373,7 @@ extern "C" {
                                   polygon->normals[1].z * polygon->normals[1].z;
                         if (squared != 0.0f) {
                             f32 length = NuFsqrt(squared);
- inverse = 1.0f / length;
+                            inverse = 1.0f / length;
                         } else {
                             inverse = 0.0f;
                         }
@@ -19392,7 +19392,7 @@ extern "C" {
                               polygon->normals[0].z * polygon->normals[0].z;
                     if (squared != 0.0f) {
                         f32 length = NuFsqrt(squared);
- inverse = 1.0f / length;
+                        inverse = 1.0f / length;
                     } else {
                         inverse = 0.0f;
                     }

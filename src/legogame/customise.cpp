@@ -247,10 +247,13 @@ extern "C" void Customiser_SetNameAndIcon(CUSTOMISER_CONFIG *customiser, i32 ind
     for (side = 0; side < 2; ++side, ++start) {
         i32 counts[11];
 
-        struct {
+        struct NAME_PART {
             char name[64];
             CUSTOM_PIECE_CONFIG *piece;
-        } first, second;
+        };
+
+        NAME_PART first;
+        NAME_PART second;
 
         CUSTOM_PIECE_CONFIG *third;
         const u16 *selection = start->pieces;
