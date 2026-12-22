@@ -2619,9 +2619,10 @@ extern "C" void Bolts_Update(WORLDINFO *world) {
                 Bolt_OrientationPrivate(bolt);
             }
         }
-        bolt->position.x += bolt->velocity.x * FRAMETIME;
-        bolt->position.y += bolt->velocity.y * FRAMETIME;
-        bolt->position.z += bolt->velocity.z * FRAMETIME;
+        NUVEC *velocity = &bolt->velocity;
+        bolt->position.x += velocity->x * FRAMETIME;
+        bolt->position.y += velocity->y * FRAMETIME;
+        bolt->position.z += velocity->z * FRAMETIME;
         points[1] = bolt->position;
         if ((bolt->flags & 0x200) == 0) {
             offset.x = offset.y = 0.0f;
