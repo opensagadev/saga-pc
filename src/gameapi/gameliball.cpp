@@ -24753,7 +24753,8 @@ extern "C" {
                 NuVec4MtxTransformVU0(&tertempvec4, &tertempvec4, &tertempmat);
                 NuVec4MtxTransformVU0(&tertempvec4, &tertempvec4, CurrentTerrain->platforms[CurTrackInfo->platform_index].scene_object);
                 TerI->platform_position.x = tertempvec4.x;
-                TerI->platform_position.y = TerI->inverse_object_scale * tertempvec4.y + TerI->collision_radius;
+                const f64 height = tertempvec4.y * TerI->inverse_object_scale;
+                TerI->platform_position.y = height + TerI->collision_radius;
                 TerI->platform_position.z = tertempvec4.z;
             } else {
                 TerI->platform_position.x += CurrentTerrain->platforms[CurTrackInfo->platform_index].scene_object->m30 -
@@ -24765,10 +24766,9 @@ extern "C" {
                                              CurrentTerrain->platforms[CurTrackInfo->platform_index].previous_matrix.m32;
             }
         }
-        TerI->platform_normal = TerI->platform_position;
+        TerI->position = TerI->platform_normal = TerI->platform_position;
         TerI->movement.x = 0.0f;
         TerI->movement.z = 0.0f;
-        TerI->position = TerI->platform_position;
         const f32 tolerance = TerConTol;
         TerI->position.y += tolerance;
         TerI->movement.y = tolerance * -2.0;
@@ -24789,7 +24789,7 @@ extern "C" {
             NuScratchRelease();
             return count;
         }
-        if (DebrisFabs(query->platform_normal.y - query->platform_position.y - old_query->collision_radius) > TerConTol * 0.5) {
+        if (DebrisFabs(query->platform_normal.y - query->platform_position.y - TerI->collision_radius) > TerConTol * 0.5) {
             NuScratchRelease();
             return count;
         }
@@ -24807,17 +24807,17 @@ extern "C" {
         if (query->movement_normal.y >= 0.707f && query->terrain_group_index >= 0 && group->chunk_type == 1) {
             CurrentTerrain->platforms[group->scene_index].flags |= TERRAIN_PLATFORM_FLAG_COLLIDED;
         }
-        old_query->platform_position.x = query->platform_position.x;
+        TerI->platform_position.x = query->platform_position.x;
         if (CurrentTerrain->platforms[CurTrackInfo->platform_index].flags & TERRAIN_PLATFORM_FLAG_ROTATING) {
-            old_query->platform_position.y = old_query->collision_radius + query->platform_position.y;
+            TerI->platform_position.y = TerI->collision_radius + query->platform_position.y;
         } else {
-            old_query->platform_position.y = old_query->collision_radius + query->platform_position.y + (f64)0.0025f;
+            TerI->platform_position.y = TerI->collision_radius + query->platform_position.y + (f64)0.0025f;
         }
         const f32 platform_z = query->platform_position.z;
-        old_query->platform_position.z = platform_z;
-        points[0].x = old_query->platform_position.x - old_query->position.x;
-        points[0].y = old_query->platform_position.y - old_query->position.y;
-        points[0].z = platform_z - old_query->position.z;
+        TerI->platform_position.z = platform_z;
+        points[0].x = TerI->platform_position.x - TerI->position.x;
+        points[0].y = TerI->platform_position.y - TerI->position.y;
+        points[0].z = platform_z - TerI->position.z;
         points[0].w = NuFsqrt(points[0].x * points[0].x + points[0].y * points[0].y + points[0].z * points[0].z);
         points[0].x = TerrainDivideNonzeroPC(points[0].x, points[0].w);
         points[0].y = TerrainDivideNonzeroPC(points[0].y, points[0].w);
