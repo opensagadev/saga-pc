@@ -1060,6 +1060,20 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
 - All normalisations of a function sharing one retail slot, with the factor reloaded after the first
   member (`fld [x]; fld [inverse]`), are one function-scope `length` and `inverse`, not block locals
   (`TerrainPlatformEmbedded`). Two 12-byte temporaries used alternately in retail are two vectors.
+- A block repeated at the end of every arm of a loop body, where retail has one copy that the skip
+  paths also jump into, was written once after the arms (`if (shape_count != 0) { ... }` before
+  `handle = ...` in `ScanTerrainHandel`). Three written copies merge to the same code only later, and
+  their extra references give the counter a register that retail leaves in memory.
+- A float constant that retail loads at the top of every loop iteration although only one arm uses it
+  is a literal (`* 0.5`); a named `extern const` is loaded where it is used (`ScanTerrainHandel`).
+- A pointer that retail keeps in a slot and never updates, with the walk done in a register and the
+  skip computed from the base (`lea ebx, [edi + ecx*4 + 4]`), wants the skip written from the base
+  (`shapes = (T *)handle + handle[0] + 1`), not `shapes += n` (`ScanTerrainHandel`).
+- A second loop that walks retail's parameter register in place (`add edi, 4`) uses the parameter
+  itself with a cast per access; a typed copy takes another register (`ScanTerrainHandel` wall loop).
+- A pointer to an element that retail spills as a temporary (`mov [esp+N], eax` once, one later read)
+  was not a local: the element is indexed again by a kept index (`platforms[scene_index].flags`), and
+  a pointer local takes the scratch register the hoisted global wants (`ScanTerrainHandel`).
 
 ## Unexplained
 
