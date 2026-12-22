@@ -3300,8 +3300,15 @@ extern "C" void Hub_Update(WORLDINFO *world) {
             break;
         }
     }
-    if (selected_area == -1) {
-        for (i32 i = 0; HubAreaInfo[i].area_name != NULL; ++i) {
+    i32 i = 0;
+    if (selected_area != -1) {
+        for (; HubAreaInfo[i].area_name != NULL; ++i) {
+            if (HubAreaInfo[i].door != NULL && HubAreaInfo[i].area != NULL && HubAreaInfo[i].area->index != selected_area) {
+                HubAreaInfo[i].door->obstacle->runtime_flags |= GIZOBSTACLE_LOCKED_SHUT;
+            }
+        }
+    } else {
+        for (; HubAreaInfo[i].area_name != NULL; ++i) {
             if (HubAreaInfo[i].door != NULL &&
                 (Episode_CountOpenAreas(HubAreaInfo[i].area->episode_index, HubAreaInfo[i].area->index, Game_AreaSave) != 0 ||
                  (HubAreaInfo[i].bonus_gizmo != NULL && GizmoGetOutput(world->gizmo_sys, HubAreaInfo[i].bonus_gizmo, 0, 0) != 0) ||
@@ -3310,23 +3317,18 @@ extern "C" void Hub_Update(WORLDINFO *world) {
                 NuSpecialSetVisibility(&HubAreaInfo[i].lock, 1);
             }
         }
-    } else {
-        for (i32 i = 0; HubAreaInfo[i].area_name != NULL; ++i) {
-            if (HubAreaInfo[i].door != NULL && HubAreaInfo[i].area != NULL && HubAreaInfo[i].area->index != selected_area) {
-                HubAreaInfo[i].door->obstacle->runtime_flags |= GIZOBSTACLE_LOCKED_SHUT;
-            }
-        }
     }
     const i32 area_menu = GetMenuID();
     if (FadeSys.fade == 0 && area_menu == -1) {
-        if (HubArea != -1 && HubAreaTime > 0) {
-            selected_area = -1;
+        i32 selected = -1;
+        if (!(HubArea != -1 && HubAreaTime > 0) && selected_area != -1) {
+            selected = selected_area;
         }
         if (HubEpisodeTime == 0) {
-            HubLastArea = selected_area;
-            HubDoorArea = selected_area;
+            HubLastArea = selected;
+            HubDoorArea = selected;
         }
-        HubEpisodeTime = SeekLinearF(HubEpisodeTime, HubLastArea != -1 && HubLastArea == selected_area ? 1.0f : 0.0f, FRAMETIME * 2);
+        HubEpisodeTime = SeekLinearF(HubEpisodeTime, HubLastArea != -1 && HubLastArea == selected ? 1.0f : 0.0f, FRAMETIME * 2);
     } else {
         HubAreaTime = 0;
         HubEpisodeTime = 0;
@@ -3357,9 +3359,11 @@ extern "C" void Hub_Update(WORLDINFO *world) {
             break;
         }
     }
-    i32 candidate = -1;
+    i32 candidate;
     if (HubMiniKitViewerGizmo != NULL && GizmoGetOutput(world->gizmo_sys, HubMiniKitViewerGizmo, 1, 0) != 0) {
         candidate = hub_minikitviewer_area;
+    } else {
+        candidate = -1;
     }
     if (LevLock[4] != 0) {
         if (candidate == -1) {
@@ -3375,14 +3379,11 @@ extern "C" void Hub_Update(WORLDINFO *world) {
     } else if (LevLock[4] == 0) {
         i32 selected = -1;
         if (!(HubArea != -1 && HubAreaTime > 0) && !(HubLastArea != -1 && HubEpisodeTime > 0) && candidate != -1) {
-            GAMEOBJECT *player = Player[0];
-            if (player != NULL && (player->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && player->player.pad->input_magnitude == 0) {
+            if ((Player[0] != NULL && (Player[0]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
+                 Player[0]->player.pad->input_magnitude == 0) ||
+                (Player[1] != NULL && (Player[1]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
+                 Player[1]->player.pad->input_magnitude == 0)) {
                 selected = hub_minikitviewer_area;
-            } else {
-                player = Player[1];
-                if (player != NULL && (player->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && player->player.pad->input_magnitude == 0) {
-                    selected = hub_minikitviewer_area;
-                }
             }
         }
         if (HubMiniKitPanelTime == 0) {
@@ -3396,10 +3397,12 @@ extern "C" void Hub_Update(WORLDINFO *world) {
                 }
             }
         }
-        f32 target = 0;
+        f32 target;
         if (HubMiniKitArea != -1 && HubMiniKitArea == selected) {
             HubMiniKitOpenTime += FRAMETIME;
             target = 1;
+        } else {
+            target = 0;
         }
         if (GetMenuID() == MENU_MINIKIT) {
             target = 1;
@@ -3425,9 +3428,8 @@ extern "C" void Hub_Update(WORLDINFO *world) {
                 GAMEOBJECT *player = Player[0];
                 if (player != NULL && (player->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
                     player->player.character_context != CHARACTER_CONTEXT_BUILD_IT) {
-                    gizmo = HubAreaInfo[i].bonus_gizmo;
-                    GIZBUILDIT *buildit = gizmo->buildit;
-                    if ((buildit->availability_flags & 4) != 0 || (nearest != NULL && nearest == buildit)) {
+                    if ((HubAreaInfo[i].bonus_gizmo->buildit->availability_flags & 4) != 0 ||
+                        (nearest != NULL && nearest == HubAreaInfo[i].bonus_gizmo->buildit)) {
                         selected = i;
                     }
                 }
@@ -3436,10 +3438,10 @@ extern "C" void Hub_Update(WORLDINFO *world) {
         if (LevGizmo[0] != NULL) {
             if (selected == -1 && GizmoGetOutput(world->gizmo_sys, LevGizmo[0], 0, 0) == 0) {
                 GAMEOBJECT *player = Player[0];
-                GIZBUILDIT *buildit = (GIZBUILDIT *)HubBuildIt;
                 if (player != NULL && (player->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
                     player->player.character_context != CHARACTER_CONTEXT_BUILD_IT &&
-                    ((buildit->availability_flags & 4) != 0 || (nearest != NULL && nearest == buildit))) {
+                    ((((GIZBUILDIT *)HubBuildIt)->availability_flags & 4) != 0 ||
+                     (nearest != NULL && nearest == (GIZBUILDIT *)HubBuildIt))) {
                     selected = 999;
                 }
                 if ((f64)Game.gold_bricks < 160.0) {
