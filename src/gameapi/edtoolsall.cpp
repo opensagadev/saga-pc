@@ -4615,6 +4615,7 @@ extern "C" {
         f32 footer_y;
         f32 sort_length;
         f64 list_height;
+        f32 available;
         i32 line;
         if (FS_Active == 0) {
             return;
@@ -4658,32 +4659,31 @@ extern "C" {
             y += title_height + 2.0;
         }
 
+        available = full_width - 8.0;
         line_height = height * 0.0625;
         path_y = y * 16.0 + baseline;
+        text = FS_Path;
         NuRndrRect2d(x, y, 0.0f, full_width, line_height, 0x20202020, NULL);
         if (FS_ShowVolumes) {
             NuStrCpy(buffer, "Volumes:-");
             text = buffer;
         } else {
-            f32 available = full_width - 8.0;
-            f32 length;
-            text = FS_Path;
-            length = NuQFntPrintLenU(system_qfont, text) * 0.0625;
+            f32 length = NuQFntPrintLenU(system_qfont, FS_Path) * 0.0625;
             if (length > available) {
                 f32 scale = available / length;
                 if (scale < 0.5f) {
                     // Too long even at half width: keep the drive and first
                     // directory, then "\....", then the last directory.
-                    char *first = NuStrChr(text, '\\');
-                    if (first != NULL) {
+                    char *second = NuStrChr(FS_Path, '\\');
+                    if (second != NULL) {
                         char *last;
                         i32 tail_length;
-                        char *second = NuStrChr(first + 1, '\\');
-                        if (second == NULL) {
-                            second = first;
+                        char *next = NuStrChr(second + 1, '\\');
+                        if (next != NULL) {
+                            second = next;
                         }
                         *second = '\0';
-                        NuStrCpy(buffer, text);
+                        NuStrCpy(buffer, FS_Path);
                         *second = '\\';
                         NuStrCat(buffer, "\\....");
                         tail_length = NuStrLen(second);
@@ -4732,7 +4732,6 @@ extern "C" {
         entry = FS_CurrentPos;
         for (line = 0; line < 14; ++line) {
             FS_PACKED_ENTRY_HEADER *header;
-            char *name;
             if (entry >= FS_FileListEnd) {
                 break;
             }
@@ -4751,8 +4750,8 @@ extern "C" {
                 NuQFntSetColour(system_qfont, 0x80408080);
             }
             NuQFntSetPointSize(system_qfont, 1.0f, 1.0f);
-            name = (char *)(header + 1);
-            NuQFntPrintU(system_qfont, name);
+            entry += sizeof(*header);
+            NuQFntPrintU(system_qfont, entry);
             if (header->encoded_year != '#') {
                 f32 length;
                 f64 time_x;
@@ -4770,7 +4769,7 @@ extern "C" {
                 NuQFntMove(system_qfont, time_x - length, line_y, 0.0f);
                 NuQFntPrintU(system_qfont, date_time);
             }
-            entry = name + NuStrLen(name) + 1;
+            entry += NuStrLen(entry) + 1;
         }
 
         footer_base = y * 16.0 + baseline;
