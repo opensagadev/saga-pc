@@ -499,8 +499,6 @@ i32 solid_cable = 0;
 
 void DrawCables(void) {
     f32 fraction;
-    f32 start_fraction;
-    f32 end_fraction;
     CABLE_s *cable = cables;
     NURND_VERTEX3D vertices[2];
     NUVEC step;
@@ -527,23 +525,23 @@ void DrawCables(void) {
         } else if (cable->total_length >= tow_length) {
             cable->slack = 0.0f;
         } else {
-            f32 tow_fraction = cable->total_length / tow_length;
-            if (tow_fraction > 1.0f) {
-                tow_fraction = 1.0f;
+            fraction = cable->total_length / tow_length;
+            if (fraction > 1.0f) {
+                fraction = 1.0f;
             }
-            cable->slack = (1.0f - tow_fraction) * cable_slack;
+            cable->slack = (1.0f - fraction) * cable_slack;
         }
         if (cable->slack == 0.0f) {
             for (segment = 0; segment < cable->point_count - 1; ++segment) {
-                start_fraction = CableFdiv(distance_along, cable->total_length);
+                fraction = CableFdiv(distance_along, cable->total_length);
                 vertices[0].position = cable->points[segment];
-                vertices[0].position.y = (start_fraction * y_span) + cable->points[0].y;
+                vertices[0].position.y = (fraction * y_span) + cable->points[0].y;
                 distance_along += cable->segment_lengths[segment];
-                end_fraction = CableFdiv(distance_along, cable->total_length);
+                fraction = CableFdiv(distance_along, cable->total_length);
                 vertices[1].position = cable->points[segment + 1];
-                vertices[1].position.y = y_span * end_fraction + cable->points[0].y;
+                vertices[1].position.y = y_span * fraction + cable->points[0].y;
                 if (solid_cable != 0) {
-                    DrawRopeSingle(&vertices[0].position, &vertices[1].position, 1.0f, ropemtl, end_fraction, end_fraction, 10.0f, 5.0f);
+                    DrawRopeSingle(&vertices[0].position, &vertices[1].position, 1.0f, ropemtl, fraction, fraction, 10.0f, 5.0f);
                 } else {
                     NuRndrLine3d(vertices, ZipUpLineMaterial, NULL);
                 }
@@ -582,18 +580,15 @@ void DrawCables(void) {
                 for (local_distance = 0.0f; local_distance + 0.5f * step_length < cable->segment_lengths[segment];
                      local_distance += step_length) {
                     f32 start_sag;
-                    f32 start_floor;
                     f32 phase;
-                    f32 end_sag;
-                    f32 end_floor;
                     vertices[0].position = cursor;
                     start_sag =
                         cable->slack * NU_SIN_LUT((i32)(CableFdiv(distance_along + local_distance, cable->total_length) * 32768.0f));
                     vertices[0].position.y -= start_sag;
-                    start_fraction = CableFdiv(local_distance, cable->segment_lengths[segment]);
-                    start_floor = start_fraction * ground_end + (1.0f - start_fraction) * ground_start + 0.05f;
-                    if (vertices[0].position.y < start_floor) {
-                        vertices[0].position.y = start_floor;
+                    fraction = CableFdiv(local_distance, cable->segment_lengths[segment]);
+                    fraction = fraction * ground_end + (1.0f - fraction) * ground_start + 0.05f;
+                    if (vertices[0].position.y < fraction) {
+                        vertices[0].position.y = fraction;
                     }
                     NuVecAdd(&cursor, &cursor, &step);
                     vertices[1].position = cursor;
@@ -601,15 +596,15 @@ void DrawCables(void) {
                     if (phase > 1.0f) {
                         phase = 1.0f;
                     }
-                    end_sag = cable->slack * NU_SIN_LUT((i32)(phase * 32768.0f));
-                    vertices[1].position.y -= end_sag;
-                    end_fraction = CableFdiv(local_distance + step_length, cable->segment_lengths[segment]);
-                    end_floor = end_fraction * ground_end + (1.0f - end_fraction) * ground_start + 0.05f;
-                    if (vertices[1].position.y < end_floor) {
-                        vertices[1].position.y = end_floor;
+                    phase = cable->slack * NU_SIN_LUT((i32)(phase * 32768.0f));
+                    vertices[1].position.y -= phase;
+                    fraction = CableFdiv(local_distance + step_length, cable->segment_lengths[segment]);
+                    fraction = fraction * ground_end + (1.0f - fraction) * ground_start + 0.05f;
+                    if (vertices[1].position.y < fraction) {
+                        vertices[1].position.y = fraction;
                     }
                     if (solid_cable != 0) {
-                        DrawRopeSingle(&vertices[0].position, &vertices[1].position, 1.0f, ropemtl, end_sag, end_sag, 10.0f, 5.0f);
+                        DrawRopeSingle(&vertices[0].position, &vertices[1].position, 1.0f, ropemtl, phase, phase, 10.0f, 5.0f);
                     } else {
                         NuRndrLine3d(vertices, ZipUpLineMaterial, NULL);
                     }
