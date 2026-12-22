@@ -20841,10 +20841,9 @@ extern "C" {
     void DebrisPopulateInstance(i32 handle, f32 duration) {
         DEBRISKEY *key;
         DEBRIS_INFO *effect;
-        f32 end_time;
+        DEBRISPARTICLE *particle;
         f32 emission_time;
-        f32 interval;
-        i32 count;
+        f32 end_time;
         if (duration < 0.0f || handle == -1) {
             return;
         }
@@ -20864,27 +20863,33 @@ extern "C" {
             emission_time = globaltime - duration;
         }
         if (key->previous_allocated_chunk_count == 0) {
-            DebReAlloc(key, (i32)(forced_debris_thinning != 0
-                                      ? effect->max_particles / debris_thinning_level
-                                      : effect->max_particles /
-                                            (effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level)));
+            if (forced_debris_thinning != 0) {
+                DebReAlloc(key, (i32)(effect->max_particles / debris_thinning_level));
+            } else {
+                DebReAlloc(key, (i32)(effect->max_particles /
+                                      (effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level)));
+            }
         }
         key->finite = 1;
-        if (key->allocated_chunk_count <= 0) {
-            return;
-        }
-        count = 0;
-        interval = 1.0f / (forced_debris_thinning != 0
-                               ? effect->frequency / debris_thinning_level
-                               : effect->frequency / (effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level));
-        key->emission_epoch = emission_time;
-        duration = emission_time + interval;
-        while (duration < end_time && ++count < 1000) {
-            DEBRISPARTICLE *particle = key->generator(key, effect, duration);
-            if (effect->process_spheres != 0 && particle != NULL) {
-                DebrisProcessSpheres(particle, duration, effect, key, 0);
+        if (key->allocated_chunk_count > 0) {
+            i32 count = 0;
+            f32 next_emission_time;
+            f32 interval;
+            if (forced_debris_thinning != 0) {
+                interval = 1.0f / (effect->frequency / debris_thinning_level);
+            } else {
+                interval =
+                    1.0f / (effect->frequency / (effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level));
             }
-            duration = interval + key->emission_epoch;
+            key->emission_epoch = emission_time;
+            next_emission_time = emission_time + interval;
+            while (next_emission_time < end_time && ++count < 1000) {
+                particle = key->generator(key, effect, next_emission_time);
+                if (effect->process_spheres != 0 && particle != NULL) {
+                    DebrisProcessSpheres(particle, next_emission_time, effect, key, 0);
+                }
+                next_emission_time = key->emission_epoch + interval;
+            }
         }
     }
 
@@ -21181,7 +21186,6 @@ extern "C" {
         DEBRISKEY *key;
         i32 i;
         i32 emission;
-        i32 handle;
         for (key = debris_keystack; key != NULL; key = next) {
             emission_interval = 0.0f;
             pause = 0.0f;
@@ -21189,7 +21193,11 @@ extern "C" {
             emission = 0;
             next = key->previous;
             effect = debtab[key->effect_index];
-            now = effect->time_group == DEBRIS_DRAW_PANEL ? panelglobaltime : globaltime;
+            if (effect->time_group == DEBRIS_DRAW_PANEL) {
+                now = panelglobaltime;
+            } else {
+                now = globaltime;
+            }
             if (key->emission_disabled != 0) {
                 continue;
             }
@@ -21212,30 +21220,15 @@ extern "C" {
             if (sound_range > key->cutoff_distance) {
                 for (i = 0; i < 4; ++i) {
                     if (effect->sound_data[i * 3] != -1) {
-                        {
-                            i32 sample_id;
-                            i32 word;
-                            if ((effect->sound_data[i * 3]) >= 0) {
-                                sample_id = (i32)(SfxInfo[(effect->sound_data[i * 3])].sample_id_flags << 17) >> 17;
-                                if ((u32)sample_id <= 0x63f) {
-                                    word = sample_id / 16;
-                                    if (word < 100) {
-                                        SfxBits[word] |= (u16)(1 << (sample_id & 0xf));
-                                    }
-                                }
-                            }
-                        }
+                        SetSfxBit_On(effect->sound_data[i * 3]);
                     }
                 }
                 volume = (sound_range - key->cutoff_distance) / sound_range;
             }
             if (key->process_collision_sound != 0 && key->finite != 0 && sound_range > key->cutoff_distance) {
-                {
-                    i32 sound_index;
-                    for (sound_index = 0; sound_index < 4; ++sound_index) {
-                        if (effect->sound_data[sound_index * 3] != -1 && effect->sound_data[sound_index * 3 + 1] == 4) {
-                            PlaySfxByIdEx(effect->sound_data[sound_index * 3], &key->position, volume, 1.0f);
-                        }
+                for (i = 0; i < 4; ++i) {
+                    if (effect->sound_data[i * 3] != -1 && effect->sound_data[i * 3 + 1] == 4) {
+                        PlaySfxByIdEx(effect->sound_data[i * 3], &key->position, volume, 1.0f);
                     }
                 }
             }
@@ -21253,10 +21246,12 @@ extern "C" {
             }
             if (key->finite != 0 && key->previous_allocated_chunk_count == 0) {
                 DebReAlloc(key, effect->max_particles);
-                DebReAlloc(key, (i32)(forced_debris_thinning != 0
-                                          ? effect->max_particles / debris_thinning_level
-                                          : effect->max_particles /
-                                                (effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level)));
+                if (forced_debris_thinning != 0) {
+                    DebReAlloc(key, (i32)(effect->max_particles / debris_thinning_level));
+                } else {
+                    DebReAlloc(key, (i32)(effect->max_particles /
+                                          (effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level)));
+                }
             }
             key->emission_position.x = key->emitter_momentum.x * (now - key->last_update_time);
             key->emission_position.y = key->emitter_momentum.y * (now - key->last_update_time);
@@ -21279,8 +21274,7 @@ extern "C" {
                             effect->emission_period + key->emission_time + NuRandFloatSeeded(&debrisseed) * effect->emission_period_random;
                         if (key->finite_count > 0) {
                             if (--key->finite_count == 0) {
-                                handle = key->allocation_index;
-                                DebFree(&handle);
+                                DebrisKeyFree(key);
                                 key->process_collision_sound = 0;
                                 emission_time = emission_time + 99999.0;
                             }
@@ -21290,12 +21284,9 @@ extern "C" {
                             key->finite = 0;
                         }
                         if (key->process_collision_sound != 0 && key->finite != 0 && key->cutoff_distance < sound_range) {
-                            {
-                                i32 sound_index;
-                                for (sound_index = 0; sound_index < 4; ++sound_index) {
-                                    if (effect->sound_data[sound_index * 3] != -1 && effect->sound_data[sound_index * 3 + 1] == 1) {
-                                        PlaySfxByIdEx(effect->sound_data[sound_index * 3], &key->position, volume, 1.0f);
-                                    }
+                            for (i = 0; i < 4; ++i) {
+                                if (effect->sound_data[i * 3] != -1 && effect->sound_data[i * 3 + 1] == 1) {
+                                    PlaySfxByIdEx(effect->sound_data[i * 3], &key->position, volume, 1.0f);
                                 }
                             }
                         }
@@ -21307,12 +21298,9 @@ extern "C" {
                             key->finite = 0;
                         }
                         if (key->process_collision_sound != 0 && key->finite != 0 && key->cutoff_distance < sound_range) {
-                            {
-                                i32 sound_index;
-                                for (sound_index = 0; sound_index < 4; ++sound_index) {
-                                    if (effect->sound_data[sound_index * 3] != -1 && effect->sound_data[sound_index * 3 + 1] == 2) {
-                                        PlaySfxByIdEx(effect->sound_data[sound_index * 3], &key->position, volume, 1.0f);
-                                    }
+                            for (i = 0; i < 4; ++i) {
+                                if (effect->sound_data[i * 3] != -1 && effect->sound_data[i * 3 + 1] == 2) {
+                                    PlaySfxByIdEx(effect->sound_data[i * 3], &key->position, volume, 1.0f);
                                 }
                             }
                         }
@@ -21326,12 +21314,9 @@ extern "C" {
                         DebrisProcessSpheres(particle, emission_time, effect, key, 0);
                     }
                     if (key->process_collision_sound != 0 && key->cutoff_distance < sound_range) {
-                        {
-                            i32 sound_index;
-                            for (sound_index = 0; sound_index < 4; ++sound_index) {
-                                if (effect->sound_data[sound_index * 3] != -1 && effect->sound_data[sound_index * 3 + 1] == 3) {
-                                    PlaySfxByIdEx(effect->sound_data[sound_index * 3], &key->position, volume, 1.0f);
-                                }
+                        for (i = 0; i < 4; ++i) {
+                            if (effect->sound_data[i * 3] != -1 && effect->sound_data[i * 3 + 1] == 3) {
+                                PlaySfxByIdEx(effect->sound_data[i * 3], &key->position, volume, 1.0f);
                             }
                         }
                     }
