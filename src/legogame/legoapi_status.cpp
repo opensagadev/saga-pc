@@ -283,9 +283,9 @@ extern "C" {
 
     /* The status-stage handlers call this shared routine. */
     void NewStatusRumbleBuzz(i32 player, float amount, float buzz, i32 priority) {
-        for (i32 i = 0; i < 2; ++i) {
+        RUMBLE_PACKET_RESOURCE *rumble = StatusPacket.rumble;
+        for (i32 i = 0; i < 2; ++i, ++rumble) {
             if (StatusPacket.player_active[i] != 0 && (player == -1 || player == i)) {
-                RUMBLE_PACKET_RESOURCE *rumble = &StatusPacket.rumble[i];
                 if (amount > 0.0f && (rumble->amount <= 0.0f || amount > rumble->amount / rumble->decay_duration * rumble->intensity)) {
                     rumble->intensity = amount;
                     rumble->decay_duration = amount;
@@ -1115,12 +1115,12 @@ void AddStatusMiniKitParts(void) {
             message.special = &WORLD->level_objects[message.icon].special;
             message.flags =
                 GAMEMSG_WORLD_POSITION | GAMEMSG_WORLD_SCALE | GAMEMSG_DRAW_MOVE | GAMEMSG_DRAW_SCALE | GAMEMSG_EASE_IN | GAMEMSG_KEEP;
+            message.target_is_coin_total = 1;
             message.duration = COINMSGTIME;
             message.score = GizmoPickupType[2].score;
             message.end_fn = EndScoreMessage;
             message.delay = delay;
             message.update_fn = GameMsg_DrawAdjustNewPos_CoinToTotal;
-            message.target_is_coin_total = 1;
             AddGameMsg(&message);
             if (delay == 0.0f) {
                 NewStatusRumbleBuzz(-1, 0.0f, 0.0f, 1);
