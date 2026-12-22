@@ -167,8 +167,7 @@ void GameCreatureOpponentSelection(AISYS *system, i32 count, APIOBJECT **objects
     if (baddy_count == 0) {
         complete = 1;
     }
-    if (alert_obj != NULL && (alert_obj->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 &&
-        (alert_obj->flags_1f8 & (APIOBJECT_SIDE_BADDIE | APIOBJECT_SIDE_NEUTRAL)) == 0 &&
+    if (alert_obj != NULL && alert_obj->character && (alert_obj->flags_1f8 & (APIOBJECT_SIDE_BADDIE | APIOBJECT_SIDE_NEUTRAL)) == 0 &&
         (alert_obj->character_data->game_character->flags_090 & CHARACTER_RUNTIME_GHOST) == 0) {
         for (i = 0; i < baddy_count; ++i) {
             baddy = baddies[i];
@@ -278,7 +277,7 @@ void GameCreatureOpponentSelection(AISYS *system, i32 count, APIOBJECT **objects
                             baddy->owner->excluded_opponents |= (u64)1 << goody->object_id;
                         }
                     } else if ((goody->character_data->model_flags & CHARACTER_MODEL_UNTARGETABLE) ||
-                               ((baddy_object->combat_flags4 & 1) && goody->owner != player && goody->owner != player2) ||
+                               (baddy_object->targets_players_only && goody->owner != player && goody->owner != player2) ||
                                (goody->owner->id == id_DRAGBOMB && baddy_id != id_ATAT)) {
                         baddy_object->excluded_opponents |= (u64)1 << goody->object_id;
                     }
@@ -294,8 +293,8 @@ void GameCreatureOpponentSelection(AISYS *system, i32 count, APIOBJECT **objects
                         }
                         if (baddy->awareness & ((u64)1 << goody->object_id)) {
                             if (baddy->ai->pending_opponent != NULL) {
-                                if (goody->player_controlled && (baddy->owner->portal_flags & APIOBJECT_PREFERS_PLAYERS)) {
-                                    if (!baddy->ai->pending_opponent->player_controlled || metric < baddy->ai->pending_opponent_metric) {
+                                if ((goody->flags_low & 0x80) && (baddy->owner->portal_flags & APIOBJECT_PREFERS_PLAYERS)) {
+                                    if (!(baddy->ai->pending_opponent->flags_low & 0x80) || metric < baddy->ai->pending_opponent_metric) {
                                         best_distance = distance;
                                         best_baddy = baddy;
                                     }
