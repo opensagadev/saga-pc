@@ -668,7 +668,10 @@ f32 ForceTowardsMid(GAMEOBJECT *object) {
     amount = 0.0f;
     if (sock->flags & SOCK_FLAG_MID_FORCE_Y) {
         f32 dy;
-        if (object->movement_mode != 4 && inner > 0.0f && outer > 0.0f) {
+        if (object->movement_mode == 4) {
+            return 0.0f;
+        }
+        if (inner > 0.0f && outer > 0.0f) {
             dy = object->sock_position.midpoint.y - object->position.y;
             if (dy * dy >= inner * inner) {
                 ratio = (MoveFabs(dy) - inner) / (outer - inner);
