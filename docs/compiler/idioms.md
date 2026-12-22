@@ -378,6 +378,10 @@ not volatile. Fields of a structure shared with a worker thread were volatile as
 A volatile byte returned as an `int` is `mov al, [g] / movzx eax, al` against `movzx eax, byte [g]`; a
 `bool` or `u8` type alone, a local copy or an inline accessor all give the folded load
 (`PCFrameLoadingYieldEnabledPC`, set by the main thread and polled by the loader thread).
+A buffer that another thread fills is read the same way: `mov dx, word [ecx+eax*2] / test dx, di` against
+our `test word [ecx+eax*2], di` is a `volatile u16` element tested against a `u16` mask
+(`PCSoundSampleWorker`, the request bits that `NuSound3SetRequestTable` writes); a `u16` cast, a `u16`
+local or a `u16 *` global without `volatile` all fold the load.
 For volatile stores before a call see [Instruction order (I4)](instruction-order.md).
 
 **I67: a helper inlined in retail but called in ours lives in another unit here.** A retail function

@@ -716,7 +716,7 @@ extern "C" {
                     if (PCSoundSampleWorkerStop != 0) {
                         break;
                     }
-                    requested = (((u16 *)PCSoundMixDestination)[i / 16] & (1 << (i & 15))) != 0;
+                    requested = (((volatile u16 *)PCSoundMixDestination)[i / 16] & (u16)(1 << (i & 15))) != 0;
                     loaded = SoundVoiceManager.IsSampleValid(i);
                     if (requested == loaded) {
                         continue;
