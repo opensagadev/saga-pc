@@ -212,9 +212,9 @@ struct PC_SHADER_MATERIAL_FILTER {
     i32 HasDeferredPath() const;
     u8 HasLayerFlag20() const;
     u8 HasLayerFlag1() const;
-    i32 HasNormalLayer1() const;
+    u8 HasNormalLayer1() const;
     u8 HasLayerFlag0() const;
-    i32 HasNormalLayer0() const;
+    u8 HasNormalLayer0() const;
     u8 HasLayerFlag14() const;
     u8 HasLayerFlag13() const;
     i32 HasFlag31With23() const;
@@ -223,8 +223,8 @@ struct PC_SHADER_MATERIAL_FILTER {
     bool HasExtraTexture() const;
     bool HasEnvironmentTexture() const;
     PC_SHADER_LAYER_WORD GetLayerWord() const;
-    i32 HasSurfaceLayerAbove() const;
-    i32 HasSurfaceLayerAtOrBelow() const;
+    u8 HasSurfaceLayerAbove() const;
+    u8 HasSurfaceLayerAtOrBelow() const;
     u8 HasVertexRaw() const;
     u8 HasVertexGroup() const;
     u8 HasWaterCoefAmplitude() const;
@@ -293,6 +293,38 @@ inline bool PC_SHADER_MATERIAL_FILTER::HasLayerVertexFlag8(i32 layer) const {
         return false;
     }
     return descriptor->vertex_descriptor.has_diffuse ? true : false;
+}
+
+inline const NUMTL *PC_SHADER_MATERIAL_FILTER::GetMaterial() const {
+    return material;
+}
+
+inline u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag0() const {
+    return variant != 0 ? 0 : descriptor->layer.normal_map;
+}
+
+inline u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag1() const {
+    return variant != 0 ? 0 : descriptor->layer.parallax_map;
+}
+
+inline u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag20() const {
+    return variant != 0 ? 0 : descriptor->layer.reflectivity2;
+}
+
+inline u8 PC_SHADER_MATERIAL_FILTER::HasNormalLayer0() const {
+    return variant == 0 && descriptor->layer.normal_map && descriptor->lightmap_tids[1] > parameter ? 1 : 0;
+}
+
+inline u8 PC_SHADER_MATERIAL_FILTER::HasNormalLayer1() const {
+    return variant == 0 && descriptor->layer.parallax_map && descriptor->lightmap_tids[1] > parameter ? 1 : 0;
+}
+
+inline u8 PC_SHADER_MATERIAL_FILTER::HasSurfaceLayerAbove() const {
+    return HasLayerFlag20() && descriptor->lightmap_tids[0] > parameter ? 1 : 0;
+}
+
+inline u8 PC_SHADER_MATERIAL_FILTER::HasSurfaceLayerAtOrBelow() const {
+    return HasLayerFlag20() && descriptor->lightmap_tids[0] <= parameter ? 1 : 0;
 }
 
 inline u8 PC_SHADER_MATERIAL_FILTER::HasSpecular() const {

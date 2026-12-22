@@ -153,10 +153,6 @@ const NUSHADERMTLDESC *PC_SHADER_MATERIAL_FILTER::GetDescriptor() const {
     return descriptor;
 }
 
-const NUMTL *PC_SHADER_MATERIAL_FILTER::GetMaterial() const {
-    return material;
-}
-
 bool PC_SHADER_MATERIAL_FILTER::HasBaseLayer() const {
     return true;
 }
@@ -171,26 +167,6 @@ i32 PC_SHADER_MATERIAL_FILTER::HasFirstPath() const {
 
 i32 PC_SHADER_MATERIAL_FILTER::HasDeferredPath() const {
     return deferred_path != 0;
-}
-
-u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag20() const {
-    return variant != 0 ? 0 : descriptor->layer.reflectivity2;
-}
-
-u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag1() const {
-    return variant != 0 ? 0 : descriptor->layer.parallax_map;
-}
-
-i32 PC_SHADER_MATERIAL_FILTER::HasNormalLayer1() const {
-    return variant == 0 && (descriptor->layer_flags & PC_SHADER_LAYER_PARALLAX_MAP) != 0 && descriptor->lightmap_tids[1] > parameter;
-}
-
-u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag0() const {
-    return variant != 0 ? 0 : descriptor->layer.normal_map;
-}
-
-i32 PC_SHADER_MATERIAL_FILTER::HasNormalLayer0() const {
-    return variant == 0 && (descriptor->layer_flags & PC_SHADER_LAYER_NORMAL_MAP) != 0 && descriptor->lightmap_tids[1] > parameter;
 }
 
 i32 PC_SHADER_MATERIAL_FILTER::HasFlag31With23() const {

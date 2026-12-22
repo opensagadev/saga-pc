@@ -1096,6 +1096,11 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   before the store (`callback = TextInputNameCallback; *destination = 0; if (callback != NULL)` in
   `PC_INPUT_RUNTIME::ButtonName`). One value kept both in a register and in a slot, and stored to the slot
   again in only one arm, was assigned the same expression again in that arm.
+- A field compared in memory and loaded again for the next use (`cmp [esi+0x100], ebx; je; mov edx,
+  [esi+0x100]`), where ours loads it once, was reached through an inline getter written at each use
+  (`filter->GetMaterial()->shader.normal_map_tid` in `NuShaderObjectKeyGenerate3`). An inlined predicate
+  that ends in `mov eax, 1 / xor eax, eax` and is then compared as a byte returns `u8` through `? 1 : 0`; a
+  plain `u8` return of the condition gives `mov al, 1`.
 
 ## Unexplained
 

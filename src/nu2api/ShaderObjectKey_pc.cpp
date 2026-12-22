@@ -31,14 +31,6 @@ struct NuShaderObjectPaths {
     u32 unknown : 28;
 };
 
-i32 PC_SHADER_MATERIAL_FILTER::HasSurfaceLayerAbove() const {
-    return (variant == 0 ? (descriptor->layer_flags >> 20) & 1 : 0) && descriptor->lightmap_tids[0] > parameter;
-}
-
-i32 PC_SHADER_MATERIAL_FILTER::HasSurfaceLayerAtOrBelow() const {
-    return (variant == 0 ? (descriptor->layer_flags >> 20) & 1 : 0) && descriptor->lightmap_tids[0] <= parameter;
-}
-
 extern "C" {
     u32 ShaderProgramHashPC[4] = {1482109315U, 2845988928U, 4140572740U, 1211123114U};
 }
@@ -79,36 +71,33 @@ extern "C" void NuShaderObjectKeyGenerate3(u32 *key, const PC_SHADER_MATERIAL_FI
     block.bytes[0x21] = filter->first_path != 0;
     block.bytes[0x23] = filter->second_path != 0;
     block.bytes[0x22] = filter->deferred_path != 0;
-    block.bytes[0x15] = PC_SHADER_FILTER_LAYER_BIT(filter, 0) || PC_SHADER_FILTER_LAYER_BIT(filter, 1) ? desc->sampler_indices[0] : 0;
+    block.bytes[0x15] = filter->HasLayerFlag0() || filter->HasLayerFlag1() ? desc->sampler_indices[0] : 0;
     block.bytes[0x16] =
         (u8)(filter->variant == 0 ? filter->descriptor->specular_map_tid > filter->parameter : 0) ? desc->sampler_indices[1] : 0;
     block.bytes[0x17] = filter->HasDiffuse(0) != 0;
     block.bytes[0x18] = filter->HasDiffuse(1) ? desc->sampler_indices[2] : 0;
     block.bytes[0x19] = filter->HasDiffuse(2) ? desc->sampler_indices[3] : 0;
     block.bytes[0x1a] = filter->HasDiffuse(3) ? desc->sampler_indices[4] : 0;
-    block.bytes[0x1b] = PC_SHADER_FILTER_LAYER_BIT(filter, 13) || PC_SHADER_FILTER_LAYER_BIT(filter, 14) ? desc->sampler_indices[5] : 0;
+    block.bytes[0x1b] = filter->HasLayerFlag13() || filter->HasLayerFlag14() ? desc->sampler_indices[5] : 0;
     block.bytes[0x1c] = filter->HasLayer(1) ? desc->blend_ops[0] : 0;
     block.bytes[0x1d] = filter->HasLayer(2) ? desc->blend_ops[1] : 0;
     block.bytes[0x1e] = filter->HasLayer(3) ? desc->blend_ops[2] : 0;
     block.bytes[0x20] = 1;
     block.bytes[0x1f] = 1;
-    if (PC_SHADER_FILTER_LAYER_BIT(filter, 0) && filter->descriptor->lightmap_tids[1] > filter->parameter) {
+    if (filter->HasNormalLayer0()) {
         block.bytes[0x24] = 2;
     } else {
-        block.bytes[0x24] = (PC_SHADER_FILTER_LAYER_BIT(filter, 1) && filter->descriptor->lightmap_tids[1] > filter->parameter) != 0;
+        block.bytes[0x24] = filter->HasNormalLayer1() != 0;
     }
-    if (PC_SHADER_FILTER_LAYER_BIT(filter, 20) && filter->descriptor->lightmap_tids[0] > filter->parameter) {
+    if (filter->HasSurfaceLayerAbove()) {
         block.bytes[0x25] = 2;
     } else {
-        block.bytes[0x25] = (PC_SHADER_FILTER_LAYER_BIT(filter, 20) && filter->descriptor->lightmap_tids[0] <= filter->parameter) != 0;
+        block.bytes[0x25] = filter->HasSurfaceLayerAtOrBelow() != 0;
     }
     block.bytes[0x26] = filter->descriptor->extra_texture > 0;
     block.bytes[0x27] = filter->descriptor->environment_texture > 0;
     block.bytes[0x28] = filter->IsPlainType() || filter->IsAlternateType() ? (u8)((desc->selectors >> 2) & 3) : 0;
-    block.bytes[0x29] = 0;
-    if (desc->vertex_format & 0xc) {
-        block.bytes[0x29] = 1;
-    }
+    block.bytes[0x29] = desc->vertex_descriptor.has_normal || desc->vertex_descriptor.has_packed_normal;
     block.bytes[0x2a] = desc->texture_unit_count;
     if (filter->IsPlainType()) {
         block.bytes[0x2b] = 1;
@@ -116,8 +105,8 @@ extern "C" void NuShaderObjectKeyGenerate3(u32 *key, const PC_SHADER_MATERIAL_FI
         block.bytes[0x2b] = filter->IsAlternateType() != 0 ? 2 : 0;
     }
     block.bytes[0x2c] = 1;
-    if (filter->material != NULL && filter->material->shader.normal_map_tid != 0) {
-        NUTEXDIM *texture = NuTextureGetDimensions(filter->material->shader.normal_map_tid);
+    if (filter->GetMaterial() != NULL && filter->GetMaterial()->shader.normal_map_tid != 0) {
+        NUTEXDIM *texture = NuTextureGetDimensions(filter->GetMaterial()->shader.normal_map_tid);
         if (texture != NULL && texture->resource != NULL) {
             texture->resource->GetLevelDesc(0, &dimensions);
             if (dimensions.format == 0x31545844) {
