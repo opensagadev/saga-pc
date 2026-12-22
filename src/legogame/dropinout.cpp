@@ -118,15 +118,13 @@ f32 DropInOutScale(GAMEOBJECT *object) {
 
 void DropInOutCode(GAMEOBJECT *object) {
     u8 context = (u8)object->player.character_context;
-    GAMEOBJECT *other;
     if (context != CHARACTER_CONTEXT_DROP_IN && context != CHARACTER_CONTEXT_DROP_OUT) {
         return;
     }
     object->player.context_timer += FRAMETIME;
     if (object->player.context_timer >= object->player.context_duration) {
         if (context == CHARACTER_CONTEXT_DROP_OUT) {
-            other = object == Player[0] ? Player[1] : Player[0];
-            object->position = other->position;
+            object->position = object == Player[0] ? Player[1]->position : Player[0]->position;
         }
         object->player.character_context = CHARACTER_CONTEXT_NONE;
         if ((object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) == 0) {
@@ -134,8 +132,7 @@ void DropInOutCode(GAMEOBJECT *object) {
             object->velocity.y = -0.1f;
         }
     } else if (WORLD->current_level == PODSPRINTA_LDATA) {
-        other = object == Player[0] ? Player[1] : Player[0];
-        object->position = other->position;
+        object->position = object == Player[0] ? Player[1]->position : Player[0]->position;
     }
 }
 
