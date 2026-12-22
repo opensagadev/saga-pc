@@ -2,13 +2,13 @@
   "ceilings": {
     "redundant-identity": 5,
     "redundant-implicit": 3,
-    "codegen-steering": 52,
+    "codegen-steering": 33,
     "null-pointer": 2,
     "view-type": 37,
-    "duplicate-type": 40,
-    "layout-compatible": 47,
+    "duplicate-type": 34,
+    "layout-compatible": 45,
     "unprototyped-argument": 0,
-    "other": 9,
+    "other": 6,
     "size-literal": 4
   },
   "report": [
