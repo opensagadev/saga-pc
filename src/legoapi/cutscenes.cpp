@@ -1477,6 +1477,7 @@ extern "C" {
 
         NUMTX joint_matrices[256];
         DWA_WEIGHT_BLOCK **dwa;
+        f32 end_frame;
         if ((instance->flags & 1) != 0) {
             ANI3_HEADER *animation_b;
             NUANIMDATA2 *dwa_animation_b;
@@ -1511,7 +1512,7 @@ extern "C" {
             if (animation_b != NULL && instance->animation_b != 0xff && instance->animation_b > 0 &&
                 (cut == NULL || cut != CutStopInfo || CutSceneWaiting == 0)) {
                 const i32 current_animation = instance->animation_b - 1;
-                const f32 end_frame = AnimEndFrame(model, current_animation);
+                end_frame = AnimEndFrame(model, current_animation);
                 instance->frame_b += FRAMETIME * 60.0f * animation_rate;
                 if (instance->frame_b > end_frame) {
                     CHARACTERANIM_CONFIG *animation_info = model->animation_configs[current_animation];
@@ -1538,12 +1539,13 @@ extern "C" {
         NUVEC locator_positions[16];
         NUMTX locator_matrices[16];
         NUMTX locator_parent;
+        NUMTX shadow_matrix;
         PCStoreModelLocatorCoordinates(model, &world_matrix, joint_matrices, locator_positions, locator_matrices);
 
         if (animation_a != NULL && instance->animation_a != 0xff && instance->animation_a > 0 &&
             (cut == NULL || cut != CutStopInfo || CutSceneWaiting == 0)) {
             const i32 current_animation = instance->animation_a - 1;
-            const f32 end_frame = AnimEndFrame(model, current_animation);
+            end_frame = AnimEndFrame(model, current_animation);
             instance->frame_a += FRAMETIME * 60.0f * animation_rate;
             if (instance->frame_a > end_frame) {
                 CHARACTERANIM_CONFIG *animation_info = model->animation_configs[current_animation];
@@ -1601,35 +1603,41 @@ extern "C" {
             }
             if (shadow_alpha > 0) {
                 f32 shadow_radius;
+                f32 alpha;
+                u16 x_rotation;
+                u16 z_rotation;
                 if (game_data->shadow_locators != 0) {
-                    shadow_radius = game_data->shadow_radius < 99.0f ? game_data->shadow_radius
-                                                                     : character_data->model_scale * character_data->collision_radius;
+                    if (game_data->shadow_radius < 99.0f) {
+                        shadow_radius = game_data->shadow_radius;
+                    } else {
+                        shadow_radius = character_data->model_scale * character_data->collision_radius;
+                    }
                     if (shadow_radius > 0.0f) {
-                        f32 alpha = BlobShadowFade(&world_matrix.translation, CutBlobShadowFadeNear, CutBlobShadowFadeFar, 1.0f);
+                        alpha = BlobShadowFade(&world_matrix.translation, CutBlobShadowFadeNear, CutBlobShadowFadeFar, 1.0f);
                         if (alpha > 0.0f) {
-                            alpha *= shadow_alpha;
+                            const f32 shadow_strength = alpha * shadow_alpha;
                             for (i32 i = 0; i < 16; ++i) {
                                 if ((game_data->shadow_locators & (1 << i)) != 0 && model->points_of_interest[i] != NULL) {
                                     NUVEC shadow_position;
                                     shadow_position.x = locator_positions[i].x;
-                                    f32 locator_ground = GameShadow(NULL, &locator_positions[i], 5.0f, -1);
+                                    shadow_position.y = GameShadow(NULL, &locator_positions[i], 5.0f, -1);
                                     shadow_position.z = locator_positions[i].z;
-                                    if (locator_ground != 2000000.0f && ShadNorm.y > 0.0f) {
-                                        shadow_position.y = locator_ground + 0.005f;
-                                        u16 x_rotation;
-                                        u16 z_rotation;
+                                    if (shadow_position.y != 2000000.0f && ShadNorm.y > 0.0f) {
+                                        shadow_position.y += 0.005f;
                                         FindAnglesZX(&ShadNorm, &x_rotation, &z_rotation);
-                                        NuRndrAddShadow(&shadow_position, shadow_radius, static_cast<i32>(alpha * ShadNorm.y), x_rotation,
-                                                        0, z_rotation);
+                                        NuRndrAddShadow(&shadow_position, shadow_radius, static_cast<i32>(shadow_strength * ShadNorm.y),
+                                                        x_rotation, 0, z_rotation);
                                     }
                                 }
                             }
                         }
                     }
                 } else {
-                    shadow_radius = game_data->shadow_radius < 99.0f
-                                        ? game_data->shadow_radius
-                                        : character_data->model_scale * character_data->collision_radius * 2.0f;
+                    if (game_data->shadow_radius < 99.0f) {
+                        shadow_radius = game_data->shadow_radius;
+                    } else {
+                        shadow_radius = character_data->model_scale * character_data->collision_radius * 2.0f;
+                    }
                     if (shadow_radius > 0.0f) {
                         ground_height = GameShadow(NULL, &world_matrix.translation, 5.0f, -1);
                         shadow_sampled = 1;
@@ -1637,17 +1645,14 @@ extern "C" {
                             platform = NewShadowOnPlatform();
                             surface = ShadowInfo();
                             if (ShadNorm.y > 0.0f) {
-                                NUVEC shadow_position;
-                                shadow_position.x = world_matrix.m30;
-                                shadow_position.y = ground_height + 0.005f;
-                                shadow_position.z = world_matrix.m32;
-                                f32 alpha = BlobShadowFade(&shadow_position, CutBlobShadowFadeNear, CutBlobShadowFadeFar, ShadNorm.y);
+                                shadow_matrix.m30 = world_matrix.m30;
+                                shadow_matrix.m31 = ground_height + 0.005f;
+                                shadow_matrix.m32 = world_matrix.m32;
+                                alpha = BlobShadowFade(&shadow_matrix.translation, CutBlobShadowFadeNear, CutBlobShadowFadeFar, ShadNorm.y);
                                 if (alpha > 0.0f) {
-                                    u16 x_rotation;
-                                    u16 z_rotation;
                                     FindAnglesZX(&ShadNorm, &x_rotation, &z_rotation);
-                                    NuRndrAddShadow(&shadow_position, shadow_radius, static_cast<i32>(shadow_alpha * alpha * ShadNorm.y),
-                                                    x_rotation, 0, z_rotation);
+                                    NuRndrAddShadow(&shadow_matrix.translation, shadow_radius,
+                                                    static_cast<i32>(shadow_alpha * alpha * ShadNorm.y), x_rotation, 0, z_rotation);
                                 }
                             }
                         }
