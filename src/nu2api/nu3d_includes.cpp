@@ -10342,11 +10342,18 @@ extern "C" {
                                                             0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 }
 
+/* The outcodes of the eight corners of a box, cleared as two words. */
+union CLIP_OUTCODES {
+    u8 codes[8];
+    u32 words[2];
+};
+
 i32 NuCameraClipTestExtentsGeneric(NUVEC *min, NUVEC *max, NUMTX *world_mtx, f32 far_clip, i32 flags, f32 *min_depth) {
-    NUMTX transform;
     NUVEC corners[8];
     NUVEC view[8];
-    char results[8];
+    CLIP_OUTCODES outcodes;
+    u32 *erase_outcode = outcodes.words;
+    NUMTX transform;
     i32 i;
     if (far_clip == 0.0f) {
         far_clip = global_camera.far_clip;
@@ -10388,32 +10395,35 @@ i32 NuCameraClipTestExtentsGeneric(NUVEC *min, NUVEC *max, NUMTX *world_mtx, f32
     NuVecMtxTransform(&view[5], &corners[5], &transform);
     NuVecMtxTransform(&view[6], &corners[6], &transform);
     NuVecMtxTransform(&view[7], &corners[7], &transform);
+    erase_outcode[0] = 0;
+    erase_outcode[1] = 0;
     *min_depth = FLT_MAX;
-    memset(results, 0, sizeof(results));
     for (i = 0; i < 8; ++i) {
         if (view[i].z < *min_depth) {
             *min_depth = view[i].z;
         }
-        NUCAMERA_CLIP_CODE_EX(results[i], view[i], (flags & 2) == 0, far_clip, zx, zy);
+        NUCAMERA_CLIP_CODE_EX(outcodes.codes[i], view[i], (flags & 2) == 0, far_clip, zx, zy);
     }
-    if ((results[0] & results[1] & results[2] & results[3] & results[4] & results[5] & results[6] & results[7]) != 0) {
+    if ((outcodes.codes[0] & outcodes.codes[1] & outcodes.codes[2] & outcodes.codes[3] & outcodes.codes[4] & outcodes.codes[5] &
+         outcodes.codes[6] & outcodes.codes[7]) != 0) {
         return 0;
     }
-    if ((results[0] | results[1] | results[2] | results[3] | results[4] | results[5] | results[6] | results[7]) == 0) {
+    if ((outcodes.codes[0] | outcodes.codes[1] | outcodes.codes[2] | outcodes.codes[3] | outcodes.codes[4] | outcodes.codes[5] |
+         outcodes.codes[6] | outcodes.codes[7]) == 0) {
         return 1;
     }
     if ((flags & 1) != 0) {
         return 2;
     }
-    memset(results, 0, sizeof(results));
-    for (i = 0; i < 8; i += 4) {
-        NUCAMERA_CLIP_CODE_EX(results[i], view[i], (flags & 2) == 0, far_clip, VISIBILITY_ALTERNATE_WIDTH, zys);
-        NUCAMERA_CLIP_CODE_EX(results[i + 1], view[i + 1], (flags & 2) == 0, far_clip, VISIBILITY_ALTERNATE_WIDTH, zys);
-        NUCAMERA_CLIP_CODE_EX(results[i + 2], view[i + 2], (flags & 2) == 0, far_clip, VISIBILITY_ALTERNATE_WIDTH, zys);
-        NUCAMERA_CLIP_CODE_EX(results[i + 3], view[i + 3], (flags & 2) == 0, far_clip, VISIBILITY_ALTERNATE_WIDTH, zys);
+    erase_outcode[0] = 0;
+    erase_outcode[1] = 0;
+    for (i = 0; i < 8; ++i) {
+        NUCAMERA_CLIP_CODE_EX(outcodes.codes[i], view[i], (flags & 2) == 0, far_clip, VISIBILITY_ALTERNATE_WIDTH, zys);
     }
-    if ((results[0] & results[1] & results[2] & results[3] & results[4] & results[5] & results[6] & results[7]) != 0 ||
-        (results[0] | results[1] | results[2] | results[3] | results[4] | results[5] | results[6] | results[7]) == 0) {
+    if ((outcodes.codes[0] & outcodes.codes[1] & outcodes.codes[2] & outcodes.codes[3] & outcodes.codes[4] & outcodes.codes[5] &
+         outcodes.codes[6] & outcodes.codes[7]) != 0 ||
+        (outcodes.codes[0] | outcodes.codes[1] | outcodes.codes[2] | outcodes.codes[3] | outcodes.codes[4] | outcodes.codes[5] |
+         outcodes.codes[6] | outcodes.codes[7]) == 0) {
         return 1;
     }
     return 2;
