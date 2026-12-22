@@ -123,20 +123,69 @@ typedef struct nushadermtldesc_s { // size 0x208
     f32 parameter_1b0;            // 0x1b0
     u8 shadow_set;                // 0x1b4
     u8 unknown_1b5[3];            // 0x1b5
-    u32 layer_flags;              // 0x1b8 PC_SHADER_LAYER_*
-    u32 selectors;                // 0x1bc
-    f32 parameter_1c0;            // 0x1c0
-    f32 parameter_1c4;            // 0x1c4
-    f32 parameter_1c8;            // 0x1c8
-    f32 parameter_1cc;            // 0x1cc
-    f32 parameter_1d0;            // 0x1d0
-    f32 parameter_1d4;            // 0x1d4
-    f32 parameter_1d8;            // 0x1d8
-    f32 parameter_1dc;            // 0x1dc
-    f32 parameter_1e0;            // 0x1e0
-    i32 extra_texture;            // 0x1e4
-    i32 environment_texture;      // 0x1e8
-    u8 unknown_1ec[0x1c];         // 0x1ec
+
+    union {              // size 0x4
+        u32 layer_flags; /* PC_SHADER_LAYER_* */
+
+        struct {                         // size 0x4
+            u32 normal_map : 1;          // 0x1b8:0
+            u32 parallax_map : 1;        // 0x1b8:1
+            u32 fresnel : 1;             // 0x1b8:2
+            u32 phong : 1;               // 0x1b8:3
+            u32 aniso : 1;               // 0x1b8:4
+            u32 envmap_cube : 1;         // 0x1b8:5
+            u32 layer1 : 1;              // 0x1b8:6
+            u32 layer2 : 1;              // 0x1b8:7
+            u32 layer3 : 1;              // 0x1b8:8
+            u32 water : 1;               // 0x1b8:9
+            u32 refraction : 1;          // 0x1b8:10
+            u32 layer_bit_11 : 1;        // 0x1b8:11
+            u32 variant : 1;             // 0x1b8:12
+            u32 vertex_displacement : 1; // 0x1b8:13
+            u32 vtf_normal_map : 1;      // 0x1b8:14
+            u32 shinemap : 1;            // 0x1b8:15
+            u32 glow : 1;                // 0x1b8:16
+            u32 gooch : 1;               // 0x1b8:17
+            u32 layer_bit_18 : 1;        // 0x1b8:18
+            u32 envmap_lighting : 1;     // 0x1b8:19
+            u32 reflectivity2 : 1;       // 0x1b8:20
+            u32 dapple : 1;              // 0x1b8:21
+            u32 wind : 1;                // 0x1b8:22
+            u32 layer_bit_23 : 1;        // 0x1b8:23
+            u32 layer_bit_24 : 1;        // 0x1b8:24
+            u32 aniso_flip : 1;          // 0x1b8:25
+            u32 layer_bit_26 : 1;        // 0x1b8:26
+            u32 edge_lighting : 1;       // 0x1b8:27
+            u32 fractal : 1;             // 0x1b8:28
+            u32 refracted_glass : 1;     // 0x1b8:29
+            u32 lego : 1;                // 0x1b8:30
+            u32 prelight_fx : 1;         // 0x1b8:31
+        } layer;
+    }; // 0x1b8
+
+    union { // size 0x4
+        u32 selectors;
+
+        struct {                      // size 0x4
+            u32 plant_wind : 1;       // 0x1bc:0
+            u32 wind_only : 1;        // 0x1bc:1
+            u32 lightmap_uv_set : 2;  // 0x1bc:2
+            u32 selector_unused : 28; // 0x1bc:4
+        } selector;
+    }; // 0x1bc
+
+    f32 parameter_1c0;       // 0x1c0
+    f32 parameter_1c4;       // 0x1c4
+    f32 parameter_1c8;       // 0x1c8
+    f32 parameter_1cc;       // 0x1cc
+    f32 parameter_1d0;       // 0x1d0
+    f32 parameter_1d4;       // 0x1d4
+    f32 parameter_1d8;       // 0x1d8
+    f32 parameter_1dc;       // 0x1dc
+    f32 parameter_1e0;       // 0x1e0
+    i32 extra_texture;       // 0x1e4
+    i32 environment_texture; // 0x1e8
+    u8 unknown_1ec[0x1c];    // 0x1ec
 } NUSHADERMTLDESC;
 
 /* The two words of render attributes; a material copies them together (NuQFntDuplicate). */

@@ -179,44 +179,44 @@ struct PC_SHADER_MATERIAL_FILTER {
     bool HasLayerVertexFlag8(i32 layer) const;
     bool HasVertexSkin() const;
     bool HasVertexSkinAlt() const;
-    i32 HasAnisoFlip() const;
-    i32 HasPhongLighting() const;
-    i32 HasLayerFlag2() const;
-    i32 HasLayerFlag5() const;
+    u8 HasAnisoFlip() const;
+    u8 HasPhongLighting() const;
+    u8 HasLayerFlag2() const;
+    u8 HasLayerFlag5() const;
     i32 HasLayerFlags5And15() const;
-    i32 HasLayerFlag15() const;
-    i32 HasLayerFlag10() const;
-    i32 HasLayerFlag21() const;
-    i32 HasLayerFlag4() const;
+    u8 HasLayerFlag15() const;
+    u8 HasLayerFlag10() const;
+    u8 HasLayerFlag21() const;
+    u8 HasLayerFlag4() const;
     bool HasNoExtraLayer() const;
-    i32 HasLayerFlag17() const;
-    i32 HasLayerFlag19() const;
+    u8 HasLayerFlag17() const;
+    u8 HasLayerFlag19() const;
     bool HasNoExtraLighting() const;
-    i32 HasLayerFlag18() const;
-    i32 HasLayerFlag30() const;
-    i32 HasLayerFlag9() const;
-    i32 HasLayerFlag29() const;
-    i32 HasUnfilteredLayerFlag22() const;
+    u8 HasLayerFlag18() const;
+    u8 HasLayerFlag30() const;
+    u8 HasLayerFlag9() const;
+    u8 HasLayerFlag29() const;
+    u8 HasUnfilteredLayerFlag22() const;
     i32 IsVariantOrLayerFlag12() const;
     bool LacksVariantAndLayerFlag12() const;
-    i32 HasLayerFlag28() const;
-    i32 HasLayerFlag27() const;
-    i32 HasSelector0() const;
-    i32 HasSelector1() const;
+    u8 HasLayerFlag28() const;
+    u8 HasLayerFlag27() const;
+    u8 HasSelector0() const;
+    u8 HasSelector1() const;
     const NUSHADERMTLDESC *GetDescriptor() const;
     const NUMTL *GetMaterial() const;
     bool HasBaseLayer() const;
-    i32 HasSpecular() const;
+    u8 HasSpecular() const;
     bool HasBaseLighting() const;
     i32 HasFirstPath() const;
     i32 HasDeferredPath() const;
-    i32 HasLayerFlag20() const;
-    i32 HasLayerFlag1() const;
+    u8 HasLayerFlag20() const;
+    u8 HasLayerFlag1() const;
     i32 HasNormalLayer1() const;
-    i32 HasLayerFlag0() const;
+    u8 HasLayerFlag0() const;
     i32 HasNormalLayer0() const;
-    i32 HasLayerFlag14() const;
-    i32 HasLayerFlag13() const;
+    u8 HasLayerFlag14() const;
+    u8 HasLayerFlag13() const;
     i32 HasFlag31With23() const;
     i32 HasFlag31Without23() const;
     i32 HasSecondPath() const;
@@ -233,7 +233,7 @@ struct PC_SHADER_MATERIAL_FILTER {
     i32 IsBaseVariant() const;
     u8 HasVertexPlant() const;
     u8 HasPrelightFx() const;
-    i32 HasGlowOutput() const;
+    u8 HasGlowOutput() const;
 
     // Inline forms of the layer and type predicates (the shader key generator inlines these; the out-of-line ones
     // above reread the descriptor the same way).
@@ -270,18 +270,33 @@ inline u8 PC_SHADER_MATERIAL_FILTER::HasTexCoordSets(i32 count) const {
     return variant != 0 && !HasShadowSet() ? 0 : (i32)descriptor->vertex_descriptor.tex_coord_sets >= count;
 }
 
-inline i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag14() const {
-    if (variant != 0) {
-        return 0;
-    }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_VTF_NORMAL_MAP) != 0;
+inline u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag14() const {
+    return variant != 0 ? 0 : descriptor->layer.vtf_normal_map;
 }
 
-inline i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag13() const {
-    if (variant != 0) {
-        return 0;
+inline u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag13() const {
+    return variant != 0 ? 0 : descriptor->layer.vertex_displacement;
+}
+
+inline bool PC_SHADER_MATERIAL_FILTER::HasVertexSkin() const {
+    return (descriptor->vertex_descriptor.unknown_2_1 || descriptor->vertex_descriptor.unknown_2_2) &&
+           !descriptor->vertex_descriptor.unknown_2_64;
+}
+
+inline bool PC_SHADER_MATERIAL_FILTER::HasVertexSkinAlt() const {
+    return (descriptor->vertex_descriptor.unknown_2_1 || descriptor->vertex_descriptor.unknown_2_2) &&
+           descriptor->vertex_descriptor.unknown_2_64;
+}
+
+inline bool PC_SHADER_MATERIAL_FILTER::HasLayerVertexFlag8(i32 layer) const {
+    if ((variant != 0 && descriptor->shadow_set == 0) || layer != 0) {
+        return false;
     }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_VERTEX_DISPLACEMENT) != 0;
+    return descriptor->vertex_descriptor.has_diffuse ? true : false;
+}
+
+inline u8 PC_SHADER_MATERIAL_FILTER::HasSpecular() const {
+    return variant != 0 ? 0 : descriptor->specular_map_tid > parameter;
 }
 #endif
 typedef struct PC_SHADER_MATERIAL_FILTER PC_SHADER_MATERIAL_FILTER;

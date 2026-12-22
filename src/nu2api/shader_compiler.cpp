@@ -32,145 +32,96 @@ void ShaderCompilerDictionary::ResetDefinitionExpansion() {
     }
 }
 
-i32 PC_SHADER_MATERIAL_FILTER::HasAnisoFlip() const {
-    if (IsVariant()) {
-        return 0;
-    }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_ANISO_FLIP) != 0;
+u8 PC_SHADER_MATERIAL_FILTER::HasAnisoFlip() const {
+    return IsVariant() ? 0 : descriptor->layer.aniso_flip;
 }
 
-i32 PC_SHADER_MATERIAL_FILTER::HasPhongLighting() const {
-    if (IsVariant()) {
-        return 0;
-    }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_PHONG) != 0;
+u8 PC_SHADER_MATERIAL_FILTER::HasPhongLighting() const {
+    return IsVariant() ? 0 : descriptor->layer.phong;
 }
 
-i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag2() const {
-    if (IsVariant()) {
-        return 0;
-    }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_FRESNEL) != 0;
+u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag2() const {
+    return IsVariant() ? 0 : descriptor->layer.fresnel;
 }
 
-i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag5() const {
-    if (IsVariant()) {
-        return 0;
-    }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_ENVMAP_CUBE) != 0;
+u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag5() const {
+    return IsVariant() ? 0 : descriptor->layer.envmap_cube;
 }
 
 i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlags5And15() const {
-    return variant == 0 && (descriptor->layer_flags & PC_SHADER_LAYER_ENVMAP_CUBE) != 0 &&
-           (descriptor->layer_flags & PC_SHADER_LAYER_SHINEMAP) != 0;
+    return variant == 0 && descriptor->layer.envmap_cube && descriptor->layer.shinemap;
 }
 
-i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag15() const {
-    if (IsVariant()) {
-        return 0;
-    }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_SHINEMAP) != 0;
+u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag15() const {
+    return IsVariant() ? 0 : descriptor->layer.shinemap;
 }
 
-i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag10() const {
-    if (IsVariant()) {
-        return 0;
-    }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_REFRACTION) != 0;
+u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag10() const {
+    return IsVariant() ? 0 : descriptor->layer.refraction;
 }
 
-i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag21() const {
-    if (IsVariant()) {
-        return 0;
-    }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_DAPPLE) != 0;
+u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag21() const {
+    return IsVariant() ? 0 : descriptor->layer.dapple;
 }
 
-i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag4() const {
-    if (IsVariant()) {
-        return 0;
-    }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_ANISO) != 0;
+u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag4() const {
+    return IsVariant() ? 0 : descriptor->layer.aniso;
 }
 
 bool PC_SHADER_MATERIAL_FILTER::HasNoExtraLayer() const {
     return false;
 }
 
-i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag17() const {
-    if (IsVariant()) {
-        return 0;
-    }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_GOOCH) != 0;
+u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag17() const {
+    return IsVariant() ? 0 : descriptor->layer.gooch;
 }
 
-i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag19() const {
-    if (IsVariant()) {
-        return 0;
-    }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_ENVMAP_LIGHTING) != 0;
+u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag19() const {
+    return IsVariant() ? 0 : descriptor->layer.envmap_lighting;
 }
 
 bool PC_SHADER_MATERIAL_FILTER::HasNoExtraLighting() const {
     return false;
 }
 
-i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag18() const {
-    if (IsVariant()) {
-        return 0;
-    }
-    return (descriptor->layer_flags & 0x40000) != 0;
+u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag18() const {
+    return IsVariant() ? 0 : descriptor->layer.layer_bit_18;
 }
 
-i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag30() const {
-    if (IsVariant()) {
-        return 0;
-    }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_LEGO) != 0;
+u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag30() const {
+    return IsVariant() ? 0 : descriptor->layer.lego;
 }
 
-i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag9() const {
-    if (IsVariant()) {
-        return 0;
-    }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_WATER) != 0;
+u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag9() const {
+    return IsVariant() ? 0 : descriptor->layer.water;
 }
 
-i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag29() const {
-    if (IsVariant()) {
-        return 0;
-    }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_REFRACTED_GLASS) != 0;
+u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag29() const {
+    return IsVariant() ? 0 : descriptor->layer.refracted_glass;
 }
 
-i32 PC_SHADER_MATERIAL_FILTER::HasUnfilteredLayerFlag22() const {
-    return (descriptor->layer_flags & PC_SHADER_LAYER_WIND) != 0;
+u8 PC_SHADER_MATERIAL_FILTER::HasUnfilteredLayerFlag22() const {
+    return descriptor->layer.wind;
 }
 
 i32 PC_SHADER_MATERIAL_FILTER::IsVariantOrLayerFlag12() const {
     return IsVariant() || (descriptor->layer_flags & 0x1000) != 0;
 }
 
-i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag28() const {
-    if (variant != 0) {
-        return 0;
-    }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_FRACTAL) != 0;
+u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag28() const {
+    return variant != 0 ? 0 : descriptor->layer.fractal;
 }
 
-i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag27() const {
-    if (variant != 0) {
-        return 0;
-    }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_EDGE_LIGHTING) != 0;
+u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag27() const {
+    return variant != 0 ? 0 : descriptor->layer.edge_lighting;
 }
 
-i32 PC_SHADER_MATERIAL_FILTER::HasSelector0() const {
-    return (descriptor->selectors & 1) != 0;
+u8 PC_SHADER_MATERIAL_FILTER::HasSelector0() const {
+    return descriptor->selector.plant_wind;
 }
 
-i32 PC_SHADER_MATERIAL_FILTER::HasSelector1() const {
-    return (descriptor->selectors & 2) != 0;
+u8 PC_SHADER_MATERIAL_FILTER::HasSelector1() const {
+    return descriptor->selector.wind_only;
 }
 
 void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderCompilerDictionary *definitions) {
@@ -211,8 +162,11 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
     }
     if (nvidia_profile) {
         if (filter->HasUnfilteredLayerFlag22() && filter->HasVertexPlant()) {
-            definitions->AddDefinition("FUNC_pipePosition", filter->HasLayerFlag18() ? "VERTEX_TRANSFORM_PLANT2" : "VERTEX_TRANSFORM_PLANT",
-                                       0);
+            if (filter->HasLayerFlag18()) {
+                definitions->AddDefinition("FUNC_pipePosition", "VERTEX_TRANSFORM_PLANT2", 0);
+            } else {
+                definitions->AddDefinition("FUNC_pipePosition", "VERTEX_TRANSFORM_PLANT", 0);
+            }
             definitions->AddDefinition("WIND", NULL, 0);
         }
         if (filter->HasSelector0() && filter->HasVertexPlant()) {
@@ -228,8 +182,7 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
         definitions->AddDefinition(uv_functions[descriptor->sampler_indices[5] - 1], "UVSET_ANIMATION", 0);
         definitions->AddDefinition("VERTEX_FETCH_UVSET", vertex_uvs[descriptor->sampler_indices[5] - 1], 1);
         definitions->AddDefinition("FUNC_pipePosition", "VERTEX_FETCH_DISPLACEMENT", 0);
-    } else if (filter->HasLayerFlag29() && (filter->descriptor->vertex_format & 0x30000) &&
-               !(filter->descriptor->vertex_format & 0x400000)) {
+    } else if (filter->HasLayerFlag29() && filter->HasVertexSkin()) {
         definitions->AddDefinition("FUNC_pipePosition", "VERTEX_TRANSFORM_REFRACTED_GLASS_SKINNING", 0);
         definitions->AddDefinition("FUNC_computeNormal", "VERTEX_TRANSFORM_SKINNING", 0);
         definitions->AddDefinition("FUNC_computeTangent", "VERTEX_TRANSFORM_SKINNING", 0);
@@ -270,7 +223,7 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
     } else {
         definitions->AddDefinition("SURFACE_TYPE2", "SURFACE_SMOOTH", 0);
     }
-    if ((filter->variant == 0 || filter->descriptor->shadow_set != 0) && (filter->descriptor->vertex_format & 0x100)) {
+    if (filter->HasLayerVertexFlag8(0)) {
         definitions->AddDefinition("LAYER0_COLORSET", "0", 0);
     }
     if (filter->HasLayer(0)) {
@@ -336,7 +289,11 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
                 definitions->AddDefinition("ANISO_FLIP", NULL, 0);
             }
         } else {
-            definitions->AddDefinition("LIGHTING_STAGE", filter->HasPhongLighting() ? "LIGHTING_PHONG" : "LIGHTING_LAMBERT", 0);
+            if (filter->HasPhongLighting()) {
+                definitions->AddDefinition("LIGHTING_STAGE", "LIGHTING_PHONG", 0);
+            } else {
+                definitions->AddDefinition("LIGHTING_STAGE", "LIGHTING_LAMBERT", 0);
+            }
         }
     } else if (PC_SHADER_FILTER_LAYER_BIT(filter, 31)) {
         definitions->AddDefinition("PRELIGHT_FX", NULL, 0);
@@ -351,7 +308,11 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
                 definitions->AddDefinition("ANISO_FLIP", NULL, 0);
             }
         } else {
-            definitions->AddDefinition("LIGHTING_STAGE", filter->HasPhongLighting() ? "LIGHTING_PHONG" : "LIGHTING_LAMBERT", 0);
+            if (filter->HasPhongLighting()) {
+                definitions->AddDefinition("LIGHTING_STAGE", "LIGHTING_PHONG", 0);
+            } else {
+                definitions->AddDefinition("LIGHTING_STAGE", "LIGHTING_LAMBERT", 0);
+            }
         }
     } else {
         definitions->AddDefinition("LIGHTING_STAGE", "DISABLE", 0);
@@ -365,23 +326,22 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
          (filter->variant == 0 && (i32)filter->descriptor->flags < 0 && !(filter->descriptor->flags & 0x800000))) &&
         descriptor->texture_unit_count > 0) {
         if (profile == PC_SHADER_MODEL_1_1) {
-            u32 selector = (descriptor->selectors >> 2) & 3;
-            if (selector == 0) {
+            if (descriptor->selector.lightmap_uv_set <= 0) {
                 definitions->AddDefinition("LIGHTMAP_UVSET", uv_names[descriptor->texture_unit_count - 1], 1);
                 used_uvs[descriptor->texture_unit_count - 1] = (u8)profile;
             } else {
-                definitions->AddDefinition("LIGHTMAP_UVSET", uv_names[selector], 1);
-                used_uvs[selector] = 1;
+                definitions->AddDefinition("LIGHTMAP_UVSET", uv_names[descriptor->selector.lightmap_uv_set], 1);
+                used_uvs[descriptor->selector.lightmap_uv_set] = 1;
             }
         } else {
             definitions->AddDefinition("LIGHTMAP_UVSET", uv_names[descriptor->texture_unit_count - 1], 1);
         }
-        definitions->AddDefinition("LIGHTMAP_STAGE",
-                                   !PcWindowOptions.usehires || (filter->variant == 0 && (i32)filter->descriptor->flags < 0 &&
-                                                                 (filter->descriptor->flags & 0x800000))
-                                       ? "LIGHTMAP_SMOOTH"
-                                       : "LIGHTMAP_DIRECTIONAL",
-                                   0);
+        if (!PcWindowOptions.usehires ||
+            (filter->variant == 0 && (i32)filter->descriptor->flags < 0 && (filter->descriptor->flags & 0x800000))) {
+            definitions->AddDefinition("LIGHTMAP_STAGE", "LIGHTMAP_SMOOTH", 0);
+        } else {
+            definitions->AddDefinition("LIGHTMAP_STAGE", "LIGHTMAP_DIRECTIONAL", 0);
+        }
     } else {
         definitions->AddDefinition("LIGHTMAP_STAGE", "DISABLE", 0);
     }
@@ -404,7 +364,7 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
         if (profile != PC_SHADER_MODEL_1_1) {
             definitions->AddDefinition("REFLECTIVITY_STAGE", NULL, 0);
         }
-        if (filter->variant == 0 && filter->descriptor->specular_map_tid > filter->parameter) {
+        if (filter->HasSpecular()) {
             definitions->AddDefinition("SPECULAR_UVSET", uv_names[descriptor->sampler_indices[1] - 1], 1);
             used_uvs[0] = 1;
         } else {
@@ -423,11 +383,13 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
             definitions->AddDefinition("FRESNEL_STAGE", NULL, 0);
         }
         if (filter->HasLayerFlag10()) {
-            definitions->AddDefinition("REFRACTION_STAGE",
-                                       filter->HasLayerFlag9()    ? "REFRACTION_WATER"
-                                       : filter->HasLayerFlag29() ? "REFRACTION_GLASS"
-                                                                  : "REFRACTION_DEFAULT",
-                                       0);
+            if (filter->HasLayerFlag9()) {
+                definitions->AddDefinition("REFRACTION_STAGE", "REFRACTION_WATER", 0);
+            } else if (filter->HasLayerFlag29()) {
+                definitions->AddDefinition("REFRACTION_STAGE", "REFRACTION_GLASS", 0);
+            } else {
+                definitions->AddDefinition("REFRACTION_STAGE", "REFRACTION_DEFAULT", 0);
+            }
         }
     }
     i32 uv_count = 0;
@@ -467,12 +429,11 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
         definitions->AddDefinition("RENDER_FOR_SHADOW", NULL, 0);
     }
     definitions->AddDefinition("RENDER_TARGET_COUNT", numbers[filter->GetLayerCount() < 1 ? 1 : filter->GetLayerCount()], 1);
-    if (filter->deferred_path && (((filter->descriptor->vertex_format & 0x30000) && !(filter->descriptor->vertex_format & 0x400000)) ||
-                                  ((filter->descriptor->vertex_format & 0x30000) && (filter->descriptor->vertex_format & 0x400000)))) {
+    if (filter->deferred_path && (filter->HasVertexSkin() || filter->HasVertexSkinAlt())) {
         definitions->AddDefinition("HACK_MOTION_VECTOR_NULL", NULL, 0);
     }
     definitions->AddDefinition("COLOR_FACTOR", "1.0", 1);
-    if (!(filter->descriptor->vertex_format & 0x40000) && filter->variant == 0 && profile != PC_SHADER_MODEL_1_1) {
+    if (!filter->HasVertexRaw() && filter->variant == 0 && profile != PC_SHADER_MODEL_1_1) {
         definitions->AddDefinition("FOG_STAGE", "FOG_VERTEX_CLAMP_EXPONENTIAL2", 0);
     }
     if (filter->HasLayerFlag21() && profile != PC_SHADER_MODEL_1_1) {
@@ -485,8 +446,8 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
         definitions->AddDefinition("EDGE_LIGHTING", NULL, 0);
     }
     bool swizzle = true;
-    if (filter->material != NULL && filter->material->texture_id != 0) {
-        NUTEXDIM *texture = NuTextureGetDimensions(filter->material->texture_id);
+    if (filter->material != NULL && filter->material->shader.normal_map_tid != 0) {
+        NUTEXDIM *texture = NuTextureGetDimensions(filter->material->shader.normal_map_tid);
         if (texture != NULL && texture->resource != NULL) {
             PC_TEXTURE_LEVEL_DESC dimensions;
             texture->resource->GetLevelDesc(0, &dimensions);

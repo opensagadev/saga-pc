@@ -22,16 +22,6 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" u8 NuShaderKeyHash[16];
 
-bool PC_SHADER_MATERIAL_FILTER::HasVertexSkin() const {
-    return (descriptor->vertex_descriptor.unknown_2_1 || descriptor->vertex_descriptor.unknown_2_2) &&
-           !descriptor->vertex_descriptor.unknown_2_64;
-}
-
-bool PC_SHADER_MATERIAL_FILTER::HasVertexSkinAlt() const {
-    return (descriptor->vertex_descriptor.unknown_2_1 || descriptor->vertex_descriptor.unknown_2_2) &&
-           descriptor->vertex_descriptor.unknown_2_64;
-}
-
 i32 PC_SHADER_MATERIAL_FILTER::HasShadowSetLayer(i32 layer) const {
     if (layer == 0) {
         return descriptor->shadow_set & 1;
@@ -47,11 +37,8 @@ u8 PC_SHADER_MATERIAL_FILTER::HasPrelightFx() const {
     return variant != 0 ? 0 : (descriptor->layer_flags & PC_SHADER_LAYER_PRELIGHT_FX) != 0;
 }
 
-i32 PC_SHADER_MATERIAL_FILTER::HasGlowOutput() const {
-    if (variant != 0) {
-        return 0;
-    }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_GLOW) != 0;
+u8 PC_SHADER_MATERIAL_FILTER::HasGlowOutput() const {
+    return variant != 0 ? 0 : descriptor->layer.glow;
 }
 
 void PC_SHADER_MATERIAL_FILTER::Initialize(const NUSHADERMTLDESC *desc, const NUMTL *mtl, i32 input_flags, i32 input_parameter) {
@@ -116,13 +103,6 @@ bool PC_SHADER_MATERIAL_FILTER::HasDiffuse(i32 which) const {
     }
 }
 
-bool PC_SHADER_MATERIAL_FILTER::HasLayerVertexFlag8(i32 layer) const {
-    if ((variant != 0 && descriptor->shadow_set == 0) || layer != 0) {
-        return false;
-    }
-    return descriptor->vertex_descriptor.has_diffuse ? true : false;
-}
-
 bool PC_SHADER_MATERIAL_FILTER::HasLayer(i32 which) const {
     if (variant != 0) {
         /* HasShadowSetLayer(which), expanded in place */
@@ -181,13 +161,6 @@ bool PC_SHADER_MATERIAL_FILTER::HasBaseLayer() const {
     return true;
 }
 
-i32 PC_SHADER_MATERIAL_FILTER::HasSpecular() const {
-    if (variant != 0) {
-        return 0;
-    }
-    return descriptor->specular_map_tid > parameter;
-}
-
 bool PC_SHADER_MATERIAL_FILTER::HasBaseLighting() const {
     return true;
 }
@@ -200,29 +173,20 @@ i32 PC_SHADER_MATERIAL_FILTER::HasDeferredPath() const {
     return deferred_path != 0;
 }
 
-i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag20() const {
-    if (variant != 0) {
-        return 0;
-    }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_REFLECTIVITY2) != 0;
+u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag20() const {
+    return variant != 0 ? 0 : descriptor->layer.reflectivity2;
 }
 
-i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag1() const {
-    if (variant != 0) {
-        return 0;
-    }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_PARALLAX_MAP) != 0;
+u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag1() const {
+    return variant != 0 ? 0 : descriptor->layer.parallax_map;
 }
 
 i32 PC_SHADER_MATERIAL_FILTER::HasNormalLayer1() const {
     return variant == 0 && (descriptor->layer_flags & PC_SHADER_LAYER_PARALLAX_MAP) != 0 && descriptor->lightmap_tids[1] > parameter;
 }
 
-i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag0() const {
-    if (variant != 0) {
-        return 0;
-    }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_NORMAL_MAP) != 0;
+u8 PC_SHADER_MATERIAL_FILTER::HasLayerFlag0() const {
+    return variant != 0 ? 0 : descriptor->layer.normal_map;
 }
 
 i32 PC_SHADER_MATERIAL_FILTER::HasNormalLayer0() const {
