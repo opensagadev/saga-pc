@@ -13766,36 +13766,48 @@ extern "C" {
 
     f32 NewCast(NUVEC *position, f32 height_above, f32 roof_range) {
         TERRAIN_SCAN_WORD *scan;
-        TERRAIN_POLYGON_INFO *floor_poly = NULL;
-        TERRAIN_POLYGON_INFO *roof_poly = NULL;
-        TERRAIN_POLYGON_INFO *efloor_poly = NULL;
-        TERRAIN_POLYGON_INFO *eroof_poly = NULL;
-        f32 floor_y = -2000000.0f;
-        f32 roof_y = 2000000.0f;
-        f32 efloor_y = -2000000.0f;
-        f32 eroof_y = 2000000.0f;
-        i16 roof_group = -1;
-        i16 eroof_group = -1;
+        i16 roof_group;
+        i16 eroof_group;
+        f32 floor_y;
+        f32 roof_y;
         NUVEC floor_normal;
-        NUVEC efloor_normal;
         NUVEC roof_normal;
+        TERRAIN_POLYGON_INFO *floor_poly;
+        TERRAIN_POLYGON_INFO *roof_poly;
+        f32 efloor_y;
+        f32 eroof_y;
+        NUVEC efloor_normal;
         NUVEC eroof_normal;
+        TERRAIN_POLYGON_INFO *efloor_poly;
+        TERRAIN_POLYGON_INFO *eroof_poly;
+        i32 group_index;
+        i32 i;
+        i32 facing;
+        i32 side;
+        f32 x;
+        f32 y;
+        f32 z;
 
+        floor_y = -2000000.0f;
+        roof_y = 2000000.0f;
+        floor_poly = NULL;
+        roof_poly = NULL;
+        efloor_y = -2000000.0f;
+        eroof_y = 2000000.0f;
+        efloor_poly = NULL;
+        eroof_poly = NULL;
+        roof_group = -1;
+        eroof_group = -1;
         castnum = -1;
         TerrainShadowFloorIndex = -1;
         scan = TerI->scan_words;
         while (scan->header.shape_count > 0) {
-            i32 group_index = scan->header.terrain_group;
-            f32 x = position->x - CurrentTerrain->groups[scan->header.terrain_group].origin.x;
-            f32 z = position->z - CurrentTerrain->groups[scan->header.terrain_group].origin.z;
+            group_index = scan->header.terrain_group;
+            x = position->x - CurrentTerrain->groups[scan->header.terrain_group].origin.x;
+            z = position->z - CurrentTerrain->groups[scan->header.terrain_group].origin.z;
             TERRAIN_SCAN_WORD *entry = scan + 1;
-            i32 i;
             for (i = scan->header.shape_count; i > 0; --i, ++entry) {
                 TERRAIN_POLYGON_INFO *surface = entry->shape;
-                i32 facing;
-                i32 side;
-                f32 quotient;
-                f32 y;
                 if (surface->normals[1].y > 65535.0) {
                     /* Triangle: a single plane. */
                     if (surface->normals[0].y > 0.0f) {
@@ -13822,10 +13834,9 @@ extern "C" {
                         continue;
                     }
                     /* The height of the chosen plane under the point; keep the nearest floor below and roof above. */
-                    quotient =
-                        ((z - surface->vertices[0].z) * surface->normals[0].z + (x - surface->vertices[0].x) * surface->normals[0].x) /
+                    y = ((x - surface->vertices[0].x) * surface->normals[0].x + (z - surface->vertices[0].z) * surface->normals[0].z) /
                         -surface->normals[0].y;
-                    y = CurrentTerrain->groups[group_index].origin.y + surface->vertices[0].y + quotient;
+                    y += surface->vertices[0].y + CurrentTerrain->groups[group_index].origin.y;
                     if (surface->material[1] != 0) {
                         if (y <= position->y && y > efloor_y && facing == 1) {
                             efloor_y = y;
@@ -13892,10 +13903,9 @@ extern "C" {
                     }
                     /* The height of the chosen plane under the point; keep the nearest floor below and roof above. */
                     if (side == 0 && surface->normals[1].y != 0.0f) {
-                        quotient =
-                            ((z - surface->vertices[3].z) * surface->normals[1].z + (x - surface->vertices[3].x) * surface->normals[1].x) /
+                        y = ((x - surface->vertices[3].x) * surface->normals[1].x + (z - surface->vertices[3].z) * surface->normals[1].z) /
                             -surface->normals[1].y;
-                        y = CurrentTerrain->groups[group_index].origin.y + surface->vertices[3].y + quotient;
+                        y += surface->vertices[3].y + CurrentTerrain->groups[group_index].origin.y;
                         if (surface->material[1] != 0) {
                             if (y <= position->y && y > efloor_y && facing == 1) {
                                 efloor_poly = surface;
@@ -13922,10 +13932,9 @@ extern "C" {
                             }
                         }
                     } else {
-                        quotient =
-                            ((z - surface->vertices[0].z) * surface->normals[0].z + (x - surface->vertices[0].x) * surface->normals[0].x) /
+                        y = ((x - surface->vertices[0].x) * surface->normals[0].x + (z - surface->vertices[0].z) * surface->normals[0].z) /
                             -surface->normals[0].y;
-                        y = CurrentTerrain->groups[group_index].origin.y + surface->vertices[0].y + quotient;
+                        y += surface->vertices[0].y + CurrentTerrain->groups[group_index].origin.y;
                         if (surface->material[1] != 0) {
                             if (y <= position->y && y > efloor_y && facing == 1) {
                                 efloor_poly = surface;
