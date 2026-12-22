@@ -3868,8 +3868,8 @@ extern "C" {
         position.x = matrices[0].m30;
         position.y = matrices[0].m31;
         position.z = matrices[0].m32;
-        first = values[3] < 0.0f ? (i32)((f64)values[3] - 0.5) : (i32)((f64)values[3] + 0.5);
-        second = values[4] < 0.0f ? (i32)((f64)values[4] - 0.5) : (i32)((f64)values[4] + 0.5);
+        first = (i32)(values[3] < 0.0f ? (f64)values[3] - 0.5 : (f64)values[3] + 0.5);
+        second = (i32)(values[4] < 0.0f ? (f64)values[4] - 0.5 : (f64)values[4] + 0.5);
         if (state->secondary_material != 0) {
             if (first != 0) {
                 character = &owner->scene->character_system->characters[state->character - 1];
