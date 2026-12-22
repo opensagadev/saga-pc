@@ -937,10 +937,8 @@ class SplineObject : public CSListLink<SplineObject> { // size 0x58
     void DropPoint(VuVec &point) {
         if (drop != 0) {
             __declspec(align(16)) VuVec start;
-            start.x = point.x;
-            start.y = point.y;
-            start.z = point.z;
-            point.y = start.y - 10.0;
+            start = point;
+            point.y -= 10.0;
         }
     }
 
@@ -6406,20 +6404,14 @@ void SplineObject::GenLinearPoints() {
     VuVec point;
     SplineKnot *knot;
     for (knot = knots.first; knot != NULL; knot = knot->next) {
-        point.x = knot->position.x;
-        point.y = knot->position.y;
-        point.z = knot->position.z;
-        point.w = knot->position.w;
+        VuVecCopy(point, knot->position);
         DropPoint(point);
         point.y += height;
         points.AddPoint(point);
     }
     if (closed != 0 && knots.first != NULL) {
         knot = knots.first;
-        point.x = knot->position.x;
-        point.y = knot->position.y;
-        point.z = knot->position.z;
-        point.w = knot->position.w;
+        VuVecCopy(point, knot->position);
         DropPoint(point);
         point.y += height;
         points.AddPoint(point);
@@ -7244,8 +7236,8 @@ void ClassEditor::DrawObjectSphere(ClassObject &selected, i32 colour) {
             tip.y = difference.y;
             tip.z = difference.z;
             tip.w = difference.w;
-            EdDrawPolyArrow(reinterpret_cast<VuVec *>(&transform.matrix.translation), &tip, 4, colour, ClassEditorArrowMinRadius, ClassEditorArrowMaxRadius,
-                            ClassEditorArrowRadiusScale, ClassEditorArrowRadiusBias);
+            EdDrawPolyArrow(reinterpret_cast<VuVec *>(&transform.matrix.translation), &tip, 4, colour, ClassEditorArrowMinRadius,
+                            ClassEditorArrowMaxRadius, ClassEditorArrowRadiusScale, ClassEditorArrowRadiusBias);
         }
     } else {
         if (!selected.GetAttributeData(8, EdType_VuVec, &position, 0)) {
