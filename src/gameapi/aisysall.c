@@ -6744,7 +6744,7 @@ static void AIPathDirectionXZ(NUVEC *direction, NUVEC *from, NUVEC *to, f32 leng
     direction->z = (to->z - from->z) / length;
 }
 
-static i32 AIOrientConnection(AIPACKET *packet, AIPATHCNX *connection, AIPATHNODE **start, AIPATHNODE **end, NUVEC *direction) {
+static i32 AIOrientConnection(AIPATHNODE **start, AIPATHNODE **end, AIPACKET *packet, AIPATHCNX *connection, NUVEC *direction) {
     *start = &packet->path_info.path->nodes[connection->node_indices[0]];
     *end = &packet->path_info.path->nodes[connection->node_indices[1]];
     if (((*end)->position.z - (*start)->position.z) * direction->z + ((*end)->position.x - (*start)->position.x) * direction->x < 0.0) {
@@ -6767,6 +6767,8 @@ void FindAIDirectionedRandomPointOnNetwork2D(AIPACKET *packet, NUVEC *position, 
     i32 best_index;
     i32 count;
     i32 i;
+    f32 normalized;
+    f32 clamped_distance;
     f32 fraction;
     f32 radius;
 
@@ -6774,7 +6776,7 @@ void FindAIDirectionedRandomPointOnNetwork2D(AIPACKET *packet, NUVEC *position, 
         *result = packet->owner->position;
         return;
     }
-    AIOrientConnection(packet, connection, &start, &end, direction);
+    AIOrientConnection(&start, &end, packet, connection, direction);
     AIPathDirectionXZ(&delta, &start->position, &end->position, connection->horizontal_distance);
     if (flags & 2) {
         distance *= connection->horizontal_distance;
@@ -6794,7 +6796,7 @@ void FindAIDirectionedRandomPointOnNetwork2D(AIPACKET *packet, NUVEC *position, 
             if (connection != junction->connections[i]) {
                 AIPATHNODE *candidate_start;
                 AIPATHNODE *candidate_end;
-                i32 reverse = AIOrientConnection(packet, junction->connections[i], &candidate_start, &candidate_end, direction);
+                i32 reverse = AIOrientConnection(&candidate_start, &candidate_end, packet, junction->connections[i], direction);
                 AIPathDirectionXZ(&delta, &candidate_start->position, &candidate_end->position,
                                   junction->connections[i]->horizontal_distance);
                 if ((junction->connections[i]->traversal_flags[reverse] & (AIPATHCNX_PERMANENT_BLOCK | AIPATHCNX_TEMPORARY_BLOCK)) == 0) {
@@ -6814,21 +6816,21 @@ void FindAIDirectionedRandomPointOnNetwork2D(AIPACKET *packet, NUVEC *position, 
             } else {
                 distance -= old_length;
             }
-            AIOrientConnection(packet, connection, &start, &end, direction);
+            AIOrientConnection(&start, &end, packet, connection, direction);
             AIPathDirectionXZ(&delta, &start->position, &end->position, connection->horizontal_distance);
         }
     }
-    fraction = distance / connection->horizontal_distance;
-    fraction = MIN(MAX(fraction, 0.0f), 1.0f);
-    along = connection->horizontal_distance * fraction;
+    normalized = distance / connection->horizontal_distance;
+    fraction = MIN(MAX(normalized, 0.0f), 1.0f);
+    clamped_distance = connection->horizontal_distance * fraction;
     radius = end->radius * fraction + start->radius * (1.0f - fraction);
     if (flags & 1) {
         offset *= radius;
     }
     offset = MIN(MAX(offset, -radius), radius);
-    result->x = start->position.x + along * delta.x + delta.z * offset;
+    result->x = start->position.x + clamped_distance * delta.x + delta.z * offset;
     result->y = end->position.y * fraction + start->position.y * (1.0f - fraction);
-    result->z = start->position.z + along * delta.z - delta.x * offset;
+    result->z = start->position.z + clamped_distance * delta.z - delta.x * offset;
 }
 
 static EDAIAREA_s *areaEditorCreateArea(NUVEC *position, NUVEC *size, i32 rotation, i32 flags) {
