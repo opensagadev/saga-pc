@@ -1077,6 +1077,11 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
 - A pointer to an element that retail spills as a temporary (`mov [esp+N], eax` once, one later read)
   was not a local: the element is indexed again by a kept index (`platforms[scene_index].flags`), and
   a pointer local takes the scratch register the hoisted global wants (`ScanTerrainHandel`).
+- A search loop whose hit path uses the walking pointer at several offsets (`[ebx+0xc0]`, `[ebx+0xc4]`,
+  `ebx+0x40`) and later reloads the array through its owner has a pointer local set in the loop, the
+  work on the hit inside the loop, and a found flag tested after it; what follows the loop indexes the
+  array again. A zeroed stack slot between global resets is a local initialised there
+  (`TerrainInitEx`: 83.2 to 94.2 with these and pointer walks in its group loops).
 
 ## Unexplained
 
