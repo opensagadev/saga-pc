@@ -1207,7 +1207,6 @@ extern "C" i32 eduicbRenderSelWithClipColour(eduimenu_s *menu, eduiitem_s *item,
 }
 
 i32 eduicbRenderCheck(eduimenu_s *unused_menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32 unused_selected) {
-    i32 points[12];
     i32 height = (i32)(NuQFntHeight(edui_font) * 1.25) >> 3;
     i32 baseline = (i32)(NuQFntHeight(edui_font) * 0.125 + NuQFntBaseline(edui_font));
     item->x = x;
@@ -1220,32 +1219,29 @@ i32 eduicbRenderCheck(eduimenu_s *unused_menu, eduiitem_s *item, i32 x, i32 y, i
     i32 top = (y << 3) + 16;
     i32 right = left + ((height - 3) << 4);
     i32 bottom = top + ((height - 3) << 3);
-    i32 middle_y = (top + bottom) >> 1;
     if (item->highlighted) {
-        i32 quarter_x = (left + ((left + right) >> 1)) >> 1;
-        i32 lower_y = (bottom + middle_y) >> 1;
+        i32 points[12];
         points[0] = left;
-        points[1] = middle_y;
-        points[2] = quarter_x;
-        points[3] = lower_y;
-        points[4] = quarter_x;
+        points[1] = (top + bottom) >> 1;
+        points[2] = (left + ((left + right) >> 1)) >> 1;
+        points[3] = (bottom + points[1]) >> 1;
+        points[4] = (left + ((left + right) >> 1)) >> 1;
         points[5] = bottom;
         points[6] = right;
         points[7] = top;
         EduiRndrTriStrip2di(points, NULL, 4, item->colours[0], uimtls[0]);
     } else {
-        i32 quarter_x = (left + ((left + right) >> 1)) >> 1;
-        i32 lower_y = (bottom + middle_y) >> 1;
+        i32 points[12];
         points[0] = left;
-        points[1] = middle_y;
-        points[2] = quarter_x;
-        points[3] = lower_y;
+        points[1] = (top + bottom) >> 1;
+        points[2] = (left + ((left + right) >> 1)) >> 1;
+        points[3] = (bottom + points[1]) >> 1;
         points[4] = right;
         points[5] = top;
-        points[6] = quarter_x;
+        points[6] = (left + ((left + right) >> 1)) >> 1;
         points[7] = bottom;
         points[8] = left;
-        points[9] = middle_y;
+        points[9] = (top + bottom) >> 1;
         EduiRndrLineStrip2di(points, NULL, 5, item->colours[0], uimtls[0]);
     }
     return height;
