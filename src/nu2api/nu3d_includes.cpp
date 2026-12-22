@@ -23136,6 +23136,8 @@ extern "C" {
         f32 gpu_frames = 0.0f;
         i32 engine_enabled = NuTimeBar_EngineEnabled;
         i32 slot;
+        i32 x;
+        i32 y;
 
         if (set == -1) {
             if (NuTimeBar_GpuFrameOutEnabled != 0) {
@@ -23150,16 +23152,14 @@ extern "C" {
         if (set >= 0 || (set == -1 && engine_enabled != 0)) {
             f32 vertical_scale = (f32)(120.0 / PS2_VREZ_H);
             for (slot = 0; slot < timebar->slot_count; ++slot) {
-                u32 value = (u32)timebar->accumulators[timebar->toggle_flags[slot]][slot];
-                if (value > timebar->peak_times[slot]) {
-                    timebar->peak_times[slot] = value;
+                if ((u32)timebar->accumulators[timebar->toggle_flags[slot]][slot] > timebar->peak_times[slot]) {
+                    timebar->peak_times[slot] = (u32)timebar->accumulators[timebar->toggle_flags[slot]][slot];
                 }
                 if (NuTimeBarRenderPeakReset == 0) {
                     timebar->frame_peak_times[slot] = 0;
                 }
-                value = (u32)timebar->accumulators[timebar->toggle_flags[slot]][slot];
-                if (value > timebar->frame_peak_times[slot]) {
-                    timebar->frame_peak_times[slot] = value;
+                if ((u32)timebar->accumulators[timebar->toggle_flags[slot]][slot] > timebar->frame_peak_times[slot]) {
+                    timebar->frame_peak_times[slot] = (u32)timebar->accumulators[timebar->toggle_flags[slot]][slot];
                 }
 
                 if (timebar->frame_peak_times[slot] != 0) {
@@ -23170,9 +23170,6 @@ extern "C" {
                     f32 bottom = elapsed_frames * vertical_scale + 0.05f;
                     f32 right = left + 0.025f;
                     f32 vrez_w;
-                    i32 text_x;
-                    i32 text_y;
-                    f32 height;
 
                     NuRndrRect2di((i32)(left * screen_width), (i32)(0.05f * screen_height), (i32)((right - left) * screen_width),
                                   (i32)((bottom - 0.05f) * screen_height), timebar->colours[slot], NULL);
@@ -23182,53 +23179,52 @@ extern "C" {
                     NuQFntSetScale(system_qfont, 1.0f, 1.0f);
                     NuQFntSetColour(system_qfont, 0xe0e0e0e0);
                     vrez_w = (f32)PS2_VREZ_W;
-                    text_x = (i32)(vrez_w * 0.025f * 0.5) - (i32)(vrez_w * -0.025f) * (slot + 1) * 3;
+                    x = (i32)(vrez_w * 0.025f * 0.5) - (i32)(vrez_w * -0.025f) * (slot + 1) * 3;
                     if (timebar->frame_peak_times[slot] != 0) {
                         i32 digits = (i32)(f32)((f32)timebar->frame_peak_times[slot] * NuTimeBarLinesPerSecond / NuTime_MicroScale);
                         if (digits >= 10000) {
                             digits = 9999;
                         }
-                        text_y = (i32)(PS2_VREZ_H * 0.05f) << 4;
+                        y = (i32)(PS2_VREZ_H * 0.05f) << 4;
                         if (digits >= 1000) {
-                            text_y += (i32)NuQFntHeight(system_qfont) * 5;
+                            y += (i32)NuQFntHeight(system_qfont) * 5;
                         } else {
-                            text_y += (i32)NuQFntHeight(system_qfont) * 4;
+                            y += (i32)NuQFntHeight(system_qfont) * 4;
                         }
-                        text_y -= (i32)NuQFntHeight(system_qfont);
-                        NuQFntPrintEx(system_qfont, text_x << 4, text_y, 0x40, "%d", digits % 10);
+                        y -= (i32)NuQFntHeight(system_qfont);
+                        NuQFntPrintEx(system_qfont, x << 4, y, 0x40, "%d", digits % 10);
+                        y -= (i32)NuQFntHeight(system_qfont);
                         digits /= 10;
-                        text_y -= (i32)NuQFntHeight(system_qfont);
-                        NuQFntPrintEx(system_qfont, text_x << 4, text_y, 0x40, "%d", digits % 10);
+                        NuQFntPrintEx(system_qfont, x << 4, y, 0x40, "%d", digits % 10);
+                        y -= (i32)NuQFntHeight(system_qfont);
                         digits /= 10;
-                        text_y -= (i32)NuQFntHeight(system_qfont);
-                        NuQFntPrintEx(system_qfont, text_x << 4, text_y, 0x40, "%d", digits % 10);
+                        NuQFntPrintEx(system_qfont, x << 4, y, 0x40, "%d", digits % 10);
+                        y -= (i32)NuQFntHeight(system_qfont);
                         digits /= 10;
-                        height = NuQFntHeight(system_qfont);
                         if (digits != 0) {
-                            text_y -= (i32)height;
-                            NuQFntPrintEx(system_qfont, text_x << 4, text_y, 0x40, "%d", digits % 10);
+                            NuQFntPrintEx(system_qfont, x << 4, y, 0x40, "%d", digits % 10);
                         }
                     }
                     if (timebar->peak_times[slot] != 0) {
                         vrez_w = (f32)PS2_VREZ_W;
-                        text_x = (i32)(vrez_w * 0.025f * 0.5) - (i32)(vrez_w * -0.025f) * (slot + 1) * 3;
-                        text_y = (PS2_VREZ_H << 4) - (i32)NuQFntHeight(system_qfont) * 2;
-                        text_y += (i32)NuQFntBaseline(system_qfont);
+                        x = (i32)(vrez_w * 0.025f * 0.5) - (i32)(vrez_w * -0.025f) * (slot + 1) * 3;
+                        y = (PS2_VREZ_H << 4) - ((i32)NuQFntHeight(system_qfont) << 1);
+                        y += (i32)NuQFntBaseline(system_qfont);
                         if ((slot % 2) != 0) {
-                            text_y -= 320;
+                            y -= 320;
                         }
-                        NuQFntPrintEx(system_qfont, text_x << 4, text_y, 0x40, "%d",
+                        NuQFntPrintEx(system_qfont, x << 4, y, 0x40, "%d",
                                       (i32)(f32)((f32)timebar->peak_times[slot] * NuTimeBarLinesPerSecond / NuTime_MicroScale));
                     }
                     if (timebar->slot_names[slot] != NULL) {
                         vrez_w = (f32)PS2_VREZ_W;
-                        text_x = (i32)(vrez_w * 0.025f * 0.5) - (i32)(vrez_w * -0.025f) * (slot + 1) * 3;
-                        text_y = (PS2_VREZ_H << 4) - (i32)NuQFntHeight(system_qfont);
-                        text_y += (i32)NuQFntBaseline(system_qfont) - 320;
+                        x = (i32)(vrez_w * 0.025f * 0.5) - (i32)(vrez_w * -0.025f) * (slot + 1) * 3;
+                        y = (PS2_VREZ_H << 4) - (i32)NuQFntHeight(system_qfont);
+                        y += (i32)NuQFntBaseline(system_qfont) - 320;
                         if ((slot % 2) != 0) {
-                            text_y -= 320;
+                            y -= 320;
                         }
-                        NuQFntPrintEx(system_qfont, text_x << 4, text_y, 0x40, timebar->slot_names[slot]);
+                        NuQFntPrintEx(system_qfont, x << 4, y, 0x40, timebar->slot_names[slot]);
                     }
                     NuQFntPopPrintMode();
                     NuQFntPopCoordinateSystem();
@@ -23240,7 +23236,9 @@ extern "C" {
                     timebar->peak_times[slot] = 0;
                 }
             }
-            if (--NuTimeBarRenderPeakReset, NuTimeBar_PeakReset = 0, NuTimeBarRenderPeakReset < 0) {
+            NuTimeBar_PeakReset = 0;
+            --NuTimeBarRenderPeakReset;
+            if (NuTimeBarRenderPeakReset < 0) {
                 NuTimeBarRenderPeakReset = NuTimeBarPeakResetInterval;
             }
         }
@@ -23281,16 +23279,14 @@ extern "C" {
         name_width /= (f32)(PS2_VREZ_W << 4);
 
         for (slot = 0; slot < timebar->slot_count; ++slot) {
-            u32 value = (u32)timebar->accumulators[timebar->toggle_flags[slot]][slot];
-            if (value > timebar->peak_times[slot]) {
-                timebar->peak_times[slot] = value;
+            if ((u32)timebar->accumulators[timebar->toggle_flags[slot]][slot] > timebar->peak_times[slot]) {
+                timebar->peak_times[slot] = (u32)timebar->accumulators[timebar->toggle_flags[slot]][slot];
             }
             if (NuTimeBarHorizontalPeakReset == 0) {
                 timebar->frame_peak_times[slot] = 0;
             }
-            value = (u32)timebar->accumulators[timebar->toggle_flags[slot]][slot];
-            if (value > timebar->frame_peak_times[slot]) {
-                timebar->frame_peak_times[slot] = value;
+            if ((u32)timebar->accumulators[timebar->toggle_flags[slot]][slot] > timebar->frame_peak_times[slot]) {
+                timebar->frame_peak_times[slot] = (u32)timebar->accumulators[timebar->toggle_flags[slot]][slot];
             }
 
             if (timebar->frame_peak_times[slot] != 0) {
@@ -23299,12 +23295,10 @@ extern "C" {
                 f32 elapsed_frames = NuTimeBarMicrosecondsToFrames(timebar->frame_peak_times[slot]);
                 f32 right = left + elapsed_frames * vertical_scale;
                 f32 bottom = (f32)(top + NuTimeBarSlotWidth);
-                f32 screen_width = (f32)(PS2_VREZ_W << 4);
-                f32 screen_height = (f32)(PS2_VREZ_H << 4);
-                i32 x = (i32)(left * screen_width);
-                i32 y = (i32)(top * screen_height);
-                i32 width = (i32)((right - left) * screen_width);
-                i32 height = (i32)((bottom - top) * screen_height);
+                i32 x = (i32)(left * (f32)(PS2_VREZ_W << 4));
+                i32 y = (i32)(top * (f32)(PS2_VREZ_H << 4));
+                i32 width = (i32)((right - left) * (f32)(PS2_VREZ_W << 4));
+                i32 height = (i32)((bottom - top) * (f32)(PS2_VREZ_H << 4));
                 i32 text_y;
 
                 NuRndrRect2di(x, y, width, height, timebar->colours[slot], NULL);
