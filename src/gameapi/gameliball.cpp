@@ -21613,40 +21613,46 @@ extern "C" {
     i32 edanimParamCreate(i32 instance_id) {
         i32 start;
         i32 index;
+        i32 found;
         nuhspecial_s special;
         if (edanim_params_used == 64) {
             return -1;
         }
         start = edanim_next_param;
+        found = 1;
         while (AnimParams[edanim_next_param].instance_id != -1) {
             edanim_next_param++;
             if (edanim_next_param > 64) {
                 edanim_next_param = 0;
             }
             if (edanim_next_param == start) {
-                return -1;
+                found = 0;
+                break;
             }
         }
-        AnimParams[edanim_next_param].instance_id = instance_id;
-        AnimParams[edanim_next_param].effect_count = 0;
-        NuGScnGetSpecial(&special, edbits_base_scene, instance_id);
-        AnimParams[edanim_next_param].platform_id = FindPlatInst(NuSpecialGetInstanceix(&special));
-        AnimParams[edanim_next_param].bounce_impulse = 0.0f;
-        AnimParams[edanim_next_param].bounce_spring = 0.0f;
-        AnimParams[edanim_next_param].bounce_damping = 0.0f;
-        if (AnimParams[edanim_next_param].platform_id != -1) {
-            PlatInstBounce(AnimParams[edanim_next_param].platform_id, AnimParams[edanim_next_param].bounce_impulse,
-                           AnimParams[edanim_next_param].bounce_spring, AnimParams[edanim_next_param].bounce_damping);
+        if (found != 0) {
+            AnimParams[edanim_next_param].instance_id = instance_id;
+            AnimParams[edanim_next_param].effect_count = 0;
+            NuGScnGetSpecial(&special, edbits_base_scene, instance_id);
+            AnimParams[edanim_next_param].platform_id = FindPlatInst(NuSpecialGetInstanceix(&special));
+            AnimParams[edanim_next_param].bounce_impulse = 0.0f;
+            AnimParams[edanim_next_param].bounce_spring = 0.0f;
+            AnimParams[edanim_next_param].bounce_damping = 0.0f;
+            if (AnimParams[edanim_next_param].platform_id != -1) {
+                PlatInstBounce(AnimParams[edanim_next_param].platform_id, AnimParams[edanim_next_param].bounce_impulse,
+                               AnimParams[edanim_next_param].bounce_spring, AnimParams[edanim_next_param].bounce_damping);
+            }
+            AnimParams[edanim_next_param].page = (i8)edbits_anim_page;
+            edanim_page_used[edbits_anim_page] = 1;
+            edanim_page_on[edbits_anim_page] = 1;
+            if (!edanim_page_scene[edbits_anim_page]) {
+                edanim_page_scene[edbits_anim_page] = edbits_base_scene;
+            }
+            index = edanim_next_param++;
+            ++edanim_params_used;
+            return index;
         }
-        AnimParams[edanim_next_param].page = (i8)edbits_anim_page;
-        edanim_page_used[edbits_anim_page] = 1;
-        edanim_page_on[edbits_anim_page] = 1;
-        if (!edanim_page_scene[edbits_anim_page]) {
-            edanim_page_scene[edbits_anim_page] = edbits_base_scene;
-        }
-        index = edanim_next_param++;
-        ++edanim_params_used;
-        return index;
+        return -1;
     }
 
     void edanimSoundCreate(NUVEC *position) {
