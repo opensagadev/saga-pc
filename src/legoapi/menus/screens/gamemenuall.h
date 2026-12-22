@@ -29,9 +29,9 @@ extern "C" {
     f32 TextPrintSubstring(u8 *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, i32 colour, i32 button_font);
     VUFNT *LoadGameFont(char *, char *, VARIPTR *, VARIPTR *, i32);
     VUFNT *LoadButtonFont(char *, char *, VARIPTR *, VARIPTR *, i32);
-    void DrawMenuButtonPromptsEx(i32, i32, i32, i32, u32, u32, u32, u32);
+    void DrawMenuButtonPromptsEx(i32, i32, i32, i32, u8, u8, u8, u8);
 
-    void DrawMenuButtonPrompts(i32, i32, i32, u32, u32, u32, u32);
+    void DrawMenuButtonPrompts(i32, i32, i32, u8, u8, u8, u8);
     i32 FindNextBreak(u8 *, i32);
     i32 FindNearestBreak(u8 *, i32);
     void DrawMenu(i32);

@@ -2526,7 +2526,7 @@ void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_s
 
 VUFNT *QFont2DLower = 0;
 
-void Text3DEx2(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, u8 alpha) {
+void Text3DEx2(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u8 red, u8 green, u8 blue, u8 alpha) {
     if (QFont2DLower != NULL) {
         VUFNT *saved_font = SmartTextFont;
         SmartTextFont = QFont2DLower;
@@ -3524,11 +3524,11 @@ void MenuSmartTextEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u3
     SmartTextEx(text, x, y, z, sx, sy, sz, alignment, red, green, blue, max_width, max_lines, box, suppress, alpha);
 }
 
-void MenuText3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, i32 alpha) {
+void MenuText3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u8 red, u8 green, u8 blue, u8 alpha) {
     if (MenuDrawDropShadows != 0) {
         f32 shadow_x = (f32)((f64)x + (f64)sx * (f64)0.015f);
         f32 shadow_y = y - sy * 0.015f;
-        Text3DEx2(text, shadow_x, shadow_y, z, sx, sy, sz, alignment, 0, 0, 0, (u8)alpha >> 2);
+        Text3DEx2(text, shadow_x, shadow_y, z, sx, sy, sz, alignment, 0, 0, 0, alpha >> 2);
     }
     Text3DEx(text, x, y, z, sx, sy, sz, alignment, red, green, blue, alpha);
 }
@@ -3624,7 +3624,7 @@ void DrawMenuEntryEx(MENU *menu, char *text, u8 alpha) {
     dme_sy = 1.0f;
 }
 
-void DrawMenuButtonPromptsEx(i32 confirm, i32 cancel, i32 flags, i32 enabled, u32 red, u32 green, u32 blue, u32 alpha) {
+void DrawMenuButtonPromptsEx(i32 confirm, i32 cancel, i32 flags, i32 enabled, u8 red, u8 green, u8 blue, u8 alpha) {
     char accept_text[128];
     char cancel_text[128];
     char axes_text[128];
@@ -3693,7 +3693,7 @@ void DrawMenuButtonPromptsEx(i32 confirm, i32 cancel, i32 flags, i32 enabled, u3
     }
 }
 
-void DrawMenuButtonPrompts(i32 confirm, i32 cancel, i32 enabled, u32 red, u32 green, u32 blue, u32 alpha) {
+void DrawMenuButtonPrompts(i32 confirm, i32 cancel, i32 enabled, u8 red, u8 green, u8 blue, u8 alpha) {
     DrawMenuButtonPromptsEx(confirm, cancel, 0, enabled, red, green, blue, alpha);
 }
 
@@ -3779,7 +3779,7 @@ void APIMenuDrawGameState(f32 x, f32 y, i32 highlight, i32 slot) {
         blue = MENUFLASH1B;
     }
     sprintf(label, "%s %i", apitxt_SLOT, slot + 1);
-    MenuText3DEx(label, x, y, 1.0f, MenuTextScale, MenuTextScale, MenuTextScale, 0, red, green, blue, (u8)MenuA);
+    MenuText3DEx(label, x, y, 1.0f, MenuTextScale, MenuTextScale, MenuTextScale, 0, red, green, blue, MenuA);
     if (saveload_slotused[slot] != 0) {
         MenuSmartTextEx(apitxt_PRESENT, x, (f32)(y + MenuTextScale * 0.5), 1.0f, MenuTextScale, MenuTextScale, MenuTextScale, 0,
                         MENUNORMALR, MENUNORMALG, MENUNORMALB, 0.4f, 2, NULL, 0, MenuA);
@@ -3871,7 +3871,7 @@ void APIMenuDrawMemCardSlots(MENU *menu, f32 y) {
                 blue = MENUENTRYB;
             }
             MenuText3DEx(apitxt_NEWSAVE, x, y, 1.0f, (f32)(MenuTextScale * (f64)0.85f), (f32)(MenuTextScale * (f64)0.85f), MenuTextScale, 0,
-                         red, green, blue, (u8)MenuA);
+                         red, green, blue, MenuA);
         }
     }
     if (menu->selected_row == 0) {
@@ -3897,10 +3897,10 @@ void APIMenuDrawMemCardSlots(MENU *menu, f32 y) {
     scale = MenuTextScale + MenuTextScale;
     if (slideleft == 0 && slideright == 0) {
         if (first > 0) {
-            MenuText3DEx("<", -0.8f, y, 1.0f, scale, scale, scale, 0, red, green, blue, (u8)MenuA);
+            MenuText3DEx("<", -0.8f, y, 1.0f, scale, scale, scale, 0, red, green, blue, MenuA);
         }
         if (last < menu->last_column) {
-            MenuText3DEx(">", 0.8f, y, 1.0f, scale, scale, scale, 0, red, green, blue, (u8)MenuA);
+            MenuText3DEx(">", 0.8f, y, 1.0f, scale, scale, scale, 0, red, green, blue, MenuA);
         }
     }
 }
@@ -4286,7 +4286,7 @@ void MenuDrawLoadConfirm(MENU *menu) {
     header_g = MENUHEADERG;
     header_b = MENUHEADERB;
     MenuText3DEx(apitxt_CONFIRMLOAD, 0.0f, -0.3f, 1.0f, MenuTextScale, MenuTextScale, MenuTextScale, 0, MENUNORMALR, MENUNORMALG,
-                 MENUNORMALB, (u8)MenuA);
+                 MENUNORMALB, MenuA);
     menu->draw_y = MENUBOTY - MENUDY;
     DrawMenuEntryEx(menu, apitxt_YES, (u8)MenuA);
     DrawMenuEntryEx(menu, apitxt_NO, (u8)MenuA);
