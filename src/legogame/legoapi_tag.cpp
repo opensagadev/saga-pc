@@ -151,46 +151,42 @@ i16 id_BIGGUN = -1;
 i16 id_TROOPERCANNON = -1;
 
 static void TakeOver_SetAction(GAMEOBJECT *rider, GAMEOBJECT *vehicle) {
-    i32 action;
+    i32 action = -1;
     if (vehicle->id == GameObjectRotationBuggyId) {
         action = ACTION_RIDE2;
     } else if (vehicle->id == id_GYROCOPTER) {
         action = ACTION_RIDE3;
-    } else if (StartupGameFlag1 == 0) {
-        rider->player.context_animation = ACTION_RIDE;
-        return;
-    } else if (vehicle->character_data->game_character->variant == CHARVARIANT_LUKE) {
-        if (CurrentAnim(&vehicle->anim_packet) == 3 || CurrentAnim(&vehicle->anim_packet) == 0x17) {
-            action = ACTION_RIDE10;
-        } else {
-            action = ACTION_RIDE9;
-        }
-    } else if (vehicle->id == id_BANTHA || vehicle->id == id_BOMARRMONK) {
-        action = ACTION_RIDE2;
-    } else if (vehicle->id == id_DEWBACK) {
-        action = ACTION_RIDE3;
-    } else if (vehicle->id == id_LANDSPEEDER || vehicle->id == id_FLASHSPEEDER) {
-        action = ACTION_RIDE4;
-    } else if (vehicle->id == id_TAUNTAUN) {
-        action = ACTION_RIDE5;
-    } else if (vehicle->id == id_SPEEDERBIKE) {
-        action = ACTION_RIDE6;
-    } else if (vehicle->id == id_HEAVYREPEATINGCANNON || vehicle->id == id_BIGGUN) {
-        action = ACTION_RIDE7;
-    } else if (vehicle->id == id_TROOPERCANNON) {
-        action = ACTION_RIDE8;
-        if (rider->character_model->action_animations[0xc2] == NULL) {
+    } else if (StartupGameFlag1 != 0) {
+        if (vehicle->character_data->game_character->variant == CHARVARIANT_LUKE) {
+            if (CurrentAnim(&vehicle->anim_packet) == 3 || CurrentAnim(&vehicle->anim_packet) == 0x17) {
+                action = ACTION_RIDE10;
+            } else {
+                action = ACTION_RIDE9;
+            }
+        } else if (vehicle->id == id_BANTHA || vehicle->id == id_BOMARRMONK) {
+            action = ACTION_RIDE2;
+        } else if (vehicle->id == id_DEWBACK) {
+            action = ACTION_RIDE3;
+        } else if (vehicle->id == id_LANDSPEEDER || vehicle->id == id_FLASHSPEEDER) {
+            action = ACTION_RIDE4;
+        } else if (vehicle->id == id_TAUNTAUN) {
+            action = ACTION_RIDE5;
+        } else if (vehicle->id == id_SPEEDERBIKE) {
+            action = ACTION_RIDE6;
+        } else if (vehicle->id == id_HEAVYREPEATINGCANNON || vehicle->id == id_BIGGUN) {
             action = ACTION_RIDE7;
+        } else if (vehicle->id == id_TROOPERCANNON) {
+            action = ACTION_RIDE8;
+            if (rider->character_model->action_animations[0xc2] == NULL) {
+                action = ACTION_RIDE7;
+            }
+        } else if (vehicle->id == id_STAP2) {
+            action = ACTION_RIDE7;
+        } else if (vehicle->id == id_CLONEWALKER) {
+            action = ACTION_RIDE6;
         }
-    } else if (vehicle->id == id_STAP2) {
-        action = ACTION_RIDE7;
-    } else if (vehicle->id == id_CLONEWALKER) {
-        action = ACTION_RIDE6;
-    } else {
-        rider->player.context_animation = ACTION_RIDE;
-        return;
     }
-    if (rider->character_model->action_animations[action] != NULL) {
+    if (action != -1 && rider->character_model->action_animations[action] != NULL) {
         rider->player.context_animation = (i16)action;
     } else {
         rider->player.context_animation = ACTION_RIDE;
