@@ -3817,20 +3817,16 @@ extern "C" {
         NUMTL *eye_material;
         CUT_LOAD_CHARACTER *character;
         CUT_LOAD_CHARACTER_INSTANCE *character_instance;
-        NUHGOBJ_TEXTURE_ANIM *texture;
         NUMTL *material;
-        NUMTX locator_matrix;
         NUMTX character_matrix;
         NUMTX joint_offset;
         NUMTX joint_world;
         NUMTX inverse;
-        NUMTX joints[256];
+        NUMTX matrices[256];
         NUVEC4 direction;
         NUVEC4 local_direction;
         f32 *values;
-        f32 position_x;
-        f32 position_y;
-        f32 position_z;
+        NUVEC4 position;
         f32 x = 0.0f;
         f32 y = 0.0f;
         f32 amount;
@@ -3856,18 +3852,18 @@ extern "C" {
             return;
         }
         hierarchy = state->hierarchy;
-        values = NuGCutLocatorCalcMtx(locator, frame, &locator_matrix, NULL);
+        values = NuGCutLocatorCalcMtx(locator, frame, matrices, NULL);
         if ((locator->flags & CUTLOC_PIVOT) != 0) {
-            NuMtxPreTranslate(&locator_matrix, &locator->pivot);
+            NuMtxPreTranslate(matrices, &locator->pivot);
         }
         if (parent != NULL) {
-            NuMtxMul(&locator_matrix, &locator_matrix, parent);
+            NuMtxMul(matrices, matrices, parent);
         }
-        position_x = locator_matrix.m30;
-        position_y = locator_matrix.m31;
-        position_z = locator_matrix.m32;
-        first = (i32)(values[3] < 0.0f ? (f64)values[3] - 0.5 : (f64)values[3] + 0.5);
-        second = (i32)(values[4] < 0.0f ? (f64)values[4] - 0.5 : (f64)values[4] + 0.5);
+        position.x = matrices[0].m30;
+        position.y = matrices[0].m31;
+        position.z = matrices[0].m32;
+        first = values[3] < 0.0f ? (i32)((f64)values[3] - 0.5) : (i32)((f64)values[3] + 0.5);
+        second = values[4] < 0.0f ? (i32)((f64)values[4] - 0.5) : (i32)((f64)values[4] + 0.5);
         if (state->secondary_material != 0) {
             if (first != 0) {
                 character = &owner->scene->character_system->characters[state->character - 1];
@@ -3877,13 +3873,13 @@ extern "C" {
                 if (visible == 0) {
                     return;
                 }
-                NuHGobjEvalAnim2(hierarchy, character->face_animation, character_instance->frame_a, 0, NULL, joints);
+                NuHGobjEvalAnim2(hierarchy, character->face_animation, character_instance->frame_a, 0, NULL, matrices);
                 CutGetJointOverrideMatrix(hierarchy, state->joint - 1, &joint_offset);
-                NuMtxMulVU0(&joint_world, &joint_offset, &joints[state->joint - 1]);
+                NuMtxMulVU0(&joint_world, &joint_offset, &matrices[state->joint - 1]);
                 NuMtxMulVU0(&joint_world, &joint_world, &character_matrix);
-                direction.x = joint_world.m30 - position_x;
-                direction.y = joint_world.m31 - position_y;
-                direction.z = joint_world.m32 - position_z;
+                direction.x = joint_world.m30 - position.x;
+                direction.y = joint_world.m31 - position.y;
+                direction.z = joint_world.m32 - position.z;
                 direction.w = 0.0f;
                 NuMtxTranspose(&inverse, &joint_world);
                 NuVec4MtxRotateVU0(&local_direction, &direction, &inverse);
@@ -3892,8 +3888,8 @@ extern "C" {
                     x = local_direction.x * 0.5;
                     y = local_direction.y * 0.5;
                 } else {
-                    x = 0.0f;
                     y = 0.0f;
+                    x = 0.0f;
                 }
             }
             eye_material = hierarchy->materials[state->secondary_material - 1];
@@ -3941,9 +3937,8 @@ extern "C" {
             selected_frame = minimum_frame;
         }
         material = hierarchy->materials[state->material - 1];
-        texture = &hierarchy->textures[state->texture - 1];
-        if (selected_frame < texture->frame_count) {
-            material->texture_id = texture->frames[selected_frame];
+        if (selected_frame < hierarchy->textures[state->texture - 1].frame_count) {
+            material->texture_id = hierarchy->textures[state->texture - 1].frames[selected_frame];
             NuMtlUpdate(material);
         }
     }
