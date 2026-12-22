@@ -12018,9 +12018,9 @@ extern "C" {
 
     NUVEC TerCrossProduct(NUVEC *a, NUVEC *b) {
         NUVEC result;
-        result.x = a->y * b->z - a->z * b->y;
-        result.y = a->z * b->x - b->z * a->x;
-        result.z = a->x * b->y - b->x * a->y;
+        result.x = -(a->z * b->y) + a->y * b->z;
+        result.y = -(b->z * a->x) + a->z * b->x;
+        result.z = -(b->x * a->y) + a->x * b->y;
         return result;
     }
 
@@ -19372,7 +19372,8 @@ extern "C" {
                         squared = polygon->normals[1].x * polygon->normals[1].x + polygon->normals[1].y * polygon->normals[1].y +
                                   polygon->normals[1].z * polygon->normals[1].z;
                         if (squared != 0.0f) {
-                            inverse = 1.0f / NuFsqrt(squared);
+                            f32 length = NuFsqrt(squared);
+ inverse = 1.0f / length;
                         } else {
                             inverse = 0.0f;
                         }
@@ -19390,7 +19391,8 @@ extern "C" {
                     squared = polygon->normals[0].x * polygon->normals[0].x + polygon->normals[0].y * polygon->normals[0].y +
                               polygon->normals[0].z * polygon->normals[0].z;
                     if (squared != 0.0f) {
-                        inverse = 1.0f / NuFsqrt(squared);
+                        f32 length = NuFsqrt(squared);
+ inverse = 1.0f / length;
                     } else {
                         inverse = 0.0f;
                     }
