@@ -780,7 +780,7 @@ void xEndState(NUFPAR *parser) {
     NuFParPopCom(parser);
 }
 
-static NUFPAR *AIScriptOpenParser(void *pak, char *filename, char *path) {
+static NUFPAR *AIScriptOpenParser(void *pak, char *filename, char *path, VARIPTR *buffer, VARIPTR *end) {
     char script_name[64];
     char filepath[128];
     char *extension;
@@ -11146,7 +11146,7 @@ void xActions(NUFPAR *parser) {
 }
 
 void AIScriptOpenPakFileParse(AISCRIPT **script_ref, void *pak, char *filename, char *path, VARIPTR *buffer, VARIPTR *end) {
-    NUFPAR *parser = AIScriptOpenParser(pak, filename, path);
+    NUFPAR *parser = AIScriptOpenParser(pak, filename, path, buffer, end);
     char script_name[64];
     char *extension;
     AISCRIPT *script;
