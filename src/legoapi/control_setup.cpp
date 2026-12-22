@@ -1186,15 +1186,15 @@ void PC_CONTROL_SCREEN::DrawDeadzone(f32 x, f32 y, f32 z, f32 width, f32 height,
     f32 step = (f32)(width / 20.0);
     f32 half_height = (f32)(height * 0.5);
     f32 offset = 0.0f;
-    i32 a = (i32)(alpha * 96.0) << 24;
+    i32 a = (i32)(alpha * 96.0);
     NuPrim2DBegin(14, 5, material);
-    colour = ScaleAlpha(opacity, a | 0xc8c8c8);
+    colour = ScaleAlpha(opacity, (a << 24) | 0xc8c8c8);
     PcControlPrimColour(colour);
-    NuPrim2DAddXYZ(x, y, z);
+    NuPrim2DAddXYZ(x - width, y, z);
     PcControlPrimColour(colour);
-    NuPrim2DAddXYZ(x, y, z);
-    u32 major = ScaleAlpha(opacity, a | 0xffc864);
-    u32 minor = ScaleAlpha(opacity, a | 0xff9678);
+    NuPrim2DAddXYZ(x + width, y, z);
+    u32 major = ScaleAlpha(opacity, (a << 24) | 0xffc864);
+    u32 minor = ScaleAlpha(opacity, (a << 24) | 0xff9678);
     height = (f32)(height * 0.800000011920929);
     for (i32 i = 0; i < 20; ++i) {
         f32 tick = height;
@@ -1214,17 +1214,17 @@ void PC_CONTROL_SCREEN::DrawDeadzone(f32 x, f32 y, f32 z, f32 width, f32 height,
         offset += step;
     }
     NuPrim2DEnd();
-    f32 radius = (f32)(width * deadzone_value / 100.0);
+    offset = (f32)(width * deadzone_value / 100.0);
     colour = ScaleColour(brightness, opacity, 0x400000c8);
     NuPrim2DBegin(13, 5, material);
     PcControlPrimColour(colour);
-    NuPrim2DAddXYZ(x - radius, y - half_height, z);
+    NuPrim2DAddXYZ(x - offset, y - half_height, z);
     PcControlPrimColour(colour);
-    NuPrim2DAddXYZ(x - radius, y + half_height, z);
+    NuPrim2DAddXYZ(x - offset, y + half_height, z);
     PcControlPrimColour(colour);
-    NuPrim2DAddXYZ(x + radius, y - half_height, z);
+    NuPrim2DAddXYZ(x + offset, y - half_height, z);
     PcControlPrimColour(colour);
-    NuPrim2DAddXYZ(x + radius, y + half_height, z);
+    NuPrim2DAddXYZ(x + offset, y + half_height, z);
     NuPrim2DEnd();
 }
 
