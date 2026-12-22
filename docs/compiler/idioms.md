@@ -1035,10 +1035,10 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
 - The six `local_*` values of two sibling loops that use the same six slots in retail, and an index and
   pointer that keep their slot from one loop to the next, are one function-scope variable each
   (`NewScanHandelFull`: frame 0x70 with retail's sharing for all but two values).
-- A rolled count-down loop `sub r, 1; jne` behind `cmp first, end; jge; sub end, first` where the plain
-  `for (i = first; i < end; ++i)` unrolls x4: `if (first < end) { count = end - first; i = first; do {...;
-  ++i; } while (--count != 0); }` (`NewScanHandelFull` wall loop; `ScanWallSplineTerrain` has the same loop
-  unrolled in retail, so there the `for` is right).
+- A rolled count-down loop `sub r, 1; jne` behind `cmp first, end; jge; sub end, first` is a plain
+  `for (i = first; i < end; ++i)` when the pointer set-up stands before the copy of the count
+  (`NewScanHandelFull` wall loop). VC8 unrolls the same loop x4 when the body is smaller or stores through a
+  global (`ScanWallSplineTerrain`).
 - A rolled count-down that tests a 32-bit register (`sub r,1; test r,r; jg`) where ours tests 16 bits
   (`movzx`, `test dx,dx`) has no `i16` counter: the loop counts the batch `count` itself down, `if (count > 0)
   { do {...; ++shape; } while (--count > 0); }`; the same loop as a `for` unrolls x4 (`NewScanRot` last

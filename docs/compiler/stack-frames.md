@@ -27,6 +27,10 @@ source:
 - **Another frame size** is another number or size of stack values or another overlap of lifetimes: one
   local reused for two purposes against two locals, an inline helper's by-value parameter or result, a
   value that got a register on one side.
+- **A frame 4 bytes larger and one scalar in a slot of its own next to the first slot**, although its lifetime is
+  over before or starts after the others: it is element 1 of a two-element array whose element 0 got a
+  register. The array (size 8) is coloured last and joins the first slot, so the scalars that come before it
+  spread over the other slots (`ScanWallSplineTerrain`: `i32 material[2]` for the two material bytes).
 - **A slot permutation** in a frame under 0x80 names two locals whose operand counts or last uses are
   the other way round. Count the stack operands per slot in retail first. Usually one local against
   two: a value stored back into an existing variable (`radius = radius * k; f(-radius)`) where the
