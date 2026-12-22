@@ -24020,14 +24020,27 @@ extern "C" {
 
     f32 NuQFntPrintJustifiedRSW(void *stream, VUFNT *font, u16 *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 width, f32 line_spacing,
                                 u32 colour, NUMTX *matrix) {
-        f32 saved_space_width = nuqfnt_space_width;
-        u16 encoded_space[2] = {0x20, 0};
-        f32 saved_ic_gap = font->ic_gap;
-        f32 space_width = nuqfnt_space_width == 0.0f ? font->space_width : nuqfnt_space_width;
-        f32 printed_space_width;
-        f32 line_height;
-        u16 hyphen;
+        u16 line[256];
+        u16 *word_start;
+        u16 *line_start;
+        i32 length;
+        i32 words;
         i32 line_number;
+        i32 punctuation_spaces;
+        i32 extra_spaces;
+        f32 word_width;
+        f32 printed_space_width;
+        f32 words_width;
+        f32 line_height;
+        f32 space_width;
+        f32 saved_space_width;
+        f32 saved_ic_gap;
+        f32 scale;
+        u16 encoded_space[2] = {0x20, 0};
+        u16 hyphen;
+        saved_space_width = nuqfnt_space_width;
+        saved_ic_gap = font->ic_gap;
+        space_width = nuqfnt_space_width == 0.0f ? font->space_width : nuqfnt_space_width;
         NuQFntSetColourRS(stream, font, colour);
         NuQFntSetScaleRS(stream, font, sx, sy);
         NuQFntSetSpaceWidth(font, space_width);
@@ -24039,27 +24052,19 @@ extern "C" {
         line_height = font->height * *font->y_scale * qfnt_height_scale;
         hyphen = NuLanguageGet() == NULANGUAGE_JAPANESE ? 0xfffe : UnicodeToIndexFast(font->unicode_map, font->unicode_count, '-');
         do {
-            u16 line[256];
-            u16 *line_start;
-            i32 words = 0;
-            i32 punctuation_spaces = 0;
-            i32 length;
-            f32 words_width = 0.0f;
-            f32 scale;
-            font->ic_gap = saved_ic_gap;
+            words = 0;
+            words_width = 0.0f;
+            punctuation_spaces = 0;
             line_start = text;
+            NuQFntSetICGap(font, saved_ic_gap);
             NuQFntSetScaleRS(stream, font, sx, sy);
             for (;;) {
-                u16 *word_start = text;
-                i32 extra_spaces = 0;
-                f32 word_width;
+                word_start = text;
                 length = 0;
-                while (*text != 0 && *text != hyphen) {
+                extra_spaces = 0;
+                while (*text != 0 && *text != hyphen &&
+                       (*text != 0x20 || text[1] == '!' || text[1] == '?' || text[1] == '.' || text[1] == ',')) {
                     if (*text == 0x20) {
-                        u16 following = text[1];
-                        if (following != '!' && following != '?' && following != '.' && following != ',') {
-                            break;
-                        }
                         ++extra_spaces;
                     } else {
                         line[length] = *text;
@@ -24076,30 +24081,33 @@ extern "C" {
                     AnimationDiagnosticNoOp();
                 }
                 if (*text == hyphen) {
-                    line[length++] = *text++;
+                    line[length++] = hyphen;
+                    ++text;
                 }
                 while (*text == 0x20) {
                     ++text;
                 }
                 line[length] = 0;
                 word_width = NuQFntPrintLenW(font, line);
-                if (words != 0 && !((f32)(words + punctuation_spaces + extra_spaces) * printed_space_width + (word_width + words_width) <=
-                                    width * qfnt_justify_squash)) {
+                if (words == 0 || (f32)(words + punctuation_spaces + extra_spaces) * printed_space_width + (word_width + words_width) <=
+                                      width * qfnt_justify_squash) {
+                    words_width += word_width;
+                    ++words;
+                    punctuation_spaces += extra_spaces;
+                } else {
                     text = word_start;
                     break;
                 }
-                words_width = word_width + words_width;
-                ++words;
-                punctuation_spaces += extra_spaces;
                 if (*text == 0) {
+                    word_start = text;
                     break;
                 }
             }
-            if ((text - line_start) > 256) {
+            if ((word_start - line_start) > 256) {
                 AnimationDiagnosticNoOp();
             }
             length = 0;
-            while (line_start < text) {
+            while (line_start < word_start) {
                 if (*line_start == 0x20) {
                     line[length++] = *line_start++;
                     while (*line_start == 0x20) {
@@ -24111,15 +24119,11 @@ extern "C" {
             }
             line[length] = 0;
             if (*text == 0) {
-                scale = width / ((f32)(words - 1 + punctuation_spaces) * printed_space_width + words_width);
-                if (scale > 1.0f) {
-                    scale = 1.0f;
-                }
+                scale = MIN(1.0f, width / ((f32)(words - 1 + punctuation_spaces) * printed_space_width + words_width));
             } else if (words == 1) {
                 scale = width / words_width;
             } else {
-                f32 ratio = width / ((f32)(words - 1 + punctuation_spaces) * printed_space_width + words_width);
-                scale = ratio > qfnt_justify_stretch ? qfnt_justify_stretch : ratio;
+                scale = MIN(qfnt_justify_stretch, width / ((f32)(words - 1 + punctuation_spaces) * printed_space_width + words_width));
             }
             NuQFntSetScaleRS(stream, font, sx * scale, sy);
             words_width *= scale;
@@ -24128,8 +24132,8 @@ extern "C" {
             } else if (words == 1) {
                 NuQFntSetSpaceWidth(font, space_width);
             } else {
-                i32 spaces = words - 1 + punctuation_spaces;
-                NuQFntSetSpaceWidth(font, (width - words_width) * space_width / (scale * printed_space_width * (spaces < 0 ? 0 : spaces)));
+                NuQFntSetSpaceWidth(font, (width - words_width) * space_width /
+                                              (scale * printed_space_width * MAX(0, words - 1 + punctuation_spaces)));
             }
             NuQFntMoveRS(stream, font, x, (f32)line_number * line_height * line_spacing + y, z);
             if (matrix != NULL) {
@@ -24140,7 +24144,7 @@ extern "C" {
             ++line_number;
         } while (*text != 0);
         NuQFntSetSpaceWidth(font, saved_space_width);
-        font->ic_gap = saved_ic_gap;
+        NuQFntSetICGap(font, saved_ic_gap);
         return (f32)line_number * line_height * line_spacing;
     }
 
