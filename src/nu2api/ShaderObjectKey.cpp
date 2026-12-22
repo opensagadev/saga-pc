@@ -22,10 +22,6 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" u8 NuShaderKeyHash[16];
 
-u8 PC_SHADER_MATERIAL_FILTER::HasVertexRaw() const {
-    return descriptor->vertex_descriptor.has_no_transform;
-}
-
 bool PC_SHADER_MATERIAL_FILTER::HasVertexSkin() const {
     return (descriptor->vertex_descriptor.unknown_2_1 || descriptor->vertex_descriptor.unknown_2_2) &&
            !descriptor->vertex_descriptor.unknown_2_64;
@@ -34,18 +30,6 @@ bool PC_SHADER_MATERIAL_FILTER::HasVertexSkin() const {
 bool PC_SHADER_MATERIAL_FILTER::HasVertexSkinAlt() const {
     return (descriptor->vertex_descriptor.unknown_2_1 || descriptor->vertex_descriptor.unknown_2_2) &&
            descriptor->vertex_descriptor.unknown_2_64;
-}
-
-u8 PC_SHADER_MATERIAL_FILTER::HasVertexGroup() const {
-    return descriptor->vertex_descriptor.unknown_2_8;
-}
-
-u8 PC_SHADER_MATERIAL_FILTER::HasWaterCoefAmplitude() const {
-    return descriptor->vertex_descriptor.has_water_amplitude;
-}
-
-bool PC_SHADER_MATERIAL_FILTER::HasShadowSet() const {
-    return descriptor->shadow_set != 0;
 }
 
 i32 PC_SHADER_MATERIAL_FILTER::HasShadowSetLayer(i32 layer) const {
@@ -57,10 +41,6 @@ i32 PC_SHADER_MATERIAL_FILTER::HasShadowSetLayer(i32 layer) const {
 
 i32 PC_SHADER_MATERIAL_FILTER::IsBaseVariant() const {
     return variant == 0;
-}
-
-u8 PC_SHADER_MATERIAL_FILTER::HasVertexPlant() const {
-    return descriptor->vertex_descriptor.has_plant;
 }
 
 u8 PC_SHADER_MATERIAL_FILTER::HasPrelightFx() const {
@@ -134,10 +114,6 @@ bool PC_SHADER_MATERIAL_FILTER::HasDiffuse(i32 which) const {
         default:
             return false;
     }
-}
-
-u8 PC_SHADER_MATERIAL_FILTER::HasTexCoordSets(i32 count) const {
-    return variant != 0 && !HasShadowSet() ? 0 : (i32)descriptor->vertex_descriptor.tex_coord_sets >= count;
 }
 
 bool PC_SHADER_MATERIAL_FILTER::HasLayerVertexFlag8(i32 layer) const {
@@ -251,20 +227,6 @@ i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag0() const {
 
 i32 PC_SHADER_MATERIAL_FILTER::HasNormalLayer0() const {
     return variant == 0 && (descriptor->layer_flags & PC_SHADER_LAYER_NORMAL_MAP) != 0 && descriptor->lightmap_tids[1] > parameter;
-}
-
-i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag14() const {
-    if (variant != 0) {
-        return 0;
-    }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_VTF_NORMAL_MAP) != 0;
-}
-
-i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag13() const {
-    if (variant != 0) {
-        return 0;
-    }
-    return (descriptor->layer_flags & PC_SHADER_LAYER_VERTEX_DISPLACEMENT) != 0;
 }
 
 i32 PC_SHADER_MATERIAL_FILTER::HasFlag31With23() const {

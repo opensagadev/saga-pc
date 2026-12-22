@@ -245,6 +245,44 @@ struct PC_SHADER_MATERIAL_FILTER {
         return variant == 0 && (descriptor->flags & 0x80000000) && (descriptor->flags & 0x800000) != 0;
     }
 };
+
+inline u8 PC_SHADER_MATERIAL_FILTER::HasVertexRaw() const {
+    return descriptor->vertex_descriptor.has_no_transform;
+}
+
+inline u8 PC_SHADER_MATERIAL_FILTER::HasVertexGroup() const {
+    return descriptor->vertex_descriptor.unknown_2_8;
+}
+
+inline u8 PC_SHADER_MATERIAL_FILTER::HasWaterCoefAmplitude() const {
+    return descriptor->vertex_descriptor.has_water_amplitude;
+}
+
+inline bool PC_SHADER_MATERIAL_FILTER::HasShadowSet() const {
+    return descriptor->shadow_set != 0;
+}
+
+inline u8 PC_SHADER_MATERIAL_FILTER::HasVertexPlant() const {
+    return descriptor->vertex_descriptor.has_plant;
+}
+
+inline u8 PC_SHADER_MATERIAL_FILTER::HasTexCoordSets(i32 count) const {
+    return variant != 0 && !HasShadowSet() ? 0 : (i32)descriptor->vertex_descriptor.tex_coord_sets >= count;
+}
+
+inline i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag14() const {
+    if (variant != 0) {
+        return 0;
+    }
+    return (descriptor->layer_flags & PC_SHADER_LAYER_VTF_NORMAL_MAP) != 0;
+}
+
+inline i32 PC_SHADER_MATERIAL_FILTER::HasLayerFlag13() const {
+    if (variant != 0) {
+        return 0;
+    }
+    return (descriptor->layer_flags & PC_SHADER_LAYER_VERTEX_DISPLACEMENT) != 0;
+}
 #endif
 typedef struct PC_SHADER_MATERIAL_FILTER PC_SHADER_MATERIAL_FILTER;
 
