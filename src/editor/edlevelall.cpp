@@ -4423,8 +4423,8 @@ void DrawBezierLine(VuVec &start, VuVec &start_control, VuVec &end, VuVec &end_c
     camera.xyz = global_camera.mtx.translation;
     VuVec offset = start - camera;
     f32 distance = offset.x * offset.x + offset.y * offset.y + offset.z * offset.z;
-    offset = end - camera;
-    f32 end_distance = offset.x * offset.x + offset.y * offset.y + offset.z * offset.z;
+    VuVec end_offset = end - camera;
+    f32 end_distance = end_offset.x * end_offset.x + end_offset.y * end_offset.y + end_offset.z * end_offset.z;
     if (end_distance < distance) {
         distance = end_distance;
     }
