@@ -4738,7 +4738,7 @@ PC_INPUT_RUNTIME::PC_INPUT_RUNTIME() {
             devices[i].reset_pairs[j].second = 0;
         }
     }
-    ramp_seconds = PCKeyboardDefaultValue;
+    ramp_seconds = 0.1f;
     axis_threshold = 0x1fff;
     motion_threshold = 32;
     read_mask = 0;

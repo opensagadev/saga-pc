@@ -16562,7 +16562,6 @@ address,symbol,size,ctype
 0x751a28,__real@4022a45a20000000,8,const f64
 0x751a30,__real@411522d1,4,const f32
 0x751a38,__real@3fb3333340000000,8,const f64
-0x00751a40,_PCKeyboardDefaultValue,4,const f32
 0x00751a40,__real@3dcccccd,4,const f32
 0x751a48,__real@3fe54fdf40000000,8,const f64
 0x00751a50,__real@3f19999a,4,const f32

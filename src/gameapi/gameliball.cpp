@@ -12025,7 +12025,7 @@ extern "C" {
     }
 
     /* Steps along an edge when a terrain polygon is drawn: one step, two lines per direction. */
-#define TERRAIN_DRAW_STEPS 1
+    enum { TERRAIN_DRAW_STEPS = 1 };
 
     void TerrDraw(TERRAIN_POLYGON_INFO *terrain, i16 index) {
         i32 i;

@@ -19,7 +19,6 @@ const f32 NuTimeBarQFontSize = 16.0f;
 const f32 NuTimeBarQFontScale = 0.0625f;
 const f64 NuTimeBarColumnStep = 3.0;
 const f64 NuTimeBarSlotWidth = 0.02500000037252903;
-const f32 PCKeyboardDefaultValue = 0.1f;
 const f64 BoltTargetRandomDenominator = 65535.0;
 const f32 LevelConfigFarDistance = 2000000.0f;
 const f32 ApplyGravityMinimumFrameTime = 0.016666668f;

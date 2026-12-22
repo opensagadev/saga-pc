@@ -128,7 +128,6 @@ extern "C" {
     extern i32 LEVELSPLINECOUNT;
     extern i32 LSW1;
     extern LEVSFXFLAG LevSfxFlag;
-    extern const f32 PCKeyboardDefaultValue;
     extern i32 MAXLDATA;
     extern LEVFLAG LevFlag;
     extern LEVEL_OBJECT_CONFIG *ObjTabList;
