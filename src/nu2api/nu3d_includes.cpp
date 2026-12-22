@@ -23835,19 +23835,21 @@ void PC_SPECIAL_SHADOW_LIGHT::SetupShadow(NURNDRLIGHTRECORD *set) {
 }
 
 void PC_SPECIAL_SHADOW_LIGHT::RenderSceneShadow(NUGSCN *scene) {
-    for (i32 set = 0; set < render_set_count; ++set) {
+    i32 set;
+    for (set = 0; set < render_set_count; ++set) {
         for (i32 variant = 0; variant < 2; ++variant) {
             render_sets[set].producer_last[variant] = render_sets[set].producer_first[variant] = render_sets[set].producer_cursor[variant] =
                 NULL;
         }
     }
     NUDISPLAY_LIST *display = scene->display_list;
-    i32 clip = 0;
-    for (i32 instance = 0; clip < display->clip_count; ++instance, ++clip) {
+    i32 instance = 0;
+    for (i32 clip = 0; clip < display->clip_count; ++clip) {
         if ((display->visibility_flags[instance] & 0x21) != 0x21) {
             while (display->fade_levels[clip] != 0.0f) {
                 ++clip;
             }
+            ++instance;
             continue;
         }
         NUVEC4 *bounds = display->clip_bounds + instance * 2;
@@ -23860,19 +23862,32 @@ void PC_SPECIAL_SHADOW_LIGHT::RenderSceneShadow(NUGSCN *scene) {
             }
         }
         PC_DISPLAY_CLIP_OBJECT *object = &display->clip_objects[clip];
-        for (i32 set = 0; set < render_set_count; ++set) {
+        for (set = 0; set < render_set_count; ++set) {
             NURNDRLIGHTRECORD &record = render_sets[set];
-            NUGSCN_INSTANCE_BOUNDS *world_bounds = &scene->portal_boxes[instance];
-            __declspec(align(16)) NUVEC4 sphere = {world_bounds->center.x, world_bounds->center.y, world_bounds->center.z,
-                                                   world_bounds->center.w};
+            VuVec sphere;
+            sphere.x = scene->portal_boxes[instance].center.x;
+            sphere.y = scene->portal_boxes[instance].center.y;
+            sphere.z = scene->portal_boxes[instance].center.z;
+            sphere.w = scene->portal_boxes[instance].center.w;
             if (ShadowSegmentClip(&record.endpoint0.xyz, &record.endpoint1.xyz, &sphere.xyz, record.shadow_radius,
-                                  world_bounds->center.w) != 0) {
-                world_bounds = &scene->portal_boxes[instance];
-                NUVEC extent = {world_bounds->extent.x, world_bounds->extent.y, world_bounds->extent.z};
-                NUVEC center = {world_bounds->center.x, world_bounds->center.y, world_bounds->center.z};
-                __declspec(align(16)) NUVEC minimum = {center.x - extent.x, center.y - extent.y, center.z - extent.z};
-                __declspec(align(16)) NUVEC maximum = {center.x + extent.x, center.y + extent.y, center.z + extent.z};
-                if (reinterpret_cast<PCFrustumClipSet *>(this)->TestBox(&minimum, &maximum, set)) {
+                                  scene->portal_boxes[instance].center.w) != 0) {
+                VuVec extent;
+                VuVec center;
+                extent.x = scene->portal_boxes[instance].extent.x;
+                extent.y = scene->portal_boxes[instance].extent.y;
+                extent.z = scene->portal_boxes[instance].extent.z;
+                center.x = scene->portal_boxes[instance].center.x;
+                center.y = scene->portal_boxes[instance].center.y;
+                center.z = scene->portal_boxes[instance].center.z;
+                VuVec minimum;
+                VuVec maximum;
+                minimum.x = center.x - extent.x;
+                minimum.y = center.y - extent.y;
+                minimum.z = center.z - extent.z;
+                maximum.x = center.x + extent.x;
+                maximum.y = center.y + extent.y;
+                maximum.z = center.z + extent.z;
+                if (reinterpret_cast<PCFrustumClipSet *>(this)->TestBox(&minimum.xyz, &maximum.xyz, set)) {
                     for (i32 material_index = 0; material_index < object->material_count; ++material_index) {
                         NUMTL *material = scene->materials[object->material_ids[material_index]];
                         NUDISPLAYLIST *list = material->shader.shadow_set > 0 ? &record.shadow_lists[1] : &record.shadow_lists[0];
@@ -23881,26 +23896,23 @@ void PC_SPECIAL_SHADOW_LIGHT::RenderSceneShadow(NUGSCN *scene) {
                             if (record.producer_cursor[variant] > record.producer_last[variant]) {
                                 AnimationDiagnosticNoOp();
                             }
-                            NuDisplayListStreamCursor->addr = (NuDisplayListStreamCursor->addr + 15) & ~15u;
-                            record.producer_cursor[variant] =
-                                reinterpret_cast<NUDISPLAYLISTITEM *>((NuDisplayListStreamCursor->addr + 15) & ~15u);
-                            NuDisplayListStreamCursor->addr = ((NuDisplayListStreamCursor->addr + 15) & ~15u) + 0x310;
+                            VARIPTR *stream = NuDisplayListStreamAlign16();
+                            record.producer_cursor[variant] = reinterpret_cast<NUDISPLAYLISTITEM *>((stream->addr + 15) & ~15u);
+                            stream->addr = ((stream->addr + 15) & ~15u) + 0x310;
                             if (record.producer_last[variant] != NULL) {
-                                record.producer_last[variant]->next = record.producer_cursor[variant];
-                                record.producer_last[variant]->type = NUDLIST_NEXT;
-                                record.producer_last[variant]->id = NUDLISTITEM_JUMP;
+                                Nu3dIncludesItemInit(record.producer_last[variant], NUDLIST_NEXT, NUDLISTITEM_JUMP,
+                                                     record.producer_cursor[variant]);
                             } else {
                                 record.producer_first[variant] = record.producer_cursor[variant];
                             }
-                            record.producer_last[variant] = reinterpret_cast<NUDISPLAYLISTITEM *>(NuDisplayListStreamCursor->addr - 0x10);
+                            record.producer_last[variant] = reinterpret_cast<NUDISPLAYLISTITEM *>(stream->addr - 0x10);
                         }
-                        record.producer_cursor[variant]->next = scene->materials[object->material_ids[material_index]];
-                        record.producer_cursor[variant]->type = NUDLIST_MTL;
-                        record.producer_cursor[variant]->id = NUDLISTITEM_CALL;
+                        Nu3dIncludesItemInit(record.producer_cursor[variant], NUDLIST_MTL, NUDLISTITEM_CALL,
+                                             scene->materials[object->material_ids[material_index]]);
                         record.producer_cursor[variant][1] = display->items[object->item_indices[material_index] - 1];
                         record.producer_cursor[variant][2] = display->items[object->item_indices[material_index]];
-                        record.producer_cursor[variant][1].id = NUDLISTITEM_CALL;
-                        record.producer_cursor[variant][2].id = NUDLISTITEM_CALL;
+                        Nu3dIncludesItemSetCall(&record.producer_cursor[variant][1]);
+                        Nu3dIncludesItemSetCall(&record.producer_cursor[variant][2]);
                         record.producer_cursor[variant] += 3;
                     }
                 }
@@ -23909,24 +23921,17 @@ void PC_SPECIAL_SHADOW_LIGHT::RenderSceneShadow(NUGSCN *scene) {
         while (display->fade_levels[clip] != 0.0f) {
             ++clip;
         }
+        ++instance;
     }
     DisplaySceneRndrSpecials(display, 0, 0);
-    for (i32 set = 0; set < render_set_count; ++set) {
+    for (set = 0; set < render_set_count; ++set) {
         NURNDRLIGHTRECORD &record = render_sets[set];
         for (i32 variant = 0; variant < 2; ++variant) {
             if (record.producer_first[variant] != NULL) {
                 NUDISPLAYLIST *list = &record.shadow_lists[variant];
                 NuDisplayListLinkItems(list, 1);
-                list->items->type = NUDLIST_MTL;
-                list->items->id = NUDLISTITEM_CALL;
-                list->items->next = scene->materials[0];
-                list->items++;
-                NUDISPLAYLISTITEM *cursor = record.producer_cursor[variant];
-                list->mtl_last->next = record.producer_first[variant];
-                cursor->type = NUDLIST_NEXT;
-                cursor->next = list->dynamic_geometry + 1;
-                cursor->id = NUDLISTITEM_JUMP;
-                list->mtl_last = cursor;
+                Nu3dIncludesAppendItem(list, NUDLIST_MTL, scene->materials[0]);
+                NuDisplayListAppendJump(list, record.producer_first[variant], record.producer_cursor[variant]);
             }
         }
     }
