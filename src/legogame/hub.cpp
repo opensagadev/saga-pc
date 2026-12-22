@@ -4695,11 +4695,11 @@ extern "C" {
                         packet->path_connection_state = AIJUMP_TAKE_OFF;
                     } else {
                         distance = NuVecDist(&object->position, &destination->position, &offset);
-                        if (((source->runtime_flags | destination->runtime_flags) & 2) != 0) {
-                            if (!(distance - destination->radius < jump_distance)) {
-                                break;
-                            }
-                        } else {
+                        if (((source->runtime_flags | destination->runtime_flags) & 2) != 0 &&
+                            !(distance - destination->radius < jump_distance)) {
+                            break;
+                        }
+                        if (((source->runtime_flags | destination->runtime_flags) & 2) == 0) {
                             owner->ai_jump_destination_distance = 0.0f;
                         }
                         if (owner->ai_jump_destination_distance < distance) {
