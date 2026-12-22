@@ -151,8 +151,7 @@ extern "C" {
             }
 
             if (NuStrICmp(parser->word_buffer_ptr, "level_start") == 0 && level_count < MAXLDATA) {
-                i32 i;
-
+                in_level_config = 1;
                 current_level->dir[0] = '\0';
                 current_level->name[0] = '\0';
                 current_level->title_text_id = -1;
@@ -166,7 +165,7 @@ extern "C" {
                 current_level->callbacks[5] = NULL;
                 current_level->callbacks[6] = NULL;
 
-                current_level->display.farclip_hack = PCKeyboardDefaultValue;
+                current_level->display.farclip_hack = 0.1f;
                 current_level->display.near_clip = 0.15f;
                 current_level->display.far_clip = 20000;
                 current_level->display.bg_red_bottom = 0;
@@ -201,7 +200,7 @@ extern "C" {
                 current_level->water_ripple_life = 0.5f;
                 current_level->cam_pullback_dist = 0.0f;
                 current_level->cam_lateral_dist = 0.0f;
-                current_level->reflection_y = LevelConfigFarDistance;
+                current_level->reflection_y = 2000000.0f;
                 current_level->area_level_index = -1;
                 current_level->blob_shadow_fade_near = 5;
                 current_level->blob_shadow_fade_far = 10;
@@ -220,7 +219,6 @@ extern "C" {
                 current_level->music_tracks[1][1] = -1;
                 current_level->music_tracks[2][1] = -1;
 
-                in_level_config = 1;
                 if (set_defaults_fn != NULL) {
                     ((LEVELSETDEFAULTS)set_defaults_fn)(current_level);
                 }
