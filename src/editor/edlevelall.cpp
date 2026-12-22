@@ -1298,32 +1298,32 @@ static inline void VuMtxRotateVec(VuVec &result, const VuVec &v, const VuMtx &ma
 static inline void VuMtxMul(const VuMtx &a, const VuMtx &b, VuMtx &result) {
     VuMtx product;
     product.matrix.m00 =
-        a.matrix.m00 * b.matrix.m00 + a.matrix.m01 * b.matrix.m10 + a.matrix.m02 * b.matrix.m20 + a.matrix.m03 * b.matrix.m30;
+        (a.matrix.m00 * b.matrix.m00) + (a.matrix.m01 * b.matrix.m10) + (a.matrix.m02 * b.matrix.m20) + (a.matrix.m03 * b.matrix.m30);
     product.matrix.m01 =
-        a.matrix.m00 * b.matrix.m01 + a.matrix.m01 * b.matrix.m11 + a.matrix.m02 * b.matrix.m21 + a.matrix.m03 * b.matrix.m31;
+        (a.matrix.m00 * b.matrix.m01) + (a.matrix.m01 * b.matrix.m11) + (a.matrix.m02 * b.matrix.m21) + (a.matrix.m03 * b.matrix.m31);
     product.matrix.m02 =
-        a.matrix.m00 * b.matrix.m02 + a.matrix.m01 * b.matrix.m12 + a.matrix.m02 * b.matrix.m22 + a.matrix.m03 * b.matrix.m32;
+        (a.matrix.m00 * b.matrix.m02) + (a.matrix.m01 * b.matrix.m12) + (a.matrix.m02 * b.matrix.m22) + (a.matrix.m03 * b.matrix.m32);
     product.matrix.m03 = 0.0f;
     product.matrix.m10 =
-        a.matrix.m10 * b.matrix.m00 + a.matrix.m11 * b.matrix.m10 + a.matrix.m12 * b.matrix.m20 + a.matrix.m13 * b.matrix.m30;
+        (a.matrix.m10 * b.matrix.m00) + (a.matrix.m11 * b.matrix.m10) + (a.matrix.m12 * b.matrix.m20) + (a.matrix.m13 * b.matrix.m30);
     product.matrix.m11 =
-        a.matrix.m10 * b.matrix.m01 + a.matrix.m11 * b.matrix.m11 + a.matrix.m12 * b.matrix.m21 + a.matrix.m13 * b.matrix.m31;
+        (a.matrix.m10 * b.matrix.m01) + (a.matrix.m11 * b.matrix.m11) + (a.matrix.m12 * b.matrix.m21) + (a.matrix.m13 * b.matrix.m31);
     product.matrix.m12 =
-        a.matrix.m10 * b.matrix.m02 + a.matrix.m11 * b.matrix.m12 + a.matrix.m12 * b.matrix.m22 + a.matrix.m13 * b.matrix.m32;
+        (a.matrix.m10 * b.matrix.m02) + (a.matrix.m11 * b.matrix.m12) + (a.matrix.m12 * b.matrix.m22) + (a.matrix.m13 * b.matrix.m32);
     product.matrix.m13 = 0.0f;
     product.matrix.m20 =
-        a.matrix.m20 * b.matrix.m00 + a.matrix.m21 * b.matrix.m10 + a.matrix.m22 * b.matrix.m20 + a.matrix.m23 * b.matrix.m30;
+        (a.matrix.m20 * b.matrix.m00) + (a.matrix.m21 * b.matrix.m10) + (a.matrix.m22 * b.matrix.m20) + (a.matrix.m23 * b.matrix.m30);
     product.matrix.m21 =
-        a.matrix.m20 * b.matrix.m01 + a.matrix.m21 * b.matrix.m11 + a.matrix.m22 * b.matrix.m21 + a.matrix.m23 * b.matrix.m31;
+        (a.matrix.m20 * b.matrix.m01) + (a.matrix.m21 * b.matrix.m11) + (a.matrix.m22 * b.matrix.m21) + (a.matrix.m23 * b.matrix.m31);
     product.matrix.m22 =
-        a.matrix.m20 * b.matrix.m02 + a.matrix.m21 * b.matrix.m12 + a.matrix.m22 * b.matrix.m22 + a.matrix.m23 * b.matrix.m32;
+        (a.matrix.m20 * b.matrix.m02) + (a.matrix.m21 * b.matrix.m12) + (a.matrix.m22 * b.matrix.m22) + (a.matrix.m23 * b.matrix.m32);
     product.matrix.m23 = 0.0f;
     product.matrix.m30 =
-        a.matrix.m30 * b.matrix.m00 + a.matrix.m31 * b.matrix.m10 + a.matrix.m32 * b.matrix.m20 + a.matrix.m33 * b.matrix.m30;
+        (a.matrix.m30 * b.matrix.m00) + (a.matrix.m31 * b.matrix.m10) + (a.matrix.m32 * b.matrix.m20) + (a.matrix.m33 * b.matrix.m30);
     product.matrix.m31 =
-        a.matrix.m30 * b.matrix.m01 + a.matrix.m31 * b.matrix.m11 + a.matrix.m32 * b.matrix.m21 + a.matrix.m33 * b.matrix.m31;
+        (a.matrix.m30 * b.matrix.m01) + (a.matrix.m31 * b.matrix.m11) + (a.matrix.m32 * b.matrix.m21) + (a.matrix.m33 * b.matrix.m31);
     product.matrix.m32 =
-        a.matrix.m30 * b.matrix.m02 + a.matrix.m31 * b.matrix.m12 + a.matrix.m32 * b.matrix.m22 + a.matrix.m33 * b.matrix.m32;
+        (a.matrix.m30 * b.matrix.m02) + (a.matrix.m31 * b.matrix.m12) + (a.matrix.m32 * b.matrix.m22) + (a.matrix.m33 * b.matrix.m32);
     product.matrix.m33 = 1.0f;
     VuMtxCopy(result, product);
 }
