@@ -719,9 +719,8 @@ void MoveGameCamera(GAMECAMERA *camera) {
                         if (EShadY != 2000000.0f) {
                             floor = EShadY > floor ? EShadY : floor;
                         }
-                        floor += 1.0f;
-                        if (floor > position.y) {
-                            position.y = floor;
+                        if (floor + 1.0f > position.y) {
+                            position.y = floor + 1.0f;
                         }
                     }
                     target.y = position.y - 0.5f;
@@ -777,9 +776,8 @@ void MoveGameCamera(GAMECAMERA *camera) {
                         if (EShadY != 2000000.0f) {
                             floor = EShadY > floor ? EShadY : floor;
                         }
-                        floor += CamPodSprintHeight;
-                        if (floor > position.y) {
-                            position.y = floor;
+                        if (floor + CamPodSprintHeight > position.y) {
+                            position.y = floor + CamPodSprintHeight;
                         }
                     }
                     position_seek = 10.0f;
