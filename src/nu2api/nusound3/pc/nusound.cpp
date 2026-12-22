@@ -311,51 +311,53 @@ i32 SoundVoiceManagerPC::LoadWavSample(const char *name, i32 index) {
     if (index > PCSoundSampleLimit) {
         PCSoundAlreadyPlayingHook();
     }
-    if (factory != NULL) {
-        if (NuSoundDat != NULL) {
-            sprintf(path, "%s", name);
-        } else {
-            NuFileGetCurrentDirectory(directory);
-            sprintf(path, "%s%s", directory, name);
+    if (factory == NULL) {
+        samples[index].failed_byte = 1;
+        return 0;
+    }
+    if (NuSoundDat != NULL) {
+        sprintf(path, "%s", name);
+    } else {
+        NuFileGetCurrentDirectory(directory);
+        sprintf(path, "%s%s", directory, name);
+    }
+    if (reader.Open(NuSoundDat, path, &format) >= 0) {
+        memset(&descriptor, 0, sizeof(descriptor));
+        descriptor.size = sizeof(descriptor);
+        descriptor.flags = 0xb8;
+        descriptor.algorithm = PCSampleBufferAlgorithm;
+        descriptor.bytes = reader.GetSize();
+        descriptor.format = &format;
+        if (descriptor.bytes > 0x0fffffff) {
+            PCSoundAlreadyPlayingHook(path, 0x0fffffff);
         }
-        if (reader.Open(NuSoundDat, path, &format) >= 0) {
-            memset(&descriptor, 0, sizeof(descriptor));
-            descriptor.size = sizeof(descriptor);
-            descriptor.flags = 0xb8;
-            descriptor.algorithm = PCSampleBufferAlgorithm;
-            descriptor.bytes = reader.GetSize();
-            descriptor.format = &format;
-            if (descriptor.bytes > 0x0fffffff) {
-                PCSoundAlreadyPlayingHook(path, 0x0fffffff);
-            }
-            if (descriptor.bytes < 4) {
-                PCSoundAlreadyPlayingHook(path, 4);
-            }
-            samples[index].frequency = format.nSamplesPerSec;
-            HRESULT result = factory->CreateSoundBuffer(&descriptor, &samples[index].buffer, NULL);
-            if (result < 0) {
-                PCSoundFailure(path);
-                reader.Close();
-                samples[index].failed_byte = 1;
-                return 0;
-            }
-            result = samples[index].buffer->Lock(0, descriptor.bytes, &data[0], &data_bytes[0], &data[1], &data_bytes[1], 0);
-            if (result < 0) {
-                PCSoundFailure(path);
-                reader.Close();
-                samples[index].failed_byte = 1;
-                return 0;
-            }
-            result = reader.Read(data[0], data_bytes[0], &read_bytes);
-            if (result < 0 || read_bytes != descriptor.bytes) {
-                PCSoundFailure(path);
-                samples[index].failed_byte = 1;
-            }
-            samples[index].buffer->Unlock(data[0], data_bytes[0], data[1], data_bytes[1]);
+        if (descriptor.bytes < 4) {
+            PCSoundAlreadyPlayingHook(path, 4);
+        }
+        samples[index].frequency = format.nSamplesPerSec;
+        HRESULT result = factory->CreateSoundBuffer(&descriptor, &samples[index].buffer, NULL);
+        if (result < 0) {
+            PCSoundFailure(path);
             reader.Close();
-            samples[index].valid_byte = 1;
-            return 1;
+            samples[index].failed_byte = 1;
+            return 0;
         }
+        result = samples[index].buffer->Lock(0, descriptor.bytes, &data[0], &data_bytes[0], &data[1], &data_bytes[1], 0);
+        if (result < 0) {
+            PCSoundFailure(path);
+            reader.Close();
+            samples[index].failed_byte = 1;
+            return 0;
+        }
+        result = reader.Read(data[0], data_bytes[0], &read_bytes);
+        if (result < 0 || read_bytes != descriptor.bytes) {
+            PCSoundFailure(path);
+            samples[index].failed_byte = 1;
+        }
+        samples[index].buffer->Unlock(data[0], data_bytes[0], data[1], data_bytes[1]);
+        reader.Close();
+        samples[index].valid_byte = 1;
+        return 1;
     }
     samples[index].failed_byte = 1;
     return 0;
