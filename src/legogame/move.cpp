@@ -3570,21 +3570,19 @@ void MakeThrowVector(NUVEC *result, NUVEC *origin, NUVEC *target, NUVEC *target_
 
 static i32 GetBladeJoints(GAMEOBJECT *object, i32 blade, i32 joints[2], i32 *streak_blade) {
     i32 local_blade;
-    PLAYERCHARACTERCONFIG *data;
     if (object->origin_joint_ready == 0 || (object->player.flags_e20 & 0x08000000) == 0) {
         return 0;
     }
-    if (streak_blade == NULL) {
-        streak_blade = &local_blade;
+    i32 *used_blade = streak_blade;
+    if (used_blade == NULL) {
+        used_blade = &local_blade;
     }
-    *streak_blade = blade;
-    data = object->character_data->game_character;
-    joints[0] = data->streak_joints[blade][0];
+    *used_blade = blade;
+    joints[0] = object->character_data->game_character->streak_joints[blade][0];
     if (joints[0] == -1 || object->character_model->points_of_interest[joints[0]] == NULL) {
         return 0;
     }
-    data = object->character_data->game_character;
-    joints[1] = data->streak_joints[*streak_blade][1];
+    joints[1] = object->character_data->game_character->streak_joints[*used_blade][1];
     if (joints[1] == -1 || object->character_model->points_of_interest[joints[1]] == NULL) {
         return 0;
     }
