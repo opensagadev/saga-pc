@@ -7623,9 +7623,7 @@ static i32 pathEditor_GetNearestRuntimeNode(AIPATH *runtime) {
     return nearest;
 }
 
-// noinline: the original calls pathEditor_FindConnection out of line from pathEditor_cbCnxFlagsToggle; VC8 would inline
-// it there.
-static __declspec(noinline) EDAIPATHCNX_s *pathEditor_FindConnection(EDAIPATHNODE_s *from, EDAIPATHNODE_s *to) {
+static EDAIPATHCNX_s *pathEditor_FindConnection(EDAIPATHNODE_s *from, EDAIPATHNODE_s *to) {
     i32 index;
     if (from != NULL && to != NULL) {
         for (index = 0; index < 8; ++index) {
@@ -8672,26 +8670,12 @@ void pathEditor_cbDrawWallsplinesToggle(eduimenu_s *menu, eduiitem_s *item, u32 
 
 void pathEditor_cbCnxFlagsToggle(eduimenu_s *menu, eduiitem_s *item, u32 event) {
     AI_PATH_CONNECTION_TYPE *type = &AIPathConnectionTypes[item->data];
-    EDAIPATHNODE_s *node;
-    EDAIPATHNODE_s *other;
     EDAIPATHCNX_s *connection;
     EDAIPATHCNX_s *reverse;
-    i32 index;
     if (aieditor->current_path == NULL) {
         return;
     }
-    node = aieditor->current_path->current_node;
-    other = aieditor->current_path->other_node;
-    if (node == NULL || other == NULL) {
-        return;
-    }
-    connection = NULL;
-    for (index = 0; index < 8; ++index) {
-        if (node->connections[index].node == other) {
-            connection = &node->connections[index];
-            break;
-        }
-    }
+    connection = pathEditor_FindConnection(aieditor->current_path->current_node, aieditor->current_path->other_node);
     if (connection == NULL) {
         return;
     }
@@ -17292,8 +17276,6 @@ refresh_hover:
 
 eduimenu_s *pathEditor_MainMenu(void) {
     eduimenu_s *menu = eduiMenuCreate(200, 70, 240, 270, ed_fnt, AiEditorMessageCloseMenu, "Options");
-    EDAIPATHNODE_s *node;
-    EDAIPATHNODE_s *other;
     EDAIPATHCNX_s *connection;
     i32 index;
     i32 row;
@@ -17326,26 +17308,16 @@ eduimenu_s *pathEditor_MainMenu(void) {
                                                    aieditor_cbSolidPathDisplayToggle, "Solid Path Display"));
         row = 2;
         if (aieditor->current_path != NULL) {
-            node = aieditor->current_path->current_node;
-            other = aieditor->current_path->other_node;
-            connection = NULL;
-            if (node != NULL && other != NULL) {
-                for (index = 0; index < 8; ++index) {
-                    if (node->connections[index].node == other) {
-                        connection = &node->connections[index];
-                        break;
-                    }
+            connection = pathEditor_FindConnection(aieditor->current_path->current_node, aieditor->current_path->other_node);
+            if (connection != NULL && AIPathConnectionTypeCount != 0) {
+                eduiMenuAddItem(menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, NULL, "================="));
+                for (index = 0; index < AIPathConnectionTypeCount; ++index) {
+                    eduiMenuAddItem(menu, eduiItemToggleCreate(index, &AiEditorSaveMessageColours,
+                                                               (AIPathConnectionTypes[index].connection_flag & connection->flags) != 0, row,
+                                                               pathEditor_cbCnxFlagsToggle, AIPathConnectionTypes[index].name));
+                    ++row;
                 }
-                if (connection != NULL && AIPathConnectionTypeCount != 0) {
-                    eduiMenuAddItem(menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, NULL, "================="));
-                    for (index = 0; index < AIPathConnectionTypeCount; ++index) {
-                        eduiMenuAddItem(menu, eduiItemToggleCreate(index, &AiEditorSaveMessageColours,
-                                                                   (AIPathConnectionTypes[index].connection_flag & connection->flags) != 0,
-                                                                   row, pathEditor_cbCnxFlagsToggle, AIPathConnectionTypes[index].name));
-                        ++row;
-                    }
-                    eduiMenuAddItem(menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, NULL, "================="));
-                }
+                eduiMenuAddItem(menu, eduiItemSelCreate(1, &AiEditorSaveMessageColours, 0, 0, NULL, "================="));
             }
             if (aieditor->current_path->current_node != NULL) {
                 eduiMenuAddItem(menu,
