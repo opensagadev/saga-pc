@@ -3390,7 +3390,7 @@ void PC_SPECIAL_SHADOW_LIGHT::RenderConstants(void *) {
 
 extern "C" {
 
-    static void PostShadowProjectBounds(i32 count, const NUVEC4 *vertices, NUVEC *offset, f32 scale, f32 *xmin_out, f32 *xmax_out,
+    static void PostShadowProjectBounds(const NUVEC4 *vertices, i32 count, NUVEC *offset, f32 scale, f32 *xmin_out, f32 *xmax_out,
                                         f32 *ymin_out, f32 *ymax_out) {
         f32 xmin = 3.402823466e38f;
         f32 xmax = -3.402823466e38f;
@@ -22491,6 +22491,21 @@ extern "C" void PCSpecialShadowLightFree(PC_SPECIAL_SHADOW_LIGHT *light) {
     dynamicLightPool.next = index;
 }
 
+/* The bounds pass's by-value vector helpers. */
+static VuVec PostShadowVecTransformH(NUVEC4 &point, NUMTX &matrix) {
+    VuVec result;
+    NuVecMtxTransformH(&result.xyz, &point.xyz, &matrix);
+    return result;
+}
+
+static VuVec PostShadowVecMin(const VuVec &a, const VuVec &b) {
+    return VuVec(MIN(a.x, b.x), MIN(a.y, b.y), MIN(a.z, b.z), 1.0f);
+}
+
+static VuVec PostShadowVecMax(const VuVec &a, const VuVec &b) {
+    return VuVec(MAX(a.x, b.x), MAX(a.y, b.y), MAX(a.z, b.z), 1.0f);
+}
+
 void PC_SPECIAL_SHADOW_LIGHT::ComputeShadowMatrix(NURNDRLIGHTRECORD *set) {
     NUMTX *shadow_matrix = &set->shadow_matrix;
     NUMTX original = set->view;
@@ -22522,8 +22537,8 @@ void PC_SPECIAL_SHADOW_LIGHT::ComputeShadowMatrix(NURNDRLIGHTRECORD *set) {
     PostShadowCopyVectors(corners, set->corners, 8);
     corners[8].Set(captured_inverse.rows[3] + light_direction4 * 200);
     corners[9].Set(captured_inverse.rows[3] - light_direction4 * 200);
-    NUVEC minimum;
-    NUVEC maximum;
+    VuVec minimum;
+    VuVec maximum;
     minimum.x = 3.402823466e38f;
     minimum.y = 3.402823466e38f;
     minimum.z = 3.402823466e38f;
@@ -22531,32 +22546,14 @@ void PC_SPECIAL_SHADOW_LIGHT::ComputeShadowMatrix(NURNDRLIGHTRECORD *set) {
     maximum.y = -3.402823466e38f;
     maximum.z = -3.402823466e38f;
     for (i32 i = 0; i < 10; ++i) {
-        __declspec(align(16)) NUVEC4 result;
-        NUVEC lower;
-        NUVEC upper;
-        f32 bound_x;
-        f32 bound_y;
-        f32 bound_z;
         PostShadowMtxCopy(&basis_copy, &basis);
-        NuVecMtxTransformH((NUVEC *)&result, &corners[i].xyz, &basis_copy);
+        VuVec result = PostShadowVecTransformH(corners[i], basis_copy);
         projected[i].x = result.x;
         projected[i].y = result.y;
         projected[i].z = result.z;
         projected[i].w = result.w;
-        bound_z = minimum.z > result.z ? result.z : minimum.z;
-        bound_y = minimum.y > result.y ? result.y : minimum.y;
-        bound_x = minimum.x > result.x ? result.x : minimum.x;
-        lower.x = bound_x;
-        lower.y = bound_y;
-        lower.z = bound_z;
-        minimum = lower;
-        bound_z = maximum.z < result.z ? result.z : maximum.z;
-        bound_y = maximum.y < result.y ? result.y : maximum.y;
-        bound_x = maximum.x < result.x ? result.x : maximum.x;
-        upper.x = bound_x;
-        upper.y = bound_y;
-        upper.z = bound_z;
-        maximum = upper;
+        minimum.xyz = PostShadowVecMin(result, minimum).xyz;
+        maximum.xyz = PostShadowVecMax(result, maximum).xyz;
     }
     f32 fovy;
     f32 aspect;
@@ -22572,9 +22569,8 @@ void PC_SPECIAL_SHADOW_LIGHT::ComputeShadowMatrix(NURNDRLIGHTRECORD *set) {
     } absolute;
 
     absolute.u = *(u32 *)&dot & 0x7fffffff;
-    f32 product = near_plane * far_plane;
-    f32 distance = NuFsqrt(product) + near_plane;
-    distance = set->parameter_110 * distance / (f32)(1.0f - absolute.f);
+    f32 range = NuFsqrt(near_plane * far_plane) + near_plane;
+    f32 distance = set->parameter_110 * range / (f32)(1.0f - absolute.f);
     camera_position.x = captured_inverse.m30;
     camera_position.y = captured_inverse.m31;
     camera_position.z = captured_inverse.m32;
@@ -22589,7 +22585,7 @@ void PC_SPECIAL_SHADOW_LIGHT::ComputeShadowMatrix(NURNDRLIGHTRECORD *set) {
     f32 xmax;
     f32 ymin;
     f32 ymax;
-    PostShadowProjectBounds(10, projected, &offset, distance, &xmin, &xmax, &ymin, &ymax);
+    PostShadowProjectBounds(projected, 10, &offset, distance, &xmin, &xmax, &ymin, &ymax);
     NuMtxSetTranslation(&translation, &offset);
     f32 far_distance = maximum.z - minimum.z + distance;
     NuMtxSetFrustumBlend(&frustum, xmin, xmax, ymin, ymax, distance, far_distance);

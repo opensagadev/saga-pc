@@ -7475,9 +7475,9 @@ address,symbol,size,ctype
 0x5c69f0,??0NuMtx@@QAE@XZ,3,
 0x5c6a00,?Inverse@NuMtx@@QAE?AU1@XZ,21,
 0x5c6a20,?Multiply@NuMtx@@QAE?AU1@AAU1@@Z,26,
-0x5c6a40,_fun_005c6a40,16,
-0x5c6a50,_fun_005c6a50,109,
-0x5c6ac0,_fun_005c6ac0,109,
+0x5c6a40,?PostShadowVecTransformH@@YA?AUVuVec@@AAUNUVEC4@@AAUnumtx_s@@@Z,16,
+0x5c6a50,?PostShadowVecMin@@YA?AUVuVec@@ABU1@0@Z,109,
+0x5c6ac0,?PostShadowVecMax@@YA?AUVuVec@@ABU1@0@Z,109,
 0x5c6b30,_NuGeometryPlaneDistance,48,
 0x5c6b60,_NuDynamicLightSetDirectional,79,
 0x5c6bb0,_NuDynamicLightIsEnabled,16,i32 __cdecl(NURNDRLIGHTRECORD*)
