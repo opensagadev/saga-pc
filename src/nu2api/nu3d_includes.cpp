@@ -12203,7 +12203,7 @@ extern "C" {
         frustum->transposed_planes[31] = planes[7].d;
     }
 
-    NUCAMERA *NuPortalCamera = 0;
+    static NUCAMERA *NuPortalCamera = 0;
     NUMTX NuPortalLocalView = {0};
 
     static NUPORTAL_FRUSTUM *buildFrustrum(const NUVEC *minimum, const NUVEC *maximum, i16 room_id) {
@@ -12214,7 +12214,7 @@ extern "C" {
         f32 edge;
         f32 squared;
         f32 inverse_length;
-        NUVEC camera_position;
+        NUVEC4 camera_position;
         NUPLANE *planes;
         u32 phase;
 
