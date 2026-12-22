@@ -5627,7 +5627,7 @@ extern "C" {
         i32 property_label_width = 0;
         i32 property_value_width = 0;
         i32 item_text_width = 0;
-        i32 property_width;
+        i32 height;
         eduicbMenuOpenAllexpanders(menu);
         NuQFntPushCoordinateSystem(NUQFNT_CS_SIXTEENTHS);
         NuQFntSetScale(edui_font, edui_font_scale_x, edui_font_scale_y);
@@ -5645,9 +5645,8 @@ extern "C" {
                 case EDUIITEM_CHECK:
                 case EDUIITEM_TOGGLE:
                     if (item->text != NULL) {
-                        i32 icon_width = (i32)(NuQFntHeight(edui_font) * 1.25) >> 3;
-                        i32 text_width = (i32)NuQFntPrintLenU(edui_font, item->text) >> 4;
-                        item_text_width = icon_width + text_width;
+                        height = (i32)(NuQFntHeight(edui_font) * 1.25) >> 3;
+                        item_text_width = ((i32)NuQFntPrintLenU(edui_font, item->text) >> 4) + height;
                     }
                     break;
                 case EDUIITEM_SLIDER: {
@@ -5682,9 +5681,9 @@ extern "C" {
                 width = item_text_width;
             }
         }
-        property_width = property_label_width + property_value_width + ((i32)NuQFntHeight(edui_font) >> 3);
-        if (width < property_width) {
-            width = property_width;
+        height = (i32)NuQFntHeight(edui_font) >> 3;
+        if (width < property_label_width + property_value_width + height) {
+            width = property_label_width + property_value_width + height;
         }
         for (item = menu->first; item != NULL; item = item->next) {
             if (item->type == EDUIITEM_PROP) {
