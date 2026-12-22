@@ -985,9 +985,7 @@ void Customiser_Update(CUSTOMISER_CONFIG *customiser, WORLDINFO *world) {
                                                                            : -1;
         u32 torso_flags;
         CHARACTER_MODEL_LAYERS *model;
-        ANIMPACKET *packet;
         i32 saber_colour;
-        i32 intro;
         u16 angle;
         f32 no_hat;
         CustomiseRotY[side] += rotation_step;
@@ -1026,10 +1024,9 @@ void Customiser_Update(CUSTOMISER_CONFIG *customiser, WORLDINFO *world) {
         if (customiser->animation_state[side] > 0) {
             --customiser->animation_state[side];
         }
-        packet = &customiser->animation_packets[side].packet;
-        if (customiser->animation_active[side] == 0 && model->model_data_b[intro = saber_colour == -1 ? 0x62 : 0x61] != NULL) {
+        if (customiser->animation_active[side] == 0 && model->model_data_b[saber_colour == -1 ? 0x62 : 0x61] != NULL) {
             if (customiser->animation_values[side] == 0.0f) {
-                customiser->animation_values[side] = AnimDuration(model->model_id, intro, 0.0f, 0.0f, 1);
+                customiser->animation_values[side] = AnimDuration(model->model_id, saber_colour == -1 ? 0x62 : 0x61, 0.0f, 0.0f, 1);
             } else {
                 customiser->animation_values[side] -= FRAMETIME;
                 if (customiser->animation_values[side] <= 0.0f) {
@@ -1039,17 +1036,17 @@ void Customiser_Update(CUSTOMISER_CONFIG *customiser, WORLDINFO *world) {
         } else {
             customiser->animation_active[side] = 1;
         }
-        packet->previous_animation = packet->animation_index;
+        customiser->animation_packets[side].packet.previous_animation = customiser->animation_packets[side].packet.animation_index;
         if (saber_colour != -1) {
-            packet->requested_animation = customiser->animation_active[side] == 0 ? 0x61 : 0xbe;
+            customiser->animation_packets[side].packet.requested_animation = customiser->animation_active[side] == 0 ? 0x61 : 0xbe;
         } else {
-            packet->requested_animation = customiser->animation_active[side] == 0 ? 0x62 : 0x63;
+            customiser->animation_packets[side].packet.requested_animation = customiser->animation_active[side] == 0 ? 0x62 : 0x63;
         }
-        UpdateAnimPacket(model, packet, (f64)FRAMETIME * 30.0, 0.0f, FRAMETIME, 0.0f);
+        UpdateAnimPacket(model, &customiser->animation_packets[side].packet, (f64)FRAMETIME * 30.0, 0.0f, FRAMETIME, 0.0f);
         angle = CustomiseYRot[side] + 0xc000;
         for (category = 0; category < 9; ++category) {
             i32 locator;
-            CUSTOM_ACCESSORY_RESOURCE *resources;
+            CUSTOM_ACCESSORY_RESOURCE *resource;
             i32 material;
             if (category == CustomiseMenuY[side] && GetMenuID() == MENU_CUSTOMISER && customiser_quit == 0 &&
                 (active_count == 2 || side == preview_side) && control_side != -1 &&
@@ -1073,20 +1070,19 @@ void Customiser_Update(CUSTOMISER_CONFIG *customiser, WORLDINFO *world) {
                 message.flags = GAMEMSG_WORLD_POSITION | GAMEMSG_FOLLOW | GAMEMSG_WORLD_SCALE | GAMEMSG_ONE_FRAME;
                 AddGameMsg(&message);
             }
-            resources = world->customiser_resources[category];
-            if (resources == NULL || customiser->piece_counts[category] <= 0) {
+            if (world->customiser_resources[category] == NULL || customiser->piece_counts[category] <= 0) {
                 continue;
             }
             if (customiser->categories[category]->uses_special != 0 || customiser->categories[category]->material_tag == -1) {
                 continue;
             }
-            resources += Game.customiser_start[side].pieces[category];
-            if (resources->texture_id == 0) {
+            resource = &world->customiser_resources[category][Game.customiser_start[side].pieces[category]];
+            if (resource->texture_id == 0) {
                 continue;
             }
             for (material = 0; material < model->hierarchy->material_count; ++material) {
                 if (model->hierarchy->materials[material]->override_slot == customiser->categories[category]->material_tag) {
-                    model->hierarchy->materials[material]->texture_id = (u16)resources->texture_id;
+                    model->hierarchy->materials[material]->texture_id = (u16)resource->texture_id;
                     NuMtlUpdate(model->hierarchy->materials[material]);
                 }
             }
