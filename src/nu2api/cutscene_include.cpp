@@ -3592,10 +3592,11 @@ extern "C" {
         NuStrCpy(dot, extension);
         instance = (INSTNUGCUTSCENE *)CutSceneLoadingInstance;
         buffer.void_ptr = instance->pending_stream;
-        instance->pending_stream = NULL;
         if (buffer.void_ptr == NULL) {
+            instance->pending_stream = NULL;
             return;
         }
+        instance->pending_stream = NULL;
         CutSceneLoadingInstance->flags_8c = CutSceneLoadingInstance->flags_8c | NUGCUTSCENE_PLAY_STREAM_LOADING;
         buffer_end.addr = buffer.addr + CutSceneLoadingInstance->scene->stream_buffer_size;
         CutSceneMissingObjectDiagnostic(path, buffer.void_ptr);

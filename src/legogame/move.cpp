@@ -473,8 +473,8 @@ f32 GetVehicleHoverHeight(GAMEOBJECT *object, f32 *separation_offset) {
     separate = 0;
     if (WORLD->current_level == SPEEDERCHASEA_LDATA) {
         if (disable_narrow_socks == 0 && object->player_index != -1 && object->movement_spline_position.spline == NULL &&
-            Player[0] != NULL && Player[0]->player.takeover_source != NULL && Player[0]->id == (u16)id_SPEEDERBIKE && Player[1] != NULL &&
-            Player[1]->player.takeover_source != NULL && Player[1]->id == (u16)id_SPEEDERBIKE) {
+            Player[0] != NULL && Player[0]->player.takeover_source != NULL && Player[0]->id == id_SPEEDERBIKE && Player[1] != NULL &&
+            Player[1]->player.takeover_source != NULL && Player[1]->id == id_SPEEDERBIKE) {
             separate = 1;
         }
     } else if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && Player[0] != NULL &&

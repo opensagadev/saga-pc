@@ -56,7 +56,7 @@ address,name,tried,lead
 0x00442310,Condition_NumForceObjects,,
 0x00444940,Action_SetSide,,
 0x00446060,Action_SnapToLocator,,
-0x00446b30,Action_SetDoomedEscapeLocator,,
+0x00446b30,Action_SetDoomedEscapeLocator,,"parked: the final store is the bitfield form (shl 0xb / xor [ef0] / and 0x800 / xor [ef0]) of the doomed_escape_take_damage bit; the bitfield write grows our frame to 0x60 (source comment), and the mask form leaves the load-and-mask spot. Writing the xor sequence by hand is not the original form. Open until the 0xef0 union frame cost is understood"
 0x00447230,Action_SnapToSockPosition,,
 0x0044ac40,Action_SetRunSpeed,,
 0x0044c750,Action_SetScaleOverride,time= param as one expression value + NuStrLen + 1: 99.96 to 99.87,retail writes the bumped pointer back into value's register (lea ebx) before AIParamToFloat; ours computes it into eax. value may stay live later in the original (reused after the loop)
@@ -109,7 +109,7 @@ address,name,tried,lead
 0x00491d50,?NuMainUpdateFrame@@YAXPAUWORLDINFO_s@@PAH@Z,,
 0x00493de0,MenuUpdateButtonHistory,results into a u8 keys[4] array: same code; a for loop over keys 0x3f to 0x42: 79.33 to 70.44; each call as the condition of an empty if: same code,"Retail has an unused 4-byte frame (push ecx / pop ecx) and an add esp, 4 after each of the four NuKeyboard_db calls (block boundaries between them, control-flow.md), and aligns the history loop head (jmp over lea ecx, [ecx]). Likely debug code with bodies compiled out that left a local and blocks; look in the Android source for what follows each key test"
 0x00496040,MenuDrawPauseExit,,
-0x00498590,GetVehicleHoverHeight,,
+0x00498590,GetVehicleHoverHeight,"Player[n]->id compared with id_SPEEDERBIKE without the (u16) casts: 98.09 to 99.95, the two word compares now cmp word [..], di and only slots differ; correction folded into combined_height: 99.91 (combined_height takes the first slot)","Slots only (frame 16, creation order): retail -16 combined_radius, -12 blend/outer_distance, -8 combined_height with offset and correction, -4 distance; ours puts distance at -8, combined_height/offset at -4 and correction with blend at -12. Retail needs correction placed after combined_height's slot exists, which its five references cannot give: more copies of a statement before merging (stack-frames.md, orders the visible operands cannot give)"
 0x00498a40,PreResetCode,,
 0x00498d40,ForceTowardsMid,,
 0x00499ca0,CurrentStart,index in the first socks read: 96.35 to 87.12; the field in the second: 71.03; i16 index: 88.64; i8 index: 80.00,"Retail multiplies index by 0x13c twice (mov eax, ecx / imul eax for the current_speed == 0 test, imul ecx again for the copy after the inlined TwistLevel), keeping the socks base in edx; ours computes the offset once. The two subscripts are not one expression in retail, yet neither the field nor the local in both, nor a narrow index, gives it"
@@ -120,7 +120,7 @@ address,name,tried,lead
 0x0049c080,TakeHitCode,positive || chain for the die-air kill test: same code; hearts tail after the switch with break and default return: same code; whole kill block after the switch with the goto label there: same code. VC8 lays these blocks out the same whatever the source order,"retail jumps from each die-air test to the kill block (fstp st(1) then jmp) and falls through to the next test, and puts the BonusArea else arm plus the ReleaseHearts join after the take-hit case; ours falls through into the kill block. Look for what makes VC8 treat the kill block as a jump target (a second predecessor, or a different compare form per test)"
 0x0049ca80,ObjOpponent,,"Frame 0x24 against 0x28 and the zero: ours keeps 0 in EBX for the whole function (xor ebx, ebx at entry, stores and compares with ebx) where retail stores immediates and has no zero register, which frees EBX and shifts every later register (retail pushes EBP late for a loop value). The zero has a few more weighted uses in ours; look for a zero store or compare that retail does not have or makes in another block"
 0x0049e370,?StartBlock@@YAHPAUgameobject_s@@@Z,,
-0x0049f630,MakeThrowVector,,
+0x0049f630,MakeThrowVector,"a named f32 for the NuVecXZDist result, and time = NuVecXZDist(...); time = time / speed: same code",One spot: after the loop retail stores the NuVecXZDist result into time's slot and reloads it before fdiv speed (fstp [time] / fld [time]); ours divides the returned value directly. NuVecXZDist returns f32 in both declarations. Inside the loop the NuVecMag division is direct in both
 0x0049f780,?GetBladeJoints@@YAHPAUgameobject_s@@HQAHPAH@Z,Tried with GameObjectStuffAfterAnimation: ternary streak_blade default; split guard; joint local; no data local; *streak_blade index; parameter copies; parameter order; permute2 natural and unnatural 17 minutes: object stays 43 against joint temporary 42 (c2trace registers).,Retail has object ecx and blade/joint eax: needs object priority at most 42 (one point) or the joint temporary at least 44; object loses only in the streak_blade NULL blocks (pressure 2 and 1).
 0x0049fa50,?LightSabreStreakCode@@YAXPAUgameobject_s@@HH@Z,,
 0x004a0bc0,?JediLightCode@@YAXPAUgameobject_s@@@Z,,
@@ -177,7 +177,7 @@ address,name,tried,lead
 0x00503050,NuGCutCharAnimProcess,,
 0x00505200,CutTriggerEntryTest,,
 0x00505820,NuGCutSceneLoad,,
-0x00506490,instNuGCutSceneServiceLoad,,
+0x00506490,instNuGCutSceneServiceLoad,"a void *pending local tested instead of buffer.void_ptr: 98.01 to 95.19 (buffer_end then comes from the register); buffer tested before pending_stream is cleared, with the clear written in the return arm and after it: 98.01 to 98.39, group C to D","Order only: retail pops ebx (the dead divisor 10) after the pending_stream = NULL store, ours before it; esi pops after the test in both. Another placement of the clear relative to the test (one shared store before the je) would also explain it"
 0x00506880,CutSceneCameraSysUpdate,,
 0x00506e40,CutSceneLocatorLookAtUpdate,,
 0x00507c50,instNuGCutLocatorUpdate,,
