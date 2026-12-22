@@ -5982,29 +5982,42 @@ static void AIRetreatFromDestinationPath(AISYS *system, AIPACKET *packet, APIOBJ
             target = packet->movement_target;
             if (target != packet->path_info.connection &&
                 (packet->current_route == AIPACKET_NO_ROUTE || (((u64)1 << packet->current_route) & (target->route_mask)) != 0 ||
-                 (((u64)1 << packet->current_route) & (node_2->route_boundary_mask)) != 0) &&
-                target->traversal_flags[target->node_indices[0] != node_index] == 0) {
-                break;
+                 (((u64)1 << packet->current_route) & (node_2->route_boundary_mask)) != 0)) {
+                if (target->node_indices[0] == node_index) {
+                    direction = 0;
+                } else {
+                    direction = 1;
+                }
+                if (target->traversal_flags[direction] == 0) {
+                    break;
+                }
             }
             packet->movement_target = NULL;
         }
-    }
-    if (packet->movement_target == NULL) {
-        old_direction = packet->path_info.direction;
-        connection = packet->path_info.connection;
-        start = connection->node_indices[old_direction];
-        node_2 = &path->nodes[start];
-        for (index = 0; index < node_2->connection_count; ++index) {
-            packet->movement_target = node_2->connections[index];
-            target = packet->movement_target;
-            if (target != connection && target->traversal_flags[target->node_indices[0] != start] == 0) {
-                AISysCharacterSetPathCnx(packet, &object->position, connection, old_direction == 0);
-                connection = packet->path_info.connection;
-                end_node = connection->node_indices[packet->path_info.direction == 0];
-                packet->goal_path_node = &path->nodes[end_node];
-                break;
+        if (packet->movement_target == NULL) {
+            old_direction = packet->path_info.direction;
+            connection = packet->path_info.connection;
+            start = connection->node_indices[old_direction];
+            node_2 = &path->nodes[start];
+            for (index = 0; index < node_2->connection_count; ++index) {
+                packet->movement_target = node_2->connections[index];
+                target = packet->movement_target;
+                if (target != connection) {
+                    if (target->node_indices[0] == start) {
+                        direction = 0;
+                    } else {
+                        direction = 1;
+                    }
+                    if (target->traversal_flags[direction] == 0) {
+                        AISysCharacterSetPathCnx(packet, &object->position, connection, old_direction == 0);
+                        connection = packet->path_info.connection;
+                        end_node = connection->node_indices[packet->path_info.direction == 0];
+                        packet->goal_path_node = &path->nodes[end_node];
+                        break;
+                    }
+                }
+                packet->movement_target = NULL;
             }
-            packet->movement_target = NULL;
         }
     }
     if (packet->movement_target != NULL) {
