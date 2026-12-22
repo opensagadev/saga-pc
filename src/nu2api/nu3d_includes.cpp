@@ -20255,16 +20255,16 @@ extern "C" {
         char path[256];
         BITMAPFILEHEADER file_header;
         BITMAPINFOHEADER info_header;
-        void *tile = NULL;
+        u8 *tile = NULL;
         f32 remainder;
         f32 w;
         f32 h;
-        u8 *pixels;
         u8 *data;
         i32 bytes;
         i32 width;
         i32 height;
         i32 y;
+        i32 row;
         i64 offset;
 
         remainder = NuFmod(scale, 0.5f);
@@ -20280,9 +20280,8 @@ extern "C" {
         {
             f32 n = scale / 0.75;
             f32 whole = (f32)(i32)n;
-            yTiles = n > whole ? whole + 1.0 : whole;
+            xTiles = yTiles = n > whole ? whole + 1.0 : whole;
         }
-        xTiles = yTiles;
         if (dump_state == -1) {
             NuRndrDoingScreenGrab = 1;
             NuRndrScreenGrabTileInit(&params, (i32)(xTiles * xTiles), b, a, c);
@@ -20296,14 +20295,16 @@ extern "C" {
                     sprintf(path, "%s%03d.bmp", prefix, index++);
                 }
             }
+            width = (u32)(PS2_REZ_W * scale);
+            height = (u32)(scale * PS2_REZ_H);
             file_header.bfType = 0x4d42;
             file_header.bfSize = PS2_REZ_W * PS2_REZ_H * 12 + 0x36;
             file_header.bfReserved1 = 0;
             file_header.bfReserved2 = 0;
             file_header.bfOffBits = 0x36;
             info_header.biSize = 0x28;
-            info_header.biWidth = (u32)(PS2_REZ_W * scale);
-            info_header.biHeight = (u32)(scale * PS2_REZ_H);
+            info_header.biWidth = width;
+            info_header.biHeight = height;
             info_header.biPlanes = 1;
             info_header.biBitCount = 0x18;
             info_header.biCompression = 0;
@@ -20323,8 +20324,8 @@ extern "C" {
             NuFileWrite(fh, &file_header, sizeof(file_header));
             NuFileWrite(fh, &info_header, sizeof(info_header));
             NuFileSeek(fh, info_header.biSizeImage - 1, 1);
-            u8 padding = 0;
-            NuFileWrite(fh, &padding, 1);
+            // Only extends the file to its full size: the byte itself is never set.
+            NuFileWrite(fh, &row, 1);
             yPos = xPos = 0.0f;
             header_size = file_header.bfOffBits;
             dump_state = 0;
@@ -20346,7 +20347,7 @@ extern "C" {
             --delay;
             return 1;
         }
-        NuRndrScreenGrabTileBegin(&tile);
+        NuRndrScreenGrabTileBegin((void **)&tile);
         if (tile == NULL) {
             NuRndrScreenGrabTileDeInit(&params);
             dump_state = -1;
@@ -20355,48 +20356,48 @@ extern "C" {
             RenderPostViewportReset();
             return 0;
         }
-        pixels = (u8 *)tile;
         if (params.channels[3] != -1 || params.channels[0] != 0 || params.channels[1] != 1 || params.channels[2] != 2) {
-            u8 *out = pixels;
+            u8 *out;
             i32 x;
             bytes = params.channels[3] != -1 ? 4 : 3;
-            for (y = 0; y < PS2_REZ_H; ++y) {
+            out = tile;
+            for (row = 0; row < PS2_REZ_H; ++row) {
                 for (x = 0; x < bytes * PS2_REZ_W; x += bytes) {
                     u8 rgba[4];
-                    u8 *in = (u8 *)tile + params.width * bytes * y + x;
-                    rgba[0] = in[0];
-                    rgba[1] = in[1];
-                    rgba[2] = in[2];
-                    rgba[3] = in[3];
+                    rgba[0] = tile[params.width * bytes * row + x];
+                    rgba[1] = tile[params.width * bytes * row + x + 1];
+                    rgba[2] = tile[params.width * bytes * row + x + 2];
+                    rgba[3] = tile[params.width * bytes * row + x + 3];
                     *out++ = rgba[params.channels[0]];
                     *out++ = rgba[params.channels[1]];
                     *out++ = rgba[params.channels[2]];
                 }
             }
         }
-        w = (f32)PS2_REZ_W;
-        width = (i32)(w * 0.75);
-        h = (f32)PS2_REZ_H;
-        height = (i32)(h * 0.75);
+        f32 rez_w = (f32)PS2_REZ_W;
+        width = (i32)(rez_w * 0.75);
+        f32 rez_h = (f32)PS2_REZ_H;
+        height = (i32)(rez_h * 0.75);
         if (xPos == xTiles - 1.0f) {
-            width = (i32)(scale * w - (xTiles - 1.0f) * 0.75 * w);
+            width = (i32)(scale * rez_w - (xTiles - 1.0f) * 0.75 * rez_w);
         }
         if (yPos == yTiles - 1.0f) {
-            height = (i32)(scale * h - (yTiles - 1.0f) * 0.75 * h);
+            height = (i32)(scale * rez_h - (yTiles - 1.0f) * 0.75 * rez_h);
         }
-        data = pixels + (u32)(xOffsetHack * 3 * w / PS2_VREZ_W * scale) - (u32)(params.width * -3.0 * 0.125 * h) - (u32)(w * -0.125 * 3.0);
+        data = tile + (u32)(xOffsetHack * 3 * rez_w / PS2_VREZ_W * scale) - (u32)(params.width * -3.0 * 0.125 * rez_h) -
+               (u32)(rez_w * -0.125 * 3.0);
         if (yPos == yTiles - 1.0f) {
-            data += (u32)((h * 0.75 - height) * w * 3.0);
+            data += (u32)((rez_h * 0.75 - height) * rez_w * 3.0);
         }
-        offset = (i64)(i32)((scale * h - yPos * 0.75 * h) * w * scale * 3.0) - (i32)(height * PS2_REZ_W * scale * 3.0) +
-                 (i32)(xPos * 0.75 * w * 3.0) + header_size;
+        offset = (i64)(i32)((scale * rez_h - yPos * 0.75 * rez_h) * rez_w * scale * 3.0) - (i32)(height * PS2_REZ_W * scale * 3.0) +
+                 (i32)(xPos * 0.75 * rez_w * 3.0) + header_size;
         for (y = 0; y < height; ++y) {
             NuFileSeek(fh, offset, 0);
             offset += (i32)(PS2_REZ_W * scale * 3.0);
             NuFileWrite(fh, data, width * 3);
             data += params.width * 3;
         }
-        NuRndrScreenGrabTileEnd(&tile);
+        NuRndrScreenGrabTileEnd((void **)&tile);
         ++dump_state;
         if ((f32)dump_state < yTiles * xTiles) {
             f32 left;
