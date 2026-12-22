@@ -1881,7 +1881,6 @@ extern "C" {
         f32 *values = NuAnimCurveExtractAllNodeCurves_3(animation, 0, frame, NULL);
         u32 flags = animation->node_flags[0];
         NUVEC scale;
-        NUVEC base_scale;
         NUANGVEC angle;
         if (animation->curve_count > 6) {
             *visible = (i32)(values[6] < 0.0f ? values[6] - 0.5 : values[6] + 0.5);
@@ -1934,7 +1933,7 @@ extern "C" {
         matrix->m21 = -matrix->m21;
         matrix->m23 = -matrix->m23;
         matrix->m32 = -matrix->m32;
-        scale = *NuMtxGetScale(&base_scale, &character->base_matrix);
+        scale = NuMtxGetScale(&character->base_matrix);
         NuMtxPreScale(matrix, &scale);
         if (animation_rate != NULL) {
             if (animation->curve_count > 9) {
@@ -1961,6 +1960,7 @@ extern "C" {
         NUVEC translation;
         NUVEC scale;
         NUVEC rotation;
+        NUANGVEC angle;
         if (character->animation != NULL) {
             if (character->animation->prefix.header.magic >= 0x414e4934 && character->animation->prefix.header.magic <= 0x414e4935) {
                 PCCutCharacterAni3((CUT_CHARACTER_ANIMATION *)character, frame, matrix, visible, animation_index, animation_rate,
@@ -2013,7 +2013,6 @@ extern "C" {
                 }
             }
             if (flags & 1) {
-                NUANGVEC angle;
                 rotation.x = types[3] == 0 ? curves[3].constant : NuAnimCurve2CalcValEx(&curves[3], &time, (types)[3]);
                 rotation.y = types[4] == 0 ? curves[4].constant : NuAnimCurve2CalcValEx(&curves[4], &time, (types)[4]);
                 rotation.z = types[5] == 0 ? curves[5].constant : NuAnimCurve2CalcValEx(&curves[5], &time, (types)[5]);
@@ -2034,7 +2033,7 @@ extern "C" {
             matrix->m21 = -matrix->m21;
             matrix->m23 = -matrix->m23;
             matrix->m32 = -matrix->m32;
-            scale = *NuMtxGetScale(&scale, &character->matrix);
+            scale = NuMtxGetScale(&character->matrix);
             NuMtxPreScale(matrix, &scale);
             if (animation_rate != NULL) {
                 if (character->animation->prefix.curve_count > 9) {

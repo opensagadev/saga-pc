@@ -18262,7 +18262,6 @@ extern "C" {
         NUVEC *scale;
         NUVEC *parent_scale;
         NUVEC root_scale;
-        NUVEC base_scale;
         NUVEC root_values;
         ANI3_JOINT *joint;
         NUMTX *matrix;
@@ -18300,7 +18299,7 @@ extern "C" {
             }
         }
         if (base != NULL) {
-            root_scale = *NuMtxGetScale(&base_scale, base);
+            root_scale = NuMtxGetScale(base);
             NuMtxToQuat(base, &quaternions[255]);
         } else {
             root_scale.x = root_scale.y = root_scale.z = 1.0f;

@@ -6162,10 +6162,9 @@ extern "C" i32 Action_LaunchGuidedMissile(AISYS *system, AISCRIPTPROCESS *proces
             NUMTX matrix = *NuSpecialGetDrawMtx(&source);
             NUVEC scale;
             NUVEC direction;
-            NUVEC returned_scale;
             NUVEC centre;
             ADDPART part;
-            scale = *NuMtxGetScale(&returned_scale, &matrix);
+            scale = NuMtxGetScale(&matrix);
             scale.x = 1.0f / scale.x;
             scale.y = 1.0f / scale.y;
             scale.z = 1.0f / scale.z;

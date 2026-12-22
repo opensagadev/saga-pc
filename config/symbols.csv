@@ -6936,7 +6936,7 @@ address,symbol,size,ctype
 0x005b4a50,_NuMtxScale,111,"void __cdecl (NUMTX *, NUVEC *)"
 0x005b4ac0,_NuMtxScaleU,105,"void __cdecl (NUMTX *, f32)"
 0x005b4b30,_NuMtxPreScaleU,81,"void __cdecl (NUMTX *, f32)"
-0x005b4b90,_NuMtxGetScale,149,"NUVEC *__cdecl (NUVEC *, NUMTX *)"
+0x005b4b90,_NuMtxGetScale,149,"NUVEC __cdecl (NUMTX *)"
 0x005b4c30,_NuMtxPreScale,85,"void __cdecl (NUMTX *, NUVEC *)"
 0x005b4c90,_NuMtxPreScaleX,33,"void __cdecl (NUMTX *, f32)"
 0x5b4cc0,_NuMtxPreSkewYX,44,"void __cdecl (NUMTX *Mtx, f32 SkewVal)"

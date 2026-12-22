@@ -1023,11 +1023,12 @@ void NuMtxPreScaleU(NUMTX *m, f32 s) {
     m->m22 *= s;
 }
 
-NUVEC *NuMtxGetScale(NUVEC *out, NUMTX *matrix) {
-    out->x = NuFsqrt(matrix->m00 * matrix->m00 + matrix->m01 * matrix->m01 + matrix->m02 * matrix->m02);
-    out->y = NuFsqrt(matrix->m10 * matrix->m10 + matrix->m11 * matrix->m11 + matrix->m12 * matrix->m12);
-    out->z = NuFsqrt(matrix->m20 * matrix->m20 + matrix->m21 * matrix->m21 + matrix->m22 * matrix->m22);
-    return out;
+NUVEC NuMtxGetScale(NUMTX *matrix) {
+    NUVEC scale;
+    scale.x = NuFsqrt(matrix->m00 * matrix->m00 + matrix->m01 * matrix->m01 + matrix->m02 * matrix->m02);
+    scale.y = NuFsqrt(matrix->m10 * matrix->m10 + matrix->m11 * matrix->m11 + matrix->m12 * matrix->m12);
+    scale.z = NuFsqrt(matrix->m20 * matrix->m20 + matrix->m21 * matrix->m21 + matrix->m22 * matrix->m22);
+    return scale;
 }
 
 void NuMtxPreScale(NUMTX *m, NUVEC *s) {

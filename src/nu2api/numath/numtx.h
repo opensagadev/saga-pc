@@ -106,7 +106,7 @@ extern "C" {
     void NuMtxPreRotateX(NUMTX *, NUANG);
     void NuMtxPreRotateY(NUMTX *, NUANG);
     void NuMtxPreRotateZ(NUMTX *, NUANG);
-    NUVEC *NuMtxGetScale(NUVEC *, NUMTX *);
+    NUVEC NuMtxGetScale(NUMTX *matrix);
     void NuMtxScaleVU0(NUMTX *, NUVEC *);
     extern NUMTX numtx_identity;
     void NuMtxAlignY(NUMTX *m, NUVEC *v);
