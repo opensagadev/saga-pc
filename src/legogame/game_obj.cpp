@@ -2002,7 +2002,7 @@ char *GameObj_GetName(i32 model, GAMEOBJECT *object, char *buffer) {
 KILLPARTS_BIKE KillPartsBikes[4] = {0};
 f32 tieonsfxwait = 0;
 f32 tieoffsfxwait = 0;
-i32 KillPartsPreviousVariant = 0;
+static i32 KillPartsPreviousVariant = 0;
 u32 LswForceUsedHintFlags = 0;
 i32 Tag_DoneFirst = 0;
 GAMEOBJECT *player_tag_to = 0;
@@ -3076,12 +3076,11 @@ void KillParts(GAMEOBJECT *object, i32 animation, i32 excluded_layer, i32 mode, 
     u16 random_rotation_a;
     u16 random_rotation_b;
     i32 random_variant;
-    CHARACTERDATA *layer_character;
     u32 layers;
     NUMTX joint_matrices[256];
     i16 render_indices[32];
     i32 render_count;
-    i32 render_index;
+    i32 i;
     i32 part_index;
     i32 retry = 0;
     if ((object->character_data->model_flags & CHARACTER_MODEL_NO_KILL_PARTS) != 0 ||
@@ -3095,7 +3094,6 @@ void KillParts(GAMEOBJECT *object, i32 animation, i32 excluded_layer, i32 mode, 
     GameAudio_PlaySfx(0x4f, &object->collision_position, 0, 0);
 
     if ((object->character_data->model_flags & CHARACTER_MODEL_MINIKIT) != 0 && object->id != id_MINIDROIDEKA) {
-        i32 i;
         MINIKIT *pieces = Char_MiniKit[object->id];
         if (pieces == NULL) {
             return;
@@ -3144,12 +3142,14 @@ void KillParts(GAMEOBJECT *object, i32 animation, i32 excluded_layer, i32 mode, 
     do {
         random_variant = qrand() / 21846;
     } while (random_variant == KillPartsPreviousVariant && retry++ < 8);
-    layer_character = object->character_data;
     KillPartsPreviousVariant = random_variant;
 
-    layers = (layer_character->game_character->flags_094 & CHARACTER_OPTION_DIE_USECURRENTLAYERS) != 0
-                 ? object->layer_mask
-                 : AdjustLayerBits(layer_character->game_character->layer_mask_dead, object);
+    if (object->character_data->game_character->flags_094 & CHARACTER_OPTION_DIE_USECURRENTLAYERS) {
+        layers = object->layer_mask;
+    } else {
+        layers = object->character_data->game_character->layer_mask_dead;
+        layers = AdjustLayerBits(layers, object);
+    }
     if (animation != -1) {
         layers = 1u << animation;
     } else if (excluded_layer != -1) {
@@ -3158,10 +3158,10 @@ void KillParts(GAMEOBJECT *object, i32 animation, i32 excluded_layer, i32 mode, 
 
     EvalModelAnim(object->character_model, &object->anim_packet, &object->transform, joint_matrices, NULL, NULL, NULL, layers);
     render_count = object->character_data->game_character->make_layer_list(object->character_model, render_indices, layers);
-    for (render_index = 0; render_index < render_count; ++render_index) {
+    for (i = 0; i < render_count; ++i) {
         NUHGOBJ_RENDER_PART *render;
         i32 joint;
-        const i16 layer = render_indices[render_index];
+        const i16 layer = render_indices[i];
         if (layer == -1 || (animation != -1 && layer != animation) || (excluded_layer != -1 && layer == excluded_layer)) {
             continue;
         }
@@ -3188,6 +3188,8 @@ void KillParts(GAMEOBJECT *object, i32 animation, i32 excluded_layer, i32 mode, 
                 params.start_radius = 0.4f;
                 params.end_radius = 0.4f;
                 params.gravity = -10.0f;
+                params.matrix = &matrix;
+                params.velocity = &momentum;
             } else {
                 SetKillPartMom(&momentum);
                 momentum.y += vertical_scale;
@@ -3204,16 +3206,16 @@ void KillParts(GAMEOBJECT *object, i32 animation, i32 excluded_layer, i32 mode, 
                     momentum.z += object->player.reset_velocity.z * 0.75f;
                 } else if (angle_override != NULL) {
                     momentum.x += NuTrigTable[(*angle_override >> 1) & 0x7fff] * 2.0f;
-                    momentum.z += NuTrigTable[((((u16)(*angle_override + 0x4000))) >> 1) & 0x7fff] * 2.0f;
+                    momentum.z += NuTrigTable[((*angle_override + 0x4000) >> 1) & 0x7fff] * 2.0f;
                 }
                 NuMtxMul(&matrix, &joint_matrices[joint], &object->transform);
                 params = Default_ADDPART;
                 params.start_radius = 0.1f;
                 params.end_radius = 0.1f;
                 params.gravity = -5.0f;
+                params.matrix = &matrix;
+                params.velocity = &momentum;
             }
-            params.matrix = &matrix;
-            params.velocity = &momentum;
             params.special = render->rigid[joint];
             params.lighting_data = Cheats_CheckFlags(CHEAT_ZERO_LIGHTING) ? &KillPartsZeroLighting : &object->lighting_packet;
             if (object->id == id_TIEFIGHTER) {
@@ -3225,11 +3227,11 @@ void KillParts(GAMEOBJECT *object, i32 animation, i32 excluded_layer, i32 mode, 
             } else {
                 PART *part;
                 params.flags = mode == 0 ? 0x480 : 0x90;
-                params.impact_fn = PartImpact_Brick;
-                params.stop_fn = PartStop_Flickerer;
-                params.draw_fn = PartDraw_Flickerer;
                 params.time_step = FRAMETIME;
                 params.flicker_flags = 1;
+                params.stop_fn = PartStop_Flickerer;
+                params.draw_fn = PartDraw_Flickerer;
+                params.impact_fn = PartImpact_Brick;
                 part = AddPart(&params);
                 if (part != NULL) {
                     part->time_remaining = qrand() * (1.0f / 65535.0f) * 2.0f + 7.0f;
