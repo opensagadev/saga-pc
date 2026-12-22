@@ -3160,7 +3160,6 @@ void InitPlayerAI(GAMEOBJECT *object) {
     CHARACTERDATA *character;
     i32 can_pull_levers;
     u8 type;
-    char *name;
     u64 route_mask;
     u32 route_mask_word;
     if (StartupGameFlag0 != 0) {
@@ -3181,8 +3180,11 @@ void InitPlayerAI(GAMEOBJECT *object) {
         route_mask_word = (u32)(CharacterMaskAll >> 32);
         object->ai_packet.route_mask_high = route_mask_word;
     } else if (SpecialRouteCharacterTypeIDFn != NULL) {
-        name = object->player.suit != NULL ? object->player.suit->suit_character_name : object->character_data->name;
-        type = SpecialRouteCharacterTypeIDFn(name);
+        if (object->player.suit != NULL) {
+            type = SpecialRouteCharacterTypeIDFn(object->player.suit->suit_character_name);
+        } else {
+            type = SpecialRouteCharacterTypeIDFn(object->character_data->name);
+        }
         if (type != 0xff) {
             if (type < 64) {
                 route_mask = (u64)1 << type;
