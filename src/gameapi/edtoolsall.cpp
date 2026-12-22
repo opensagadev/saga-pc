@@ -171,17 +171,6 @@ typedef struct edui_colour_pick_flags_s { // size 0x74
 extern "C" {}
 extern "C" i32 near_clip_at_cursor;
 
-/* PC Maya drag angles are observed through DWORD reads and low-WORD writes.
- * The upper halves remain part of each view and are preserved by updates. */
-typedef union EdcamMayaAngleObserved { // size 0x4
-    u32 word;
-
-    struct {       // size 0x4
-        u16 angle; // 0x0
-        u16 upper; // 0x2
-    } parts;
-} EdcamMayaAngleObserved;
-
 extern "C" {
     edcam_s edcam_default = {{0.0f, 0.0f, 0.0f},
                              0,
@@ -3694,7 +3683,7 @@ extern "C" {
 
     /* Private Source proposal; append in keyboard_read.c after old source. */
     void do_Pad_flymode_camera(edcam_s *camera, f32 delta_time, FRAME_PAD *pad) {
-        f32 frame_scale = (f32)(delta_time / (f64)(1.0f / 60.0f));
+        f32 frame_scale = delta_time / (f64)(1.0f / 60.0f);
         f32 move_speed;
         f32 zoom_speed;
         NUVEC offset;
@@ -3727,12 +3716,12 @@ extern "C" {
         if (camera->freedoms & EDCAM_FREEDOM_INVERT_PAD_PITCH) {
             pitch_delta = -pitch_delta;
         }
-        if (camera->freedoms & EDCAM_FREEDOM_PITCH) {
+        if (camera->allow_pitch) {
             camera->pitch += pitch_delta;
             camera->pitch = MIN(0x4000, camera->pitch);
             camera->pitch = MAX(-0x4000, camera->pitch);
         }
-        if (camera->freedoms & EDCAM_FREEDOM_YAW) {
+        if (camera->allow_yaw) {
             camera->yaw += yaw_delta;
         }
 
@@ -3758,13 +3747,13 @@ extern "C" {
             camera->distance = MIN(-camera->minimum_distance, camera->distance);
         }
         NuVecMtxRotate(&offset, &offset, &rotation);
-        if (camera->freedoms & EDCAM_FREEDOM_POSITION_X) {
+        if (camera->allow_position_x) {
             camera->position.x += offset.x;
         }
-        if (camera->freedoms & EDCAM_FREEDOM_POSITION_Y) {
+        if (camera->allow_position_y) {
             camera->position.y += offset.y;
         }
-        if (camera->freedoms & EDCAM_FREEDOM_POSITION_Z) {
+        if (camera->allow_position_z) {
             camera->position.z += offset.z;
         }
     }
@@ -3839,9 +3828,9 @@ extern "C" {
     }
 
     void do_maya_mouse_camera(edcam_s *camera) {
-        /* The historical mapped name TargetAng denotes the smoothed PC slot. */
-        static EdcamMayaAngleObserved TargetAng = {0};
-        static EdcamMayaAngleObserved RawTargetAng = {0};
+        /* TargetAng is the smoothed angle. */
+        static u16 TargetAng = 0;
+        static u16 RawTargetAng = 0;
         f32 zoom_scale = camera->auto_zoom_dist_scale != 0.0f
                              ? EdcamFabs(camera->distance) * camera->auto_zoom_dist_scale + camera->auto_zoom_base
                              : 1.0f;
@@ -3862,19 +3851,19 @@ extern "C" {
         mouse_z = NuMouseReadZVel() * camera->mouse_move_speed;
         buttons = NuMouseReadButtons();
         if (buttons == 2 || buttons == 5) {
-            if (camera->freedoms & EDCAM_FREEDOM_DISTANCE) {
+            if (camera->allow_distance) {
                 i32 difference;
                 f32 sine;
                 if (mouse_x != 0.0f || mouse_y != 0.0f) {
-                    RawTargetAng.parts.angle = (u16)NuAtan2D(-mouse_x, -mouse_y);
+                    RawTargetAng = (u16)NuAtan2D(-mouse_x, -mouse_y);
                 }
-                difference = EdtoolsallVuAngleDifference(RawTargetAng.word, TargetAng.word);
+                difference = EdtoolsallVuAngleDifference(RawTargetAng, TargetAng);
                 if (abs(difference) > 20000) {
-                    TargetAng.parts.angle = RawTargetAng.parts.angle;
+                    TargetAng = RawTargetAng;
                 } else {
-                    TargetAng.parts.angle += difference / 4;
+                    TargetAng += difference / 4;
                 }
-                sine = NuTrigTable[((i32)(TargetAng.word + 0x2000) >> 1) & 0x7fff];
+                sine = NuTrigTable[((TargetAng + 0x2000) >> 1) & 0x7fff];
                 if (EdcamFabs(sine) > (f64)0.1f) {
                     f32 length_squared;
                     f32 zoom_delta;
@@ -3891,12 +3880,12 @@ extern "C" {
                 }
             }
         } else if (buttons == 1) {
-            if (camera->freedoms & EDCAM_FREEDOM_PITCH) {
+            if (camera->allow_pitch) {
                 camera->pitch += (i32)(mouse_y * -16.0);
                 camera->pitch = MIN(0x4000, camera->pitch);
                 camera->pitch = MAX(-0x4000, camera->pitch);
             }
-            if (camera->freedoms & EDCAM_FREEDOM_YAW) {
+            if (camera->allow_yaw) {
                 camera->yaw += (i32)(mouse_x * -16.0);
             }
         } else if (buttons == 4 || buttons == 3) {
@@ -3905,19 +3894,18 @@ extern "C" {
         }
 
         camera->distance = camera->distance - camera->distance_speed * zoom_scale * mouse_z;
-        minimum = -camera->minimum_distance;
-        camera->distance = MIN(minimum, camera->distance);
+        camera->distance = MIN(-camera->minimum_distance, camera->distance);
         rotation = NuMtxSetIdentityTemplate;
         NuMtxRotateX(&rotation, camera->pitch);
         NuMtxRotateY(&rotation, camera->yaw);
         NuVecMtxRotate(&movement, &movement, &rotation);
-        if (camera->freedoms & EDCAM_FREEDOM_POSITION_X) {
+        if (camera->allow_position_x) {
             camera->position.x += movement.x;
         }
-        if (camera->freedoms & EDCAM_FREEDOM_POSITION_Y) {
+        if (camera->allow_position_y) {
             camera->position.y += movement.y;
         }
-        if (camera->freedoms & EDCAM_FREEDOM_POSITION_Z) {
+        if (camera->allow_position_z) {
             camera->position.z += movement.z;
         }
     }

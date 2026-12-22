@@ -44606,8 +44606,8 @@ address,symbol,size,ctype
 0x29130d0,?offsety@?1??cbInteractMenuTitle@@9@4MA,4,
 0x29130d4,?offsetx@?1??cbInteractMenuTitle@@9@4MA,4,
 0x29130d8,_EduiColourSliderDynamicScale,4,f32; minimum4B view Native extent unknown
-0x29130dc,?TargetAng@?1??do_maya_mouse_camera@@9@4TEdcamMayaAngleObserved@@A,4,
-0x29130e0,?RawTargetAng@?1??do_maya_mouse_camera@@9@4TEdcamMayaAngleObserved@@A,4,EdcamMayaAngleObserved
+0x29130dc,?TargetAng@?1??do_maya_mouse_camera@@9@4GA,2,
+0x29130e0,?RawTargetAng@?1??do_maya_mouse_camera@@9@4GA,2,
 0x29130e4,?PadRepeat@?1??FS_GetPadWithRepeat@@9@4MA,4,
 0x29130e8,?LastPad@?1??FS_GetPadWithRepeat@@9@4HA,4,
 0x29130ec,?tpent@?1??eduiAddTextPickEntEx@@9@4PAUeduimenu_s@@A,4,
