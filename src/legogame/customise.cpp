@@ -237,28 +237,30 @@ void Customiser_InitNames(CUSTOMISER_CONFIG *customiser) {
 extern "C" void Customiser_SetNameAndIcon(CUSTOMISER_CONFIG *customiser, i32 index) {
     i32 best = -1;
     i32 side;
+    GAME_CUSTOMISER_START *start;
     i32 category;
     i32 group;
     if (customiser == NULL) {
         return;
     }
-    for (side = 0; side < 2; ++side) {
+    start = Game.customiser_start;
+    for (side = 0; side < 2; ++side, ++start) {
         i32 counts[11];
 
         struct {
             char name[64];
             CUSTOM_PIECE_CONFIG *piece;
-        } parts[2];
+        } first, second;
 
         CUSTOM_PIECE_CONFIG *third;
-        const u16 *selection = Game.customiser_start[side].pieces;
+        const u16 *selection = start->pieces;
         if (index != -1 && side != index) {
             continue;
         }
         customiser->display_names[side][0] = 0;
         third = NULL;
-        parts[1].piece = NULL;
-        parts[0].piece = NULL;
+        second.piece = NULL;
+        first.piece = NULL;
         for (group = 0; group < 11; ++group) {
             counts[group] = 0;
         }
@@ -279,10 +281,10 @@ extern "C" void Customiser_SetNameAndIcon(CUSTOMISER_CONFIG *customiser, i32 ind
             if (piece->bonus_group != -1) {
                 counts[piece->bonus_group] += (i8)customiser->categories[category]->material_indices[0];
             }
-            if (parts[0].piece == NULL && piece->part_slots[0] != 0) {
-                parts[0].piece = piece;
-            } else if (parts[1].piece == NULL && piece->part_slots[1] != 0) {
-                parts[1].piece = piece;
+            if (first.piece == NULL && piece->part_slots[0] != 0) {
+                first.piece = piece;
+            } else if (second.piece == NULL && piece->part_slots[1] != 0) {
+                second.piece = piece;
             } else if (third == NULL && piece->part_slots[2] != 0) {
                 third = piece;
             }
@@ -293,7 +295,7 @@ extern "C" void Customiser_SetNameAndIcon(CUSTOMISER_CONFIG *customiser, i32 ind
             }
         }
         sprintf(customiser->display_names[side], "%s %i", TTab[dat_00880fa0], side + 1);
-        CDataList[customiser->character_ids[side]].icon_model = (i16)Customiser_GetIcon(customiser, &Game.customiser_start[side], side);
+        CDataList[customiser->character_ids[side]].icon_model = (i16)Customiser_GetIcon(customiser, start, side);
     }
 }
 
