@@ -1262,7 +1262,6 @@ extern "C" {
         NUVEC finish_position;
         NUVEC axis;
         NUVEC centre;
-        NUVEC target;
         NUMTX matrix;
         i32 index;
         if (system == NULL) {
@@ -1277,9 +1276,10 @@ extern "C" {
                 buildit->anim_object_count == 0) {
                 continue;
             }
+            f32 progress;
+            f32 amount;
             if (buildit->build_state == 1) {
                 f32 timer = buildit->step_timer + FRAMETIME;
-                f32 progress;
                 i32 piece_index;
                 buildit->step_timer = timer;
                 if (timer >= 0.6f) {
@@ -1318,14 +1318,14 @@ extern "C" {
                         finish_position = *NuSpecialGetPos(&piece->special);
                     }
                     f32 sine = NU_SIN_LUT((f64)progress * 32768.0);
-                    f32 offset = (f64)sine * (f64)0.2f;
+                    amount = (f64)sine * (f64)0.2f;
                     if ((buildit->state_flags & GIZBUILDIT_STATE_ROTATING_WOBBLE) != 0) {
                         displacement.x = displacement.y = 0.0f;
-                        displacement.z = offset;
+                        displacement.z = amount;
                         NuVecRotateY(&displacement, &displacement, (i32)((u32)(u16)buildit->wobble_parameter << 16) / 360);
                     } else {
                         displacement.x = displacement.z = 0.0f;
-                        displacement.y = offset;
+                        displacement.y = amount;
                     }
                     NuVecAdd(&finish_position, &finish_position, &displacement);
                     if (buildit->linked_buildit != NULL) {
@@ -1362,10 +1362,11 @@ extern "C" {
                             }
                             for (piece_index = buildit->anim_object_count - 1; piece_index >= buildit->built_object_count; --piece_index) {
                                 NUVEC *position;
+                                NUVEC target;
                                 angle = (u16)(angle + angle_step);
                                 target = centre;
-                                target.x = centre.x + radius * NU_COS_LUT(angle);
-                                target.z = centre.z + radius * NU_SIN_LUT(angle);
+                                target.x += radius * NU_COS_LUT(angle);
+                                target.z += radius * NU_SIN_LUT(angle);
                                 position = NuSpecialGetDrawPos(&buildit->anim_objects[piece_index]->special);
                                 target.x = SeekValF(position->x, target.x, 6.0f);
                                 target.y = SeekValF(position->y, target.y, 6.0f);
@@ -1489,13 +1490,13 @@ extern "C" {
                 continue;
             }
             {
-                f32 probability = (f64)0.1f - (buildit->anim_object_count - buildit->built_object_count) * (f64)0.002f;
+                amount = (f64)0.1f - (buildit->anim_object_count - buildit->built_object_count) * (f64)0.002f;
                 i32 piece_index;
-                if (probability < 0.01f) {
-                    probability = 0.01f;
+                if (amount < 0.01f) {
+                    amount = 0.01f;
                 }
                 if ((buildit->availability_flags & 4) == 0) {
-                    probability = (f64)probability * (f64)0.1f;
+                    amount = (f64)amount * (f64)0.1f;
                 }
                 for (piece_index = 0; piece_index < buildit->anim_object_count; ++piece_index) {
                     GAMEANIMOBJ *piece;
@@ -1521,14 +1522,14 @@ extern "C" {
                     } else if (piece_index >= buildit->built_object_count &&
                                ((buildit->linked_buildit != NULL && data->was_drawn != 0) ||
                                 (buildit->linked_buildit == NULL && NuSpecialGetOnScreenFn(&piece->special) != 0))) {
-                        if (qrand() * 1.5259021893143654e-05 < probability) {
+                        if (qrand() * 1.5259021893143654e-05 < amount) {
                             data->wobble_time = 0.2f;
                             data->wobble_axis = (u8)(qrand() / 0x2aab);
                         }
                     }
                     if (data->wobble_time > 0.0f) {
-                        f32 phase = (f64)data->wobble_time / (f64)0.2f;
-                        f32 sine = NU_SIN_LUT((1.0f - phase) * 65536.0);
+                        progress = (f64)data->wobble_time / (f64)0.2f;
+                        f32 sine = NU_SIN_LUT((1.0f - progress) * 65536.0);
                         i32 angle = (i32)((f64)sine * 3640.0);
                         if ((data->wobble_axis & 1) != 0) {
                             angle = -angle;
@@ -1543,7 +1544,7 @@ extern "C" {
                             NuMtxGetZAxis(&matrix, &axis);
                             NuMtxPreRotateZ(&matrix, (i32)(angle * BuildItAxisWobbleFactor(&axis)));
                         }
-                        matrix.m31 += (f64)NU_SIN_LUT((f64)phase * 32768.0) * GIZBUILDITWOBBLEJUMPHEIGHT * buildit->interaction_radius;
+                        matrix.m31 += (f64)NU_SIN_LUT((f64)progress * 32768.0) * GIZBUILDITWOBBLEJUMPHEIGHT * buildit->interaction_radius;
                     }
                     if (buildit->linked_buildit != NULL) {
                         data->draw_mtx = matrix;
