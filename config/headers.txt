@@ -267,7 +267,6 @@ nu2api/VertexDeclarations.h
 nu2api/bgproc_pc.h
 nu2api/cutscene_include.h
 nu2api/huffdecode.h
-nu2api/input_key_names.h
 nu2api/nu3d/ShaderManager.h
 nu2api/nu3d/ShaderObjectKey.h
 nu2api/nu3d/glutils.h

@@ -1,5 +1,3 @@
-#pragma once
-
 // Key names and input labels of every language; PCInput.cpp includes them and selects them by language.
 #include "nu2api/PCInput.h"
 

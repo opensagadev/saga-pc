@@ -37,7 +37,7 @@
 #include "nu2api/nu3d/nurndr.h"
 #include "pc_fmv_native.h"
 #include "nu2api/nucore/nuvuvec.h"
-#include "nu2api/input_key_names.h"
+#include "nu2api/input_key_names.inc"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
