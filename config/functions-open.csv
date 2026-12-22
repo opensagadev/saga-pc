@@ -165,7 +165,7 @@ address,name,tried,lead
 0x004ece70,SarlaccPitB_Update,,
 0x004ef280,NuFree,,
 0x004ef450,NuAllocCheckRecords,,
-0x004ef5c0,NuAllocDumpRecords,,
+0x004ef5c0,NuAllocDumpRecords,second check as record != NULL && record->next == 0xfefefefe with no break: same code; the first check on record->next before the assignment: 87.35 to 82.50 (reloads next),"Jump threading: after each NuAllocBadPointer call retail re-tests record (test eax, eax: the NULL test after the first, the loop condition after the second), ours knows record is 0xfefefefe or non-null and jumps past the tests. VC8 knows NuAllocBadPointer keeps eax in both. Also retail pushes requested_size through esi (mov esi, ecx / push esi) like the other two arguments, ours pushes ecx"
 0x004ef720,NuMemBufAlloc,,
 0x004f37c0,NuPPUnpack,,
 0x004f8940,NuStrICmpWC,,
@@ -225,7 +225,7 @@ address,name,tried,lead
 0x00551db0,EvaluateSplineXZIntersection,,"Parameter registers: retail gives first ESI, first_position EDI, second EBP and second_position EBX, all loaded in the entry block (first tested there); ours gives first EBX and loads second_position into EDI after the first memset. A priority order difference among the four (registers.md, where a parameter is loaded); count each one's references per block"
 0x00552020,OutSideSplineArea,,
 0x00552520,VecRotateAxis,,
-0x005549e0,?GizSpinner_WithinOutput@@YAHPAUGIZSPINNER_s@@@Z,,
+0x005549e0,?GizSpinner_WithinOutput@@YAHPAUGIZSPINNER_s@@@Z,no last local (output_count - 1 in the loop test and the return): 93.87 to 89.70,"Registers: retail leaves spinner in eax (its register argument) and builds the walking point pointer with lea esi, [eax+0x2e0]; ours copies spinner into esi at entry and turns it into the pointer (add esi, 0x2e0). Retail also forms output_count - 1 as add edx, -1 where ours has sub ecx, 1"
 0x00554e30,GizSpinner_Push,if (!stop) with the rotation first and the stop arm second in both context arms: 71.50 to 63.20,"Retail keeps clear_context = 0 on the stack but passes the clear arm's 1 in eax straight to the shared stop block (mov eax 1 / jmp past the load), and the object_count test falls through into the rotation code with jne to the stop block; ours stores 1 to the clear_context slot and tests it from memory. Find the form where the 1 is not stored (clear_context assigned in the stop block, or context = -1 set directly)"
 0x00555a70,GizSpinner_GetBestBoltTarget,,
 0x005568e0,GizSpinners_Update,,
@@ -319,7 +319,7 @@ address,name,tried,lead
 0x005d49b0,NuHGobjRndrRandShadowSurfacePoints,,
 0x005d59b0,NuCameraClipTestExtentsGeneric,,
 0x005d69a0,NuCameraClipTestExtentsAxisAligned,,
-0x005d9060,NuPortalSetActive,,
+0x005d9060,NuPortalSetActive,,"Ours keeps portals + index from the id compare (add eax, ecx; needs ebp for the id) and reuses it in the else arm (mov [eax+0x1c], 0); retail compares through [edx+eax+0x1a] without keeping the sum, reloads scene->portals once before the active test for both arms and addresses [edx+eax+0x1c] in each. Both keep the dead lea after the or. The else arm address is not the compare's in retail: another spelling of the clear (or the flag tests) there"
 0x005d90e0,NuPortalResetActive,,
 0x005d9770,NuPortalClipTestBox,,
 0x005d9a00,buildFrustrum,camera_position declared first: same code,"Slots only (plus the NuPortalCamera load before the room_id store): retail frame 0x10 keeps horizontal_tangent at +0 (sharing the ftol qword temp) and camera_position at +4..+0xf, ours 0xc lets camera_position share +0 with the dead horizontal_tangent. Find why the two interfere in retail (horizontal_tangent live to the end, or camera_position written earlier)"
@@ -382,7 +382,7 @@ address,name,tried,lead
 0x00605ef0,PCGraphicsCreatePostEffectTextures,,
 0x00605ff0,PostBlur7x7Low,,
 0x00606d20,PcInitializeGeometryBasis,,
-0x00607d70,NuPrim2DBegin,,
+0x00607d70,NuPrim2DBegin,,"One spot: retail copies packet into ecx (mov ecx, eax), stores primitive_type through the copy and adds 0x18 to it for NuPrimVertexCountPointer, keeping packet in eax for the items next store; ours stores through eax and takes lea edx, [eax+0x18]. The exact NuPrim3DBegin writes the same statements without NuPrimVertexCount = 0 between them"
 0x00608590,NuLgtLaserDraw,,
 0x006091c0,NuLgtArcLaserDraw,,
 0x0060a910,?RenderBloom@NuMainFilter@@QAEXXZ,,
