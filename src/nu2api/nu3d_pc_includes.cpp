@@ -5727,16 +5727,19 @@ extern "C" {
         f32 edge_y;
         i32 i;
         for (i32 frame_index = 0; frame_index < 64; ++frame_index) {
-            width = height = rotation = 0.0f;
+            rotation = width = height = 0.0f;
             red = green = blue = alpha = 0.0f;
             time = static_cast<f32>(frame_index) / 64.0f;
             for (i = 0; i < 7; ++i) {
                 if (effect->width_keys[i].time <= time && time <= effect->width_keys[i + 1].time) {
                     duration = effect->width_keys[i + 1].time - effect->width_keys[i].time;
                     elapsed = time - effect->width_keys[i].time;
-                    width = elapsed == 0.0f ? effect->width_keys[i].value
-                                            : effect->width_keys[i].value +
-                                                  (effect->width_keys[i + 1].value - effect->width_keys[i].value) * (elapsed / duration);
+                    if (elapsed == 0.0f) {
+                        width = effect->width_keys[i].value;
+                    } else {
+                        width = effect->width_keys[i].value +
+                                (effect->width_keys[i + 1].value - effect->width_keys[i].value) * (elapsed / duration);
+                    }
                     break;
                 }
             }
@@ -5744,9 +5747,12 @@ extern "C" {
                 if (effect->height_keys[i].time <= time && time <= effect->height_keys[i + 1].time) {
                     duration = effect->height_keys[i + 1].time - effect->height_keys[i].time;
                     elapsed = time - effect->height_keys[i].time;
-                    height = elapsed == 0.0f ? effect->height_keys[i].value
-                                             : effect->height_keys[i].value +
-                                                   (effect->height_keys[i + 1].value - effect->height_keys[i].value) * (elapsed / duration);
+                    if (elapsed == 0.0f) {
+                        height = effect->height_keys[i].value;
+                    } else {
+                        height = effect->height_keys[i].value +
+                                 (effect->height_keys[i + 1].value - effect->height_keys[i].value) * (elapsed / duration);
+                    }
                     break;
                 }
             }
@@ -5754,23 +5760,25 @@ extern "C" {
                 if (effect->rotation_keys[i].time <= time && time <= effect->rotation_keys[i + 1].time) {
                     duration = effect->rotation_keys[i + 1].time - effect->rotation_keys[i].time;
                     elapsed = time - effect->rotation_keys[i].time;
-                    rotation = elapsed == 0.0f
-                                   ? effect->rotation_keys[i].value
-                                   : effect->rotation_keys[i].value +
-                                         (effect->rotation_keys[i + 1].value - effect->rotation_keys[i].value) * (elapsed / duration);
+                    if (elapsed == 0.0f) {
+                        rotation = effect->rotation_keys[i].value;
+                    } else {
+                        rotation = effect->rotation_keys[i].value +
+                                   (effect->rotation_keys[i + 1].value - effect->rotation_keys[i].value) * (elapsed / duration);
+                    }
                     break;
                 }
             }
-            wave_x = effect->jib_x_amplitude * NU_SIN_LUT(65536.0 * (effect->jib_x_frequency * time));
-            wave_y = effect->jib_y_amplitude * NU_SIN_LUT(65536.0 * (effect->jib_y_frequency * time));
+            wave_x = effect->jib_x_amplitude * NU_SIN_LUT(effect->jib_x_frequency * time * 65536.0);
+            wave_y = effect->jib_y_amplitude * NU_SIN_LUT(effect->jib_y_frequency * time * 65536.0);
             DEBRIS_PARTICLE_FRAME &frame = effect->native_data->frames[frame_index];
             rotation -= 16384.0;
-            position_x = -(width / 4.0f) * NU_SIN_LUT(rotation + 16384.0) - (height / 4.0f) * NU_SIN_LUT(rotation) + wave_x;
-            position_y = (width / 4.0f) * NU_SIN_LUT(rotation) - (height / 4.0f) * NU_SIN_LUT(rotation + 16384.0) + wave_y;
-            texture_x = (width / 4.0f) * NU_SIN_LUT(rotation + 16384.0) - (height / 4.0f) * NU_SIN_LUT(rotation) + wave_x;
-            texture_y = -(width / 4.0f) * NU_SIN_LUT(rotation) - (height / 4.0f) * NU_SIN_LUT(rotation + 16384.0) + wave_y;
-            edge_x = (height / 2.0f) * NU_SIN_LUT(rotation);
-            edge_y = (height / 2.0f) * NU_SIN_LUT(rotation + 16384.0);
+            position_x = -(width / 4.0f) * NU_SIN_LUT(rotation) + (height / 4.0f) * NU_SIN_LUT(rotation + 16384.0) + wave_x;
+            position_y = -(width / 4.0f) * NU_SIN_LUT(rotation + 16384.0) - (height / 4.0f) * NU_SIN_LUT(rotation) + wave_y;
+            texture_x = -(width / 4.0f) * NU_SIN_LUT(rotation) - (height / 4.0f) * NU_SIN_LUT(rotation + 16384.0) + wave_x;
+            texture_y = -(width / 4.0f) * NU_SIN_LUT(rotation + 16384.0) + (height / 4.0f) * NU_SIN_LUT(rotation) + wave_y;
+            edge_x = (width / 2.0f) * NU_SIN_LUT(rotation);
+            edge_y = (width / 2.0f) * NU_SIN_LUT(rotation + 16384.0);
             frame.position.x = position_x / 2048.0f;
             frame.position.y = position_y / 2048.0f;
             frame.position.z = 0.0f;
@@ -5803,9 +5811,12 @@ extern "C" {
                 if (effect->alpha_keys[i].time <= time && time <= effect->alpha_keys[i + 1].time) {
                     duration = effect->alpha_keys[i + 1].time - effect->alpha_keys[i].time;
                     elapsed = time - effect->alpha_keys[i].time;
-                    alpha = elapsed == 0.0f ? effect->alpha_keys[i].value
-                                            : effect->alpha_keys[i].value +
-                                                  (effect->alpha_keys[i + 1].value - effect->alpha_keys[i].value) * (elapsed / duration);
+                    if (elapsed == 0.0f) {
+                        alpha = effect->alpha_keys[i].value;
+                    } else {
+                        alpha = effect->alpha_keys[i].value +
+                                (effect->alpha_keys[i + 1].value - effect->alpha_keys[i].value) * (elapsed / duration);
+                    }
                     break;
                 }
             }
