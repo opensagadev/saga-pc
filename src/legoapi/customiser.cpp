@@ -689,14 +689,15 @@ CUSTOMISER_CONFIG *Customiser_Configure(char *filename, VARIPTR *buffer, VARIPTR
         return NULL;
     }
 
-    for (category = 0; category < 9; ++category) {
-        x_offsets[category] = y_offsets[category] = 0.0f;
-        locators[category] = -1;
-        layers[category] = -1;
+    for (i32 i = 0; i < 9; ++i) {
+        x_offsets[i] = 0.0f;
+        y_offsets[i] = 0.0f;
+        locators[i] = -1;
+        layers[i] = -1;
     }
     memset(pieces, 0, sizeof(pieces));
-    names = buffer->char_ptr;
     count = 0;
+    names = buffer->char_ptr;
     while (count < 440) {
         if (NuFParGetLine(parser) == 0) {
             break;
@@ -844,8 +845,8 @@ CUSTOMISER_CONFIG *Customiser_Configure(char *filename, VARIPTR *buffer, VARIPTR
             buffer->addr = (buffer->addr + 0x73) & ~3u;
         }
         for (category = 0; category < 9; ++category) {
-            i32 first_found = 0;
             i32 second_found = 0;
+            i32 first_found = 0;
             for (index = 0; index < customiser->piece_counts[category]; ++index) {
                 if (first_found && second_found) {
                     break;
