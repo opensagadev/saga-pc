@@ -9377,7 +9377,6 @@ i32 Action_MoveForward(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *pack
 
 i32 Action_HelpWithTriggers(AISYS *unused0, AISCRIPTPROCESS *processor, AIPACKET *packet, char **unused3, i32 unused4, i32 unused5,
                             f32 elapsed) {
-    AITRIGGERSETSYS_s *system;
     AITRIGGERSET_s *set;
     i32 trigger_index;
     GAMEOBJECT *object;
@@ -9389,26 +9388,25 @@ i32 Action_HelpWithTriggers(AISYS *unused0, AISCRIPTPROCESS *processor, AIPACKET
     NUVEC spinner_position;
     NUVEC spinner_direction;
     if (WORLD->ai_trigger_set != NULL && packet != NULL && packet->owner != NULL && packet->owner->objptr != NULL) {
-        system = WORLD->ai_trigger_set;
-        if (system->assigned_trigger[packet->owner->object_id] == -1) {
+        if (WORLD->ai_trigger_set->assigned_trigger[packet->owner->object_id] == -1) {
             return 0;
         }
-        set = &system->sets[system->assigned_set[packet->owner->object_id]];
-        trigger_index = system->assigned_trigger[packet->owner->object_id];
+        set = &WORLD->ai_trigger_set->sets[WORLD->ai_trigger_set->assigned_set[packet->owner->object_id]];
+        trigger_index = WORLD->ai_trigger_set->assigned_trigger[packet->owner->object_id];
         object = packet->owner->objptr;
         target = &set->targets[trigger_index];
         gizmo = set->triggers[trigger_index];
         spinner_origin = NULL;
         if (gizmo->type_id == spinner_gizmotype_id) {
             GIZSPINNER_s *spinner;
-            spinner_origin = &packet->owner->collision_position;
             spinner = (GIZSPINNER_s *)gizmo->object;
+            spinner_origin = &packet->owner->collision_position;
             if (GizSpinner_GetNearestTargetPoint(spinner, spinner_origin, &spinner_position, &spinner_direction, 1) != -1.0f) {
                 NuVecAddScale(&spinner_position, &spinner_position, &spinner_direction, 0.5f);
-                AIMoveInstruction(packet, &spinner_position, 0.0f, &target->path, AIMOVE_TO_DESTINATION, 0.0f);
+                AIMoveInstruction(packet, &spinner_position, 0.0f, &set->targets[trigger_index].path, AIMOVE_TO_DESTINATION, 0.0f);
             } else if (GizSpinner_GetNearestTargetPoint(spinner, spinner_origin, &spinner_position, &spinner_direction, 0) != -1.0f) {
                 NuVecAddScale(&spinner_position, &spinner_position, &spinner_direction, 0.5f);
-                AIMoveInstruction(packet, &spinner_position, 0.0f, &target->path, AIMOVE_TO_DESTINATION, 0.0f);
+                AIMoveInstruction(packet, &spinner_position, 0.0f, &set->targets[trigger_index].path, AIMOVE_TO_DESTINATION, 0.0f);
             }
         } else if (gizmo->type_id == grapple_gizmotype_id) {
             GRAPPLE_MOTION *grapple = (GRAPPLE_MOTION *)gizmo->object;
@@ -9420,15 +9418,17 @@ i32 Action_HelpWithTriggers(AISYS *unused0, AISCRIPTPROCESS *processor, AIPACKET
                 ClearSpecialMove(object);
                 found = NULL;
                 for (i = 0; i < 2; ++i) {
-                    if (found == NULL) {
-                        GAMEOBJECT *other = Player[i];
-                        if (other != NULL && other->player.character_context == CHARACTER_CONTEXT_GRAPPLE) {
-                            i32 j;
-                            for (j = 0; j < set->trigger_count; ++j) {
-                                if (set->triggers[j] != NULL && set->triggers[j]->object == other->player.grapple) {
-                                    found = other;
-                                    break;
-                                }
+                    GAMEOBJECT *other;
+                    if (found != NULL) {
+                        break;
+                    }
+                    other = Player[i];
+                    if (other != NULL && other->player.character_context == CHARACTER_CONTEXT_GRAPPLE) {
+                        i32 j;
+                        for (j = 0; j < set->trigger_count; ++j) {
+                            if (set->triggers[j] != NULL && set->triggers[j]->object == other->player.grapple) {
+                                found = other;
+                                break;
                             }
                         }
                     }
@@ -9436,16 +9436,16 @@ i32 Action_HelpWithTriggers(AISYS *unused0, AISCRIPTPROCESS *processor, AIPACKET
                 if (found != NULL) {
                     if (player->position.y > object->position.y + (double)0.05f) {
                         object->input_flags = 1;
-                    } else if (object->position.y - (double)0.05f > player->position.y) {
+                    } else if (player->position.y < object->position.y - (double)0.05f) {
                         object->input_flags = 2;
                     }
                 }
                 return 0;
             }
             GameObjectSetCanUse(object, grapple, 1, 50, 0.0f);
-            AIMoveInstruction(packet, &target->position, 0.0f, &target->path, AIMOVE_TO_DESTINATION, 0.0f);
+            AIMoveInstruction(packet, &target->position, 0.0f, &set->targets[trigger_index].path, AIMOVE_TO_DESTINATION, 0.0f);
         } else {
-            AIMoveInstruction(packet, &target->position, 0.0f, &target->path, AIMOVE_TO_DESTINATION, 0.0f);
+            AIMoveInstruction(packet, &target->position, 0.0f, &set->targets[trigger_index].path, AIMOVE_TO_DESTINATION, 0.0f);
         }
         gizmo = set->triggers[trigger_index];
         if (gizmo == NULL) {
@@ -9469,7 +9469,7 @@ i32 Action_HelpWithTriggers(AISYS *unused0, AISCRIPTPROCESS *processor, AIPACKET
         } else if (gizmo->type_id == spinner_gizmotype_id) {
             if (object->ground_flags != 0 && NuVecXZDistSqr(spinner_origin, &spinner_position, NULL) < packet->mover_height) {
                 NuVecAddScale(&spinner_position, &spinner_position, &spinner_direction, -0.5f);
-                AIMoveInstruction(packet, &spinner_position, 0.0f, &target->path, AIMOVE_TO_DESTINATION, 0.0f);
+                AIMoveInstruction(packet, &spinner_position, 0.0f, &set->targets[trigger_index].path, AIMOVE_TO_DESTINATION, 0.0f);
                 object->flags_ef4 |= APIOBJECT_HELPING_WITH_TRIGGERS;
                 object->respawn_timer = 0.0f;
             }
@@ -9502,8 +9502,8 @@ i32 Action_HelpWithTriggers(AISYS *unused0, AISCRIPTPROCESS *processor, AIPACKET
             if (processor->action_data_1 != 0) {
                 if (object->player.character_context == CHARACTER_CONTEXT_JUMP) {
                     GameObjectSetCanUse(object, grapple, 1, 50, 0.0f);
-                    AIMoveInstruction(packet, &grapple->ground_position, 0.0f, &target->path, AIMOVE_DIRECTLY_TO_DESTINATION,
-                                      packet->movement_instruction_parameter);
+                    AIMoveInstruction(packet, &grapple->ground_position, 0.0f, &set->targets[trigger_index].path,
+                                      AIMOVE_DIRECTLY_TO_DESTINATION, packet->movement_instruction_parameter);
                 } else {
                     processor->action_data_1 = 1;
                 }
