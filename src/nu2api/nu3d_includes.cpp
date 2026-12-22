@@ -17259,11 +17259,11 @@ extern "C" void NuPostEffectRender(PC_FRAMEBUFFER *output) {
     NuDisplayHandlerPixelShaderCache = NULL;
     PostFilterSetDepthMode(0);
     for (i32 i = 0; i < count; ++i) {
-        PC_FRAMEBUFFER *destination = intermediate;
-        if (i + 1 >= count) {
-            destination = target;
+        if (i + 1 < count) {
+            PostPortOutFramebuffer.Set(intermediate);
+        } else {
+            PostPortOutFramebuffer.Set(target);
         }
-        PostPortOutFramebuffer.Set(destination);
         filters[i]->render();
         filters[i]->reset();
         for (u32 stage = 0; stage != 6; ++stage) {
