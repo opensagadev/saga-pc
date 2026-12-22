@@ -6379,8 +6379,8 @@ static void FireCode(GAMEOBJECT *object, i32 pressed, i32 held, f32 fire_delay, 
     NUVEC position;
     f32 range;
     f32 range_squared;
-    f32 lead;
-    f32 progress;
+    f32 factor;
+    f64 half_factor;
     i32 bolt_id;
     i32 target_mode;
     i32 angle;
@@ -6400,8 +6400,8 @@ static void FireCode(GAMEOBJECT *object, i32 pressed, i32 held, f32 fire_delay, 
         return;
     }
     if (context == CHARACTER_CONTEXT_LOOP) {
-        progress = 1.0f - object->player.context_timer / object->player.context_duration;
-        if (progress > (f64)0.2f && progress < 0.666f) {
+        factor = 1.0f - object->player.context_timer / object->player.context_duration;
+        if (factor > (f64)0.2f && factor < 0.666f) {
             return;
         }
     }
@@ -6455,10 +6455,12 @@ static void FireCode(GAMEOBJECT *object, i32 pressed, i32 held, f32 fire_delay, 
                 SetObjTarget(object, target);
                 if (VehicleArea != 0 && (target->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0) {
                     NuVecRotateY(&lateral, &v001, NuAtan2D(target->velocity.x, target->velocity.z) + 0x4000);
-                    lead = MoveFabs(lateral.x * direction.x + lateral.z * direction.z) * 0.5 * bolt->lifetime;
-                    position.x = target->collision_position.x + target->velocity.x * lead;
-                    position.y = target->collision_position.y + target->velocity.y * lead;
-                    position.z = target->collision_position.z + target->velocity.z * lead;
+                    factor = MoveFabs(lateral.x * direction.x + lateral.z * direction.z);
+                    half_factor = factor * 0.5;
+                    factor = half_factor * bolt->lifetime;
+                    position.x = target->collision_position.x + target->velocity.x * factor;
+                    position.y = target->collision_position.y + target->velocity.y * factor;
+                    position.z = target->collision_position.z + target->velocity.z * factor;
                     NuVecSub(&position, &position, &origin);
                     NuVecNorm(&position, &position);
                     NuVecScale(&position, &position, range);
