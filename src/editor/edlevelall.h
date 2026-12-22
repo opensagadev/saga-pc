@@ -754,8 +754,10 @@ class Placeable { // size 0x18
     void SetParams(const char *value);
 };
 
-/* A selection list node: the list link, then the selected ClassObject (0x08). */
-struct ClassObjectListEntry : public CSListLink<ClassObjectListEntry>, public ClassObject { // size 0x14
+/* A selection list node. */
+struct ClassObjectListEntry : public CSListLink<ClassObjectListEntry> { // size 0x14
+    ClassObject item;                                                   // 0x08
+
     static void *operator new(size_t size);
     static void operator delete(void *memory);
 
