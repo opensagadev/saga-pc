@@ -8998,6 +8998,7 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
     u16 pitch;
     u16 roll;
     NUVEC position;
+    NUVEC *focus;
     NUVEC target;
     pad = object->player.pad;
     operator_object = object;
@@ -9007,7 +9008,6 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
     direct_turn = 0;
     separate_seek_rates = 0;
     Techno_FindOperator(object, &pad, &operator_object);
-    game_character = object->character_data->game_character;
     desired_speed = pad->input_magnitude / operator_object->character_data->game_character->run_speed *
                     object->character_data->game_character->run_speed;
 
@@ -9039,6 +9039,7 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
             PlaySfx("GrapWindLp", &object->collision_position);
         }
     }
+    seek_rates.x = 8.0f;
     turn_rate = 8.0f;
     input_angle = GamePad_InputAngle(object, pad);
     object->player.flags_e20 |= 0x200000;
@@ -9111,10 +9112,8 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
         object->movement_facing_angle = (u16)(GameCam->input_yaw + 0x8000);
     } else if (object->id == id_GRABCONTROL || object->id == id_GRABR2CONTROL) {
         if (WORLD->grabber != NULL) {
-            NUVEC *position;
-            position = Grabber_GetGrabPos(WORLD->grabber, NULL);
-            object->movement_facing_angle =
-                NuAtan2D(position->x - object->collision_position.x, position->z - object->collision_position.z);
+            focus = Grabber_GetGrabPos(WORLD->grabber, NULL);
+            object->movement_facing_angle = NuAtan2D(focus->x - object->collision_position.x, focus->z - object->collision_position.z);
         }
     } else if ((object->character_data->game_character->flags_094 & CHARACTER_OPTION_DONT_TURN) == 0 &&
                object->player.character_context != CHARACTER_CONTEXT_FLATTEN &&
@@ -9214,41 +9213,39 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
                 }
             } else if (object->player.character_context == CHARACTER_CONTEXT_BLOCK) {
                 if (object->player.block_latch == 0) {
-                    NUVEC *position;
-                    position = NULL;
+                    focus = NULL;
                     if (object->player.blocked_bolt != NULL) {
                         if (object->player.blocked_bolt->active != 0) {
-                            position = &object->player.blocked_bolt->position;
+                            focus = &object->player.blocked_bolt->position;
                         }
                     } else if (object->player.block_attacker != NULL) {
                         if ((object->player.block_attacker->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 &&
                             object->player.block_attacker->dead == 0) {
-                            position = &object->player.block_attacker->position;
+                            focus = &object->player.block_attacker->position;
                         }
                     } else if (object->player.blocked_part != NULL && (object->player.blocked_part->active & PART_IN_USE) != 0) {
-                        position = &object->player.blocked_part->position;
+                        focus = &object->player.blocked_part->position;
                     }
-                    if (position != NULL) {
-                        object->movement_facing_angle = NuAtan2D(position->x - object->position.x, position->z - object->position.z);
+                    if (focus != NULL) {
+                        object->movement_facing_angle = NuAtan2D(focus->x - object->position.x, focus->z - object->position.z);
                     }
                 }
             } else if (object->player.character_context == CHARACTER_CONTEXT_HOLD) {
-                NUVEC *position;
-                position = NULL;
+                focus = NULL;
                 if (object->player.incoming_bolt != NULL) {
                     if (object->player.incoming_bolt->active != 0) {
-                        position = &object->player.incoming_bolt->position;
+                        focus = &object->player.incoming_bolt->position;
                     }
                 } else if (object->player.incoming_melee != NULL) {
                     if ((object->player.incoming_melee->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0 &&
                         object->player.incoming_melee->dead == 0) {
-                        position = &object->player.incoming_melee->position;
+                        focus = &object->player.incoming_melee->position;
                     }
                 } else if (object->player.incoming_part != NULL && (object->player.incoming_part->active & PART_IN_USE) != 0) {
-                    position = &object->player.incoming_part->position;
+                    focus = &object->player.incoming_part->position;
                 }
-                if (position != NULL) {
-                    object->movement_facing_angle = NuAtan2D(position->x - object->position.x, position->z - object->position.z);
+                if (focus != NULL) {
+                    object->movement_facing_angle = NuAtan2D(focus->x - object->position.x, focus->z - object->position.z);
                 }
             } else if (object->player.character_context == CHARACTER_CONTEXT_DODGE && object->player.context_animation != ACTION_FORWARDS) {
                 FaceOpponent(object, NULL);
@@ -9259,9 +9256,8 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
                 FaceOpponent(object, object->context_target_position);
                 object->movement_facing_angle += 0x8000;
             } else if (pad->operator_data != NULL && (context_flags & 1) == 0) {
-                NUVEC *position;
-                position = pad->operator_data;
-                object->movement_facing_angle = NuAtan2D(position->x - object->position.x, position->z - object->position.z);
+                focus = pad->operator_data;
+                object->movement_facing_angle = NuAtan2D(focus->x - object->position.x, focus->z - object->position.z);
             } else if (object->player_index != -1 && object->player_index == BonusWinner) {
                 object->movement_facing_angle =
                     NuAtan2D(GameCam->position.x - object->position.x, GameCam->position.z - object->position.z);
@@ -9388,22 +9384,18 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
                 object->target_velocity.x = (target.x - object->position.x) * turn_rate;
                 object->target_velocity.z = (target.z - object->position.z) * turn_rate;
             } else if (object->player.character_context == CHARACTER_CONTEXT_TECHNO) {
-                TECHNO *techno = object->player.techno;
-                object->target_velocity.x = (techno->ground_position.x - object->position.x) * 5.0f;
-                object->target_velocity.z = (techno->ground_position.z - object->position.z) * 5.0f;
+                object->target_velocity.x = (object->player.techno->ground_position.x - object->position.x) * 5.0f;
+                object->target_velocity.z = (object->player.techno->ground_position.z - object->position.z) * 5.0f;
             } else if (object->player.character_context == CHARACTER_CONTEXT_ATTRACTO_DEPOSIT) {
-                ATTRACTO *attracto = object->player.attracto;
-                object->target_velocity.x = (attracto->active_position.x - object->position.x) * 5.0f;
-                object->target_velocity.z = (attracto->active_position.z - object->position.z) * 5.0f;
+                object->target_velocity.x = (object->player.attracto->active_position.x - object->position.x) * 5.0f;
+                object->target_velocity.z = (object->player.attracto->active_position.z - object->position.z) * 5.0f;
             } else if (object->player.character_context == CHARACTER_CONTEXT_SECURITY) {
-                SECURITY_DOOR_RECORD *door = object->player.security_door;
-                object->target_velocity.x = (door->player_position.x - object->position.x) * 5.0f;
-                object->target_velocity.z = (door->player_position.z - object->position.z) * 5.0f;
+                object->target_velocity.x = (object->player.security_door->player_position.x - object->position.x) * 5.0f;
+                object->target_velocity.z = (object->player.security_door->player_position.z - object->position.z) * 5.0f;
             } else if (object->player.character_context == CHARACTER_CONTEXT_SIGNAL) {
-                SIGNAL_s *signal = object->player.signal;
-                object->target_velocity.x = (signal->target_position.x - object->collision_position.x) * 5.0f;
-                object->target_velocity.y = (signal->target_position.y - object->collision_position.y) * 5.0f;
-                object->target_velocity.z = (signal->target_position.z - object->collision_position.z) * 5.0f;
+                object->target_velocity.x = (object->player.signal->target_position.x - object->collision_position.x) * 5.0f;
+                object->target_velocity.y = (object->player.signal->target_position.y - object->collision_position.y) * 5.0f;
+                object->target_velocity.z = (object->player.signal->target_position.z - object->collision_position.z) * 5.0f;
                 move_vertical = 1;
             } else if (object->player.character_context == CHARACTER_CONTEXT_TIGHTROPE) {
                 move_vertical = TightRope_SetTargetMom(object);
@@ -9547,6 +9539,7 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
                             object->target_velocity.z = NuTrigTable[((object->movement_facing_angle + 0x4000) >> 1) & 0x7fff] * speed;
                         } else {
                             object->target_velocity.x = object->target_velocity.z = 0.0f;
+                            break;
                         }
                     } else if (object->player.character_context == CHARACTER_CONTEXT_COMBO) {
                         if ((object->player.context_flags & 0x1c) == 0) {
@@ -9802,10 +9795,10 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
     }
 
     if (object->ground_flags != 0 && object->floor_surface != -1) {
-        f32 scale = TerSurface[object->floor_surface].movement_scale;
-        if (scale != 1.0f) {
-            seek_rates.x *= scale;
-            seek_rates.z *= scale;
+        turn_rate = TerSurface[object->floor_surface].movement_scale;
+        if (turn_rate != 1.0f) {
+            seek_rates.x *= turn_rate;
+            seek_rates.z *= turn_rate;
         }
     }
     if (object->player.character_context == CHARACTER_CONTEXT_DOOMED) {
