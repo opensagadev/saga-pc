@@ -78,8 +78,8 @@ address,name,tried,lead
 0x00468460,GizForces_BoltHit,position.z + radius in the minimum->z bound: same code (commutative order normalized),"only the z bound differs: retail loads position.z then adds radius, ours loads radius first; x and y already match. Likely the operand table order from an earlier use of position.z or radius"
 0x00468b50,GizForces_Update,,
 0x00469820,GizForce_FindBestForceTarget,,
-0x0046a7f0,GizObstacle_CheckExcludeFlagsFn_LSW,,
-0x0046ad10,Pup_CollectCharKit,,
+0x0046a7f0,GizObstacle_CheckExcludeFlagsFn_LSW,,"Retail reads WORLD->current_level (mov edx, [WORLD] / mov eax, [edx+128h]) just before return 0 and drops the value, and keeps obstacle in ecx past the flags load (esi pushed for the variant chain). The Android source has only the two flag tests. The PC build had a third statement on WORLD->current_level whose result VC8 left as a dead load (an empty if on the level, or a debug macro that compiles to nothing but its operand)"
+0x0046ad10,Pup_CollectCharKit,WORLD->level_objects read at each use with no objects local: 86.01; a LEVEL_OBJECT_RUNTIME *kit = &WORLD->level_objects[0xcf] local: 96.54,"Only eax and edx swap: retail keeps objects in edx (cmp byte [edx+0CFEh], add edx, 0CF0h for message.special) and takes &message in eax for the AddGameMsg push; ours the reverse. Same instructions and order"
 0x0046b1d0,GizmoPickup_CollectCoin,,
 0x0046e290,GizPanel_Draw,,
 0x0046eda0,GizPanel_MoveCode,,
@@ -247,7 +247,7 @@ address,name,tried,lead
 0x005788f0,Levels_ConfigureList,,
 0x00579e70,LevelObjects_InitForGame,range locals declared in assignment order: same code; ranges written inline on the globals (no locals): 96.90 to 90.70,"One spot: ours copies the two differences into fresh registers before the compare (mov eax, esi / mov ecx, edx / cmp ecx, eax) and uses the copies in the adds; retail compares and adds with esi/edx, the registers that cached LASTOBJ and LASTREFOBJ through the loop"
 0x0057bd50,CutScene_Configure,,
-0x0057c110,CutScenesLoadListed,,
+0x0057c110,CutScenesLoadListed,,"At the entry retail spills initial (mov ebp, [edi] / mov [esp+1Ch], ebp) and turns the same register into sys (add ebp, 3 / and ebp, -4); ours keeps initial in esi for the whole function and computes sys with lea ebp, [esi+3]. initial is only read again on the NULL exit (buf->void_ptr = initial), so in retail it had the lowest priority, the loop values took esi"
 0x0057c3e0,CutScenes_Load,address bump from reinterpret_cast<u32>(mark) instead of buf->addr: 99.02 to 94.61,"retail builds mark + 0x193 with mov edx ebx then add before the entries store; ours uses lea after it, which also shifts the loop alignment nop"
 0x0057d3a0,CutScene_DrawCharacter,,
 0x0057ef50,CutScenes_Update,,
@@ -269,7 +269,7 @@ address,name,tried,lead
 0x0059ff80,Tag_UpdateTransfers,,
 0x005a1270,GameAnimSet_JumpToAnimPos,,
 0x005a1780,GameAnimSys_Update,,
-0x005a22b0,ResetRippleSet,,
+0x005a22b0,ResetRippleSet,"u16 count = set->capacity with memset sized from set->capacity: 69.83 to 56.30 (one load, two movzx, ebp saved)","Retail reads the u16 at offset 0 twice before the memset (movzx eax for the size, then nodes, then movzx edi for the count kept in di and widened again for SetupMainPoolPtrs). VC8 merges two reads of one field, so the two reads were different lvalues: capacity reached through two names (a union or another field at offset 0) or one read through a cast"
 0x005a2400,?RippleAlloc@@YAPAUripple_node_s@@PAUripple_set_s@@@Z,,"Retail compares active_count with capacity first, then loads free_head and newest, forms lea edx, [node+78h] and does every node->next read and write through [edx] (node->previous stays [eax+7Ch]); three registers saved (ebx, esi, edi) against two. The link pair at 78h was likely reached through an address: an array RIPPLE_NODE *link[2] or a link sub-struct whose address VC8 kept as a base. The access order and the newest/next_free logic already agree"
 0x005a3730,AddStreakPoints,,
 0x005a4eb0,BlockInBlock,,
@@ -310,8 +310,8 @@ address,name,tried,lead
 0x005ce820,NuAnimCurveSetApplyBlendToJoint2,,
 0x005cfc00,NuSpecialSetVisibility,display_list held in a local in each arm: 95.20 to 90.05,"Retail copies display_list into eax (mov eax, edx) and loads visibility_flags before display->instance_ix in both arms; the else arm also copies display into edx before the and. Temporary order (registers.md rotation): retail allocates the base before the index"
 0x005cfe70,NuSpecialGetOnScreenFn,,
-0x005d0c50,NuQFntPrintLenW,,
-0x005d0d60,NuQFntPrintLenU,,
+0x005d0c50,NuQFntPrintLenW,"width + font->ic_gap + length, and length += font->ic_gap + width: no change; font->glyphs[' '].width in the space case: 91.90; digit arms swapped on (NuQFntMode & 1) == 0: 86.93","Only one pair: retail fld [font+24h] (ic_gap) then fadd width, ours fld width then fadd ic_gap, in every spelling of the sum. By x87.md rule 3 the entry count before the first use of font->ic_gap differs from retail by 1 to 3. NuQFntPrintLenU has the same pair flipped the other way"
+0x005d0d60,NuQFntPrintLenU,,"Only one pair: retail fld width then fadd [font+24h] (ic_gap), ours the reverse; the same pair as NuQFntPrintLenW flipped the other way. By x87.md rule 3 the entry count before the first use of font->ic_gap differs from retail by 1 to 3"
 0x005d1150,NuQFntWrite,,
 0x005d2c70,?TextureAnimationCrossReferencePrivate@@YAXHPAUPC_TEXTURE_ANIM_ENV@@@Z,,
 0x005d2d10,NuTexAnimEnvProc,,
