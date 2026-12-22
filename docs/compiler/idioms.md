@@ -1052,6 +1052,14 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
 - The base of the pointer VC8 walks through an unrolled loop follows how the elements are named: `a = &p[i]`,
   `b = &p[i + 1]` pointer locals base it on the last member read, `p[i].x` / `p[i + 1].x` written directly
   base it on `p[i]` (`ScanWallSplineTerrain`, 98.85 -> 99.90).
+- A pointer local that is dereferenced at offset 0 (`edge_b->x`) sorts by its own symbol number, which
+  follows its first reference, while every other member sorts as an address temporary. Retail loading
+  `b.x` first in every product of several cross products means one pair of function-scope pointers,
+  assigned `edge_b` first (`TerrainPlatformEmbedded`, 97.7 -> 99.4). Block-local pointers get a new
+  number per block, so only some products agree.
+- All normalisations of a function sharing one retail slot, with the factor reloaded after the first
+  member (`fld [x]; fld [inverse]`), are one function-scope `length` and `inverse`, not block locals
+  (`TerrainPlatformEmbedded`). Two 12-byte temporaries used alternately in retail are two vectors.
 
 ## Unexplained
 
