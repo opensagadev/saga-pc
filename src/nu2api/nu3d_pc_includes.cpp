@@ -8008,8 +8008,8 @@ FRAME_NATIVE_TEXTURE_POOL *FRAME_NATIVE_TEXTURE_POOL::ResetTextures() {
 }
 
 i32 FRAME_NATIVE_TEXTURE_POOL::ContainsRecord(FRAME_NATIVE_TEXTURE *record) {
-    u32 index = record - records;
-    return index <= 15;
+    i32 index = record - records;
+    return index >= 0 && index < 16;
 }
 
 POST_SHADER_PROGRAM_POOL *POST_SHADER_PROGRAM_POOL::ResetPrograms() {
@@ -8116,8 +8116,7 @@ extern "C" {
     /* Returns the render texture behind a frame-copy texture id, or NULL for other textures. */
     GRAPHICS_RENDER_TEXTURE *PCGraphicsFrameRenderTexture(i32 texture_id) {
         FRAME_NATIVE_TEXTURE *texture = (FRAME_NATIVE_TEXTURE *)NuTextureGetDimensions(texture_id);
-        u32 index = (u32)(texture - FrameNativeTexturePool.records);
-        if (index > 15) {
+        if (!FrameNativeTexturePool.ContainsRecord(texture)) {
             return NULL;
         }
         return texture->render_texture;
@@ -10124,11 +10123,14 @@ extern "C" {
         }
         currentScene.clear_flags = 1;
     }
+
+    static f32 RenderFrameShaderTime = 0.0f;
 }
 
 extern "C" i32 NuRndrSwapScreen(i32 mode) {
     i32 last_effect_scene = -1;
-    RenderFrameShaderTime += nuapi.frame_time;
+    f32 frame_time = nuapi.frame_time;
+    RenderFrameShaderTime += frame_time;
     rndr_blend_shape_deformer_wt_cnt = 0xef00;
     rndr_blend_shape_deformer_wt_ptrs_cnt = 0x800;
     PCFrameBeginScene(1);
@@ -10258,19 +10260,14 @@ extern "C" i32 NuRndrSwapScreen(i32 mode) {
             PCDeviceResetSamplerDefaults();
         }
         if (scene->backbuffer_copy_texture != 0) {
-            FRAME_NATIVE_TEXTURE *texture =
-                reinterpret_cast<FRAME_NATIVE_TEXTURE *>(NuTextureGetDimensions(scene->backbuffer_copy_texture));
-            i32 index = (i32)((u32)texture - (u32)&FrameNativeTexturePool.records[0]) / (i32)sizeof(FRAME_NATIVE_TEXTURE);
-            if ((u32)index <= 15u) {
-                GRAPHICS_RENDER_TEXTURE *render_texture = texture->render_texture;
-                if (render_texture != NULL) {
-                    i32 width = NuTexGetWidth(scene->backbuffer_copy_texture);
-                    i32 height = NuTexGetHeight(scene->backbuffer_copy_texture);
-                    bool resize = width != PS2_REZ_W || height != PS2_REZ_H;
-                    PC_EFFECT_SURFACE target;
-                    target.Attach(render_texture, 0, false);
-                    PCDeviceBackend.CopySurfaceTarget(&target, resize ? 2 : 1, 0);
-                }
+            GRAPHICS_RENDER_TEXTURE *render_texture = PCGraphicsFrameRenderTexture(scene->backbuffer_copy_texture);
+            if (render_texture != NULL) {
+                i32 width = NuTexGetWidth(scene->backbuffer_copy_texture);
+                i32 height = NuTexGetHeight(scene->backbuffer_copy_texture);
+                bool resize = width != PS2_REZ_W || height != PS2_REZ_H;
+                PC_EFFECT_SURFACE target;
+                target.Attach(render_texture, 0, false);
+                PCDeviceBackend.CopySurfaceTarget(&target, resize ? 2 : 1, 0);
             }
         }
     }
