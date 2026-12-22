@@ -388,7 +388,10 @@ static i32 ZipUpFree(ZIPUP *zipup) {
     if ((zipup->flags_word & ZIPUP_FLAG_CONFIG_0) == 0) {
         return 1;
     }
-    return (zipup->flags_word & ZIPUP_FLAG_IN_USE) == 0;
+    if ((zipup->flags_word & ZIPUP_FLAG_IN_USE) != 0) {
+        return 0;
+    }
+    return 1;
 }
 
 void ZipUp_MoveCode(GAMEOBJECT *object, i32 special_pressed) {
@@ -516,7 +519,7 @@ void ZipUp_MoveCode(GAMEOBJECT *object, i32 special_pressed) {
             if (object->player.context_timer >= ZipUpSwingDuration) {
                 object->player.context_timer = 0.0f;
                 object->player.character_context = CHARACTER_CONTEXT_NONE;
-                object->player.attached_zipup->occupant = NULL;
+                zipup->occupant = NULL;
                 object->player.context_variant_flags &= ~0x20u;
                 object->player.attached_zipup->flags_word &= ~ZIPUP_FLAG_IN_USE;
                 object->player.fall_animation_timer = 0.2f;
