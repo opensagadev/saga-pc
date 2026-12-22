@@ -9040,12 +9040,8 @@ void SplineKnot::Smooth() {
     before.z = centre.z - before.z;
     spline_knot = spline;
     if (spline_knot != NULL) {
-        if (spline_knot->drop) {
-            after.y = after.y - 10.0;
-        }
-        if (spline_knot->drop) {
-            before.y = before.y - 10.0;
-        }
+        spline_knot->DropPoint(after);
+        spline_knot->DropPoint(before);
     }
     out_tangent.x = after.x;
     out_tangent.y = after.y;

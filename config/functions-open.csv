@@ -92,7 +92,7 @@ address,name,tried,lead
 0x0047bb70,?Hub_DrawFreePlaySelect@@YAXXZ,per-index if chain for the final loop: distance 17 to 8; function scope progress opacity alpha x and source_size and t and target_size and source_y: all slots exact 99.22; two DrawCharIcon calls and x step at the loop end: worse; y as if else or as != ternary: no change; final loop: draw_alpha set first or x before dy or model after y: worse; opacity ternaries in the confirmed arms or 1.0 double in draw_alpha or int 0 icon arg or opacity = name_alpha = 0.0f: no change,parked: three passes with the tracer found no natural form. only the back edge reload block of the final loop differs: retail fldz then size then dy then fld1 and no loop alignment; ours size dy fld1 fldz and npad 13 on the loop label; pseudo registers dy gf0 size gf2 0.0f gf3 1.0f gf5 and the exit pops (size then 0.0 then 1.0) are the same in both so the order is not register number; the same reload after InCollectList_Index loads fldz before size in ours too; look at how the x87 edge adjustment orders loads and which block takes the loop label
 0x0047cdd0,Hub_Update,,
 0x0047dce0,Hub_DrawPanel,,
-0x0047e7b0,?HubUpdateSelectMode@@YAXXZ,,
+0x0047e7b0,?HubUpdateSelectMode@@YAXXZ,confirm arm as if (!lost_temple) with the lost temple arm second: 94.80 to 85.11,"Retail tests lost_temple, pushes the four PlaySfx(0x30) arguments once, then branches to two separate calls (the lost temple arm keeps its own tail and epilogue); ours hoists the whole call above the test. Find what keeps VC8 from merging the two calls (only one symbol at 0x547930, so no folded twin)"
 0x00480760,Indy_PrepareJump,,
 0x00481f00,Ledges_Draw,,
 0x00483190,DrawStatusTextFraction,,
@@ -190,7 +190,7 @@ address,name,tried,lead
 0x0050ed50,TextButtonString,,
 0x0050fb30,DrawMenuButtonPromptsEx,,
 0x005103e0,APIMenuDrawMemCardSlots,,
-0x00513400,AIScriptOpenParser,,
+0x00513400,AIScriptOpenParser,NUFPAR *parser = NULL returned at the end: same code; file == 0 test with the diagnostic first and return NuFParOpen in the else: 77.67 to 77.58,"Retail holds 0 in ebp (xor ebp ebp before NuStrCpy) for the NuMemFileOpen mode, the ai_onlyusepackfile compare and the NULL return, and 1 as lea ebx [ebp+1]; it places return NuFParOpen out of line at the end. Ours uses immediates and no ebp. Find the extra zero use that makes VC8 keep a zero register"
 0x00513cc0,AIScriptCopyState,,
 0x00517430,AISysLoadPaths,,
 0x00518210,AISysProcess,,
@@ -222,12 +222,12 @@ address,name,tried,lead
 0x0054b0b0,DoInput,,
 0x0054c0c0,TextCrawl_Draw,,
 0x0054e0c0,Grapples_Update,,
-0x00551c40,GetNearestSplinePos,,
+0x00551c40,GetNearestSplinePos,point_count computed first and logical_count from it: 97.36 to 95.80; no point_count local (spline->length read directly): 95.80,Registers only from the first spline load: retail puts spline in eax (the memset zero register) and length in cx kept to the last_point compare; ours puts spline in ecx and copies length to edi because first_point takes ax. Find what frees eax for spline
 0x00551db0,EvaluateSplineXZIntersection,,
 0x00552020,OutSideSplineArea,,
 0x00552520,VecRotateAxis,,
 0x005549e0,?GizSpinner_WithinOutput@@YAHPAUGIZSPINNER_s@@@Z,,
-0x00554e30,GizSpinner_Push,,
+0x00554e30,GizSpinner_Push,if (!stop) with the rotation first and the stop arm second in both context arms: 71.50 to 63.20,"Retail keeps clear_context = 0 on the stack but passes the clear arm's 1 in eax straight to the shared stop block (mov eax 1 / jmp past the load), and the object_count test falls through into the rotation code with jne to the stop block; ours stores 1 to the clear_context slot and tests it from memory. Find the form where the 1 is not stored (clear_context assigned in the stop block, or context = -1 set directly)"
 0x00555a70,GizSpinner_GetBestBoltTarget,,
 0x005568e0,GizSpinners_Update,,
 0x0055eaa0,Player_ToggleCharacter,,
@@ -324,7 +324,7 @@ address,name,tried,lead
 0x005d90e0,NuPortalResetActive,,
 0x005d9770,NuPortalClipTestBox,,
 0x005d9a00,buildFrustrum,,
-0x005da520,StateAnimEvaluate,,
+0x005da520,StateAnimEvaluate,"Both loops as if (cond) do {...} while (cond) with return 1 / return 0: distance 9 to 3, 50.17 to 69.98. changed set in both loops with a single final return: 66.94; return changed in both arms: 69.98 (same as constants); for loop with ++*index: same code; changed = 1 first in body: same code","Left: retail keeps changed in esi (xor esi esi before the first count test, lea edi esi+1 for the 1) and copies frame with fld st(0) before the first times test, popping the original with fstp st(1); next lives in bl. A second frame-like local or a changed variable that survives to the returns may give the copy"
 0x005dc690,NuRndrSphereMtx,,
 0x005de440,DisplayListLinkDynamicMtls,,
 0x005dee40,NuDisplaySceneDestroy,,
@@ -394,7 +394,7 @@ address,name,tried,lead
 0x00610690,refpack,,
 0x00611290,?SplitSendPacket@NuNetEmu@@QAEHPAVEmuPacket@1@@Z,,
 0x00611970,??0EdOutputStream@@QAE@XZ,,
-0x006137a0,?AllowPush@NetPredictor@@UAEHPBUEdClass@@PBXAAUReplicatorData@@HH@Z,,
+0x006137a0,?AllowPush@NetPredictor@@UAEHPBUEdClass@@PBXAAUReplicatorData@@HH@Z,"early return in each arm (*last_push = now; return 1) and return 0 at the end: 83.90 to 80.30, ours then merges the force exit with a later one","Retail has three separate *last_push = now / return 1 exits that differ only in the register holding now (ecx, ecx, edx) plus xor eax eax / cmp force eax; the allowed flag form threads them the same way but places the force exit out of line (jne). Look at the block order of the force test, not the returns"
 0x00613f40,?ReceiveReplicaMessage@NetworkObjectManager@@QAEXAAUNETMESSAGE@@ABVV2Peer@@@Z,,
 0x006148b0,?RemoteCall@NetworkObjectManager@@QAEHHUNETMESSAGE@@PBVV2Peer@@@Z,,
 0x00614a30,?ObjectCall@NetworkObjectManager@@QAEHPAXHUNETMESSAGE@@PBVV2Peer@@@Z,,
@@ -422,7 +422,7 @@ address,name,tried,lead
 0x006256a0,eduicbRenderProp,,
 0x00626320,eduicbRenderExpander,,
 0x00626b50,eduiMenuRender,,
-0x00627da0,eduiAddTextPickEntEx,,
+0x00627da0,eduiAddTextPickEntEx,,Open inlining case in inlining.md: retail calls eduiMenuAttach (net 66 at weight 1 should inline). The only code difference is that call; everything else follows from it
 0x006287f0,cbgpcfgCopy,,
 0x0062e9b0,UpdateAnimPacket,,
 0x0062f520,BlendRootFn,,
@@ -513,7 +513,7 @@ address,name,tried,lead
 0x006cb250,??0LevelEditor@@QAE@XZ,,
 0x006cc360,?Process@EdManScale@@UAEHAAUEdInputContext@@AAUClassObjectList@@@Z,,
 0x006cd370,?DistanceToObject@EdClassInterface@@UAEMAAUVuVec@@PAXPAPAVEdRef@@@Z,,
-0x006ce2b0,?Smooth@SplineKnot@@QAEXXZ,,
+0x006ce2b0,?Smooth@SplineKnot@@QAEXXZ,"The two drop tests as spline->DropPoint(after) and DropPoint(before), as Android: same code, kept",x87 order only: retail computes after.x/z and before.x/z through extra stack copies (fst to the before/after slots) and keeps 10.0 loaded across both drop tests; read the operand order rules in x87.md for the centre +/- step sums
 0x006d0240,?Save@LevelEditor@@QAEHXZ,,
 0x006d0a40,?ProcessMenu@PropertyTool@@QAEHAAUEdInputContext@@@Z,,
 0x006d0fe0,?SerialiseObjects@EdRegistry@@QAEXAAVEdStream@@PAU1@@Z,,

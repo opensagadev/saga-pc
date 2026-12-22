@@ -12503,28 +12503,28 @@ extern "C" {
 
     i32 StateAnimEvaluate(STATE_ANIM *state, u8 *index, u8 *value, f32 frame) {
         u8 next = *index;
-        i32 changed = 0;
 
-        while (*index < state->count && frame >= state->times[*index]) {
-            *value = state->values[*index];
-            ++*index;
-            changed = 1;
+        if (next < state->count && frame >= state->times[next]) {
+            do {
+                *value = state->values[*index];
+                ++*index;
+            } while (*index < state->count && frame >= state->times[*index]);
+            return 1;
         }
-        if (changed != 0) {
-            return changed;
+        if (next != 0 && state->times[next - 1] > frame) {
+            do {
+                *index = --next;
+                if (next != 0) {
+                    *value = state->values[next - 1];
+                } else {
+                    PCSpecialEmptyHandler();
+                    *value = state->values[0];
+                }
+                next = *index;
+            } while (next != 0 && state->times[next - 1] > frame);
+            return 1;
         }
-        while (next != 0 && state->times[next - 1] > frame) {
-            *index = --next;
-            if (next != 0) {
-                *value = state->values[next - 1];
-            } else {
-                PCSpecialEmptyHandler();
-                *value = state->values[0];
-            }
-            next = *index;
-            changed = 1;
-        }
-        return changed;
+        return 0;
     }
 }
 
