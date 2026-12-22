@@ -5087,17 +5087,17 @@ void FindForcePushTarget(GAMEOBJECT *object, i32 activate, i32 target_filter) {
                     if ((candidate->character_data->model_flags & CHARACTER_MODEL_DROID) == 0) {
                         continue;
                     }
+                    candidate_direct = 0;
                     candidate_choke = 0;
                     candidate_second = 0;
-                    candidate_direct = 0;
                 }
             } else if (candidate->character_model->model_data_b[0x53] == NULL) {
                 if ((candidate->character_data->model_flags & CHARACTER_MODEL_DROID) == 0) {
                     continue;
                 }
+                candidate_direct = 0;
                 candidate_choke = 0;
                 candidate_second = 0;
-                candidate_direct = 0;
             }
 
             distance = NuVecDistSqr(&object->collision_position, &candidate->collision_position, &delta);
