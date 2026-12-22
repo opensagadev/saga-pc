@@ -11274,6 +11274,7 @@ extern "C" {
 
     void NuHtmlHLineGraph(char *title, i32 width, i32 height, i32 *values, i32 count, i32 maximum, char **labels) {
         char text[256];
+        i32 scale_count = 4;
         f32 width_f;
         i32 quarter_width;
         i32 tick_width;
@@ -11299,7 +11300,7 @@ extern "C" {
         quarter_width = (i32)(width_f * 0.88f * 0.25);
         label_width = (i32)(width_f * 0.12f);
         tick_width = (i32)(quarter_width / 600.0 * 100.0);
-        scale = (f32)(quarter_width * 4) / maximum;
+        scale = (f32)(quarter_width * scale_count) / maximum;
         sprintf(text,
                 "<TD width=\"%d%%%%\" bgColor=gray Align=right><DIV style=\"FONT-SIZE: 10pt; WIDTH: "
                 "10pt;\">%d</DIV></TD>\r\n",
@@ -11307,13 +11308,13 @@ extern "C" {
         NuHtmlWrite(text);
         setpoint((f32)values[0] * scale);
         setnextpoint(values[0] * scale, 8.0f);
-        quarter = maximum / 4;
+        quarter = maximum / scale_count;
         next_value = 1;
-        for (tick = 1; tick <= 4; ++tick) {
+        for (tick = 0; tick < scale_count; ++tick) {
             sprintf(text,
                     "<TD width=\"%d%%%%\" bgColor=gray Align=right><DIV style=\"FONT-SIZE: 10pt; WIDTH: "
                     "10pt;\">%d</DIV></TD>\r\n",
-                    tick_width, quarter * tick);
+                    tick_width, quarter * (tick + 1));
             NuHtmlWrite(text);
         }
         sprintf(text, "</TD></tr></TABLE>");
@@ -11330,6 +11331,8 @@ extern "C" {
             for (line = 0; line < 16; ++line) {
                 f32 value;
                 i32 delta;
+                i32 left;
+                i32 right;
                 if (getnextdatapoint(&value, &delta) < 0) {
                     setnextpoint((f32)values[next_value++] * scale, 17.0f);
                     getnextdatapoint(&value, &delta);
@@ -11343,11 +11346,13 @@ extern "C" {
                 } else if (delta < 1) {
                     delta = 1;
                 }
+                left = (i32)value;
+                right = width - left - delta - label_width - 4;
                 sprintf(text,
                         "  <TABLE width=\"100%%%%\" BORDER=0 CELLPADDING=0 CELLSPACING=0> <TD width=%d height=2 "
                         "bgColor=white></TD> <TD width=%d bgColor=black> </TD> <TD width=%d  bgColor=white> "
                         "</TD></TABLE>\r\n",
-                        (i32)value, delta, width - (i32)value - delta - label_width - 4);
+                        left, delta, right);
                 NuHtmlWrite(text);
             }
             sprintf(text, "<TR></TD> </TD></TABLE> \r\n\r\n");
