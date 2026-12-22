@@ -1217,6 +1217,7 @@ extern "C" {
         if (fighter->target_id == -1) {
             return 1;
         }
+        target_position = NULL;
         if (fighter->target_id == -2) {
             if ((NuRandFloat() < 0.5f && (player = Player[0]) != NULL && (player->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) ||
                 ((player = Player[1]) != NULL && (player->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0)) {
@@ -1225,24 +1226,25 @@ extern "C" {
             }
             target_position = &DogfightCachedPlayerPosition;
             target_velocity = &DogfightCachedPlayerVelocity;
-        } else if (fighter->target_id == -3) {
-            *aim_matrix = fighter->matrix;
-            velocity->y = velocity->x = 0.0f;
-            velocity->z = shot_speed;
-            velocity->w = 0.0f;
-            TransformFlightVector(&velocity->xyz, &velocity->xyz, aim_matrix);
-            return 0;
-        } else {
+        } else if (fighter->target_id != -3) {
             if (fighter->target == NULL || fighter->target->active == 0) {
                 return 1;
             }
             target_position = &fighter->target->matrix.translation;
             target_velocity = &fighter->velocity.xyz;
         }
-        front = &fighter->matrix.rows[2];
+        if (target_position == NULL) {
+            *aim_matrix = fighter->matrix;
+            velocity->y = velocity->x = 0.0f;
+            velocity->z = shot_speed;
+            velocity->w = 0.0f;
+            TransformFlightVector(&velocity->xyz, &velocity->xyz, aim_matrix);
+            return 0;
+        }
         offset.x = target_position->x - fighter->matrix.m30;
         offset.y = target_position->y - fighter->matrix.m31;
         offset.z = target_position->z - fighter->matrix.m32;
+        front = &fighter->matrix.rows[2];
         forward = (f64)front->y * offset.y + (f64)front->x * offset.x + (f64)front->z * offset.z;
         if (forward < DogfightFireNear || forward > DogfightFireFar) {
             return 1;

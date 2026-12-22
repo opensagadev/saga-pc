@@ -2267,23 +2267,24 @@ extern "C" void GizmoBlowupBurstDraw(void *world_pointer, void *data, f32 frame_
                         } else {
                             EvalAnim(special, blowup->animation_time, &animated_matrix, 0);
                         }
+
                         NuMtxMulVU0(&animated_matrix, &animated_matrix, &blowup->transform);
                     }
                     blowup->drawn = NuSpecialDrawAt(special, &animated_matrix);
                     draw_matrix = animated_matrix;
-                    if (blowup->status_flags & BLOWUP_STATUS_DRAWN) {
+                    if (blowup->drawn) {
                         NuCameraTransformScreenClip(&blowup->screen_position, NUMTX_GET_ROW_VEC(&animated_matrix, 3), 1, NULL);
                     }
                 } else {
                     blowup->drawn = NuSpecialDrawAt(special, &blowup->transform);
                     draw_matrix = blowup->transform;
-                    if (blowup->status_flags & BLOWUP_STATUS_DRAWN) {
+                    if (blowup->drawn) {
                         NuCameraTransformScreenClip(&blowup->screen_position, &blowup->position, 1, NULL);
                     }
                 }
                 ResetShadowMapRendering();
-                if ((blowup->status_flags & BLOWUP_STATUS_ACTIVE) && (blowup->status_flags & BLOWUP_STATUS_DRAWN) &&
-                    (blowup->draw_flags & BLOWUP_OPTION_TRANSFORMABLE) && GizmoBlowup_TransformDrawFn != NULL) {
+                if (blowup->active && blowup->drawn && (blowup->draw_flags & BLOWUP_OPTION_TRANSFORMABLE) &&
+                    GizmoBlowup_TransformDrawFn != NULL) {
                     GizmoBlowup_TransformDrawFn(blowup);
                 }
                 if (blowup->draw_flags & BLOWUP_OPTION_REFLECTION) {
@@ -2305,7 +2306,7 @@ extern "C" void GizmoBlowupBurstDraw(void *world_pointer, void *data, f32 frame_
             }
             if (NuSpecialExistsFn(&type->shadow_special)) {
                 for (instance_index = 0; instance_index < type->instance_count; ++instance_index, ++shadow_blowup) {
-                    if ((shadow_blowup->status_flags & BLOWUP_STATUS_ACTIVE) && !(shadow_blowup->draw_flags & BLOWUP_OPTION_NO_SHADOW)) {
+                    if (shadow_blowup->active && !(shadow_blowup->draw_flags & BLOWUP_OPTION_NO_SHADOW)) {
                         GizmoBlowupGenShadowMatrix(shadow_blowup, &animated_matrix);
                         NuSpecialDrawAt(&type->decal_special, &animated_matrix);
                     }

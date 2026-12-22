@@ -1113,12 +1113,12 @@ void AddStatusMiniKitParts(void) {
             message.special = &WORLD->level_objects[message.icon].special;
             message.flags =
                 GAMEMSG_WORLD_POSITION | GAMEMSG_WORLD_SCALE | GAMEMSG_DRAW_MOVE | GAMEMSG_DRAW_SCALE | GAMEMSG_EASE_IN | GAMEMSG_KEEP;
+            message.target_is_coin_total = 1;
             message.duration = COINMSGTIME;
             message.score = GizmoPickupType[2].score;
             message.end_fn = EndScoreMessage;
             message.delay = delay;
             message.update_fn = GameMsg_DrawAdjustNewPos_CoinToTotal;
-            message.target_is_coin_total = 1;
             AddGameMsg(&message);
             if (delay == 0.0f) {
                 NewStatusRumbleBuzz(-1, 0.0f, 0.0f, 1);

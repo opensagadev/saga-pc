@@ -10266,7 +10266,7 @@ extern "C" i32 NuRndrSwapScreen(i32 mode) {
             FRAME_NATIVE_TEXTURE *texture =
                 reinterpret_cast<FRAME_NATIVE_TEXTURE *>(NuTextureGetDimensions(scene->backbuffer_copy_texture));
             i32 index = (i32)((u32)texture - (u32)&FrameNativeTexturePool.records[0]) / (i32)sizeof(FRAME_NATIVE_TEXTURE);
-            if ((u32)index <= 15u) {
+            if (index >= 0 && index < 16) {
                 GRAPHICS_RENDER_TEXTURE *render_texture = texture->render_texture;
                 if (render_texture != NULL) {
                     i32 width = NuTexGetWidth(scene->backbuffer_copy_texture);

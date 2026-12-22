@@ -414,7 +414,6 @@ void GizmoPickup_CollectCoin(WORLDINFO *world, NUVEC *position, i32 type_index, 
                     ++object->player.coin_packet->multiplier;
                 }
                 object->player.coin_packet->multiplier_time = 0.5f;
-                score = message.score;
             }
         }
         if (object->player.powerup_time > 0.0f) {

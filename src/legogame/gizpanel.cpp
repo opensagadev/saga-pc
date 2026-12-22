@@ -746,12 +746,17 @@ void GizPanel_MoveCode(WORLDINFO *world, GAMEOBJECT *object, i32 use) {
     if (object->player.use_cooldown > 0.0f) {
         object->player.use_cooldown -= FRAMETIME;
     }
+    i8 context = object->player.character_context;
     PanelStormActive = 0;
     PanelDroidActive = 0;
     PanelBountyHunterActive = 0;
-    if (object->player.character_context == CHARACTER_CONTEXT_INTERFACE && object->player.grapple != NULL) {
+    if (context == CHARACTER_CONTEXT_INTERFACE && object->player.grapple != NULL) {
         if (object->character_model->model_data_b[object->player.context_animation] == NULL ||
             AnimPlaying(&object->anim_packet, object->player.context_animation, 1, 0) != NULL) {
+            i32 set_flag = 0;
+            if ((object->player.flags_e20 & 0x1000) == 0) {
+                set_flag = 1;
+            }
             object->player.context_hover_target_y += FRAMETIME;
             if (object->player.context_hover_target_y > 1.0f) {
                 object->player.context_hover_target_y = 1.0f;
@@ -762,8 +767,11 @@ void GizPanel_MoveCode(WORLDINFO *world, GAMEOBJECT *object, i32 use) {
                 object->player.panel->flags &= (u8)~PANEL_IN_USE;
                 object->player.panel->flags |= PANEL_USED;
                 object->player.grapple = NULL;
+                if ((object->player.flags_e20 & 0x1000) == 0) {
+                    set_flag = 1;
+                }
             }
-            if ((object->player.flags_e20 & 0x1000) == 0) {
+            if (set_flag != 0) {
                 object->player.flags_e20 |= 0x1000;
             }
         } else {
@@ -805,8 +813,8 @@ void GizPanel_MoveCode(WORLDINFO *world, GAMEOBJECT *object, i32 use) {
         }
         return;
     }
-    if (object->player.character_context != CHARACTER_CONTEXT_NONE && object->player.character_context != CHARACTER_CONTEXT_LAND_JUMP &&
-        object->player.character_context != CHARACTER_CONTEXT_LAND_JUMP_2 && !objInNetWaitContext(object, 0x0b)) {
+    if (context != CHARACTER_CONTEXT_NONE && context != CHARACTER_CONTEXT_LAND_JUMP && context != CHARACTER_CONTEXT_LAND_JUMP_2 &&
+        !objInNetWaitContext(object, 0x0b)) {
         return;
     }
     panel = GizPanel_FindNearest(WORLD, &object->position, object, &distance, 1);

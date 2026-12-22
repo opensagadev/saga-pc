@@ -12529,10 +12529,8 @@ extern "C" {
         TERRAIN_SKIN_STREAM *cursor;
         TERRAIN_POLYGON_INFO *source;
         TERRAIN_POLYGON_INFO *polygon;
-        NUVEC *p;
         NUVEC transformed;
-        NUVEC a;
-        NUVEC b;
+        NUVEC4 vertices[4];
         i32 count;
         i32 vertex;
         f32 z;
@@ -12573,24 +12571,24 @@ extern "C" {
                 pmin_x = pmin_y = pmin_z = 123456789.0f;
                 *polygon = *source;
                 pmax_x = pmax_y = pmax_z = -123456789.0f;
-                for (p = &polygon->vertices[vertex]; vertex >= 0; --vertex, --p) {
-                    *p = *TerrainSkin(&transformed, info, &source->vertices[SkinFlipTab[vertex + info->vertex_order * 4]], -1.0f,
-                                      info->mode);
-                    p->x = p->x - info->matrix->m30;
-                    p->y = p->y - info->matrix->m31;
-                    p->z = p->z - info->matrix->m32;
-                    z = p->z;
-                    if (p->x < min_x) {
-                        min_x = p->x;
+                for (; vertex >= 0; --vertex) {
+                    polygon->vertices[vertex] = *TerrainSkin(
+                        &transformed, info, &source->vertices[SkinFlipTab[vertex + info->vertex_order * 4]], -1.0f, info->mode);
+                    polygon->vertices[vertex].x = polygon->vertices[vertex].x - info->matrix->m30;
+                    polygon->vertices[vertex].y = polygon->vertices[vertex].y - info->matrix->m31;
+                    polygon->vertices[vertex].z = polygon->vertices[vertex].z - info->matrix->m32;
+                    z = polygon->vertices[vertex].z;
+                    if (polygon->vertices[vertex].x < min_x) {
+                        min_x = polygon->vertices[vertex].x;
                     }
-                    if (p->x > max_x) {
-                        max_x = p->x;
+                    if (polygon->vertices[vertex].x > max_x) {
+                        max_x = polygon->vertices[vertex].x;
                     }
-                    if (p->y < min_y) {
-                        min_y = p->y;
+                    if (polygon->vertices[vertex].y < min_y) {
+                        min_y = polygon->vertices[vertex].y;
                     }
-                    if (p->y > max_y) {
-                        max_y = p->y;
+                    if (polygon->vertices[vertex].y > max_y) {
+                        max_y = polygon->vertices[vertex].y;
                     }
                     if (z < min_z) {
                         min_z = z;
@@ -12598,17 +12596,17 @@ extern "C" {
                     if (z > max_z) {
                         max_z = z;
                     }
-                    if (p->x < pmin_x) {
-                        pmin_x = p->x;
+                    if (polygon->vertices[vertex].x < pmin_x) {
+                        pmin_x = polygon->vertices[vertex].x;
                     }
-                    if (p->x > pmax_x) {
-                        pmax_x = p->x;
+                    if (polygon->vertices[vertex].x > pmax_x) {
+                        pmax_x = polygon->vertices[vertex].x;
                     }
-                    if (p->y < pmin_y) {
-                        pmin_y = p->y;
+                    if (polygon->vertices[vertex].y < pmin_y) {
+                        pmin_y = polygon->vertices[vertex].y;
                     }
-                    if (p->y > pmax_y) {
-                        pmax_y = p->y;
+                    if (polygon->vertices[vertex].y > pmax_y) {
+                        pmax_y = polygon->vertices[vertex].y;
                     }
                     if (z < pmin_z) {
                         pmin_z = z;
@@ -12624,19 +12622,19 @@ extern "C" {
                 polygon->max_y = pmax_y + (f64)0.05f;
                 polygon->max_z = pmax_z + (f64)0.05f;
                 if (source->normals[1].y < 65535.0) {
-                    a.x = polygon->vertices[1].x - polygon->vertices[3].x;
-                    a.y = polygon->vertices[1].y - polygon->vertices[3].y;
-                    a.z = polygon->vertices[1].z - polygon->vertices[3].z;
-                    b.x = polygon->vertices[2].x - polygon->vertices[3].x;
-                    b.y = polygon->vertices[2].y - polygon->vertices[3].y;
-                    b.z = polygon->vertices[2].z - polygon->vertices[3].z;
+                    vertices[0].x = polygon->vertices[1].x - polygon->vertices[3].x;
+                    vertices[0].y = polygon->vertices[1].y - polygon->vertices[3].y;
+                    vertices[0].z = polygon->vertices[1].z - polygon->vertices[3].z;
+                    vertices[1].x = polygon->vertices[2].x - polygon->vertices[3].x;
+                    vertices[1].y = polygon->vertices[2].y - polygon->vertices[3].y;
+                    vertices[1].z = polygon->vertices[2].z - polygon->vertices[3].z;
                     {
                         NUVEC cross;
                         f32 length;
                         f32 inverse;
-                        cross.x = a.y * b.z - a.z * b.y;
-                        cross.y = a.z * b.x - a.x * b.z;
-                        cross.z = a.x * b.y - a.y * b.x;
+                        cross.x = vertices[0].y * vertices[1].z - vertices[0].z * vertices[1].y;
+                        cross.y = vertices[0].z * vertices[1].x - vertices[1].z * vertices[0].x;
+                        cross.z = vertices[0].x * vertices[1].y - vertices[1].x * vertices[0].y;
                         polygon->normals[1] = cross;
                         length = NuFsqrt(polygon->normals[1].x * polygon->normals[1].x + polygon->normals[1].y * polygon->normals[1].y +
                                          polygon->normals[1].z * polygon->normals[1].z);
@@ -12646,19 +12644,19 @@ extern "C" {
                         polygon->normals[1].z = polygon->normals[1].z * inverse;
                     }
                 }
-                a.x = polygon->vertices[2].x - polygon->vertices[0].x;
-                a.y = polygon->vertices[2].y - polygon->vertices[0].y;
-                a.z = polygon->vertices[2].z - polygon->vertices[0].z;
-                b.x = polygon->vertices[1].x - polygon->vertices[0].x;
-                b.y = polygon->vertices[1].y - polygon->vertices[0].y;
-                b.z = polygon->vertices[1].z - polygon->vertices[0].z;
+                vertices[0].x = polygon->vertices[2].x - polygon->vertices[0].x;
+                vertices[0].y = polygon->vertices[2].y - polygon->vertices[0].y;
+                vertices[0].z = polygon->vertices[2].z - polygon->vertices[0].z;
+                vertices[1].x = polygon->vertices[1].x - polygon->vertices[0].x;
+                vertices[1].y = polygon->vertices[1].y - polygon->vertices[0].y;
+                vertices[1].z = polygon->vertices[1].z - polygon->vertices[0].z;
                 {
                     NUVEC cross;
                     f32 length;
                     f32 inverse;
-                    cross.x = a.y * b.z - a.z * b.y;
-                    cross.y = a.z * b.x - a.x * b.z;
-                    cross.z = a.x * b.y - a.y * b.x;
+                    cross.x = vertices[0].y * vertices[1].z - vertices[0].z * vertices[1].y;
+                    cross.y = vertices[0].z * vertices[1].x - vertices[1].z * vertices[0].x;
+                    cross.z = vertices[0].x * vertices[1].y - vertices[1].x * vertices[0].y;
                     polygon->normals[0] = cross;
                     length = NuFsqrt(polygon->normals[0].x * polygon->normals[0].x + polygon->normals[0].y * polygon->normals[0].y +
                                      polygon->normals[0].z * polygon->normals[0].z);

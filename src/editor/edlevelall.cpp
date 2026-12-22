@@ -1317,14 +1317,14 @@ static inline void VuMtxRotateX(VuMtx &matrix, i32 angle) {
     f32 y1 = matrix.matrix.m11;
     f32 y2 = matrix.matrix.m21;
     f32 y3 = matrix.matrix.m31;
-    matrix.matrix.m01 = y0 * cosine - matrix.matrix.m02 * sine;
-    matrix.matrix.m02 = matrix.matrix.m02 * cosine + y0 * sine;
-    matrix.matrix.m11 = y1 * cosine - matrix.matrix.m12 * sine;
-    matrix.matrix.m12 = matrix.matrix.m12 * cosine + y1 * sine;
-    matrix.matrix.m21 = y2 * cosine - matrix.matrix.m22 * sine;
-    matrix.matrix.m22 = matrix.matrix.m22 * cosine + y2 * sine;
-    matrix.matrix.m31 = y3 * cosine - matrix.matrix.m32 * sine;
-    matrix.matrix.m32 = matrix.matrix.m32 * cosine + y3 * sine;
+    matrix.matrix.m01 = (y0 * cosine) - (matrix.matrix.m02 * sine);
+    matrix.matrix.m02 = (matrix.matrix.m02 * cosine) + (y0 * sine);
+    matrix.matrix.m11 = (y1 * cosine) - (matrix.matrix.m12 * sine);
+    matrix.matrix.m12 = (matrix.matrix.m12 * cosine) + (y1 * sine);
+    matrix.matrix.m21 = (y2 * cosine) - (matrix.matrix.m22 * sine);
+    matrix.matrix.m22 = (matrix.matrix.m22 * cosine) + (y2 * sine);
+    matrix.matrix.m31 = (y3 * cosine) - (matrix.matrix.m32 * sine);
+    matrix.matrix.m32 = (matrix.matrix.m32 * cosine) + (y3 * sine);
 }
 
 static inline void VuMtxRotateY(VuMtx &matrix, i32 angle) {
@@ -8987,10 +8987,11 @@ void SceneObjectHelper::SubRender() {
 /* Sets both tangents to a tenth of the neighbour-to-neighbour vector; a
  * spline that drops onto the terrain lowers them by 10. */
 void SplineKnot::Smooth() {
-    VuVec before;
     VuVec after;
+    VuVec before;
     VuVec centre;
     __declspec(align(16)) VuVec delta;
+    SplineObject *spline_knot;
     before.x = 0.0f;
     before.y = 0.0f;
     before.z = 0.0f;
@@ -9031,17 +9032,18 @@ void SplineKnot::Smooth() {
     before.x = delta.x * 0.1f;
     before.y = delta.y * 0.1f;
     before.z = delta.z * 0.1f;
-    after.x = before.x + centre.x;
     after.y = before.y + centre.y;
+    after.x = before.x + centre.x;
     after.z = before.z + centre.z;
     before.x = centre.x - before.x;
     before.y = centre.y - before.y;
     before.z = centre.z - before.z;
-    if (spline != NULL) {
-        if (spline->drop) {
+    spline_knot = spline;
+    if (spline_knot != NULL) {
+        if (spline_knot->drop) {
             after.y = after.y - 10.0;
         }
-        if (spline->drop) {
+        if (spline_knot->drop) {
             before.y = before.y - 10.0;
         }
     }
@@ -10154,8 +10156,8 @@ void ClassEditor::UpdateSelectedObjects(EdInputContext &input) {
     ClassObjectListEntry *next;
     for (entry = selected_objects.first; entry != NULL; entry = next) {
         EdClassInterface *object_interface = entry->ed_class->object_interface;
-        void *selected = entry->object;
         next = entry->next;
+        void *selected = entry->object;
         void *object = object_interface->GetNextObject(NULL);
         while (object != NULL && object != selected) {
             object = object_interface->GetNextObject(object);
@@ -10196,7 +10198,7 @@ void ClassEditor::UpdateSelectedObjects(EdInputContext &input) {
     }
     if (input.GetPress(20) != 0.0f) {
         void *current = entry->object;
-        void *previous = NULL;
+        void *previous;
         i32 steps = 0;
         do {
             if (Editable(current, entry->ed_class, -1)) {

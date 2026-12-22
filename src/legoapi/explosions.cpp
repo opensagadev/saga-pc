@@ -82,6 +82,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
     i32 i;
     i32 count;
     i32 hit_character = 0;
+    i32 vulnerable;
     i32 damage;
     u32 hit_type;
     NUVEC position;
@@ -150,7 +151,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
             if ((explosion->flags & EXPLOSION_KNOCKBACK) != 0) {
                 x = object->collision_position.x - explosion->position.x;
                 z = object->collision_position.z - explosion->position.z;
-                if (z == 0.0f && x == 0.0f) {
+                if (x == 0.0f && z == 0.0f) {
                     x = qrand() * (1.0f / 65535.0f) - 0.5;
                     z = qrand() * (1.0f / 65535.0f) - 0.5;
                 }
@@ -172,62 +173,60 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
                 continue;
             }
             if (explosion->owner != NULL && !(Arcade_GetMode(NULL) == 0 && (explosion->flags & 0x10010) != 0)) {
-                if (((object->player_index == -1 && explosion->owner->player_index == -1) ||
-                     (object->player_index != -1 && explosion->owner->player_index != -1 && target->player.shield_scale != 1.0f)) &&
-                    ((explosion->owner->flags_1f8 ^ object->flags_1f8) & 1) == 0) {
+                if (((object->player_index != -1 || explosion->owner->player_index == -1) &&
+                     (object->player_index == -1 || (explosion->owner->player_index != -1 && target->player.shield_scale != 1.0f)) &&
+                     ((explosion->owner->flags_1f8 ^ object->flags_1f8) & 1) == 0)) {
                     continue;
                 }
             }
             explosion->hit_identity_mask[0] |= object->collision_identity_mask[0];
             explosion->hit_identity_mask[1] |= object->collision_identity_mask[1];
+            vulnerable = 1;
             if ((f64)target->player.shield_scale >= (f64)0.99f) {
                 ObjHitShield(explosion->owner, target, target->player.shield_hitpoints, NULL);
                 if ((explosion->flags & EXPLOSION_KILLS) == 0) {
-                    hit_character = 1;
-                    continue;
+                    vulnerable = 0;
                 }
             }
-            if (CannotKill(target)) {
-                hit_character = 1;
-                continue;
-            }
-            if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && Player_HasInvincibility(target)) {
-                damage = 0;
-            } else if ((explosion->flags & EXPLOSION_KILLS_NON_BOSS) != 0 && (target->portal_flags & APIOBJECT_BOSS) == 0) {
-                damage = -1;
-            } else if ((explosion->flags & EXPLOSION_KILLS) != 0 && (target->portal_flags & APIOBJECT_BOSS) == 0 &&
-                       target->current_hp > 0) {
-                damage = -1;
-            } else {
-                damage = explosion->damage;
-            }
-            source = explosion->owner;
-            if (source == NULL) {
-                if (explosion->player_index == 0) {
-                    source = Player[0];
-                } else if (explosion->player_index == 1) {
-                    source = Player[1];
+            if (vulnerable != 0 && CannotKill(target) == 0) {
+                if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && Player_HasInvincibility(target)) {
+                    damage = 0;
+                } else if ((explosion->flags & EXPLOSION_KILLS_NON_BOSS) != 0 && (target->portal_flags & APIOBJECT_BOSS) == 0) {
+                    damage = -1;
+                } else if ((explosion->flags & EXPLOSION_KILLS) != 0 && (target->portal_flags & APIOBJECT_BOSS) == 0 &&
+                           target->current_hp > 0) {
+                    damage = -1;
+                } else {
+                    damage = explosion->damage;
                 }
-            }
-            hit_flags = explosion->hit_flags | OBJHIT_EXPLOSION;
-            if ((explosion->flags & EXPLOSION_TRANSFORM) != 0) {
-                hit_flags |= 0x4000;
-            }
-            if (ObjHitObj(source, target, damage, hit_flags, 0, 1) == 2) {
-                if (source != NULL) {
-                    NewRumble(source->player.pad->bound_pad, 0.5f, 0);
-                }
-                ++explosion->kill_count;
-                if ((explosion->flags & EXPLOSION_TRANSFORM) != 0 && (explosion->player_index == 0 || explosion->player_index == 1) &&
-                    Arcade != 0) {
-                    if (object->player_slot == 0 || object->player_slot == 1) {
-                        Arcade_PlayerKilled(object->player_slot == 0, 0);
-                    } else if (object->player_index == -1) {
-                        Arcade_AIKilled(explosion->player_index);
+                source = explosion->owner;
+                if (source == NULL) {
+                    if (explosion->player_index == 0) {
+                        source = Player[0];
+                    } else if (explosion->player_index == 1) {
+                        source = Player[1];
                     }
                 }
+                hit_flags = explosion->hit_flags | OBJHIT_EXPLOSION;
+                if ((explosion->flags & EXPLOSION_TRANSFORM) != 0) {
+                    hit_flags |= 0x4000;
+                }
+                if (ObjHitObj(source, target, damage, hit_flags, 0, 1) == 2) {
+                    if (source != NULL) {
+                        NewRumble(source->player.pad->bound_pad, 0.5f, 0);
+                    }
+                    ++explosion->kill_count;
+                    if ((explosion->flags & EXPLOSION_TRANSFORM) != 0 && (explosion->player_index == 0 || explosion->player_index == 1) &&
+                        Arcade != 0) {
+                        if (object->player_slot == 0 || object->player_slot == 1) {
+                            Arcade_PlayerKilled(object->player_slot == 0, 0);
+                        } else if (object->player_index == -1) {
+                            Arcade_AIKilled(explosion->player_index);
+                        }
+                    }
+                }
+                Explosion_Feedback(explosion);
             }
-            Explosion_Feedback(explosion);
             hit_character = 1;
         }
     }

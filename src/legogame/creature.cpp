@@ -4666,6 +4666,7 @@ void DrawGameObjectsDraw(i32 pass) {
     GAMEOBJECT *object;
     i32 index;
     u8 drawn;
+    CHARACTER_MODEL_LAYERS *model;
 
     EnableShadowMapRendering(0);
     object = Obj;
@@ -4676,10 +4677,10 @@ void DrawGameObjectsDraw(i32 pass) {
             }
             continue;
         }
-        CHARACTER_MODEL_LAYERS *model = object->character_model;
-        NUMTX *tertiary_matrix = object->reflection_active != 0 ? &object->draw_tertiary_mtx : NULL;
-        NUMTX *secondary_matrix = (object->flags_ef0 & 0x20000) != 0 ? &object->draw_secondary_mtx : NULL;
-        drawn = (u8)GameDrawCharacterModel(model, &object->anim_packet, &object->transform, secondary_matrix, tertiary_matrix,
+        model = object->character_model;
+        drawn = (u8)GameDrawCharacterModel(model, &object->anim_packet, &object->transform,
+                                           (object->flags_ef0 & 0x20000) != 0 ? &object->draw_secondary_mtx : NULL,
+                                           object->reflection_active != 0 ? &object->draw_tertiary_mtx : NULL,
                                            object->player.locator_matrices, object, object->layer_mask);
         object->model_draw_result = drawn;
         object->player.locators_updated = drawcharactermodel_locatorsupdated;

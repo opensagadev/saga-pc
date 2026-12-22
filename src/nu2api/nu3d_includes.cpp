@@ -11276,16 +11276,19 @@ extern "C" {
     }
 
     void NuHtmlHLineGraph(char *title, i32 width, i32 height, i32 *values, i32 count, i32 maximum, char **labels) {
-        char text[256];
         f32 width_f;
         i32 quarter_width;
+        char text[256];
+        i32 maximum_local = maximum;
         i32 tick_width;
         i32 label_width;
+        i32 row;
         f32 scale;
         i32 quarter;
         i32 tick;
         i32 next_value;
-        i32 row;
+        i32 count_local = count;
+        double percent;
         sprintf(text,
                 "<TABLE bgColor=white height=16 width=%d cellSpacing=0 cellPadding=\"1\" "
                 "border=1><TR><TD><Center>%s</Center></TD></TR></TABLE>\r\n",
@@ -11301,16 +11304,17 @@ extern "C" {
         width_f = (f32)width;
         quarter_width = (i32)(width_f * 0.88f * 0.25);
         label_width = (i32)(width_f * 0.12f);
-        tick_width = (i32)(quarter_width / 600.0 * 100.0);
-        scale = (f32)(quarter_width * 4) / maximum;
+        percent = quarter_width / 600.0 * 100.0;
+        tick_width = (i32)(percent);
+        scale = (f32)(quarter_width * 4) / maximum_local;
         sprintf(text,
                 "<TD width=\"%d%%%%\" bgColor=gray Align=right><DIV style=\"FONT-SIZE: 10pt; WIDTH: "
                 "10pt;\">%d</DIV></TD>\r\n",
                 12, 0);
         NuHtmlWrite(text);
         setpoint((f32)values[0] * scale);
-        setnextpoint(values[0] * scale, 8.0f);
-        quarter = maximum / 4;
+        setnextpoint((f32)values[0] * scale, 8.0f);
+        quarter = maximum_local / 4;
         next_value = 1;
         for (tick = 1; tick <= 4; ++tick) {
             sprintf(text,
@@ -11321,7 +11325,7 @@ extern "C" {
         }
         sprintf(text, "</TD></tr></TABLE>");
         NuHtmlWrite(text);
-        for (row = 0; row < count; ++row) {
+        for (row = 0; row < count_local; ++row) {
             i32 line;
             sprintf(text,
                     "<TABLE  BORDER=0 CELLPADDING=0 CELLSPACING=0><TD width=\"12%%%%\" height=30 bgColor=lightgrey> "
@@ -11336,7 +11340,7 @@ extern "C" {
                 if (getnextdatapoint(&value, &delta) < 0) {
                     setnextpoint((f32)values[next_value++] * scale, 17.0f);
                     getnextdatapoint(&value, &delta);
-                    if (row + 1 == count) {
+                    if (row + 1 == count_local) {
                         dx = 0.0f;
                     }
                 }
@@ -13370,15 +13374,17 @@ extern "C" void NuRndrGradRect2diZ(i32 x, i32 y, i32 width, i32 height, u32 *col
 void NuRndrSphereMtx(NUMTX *matrix, i32 colour, i32 segments, NUMTL *material) {
     f32 step = (f32)(65536.0 / segments);
     f32 theta = 0.0f;
+    f32 angle;
+    f32 radius;
     i32 ring;
     i32 i;
     NuPrim3DBegin(15, 5, material, matrix);
     for (ring = 0; ring < segments / 2; ++ring) {
         f32 sin_theta = NuTrigTable[((i32)theta >> 1) & 0x7fff];
         f32 cos_theta = NuTrigTable[((i32)(theta + 16384.0) >> 1) & 0x7fff];
-        f32 angle = 0.0f;
+        angle = 0.0f;
         for (i = 0; i <= segments; ++i) {
-            f32 radius = NuTrigTable[((i32)angle >> 1) & 0x7fff];
+            radius = NuTrigTable[((i32)angle >> 1) & 0x7fff];
             NuRndrPrimSetColourLocal(colour);
             NuRndrPrimPosition(radius * sin_theta, NuTrigTable[((i32)(angle + 16384.0) >> 1) & 0x7fff], radius * cos_theta);
             angle += step;
@@ -13388,9 +13394,9 @@ void NuRndrSphereMtx(NUMTX *matrix, i32 colour, i32 segments, NUMTL *material) {
     NuPrim3DEnd();
     theta = step;
     for (ring = 1; ring < segments / 2; ++ring) {
-        f32 radius = NuTrigTable[((i32)theta >> 1) & 0x7fff];
+        radius = NuTrigTable[((i32)theta >> 1) & 0x7fff];
         f32 y = NuTrigTable[((i32)(theta + 16384.0) >> 1) & 0x7fff];
-        f32 angle = 0.0f;
+        angle = 0.0f;
         NuPrim3DBegin(15, 5, material, matrix);
         for (i = 0; i <= segments; ++i) {
             NuRndrPrimSetColourLocal(colour);
@@ -21129,22 +21135,10 @@ extern "C" {
         if (NuPortalDebugEnabled == 0) {
             return;
         }
-        rays[0].x = minimum->x * zx;
-        rays[0].y = minimum->y * zy;
-        rays[0].z = 1.0f;
-        NuVecMtxRotate(&rays[0], &rays[0], &global_camera.mtx);
-        rays[1].x = minimum->x * zx;
-        rays[1].y = maximum->y * zy;
-        rays[1].z = 1.0f;
-        NuVecMtxRotate(&rays[1], &rays[1], &global_camera.mtx);
-        rays[2].x = maximum->x * zx;
-        rays[2].y = maximum->y * zy;
-        rays[2].z = 1.0f;
-        NuVecMtxRotate(&rays[2], &rays[2], &global_camera.mtx);
-        rays[3].x = maximum->x * zx;
-        rays[3].y = minimum->y * zy;
-        rays[3].z = 1.0f;
-        NuVecMtxRotate(&rays[3], &rays[3], &global_camera.mtx);
+        NuCameraRayCast(&rays[0], minimum->x, minimum->y);
+        NuCameraRayCast(&rays[1], minimum->x, maximum->y);
+        NuCameraRayCast(&rays[2], maximum->x, maximum->y);
+        NuCameraRayCast(&rays[3], maximum->x, minimum->y);
         for (i = 0; i < 4; ++i) {
             NuPlnLine3(&portal->plane, &NuPortalWorldCamera, &rays[i], &corners[i]);
         }
@@ -22334,8 +22328,8 @@ void DrawAlphaImage(i32 rows, i32 cols, NUMTL *material, i32 use_pixel_offsets, 
     f32 y0 = 0.0f * inv_col * 2.0f - 1.0f;
     f32 y_start = y0;
     f32 x1 = inv_row * 2.0f - 1.0f;
-    f32 step_x = inv_row * 2.0f;
     f32 step_y = inv_col * 2.0f;
+    f32 step_x = inv_row * 2.0f;
     f32 near_scale = parameters->near_scale * 128.0f;
     f32 far_scale = parameters->far_scale * 128.0f;
     f32 near_angle = parameters->near_angle / 180.0f;
@@ -22343,7 +22337,7 @@ void DrawAlphaImage(i32 rows, i32 cols, NUMTL *material, i32 use_pixel_offsets, 
     f32 scale_delta = far_scale - near_scale;
     f32 angle_delta = far_angle - near_angle;
     RENDER_POST_VIEWPORT_PREFIX saved_prefix = RenderPostViewportPrefix;
-    __declspec(align(16)) NUCAMERA camera;
+    NUCAMERA camera;
     static f32 pixelOffsetX = 0;
     static f32 pixelOffsetY = 0;
     static i32 first = 1;
@@ -22391,7 +22385,7 @@ void DrawAlphaImage(i32 rows, i32 cols, NUMTL *material, i32 use_pixel_offsets, 
         const i32 strip_row = row > 0;
         NuPrim2DBegin(13, 7, material);
         for (col = 0; col < cols; ++col) {
-            NUVEC4 direction;
+            __declspec(align(16)) NUVEC4 direction;
             u32 colour;
             i32 alpha;
             f32 brightness;

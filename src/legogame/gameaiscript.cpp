@@ -7061,8 +7061,8 @@ extern "C" i32 Action_CnxController(struct AISYS *sys, struct AISCRIPTPROCESS *p
                     is_on = 1;
                     value = match + 8;
                 } else {
-                    flag_target = &off_flags;
                     is_on = 0;
+                    flag_target = &off_flags;
                     value = match + 9;
                 }
                 if (NuStrIStr(params[index], "OBSTACLE_OPEN") != NULL) {

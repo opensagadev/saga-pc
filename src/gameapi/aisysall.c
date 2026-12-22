@@ -4655,8 +4655,8 @@ void AISysGetPathPosEx(AISYS *system, NUVEC *position, AIPATHINFO *info, AIPATH 
                                                               &info->path->nodes[connection->node_indices[1]].position, position, NULL);
                         if (distance < *nearest_distance_squared) {
                             *nearest_distance_squared = distance;
-                            saved_connection = candidate;
                             saved_path = info->path;
+                            saved_connection = candidate;
                         }
                     }
                 }
@@ -6758,12 +6758,14 @@ void FindAIDirectionedRandomPointOnNetwork2D(AIPACKET *packet, NUVEC *position, 
     AIPATHNODE *end;
     AIPATHNODE *junction;
     NUVEC delta;
+    f32 projection;
     f32 along;
     f32 best_dot;
     i32 best_index;
     i32 count;
     i32 i;
     f32 fraction;
+    f32 ratio;
     f32 radius;
 
     if (connection == NULL) {
@@ -6775,8 +6777,8 @@ void FindAIDirectionedRandomPointOnNetwork2D(AIPACKET *packet, NUVEC *position, 
     if (flags & 2) {
         distance *= connection->horizontal_distance;
     }
-    along = (position->z - start->position.z) * delta.z + (position->x - start->position.x) * delta.x;
-    distance += along;
+    projection = (position->z - start->position.z) * delta.z + (position->x - start->position.x) * delta.x;
+    distance += projection;
     if (distance > connection->horizontal_distance || distance < 0.0f) {
         best_dot = -FLT_MAX;
         best_index = -1;
@@ -6814,8 +6816,8 @@ void FindAIDirectionedRandomPointOnNetwork2D(AIPACKET *packet, NUVEC *position, 
             AIPathDirectionXZ(&delta, &start->position, &end->position, connection->horizontal_distance);
         }
     }
-    fraction = distance / connection->horizontal_distance;
-    fraction = MIN(MAX(fraction, 0.0f), 1.0f);
+    ratio = distance / connection->horizontal_distance;
+    fraction = MIN(MAX(ratio, 0.0f), 1.0f);
     along = connection->horizontal_distance * fraction;
     radius = end->radius * fraction + start->radius * (1.0f - fraction);
     if (flags & 1) {
@@ -11712,7 +11714,6 @@ void AIScriptProcess(AISYS *system, APIOBJECT *object, AIPACKET *packet, AISCRIP
         while (processor->action_node != NULL) {
             action = processor->action_node;
             if (action->definition != NULL && action->definition->eval_fn != NULL) {
-                first_time = 0;
                 if ((processor->flags & AISCRIPTPROCESS_NEW_ACTION) != 0) {
                     processor->action_data_1 = 0;
                     processor->action_data_2 = 0;
@@ -11738,6 +11739,8 @@ void AIScriptProcess(AISYS *system, APIOBJECT *object, AIPACKET *packet, AISCRIP
                     if (action->definition->replicate_on_first_action != 0) {
                         AINetReplicateAction(action, packet);
                     }
+                } else {
+                    first_time = 0;
                 }
                 if (action->definition->eval_fn(system, processor, packet, action->params, action->param_count, first_time, elapsed) == 0) {
                     break;

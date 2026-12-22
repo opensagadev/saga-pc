@@ -1181,7 +1181,6 @@ i32 OutSideSplineArea(NUVEC *position, NUGSPLINE *spline, NUVEC *edge_end, NUVEC
     {
         NUVEC next_point;
         NUVEC previous_point;
-        NUVEC end_point;
         NUVEC start_point;
         i32 previous;
         i32 next;
@@ -1209,15 +1208,14 @@ i32 OutSideSplineArea(NUVEC *position, NUGSPLINE *spline, NUVEC *edge_end, NUVEC
         bz = previous_point.z - position->z;
         next_distance = ax * ax + az * az;
         previous_distance = bx * bx + bz * bz;
-        if (previous_distance <= next_distance) {
-            end_point = closest;
-            start_point = previous_point;
-        } else {
-            end_point = next_point;
+        if (next_distance < previous_distance) {
             start_point = closest;
+            closest = next_point;
+        } else {
+            start_point = previous_point;
         }
         if (edge_end != NULL) {
-            *edge_end = end_point;
+            *edge_end = closest;
         }
         if (edge_start != NULL) {
             *edge_start = start_point;

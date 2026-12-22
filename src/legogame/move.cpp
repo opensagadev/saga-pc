@@ -457,6 +457,7 @@ f32 GetVehicleHoverHeight(GAMEOBJECT *object, f32 *separation_offset) {
     f32 offset;
     f32 correction;
     f32 adjusted_height;
+    i32 separate;
 
     if (object->hover_height_override != MoveSplineRunSpeedSentinel) {
         height = object->hover_height_override;
@@ -469,17 +470,23 @@ f32 GetVehicleHoverHeight(GAMEOBJECT *object, f32 *separation_offset) {
         }
     }
 
-    if (WORLD->current_level == SPEEDERCHASEA_LDATA
-            ? disable_narrow_socks == 0 && object->player_index != -1 && object->movement_spline_position.spline == NULL &&
-                  Player[0] != NULL && Player[0]->player.takeover_source != NULL && Player[0]->id == id_SPEEDERBIKE && Player[1] != NULL &&
-                  Player[1]->player.takeover_source != NULL && Player[1]->id == id_SPEEDERBIKE
-            : (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && Player[0] != NULL &&
-                  (Player[0]->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0 &&
-                  ((Player[0]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 ||
-                   Player[0]->player.character_context == CHARACTER_CONTEXT_DROP_OUT) &&
-                  Player[1] != NULL && (Player[1]->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0 &&
-                  ((Player[1]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 ||
-                   Player[1]->player.character_context == CHARACTER_CONTEXT_DROP_OUT)) {
+    separate = 0;
+    if (WORLD->current_level == SPEEDERCHASEA_LDATA) {
+        if (disable_narrow_socks == 0 && object->player_index != -1 && object->movement_spline_position.spline == NULL &&
+            Player[0] != NULL && Player[0]->player.takeover_source != NULL && Player[0]->id == (u16)id_SPEEDERBIKE && Player[1] != NULL &&
+            Player[1]->player.takeover_source != NULL && Player[1]->id == (u16)id_SPEEDERBIKE) {
+            separate = 1;
+        }
+    } else if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && Player[0] != NULL &&
+               (Player[0]->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0 &&
+               ((Player[0]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 ||
+                Player[0]->player.character_context == CHARACTER_CONTEXT_DROP_OUT) &&
+               Player[1] != NULL && (Player[1]->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0 &&
+               ((Player[1]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 ||
+                Player[1]->player.character_context == CHARACTER_CONTEXT_DROP_OUT)) {
+        separate = 1;
+    }
+    if (separate) {
         combined_height = (f32)((Player[1]->bounds_half_height + Player[0]->bounds_half_height) * 0.6000000238418579);
         combined_radius = Player[1]->bounds_radius + Player[0]->bounds_radius;
         outer_distance = (f32)(NuTimeBarColumnStep * combined_radius);
@@ -501,14 +508,17 @@ f32 GetVehicleHoverHeight(GAMEOBJECT *object, f32 *separation_offset) {
             correction = 0.0f;
         }
         if (object == Player[0]) {
-            adjusted_height = height + offset;
+            height = height + offset;
             if (separation_offset != NULL) {
                 *separation_offset = offset;
             }
-        } else if (separation_offset != NULL) {
-            *separation_offset = -offset;
+        } else {
+            height = height - offset;
+            if (separation_offset != NULL) {
+                *separation_offset = -offset;
+            }
         }
-        height = correction + adjusted_height;
+        height = correction + height;
     } else if (separation_offset != NULL) {
         *separation_offset = 0.0f;
     }
@@ -5758,7 +5768,8 @@ static void ForceGlowCode(GAMEOBJECT *object, i32 model) {
                 return;
             }
             NuSpecialGetRadius(&animation->special, &object->player.glow_position, &object->player.glow_radius);
-            NuVecMtxTransformVU0(&object->player.glow_position, &object->player.glow_position, NuSpecialGetDrawMtx(&animation->special));
+            NUMTX *matrix = NuSpecialGetDrawMtx(&animation->special);
+            NuVecMtxTransformVU0(&object->player.glow_position, &object->player.glow_position, matrix);
             object->player.glow_model = (i16)model;
             object->player.glow_radius *= scale;
             if (animation->force_data != NULL) {
@@ -10596,10 +10607,10 @@ static void DeactivatedCode(GAMEOBJECT *object) {
         }
     }
     object->player.context_duration = object->player.context_duration + FRAMETIME;
-    elapsed = object->player.context_duration;
     if (playing != NULL) {
         if (object->player.context_animation == ACTION_DEACTIVATE) {
-            if (AnimDuration(object->id, 0x81, 0.0f, 0.0f, 1) <= elapsed) {
+            elapsed = object->player.context_duration;
+            if (AnimDuration((i16)object->id, 0x81, 0.0f, 0.0f, 1) <= elapsed) {
                 if (object->character_model->model_data_b[0x41] == NULL) {
                     ActivatePlayer(object);
                     return;
@@ -10610,10 +10621,12 @@ static void DeactivatedCode(GAMEOBJECT *object) {
                 }
                 object->player.context_duration = 0.0f;
             }
-        } else if ((object->character_model->animation_configs[object->player.context_animation]->flags & CHARANIM_CYCLE) == 0 &&
-                   AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1) <= elapsed) {
-            ActivatePlayer(object);
-            return;
+        } else if ((object->character_model->animation_configs[object->player.context_animation]->flags & CHARANIM_CYCLE) == 0) {
+            elapsed = object->player.context_duration;
+            if (AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1) <= elapsed) {
+                ActivatePlayer(object);
+                return;
+            }
         }
     }
     if (object->player.context_timer != 1000000000.0 && object->player.context_duration > object->player.context_timer) {

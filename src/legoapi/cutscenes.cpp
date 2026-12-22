@@ -841,14 +841,15 @@ extern "C" {
             }
             buf->void_ptr = mark;
         }
-        if (sys->count <= 0) {
-            buf->void_ptr = initial;
-            return NULL;
+        if (sys->count > 0) {
+            sys->records = reinterpret_cast<CUTINFO **>(buf->void_ptr);
+            i32 record_bytes = sys->count * 4;
+            PCByteCopy(sys->records, entries, record_bytes);
+            buf->addr = (buf->addr + record_bytes * sys->count + 3) & ~3U;
+            return sys;
         }
-        sys->records = reinterpret_cast<CUTINFO **>(buf->void_ptr);
-        PCByteCopy(sys->records, entries, sys->count * 4);
-        buf->addr = (buf->addr + sys->count * 4 * sys->count + 3) & ~3U;
-        return sys;
+        buf->void_ptr = initial;
+        return NULL;
     }
 }
 

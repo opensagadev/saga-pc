@@ -521,9 +521,8 @@ void Player_ToggleCharacter(GAMEOBJECT *object, i32 direction, i32 sound) {
             if (left == 0 && right == 0) {
                 object->player.input_toggle_hold_time = TOGGLEHOLDTIME;
             } else {
-                hold_time = object->player.input_toggle_hold_time - FRAMETIME;
-                object->player.input_toggle_hold_time = hold_time;
-                if (hold_time <= 0.0f) {
+                object->player.input_toggle_hold_time -= FRAMETIME;
+                if (object->player.input_toggle_hold_time <= 0.0f) {
                     object->player.input_toggle_hold_time = TOGGLEREPEATTIME;
                 } else {
                     right = 0;
