@@ -21217,7 +21217,7 @@ extern "C" {
                 }
             }
             emission_time = emission_interval + key->emission_epoch;
-            while (emission_time < now + debris_time_increment && ++emission < 100) {
+            while (emission_time < (now + debris_time_increment) && ++emission < 100) {
                 transitions = 0;
                 while (emission_time >= key->emission_end_time && key->emission_time <= emission_time && ++transitions < 100) {
                     pause = 0.0f;
