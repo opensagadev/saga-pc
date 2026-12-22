@@ -3821,6 +3821,11 @@ void APIMenuDrawMemCardSlots(MENU *menu, f32 y) {
             }
             lastslot = menu->selected_column;
         }
+    }
+    if (SAVESLOTS <= 3) {
+        first = 0;
+        last = SAVESLOTS - 1;
+    } else {
         first = menu->selected_column - 1;
         if (slideleft != 0) {
             --first;
@@ -3829,22 +3834,18 @@ void APIMenuDrawMemCardSlots(MENU *menu, f32 y) {
         if (slideright != 0) {
             ++last;
         }
-    } else {
-        first = 0;
-        last = SAVESLOTS - 1;
     }
     if (SAVESLOTS <= 6) {
         count = SAVESLOTS;
     } else {
         count = memcard_slotsused;
     }
-    slot = first;
     if (SAVESLOTS <= 3) {
         x = (SAVESLOTS - 1) * -0.25;
     } else {
         x = 0.0 - (menu->selected_column - first) * 0.5 - slideright * 0.5 / 10.0 + slideleft * 0.5 / 10.0;
     }
-    for (; slot <= last; ++slot, x += 0.5) {
+    for (slot = first; slot <= last; ++slot, x += 0.5) {
         highlight = menu->selected_row == menu->first_row && menu->selected_column == slot && slideleft == 0 && slideright == 0;
         if (slot < 0 || slot > menu->last_column) {
             continue;
