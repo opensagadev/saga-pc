@@ -1357,13 +1357,14 @@ i16 id_SPEEDERBIKESNOW = -1;
 u8 aicreature_sets_alive[16] = {0};
 
 extern "C" void HothBattle_ManageBackgroundCreatures(void) {
+    HOTHBATTLE_MELEE_s *battle = &melee;
     u8 wave_types = 0;
     AILOCATORSET *set = AIPathFindLocatorSet(WORLD->ai_sys, "spawn");
     if (NOAICREATURES != 0) {
         return;
     }
-    for (i32 type = 0; type < melee.creature_count; ++type) {
-        i16 id = melee.waves[type].character_id;
+    for (i32 type = 0; type < battle->creature_count; ++type) {
+        i16 id = battle->waves[type].character_id;
         if (id == id_PROBEDROID) {
             wave_types |= 1;
         } else if (id == id_SPEEDERBIKESNOW) {
@@ -1398,7 +1399,7 @@ extern "C" void HothBattle_ManageBackgroundCreatures(void) {
 
     i32 last = -1;
     for (i32 index = 5; index >= 0; --index) {
-        GAMEOBJECT *object = melee.background_creatures[index];
+        GAMEOBJECT *object = battle->background_creatures[index];
         if (object == NULL) {
             continue;
         }
@@ -1407,10 +1408,10 @@ extern "C" void HothBattle_ManageBackgroundCreatures(void) {
                 last = index;
             }
         } else if (last == -1) {
-            melee.background_creatures[index] = NULL;
+            battle->background_creatures[index] = NULL;
         } else {
-            melee.background_creatures[index] = melee.background_creatures[last];
-            melee.background_creatures[last] = NULL;
+            battle->background_creatures[index] = battle->background_creatures[last];
+            battle->background_creatures[last] = NULL;
             --last;
         }
     }
@@ -1421,17 +1422,17 @@ extern "C" void HothBattle_ManageBackgroundCreatures(void) {
         if (spawn == NULL) {
             return;
         }
-        melee.background_creatures[last + 1] =
+        battle->background_creatures[last + 1] =
             AddDynamicCreature(id_ATST_LOWRES, &spawn->position, spawn->rotation, "rider", &spawn->path_info, NULL, 1, NULL, NULL, 0, 3);
-        if (melee.background_creatures[last + 1] == NULL) {
+        if (battle->background_creatures[last + 1] == NULL) {
             return;
         }
-        melee.background_creatures[last + 1]->portal_flags |= APIOBJECT_CAN_SHOOT_OBSTRUCTIONS;
+        battle->background_creatures[last + 1]->portal_flags |= APIOBJECT_CAN_SHOOT_OBSTRUCTIONS;
         i32 count = set->locator_count;
-        for (i32 index = 0; index < count && melee.background_creatures[last + 1] != NULL; ++index) {
+        for (i32 index = 0; index < count && battle->background_creatures[last + 1] != NULL; ++index) {
             if (&WORLD->ai_sys->locators[set->locator_entries[index]] == spawn) {
-                melee.background_creatures[last + 1]->ai_packet.locator = &WORLD->ai_sys->locators[set->locator_entries[index]];
-                set->assigned[index] = melee.background_creatures[last + 1]->object_id;
+                battle->background_creatures[last + 1]->ai_packet.locator = &WORLD->ai_sys->locators[set->locator_entries[index]];
+                set->assigned[index] = battle->background_creatures[last + 1]->object_id;
                 break;
             }
         }
@@ -1442,46 +1443,50 @@ extern "C" void HothBattle_ManageBackgroundCreatures(void) {
 __declspec(align(16)) KEEP_SCREEN_PLANE PlayPlane[6] = {0};
 
 i32 SpawnMeleeCreatureType(i32 type) {
+    HOTHBATTLE_MELEE_s *battle = &melee;
     i32 index;
     i32 slot;
     i32 attempts;
-    f32 radius = apicharsys->char_data[melee.waves[type].character_id].collision_radius;
+    f32 radius;
     AILOCATOR *locator;
     GAMEOBJECT *object;
     NUVEC offset;
-    for (index = 0; index < melee.waves[type].active_count; ++index) {
-        if (melee.waves[type].character_id != id_ATAT && melee.waves[type].creatures[index] != NULL &&
-            melee.waves[type].creatures[index]->offscreen_time > 5.0f) {
-            KillGameObject(melee.waves[type].creatures[index], KILL_REASON_REMOVED, 0);
-            melee.waves[type].creatures[index] = NULL;
-            --melee.waves[type].active_count;
+    radius = apicharsys->char_data[battle->waves[type].character_id].collision_radius;
+    for (index = 0; index < battle->waves[type].active_count; ++index) {
+        if (battle->waves[type].character_id != id_ATAT && battle->waves[type].creatures[index] != NULL &&
+            battle->waves[type].creatures[index]->offscreen_time > 5.0f) {
+            KillGameObject(battle->waves[type].creatures[index], KILL_REASON_REMOVED, 0);
+            battle->waves[type].creatures[index] = NULL;
+            --battle->waves[type].active_count;
         }
     }
-    while (melee.waves[type].remaining_count > melee.waves[type].active_count) {
-        if (melee.waves[type].active_count >= 4) {
+    while (battle->waves[type].remaining_count > battle->waves[type].active_count) {
+        if (battle->waves[type].active_count >= 4) {
             break;
         }
+        attempts = 50;
         slot = -1;
         locator = NULL;
-        attempts = 50;
         for (index = 0; index < 4 && slot == -1; ++index) {
-            if (melee.waves[type].creatures[index] == NULL) {
+            if (battle->waves[type].creatures[index] == NULL) {
                 slot = index;
             }
         }
         if (slot == -1) {
             return 0;
         }
-        if (melee.waves[type].character_id == id_ATAT && melee.waves[type].active_count == 0) {
-            object = GetNamedGameObject(WORLD->ai_sys, "ATAT_EDIT");
-            melee.waves[type].creatures[slot] = object;
-            if (object != NULL && object->dead == 0 && (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0) {
-                ++melee.waves[type].active_count;
-                continue;
+        if (battle->waves[type].character_id == id_ATAT) {
+            if (battle->waves[type].active_count == 0) {
+                object = GetNamedGameObject(WORLD->ai_sys, "ATAT_EDIT");
+                battle->waves[type].creatures[slot] = object;
+                if (object != NULL && object->dead == 0 && (object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) != 0) {
+                    ++battle->waves[type].active_count;
+                    continue;
+                }
+                battle->waves[type].creatures[slot] = NULL;
             }
-            melee.waves[type].creatures[slot] = NULL;
+            locator = NULL;
         }
-        locator = NULL;
         while (locator == NULL && attempts > 0) {
             --attempts;
             locator = getSpawnLocator(5.0f, "spawn");
@@ -1501,18 +1506,18 @@ i32 SpawnMeleeCreatureType(i32 type) {
         offset.x = (f32)(((f64)NuFloatRand(&GAMERAND) + 1.0) * radius * 8.0);
         NuVecRotateY(&offset, &offset, qrand());
         NuVecAdd(&offset, &offset, &locator->position);
-        if (melee.waves[type].character_id == id_ATAT) {
-            object = AddDynamicCreature(melee.waves[type].character_id, &locator->position, locator->rotation, melee.waves[type].name,
+        if (battle->waves[type].character_id == id_ATAT) {
+            object = AddDynamicCreature(battle->waves[type].character_id, &locator->position, locator->rotation, battle->waves[type].name,
                                         &locator->path_info, NULL, 1, NULL, NULL, 0, 0);
         } else {
-            object = AddDynamicCreature(melee.waves[type].character_id, &offset, locator->rotation, melee.waves[type].name,
+            object = AddDynamicCreature(battle->waves[type].character_id, &offset, locator->rotation, battle->waves[type].name,
                                         &locator->path_info, NULL, 1, NULL, NULL, 0, 0);
         }
         if (object == NULL) {
             return 0;
         }
-        melee.waves[type].creatures[slot] = object;
-        ++melee.waves[type].active_count;
+        battle->waves[type].creatures[slot] = object;
+        ++battle->waves[type].active_count;
         object->ai_packet.locator = locator;
     }
     return 1;
