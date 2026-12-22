@@ -14544,22 +14544,27 @@ extern "C" {
 
     i32 HitWallSpline() {
         f32 time;
-        f32 hit = 0.0f;
+        f32 swept_time;
+        f32 hit;
         NUVEC normal;
         NUVEC edge;
-        f32 temp;
+        f32 delta_x;
+        f32 delta_z;
         f32 absolute_x;
         f32 absolute_z;
+        f32 reverse_x;
+        f32 reverse_z;
         f32 distance;
         f32 root;
         NUVEC closest;
-        if (WallSplCount == 0) {
-            return hit;
-        }
         normal.y = 0.0f;
+        if (WallSplCount == 0) {
+            return 0;
+        }
+        hit = 0.0f;
         for (i32 i = 0; i < WallSplCount; i += 2) {
-            if (!(NU_FABS_COPY(TerI->position.x - WallSplList[i].position.x, temp, absolute_x) < 64.0f &&
-                  NU_FABS_COPY(TerI->position.z - WallSplList[i].position.z, temp, absolute_z) < 64.0f)) {
+            if (!(NU_FABS_COPY(TerI->position.x - WallSplList[i].position.x, delta_x, absolute_x) < 64.0f &&
+                  NU_FABS_COPY(TerI->position.z - WallSplList[i].position.z, delta_z, absolute_z) < 64.0f)) {
                 continue;
             }
             normal.x = WallSplList[i + 1].position.z - WallSplList[i].position.z;
@@ -14571,23 +14576,21 @@ extern "C" {
             const f32 start_distance = (TerI->position.x - WallSplList[i].position.x) * normal.x +
                                        (TerI->position.z - WallSplList[i].position.z) * normal.z - TerI->collision_radius;
             if ((end_distance < 0.0f || start_distance < 0.0f) && start_distance > -TerI->collision_radius) {
-                f32 x;
-                f32 z;
                 edge.x = WallSplList[i + 1].position.x - WallSplList[i].position.x;
                 edge.z = WallSplList[i + 1].position.z - WallSplList[i].position.z;
                 if (start_distance < 0.0f) {
                     time = start_distance;
-                    x = (TerI->position.x - normal.x * start_distance) - normal.x * TerI->collision_radius;
-                    z = (TerI->position.z - normal.z * start_distance) - normal.z * TerI->collision_radius;
+                    closest.x = (TerI->position.x - normal.x * start_distance) - normal.x * TerI->collision_radius;
+                    closest.z = (TerI->position.z - normal.z * start_distance) - normal.z * TerI->collision_radius;
                 } else {
                     time = start_distance / (start_distance - end_distance);
-                    x = (TerI->movement.x * time + TerI->position.x) - normal.x * TerI->collision_radius;
-                    z = (TerI->movement.z * time + TerI->position.z) - normal.z * TerI->collision_radius;
+                    closest.x = (TerI->movement.x * time + TerI->position.x) - normal.x * TerI->collision_radius;
+                    closest.z = (TerI->movement.z * time + TerI->position.z) - normal.z * TerI->collision_radius;
                 }
-                f32 side = (x - WallSplList[i].position.x) * edge.x + (z - WallSplList[i].position.z) * edge.z;
-                if (side >= -0.00005f) {
-                    side = -edge.x * (x - WallSplList[i + 1].position.x) - (z - WallSplList[i + 1].position.z) * edge.z;
-                    if (side >= -0.00005f && time < TerI->hit_time) {
+                distance = (closest.x - WallSplList[i].position.x) * edge.x + (closest.z - WallSplList[i].position.z) * edge.z;
+                if (distance >= -0.00005f) {
+                    root = -edge.x * (closest.x - WallSplList[i + 1].position.x) - (closest.z - WallSplList[i + 1].position.z) * edge.z;
+                    if (root >= -0.00005f && time < TerI->hit_time) {
                         if (start_distance > 0.0f) {
                             TerI->hit_type = TERRAIN_HIT_TYPE_FACE;
                         } else {
@@ -14607,14 +14610,14 @@ extern "C" {
                     }
                 }
             }
-            if (!(NU_FABS_COPY(WallSplList[i].position.x - TerI->position.x, temp, absolute_x) < 64.0f &&
-                  NU_FABS_COPY(WallSplList[i].position.z - TerI->position.z, temp, absolute_z) < 64.0f)) {
+            if (!(NU_FABS_COPY(WallSplList[i].position.x - TerI->position.x, delta_x, reverse_x) < 64.0f &&
+                  NU_FABS_COPY(WallSplList[i].position.z - TerI->position.z, delta_z, reverse_z) < 64.0f)) {
                 continue;
             }
+            distance = (TerI->collision_radius + 0.005f + TerI->horizontal_movement_length) *
+                       (TerI->collision_radius + 0.005f + TerI->horizontal_movement_length);
             if (!(((WallSplList[i].position.x - TerI->position.x) * (WallSplList[i].position.x - TerI->position.x) +
-                   (WallSplList[i].position.z - TerI->position.z) * (WallSplList[i].position.z - TerI->position.z)) <
-                  ((TerI->collision_radius + 0.005f + TerI->horizontal_movement_length) *
-                   (TerI->collision_radius + 0.005f + TerI->horizontal_movement_length)))) {
+                   (WallSplList[i].position.z - TerI->position.z) * (WallSplList[i].position.z - TerI->position.z)) < distance)) {
                 continue;
             }
             edge.x = TerI->movement.x;
@@ -14635,16 +14638,16 @@ extern "C" {
                     if (distance >= -0.0005f &&
                         distance * distance <= TerI->movement.x * TerI->movement.x + TerI->movement.z * TerI->movement.z) {
                         root = NuFsqrt(TerI->movement.x * TerI->movement.x + TerI->movement.z * TerI->movement.z);
-                        time = TerrainDivideNonzeroPC(distance, root);
-                        if (time < 0.0f) {
-                            time = 0.0f;
+                        swept_time = TerrainDivideNonzeroPC(distance, root);
+                        if (swept_time < 0.0f) {
+                            swept_time = 0.0f;
                         }
-                        if (time < TerI->hit_time) {
+                        if (swept_time < TerI->hit_time) {
                             normal.x = edge.x * distance + TerI->position.x - WallSplList[i].position.x;
                             normal.z = distance * edge.z + TerI->position.z - WallSplList[i].position.z;
                             NuVecNorm(&normal, &normal);
                             TerI->hit_type = 1;
-                            TerI->hit_time = time;
+                            TerI->hit_time = swept_time;
                             TerrWallInfo = 1;
                             TerI->movement_normal.x = normal.x;
                             TerI->movement_normal.y = normal.y;
