@@ -17620,14 +17620,16 @@ extern "C" {
     i32 FindPlatInst(i32 instance) {
         TERRAIN_SET *terrain;
         i32 index;
-        i32 result = -1;
-        if (instance != -1) {
-            terrain = CurrentTerrain;
-            for (index = 0; index < terrain->max_platforms; ++index) {
-                if (terrain->platforms[index].scene_object != NULL && terrain->platforms[index].scene_object_index == instance) {
-                    result = index;
-                    break;
-                }
+        i32 result;
+        if (instance == -1) {
+            return -1;
+        }
+        result = -1;
+        terrain = CurrentTerrain;
+        for (index = 0; index < terrain->max_platforms; ++index) {
+            if (terrain->platforms[index].scene_object != NULL && terrain->platforms[index].scene_object_index == instance) {
+                result = index;
+                break;
             }
         }
         return result;
@@ -21829,16 +21831,11 @@ extern "C" {
         i32 item;
         i32 extra;
         i32 interval;
-        i32 instance;
-        f32 impulse;
-        f32 spring;
-        f32 damping;
+        i32 max_version = 6;
         char name[20];
         char discarded_name[16];
         NUVEC discarded_position;
         nuhspecial_s special;
-        TERRAIN_SET *terrain;
-        TERRAIN_PLATFORM *platform;
         page = -1;
         for (index = 0; index < 8; ++index) {
             if (!edanim_page_used[index]) {
@@ -21850,154 +21847,129 @@ extern "C" {
             return -1;
         }
         EdFileSetMedia(1);
-        if (!EdFileOpen(path, 0)) {
-            return -1;
-        }
-        EdFileSetReadWrongEndianess(1);
-        version = EdFileReadInt();
-        if (version > 6) {
+        if (EdFileOpen(path, 0)) {
+            EdFileSetReadWrongEndianess(1);
+            version = EdFileReadInt();
+            if (version > max_version) {
+                EdFileSetReadWrongEndianess(0);
+                EdFileClose();
+                return -1;
+            }
+            count = EdFileReadInt();
+            if (count + edanim_params_used > 64) {
+                count = 64 - edanim_params_used;
+            }
+            slot = 0;
+            for (index = 0; index < count; ++index) {
+                while (AnimParams[slot].instance_id != -1 && slot < 64) {
+                    ++slot;
+                }
+                if (slot < 64) {
+                    EdFileRead(name, 20);
+                    AnimParams[slot].instance_id = edanimLookupSpecial(name, scene);
+                    AnimParams[slot].effect_count = EdFileReadInt();
+                    if (version >= 2) {
+                        AnimParams[slot].sound_count = EdFileReadInt();
+                    } else {
+                        AnimParams[slot].sound_count = 0;
+                    }
+                    AnimParams[slot].control_mode = EdFileReadInt();
+                    AnimParams[slot].control_switch = EdFileReadInt();
+                    AnimParams[slot].control_distance = EdFileReadFloat();
+                    AnimParams[slot].switch_delay = EdFileReadFloat();
+                    extra = 0;
+                    if (AnimParams[slot].effect_count > 8) {
+                        extra = 8 - AnimParams[slot].effect_count;
+                        AnimParams[slot].effect_count = 8;
+                    }
+                    for (item = 0; item < AnimParams[slot].effect_count; ++item) {
+                        EdFileRead(AnimParams[slot].effect_names[item], 16);
+                        AnimParams[slot].effect_ids[item] = -1;
+                        if (version < 5) {
+                            interval = EdFileReadInt();
+                            if (interval > 0) {
+                                AnimParams[slot].effect_intervals[item] = interval * 60;
+                            } else if (interval < 0) {
+                                AnimParams[slot].effect_intervals[item] = -60 / interval;
+                            } else {
+                                AnimParams[slot].effect_intervals[item] = 0;
+                            }
+                        } else {
+                            AnimParams[slot].effect_intervals[item] = version == 5 ? (i32)EdFileReadFloat() : EdFileReadInt();
+                        }
+                        AnimParams[slot].effect_flags[item] = EdFileReadInt();
+                        EdFileReadNuVec((NUVEC *)AnimParams[slot].effect_positions[item]);
+                        if (version >= 3) {
+                            AnimParams[slot].effect_angles[item] = EdFileReadShort();
+                            AnimParams[slot].effect_angle_ranges[item] = EdFileReadShort();
+                        } else {
+                            AnimParams[slot].effect_angles[item] = 0;
+                            AnimParams[slot].effect_angle_ranges[item] = 0;
+                        }
+                    }
+                    for (item = 0; item < extra; ++item) {
+                        EdFileRead(discarded_name, 16);
+                        EdFileReadInt();
+                        EdFileReadInt();
+                        EdFileReadNuVec(&discarded_position);
+                        if (version >= 3) {
+                            EdFileReadShort();
+                            EdFileReadShort();
+                        }
+                    }
+                    AnimParams[slot].previous_time = 0.99f;
+                    if (version >= 2) {
+                        extra = 0;
+                        if (AnimParams[slot].sound_count > 8) {
+                            extra = 8 - AnimParams[slot].sound_count;
+                            AnimParams[slot].sound_count = 8;
+                        }
+                        for (item = 0; item < AnimParams[slot].sound_count; ++item) {
+                            EdFileRead(AnimParams[slot].sound_names[item], 16);
+                            AnimParams[slot].sound_ids[item] = -1;
+                            AnimParams[slot].sound_flags[item] = EdFileReadInt();
+                            AnimParams[slot].sound_values[item] = EdFileReadFloat();
+                            EdFileReadNuVec(&AnimParams[slot].sound_positions[item]);
+                        }
+                        for (item = 0; item < extra; ++item) {
+                            EdFileRead(discarded_name, 16);
+                            EdFileReadInt();
+                            EdFileReadFloat();
+                            EdFileReadNuVec(&discarded_position);
+                        }
+                    }
+                    NuGScnGetSpecial(&special, scene, AnimParams[slot].instance_id);
+                    AnimParams[slot].platform_id = FindPlatInst(NuSpecialGetInstanceix(&special));
+                    if (version >= 4) {
+                        AnimParams[slot].bounce_impulse = EdFileReadFloat();
+                        AnimParams[slot].bounce_spring = EdFileReadFloat();
+                        AnimParams[slot].bounce_damping = EdFileReadFloat();
+                    } else {
+                        AnimParams[slot].bounce_impulse = 0;
+                        AnimParams[slot].bounce_spring = 0;
+                        AnimParams[slot].bounce_damping = 0;
+                    }
+                    if (AnimParams[slot].platform_id != -1) {
+                        PlatInstBounce(AnimParams[slot].platform_id, AnimParams[slot].bounce_impulse, AnimParams[slot].bounce_spring,
+                                       AnimParams[slot].bounce_damping);
+                    }
+                    AnimParams[slot].page = (i8)page;
+                    ++edanim_params_used;
+                }
+            }
             EdFileSetReadWrongEndianess(0);
             EdFileClose();
-            return -1;
+            edanim_page_used[page] = 1;
+            edanim_page_scene[page] = scene;
+            edbits_anim_page = page;
+            edanim_next_param = slot;
+            edanim_particle_mode = 0;
+            edanim_nearest = -1;
+            edanim_nearest_param_id = -1;
+            edanimDetermineNearestAnim(1.0f);
+            return page;
         }
-        count = EdFileReadInt();
-        if (count + edanim_params_used > 64) {
-            count = 64 - edanim_params_used;
-        }
-        slot = 0;
-        for (index = 0; index < count; ++index) {
-            while (AnimParams[slot].instance_id != -1 && slot < 64) {
-                ++slot;
-            }
-            if (slot >= 64) {
-                continue;
-            }
-            EdFileRead(name, 20);
-            AnimParams[slot].instance_id = edanimLookupSpecial(name, scene);
-            AnimParams[slot].effect_count = EdFileReadInt();
-            if (version >= 2) {
-                AnimParams[slot].sound_count = EdFileReadInt();
-            } else {
-                AnimParams[slot].sound_count = 0;
-            }
-            AnimParams[slot].control_mode = EdFileReadInt();
-            AnimParams[slot].control_switch = EdFileReadInt();
-            AnimParams[slot].control_distance = EdFileReadFloat();
-            AnimParams[slot].switch_delay = EdFileReadFloat();
-            extra = 0;
-            if (AnimParams[slot].effect_count > 8) {
-                extra = 8 - AnimParams[slot].effect_count;
-                AnimParams[slot].effect_count = 8;
-            }
-            for (item = 0; item < AnimParams[slot].effect_count; ++item) {
-                EdFileRead(AnimParams[slot].effect_names[item], 16);
-                AnimParams[slot].effect_ids[item] = -1;
-                if (version < 5) {
-                    interval = EdFileReadInt();
-                    if (interval > 0) {
-                        AnimParams[slot].effect_intervals[item] = interval * 60;
-                    } else if (interval < 0) {
-                        AnimParams[slot].effect_intervals[item] = -60 / interval;
-                    } else {
-                        AnimParams[slot].effect_intervals[item] = 0;
-                    }
-                } else {
-                    AnimParams[slot].effect_intervals[item] = version == 5 ? (i32)EdFileReadFloat() : EdFileReadInt();
-                }
-                AnimParams[slot].effect_flags[item] = EdFileReadInt();
-                EdFileReadNuVec((NUVEC *)AnimParams[slot].effect_positions[item]);
-                if (version >= 3) {
-                    AnimParams[slot].effect_angles[item] = EdFileReadShort();
-                    AnimParams[slot].effect_angle_ranges[item] = EdFileReadShort();
-                } else {
-                    AnimParams[slot].effect_angles[item] = 0;
-                    AnimParams[slot].effect_angle_ranges[item] = 0;
-                }
-            }
-            for (item = 0; item < extra; ++item) {
-                EdFileRead(discarded_name, 16);
-                EdFileReadInt();
-                EdFileReadInt();
-                EdFileReadNuVec(&discarded_position);
-                if (version >= 3) {
-                    EdFileReadShort();
-                    EdFileReadShort();
-                }
-            }
-            AnimParams[slot].previous_time = 0.99f;
-            extra = 0;
-            if (version >= 2) {
-                if (AnimParams[slot].sound_count > 8) {
-                    extra = 8 - AnimParams[slot].sound_count;
-                    AnimParams[slot].sound_count = 8;
-                }
-                for (item = 0; item < AnimParams[slot].sound_count; ++item) {
-                    EdFileRead(AnimParams[slot].sound_names[item], 16);
-                    AnimParams[slot].sound_ids[item] = -1;
-                    AnimParams[slot].sound_flags[item] = EdFileReadInt();
-                    AnimParams[slot].sound_values[item] = EdFileReadFloat();
-                    EdFileReadNuVec(&AnimParams[slot].sound_positions[item]);
-                }
-            }
-            for (item = 0; item < extra; ++item) {
-                EdFileRead(discarded_name, 16);
-                EdFileReadInt();
-                EdFileReadFloat();
-                EdFileReadNuVec(&discarded_position);
-            }
-            NuGScnGetSpecial(&special, scene, AnimParams[slot].instance_id);
-            instance = NuSpecialGetInstanceix(&special);
-            AnimParams[slot].platform_id = -1;
-            terrain = CurrentTerrain;
-            if (instance != -1) {
-                for (item = 0; item < terrain->max_platforms; ++item) {
-                    platform = &terrain->platforms[item];
-                    if (platform->scene_object != NULL && platform->scene_object_index == instance) {
-                        AnimParams[slot].platform_id = item;
-                        break;
-                    }
-                }
-            }
-            if (version >= 4) {
-                AnimParams[slot].bounce_impulse = EdFileReadFloat();
-                AnimParams[slot].bounce_spring = EdFileReadFloat();
-                AnimParams[slot].bounce_damping = EdFileReadFloat();
-            } else {
-                AnimParams[slot].bounce_impulse = 0;
-                AnimParams[slot].bounce_spring = 0;
-                AnimParams[slot].bounce_damping = 0;
-            }
-            /* PlatInstBounce(platform_id, impulse, spring, damping), expanded in place: the arguments are
-               copied first and CurrentTerrain is re-read for every store. */
-            if (AnimParams[slot].platform_id != -1) {
-                item = AnimParams[slot].platform_id;
-                impulse = AnimParams[slot].bounce_impulse;
-                spring = AnimParams[slot].bounce_spring;
-                damping = AnimParams[slot].bounce_damping;
-                if (item >= 0 && item < CurrentTerrain->max_platforms) {
-                    if (CurrentTerrain->platforms[item].bounce_impulse == 0.0f) {
-                        CurrentTerrain->platforms[item].bounce_offset = 0.0f;
-                        CurrentTerrain->platforms[item].bounce_velocity = 0.0f;
-                    }
-                    CurrentTerrain->platforms[item].bounce_impulse = impulse;
-                    CurrentTerrain->platforms[item].bounce_spring = spring;
-                    CurrentTerrain->platforms[item].bounce_damping = damping;
-                }
-            }
-            AnimParams[slot].page = (i8)page;
-            ++edanim_params_used;
-        }
-        EdFileSetReadWrongEndianess(0);
-        EdFileClose();
-        edanim_page_used[page] = 1;
-        edanim_page_scene[page] = scene;
-        edbits_anim_page = page;
-        edanim_next_param = slot;
-        edanim_particle_mode = 0;
-        edanim_nearest = -1;
-        edanim_nearest_param_id = -1;
-        edanimDetermineNearestAnim(1.0f);
-        return page;
+        return -1;
     }
 
     NUMTL *edanim_mtl_zoff = 0;
