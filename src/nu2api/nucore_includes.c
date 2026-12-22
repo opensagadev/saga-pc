@@ -595,21 +595,20 @@ typedef union REG {
 } REG;
 
 // Shift the next control bit into `bit`; the marker bit refills the buffer from the next input byte.
-#define NUPP_GET_BIT()                                                                                                                     \
-    do {                                                                                                                                   \
-        bits.l <<= 1;                                                                                                                      \
-        bit.l = bits.l >> 8;                                                                                                               \
-        bit.l &= 1;                                                                                                                        \
-        bits.l &= 0xff;                                                                                                                    \
-        if (bits.l == 0) {                                                                                                                 \
-            bits.l = *src.bP;                                                                                                              \
-            src.bP++;                                                                                                                      \
-            bits.l <<= 1;                                                                                                                  \
-            bits.l += bit.l;                                                                                                               \
-            bit.l = bits.l >> 8;                                                                                                           \
-            bit.l &= 1;                                                                                                                    \
-        }                                                                                                                                  \
-    } while (0)
+static void NuPPGetBit(REG *bits, REG *bit, REG *src) {
+    bits->l <<= 1;
+    bit->l = bits->l >> 8;
+    bit->l &= 1;
+    bits->l &= 0xff;
+    if (bits->l == 0) {
+        bits->l = *src->bP;
+        src->bP++;
+        bits->l <<= 1;
+        bits->l += bit->l;
+        bit->l = bits->l >> 8;
+        bit->l &= 1;
+    }
+}
 
 // RNC method 2 decoder; the header is skipped since NuPPLoadBuffer already knows the sizes.
 void NuPPUnpack(void *source, void *destination) {
@@ -675,21 +674,21 @@ void NuPPUnpack(void *source, void *destination) {
         }
         length.l = 2;
         distance.l = 0;
-        NUPP_GET_BIT();
+        NuPPGetBit(&bits, &bit, &src);
         if (bit.l == 0) {
-            NUPP_GET_BIT();
+            NuPPGetBit(&bits, &bit, &src);
             length.l = length.l * 2 + bit.l;
-            NUPP_GET_BIT();
+            NuPPGetBit(&bits, &bit, &src);
             if (bit.l != 0) {
                 length.l--;
-                NUPP_GET_BIT();
+                NuPPGetBit(&bits, &bit, &src);
                 length.l = length.l * 2 + bit.l;
                 temp.l = length.l - 9;
                 if (temp.l == 0) {
                     // Literal run of 12..72 bytes copied in groups of four.
                     length.l = 3;
                     do {
-                        NUPP_GET_BIT();
+                        NuPPGetBit(&bits, &bit, &src);
                         distance.l = distance.l * 2 + bit.l;
                         length.l--;
                     } while (length.L >= 0);
@@ -711,17 +710,17 @@ void NuPPUnpack(void *source, void *destination) {
                 }
             }
         } else {
-            NUPP_GET_BIT();
+            NuPPGetBit(&bits, &bit, &src);
             if (bit.l == 0) {
                 goto copy_match;
             }
             length.l = 3;
-            NUPP_GET_BIT();
+            NuPPGetBit(&bits, &bit, &src);
             if (bit.l != 0) {
                 length.l = *src.bP;
                 src.bP++;
                 if (length.l == 0) {
-                    NUPP_GET_BIT();
+                    NuPPGetBit(&bits, &bit, &src);
                     if (bit.l != 0) {
                         continue;
                     }
@@ -738,16 +737,16 @@ void NuPPUnpack(void *source, void *destination) {
                 length.l += 8;
             }
         }
-        NUPP_GET_BIT();
+        NuPPGetBit(&bits, &bit, &src);
         if (bit.l != 0) {
-            NUPP_GET_BIT();
+            NuPPGetBit(&bits, &bit, &src);
             distance.l = distance.l * 2 + bit.l;
-            NUPP_GET_BIT();
+            NuPPGetBit(&bits, &bit, &src);
             if (bit.l != 0) {
-                NUPP_GET_BIT();
+                NuPPGetBit(&bits, &bit, &src);
                 distance.l = distance.l * 2 + bit.l;
                 distance.l |= 4;
-                NUPP_GET_BIT();
+                NuPPGetBit(&bits, &bit, &src);
                 if (bit.l != 0) {
                     goto swap_offset;
                 }
@@ -756,7 +755,7 @@ void NuPPUnpack(void *source, void *destination) {
             } else {
                 distance.l = 1;
             }
-            NUPP_GET_BIT();
+            NuPPGetBit(&bits, &bit, &src);
             distance.l = distance.l * 2 + bit.l;
         swap_offset:
             temp.l = distance.l << 8;
