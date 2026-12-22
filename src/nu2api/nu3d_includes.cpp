@@ -14797,11 +14797,11 @@ extern "C" void NuDisplayListBurstRndrSpecial(nuhspecial_s *handle, u32 count, N
     if (visible_count == 0) {
         return;
     }
-    PC_DISPLAY_CLIP_OBJECT *object = special->clip_objects;
-    f32 *range = special->clip_range;
-    while (*range > 0.0f && static_cast<u32>(object->material_count) <= 0) {
-        ++range;
-        ++object;
+    i32 lod = 0;
+    PC_DISPLAY_CLIP_OBJECT *object = &special->clip_objects[lod];
+    while (special->clip_range[lod] > 0.0f && static_cast<u32>(object->material_count) <= 0) {
+        ++lod;
+        object = &special->clip_objects[lod];
     }
     NUDISPLAY_LIST *scene = handle->scene->display_list;
     scene->render_flags |= 2;
@@ -14832,8 +14832,9 @@ extern "C" void NuDisplayListBurstRndrSpecial(nuhspecial_s *handle, u32 count, N
         } else {
             for (u32 i = 0; i < visible_count; ++i) {
                 NUMTX *matrix = clip != 0 ? &matrices[static_cast<u8>(visible[i])] : &matrices[i];
-                void *transform = DisplayListCreateFaceonTransformPS(buffer, matrix, scene->display_materials[list->material_id],
-                                                                     scene->items[object->item_indices[material]].next);
+                void *geometry_data = scene->items[object->item_indices[material]].next;
+                void *transform =
+                    DisplayListCreateFaceonTransformPS(buffer, matrix, scene->display_materials[list->material_id], geometry_data);
                 void *faceon = NuDisplayListPrepareFaceonPS(buffer, scene->items[object->item_indices[material]].next, matrix);
                 list->items->type = NUDLIST_FACEON_TRANSFORM;
                 list->items->id = NUDLISTITEM_CALL;
