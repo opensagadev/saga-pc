@@ -2194,45 +2194,10 @@ extern "C" void PostBlur7x7High(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod,
                 PCGraphicsEffectTextureSetFilterFields(input, 2, 2, 1);
             }
             PCGraphicsEffectTextureSetLowNibbles(input, input_lod, input_lod);
-            {
-                GRAPHICS_RENDER_TEXTURE *texture = input;
-                if (texture != NULL) {
-                    u32 *tuple = PCGraphicsEffectTextureSampler(texture);
-                    if ((u32)PCDeviceSamplerInvalidation[0][0] != tuple[0] || (u32)PCDeviceSamplerInvalidation[0][1] != tuple[1]) {
-                        PCGraphicsSetSamplerTuple(0, PCGraphicsEffectTextureSampler(texture));
-                    }
-                }
-                PCGraphicsBindEffectTexture(texture, 0);
-            }
+            Nu3dIncludesBindEffectTexture(input, 0);
             PCGraphicsDrawPostEffectQuad();
-            {
-                POST_SHADER_PROGRAM *bound = PostBlur7x7Program;
-                if (bound != NULL) {
-                    if (NuDisplayHandlerVertexShaderCache != bound->vertex_shader) {
-                        PCDeviceSetVertexShader(bound->vertex_shader);
-                        NuDisplayHandlerVertexShaderCache = bound->vertex_shader;
-                    }
-                    if (NuDisplayHandlerPixelShaderCache != bound->pixel_shader) {
-                        PCDeviceSetPixelShader(bound->pixel_shader);
-                        NuDisplayHandlerPixelShaderCache = bound->pixel_shader;
-                    }
-                } else {
-                    PCDeviceSetVertexShader(NULL);
-                    PCDeviceSetPixelShader(NULL);
-                    NuDisplayHandlerVertexShaderCache = NULL;
-                    NuDisplayHandlerPixelShaderCache = NULL;
-                }
-            }
-            {
-                GRAPHICS_RENDER_TEXTURE *texture = input;
-                if (texture != NULL) {
-                    u32 *tuple = PCGraphicsEffectTextureSampler(texture);
-                    if ((u32)PCDeviceSamplerInvalidation[0][0] != tuple[0] || (u32)PCDeviceSamplerInvalidation[0][1] != tuple[1]) {
-                        PCGraphicsSetSamplerTuple(0, PCGraphicsEffectTextureSampler(texture));
-                    }
-                }
-                PCGraphicsBindEffectTexture(texture, 0);
-            }
+            NuShaderProgramMakeCurrent(PostBlur7x7Program);
+            Nu3dIncludesBindEffectTexture(input, 0);
             if (output_height < work_height) {
                 f32 edge[4] = {1, 0, 0, 1};
                 PCDeviceSetVertexShaderConstantsF(0x80, edge, 1);
@@ -2249,24 +2214,7 @@ extern "C" void PostBlur7x7High(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod,
             PCGraphicsAttachFramebuffer(PostBlurFramebuffer, 0, output, output_lod);
             PCGraphicsBindFramebuffer(PostBlurFramebuffer);
             PCGraphicsSubmitViewport(0, 0, output_width, output_height);
-            {
-                POST_SHADER_PROGRAM *bound = program;
-                if (bound != NULL) {
-                    if (NuDisplayHandlerVertexShaderCache != bound->vertex_shader) {
-                        PCDeviceSetVertexShader(bound->vertex_shader);
-                        NuDisplayHandlerVertexShaderCache = bound->vertex_shader;
-                    }
-                    if (NuDisplayHandlerPixelShaderCache != bound->pixel_shader) {
-                        PCDeviceSetPixelShader(bound->pixel_shader);
-                        NuDisplayHandlerPixelShaderCache = bound->pixel_shader;
-                    }
-                } else {
-                    PCDeviceSetVertexShader(NULL);
-                    PCDeviceSetPixelShader(NULL);
-                    NuDisplayHandlerVertexShaderCache = NULL;
-                    NuDisplayHandlerPixelShaderCache = NULL;
-                }
-            }
+            NuShaderProgramMakeCurrent(program);
             PCDeviceSetVertexShaderConstantsF(0xa0, &vertical[0].x, 7);
             PCDeviceSetVertexShaderConstantsF(0xad, output_bias, 1);
             PCGraphicsEffectTextureSetWrapFields(output, 2, 2);
@@ -2274,16 +2222,7 @@ extern "C" void PostBlur7x7High(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod,
             PCGraphicsEffectTextureSetLowNibbles(output, output_lod, output_lod);
             PCGraphicsEffectTextureSetWrapFields(PCGraphicsPostEffectWorkTexture, 2, 2);
             PCGraphicsEffectTextureSetFilterFields(PCGraphicsPostEffectWorkTexture, 1, 1, 0);
-            {
-                GRAPHICS_RENDER_TEXTURE *texture = PCGraphicsPostEffectWorkTexture;
-                if (texture != NULL) {
-                    u32 *tuple = PCGraphicsEffectTextureSampler(texture);
-                    if ((u32)PCDeviceSamplerInvalidation[0][0] != tuple[0] || (u32)PCDeviceSamplerInvalidation[0][1] != tuple[1]) {
-                        PCGraphicsSetSamplerTuple(0, PCGraphicsEffectTextureSampler(texture));
-                    }
-                }
-                PCGraphicsBindEffectTexture(texture, 0);
-            }
+            Nu3dIncludesBindEffectTexture(PCGraphicsPostEffectWorkTexture, 0);
             PCGraphicsDrawPostEffectQuad();
             PCGraphicsFramebufferBarrier(0, 1);
             input = output;
@@ -2349,16 +2288,7 @@ extern "C" void PostBlur7x7Direct(GRAPHICS_RENDER_TEXTURE *source, i32 source_lo
                 PCGraphicsEffectTextureSetFilterFields(input, 2, 2, 1);
             }
             PCGraphicsEffectTextureSetLowNibbles(input, input_lod, input_lod);
-            {
-                GRAPHICS_RENDER_TEXTURE *texture = input;
-                if (texture != NULL) {
-                    u32 *tuple = PCGraphicsEffectTextureSampler(texture);
-                    if ((u32)PCDeviceSamplerInvalidation[0][0] != tuple[0] || (u32)PCDeviceSamplerInvalidation[0][1] != tuple[1]) {
-                        PCGraphicsSetSamplerTuple(0, PCGraphicsEffectTextureSampler(texture));
-                    }
-                }
-                PCGraphicsBindEffectTexture(texture, 0);
-            }
+            Nu3dIncludesBindEffectTexture(input, 0);
             PCDeviceSetVertexShaderConstantsF(0xa0, &horizontal[0].x, 7);
             PCDeviceSetVertexShaderConstantsF(0xad, bias, 1);
             PCGraphicsDrawPostEffectQuad();
@@ -2369,16 +2299,7 @@ extern "C" void PostBlur7x7Direct(GRAPHICS_RENDER_TEXTURE *source, i32 source_lo
             PCGraphicsEffectTextureSetWrapFields(output, 2, 2);
             PCGraphicsEffectTextureSetFilterFields(output, 1, 1, 1);
             PCGraphicsEffectTextureSetLowNibbles(output, output_lod, output_lod);
-            {
-                GRAPHICS_RENDER_TEXTURE *texture = output;
-                if (texture != NULL) {
-                    u32 *tuple = PCGraphicsEffectTextureSampler(texture);
-                    if ((u32)PCDeviceSamplerInvalidation[0][0] != tuple[0] || (u32)PCDeviceSamplerInvalidation[0][1] != tuple[1]) {
-                        PCGraphicsSetSamplerTuple(0, PCGraphicsEffectTextureSampler(texture));
-                    }
-                }
-                PCGraphicsBindEffectTexture(texture, 0);
-            }
+            Nu3dIncludesBindEffectTexture(output, 0);
             PCDeviceSetVertexShaderConstantsF(0xa0, &vertical[0].x, 7);
             PCDeviceSetVertexShaderConstantsF(0xad, output_bias, 1);
             PCGraphicsDrawPostEffectQuad();
