@@ -19811,9 +19811,14 @@ extern "C" {
 
             colour = render_data->colour;
             while ((character = *text) != 0) {
-                VUFNTCHAR *glyph = &font->glyphs[character];
                 ++text;
-                f32 glyph_width = character == 0x20 ? space_width : glyph->width * *font->x_scale;
+                VUFNTCHAR *glyph = &font->glyphs[character];
+                f32 glyph_width;
+                if (character == 0x20) {
+                    glyph_width = space_width;
+                } else {
+                    glyph_width = glyph->width * *font->x_scale;
+                }
                 f32 left;
                 f32 top;
                 f32 bottom;
@@ -19832,7 +19837,7 @@ extern "C" {
                     f32 digit_width = zero->width * *font->x_scale;
                     f32 offset = digit_width - glyph_width;
                     left = offset + x;
-                    right = left + glyph_width;
+                    right = offset + x + glyph_width;
                     glyph_width = digit_width;
                 } else {
                     left = x;
@@ -19884,7 +19889,7 @@ extern "C" {
                         NuPrim2DAddXYZ(right, bottom, 0.0f);
                     }
                 }
-                x = x + font->ic_gap * *font->x_scale + glyph_width;
+                x += font->ic_gap * *font->x_scale + glyph_width;
             }
 
             if (is_3d) {
