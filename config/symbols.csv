@@ -22556,6 +22556,7 @@ address,symbol,size,ctype
 0x00765024,??_C@_0DD@GLKNOCIH@d?3?2projects?2game_saga?2nu2api?4sag@,51,char[51]
 0x00765058,__real@404fc72b020c49ba,8,const f64
 0x00765060,_NuTimeBarLinesPerSecond,8,const f64
+0x00765060,__real@40cebb0000000000,8,const f64
 0x00765068,__real@4070680000000000,8,const f64
 0x765070,__real@3e70000020000000,8,const f64
 0x00765078,??_C@_0BH@DIPKHAJO@?$DMbody?5bgcolor?$DN?$CDC0C0C0?$DO?$AA@,23,const char[23]
