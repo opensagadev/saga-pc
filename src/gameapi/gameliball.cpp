@@ -13828,25 +13828,25 @@ extern "C" {
                     y = CurrentTerrain->groups[group_index].origin.y + surface->vertices[0].y + quotient;
                     if (surface->material[1] != 0) {
                         if (y <= position->y && y > efloor_y && facing == 1) {
-                            efloor_normal = surface->normals[0];
-                            efloor_poly = surface;
                             efloor_y = y;
+                            efloor_poly = surface;
+                            efloor_normal = surface->normals[0];
                             TerrainShadowFloorIndex = group_index;
                         } else if (position->y < y && eroof_y >= y && (y != eroof_y || surface->normals[0].y < eroof_normal.y)) {
-                            eroof_normal = surface->normals[0];
                             eroof_poly = surface;
+                            eroof_normal = surface->normals[0];
                             eroof_y = y;
                             eroof_group = group_index;
                         }
                     } else {
                         if (y <= position->y && y > floor_y && facing == 1) {
-                            floor_normal = surface->normals[0];
-                            floor_poly = surface;
                             floor_y = y;
+                            floor_poly = surface;
+                            floor_normal = surface->normals[0];
                             castnum = group_index;
                         } else if (position->y < y && roof_y >= y && (y != roof_y || surface->normals[0].y < roof_normal.y)) {
-                            roof_normal = surface->normals[0];
                             roof_poly = surface;
+                            roof_normal = surface->normals[0];
                             roof_y = y;
                             roof_group = group_index;
                         }
@@ -13898,25 +13898,25 @@ extern "C" {
                         y = CurrentTerrain->groups[group_index].origin.y + surface->vertices[3].y + quotient;
                         if (surface->material[1] != 0) {
                             if (y <= position->y && y > efloor_y && facing == 1) {
-                                efloor_normal = surface->normals[1];
                                 efloor_poly = surface;
                                 efloor_y = y;
+                                efloor_normal = surface->normals[1];
                                 TerrainShadowFloorIndex = group_index;
                             } else if (position->y < y && eroof_y >= y && (y != eroof_y || surface->normals[1].y < eroof_normal.y)) {
-                                eroof_normal = surface->normals[1];
                                 eroof_poly = surface;
+                                eroof_normal = surface->normals[1];
                                 eroof_y = y;
                                 eroof_group = group_index;
                             }
                         } else {
                             if (y <= position->y && y > floor_y && facing == 1) {
-                                floor_normal = surface->normals[1];
                                 floor_poly = surface;
                                 floor_y = y;
+                                floor_normal = surface->normals[1];
                                 castnum = group_index;
                             } else if (position->y < y && roof_y >= y && (y != roof_y || surface->normals[1].y < roof_normal.y)) {
-                                roof_normal = surface->normals[1];
                                 roof_poly = surface;
+                                roof_normal = surface->normals[1];
                                 roof_y = y;
                                 roof_group = group_index;
                             }
@@ -13928,25 +13928,25 @@ extern "C" {
                         y = CurrentTerrain->groups[group_index].origin.y + surface->vertices[0].y + quotient;
                         if (surface->material[1] != 0) {
                             if (y <= position->y && y > efloor_y && facing == 1) {
-                                efloor_normal = surface->normals[0];
                                 efloor_poly = surface;
                                 efloor_y = y;
+                                efloor_normal = surface->normals[0];
                                 TerrainShadowFloorIndex = group_index;
                             } else if (position->y < y && eroof_y >= y && (y != eroof_y || surface->normals[0].y < eroof_normal.y)) {
-                                eroof_normal = surface->normals[0];
                                 eroof_poly = surface;
+                                eroof_normal = surface->normals[0];
                                 eroof_y = y;
                                 eroof_group = group_index;
                             }
                         } else {
                             if (y <= position->y && y > floor_y && facing == 1) {
-                                floor_normal = surface->normals[0];
                                 floor_poly = surface;
                                 floor_y = y;
+                                floor_normal = surface->normals[0];
                                 castnum = group_index;
                             } else if (position->y < y && roof_y >= y && (y != roof_y || surface->normals[0].y < roof_normal.y)) {
-                                roof_normal = surface->normals[0];
                                 roof_poly = surface;
+                                roof_normal = surface->normals[0];
                                 roof_y = y;
                                 roof_group = group_index;
                             }
