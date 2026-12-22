@@ -9484,28 +9484,25 @@ static i32 antinodeEditor_InsideEllipse(EDANTINODE_s *node, NUVEC *position) {
 
     extent = node->base_radius > node->base_height ? node->base_radius : node->base_height;
     offset.x = position->x - node->position.x;
-    if (offset.x > extent || offset.x < -extent) {
-        return 0;
+    if (!(offset.x > extent || offset.x < -extent)) {
+        offset.z = position->z - node->position.z;
+        if (!(offset.z > extent || offset.z < -extent)) {
+            distance = offset.x * offset.x + offset.z * offset.z;
+            if (distance < extent * extent) {
+                aspect = node->base_height / node->base_radius;
+                offset.y = 0.0f;
+                NuVecRotateY(&rotated, &offset, -node->flags);
+                angle = NuAtan2D(aspect * rotated.x, rotated.z);
+                edge.x = NU_SIN_LUT(angle) * node->base_radius;
+                edge.z = NU_COS_LUT(angle) * node->base_height;
+                extent = edge.x * edge.x + edge.z * edge.z;
+                if (distance < extent) {
+                    return 1;
+                }
+            }
+        }
     }
-    offset.z = position->z - node->position.z;
-    if (offset.z > extent || offset.z < -extent) {
-        return 0;
-    }
-    distance = offset.x * offset.x + offset.z * offset.z;
-    if (!(distance < extent * extent)) {
-        return 0;
-    }
-    aspect = node->base_height / node->base_radius;
-    offset.y = 0.0f;
-    NuVecRotateY(&rotated, &offset, -node->flags);
-    angle = NuAtan2D(aspect * rotated.x, rotated.z);
-    edge.x = NU_SIN_LUT(angle) * node->base_radius;
-    edge.z = NU_COS_LUT(angle) * node->base_height;
-    extent = edge.x * edge.x + edge.z * edge.z;
-    if (!(distance < extent)) {
-        return 0;
-    }
-    return 1;
+    return 0;
 }
 
 static i32 antinodeEditor_InsideRectangle(EDANTINODE_s *node, NUVEC *position) {
