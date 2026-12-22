@@ -1328,7 +1328,6 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
     NUVEC centre;
     f32 radius;
     u16 angle;
-    GIZMOSYS *gizmos;
     GIZMOSET *set;
     GIZMO *gizmo;
     i32 index;
@@ -1336,8 +1335,7 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
     if (world == NULL || system == NULL) {
         return;
     }
-    gizmos = world->gizmo_sys;
-    if (gizmos == NULL || gizmos->sets == NULL) {
+    if (world->gizmo_sys == NULL || world->gizmo_sys->sets == NULL) {
         return;
     }
     for (group_index = 0; group_index < 8; ++group_index) {
@@ -1345,7 +1343,7 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
     }
     system->visible_force_count = 0;
     system->hit_test_gizmo_count = 0;
-    set = &gizmos->sets[force_gizmotype_id];
+    set = &world->gizmo_sys->sets[force_gizmotype_id];
     gizmo = set->gizmos;
     for (index = 0; index < set->count; ++index, ++gizmo) {
         GIZFORCE *force = (GIZFORCE *)gizmo->object;
@@ -1357,6 +1355,7 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
         i32 started_shaking;
         GAMEANIMOBJ *object;
         GIZFORCEGROUP *group;
+        GIZFORCE **members;
         if (force->using_object != NULL && force->group != NULL && (force->runtime_flags & GIZFORCE_IN_STACK) == 0 &&
             (force->group->runtime_flags & GIZFORCEGROUP_MOVING) != 0 &&
             force->using_object->player.character_context == CHARACTER_CONTEXT_FORCE) {
@@ -1556,8 +1555,9 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
                     group->runtime_flags |= GIZFORCEGROUP_COMPLETE;
                     force->group->runtime_flags |= GIZFORCEGROUP_COMPLETE_IN_ORDER;
                     group = force->group;
-                    for (group_index = 0; group_index < force->group->configured_count; ++group_index) {
-                        const i8 mask = (i8)group->forces[group_index]->collision_mask;
+                    members = group->forces;
+                    for (group_index = 0; group_index < force->group->configured_count; ++group_index, ++members) {
+                        const i8 mask = (i8)(*members)->collision_mask;
                         if (mask != 0 && (mask & (1 << group_index)) == 0) {
                             group->runtime_flags &= ~GIZFORCEGROUP_COMPLETE_IN_ORDER;
                             break;
