@@ -2901,23 +2901,30 @@ extern "C" {
         CUT_TRIGGER_BOX *box;
         CUT_TRIGGER_CYLINDER *cylinder;
         f32 dist;
+        f64 edge;
         i32 i;
-        if (pos->x - radius > entry->max.x) {
+        edge = pos->x - radius;
+        if (edge > entry->max.x) {
             return 0;
         }
-        if (pos->x + radius < entry->min.x) {
+        edge = pos->x + radius;
+        if (edge < entry->min.x) {
             return 0;
         }
-        if (pos->y - radius > entry->max.y) {
+        edge = pos->y - radius;
+        if (edge > entry->max.y) {
             return 0;
         }
-        if (pos->y + radius < entry->min.y) {
+        edge = pos->y + radius;
+        if (edge < entry->min.y) {
             return 0;
         }
-        if (pos->z - radius > entry->max.z) {
+        edge = pos->z - radius;
+        if (edge > entry->max.z) {
             return 0;
         }
-        if (pos->z + radius < entry->min.z) {
+        edge = pos->z + radius;
+        if (edge < entry->min.z) {
             return 0;
         }
         extent.x = extent.y = extent.z = radius;
