@@ -6208,6 +6208,7 @@ extern "C" {
     void ANI_Ani3ExtractAllNodeCurves(ANI3_HEADER *anim, f32 frame, f32 *values, i32 node, char *curve_mask) {
         i32 whole_key;
         i32 quarter;
+        i32 key_block;
         f32 fraction;
         u16 *types;
         u8 *keys;
@@ -6215,7 +6216,7 @@ extern "C" {
         i16 *constants;
         u8 *force_zero;
         ANI3_SCALEMIN *scale_min;
-        i32 stride;
+        u32 stride;
         u16 type;
         i32 curve_count;
         i32 n;
@@ -6240,15 +6241,17 @@ extern "C" {
             }
         }
         whole_key = (i32)frame;
+        fraction = frame - whole_key;
+        key_block = whole_key / 4;
+        quarter = whole_key & 3;
         stride = anim->key_stride;
         types = anim->curve_types;
         force_zero = (u8 *)(types + anim->node_count * curve_count);
-        fraction = frame - whole_key;
+        scale_min = anim->scale_min;
         constants = anim->constants;
         curve_constants = (u16 *)constants + anim->constant_index - 16;
-        scale_min = anim->scale_min;
-        quarter = whole_key & 3;
-        keys = anim->keys + whole_key / 4 * stride;
+        keys = anim->keys;
+        keys += key_block * stride;
         for (n = 0; n < node; ++n) {
             for (curve = 0; curve < curve_count; ++curve) {
                 type = *types++;
@@ -6303,16 +6306,12 @@ extern "C" {
                     IValue1 = V & 0xff;
                     Blend = ANI_GetBlend2(IBlend0, quarter);
                     if (quarter < 3) {
-                        Value0 = (f32)IValue0;
-                        Blend = (ANI_GetBlend2(IBlend0, quarter + 1) - Blend) * key_fraction + Blend;
-                        *values = (((f32)IValue1 - Value0) * Blend + Value0) * scale_min->scale + scale_min->minimum;
+                        Blend += (ANI_GetBlend2(IBlend0, quarter + 1) - Blend) * key_fraction;
+                        *values = (((f32)IValue1 - (f32)IValue0) * Blend + (f32)IValue0) * scale_min->scale + scale_min->minimum;
                     } else {
-                        f32 FF;
-                        Value1 = (f32)IValue1;
-                        Value0 = (f32)IValue0;
-                        Blend = (Value1 - Value0) * Blend + Value0;
-                        FF = ((f32)keys[stride * 2] - Value1) * ANI_GetBlend2(V >> 8, 0) + Value1;
-                        *values = ((FF - Blend) * key_fraction + Blend) * scale_min->scale + scale_min->minimum;
+                        Value0 = ((f32)IValue1 - (f32)IValue0) * Blend + (f32)IValue0;
+                        Value1 = ((f32)keys[stride * 2] - (f32)IValue1) * ANI_GetBlend2(V >> 8, 0) + (f32)IValue1;
+                        *values = ((Value1 - Value0) * key_fraction + Value0) * scale_min->scale + scale_min->minimum;
                     }
                     keys += 4;
                     ++scale_min;
@@ -18231,12 +18230,12 @@ extern "C" {
             root_scale.x = root_scale.y = root_scale.z = 1.0f;
             quaternions[255] = identity;
         }
-        joint_flags = evaluated->joint_flags;
-        root_values.x = root_values.y = root_values.z = 0.0f;
-        nodes = object->joints;
-        joint = evaluated->joints;
         matrix = matrices;
+        joint = evaluated->joints;
+        nodes = object->joints;
         scale = scales;
+        root_values.x = root_values.y = root_values.z = 0.0f;
+        joint_flags = evaluated->joint_flags;
         for (index = 0; index < count; ++index, ++matrix, ++scale, ++rotation, ++nodes, ++joint) {
             parent = nodes->parent_index;
             flags = *joint_flags++;
@@ -18342,9 +18341,9 @@ extern "C" {
         NUHGOBJ_EVAL_JOINT *hierarchy_joint;
         NUVEC *scale;
         NUVEC *parent_scale;
-        NUVEC inverse;
         NUVEC translation;
         NUVEC root_values;
+        NUVEC *root_offset;
         NUVEC rotation;
         NUANGVEC angles;
         NUMTX *matrix;
@@ -18354,7 +18353,11 @@ extern "C" {
         u8 flags;
         u8 *joint_flags;
 
-        current = buffer != NULL ? buffer : globalbuffer;
+        if (buffer == NULL) {
+            current = globalbuffer;
+        } else {
+            current = buffer;
+        }
         if (current->use_quaternions != 0) {
             NuAnimBuffEvaluate_3_QuatB(NULL, current, object, matrices, animation, root_fn, root_translation, root_data);
             return;
@@ -18363,24 +18366,25 @@ extern "C" {
             memset(callback_data, 0, object->joint_count * sizeof(void *));
             for (index = 0; AnimBuffEvalData[index] != NULL; ++index) {
                 if (AnimBuffEvalJoint[index] >= 0 && AnimBuffEvalJoint[index] < object->joint_override_map_count) {
-                    parent = object->joint_override_map[AnimBuffEvalJoint[index]];
-                    if (parent != 255) {
-                        callback_data[parent] = AnimBuffEvalData[index];
+                    i32 joint_index = object->joint_override_map[AnimBuffEvalJoint[index]];
+                    if (joint_index != 255) {
+                        callback_data[joint_index] = AnimBuffEvalData[index];
                     }
                 }
             }
         }
         ANI3_EVAL_SCALE_ARRAY[255].x = ANI3_EVAL_SCALE_ARRAY[255].y = ANI3_EVAL_SCALE_ARRAY[255].z = 1.0f;
         matrix = matrices;
+        root_offset = &root_values;
+        joint = current->joints;
+        hierarchy_joint = object->joints;
+        scale = ANI3_EVAL_SCALE_ARRAY;
         count = object->joint_count;
         if (animation->node_count < count) {
             count = animation->node_count;
         }
-        hierarchy_joint = object->joints;
-        joint_flags = current->joint_flags;
         root_values.x = root_values.y = root_values.z = 0.0f;
-        joint = current->joints;
-        scale = ANI3_EVAL_SCALE_ARRAY;
+        joint_flags = current->joint_flags;
         for (index = 0; index < count; ++index, ++matrix, ++joint, ++scale, ++hierarchy_joint) {
             parent = hierarchy_joint->parent_index;
             flags = *joint_flags++;
@@ -18395,9 +18399,10 @@ extern "C" {
                 if ((flags & ANI3_NODE_BIND_ROTATION) != 0) {
                     NuMtxMulRVU0(matrix, matrix, &hierarchy_joint->bind_matrix);
                 }
+            } else if ((flags & ANI3_NODE_BIND_ROTATION) != 0) {
+                NuAnimMtxCopyPrivate(matrix, &hierarchy_joint->bind_matrix);
             } else {
-                NuAnimMtxCopyPrivate(matrix,
-                                     (flags & ANI3_NODE_BIND_ROTATION) != 0 ? &hierarchy_joint->bind_matrix : &ANI3_EVAL_IDENTITY_MATRIX);
+                NuAnimMtxCopyPrivate(matrix, &ANI3_EVAL_IDENTITY_MATRIX);
             }
             if ((flags & ANI3_NODE_SCALE) != 0) {
                 scale->x = joint->scale.x;
@@ -18412,17 +18417,18 @@ extern "C" {
                 *scale = ANI3_EVAL_SCALE_ARRAY[object->joints[index].parent_index];
             }
             if ((flags & ANI3_NODE_SCALE_COMPENSATE) != 0) {
+                NUVEC inverse;
                 parent_scale = &ANI3_EVAL_SCALE_ARRAY[parent];
-                if (parent_scale->x != 0.0f && parent_scale->y != 0.0f && parent_scale->z != 0.0f) {
+                if (parent_scale->x == 0.0f || parent_scale->y == 0.0f || parent_scale->z == 0.0f) {
+                    inverse.x = inverse.y = inverse.z = 0.0f;
+                    scale->x = scale->y = scale->z = 0.0f;
+                } else {
                     inverse.x = 1.0f / parent_scale->x;
                     inverse.y = 1.0f / parent_scale->y;
                     inverse.z = 1.0f / parent_scale->z;
                     scale->x *= inverse.x;
                     scale->y *= inverse.y;
                     scale->z *= inverse.z;
-                } else {
-                    inverse.x = inverse.y = inverse.z = 0.0f;
-                    scale->x = scale->y = scale->z = 0.0f;
                 }
                 NuMtxScaleVU0(matrix, &inverse);
             }
@@ -18442,7 +18448,7 @@ extern "C" {
             matrix->m23 = -matrix->m23;
             matrix->m32 = -matrix->m32;
             if (root_fn != NULL) {
-                root_fn(matrix, root_data, &root_values, &root_values, root_translation, 0.0f);
+                root_fn(matrix, root_data, root_offset, root_offset, root_translation, 0.0f);
                 root_fn = NULL;
             }
             if (parent == 255) {
