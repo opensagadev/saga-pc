@@ -472,8 +472,16 @@ void GizPanel_Draw(void *world_pointer, void *unused, f32 unused_time) {
         }
         switch (panel->model_variant) {
             case PANEL_VARIANT_ASTROMECH:
-                base = (panel->draw_flags & PANEL_ALT_BASE) != 0 ? 0x107 : 0x106;
-                animated = (panel->flags & PANEL_ALT_ANIMATED) != 0 ? 0x109 : 0x108;
+                if ((panel->draw_flags & PANEL_ALT_BASE) != 0) {
+                    base = 0x107;
+                } else {
+                    base = 0x106;
+                }
+                if ((panel->flags & PANEL_ALT_ANIMATED) != 0) {
+                    animated = 0x109;
+                } else {
+                    animated = 0x108;
+                }
                 transition = 0x10a;
                 state_on = 0x10b;
                 state_off = 0x10c;
