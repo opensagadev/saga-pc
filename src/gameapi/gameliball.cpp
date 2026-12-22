@@ -14413,16 +14413,20 @@ extern "C" {
                                surface->vertices[1].x - surface->vertices[3].x, surface->vertices[1].y - surface->vertices[3].y,
                                surface->vertices[1].z - surface->vertices[3].z, &surface->normals[1]) != 0 &&
                 candidate_time < TerI->hit_time) {
-                TerI->hit_time = candidate_time;
                 if (secondary_start > 0.0f) {
                     TerI->hit_type = TERRAIN_HIT_TYPE_FACE;
+                    TerI->hit_time = candidate_time;
+                    TerI->movement_normal.x = surface->normals[1].x;
+                    TerI->movement_normal.y = surface->normals[1].y;
+                    TerI->movement_normal.z = surface->normals[1].z;
                 } else {
                     TerI->hit_type = TERRAIN_HIT_TYPE_FACE | TERRAIN_HIT_TYPE_SECOND_NORMAL;
+                    TerI->hit_time = candidate_time;
+                    TerI->movement_normal.x = surface->normals[1].x;
+                    TerI->movement_normal.y = surface->normals[1].y;
+                    TerI->movement_normal.z = surface->normals[1].z;
                 }
                 collision_found = 1;
-                TerI->movement_normal.x = surface->normals[1].x;
-                TerI->movement_normal.y = surface->normals[1].y;
-                TerI->movement_normal.z = surface->normals[1].z;
                 TerI->shape_adjusted = (surface->normal_flags >> 1) & 1;
             }
         }
