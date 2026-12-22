@@ -8903,13 +8903,16 @@ static void TextureAnimationCrossReferencePrivate(i32 label, PC_TEXTURE_ANIM_ENV
                 continue;
             }
             program = (TEXTURE_ANIM_PROGRAM *)other->program;
-            for (i = 0; i < program->label_count; ++i) {
-                if (program->label_ids[i] == label) {
-                    other->instruction_index = program->label_offsets[i];
-                    other->wait_remaining = 0;
-                    other->call_depth = 0;
-                    other->loop_depth = 0;
-                    break;
+            if (program->label_count > 0) {
+                i16 *id = program->label_ids;
+                for (i = 0; i < program->label_count; ++i, ++id) {
+                    if (*id == label) {
+                        other->instruction_index = program->label_offsets[i];
+                        other->wait_remaining = 0;
+                        other->call_depth = 0;
+                        other->loop_depth = 0;
+                        break;
+                    }
                 }
             }
         }
