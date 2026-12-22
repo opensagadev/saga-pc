@@ -23,7 +23,7 @@ address,name,tried,lead
 0x004136c0,ProcessFormationActions,,
 0x00414ad0,ResetPlayerAI,,
 0x004151c0,?NewCharacterIdle@@YAXPAUgameobject_s@@H@Z,,
-0x00415370,UpdateCharacterIdle,,
+0x00415370,UpdateCharacterIdle,if else assignment of alternate instead of the ternary: same code,retail does not thread the requested == alternate exit of the first test past the requested == 1 retest of the second; ours does. Also retail keeps requested in ebx and 1 in eax. Look for a form of the first condition that VC8 does not thread
 0x00416d60,TerrainPlayer,,
 0x00419550,ParaphernaliaCommunicate,,
 0x0041b0a0,InitPlayerAI,,
@@ -59,7 +59,7 @@ address,name,tried,lead
 0x00446b30,Action_SetDoomedEscapeLocator,,
 0x00447230,Action_SnapToSockPosition,,
 0x0044ac40,Action_SetRunSpeed,,
-0x0044c750,Action_SetScaleOverride,,
+0x0044c750,Action_SetScaleOverride,time= param as one expression value + NuStrLen + 1: 99.96 to 99.87,retail writes the bumped pointer back into value's register (lea ebx) before AIParamToFloat; ours computes it into eax. value may stay live later in the original (reused after the loop)
 0x0044d5c0,Action_CycleCharacter,,
 0x0044d900,Action_CnxController,,
 0x00451140,Action_DynamicCameraCut,,
@@ -75,7 +75,7 @@ address,name,tried,lead
 0x0045d740,LevelComplete_Alt_Draw,,
 0x0045fc50,AllMiniKits_LSW_Draw,,
 0x00461c80,LevelComplete_LSW_Update,,
-0x00468460,GizForces_BoltHit,,
+0x00468460,GizForces_BoltHit,position.z + radius in the minimum->z bound: same code (commutative order normalized),"only the z bound differs: retail loads position.z then adds radius, ours loads radius first; x and y already match. Likely the operand table order from an earlier use of position.z or radius"
 0x00468b50,GizForces_Update,,
 0x00469820,GizForce_FindBestForceTarget,,
 0x0046a7f0,GizObstacle_CheckExcludeFlagsFn_LSW,,
@@ -117,8 +117,8 @@ address,name,tried,lead
 0x0049a260,MovePlayer_CIRCLE,,
 0x0049ad90,LoopCode,,
 0x0049b330,TurnCode,,
-0x0049b9d0,?VehicleLaunch@@YAXPAUgameobject_s@@@Z,,
-0x0049c080,TakeHitCode,,
+0x0049b9d0,?VehicleLaunch@@YAXPAUgameobject_s@@@Z,run_speed * 0.5 * (1.0 - time) operand swap: same code; f32 speed local for run_speed: 94.73 to 93.81,"retail evaluates run_speed * 0.5 before 1.0 - time in the case 2 velocity blend; ours evaluates 1.0 - time first. Commutative swaps are normalized, so look for a type or cast difference that makes the run_speed subtree heavier"
+0x0049c080,TakeHitCode,positive || chain for the die-air kill test: same code; hearts tail after the switch with break and default return: same code; whole kill block after the switch with the goto label there: same code. VC8 lays these blocks out the same whatever the source order,"retail jumps from each die-air test to the kill block (fstp st(1) then jmp) and falls through to the next test, and puts the BonusArea else arm plus the ReleaseHearts join after the take-hit case; ours falls through into the kill block. Look for what makes VC8 treat the kill block as a jump target (a second predecessor, or a different compare form per test)"
 0x0049ca80,ObjOpponent,,
 0x0049e370,?StartBlock@@YAHPAUgameobject_s@@@Z,,
 0x0049f630,MakeThrowVector,,
@@ -145,13 +145,13 @@ address,name,tried,lead
 0x004ba2e0,DrawMeleeTargets,,
 0x004bae40,DrawPanel,door path now jumps to the menu label and tests an uninitialised removed_controller as retail does: distance 6 to 2; level title fade written as fade minus 0.0: distance 2 to 1; nested Arcade test inside BonusArea arm: same code kept as simpler; hide target as zero init plus if: worse reverted; status block and BonusWinner as gotos to the menu label or status block as trailing else or all wrapped in removed_controller test: same code each time,only block layout is left: retail puts the FPS and subtitle blocks right after the hub DrawCoinTotal arm and the other coin arms jump back to it which lets VC8 merge their call tails; ours puts the FPS block after the mission arm and the status block last. Retail also pops the x87 zero before push eax in the hub arm. Source order of the status block does not move it. Next: find what makes the else arms of the area test go out of line and the mission pulse multiply order
 0x004c1630,InitShop,,
-0x004c2730,SelectShopItem,,
+0x004c2730,SelectShopItem,"characters case ending in break so the BuyShopItem(items, index, 1) return 1 tail is shared: distance 3 to 0 but 91.98 to 89.09, and the shared tail lands at the end of the function where retail has it inside the characters case; reverted","retail cross-jumped the two identical BuyShopItem(items, index, 1) return 1 tails into the characters case copy, so the source keeps both copies and they must compile identically: ours loads index into eax in the first copy and ecx in the second, and retail keeps 0 in ebx for the whole function (cmp eax ebx after AddToCollection). Fix the zero register and the copies should merge"
 0x004c39a0,SubItemMenu,,
 0x004c41a0,CodeMenu,,
 0x004c6e90,ItemMenu,,
 0x004c78b0,Signals_Load,,
 0x004ca5b0,LoadPerm,,
-0x004d44a0,TrafficAnimSys_Configure,,
+0x004d44a0,TrafficAnimSys_Configure,room < 64 && room >= 0: same code; nested if room < 64 then if room >= 0: same code (U21),"parked: U21, the range test folds into one unsigned compare in every source order and nesting tried; no natural form keeps two signed tests"
 0x004d6060,ZipUp_MoveCode,,
 0x004d7930,DrawRopeSingle,,
 0x004d9760,?PodRaceUpdatePod@@YAHPAUracepod_resource_s@@PAUWORLDINFO_s@@@Z,,
@@ -249,7 +249,7 @@ address,name,tried,lead
 0x00579e70,LevelObjects_InitForGame,,
 0x0057bd50,CutScene_Configure,,
 0x0057c110,CutScenesLoadListed,,
-0x0057c3e0,CutScenes_Load,,
+0x0057c3e0,CutScenes_Load,address bump from reinterpret_cast<u32>(mark) instead of buf->addr: 99.02 to 94.61,"retail builds mark + 0x193 with mov edx ebx then add before the entries store; ours uses lea after it, which also shifts the loop alignment nop"
 0x0057d3a0,CutScene_DrawCharacter,,
 0x0057ef50,CutScenes_Update,,
 0x00583030,Bolts_Update,,
@@ -485,7 +485,7 @@ address,name,tried,lead
 0x0068ee40,PlatformChecks,A 12 to D 0: guard via TerI with old_query = TerI after it (drops the scan_list address CSE in ebx); three separate if-return guards instead of one || guard (inline return block and no copied final tail); previous_position NUVEC4 set per member and direction NUVEC4 with the length in w (frame 0x28); full platform chain instead of a cached pointer; travelled < distance. No effect or worse: scan copy order; platform_y local; loop store order; group->scene_index index; early declared dot and fraction; dot local in hit block,Distance 0 left: slots 0x10 and 0x14 swapped (retail puts flags travelled saved_epsilon together and the fabs temp platform_index platform_z with dot and fraction) and operand order at fraction products travelled sum and radius plus y and the platform index add; dot and fraction get symbol numbers after the globals so their keys are high; find what gives them low numbers
 0x0068f940,NewTerrainScaleYMask,,
 0x00690f60,edgraLoadPage,,
-0x00695950,?Process@NuMusic@@QAEXM@Z,,
+0x00695950,?Process@NuMusic@@QAEXM@Z,voice->play_time = voice->play_time + delta: same code,retail keeps delta on the x87 stack through the voice loop and loads play_time before the pointer step (field +0x2c before add esi 0x34); ours reloads delta and adds play_time from memory after the step. x87 register residue
 0x00696fa0,?LoadWavSample@SoundVoiceManagerPC@@QAEHPBDH@Z,,
 0x00697bc0,PCSoundSampleWorker@4,,
 0x006992c0,?FillBuffer@SoundQueue@@QAEHHI@Z,,
@@ -506,7 +506,7 @@ address,name,tried,lead
 0x006c4600,?SelectAxis@EdManipulator@@QAEHAAUEdInputContext@@AAUVuVec@@11PAUVuMtx@@@Z,,
 0x006c49b0,?DrawAxis@EdManipulator@@QAEXAAUVuVec@@PAUVuMtx@@@Z,,
 0x006c5190,?SelectRotator@EdManipulator@@QAEHAAUEdInputContext@@AAUVuVec@@1@Z,,
-0x006c8260,?BeginBlock@EdFileInputStream@@UAEPBDPBD@Z,,
+0x006c8260,?BeginBlock@EdFileInputStream@@UAEPBDPBD@Z,"if Count() >= 8 EdTrace then unconditional Push: 87.72 (two count tests); count < 8 with a direct items[count++] store plus an explicit Push instantiation: 90.17 (one test, copy after it); Count() >= 8 EdTrace else Push: 81.89","retail tests count once at the push: it loads the three pending_block words before cmp eax 8 and jumps to EdTrace on overflow, so the inlined Push compare is the only one and the caller's own test is gone. The out-of-line Push and Top copies are exact without EdTrace, so the trace stays in the caller. First spot is the same: retail re-reads count after cmp mem 0"
 0x006c8cc0,?FindNearestObject@ClassEditor@@QAEHAAUVuVec@@AAUClassObject@@H@Z,,
 0x006c9180,?FindNearestObject@ClassEditor@@QAEHAAUVuVec@@0AAUClassObject@@H@Z,,
 0x006ca110,?Set@ClassObject@@QAEXPAD@Z,,
@@ -549,7 +549,7 @@ address,name,tried,lead
 0x007427e0,PCShaderSetMaterialParameters,,
 0x007446b0,?GetVertexFlags@PC_SHADER_MATERIAL_FILTER@@QBEIXZ,,
 0x00744aa0,NuShaderObjectKeyGenerate4,,
-0x00744c20,NuShaderObjectKeyGenerate3,,
+0x00744c20,NuShaderObjectKeyGenerate3,"layer bits 0 and 1 through an i32 inline LayerFlag shaped like the out-of-line HasLayerFlag1 (if variant != 0 return 0; return (flags & (1 << bit)) != 0): 96.15 to 96.42, bit tests now and eax 1 je as retail; the same helper as a ternary kept a cmp eax ebx; as && with != 0 it became test byte (95.47)","left: the (a && b) != 0 stores for bytes 0x24 and 0x25 compare the materialized value as a byte in retail (cmp al bl) and as a dword in ours, as if the && value came back from a bool helper; the vertex_format 0xc store is scheduled after the test in retail; material->shader.normal_map_tid is read twice in retail and once in ours"
 0x00745810,?CreateShader@ShaderManagerHLSL@@UAE_NPBUPC_SHADER_MATERIAL_FILTER@@_NPAVNuShaderObject@@H@Z,,
 0x007459a0,?BuildPrecompiledShader@ShaderManagerHLSL@@QAEXHHPBDH0H@Z,,
 0x007469b0,?IsNumericToken@ShaderCompilerDictionary@@QAE_NPBD@Z,,

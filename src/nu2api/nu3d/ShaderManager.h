@@ -238,6 +238,13 @@ struct PC_SHADER_MATERIAL_FILTER {
         return (u8)(variant == 0 ? (descriptor->layer_flags >> bit) & 1 : 0);
     }
 
+    i32 LayerFlag(i32 bit) const {
+        if (variant != 0) {
+            return 0;
+        }
+        return (descriptor->layer_flags & (1 << bit)) != 0;
+    }
+
     __forceinline bool IsPlainType() const {
         return variant == 0 && (descriptor->flags & 0x80000000) && (descriptor->flags & 0x800000) == 0;
     }

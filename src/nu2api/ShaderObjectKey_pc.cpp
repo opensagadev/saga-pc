@@ -92,10 +92,10 @@ extern "C" void NuShaderObjectKeyGenerate3(u32 *key, const PC_SHADER_MATERIAL_FI
     block.bytes[0x1e] = filter->HasLayer(3) ? desc->blend_ops[2] : 0;
     block.bytes[0x20] = 1;
     block.bytes[0x1f] = 1;
-    if (filter->LayerBit(0) && filter->descriptor->lightmap_tids[1] > filter->parameter) {
+    if (filter->LayerFlag(0) && filter->descriptor->lightmap_tids[1] > filter->parameter) {
         block.bytes[0x24] = 2;
     } else {
-        block.bytes[0x24] = (filter->LayerBit(1) && filter->descriptor->lightmap_tids[1] > filter->parameter) != 0;
+        block.bytes[0x24] = (filter->LayerFlag(1) && filter->descriptor->lightmap_tids[1] > filter->parameter) != 0;
     }
     if (filter->LayerBit(20) && filter->descriptor->lightmap_tids[0] > filter->parameter) {
         block.bytes[0x25] = 2;
