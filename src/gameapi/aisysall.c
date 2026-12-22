@@ -2839,7 +2839,6 @@ static AIPATHSYS *AISysLoadPaths(VARIPTR *cursor, i32 version, NUGSCN *scene, VA
     i32 count = EdFileReadInt();
     i32 path_index;
     i32 index;
-    i32 route_index;
     i32 row;
     i32 length;
     i32 character_count;
@@ -2961,8 +2960,8 @@ static AIPATHSYS *AISysLoadPaths(VARIPTR *cursor, i32 version, NUGSCN *scene, VA
                     path->route_count = (u8)EdFileReadChar();
                     if (path->route_count != 0) {
                         path->routes = AISysBufferAlloc(cursor, end, path->route_count * sizeof(AIPATHROUTE));
-                        for (route_index = 0; route_index < path->route_count; ++route_index) {
-                            AIPATHROUTE *route = &path->routes[route_index];
+                        for (index = 0; index < path->route_count; ++index) {
+                            AIPATHROUTE *route = &path->routes[index];
                             length = EdFileReadChar();
                             if (length != 0) {
                                 route->name = AISysBufferAlloc(cursor, end, length);
@@ -3026,13 +3025,13 @@ static AIPATHSYS *AISysLoadPaths(VARIPTR *cursor, i32 version, NUGSCN *scene, VA
                     AIPATHSPECIALROUTE *route;
                     system->special_routes = AISysBufferAlloc(cursor, end, system->special_route_count * sizeof(AIPATHSPECIALROUTE));
                     route = system->special_routes;
-                    for (index = 0; index < system->special_route_count; ++index, ++route) {
+                    for (path_index = 0; path_index < system->special_route_count; ++path_index, ++route) {
                         route->path_count = (u8)EdFileReadChar();
                         if (route->path_count != 0) {
                             route->paths = AISysBufferAlloc(cursor, end, route->path_count * sizeof(AIPATH *));
                             for (row = 0; row < route->path_count; ++row) {
-                                i32 path_index = EdFileReadChar();
-                                route->paths[row] = system->paths[path_index];
+                                i32 path_number = EdFileReadChar();
+                                route->paths[row] = system->paths[path_number];
                             }
                         }
                     }
