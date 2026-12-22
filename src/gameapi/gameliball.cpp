@@ -14850,9 +14850,35 @@ extern "C" {
 
 // The scan box around the query's sweep; returns the scan radius. Scan result 1 boxes the swept segment, the others a
 // sphere around the start position.
-static __forceinline f32 TerrainComputeScanBounds(f32 &min_x, f32 &min_y, f32 &min_z, f32 &max_x, f32 &max_y, f32 &max_z) {
+extern "C" {
+    i32 WallSplinesOnly = 0;
+}
+
+extern "C" void ScanWallSplineTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
+    WallSplinesOnly = 0;
+    ScaleTerrain = ScaleTerrainT1;
+    i16 *terminator = reinterpret_cast<i16 *>(TerI->scan_list_storage);
+    platinrange = 0;
+    TerI->scan_group_index = -1;
+    f32 min_x;
+    f32 min_y;
+    f32 min_z;
+    f32 max_x;
+    f32 max_y;
+    f32 max_z;
     f32 scan_radius;
     switch (TerI->scan_result) {
+        default:
+            scan_radius =
+                NuFsqrt(TerI->movement.x * TerI->movement.x + TerI->movement.y * TerI->movement.y + TerI->movement.z * TerI->movement.z);
+            scan_radius = TerI->collision_radius + 0.1f + scan_radius;
+            max_x = TerI->position.x + 0.05f + scan_radius;
+            max_y = TerI->position.y + 0.05f + TerI->object_scale * scan_radius;
+            max_z = TerI->position.z + 0.05f + scan_radius;
+            min_x = TerI->position.x - 0.05f - scan_radius;
+            min_y = TerI->position.y - 0.05f - TerI->object_scale * scan_radius;
+            min_z = TerI->position.z - 0.05f - scan_radius;
+            break;
         case 1:
             if (TerI->movement.x > 0.0f) {
                 min_x = TerI->position.x - 0.02f - TerI->collision_radius;
@@ -14875,47 +14901,18 @@ static __forceinline f32 TerrainComputeScanBounds(f32 &min_x, f32 &min_y, f32 &m
                 min_z = TerI->position.z + TerI->movement.z - 0.02f - TerI->collision_radius;
                 max_z = TerI->position.z + 0.02f + TerI->collision_radius;
             }
-            return NuFsqrt((min_x - max_x) * (min_x - max_x) + (min_y - max_y) * (min_y - max_y) + (min_z - max_z) * (min_z - max_z));
-        default:
-            scan_radius =
-                NuFsqrt(TerI->movement.x * TerI->movement.x + TerI->movement.y * TerI->movement.y + TerI->movement.z * TerI->movement.z);
-            scan_radius = TerI->collision_radius + 0.1f + scan_radius;
-            max_x = TerI->position.x + 0.05f + scan_radius;
-            max_y = TerI->position.y + 0.05f + TerI->object_scale * scan_radius;
-            max_z = TerI->position.z + 0.05f + scan_radius;
-            min_x = TerI->position.x - 0.05f - scan_radius;
-            min_y = TerI->position.y - 0.05f - TerI->object_scale * scan_radius;
-            min_z = TerI->position.z - 0.05f - scan_radius;
-            return scan_radius;
+            NuFsqrt((min_x - max_x) * (min_x - max_x) + (min_y - max_y) * (min_y - max_y) + (min_z - max_z) * (min_z - max_z));
+            break;
     }
-}
-
-extern "C" {
-    i32 WallSplinesOnly = 0;
-}
-
-extern "C" void ScanWallSplineTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
-    WallSplinesOnly = 0;
-    ScaleTerrain = ScaleTerrainT1;
-    i16 *terminator = reinterpret_cast<i16 *>(TerI->scan_list_storage);
-    platinrange = 0;
-    TerI->scan_group_index = -1;
-    f32 min_x;
-    f32 min_y;
-    f32 min_z;
-    f32 max_x;
-    f32 max_y;
-    f32 max_z;
-    TerrainComputeScanBounds(min_x, min_y, min_z, max_x, max_y, max_z);
     terminator[0] = 0;
     terminator[1] = 0;
     min_x -= 0.02f;
     min_z -= 0.02f;
+    WallSplCount = 0;
+    TERRAIN_SPATIAL_NODE *node = CurrentTerrain->spatial_nodes;
     max_x += 0.02f;
     max_z += 0.02f;
-    WallSplCount = 0;
-    i32 wall_count = 0;
-    for (TERRAIN_SPATIAL_NODE *node = CurrentTerrain->spatial_nodes; node != NULL;
+    for (; node != NULL;
          node = reinterpret_cast<TERRAIN_SPATIAL_CHUNK *>(reinterpret_cast<u8 *>(node) - offsetof(TERRAIN_SPATIAL_CHUNK, node))->previous) {
         const u8 *material_bytes = reinterpret_cast<const u8 *>(&node->material_mask);
         if (material_bytes[1] != 0 && (material_bytes[1] & terrain_mask) == 0) {
@@ -14938,33 +14935,27 @@ extern "C" void ScanWallSplineTerrain(i32 scan_type, i32 terrain_mask, i32 scan_
             } else {
                 end = node->point_count;
             }
-            TERRAIN_WALL_POINT *entry = WallSplList + wall_count;
             for (i32 i = first; i < end; ++i) {
-                NUVEC *a = &node->points[i];
-                NUVEC *b = &node->points[i + 1];
-                if ((a->x >= min_x && b->x <= max_x) || (b->x >= min_x && a->x <= max_x)) {
-                    if ((a->z >= min_z && b->z <= max_z) || (b->z >= min_z && a->z <= max_z)) {
-                        if (wall_count < 64) {
-                            entry->position = *a;
-                            entry->material[0] = material;
-                            entry->material[1] = mask;
-                            entry->material[2] = 0;
-                            entry->material[3] = 0;
-                            ++wall_count;
-                            ++entry;
-                            entry->position = *b;
-                            entry->material[0] = material;
-                            entry->material[1] = mask;
-                            entry->material[2] = 0;
-                            entry->material[3] = 0;
-                            ++wall_count;
-                            ++entry;
-                        }
-                    }
+                if (((node->points[i].x >= min_x && node->points[i + 1].x <= max_x) ||
+                     (node->points[i + 1].x >= min_x && node->points[i].x <= max_x)) &&
+                    ((node->points[i].z >= min_z && node->points[i + 1].z <= max_z) ||
+                     (node->points[i + 1].z >= min_z && node->points[i].z <= max_z)) &&
+                    WallSplCount < 64) {
+                    WallSplList[WallSplCount].position = node->points[i];
+                    WallSplList[WallSplCount].material[0] = material;
+                    WallSplList[WallSplCount].material[1] = mask;
+                    WallSplList[WallSplCount].material[2] = 0;
+                    WallSplList[WallSplCount].material[3] = 0;
+                    ++WallSplCount;
+                    WallSplList[WallSplCount].position = node->points[i + 1];
+                    WallSplList[WallSplCount].material[0] = material;
+                    WallSplList[WallSplCount].material[1] = mask;
+                    WallSplList[WallSplCount].material[2] = 0;
+                    WallSplList[WallSplCount].material[3] = 0;
+                    ++WallSplCount;
                 }
             }
         }
-        WallSplCount = wall_count;
     }
     TerrOverRideScan = NULL;
 }

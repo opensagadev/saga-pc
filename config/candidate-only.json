@@ -382,11 +382,6 @@
    "kind": "function"
   },
   {
-   "unit": "src/gameapi/gameliball.cpp",
-   "symbol": "?TerrainComputeScanBounds@@YAMAAM00000@Z",
-   "kind": "function"
-  },
-  {
    "unit": "src/nu2api/shader_dictionary.cpp",
    "symbol": "?ShaderAddDefinition@@YAXPAUShaderCompilerDictionary@@PBD1H@Z",
    "kind": "function"

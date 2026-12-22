@@ -1049,6 +1049,9 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   `add r,1` instead of `add r,2` are two indexed stores `List[n]...; ++n;`, not a walking pointer.
 - `fld a; fld st(1); fmulp st(2); fcompp` after the store of `a`: the compare has `a` on the left,
   `a < b * b`, so the product is evaluated after `a` is read (`ScanTerrain`, `NewScanRot` reach test).
+- The base of the pointer VC8 walks through an unrolled loop follows how the elements are named: `a = &p[i]`,
+  `b = &p[i + 1]` pointer locals base it on the last member read, `p[i].x` / `p[i + 1].x` written directly
+  base it on `p[i]` (`ScanWallSplineTerrain`, 98.85 -> 99.90).
 
 ## Unexplained
 
