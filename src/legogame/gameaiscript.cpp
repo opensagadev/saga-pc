@@ -8799,13 +8799,13 @@ i32 Action_DynamicCameraCut(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET 
 
     start_time = 0.0f;
     end_time = 1000000000.0f;
+    have_camera_position = 0;
+    use_current_position = 0;
     borders = 1;
     flags = 0;
     blend_time = 0.0f;
     hold_time = 0.0f;
-    have_camera_position = 0;
     max_time = 0.0f;
-    use_current_position = 0;
     blend_in_time = 0.0f;
     blend_out_time = 0.0f;
     target = NULL;

@@ -86,9 +86,10 @@ source:
   first assignments in retail's store order (`GizObstacles_GetBestBoltTarget`: `best`, `previous`,
   `previous_position`, `best_position`). A struct copy counts as one assignment at its place, though its
   member stores are spread among the others: retail's `previous = NULL` store in front of the last
-  member store of `aim = *direction` means `previous` was initialised first (`TargetGameObject`). Not
-  every case is one: in `Action_DynamicCameraCut` the constant is loaded where the assignment stands
-  and stored two stores later, and moving the assignment moves the load too (store sinking, open).
+  member store of `aim = *direction` means `previous` was initialised first (`TargetGameObject`). A
+  constant whose load stands before two other stores but whose own store comes after them is the same
+  case: move those two assignments in front, not the constant's behind them
+  (`Action_DynamicCameraCut`: `have_camera_position`, `use_current_position`, then `borders = 1`).
 - **`?:` against `if`/`else`, counted.** Each assignment statement is one reference of the variable,
   so `x = c ? a : b;` is one where `if (c) x = a; else x = b;` is two, even when VC8 emits the same
   code for both. That moves `x` in the slot order (`GizmoPickups_CollideList`: `radius_x` and
