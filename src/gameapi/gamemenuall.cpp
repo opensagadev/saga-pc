@@ -2494,8 +2494,8 @@ void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_s
                     x += TextPrintSubstring(fragment, x, y, z, x_scale, y_scale, current_rgba, button_font);
                     count = 0;
                 }
-                fragment[count++] = decoded[i++];
                 button_font = 1;
+                fragment[count++] = decoded[i++];
                 while (decoded[i] >= 0x80 && decoded[i] <= 0xbf) {
                     fragment[count++] = decoded[i++];
                 }
@@ -2505,8 +2505,8 @@ void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_s
                     x += TextPrintSubstring(fragment, x, y, z, button_scale, button_scale, current_rgba, button_font);
                     count = 0;
                 }
-                fragment[count++] = decoded[i++];
                 button_font = 0;
+                fragment[count++] = decoded[i++];
                 while (decoded[i] >= 0x80 && decoded[i] <= 0xbf) {
                     fragment[count++] = decoded[i++];
                 }
