@@ -5299,21 +5299,21 @@ extern "C" {
         if (vport_inval == 0) {
             return;
         }
-        clipped_left = 0;
-        clipped_top = 0;
         NuCameraProjectionGlobalScaleX = 1.0f;
         NuCameraProjectionGlobalOffsetX = 0.0f;
         NuCameraProjectionGlobalOffsetY = 0.0f;
         NuCameraProjectionGlobalScaleY = 1.0f;
         viewport = vpCurrent.viewport;
-        x = vpCurrent.x;
-        y = vpCurrent.y;
-        width = vpCurrent.width;
         height = vpCurrent.height;
-        right = (i32)((u32)x + (u32)width);
-        bottom = (i32)((u32)y + (u32)height);
-        limit_x = (i32)((u32)PS2_REZ_W << 4);
-        limit_y = (i32)((u32)PS2_REZ_H << 4);
+        width = vpCurrent.width;
+        y = vpCurrent.y;
+        x = vpCurrent.x;
+        clipped_left = 0;
+        clipped_top = 0;
+        limit_x = PS2_REZ_W * 16;
+        limit_y = PS2_REZ_H * 16;
+        right = x + width;
+        bottom = y + height;
         if (right < 0 || x >= limit_x || bottom < 0 || y >= limit_y) {
             x = y = width = height = 0;
         } else {
