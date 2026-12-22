@@ -12329,8 +12329,8 @@ extern "C" {
         NuVecMax(minimum, minimum, &NuPortalBoundsMinusOne);
     }
 
-    static i32 intersectPortalExtents(NUVEC *first_minimum, NUVEC *first_maximum, NUVEC *second_minimum, NUVEC *second_maximum,
-                                      NUVEC *minimum, NUVEC *maximum) {
+    static i32 intersectPortalExtents(NUVEC *minimum, NUVEC *maximum, NUVEC *first_minimum, NUVEC *first_maximum,
+                                      NUVEC *second_minimum, NUVEC *second_maximum) {
         if (second_maximum->x <= first_minimum->x || second_maximum->y <= first_minimum->y || second_minimum->x >= first_maximum->x ||
             second_minimum->y >= first_maximum->y) {
             return 0;
@@ -21090,7 +21090,7 @@ extern "C" {
             return 4;
         }
         computePortalExtents(portal, &portal_maximum, &portal_minimum);
-        if (!intersectPortalExtents(&frustum->minimum, &frustum->maximum, &portal_minimum, &portal_maximum, &portal_minimum,
+        if (!intersectPortalExtents(&portal_minimum, &portal_maximum, &frustum->minimum, &frustum->maximum, &portal_minimum,
                                     &portal_maximum)) {
             return 0;
         }
