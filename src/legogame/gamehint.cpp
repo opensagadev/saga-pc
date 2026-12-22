@@ -58,16 +58,16 @@ void Alt_registerStatusScreenExtra(void) {
 
 void DrawHint_LSW(HINT *hint, i32 max_lines) {
     f32 alpha;
-    f32 text_x;
-    f32 text_y;
+    NUVEC position;
     f32 icon_x;
     f32 pulse;
     f32 base;
     f32 wave_x;
     i32 alignment;
-    i32 lines;
     i32 colour_index;
-    i32 colours[3];
+    i32 red;
+    i32 green;
+    i32 blue;
     char expanded[1024];
     if (hint == NULL || FadeSys.fade != 0.0f) {
         return;
@@ -76,13 +76,13 @@ void DrawHint_LSW(HINT *hint, i32 max_lines) {
     if (!(alpha > 0.0f)) {
         return;
     }
-    text_y = (WORLD->current_level->flags & LEVEL_STATUS) != 0 ? 0.0f : -0.7f;
+    position.y = (WORLD->current_level->flags & LEVEL_STATUS) != 0 ? 0.0f : -0.7f;
     if ((hint->flags & 4) != 0) {
         alignment = 0;
-        text_x = 0.0f;
+        position.x = 0.0f;
     } else {
         alignment = TEXT_ALIGN_LEFT;
-        text_x = (f32)((f64)(-ICONX) + (f64)0.09f);
+        position.x = (f32)((f64)(-ICONX) + (f64)0.09f);
     }
     icon_x = -ICONX;
     if (TTab[hint->id] != NULL) {
@@ -93,30 +93,32 @@ void DrawHint_LSW(HINT *hint, i32 max_lines) {
             colour_index = hintsys.state;
         }
         base = (f32)HintRGB[colour_index][0];
-        colours[0] = (i32)((((f64)base + 255.0) * 0.5 - (f64)base) * (f64)pulse + (f64)base);
+        red = (i32)((((f64)base + 255.0) * 0.5 - (f64)base) * (f64)pulse + (f64)base);
         base = (f32)HintRGB[colour_index][1];
-        colours[1] = (i32)((((f64)base + 255.0) * 0.5 - (f64)base) * (f64)pulse + (f64)base);
+        green = (i32)((((f64)base + 255.0) * 0.5 - (f64)base) * (f64)pulse + (f64)base);
         base = (f32)HintRGB[colour_index][2];
-        colours[2] = (i32)((((f64)base + 255.0) * 0.5 - (f64)base) * (f64)pulse + (f64)base);
-        lines = max_lines == -1 ? 3 : max_lines;
+        blue = (i32)((((f64)base + 255.0) * 0.5 - (f64)base) * (f64)pulse + (f64)base);
+        if (max_lines == -1) {
+            max_lines = 3;
+        }
         if (alignment == 0) {
-            SmartTextEx(expanded, text_x, text_y, 1.0f, 0.5f, 0.5f, 0.5f, 0, colours[0], colours[1], colours[2], 1.4f, lines, NULL, 0,
+            SmartTextEx(expanded, position.x, position.y, 1.0f, 0.5f, 0.5f, 0.5f, 0, red, green, blue, 1.4f, max_lines, NULL, 0,
                         (u8)(i32)((f64)alpha * 128.0));
             icon_x = (f32)(-((f64)SmartTextLongestWidth * 0.5) - (f64)0.075f);
         } else {
-            SmartTextEx(expanded, text_x, text_y, 1.0f, 0.5f, 0.5f, 0.5f, alignment, colours[0], colours[1], colours[2],
-                        (f32)(2.0 - (1.0 + (f64)text_x) - (f64)0.15f), lines, NULL, 0, (u8)(i32)((f64)alpha * 128.0));
+            SmartTextEx(expanded, position.x, position.y, 1.0f, 0.5f, 0.5f, 0.5f, alignment, red, green, blue,
+                        (f32)(2.0 - (1.0 + (f64)position.x) - (f64)0.15f), max_lines, NULL, 0, (u8)(i32)((f64)alpha * 128.0));
         }
     }
     if (WORLD->level_objects[0xd4].active == 0) {
         return;
     }
     wave_x = (f32)(((f64)icon_x - (f64)-1.1f) * (f64)NU_SIN_LUT((i32)((f64)alpha * 16384.0)) - (f64)1.1f);
-    DrawPanel3DObjectNoAlpha(wave_x, text_y, 1.0f, 0.5f, 0.5f, 0.5f, 0,
+    DrawPanel3DObjectNoAlpha(wave_x, position.y, 1.0f, 0.5f, 0.5f, 0.5f, 0,
                              (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 2.5f) / 2.5 * 65536.0), 0, &WORLD->level_objects[0xd4].special,
                              2);
     if (alignment == 0) {
-        DrawPanel3DObjectNoAlpha(-wave_x, text_y, 1.0f, 0.5f, 0.5f, 0.5f, 0,
+        DrawPanel3DObjectNoAlpha(-wave_x, position.y, 1.0f, 0.5f, 0.5f, 0.5f, 0,
                                  (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 2.5f) / 2.5 * 65536.0), 0,
                                  &WORLD->level_objects[0xd4].special, 2);
     }
