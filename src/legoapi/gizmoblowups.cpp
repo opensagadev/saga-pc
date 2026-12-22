@@ -2223,6 +2223,9 @@ extern "C" void GizmoBlowupBurstDraw(void *world_pointer, void *data, f32 frame_
     WORLDINFO *world = (WORLDINFO *)world_pointer;
     GIZMOBLOWUP *blowup = world->gizmo_blowups;
     GIZMOBLOWUPTYPE *type;
+    GIZMOBLOWUP *decal_blowup = NULL;
+    GIZMOBLOWUP *shadow_blowup = NULL;
+    GIZMOBLOWUP *burst_blowup = NULL;
     nuhspecial_s *special;
     NUINSTANIM *animation;
     NUMTX animated_matrix;
@@ -2235,9 +2238,9 @@ extern "C" void GizmoBlowupBurstDraw(void *world_pointer, void *data, f32 frame_
     for (type_index = 0; type_index < world->gizmo_blowup_type_count; ++type_index) {
         type = blowup->type;
         if (type != NULL) {
-            GIZMOBLOWUP *decal_blowup = blowup;
-            GIZMOBLOWUP *shadow_blowup = blowup;
-            GIZMOBLOWUP *burst_blowup = blowup;
+            decal_blowup = blowup;
+            shadow_blowup = blowup;
+            burst_blowup = blowup;
             for (instance_index = 0; instance_index < type->instance_count; ++instance_index, ++blowup) {
                 if (blowup->draw_flags & BLOWUP_OPTION_SPECIAL_ANIMATION) {
                     blowup->status_flags |= BLOWUP_STATUS_DRAWN;
