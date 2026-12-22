@@ -5305,20 +5305,12 @@ extern "C" {
         const u16 *constants;
         ANI3_SCALEMIN *scale_min;
         u32 key_stride;
-        u16 type;
         i32 count;
         i32 group;
         i32 i;
         const u8 *node_flags;
         const u8 *end_flags;
         u8 *joint_flags;
-        u8 flags;
-        u32 value0;
-        u32 value1;
-        u32 blend_bits;
-        f32 start;
-        f32 next;
-        f32 blend;
 
         if ((anim->format_flags & 1) != 0) {
             if ((anim->format_flags & 2) != 0) {
@@ -5358,17 +5350,16 @@ extern "C" {
         if (anim->node_count < count) {
             count = anim->node_count;
         }
-        joint_flags = buffer->joint_flags + first_joint;
         end_flags = node_flags + first_joint;
+        joint_flags = buffer->joint_flags + first_joint;
         for (; node_flags < end_flags; ++node_flags) {
-            flags = *node_flags;
             for (group = 0; group < 3; ++group) {
-                if (!(flags & CurveGroupMasks[group])) {
+                if (!(*node_flags & CurveGroupMasks[group])) {
                     out += 4;
                     curve_types += 3;
                 } else {
                     for (i = 0; i < 3; ++i) {
-                        type = *curve_types++;
+                        u16 type = *curve_types++;
                         if (type < 16) {
                             keys += 4;
                             ++scale_min;
@@ -5380,7 +5371,7 @@ extern "C" {
         }
         end_flags += count;
         for (; node_flags < end_flags; ++node_flags) {
-            flags = *node_flags;
+            u8 flags = *node_flags;
             *joint_flags++ = flags;
             for (group = 0; group < 3; ++group) {
                 if (!(flags & CurveGroupMasks[group])) {
@@ -5392,31 +5383,41 @@ extern "C" {
                     out += 4;
                     curve_types += 3;
                 } else {
-                    for (i = 3; i != 0; --i) {
-                        type = *curve_types++;
-                        if (type != ANI3_KEY_BYTE_BLEND) {
-                            *out = (f32)constants[type] * anim->scale + anim->minimum;
-                        } else {
-                            u32 v;
-                            value0 = ANI_GetKeyParts2(keys, &blend_bits);
-                            v = *(u32 *)(keys + key_stride);
-                            value1 = v & 0xff;
-                            blend = ANI_GetBlend2(blend_bits, quarter);
-                            if (quarter < 3) {
-                                start = (f32)value0;
-                                blend = (ANI_GetBlend2(blend_bits, quarter + 1) - blend) * fraction + blend;
-                                *out = (((f32)value1 - start) * blend + start) * scale_min->scale + scale_min->minimum;
-                            } else {
-                                f32 a;
-                                f32 b;
-                                next = (f32)value1;
-                                start = (f32)value0;
-                                a = (next - start) * blend + start;
-                                b = ((f32)keys[key_stride * 2] - next) * ANI_GetBlend2(v >> 8, 0) + next;
-                                *out = ((b - a) * fraction + a) * scale_min->scale + scale_min->minimum;
+                    for (i = 0; i < 3; ++i) {
+                        u16 type = *curve_types++;
+                        switch (type) {
+                            case ANI3_KEY_BYTE_BLEND: {
+                                u32 value0;
+                                u32 value1;
+                                u32 blend_bits;
+                                f32 start;
+                                f32 next;
+                                f32 blend;
+                                u32 v;
+                                value0 = ANI_GetKeyParts2(keys, &blend_bits);
+                                v = *(u32 *)(keys + key_stride);
+                                value1 = v & 0xff;
+                                blend = ANI_GetBlend2(blend_bits, quarter);
+                                if (quarter < 3) {
+                                    start = (f32)value0;
+                                    blend = (ANI_GetBlend2(blend_bits, quarter + 1) - blend) * fraction + blend;
+                                    *out = (((f32)value1 - start) * blend + start) * scale_min->scale + scale_min->minimum;
+                                } else {
+                                    f32 a;
+                                    f32 b;
+                                    next = (f32)value1;
+                                    start = (f32)value0;
+                                    a = (next - start) * blend + start;
+                                    b = ((f32)keys[key_stride * 2] - next) * ANI_GetBlend2(v >> 8, 0) + next;
+                                    *out = ((b - a) * fraction + a) * scale_min->scale + scale_min->minimum;
+                                }
+                                keys += 4;
+                                ++scale_min;
+                                break;
                             }
-                            keys += 4;
-                            ++scale_min;
+                            default:
+                                *out = (f32)constants[type] * anim->scale + anim->minimum;
+                                break;
                         }
                         ++out;
                     }
