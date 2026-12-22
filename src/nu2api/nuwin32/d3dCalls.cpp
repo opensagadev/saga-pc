@@ -481,7 +481,7 @@ extern "C" void PCDeviceSaveSurfaceBmp(const char *prefix, PC_SURFACE *surface) 
     width = desc.width;
     height = desc.height;
     device = PCDeviceBackend.device;
-    PCDeviceLastResult = device->CreateTexture(width, height, 1, 0, desc.format, 2, reinterpret_cast<RADFMV_TEXTURE **>(&texture), NULL);
+    PCDeviceLastResult = device->CreateTexture(width, height, 1, 0, desc.format, 2, &texture, NULL);
     texture->GetSurfaceLevel(0, reinterpret_cast<PC_TEXTURE_RESOURCE **>(&copy));
     index = 0;
     sprintf(path, "%s_pc%03d.bmp", prefix, index++);

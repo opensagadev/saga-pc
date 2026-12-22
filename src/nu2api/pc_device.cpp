@@ -112,31 +112,14 @@ extern "C" GRAPHICS_FACTORY *PCDeviceGetFactory(void) {
 extern "C" void fun_006e4590(void) {
 }
 
-struct PC_TEXTURE_CREATE_DEVICE;
-
-struct PC_TEXTURE_CREATE_METHODS {     // size 0x78
-    void *reserved_00[23];             // 0x00
-    HRESULT(__stdcall *create_texture) // 0x5c
-    (PC_TEXTURE_CREATE_DEVICE *, u32, u32, u32, u32, i32, i32, PC_TEXTURE_RESOURCE **, HANDLE *);
-    void *reserved_60[5];                    // 0x60
-    HRESULT(__stdcall *create_depth_surface) // 0x74
-    (PC_TEXTURE_CREATE_DEVICE *, u32, u32, i32, i32, u32, BOOL, PC_TEXTURE_RESOURCE **, HANDLE *);
-};
-
-struct PC_TEXTURE_CREATE_DEVICE {             // size 0x4
-    const PC_TEXTURE_CREATE_METHODS *methods; // 0x0
-};
-
 extern "C" void PCDeviceCreateDepthSurface(u32 width, u32 height, i32 format, i32 multisample, u32 quality, BOOL discard,
                                            PC_TEXTURE_RESOURCE **surface, HANDLE *shared_handle) {
-    PC_TEXTURE_CREATE_DEVICE *device = reinterpret_cast<PC_TEXTURE_CREATE_DEVICE *>(PCDeviceBackend.device);
     PCDeviceLastResult =
-        device->methods->create_depth_surface(device, width, height, format, multisample, quality, discard, surface, shared_handle);
+        PCDeviceBackend.device->CreateDepthStencilSurface(width, height, format, multisample, quality, discard, surface, shared_handle);
 }
 
 extern "C" void PCDeviceCreateTexture(u32 width, u32 height, u32 levels, u32 usage, i32 format, i32 pool, PC_TEXTURE_RESOURCE **texture) {
-    PC_TEXTURE_CREATE_DEVICE *device = reinterpret_cast<PC_TEXTURE_CREATE_DEVICE *>(PCDeviceBackend.device);
-    PCDeviceLastResult = device->methods->create_texture(device, width, height, levels, usage, format, pool, texture, NULL);
+    PCDeviceLastResult = PCDeviceBackend.device->CreateTexture(width, height, levels, usage, format, pool, texture, NULL);
 }
 
 void PCDeviceEvictManagedResources() {

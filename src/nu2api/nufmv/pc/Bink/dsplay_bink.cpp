@@ -151,15 +151,15 @@ static u32 RadFmvRoundTexture(u32 size) {
     return size > 2 ? 4 : size;
 }
 
-RADFMV_TEXTURE *RadFmvCreateTexture(PC_D3D9_DEVICE *device, u32 format, u32 pitch, u32 bytes, u32 width, u32 height) {
-    RADFMV_TEXTURE *texture = NULL;
-    RADFMV_LOCK locked;
+PC_TEXTURE_RESOURCE *RadFmvCreateTexture(PC_D3D9_DEVICE *device, u32 format, u32 pitch, u32 bytes, u32 width, u32 height) {
+    PC_TEXTURE_RESOURCE *texture = NULL;
+    PC_LOCKED_RECT locked;
     if (device->CreateTexture(width, height, 1, 0x200, format, 0, &texture, NULL) < 0) {
         if (device->CreateTexture(width, height, 1, 0, format, 1, &texture, NULL) < 0) {
             return texture;
         }
     }
-    if (texture->methods->lock(texture, 0, &locked, NULL, 0) < 0) {
+    if (texture->LockRect(0, &locked, NULL, 0) < 0) {
         return texture;
     }
     u8 *destination = static_cast<u8 *>(locked.bits);
@@ -168,7 +168,7 @@ RADFMV_TEXTURE *RadFmvCreateTexture(PC_D3D9_DEVICE *device, u32 format, u32 pitc
         memset(destination, 0, size);
         destination += locked.pitch;
     }
-    texture->methods->unlock(texture, 0);
+    texture->UnlockRect(0);
     return texture;
 }
 
@@ -276,7 +276,7 @@ RADFMV_IMAGE *RadFmvCreateTiled(RADFMV_CONTEXT *context, u32 width, u32 height, 
         return NULL;
     }
     memset(image, 0, sizeof(*image));
-    image->textures = reinterpret_cast<RADFMV_TEXTURE **>(image + 1);
+    image->textures = reinterpret_cast<PC_TEXTURE_RESOURCE **>(image + 1);
     image->pitch = pitch;
     image->bytes_per_pixel = bytes;
     image->full_columns = columns;
@@ -293,7 +293,7 @@ RADFMV_IMAGE *RadFmvCreateTiled(RADFMV_CONTEXT *context, u32 width, u32 height, 
     image->maximum_texture = maximum;
     image->bink_format = alpha ? context->alpha_bink_format : context->opaque_bink_format;
     image->format = alpha ? context->alpha_format : context->opaque_format;
-    RADFMV_TEXTURE **out = image->textures;
+    PC_TEXTURE_RESOURCE **out = image->textures;
     for (u32 row = 0; row < image->full_rows; ++row) {
         for (u32 col = 0; col < image->full_columns; ++col) {
             *out++ = RadFmvCreateTexture(context->device, image->format, image->pitch, image->bytes_per_pixel, image->maximum_texture,
@@ -318,7 +318,7 @@ RADFMV_IMAGE *RadFmvCreateTiled(RADFMV_CONTEXT *context, u32 width, u32 height, 
         if (image->textures[i] == NULL) {
             for (u32 j = 0; j < image->texture_count; ++j) {
                 if (image->textures[j]) {
-                    image->textures[j]->methods->release(image->textures[j]);
+                    image->textures[j]->Release();
                     image->textures[j] = NULL;
                 }
             }
@@ -334,7 +334,7 @@ void RadFmvDestroyTiled(RADFMV_IMAGE *image) {
     if (image->textures) {
         for (u32 i = 0; i < image->texture_count; ++i) {
             if (image->textures[i]) {
-                image->textures[i]->methods->release(image->textures[i]);
+                image->textures[i]->Release();
             }
         }
         image->textures = NULL;
@@ -343,9 +343,9 @@ void RadFmvDestroyTiled(RADFMV_IMAGE *image) {
 }
 
 i32 RadFmvLockTiled(RADFMV_IMAGE *image, void **pixels, u32 *pitch, u32 *surface, u32 *x, u32 *y, u32 *w, u32 *h, u32 discard) {
-    RADFMV_LOCK locked;
+    PC_LOCKED_RECT locked;
     if (image->lock_index >= image->texture_count ||
-        image->textures[image->lock_index]->methods->lock(image->textures[image->lock_index], 0, &locked, NULL, discard ? 0x2000 : 0) < 0) {
+        image->textures[image->lock_index]->LockRect(0, &locked, NULL, discard ? 0x2000 : 0) < 0) {
         image->lock_index = 0;
         return 0;
     }
@@ -378,12 +378,12 @@ i32 RadFmvLockTiled(RADFMV_IMAGE *image, void **pixels, u32 *pitch, u32 *surface
 }
 
 void RadFmvUnlockTiled(RADFMV_IMAGE *image) {
-    image->textures[image->lock_index - 1]->methods->unlock(image->textures[image->lock_index - 1], 0);
+    image->textures[image->lock_index - 1]->UnlockRect(0);
 }
 
 void RadFmvBlitTiled(RADFMV_IMAGE *image, f32 x, f32 y, f32 xs, f32 ys, f32 alpha) {
     RadFmvSetDrawState(image, alpha);
-    RADFMV_TEXTURE **texture = image->textures;
+    PC_TEXTURE_RESOURCE **texture = image->textures;
     f32 x_step = (f32)image->maximum_texture * xs;
     f32 y_step = (f32)image->maximum_texture * ys;
     f32 px;
@@ -459,8 +459,8 @@ void RadFmvOutlineSingle(RADFMV_IMAGE *image, f32 x, f32 y, f32 xs, f32 ys) {
 i32 RadFmvLockSingle(RADFMV_IMAGE *image, void **pixels, u32 *pitch, u32 *surface, u32 *x, u32 *y, u32 *w, u32 *h, u32 discard) {
     if (!image->lock_index) {
         if (pixels || pitch) {
-            RADFMV_LOCK locked;
-            if (image->texture->methods->lock(image->texture, 0, &locked, NULL, discard ? 0x2000 : 0) < 0) {
+            PC_LOCKED_RECT locked;
+            if (image->texture->LockRect(0, &locked, NULL, discard ? 0x2000 : 0) < 0) {
                 return 0;
             }
             if (pixels) {
@@ -493,7 +493,7 @@ i32 RadFmvLockSingle(RADFMV_IMAGE *image, void **pixels, u32 *pitch, u32 *surfac
 }
 
 void RadFmvUnlockSingle(RADFMV_IMAGE *image) {
-    image->texture->methods->unlock(image->texture, 0);
+    image->texture->UnlockRect(0);
 }
 
 RADFMV_IMAGE *RadFmvCreateSingle(RADFMV_CONTEXT *context, u32 width, u32 height, u32 alpha, u32 maximum) {
@@ -522,7 +522,7 @@ RADFMV_IMAGE *RadFmvCreateSingle(RADFMV_CONTEXT *context, u32 width, u32 height,
 
 void RadFmvDestroySingle(RADFMV_IMAGE *image) {
     if (image->texture) {
-        image->texture->methods->release(image->texture);
+        image->texture->Release();
     }
     free(image);
 }

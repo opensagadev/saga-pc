@@ -10,7 +10,6 @@ struct PC_BUFFER_RESOURCE;
 struct PC_TEXTURE_RESOURCE;
 struct PC_VERTEX_ELEMENT;
 struct PC_VIEWPORT;
-struct RADFMV_TEXTURE;
 struct numtx_s;
 
 typedef struct PC_D3D9_DEVICE PC_D3D9_DEVICE;
@@ -18,30 +17,30 @@ typedef struct PC_D3D9_DEVICE PC_D3D9_DEVICE;
 #ifdef __cplusplus
 // IDirect3DDevice9 as d3d9.h declares it for C++, methods in table order.
 struct PC_D3D9_DEVICE {
-    virtual HRESULT STDMETHODCALLTYPE QueryInterface(const IID *, void **) = 0;                                            // 0x000
-    virtual ULONG STDMETHODCALLTYPE AddRef() = 0;                                                                          // 0x004
-    virtual ULONG STDMETHODCALLTYPE Release() = 0;                                                                         // 0x008
-    virtual HRESULT STDMETHODCALLTYPE TestCooperativeLevel() = 0;                                                          // 0x00c
-    virtual u32 STDMETHODCALLTYPE GetAvailableTextureMem() = 0;                                                            // 0x010
-    virtual HRESULT STDMETHODCALLTYPE EvictManagedResources() = 0;                                                         // 0x014
-    virtual HRESULT STDMETHODCALLTYPE GetDirect3D(struct GRAPHICS_FACTORY **) = 0;                                         // 0x018
-    virtual HRESULT STDMETHODCALLTYPE GetDeviceCaps(struct GRAPHICS_CAPS *) = 0;                                           // 0x01c
-    virtual HRESULT STDMETHODCALLTYPE GetDisplayMode(u32, void *) = 0;                                                     // 0x020
-    virtual HRESULT STDMETHODCALLTYPE GetCreationParameters(void *) = 0;                                                   // 0x024
-    virtual HRESULT STDMETHODCALLTYPE SetCursorProperties(u32, u32, struct PC_TEXTURE_RESOURCE *) = 0;                     // 0x028
-    virtual void STDMETHODCALLTYPE SetCursorPosition(i32, i32, DWORD) = 0;                                                 // 0x02c
-    virtual HRESULT STDMETHODCALLTYPE ShowCursor(BOOL) = 0;                                                                // 0x030
-    virtual HRESULT STDMETHODCALLTYPE CreateAdditionalSwapChain(void *, void **) = 0;                                      // 0x034
-    virtual HRESULT STDMETHODCALLTYPE GetSwapChain(u32, void **) = 0;                                                      // 0x038
-    virtual u32 STDMETHODCALLTYPE GetNumberOfSwapChains() = 0;                                                             // 0x03c
-    virtual HRESULT STDMETHODCALLTYPE Reset(struct GRAPHICS_PRESENT_PARAMETERS *) = 0;                                     // 0x040
-    virtual HRESULT STDMETHODCALLTYPE Present(const RECT *, const RECT *, HWND, const RGNDATA *) = 0;                      // 0x044
-    virtual HRESULT STDMETHODCALLTYPE GetBackBuffer(u32, u32, i32, struct PC_TEXTURE_RESOURCE **) = 0;                     // 0x048
-    virtual HRESULT STDMETHODCALLTYPE GetRasterStatus(u32, void *) = 0;                                                    // 0x04c
-    virtual HRESULT STDMETHODCALLTYPE SetDialogBoxMode(BOOL) = 0;                                                          // 0x050
-    virtual void STDMETHODCALLTYPE SetGammaRamp(u32, u32, const void *) = 0;                                               // 0x054
-    virtual void STDMETHODCALLTYPE GetGammaRamp(u32, void *) = 0;                                                          // 0x058
-    virtual HRESULT STDMETHODCALLTYPE CreateTexture(u32, u32, u32, u32, u32, u32, struct RADFMV_TEXTURE **, HANDLE *) = 0; // 0x05c
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(const IID *, void **) = 0;                                                 // 0x000
+    virtual ULONG STDMETHODCALLTYPE AddRef() = 0;                                                                               // 0x004
+    virtual ULONG STDMETHODCALLTYPE Release() = 0;                                                                              // 0x008
+    virtual HRESULT STDMETHODCALLTYPE TestCooperativeLevel() = 0;                                                               // 0x00c
+    virtual u32 STDMETHODCALLTYPE GetAvailableTextureMem() = 0;                                                                 // 0x010
+    virtual HRESULT STDMETHODCALLTYPE EvictManagedResources() = 0;                                                              // 0x014
+    virtual HRESULT STDMETHODCALLTYPE GetDirect3D(struct GRAPHICS_FACTORY **) = 0;                                              // 0x018
+    virtual HRESULT STDMETHODCALLTYPE GetDeviceCaps(struct GRAPHICS_CAPS *) = 0;                                                // 0x01c
+    virtual HRESULT STDMETHODCALLTYPE GetDisplayMode(u32, void *) = 0;                                                          // 0x020
+    virtual HRESULT STDMETHODCALLTYPE GetCreationParameters(void *) = 0;                                                        // 0x024
+    virtual HRESULT STDMETHODCALLTYPE SetCursorProperties(u32, u32, struct PC_TEXTURE_RESOURCE *) = 0;                          // 0x028
+    virtual void STDMETHODCALLTYPE SetCursorPosition(i32, i32, DWORD) = 0;                                                      // 0x02c
+    virtual HRESULT STDMETHODCALLTYPE ShowCursor(BOOL) = 0;                                                                     // 0x030
+    virtual HRESULT STDMETHODCALLTYPE CreateAdditionalSwapChain(void *, void **) = 0;                                           // 0x034
+    virtual HRESULT STDMETHODCALLTYPE GetSwapChain(u32, void **) = 0;                                                           // 0x038
+    virtual u32 STDMETHODCALLTYPE GetNumberOfSwapChains() = 0;                                                                  // 0x03c
+    virtual HRESULT STDMETHODCALLTYPE Reset(struct GRAPHICS_PRESENT_PARAMETERS *) = 0;                                          // 0x040
+    virtual HRESULT STDMETHODCALLTYPE Present(const RECT *, const RECT *, HWND, const RGNDATA *) = 0;                           // 0x044
+    virtual HRESULT STDMETHODCALLTYPE GetBackBuffer(u32, u32, i32, struct PC_TEXTURE_RESOURCE **) = 0;                          // 0x048
+    virtual HRESULT STDMETHODCALLTYPE GetRasterStatus(u32, void *) = 0;                                                         // 0x04c
+    virtual HRESULT STDMETHODCALLTYPE SetDialogBoxMode(BOOL) = 0;                                                               // 0x050
+    virtual void STDMETHODCALLTYPE SetGammaRamp(u32, u32, const void *) = 0;                                                    // 0x054
+    virtual void STDMETHODCALLTYPE GetGammaRamp(u32, void *) = 0;                                                               // 0x058
+    virtual HRESULT STDMETHODCALLTYPE CreateTexture(u32, u32, u32, u32, u32, u32, struct PC_TEXTURE_RESOURCE **, HANDLE *) = 0; // 0x05c
     virtual HRESULT STDMETHODCALLTYPE CreateVolumeTexture(u32, u32, u32, u32, u32, i32, i32, struct PC_TEXTURE_RESOURCE **,
                                                           HANDLE *) = 0;                                                       // 0x060
     virtual HRESULT STDMETHODCALLTYPE CreateCubeTexture(u32, u32, u32, i32, i32, struct PC_TEXTURE_RESOURCE **, HANDLE *) = 0; // 0x064
@@ -170,7 +169,7 @@ typedef struct PC_D3D9_METHODS {                                                
     void(__stdcall *set_gamma_ramp)(PC_D3D9_DEVICE *, u32, u32, const void *);                           // 0x054
     void(__stdcall *get_gamma_ramp)(PC_D3D9_DEVICE *, u32, void *);                                      // 0x058
     HRESULT(__stdcall *create_texture)                                                                   // 0x05c
-    (PC_D3D9_DEVICE *, u32, u32, u32, u32, u32, u32, struct RADFMV_TEXTURE **, HANDLE *);
+    (PC_D3D9_DEVICE *, u32, u32, u32, u32, u32, u32, struct PC_TEXTURE_RESOURCE **, HANDLE *);
     HRESULT(__stdcall *create_volume_texture) // 0x060
     (PC_D3D9_DEVICE *, u32, u32, u32, u32, u32, i32, i32, struct PC_TEXTURE_RESOURCE **, HANDLE *);
     HRESULT(__stdcall *create_cube_texture) // 0x064
