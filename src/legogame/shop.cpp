@@ -756,6 +756,7 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
     HINT *hint;
     i32 id;
     i32 i;
+    i32 bought = 0;
     switch (items[index].type) {
         case SHOP_SHELF_CHARACTERS:
             if (items[index].unlocked == 1) {
@@ -774,10 +775,10 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
                 CoinTotalScale = 1.5f;
                 return -1;
             }
-            if (AddToCollection(id) == 0) {
-                return 1;
+            bought = AddToCollection(id);
+            if (bought != 0) {
+                AddToCompletionPoints(POINTS_PER_CHARACTER);
             }
-            AddToCompletionPoints(POINTS_PER_CHARACTER);
             break;
         case SHOP_SHELF_HINTS:
             id = items[index].item_id;
@@ -793,6 +794,7 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
             if (hint != NULL) {
                 hint->flags |= 2;
             }
+            bought = 1;
             break;
         case SHOP_SHELF_EXTRAS:
             id = items[index].item_id;
@@ -810,6 +812,7 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
             }
             save->extra_purchased_bits[id / 32] |= 1u << (id & 31);
             AddToCompletionPoints(POINTS_PER_CHEAT);
+            bought = 1;
             break;
         case SHOP_SHELF_GOLD_BRICKS:
             if (items[index].unlocked == 1 || items[index].price == 0) {
@@ -826,6 +829,7 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
             }
             AddToCompletionPoints(POINTS_PER_GOLDBRICK);
             AddToGoldBricks();
+            bought = 1;
             break;
         case SHOP_SHELF_CUTSCENES:
             if (CutScenePlayer_CanStart(index) == 0) {
@@ -860,11 +864,13 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
                 HubForceShopSave = 1;
             }
             CutScenePlayer_Start(index);
-            return 1;
+            break;
         default:
             return -1;
     }
-    BuyShopItem(items, index, 1);
+    if (bought != 0) {
+        BuyShopItem(items, index, 1);
+    }
     return 1;
 }
 
