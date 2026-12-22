@@ -395,6 +395,7 @@ static i32 ZipUpFree(ZIPUP *zipup) {
 }
 
 void ZipUp_MoveCode(GAMEOBJECT *object, i32 special_pressed) {
+    NUVEC delta;
     NUVEC offset;
     ZIPUP *zipup;
     NUVEC *hook;
@@ -404,7 +405,6 @@ void ZipUp_MoveCode(GAMEOBJECT *object, i32 special_pressed) {
 
     if (object->player.character_context == CHARACTER_CONTEXT_ZIP_UP) {
         if (object->player.action_movement_state == JUMP_KIND_FLIP) {
-            NUVEC delta;
             f32 *playing;
             f32 fraction;
             f32 duration;
@@ -646,17 +646,16 @@ void ZipUp_MoveCode(GAMEOBJECT *object, i32 special_pressed) {
             object->player.zipup.start = current->endpoints[endpoint != 0 ? 2 : 0];
             object->player.zipup.landing = current->endpoints[endpoint != 0 ? 0 : 2];
             object->player.zipup.landing.y = endpoint == 0 ? zipup->upper_ground_height : zipup->lower_ground_height;
-            NuVecSub(&offset, &object->player.zipup.landing, &object->player.zipup.start);
-            offset.y = 0.0f;
-            NuVecNorm(&offset, &offset);
-            NuVecScale(&offset, &offset, ZipUpSwingOffsetLength);
-            NuVecAdd(&object->player.zipup.swing, &object->player.zipup.start, &offset);
+            NuVecSub(&delta, &object->player.zipup.landing, &object->player.zipup.start);
+            delta.y = 0.0f;
+            NuVecNorm(&delta, &delta);
+            NuVecScale(&delta, &delta, ZipUpSwingOffsetLength);
+            NuVecAdd(&object->player.zipup.swing, &object->player.zipup.start, &delta);
             object->player.zipup.swing.y = object->player.zipup.swing.y + ZipUpSwingOffsetHeight;
             object->movement_facing_angle = NuAtan2D(object->player.zipup.landing.x - object->player.zipup.start.x,
                                                      object->player.zipup.landing.z - object->player.zipup.start.z);
             object->ground_flags = 0;
         } else {
-            NUVEC start_offset;
             NUVEC end_offset;
             NUVEC *start;
             NUVEC *heading;
@@ -711,12 +710,12 @@ void ZipUp_MoveCode(GAMEOBJECT *object, i32 special_pressed) {
                 rider_height * object->scaled_height + object->player.attached_zipup->rider_start_offset.y;
             object->player.attached_zipup->rider_start_offset.z *= scale;
             yaw = -(u16)NuAtan2D(object->player.attached_zipup->rider_start_offset.x, object->player.attached_zipup->rider_start_offset.z);
-            start_offset = object->player.attached_zipup->rider_start_offset;
-            NuVecRotateY(&start_offset, &start_offset, yaw);
+            offset = object->player.attached_zipup->rider_start_offset;
+            NuVecRotateY(&offset, &offset, yaw);
             NuVecRotateY(&end_offset, &end_offset, yaw);
-            NuVecNorm(&start_offset, &start_offset);
+            NuVecNorm(&offset, &offset);
             NuVecNorm(&end_offset, &end_offset);
-            object->player.attached_zipup->pitch_adjustment = ZipupACos(start_offset.z * end_offset.z + start_offset.y * end_offset.y);
+            object->player.attached_zipup->pitch_adjustment = ZipupACos(offset.z * end_offset.z + offset.y * end_offset.y);
             object->player.attached_zipup->rider_target_position = object->player.attached_zipup->rider_start_offset;
             NuVecAdd(&object->player.attached_zipup->rider_target_position, hook, &object->player.attached_zipup->rider_target_position);
         }
