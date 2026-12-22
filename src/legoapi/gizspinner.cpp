@@ -1346,14 +1346,12 @@ extern "C" void GizSpinners_Update(WORLDINFO *world_pointer, void *unused, f32 u
         NuMtxRotateY(&matrix, spinner->initial_rotation + spinner->rotation);
         NuMtxTranslate(&matrix, &spinner->position);
         spinner->matrix = matrix;
-        i32 angle = 0;
         for (i32 arm = 0; arm < spinner->type; ++arm) {
             NuMtxSetRotationY(&matrix, 0);
             NuMtxRotateY(&matrix, spinner->initial_rotation + spinner->rotation);
-            NuMtxRotateY(&matrix, angle);
+            NuMtxRotateY(&matrix, arm * step);
             NuMtxTranslate(&matrix, &spinner->position);
             spinner->arms[arm].matrix = matrix;
-            angle += step;
         }
         if (GameAnimSet_GetVisibility(spinner->anim_set) == 0) {
             spinner->flags |= GIZSPINNER_FLAG_INVISIBLE;
