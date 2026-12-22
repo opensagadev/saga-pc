@@ -1757,19 +1757,19 @@ extern "C" void Hub_UpdateMiniKits(WORLDINFO *world) {
                 }
             }
         }
-        kit->phase_x = (i32)((f64)kit->rate_x * FRAMETIME + kit->phase_x);
+        kit->phase_x += kit->rate_x * FRAMETIME;
         if (kit->phase_x > 65536) {
             kit->phase_x -= 65536;
         }
-        kit->phase_y = (i32)((f64)kit->rate_y * FRAMETIME + kit->phase_y);
+        kit->phase_y += kit->rate_y * FRAMETIME;
         if (kit->phase_y > 65536) {
             kit->phase_y -= 65536;
         }
-        kit->phase_z = (i32)((f64)kit->rate_z * FRAMETIME + kit->phase_z);
+        kit->phase_z += kit->rate_z * FRAMETIME;
         if (kit->phase_z > 65536) {
             kit->phase_z -= 65536;
         }
-        kit->phase_rotation = (i32)((f64)kit->rate_rotation * FRAMETIME + kit->phase_rotation);
+        kit->phase_rotation += kit->rate_rotation * FRAMETIME;
         if (kit->phase_rotation > 65536) {
             kit->phase_rotation -= 65536;
         }
