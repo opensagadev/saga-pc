@@ -11871,13 +11871,14 @@ extern "C" {
     }
 
     void NuPortalSetActive(NUGSCN *scene, i32 portal_id, i32 active) {
+        NUPORTALINFO *info = &scene->portal_info;
         u32 index;
-        for (index = 0; index < (u32)scene->max_portals; ++index) {
-            if (scene->portals[index].id == portal_id) {
+        for (index = 0; index < (u32)info->max_portals; ++index) {
+            if (info->portals[index].id == portal_id) {
                 if (active != 0) {
-                    scene->portals[index].flags |= NUPORTAL_FLAG_ACTIVE;
+                    info->portals[index].flags |= NUPORTAL_FLAG_ACTIVE;
                 } else {
-                    scene->portals[index].flags = 0;
+                    info->portals[index].flags &= 0;
                 }
             }
         }
@@ -11894,19 +11895,20 @@ extern "C" {
     }
 
     void NuPortalResetActive(NUGSCN *scene) {
+        NUPORTALINFO *info = &scene->portal_info;
         u32 index;
-        for (index = 0; index < (u32)scene->max_portals; ++index) {
-            scene->portals[index].flags |= 2;
-            if (scene->portals[index].flags != 0) {
-                scene->portals[index].flags |= NUPORTAL_FLAG_ACTIVE;
+        for (index = 0; index < (u32)info->max_portals; ++index) {
+            info->portals[index].flags |= 2;
+            if (info->portals[index].flags != 0) {
+                info->portals[index].flags |= NUPORTAL_FLAG_ACTIVE;
             } else {
-                scene->portals[index].flags = 0;
+                info->portals[index].flags = 0;
             }
         }
     }
 
     void NuPortalMaxDepth(NUGSCN *scene, i32 depth) {
-        scene->portal_depth = depth;
+        scene->portal_info.portal_depth = depth;
     }
 }
 static NUPORTAL_FRUSTUM **NuPortalFrusta = 0;
@@ -11965,7 +11967,7 @@ extern "C" {
 
     u16 NuPortalGetRoomCount(NUGSCN *scene) {
         if (scene != NULL) {
-            return scene->num_rooms;
+            return scene->portal_info.num_rooms;
         }
         return 0;
     }
@@ -11983,12 +11985,12 @@ extern "C" {
 
         candidates[0] = 0;
         candidates[1] = 0;
-        for (room_index = 0; room_index < scene->num_rooms; room_index++) {
-            if (!PortalPointInRoom(&scene->rooms[room_index], position)) {
+        for (room_index = 0; room_index < scene->portal_info.num_rooms; room_index++) {
+            if (!PortalPointInRoom(&scene->portal_info.rooms[room_index], position)) {
                 continue;
             }
-            first = &scene->rooms[candidates[0]];
-            second = &scene->rooms[candidates[1]];
+            first = &scene->portal_info.rooms[candidates[0]];
+            second = &scene->portal_info.rooms[candidates[1]];
             if (candidate_count == 2) {
                 if (first->priority == second->priority) {
                     AnimationDiagnosticNoOp();
@@ -12022,14 +12024,14 @@ extern "C" {
         {
             i16 first_portal;
 
-            for (first_portal = 0; first_portal < scene->rooms[candidates[0]].portal_count; first_portal++) {
-                i16 portal_index = scene->rooms[candidates[0]].portal_indices[first_portal];
+            for (first_portal = 0; first_portal < scene->portal_info.rooms[candidates[0]].portal_count; first_portal++) {
+                i16 portal_index = scene->portal_info.rooms[candidates[0]].portal_indices[first_portal];
                 i16 second_portal;
 
-                for (second_portal = 0; second_portal < scene->rooms[candidates[1]].portal_count; second_portal++) {
-                    if (portal_index == scene->rooms[candidates[1]].portal_indices[second_portal]) {
-                        NUPLANE *plane = &scene->portals[portal_index].plane;
-                        NUPORTAL *portal = &scene->portals[portal_index];
+                for (second_portal = 0; second_portal < scene->portal_info.rooms[candidates[1]].portal_count; second_portal++) {
+                    if (portal_index == scene->portal_info.rooms[candidates[1]].portal_indices[second_portal]) {
+                        NUPLANE *plane = &scene->portal_info.portals[portal_index].plane;
+                        NUPORTAL *portal = &scene->portal_info.portals[portal_index];
                         f32 side = plane->a * position->x + plane->b * position->y + plane->c * position->z + plane->d;
                         if (side < 0.0f) {
                             return portal->front_room;
@@ -12119,12 +12121,14 @@ extern "C" {
     }
 
     i32 NuPortalClipTestBox(NUVEC *center, NUVEC *extent, NUPORTAL_FRUSTUM *frustum) {
+        f32 distance;
+        f32 radius;
         i32 i;
         for (i = 0; i < frustum->plane_count; ++i) {
-            const NUPLANE *plane = &frustum->planes[i];
-            f32 distance = plane->a * center->x + plane->b * center->y + plane->c * center->z + plane->d;
-            f32 radius =
-                Nu3dIncludesFabs(plane->a) * extent->x + Nu3dIncludesFabs(plane->b) * extent->y + Nu3dIncludesFabs(plane->c) * extent->z;
+            distance = frustum->planes[i].a * center->x + frustum->planes[i].b * center->y + frustum->planes[i].c * center->z +
+                       frustum->planes[i].d;
+            radius = extent->x * Nu3dIncludesFabs(frustum->planes[i].a) + extent->y * Nu3dIncludesFabs(frustum->planes[i].b) +
+                     extent->z * Nu3dIncludesFabs(frustum->planes[i].c);
             if (distance < -radius) {
                 return 0;
             }
@@ -12275,7 +12279,7 @@ extern "C" {
     static i32 clipPortalAgainstFrustrum(NUGSCN *scene, i16 room_id, NUPORTAL *portal, NUPORTAL_FRUSTUM *frustum, i16 next_room) {
         i32 total_inside;
         i32 plane_index;
-        if (scene->rooms[room_id].priority < scene->rooms[next_room].priority) {
+        if (scene->portal_info.rooms[room_id].priority < scene->portal_info.rooms[next_room].priority) {
             f32 distance = portal->plane.a * NuPortalWorldCamera.x + portal->plane.b * NuPortalWorldCamera.y +
                            portal->plane.c * NuPortalWorldCamera.z + portal->plane.d;
             if (portal->back_room == (u16)room_id && distance < 0.0f) {
@@ -12394,11 +12398,11 @@ extern "C" {
     }
 
     i32 NuPortalRoomVisible(NUGSCN *scene, i16 room_id) {
-        if (scene == NULL || scene->max_portals == 0) {
+        if (scene == NULL || scene->portal_info.max_portals == 0) {
             return 1;
         }
-        for (i32 i = 0; i < scene->num_portal_frusta; ++i) {
-            if (scene->portal_frusta[i]->room_id == room_id) {
+        for (i32 i = 0; i < scene->portal_info.num_portal_frusta; ++i) {
+            if (scene->portal_info.portal_frusta[i]->room_id == room_id) {
                 return 1;
             }
         }
@@ -12407,15 +12411,15 @@ extern "C" {
 
     /* Marks the rooms the camera can see: its own room and the room of every portal frustum. */
     void NuPortalRoomClipTestAll(NUGSCN *scene, u8 *visible) {
-        if (scene == NULL || scene->max_portals == 0) {
+        if (scene == NULL || scene->portal_info.max_portals == 0) {
             return;
         }
-        for (i32 room = 0; room < scene->num_rooms; ++room) {
+        for (i32 room = 0; room < scene->portal_info.num_rooms; ++room) {
             visible[room] = 0;
         }
-        visible[scene->camera_room] = 1;
-        for (i32 i = 0; i < scene->num_portal_frusta; ++i) {
-            i32 room_id = scene->portal_frusta[i]->room_id;
+        visible[scene->portal_info.camera_room] = 1;
+        for (i32 i = 0; i < scene->portal_info.num_portal_frusta; ++i) {
+            i32 room_id = scene->portal_info.portal_frusta[i]->room_id;
             if (room_id >= 0) {
                 visible[room_id] = 1;
             }
@@ -12424,14 +12428,14 @@ extern "C" {
 
     i32 NuPortalClipTest(NUGSCN *scene, NUVEC *position, f32 radius, i16 room_id) {
         i32 i;
-        if (scene->max_portals == 0) {
+        if (scene->portal_info.max_portals == 0) {
             return 1;
         }
-        if (room_id == scene->camera_room) {
+        if (room_id == scene->portal_info.camera_room) {
             return 1;
         }
-        for (i = 0; i < scene->num_portal_frusta; ++i) {
-            NUPORTAL_FRUSTUM *frustum = scene->portal_frusta[i];
+        for (i = 0; i < scene->portal_info.num_portal_frusta; ++i) {
+            NUPORTAL_FRUSTUM *frustum = scene->portal_info.portal_frusta[i];
             if (frustum != NULL && frustum->room_id == room_id) {
                 NUPORTALSPHERE sphere;
                 i32 result;
@@ -21205,7 +21209,7 @@ extern "C" {
     static i16 NuPortalCameraRoom = 0;
 
     static void roomRecursive(NUGSCN *scene, NUPORTAL_FRUSTUM *frustum, i16 room_id, i16 previous_room, i32 depth) {
-        NUGSCNROOM *room = &scene->rooms[room_id];
+        NUGSCNROOM *room = &scene->portal_info.rooms[room_id];
         NUPORTAL_FRUSTUM *next;
         i32 i;
         for (i = 0; i < depth - 1; ++i) {
@@ -21223,11 +21227,11 @@ extern "C" {
             PortalClipRoom(scene, room, frustum);
         }
         room->flags |= NUGSCNROOM_VISITED;
-        if (depth >= scene->portal_depth) {
+        if (depth >= scene->portal_info.portal_depth) {
             return;
         }
         for (i = 0; (u32)i < room->portal_count; ++i) {
-            NUPORTAL *portal = &scene->portals[room->portal_indices[i]];
+            NUPORTAL *portal = &scene->portal_info.portals[room->portal_indices[i]];
             i16 next_room = portal->front_room;
             i32 clip;
             if (portal->front_room == (u16)room_id) {
@@ -21241,13 +21245,13 @@ extern "C" {
                 case 0:
                     break;
                 case 1: {
-                    drawFullPortal(portal, &scene->rooms[next_room]);
+                    drawFullPortal(portal, &scene->portal_info.rooms[next_room]);
                     next = buildPortalFrustrum(portal, next_room);
                     roomRecursive(scene, next, next_room, room_id, depth + 1);
                     break;
                 }
                 case 2: {
-                    switch (clipPartialPortal(portal, &scene->rooms[next_room], next_room, frustum, &next)) {
+                    switch (clipPartialPortal(portal, &scene->portal_info.rooms[next_room], next_room, frustum, &next)) {
                         case 1:
                             roomRecursive(scene, next, next_room, room_id, depth + 1);
                             break;
@@ -21281,19 +21285,19 @@ extern "C" {
             SetAllInstancesVisible(scene);
             return 0;
         }
-        if (scene->max_portals == 0 || scene->num_rooms == 0 || scene->portal_instance_count == 0) {
+        if (scene->portal_info.max_portals == 0 || scene->portal_info.num_rooms == 0 || scene->portal_instance_count == 0) {
             return 0;
         }
-        NuPortalFrustumCount = &scene->num_portal_frusta;
-        scene->num_portal_frusta = 0;
-        NuPortalFrusta = scene->portal_frusta;
+        NuPortalFrustumCount = &scene->portal_info.num_portal_frusta;
+        scene->portal_info.num_portal_frusta = 0;
+        NuPortalFrusta = scene->portal_info.portal_frusta;
         SetAllInstancesHidden(scene);
         NuPortalCamera = &global_camera;
         NuPortalLocalView = global_camera.mtx;
         NuPortalWorldCamera = global_camera.mtx.translation;
         near_clip = global_camera.near_clip;
         NuPortalCameraRoom = NuPortalWhichRoom(scene, camera_position);
-        scene->camera_room = NuPortalCameraRoom;
+        scene->portal_info.camera_room = NuPortalCameraRoom;
         if (NuPortalCameraRoom == -1) {
             return 0;
         }
@@ -21310,8 +21314,8 @@ extern "C" {
         frustum = buildFrustrum(&NuPortalBoundsMinusOne, &NuPortalBoundsOne, -2);
         drawInitialFrustum(frustum);
         /* The room count compare is unsigned. */
-        for (i = 0; i < (u32)scene->num_rooms; ++i) {
-            scene->rooms[i].flags &= ~NUGSCNROOM_VISITED;
+        for (i = 0; i < (u32)scene->portal_info.num_rooms; ++i) {
+            scene->portal_info.rooms[i].flags &= ~NUGSCNROOM_VISITED;
         }
         roomRecursive(scene, frustum, NuPortalCameraRoom, -1, 0);
         drawSceneSphere(scene, NuPortalDebugDraw);

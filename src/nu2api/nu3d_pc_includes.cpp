@@ -6789,7 +6789,7 @@ extern "C" {
         for (material_index = 0; material_index < scene->material_count; ++material_index) {
             NuMtlUpdate(scene->materials[material_index]);
         }
-        NuPortalMaxDepth(scene, scene->max_portals);
+        NuPortalMaxDepth(scene, scene->portal_info.max_portals);
     }
 
     void NuGScnDestroyPS(NUGSCN *scene) {

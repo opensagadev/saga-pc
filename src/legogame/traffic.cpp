@@ -306,7 +306,7 @@ extern "C" void TrafficAnimSys_Draw(TRAFFICANIMSYS_s *system) {
     if (traffic_portalling != 0) {
         struct TRAFFICANIMINSTANCE_s *instance;
         u32 visible_rooms = 0;
-        for (room = 0; room < WORLD->current_gscn->num_rooms && room < 32; ++room) {
+        for (room = 0; room < WORLD->current_gscn->portal_info.num_rooms && room < 32; ++room) {
             if (WORLD->rooms_visible_ptr[room] != 0) {
                 visible_rooms |= 1U << room;
             }

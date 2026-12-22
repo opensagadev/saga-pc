@@ -151,9 +151,9 @@ extern "C" {
         if (param == 0) {
             NUGSCN *scene = world->current_gscn;
             if (scene != NULL) {
-                i32 num_rooms = scene->num_rooms;
+                i32 num_rooms = scene->portal_info.num_rooms;
                 if (num_rooms > 0) {
-                    NUGSCNROOM *room = scene->rooms;
+                    NUGSCNROOM *room = scene->portal_info.rooms;
                     u8 *visible = world->rooms_visible_ptr;
                     u8 *room_visibility = &room->visibility_flags;
                     i32 remaining = num_rooms;
