@@ -81,29 +81,33 @@ extern "C" {
     u32 NuHwParameter19 = 0;
 }
 
-/* Incomplete entry-connected reconstruction. Every skipped native call remains
- * marked at its actual site; this is not a complete dispatcher implementation. */
+/* Starts the platform layer from a NUAPI_SETUP_* option list. */
 extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, i32 allocate, ...) {
     i32 animation_count = 160;
+    const char **dat_names = NULL;
     i32 dat_count = 0;
     i32 hostfs = 0;
     i32 file_mode = 1;
-    i32 eject = 0;
     i32 stream_size = 0x200000;
-    i32 texture_count = 0x800;
-    i32 material_count = 0x400;
-    i32 video_height = 224;
-    i32 video_parameter = 3;
-    i32 show = 1;
-    i32 audio_enabled = 0;
     i32 audio_gate = 0;
     i32 audio_buffer_size = 0;
-    i32 audio_channels = 0;
-    i32 audio_capacity = 0;
     void *audio_names = NULL;
     void *audio_parameter = NULL;
-    void **pads[4] = {NULL, NULL, NULL, NULL};
-    const char **dat_names = NULL;
+    i32 audio_enabled = 0;
+    i32 audio_channels = 0;
+    i32 audio_capacity = 0;
+    void **pad0 = NULL;
+    void **pad1 = NULL;
+    void **pad2 = NULL;
+    void **pad3 = NULL;
+    i32 texture_count = 0x800;
+    i32 eject = 0;
+    i32 video_height = 224;
+    i32 stream_types[8];
+    i32 *stream_pointers[8];
+    i32 stream_count = 0;
+    i32 material_count = 0x400;
+    i32 video_parameter = 3;
     const char *parameter_2e = NuHwDefaultParameter;
     const char *config_name = "TTalesKey";
     void *parameter_2d = NULL;
@@ -111,8 +115,9 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, i32 allocate, ...) 
     void *parameter_31 = NULL;
     void *parameter_32 = NULL;
     void *parameter_33 = NULL;
-    u32 occlusion_capacity = 0;
+    i32 show = 1;
     HWND supplied_window = NULL;
+    u32 occlusion_capacity = 0;
     u32 icon = 0;
     i32 selector;
     va_list args;
@@ -251,8 +256,9 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, i32 allocate, ...) 
                 va_arg(args, i32);
                 break;
             case NUAPI_SETUP_SOUNDSTREAM:
-                va_arg(args, i32);
-                va_arg(args, i32);
+                stream_types[stream_count] = va_arg(args, i32);
+                stream_pointers[stream_count] = va_arg(args, i32 *);
+                ++stream_count;
                 break;
             case NUAPI_SETUP_STREAMCHANCOUNT:
                 video_parameter = va_arg(args, i32);
@@ -262,16 +268,16 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, i32 allocate, ...) 
                 audio_capacity = va_arg(args, i32);
                 break;
             case NUAPI_SETUP_PAD0:
-                pads[0] = va_arg(args, void **);
+                pad0 = va_arg(args, void **);
                 break;
             case NUAPI_SETUP_PAD1:
-                pads[1] = va_arg(args, void **);
+                pad1 = va_arg(args, void **);
                 break;
             case NUAPI_SETUP_PAD2:
-                pads[2] = va_arg(args, void **);
+                pad2 = va_arg(args, void **);
                 break;
             case NUAPI_SETUP_PAD3:
-                pads[3] = va_arg(args, void **);
+                pad3 = va_arg(args, void **);
                 break;
             case NUAPI_SETUP_VIDEOMODE: {
                 i32 mode = va_arg(args, i32);
@@ -328,14 +334,10 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, i32 allocate, ...) 
                 supplied_window = va_arg(args, HWND);
                 break;
             case 56:
-                va_arg(args, i32);
-                continue;
             case 57:
-                va_arg(args, i32);
-                continue;
             case 58:
                 va_arg(args, i32);
-                continue;
+                break;
             case NUAPI_SETUP_MAXGAMEPADS:
                 NuPadSetMaxGamePads(va_arg(args, i32));
                 break;
@@ -453,7 +455,7 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, i32 allocate, ...) 
     NuPrimInit(buffer, *end);
     PCGraphicsInitRenderTexturePool(buffer, *end);
     NuKeyboardPlatformStartup();
-    nuapi.video_aspect = PcWindowOptions.aspect_mode == PC_ASPECT_AUTO ? PCDeviceBackend.active_aspect_mode : PcWindowOptions.aspect_mode;
+    nuapi.video_aspect = PCDeviceBackend.GetAspectMode();
     SetCursor(NULL);
     if (!PCDeviceIsAbsent()) {
         PCDeviceShowCursor(0);
@@ -465,23 +467,20 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, i32 allocate, ...) 
     NuDisplayListInit(buffer, (i32)end->addr);
     NuShaderManagerInit(buffer, *end);
     if ((NuHwDfsName && *NuHwDfsName) || (NuHwSoundDfsName && *NuHwSoundDfsName)) {
-        i32 count = dat_count;
         if (NuHwDfsName && *NuHwDfsName) {
-            ++count;
+            ++dat_count;
         }
         if (NuHwSoundDfsName && *NuHwSoundDfsName) {
-            ++count;
+            ++dat_count;
         }
-        const char **names = (const char **)NuAlloc(count * 4, ".\\pcapi.cpp", 0x2a0);
+        dat_names = (const char **)NuAlloc(dat_count * 4, ".\\pcapi.cpp", 0x2a0);
         if (NuHwDfsName && *NuHwDfsName) {
-            PCByteCopy(names, &NuHwDfsName, 4);
+            PCByteCopy(dat_names, &NuHwDfsName, 4);
         }
         if (NuHwSoundDfsName && *NuHwSoundDfsName) {
-            PCByteCopy(names + 1, &NuHwSoundDfsName, 4);
+            PCByteCopy(dat_names + 1, &NuHwSoundDfsName, 4);
         }
-        dat_names = names;
-        dat_count = count;
-        /* Native does not copy original dat_names into the expanded allocation. */
+        /* The names the caller passed are not copied into the new list. */
     }
     StartupOpenDats(dat_names, dat_count, buffer);
     NuTexInitEx(buffer, texture_count);
@@ -511,17 +510,17 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, i32 allocate, ...) 
     NuPrimSetCoordinateSystem(0);
     NuQFntSetCoordinateSystem(NUQFNT_CS_SIXTEENTHS);
     NuPadInit();
-    if (pads[0]) {
-        *pads[0] = NuPadOpen(0, 0);
+    if (pad0) {
+        *pad0 = NuPadOpen(0, 0);
     }
-    if (pads[1]) {
-        *pads[1] = NuPadOpen(1, 0);
+    if (pad1) {
+        *pad1 = NuPadOpen(1, 0);
     }
-    if (pads[2]) {
-        *pads[2] = NuPadOpen(2, 0);
+    if (pad2) {
+        *pad2 = NuPadOpen(2, 0);
     }
-    if (pads[3]) {
-        *pads[3] = NuPadOpen(3, 0);
+    if (pad3) {
+        *pad3 = NuPadOpen(3, 0);
     }
     NuMtlInitOverride(512, buffer, end);
     NuPadAutoConfigure(1);
