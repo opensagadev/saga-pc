@@ -13281,20 +13281,18 @@ extern "C" {
         /* i is the age of the oldest level during the search and counts the loops below. */
         i = 0x7fffffff;
         for (level_index = 0; level_index < 16; ++level_index) {
-            TERRAIN_INDEX_LEVEL *level = &CurrentTerrain->index_levels[level_index];
-            i16 age = level->cache_age;
-            if (age > 0) {
-                const f64 dx = (saved_position.x + 1.0) - level->center_x;
-                if (dx > 0.0 && dx < 2.0) {
-                    const f64 dz = (saved_position.z + 1.0) - level->center_z;
-                    if (dz > 0.0 && dz < 2.0) {
+            if (CurrentTerrain->index_levels[level_index].cache_age > 0) {
+                if (saved_position.x + 1.0 - CurrentTerrain->index_levels[level_index].center_x > 0.0 &&
+                    saved_position.x + 1.0 - CurrentTerrain->index_levels[level_index].center_x < 2.0) {
+                    if (saved_position.z + 1.0 - CurrentTerrain->index_levels[level_index].center_z > 0.0 &&
+                        saved_position.z + 1.0 - CurrentTerrain->index_levels[level_index].center_z < 2.0) {
                         hit_index = level_index;
                         break;
                     }
                 }
             }
-            if (age < i) {
-                i = age;
+            if (CurrentTerrain->index_levels[level_index].cache_age < i) {
+                i = CurrentTerrain->index_levels[level_index].cache_age;
                 oldest_index = level_index;
             }
         }
@@ -13359,7 +13357,7 @@ extern "C" {
             i32 cell_index;
 
             cache = &CurrentTerrain->index_levels[oldest_index];
-            if (cache->cache_age < 2) {
+            if (CurrentTerrain->index_levels[oldest_index].cache_age < 2) {
                 max_x = saved_position.x + 1.0;
                 max_z = saved_position.z + 1.0;
                 min_x = saved_position.x - 1.0;
@@ -13575,10 +13573,7 @@ extern "C" {
                                 f32 length;
                                 f32 inverse;
 
-                                if (shape->material[1] != 0 && (shape->material[1] & terrain_mask) == 0) {
-                                    continue;
-                                }
-                                if (cursor >= limit) {
+                                if (!TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask) || cursor >= limit) {
                                     continue;
                                 }
                                 vertices[0].x = shape->vertices[0].x;
@@ -13646,10 +13641,10 @@ extern "C" {
                                     vertices[1].z =
                                         ScaleTerrain[transformed_count].vertices[2].z - ScaleTerrain[transformed_count].vertices[3].z;
                                     ScaleTerrain[transformed_count].normals[1] = TerCrossProduct(&vertices[0].xyz, &vertices[1].xyz);
-                                    length = (ScaleTerrain[transformed_count].normals[1].x * ScaleTerrain[transformed_count].normals[1].x +
-                                              ScaleTerrain[transformed_count].normals[1].y * ScaleTerrain[transformed_count].normals[1].y) +
-                                             ScaleTerrain[transformed_count].normals[1].z * ScaleTerrain[transformed_count].normals[1].z;
-                                    length = NuFsqrt(length);
+                                    length = NuFsqrt(
+                                        ScaleTerrain[transformed_count].normals[1].x * ScaleTerrain[transformed_count].normals[1].x +
+                                        ScaleTerrain[transformed_count].normals[1].y * ScaleTerrain[transformed_count].normals[1].y +
+                                        ScaleTerrain[transformed_count].normals[1].z * ScaleTerrain[transformed_count].normals[1].z);
                                     inverse = TerrainDivideNonzeroPC(1.0f, length);
                                     ScaleTerrain[transformed_count].normals[1].x *= inverse;
                                     ScaleTerrain[transformed_count].normals[1].y *= inverse;
@@ -13670,10 +13665,10 @@ extern "C" {
                                 vertices[1].z =
                                     ScaleTerrain[transformed_count].vertices[1].z - ScaleTerrain[transformed_count].vertices[0].z;
                                 ScaleTerrain[transformed_count].normals[0] = TerCrossProduct(&vertices[0].xyz, &vertices[1].xyz);
-                                length = (ScaleTerrain[transformed_count].normals[0].x * ScaleTerrain[transformed_count].normals[0].x +
-                                          ScaleTerrain[transformed_count].normals[0].y * ScaleTerrain[transformed_count].normals[0].y) +
-                                         ScaleTerrain[transformed_count].normals[0].z * ScaleTerrain[transformed_count].normals[0].z;
-                                length = NuFsqrt(length);
+                                length =
+                                    NuFsqrt(ScaleTerrain[transformed_count].normals[0].x * ScaleTerrain[transformed_count].normals[0].x +
+                                            ScaleTerrain[transformed_count].normals[0].y * ScaleTerrain[transformed_count].normals[0].y +
+                                            ScaleTerrain[transformed_count].normals[0].z * ScaleTerrain[transformed_count].normals[0].z);
                                 inverse = TerrainDivideNonzeroPC(1.0f, length);
                                 ScaleTerrain[transformed_count].normals[0].x *= inverse;
                                 ScaleTerrain[transformed_count].normals[0].y *= inverse;
