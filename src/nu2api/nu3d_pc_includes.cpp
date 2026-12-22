@@ -873,7 +873,8 @@ extern "C" {
     static void fun_005f76a0(NUVEC *output, const NUVEC *input, const NUMTX *matrix) {
         f32 x = input->x * matrix->m00 + input->y * matrix->m10 + input->z * matrix->m20;
         f32 y = input->x * matrix->m01 + input->y * matrix->m11 + input->z * matrix->m21;
-        output->z = input->x * matrix->m02 + input->y * matrix->m12 + input->z * matrix->m22;
+        f32 z = input->x * matrix->m02 + input->y * matrix->m12 + input->z * matrix->m22;
+        output->z = z;
         output->x = x;
         output->y = y;
     }
