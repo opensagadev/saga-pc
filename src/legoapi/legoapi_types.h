@@ -801,11 +801,24 @@ typedef struct nuinstanim_s { // size 0x60
     f32 first_frame;          // 0x44
     f32 interval;             // 0x48
     f32 ltime;                // 0x4c
-    u32 flags;                // 0x50
-    f32 fparam1;              // 0x54
-    f32 prev_eval_time;       // 0x58
-    u16 animation_index;      // 0x5c
-    u16 instance_index;       // 0x5e
+
+    union { // size 0x4
+        u32 flags;
+
+        struct {               // size 0x4
+            u32 playing : 1;   // 0x0:0
+            u32 backwards : 1; // 0x0:1
+            u32 waiting : 1;   // 0x0:2
+            u32 repeating : 1; // 0x0:3
+            u32 oscillate : 1; // 0x0:4
+            u32 unused : 27;   // 0x0:5
+        };
+    }; // 0x50
+
+    f32 fparam1;         // 0x54
+    f32 prev_eval_time;  // 0x58
+    u16 animation_index; // 0x5c
+    u16 instance_index;  // 0x5e
 } NUINSTANIM;
 
 #ifdef __cplusplus
@@ -1347,11 +1360,22 @@ struct gameanimobjpool_s {     // size 0x14
     void *object_data;         // 0x10
 };
 
-struct gameanimset_s {            // size 0x1c
-    NULISTLNK links;              // 0x00
-    u8 object_count;              // 0x08
-    u8 animated_object_count;     // 0x09
-    u16 flags;                    // 0x0a
+struct gameanimset_s {        // size 0x1c
+    NULISTLNK links;          // 0x00
+    u8 object_count;          // 0x08
+    u8 animated_object_count; // 0x09
+
+    union { // size 0x2
+        u16 flags;
+
+        struct {                    // size 0x2
+            u16 playing : 1;        // 0x0:0
+            u16 stopped : 1;        // 0x0:1
+            u16 in_active_list : 1; // 0x0:2
+            u16 unused : 13;        // 0x0:3
+        };
+    }; // 0x0a
+
     i32 state;                    // 0x0c
     GAMEANIMOBJPOOL *object_pool; // 0x10
     GAMEANIMSYS *system;          // 0x14
