@@ -1845,13 +1845,12 @@ extern "C" void Hub_DrawMiniKits(WORLDINFO *world) {
         f32 x = hub_minikitviewer_pos.x + offset;
         if (hub_minikitviewer_movewait > 0.0f) {
             const f32 wait_ease =
-                (f32)(1.0 - (1.0 + (f64)(NuTrigTable[(((i32)(hub_minikitviewer_movewait * 32768.0f + 16384.0f)) >> 1) & 0x7fff])) * 0.5);
+                1.0 - (1.0 + (f64)(NuTrigTable[(((i32)(hub_minikitviewer_movewait * 32768.0f + 16384.0f)) >> 1) & 0x7fff])) * 0.5;
             x += wait_ease * HubMiniKitViewerStep * hub_minikitviewer_move;
         }
         MINIKIT *pieces = world->minikit_pieces_by_id[area];
         const f32 scale = kit->scale;
-        const f32 lift =
-            (f32)((1.0 - (1.0 + (f64)(NuTrigTable[(((i32)(scale * 32768.0f + 16384.0f)) >> 1) & 0x7fff])) * 0.5) * (f64)0.333f);
+        const f32 lift = (1.0 - (1.0 + (f64)(NuTrigTable[(((i32)(scale * 32768.0f + 16384.0f)) >> 1) & 0x7fff])) * 0.5) * (f64)0.333f;
         const u16 phase_x = (i32)((NuTrigTable[(kit->phase_x >> 1) & 0x7fff]) * 910.0f);
         const u16 phase_y = (i32)((NuTrigTable[(kit->phase_y >> 1) & 0x7fff]) * 910.0f);
         const u16 phase_z = (i32)((NuTrigTable[(kit->phase_z >> 1) & 0x7fff]) * 910.0f);
