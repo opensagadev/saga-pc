@@ -667,16 +667,16 @@ extern "C" {
             CutSceneStreamDiagnostic(instance->scene->filename);
             return 0;
         }
-        if (instance->pending_stream != NULL) {
+        if (instance->load_buffer.void_ptr != NULL) {
             CutSceneStreamDiagnostic(instance->scene->filename);
             return 0;
         }
         if ((instance->flags_88 & NUGCUTSCENE_INST_STREAM_BUFFER_1) != 0) {
             instance->flags_88 &= ~NUGCUTSCENE_INST_STREAM_BUFFER_1;
-            instance->pending_stream = instance->stream_buffer_1;
+            instance->load_buffer.void_ptr = instance->stream_buffer_1;
         } else {
             instance->flags_88 |= NUGCUTSCENE_INST_STREAM_BUFFER_1;
-            instance->pending_stream = instance->stream_buffer_0;
+            instance->load_buffer.void_ptr = instance->stream_buffer_0;
         }
         CutSceneStreamDiagnostic(instance->scene->filename);
         return 1;
@@ -3318,7 +3318,7 @@ extern "C" {
             if (scene->version >= 2 && (scene->flags & CUTSCENE_STREAMED) != 0) {
                 instance->stream_buffer_0 = scene->stream_buffer_0;
                 instance->stream_buffer_1 = scene->stream_buffer_1;
-                instance->pending_stream = scene->stream_buffer_1;
+                instance->load_buffer.void_ptr = scene->stream_buffer_1;
                 instance->flags_88 &= ~NUGCUTSCENE_INST_STREAM_BUFFER_1;
                 instance->stream_index = 0;
             }
@@ -3593,8 +3593,8 @@ extern "C" {
         *dot++ = (char)('0' + units);
         NuStrCpy(dot, extension);
         instance = (INSTNUGCUTSCENE *)CutSceneLoadingInstance;
-        buffer.void_ptr = instance->pending_stream;
-        instance->pending_stream = NULL;
+        buffer = const_cast<VARIPTR &>(instance->load_buffer);
+        instance->load_buffer.void_ptr = NULL;
         if (buffer.void_ptr == NULL) {
             return;
         }
@@ -3643,9 +3643,9 @@ extern "C" {
         } else {
             instance->stream_index = (u8)(instance->scene->last_stream - 1);
             if ((instance->flags_88 & NUGCUTSCENE_INST_STREAM_BUFFER_1) != 0) {
-                instance->pending_stream = instance->stream_buffer_0;
+                instance->load_buffer.void_ptr = instance->stream_buffer_0;
             } else {
-                instance->pending_stream = instance->stream_buffer_1;
+                instance->load_buffer.void_ptr = instance->stream_buffer_1;
             }
             CutSceneLoadingInstance = instance;
         }
