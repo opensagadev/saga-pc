@@ -13833,10 +13833,9 @@ NUSORTPRI *sort_list = 0;
 extern "C" {
 
     static void DisplayInsertSortPC(NUSORTPRI *sort) {
-        NUSORTPRI *head = sort_list;
         NUSORTPRI *previous = NULL;
-        NUSORTPRI *current = head;
-        if (current == NULL) {
+        NUSORTPRI *current = sort_list;
+        if (sort_list == NULL) {
             sort_list = sort;
             sort->sys_next = NULL;
         } else {
@@ -13845,7 +13844,7 @@ extern "C" {
                 current = current->sys_next;
             }
             if (previous == NULL) {
-                sort->sys_next = head;
+                sort->sys_next = sort_list;
                 sort_list = sort;
             } else {
                 sort->sys_next = current;
@@ -21995,12 +21994,7 @@ extern "C" NUDISPLAY_LIST *NuDisplaySceneClone(NUDISPLAY_LIST *source, VARIPTR *
         scene->material_lists[i]->scene_first[1] = reinterpret_cast<NUDISPLAYLISTITEM *>(ALIGN_UP(buffer->addr, 16));
         buffer->addr = ALIGN_UP(buffer->addr, 16);
         buffer->addr += source->material_lists[i]->scene_item_count * sizeof(NUDISPLAYLISTITEM);
-        {
-            NUDISPLAYLISTITEM *head = scene->material_lists[i]->first;
-            head->type = NUDLIST_NEXT;
-            head->next = NULL;
-            head->id = NUDLISTITEM_JUMP;
-        }
+        Nu3dIncludesItemInit(scene->material_lists[i]->first, NUDLIST_NEXT, NUDLISTITEM_JUMP, NULL);
     }
     materials = reinterpret_cast<NUMTL *>(ALIGN_UP(buffer->addr, 4));
     buffer->addr = ALIGN_UP(buffer->addr, 4);
@@ -22012,11 +22006,7 @@ extern "C" NUDISPLAY_LIST *NuDisplaySceneClone(NUDISPLAY_LIST *source, VARIPTR *
         scene->display_materials[i] = &materials[i];
         *scene->display_materials[i] = *source->display_materials[i];
         scene->display_materials[i]->display_list = &first_list[source->display_materials[i]->display_list - source->material_lists[0]];
-        {
-            NUMTL *material = scene->display_materials[i];
-            NuMtlUpdatePS(material);
-            ++material->version;
-        }
+        NuMtlUpdate(scene->display_materials[i]);
     }
     scene->sort_pris = reinterpret_cast<NUSORTPRI *>(ALIGN_UP(buffer->addr, 4));
     buffer->addr = ALIGN_UP(buffer->addr, 4);
@@ -22028,19 +22018,20 @@ extern "C" NUDISPLAY_LIST *NuDisplaySceneClone(NUDISPLAY_LIST *source, VARIPTR *
         scene->sort_pris[i].self = &scene->sort_pris[i];
     }
     for (i = 0; i < source->item_count; ++i) {
-        switch (scene->items[i].type) {
+        NUDISPLAYLISTITEM *item = &scene->items[i];
+        switch (item->type) {
             case NUDLIST_MTL: {
                 void *next = source->items[i].next;
                 for (j = 0; j < static_cast<i32>(source->material_count); ++j) {
                     if (next == source->display_materials[j]) {
-                        scene->items[i].next = scene->display_materials[j];
+                        item->next = scene->display_materials[j];
                         break;
                     }
                 }
                 break;
             }
             case NUDLIST_MTL_CLIP:
-                scene->items[i].next = scene->items + (static_cast<NUDISPLAYLISTITEM *>(source->items[i].next) - source->items);
+                item->next = scene->items + (static_cast<NUDISPLAYLISTITEM *>(source->items[i].next) - source->items);
                 break;
         }
     }
