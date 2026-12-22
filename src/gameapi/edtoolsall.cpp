@@ -1623,12 +1623,12 @@ extern "C" void eduiGradStageDelete(edui_gradient_pick_s *item, edui_gradient_no
 }
 
 extern "C" i32 eduiGradPickRead(eduiitem_s *item, EDUI_GRADIENT_STAGE *stages, i32 capacity) {
-    edui_gradient_node_s *node = ((edui_gradient_pick_s *)item)->first_stage;
+    edui_gradient_node_s *node;
     f32 red;
     f32 green;
     f32 blue;
     i32 count = 0;
-    for (; node; node = node->next, ++count) {
+    for (node = ((edui_gradient_pick_s *)item)->first_stage; node; node = node->next, ++count) {
         if (count < capacity) {
             EDUI_GRADIENT_STAGE *stage = &stages[count];
             stage->time = node->time;
@@ -1639,7 +1639,7 @@ extern "C" i32 eduiGradPickRead(eduiitem_s *item, EDUI_GRADIENT_STAGE *stages, i
             stage->red = red;
             stage->green = green;
             stage->blue = blue;
-            stage->colour = (u32)(red * 255.0) - (((((u32)(blue * -255.0) + 0x8000u) << 8) + (u32)(green * -255.0)) << 8);
+            stage->colour = ((u32)(blue * 255.0) << 16) + ((u32)(green * 255.0) << 8) + (u32)(red * 255.0) + 0x80000000;
             stage->metadata = node->metadata;
         }
     }
