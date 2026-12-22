@@ -477,7 +477,7 @@ extern "C" void PCDeviceSaveSurfaceBmp(const char *prefix, PC_SURFACE *surface) 
     i32 y;
 
     NudxFw_D3DBeginCriticalSection();
-    surface->methods->get_desc(surface, &desc);
+    surface->GetDesc(&desc);
     width = desc.width;
     height = desc.height;
     device = PCDeviceBackend.device;
@@ -507,7 +507,7 @@ extern "C" void PCDeviceSaveSurfaceBmp(const char *prefix, PC_SURFACE *surface) 
     info_header.biYPelsPerMeter = 1;
     info_header.biClrUsed = 0;
     info_header.biClrImportant = 0;
-    copy->methods->lock_rect(copy, &locked, NULL, 0x10);
+    copy->LockRect(&locked, NULL, 0x10);
     file = NuFileOpen(path, 1);
     NuFileWrite(file, &file_header, sizeof(file_header));
     NuFileWrite(file, &info_header, sizeof(info_header));
@@ -518,13 +518,13 @@ extern "C" void PCDeviceSaveSurfaceBmp(const char *prefix, PC_SURFACE *surface) 
         row -= pitch;
     }
     NuFileClose(file);
-    copy->methods->unlock_rect(copy);
+    copy->UnlockRect();
     if (texture != NULL) {
         texture->methods->release(texture);
         texture = NULL;
     }
     if (copy != NULL) {
-        copy->methods->release(copy);
+        copy->Release();
         copy = NULL;
     }
     NudxFw_D3DEndCriticalSection();
