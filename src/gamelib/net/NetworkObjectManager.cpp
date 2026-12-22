@@ -220,7 +220,8 @@ i32 ReplicatorData::GetUsed() const {
 }
 
 void ReplicatorData::AlignCursor(u32 alignment) {
-    cursor = (u8 *)((u32)(cursor + alignment - 1) & ~(alignment - 1));
+    cursor += alignment - 1;
+    cursor = (u8 *)((u32)cursor & ~(alignment - 1));
 }
 
 i32 NetReplicator::GetId() const {
