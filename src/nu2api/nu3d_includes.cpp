@@ -16867,7 +16867,7 @@ void NuMainFilterGen::render() {
         PCGraphicsEffectTextureWidth(color_texture);
         PCGraphicsEffectTextureHeight(color_texture);
         f32 params[4] = {dof_blur, NuMainFilterDofWeight, 0.0f, 0.0f};
-        f32 jitter[4] = {(f32)(rand() / 32767.0), (f32)(rand() / 32767.0), 0.0f, 0.0f};
+        f32 jitter[4] = {rand() / 32767.0, (f32)(rand() / 32767.0), 0.0f, 0.0f};
         PCDeviceSetVertexShaderConstantsF(0x80, params, 1);
         PCDeviceSetVertexShaderConstantsF(0x81, jitter, 1);
         PCGraphicsEffectTextureSetFilterFields(blur_texture, 2, 2, 2);
