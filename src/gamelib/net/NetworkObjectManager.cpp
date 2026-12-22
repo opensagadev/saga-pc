@@ -1695,20 +1695,20 @@ i32 NetPredictor::AllowPush(const EdClass *object_class, const void *object, Rep
     i32 allowed = 0;
     if (force != 0) {
         allowed = 1;
+        *last_push = now;
     } else if (now - *last_push > minimum_interval) {
         ReplicatorData prediction_data = data;
         if (DoPrediction(object_class, (void *)object, prediction_data, 1) != 0) {
             *failed_predictions = 0;
             replication_group |= 1;
             allowed = 1;
+            *last_push = now;
         } else if (*failed_predictions < 3) {
             ++*failed_predictions;
             replication_group &= ~1;
             allowed = 1;
+            *last_push = now;
         }
-    }
-    if (allowed) {
-        *last_push = now;
     }
     return allowed;
 }
