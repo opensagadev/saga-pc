@@ -8364,11 +8364,11 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
         GRAPHICS_RENDER_TEXTURE *output = mip_chain ? textures : textures + first_lod + lod;
         i32 output_lod = mip_chain ? first_lod + lod : 0;
         for (i32 pass = 0; pass < iterations; ++pass) {
-            // x86 masks the shift count to five bits; dimensions are forced even.
-            i32 width = (input->width >> ((u16)input_lod & 31)) & ~1;
-            i32 height = (input->height >> ((u16)input_lod & 31)) & ~1;
-            i32 output_width = (output->width >> ((u16)output_lod & 31)) & ~1;
-            i32 output_height = (output->height >> ((u16)output_lod & 31)) & ~1;
+            // Dimensions are forced even.
+            i32 width = (input->width >> (u16)input_lod) & ~1;
+            i32 height = (input->height >> (u16)input_lod) & ~1;
+            i32 output_width = (output->width >> (u16)output_lod) & ~1;
+            i32 output_height = (output->height >> (u16)output_lod) & ~1;
             f32 dx = radius / (f32)width;
             f32 dy = radius / (f32)height;
             POST_BLUR_LOW_OFFSET horizontal[4];
