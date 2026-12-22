@@ -731,17 +731,16 @@ extern "C" {
                                     if (player != NULL) {
                                         bool nearby = WORLD->area != NULL && (WORLD->area->flags & AREAFLAG_VEHICLE_AREA);
                                         if (!nearby) {
-                                            NUVEC delta;
-                                            delta.x = position->x - player->collision_position.x;
-                                            delta.y = position->y - player->collision_position.y;
-                                            delta.z = position->z - player->collision_position.z;
-                                            nearby = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z < 9.0f &&
+                                            f32 delta_x = position->x - player->collision_position.x;
+                                            f32 delta_y = position->y - player->collision_position.y;
+                                            f32 delta_z = position->z - player->collision_position.z;
+                                            nearby = delta_x * delta_x + delta_y * delta_y + delta_z * delta_z < 9.0f &&
                                                      player->model_draw_result != 0;
                                             if (!nearby && player2 != NULL) {
-                                                delta.x = position->x - player2->collision_position.x;
-                                                delta.y = position->y - player2->collision_position.y;
-                                                delta.z = position->z - player2->collision_position.z;
-                                                nearby = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z < 9.0f &&
+                                                delta_x = position->x - player2->collision_position.x;
+                                                delta_y = position->y - player2->collision_position.y;
+                                                delta_z = position->z - player2->collision_position.z;
+                                                nearby = delta_x * delta_x + delta_y * delta_y + delta_z * delta_z < 9.0f &&
                                                          player2->model_draw_result != 0;
                                             }
                                         }
