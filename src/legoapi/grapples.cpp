@@ -644,18 +644,13 @@ extern "C" void Grapples_Update(WORLDINFO *world_pointer, void *unused_system, f
     GAMEOBJECT *occupant;
     GAMEOBJECT *attached;
     GAMEOBJECT *linked;
-    NUVEC attachment;
-    NUVEC direction;
     NUVEC *positions[2];
     f32 height;
-    f32 distance;
-    f32 sway;
-    f32 y_offset;
-    f32 inverse_distance;
     f32 slack;
-    f32 segment;
-    f32 offset;
-    f32 wave_scale;
+    f32 length;
+    f32 scale;
+    NUVEC attachment;
+    NUVEC direction;
     i32 index;
     i32 point;
     i32 context;
@@ -685,41 +680,47 @@ extern "C" void Grapples_Update(WORLDINFO *world_pointer, void *unused_system, f
         }
         occupant = Grapple_Occupied(grapple, NULL, NULL);
         if (occupant != NULL) {
-            attachment = *(GrappleAttachmentPositions(occupant, positions) == 2 ? positions[1] : positions[0]);
+            if (GrappleAttachmentPositions(occupant, positions) == 2) {
+                attachment = *positions[1];
+            } else {
+                attachment = *positions[0];
+            }
         } else {
-            y_offset = (f64)grapple->rope_length * (f64)0.333f;
-            sway = (f64)grapple->rope_length * (f64)0.0125f;
-            attachment.x = (f64)NU_SIN_LUT((u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 1.5f) / 1.5 * 65536.0) + index * 0x2000) * sway +
+            length = (f64)grapple->rope_length * (f64)0.333f;
+            scale = (f64)grapple->rope_length * (f64)0.0125f;
+            attachment.x = (f64)NU_SIN_LUT((u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 1.5f) / 1.5 * 65536.0) + index * 0x2000) * scale +
                            grapple->hook_position.x;
-            attachment.y = grapple->hook_position.y - y_offset;
+            attachment.y = grapple->hook_position.y - length;
             attachment.z =
-                (f64)NU_SIN_LUT((u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 1.217f) / (f64)1.217f * 65536.0) + index * 0x2666) * sway +
+                (f64)NU_SIN_LUT((u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 1.217f) / (f64)1.217f * 65536.0) + index * 0x2666) * scale +
                 grapple->hook_position.z;
         }
-        distance = NuVecDist(&attachment, &grapple->hook_position, &direction);
-        if (distance < grapple->rope_length) {
-            inverse_distance = 1.0 / (f64)distance;
-            direction.x *= inverse_distance;
-            direction.y *= inverse_distance;
-            direction.z *= inverse_distance;
-            slack = grapple->rope_length - distance;
-            segment = (f64)slack / 6.0;
+        length = NuVecDist(&attachment, &grapple->hook_position, &direction);
+        if (length < grapple->rope_length) {
+            scale = 1.0 / (f64)length;
+            direction.x *= scale;
+            direction.y *= scale;
+            direction.z *= scale;
+            slack = grapple->rope_length - length;
+            length = (f64)slack / 6.0;
         } else {
             slack = 0.0f;
-            segment = 0.0f;
+            length = 0.0f;
         }
         for (point = 0; point < 6; ++point) {
-            offset = (f64)point * segment + segment;
-            grapple->target_rope_points[point].x = (f64)direction.x * offset + attachment.x;
-            grapple->target_rope_points[point].y = (f64)direction.y * offset + attachment.y;
-            grapple->target_rope_points[point].z = (f64)direction.z * offset + attachment.z;
+            scale = (f64)point * length + length;
+            grapple->target_rope_points[point].x = (f64)direction.x * scale + attachment.x;
+            grapple->target_rope_points[point].y = (f64)direction.y * scale + attachment.y;
+            grapple->target_rope_points[point].z = (f64)direction.z * scale + attachment.z;
             if (occupant != NULL && slack > 0.0f) {
-                wave_scale = ((f64)(point + 1) / 6.0) * ((f64)slack * (f64)0.1f);
+                f64 fraction = (point + 1) / 6.0f;
+                scale = slack * 0.1f;
+                scale *= fraction;
                 grapple->target_rope_points[point].x +=
-                    (f64)NU_SIN_LUT((u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 1.5f) / 1.5 * 65536.0) + index * 0x2000) * wave_scale;
+                    (f64)NU_SIN_LUT((u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 1.5f) / 1.5 * 65536.0) + index * 0x2000) * scale;
                 grapple->target_rope_points[point].z +=
                     (f64)NU_SIN_LUT((u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 1.217f) / (f64)1.217f * 65536.0) + index * 0x2666) *
-                    wave_scale;
+                    scale;
             }
         }
         for (point = 0; point < 6; ++point) {
