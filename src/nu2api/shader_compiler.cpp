@@ -318,12 +318,12 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
         definitions->AddDefinition("LIGHTING_STAGE", "DISABLE", 0);
     }
     if (filter->HasLayerFlag18() && !filter->HasUnfilteredLayerFlag22() &&
-        ((i32)filter->descriptor->flags >= 0 || !(filter->descriptor->flags & 0x800000))) {
+        (!(filter->descriptor->flags & 0x80000000) || !(filter->descriptor->flags & 0x800000))) {
         definitions->AddDefinition("CAR_PAINT", NULL, 0);
     }
     definitions->AddDefinition("LIGHTING_LIGHTS_COUNT", "3", 0);
-    if (((filter->variant == 0 && (i32)filter->descriptor->flags < 0 && (filter->descriptor->flags & 0x800000)) ||
-         (filter->variant == 0 && (i32)filter->descriptor->flags < 0 && !(filter->descriptor->flags & 0x800000))) &&
+    if (((filter->variant == 0 && (filter->descriptor->flags & 0x80000000) && (filter->descriptor->flags & 0x800000)) ||
+         (filter->variant == 0 && (filter->descriptor->flags & 0x80000000) && !(filter->descriptor->flags & 0x800000))) &&
         descriptor->texture_unit_count > 0) {
         if (profile == PC_SHADER_MODEL_1_1) {
             if (descriptor->selector.lightmap_uv_set <= 0) {
@@ -337,7 +337,7 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
             definitions->AddDefinition("LIGHTMAP_UVSET", uv_names[descriptor->texture_unit_count - 1], 1);
         }
         if (!PcWindowOptions.usehires ||
-            (filter->variant == 0 && (i32)filter->descriptor->flags < 0 && (filter->descriptor->flags & 0x800000))) {
+            (filter->variant == 0 && (filter->descriptor->flags & 0x80000000) && (filter->descriptor->flags & 0x800000))) {
             definitions->AddDefinition("LIGHTMAP_STAGE", "LIGHTMAP_SMOOTH", 0);
         } else {
             definitions->AddDefinition("LIGHTMAP_STAGE", "LIGHTMAP_DIRECTIONAL", 0);
@@ -404,8 +404,8 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
     if (filter->first_path) {
         definitions->AddDefinition("NORMAL_OUTPUT", "1", 1);
         if ((filter->descriptor->vertex_format & 0xc) &&
-            !(filter->variant == 0 && (i32)filter->descriptor->flags < 0 && (filter->descriptor->flags & 0x800000)) &&
-            !(filter->variant == 0 && (i32)filter->descriptor->flags < 0 && !(filter->descriptor->flags & 0x800000)) &&
+            !(filter->variant == 0 && (filter->descriptor->flags & 0x80000000) && (filter->descriptor->flags & 0x800000)) &&
+            !(filter->variant == 0 && (filter->descriptor->flags & 0x80000000) && !(filter->descriptor->flags & 0x800000)) &&
             !PC_SHADER_FILTER_LAYER_BIT(filter, 31)) {
             definitions->AddDefinition("NORMAL_OUTPUT_NOT_NULL", NULL, 0);
         }
