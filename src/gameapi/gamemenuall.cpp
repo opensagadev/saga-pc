@@ -2767,7 +2767,6 @@ void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 
     i32 end;
     i32 length;
     i32 next;
-    i32 pos;
     unsigned char decoded[512];
     u16 encoded[512];
     unsigned char candidate[512];
@@ -2798,16 +2797,16 @@ void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 
     }
 
     explicit_breaks = 0;
-    for (pos = 0; decoded[pos] != '\0';) {
-        if (decoded[pos] == '\\') {
-            ++pos;
-            if (decoded[pos] == 'n') {
+    for (line = 0; decoded[line] != '\0';) {
+        if (decoded[line] == '\\') {
+            ++line;
+            if (decoded[line] == 'n') {
                 ++explicit_breaks;
             }
         }
-        ++pos;
-        while (decoded[pos] >= 0x80 && decoded[pos] <= 0xbf) {
-            ++pos;
+        ++line;
+        while (decoded[line] >= 0x80 && decoded[line] <= 0xbf) {
+            ++line;
         }
     }
     last_line = (i32)(width / max_width);
@@ -2826,7 +2825,7 @@ void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 
     bytes = NuStrLen((char *)(decoded));
     longest = 0.0f;
     if (explicit_breaks > 0) {
-        for (line = 0; line <= explicit_breaks; ++line) {
+        for (line = 0, end = 0; line <= explicit_breaks; ++line) {
             begin = line == 0 ? 0 : end + 3;
             while (decoded[begin] == ' ') {
                 ++begin;
@@ -2853,43 +2852,41 @@ void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 
         last_line = explicit_breaks;
     } else if (last_line > 0) {
         if ((alignment & 10) != 0 && constrained == 0) {
-            end = 0;
-            for (line = 0; line <= last_line; ++line) {
+            for (line = 0, end = 0; line <= last_line; ++line) {
+                f64 break_width = 0.0;
                 begin = line == 0 ? 0 : end + 1;
                 while (decoded[begin] == ' ') {
                     ++begin;
                 }
+                next = begin;
                 if (line == last_line) {
                     end = bytes - 1;
                 } else {
-                    f64 limit = max_width;
-                    if (0.0 < limit) {
-                        next = begin;
-                        do {
-                            end = next;
+                    while (break_width < max_width) {
+                        end = next;
+                        ++next;
+                        while (decoded[next] == ' ') {
                             ++next;
-                            while (decoded[next] == ' ') {
-                                ++next;
-                            }
-                            if (next == bytes) {
-                                end = next - 1;
-                                break;
-                            }
-                            next = FindNextBreak(decoded, next);
-                            if (decoded[next] != '-' && decoded[next] != '.' && decoded[next] != ',') {
-                                --next;
-                            }
-                            while (decoded[next] == ' ') {
-                                --next;
-                            }
-                            length = next - begin + 1;
-                            if (length > 511) {
-                                length = 511;
-                            }
-                            PCByteCopy(candidate, decoded + begin, length);
-                            candidate[length] = '\0';
-                            Text3DStringEncodeFont(candidate, encoded, (SmartTextFont != NULL ? SmartTextFont : QFont2D));
-                        } while (NuQFntPrintLenW((SmartTextFont != NULL ? SmartTextFont : QFont2D), encoded) < limit);
+                        }
+                        if (next == bytes) {
+                            end = next - 1;
+                            break;
+                        }
+                        next = FindNextBreak(decoded, next);
+                        if (decoded[next] != '-' && decoded[next] != '.' && decoded[next] != ',') {
+                            --next;
+                        }
+                        while (decoded[next] == ' ') {
+                            --next;
+                        }
+                        length = next - begin + 1;
+                        if (length > 511) {
+                            length = 511;
+                        }
+                        PCByteCopy(candidate, decoded + begin, length);
+                        candidate[length] = '\0';
+                        Text3DStringEncodeFont(candidate, encoded, (SmartTextFont != NULL ? SmartTextFont : QFont2D));
+                        break_width = NuQFntPrintLenW((SmartTextFont != NULL ? SmartTextFont : QFont2D), encoded);
                     }
                 }
                 length = end - begin + 1;
