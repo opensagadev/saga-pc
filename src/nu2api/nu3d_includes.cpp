@@ -5434,8 +5434,7 @@ extern "C" {
                                                 i32 first_joint, NUVEC *root_translation) {
         f32 inverse_blend = 1.0f - blend;
         const u8 *node_flags = anim->node_flags;
-        i32 key_count = anim->key_count;
-        f32 last = (f32)(key_count - 1);
+        f32 last = (f32)(anim->key_count - 1);
         f32 key;
         f32 *out;
         i32 whole;
@@ -5449,7 +5448,6 @@ extern "C" {
         i32 count;
         const u8 *end_flags;
         u8 *joint_flags;
-        NUVEC *root;
         i32 group;
         i32 i;
         u32 value0;
@@ -5466,7 +5464,7 @@ extern "C" {
         if (frame < 0.0f) {
             frame = 0.0f;
         }
-        if (key_count <= frame) {
+        if (anim->key_count <= frame) {
             frame = last;
         }
         out = &buffer->joints->translation.x;
@@ -5484,14 +5482,12 @@ extern "C" {
         }
         end_flags = node_flags + first_joint;
         joint_flags = buffer->joint_flags + first_joint;
-        root = root_translation;
         if (first_joint != 0) {
-            root = NULL;
+            root_translation = NULL;
         }
         for (; node_flags < end_flags; ++node_flags) {
-            u8 flags = *node_flags;
             for (group = 0; group < 3; ++group) {
-                if (!(flags & CurveGroupMasks[group])) {
+                if (!(*node_flags & CurveGroupMasks[group])) {
                     out += 4;
                     curve_types += 3;
                 } else {
@@ -5516,9 +5512,9 @@ extern "C" {
                         out[0] *= inverse_blend;
                         out[1] *= inverse_blend;
                         out[2] *= inverse_blend;
-                        if (root != NULL) {
-                            root->x = root->y = root->z = 0.0f;
-                            root = NULL;
+                        if (root_translation != NULL) {
+                            root_translation->x = root_translation->y = root_translation->z = 0.0f;
+                            root_translation = NULL;
                         }
                     } else if (group == 1) {
                         __m128 rotation;
@@ -5618,14 +5614,14 @@ extern "C" {
                             ++scale_min;
                         }
                         delta = value - *out;
-                        if (root != NULL) {
+                        if (root_translation != NULL) {
                             if (i == 0) {
-                                root->x = value;
+                                root_translation->x = value;
                             } else if (i == 1) {
-                                root->y = value;
+                                root_translation->y = value;
                             } else {
-                                root->z = -value;
-                                root = NULL;
+                                root_translation->z = -value;
+                                root_translation = NULL;
                             }
                         }
                         *out = delta * blend + *out;
