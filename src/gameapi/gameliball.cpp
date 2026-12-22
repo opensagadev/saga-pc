@@ -12010,55 +12010,61 @@ extern "C" {
         return result;
     }
 
+    /* Steps along an edge when a terrain polygon is drawn: one step, two lines per direction. */
+#define TERRAIN_DRAW_STEPS 1
+
     void TerrDraw(TERRAIN_POLYGON_INFO *terrain, i16 index) {
-        TERRAIN_POLYGON_INFO *record;
-        NUVEC *origin;
         i32 i;
-        f32 t;
-        f64 x;
-        f64 y;
-        f64 z;
         u8 blue = index & 0x80;
         u8 green = index << 6;
 
-        record = terrain;
-        if (!(record->normals[1].y > 65535.0)) {
-            for (i = 0; i <= 1; ++i) {
-                t = (f32)(i);
-                origin = &CurrentTerrain->groups[index].origin;
-                NuRndrLine3dDbg(origin->x + record->vertices[0].x + (record->vertices[1].x - record->vertices[0].x) * t,
-                                origin->y + record->vertices[0].y + (record->vertices[1].y - record->vertices[0].y) * t,
-                                origin->z + record->vertices[0].z + (record->vertices[1].z - record->vertices[0].z) * t,
-                                origin->x + record->vertices[2].x + (record->vertices[3].x - record->vertices[2].x) * t,
-                                origin->y + record->vertices[2].y + (record->vertices[3].y - record->vertices[2].y) * t,
-                                origin->z + record->vertices[2].z + (record->vertices[3].z - record->vertices[2].z) * t,
+        if (!(terrain->normals[1].y > 65535.0)) {
+            for (i = 0; i <= TERRAIN_DRAW_STEPS; ++i) {
+                NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + terrain->vertices[0].x +
+                                    (terrain->vertices[1].x - terrain->vertices[0].x) * ((f32)i / TERRAIN_DRAW_STEPS),
+                                CurrentTerrain->groups[index].origin.y + terrain->vertices[0].y +
+                                    (terrain->vertices[1].y - terrain->vertices[0].y) * ((f32)i / TERRAIN_DRAW_STEPS),
+                                CurrentTerrain->groups[index].origin.z + terrain->vertices[0].z +
+                                    (terrain->vertices[1].z - terrain->vertices[0].z) * ((f32)i / TERRAIN_DRAW_STEPS),
+                                CurrentTerrain->groups[index].origin.x + terrain->vertices[2].x +
+                                    (terrain->vertices[3].x - terrain->vertices[2].x) * ((f32)i / TERRAIN_DRAW_STEPS),
+                                CurrentTerrain->groups[index].origin.y + terrain->vertices[2].y +
+                                    (terrain->vertices[3].y - terrain->vertices[2].y) * ((f32)i / TERRAIN_DRAW_STEPS),
+                                CurrentTerrain->groups[index].origin.z + terrain->vertices[2].z +
+                                    (terrain->vertices[3].z - terrain->vertices[2].z) * ((f32)i / TERRAIN_DRAW_STEPS),
                                 (green << 8) + blue);
             }
-            for (i = 0; i <= 1; ++i) {
-                t = (f32)(i);
-                origin = &CurrentTerrain->groups[index].origin;
-                NuRndrLine3dDbg(origin->x + record->vertices[0].x + (record->vertices[2].x - record->vertices[0].x) * t,
-                                origin->y + record->vertices[0].y + (record->vertices[2].y - record->vertices[0].y) * t,
-                                origin->z + record->vertices[0].z + (record->vertices[2].z - record->vertices[0].z) * t,
-                                origin->x + record->vertices[1].x + (record->vertices[3].x - record->vertices[1].x) * t,
-                                origin->y + record->vertices[1].y + (record->vertices[3].y - record->vertices[1].y) * t,
-                                origin->z + record->vertices[1].z + (record->vertices[3].z - record->vertices[1].z) * t,
+            for (i = 0; i <= TERRAIN_DRAW_STEPS; ++i) {
+                NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + terrain->vertices[0].x +
+                                    (terrain->vertices[2].x - terrain->vertices[0].x) * ((f32)i / TERRAIN_DRAW_STEPS),
+                                CurrentTerrain->groups[index].origin.y + terrain->vertices[0].y +
+                                    (terrain->vertices[2].y - terrain->vertices[0].y) * ((f32)i / TERRAIN_DRAW_STEPS),
+                                CurrentTerrain->groups[index].origin.z + terrain->vertices[0].z +
+                                    (terrain->vertices[2].z - terrain->vertices[0].z) * ((f32)i / TERRAIN_DRAW_STEPS),
+                                CurrentTerrain->groups[index].origin.x + terrain->vertices[1].x +
+                                    (terrain->vertices[3].x - terrain->vertices[1].x) * ((f32)i / TERRAIN_DRAW_STEPS),
+                                CurrentTerrain->groups[index].origin.y + terrain->vertices[1].y +
+                                    (terrain->vertices[3].y - terrain->vertices[1].y) * ((f32)i / TERRAIN_DRAW_STEPS),
+                                CurrentTerrain->groups[index].origin.z + terrain->vertices[1].z +
+                                    (terrain->vertices[3].z - terrain->vertices[1].z) * ((f32)i / TERRAIN_DRAW_STEPS),
                                 (green << 8) + blue);
             }
         }
-        origin = &CurrentTerrain->groups[index].origin;
-        z = (f64)origin->z + record->vertices[0].z;
-        y = (f64)origin->y + record->vertices[0].y;
-        x = (f64)origin->x + record->vertices[0].x;
-        NuRndrLine3dDbg(x, y, z, x + record->normals[0].x * (f64)0.4f, y + record->normals[0].y * (f64)0.4f,
-                        z + record->normals[0].z * (f64)0.4f, (green << 8) + blue);
-        if (record->normals[1].y < 65536.0) {
-            origin = &CurrentTerrain->groups[index].origin;
-            z = (f64)origin->z + record->vertices[3].z;
-            y = (f64)origin->y + record->vertices[3].y;
-            x = (f64)origin->x + record->vertices[3].x;
-            NuRndrLine3dDbg(x, y, z, x + record->normals[1].x * (f64)0.4f, y + record->normals[1].y * (f64)0.4f,
-                            z + record->normals[1].z * (f64)0.4f, (green << 8) + blue);
+        NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + terrain->vertices[0].x,
+                        CurrentTerrain->groups[index].origin.y + terrain->vertices[0].y,
+                        CurrentTerrain->groups[index].origin.z + terrain->vertices[0].z,
+                        CurrentTerrain->groups[index].origin.x + terrain->vertices[0].x + terrain->normals[0].x * (f64)0.4f,
+                        CurrentTerrain->groups[index].origin.y + terrain->vertices[0].y + terrain->normals[0].y * (f64)0.4f,
+                        CurrentTerrain->groups[index].origin.z + terrain->vertices[0].z + terrain->normals[0].z * (f64)0.4f,
+                        (green << 8) + blue);
+        if (terrain->normals[1].y < 65536.0) {
+            NuRndrLine3dDbg(CurrentTerrain->groups[index].origin.x + terrain->vertices[3].x,
+                            CurrentTerrain->groups[index].origin.y + terrain->vertices[3].y,
+                            CurrentTerrain->groups[index].origin.z + terrain->vertices[3].z,
+                            CurrentTerrain->groups[index].origin.x + terrain->vertices[3].x + terrain->normals[1].x * (f64)0.4f,
+                            CurrentTerrain->groups[index].origin.y + terrain->vertices[3].y + terrain->normals[1].y * (f64)0.4f,
+                            CurrentTerrain->groups[index].origin.z + terrain->vertices[3].z + terrain->normals[1].z * (f64)0.4f,
+                            (green << 8) + blue);
         }
     }
 
