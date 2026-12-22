@@ -440,37 +440,44 @@ i32 TagCode(GAMEOBJECT *source, GAMEOBJECT *destination, i32 takeover, i32 blend
 
 i32 TagCharacter(GAMEOBJECT *source, GAMEOBJECT *target, i32 mode) {
     i32 index;
+    i32 found;
+    GAMEOBJECT *candidate;
     u32 source_active;
     u32 target_active;
     i32 result;
-    if (!(target != NULL && (target->flags_1fc_word & 1) != 0 && (target->flags_1fc_word & 0x1000) != 0 && target != source &&
-          target->dead == 0 && (target->flags_1fc_word & 0x80) == 0 && (target->player.tag_flags & APIOBJECT_TAG_DISABLED) == 0)) {
-        for (index = 0;; ++index) {
-            if (index >= 8) {
-                return 0;
-            }
-            target = Player[index];
-            if (target != NULL && (target->flags_1fc_word & 1) != 0 && (target->flags_1fc_word & 0x1000) != 0 && target != source &&
-                target->dead == 0 && (target->flags_1fc_word & 0x80) == 0 && (target->player.tag_flags & APIOBJECT_TAG_DISABLED) == 0) {
+    found = 0;
+    if (target != NULL && (target->flags_1fc_word & 1) != 0 && (target->flags_1fc_word & 0x1000) != 0 && target != source &&
+        target->dead == 0 && (target->flags_1fc_word & 0x80) == 0 && (target->player.tag_flags & APIOBJECT_TAG_DISABLED) == 0) {
+        found = 1;
+    } else {
+        for (index = 0; index < 8; ++index) {
+            candidate = Player[index];
+            if (candidate != NULL && (candidate->flags_1fc_word & 1) != 0 && (candidate->flags_1fc_word & 0x1000) != 0 &&
+                candidate != source && candidate->dead == 0 && (candidate->flags_1fc_word & 0x80) == 0 &&
+                (candidate->player.tag_flags & APIOBJECT_TAG_DISABLED) == 0) {
+                target = candidate;
+                found = 1;
                 break;
             }
         }
     }
-    target_active = target->player_controlled;
-    source_active = source->player_controlled;
-    result = TagCode(source, target, 0, 0, mode);
-    if (result == 2) {
-        source->player.tag_flags = (source->player.tag_flags & ~APIOBJECT_TAG_PENDING_TAKEOVER) | APIOBJECT_TAG_PENDING;
-        source->player.pending_tag_target = target;
-        source->player.tag_cooldown = 3.0f;
-        return 0;
+    if (found != 0) {
+        source_active = source->player_controlled;
+        target_active = target->player_controlled;
+        result = TagCode(source, target, 0, 0, mode);
+        if (result == 2) {
+            source->player.tag_cooldown = 3.0f;
+            source->player.pending_tag_target = target;
+            source->player.tag_flags = (source->player.tag_flags & ~APIOBJECT_TAG_PENDING_TAKEOVER) | APIOBJECT_TAG_PENDING;
+            return 0;
+        }
+        if (result != 0) {
+            target->player_controlled = source_active;
+            source->player_controlled = target_active;
+            return 1;
+        }
     }
-    if (result == 0) {
-        return 0;
-    }
-    target->player_controlled = source_active;
-    source->player_controlled = target_active;
-    return 1;
+    return 0;
 }
 
 TAG_DRAW_ICON Tag_DrawIconFn = 0;
