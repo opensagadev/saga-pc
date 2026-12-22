@@ -24645,14 +24645,17 @@ extern "C" {
             CurTrackInfo->platform_contact_state == 0 || TerConTol == 0.0f) {
             return count;
         }
+        NUVEC4 points[2];
+        f32 dist;
+        f32 dist2;
+        u8 flags[2];
         TerrainQuery_s *old_query = TerI;
         TerrainQuery_s *query = static_cast<TerrainQuery_s *>(NuScratchAlloc32(sizeof(TerrainQuery_s)));
         TerI = query;
         i16 *output = reinterpret_cast<i16 *>(query->scan_list_storage);
         i16 *input = static_cast<i16 *>(old_query->scan_list);
         while (*input > 0) {
-            i32 remaining = input[0];
-            output[0] = input[0];
+            i32 remaining = output[0] = input[0];
             output[1] = input[1];
             output += 2;
             input += 2;
@@ -24704,13 +24707,12 @@ extern "C" {
         TerI->position.y += tolerance;
         TerI->movement.y = tolerance * -2.0;
         DerotateMovementVector();
-        f32 saved_epsilon = TerI->separation_epsilon;
+        dist = TerI->separation_epsilon;
         TerI->separation_epsilon = 0.0f;
         HitTerrain();
         StorePlatImpact();
-        TerI->separation_epsilon = saved_epsilon;
+        TerI->separation_epsilon = dist;
         TerrainImpactNorm();
-        u8 flags[2];
         TerrainImpactPlatform(flags);
         if (TerI->hit_type != 0) {
             ShadNorm = TerI->impact_normal;
@@ -24731,12 +24733,10 @@ extern "C" {
         }
         TERRAIN_GROUP *group = &CurrentTerrain->groups[query->terrain_group_index];
         i32 platform_index = group->scene_index;
-        if (movement->y > TerConTol * 0.5) {
-            TERRAIN_PLATFORM *platform = &CurrentTerrain->platforms[platform_index];
-            if (movement->y > TerConTol * 0.5 + platform->scene_object->m31 - platform->previous_matrix.m31) {
-                NuScratchRelease();
-                return count;
-            }
+        if (movement->y > TerConTol * 0.5 && movement->y > TerConTol * 0.5 + CurrentTerrain->platforms[platform_index].scene_object->m31 -
+                                                               CurrentTerrain->platforms[platform_index].previous_matrix.m31) {
+            NuScratchRelease();
+            return count;
         }
         if (query->movement_normal.y >= 0.707f && query->terrain_group_index >= 0 && group->chunk_type == 1) {
             CurrentTerrain->platforms[group->scene_index].flags |= TERRAIN_PLATFORM_FLAG_COLLIDED;
@@ -24749,43 +24749,40 @@ extern "C" {
         }
         const f32 platform_z = query->platform_position.z;
         old_query->platform_position.z = platform_z;
-        NUVEC4 direction;
-        direction.x = old_query->platform_position.x - old_query->position.x;
-        direction.y = old_query->platform_position.y - old_query->position.y;
-        direction.z = platform_z - old_query->position.z;
-        direction.w = NuFsqrt(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
-        direction.x = TerrainDivideNonzeroPC(direction.x, direction.w);
-        direction.y = TerrainDivideNonzeroPC(direction.y, direction.w);
-        direction.z = TerrainDivideNonzeroPC(direction.z, direction.w);
-        NUVEC4 previous_position;
-        previous_position.x = TerI->position.x;
-        previous_position.y = TerI->position.y;
-        previous_position.z = TerI->position.z;
+        points[0].x = old_query->platform_position.x - old_query->position.x;
+        points[0].y = old_query->platform_position.y - old_query->position.y;
+        points[0].z = platform_z - old_query->position.z;
+        points[0].w = NuFsqrt(points[0].x * points[0].x + points[0].y * points[0].y + points[0].z * points[0].z);
+        points[0].x = TerrainDivideNonzeroPC(points[0].x, points[0].w);
+        points[0].y = TerrainDivideNonzeroPC(points[0].y, points[0].w);
+        points[0].z = TerrainDivideNonzeroPC(points[0].z, points[0].w);
+        points[1].x = TerI->position.x;
+        points[1].y = TerI->position.y;
+        points[1].z = TerI->position.z;
         i32 clear = TerrainPlatformMoveCheck(&TerI->platform_position, &TerI->platform_normal, platform_index, 1, 0);
         if (TerI->hit_type != 0 && TerI->terrain_group_index >= 0) {
             TERRAIN_GROUP *hit_group = &CurrentTerrain->groups[TerI->terrain_group_index];
             if (hit_group->chunk_type == 1) {
                 CurTrackInfo->platform_index = hit_group->scene_index;
             }
-            if (TerI->platform_normal.y * direction.y + TerI->platform_normal.x * direction.x + TerI->platform_normal.z * direction.z <
+            if (TerI->platform_normal.y * points[0].y + TerI->platform_normal.x * points[0].x + TerI->platform_normal.z * points[0].z <
                 TerrainOpposingContactThreshold) {
                 clear = 1;
             }
         }
         --count;
         if (clear == 0 && count > 0) {
-            const f32 travelled = (TerI->position.x - previous_position.x) * direction.x +
-                                  (TerI->position.y - previous_position.y) * direction.y +
-                                  (TerI->position.z - previous_position.z) * direction.z;
-            if (travelled < direction.w && FullDeflectTest(&TerI->platform_normal, &direction.xyz, &TerI->platform_position)) {
-                const f32 dot = TerI->platform_position.y * direction.y + TerI->platform_position.x * direction.x +
-                                TerI->platform_position.z * direction.z;
-                if (dot > 0.0f) {
-                    const f32 fraction = (direction.w - travelled) / dot;
-                    if (fraction < (f64)0.8f) {
-                        TerI->platform_position.x = TerI->platform_position.x * fraction + TerI->position.x;
-                        TerI->platform_position.y = TerI->platform_position.y * fraction + TerI->position.y;
-                        TerI->platform_position.z = TerI->platform_position.z * fraction + TerI->position.z;
+            dist = (TerI->position.x - points[1].x) * points[0].x + (TerI->position.y - points[1].y) * points[0].y +
+                   (TerI->position.z - points[1].z) * points[0].z;
+            if (dist < points[0].w && FullDeflectTest(&TerI->platform_normal, &points[0].xyz, &TerI->platform_position)) {
+                dist2 = points[0].x * TerI->platform_position.x + points[0].y * TerI->platform_position.y +
+                        points[0].z * TerI->platform_position.z;
+                if (dist2 > 0.0f) {
+                    dist2 = (points[0].w - dist) / dist2;
+                    if (dist2 < (f64)0.8f) {
+                        TerI->platform_position.x = TerI->platform_position.x * dist2 + TerI->position.x;
+                        TerI->platform_position.y = TerI->platform_position.y * dist2 + TerI->position.y;
+                        TerI->platform_position.z = TerI->platform_position.z * dist2 + TerI->position.z;
                     }
                 }
             }
