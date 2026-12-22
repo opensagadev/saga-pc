@@ -191,11 +191,6 @@ struct NETMESSAGE { // size 0x10
         swap_endianness = 1;
     }
 
-    /* Leaves the message unset; FtpFile embeds one and its constructor does
-     * not touch it. */
-    NETMESSAGE() {
-    }
-
     NETMESSAGE(const NETMESSAGE &other) {
         data = other.data;
         read_offset = other.read_offset;
@@ -561,24 +556,8 @@ class NetTransporter : public NetTransporterInterface { // size 0x10
     NetTransportList clients; // 0x4
 };
 
-/* One file transfer slot of the NetFtpManager (0xb0 bytes). */
-struct FtpFile { // size 0xb0
-
-    FtpFile() {
-        transfer = 0;
-    }
-
-    bool InUse() const {
-        return transfer > 0;
-    }
-
-    void Close() {
-        if (InUse()) {
-            this->~FtpFile();
-        }
-        transfer = 0;
-    }
-
+/* One file transfer of the NetFtpManager. */
+struct FtpFile { // size 0xac
     i32 CompareAddress(const NetAddress &other) const;
     i32 MatchesAddress(const NetAddress &other) const;
     const u32 *GetAddress() const;
@@ -602,37 +581,79 @@ struct FtpFile { // size 0xb0
     i32 capacity;       // 0x94
     i32 transferred;    // 0x98
     NETMESSAGE message; // 0x9c
-    u32 transfer;       // 0xac
 };
 
-/* The manager's 32 transfer slots. Retail destroys them through a separate
- * destructor (0x617790) that closes every slot still in use. */
+/* The address of a slot's storage, read as the transfer that is kept there. */
+union FtpFileAddress { // size 0x4
+    const u32 *storage;
+    FtpFile *file;
+};
+
+/* Storage for one transfer. The transfer is created and destroyed by hand while the slot lives on. */
+struct FtpFileSlot { // size 0xb0
+
+    FtpFileSlot() {
+        used = 0;
+    }
+
+    bool InUse() const {
+        return used > 0;
+    }
+
+    FtpFile *GetFile() {
+        FtpFileAddress address;
+        address.storage = storage;
+        return address.file;
+    }
+
+    const FtpFile *GetFile() const {
+        FtpFileAddress address;
+        address.storage = storage;
+        return address.file;
+    }
+
+    void Close() {
+        if (InUse()) {
+            GetFile()->~FtpFile();
+        }
+        used = 0;
+    }
+
+    u32 storage[sizeof(FtpFile) / sizeof(u32)]; // 0x00
+    u32 used;                                   // 0xac
+};
+
+/* The manager's 32 transfer slots. */
 struct FtpFileArray {
     ~FtpFileArray() {
-        for (FtpFile *file = items; file != items + 32; ++file) {
-            if (file->InUse()) {
-                file->Close();
+        Clear();
+    }
+
+    void Clear() {
+        for (FtpFileSlot *slot = items; slot != items + 32; ++slot) {
+            if (slot->InUse()) {
+                slot->Close();
             }
         }
     }
 
-    FtpFile *ItemsBegin() {
+    FtpFileSlot *ItemsBegin() {
         return items;
     }
 
-    const FtpFile *ItemsBeginConst() const {
+    const FtpFileSlot *ItemsBeginConst() const {
         return items;
     }
 
-    FtpFile *ItemsEnd() {
+    FtpFileSlot *ItemsEnd() {
         return items + 32;
     }
 
-    const FtpFile *ItemsEndConst() const {
+    const FtpFileSlot *ItemsEndConst() const {
         return items + 32;
     }
 
-    FtpFile items[32];
+    FtpFileSlot items[32];
 };
 
 /* File transfer listener on channel 2 (TTNetwork+0x2178). */
@@ -651,7 +672,7 @@ class NetFtpManager : public NetListenerInterface { // size 0x1608
     void Update();
     FtpFile *FindTransfer(const char *name, const NetAddress &address, i32 direction);
     const FtpFile *FindTransfer(const char *name, const NetAddress &address, i32 direction) const;
-    const FtpFile *GetTransfers() const;
+    const FtpFileSlot *GetTransfers() const;
     void SetTransferId(i32 value);
 
     FtpFileArray files; // 0x0004
