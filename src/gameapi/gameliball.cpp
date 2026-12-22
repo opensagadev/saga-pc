@@ -955,22 +955,22 @@ extern "C" {
             return;
         }
 
-        if ((SfxInfo[sfx_id].sample_id_flags & (SFX_DISABLED | SFX_COMMENT)) != 0) {
+        if (SfxInfo[sfx_id].disabled != 0 || SfxInfo[sfx_id].comment != 0) {
             return;
         }
 
         priority = SfxInfo[sfx_id].priority;
         if (SfxInfo[sfx_id].group != -1) {
-            sfx_id = GroupBuffer_GetSample(SfxInfo[sfx_id].group, (SfxInfo[sfx_id].sample_id_flags >> 16) & 1);
+            sfx_id = GroupBuffer_GetSample(SfxInfo[sfx_id].group, SfxInfo[sfx_id].seq);
         }
 
-        sample_id = (i32)(SfxInfo[sfx_id].sample_id_flags << 17) >> 17;
+        sample_id = SfxInfo[sfx_id].index;
         pitch_parameter = (i32)((f64)SfxInfo[sfx_id].pitch * 3763.0 / 44100.0);
         pan = SfxInfo[sfx_id].pan;
+        loop = SfxInfo[sfx_id].loop;
         buzz_timer = SfxInfo[sfx_id].buzz_timer;
-        rumble_strength = SfxInfo[sfx_id].rumble_strength;
         rumble_sustain = SfxInfo[sfx_id].rumble_sustain;
-        loop = (SfxInfo[sfx_id].sample_id_flags & SFX_LOOP) != 0;
+        rumble_strength = SfxInfo[sfx_id].rumble_strength;
         rumble_release = SfxInfo[sfx_id].rumble_release;
 
         if (SfxInfo[sfx_id].falloff_near != 0.0f || SfxInfo[sfx_id].falloff_far != 0.0f) {
@@ -1005,7 +1005,7 @@ extern "C" {
         } else {
             volume_scale = (f32)SfxInfo[sfx_id].volume;
         }
-        if ((SfxInfo[sfx_id].sample_id_flags & SFX_NO_FADE) == 0) {
+        if (SfxInfo[sfx_id].nofade == 0) {
             volume_scale *= AUDIOFADELEVEL;
             volume_scale *= numusicGetDuckVolume();
         }
@@ -1013,14 +1013,13 @@ extern "C" {
 
         if (SfxInfo[sfx_id].pitch_rnd != 0.0f) {
             f32 pitch_variation = NuRandFloatSeeded(&nusound_seed) * SfxInfo[sfx_id].pitch_rnd;
-            f32 pitch_scale;
             if ((NuRandIntSeeded(&nusound_seed) & 1u) != 0) {
-                pitch_scale = 1.0f + pitch_variation;
+                pitch_variation = 1.0f + pitch_variation;
             } else {
-                pitch_scale = (f32)(1.0 - (f64)pitch_variation * 0.5);
+                pitch_variation = (f32)(1.0 - (f64)pitch_variation * 0.5);
             }
-            pitch_parameter = (i32)(pitch_parameter * pitch_scale);
-            if ((SfxInfo[sfx_id].sample_id_flags & SFX_LOOP) != 0) {
+            pitch_parameter = (i32)(pitch_parameter * pitch_variation);
+            if (SfxInfo[sfx_id].loop) {
                 pitch_parameter = -pitch_parameter;
             }
         }
@@ -1044,13 +1043,7 @@ extern "C" {
             } else {
                 volume_left = pan < 0.0f ? voice_volume : (i32)((1.0f - pan) * voice_volume);
                 volume_right = pan > 0.0f ? voice_volume : (i32)((1.0f + pan) * voice_volume);
-                if (loop != 0) {
-                    listener = NuSound3GetListener();
-                    PCSoundListenerLoopPosition = listener->translation;
-                    NuVecAdd(&PCSoundListenerLoopPosition, &PCSoundListenerLoopPosition, &listener->rows[2].xyz);
-                    PCSoundPlayPositionedLoop(&PCSoundListenerLoopPosition, sample_id, volume_left, volume_right, pitch_parameter,
-                                              buzz_timer, rumble_strength, rumble_sustain, rumble_release);
-                } else {
+                if (loop == 0) {
                     if (priority != 0) {
                         PCSoundPlayUnpositioned(sample_id, volume_left, volume_right, pitch_parameter, buzz_timer, rumble_strength,
                                                 rumble_sustain, rumble_release, priority);
@@ -1058,6 +1051,12 @@ extern "C" {
                         PCSoundPlayUnpositionedWrapper(sample_id, volume_left, volume_right, pitch_parameter, buzz_timer, rumble_strength,
                                                        rumble_sustain, rumble_release);
                     }
+                } else {
+                    listener = NuSound3GetListener();
+                    PCSoundListenerLoopPosition = listener->translation;
+                    NuVecAdd(&PCSoundListenerLoopPosition, &PCSoundListenerLoopPosition, &listener->rows[2].xyz);
+                    PCSoundPlayPositionedLoop(&PCSoundListenerLoopPosition, sample_id, volume_left, volume_right, pitch_parameter,
+                                              buzz_timer, rumble_strength, rumble_sustain, rumble_release);
                 }
             }
         }

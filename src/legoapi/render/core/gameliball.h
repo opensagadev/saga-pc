@@ -239,24 +239,40 @@ typedef struct music_playback_s { // size 0x24
 
 typedef struct sfx_record_s { // size 0x40
     char *name;               // 0x00
-    u32 sample_id_flags;      // 0x04
-    i32 pitch;                // 0x08
-    i8 priority;              // 0x0c
-    u8 unknown_000d[3];       // 0x0d
-    i16 next;                 // 0x10
-    i16 volume;               // 0x12
-    i16 group;                // 0x14
-    u16 category;             // 0x16
-    f32 pan;                  // 0x18
-    f32 pitch_rnd;            // 0x1c
-    f32 volume_rnd;           // 0x20
-    f32 falloff_near;         // 0x24
-    f32 falloff_far;          // 0x28
-    f32 buzz_timer;           // 0x2c
-    i32 rumble_strength;      // 0x30
-    f32 rumble_sustain;       // 0x34
-    f32 rumble_release;       // 0x38
-    const char *filename;     // 0x3c
+
+    union { // size 0x4
+        u32 sample_id_flags;
+
+        struct {                // size 0x4
+            i32 index : 15;     // 0x04:0
+            u32 loop : 1;       // 0x04:15
+            u32 seq : 1;        // 0x04:16
+            u32 global : 1;     // 0x04:17
+            u32 disabled : 1;   // 0x04:18
+            u32 comment : 1;    // 0x04:19
+            u32 dirty : 1;      // 0x04:20
+            u32 revertable : 1; // 0x04:21
+            u32 nofade : 1;     // 0x04:22
+        };
+    }; // 0x04
+
+    i32 pitch;            // 0x08
+    i8 priority;          // 0x0c
+    u8 unknown_000d[3];   // 0x0d
+    i16 next;             // 0x10
+    i16 volume;           // 0x12
+    i16 group;            // 0x14
+    u16 category;         // 0x16
+    f32 pan;              // 0x18
+    f32 pitch_rnd;        // 0x1c
+    f32 volume_rnd;       // 0x20
+    f32 falloff_near;     // 0x24
+    f32 falloff_far;      // 0x28
+    f32 buzz_timer;       // 0x2c
+    i32 rumble_strength;  // 0x30
+    f32 rumble_sustain;   // 0x34
+    f32 rumble_release;   // 0x38
+    const char *filename; // 0x3c
 } SFX_RECORD;
 
 /* sfx_record_s.sample_id_flags above the sample id (bits 0-14): the sound config's Sample keywords (fnAudioSample). */
