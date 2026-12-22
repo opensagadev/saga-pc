@@ -1014,6 +1014,44 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   (`s->n--`, `if (d->references > 1) d->references--;`, even when kept in a register) or of a stack
   parameter (`return x - 1;` with `x` a parameter) gives `add reg, -1`; `local - 1`, `--local`,
   `local -= 1`, `field - 1` into a local, a global decrement and an inlined helper all give `sub reg, 1`.
+- Retail compares against `st(n)` (`fcomp st(5)`) through several loops where ours reads `[esp+N]`, and the
+  six values lie apart in retail's frame: they are plain `f32` locals. A struct local reached through a
+  pointer (`Bounds *const scan = &bounds;`) is address-taken and never goes onto the x87 stack
+  (`NewScanHandelFull`, 65.2 -> 98.0 together with the next two).
+- A tested flag laid out as `mov eax, [p]; and eax, 2; test eax, eax; je` in one arm and `test byte [p], 1;
+  jne` in the other is a flag local set in both arms and tested once: `i32 visible = 1; if (p != NULL) { if
+  (backed) visible = *p & 2; else if ((*p & 1) == 0) visible = 0; } if (visible) {...}`. A `?:` of the two
+  masks in the condition gives `and; jmp; and; test`. With the flag form the guarded loop body moved behind
+  the function's `ret`, as in retail (`NewScanHandelFull`, the same test as in `NewScan`).
+- The six `local_*` values of two sibling loops that use the same six slots in retail, and an index and
+  pointer that keep their slot from one loop to the next, are one function-scope variable each
+  (`NewScanHandelFull`: frame 0x70 with retail's sharing for all but two values).
+- A rolled count-down loop `sub r, 1; jne` behind `cmp first, end; jge; sub end, first` where the plain
+  `for (i = first; i < end; ++i)` unrolls x4: `if (first < end) { count = end - first; i = first; do {...;
+  ++i; } while (--count != 0); }` (`NewScanHandelFull` wall loop; `ScanWallSplineTerrain` has the same loop
+  unrolled in retail, so there the `for` is right).
+- A rolled count-down that tests a 32-bit register (`sub r,1; test r,r; jg`) where ours tests 16 bits
+  (`movzx`, `test dx,dx`) has no `i16` counter: the loop counts the batch `count` itself down, `if (count > 0)
+  { do {...; ++shape; } while (--count > 0); }`; the same loop as a `for` unrolls x4 (`NewScanRot` last
+  platform loop). A loop entry that tests the carried count (`movzx edx, word [eax]; test dx,dx`) is
+  `count = entry->count; while (count > 0) {...; count = entry->count; }` (`NewScanRot` entry loops).
+- A pointer stored through `[cursor-4]` after the increment, with the store sunk below the float stores,
+  where ours stores through `[cursor]` early: the block has no pointer local for the scaled shape. Every
+  access is `ScaleTerrain[count].field` and the last statement is `(cursor++)->shape = &ScaleTerrain[count];`
+  (`NewScanRot` rotating-platform block; the global is then also re-read after each call as in retail).
+- The order in which float locals are loaded onto the x87 stack before a loop follows their first
+  reference in source order. `ScanTerrain` loads `max_x, max_z, min_x, min_z` because the general case,
+  which assigns the maxima first, is written before `case 1` (`switch` with `default:` first; retail
+  `movzx; sub eax,1; je`).
+- A global stored only at the exit of a call-free loop, and not at all when the loop is skipped, is
+  used directly in the loop (`if (WallSplCount < 64) {...; ++WallSplCount; }`): VC8 keeps it in a register
+  there. A local copy written back after the loop stores on every path (`ScanTerrain` wall loop). Two
+  `add r,1` instead of `add r,2` are two indexed stores `List[n]...; ++n;`, not a walking pointer.
+- `fld a; fld st(1); fmulp st(2); fcompp` after the store of `a`: the compare has `a` on the left,
+  `a < b * b`, so the product is evaluated after `a` is read (`ScanTerrain`, `NewScanRot` reach test).
+- The base of the pointer VC8 walks through an unrolled loop follows how the elements are named: `a = &p[i]`,
+  `b = &p[i + 1]` pointer locals base it on the last member read, `p[i].x` / `p[i + 1].x` written directly
+  base it on `p[i]` (`ScanWallSplineTerrain`, 98.85 -> 99.90).
 
 ## Unexplained
 
