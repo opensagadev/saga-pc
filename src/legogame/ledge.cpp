@@ -451,7 +451,11 @@ extern "C" {
             if ((ledge->state_flags & 2) != 0 && world->level_objects[LedgePiece[ledge->type_index].object_id].active != 0) {
                 NuMtxSetRotationY(&matrix, ledge->y_rotation);
                 NuMtxTranslate(&matrix, &ledge->position);
-                NuSpecialDrawAt(&world->level_objects[LedgePiece[ledge->type_index].object_id].special, &matrix);
+                if ((ledge->flags & 1) != 0) {
+                    NuSpecialDrawAt(&world->level_objects[LedgePiece[ledge->type_index].object_id].special, &matrix);
+                } else {
+                    NuSpecialDrawAt(&world->level_objects[LedgePiece[ledge->type_index].object_id].special, &matrix);
+                }
             }
         }
     }
