@@ -302,10 +302,8 @@ i32 SoundVoiceManagerPC::LoadWavSample(const char *name, i32 index) {
     PC_DS_BUFFER_DESC descriptor;
     char path[0x104];
     char directory[0x104];
-    void *first;
-    void *second;
-    DWORD first_bytes;
-    DWORD second_bytes;
+    void *data[2];
+    DWORD data_bytes[2];
     u32 read_bytes;
     if (PCSampleLoadEnabled == 0) {
         return -1;
@@ -341,20 +339,22 @@ i32 SoundVoiceManagerPC::LoadWavSample(const char *name, i32 index) {
                 samples[index].failed_byte = 1;
                 return 0;
             }
-            result = samples[index].buffer->Lock(0, descriptor.bytes, &first, &first_bytes, &second, &second_bytes, 0);
-            if (result >= 0) {
-                result = reader.Read(first, first_bytes, &read_bytes);
-                if (result < 0 || read_bytes != descriptor.bytes) {
-                    PCSoundFailure(path);
-                    samples[index].failed_byte = 1;
-                }
-                samples[index].buffer->Unlock(first, first_bytes, second, second_bytes);
+            result = samples[index].buffer->Lock(0, descriptor.bytes, &data[0], &data_bytes[0], &data[1], &data_bytes[1], 0);
+            if (result < 0) {
+                PCSoundFailure(path);
                 reader.Close();
-                samples[index].valid_byte = 1;
-                return 1;
+                samples[index].failed_byte = 1;
+                return 0;
             }
-            PCSoundFailure(path);
+            result = reader.Read(data[0], data_bytes[0], &read_bytes);
+            if (result < 0 || read_bytes != descriptor.bytes) {
+                PCSoundFailure(path);
+                samples[index].failed_byte = 1;
+            }
+            samples[index].buffer->Unlock(data[0], data_bytes[0], data[1], data_bytes[1]);
             reader.Close();
+            samples[index].valid_byte = 1;
+            return 1;
         }
     }
     samples[index].failed_byte = 1;
