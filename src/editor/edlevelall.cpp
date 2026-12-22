@@ -9852,7 +9852,7 @@ void EdRegistry::SerialiseObjects(EdStream &stream, EdRegistry *source_registry)
 
     if (stream.mode == 2) {
         count = 0;
-        for (index = 0; index < class_count; index++) {
+        for (i32 index = 0; index < class_count; index++) {
             object_class = &classes[index];
             if (object_class->object_interface == NULL) {
                 continue;
