@@ -3273,27 +3273,22 @@ extern "C" {
     /* Re-sizes the post-effect targets after a mode change, with the same clamps as PCGraphicsCreatePostEffectTextures.
      */
     void PCGraphicsResizePostEffectTextures(u32 width, u32 height) {
-        u32 target_width = width < 512 ? width : 512;
-        u32 target_height;
-        PCGraphicsPostEffectWidth = target_width;
-        target_height = height < 512 ? height : 512;
-        PCGraphicsPostEffectHeight = target_height;
+        PCGraphicsPostEffectWidth = width < 512 ? width : 512;
+        PCGraphicsPostEffectHeight = height < 512 ? height : 512;
         if ((PCDeviceBackend.caps.texture_caps & D3DPTEXTURECAPS_POW2) != 0 ||
             (PCDeviceBackend.caps.texture_caps & D3DPTEXTURECAPS_NONPOW2CONDITIONAL) != 0) {
-            target_width = 1;
-            target_height = 1;
-            while (target_width <= (width < 512 ? width : 512)) {
-                target_width <<= 1;
+            PCGraphicsPostEffectWidth = 1;
+            PCGraphicsPostEffectHeight = 1;
+            while (PCGraphicsPostEffectWidth <= (width < 512 ? width : 512)) {
+                PCGraphicsPostEffectWidth <<= 1;
             }
-            target_width >>= 1;
-            PCGraphicsPostEffectWidth = target_width;
-            while (target_height <= (height < 512 ? height : 512)) {
-                target_height <<= 1;
+            PCGraphicsPostEffectWidth >>= 1;
+            while (PCGraphicsPostEffectHeight <= (height < 512 ? height : 512)) {
+                PCGraphicsPostEffectHeight <<= 1;
             }
-            target_height >>= 1;
-            PCGraphicsPostEffectHeight = target_height;
+            PCGraphicsPostEffectHeight >>= 1;
         }
-        PCGraphicsResizeEffectTexture(PCGraphicsPostEffectWorkTexture, target_width, target_height, -1);
+        PCGraphicsResizeEffectTexture(PCGraphicsPostEffectWorkTexture, PCGraphicsPostEffectWidth, PCGraphicsPostEffectHeight, -1);
         PCGraphicsResizeEffectTexture(PCGraphicsPostEffectBackBufferTexture, PCGraphicsPostEffectWidth, PCGraphicsPostEffectHeight, -1);
         if (PCGraphicsPostEffectAuxTexture != NULL) {
             PCGraphicsResizeEffectTexture(PCGraphicsPostEffectAuxTexture, -1, -1, -1);
