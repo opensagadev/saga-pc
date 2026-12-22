@@ -980,7 +980,6 @@ extern "C" {
         f32 left;
         f32 right;
         f64 wave;
-        i32 split;
         i32 index;
         if (FadeSys.fade != 0.0f || count <= 0) {
             return;
@@ -989,22 +988,22 @@ extern "C" {
         scale = HudBossIconScale;
         spacing = MeleeRowsSpacing;
         time = SuperStory != 0 ? 1.0f : minikittime;
-        split = (count + 1) / 2;
-        half_count = (f32)split;
-        wave = ((f64)NU_SIN_LUT((i32)((f64)time * 32768.0 + 16384.0)) + 1.0) * 0.5;
+        half_count = (f32)((count + 1) / 2);
         if ((count & 1) != 0) {
-            left = (f32)(0.0 - ((f64)0.4f + 0.5 * (f64)spacing - (f64)0.05f * half_count) * (1.0 - wave));
+            wave = 1.0 - ((f64)NU_SIN_LUT((i32)((f64)time * 32768.0 + 16384.0)) + 1.0) * 0.5;
+            left = (f32)(0.0 - ((f64)0.4f + 0.5 * (f64)spacing - (f64)0.05f * half_count) * wave);
             half_count = half_count - 1.0;
-            right = (f32)(((f64)0.4f - 0.5 * (f64)spacing - (f64)0.05f * half_count) * (1.0 - wave) + spacing);
+            right = (f32)(((f64)0.4f - 0.5 * (f64)spacing - (f64)0.05f * half_count) * wave + spacing);
         } else {
-            left = (f32)((f32)(-(0.5 * (f64)spacing)) - ((f64)0.4f - (f64)0.05f * half_count) * (1.0 - wave));
-            right = (f32)(((f64)0.4f - (f64)0.05f * half_count) * (1.0 - wave) + (f32)(0.5 * (f64)spacing));
+            wave = 1.0 - ((f64)NU_SIN_LUT((i32)((f64)time * 32768.0 + 16384.0)) + 1.0) * 0.5;
+            left = (f32)((f32)(-spacing * 0.5) - ((f64)0.4f - (f64)0.05f * half_count) * wave);
+            right = (f32)(((f64)0.4f - (f64)0.05f * half_count) * wave + (f32)(0.5 * (f64)spacing));
         }
         alpha = (f32)((1.0 - CurrentHintAlpha()) * alpha);
         for (index = 0; index < count; ++index) {
             f32 dimmed = status[index] != 0 ? 0.25f : 1.0f;
             f32 icon_alpha = dimmed * alpha;
-            if (index < split) {
+            if (index < (count + 1) / 2) {
                 DrawCharIcon(targets[index], left, KITPOSY, 0.0f, scale, 0xa7, icon_alpha, icon_alpha, 1, NULL);
                 left -= spacing;
             } else {
