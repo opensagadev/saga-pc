@@ -2283,10 +2283,10 @@ extern "C" i32 ItemMenu(void *menu) {
         picked = ShopLastItem;
         ShopSlideTimer = 0.125f;
         ShopSubMenu = 0;
-        ShopEaseSubIn = 1;
-        ++ShopMenuLevel;
-        ShopMenuParent[ShopMenuLevel] = menuptr;
         if (TopShelf[ShopLastItem].type == SHOP_SHELF_CODES) {
+            ShopEaseSubIn = 1;
+            ++ShopMenuLevel;
+            ShopMenuParent[ShopMenuLevel] = menuptr;
             memset(ShopUserCode, 'A', sizeof(ShopUserCode));
             ShopMenu = 11;
             ShopColumn = 0;
@@ -2298,6 +2298,9 @@ extern "C" i32 ItemMenu(void *menu) {
             ShopDrawPanelFn = DrawCodeMenu;
             drawptr = DrawCodeMenu3D;
         } else {
+            ShopEaseSubIn = 1;
+            ++ShopMenuLevel;
+            ShopMenuParent[ShopMenuLevel] = menuptr;
             menuptr = SubItemMenu;
             ++ShopDrawLevel;
             ShopDrawParent[ShopDrawLevel] = ShopDrawPanelFn;
