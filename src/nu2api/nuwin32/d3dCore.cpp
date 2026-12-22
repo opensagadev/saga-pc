@@ -409,19 +409,19 @@ void PC_DEVICE_BACKEND::ReleaseDefaultPoolResources() {
         depth_surface = NULL;
     }
     if (quad_buffer != NULL) {
-        quad_buffer->methods->release(quad_buffer);
+        quad_buffer->Release();
         quad_buffer = NULL;
     }
     if (grid_vertex_buffer != NULL) {
-        grid_vertex_buffer->methods->release(grid_vertex_buffer);
+        grid_vertex_buffer->Release();
         grid_vertex_buffer = NULL;
     }
     if (grid_index_buffer != NULL) {
-        grid_index_buffer->methods->release(grid_index_buffer);
+        grid_index_buffer->Release();
         grid_index_buffer = NULL;
     }
     if (triangle_buffer != NULL) {
-        triangle_buffer->methods->release(triangle_buffer);
+        triangle_buffer->Release();
         triangle_buffer = NULL;
     }
     for (i32 i = 0; i != 4; ++i) {
@@ -789,19 +789,19 @@ void PC_DEVICE_BACKEND::BuildDefaultPoolResources() {
         depth_surface = NULL;
     }
     if (quad_buffer != NULL) {
-        quad_buffer->methods->release(quad_buffer);
+        quad_buffer->Release();
         quad_buffer = NULL;
     }
     if (grid_vertex_buffer != NULL) {
-        grid_vertex_buffer->methods->release(grid_vertex_buffer);
+        grid_vertex_buffer->Release();
         grid_vertex_buffer = NULL;
     }
     if (grid_index_buffer != NULL) {
-        grid_index_buffer->methods->release(grid_index_buffer);
+        grid_index_buffer->Release();
         grid_index_buffer = NULL;
     }
     if (triangle_buffer != NULL) {
-        triangle_buffer->methods->release(triangle_buffer);
+        triangle_buffer->Release();
         triangle_buffer = NULL;
     }
     PC_D3D9_DEVICE *view = device;

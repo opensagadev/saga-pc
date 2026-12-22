@@ -2377,7 +2377,7 @@ extern "C" {
     /* Releases the water vertex buffer before the D3D device is reset or destroyed. */
     void NuWaterReleaseVertexBuffer(void) {
         if (NuWaterVertexBuffer != NULL) {
-            NuWaterVertexBuffer->methods->release(NuWaterVertexBuffer);
+            NuWaterVertexBuffer->Release();
             NuWaterVertexBuffer = NULL;
         }
     }
@@ -2444,11 +2444,11 @@ extern "C" {
     void NuRndrQuadBufferInit(void) {
         RENDERER_SCREEN_VERTEX *quad;
         if (RendererQuadVertexBuffer != NULL) {
-            RendererQuadVertexBuffer->methods->release(RendererQuadVertexBuffer);
+            RendererQuadVertexBuffer->Release();
             RendererQuadVertexBuffer = NULL;
         }
         PCDeviceCreateVertexBuffer(0x70, 0, 0, 1, &RendererQuadVertexBuffer);
-        if (RendererQuadVertexBuffer->methods->lock(RendererQuadVertexBuffer, 0, 0, (void **)&quad, 0) < 0) {
+        if (RendererQuadVertexBuffer->Lock(0, 0, (void **)&quad, 0) < 0) {
             return;
         }
         quad[0].x = 0.0f;
@@ -2471,7 +2471,7 @@ extern "C" {
         quad[2].w = 1.0f;
         quad[1].w = 1.0f;
         quad[0].w = 1.0f;
-        RendererQuadVertexBuffer->methods->unlock(RendererQuadVertexBuffer);
+        RendererQuadVertexBuffer->Unlock();
     }
 
     u32 RendererStencilFunc = 2;
@@ -3494,11 +3494,11 @@ extern "C" {
         PCDeviceUnlockVertexBuffer(geometry->strip_vertex_buffer);
         PCDeviceCreateIndexBuffer((u32)vertices * sizeof(u16), 0, 0x65, 0, &geometry->strip_index_buffer, NULL);
         u16 *indices;
-        geometry->strip_index_buffer->methods->lock(geometry->strip_index_buffer, 0, 0, (void **)&indices, 0);
+        geometry->strip_index_buffer->Lock(0, 0, (void **)&indices, 0);
         for (i32 i = 0; i < vertices; ++i) {
             indices[i] = (u16)i;
         }
-        geometry->strip_index_buffer->methods->unlock(geometry->strip_index_buffer);
+        geometry->strip_index_buffer->Unlock();
         return 1;
     }
 
@@ -3514,13 +3514,13 @@ extern "C" {
 
     i32 PCDynamicGeometryRelease(PC_DYNAMIC_GEOMETRY *geometry) {
         if (geometry->strip_index_buffer != NULL) {
-            geometry->strip_index_buffer->methods->release(geometry->strip_index_buffer);
+            geometry->strip_index_buffer->Release();
         }
         if (geometry->strip_vertex_buffer != NULL) {
-            geometry->strip_vertex_buffer->methods->release(geometry->strip_vertex_buffer);
+            geometry->strip_vertex_buffer->Release();
         }
         if (geometry->vertex_buffer != NULL) {
-            geometry->vertex_buffer->methods->release(geometry->vertex_buffer);
+            geometry->vertex_buffer->Release();
         }
         return 1;
     }
@@ -6638,9 +6638,9 @@ extern "C" {
                 bytes_read += NuFileRead(file, data, size);
                 NudxFw_D3DBeginCriticalSection();
                 PCDeviceCreateVertexBuffer(size, 0, 0, 1, &SceneVideoResourcesPC.vertex_buffers[i]);
-                SceneVideoResourcesPC.vertex_buffers[i]->methods->lock(SceneVideoResourcesPC.vertex_buffers[i], 0, 0, &locked_data, 0);
+                SceneVideoResourcesPC.vertex_buffers[i]->Lock(0, 0, &locked_data, 0);
                 memcpy(locked_data, data, size);
-                SceneVideoResourcesPC.vertex_buffers[i]->methods->unlock(SceneVideoResourcesPC.vertex_buffers[i]);
+                SceneVideoResourcesPC.vertex_buffers[i]->Unlock();
                 NudxFw_D3DEndCriticalSection();
                 SceneUploadBufferCursorPC.addr -= size;
             }
@@ -6661,9 +6661,9 @@ extern "C" {
                 bytes_read += NuFileRead(file, data, size);
                 NudxFw_D3DBeginCriticalSection();
                 PCDeviceCreateIndexBuffer(size, 0, 0x65, 1, &SceneVideoResourcesPC.index_buffers[i], NULL);
-                SceneVideoResourcesPC.index_buffers[i]->methods->lock(SceneVideoResourcesPC.index_buffers[i], 0, 0, &locked_data, 0);
+                SceneVideoResourcesPC.index_buffers[i]->Lock(0, 0, &locked_data, 0);
                 memcpy(locked_data, data, size);
-                SceneVideoResourcesPC.index_buffers[i]->methods->unlock(SceneVideoResourcesPC.index_buffers[i]);
+                SceneVideoResourcesPC.index_buffers[i]->Unlock();
                 NudxFw_D3DEndCriticalSection();
                 SceneUploadBufferCursorPC.addr -= size;
             }
@@ -6813,7 +6813,7 @@ extern "C" {
                 released = 1;
                 NudxFw_D3DBeginCriticalSection();
                 resource = geometry->dynamic_vertex_buffer;
-                resource->methods->release(resource);
+                resource->Release();
                 NudxFw_D3DEndCriticalSection();
             }
         }
@@ -6863,7 +6863,7 @@ extern "C" {
                     SCENE_FIXUP_GEOMETRY *geometry = native->geometries[j];
                     if (geometry->vertex_format != 0 && (geometry->vertex_format & 0xf000) == 0) {
                         NudxFw_D3DBeginCriticalSection();
-                        geometry->dynamic_vertex_buffer->methods->release(geometry->dynamic_vertex_buffer);
+                        geometry->dynamic_vertex_buffer->Release();
                         NudxFw_D3DEndCriticalSection();
                     }
                 }
@@ -8263,18 +8263,18 @@ extern "C" {
         i32 i;
         u32 base;
         if (RendererGeometryVertexBuffer != NULL) {
-            RendererGeometryVertexBuffer->methods->release(RendererGeometryVertexBuffer);
+            RendererGeometryVertexBuffer->Release();
             RendererGeometryVertexBuffer = NULL;
         }
         if (RendererGeometryIndexBuffer != NULL) {
-            RendererGeometryIndexBuffer->methods->release(RendererGeometryIndexBuffer);
+            RendererGeometryIndexBuffer->Release();
             RendererGeometryIndexBuffer = NULL;
         }
         PCDeviceReleaseTexture((PC_TEXTURE_RESOURCE **)&RendererGeometryVertexBuffer);
         PCDeviceCreateVertexBuffer(0x40000, 0x208, 0, 0, &RendererGeometryVertexBuffer);
         NuRndrQuadBufferInit();
         PCDeviceCreateIndexBuffer(0xc000, 0, 0x65, 1, &RendererGeometryIndexBuffer, NULL);
-        if (RendererGeometryIndexBuffer->methods->lock(RendererGeometryIndexBuffer, 0, 0, (void **)&indices, 0) < 0) {
+        if (RendererGeometryIndexBuffer->Lock(0, 0, (void **)&indices, 0) < 0) {
             return;
         }
         base = 0;
@@ -8287,7 +8287,7 @@ extern "C" {
             *indices++ = (u16)(base + 3);
             base += 4;
         }
-        RendererGeometryIndexBuffer->methods->unlock(RendererGeometryIndexBuffer);
+        RendererGeometryIndexBuffer->Unlock();
     }
 
     void NuRndrBufferDescriptorsInit(VARIPTR *buffer, VARIPTR end) {

@@ -417,19 +417,19 @@ extern "C" void PCDeviceReleaseTexture(PC_TEXTURE_RESOURCE **texture) {
 }
 
 extern "C" void PCDeviceLockVertexBuffer(u32 offset, u32 size, void **data, u32 flags, PC_BUFFER_RESOURCE *resource) {
-    PCDeviceLastResult = resource->methods->lock(resource, offset, size, data, flags);
+    PCDeviceLastResult = resource->Lock(offset, size, data, flags);
 }
 
 extern "C" HRESULT PCDeviceUnlockVertexBuffer(PC_BUFFER_RESOURCE *resource) {
-    return resource->methods->unlock(resource);
+    return resource->Unlock();
 }
 
 extern "C" void PCDeviceLockIndexBuffer(u32 offset, u32 size, void **data, u32 flags, PC_BUFFER_RESOURCE *resource) {
-    PCDeviceLastResult = resource->methods->lock(resource, offset, size, data, flags);
+    PCDeviceLastResult = resource->Lock(offset, size, data, flags);
 }
 
 extern "C" HRESULT PCDeviceUnlockIndexBuffer(PC_BUFFER_RESOURCE *resource) {
-    return resource->methods->unlock(resource);
+    return resource->Unlock();
 }
 
 extern "C" void fun_006e5c10(void) {
