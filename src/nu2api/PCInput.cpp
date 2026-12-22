@@ -3453,8 +3453,8 @@ i32 PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 vali
         PC_INPUT_COMMAND *command = &commands[n];
         i16 *retained = (i16 *)&devices[port].reset_pairs[n].first;
         i32 index = binding->value;
-        u8 pressed = 0;
         u8 digital = 1;
+        u8 pressed = 0;
         if (index >= 0) {
             i32 value;
             switch (binding->kind) {
@@ -3471,6 +3471,12 @@ i32 PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 vali
                             }
                             pressed = value > 0;
                             value *= 8;
+                            if (value > 32767) {
+                                value = 32767;
+                            }
+                            if (value < -32767) {
+                                value = -32767;
+                            }
                         } else {
                             if (PcMouseAxisModes[index] == 2) {
                                 if (motion->accumulated[index] > 256.0f) {
@@ -3510,12 +3516,12 @@ i32 PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 vali
                             } else {
                                 value = 0;
                             }
-                        }
-                        if (value > 32767) {
-                            value = 32767;
-                        }
-                        if (value < -32767) {
-                            value = -32767;
+                            if (value > 32767) {
+                                value = 32767;
+                            }
+                            if (value < -32767) {
+                                value = -32767;
+                            }
                         }
                         if (command->active == 2 || command->active == 3) {
                             *retained = (i16)(value > 0 ? value : 0);
