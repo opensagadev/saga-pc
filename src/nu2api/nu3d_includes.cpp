@@ -23715,7 +23715,7 @@ static void DisplayClipFallbackPC(NUDISPLAY_LIST *scene, NUVISIBILITYRESULT *vis
         cursor->addr += scene->clip_count * sizeof(f32);
         fade_mask = 0x40;
     }
-    for (clip_index = 0; clip_index < scene->clip_count; ++clip_index, ++instance_index) {
+    for (clip_index = 0; clip_index < scene->clip_count; ++instance_index, ++clip_index) {
         i32 visible = 1;
         i32 flags;
         if (visibility != NULL && visibility->instance_tree_bits != NULL) {
@@ -23730,16 +23730,13 @@ static void DisplayClipFallbackPC(NUDISPLAY_LIST *scene, NUVISIBILITYRESULT *vis
             }
         }
         if (visible == 1 && (flags & 1) != 0) {
-            NUVEC4 *center;
-            __declspec(align(16)) NUVEC4 delta;
+            __declspec(align(16)) VuVec delta;
             f32 distance;
             f32 far_clip;
             i32 fades;
             i32 result;
-            delta.x = global_camera.mtx.m30 - scene->clip_bounds[instance_index * 2].x;
-            delta.y = global_camera.mtx.m31 - scene->clip_bounds[instance_index * 2].y;
-            delta.z = global_camera.mtx.m32 - scene->clip_bounds[instance_index * 2].z;
-            distance = (delta.x * delta.x + delta.y * delta.y) + delta.z * delta.z;
+            Nu3dIncludesVecSub(delta.xyz, global_camera.mtx.translation, scene->clip_bounds[instance_index * 2].xyz);
+            distance = Nu3dIncludesVuVecLengthSq(delta);
             if (scene->fade_levels[clip_index] != 0.0f) {
                 while (distance < scene->fade_levels[clip_index]) {
                     ++clip_index;
@@ -23750,15 +23747,16 @@ static void DisplayClipFallbackPC(NUDISPLAY_LIST *scene, NUVISIBILITYRESULT *vis
             if (fades != 0 && scene->fade_ranges[instance_index * 2 + 1] > scene->fade_ranges[instance_index * 2]) {
                 far_clip = scene->fade_ranges[instance_index * 2 + 1];
             }
-            center = &scene->clip_bounds[instance_index * 2];
-            result = NuCameraClipTestExtentsAxisAligned(&center->xyz, &center[1].xyz, far_clip);
+            result = NuCameraClipTestExtentsAxisAligned(&scene->clip_bounds[instance_index * 2].xyz,
+                                                        &scene->clip_bounds[instance_index * 2 + 1].xyz, far_clip);
             if (result != 0 && NuOcclusionManagerIsEnabled() != 0) {
+                NUVEC4 *center;
                 NUVEC minimum;
                 NUVEC maximum;
+                minimum.x = scene->clip_bounds[instance_index * 2].x - scene->clip_bounds[instance_index * 2 + 1].x;
+                minimum.y = scene->clip_bounds[instance_index * 2].y - scene->clip_bounds[instance_index * 2 + 1].y;
+                minimum.z = scene->clip_bounds[instance_index * 2].z - scene->clip_bounds[instance_index * 2 + 1].z;
                 center = &scene->clip_bounds[instance_index * 2];
-                minimum.x = center->x - center[1].x;
-                minimum.y = center->y - center[1].y;
-                minimum.z = center->z - center[1].z;
                 maximum.x = center[1].x + center->x;
                 maximum.y = center[1].y + center->y;
                 maximum.z = center[1].z + center->z;
