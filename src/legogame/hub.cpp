@@ -1828,18 +1828,17 @@ extern "C" void Hub_DrawMiniKits(WORLDINFO *world) {
             continue;
         }
         HUB_AREA_INFO *info = HubFindAreaInfo(HubAreaInfo, area);
-        const f32 step = HubMiniKitViewerStep;
         f32 offset;
         if (area == areas[(selected + (count - 2)) % count]) {
-            offset = -step * 2.0;
+            offset = -HubMiniKitViewerStep * 2.0;
         } else if (area == areas[(selected + (count - 1)) % count]) {
-            offset = -step;
+            offset = -HubMiniKitViewerStep;
         } else if (area == areas[selected]) {
             offset = 0.0f;
         } else if (area == areas[(selected + 1) % count]) {
-            offset = step;
+            offset = HubMiniKitViewerStep;
         } else if (area == areas[(selected + 2) % count]) {
-            offset = step * 2.0;
+            offset = HubMiniKitViewerStep * 2.0;
         } else {
             continue;
         }
@@ -1847,7 +1846,7 @@ extern "C" void Hub_DrawMiniKits(WORLDINFO *world) {
         if (hub_minikitviewer_movewait > 0.0f) {
             const f32 wait_ease =
                 (f32)(1.0 - (1.0 + (f64)(NuTrigTable[(((i32)(hub_minikitviewer_movewait * 32768.0f + 16384.0f)) >> 1) & 0x7fff])) * 0.5);
-            x += (f64)wait_ease * 2.0 * (f64)hub_minikitviewer_move;
+            x += wait_ease * HubMiniKitViewerStep * hub_minikitviewer_move;
         }
         MINIKIT *pieces = world->minikit_pieces_by_id[area];
         const f32 scale = kit->scale;
