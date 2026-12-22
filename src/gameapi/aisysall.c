@@ -4364,7 +4364,7 @@ __declspec(noinline) i32 WithinConnection(void *context, NUVEC *position, AIPATH
         delta.x = position->x - first->position.x;
         delta.z = position->z - first->position.z;
         distance_squared = delta.x * delta.x + delta.z * delta.z;
-        if (first_radius * first_radius >= distance_squared) {
+        if (distance_squared <= first_radius * first_radius) {
             if (path_info != NULL) {
                 path_info->narrow_path = narrow;
                 path_info->on_path = 1;
@@ -4377,15 +4377,23 @@ __declspec(noinline) i32 WithinConnection(void *context, NUVEC *position, AIPATH
         }
         return 0;
     } else {
-        f32 abs_local_x = local.x < 0.0f ? -local.x : local.x;
         i32 intersection_angle;
         NUVEC wall;
         NUVEC offset;
 
-        if (abs_local_x > first_radius && abs_local_x > second_radius) {
+        if (local.x < 0.0f) {
+            if (-local.x > first_radius && -local.x > second_radius) {
+                return 0;
+            }
+        } else {
+            if (local.x > first_radius && local.x > second_radius) {
+                return 0;
+            }
+        }
+        if (local.z < -first_radius) {
             return 0;
         }
-        if (local.z < -first_radius || local.z > connection->horizontal_distance + second_radius) {
+        if (local.z > connection->horizontal_distance + second_radius) {
             return 0;
         }
 
