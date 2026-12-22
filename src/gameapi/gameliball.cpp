@@ -13823,8 +13823,10 @@ extern "C" {
         scan = TerI->scan_words;
         while (scan->header.shape_count > 0) {
             group_index = scan->header.terrain_group;
-            x = position->x - CurrentTerrain->groups[scan->header.terrain_group].origin.x;
-            z = position->z - CurrentTerrain->groups[scan->header.terrain_group].origin.z;
+            x = position->x;
+            x -= CurrentTerrain->groups[scan->header.terrain_group].origin.x;
+            z = position->z;
+            z -= CurrentTerrain->groups[scan->header.terrain_group].origin.z;
             TERRAIN_SCAN_WORD *entry = scan + 1;
             for (i = scan->header.shape_count; i > 0; --i, ++entry) {
                 TERRAIN_POLYGON_INFO *surface = entry->shape;
