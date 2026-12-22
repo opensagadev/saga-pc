@@ -1426,11 +1426,12 @@ extern "C" void GizmoPushBlockInitAndReset(WORLDINFO *opaque, void *progress) {
     world->push_block_position_count = 0;
     RunOutOfPosTabSpace = 0;
     pushposincrease = 0;
-    world->push_block_positions = static_cast<NUVEC *>(world->giz_buffer.void_ptr);
-    world->giz_buffer.addr = (world->giz_buffer.addr + world->current_level->max_pushblock_endpos * sizeof(NUVEC) + 3) & ~3u;
+    VARIPTR *buffer = &world->giz_buffer;
+    world->push_block_positions = static_cast<NUVEC *>(buffer->void_ptr);
+    world->giz_buffer.addr = (buffer->addr + world->current_level->max_pushblock_endpos * sizeof(NUVEC) + 3) & ~3u;
     PUSH_BLOCK *block = world->push_blocks;
     ResetPushProgress(opaque, progress);
-    for (i32 index = 0; index < world->push_block_count; ++index, ++block) {
+    for (i32 index = 0; index < world->push_block_count; ++block, ++index) {
         block->animation_positions = 0;
         NUINSTANIM *animation = static_cast<NUINSTANIM *>(NuSpecialGetInstAnim(&block->special));
         if (animation != NULL) {
@@ -1504,7 +1505,7 @@ extern "C" void GizmoPushBlockInitAndReset(WORLDINFO *opaque, void *progress) {
         block->terrain_info[3] = static_cast<i8>(ShadowInfo());
         block->extra_terrain_info.bytes[3] = static_cast<i8>(EShadowInfo());
         PlatOnOff(block->platform_id, 1);
-        if (height1 == height0 && height0 == height3 && height3 == height2) {
+        if (height0 == height1 && height1 == height2 && height2 == height3) {
             NewTerrPlatformsOff();
             centre.y = GameShadow(NULL, &centre, 5.0f, -1);
             if (centre.y == 2000000.0) {
@@ -1512,7 +1513,7 @@ extern "C" void GizmoPushBlockInitAndReset(WORLDINFO *opaque, void *progress) {
             }
             block->ground_height = centre.y;
         } else {
-            block->ground_height = (height3 + (height1 + height0 + height2)) * 0.25;
+            block->ground_height = (height0 + height1 + height2 + height3) * 0.25;
         }
         block->previous_extra_terrain_info = block->extra_terrain_info.word;
     }
