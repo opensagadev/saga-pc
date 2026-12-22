@@ -3332,8 +3332,7 @@ bool PCFrustumClipSet::TestBox(const NUVEC *minimum, const NUVEC *maximum, i32 g
         i32 corner_index;
         for (corner_index = 0; corner_index < 8; ++corner_index) {
             __declspec(align(16)) NUVEC4 point = corners[corner_index];
-            f32 distance = NuGeometryVecDot(&group->planes[plane_index].normal, &point.xyz);
-            distance += group->planes[plane_index].d;
+            f32 distance = NuGeometryVecDot(&group->planes[plane_index].normal, &point.xyz) + group->planes[plane_index].d;
             if (distance > 0.0f) {
                 break;
             }
