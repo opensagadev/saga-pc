@@ -356,6 +356,7 @@ extern "C" {
         }
         for (i = 0; i < world->push_block_count; ++i) {
             PUSH_BLOCK *other;
+            NUVEC *other_position;
             NUVEC offset;
             NUVEC minimum;
             NUVEC maximum;
@@ -374,10 +375,11 @@ extern "C" {
             if (NuSpecialGetVisibilityFn(&other->special) == 0) {
                 continue;
             }
+            other_position = other->position;
             offset = *position;
-            offset.x -= other->position->x;
-            offset.y -= other->position->y;
-            offset.z -= other->position->z;
+            offset.x -= other_position->x;
+            offset.y -= other_position->y;
+            offset.z -= other_position->z;
             minimum = other->bounds_min;
             maximum = other->bounds_max;
             minimum.x -= block->bounds_max.x;
