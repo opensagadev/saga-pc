@@ -1397,8 +1397,10 @@ extern "C" void DrawStatusScreen(WORLDINFO *) {
             } else {
                 alpha = 0.0f;
             }
-        } else if (StatusPacket.stage->type == STATUS_STAGE_GOLD_BRICK && StatusPacket.stage->step != 0) {
-            if (StatusPacket.stage->step_time < 1.0f) {
+        } else if (StatusPacket.stage->type == STATUS_STAGE_GOLD_BRICK) {
+            if (StatusPacket.stage->step == 0) {
+                alpha = 1.0f;
+            } else if (StatusPacket.stage->step_time < 1.0f) {
                 alpha = 1.0f - StatusPacket.stage->step_time;
             } else {
                 f32 fade_start = StatusPacket.stage->step_duration - 1.0;
