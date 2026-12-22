@@ -1313,14 +1313,16 @@ extern "C" {
             LevFlag.bytes[0] = 1;
         }
         if (LevFlag.bytes[0] != 0) {
+            NUVEC position;
             sarlacc_engine_timer -= FRAMETIME;
             if (sarlacc_engine_timer <= 0.0f) {
                 sarlacc_engine_timer = 0.1f;
             }
-            NuSpecialGetDrawPos(&LevHSpecial[0])->z =
+            position.z =
                 (f32)((1.0 - ((f64)NuTrigTable[((i32)((f64)sarlacc_engine_timer * 10.0 * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0) * 0.5) *
                           (f64)0.01f -
                       (f64)0.005f + (f64)sarlacc_lump_position.z);
+            NuSpecialGetDrawPos(&LevHSpecial[0])->z = position.z;
             PlaySfx("env_curtain_lp", NuSpecialGetDrawPos(&LevHSpecial[0]));
         }
         SarlaccPitB_SpecialUpdate(world);
