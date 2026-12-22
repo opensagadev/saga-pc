@@ -1035,6 +1035,10 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   { do {...; ++shape; } while (--count > 0); }`; the same loop as a `for` unrolls x4 (`NewScanRot` last
   platform loop). A loop entry that tests the carried count (`movzx edx, word [eax]; test dx,dx`) is
   `count = entry->count; while (count > 0) {...; count = entry->count; }` (`NewScanRot` entry loops).
+- A pointer stored through `[cursor-4]` after the increment, with the store sunk below the float stores,
+  where ours stores through `[cursor]` early: the block has no pointer local for the scaled shape. Every
+  access is `ScaleTerrain[count].field` and the last statement is `(cursor++)->shape = &ScaleTerrain[count];`
+  (`NewScanRot` rotating-platform block; the global is then also re-read after each call as in retail).
 
 ## Unexplained
 

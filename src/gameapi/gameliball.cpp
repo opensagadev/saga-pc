@@ -13585,7 +13585,6 @@ extern "C" {
                             remaining = batch->header.count;
                             shape = batch->polygons;
                             for (; remaining > 0; --remaining, ++shape) {
-                                TERRAIN_POLYGON_INFO *transformed;
                                 f32 length_squared;
                                 f32 length;
                                 f32 inverse;
@@ -13634,27 +13633,32 @@ extern "C" {
                                       vertices[3].z < local_max_z)) {
                                     continue;
                                 }
-                                transformed = &ScaleTerrain[transformed_count];
-                                transformed->packed_metadata = shape->packed_metadata;
-                                transformed->vertices[0].x = vertices[0].x;
-                                transformed->vertices[0].y = vertices[0].y;
-                                transformed->vertices[0].z = vertices[0].z;
-                                transformed->vertices[1].x = vertices[1].x;
-                                transformed->vertices[1].y = vertices[1].y;
-                                transformed->vertices[1].z = vertices[1].z;
-                                transformed->vertices[2].x = vertices[2].x;
-                                transformed->vertices[2].y = vertices[2].y;
-                                transformed->vertices[2].z = vertices[2].z;
+                                ScaleTerrain[transformed_count].packed_metadata = shape->packed_metadata;
+                                ScaleTerrain[transformed_count].vertices[0].x = vertices[0].x;
+                                ScaleTerrain[transformed_count].vertices[0].y = vertices[0].y;
+                                ScaleTerrain[transformed_count].vertices[0].z = vertices[0].z;
+                                ScaleTerrain[transformed_count].vertices[1].x = vertices[1].x;
+                                ScaleTerrain[transformed_count].vertices[1].y = vertices[1].y;
+                                ScaleTerrain[transformed_count].vertices[1].z = vertices[1].z;
+                                ScaleTerrain[transformed_count].vertices[2].x = vertices[2].x;
+                                ScaleTerrain[transformed_count].vertices[2].y = vertices[2].y;
+                                ScaleTerrain[transformed_count].vertices[2].z = vertices[2].z;
                                 if (shape->normals[1].y < BoltTargetRandomDenominator) {
-                                    transformed->vertices[3].x = vertices[3].x;
-                                    transformed->vertices[3].y = vertices[3].y;
-                                    transformed->vertices[3].z = vertices[3].z;
-                                    vertices[0].x = transformed->vertices[1].x - transformed->vertices[3].x;
-                                    vertices[0].y = transformed->vertices[1].y - transformed->vertices[3].y;
-                                    vertices[0].z = transformed->vertices[1].z - transformed->vertices[3].z;
-                                    vertices[1].x = transformed->vertices[2].x - transformed->vertices[3].x;
-                                    vertices[1].y = transformed->vertices[2].y - transformed->vertices[3].y;
-                                    vertices[1].z = transformed->vertices[2].z - transformed->vertices[3].z;
+                                    ScaleTerrain[transformed_count].vertices[3].x = vertices[3].x;
+                                    ScaleTerrain[transformed_count].vertices[3].y = vertices[3].y;
+                                    ScaleTerrain[transformed_count].vertices[3].z = vertices[3].z;
+                                    vertices[0].x =
+                                        ScaleTerrain[transformed_count].vertices[1].x - ScaleTerrain[transformed_count].vertices[3].x;
+                                    vertices[0].y =
+                                        ScaleTerrain[transformed_count].vertices[1].y - ScaleTerrain[transformed_count].vertices[3].y;
+                                    vertices[0].z =
+                                        ScaleTerrain[transformed_count].vertices[1].z - ScaleTerrain[transformed_count].vertices[3].z;
+                                    vertices[1].x =
+                                        ScaleTerrain[transformed_count].vertices[2].x - ScaleTerrain[transformed_count].vertices[3].x;
+                                    vertices[1].y =
+                                        ScaleTerrain[transformed_count].vertices[2].y - ScaleTerrain[transformed_count].vertices[3].y;
+                                    vertices[1].z =
+                                        ScaleTerrain[transformed_count].vertices[2].z - ScaleTerrain[transformed_count].vertices[3].z;
                                     {
                                         NUVEC cross;
                                         const NUVEC4 *edge_a = &vertices[0];
@@ -13662,30 +13666,32 @@ extern "C" {
                                         cross.x = edge_a->y * edge_b->z - edge_a->z * edge_b->y;
                                         cross.y = edge_a->z * edge_b->x - edge_a->x * edge_b->z;
                                         cross.z = edge_a->x * edge_b->y - edge_a->y * edge_b->x;
-                                        transformed->normals[1] = cross;
+                                        ScaleTerrain[transformed_count].normals[1] = cross;
                                     }
-                                    length_squared = (transformed->normals[1].x * transformed->normals[1].x +
-                                                      transformed->normals[1].y * transformed->normals[1].y) +
-                                                     transformed->normals[1].z * transformed->normals[1].z;
+                                    length_squared =
+                                        (ScaleTerrain[transformed_count].normals[1].x * ScaleTerrain[transformed_count].normals[1].x +
+                                         ScaleTerrain[transformed_count].normals[1].y * ScaleTerrain[transformed_count].normals[1].y) +
+                                        ScaleTerrain[transformed_count].normals[1].z * ScaleTerrain[transformed_count].normals[1].z;
                                     length = NuFsqrt(length_squared);
-                                    if (length != 0.0f) {
-                                        inverse = 1.0f / length;
-                                    } else {
-                                        inverse = 0.0f;
-                                    }
-                                    transformed = &ScaleTerrain[transformed_count];
-                                    transformed->normals[1].x *= inverse;
-                                    transformed->normals[1].y *= inverse;
-                                    transformed->normals[1].z *= inverse;
+                                    inverse = TerrainDivideNonzeroPC(1.0f, length);
+                                    ScaleTerrain[transformed_count].normals[1].x *= inverse;
+                                    ScaleTerrain[transformed_count].normals[1].y *= inverse;
+                                    ScaleTerrain[transformed_count].normals[1].z *= inverse;
                                 } else {
-                                    transformed->normals[1].y = 65536.0f;
+                                    ScaleTerrain[transformed_count].normals[1].y = 65536.0f;
                                 }
-                                vertices[0].x = transformed->vertices[2].x - transformed->vertices[0].x;
-                                vertices[0].y = transformed->vertices[2].y - transformed->vertices[0].y;
-                                vertices[0].z = transformed->vertices[2].z - transformed->vertices[0].z;
-                                vertices[1].x = transformed->vertices[1].x - transformed->vertices[0].x;
-                                vertices[1].y = transformed->vertices[1].y - transformed->vertices[0].y;
-                                vertices[1].z = transformed->vertices[1].z - transformed->vertices[0].z;
+                                vertices[0].x =
+                                    ScaleTerrain[transformed_count].vertices[2].x - ScaleTerrain[transformed_count].vertices[0].x;
+                                vertices[0].y =
+                                    ScaleTerrain[transformed_count].vertices[2].y - ScaleTerrain[transformed_count].vertices[0].y;
+                                vertices[0].z =
+                                    ScaleTerrain[transformed_count].vertices[2].z - ScaleTerrain[transformed_count].vertices[0].z;
+                                vertices[1].x =
+                                    ScaleTerrain[transformed_count].vertices[1].x - ScaleTerrain[transformed_count].vertices[0].x;
+                                vertices[1].y =
+                                    ScaleTerrain[transformed_count].vertices[1].y - ScaleTerrain[transformed_count].vertices[0].y;
+                                vertices[1].z =
+                                    ScaleTerrain[transformed_count].vertices[1].z - ScaleTerrain[transformed_count].vertices[0].z;
                                 {
                                     NUVEC cross;
                                     const NUVEC4 *edge_a = &vertices[0];
@@ -13693,22 +13699,18 @@ extern "C" {
                                     cross.x = edge_a->y * edge_b->z - edge_a->z * edge_b->y;
                                     cross.y = edge_a->z * edge_b->x - edge_a->x * edge_b->z;
                                     cross.z = edge_a->x * edge_b->y - edge_a->y * edge_b->x;
-                                    transformed->normals[0] = cross;
+                                    ScaleTerrain[transformed_count].normals[0] = cross;
                                 }
-                                length_squared = (transformed->normals[0].x * transformed->normals[0].x +
-                                                  transformed->normals[0].y * transformed->normals[0].y) +
-                                                 transformed->normals[0].z * transformed->normals[0].z;
+                                length_squared =
+                                    (ScaleTerrain[transformed_count].normals[0].x * ScaleTerrain[transformed_count].normals[0].x +
+                                     ScaleTerrain[transformed_count].normals[0].y * ScaleTerrain[transformed_count].normals[0].y) +
+                                    ScaleTerrain[transformed_count].normals[0].z * ScaleTerrain[transformed_count].normals[0].z;
                                 length = NuFsqrt(length_squared);
-                                if (length != 0.0f) {
-                                    inverse = 1.0f / length;
-                                } else {
-                                    inverse = 0.0f;
-                                }
-                                transformed = &ScaleTerrain[transformed_count];
-                                transformed->normals[0].x *= inverse;
-                                transformed->normals[0].y *= inverse;
-                                transformed->normals[0].z *= inverse;
-                                (cursor++)->shape = transformed;
+                                inverse = TerrainDivideNonzeroPC(1.0f, length);
+                                ScaleTerrain[transformed_count].normals[0].x *= inverse;
+                                ScaleTerrain[transformed_count].normals[0].y *= inverse;
+                                ScaleTerrain[transformed_count].normals[0].z *= inverse;
+                                (cursor++)->shape = &ScaleTerrain[transformed_count];
                                 ++shape_count;
                                 ++transformed_count;
                             }
