@@ -2131,18 +2131,8 @@ extern "C" void PostBlur7x7High(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod,
     i32 work_height = PCGraphicsEffectTextureHeight(PCGraphicsPostEffectWorkTexture);
     NuShaderProgramMakeCurrent(program);
     for (i32 lod = 0; lod < levels; ++lod) {
-        GRAPHICS_RENDER_TEXTURE *input;
-        i32 input_lod;
-        if (lod == 0) {
-            input = source;
-            input_lod = source_lod;
-        } else if (mip_chain) {
-            input = textures;
-            input_lod = first_lod + lod - 1;
-        } else {
-            input = textures + first_lod + lod - 1;
-            input_lod = 0;
-        }
+        GRAPHICS_RENDER_TEXTURE *input = lod == 0 ? source : mip_chain ? textures : textures + first_lod + lod - 1;
+        i32 input_lod = lod == 0 ? source_lod : mip_chain ? first_lod + lod - 1 : 0;
         GRAPHICS_RENDER_TEXTURE *output = mip_chain ? textures : textures + first_lod + lod;
         i32 output_lod = mip_chain ? first_lod + lod : 0;
         for (i32 pass = 0; pass < iterations; ++pass) {
@@ -2228,18 +2218,8 @@ extern "C" void PostBlur7x7Direct(GRAPHICS_RENDER_TEXTURE *source, i32 source_lo
     f32 offset = 0.0f;
     NuShaderProgramMakeCurrent(program);
     for (i32 lod = 0; lod < levels; ++lod) {
-        GRAPHICS_RENDER_TEXTURE *input;
-        i32 input_lod;
-        if (lod == 0) {
-            input = source;
-            input_lod = source_lod;
-        } else if (mip_chain) {
-            input = textures;
-            input_lod = first_lod + lod - 1;
-        } else {
-            input = textures + first_lod + lod - 1;
-            input_lod = 0;
-        }
+        GRAPHICS_RENDER_TEXTURE *input = lod == 0 ? source : mip_chain ? textures : textures + first_lod + lod - 1;
+        i32 input_lod = lod == 0 ? source_lod : mip_chain ? first_lod + lod - 1 : 0;
         GRAPHICS_RENDER_TEXTURE *output = mip_chain ? textures : textures + first_lod + lod;
         i32 output_lod = mip_chain ? first_lod + lod : 0;
         for (i32 pass = 0; pass < iterations; ++pass) {
@@ -17143,18 +17123,8 @@ extern "C" void PostBlurGaussianChain(GRAPHICS_RENDER_TEXTURE *source, i32 sourc
                                       i32 iterations, i32 levels, bool mip_chain) {
     NuShaderProgramMakeCurrent(PostBlendTexProgram);
     for (i32 lod = 0; lod < levels; ++lod) {
-        GRAPHICS_RENDER_TEXTURE *input;
-        i32 input_lod;
-        if (lod == 0) {
-            input = source;
-            input_lod = source_lod;
-        } else if (mip_chain) {
-            input = textures;
-            input_lod = first_lod + lod - 1;
-        } else {
-            input = textures + first_lod + lod - 1;
-            input_lod = 0;
-        }
+        GRAPHICS_RENDER_TEXTURE *input = lod == 0 ? source : mip_chain ? textures : textures + first_lod + lod - 1;
+        i32 input_lod = lod == 0 ? source_lod : mip_chain ? first_lod + lod - 1 : 0;
         GRAPHICS_RENDER_TEXTURE *output = mip_chain ? textures : textures + first_lod + lod;
         i32 output_lod = mip_chain ? first_lod + lod : 0;
         for (i32 pass = 0; pass < iterations; ++pass) {
