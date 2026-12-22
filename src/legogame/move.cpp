@@ -1096,6 +1096,8 @@ extern "C" i32 PodLevel(AREA_DATA *area) {
     return 0;
 }
 
+static i32 CircleLeanDegrees = 30;
+
 i32 MovePlayer_GUNSHIPIN(GAMEOBJECT *object) {
     WORLDINFO *world = WorldInfo_CurrentlyActive();
     GAMEPAD *pad = object->player.pad;
@@ -1202,11 +1204,11 @@ i32 MovePlayer_CIRCLE(GAMEOBJECT *object) {
     GAMEPAD *pad = object->player.pad;
     GAMEOBJECT *vehicle;
     u16 heading;
-    u16 facing;
     NUVEC seek_rates;
     f32 maximum;
     f32 fraction;
     f32 half_speed;
+    f64 impulse;
     i32 flicker;
     i32 lean;
     if (object->player_index == -1) {
@@ -1226,14 +1228,14 @@ i32 MovePlayer_CIRCLE(GAMEOBJECT *object) {
     object->player.current_input_angle = heading + pad->input_angle;
     object->player.flags_e20 |= 0x200000;
     object->movement_facing_angle = heading;
-    facing = SeekRot(object->facing_angle, heading, 8.0f);
-    lean = CircleLeanDegrees << 16;
-    object->movement_angle = object->facing_angle = facing;
-    lean = (i32)((lean / 360) * pad->input_direction_z);
+    object->movement_angle = object->facing_angle = SeekRot(object->facing_angle, heading, 8.0f);
+    lean = (i32)((f64)((CircleLeanDegrees << 16) / 360) * pad->input_direction_z);
     object->player.movement_lean_angle = SeekRot(object->player.movement_lean_angle, lean, 8.0f);
     seek_rates.x = seek_rates.z = object->character_data->game_character->velocity_seek_rate;
     if (object->player.character_context == CHARACTER_CONTEXT_DROP_IN || object->player.character_context == CHARACTER_CONTEXT_DROP_OUT) {
         object->target_velocity.x = object->target_velocity.y = object->target_velocity.z = 0.0f;
+        object->velocity.x = SeekValF(object->velocity.x, object->target_velocity.x, seek_rates.x);
+        object->velocity.z = SeekValF(object->velocity.z, object->target_velocity.z, seek_rates.z);
     } else if ((object->player.flags_e20 & APIOBJECT_UPDATE_SKIPPED) != 0) {
         MoveInactiveVehicle(object, 0, &vehicle);
         if (vehicle != NULL) {
@@ -1253,7 +1255,7 @@ i32 MovePlayer_CIRCLE(GAMEOBJECT *object) {
             object->movement_direction_x = object->movement_direction_z = 0.0f;
         } else {
             if (pad->input_magnitude > 0.0f) {
-                object->target_velocity.x = pad->input_direction_z * pad->input_magnitude;
+                object->target_velocity.x = pad->input_magnitude * pad->input_direction_z;
             } else {
                 object->target_velocity.x = 0.0f;
             }
@@ -1268,7 +1270,9 @@ i32 MovePlayer_CIRCLE(GAMEOBJECT *object) {
                         object->target_velocity.x = -maximum;
                     }
                 } else {
-                    object->target_velocity.x = fraction * maximum + object->target_velocity.x * 0.5f;
+                    impulse = fraction * maximum;
+                    object->target_velocity.x *= 0.5f;
+                    object->target_velocity.x += impulse;
                     if (object->target_velocity.x > maximum) {
                         object->target_velocity.x = maximum;
                     }
@@ -1278,9 +1282,9 @@ i32 MovePlayer_CIRCLE(GAMEOBJECT *object) {
             NuVecRotateY(&object->target_velocity, &object->target_velocity, heading);
         }
         ForceTowardsMid(object);
+        object->velocity.x = SeekValF(object->velocity.x, object->target_velocity.x, seek_rates.x);
+        object->velocity.z = SeekValF(object->velocity.z, object->target_velocity.z, seek_rates.z);
     }
-    object->velocity.x = SeekValF(object->velocity.x, object->target_velocity.x, seek_rates.x);
-    object->velocity.z = SeekValF(object->velocity.z, object->target_velocity.z, seek_rates.z);
     return 1;
 }
 
@@ -8250,7 +8254,6 @@ i32 TwistPitchLeanDegrees = 15;
 f32 TwistLateralSpeed = 8.0f;
 f32 CurrentSpeed = 10.0f;
 f32 BaseCurrentSpeed = 10.0f;
-i32 CircleLeanDegrees = 30;
 static f32 ApplyGravityContextHoverHeight = 0.2f;
 API_EXTRA_ACTION PlayerExtraActionInfo[33] = {{"run1", 3},
                                               {"idle1", 1},
