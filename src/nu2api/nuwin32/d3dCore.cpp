@@ -738,9 +738,9 @@ void PC_DEVICE_BACKEND::InitializeFactory() {
     if (factory == NULL) {
         PCGraphicsFatalDiagnostic(&PCNativeWarningDebugState, "Failed to initialize DirectX");
     }
-    factory->methods->get_device_caps(factory, 0, 1, &caps);
-    factory->methods->get_adapter_identifier(factory, 0, 0, &identifier);
-    factory->methods->get_adapter_display_mode(factory, 0, &desktop_mode);
+    factory->GetDeviceCaps(0, 1, &caps);
+    factory->GetAdapterIdentifier(0, 0, &identifier);
+    factory->GetAdapterDisplayMode(0, &desktop_mode);
     aspect_mode = FindAspect(desktop_mode.width, desktop_mode.height);
     aspect = (f32)desktop_mode.width / (f32)desktop_mode.height;
     active_aspect_mode = aspect_mode;
@@ -766,7 +766,7 @@ void PC_DEVICE_BACKEND::Shutdown() {
         device = NULL;
     }
     if (factory != NULL) {
-        factory->methods->release(factory);
+        factory->Release();
         factory = NULL;
     }
 }
@@ -1069,7 +1069,7 @@ void PC_DEVICE_BACKEND::CreateOrResetDevice(i32 reposition_window) {
     NudxFw_D3DBeginCriticalSection();
     SaveSettings();
     bool rebuild_resources = true;
-    factory->methods->get_device_caps(factory, 0, 1, &caps);
+    factory->GetDeviceCaps(0, 1, &caps);
     parameters.window = PCInputInstance;
     parameters.windowed = requested_windowed;
     parameters.enable_depth = 1;
@@ -1095,8 +1095,7 @@ void PC_DEVICE_BACKEND::CreateOrResetDevice(i32 reposition_window) {
         }
         MoveWindow(PCInputInstance, x, y, width, height, TRUE);
     }
-    if (PCDeviceBackend.factory->methods->check_device_type(PCDeviceBackend.factory, 0, 1, modes[requested_mode].format, 21,
-                                                            parameters.windowed) < 0) {
+    if (PCDeviceBackend.factory->CheckDeviceType(0, 1, modes[requested_mode].format, 21, parameters.windowed) < 0) {
         parameters.format = modes[requested_mode].format;
     } else {
         parameters.format = 21;
@@ -1127,17 +1126,17 @@ void PC_DEVICE_BACKEND::CreateOrResetDevice(i32 reposition_window) {
     }
     device_type = 1;
     adapter = 0;
-    factory->methods->get_adapter_identifier(factory, 0, 0, &identifier);
+    factory->GetAdapterIdentifier(0, 0, &identifier);
     PCGraphicsPrepareVendor();
     if (multisample_tested == 0) {
         for (i32 i = 0; i != 5; ++i) {
             u32 colour_quality = 0;
             u32 depth_quality = 0;
             bool supported = true;
-            if (factory->methods->check_multisample(factory, adapter, device_type, parameters.format, parameters.windowed,
+            if (factory->CheckDeviceMultiSampleType(adapter, device_type, parameters.format, parameters.windowed,
                                                     PCGraphicsMultisampleTypes[i], &colour_quality) < 0) {
                 supported = false;
-            } else if (factory->methods->check_multisample(factory, adapter, device_type, parameters.depth_format, parameters.windowed,
+            } else if (factory->CheckDeviceMultiSampleType(adapter, device_type, parameters.depth_format, parameters.windowed,
                                                            PCGraphicsMultisampleTypes[i], &depth_quality) < 0) {
                 supported = false;
             }
@@ -1157,21 +1156,20 @@ void PC_DEVICE_BACKEND::CreateOrResetDevice(i32 reposition_window) {
     parameters.multisample_quality = quality[multisample_index] < 0 ? 0 : quality[multisample_index];
     if (device == NULL) {
         SAGA_SKIN_CALL(skin_trace_invalidate, 0);
-        PCDeviceLastResult = PCDeviceBackend.factory->methods->create_device(PCDeviceBackend.factory, adapter, device_type,
-                                                                             parameters.window, creation_flags, &parameters, &device);
+        PCDeviceLastResult =
+            PCDeviceBackend.factory->CreateDevice(adapter, device_type, parameters.window, creation_flags, &parameters, &device);
         i32 retries = 15;
         while (PCDeviceLastResult < 0 && retries != 0) {
             Sleep(500);
             --retries;
-            PCDeviceLastResult = PCDeviceBackend.factory->methods->create_device(PCDeviceBackend.factory, adapter, device_type,
-                                                                                 parameters.window, creation_flags, &parameters, &device);
+            PCDeviceLastResult =
+                PCDeviceBackend.factory->CreateDevice(adapter, device_type, parameters.window, creation_flags, &parameters, &device);
         }
         if (device == NULL) {
             parameters.width = 640;
             parameters.height = 480;
             parameters.refresh_rate = 60;
-            PCDeviceLastResult =
-                factory->methods->create_device(factory, adapter, device_type, parameters.window, creation_flags, &parameters, &device);
+            PCDeviceLastResult = factory->CreateDevice(adapter, device_type, parameters.window, creation_flags, &parameters, &device);
             if (device == NULL) {
                 switch (PCDeviceLastResult) {
                     case static_cast<HRESULT>(0x8876017c):
@@ -1352,7 +1350,7 @@ static PC_VERTEX_ELEMENT PCGraphicsScreenColourUvDeclaration[4] = {
     {0, 0, 3, 0, 9, 0}, {0, 16, 4, 0, 10, 0}, {0, 20, 1, 0, 5, 0}, {255, 0, 17, 0, 0, 0}};
 
 void PC_DEVICE_BACKEND::InitializeAdapter() {
-    u32 total = PCDeviceBackend.factory->methods->get_adapter_mode_count(PCDeviceBackend.factory, 0, 22);
+    u32 total = PCDeviceBackend.factory->GetAdapterModeCount(0, 22);
     GRAPHICS_DISPLAY_MODE *all_modes = new GRAPHICS_DISPLAY_MODE[total];
     u32 minimum_width = 640;
     u32 minimum_height = 480;
@@ -1363,7 +1361,7 @@ void PC_DEVICE_BACKEND::InitializeAdapter() {
 
     mode_count = 0;
     for (u32 i = 0; i != total; ++i) {
-        factory->methods->enum_adapter_modes(factory, 0, 22, i, &all_modes[i]);
+        factory->EnumAdapterModes(0, 22, i, &all_modes[i]);
         if (all_modes[i].width >= minimum_width && all_modes[i].height >= minimum_height && all_modes[i].refresh_rate >= 40 &&
             all_modes[i].refresh_rate <= 85) {
             ++mode_count;

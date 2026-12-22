@@ -13,7 +13,7 @@
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" i32 RadFmvCheckFormat(GRAPHICS_FACTORY *factory, u32 format, u32 display_format) {
-    return factory->methods->check_device_format(factory, 0, 1, display_format, 0, 3, format) >= 0;
+    return factory->CheckDeviceFormat(0, 1, display_format, 0, 3, format) >= 0;
 }
 
 extern "C" i32 RadFmvInitializeFormats(GRAPHICS_FACTORY *factory, u32 display_format, RADFMV_CONTEXT *context) {
@@ -52,27 +52,27 @@ extern "C" RADFMV_CONTEXT *RadFmvOpen(HWND window) {
     if (factory == NULL) {
         return NULL;
     }
-    if (factory->methods->get_adapter_display_mode(factory, 0, &mode) < 0) {
-        factory->methods->release(factory);
+    if (factory->GetAdapterDisplayMode(0, &mode) < 0) {
+        factory->Release();
         return NULL;
     }
     context = (RADFMV_CONTEXT *)malloc(sizeof(RADFMV_CONTEXT));
     if (context == NULL) {
-        factory->methods->release(factory);
+        factory->Release();
         return NULL;
     }
     if (!RadFmvInitializeFormats(factory, mode.format, context)) {
-        factory->methods->release(factory);
+        factory->Release();
         return NULL;
     }
     present.format = mode.format;
     present.window = window;
     present.windowed = 1;
     present.swap_effect = 1;
-    if (factory->methods->create_device(factory, 0, 1, window, 0x40, &present, &device) < 0 &&
-        factory->methods->create_device(factory, 0, 1, window, 0x20, &present, &device) < 0) {
+    if (factory->CreateDevice(0, 1, window, 0x40, &present, &device) < 0 &&
+        factory->CreateDevice(0, 1, window, 0x20, &present, &device) < 0) {
         free(context);
-        factory->methods->release(factory);
+        factory->Release();
         return NULL;
     }
     device->GetDeviceCaps(&caps);
@@ -90,7 +90,7 @@ extern "C" void RadFmvClose(RADFMV_CONTEXT *context) {
             context->device = NULL;
         }
         if (context->factory) {
-            context->factory->methods->release(context->factory);
+            context->factory->Release();
             context->factory = NULL;
         }
         free(context);

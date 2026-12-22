@@ -309,30 +309,29 @@ struct PC_FMV_REALTIME {   // size 0x38
     u32 data_rate;         // 0x34
 };
 
-typedef struct GRAPHICS_FACTORY_METHODS {          // size 0x44
-    void *unknown_000[2];                          // 0x00
-    ULONG(__stdcall *release)(GRAPHICS_FACTORY *); // 0x08
-    void *register_software;                       // 0x0c
-    void *get_adapter_count;                       // 0x10
-    HRESULT(__stdcall *get_adapter_identifier)     // 0x14
-    (GRAPHICS_FACTORY *, u32, u32, struct GRAPHICS_ADAPTER_IDENTIFIER *);
-    u32(__stdcall *get_adapter_mode_count)(GRAPHICS_FACTORY *, u32, i32); // 0x18
-    HRESULT(__stdcall *enum_adapter_modes)                                // 0x1c
-    (GRAPHICS_FACTORY *, u32, i32, u32, struct GRAPHICS_DISPLAY_MODE *);
-    HRESULT(__stdcall *get_adapter_display_mode)(GRAPHICS_FACTORY *, u32, struct GRAPHICS_DISPLAY_MODE *); // 0x20
-    HRESULT(__stdcall *check_device_type)(GRAPHICS_FACTORY *, u32, i32, i32, i32, BOOL);                   // 0x24
-    HRESULT(__stdcall *check_device_format)(GRAPHICS_FACTORY *, u32, i32, i32, u32, i32, i32);             // 0x28
-    HRESULT(__stdcall *check_multisample)(GRAPHICS_FACTORY *, u32, i32, i32, BOOL, i32, u32 *);            // 0x2c
-    void *unknown_030[2];                                                                                  // 0x30
-    HRESULT(__stdcall *get_device_caps)(GRAPHICS_FACTORY *, u32, i32, struct GRAPHICS_CAPS *);             // 0x38
-    void *get_adapter_monitor;                                                                             // 0x3c
-    HRESULT(__stdcall *create_device)                                                                      // 0x40
-    (GRAPHICS_FACTORY *, u32, i32, HWND, u32, struct GRAPHICS_PRESENT_PARAMETERS *, PC_D3D9_DEVICE **);
-} GRAPHICS_FACTORY_METHODS;
-
-struct GRAPHICS_FACTORY {                    // size 0x4
-    const GRAPHICS_FACTORY_METHODS *methods; // 0x0
+#ifdef __cplusplus
+// IDirect3D9 as d3d9.h declares it for C++, methods in table order.
+struct GRAPHICS_FACTORY {
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(const IID *, void **) = 0;                                 // 0x00
+    virtual ULONG STDMETHODCALLTYPE AddRef() = 0;                                                               // 0x04
+    virtual ULONG STDMETHODCALLTYPE Release() = 0;                                                              // 0x08
+    virtual HRESULT STDMETHODCALLTYPE RegisterSoftwareDevice(void *) = 0;                                       // 0x0c
+    virtual u32 STDMETHODCALLTYPE GetAdapterCount() = 0;                                                        // 0x10
+    virtual HRESULT STDMETHODCALLTYPE GetAdapterIdentifier(u32, u32, struct GRAPHICS_ADAPTER_IDENTIFIER *) = 0; // 0x14
+    virtual u32 STDMETHODCALLTYPE GetAdapterModeCount(u32, i32) = 0;                                            // 0x18
+    virtual HRESULT STDMETHODCALLTYPE EnumAdapterModes(u32, i32, u32, struct GRAPHICS_DISPLAY_MODE *) = 0;      // 0x1c
+    virtual HRESULT STDMETHODCALLTYPE GetAdapterDisplayMode(u32, struct GRAPHICS_DISPLAY_MODE *) = 0;           // 0x20
+    virtual HRESULT STDMETHODCALLTYPE CheckDeviceType(u32, i32, i32, i32, BOOL) = 0;                            // 0x24
+    virtual HRESULT STDMETHODCALLTYPE CheckDeviceFormat(u32, i32, i32, u32, i32, i32) = 0;                      // 0x28
+    virtual HRESULT STDMETHODCALLTYPE CheckDeviceMultiSampleType(u32, i32, i32, BOOL, i32, u32 *) = 0;          // 0x2c
+    virtual HRESULT STDMETHODCALLTYPE CheckDepthStencilMatch(u32, i32, i32, i32, i32) = 0;                      // 0x30
+    virtual HRESULT STDMETHODCALLTYPE CheckDeviceFormatConversion(u32, i32, i32, i32) = 0;                      // 0x34
+    virtual HRESULT STDMETHODCALLTYPE GetDeviceCaps(u32, i32, struct GRAPHICS_CAPS *) = 0;                      // 0x38
+    virtual HMONITOR STDMETHODCALLTYPE GetAdapterMonitor(u32) = 0;                                              // 0x3c
+    virtual HRESULT STDMETHODCALLTYPE CreateDevice(u32, i32, HWND, u32, struct GRAPHICS_PRESENT_PARAMETERS *,
+                                                   PC_D3D9_DEVICE **) = 0; // 0x40
 };
+#endif
 
 #ifdef __cplusplus
 extern "C" {

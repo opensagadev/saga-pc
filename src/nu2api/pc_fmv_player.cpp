@@ -158,7 +158,7 @@ extern "C" i32 FmvDecode(PC_FMV_MOVIE *movie, RADFMV_IMAGE *image, u32 unused) {
 extern "C" i32 FmvInitialize(HWND window, GRAPHICS_FACTORY *factory, PC_D3D9_DEVICE *device, IDirectSound8 *sound) {
     GRAPHICS_DISPLAY_MODE mode;
     FmvInitializeFormats();
-    factory->methods->get_adapter_display_mode(factory, 0, &mode);
+    factory->GetAdapterDisplayMode(0, &mode);
     FmvContext = (RADFMV_CONTEXT *)NuAlloc(sizeof(RADFMV_CONTEXT), ".\\pc\\Bink\\dsplay_bink.cpp", 0x173);
     if (FmvContext == NULL) {
         return 0;
