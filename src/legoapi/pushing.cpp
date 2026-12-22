@@ -271,7 +271,9 @@ void PushCode(GAMEOBJECT *object, i32 allow_push) {
 
     if (LEGOCONTEXT_PUSHOBSTACLE != -1 && object->player.character_context == LEGOCONTEXT_PUSHOBSTACLE) {
         GAMEPAD *pad = object->player.pad;
+        i32 driving = 0;
         i32 forward = 0;
+        i32 opening = 0;
         i32 stopped = 0;
         i32 moving = 0;
         if ((pad->buttons_pressed & GAMEPAD_JUMP) != 0) {
@@ -284,43 +286,14 @@ void PushCode(GAMEOBJECT *object, i32 allow_push) {
             u16 input_angle = GamePad_InputAngle(object, pad);
             i32 difference = abs(RotDiff(input_angle, object->player.takeover_start_angle));
             if (difference < 0x31c7) {
-                object->player.context_animation = LEGOACT_SUPERPUSH_PUSH;
                 forward = 1;
+                object->player.context_animation = LEGOACT_SUPERPUSH_PUSH;
+                driving = 1;
             } else if (difference > 0x4e38) {
                 object->player.context_animation = LEGOACT_SUPERPUSH_PULL;
+                driving = 1;
             } else {
                 object->player.context_animation = LEGOACT_SUPERPUSH_IDLE;
-                goto finalize;
-            }
-            object->player.push.obstacle_timer = 0.75f;
-            if (object->player.context_variant == 0x1e) {
-                if (forward != 0) {
-                    goto push_obstacle;
-                }
-            } else if (forward == 0) {
-                goto push_obstacle;
-            }
-            if (object->player.push_obstacle->anim_set->state == GAMEANIMSET_STATE_AT_START) {
-                stopped = 1;
-            } else {
-                moving = 1;
-            }
-            GizObstacle_SetPushControlled((GIZOBSTACLE *)object->player.grapple, object, -1.0f);
-            goto drive_done;
-        push_obstacle:
-            if (object->player.push_obstacle->anim_set->state == GAMEANIMSET_STATE_AT_END) {
-                stopped = 1;
-            } else {
-                moving = 1;
-            }
-            GizObstacle_SetPushControlled((GIZOBSTACLE *)object->player.grapple, object, 1.0f);
-        drive_done:
-            if (stopped) {
-                if (ParticlesPerSecond(3.0f, FRAMETIME) > 0) {
-                    NewBuzzFrames(object->player.pad->bound_pad, 1, 0);
-                }
-            } else if (moving) {
-                NewRumble(object->player.pad->bound_pad, qrand() * (f64)(1.0f / 65535.0f) * (f64)0.3f, 0);
             }
         } else {
             object->player.context_animation = LEGOACT_SUPERPUSH_IDLE;
@@ -329,6 +302,36 @@ void PushCode(GAMEOBJECT *object, i32 allow_push) {
                 GameCam_Blend(NULL, 0.5f, 0.0f, 1);
                 object->player.character_context = CHARACTER_CONTEXT_NONE;
                 return;
+            }
+        }
+        if (driving) {
+            object->player.push.obstacle_timer = 0.75f;
+            if (object->player.context_variant == 0x1e) {
+                if (forward) {
+                    opening = 1;
+                }
+            } else if (!forward) {
+                opening = 1;
+            }
+            if (opening) {
+                if (object->player.push_obstacle->anim_set->state == GAMEANIMSET_STATE_AT_END) {
+                    stopped = 1;
+                } else {
+                    moving = 1;
+                }
+                GizObstacle_SetPushControlled((GIZOBSTACLE *)object->player.grapple, object, 1.0f);
+            } else {
+                if (object->player.push_obstacle->anim_set->state == GAMEANIMSET_STATE_AT_START) {
+                    stopped = 1;
+                } else {
+                    moving = 1;
+                }
+                GizObstacle_SetPushControlled((GIZOBSTACLE *)object->player.grapple, object, -1.0f);
+            }
+            if (stopped && ParticlesPerSecond(3.0f, FRAMETIME) > 0) {
+                NewBuzzFrames(object->player.pad->bound_pad, 1, 0);
+            } else if (moving) {
+                NewRumble(object->player.pad->bound_pad, qrand() * (f64)(1.0f / 65535.0f) * (f64)0.3f, 0);
             }
         }
     } else if (LEGOCONTEXT_PUSHSPINNER != -1 && object->player.character_context == LEGOCONTEXT_PUSHSPINNER) {
@@ -359,7 +362,6 @@ void PushCode(GAMEOBJECT *object, i32 allow_push) {
             }
         }
     }
-finalize:
     if (object->player.character_context != saved_context && (CInfo[object->player.character_context].flags & 0x2000) != 0) {
         FastWeaponIn(object, 0);
         if (LEGOCONTEXT_WALLJUMPWAIT != -1 && object->player.character_context == LEGOCONTEXT_WALLJUMPWAIT) {
