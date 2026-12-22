@@ -998,9 +998,9 @@ void MoveSplinePosition(SPLINEPOS *position, f32 distance) {
 
 void GetNearestSplinePos(NUVEC *origin, SPLINEPOS *result, NUGSPLINE *spline, i32 looping, i16 first_point, i16 last_point) {
     f32 nearest = 1000000000.0f;
-    i16 point_count;
     i32 logical_count;
     i32 index;
+    i32 stride;
     NUVEC *point;
     NUVEC *current;
     NUVEC *next;
@@ -1016,7 +1016,6 @@ void GetNearestSplinePos(NUVEC *origin, SPLINEPOS *result, NUGSPLINE *spline, i3
     result->spline = spline;
     result->looping = (i8)looping;
     logical_count = result->looping ? spline->length + 1 : spline->length;
-    point_count = spline->length;
     if (first_point >= 0) {
         index = first_point;
         if (index >= logical_count) {
@@ -1025,8 +1024,10 @@ void GetNearestSplinePos(NUVEC *origin, SPLINEPOS *result, NUGSPLINE *spline, i3
     } else {
         index = 0;
     }
-    if (last_point < 0 || last_point > point_count) {
-        last_point = point_count;
+    if (last_point < 0) {
+        last_point = spline->length;
+    } else if (last_point > spline->length) {
+        last_point = spline->length;
     }
     point = (NUVEC *)((u8 *)(spline)->pts + index * (spline)->pt_size);
     do {
@@ -1040,8 +1041,9 @@ void GetNearestSplinePos(NUVEC *origin, SPLINEPOS *result, NUGSPLINE *spline, i3
     } while (index < last_point);
 
     spline = result->spline;
-    current = (NUVEC *)((u8 *)(spline)->pts + result->segment * (spline)->pt_size);
-    next = (NUVEC *)((u8 *)(spline)->pts + ((result->segment + 1) % spline->length) * (spline)->pt_size);
+    stride = spline->pt_size;
+    current = (NUVEC *)((u8 *)spline->pts + result->segment * stride);
+    next = (NUVEC *)((u8 *)spline->pts + ((result->segment + 1) % spline->length) * stride);
     result->segment_distance = 0.0f;
     result->segment_length = NuVecDist(next, current, &offset);
     result->position = *current;
