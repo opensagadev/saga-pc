@@ -12018,9 +12018,9 @@ extern "C" {
 
     NUVEC TerCrossProduct(NUVEC *a, NUVEC *b) {
         NUVEC result;
-        result.x = -(a->z * b->y) + a->y * b->z;
+        result.x = a->y * b->z - a->z * b->y;
         result.y = -(b->z * a->x) + a->z * b->x;
-        result.z = -(b->x * a->y) + a->x * b->y;
+        result.z = a->x * b->y - b->x * a->y;
         return result;
     }
 
@@ -18769,7 +18769,6 @@ extern "C" {
         f32 max_y;
         f32 min_y;
         f32 scan_radius;
-        f32 extent_sq;
         NUVEC4 *vertices;
         TERRAIN_GROUP *group;
         f32 local_min_x;
@@ -18779,6 +18778,8 @@ extern "C" {
         f32 local_min_y;
         f32 local_max_y;
         f32 inverse;
+        TERRAIN_SKIN_STREAM *batch;
+        TERRAIN_POLYGON_INFO *source;
 
         scaled_count = 0;
         vertices = reinterpret_cast<NUVEC4 *>((reinterpret_cast<u32>(NuScratchAlloc32(0xd0)) + 31) & ~u32(15));
@@ -18791,8 +18792,9 @@ extern "C" {
         TerI->scan_group_index = -1;
         switch (TerI->scan_result) {
             default: {
-                extent_sq = TerI->movement.x * TerI->movement.x + TerI->movement.y * TerI->movement.y + TerI->movement.z * TerI->movement.z;
-                scan_radius = extent_sq + (TerI->collision_radius_sq + 0.02f);
+                scan_radius =
+                    TerI->movement.x * TerI->movement.x + TerI->movement.y * TerI->movement.y + TerI->movement.z * TerI->movement.z;
+                scan_radius = scan_radius + (TerI->collision_radius_sq + 0.02f);
                 max_x = TerI->position.x + scan_radius;
                 max_y = TerI->position.y + TerI->object_scale * scan_radius;
                 max_z = TerI->position.z + scan_radius;
@@ -18825,8 +18827,7 @@ extern "C" {
                     min_z = TerI->movement.z + TerI->position.z - 0.02f - TerI->collision_radius;
                     max_z = TerI->position.z + 0.02f + TerI->collision_radius;
                 }
-                extent_sq = (min_x - max_x) * (min_x - max_x) + (min_y - max_y) * (min_y - max_y) + (min_z - max_z) * (min_z - max_z);
-                scan_radius = extent_sq;
+                scan_radius = (min_x - max_x) * (min_x - max_x) + (min_y - max_y) * (min_y - max_y) + (min_z - max_z) * (min_z - max_z);
                 scan_radius += TerI->collision_radius + (f64)1.02f;
                 scan_radius = NuFsqrt(scan_radius);
                 break;
@@ -18877,16 +18878,17 @@ extern "C" {
             local_min_z = min_z - group->origin.z;
         }
         if ((TERRAIN_GROUP_PLATFORM(group).flags & TERRAIN_PLATFORM_FLAG_ROTATING) != 0) {
-            const f64 dy = ((min_y + max_y) * 0.5 - group->origin.y) * TerI->inverse_object_scale;
-            const f64 dx = (min_x + max_x) * 0.5 - group->origin.x;
-            const f64 dz = (min_z + max_z) * 0.5 - group->origin.z;
             // Reuses the local minimum X slot for the distance, so the vertex test below sees it.
-            local_min_x = dx * dx + dy * dy + dz * dz;
+            const f64 distance = ((min_x + max_x) * 0.5 - group->origin.x) * ((min_x + max_x) * 0.5 - group->origin.x) +
+                                 (((min_y + max_y) * 0.5 - group->origin.y) * TerI->inverse_object_scale) *
+                                     (((min_y + max_y) * 0.5 - group->origin.y) * TerI->inverse_object_scale) +
+                                 ((min_z + max_z) * 0.5 - group->origin.z) * ((min_z + max_z) * 0.5 - group->origin.z);
+            local_min_x = distance;
             if (group->chunk_type != -1 && local_min_x < (group->radius + scan_radius) * (group->radius + scan_radius)) {
-                TERRAIN_POLYGON_INFO *source = reinterpret_cast<TERRAIN_POLYGON_INFO *>(group->data);
-                while (reinterpret_cast<TERRAIN_SKIN_STREAM *>(source)->header.kind >= 0) {
-                    count = reinterpret_cast<TERRAIN_SKIN_STREAM *>(source)->header.count;
-                    source = reinterpret_cast<TERRAIN_SKIN_STREAM *>(source)->polygons;
+                batch = group->data;
+                while (batch->header.kind >= 0) {
+                    count = batch->header.count;
+                    source = batch->polygons;
                     for (; count > 0; --count, ++source) {
                         platinrange = 1;
                         if (cursor >= limit || !TERRAIN_SHAPE_MATERIAL_OK(source, terrain_mask)) {
@@ -18949,11 +18951,10 @@ extern "C" {
                             vertices[1].y = ScaleTerrain[scaled_count].vertices[2].y - ScaleTerrain[scaled_count].vertices[3].y;
                             vertices[1].z = ScaleTerrain[scaled_count].vertices[2].z - ScaleTerrain[scaled_count].vertices[3].z;
                             ScaleTerrain[scaled_count].normals[1] = TerCrossProduct(&vertices[0].xyz, &vertices[1].xyz);
-                            f32 length = ScaleTerrain[scaled_count].normals[1].x * ScaleTerrain[scaled_count].normals[1].x +
-                                         ScaleTerrain[scaled_count].normals[1].y * ScaleTerrain[scaled_count].normals[1].y +
-                                         ScaleTerrain[scaled_count].normals[1].z * ScaleTerrain[scaled_count].normals[1].z;
-                            length = NuFsqrt(length);
-                            inverse = TerrainDivideNonzeroPC(1.0f, length);
+                            inverse = TerrainDivideNonzeroPC(
+                                1.0f, NuFsqrt(ScaleTerrain[scaled_count].normals[1].x * ScaleTerrain[scaled_count].normals[1].x +
+                                              ScaleTerrain[scaled_count].normals[1].y * ScaleTerrain[scaled_count].normals[1].y +
+                                              ScaleTerrain[scaled_count].normals[1].z * ScaleTerrain[scaled_count].normals[1].z));
                             ScaleTerrain[scaled_count].normals[1].x *= inverse;
                             ScaleTerrain[scaled_count].normals[1].y *= inverse;
                             ScaleTerrain[scaled_count].normals[1].z *= inverse;
@@ -18967,11 +18968,10 @@ extern "C" {
                         vertices[1].y = ScaleTerrain[scaled_count].vertices[1].y - ScaleTerrain[scaled_count].vertices[0].y;
                         vertices[1].z = ScaleTerrain[scaled_count].vertices[1].z - ScaleTerrain[scaled_count].vertices[0].z;
                         ScaleTerrain[scaled_count].normals[0] = TerCrossProduct(&vertices[0].xyz, &vertices[1].xyz);
-                        f32 length = ScaleTerrain[scaled_count].normals[0].x * ScaleTerrain[scaled_count].normals[0].x +
-                                     ScaleTerrain[scaled_count].normals[0].y * ScaleTerrain[scaled_count].normals[0].y +
-                                     ScaleTerrain[scaled_count].normals[0].z * ScaleTerrain[scaled_count].normals[0].z;
-                        length = NuFsqrt(length);
-                        inverse = TerrainDivideNonzeroPC(1.0f, length);
+                        inverse = TerrainDivideNonzeroPC(
+                            1.0f, NuFsqrt(ScaleTerrain[scaled_count].normals[0].x * ScaleTerrain[scaled_count].normals[0].x +
+                                          ScaleTerrain[scaled_count].normals[0].y * ScaleTerrain[scaled_count].normals[0].y +
+                                          ScaleTerrain[scaled_count].normals[0].z * ScaleTerrain[scaled_count].normals[0].z));
                         ScaleTerrain[scaled_count].normals[0].x *= inverse;
                         ScaleTerrain[scaled_count].normals[0].y *= inverse;
                         ScaleTerrain[scaled_count].normals[0].z *= inverse;
@@ -18979,6 +18979,7 @@ extern "C" {
                         ++shape_count;
                         ++scaled_count;
                     }
+                    batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(source);
                 }
                 if (shape_count != 0) {
                     group_header->header.shape_count = (i16)shape_count;
@@ -18990,10 +18991,10 @@ extern "C" {
             if (local_max_x >= group->bounds_min.x && local_max_y >= group->bounds_min.y && local_max_z >= group->bounds_min.z &&
                 local_min_x <= group->bounds_max.x && local_min_y < group->bounds_max.y && local_min_z < group->bounds_max.z &&
                 group->chunk_type != -1) {
-                TERRAIN_SKIN_STREAM *batch = group->data;
+                batch = group->data;
                 while (batch->header.kind >= 0) {
                     count = batch->header.count;
-                    TERRAIN_POLYGON_INFO *source = batch->polygons;
+                    source = batch->polygons;
                     if (local_max_x >= batch->header.min_x && batch->header.max_x > local_min_x) {
                         if (local_max_z >= batch->header.min_z && batch->header.max_z > local_min_z) {
                             for (; count > 0; --count, ++source) {
