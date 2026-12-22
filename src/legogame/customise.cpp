@@ -1242,6 +1242,7 @@ void MenuDrawCustomiser(MENU *menu) {
     i32 action[2];
     i32 cancel[2];
     i32 toggle[2];
+    i32 navigate;
     i32 colour;
     f32 x;
     f32 y;
@@ -1258,22 +1259,25 @@ void MenuDrawCustomiser(MENU *menu) {
     select[0] = select[1] = active_count == 1 ? dat_00880750 : -1;
     action[0] = action[1] = dat_00880758;
     toggle[0] = toggle[1] = -1;
+    navigate = dat_00880eac;
     if (GAMEDEMO != 0) {
         if (MissionMenuPacket.active_player[0] != 0 && MissionMenuPacket.active_player[1] != 0) {
             if (MissionMenuPacket.selected[0] != 0) {
-                select[0] = action[0] = -1;
+                select[0] = -1;
+                action[0] = -1;
                 cancel[0] = dat_00880890;
             } else {
                 cancel[0] = dat_00880760;
             }
             if (MissionMenuPacket.selected[1] != 0) {
-                select[1] = action[1] = -1;
+                select[1] = -1;
+                action[1] = -1;
                 cancel[1] = dat_00880890;
             } else {
                 cancel[1] = dat_00880760;
             }
         } else {
-            cancel[1] = cancel[0] = dat_00880858;
+            cancel[0] = cancel[1] = dat_00880858;
         }
     } else {
         for (player = 0; player < 2; ++player) {
@@ -1297,8 +1301,8 @@ void MenuDrawCustomiser(MENU *menu) {
             }
         }
     }
-    DrawPlayerIconPrompts(MissionMenuPacket.active_player[0], select[0], 1.0f, action[0], cancel[0], toggle[0], dat_00880eac,
-                          MissionMenuPacket.active_player[1], select[1], 1.0f, action[1], cancel[1], toggle[1], dat_00880eac);
+    DrawPlayerIconPrompts(MissionMenuPacket.active_player[0], select[0], 1.0f, action[0], cancel[0], toggle[0], navigate,
+                          MissionMenuPacket.active_player[1], select[1], 1.0f, action[1], cancel[1], toggle[1], navigate);
     x = -ICONX;
     colour = menu_flash == 0 ? 255 : 191;
     for (player = 0; player < 2; ++player) {
