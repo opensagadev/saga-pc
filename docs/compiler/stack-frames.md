@@ -111,6 +111,11 @@ entry and at every return, and the strength-reduced pointer of whatever the dead
 constant index does not keep the array (it is split into scalars and no cookie is made); the index has to
 be a variable.
 
+- **A dead vector that retail stores to** (`fstp [A]; fld [A]; fstp [B]` per component, `A` never read, frame 16
+  bytes larger): `A` is the second element of the array whose first element is passed on by address.
+  `NUVEC4 points[2]; points[0].x = points[1].x = position->x; ... NuVec4MtxTransformVU0(points, points, &matrix);`
+  keeps the stores to `points[1]`; two separate locals lose them, also through a pointer (`TerrainSkin`, 90.6 -> exact).
+
 `HothBattle_StartNewWave`: retail has `sub esp, 0x10`, the cookie, and in the spawn loop a pointer that
 walks `melee.waves` (start `&melee.waves[0]`, step 0x28) and is never used. Our source had no local array.
 `u8 is_atat[12]; ... is_atat[type] = melee.waves[type].character_id == id_ATAT;` in the loop gives all of

@@ -206,9 +206,9 @@ typedef struct TERRAIN_SKIN_INFO {             // size 0x1c
     NUMTX *matrix; /* +00 */                   // 0x00
     const TERRAIN_SKIN_BLEND *blend; /* +04 */ // 0x04
 
-    union {                        // size 0x4
-        const NUVEC4 *sample_rows; // sampled row banks
-        NUMTX *static_matrix;      // static platform matrix
+    union {                              // size 0x4
+        const NUVEC4 (*sample_rows)[11]; // four sampled matrix rows of 11 steps each
+        NUMTX *static_matrix;            // static platform matrix
     }; // 0x08
 
     f32 scale; /* +0c */                           // 0x0c
@@ -12427,16 +12427,15 @@ extern "C" {
     }
 
     NUVEC *TerrainSkin(NUVEC *result, const TERRAIN_SKIN_INFO *info, const NUVEC *position, f32 weight, i32 mode) {
-        NUVEC4 point;
+        NUVEC4 points[2];
         NUMTX matrix;
-        const NUVEC4 *rows;
         switch (mode) {
             case 1:
-                point.x = position->x;
-                point.y = position->y;
-                point.z = position->z;
-                point.w = 1.0f;
-                NuVec4MtxTransformVU0(&point, &point, info->matrix);
+                points[0].x = position->x;
+                points[0].y = position->y;
+                points[0].z = position->z;
+                points[0].w = 1.0f;
+                NuVec4MtxTransformVU0(points, points, info->matrix);
                 break;
             default:
                 if (weight < 0.0f) {
@@ -12448,78 +12447,74 @@ extern "C" {
                 if (weight > 1.0f) {
                     weight = 1.0f;
                 }
-                point.x = position->x;
-                point.y = position->y;
-                rows = info->sample_rows;
-                if (rows != NULL) {
+                points[0].x = points[1].x = position->x;
+                points[0].y = points[1].y = position->y;
+                if (info->sample_rows != NULL) {
                     // NOLINTNEXTLINE(bugprone-incorrect-roundings): snaps the weight to eighths.
-                    weight = (i32)(weight * 8.0 + 0.5) * 0.125;
+                    weight = (i32)(weight * 8.0 + 0.5) / 8.0f;
                 } else {
                     // NOLINTNEXTLINE(bugprone-incorrect-roundings): snaps the weight to tenths.
                     weight = (i32)(weight * 10.0 + 0.5) / 10.0f;
                 }
-                point.z = position->z - info->scale * weight;
-                point.w = 1.0f;
-                if (rows != NULL) {
+                points[0].z = points[1].z = position->z - info->scale * weight;
+                points[0].w = points[1].w = 1.0f;
+                if (info->sample_rows != NULL) {
                     i32 sample = (i32)(weight * -8.0);
-                    matrix.m00 = rows[-sample].x;
-                    matrix.m01 = rows[-sample].y;
-                    matrix.m02 = rows[-sample].z;
-                    matrix.m03 = rows[-sample].w;
-                    matrix.m10 = rows[11 - sample].x;
-                    matrix.m11 = rows[11 - sample].y;
-                    matrix.m12 = rows[11 - sample].z;
-                    matrix.m13 = rows[11 - sample].w;
-                    matrix.m20 = rows[22 - sample].x;
-                    matrix.m21 = rows[22 - sample].y;
-                    matrix.m22 = rows[22 - sample].z;
-                    matrix.m23 = rows[22 - sample].w;
-                    matrix.m30 = rows[33 - sample].x;
-                    matrix.m31 = rows[33 - sample].y;
-                    matrix.m32 = rows[33 - sample].z;
-                    matrix.m33 = rows[33 - sample].w;
+                    matrix.m00 = info->sample_rows[0][-sample].x;
+                    matrix.m01 = info->sample_rows[0][-sample].y;
+                    matrix.m02 = info->sample_rows[0][-sample].z;
+                    matrix.m03 = info->sample_rows[0][-sample].w;
+                    matrix.m10 = info->sample_rows[1][-sample].x;
+                    matrix.m11 = info->sample_rows[1][-sample].y;
+                    matrix.m12 = info->sample_rows[1][-sample].z;
+                    matrix.m13 = info->sample_rows[1][-sample].w;
+                    matrix.m20 = info->sample_rows[2][-sample].x;
+                    matrix.m21 = info->sample_rows[2][-sample].y;
+                    matrix.m22 = info->sample_rows[2][-sample].z;
+                    matrix.m23 = info->sample_rows[2][-sample].w;
+                    matrix.m30 = info->sample_rows[3][-sample].x;
+                    matrix.m31 = info->sample_rows[3][-sample].y;
+                    matrix.m32 = info->sample_rows[3][-sample].z;
+                    matrix.m33 = info->sample_rows[3][-sample].w;
                 } else {
-                    const NUMTX *start = info->matrix;
-                    const TERRAIN_SKIN_BLEND *blend = info->blend;
-                    i32 angle = (i32)(weight * 32768.0);
-                    matrix.m00 = (weight * blend->end_matrix.m00 + start->m00 * (1.0f - weight)) *
-                                 (NU_SIN_LUT(angle) * blend->row_amplitude.x + 1.0f);
-                    matrix.m01 = (weight * blend->end_matrix.m01 + start->m01 * (1.0f - weight)) *
-                                 (NU_SIN_LUT(angle) * blend->row_amplitude.x + 1.0f);
-                    matrix.m02 = (weight * blend->end_matrix.m02 + start->m02 * (1.0f - weight)) *
-                                 (NU_SIN_LUT(angle) * blend->row_amplitude.x + 1.0f);
-                    matrix.m03 = (weight * blend->end_matrix.m03 + start->m03 * (1.0f - weight)) *
-                                 (NU_SIN_LUT(angle) * blend->row_amplitude.x + 1.0f);
-                    matrix.m10 = (weight * blend->end_matrix.m10 + start->m10 * (1.0f - weight)) *
-                                 (NU_SIN_LUT(angle) * blend->row_amplitude.y + 1.0f);
-                    matrix.m11 = (weight * blend->end_matrix.m11 + start->m11 * (1.0f - weight)) *
-                                 (NU_SIN_LUT(angle) * blend->row_amplitude.y + 1.0f);
-                    matrix.m12 = (weight * blend->end_matrix.m12 + start->m12 * (1.0f - weight)) *
-                                 (NU_SIN_LUT(angle) * blend->row_amplitude.y + 1.0f);
-                    matrix.m13 = (weight * blend->end_matrix.m13 + start->m13 * (1.0f - weight)) *
-                                 (NU_SIN_LUT(angle) * blend->row_amplitude.y + 1.0f);
-                    matrix.m20 = (weight * blend->end_matrix.m20 + start->m20 * (1.0f - weight)) *
-                                 (NU_SIN_LUT(angle) * blend->row_amplitude.z + 1.0f);
-                    matrix.m21 = (weight * blend->end_matrix.m21 + start->m21 * (1.0f - weight)) *
-                                 (NU_SIN_LUT(angle) * blend->row_amplitude.z + 1.0f);
-                    matrix.m22 = (weight * blend->end_matrix.m22 + start->m22 * (1.0f - weight)) *
-                                 (NU_SIN_LUT(angle) * blend->row_amplitude.z + 1.0f);
-                    matrix.m23 = (weight * blend->end_matrix.m23 + start->m23 * (1.0f - weight)) *
-                                 (NU_SIN_LUT(angle) * blend->row_amplitude.z + 1.0f);
-                    matrix.m30 =
-                        weight * blend->end_matrix.m30 + start->m30 * (1.0f - weight) + NU_SIN_LUT(angle) * blend->translation_amplitude.x;
-                    matrix.m31 =
-                        weight * blend->end_matrix.m31 + start->m31 * (1.0f - weight) + NU_SIN_LUT(angle) * blend->translation_amplitude.y;
-                    matrix.m32 =
-                        weight * blend->end_matrix.m32 + start->m32 * (1.0f - weight) + NU_SIN_LUT(angle) * blend->translation_amplitude.z;
-                    matrix.m33 = weight * blend->end_matrix.m33 + start->m33 * (1.0f - weight);
+                    matrix.m00 = (weight * info->blend->end_matrix.m00 + info->matrix->m00 * (1.0f - weight)) *
+                                 (NU_SIN_LUT(weight * 32768.0) * info->blend->row_amplitude.x + 1.0f);
+                    matrix.m01 = (weight * info->blend->end_matrix.m01 + info->matrix->m01 * (1.0f - weight)) *
+                                 (NU_SIN_LUT(weight * 32768.0) * info->blend->row_amplitude.x + 1.0f);
+                    matrix.m02 = (weight * info->blend->end_matrix.m02 + info->matrix->m02 * (1.0f - weight)) *
+                                 (NU_SIN_LUT(weight * 32768.0) * info->blend->row_amplitude.x + 1.0f);
+                    matrix.m03 = (weight * info->blend->end_matrix.m03 + info->matrix->m03 * (1.0f - weight)) *
+                                 (NU_SIN_LUT(weight * 32768.0) * info->blend->row_amplitude.x + 1.0f);
+                    matrix.m10 = (weight * info->blend->end_matrix.m10 + info->matrix->m10 * (1.0f - weight)) *
+                                 (NU_SIN_LUT(weight * 32768.0) * info->blend->row_amplitude.y + 1.0f);
+                    matrix.m11 = (weight * info->blend->end_matrix.m11 + info->matrix->m11 * (1.0f - weight)) *
+                                 (NU_SIN_LUT(weight * 32768.0) * info->blend->row_amplitude.y + 1.0f);
+                    matrix.m12 = (weight * info->blend->end_matrix.m12 + info->matrix->m12 * (1.0f - weight)) *
+                                 (NU_SIN_LUT(weight * 32768.0) * info->blend->row_amplitude.y + 1.0f);
+                    matrix.m13 = (weight * info->blend->end_matrix.m13 + info->matrix->m13 * (1.0f - weight)) *
+                                 (NU_SIN_LUT(weight * 32768.0) * info->blend->row_amplitude.y + 1.0f);
+                    matrix.m20 = (weight * info->blend->end_matrix.m20 + info->matrix->m20 * (1.0f - weight)) *
+                                 (NU_SIN_LUT(weight * 32768.0) * info->blend->row_amplitude.z + 1.0f);
+                    matrix.m21 = (weight * info->blend->end_matrix.m21 + info->matrix->m21 * (1.0f - weight)) *
+                                 (NU_SIN_LUT(weight * 32768.0) * info->blend->row_amplitude.z + 1.0f);
+                    matrix.m22 = (weight * info->blend->end_matrix.m22 + info->matrix->m22 * (1.0f - weight)) *
+                                 (NU_SIN_LUT(weight * 32768.0) * info->blend->row_amplitude.z + 1.0f);
+                    matrix.m23 = (weight * info->blend->end_matrix.m23 + info->matrix->m23 * (1.0f - weight)) *
+                                 (NU_SIN_LUT(weight * 32768.0) * info->blend->row_amplitude.z + 1.0f);
+                    matrix.m30 = weight * info->blend->end_matrix.m30 + info->matrix->m30 * (1.0f - weight) +
+                                 NU_SIN_LUT(weight * 32768.0) * info->blend->translation_amplitude.x;
+                    matrix.m31 = weight * info->blend->end_matrix.m31 + info->matrix->m31 * (1.0f - weight) +
+                                 NU_SIN_LUT(weight * 32768.0) * info->blend->translation_amplitude.y;
+                    matrix.m32 = weight * info->blend->end_matrix.m32 + info->matrix->m32 * (1.0f - weight) +
+                                 NU_SIN_LUT(weight * 32768.0) * info->blend->translation_amplitude.z;
+                    matrix.m33 = weight * info->blend->end_matrix.m33 + info->matrix->m33 * (1.0f - weight);
                 }
-                NuVec4MtxTransformVU0(&point, &point, &matrix);
+                NuVec4MtxTransformVU0(points, points, &matrix);
                 break;
         }
-        result->x = point.x;
-        result->y = point.y;
-        result->z = point.z;
+        result->x = points[0].x;
+        result->y = points[0].y;
+        result->z = points[0].z;
         return result;
     }
 
@@ -19446,7 +19441,7 @@ extern "C" {
         CurrentTerrain->groups[CurrentTerrain->group_count].chunk_type = 0;
         PlatSkinInfo[PlatSkinCnt].matrix = matrix;
         PlatSkinInfo[PlatSkinCnt].blend = blend;
-        PlatSkinInfo[PlatSkinCnt].sample_rows = sample_rows;
+        PlatSkinInfo[PlatSkinCnt].sample_rows = (const NUVEC4(*)[11])sample_rows;
         PlatSkinInfo[PlatSkinCnt].scale = scale;
         PlatSkinInfo[PlatSkinCnt].mode = mode;
         if (matrix->m20 * matrix->m02 - matrix->m22 * matrix->m00 > 0.0) {
