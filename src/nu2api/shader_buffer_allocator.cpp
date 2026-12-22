@@ -107,18 +107,3 @@ void ShaderCompilerBufferAllocator::OverwriteText(i32 start, const char *text) {
 void ShaderCompilerBufferAllocator::WriteBytes(i32 offset, const void *source, i32 count) {
     memcpy(data + offset, source, count);
 }
-
-void ShaderCompilerDictionary::SetOutputStage(i32 stage) {
-    output_stage = stage;
-}
-
-void ShaderCompilerDictionary::ResetScratch() {
-    scratch.cursor = scratch.base;
-    program_count = 0;
-}
-
-void ShaderCompilerDictionary::ResetDefinitionExpansion() {
-    for (i32 i = 0; i < definition_count; ++i) {
-        definitions[i]->expansion_state = 0;
-    }
-}
