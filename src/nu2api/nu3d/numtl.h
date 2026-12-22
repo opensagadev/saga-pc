@@ -21,7 +21,39 @@ typedef struct numtluvanim_s { // size 0x14
 /* The vertex format word of a shader material as the structure the override list passes by value
  * (NuMtlLookupVariantPC). */
 struct NUVERTEXDESCRIPTOR { // size 0x4
-    u32 flags;              // 0x0
+
+    union { // size 0x4
+        u32 flags;
+
+        struct {                         // size 0x4
+            u32 has_position : 1;        // 0x0:0
+            u32 unknown_0_2 : 1;         // 0x0:1
+            u32 has_normal : 1;          // 0x0:2
+            u32 has_packed_normal : 1;   // 0x0:3
+            u32 has_tangent : 1;         // 0x0:4
+            u32 has_packed_tangent : 1;  // 0x0:5
+            u32 has_binormal : 1;        // 0x0:6
+            u32 has_packed_binormal : 1; // 0x0:7
+            u32 has_diffuse : 1;         // 0x0:8
+            u32 tex_coord_sets : 2;      // 0x0:9
+            u32 tex_coord_mode : 3;      // 0x0:11
+            u32 unknown_1_64 : 1;        // 0x0:14
+            u32 unknown_1_128 : 1;       // 0x0:15
+            u32 unknown_2_1 : 1;         // 0x0:16
+            u32 unknown_2_2 : 1;         // 0x0:17
+            u32 has_no_transform : 1;    // 0x0:18
+            u32 unknown_2_8 : 1;         // 0x0:19
+            u32 unknown_2_16 : 1;        // 0x0:20
+            u32 unknown_2_32 : 1;        // 0x0:21
+            u32 unknown_2_64 : 1;        // 0x0:22
+            u32 unknown_2_128 : 1;       // 0x0:23
+            u32 has_water_amplitude : 1; // 0x0:24
+            u32 has_plant : 1;           // 0x0:25
+            u32 unknown_3_4 : 1;         // 0x0:26
+            u32 has_half_uvs : 1;        // 0x0:27
+            u32 unused : 4;              // 0x0:28
+        };
+    }; // 0x0
 };
 
 /* Shader description of a material: filled by NuShaderMtlDescInit and NuMtlSetShaderDescPS, read by the shader

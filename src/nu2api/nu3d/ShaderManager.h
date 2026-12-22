@@ -175,7 +175,7 @@ struct PC_SHADER_MATERIAL_FILTER {
     bool HasDiffuse(i32) const;
     bool HasLayer(i32) const;
     u32 GetVertexFlags() const;
-    i32 HasTexCoordSets(i32 count) const;
+    u8 HasTexCoordSets(i32 count) const;
     bool HasLayerVertexFlag8(i32 layer) const;
     bool HasVertexSkin() const;
     bool HasVertexSkinAlt() const;
@@ -225,14 +225,14 @@ struct PC_SHADER_MATERIAL_FILTER {
     PC_SHADER_LAYER_WORD GetLayerWord() const;
     i32 HasSurfaceLayerAbove() const;
     i32 HasSurfaceLayerAtOrBelow() const;
-    i32 HasVertexRaw() const;
-    i32 HasVertexGroup() const;
-    i32 HasWaterCoefAmplitude() const;
+    u8 HasVertexRaw() const;
+    u8 HasVertexGroup() const;
+    u8 HasWaterCoefAmplitude() const;
     bool HasShadowSet() const;
     i32 HasShadowSetLayer(i32 layer) const;
     i32 IsBaseVariant() const;
-    i32 HasVertexPlant() const;
-    i32 HasPrelightFx() const;
+    u8 HasVertexPlant() const;
+    u8 HasPrelightFx() const;
     i32 HasGlowOutput() const;
 
     // Inline forms of the layer and type predicates (the shader key generator inlines these; the out-of-line ones

@@ -22,6 +22,58 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" u8 NuShaderKeyHash[16];
 
+u8 PC_SHADER_MATERIAL_FILTER::HasVertexRaw() const {
+    return descriptor->vertex_descriptor.has_no_transform;
+}
+
+bool PC_SHADER_MATERIAL_FILTER::HasVertexSkin() const {
+    return (descriptor->vertex_descriptor.unknown_2_1 || descriptor->vertex_descriptor.unknown_2_2) &&
+           !descriptor->vertex_descriptor.unknown_2_64;
+}
+
+bool PC_SHADER_MATERIAL_FILTER::HasVertexSkinAlt() const {
+    return (descriptor->vertex_descriptor.unknown_2_1 || descriptor->vertex_descriptor.unknown_2_2) &&
+           descriptor->vertex_descriptor.unknown_2_64;
+}
+
+u8 PC_SHADER_MATERIAL_FILTER::HasVertexGroup() const {
+    return descriptor->vertex_descriptor.unknown_2_8;
+}
+
+u8 PC_SHADER_MATERIAL_FILTER::HasWaterCoefAmplitude() const {
+    return descriptor->vertex_descriptor.has_water_amplitude;
+}
+
+bool PC_SHADER_MATERIAL_FILTER::HasShadowSet() const {
+    return descriptor->shadow_set != 0;
+}
+
+i32 PC_SHADER_MATERIAL_FILTER::HasShadowSetLayer(i32 layer) const {
+    if (layer == 0) {
+        return descriptor->shadow_set & 1;
+    }
+    return 0;
+}
+
+i32 PC_SHADER_MATERIAL_FILTER::IsBaseVariant() const {
+    return variant == 0;
+}
+
+u8 PC_SHADER_MATERIAL_FILTER::HasVertexPlant() const {
+    return descriptor->vertex_descriptor.has_plant;
+}
+
+u8 PC_SHADER_MATERIAL_FILTER::HasPrelightFx() const {
+    return variant != 0 ? 0 : (descriptor->layer_flags & PC_SHADER_LAYER_PRELIGHT_FX) != 0;
+}
+
+i32 PC_SHADER_MATERIAL_FILTER::HasGlowOutput() const {
+    if (variant != 0) {
+        return 0;
+    }
+    return (descriptor->layer_flags & PC_SHADER_LAYER_GLOW) != 0;
+}
+
 void PC_SHADER_MATERIAL_FILTER::Initialize(const NUSHADERMTLDESC *desc, const NUMTL *mtl, i32 input_flags, i32 input_parameter) {
     descriptor = desc;
     material = mtl;
@@ -84,18 +136,15 @@ bool PC_SHADER_MATERIAL_FILTER::HasDiffuse(i32 which) const {
     }
 }
 
-i32 PC_SHADER_MATERIAL_FILTER::HasTexCoordSets(i32 count) const {
-    if (variant != 0 && descriptor->shadow_set == 0) {
-        return 0;
-    }
-    return (i32)((descriptor->vertex_format >> 9) & 3) >= count;
+u8 PC_SHADER_MATERIAL_FILTER::HasTexCoordSets(i32 count) const {
+    return variant != 0 && !HasShadowSet() ? 0 : (i32)descriptor->vertex_descriptor.tex_coord_sets >= count;
 }
 
 bool PC_SHADER_MATERIAL_FILTER::HasLayerVertexFlag8(i32 layer) const {
     if ((variant != 0 && descriptor->shadow_set == 0) || layer != 0) {
         return false;
     }
-    return (descriptor->vertex_format >> 8) & 1 ? true : false;
+    return descriptor->vertex_descriptor.has_diffuse ? true : false;
 }
 
 bool PC_SHADER_MATERIAL_FILTER::HasLayer(i32 which) const {
@@ -107,14 +156,11 @@ bool PC_SHADER_MATERIAL_FILTER::HasLayer(i32 which) const {
 }
 
 u32 PC_SHADER_MATERIAL_FILTER::GetVertexFlags() const {
-    u32 v = descriptor->vertex_format;
     u32 result = 0;
-    u32 colour0;
-    if ((u8)(v >> 18) & 1) {
-        result = 1;
+    if (HasVertexRaw()) {
+        result |= 1;
     }
-    colour0 = (v >> 16) & 1;
-    if ((colour0 || (v & 0x20000)) && !(v & 0x400000)) {
+    if (HasVertexSkin()) {
         result |= 2;
     }
     if (HasTexCoordSets(1)) {
@@ -126,19 +172,19 @@ u32 PC_SHADER_MATERIAL_FILTER::GetVertexFlags() const {
     if (HasTexCoordSets(3)) {
         result |= 0x10;
     }
-    if ((colour0 || (v & 0x20000)) && (v & 0x400000)) {
+    if (HasVertexSkinAlt()) {
         result |= 0x40;
     }
-    if ((u8)(v >> 19) & 1) {
+    if (HasVertexGroup()) {
         result |= 0x80;
     }
-    if ((u8)(v >> 24) & 1) {
+    if (HasWaterCoefAmplitude()) {
         result |= 0x100;
     }
-    if ((u8)(v >> 25) & 1) {
+    if (HasVertexPlant()) {
         result |= 0x400;
     }
-    if (variant == 0 && (u8)(descriptor->layer_flags >> 31)) {
+    if (HasPrelightFx()) {
         result |= 0x800;
     }
     if (HasLayerVertexFlag8(0)) {
