@@ -3070,7 +3070,6 @@ i32 Action_SetSide(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, cha
     i32 local_type;
     i32 global_type;
     u32 old_side;
-    u32 model_flags;
     AICREATURE *creature;
     f32 distance_squared;
     GAMEOBJECT *candidate;
@@ -3136,10 +3135,9 @@ i32 Action_SetSide(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, cha
                     case AISIDE_DEFAULT:
                         if (object->creature && object->ai_packet.creature_index != AIPACKET_NO_CREATURE) {
                             creature = sys->creatures + object->ai_packet.creature_index;
-                            model_flags = apicharsys->char_data[creature->type].model_flags;
-                            if ((model_flags & 0x200) != 0) {
+                            if ((apicharsys->char_data[creature->type].model_flags & 0x200) != 0) {
                                 object->flags_1f8 |= APIOBJECT_SIDE_NEUTRAL;
-                            } else if ((model_flags & 4) != 0) {
+                            } else if ((apicharsys->char_data[creature->type].model_flags & 4) != 0) {
                                 object->flags_1f8 |= APIOBJECT_SIDE_BADDIE;
                             }
                         }
@@ -3195,10 +3193,9 @@ i32 Action_SetSide(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, cha
                         case AISIDE_DEFAULT:
                             if (candidate->creature && candidate->ai_packet.creature_index != AIPACKET_NO_CREATURE) {
                                 creature = sys->creatures + candidate->ai_packet.creature_index;
-                                model_flags = apicharsys->char_data[creature->type].model_flags;
-                                if ((model_flags & 0x200) != 0) {
+                                if ((apicharsys->char_data[creature->type].model_flags & 0x200) != 0) {
                                     candidate->flags_1f8 |= APIOBJECT_SIDE_NEUTRAL;
-                                } else if ((model_flags & 4) != 0) {
+                                } else if ((apicharsys->char_data[creature->type].model_flags & 4) != 0) {
                                     candidate->flags_1f8 |= APIOBJECT_SIDE_BADDIE;
                                 }
                             }
