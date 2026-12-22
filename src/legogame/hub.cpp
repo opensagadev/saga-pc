@@ -4599,7 +4599,6 @@ extern "C" {
         f32 jump_distance;
         i32 skip_ahead;
         GAMEOBJECT *other;
-        u8 node_flags;
 
         owner = object->owner;
         flags = packet->path_info.connection->traversal_flags[packet->path_info.direction] & packet->capabilities;
@@ -4659,8 +4658,8 @@ extern "C" {
             switch (packet->path_connection_state) {
                 case AIJUMP_APPROACH:
                     if (ready != 0) {
-                        u32 connection_flags = packet->path_info.connection->traversal_flags[packet->path_info.direction];
-                        skip_ahead = (connection_flags & INDY_AIPATHCNX_NO_DESTINATION_CHECK) == 0 &&
+                        skip_ahead = (packet->path_info.connection->traversal_flags[packet->path_info.direction] &
+                                      INDY_AIPATHCNX_NO_DESTINATION_CHECK) == 0 &&
                                      packet->inside_path_node != destination_index &&
                                      (packet->path_info.path->previous_inside_node_bits[destination_index / 8] &
                                       (1 << (destination_index % 8))) != 0;
@@ -4668,8 +4667,10 @@ extern "C" {
                             if (TryToTeleportToNextNode(owner, destination, 0) != 0) {
                                 return 1;
                             }
-                        } else if ((connection_flags & INDY_AIPATHCNX_DONT_JUMP_NOW) == 0) {
-                            if ((connection_flags & INDY_AIPATHCNX_JUMP_NOW) != 0 ||
+                        } else if ((packet->path_info.connection->traversal_flags[packet->path_info.direction] &
+                                    INDY_AIPATHCNX_DONT_JUMP_NOW) == 0) {
+                            if ((packet->path_info.connection->traversal_flags[packet->path_info.direction] & INDY_AIPATHCNX_JUMP_NOW) !=
+                                    0 ||
                                 ((destination->runtime_flags | source->runtime_flags) & 2) == 0 ||
                                 NuSpecialCompare(&source->special_handle, &destination->special_handle) != 0) {
                                 packet->path_connection_state = AIJUMP_TAKE_OFF;
@@ -4700,18 +4701,17 @@ extern "C" {
                         packet->path_connection_state = AIJUMP_TAKE_OFF;
                     } else {
                         distance = NuVecDist(&object->position, &destination->position, &offset);
-                        node_flags = source->runtime_flags | destination->runtime_flags;
-                        if ((node_flags & 2) != 0 && !(distance - destination->radius < jump_distance)) {
-                            break;
-                        }
-                        if ((node_flags & 2) == 0) {
-                            owner->ai_jump_destination_distance = 0.0f;
-                        }
-                        if (owner->ai_jump_destination_distance < distance) {
-                            packet->path_connection_state = AIJUMP_TAKE_OFF;
-                            owner->ai_jump_destination_distance = 0.0f;
-                        } else {
-                            owner->ai_jump_destination_distance = distance;
+                        if (((source->runtime_flags | destination->runtime_flags) & 2) == 0 ||
+                            distance - destination->radius < jump_distance) {
+                            if (((source->runtime_flags | destination->runtime_flags) & 2) == 0) {
+                                owner->ai_jump_destination_distance = 0.0f;
+                            }
+                            if (owner->ai_jump_destination_distance < distance) {
+                                packet->path_connection_state = AIJUMP_TAKE_OFF;
+                                owner->ai_jump_destination_distance = 0.0f;
+                            } else {
+                                owner->ai_jump_destination_distance = distance;
+                            }
                         }
                     }
                     break;
