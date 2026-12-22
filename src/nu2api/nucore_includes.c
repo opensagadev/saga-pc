@@ -615,6 +615,8 @@ void NuPPUnpack(void *source, void *destination) {
     REG temp;
     REG bit;
     REG second;
+    i32 more_bits;
+    i32 long_offset;
     REG bits;
     REG length;
     REG distance;
@@ -674,6 +676,7 @@ void NuPPUnpack(void *source, void *destination) {
         }
         length.l = 2;
         distance.l = 0;
+        long_offset = 1;
         NuPPGetBit(&bits, &bit, &src);
         if (bit.l == 0) {
             NuPPGetBit(&bits, &bit, &src);
@@ -712,33 +715,36 @@ void NuPPUnpack(void *source, void *destination) {
         } else {
             NuPPGetBit(&bits, &bit, &src);
             if (bit.l == 0) {
-                goto copy_match;
-            }
-            length.l = 3;
-            NuPPGetBit(&bits, &bit, &src);
-            if (bit.l != 0) {
-                length.l = *src.b_ptr;
-                src.b_ptr++;
-                if (length.l == 0) {
-                    NuPPGetBit(&bits, &bit, &src);
-                    if (bit.l != 0) {
-                        continue;
-                    }
-                    count.l = *stack_top.h_ptr;
-                    stack_top.l += 2;
-                    for (; count.l != 0; count.l--) {
-                        temp.l = *stack_top.h_ptr;
+                long_offset = 0;
+            } else {
+                length.l = 3;
+                NuPPGetBit(&bits, &bit, &src);
+                if (bit.l != 0) {
+                    length.l = *src.b_ptr;
+                    src.b_ptr++;
+                    if (length.l == 0) {
+                        NuPPGetBit(&bits, &bit, &src);
+                        if (bit.l != 0) {
+                            continue;
+                        }
+                        count.l = *stack_top.h_ptr;
                         stack_top.l += 2;
-                        *dst.b_ptr = temp.b;
-                        dst.b_ptr++;
+                        for (; count.l != 0; count.l--) {
+                            temp.l = *stack_top.h_ptr;
+                            stack_top.l += 2;
+                            *dst.b_ptr = temp.b;
+                            dst.b_ptr++;
+                        }
+                        return;
                     }
-                    return;
+                    length.l += 8;
                 }
-                length.l += 8;
             }
         }
-        NuPPGetBit(&bits, &bit, &src);
-        if (bit.l != 0) {
+        if (long_offset) {
+            NuPPGetBit(&bits, &bit, &src);
+        }
+        if (long_offset && bit.l != 0) {
             NuPPGetBit(&bits, &bit, &src);
             distance.l = distance.l * 2 + bit.l;
             NuPPGetBit(&bits, &bit, &src);
@@ -748,22 +754,25 @@ void NuPPUnpack(void *source, void *destination) {
                 distance.l |= 4;
                 NuPPGetBit(&bits, &bit, &src);
                 if (bit.l != 0) {
-                    goto swap_offset;
+                    more_bits = 0;
+                } else {
+                    more_bits = 1;
                 }
             } else if (distance.l != 0) {
-                goto swap_offset;
+                more_bits = 0;
             } else {
                 distance.l = 1;
+                more_bits = 1;
             }
-            NuPPGetBit(&bits, &bit, &src);
-            distance.l = distance.l * 2 + bit.l;
-        swap_offset:
+            if (more_bits) {
+                NuPPGetBit(&bits, &bit, &src);
+                distance.l = distance.l * 2 + bit.l;
+            }
             temp.l = distance.l << 8;
             temp.l &= 0xff00;
             distance.l >>= 8;
             distance.l |= temp.l;
         }
-    copy_match:
         temp.l = distance.l & 0xff00;
         distance.l = *src.b_ptr;
         src.b_ptr++;
