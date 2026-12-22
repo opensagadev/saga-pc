@@ -7753,6 +7753,7 @@ extern "C" {
     }
 
     f32 NuQFntPrintLenW(VUFNT *font, u16 *text) {
+        VUFNT *vufnt;
         f32 length;
         f32 x_scale;
         u16 character;
@@ -7763,8 +7764,9 @@ extern "C" {
                 return 0.0f;
             }
         }
+        vufnt = font;
         length = 0.0f;
-        x_scale = *font->x_scale;
+        x_scale = *vufnt->x_scale;
         while (*text != 0) {
             character = *text++;
             switch (character) {
@@ -7773,7 +7775,7 @@ extern "C" {
                         width = nuqfnt_space_width;
                         break;
                     }
-                    width = font->glyphs[character].width;
+                    width = vufnt->glyphs[character].width;
                     break;
                 case '0':
                 case '1':
@@ -7786,24 +7788,25 @@ extern "C" {
                 case '8':
                 case '9':
                     if ((NuQFntMode & 1) != 0) {
-                        width = font->glyphs[NuQFntEncodeUnicodeChar(font, '0')].width;
+                        width = vufnt->glyphs[NuQFntEncodeUnicodeChar(vufnt, '0')].width;
                     } else {
-                        width = font->glyphs[character].width;
+                        width = vufnt->glyphs[character].width;
                     }
                     break;
                 case 0xffff:
                     width = 0.0f;
                     break;
                 default:
-                    width = font->glyphs[character].width;
+                    width = vufnt->glyphs[character].width;
                     break;
             }
-            length = font->ic_gap + width + length;
+            length += width + vufnt->ic_gap;
         }
         return length * qfnt_len_scale * x_scale;
     }
 
     f32 NuQFntPrintLenU(VUFNT *font, char *text) {
+        VUFNT *vufnt;
         f32 length;
         f32 x_scale;
         if (font == NULL) {
@@ -7812,16 +7815,17 @@ extern "C" {
                 return 0.0f;
             }
         }
+        vufnt = font;
         length = 0.0f;
-        x_scale = *font->x_scale;
+        x_scale = *vufnt->x_scale;
         while (*text != '\0') {
             u16 character;
             u16 qcode;
             f32 width;
             text = (char *)NuUnicodeCharFromUTF8(&character, (u8 *)text);
-            qcode = NuQFntEncodeUnicodeChar(font, character);
+            qcode = NuQFntEncodeUnicodeChar(vufnt, character);
             if (qcode == 0xffff) {
-                qcode = NuQFntEncodeUnicodeChar(font, '?');
+                qcode = NuQFntEncodeUnicodeChar(vufnt, '?');
             }
             switch (character) {
                 case ' ':
@@ -7829,7 +7833,7 @@ extern "C" {
                         width = nuqfnt_space_width;
                         break;
                     }
-                    width = font->glyphs[qcode].width;
+                    width = vufnt->glyphs[qcode].width;
                     break;
                 case '0':
                 case '1':
@@ -7842,17 +7846,17 @@ extern "C" {
                 case '8':
                 case '9':
                     if ((NuQFntMode & 1) != 0) {
-                        qcode = NuQFntEncodeUnicodeChar(font, '0');
-                        width = font->glyphs[qcode].width;
+                        qcode = NuQFntEncodeUnicodeChar(vufnt, '0');
+                        width = vufnt->glyphs[qcode].width;
                     } else {
-                        width = font->glyphs[qcode].width;
+                        width = vufnt->glyphs[qcode].width;
                     }
                     break;
                 default:
-                    width = font->glyphs[qcode].width;
+                    width = vufnt->glyphs[qcode].width;
                     break;
             }
-            length = width + font->ic_gap + length;
+            length += width + vufnt->ic_gap;
         }
         return length * qfnt_len_scale * x_scale;
     }
