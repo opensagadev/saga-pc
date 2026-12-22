@@ -37,7 +37,7 @@ address,name,tried,lead
 0x00425910,Customiser_Update,,
 0x00425fa0,Customiser_Draw3D,,
 0x004265a0,MenuDrawCustomiser,,
-0x00427b40,DropInOutCode,,
+0x00427b40,DropInOutCode,"the player ternary written inside the copy, no other local: no change; a NUVEC pointer to the other position and x, y, z stored one by one: 96.94 to 49.04 (x87 copies)","Only the PODSPRINTA copy differs: ours, with object dead after it, forms add ecx, 5Ch and stores [ecx], [ecx+4], [ecx+8]; retail stores [ecx+5Ch], [ecx+60h], [ecx+64h] as in the first copy, where object is still live. Retail kept object alive past the second copy, or both copies were one shared statement or inline helper; the struct copy itself is right"
 0x00427c10,StartDropIn,,
 0x00427ec0,PlayersDropInOut,,
 0x0042e160,InitGameAfterConfig,a shared header fix for another function moved the percent by 0.04 with the distance unchanged,
@@ -186,7 +186,7 @@ address,name,tried,lead
 0x0050b9a0,UpdateSaveSlots,,
 0x0050c780,Text3DEx,,
 0x0050d910,SmartTextEx,,
-0x0050ed50,TextButtonString,,
+0x0050ed50,TextButtonString,,"Array start: retail loads the first byte of the """" literal (mov cl, [??_C@_00CNPNBAHC@?$AA@]) and stores it into first[0] and second[0], zeroing the other 31 bytes of each from eax; ours stores an immediate 0 into both. The exact functions that write char x[N] = """" (FS_SetFileSelPathFromName, cbFileSaveEffects, ServicePendingCapture) also get immediates, so retail initialised these two from the literal in another way. The register choice (ebx against ebp) follows from the extra cl"
 0x0050fb30,DrawMenuButtonPromptsEx,,
 0x005103e0,APIMenuDrawMemCardSlots,,
 0x00513400,AIScriptOpenParser,NUFPAR *parser = NULL returned at the end: same code; file == 0 test with the diagnostic first and return NuFParOpen in the else: 77.67 to 77.58,"Retail holds 0 in ebp (xor ebp ebp before NuStrCpy) for the NuMemFileOpen mode, the ai_onlyusepackfile compare and the NULL return, and 1 as lea ebx [ebp+1]; it places return NuFParOpen out of line at the end. Ours uses immediates and no ebp. Find the extra zero use that makes VC8 keep a zero register"
@@ -204,7 +204,7 @@ address,name,tried,lead
 0x00526350,AiEditorRenameRoute,,"Loop load placement: retail keeps the aieditor loaded for the path tests (edx) into the first pass and reloads it at the bottom of the loop after NuStrICmp, the strcpy using that copy; ours holds aieditor in ebx (one more saved register), reloads it at the loop head every pass after a jmp over the alignment, and loads it again after the loop. Another loop form (do-while, or the route test written so the load sits at the latch)"
 0x00526800,pathEditorCreateSpecialRouteData,,
 0x00527960,antinodeEditor_InsideEllipse,,
-0x0052a630,creatureEditor_CalculatePos,,
+0x0052a630,creatureEditor_CalculatePos,,"Retail divides twice: idiv for the column, then after the odd-column negation it reloads across_count (movzx [esi+5Ch]) and divides again for the row, with fild of the stored quotient before fld z_spacing / fchs / fmulp. Ours does one idiv, spills the quotient (frame 2Ch against 28h) and uses fimul. Something between the two divisions blocked the CSE in retail (a store VC8 thought could alias the creature, e.g. the offset written through a pointer, or the row taken in a helper); index stays in edi from the entry in retail"
 0x0052bcb0,AIScriptOpenPakFileParse,"VARIPTR *buffer_end = end; at the top, used for the three end arguments: same code","Retail reads end before the AIScriptOpenParser call and keeps it in a local slot of its own ([esp+0x10] after the pushes; frame 0x4c against 0x48) for the inlined AIScriptBufferAllocOrWarn test, AIScriptCopyString and AIScriptParseCommands; ours reads the home slot each time. A plain copy is propagated away, so the local must be something VC8 cannot fold (written on two paths, or an inline helper by-value parameter)"
 0x0052c470,AIScriptLoadAllPakFile,"message[0x80] (as the other message buffer in the unit): same code, it still shares filepath's slot","Frame only: retail is 0xd48 against our 0xca4. In frame offsets retail has the eight scalars at 0x00-0x20, 16 unused bytes, message at 0x30, 84 unused, filepath at 0xc4, script_files at 0x144; ours overlaps message and filepath. So retail keeps message and filepath apart and holds 100 bytes nobody touches: a dead local buffer (stack-frames.md, space nobody uses) or message live across the sprintf. The rest of the diff is the loop-head padding that follows"
 0x0052cc90,AIScriptProcess,,
@@ -238,7 +238,7 @@ address,name,tried,lead
 0x0056b8f0,LedgeTerrain_MoveCode,,
 0x0056e710,UpdateExplosion_Generic,,
 0x00570280,?GizmoPickups_CollideList@@YAPAUGIZMOPICKUP@@PAUgameobject_s@@PAU1@H@Z,,
-0x00571ea0,MakePartVector,,
+0x00571ea0,MakePartVector,"(S * 2 + 1) * 65536 for the shift, S + S + 1: no change","Retail keeps (PartVectorSpreadDegrees * 2 + 1) as lea [eax+eax+1] and then shl 16; ours distributes it into shl 17 / add 10000h (and later mov/add where retail has lea edi, [eax+1]). The spread value was likely formed apart from the shift, e.g. a local or a macro argument that VC8 did not fold, or a variable of another type"
 0x00573ca0,Area_Configure,,
 0x00574e50,GetParentMenuID,,
 0x00575920,Door_FindByIndex,,
@@ -357,7 +357,7 @@ address,name,tried,lead
 0x005f45c0,NuTimeBarSetRenderHorizontal,,
 0x005f4b90,NuGScnUpdate,,
 0x005f5380,?DisplayClipFallbackPC@@YAXPAUnudisplay_list_s@@PAUnuvisibilityresult_s@@@Z,,
-0x005f56d0,DisplaySceneRndrSpecials,,
+0x005f56d0,DisplaySceneRndrSpecials,special = scene->specials + i: no change; special and handle.display_special assigned before the flag test: 97.24 to 96.66,"Two spots. The flag test: retail tests [edi+ecx+0B8h] and forms special with a separate lea, ours adds once and tests through it. The portal test: retail loads visibility_flags before instance_ix (into ebx, then reused for the portal bit), where the shadow test just above loads instance_ix first as ours does; the portal test was spelt differently from the shadow test, possibly with the index taken once"
 0x005f5830,NuDisplaySceneRndr,,"Specials loop: retail aligns the loop head (jmp over lea esp, [esp] padding to a 16-byte boundary) and tests specials[i].flags as [edi+ecx+0xb8] before forming special with lea eax, [edi+ecx]; ours forms special first (mov eax, [esi+0x70] / add eax, edi) and falls into an unaligned head. Find what makes VC8 align this loop's head (seen in other loops with a call inside)"
 0x005f5ee0,?RenderSceneShadow@PC_SPECIAL_SHADOW_LIGHT@@QAEXPAUNUGSCN_s@@@Z,,
 0x005f6470,NuQFntPrintJustifiedRSW,,
@@ -445,7 +445,7 @@ address,name,tried,lead
 0x00657a00,DebrisTimeSlip,,
 0x0065b830,edbitsDrawBasicCube,,
 0x0065e0e0,edgraCalculatePage,,
-0x0066b0c0,edppFindAllSounds,,
+0x0066b0c0,edppFindAllSounds,"index loop i < 512 with ptl = &edpp_ptls[i], and an EDPP_PARTICLE *end = edpp_ptls + 512 local as the bound: both unrolled four times by VC8 (83 to 291 instructions, distance 139)","Loop end: retail keeps the particle pointer spilled and ends with cmp ebp, &edpp_ptls[512] / jl; ours turns the 512-trip loop into a spilled count-down (sub [esp+18h], 1 / jne), one slot more in the frame (0xc against 0x8). Other loop forms unroll. Entry: skip*12 and skip*16 scheduled differently"
 0x0066b8c0,TerrainInitEx,,
 0x0066c810,terrainpickupinit,,
 0x0066cc60,TerrainPlatformNewUpdate,,
