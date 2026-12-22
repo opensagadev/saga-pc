@@ -498,31 +498,29 @@ extern "C" {
     }
 
     static void ProcessQuickBolts(DOGFIGHT_QUICK_BUFFER *buffer) {
-        __declspec(align(16)) NUVEC4 player0;
-        __declspec(align(16)) NUVEC4 player1;
+        __declspec(align(16)) NUVEC4 player[2];
         __declspec(align(16)) NUVEC4 step;
         DOGFIGHT_QUICK_BOLT *bolt;
         DOGFIGHT_QUICK_BOLT *end;
-        i32 valid0;
-        i32 valid1;
+        i32 valid[2];
         if (buffer == NULL || buffer->capacity == 0) {
             return;
         }
         if (Player[0] != NULL && (Player[0]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
-            valid0 = 1;
-            player0.x = Player[0]->transform.m30;
-            player0.y = Player[0]->transform.m31;
-            player0.z = Player[0]->transform.m32;
+            valid[0] = 1;
+            player[0].x = Player[0]->transform.m30;
+            player[0].y = Player[0]->transform.m31;
+            player[0].z = Player[0]->transform.m32;
         } else {
-            valid0 = 0;
+            valid[0] = 0;
         }
         if (Player[1] != NULL && (Player[1]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
-            valid1 = 1;
-            player1.x = Player[1]->transform.m30;
-            player1.y = Player[1]->transform.m31;
-            player1.z = Player[1]->transform.m32;
+            valid[1] = 1;
+            player[1].x = Player[1]->transform.m30;
+            player[1].y = Player[1]->transform.m31;
+            player[1].z = Player[1]->transform.m32;
         } else {
-            valid1 = 0;
+            valid[1] = 0;
         }
         bolt = buffer->records;
         end = bolt + buffer->capacity;
@@ -532,25 +530,25 @@ extern "C" {
             }
             ChrisVuVecScale(step, bolt->velocity, FRAMETIME);
             ChrisVuVecAdd(bolt->matrix.rows[3], bolt->matrix.rows[3], step);
-            if (Player[0] != NULL && valid0 != 0) {
+            if (Player[0] != NULL && valid[0] != 0) {
                 f64 dx;
                 f64 dy;
                 f64 dz;
-                dy = bolt->matrix.m31 - player0.y;
-                dx = bolt->matrix.m30 - player0.x;
-                dz = bolt->matrix.m32 - player0.z;
+                dy = bolt->matrix.m31 - player[0].y;
+                dx = bolt->matrix.m30 - player[0].x;
+                dz = bolt->matrix.m32 - player[0].z;
                 if (dy * dy + dx * dx + dz * dz < 1.0) {
                     bolt->duration = 0.0f;
                     ObjHitObj(NULL, Player[0], 1, 0, 0, 1);
                 }
             }
-            if (valid1 != 0 && Player[1] != NULL) {
+            if (valid[1] != 0 && Player[1] != NULL) {
                 f64 dx;
                 f64 dy;
                 f64 dz;
-                dy = bolt->matrix.m31 - player1.y;
-                dx = bolt->matrix.m30 - player1.x;
-                dz = bolt->matrix.m32 - player1.z;
+                dy = bolt->matrix.m31 - player[1].y;
+                dx = bolt->matrix.m30 - player[1].x;
+                dz = bolt->matrix.m32 - player[1].z;
                 if (dy * dy + dx * dx + dz * dz < 1.0) {
                     bolt->duration = 0.0f;
                     ObjHitObj(NULL, Player[1], 1, 0, 0, 1);
