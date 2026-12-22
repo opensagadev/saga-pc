@@ -14,7 +14,7 @@ address,name,tried,lead
 0x004104f0,StarFighterFire,,
 0x00410940,StarFighterTarget,-1 case storing (i16)target_id like the -2/-3 cases: 95.65 to 89.19,"Retail holds the shared 0 in EBX (ours EDI) and in the -1 case stores target_id (si) first, then target_ready and target in source order; ours moves si to dx and stores target_id last. The EBX choice suggests a byte use of 0 in retail (see registers.md, EBX against EBP)"
 0x00410a10,ProcessStarFighter,Symbols by first reference: scale #4 (dead init) direction.x #7 y #8/#9 z #a/#b speed #15. No help: open-coded velocity scale - target copy moved - inverted parent test - ChrisVuVecSub death direction - impulse local - pitch ternary - death_timer ternary - (i16) without (i32) - no (f64) on death_rotate - target as NUVEC4 pointer to CalcSplinePoint - position in the PlaySfx calls (spline residue stays 2). Spline part without position pointer: residue 0 but death branch loses add ebx 0x30. ChrisVuVecScale for death movement: same death code but flips both position y adds,parked: three passes with the tracer found no natural form. direction.y times speed needs x #7 < speed < y #9: no local of ours is referenced there so the original referenced speed or a counterpart inside the death direction code - looks unreachable without a dummy statement. spline_progress add: tmp#746 residue 2 needs 0 and counts the whole function (an op added after the loop moves it by 1) so any code-neutral shift of 2 works. Death movement has the same code pattern as the final ChrisVuVecScale so that helper is likely original there - try it with another shift
-0x00411640,ProcessFlightGroup,,
+0x00411640,ProcessFlightGroup,"first w store written as group->velocity.w (retail stores it through esi, the second through velocity): distance 2 to 0, 94.49 to 94.45; speed * velocity->x spelling and the draw-target step without (f64) casts: same code","Two x87 pairs (x87.md rule 3): retail loads speed and FRAMETIME before the velocity fields (fld local / fmul [edi]; fld FRAMETIME / fmul [esi+0x630]), ours the field first. Retail gives those fields residue 0, so the expression count before the first velocity use differs by 1 to 3 (the NuVecSub/NuVecNorm block)"
 0x00411980,DogfightResetSpace,origin_end.z as direction.z + origin_start.z: same code (normalized),"One pair: retail loads origin_start.z (+0x636e8) then adds direction.z (+0x63708) for origin_end.z, ours the reverse, while x and y agree. space's fields are table entries here (x87.md rule 3, key by entry number modulo 4): an earlier expression on one of the two z fields moved its number"
 0x00411f20,DrawSpaceLevel,,
 0x00412760,CollideBoltStarFighter,,
@@ -112,7 +112,6 @@ address,name,tried,lead
 0x00498590,GetVehicleHoverHeight,,
 0x00498a40,PreResetCode,,
 0x00498d40,ForceTowardsMid,,
-0x00499610,VehicleCollisionCode,,
 0x00499ca0,CurrentStart,index in the first socks read: 96.35 to 87.12; the field in the second: 71.03; i16 index: 88.64; i8 index: 80.00,"Retail multiplies index by 0x13c twice (mov eax, ecx / imul eax for the current_speed == 0 test, imul ecx again for the copy after the inlined TwistLevel), keeping the socks base in edx; ours computes the offset once. The two subscripts are not one expression in retail, yet neither the field nor the local in both, nor a narrow index, gives it"
 0x0049a260,MovePlayer_CIRCLE,,"Tail layout: retail's input arm jumps to the one ForceTowardsMid call after the movement-direction arm, and retail duplicates the two SeekValF calls into the drop-in arm (stores through [esi+0xf18] directly); ours copies ForceTowardsMid into the input arm and lets the drop-in arm fall into a shared SeekValF tail through the &target_velocity register (ebx; retail ebp). Also ebx/ebp swapped for character_data and the zero. Look at the drop-in arm: a return of its own after the SeekValF pair would explain retail's copy"
 0x0049ad90,LoopCode,,
@@ -133,7 +132,7 @@ address,name,tried,lead
 0x004a74e0,StartSlide,,
 0x004a7da0,PooCode,,
 0x004a82a0,AwkwardShapeCode,,"Registers only: an ESI/EDI swap between the zero constant (array initialisers, NULL compares, the pushed NULL arguments) and position / the sphere fields; retail has the constant in ESI. Per registers.md the two have the other priority order in retail: compare their reference counts per block with c2trace registers"
-0x004ab1f0,CatchUpCode,,
+0x004ab1f0,CatchUpCode,distance = other->...; distance = object->... - distance (one local twice): same code,"One spot: retail loads other->sock_position.normalized_distance first and parks it in the distance slot (fld [eax+0x6a0] / fstp [esp+0x10] / fld [ecx+0x6a0] / fsub [esp+0x10]); ours fld object / fsub [other]. VC8 loads the deeper operand first (x87.md rule 4), so the right operand was a deeper tree in the original: an inline accessor or a longer path to other's distance"
 0x004ab910,Animate_POD,,
 0x004ac620,MovePlayer_DIRECTIONAL,,
 0x004af0c0,MovePlayer_VEHICLEDIRECTIONAL,hover block as lift_hover and jump then FLOAT then lift_hover and no jump; desired zero before the idle test; target zero before the wookie test; area test without the pointer null test: distance 14 to 6. TURN boost as if else into a block local: 6 to 5. f32 cast on the input ratio and narrow_yaw += 0x8000 before desired_angle and a block local lean rate: spots only. facing NuVecRotateY shared by barrel and default arms inside one else: 5 to 4 and later scratch registers in step. No gain: angular_speed zero first or as ternary; sock x as if else; bitfield or shift form in the sock test.,Retail has no temporary turn for a barrel copy of the facing NuVecRotateY so the source shared that call between the barrel arm and the default arm while the sock arm skipped it. The nested if written now gives every instruction of the tail but tests character_context twice and lays the sock arm first; retail tests once and lays barrel first which only a jump over the call gives. Then: lea of target_velocity before the sock ternary branch; angular_speed stored once behind the join; xor eax zero for the two lean stores after MoveInactiveVehicle; frame one slot larger.
@@ -407,7 +406,7 @@ address,name,tried,lead
 0x0061a8c0,eduiGradPickRead,,
 0x0061b470,eduicbRenderColourPick,,
 0x0061bb10,eduicbRenderGreyPick,"plus_x, middle_x, minus_x written inline as (f32)(x + 1), (f32)x, (f32)(x - 1): 87.51 to 87.09 (retail's order of the width - 2 and x + 1 conversions, but the value * span pair flips)","Retail treats width as a temporary: loaded into ecx for the divide and the gradient call, reloaded from its home for width - 2, whose float then shares that home; EBP is pushed late, inside the first edui_donotdraw block, for the (y + (height >> 1) - 1) << 3 value. Ours keeps width in EBP from entry. Look for a width use that is not a reference in retail (eduicbRenderCheck has the same width reload)"
-0x0061cb40,eduiRenderGraphLine,,
+0x0061cb40,eduiRenderGraphLine,,"Register roles only: retail keeps graph in ebx and y in ebp for the whole function, ours the other way round (every graph field access and the y adds differ). An EBX/EBP priority swap between two parameters (registers.md): graph is referenced in both loops, y in both line calls"
 0x0061cd60,eduicbRenderGraph,,
 0x0061d990,eduicbProcessSlider,,
 0x0061dd30,eduicbRenderSlider,,
@@ -525,7 +524,7 @@ address,name,tried,lead
 0x006d4a80,?fun_006d4a80@PC_INPUT_RUNTIME@@QAEIHI@Z,,
 0x006d5990,?PollKeyboard@NuKeyboardOwner@@QAEPAEXZ,,
 0x006d6a10,PcKeyDown,,
-0x006d7040,?ResolveAuxiliaryConflicts@PC_INPUT_RUNTIME@@QAEHHH@Z,,
+0x006d7040,?ResolveAuxiliaryConflicts@PC_INPUT_RUNTIME@@QAEHHH@Z,explicit != 0 on the PcInputCommandFilter result: same code,"One instruction: retail tests the filter result with cmp eax, ebx (ebx is the zero register of the whole function, also used for the filter == NULL test), ours with test eax, eax. Something makes the result compare go through the CSE of 0: a local holding the result, or the result compared with a variable that is 0 there"
 0x006d7350,?InstallDropInConfiguration@PC_INPUT_RUNTIME@@QAEEHH@Z,,
 0x006d74e0,?SampleDevice@PC_INPUT_RUNTIME@@QAEHHPAUPC_INPUT_RAW_SAMPLE@@@Z,,
 0x006d7d80,?TranslateBindings@PC_INPUT_RUNTIME@@QAEHHPAUPC_INPUT_SAMPLE@@HPAUPC_INPUT_RAW_SAMPLE@@PAUPC_INPUT_MOUSE_RUNTIME@@PAPAE@Z,,

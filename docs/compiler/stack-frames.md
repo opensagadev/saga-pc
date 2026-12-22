@@ -50,6 +50,11 @@ source:
   (`PC_INPUT_RUNTIME::SelectConfiguration`). A dead zero store into an otherwise unused slot: a small
   struct built in a local with `memset` and then copied (I75). A 16-byte gap after three 4-vector rows:
   a whole matrix with rows 0 to 2 used (I84).
+- **A constant stored to a slot before a call and loaded into a register after it**, while the register
+  still holds the variable's old value for the call: two variables, both set in every arm of the
+  `if` that chose the old value, not one variable reassigned after the call. `VehicleCollisionCode`
+  picks an effect type (108, 100 or -1) and a game debris type (101 or -1) in the same arms; with
+  `debris_type = 101;` written after the effect call ours loads 101 straight into the register.
 - **A `/GS` cookie** appears for a local array of 1 or 2 byte elements longer than 4 bytes, or a struct
   that holds one. A cookie in ours only is an invented byte array; in retail only, a missing character
   buffer.

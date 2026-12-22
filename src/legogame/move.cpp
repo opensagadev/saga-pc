@@ -869,6 +869,7 @@ GAMEOBJECT *CarWashHack = 0;
 
 extern "C" void VehicleCollisionCode(GAMEOBJECT *object) {
     i32 speeder_level;
+    i32 effect_type;
     i32 debris_type;
     i32 damage;
     i32 angle;
@@ -896,19 +897,21 @@ extern "C" void VehicleCollisionCode(GAMEOBJECT *object) {
     random_height = (f32)(qrand() * (object->bounds_half_height / 65535.0));
     debris_position.y = object->contact_position.y - object->bounds_half_height * 0.5f + random_height;
     if (object->id == id_SPEEDERBIKE) {
-        debris_type = 108;
+        effect_type = 108;
+        debris_type = 101;
     } else if (object->id == id_TIEFIGHTER || object->id == id_XWING) {
-        debris_type = 100;
+        effect_type = 100;
+        debris_type = 101;
     } else {
+        effect_type = -1;
         debris_type = -1;
     }
-    if (debris_type != -1) {
+    if (effect_type != -1) {
         if (object->id == id_SPEEDERBIKE) {
             qrand();
             qrand();
         }
-        AddVariableShotDebrisEffectTimed1(WORLD->game_debris_sys->entries[debris_type].effect, &debris_position, 52, FRAMETIME, 0, 0, NULL);
-        debris_type = 101;
+        AddVariableShotDebrisEffectTimed1(WORLD->game_debris_sys->entries[effect_type].effect, &debris_position, 52, FRAMETIME, 0, 0, NULL);
     }
     if (!(contact_normal->y <= 0.574f) || !(contact_normal->y >= -0.574f)) {
         return;
