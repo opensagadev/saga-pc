@@ -275,21 +275,22 @@ PC_SHADER_KEY_BYTES::PC_SHADER_KEY_BYTES() {
     memset(this, 0, sizeof(*this));
 }
 
-/* The key of a program described by flags alone. No caller. */
-extern "C" void NuShaderObjectKeyGenerate4(u32 *key, u32 flags, i32) {
+/* The key of a program described by its layer word alone. No caller. */
+extern "C" void NuShaderObjectKeyGenerate4(u32 *key, PC_SHADER_LAYER_WORD layers) {
     PC_SHADER_KEY_BLOCK block;
     memset(&block, 0, sizeof(block));
     block.bytes[0x14] = 1;
     block.words.program_hash[0] = ShaderProgramHashPC[0];
     block.words.program_hash[1] = ShaderProgramHashPC[1];
-    block.bytes[4] = (u8)flags;
-    block.bytes[5] = (u8)(flags >> 8);
-    block.bytes[6] = (u8)(flags >> 16);
-    block.bytes[7] = (u8)(flags >> 24);
-    block.bytes[8] = (u8)flags;
-    block.bytes[9] = (u8)(flags >> 8);
-    block.bytes[0xa] = (u8)(flags >> 16);
-    block.bytes[0xb] = (u8)(flags >> 24);
+    const u8 *bytes = reinterpret_cast<const u8 *>(&layers);
+    block.bytes[4] = bytes[0];
+    block.bytes[5] = bytes[1];
+    block.bytes[6] = bytes[2];
+    block.bytes[7] = bytes[3];
+    block.bytes[8] = bytes[0];
+    block.bytes[9] = bytes[1];
+    block.bytes[0xa] = bytes[2];
+    block.bytes[0xb] = bytes[3];
     *key = (i16)CRC16::hashInverse(block.bytes, 104) << 16;
     *key |= (u16)CRC16::hash(block.bytes, 104);
 }

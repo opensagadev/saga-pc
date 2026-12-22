@@ -41,9 +41,9 @@ extern "C" void NuShaderManagerInit(VARIPTR *arena, VARIPTR arena_end) {
     arena->addr += allocator.cursor - allocator.base;
 }
 
-extern "C" void NuShaderManagerBuildPrecompiledShader(i32 flags, i32 selector, const char *vertex_text, i32 vertex_length,
+extern "C" void NuShaderManagerBuildPrecompiledShader(PC_SHADER_LAYER_WORD layers, const char *vertex_text, i32 vertex_length,
                                                       const char *pixel_text, i32 pixel_length) {
-    PCShaderSlots->BuildPrecompiledShader(flags, selector, vertex_text, vertex_length, pixel_text, pixel_length);
+    PCShaderSlots->BuildPrecompiledShader(layers, vertex_text, vertex_length, pixel_text, pixel_length);
 }
 
 extern "C" void NuShaderManagerSetfv(i32 semantic, const f32 *values) {

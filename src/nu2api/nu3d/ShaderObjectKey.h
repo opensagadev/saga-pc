@@ -62,7 +62,7 @@ static bool KeysEqual(const u32 *a, const u32 *b) {
 /* A shader program key. */
 struct ShaderObjectKey {
     ShaderObjectKey(const PC_SHADER_MATERIAL_FILTER &filter, bool pixel_stage);
-    ShaderObjectKey(u32 flags, i32 selector);
+    ShaderObjectKey(PC_SHADER_LAYER_WORD layers);
     bool operator==(const ShaderObjectKey &other) const;
 
     u32 key;

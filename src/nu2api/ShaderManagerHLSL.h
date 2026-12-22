@@ -25,7 +25,7 @@ class ShaderManagerHLSL : public ShaderManagerTemplate<NuShaderObject> { // size
     void setElementfv(i32 semantic, i32 element, const f32 *values);
     void setElementsfv(i32 semantic, i32 first_element, i32 count, const f32 *values);
     void setElementsfv_transpose(i32 semantic, i32 first_element, i32 count, const f32 *values);
-    void BuildPrecompiledShader(i32 flags, i32 selector, const char *vertex_text, i32 vertex_length, const char *pixel_text,
+    void BuildPrecompiledShader(PC_SHADER_LAYER_WORD layers, const char *vertex_text, i32 vertex_length, const char *pixel_text,
                                 i32 pixel_length);
     virtual ~ShaderManagerHLSL();
     virtual bool CreateShader(const PC_SHADER_MATERIAL_FILTER *, bool, NuShaderObject *, i32);

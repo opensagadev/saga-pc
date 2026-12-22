@@ -142,9 +142,9 @@
 #define SHADER_UNIFORM_TEX_ANIM_CURVES_SAMPLER 98
 #define SHADER_UNIFORM_SHADOW_CASTING_OBJECT 99
 
-#ifdef __cplusplus
 struct PC_SHADER_LAYER_WORD;
 
+#ifdef __cplusplus
 struct PC_SHADER_MATERIAL_FILTER {
     const NUSHADERMTLDESC *descriptor;
     const NUMTL *material;
@@ -255,7 +255,7 @@ struct PC_TEXTURE_RESOURCE;
 extern "C" {
 #endif
     void NuShaderObjectKeyGenerate3(u32 *, const struct PC_SHADER_MATERIAL_FILTER *, i32);
-    void NuShaderObjectKeyGenerate4(u32 *, u32, i32);
+    void NuShaderObjectKeyGenerate4(u32 *, struct PC_SHADER_LAYER_WORD);
 #ifdef __cplusplus
 }
 #endif

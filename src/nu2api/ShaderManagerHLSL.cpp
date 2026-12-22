@@ -20,10 +20,10 @@
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 /* Builds (or rebuilds in place) the shader object for a precompiled key. */
-void ShaderManagerHLSL::BuildPrecompiledShader(i32 flags, i32 selector, const char *vertex_text, i32 vertex_length, const char *pixel_text,
-                                               i32 pixel_length) {
+void ShaderManagerHLSL::BuildPrecompiledShader(PC_SHADER_LAYER_WORD layers, const char *vertex_text, i32 vertex_length,
+                                               const char *pixel_text, i32 pixel_length) {
     u32 key = 0;
-    NuShaderObjectKeyGenerate4(&key, flags, selector);
+    NuShaderObjectKeyGenerate4(&key, layers);
     NuShaderObject *shader = NULL;
     for (i32 i = 0; i < 400; i++) {
         if (key == slots[i].key) {

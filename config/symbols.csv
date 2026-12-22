@@ -15680,7 +15680,7 @@ address,symbol,size,ctype
 0x745070,_NuShaderObjectKeyGenerate,56,
 0x7450b0,_fun_007450b0,7,
 0x7450c0,_fun_007450c0,10,
-0x7450d0,??0ShaderObjectKey@@QAE@IH@Z,34,
+0x7450d0,??0ShaderObjectKey@@QAE@UPC_SHADER_LAYER_WORD@@@Z,34,
 0x745100,?GetLength@ShaderCompilerBufferAllocator@@QAEHXZ,4,
 0x745110,?GetData@ShaderCompilerBufferAllocator@@QAEPADXZ,3,
 0x745120,?Clear@ShaderCompilerBufferAllocator@@QAEXXZ,8,
@@ -15728,7 +15728,7 @@ address,symbol,size,ctype
 0x745930,nu2api/ShaderManagerHLSL.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x745950,??_EHLSLShaderBuilder@@UAEPAXI@Z,,COFF weak alias to same scalar deleting destructor; zero new byte credit
 0x745950,??_GHLSLShaderBuilder@@UAEPAXI@Z,74,
-0x7459a0,?BuildPrecompiledShader@ShaderManagerHLSL@@QAEXHHPBDH0H@Z,168,
+0x7459a0,?BuildPrecompiledShader@ShaderManagerHLSL@@QAEXUPC_SHADER_LAYER_WORD@@PBDH1H@Z,168,
 0x745a50,?SetUniformValues@ShaderManagerHLSL@@QAEXHPBM@Z,297,"void __thiscall ShaderManagerHLSL::SetUniformValues(i32,const f32*)"
 0x745b80,?setElementfv@ShaderManagerHLSL@@QAEXHHPBM@Z,323,"void __thiscall ShaderManagerHLSL::setElementfv(i32,i32,const f32*)"
 0x00745cd0,?setElementsfv@ShaderManagerHLSL@@QAEXHHHPBM@Z,434,
