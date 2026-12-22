@@ -474,7 +474,7 @@ extern "C" {
                         ++p->status_flags;
                     }
                 } else {
-                    p->player_models[i] = 0xffff;
+                    p->player_models[i] = -1;
                 }
             }
         }
@@ -846,7 +846,7 @@ extern "C" {
                     AddStatusStage(p, STATUS_STAGE_COLLECT_CHARACTERS, 0);
                     AddStatusStage(p, STATUS_STAGE_COLLECT_CHARACTERS_OFF, 0);
                 }
-                RememberPlayerIDs(1, (i16)p->player0_model, (i16)p->player1_model);
+                RememberPlayerIDs(1, p->player0_model, p->player1_model);
             }
             if (area != -1 && (p->area->flags & (AREAFLAG_ENDING_AREA | AREAFLAG_BONUS_AREA | AREAFLAG_MINIKIT | AREAFLAG_TEST_AREA |
                                                  AREAFLAG_SUPER_BONUS)) == 0x10) {
@@ -937,7 +937,7 @@ extern "C" {
             }
             weight = packet->player_active[player] != 0 ? 1.0f : 0.25f;
             icon_alpha = weight * alpha;
-            DrawCharIcon((i16)packet->player_models[player], x, y, 0.0f, MissionPlayerIconSize, frame, icon_alpha, icon_alpha, 1, NULL);
+            DrawCharIcon(packet->player_models[player], x, y, 0.0f, MissionPlayerIconSize, frame, icon_alpha, icon_alpha, 1, NULL);
         }
     }
 
@@ -1421,13 +1421,13 @@ extern "C" void DrawStatusScreen(WORLDINFO *) {
 
 extern "C" void FinishStatusPacket(i32 choice) {
     if (LOSTTEMPLE_ADATA != NULL && StatusPacket.area_id == (i16)LOSTTEMPLE_ADATA->index) {
-        if (StatusPacket.player0_model == (u16)id_INDIANAJONES) {
-            StatusPacket.player0_model = (u16)id_HANSOLOINDY;
-        } else if (StatusPacket.player1_model == (u16)id_INDIANAJONES) {
-            StatusPacket.player1_model = (u16)id_HANSOLOINDY;
+        if (StatusPacket.player0_model == id_INDIANAJONES) {
+            StatusPacket.player0_model = id_HANSOLOINDY;
+        } else if (StatusPacket.player1_model == id_INDIANAJONES) {
+            StatusPacket.player1_model = id_HANSOLOINDY;
         }
     }
-    RememberPlayerIDs(1, (i16)StatusPacket.player0_model, (i16)StatusPacket.player1_model);
+    RememberPlayerIDs(1, StatusPacket.player0_model, StatusPacket.player1_model);
     if (StatusPacket.finish_callback(WORLD, &StatusPacket, choice) != 0) {
         return;
     }

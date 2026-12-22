@@ -676,12 +676,12 @@ typedef struct RENDERER_ARENA_VERTEX { // size 0x10
 /* Shadow outline records: a direction or point with a count (or a -1 marker in the arena) in the fourth word. */
 typedef union pc_shadow_edge_u { // size 0x10
 
-    struct {
+    struct {       // size 0x10
         NUVEC v;   // 0x0
         i32 count; // 0xc
     };
 
-    NUVEC4 vector; // 0x0
+    NUVEC4 vector;
 } PC_SHADOW_EDGE;
 
 /* Shadow cylinder records: a centre, the axis and two side vectors in object space. Bit 0 of the first word selects a

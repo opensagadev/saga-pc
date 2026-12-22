@@ -1111,7 +1111,7 @@ extern "C" int NuMain(int argc, char **argv) {
         }
         if (HUB_ADATA != NULL && Area == HUB_ADATA->index && last_area != Area) {
             if (CREDITS_LDATA != NULL && LastLData == CREDITS_LDATA && StatusPacket.status_flags != 0) {
-                RememberPlayerIDs(1, (i16)StatusPacket.player_models[0], (i16)StatusPacket.player_models[1]);
+                RememberPlayerIDs(1, StatusPacket.player_models[0], StatusPacket.player_models[1]);
             }
             Hub_MakeModelList();
         }

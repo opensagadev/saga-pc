@@ -806,12 +806,12 @@ typedef struct nuinstanim_s { // size 0x60
         u32 flags;
 
         struct {               // size 0x4
-            u32 playing : 1;   // 0x0:0
-            u32 backwards : 1; // 0x0:1
-            u32 waiting : 1;   // 0x0:2
-            u32 repeating : 1; // 0x0:3
-            u32 oscillate : 1; // 0x0:4
-            u32 unused : 27;   // 0x0:5
+            u32 playing : 1;   // 0x50:0
+            u32 backwards : 1; // 0x50:1
+            u32 waiting : 1;   // 0x50:2
+            u32 repeating : 1; // 0x50:3
+            u32 oscillate : 1; // 0x50:4
+            u32 unused : 27;   // 0x50:5
         };
     }; // 0x50
 
@@ -1369,10 +1369,10 @@ struct gameanimset_s {        // size 0x1c
         u16 flags;
 
         struct {                    // size 0x2
-            u16 playing : 1;        // 0x0:0
-            u16 stopped : 1;        // 0x0:1
-            u16 in_active_list : 1; // 0x0:2
-            u16 unused : 13;        // 0x0:3
+            u16 playing : 1;        // 0x0a:0
+            u16 stopped : 1;        // 0x0a:1
+            u16 in_active_list : 1; // 0x0a:2
+            u16 unused : 13;        // 0x0a:3
         };
     }; // 0x0a
 
@@ -1799,11 +1799,11 @@ struct STATUSPACKET_s {                                                         
     u32 unknown_98;                                                                          // 0x098
 
     union { // size 0x4
-        u16 player_models[2];
+        i16 player_models[2];
 
         struct {               // size 0x4
-            u16 player0_model; // 0x09c
-            u16 player1_model; // 0x09e
+            i16 player0_model; // 0x09c
+            i16 player1_model; // 0x09e
         };
     }; // 0x09c
 

@@ -602,8 +602,6 @@ struct PC_INPUT_RUNTIME {          // size 0x68b4
 
 // Add public declarations in C++ context (PC_INPUT_CONFIG type is C++ only).
 typedef i32 (*PC_INPUT_COMMAND_FILTER)(i32, i32);
-extern u8 PcInputAxisRemap[16];
-extern u32 PcInputAxisRemapInitialized;
 extern "C" const char PCKeyboardMouse2Name[16];
 extern "C" i32 dat_00824fb8;
 extern "C" u8 PcInput_MappingIsGood(i32 port, i32 player_index);
