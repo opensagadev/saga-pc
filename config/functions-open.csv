@@ -50,7 +50,7 @@ address,name,tried,lead
 0x00438230,ObjHitObj,coins tests as coins > 0 (retail jbe) and the LoseCoins test split from the BuildUp player-active test; parts_angle if attacker and flags else NULL; no_impact computed as health <= 0 && ...; KillParts id compare target first: distance 5 to 1. A 1-bit is_boss bitfield at eec bit 27 and (portal_flags >> 27) & 1 and is_boss == 1 all still compile to a mask test: no change,Only the boss test of the damage clamp is left: retail reads portal_flags into eax and extracts bit 27 by mov edx eax / shr 27 / and 1 / jne and loads WORLD only after that branch (so the SPEEDERCHASEA test reloads WORLD); ours hoists the WORLD load above the test and reuses it. Find the value form of the boss read that VC8 keeps (an inline helper returning the bit or a local)
 0x00439a50,GameCreatureOpponentSelection,outer loop as while (budget > 0 && !complete) without the inner break: branches equal and group A to B; tail loops cache owner = x->owner in the else arm before the seen_opponents test: distance 10 to 4 and saved registers equal; separate u64 locals for the goody and the baddy awareness test: frame equal and distance 3; baddy index i and goody index j in the tail loops: no change; source operand order of u64 and or float add: no change; alert loop with baddy instead of object: fixes float add order but breaks two and sites; u64 local for the bit in the goody block or nested ifs: no change,left: packet in the goody block is spilled where retail keeps it in ebx and homes the shifted bit on the stack; first tail awareness and is bit then memory in retail; one lea eax edx+1 for the constant 1. Commutative operand order follows the order in which locals are first referenced not the source order: find the first-use order of goody baddy and the tail loop pointers that gives goody first in the main loop and baddy first in the tail loops; the tail loops may use their own pointer locals
 0x0043ae00,?CreatureInteractionOrbit@@YAXPAUAPIOBJECT@@PAUnuvec_s@@0M@Z,,
-0x0043d0c0,AIPathCnxControlSysUpdate,,
+0x0043d0c0,AIPathCnxControlSysUpdate,,"Register choice decides the merges: retail holds &controller->special in edi and the animation in ebp (ours the reverse) and the fake animation end in ebp against edi in the special case, so its fake animation clamp (cmp eax ebp / jle / mov eax ebp) is a copy of its own while ours shares one clamp; the blowup case keeps jne inactive plus jmp active. Start from the first register difference at NuSpecialGetInstAnim"
 0x0043d450,oneAtOnce_GetHoldRange,,
 0x0043e530,GameAIProcess,update flag dword bit 3 32 to 25; route flags dword and suit index if else 22; noise check split 20; dword tests and Yoda defend if else 5; los time if else and hop magnitude 2; f64 spacing 1; Player[1] in both arms 99.55; player_controlled bitfield; suit compare flipped 99.71; no gain from Android store order or memcpy or movsd casts or object_lists[3] as movsd source; no slot change from split cursor stores or neutral store order or cursor init moved or doubled; cursors at the top 39 spots; spacing before AITriggerSetSysProcess 63 spots; spacing from the global same code,parked: three passes with the tracer found no natural form. slots: retail order is S8 S9 baddy_count goody_count interactive_count baddy_cursor goody_cursor neutral_count neutral_cursor interactive_cursor and direction below position (entry leas and stores follow it). A QSortColors model that reproduces ours shows one count change gives all of it: neutral_cursor 6 refs at stack packing instead of 5 (reaching 6 before neutral_count); no other single change does. Needs a hidden neutral_cursor load or store merged away after packing (cursors are split around the party loop). x87: spacing priority
 0x00442310,Condition_NumForceObjects,,
@@ -132,7 +132,7 @@ address,name,tried,lead
 0x004a6c30,?FireCode@@YAXPAUgameobject_s@@HHMH@Z,,
 0x004a74e0,StartSlide,,
 0x004a7da0,PooCode,,
-0x004a82a0,AwkwardShapeCode,,
+0x004a82a0,AwkwardShapeCode,,"Registers only: an ESI/EDI swap between the zero constant (array initialisers, NULL compares, the pushed NULL arguments) and position / the sphere fields; retail has the constant in ESI. Per registers.md the two have the other priority order in retail: compare their reference counts per block with c2trace registers"
 0x004ab1f0,CatchUpCode,,
 0x004ab910,Animate_POD,,
 0x004ac620,MovePlayer_DIRECTIONAL,,
@@ -142,7 +142,7 @@ address,name,tried,lead
 0x004b3d40,ShootCode,,
 0x004b79a0,DrawPlayerIconPrompts,,
 0x004b9110,DrawPlayerHud,,
-0x004ba2e0,DrawMeleeTargets,,
+0x004ba2e0,DrawMeleeTargets,,"Frame 0x1c against 0x18: retail computes split = (count + 1) / 2 in eax, converts it through a temp slot of its own (later reused for icon_alpha) and keeps split for the index < split test in the home slot of targets (cmp esi [esp+0x48] in the loop); ours keeps split in ebp (pushed early) and converts from split's own slot. Look at stack-frames.md home-slot rules for targets and status"
 0x004bae40,DrawPanel,door path now jumps to the menu label and tests an uninitialised removed_controller as retail does: distance 6 to 2; level title fade written as fade minus 0.0: distance 2 to 1; nested Arcade test inside BonusArea arm: same code kept as simpler; hide target as zero init plus if: worse reverted; status block and BonusWinner as gotos to the menu label or status block as trailing else or all wrapped in removed_controller test: same code each time,only block layout is left: retail puts the FPS and subtitle blocks right after the hub DrawCoinTotal arm and the other coin arms jump back to it which lets VC8 merge their call tails; ours puts the FPS block after the mission arm and the status block last. Retail also pops the x87 zero before push eax in the hub arm. Source order of the status block does not move it. Next: find what makes the else arms of the area test go out of line and the mission pulse multiply order
 0x004c1630,InitShop,,
 0x004c2730,SelectShopItem,"characters case ending in break so the BuyShopItem(items, index, 1) return 1 tail is shared: distance 3 to 0 but 91.98 to 89.09, and the shared tail lands at the end of the function where retail has it inside the characters case; reverted","retail cross-jumped the two identical BuyShopItem(items, index, 1) return 1 tails into the characters case copy, so the source keeps both copies and they must compile identically: ours loads index into eax in the first copy and ecx in the second, and retail keeps 0 in ebx for the whole function (cmp eax ebx after AddToCollection). Fix the zero register and the copies should merge"
@@ -206,7 +206,7 @@ address,name,tried,lead
 0x00526800,pathEditorCreateSpecialRouteData,,
 0x00527960,antinodeEditor_InsideEllipse,,
 0x0052a630,creatureEditor_CalculatePos,,
-0x0052bcb0,AIScriptOpenPakFileParse,,
+0x0052bcb0,AIScriptOpenPakFileParse,"VARIPTR *buffer_end = end; at the top, used for the three end arguments: same code","Retail reads end before the AIScriptOpenParser call and keeps it in a local slot of its own ([esp+0x10] after the pushes; frame 0x4c against 0x48) for the inlined AIScriptBufferAllocOrWarn test, AIScriptCopyString and AIScriptParseCommands; ours reads the home slot each time. A plain copy is propagated away, so the local must be something VC8 cannot fold (written on two paths, or an inline helper by-value parameter)"
 0x0052c470,AIScriptLoadAllPakFile,,
 0x0052cc90,AIScriptProcess,,
 0x0052e9c0,CharacterTestPathCnx,early return for the checksum test: own epilogue like retail; direction test as if (direction == -1) check else reload flags and check: path goes to the stack and direction to edi (objdiff 88.88 to 95.42); if (!(wall.z > length)) return 0 closing the wall.z < 0 block and no second wall.z < 0 test; second circle block ends with return 0 and the wall block follows without else: tail host right (distance 7); second circle tail as distance <= second_radius; player_controlled bitfield: fixes one fadd pair; no effect: ternary for flags; block local u8 node_index; declaration or operand order,ours merges the second circle mark and return 1 with the wall block copy and sends every conditional return 1 to one label; retail keeps a return 1 label per block. The two circle blocks are the same code for first and second so the original may be one static helper inlined twice. First circle should host the object position copy the second circle jumps to. Two fadd pairs (margin plus collision_radius and wall.x plus first x) need one or two more table entries before first is assigned and as many fewer before delta.z
@@ -219,7 +219,7 @@ address,name,tried,lead
 0x0053d6a0,?Receive@AINet@@UAEXUNETMESSAGE@@EABVV2Peer@@@Z,,
 0x00541e60,SockSysCamera,,
 0x00544420,NuBridgeUpdate,,
-0x0054b0b0,DoInput,,
+0x0054b0b0,DoInput,,"Frame 0x18 against 0x14: retail has keyboard_mask, changed and the loop temp at +0, +4, +8, nothing at +0xc, and input at +0x10 (8-aligned); ours puts input at +0xc. Either input is 8-aligned in retail (an i64 or 8-aligned element type) or a dead local kept its slot. Also one operand order: retail loads player->flags (esi+0x78) and ands the global mask, ours the reverse"
 0x0054c0c0,TextCrawl_Draw,,
 0x0054e0c0,Grapples_Update,,
 0x00551c40,GetNearestSplinePos,point_count computed first and logical_count from it: 97.36 to 95.80; no point_count local (spline->length read directly): 95.80,Registers only from the first spline load: retail puts spline in eax (the memset zero register) and length in cx kept to the last_point compare; ours puts spline in ecx and copies length to edi because first_point takes ax. Find what frees eax for spline
@@ -230,7 +230,7 @@ address,name,tried,lead
 0x00554e30,GizSpinner_Push,if (!stop) with the rotation first and the stop arm second in both context arms: 71.50 to 63.20,"Retail keeps clear_context = 0 on the stack but passes the clear arm's 1 in eax straight to the shared stop block (mov eax 1 / jmp past the load), and the object_count test falls through into the rotation code with jne to the stop block; ours stores 1 to the clear_context slot and tests it from memory. Find the form where the 1 is not stored (clear_context assigned in the stop block, or context = -1 set directly)"
 0x00555a70,GizSpinner_GetBestBoltTarget,,
 0x005568e0,GizSpinners_Update,,
-0x0055eaa0,Player_ToggleCharacter,,
+0x0055eaa0,Player_ToggleCharacter,,"One spot (players.cpp extra-toggle test): retail ends the Cheats_CheckFlags(CHEAT_EXTRA_TOGGLE) arm with jmp into the Collection_Got arm's shared add esp,4 / test eax / je continue tail (cross-jumped); ours keeps its own tail as jne floor-test / jmp continue. Look for a form where both calls end the same statement shape (both as the last term of an || that continues), or a goto-free merge VC8 cross-jumps"
 0x0055f470,WorldInfo_ReArrangeBuffers,,
 0x00560b60,AddGameMsg,,
 0x00565230,GameDisplaySettings,,
@@ -255,7 +255,7 @@ address,name,tried,lead
 0x00583030,Bolts_Update,,
 0x00585760,?CC_anim_start@@YAXPAUnufpar_s@@@Z,,
 0x00589ac0,CharConfig_ConfigureAll,,
-0x0058ef70,GizDrawBuildItPiece,,
+0x0058ef70,GizDrawBuildItPiece,guard written on object->player.buildit with buildit assigned after it: same code,"Retail tests the guards with buildit in eax and pushes ebx only after them (push ebx / mov ebx eax), so ebx is not mentioned at entry; ours loads buildit straight into ebx and pushes at entry. The split of buildit between eax and ebx decides the shrink wrap; see control-flow.md shrink wrap and registers.md split variables"
 0x005912e0,GizBuildIts_LateUpdate,,
 0x00592ed0,Customiser_AddPartAccessories,,
 0x005931a0,Customiser_LoadAll,,
@@ -265,8 +265,8 @@ address,name,tried,lead
 0x00598880,SuperCarry_MoveCode,locals offset position forward delta message moved into the blocks that use them: frame equal to retail and distance 6 to 5 (kept). break in place of return after the idle or walk case: distance 5 no change. local for pad buttons_pressed in the action button arm: no change. event done flag tested as shift by 6 and mask 1 (bitfield probe): distance 5 and three fadd pairs with context_timer and drop x come right but the drop z pair flips wrong (not kept). plus equals forms for timer and drop: same code. flag read hoisted before the frame test: distance 10,only shape difference left: retail keeps the idle tail of the idle or walk case and ours merges it with the land case tail because the temp register rotation is one step off. cause is upstream in the idle or walk case: ours loads pad before the UseActionButton branch (retail loads it in each arm) and at the bash throw and putdown checks ours emits movsx of the action index before the two model loads where retail sign extends in place after them. fix those and the merge and the fadd pairs should follow; the event done bit is probably a bitfield member
 0x0059b360,Episodes_ConfigureList,,
 0x0059bd40,PushCode,,
-0x0059db00,ProcessConditionFlowBox,,
-0x0059eeb0,?GizFlowConfigAction@@YAXPAUnufpar_s@@@Z,,
+0x0059db00,ProcessConditionFlowBox,required as if/else on operation == 1: same code; required = threshold then if (operation == 1) required = 1: 64.08 to 59.97,"Retail's jump table gives case 1 its own entry (required = 1 in ecx and the slot, then jmp into the shared count loop) and cases 3 and 5 another, so the operation == 1 test is threaded into the switch; ours tests the byte in al that the switch load left. Also retail zeroes i per loop (xor ebp ebp after the parent test) and places the operation == 4 tail right after case 0"
+0x0059eeb0,?GizFlowConfigAction@@YAXPAUnufpar_s@@@Z,,"Registers and frame: retail frame 0x418 (ours 0x414) holds an extra spilled copy of parser and of the action pointer; retail keeps previous in ebp (xor ebp, ebp at entry, mov [ebp], ebx for previous->next), parser in edi, action in ebx and walks parameters with lea ebp [esp+0x24] / add ebp 0x40 in the word loop; ours gives parser ebx and previous edi. Try the word loop on a char pointer (as the copy loop already is)"
 0x0059ff80,Tag_UpdateTransfers,,
 0x005a1270,GameAnimSet_JumpToAnimPos,,
 0x005a1780,GameAnimSys_Update,,
@@ -290,8 +290,8 @@ address,name,tried,lead
 0x005c1880,@NuQuatMulAligned@12,,
 0x005c3da0,PostBlur7x7High,,
 0x005c4550,PostBlur7x7Direct,,
-0x005c4b10,PostGaussianKernel,,
-0x005c5470,?IsOccludedSphere@OccluderSet@@QAE_NPBUnuvec_s@@M@Z,,
+0x005c4b10,PostGaussianKernel,"abs_y as __declspec(align(16)) (retail has an aligned frame with abs_y at a 16-byte multiple and abs_x, texel_width, texel_height packed above it): 88.92 to 96.17, kept; weight called with (f32)i and (f32)j: 93.26","Left: the frame is 16 larger (the aligned-scalar padding of the FindNearestObject case) and retail stores x and y to the value and j slots and reloads them before the inlined PostGaussianWeight, as if the inline's parameters had homes; ours computes from the stack registers"
+0x005c5470,?IsOccludedSphere@OccluderSet@@QAE_NPBUnuvec_s@@M@Z,"next = (edge + 1) % 4 hoisted above the clockwise if: distance 4 to 5, 92.57 to 89.88; start = edge and end = (edge + 1) % 4 then if (!clockwise) flip both: branches equal (group A to B) but distance 4, 91.47 and the frame 16 bytes smaller","Retail computes the modulo once before the clockwise test from an induction variable edge + 1 in ebx (mov ebx 1 at loop entry; the exit test is lea ecx [ebx-1] / cmp ecx 4), with start offsets in two stack IVs (+16 and -16). Find the loop form whose only use of edge is edge + 1"
 0x005c5750,?IsOccludedOBB@OccluderSet@@QAE_NPBUnuvec_s@@0PBUnumtx_s@@@Z,,
 0x005c6dc0,?TestBox@PCFrustumClipSet@@QAE_NPBUnuvec_s@@0H@Z,,
 0x005c74d0,rawClip,,
@@ -323,7 +323,7 @@ address,name,tried,lead
 0x005d9060,NuPortalSetActive,,
 0x005d90e0,NuPortalResetActive,,
 0x005d9770,NuPortalClipTestBox,,
-0x005d9a00,buildFrustrum,,
+0x005d9a00,buildFrustrum,camera_position declared first: same code,"Slots only (plus the NuPortalCamera load before the room_id store): retail frame 0x10 keeps horizontal_tangent at +0 (sharing the ftol qword temp) and camera_position at +4..+0xf, ours 0xc lets camera_position share +0 with the dead horizontal_tangent. Find why the two interfere in retail (horizontal_tangent live to the end, or camera_position written earlier)"
 0x005da520,StateAnimEvaluate,"Both loops as if (cond) do {...} while (cond) with return 1 / return 0: distance 9 to 3, 50.17 to 69.98. changed set in both loops with a single final return: 66.94; return changed in both arms: 69.98 (same as constants); for loop with ++*index: same code; changed = 1 first in body: same code","Left: retail keeps changed in esi (xor esi esi before the first count test, lea edi esi+1 for the 1) and copies frame with fld st(0) before the first times test, popping the original with fstp st(1); next lives in bl. A second frame-like local or a changed variable that survives to the returns may give the copy"
 0x005dc690,NuRndrSphereMtx,,
 0x005de440,DisplayListLinkDynamicMtls,,
@@ -374,7 +374,7 @@ address,name,tried,lead
 0x005fe810,NuRndrFxSet,,
 0x005ff390,NuVpUpdate,,
 0x00600260,GenericDebinfoDmaTypeUpdate,,
-0x00601c60,NuLgtArcLaserEx,,
+0x00601c60,NuLgtArcLaserEx,,"Registers only: retail computes alpha in eax and spills it to a push ecx slot (or ecx [alpha] at the end), reads blue as movzx ebp byte [colour+2] straight from the parameter and pushes ebp/esi/edi after the alpha clamp; ours keeps alpha in esi, derives blue from ecx and pushes at entry. Find the source order or type of the blue byte read that gives the memory byte load"
 0x00601e20,NuGScnUploadGfxDataFromFilePS,,
 0x00602d90,fun_00602d90,,
 0x00603f10,NuVecMtxTransformBlock,,
@@ -403,7 +403,7 @@ address,name,tried,lead
 0x00616230,?Push@NetworkObjectManager@@QAEHPBUNetworkObject@@PAVNetReplicator@@AAUReplicatorData@@PAUNetPeerPush@1@@Z,,
 0x006165f0,?Receive@NetworkObjectManager@@UAEXUNETMESSAGE@@EABVV2Peer@@@Z,,
 0x00617790,??1FtpFileArray@@QAE@XZ,,
-0x00619a40,eduicbRenderCheck,,
+0x00619a40,eduicbRenderCheck,"i32 points[12] (retail frame 0x38 has 8 unused bytes above the ten used ints): distance 1 to 0, 86.85 to 86.90, kept","Registers only now: retail keeps middle_y in the points[1] slot early and reloads width from its home (mov edi [esp+0x64]) where ours uses edx, and places add esp 0xc after the lea chain"
 0x0061a8c0,eduiGradPickRead,,
 0x0061b470,eduicbRenderColourPick,,
 0x0061bb10,eduicbRenderGreyPick,,
@@ -432,7 +432,7 @@ address,name,tried,lead
 0x00632790,?RadFmvCreateTiled@@YAPAURADFMV_IMAGE@@PAURADFMV_CONTEXT@@IIII@Z,,
 0x006335e0,?AddThing@ThingManager@@UAEXPAVBaseThing@@@Z,,
 0x00633b60,?cbEdTimingSelect@ThingManager@@SAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,,
-0x00635b10,IndexLights,,
+0x00635b10,IndexLights,,"Registers only: retail gives buffer EBP (loaded at entry, before the first fld), ours EDI, and the row loop's zero/row counter EBX where ours uses EBP; the nop in front of the first loop is alignment from the one-byte shorter push. Compare buffer's priority with set and grid per registers.md"
 0x00636810,rtlApplySetScaleLoop,,
 0x0063f930,InitUI,,
 0x00642570,CastPart,,
@@ -465,7 +465,7 @@ address,name,tried,lead
 0x006786f0,TerrainImpact,,
 0x00679080,TerrainPlatformMoveCheck,,
 0x00679310,TerrainPlatformEmbedded,,
-0x0067af00,CubeImpact,,
+0x0067af00,CubeImpact,old_position declared before transformed: same code,"Frame 0x10c against 0xfc, slots only: retail has current_distance, closest, selected, corners, then transformed at +0x6c, old_position at +0xec and 16 unused bytes at the top; ours puts old_position (+0x6c) below transformed. Retail's frame is not aligned, so the gap is a 16-byte local or temporary that lost its uses (stack-frames.md, space nobody uses), possibly a by-value NUVEC4 of an inlined helper"
 0x0067b280,NewRayCast,,
 0x0067b430,NewRayCastScaleYMask,,
 0x0067b9b0,NewRayCastMask,,
@@ -508,8 +508,8 @@ address,name,tried,lead
 0x006c5190,?SelectRotator@EdManipulator@@QAEHAAUEdInputContext@@AAUVuVec@@1@Z,,
 0x006c8260,?BeginBlock@EdFileInputStream@@UAEPBDPBD@Z,"if Count() >= 8 EdTrace then unconditional Push: 87.72 (two count tests); count < 8 with a direct items[count++] store plus an explicit Push instantiation: 90.17 (one test, copy after it); Count() >= 8 EdTrace else Push: 81.89","retail tests count once at the push: it loads the three pending_block words before cmp eax 8 and jumps to EdTrace on overflow, so the inlined Push compare is the only one and the caller's own test is gone. The out-of-line Push and Top copies are exact without EdTrace, so the trace stays in the caller. First spot is the same: retail re-reads count after cmp mem 0"
 0x006c8cc0,?FindNearestObject@ClassEditor@@QAEHAAUVuVec@@AAUClassObject@@H@Z,,
-0x006c9180,?FindNearestObject@ClassEditor@@QAEHAAUVuVec@@0AAUClassObject@@H@Z,,
-0x006ca110,?Set@ClassObject@@QAEXPAD@Z,,
+0x006c9180,?FindNearestObject@ClassEditor@@QAEHAAUVuVec@@0AAUClassObject@@H@Z,"reference declared at the top before best: same code; reference without align(16): frame unaligned, 99.89 to 79.33","Frame only (open case in stack-frames.md): retail puts the aligned reference at -16 right under best (-12), ours gives the aligned pointer a 16-byte chunk at -32, so every slot below is 16 lower. Something must still align the frame"
+0x006ca110,?Set@ClassObject@@QAEXPAD@Z,,"Frame only, the FindNearestObject case (stack-frames.md): retail gives the aligned member its 8 bytes at a 16-byte multiple right under class_name (frame 0x194), ours pads it to a 16-byte chunk (0x1a4), so the three buffers sit 16 higher in ours"
 0x006cb250,??0LevelEditor@@QAE@XZ,,
 0x006cc360,?Process@EdManScale@@UAEHAAUEdInputContext@@AAUClassObjectList@@@Z,,
 0x006cd370,?DistanceToObject@EdClassInterface@@UAEMAAUVuVec@@PAXPAPAVEdRef@@@Z,,
@@ -549,7 +549,7 @@ address,name,tried,lead
 0x007427e0,PCShaderSetMaterialParameters,,
 0x007446b0,?GetVertexFlags@PC_SHADER_MATERIAL_FILTER@@QBEIXZ,,
 0x00744aa0,NuShaderObjectKeyGenerate4,,
-0x00744c20,NuShaderObjectKeyGenerate3,"layer bits 0 and 1 through an i32 inline LayerFlag shaped like the out-of-line HasLayerFlag1 (if variant != 0 return 0; return (flags & (1 << bit)) != 0): 96.15 to 96.42, bit tests now and eax 1 je as retail; the same helper as a ternary kept a cmp eax ebx; as && with != 0 it became test byte (95.47)","left: the (a && b) != 0 stores for bytes 0x24 and 0x25 compare the materialized value as a byte in retail (cmp al bl) and as a dword in ours, as if the && value came back from a bool helper; the vertex_format 0xc store is scheduled after the test in retail; material->shader.normal_map_tid is read twice in retail and once in ours"
+0x00744c20,NuShaderObjectKeyGenerate3,"layer bits 0 and 1 through an i32 inline LayerFlag shaped like the out-of-line HasLayerFlag1 (if variant != 0 return 0; return (flags & (1 << bit)) != 0): 96.15 to 96.42, bit tests now and eax 1 je as retail; the same helper as a ternary kept a cmp eax ebx; as && with != 0 it became test byte (95.47); LayerFlag returning bool: 96.23; byte 0x24 stored from the && without != 0: 95.03","left: the (a && b) != 0 stores for bytes 0x24 and 0x25 compare the materialized value as a byte in retail (cmp al bl) and as a dword in ours, as if the && value came back from a bool helper; the vertex_format 0xc store is scheduled after the test in retail; material->shader.normal_map_tid is read twice in retail and once in ours"
 0x00745810,?CreateShader@ShaderManagerHLSL@@UAE_NPBUPC_SHADER_MATERIAL_FILTER@@_NPAVNuShaderObject@@H@Z,,
 0x007459a0,?BuildPrecompiledShader@ShaderManagerHLSL@@QAEXHHPBDH0H@Z,,
 0x007469b0,?IsNumericToken@ShaderCompilerDictionary@@QAE_NPBD@Z,,

@@ -161,7 +161,12 @@ cookie) a density question. What the list showed beyond the rules above:
   `__declspec(align(16))`. One aligned vector moves all the 16-byte ones below it
   (`RTLHelper::Process`: `difference`; `EdDrawPolyArrow`: `rotated`). An aligned local without a stack
   slot does not align the frame, and an aligned pointer takes 16 bytes
-  (`ClassEditor::FindNearestObject` has one in ours and is 16 bytes too large: open).
+  (`ClassEditor::FindNearestObject` has one in ours and is 16 bytes too large: open). `ClassObject::Set`
+  is the same case with an aligned 8-byte `EdMember`: retail keeps it at a 16-byte multiple with only its
+  own 8 bytes, the next buffer right above it, while ours rounds it up to 16. Moving the declaration to
+  the top or out of the inner block changes nothing; without `align(16)` the frame is not aligned.
+  `PostGaussianKernel` is a third: its aligned frame with `abs_y` at a 16-byte multiple and three
+  floats packed right above comes only from an aligned `abs_y`, and ours is then 16 bytes larger.
 - **Two scalars that never share and a hole next to them.** In a sorted frame two 4-byte values with
   disjoint lifetimes (one shared slot in ours) lie side by side behind a much larger colour, with
   4 unused bytes after them: they are members of one 12-byte local, which is one element with the

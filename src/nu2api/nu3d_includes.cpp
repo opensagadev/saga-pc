@@ -2378,7 +2378,7 @@ static void PostGaussianKernel(i32 width, i32 height, NUVEC4 *taps, f32 scale) {
         for (j = -2; j <= 2; j++) {
             f32 value;
             f32 abs_x;
-            f32 abs_y;
+            __declspec(align(16)) f32 abs_y;
             f32 y;
             /* NuFabs: clear the sign bit through memory. */
             value = x;

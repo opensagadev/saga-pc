@@ -1220,7 +1220,7 @@ extern "C" i32 eduicbRenderSelWithClipColour(eduimenu_s *menu, eduiitem_s *item,
 }
 
 i32 eduicbRenderCheck(eduimenu_s *unused_menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32 unused_selected) {
-    i32 points[10];
+    i32 points[12];
     i32 height = (i32)(NuQFntHeight(edui_font) * 1.25) >> 3;
     i32 baseline = (i32)(NuQFntHeight(edui_font) * 0.125 + NuQFntBaseline(edui_font));
     item->x = x;
