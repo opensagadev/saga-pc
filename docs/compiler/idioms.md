@@ -1071,9 +1071,17 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   (`shapes = (T *)handle + handle[0] + 1`), not `shapes += n` (`ScanTerrainHandel`).
 - A second loop that walks retail's parameter register in place (`add edi, 4`) uses the parameter
   itself with a cast per access; a typed copy takes another register (`ScanTerrainHandel` wall loop).
+  The same for a stream header and the records behind it: one record pointer, the header read through
+  a cast, gives `movsx count; add edi, 0x14` where a header pointer plus a record pointer gives `lea`
+  and a copy back (`ScanTerrainPlatform`).
 - A pointer to an element that retail spills as a temporary (`mov [esp+N], eax` once, one later read)
   was not a local: the element is indexed again by a kept index (`platforms[scene_index].flags`), and
   a pointer local takes the scratch register the hoisted global wants (`ScanTerrainHandel`).
+- A search loop whose hit path uses the walking pointer at several offsets (`[ebx+0xc0]`, `[ebx+0xc4]`,
+  `ebx+0x40`) and later reloads the array through its owner has a pointer local set in the loop, the
+  work on the hit inside the loop, and a found flag tested after it; what follows the loop indexes the
+  array again. A zeroed stack slot between global resets is a local initialised there
+  (`TerrainInitEx`: 83.2 to 94.2 with these and pointer walks in its group loops).
 
 ## Unexplained
 
