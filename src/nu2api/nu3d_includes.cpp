@@ -23517,8 +23517,10 @@ extern "C" {
                 if ((instance->flags & 4) == 0) {
                     if (instance->ltime >= instance->interval + end_frame) {
                         if ((instance->flags & NUINSTANIM_FLAG_REPEATING) != 0) {
-                            f32 repeats = NuFloor((instance->ltime - 1.0f) / (instance->interval + end_frame - 1.0f));
-                            f32 elapsed = (instance->interval + end_frame - 1.0f) * repeats;
+                            f32 repeats = (instance->ltime - 1.0f) / (instance->interval + end_frame - 1.0f);
+                            f32 elapsed;
+                            repeats = NuFloor(repeats);
+                            elapsed = (instance->interval + end_frame - 1.0f) * repeats;
                             instance->ltime -= elapsed;
                             frame = instance->ltime;
                         } else {
