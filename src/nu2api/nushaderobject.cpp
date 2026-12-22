@@ -77,10 +77,6 @@ void PC_SHADER_PARAMETER_LOCAL::SetNext(PC_SHADER_PARAMETER_LOCAL *parameter) {
     next = parameter;
 }
 
-PC_SHADER_PARAMETER_LOCAL *PC_SHADER_PARAMETER_LOCAL::fun_007421b0() {
-    return this;
-}
-
 extern "C" i32 NuShaderObjectGetHardwareVertexProcessing(void) {
     return PCDeviceHardwareVertexProcessingPC;
 }
