@@ -13948,7 +13948,7 @@ AIPATHSYS *pathEditorCreateData(VARIPTR *cursor, VARIPTR *end, void **scratch_cu
                 if (system->paths != NULL) {
                     memset(system->paths, 0, system->path_count * sizeof(AIPATH *));
                     for (editor_path = (EDAIPATH_s *)NuLinkedListGetHead(&aieditor->paths), path_index = 0; editor_path != NULL;
-                         editor_path = (EDAIPATH_s *)NuLinkedListGetNext(&aieditor->paths, &editor_path->link), ++path_index) {
+                         ++path_index, editor_path = (EDAIPATH_s *)NuLinkedListGetNext(&aieditor->paths, &editor_path->link)) {
                         AIPATH *path;
                         EDAIPATHNODE_s *node;
                         f32 ***distance_slot;
@@ -14107,10 +14107,9 @@ AIPATHSYS *pathEditorCreateData(VARIPTR *cursor, VARIPTR *end, void **scratch_cu
                 if (system->path_count > 1) {
                     AIPATHINFO info;
                     AIPATH *first_path = system->paths[0];
-                    i32 info_path_index;
                     memset(&info, 0, sizeof(info));
-                    for (info_path_index = 1; info_path_index < system->path_count; ++info_path_index) {
-                        AIPATH *path = system->paths[info_path_index];
+                    for (path_index = 1; path_index < system->path_count; ++path_index) {
+                        AIPATH *path = system->paths[path_index];
                         i32 node_index;
                         for (node_index = 0; node_index < path->node_count; ++node_index) {
                             AIPATHNODE *node = &path->nodes[node_index];
@@ -14120,15 +14119,15 @@ AIPATHSYS *pathEditorCreateData(VARIPTR *cursor, VARIPTR *end, void **scratch_cu
                                 if (info.distance > 0.5f || (info.direction != 0 && info.distance < 0.5f)) {
                                     node->runtime_flags |= 4;
                                 }
-                                node->runtime_flags |= 1;
                                 node->path_flags = info.connection - info.path->connections;
+                                node->runtime_flags |= 1;
                                 path->flags |= 2;
                             } else {
                                 node->path_flags = -1;
                                 node->runtime_flags &= (u8)~1;
                             }
                         }
-                        if ((!(path->flags & 2) || distance_tables == NULL || distance_tables[info_path_index] == NULL)) {
+                        if ((!(path->flags & 2) || distance_tables == NULL || distance_tables[path_index] == NULL)) {
                             continue;
                         }
                         for (node_index = 0; node_index < path->node_count; ++node_index) {
@@ -14140,10 +14139,10 @@ AIPATHSYS *pathEditorCreateData(VARIPTR *cursor, VARIPTR *end, void **scratch_cu
                             }
                             nearest = FLT_MAX;
                             for (candidate = 0; candidate < path->node_count; ++candidate) {
-                                if (&path->nodes[candidate] != node && (path->nodes[candidate].runtime_flags & 1) &&
-                                    distance_tables[info_path_index][node_index][candidate] < nearest) {
+                                if (node != &path->nodes[candidate] && (path->nodes[candidate].runtime_flags & 1) &&
+                                    distance_tables[path_index][node_index][candidate] < nearest) {
                                     node->path_flags = candidate;
-                                    nearest = distance_tables[info_path_index][node_index][candidate];
+                                    nearest = distance_tables[path_index][node_index][candidate];
                                 }
                             }
                         }
