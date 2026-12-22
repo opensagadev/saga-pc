@@ -9,7 +9,7 @@ address,name,tried,lead
 0x0040ea30,ChrisAnakinCUpdate,,
 0x0040ebf0,ProcessQuickBolts,,
 0x0040eff0,CalcSplinePoint,,
-0x0040ffa0,DogfightResetCrosses,,
+0x0040ffa0,DogfightResetCrosses,,"Retail takes crosses in ecx and count in edx (ours count in ecx, crosses in eax), counts i in esi as the zero for the two word stores, and keeps a second pointer at cross+38h. It stores m12 = 0 and later reloads m02 into m12 (fld [m02] / fstp [m12]); ours drops the zero store and forwards the 200.0 constant. So retail wrote m02 or m12 through another access path than cross->matrix (a NUMTX or row pointer, or an inline matrix helper), which stops VC8 forwarding the store"
 0x00410170,DogfightResetWorldRecords,,
 0x004104f0,StarFighterFire,,
 0x00410940,StarFighterTarget,-1 case storing (i16)target_id like the -2/-3 cases: 95.65 to 89.19,"Retail holds the shared 0 in EBX (ours EDI) and in the -1 case stores target_id (si) first, then target_ready and target in source order; ours moves si to dx and stores target_id last. The EBX choice suggests a byte use of 0 in retail (see registers.md, EBX against EBP)"
@@ -173,7 +173,7 @@ address,name,tried,lead
 0x004fbb40,NuDatOpenEx,,
 0x004febb0,bgPostRequestV,,
 0x004fecf0,bgPostRequest,,
-0x004ffb20,NuTimeGetTicksPS,,
+0x004ffb20,NuTimeGetTicksPS,"wrap arm as counter + (MAX - base), MAX - base + counter, elapsed = MAX - base; elapsed += counter, and with an unsigned constant 0x7fffffffffffffffULL: all no change (VC8 reassociates to counter - base + MAX)","Only the wrap arm differs: retail computes MAX - base in registers first (or edi, -1 / sub edi, esi; mov esi, 7FFFFFFFh / sbb esi, edx) and then adds the counter (add/adc); ours subtracts the base from the counter and adds MAX as immediates. Every i64 constant spelling is folded the same way, so retail held MAX - base as a value VC8 could not reassociate (a helper result, a separate variable live across the branch, or the wrap amount kept in a global)"
 0x00503050,NuGCutCharAnimProcess,,
 0x00505200,CutTriggerEntryTest,,
 0x00505820,NuGCutSceneLoad,,
@@ -241,7 +241,7 @@ address,name,tried,lead
 0x00571ea0,MakePartVector,"(S * 2 + 1) * 65536 for the shift, S + S + 1: no change","Retail keeps (PartVectorSpreadDegrees * 2 + 1) as lea [eax+eax+1] and then shl 16; ours distributes it into shl 17 / add 10000h (and later mov/add where retail has lea edi, [eax+1]). The spread value was likely formed apart from the shift, e.g. a local or a macro argument that VC8 did not fold, or a variable of another type"
 0x00573ca0,Area_Configure,,
 0x00574e50,GetParentMenuID,,
-0x00575920,Door_FindByIndex,,
+0x00575920,Door_FindByIndex,,"Only world and position swap EBX/EBP; everything else is retail. This is the open byte-constant case in registers.md (EBX against EBP): the test byte [door+0F5h], 4 makes the third value across calls take EBP. Retail behaves as if that byte candidate had no weight, so look for the constant 4 shared with another use in retail or a flags test that VC8 did not narrow to a byte"
 0x00577950,Minicam_Update,Cause of distance 6: retail keeps two copies of the end-cut tail (CalcCamPos ObstacleCamEnd GameCam mode Reset MiniCutCam Reset) because its GameCam temp is edx in the first copy and eax in the second; ours has eax in both so VC8 cross-jumps them. Mode case: store target_pitch first then read it back after start_pitch gives retail's case code (dist 6 kept). No effect or worse: Android local order (6) and u16 target_pitch locals (6 to 8) and switch on type local (6) and while cur test before done (20) and per-case increment with continue and no done flag (15 but end tails split),Register cause: current_command (MiniCam+0x381) has priority 20 and loses ecx to the switch index temps (60 and 44) so it lands in edx and the end-cut GameCam temp cannot take edx; retail has cur in ecx and switch temps in edx. Also retail keeps pitch_rate and focus on the stack in the loop where our retry pass gives them edi and esi. Find a loop form that raises cur priority by about 40 or removes the case-block lifetime
 0x00578140,GameCameraMakeMiniCut3,,
 0x005788f0,Levels_ConfigureList,,
@@ -270,7 +270,7 @@ address,name,tried,lead
 0x005a1270,GameAnimSet_JumpToAnimPos,,
 0x005a1780,GameAnimSys_Update,,
 0x005a22b0,ResetRippleSet,,
-0x005a2400,?RippleAlloc@@YAPAUripple_node_s@@PAUripple_set_s@@@Z,,
+0x005a2400,?RippleAlloc@@YAPAUripple_node_s@@PAUripple_set_s@@@Z,,"Retail compares active_count with capacity first, then loads free_head and newest, forms lea edx, [node+78h] and does every node->next read and write through [edx] (node->previous stays [eax+7Ch]); three registers saved (ebx, esi, edi) against two. The link pair at 78h was likely reached through an address: an array RIPPLE_NODE *link[2] or a link sub-struct whose address VC8 kept as a base. The access order and the newest/next_free logic already agree"
 0x005a3730,AddStreakPoints,,
 0x005a4eb0,BlockInBlock,,
 0x005a51f0,MoveBlocksOverBlock,,
@@ -334,8 +334,8 @@ address,name,tried,lead
 0x005e3b50,NuRndrArenaAddEllipsoidVolume,,
 0x005e4280,NuRndrArenaAddEdgeVolumes,,
 0x005e54b0,NuChecksumAsHex,,
-0x005e5630,NuTexDestroy,destroy path through NuTextureGetDimensions(texture_id): same code; arms swapped (> 0 removes first): 94.57 to 48.91,"Retail loads the table base into ECX (ours EAX, its own base) and in the remove-reference arm copies the texture into ESI (mov esi, eax / test esi, esi) where ours tests EAX: the inlined NuTexRemoveReference's texture is a variable of its own in retail. Same spots inlined in NuGScnRemove and NuGScnReadForMultiRender; the three helpers are exact, so their bodies can change shape freely"
-0x005e5a80,PostShadowCopyVectors,,
+0x005e5630,NuTexDestroy,destroy path through NuTextureGetDimensions(texture_id): same code; arms swapped (> 0 removes first): 94.57 to 48.91; NuTexGetRefCount as return texture != NULL ? texture->ref_count : 0: no change in the unit,"Retail loads the table base into ECX (ours EAX, its own base) and in the remove-reference arm copies the texture into ESI (mov esi, eax / test esi, esi) where ours tests EAX: the inlined NuTexRemoveReference's texture is a variable of its own in retail. Same spots inlined in NuGScnRemove and NuGScnReadForMultiRender; the three helpers are exact, so their bodies can change shape freely"
+0x005e5a80,PostShadowCopyVectors,for (; in < end; in++) with out++ in the body: no change; out indexed by a counter (out[i].x = in->x): distance 26 to 30,"Both unroll four times with the same trip count; the difference is addressing in the unrolled body: retail keeps in and out (esi, edx) for x only and second pointers at in+18h and out+18h (ecx, eax) for y, z, w, ours uses one pointer each. VC8 split the x field off into its own induction variables, so x was reached through another expression than y, z, w (an array element, a cast, or a helper)"
 0x005e5d80,?render@NuMainFilterGen@@UAEXXZ,,
 0x005e6a80,NuPostEffectRender,,
 0x005e96d0,NuAnimBuffEvaluate_3_QuatB,,
@@ -370,7 +370,7 @@ address,name,tried,lead
 0x005fb450,PCGraphicsResizePostEffectTextures,,
 0x005fbd80,PcTransformDynamicGeometry,,
 0x005fc690,PCGeometrySortItems,,
-0x005fe810,NuRndrFxSet,,
+0x005fe810,NuRndrFxSet,colour & 0xff for colour % 256; the whole swap as one expression with & 0xff on every byte: no change,"Only the low byte differs: retail mov edx, eax / and edx, 0FFh, ours movzx edx, al (the second byte is movzx edx, ah in both). The low byte reached the add through another form in retail: a byte or u8 cast that VC8 widened late, or a value it could not see as a register byte"
 0x005ff390,NuVpUpdate,,
 0x00600260,GenericDebinfoDmaTypeUpdate,,
 0x00601c60,NuLgtArcLaserEx,,"Registers only: retail computes alpha in eax and spills it to a push ecx slot (or ecx [alpha] at the end), reads blue as movzx ebp byte [colour+2] straight from the parameter and pushes ebp/esi/edi after the alpha clamp; ours keeps alpha in esi, derives blue from ecx and pushes at entry. Find the source order or type of the blue byte read that gives the memory byte load"
@@ -422,7 +422,7 @@ address,name,tried,lead
 0x00626320,eduicbRenderExpander,,
 0x00626b50,eduiMenuRender,,
 0x00627da0,eduiAddTextPickEntEx,,Open inlining case in inlining.md: retail calls eduiMenuAttach (net 66 at weight 1 should inline). The only code difference is that call; everything else follows from it
-0x006287f0,cbgpcfgCopy,,
+0x006287f0,cbgpcfgCopy,the HSV copy as a static helper taking the stage: same code,"Retail saves ebx (menu) and esi (item) and keeps type in edi; ours menu in edi, item in edx. After the GRAD_PICK arm retail still tests type == 8 (falls into cmp edi, 8), where ours jumps past it, and it copies stage into edx inside the arm (mov edx, ecx). VC8 did not thread the second test in retail: the two tests were likely not on one plain local (an else if would thread too)"
 0x0062e9b0,UpdateAnimPacket,"model copied into a local at the top (parameter renamed): frame unchanged, 91.41 to 91.39","Frame 0x10 against 0x14: retail stores paused into model's home slot ([esp+0x24], model lives in EDI) where ours gives paused its own; per stack-frames.md that means model died in the first block in the original (copied into a local at the top). Retail also keeps the zero in ECX (not live across calls: mov byte [esi+0x30], cl) where ours needs EBX, and has an early-return pop run before push ebx. Fix the frame first, then the zero"
 0x0062f520,BlendRootFn,,
 0x0062fbf0,APIDrawCharacterModel,,
