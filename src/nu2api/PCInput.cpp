@@ -2095,13 +2095,13 @@ i32 NuKeyboardOwner::SetMouseCooperative(i32 value) {
     }
     mouse_cooperative = value;
     if (mouse != NULL) {
-        mouse->methods->unacquire(mouse);
+        mouse->Unacquire();
         if (value) {
-            mouse->methods->set_cooperative_level(mouse, PCInputInstance, 5);
+            mouse->SetCooperativeLevel(PCInputInstance, 5);
         } else {
-            mouse->methods->set_cooperative_level(mouse, PCInputInstance, 6);
+            mouse->SetCooperativeLevel(PCInputInstance, 6);
         }
-        mouse->methods->acquire(mouse);
+        mouse->Acquire();
     }
     return previous;
 }
@@ -2120,15 +2120,15 @@ const PC_DI_MOUSE_STATE *NuKeyboardOwner::PollMouse() {
     if ((nu_keyboard_device_flags & 1) || mouse == NULL || !mouse_enabled) {
         return NULL;
     }
-    if (mouse->methods->poll(mouse) < 0) {
-        mouse->methods->acquire(mouse);
+    if (mouse->Poll() < 0) {
+        mouse->Acquire();
         i32 old = mouse_cooperative;
         mouse_cooperative = old == 0;
         SetMouseCooperative(old);
         return NULL;
     }
     PcMouseSampleIndex ^= 1;
-    mouse->methods->get_state(mouse, 20, &PcMouseSamples[PcMouseSampleIndex]);
+    mouse->GetDeviceState(20, &PcMouseSamples[PcMouseSampleIndex]);
     return &PcMouseSamples[PcMouseSampleIndex];
 }
 
@@ -2212,16 +2212,16 @@ u8 *NuKeyboardOwner::PollKeyboard() {
     poll_status = 0;
     if ((nu_keyboard_device_flags & 2) == 0 && device != 0) {
         poll_status = 1;
-        if (device->methods->poll(device) < 0) {
-            if (device->methods->acquire(device) < 0) {
+        if (device->Poll() < 0) {
+            if (device->Acquire() < 0) {
                 memset(nu_keyboard_pages + nu_keyboard_page_index * 0x100, 0, nu_keyboard_owner.key_count);
                 return nu_keyboard_pages + nu_keyboard_page_index * 0x100;
             }
-            device->methods->poll(device);
+            device->Poll();
         }
 
         nu_keyboard_page_index ^= 1;
-        if (device->methods->get_state(device, 0x100, nu_keyboard_pages + nu_keyboard_page_index * 0x100) != 0) {
+        if (device->GetDeviceState(0x100, nu_keyboard_pages + nu_keyboard_page_index * 0x100) != 0) {
             memset(nu_keyboard_pages + nu_keyboard_page_index * 0x100, 0, nu_keyboard_owner.key_count);
             return nu_keyboard_pages + nu_keyboard_page_index * 0x100;
         }
@@ -3280,12 +3280,12 @@ i32 PC_INPUT_RUNTIME::SampleDevice(i32 port, PC_INPUT_RAW_SAMPLE *sample) {
         if (device == NULL) {
             return 0;
         }
-        if (device->methods->poll(device) < 0) {
-            device->methods->acquire(device);
+        if (device->Poll() < 0) {
+            device->Acquire();
             return 0;
         }
         PC_DI_JOYSTICK_STATE state;
-        if (device->methods->get_state(device, 0x110, &state) != 0) {
+        if (device->GetDeviceState(0x110, &state) != 0) {
             return 0;
         }
         /* Each DIJOYSTATE2 axis field is copied by name. */
@@ -4102,9 +4102,9 @@ void NuKeyboardOwner::Shutdown() {
     }
     PC_INPUT_DEVICE *devices = nu_input_state->devices;
     if (device != NULL) {
-        device->methods->unacquire(device);
+        device->Unacquire();
         if (device != NULL) {
-            device->methods->release(device);
+            device->Release();
             device = NULL;
         }
     }
@@ -4113,9 +4113,9 @@ void NuKeyboardOwner::Shutdown() {
     }
     for (i32 index = 4; index < 14; ++index) {
         if (devices[index].device != NULL) {
-            devices[index].device->methods->unacquire(devices[index].device);
+            devices[index].device->Unacquire();
             if (devices[index].device != NULL) {
-                devices[index].device->methods->release(devices[index].device);
+                devices[index].device->Release();
                 devices[index].device = NULL;
             }
         }
@@ -4123,12 +4123,12 @@ void NuKeyboardOwner::Shutdown() {
         devices[index].capabilities_valid = 0;
     }
     if (mouse != NULL) {
-        mouse->methods->unacquire(mouse);
-        mouse->methods->release(mouse);
+        mouse->Unacquire();
+        mouse->Release();
         mouse = NULL;
     }
     if (factory != NULL) {
-        factory->methods->release(factory);
+        factory->Release();
         factory = NULL;
     }
     delete nu_input_state;
@@ -4489,8 +4489,8 @@ extern "C" BOOL __stdcall InputEnumDevices(const PC_DI_INSTANCE *instance, void 
     PC_INPUT_DEVICE *devices = state->devices;
     NuKeyboardDevice *device;
     if (IsXInputProduct(&instance->product)) {
-        i32 port = PcXInputDeviceCount;
-        PcInputSelectedPort = port;
+        PcInputSelectedPort = PcXInputDeviceCount;
+        i32 port = PcInputSelectedPort;
         devices[port].product = instance->product;
         i32 length = (i32)strlen(instance->product_name);
         if (length > 63) {
@@ -4524,58 +4524,56 @@ extern "C" BOOL __stdcall InputEnumDevices(const PC_DI_INSTANCE *instance, void 
         if (type - 20 > 1) {
             return TRUE;
         }
-        if (factory->methods->create_device(factory, instance->instance, &device, NULL) < 0) {
+        if (factory->CreateDevice(instance->instance, &device, NULL) < 0) {
             return TRUE;
         }
         i32 port;
         for (port = 4; port < 10; ++port) {
             if (devices[port].kind == PC_INPUT_DEVICE_NONE) {
-                PC_INPUT_DEVICE *record = &devices[port];
                 if (PcInputSelectedPort == -1) {
                     PcInputSelectedPort = port;
                 }
                 PC_DI_CAPS caps;
                 caps.size = sizeof(caps);
-                HRESULT result = device->methods->get_caps(device, &caps);
-                record->button_count = (i8)caps.buttons;
-                record->capabilities_valid = result == 0;
-                record->pov_count = (u8)caps.povs;
-                record->device = device;
-                record->axis_count = (u8)caps.axes;
-                record->deadzone = 32;
-                record->kind = PC_INPUT_DEVICE_DIRECTINPUT;
-                record->config_dirty = 1;
-                record->product = instance->product;
+                devices[port].capabilities_valid = device->GetCapabilities(&caps) == 0;
+                devices[port].button_count = (i8)caps.buttons;
+                devices[port].pov_count = (u8)caps.povs;
+                devices[port].axis_count = (u8)caps.axes;
+                devices[port].device = device;
+                devices[port].deadzone = 32;
+                devices[port].kind = PC_INPUT_DEVICE_DIRECTINPUT;
+                devices[port].config_dirty = 1;
+                devices[port].product = instance->product;
                 i32 length = (i32)strlen(instance->product_name);
                 if (length > 63) {
                     length = 63;
                 }
-                memset(record->name, 0, 63);
-                PCByteCopy(record->name, instance->product_name, length);
+                memset(devices[port].name, 0, 63);
+                PCByteCopy(devices[port].name, instance->product_name, length);
                 if (NuStrIStr((char *)instance->product_name, "Saitek") != NULL &&
                     (NuStrIStr((char *)instance->product_name, "P2600") != NULL ||
                      NuStrIStr((char *)instance->product_name, "P2900") != NULL)) {
-                    record->button_count -= 2;
+                    devices[port].button_count -= 2;
                 }
-                device->methods->set_format(device, &PcJoystickDataFormat);
-                device->methods->set_cooperative_level(device, PCInputInstance, 9);
-                device->methods->acquire(device);
+                device->SetDataFormat(&PcJoystickDataFormat);
+                device->SetCooperativeLevel(PCInputInstance, 9);
+                device->Acquire();
                 ConfigureJoystickRanges(device);
                 state->BindPreferredConfig(7, port);
                 ++nu_keyboard_owner.device_count;
-                return TRUE;
+                break;
             }
         }
         return TRUE;
     }
-    if (factory->methods->create_device(factory, PcSystemKeyboardId, &nu_keyboard_owner.device, NULL) != 0) {
+    if (factory->CreateDevice(PcSystemKeyboardId, &nu_keyboard_owner.device, NULL) != 0) {
         return TRUE;
     }
     PcKeyboardCapabilities.size = sizeof(PcKeyboardCapabilities);
-    nu_keyboard_owner.device->methods->set_cooperative_level(nu_keyboard_owner.device, PCInputInstance, 22);
-    nu_keyboard_owner.device->methods->set_format(nu_keyboard_owner.device, &PcKeyboardDataFormat);
-    nu_keyboard_owner.device->methods->acquire(nu_keyboard_owner.device);
-    nu_keyboard_owner.device->methods->get_caps(nu_keyboard_owner.device, &PcKeyboardCapabilities);
+    nu_keyboard_owner.device->SetCooperativeLevel(PCInputInstance, 22);
+    nu_keyboard_owner.device->SetDataFormat(&PcKeyboardDataFormat);
+    nu_keyboard_owner.device->Acquire();
+    nu_keyboard_owner.device->GetCapabilities(&PcKeyboardCapabilities);
     state->InitKeyboardProfiles();
     devices[10].device = nu_keyboard_owner.device;
     devices[10].button_count = (i16)PcKeyboardCapabilities.buttons;
@@ -4611,9 +4609,9 @@ void NuKeyboardOwner::RescanDevices() {
     for (i32 port = 4; port < 10; ++port) {
         PC_INPUT_DEVICE *record = &devices[port];
         if (record->device != NULL) {
-            record->device->methods->unacquire(record->device);
+            record->device->Unacquire();
             if (record->device != NULL) {
-                record->device->methods->release(record->device);
+                record->device->Release();
                 record->device = NULL;
             }
         }
@@ -4621,9 +4619,9 @@ void NuKeyboardOwner::RescanDevices() {
         record->capabilities_valid = 0;
     }
     if (nu_keyboard_owner.device != NULL) {
-        nu_keyboard_owner.device->methods->unacquire(nu_keyboard_owner.device);
+        nu_keyboard_owner.device->Unacquire();
         if (nu_keyboard_owner.device != NULL) {
-            nu_keyboard_owner.device->methods->release(nu_keyboard_owner.device);
+            nu_keyboard_owner.device->Release();
             nu_keyboard_owner.device = NULL;
         }
         for (i32 port = 10; port < 14; ++port) {
@@ -4634,9 +4632,9 @@ void NuKeyboardOwner::RescanDevices() {
     }
     device_count = 0;
     PcXInputDeviceCount = 0;
-    factory->methods->enum_devices(factory, 3, InputEnumDevices, NULL, 1);
-    factory->methods->enum_devices(factory, 2, InputEnumDevices, NULL, 1);
-    factory->methods->enum_devices(factory, 4, InputEnumDevices, NULL, 1);
+    factory->EnumDevices(3, InputEnumDevices, NULL, 1);
+    factory->EnumDevices(2, InputEnumDevices, NULL, 1);
+    factory->EnumDevices(4, InputEnumDevices, NULL, 1);
 }
 
 extern "C" void PcInputSavePlayerConfig(i32 player) {
@@ -4940,29 +4938,29 @@ i32 PC_INPUT_RUNTIME::ReadSample(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry, u8 *l
 
 void NuKeyboardOwner::Setup(HWND window, HINSTANCE instance) {
     DirectInput8Create(instance, 0x800, PcDirectInput8AId, (void **)&factory, NULL);
-    factory->methods->create_device(factory, PcSystemMouseId, &mouse, NULL);
+    factory->CreateDevice(PcSystemMouseId, &mouse, NULL);
     PC_DI_CAPS capabilities;
     capabilities.size = sizeof(capabilities);
-    mouse->methods->get_caps(mouse, &capabilities);
+    mouse->GetCapabilities(&capabilities);
     if (capabilities.flags & 1) {
         mouse_axes = capabilities.axes;
         mouse_buttons = capabilities.buttons;
-        mouse->methods->set_cooperative_level(mouse, window, 5);
-        mouse->methods->set_format(mouse, &PcMouseDataFormat);
+        mouse->SetCooperativeLevel(window, 5);
+        mouse->SetDataFormat(&PcMouseDataFormat);
         PC_DI_PROPERTY property;
         property.header.header_size = 16;
         property.header.size = 20;
         property.header.how = 0;
         property.header.object = 0;
         property.data = 0;
-        mouse->methods->set_property(mouse, *(const GUID *)2, &property.header);
+        mouse->SetProperty(*(const GUID *)2, &property.header);
         property.header.size = 20;
         property.header.header_size = 16;
         property.header.object = 0;
         property.header.how = 0;
         property.data = 16;
-        mouse->methods->set_property(mouse, *(const GUID *)1, &property.header);
-        mouse->methods->acquire(mouse);
+        mouse->SetProperty(*(const GUID *)1, &property.header);
+        mouse->Acquire();
     } else {
         mouse_axes = 0;
         mouse_buttons = 0;
@@ -4971,9 +4969,9 @@ void NuKeyboardOwner::Setup(HWND window, HINSTANCE instance) {
     PcInput_EnableKeyboards(NULL, 0);
     device_count = 0;
     PcXInputDeviceCount = 0;
-    factory->methods->enum_devices(factory, 3, InputEnumDevices, NULL, 1);
-    factory->methods->enum_devices(factory, 2, InputEnumDevices, NULL, 1);
-    factory->methods->enum_devices(factory, 4, InputEnumDevices, NULL, 1);
+    factory->EnumDevices(3, InputEnumDevices, NULL, 1);
+    factory->EnumDevices(2, InputEnumDevices, NULL, 1);
+    factory->EnumDevices(4, InputEnumDevices, NULL, 1);
     nu_keyboard_owner.rescan_interval = 0.2f;
     nu_keyboard_owner.rescan_timer = 0.2f;
     PcInputSelectedPort = -1;
