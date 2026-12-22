@@ -794,9 +794,9 @@ static void NewCharacterIdle(GAMEOBJECT *object, i32 default_idle) {
         do {
             object->idle_animation = (i16)candidates[count > 1 ? qrand() / (65535 / count + 1) : 0];
         } while (count > 1 && object->idle_animation == object->previous_idle_animation);
+        repetitions = 1;
         info = object->character_model->animation_configs[object->idle_animation];
         minimum = info->minimum_repetitions;
-        repetitions = 1;
         if (minimum > 0) {
             maximum = info->maximum_repetitions;
             repetitions = minimum;
