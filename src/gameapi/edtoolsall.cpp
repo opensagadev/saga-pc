@@ -3606,20 +3606,22 @@ i32 eduicbRenderColourSlider(eduimenu_s *unused_menu, eduiitem_s *item, i32 x, i
     EduiPrintAlignedText(edui_font, (x + 116) << 4, (y << 3) + baseline, 64, slider->base.format, (i32)slider->base.value);
     u32 colour = slider->red + (slider->green << 8) + (slider->blue << 16);
     y += height;
-    EduiDrawGradientSpan(x, y, width, height, 0.0f, 1.0f, 0xff000000, colour);
+    i32 span_width = width;
+    EduiDrawGradientSpan(x, y, span_width, height, 0.0f, 1.0f, 0xff000000, colour);
     if (edui_donotdraw == 0) {
-        NuRndrLine2di((i32)(slider->base.normalized_value * width + (x + 1)) << 4, y << 3,
-                      (i32)(slider->base.normalized_value * width + (x + 1)) << 4, (y + height - 1) << 3, item->colours[item->highlighted],
+        NuRndrLine2di((i32)(slider->base.normalized_value * span_width + (x + 1)) << 4, y << 3,
+                      (i32)(slider->base.normalized_value * span_width + (x + 1)) << 4, (y + height - 1) << 3,
+                      item->colours[item->highlighted], uimtls[0]);
+    }
+    if (edui_donotdraw == 0) {
+        NuRndrLine2di((i32)(slider->base.normalized_value * span_width + x) << 4, y << 3,
+                      (i32)(slider->base.normalized_value * span_width + x) << 4, (y + height - 1) << 3, item->colours[item->highlighted],
                       uimtls[0]);
     }
     if (edui_donotdraw == 0) {
-        NuRndrLine2di((i32)(slider->base.normalized_value * width + x) << 4, y << 3, (i32)(slider->base.normalized_value * width + x) << 4,
-                      (y + height - 1) << 3, item->colours[item->highlighted], uimtls[0]);
-    }
-    if (edui_donotdraw == 0) {
-        NuRndrLine2di((i32)(slider->base.normalized_value * width + (x - 1)) << 4, y << 3,
-                      (i32)(slider->base.normalized_value * width + (x - 1)) << 4, (y + height - 1) << 3, item->colours[item->highlighted],
-                      uimtls[0]);
+        NuRndrLine2di((i32)(slider->base.normalized_value * span_width + (x - 1)) << 4, y << 3,
+                      (i32)(slider->base.normalized_value * span_width + (x - 1)) << 4, (y + height - 1) << 3,
+                      item->colours[item->highlighted], uimtls[0]);
     }
     return height * 2;
 }
