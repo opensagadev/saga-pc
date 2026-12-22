@@ -336,8 +336,9 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
         } else {
             definitions->AddDefinition("LIGHTMAP_UVSET", uv_names[descriptor->texture_unit_count - 1], 1);
         }
-        if (!PcWindowOptions.usehires ||
-            (filter->variant == 0 && (filter->descriptor->flags & 0x80000000) && (filter->descriptor->flags & 0x800000))) {
+        bool smooth = !PcWindowOptions.usehires ||
+                      (filter->variant == 0 && (filter->descriptor->flags & 0x80000000) && (filter->descriptor->flags & 0x800000));
+        if (smooth) {
             definitions->AddDefinition("LIGHTMAP_STAGE", "LIGHTMAP_SMOOTH", 0);
         } else {
             definitions->AddDefinition("LIGHTMAP_STAGE", "LIGHTMAP_DIRECTIONAL", 0);
