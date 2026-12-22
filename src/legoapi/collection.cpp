@@ -402,7 +402,7 @@ extern "C" void Collection_Draw(COLLECTION_BUILD *collection, f32 x, f32 y, f32 
     }
     f32 py = (f32)(y - (rows - 1) * dy * .5);
     const f32 first_x = (f32)(x - (columns - 1) * dx * .5);
-    for (i32 row = 0; row < rows; ++row) {
+    for (i32 row = 0; row < rows; ++row, py += dy) {
         f32 px = first_x;
         for (i32 col = 0; col < columns; ++col, px += dx) {
             const i32 index = row * columns + col;
@@ -415,19 +415,22 @@ extern "C" void Collection_Draw(COLLECTION_BUILD *collection, f32 x, f32 y, f32 
                     f32 opacity = 1.0f;
                     i32 model_index;
                     if (models != NULL && InModelList(models, id, &model_index) != 0) {
-                        if (model_index == 0) {
-                            frame = LEGOOBJ_ICON_FRAME_BLUE;
-                            opacity =
-                                (f32)(NuTrigTable[((i32)(GlobalTimer.time_elapsed_mod_seconds * 65536.0) >> 1) & 0x7fff] * .125 + .375);
-                        } else if (model_index == 1) {
-                            frame = LEGOOBJ_ICON_FRAME_GREEN;
-                            opacity =
-                                (f32)(NuTrigTable[((i32)(GlobalTimer.time_elapsed_mod_seconds * 65536.0) >> 1) & 0x7fff] * .125 + .375);
-                        } else {
-                            opacity = .25f;
-                        }
                         if (hide_selected != 0) {
                             continue;
+                        }
+                        i32 other_model = 0;
+                        if (model_index == 0) {
+                            frame = LEGOOBJ_ICON_FRAME_BLUE;
+                        } else if (model_index == 1) {
+                            frame = LEGOOBJ_ICON_FRAME_GREEN;
+                        } else {
+                            other_model = 1;
+                        }
+                        if (other_model != 0) {
+                            opacity = .25f;
+                        } else {
+                            opacity =
+                                (f32)(NuTrigTable[((i32)(GlobalTimer.time_elapsed_mod_seconds * 65536.0) >> 1) & 0x7fff] * .125 + .375);
                         }
                     }
                     if (Collection_Got(id) == 0) {
@@ -437,21 +440,21 @@ extern "C" void Collection_Draw(COLLECTION_BUILD *collection, f32 x, f32 y, f32 
                     opacity *= alpha;
                     if (opacity > 0.0f) {
                         u32 neighbours = 0;
-                        for (i32 i = 0; i != 2; ++i) {
-                            const i32 cx = selected_x[i];
-                            if (cx != -1) {
-                                const i32 cy = selected_y[i];
-                                if (cy != -1) {
-                                    if ((col == cx && (row == cy - 1 || row == cy + 1)) ||
-                                        (row == cy && (col == cx - 1 || col == cx + 1))) {
-                                        neighbours |= 1;
-                                    } else if ((col == cx - 1 && row == cy - 1) || (col == cx - 1 && row == cy + 1) ||
-                                               (col == cx + 1 && row == cy - 1) || (col == cx + 1 && row == cy + 1)) {
-                                        neighbours |= 2;
-                                    } else if ((col == cx && (row == cy - 2 || row == cy + 2)) ||
-                                               (row == cy && (col == cx - 2 || col == cx + 2))) {
-                                        neighbours |= 4;
-                                    }
+                        for (i32 i = 0; i < 2; ++i) {
+                            if (selected_x[i] != -1 && selected_y[i] != -1) {
+                                if (col == selected_x[i] && (row == selected_y[i] - 1 || row == selected_y[i] + 1)) {
+                                    neighbours |= 1;
+                                } else if (row == selected_y[i] && (col == selected_x[i] - 1 || col == selected_x[i] + 1)) {
+                                    neighbours |= 1;
+                                } else if ((col == selected_x[i] - 1 && row == selected_y[i] - 1) ||
+                                           (col == selected_x[i] - 1 && row == selected_y[i] + 1) ||
+                                           (col == selected_x[i] + 1 && row == selected_y[i] - 1) ||
+                                           (col == selected_x[i] + 1 && row == selected_y[i] + 1)) {
+                                    neighbours |= 2;
+                                } else if (col == selected_x[i] && (row == selected_y[i] - 2 || row == selected_y[i] + 2)) {
+                                    neighbours |= 4;
+                                } else if (row == selected_y[i] && (col == selected_x[i] - 2 || col == selected_x[i] + 2)) {
+                                    neighbours |= 4;
                                 }
                             }
                         }
@@ -467,7 +470,6 @@ extern "C" void Collection_Draw(COLLECTION_BUILD *collection, f32 x, f32 y, f32 
                 }
             }
         }
-        py += dy;
     }
 }
 
