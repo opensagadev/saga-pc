@@ -1019,7 +1019,6 @@ static void GizFlowConfigAction(NUFPAR *parser) {
     GIZACTIONDEF *definition;
     FLOWBOXACTION *action;
     i32 count;
-    char *parameter_text;
 
     if (load_flowbox == NULL) {
         return;
@@ -1039,16 +1038,14 @@ static void GizFlowConfigAction(NUFPAR *parser) {
         if (action == NULL) {
             continue;
         }
-        action->next = NULL;
-        action->parameters = NULL;
-        action->parameter_count = 0;
-        action->definition = NULL;
+        memset(action, 0, sizeof(*action));
         if (previous != NULL) {
             previous->next = action;
         } else {
             load_flowbox->data = action;
         }
         action->definition = definition;
+        previous = action;
         count = 0;
         while (NuFParGetWord(parser)) {
             if (NuStrCmp(parser->word_buffer_ptr, "\\") == 0) {
@@ -1061,13 +1058,11 @@ static void GizFlowConfigAction(NUFPAR *parser) {
             action->parameters = (char **)GizmoBufferAlloc(load_buff, load_endbuff, count * sizeof(char *));
             if (action->parameters != NULL) {
                 action->parameter_count = count;
-                parameter_text = parameters[0];
-                for (i = 0; i < count; ++i, parameter_text += sizeof(parameters[0])) {
-                    action->parameters[i] = GizFlowCopyString(parameter_text, load_buff, load_endbuff);
+                for (i = 0; i < count; ++i) {
+                    action->parameters[i] = GizFlowCopyString(parameters[i], load_buff, load_endbuff);
                 }
             }
         }
-        previous = action;
     }
 }
 
