@@ -450,16 +450,14 @@ f32 GetHoverPosY(GAMEOBJECT *object) {
 
 f32 GetVehicleHoverHeight(GAMEOBJECT *object, f32 *separation_offset) {
     f32 height;
-    f32 combined_height;
+    f32 offset;
     f32 combined_radius;
     f32 outer_distance;
     f32 distance;
     f32 blend;
-    f32 offset;
     f32 correction;
     f32 adjusted_height;
     i32 separate;
-    i32 hoth_battle;
 
     if (object->hover_height_override != MoveSplineRunSpeedSentinel) {
         height = object->hover_height_override;
@@ -472,21 +470,24 @@ f32 GetVehicleHoverHeight(GAMEOBJECT *object, f32 *separation_offset) {
         }
     }
 
-    if (WORLD->current_level != SPEEDERCHASEA_LDATA) {
-        separate = (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && Player[0] != NULL &&
-                   (Player[0]->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0 &&
-                   ((Player[0]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 ||
-                    Player[0]->player.character_context == CHARACTER_CONTEXT_DROP_OUT) &&
-                   Player[1] != NULL && (Player[1]->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0 &&
-                   ((Player[1]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 ||
-                    Player[1]->player.character_context == CHARACTER_CONTEXT_DROP_OUT);
-    } else {
-        separate = disable_narrow_socks == 0 && object->player_index != -1 && object->movement_spline_position.spline == NULL &&
-                   Player[0] != NULL && Player[0]->player.takeover_source != NULL && Player[0]->id == id_SPEEDERBIKE && Player[1] != NULL &&
-                   Player[1]->player.takeover_source != NULL && Player[1]->id == id_SPEEDERBIKE;
+    separate = 0;
+    if (WORLD->current_level == SPEEDERCHASEA_LDATA) {
+        if (disable_narrow_socks == 0 && object->player_index != -1 && object->movement_spline_position.spline == NULL &&
+            Player[0] != NULL && Player[0]->player.takeover_source != NULL && Player[0]->id == id_SPEEDERBIKE && Player[1] != NULL &&
+            Player[1]->player.takeover_source != NULL && Player[1]->id == id_SPEEDERBIKE) {
+            separate = 1;
+        }
+    } else if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && Player[0] != NULL &&
+               (Player[0]->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0 &&
+               ((Player[0]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 ||
+                Player[0]->player.character_context == CHARACTER_CONTEXT_DROP_OUT) &&
+               Player[1] != NULL && (Player[1]->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0 &&
+               ((Player[1]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 ||
+                Player[1]->player.character_context == CHARACTER_CONTEXT_DROP_OUT)) {
+        separate = 1;
     }
     if (separate) {
-        combined_height = (f32)((Player[1]->bounds_half_height + Player[0]->bounds_half_height) * 0.6000000238418579);
+        offset = (f32)((Player[1]->bounds_half_height + Player[0]->bounds_half_height) * 0.6000000238418579);
         combined_radius = Player[1]->bounds_radius + Player[0]->bounds_radius;
         outer_distance = (f32)(NuTimeBarColumnStep * combined_radius);
         combined_radius = combined_radius * combined_radius;
@@ -499,7 +500,7 @@ f32 GetVehicleHoverHeight(GAMEOBJECT *object, f32 *separation_offset) {
         } else {
             blend = 0.0f;
         }
-        offset = blend * combined_height;
+        offset = blend * offset;
         adjusted_height = height - offset;
         if (adjusted_height < offset) {
             correction = offset - adjusted_height;
@@ -507,23 +508,25 @@ f32 GetVehicleHoverHeight(GAMEOBJECT *object, f32 *separation_offset) {
             correction = 0.0f;
         }
         if (object == Player[0]) {
-            adjusted_height = height + offset;
+            height += offset;
             if (separation_offset != NULL) {
                 *separation_offset = offset;
             }
-        } else if (separation_offset != NULL) {
-            *separation_offset = -offset;
+        } else {
+            height -= offset;
+            if (separation_offset != NULL) {
+                *separation_offset = -offset;
+            }
         }
-        height = correction + adjusted_height;
+        height += correction;
     } else if (separation_offset != NULL) {
         *separation_offset = 0.0f;
     }
-    hoth_battle = 0;
     if (WORLD->current_level == HOTHBATTLEA_LDATA && (TerLayer[object->ground_layer].flags & 1) != 0) {
-        height = 0.0f;
-        hoth_battle = 1;
+        getvehiclehoverheight_hothbattlehack = 1;
+        return 0.0f;
     }
-    getvehiclehoverheight_hothbattlehack = hoth_battle;
+    getvehiclehoverheight_hothbattlehack = 0;
     return height;
 }
 
