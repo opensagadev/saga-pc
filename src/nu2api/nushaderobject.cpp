@@ -81,7 +81,7 @@ extern "C" i32 NuShaderObjectGetHardwareVertexProcessing(void) {
     return PCDeviceHardwareVertexProcessingPC;
 }
 
-// The constructor lets a returned colour be built in the caller's local, as retail does.
+// The constructor lets a returned colour be built in the local of the caller.
 struct PCShaderColour : NUVEC4 { // size 0x10
 
     PCShaderColour() {

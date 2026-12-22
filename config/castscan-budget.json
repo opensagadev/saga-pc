@@ -6,9 +6,9 @@
     "null-pointer": 2,
     "view-type": 37,
     "duplicate-type": 40,
-    "layout-compatible": 44,
+    "layout-compatible": 47,
     "unprototyped-argument": 0,
-    "other": 8,
+    "other": 9,
     "size-literal": 4
   },
   "report": [

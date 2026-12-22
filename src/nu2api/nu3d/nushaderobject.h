@@ -48,7 +48,6 @@ extern "C" {
         i32 GetRegisterIndex();
         PC_SHADER_PARAMETER_LOCAL *GetNext();
         void SetNext(PC_SHADER_PARAMETER_LOCAL *parameter);
-        PC_SHADER_PARAMETER_LOCAL *fun_007421b0();
         void SetMatrixValue(i32 first_element, const f32 *values);
         void SetElementValues(i32 index, const f32 *values);
         i32 IsBound();
