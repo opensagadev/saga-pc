@@ -94,7 +94,7 @@ address,name,tried,lead
 0x0047dce0,Hub_DrawPanel,,
 0x0047e7b0,?HubUpdateSelectMode@@YAXXZ,confirm arm as if (!lost_temple) with the lost temple arm second: 94.80 to 85.11,"Retail tests lost_temple, pushes the four PlaySfx(0x30) arguments once, then branches to two separate calls (the lost temple arm keeps its own tail and epilogue); ours hoists the whole call above the test. Find what keeps VC8 from merging the two calls (only one symbol at 0x547930, so no folded twin)"
 0x00480760,Indy_PrepareJump,"RUN_UP flags test as two ifs (flags & 2 with the distance test and break, then a second if flags & 2 == 0 zeroing the distance), as retail retests cl after the distance compare: distance 2 to 0, 99.13 to 96.70, kept; the same with a u8 local for the masked flags: distance 3 (threaded again)","Registers: the second & 2 makes the constant 2 win BL across the function (mov bl, 2 / test bl, cl), where retail keeps 4 in EBX (mov ebx, 4 / cmp eax, ebx) and tests 2 as an immediate. Retail has the retest without the extra constant weight: look for a spelling of one of the other & 2 tests (lines with destination->runtime_flags & 2) that drops a use"
-0x00481f00,Ledges_Draw,,
+0x00481f00,Ledges_Draw,,"One spot: retail pops the NuMtxSetRotationY and NuMtxTranslate arguments (add esp, 0x10) before the NuSpecialDrawAt call and pops its own 8 after, ours one add esp, 0x18: a block boundary in front of NuSpecialDrawAt (control-flow.md, stack cleanup not merged: the call stood in two arms that VC8 merged). No branch is left in retail, so the two arms were identical"
 0x00483190,DrawStatusTextFraction,,
 0x00483c70,InitStatusScreen,bonus time trial tests read Game.area_save[area].challenge_trial_time directly instead of p->previous_best_time (14 to 9); minikit loop indexes Game.level_save[level] with a level local read after the area_save increment instead of a cached LEVELSAVE pointer (9 to 3); true hero percent if tests the flag == 0 first as in Android (3 same but block order now matches); no change: u64 total local for the 4000000000 test; worse: completed_episode hoisted to function scope (4 or 5); worse: wrapping the rest of the function in if status_flags == 2 with the reset in the else (7),left: register allocation only. Ours keeps a zero constant register (ebp) through the whole function where retail drops its zero register (ebx) once area is loaded and keeps -1 in ebp instead; the extra retail branch is the u64 >= 4000000000 test done as cmp hi with a zero register (ja jb jae) where ours folds it to jne. Look for a source difference that shifts zero versus -1 constant weight
 0x004857d0,AddStatusMiniKitParts,,
@@ -113,8 +113,8 @@ address,name,tried,lead
 0x00498a40,PreResetCode,,
 0x00498d40,ForceTowardsMid,,
 0x00499610,VehicleCollisionCode,,
-0x00499ca0,CurrentStart,,
-0x0049a260,MovePlayer_CIRCLE,,
+0x00499ca0,CurrentStart,index in the first socks read: 96.35 to 87.12; the field in the second: 71.03; i16 index: 88.64; i8 index: 80.00,"Retail multiplies index by 0x13c twice (mov eax, ecx / imul eax for the current_speed == 0 test, imul ecx again for the copy after the inlined TwistLevel), keeping the socks base in edx; ours computes the offset once. The two subscripts are not one expression in retail, yet neither the field nor the local in both, nor a narrow index, gives it"
+0x0049a260,MovePlayer_CIRCLE,,"Tail layout: retail's input arm jumps to the one ForceTowardsMid call after the movement-direction arm, and retail duplicates the two SeekValF calls into the drop-in arm (stores through [esi+0xf18] directly); ours copies ForceTowardsMid into the input arm and lets the drop-in arm fall into a shared SeekValF tail through the &target_velocity register (ebx; retail ebp). Also ebx/ebp swapped for character_data and the zero. Look at the drop-in arm: a return of its own after the SeekValF pair would explain retail's copy"
 0x0049ad90,LoopCode,,
 0x0049b330,TurnCode,,
 0x0049b9d0,?VehicleLaunch@@YAXPAUgameobject_s@@@Z,run_speed * 0.5 * (1.0 - time) operand swap: same code; f32 speed local for run_speed: 94.73 to 93.81,"retail evaluates run_speed * 0.5 before 1.0 - time in the case 2 velocity blend; ours evaluates 1.0 - time first. Commutative swaps are normalized, so look for a type or cast difference that makes the run_speed subtree heavier"
@@ -231,10 +231,10 @@ address,name,tried,lead
 0x00555a70,GizSpinner_GetBestBoltTarget,,
 0x005568e0,GizSpinners_Update,,
 0x0055eaa0,Player_ToggleCharacter,,"One spot (players.cpp extra-toggle test): retail ends the Cheats_CheckFlags(CHEAT_EXTRA_TOGGLE) arm with jmp into the Collection_Got arm's shared add esp,4 / test eax / je continue tail (cross-jumped); ours keeps its own tail as jne floor-test / jmp continue. Look for a form where both calls end the same statement shape (both as the last term of an || that continues), or a goto-free merge VC8 cross-jumps"
-0x0055f470,WorldInfo_ReArrangeBuffers,,
+0x0055f470,WorldInfo_ReArrangeBuffers,(u32)EDITBUFFERENDSIZE in the second end computation: same code,"One spot: retail adds EDITBUFFERENDSIZE from memory (add eax, [size]) in the swap after the single-buffer branch, ours loads it into EDX first (the register single_buffer's dl came from); the first branch already subtracts from memory in both"
 0x00560b60,AddGameMsg,,
 0x00565230,GameDisplaySettings,,
-0x00567800,GizmoBlowupBlowup,,
+0x00567800,GizmoBlowupBlowup,,"Registers and frame: retail holds the constant 1 in EDI from the burst test on (mov edi, 1 in both arms of burst != NULL, then or [..], edi / and eax, edi / mov [esp+0x14], edi) and re-reads type from blowup->type (+0xa4) instead of keeping it in EBP; retail also zero-initialises one more stack local at entry. The 1 has more weighted uses in retail: destroyed, effect_flags and pending stores; look for a flag local that retail keeps in memory"
 0x0056b160,GizmoBlowupBurstDraw,,
 0x0056b8f0,LedgeTerrain_MoveCode,,
 0x0056e710,UpdateExplosion_Generic,,
@@ -424,11 +424,11 @@ address,name,tried,lead
 0x00626b50,eduiMenuRender,,
 0x00627da0,eduiAddTextPickEntEx,,Open inlining case in inlining.md: retail calls eduiMenuAttach (net 66 at weight 1 should inline). The only code difference is that call; everything else follows from it
 0x006287f0,cbgpcfgCopy,,
-0x0062e9b0,UpdateAnimPacket,,"Frame 0x10 against 0x14: retail stores paused into model's home slot ([esp+0x24], model lives in EDI) where ours gives paused its own; per stack-frames.md that means model died in the first block in the original (copied into a local at the top). Retail also keeps the zero in ECX (not live across calls: mov byte [esi+0x30], cl) where ours needs EBX, and has an early-return pop run before push ebx. Fix the frame first, then the zero"
+0x0062e9b0,UpdateAnimPacket,"model copied into a local at the top (parameter renamed): frame unchanged, 91.41 to 91.39","Frame 0x10 against 0x14: retail stores paused into model's home slot ([esp+0x24], model lives in EDI) where ours gives paused its own; per stack-frames.md that means model died in the first block in the original (copied into a local at the top). Retail also keeps the zero in ECX (not live across calls: mov byte [esi+0x30], cl) where ours needs EBX, and has an early-return pop run before push ebx. Fix the frame first, then the zero"
 0x0062f520,BlendRootFn,,
 0x0062fbf0,APIDrawCharacterModel,,
 0x00631940,FmvOpen,,
-0x00631c30,FmvFrame,,
+0x00631c30,FmvFrame,,"One spot: retail pops FmvDecode's arguments (add esp, 0xc) before FmvDraw, ours merges the cleanup: a block boundary in front of FmvDraw (control-flow.md, stack cleanup not merged between two consecutive calls)"
 0x00632790,?RadFmvCreateTiled@@YAPAURADFMV_IMAGE@@PAURADFMV_CONTEXT@@IIII@Z,,
 0x006335e0,?AddThing@ThingManager@@UAEXPAVBaseThing@@@Z,,
 0x00633b60,?cbEdTimingSelect@ThingManager@@SAXPAUeduimenu_s@@PAUeduiitem_s@@I@Z,,
