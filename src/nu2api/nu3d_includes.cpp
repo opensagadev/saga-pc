@@ -19828,7 +19828,8 @@ extern "C" {
                     i16 zero_index = (i16)NuQFntEncodeUnicodeChar(font, 0x30);
                     VUFNTCHAR *zero = &font->glyphs[zero_index];
                     f32 digit_width = zero->width * *font->x_scale;
-                    left = (digit_width - glyph_width) + x;
+                    f32 offset = digit_width - glyph_width;
+                    left = offset + x;
                     right = left + glyph_width;
                     glyph_width = digit_width;
                 } else {
