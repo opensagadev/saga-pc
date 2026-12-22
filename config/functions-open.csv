@@ -120,7 +120,7 @@ address,name,tried,lead
 0x0049c080,TakeHitCode,positive || chain for the die-air kill test: same code; hearts tail after the switch with break and default return: same code; whole kill block after the switch with the goto label there: same code. VC8 lays these blocks out the same whatever the source order,"retail jumps from each die-air test to the kill block (fstp st(1) then jmp) and falls through to the next test, and puts the BonusArea else arm plus the ReleaseHearts join after the take-hit case; ours falls through into the kill block. Look for what makes VC8 treat the kill block as a jump target (a second predecessor, or a different compare form per test)"
 0x0049ca80,ObjOpponent,,"Frame 0x24 against 0x28 and the zero: ours keeps 0 in EBX for the whole function (xor ebx, ebx at entry, stores and compares with ebx) where retail stores immediates and has no zero register, which frees EBX and shifts every later register (retail pushes EBP late for a loop value). The zero has a few more weighted uses in ours; look for a zero store or compare that retail does not have or makes in another block"
 0x0049e370,?StartBlock@@YAHPAUgameobject_s@@@Z,,
-0x0049f630,MakeThrowVector,"a named f32 for the NuVecXZDist result, and time = NuVecXZDist(...); time = time / speed: same code",One spot: after the loop retail stores the NuVecXZDist result into time's slot and reloads it before fdiv speed (fstp [time] / fld [time]); ours divides the returned value directly. NuVecXZDist returns f32 in both declarations. Inside the loop the NuVecMag division is direct in both
+0x0049f630,MakeThrowVector,"a named f32 for the NuVecXZDist result, and time = NuVecXZDist(...); time = time / speed: same code","One spot: after the loop retail stores the NuVecXZDist result into time's slot and reloads it before fdiv speed; ours divides the returned value directly. x87.md (a store and reload right after a call): the result assigned to one variable and copied to a second that has another definition, e.g. distance = NuVecXZDist(...) copied or divided into time, which the loop also assigns"
 0x0049f780,?GetBladeJoints@@YAHPAUgameobject_s@@HQAHPAH@Z,Tried with GameObjectStuffAfterAnimation: ternary streak_blade default; split guard; joint local; no data local; *streak_blade index; parameter copies; parameter order; permute2 natural and unnatural 17 minutes: object stays 43 against joint temporary 42 (c2trace registers).,Retail has object ecx and blade/joint eax: needs object priority at most 42 (one point) or the joint temporary at least 44; object loses only in the streak_blade NULL blocks (pressure 2 and 1).
 0x0049fa50,?LightSabreStreakCode@@YAXPAUgameobject_s@@HH@Z,,
 0x004a0bc0,?JediLightCode@@YAXPAUgameobject_s@@@Z,,
@@ -180,7 +180,7 @@ address,name,tried,lead
 0x00506490,instNuGCutSceneServiceLoad,"a void *pending local tested instead of buffer.void_ptr: 98.01 to 95.19 (buffer_end then comes from the register); buffer tested before pending_stream is cleared, with the clear written in the return arm and after it: 98.01 to 98.39, group C to D","Order only: retail pops ebx (the dead divisor 10) after the pending_stream = NULL store, ours before it; esi pops after the test in both. Another placement of the clear relative to the test (one shared store before the je) would also explain it"
 0x00506880,CutSceneCameraSysUpdate,,
 0x00506e40,CutSceneLocatorLookAtUpdate,,
-0x00507c50,instNuGCutLocatorUpdate,,
+0x00507c50,instNuGCutLocatorUpdate,"a CUT_LOAD_LOCATOR_TYPE *types local for system->types, and no type local at all (system->types[locator->type_index] written at each use): same code","Registers: retail keeps locator in esi and the type address in edx (loads system->types before locator), ours the type address in esi and locator in edx, which moves every type and locator access. The type copy is propagated either way, so locator needs more weight than the type expression: more references of locator or fewer of the type in the original"
 0x005080f0,instNuGCutSceneCleanUp,,
 0x00508340,instNuGCutSceneUpdate,,
 0x0050b9a0,UpdateSaveSlots,,
@@ -285,7 +285,7 @@ address,name,tried,lead
 0x005b2380,Movies_ConfigureList,,
 0x005b65a0,NuMtxAlignZ,,
 0x005c0530,NuMtxMulnVU0,,
-0x005c13c0,RenderPostASin,,
+0x005c13c0,RenderPostASin,,"x87 order: retail loads the double -1.0 of the unknown_b MAX above the jne of the inner MIN and reuses it from the stack (fld st(3) / fcomp st(1)), ours loads it inside the MAX (fld qword / fcom / fstp). lessons on literal use counts: the hoist wants more uses of that double -1.0 before arms merge, e.g. the clamp written as two statements as unknown_c is, with -1.0 in both"
 0x005c1880,@NuQuatMulAligned@12,,
 0x005c3da0,PostBlur7x7High,,
 0x005c4550,PostBlur7x7Direct,,
@@ -342,7 +342,7 @@ address,name,tried,lead
 0x005e9d90,NuAnimBuffEvaluate_3,,
 0x005eb250,NuQFntPrintCharW,,
 0x005ec760,NuRndrHighResScreenGrab,,
-0x005ee110,drawPortalRectangle,,
+0x005ee110,drawPortalRectangle,,"Store order only: retail stores the 24 coordinates strictly in address order (x, y, z of each vertex, an fxch before nearly every store, 12 more instructions); ours groups the stores of one value (max_y to vertices 1 and 2, max_x to 3, 4, 5, 6) to save exchanges. Both round each value through one slot. Something in retail keeps VC8 from reordering the stores: a different statement order or the stores going through another access path"
 0x005ee750,clipPartialPortal,,
 0x005ef1d0,NuReadGraphicsData,,
 0x005ef490,NuGScnReadForMultiRender,,
@@ -513,7 +513,7 @@ address,name,tried,lead
 0x006cc360,?Process@EdManScale@@UAEHAAUEdInputContext@@AAUClassObjectList@@@Z,,
 0x006cd370,?DistanceToObject@EdClassInterface@@UAEMAAUVuVec@@PAXPAPAVEdRef@@@Z,,
 0x006ce2b0,?Smooth@SplineKnot@@QAEXXZ,"The two drop tests as spline->DropPoint(after) and DropPoint(before), as Android: same code, kept",x87 order only: retail computes after.x/z and before.x/z through extra stack copies (fst to the before/after slots) and keeps 10.0 loaded across both drop tests; read the operand order rules in x87.md for the centre +/- step sums
-0x006d0240,?Save@LevelEditor@@QAEHXZ,,
+0x006d0240,?Save@LevelEditor@@QAEHXZ,,"Registers: retail keeps this in ebp, ours in ebx (registers.md, EBX against EBP), and the other callee-saved roles follow; every this access differs by register only"
 0x006d0a40,?ProcessMenu@PropertyTool@@QAEHAAUEdInputContext@@@Z,,
 0x006d0fe0,?SerialiseObjects@EdRegistry@@QAEXAAVEdStream@@PAU1@@Z,,
 0x006d2a20,?Process@CursorTool@@UAEHAAUEdInputContext@@@Z,,
