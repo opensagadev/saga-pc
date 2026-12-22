@@ -2031,47 +2031,44 @@ extern "C" {
 
     static void DrawSelectedSock(SOCKSYS *system, i32 radius, SOCKPOSITION *position, i32 mode, i32 count) {
         SOCK *sock;
-        __declspec(align(16)) NUVEC4 a;
-        __declspec(align(16)) NUVEC4 b;
-        __declspec(align(16)) NUVEC4 c;
-        __declspec(align(16)) NUVEC4 d;
-        __declspec(align(16)) NUVEC difference;
-        __declspec(align(16)) NUVEC other;
+        __declspec(align(16)) NUVEC4 corners[4];
+        __declspec(align(16)) NUVEC4 difference;
+        __declspec(align(16)) NUVEC4 other;
         i32 i;
         i32 end;
         if (position->sock_index == -1 || mode != 5) {
             return;
         }
         sock = &system->socks[position->sock_index];
-        a.xyz = sock->a->pts[0];
-        b.xyz = sock->b->pts[0];
-        c.xyz = sock->c->pts[0];
-        d.xyz = sock->d->pts[0];
-        ChrisVuVecAdd(*(NUVEC4 *)&difference, b, c);
-        ChrisVuVecSub(*(NUVEC4 *)&difference, *(NUVEC4 *)&difference, a);
-        ChrisVuVecSub(*(NUVEC4 *)&difference, *(NUVEC4 *)&difference, d);
-        ChrisVuVecLength(*(NUVEC4 *)&difference);
-        ChrisVuVecAdd(*(NUVEC4 *)&other, b, a);
-        ChrisVuVecSub(*(NUVEC4 *)&other, *(NUVEC4 *)&other, c);
-        ChrisVuVecSub(*(NUVEC4 *)&other, *(NUVEC4 *)&other, d);
-        ChrisVuVecLength(*(NUVEC4 *)&other);
+        corners[0].xyz = sock->a->pts[0];
+        corners[1].xyz = sock->b->pts[0];
+        corners[2].xyz = sock->c->pts[0];
+        corners[3].xyz = sock->d->pts[0];
+        ChrisVuVecAdd(difference, corners[1], corners[2]);
+        ChrisVuVecSub(difference, difference, corners[0]);
+        ChrisVuVecSub(difference, difference, corners[3]);
+        ChrisVuVecLength(difference);
+        ChrisVuVecAdd(other, corners[1], corners[0]);
+        ChrisVuVecSub(other, other, corners[2]);
+        ChrisVuVecSub(other, other, corners[3]);
+        ChrisVuVecLength(other);
         i = position->segment - (count >> 1) * radius;
         end = i + radius * count;
         for (; i < end; ++i) {
-            __declspec(align(16)) NUVEC difference;
-            __declspec(align(16)) NUVEC other;
-            a.xyz = sock->a->pts[i];
-            b.xyz = sock->b->pts[i];
-            c.xyz = sock->c->pts[i];
-            d.xyz = sock->d->pts[i];
-            ChrisVuVecAdd(*(NUVEC4 *)&difference, b, c);
-            ChrisVuVecSub(*(NUVEC4 *)&difference, *(NUVEC4 *)&difference, a);
-            ChrisVuVecSub(*(NUVEC4 *)&difference, *(NUVEC4 *)&difference, d);
-            ChrisVuVecLength(*(NUVEC4 *)&difference);
-            ChrisVuVecAdd(*(NUVEC4 *)&other, b, a);
-            ChrisVuVecSub(*(NUVEC4 *)&other, *(NUVEC4 *)&other, c);
-            ChrisVuVecSub(*(NUVEC4 *)&other, *(NUVEC4 *)&other, d);
-            ChrisVuVecLength(*(NUVEC4 *)&other);
+            __declspec(align(16)) NUVEC4 difference;
+            __declspec(align(16)) NUVEC4 other;
+            corners[0].xyz = sock->a->pts[i];
+            corners[1].xyz = sock->b->pts[i];
+            corners[2].xyz = sock->c->pts[i];
+            corners[3].xyz = sock->d->pts[i];
+            ChrisVuVecAdd(difference, corners[1], corners[2]);
+            ChrisVuVecSub(difference, difference, corners[0]);
+            ChrisVuVecSub(difference, difference, corners[3]);
+            ChrisVuVecLength(difference);
+            ChrisVuVecAdd(other, corners[1], corners[0]);
+            ChrisVuVecSub(other, other, corners[2]);
+            ChrisVuVecSub(other, other, corners[3]);
+            ChrisVuVecLength(other);
         }
     }
 
