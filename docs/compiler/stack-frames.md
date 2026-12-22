@@ -206,9 +206,16 @@ cookie) a density question. What the list showed beyond the rules above:
 - Open: `Attracto_MoveCode` reaches retail's layout when
   `radius`, `distance` and the temporary of the deposit block come before `red`, `green` and `blue` in
   the element list (all count 2, so their references must come first in the stream), which no source
-  order tried gives. `NuGCutCharAnimProcess` passes a compiler temporary that shares `rotation`'s slot
-  as the output of `NuMtxGetScale` and copies it into `scale`; a named local (`base_scale`, as the
-  other callers use) conflicts with every address-taken local and gets a slot of its own.
+  order tried gives.
+- **A result vector that shares a low slot.** `*F(&out, ...)` where retail passes a compiler temporary that
+  shares the slot of a finished vector: `F` returns the structure by value (`NuMtxGetScale`); a named
+  `out` local conflicts with every address-taken local and gets a slot of its own (`NuGCutCharAnimProcess`).
+- **One 4-byte value behind an 8-byte slot, frame 4 bytes larger.** It is the last member of a 12-byte
+  vector that joined and widened the slot (`SarlaccPitB_Update`: `position.z`).
+- **Locals that share a slot in retail and not in ours are one variable.** Map every retail slot to our
+  names, then merge: loop counters used by all loops (`pathEditorCreateSpecialRouteData`,
+  `pathEditorCreateData`), one distance variable (`AIMoveToDestination`). Two elements of our array in
+  slots that are not adjacent are two scalars.
 - Declaration order was tried again on a real case (11 positions of one vector in
   `EdDrawPolyArrow`): no change in slots or x87 order.
 
@@ -217,9 +224,8 @@ no other difference, 16 one more differing instruction, 53 two. Of the 29:
 2 are no stack cases (branch encodings), 3 are x87 or operand order seen through two slots of one
 variable (`Shop_GetInput`, `EdClassInterface::DistanceToObject`, the rest of `EdDrawPolyArrow`),
 9 have another frame size (the aligned-vector and aggregate cases above, `CubeImpact` +16 and
-`NuRndrArenaAddEllipsoidVolume` +32 with an unused block of 16 and 36 bytes, `SarlaccPitB_Update`
-and `FireCode` +4, two editor functions 16 bytes too large in ours), and the rest are permutations
-or other sharing in an equal frame (sorted frames: tie order; small frames: counts before merging).
+`NuRndrArenaAddEllipsoidVolume` +32 with an unused block of 16 and 36 bytes, `FireCode` +4, two
+editor functions 16 bytes too large in ours), and the rest are permutations or other sharing in an equal frame (sorted frames: tie order; small frames: counts before merging).
 
 ## A zeroed 8-byte local in a parser: the cleared temporary
 

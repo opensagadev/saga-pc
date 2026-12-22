@@ -9233,8 +9233,7 @@ static void pathEditorCreateSpecialRouteData(AIPATH *path, EDAIPATH_s *editor_pa
             pathEditorPopulateRouteMatrix(path, (i32)(((u64)1) << i), distances, next_hops);
             for (j = 0; j < route->route_count; ++j) {
                 for (k = 0; k < route->route_count; ++k) {
-                    route->route_nodes[j][k] =
-                        next_hops[route->node_directions[j]][route->node_directions[k]];
+                    route->route_nodes[j][k] = next_hops[route->node_directions[j]][route->node_directions[k]];
                 }
             }
         }
