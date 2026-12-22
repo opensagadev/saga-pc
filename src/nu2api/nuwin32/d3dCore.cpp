@@ -1070,12 +1070,7 @@ extern "C" {
 
 void PC_DEVICE_BACKEND::CreateOrResetDevice(i32 reposition_window) {
     NudxFw_D3DBeginCriticalSection();
-    saved_windowed = parameters.windowed == 1;
-    saved_mode = active_mode;
-    saved_feature = active_feature;
-    saved_multisample = multisample_index;
-    saved_target_count = target_count;
-    saved_aspect = PcWindowOptions.aspect_mode;
+    SaveSettings();
     bool rebuild_resources = true;
     factory->methods->get_device_caps(factory, 0, 1, &caps);
     parameters.window = PCInputInstance;
