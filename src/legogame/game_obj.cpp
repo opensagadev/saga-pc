@@ -224,6 +224,7 @@ void ManageGameObjects(void) {
     AIGROUP *group;
     AILOCATOR *locator;
     AILOCATOR *respawn_locator;
+    f32 delay;
     u32 saved_flags;
     u32 limit;
     i32 persistent;
@@ -300,8 +301,8 @@ void ManageGameObjects(void) {
                                                 if (Game.difficulty >= creature->activation_difficulty) {
                                                     if (creature->count > 1 && creature->start_stagger > 0.0f &&
                                                         object->ai_packet.group_member_index != 0) {
-                                                        object->ai_packet.spawn_delay =
-                                                            (f32)(u32)object->ai_packet.group_member_index * creature->start_stagger;
+                                                        delay = object->ai_packet.group_member_index;
+                                                        object->ai_packet.spawn_delay = delay * creature->start_stagger;
                                                         object->ai_packet.reset_mode = AIPACKET_RESET_STAGGERED;
                                                     } else {
                                                         ResetAICreature(object, system);
@@ -369,7 +370,8 @@ void ManageGameObjects(void) {
                                     }
                                 }
                             } else if (creature->count > 1 && creature->start_stagger > 0.0f) {
-                                object->ai_packet.spawn_delay = (f32)(u32)object->ai_packet.group_member_index * creature->start_stagger;
+                                delay = object->ai_packet.group_member_index;
+                                object->ai_packet.spawn_delay = delay * creature->start_stagger;
                             }
                             break;
                     }
