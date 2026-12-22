@@ -3628,19 +3628,18 @@ extern "C" void PostShadowComputeClippingPlanes(const NUMTX *matrix, bool zero_n
     const NUVEC4 *source = zero_near ? positive : symmetric;
     NUVEC4 corners[8];
     for (i32 i = 0; i < 8; ++i) {
-        const NUVEC4 *in = &source[i];
-        corners[i].x = in->y * matrix->m10 + in->x * matrix->m00 + matrix->m20 * in->z + matrix->m30;
-        corners[i].y = in->y * matrix->m11 + matrix->m01 * in->x + in->z * matrix->m21 + matrix->m31;
-        corners[i].z = in->y * matrix->m12 + matrix->m02 * in->x + in->z * matrix->m22 + matrix->m32;
-        corners[i].w = in->y * matrix->m13 + matrix->m03 * in->x + in->z * matrix->m23 + matrix->m33;
+        corners[i].x = source[i].x * matrix->m00 + source[i].y * matrix->m10 + source[i].z * matrix->m20 + matrix->m30;
+        corners[i].y = source[i].x * matrix->m01 + source[i].y * matrix->m11 + source[i].z * matrix->m21 + matrix->m31;
+        corners[i].z = source[i].x * matrix->m02 + source[i].y * matrix->m12 + source[i].z * matrix->m22 + matrix->m32;
+        corners[i].w = source[i].x * matrix->m03 + source[i].y * matrix->m13 + source[i].z * matrix->m23 + matrix->m33;
         corners[i] /= corners[i].w;
     }
-    NUVEC4 near_up = corners[1] - corners[0];
     NUVEC4 depth_left = corners[4] - corners[0];
-    NUVEC4 far_left = corners[5] - corners[6];
+    NUVEC4 near_up = corners[1] - corners[0];
     NUVEC4 near_right = corners[3] - corners[0];
     NUVEC4 far_down = corners[7] - corners[6];
     NUVEC4 depth_right = corners[2] - corners[6];
+    NUVEC4 far_left = corners[5] - corners[6];
     left->Cross(near_up, depth_left);
     NuVecNorm(&left->xyz, &left->xyz);
     left->w = -NuGeometryVecDot(&left->xyz, &corners[0].xyz);
@@ -3673,7 +3672,7 @@ static void PostShadowMakePlanePrivate(const NUVEC4 *origin, const NUVEC4 *point
 
 extern "C" void PostShadowComputeFrustumCube(const NUCAMERA *camera, NUVEC4 *corners, NUVEC4 *plane) {
     f32 half_fov = camera->fov * 0.5f;
-    i32 angle = half_fov * 10430.3779296875;
+    i32 angle = (i32)(half_fov * 10430.3779296875);
     f32 height = NU_SIN_LUT(angle) * camera->near_clip / NU_COS_LUT(angle);
     f32 width = height / camera->aspect;
     f32 far_scale = camera->far_clip / camera->near_clip;
@@ -12326,8 +12325,8 @@ extern "C" {
         NuVecMax(minimum, minimum, &NuPortalBoundsMinusOne);
     }
 
-    static i32 intersectPortalExtents(NUVEC *minimum, NUVEC *maximum, NUVEC *first_minimum, NUVEC *first_maximum,
-                                      NUVEC *second_minimum, NUVEC *second_maximum) {
+    static i32 intersectPortalExtents(NUVEC *minimum, NUVEC *maximum, NUVEC *first_minimum, NUVEC *first_maximum, NUVEC *second_minimum,
+                                      NUVEC *second_maximum) {
         if (second_maximum->x <= first_minimum->x || second_maximum->y <= first_minimum->y || second_minimum->x >= first_maximum->x ||
             second_minimum->y >= first_maximum->y) {
             return 0;
