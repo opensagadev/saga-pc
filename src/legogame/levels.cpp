@@ -1227,7 +1227,7 @@ void LoadAreaCharacters(void) {
     i32 load_type = 2;
     i32 saved_override;
     i32 reload_same_area = 0;
-    i32 skip_text_scroll;
+    i32 skip_text_scroll = 0;
     i32 fade_scene_active = 0;
     f32 icon_time;
     f32 touch_prompt_time;
