@@ -18929,10 +18929,10 @@ extern "C" {
             // Reuses the local minimum X slot for the distance, so the vertex test below sees it.
             local_min_x = dx * dx + dy * dy + dz * dz;
             if (group->chunk_type != -1 && local_min_x < (group->radius + scan_radius) * (group->radius + scan_radius)) {
-                TERRAIN_SKIN_STREAM *batch = group->data;
-                while (batch->header.kind >= 0) {
-                    const i32 count = batch->header.count;
-                    TERRAIN_POLYGON_INFO *source = batch->polygons;
+                TERRAIN_POLYGON_INFO *source = reinterpret_cast<TERRAIN_POLYGON_INFO *>(group->data);
+                while (reinterpret_cast<TERRAIN_SKIN_STREAM *>(source)->header.kind >= 0) {
+                    const i32 count = reinterpret_cast<TERRAIN_SKIN_STREAM *>(source)->header.count;
+                    source = reinterpret_cast<TERRAIN_SKIN_STREAM *>(source)->polygons;
                     for (i32 remaining = count; remaining > 0; --remaining, ++source) {
                         platinrange = 1;
                         if (cursor >= limit || !TERRAIN_SHAPE_MATERIAL_OK(source, terrain_mask)) {
@@ -19049,7 +19049,6 @@ extern "C" {
                         ++shape_count;
                         ++scaled_count;
                     }
-                    batch = reinterpret_cast<TERRAIN_SKIN_STREAM *>(source);
                 }
                 if (shape_count != 0) {
                     group_header->header.shape_count = (i16)shape_count;
