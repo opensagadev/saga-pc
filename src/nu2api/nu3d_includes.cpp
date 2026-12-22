@@ -15378,8 +15378,8 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
     __declspec(align(16)) NUVEC4 direction;
     f32 scale_delta = far_scale - near_scale;
     NUCAMERA camera;
+    f32 half_fov;
     f32 brightness;
-    f32 angle;
     static i32 first = 1;
     static f32 saved_fov = 0;
     static f32 adjacent = 0;
@@ -15387,7 +15387,6 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
     static i32 col = 0;
     camera = global_camera;
     if (first) {
-        f32 half_fov;
         saved_fov = camera.fov;
         half_fov = 0.5f * camera.fov;
         adjacent = 1.0f / (NuTrigTable[(i32)(half_fov * 10430.378f) >> 1 & 0x7fff] /
@@ -15395,7 +15394,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
         first = 0;
     }
     if (saved_fov != camera.fov) {
-        f32 half_fov = camera.fov * 0.5f;
+        half_fov = camera.fov * 0.5f;
         adjacent = 1.0f / (NuTrigTable[(i32)(half_fov * 10430.378f) >> 1 & 0x7fff] /
                            NuTrigTable[(16384 - (i32)(half_fov * -10430.378f)) >> 1 & 0x7fff]);
         // The original writes the saved FOV back into this camera copy.
@@ -15411,8 +15410,6 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
         NuPrim2DBegin(14, 5, NULL);
         for (col = 0; col < cols; ++col) {
             {
-                i32 colour;
-                i32 converted;
                 direction.x = x0;
                 direction.y = -y0 * camera.aspect;
                 direction.z = adjacent;
@@ -15430,8 +15427,8 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                     brightness = ((brightness - near_angle) * scale_delta / angle_delta + near_scale) * parameters->intensity;
                 }
                 if (parameters->directional) {
-                    angle = NuVecDot(&parameters->direction, &direction.xyz);
-                    angle = (i16)(0x4000 - RenderPostASin(angle)) * 0.005493164f;
+                    f32 dot = NuVecDot(&parameters->direction, &direction.xyz);
+                    f32 angle = (i16)(0x4000 - RenderPostASin(dot)) * 0.005493164f;
                     if (angle < parameters->direction_near_angle) {
                         brightness += 128.0f * parameters->direction_far_scale;
                     } else if (!(angle > parameters->direction_far_angle)) {
@@ -15442,19 +15439,11 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                                                 parameters->direction_near_scale);
                     }
                 }
-                colour = (u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) | ((u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) << 8) |
-                         ((u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) << 16) | ((u32)128 << 24);
-                if (NuPrimNeedsOverbrightening != 0) {
-                    converted = ((colour & 0xff) << 16) + ((colour >> 16) & 0xff) + (colour & 0xff00) + (colour & 0xff000000);
-                } else {
-                    converted = ((colour & 0xfe) << 15) + ((colour >> 1) & 0x7f00) + ((colour >> 17) & 0x7f) + (colour & 0xff000000);
-                }
-                NuPrimStreamBufferPointer->vertex_ptr->colour = converted;
+                NuRndrPrimSetColourLocal(((u32)128 << 24) | ((u32)NuPrim2DAddCLR(0, 255, brightness) << 16) |
+                                         ((u32)NuPrim2DAddCLR(0, 255, brightness) << 8) | (u32)NuPrim2DAddCLR(0, 255, brightness));
                 NuPrim2DAddXYZ(x0, y0, 0.0f);
             }
             {
-                i32 colour;
-                i32 converted;
                 direction.x = x1;
                 direction.y = -y0 * camera.aspect;
                 direction.z = adjacent;
@@ -15472,8 +15461,8 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                     brightness = ((brightness - near_angle) * scale_delta / angle_delta + near_scale) * parameters->intensity;
                 }
                 if (parameters->directional) {
-                    angle = NuVecDot(&parameters->direction, &direction.xyz);
-                    angle = (i16)(0x4000 - RenderPostASin(angle)) * 0.005493164f;
+                    f32 dot = NuVecDot(&parameters->direction, &direction.xyz);
+                    f32 angle = (i16)(0x4000 - RenderPostASin(dot)) * 0.005493164f;
                     if (angle < parameters->direction_near_angle) {
                         brightness += 128.0f * parameters->direction_far_scale;
                     } else if (!(angle > parameters->direction_far_angle)) {
@@ -15484,20 +15473,12 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                                                 parameters->direction_near_scale);
                     }
                 }
-                colour = (u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) | ((u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) << 8) |
-                         ((u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) << 16) | ((u32)128 << 24);
-                if (NuPrimNeedsOverbrightening != 0) {
-                    converted = ((colour & 0xff) << 16) + ((colour >> 16) & 0xff) + (colour & 0xff00) + (colour & 0xff000000);
-                } else {
-                    converted = ((colour & 0xfe) << 15) + ((colour >> 1) & 0x7f00) + ((colour >> 17) & 0x7f) + (colour & 0xff000000);
-                }
-                NuPrimStreamBufferPointer->vertex_ptr->colour = converted;
+                NuRndrPrimSetColourLocal(((u32)128 << 24) | ((u32)NuPrim2DAddCLR(0, 255, brightness) << 16) |
+                                         ((u32)NuPrim2DAddCLR(0, 255, brightness) << 8) | (u32)NuPrim2DAddCLR(0, 255, brightness));
                 NuPrim2DAddXYZ(x1, y0, 0.0f);
             }
             if (col != cols - 1) {
                 {
-                    i32 colour;
-                    i32 converted;
                     direction.x = x0;
                     direction.y = -y0 * camera.aspect;
                     direction.z = adjacent;
@@ -15515,8 +15496,8 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                         brightness = ((brightness - near_angle) * scale_delta / angle_delta + near_scale) * parameters->intensity;
                     }
                     if (parameters->directional) {
-                        angle = NuVecDot(&parameters->direction, &direction.xyz);
-                        angle = (i16)(0x4000 - RenderPostASin(angle)) * 0.005493164f;
+                        f32 dot = NuVecDot(&parameters->direction, &direction.xyz);
+                        f32 angle = (i16)(0x4000 - RenderPostASin(dot)) * 0.005493164f;
                         if (angle < parameters->direction_near_angle) {
                             brightness += 128.0f * parameters->direction_far_scale;
                         } else if (!(angle > parameters->direction_far_angle)) {
@@ -15528,21 +15509,11 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                                           parameters->direction_near_scale);
                         }
                     }
-                    {
-                        const u8 component = NuPrim2DAddCLR(0, 255, brightness);
-                        colour = (component | (component << 8) | (component << 16) | ((u32)128 << 24));
-                    }
-                    if (NuPrimNeedsOverbrightening != 0) {
-                        converted = ((colour & 0xff) << 16) + ((colour >> 16) & 0xff) + (colour & 0xff00) + (colour & 0xff000000);
-                    } else {
-                        converted = ((colour & 0xfe) << 15) + ((colour >> 1) & 0x7f00) + ((colour >> 17) & 0x7f) + (colour & 0xff000000);
-                    }
-                    NuPrimStreamBufferPointer->vertex_ptr->colour = converted;
+                    NuRndrPrimSetColourLocal(((u32)128 << 24) | ((u32)NuPrim2DAddCLR(0, 255, brightness) << 16) |
+                                             ((u32)NuPrim2DAddCLR(0, 255, brightness) << 8) | (u32)NuPrim2DAddCLR(0, 255, brightness));
                     NuPrim2DAddXYZ(x0, y0, 0.0f);
                 }
                 {
-                    i32 colour;
-                    i32 converted;
                     direction.x = x0;
                     direction.y = -y1 * camera.aspect;
                     direction.z = adjacent;
@@ -15560,8 +15531,8 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                         brightness = ((brightness - near_angle) * scale_delta / angle_delta + near_scale) * parameters->intensity;
                     }
                     if (parameters->directional) {
-                        angle = NuVecDot(&parameters->direction, &direction.xyz);
-                        angle = (i16)(0x4000 - RenderPostASin(angle)) * 0.005493164f;
+                        f32 dot = NuVecDot(&parameters->direction, &direction.xyz);
+                        f32 angle = (i16)(0x4000 - RenderPostASin(dot)) * 0.005493164f;
                         if (angle < parameters->direction_near_angle) {
                             brightness += 128.0f * parameters->direction_far_scale;
                         } else if (!(angle > parameters->direction_far_angle)) {
@@ -15573,21 +15544,11 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                                           parameters->direction_near_scale);
                         }
                     }
-                    {
-                        const u8 component = NuPrim2DAddCLR(0, 255, brightness);
-                        colour = (component | (component << 8) | (component << 16) | ((u32)128 << 24));
-                    }
-                    if (NuPrimNeedsOverbrightening != 0) {
-                        converted = ((colour & 0xff) << 16) + ((colour >> 16) & 0xff) + (colour & 0xff00) + (colour & 0xff000000);
-                    } else {
-                        converted = ((colour & 0xfe) << 15) + ((colour >> 1) & 0x7f00) + ((colour >> 17) & 0x7f) + (colour & 0xff000000);
-                    }
-                    NuPrimStreamBufferPointer->vertex_ptr->colour = converted;
+                    NuRndrPrimSetColourLocal(((u32)128 << 24) | ((u32)NuPrim2DAddCLR(0, 255, brightness) << 16) |
+                                             ((u32)NuPrim2DAddCLR(0, 255, brightness) << 8) | (u32)NuPrim2DAddCLR(0, 255, brightness));
                     NuPrim2DAddXYZ(x0, y1, 0.0f);
                 }
                 {
-                    i32 colour;
-                    i32 converted;
                     direction.x = x1;
                     direction.y = -y0 * camera.aspect;
                     direction.z = adjacent;
@@ -15605,8 +15566,8 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                         brightness = ((brightness - near_angle) * scale_delta / angle_delta + near_scale) * parameters->intensity;
                     }
                     if (parameters->directional) {
-                        angle = NuVecDot(&parameters->direction, &direction.xyz);
-                        angle = (i16)(0x4000 - RenderPostASin(angle)) * 0.005493164f;
+                        f32 dot = NuVecDot(&parameters->direction, &direction.xyz);
+                        f32 angle = (i16)(0x4000 - RenderPostASin(dot)) * 0.005493164f;
                         if (angle < parameters->direction_near_angle) {
                             brightness += 128.0f * parameters->direction_far_scale;
                         } else if (!(angle > parameters->direction_far_angle)) {
@@ -15618,21 +15579,11 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                                           parameters->direction_near_scale);
                         }
                     }
-                    {
-                        const u8 component = NuPrim2DAddCLR(0, 255, brightness);
-                        colour = (component | (component << 8) | (component << 16) | ((u32)128 << 24));
-                    }
-                    if (NuPrimNeedsOverbrightening != 0) {
-                        converted = ((colour & 0xff) << 16) + ((colour >> 16) & 0xff) + (colour & 0xff00) + (colour & 0xff000000);
-                    } else {
-                        converted = ((colour & 0xfe) << 15) + ((colour >> 1) & 0x7f00) + ((colour >> 17) & 0x7f) + (colour & 0xff000000);
-                    }
-                    NuPrimStreamBufferPointer->vertex_ptr->colour = converted;
+                    NuRndrPrimSetColourLocal(((u32)128 << 24) | ((u32)NuPrim2DAddCLR(0, 255, brightness) << 16) |
+                                             ((u32)NuPrim2DAddCLR(0, 255, brightness) << 8) | (u32)NuPrim2DAddCLR(0, 255, brightness));
                     NuPrim2DAddXYZ(x1, y0, 0.0f);
                 }
                 {
-                    i32 colour;
-                    i32 converted;
                     direction.x = x1;
                     direction.y = -y1 * camera.aspect;
                     direction.z = adjacent;
@@ -15650,8 +15601,8 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                         brightness = ((brightness - near_angle) * scale_delta / angle_delta + near_scale) * parameters->intensity;
                     }
                     if (parameters->directional) {
-                        angle = NuVecDot(&parameters->direction, &direction.xyz);
-                        angle = (i16)(0x4000 - RenderPostASin(angle)) * 0.005493164f;
+                        f32 dot = NuVecDot(&parameters->direction, &direction.xyz);
+                        f32 angle = (i16)(0x4000 - RenderPostASin(dot)) * 0.005493164f;
                         if (angle < parameters->direction_near_angle) {
                             brightness += 128.0f * parameters->direction_far_scale;
                         } else if (!(angle > parameters->direction_far_angle)) {
@@ -15663,21 +15614,11 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                                           parameters->direction_near_scale);
                         }
                     }
-                    {
-                        const u8 component = NuPrim2DAddCLR(0, 255, brightness);
-                        colour = (component | (component << 8) | (component << 16) | ((u32)128 << 24));
-                    }
-                    if (NuPrimNeedsOverbrightening != 0) {
-                        converted = ((colour & 0xff) << 16) + ((colour >> 16) & 0xff) + (colour & 0xff00) + (colour & 0xff000000);
-                    } else {
-                        converted = ((colour & 0xfe) << 15) + ((colour >> 1) & 0x7f00) + ((colour >> 17) & 0x7f) + (colour & 0xff000000);
-                    }
-                    NuPrimStreamBufferPointer->vertex_ptr->colour = converted;
+                    NuRndrPrimSetColourLocal(((u32)128 << 24) | ((u32)NuPrim2DAddCLR(0, 255, brightness) << 16) |
+                                             ((u32)NuPrim2DAddCLR(0, 255, brightness) << 8) | (u32)NuPrim2DAddCLR(0, 255, brightness));
                     NuPrim2DAddXYZ(x1, y1, 0.0f);
                 }
                 {
-                    i32 colour;
-                    i32 converted;
                     direction.x = x1;
                     direction.y = -y0 * camera.aspect;
                     direction.z = adjacent;
@@ -15695,8 +15636,8 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                         brightness = ((brightness - near_angle) * scale_delta / angle_delta + near_scale) * parameters->intensity;
                     }
                     if (parameters->directional) {
-                        angle = NuVecDot(&parameters->direction, &direction.xyz);
-                        angle = (i16)(0x4000 - RenderPostASin(angle)) * 0.005493164f;
+                        f32 dot = NuVecDot(&parameters->direction, &direction.xyz);
+                        f32 angle = (i16)(0x4000 - RenderPostASin(dot)) * 0.005493164f;
                         if (angle < parameters->direction_near_angle) {
                             brightness += 128.0f * parameters->direction_far_scale;
                         } else if (!(angle > parameters->direction_far_angle)) {
@@ -15708,21 +15649,11 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                                           parameters->direction_near_scale);
                         }
                     }
-                    {
-                        const u8 component = NuPrim2DAddCLR(0, 255, brightness);
-                        colour = (component | (component << 8) | (component << 16) | ((u32)128 << 24));
-                    }
-                    if (NuPrimNeedsOverbrightening != 0) {
-                        converted = ((colour & 0xff) << 16) + ((colour >> 16) & 0xff) + (colour & 0xff00) + (colour & 0xff000000);
-                    } else {
-                        converted = ((colour & 0xfe) << 15) + ((colour >> 1) & 0x7f00) + ((colour >> 17) & 0x7f) + (colour & 0xff000000);
-                    }
-                    NuPrimStreamBufferPointer->vertex_ptr->colour = converted;
+                    NuRndrPrimSetColourLocal(((u32)128 << 24) | ((u32)NuPrim2DAddCLR(0, 255, brightness) << 16) |
+                                             ((u32)NuPrim2DAddCLR(0, 255, brightness) << 8) | (u32)NuPrim2DAddCLR(0, 255, brightness));
                     NuPrim2DAddXYZ(x1, y0, 0.0f);
                 }
                 {
-                    i32 colour;
-                    i32 converted;
                     direction.x = x0;
                     direction.y = -y1 * camera.aspect;
                     direction.z = adjacent;
@@ -15740,8 +15671,8 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                         brightness = ((brightness - near_angle) * scale_delta / angle_delta + near_scale) * parameters->intensity;
                     }
                     if (parameters->directional) {
-                        angle = NuVecDot(&parameters->direction, &direction.xyz);
-                        angle = (i16)(0x4000 - RenderPostASin(angle)) * 0.005493164f;
+                        f32 dot = NuVecDot(&parameters->direction, &direction.xyz);
+                        f32 angle = (i16)(0x4000 - RenderPostASin(dot)) * 0.005493164f;
                         if (angle < parameters->direction_near_angle) {
                             brightness += 128.0f * parameters->direction_far_scale;
                         } else if (!(angle > parameters->direction_far_angle)) {
@@ -15753,16 +15684,8 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                                           parameters->direction_near_scale);
                         }
                     }
-                    {
-                        const u8 component = NuPrim2DAddCLR(0, 255, brightness);
-                        colour = (component | (component << 8) | (component << 16) | ((u32)128 << 24));
-                    }
-                    if (NuPrimNeedsOverbrightening != 0) {
-                        converted = ((colour & 0xff) << 16) + ((colour >> 16) & 0xff) + (colour & 0xff00) + (colour & 0xff000000);
-                    } else {
-                        converted = ((colour & 0xfe) << 15) + ((colour >> 1) & 0x7f00) + ((colour >> 17) & 0x7f) + (colour & 0xff000000);
-                    }
-                    NuPrimStreamBufferPointer->vertex_ptr->colour = converted;
+                    NuRndrPrimSetColourLocal(((u32)128 << 24) | ((u32)NuPrim2DAddCLR(0, 255, brightness) << 16) |
+                                             ((u32)NuPrim2DAddCLR(0, 255, brightness) << 8) | (u32)NuPrim2DAddCLR(0, 255, brightness));
                     NuPrim2DAddXYZ(x0, y1, 0.0f);
                 }
             }
