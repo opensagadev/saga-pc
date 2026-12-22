@@ -338,9 +338,7 @@ void ViewCamDraw(void) {
 void MoveGameCamera(GAMECAMERA *camera) {
     NUVEC rail_position;
     NUVEC average_position;
-    NUVEC forward;
     NUVEC ahead;
-    NUVEC lateral;
     NUVEC delta;
     NUMTX orientation;
     i32 menu_id;
@@ -897,14 +895,14 @@ void MoveGameCamera(GAMECAMERA *camera) {
                 if (WORLD->current_level->cam_tilt != 0.0f && camera->mode == camera->previous_mode) {
                     i32 total;
                     f32 scale;
-                    NuVecRotateY(&forward, &v001, camera->input_yaw);
+                    NuVecRotateY(&direction, &v001, camera->input_yaw);
                     total = 0;
                     i = 0;
                     do {
                         i32 roll = -RotDiff(0, player_roll[i]);
                         if (camera_players[i] != NULL) {
-                            total += (i32)(roll * (forward.x * camera_players[i]->facing_direction.x +
-                                                   forward.z * camera_players[i]->facing_direction.z));
+                            total += (i32)(roll * (direction.x * camera_players[i]->facing_direction.x +
+                                                   direction.z * camera_players[i]->facing_direction.z));
                         }
                         ++i;
                     } while (i < player_count);
@@ -1058,19 +1056,23 @@ void MoveGameCamera(GAMECAMERA *camera) {
             NUVEC *offset;
             f32 spline_position =
                 (GamePlayTimer.time_elapsed + (LevFlag.gunship.progress == GUNSHIP_PROGRESS_LATE ? CamTitlesBonusTime : 6.0f)) / 100.0f;
-            f32 first_position = spline_position;
+            f32 ahead_position = spline_position;
             if (spline_position > CamTitlesSplineEnd) {
                 LevFlag.gunship.secondary = 1;
-                first_position = CamTitlesSplineEnd;
+                spline_position = CamTitlesSplineEnd;
             }
 
-            PointAlongSpline(WORLD->sock_sys->socks[0].mid, first_position, &target, &yaw, NULL, 0);
+            PointAlongSpline(WORLD->sock_sys->socks[0].mid, spline_position, &target, &yaw, NULL, 0);
 
-            PointAlongSpline(WORLD->sock_sys->socks[0].mid, spline_position > 1.0f ? 1.0f : spline_position, &ahead, NULL, NULL, 0);
+            if (ahead_position > 1.0f) {
+                ahead_position = 1.0f;
+            }
+            PointAlongSpline(WORLD->sock_sys->socks[0].mid, ahead_position, &ahead, NULL, NULL, 0);
 
-            NuVecRotateY(&lateral, &v001, yaw);
-            GunshipANorm = lateral;
-            NuVecRotateY(&lateral, &lateral, 0x4000);
+            // The spline's direction, then turned to point across it.
+            NuVecRotateY(&direction, &v001, yaw);
+            GunshipANorm = direction;
+            NuVecRotateY(&direction, &direction, 0x4000);
             offset = &mode_scratch;
             (*offset).z = 0.0f;
             (*offset).x = 0.0f;
@@ -1082,9 +1084,9 @@ void MoveGameCamera(GAMECAMERA *camera) {
                     ++shared_count;
                     delta.x = Player[i]->collision_position.x - target.x;
                     delta.z = Player[i]->collision_position.z - target.z;
-                    projection = delta.z * lateral.z + delta.x * lateral.x;
-                    (*offset).x = lateral.x * projection + (*offset).x;
-                    (*offset).z = projection * lateral.z + (*offset).z;
+                    projection = delta.z * direction.z + delta.x * direction.x;
+                    (*offset).x = direction.x * projection + (*offset).x;
+                    (*offset).z = projection * direction.z + (*offset).z;
                 }
             }
             if (shared_count == 2) {
