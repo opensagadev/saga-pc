@@ -661,9 +661,9 @@ extern "C" {
 
     f32 rtl_frametime = 0;
 
-    i32 rtltimer1 = 0;
+    u16 rtltimer1 = 0;
 
-    RTL_INDEX *dbg_rtlindex = 0;
+    static RTL_INDEX *dbg_rtlindex = 0;
 
     // NOLINTNEXTLINE(readability-identifier-naming) -- original public state name.
     static i32 rtl_near_clip_at_cursor = 0;
@@ -1833,11 +1833,16 @@ extern "C" {
             light = lights->lights;
             grid = RTL_SET_INDEX(lights);
             dbg_rtlindex = grid;
-            if (grid->enabled != 0 && position != NULL && (x = (i32)(grid->scale * (position->x + grid->offset_x))) < grid->width &&
-                x >= 0 && (z = (i32)(grid->scale * (position->z + grid->offset_z))) < grid->depth && z >= 0) {
-                indices = grid->cells[x + grid->width * z];
-                index = 0;
-                light = GetNextRTL(set, light, indices, &index);
+            if (grid->enabled != 0 && position != NULL) {
+                x = (i32)((position->x + grid->offset_x) * grid->scale);
+                if (x < grid->width && x >= 0) {
+                    z = (i32)((position->z + grid->offset_z) * grid->scale);
+                    if (z < grid->depth && z >= 0) {
+                        indices = grid->cells[x + grid->width * z];
+                        index = 0;
+                        light = GetNextRTL(set, light, indices, &index);
+                    }
+                }
             }
         } else {
             light = (RTL_LIGHT *)(NuLstGetNext(rtl_dynamic_pool, NULL));
@@ -4580,8 +4585,7 @@ extern "C" {
     }
 
     void rtlFrameUpdate(f32 frame_time) {
-        /* Only the low 16 bits advance: the timer is an angle that wraps without touching the high half. */
-        *(u16 *)&rtltimer1 += (u16)(i32)(rtltimer1adv * frame_time);
+        rtltimer1 += (u16)(i32)(rtltimer1adv * frame_time);
         NuTimeBarSlotReset(0, 6);
     }
 }

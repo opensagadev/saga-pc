@@ -40379,9 +40379,9 @@ address,symbol,size,ctype
 0x80fb60,gameapi/edtoolsall.cpp:_VuVec_Zero,16,const VuVec
 0x80fb70,_EduiGraphDebugIterations,4,i32
 0x80fb74,_EduiGraphDebugBoundIterations,4,i32
-0x80fb78,_EduiSliderAcceleration,4,f32
-0x80fb7c,_EduiSliderRepeatTimer,4,i32
-0x80fb80,_EduiColourSliderRepeatTimer,4,i32; minimum4B view Native extent unknown
+0x80fb78,?accel@?1??eduicbProcessSlider@@9@4MA,4,f32
+0x80fb7c,?rep_timer@?1??eduicbProcessSlider@@9@4HA,4,i32
+0x80fb80,?rep_timer@?1??eduicbProcessColourSlider@@9@4HA,4,i32; minimum4B view Native extent unknown
 0x80fb88,_MINFORCEAPART,4,f32
 0x80fb8c,_MAXFORCEAPART,4,f32
 0x80fb90,_AnimBlendMode,4,i32
@@ -44602,10 +44602,10 @@ address,symbol,size,ctype
 0x029130c0,_FileSelFilterBlockCount,4,i32
 0x029130c4,_FileSelFilterOutBlockCount,4,i32
 0x29130c8,_near_clip_at_cursor,4,i32
-0x29130cc,_EduiSliderDynamicScale,4,f32
+0x29130cc,?dynascale@?1??eduicbProcessSlider@@9@4MA,4,f32
 0x29130d0,?offsety@?1??cbInteractMenuTitle@@9@4MA,4,
 0x29130d4,?offsetx@?1??cbInteractMenuTitle@@9@4MA,4,
-0x29130d8,_EduiColourSliderDynamicScale,4,f32; minimum4B view Native extent unknown
+0x29130d8,?dynascale@?1??eduicbProcessColourSlider@@9@4MA,4,f32; minimum4B view Native extent unknown
 0x29130dc,?TargetAng@?1??do_maya_mouse_camera@@9@4GA,2,
 0x29130e0,?RawTargetAng@?1??do_maya_mouse_camera@@9@4GA,2,
 0x29130e4,?PadRepeat@?1??FS_GetPadWithRepeat@@9@4MA,4,
@@ -44764,7 +44764,7 @@ address,symbol,size,ctype
 0x29139a4,_rtl_error,4,i32
 0x29139a8,_fog_editor_active,4,i32
 0x29139ac,_rtl_frametime,4,f32
-0x29139b0,_rtltimer1,4,i32
+0x29139b0,_rtltimer1,2,u16
 0x29139b4,_dbg_rtlindex,4,RTL_INDEX *
 0x29139b8,_fogadjnear_item,4,eduiitem_s *
 0x29139bc,_fogadjfar_item,4,eduiitem_s *

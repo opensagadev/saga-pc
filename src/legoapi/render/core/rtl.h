@@ -179,10 +179,9 @@ extern "C" {
     extern NUVEC RtlUnitDirectionYPc;
     extern NUVEC RtlUnitDirectionZPc;
     extern f32 *modifiers;
-    extern i32 rtltimer1;
+    extern u16 rtltimer1;
     extern f32 rtltimer1adv;
     void rtlFrameUpdate(f32 frame_time);
-    extern struct RTL_INDEX *dbg_rtlindex;
     extern const char RtlSearchTimebarName[];
     i32 rtlDynamicEnable(i32 id, i32 enabled);
     extern NULSTHDR *rtl_dynamic_pool;

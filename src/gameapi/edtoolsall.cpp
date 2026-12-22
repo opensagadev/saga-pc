@@ -2442,13 +2442,13 @@ extern "C" {
         return (edui_cursor_buttons >> 6) & 1;
     }
 
-    f32 EduiSliderAcceleration = 1.0f;
-    i32 EduiSliderRepeatTimer = 30;
-    f32 EduiSliderDynamicScale = 0.0f;
     f32 EduiNominalFrameTime = 1.0f / 60.0f;
 }
 
 extern "C" i32 eduicbProcessSlider(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, FRAME_PAD *pad) {
+    static f32 accel = 1.0f;
+    static i32 rep_timer = 30;
+    static f32 dynascale;
     edui_slider_s *slider = (edui_slider_s *)item;
     u32 buttons = pad->digital_buttons;
     if ((buttons & PAD_BUTTON_L1) && (buttons & PAD_BUTTON_R1)) {
@@ -2467,17 +2467,17 @@ extern "C" i32 eduicbProcessSlider(eduimenu_s *menu, eduiitem_s *item, f32 delta
                 slider->changed(menu, item, pad->digital_buttons);
             }
         }
-        EduiSliderRepeatTimer = 30;
+        rep_timer = 30;
         return 0;
     } else if (buttons & PAD_BUTTON_L1) {
-        i32 timer = EduiSliderRepeatTimer - 1;
+        i32 timer = rep_timer - 1;
         if (timer < 0) {
-            EduiSliderRepeatTimer = 0;
+            rep_timer = 0;
         } else {
-            EduiSliderRepeatTimer = timer;
+            rep_timer = timer;
         }
-        if (!EduiSliderRepeatTimer || (pad->digital_buttons_pressed & PAD_BUTTON_L1)) {
-            f64 step = (f64)slider->granularity * EduiSliderAcceleration;
+        if (!rep_timer || (pad->digital_buttons_pressed & PAD_BUTTON_L1)) {
+            f64 step = (f64)slider->granularity * accel;
             slider->value = MAX(slider->minimum, slider->value - step);
             if (slider->value > 0.0f) {
                 slider->value += step * 0.5;
@@ -2491,19 +2491,19 @@ extern "C" i32 eduicbProcessSlider(eduimenu_s *menu, eduiitem_s *item, f32 delta
             if (slider->changed) {
                 slider->changed(menu, item, pad->digital_buttons);
             }
-            EduiSliderAcceleration += EduiSliderGlobalAcceleration;
+            accel += EduiSliderGlobalAcceleration;
             return 0;
         }
     } else if (buttons & PAD_BUTTON_R1) {
-        i32 timer = EduiSliderRepeatTimer - 1;
+        i32 timer = rep_timer - 1;
         if (timer < 0) {
-            EduiSliderRepeatTimer = 0;
+            rep_timer = 0;
         } else {
-            EduiSliderRepeatTimer = timer;
+            rep_timer = timer;
         }
-        if (!EduiSliderRepeatTimer || (pad->digital_buttons_pressed & PAD_BUTTON_R1)) {
+        if (!rep_timer || (pad->digital_buttons_pressed & PAD_BUTTON_R1)) {
             f64 maximum = slider->minimum + slider->range;
-            f64 step = (f64)slider->granularity * EduiSliderAcceleration;
+            f64 step = (f64)slider->granularity * accel;
             slider->value = MIN(maximum, slider->value + step);
             if (slider->value > 0.0f) {
                 slider->value += step * 0.5;
@@ -2517,20 +2517,19 @@ extern "C" i32 eduicbProcessSlider(eduimenu_s *menu, eduiitem_s *item, f32 delta
             if (slider->changed) {
                 slider->changed(menu, item, pad->digital_buttons);
             }
-            EduiSliderAcceleration += EduiSliderGlobalAcceleration;
+            accel += EduiSliderGlobalAcceleration;
             return 0;
         }
     } else {
+        rep_timer = 30;
+        accel = 1.0f;
         u8 l2 = pad->analog_l2;
-        EduiSliderRepeatTimer = 30;
-        EduiSliderAcceleration = 1.0f;
         if (l2) {
             if (buttons & PAD_BUTTON_CIRCLE) {
-                EduiSliderDynamicScale *= (f64)1.05f;
-                slider->normalized_value =
-                    MAX(0.0f, slider->normalized_value - (u32)l2 * delta_time / EduiNominalFrameTime * EduiSliderDynamicScale);
+                dynascale *= (f64)1.05f;
+                slider->normalized_value = MAX(0.0f, slider->normalized_value - (u32)l2 * delta_time / EduiNominalFrameTime * dynascale);
             } else {
-                EduiSliderDynamicScale = 1.6276043e-7f;
+                dynascale = 1.6276043e-7f;
                 slider->normalized_value =
                     (f32)MAX(0.0f, slider->normalized_value - (u32)l2 * delta_time / EduiNominalFrameTime * (f64)0.000016276043f);
             }
@@ -2544,11 +2543,10 @@ extern "C" i32 eduicbProcessSlider(eduimenu_s *menu, eduiitem_s *item, f32 delta
         u8 r2 = pad->analog_r2;
         if (r2) {
             if (buttons & PAD_BUTTON_CIRCLE) {
-                EduiSliderDynamicScale *= (f64)1.05f;
-                slider->normalized_value =
-                    MIN(1.0f, slider->normalized_value + (u32)r2 * delta_time / EduiNominalFrameTime * EduiSliderDynamicScale);
+                dynascale *= (f64)1.05f;
+                slider->normalized_value = MIN(1.0f, slider->normalized_value + (u32)r2 * delta_time / EduiNominalFrameTime * dynascale);
             } else {
-                EduiSliderDynamicScale = 1.6276043e-7f;
+                dynascale = 1.6276043e-7f;
                 slider->normalized_value =
                     (f32)MIN(1.0f, slider->normalized_value + (u32)r2 * delta_time / EduiNominalFrameTime * (f64)0.000016276043f);
             }
@@ -2559,7 +2557,7 @@ extern "C" i32 eduicbProcessSlider(eduimenu_s *menu, eduiitem_s *item, f32 delta
             }
             return 0;
         }
-        EduiSliderDynamicScale = 1.6276043e-7f;
+        dynascale = 1.6276043e-7f;
     }
     return 0;
 }
@@ -3523,57 +3521,53 @@ static void EduiColourSliderRound(edui_slider_s *slider, eduimenu_s *menu, eduii
     }
 }
 
-extern "C" {
-    i32 EduiColourSliderRepeatTimer = 30;
-    f32 EduiColourSliderDynamicScale = 0.0f;
-}
-
 extern "C" i32 eduicbProcessColourSlider(eduimenu_s *menu, eduiitem_s *item, f32 unused_delta_time, FRAME_PAD *pad) {
+    static i32 rep_timer = 30;
+    static f32 dynascale;
     edui_slider_s *slider = (edui_slider_s *)item;
     if ((pad->digital_buttons & PAD_BUTTON_L1) && (pad->digital_buttons & PAD_BUTTON_R1)) {
         if (slider && slider->minimum <= 0.0f && slider->minimum + slider->range >= 0.0) {
             EduiColourSliderSet(slider, menu, item, 0.0f, pad);
         }
-        EduiColourSliderRepeatTimer = 30;
+        rep_timer = 30;
         return 0;
     } else if ((pad->digital_buttons & PAD_BUTTON_L2) && (pad->digital_buttons & PAD_BUTTON_R2)) {
         if (slider && slider->minimum <= 0.0f && slider->minimum + slider->range >= 255.0) {
             EduiColourSliderSet(slider, menu, item, 255.0f, pad);
         }
-        EduiColourSliderRepeatTimer = 30;
+        rep_timer = 30;
         return 0;
     } else if (pad->digital_buttons & PAD_BUTTON_L1) {
-        i32 timer = EduiColourSliderRepeatTimer - 1;
+        i32 timer = rep_timer - 1;
         if (timer < 0) {
-            EduiColourSliderRepeatTimer = 0;
+            rep_timer = 0;
         } else {
-            EduiColourSliderRepeatTimer = timer;
+            rep_timer = timer;
         }
-        if (!EduiColourSliderRepeatTimer || (pad->digital_buttons_pressed & PAD_BUTTON_L1)) {
+        if (!rep_timer || (pad->digital_buttons_pressed & PAD_BUTTON_L1)) {
             f32 value = MAX(slider->minimum, slider->value - slider->granularity);
             EduiColourSliderRound(slider, menu, item, pad, value);
         }
     } else if (pad->digital_buttons & PAD_BUTTON_R1) {
-        i32 timer = EduiColourSliderRepeatTimer - 1;
+        i32 timer = rep_timer - 1;
         if (timer < 0) {
-            EduiColourSliderRepeatTimer = 0;
+            rep_timer = 0;
         } else {
-            EduiColourSliderRepeatTimer = timer;
+            rep_timer = timer;
         }
-        if (!EduiColourSliderRepeatTimer || (pad->digital_buttons_pressed & PAD_BUTTON_R1)) {
+        if (!rep_timer || (pad->digital_buttons_pressed & PAD_BUTTON_R1)) {
             f32 value = MIN(slider->minimum + slider->range, slider->value + slider->granularity);
             EduiColourSliderRound(slider, menu, item, pad, value);
         }
     } else {
-        u8 l2 = pad->analog_l2;
-        EduiColourSliderRepeatTimer = 30;
-        if (l2) {
+        rep_timer = 30;
+        if (pad->analog_l2) {
             if (pad->analog_circle) {
-                EduiColourSliderDynamicScale *= (f64)1.05f;
-                slider->normalized_value = MAX(0.0f, slider->normalized_value - EduiColourSliderDynamicScale * l2);
+                dynascale *= (f64)1.05f;
+                slider->normalized_value = MAX(0.0f, slider->normalized_value - (u32)pad->analog_l2 * dynascale);
             } else {
-                EduiColourSliderDynamicScale = 1.6276043e-7f;
-                slider->normalized_value = (f32)MAX(0.0f, slider->normalized_value - (u32)l2 * (f64)0.000016276043f);
+                dynascale = 1.6276043e-7f;
+                slider->normalized_value = (f32)MAX(0.0f, slider->normalized_value - (u32)pad->analog_l2 * (f64)0.000016276043f);
             }
             slider->value = slider->normalized_value * slider->range + slider->minimum;
             slider->change_timer = 60;
@@ -3582,14 +3576,13 @@ extern "C" i32 eduicbProcessColourSlider(eduimenu_s *menu, eduiitem_s *item, f32
             }
             return 0;
         }
-        u8 r2 = pad->analog_r2;
-        if (r2) {
+        if (pad->analog_r2) {
             if (pad->analog_circle) {
-                EduiColourSliderDynamicScale *= (f64)1.05f;
-                slider->normalized_value = MIN(1.0f, slider->normalized_value + EduiColourSliderDynamicScale * r2);
+                dynascale *= (f64)1.05f;
+                slider->normalized_value = MIN(1.0f, slider->normalized_value + (u32)pad->analog_r2 * dynascale);
             } else {
-                EduiColourSliderDynamicScale = 1.6276043e-7f;
-                slider->normalized_value = (f32)MIN(1.0f, slider->normalized_value + (u32)r2 * (f64)0.000016276043f);
+                dynascale = 1.6276043e-7f;
+                slider->normalized_value = (f32)MIN(1.0f, slider->normalized_value + (u32)pad->analog_r2 * (f64)0.000016276043f);
             }
             slider->value = slider->normalized_value * slider->range + slider->minimum;
             slider->change_timer = 60;
@@ -3598,7 +3591,7 @@ extern "C" i32 eduicbProcessColourSlider(eduimenu_s *menu, eduiitem_s *item, f32
             }
             return 0;
         } else {
-            EduiColourSliderDynamicScale = 1.6276043e-7f;
+            dynascale = 1.6276043e-7f;
         }
     }
     return 0;
