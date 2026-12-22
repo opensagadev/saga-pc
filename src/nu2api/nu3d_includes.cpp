@@ -13292,38 +13292,40 @@ extern "C" void NuRndrGradRect2diZ(i32 x, i32 y, i32 width, i32 height, u32 *col
 }
 
 void NuRndrSphereMtx(NUMTX *matrix, i32 colour, i32 segments, NUMTL *material) {
-    f32 step = (f32)(65536.0 / segments);
-    f32 theta = 0.0f;
     i32 ring;
     i32 i;
+    f32 longitude;
+    f32 angle;
+    f32 y;
+    f32 sin_y;
+    f32 cos_y;
+    f32 radius;
+    f32 step = (f32)(65536.0 / segments);
     NuPrim3DBegin(15, 5, material, matrix);
-    for (ring = 0; ring < segments / 2; ++ring) {
-        f32 sin_theta = NuTrigTable[((i32)theta >> 1) & 0x7fff];
-        f32 cos_theta = NuTrigTable[((i32)(theta + 16384.0) >> 1) & 0x7fff];
-        f32 angle = 0.0f;
-        for (i = 0; i <= segments; ++i) {
-            f32 radius = NuTrigTable[((i32)angle >> 1) & 0x7fff];
+    longitude = 0.0f;
+    for (ring = 0; ring < segments / 2; ++ring, longitude += step) {
+        sin_y = NuTrigTable[((i32)longitude >> 1) & 0x7fff];
+        cos_y = NuTrigTable[((i32)(longitude + 16384.0) >> 1) & 0x7fff];
+        angle = 0.0f;
+        for (i = 0; i <= segments; ++i, angle += step) {
+            radius = NuTrigTable[((i32)angle >> 1) & 0x7fff];
             NuRndrPrimSetColourLocal(colour);
-            NuRndrPrimPosition(radius * sin_theta, NuTrigTable[((i32)(angle + 16384.0) >> 1) & 0x7fff], radius * cos_theta);
-            angle += step;
+            NuRndrPrimPosition(radius * sin_y, NuTrigTable[((i32)(angle + 16384.0) >> 1) & 0x7fff], radius * cos_y);
         }
-        theta += step;
     }
     NuPrim3DEnd();
-    theta = step;
-    for (ring = 1; ring < segments / 2; ++ring) {
-        f32 radius = NuTrigTable[((i32)theta >> 1) & 0x7fff];
-        f32 y = NuTrigTable[((i32)(theta + 16384.0) >> 1) & 0x7fff];
-        f32 angle = 0.0f;
+    longitude = step;
+    for (ring = 1; ring < segments / 2; ++ring, longitude += step) {
+        radius = NuTrigTable[((i32)longitude >> 1) & 0x7fff];
+        y = NuTrigTable[((i32)(longitude + 16384.0) >> 1) & 0x7fff];
+        angle = 0.0f;
         NuPrim3DBegin(15, 5, material, matrix);
-        for (i = 0; i <= segments; ++i) {
+        for (i = 0; i <= segments; ++i, angle += step) {
             NuRndrPrimSetColourLocal(colour);
             NuRndrPrimPosition(NuTrigTable[((i32)angle >> 1) & 0x7fff] * radius, y,
                                NuTrigTable[((i32)(angle + 16384.0) >> 1) & 0x7fff] * radius);
-            angle += step;
         }
         NuPrim3DEnd();
-        theta += step;
     }
 }
 
