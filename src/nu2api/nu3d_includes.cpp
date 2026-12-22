@@ -996,9 +996,7 @@ static void AnimQuatNormalise(f32 *out, const f32 *quat) {
 
 extern "C" {
 
-    /* Retail 0x5c1880 takes parent in ECX, rotation in EDX and the output on the
-     * stack (caller cleanup); __fastcall is the closest non-LTCG convention. */
-    void __fastcall NuQuatMulAligned(const NUQUAT *parent, const NUQUAT *rotation, NUQUAT *out) {
+    static void NuQuatMulAligned(NUQUAT *out, const NUQUAT *parent, const NUQUAT *rotation) {
         __m128 q = _mm_load_ps(&rotation->x);
         __m128 p = _mm_load_ps(&parent->x);
         __m128 a = q;
@@ -18245,7 +18243,7 @@ extern "C" {
                 *rotation = identity;
             }
             if (parent != 255) {
-                NuQuatMulAligned(&quaternions[parent], rotation, rotation);
+                NuQuatMulAligned(rotation, &quaternions[parent], rotation);
                 parent_scale = &root_scale;
             } else {
                 parent_scale = &scales[255];

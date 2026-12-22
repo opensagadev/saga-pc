@@ -764,7 +764,6 @@ extern "C" {
     extern NUMTX NuCameraScissorProjectionScratch;
     i32 NuSpecialDrawAt(nuhspecial_s *, NUMTX *);
     void NuSpecialBurstDrawAt(nuhspecial_s *special, u32 count, NUMTX *matrices, i32 clip);
-    void __fastcall NuQuatMulAligned(const NUQUAT *parent, const NUQUAT *rotation, NUQUAT *out);
     void NuSpecialSetDrawMtx(nuhspecial_s *special, NUMTX *matrix);
     extern NUMTX VisibilityPrimaryPlaneMatrix;
     extern NUMTX VisibilityAlternatePlaneMatrix;
