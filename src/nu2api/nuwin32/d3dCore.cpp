@@ -1018,13 +1018,8 @@ void PC_DEVICE_BACKEND::SetSurfaceRenderTarget(PC_EFFECT_SURFACE *target, u32 in
         if (index == 0) {
             PS2_REZ_W = target->width;
             PS2_REZ_H = target->height;
-            PS2_VCNTR_X = PS2_REZ_W / 2;
-            PS2_VCNTR_Y = PS2_REZ_H / 2;
-            ResetViewport();
         }
-        return;
-    }
-    if (index == 0) {
+    } else if (index == 0) {
         if (multisample_index != 0) {
             SetRenderTarget(0, back_buffer);
             PCDeviceSetRenderState(D3DRS_COLORWRITEENABLE, 0);
@@ -1035,12 +1030,14 @@ void PC_DEVICE_BACKEND::SetSurfaceRenderTarget(PC_EFFECT_SURFACE *target, u32 in
         }
         PS2_REZ_W = parameters.width;
         PS2_REZ_H = parameters.height;
+    } else {
+        SetRenderTarget((i32)index, NULL);
+    }
+    if (index == 0) {
         PS2_VCNTR_X = PS2_REZ_W / 2;
         PS2_VCNTR_Y = PS2_REZ_H / 2;
         ResetViewport();
-        return;
     }
-    SetRenderTarget((i32)index, NULL);
 }
 
 void PC_DEVICE_BACKEND::CopyBackBuffer(GRAPHICS_RENDER_TEXTURE *texture) {
