@@ -8,7 +8,7 @@ No hacks: a function that matches only with a banned form stays unmatched.
 ## Before you start
 
 - For matching work, use the `saga-pc-decomp` skill. If your tool does not list it, read
-  [.agents/skills/saga-pc-decomp/SKILL.md](.agents/skills/saga-pc-decomp/SKILL.md); it owns the matching loop.
+  [.claude/skills/saga-pc-decomp/SKILL.md](.claude/skills/saga-pc-decomp/SKILL.md); it owns the matching loop.
 - Read [docs/source-rules.md](docs/source-rules.md) before you edit `src/`. It owns the source-form rules;
   follow it exactly. [docs/README.md](docs/README.md) lists the other pages: open the one your task needs.
 - Merge the current `main` into your branch, and look at the open pull requests, so you do not redo work.
