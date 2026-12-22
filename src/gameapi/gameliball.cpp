@@ -13970,8 +13970,8 @@ extern "C" {
             scan = entry;
         }
 
-        if (eroof_y < 2000000.0 && eroof_normal.y < 0.0f && position->y + roof_range > eroof_y) {
-            if (roof_y < 2000000.0 && roof_normal.y < 0.0f && position->y + roof_range > roof_y && roof_y < eroof_y) {
+        if (eroof_y < 2000000.0 && eroof_normal.y < 0.0f && eroof_y < position->y + roof_range) {
+            if (roof_y < 2000000.0 && roof_normal.y < 0.0f && roof_y < position->y + roof_range && roof_y < eroof_y) {
                 TerrainCastAuxPolygon = NULL;
                 TerrainShadowHeight = 2000000.0f;
             } else {
@@ -13988,8 +13988,8 @@ extern "C" {
             TerrainShadowHeight = 2000000.0f;
         }
 
-        if (eroof_y < 2000000.0 && eroof_normal.y > 0.0f && position->y + roof_range > eroof_y) {
-            if (roof_y < 2000000.0 && roof_normal.y < 0.0f && position->y + roof_range > roof_y && eroof_y > roof_y) {
+        if (eroof_y < 2000000.0 && eroof_normal.y > 0.0f && eroof_y < position->y + roof_range) {
+            if (roof_y < 2000000.0 && roof_normal.y < 0.0f && roof_y < position->y + roof_range && eroof_y > roof_y) {
                 TerrainWaterCastIndex = 3;
                 EShadPoly = NULL;
                 EShadY = 2000000.0f;
@@ -14017,7 +14017,7 @@ extern "C" {
             GetSurfaceInfoWaterNormal.z = efloor_normal.z;
         }
 
-        if (roof_y < 2000000.0 && roof_normal.y < 0.0f && position->y + roof_range > roof_y) {
+        if (roof_y < 2000000.0 && roof_normal.y < 0.0f && roof_y < position->y + roof_range) {
             TerrainRoofValid = 1;
             GetSurfaceInfoRoofHeight = roof_y;
             ShadRoofPoly = roof_poly;
@@ -14030,7 +14030,7 @@ extern "C" {
             GetSurfaceInfoRoofHeight = 2000000.0f;
         }
 
-        if (roof_y < 2000000.0 && roof_normal.y > 0.0f && position->y + height_above > roof_y) {
+        if (roof_y < 2000000.0 && roof_normal.y > 0.0f && roof_y < position->y + height_above) {
             ShadPoly = roof_poly;
             position->y = roof_y;
             castnum = roof_group;
