@@ -367,8 +367,7 @@ extern "C" {
         return 1;
     }
 
-    // noinline: the original calls AddStatusStage out of line from InitStatusScreen; VC8 would inline it there.
-    __declspec(noinline) void AddStatusStage(STATUSPACKET_s *packet, i32 type, i32 gold_brick_enabled) {
+    void AddStatusStage(STATUSPACKET_s *packet, i32 type, i32 gold_brick_enabled) {
         packet->stage_types[packet->stage_count] = (i8)(type);
         packet->gold_brick_enabled[packet->stage_count] = (u8)(gold_brick_enabled);
         ++packet->stage_count;
@@ -444,11 +443,14 @@ extern "C" {
         i32 i;
         i32 area;
         i32 episode;
+        i32 completed_episode;
         if (p->lsw_packet == NULL) {
             return;
         }
-        for (i = 0; StatusStages[i].type != -1; ++i) {
+        i = 0;
+        while (StatusStages[i].type != -1) {
             StatusStage_Reset(&StatusStages[i]);
+            ++i;
         }
         StatusPacketReset(p);
         StatusIconY = STATSPOSY;
@@ -476,455 +478,439 @@ extern "C" {
                 }
             }
         }
-        if (p->status_flags != 2) {
-            p->status_flags = 0;
-            return;
-        }
-        p->flags_word = (p->flags_word & ~STATUSPACKET_SUPER_STORY_MODE) | (((u32)SuperStory << 10) & 0x400u);
-        p->flags_word = (p->flags_word & ~STATUSPACKET_FREE_PLAY) | (((u32)FreePlay << 6) & 0x40u);
-        p->flags_word = (p->flags_word & ~STATUSPACKET_SAVED_AND_EXITED) | (((u32)PauseSaveAndExit << 11) & 0x800u);
-        p->flags_word &= ~STATUSPACKET_CONTINUE_STORY;
-        p->stage_count = 0;
-        p->mission = Mission_Active(NULL);
-        if (p->mission != NULL) {
-            p->mission_state = (u8)Mission_CurrentState(NULL);
-        } else {
-            p->mission_state = MISSION_STATE_NONE;
-        }
-        p->challenge_state = (u8)ChallengeMode;
-        PauseSaveAndExit = 0;
-        area = (i8)world->area_index;
-        p->flags_word &= ~STATUSPACKET_NEXT_AREA_UNLOCKED;
-        p->previous_completion = (u8)Game.completion_points;
-        p->flags_word &= ~(STATUSPACKET_VEHICLE_AREA | STATUSPACKET_BONUS_MODE | STATUSPACKET_SUPER_BONUS_MODE);
-        p->next_area = -1;
-        p->pending_area = -1;
-        p->score = &Game.coins;
-        p->previous_gold_bricks = Game.gold_bricks;
-        p->displayed_gold_bricks = Game.gold_bricks;
-        p->newly_completed = 0;
-        p->completion_shown = 0;
-        p->area_id = (i16)area;
-        if (area != -1) {
-            p->area = &ADataList[area];
-            p->episode_id = p->area->episode_index;
-            episode = p->episode_id;
-            if (episode != -1) {
-                p->episode = &EDataList[p->area->episode_index];
+        if (p->status_flags == 2) {
+            p->flags_word = (p->flags_word & ~STATUSPACKET_SUPER_STORY_MODE) | (((u32)SuperStory << 10) & 0x400u);
+            p->flags_word = (p->flags_word & ~STATUSPACKET_FREE_PLAY) | (((u32)FreePlay << 6) & 0x40u);
+            p->flags_word = (p->flags_word & ~STATUSPACKET_SAVED_AND_EXITED) | (((u32)PauseSaveAndExit << 11) & 0x800u);
+            p->stage_count = 0;
+            p->flags_word &= ~STATUSPACKET_CONTINUE_STORY;
+            p->mission = Mission_Active(NULL);
+            if (p->mission != NULL) {
+                p->mission_state = (u8)Mission_CurrentState(NULL);
+            } else {
+                p->mission_state = MISSION_STATE_NONE;
             }
-            p->chapter = p->area->area_index;
-            if ((p->area->flags & AREAFLAG_VEHICLE_AREA) != 0) {
-                p->flags_word |= STATUSPACKET_VEHICLE_AREA;
-            }
-            if ((p->area->flags & AREAFLAG_BONUS_AREA) != 0) {
-                p->flags_word |= STATUSPACKET_BONUS_MODE;
-            }
-            if ((p->area->flags & AREAFLAG_SUPER_BONUS) != 0) {
-                p->flags_word |= STATUSPACKET_SUPER_BONUS_MODE;
-            }
-        } else {
-            episode = -1;
-            p->area = NULL;
-            p->episode = NULL;
-            p->chapter = -1;
-        }
-        if (p->init_callback(world, p) != 0) {
-            return;
-        }
-        if ((p->flags_word & STATUSPACKET_SUPER_STORY_MODE) != 0) {
-            /* Tests the current level separately for loaded and unloaded worlds. */
-            if (NewLData == STATUS_LDATA || (WORLD->loaded && WORLD->current_level == STATUS_LDATA) ||
-                (!WORLD->loaded && WORLD->current_level == STATUS_LDATA)) {
-                i32 gold = 0;
-                p->previous_best_time = Game.episode_save[episode].superstory_time_limit;
-                p->previous_best_score = Game.episode_save[episode].superstory_score_target;
-                p->superstory_time = SuperStoryTimer.time_elapsed;
-                p->superstory_score = SuperStoryScore;
+            p->challenge_state = (u8)ChallengeMode;
+            PauseSaveAndExit = 0;
+            area = (i8)world->area_index;
+            p->flags_word &= ~STATUSPACKET_NEXT_AREA_UNLOCKED;
+            p->previous_completion = (u8)Game.completion_points;
+            p->flags_word &= ~(STATUSPACKET_VEHICLE_AREA | STATUSPACKET_BONUS_MODE | STATUSPACKET_SUPER_BONUS_MODE);
+            p->next_area = -1;
+            p->pending_area = -1;
+            p->score = &Game.coins;
+            p->previous_gold_bricks = Game.gold_bricks;
+            p->displayed_gold_bricks = Game.gold_bricks;
+            p->newly_completed = 0;
+            p->completion_shown = 0;
+            p->area_id = (i16)area;
+            if (area != -1) {
+                p->area = &ADataList[area];
+                p->episode_id = p->area->episode_index;
+                episode = p->episode_id;
                 if (episode != -1) {
-                    if (Game.episode_save[episode].superstory_time_limit > p->superstory_time) {
-                        p->new_best_time = p->superstory_time;
-                        Game.episode_save[episode].superstory_time_limit = p->superstory_time;
-                    } else {
-                        p->new_best_time = 0.0f;
-                    }
-                    if (p->superstory_score > p->previous_best_score) {
-                        p->new_best_score = p->superstory_score;
-                        Game.episode_save[episode].superstory_score_target = p->superstory_score;
+                    p->episode = &EDataList[p->area->episode_index];
+                }
+                p->chapter = p->area->area_index;
+                if ((p->area->flags & AREAFLAG_VEHICLE_AREA) != 0) {
+                    p->flags_word |= STATUSPACKET_VEHICLE_AREA;
+                }
+                if ((p->area->flags & AREAFLAG_BONUS_AREA) != 0) {
+                    p->flags_word |= STATUSPACKET_BONUS_MODE;
+                }
+                if ((p->area->flags & AREAFLAG_SUPER_BONUS) != 0) {
+                    p->flags_word |= STATUSPACKET_SUPER_BONUS_MODE;
+                }
+            } else {
+                episode = -1;
+                p->area = NULL;
+                p->episode = NULL;
+                p->chapter = -1;
+            }
+            if (p->init_callback(world, p) != 0) {
+                return;
+            }
+            if ((p->flags_word & STATUSPACKET_SUPER_STORY_MODE) != 0) {
+                /* Tests the current level separately for loaded and unloaded worlds. */
+                if (NewLData == STATUS_LDATA || (WORLD->loaded && WORLD->current_level == STATUS_LDATA) ||
+                    (!WORLD->loaded && WORLD->current_level == STATUS_LDATA)) {
+                    i32 gold = 0;
+                    p->previous_best_time = Game.episode_save[episode].superstory_time_limit;
+                    p->previous_best_score = Game.episode_save[episode].superstory_score_target;
+                    p->superstory_time = SuperStoryTimer.time_elapsed;
+                    p->superstory_score = SuperStoryScore;
+                    if (episode != -1) {
+                        if (Game.episode_save[episode].superstory_time_limit > p->superstory_time) {
+                            p->new_best_time = p->superstory_time;
+                            Game.episode_save[episode].superstory_time_limit = p->superstory_time;
+                        } else {
+                            p->new_best_time = 0.0f;
+                        }
+                        if (p->superstory_score > p->previous_best_score) {
+                            p->new_best_score = p->superstory_score;
+                            Game.episode_save[episode].superstory_score_target = p->superstory_score;
+                        } else {
+                            p->new_best_score = 0;
+                        }
+                        if (Game.episode_save[episode].superstory_complete == 0) {
+                            Game.episode_save[episode].superstory_complete = 1;
+                            AddToCompletionPoints(POINTS_PER_SUPERSTORY);
+                            if (EpisodeGoldBrickForSuperStory != 0) {
+                                gold = AddGoldBrickMessage(p, dat_0088073c);
+                            }
+                        }
                     } else {
                         p->new_best_score = 0;
+                        p->new_best_time = 0.0f;
                     }
-                    if (Game.episode_save[episode].superstory_complete == 0) {
-                        Game.episode_save[episode].superstory_complete = 1;
-                        AddToCompletionPoints(POINTS_PER_SUPERSTORY);
-                        if (EpisodeGoldBrickForSuperStory != 0) {
-                            gold = AddGoldBrickMessage(p, dat_0088073c);
+                    p->time_reward_score = *p->score;
+                    if (p->new_best_time != 0.0f) {
+                        i32 whole = (i32)((f64)p->previous_best_time - (f64)p->new_best_time);
+                        i32 scaled = (i32)((u32)whole * 100u);
+                        u64 reward = (u64)(i64)scaled;
+                        if (reward < 100) {
+                            reward = 100;
+                        }
+                        IncreaseScore(&p->time_reward_score, reward, 0);
+                    }
+                    p->final_reward_score = p->time_reward_score;
+                    IncreaseScore(&p->final_reward_score, p->superstory_score, 0);
+                    AddStatusStage(p, STATUS_STAGE_SUPER_STORY_COMPLETE, gold);
+                    AddStatusStage(p, STATUS_STAGE_SUPER_STORY_TIME, 0);
+                    AddStatusStage(p, STATUS_STAGE_SUPER_STORY_SCORE, 0);
+                    if (Game.gold_bricks > p->previous_gold_bricks) {
+                        AddStatusStage(p, STATUS_STAGE_GOLD_BRICK, 0);
+                    }
+                    if (netclient == 0 && (p->new_best_time != 0.0f || p->new_best_score != 0 || p->superstory_score != 0)) {
+                        AddStatusStage(p, STATUS_STAGE_SAVE, 0);
+                    }
+                    hub_from_superstory = p->area->episode_index;
+                }
+                AddStatusStage(p, STATUS_STAGE_EXIT, 0);
+                p->stage_types[p->stage_count] = -1;
+                p->current_gold_brick = -1;
+                p->next_stage = FindStatusStage(p->stage_types[0]);
+                NextStatusStage(p);
+                if (episode != -1 && p->chapter < EDataList[episode].regular_areas) {
+                    p->next_area = EDataList[episode].area_ids[p->chapter + 1];
+                    if (p->next_area != -1 && (ADataList[p->next_area].flags & AREAFLAG_ENDING_AREA) != 0) {
+                        hub_from_superstory = episode;
+                    }
+                }
+                return;
+            }
+            if ((p->flags_word & STATUSPACKET_BONUS_MODE) != 0 && area != -1) {
+                i32 gold = 0;
+                p->elapsed_time = BonusTimer.time_elapsed;
+                p->flags_word = (p->flags_word & ~STATUSPACKET_BONUS_WINNER) | (((u32)BonusWinner << 5) & 0x20u);
+                p->previous_best_time = Game.area_save[area].challenge_trial_time;
+                if (Game.area_save[area].challenge_trial_time <= 0.0f || Game.area_save[area].challenge_trial_time > p->elapsed_time) {
+                    if (WORLD->area->challenge_trial_time > 0 &&
+                        Game.area_save[area].challenge_trial_time >= WORLD->area->challenge_trial_time) {
+                        AddToCompletionPoints(POINTS_PER_TIMETRIAL);
+                        gold = AddGoldBrickMessage(p, dat_0088071c);
+                    }
+                    p->new_best_time = p->elapsed_time;
+                    Game.area_save[area].challenge_trial_time = p->elapsed_time;
+                }
+                if ((p->flags_word & STATUSPACKET_SUPER_BONUS_MODE) != 0) {
+                    if (Game.area_save[p->area_id].area_complete == 0) {
+                        Game.area_save[p->area_id].area_complete = 1;
+                        AddToCompletionPoints(POINTS_PER_SUPERBONUSCOMPLETE);
+                        p->newly_completed = 1;
+                        if (EpisodeGoldBrickForSuperBonus != 0) {
+                            gold = AddGoldBrickMessage(p, dat_00880728);
                         }
                     }
+                    AddStatusStage(p, STATUS_STAGE_BONUS_COMPLETE, gold);
+                    gold = 0;
                 } else {
-                    p->new_best_score = 0;
-                    p->new_best_time = 0.0f;
+                    AddStatusStage(p, STATUS_STAGE_BONUS_WIN, 0);
                 }
-                p->time_reward_score = *p->score;
-                if (p->new_best_time != 0.0f) {
-                    i32 whole = (i32)((f64)p->previous_best_time - (f64)p->new_best_time);
-                    i32 scaled = (i32)((u32)whole * 100u);
-                    u64 reward = (u64)(i64)scaled;
-                    if (reward < 100) {
-                        reward = 100;
-                    }
-                    IncreaseScore(&p->time_reward_score, reward, 0);
-                }
-                p->final_reward_score = p->time_reward_score;
-                IncreaseScore(&p->final_reward_score, p->superstory_score, 0);
-                p->stage_types[p->stage_count] = (i8)(STATUS_STAGE_SUPER_STORY_COMPLETE);
-                p->gold_brick_enabled[p->stage_count] = (u8)(gold);
-                ++p->stage_count;
-                p->stage_types[p->stage_count] = (i8)(STATUS_STAGE_SUPER_STORY_TIME);
-                p->gold_brick_enabled[p->stage_count] = (u8)(0);
-                ++p->stage_count;
-                p->stage_types[p->stage_count] = (i8)(STATUS_STAGE_SUPER_STORY_SCORE);
-                p->gold_brick_enabled[p->stage_count] = (u8)(0);
-                ++p->stage_count;
+                AddStatusStage(p, STATUS_STAGE_BONUS_TIME, gold);
                 if (Game.gold_bricks > p->previous_gold_bricks) {
                     AddStatusStage(p, STATUS_STAGE_GOLD_BRICK, 0);
                 }
-                if (netclient == 0 && (p->new_best_time != 0.0f || p->new_best_score != 0 || p->superstory_score != 0)) {
+                AddStatusStage(p, STATUS_STAGE_PROMPT, 0);
+                AddStatusStage(p, STATUS_STAGE_EXIT, 0);
+                if (netclient == 0) {
                     AddStatusStage(p, STATUS_STAGE_SAVE, 0);
                 }
-                hub_from_superstory = p->area->episode_index;
+                AddStatusStage(p, STATUS_STAGE_FADE, 0);
+                p->stage_types[p->stage_count] = -1;
+                p->current_gold_brick = -1;
+                p->next_stage = FindStatusStage(p->stage_types[0]);
+                NextStatusStage(p);
+                StatusDrawPlayerIcons = 1;
+                return;
             }
-            p->stage_types[p->stage_count] = (i8)(STATUS_STAGE_EXIT);
-            p->gold_brick_enabled[p->stage_count] = (u8)(0);
-            ++p->stage_count;
-            p->stage_types[p->stage_count] = -1;
-            p->current_gold_brick = -1;
-            p->next_stage = FindStatusStage(p->stage_types[0]);
-            NextStatusStage(p);
-            if (episode != -1 && p->chapter < EDataList[episode].regular_areas) {
-                p->next_area = EDataList[episode].area_ids[p->chapter + 1];
-                if (p->next_area != -1 && (ADataList[p->next_area].flags & AREAFLAG_ENDING_AREA) != 0) {
-                    hub_from_superstory = episode;
+            if (p->mission_state != MISSION_STATE_NONE) {
+                i32 gold = 0;
+                p->newly_completed = 0;
+                p->original_score = *p->score;
+                p->reward_score = p->original_score;
+                p->elapsed_time = MissionSys->timer.time_elapsed;
+                if (p->mission_state == MISSION_STATE_COMPLETE) {
+                    if (Game_MissionSave == NULL || Game_MissionSave->completed[MissionSys->active_mission->index] == 0) {
+                        if (Game_MissionSave != NULL) {
+                            Game_MissionSave->completed[MissionSys->active_mission->index] = 1;
+                        }
+                        AddToCompletionPoints(POINTS_PER_MISSION);
+                        gold = AddGoldBrickMessage(p, dat_008806e4);
+                    }
+                    {
+                        i32 whole = (i32)((f64)p->mission->time - (f64)p->elapsed_time);
+                        i32 scaled = (i32)((u32)whole * 150u);
+                        u64 reward = (u64)(i64)scaled;
+                        if (reward < 150) {
+                            reward = 150;
+                        }
+                        IncreaseScore(&p->reward_score, reward, 0);
+                    }
+                    if (Game_MissionSave != NULL) {
+                        f32 *best = &Game_MissionSave->best_times[MissionSys->active_mission->index];
+                        if (*best == 0.0f || *best > p->elapsed_time) {
+                            *best = p->elapsed_time;
+                        }
+                    }
+                }
+                AddStatusStage(p, STATUS_STAGE_MISSION, gold);
+                if (Game.gold_bricks > p->previous_gold_bricks) {
+                    AddStatusStage(p, STATUS_STAGE_GOLD_BRICK, 0);
+                }
+                AddStatusStage(p, STATUS_STAGE_PROMPT, 0);
+                AddStatusStage(p, STATUS_STAGE_EXIT, 0);
+                if (netclient == 0) {
+                    AddStatusStage(p, STATUS_STAGE_SAVE, 0);
+                }
+                AddStatusStage(p, STATUS_STAGE_FADE, 0);
+                p->stage_types[p->stage_count] = -1;
+                p->current_gold_brick = -1;
+                p->next_stage = FindStatusStage(p->stage_types[0]);
+                NextStatusStage(p);
+                StatusDrawPlayerIcons = 1;
+                cointotal_i_obj[0] = cointotal_i_obj[1] = 0xc3;
+                return;
+            }
+            if (p->challenge_state != CHALLENGE_OFF) {
+                i32 first = 0;
+                p->elapsed_time = ChallengeTimer.time_elapsed;
+                p->original_score = *p->score;
+                p->reward_score = p->original_score;
+                if (p->challenge_state == CHALLENGE_WON) {
+                    if (Game.area_save[p->area_id].challenge_unlocked == 0) {
+                        AddToCompletionPoints(POINTS_PER_CHALLENGE);
+                        first = 1;
+                        Game.area_save[p->area_id].challenge_unlocked = 1;
+                    }
+                    {
+                        i32 whole = (i32)((f64)ADataList[p->area_id].challenge_trial_time - (f64)p->elapsed_time);
+                        i32 scaled = (i32)((u32)whole * 500u);
+                        u64 reward = (u64)(i64)scaled;
+                        if (reward < 500) {
+                            reward = 500;
+                        }
+                        IncreaseScore(&p->reward_score, reward, 0);
+                    }
+                }
+                AddStatusStage(p, STATUS_STAGE_CHALLENGE, 0);
+                if (p->challenge_state == CHALLENGE_WON && first != 0) {
+                    AddStatusStage(p, STATUS_STAGE_CHALLENGE_CASH, 0);
+                }
+                AddStatusStage(p, STATUS_STAGE_PROMPT, 0);
+                AddStatusStage(p, STATUS_STAGE_EXIT, 0);
+                if (netclient == 0) {
+                    AddStatusStage(p, STATUS_STAGE_SAVE, 0);
+                }
+                AddStatusStage(p, STATUS_STAGE_FADE, 0);
+                p->stage_types[p->stage_count] = -1;
+                p->current_gold_brick = -1;
+                p->next_stage = FindStatusStage(p->stage_types[0]);
+                NextStatusStage(p);
+                StatusDrawPlayerIcons = 1;
+                cointotal_i_obj[0] = cointotal_i_obj[1] = 0xc3;
+                return;
+            }
+            if (area != -1) {
+                if (BuildUpTotal != 0) {
+                    p->flags_word |= STATUSPACKET_TRUE_HERO_COMPLETE;
+                }
+                p->minikit_count = (u8)(Game.area_save[area].minikit_count + (u8)AreaGlobals.new_minikit_count);
+                p->minikit_max = (p->area->flags & AREAFLAG_MINIKIT) != 0 ? 10 : 0;
+                if (p->minikit_count > p->minikit_max) {
+                    p->minikit_count = p->minikit_max;
+                }
+                p->true_hero_target = (f32)p->area->true_hero_targets[(p->flags_word >> 6) & 1];
+            }
+            p->area_time = AreaTimer.time_elapsed;
+            if ((u64)p->coins_remaining[0] + (u64)p->coins_remaining[1] < 4000000000ULL) {
+                p->collected_score = (f32)(p->coins_remaining[0] + p->coins_remaining[1]);
+            } else {
+                p->collected_score = 4000000000.0f;
+            }
+            p->newly_completed = 0;
+            completed_episode = 0;
+            if ((p->result_flags & STATUSPACKET_TRUE_HERO_COMPLETE) == 0) {
+                f32 target = p->true_hero_target;
+                f32 numerator = (f64)p->collected_score * 100.0;
+                p->true_hero_percent = StatusScoreRatio(numerator, target);
+                if (p->true_hero_percent > 99.0f) {
+                    p->true_hero_percent = 99.0f;
+                }
+            } else {
+                p->true_hero_percent = 100.0f;
+            }
+            p->coins_collected[0] = p->coins_remaining[0];
+            p->coins_collected[1] = p->coins_remaining[1];
+            if (area != -1 && (p->result_flags & STATUSPACKET_FREE_PLAY) == 0 && p->episode != NULL &&
+                p->chapter < p->episode->regular_areas) {
+                p->next_area = p->episode->area_ids[p->chapter + 1];
+                if (p->chapter < p->episode->regular_areas - 1) {
+                    p->flags_word |= STATUSPACKET_NEXT_AREA_UNLOCKED;
                 }
             }
-            return;
-        }
-        if ((p->flags_word & STATUSPACKET_BONUS_MODE) != 0 && area != -1) {
-            i32 gold = 0;
-            p->elapsed_time = BonusTimer.time_elapsed;
-            p->flags_word = (p->flags_word & ~STATUSPACKET_BONUS_WINNER) | (((u32)BonusWinner << 5) & 0x20u);
-            p->previous_best_time = Game.area_save[area].challenge_trial_time;
-            if (Game.area_save[area].challenge_trial_time <= 0.0f || Game.area_save[area].challenge_trial_time > p->elapsed_time) {
-                if (WORLD->area->challenge_trial_time != 0 &&
-                    Game.area_save[area].challenge_trial_time >= WORLD->area->challenge_trial_time) {
-                    AddToCompletionPoints(POINTS_PER_TIMETRIAL);
-                    gold = AddGoldBrickMessage(p, dat_0088071c);
+            StatusDrawPlayerIcons = 0;
+            if (area != -1) {
+                for (i = 0; i < AreaGlobals.new_minikit_count; ++i) {
+                    i32 level;
+                    if (Game.area_save[area].minikit_count < 10) {
+                        ++Game.area_save[area].minikit_count;
+                    }
+                    level = NewMiniPiece[i].level;
+                    if (Game.level_save[level].minikit_count < 10) {
+                        NuStrCpy(Game.level_save[level].minikit_names[Game.level_save[level].minikit_count], NewMiniPiece[i].name);
+                        ++Game.level_save[level].minikit_count;
+                    }
                 }
-                p->new_best_time = p->elapsed_time;
-                Game.area_save[area].challenge_trial_time = p->elapsed_time;
             }
-            if ((p->flags_word & STATUSPACKET_SUPER_BONUS_MODE) != 0) {
-                if (Game.area_save[p->area_id].area_complete == 0) {
-                    Game.area_save[p->area_id].area_complete = 1;
-                    AddToCompletionPoints(POINTS_PER_SUPERBONUSCOMPLETE);
+            {
+                i32 gold = 0;
+                if (area != -1 && (p->result_flags & STATUSPACKET_FREE_PLAY) == 0 && Game.area_save[area].area_complete == 0 &&
+                    (p->area->flags & (AREAFLAG_ENDING_AREA | AREAFLAG_BONUS_AREA | AREAFLAG_TEST_AREA)) == 0) {
                     p->newly_completed = 1;
-                    if (EpisodeGoldBrickForSuperBonus != 0) {
+                    Game.area_save[area].area_complete = 1;
+                    AddToCompletionPoints(POINTS_PER_STORY);
+                    if ((p->flags_word & STATUSPACKET_BONUS_MODE) == 0 && (p->area->flags & AREAFLAG_NO_GOLD_BRICK) == 0) {
                         gold = AddGoldBrickMessage(p, dat_00880728);
                     }
-                }
-                AddStatusStage(p, STATUS_STAGE_BONUS_COMPLETE, gold);
-                gold = 0;
-            } else {
-                AddStatusStage(p, STATUS_STAGE_BONUS_WIN, 0);
-            }
-            AddStatusStage(p, STATUS_STAGE_BONUS_TIME, gold);
-            if (Game.gold_bricks > p->previous_gold_bricks) {
-                AddStatusStage(p, STATUS_STAGE_GOLD_BRICK, 0);
-            }
-            AddStatusStage(p, STATUS_STAGE_PROMPT, 0);
-            AddStatusStage(p, STATUS_STAGE_EXIT, 0);
-            if (netclient == 0) {
-                AddStatusStage(p, STATUS_STAGE_SAVE, 0);
-            }
-            AddStatusStage(p, STATUS_STAGE_FADE, 0);
-            p->stage_types[p->stage_count] = -1;
-            p->current_gold_brick = -1;
-            p->next_stage = FindStatusStage(p->stage_types[0]);
-            NextStatusStage(p);
-            StatusDrawPlayerIcons = 1;
-            return;
-        }
-        if (p->mission_state != MISSION_STATE_NONE) {
-            i32 gold = 0;
-            p->newly_completed = 0;
-            p->original_score = *p->score;
-            p->reward_score = p->original_score;
-            p->elapsed_time = MissionSys->timer.time_elapsed;
-            if (p->mission_state == MISSION_STATE_COMPLETE) {
-                if (Game_MissionSave == NULL || Game_MissionSave->completed[MissionSys->active_mission->index] == 0) {
-                    if (Game_MissionSave != NULL) {
-                        Game_MissionSave->completed[MissionSys->active_mission->index] = 1;
+                    if (p->episode != NULL && Episode_IsComplete(p->episode, NULL) != 0) {
+                        completed_episode = p->area->episode_index;
                     }
-                    AddToCompletionPoints(POINTS_PER_MISSION);
-                    gold = AddGoldBrickMessage(p, dat_008806e4);
-                }
-                {
-                    i32 whole = (i32)((f64)p->mission->time - (f64)p->elapsed_time);
-                    i32 scaled = (i32)((u32)whole * 150u);
-                    u64 reward = (u64)(i64)scaled;
-                    if (reward < 150) {
-                        reward = 150;
+                    if (StartupGameFlag1 != 0 && p->area == NEGOTIATIONS_ADATA) {
+                        for (i = 1; i < 6; ++i) {
+                            Game.area_save[EDataList[i].area_ids[0]].complete = 1;
+                        }
                     }
-                    IncreaseScore(&p->reward_score, reward, 0);
-                }
-                if (Game_MissionSave != NULL) {
-                    f32 *best = &Game_MissionSave->best_times[MissionSys->active_mission->index];
-                    if (*best == 0.0f || *best > p->elapsed_time) {
-                        *best = p->elapsed_time;
+                    if ((p->result_flags & STATUSPACKET_NEXT_AREA_UNLOCKED) != 0) {
+                        Game.area_save[p->next_area].complete = 1;
+                    } else if (p->episode != NULL) {
+                        i32 bonus = Episode_FindAreaFromFlags(p->episode, AREAFLAG_VEHICLE_AREA | AREAFLAG_BONUS_AREA, 4);
+                        i32 bonus2 = Episode_FindAreaFromFlags(p->episode, AREAFLAG_VEHICLE_AREA | AREAFLAG_BONUS_AREA, 5);
+                        if (bonus != -1) {
+                            Game.area_save[bonus].complete = 1;
+                        }
+                        if (bonus2 != -1) {
+                            Game.area_save[bonus2].complete = 1;
+                        }
+                        hub_startoutsidebonusdoor_area = bonus2;
                     }
                 }
-            }
-            AddStatusStage(p, STATUS_STAGE_MISSION, gold);
-            if (Game.gold_bricks > p->previous_gold_bricks) {
-                AddStatusStage(p, STATUS_STAGE_GOLD_BRICK, 0);
-            }
-            p->stage_types[p->stage_count] = (i8)(STATUS_STAGE_PROMPT);
-            p->gold_brick_enabled[p->stage_count] = (u8)(0);
-            ++p->stage_count;
-            p->stage_types[p->stage_count] = (i8)(STATUS_STAGE_EXIT);
-            p->gold_brick_enabled[p->stage_count] = (u8)(0);
-            ++p->stage_count;
-            if (netclient == 0) {
-                AddStatusStage(p, STATUS_STAGE_SAVE, 0);
-            }
-            p->stage_types[p->stage_count] = (i8)(STATUS_STAGE_FADE);
-            p->gold_brick_enabled[p->stage_count] = (u8)(0);
-            ++p->stage_count;
-            p->stage_types[p->stage_count] = -1;
-            p->current_gold_brick = -1;
-            p->next_stage = FindStatusStage(p->stage_types[0]);
-            NextStatusStage(p);
-            StatusDrawPlayerIcons = 1;
-            cointotal_i_obj[0] = cointotal_i_obj[1] = 0xc3;
-            return;
-        }
-        if (p->challenge_state != CHALLENGE_OFF) {
-            i32 first = 0;
-            p->elapsed_time = ChallengeTimer.time_elapsed;
-            p->original_score = *p->score;
-            p->reward_score = p->original_score;
-            if (p->challenge_state == CHALLENGE_WON) {
-                if (Game.area_save[p->area_id].challenge_unlocked == 0) {
-                    AddToCompletionPoints(POINTS_PER_CHALLENGE);
-                    Game.area_save[p->area_id].challenge_unlocked = 1;
-                    first = 1;
+                if (p->newly_completed != 0) {
+                    AddStatusStage(p, STATUS_STAGE_LEVEL_COMPLETE, gold);
                 }
-                {
-                    i32 whole = (i32)((f64)ADataList[p->area_id].challenge_trial_time - (f64)p->elapsed_time);
-                    i32 scaled = (i32)((u32)whole * 500u);
-                    u64 reward = (u64)(i64)scaled;
-                    if (reward < 500) {
-                        reward = 500;
+                if (completed_episode != 0) {
+                    AddStatusStage(p, completed_episode + 29, 0);
+                }
+            }
+            if (GOTHAMSTREETS_ADATA != NULL && p->newly_completed != 0 && p->area == GOTHAMSTREETS_ADATA) {
+                AddStatusStage(p, STATUS_STAGE_GOTHAM_COMPLETE, 0);
+            }
+            if (p->area != NULL && p->area->cheat != -1 && Game.area_save[area].red_brick_collected == 0 &&
+                AreaGlobals.red_brick_state != 0) {
+                AddToCompletionPoints(POINTS_PER_REDBRICK);
+                Game.area_save[area].red_brick_collected = 1;
+                AddStatusStage(p, STATUS_STAGE_RED_BRICK, 0);
+            }
+            if (p->newly_completed != 0 && newCharactersCollected(p) > 0) {
+                if (StartupGameFlag1 == 0) {
+                    if ((p->lsw_packet->character_flags & 1) != 0) {
+                        AddStatusStage(p, 5, 0);
+                    } else {
+                        AddStatusStage(p, 6, 0);
+                        AddStatusStage(p, 7, 0);
                     }
-                    IncreaseScore(&p->reward_score, reward, 0);
-                }
-            }
-            AddStatusStage(p, STATUS_STAGE_CHALLENGE, 0);
-            if (p->challenge_state == CHALLENGE_WON && first != 0) {
-                AddStatusStage(p, STATUS_STAGE_CHALLENGE_CASH, 0);
-            }
-            AddStatusStage(p, STATUS_STAGE_PROMPT, 0);
-            AddStatusStage(p, STATUS_STAGE_EXIT, 0);
-            if (netclient == 0) {
-                AddStatusStage(p, STATUS_STAGE_SAVE, 0);
-            }
-            AddStatusStage(p, STATUS_STAGE_FADE, 0);
-            p->stage_types[p->stage_count] = -1;
-            p->current_gold_brick = -1;
-            p->next_stage = FindStatusStage(p->stage_types[0]);
-            NextStatusStage(p);
-            StatusDrawPlayerIcons = 1;
-            cointotal_i_obj[0] = cointotal_i_obj[1] = 0xc3;
-            return;
-        }
-        if (area != -1) {
-            if (BuildUpTotal != 0) {
-                p->flags_word |= STATUSPACKET_TRUE_HERO_COMPLETE;
-            }
-            p->minikit_count = (u8)(Game.area_save[area].minikit_count + (u8)AreaGlobals.new_minikit_count);
-            p->minikit_max = (p->area->flags & AREAFLAG_MINIKIT) != 0 ? 10 : 0;
-            if (p->minikit_count > p->minikit_max) {
-                p->minikit_count = p->minikit_max;
-            }
-            p->true_hero_target = (f32)p->area->true_hero_targets[(p->flags_word >> 6) & 1];
-        }
-        p->area_time = AreaTimer.time_elapsed;
-        if ((u64)p->coins_remaining[0] + (u64)p->coins_remaining[1] >= 4000000000ULL) {
-            p->collected_score = 4000000000.0f;
-        } else {
-            p->collected_score = (f32)(p->coins_remaining[0] + p->coins_remaining[1]);
-        }
-        p->newly_completed = 0;
-        if ((p->result_flags & STATUSPACKET_TRUE_HERO_COMPLETE) == 0) {
-            f32 target = p->true_hero_target;
-            f32 numerator = (f64)p->collected_score * 100.0;
-            p->true_hero_percent = StatusScoreRatio(numerator, target);
-            if (p->true_hero_percent > 99.0f) {
-                p->true_hero_percent = 99.0f;
-            }
-        } else {
-            p->true_hero_percent = 100.0f;
-        }
-        p->coins_collected[0] = p->coins_remaining[0];
-        p->coins_collected[1] = p->coins_remaining[1];
-        if (area != -1 && (p->result_flags & STATUSPACKET_FREE_PLAY) == 0 && p->episode != NULL && p->chapter < p->episode->regular_areas) {
-            p->next_area = p->episode->area_ids[p->chapter + 1];
-            if (p->chapter < p->episode->regular_areas - 1) {
-                p->flags_word |= STATUSPACKET_NEXT_AREA_UNLOCKED;
-            }
-        }
-        StatusDrawPlayerIcons = 0;
-        if (area != -1) {
-            for (i = 0; i < AreaGlobals.new_minikit_count; ++i) {
-                i32 level;
-                if (Game.area_save[area].minikit_count < 10) {
-                    ++Game.area_save[area].minikit_count;
-                }
-                level = NewMiniPiece[i].level;
-                if (Game.level_save[level].minikit_count < 10) {
-                    NuStrCpy(Game.level_save[level].minikit_names[Game.level_save[level].minikit_count], NewMiniPiece[i].name);
-                    ++Game.level_save[level].minikit_count;
-                }
-            }
-        }
-        {
-            i32 gold = 0;
-            i32 completed_episode = 0;
-            if (area != -1 && (p->result_flags & STATUSPACKET_FREE_PLAY) == 0 && Game.area_save[area].area_complete == 0 &&
-                (p->area->flags & (AREAFLAG_ENDING_AREA | AREAFLAG_BONUS_AREA | AREAFLAG_TEST_AREA)) == 0) {
-                p->newly_completed = 1;
-                Game.area_save[area].area_complete = 1;
-                AddToCompletionPoints(POINTS_PER_STORY);
-                if ((p->flags_word & STATUSPACKET_BONUS_MODE) == 0 && (p->area->flags & AREAFLAG_NO_GOLD_BRICK) == 0) {
-                    gold = AddGoldBrickMessage(p, dat_00880728);
-                }
-                if (p->episode != NULL && Episode_IsComplete(p->episode, NULL) != 0) {
-                    completed_episode = p->area->episode_index;
-                }
-                if (StartupGameFlag1 != 0 && p->area == NEGOTIATIONS_ADATA) {
-                    for (i = 1; i < 6; ++i) {
-                        Game.area_save[EDataList[i].area_ids[0]].complete = 1;
-                    }
-                }
-                if ((p->result_flags & STATUSPACKET_NEXT_AREA_UNLOCKED) != 0) {
-                    Game.area_save[p->next_area].complete = 1;
-                } else if (p->episode != NULL) {
-                    i32 bonus = Episode_FindAreaFromFlags(p->episode, AREAFLAG_VEHICLE_AREA | AREAFLAG_BONUS_AREA, 4);
-                    i32 bonus2 = Episode_FindAreaFromFlags(p->episode, AREAFLAG_VEHICLE_AREA | AREAFLAG_BONUS_AREA, 5);
-                    if (bonus != -1) {
-                        Game.area_save[bonus].complete = 1;
-                    }
-                    if (bonus2 != -1) {
-                        Game.area_save[bonus2].complete = 1;
-                    }
-                    hub_startoutsidebonusdoor_area = bonus2;
-                }
-            }
-            if (p->newly_completed != 0) {
-                AddStatusStage(p, STATUS_STAGE_LEVEL_COMPLETE, gold);
-            }
-            if (completed_episode != 0) {
-                AddStatusStage(p, completed_episode + 29, 0);
-            }
-        }
-        if (GOTHAMSTREETS_ADATA != NULL && p->newly_completed != 0 && p->area == GOTHAMSTREETS_ADATA) {
-            AddStatusStage(p, STATUS_STAGE_GOTHAM_COMPLETE, 0);
-        }
-        if (p->area != NULL && p->area->cheat != -1 && Game.area_save[area].red_brick_collected == 0 && AreaGlobals.red_brick_state != 0) {
-            AddToCompletionPoints(POINTS_PER_REDBRICK);
-            Game.area_save[area].red_brick_collected = 1;
-            AddStatusStage(p, STATUS_STAGE_RED_BRICK, 0);
-        }
-        if (p->newly_completed != 0 && newCharactersCollected(p) > 0) {
-            if (StartupGameFlag1 == 0) {
-                if ((p->lsw_packet->character_flags & 1) != 0) {
-                    AddStatusStage(p, 5, 0);
                 } else {
-                    AddStatusStage(p, 6, 0);
-                    AddStatusStage(p, 7, 0);
+                    AddStatusStage(p, STATUS_STAGE_COLLECT_CHARACTERS, 0);
+                    AddStatusStage(p, STATUS_STAGE_COLLECT_CHARACTERS_OFF, 0);
                 }
-            } else {
-                AddStatusStage(p, STATUS_STAGE_COLLECT_CHARACTERS, 0);
-                AddStatusStage(p, STATUS_STAGE_COLLECT_CHARACTERS_OFF, 0);
+                RememberPlayerIDs(1, (i16)p->player0_model, (i16)p->player1_model);
             }
-            RememberPlayerIDs(1, (i16)p->player0_model, (i16)p->player1_model);
-        }
-        if (area != -1 && (p->area->flags & (AREAFLAG_ENDING_AREA | AREAFLAG_BONUS_AREA | AREAFLAG_MINIKIT | AREAFLAG_TEST_AREA |
-                                             AREAFLAG_SUPER_BONUS)) == 0x10) {
-            if (HubBothTrueJediGoldBricks != 0) {
-                u8 *complete = &Game.area_save[area].true_hero_complete[(p->flags_word >> 6) & 1];
-                if (*complete == 0) {
+            if (area != -1 && (p->area->flags & (AREAFLAG_ENDING_AREA | AREAFLAG_BONUS_AREA | AREAFLAG_MINIKIT | AREAFLAG_TEST_AREA |
+                                                 AREAFLAG_SUPER_BONUS)) == 0x10) {
+                if (HubBothTrueJediGoldBricks != 0) {
+                    u8 *complete = &Game.area_save[area].true_hero_complete[(p->flags_word >> 6) & 1];
+                    if (*complete == 0) {
+                        if ((p->result_flags & STATUSPACKET_TRUE_HERO_COMPLETE) != 0) {
+                            *complete = 1;
+                            AddToCompletionPoints(POINTS_PER_TRUEJEDI);
+                            AddStatusStage(p, STATUS_STAGE_TRUE_JEDI, AddGoldBrickMessage(p, dat_00880818));
+                        } else if (p->collected_score > 0.0f) {
+                            AddStatusStage(p, STATUS_STAGE_TRUE_JEDI_SCORE, 0);
+                        }
+                    }
+                } else if (Game.area_save[area].true_hero_complete[0] == 0 && Game.area_save[area].true_hero_complete[1] == 0) {
                     if ((p->result_flags & STATUSPACKET_TRUE_HERO_COMPLETE) != 0) {
-                        *complete = 1;
+                        Game.area_save[area].true_hero_complete[1] = 1;
+                        Game.area_save[area].true_hero_complete[0] = 1;
                         AddToCompletionPoints(POINTS_PER_TRUEJEDI);
                         AddStatusStage(p, STATUS_STAGE_TRUE_JEDI, AddGoldBrickMessage(p, dat_00880818));
-                    } else if (p->collected_score > 0.0f) {
+                    } else if (p->collected_score > 0.0f && (p->flags_word & STATUSPACKET_SAVED_AND_EXITED) == 0) {
                         AddStatusStage(p, STATUS_STAGE_TRUE_JEDI_SCORE, 0);
                     }
                 }
-            } else if (Game.area_save[area].true_hero_complete[0] == 0 && Game.area_save[area].true_hero_complete[1] == 0) {
-                if ((p->result_flags & STATUSPACKET_TRUE_HERO_COMPLETE) != 0) {
-                    Game.area_save[area].true_hero_complete[1] = 1;
-                    Game.area_save[area].true_hero_complete[0] = 1;
-                    AddToCompletionPoints(POINTS_PER_TRUEJEDI);
-                    AddStatusStage(p, STATUS_STAGE_TRUE_JEDI, AddGoldBrickMessage(p, dat_00880818));
-                } else if (p->collected_score > 0.0f && (p->flags_word & STATUSPACKET_SAVED_AND_EXITED) == 0) {
-                    AddStatusStage(p, STATUS_STAGE_TRUE_JEDI_SCORE, 0);
+            }
+            if (p->collected_score > 0.0f) {
+                AddStatusStage(p, STATUS_STAGE_COINS, 0);
+            }
+            if (p->minikit_max > 0 &&
+                (p->area->flags & (AREAFLAG_ENDING_AREA | AREAFLAG_BONUS_AREA | AREAFLAG_MINIKIT | AREAFLAG_TEST_AREA)) == 0x10 &&
+                Game.area_save[area].minikit_complete == 0 && AreaGlobals.new_minikit_count > 0) {
+                i32 gold = 0;
+                p->new_minikits = AreaGlobals.new_minikit_count;
+                if (Game.area_save[area].minikit_count >= p->minikit_max) {
+                    Game.area_save[area].minikit_complete = 1;
+                    p->flags_word |= STATUSPACKET_NEW_MINIKIT_COMPLETE;
+                    AddToCompletionPoints(POINTS_PER_MINIKIT);
+                    gold = AddGoldBrickMessage(p, dat_008808d0);
+                }
+                if (PauseSaveAndExit == 0 || p->new_minikits != 0) {
+                    AddStatusStage(p, STATUS_STAGE_MINIKIT, gold);
+                }
+                if ((p->result_flags & STATUSPACKET_NEW_MINIKIT_COMPLETE) != 0 && AllMiniKitsDone((AREASAVE_s *)Game.area_save) != 0) {
+                    AddToCollection(id_SLAVE1);
+                    AddStatusStage(p, STATUS_STAGE_ALL_MINIKITS, 0);
                 }
             }
-        }
-        if (p->collected_score > 0.0f) {
-            AddStatusStage(p, STATUS_STAGE_COINS, 0);
-        }
-        if (p->minikit_max > 0 &&
-            (p->area->flags & (AREAFLAG_ENDING_AREA | AREAFLAG_BONUS_AREA | AREAFLAG_MINIKIT | AREAFLAG_TEST_AREA)) == 0x10 &&
-            Game.area_save[area].minikit_complete == 0 && AreaGlobals.new_minikit_count > 0) {
-            i32 gold = 0;
-            p->new_minikits = AreaGlobals.new_minikit_count;
-            if (Game.area_save[area].minikit_count >= p->minikit_max) {
-                Game.area_save[area].minikit_complete = 1;
-                p->flags_word |= STATUSPACKET_NEW_MINIKIT_COMPLETE;
-                AddToCompletionPoints(POINTS_PER_MINIKIT);
-                gold = AddGoldBrickMessage(p, dat_008808d0);
+            if (Game.gold_bricks > p->previous_gold_bricks) {
+                AddStatusStage(p, STATUS_STAGE_GOLD_BRICK, 0);
             }
-            if (PauseSaveAndExit == 0 || p->new_minikits != 0) {
-                AddStatusStage(p, STATUS_STAGE_MINIKIT, gold);
+            if ((p->flags_word & STATUSPACKET_SAVED_AND_EXITED) == 0) {
+                AddStatusStage(p, STATUS_STAGE_PROMPT, 0);
             }
-            if ((p->result_flags & STATUSPACKET_NEW_MINIKIT_COMPLETE) != 0 && AllMiniKitsDone((AREASAVE_s *)Game.area_save) != 0) {
-                AddToCollection(id_SLAVE1);
-                AddStatusStage(p, STATUS_STAGE_ALL_MINIKITS, 0);
+            AddStatusStage(p, STATUS_STAGE_EXIT, 0);
+            if (netclient == 0) {
+                AddStatusStage(p, STATUS_STAGE_SAVE, 0);
             }
+            AddStatusStage(p, STATUS_STAGE_FADE, 0);
+            p->stage_types[p->stage_count] = -1;
+            p->current_gold_brick = -1;
+            p->next_stage = FindStatusStage(p->stage_types[0]);
+            NextStatusStage(p);
+            StatusCollectedSuitBits = Game.initial_store_pack_flags;
+            Game.initial_store_pack_flags = areaSuitBits;
+        } else {
+            p->status_flags = 0;
         }
-        if (Game.gold_bricks > p->previous_gold_bricks) {
-            AddStatusStage(p, STATUS_STAGE_GOLD_BRICK, 0);
-        }
-        if ((p->flags_word & STATUSPACKET_SAVED_AND_EXITED) == 0) {
-            AddStatusStage(p, STATUS_STAGE_PROMPT, 0);
-        }
-        p->stage_types[p->stage_count] = (i8)(STATUS_STAGE_EXIT);
-        p->gold_brick_enabled[p->stage_count] = (u8)(0);
-        ++p->stage_count;
-        if (netclient == 0) {
-            AddStatusStage(p, STATUS_STAGE_SAVE, 0);
-        }
-        p->stage_types[p->stage_count] = (i8)(STATUS_STAGE_FADE);
-        p->gold_brick_enabled[p->stage_count] = (u8)(0);
-        ++p->stage_count;
-        p->stage_types[p->stage_count] = -1;
-        p->current_gold_brick = -1;
-        p->next_stage = FindStatusStage(p->stage_types[0]);
-        NextStatusStage(p);
-        StatusCollectedSuitBits = Game.initial_store_pack_flags;
-        Game.initial_store_pack_flags = areaSuitBits;
     }
 
     void fun_00485010() {
