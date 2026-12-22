@@ -7966,10 +7966,7 @@ void EdMatrixControl::AddMenuItem(eduimenu_s *menu, EdRef *member, void *target)
 /* Labels every pad button whose bit is set in the mask. */
 LevelEditor::LevelEditor() : active(0) {
     reset_pending = 0;
-    camera_position[0] = 0.0f;
-    camera_position[1] = 0.0f;
-    camera_position[2] = 0.0f;
-    camera_position[3] = 1.0f;
+    VuVecSet(reinterpret_cast<VuVec *>(camera_position), 0.0f, 0.0f, 0.0f, 1.0f);
     overlay_alpha = 0.6f;
     camera_angle_x = 0;
     camera_angle_y = 0;
