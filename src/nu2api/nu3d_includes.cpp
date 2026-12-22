@@ -22543,7 +22543,6 @@ void PC_SPECIAL_SHADOW_LIGHT::ComputeShadowMatrix(NURNDRLIGHTRECORD *set) {
     NUMTX translation;
     NUMTX frustum;
     NUMTX translated_basis;
-    NUMTX transformed;
     NUMTX axis;
     NUVEC4 corners[10];
     NUVEC4 projected[10];
@@ -22648,8 +22647,8 @@ void PC_SPECIAL_SHADOW_LIGHT::ComputeShadowMatrix(NURNDRLIGHTRECORD *set) {
     axis.m31 = 0.0f;
     axis.m32 = 0.0f;
     axis.m33 = 1.0f;
-    NuMtxMulH(&transformed, &basis, &translation);
-    NuMtxMulH(&translated_basis, &transformed, &frustum);
+    NuMtxMulH(&basis_copy, &basis, &translation);
+    NuMtxMulH(&translated_basis, &basis_copy, &frustum);
     NuMtxMulH(&combined_inverse, &translated_basis, &axis);
     *shadow_matrix = combined_inverse;
 }
