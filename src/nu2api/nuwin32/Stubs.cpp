@@ -273,16 +273,26 @@ extern "C" {
         return end;
     }
 
-    u32 dat_008277f0[4] = {0x60000000, 0, 0, 0};
+    // One half of a 16-byte PS2 DMA tag: the transfer words, then the two VIF codes.
+    struct DmaTagHalfPc { // size 0x8
+        u32 word0;        // 0x0
+        u32 word1;        // 0x4
+    };
 
-    u32 *fun_006deac0(u32 *packet, u32 word2, u32 word3) {
+    struct DmaTagPc {           // size 0x10
+        DmaTagHalfPc transfer;  // 0x0
+        DmaTagHalfPc vif_codes; // 0x8
+    };
+
+    DmaTagPc dat_008277f0 = {{0x60000000, 0}, {0, 0}};
+
+    u32 *fun_006deac0(u32 *packet, u32 vif_code0, u32 vif_code1) {
+        DmaTagPc *tag = (DmaTagPc *)packet;
+        DmaTagHalfPc vif_codes = {vif_code0, vif_code1};
         dat_0297ad00 = packet;
-        packet[0] = dat_008277f0[0];
-        packet[1] = dat_008277f0[1];
-        packet[2] = word2;
-        packet[3] = word3;
-        dat_008277f0[2] = word2;
-        dat_008277f0[3] = word3;
+        tag->transfer = dat_008277f0.transfer;
+        tag->vif_codes = vif_codes;
+        dat_008277f0.vif_codes = vif_codes;
         return packet + 4;
     }
 
