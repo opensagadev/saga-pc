@@ -8314,13 +8314,12 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
             return axis != 0;
         }
         for (ClassObjectListEntry *entry = objects.first; entry != NULL; entry = entry->Next()) {
-            ClassObject *object = &entry->item;
             VuMtx scaling;
             f32 movement;
             f32 length;
             VuVec unit;
             VuVecSet(unit, 1.0f, 1.0f, 1.0f, 1.0f);
-            object->GetAttributeData(0x20, EdType_VuMtx, &transform, 0);
+            entry->item.GetAttributeData(0x20, EdType_VuMtx, &transform, 0);
             switch (axis) {
                 case 1:
                 case 2:
@@ -8348,7 +8347,7 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
                 case 6: {
                     VuMtxRotateVec(scale, first, transform);
                     length = VuVecLength(scale) * Scale;
-                    movement = VuVecDot(delta, first) + VuVecDot(delta, second);
+                    movement = VuVecDot(delta, second) + VuVecDot(delta, first);
                     if (movement == 0.0f) {
                         continue;
                     }
@@ -8382,7 +8381,7 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
                 default:
                     continue;
             }
-            object->SetAttributeData(0x20, EdType_VuMtx, &transform, 0);
+            entry->item.SetAttributeData(0x20, EdType_VuMtx, &transform, 0);
         }
         return axis != 0;
     }
