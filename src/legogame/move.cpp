@@ -10610,7 +10610,7 @@ static void DeactivatedCode(GAMEOBJECT *object) {
     if (playing != NULL) {
         if (object->player.context_animation == ACTION_DEACTIVATE) {
             elapsed = object->player.context_duration;
-            if (AnimDuration((i16)object->id, 0x81, 0.0f, 0.0f, 1) <= elapsed) {
+            if (AnimDuration(object->id, 0x81, 0.0f, 0.0f, 1) <= elapsed) {
                 if (object->character_model->model_data_b[0x41] == NULL) {
                     ActivatePlayer(object);
                     return;
@@ -10623,7 +10623,7 @@ static void DeactivatedCode(GAMEOBJECT *object) {
             }
         } else if ((object->character_model->animation_configs[object->player.context_animation]->flags & CHARANIM_CYCLE) == 0) {
             elapsed = object->player.context_duration;
-            if (AnimDuration((i16)object->id, object->player.context_animation, 0.0f, 0.0f, 1) <= elapsed) {
+            if (AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1) <= elapsed) {
                 ActivatePlayer(object);
                 return;
             }
