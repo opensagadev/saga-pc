@@ -7371,12 +7371,14 @@ i32 ClassEditor::SelectObject(ClassObject &object, i32 mode) {
             goto done;
         }
         ClassObjectList *list = &selected_objects;
-        for (entry = selected_objects.first; entry != NULL; entry = entry->next) {
-            if (entry->item.object == object.object && entry->item.reference == object.reference) {
-                list->Remove(entry);
-                theMemoryManager.FreePool(entry, sizeof(ClassObjectListEntry));
-                goto done;
-            }
+        entry = selected_objects.first;
+        while (entry != NULL && !entry->item.IsSameObject(object)) {
+            entry = entry->next;
+        }
+        if (entry != NULL) {
+            list->Remove(entry);
+            theMemoryManager.FreePool(entry, sizeof(ClassObjectListEntry));
+            goto done;
         }
         entry = (ClassObjectListEntry *)theMemoryManager.AllocPool(sizeof(ClassObjectListEntry), 1);
         if (entry != NULL) {
@@ -10451,20 +10453,17 @@ i32 CursorTool::Process(EdInputContext &input) {
         }
         NewPrim = EDDRAW_PRIM_NONE;
     }
-    if (theLevelEditor.picking_enabled == 0) {
+    if (!theLevelEditor.GetPickingEnabled()) {
         return 0;
     }
     ClassObject after;
     if (theClassEditor.selected_objects.count > 0) {
-        after.ed_class = theClassEditor.selected_objects.first->item.ed_class;
-        after.object = theClassEditor.selected_objects.first->item.object;
-        after.reference = theClassEditor.selected_objects.first->item.reference;
+        after = theClassEditor.selected_objects.first->item;
     } else {
-        after.ed_class = NULL;
-        after.object = NULL;
+        after.ClearObject();
     }
     if (theClassEditor.FindNearestObject(start, direction, hover, 1)) {
-        theClassEditor.current_object = hover;
+        theClassEditor.SetCurrentObject(hover);
         if (input.GetPress(3) != 0.0f) {
             theClassEditor.FindNearestObject(start, direction, hover, after, 1);
             theClassEditor.SelectObject(hover, extend);
@@ -10476,19 +10475,17 @@ i32 CursorTool::Process(EdInputContext &input) {
             theLevelEditor.AddInfoText("object : no name");
         }
     } else {
-        hover.ed_class = NULL;
-        hover.object = NULL;
-        theClassEditor.current_object = hover;
-        if (input.GetPress(11) != 0.0f && after.object != NULL) {
+        hover.ClearObject();
+        theClassEditor.SetCurrentObject(hover);
+        if (input.GetPress(11) != 0.0f && after.IsValid()) {
             theClassEditor.CreateObject(after);
         }
     }
     if (input.GetPress(12) != 0.0f) {
         theClassEditor.DestroySelectedObjects();
     }
-    if (hover.object == NULL && input.GetPress(3) != 0.0f) {
-        hover.ed_class = NULL;
-        hover.object = NULL;
+    if (!hover.IsValid() && input.GetPress(3) != 0.0f) {
+        hover.ClearObject();
         theClassEditor.SelectObject(hover, 0);
     }
     return 0;
