@@ -435,8 +435,6 @@ typedef struct display_scene_name_s { // size 0x4
 
 extern "C" i32 dat_00974020;
 extern "C" i32 dat_0080bab8;
-// Repeats its header, but deleting it changes NuDeferredFilterGen::render (declaration noise).
-void PCGraphicsCopyFramebufferTex2D(i32, GRAPHICS_RENDER_TEXTURE *, i32, i32, i32, i32, i32);
 extern "C" i32 NuPostDepthBufferFrame;
 extern "C" GRAPHICS_RENDER_TEXTURE *NuPostDepthBuffer;
 struct POST_SHADER_PROGRAM;
@@ -454,12 +452,6 @@ extern "C" POST_SHADER_PROGRAM *PostCombineProgram;
 extern "C" i32 motionBlurAccumActiveThisFrame;
 extern "C" POST_SHADER_PROGRAM *PostDepthResolveProgram;
 extern "C" {
-    // Repeats its header, but deleting it changes NuDeferredFilterGen::render (declaration noise).
-    extern RENDER_POST_VIEWPORT_PREFIX RenderPostViewportPrefix;
-    // Repeats its header, but deleting it changes NuDeferredFilterGen::render (declaration noise).
-    void RenderPostViewportSet(f32 source_x, f32 source_y, f32 source_right, f32 source_bottom, f32 dest_x, f32 dest_y, f32 dest_right,
-                               f32 dest_bottom);
-
     typedef struct NUVIEWPORT2 { // size 0x40
         f32 x;                   // 0x00
         f32 y;                   // 0x04
@@ -24180,8 +24172,8 @@ void NuDeferredFilterGen::render() {
         PCGraphicsFramebufferBarrier(depth->kind, depth->enabled);
         depth->resolved = true;
     }
-    GRAPHICS_RENDER_TEXTURE *normal_texture = normal->texture;
     GRAPHICS_RENDER_TEXTURE *color_texture = color->texture;
+    GRAPHICS_RENDER_TEXTURE *normal_texture = normal->texture;
     GRAPHICS_RENDER_TEXTURE *depth_texture = depth_rt->texture;
     GRAPHICS_RENDER_TEXTURE *destination = NuFramebufferGetAttachedTex(output, 0, NULL, NULL);
     f32 last_sample = sample_count - 1.0;
@@ -24242,7 +24234,7 @@ void NuDeferredFilterGen::render() {
         PostFilterSetDepthMode(0);
         PCGraphicsDrawPostEffectQuad();
         PCGraphicsFramebufferBarrier(0, 0);
-        for (i32 stage = 0; stage < 6; ++stage) {
+        for (i32 stage = 0; stage != 6; ++stage) {
             PCGraphicsBindEffectTexture(NULL, stage);
         }
         first = false;
@@ -24253,7 +24245,8 @@ void NuDeferredFilterGen::render() {
     i32 width = NuFramebufferGetWidth(output);
     i32 height = NuFramebufferGetHeight(output);
     PCGraphicsSubmitViewport(0, 0, width, height);
-    if (output == NuFramebufferGetObject(1) && PCDeviceBackend.textures[0] != NULL) {
+    bool scene_copy = output == NuFramebufferGetObject(1) && PCDeviceBackend.textures[0] != NULL;
+    if (scene_copy) {
         NuShaderProgramMakeCurrent(programs[2]);
     } else {
         NuShaderProgramMakeCurrent(programs[3]);
