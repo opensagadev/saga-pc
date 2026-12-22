@@ -11611,9 +11611,11 @@ extern "C" i32 Action_CreateCreatures(AISYS *sys, AISCRIPTPROCESS *processor, AI
                 ballooning = 1;
                 surface = 0;
             } else if ((value = NuStrIStr(params[index], "lose_capability=")) != NULL) {
-                remove_capabilities |= (i32)(ParseAIPathCnxFlag(value + NuStrLen("lose_capability=")));
+                value += NuStrLen("lose_capability=");
+                remove_capabilities |= (i32)(ParseAIPathCnxFlag(value));
             } else if ((value = NuStrIStr(params[index], "capability=")) != NULL) {
-                add_capabilities |= (i32)(ParseAIPathCnxFlag(value + NuStrLen("capability=")));
+                value += NuStrLen("capability=");
+                add_capabilities |= (i32)(ParseAIPathCnxFlag(value));
             }
         }
         if (minimum >= 0) {
@@ -11621,7 +11623,7 @@ extern "C" i32 Action_CreateCreatures(AISYS *sys, AISCRIPTPROCESS *processor, AI
                 count = minimum;
                 count += NuRand(NULL) % (maximum + 1 - minimum);
             } else if (maximum == minimum) {
-                count = maximum;
+                count = minimum;
             }
         }
         while (count != 0) {
@@ -11686,10 +11688,8 @@ extern "C" i32 Action_CreateCreatures(AISYS *sys, AISCRIPTPROCESS *processor, AI
             if (count > 0) {
                 AIGROUP *group = NULL;
                 i32 member;
-                i32 members;
-                if (grouped != 0) {
-                    members = count;
-                } else {
+                i32 members = count;
+                if (grouped == 0) {
                     members = 1;
                 }
                 count -= members;
