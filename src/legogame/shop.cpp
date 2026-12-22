@@ -1281,10 +1281,10 @@ extern "C" i32 DoShopMenu(void *menu) {
 }
 
 extern "C" i32 CodeMenu(void *menu) {
-    i32 down = 0;
-    i32 up = 0;
-    i32 left = 0;
     i32 right = 0;
+    i32 left = 0;
+    i32 up = 0;
+    i32 down = 0;
     i32 confirm = 0;
     i32 cancel = 0;
     SHOP_INPUT input;
@@ -1336,136 +1336,136 @@ extern "C" i32 CodeMenu(void *menu) {
         } else if (input.cancel) {
             cancel = 1;
         }
-        if (down) {
-            ShopCodeRepeatTimer = ShopCodeRepeatInterval;
-            --ShopCodeCharacter;
-            if (ShopCodeCharacter < 0) {
-                ShopCodeCharacter = 35;
-            }
-            ShopCodeValid = 0;
-            ShopUserCode[ShopColumn] = ShopCodeCharacters[ShopCodeCharacter];
-            ShopCodeMoveSfxLock = 1;
-            GameAudio_PlaySfx(0x2f, &CodePos[2], 0, 0);
+    } else {
+        ShopCodeMoveSfxLock = 0;
+    }
+    if (down) {
+        ShopCodeRepeatTimer = ShopCodeRepeatInterval;
+        --ShopCodeCharacter;
+        if (ShopCodeCharacter < 0) {
+            ShopCodeCharacter = 35;
         }
-        if (up) {
-            ShopCodeRepeatTimer = ShopCodeRepeatInterval;
-            ++ShopCodeCharacter;
-            if (ShopCodeCharacter >= 36) {
-                ShopCodeCharacter = 0;
-            }
-            ShopCodeValid = 0;
-            ShopUserCode[ShopColumn] = ShopCodeCharacters[ShopCodeCharacter];
-            ShopCodeMoveSfxLock = 1;
-            GameAudio_PlaySfx(0x2f, &CodePos[2], 0, 0);
-        }
-        if (left) {
-            ShopLastItem = ShopColumn;
-            --ShopColumn;
-            if (ShopColumn < 0) {
-                ShopColumn = 0;
-            }
-            ShopCodeValid = 0;
-            if (!ShopUserCode[ShopColumn]) {
-                ShopCodeCharacter = 0;
-            } else {
-                for (i = 0; i < 36; ++i) {
-                    if (ShopUserCode[ShopColumn] == ShopCodeCharacters[i]) {
-                        ShopCodeCharacter = i;
-                        break;
-                    }
-                }
-            }
-            if (ShopLastItem != ShopColumn) {
-                ShopSlideTimer = 0.125f;
-                if (!ShopCodeMoveSfxLock) {
-                    ShopCodeMoveSfxLock = 1;
-                    GameAudio_PlaySfx(0x2f, &CodePos[2], 0, 0);
-                }
-            }
-        }
-        if (right) {
-            ShopLastItem = ShopColumn;
-            ++ShopColumn;
-            if (ShopColumn >= 6) {
-                ShopColumn = 5;
-            }
-            ShopCodeValid = 0;
-            if (!ShopUserCode[ShopColumn]) {
-                ShopCodeCharacter = 0;
-            } else {
-                for (i = 0; i < 36; ++i) {
-                    if (ShopUserCode[ShopColumn] == ShopCodeCharacters[i]) {
-                        ShopCodeCharacter = i;
-                        break;
-                    }
-                }
-            }
-            if (ShopLastItem != ShopColumn) {
-                ShopSlideTimer = 0.125f;
-                if (!ShopCodeMoveSfxLock) {
-                    ShopCodeMoveSfxLock = 1;
-                    GameAudio_PlaySfx(0x2f, &CodePos[2], 0, 0);
-                }
-            }
-        }
-        if (cancel) {
-            ShopSlideTimer = 0.125f;
-            ShopCodeValid = 0;
+        ShopCodeValid = 0;
+        ShopUserCode[ShopColumn] = ShopCodeCharacters[ShopCodeCharacter];
+        ShopCodeMoveSfxLock = 1;
+        GameAudio_PlaySfx(0x2f, &CodePos[2], 0, 0);
+    }
+    if (up) {
+        ShopCodeRepeatTimer = ShopCodeRepeatInterval;
+        ++ShopCodeCharacter;
+        if (ShopCodeCharacter >= 36) {
             ShopCodeCharacter = 0;
-            ShopEaseSubIn = -1;
-            ShopExit = 1;
-            GameAudio_PlaySfx(0x31, NULL, 0, 0);
         }
-        if (confirm) {
-            ShopUserCode[ShopColumn] = ShopCodeCharacters[ShopCodeCharacter];
-            for (i = 0; i < 6; ++i) {
-                code[i] = ShopUserCode[i];
-            }
-            code[6] = 0;
-            crc = SfxNameHash(code);
-            for (i = 0; i < 144; ++i) {
-                if (codelist[i] && crc == codelist[i]) {
-                    ShopCodeValid = 1;
+        ShopCodeValid = 0;
+        ShopUserCode[ShopColumn] = ShopCodeCharacters[ShopCodeCharacter];
+        ShopCodeMoveSfxLock = 1;
+        GameAudio_PlaySfx(0x2f, &CodePos[2], 0, 0);
+    }
+    if (left) {
+        ShopLastItem = ShopColumn;
+        --ShopColumn;
+        if (ShopColumn < 0) {
+            ShopColumn = 0;
+        }
+        ShopCodeValid = 0;
+        if (!ShopUserCode[ShopColumn]) {
+            ShopCodeCharacter = 0;
+        } else {
+            for (i = 0; i < 36; ++i) {
+                if (ShopUserCode[ShopColumn] == ShopCodeCharacters[i]) {
+                    ShopCodeCharacter = i;
                     break;
                 }
             }
-            if (i >= 144) {
-                PlaySfx("Shop_NotEnufMuny", &SubShelfPos[3]);
-                ShopCheatName = NULL;
-            } else {
-                if (i < charcheatix) {
-                    if (Game_CharacterSave && !(Game_CharacterSave[CharItems[i].item_id] & SAVE_CHARACTER_UNLOCKED)) {
-                        Game_CharacterSave[CharItems[i].item_id] |= SAVE_CHARACTER_UNLOCKED;
-                        AddToCompletionPoints(POINTS_PER_CHARACTER);
-                        PlaySfx("Shop_BuyCheat", &SubShelfPos[3]);
-                    } else {
-                        PlaySfx("Shop_NotEnufMuny", &SubShelfPos[3]);
-                    }
-                    ShopCheatName = TTab[CDataList[CharItems[i].item_id].name_id];
-                } else if (i < extracheatix) {
-                    i -= charcheatix;
-                    if (!(Game.extra_purchased_bits[i / 32] & (1U << (i & 31)))) {
-                        Game.extra_purchased_bits[i / 32] |= 1U << (i & 31);
-                        ExtraItems[i].unlocked = 1;
-                        AddToCompletionPoints(POINTS_PER_CHEAT);
-                        area = ExtrasCheats[i].area_index;
-                        if (area != -1 && !Game.area_save[area].red_brick_collected) {
-                            Game.area_save[area].red_brick_collected = 1;
-                            AddToCompletionPoints(POINTS_PER_REDBRICK);
-                        }
-                        Game.extra_unlocked_bits[i / 32] |= (u32)(1ULL << (i % 32));
-                        PlaySfx("Shop_BuyCheat", &SubShelfPos[3]);
-                    } else {
-                        PlaySfx("Shop_NotEnufMuny", &SubShelfPos[3]);
-                    }
-                    ShopCheatName = ExtrasCheats[i].text_id ? TTab[*ExtrasCheats[i].text_id] : TTab[tUNKNOWN];
-                }
-                ShopPurchasePulse = ShopPurchasePulseDuration;
-                ShopCheatTimer = 3.1499999f;
+        }
+        if (ShopLastItem != ShopColumn) {
+            ShopSlideTimer = 0.125f;
+            if (!ShopCodeMoveSfxLock) {
+                ShopCodeMoveSfxLock = 1;
+                GameAudio_PlaySfx(0x2f, &CodePos[2], 0, 0);
             }
         }
-    } else {
-        ShopCodeMoveSfxLock = 0;
+    }
+    if (right) {
+        ShopLastItem = ShopColumn;
+        ++ShopColumn;
+        if (ShopColumn >= 6) {
+            ShopColumn = 5;
+        }
+        ShopCodeValid = 0;
+        if (!ShopUserCode[ShopColumn]) {
+            ShopCodeCharacter = 0;
+        } else {
+            for (i = 0; i < 36; ++i) {
+                if (ShopUserCode[ShopColumn] == ShopCodeCharacters[i]) {
+                    ShopCodeCharacter = i;
+                    break;
+                }
+            }
+        }
+        if (ShopLastItem != ShopColumn) {
+            ShopSlideTimer = 0.125f;
+            if (!ShopCodeMoveSfxLock) {
+                ShopCodeMoveSfxLock = 1;
+                GameAudio_PlaySfx(0x2f, &CodePos[2], 0, 0);
+            }
+        }
+    }
+    if (cancel) {
+        ShopSlideTimer = 0.125f;
+        ShopCodeValid = 0;
+        ShopCodeCharacter = 0;
+        ShopEaseSubIn = -1;
+        ShopExit = 1;
+        GameAudio_PlaySfx(0x31, NULL, 0, 0);
+    }
+    if (confirm) {
+        ShopUserCode[ShopColumn] = ShopCodeCharacters[ShopCodeCharacter];
+        for (i = 0; i < 6; ++i) {
+            code[i] = ShopUserCode[i];
+        }
+        code[6] = 0;
+        crc = SfxNameHash(code);
+        for (i = 0; i < 144; ++i) {
+            if (codelist[i] && crc == codelist[i]) {
+                ShopCodeValid = 1;
+                break;
+            }
+        }
+        if (i >= 144) {
+            PlaySfx("Shop_NotEnufMuny", &SubShelfPos[3]);
+            ShopCheatName = NULL;
+        } else {
+            if (i < charcheatix) {
+                if (Game_CharacterSave && !(Game_CharacterSave[CharItems[i].item_id] & SAVE_CHARACTER_UNLOCKED)) {
+                    Game_CharacterSave[CharItems[i].item_id] |= SAVE_CHARACTER_UNLOCKED;
+                    AddToCompletionPoints(POINTS_PER_CHARACTER);
+                    PlaySfx("Shop_BuyCheat", &SubShelfPos[3]);
+                } else {
+                    PlaySfx("Shop_NotEnufMuny", &SubShelfPos[3]);
+                }
+                ShopCheatName = TTab[CDataList[CharItems[i].item_id].name_id];
+            } else if (i < extracheatix) {
+                i -= charcheatix;
+                if (!(Game.extra_purchased_bits[i / 32] & (1U << (i & 31)))) {
+                    Game.extra_purchased_bits[i / 32] |= 1U << (i & 31);
+                    ExtraItems[i].unlocked = 1;
+                    AddToCompletionPoints(POINTS_PER_CHEAT);
+                    area = ExtrasCheats[i].area_index;
+                    if (area != -1 && !Game.area_save[area].red_brick_collected) {
+                        Game.area_save[area].red_brick_collected = 1;
+                        AddToCompletionPoints(POINTS_PER_REDBRICK);
+                    }
+                    Game.extra_unlocked_bits[i / 32] |= (u32)(1ULL << (i % 32));
+                    PlaySfx("Shop_BuyCheat", &SubShelfPos[3]);
+                } else {
+                    PlaySfx("Shop_NotEnufMuny", &SubShelfPos[3]);
+                }
+                ShopCheatName = ExtrasCheats[i].text_id ? TTab[*ExtrasCheats[i].text_id] : TTab[tUNKNOWN];
+            }
+            ShopPurchasePulse = ShopPurchasePulseDuration;
+            ShopCheatTimer = 3.1499999f;
+        }
     }
 
     if (ShopSlideTimer >= 0.0f) {
@@ -1515,12 +1515,12 @@ extern "C" i32 CodeMenu(void *menu) {
         ShopLastItem = -1;
     }
     if (ShopExit && ShopSlideTimer < 0.0f) {
-        ShopExit = 0;
-        ShopEaseSubIn = -1;
-        ShopLastItem = -1;
         subpush[1] = ShopCodeExitPush;
         ShopSlideTimer = 0.125f;
+        ShopExit = 0;
         ShopNameAlpha = 0.0f;
+        ShopEaseSubIn = -1;
+        ShopLastItem = -1;
         GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
         return 6;
     }
