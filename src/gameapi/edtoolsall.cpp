@@ -4931,6 +4931,7 @@ extern "C" {
     void FS_SortStrings(char *start, char *end, i32 mode) {
         char temporary[256];
         char *candidate;
+        char *current = start;
         i32 direction;
         i32 current_length;
         i32 candidate_length;
@@ -4939,15 +4940,15 @@ extern "C" {
             u32 candidate_key;
             i32 compare;
             direction = mode == 2 ? 1 : -1;
-            while (start != end) {
-                current_key = (u32)(u8)start[6] - 'A';
-                current_key = current_key * 13 + (u8)start[5] - 'A';
-                current_key = current_key * 33 + (u8)start[4] - 'A';
-                current_key = current_key * 25 + (u8)start[3] - 'A';
-                current_key = current_key * 61 + (u8)start[2] - 'A';
-                current_key = current_key * 61 + (u8)start[1] - 'A';
-                current_length = NuStrLen(start);
-                candidate = start + NuStrLen(start) + 1;
+            while (current != end) {
+                current_key = (u32)(u8)current[6] - 'A';
+                current_key = current_key * 13 + (u8)current[5] - 'A';
+                current_key = current_key * 33 + (u8)current[4] - 'A';
+                current_key = current_key * 25 + (u8)current[3] - 'A';
+                current_key = current_key * 61 + (u8)current[2] - 'A';
+                current_key = current_key * 61 + (u8)current[1] - 'A';
+                current_length = NuStrLen(current);
+                candidate = current + NuStrLen(current) + 1;
                 while (candidate != end) {
                     candidate_key = (u32)(u8)candidate[6] - 'A';
                     candidate_key = candidate_key * 13 + (u8)candidate[5] - 'A';
@@ -4959,14 +4960,14 @@ extern "C" {
                     compare = candidate_key < current_key ? 1 : (candidate_key > current_key ? -1 : 0);
                     if (compare == direction) {
                         NuStrCpy(temporary, candidate);
-                        PCByteCopy(start + candidate_length + 1, start, candidate - start);
-                        PCByteCopy(start, temporary, candidate_length + 1);
+                        PCByteCopy(current + candidate_length + 1, current, candidate - current);
+                        PCByteCopy(current, temporary, candidate_length + 1);
                         current_length = candidate_length;
                         current_key = candidate_key;
                     }
                     candidate += candidate_length + 1;
                 }
-                start += current_length + 1;
+                current += current_length + 1;
             }
             return;
         }
@@ -4975,20 +4976,20 @@ extern "C" {
         } else {
             direction = -1;
         }
-        while (start != end) {
-            current_length = NuStrLen(start);
-            candidate = start + NuStrLen(start) + 1;
+        while (current != end) {
+            current_length = NuStrLen(current);
+            candidate = current + NuStrLen(current) + 1;
             while (candidate != end) {
                 candidate_length = NuStrLen(candidate);
-                if (NuStrICmp(start + 7, candidate + 7) == direction) {
+                if (NuStrICmp(current + 7, candidate + 7) == direction) {
                     NuStrCpy(temporary, candidate);
-                    PCByteCopy(start + candidate_length + 1, start, candidate - start);
-                    PCByteCopy(start, temporary, candidate_length + 1);
+                    PCByteCopy(current + candidate_length + 1, current, candidate - current);
+                    PCByteCopy(current, temporary, candidate_length + 1);
                     current_length = candidate_length;
                 }
                 candidate += candidate_length + 1;
             }
-            start += current_length + 1;
+            current += current_length + 1;
         }
     }
 
