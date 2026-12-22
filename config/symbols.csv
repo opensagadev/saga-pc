@@ -10024,7 +10024,7 @@ address,symbol,size,ctype
 0x62a5f0,_PCCharacterModelDiagnosticNoOp,1,void __cdecl(void)
 0x62a600,_APIObjectFabs,18,
 0x0062a620,_APIObjectSafeDivide,54,
-0x62a660,_fun_0062a660,11,
+0x62a660,_APIObjectVecZero,11,
 0x62a670,_AnimEndFrame,40,"f32 __cdecl(CHARACTER_MODEL_LAYERS *,i32)"
 0x0062a6a0,_AnimMiscFlags,36,"i32 __cdecl (CHARACTER_MODEL_LAYERS *, i32)"
 0x62a6d0,_AnimList_NoLoad,78,

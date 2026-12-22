@@ -1684,7 +1684,7 @@ address,size,symbol,evidence,proposed,compiland,signals,port
 0x0062a4b0,66,_edmainProcessMainMenu,extent,,gameapi/edtoolsall.cpp,unreferenced,
 0x0062a500,217,_edmainProcess,extent,,gameapi/edtoolsall.cpp,unreferenced,
 0x0062a600,18,_APIObjectFabs,copy,,gameapi/apiobject.c,bytes equal _AttractoFabs,
-0x0062a660,11,_fun_0062a660,extent,,gameapi/apiobject.c,unreferenced,
+0x0062a660,11,_APIObjectVecZero,extent,,gameapi/apiobject.c,unreferenced,
 0x0062a6d0,78,_AnimList_NoLoad,extent,,gameapi/apiobject.c,unreferenced,
 0x0062a720,93,_AnimList_RequestAnimGroups,extent,,gameapi/apiobject.c,unreferenced,
 0x0062a780,45,_AnimList_RequestAnimGroupForCreatures,extent,,gameapi/apiobject.c,unreferenced,
