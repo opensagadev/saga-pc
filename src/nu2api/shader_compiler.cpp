@@ -379,18 +379,16 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
             definitions->AddDefinition("SPECULAR_SPECULARENABLE2", NULL, 0);
         }
     }
-    if (environment || lighting || filter->HasLayerFlag10()) {
-        if (filter->HasLayerFlag2()) {
-            definitions->AddDefinition("FRESNEL_STAGE", NULL, 0);
-        }
-        if (filter->HasLayerFlag10()) {
-            if (filter->HasLayerFlag9()) {
-                definitions->AddDefinition("REFRACTION_STAGE", "REFRACTION_WATER", 0);
-            } else if (filter->HasLayerFlag29()) {
-                definitions->AddDefinition("REFRACTION_STAGE", "REFRACTION_GLASS", 0);
-            } else {
-                definitions->AddDefinition("REFRACTION_STAGE", "REFRACTION_DEFAULT", 0);
-            }
+    if ((environment || lighting || filter->HasLayerFlag10()) && filter->HasLayerFlag2()) {
+        definitions->AddDefinition("FRESNEL_STAGE", NULL, 0);
+    }
+    if (filter->HasLayerFlag10()) {
+        if (filter->HasLayerFlag9()) {
+            definitions->AddDefinition("REFRACTION_STAGE", "REFRACTION_WATER", 0);
+        } else if (filter->HasLayerFlag29()) {
+            definitions->AddDefinition("REFRACTION_STAGE", "REFRACTION_GLASS", 0);
+        } else {
+            definitions->AddDefinition("REFRACTION_STAGE", "REFRACTION_DEFAULT", 0);
         }
     }
     i32 uv_count = 0;
@@ -447,8 +445,8 @@ void ShaderCompilerBase::Configure(PC_SHADER_MATERIAL_FILTER *filter, ShaderComp
         definitions->AddDefinition("EDGE_LIGHTING", NULL, 0);
     }
     bool swizzle = true;
-    if (filter->material != NULL && filter->material->shader.normal_map_tid != 0) {
-        NUTEXDIM *texture = NuTextureGetDimensions(filter->material->shader.normal_map_tid);
+    if (filter->GetMaterial() != NULL && filter->GetMaterial()->shader.normal_map_tid != 0) {
+        NUTEXDIM *texture = NuTextureGetDimensions(filter->GetMaterial()->shader.normal_map_tid);
         if (texture != NULL && texture->resource != NULL) {
             PC_TEXTURE_LEVEL_DESC dimensions;
             texture->resource->GetLevelDesc(0, &dimensions);
