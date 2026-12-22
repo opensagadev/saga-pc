@@ -3546,7 +3546,8 @@ extern "C" void PostShadowComputeClippingPlanes(const NUMTX *matrix, bool zero_n
         corners[i].y = source[i].x * matrix->m01 + source[i].y * matrix->m11 + source[i].z * matrix->m21 + matrix->m31;
         corners[i].z = source[i].x * matrix->m02 + source[i].y * matrix->m12 + source[i].z * matrix->m22 + matrix->m32;
         corners[i].w = source[i].x * matrix->m03 + source[i].y * matrix->m13 + source[i].z * matrix->m23 + matrix->m33;
-        corners[i] /= corners[i].w;
+        NUVEC4 *corner = &corners[i];
+        *corner /= corner->w;
     }
     NUVEC4 depth_left = corners[4] - corners[0];
     NUVEC4 near_up = corners[1] - corners[0];
