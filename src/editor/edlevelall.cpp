@@ -9684,10 +9684,11 @@ i32 LevelEditor::Save() {
         theClassEditor.PreSaveInitialisation();
         sprintf(save_filename, "%s/%s.led", scenes[i].directory, scenes[i].name);
         if (scenes[i].editable && save_filename) {
-            VARIPTR buffer = editor_buffer_begin;
-            editor_buffer_cursor = buffer;
-            u32 buffer_size = editor_buffer_end.addr - buffer.addr;
-            NUFILE memory_file = NuMemFileOpen(buffer.void_ptr, buffer_size, 1);
+            editor_buffer_cursor = editor_buffer_begin;
+            MemoryBuffer scratch;
+            scratch.Set(&editor_buffer_cursor, &editor_buffer_end);
+            void *file_data = scratch.position->void_ptr;
+            NUFILE memory_file = NuMemFileOpen(file_data, scratch.remaining, 1);
             if (memory_file) {
                 EdFileOutputStream stream;
                 i32 size;
@@ -9700,7 +9701,7 @@ i32 LevelEditor::Save() {
                 NuFileClose(memory_file);
                 output_file = NuFileOpen(save_filename, 1);
                 if (output_file) {
-                    NuFileWrite(output_file, buffer.void_ptr, size);
+                    NuFileWrite(output_file, file_data, size);
                     NuFileClose(output_file);
                     scenes[i].saved = 1;
                     saved_any = 1;
