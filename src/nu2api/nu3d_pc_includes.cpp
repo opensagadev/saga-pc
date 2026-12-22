@@ -9276,14 +9276,11 @@ extern "C" {
         i32 greens[2];
         i32 blues[2];
         i32 alphas[2];
-        f32 dx;
-        f32 dy;
-        f32 dz;
         f32 remaining;
         NUVEC perpendicular;
-        f32 length;
         f32 step;
         f32 width_scale;
+        f32 next_width_scale;
         f32 fraction;
         f64 next_fraction;
         f64 wobble_limit;
@@ -9404,20 +9401,16 @@ extern "C" {
             NuVecNorm(&perpendicular, &perpendicular);
             perpendicular.x *= aspect * NuLgtLaserData[i].width;
             perpendicular.y = NuLgtLaserData[i].width * perpendicular.y;
-            dx = vertices[7].x - vertices[6].x;
-            vertices[7].x = dx;
-            dy = vertices[7].y - vertices[6].y;
-            vertices[7].y = dy;
-            dz = vertices[7].z - vertices[6].z;
-            vertices[7].z = dz;
+            vertices[7].x -= vertices[6].x;
+            vertices[7].y -= vertices[6].y;
+            vertices[7].z -= vertices[6].z;
             vertices[7].w -= vertices[6].w;
-            length = dx * dx + dy * dy + dz * dz;
-            length = NuFsqrt(length);
-            if (!(length > 0.0f)) {
+            step = NuFsqrt(vertices[7].x * vertices[7].x + vertices[7].y * vertices[7].y + vertices[7].z * vertices[7].z);
+            if (!(step > 0.0f)) {
                 continue;
             }
 
-            step = NuLgtLaserData[i].segment_length / length;
+            step = NuLgtLaserData[i].segment_length / step;
             // Per-laser seeds make repeated and paused rendering deterministic.
             NuLgtSeed = NuLgtLaserData[i].seed;
             if (step > 1.0f) {
@@ -9477,26 +9470,26 @@ extern "C" {
                 }
                 vertices[5].w = 1.0f;
                 NuVec4MtxTransformVU0(&vertices[5], &vertices[5], &clip_matrix);
-                width_scale = 1.0f / vertices[5].w;
-                NuVec4ScaleXYZVU0(&vertices[5], &vertices[5], width_scale);
+                next_width_scale = 1.0f / vertices[5].w;
+                NuVec4ScaleXYZVU0(&vertices[5], &vertices[5], next_width_scale);
                 if (remaining < NuLgtLaserData[i].length) {
                     if (remaining < 0.0f) {
-                        width_scale *= NuLgtLaserData[i].end_width_ratio;
+                        next_width_scale *= NuLgtLaserData[i].end_width_ratio;
                     } else {
-                        width_scale += (width_scale * NuLgtLaserData[i].end_width_ratio - width_scale) *
-                                       (NuLgtLaserData[i].length - remaining) / NuLgtLaserData[i].length;
+                        next_width_scale += (next_width_scale * NuLgtLaserData[i].end_width_ratio - next_width_scale) *
+                                            (NuLgtLaserData[i].length - remaining) / NuLgtLaserData[i].length;
                     }
                 }
 
                 if (fraction < wobble_limit && NuLgtLaserData[i].seed != 0) {
                     wobble_y = (f32)((NU_LGT_RAND() & 0xff) - 128);
-                    wobble_x = wobble_y * perpendicular.x * NuLgtLaserData[i].width_wobble * width_scale;
-                    wobble_y = wobble_y * perpendicular.y * NuLgtLaserData[i].width_wobble * width_scale;
+                    wobble_x = wobble_y * perpendicular.x * NuLgtLaserData[i].width_wobble * next_width_scale;
+                    wobble_y = wobble_y * perpendicular.y * NuLgtLaserData[i].width_wobble * next_width_scale;
                 } else {
-                    wobble_x = wobble_y = 0.0f;
+                    wobble_y = wobble_x = 0.0f;
                 }
-                offset.x = width_scale * perpendicular.x;
-                offset.y = width_scale * perpendicular.y;
+                offset.x = next_width_scale * perpendicular.x;
+                offset.y = next_width_scale * perpendicular.y;
                 vertices[0].x = vertices[5].x - offset.x + wobble_x;
                 vertices[0].y = vertices[5].y - offset.y + wobble_y;
                 vertices[2].x = vertices[5].x + offset.x + wobble_x;
