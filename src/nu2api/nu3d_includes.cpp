@@ -2400,26 +2400,16 @@ static void PostGaussianKernel(i32 width, i32 height, NUVEC4 *taps, f32 scale) {
     i32 count = 0;
     i32 i;
     i32 j;
+    __declspec(align(16)) NUVEC4 white = {1.0f, 1.0f, 1.0f, 1.0f};
 
     for (i = -2; i <= 2; i++) {
-        f32 x = (f32)i;
         for (j = -2; j <= 2; j++) {
-            f32 value;
-            f32 abs_x;
-            f32 abs_y;
-            f32 y;
-            /* NuFabs: clear the sign bit through memory. */
-            value = x;
-            *(i32 *)&abs_x = *(i32 *)&value & 0x7fffffff;
-            y = (f32)j;
-            value = y;
-            *(i32 *)&abs_y = *(i32 *)&value & 0x7fffffff;
-            if (abs_y + abs_x > 2.0) {
+            if (Nu3dIncludesFabs((f32)i) + Nu3dIncludesFabs((f32)j) > 2.0) {
                 continue;
             }
-            taps[count].x = x * texel_width;
-            taps[count].y = y * texel_height;
-            taps[count].z = PostGaussianWeight(x, y, 1.0f);
+            taps[count].x = (f32)i * texel_width;
+            taps[count].y = (f32)j * texel_height;
+            taps[count].z = white.x * PostGaussianWeight((f32)i, (f32)j, 1.0f);
             taps[count].w = 0.0f;
             total += taps[count].z;
             count++;
