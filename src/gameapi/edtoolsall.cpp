@@ -2265,19 +2265,19 @@ extern "C" i32 eduicbRenderGraph(eduimenu_s *unused_menu, eduiitem_s *item, i32 
     u32 colour;
     item->x = x;
     item->y = y;
-    i32 total_height = picker->height;
+    i32 height = picker->height;
     i32 total_width = picker->width;
-    i32 graph_height = total_height - 60;
+    i32 graph_height = height - 60;
     i32 graph_width = total_width - 60;
     i32 plot_x = x + 30;
     i32 plot_y = y + 30;
-    EduiRndrRect2di(x << 4, y << 3, total_width << 4, total_height << 3, 0x80000000, uimtls[0]);
+    EduiRndrRect2di(x << 4, y << 3, total_width << 4, height << 3, 0x80000000, uimtls[0]);
     EduiRndrRect2di(plot_x << 4, plot_y << 3, graph_width << 4, graph_height << 3, 0x80100000, uimtls[0]);
     if (picker->graph == NULL) {
         EduiQFntSet(edui_font);
         EduiQFntSetColour(edui_font, 0x80000080);
-        EduiPrintAlignedText(edui_font, (x + total_width) << 3, (y + total_height) << 2, 64, (char *)"Invalid Graph Pointer");
-        return total_height;
+        EduiPrintAlignedText(edui_font, (x + total_width) << 3, (y + height) << 2, 64, (char *)"Invalid Graph Pointer");
+        return height;
     }
     EduiQFntSet(edui_font);
     EduiQFntSetColour(edui_font, 0x80808080);
@@ -2323,7 +2323,7 @@ extern "C" i32 eduicbRenderGraph(eduimenu_s *unused_menu, eduiitem_s *item, i32 
     }
     EduiQFntSet(edui_font);
     EduiPrintAlignedText(edui_font, (plot_x + graph_width) << 4, (y << 3) + (i32)NuQFntHeight(edui_font), 32, picker->x_label);
-    EduiPrintAlignedText(edui_font, (x + total_width - 3) << 4, (y + total_height) << 3, 32, picker->y_label);
+    EduiPrintAlignedText(edui_font, (x + total_width - 3) << 4, (y + height) << 3, 32, picker->y_label);
     EduiPrintAlignedText(edui_font, plot_x << 4, (y << 3) + (i32)NuQFntHeight(edui_font), 16, picker->title);
     EduiPrintAlignedText(edui_font, (plot_x - 2) << 4, ((plot_y + graph_height) << 3) - 48 + (i32)NuQFntHeight(edui_font), 32,
                          (char *)"0.0");
@@ -2377,21 +2377,22 @@ extern "C" i32 eduicbRenderGraph(eduimenu_s *unused_menu, eduiitem_s *item, i32 
                              show_x_scale_help ? picker->graph->x_scale : picker->graph->y_scale);
         NuQFntHeight(edui_font);
     }
-    i32 label_height = (i32)(NuQFntHeight(edui_font) * 1.125) >> 3;
-    i32 result = total_height + label_height;
-    i32 label_row = y + total_height;
-    i32 label_baseline = (((label_height << 3) - (i32)NuQFntHeight(edui_font)) >> 1) + (i32)NuQFntBaseline(edui_font);
-    EduiRndrRect2di(x << 4, label_row << 3, total_width << 4, label_height << 3, item->colours[2 + item->highlighted], uimtls[ui_bgmtl]);
+    i32 result = height;
+    y += height;
+    height = (i32)(NuQFntHeight(edui_font) * 1.125) >> 3;
+    result += height;
+    i32 label_baseline = (((height << 3) - (i32)NuQFntHeight(edui_font)) >> 1) + (i32)NuQFntBaseline(edui_font);
+    EduiRndrRect2di(x << 4, y << 3, total_width << 4, height << 3, item->colours[2 + item->highlighted], uimtls[ui_bgmtl]);
     EduiQFntSet(edui_font);
     EduiQFntSetColour(edui_font, item->colours[item->highlighted]);
     if (picker->selected_point >= 0) {
         i32 point = picker->selected_point;
-        EduiPrintAlignedText(edui_font, (x + 2) << 4, (label_row << 3) + label_baseline, 16, (char *)"Point %d = %1.02f, %1.02f", point,
+        EduiPrintAlignedText(edui_font, (x + 2) << 4, (y << 3) + label_baseline, 16, (char *)"Point %d = %1.02f, %1.02f", point,
                              picker->graph->x[point] * picker->graph->x_scale * picker->graph->x_extent,
                              picker->graph->y[point] * picker->graph->y_scale * picker->graph->y_extent);
     }
-    EduiPrintAlignedText(edui_font, (x + total_width - 4) << 4, (label_row << 3) + label_baseline, 32,
-                         (char *)"Cursor pos = %1.02f, %1.02f", picker->cursor_x * picker->graph->x_scale * picker->graph->x_extent,
+    EduiPrintAlignedText(edui_font, (x + total_width - 4) << 4, (y << 3) + label_baseline, 32, (char *)"Cursor pos = %1.02f, %1.02f",
+                         picker->cursor_x * picker->graph->x_scale * picker->graph->x_extent,
                          picker->cursor_y * picker->graph->y_scale * picker->graph->y_extent);
     return result;
 }
