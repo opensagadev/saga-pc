@@ -6781,7 +6781,7 @@ static void BeastStartFallCode(GAMEOBJECT *object) {
     }
 }
 
-void PooCode(GAMEOBJECT *object) {
+static void PooCode(GAMEOBJECT *object) {
     NUVEC position;
     i32 locator;
     if (WORLD->level_objects[24].active == 0) {
