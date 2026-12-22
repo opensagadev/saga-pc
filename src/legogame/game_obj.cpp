@@ -847,8 +847,7 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
                 x = (u16)((f32)RotDiff(0, temp_zrot) * fraction);
                 z = (u16)((f32)RotDiff(0, temp_xrot) * fraction);
             } else {
-                x = 0;
-                z = 0;
+                x = z = 0;
             }
             alignment = 2;
         } else if (object->ground_flags != 0 ||
@@ -877,28 +876,30 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
     if (mode == 1) {
         object->shadow_pitch = x;
         object->shadow_roll = z;
-        if (alignment == 0) {
-            object->pitch_angle = object->roll_angle = 0;
-        } else if (magnet) {
-            if (object->player.context_animation == ACTION_JUMP || object->player.context_animation == ACTION_FALL) {
-                object->pitch_angle = 0;
-                object->roll_angle = 0;
+        if (alignment != 0) {
+            if (magnet) {
+                if (object->player.context_animation == ACTION_JUMP || object->player.context_animation == ACTION_FALL) {
+                    object->pitch_angle = 0;
+                    object->roll_angle = 0;
+                } else {
+                    object->pitch_angle = object->player.saved_pitch;
+                    object->roll_angle = object->player.saved_roll;
+                }
+            } else if (grapple) {
+                GRAPPLE_ROTATION *hook = (GRAPPLE_ROTATION *)object->player.grapple;
+                NuVecSub(&direction, &hook->hook_position, &object->collision_position);
+                FindAnglesZX(&direction, &object->pitch_angle, &object->roll_angle);
+            } else if (reflection) {
+                object->pitch_angle = object->tilt_target_pitch;
+                object->roll_angle = object->tilt_target_roll;
+            } else if (alignment == 2 || object->surface_normal.y > NuTrigTable[0x3000]) {
+                object->pitch_angle = x;
+                object->roll_angle = z;
             } else {
-                object->pitch_angle = object->player.saved_pitch;
-                object->roll_angle = object->player.saved_roll;
+                object->pitch_angle = object->roll_angle = 0;
             }
-        } else if (grapple) {
-            GRAPPLE_ROTATION *hook = (GRAPPLE_ROTATION *)object->player.grapple;
-            NuVecSub(&direction, &hook->hook_position, &object->collision_position);
-            FindAnglesZX(&direction, &object->pitch_angle, &object->roll_angle);
-        } else if (reflection) {
-            object->pitch_angle = object->tilt_target_pitch;
-            object->roll_angle = object->tilt_target_roll;
-        } else if (!(alignment == 2 || object->surface_normal.y > NuTrigTable[0x3000])) {
-            object->pitch_angle = object->roll_angle = 0;
         } else {
-            object->pitch_angle = x;
-            object->roll_angle = z;
+            object->pitch_angle = object->roll_angle = 0;
         }
     } else if (mode == 2) {
         if (object->shadow_pitch != object->surface_pitch) {
@@ -911,10 +912,8 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
             f32 speed;
             if (magnet) {
                 if (object->player.context_animation == ACTION_JUMP || object->player.context_animation == ACTION_FALL) {
-                    object->pitch_angle = 0;
-                    target_z = 0;
-                    object->roll_angle = 0;
-                    target_x = 0;
+                    object->pitch_angle = target_x = 0;
+                    object->roll_angle = target_z = 0;
                 } else {
                     target_x = object->player.saved_pitch;
                     target_z = object->player.saved_roll;
@@ -930,8 +929,7 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
                 target_x = x;
                 target_z = z;
             } else {
-                target_z = 0;
-                target_x = 0;
+                target_x = target_z = 0;
             }
 
             speed = object->id == GameObjectRotationAtstId && VehicleArea == 0 ? 3.0f : 8.0f;
