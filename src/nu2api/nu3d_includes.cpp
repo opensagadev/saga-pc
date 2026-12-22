@@ -138,12 +138,7 @@
 VuVec VuMtx::fun_005c1eb0(i32 column) const {
     const f32 *elements = &matrix.m00;
     const i32 row_width = sizeof(matrix.rows[0]) / sizeof(f32);
-    VuVec value;
-    value.x = elements[column];
-    value.y = elements[column + row_width];
-    value.z = elements[column + 2 * row_width];
-    value.w = 0.0f;
-    return value;
+    return VuVec(elements[column], elements[column + row_width], elements[column + 2 * row_width], 0.0f);
 }
 
 /* The animation load failure report. Its print is compiled out of the shipped build; what is left stores through a pointer to its own

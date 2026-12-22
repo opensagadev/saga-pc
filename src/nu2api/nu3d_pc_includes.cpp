@@ -187,7 +187,21 @@ extern "C" {
         u32 vertex_stream_count;                    // 0x1c
     } SCENE_FIXUP_NATIVE;
 
-    typedef __declspec(align(16)) VuVec PC_GEOMETRY_BASIS_VECTOR;
+    typedef struct __declspec(align(16)) PC_GEOMETRY_BASIS_VECTOR { // size 0x10
+
+        union { // size 0xc
+
+            struct {   // size 0xc
+                f32 x; // 0x0
+                f32 y; // 0x4
+                f32 z; // 0x8
+            };
+
+            NUVEC xyz;
+        }; // 0x0
+
+        f32 w; // 0xc
+    } PC_GEOMETRY_BASIS_VECTOR;
 
     struct PC_GEOMETRY_BASIS_INPUT_RECORD { // size 0x40
         PC_GEOMETRY_BASIS_VECTOR rows[3];   // 0x00
@@ -3665,7 +3679,7 @@ extern "C" {
         origin.y = PcGeometryDistanceOrigin.y;
         origin.z = PcGeometryDistanceOrigin.z;
         for (i32 i = 0; i < count; ++i) {
-            PC_GEOMETRY_BASIS_VECTOR delta;
+            VuVec delta;
             NUVEC *position = &output[i].corners[2].position;
             NUVEC difference;
             fun_005f7500(difference, origin.xyz, *position);

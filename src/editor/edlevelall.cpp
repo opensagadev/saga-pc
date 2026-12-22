@@ -236,11 +236,9 @@ class EdManipulator { // size 0x80
     virtual i32 Process(EdInputContext &input, ClassObjectList &objects);
     virtual void Render(ClassObjectList &objects);
 
-    u32 unknown_04[3];      // 0x04
     i32 selected_attribute; // 0x10
     i32 attribute_selected; // 0x14
     i32 selected_axis;      // 0x18
-    u32 unknown_1c;         // 0x1c
     VuVec first_axis;       // 0x20
     VuVec second_axis;      // 0x30
     VuVec last_point;       // 0x40
@@ -249,7 +247,6 @@ class EdManipulator { // size 0x80
     i32 start_angle;        // 0x70
     i32 last_angle;         // 0x74
     i32 angle_delta;        // 0x78
-    u32 unknown_7c;         // 0x7c
 
     static f32 Scale;
     static i32 AxisColour[8];
@@ -586,9 +583,9 @@ class SceneInstance : public SceneObject, public CSListLink<SceneInstance> { // 
     virtual i32 GetVisibility() const;
     virtual void SetVisibility(i32 visible);
 
-    __declspec(align(16)) VuMtx initial_transform; // 0x40
-    VuMtx current_transform;                       // 0x80
-    i32 visibility;                                // 0xc0
+    VuMtx initial_transform; // 0x40
+    VuMtx current_transform; // 0x80
+    i32 visibility;          // 0xc0
 };
 
 /* The scene instances the editor owns, in creation order. */
@@ -846,11 +843,11 @@ struct SplineKnot : public CSListLink<SplineKnot> { // size 0x50
         theMemoryManager.FreePool(memory, sizeof(SplineKnot));
     }
 
-    __declspec(align(16)) VuVec position; // 0x10
-    VuVec in_tangent;                     // 0x20
-    VuVec out_tangent;                    // 0x30
-    SplineObject *spline;                 // 0x40
-    i16 led_file;                         // 0x44
+    VuVec position;       // 0x10
+    VuVec in_tangent;     // 0x20
+    VuVec out_tangent;    // 0x30
+    SplineObject *spline; // 0x40
+    i16 led_file;         // 0x44
 
     SplineKnot() {
         led_file = Placeable::CurrentLedFile;
@@ -936,7 +933,7 @@ class SplineObject : public CSListLink<SplineObject> { // size 0x58
      * lowered by 10. */
     void DropPoint(VuVec &point) {
         if (drop != 0) {
-            __declspec(align(16)) VuVec start;
+            VuVec start;
             start = point;
             point.y -= 10.0;
         }
@@ -1179,15 +1176,17 @@ static inline void VuVecCopy(VuVec &destination, const VuVec &source) {
     destination.w = source.w;
 }
 
-/* A VuVec built by value; the editor drawing code copies these temporaries
- * into its points with VuVecCopy. */
-static inline VuVec VuVecMake(f32 x, f32 y, f32 z, f32 w) {
-    VuVec v;
+/* VuVec assignment copies the four floats one by one. */
+inline VuVec &VuVec::operator=(const VuVec &other) {
+    VuVecCopy(*this, other);
+    return *this;
+}
+
+static inline void VuVecSet(VuVec &v, f32 x, f32 y, f32 z, f32 w) {
     v.x = x;
     v.y = y;
     v.z = z;
     v.w = w;
-    return v;
 }
 
 /* The origin as a point: 0 0 0 1. */
@@ -1198,27 +1197,39 @@ static inline void VuVecSetOrigin(VuVec &v) {
     v.w = 1.0f;
 }
 
-static inline VuVec operator+(const VuVec &a, const VuVec &b) {
-    VuVec sum;
+static inline void VuVecAdd(VuVec &sum, const VuVec &a, const VuVec &b) {
     sum.x = a.x + b.x;
     sum.y = a.y + b.y;
     sum.z = a.z + b.z;
-    return sum;
 }
 
-static inline VuVec operator-(const VuVec &a, const VuVec &b) {
-    VuVec difference;
+static inline void VuVecSub(VuVec &difference, const VuVec &a, const VuVec &b) {
     difference.x = a.x - b.x;
     difference.y = a.y - b.y;
     difference.z = a.z - b.z;
-    return difference;
 }
 
-static inline VuVec operator*(const VuVec &a, f32 scale) {
-    VuVec product;
+static inline void VuVecScale(VuVec &product, const VuVec &a, f32 scale) {
     product.x = a.x * scale;
     product.y = a.y * scale;
     product.z = a.z * scale;
+}
+
+inline VuVec operator+(const VuVec &a, const VuVec &b) {
+    VuVec sum;
+    VuVecAdd(sum, a, b);
+    return sum;
+}
+
+inline VuVec operator-(const VuVec &a, const VuVec &b) {
+    VuVec difference;
+    VuVecSub(difference, a, b);
+    return difference;
+}
+
+inline VuVec operator*(const VuVec &a, f32 scale) {
+    VuVec product;
+    VuVecScale(product, a, scale);
     return product;
 }
 
@@ -1232,7 +1243,6 @@ static inline f32 VuVecDot(const VuVec &a, const VuVec &b) {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
-/* VuVec assignment copies the four floats one by one. */
 static inline f32 VuVecLengthSq(const VuVec &v) {
     return v.x * v.x + v.y * v.y + v.z * v.z;
 }
@@ -1280,7 +1290,7 @@ static inline void VuMtxRotateVec(VuVec &result, const VuVec &v, const VuMtx &ma
 
 /* result = a * b over the 3x4 affine part; the result's last column is 0 0 0 1. */
 static inline void VuMtxMul(const VuMtx &a, const VuMtx &b, VuMtx &result) {
-    __declspec(align(16)) VuMtx product;
+    VuMtx product;
     product.matrix.m00 =
         a.matrix.m00 * b.matrix.m00 + a.matrix.m01 * b.matrix.m10 + a.matrix.m02 * b.matrix.m20 + a.matrix.m03 * b.matrix.m30;
     product.matrix.m01 =
@@ -1310,6 +1320,17 @@ static inline void VuMtxMul(const VuMtx &a, const VuMtx &b, VuMtx &result) {
         a.matrix.m30 * b.matrix.m02 + a.matrix.m31 * b.matrix.m12 + a.matrix.m32 * b.matrix.m22 + a.matrix.m33 * b.matrix.m32;
     product.matrix.m33 = 1.0f;
     VuMtxCopy(result, product);
+}
+
+inline VuMtx &VuMtx::operator=(const VuMtx &other) {
+    VuMtxCopy(*this, other);
+    return *this;
+}
+
+inline VuMtx operator*(const VuMtx &a, const VuMtx &b) {
+    VuMtx product;
+    VuMtxMul(a, b, product);
+    return product;
 }
 
 /* Rotate every row of the matrix about one axis by a 16-bit angle. */
@@ -1395,7 +1416,7 @@ static inline void VuMtxSetScale(VuMtx &matrix, const VuVec &scale) {
 
 /* Copies the point into the translation row, then forces its w to 1. */
 static inline void VuMtxSetTranslation(VuMtx &matrix, const VuVec &translation) {
-    VuVecCopy(matrix.GetRow(3), translation);
+    matrix.GetRow(3) = translation;
     matrix.GetRow(3).w = 1.0f;
 }
 
@@ -1432,7 +1453,7 @@ f32 &VuVec::Component(i32 index) {
 }
 
 VuVec VuVec::DividedBy(f32 value) const {
-    __declspec(align(16)) VuVec result;
+    VuVec result;
     f32 inverse = 1.0f / value;
     result.x = x * inverse;
     result.y = y * inverse;
@@ -1446,26 +1467,7 @@ f32 VuVec::Dot(const VuVec &other) const {
 
 /* A scaling matrix with the vector's components on the diagonal. */
 void VuMtx::SetScale(const VuVec &scale) {
-    f32 value;
-    matrix.m00 = scale.x;
-    matrix.m01 = 0.0f;
-    matrix.m02 = 0.0f;
-    matrix.m03 = 0.0f;
-    value = scale.y;
-    matrix.m10 = 0.0f;
-    matrix.m11 = value;
-    matrix.m12 = 0.0f;
-    matrix.m13 = 0.0f;
-    value = scale.z;
-    matrix.m20 = 0.0f;
-    matrix.m21 = 0.0f;
-    matrix.m22 = value;
-    matrix.m23 = 0.0f;
-    value = scale.w;
-    matrix.m30 = 0.0f;
-    matrix.m31 = 0.0f;
-    matrix.m32 = 0.0f;
-    matrix.m33 = value;
+    VuMtxSetScale(*this, scale);
 }
 
 EdTool::~EdTool() {
@@ -1622,7 +1624,7 @@ i32 LevelEditor::GetResetPending() {
 
 void LevelEditor::SetCameraPosition(VuVec &position) {
     VuVec &camera = *reinterpret_cast<VuVec *>(camera_position);
-    VuVecCopy(camera, position);
+    camera = position;
     edcamSetPos(&camera.xyz);
 }
 
@@ -1958,7 +1960,7 @@ void EdVectorControl::SetVal(VuVec &value) {
 /* Stores the edited row back into the member; w is always 1. */
 void EdVectorControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
     EdVectorControl *control = static_cast<EdVectorControl *>(item->data_ptr);
-    __declspec(align(16)) VuVec vector;
+    VuVec vector;
     f32 value = 0.0f;
     control->GetVal(vector);
     if (item == control->components[0]) {
@@ -1981,7 +1983,7 @@ void EdVectorControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
 }
 
 void EdVectorControl::Refresh() {
-    __declspec(align(16)) VuVec vector;
+    VuVec vector;
     GetVal(vector);
     char value[128];
     NuSPrintf(value, "%.2f", vector.x);
@@ -2035,7 +2037,7 @@ void EdMatrixControl::SetVal(VuMtx &value) {
 
 /* Rotation rows show degrees; scale rows show each axis row's length. */
 void EdMatrixControl::Refresh() {
-    __declspec(align(16)) VuMtx matrix;
+    VuMtx matrix;
     GetVal(matrix);
     char value[128];
     if (components[0] != NULL) {
@@ -2372,16 +2374,16 @@ void EdDrawLineCircleX(VuVec *centre, f32 radius, i32 colour, i32 segments) {
     VuVec base;
     VuVec point;
     i32 segments_local = segments;
-    __declspec(align(16)) VuVec previous;
+    VuVec previous;
     i32 i;
     base.x = 0.0f;
     base.y = 0.0f;
     base.z = radius;
-    VuVecCopy(point, base + origin);
+    point = base + origin;
     for (i = 1; i <= segments_local; i++) {
-        VuVecCopy(previous, point);
+        previous = point;
         NuVecRotateX(&point.xyz, &base.xyz, i * (0x10000 / segments_local));
-        VuVecCopy(point, point + origin);
+        point = point + origin;
         EdDrawLineSegment(&previous.xyz, &point.xyz, colour);
     }
 }
@@ -2391,16 +2393,16 @@ void EdDrawLineCircleY(VuVec *centre, f32 radius, i32 colour, i32 segments) {
     VuVec base;
     VuVec point;
     i32 segments_local = segments;
-    __declspec(align(16)) VuVec previous;
+    VuVec previous;
     i32 i;
     base.x = 0.0f;
     base.y = 0.0f;
     base.z = radius;
-    VuVecCopy(point, base + origin);
+    point = base + origin;
     for (i = 1; i <= segments_local; i++) {
-        VuVecCopy(previous, point);
+        previous = point;
         NuVecRotateY(&point.xyz, &base.xyz, i * (0x10000 / segments_local));
-        VuVecCopy(point, point + origin);
+        point = point + origin;
         EdDrawLineSegment(&previous.xyz, &point.xyz, colour);
     }
 }
@@ -2410,44 +2412,44 @@ void EdDrawLineCircleZ(VuVec *centre, f32 radius, i32 colour, i32 segments) {
     VuVec &origin = *centre;
     VuVec base;
     VuVec point;
-    __declspec(align(16)) VuVec previous;
+    VuVec previous;
     i32 i;
     base.x = 0.0f;
     base.y = radius;
     base.z = 0.0f;
-    VuVecCopy(point, base + origin);
+    point = base + origin;
     for (i = 1; i <= segments; i++) {
-        VuVecCopy(previous, point);
+        previous = point;
         NuVecRotateZ(&point.xyz, &base.xyz, i * (0x10000 / segments));
-        VuVecCopy(point, point + origin);
+        point = point + origin;
         EdDrawLineSegment(&previous.xyz, &point.xyz, colour_local);
     }
 }
 
 void EdDrawLineArrow(NUMTX *transform, f32 size, i32 colour) {
     VuVec points[4];
-    __declspec(align(16)) VuVec point;
+    VuVec point;
     i32 i;
     point.x = 0.0f;
     point.y = 0.0f;
     point.z = -size;
     point.w = 0.0f;
-    VuVecCopy(points[0], point);
+    points[0] = point;
     point.x = 0.0f;
     point.y = 0.0f;
     point.z = size;
     point.w = 0.0f;
-    VuVecCopy(points[1], point);
+    points[1] = point;
     point.x = size * 0.5f;
     point.y = 0.0f;
     point.z = 0.0f;
     point.w = 0.0f;
-    VuVecCopy(points[2], point);
+    points[2] = point;
     point.x = -size * 0.5f;
     point.y = 0.0f;
     point.z = 0.0f;
     point.w = 0.0f;
-    VuVecCopy(points[3], point);
+    points[3] = point;
     for (i = 0; i < 4; i++) {
         VuVecMtxTransform(points[i], points[i], transform);
     }
@@ -2459,53 +2461,53 @@ void EdDrawLineArrow(NUMTX *transform, f32 size, i32 colour) {
 
 void EdDrawLineCube(NUMTX *transform, f32 size, i32 colour) {
     VuVec points[9];
-    __declspec(align(16)) VuVec point;
+    VuVec point;
     i32 i;
     point.x = size;
     point.y = size;
     point.z = -size;
     point.w = 0.0f;
-    VuVecCopy(points[0], point);
+    points[0] = point;
     point.x = size;
     point.y = size;
     point.z = size;
     point.w = 0.0f;
-    VuVecCopy(points[1], point);
+    points[1] = point;
     point.x = -size;
     point.y = size;
     point.z = size;
     point.w = 0.0f;
-    VuVecCopy(points[2], point);
+    points[2] = point;
     point.x = -size;
     point.y = size;
     point.z = -size;
     point.w = 0.0f;
-    VuVecCopy(points[3], point);
+    points[3] = point;
     point.x = size;
     point.y = -size;
     point.z = -size;
     point.w = 0.0f;
-    VuVecCopy(points[4], point);
+    points[4] = point;
     point.x = size;
     point.y = -size;
     point.z = size;
     point.w = 0.0f;
-    VuVecCopy(points[5], point);
+    points[5] = point;
     point.x = -size;
     point.y = -size;
     point.z = size;
     point.w = 0.0f;
-    VuVecCopy(points[6], point);
+    points[6] = point;
     point.x = -size;
     point.y = -size;
     point.z = -size;
     point.w = 0.0f;
-    VuVecCopy(points[7], point);
+    points[7] = point;
     point.x = 0.0f;
     point.y = 0.0f;
     point.z = size;
     point.w = 0.0f;
-    VuVecCopy(points[8], point);
+    points[8] = point;
     for (i = 0; i < 9; i++) {
         VuVecMtxTransform(points[i], points[i], transform);
     }
@@ -2529,7 +2531,7 @@ void EdDrawLineCube(NUMTX *transform, f32 size, i32 colour) {
 
 void EdDrawLineSphere(NUVEC *center, f32 radius, f32 scale, i32 colour) {
     VuVec first;
-    __declspec(align(16)) VuVec second;
+    VuVec second;
     f64 radius_squared = radius * radius;
     f32 first_radius;
     f32 second_radius;
@@ -2563,12 +2565,12 @@ void EdDrawLineSphere(NUVEC *center, f32 radius, f32 scale, i32 colour) {
         for (angle = 0; angle < 0x10000; angle += 0x2000) {
             cosine = NU_COS_LUT(angle);
             sine = NU_SIN_LUT(angle);
-            VuVecCopy(first, VuVecMake(center->x + first_radius * cosine, first_height, center->z + first_radius * sine, 1.0f));
-            VuVecCopy(second, VuVecMake(center->x + second_radius * cosine, second_height, center->z + second_radius * sine, 1.0f));
+            first = VuVec(center->x + first_radius * cosine, first_height, center->z + first_radius * sine, 1.0f);
+            second = VuVec(center->x + second_radius * cosine, second_height, center->z + second_radius * sine, 1.0f);
             EdDrawLineSegment(&first.xyz, &second.xyz, colour);
             if (latitude != 0) {
-                VuVecCopy(second, VuVecMake(center->x + first_radius * NU_COS_LUT(angle + 0x2000), first_height,
-                                            center->z + first_radius * NU_SIN_LUT(angle + 0x2000), 1.0f));
+                second = VuVec(center->x + first_radius * NU_COS_LUT(angle + 0x2000), first_height,
+                               center->z + first_radius * NU_SIN_LUT(angle + 0x2000), 1.0f);
                 EdDrawLineSegment(&first.xyz, &second.xyz, colour);
             }
         }
@@ -2590,12 +2592,11 @@ void EdDrawPolyTri(NUVEC *a, NUVEC *b, NUVEC *c, i32 colour) {
 }
 
 void EdDrawPolySector(NUVEC *center, f32 radius, i32 axis, i32 first_angle, i32 last_angle, i32 colour, i32 segments) {
-    NUVEC4 first;
-    __declspec(align(16)) NUVEC4 second;
+    VuVec first;
+    VuVec second;
     i32 step;
     i32 angle;
     i32 remaining;
-    i32 previous_angle;
     if (segments == 0) {
         segments = 16;
     }
@@ -2612,7 +2613,6 @@ void EdDrawPolySector(NUVEC *center, f32 radius, i32 axis, i32 first_angle, i32 
     }
     do {
         i32 delta;
-        previous_angle = angle;
         if (remaining > step) {
             delta = step;
             remaining -= step;
@@ -2620,43 +2620,31 @@ void EdDrawPolySector(NUVEC *center, f32 radius, i32 axis, i32 first_angle, i32 
             delta = remaining;
             remaining = 0;
         }
-        angle += delta;
+        i32 next_angle = angle + delta;
         switch (axis) {
             case 1:
-                first.w = 1.0f;
-                first.x = -radius * 0.0f;
-                first.y = -radius * 0.0f;
-                first.z = -radius;
-                NuVecRotateY(&first.xyz, &first.xyz, -previous_angle);
-                second.w = 1.0f;
-                second.y = -radius * 0.0f;
-                second.x = -radius * 0.0f;
-                second.z = -radius;
-                NuVecRotateY(&second.xyz, &second.xyz, -angle);
+                first.SetUnitZ();
+                VuVecScale(first, first, -radius);
+                NuVecRotateY(&first.xyz, &first.xyz, -angle);
+                second.SetUnitZ();
+                VuVecScale(second, second, -radius);
+                NuVecRotateY(&second.xyz, &second.xyz, -next_angle);
                 break;
             case 2:
-                first.w = 1.0f;
-                first.x = 0.0f * radius;
-                first.y = radius;
-                first.z = 0.0f * radius;
-                NuVecRotateZ(&first.xyz, &first.xyz, -previous_angle);
-                second.w = 1.0f;
-                second.x = 0.0f * radius;
-                second.y = radius;
-                second.z = 0.0f * radius;
-                NuVecRotateZ(&second.xyz, &second.xyz, -angle);
+                first.SetUnitY();
+                VuVecScale(first, first, radius);
+                NuVecRotateZ(&first.xyz, &first.xyz, -angle);
+                second.SetUnitY();
+                VuVecScale(second, second, radius);
+                NuVecRotateZ(&second.xyz, &second.xyz, -next_angle);
                 break;
             case 0:
-                first.w = 1.0f;
-                first.x = 0.0f * radius;
-                first.y = 0.0f * radius;
-                first.z = radius;
-                NuVecRotateX(&first.xyz, &first.xyz, -previous_angle);
-                second.w = 1.0f;
-                second.y = 0.0f * radius;
-                second.x = 0.0f * radius;
-                second.z = radius;
-                NuVecRotateX(&second.xyz, &second.xyz, -angle);
+                first.SetUnitZ();
+                VuVecScale(first, first, radius);
+                NuVecRotateX(&first.xyz, &first.xyz, -angle);
+                second.SetUnitZ();
+                VuVecScale(second, second, radius);
+                NuVecRotateX(&second.xyz, &second.xyz, -next_angle);
                 break;
         }
         first.x += center->x;
@@ -2666,12 +2654,13 @@ void EdDrawPolySector(NUVEC *center, f32 radius, i32 axis, i32 first_angle, i32 
         second.y += center->y;
         second.z += center->z;
         EdDrawPolyTri(center, &first.xyz, &second.xyz, colour);
+        angle = next_angle;
     } while (remaining > 0);
 }
 
 void EdDrawPolyCylinder(NUMTX *matrix, f32 half_height, f32 radius, f32 top_radius, i32 segments, i32 colour, i32 cap_bottom, i32 cap_top) {
     VuVec a;
-    __declspec(align(16)) VuVec b;
+    VuVec b;
     VuVec c;
     i32 tri_colour = 0;
     f32 scale = top_radius / radius;
@@ -2684,7 +2673,6 @@ void EdDrawPolyCylinder(NUMTX *matrix, f32 half_height, f32 radius, f32 top_radi
     f32 s2;
     f32 c2;
     i32 i;
-    i32 count;
 
     EdDrawMtx(matrix);
     s0 = NU_SIN_LUT(0) * radius;
@@ -2695,13 +2683,13 @@ void EdDrawPolyCylinder(NUMTX *matrix, f32 half_height, f32 radius, f32 top_radi
         angle = ((i + 1) << 16) / segments;
         s1 = NU_SIN_LUT(angle) * radius;
         c1 = NU_COS_LUT(angle) * radius;
-        VuVecCopy(a, VuVecMake(s0 * scale, c0 * scale, half_height, 1.0f));
-        VuVecCopy(b, VuVecMake(s1 * scale, c1 * scale, half_height, 1.0f));
-        VuVecCopy(c, VuVecMake(s1, c1, -half_height, 1.0f));
+        a = VuVec(s0 * scale, c0 * scale, half_height, 1.0f);
+        b = VuVec(s1 * scale, c1 * scale, half_height, 1.0f);
+        c = VuVec(s1, c1, -half_height, 1.0f);
         EdDrawPolyTri(&a.xyz, &b.xyz, &c.xyz, tri_colour);
-        VuVecCopy(a, VuVecMake(s0 * scale, c0 * scale, half_height, 1.0f));
-        VuVecCopy(b, VuVecMake(s1, c1, -half_height, 1.0f));
-        VuVecCopy(c, VuVecMake(s0, c0, -half_height, 1.0f));
+        a = VuVec(s0 * scale, c0 * scale, half_height, 1.0f);
+        b = VuVec(s1, c1, -half_height, 1.0f);
+        c = VuVec(s0, c0, -half_height, 1.0f);
         EdDrawPolyTri(&a.xyz, &b.xyz, &c.xyz, tri_colour);
         s0 = s1;
         c0 = c1;
@@ -2712,20 +2700,20 @@ void EdDrawPolyCylinder(NUMTX *matrix, f32 half_height, f32 radius, f32 top_radi
         c0 = NU_COS_LUT(0) * radius;
         s1 = NU_SIN_LUT(angle) * radius;
         c1 = NU_COS_LUT(angle) * radius;
-        for (count = segments - 2, i = 0x20000; count > 0; count--, i += 0x10000) {
-            angle = i / segments;
+        for (i = 0; i < segments - 2; i++) {
+            angle = ((i + 2) << 16) / segments;
             s2 = NU_SIN_LUT(angle) * radius;
             c2 = NU_COS_LUT(angle) * radius;
             if (cap_top != 0) {
-                VuVecCopy(a, VuVecMake(s0 * scale, c0 * scale, half_height, 1.0f));
-                VuVecCopy(b, VuVecMake(s2 * scale, c2 * scale, half_height, 1.0f));
-                VuVecCopy(c, VuVecMake(s1 * scale, c1 * scale, half_height, 1.0f));
+                a = VuVec(s0 * scale, c0 * scale, half_height, 1.0f);
+                b = VuVec(s2 * scale, c2 * scale, half_height, 1.0f);
+                c = VuVec(s1 * scale, c1 * scale, half_height, 1.0f);
                 EdDrawPolyTri(&a.xyz, &b.xyz, &c.xyz, tri_colour);
             }
             if (cap_bottom != 0) {
-                VuVecCopy(a, VuVecMake(s0, c0, -half_height, 1.0f));
-                VuVecCopy(b, VuVecMake(s1, c1, -half_height, 1.0f));
-                VuVecCopy(c, VuVecMake(s2, c2, -half_height, 1.0f));
+                a = VuVec(s0, c0, -half_height, 1.0f);
+                b = VuVec(s1, c1, -half_height, 1.0f);
+                c = VuVec(s2, c2, -half_height, 1.0f);
                 EdDrawPolyTri(&a.xyz, &b.xyz, &c.xyz, tri_colour);
             }
             s1 = s2;
@@ -2744,7 +2732,7 @@ void EdDrawPolyCylinderEx(VuVec *start, VuVec *end, i32 sides, i32 colour, i32 c
     f32 half_length;
     f32 first_radius;
     f32 second_radius;
-    VuVecCopy(direction, *end - *start);
+    direction = *end - *start;
     length = NuFsqrt(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
     if (length > 0.0f) {
         f32 inverse_length = 1.0f / length;
@@ -2760,7 +2748,7 @@ void EdDrawPolyCylinderEx(VuVec *start, VuVec *end, i32 sides, i32 colour, i32 c
             angles.x = -NuAtan2D(direction.y, direction.z);
         }
         angles.z = 0;
-        VuVecCopy(center, (*end + *start) * 0.5f);
+        center = (*end + *start) * 0.5f;
         NuMtxSetRotateXYZVU0(&transform, &angles);
         NuMtxTranslate(&transform, &center.xyz);
         half_length = length * 0.5f;
@@ -2784,7 +2772,7 @@ void EdDrawPolyCylinderEx(VuVec *start, VuVec *end, i32 sides, i32 colour, i32 c
 
 void EdDrawPolyArrow(VuVec *from, VuVec *to, i32 segments, i32 colour, f32 min_radius, f32 max_radius, f32 radius_scale, f32 radius_bias) {
     __declspec(align(16)) NUMTX matrix;
-    __declspec(align(16)) VuVec rotated;
+    VuVec rotated;
     VuVec position;
     NUANGVEC angles;
     f32 length;
@@ -2796,7 +2784,7 @@ void EdDrawPolyArrow(VuVec *from, VuVec *to, i32 segments, i32 colour, f32 min_r
     length = NuFsqrt(delta.y * delta.y + delta.x * delta.x + delta.z * delta.z);
     if (length > 0.0f) {
         inverse = 1.0f / length;
-        VuVecCopy(rotated, delta * inverse);
+        rotated = delta * inverse;
         half_length = length * (f64)0.4f;
         radius = half_length * radius_scale + radius_bias;
         if (rotated.x == 0.0f && rotated.z == 0.0f) {
@@ -2814,12 +2802,12 @@ void EdDrawPolyArrow(VuVec *from, VuVec *to, i32 segments, i32 colour, f32 min_r
         if (radius > max_radius) {
             radius = max_radius;
         }
-        VuVecCopy(position, *from + delta * 0.4f);
+        position = *from + delta * 0.4f;
         NuMtxSetRotateXYZVU0(&matrix, &angles);
         NuMtxTranslate(&matrix, &position.xyz);
         EdDrawPolyCylinder(&matrix, half_length, radius, radius, segments, colour, 1, 0);
         NuMtxTranslateNeg(&matrix, &position.xyz);
-        VuVecCopy(position, *to - delta * 0.1f);
+        position = *to - delta * 0.1f;
         NuMtxTranslate(&matrix, &position.xyz);
         radius *= (f64)1.6f;
         half_length *= 0.25f;
@@ -2829,13 +2817,13 @@ void EdDrawPolyArrow(VuVec *from, VuVec *to, i32 segments, i32 colour, f32 min_r
 
 void EdDrawPolyAxis(NUMTX *transform, f32 size, i32 opacity) {
     VuVec *origin = reinterpret_cast<VuVec *>(&transform->translation);
-    __declspec(align(16)) VuVec tip = *reinterpret_cast<VuVec *>(&transform->m00) * size;
-    VuVecCopy(tip, *origin + tip);
+    VuVec tip = *reinterpret_cast<VuVec *>(&transform->m00) * size;
+    tip = *origin + tip;
     f32 width = size * 0.02f;
     EdDrawPolyArrow(origin, &tip, 8, ((opacity & 0xff) | 0xff000000), width, width, 0.02f, 0.0f);
-    VuVecCopy(tip, *origin + *reinterpret_cast<VuVec *>(&transform->m10) * size);
+    tip = *origin + *reinterpret_cast<VuVec *>(&transform->m10) * size;
     EdDrawPolyArrow(origin, &tip, 8, (((opacity & 0xff) << 8) | 0xff000000), width, width, 0.02f, 0.0f);
-    VuVecCopy(tip, *origin + *reinterpret_cast<VuVec *>(&transform->m20) * size);
+    tip = *origin + *reinterpret_cast<VuVec *>(&transform->m20) * size;
     EdDrawPolyArrow(origin, &tip, 8, (((opacity & 0xff) << 16) | 0xff000000), width, width, 0.02f, 0.0f);
 }
 
@@ -3195,17 +3183,13 @@ void LevelEditor::Display(ThingRenderData *) {
 /* Handle positions: 0 origin, 1-3 axis tips, 4-6 plane boxes, 7 centre. */
 void EdManipulator::GetAxisLocators(VuVec &origin, VuVec *points, VuMtx *matrix) {
     f32 length = ManipulatorAxisLength * Scale;
-    VuVecSetOrigin(points[3]);
-    VuVecCopy(points[2], points[3]);
-    VuVecCopy(points[1], points[2]);
-    VuVecCopy(points[7], points[1]);
-    VuVecCopy(points[0], points[7]);
+    points[0] = points[7] = points[1] = points[2] = points[3] = VuVec(0.0f, 0.0f, 0.0f, 1.0f);
     points[1].x += length;
     points[2].y += length;
     points[3].z += length;
-    VuVecCopy(points[4], (points[1] + points[2]) * 0.5f);
-    VuVecCopy(points[5], (points[3] + points[1]) * 0.5f);
-    VuVecCopy(points[6], (points[2] + points[3]) * 0.5f);
+    points[4] = (points[1] + points[2]) * 0.5f;
+    points[5] = (points[3] + points[1]) * 0.5f;
+    points[6] = (points[2] + points[3]) * 0.5f;
     if (matrix != NULL) {
         for (i32 index = 0; index < 8; index++) {
             VuMtxRotateVec(points[index], points[index], *matrix);
@@ -4324,7 +4308,7 @@ void EdSpecialObjectControl::Process(EdInputContext &) {
 /* Marks the highlighted object with a wire sphere. */
 void EdSpecialObjectControl::Render() {
     if (highlighted_object != NULL) {
-        __declspec(align(16)) VuVec position;
+        VuVec position;
         position.xyz = highlighted_object->GetInitialPosition()->xyz;
         f32 radius = highlighted_object->GetRadius();
         EdDrawBegin(0);
@@ -4336,13 +4320,13 @@ void EdSpecialObjectControl::Render() {
 /* Length of a cubic Bezier segment: the chord once the de Casteljau midpoint
  * lies within BezierLineTolerance of it, otherwise the sum of both halves. */
 f32 BezierLineLength(VuVec &start, VuVec &first_control, VuVec &end, VuVec &second_control) {
-    __declspec(align(16)) VuVec points[6];
-    VuVecCopy(points[0], (first_control + second_control) * 0.5);
-    VuVecCopy(points[1], (start + first_control) * 0.5);
-    VuVecCopy(points[2], (end + second_control) * 0.5);
-    VuVecCopy(points[3], (points[1] + points[0]) * 0.5);
-    VuVecCopy(points[4], (points[0] + points[2]) * 0.5);
-    VuVecCopy(points[5], (points[3] + points[4]) * 0.5);
+    VuVec points[6];
+    points[0] = (first_control + second_control) * 0.5;
+    points[1] = (start + first_control) * 0.5;
+    points[2] = (end + second_control) * 0.5;
+    points[3] = (points[1] + points[0]) * 0.5;
+    points[4] = (points[0] + points[2]) * 0.5;
+    points[5] = (points[3] + points[4]) * 0.5;
     VuVec error = (start + end) * 0.5 - points[5];
     f32 length = NuFsqrt(error.x * error.x + error.y * error.y + error.z * error.z);
     if (!(length < BezierLineTolerance) && bezierline_depth < BezierLineMaxDepth) {
@@ -4359,7 +4343,7 @@ f32 BezierLineLength(VuVec &start, VuVec &first_control, VuVec &end, VuVec &seco
 
 /* Length of the segment from its start to parameter t. */
 f32 BezierLineLength(VuVec &start, VuVec &first_control, VuVec &end, VuVec &second_control, f32 t) {
-    __declspec(align(16)) VuVec points[6];
+    VuVec points[6];
     VuVecCopy(points[0], first_control * t + second_control * (1.0f - t));
     VuVecCopy(points[1], start * t + first_control * (1.0f - t));
     VuVecCopy(points[2], second_control * t + end * (1.0f - t));
@@ -4373,7 +4357,7 @@ f32 BezierLineLength(VuVec &start, VuVec &first_control, VuVec &end, VuVec &seco
 i32 BezierLinePos(VuVec &result, VuVec &start, VuVec &first_control, VuVec &end, VuVec &second_control, f32 distance) {
     f32 t = 0.5f;
     f32 step = 0.25f;
-    __declspec(align(16)) VuVec points[6];
+    VuVec points[6];
     for (i32 count = 0; count < 256; count++) {
         VuVecCopy(points[0], first_control * t + second_control * (1.0f - t));
         VuVecCopy(points[1], start * t + first_control * (1.0f - t));
@@ -4413,8 +4397,7 @@ void BezierLineEval(VuVec &result, VuVec &start, VuVec &first_control, VuVec &en
     f32 first_weight = (along * 3.0) * complement_squared;
     f32 second_weight = (3.0 * squared) * complement;
     f32 end_weight = squared * along;
-    __declspec(align(16)) VuVec point =
-        start * start_weight + first_control * first_weight + second_control * second_weight + end * end_weight;
+    VuVec point = start * start_weight + first_control * first_weight + second_control * second_weight + end * end_weight;
     result.x = point.x;
     result.y = point.y;
     result.z = point.z;
@@ -4440,13 +4423,13 @@ void DrawBezierLine(VuVec &start, VuVec &start_control, VuVec &end, VuVec &end_c
     f32 length_squared = chord.x * chord.x + chord.y * chord.y + chord.z * chord.z;
     if (length_squared > BezierDrawTolerance * distance && bezierdraw_depth < 16) {
         bezierdraw_depth++;
-        __declspec(align(16)) VuVec points[6];
-        VuVecCopy(points[0], (start_control + end_control) * 0.5);
-        VuVecCopy(points[1], (start + start_control) * 0.5);
-        VuVecCopy(points[2], (end + end_control) * 0.5);
-        VuVecCopy(points[3], (points[1] + points[0]) * 0.5);
-        VuVecCopy(points[4], (points[0] + points[2]) * 0.5);
-        VuVecCopy(points[5], (points[3] + points[4]) * 0.5);
+        VuVec points[6];
+        points[0] = (start_control + end_control) * 0.5;
+        points[1] = (start + start_control) * 0.5;
+        points[2] = (end + end_control) * 0.5;
+        points[3] = (points[1] + points[0]) * 0.5;
+        points[4] = (points[0] + points[2]) * 0.5;
+        points[5] = (points[3] + points[4]) * 0.5;
         DrawBezierLine(start, points[1], points[5], points[3], material, colour);
         DrawBezierLine(points[5], points[4], end, points[2], material, colour);
         bezierdraw_depth--;
@@ -4610,7 +4593,7 @@ f32 LineToPointDistance(VuVec &origin, VuVec &direction, VuVec &point, VuVec *cl
     f32 length = NuFsqrt(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
     f32 inverse_length = 1.0f / length;
     VuVec normal;
-    __declspec(align(16)) VuVec offset;
+    VuVec offset;
     f32 projection;
     f32 distance;
     normal.x = direction.x * inverse_length;
@@ -4659,7 +4642,7 @@ f32 LineToPointDistance(VuVec &origin, VuVec &direction, VuVec &point, VuVec *cl
 /* Signed distance from plane (xyz normal, w offset) to the segment
  * origin..origin+direction: the nearer end's, or 0 when it crosses. */
 f32 LineToPlaneDistance(VuVec &origin, VuVec &direction, VuVec &plane) {
-    __declspec(align(16)) VuVec end;
+    VuVec end;
     f32 dot;
     f32 start_distance;
     f32 end_distance;
@@ -4682,7 +4665,7 @@ f32 LineToPlaneDistance(VuVec &origin, VuVec &direction, VuVec &plane) {
 /* Intersects the segment origin..origin+direction with plane (xyz normal,
  * w offset); returns 0 when both ends lie on the same side. */
 i32 LineToPlaneIntersecion(VuVec &origin, VuVec &direction, VuVec &plane, VuVec *intersection) {
-    __declspec(align(16)) VuVec end;
+    VuVec end;
     f32 dot;
     f32 start_distance;
     f32 end_distance;
@@ -4720,7 +4703,7 @@ i32 LineToSphereIntersection(VuVec &origin, VuVec &direction, VuVec &center, f32
     VuVec delta = end - origin;
     f32 c = VuVecLengthSq(center);
     f32 a = (delta.z * delta.z) + (delta.x * delta.x + delta.y * delta.y);
-    __declspec(align(16)) VuVec offset = origin - center;
+    VuVec offset = origin - center;
     f32 b = 2 * VuVecDot(delta, offset);
     c += VuVecLengthSq(start);
     c -= 2.0 * VuVecDot(center, start);
@@ -4732,10 +4715,10 @@ i32 LineToSphereIntersection(VuVec &origin, VuVec &direction, VuVec &center, f32
     f32 far_t = (-b + NuFsqrt(discriminant)) / (2.0 * a);
     f32 near_t = (-b - NuFsqrt(discriminant)) / (2.0 * a);
     if (far_intersection != NULL) {
-        VuVecCopy(*far_intersection, origin + direction * far_t);
+        *far_intersection = origin + direction * far_t;
     }
     if (near_intersection != NULL) {
-        VuVecCopy(*near_intersection, origin + direction * near_t);
+        *near_intersection = origin + direction * near_t;
     }
     return 1;
 }
@@ -4804,7 +4787,7 @@ i32 SplineKnotList::GetPoint(i32 index, VuVec &point) {
         knot = knot->Next();
     }
     if (knot != NULL) {
-        VuVecCopy(point, knot->position);
+        point = knot->position;
         return 1;
     }
     return 0;
@@ -4891,7 +4874,7 @@ void ClassEditor::RegisterTool(EdTool &tool) {
  * remains; the terrain test and the point update are compiled out. */
 void ClassEditor::SnapPoint(VuVec &) {
     if (snap_mode == 1 || snap_mode == 2) {
-        __declspec(align(16)) VuVec ray = snap_ray;
+        VuVec ray = snap_ray;
         NuVecNorm(&ray.xyz, &ray.xyz);
     }
 }
@@ -4957,7 +4940,7 @@ void ClassEditor::cbEdClassRemoveDuplicates(eduimenu_s *, eduiitem_s *, u32) {
             continue;
         }
         const char *name = object->GetName();
-        __declspec(align(16)) VuVec first_position;
+        VuVec first_position;
         first_position.xyz = object->GetInitialPosition()->xyz;
         i32 object_type;
         for (object_type = 0; object_type < thePlaceableHelper.object_type_count; object_type++) {
@@ -5129,8 +5112,7 @@ void EdInputContext::Update(NUCAMERA *camera, FRAME_PAD *new_pad, f32 elapsed, b
     f32 cursor_x = 0.5f;
     f32 mouse_y;
     f32 mouse_x;
-    __declspec(align(16)) VuVec ray_end;
-    VuVec direction;
+    VuVec ray_end;
     i32 i;
 
     pad = new_pad;
@@ -5159,17 +5141,8 @@ void EdInputContext::Update(NUCAMERA *camera, FRAME_PAD *new_pad, f32 elapsed, b
             cursor_y = EdInputMouseY;
         }
     }
-    {
-        VuVec *start = &ray_start;
-        NuCameraCalcRay(cursor_x, cursor_y, &start->xyz, &ray_end.xyz, camera);
-        direction.x = ray_end.x - start->x;
-        direction.y = ray_end.y - start->y;
-        direction.z = ray_end.z - start->z;
-    }
-    ray_direction.x = direction.x;
-    ray_direction.y = direction.y;
-    ray_direction.z = direction.z;
-    ray_direction.w = direction.w;
+    NuCameraCalcRay(cursor_x, cursor_y, &ray_start.xyz, &ray_end.xyz, camera);
+    ray_direction = ray_end - ray_start;
     delta_time = elapsed;
 
     if (eduiPropTextPos < 0) {
@@ -5315,7 +5288,7 @@ void EdMatrixControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
     }
     if (control->components[3] != NULL || control->components[4] != NULL || control->components[5] != NULL ||
         control->components[6] != NULL || control->components[7] != NULL || control->components[8] != NULL) {
-        __declspec(align(16)) VuMtx rebuilt;
+        VuMtx rebuilt;
         VuMtxSetIdentity(rebuilt);
         if (control->components[6] != NULL && control->components[7] != NULL && control->components[8] != NULL) {
             VuVec scale;
@@ -5532,7 +5505,7 @@ void LevelEditor::Exit() {
 /* Picks the handle nearest the cursor ray and returns its index (0 for
  * none) with the axes it moves along; a drag keeps the pressed handle. */
 i32 EdManipulator::SelectAxis(EdInputContext &input, VuVec &origin, VuVec &first, VuVec &second, VuMtx *matrix) {
-    __declspec(align(16)) VuVec points[8];
+    VuVec points[8];
     VuVecSetOrigin(first);
     VuVecSetOrigin(second);
     i32 nearest = 0;
@@ -5540,7 +5513,12 @@ i32 EdManipulator::SelectAxis(EdInputContext &input, VuVec &origin, VuVec &first
     f32 nearest_distance = 3.402823466e38f;
     for (i32 index = 1; index < 8; index++) {
         f32 distance = LineToPointDistance(input.ray_start, input.ray_direction, points[index], NULL);
-        f32 radius = index < 4 ? ManipulatorHandleRadius * Scale : ManipulatorBoxSize * Scale;
+        f32 radius;
+        if (index < 4) {
+            radius = ManipulatorHandleRadius * Scale;
+        } else {
+            radius = ManipulatorBoxSize * Scale;
+        }
         if (distance < radius && distance < nearest_distance) {
             nearest_distance = distance;
             nearest = index;
@@ -5548,26 +5526,26 @@ i32 EdManipulator::SelectAxis(EdInputContext &input, VuVec &origin, VuVec &first
     }
     switch (nearest) {
         case 1:
-            VuVecCopy(first, VuVecMake(1.0f, 0.0f, 0.0f, 1.0f));
+            first = VuVec(1.0f, 0.0f, 0.0f, 1.0f);
             break;
         case 2:
-            VuVecCopy(first, VuVecMake(0.0f, 1.0f, 0.0f, 1.0f));
+            first = VuVec(0.0f, 1.0f, 0.0f, 1.0f);
             break;
         case 3:
-            VuVecCopy(first, VuVecMake(0.0f, 0.0f, 1.0f, 1.0f));
+            first = VuVec(0.0f, 0.0f, 1.0f, 1.0f);
             break;
         case 4:
-            VuVecCopy(first, VuVecMake(1.0f, 0.0f, 0.0f, 1.0f));
-            VuVecCopy(second, VuVecMake(0.0f, 1.0f, 0.0f, 1.0f));
+            first = VuVec(1.0f, 0.0f, 0.0f, 1.0f);
+            second = VuVec(0.0f, 1.0f, 0.0f, 1.0f);
             break;
         case 5:
-            VuVecCopy(first, VuVecMake(1.0f, 0.0f, 0.0f, 1.0f));
-            VuVecCopy(second, VuVecMake(0.0f, 0.0f, 1.0f, 1.0f));
+            first = VuVec(1.0f, 0.0f, 0.0f, 1.0f);
+            second = VuVec(0.0f, 0.0f, 1.0f, 1.0f);
             break;
         case 6:
         case 7:
-            VuVecCopy(first, VuVecMake(0.0f, 1.0f, 0.0f, 1.0f));
-            VuVecCopy(second, VuVecMake(0.0f, 0.0f, 1.0f, 1.0f));
+            first = VuVec(0.0f, 1.0f, 0.0f, 1.0f);
+            second = VuVec(0.0f, 0.0f, 1.0f, 1.0f);
             break;
     }
     if (matrix != NULL) {
@@ -5578,14 +5556,15 @@ i32 EdManipulator::SelectAxis(EdInputContext &input, VuVec &origin, VuVec &first
     }
     if (input.GetPress(3) != 0.0f) {
         selected_axis = nearest;
-        VuVecCopy(first_axis, first);
-        VuVecCopy(second_axis, second);
+        first_axis = first;
+        second_axis = second;
         return nearest;
     }
     if (input.GetHold(3) != 0.0f) {
-        VuVecCopy(first, first_axis);
-        VuVecCopy(second, second_axis);
-        return selected_axis;
+        nearest = selected_axis;
+        first = first_axis;
+        second = second_axis;
+        return nearest;
     }
     selected_axis = 0;
     VuVecSetOrigin(first_axis);
@@ -5621,22 +5600,20 @@ void EdManipulator::DrawAxis(VuVec &origin, VuMtx *matrix) {
     }
     EdDrawBegin(0);
     f32 size = ManipulatorHandleRadius * Scale;
-    VuVec offset;
-    __declspec(align(16)) VuVec start;
+    VuVec start;
     VuVec end;
-    VuVecCopy(offset, (points[1] - points[7]) * size);
-    VuVecCopy(start, points[1] - offset * 0.5f);
-    VuVecCopy(end, points[1] + offset * 0.5f);
-    f32 radius = size * 0.2f;
-    EdDrawPolyArrow(&start, &end, 8, attribute_selected ? AxisColour[1] : 0xff808080, radius, radius, 0.5f, 0.0f);
-    VuVecCopy(offset, (points[2] - points[7]) * size);
-    VuVecCopy(start, points[2] - offset * 0.5f);
-    VuVecCopy(end, points[2] + offset * 0.5f);
-    EdDrawPolyArrow(&start, &end, 8, attribute_selected ? AxisColour[2] : 0xff808080, radius, radius, 0.2f, 0.0f);
-    VuVecCopy(offset, (points[3] - points[7]) * size);
-    VuVecCopy(start, points[3] - offset * 0.5f);
-    VuVecCopy(end, points[3] + offset * 0.5f);
-    EdDrawPolyArrow(&start, &end, 8, attribute_selected ? AxisColour[3] : 0xff808080, radius, radius, 0.2f, 0.0f);
+    VuVec offset = points[1] - points[7];
+    start = points[1] - offset * size * 0.5f;
+    end = points[1] + offset * size * 0.5f;
+    EdDrawPolyArrow(&start, &end, 8, attribute_selected ? AxisColour[1] : 0xff808080, size * 0.2f, size * 0.2f, 0.5f, 0.0f);
+    offset = points[2] - points[7];
+    start = points[2] - offset * size * 0.5f;
+    end = points[2] + offset * size * 0.5f;
+    EdDrawPolyArrow(&start, &end, 8, attribute_selected ? AxisColour[2] : 0xff808080, size * 0.2f, size * 0.2f, 0.2f, 0.0f);
+    offset = points[3] - points[7];
+    start = points[3] - offset * size * 0.5f;
+    end = points[3] + offset * size * 0.5f;
+    EdDrawPolyArrow(&start, &end, 8, attribute_selected ? AxisColour[3] : 0xff808080, size * 0.2f, size * 0.2f, 0.2f, 0.0f);
     if (NewPrim != EDDRAW_PRIM_NONE) {
         if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
             NuPrim3DEnd();
@@ -5651,26 +5628,26 @@ i32 EdManipulator::SelectRotator(EdInputContext &input, VuVec &center, VuVec &pl
     VuVec hits[2];
     VuVec normals[3];
     VuVec chosen;
-    f32 radius = ManipulatorAxisLength * Scale;
+    VuVec projection;
+    VuVec screen_point;
+    f32 distance = ManipulatorAxisLength * Scale;
     f32 nearest_distance = 3.402823466e38f;
     i32 axis = 0;
     i32 angle = 0;
     if (input.GetPress(3) == 0.0f && input.GetHold(3) != 0.0f) {
-        VuVecCopy(plane, first_axis);
         axis = selected_axis;
+        plane = first_axis;
         if (LineToPlaneIntersecion(input.ray_start, input.ray_direction, plane, &chosen)) {
-            f32 x = chosen.x - center.x;
-            f32 y = chosen.y - center.y;
-            f32 z = chosen.z - center.z;
+            VuVec difference = chosen - center;
             switch (axis) {
                 case 1:
-                    angle = NuAtan2DA(y, z);
+                    angle = NuAtan2DA(difference.y, difference.z);
                     break;
                 case 2:
-                    angle = NuAtan2DA(x, -z);
+                    angle = NuAtan2DA(difference.x, -difference.z);
                     break;
                 case 3:
-                    angle = NuAtan2DA(x, y);
+                    angle = NuAtan2DA(difference.x, difference.y);
                     break;
             }
             angle_delta = VuAngleDifference(last_angle, angle);
@@ -5680,23 +5657,20 @@ i32 EdManipulator::SelectRotator(EdInputContext &input, VuVec &center, VuVec &pl
         angle_delta = 0;
         return axis;
     }
-    VuVecCopy(normals[0], VuVecMake(1.0f, 0.0f, 0.0f, -center.x));
-    VuVecCopy(normals[1], VuVecMake(0.0f, 1.0f, 0.0f, -center.y));
-    VuVecCopy(normals[2], VuVecMake(0.0f, 0.0f, 1.0f, -center.z));
-    if (LineToSphereIntersection(input.ray_start, input.ray_direction, center, radius + 0.01f, &hits[0], &hits[1])) {
-        VuVecCopy(SpherePos1, hits[0]);
-        VuVecCopy(SpherePos2, hits[1]);
+    normals[0] = VuVec(1.0f, 0.0f, 0.0f, -center.x);
+    normals[1] = VuVec(0.0f, 1.0f, 0.0f, -center.y);
+    normals[2] = VuVec(0.0f, 0.0f, 1.0f, -center.z);
+    if (LineToSphereIntersection(input.ray_start, input.ray_direction, center, distance + 0.01f, &hits[0], &hits[1])) {
+        SpherePos1 = hits[0];
+        SpherePos2 = hits[1];
         for (i32 candidate = 0; candidate < 3; candidate++) {
             for (i32 hit = 0; hit < 2; hit++) {
                 VuVec &point = hits[hit];
-                VuVec &normal = normals[candidate];
-                VuVec projection;
-                __declspec(align(16)) VuVec screen_point;
-                f32 distance_to_plane = VuVecDot(normal, point) + normal.w;
-                VuVecCopy(projection, point - normal * distance_to_plane);
+                f32 distance_to_plane = VuVecDot(normals[candidate], point) + normals[candidate].w;
+                projection = point - normals[candidate] * distance_to_plane;
                 NuCameraTransformScreenClip(&projection.xyz, &projection.xyz, 1, NULL);
                 NuCameraTransformScreenClip(&screen_point.xyz, &point.xyz, 1, NULL);
-                f32 distance = VuVecLength(screen_point - projection);
+                distance = VuVecLength(screen_point - projection);
                 if (distance < ManipulatorRotatorPickDistance && distance < nearest_distance) {
                     nearest_distance = distance;
                     chosen.x = point.x;
@@ -5707,29 +5681,27 @@ i32 EdManipulator::SelectRotator(EdInputContext &input, VuVec &center, VuVec &pl
             }
         }
     }
-    f32 x = chosen.x - center.x;
-    f32 y = chosen.y - center.y;
-    f32 z = chosen.z - center.z;
+    VuVec difference = chosen - center;
     switch (axis) {
         case 1:
-            VuVecCopy(plane, VuVecMake(1.0f, 0.0f, 0.0f, 1.0f));
+            plane = VuVec(1.0f, 0.0f, 0.0f, 1.0f);
             plane.w = -center.x;
-            angle = NuAtan2DA(y, z);
+            angle = NuAtan2DA(difference.y, difference.z);
             break;
         case 2:
-            VuVecCopy(plane, VuVecMake(0.0f, 1.0f, 0.0f, 1.0f));
+            plane = VuVec(0.0f, 1.0f, 0.0f, 1.0f);
             plane.w = -center.y;
-            angle = NuAtan2DA(x, -z);
+            angle = NuAtan2DA(difference.x, -difference.z);
             break;
         case 3:
-            VuVecCopy(plane, VuVecMake(0.0f, 0.0f, 1.0f, 1.0f));
+            plane = VuVec(0.0f, 0.0f, 1.0f, 1.0f);
             plane.w = -center.z;
-            angle = NuAtan2DA(x, y);
+            angle = NuAtan2DA(difference.x, difference.y);
             break;
     }
     if (input.GetPress(3) != 0.0f) {
         selected_axis = axis;
-        VuVecCopy(first_axis, plane);
+        first_axis = plane;
         start_angle = angle;
         last_angle = angle;
         angle_delta = 0;
@@ -6320,7 +6292,7 @@ i32 SplinePointList::GetNumPoints() {
 i32 SplinePointList::GetPoint(i32 index, VuVec &point) {
     for (SplinePointBlock *block = First(); block != NULL; block = block->Next()) {
         if (index < block->point_count) {
-            VuVecCopy(point, block->points[index]);
+            point = block->points[index];
             return 1;
         }
     }
@@ -6404,14 +6376,14 @@ void SplineObject::GenLinearPoints() {
     VuVec point;
     SplineKnot *knot;
     for (knot = knots.first; knot != NULL; knot = knot->next) {
-        VuVecCopy(point, knot->position);
+        point = knot->position;
         DropPoint(point);
         point.y += height;
         points.AddPoint(point);
     }
     if (closed != 0 && knots.first != NULL) {
         knot = knots.first;
-        VuVecCopy(point, knot->position);
+        point = knot->position;
         DropPoint(point);
         point.y += height;
         points.AddPoint(point);
@@ -6552,13 +6524,13 @@ void EdRefKnot::GetMemberData(void *object, i32 requested_type, void *data, i32 
             *static_cast<f32 *>(data) = KnotHelperRadius * EdManipulator::Scale;
             break;
         case EDREF_KNOT_POS:
-            VuVecCopy(*static_cast<VuVec *>(data), knot->position);
+            *static_cast<VuVec *>(data) = knot->position;
             break;
         case EDREF_KNOT_IN:
-            VuVecCopy(*static_cast<VuVec *>(data), knot->in_tangent);
+            *static_cast<VuVec *>(data) = knot->in_tangent;
             break;
         case EDREF_KNOT_OUT:
-            VuVecCopy(*static_cast<VuVec *>(data), knot->out_tangent);
+            *static_cast<VuVec *>(data) = knot->out_tangent;
             break;
         default:
             EdRef::GetMemberData(object, requested_type, data, data_size);
@@ -7034,7 +7006,7 @@ i32 ClassEditor::FindNearestObject(VuVec &point, ClassObject &nearest, i32 filte
     f32 radius;
     for (i32 class_index = 0; class_index < theRegistry.class_count; class_index++) {
         EdClass *object_class = &theRegistry.classes[class_index];
-        if (!(class_filter & 1 << class_index) || !(object_class->flags & EDREF_ATTR_POSITION)) {
+        if (!Editable(NULL, object_class, class_index) || !(object_class->flags & EDREF_ATTR_POSITION)) {
             continue;
         }
         for (void *object = object_class->object_interface->GetNextObject(NULL); object != NULL;
@@ -7083,7 +7055,7 @@ i32 ClassEditor::FindNearestObject(VuVec &point, ClassObject &nearest, ClassObje
     i32 count = 0;
     for (i32 class_index = 0; class_index < theRegistry.class_count; class_index++) {
         EdClass *object_class = &theRegistry.classes[class_index];
-        if (!(class_filter & 1 << class_index) || !(object_class->flags & EDREF_ATTR_POSITION)) {
+        if (!Editable(NULL, object_class, class_index) || !(object_class->flags & EDREF_ATTR_POSITION)) {
             continue;
         }
         for (void *object = object_class->object_interface->GetNextObject(NULL); object != NULL;
@@ -7132,10 +7104,13 @@ i32 ClassEditor::FindNearestObject(VuVec &point, ClassObject &nearest, ClassObje
  * ray actually hits. */
 i32 ClassEditor::FindNearestObject(VuVec &origin, VuVec &direction, ClassObject &nearest, i32 filter) {
     ClassObject best;
+    best.ed_class = NULL;
+    best.object = NULL;
     f32 best_distance = 3.402823466e38f;
     for (i32 class_index = 0; class_index < theRegistry.class_count; class_index++) {
         EdClass *object_class = &theRegistry.classes[class_index];
-        if (!(class_filter & 1 << class_index) || object_class->object_interface == NULL || !(object_class->flags & EDREF_ATTR_POSITION)) {
+        if (!Editable(NULL, object_class, class_index) || object_class->object_interface == NULL ||
+            !(object_class->flags & EDREF_ATTR_POSITION)) {
             continue;
         }
         for (void *object = object_class->object_interface->GetNextObject(NULL); object != NULL;
@@ -7143,7 +7118,7 @@ i32 ClassEditor::FindNearestObject(VuVec &origin, VuVec &direction, ClassObject 
             if (!Editable(object, object_class, -1)) {
                 continue;
             }
-            __declspec(align(16)) EdRef *reference;
+            EdRef *reference;
             f32 distance = object_class->object_interface->DistanceToObject(origin, direction, object, &reference);
             if (distance < best_distance) {
                 best_distance = distance;
@@ -7168,7 +7143,8 @@ i32 ClassEditor::FindNearestObject(VuVec &origin, VuVec &direction, ClassObject 
     i32 count = 0;
     for (i32 class_index = 0; class_index < theRegistry.class_count; class_index++) {
         EdClass *object_class = &theRegistry.classes[class_index];
-        if (!(class_filter & 1 << class_index) || object_class->object_interface == NULL || !(object_class->flags & EDREF_ATTR_POSITION)) {
+        if (!Editable(NULL, object_class, class_index) || object_class->object_interface == NULL ||
+            !(object_class->flags & EDREF_ATTR_POSITION)) {
             continue;
         }
         for (void *object = object_class->object_interface->GetNextObject(NULL); object != NULL;
@@ -7207,7 +7183,7 @@ i32 ClassEditor::FindNearestObject(VuVec &origin, VuVec &direction, ClassObject 
  * when it has a transform, an arrow down its facing axis. */
 void ClassEditor::DrawObjectSphere(ClassObject &selected, i32 colour) {
     f32 radius;
-    __declspec(align(16)) VuMtx transform;
+    VuMtx transform;
     VuVec position;
 
     if (selected.object == NULL) {
@@ -7589,7 +7565,7 @@ i32 ClassObjectList::GetAveragePosition(VuVec &average) {
     average.w = 1.0f;
     i32 count = 0;
     for (ClassObjectListEntry *entry = first; entry != NULL; entry = entry->Next()) {
-        __declspec(align(16)) VuVec position;
+        VuVec position;
         if (entry->GetAttributeData(8, EdType_VuVec, &position, 0)) {
             average.x += position.x;
             average.y += position.y;
@@ -7635,7 +7611,7 @@ i32 ClassObjectList::GetAveragePosition(VuVec &average, f32 &radius) {
         radius = 0.0f;
         for (i32 i = 0; i < count; i++) {
             VuVec difference;
-            VuVecCopy(difference, average - positions[i]);
+            difference = average - positions[i];
             f32 length = NuFsqrt(difference.y * difference.y + difference.x * difference.x + difference.z * difference.z);
             if (radii[i] + length > radius) {
                 radius = radii[i] + length;
@@ -7788,7 +7764,7 @@ void EdVectorControl::AddMenuItem(eduimenu_s *menu, EdRef *member, void *target)
     }
     control->reference = member;
     control->object = target;
-    __declspec(align(16)) VuVec vector;
+    VuVec vector;
     member->GetMemberData(control->object, EdType_VuVec, &vector, 0);
     control->item = eduiItemExpanderCreate((u32)control, &EdLevelAttr, cbSelected, member->name);
     eduiMenuAddItem(menu, control->item);
@@ -7835,7 +7811,7 @@ void EdMatrixControl::AddMenuItem(eduimenu_s *menu, EdRef *member, void *target)
     }
     control->reference = member;
     control->object = target;
-    __declspec(align(16)) VuMtx matrix;
+    VuMtx matrix;
     member->GetMemberData(control->object, EdType_VuMtx, &matrix, 0);
     control->item = eduiItemExpanderCreate((u32)control, &EdLevelAttr, cbSelected, member->name);
     eduiMenuAddItem(menu, control->item);
@@ -8061,7 +8037,7 @@ i32 EdManipulator::Process(EdInputContext &input, ClassObjectList &objects) {
             Scale = 0.1f;
         }
     }
-    __declspec(align(16)) VuVec point;
+    VuVec point;
     f32 distance = 0.0f;
     if (objects.GetAveragePosition(point)) {
         VuVec offset;
@@ -8184,7 +8160,7 @@ i32 EdManMove::Process(EdInputContext &input, ClassObjectList &objects) {
                     }
                     amount = VuVecDot(delta, second);
                     if (amount != 0.0f) {
-                        __declspec(align(16)) VuVec offset = second * amount;
+                        VuVec offset = second * amount;
                         position.x += offset.x;
                         position.y += offset.y;
                         position.z += offset.z;
@@ -8218,7 +8194,7 @@ i32 EdManMove::Process(EdInputContext &input, ClassObjectList &objects) {
 }
 
 void EdManMove::Render(ClassObjectList &objects) {
-    __declspec(align(16)) VuVec position;
+    VuVec position;
     if (objects.count > 2) {
         EdManipulator::Render(objects);
     }
@@ -8238,7 +8214,7 @@ i32 EdManRotate::RotateItem(EdInputContext &, ClassObjectList &objects, i32 angl
     }
     for (; entry != NULL; entry = entry->next) {
         ClassObject *object = &static_cast<ClassObject &>(*entry);
-        __declspec(align(16)) VuMtx matrix;
+        VuMtx matrix;
         VuMtxSetIdentity(matrix);
         if (!object->GetAttributeData(0x10, EdType_VuMtx, &matrix, 0)) {
             continue;
@@ -8298,14 +8274,14 @@ i32 EdManRotate::Process(EdInputContext &input, ClassObjectList &objects) {
     if (input.GetHold(3) == 0.0f) {
         return 0;
     }
-    __declspec(align(16)) VuVec plane;
+    VuVec plane;
     i32 axis = SelectRotator(input, position, plane);
     theLevelEditor.cursor_colour = AxisColour[axis];
     return RotateItem(input, objects, angle_delta, axis);
 }
 
 void EdManRotate::Render(ClassObjectList &objects) {
-    __declspec(align(16)) VuVec position;
+    VuVec position;
     if (objects.count > 2) {
         EdManipulator::Render(objects);
     }
@@ -8319,108 +8295,96 @@ void EdManRotate::Render(ClassObjectList &objects) {
 i32 EdManScale::Process(EdInputContext &input, ClassObjectList &objects) {
     EdManipulator::Process(input, objects);
     VuVec position;
-    if (!objects.GetAveragePosition(position)) {
-        return 0;
-    }
-    VuMtx transform;
-    objects.first->GetAttributeData(0x10, EdType_VuMtx, &transform, 0);
-    __declspec(align(16)) VuVec first;
+    VuVec first;
     VuVec second;
-    i32 axis = SelectAxis(input, position, first, second, &transform);
-    theLevelEditor.cursor_colour = AxisColour[axis];
-    if (input.GetHold(3) == 0.0f) {
+    VuVec scale;
+    if (objects.GetAveragePosition(position)) {
+        VuMtx transform;
+        objects.first->GetAttributeData(0x10, EdType_VuMtx, &transform, 0);
+        i32 axis = SelectAxis(input, position, first, second, &transform);
+        theLevelEditor.cursor_colour = AxisColour[axis];
+        if (input.GetHold(3) == 0.0f) {
+            return axis != 0;
+        }
+        for (ClassObjectListEntry *entry = objects.first; entry != NULL; entry = entry->Next()) {
+            ClassObject *object = &static_cast<ClassObject &>(*entry);
+            VuMtx scaling;
+            f32 movement;
+            f32 length;
+            VuVec unit;
+            VuVecSet(unit, 1.0f, 1.0f, 1.0f, 1.0f);
+            object->GetAttributeData(0x20, EdType_VuMtx, &transform, 0);
+            switch (axis) {
+                case 1:
+                case 2:
+                case 3: {
+                    VuMtxRotateVec(scale, first, transform);
+                    length = VuVecLength(scale);
+                    length = Scale * length;
+                    movement = VuVecDot(delta, first);
+                    if (movement == 0.0f) {
+                        continue;
+                    }
+                    VuMtxInvRotateVec(transform, first, first);
+                    VuVecNormalise(first, first);
+                    length = (movement + length) / length;
+                    length -= 1.0f;
+                    scale = first * length + unit;
+                    scaling.SetScale(scale);
+                    scaling.matrix.m33 = 1.0f;
+                    position = transform.GetRow(3);
+                    transform = scaling * transform;
+                    break;
+                }
+                case 4:
+                case 5:
+                case 6: {
+                    VuMtxRotateVec(scale, first, transform);
+                    length = VuVecLength(scale);
+                    length = Scale * length;
+                    movement = VuVecDot(delta, first) + VuVecDot(delta, second);
+                    if (movement == 0.0f) {
+                        continue;
+                    }
+                    VuMtxInvRotateVec(transform, first, first);
+                    VuVecNormalise(first, first);
+                    length = (movement + length) / length;
+                    length -= 1.0f;
+                    scale = first * length + second * length + unit;
+                    scaling.SetScale(scale);
+                    scaling.matrix.m33 = 1.0f;
+                    position = transform.GetRow(3);
+                    transform = scaling * transform;
+                    break;
+                }
+                case 7: {
+                    movement = input.Get(1) - input.Get(0) + input.Get(2);
+                    if (movement == 0.0f) {
+                        continue;
+                    }
+                    movement = movement * (f64)0.005f;
+                    length = movement + 1.0f;
+                    scale = unit * length;
+                    scaling.SetScale(scale);
+                    scaling.matrix.m33 = 1.0f;
+                    position = transform.GetRow(3);
+                    transform = scaling * transform;
+                    break;
+                }
+                default:
+                    continue;
+            }
+            transform.GetRow(3) = position;
+            object->SetAttributeData(0x20, EdType_VuMtx, &transform, 0);
+        }
         return axis != 0;
     }
-    for (ClassObjectListEntry *entry = objects.first; entry != NULL; entry = entry->Next()) {
-        ClassObject *object = &static_cast<ClassObject &>(*entry);
-        VuMtx scaling;
-        VuMtx result;
-        __declspec(align(16)) VuVec scale;
-        VuVec projected;
-        VuVec unit;
-        VuVecCopy(unit, VuVecMake(1.0f, 1.0f, 1.0f, 1.0f));
-        object->GetAttributeData(0x20, EdType_VuMtx, &transform, 0);
-        switch (axis) {
-            case 1:
-            case 2:
-            case 3: {
-                VuMtxRotateVec(projected, first, transform);
-                f32 length = VuVecLength(projected);
-                length = Scale * length;
-                f32 movement = VuVecDot(delta, first);
-                if (movement == 0.0f) {
-                    continue;
-                }
-                VuMtxInvRotateVec(transform, first, first);
-                VuVecNormalise(first, first);
-                f32 change = (movement + length) / length;
-                change -= 1.0f;
-                VuVecCopy(scale, first * change + unit);
-                VuMtxSetScale(scaling, scale);
-                scaling.matrix.m33 = 1.0f;
-                position.x = transform.matrix.m30;
-                position.y = transform.matrix.m31;
-                position.z = transform.matrix.m32;
-                position.w = transform.matrix.m33;
-                VuMtxMul(scaling, transform, result);
-                break;
-            }
-            case 4:
-            case 5:
-            case 6: {
-                VuMtxRotateVec(projected, first, transform);
-                f32 length = Scale * VuVecLength(projected);
-                f32 movement = VuVecDot(delta, second) + VuVecDot(delta, first);
-                if (movement == 0.0f) {
-                    continue;
-                }
-                VuMtxInvRotateVec(transform, first, first);
-                VuVecNormalise(first, first);
-                f32 change = (movement + length) / length;
-                change -= 1.0f;
-                VuVecCopy(scale, second * change + first * change + unit);
-                VuMtxSetScale(scaling, scale);
-                scaling.matrix.m33 = 1.0f;
-                position.x = transform.matrix.m30;
-                position.y = transform.matrix.m31;
-                position.z = transform.matrix.m32;
-                position.w = transform.matrix.m33;
-                VuMtxMul(scaling, transform, result);
-                break;
-            }
-            case 7: {
-                f32 movement = input.Get(1) - input.Get(0) + input.Get(2);
-                if (movement == 0.0f) {
-                    continue;
-                }
-                movement = movement * (f64)0.005f;
-                f32 factor = movement + 1.0;
-                VuVecCopy(scale, unit * factor);
-                VuMtxSetScale(scaling, scale);
-                scaling.matrix.m33 = 1.0f;
-                position.x = transform.matrix.m30;
-                position.y = transform.matrix.m31;
-                position.z = transform.matrix.m32;
-                position.w = transform.matrix.m33;
-                VuMtxMul(scaling, transform, result);
-                break;
-            }
-            default:
-                continue;
-        }
-        VuMtxCopy(transform, result);
-        transform.matrix.m30 = position.x;
-        transform.matrix.m31 = position.y;
-        transform.matrix.m32 = position.z;
-        transform.matrix.m33 = position.w;
-        object->SetAttributeData(0x20, EdType_VuMtx, &transform, 0);
-    }
-    return axis != 0;
+    return 0;
 }
 
 void EdManScale::Render(ClassObjectList &objects) {
     VuVec position;
-    __declspec(align(16)) VuMtx transform;
+    VuMtx transform;
     if (objects.count > 2) {
         EdManipulator::Render(objects);
     }
@@ -8483,7 +8447,7 @@ void EdRefPlaceable::GetMemberData(void *object, i32 requested_type, void *data,
         case 0x80000006: {
             const VuMtx *matrix = placeable->GetCurrentTransform();
             if (matrix != NULL) {
-                *static_cast<VuMtx *>(data) = *matrix;
+                static_cast<VuMtx *>(data)->matrix = matrix->matrix;
             }
             break;
         }
@@ -8571,7 +8535,7 @@ PropertyMenu *PropertyTool::CreateMenuFor(ClassObject &object, i32) {
 void PropertyTool::RenderMenu(PropertyMenu *property_menu) {
     eduimenu_s *menu = property_menu->menu;
     VuVec start;
-    __declspec(align(16)) VuVec end;
+    VuVec end;
     if (property_menu->order == -1) {
         AutoLocateMenu(property_menu);
     }
@@ -8901,69 +8865,41 @@ void SplineKnot::Smooth() {
     VuVec before;
     VuVec after;
     VuVec centre;
-    __declspec(align(16)) VuVec delta;
+    VuVec out;
+    VuVec in;
     before.x = 0.0f;
     before.y = 0.0f;
     before.z = 0.0f;
     after.x = 0.0f;
     after.y = 0.0f;
     after.z = 0.0f;
-    centre.x = position.x;
-    centre.y = position.y;
-    centre.z = position.z;
+    centre = position;
     if (Previous() != NULL && next != NULL) {
-        before.x = next->position.x;
-        before.y = next->position.y;
-        before.z = next->position.z;
-        after.x = Previous()->position.x;
-        after.y = Previous()->position.y;
-        after.z = Previous()->position.z;
+        before = next->position;
+        after = Previous()->position;
     } else {
         if (next != NULL) {
-            before.x = next->position.x;
-            before.y = next->position.y;
-            before.z = next->position.z;
-            after.x = position.x;
-            after.y = position.y;
-            after.z = position.z;
+            before = next->position;
+            after = position;
         }
         if (Previous() != NULL) {
-            before.x = position.x;
-            before.y = position.y;
-            before.z = position.z;
-            after.x = Previous()->position.x;
-            after.y = Previous()->position.y;
-            after.z = Previous()->position.z;
+            before = position;
+            after = Previous()->position;
         }
     }
-    delta.x = before.x - after.x;
-    delta.y = before.y - after.y;
-    delta.z = before.z - after.z;
-    before.x = delta.x * 0.1f;
-    before.y = delta.y * 0.1f;
-    before.z = delta.z * 0.1f;
-    after.x = before.x + centre.x;
-    after.y = before.y + centre.y;
-    after.z = before.z + centre.z;
-    before.x = centre.x - before.x;
-    before.y = centre.y - before.y;
-    before.z = centre.z - before.z;
+    VuVec delta = (before - after) * 0.1f;
+    out = delta + centre;
+    in = centre - delta;
     if (spline != NULL) {
         if (spline->drop) {
-            after.y = after.y - 10.0;
+            out.y = out.y - 10.0;
         }
         if (spline->drop) {
-            before.y = before.y - 10.0;
+            in.y = in.y - 10.0;
         }
     }
-    out_tangent.x = after.x;
-    out_tangent.y = after.y;
-    out_tangent.z = after.z;
-    out_tangent.w = after.w;
-    in_tangent.x = before.x;
-    in_tangent.y = before.y;
-    in_tangent.z = before.z;
-    in_tangent.w = before.w;
+    out_tangent = out;
+    in_tangent = in;
 }
 
 void SplineObject::SmoothKnots() {
@@ -8991,9 +8927,9 @@ SplineObject *SplineObject::Clone() {
             clone->knots.first = knot;
         }
         clone->knots.count++;
-        VuVecCopy(knot->position, source->position);
-        VuVecCopy(knot->in_tangent, source->in_tangent);
-        VuVecCopy(knot->out_tangent, source->out_tangent);
+        knot->position = source->position;
+        knot->in_tangent = source->in_tangent;
+        knot->out_tangent = source->out_tangent;
         source = source->next;
     }
     clone->step = step;
@@ -9015,7 +8951,7 @@ void EdRefKnot::SetMemberData(void *object, i32 requested_type, void *data, i32 
             return;
         case EDREF_KNOT_POS: {
             VuVec *position = static_cast<VuVec *>(data);
-            __declspec(align(16)) VuVec delta;
+            VuVec delta;
             delta.x = position->x - knot->position.x;
             delta.y = position->y - knot->position.y;
             delta.z = position->z - knot->position.z;
@@ -9038,13 +8974,13 @@ void EdRefKnot::SetMemberData(void *object, i32 requested_type, void *data, i32 
             break;
         }
         case EDREF_KNOT_IN:
-            VuVecCopy(knot->in_tangent, *static_cast<VuVec *>(data));
+            knot->in_tangent = *static_cast<VuVec *>(data);
             if (theSplineHelper.auto_generate_points && knot->spline != NULL) {
                 knot->spline->points.Clear();
             }
             break;
         case EDREF_KNOT_OUT:
-            VuVecCopy(knot->out_tangent, *static_cast<VuVec *>(data));
+            knot->out_tangent = *static_cast<VuVec *>(data);
             if (theSplineHelper.auto_generate_points && knot->spline != NULL) {
                 knot->spline->points.Clear();
             }
@@ -9224,7 +9160,7 @@ void KnotHelper::Process(void *object, EdInputContext &) {
 
 /* Moves the camera to the selection and backs off until it all fits. */
 void ClassEditor::FocusSelected() {
-    __declspec(align(16)) VuVec position;
+    VuVec position;
     f32 radius;
     if (selected_objects.GetAveragePosition(position, radius)) {
         theLevelEditor.SetCameraPosition(position);
@@ -9237,7 +9173,7 @@ void ClassEditor::FocusSelected() {
 }
 
 void ClassEditor::ViewSelected() {
-    __declspec(align(16)) VuVec position;
+    VuVec position;
     if (selected_objects.GetAveragePosition(position)) {
         theLevelEditor.SetCameraPosition(position);
     }
@@ -9895,11 +9831,16 @@ void EdRegistry::SerialiseObjects(EdStream &stream, EdRegistry *source_registry)
     char object_name[256];
     i32 count;
     i32 object_count;
+    i32 object_flags;
+    EdClass *source_class;
+    EdClass *object_class;
+    i32 object_index;
+    i32 index;
 
     if (stream.mode == 2) {
         count = 0;
-        for (i32 index = 0; index < class_count; index++) {
-            EdClass *object_class = &classes[index];
+        for (index = 0; index < class_count; index++) {
+            object_class = &classes[index];
             if (object_class->object_interface == NULL) {
                 continue;
             }
@@ -9917,8 +9858,8 @@ void EdRegistry::SerialiseObjects(EdStream &stream, EdRegistry *source_registry)
             count++;
         }
         stream.SerialiseBuffer(&count, sizeof(count), 1);
-        for (i32 index = 0; index < class_count; index++) {
-            EdClass *object_class = &classes[index];
+        for (index = 0; index < class_count; index++) {
+            object_class = &classes[index];
             if (object_class->object_interface == NULL) {
                 continue;
             }
@@ -9949,7 +9890,7 @@ void EdRegistry::SerialiseObjects(EdStream &stream, EdRegistry *source_registry)
                 if (!IsStreamObject(stream, object_class, object)) {
                     continue;
                 }
-                i32 object_flags = 0;
+                object_flags = 0;
                 object_class->GetAttributeData(object, EDREF_ATTR_FLAGS, EdType_Int, &object_flags, 0);
                 stream.SerialiseBuffer(&object_flags, sizeof(object_flags), 1);
                 if ((object_flags & 0x2000000) || (object_class->flags & EDCLASS_CLONE_ONLY)) {
@@ -9965,17 +9906,16 @@ void EdRegistry::SerialiseObjects(EdStream &stream, EdRegistry *source_registry)
     if (stream.mode == 1) {
         if (stream.version > 3) {
             stream.SerialiseBuffer(&count, sizeof(count), 1);
-            for (i32 index = 0; index < count; index++) {
+            for (index = 0; index < count; index++) {
                 if (stream.BeginBlock("ObjectList") != NULL) {
                     char class_name[128];
                     stream.SerialiseString(class_name, sizeof(class_name));
-                    EdClass *source_class = source_registry->GetClass(class_name);
-                    EdClass *object_class = GetClass(MapName(source_class->name));
+                    source_class = source_registry->GetClass(class_name);
+                    object_class = GetClass(MapName(source_class->name));
                     if (object_class != NULL && object_class->object_interface != NULL) {
                         stream.SerialiseBuffer(&object_count, sizeof(object_count), 1);
-                        for (i32 object_index = 0; object_index < object_count; object_index++) {
+                        for (object_index = 0; object_index < object_count; object_index++) {
                             void *object;
-                            i32 object_flags;
                             stream.SerialiseBuffer(&object_flags, sizeof(object_flags), 1);
                             if (object_flags & 0x2000000) {
                                 stream.SerialiseString(object_name, sizeof(object_name));
@@ -9997,15 +9937,14 @@ void EdRegistry::SerialiseObjects(EdStream &stream, EdRegistry *source_registry)
                 stream.EndBlock();
             }
         } else {
-            for (i32 index = 0; index < source_registry->class_count; index++) {
-                EdClass *source_class = source_registry->GetClass(index);
-                EdClass *object_class = GetClass(MapName(source_class->name));
+            for (index = 0; index < source_registry->class_count; index++) {
+                source_class = source_registry->GetClass(index);
+                object_class = GetClass(MapName(source_class->name));
                 if (object_class != NULL && object_class->object_interface != NULL) {
                     if (stream.BeginBlock("ObjectList") != NULL) {
                         stream.SerialiseBuffer(&object_count, sizeof(object_count), 1);
-                        for (i32 object_index = 0; object_index < object_count; object_index++) {
+                        for (object_index = 0; object_index < object_count; object_index++) {
                             void *object;
-                            i32 object_flags;
                             stream.SerialiseBuffer(&object_flags, sizeof(object_flags), 1);
                             if (object_flags & 0x2000000) {
                                 stream.SerialiseString(object_name, sizeof(object_name));
@@ -10495,7 +10434,7 @@ i32 CursorTool::Process(EdInputContext &input) {
     VuVec &direction = input.ray_direction;
     ClassObject hover;
     i32 extend = static_cast<i32>(input.GetHold(16)) != 0;
-    __declspec(align(16)) VuVec end;
+    VuVec end;
     end.x = direction.x + start.x;
     end.y = direction.y + start.y;
     end.z = direction.z + start.z;
@@ -10516,6 +10455,9 @@ i32 CursorTool::Process(EdInputContext &input) {
         after.ed_class = theClassEditor.selected_objects.first->ed_class;
         after.object = theClassEditor.selected_objects.first->object;
         after.reference = theClassEditor.selected_objects.first->reference;
+    } else {
+        after.ed_class = NULL;
+        after.object = NULL;
     }
     if (theClassEditor.FindNearestObject(start, direction, hover, 1)) {
         theClassEditor.current_object = hover;
@@ -10621,7 +10563,7 @@ void ClassEditor::Process(EdInputContext &input) {
         theRegistry.ClassIFaceProcess(entry->ed_class, entry->object, input);
     }
     if (input.GetPress(39) != 0.0f) {
-        __declspec(align(16)) VuVec position;
+        VuVec position;
         selected_objects.first->GetAttributeData(8, EdType_VuVec, &position, 0);
         theLevelEditor.SetCameraPosition(position);
         thePropertyTool.Process(input);

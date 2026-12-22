@@ -165,9 +165,10 @@ cookie) a density question. What the list showed beyond the rules above:
   frame is larger by 4 to 16 bytes, one 16-byte vector lies at a multiple of 16 from the frame top
   where ours does not, and unused bytes sit above it and at the frame bottom: that vector is
   `__declspec(align(16))`. One aligned vector moves all the 16-byte ones below it
-  (`RTLHelper::Process`: `difference`; `EdDrawPolyArrow`: `rotated`). An aligned local without a stack
-  slot does not align the frame, and an aligned pointer takes 16 bytes
-  (`ClassEditor::FindNearestObject` has one in ours and is 16 bytes too large: open).
+  (`RTLHelper::Process`: `difference`). An aligned local without a stack slot does not align the frame,
+  and an aligned pointer takes 16 bytes. For `VuVec` and `VuMtx` the alignment belongs to the type, not
+  to the variable: it also gives the padding of a class that holds them behind its vtable pointer
+  (`EdManipulator`) and aligns the unnamed results of the by-value operators (`EdManipulator::DrawAxis`).
 - **An aligned frame that no local explains.** Retail has `and esp, -16` but no local at a multiple of
   16, and the unused bytes at the frame bottom fill the saved registers up to 16: an inlined callee of
   the same unit declares an aligned local in an arm that folds away at this call site, and the frame

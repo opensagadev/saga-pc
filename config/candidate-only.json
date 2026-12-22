@@ -420,6 +420,41 @@
    "unit": "src/nu2api/nu3d_pc_includes.cpp",
    "symbol": "__bad_alloc_Message",
    "kind": "data"
+  },
+  {
+   "unit": "src/editor/edlevelall.cpp",
+   "symbol": "??4VuMtx@@QAEAAU0@ABU0@@Z",
+   "kind": "function"
+  },
+  {
+   "unit": "src/editor/edlevelall.cpp",
+   "symbol": "??4VuVec@@QAEAAU0@ABU0@@Z",
+   "kind": "function"
+  },
+  {
+   "unit": "src/editor/edlevelall.cpp",
+   "symbol": "??D@YA?AUVuMtx@@ABU0@0@Z",
+   "kind": "function"
+  },
+  {
+   "unit": "src/editor/edlevelall.cpp",
+   "symbol": "??D@YA?AUVuVec@@ABU0@M@Z",
+   "kind": "function"
+  },
+  {
+   "unit": "src/editor/edlevelall.cpp",
+   "symbol": "??G@YA?AUVuVec@@ABU0@0@Z",
+   "kind": "function"
+  },
+  {
+   "unit": "src/editor/edlevelall.cpp",
+   "symbol": "??H@YA?AUVuVec@@ABU0@0@Z",
+   "kind": "function"
+  },
+  {
+   "unit": "src/nu2api/nu3d_includes.cpp",
+   "symbol": "?VuVecSet@@YAXPAUVuVec@@MMMM@Z",
+   "kind": "function"
   }
  ]
 }
