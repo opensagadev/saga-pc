@@ -10903,15 +10903,15 @@ extern "C" {
      * their positions and the first id of each of the effect's four sound sets. Returns how many there are past skip. */
     i32 edppFindAllSounds(i32 page, NUVEC *positions, i32 (*sounds)[4], i32 max, i32 skip) {
         i32 count = 0;
-        EDPP_PARTICLE *ptl;
-        for (ptl = edpp_ptls; ptl < edpp_ptls + 512; ptl++) {
+        i32 i;
+        for (i = 0; i < 512; ++i) {
             i32 id;
             DEBRIS_INFO *info;
             i32 slot;
-            if (page != -1 && ptl->page != page) {
+            if (page != -1 && edpp_ptls[i].page != page) {
                 continue;
             }
-            id = ptl->instance_id;
+            id = edpp_ptls[i].instance_id;
             if (id == -1 || id == EDPP_SHELVED || !debkeydata[id].process_collision_sound) {
                 continue;
             }
@@ -10924,10 +10924,10 @@ extern "C" {
                     positions[slot].z = debkeydata[id].position.z;
                 }
                 if (sounds != NULL) {
-                    sounds[slot][0] = info->sound_data[0];
-                    sounds[slot][1] = info->sound_data[3];
-                    sounds[slot][2] = info->sound_data[6];
-                    sounds[slot][3] = info->sound_data[9];
+                    i32 sound;
+                    for (sound = 0; sound < 4; ++sound) {
+                        sounds[slot][sound] = info->sound_data[sound * 3];
+                    }
                 }
             }
             count++;
