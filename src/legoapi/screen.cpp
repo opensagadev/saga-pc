@@ -454,12 +454,9 @@ extern "C" {
 
 extern "C" void GameDisplaySettings(LEVEL_DISPLAY *display, i32 *colours) {
     CUTINFO *cut = CutStopInfo;
-    i32 top_r;
-    i32 top_g;
-    i32 top_b;
-    i32 bottom_r;
-    i32 bottom_g;
-    i32 bottom_b;
+    i32 red[2];
+    i32 green[2];
+    i32 blue[2];
     f32 alpha;
 
     if (cut != NULL && cut->camera_near_clip != 0.0f) {
@@ -480,26 +477,26 @@ extern "C" void GameDisplaySettings(LEVEL_DISPLAY *display, i32 *colours) {
         return;
     }
     BackDrop_UpdateColours(0);
-    top_r = (i32)RenderBackdropTopR;
-    top_g = (i32)RenderBackdropTopG;
-    top_b = (i32)RenderBackdropTopB;
-    bottom_r = (i32)RenderBackdropBottomR;
-    bottom_g = (i32)RenderBackdropBottomG;
-    bottom_b = (i32)RenderBackdropBottomB;
+    red[0] = (i32)RenderBackdropTopR;
+    green[0] = (i32)RenderBackdropTopG;
+    blue[0] = (i32)RenderBackdropTopB;
+    red[1] = (i32)RenderBackdropBottomR;
+    green[1] = (i32)RenderBackdropBottomG;
+    blue[1] = (i32)RenderBackdropBottomB;
     alpha = 1.0f;
     if (RenderBackdropAlphaFn != NULL) {
         RenderBackdropAlphaFn(&alpha);
         if (alpha != 1.0f) {
-            top_r = (i32)(top_r * alpha);
-            top_g = (i32)(top_g * alpha);
-            top_b = (i32)(top_b * alpha);
-            bottom_r = (i32)(bottom_r * alpha);
-            bottom_g = (i32)(bottom_g * alpha);
-            bottom_b = (i32)(bottom_b * alpha);
+            red[0] = (i32)(red[0] * alpha);
+            green[0] = (i32)(green[0] * alpha);
+            blue[0] = (i32)(blue[0] * alpha);
+            red[1] = (i32)(red[1] * alpha);
+            green[1] = (i32)(green[1] * alpha);
+            blue[1] = (i32)(blue[1] * alpha);
         }
     }
-    colours[0] = (((0xffff8000 | (top_b & 0xff)) << 8 | (top_g & 0xff)) << 8) | (top_r & 0xff);
-    colours[1] = (((0xffff8000 | (bottom_b & 0xff)) << 8 | (bottom_g & 0xff)) << 8) | (bottom_r & 0xff);
+    colours[0] = (((0xffff8000 | (blue[0] & 0xff)) << 8 | (green[0] & 0xff)) << 8) | (red[0] & 0xff);
+    colours[1] = (((0xffff8000 | (blue[1] & 0xff)) << 8 | (green[1] & 0xff)) << 8) | (red[1] & 0xff);
 }
 
 extern "C" void WidescreenCode(i32 widescreen) {
