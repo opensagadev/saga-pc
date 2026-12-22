@@ -956,11 +956,11 @@ void NetworkObjectManager::ConstructObject(NetworkObject *object, NetPeerPush *p
     i16 class_id = theRegistry.GetClassId(object->object_class);
     NETMESSAGE *message = push->GetReliableMessage(size + 10);
     message->Write8(NETOBJ_MSG_CONSTRUCTOR);
-    message->Write16(object->id);
-    message->Write16(class_id);
-    message->Write16(size);
+    message->Write(&object->id, sizeof(object->id), 1);
+    message->Write(&class_id, sizeof(class_id), 1);
+    message->Write(&size, sizeof(size), 1);
     if (size > 0) {
-        message->Write(constructor_data, size);
+        message->Write(constructor_data, 1, size);
     }
 }
 
@@ -1083,10 +1083,10 @@ i32 NetworkObjectManager::Push(const NetworkObject *object, NetReplicator *repli
     i16 replicator_id = replicator->id;
     i16 flags = object->flags;
     message->Write8(NETOBJ_MSG_REPLICA);
-    message->Write16(object_id);
-    message->Write16(class_id);
-    message->Write16(replicator_id);
-    message->Write16(flags);
+    message->Write(&object_id, sizeof(object_id), 1);
+    message->Write(&class_id, sizeof(class_id), 1);
+    message->Write(&replicator_id, sizeof(replicator_id), 1);
+    message->Write(&flags, sizeof(flags), 1);
     i32 initial_size = message->GetSize();
     stream.SetMessage(message);
     if (!replicator->SerialiseObject(stream, NULL, object->object_class, object->object, data, &flags) && message->data != NULL) {
