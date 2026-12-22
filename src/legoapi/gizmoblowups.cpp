@@ -774,10 +774,10 @@ i32 GizmoBlowupBlowup(GIZMOBLOWUP *blowup, i32 effects, i32 hit_type, i32 damage
             GameAntinode_UnregisterAntiNode(WORLD->game_antinode_sys, blowup->anti_node);
             blowup->anti_node = NULL;
         }
-    } else {
-        pending = (blowup->status_flags >> 21) & 1;
+    } else if (((blowup->status_flags >> 21) & 1) != 0) {
+        pending = 1;
     }
-    if (!destroyed && !pending) {
+    if (!destroyed && ((blowup->status_flags >> 21) & 1) == 0) {
         effect_flags = BLOWUP_EFFECT_DEBRIS;
     }
     if (destroyed || pending) {
