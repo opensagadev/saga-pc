@@ -682,11 +682,9 @@ void NuMusic::Process(f32 delta) {
         }
     }
     if (duck_gain < duck_current) {
-        f64 current = duck_current - duck_rate * delta;
-        duck_current = current < duck_gain ? duck_gain : current;
+        duck_current = MAX(duck_gain, duck_current - duck_rate * delta);
     } else if (duck_gain > duck_current) {
-        f64 current = duck_rate * delta + duck_current;
-        duck_current = current > duck_gain ? duck_gain : current;
+        duck_current = MIN(duck_gain, duck_rate * delta + duck_current);
     }
     for (i32 index = 0; index < 2; ++index, ++voice) {
         Track *current_track = voice->tracks[voice->track_index];
