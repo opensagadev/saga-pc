@@ -10292,7 +10292,7 @@ void MovePlayer_VEHICLEDIRECTIONAL(GAMEOBJECT *object) {
                                 desired = GetVehicleSpeedMul(
                                     object, object->character_data->game_character->run_speed * 0.75f +
                                                 object->character_data->game_character->run_speed * 0.25f *
-                                                    (f32)(pad->input_magnitude / object->character_data->game_character->run_speed));
+                                                    (pad->input_magnitude / object->character_data->game_character->run_speed));
                             } else {
                                 desired = GetVehicleSpeedMul(object, requested_speed);
                             }
