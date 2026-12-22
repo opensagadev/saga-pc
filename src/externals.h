@@ -28,11 +28,8 @@ typedef struct ID3DXEffectCompiler ID3DXEffectCompiler;
 typedef struct ID3DXConstantTable ID3DXConstantTable;
 typedef struct IDirectSound8 IDirectSound8;
 typedef struct IDirectSound8 *LPDIRECTSOUND8;
-typedef struct IDirectSound8Vtbl IDirectSound8Vtbl;
 typedef struct IDirectSoundBuffer IDirectSoundBuffer;
-typedef struct IDirectSoundBufferVtbl IDirectSoundBufferVtbl;
 typedef struct IDirectSound3DBuffer IDirectSound3DBuffer;
-typedef struct IDirectSound3DBufferVtbl IDirectSound3DBufferVtbl;
 
 typedef void *DSOUND_OPAQUE_METHOD;
 
@@ -111,78 +108,6 @@ struct IDirectSound3DBuffer {
     virtual HRESULT STDMETHODCALLTYPE SetMode(DWORD, DWORD) = 0;                          // 0x48
     virtual HRESULT STDMETHODCALLTYPE SetPosition(float, float, float, DWORD) = 0;        // 0x4c
     virtual HRESULT STDMETHODCALLTYPE SetVelocity(float, float, float, DWORD) = 0;        // 0x50
-};
-#else
-struct IDirectSound8 {
-    const IDirectSound8Vtbl *vtable;
-};
-
-struct IDirectSound8Vtbl {                                                 // size 0x24
-    HRESULT(__stdcall *query_interface)(IDirectSound8 *, REFIID, void **); // 0x00
-    ULONG(__stdcall *add_ref)(IDirectSound8 *);                            // 0x04
-    ULONG(__stdcall *release)(IDirectSound8 *);                            // 0x08
-    HRESULT(__stdcall *create_sound_buffer)                                // 0x0c
-    (IDirectSound8 *, const PC_DS_BUFFER_DESC *, IDirectSoundBuffer **, IUnknown *);
-    HRESULT(__stdcall *get_caps)(IDirectSound8 *, PC_DS_CAPS *);                                              // 0x10
-    HRESULT(__stdcall *duplicate_sound_buffer)(IDirectSound8 *, IDirectSoundBuffer *, IDirectSoundBuffer **); // 0x14
-    HRESULT(__stdcall *set_cooperative_level)(IDirectSound8 *, HWND, DWORD);                                  // 0x18
-    void *compact;                                                                                            // 0x1c
-    HRESULT(__stdcall *get_speaker_config)(IDirectSound8 *, DWORD *);                                         // 0x20
-};
-
-struct IDirectSoundBuffer {
-    const IDirectSoundBufferVtbl *vtable;
-};
-
-struct IDirectSoundBufferVtbl {                                                                              // size 0x54
-    HRESULT(__stdcall *query_interface)(IDirectSoundBuffer *, REFIID, void **);                              // 0x00
-    ULONG(__stdcall *add_ref)(IDirectSoundBuffer *);                                                         // 0x04
-    ULONG(__stdcall *release)(IDirectSoundBuffer *);                                                         // 0x08
-    DSOUND_OPAQUE_METHOD get_caps;                                                                           // 0x0c
-    HRESULT(__stdcall *get_current_position)(IDirectSoundBuffer *, DWORD *, DWORD *);                        // 0x10
-    DSOUND_OPAQUE_METHOD get_format;                                                                         // 0x14
-    HRESULT(__stdcall *get_volume)(IDirectSoundBuffer *, LONG *);                                            // 0x18
-    DSOUND_OPAQUE_METHOD get_pan;                                                                            // 0x1c
-    DSOUND_OPAQUE_METHOD get_frequency;                                                                      // 0x20
-    HRESULT(__stdcall *get_status)(IDirectSoundBuffer *, DWORD *);                                           // 0x24
-    DSOUND_OPAQUE_METHOD initialize;                                                                         // 0x28
-    HRESULT(__stdcall *lock)(IDirectSoundBuffer *, DWORD, DWORD, void **, DWORD *, void **, DWORD *, DWORD); // 0x2c
-    HRESULT(__stdcall *play)(IDirectSoundBuffer *, DWORD, DWORD, DWORD);                                     // 0x30
-    HRESULT(__stdcall *set_current_position)(IDirectSoundBuffer *, DWORD);                                   // 0x34
-    HRESULT(__stdcall *set_format)(IDirectSoundBuffer *, const WAVEFORMATEX *);                              // 0x38
-    HRESULT(__stdcall *set_volume)(IDirectSoundBuffer *, LONG);                                              // 0x3c
-    DSOUND_OPAQUE_METHOD set_pan;                                                                            // 0x40
-    HRESULT(__stdcall *set_frequency)(IDirectSoundBuffer *, DWORD);                                          // 0x44
-    HRESULT(__stdcall *stop)(IDirectSoundBuffer *);                                                          // 0x48
-    HRESULT(__stdcall *unlock)(IDirectSoundBuffer *, void *, DWORD, void *, DWORD);                          // 0x4c
-    HRESULT(__stdcall *restore)(IDirectSoundBuffer *);                                                       // 0x50
-};
-
-struct IDirectSound3DBuffer {
-    const IDirectSound3DBufferVtbl *vtable;
-};
-
-struct IDirectSound3DBufferVtbl {                                                         // size 0x50
-    HRESULT(__stdcall *query_interface)(IDirectSound3DBuffer *, REFIID, void **);         // 0x00
-    ULONG(__stdcall *add_ref)(IDirectSound3DBuffer *);                                    // 0x04
-    ULONG(__stdcall *release)(IDirectSound3DBuffer *);                                    // 0x08
-    DSOUND_OPAQUE_METHOD get_all_parameters;                                              // 0x0c
-    DSOUND_OPAQUE_METHOD get_cone_angles;                                                 // 0x10
-    DSOUND_OPAQUE_METHOD get_cone_orientation;                                            // 0x14
-    DSOUND_OPAQUE_METHOD get_cone_outside_volume;                                         // 0x18
-    DSOUND_OPAQUE_METHOD get_max_distance;                                                // 0x1c
-    DSOUND_OPAQUE_METHOD get_min_distance;                                                // 0x20
-    DSOUND_OPAQUE_METHOD get_mode;                                                        // 0x24
-    DSOUND_OPAQUE_METHOD get_position;                                                    // 0x28
-    DSOUND_OPAQUE_METHOD get_velocity;                                                    // 0x2c
-    DSOUND_OPAQUE_METHOD set_all_parameters;                                              // 0x30
-    DSOUND_OPAQUE_METHOD set_cone_angles;                                                 // 0x34
-    DSOUND_OPAQUE_METHOD set_cone_orientation;                                            // 0x38
-    DSOUND_OPAQUE_METHOD set_cone_outside_volume;                                         // 0x3c
-    HRESULT(__stdcall *set_max_distance)(IDirectSound3DBuffer *, float, DWORD);           // 0x40
-    HRESULT(__stdcall *set_min_distance)(IDirectSound3DBuffer *, float, DWORD);           // 0x44
-    HRESULT(__stdcall *set_mode)(IDirectSound3DBuffer *, DWORD, DWORD);                   // 0x48
-    HRESULT(__stdcall *set_position)(IDirectSound3DBuffer *, float, float, float, DWORD); // 0x4c
 };
 #endif
 
