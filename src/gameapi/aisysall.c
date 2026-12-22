@@ -15848,11 +15848,22 @@ void AISysProcessCharacter(AISYS *system, APIOBJECT *object, AIPACKET *packet, i
 }
 
 void AISYSRebuildFromEditorData(void) {
-    AISYS *system;
+    EDAICREATURE_s *creature;
+    AICREATURE *runtime_creature;
     EDAIAREA_s *area;
-    EDANTINODE_s *node;
+    AIAREA *runtime_area;
     i32 index;
+    i32 item;
+    i32 path_index;
+    AIPATHCNX *connection;
+    EDLOCATOR_s *locator;
+    AILOCATOR *runtime_locator;
+    EDLOCATORSET_s *set;
+    AILOCATORSET *runtime_set;
+    AIANTINODE *runtime_node;
+    EDANTINODE_s *node;
     i32 storage_size;
+    AISYS *system;
     if (aieditor->ai_system == NULL) {
         return;
     }
@@ -15875,16 +15886,13 @@ void AISYSRebuildFromEditorData(void) {
         index = 0;
         area = (EDAIAREA_s *)NuLinkedListGetHead(&aieditor->areas);
         while (area != NULL) {
-            AIAREA *runtime = &aieditor->ai_system->areas[index++];
-            memcpy(runtime, &area->name, sizeof(*runtime)); /* the record is an AIAREA image behind its link */
-            runtime->system = aieditor->ai_system;
+            runtime_area = &aieditor->ai_system->areas[index++];
+            memcpy(runtime_area, &area->name, sizeof(*runtime_area)); /* the record is an AIAREA image behind its link */
+            runtime_area->system = aieditor->ai_system;
             area = (EDAIAREA_s *)NuLinkedListGetNext(&aieditor->areas, &area->link);
         }
     }
     if (aieditor->ai_system->path_sys != NULL) {
-        EDLOCATOR_s *locator;
-        EDLOCATORSET_s *set;
-        EDAICREATURE_s *creature;
         locator = (EDLOCATOR_s *)NuLinkedListGetHead(&aieditor->locators);
         aieditor->ai_system->locator_count = 0;
         while (locator != NULL) {
@@ -15897,43 +15905,49 @@ void AISYSRebuildFromEditorData(void) {
             aieditor->ai_system->locators = AISysBufferAlloc(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,
                                                              aieditor->ai_system->locator_count * sizeof(AILOCATOR));
             index = 0;
-            for (locator = (EDLOCATOR_s *)NuLinkedListGetHead(&aieditor->locators); locator != NULL;
-                 locator = (EDLOCATOR_s *)NuLinkedListGetNext(&aieditor->locators, &locator->link)) {
-                AILOCATOR *runtime;
-                i32 connection_index;
+            locator = (EDLOCATOR_s *)NuLinkedListGetHead(&aieditor->locators);
+            while (locator != NULL) {
                 locator->runtime_index = 0xff;
-                if (locator->path_check.path == NULL) {
-                    continue;
-                }
-                locator->runtime_index = index;
-                runtime = &aieditor->ai_system->locators[index++];
-                strcpy(runtime->name, locator->name);
-                runtime->rotation = locator->direction;
-                runtime->locator_flags = locator->path_check.angle;
-                runtime->position = locator->position;
-                runtime->path_info.path = aieditor->ai_system->path_sys->paths[locator->path_check.path->draw_index];
-                runtime->path_info.distance = locator->path_check.fraction;
-                runtime->path_info.width = locator->path_check.width;
-                if (runtime->path_info.path == NULL) {
-                    continue;
-                }
-                for (connection_index = 0; connection_index < runtime->path_info.path->connection_count; ++connection_index) {
-                    AIPATHCNX *connection = &runtime->path_info.path->connections[connection_index];
-                    i32 first = locator->path_check.first->index;
-                    if (connection->node_indices[0] == first &&
-                        (u16)connection->node_indices[1] == (u16)locator->path_check.second->index) {
-                        runtime->path_info.connection = connection;
-                        runtime->path_info.direction = abs(locator->path_check.angle) >= 0x4000;
-                        break;
+                if (locator->path_check.path != NULL) {
+                    locator->runtime_index = index;
+                    runtime_locator = &aieditor->ai_system->locators[index++];
+                    strcpy(runtime_locator->name, locator->name);
+                    runtime_locator->rotation = locator->direction;
+                    runtime_locator->locator_flags = locator->path_check.angle;
+                    runtime_locator->position = locator->position;
+                    path_index = locator->path_check.path->draw_index;
+                    runtime_locator->path_info.path = aieditor->ai_system->path_sys->paths[path_index];
+                    runtime_locator->path_info.distance = locator->path_check.fraction;
+                    runtime_locator->path_info.width = locator->path_check.width;
+                    if (runtime_locator->path_info.path != NULL) {
+                        for (item = 0; item < runtime_locator->path_info.path->connection_count; ++item) {
+                            connection = &runtime_locator->path_info.path->connections[item];
+                            if (connection->node_indices[0] == locator->path_check.first->index &&
+                                connection->node_indices[1] == locator->path_check.second->index) {
+                                runtime_locator->path_info.connection = connection;
+                                if (abs(locator->path_check.angle) >= 0x4000) {
+                                    runtime_locator->path_info.direction = 1;
+                                } else {
+                                    runtime_locator->path_info.direction = 0;
+                                }
+                                break;
+                            }
+                            if (connection->node_indices[0] == locator->path_check.second->index &&
+                                connection->node_indices[1] == locator->path_check.first->index) {
+                                runtime_locator->path_info.connection = connection;
+                                runtime_locator->path_info.distance = 1.0f - locator->path_check.fraction;
+                                runtime_locator->path_info.width = -locator->path_check.width;
+                                if (abs(locator->path_check.angle) < 0x4000) {
+                                    runtime_locator->path_info.direction = 1;
+                                } else {
+                                    runtime_locator->path_info.direction = 0;
+                                }
+                                break;
+                            }
+                        }
                     }
-                    if (connection->node_indices[0] == locator->path_check.second->index && connection->node_indices[1] == first) {
-                        runtime->path_info.connection = connection;
-                        runtime->path_info.distance = 1.0f - locator->path_check.fraction;
-                        runtime->path_info.width = -locator->path_check.width;
-                        runtime->path_info.direction = abs(locator->path_check.angle) < 0x4000;
-                        break;
-                    }
                 }
+                locator = (EDLOCATOR_s *)NuLinkedListGetNext(&aieditor->locators, &locator->link);
             }
         }
         aieditor->ai_system->locator_set_count = 0;
@@ -15949,26 +15963,25 @@ void AISYSRebuildFromEditorData(void) {
                 index = 0;
                 for (set = (EDLOCATORSET_s *)NuLinkedListGetHead(&aieditor->locator_sets); set != NULL;
                      ++index, set = (EDLOCATORSET_s *)NuLinkedListGetNext(&aieditor->locator_sets, &set->link)) {
-                    AILOCATORSET *runtime = &aieditor->ai_system->locator_sets[index];
-                    i32 member;
-                    strcpy(runtime->name, set->name);
-                    runtime->locator_count = 0;
-                    for (member = 0; member < 64 && set->locators[member] != NULL; ++member) {
-                        if (set->locators[member]->runtime_index != 0xff) {
-                            ++runtime->locator_count;
+                    runtime_set = &aieditor->ai_system->locator_sets[index];
+                    strcpy(runtime_set->name, set->name);
+                    runtime_set->locator_count = 0;
+                    for (item = 0; item < 64 && set->locators[item] != NULL; ++item) {
+                        if (set->locators[item]->runtime_index != 0xff) {
+                            ++runtime_set->locator_count;
                         }
                     }
-                    if (runtime->locator_count != 0) {
-                        runtime->locator_entries = AISysBufferAlloc(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,
-                                                                    runtime->locator_count);
-                        for (member = 0; member < runtime->locator_count; ++member) {
-                            if (set->locators[member]->runtime_index != 0xff) {
-                                runtime->locator_entries[member] = set->locators[member]->runtime_index;
+                    if (runtime_set->locator_count != 0) {
+                        runtime_set->locator_entries = AISysBufferAlloc(&aieditor->ai_system->storage_cursor,
+                                                                        &aieditor->ai_system->storage_end, runtime_set->locator_count);
+                        for (item = 0; item < runtime_set->locator_count; ++item) {
+                            if (set->locators[item]->runtime_index != 0xff) {
+                                runtime_set->locator_entries[item] = set->locators[item]->runtime_index;
                             }
                         }
-                        runtime->assigned = AISysBufferAlloc(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,
-                                                             runtime->locator_count);
-                        memset(runtime->assigned, 0, runtime->locator_count);
+                        runtime_set->assigned = AISysBufferAlloc(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,
+                                                                 runtime_set->locator_count);
+                        memset(runtime_set->assigned, 0, runtime_set->locator_count);
                     }
                 }
             }
@@ -15984,93 +15997,100 @@ void AISYSRebuildFromEditorData(void) {
             index = 0;
             for (creature = (EDAICREATURE_s *)NuLinkedListGetHead(&aieditor->creatures); creature != NULL;
                  creature = (EDAICREATURE_s *)NuLinkedListGetNext(&aieditor->creatures, &creature->link)) {
-                AICREATURE *runtime = &aieditor->ai_system->creatures[index++];
-                i32 connection_index;
-                i32 item;
-                strcpy(runtime->name, creature->name);
-                strcpy(runtime->script_name, creature->script_name);
-                runtime->type = creature->character_type;
-                runtime->set = creature->set;
-                runtime->count = creature->group_count;
-                runtime->count_across = creature->across_count;
-                runtime->active_mask = creature->valid_positions;
-                runtime->x_spacing = creature->x_spacing;
-                runtime->z_spacing = creature->z_spacing;
-                runtime->flags = creature->flags;
-                runtime->y_rotation = creature->angle;
-                runtime->position = creature->position;
-                runtime->path_info.path = aieditor->ai_system->path_sys->paths[creature->check.path->draw_index];
-                runtime->path_info.distance = creature->check.fraction;
-                runtime->path_info.width = creature->check.width;
+                runtime_creature = &aieditor->ai_system->creatures[index++];
+                strcpy(runtime_creature->name, creature->name);
+                strcpy(runtime_creature->script_name, creature->script_name);
+                runtime_creature->type = creature->character_type;
+                runtime_creature->set = creature->set;
+                runtime_creature->count = creature->group_count;
+                runtime_creature->count_across = creature->across_count;
+                runtime_creature->active_mask = creature->valid_positions;
+                runtime_creature->x_spacing = creature->x_spacing;
+                runtime_creature->z_spacing = creature->z_spacing;
+                runtime_creature->flags = creature->flags;
+                runtime_creature->y_rotation = creature->angle;
+                runtime_creature->position = creature->position;
+                path_index = creature->check.path->draw_index;
+                runtime_creature->path_info.path = aieditor->ai_system->path_sys->paths[path_index];
+                runtime_creature->path_info.distance = creature->check.fraction;
+                runtime_creature->path_info.width = creature->check.width;
                 for (item = 0; item < 4; ++item) {
-                    runtime->script_params[item] = creature->script_params[item];
+                    runtime_creature->script_params[item] = creature->script_params[item];
                 }
-                if (runtime->path_info.path != NULL) {
-                    for (connection_index = 0; connection_index < runtime->path_info.path->connection_count; ++connection_index) {
-                        AIPATHCNX *connection = &runtime->path_info.path->connections[connection_index];
-                        i32 first = creature->check.first->index;
-                        if (connection->node_indices[0] == first &&
-                            (u16)connection->node_indices[1] == (u16)creature->check.second->index) {
-                            runtime->path_info.connection = connection;
-                            runtime->path_info.direction = abs(creature->check.angle) >= 0x4000;
+                if (runtime_creature->path_info.path != NULL) {
+                    for (item = 0; item < runtime_creature->path_info.path->connection_count; ++item) {
+                        connection = &runtime_creature->path_info.path->connections[item];
+                        if (connection->node_indices[0] == creature->check.first->index &&
+                            connection->node_indices[1] == creature->check.second->index) {
+                            runtime_creature->path_info.connection = connection;
+                            if (abs(creature->check.angle) >= 0x4000) {
+                                runtime_creature->path_info.direction = 1;
+                            } else {
+                                runtime_creature->path_info.direction = 0;
+                            }
                             break;
                         }
-                        if (connection->node_indices[0] == creature->check.second->index && connection->node_indices[1] == first) {
-                            runtime->path_info.connection = connection;
-                            runtime->path_info.distance = 1.0f - creature->check.fraction;
-                            runtime->path_info.width = -creature->check.width;
-                            runtime->path_info.direction = abs(creature->check.angle) < 0x4000;
+                        if (connection->node_indices[0] == creature->check.second->index &&
+                            connection->node_indices[1] == creature->check.first->index) {
+                            runtime_creature->path_info.connection = connection;
+                            runtime_creature->path_info.distance = 1.0f - creature->check.fraction;
+                            runtime_creature->path_info.width = -creature->check.width;
+                            if (abs(creature->check.angle) < 0x4000) {
+                                runtime_creature->path_info.direction = 1;
+                            } else {
+                                runtime_creature->path_info.direction = 0;
+                            }
                             break;
                         }
                     }
                 }
                 if (creature->trigger_area != NULL) {
                     for (item = 0; item < aieditor->ai_system->area_count; ++item) {
-                        AIAREA *runtime_area = &aieditor->ai_system->areas[item];
+                        runtime_area = &aieditor->ai_system->areas[item];
                         if (NuStrICmp(creature->trigger_area->name, runtime_area->name) == 0) {
-                            runtime->area = runtime_area;
+                            runtime_creature->area = runtime_area;
                             break;
                         }
                     }
                 }
                 if (creature->locator != NULL) {
                     for (item = 0; item < aieditor->ai_system->locator_count; ++item) {
-                        AILOCATOR *runtime_locator = &aieditor->ai_system->locators[item];
+                        runtime_locator = &aieditor->ai_system->locators[item];
                         if (NuStrICmp(creature->locator->name, runtime_locator->name) == 0) {
-                            runtime->locator = runtime_locator;
+                            runtime_creature->locator = runtime_locator;
                             break;
                         }
                     }
                 }
                 if (creature->respawn_locator != NULL) {
                     for (item = 0; item < aieditor->ai_system->locator_count; ++item) {
-                        AILOCATOR *runtime_locator = &aieditor->ai_system->locators[item];
+                        runtime_locator = &aieditor->ai_system->locators[item];
                         if (NuStrICmp(creature->respawn_locator->name, runtime_locator->name) == 0) {
-                            runtime->respawn_locator = runtime_locator;
+                            runtime_creature->respawn_locator = runtime_locator;
                             break;
                         }
                     }
                 }
-                runtime->activation_difficulty = creature->difficulty;
-                runtime->min_respawn_count = creature->min_respawns;
-                runtime->max_respawn_count = creature->max_respawns;
-                runtime->min_respawn_time = creature->min_respawn_time;
-                runtime->max_respawn_time = creature->max_respawn_time;
-                runtime->start_stagger = creature->stagger_start;
-                runtime->view_distance = creature->view_distance;
-                runtime->hear_distance = creature->hear_distance;
-                runtime->max_view_height = creature->max_view_height;
-                runtime->min_view_height = creature->min_view_height;
-                runtime->activation_type = creature->activation;
+                runtime_creature->activation_difficulty = creature->difficulty;
+                runtime_creature->min_respawn_count = creature->min_respawns;
+                runtime_creature->max_respawn_count = creature->max_respawns;
+                runtime_creature->min_respawn_time = creature->min_respawn_time;
+                runtime_creature->max_respawn_time = creature->max_respawn_time;
+                runtime_creature->start_stagger = creature->stagger_start;
+                runtime_creature->view_distance = creature->view_distance;
+                runtime_creature->hear_distance = creature->hear_distance;
+                runtime_creature->max_view_height = creature->max_view_height;
+                runtime_creature->min_view_height = creature->min_view_height;
+                runtime_creature->activation_type = creature->activation;
                 switch (creature->activation) {
                     case 1:
-                        runtime->activation_type = 0;
+                        runtime_creature->activation_type = 0;
                         if (creature->activation_area != NULL) {
                             for (item = 0; item < aieditor->ai_system->area_count; ++item) {
-                                AIAREA *runtime_area = &aieditor->ai_system->areas[item];
+                                runtime_area = &aieditor->ai_system->areas[item];
                                 if (NuStrICmp(creature->activation_area->name, runtime_area->name) == 0) {
-                                    runtime->activate_area = runtime_area;
-                                    runtime->activation_type = 1;
+                                    runtime_creature->activate_area = runtime_area;
+                                    runtime_creature->activation_type = 1;
                                     break;
                                 }
                             }
@@ -16094,33 +16114,34 @@ void AISYSRebuildFromEditorData(void) {
                                                           aieditor->ai_system->antinode_count * sizeof(AIANTINODE));
         index = 0;
         for (node = (EDANTINODE_s *)NuLinkedListGetHead(&aieditor->antinodes); node != NULL;
-             node = (EDANTINODE_s *)NuLinkedListGetNext(&aieditor->antinodes, &node->link)) {
-            AIANTINODE *runtime = &aieditor->ai_system->antinodes[index++];
-            runtime->enabled = 1;
-            runtime->position = node->position;
-            runtime->radius = node->radius;
-            runtime->game_flags = node->game_flags;
-            memcpy(&runtime->special_handle, &node->special, sizeof(runtime->special_handle));
-            if (NuSpecialExistsFn(&runtime->special_handle)) {
-                runtime->has_special = 1;
+             node = (EDANTINODE_s *)NuLinkedListGetNext(&aieditor->antinodes, &node->link), ++index) {
+            runtime_node = &aieditor->ai_system->antinodes[index];
+            runtime_node->enabled = 1;
+            runtime_node->position = node->position;
+            runtime_node->radius = node->radius;
+            runtime_node->game_flags = node->game_flags;
+            memcpy(&runtime_node->special_handle, &node->special, sizeof(runtime_node->special_handle));
+            if (NuSpecialExistsFn(&runtime_node->special_handle)) {
+                runtime_node->has_special = 1;
             }
-            runtime->special_position = node->special_position;
-            runtime->rotation_offset = node->rotation_offset;
-            runtime->min_y = node->lower_height + runtime->position.y;
-            runtime->max_y = node->upper_height + runtime->position.y;
-            runtime->min_y_offset = runtime->min_y - runtime->position.y;
-            runtime->max_y_offset = runtime->max_y - runtime->position.y;
-            runtime->rotation = node->flags;
-            runtime->base_radius = node->base_radius;
-            runtime->base_height = node->base_height;
-            runtime->type = node->type;
-            if (runtime->type == 2) {
-                runtime->radius = NuFsqrt(runtime->base_radius * runtime->base_radius + runtime->base_height * runtime->base_height);
-            } else if (runtime->type == 1) {
-                if (runtime->base_radius > runtime->base_height) {
-                    runtime->radius = runtime->base_radius;
+            runtime_node->special_position = node->special_position;
+            runtime_node->rotation_offset = node->rotation_offset;
+            runtime_node->min_y = node->lower_height + runtime_node->position.y;
+            runtime_node->max_y = node->upper_height + runtime_node->position.y;
+            runtime_node->min_y_offset = runtime_node->min_y - runtime_node->position.y;
+            runtime_node->max_y_offset = runtime_node->max_y - runtime_node->position.y;
+            runtime_node->rotation = node->flags;
+            runtime_node->base_radius = node->base_radius;
+            runtime_node->base_height = node->base_height;
+            runtime_node->type = node->type;
+            if (runtime_node->type == 2) {
+                runtime_node->radius =
+                    NuFsqrt(runtime_node->base_radius * runtime_node->base_radius + runtime_node->base_height * runtime_node->base_height);
+            } else if (runtime_node->type == 1) {
+                if (runtime_node->base_radius > runtime_node->base_height) {
+                    runtime_node->radius = runtime_node->base_radius;
                 } else {
-                    runtime->radius = runtime->base_height;
+                    runtime_node->radius = runtime_node->base_height;
                 }
             }
         }
