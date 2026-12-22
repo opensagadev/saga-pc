@@ -433,24 +433,28 @@ extern "C" {
         WORLDINFO *world = opaque_world;
         PUSH_BLOCK *block = opaque_block;
         NUVEC *position;
-        PUSH_BOUNDS box;
+        NUVEC box_min;
+        NUVEC box_max;
         i32 index;
         if ((block->packed_state_flags & 0x400u) != 0) {
             return;
         }
         position = block->position;
-        box = block->bounds;
-        box.min.x = position->x + box.min.x;
-        box.min.y += position->y;
-        box.min.z = position->z + box.min.z;
-        box.max.x = position->x + box.max.x;
-        box.max.y += position->y;
-        box.max.z = position->z + box.max.z;
+        box_min = block->bounds_min;
+        box_max = block->bounds_max;
+        box_min.x = position->x + box_min.x;
+        box_min.y += position->y;
+        box_min.z = position->z + box_min.z;
+        box_max.x = position->x + box_max.x;
+        box_max.y += position->y;
+        box_max.z = position->z + box_max.z;
         for (index = 0; index < world->push_block_count; ++index) {
             PUSH_BLOCK *other;
             NUVEC *other_position;
-            PUSH_BOUNDS other_box;
-            PUSH_BOUNDS test;
+            NUVEC other_min;
+            NUVEC other_max;
+            NUVEC test_min;
+            NUVEC test_max;
             if (index == excluded) {
                 continue;
             }
@@ -462,20 +466,22 @@ extern "C" {
             if (other_position->y <= position->y) {
                 continue;
             }
-            other_box = other->bounds;
-            test = box;
-            test.min.x -= other_box.max.x;
-            test.min.z -= other_box.max.z;
-            test.max.x -= other_box.min.x;
-            test.max.z -= other_box.min.z;
+            other_min = other->bounds_min;
+            other_max = other->bounds_max;
+            test_min = box_min;
+            test_max = box_max;
+            test_min.x -= other_max.x;
+            test_min.z -= other_max.z;
+            test_max.x -= other_min.x;
+            test_max.z -= other_min.z;
             if (PushBlockGapEpsilon > 0.0f) {
-                test.min.x = PushBlockGapEpsilon + test.min.x;
-                test.min.z += PushBlockGapEpsilon;
-                test.max.x = test.max.x - PushBlockGapEpsilon;
-                test.max.z = test.max.z - PushBlockGapEpsilon;
+                test_min.x = PushBlockGapEpsilon + test_min.x;
+                test_min.z += PushBlockGapEpsilon;
+                test_max.x = test_max.x - PushBlockGapEpsilon;
+                test_max.z = test_max.z - PushBlockGapEpsilon;
             }
-            if (!(other_position->x >= test.min.x) || !(other_position->x <= test.max.x) || !(other_position->z >= test.min.z) ||
-                !(other_position->z <= test.max.z)) {
+            if (!(other_position->x >= test_min.x) || !(other_position->x <= test_max.x) || !(other_position->z >= test_min.z) ||
+                !(other_position->z <= test_max.z)) {
                 continue;
             }
             other->snap_origin = *other_position;
