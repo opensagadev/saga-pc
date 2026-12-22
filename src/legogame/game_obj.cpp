@@ -724,6 +724,7 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
     i32 alignment;
     i32 reflection;
     NUVEC direction;
+    f32 distance;
 
     if ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_SHADOW_ORIENTATION) != 0) {
         NUVEC normal;
@@ -733,8 +734,8 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
         NUVEC points[4];
         const NUVEC *offsets;
         PLAYERSUSPENSION *suspension = object->player.suspension;
-        f32 drop = object->position.y - object->start_position.y;
-        f32 rate = drop / FRAMETIME;
+        distance = object->position.y - object->start_position.y;
+        f32 rate = distance / FRAMETIME;
         f32 height;
         i32 index;
         if (object->id == GameObjectRotationBuggyId) {
@@ -754,10 +755,10 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
             height = GameShadow(NULL, &points[index], 5.0f, -1);
             if (height == GameObjectNearFloorNoFloorHeight) {
                 suspension->height = object->lower_position.y;
-                suspension->velocity = drop / FRAMETIME;
+                suspension->velocity = distance / FRAMETIME;
             } else {
                 f64 gravity_delta;
-                suspension->height = drop + suspension->height;
+                suspension->height += distance;
                 gravity_delta = (f64)FRAMETIME * -5.0;
                 suspension->velocity = (f32)(gravity_delta + suspension->velocity);
                 suspension->height += suspension->velocity * FRAMETIME;
@@ -835,17 +836,16 @@ void GameObjectRotation(GAMEOBJECT *object, i32 mode) {
         if (hover > 0.0f) {
             if (GameObjectNearFloorNoFloorHeight != object->floor_height) {
                 f32 limit = 2.5 * hover;
-                f32 height = object->collision_min.y - object->floor_height;
-                f32 fraction;
-                if (height < hover) {
-                    fraction = 1.0f;
-                } else if (limit > height) {
-                    fraction = 1.0f - (height - hover) / (limit - hover);
+                distance = object->collision_min.y - object->floor_height;
+                if (distance < hover) {
+                    distance = 1.0f;
+                } else if (limit > distance) {
+                    distance = 1.0f - (distance - hover) / (limit - hover);
                 } else {
-                    fraction = 0.0f;
+                    distance = 0.0f;
                 }
-                x = (u16)((f32)RotDiff(0, temp_zrot) * fraction);
-                z = (u16)((f32)RotDiff(0, temp_xrot) * fraction);
+                x = (u16)((f32)RotDiff(0, temp_zrot) * distance);
+                z = (u16)((f32)RotDiff(0, temp_xrot) * distance);
             } else {
                 x = z = 0;
             }
