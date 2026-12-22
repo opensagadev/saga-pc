@@ -5262,32 +5262,33 @@ extern "C" {
                                 {{-1, -1, -1}, {1, -1, -1}, {1, 1, -1}, {-1, 1, -1}, {-1, -1, -1}},
                                 {{-1, -1, 1}, {-1, -1, -1}, {-1, 1, -1}, {-1, 1, 1}, {-1, -1, 1}},
                                 {{1, -1, 1}, {1, -1, -1}, {1, 1, -1}, {1, 1, 1}, {1, -1, 1}}};
-        NUVEC endpoints[2];
+        NUVEC start;
+        NUVEC end;
         NURND_VERTEX3D vertices[2];
         i32 face;
         i32 edge;
         for (face = 0; face < 4; ++face) {
             for (edge = 0; edge < 4; ++edge) {
-                endpoints[0].x = half_x * outlines[face][edge].x;
-                endpoints[0].y = half_y * outlines[face][edge].y;
-                endpoints[0].z = half_z * outlines[face][edge].z;
-                endpoints[1].x = half_x * outlines[face][edge + 1].x;
-                endpoints[1].y = half_y * outlines[face][edge + 1].y;
-                endpoints[1].z = half_z * outlines[face][edge + 1].z;
-                NuVecRotateX(&endpoints[0], &endpoints[0], rotation_x);
-                NuVecRotateY(&endpoints[0], &endpoints[0], rotation_y);
-                NuVecRotateZ(&endpoints[0], &endpoints[0], rotation_z);
-                NuVecRotateX(&endpoints[1], &endpoints[1], rotation_x);
-                NuVecRotateY(&endpoints[1], &endpoints[1], rotation_y);
-                NuVecRotateZ(&endpoints[1], &endpoints[1], rotation_z);
+                start.x = half_x * outlines[face][edge].x;
+                start.y = half_y * outlines[face][edge].y;
+                start.z = half_z * outlines[face][edge].z;
+                end.x = half_x * outlines[face][edge + 1].x;
+                end.y = half_y * outlines[face][edge + 1].y;
+                end.z = half_z * outlines[face][edge + 1].z;
+                NuVecRotateX(&start, &start, rotation_x);
+                NuVecRotateY(&start, &start, rotation_y);
+                NuVecRotateZ(&start, &start, rotation_z);
+                NuVecRotateX(&end, &end, rotation_x);
+                NuVecRotateY(&end, &end, rotation_y);
+                NuVecRotateZ(&end, &end, rotation_z);
+                vertices[0].position.x = x + start.x;
+                vertices[0].position.y = y + start.y;
+                vertices[0].position.z = z + start.z;
                 vertices[0].colour = colour;
+                vertices[1].position.x = x + end.x;
+                vertices[1].position.y = y + end.y;
+                vertices[1].position.z = z + end.z;
                 vertices[1].colour = colour;
-                vertices[0].position.x = x + endpoints[0].x;
-                vertices[0].position.y = y + endpoints[0].y;
-                vertices[0].position.z = z + endpoints[0].z;
-                vertices[1].position.x = x + endpoints[1].x;
-                vertices[1].position.y = y + endpoints[1].y;
-                vertices[1].position.z = z + endpoints[1].z;
                 NuRndrLine3d(vertices, material, NULL);
             }
         }
