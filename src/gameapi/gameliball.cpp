@@ -16261,8 +16261,9 @@ extern "C" {
             (CurrentTerrain->platforms[platform_index].previous_matrix.m30 - CurrentTerrain->platforms[platform_index].scene_object->m30) *
             (f64)1.73f;
         TerI->movement.y =
-            (CurrentTerrain->platforms[platform_index].previous_matrix.m31 - CurrentTerrain->platforms[platform_index].scene_object->m31) *
-            (f64)1.73f * TerI->inverse_object_scale;
+            ((CurrentTerrain->platforms[platform_index].previous_matrix.m31 - CurrentTerrain->platforms[platform_index].scene_object->m31) *
+             (f64)1.73f) *
+            TerI->inverse_object_scale;
         TerI->movement.z =
             (CurrentTerrain->platforms[platform_index].previous_matrix.m32 - CurrentTerrain->platforms[platform_index].scene_object->m32) *
             (f64)1.73f;
@@ -16413,9 +16414,9 @@ extern "C" {
                         vertices[1].z = ScaleTerrain[transformed_count].vertices[2].z - ScaleTerrain[transformed_count].vertices[3].z;
                         ScaleTerrain[transformed_count].normals[1] = TerCrossProduct(&vertices[0].xyz, &vertices[1].xyz);
                         inverse = TerrainDivideNonzeroPC(
-                            1.0f, NuFsqrt((ScaleTerrain[transformed_count].normals[1].z * ScaleTerrain[transformed_count].normals[1].z) +
-                                          (ScaleTerrain[transformed_count].normals[1].x * ScaleTerrain[transformed_count].normals[1].x +
-                                           ScaleTerrain[transformed_count].normals[1].y * ScaleTerrain[transformed_count].normals[1].y)));
+                            1.0f, NuFsqrt(ScaleTerrain[transformed_count].normals[1].x * ScaleTerrain[transformed_count].normals[1].x +
+                                          ScaleTerrain[transformed_count].normals[1].y * ScaleTerrain[transformed_count].normals[1].y +
+                                          ScaleTerrain[transformed_count].normals[1].z * ScaleTerrain[transformed_count].normals[1].z));
                         ScaleTerrain[transformed_count].normals[1].x *= inverse;
                         ScaleTerrain[transformed_count].normals[1].y *= inverse;
                         ScaleTerrain[transformed_count].normals[1].z *= inverse;
@@ -16433,9 +16434,9 @@ extern "C" {
                         1.0f, NuFsqrt(ScaleTerrain[transformed_count].normals[0].x * ScaleTerrain[transformed_count].normals[0].x +
                                       ScaleTerrain[transformed_count].normals[0].y * ScaleTerrain[transformed_count].normals[0].y +
                                       ScaleTerrain[transformed_count].normals[0].z * ScaleTerrain[transformed_count].normals[0].z));
-                    ScaleTerrain[transformed_count].normals[0].x = inverse * ScaleTerrain[transformed_count].normals[0].x;
-                    ScaleTerrain[transformed_count].normals[0].y = inverse * ScaleTerrain[transformed_count].normals[0].y;
-                    ScaleTerrain[transformed_count].normals[0].z = inverse * ScaleTerrain[transformed_count].normals[0].z;
+                    ScaleTerrain[transformed_count].normals[0].x *= inverse;
+                    ScaleTerrain[transformed_count].normals[0].y *= inverse;
+                    ScaleTerrain[transformed_count].normals[0].z *= inverse;
                     (cursor++)->shape = &ScaleTerrain[transformed_count];
                     ++count;
                     ++transformed_count;
@@ -16471,9 +16472,9 @@ extern "C" {
                         inverse = TerrainDivideNonzeroPC(1.0f, NuFsqrt(source->normals[1].y * source->normals[1].y * TerI->object_scale_sq +
                                                                        source->normals[1].x * source->normals[1].x +
                                                                        source->normals[1].z * source->normals[1].z));
-                        ScaleTerrain[transformed_count].normals[1].x = inverse * source->normals[1].x;
-                        ScaleTerrain[transformed_count].normals[1].y = TerI->object_scale * source->normals[1].y * inverse;
-                        ScaleTerrain[transformed_count].normals[1].z = inverse * source->normals[1].z;
+                        ScaleTerrain[transformed_count].normals[1].x = source->normals[1].x * inverse;
+                        ScaleTerrain[transformed_count].normals[1].y = (TerI->object_scale * source->normals[1].y) * inverse;
+                        ScaleTerrain[transformed_count].normals[1].z = source->normals[1].z * inverse;
                     } else {
                         ScaleTerrain[transformed_count].normals[1].y = 65536.0f;
                     }
@@ -16481,8 +16482,8 @@ extern "C" {
                                                                    source->normals[0].x * source->normals[0].x +
                                                                    source->normals[0].z * source->normals[0].z));
                     ScaleTerrain[transformed_count].normals[0].x = source->normals[0].x * inverse;
-                    ScaleTerrain[transformed_count].normals[0].y = TerI->object_scale * source->normals[0].y * inverse;
-                    ScaleTerrain[transformed_count].normals[0].z = inverse * source->normals[0].z;
+                    ScaleTerrain[transformed_count].normals[0].y = (TerI->object_scale * source->normals[0].y) * inverse;
+                    ScaleTerrain[transformed_count].normals[0].z = source->normals[0].z * inverse;
                     (cursor++)->shape = &ScaleTerrain[transformed_count];
                     ++count;
                     ++transformed_count;

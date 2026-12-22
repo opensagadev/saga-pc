@@ -30,7 +30,7 @@ struct numtl_s;
 typedef struct TERRAIN_TRACK_SLOT { // size 0x18
     void *id;                       // 0x00
     i16 platform_index;             // 0x04
-    u16 flags;                      // 0x06
+    i16 flags;                      // 0x06
     i16 platform_contact_state;     // 0x08
     i16 wall_contact_state;         // 0x0a
     NUVEC impact_normal;            // 0x0c
