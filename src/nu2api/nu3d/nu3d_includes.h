@@ -611,7 +611,7 @@ typedef struct nudisplay_special_s {      // size 0xd0
     char *name;                           // 0xb4
     u32 flags;                            // 0xb8
     f32 *clip_range;                      // 0xbc
-    u32 instance_ix;                      // 0xc0
+    i32 instance_ix;                      // 0xc0
 
     union { // size 0x4
         struct nuinstanim_s *instance_animation;
@@ -870,17 +870,17 @@ typedef struct nudisplay_list_s {            // size 0x90
     union { // size 0x4
         u32 render_flags;
 
-        struct {                            // size 0x4
-            u8 unknown_0074_76[0x2];        // 0x74
-            u8 instance_visibility_enabled; // 0x76
-            u8 unknown_0077[0x1];           // 0x77
-        };
-
-        struct {                          // size 0x4
-            u32 : 5;                      // 0x74:0
-            u32 material_layer_mask : 8;  // 0x74:5
-            u32 : 1;                      // 0x74:13
-            u32 center_extent_bounds : 1; // 0x74:14 portal boxes hold centre and half extent, not minimum and maximum
+        struct {                               // size 0x4
+            u32 used_this_frame : 1;           // 0x74:0
+            u32 dynamic_used_this_frame : 1;   // 0x74:1 a material of the scene was given dynamic geometry
+            u32 scene_used_this_frame : 1;     // 0x74:2 the visible instances were clipped this frame
+            u32 sorted_this_frame : 1;         // 0x74:3
+            u32 scene_supports_instancing : 1; // 0x74:4
+            u32 material_layer_mask : 8;       // 0x74:5
+            u32 is_a_clone : 1;                // 0x74:13
+            u32 center_extent_bounds : 1;      // 0x74:14 portal boxes hold centre and half extent, not minimum and maximum
+            u32 buffer : 1;                    // 0x74:15 index of the material_used and clip_used pair in use
+            u32 scene_specials : 1;            // 0x74:16 the specials are not drawn with the scene
         };
     }; // 0x74
     struct NUGSCN_s *gscene;                          // 0x78

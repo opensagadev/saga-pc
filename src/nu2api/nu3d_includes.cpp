@@ -6994,13 +6994,13 @@ extern "C" {
         if (visible != 0) {
             display->flags |= 0x2;
             display->flags |= 0x200;
-            if ((handle->scene->display_list->instance_visibility_enabled & 1) != 0) {
+            if (handle->scene->display_list->scene_specials) {
                 handle->scene->display_list->visibility_flags[display->instance_ix] |= 1;
             }
         } else {
             handle->display_special->flags &= ~0x2;
             handle->display_special->flags &= ~0x200;
-            if ((handle->scene->display_list->instance_visibility_enabled & 1) != 0) {
+            if (handle->scene->display_list->scene_specials) {
                 handle->scene->display_list->visibility_flags[display->instance_ix] &= ~1;
             }
         }
@@ -18584,7 +18584,7 @@ extern "C" {
         display = special->display_special;
         display->draw_matrix = *matrix;
         display_list = special->scene->display_list;
-        if ((display_list->instance_visibility_enabled & 1) != 0) {
+        if (display_list->scene_specials) {
             NuDisplayListUpdateSpecial(special);
             special->display_special->flags |= 0x400;
         }
@@ -18605,7 +18605,7 @@ extern "C" {
             special->display_special->draw_matrix.m31 = position->y;
             special->display_special->draw_matrix.m32 = position->z;
             display_list = special->scene->display_list;
-            if ((display_list->instance_visibility_enabled & 1) != 0) {
+            if (display_list->scene_specials) {
                 NuDisplayListUpdateSpecial(special);
                 special->display_special->flags |= 0x400;
             }
@@ -18616,7 +18616,7 @@ extern "C" {
         if (special == NULL || special->display_special == NULL || special->scene == NULL) {
             return;
         }
-        if (special->scene->display_list == NULL || (special->scene->display_list->instance_visibility_enabled & 1) == 0) {
+        if (special->scene->display_list == NULL || !special->scene->display_list->scene_specials) {
             return;
         }
         special->display_special->flags |= 0x400;
@@ -23676,16 +23676,16 @@ extern "C" void DisplaySceneRndrSpecials(NUDISPLAY_LIST *scene, NUVISIBILITYRESU
     i32 portal_filter =
         visibility != NULL && VisibilityPortalFilterEnabled != 0 && visibility->portal_marker != NULL && PCPortalsEnabled != 0;
     i32 shadow_filter = currentScene.dyn_light_ptr != NULL;
-    if ((scene->instance_visibility_enabled & 1) != 0 || noscenespecials != 0) {
+    if (scene->scene_specials || noscenespecials != 0) {
         return;
     }
-    NUGSCN *gscene = scene->gscene;
-    if (gscene == NULL) {
-        temporary_scene.display_list = scene;
-        gscene = &temporary_scene;
-    }
     nuhspecial_s handle;
-    handle.scene = gscene;
+    if (scene->gscene != NULL) {
+        handle.scene = scene->gscene;
+    } else {
+        temporary_scene.display_list = scene;
+        handle.scene = &temporary_scene;
+    }
     for (i32 i = 0; i < scene->special_count; ++i) {
         if ((scene->specials[i].flags & 2) == 0) {
             continue;
@@ -23696,7 +23696,7 @@ extern "C" void DisplaySceneRndrSpecials(NUDISPLAY_LIST *scene, NUVISIBILITYRESU
             continue;
         }
         if (portal_filter != 0 && (scene->visibility_flags[special->instance_ix] & 8) == 0 &&
-            ((visibility->portal_bits[(i32)special->instance_ix >> 3] >> (special->instance_ix & 7)) & 1) == 0) {
+            ((visibility->portal_bits[special->instance_ix >> 3] >> (special->instance_ix & 7)) & 1) == 0) {
             continue;
         }
         if (special != NULL && special->draw_matrix_override != reinterpret_cast<NUMTX *>(-1) && special->draw_matrix_override != NULL) {
@@ -23711,13 +23711,12 @@ extern "C" void NuDisplaySceneRndr(NUDISPLAY_LIST *scene) {
     u8 visibility_context[0x2800];
     NUGSCN temporary_scene;
     NUVISIBILITYRESULT *visibility;
-    NUGSCN *gscene;
     nuhspecial_s handle;
     i32 portal_filter;
     if (DisplaySceneRenderDisabled != 0) {
         return;
     }
-    if ((scene->render_flags & 4) != 0) {
+    if (scene->scene_used_this_frame) {
         /* The empty diagnostic hook is called without context. */
         reinterpret_cast<void (*)(void)>(PCAnimationLoadFailureNoOp)();
         return;
@@ -23734,18 +23733,18 @@ extern "C" void NuDisplaySceneRndr(NUDISPLAY_LIST *scene) {
         }
     }
     if (scene->clip_count != 0) {
-        scene->render_flags |= 4;
+        scene->scene_used_this_frame = 1;
     }
     DisplayGenerateTransformsNoOp(scene);
-    gscene = scene->gscene;
-    if (gscene == NULL) {
+    if (scene->gscene != NULL) {
+        handle.scene = scene->gscene;
+    } else {
         /* Writes only the required display_list slot in this local. */
         temporary_scene.display_list = scene;
-        gscene = &temporary_scene;
+        handle.scene = &temporary_scene;
     }
-    handle.scene = gscene;
     portal_filter = VisibilityPortalFilterEnabled != 0 && visibility->portal_marker != NULL && PCPortalsEnabled != 0;
-    if ((scene->instance_visibility_enabled & 1) != 0 || noscenespecials != 0) {
+    if (scene->scene_specials || noscenespecials != 0) {
         return;
     }
     for (i32 i = 0; i < scene->special_count; ++i) {
@@ -23755,7 +23754,7 @@ extern "C" void NuDisplaySceneRndr(NUDISPLAY_LIST *scene) {
         NUDISPLAY_SPECIAL *special = &scene->specials[i];
         handle.display_special = special;
         if (portal_filter != 0 && (scene->visibility_flags[special->instance_ix] & 8) == 0 &&
-            ((visibility->portal_bits[(i32)special->instance_ix >> 3] >> (special->instance_ix & 7)) & 1) == 0) {
+            ((visibility->portal_bits[special->instance_ix >> 3] >> (special->instance_ix & 7)) & 1) == 0) {
             continue;
         }
         if (special != NULL && special->draw_matrix_override != reinterpret_cast<NUMTX *>(-1) && special->draw_matrix_override != NULL) {
