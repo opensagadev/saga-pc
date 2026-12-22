@@ -4915,7 +4915,6 @@ static i32 RowMoveWander(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT 
     AIPATHNODE *node;
     AIPATHCNX *next;
     AIPATHNODE *other;
-    AIPATHNODE *nodes;
     APIOBJECT *object;
     if (row->path_info.connection == NULL) {
         return 0;
@@ -4984,9 +4983,10 @@ static i32 RowMoveWander(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT 
     NuVecRotateY(&rotated, &offset, row->rotation);
     NuVecAdd(&centre, &rotated, &row->position);
     if (!(row->flags & 2u)) {
-        AIPATH *path = row->path_info.path;
-        if (row->path_info.connection == row->next_connection) {
-            node = &path->nodes[row->path_info.connection->node_indices[row->path_info.direction == 0]];
+        AIPATHCNX *connection = row->path_info.connection;
+        next = row->next_connection;
+        if (connection == next) {
+            node = &row->path_info.path->nodes[connection->node_indices[row->path_info.direction == 0]];
             distance = NuVecXZDistSqr(&row->position, &node->position, &rotated);
             if (distance < node->radius_squared) {
                 for (i = 0; i < group->row_count; ++i) {
@@ -5016,9 +5016,8 @@ static i32 RowMoveWander(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT 
                 return 1;
             }
         } else {
-            nodes = path->nodes;
-            node = &nodes[row->next_connection->node_indices[0]];
-            other = &nodes[row->next_connection->node_indices[1]];
+            node = &row->path_info.path->nodes[next->node_indices[0]];
+            other = &row->path_info.path->nodes[next->node_indices[1]];
             distance = NuInfiniteLineToPointDistSqr(&node->position, &other->position, &centre);
             if (distance <= group->radius * group->radius) {
                 row->flags |= 2u;
@@ -5060,7 +5059,7 @@ static i32 RowMoveWander(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT 
             difference = -step;
         }
         row->rotation = NuAngAdd(difference, row->rotation);
-        AisysallVecZero(&rotated);
+        rotated.z = rotated.y = rotated.x = 0.0f;
         if (GetCharacterGoalSpeedFn != NULL) {
             rotated.z = GetCharacterGoalSpeedFn(leader);
         }
