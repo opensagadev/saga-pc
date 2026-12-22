@@ -4968,7 +4968,11 @@ void ClassEditor::cbEdClassRemoveDuplicates(eduimenu_s *, eduiitem_s *, u32) {
             if (!(VuVecLength(first_position) > 0.1f)) {
                 continue;
             }
-            if (VuVecLength(first_position - second_position) < 0.1f && object_type == other_type &&
+            VuVec offset;
+            offset.x = first_position.x - second_position.x;
+            offset.y = first_position.y - second_position.y;
+            offset.z = first_position.z - second_position.z;
+            if (VuVecLength(offset) < 0.1f && object_type == other_type &&
                 (NuStrStr((char *)name, other_name) != NULL || NuStrStr((char *)other_name, name) != NULL)) {
                 thePlaceableHelper.object_types[other_type].object_interface->DestroyObject(other, 0);
                 objects[second] = NULL;
@@ -5108,10 +5112,8 @@ i32 ClassObjectList::IsInList(EdClass *object_class) {
 }
 
 void EdInputContext::Update(NUCAMERA *camera, FRAME_PAD *new_pad, f32 elapsed, bool) {
-    f32 cursor_y = 0.5f;
     f32 cursor_x = 0.5f;
-    f32 mouse_y;
-    f32 mouse_x;
+    f32 cursor_y = 0.5f;
     VuVec ray_end;
     i32 i;
 
@@ -5130,6 +5132,8 @@ void EdInputContext::Update(NUCAMERA *camera, FRAME_PAD *new_pad, f32 elapsed, b
         EdInputUseMouse = 0;
         cursor_x = cursor_y = 0.5f;
     } else {
+        f32 mouse_x;
+        f32 mouse_y;
         PcGetMousePosition(&mouse_x, &mouse_y);
         if (mouse_x != EdInputMouseX || mouse_y != EdInputMouseY) {
             EdInputUseMouse = 1;
@@ -5153,7 +5157,6 @@ void EdInputContext::Update(NUCAMERA *camera, FRAME_PAD *new_pad, f32 elapsed, b
         i32 square = 0;
         i32 left_select = left_click && !alt && !control;
         i32 right_click;
-        i32 key;
         f32 mouse_dx = NuMouseReadXVel();
         f32 mouse_dy = NuMouseReadYVel();
         f32 mouse_dz = NuMouseReadZVel();
@@ -5172,62 +5175,62 @@ void EdInputContext::Update(NUCAMERA *camera, FRAME_PAD *new_pad, f32 elapsed, b
         Set(2, mouse_dz, elapsed);
         Set(3, static_cast<f32>(left_select), elapsed);
         Set(4, static_cast<f32>(right_click && !alt && !control), elapsed);
-        key = NuKeyboard(0x10);
-        Set(5, key, elapsed);
-        key = NuKeyboard(0x11);
-        Set(6, key, elapsed);
-        key = NuKeyboard(0x12);
-        Set(7, key, elapsed);
-        key = NuKeyboard(0x13);
-        Set(8, key, elapsed);
-        key = NuKeyboard(0x21);
-        Set(9, key, elapsed);
-        key = NuKeyboard(0x22);
-        Set(10, key, elapsed);
-        key = NuKeyboard(0xd2);
-        Set(11, key, elapsed);
-        key = NuKeyboard(0xd3);
-        Set(12, key, elapsed);
+        i32 key_q = NuKeyboard(0x10);
+        Set(5, static_cast<f32>(key_q), elapsed);
+        i32 key_w = NuKeyboard(0x11);
+        Set(6, static_cast<f32>(key_w), elapsed);
+        i32 key_e = NuKeyboard(0x12);
+        Set(7, static_cast<f32>(key_e), elapsed);
+        i32 key_r = NuKeyboard(0x13);
+        Set(8, static_cast<f32>(key_r), elapsed);
+        i32 key_f = NuKeyboard(0x21);
+        Set(9, static_cast<f32>(key_f), elapsed);
+        i32 key_g = NuKeyboard(0x22);
+        Set(10, static_cast<f32>(key_g), elapsed);
+        i32 key_insert = NuKeyboard(0xd2);
+        Set(11, static_cast<f32>(key_insert), elapsed);
+        i32 key_del = NuKeyboard(0xd3);
+        Set(12, static_cast<f32>(key_del), elapsed);
         Set(13, static_cast<f32>(alt), elapsed);
-        key = NuKeyboard(0x0d);
-        Set(14, key, elapsed);
-        key = NuKeyboard(0x0c);
-        Set(15, key, elapsed);
+        i32 key_plus = NuKeyboard(0x0d);
+        Set(14, static_cast<f32>(key_plus), elapsed);
+        i32 key_minus = NuKeyboard(0x0c);
+        Set(15, static_cast<f32>(key_minus), elapsed);
         Set(16, static_cast<f32>(shift), elapsed);
-        key = NuKeyboard(0x1b);
-        Set(17, key, elapsed);
-        key = NuKeyboard(0x1a);
-        Set(18, key, elapsed);
-        key = NuKeyboard(0xcd);
-        Set(19, key, elapsed);
-        key = NuKeyboard(0xcb);
-        Set(20, key, elapsed);
+        i32 key_right_bracket = NuKeyboard(0x1b);
+        Set(17, static_cast<f32>(key_right_bracket), elapsed);
+        i32 key_left_bracket = NuKeyboard(0x1a);
+        Set(18, static_cast<f32>(key_left_bracket), elapsed);
+        i32 key_right = NuKeyboard(0xcd);
+        Set(19, static_cast<f32>(key_right), elapsed);
+        i32 key_left = NuKeyboard(0xcb);
+        Set(20, static_cast<f32>(key_left), elapsed);
         Set(21, static_cast<f32>(shift), elapsed);
         Set(22, static_cast<f32>(control), elapsed);
         Set(23, static_cast<f32>(NuKeyboard(0x1f) && control), elapsed);
-        key = NuKeyboard(0x01);
-        Set(24, key, elapsed);
+        i32 key_escape = NuKeyboard(0x01);
+        Set(24, static_cast<f32>(key_escape), elapsed);
         Set(25, static_cast<f32>(left_click && !alt && control), elapsed);
-        key = NuKeyboard(2);
-        Set(26, key, elapsed);
-        key = NuKeyboard(3);
-        Set(27, key, elapsed);
-        key = NuKeyboard(4);
-        Set(28, key, elapsed);
-        key = NuKeyboard(5);
-        Set(29, key, elapsed);
-        key = NuKeyboard(6);
-        Set(30, key, elapsed);
-        key = NuKeyboard(7);
-        Set(31, key, elapsed);
-        key = NuKeyboard(8);
-        Set(32, key, elapsed);
-        key = NuKeyboard(9);
-        Set(33, key, elapsed);
-        key = NuKeyboard(10);
-        Set(34, key, elapsed);
-        key = NuKeyboard(11);
-        Set(35, key, elapsed);
+        i32 key_1 = NuKeyboard(2);
+        Set(26, static_cast<f32>(key_1), elapsed);
+        i32 key_2 = NuKeyboard(3);
+        Set(27, static_cast<f32>(key_2), elapsed);
+        i32 key_3 = NuKeyboard(4);
+        Set(28, static_cast<f32>(key_3), elapsed);
+        i32 key_4 = NuKeyboard(5);
+        Set(29, static_cast<f32>(key_4), elapsed);
+        i32 key_5 = NuKeyboard(6);
+        Set(30, static_cast<f32>(key_5), elapsed);
+        i32 key_6 = NuKeyboard(7);
+        Set(31, static_cast<f32>(key_6), elapsed);
+        i32 key_7 = NuKeyboard(8);
+        Set(32, static_cast<f32>(key_7), elapsed);
+        i32 key_8 = NuKeyboard(9);
+        Set(33, static_cast<f32>(key_8), elapsed);
+        i32 key_9 = NuKeyboard(10);
+        Set(34, static_cast<f32>(key_9), elapsed);
+        i32 key_0 = NuKeyboard(11);
+        Set(35, static_cast<f32>(key_0), elapsed);
         Set(37, static_cast<f32>(square), elapsed);
         Set(39, static_cast<f32>(static_cast<i32>(pad->digital_buttons & PAD_BUTTON_START)), elapsed);
     } else {
