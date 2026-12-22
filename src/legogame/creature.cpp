@@ -2495,6 +2495,11 @@ extern "C" void ParaphernaliaCommunicate(GAMEOBJECT *object, i32 reflection) {
     }
     model = -1;
     if ((object->character_data->model_flags & CHARACTER_MODEL_ASTROMECH) != 0) {
+        model = 0x19;
+    } else if ((config->flags_094 & CHARACTER_OPTION_CAN_COMMUNICATE) != 0) {
+        model = 0xe;
+    }
+    if (model == 0x19) {
         scaling.z = object->player.communicate_blend * object->origin_scale;
         scaling.x = scaling.y = scaling.z;
         NuMtxSetScale(&matrix, &scaling);
@@ -2505,11 +2510,7 @@ extern "C" void ParaphernaliaCommunicate(GAMEOBJECT *object, i32 reflection) {
         if (object->ground_layer == 9 && matrix.m31 < object->water_height) {
             matrix.m31 = object->water_height;
         }
-        model = 0x19;
     } else {
-        if ((config->flags_094 & CHARACTER_OPTION_CAN_COMMUNICATE) != 0) {
-            model = 0xe;
-        }
         matrix = object->player.locator_matrices[locator];
         if (object->player.communicate_blend != 1.0f) {
             blend_scaling.z = object->player.communicate_blend;
