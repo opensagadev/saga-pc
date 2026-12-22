@@ -1978,7 +1978,7 @@ static void WalkerDelayedKill(GAMEOBJECT *object) {
 
 void TakeHitCode(GAMEOBJECT *object) {
     i32 active = 0;
-    i32 mode;
+    i32 mode = 0;
     i32 coins;
     i32 hearts;
     i16 animation = object->player.context_animation;
@@ -1991,53 +1991,32 @@ void TakeHitCode(GAMEOBJECT *object) {
     switch (object->player.character_context) {
         case CHARACTER_CONTEXT_DIE_AIR:
             if (!active) {
-                return;
+                break;
             }
             timer = object->player.context_timer + FRAMETIME;
             object->player.context_timer = timer;
-            if (!(timer >= object->player.context_duration)) {
-                if (!(timer > 0.5f)) {
-                    return;
-                }
-                if (!(object->player.reset_velocity.y < 0.0f && object->ground_flags != 0)) {
-                    if (object->contact_count == 0) {
-                        return;
-                    }
-                    if (!(object->terrain_impact_speed > (timer / object->player.context_duration * -0.8f) + 0.8f)) {
-                        return;
-                    }
+            if (timer >= object->player.context_duration) {
+                mode = 2;
+            } else if (timer > 0.5f) {
+                if (object->player.reset_velocity.y < 0.0f && object->ground_flags != 0) {
+                    mode = 2;
+                } else if (object->contact_count != 0 &&
+                           object->terrain_impact_speed > (timer / object->player.context_duration * -0.8f) + 0.8f) {
+                    mode = 2;
                 }
             }
-            mode = 2;
-            if (Arcade != 0 && (object->player.hit_variant == 0 || object->player.hit_variant == 1)) {
+            if (mode != 0 && Arcade != 0 && (object->player.hit_variant == 0 || object->player.hit_variant == 1)) {
                 Arcade_Kill(object->player.hit_variant, object->player_index);
             }
-        kill_object:
-            KillParts(object, -1, -1, 1, 0.0f, mode == 2, NULL);
-            KillGameObject(object, KILL_REASON_KILLED, 0);
-            coins = 0;
-            if (object->player_index != -1) {
-                return;
-            }
-            if (BonusArea != 0) {
-                coins = (u16)object->character_data->game_character->coin_value;
-            } else if (Cheat_IsOn(0x10) != 0) {
-                coins = 350;
-            }
-            hearts = ReleaseHearts();
-            if (coins > 0 || hearts != 0) {
-                AddPickups(coins, hearts, 0, 0, &object->collision_position, NULL, 2.0f, -1, 1.0f, 2000000.0f, NULL,
-                           BonusArea == 0 && coins < 2500, BonusArea != 0);
-            }
-            return;
+            break;
         case CHARACTER_CONTEXT_STUNNED:
             if (!active) {
-                return;
+                break;
             }
             timer = object->player.context_timer - FRAMETIME;
             object->player.context_timer = timer;
-            if (timer > 0.0f) {
-                return;
+            if (!(timer <= 0.0f)) {
+                break;
             }
             switch (object->player.context_phase) {
                 case 0:
@@ -2045,11 +2024,11 @@ void TakeHitCode(GAMEOBJECT *object) {
                     object->player.flags_e24 |= APIOBJECT_BOLTS_PASS;
                     if (animation == ACTION_STUN_DIE) {
                         mode = 1;
-                        goto kill_object;
+                        break;
                     }
                     if (animation == ACTION_TAKEHIT) {
                         object->player.character_context = CHARACTER_CONTEXT_NONE;
-                        return;
+                        break;
                     }
                     if (animation == ACTION_STUN) {
                         object->player.context_animation = ACTION_STUNNED;
@@ -2058,30 +2037,48 @@ void TakeHitCode(GAMEOBJECT *object) {
                     } else {
                         object->player.context_animation = animation == ACTION_STUN3 ? 0xac : 1;
                     }
-                    animation = object->player.context_animation;
                     object->player.context_phase = 1;
-                    if (object->character_model->model_data_b[animation] != NULL &&
-                        (object->character_model->animation_configs[animation]->flags & CHARANIM_CYCLE) == 0) {
-                        object->player.context_timer = AnimDuration(object->id, animation, 0.0f, 0.0f, 1);
+                    if (object->character_model->model_data_b[object->player.context_animation] != NULL &&
+                        (object->character_model->animation_configs[object->player.context_animation]->flags & CHARANIM_CYCLE) == 0) {
+                        object->player.context_timer = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1);
                     } else {
                         object->player.context_timer = object->player.context_hover_target_y;
                     }
-                    return;
+                    break;
                 case 1:
                     object->player.character_context = CHARACTER_CONTEXT_NONE;
-                    return;
+                    break;
             }
-            return;
+            break;
         case CHARACTER_CONTEXT_TAKE_HIT:
             if (!active) {
-                return;
+                break;
             }
             timer = object->player.context_timer - FRAMETIME;
             object->player.context_timer = timer;
             if (timer <= 0.0f) {
                 object->player.character_context = CHARACTER_CONTEXT_NONE;
             }
-            return;
+            break;
+    }
+    if (mode == 0) {
+        return;
+    }
+    KillParts(object, -1, -1, 1, 0.0f, mode == 2, NULL);
+    KillGameObject(object, KILL_REASON_KILLED, 0);
+    coins = 0;
+    if (object->player_index != -1) {
+        return;
+    }
+    if (BonusArea != 0) {
+        coins = (u16)object->character_data->game_character->coin_value;
+    } else if (Cheat_IsOn(0x10) != 0) {
+        coins = 350;
+    }
+    hearts = ReleaseHearts();
+    if (coins > 0 || hearts != 0) {
+        AddPickups(coins, hearts, 0, 0, &object->collision_position, NULL, 2.0f, -1, 1.0f, 2000000.0f, NULL, BonusArea == 0 && coins < 2500,
+                   BonusArea != 0);
     }
 }
 
