@@ -1014,6 +1014,22 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   (`s->n--`, `if (d->references > 1) d->references--;`, even when kept in a register) or of a stack
   parameter (`return x - 1;` with `x` a parameter) gives `add reg, -1`; `local - 1`, `--local`,
   `local -= 1`, `field - 1` into a local, a global decrement and an inlined helper all give `sub reg, 1`.
+- Retail compares against `st(n)` (`fcomp st(5)`) through several loops where ours reads `[esp+N]`, and the
+  six values lie apart in retail's frame: they are plain `f32` locals. A struct local reached through a
+  pointer (`Bounds *const scan = &bounds;`) is address-taken and never goes onto the x87 stack
+  (`NewScanHandelFull`, 65.2 -> 98.0 together with the next two).
+- A tested flag laid out as `mov eax, [p]; and eax, 2; test eax, eax; je` in one arm and `test byte [p], 1;
+  jne` in the other is a flag local set in both arms and tested once: `i32 visible = 1; if (p != NULL) { if
+  (backed) visible = *p & 2; else if ((*p & 1) == 0) visible = 0; } if (visible) {...}`. A `?:` of the two
+  masks in the condition gives `and; jmp; and; test`. With the flag form the guarded loop body moved behind
+  the function's `ret`, as in retail (`NewScanHandelFull`, the same test as in `NewScan`).
+- The six `local_*` values of two sibling loops that use the same six slots in retail, and an index and
+  pointer that keep their slot from one loop to the next, are one function-scope variable each
+  (`NewScanHandelFull`: frame 0x70 with retail's sharing for all but two values).
+- A rolled count-down loop `sub r, 1; jne` behind `cmp first, end; jge; sub end, first` where the plain
+  `for (i = first; i < end; ++i)` unrolls x4: `if (first < end) { count = end - first; i = first; do {...;
+  ++i; } while (--count != 0); }` (`NewScanHandelFull` wall loop; `ScanWallSplineTerrain` has the same loop
+  unrolled in retail, so there the `for` is right).
 
 ## Unexplained
 

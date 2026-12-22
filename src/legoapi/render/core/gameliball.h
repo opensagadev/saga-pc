@@ -215,17 +215,7 @@ typedef union TERRAIN_FLOAT_BITS {
     f32 value;
     u32 bits;
 } TERRAIN_FLOAT_BITS;
-typedef struct TerrainScanBounds TerrainScanBounds;
 typedef struct TerrainScanWriter TerrainScanWriter;
-
-struct TerrainScanBounds {
-    f32 min_x;
-    f32 min_y;
-    f32 min_z;
-    f32 max_x;
-    f32 max_y;
-    f32 max_z;
-};
 
 typedef struct music_playback_s { // size 0x24
     i16 state;                    // 0x00
