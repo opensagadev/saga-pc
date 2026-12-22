@@ -10496,17 +10496,7 @@ i32 CursorTool::Process(EdInputContext &input) {
 }
 
 void ClassEditor::Process(EdInputContext &input) {
-    if (snap_mode == 1) {
-        snap_ray.x = 0.0f;
-        snap_ray.y = -1000.0f;
-        snap_ray.z = 0.0f;
-    }
-    if (snap_mode == 2) {
-        snap_ray.x = input.ray_direction.x;
-        snap_ray.y = input.ray_direction.y;
-        snap_ray.z = input.ray_direction.z;
-        snap_ray.w = input.ray_direction.w;
-    }
+    UpdateSnapRay(input.ray_direction);
     UpdateSelectedObjects(input);
     UpdateClassFilter(input);
     if (menu != NULL) {
@@ -10515,9 +10505,9 @@ void ClassEditor::Process(EdInputContext &input) {
         NuFntSet(EdLevelFnt);
         NuFntScale(EdLevelFntScale, EdLevelFntScale);
         eduiMenuProcess(menu, input.delta_time, input.pad);
-        if (menu != NULL) {
-            return;
-        }
+    }
+    if (menu != NULL) {
+        return;
     }
     if (input.GetHold(13) != 0.0f) {
         return;
@@ -10564,8 +10554,10 @@ void ClassEditor::Process(EdInputContext &input) {
     if (input.GetPress(10) != 0.0f) {
         ViewSelected();
     }
-    for (ClassObjectListEntry *entry = selected_objects.first; entry != NULL; entry = entry->Next()) {
+    ClassObjectListEntry *entry = selected_objects.first;
+    while (entry != NULL) {
         theRegistry.ClassIFaceProcess(entry->ed_class, entry->object, input);
+        entry = entry->Next();
     }
     if (input.GetPress(39) != 0.0f) {
         VuVec position;
