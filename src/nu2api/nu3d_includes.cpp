@@ -4075,13 +4075,11 @@ extern "C" {
     }
 
     f32 NuAnimCurve2CalcValEx(DWA_CURVE_CELL *curve, NUANIM_TIME2 *time, u32 format) {
-        PCCurveBlock *block;
         u32 *key_mask;
         const u8 *key_bytes;
         i32 key = 0;
         i32 key_offset;
-        block = (PCCurveBlock *)curve->encoded;
-        key_mask = block->chunk_bits + time->chunk;
+        key_mask = curve->encoded->chunk_bits + time->chunk;
         if (format == NUANIMCURVE2_BITS) {
             i32 shift = (i32)NuFloor(time->time_offset) - 1;
             return (f32)((*key_mask >> shift) & 1);
@@ -4103,10 +4101,10 @@ extern "C" {
                       NuAnimDataBitCount[key_bytes[1]] + NuAnimDataBitCount[key_bytes[0]];
                 break;
         }
-        key_offset = block->chunk_starts[time->chunk];
+        key_offset = curve->encoded->chunk_starts[time->chunk];
         switch (format) {
             case NUANIMCURVE2_FULL: {
-                PCCurveFullKey *first = &block->values.full[key + key_offset - 1];
+                PCCurveFullKey *first = &curve->encoded->values.full[key + key_offset - 1];
                 f32 t = (time->time - first[0].frame) * first[0].inverse_duration;
                 f32 span = first[1].frame - first[0].frame;
                 f32 tangent0 = first[0].tangent * span;
@@ -4117,7 +4115,7 @@ extern "C" {
                 return (coefficient * t + tangent0) * t + first[0].value;
             }
             case NUANIMCURVE2_PACKED6: {
-                PCCurvePacked6 *data = block->values.packed6;
+                PCCurvePacked6 *data = curve->encoded->values.packed6;
                 f32 tangent_scale = data->tangent_scale;
                 f32 value_scale = data->value_scale;
                 f32 value_offset = data->value_offset;
@@ -4135,66 +4133,55 @@ extern "C" {
                 return (coefficient * t + tangent0) * t + value0;
             }
             case NUANIMCURVE2_SCALED4: {
-                PCCurveScaled4 *data = block->values.scaled4;
+                PCCurveScaled4 *data = curve->encoded->values.scaled4;
+                PCCurvePacked4Key *first = &data->keys[key + key_offset - 1];
+                PCCurvePacked4Key *next = first + 1;
                 f32 tangent_scale = data->tangent_scale;
                 f32 value_scale = data->value_scale;
                 f32 value_offset = data->value_offset;
                 f32 time_scale = data->time_scale;
-                PCCurvePacked4Key *first = &data->keys[key + key_offset - 1];
-                f32 first_time = (f32)first[0].frame * time_scale;
-                f32 next_time = (f32)first[1].frame * time_scale;
+                f32 first_time = (f32)first->frame * time_scale;
+                f32 next_time = (f32)next->frame * time_scale;
                 f32 span;
-                f32 tangent0;
-                f32 tangent1;
-                f32 value0;
-                f32 value1;
                 f32 inverse_span;
-                f32 t;
-                f32 coefficient;
                 if (next_time == first_time) {
                     next_time = first_time + 1.0f;
                 }
                 span = next_time - first_time;
-                tangent0 = (f32)first[0].tangent * tangent_scale * span;
-                tangent1 = (f32)first[1].tangent * tangent_scale * span;
-                value0 = (f32)first[0].value * value_scale + value_offset;
-                value1 = (f32)first[1].value * value_scale + value_offset;
                 inverse_span = 1.0f / span;
-                t = ((time->time - 1.0f) - first_time) * inverse_span;
-                coefficient = (((value0 - value1) * 2.0 + tangent0 + tangent1) * t - (value0 - value1) * 3.0) - tangent0 * 2.0 - tangent1;
+                f32 tangent0 = (f32)first->tangent * tangent_scale * span;
+                f32 tangent1 = (f32)next->tangent * tangent_scale * span;
+                f32 value0 = (f32)first->value * value_scale + value_offset;
+                f32 value1 = (f32)next->value * value_scale + value_offset;
+                f32 t = ((time->time - 1.0f) - first_time) * inverse_span;
+                f32 coefficient =
+                    (((value0 - value1) * 2.0 + tangent0 + tangent1) * t - (value0 - value1) * 3.0) - tangent0 * 2.0 - tangent1;
                 return (coefficient * t + tangent0) * t + value0;
             }
             case NUANIMCURVE2_PACKED4: {
-                PCCurvePacked4 *data = block->values.packed4;
-                PCCurvePacked4Key *first = &data->keys[key + key_offset - 1];
-                f32 first_time = (f32)first[0].frame;
-                f32 span = (f32)first[1].frame - first_time;
+                PCCurvePacked4Key *first = &curve->encoded->values.packed4->keys[key + key_offset - 1];
+                PCCurvePacked4Key *next = first + 1;
+                f32 first_time = (f32)first->frame;
+                f32 span = (f32)next->frame - first_time;
                 f32 inverse_span;
-                f32 tangent_scale;
-                f32 value_scale;
-                f32 tangent0;
-                f32 tangent1;
-                f32 value0;
-                f32 value1;
-                f32 t;
-                f32 coefficient;
                 if (span == 0.0f) {
                     inverse_span = 0.0f;
                 } else {
                     inverse_span = 1.0f / span;
                 }
-                tangent_scale = data->tangent_scale;
-                value_scale = data->value_scale;
-                tangent0 = (f32)first[0].tangent * tangent_scale * span;
-                tangent1 = (f32)first[1].tangent * tangent_scale * span;
-                value0 = (f32)first[0].value * value_scale;
-                value1 = (f32)first[1].value * value_scale;
-                t = ((time->time - 1.0f) - first_time) * inverse_span;
-                coefficient = (((value0 - value1) * 2.0 + tangent0 + tangent1) * t - (value0 - value1) * 3.0) - tangent0 * 2.0 - tangent1;
+                f32 tangent_scale = curve->encoded->values.packed4->tangent_scale;
+                f32 value_scale = curve->encoded->values.packed4->value_scale;
+                f32 tangent0 = (f32)first->tangent * tangent_scale * span;
+                f32 tangent1 = (f32)next->tangent * tangent_scale * span;
+                f32 value0 = (f32)first->value * value_scale;
+                f32 value1 = (f32)next->value * value_scale;
+                f32 t = ((time->time - 1.0f) - first_time) * inverse_span;
+                f32 coefficient =
+                    (((value0 - value1) * 2.0 + tangent0 + tangent1) * t - (value0 - value1) * 3.0) - tangent0 * 2.0 - tangent1;
                 return (coefficient * t + tangent0) * t + value0;
             }
             case NUANIMCURVE2_STEP:
-                return block->values.step[key + key_offset - 1].value;
+                return curve->encoded->values.step[key + key_offset - 1].value;
             case NUANIMCURVE2_CONSTANT:
                 return 0.0f;
             default:
@@ -6252,7 +6239,7 @@ extern "C" {
         quarter = whole_key & 3;
         stride = anim->key_stride;
         types = anim->curve_types;
-        force_zero = (u8 *)(types + anim->node_count * curve_count);
+        force_zero = (u8 *)(types + anim->curve_count * anim->node_count);
         scale_min = anim->scale_min;
         constants = anim->constants;
         curve_constants = (u16 *)constants + anim->constant_index - 16;

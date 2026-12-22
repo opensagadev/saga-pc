@@ -154,7 +154,7 @@ typedef struct ANI3_HEADER {  // size 0x3c
 
 typedef union DWA_CURVE_CELL { // size 0x4
     f32 constant;
-    void *encoded;
+    struct PCCurveBlock *encoded;
 } DWA_CURVE_CELL;
 
 typedef struct NUANIM_TIME2 { // size 0x18
