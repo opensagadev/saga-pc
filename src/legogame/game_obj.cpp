@@ -2014,31 +2014,26 @@ void UpdateGameObjects(WORLDINFO *world) {
     NUVEC position;
     ADD_GAME_MESSAGE message;
     i32 i;
-    i32 setting;
+    i32 step;
     GAMEOBJECT *object;
     u32 interval;
     f32 distance;
-    i32 tier;
     f32 frame_time;
-    f32 flicker_decay;
-    f32 vertical_displacement;
-    f32 vertical_velocity;
-    f32 elapsed;
+    f32 value;
     i32 lighting_start;
     GAMEOBJECT *dagobah_luke;
     NUVEC offset;
     i32 yoda_proximity;
-    f32 target;
     i32 result;
     Hub_PadSpeed[0] = Hub_PadSpeed[1] = 0.0f;
     SetPlayer();
     AIFireIntervalMul = 1.0f;
     CarWashHack = NULL;
     if (Cheat_IsOn(0x2c) != 0) {
-        setting = adtab[adaptivedifficulty.level][3];
-        if (setting == 1) {
+        step = adtab[adaptivedifficulty.level][3];
+        if (step == 1) {
             AIFireIntervalMul = (f64)AIFireIntervalMul * 0.5;
-        } else if (setting == -1) {
+        } else if (step == -1) {
             AIFireIntervalMul = (f64)AIFireIntervalMul * 2.0;
         }
     }
@@ -2058,46 +2053,39 @@ void UpdateGameObjects(WORLDINFO *world) {
         interval = 1;
         if (timebase_updates != 0 && object->creature) {
             if ((object->portal_flags & APIOBJECT_BOSS) != 0 || (APIOBJECT_NO_TIME_BASED_UPDATE & object->flags_ef4) != 0 ||
-                (CInfo[object->player.character_context].flags & 0x200) != 0 || object->supporting_platform_id != -1 ||
-                (object->player.rider != NULL && object->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER)) {
-                object->flags_ef4 |= APIOBJECT_AI_EVERY_FRAME;
+                (CInfo[object->player.character_context].flags & 0x200) != 0 || object->supporting_platform_id != -1) {
+                interval = 1;
+            } else if (object->player.rider != NULL && object->player.character_context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER) {
                 interval = 1;
             } else if (Technos_FindControllingTechno(object) != NULL) {
-                object->flags_ef4 |= APIOBJECT_AI_EVERY_FRAME;
                 interval = 1;
             } else if (object->active_trigger_set != NULL && (object->active_trigger_set->flags & 2) != 0) {
-                object->flags_ef4 |= APIOBJECT_AI_EVERY_FRAME;
                 interval = 1;
             } else if (object->ai_packet.group != NULL && (object->ai_packet.group->flags & AIGROUP_FORMATION) != 0) {
-                object->flags_ef4 |= APIOBJECT_AI_EVERY_FRAME;
                 interval = 1;
             } else if (world->rooms_visible_ptr[object->portal_room] == 0 || object->model_draw_result == 0) {
                 interval = 10;
-                object->flags_ef4 &= ~APIOBJECT_AI_EVERY_FRAME;
             } else if (object->ground_flags == 0) {
-                object->flags_ef4 |= APIOBJECT_AI_EVERY_FRAME;
                 interval = 1;
             } else {
                 distance = NuVecDistSqr(&object->collision_position, &GameCam->position, &offset);
-                for (tier = 0; tier < 4; ++tier) {
-                    if (object->character_data->game_character->ai_update_intervals[tier] == 0) {
+                for (step = 0; step < 4; ++step) {
+                    if (object->character_data->game_character->ai_update_intervals[step] == 0) {
                         break;
                     }
-                    if (object->character_data->game_character->ai_update_distances[tier] *
-                            object->character_data->game_character->ai_update_distances[tier] <
+                    if (object->character_data->game_character->ai_update_distances[step] *
+                            object->character_data->game_character->ai_update_distances[step] <
                         distance) {
-                        interval = object->character_data->game_character->ai_update_intervals[tier];
+                        interval = object->character_data->game_character->ai_update_intervals[step];
                         break;
                     }
-                }
-                if (interval == 1) {
-                    object->flags_ef4 |= APIOBJECT_AI_EVERY_FRAME;
-                } else {
-                    object->flags_ef4 &= ~APIOBJECT_AI_EVERY_FRAME;
                 }
             }
-        } else {
+        }
+        if (interval == 1) {
             object->flags_ef4 |= APIOBJECT_AI_EVERY_FRAME;
+        } else {
+            object->flags_ef4 &= ~APIOBJECT_AI_EVERY_FRAME;
         }
         if (((u32)object->object_id + GameTimer.update_count) % interval == 0) {
             object->flags_ef4 |= APIOBJECT_AI_UPDATE_NOW;
@@ -2119,9 +2107,8 @@ void UpdateGameObjects(WORLDINFO *world) {
             continue;
         }
         object->in_jump_context = object->player.character_context == CHARACTER_CONTEXT_JUMP;
-        flicker_decay = object->vehicle_hit_timer - FRAMETIME;
-        object->vehicle_hit_timer = flicker_decay;
-        if (flicker_decay < -1.0f) {
+        object->vehicle_hit_timer -= FRAMETIME;
+        if (object->vehicle_hit_timer < -1.0f) {
             SetFlicker(object, 0.0f);
         }
         if (object->player.shield_timer > 0.0f) {
@@ -2192,16 +2179,16 @@ void UpdateGameObjects(WORLDINFO *world) {
             RegenerateHearts(object);
         }
         object->flags_ef4 &= ~0x10000000u;
-        flicker_decay = 1.0f;
+        value = 1.0f;
         if (object->vehicle_hit_timer > 0.0f && (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && Cheat_IsOn(0x2c) != 0) {
-            setting = adtab[adaptivedifficulty.level][2];
-            if (setting == 1) {
-                flicker_decay = 2.0f;
-            } else if (setting == -1) {
-                flicker_decay = 0.5f;
+            step = adtab[adaptivedifficulty.level][2];
+            if (step == 1) {
+                value = 2.0f;
+            } else if (step == -1) {
+                value = 0.5f;
             }
         }
-        object->vehicle_hit_timer -= FRAMETIME * flicker_decay;
+        object->vehicle_hit_timer -= FRAMETIME * value;
         if (object->vehicle_hit_timer < -1.0f) {
             SetFlicker(object, 0.0f);
         }
@@ -2256,10 +2243,7 @@ void UpdateGameObjects(WORLDINFO *world) {
 
                 object->ai_update_position = object->position;
 
-                vertical_displacement = object->position.y - object->start_position.y;
-                elapsed = object->ai_elapsed_time;
-                vertical_velocity = GameObjFdiv(vertical_displacement, elapsed);
-                object->ai_vertical_velocity = vertical_velocity;
+                object->ai_vertical_velocity = GameObjFdiv(object->position.y - object->start_position.y, object->ai_elapsed_time);
                 FRAMETIME = frame_time;
             } else {
                 PreResetCode(object);
@@ -2323,10 +2307,7 @@ void UpdateGameObjects(WORLDINFO *world) {
         }
         TerrainPlayer(object);
         object->ai_update_position = object->position;
-        vertical_displacement = object->position.y - object->start_position.y;
-        elapsed = object->ai_elapsed_time;
-        vertical_velocity = GameObjFdiv(vertical_displacement, elapsed);
-        object->ai_vertical_velocity = vertical_velocity;
+        object->ai_vertical_velocity = GameObjFdiv(object->position.y - object->start_position.y, object->ai_elapsed_time);
         AnimatePlayer(object);
         object->context_target_position = NULL;
         if (VehicleArea != 0 || (object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0) {
@@ -2422,13 +2403,13 @@ void UpdateGameObjects(WORLDINFO *world) {
                 yoda_proximity = TakeOverYodaSeekDistanceHack(object, dagobah_luke, &offset);
             }
             if ((object->player.flags_e20 & 0x80000000) != 0) {
-                target = 1.0f;
+                value = 1.0f;
             } else if (yoda_proximity != 0) {
-                target = 1.0f;
+                value = 1.0f;
             } else {
-                target = 0.0f;
+                value = 0.0f;
             }
-            object->player.arrow_blend = SeekLinearF(object->player.arrow_blend, target, FRAMETIME + FRAMETIME);
+            object->player.arrow_blend = SeekLinearF(object->player.arrow_blend, value, FRAMETIME + FRAMETIME);
             if (object->model_draw_result == 0) {
                 continue;
             }
@@ -2438,32 +2419,31 @@ void UpdateGameObjects(WORLDINFO *world) {
             if (object->player.arrow_blend > 0.0f) {
                 char text[128];
                 i32 joint = object->character_data->game_character->ride_locator;
-                f32 height;
-                f32 amplitude;
+                f32 arrow_offset;
                 u16 base;
                 if (joint != -1 && object->character_model->points_of_interest[joint] != NULL) {
                     position = object->player.locator_matrices[joint].translation;
                 } else {
                     position = object->upper_position;
                 }
-                height = object->bounds_half_height * 0.5;
-                if (height < (f64)0.21f) {
-                    height = 0.21f;
+                arrow_offset = object->bounds_half_height * 0.5;
+                if (arrow_offset < (f64)0.21f) {
+                    arrow_offset = 0.21f;
                 }
-                position.y = position.y + height;
-                amplitude = object->bounds_radius * 0.05f;
+                position.y = position.y + arrow_offset;
+                arrow_offset = object->bounds_radius * 0.05f;
                 base = (u8)(object->object_id & 7);
                 base <<= 13;
                 position.x =
-                    NuTrigTable[((base + (u16)(i32)(NuFmod(GameTimer.time_elapsed, 1.5f) / 1.5 * 65536.0)) >> 1) & 0x7fff] * amplitude +
+                    NuTrigTable[((base + (u16)(i32)(NuFmod(GameTimer.time_elapsed, 1.5f) / 1.5 * 65536.0)) >> 1) & 0x7fff] * arrow_offset +
                     position.x;
                 position.y =
                     NuTrigTable[((base + (u16)(i32)(NuFmod(GameTimer.time_elapsed, 1.174f) / (f64)1.174f * 65536.0)) >> 1) & 0x7fff] *
-                        (amplitude * 0.75) +
+                        (arrow_offset * 0.75) +
                     position.y;
                 position.z =
                     NuTrigTable[((base + (u16)(i32)(NuFmod(GameTimer.time_elapsed, 1.259f) / (f64)1.259f * 65536.0)) >> 1) & 0x7fff] *
-                        amplitude +
+                        arrow_offset +
                     position.z;
                 NuStrCpy(text, TagAsciiDown);
                 message = AddGameMsg_Default;
