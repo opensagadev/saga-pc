@@ -3107,10 +3107,21 @@ void AIScriptSetLevelPath(char *path) {
 }
 
 void AISysProcess(AISYS *system, APIOBJECT *player_1, APIOBJECT *player_2) {
-    i32 index;
+    AIGROUP *group;
+    AIANTINODE *antinode;
     AILOCATOR *locator;
-    NUVEC forward = {0.0f, 0.0f, 1.0f};
+    AIPATHNODE *start;
+    AIPATHNODE *end;
+    i32 index;
+    NUMTX *draw_matrix;
     NUVEC rotated;
+    NUVEC forward = {0.0f, 0.0f, 1.0f};
+    NUVEC delta;
+    NUVEC direction;
+    NUVEC offset;
+    f32 radius;
+    f32 direction_x;
+    i32 path_angle;
     if (system == NULL) {
         return;
     }
@@ -3118,8 +3129,7 @@ void AISysProcess(AISYS *system, APIOBJECT *player_1, APIOBJECT *player_2) {
     system->player_2 = player_2;
     for (index = 0; index < system->antinode_count + 64; ++index) {
         i32 antinode_count = system->antinode_count;
-        AIANTINODE *antinode = index < antinode_count ? &system->antinodes[index] : &dynamic_antinodes[index - antinode_count];
-        NUMTX *draw_matrix;
+        antinode = index < antinode_count ? &system->antinodes[index] : &dynamic_antinodes[index - antinode_count];
         if (antinode->has_special == 0) {
             continue;
         }
@@ -3143,14 +3153,8 @@ void AISysProcess(AISYS *system, APIOBJECT *player_1, APIOBJECT *player_2) {
     for (index = 0; index < system->locator_count; ++index, ++locator) {
         if ((locator->path_info.path->nodes[locator->path_info.connection->node_indices[0]].runtime_flags & 0x02) != 0 ||
             (locator->path_info.path->nodes[locator->path_info.connection->node_indices[1]].runtime_flags & 0x02) != 0) {
-            AIPATHNODE *end = &locator->path_info.path->nodes[locator->path_info.connection->node_indices[1]];
-            AIPATHNODE *start = &locator->path_info.path->nodes[locator->path_info.connection->node_indices[0]];
-            NUVEC delta;
-            NUVEC direction;
-            NUVEC offset;
-            f32 radius;
-            f32 direction_x;
-            i32 path_angle;
+            start = &locator->path_info.path->nodes[locator->path_info.connection->node_indices[0]];
+            end = &locator->path_info.path->nodes[locator->path_info.connection->node_indices[1]];
             NuVecSub(&delta, &end->position, &start->position);
             NuVecNorm(&direction, &delta);
             if (locator->path_info.distance > 1.0f) {
@@ -3173,7 +3177,7 @@ void AISysProcess(AISYS *system, APIOBJECT *player_1, APIOBJECT *player_2) {
         }
     }
     for (index = 0; index < 16; ++index) {
-        AIGROUP *group = &system->groups[index];
+        group = &system->groups[index];
         if ((group->flags & AIGROUP_IN_USE) != 0) {
             if (group->member_is_alive != 0) {
                 group->flags &= ~AIGROUP_ALL_DEAD;
