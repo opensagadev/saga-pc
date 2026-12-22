@@ -524,9 +524,9 @@ extern "C" {
                     p->flags_word |= STATUSPACKET_SUPER_BONUS_MODE;
                 }
             } else {
-                episode = -1;
                 p->area = NULL;
                 p->episode = NULL;
+                episode = -1;
                 p->chapter = -1;
             }
             if (p->init_callback(world, p) != 0) {
