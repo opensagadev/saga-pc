@@ -92,6 +92,7 @@
 #include "nu2api/nuwater_PC.h"
 #include "nu2api/nuwin32/d3dApiCalls.h"
 #include "nu2api/nuwin32/d3dCalls.h"
+#include "nu2api/nu3d/nushaderobject_access.h"
 #include "nu2api/nuwin32/d3dCore.h"
 #include "nu2api/nuwin32/pcapi.h"
 #include "nu2api/nuwin32/nu2api_windows.h"
@@ -1394,22 +1395,6 @@ extern "C" {
             }
         }
     }
-}
-
-static void PcShaderDecRefCount(NuShaderObject *shader) {
-    shader->ref_count--;
-}
-
-static i32 PcShaderGetMarker(NuShaderObject *shader) {
-    return shader->marker;
-}
-
-static void PcShaderSetMaterial(NuShaderObject *shader, NUMTL *material) {
-    PCShaderSetMaterialParameters(shader, material);
-}
-
-static i32 PCShaderObjectHasUniform(NuShaderObject *object, i32 uniform) {
-    return object->parameters[uniform].register_index >= 0;
 }
 
 extern "C" {
@@ -6083,12 +6068,12 @@ extern "C" {
         }
         if ((mtl->attribs.word2 & 0x800000) != 0 && mtl->display_list == NULL) {
             shader = NuShaderManagerRetrieveShader(&mtl->shader, mtl);
-            mtl->shader.shader_handles[0] = (i16)PcShaderGetMarker(shader);
+            mtl->shader.shader_handles[0] = (i16)NuShaderObjectGetMarker(shader);
         } else {
             shader = NuShaderManagerRetrieveShaderVariant(&mtl->shader, mtl, device->ShaderVariant16());
             variant = NuShaderManagerRetrieveShaderVariant(&mtl->shader, mtl, device->ShaderVariant1());
-            mtl->shader.shader_handles[0] = (i16)PcShaderGetMarker(shader);
-            mtl->shader.shader_handles[1] = (i16)PcShaderGetMarker(variant);
+            mtl->shader.shader_handles[0] = (i16)NuShaderObjectGetMarker(shader);
+            mtl->shader.shader_handles[1] = (i16)NuShaderObjectGetMarker(variant);
         }
         mtl->vertex_declaration = NuGetVertexDeclaration(mtl->shader.vertex_format);
         if (mtl->texture_id == 0) {
@@ -6807,7 +6792,7 @@ extern "C" {
         for (i = 0; i < scene->material_count; ++i, ++material) {
             for (j = 0; j < 2; ++j) {
                 if (material->shader.shader_handles[j] > 0) {
-                    PcShaderDecRefCount(PCShaderRecordFromHandle(material->shader.shader_handles[j]));
+                    NuShaderObjectDecRefCount(PCShaderRecordFromHandle(material->shader.shader_handles[j]));
                 }
             }
         }
@@ -9099,7 +9084,7 @@ extern "C" void NuDisplayListMaterial(void *arg) {
     u32 write_mask = ~shader->stage_flags & 8;
     PCDeviceBackend.SetColorWriteMask(write_mask >> 3, write_mask >> 3, 3);
     if (PCDeviceHardwareVertexProcessingPC != PC_SHADER_MODEL_3_0 && PCShaderCurrentObject() != NULL) {
-        if (PCShaderCurrentObject() != NULL && PCShaderObjectHasUniform(PCShaderCurrentObject(), SHADER_UNIFORM_VERTEX_GROUP_STATES)) {
+        if (PCShaderCurrentObject() != NULL && NuShaderObjectHasUniform(PCShaderCurrentObject(), SHADER_UNIFORM_VERTEX_GROUP_STATES)) {
             for (i32 i = 0; i < 32; ++i) {
                 NUVEC4 group;
                 group.x = 1.0f;
@@ -9125,7 +9110,7 @@ extern "C" void NuDisplayListShadowMaterial(void *data) {
     if (shader != NULL) {
         PcDisplaySetHandlerMaterial(material);
         if (!(material->shader.vertex_format & 0x300000) && material->display_list != NULL) {
-            PcShaderSetMaterial(shader, material);
+            NuShaderObjectSetMaterial(shader, material);
             NuShaderManagerBindShader(shader);
             PCDeviceSetVertexDeclaration(material->vertex_declaration);
         }

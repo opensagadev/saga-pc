@@ -27,6 +27,14 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+/* Releases a Direct3D object and clears the pointer to it. */
+template <class T> static void SafeRelease(T *&object) {
+    if (object != NULL) {
+        object->Release();
+        object = NULL;
+    }
+}
+
 void PC_SHADER_PARAMETER_LOCAL::SetClassValues(i32 first_element, i32 count, const f32 *values) {
     switch ((i32)(metadata << 4) >> 28) {
         case 1:
@@ -84,17 +92,9 @@ void PCShaderObjectInitHLSLPc(NuShaderObject *shader, const u32 *key, i32 index,
                                &vertex_constants);
     if (result != 0) {
         errors->GetBufferPointer();
-        if (vertex_code != NULL) {
-            vertex_code->Release();
-            vertex_code = NULL;
-        }
-        if (errors != NULL) {
-            errors->Release();
-            errors = NULL;
-        }
-        if (vertex_constants != NULL) {
-            vertex_constants->Release();
-        }
+        SafeRelease(vertex_code);
+        SafeRelease(errors);
+        SafeRelease(vertex_constants);
         return;
     }
     if (pixel_source != NULL) {
@@ -102,21 +102,10 @@ void PCShaderObjectInitHLSLPc(NuShaderObject *shader, const u32 *key, i32 index,
                                    &pixel_constants);
         if (result != 0) {
             errors->GetBufferPointer();
-            if (vertex_code != NULL) {
-                vertex_code->Release();
-                vertex_code = NULL;
-            }
-            if (pixel_code != NULL) {
-                pixel_code->Release();
-                pixel_code = NULL;
-            }
-            if (errors != NULL) {
-                errors->Release();
-                errors = NULL;
-            }
-            if (pixel_constants != NULL) {
-                pixel_constants->Release();
-            }
+            SafeRelease(vertex_code);
+            SafeRelease(pixel_code);
+            SafeRelease(errors);
+            SafeRelease(pixel_constants);
             /* Native failure tail skips releasing vertex_constants. */
             return;
         }
@@ -129,37 +118,16 @@ void PCShaderObjectInitHLSLPc(NuShaderObject *shader, const u32 *key, i32 index,
         PCDeviceCreatePixelShader((const DWORD *)pixel_code->GetBufferPointer(), &shader->pixel_shader);
     }
     PCShaderProbeHLSLConstants(shader, vertex_constants, pixel_constants);
-    if (vertex_code != NULL) {
-        vertex_code->Release();
-        vertex_code = NULL;
-    }
-    if (pixel_code != NULL) {
-        pixel_code->Release();
-        pixel_code = NULL;
-    }
-    if (errors != NULL) {
-        errors->Release();
-        errors = NULL;
-    }
-    if (vertex_constants != NULL) {
-        vertex_constants->Release();
-        vertex_constants = NULL;
-    }
-    if (pixel_constants != NULL) {
-        pixel_constants->Release();
-        pixel_constants = NULL;
-    }
+    SafeRelease(vertex_code);
+    SafeRelease(pixel_code);
+    SafeRelease(errors);
+    SafeRelease(vertex_constants);
+    SafeRelease(pixel_constants);
 }
 
 void PCShaderNativeUnInit(NuShaderObject *shader) {
-    if (shader->vertex_shader != NULL) {
-        shader->vertex_shader->Release();
-        shader->vertex_shader = NULL;
-    }
-    if (shader->pixel_shader != NULL) {
-        shader->pixel_shader->Release();
-        shader->pixel_shader = NULL;
-    }
+    SafeRelease(shader->vertex_shader);
+    SafeRelease(shader->pixel_shader);
     NuShaderObjectUnInit(shader);
 }
 

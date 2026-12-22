@@ -80,19 +80,6 @@ extern "C" void fun_00741180() {
 extern "C" void fun_00741200() {
 }
 
-void NuShaderObject::ShaderUnInit() {
-    PCShaderNativeUnInit(this);
-}
-
-bool NuShaderObject::HasMarker() const {
-    return marker >= 0;
-}
-
-void NuShaderObject::BindShaders() {
-    PCDeviceSetVertexShader(vertex_shader);
-    PCDeviceSetPixelShader(pixel_shader);
-}
-
 extern "C" void fun_00741290() {
 }
 
@@ -100,20 +87,4 @@ VirtualStackAllocator::~VirtualStackAllocator() {
     if (owns_memory != 0 && base != NULL) {
         delete[] base;
     }
-}
-
-void NuShaderObject::IncRefCount() {
-    ref_count++;
-}
-
-void NuShaderObject::DecRefCount() {
-    ref_count--;
-}
-
-i32 NuShaderObject::GetRefCount() const {
-    return ref_count;
-}
-
-u32 *NuShaderObject::GetKeyAddress() {
-    return &key;
 }

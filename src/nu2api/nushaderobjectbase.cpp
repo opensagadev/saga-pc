@@ -1,5 +1,6 @@
 #include "gameapi/edtools/edui.h"
 #include "nu2api/nu3d/ShaderManager.h"
+#include "nu2api/nu3d/ShaderObjectKey.h"
 #include "nu2api/nu3d/nucamera.h"
 #include "nu2api/nu3d/nushader.h"
 #include "nu2api/nu3d/nushaderobject.h"
@@ -12,6 +13,7 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/nuvec4.h"
 #include "nu2api/nuwin32/d3dCalls.h"
+#include "nu2api/nu3d/nushaderobject_access.h"
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
@@ -24,7 +26,7 @@ extern "C" {
         shader->marker = -1;
         shader->ref_count = 0;
         shader->base_state = 0;
-        shader->key = 0;
+        ClearKey(&shader->key);
     }
 
     void NuShaderObjectBaseDestroy(NuShaderObject *shader) {
@@ -59,7 +61,7 @@ extern "C" {
 }
 
 extern "C" void NuShaderObjectBaseUpdateWaterTable(NuShaderObject *shader, NUMTL *material) {
-    if (shader->parameters[23].register_index < 0) {
+    if (!NuShaderObjectHasUniform(shader, SHADER_UNIFORM_WATER_TABLE)) {
         return;
     }
     NUVEC scale = {0.5f, 0.5f, 0.5f};

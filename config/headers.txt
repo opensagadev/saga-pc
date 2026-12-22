@@ -301,6 +301,7 @@ nu2api/nu3d/nushader_internal.h
 nu2api/nu3d/nushader_plain.h
 nu2api/nu3d/nushadermanager_gen.h
 nu2api/nu3d/nushaderobject.h
+nu2api/nu3d/nushaderobject_access.h
 nu2api/nu3d/nushaderobjectbase.h
 nu2api/nu3d/nuspecial_internal.h
 nu2api/nu3d/nuspline.h

@@ -11,6 +11,7 @@
 #include "nu2api/nu3d/shaderSemantics.h"
 #include "nu2api/numath/numtx.h"
 #include "nu2api/nuwin32/d3dCalls.h"
+#include "nu2api/nu3d/nushaderobject_access.h"
 #include "nu2api/nuwin32/d3dCore.h"
 #include "nu2api/nuwin32/pcapi.h"
 #include <string.h>
@@ -22,19 +23,20 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 /* Builds (or rebuilds in place) the shader object for a precompiled key. */
 void ShaderManagerHLSL::BuildPrecompiledShader(PC_SHADER_LAYER_WORD layers, const char *vertex_text, i32 vertex_length,
                                                const char *pixel_text, i32 pixel_length) {
-    u32 key = 0;
+    u32 key;
+    ClearKey(&key);
     NuShaderObjectKeyGenerate4(&key, layers);
     NuShaderObject *shader = NULL;
     for (i32 i = 0; i < 400; i++) {
-        if (key == slots[i].key) {
+        if (KeysEqual(&key, slots[i].GetKeyAddress())) {
             shader = &slots[i];
             break;
         }
     }
     i32 index;
     if (shader != NULL) {
-        index = shader->marker;
-        PCShaderNativeUnInit(shader);
+        index = shader->GetMarker();
+        shader->ShaderUnInit();
     } else {
         i32 free_index;
         shader = AllocateSlot(&free_index);
@@ -57,7 +59,7 @@ void ShaderManagerHLSL::SetUniformValues(i32 semantic, const f32 *values) {
         }
         if ((uniform->binding_scope == 0 || uniform->binding_scope == 2) && PCShaderCurrentObject() != NULL) {
             NuShaderObject *bound = PCShaderCurrentObject();
-            if (bound->parameters[semantic].register_index >= 0) {
+            if (NuShaderObjectHasUniform(bound, semantic)) {
                 NuShaderObjectSetElementsfv(PCShaderCurrentObject(), semantic, 0, 1, values);
             }
         }
@@ -97,7 +99,7 @@ void ShaderManagerHLSL::setElementfv(i32 semantic, i32 element, const f32 *value
         }
         if ((uniform->binding_scope == 0 || uniform->binding_scope == 2) && PCShaderCurrentObject() != NULL) {
             NuShaderObject *bound = PCShaderCurrentObject();
-            if (bound->parameters[semantic].register_index >= 0) {
+            if (NuShaderObjectHasUniform(bound, semantic)) {
                 NuShaderObjectSetElementsfv(PCShaderCurrentObject(), semantic, element, 1, values);
             }
         }
@@ -137,7 +139,7 @@ void ShaderManagerHLSL::setElementsfv(i32 semantic, i32 first_element, i32 count
         }
         if ((uniform->binding_scope == 0 || uniform->binding_scope == 2) && PCShaderCurrentObject() != NULL) {
             NuShaderObject *bound = PCShaderCurrentObject();
-            if (bound->parameters[semantic].register_index >= 0) {
+            if (NuShaderObjectHasUniform(bound, semantic)) {
                 NuShaderObjectSetElementsfv(PCShaderCurrentObject(), semantic, first_element, count, values);
             }
         }
@@ -181,7 +183,7 @@ void ShaderManagerHLSL::setElementsfv_transpose(i32 semantic, i32 first_element,
         }
         if ((uniform->binding_scope == 0 || uniform->binding_scope == 2) && PCShaderCurrentObject() != NULL) {
             NuShaderObject *bound = PCShaderCurrentObject();
-            if (bound->parameters[semantic].register_index >= 0) {
+            if (NuShaderObjectHasUniform(bound, semantic)) {
                 NuShaderObjectSetElementsfv_transpose(PCShaderCurrentObject(), semantic, first_element, count, values);
             }
         }
@@ -205,7 +207,7 @@ template <> ShaderManagerTemplate<NuShaderObject>::ShaderManagerTemplate() {
     bound_slot = NULL;
     last_allocated = -1;
     NuShaderObject *first = slots;
-    ++first->ref_count;
+    first->IncRefCount();
 }
 
 template <> bool ShaderManagerTemplate<NuShaderObject>::CreateShader(const PC_SHADER_MATERIAL_FILTER *, bool, NuShaderObject *, i32) {
@@ -7445,8 +7447,8 @@ ShaderManagerHLSL::ShaderManagerHLSL(VirtualStackAllocator &allocator) : vertex_
 
 ShaderManagerHLSL::~ShaderManagerHLSL() {
     for (i32 i = 0; i < 400; ++i) {
-        if (slots[i].marker >= 0) {
-            PCShaderNativeUnInit(&slots[i]);
+        if (slots[i].HasMarker()) {
+            slots[i].ShaderUnInit();
         }
     }
 }

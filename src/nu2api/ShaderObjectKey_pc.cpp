@@ -182,10 +182,6 @@ void NuShaderObject::InitHLSL(const u32 *key, i32 index, const char *vertex_sour
     PCShaderObjectInitHLSLPc(this, key, index, vertex_source, vertex_length, pixel_source, pixel_length, version);
 }
 
-i32 NuShaderObject::GetMarker() {
-    return marker;
-}
-
 extern "C" i32 NuShaderManagerGetHardwareVertexProcessing(void) {
     return PCDeviceHardwareVertexProcessingPC;
 }
