@@ -332,11 +332,6 @@
    "kind": "function"
   },
   {
-   "unit": "src/nu2api/nucore_includes.c",
-   "symbol": "_NuPPGetBit",
-   "kind": "function"
-  },
-  {
    "unit": "src/nu2api/nudebug_pc.cpp",
    "symbol": "?DebugPoint@@YAXPAUPC_NATIVE_DEBUG_VERTEX@@MM@Z",
    "kind": "function"
