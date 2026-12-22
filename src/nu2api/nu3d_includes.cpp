@@ -5129,13 +5129,6 @@ extern "C" {
         u8 *joint_flags;
         i32 group;
         i32 i;
-        u32 value0;
-        u32 value1;
-        u32 blend_bits;
-        u32 v;
-        f32 start;
-        f32 next;
-        f32 blend0;
 
         buffer->use_quaternions = 1;
         if (anim->key_count == 1) {
@@ -5168,9 +5161,8 @@ extern "C" {
         end_flags = node_flags + first_joint;
         joint_flags = buffer->joint_flags + first_joint;
         for (; node_flags < end_flags; ++node_flags) {
-            u8 flags = *node_flags;
             for (group = 0; group < 3; ++group) {
-                if (!(flags & CurveGroupMasks[group])) {
+                if (!(*node_flags & CurveGroupMasks[group])) {
                     out += 4;
                     curve_types += 3;
                 } else {
@@ -5206,13 +5198,16 @@ extern "C" {
                     f32 second[3];
                     NUQUAT first_quat;
                     NUQUAT second_quat;
-                    __m128 products;
-                    __m128 result;
+                    NUQUAT sampled;
                     i32 constant_count = 0;
                     for (i = 0; i < 3; ++i) {
                         u16 type = *curve_types++;
                         switch (type) {
                             case ANI3_KEY_BYTE_BLEND: {
+                                u32 value0;
+                                u32 value1;
+                                u32 blend_bits;
+                                u32 v;
                                 value0 = ANI_GetKeyParts2(keys, &blend_bits);
                                 v = *(u32 *)(keys + key_stride);
                                 value1 = v & 0xff;
@@ -5247,20 +5242,22 @@ extern "C" {
                         NuQuatFromEulerXYZ(&second_quat, (NUANG)(second[0] * 10430.378f), (NUANG)(second[1] * 10430.378f),
                                            (NUANG)(second[2] * 10430.378f));
                         AnimQuatAlign(&second_quat.x, &first_quat.x);
-                        result = _mm_add_ps(
-                            _mm_mul_ps(_mm_sub_ps(_mm_load_ps(&second_quat.x), _mm_load_ps(&first_quat.x)), _mm_set1_ps(fraction)),
-                            _mm_load_ps(&first_quat.x));
-                        products = _mm_mul_ps(result, result);
-                        products = _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
-                        products = _mm_add_ps(_mm_shuffle_ps(products, products, 0xb1), products);
-                        _mm_store_ps(out, _mm_mul_ps(_mm_rsqrt_ps(products), result));
+                        AnimQuatLerp(&sampled.x, &first_quat.x, &second_quat.x, fraction);
+                        AnimQuatNormalise(out, &sampled.x);
                     }
                     out += 4;
                 } else {
-                    for (i = 3; i != 0; --i) {
+                    for (i = 0; i < 3; ++i) {
                         u16 type = *curve_types++;
                         switch (type) {
                             case ANI3_KEY_BYTE_BLEND: {
+                                u32 value0;
+                                u32 value1;
+                                u32 blend_bits;
+                                u32 v;
+                                f32 start;
+                                f32 next;
+                                f32 blend0;
                                 value0 = ANI_GetKeyParts2(keys, &blend_bits);
                                 v = *(u32 *)(keys + key_stride);
                                 value1 = v & 0xff;
@@ -5638,8 +5635,7 @@ extern "C" {
                                                  i32 first_joint, NUVEC *root_translation) {
         f32 inverse_blend = 1.0f - blend;
         const u8 *node_flags = anim->node_flags;
-        i32 key_count = anim->key_count;
-        f32 last = (f32)(key_count - 1);
+        f32 last = (f32)(anim->key_count - 1);
         f32 key;
         f32 *out;
         i32 whole;
@@ -5653,16 +5649,8 @@ extern "C" {
         i32 count;
         const u8 *end_flags;
         u8 *joint_flags;
-        NUVEC *root;
         i32 group;
         i32 i;
-        u32 value0;
-        u32 value1;
-        u32 blend_bits;
-        u32 v;
-        f32 start;
-        f32 next;
-        f32 blend0;
 
         key = frame - anim->first_frame;
         key = key * last;
@@ -5670,7 +5658,7 @@ extern "C" {
         if (frame < 0.0f) {
             frame = 0.0f;
         }
-        if (key_count <= frame) {
+        if (anim->key_count <= frame) {
             frame = last;
         }
         out = &buffer->joints->translation.x;
@@ -5688,18 +5676,16 @@ extern "C" {
         }
         end_flags = node_flags + first_joint;
         joint_flags = buffer->joint_flags + first_joint;
-        root = root_translation;
         if (first_joint != 0) {
-            root = NULL;
+            root_translation = NULL;
         }
         for (; node_flags < end_flags; ++node_flags) {
-            u8 flags = *node_flags;
             for (group = 0; group < 3; ++group) {
                 i32 curve_count = 3;
                 if (group == 1) {
                     curve_count = group + 3;
                 }
-                if (!(flags & CurveGroupMasks[group])) {
+                if (!(*node_flags & CurveGroupMasks[group])) {
                     out += 4;
                     curve_types += curve_count;
                 } else {
@@ -5725,9 +5711,9 @@ extern "C" {
                         out[1] *= inverse_blend;
                         out[2] *= inverse_blend;
                         curve_types += 3;
-                        if (root != NULL) {
-                            root->x = root->y = root->z = 0.0f;
-                            root = NULL;
+                        if (root_translation != NULL) {
+                            root_translation->x = root_translation->y = root_translation->z = 0.0f;
+                            root_translation = NULL;
                         }
                     } else if (group == 1) {
                         __m128 rotation;
@@ -5759,6 +5745,10 @@ extern "C" {
                         u32 type = *curve_types++;
                         switch (type) {
                             case ANI3_KEY_BYTE_BLEND: {
+                                u32 value0;
+                                u32 value1;
+                                u32 blend_bits;
+                                u32 v;
                                 value0 = ANI_GetKeyParts2(keys, &blend_bits);
                                 v = *(u32 *)(keys + key_stride);
                                 value1 = v & 0xff;
@@ -5805,6 +5795,13 @@ extern "C" {
                         if (type != ANI3_KEY_BYTE_BLEND) {
                             value = (f32)constants[type] * anim->scale + anim->minimum;
                         } else {
+                            u32 value0;
+                            u32 value1;
+                            u32 blend_bits;
+                            u32 v;
+                            f32 start;
+                            f32 next;
+                            f32 blend0;
                             value0 = ANI_GetKeyParts2(keys, &blend_bits);
                             v = *(u32 *)(keys + key_stride);
                             value1 = v & 0xff;
@@ -5826,14 +5823,14 @@ extern "C" {
                             ++scale_min;
                         }
                         delta = value - *out;
-                        if (root != NULL) {
+                        if (root_translation != NULL) {
                             if (i == 0) {
-                                root->x = value;
+                                root_translation->x = value;
                             } else if (i == 1) {
-                                root->y = value;
+                                root_translation->y = value;
                             } else {
-                                root->z = -value;
-                                root = NULL;
+                                root_translation->z = -value;
+                                root_translation = NULL;
                             }
                         }
                         *out = delta * blend + *out;
@@ -5850,8 +5847,7 @@ extern "C" {
                                                     i32 first_joint, NUVEC *root_translation) {
         f32 inverse_blend = 1.0f - blend;
         const u8 *node_flags = anim->node_flags;
-        i32 key_count = anim->key_count;
-        f32 last = (f32)(key_count - 1);
+        f32 last = (f32)(anim->key_count - 1);
         f32 key;
         f32 *out;
         i32 whole;
@@ -5867,13 +5863,6 @@ extern "C" {
         u8 *joint_flags;
         i32 group;
         i32 i;
-        u32 value0;
-        u32 value1;
-        u32 blend_bits;
-        u32 v;
-        f32 start;
-        f32 next;
-        f32 blend0;
 
         key = frame - anim->first_frame;
         key = key * last;
@@ -5881,7 +5870,7 @@ extern "C" {
         if (frame < 0.0f) {
             frame = 0.0f;
         }
-        if (key_count <= frame) {
+        if (anim->key_count <= frame) {
             frame = last;
         }
         out = &buffer->joints->translation.x;
@@ -5903,9 +5892,8 @@ extern "C" {
             root_translation = NULL;
         }
         for (; node_flags < end_flags; ++node_flags) {
-            u8 flags = *node_flags;
             for (group = 0; group < 3; ++group) {
-                if (!(flags & CurveGroupMasks[group])) {
+                if (!(*node_flags & CurveGroupMasks[group])) {
                     curve_types += 3;
                 } else {
                     for (i = 0; i < 3; ++i) {
@@ -5963,6 +5951,10 @@ extern "C" {
                         if (type != ANI3_KEY_BYTE_BLEND) {
                             second[i] = first[i] = (f32)constants[type] * anim->scale + anim->minimum;
                         } else {
+                            u32 value0;
+                            u32 value1;
+                            u32 blend_bits;
+                            u32 v;
                             value0 = ANI_GetKeyParts2(keys, &blend_bits);
                             v = *(u32 *)(keys + key_stride);
                             value1 = v & 0xff;
@@ -5985,9 +5977,21 @@ extern "C" {
                                        (NUANG)(first[2] * 10430.378f));
                     NuQuatFromEulerXYZ(&second_quat, (NUANG)(second[0] * 10430.378f), (NUANG)(second[1] * 10430.378f),
                                        (NUANG)(second[2] * 10430.378f));
-                    AnimQuatAlign(&second_quat.x, &first_quat.x);
-                    AnimQuatLerp(&sampled.x, &first_quat.x, &second_quat.x, fraction);
-                    AnimQuatNormalise(&sampled.x, &sampled.x);
+                    __m128 from = _mm_load_ps(&first_quat.x);
+                    __m128 to = _mm_load_ps(&second_quat.x);
+                    __m128 products = _mm_mul_ps(to, from);
+                    __m128 result;
+                    products = _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
+                    products = _mm_add_ss(_mm_shuffle_ps(products, products, 0xb1), products);
+                    if (products.m128_f32[0] < 0.0f) {
+                        to = _mm_sub_ps(_mm_setzero_ps(), to);
+                        _mm_store_ps(&second_quat.x, to);
+                    }
+                    result = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(to, from), _mm_set1_ps(fraction)), from);
+                    products = _mm_mul_ps(result, result);
+                    products = _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
+                    products = _mm_add_ps(_mm_shuffle_ps(products, products, 0xb1), products);
+                    _mm_store_ps(&sampled.x, _mm_mul_ps(_mm_rsqrt_ps(products), result));
                     VuQuatSlerpFast((NUQUAT *)out, (NUQUAT *)out, &sampled, blend);
                     out += 4;
                 } else {
@@ -5998,6 +6002,13 @@ extern "C" {
                         if (type != ANI3_KEY_BYTE_BLEND) {
                             value = (f32)constants[type] * anim->scale + anim->minimum;
                         } else {
+                            u32 value0;
+                            u32 value1;
+                            u32 blend_bits;
+                            u32 v;
+                            f32 start;
+                            f32 next;
+                            f32 blend0;
                             value0 = ANI_GetKeyParts2(keys, &blend_bits);
                             v = *(u32 *)(keys + key_stride);
                             value1 = v & 0xff;
