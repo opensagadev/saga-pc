@@ -104,7 +104,7 @@ typedef struct instnugcutscene_s {      // size 0xf8
     f32 accumulated_duration;                         // 0xe0
     f32 elapsed;                                      // 0xe4
     f32 alpha;                                        // 0xe8
-    volatile VARIPTR load_buffer;                     // 0xec
+    void *volatile pending_stream;                    // 0xec
     u32 allocation_size;                              // 0xf0
     struct instnugcutscene_s *queued_stream_instance; // 0xf4
 } INSTNUGCUTSCENE;
