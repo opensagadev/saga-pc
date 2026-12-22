@@ -12922,7 +12922,8 @@ void AISysGetCharacterPathPos(AISYS *system, APIOBJECT *object, AIPACKET *packet
         for (; remaining_checks > 0; --remaining_checks) {
             node = &packet->path_info.path->nodes[packet->path_info.next_check];
             for (connection_index = 0; connection_index < node->connection_count; ++connection_index) {
-                if (CharacterTestPathCnx(system, object, packet, node->connections[connection_index], -1, &nearest_distance_squared) != 0) {
+                candidate = node->connections[connection_index];
+                if (CharacterTestPathCnx(system, object, packet, candidate, -1, &nearest_distance_squared) != 0) {
                     return;
                 }
             }
@@ -12931,9 +12932,9 @@ void AISysGetCharacterPathPos(AISYS *system, APIOBJECT *object, AIPACKET *packet
         return;
     }
 
-    original_direction = packet->path_info.direction;
-    original_connection = packet->path_info.connection;
     original_path = packet->path_info.path;
+    original_connection = packet->path_info.connection;
+    original_direction = packet->path_info.direction;
 
     // MATCH-EXCEPTION: the original tests the u8 index against -1 (never true after promotion) and then 0xff.
     if (packet->path_info.path_index == -1 || packet->path_info.path_index == 0xff) {
@@ -12958,7 +12959,8 @@ void AISysGetCharacterPathPos(AISYS *system, APIOBJECT *object, AIPACKET *packet
         if (position_inside_path_bounds) {
             node = &packet->path_info.path->nodes[packet->path_info.next_check];
             for (connection_index = 0; connection_index < node->connection_count; ++connection_index) {
-                if (CharacterTestPathCnx(system, object, packet, node->connections[connection_index], -1, &nearest_distance_squared) != 0) {
+                candidate = node->connections[connection_index];
+                if (CharacterTestPathCnx(system, object, packet, candidate, -1, &nearest_distance_squared) != 0) {
                     return;
                 }
             }
