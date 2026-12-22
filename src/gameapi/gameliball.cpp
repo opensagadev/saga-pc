@@ -13266,6 +13266,9 @@ extern "C" {
         f32 min_z;
         f32 max_z;
         const i16 *indices;
+        TERRAIN_GROUP *group;
+        TERRAIN_POLYGON_INFO *shape;
+        TERRAIN_SKIN_STREAM *batch;
         f32 local_min_x;
         f32 local_max_x;
         f32 local_min_z;
@@ -13303,10 +13306,10 @@ extern "C" {
             oldest_index = hit_index;
             cache = &CurrentTerrain->index_levels[oldest_index];
             group_header = TerI->scan_words;
-            max_x = saved_position.x + 0.10000000149011612;
-            max_z = saved_position.z + 0.10000000149011612;
-            min_x = saved_position.x - 0.10000000149011612;
-            min_z = saved_position.z - 0.10000000149011612;
+            max_x = saved_position.x + 0.1f;
+            max_z = saved_position.z + 0.1f;
+            min_x = saved_position.x - 0.1f;
+            min_z = saved_position.z - 0.1f;
             cache->cache_age = 8;
             cursor = TerI->scan_words + 1;
             limit = cursor + 508;
@@ -13315,7 +13318,7 @@ extern "C" {
             count = entry->header.shape_count;
             while (count > 0) {
                 group_index = entry->header.terrain_group;
-                TERRAIN_GROUP *group = &groups[group_index];
+                group = &groups[group_index];
                 TERRAIN_SCAN_WORD *shapes = entry + 1;
                 i32 remaining;
 
@@ -13329,7 +13332,7 @@ extern "C" {
                     remaining = count;
                     if (remaining > 0) {
                         do {
-                            TERRAIN_POLYGON_INFO *shape = shapes->shape;
+                            shape = shapes->shape;
                             if ((local_max_x >= shape->min_x && shape->max_x > local_min_x && local_max_z >= shape->min_z &&
                                  shape->max_z > local_min_z) &&
                                 cursor < limit && TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
@@ -13364,10 +13367,10 @@ extern "C" {
                 cursor = cache->scan_words + 1;
                 group_header = cache->scan_words;
             } else {
-                max_x = saved_position.x + 0.10000000149011612;
-                max_z = saved_position.z + 0.10000000149011612;
-                min_x = saved_position.x - 0.10000000149011612;
-                min_z = saved_position.z - 0.10000000149011612;
+                max_x = saved_position.x + 0.1f;
+                max_z = saved_position.z + 0.1f;
+                min_x = saved_position.x - 0.1f;
+                min_z = saved_position.z - 0.1f;
                 cursor = TerI->scan_words + 1;
                 group_header = TerI->scan_words;
             }
@@ -13381,8 +13384,7 @@ extern "C" {
                 }
                 indices = CurrentTerrain->group_indices + cell->first_group;
                 for (i = 0; i < CurrentTerrain->cells[cell_index].group_count; ++i, ++indices) {
-                    TERRAIN_GROUP *group = &groups[*indices];
-                    TERRAIN_SKIN_STREAM *batch;
+                    group = &groups[*indices];
 
                     if (!(max_x >= group->bounds_min.x && max_z >= group->bounds_min.z && group->bounds_max.x >= min_x &&
                           group->bounds_max.z > min_z) ||
@@ -13398,7 +13400,7 @@ extern "C" {
                     }
                     batch = group->data;
                     while (batch->header.kind >= 0) {
-                        TERRAIN_POLYGON_INFO *shape = batch->polygons;
+                        shape = batch->polygons;
                         const i32 count = batch->header.count;
 
                         if (local_max_x >= batch->header.min_x && batch->header.max_x > local_min_x && local_max_z >= batch->header.min_z &&
@@ -13444,15 +13446,15 @@ extern "C" {
                 cursor = TerI->scan_words + 1;
                 limit = cursor + 508;
                 shape_count = 0;
-                max_x = saved_position.x + 0.10000000149011612;
-                max_z = saved_position.z + 0.10000000149011612;
-                min_x = saved_position.x - 0.10000000149011612;
-                min_z = saved_position.z - 0.10000000149011612;
+                max_x = saved_position.x + 0.1f;
+                max_z = saved_position.z + 0.1f;
+                min_x = saved_position.x - 0.1f;
+                min_z = saved_position.z - 0.1f;
                 entry = CurrentTerrain->index_levels[oldest_index].scan_words;
                 count = entry->header.shape_count;
                 while (count > 0) {
                     group_index = entry->header.terrain_group;
-                    TERRAIN_GROUP *group = &groups[group_index];
+                    group = &groups[group_index];
                     TERRAIN_SCAN_WORD *shapes = entry + 1;
                     i32 remaining;
 
@@ -13466,7 +13468,7 @@ extern "C" {
                         remaining = count;
                         if (remaining > 0) {
                             do {
-                                TERRAIN_POLYGON_INFO *shape = shapes->shape;
+                                shape = shapes->shape;
                                 if ((local_max_x >= shape->min_x && shape->max_x > local_min_x && local_max_z >= shape->min_z &&
                                      shape->max_z > local_min_z) &&
                                     TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask) && cursor < limit) {
@@ -13506,8 +13508,7 @@ extern "C" {
                 i = CurrentTerrain->platform_cell.group_count;
             }
             for (; i > 0; --i, ++indices) {
-                TERRAIN_GROUP *group = &groups[*indices];
-                TERRAIN_SKIN_STREAM *batch;
+                group = &groups[*indices];
 
                 if (group->origin.x - group->radius > max_x || group->origin.x + group->radius < min_x ||
                     group->origin.z - group->radius > max_z || group->origin.z + group->radius < min_z) {
@@ -13547,9 +13548,9 @@ extern "C" {
                     if (group->chunk_type == -1) {
                         continue;
                     }
-                    dz = (min_z + max_z) * NuQFntHalfScale - group->origin.z;
-                    dx = (max_x + min_x) * NuQFntHalfScale - group->origin.x;
-                    reach = group->radius + 9.999999747378752e-6;
+                    dz = (min_z + max_z) * 0.5 - group->origin.z;
+                    dx = (max_x + min_x) * 0.5 - group->origin.x;
+                    reach = group->radius + 0.00001f;
                     distance_squared = dx * dx + dz * dz;
                     if (!(distance_squared < reach * reach)) {
                         continue;
@@ -13566,7 +13567,6 @@ extern "C" {
                     if (visible) {
                         batch = group->data;
                         while (batch->header.kind >= 0) {
-                            TERRAIN_POLYGON_INFO *shape;
                             i32 remaining;
 
                             remaining = batch->header.count;
@@ -13594,7 +13594,7 @@ extern "C" {
                                 vertices[2].z = shape->vertices[2].z;
                                 vertices[2].w = 0.0f;
                                 NuVec4MtxTransformVU0x3(vertices, vertices, TERRAIN_GROUP_MATRIX(group));
-                                if (shape->normals[1].y < BoltTargetRandomDenominator) {
+                                if (shape->normals[1].y < 65535.0) {
                                     vertices[3].x = shape->vertices[3].x;
                                     vertices[3].y = shape->vertices[3].y;
                                     vertices[3].z = shape->vertices[3].z;
@@ -13629,7 +13629,7 @@ extern "C" {
                                 ScaleTerrain[transformed_count].vertices[2].x = vertices[2].x;
                                 ScaleTerrain[transformed_count].vertices[2].y = vertices[2].y;
                                 ScaleTerrain[transformed_count].vertices[2].z = vertices[2].z;
-                                if (shape->normals[1].y < BoltTargetRandomDenominator) {
+                                if (shape->normals[1].y < 65535.0) {
                                     ScaleTerrain[transformed_count].vertices[3].x = vertices[3].x;
                                     ScaleTerrain[transformed_count].vertices[3].y = vertices[3].y;
                                     ScaleTerrain[transformed_count].vertices[3].z = vertices[3].z;
@@ -13710,7 +13710,7 @@ extern "C" {
                     if (visible) {
                         batch = group->data;
                         while (batch->header.kind >= 0) {
-                            TERRAIN_POLYGON_INFO *shape = batch->polygons;
+                            shape = batch->polygons;
                             i32 count = batch->header.count;
 
                             if (local_max_x >= batch->header.min_x && batch->header.max_x > local_min_x &&
