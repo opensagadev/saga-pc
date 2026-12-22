@@ -2524,7 +2524,6 @@ address,size,symbol,evidence,proposed,compiland,signals,port
 0x007463e0,28,nu2api/CRC16.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,copy,,nu2api/CRC16.cpp,shared vector constant initializers retain the native setter copy,
 0x00746400,17,_ShaderBufferReserve,extent,,nu2api/CRC16.cpp,unreferenced,
 0x00746420,12,_fun_00746420,extent,,nu2api/CRC16.cpp,unreferenced,
-0x00746430,20,_fun_00746430,extent,,nu2api/CRC16.cpp,unreferenced,
 0x00746450,51,?AppendChar@ShaderCompilerBufferAllocator@@QAEXD@Z,extent,,nu2api/CRC16.cpp,unreferenced,
 0x00746490,65,?TerminatedText@ShaderCompilerBufferAllocator@@QAEPADXZ,extent,,nu2api/CRC16.cpp,unreferenced,
 0x00746500,19,??6ShaderCompilerBufferAllocator@@QAEAAU0@H@Z,extent,,nu2api/CRC16.cpp,unreferenced,

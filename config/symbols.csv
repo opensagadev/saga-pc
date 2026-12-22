@@ -15749,7 +15749,7 @@ address,symbol,size,ctype
 0x7463e0,nu2api/CRC16.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x746400,_ShaderBufferReserve,17,
 0x746420,_fun_00746420,12,
-0x746430,_fun_00746430,20,
+0x746430,?IsDigitChar@ShaderLexicalReader@@QAE_ND@Z,20,
 0x746450,?AppendChar@ShaderCompilerBufferAllocator@@QAEXD@Z,51,
 0x746490,?TerminatedText@ShaderCompilerBufferAllocator@@QAEPADXZ,65,
 0x7464e0,??6ShaderCompilerBufferAllocator@@QAEAAU0@PBD@Z,19,
