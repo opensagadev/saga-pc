@@ -2983,9 +2983,9 @@ extern "C" {
         font->platform_data = (NUQFNT_RENDER_DATA *)buffer->void_ptr;
         buffer->addr += sizeof(*platform);
         platform = font->platform_data;
-        font->color_abgr = &platform->colour;
         font->x_scale = &platform->x_scale;
         font->y_scale = &platform->y_scale;
+        font->color_abgr = &platform->colour;
         font->material = NuMtlCreateEx(1, plane);
         if (font->material != NULL) {
             font->material->diffuse_r = 1.0f;
