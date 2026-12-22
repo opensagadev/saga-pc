@@ -185,21 +185,19 @@ typedef struct PC_DEVICE_STATE_CACHE {        // size 0x220
 } PC_DEVICE_STATE_CACHE;
 
 #ifdef __cplusplus
-extern "C" {
+// ID3DXBuffer as d3dx9core.h declares it for C++, methods in table order.
+struct ID3DXBuffer {
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(const IID *, void **) = 0; // 0x00
+    virtual ULONG STDMETHODCALLTYPE AddRef() = 0;                               // 0x04
+    virtual ULONG STDMETHODCALLTYPE Release() = 0;                              // 0x08
+    virtual void *STDMETHODCALLTYPE GetBufferPointer() = 0;                     // 0x0c
+    virtual DWORD STDMETHODCALLTYPE GetBufferSize() = 0;                        // 0x10
+};
 #endif
 
-    /* External COM protocols only; no objects or method tables defined here. */
-    typedef struct D3DX_BUFFER_METHODS {                                          // size 0x14
-        HRESULT(__stdcall *query_interface)(ID3DXBuffer *, const IID *, void **); // 0x00
-        ULONG(__stdcall *add_ref)(ID3DXBuffer *);                                 // 0x04
-        ULONG(__stdcall *release)(ID3DXBuffer *);                                 // 0x08
-        void *(__stdcall *get_buffer_pointer)(ID3DXBuffer *);                     // 0x0c
-        DWORD(__stdcall *get_buffer_size)(ID3DXBuffer *);                         // 0x10
-    } D3DX_BUFFER_METHODS;
-
-    struct ID3DXBuffer {
-        const D3DX_BUFFER_METHODS *methods;
-    };
+#ifdef __cplusplus
+extern "C" {
+#endif
 
     extern HWND PCInputInstance;
     extern HRESULT PCDeviceLastResult;

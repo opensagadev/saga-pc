@@ -83,13 +83,13 @@ void PCShaderObjectInitHLSLPc(NuShaderObject *shader, const u32 *key, i32 index,
     result = D3DXCompileShader(vertex_source, vertex_length, NULL, NULL, "vertexProgram", vertex_profile, flags, &vertex_code, &errors,
                                &vertex_constants);
     if (result != 0) {
-        errors->methods->get_buffer_pointer(errors);
+        errors->GetBufferPointer();
         if (vertex_code != NULL) {
-            vertex_code->methods->release(vertex_code);
+            vertex_code->Release();
             vertex_code = NULL;
         }
         if (errors != NULL) {
-            errors->methods->release(errors);
+            errors->Release();
             errors = NULL;
         }
         if (vertex_constants != NULL) {
@@ -101,17 +101,17 @@ void PCShaderObjectInitHLSLPc(NuShaderObject *shader, const u32 *key, i32 index,
         result = D3DXCompileShader(pixel_source, pixel_length, NULL, NULL, "fragmentProgram", pixel_profile, flags, &pixel_code, &errors,
                                    &pixel_constants);
         if (result != 0) {
-            errors->methods->get_buffer_pointer(errors);
+            errors->GetBufferPointer();
             if (vertex_code != NULL) {
-                vertex_code->methods->release(vertex_code);
+                vertex_code->Release();
                 vertex_code = NULL;
             }
             if (pixel_code != NULL) {
-                pixel_code->methods->release(pixel_code);
+                pixel_code->Release();
                 pixel_code = NULL;
             }
             if (errors != NULL) {
-                errors->methods->release(errors);
+                errors->Release();
                 errors = NULL;
             }
             if (pixel_constants != NULL) {
@@ -121,24 +121,24 @@ void PCShaderObjectInitHLSLPc(NuShaderObject *shader, const u32 *key, i32 index,
             return;
         }
     }
-    PCDeviceCreateVertexShader((const DWORD *)vertex_code->methods->get_buffer_pointer(vertex_code), &shader->vertex_shader);
+    PCDeviceCreateVertexShader((const DWORD *)vertex_code->GetBufferPointer(), &shader->vertex_shader);
     if (pixel_source != NULL) {
         if (bgProcIsBgThread() && PCFrameLoadingYieldEnabled()) {
             Sleep(10);
         }
-        PCDeviceCreatePixelShader((const DWORD *)pixel_code->methods->get_buffer_pointer(pixel_code), &shader->pixel_shader);
+        PCDeviceCreatePixelShader((const DWORD *)pixel_code->GetBufferPointer(), &shader->pixel_shader);
     }
     PCShaderProbeHLSLConstants(shader, vertex_constants, pixel_constants);
     if (vertex_code != NULL) {
-        vertex_code->methods->release(vertex_code);
+        vertex_code->Release();
         vertex_code = NULL;
     }
     if (pixel_code != NULL) {
-        pixel_code->methods->release(pixel_code);
+        pixel_code->Release();
         pixel_code = NULL;
     }
     if (errors != NULL) {
-        errors->methods->release(errors);
+        errors->Release();
         errors = NULL;
     }
     if (vertex_constants != NULL) {

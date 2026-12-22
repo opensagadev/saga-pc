@@ -684,9 +684,9 @@ i32 ShaderCompilerBase::CompileEffect(const char *source, i32 length, void *outp
     D3DXCreateBuffer(0x80, &effect);
     D3DXCreateEffectCompiler(source, length, NULL, NULL, 0, &compiler, NULL);
     compiler->methods->compile_effect(compiler, 0, &effect, NULL);
-    size = effect->methods->get_buffer_size(effect);
-    PCByteCopy(output, effect->methods->get_buffer_pointer(effect), size);
-    effect->methods->release(effect);
+    size = effect->GetBufferSize();
+    PCByteCopy(output, effect->GetBufferPointer(), size);
+    effect->Release();
     if (compiler != NULL) {
         compiler->methods->release(compiler);
     }

@@ -698,9 +698,9 @@ u32 PC_DEVICE_BACKEND::CaptureScreenshot(u32 width, u32 height, void **data) {
                 buffer = NULL;
                 if (SUCCEEDED(
                         D3DXSaveSurfaceToFileInMemory(&buffer, D3DXIFF_BMP, reinterpret_cast<IDirect3DSurface9 *>(copy), NULL, NULL))) {
-                    *data = NuAlloc(buffer->methods->get_buffer_size(buffer), ".\\d3dCore.cpp", 0x989);
-                    PCByteCopy(*data, buffer->methods->get_buffer_pointer(buffer), buffer->methods->get_buffer_size(buffer));
-                    size = buffer->methods->get_buffer_size(buffer);
+                    *data = NuAlloc(buffer->GetBufferSize(), ".\\d3dCore.cpp", 0x989);
+                    PCByteCopy(*data, buffer->GetBufferPointer(), buffer->GetBufferSize());
+                    size = buffer->GetBufferSize();
                 }
             }
         }
@@ -714,7 +714,7 @@ u32 PC_DEVICE_BACKEND::CaptureScreenshot(u32 width, u32 height, void **data) {
         copy = NULL;
     }
     if (buffer != NULL) {
-        buffer->methods->release(buffer);
+        buffer->Release();
     }
     return size;
 }
