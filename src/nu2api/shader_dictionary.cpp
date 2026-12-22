@@ -520,8 +520,9 @@ const char *ShaderRegisterComponents(i32 first, i32 count) {
 void ShaderCompilerDictionary::EmitAttribute(ShaderCompilerBufferAllocator *output) {
     i32 allocated;
     i32 colors;
-    bool overflow = false;
+    bool overflow;
     allocated = colors = 0;
+    overflow = false;
     i32 used[16] = {0};
     const char *names[16] = {"texcoord0", "texcoord1", "texcoord2",  "texcoord3",  "texcoord4",  "texcoord5",  "texcoord6",  "texcoord7",
                              "texcoord8", "texcoord9", "texcoord10", "texcoord11", "texcoord12", "texcoord13", "texcoord14", "texcoord15"};
@@ -556,7 +557,7 @@ void ShaderCompilerDictionary::EmitAttribute(ShaderCompilerBufferAllocator *outp
                     output->AppendText(" vout._");
                     output->AppendText(node->name);
                     output->AppendText("\r\n");
-                    const char *type_name = ShaderCompilerTypeNames[node->type];
+                    const char *type_name = node->GetTypeName();
                     output->AppendText("\t");
                     output->AppendText(type_name);
                     output->AppendText(" _");
@@ -565,19 +566,20 @@ void ShaderCompilerDictionary::EmitAttribute(ShaderCompilerBufferAllocator *outp
                     output->AppendInt(colors++);
                     output->AppendText(";\r\n");
                     AddDefinition(node->name, node->name, 0);
+                    ++allocated;
                     break;
                 }
             case SHADER_SEMANTIC_TEXCOORDX: {
                 i32 slot = -1;
                 for (i32 j = 0; j < first_version; ++j) {
                     if (used[j] == 0) {
-                        used[j] += ShaderCompilerTypeComponents[node->type];
+                        used[j] += node->GetComponentCount();
                         ++allocated;
                         slot = j;
                         break;
                     }
                 }
-                i32 count = ShaderCompilerTypeComponents[node->type];
+                i32 count = node->GetComponentCount();
                 output->AppendText("\t#define ");
                 output->AppendText(node->name);
                 output->AppendText(" vout.");
@@ -590,8 +592,8 @@ void ShaderCompilerDictionary::EmitAttribute(ShaderCompilerBufferAllocator *outp
             case SHADER_SEMANTIC_TEXCOORD0:
             case SHADER_SEMANTIC_TEXCOORD1: {
                 i32 slot = node->semantic - 14;
-                i32 count = ShaderCompilerTypeComponents[node->type];
-                used[slot] += count;
+                i32 count = node->GetComponentCount();
+                used[slot] += node->GetComponentCount();
                 ++allocated;
                 output->AppendText("\t#define ");
                 output->AppendText(node->name);
@@ -612,6 +614,7 @@ void ShaderCompilerDictionary::EmitAttribute(ShaderCompilerBufferAllocator *outp
                 output->AppendText(node->name);
                 output->AppendText(": POSITION;\r\n");
                 AddDefinition(node->name, node->name, 0);
+                ++allocated;
                 break;
             case SHADER_SEMANTIC_VPOS:
                 output->AppendText("\t#define ");
@@ -635,7 +638,7 @@ void ShaderCompilerDictionary::EmitAttribute(ShaderCompilerBufferAllocator *outp
         if (!overflow) {
             for (i32 j = 0; j < first_version; ++j) {
                 if (used[j] == 0) {
-                    used[j] += ShaderCompilerTypeComponents[node->type];
+                    used[j] += node->GetComponentCount();
                     ++allocated;
                     slot = j;
                     break;
@@ -644,16 +647,15 @@ void ShaderCompilerDictionary::EmitAttribute(ShaderCompilerBufferAllocator *outp
             overflow = slot == -1 || allocated >= 11;
         }
         if (slot == -1) {
-            i32 count = ShaderCompilerTypeComponents[node->type];
             for (i32 j = 0; j < 16; ++j) {
-                if (4 - used[j] >= count) {
-                    used[j] += count;
+                if (4 - used[j] >= node->GetComponentCount()) {
+                    used[j] += node->GetComponentCount();
                     slot = j;
                     break;
                 }
             }
         }
-        i32 count = ShaderCompilerTypeComponents[node->type];
+        i32 count = node->GetComponentCount();
         output->AppendText("\t#define ");
         output->AppendText(node->name);
         output->AppendText(" vout.");
