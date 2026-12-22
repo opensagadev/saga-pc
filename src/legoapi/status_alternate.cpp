@@ -1535,17 +1535,17 @@ extern "C" {
 
     /* Stage type 3. Draws both players' coin counts and the score total. */
     void Coins_Alt_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
-        f32 total_scale = 0.0f;
         f32 players_scale = 0.0f;
+        f32 total_scale = 0.0f;
         f32 total_ratio = 0.0f;
         f32 title_alpha = 1.0f;
         f32 y_offset = STATSPOS2Y;
-        u16 angle0 = 0;
         u16 angle1 = 0;
+        u16 angle0 = 0;
         i32 title_angle = 0;
         f32 players_y;
-        f32 coin_x;
         i32 player;
+        char text[8];
         if (current == 0) {
             return;
         }
@@ -1559,9 +1559,9 @@ extern "C" {
                         1.0 -
                         (NuTrigTable[((i32)((f64)(stage->step_time / StatusAltStepDuration) * 32768.0 + 16384.0) >> 1) & 0x7fff] + 1.0f) *
                             0.5;
-                    title_angle = StatusAltSpin;
                     angle1 = 0;
                     angle0 = 0;
+                    title_angle = StatusAltSpin;
                     title_alpha = total_scale;
                     players_scale = 0.0f;
                 } else {
@@ -1577,14 +1577,15 @@ extern "C" {
                                       0.5;
                         angle1 = StatusAltSpin;
                         angle0 = (u16)-StatusAltSpin;
+                        title_angle = 0;
                     } else {
                         angle0 = 0;
                         angle1 = 0;
+                        title_angle = 0;
                         total_scale = 1.0f;
                         players_scale = 1.0f;
                         title_alpha = 1.0f;
                     }
-                    title_angle = 0;
                 }
                 StatusIconY = StatusIconsOnOff(StatusCoinsRatioAlt(stage->step_time, stage->step_duration));
                 y_offset = -StatusCoinsTitleY;
@@ -1624,42 +1625,51 @@ extern "C" {
         }
         players_y = y_offset * players_scale;
         for (player = 0; player < 2; player++) {
-            char text[40];
             f32 alpha;
+            f32 coin_x;
             f32 text_x;
             u32 coins;
             i32 object_index;
-            LEVEL_OBJECT_RUNTIME *object;
             Text_MakeScore(packet->coins_remaining[player], text);
-            alpha = packet->player_active[player] != 0 ? 1.0f : title_alpha * 0.25;
+            if (packet->player_active[player] != 0) {
+                alpha = 1.0f;
+            } else {
+                alpha = title_alpha * 0.25;
+            }
             coins = packet->coins_remaining[player];
             object_index = coins >= 10000 ? 0xd9 : coins >= 1000 ? 0xc3 : coins >= 100 ? 0xbb : 0xb3;
-            coin_x = player == 0 ? -0.75f : 0.75f;
-            text_x = coin_x;
-            object = &WORLD->level_objects[object_index];
-            if (object->active != 0) {
-                f32 scale = StatusAltScale * players_scale;
-                DrawPanel3DObject(players_scale * coin_x, players_y, 1.0f, scale, scale, scale, 0, 0, player == 0 ? angle0 : angle1,
-                                  &object->special, 0, alpha);
+            if (player == 0) {
+                coin_x = -0.75f;
+                text_x = -0.75f;
+            } else {
+                coin_x = 0.75f;
+                text_x = 0.75f;
             }
-            DrawStatusText(text, player == 0 ? angle0 : angle1, players_scale * text_x, players_y, StatusAltScale * players_scale,
+            if (WORLD->level_objects[object_index].active != 0) {
+                DrawPanel3DObject(players_scale * coin_x, players_y, 1.0f, StatusAltScale * players_scale, StatusAltScale * players_scale,
+                                  StatusAltScale * players_scale, 0, 0, player != 0 ? angle1 : angle0,
+                                  &WORLD->level_objects[object_index].special, 0, alpha);
+            }
+            DrawStatusText(text, player != 0 ? angle1 : angle0, players_scale * text_x, players_y, StatusAltScale * players_scale,
                            ((u32)(alpha * 255.0) << 24) | 0xbfff, player == 0 ? 2 : 8);
         }
         if (stage->step == COINS_ALT_STEP_HOLD) {
             char total[32];
-            f32 size;
+            f64 size;
             f32 grow;
             f32 shrink;
             f32 coin_scale;
             f32 coin_size;
-            u8 alpha;
             Text_MakeScore(*packet->score, total);
             size = CoinTotalScoreSize * players_scale * StatusAltScale * total_scale * 1.5;
-            grow = (1.0f + total_ratio * 0.5) * size;
-            shrink = (1.0f - total_ratio * 0.5) * size;
-            alpha = (u8)((1.0f - total_ratio) * 128.0);
-            Text3DEx(total, 0.0f, 0.0f, 1.0f, shrink, shrink, shrink, 0, 0xff, 0xbf, 0, alpha);
-            Text3DEx(total, 0.0f, 0.0f, 1.0f, grow, grow, grow, 0, 0xff, 0xbf, 0, alpha);
+            grow = 1.0f + total_ratio * 0.5;
+            grow = grow * size;
+            shrink = 1.0f - total_ratio * 0.5;
+            shrink = shrink * size;
+            Text3DEx(total, 0.0f, 0.0f, 1.0f, shrink, shrink, shrink, 0, 0xff, 0xbf, 0,
+                     (u8)(i32)((1.0f - total_ratio) * 128.0));
+            Text3DEx(total, 0.0f, 0.0f, 1.0f, grow, grow, grow, 0, 0xff, 0xbf, 0,
+                     (u8)(i32)((1.0f - total_ratio) * 128.0));
             coin_scale = StatusAltScale * total_scale * 1.5;
             coin_size = COINTOTAL_COINSIZE * coin_scale * NuTrigTable[((i32)((f64)title_alpha * 16384.0) >> 1) & 0x7fff];
             if (WORLD->level_objects[cointotal_i_obj[0]].active != 0) {
