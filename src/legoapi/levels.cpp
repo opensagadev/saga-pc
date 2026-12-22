@@ -811,15 +811,19 @@ extern "C" {
         LEVELOBJECTMAX = maximum;
         for (; table->kind != 0xff; ++table) {
             if (table->reflection == 1) {
-                LEVOBJREF_LASTOBJ = LEVELOBJECTCOUNT;
                 if (LEVOBJREF_FIRSTOBJ == -1) {
+                    LEVOBJREF_LASTOBJ = LEVELOBJECTCOUNT;
                     LEVOBJREF_FIRSTOBJ = LEVELOBJECTCOUNT;
+                } else {
+                    LEVOBJREF_LASTOBJ = LEVELOBJECTCOUNT;
                 }
             }
             if (table->reflection == 2) {
-                LEVOBJREF_LASTREFOBJ = LEVELOBJECTCOUNT;
                 if (LEVOBJREF_FIRSTREFOBJ == -1) {
+                    LEVOBJREF_LASTREFOBJ = LEVELOBJECTCOUNT;
                     LEVOBJREF_FIRSTREFOBJ = LEVELOBJECTCOUNT;
+                } else {
+                    LEVOBJREF_LASTREFOBJ = LEVELOBJECTCOUNT;
                 }
             }
             LEVELOBJECTCOUNT++;
