@@ -1105,7 +1105,9 @@ void Customiser_Draw3D(CUSTOMISER_CONFIG *input) {
     i32 active_side;
     i32 active_count;
     i32 preview_side;
+    NUMTX matrix;
     i32 side;
+    GAME_CUSTOMISER_START *start;
     if (customiser == NULL || world->camera_splines[18] == NULL) {
         return;
     }
@@ -1114,7 +1116,8 @@ void Customiser_Draw3D(CUSTOMISER_CONFIG *input) {
     if (active_count == 1) {
         preview_side = MissionMenuPacket.customise_other_player[active_side] != 0 ? active_side == 0 : active_side;
     }
-    for (side = 0; side < 2; ++side) {
+    start = Game.customiser_start;
+    for (side = 0; side < 2; ++side, ++start) {
         i32 character_id = customiser->character_ids[side];
         CHARACTER_MODEL_LAYERS *model = APICharacterLoaded(character_id);
         PLAYERCHARACTERCONFIG *character;
@@ -1122,7 +1125,6 @@ void Customiser_Draw3D(CUSTOMISER_CONFIG *input) {
         i32 selected;
         i32 category;
         RTL_DATA light_data;
-        NUMTX matrix;
         u32 mask;
         const u16 *pieces;
         if (model == NULL || customiser->animation_state[side] > 0) {
@@ -1134,7 +1136,7 @@ void Customiser_Draw3D(CUSTOMISER_CONFIG *input) {
             helmet = -1;
         }
         selected = CustomiseMenuY[side];
-        pieces = Game.customiser_start[side].pieces;
+        pieces = start->pieces;
         rtlResetEx(&light_data, 1);
         rtlApplySetScale(world->rtl_set, &light_data, &CustomisePos[side], NULL, -1, 1.0f);
         SetLights_RTLDATA(&light_data, 1.0f);
@@ -1176,7 +1178,6 @@ void Customiser_Draw3D(CUSTOMISER_CONFIG *input) {
         if (customiser->piece_counts[2] > 0) {
             i32 hand = character->weapon_joints[0];
             CUSTOM_PIECE_CONFIG *weapon;
-            LEVEL_OBJECT_RUNTIME *object;
             if (hand == -1 || model->points_of_interest[hand] == NULL) {
                 continue;
             }
@@ -1184,22 +1185,16 @@ void Customiser_Draw3D(CUSTOMISER_CONFIG *input) {
             if (weapon->weapon_model == -1) {
                 continue;
             }
-            object = &world->level_objects[weapon->weapon_model];
-            if (object->active != 0) {
+            if (world->level_objects[weapon->weapon_model].active != 0) {
                 i32 blade;
-                nuhspecial_s *special;
                 matrix = customiser->joint_matrices[side][hand];
                 NuSpecialDrawAt(&world->level_objects[weapon->weapon_model].special, &matrix);
                 if (LightSabre_ColourFromObj(weapon->weapon_model, &blade) != -1) {
-                    if (blade != -1) {
-                        special = &world->level_objects[blade].special;
-                        if (special != NULL) {
-                            NuSpecialDrawAt(special, &matrix);
-                        }
+                    if (blade != -1 && &world->level_objects[blade].special != NULL) {
+                        NuSpecialDrawAt(&world->level_objects[blade].special, &matrix);
                     }
-                    special = &world->level_objects[17].special;
-                    if (special != NULL) {
-                        NuSpecialDrawAt(special, &matrix);
+                    if (&world->level_objects[17].special != NULL) {
+                        NuSpecialDrawAt(&world->level_objects[17].special, &matrix);
                     }
                 }
             }
