@@ -15017,22 +15017,21 @@ extern "C" void ScanWallSplineTerrain(i32 scan_type, i32 terrain_mask, i32 scan_
             ScaleTerrain[scaled_shape_count].vertices[3].z = source->vertices[3].z;                                                        \
             ScaleTerrain[scaled_shape_count].vertices[3].y =                                                                               \
                 (source->vertices[3].y + group.origin.y) * TerI->inverse_object_scale - group.origin.y;                                    \
-            f32 inverse_length =                                                                                                           \
-                TerrainDivideNonzeroPC(1.0f, NuFsqrt(source->normals[1].x * source->normals[1].x +                                         \
-                                                     source->normals[1].y * source->normals[1].y * TerI->object_scale_sq +                 \
-                                                     source->normals[1].z * source->normals[1].z));                                        \
-            ScaleTerrain[scaled_shape_count].normals[1].x = source->normals[1].x * inverse_length;                                         \
-            ScaleTerrain[scaled_shape_count].normals[1].y = TerI->object_scale * source->normals[1].y * inverse_length;                    \
-            ScaleTerrain[scaled_shape_count].normals[1].z = source->normals[1].z * inverse_length;                                         \
+            inverse = TerrainDivideNonzeroPC(1.0f, NuFsqrt(source->normals[1].x * source->normals[1].x +                                   \
+                                                           source->normals[1].y * source->normals[1].y * TerI->object_scale_sq +           \
+                                                           source->normals[1].z * source->normals[1].z));                                  \
+            ScaleTerrain[scaled_shape_count].normals[1].x = source->normals[1].x * inverse;                                                \
+            ScaleTerrain[scaled_shape_count].normals[1].y = TerI->object_scale * source->normals[1].y * inverse;                           \
+            ScaleTerrain[scaled_shape_count].normals[1].z = source->normals[1].z * inverse;                                                \
         } else {                                                                                                                           \
             ScaleTerrain[scaled_shape_count].normals[1].y = 65536.0f;                                                                      \
         }                                                                                                                                  \
-        f32 inverse_length = TerrainDivideNonzeroPC(1.0f, NuFsqrt(source->normals[0].x * source->normals[0].x +                            \
-                                                                  source->normals[0].y * source->normals[0].y * TerI->object_scale_sq +    \
-                                                                  source->normals[0].z * source->normals[0].z));                           \
-        ScaleTerrain[scaled_shape_count].normals[0].x = source->normals[0].x * inverse_length;                                             \
-        ScaleTerrain[scaled_shape_count].normals[0].y = TerI->object_scale * source->normals[0].y * inverse_length;                        \
-        ScaleTerrain[scaled_shape_count].normals[0].z = source->normals[0].z * inverse_length;                                             \
+        inverse = TerrainDivideNonzeroPC(1.0f, NuFsqrt(source->normals[0].x * source->normals[0].x +                                       \
+                                                       source->normals[0].y * source->normals[0].y * TerI->object_scale_sq +               \
+                                                       source->normals[0].z * source->normals[0].z));                                      \
+        ScaleTerrain[scaled_shape_count].normals[0].x = source->normals[0].x * inverse;                                                    \
+        ScaleTerrain[scaled_shape_count].normals[0].y = TerI->object_scale * source->normals[0].y * inverse;                               \
+        ScaleTerrain[scaled_shape_count].normals[0].z = source->normals[0].z * inverse;                                                    \
         (cursor++)->shape = &ScaleTerrain[scaled_shape_count];                                                                             \
         ++group_shape_count;                                                                                                               \
         ++scaled_shape_count;                                                                                                              \
@@ -15058,6 +15057,9 @@ extern "C" void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
     f32 local_max_y;
     f32 local_max_z;
     const i16 *indices;
+    f32 inverse;
+    TERRAIN_POLYGON_INFO *shape;
+    TERRAIN_SKIN_STREAM *batch;
     i32 i;
 
     if (WallSplinesOnly != 0) {
@@ -15151,33 +15153,30 @@ extern "C" void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                 TerrainSkinAllocate(&group);
             }
 
-            TERRAIN_SKIN_STREAM *batch = group.data;
+            batch = group.data;
             while (batch->header.kind >= 0) {
-                TERRAIN_POLYGON_INFO *candidate;
-
                 shape_count = batch->header.count;
-                candidate = batch->polygons;
+                shape = batch->polygons;
                 if (local_max_x >= batch->header.min_x && local_min_x < batch->header.max_x && local_max_z >= batch->header.min_z &&
                     local_min_z < batch->header.max_z) {
-                    for (; shape_count > 0; --shape_count, ++candidate) {
-                        if (!(local_max_x >= candidate->min_x && local_min_x < candidate->max_x && local_max_z >= candidate->min_z &&
-                              local_min_z < candidate->max_z && local_max_y >= candidate->min_y && local_min_y < candidate->max_y) ||
+                    for (; shape_count > 0; --shape_count, ++shape) {
+                        if (!(local_max_x >= shape->min_x && local_min_x < shape->max_x && local_max_z >= shape->min_z &&
+                              local_min_z < shape->max_z && local_max_y >= shape->min_y && local_min_y < shape->max_y) ||
                             cursor >= limit) {
                             continue;
                         }
-                        if (candidate->material[1] != 0 && (candidate->material[1] & terrain_mask) == 0) {
+                        if (shape->material[1] != 0 && (shape->material[1] & terrain_mask) == 0) {
                             continue;
                         }
-                        if ((candidate->flags & scan_flags) == 0x40) {
+                        if ((shape->flags & scan_flags) == 0x40) {
                             continue;
                         }
 
-                        TERRAIN_POLYGON_INFO *shape = candidate;
                         TERRAIN_STORE_SCAN_SHAPE(shape, group);
                     }
-                    batch = (TERRAIN_SKIN_STREAM *)candidate;
+                    batch = (TERRAIN_SKIN_STREAM *)shape;
                 } else {
-                    batch = (TERRAIN_SKIN_STREAM *)(candidate + shape_count);
+                    batch = (TERRAIN_SKIN_STREAM *)(shape + shape_count);
                 }
             }
             if (group_shape_count != 0) {
@@ -15206,33 +15205,30 @@ extern "C" void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                 continue;
             }
 
-            TERRAIN_SKIN_STREAM *batch = group.data;
+            batch = group.data;
             while (batch->header.kind >= 0) {
-                TERRAIN_POLYGON_INFO *candidate;
-
                 shape_count = batch->header.count;
-                candidate = batch->polygons;
+                shape = batch->polygons;
                 if (local_max_x >= batch->header.min_x && local_min_x < batch->header.max_x && local_max_z >= batch->header.min_z &&
                     local_min_z < batch->header.max_z) {
-                    for (; shape_count > 0; --shape_count, ++candidate) {
-                        if (!(local_max_x >= candidate->min_x && local_min_x < candidate->max_x && local_max_z >= candidate->min_z &&
-                              local_min_z < candidate->max_z && local_max_y >= candidate->min_y && local_min_y < candidate->max_y) ||
+                    for (; shape_count > 0; --shape_count, ++shape) {
+                        if (!(local_max_x >= shape->min_x && local_min_x < shape->max_x && local_max_z >= shape->min_z &&
+                              local_min_z < shape->max_z && local_max_y >= shape->min_y && local_min_y < shape->max_y) ||
                             cursor >= limit) {
                             continue;
                         }
-                        if (candidate->material[1] != 0 && (candidate->material[1] & terrain_mask) == 0) {
+                        if (shape->material[1] != 0 && (shape->material[1] & terrain_mask) == 0) {
                             continue;
                         }
-                        if ((candidate->flags & scan_flags) == 0x40) {
+                        if ((shape->flags & scan_flags) == 0x40) {
                             continue;
                         }
 
-                        TERRAIN_POLYGON_INFO *shape = candidate;
                         TERRAIN_STORE_SCAN_SHAPE(shape, group);
                     }
-                    batch = (TERRAIN_SKIN_STREAM *)candidate;
+                    batch = (TERRAIN_SKIN_STREAM *)shape;
                 } else {
-                    batch = (TERRAIN_SKIN_STREAM *)(candidate + shape_count);
+                    batch = (TERRAIN_SKIN_STREAM *)(shape + shape_count);
                 }
             }
             if (group_shape_count != 0) {
@@ -15336,10 +15332,8 @@ extern "C" void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                 if (!(distance_sq < reach * reach)) {
                     continue;
                 }
-                TERRAIN_SKIN_STREAM *batch = group.data;
+                batch = group.data;
                 while (batch->header.kind >= 0) {
-                    TERRAIN_POLYGON_INFO *shape;
-
                     shape_count = batch->header.count;
                     shape = batch->polygons;
                     for (; shape_count > 0; --shape_count, ++shape) {
@@ -15418,14 +15412,8 @@ extern "C" void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                             vertices[1].x = ScaleTerrain[scaled_shape_count].vertices[2].x - ScaleTerrain[scaled_shape_count].vertices[3].x;
                             vertices[1].y = ScaleTerrain[scaled_shape_count].vertices[2].y - ScaleTerrain[scaled_shape_count].vertices[3].y;
                             vertices[1].z = ScaleTerrain[scaled_shape_count].vertices[2].z - ScaleTerrain[scaled_shape_count].vertices[3].z;
-                            {
-                                NUVEC cross;
-                                cross.x = vertices[0].y * vertices[1].z - vertices[0].z * vertices[1].y;
-                                cross.y = vertices[0].z * vertices[1].x - vertices[1].z * vertices[0].x;
-                                cross.z = vertices[0].x * vertices[1].y - vertices[1].x * vertices[0].y;
-                                ScaleTerrain[scaled_shape_count].normals[1] = cross;
-                            }
-                            const f32 inverse = TerrainDivideNonzeroPC(
+                            ScaleTerrain[scaled_shape_count].normals[1] = TerCrossProduct(&vertices[0].xyz, &vertices[1].xyz);
+                            inverse = TerrainDivideNonzeroPC(
                                 1.0f,
                                 NuFsqrt(ScaleTerrain[scaled_shape_count].normals[1].x * ScaleTerrain[scaled_shape_count].normals[1].x +
                                         ScaleTerrain[scaled_shape_count].normals[1].y * ScaleTerrain[scaled_shape_count].normals[1].y +
@@ -15443,18 +15431,11 @@ extern "C" void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                             vertices[1].x = ScaleTerrain[scaled_shape_count].vertices[1].x - ScaleTerrain[scaled_shape_count].vertices[0].x;
                             vertices[1].y = ScaleTerrain[scaled_shape_count].vertices[1].y - ScaleTerrain[scaled_shape_count].vertices[0].y;
                             vertices[1].z = ScaleTerrain[scaled_shape_count].vertices[1].z - ScaleTerrain[scaled_shape_count].vertices[0].z;
-                            {
-                                NUVEC cross;
-                                cross.x = vertices[0].y * vertices[1].z - vertices[0].z * vertices[1].y;
-                                cross.y = vertices[0].z * vertices[1].x - vertices[1].z * vertices[0].x;
-                                cross.z = vertices[0].x * vertices[1].y - vertices[1].x * vertices[0].y;
-                                ScaleTerrain[scaled_shape_count].normals[0] = cross;
-                            }
+                            ScaleTerrain[scaled_shape_count].normals[0] = TerCrossProduct(&vertices[0].xyz, &vertices[1].xyz);
                             const f32 length =
                                 NuFsqrt(ScaleTerrain[scaled_shape_count].normals[0].x * ScaleTerrain[scaled_shape_count].normals[0].x +
                                         ScaleTerrain[scaled_shape_count].normals[0].y * ScaleTerrain[scaled_shape_count].normals[0].y +
                                         ScaleTerrain[scaled_shape_count].normals[0].z * ScaleTerrain[scaled_shape_count].normals[0].z);
-                            f32 inverse;
                             if (length != 0.0f) {
                                 inverse = 1.0f / length;
                             } else {
@@ -15483,34 +15464,31 @@ extern "C" void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                     group.chunk_type == -1) {
                     continue;
                 }
-                TERRAIN_SKIN_STREAM *batch = group.data;
+                batch = group.data;
                 while (batch->header.kind >= 0) {
-                    TERRAIN_POLYGON_INFO *candidate;
-
                     shape_count = batch->header.count;
-                    candidate = batch->polygons;
+                    shape = batch->polygons;
                     if (local_max_x >= batch->header.min_x && local_min_x < batch->header.max_x && local_max_z >= batch->header.min_z &&
                         local_min_z < batch->header.max_z) {
-                        for (; shape_count > 0; --shape_count, ++candidate) {
-                            if (!(local_max_x >= candidate->min_x && local_min_x < candidate->max_x && local_max_z >= candidate->min_z &&
-                                  local_min_z < candidate->max_z && local_max_y >= candidate->min_y && local_min_y < candidate->max_y) ||
+                        for (; shape_count > 0; --shape_count, ++shape) {
+                            if (!(local_max_x >= shape->min_x && local_min_x < shape->max_x && local_max_z >= shape->min_z &&
+                                  local_min_z < shape->max_z && local_max_y >= shape->min_y && local_min_y < shape->max_y) ||
                                 cursor >= limit) {
                                 continue;
                             }
-                            if (candidate->material[1] != 0 && (candidate->material[1] & terrain_mask) == 0) {
+                            if (shape->material[1] != 0 && (shape->material[1] & terrain_mask) == 0) {
                                 continue;
                             }
-                            if ((candidate->flags & scan_flags) == 0x40) {
+                            if ((shape->flags & scan_flags) == 0x40) {
                                 continue;
                             }
 
                             platinrange = 1;
-                            TERRAIN_POLYGON_INFO *shape = candidate;
                             TERRAIN_STORE_SCAN_SHAPE(shape, group);
                         }
-                        batch = (TERRAIN_SKIN_STREAM *)candidate;
+                        batch = (TERRAIN_SKIN_STREAM *)shape;
                     } else {
-                        batch = (TERRAIN_SKIN_STREAM *)(candidate + shape_count);
+                        batch = (TERRAIN_SKIN_STREAM *)(shape + shape_count);
                     }
                 }
                 if (group_shape_count != 0) {
@@ -15563,17 +15541,18 @@ extern "C" void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                     i32 count = end - first;
                     i32 i = first;
                     do {
-                        NUVEC *a = &node->points[i];
-                        NUVEC *b = &node->points[i + 1];
-                        if (((a->x >= min_x && b->x <= max_x) || (b->x >= min_x && a->x <= max_x)) &&
-                            ((a->z >= min_z && b->z <= max_z) || (b->z >= min_z && a->z <= max_z)) && WallSplCount < 64) {
-                            WallSplList[WallSplCount].position = *a;
+                        if (((node->points[i].x >= min_x && node->points[i + 1].x <= max_x) ||
+                             (node->points[i + 1].x >= min_x && node->points[i].x <= max_x)) &&
+                            ((node->points[i].z >= min_z && node->points[i + 1].z <= max_z) ||
+                             (node->points[i + 1].z >= min_z && node->points[i].z <= max_z)) &&
+                            WallSplCount < 64) {
+                            WallSplList[WallSplCount].position = node->points[i];
                             WallSplList[WallSplCount].material[0] = material;
                             WallSplList[WallSplCount].material[1] = mask;
                             WallSplList[WallSplCount].material[2] = 0;
                             WallSplList[WallSplCount].material[3] = 0;
                             ++WallSplCount;
-                            WallSplList[WallSplCount].position = *b;
+                            WallSplList[WallSplCount].position = node->points[i + 1];
                             WallSplList[WallSplCount].material[0] = material;
                             WallSplList[WallSplCount].material[1] = mask;
                             WallSplList[WallSplCount].material[2] = 0;
