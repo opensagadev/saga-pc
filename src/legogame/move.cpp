@@ -10572,9 +10572,9 @@ static void DeactivatedCode(GAMEOBJECT *object) {
     i32 kind;
     i32 count;
     i32 selected;
+    i32 valid;
     f32 duration;
     f32 range;
-    f64 elapsed;
     f32 *playing;
     GAMEOBJECT *targets[10];
     GAMEOBJECT *candidate;
@@ -10623,10 +10623,9 @@ static void DeactivatedCode(GAMEOBJECT *object) {
         }
     }
     object->player.context_duration = object->player.context_duration + FRAMETIME;
-    elapsed = object->player.context_duration;
     if (playing != NULL) {
         if (object->player.context_animation == ACTION_DEACTIVATE) {
-            if (AnimDuration(object->id, 0x81, 0.0f, 0.0f, 1) <= elapsed) {
+            if (object->player.context_duration >= AnimDuration(object->id, 0x81, 0.0f, 0.0f, 1)) {
                 if (object->character_model->model_data_b[0x41] == NULL) {
                     ActivatePlayer(object);
                     return;
@@ -10638,7 +10637,7 @@ static void DeactivatedCode(GAMEOBJECT *object) {
                 object->player.context_duration = 0.0f;
             }
         } else if ((object->character_model->animation_configs[object->player.context_animation]->flags & CHARANIM_CYCLE) == 0 &&
-                   AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1) <= elapsed) {
+                   object->player.context_duration >= AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 1)) {
             ActivatePlayer(object);
             return;
         }
@@ -10672,16 +10671,13 @@ static void DeactivatedCode(GAMEOBJECT *object) {
     candidate = Obj;
     for (i = 0; i < HIGHGAMEOBJECT && count < 10; ++i, ++candidate) {
         target = candidate;
+        valid = 0;
         if (kind == 1) {
-            if (!DeactivatedMindTrickFilter(target, object)) {
-                continue;
-            }
+            valid = DeactivatedMindTrickFilter(target, object);
         } else if (kind == 2) {
-            if (!DeactivatedZapFilter(object, target)) {
-                continue;
-            }
+            valid = DeactivatedZapFilter(object, target);
         }
-        if (NuVecDistSqr(&target->collision_position, &object->collision_position, NULL) < range) {
+        if (valid != 0 && NuVecDistSqr(&target->collision_position, &object->collision_position, NULL) < range) {
             targets[count++] = target;
         }
     }
