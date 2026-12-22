@@ -119,7 +119,7 @@ address,name,tried,lead
 0x0049b330,TurnCode,,
 0x0049b9d0,?VehicleLaunch@@YAXPAUgameobject_s@@@Z,run_speed * 0.5 * (1.0 - time) operand swap: same code; f32 speed local for run_speed: 94.73 to 93.81,"retail evaluates run_speed * 0.5 before 1.0 - time in the case 2 velocity blend; ours evaluates 1.0 - time first. Commutative swaps are normalized, so look for a type or cast difference that makes the run_speed subtree heavier"
 0x0049c080,TakeHitCode,positive || chain for the die-air kill test: same code; hearts tail after the switch with break and default return: same code; whole kill block after the switch with the goto label there: same code. VC8 lays these blocks out the same whatever the source order,"retail jumps from each die-air test to the kill block (fstp st(1) then jmp) and falls through to the next test, and puts the BonusArea else arm plus the ReleaseHearts join after the take-hit case; ours falls through into the kill block. Look for what makes VC8 treat the kill block as a jump target (a second predecessor, or a different compare form per test)"
-0x0049ca80,ObjOpponent,,
+0x0049ca80,ObjOpponent,,"Frame 0x24 against 0x28 and the zero: ours keeps 0 in EBX for the whole function (xor ebx, ebx at entry, stores and compares with ebx) where retail stores immediates and has no zero register, which frees EBX and shifts every later register (retail pushes EBP late for a loop value). The zero has a few more weighted uses in ours; look for a zero store or compare that retail does not have or makes in another block"
 0x0049e370,?StartBlock@@YAHPAUgameobject_s@@@Z,,
 0x0049f630,MakeThrowVector,,
 0x0049f780,?GetBladeJoints@@YAHPAUgameobject_s@@HQAHPAH@Z,Tried with GameObjectStuffAfterAnimation: ternary streak_blade default; split guard; joint local; no data local; *streak_blade index; parameter copies; parameter order; permute2 natural and unnatural 17 minutes: object stays 43 against joint temporary 42 (c2trace registers).,Retail has object ecx and blade/joint eax: needs object priority at most 42 (one point) or the joint temporary at least 44; object loses only in the streak_blade NULL blocks (pressure 2 and 1).
@@ -223,7 +223,7 @@ address,name,tried,lead
 0x0054c0c0,TextCrawl_Draw,,
 0x0054e0c0,Grapples_Update,,
 0x00551c40,GetNearestSplinePos,point_count computed first and logical_count from it: 97.36 to 95.80; no point_count local (spline->length read directly): 95.80,Registers only from the first spline load: retail puts spline in eax (the memset zero register) and length in cx kept to the last_point compare; ours puts spline in ecx and copies length to edi because first_point takes ax. Find what frees eax for spline
-0x00551db0,EvaluateSplineXZIntersection,,
+0x00551db0,EvaluateSplineXZIntersection,,"Parameter registers: retail gives first ESI, first_position EDI, second EBP and second_position EBX, all loaded in the entry block (first tested there); ours gives first EBX and loads second_position into EDI after the first memset. A priority order difference among the four (registers.md, where a parameter is loaded); count each one's references per block"
 0x00552020,OutSideSplineArea,,
 0x00552520,VecRotateAxis,,
 0x005549e0,?GizSpinner_WithinOutput@@YAHPAUGIZSPINNER_s@@@Z,,
@@ -266,7 +266,7 @@ address,name,tried,lead
 0x0059b360,Episodes_ConfigureList,,
 0x0059bd40,PushCode,,
 0x0059db00,ProcessConditionFlowBox,required as if/else on operation == 1: same code; required = threshold then if (operation == 1) required = 1: 64.08 to 59.97,"Retail's jump table gives case 1 its own entry (required = 1 in ecx and the slot, then jmp into the shared count loop) and cases 3 and 5 another, so the operation == 1 test is threaded into the switch; ours tests the byte in al that the switch load left. Also retail zeroes i per loop (xor ebp ebp after the parent test) and places the operation == 4 tail right after case 0"
-0x0059eeb0,?GizFlowConfigAction@@YAXPAUnufpar_s@@@Z,,"Registers and frame: retail frame 0x418 (ours 0x414) holds an extra spilled copy of parser and of the action pointer; retail keeps previous in ebp (xor ebp, ebp at entry, mov [ebp], ebx for previous->next), parser in edi, action in ebx and walks parameters with lea ebp [esp+0x24] / add ebp 0x40 in the word loop; ours gives parser ebx and previous edi. Try the word loop on a char pointer (as the copy loop already is)"
+0x0059eeb0,?GizFlowConfigAction@@YAXPAUnufpar_s@@@Z,,"Registers and frame: retail frame 0x418 (ours 0x414) holds an extra spilled copy of parser and of the action pointer; retail keeps previous in ebp (xor ebp, ebp at entry, mov [ebp], ebx for previous->next), parser in edi and action in ebx; ours gives parser ebx and previous edi. Both walk parameters with a strength-reduced pointer (ours edi, retail ebp), so the word loop form is not the cause: a priority difference between previous and parser"
 0x0059ff80,Tag_UpdateTransfers,,
 0x005a1270,GameAnimSet_JumpToAnimPos,,
 0x005a1780,GameAnimSys_Update,,
@@ -293,7 +293,7 @@ address,name,tried,lead
 0x005c4b10,PostGaussianKernel,"abs_y as __declspec(align(16)) (retail has an aligned frame with abs_y at a 16-byte multiple and abs_x, texel_width, texel_height packed above it): 88.92 to 96.17, kept; weight called with (f32)i and (f32)j: 93.26","Left: the frame is 16 larger (the aligned-scalar padding of the FindNearestObject case) and retail stores x and y to the value and j slots and reloads them before the inlined PostGaussianWeight, as if the inline's parameters had homes; ours computes from the stack registers"
 0x005c5470,?IsOccludedSphere@OccluderSet@@QAE_NPBUnuvec_s@@M@Z,"next = (edge + 1) % 4 hoisted above the clockwise if: distance 4 to 5, 92.57 to 89.88; start = edge and end = (edge + 1) % 4 then if (!clockwise) flip both: branches equal (group A to B) but distance 4, 91.47 and the frame 16 bytes smaller","Retail computes the modulo once before the clockwise test from an induction variable edge + 1 in ebx (mov ebx 1 at loop entry; the exit test is lea ecx [ebx-1] / cmp ecx 4), with start offsets in two stack IVs (+16 and -16). Find the loop form whose only use of edge is edge + 1"
 0x005c5750,?IsOccludedOBB@OccluderSet@@QAE_NPBUnuvec_s@@0PBUnumtx_s@@@Z,,
-0x005c6dc0,?TestBox@PCFrustumClipSet@@QAE_NPBUnuvec_s@@0H@Z,,
+0x005c6dc0,?TestBox@PCFrustumClipSet@@QAE_NPBUnuvec_s@@0H@Z,,"Operand order in the plane products: retail multiplies the copied corner x ([esp+0x10]) by plane -8 first and loads [esp+0x14] against plane -4, ours the reverse, with the corner copies interleaved differently. x87.md rule 3 key order of the corner copy against the plane fields"
 0x005c74d0,rawClip,,
 0x005c79f0,PostShadowComputeClippingPlanes,,
 0x005c8030,PostShadowComputeFrustumCube,,
@@ -424,7 +424,7 @@ address,name,tried,lead
 0x00626b50,eduiMenuRender,,
 0x00627da0,eduiAddTextPickEntEx,,Open inlining case in inlining.md: retail calls eduiMenuAttach (net 66 at weight 1 should inline). The only code difference is that call; everything else follows from it
 0x006287f0,cbgpcfgCopy,,
-0x0062e9b0,UpdateAnimPacket,,
+0x0062e9b0,UpdateAnimPacket,,"Frame 0x10 against 0x14: retail stores paused into model's home slot ([esp+0x24], model lives in EDI) where ours gives paused its own; per stack-frames.md that means model died in the first block in the original (copied into a local at the top). Retail also keeps the zero in ECX (not live across calls: mov byte [esi+0x30], cl) where ours needs EBX, and has an early-return pop run before push ebx. Fix the frame first, then the zero"
 0x0062f520,BlendRootFn,,
 0x0062fbf0,APIDrawCharacterModel,,
 0x00631940,FmvOpen,,
