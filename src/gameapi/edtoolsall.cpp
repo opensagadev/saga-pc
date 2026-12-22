@@ -4607,12 +4607,8 @@ extern "C" {
         f32 box_height;
         f32 box_width;
         f32 text_x;
-        f32 line_height;
-        f32 path_y;
-        f32 list_box_height;
-        f32 line_y;
+        f32 text_y;
         f32 footer_base;
-        f32 footer_y;
         f32 sort_length;
         f64 list_height;
         f32 available;
@@ -4647,23 +4643,23 @@ extern "C" {
         FS_H = box_height;
         text_x = (x + 4.0) * 16.0;
         if (draw_title) {
-            f32 title_height = height * 0.0625;
             f32 title_y;
-            NuRndrRect2d(x, y, 0.0f, full_width, title_height, 0xff404040, NULL);
+            box_height = height * 0.0625;
+            NuRndrRect2d(x, y, 0.0f, full_width, box_height, 0xff404040, NULL);
             NuRndrLine3dDbg(x, y, 0.0f, width + x, y, 0.0f, 0xff808080);
             NuQFntSet(system_qfont);
             NuQFntSetColour(system_qfont, 0x80808080);
             title_y = y * 16.0 + baseline;
             NuQFntMove(system_qfont, text_x, title_y, 0.0f);
             NuQFntPrintU(system_qfont, FS_Title);
-            y += title_height + 2.0;
+            y += box_height + 2.0;
         }
 
         available = full_width - 8.0;
-        line_height = height * 0.0625;
-        path_y = y * 16.0 + baseline;
+        box_height = height * 0.0625;
+        text_y = y * 16.0 + baseline;
         text = FS_Path;
-        NuRndrRect2d(x, y, 0.0f, full_width, line_height, 0x20202020, NULL);
+        NuRndrRect2d(x, y, 0.0f, full_width, box_height, 0x20202020, NULL);
         if (FS_ShowVolumes) {
             NuStrCpy(buffer, "Volumes:-");
             text = buffer;
@@ -4707,40 +4703,40 @@ extern "C" {
             }
         }
         NuQFntSet(system_qfont);
-        NuQFntMove(system_qfont, text_x, path_y, 0.0f);
+        NuQFntMove(system_qfont, text_x, text_y, 0.0f);
         NuQFntSetColour(system_qfont, 0x80408080);
         NuQFntPrintU(system_qfont, text);
         NuQFntSetPointSize(system_qfont, 1.0f, 1.0f);
 
-        y += line_height + 2.0;
+        y += box_height + 2.0;
         list_height = height * 14.0;
-        list_box_height = list_height * 0.0625;
-        NuRndrRect2d(x, y, 0.0f, width, list_box_height, 0x20202020, NULL);
+        box_height = list_height * 0.0625;
+        NuRndrRect2d(x, y, 0.0f, width, box_height, 0x20202020, NULL);
         if (FS_NumFiles > 14) {
             f32 thumb;
             f32 thumb_offset;
-            NuRndrRect2d(width + x, y, 0.0f, 8.0f, list_box_height, 0xff646464, NULL);
-            thumb = list_box_height / FS_NumFiles * 14.0;
+            NuRndrRect2d(width + x, y, 0.0f, 8.0f, box_height, 0xff646464, NULL);
+            thumb = box_height / FS_NumFiles * 14.0;
             if (thumb < 5.0f) {
                 thumb = 5.0f;
             }
-            thumb_offset = (list_box_height - thumb) * FS_CurrentPosFileNum / (FS_NumFiles - 14);
+            thumb_offset = (box_height - thumb) * FS_CurrentPosFileNum / (FS_NumFiles - 14);
             NuRndrRect2d(width + x, thumb_offset + y, 0.0f, 8.0f, thumb, 0xffc8c8c8, NULL);
         }
 
-        line_y = path_y + 32.0;
+        text_y += 32.0;
         entry = FS_CurrentPos;
         for (line = 0; line < 14; ++line) {
             FS_PACKED_ENTRY_HEADER *header;
             if (entry >= FS_FileListEnd) {
                 break;
             }
-            line_y += height;
+            text_y += height;
             if (entry == FS_CurrentCursorPos) {
-                NuRndrRect2d(x, (line_y - baseline) * 0.0625, 0.0f, width, line_height, 0xff202060, NULL);
+                NuRndrRect2d(x, (text_y - baseline) * 0.0625, 0.0f, width, height * 0.0625, 0xff202060, NULL);
             }
             NuQFntSet(system_qfont);
-            NuQFntMove(system_qfont, text_x, line_y, 0.0f);
+            NuQFntMove(system_qfont, text_x, text_y, 0.0f);
             header = (FS_PACKED_ENTRY_HEADER *)entry;
             if (header->kind == 'V') {
                 NuQFntSetColour(system_qfont, 0x80204080);
@@ -4749,39 +4745,40 @@ extern "C" {
             } else {
                 NuQFntSetColour(system_qfont, 0x80408080);
             }
-            NuQFntSetPointSize(system_qfont, 1.0f, 1.0f);
             entry += sizeof(*header);
+            NuQFntSetPointSize(system_qfont, 1.0f, 1.0f);
             NuQFntPrintU(system_qfont, entry);
             if (header->encoded_year != '#') {
-                f32 length;
+                f32 time_length;
+                f32 date_length;
                 f64 time_x;
                 NuQFntSetPointSize(system_qfont, 0.8f, 1.0f);
                 NuSPrintf(date_time, " %.2d:%.2d:%.2d", header->encoded_hour - 'A', header->encoded_minute - 'A',
                           header->encoded_second - 'A');
-                length = NuQFntPrintLenU(system_qfont, date_time);
+                time_length = NuQFntPrintLenU(system_qfont, date_time);
                 NuQFntSetColour(system_qfont, 0x80208080);
-                time_x = (width + x) * 16.0 - length;
-                NuQFntMove(system_qfont, time_x, line_y, 0.0f);
+                time_x = (width + x) * 16.0 - time_length;
+                NuQFntMove(system_qfont, time_x, text_y, 0.0f);
                 NuQFntPrintU(system_qfont, date_time);
                 NuSPrintf(date_time, " %.2d/%.2d/%d", header->encoded_day - 'A', header->encoded_month - 'A', header->encoded_year + 1915);
-                length = NuQFntPrintLenU(system_qfont, date_time);
+                date_length = NuQFntPrintLenU(system_qfont, date_time);
                 NuQFntSetColour(system_qfont, 0x80808020);
-                NuQFntMove(system_qfont, time_x - length, line_y, 0.0f);
+                NuQFntMove(system_qfont, time_x - date_length, text_y, 0.0f);
                 NuQFntPrintU(system_qfont, date_time);
             }
             entry += NuStrLen(entry) + 1;
         }
 
         footer_base = y * 16.0 + baseline;
-        footer_y = footer_base + list_height;
+        text_y = footer_base + list_height;
         NuQFntSet(system_qfont);
         NuQFntSetPointSize(system_qfont, 1.0f, 1.0f);
         NuQFntSetColour(system_qfont, 0x80808080);
-        NuQFntMove(system_qfont, x * 16.0, footer_y, 0.0f);
+        NuQFntMove(system_qfont, x * 16.0, text_y, 0.0f);
         NuQFntPrintU(system_qfont, FS_Filter);
         NuQFntSetColour(system_qfont, 0x80000040);
         sort_length = NuQFntPrintLenU(system_qfont, SortStrings[FS_SortMode]);
-        NuQFntMove(system_qfont, (full_width + x) * 16.0 - sort_length, footer_y, 0.0f);
+        NuQFntMove(system_qfont, (full_width + x) * 16.0 - sort_length, text_y, 0.0f);
         NuQFntPrintU(system_qfont, SortStrings[FS_SortMode]);
         NuQFntPopCoordinateSystem();
         NuQFntPopPrintMode();
