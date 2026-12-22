@@ -10246,7 +10246,6 @@ extern "C" {
         __declspec(align(16)) NUMTX scissor_planes;
 
         f32 dot;
-        f32 near_w;
 
         near_dist = global_camera.near_clip;
         near_dist_sq = near_dist * near_dist;
@@ -10299,8 +10298,7 @@ extern "C" {
         dot = global_camera.mtx.m20 * global_camera.mtx.m30 + global_camera.mtx.m21 * global_camera.mtx.m31 +
               global_camera.mtx.m22 * global_camera.mtx.m32;
         memcpy(&CameraNearClipPlane, &global_camera.mtx.m20, sizeof(NUVEC));
-        near_w = -dot - global_camera.near_clip;
-        CameraNearClipPlane.w = near_w;
+        CameraNearClipPlane.w = -dot - global_camera.near_clip;
 
         AxisClipNearFarPlanes.m00 = -global_camera.mtx.m20;
         AxisClipNearFarPlanes.m10 = -global_camera.mtx.m21;
@@ -10310,7 +10308,7 @@ extern "C" {
         AxisClipNearFarPlanes.m01 = CameraNearClipPlane.x;
         AxisClipNearFarPlanes.m11 = CameraNearClipPlane.y;
         AxisClipNearFarPlanes.m21 = CameraNearClipPlane.z;
-        AxisClipNearFarPlanes.m31 = near_w;
+        AxisClipNearFarPlanes.m31 = -dot - global_camera.near_clip;
 
         NU_FABS_STORE(AxisClipNearFarPlanes.m02, AxisClipNearFarPlanes.m00);
         NU_FABS_STORE(AxisClipNearFarPlanes.m12, AxisClipNearFarPlanes.m10);
