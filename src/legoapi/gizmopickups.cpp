@@ -758,10 +758,10 @@ static GIZMOPICKUP *GizmoPickups_CollideList(GAMEOBJECT *object, GIZMOPICKUP *pi
         type = &GizmoPickupSys->types[pickup->type_index];
         if ((type->flags & 0x10) != 0 || (pickup->flags & GIZMOPICKUP_STATE_ACTIVE) == 0 ||
             (pickup->flags & GIZMOPICKUP_STATE_COLLECTED) != 0 || (pickup->flags & GIZMOPICKUP_STATE_ENABLED) == 0 ||
-            ((pickup->flags & GIZMOPICKUP_STATE_DRAWN) == 0 && (pickup->type_flags[1] & 4) == 0)) {
+            (pickup->state_drawn == 0 && (pickup->type_flags[1] & 4) == 0)) {
             continue;
         }
-        if ((pickup->flags & GIZMOPICKUP_STATE_ALTERNATE_TYPE) != 0 && GizmoPickupSys->alternate_type != -1) {
+        if (pickup->state_alternate_type != 0 && GizmoPickupSys->alternate_type != -1) {
             type = &GizmoPickupSys->types[GizmoPickupSys->alternate_type];
         }
         if (type->disabled != 0) {
@@ -772,10 +772,18 @@ static GIZMOPICKUP *GizmoPickups_CollideList(GAMEOBJECT *object, GIZMOPICKUP *pi
         }
         if (type->score > 0) {
             radius_x = type->shadow_extent_x * scaled_pickup;
-            radius_y = coin_magnet ? type->shadow_extent_z * scaled_pickup : type->shadow_radius_z * scaled_pickup;
+            if (coin_magnet) {
+                radius_y = type->shadow_extent_z * scaled_pickup;
+            } else {
+                radius_y = type->shadow_radius_z * scaled_pickup;
+            }
         } else {
             radius_x = type->shadow_extent_x * normal_pickup;
-            radius_y = coin_magnet ? type->shadow_extent_z * normal_pickup : type->shadow_radius_z * normal_pickup;
+            if (coin_magnet) {
+                radius_y = type->shadow_extent_z * normal_pickup;
+            } else {
+                radius_y = type->shadow_radius_z * normal_pickup;
+            }
         }
         if (object->collision_min.x > pickup->position.x + radius_x || object->collision_max.x < pickup->position.x - radius_x ||
             object->collision_min.z > pickup->position.z + radius_x || object->collision_max.z < pickup->position.z - radius_x) {
