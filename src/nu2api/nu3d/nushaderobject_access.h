@@ -4,6 +4,8 @@
 #include "nu2api/nu3d/nushader.h"
 #include "nu2api/nuwin32/d3dCalls.h"
 
+#ifdef __cplusplus
+
 /* The accessors of a shader object in its three layers: the shared base, the HLSL back end and the public
  * functions that the class members call. Every unit keeps its own copies. */
 
@@ -145,3 +147,5 @@ template <class T> NuShaderObject *ShaderManagerTemplate<T>::AllocateSlot(i32 *i
     }
     return NULL;
 }
+
+#endif
