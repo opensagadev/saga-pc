@@ -4670,9 +4670,10 @@ extern "C" {
                         } else if ((packet->path_info.connection->traversal_flags[packet->path_info.direction] &
                                     INDY_AIPATHCNX_DONT_JUMP_NOW) == 0) {
                             if ((packet->path_info.connection->traversal_flags[packet->path_info.direction] & INDY_AIPATHCNX_JUMP_NOW) !=
-                                    0 ||
-                                ((destination->runtime_flags | source->runtime_flags) & 2) == 0 ||
-                                NuSpecialCompare(&source->special_handle, &destination->special_handle) != 0) {
+                                0) {
+                                packet->path_connection_state = AIJUMP_TAKE_OFF;
+                            } else if (((destination->runtime_flags | source->runtime_flags) & 2) == 0 ||
+                                       NuSpecialCompare(&source->special_handle, &destination->special_handle) != 0) {
                                 packet->path_connection_state = AIJUMP_TAKE_OFF;
                             } else {
                                 packet->path_connection_state = AIJUMP_BACK_UP;
