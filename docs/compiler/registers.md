@@ -267,6 +267,12 @@ whose loads are hoisted into the same block go from the last parameter to the fi
   through it loses `pressure x weight`. `GameObjectStuffAfterAnimation`: the blade state (84) had to go
   behind the combo branch (80); with the mask split into its three flags it does, and the function is
   exact. Look for a raw mask of several flags, each set or tested alone elsewhere, near the pair.
+- **A helper body with `a || b` in front of one statement can be two arms with the statement in each.** The two
+  arms are merged after the priorities are summed, so the helper's own code is the same either way, but every
+  inlined copy of its parameter gets one more reference. `NuToUpper` with the letter range and the `>= 0xe0`
+  range as `if`/`else if` (as `NuToUpperW` writes it) takes the second character of `NuStrICmpWC` from 64 to 72,
+  past the loop's guard temporary (68), and that function is exact; `NuToUpper` was exact in both forms. When a
+  register differs around an inlined helper, check the helper's shape first, also when the helper is exact.
 - **One shared loop step in the code can be a step in every arm of the source.** `if (reject) { ++index;
   ++light; continue; }` for each of four tests, with the same two steps at the end of a `while` body, is
   merged into one step, but each copy is counted first: `index` (224) had to be coloured before the byte
