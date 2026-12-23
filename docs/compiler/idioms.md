@@ -524,6 +524,10 @@ not volatile. Fields of a structure shared with a worker thread were volatile as
 A volatile byte returned as an `int` is `mov al, [g] / movzx eax, al` against `movzx eax, byte [g]`; a
 `bool` or `u8` type alone, a local copy or an inline accessor all give the folded load
 (`PCFrameLoadingYieldEnabledPC`, set by the main thread and polled by the loader thread).
+A volatile read also ends the reuse of globals: a global pointer loaded again in just the arm that read a field
+through it, although its register still holds it, means the field is volatile (`PCSoundSampleWorker`, exact with
+`valid_byte` of the sample volatile). Such a byte is still compared in memory when it comes back from an inlined
+`u8` predicate, so a caller that tests memory used the predicate (`PCSoundPlayUnpositioned`, `IsSampleValid`).
 For volatile stores before a call see [Instruction order (I4)](instruction-order.md).
 
 **I67: a helper inlined in retail but called in ours lives in another unit here.** A retail function
@@ -959,9 +963,8 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
 - A 16-bit load into a register (`mov dx, word ptr [...]`) that is then tested (`test dx, di`) where ours
   tests memory (`test word ptr [...], di`) or zero-extends (`movzx edx, word ptr`): a volatile u16 read.
   VC8 never folds a volatile load into the test; `& (u16)mask` makes the test 16-bit
-  (`PCSoundSampleWorker`, the bit array shared with the mixer thread: 98.64 -> 99.20 with
-  `((volatile u16 *)PCSoundMixDestination)[i / 16] & (u16)(1 << (i & 15))`, not landed because the
-  volatile ceilings are full).
+  (`PCSoundSampleWorker`, the bit array shared with the worker thread, exact with
+  `((volatile u16 *)PCSoundMixDestination)[i / 16] & (u16)(1 << (i & 15))` and the volatile sample flags of I66).
 - Retail `fcomp qword ptr [zero constant]` + `test ah, 0x41` where ours has `fldz; fcompp` +
   `test ah, 5`: the comparison was written with the constant first (`0.0 < x`). `x > 0.0`, `x > 0` and
   `x > 0.0f` all load the zero with `fldz` (`SmartTextEx` B 2 -> 1 with `if (0.0 < limit)`). Products on
