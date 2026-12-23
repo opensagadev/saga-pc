@@ -32,6 +32,30 @@ change is accepted with `--allow-fragile` (`make proof ALLOW_FRAGILE=1`) and nam
 description. The fragile functions get one tuning pass when the headers are final; do not drop a correct type
 change to keep them exact. Add a function to the list only when it was exact and reacts to the symbol count.
 
+## Where a variable's candidate number comes from
+
+Symptom: several values are reloaded at a loop head or loop end in another order, or two equal stack slots
+are swapped, and nothing else differs. The order follows the candidate numbers, and those are not counted
+up from the variables. Read from c2.dll (`Globregs`) and traced:
+
+1. Every constant and address gets a number, 1, 2, 3, ..., at its first use in the code.
+2. The constants with a single use are dropped again, walking the 64 buckets upwards (an integer `value & 63`,
+   an address `symbol id & 63`, the newest first inside a bucket). Their numbers go on a stack.
+3. The variables take their numbers from that stack, the last dropped one first, and count on from the end
+   when it is empty. They come in the order of their symbol records: the parameters from the last one, then
+   the locals in the order of their first reference (an initialised declaration counts, an uninitialised one
+   does not). A variable with several separate lifetimes takes one number for each; a local that is
+   substituted into its use takes none.
+4. Each retry pass numbers the split pieces in ascending order of the old numbers, from the stack of the
+   numbers the pass before gave back.
+
+So a symbol id only matters through the bucket of an address with a single use, and inside the function the
+position of a variable in step 3 decides. An initialised declaration moves it: `LoadAreaCharacters` needs
+`load_type` and `skip_text_scroll` initialised before `icon_stage`; `DrawSubItems` needs `ypush` and `items`
+initialised at the top (as its sibling `SubItemMenu` has them), which gives `item_scale` a lower number than
+`normal_push`. `NuRndrParticleGroup` has only parameters in the affected positions: it needs the id of
+`NuDebrisVertexData` in bucket 49 to 62, which nothing inside the function decides.
+
 ## Measuring what a header edit costs
 
 The counter can be read. Compile a file that includes the header and returns a large structure by value,
