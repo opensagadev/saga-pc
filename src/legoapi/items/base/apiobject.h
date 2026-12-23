@@ -1581,7 +1581,6 @@ typedef struct gameobject_s { // size 0x10d8
             u32 portal : 1;                // 0x0eec:22
             u32 portal_update_room : 1;    // 0x0eec:23
             u32 targets_players_only : 1;  // 0x0eec:24
-            u32 : 7;                       // 0x0eec:25
         };
 
         struct {              // size 0x4
@@ -1613,7 +1612,6 @@ typedef struct gameobject_s { // size 0x10d8
             u32 invulnerable : 1;              // 0x0ef0:22
             u32 : 5;                           // 0x0ef0:23
             u32 cannot_be_forced_back : 1;     // 0x0ef0:28 (APIOBJECT_CANNOT_BE_FORCED_BACK)
-            u32 : 3;                           // 0x0ef0:29
         };
     }; // 0x0ef0
 
@@ -1624,6 +1622,8 @@ typedef struct gameobject_s { // size 0x10d8
         struct {                                // size 0x4
             u32 : 8;                            // 0x0ef4:0
             u32 previous_model_draw_result : 1; // 0x0ef4:8
+            u32 : 7;                            // 0x0ef4:9
+            u32 ignore_wall_impacts : 1;        // 0x0ef4:16 (set by GameAIWallShuffle)
         };
     }; // 0x0ef4
 

@@ -1560,17 +1560,22 @@ void TerrainPlayer(GAMEOBJECT *object) {
                     }
                 }
             }
-            if (!(object->player.pad->input_magnitude > 0.0f) && object->player.character_context != CHARACTER_CONTEXT_SLIDE &&
-                !(api->ground_flags != 0 && api->floor_surface >= 0 && api->floor_surface < 32 &&
-                  TerSurface[api->floor_surface].movement_scale < 1.0f) &&
-                AnimSpeed(api->character_model, CurrentAnim(&api->anim_packet)) == 0.0f &&
-                (api->character_data->model_flags & CHARACTER_MODEL_NON_STICK) == 0) {
-                movement_threshold = api->character_data->game_character->stop_speed * api->origin_scale;
+            if (!(object->player.pad->input_magnitude > 0.0f) && object->player.character_context != CHARACTER_CONTEXT_SLIDE) {
+                i32 slippery;
+
+                slippery = api->ground_flags != 0 && api->floor_surface >= 0 && api->floor_surface < 32 &&
+                           TerSurface[api->floor_surface].movement_scale < 1.0f;
+                if (!slippery && AnimSpeed(api->character_model, CurrentAnim(&api->anim_packet)) == 0.0f &&
+                    (api->character_data->model_flags & CHARACTER_MODEL_NON_STICK) == 0) {
+                    movement_threshold = api->character_data->game_character->stop_speed * api->origin_scale;
+                } else {
+                    movement_threshold = 0.0f;
+                }
             } else {
                 movement_threshold = 0.0f;
             }
 
-            speed_squared = api->velocity.x * api->velocity.x + api->velocity.y * api->velocity.y + api->velocity.z * api->velocity.z;
+            speed_squared = (api->velocity.x * api->velocity.x + api->velocity.y * api->velocity.y) + api->velocity.z * api->velocity.z;
             if ((object->flags_ef0 & APIOBJECT_DONT_SET_STOPPED_FLAG) == 0 && (object->flags_ef4 & 0x400000) != 0 &&
                 !special_path_endpoints && object->ai_packet.path_target == NULL &&
                 !((api->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) && (object->player.flags_e20 & 0x10000000) == 0 &&
@@ -1841,7 +1846,7 @@ void TerrainPlayer(GAMEOBJECT *object) {
                             object->player.character_context != CHARACTER_CONTEXT_JUMP &&
                             (api->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 &&
                             object->player.character_context != CHARACTER_CONTEXT_CLIMB &&
-                            object->player.character_context != CHARACTER_CONTEXT_WALL_SHUFFLE && (object->flags_ef4 & 0x10000) == 0) {
+                            object->player.character_context != CHARACTER_CONTEXT_WALL_SHUFFLE && !object->ignore_wall_impacts) {
                             i32 i;
 
                             for (i = 0; i < impact_count; ++i) {
