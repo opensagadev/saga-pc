@@ -22,8 +22,7 @@ typedef struct HUB_AI_STATE {                        // size 0x150
     void *serving_object;                            // 0x100
     struct gizaimessage_s *area_message;             // 0x104
     struct gizaimessage_s *serving_customer_message; // 0x108
-    AILOCATOR *counter_a[4];                         // 0x10c
-    AILOCATOR *counter_b[4];                         // 0x11c
+    AILOCATOR *counter_locators[2][4];               // 0x10c, CounterA and CounterB
     AILOCATOR *table_locators[8];                    // 0x12c
     AILOCATOR *serve_player;                         // 0x14c
 } HUB_AI_STATE;

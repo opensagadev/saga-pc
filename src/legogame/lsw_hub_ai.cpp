@@ -49,10 +49,10 @@ void LSW_Hub_InitAI(WORLDINFO *world) {
     HubAiMusicState.counter_count = 0;
     for (counter = 0; counter < 4; ++counter) {
         sprintf(name, "CounterA_%d", counter);
-        HubAiMusicState.counter_a[counter] = AIPathFindLocator(world->ai_sys, name);
+        HubAiMusicState.counter_locators[0][counter] = AIPathFindLocator(world->ai_sys, name);
         sprintf(name, "CounterB_%d", counter);
-        HubAiMusicState.counter_b[counter] = AIPathFindLocator(world->ai_sys, name);
-        if (HubAiMusicState.counter_a[counter] == NULL || HubAiMusicState.counter_b[counter] == NULL) {
+        HubAiMusicState.counter_locators[1][counter] = AIPathFindLocator(world->ai_sys, name);
+        if (HubAiMusicState.counter_locators[0][counter] == NULL || HubAiMusicState.counter_locators[1][counter] == NULL) {
             break;
         }
         ++HubAiMusicState.counter_count;
