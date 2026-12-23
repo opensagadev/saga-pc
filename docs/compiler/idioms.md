@@ -968,7 +968,8 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
 - Retail `fcomp qword ptr [zero constant]` + `test ah, 0x41` where ours has `fldz; fcompp` +
   `test ah, 5`: the comparison was written with the constant first (`0.0 < x`). `x > 0.0`, `x > 0` and
   `x > 0.0f` all load the zero with `fldz` (`SmartTextEx` B 2 -> 1 with `if (0.0 < limit)`). Products on
-  both sides do not follow source order (`GameAnimSet_JumpToAnimPos` got worse when swapped).
+  both sides do not follow source order alone: `GameAnimSet_JumpToAnimPos` got worse when swapped and is exact
+  with the swap plus one moved table entry ([x87.md](x87.md#the-key)).
 - Retail walks a buffer with a pointer register (`mov edi, [buffer]` in the loop preheader, `add edi, size`)
   where ours reloads the base each iteration (`mov eax, [esp+x]; fld [edi + eax]`): the buffer pointer had
   its address taken (a lock or alloc out-parameter) and the source copied it to a plain local before the
