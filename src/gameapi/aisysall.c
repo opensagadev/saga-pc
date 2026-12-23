@@ -12950,10 +12950,10 @@ void AISysGetCharacterPathPos(AISYS *system, APIOBJECT *object, AIPACKET *packet
 
     path = system->path_sys->paths[packet->path_info.path_index];
     packet->path_info.path = path;
-    if (packet->path_info.next_check >= path->node_count) {
+    if (packet->path_info.next_check >= packet->path_info.path->node_count) {
         packet->path_info.next_check = 0;
     }
-    AISysResetPathSearchConnectionChecks(path);
+    AISysResetPathSearchConnectionChecks(packet->path_info.path);
 
     position_inside_path_bounds = 0;
     for (remaining_checks = checks; remaining_checks > 0; --remaining_checks) {
