@@ -297,7 +297,7 @@ address,name,tried,lead
 0x005c82c0,PostShadowComputePlanes,,
 0x005c8a00,??4nurndrlightrecord_s@@QAEAAU0@ABU0@@Z,,
 0x005c9520,NuAnimCurve2CalcValEx,,
-0x005caaa0,ANI_SimpleAni3PlayerV4Joint_Quat3,"value1 reused for the word case in place of its own u32 next: same code; value0 / value1 written through inlined out-parameters: same code; the case moved into a static inline CalcValueByteGet2Values (like CalcValue1648Get2Values): not inlined, 92.32 to 0.","In the group 1 byte-blend case retail converts value1 and value0 as full u32 (fild / jge / fadd bias); ours drops the correction because the zero-extension and the conversion share a block (idioms.md I64). The original had a block boundary between them; the group 2 arms keep the correction in both builds. The siblings (EulerQuat, Quat3W, the Blend ones) show the same two extra corrections."
+0x005caaa0,ANI_SimpleAni3PlayerV4Joint_Quat3,"value1 reused for the word case: same; values through inlined out-parameters: same; the case as a static inline CalcValueByteGet2Values: not inlined, 92.32 to 0; conversions and first[i] written in both quarter arms: corrections come back but VC8 does not pull the arms together, distance 6 to 11. All reverted.","In the group 1 byte-blend case retail converts value1 and value0 as full u32 (fild / jge / fadd bias); ours drops the correction because the zero-extension and the conversion share a block (idioms.md I64). The original had a block boundary between them; the group 2 arms keep the correction in both builds. The siblings (EulerQuat, Quat3W, the Blend ones) show the same two extra corrections."
 0x005cb270,ANI_SimpleAni3PlayerV4Joint_Quat3W,,
 0x005cb980,ANI_SimpleAni3PlayerV4Joint_EulerQuat,,
 0x005cc0d0,ANI_SimpleAni3PlayerV4Joint,,
