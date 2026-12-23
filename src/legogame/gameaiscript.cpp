@@ -7268,7 +7268,7 @@ extern "C" i32 Action_GoToLevelPath(AISYS *system, AISCRIPTPROCESS *processor, A
                 memset(&packet->path_info, 0, sizeof(packet->path_info));
                 AISysCharacterSetPath(packet, system->path_sys->active_path);
                 if ((node->runtime_flags & 1) != 0) {
-                    connection_index = (u16)node->path_flags;
+                    connection_index = node->path_flags;
                     AISysCharacterSetPathCnx(packet, &packet->owner->position, &packet->path_info.path->connections[connection_index], 0);
                 }
                 return 1;
@@ -7356,7 +7356,7 @@ i32 Action_GoToOriginalPath(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pa
             if (node->runtime_flags & 1) {
                 processor->action_data_3 = node;
                 AISysCharacterSetPath(packet, packet->path_info.path);
-                processor->path_info.connection = &sys->path_sys->active_path->connections[(u16)node->path_flags];
+                processor->path_info.connection = &sys->path_sys->active_path->connections[node->path_flags];
                 processor->path_info.on_path = 1;
                 processor->path_info.direction = 0;
                 connection = processor->path_info.connection;

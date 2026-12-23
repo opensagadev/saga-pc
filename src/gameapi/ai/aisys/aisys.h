@@ -263,7 +263,7 @@ struct AIPATHNODE {              // size 0x5c
     u8 flags;                    // 0x29
     u8 has_special;              // 0x2a
     u8 runtime_flags;            // 0x2b
-    i16 path_flags;              // 0x2c
+    u16 path_flags;              // 0x2c
     u8 distance_cache_nodes[2];  // 0x2e
     u8 special_route_index;      // 0x30
     u8 pad_31[3];                // 0x31

@@ -8495,7 +8495,7 @@ void pathEditorSaveData(AIPATHSYS *path_system) {
             EdFileWriteChar(node->flags);
             EdFileWriteChar(0);
             EdFileWriteChar(node->runtime_flags);
-            EdFileWriteShort((u16)node->path_flags);
+            EdFileWriteShort(node->path_flags);
             if (aidata_version >= 19) {
                 EdFileWriteChar(node->special_route_index);
             } else {
