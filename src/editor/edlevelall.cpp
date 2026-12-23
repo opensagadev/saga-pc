@@ -4417,12 +4417,13 @@ void BezierLineEval(VuVec &result, VuVec &start, VuVec &first_control, VuVec &en
 /* Draws a Bezier segment, subdividing until a piece is short relative to
  * its distance from the camera. */
 void DrawBezierLine(VuVec &start, VuVec &start_control, VuVec &end, VuVec &end_control, NUMTL *material, i32 colour) {
+    NUVEC *camera_position = &global_camera.mtx.translation;
     VuVec camera;
-    camera.xyz = global_camera.mtx.translation;
+    camera.xyz = *camera_position;
     VuVec offset = start - camera;
-    f32 distance = offset.x * offset.x + offset.y * offset.y + offset.z * offset.z;
+    f32 distance = (offset.x * offset.x + offset.y * offset.y) + offset.z * offset.z;
     VuVec end_offset = end - camera;
-    f32 end_distance = end_offset.x * end_offset.x + end_offset.y * end_offset.y + end_offset.z * end_offset.z;
+    f32 end_distance = (end_offset.x * end_offset.x + end_offset.y * end_offset.y) + end_offset.z * end_offset.z;
     if (end_distance < distance) {
         distance = end_distance;
     }
@@ -4430,8 +4431,9 @@ void DrawBezierLine(VuVec &start, VuVec &start_control, VuVec &end, VuVec &end_c
         distance = 5.5f;
     }
     VuVec chord = end - start;
-    f32 length_squared = chord.x * chord.x + chord.y * chord.y + chord.z * chord.z;
-    if (length_squared > BezierDrawTolerance * distance && bezierdraw_depth < 16) {
+    f32 length_squared = (chord.x * chord.x + chord.y * chord.y) + chord.z * chord.z;
+    f64 limit = BezierDrawTolerance * distance;
+    if (length_squared > limit && bezierdraw_depth < 16) {
         bezierdraw_depth++;
         VuVec points[6];
         points[0] = (start_control + end_control) * 0.5;
