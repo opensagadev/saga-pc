@@ -185,7 +185,7 @@ extern "C" {
             return;
         }
         if (part->scale_state == 1) {
-            radius = (part->time_step + time) / PARTSCALEUPTIME * part->radius;
+            radius = part->radius * ((part->time_step + time) / PARTSCALEUPTIME);
             if (radius > part->radius) {
                 radius = part->radius;
             }
@@ -241,7 +241,7 @@ extern "C" {
             part->surface_type = -1;
             return;
         }
-        radius = (part->time_step - time) / PARTSCALEUPTIME * part->radius;
+        radius = part->radius * ((part->time_step - time) / PARTSCALEUPTIME);
         if (radius > 0.0f) {
             part->scale_state = 2;
             cast_movement = movement;
