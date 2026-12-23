@@ -57,7 +57,6 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" shopitem_s *CodeItems;
 extern "C" i32 SHOPEXTRACOUNT;
-extern "C" i32 SHOPCUTCOUNT;
 extern "C" i32 oldpicked;
 extern "C" i32 subpicked;
 extern "C" i32 charcheatix;
@@ -480,7 +479,7 @@ extern "C" void UpdateCharacterIDs(void) {
 }
 
 i16 ShopHintIds[24] = {-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-extern "C" i32 SHOPCUTCOUNT = 128;
+static i32 SHOPCUTCOUNT = 128;
 extern "C" f32 ShopNativeScale[6] = {0.9f, 0.9f, 0.28f, 0.95f, 0.8f, 0.9f};
 extern "C" f32 ShopNativeBigFactor[6] = {1.6f, 1.6f, 1.6f, 1.65f, 1.6875f, 1.6f};
 extern "C" f32 ShopNativePush[6] = {0.045f, 0.045f, 0.045f, 0.05f, 0.015f, 0.045f};
@@ -491,7 +490,6 @@ void InitShop(WORLDINFO *world) {
     i32 i;
     i32 code_count;
     i32 price;
-    GAMESAVE *save = &Game;
     CharItems = (shopitem_s *)GameBufferAlloc(&world->giz_buffer, &world->buffer_end, 100 * sizeof(shopitem_s));
     HintItems = (shopitem_s *)GameBufferAlloc(&world->giz_buffer, &world->buffer_end, 64 * sizeof(shopitem_s));
     ExtraItems = (shopitem_s *)GameBufferAlloc(&world->giz_buffer, &world->buffer_end, 64 * sizeof(shopitem_s));
@@ -529,14 +527,14 @@ void InitShop(WORLDINFO *world) {
     memset(codelist, 0, sizeof(codelist));
     SHOPCHARCOUNT = 0;
     code_count = 0;
-    for (i = 0; i < ShopCollection.count && i < 100; ++i) {
-        COLLECTID *collect = &ShopCollection.list[i];
+    for (i32 index = 0; index < ShopCollection.count && index < 100; ++index) {
+        COLLECTID *collect = &ShopCollection.list[index];
         if (collect != NULL) {
             i32 character_id = collect->id;
             shopitem_s *item;
             CharItems[SHOPCHARCOUNT].type = SHOP_SHELF_CHARACTERS;
             CharItems[SHOPCHARCOUNT].unlocked = 0;
-            if (((u64)save->character_purchased_bits[SHOPCHARCOUNT / 32] & ((u64)1 << (SHOPCHARCOUNT % 32))) != 0) {
+            if (((u64)Game.character_purchased_bits[SHOPCHARCOUNT / 32] & ((u64)1 << (SHOPCHARCOUNT % 32))) != 0) {
                 CharItems[SHOPCHARCOUNT].unlocked = 1;
             }
             item = &CharItems[SHOPCHARCOUNT];
@@ -554,9 +552,9 @@ void InitShop(WORLDINFO *world) {
     }
     UpdateCharacterIDs();
     charcheatix = code_count;
-    for (i = 0; i < 44; ++i) {
+    for (i32 index = 0; index < 44; ++index) {
         if (code_count < 144) {
-            codelist[code_count++] = SfxNameHash(ExtrasCheats[i].code);
+            codelist[code_count++] = SfxNameHash(ExtrasCheats[index].code);
         }
     }
     extracheatix = code_count;
@@ -578,23 +576,19 @@ void InitShop(WORLDINFO *world) {
     NuSpecialSetVisibility(&arrow4, 0);
     InitExtraList();
     InitAlphaList();
-    for (i = 0; i < SHOPHINTCOUNT; ++i) {
-        HINT *hint = Hint_FindHint(ShopHintIds[i]);
-        HintItems[i].type = SHOP_SHELF_HINTS;
-        HintItems[i].item_id = (u16)i;
-        if (hint != NULL) {
-            HintItems[i].price = hint->price;
-        } else {
-            HintItems[i].price = 0;
+    for (i32 index = 0; index < SHOPHINTCOUNT; ++index) {
+        HINT *hint = Hint_FindHint(ShopHintIds[index]);
+        HintItems[index].type = SHOP_SHELF_HINTS;
+        HintItems[index].item_id = (u16)index;
+        HintItems[index].price = hint != NULL ? hint->price : 0;
+        HintItems[index].unlocked = 0;
+        if (((u64)Game.hint_purchased_bits[index / 32] & ((u64)1 << (index % 32))) != 0) {
+            HintItems[index].unlocked = 1;
         }
-        HintItems[i].unlocked = 0;
-        if (((u64)save->hint_purchased_bits[i / 32] & ((u64)1 << (i % 32))) != 0) {
-            HintItems[i].unlocked = 1;
+        if (HintItems[index].price == 0) {
+            HintItems[index].unlocked = 1;
         }
-        if (HintItems[i].price == 0) {
-            HintItems[i].unlocked = 1;
-        }
-        HintItems[i].special = atoz0to9icon[i];
+        HintItems[index].special = atoz0to9icon[index];
     }
     shopcamspline = NuSplineFind(WORLD->current_gscn, "shop_cam");
     if (shopcamspline != NULL) {
@@ -605,25 +599,29 @@ void InitShop(WORLDINFO *world) {
         shopcamlookat = NULL;
     }
     LoadShelfSplines();
-    for (i = 0; i < 7; ++i) {
-        CharCurPos[i] = SubShelfPos[i];
+    /* Each shelf starts with fresh positions; its item list wraps around with the first item in the middle. */
+    i = 0;
+    for (i32 j = 0; j < 7; ++j) {
+        CharCurPos[j] = SubShelfPos[j];
     }
-    for (i = 0; i < 7; ++i) {
+    for (; i < 7; ++i) {
         CharShelfIds[i] = (SHOPCHARCOUNT + i - 3) % SHOPCHARCOUNT;
     }
     if (SHOPHINTCOUNT > 0) {
-        for (i = 0; i < 7; ++i) {
-            HintCurPos[i] = SubShelfPos[i];
+        i = 0;
+        for (i32 j = 0; j < 7; ++j) {
+            HintCurPos[j] = SubShelfPos[j];
         }
-        for (i = 0; i < 7; ++i) {
+        for (; i < 7; ++i) {
             HintShelfIds[i] = (SHOPHINTCOUNT + i - 3) % SHOPHINTCOUNT;
         }
     }
     if (SHOPEXTRACOUNT > 0) {
-        for (i = 0; i < 7; ++i) {
-            ExtraCurPos[i] = SubShelfPos[i];
+        i = 0;
+        for (i32 j = 0; j < 7; ++j) {
+            ExtraCurPos[j] = SubShelfPos[j];
         }
-        for (i = 0; i < 7; ++i) {
+        for (; i < 7; ++i) {
             ExtraShelfIds[i] = (SHOPEXTRACOUNT + i - 3) % SHOPEXTRACOUNT;
         }
     }
@@ -634,32 +632,33 @@ void InitShop(WORLDINFO *world) {
         BrickItems[i].price = price;
         BrickItems[i].special = TopShelf[4].special;
         BrickItems[i].unlocked = 0;
-        if (((u64)save->gold_brick_purchased_bits[i / 32] & ((u64)1 << (i % 32))) != 0) {
+        if (((u64)Game.gold_brick_purchased_bits[i / 32] & ((u64)1 << (i % 32))) != 0) {
             BrickItems[i].unlocked = 1;
         }
         price += 5000;
     }
-    for (i = 0; i < 7; ++i) {
-        BrickCurPos[i] = SubShelfPos[i];
+    i = 0;
+    for (i32 j = 0; j < 7; ++j) {
+        BrickCurPos[j] = SubShelfPos[j];
     }
-    for (i = 0; i < 7; ++i) {
+    for (; i < 7; ++i) {
         BrickShelfIds[i] = (i + 11) % 14;
     }
     SHOPCUTCOUNT = CutScenePlayCount;
     for (i = 0; i < SHOPCUTCOUNT && i < 128; ++i) {
-        shopitem_s *item = &CutItems[i];
-        item->special = TopShelf[5].special;
-        item->item_id = (u16)i;
-        item->type = SHOP_SHELF_CUTSCENES;
-        item->price = 0;
-        item->unlocked = 0;
+        CutItems[i].item_id = (u16)i;
+        CutItems[i].type = SHOP_SHELF_CUTSCENES;
+        CutItems[i].price = 0;
+        CutItems[i].special = TopShelf[5].special;
+        CutItems[i].unlocked = 0;
     }
     if (shop_from_cutsceneplayer == 0) {
         if (SHOPCUTCOUNT > 0) {
-            for (i = 0; i < 7; ++i) {
-                CutCurPos[i] = SubShelfPos[i];
+            i = 0;
+            for (i32 j = 0; j < 7; ++j) {
+                CutCurPos[j] = SubShelfPos[j];
             }
-            for (i = 0; i < 7; ++i) {
+            for (; i < 7; ++i) {
                 CutShelfIds[i] = (SHOPCUTCOUNT + i - 3) % SHOPCUTCOUNT;
             }
         }
