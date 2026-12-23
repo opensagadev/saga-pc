@@ -383,6 +383,7 @@ void Customiser_LoadAll(CUSTOMISER_CONFIG *customiser, WORLDINFO *world) {
     void *texture_pack;
     i32 category;
     i32 piece;
+    i32 size;
     if (customiser == NULL) {
         return;
     }
@@ -390,9 +391,11 @@ void Customiser_LoadAll(CUSTOMISER_CONFIG *customiser, WORLDINFO *world) {
     world->giz_buffer.addr = (world->giz_buffer.addr + 3) & ~3u;
     for (category = 0; category < 9; ++category) {
         if (customiser->piece_counts[category] > 0 && customiser->categories[category]->name != NULL) {
-            world->customiser_resources[category] = (CUSTOM_ACCESSORY_RESOURCE *)world->giz_buffer.void_ptr;
-            memset(world->giz_buffer.void_ptr, 0, customiser->piece_counts[category] * sizeof(CUSTOM_ACCESSORY_RESOURCE));
-            world->giz_buffer.addr += customiser->piece_counts[category] * sizeof(CUSTOM_ACCESSORY_RESOURCE);
+            CUSTOM_ACCESSORY_RESOURCE *resources = (CUSTOM_ACCESSORY_RESOURCE *)world->giz_buffer.void_ptr;
+            world->customiser_resources[category] = resources;
+            size = customiser->piece_counts[category] * sizeof(CUSTOM_ACCESSORY_RESOURCE);
+            memset(resources, 0, size);
+            world->giz_buffer.addr += size;
         } else {
             world->customiser_resources[category] = NULL;
         }
@@ -433,7 +436,6 @@ void Customiser_LoadAll(CUSTOMISER_CONFIG *customiser, WORLDINFO *world) {
                 NuStrCat(path, ".pnt");
                 if (texture_pack != NULL) {
                     i32 item;
-                    i32 size;
                     void *data;
                     NuFileExtConvert(converted_path, path, 0x80);
                     item = NuFilePakGetItem(texture_pack, converted_path);
