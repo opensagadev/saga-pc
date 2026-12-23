@@ -60,6 +60,13 @@ in its icon loop until the array became a `static` array inside the function, in
 `NuRndrParticleGroup` has only parameters in the affected positions: it needs the id of
 `NuDebrisVertexData` in bucket 49 to 62, which nothing inside the function decides.
 
+`normal_push`. `NuRndrParticleGroup` has only parameters in the affected positions: it needs the id of
+`NuDebrisVertexData` in bucket 49 to 62, which nothing inside the function decides. What was missing were
+globals of the unit in front of it: data that no recovered code reads, but that lies between this unit's
+globals in the original, had been kept in `src/unreferenced_data.c`. Defined in the unit, it makes the
+function exact. Dummy globals behind the includes (scratch only) show in one compile whether a function
+depends on the unit's numbers at all; `Signals_Load` does not.
+
 ## Measuring what a header edit costs
 
 The counter can be read. Compile a file that includes the header and returns a large structure by value,
