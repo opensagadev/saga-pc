@@ -18,6 +18,8 @@ typedef struct IDirect3DDevice9 IDirect3DDevice9;
 typedef struct IDirect3DCubeTexture9 IDirect3DCubeTexture9;
 typedef struct IDirect3DTexture9 IDirect3DTexture9;
 typedef struct IDirect3DSurface9 IDirect3DSurface9;
+typedef struct IDirect3DVertexShader9 IDirect3DVertexShader9;
+typedef struct IDirect3DPixelShader9 IDirect3DPixelShader9;
 typedef struct ID3DXInclude ID3DXInclude;
 typedef struct ID3DXEffectPool ID3DXEffectPool;
 typedef struct ID3DXEffect ID3DXEffect;

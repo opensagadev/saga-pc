@@ -365,8 +365,8 @@ class NuShaderObject { // size 0x4d8
     i32 version;                                  // 0x014
     u32 compiled_state;                           // 0x018
     PC_SHADER_PARAMETER_LOCAL parameters[100];    // 0x01c
-    struct PC_TEXTURE_RESOURCE *vertex_shader;    // 0x4cc
-    struct PC_TEXTURE_RESOURCE *pixel_shader;     // 0x4d0
+    struct IDirect3DVertexShader9 *vertex_shader; // 0x4cc
+    struct IDirect3DPixelShader9 *pixel_shader;   // 0x4d0
     u32 stage_flags;                              // 0x4d4
 
     void ShaderUnInit();
@@ -416,8 +416,8 @@ struct NuShaderObject {                           // size 0x4d8
     i32 version;                                  // 0x014
     u32 compiled_state;                           // 0x018
     PC_SHADER_PARAMETER_LOCAL parameters[100];    // 0x01c
-    struct PC_TEXTURE_RESOURCE *vertex_shader;    // 0x4cc
-    struct PC_TEXTURE_RESOURCE *pixel_shader;     // 0x4d0
+    struct IDirect3DVertexShader9 *vertex_shader; // 0x4cc
+    struct IDirect3DPixelShader9 *pixel_shader;   // 0x4d0
     u32 stage_flags;                              // 0x4d4
 };
 #endif

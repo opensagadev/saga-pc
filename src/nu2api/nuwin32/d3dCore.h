@@ -196,6 +196,26 @@ struct ID3DXBuffer {
 #endif
 
 #ifdef __cplusplus
+// IDirect3DVertexShader9 as d3d9.h declares it for C++, methods in table order.
+struct IDirect3DVertexShader9 {
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(const IID *, void **) = 0; // 0x00
+    virtual ULONG STDMETHODCALLTYPE AddRef() = 0;                               // 0x04
+    virtual ULONG STDMETHODCALLTYPE Release() = 0;                              // 0x08
+    virtual HRESULT STDMETHODCALLTYPE GetDevice(struct PC_D3D9_DEVICE **) = 0;  // 0x0c
+    virtual HRESULT STDMETHODCALLTYPE GetFunction(void *, u32 *) = 0;           // 0x10
+};
+
+// IDirect3DPixelShader9 as d3d9.h declares it for C++, methods in table order.
+struct IDirect3DPixelShader9 {
+    virtual HRESULT STDMETHODCALLTYPE QueryInterface(const IID *, void **) = 0; // 0x00
+    virtual ULONG STDMETHODCALLTYPE AddRef() = 0;                               // 0x04
+    virtual ULONG STDMETHODCALLTYPE Release() = 0;                              // 0x08
+    virtual HRESULT STDMETHODCALLTYPE GetDevice(struct PC_D3D9_DEVICE **) = 0;  // 0x0c
+    virtual HRESULT STDMETHODCALLTYPE GetFunction(void *, u32 *) = 0;           // 0x10
+};
+#endif
+
+#ifdef __cplusplus
 extern "C" {
 #endif
 

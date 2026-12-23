@@ -9,6 +9,6 @@
 extern "C" {
     POST_SHADER_PROGRAM *PostDepthResolveProgram = 0;
     POST_SHADER_PROGRAM *PostCombineProgram = 0;
-    PC_TEXTURE_RESOURCE *NuDisplayHandlerVertexShaderCache = NULL;
-    PC_TEXTURE_RESOURCE *NuDisplayHandlerPixelShaderCache = NULL;
+    IDirect3DVertexShader9 *NuDisplayHandlerVertexShaderCache = NULL;
+    IDirect3DPixelShader9 *NuDisplayHandlerPixelShaderCache = NULL;
 }

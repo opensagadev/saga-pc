@@ -127,7 +127,7 @@ void PCDeviceEvictManagedResources() {
     PCDeviceLastResult = view->EvictManagedResources();
 }
 
-extern "C" HRESULT PCDeviceCreateVertexShader(const DWORD *tokens, PC_TEXTURE_RESOURCE **shader) {
+extern "C" HRESULT PCDeviceCreateVertexShader(const DWORD *tokens, IDirect3DVertexShader9 **shader) {
     HRESULT result = PCDeviceBackend.device->CreateVertexShader(tokens, shader);
     PCDeviceLastResult = result;
     return result;
@@ -136,7 +136,7 @@ extern "C" HRESULT PCDeviceCreateVertexShader(const DWORD *tokens, PC_TEXTURE_RE
 extern "C" void fun_006e48d0(void) {
 }
 
-extern "C" HRESULT PCDeviceCreatePixelShader(const DWORD *tokens, PC_TEXTURE_RESOURCE **shader) {
+extern "C" HRESULT PCDeviceCreatePixelShader(const DWORD *tokens, IDirect3DPixelShader9 **shader) {
     HRESULT result = PCDeviceBackend.device->CreatePixelShader(tokens, shader);
     PCDeviceLastResult = result;
     return result;
@@ -267,7 +267,7 @@ extern "C" void PCDeviceGetPaletteEntries(u32 palette, PALETTEENTRY *entries) {
     PCDeviceLastResult = PCDeviceBackend.device->GetPaletteEntries(palette, entries);
 }
 
-extern "C" void PCDeviceGetPixelShader(PC_TEXTURE_RESOURCE **shader) {
+extern "C" void PCDeviceGetPixelShader(IDirect3DPixelShader9 **shader) {
     PCDeviceLastResult = PCDeviceBackend.device->GetPixelShader(shader);
 }
 
@@ -340,7 +340,7 @@ extern "C" void PCDeviceGetVertexDeclaration(PC_TEXTURE_RESOURCE **declaration) 
     PCDeviceLastResult = PCDeviceBackend.device->GetVertexDeclaration(declaration);
 }
 
-extern "C" void PCDeviceGetVertexShader(PC_TEXTURE_RESOURCE **shader) {
+extern "C" void PCDeviceGetVertexShader(IDirect3DVertexShader9 **shader) {
     PCDeviceLastResult = PCDeviceBackend.device->GetVertexShader(shader);
 }
 
