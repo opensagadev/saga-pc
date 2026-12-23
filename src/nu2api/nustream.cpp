@@ -285,13 +285,7 @@ i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
     if ((flags & 2) == 0 && (i32)play_cursor >= buffer_write_position && (i32)play_cursor < buffer_write_position + bytes) {
         return 0;
     }
-    i32 amount = decoder->GetSize() - decoded_bytes;
-    i32 decoded;
-    if (bytes < amount) {
-        decoded = bytes;
-    } else {
-        decoded = decoder->GetSize() - decoded_bytes;
-    }
+    i32 decoded = MIN(bytes, decoder->GetSize() - decoded_bytes);
     void *data[2];
     DWORD data_bytes[2];
     result = volume_sink->Lock(buffer_write_position, bytes, &data[0], &data_bytes[0], &data[1], &data_bytes[1], 0);
@@ -318,13 +312,12 @@ i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
             }
             if ((loop_flags & 1) != 0) {
                 if (decoded < bytes) {
+                    i32 block;
                     do {
                         decoder->Reset();
                         decoded_bytes = 0;
-                        i32 remaining = bytes - decoded;
-                        i32 available = decoder->GetSize() - decoded_bytes;
-                        i32 block = remaining;
-                        if (available < remaining) {
+                        block = bytes - decoded;
+                        if (decoder->GetSize() - decoded_bytes < block) {
                             block = decoder->GetSize() - decoded_bytes;
                         }
                         if (FAILED(decoder->Read((u8 *)data[0] + decoded, block, &read_count)) || read_count != (u32)block) {
@@ -333,15 +326,11 @@ i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
                             if (SUCCEEDED(volume_sink->Stop())) {
                                 stream_state = SOUNDQUEUE_STATE_STOPPED;
                             }
-                            decoded = block;
                             break;
                         }
                         decoded += block;
-                        if (decoded >= bytes) {
-                            decoded = block;
-                            break;
-                        }
-                    } while (1);
+                    } while (decoded < bytes);
+                    decoded = block;
                 }
             } else if (decoded < bytes) {
                 memset((u8 *)data[0] + decoded, 0, bytes - decoded);
