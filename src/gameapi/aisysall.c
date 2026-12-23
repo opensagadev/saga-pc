@@ -12607,23 +12607,24 @@ static u32 CharacterTestPathCnx(AISYS *system, APIOBJECT *object, AIPACKET *pack
         } else {
             clearance = distance - first_radius;
         }
-        if (clearance < *nearest_distance) {
-            *nearest_distance = clearance;
-            AISysCharacterSetPathCnx(packet, &object->position, connection, direction);
-            packet->path_info.distance = local.z / connection->horizontal_distance;
-            packet->path_info.width = local.x;
-            if (distance <= first_radius) {
-                packet->last_path_position.x = object->position.x;
-                packet->last_path_position.z = object->position.z;
-            } else {
-                packet->last_path_position.x = radial.x * first_radius / distance;
-                packet->last_path_position.x += first->position.x;
-                packet->last_path_position.z = radial.z * first_radius / distance;
-                packet->last_path_position.z += first->position.z;
-            }
-            packet->last_path_position.y = first->position.y;
-            packet->inside_path_node = -1;
+        if (!(clearance < *nearest_distance)) {
+            return 0;
         }
+        *nearest_distance = clearance;
+        AISysCharacterSetPathCnx(packet, &object->position, connection, direction);
+        packet->path_info.distance = local.z / connection->horizontal_distance;
+        packet->path_info.width = local.x;
+        if (distance <= first_radius) {
+            packet->last_path_position.x = object->position.x;
+            packet->last_path_position.z = object->position.z;
+        } else {
+            packet->last_path_position.x = radial.x * first_radius / distance;
+            packet->last_path_position.x += first->position.x;
+            packet->last_path_position.z = radial.z * first_radius / distance;
+            packet->last_path_position.z += first->position.z;
+        }
+        packet->last_path_position.y = first->position.y;
+        packet->inside_path_node = -1;
         return 0;
     }
 
@@ -12695,23 +12696,24 @@ static u32 CharacterTestPathCnx(AISYS *system, APIOBJECT *object, AIPACKET *pack
         } else {
             clearance = distance - second_radius;
         }
-        if (clearance < *nearest_distance) {
-            *nearest_distance = clearance;
-            AISysCharacterSetPathCnx(packet, &object->position, connection, direction);
-            packet->path_info.distance = local.z / connection->horizontal_distance;
-            packet->path_info.width = local.x;
-            if (distance <= second_radius) {
-                packet->last_path_position.x = object->position.x;
-                packet->last_path_position.z = object->position.z;
-            } else {
-                packet->last_path_position.x = radial.x * second_radius / distance;
-                packet->last_path_position.x += second->position.x;
-                packet->last_path_position.z = radial.z * second_radius / distance;
-                packet->last_path_position.z += second->position.z;
-            }
-            packet->last_path_position.y = second->position.y;
-            packet->inside_path_node = -1;
+        if (!(clearance < *nearest_distance)) {
+            return 0;
         }
+        *nearest_distance = clearance;
+        AISysCharacterSetPathCnx(packet, &object->position, connection, direction);
+        packet->path_info.distance = local.z / connection->horizontal_distance;
+        packet->path_info.width = local.x;
+        if (distance <= second_radius) {
+            packet->last_path_position.x = object->position.x;
+            packet->last_path_position.z = object->position.z;
+        } else {
+            packet->last_path_position.x = radial.x * second_radius / distance;
+            packet->last_path_position.x += second->position.x;
+            packet->last_path_position.z = radial.z * second_radius / distance;
+            packet->last_path_position.z += second->position.z;
+        }
+        packet->last_path_position.y = second->position.y;
+        packet->inside_path_node = -1;
         return 0;
     }
     if (first_radius > local.z) {
@@ -12751,40 +12753,39 @@ static u32 CharacterTestPathCnx(AISYS *system, APIOBJECT *object, AIPACKET *pack
             if (NuVecXZDistSqr(&object->position, &first->position, &radial) <= first_radius * first_radius) {
                 path->inside_node_bits[connection->node_indices[0] / 8] |= 1 << (connection->node_indices[0] % 8);
                 packet->inside_path_node = connection->node_indices[0];
-                return 1;
             }
         } else if (local.z > length - second_radius) {
             if (NuVecXZDistSqr(&object->position, &second->position, &radial) <= second_radius * second_radius) {
                 path->inside_node_bits[connection->node_indices[1] / 8] |= 1 << (connection->node_indices[1] % 8);
                 packet->inside_path_node = connection->node_indices[1];
-                return 1;
             }
         }
         return 1;
     } else {
         clearance = wall.x - first_radius;
     }
-    if (clearance < *nearest_distance) {
-        *nearest_distance = clearance;
-        AISysCharacterSetPathCnx(packet, &object->position, connection, direction);
-        packet->path_info.distance = local.z / connection->horizontal_distance;
-        packet->path_info.width = local.x;
-        if (wall.x < first_radius) {
-            packet->last_path_position.x = object->position.x;
-            packet->last_path_position.z = object->position.z;
-        } else {
-            wall.x = first_radius;
-            NuVecRotateY(&wall, &wall, angle);
-            if (local.x < 0.0f) {
-                wall.x = -wall.x;
-            }
-            NuVecRotateY(&wall, &wall, connection->rotation);
-            packet->last_path_position.x = wall.x + first->position.x;
-            packet->last_path_position.z = first->position.z + wall.z;
-        }
-        packet->last_path_position.y = first->position.y;
-        packet->inside_path_node = -1;
+    if (!(clearance < *nearest_distance)) {
+        return 0;
     }
+    *nearest_distance = clearance;
+    AISysCharacterSetPathCnx(packet, &object->position, connection, direction);
+    packet->path_info.distance = local.z / connection->horizontal_distance;
+    packet->path_info.width = local.x;
+    if (wall.x < first_radius) {
+        packet->last_path_position.x = object->position.x;
+        packet->last_path_position.z = object->position.z;
+    } else {
+        wall.x = first_radius;
+        NuVecRotateY(&wall, &wall, angle);
+        if (local.x < 0.0f) {
+            wall.x = -wall.x;
+        }
+        NuVecRotateY(&wall, &wall, connection->rotation);
+        packet->last_path_position.x = wall.x + first->position.x;
+        packet->last_path_position.z = first->position.z + wall.z;
+    }
+    packet->last_path_position.y = first->position.y;
+    packet->inside_path_node = -1;
     return 0;
 }
 
