@@ -38,6 +38,10 @@ its value stays in a register across stores through unrelated pointers.
   have are right. A global that improves some users and worsens others can still be static when the
   worse users keep a local copy of it (`gp_cam`: write `gp_cam->...` directly).
 - `static volatile` combines both properties (`debris_control_stack_lock`).
+- A local copy of a `static` global that is never written is no copy: VC8 loads the global again at
+  every use of the local. Retail reading such a global once and our build at each use means external
+  linkage plus a local copy; either alone gives the same code (`Hub_DrawMiniKits`,
+  `HubMiniKitViewerStep`).
 - Members of one global struct block each other, separate globals do not: with a variable index a
   store to `State.b[i]` may change `State.a[i]`. Retail comparing one array before storing the other
   means two globals, not one struct (`LSW_Hub_InitAI`, 0x87b49c and 0x87b4ac; not changed).

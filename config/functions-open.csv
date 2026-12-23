@@ -490,7 +490,7 @@ address,name,tried,lead
 0x006b7d10,??G@YA?AUVuVec@@ABU0@0@Z,,
 0x006b7d30,??D@YA?AUVuVec@@ABU0@M@Z,,
 0x006b7f50,?VuMtxMul@@YAXABUVuMtx@@0AAU1@@Z,,
-0x006bb430,EdDrawPolySector,,
+0x006bb430,EdDrawPolySector,first and second as VuVec set by VuVecCopy(VuVecMake(...)) with the products as arguments: 90.31 to 64.98.,"Retail rounds each case's products through one f32 slot (0.0f * radius stored and reloaded, radius itself copied through a slot, so they look like f32 parameters of an inline), reuses the 0.0f * radius value for x and z, and in case 1 computes second's zero components as -radius * 0.0 with the f64 constant (ActionSnapWeightedRandomZero). Ours multiplies in place. Retail also keeps remaining in ebx and angle in eax."
 0x006bb6b0,EdDrawPolyCylinder,,
 0x006bbc30,EdDrawPolyCylinderEx,,
 0x006bbec0,EdDrawPolyArrow,,
