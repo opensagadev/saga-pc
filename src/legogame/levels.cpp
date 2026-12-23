@@ -244,7 +244,6 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level, i32 para
     i32 models[2];
     i32 index;
     u32 flags;
-    AREA_DATA *lost_temple;
     if (WORLD != NULL && WORLD->area != NULL && WORLD->area == HUB_ADATA && bonusmodearcade != 0) {
         flags = Arcade_Mode[ArcadeItem.mode].flags;
     } else {
@@ -259,8 +258,7 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level, i32 para
     }
     models[0] = model1;
     models[1] = model2;
-    lost_temple = LOSTTEMPLE_ADATA;
-    if (StartupGameFlag1 != 0 && lost_temple != NULL && area == lost_temple->index) {
+    if (StartupGameFlag1 != 0 && LOSTTEMPLE_ADATA != NULL && area == LOSTTEMPLE_ADATA->index) {
         World_AppendFreePlayPrivate(id_INDIANAJONES);
         World_AppendFreePlayPrivate(id_SATIPO);
         World_AppendFreePlayPrivate(id_CHUCK);
@@ -284,7 +282,6 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level, i32 para
         if (FreePlayModelCount == 1) {
             PlayerList[1] = PlayerList[0];
         }
-        lost_temple = LOSTTEMPLE_ADATA;
         PlayerList[2] = -1;
     } else {
         for (index = 0; index < 2; ++index) {
@@ -307,91 +304,89 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level, i32 para
             ++FreePlayResidentCount;
         }
     }
-    if (StartupGameFlag1 != 0 && lost_temple != NULL && area == lost_temple->index) {
-        goto extras;
-    }
-    if ((ADataList[area].flags & AREAFLAG_VEHICLE_AREA) != 0) {
-        i16 second = PlayerList[1];
-        if ((ADataList[area].flags & AREAFLAG_BONUS_AREA) != 0) {
-            if (second == -1 || (CDataList[second].model_flags & CHARACTER_MODEL_MINIKIT) == 0 || Collection_Got(second) == 0) {
-                PlayerList[1] = PlayerList[0];
+    if (StartupGameFlag1 == 0 || LOSTTEMPLE_ADATA == NULL || area != LOSTTEMPLE_ADATA->index) {
+        if ((ADataList[area].flags & AREAFLAG_VEHICLE_AREA) != 0) {
+            i16 second = PlayerList[1];
+            if ((ADataList[area].flags & AREAFLAG_BONUS_AREA) != 0) {
+                if (second == -1 || (CDataList[second].model_flags & CHARACTER_MODEL_MINIKIT) == 0 || Collection_Got(second) == 0) {
+                    PlayerList[1] = PlayerList[0];
+                }
+            } else {
+                if (second == -1 || (CDataList[second].model_flags & CHARACTER_MODEL_VEHICLE) == 0 || Collection_Got(second) == 0) {
+                    PlayerList[1] = PlayerList[0];
+                }
+                index = 0;
+                if (StartupGameFlag1 != 0) {
+                    ids[index++] = id_XWING;
+                    ids[index++] = id_YWING;
+                    ids[index++] = id_SNOWSPEEDER;
+                    ids[index++] = id_MILLENNIUMFALCON;
+                    ids[index++] = id_TIEFIGHTER;
+                    ids[index++] = id_TIEINTERCEPTOR;
+                    ids[index++] = id_TIEFIGHTERDARTH;
+                    ids[index++] = id_TIEBOMBER;
+                    ids[index++] = id_IMPERIALSHUTTLE;
+                    ids[index++] = id_SLAVE1;
+                    ids[index++] = id_ANAKINSNEWPOD;
+                    ids[index++] = id_NABOOSTARFIGHTER;
+                    ids[index++] = id_ANAKINSSPEEDER;
+                    ids[index++] = id_NEW_REPUBLIC_GUNSHIP;
+                    ids[index++] = id_JEDISTARFIGHTERYELLOWEP3;
+                    ids[index++] = id_JEDISTARFIGHTERREDEP3;
+                    ids[index++] = id_SEBULBASPOD;
+                    ids[index++] = id_ZAMSSPEEDER;
+                    ids[index++] = id_DROIDTRIFIGHTER;
+                    ids[index++] = id_VULTUREDROID;
+                    ids[index++] = id_CLONEARC;
+                }
+                ids[index] = -1;
+                i32 model;
+                for (index = 0; (model = ids[index]) != -1; ++index) {
+                    if (World_AppendFreePlayPrivate(model) != 0) {
+                        ++FreePlayBonusCount;
+                    }
+                }
             }
         } else {
-            if (second == -1 || (CDataList[second].model_flags & CHARACTER_MODEL_VEHICLE) == 0 || Collection_Got(second) == 0) {
-                PlayerList[1] = PlayerList[0];
-            }
-            index = 0;
-            if (StartupGameFlag1 != 0) {
-                ids[0] = id_XWING;
-                ids[1] = id_YWING;
-                ids[2] = id_SNOWSPEEDER;
-                ids[3] = id_MILLENNIUMFALCON;
-                ids[4] = id_TIEFIGHTER;
-                ids[5] = id_TIEINTERCEPTOR;
-                ids[6] = id_TIEFIGHTERDARTH;
-                ids[7] = id_TIEBOMBER;
-                ids[8] = id_IMPERIALSHUTTLE;
-                ids[9] = id_SLAVE1;
-                ids[10] = id_ANAKINSNEWPOD;
-                ids[11] = id_NABOOSTARFIGHTER;
-                ids[12] = id_ANAKINSSPEEDER;
-                ids[13] = id_NEW_REPUBLIC_GUNSHIP;
-                ids[14] = id_JEDISTARFIGHTERYELLOWEP3;
-                ids[15] = id_JEDISTARFIGHTERREDEP3;
-                ids[16] = id_SEBULBASPOD;
-                ids[17] = id_ZAMSSPEEDER;
-                ids[18] = id_DROIDTRIFIGHTER;
-                ids[19] = id_VULTUREDROID;
-                ids[20] = id_CLONEARC;
-                index = 21;
-            }
-            ids[index] = -1;
-            i32 model;
-            for (index = 0; (model = ids[index]) != -1; ++index) {
-                if (World_AppendFreePlayPrivate(model) != 0) {
+            i32 hats = InModelListDataFlags(FreePlayModelList, 0, 0, 1, 0);
+            if (StartupGameFlag1 == 0 && StartupGameFlag0 == 0) {
+                if (World_AppendFreePlayPrivate(ID_DEFAULTCHARACTER_A) != 0) {
+                    ++FreePlayBonusCount;
+                }
+                if (World_AppendFreePlayPrivate(ID_DEFAULTCHARACTER_B) != 0) {
                     ++FreePlayBonusCount;
                 }
             }
-        }
-    } else {
-        i32 hats = InModelListDataFlags(FreePlayModelList, 0, 0, 1, 0);
-        if (StartupGameFlag1 == 0 && StartupGameFlag0 == 0) {
-            if (World_AppendFreePlayPrivate(ID_DEFAULTCHARACTER_A) != 0) {
-                ++FreePlayBonusCount;
-            }
-            if (World_AppendFreePlayPrivate(ID_DEFAULTCHARACTER_B) != 0) {
-                ++FreePlayBonusCount;
-            }
-        }
-        if (CharCategory != NULL) {
-            for (index = 0; index < CHARCATEGORYCOUNT; ++index) {
-                i32 model;
-                if (InModelListDataFlags(FreePlayModelList, CharCategory[index].model_flags, CharCategory[index].game_flags, 0, 1) != 0) {
-                    continue;
-                }
-                if (hats == 0 || (StartupGameFlag1 != 0 && (CharCategory[index].model_flags & CHARACTER_MODEL_BLASTER) != 0)) {
-                    model = RandomIDFromFlags(CharCategory[index].model_flags, CharCategory[index].game_flags, 1, NULL, 1);
-                    if (model != -1) {
-                        hats = 1;
+            if (CharCategory != NULL) {
+                for (index = 0; index < CHARCATEGORYCOUNT; ++index) {
+                    i32 model;
+                    if (InModelListDataFlags(FreePlayModelList, CharCategory[index].model_flags, CharCategory[index].game_flags, 0, 1) !=
+                        0) {
+                        continue;
+                    }
+                    if (hats == 0 || (StartupGameFlag1 != 0 && (CharCategory[index].model_flags & CHARACTER_MODEL_BLASTER) != 0)) {
+                        model = RandomIDFromFlags(CharCategory[index].model_flags, CharCategory[index].game_flags, 1, NULL, 1);
+                        if (model != -1) {
+                            hats = 1;
+                        } else {
+                            model = RandomIDFromFlags(CharCategory[index].model_flags, CharCategory[index].game_flags, 0, NULL, 1);
+                        }
                     } else {
                         model = RandomIDFromFlags(CharCategory[index].model_flags, CharCategory[index].game_flags, 0, NULL, 1);
                     }
-                } else {
-                    model = RandomIDFromFlags(CharCategory[index].model_flags, CharCategory[index].game_flags, 0, NULL, 1);
+                    if (model != -1 && World_AppendFreePlayPrivate(model) != 0) {
+                        ++FreePlayBonusCount;
+                    }
                 }
-                if (model != -1 && World_AppendFreePlayPrivate(model) != 0) {
-                    ++FreePlayBonusCount;
-                }
-            }
-            if (World_HasImperialPrivate(FreePlayModelList) == 0) {
-                i32 model = World_RandomImperialPrivate(FreePlayModelList);
-                if (model != -1 && World_AppendFreePlayPrivate(model) != 0) {
-                    ++FreePlayBonusCount;
+                if (World_HasImperialPrivate(FreePlayModelList) == 0) {
+                    i32 model = World_RandomImperialPrivate(FreePlayModelList);
+                    if (model != -1 && World_AppendFreePlayPrivate(model) != 0) {
+                        ++FreePlayBonusCount;
+                    }
                 }
             }
         }
     }
-extras:
     for (AREA_EXTRA_MODEL *extra = ExtraModelList; extra->model_list != NULL; ++extra) {
         i32 source = *extra->model_list;
         if (source != -1) {
