@@ -76,8 +76,9 @@ updated `matching.json` shows no change. Run the same report locally with
 `matching.json` records, per function, exact equality and objdiff
 similarity. The fuzzy badge is the objdiff-weighted coverage of the whole
 original `.text` (unimplemented code counts as zero); the exact badge counts
-byte-identical functions plus the alignment padding that follows an exact
-function. Non-exact functions also get a `diff_class`, `diff_hunks` and
+the bytes of byte-identical functions plus the alignment padding that follows an
+exact function, and the row under it counts game functions, once per address
+([what each number counts](mapping/status.md#what-the-readme-numbers-measure)). Non-exact functions also get a `diff_class`, `diff_hunks` and
 `idioms` (with capstone; [docs/tools.md](tools.md) explains them). A data
 row is only `exact` or `different`; `tools/datadiff.py` says why
 ([docs/codebase/data.md](codebase/data.md)). The mapping badges and every

@@ -108,10 +108,9 @@ def load_report(path: Path) -> Report:
         raise ValueError(f"{path}: not a matching.json report")
     try:
         progress = report["progress"]
-        exact_percent = float(progress["matching_with_padding_percent"])
+        # exact_match_percent is the README's number; a report from before it has the older measure.
+        exact_percent = float(progress.get("exact_match_percent", progress["matching_with_padding_percent"]))
         fuzzy_percent = float(progress["fuzzy_coverage_percent"])
-        exact_functions = int(progress["matched_functions"])
-        mapped_functions = int(progress["mapped_functions"])
     except (KeyError, TypeError, ValueError) as error:
         raise ValueError(f"{path}: report has no valid progress measures ({error})") from error
 
@@ -123,6 +122,9 @@ def load_report(path: Path) -> Report:
             raise ValueError(f"{path}: function record without a valid address: {record!r:.200}") from error
         grouped[address].append(_entry(record))
 
+    # Functions are counted once per address, from the records, so that two reports compare the same way
+    # whatever counts their progress block carries. An address without a sized row is an alias or a label.
+    sized = {int(str(record["address"]), 0) for record in report["functions"] if record.get("target_size")}
     functions = {}
     for address, entries in grouped.items():
         entries.sort(key=_rank, reverse=True)
@@ -130,7 +132,8 @@ def load_report(path: Path) -> Report:
         names = list(dict.fromkeys(entry[2] for entry in entries))
         label = " / ".join(names[:2]) + (f" / +{len(names) - 2} aliases" if len(names) > 2 else "")
         functions[address] = Function(address, label, unit, status, exact, score, distance)
-    return Report(exact_percent, fuzzy_percent, exact_functions, mapped_functions, functions)
+    exact_functions = sum(functions[address].exact for address in sized)
+    return Report(exact_percent, fuzzy_percent, exact_functions, len(sized), functions)
 
 
 def compare(old: dict[int, Function], new: dict[int, Function]) -> list[Change]:
@@ -251,7 +254,7 @@ def render(old: Report, new: Report, changes: list[Change], old_label: str, new_
         "|---|---|",
         f"| Exact functions | {_headline(old.exact_functions, new.exact_functions, unit='')} "
         f"of {new.mapped_functions:,} |",
-        f"| Exact match (code with padding) | {_headline(old.exact_percent, new.exact_percent)} |",
+        f"| Exact match (code by size, with padding) | {_headline(old.exact_percent, new.exact_percent)} |",
         f"| Fuzzy match | {_headline(old.fuzzy_percent, new.fuzzy_percent)} |",
         "",
     ]

@@ -72,6 +72,33 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(stats["mapped_code_bytes"], 24)
         self.assertEqual(stats["matched_code_bytes"], 24)
 
+    def test_functions_count_once_per_address_and_split_game_from_library(self):
+        def named(address, size=8, exact=True, units=("src/a.cpp",)):
+            return {**self.row(address, size, exact), "units": list(units)}
+        rows = [named(0x401000), named(0x401000, None, False, ()),          # a function and its unsized alias
+                named(0x401010, exact=False), named(0x401020, exact=False, units=()),
+                named(0x401030, units=("lib/libcmt.lib/a.obj",)),
+                named(0x401040, None, False, ())]                           # a label without an extent
+        self.assertEqual(match.function_counts(rows),
+                         {"functions": 4, "exact_functions": 2, "game_functions": 3, "exact_game_functions": 1,
+                          "differing_game_functions": 1, "unwritten_game_functions": 1,
+                          "library_functions": 1, "exact_library_functions": 1})
+        stats = match.progress(rows, self.target)
+        self.assertEqual((stats["mapped_functions"], stats["matched_functions"]), (6, 2))
+        with tempfile.TemporaryDirectory() as temp, patch.object(match, "ROOT", Path(temp)):
+            path = Path(temp) / "README.md"
+            path.write_text("<!-- matching-badge -->old<!-- /matching-badge -->\n\n"
+                            "<!-- mapping-badge -->old<!-- /mapping-badge -->\n")
+            match.update_badge({**stats, "mapping_code_percent": 90, "mapping_file_backed_data_percent": 40,
+                                "mapping_zero_fill_data_percent": 5, "game_functions": 14214,
+                                "exact_game_functions": 13976, "differing_game_functions": 180,
+                                "unwritten_game_functions": 58})
+            line = next(line for line in path.read_text().splitlines() if "**Functions**" in line)
+            self.assertIn("**Functions**: 13,976 of 14,214 game functions exact; 180 differ, 58 unwritten. | "
+                          f"{badge_img('functions-exact', '98.326%')} |", line)
+            meaning = line.split(" | ")[0][2:].replace("&nbsp;", " ").replace("**", "")
+            self.assertLessEqual(len(meaning), 85)
+
     def test_unknown_boundaries_do_not_contribute(self):
         stats = match.progress([self.row(size=None, exact=False)], self.target)
         self.assertEqual(stats["mapped_code_bytes"], 0)
@@ -104,7 +131,7 @@ class ProgressTests(unittest.TestCase):
             self.assertEqual(badges, ["exact.svg", "fuzzy-code-match.svg", "fuzzy.svg", "mapped-bss.svg",
                                       "mapped-code.svg", "mapped-data.svg"])
             self.assertIn(">0.013%</text>", (Path(temp) / "docs/badges/exact.svg").read_text())
-            self.assertIn("| &nbsp;&nbsp;↳ **Fuzzy match**: objdiff's fuzzy match over all original code, by "
+            self.assertIn("| &nbsp;&nbsp;↳ **Fuzzy match**: how close our code is to the original, by "
                           "size ([details](docs/mapping/status.md#what-the-readme-numbers-measure)). | ", updated)
             self.assertIn(build_badge, updated)
             self.assertIn("| Metric | Coverage" + "&nbsp;" * 10 + " |" + "\n| --- | --- |\n", updated)
@@ -147,7 +174,9 @@ class ProgressTests(unittest.TestCase):
                     color = match.badge_color(value)
                     for svg in (Path(temp) / "docs/badges").glob("*.svg"):
                         self.assertIn(f'fill="#{color}"', svg.read_text())
-                        self.assertIn(f">{value:.3f}%</text>", svg.read_text())
+                        # 100.000 is shown only when nothing is missing.
+                        shown = "99.999" if value == 99.9996 else f"{value:.3f}"
+                        self.assertIn(f">{shown}%</text>", svg.read_text())
 
     @staticmethod
     def hue(value):
@@ -157,7 +186,7 @@ class ProgressTests(unittest.TestCase):
     def test_badge_stops_are_shields_named_colours(self):
         self.assertEqual(match.BADGE_STOPS, ((50, "e05d44"), (80, "fe7d37"), (100, "44cc11")))
         for value, color in ((0, "e05d44"), (50, "e05d44"), (80, "fe7d37"), (100, "44cc11"),
-                             (99.9996, "44cc11")):  # displayed as 100.000
+                             (99.9996, match.badge_color(99.999))):  # displayed as 99.999
             with self.subTest(value=value):
                 self.assertEqual(match.badge_color(value), color)
         self.assertEqual({match.badge_color(step / 10) for step in range(501)}, {"e05d44"})
@@ -350,7 +379,7 @@ class PaddingTests(unittest.TestCase):
         image = bytearray(b"\xcc" * 0x1000)
         thunk = {"kind": "import thunk", "address": "0x401000", "size": 6}
         runs = match.padding_runs([self.row(0x401010, 16)], self.target, self.reader(image), [thunk])
-        self.assertEqual(runs, [{"address": 0x401006, "size": 10, "exact": False}])
+        self.assertEqual(runs, [{"address": 0x401006, "size": 10, "exact": False, "glue": True}])
         rows = [self.row(0x401000, 12), self.row(0x401004, 8, exact=False), self.row(0x401010, 4)]
         self.assertEqual(match.padding_runs(rows, self.target, self.reader(image)),
                          [{"address": 0x40100c, "size": 4, "exact": False}])
@@ -366,12 +395,35 @@ class PaddingTests(unittest.TestCase):
             path.write_text("<!-- matching-badge -->old<!-- /matching-badge -->\n\n"
                             "<!-- mapping-badge -->old<!-- /mapping-badge -->\n")
             match.update_badge({"fuzzy_coverage_percent": 80, "matching_percent": 30,
-                                "matching_with_padding_percent": 31.5, "mapping_code_percent": 90,
+                                "matching_with_padding_percent": 31.5, "exact_match_percent": 32.25,
+                                "mapping_code_percent": 90,
                                 "mapping_file_backed_data_percent": 40, "mapping_zero_fill_data_percent": 5})
             text = path.read_text()
-            self.assertIn("**Exact match**: byte-identical code, with the padding after it. | "
-                          f"{badge_img('exact', '31.500%')} |", text)
+            self.assertIn("**Exact match**: code in byte-identical functions, by size; linked libraries count. | "
+                          f"{badge_img('exact', '32.250%')} |", text)
             self.assertNotIn("30.000", text)
+            self.assertNotIn("31.500", text)
+
+    def test_exact_match_credits_text_data_and_leaves_import_glue_out(self):
+        rows = [self.row(0x401010, 16), self.row(0x401020, 16, exact=False)]
+        thunk = {"kind": "import thunk", "address": "0x401000", "size": 6}
+        padding = [{"address": 0x401006, "size": 10, "exact": False, "glue": True}]
+        data = [{"address": "0x401100", "target_size": 32, "exact_match": True},
+                {"address": "0x401200", "target_size": 8, "exact_match": False}]
+        stats = match.progress(rows, self.target, padding, data, [thunk, {"kind": "import slot", "size": 4}])
+        self.assertEqual(stats["import_thunk_bytes"], 16)
+        self.assertEqual(stats["exact_match_bytes"], 16 + 32)
+        self.assertEqual(stats["exact_match_total_bytes"], 4096 - 16)
+        self.assertEqual(stats["exact_match_percent"], 100 * 48 / (4096 - 16))
+        self.assertEqual(stats["matching_with_padding_percent"], 100 * 16 / 4096)
+
+    def test_exact_match_reads_100_when_nothing_differs(self):
+        thunk = {"kind": "import thunk", "address": "0x401000", "size": 6}
+        padding = [{"address": 0x401006, "size": 10, "exact": False, "glue": True}]
+        target = {"text_va": "0x401000", "text_size": 64}
+        data = [{"address": "0x401020", "target_size": 32, "exact_match": True}]
+        stats = match.progress([self.row(0x401010, 16)], target, padding, data, [thunk])
+        self.assertEqual(stats["exact_match_percent"], 100)
 
 
 class DataPaddingTests(unittest.TestCase):
@@ -428,6 +480,7 @@ class DataPaddingTests(unittest.TestCase):
             match.update_badge({"fuzzy_coverage_percent": 80, "matching_percent": 30,
                                 "mapping_code_percent": 90, "mapping_code_named_percent": 85.5,
                                 "mapping_code_address_named_percent": 4.5,
+                                "mapping_code_address_named_functions": 7,
                                 "mapping_file_backed_data_percent": 40, "reproduced_file_backed_data_percent": 20,
                                 "mapping_zero_fill_data_percent": 5})
             lines = path.read_text().splitlines()
@@ -436,8 +489,8 @@ class DataPaddingTests(unittest.TestCase):
                              ["Code", "Fuzzy match", "Exact match", "Mapped", "Named", "Data",
                               "Mapped file-backed", "Reproduced", "Mapped zero-fill/BSS"])
             # Named is a share of the mapped function bytes: 85.5 / (85.5 + 4.5), padding left out.
-            self.assertIn("| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↳ **Named**: mapped functions with real names; 5.0% "
-                          "are `fun_XXXXXXXX`. | "
+            self.assertIn("| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↳ **Named**: mapped code under real names, by size; "
+                          "7 functions are `fun_XXXXXXXX`. | "
                           f"{badge_img('named-code', '95.000%')} |", lines)
             self.assertNotIn("85.500", "\n".join(lines))
             self.assertTrue(lines[start + 9].startswith("| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↳ **Reproduced**: "))

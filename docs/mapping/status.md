@@ -22,14 +22,20 @@ python3 tools/unmapped.py --write KIND    # add the provable rows of one kind (s
 | Badge | Numerator | Denominator |
 | --- | --- | --- |
 | fuzzy code match | objdiff's fuzzy match of each original function, weighted by its original size; unported and unidentified code count as 0 (the same definition as the Android decompilation's whole-binary objdiff fuzzy match) | all original code: `.text` without alignment padding and without the data stored in it |
-| exact code match | byte-identical functions after relocation, plus the alignment padding that follows an exact function | original `.text` |
-| functions (under exact) | byte-identical functions (`matched_functions`) | all mapped functions (`mapped_functions`); counts functions, not bytes, so a large function with one differing instruction costs as much as a small one |
-| instructions (under exact) | objdiff's fuzzy match of each compiled function, weighted by its size (`objdiff_fuzzy_percent`); about the share of instructions that line up | the original code of the functions we compile (`objdiff_total_code`) |
+| exact code match | byte-identical functions after relocation, the alignment padding that follows an exact function, and the exact data stored in `.text` (`exact_match_bytes`). All or nothing per function: one differing instruction in a 6 KB function costs all 6 KB. Linked library code counts | original `.text` without the import thunks and the padding after them (`exact_match_total_bytes`): the linker writes those from the import libraries, no object holds them. The number reads 100 when nothing differs. `matching_with_padding_percent` keeps the older measure over all of `.text` |
+| functions (under exact) | game functions that are byte-identical (`exact_game_functions`) | all game functions (`game_functions`); counts functions, not bytes. A function is an address with a sized map row: an alias on the same address and a row without a size do not count again. Game functions are the ones no unit under `lib/` provides; the row's text gives how many differ and how many have no source yet. The library functions (`library_functions`: the compiler's runtime, the SDK objects, Ogg/Vorbis) are linked or built from their own source, so they say nothing about the decompilation |
 | mapped code | union of sized map rows in `.text`, plus proven alignment padding between known extents (the padding is about 3.3 % of the section; the README row says so) | original `.text` (VirtualSize) |
 | mapped file-backed data | union of sized map rows and typed data members in the raw-data part of `.rdata` and `.data`, plus proven zero padding between known extents | file-backed `.rdata` + `.data` |
 | mapped zero-fill/BSS | the same union in the zero-filled tail of `.data` | VirtualSize minus raw size of `.data` |
-| named code | mapped function bytes whose row has an identified name (`mapping_code_named_bytes`) | mapped function bytes without padding: named plus address-named (`fun_XXXXXXXX`, `mapping_code_address_named_bytes`); the row's text gives the address-named rest. The report keeps `mapping_code_named_percent` over original `.text` |
-| reproduced file-backed data | file-backed bytes our objects define exactly plus bytes pinned library members provide exactly ([Reproduced data](#reproduced-data)) | file-backed `.rdata` + `.data` |
+| named code | mapped function bytes whose row has an identified name (`mapping_code_named_bytes`) | mapped function bytes without padding: named plus address-named (`fun_XXXXXXXX`, `mapping_code_address_named_bytes`); the row's text gives the number of address-named functions, which are small, so their share by count is larger than by size. The report keeps `mapping_code_named_percent` over original `.text` |
+| reproduced file-backed data | file-backed bytes our objects define exactly plus bytes pinned library members provide exactly ([Reproduced data](#reproduced-data)) | file-backed `.rdata` + `.data` without the proven padding between known extents (`reproduced_file_backed_data_total_bytes`), unlike the mapped row above it, which counts that padding |
+
+The three code measures do not share one total, so they do not add up: the fuzzy match leaves padding and
+text data out (and stays below 100 by the import thunks), the exact match counts both, and the function row
+counts functions. `objdiff_fuzzy_percent` in the report is objdiff's own total over the compiled functions,
+where a copy that several units emit counts once per unit; the README does not show it.
+
+A badge shows 100.000 only when nothing is missing; a value that would round up to it reads 99.999.
 
 "Mapped" means identified: an address, a linker name and a complete extent. It does not mean compiled
 or matched; the exact badge measures that.
