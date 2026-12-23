@@ -12520,9 +12520,9 @@ static u32 CharacterTestPathCnx(AISYS *system, APIOBJECT *object, AIPACKET *pack
     }
     connection->last_search_checksum = path->search_checksum;
     if (object->character_data != NULL) {
-        flags = connection->traversal_flags[0] | connection->traversal_flags[1];
-        if (flags != 0) {
+        if ((connection->traversal_flags[0] | connection->traversal_flags[1]) != 0) {
             if (direction == -1) {
+                flags = connection->traversal_flags[0] | connection->traversal_flags[1];
                 if ((packet->capabilities & flags) == 0 ||
                     (flags & (AIPATHCNX_TOO_LONG | AIPATHCNX_HIDDEN | AIPATHCNX_TEMPORARY_BLOCK)) != 0) {
                     return 0;
