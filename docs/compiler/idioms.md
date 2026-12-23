@@ -827,6 +827,11 @@ from `fingerprint.py` before any register work, on a function of 2 KB or more.
   `ChrisVuVecSub`, `Scale`, `Add` and `Length` in place of the written-out components).
   The same helpers with the matrix rows passed directly (`ChrisVuVecDot(fighter->matrix.rows[2], offset)`),
   and no row pointer locals, made `ProcessFlightGroup`, `CollideBoltStarFighter` and `StarFighterFire` exact.
+- Two twin loops that split a register differently from retail, together with `mask & global_mask` tests whose
+  operands stand the other way round: the pointer locals of a global array (`player = Player[i]`) leave the
+  function over a hundred temporaries short, and the sort key of a temporary wraps. The full expression at each
+  use (`Player[i]->`, `LevGameObject[0]->`) turned the tests, the split and the later scratch registers
+  (`EmperorFightA_Update`, still open in two places).
 - Declare vector locals in the block that uses them when retail schedules stores freely around them and
   gives them shared slots (`ProcessStarFighter`: `direction` per block); declare them at function scope
   when retail holds a load back until after the store before it (`ChrisAnakinCUpdate`: `position` copied
