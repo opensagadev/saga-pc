@@ -97,7 +97,7 @@ address,size,symbol,evidence,proposed,compiland,signals,port
 0x00421020,33,?ClearTextKeys@PC_CONTROL_SCREEN@@QAEXXZ,extent,,,30 of 33 bytes decoded; unreferenced,
 0x00421400,8,_fun_00421400,extent,,,unreferenced,
 0x00423630,23,?CustomiseVuVecCopy@@YAXPAUNUVEC4@@PBU1@@Z,copy,,,bytes equal ?VuVecCopy@@YAXAAUVuVec@@ABU1@@Z,
-0x00423650,28,?CustomiseVuVecMake@@YA?AUNUVEC4@@MMMM@Z,copy,,,bytes equal ?VuVecMake@@YA?AUVuVec@@MMMM@Z,
+0x00423650,28,legogame/customise.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,copy,,legogame/customise.cpp,shared vector constant initializers retain the native setter copy,
 0x004239a0,58,?CustomisePieceAnimReset@@YAXPAUcustom_piece_anim_s@@@Z,extent,,legogame/customise.cpp,unreferenced,
 0x004247b0,25,?CustomiseNextMode@@YAHH@Z,extent,,legogame/customise.cpp,unreferenced,
 0x00426b10,28,legogame/detonator.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,copy,,legogame/customise.cpp,bytes equal ?VuVecMake@@YA?AUVuVec@@MMMM@Z,

@@ -56,6 +56,9 @@
 #include "legoapi/core/startup/text.h"
 #include "legoapi/gizmo/base/gizmo.h"
 #include "legoapi/ai/game/creature.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct customiser_game_setting_s {
     char *name;
@@ -83,21 +86,13 @@ static void CustomiseVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
     destination->w = source->w;
 }
 
-static NUVEC4 CustomiseVuVecMake(f32 x, f32 y, f32 z, f32 w) {
-    NUVEC4 v;
-    v.x = x;
-    v.y = y;
-    v.z = z;
-    v.w = w;
-    return v;
-}
-
 static void CustomiserMtxSetRotateZ(NUMTX *matrix, i32 angle) {
     const f32 cosine = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
     const f32 sine = NuTrigTable[(angle >> 1) & 0x7fff];
-    NUVEC4 row;
-    row = CustomiseVuVecMake(cosine, sine, 0.0f, 0.0f);
-    CustomiseVuVecCopy(&matrix->rows[0], &row);
+    matrix->m00 = cosine;
+    matrix->m01 = sine;
+    matrix->m02 = 0.0f;
+    matrix->m03 = 0.0f;
     matrix->m10 = -sine;
     matrix->m11 = cosine;
     matrix->m12 = 0.0f;

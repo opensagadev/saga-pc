@@ -369,7 +369,7 @@ address,symbol,size,ctype
 0x4234b0,?Initialize@PC_CONTROL_SCREEN@@QAEXHHHE@Z,349,
 0x423610,_PcControlInitialize,31,
 0x423630,?CustomiseVuVecCopy@@YAXPAUNUVEC4@@PBU1@@Z,23,
-0x423650,?CustomiseVuVecMake@@YA?AUNUVEC4@@MMMM@Z,28,
+0x423650,legogame/customise.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x00423670,?CustomiserMtxSetRotateZ@@YAXPAUnumtx_s@@H@Z,160,code
 0x00423710,?CustomiserMtxRotateX@@YAXPAUnumtx_s@@H@Z,217,code
 0x004237f0,?CustomiserMtxRotateY@@YAXPAUnumtx_s@@H@Z,219,code
@@ -37439,7 +37439,12 @@ address,symbol,size,ctype
 0x7f3880,_CustomiseNameArrowOffset,4,f32
 0x7f3884,_CustomiseNameBracketOffsetX,4,f32
 0x7f3888,_CustomiseNameBracketOffsetY,4,f32
-0x7f3890,_dat_007f3890,96,u8[96]
+0x7f3890,legogame/customise.cpp:_VuVec_X,16,const VuVec
+0x7f38a0,legogame/customise.cpp:_VuVec_Y,16,const VuVec
+0x7f38b0,legogame/customise.cpp:_VuVec_Z,16,const VuVec
+0x7f38c0,legogame/customise.cpp:_VuVec_Up,16,const VuVec
+0x7f38d0,legogame/customise.cpp:_VuVec_Down,16,const VuVec
+0x7f38e0,legogame/customise.cpp:_VuVec_Zero,16,const VuVec
 0x7f38f0,legogame/detonator.cpp:__bad_alloc_Message,4,const char *
 0x7f38f4,_DetonatorHitScaleArmed,4,f32
 0x7f38f8,_DetonatorHitScaleIdle,4,f32
