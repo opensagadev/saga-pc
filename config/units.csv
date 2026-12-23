@@ -233,7 +233,8 @@ start,end,unit,inner_files,area,evidence,confidence,marker,functions,bytes,imple
 0x6dc6c0,0x6dddea,src/nu2api/?0x6dc6c0,,nu2api,code+marker+android,none,,37,5664,5664,5664,0,0,nu2api/platform_files.cpp:2030 nu2api/hardware_dispatch.cpp:1647 nu2api/pc_window.cpp:1129 nu2api/platform_policy.cpp:321 nu2api/pc_options.cpp:284 nu2api/nuwin.c:131 nu2api/save_folder.cpp:97 gameapi/shop_persistence.cpp:25
 0x6dddf0,0x6de654,src/nu2api/nuwin32/windows.cpp,,nu2api,file+review,medium,,13,2054,2054,2054,0,0,nu2api/pc_window.cpp:1900 nu2api/numouse.cpp:154
 0x6de660,0x6de67c,src/nu2api/nuwin32/nuwin32_empty.cpp,,nu2api,marker+review,low,,1,28,28,28,0,0,nu2api/nuwin32/nuwin32_empty.cpp:28
-0x6de680,0x6dedd1,src/nu2api/nuwin32/Stubs.cpp,,nu2api,batman+marker+review,low,,76,953,897,897,0,0,nu2api/nuwin32/Stubs.cpp:897
+0x6de680,0x6decfc,src/nu2api/nuwin32/Stubs.cpp,,nu2api,batman+marker+review,low,ret ret ret 28,74,748,748,748,0,0,nu2api/nuwin32/Stubs.cpp:748
+0x6ded00,0x6dedd1,src/nu2api/nuwin32/menusettings.cpp,,nu2api,marker+review,low,28,2,205,205,205,0,0,nu2api/nuwin32/menusettings.cpp:205
 0x6dede0,0x6df004,src/nu2api/?0x6dede0,,nu2api,review+android,none,,28,196,196,196,0,0,nu2api/nuwin32/d3dApiCalls.cpp:116 nu2api/nufile_mc.c:80
 0x6df010,0x6dff30,src/nu2api/nuwin32/d3dApiCalls.cpp,,nu2api,file+marker+review,high,ret ret 28,57,3485,3443,3443,0,0,nu2api/nuwin32/d3dApiCalls.cpp:3443
 0x6dff30,0x6e174f,src/nu2api/?0x6dff30,,nu2api,marker+android,none,ret ret 28,19,6037,6037,946,71,0,nu2api/nudebug_pc.cpp:6035 nu2api/nuwin32/d3dApiCalls.cpp:2

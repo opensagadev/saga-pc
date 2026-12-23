@@ -291,8 +291,13 @@ REVIEW = {
                    why="a lone vector-set copy after CreateGameWindow whose .data is one constant set right after the "
                    "windows set (no bad_alloc pointer): a unit whose code is compiled out on PC; no build or string "
                    "names it, the name is descriptive"),
-    0x6de6d0: dict(name="Stubs", area="nu2api/nuwin32", lang="cpp", conf="low",
-                   why="Batman nuwin32 Stubs.cpp (NuScratch*, NuPs2*); start between 0x6de6d0 and 0x6de8c0"),
+    0x6de680: dict(name="Stubs", area="nu2api/nuwin32", lang="cpp", conf="low",
+                   why="Batman nuwin32 Stubs.cpp: three empty stubs, the vector-set copy at 0x6de6b0, NuPs2PadSetMotors, "
+                   "NuScratch*, vpDmaTag_RetEx with its static dmatag (0x8277f0, after the constant set at 0x827790), "
+                   "NuPs2ApplyDeadZone, up to NudxFw_GetPersistedSurface"),
+    0x6ded00: dict(name="menusettings", area="nu2api/nuwin32", lang="cpp", conf="low",
+                   why="third vector-set copy after windows.cpp; pairs with the constant set at 0x8280c0, after the "
+                   "per-language menu settings string tables; no build or string names it, the name is descriptive"),
     0x6df010: dict(name="d3dApiCalls", area="nu2api/nuwin32", lang="cpp", conf="high",
                    why="marker; retail .\\d3dApiCalls.cpp (Mac nuwin32/d3dApiCalls.cpp)"),
     0x6e1820: dict(name="d3dCore", area="nu2api/nuwin32", lang="cpp", conf="high",

@@ -13689,7 +13689,7 @@ address,symbol,size,ctype
 0x6decd0,_fun_006decd0,3,
 0x6dece0,_fun_006dece0,1,
 0x6decf0,_fun_006decf0,13,
-0x6ded00,_fun_006ded00,28,
+0x6ded00,nu2api/nuwin32/menusettings.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x6ded20,_MenuSettingsStringsInit,177,void __cdecl(void)
 0x6dede0,_NuMcCheckCardPresent,3,"i32 __cdecl (i32, i32)"
 0x6dedf0,_NuMcCheckCardChanged,3,"i32 __cdecl (i32, i32)"
@@ -41011,9 +41011,14 @@ address,symbol,size,ctype
 0x827710,nu2api/nuwin32/nuwin32_empty.cpp:_VuVec_Down,16,const VuVec
 0x827720,nu2api/nuwin32/nuwin32_empty.cpp:_VuVec_Zero,16,const VuVec
 0x00827730,_ps2_scratch_free,4,
-0x827734,_dat_00827734,180,u8[180]
-0x8277e8,_dat_008277e8,8,u8[8]
-0x8277f0,_dat_008277f0,16,u32[4]
+0x827734,_dat_00827734,92,u8[92]
+0x827790,nu2api/nuwin32/Stubs.cpp:_VuVec_X,16,const VuVec
+0x8277a0,nu2api/nuwin32/Stubs.cpp:_VuVec_Y,16,const VuVec
+0x8277b0,nu2api/nuwin32/Stubs.cpp:_VuVec_Z,16,const VuVec
+0x8277c0,nu2api/nuwin32/Stubs.cpp:_VuVec_Up,16,const VuVec
+0x8277d0,nu2api/nuwin32/Stubs.cpp:_VuVec_Down,16,const VuVec
+0x8277e0,nu2api/nuwin32/Stubs.cpp:_VuVec_Zero,16,const VuVec
+0x8277f0,nu2api/nuwin32/Stubs.cpp:?dmatag@?1??fun_006deac0@@9@4UDmaTagPc@@A,16,DmaTagPc
 0x827800,_MenuSettingsStringsUS,320,MENU_SETTINGS_STRING_ENTRY[40]
 0x827940,_MenuSettingsStringsEnglish,320,MENU_SETTINGS_STRING_ENTRY[40]
 0x827a80,_MenuSettingsStringsFrench,320,MENU_SETTINGS_STRING_ENTRY[40]
@@ -41021,12 +41026,12 @@ address,symbol,size,ctype
 0x827d00,_MenuSettingsStringsItalian,320,MENU_SETTINGS_STRING_ENTRY[40]
 0x827e40,_MenuSettingsStringsSpanish,320,MENU_SETTINGS_STRING_ENTRY[40]
 0x827f80,_MenuSettingsStringsDanish,320,MENU_SETTINGS_STRING_ENTRY[40]
-0x8280c0,nu2api/nuwin32/Stubs.cpp:_VuVec_X,16,const VuVec
-0x8280d0,nu2api/nuwin32/Stubs.cpp:_VuVec_Y,16,const VuVec
-0x8280e0,nu2api/nuwin32/Stubs.cpp:_VuVec_Z,16,const VuVec
-0x8280f0,nu2api/nuwin32/Stubs.cpp:_VuVec_Up,16,const VuVec
-0x828100,nu2api/nuwin32/Stubs.cpp:_VuVec_Down,16,const VuVec
-0x828110,nu2api/nuwin32/Stubs.cpp:_VuVec_Zero,16,const VuVec
+0x8280c0,nu2api/nuwin32/menusettings.cpp:_VuVec_X,16,const VuVec
+0x8280d0,nu2api/nuwin32/menusettings.cpp:_VuVec_Y,16,const VuVec
+0x8280e0,nu2api/nuwin32/menusettings.cpp:_VuVec_Z,16,const VuVec
+0x8280f0,nu2api/nuwin32/menusettings.cpp:_VuVec_Up,16,const VuVec
+0x828100,nu2api/nuwin32/menusettings.cpp:_VuVec_Down,16,const VuVec
+0x828110,nu2api/nuwin32/menusettings.cpp:_VuVec_Zero,16,const VuVec
 0x828120,nu2api/nuwin32/d3dApiCalls.cpp:_VuVec_X,16,const VuVec
 0x828130,nu2api/nuwin32/d3dApiCalls.cpp:_VuVec_Y,16,const VuVec
 0x828140,nu2api/nuwin32/d3dApiCalls.cpp:_VuVec_Z,16,const VuVec
