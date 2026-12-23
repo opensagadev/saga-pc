@@ -1388,7 +1388,7 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
         playing_forwards = 0;
         updating_animation = 0;
         force->being_used = user != NULL;
-        was_moving = (force->anim_set->flags >> 1) & 1;
+        was_moving = force->anim_set->stopped;
         force->runtime_flags &= ~GIZFORCE_ON_SCREEN;
         if ((force->runtime_flags & GIZFORCE_SHAKE_OFFSET) != 0 && force->shake_timer == 0.0f) {
             offset.x = 0.0f;
