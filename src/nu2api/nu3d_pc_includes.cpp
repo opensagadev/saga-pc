@@ -3114,6 +3114,7 @@ extern "C" {
         i32 size;
         u16 glyph;
         i32 texture_id;
+        u16 *str;
 
         font = NULL;
         NuStrLenW(text);
@@ -3135,10 +3136,10 @@ extern "C" {
                 }
             }
 
-            NuQFntScanReset();
             index = 1;
+            NuQFntScanReset();
             max_count = 0;
-            for (; *text != 0; text++) {
+            for (str = text; *str != 0; str++) {
                 /* Skip the slots that characters with their own fixed slot occupy. */
                 if (index == ' ') {
                     index = '!';
@@ -3173,20 +3174,23 @@ extern "C" {
                 if (index == ']') {
                     index = '^';
                 }
-                if (*text == ' ') {
+                if (*str == ' ') {
                     continue;
                 }
-                if ((*text >= 'a' && *text <= 'z') || (*text >= 'A' && *text <= 'Z') || (*text >= '0' && *text <= '9') || *text == '!' ||
-                    *text == '?' || *text == '.' || *text == ',' || *text == '%' || *text == '[' || *text == ']') {
+                if ((*str >= 'a' && *str <= 'z') || (*str >= 'A' && *str <= 'Z') || (*str >= '0' && *str <= '9') || *str == '!' ||
+                    *str == '?' || *str == '.' || *str == ',' || *str == '%' || *str == '[' || *str == ']') {
                     if (bitmap->type == 5) {
                         NuQFntNextGlyph8(bitmap, cell_height, key_colour, &x, &y, &width);
                     } else {
                         NuQFntNextGlyph32(bitmap, cell_height, &x, &y, &width);
                     }
-                    glyphs[*text].x = x;
-                    glyphs[*text].y = y;
-                    glyphs[*text].width = width;
-                    next = NuQFntMapAdd(map, *text, *text, *text);
+                    glyphs[*str].x = x;
+                    glyphs[*str].y = y;
+                    glyphs[*str].width = width;
+                    next = NuQFntMapAdd(map, *str, *str, *str);
+                    if (max_count <= next) {
+                        max_count = next;
+                    }
                 } else {
                     if (bitmap->type == 5) {
                         NuQFntNextGlyph8(bitmap, cell_height, key_colour, &x, &y, &width);
@@ -3196,11 +3200,11 @@ extern "C" {
                     glyphs[index].x = x;
                     glyphs[index].y = y;
                     glyphs[index].width = width;
-                    index = NuQFntMapAdd(map, index, *text, (u16)index);
+                    index = NuQFntMapAdd(map, index, *str, (u16)index);
                     next = index + 1;
-                }
-                if (max_count <= next) {
-                    max_count = next;
+                    if (max_count <= next) {
+                        max_count = next;
+                    }
                 }
             }
 
@@ -4830,11 +4834,12 @@ extern "C" {
 
     /* Uncalled: sets the effect plane height and its colour, given as 0xAARRGGBB and kept as 0xAABBGGRR. */
     void NuRndrFxSet(f32 height, u32 colour) {
-        NuRndrFxHeight = height;
         u32 swapped = colour >> 24;
-        swapped = (swapped << 8) + colour % 256;
+        NuRndrFxHeight = height;
+        swapped = (swapped << 8) + (colour & 0xff);
         swapped = (swapped << 8) + ((colour >> 8) & 0xff);
-        NuRndrFxColour = (swapped << 8) + ((colour >> 16) & 0xff);
+        i32 packed = (swapped << 8) + ((colour >> 16) & 0xff);
+        NuRndrFxColour = packed;
     }
 
     i32 dat_0080e21c = 1;

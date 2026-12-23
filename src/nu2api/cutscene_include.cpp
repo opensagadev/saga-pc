@@ -3150,6 +3150,9 @@ extern "C" {
                 buffer->addr += size;
             }
             CutSceneRemapFocus(scene, buffer);
+            if (buffer->addr > end->addr) {
+                CutSceneLoadDiagnostic(path, buffer->addr - end->addr);
+            }
         } else {
             void *first_animation;
             i32 relocation_delta;
@@ -3201,10 +3204,9 @@ extern "C" {
                     buffer->addr += size;
                 }
             }
-        }
-        addr = end->addr;
-        if (buffer->addr > addr) {
-            CutSceneLoadDiagnostic(path, buffer->addr - addr);
+            if (buffer->addr > end->addr) {
+                CutSceneLoadDiagnostic(path, buffer->addr - end->addr);
+            }
         }
         return scene;
     }

@@ -2143,9 +2143,7 @@ extern "C" {
         if (effect->particle_type == DEBRIS_PARTICLE_GLASS) {
             return NULL;
         }
-        DEBRISPARTICLE *particle = effect->particle_type == 7
-                                       ? &key->particle_chunks[key->particle_cursor / 12]->particles[key->particle_cursor % 12]
-                                       : &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
+        DEBRISPARTICLE *particle = &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
         key->particle_cursor++;
         particle->start_time = time;
         key->emission_epoch = time;

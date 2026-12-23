@@ -182,6 +182,10 @@ An inner loop also keeps the outer one rolled: a long constant-count loop (`i < 
 body copies four elements one by one stays rolled, with the array walked by a pointer against a constant end and
 a signed `jl`, when the source copies them with `for (k = 0; k < 4; ++k)`. The inner loop itself is fully unrolled
 and leaves no trace (`edppFindAllSounds`, 84.7 -> exact).
+A search loop over a global index with a known start: retail pops a saved register at the shared exit behind
+the loop where ours pops it on the fall-through first. That was `i = 0; do { if (...) { ...; break; } i++; }
+while (i < 10);`, not `for (i = 0; i < 10; i++)`, although both test at the bottom (`Stage5_Alt_Update`,
+97.48 -> exact; its second search, with an unknown start, is a `for`).
 A loop unrolled by hand can hide a rolled one: four copies of a macro per step (`i += 4`) came close, but one
 copy mapped the x87 stack differently. One macro in `for (i = 0; i < 8; i++)`, unrolled by VC8, is exact
 (`NuCameraClipTestExtents`, 98.68 -> exact).
@@ -656,6 +660,17 @@ in a local of its own, `Action_FaceLocator`; an expression more in front of the 
 - An `if`/`else` storing one of two values to a global, with retail loading the second value into a dead
   register: a local set from the first source and replaced in the `if` (`i32 aspect = a; if (aspect ==
   AUTO) aspect = b; global = aspect;`, `PC_DEVICE_BACKEND::ApplyAspectMode`).
+- A `return`, a check or a call at the end of each arm that VC8 merges into one still counts twice for register
+  priorities and slots, so code that is identical after the join can differ earlier. When only registers or
+  slots differ in front of a join, write the tail in each arm: `return 1;` closing the `if` block as well as
+  the function (`Action_SetScaleOverride`), the end-of-buffer check in both version arms
+  (`NuGCutSceneLoad`), the maximum kept in both arms (`NuQFntCreateFromBmp`, 96.40 -> 99.86 together with
+  the pointer below).
+- A pointer parameter that is walked or advanced: retail may keep it in another register or slot because the
+  source copied it into a local first (`u16 *str = text` in `NuQFntCreateFromBmp`; `VARIPTR *buffer =
+  buffer_in`, exact in `AIScriptCopyState`).
+- A sum of shifted parts stored to a global: the last step went through an `i32` local (`i32 packed = (swapped
+  << 8) + ...; global = packed;`, `NuRndrFxSet`, 83.33 -> exact). A `u32` local for an earlier part did nothing.
 - A `?:` that selects a variable or 0 (`cond ? rotation : 0`) was `if (!cond) rotation = 0;`
   (`DrawSubItems`).
 - A byte compared and widened at once (`cmp cl, 5 / movzx ecx, cl / mov edx, 8 / jbe / mov edx, 9 /

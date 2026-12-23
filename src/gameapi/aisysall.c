@@ -996,7 +996,8 @@ static void AIScriptCopyActions(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf, VA
     }
 }
 
-static AISTATE *AIScriptCopyState(AISTATE *source_state, VARIPTR *buffer, VARIPTR *end_buffer) {
+static AISTATE *AIScriptCopyState(AISTATE *source_state, VARIPTR *buffer_in, VARIPTR *end_buffer) {
+    VARIPTR *buffer = buffer_in;
     AISTATE *copy;
     AIREFSCRIPT *source_reference;
 
