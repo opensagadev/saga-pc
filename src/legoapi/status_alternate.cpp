@@ -1631,14 +1631,13 @@ extern "C" {
             coins = packet->coins_remaining[player];
             object_index = coins >= 10000 ? 0xd9 : coins >= 1000 ? 0xc3 : coins >= 100 ? 0xbb : 0xb3;
             coin_x = player == 0 ? -0.75f : 0.75f;
-            text_x = coin_x;
+            text_x = player == 0 ? -0.75f : 0.75f;
             object = &WORLD->level_objects[object_index];
             if (object->active != 0) {
-                f32 scale = StatusAltScale * players_scale;
-                DrawPanel3DObject(players_scale * coin_x, players_y, 1.0f, scale, scale, scale, 0, 0, player == 0 ? angle0 : angle1,
-                                  &object->special, 0, alpha);
+                DrawPanel3DObject(players_scale * coin_x, players_y, 1.0f, StatusAltScale * players_scale, StatusAltScale * players_scale,
+                                  StatusAltScale * players_scale, 0, 0, player != 0 ? angle1 : angle0, &object->special, 0, alpha);
             }
-            DrawStatusText(text, player == 0 ? angle0 : angle1, players_scale * text_x, players_y, StatusAltScale * players_scale,
+            DrawStatusText(text, player != 0 ? angle1 : angle0, players_scale * text_x, players_y, StatusAltScale * players_scale,
                            ((u32)(alpha * 255.0) << 24) | 0xbfff, player == 0 ? 2 : 8);
         }
         if (stage->step == COINS_ALT_STEP_HOLD) {

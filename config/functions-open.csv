@@ -68,7 +68,7 @@ address,name,tried,lead
 0x00456c10,Action_CreateCreatures,,
 0x00457f70,DrawHint_LSW,,
 0x0045abb0,RedBrick_Alt_Draw,,"Register and scheduling only: xor edi/esi zero constants placed after the first fld1 in retail, swapped float slots for cheat_scale and title_alpha, and fldcw slot choice. No structural difference found."
-0x0045b290,Coins_Alt_Draw,,
+0x0045b290,Coins_Alt_Draw,"text_x from its own ternary (retail keeps coin_x and text_x in two slots): distance 1 to 0, kept; angle ternaries as player != 0 ? angle1 : angle0 (retail branches jne): kept; the scale written in the three arguments instead of a local: 88.97 to 90.53, kept; player != 0 ? 8 : 2: same code; text_x = coin_x = ... chains: same code.","Retail computes the colour shift's player == 0 ? 2 : 8 and pushes it before the alpha conversion (ours after), and loads WORLD->level_objects before storing text_x. The rest is x87 order in the hold step."
 0x0045c8c0,Stage5_Alt_Update,,
 0x0045cac0,Stage5_Alt_Draw,,
 0x0045d3d0,LevelComplete_Alt_Update,,"Retail gives the false exit of the step-duration test its own block (reload packet->stage, read type, pop the x87 values, jmp into the type test) and loads stage->type again on the fall-through path; ours shares one load and jumps back. The same x87 pop shape (fstp st(0) against fstp st(1)) shows in LevelComplete_LSW_Update. Look at the condition's form against Android."
@@ -217,7 +217,7 @@ address,name,tried,lead
 0x0053d6a0,?Receive@AINet@@UAEXUNETMESSAGE@@EABVV2Peer@@@Z,,
 0x00541e60,SockSysCamera,,
 0x00544420,NuBridgeUpdate,,
-0x0054b0b0,DoInput,,"Frame 0x18 against 0x14: retail has keyboard_mask, changed and the loop temp at +0, +4, +8, nothing at +0xc, and input at +0x10 (8-aligned); ours puts input at +0xc. Either input is 8-aligned in retail (an i64 or 8-aligned element type) or a dead local kept its slot. Also one operand order: retail loads player->flags (esi+0x78) and ands the global mask, ours the reverse"
+0x0054b0b0,DoInput,GAMEPAD_START & pad->digital_buttons_pressed (operands swapped): same code.,"Frame 0x18 against 0x14: retail has keyboard_mask, changed and the loop temp at +0, +4, +8, nothing at +0xc, and input at +0x10 (8-aligned); ours puts input at +0xc. Either input is 8-aligned in retail (an i64 or 8-aligned element type) or a dead local kept its slot. Also one operand order: retail loads player->flags (esi+0x78) and ands the global mask, ours the reverse"
 0x0054c0c0,TextCrawl_Draw,,
 0x0054e0c0,Grapples_Update,,
 0x00551c40,GetNearestSplinePos,point_count computed first and logical_count from it: 97.36 to 95.80; no point_count local (spline->length read directly): 95.80,Registers only from the first spline load: retail puts spline in eax (the memset zero register) and length in cx kept to the last_point compare; ours puts spline in ecx and copies length to edi because first_point takes ax. Find what frees eax for spline
