@@ -216,6 +216,12 @@ whose loads are hoisted into the same block go from the last parameter to the fi
   has 3 and the function is exact. So when the variable that should win is stored or read in the
   closing arms of the function, look for a `return K;` (or another constant statement) that the
   original had in each arm.
+- **One mask in the code can be several flag tests in the source.** `(flags & 4) == 0 && (flags & 8) == 0
+  && (flags & 0x10) == 0` compiles to the one `test byte, 0x1c` of `(flags & 0x1c) == 0`, but the tests are
+  joined only after the priorities are summed: each one is a block of its own, and a value that lives
+  through it loses `pressure x weight`. `GameObjectStuffAfterAnimation`: the blade state (84) had to go
+  behind the combo branch (80); with the mask split into its three flags it does, and the function is
+  exact. Look for a raw mask of several flags, each set or tested alone elsewhere, near the pair.
 - **A parameter is one lifetime per group of uses**, unless the function is `static`
   ([Where a parameter is loaded](#where-a-parameter-is-loaded-round-75)). A parameter used only
   inside a loop is loaded in front of that loop and does not exist before it; used in two loops that

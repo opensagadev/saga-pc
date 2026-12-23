@@ -11089,7 +11089,8 @@ void GameObjectStuffAfterAnimation(void) {
                     points[0] = object->player.locator_matrices[joints[0]].translation;
                     points[1] = object->player.locator_matrices[joints[1]].translation;
                     if (object->player.blade_states[blade] != -1 && object->player.character_context == CHARACTER_CONTEXT_COMBO &&
-                        (object->player.context_variant_flags & 0x1c) == 0 &&
+                        (object->player.context_variant_flags & APIOBJECT_COMBO_WAITING) == 0 &&
+                        (object->player.context_variant_flags & 8) == 0 && (object->player.context_variant_flags & 0x10) == 0 &&
                         (object->player.combo_branch == 2 || object->player.combo_branch == 6)) {
                         i32 index;
                         if (object->player.combo_branch == 6) {
