@@ -5581,7 +5581,8 @@ void DrawForceBackEffect(nuhspecial_s *special) {
 void ForcedBackCode(GAMEOBJECT *object) {
     f32 radius;
     f32 distance;
-    if (ForceBackPos != NULL && (object->flags_ef0 & APIOBJECT_CANNOT_BE_FORCED_BACK) == 0) {
+    i32 can_force_back = ForceBackPos != NULL && !object->cannot_be_forced_back;
+    if (can_force_back) {
         distance = NuVecDistSqr(&object->collision_position, ForceBackPos, NULL);
     } else {
         distance = 1000000.0f;

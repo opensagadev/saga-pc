@@ -1611,7 +1611,9 @@ typedef struct gameobject_s { // size 0x10d8
             u32 : 8;                           // 0x0ef0:13
             u32 character_toggled : 1;         // 0x0ef0:21
             u32 invulnerable : 1;              // 0x0ef0:22
-            u32 : 9;                           // 0x0ef0:23
+            u32 : 5;                           // 0x0ef0:23
+            u32 cannot_be_forced_back : 1;     // 0x0ef0:28 (APIOBJECT_CANNOT_BE_FORCED_BACK)
+            u32 : 3;                           // 0x0ef0:29
         };
     }; // 0x0ef0
 
