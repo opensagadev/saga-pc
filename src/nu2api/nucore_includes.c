@@ -2354,8 +2354,15 @@ NUDATHDR *NuDatOpenEx(const char *filepath, VARIPTR *arena, i32 *size_out, i16 m
                 *size_out = allocation_size;
             }
             header->owns_allocation = 0;
-            header->name = (char *)(header + 1);
+        } else {
+            header = NULL;
+        }
+        if (header == NULL) {
+            NuFileError();
+            NuFileClose(file);
+        } else {
             data.char_ptr = (char *)(header + 1) + name_len;
+            header->name = (char *)(header + 1);
             NuStrCpy(header->name, formatted_name);
             while (NuFileRead(file, data.void_ptr, locator[1]) < 0) {
                 NuFileRetry();
@@ -2437,8 +2444,6 @@ NUDATHDR *NuDatOpenEx(const char *filepath, VARIPTR *arena, i32 *size_out, i16 m
             nufile_buffering_enabled = saved_buffering;
             return header;
         }
-        NuFileError();
-        NuFileClose(file);
     }
     nufile_buffering_enabled = saved_buffering;
     return NULL;
