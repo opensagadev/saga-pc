@@ -11138,7 +11138,6 @@ extern "C" {
                         u32 max_groups, u32 max_platforms) {
         i32 i;
         i32 platform_index;
-        i32 slot;
         i32 shape_index;
         i32 cell_index;
         i32 object_index;
@@ -11152,8 +11151,6 @@ extern "C" {
         f32 *group_min_z;
         f32 *group_max_z;
         TERRSET *terrain;
-        f32 kBoundsMinimum;
-        f32 kBoundsMaximum;
         TERRAIN_GROUP *group;
         f32 min_x;
         f32 min_y;
@@ -11169,7 +11166,6 @@ extern "C" {
         i32 x_cell;
         i32 z_distance;
         i32 z_cell;
-        TERRAIN_CELL *cell;
         i32 platform_count;
         i32 scene_object_index;
         TERRAIN_DISPLAY_OBJECT *candidate;
@@ -11231,9 +11227,8 @@ extern "C" {
         }
 
         /* The platform cell directly follows the 256 grid cells. */
-        cell = terrain->cells;
-        for (i = 0; i < TERRAIN_CELL_RECORD_COUNT; ++i, ++cell) {
-            cell->group_count = 0;
+        for (i = 0; i < TERRAIN_CELL_RECORD_COUNT; ++i) {
+            terrain->cells[i].group_count = 0;
         }
 
         for (platform_index = 0; platform_index < terrain->max_platforms; ++platform_index) {
@@ -11247,9 +11242,9 @@ extern "C" {
             terrain->platforms[platform_index].flags &= ~TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED;
         }
 
-        for (slot = 0; slot < TERRAIN_TRACK_SLOT_COUNT; ++slot) {
-            terrain->track_slots[slot].id = NULL;
-            terrain->track_slots[slot].wall_contact_state = TERRAIN_TRACK_CONTACT_NONE;
+        for (i = 0; i < TERRAIN_TRACK_SLOT_COUNT; ++i) {
+            terrain->track_slots[i].id = NULL;
+            terrain->track_slots[i].wall_contact_state = TERRAIN_TRACK_CONTACT_NONE;
         }
 
         terrain->user_data = NULL;
@@ -11271,9 +11266,6 @@ extern "C" {
             return NULL;
         }
 
-        kBoundsMinimum = -200000000.0f;
-        kBoundsMaximum = 200000000.0f;
-
         terrain->minimum_height = INT_MAX;
 
         group = terrain->groups;
@@ -11283,12 +11275,12 @@ extern "C" {
             }
 
             radius_squared = 0.0f;
-            min_x = kBoundsMaximum;
-            min_y = kBoundsMaximum;
-            min_z = kBoundsMaximum;
-            max_x = kBoundsMinimum;
-            max_y = kBoundsMinimum;
-            max_z = kBoundsMinimum;
+            min_x = 200000000.0f;
+            min_y = 200000000.0f;
+            min_z = 200000000.0f;
+            max_x = -200000000.0f;
+            max_y = -200000000.0f;
+            max_z = -200000000.0f;
 
             batch = group->data;
             while (batch->header.kind >= 0) {
@@ -11341,16 +11333,16 @@ extern "C" {
                         max_z = shape->max_z;
                     }
 
-                    if (terrain->minimum_height > shape->vertices[0].y + group->origin.y) {
+                    if (shape->vertices[0].y + group->origin.y < terrain->minimum_height) {
                         terrain->minimum_height = (i32)(shape->vertices[0].y + group->origin.y);
                     }
-                    if (terrain->minimum_height > shape->vertices[1].y + group->origin.y) {
+                    if (shape->vertices[1].y + group->origin.y < terrain->minimum_height) {
                         terrain->minimum_height = (i32)(shape->vertices[1].y + group->origin.y);
                     }
-                    if (terrain->minimum_height > shape->vertices[2].y + group->origin.y) {
+                    if (shape->vertices[2].y + group->origin.y < terrain->minimum_height) {
                         terrain->minimum_height = (i32)(shape->vertices[2].y + group->origin.y);
                     }
-                    if (terrain->minimum_height > shape->vertices[3].y + group->origin.y) {
+                    if (shape->vertices[3].y + group->origin.y < terrain->minimum_height) {
                         terrain->minimum_height = (i32)(shape->vertices[3].y + group->origin.y);
                     }
                     length_squared = shape->vertices[0].x * shape->vertices[0].x + shape->vertices[0].y * shape->vertices[0].y +
@@ -11397,10 +11389,10 @@ extern "C" {
             ++terraincnt;
         }
 
-        min_x = kBoundsMaximum;
-        min_z = kBoundsMaximum;
-        max_x = kBoundsMinimum;
-        max_z = kBoundsMinimum;
+        min_x = 200000000.0f;
+        min_z = 200000000.0f;
+        max_x = -200000000.0f;
+        max_z = -200000000.0f;
 
         group = terrain->groups;
         for (i = 0; i < terrain->group_count; ++i, ++group) {
@@ -11409,7 +11401,7 @@ extern "C" {
             }
 
             batch = group->data;
-            while (0 <= batch->header.kind) {
+            while (batch->header.kind >= 0) {
                 shape_index = batch->header.count;
                 if (batch->header.min_x + group->origin.x < min_x) {
                     min_x = batch->header.min_x + group->origin.x;
@@ -11436,10 +11428,10 @@ extern "C" {
             }
 
             batch = group->data;
-            group_min_x[i] = kBoundsMaximum;
-            group_min_z[i] = kBoundsMaximum;
-            group_max_x[i] = kBoundsMinimum;
-            group_max_z[i] = kBoundsMinimum;
+            group_min_x[i] = 200000000.0f;
+            group_min_z[i] = 200000000.0f;
+            group_max_x[i] = -200000000.0f;
+            group_max_z[i] = -200000000.0f;
             while (batch->header.kind >= 0) {
                 shape_index = batch->header.count;
                 if (batch->header.min_x + group->origin.x < group_min_x[i]) {
@@ -11480,10 +11472,10 @@ extern "C" {
         terrain->used_cell_count = 0;
         for (cell_index = 0; cell_index < TERRAIN_GRID_CELL_COUNT; ++cell_index) {
             terrain->cells[terrain->used_cell_count].first_group = (i16)(terrain->group_index_count);
-            min_x = kBoundsMaximum;
-            min_z = kBoundsMaximum;
-            max_x = kBoundsMinimum;
-            max_z = kBoundsMinimum;
+            min_x = 200000000.0f;
+            min_z = 200000000.0f;
+            max_x = -200000000.0f;
+            max_z = -200000000.0f;
             group = terrain->groups;
             for (i = 0; i < terrain->group_count; ++group, ++i) {
                 if (group_cells[i] != cell_index || group->chunk_type != TERRAIN_CHUNK_GROUP_PRIMARY) {
@@ -11594,7 +11586,7 @@ extern "C" {
             }
         }
 
-        TerrShapeAdjCnt = 0;
+        TerrFlush();
         return saved_cursor.void_ptr;
     }
 
