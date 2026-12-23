@@ -1123,7 +1123,6 @@ void MoveGameCamera(GAMECAMERA *camera) {
         camera->blend_destination_target = target;
         camera->reset_blend = 0;
     }
-    blend = 0.0f, angle_blend = 0.0f;
     if (camera->blend_time < camera->blend_duration) {
         if (camera->blend_curve > 0.0f) {
             camera->blend_curve -= FRAMETIME;
@@ -1133,28 +1132,32 @@ void MoveGameCamera(GAMECAMERA *camera) {
                 camera->blend_time = camera->blend_duration;
             }
         }
-        if (camera->blend_time < camera->blend_duration) {
-            blend = camera->blend_time / camera->blend_duration;
-            angle_blend = 2.0f * blend;
-            if (angle_blend > 1.0f) {
-                angle_blend = 1.0f;
-            }
-            camera->blend_start_position.x =
-                camera->blend_end_position.x + (camera->blend_destination_position.x - camera->blend_end_position.x) * blend;
-            camera->blend_start_position.y =
-                camera->blend_end_position.y + (camera->blend_destination_position.y - camera->blend_end_position.y) * blend;
-            camera->blend_start_position.z =
-                camera->blend_end_position.z + (camera->blend_destination_position.z - camera->blend_end_position.z) * blend;
-            camera->blend_start_target.x =
-                camera->blend_end_target.x + (camera->blend_destination_target.x - camera->blend_end_target.x) * blend;
-            camera->blend_start_target.y =
-                camera->blend_end_target.y + (camera->blend_destination_target.y - camera->blend_end_target.y) * blend;
-            camera->blend_start_target.z =
-                camera->blend_end_target.z + (camera->blend_destination_target.z - camera->blend_end_target.z) * blend;
-        }
     }
-    camera->angle_seek = angle_seek;
+    if (camera->blend_time < camera->blend_duration) {
+        blend = camera->blend_time / camera->blend_duration;
+        angle_blend = 2.0f * blend;
+        if (angle_blend > 1.0f) {
+            angle_blend = 1.0f;
+        }
+    } else {
+        blend = angle_blend = 0.0f;
+    }
+    if (camera->blend_time < camera->blend_duration) {
+        camera->blend_start_position.x =
+            camera->blend_end_position.x + (camera->blend_destination_position.x - camera->blend_end_position.x) * blend;
+        camera->blend_start_position.y =
+            camera->blend_end_position.y + (camera->blend_destination_position.y - camera->blend_end_position.y) * blend;
+        camera->blend_start_position.z =
+            camera->blend_end_position.z + (camera->blend_destination_position.z - camera->blend_end_position.z) * blend;
+        camera->blend_start_target.x =
+            camera->blend_end_target.x + (camera->blend_destination_target.x - camera->blend_end_target.x) * blend;
+        camera->blend_start_target.y =
+            camera->blend_end_target.y + (camera->blend_destination_target.y - camera->blend_end_target.y) * blend;
+        camera->blend_start_target.z =
+            camera->blend_end_target.z + (camera->blend_destination_target.z - camera->blend_end_target.z) * blend;
+    }
     camera->position_seek = position_seek;
+    camera->angle_seek = angle_seek;
     if (camera->mode != previous_mode && camera->blend_time >= camera->blend_duration) {
         camera->position = position;
     } else {
