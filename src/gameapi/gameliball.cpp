@@ -21837,7 +21837,7 @@ extern "C" {
             edanim_page_used[page] = 1;
             edanim_page_scene[page] = scene;
             edbits_anim_page = page;
-            edanim_next_param = slot;
+            edanim_next_param = count;
             edanim_particle_mode = 0;
             edanim_nearest = -1;
             edanim_nearest_param_id = -1;
