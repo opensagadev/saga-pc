@@ -483,15 +483,19 @@ extern "C" {
             KillBossPlayCutScene(id_THEEMPEROR, 0, 0.0f, "emperorfight_outro");
         }
         if (!netclient) {
+            GAMEOBJECT *player1;
+            GAMEOBJECT *player2;
             GIZAIMESSAGE *message;
 
             emperorfighta_netpacket->player_floor_mask = 0;
-            if (Player[0] != NULL && !Player[0]->dead && Player[0]->invulnerable_timer <= 0.0f && LevArea[0] != NULL &&
-                (U64_PAIR(Player[0]->ai_area_mask) & (1 << ((LevArea[0]) - world->ai_sys->areas)))) {
+            player1 = Player[0];
+            if (player1 != NULL && !player1->dead && player1->invulnerable_timer <= 0.0f && LevArea[0] != NULL &&
+                (U64_PAIR(player1->ai_area_mask) & (1 << ((LevArea[0]) - world->ai_sys->areas)))) {
                 emperorfighta_netpacket->player_floor_mask |= 1;
             }
-            if (Player[1] != NULL && !Player[1]->dead && Player[1]->invulnerable_timer <= 0.0f && LevArea[0] != NULL &&
-                (U64_PAIR(Player[1]->ai_area_mask) & (1 << ((LevArea[0]) - world->ai_sys->areas)))) {
+            player2 = Player[1];
+            if (player2 != NULL && !player2->dead && player2->invulnerable_timer <= 0.0f && LevArea[0] != NULL &&
+                (U64_PAIR(player2->ai_area_mask) & (1 << ((LevArea[0]) - world->ai_sys->areas)))) {
                 emperorfighta_netpacket->player_floor_mask |= 2;
             }
             message = LevAIMessage[1];
@@ -532,10 +536,12 @@ extern "C" {
         }
         if (netclient && emperorfighta_netpacket->zap && emperorfighta_netpacket->player_floor_mask && LevGameObject[0] != NULL) {
             AILOCATOR *locator;
+            NUVEC *position;
             locator = AIPathFindLocator(world->ai_sys, "Zap");
 
             ForceLightning_Origin(LevGameObject[0], &hands[0], &hands[1]);
             end = locator->position;
+            position = &locator->position;
             end.x = (f32)(((f64)0.2f - (f64)NuRandFloat() * (f64)0.4f) + (f64)end.x);
             end.z = (f32)(((f64)0.2f - (f64)NuRandFloat() * (f64)0.4f) + (f64)end.z);
             for (i = 0; i < 2; ++i) {
@@ -545,9 +551,9 @@ extern "C" {
                 distance = NuVecDist(&end, &hands[i], &delta);
                 NuLgtLaser(lightning_type, lightning_sizew[0], lightning_sizel[0], lightning_sizewab[0], &hands[i], &delta,
                            lightning_col[0], lightning_endw[0], distance);
-                PlaySfx("ForceLightningLp", &locator->position);
+                PlaySfx("ForceLightningLp", position);
             }
-            LevGameObject[0]->ai_packet.movement_look_target = &locator->position;
+            LevGameObject[0]->ai_packet.movement_look_target = position;
         }
         floor_active = 0;
         if (hspecial_efloor != NULL && emperorfighta_netpacket->player_floor_mask) {
@@ -561,6 +567,7 @@ extern "C" {
                 floor_active = 1;
                 floor_position = NuSpecialGetDrawPos(&hspecial_efloor[floor]);
                 for (i = 0; i < 2; ++i) {
+                    GAMEOBJECT **slot;
                     GAMEOBJECT *player;
                     f32 dx;
                     f32 negative_radius;
@@ -624,8 +631,9 @@ extern "C" {
                     } else if (floor_position->z - EmperorFloorRadius > floor_end.z) {
                         floor_end.z = floor_position->z - EmperorFloorRadius;
                     }
-                    player = Player[i];
+                    slot = &Player[i];
                     player_end.x = Player[i]->collision_position.x;
+                    player = *slot;
                     height = Player[i]->upper_position.y - Player[i]->lower_position.y;
                     random_integer = qrand();
                     player_end.y = (f32)(((f64)random_integer * 0.000015259021893143654) * ((f64)height * 0.5) +
