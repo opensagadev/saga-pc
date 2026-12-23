@@ -15135,22 +15135,16 @@ extern "C" {
     }
 
     static void UpdateMaterialClipBitsPC(NUDISPLAY_LIST *scene) {
-        i32 material_index = 0;
-        u32 flags;
-        u8 *current;
-        u8 *other;
-        NUDISPLAYLIST **lists;
-        i32 bytes;
-        i32 byte_index;
         if (scene == NULL || scene->display_materials == NULL || scene->display_materials[0] == NULL) {
             return;
         }
-        flags = scene->render_flags >> 15;
-        current = scene->material_used[flags & 1];
-        lists = scene->material_lists;
-        bytes = (i32)((scene->material_count + 7) >> 3);
-        other = scene->material_used[~flags & 1];
-        for (byte_index = 0; byte_index < bytes; ++byte_index) {
+        u32 flags = scene->render_flags >> 15;
+        u8 *current = scene->material_used[flags & 1];
+        NUDISPLAYLIST **lists = scene->material_lists;
+        i32 bytes = (i32)((scene->material_count + 7) >> 3);
+        u8 *other = scene->material_used[~flags & 1];
+        i32 material_index = 0;
+        for (i32 byte_index = 0; byte_index < bytes; ++byte_index) {
             u8 value = current[byte_index];
             if (value == other[byte_index]) {
                 material_index += 8;
