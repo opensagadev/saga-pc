@@ -349,7 +349,7 @@ address,name,tried,lead
 0x005ef880,NuGScnRemove,,"The two copies (mov ecx, eax / mov esi, eax) are the inlined NuTexDestroy's (see its row); fix there first. The aligned loop heads differ too (lea ecx, [ecx] against lea esp, [esp])"
 0x005f0470,NuDisplaySceneClone,,
 0x005f0ac0,DisplayClipMaterialsPC,,
-0x005f0f00,NuDisplayListRndrSpecial,,
+0x005f0f00,NuDisplayListRndrSpecial,,"First spot: retail tests special->wind_scale in memory (cmp word [esi+0CAh], 0) and loads it again for WindShear after wind_speed (movsx eax, [+0C8h] / movsx ecx, [+0CAh]); ours loads it once into ax for the test and reuses it. Something between the test and the call stops the reuse in retail (a store or call through a pointer that may alias special, or another field read for the test)"
 0x005f14e0,DrawAlphaImage,,
 0x005f1dd0,NuMtlInitEx,,
 0x005f28d0,?ComputeShadowMatrix@PC_SPECIAL_SHADOW_LIGHT@@QAEXPAUnurndrlightrecord_s@@@Z,,
@@ -480,14 +480,14 @@ address,name,tried,lead
 0x00685770,DebrisDraw,"native_data retest moved after its refill block (if native_data NULL { refill } if native_data NULL continue): CameraEmitterDistance is called as in retail, 90.12 to 93.91 kept; nesting the sound_range distance test: no change","Retail copies pass into a local ([esp+8], mov esi, [esp+7Ch]) at entry and keeps it in esi; ours reads the argument. Field +5Ch is read twice in retail, once in ours"
 0x00685ef0,DebrisProcessGeneration,,
 0x00686fc0,edanimParamCreate,,
-0x00687850,edanimLoadPage,,
+0x00687850,edanimLoadPage,,"Buffers sit at the same offsets (name -24, discarded_name -40). Retail frame 4 bytes larger: it spills count to a slot (esp+24h) and keeps version in ebp from the EdFileOpen test on (push ebp before EdFileSetReadWrongEndianess), slot in edi; ours keeps count in a register, version in edi and pushes ebp later for slot. Retail also copies the return -1 epilogue for the page == -1 test (4 returns against 3), which follows from the different register set"
 0x0068ee40,PlatformChecks,A 12 to D 0: guard via TerI with old_query = TerI after it (drops the scan_list address CSE in ebx); three separate if-return guards instead of one || guard (inline return block and no copied final tail); previous_position NUVEC4 set per member and direction NUVEC4 with the length in w (frame 0x28); full platform chain instead of a cached pointer; travelled < distance. No effect or worse: scan copy order; platform_y local; loop store order; group->scene_index index; early declared dot and fraction; dot local in hit block,Distance 0 left: slots 0x10 and 0x14 swapped (retail puts flags travelled saved_epsilon together and the fabs temp platform_index platform_z with dot and fraction) and operand order at fraction products travelled sum and radius plus y and the platform index add; dot and fraction get symbol numbers after the globals so their keys are high; find what gives them low numbers
 0x0068f940,NewTerrainScaleYMask,,
 0x00690f60,edgraLoadPage,,
 0x00695950,?Process@NuMusic@@QAEXM@Z,voice->play_time = voice->play_time + delta: same code,retail keeps delta on the x87 stack through the voice loop and loads play_time before the pointer step (field +0x2c before add esi 0x34); ours reloads delta and adds play_time from memory after the step. x87 register residue
 0x00696fa0,?LoadWavSample@SoundVoiceManagerPC@@QAEHPBDH@Z,,
 0x00697bc0,PCSoundSampleWorker@4,"request word read as volatile u16 against a u16 mask (the bits NuSound3SetRequestTable writes from the main thread): 98.64 to 99.20, three spots to one; a u16 cast on the mask or the and, a u16 local, or a u16 * global without volatile all fold the load (92.36 or no change); IsSampleFailed for the two failed_byte tests: same code","One spot: in the inlined IsSampleValid arm retail reloads samples (mov eax, [SoundVoiceManager+0xd0c]) after reading valid_byte, and the null arm reaches the join with eax = 0; ours keeps the loaded samples in eax. A volatile or reloaded samples member in the valid arm"
-0x006992c0,?FillBuffer@SoundQueue@@QAEHHI@Z,,
+0x006992c0,?FillBuffer@SoundQueue@@QAEHHI@Z,,"Retail has a /GS cookie and frame 20h: data 0, second 4, play_cursor 8, read_count 0Ch, data_bytes 10h, second_bytes 14h, then 18h never accessed just below the cookie at 1Ch. So the original declared a small char buffer it never used (or used only in a compiled-out debug print); ours has no array, no cookie and frame 18h. The register differences (ebp for play_cursor, edi for nAvgBytesPerSec) follow from the frame"
 0x0069a680,?Read@WavReader@@UAEJPAXIPAI@Z,,
 0x006b7cf0,??H@YA?AUVuVec@@ABU0@0@Z,,
 0x006b7d10,??G@YA?AUVuVec@@ABU0@0@Z,,
