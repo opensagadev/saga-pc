@@ -4519,9 +4519,9 @@ extern "C" {
     static void instNuGCutSceneUpdate(INSTNUGCUTSCENE *instance, i32 paused, i32 skip, f32 elapsed) {
         CUT_SCENE_LOAD *scene = instance->scene;
         f32 overflow;
-        f32 end_frame;
-        instance->flags_8c &= ~NUGCUTSCENE_PLAY_CAMERA_CHANGED;
+        f64 end_frame;
         instance->synchro = cutscene_synchro_counter;
+        instance->flags_8c &= ~NUGCUTSCENE_PLAY_CAMERA_CHANGED;
         if ((instance->flags_88 & NUGCUTSCENE_INST_SUSPENDED) != 0 || (scene->flags & CUTSCENE_STREAM_PENDING) != 0) {
             return;
         }
@@ -4628,8 +4628,7 @@ extern "C" {
                 } else {
                     end_frame = scene->duration - 1.0f;
                     if (end_frame <= instance->current_frame) {
-                        CUT_SCENE_LOAD *current = instance->scene;
-                        if (current->version >= 2 && (current->flags & CUTSCENE_STREAMED) != 0) {
+                        if (instance->scene->version >= 2 && (instance->scene->flags & CUTSCENE_STREAMED) != 0) {
                             if (instance->stream_index >= instance->saved_scene->last_stream) {
                                 if ((instance->flags_8c & NUGCUTSCENE_PLAY_HOLD_LAST_FRAME) != 0) {
                                     instance->flags_88 |= NUGCUTSCENE_INST_ENDED;
@@ -4641,12 +4640,12 @@ extern "C" {
                             } else if ((instance->flags_88 & NUGCUTSCENE_INST_NEXT_STREAM_READY) == 0) {
                                 CutSceneStreamHoldFrame(instance);
                             } else {
-                                overflow = instance->current_frame - ((f64)current->duration - 1.0);
-                                if (overflow > current->duration) {
+                                overflow = instance->current_frame - ((f64)instance->scene->duration - 1.0);
+                                if (overflow > instance->scene->duration) {
                                     overflow = 0.0f;
                                 }
                                 ++instance->stream_index;
-                                instance->accumulated_duration += current->duration;
+                                instance->accumulated_duration += instance->scene->duration;
                                 if (instNuGCutSceneSwapBuffers(instance, 0) == 0) {
                                     CutSceneStreamHoldFrame(instance);
                                     --instance->stream_index;
