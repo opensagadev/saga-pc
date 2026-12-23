@@ -169,15 +169,15 @@ extern "C" {
         NUVEC cast_movement;
         part->impact_pending = 0;
         part->time_of_impact = time;
-        movement.x = part->velocity.x * time;
-        movement.y = part->velocity.y * time + 0.5f * part->gravity * (time * time);
-        movement.z = part->velocity.z * time;
+        movement.x = part->velocity.x * part->time_of_impact;
+        movement.y = part->velocity.y * part->time_of_impact + 0.5f * part->gravity * (part->time_of_impact * part->time_of_impact);
+        movement.z = part->velocity.z * part->time_of_impact;
         if (part->velocity.y > 0.0f && movement.y <= 0.0f) {
             time = -part->velocity.y / part->gravity;
             part->time_of_impact = time;
-            movement.x = part->velocity.x * time;
-            movement.y = part->velocity.y * time + 0.5f * part->gravity * (time * time);
-            movement.z = part->velocity.z * time;
+            movement.x = part->velocity.x * part->time_of_impact;
+            movement.y = part->velocity.y * part->time_of_impact + 0.5f * part->gravity * (part->time_of_impact * part->time_of_impact);
+            movement.z = part->velocity.z * part->time_of_impact;
         }
         distance = NuVecMagSqr(&movement);
         if (distance < 0.001f || distance > 10000.0f || !_finite(distance) || _isnan(distance)) {
