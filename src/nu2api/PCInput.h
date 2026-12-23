@@ -707,7 +707,7 @@ extern "C" {
     extern volatile u8 PcKeyQueueTail;
     extern volatile u8 PcKeyQueueScanCodes[256];
     extern volatile u8 PcKeyQueueModifiers[256];
-    extern u8 PcPressedScanCodes[256];
+    extern volatile u8 PcPressedScanCodes[256];
 
     void InitPadDescriptors(const u16 *, const u16 *, const u16 *, const u16 *, const i8 *);
     extern i8 PcInputActionOrder[20];

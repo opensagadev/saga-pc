@@ -2833,22 +2833,19 @@ extern "C" i32 QueueKeyPress(i32 scan_code, i32 modifiers) {
 }
 
 extern "C" {
-    u8 PcPressedScanCodes[256] = {0};
+    volatile u8 PcPressedScanCodes[256] = {0};
 }
 
 extern "C" void PcKeyDown(i32 scan_code) {
     PcPressedScanCodes[scan_code] = 1;
     i32 modifiers = 0;
-    u8 shift = PcPressedScanCodes[42];
-    u8 ctrl = PcPressedScanCodes[29];
-    u8 alt = PcPressedScanCodes[184];
-    if (shift || PcPressedScanCodes[54]) {
+    if (PcPressedScanCodes[42] || PcPressedScanCodes[54]) {
         modifiers = 1;
     }
-    if (ctrl || PcPressedScanCodes[157]) {
+    if (PcPressedScanCodes[29] || PcPressedScanCodes[157]) {
         modifiers |= 2;
     }
-    if (alt) {
+    if (PcPressedScanCodes[184]) {
         modifiers |= 4;
     }
     switch (scan_code) {
