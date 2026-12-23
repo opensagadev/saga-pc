@@ -114,9 +114,9 @@ struct PC_D3D9_DEVICE {
     virtual HRESULT STDMETHODCALLTYPE GetVertexDeclaration(struct PC_TEXTURE_RESOURCE **) = 0;                                      // 0x160
     virtual HRESULT STDMETHODCALLTYPE SetFVF(u32) = 0;                                                                              // 0x164
     virtual HRESULT STDMETHODCALLTYPE GetFVF(u32 *) = 0;                                                                            // 0x168
-    virtual HRESULT STDMETHODCALLTYPE CreateVertexShader(const DWORD *, struct PC_TEXTURE_RESOURCE **) = 0;                         // 0x16c
-    virtual HRESULT STDMETHODCALLTYPE SetVertexShader(struct PC_TEXTURE_RESOURCE *) = 0;                                            // 0x170
-    virtual HRESULT STDMETHODCALLTYPE GetVertexShader(struct PC_TEXTURE_RESOURCE **) = 0;                                           // 0x174
+    virtual HRESULT STDMETHODCALLTYPE CreateVertexShader(const DWORD *, struct IDirect3DVertexShader9 **) = 0;                      // 0x16c
+    virtual HRESULT STDMETHODCALLTYPE SetVertexShader(struct IDirect3DVertexShader9 *) = 0;                                         // 0x170
+    virtual HRESULT STDMETHODCALLTYPE GetVertexShader(struct IDirect3DVertexShader9 **) = 0;                                        // 0x174
     virtual HRESULT STDMETHODCALLTYPE SetVertexShaderConstantF(UINT, const f32 *, UINT) = 0;                                        // 0x178
     virtual HRESULT STDMETHODCALLTYPE GetVertexShaderConstantF(u32, f32 *, u32) = 0;                                                // 0x17c
     virtual HRESULT STDMETHODCALLTYPE SetVertexShaderConstantI(u32, const i32 *, u32) = 0;                                          // 0x180
@@ -129,9 +129,9 @@ struct PC_D3D9_DEVICE {
     virtual HRESULT STDMETHODCALLTYPE GetStreamSourceFreq(u32, u32 *) = 0;                                                          // 0x19c
     virtual HRESULT STDMETHODCALLTYPE SetIndices(struct PC_BUFFER_RESOURCE *) = 0;                                                  // 0x1a0
     virtual HRESULT STDMETHODCALLTYPE GetIndices(struct PC_BUFFER_RESOURCE **) = 0;                                                 // 0x1a4
-    virtual HRESULT STDMETHODCALLTYPE CreatePixelShader(const DWORD *, struct PC_TEXTURE_RESOURCE **) = 0;                          // 0x1a8
-    virtual HRESULT STDMETHODCALLTYPE SetPixelShader(struct PC_TEXTURE_RESOURCE *) = 0;                                             // 0x1ac
-    virtual HRESULT STDMETHODCALLTYPE GetPixelShader(struct PC_TEXTURE_RESOURCE **) = 0;                                            // 0x1b0
+    virtual HRESULT STDMETHODCALLTYPE CreatePixelShader(const DWORD *, struct IDirect3DPixelShader9 **) = 0;                        // 0x1a8
+    virtual HRESULT STDMETHODCALLTYPE SetPixelShader(struct IDirect3DPixelShader9 *) = 0;                                           // 0x1ac
+    virtual HRESULT STDMETHODCALLTYPE GetPixelShader(struct IDirect3DPixelShader9 **) = 0;                                          // 0x1b0
     virtual HRESULT STDMETHODCALLTYPE SetPixelShaderConstantF(UINT, const f32 *, UINT) = 0;                                         // 0x1b4
     virtual HRESULT STDMETHODCALLTYPE GetPixelShaderConstantF(u32, f32 *, u32) = 0;                                                 // 0x1b8
     virtual HRESULT STDMETHODCALLTYPE SetPixelShaderConstantI(u32, const i32 *, u32) = 0;                                           // 0x1bc

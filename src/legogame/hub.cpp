@@ -1436,7 +1436,7 @@ extern "C" void Hub_UpdateFreePlaySelect(void) {
                 NextArea_FreePlay = 1;
                 FreePlay = 1;
                 NewLData = Area_FindNextPlayLevel(NewLData->index);
-                ((FADEINFO *)&FadeSys)->fade = 1;
+                FadeSys.SetFade(1.0f);
                 loadareacharacters_no_backdrop_reset = 1;
                 FinishLoop_On = 0;
                 if (hub_freeplaysource == 0) {
@@ -4084,7 +4084,7 @@ static void HubUpdateBonusMode(void) {
                 return;
             }
             InitSuperStory(SuperStoryEpisode);
-            ((FADEINFO *)&FadeSys)->fade = 1;
+            FadeSys.SetFade(1.0f);
             FinishLoop_On = 0;
             NewLData = &LDataList[HubDoorNewLevel];
             loadareacharacters_no_backdrop_reset = 1;
@@ -4097,7 +4097,7 @@ static void HubUpdateBonusMode(void) {
             }
             MakeFreePlayModelList(MissionMenuPacket.player_model[0], MissionMenuPacket.player_model[1],
                                   LDataList[HubDoorNewLevel].area_index, -1, 1);
-            ((FADEINFO *)&FadeSys)->fade = 1;
+            FadeSys.SetFade(1.0f);
             NextArea_FreePlay = 1;
             FreePlay = 1;
             loadareacharacters_no_backdrop_reset = 1;

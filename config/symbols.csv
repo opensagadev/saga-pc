@@ -15,9 +15,9 @@ address,symbol,size,ctype
 0x004015e0,_Text_ExpandButtonString,462,
 0x004017b0,_NuMainRenderLeaf,1,void __cdecl(void)
 0x4017c0,_GamePad_InitButtons,66,void __cdecl(void)
-0x401810,_fun_00401810,1,
+0x401810,_Win32apiNuError,1,
 0x00401820,_GameFog_Set,1,void __cdecl(void)
-0x401830,_fun_00401830,28,
+0x401830,legogame/win32api.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x401850,_GameRestoreResources,3,i32 __cdecl(void)
 0x401860,_GameReleaseResources,3,i32 __cdecl(void)
 0x00401870,_NuMainTrailerLeaf,1,void __cdecl(void)
@@ -1473,7 +1473,7 @@ address,symbol,size,ctype
 0x4749f0,?MiniKitRotateX@@YAXPAUnumtx_s@@H@Z,217,
 0x474ad0,?MiniKitRotateY@@YAXPAUnumtx_s@@H@Z,219,
 0x474bb0,?MiniKitRotateZ@@YAXPAUnumtx_s@@H@Z,215,
-0x474c90,_fun_00474c90,10,
+0x474c90,?SetFade@FadeSystem@@QAEXM@Z,10,void __thiscall(f32)
 0x474ca0,_fun_00474ca0,3,
 0x474cb0,?HubResolveAreaInfo@@YAXPAUhub_area_info_s@@PAUWORLDINFO_s@@@Z,127,
 0x474d30,?HubFindAreaInfo@@YAPAUhub_area_info_s@@PAU1@H@Z,31,
@@ -1659,7 +1659,7 @@ address,symbol,size,ctype
 0x00488770,_TakeOverCode,1810,void __cdecl (GAMEOBJECT *; i32)
 0x488e90,_LevelsNuError,1,
 0x488ea0,legogame/levels.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x488ec0,_fun_00488ec0,4,
+0x488ec0,?GetPendingType@FadeSystem@@QAE?AW4FADETYPE_VALUE@@XZ,4,FADETYPE_VALUE __thiscall(void)
 0x488ed0,?World_HasImperialPrivate@@YAHPAUapicharactermodellist_s@@@Z,133,
 0x488f60,?World_RandomImperialPrivate@@YAHPAUapicharactermodellist_s@@@Z,383,
 0x4890e0,?World_AppendFreePlayPrivate@@YAHH@Z,104,
@@ -2272,7 +2272,7 @@ address,symbol,size,ctype
 0x4c83f0,_Signals_StoreProgress,197,"void __cdecl(WORLDINFO *, void *, SIGNALPROGRESS_s *)"
 0x004c84c0,_Signals_RegisterGizmo,283,ADDGIZMOTYPE *__cdecl(i32)
 0x004c85e0,_Signal_MoveCode,697,"void __cdecl(WORLDINFO *, GAMEOBJECT *)"
-0x4c88a0,_fun_004c88a0,28,
+0x4c88a0,legogame/sonar.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x004c88c0,_SuitBlowupCode,749,"void __cdecl (WORLDINFO *, GAMEOBJECT *)"
 0x4c8bb0,legogame/speederchase.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4c8bd0,_SpeederBlowupHack,98,"i32 __cdecl (GIZMOBLOWUP *, i32)"
@@ -2884,7 +2884,7 @@ address,symbol,size,ctype
 0x004ee3a0,_EndorBattleA_Update,140,void __cdecl(WORLDINFO *)
 0x4ee430,_DeathStar2BattleFire_Init,142,
 0x004ee4c0,_DeathStar2BattleFire_Update,1154,void __cdecl (WORLDINFO *)
-0x4ee950,_fun_004ee950,28,
+0x4ee950,legogame/fairgroundbad.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x004ee970,_FairgroundbadA_Init,30,void __cdecl(WORLDINFO *)
 0x004ee990,_FairgroundbadA_Update,327,void __cdecl(WORLDINFO *)
 0x004eeae0,_FairgroundbadA_Draw,1,void __cdecl(WORLDINFO *)
@@ -5054,8 +5054,8 @@ address,symbol,size,ctype
 0x55afd0,_GizmoTypeGetProgress,119,
 0x55b050,_GizmoTypeStoreProgress,139,"void __cdecl(GIZMOSYS *, void *, i32, i32, char *)"
 0x0055b0e0,_GizmoActivateReverse,146,"void __cdecl(void *system, void *gizmo, i32 reverse, i32 visibility, i32 mode)"
-0x55b180,legoapi/characters.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x55b1a0,_fun_0055b1a0,28,
+0x55b180,legoapi/contexts.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x55b1a0,legoapi/characters.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x0055b1c0,_CharIDFromName,69,i32 __cdecl (char *)
 0x55b210,_CDataFromName,77,
 0x55b260,_RedirectAnim,112,"i32 __cdecl (char *, void *, CHARACTERANIM_CONFIG *, char *)"
@@ -5396,8 +5396,8 @@ address,symbol,size,ctype
 0x0056db40,_ObjInTube,64,i32 __cdecl (GAMEOBJECT *)
 0x56db80,?Tubes_Update@@YAXPAX0M@Z,786,
 0x56dea0,_Tubes_RegisterGizmo,283,
-0x56dfc0,legoapi/cheats.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x56dfe0,_fun_0056dfe0,28,
+0x56dfc0,legoapi/xboxlive.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x56dfe0,legoapi/cheats.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x0056e000,_Cheats_Init,45,void __cdecl (CHEAT *)
 0x0056e030,_Cheat_FindByName,69,i32 __cdecl (char *)
 0x56e080,_Cheats_SetFlags,107,void __cdecl(void)
@@ -6532,10 +6532,10 @@ address,symbol,size,ctype
 0x5a3cc0,_DrawStreaks,1036,void __cdecl(void)
 0x5a40d0,_ResetStreaks,143,void __cdecl(void)
 0x5a4160,_InitStreaks,558,"void __cdecl(VARIPTR *,VARIPTR,char *)"
-0x5a4390,legoapi/pushblocks.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x5a4390,legoapi/hub.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5a43b0,_PushblocksNuError,1,
 0x5a43c0,_PushblocksFabs,18,
-0x5a43e0,_fun_005a43e0,28,
+0x5a43e0,legoapi/pushblocks.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x5a4400,_KnockPushBlock,79,"void __cdecl(PUSH_BLOCK*,NUVEC*)"
 0x5a4450,_ResetSinglePushBlock,233,
 0x5a4540,_ResetPushProgress,638,
@@ -8911,10 +8911,10 @@ address,symbol,size,ctype
 0x604c50,_NuHGobjGetPOI,49,"NUHGOBJ_POI *__cdecl(NUHGOBJ_EVAL *, u8)"
 0x604c90,_fun_00604c90,6,
 0x604ca0,?GetRecord@FRAME_NATIVE_TEXTURE_POOL@@QAEPAUFRAME_NATIVE_TEXTURE@@H@Z,15,
-0x604cb0,??0POST_VERTEX_SHADER_CACHE_ENTRY@@QAE@PBKPAUPC_TEXTURE_RESOURCE@@@Z,18,
+0x604cb0,??0POST_VERTEX_SHADER_CACHE_ENTRY@@QAE@PBKPAUIDirect3DVertexShader9@@@Z,18,
 0x604cd0,??8POST_VERTEX_SHADER_CACHE_ENTRY@@QBE_NABU0@@Z,20,
 0x604cf0,??4POST_VERTEX_SHADER_CACHE_ENTRY@@QAEAAU0@ABU0@@Z,19,
-0x604d10,??0POST_PIXEL_SHADER_CACHE_ENTRY@@QAE@PBKPAUPC_TEXTURE_RESOURCE@@@Z,18,
+0x604d10,??0POST_PIXEL_SHADER_CACHE_ENTRY@@QAE@PBKPAUIDirect3DPixelShader9@@@Z,18,
 0x604d30,??8POST_PIXEL_SHADER_CACHE_ENTRY@@QBE_NABU0@@Z,20,
 0x604d50,??4POST_PIXEL_SHADER_CACHE_ENTRY@@QAEAAU0@ABU0@@Z,19,
 0x00604d70,?c_str@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEPBDXZ,14,
@@ -9191,7 +9191,7 @@ address,symbol,size,ctype
 0x60ddc0,_Nu360MtlInit,265,void __cdecl(void)
 0x60ded0,_NuMtlInitExPS,5,void __cdecl(VARIPTR*)
 0x60dee0,_Nu3dPlatformNuError,1,
-0x60def0,gamelib/net/NetStats.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x60def0,gamelib/net/Transporter.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x60df10,??0NetStatCounters@@QAE@XZ,16,
 0x60df20,??0NetSmallStats@@QAE@PBD@Z,32,
 0x60df40,?Update@NetSmallStats@@UAEXXZ,1,
@@ -9293,7 +9293,7 @@ address,symbol,size,ctype
 0x60f310,??0?$TPool@UMessageData@NETMESSAGE@@$0CAA@@@QAE@XZ,35,
 0x60f340,??1?$TPool@UMessageData@NETMESSAGE@@$0CAA@@@QAE@XZ,43,
 0x60f370,?ClearReferences@?$TPool@UMessageData@NETMESSAGE@@$0CAA@@@QAEXXZ,43,
-0x60f3a0,_fun_0060f3a0,28,
+0x60f3a0,gamelib/net/NetStats.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x60f3c0,_fun_0060f3c0,1,
 0x60f3d0,?NetPrimSetColour@@YAXH@Z,108,
 0x60f440,?NetPrimPosition@@YAXMMM@Z,51,
@@ -13883,13 +13883,13 @@ address,symbol,size,ctype
 0x6e46b0,_PCDeviceCreateDepthSurface,59,"void __cdecl(u32,u32,i32,i32,u32,BOOL,PC_TEXTURE_RESOURCE**,HANDLE*)"
 0x6e46f0,_PCDeviceCreateIndexBuffer,63,"void __cdecl (u32, u32, i32, i32, PC_BUFFER_RESOURCE **, HANDLE *)"
 0x6e4730,_PCDeviceCreateOffscreenPlainSurface,52,
-0x6e4770,_PCDeviceCreatePixelShader,32,"HRESULT __cdecl(const DWORD*,PC_TEXTURE_RESOURCE**)"
+0x6e4770,_PCDeviceCreatePixelShader,32,"HRESULT __cdecl(const DWORD*,IDirect3DPixelShader9**)"
 0x6e4790,_PCDeviceCreateQuery,32,
 0x6e47b0,_PCDeviceCreateStateBlock,32,
 0x6e47d0,_PCDeviceCreateTexture,56,"void __cdecl(u32,u32,u32,u32,i32,i32,PC_TEXTURE_RESOURCE**)"
 0x6e4810,_PCDeviceCreateVertexBuffer,60,"void __cdecl (u32, u32, u32, i32, PC_BUFFER_RESOURCE **)"
 0x6e4850,_PCDeviceCreateVertexDeclaration,32,"void __cdecl(const PC_VERTEX_ELEMENT*,PC_TEXTURE_RESOURCE**)"
-0x6e4870,_PCDeviceCreateVertexShader,32,"HRESULT __cdecl(const DWORD*,PC_TEXTURE_RESOURCE**)"
+0x6e4870,_PCDeviceCreateVertexShader,32,"HRESULT __cdecl(const DWORD*,IDirect3DVertexShader9**)"
 0x6e4890,_PCDeviceCreateVolumeTexture,61,
 0x6e48d0,_fun_006e48d0,1,
 0x6e48e0,_PCDeviceDrawIndexedPrimitive,59,"void __cdecl(i32,i32,u32,u32,u32,u32)"
@@ -13956,7 +13956,7 @@ address,symbol,size,ctype
 0x6e5230,_PCDeviceSetMaterial,27,
 0x6e5250,_PCDeviceSetNPatchMode,30,
 0x6e5270,_PCDeviceSetPaletteEntries,32,
-0x6e5290,_PCDeviceSetPixelShader,27,void __cdecl(PC_TEXTURE_RESOURCE*)
+0x6e5290,_PCDeviceSetPixelShader,27,void __cdecl(IDirect3DPixelShader9*)
 0x6e52b0,_PCDeviceSetPixelShaderConstantBPc,37,
 0x6e52e0,_PCDeviceSetPixelShaderConstantsF,37,"void __cdecl(UINT,const f32*,UINT)"
 0x6e5310,_PCDeviceSetPixelShaderConstantIPc,37,
@@ -13970,7 +13970,7 @@ address,symbol,size,ctype
 0x6e5670,_PCDeviceSetTextureStageState,37,"void __cdecl (u32, i32, u32)"
 0x6e56a0,_PCDeviceSetTransform,32,
 0x6e56c0,_PCDeviceSetVertexDeclaration,50,void __cdecl(PC_TEXTURE_RESOURCE*)
-0x6e5700,_PCDeviceSetVertexShader,27,void __cdecl(PC_TEXTURE_RESOURCE*)
+0x6e5700,_PCDeviceSetVertexShader,27,void __cdecl(IDirect3DVertexShader9*)
 0x6e5720,_PCDeviceSetVertexShaderConstantBPc,37,
 0x6e5750,_PCDeviceSetVertexShaderConstantsF,37,"void __cdecl(UINT,const f32*,UINT)"
 0x6e5780,_PCDeviceSetVertexShaderConstantIPc,37,
@@ -14051,7 +14051,7 @@ address,symbol,size,ctype
 0x6e683c,??0out_of_range@std@@QAE@ABV01@@Z,24,
 0x6e6854,?_Xinvarg@_String_base@std@@SAXXZ,63,
 0x6e6893,??0invalid_argument@std@@QAE@ABV01@@Z,24,
-0x6e68ab,_fun_006e68ab,1,
+0x6e68ab,__fpclear,1,
 0x6e68ac,__cfltcvt_init,96,
 0x6e690c,___setfflag,16,
 0x6e691c,__fpmath,30,
@@ -14070,7 +14070,8 @@ address,symbol,size,ctype
 0x6e6b46,__scprintf_p,17,
 0x6e6b57,__scprintf_l,22,
 0x6e6b6d,__scprintf_p_l,22,
-0x006e6b90,__ftol2_sse,28,
+0x006e6b90,__ftol2_sse,9,
+0x6e6b99,__ftol2_pentium4,19,
 0x6e6bac,__ftol2_sse_excpt,26,
 0x6e6bc6,__ftol2,117,
 0x6e6c40,_ceil,64,double __cdecl ceil(double value)
@@ -14096,7 +14097,12 @@ address,symbol,size,ctype
 0x006e7633,_free,142,void __cdecl (void *)
 0x6e76c1,_realloc,539,"void *__cdecl (void *, size_t); supplied pinned static CRT"
 0x6e78dc,__recalloc,121,
-0x6e7955,_printf,281,
+0x6e7955,_printf,175,
+0x6e7a04,__printf_l,22,
+0x6e7a1a,__printf_s_l,22,
+0x6e7a30,_printf_s,20,
+0x6e7a44,__printf_p_l,22,
+0x6e7a5a,__printf_p,20,
 0x6e7a6e,__set_printf_count_output,37,
 0x6e7a93,__get_printf_count_output,22,
 0x6e7aa9,__vsprintf_l,124,
@@ -14160,7 +14166,8 @@ address,symbol,size,ctype
 0x006e8e11,_srand,13,void __cdecl (unsigned int)
 0x006e8e1e,_rand,34,i32 __cdecl (void)
 0x6e8e40,_sin,64,
-0x006e8e80,__CIsin,79,f64 (x87 ST0 -> ST0)
+0x006e8e80,__CIsin,59,f64 (x87 ST0 -> ST0)
+0x6e8ebb,__CIsin_default,20,
 0x6e8ecf,__sin_default,154,
 0x6e8f70,_exp,60,
 0x6e8fac,__CIexp,59,
@@ -14178,8 +14185,8 @@ address,symbol,size,ctype
 0x6e92e0,__CIpow,59,CRT x87 double exponent/base inputs
 0x6e931b,__CIpow_default,25,
 0x6e9334,__pow_default,502,
-0x006e9530,__CIsqrt,20,f32 __cdecl (f64)
-0x6e9544,_fun_006e9544,166,
+0x006e9530,__CIsqrt,186,f32 __cdecl (f64)
+0x6e9544,_sqrt,,
 0x6e95f0,libcmt#00392:_swap,40,
 0x6e9620,libcmt#00392:_shortsort,135,
 0x6e96b0,_qsort,679,"void __cdecl (void *, size_t, size_t, int (__cdecl *)(const void *, const void *))"
@@ -14515,8 +14522,7 @@ address,symbol,size,ctype
 0x6f3d0c,libcmt#00583:_write_string,74,
 0x6f3d56,__output_s_l,2480,
 0x6f4706,__fcloseall,159,
-0x6f47b0,_fun_006f47b0,5,
-0x6f47b5,_fun_006f47b5,11,
+0x6f47b0,libcmt#00601:$$000000,16,
 0x6f47c0,_strchr,190,
 0x6f47c6,___from_strstr_to_strchr,,
 0x6f487e,?_Type_info_dtor@type_info@@CAXPAV1@@Z,112,
@@ -14583,7 +14589,7 @@ address,symbol,size,ctype
 0x6f6b07,__startOneArgErrorHandling,60,
 0x6f6b50,__CIexp_pentium4,704,
 0x6f6b68,__exp_pentium4,,
-0x6f6e10,_fun_006f6e10,17,
+0x6f6e10,libcmt#00860:$$000000,17,
 0x6f6e21,__fFEXP,103,
 0x6f6e88,__rtinfpopse,2,
 0x6f6e8a,__rtinfnpopse,16,
@@ -14682,8 +14688,8 @@ address,symbol,size,ctype
 0x6fa9f1,__getmbcp,60,
 0x6faa2d,__setmbcp,410,
 0x6fabc7,___initmbctable,30,
-0x6fabe5,_fun_006fabe5,6,
-0x6fabeb,_fun_006fabeb,6,
+0x6fabe5,____setlc_active_func,6,
+0x6fabeb,____unguarded_readlc_active_add_func,6,
 0x6fabf1,___freetlocinfo,320,
 0x6fad31,___addlocaleref,134,
 0x6fadb7,___removelocaleref,140,
@@ -15618,8 +15624,8 @@ address,symbol,size,ctype
 0x743d50,_fun_00743d50,3,
 0x743d60,??$SafeRelease@UID3DXBuffer@@@@YAXAAPAUID3DXBuffer@@@Z,21,
 0x743d80,??$SafeRelease@UID3DXConstantTable@@@@YAXAAPAUID3DXConstantTable@@@Z,21,
-0x743da0,??$SafeRelease@UPC_TEXTURE_RESOURCE@@@@YAXAAPAUPC_TEXTURE_RESOURCE@@@Z,21,
-0x743dc0,_fun_00743dc0,21,
+0x743da0,??$SafeRelease@UIDirect3DVertexShader9@@@@YAXAAPAUIDirect3DVertexShader9@@@Z,21,
+0x743dc0,??$SafeRelease@UIDirect3DPixelShader9@@@@YAXAAPAUIDirect3DPixelShader9@@@Z,21,
 0x743de0,_NushaderobjectbaseNuError,1,
 0x743df0,nu2api/nushaderobject_pc.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x743e10,?SetClassValues@PC_SHADER_PARAMETER_LOCAL@@QAEXHHPBM@Z,60,
@@ -36658,8 +36664,10 @@ address,symbol,size,ctype
 0x7ecf00,libcmt#00467:__sehtable$___tmainCRTStartup,40,
 0x7ecf28,libcmt#00158:__sehtable$_V6_HeapAlloc,28,
 0x7ecf44,_dat_007ecf44,4,u8[4]
+0x7ecf48,libcmt#00149:__sehtable$_free,,
 0x7ecf68,libcmt#00160:__sehtable$_realloc,28,
 0x7ecf84,_dat_007ecf84,4,u8[4]
+0x7ecf88,libcmt#00522:__sehtable$_printf,,
 0x7ecfa8,libcmt#00549:__sehtable$_vfprintf_helper,28,
 0x7ecfc8,libcmt#00483:__sehtable$_fputc,28,
 0x7ecfe8,libcmt#00483:__sehtable$_putc,28,
@@ -36668,6 +36676,7 @@ address,symbol,size,ctype
 0x7ed048,libcmt#00509:__sehtable$_fseek,28,
 0x7ed068,libcmt#00504:__sehtable$__fsopen,28,
 0x7ed084,_dat_007ed084,4,u8[4]
+0x7ed088,libcmt#00515:__sehtable$_fwrite,,
 0x7ed0a8,libcmt#00502:__sehtable$_flsall,40,
 0x7ed0d0,libcmt#00502:__sehtable$_fflush,28,
 0x7ed0f0,libcmt#00512:__sehtable$_ftell,28,
@@ -37001,13 +37010,13 @@ address,symbol,size,ctype
 0x7ef080,legogame/pcbatman.cpp:_VuVec_Zero,16,const VuVec
 0x007ef090,_StartupDatNames,28,const char *[7]
 0x7ef0ac,_dat_007ef0ac,4,u8[4]
-0x7ef0b0,_dat_007ef0b0,4,const char *
-0x7ef0c0,_dat_007ef0c0,16,f32[4]
-0x7ef0d0,_dat_007ef0d0,16,f32[4]
-0x7ef0e0,_dat_007ef0e0,16,f32[4]
-0x7ef0f0,_dat_007ef0f0,16,f32[4]
-0x7ef100,_dat_007ef100,16,f32[4]
-0x7ef110,_dat_007ef110,16,f32[4]
+0x7ef0b0,legogame/win32api.cpp:__bad_alloc_Message,4,const char *
+0x7ef0c0,legogame/win32api.cpp:_VuVec_X,16,const VuVec
+0x7ef0d0,legogame/win32api.cpp:_VuVec_Y,16,const VuVec
+0x7ef0e0,legogame/win32api.cpp:_VuVec_Z,16,const VuVec
+0x7ef0f0,legogame/win32api.cpp:_VuVec_Up,16,const VuVec
+0x7ef100,legogame/win32api.cpp:_VuVec_Down,16,const VuVec
+0x7ef110,legogame/win32api.cpp:_VuVec_Zero,16,const VuVec
 0x7ef120,legogame/aitrigger.cpp:__bad_alloc_Message,4,const char *
 0x7ef130,legogame/aitrigger.cpp:_VuVec_X,16,const VuVec
 0x7ef140,legogame/aitrigger.cpp:_VuVec_Y,16,const VuVec
@@ -38322,13 +38331,13 @@ address,symbol,size,ctype
 0x7fccf0,legogame/signal.cpp:_VuVec_Zero,16,const VuVec
 0x007fcd00,_SignalRegistryName,4,char *
 0x7fcd04,_dat_007fcd04,12,u8[12]
-0x7fcd10,_dat_007fcd10,4,const char *
-0x7fcd20,_dat_007fcd20,16,f32[4]
-0x7fcd30,_dat_007fcd30,16,f32[4]
-0x7fcd40,_dat_007fcd40,16,f32[4]
-0x7fcd50,_dat_007fcd50,16,f32[4]
-0x7fcd60,_dat_007fcd60,16,f32[4]
-0x7fcd70,_dat_007fcd70,16,f32[4]
+0x7fcd10,legogame/sonar.cpp:__bad_alloc_Message,4,const char *
+0x7fcd20,legogame/sonar.cpp:_VuVec_X,16,const VuVec
+0x7fcd30,legogame/sonar.cpp:_VuVec_Y,16,const VuVec
+0x7fcd40,legogame/sonar.cpp:_VuVec_Z,16,const VuVec
+0x7fcd50,legogame/sonar.cpp:_VuVec_Up,16,const VuVec
+0x7fcd60,legogame/sonar.cpp:_VuVec_Down,16,const VuVec
+0x7fcd70,legogame/sonar.cpp:_VuVec_Zero,16,const VuVec
 0x7fcd80,legogame/speederchase.cpp:__bad_alloc_Message,4,const char *
 0x7fcd84,_players_going_forward,4,i32
 0x7fcd88,_speeder_ahead_time,4,f32
@@ -38669,13 +38678,13 @@ address,symbol,size,ctype
 0x800354,_SarlaccDiscoRadius,4,f32
 0x800358,_EndorBattleAPartTime,4,f32
 0x80035c,_EndorBattleAPartTimer,4,f32
-0x800360,_dat_00800360,4,const char *
-0x800370,_dat_00800370,16,f32[4]
-0x800380,_dat_00800380,16,f32[4]
-0x800390,_dat_00800390,16,f32[4]
-0x8003a0,_dat_008003a0,16,f32[4]
-0x8003b0,_dat_008003b0,16,f32[4]
-0x8003c0,_dat_008003c0,16,f32[4]
+0x800360,legogame/fairgroundbad.cpp:__bad_alloc_Message,4,const char *
+0x800370,legogame/fairgroundbad.cpp:_VuVec_X,16,const VuVec
+0x800380,legogame/fairgroundbad.cpp:_VuVec_Y,16,const VuVec
+0x800390,legogame/fairgroundbad.cpp:_VuVec_Z,16,const VuVec
+0x8003a0,legogame/fairgroundbad.cpp:_VuVec_Up,16,const VuVec
+0x8003b0,legogame/fairgroundbad.cpp:_VuVec_Down,16,const VuVec
+0x8003c0,legogame/fairgroundbad.cpp:_VuVec_Zero,16,const VuVec
 0x8003d0,legoapi/rope.cpp:__bad_alloc_Message,4,const char *
 0x8003e0,legoapi/rope.cpp:_VuVec_X,16,const VuVec
 0x8003f0,legoapi/rope.cpp:_VuVec_Y,16,const VuVec
@@ -39117,7 +39126,7 @@ address,symbol,size,ctype
 0x8027f0,legoapi/gizmo.cpp:_VuVec_Zero,16,const VuVec
 0x802800,_GizmoInfoVersion,4,i32
 0x802804,_dat_00802804,12,u8[12]
-0x802810,_dat_00802810,4,const char *
+0x802810,legoapi/contexts.cpp:__bad_alloc_Message,4,const char *
 0x00802814,_LEGOCONTEXT_TUBE,4,i32
 0x00802818,_LEGOCONTEXT_GLIDE,4,i32
 0x80281c,_BoltBlockContext,4,i32
@@ -39158,12 +39167,12 @@ address,symbol,size,ctype
 0x008028a8,_LEGOCONTEXT_BUCK,4,i32
 0x008028ac,_LEGOCONTEXT_WHIP,4,i32
 0x8028b0,_LegoContextNetWait,4,i32
-0x8028c0,_dat_008028c0,16,f32[4]
-0x8028d0,_dat_008028d0,16,f32[4]
-0x8028e0,_dat_008028e0,16,f32[4]
-0x8028f0,_dat_008028f0,16,f32[4]
-0x802900,_dat_00802900,16,f32[4]
-0x802910,_dat_00802910,16,f32[4]
+0x8028c0,legoapi/contexts.cpp:_VuVec_X,16,const VuVec
+0x8028d0,legoapi/contexts.cpp:_VuVec_Y,16,const VuVec
+0x8028e0,legoapi/contexts.cpp:_VuVec_Z,16,const VuVec
+0x8028f0,legoapi/contexts.cpp:_VuVec_Up,16,const VuVec
+0x802900,legoapi/contexts.cpp:_VuVec_Down,16,const VuVec
+0x802910,legoapi/contexts.cpp:_VuVec_Zero,16,const VuVec
 0x802920,_dat_00802920,4,const char *
 0x802924,_drawcharicon_i_panel,4,i32
 0x802928,_AreaIconPathPrivate,64,char[64]
@@ -39311,13 +39320,13 @@ address,symbol,size,ctype
 0x803230,legoapi/tubes.cpp:_VuVec_Zero,16,const VuVec
 0x803240,_TubeGizmoName,4,const char *
 0x803244,_dat_00803244,12,u8[12]
-0x803250,_dat_00803250,4,const char *
-0x803260,_dat_00803260,16,f32[4]
-0x803270,_dat_00803270,16,f32[4]
-0x803280,_dat_00803280,16,f32[4]
-0x803290,_dat_00803290,16,f32[4]
-0x8032a0,_dat_008032a0,16,f32[4]
-0x8032b0,_dat_008032b0,16,f32[4]
+0x803250,legoapi/xboxlive.cpp:__bad_alloc_Message,4,const char *
+0x803260,legoapi/xboxlive.cpp:_VuVec_X,16,const VuVec
+0x803270,legoapi/xboxlive.cpp:_VuVec_Y,16,const VuVec
+0x803280,legoapi/xboxlive.cpp:_VuVec_Z,16,const VuVec
+0x803290,legoapi/xboxlive.cpp:_VuVec_Up,16,const VuVec
+0x8032a0,legoapi/xboxlive.cpp:_VuVec_Down,16,const VuVec
+0x8032b0,legoapi/xboxlive.cpp:_VuVec_Zero,16,const VuVec
 0x8032c0,legoapi/cheats.cpp:__bad_alloc_Message,4,const char *
 0x008032c4,_CheatSystemPtr,4,CHEATSYSTEM *
 0x8032c8,_CHEAT_POWERUPTIME,4,f32
@@ -39867,17 +39876,17 @@ address,symbol,size,ctype
 0x8059c0,legoapi/streaks.cpp:_VuVec_Up,16,const VuVec
 0x8059d0,legoapi/streaks.cpp:_VuVec_Down,16,const VuVec
 0x8059e0,legoapi/streaks.cpp:_VuVec_Zero,16,const VuVec
-0x8059f0,_dat_008059f0,4,const char *
+0x8059f0,legoapi/hub.cpp:__bad_alloc_Message,4,const char *
 0x8059f4,_hub_from_superstory,4,i32
 0x8059f8,_hub_from_mission,4,i32
 0x8059fc,_hub_startoutsidebonusdoor_area,4,i32
 0x00805a00,_hub_from_arcade,4,i32
-0x805a10,_dat_00805a10,16,f32[4]
-0x805a20,_dat_00805a20,16,f32[4]
-0x805a30,_dat_00805a30,16,f32[4]
-0x805a40,_dat_00805a40,16,f32[4]
-0x805a50,_dat_00805a50,16,f32[4]
-0x805a60,_dat_00805a60,16,f32[4]
+0x805a10,legoapi/hub.cpp:_VuVec_X,16,const VuVec
+0x805a20,legoapi/hub.cpp:_VuVec_Y,16,const VuVec
+0x805a30,legoapi/hub.cpp:_VuVec_Z,16,const VuVec
+0x805a40,legoapi/hub.cpp:_VuVec_Up,16,const VuVec
+0x805a50,legoapi/hub.cpp:_VuVec_Down,16,const VuVec
+0x805a60,legoapi/hub.cpp:_VuVec_Zero,16,const VuVec
 0x805a70,legoapi/pushblocks.cpp:__bad_alloc_Message,4,const char *
 0x805a74,_PushBlockGapEpsilon,4,f32
 0x805a78,?dat_00805a78@@3PAPBDA,8,const char *[2]
@@ -40329,13 +40338,13 @@ address,symbol,size,ctype
 0x0080ea20,??_R0?AVlogic_error@std@@@8,30,
 0x0080ea40,??_R0?AVlength_error@std@@@8,31,
 0x80ea5f,_dat_0080ea5f,1,u8[1]
-0x80ea60,gamelib/net/NetStats.cpp:__bad_alloc_Message,4,const char *
-0x80ea70,gamelib/net/NetStats.cpp:_VuVec_X,16,const VuVec
-0x80ea80,gamelib/net/NetStats.cpp:_VuVec_Y,16,const VuVec
-0x80ea90,gamelib/net/NetStats.cpp:_VuVec_Z,16,const VuVec
-0x80eaa0,gamelib/net/NetStats.cpp:_VuVec_Up,16,const VuVec
-0x80eab0,gamelib/net/NetStats.cpp:_VuVec_Down,16,const VuVec
-0x80eac0,gamelib/net/NetStats.cpp:_VuVec_Zero,16,const VuVec
+0x80ea60,gamelib/net/Transporter.cpp:__bad_alloc_Message,4,const char *
+0x80ea70,gamelib/net/Transporter.cpp:_VuVec_X,16,const VuVec
+0x80ea80,gamelib/net/Transporter.cpp:_VuVec_Y,16,const VuVec
+0x80ea90,gamelib/net/Transporter.cpp:_VuVec_Z,16,const VuVec
+0x80eaa0,gamelib/net/Transporter.cpp:_VuVec_Up,16,const VuVec
+0x80eab0,gamelib/net/Transporter.cpp:_VuVec_Down,16,const VuVec
+0x80eac0,gamelib/net/Transporter.cpp:_VuVec_Zero,16,const VuVec
 0x0080ead0,??_R0?AVNetSmallStats@@@8,28,
 0x0080eaec,??_R0?AVNetStats@@@8,23,
 0x80eb03,_dat_0080eb03,13,u8[13]
@@ -40358,13 +40367,13 @@ address,symbol,size,ctype
 0x80ec40,gamelib/net/NetMessagePc.cpp:_VuVec_Up,16,const VuVec
 0x80ec50,gamelib/net/NetMessagePc.cpp:_VuVec_Down,16,const VuVec
 0x80ec60,gamelib/net/NetMessagePc.cpp:_VuVec_Zero,16,const VuVec
-0x80ec70,_dat_0080ec70,4,const char *
-0x80ec80,_dat_0080ec80,16,f32[4]
-0x80ec90,_dat_0080ec90,16,f32[4]
-0x80eca0,_dat_0080eca0,16,f32[4]
-0x80ecb0,_dat_0080ecb0,16,f32[4]
-0x80ecc0,_dat_0080ecc0,16,f32[4]
-0x80ecd0,_dat_0080ecd0,16,f32[4]
+0x80ec70,gamelib/net/NetStats.cpp:__bad_alloc_Message,4,const char *
+0x80ec80,gamelib/net/NetStats.cpp:_VuVec_X,16,const VuVec
+0x80ec90,gamelib/net/NetStats.cpp:_VuVec_Y,16,const VuVec
+0x80eca0,gamelib/net/NetStats.cpp:_VuVec_Z,16,const VuVec
+0x80ecb0,gamelib/net/NetStats.cpp:_VuVec_Up,16,const VuVec
+0x80ecc0,gamelib/net/NetStats.cpp:_VuVec_Down,16,const VuVec
+0x80ecd0,gamelib/net/NetStats.cpp:_VuVec_Zero,16,const VuVec
 0x80ece0,gamelib/net/V2SessionManager.cpp:__bad_alloc_Message,4,const char *
 0x80ecf0,gamelib/net/V2SessionManager.cpp:_VuVec_X,16,const VuVec
 0x80ed00,gamelib/net/V2SessionManager.cpp:_VuVec_Y,16,const VuVec
@@ -41077,6 +41086,7 @@ address,symbol,size,ctype
 0x829860,__half,8,
 0x829868,libcmt#00893:POW_name,4,
 0x82986c,_dat_0082986c,4,u8[4]
+0x829870,libcmt#00894:_NAME_,,
 0x829878,_dat_00829878,4,const char *
 0x0082987c,??_R0?AVbad_cast@std@@@8,27,
 0x00829898,??_R0?AVbad_typeid@std@@@8,29,
@@ -44509,8 +44519,8 @@ address,symbol,size,ctype
 0x2854c28,_RendererGeometryVertexBuffer,4,PC_BUFFER_RESOURCE *
 0x2854c2c,_RendererGeometryIndexBuffer,4,PC_BUFFER_RESOURCE *
 0x02854c34,_NuRndrControlState,4,i32
-0x2854c38,_NuDisplayHandlerVertexShaderCache,4,PC_TEXTURE_RESOURCE *
-0x2854c3c,_NuDisplayHandlerPixelShaderCache,4,PC_TEXTURE_RESOURCE *
+0x2854c38,_NuDisplayHandlerVertexShaderCache,4,IDirect3DVertexShader9 *
+0x2854c3c,_NuDisplayHandlerPixelShaderCache,4,IDirect3DPixelShader9 *
 0x2854c40,_NuDisplayHandlerMaterial,4,void*
 0x2854c44,_PostCopyAuxProgram,4,POST_SHADER_PROGRAM*
 0x2854c48,_PostBlurAuxProgram,4,POST_SHADER_PROGRAM*
@@ -45826,6 +45836,8 @@ address,symbol,size,ctype
 0x29a99c8,_APITrans_Mtl,8,NUMTL *[2]
 0x029a99d0,_APIObjPlaySfxByIdFn,4,"void (__cdecl *)(i32, NUVEC *)"
 0x29a99e0,_NuFmvTexture,96,NU_FMV_TEXTURE
+0x29a9b20,___setlc_active,,
+0x29a9b24,___unguarded_readlc_active,,
 0x29a9b28,__debugger_hook_dummy,,u32[1]
 0x29a9b30,___sbh_cntHeaderList,,
 0x29a9b34,___sbh_pHeaderList,,

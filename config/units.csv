@@ -1,6 +1,6 @@
 start,end,unit,inner_files,area,evidence,confidence,marker,functions,bytes,implemented,exact_bytes,lost,foreign,our_files
 0x401000,0x401802,src/legogame/pcbatman.cpp,,legogame,file+marker+review,high,ret 28,15,1948,1948,1948,0,0,legogame/pcbatman.cpp:1866 editor/edlevelall.cpp:50 batman.cpp:32
-0x401810,0x401863,src/legogame/?0x401810,,legogame,marker+review+android,none,ret ret 28,5,36,8,8,0,0,legoapi/gamepads.cpp:8
+0x401810,0x401863,src/legogame/win32api.cpp,,legogame,batman+marker+review,medium,ret ret 28,5,36,36,36,0,0,legogame/win32api.cpp:36
 0x401870,0x4028b4,src/legogame/aitrigger.cpp,,legogame,batman+marker,high,ret 28,10,4092,4092,1700,0,0,legogame/aitrigger.cpp:4092
 0x4028c0,0x403c83,src/legogame/attracto.cpp,,legogame,batman+marker,high,ret fabs 28,29,4833,4833,4833,0,0,legogame/attracto.cpp:4833
 0x403c90,0x405d4b,src/legogame/batarang.cpp,,legogame,batman+marker,high,fabs 54,24,8222,8222,8222,0,0,legogame/batarang.cpp:8222
@@ -53,7 +53,7 @@ start,end,unit,inner_files,area,evidence,confidence,marker,functions,bytes,imple
 0x4c0100,0x4c0d24,src/legogame/shard.cpp,,legogame,batman+marker,high,ret 28,27,2862,2862,2862,0,0,legogame/shard.cpp:2826 legogame/shop.cpp:36
 0x4c0d30,0x4c7879,src/legogame/shop.cpp,,legogame,marker+review,medium,,43,27210,27210,19622,230,0,legogame/shop.cpp:27210
 0x4c7880,0x4c8899,src/legogame/signal.cpp,,legogame,batman+marker,high,ret 28,26,3940,3940,3742,2,0,legogame/signal.cpp:3940
-0x4c88a0,0x4c8bad,src/legogame/?0x4c88a0,,legogame,marker+android,none,,2,777,749,749,0,0,legogame/signal.cpp:749
+0x4c88a0,0x4c8bad,src/legogame/sonar.cpp,,legogame,batman+review,medium,,2,777,777,777,0,0,legogame/sonar.cpp:777
 0x4c8bb0,0x4c9a05,src/legogame/speederchase.cpp,,legogame,marker+review,medium,,12,3577,3577,3577,0,0,legogame/speederchase.cpp:3577
 0x4c9a10,0x4cadac,src/legogame/startup.cpp,,legogame,code+review,medium,,20,4852,4852,4852,0,0,legogame/startup.cpp:4824 legogame/starwars_gameai.cpp:28
 0x4cadb0,0x4cc8dc,src/legogame/starwars_gameai.cpp,,legogame,review,medium,,17,6850,6850,6850,0,0,legogame/starwars_gameai.cpp:6822 legogame/suit.cpp:28
@@ -72,8 +72,9 @@ start,end,unit,inner_files,area,evidence,confidence,marker,functions,bytes,imple
 0x4e2cd0,0x4e4a3c,src/legogame/episodeIII.cpp,,legogame,marker+review,medium,,44,7122,7122,7122,0,0,legogame/episodeIII.cpp:7094 legogame/episodeIV.cpp:28
 0x4e4a40,0x4e5eac,src/legogame/episodeIV.cpp,,legogame,review,medium,,35,4970,4970,4505,22,0,legogame/episodeIV.cpp:4970
 0x4e5eb0,0x4e9f2c,src/legogame/episodeV.cpp,,legogame,review,medium,,82,15908,15908,14684,84,0,legogame/episodeV.cpp:15880 legogame/episodeVI.cpp:28
-0x4e9f30,0x4eead7,src/legogame/episodeVI.cpp,,legogame,review,medium,,46,19089,19061,14604,374,0,legogame/episodeVI.cpp:19061
-0x4eeae0,0x4eed91,src/nu2api/?0x4eeae0,,nu2api,marker+review+android,none,ret 28,3,670,670,670,0,0,legoapi/rope.cpp:669 legoapi/episodeVI.c:1
+0x4e9f30,0x4ee942,src/legogame/episodeVI.cpp,,legogame,review,medium,,43,18704,18704,14247,374,0,legogame/episodeVI.cpp:18704
+0x4ee950,0x4eeae1,src/legogame/fairgroundbad.cpp,,legogame,batman+review,high,28,4,386,386,386,0,0,legogame/fairgroundbad.cpp:386
+0x4eeaf0,0x4eed91,src/nu2api/?0x4eeaf0,,nu2api,marker+review+android,none,28,2,669,669,669,0,0,legoapi/rope.cpp:669
 0x4eeda0,0x4ef6d6,src/nu2api/?0x4eeda0,,nu2api,android,none,,19,2163,2163,2163,0,0,nu2api/nualloc.c:2069 nu2api/nucore_includes.c:93 nu2api/nudebug.c:1
 0x4ef6e0,0x4fe623,src/nu2api/nucore_includes.c,numem.c ? nufile.c nufilepak_gen.cpp nufpar_gen.cpp numemblk.c numemhi_gen.cpp ? nuqt_gen.cpp ? VirtualStackAllocator_gen.cpp ? rnc_gen.cpp nutime_gen.cpp ? nuapi_gen.cpp nupad.cpp nuptrblock_gen.cpp nuvideo_gen.cpp nuonline_gen.cpp nurdpi_gen.cpp ? maketree.c ? nufiledecode_gen.cpp ? nufile.c ? huffdecode.c nupad.cpp nufile.c ?,nu2api,review,high,,461,57615,57615,54412,1765,0,nu2api/nucore_includes.c:57613 nu2api/nudebug.c:2
 0x4fe630,0x4ffef4,src/nu2api/nucore_pc_includes.cpp,nuerror_pc.cpp nuonline_pc.cpp nuerror_gen.cpp nuvideo_pc.cpp bgproc_pc.cpp ? nuthread.cpp nufile_pc.c nudir_gen.cpp nufile_pc.c ?,nu2api,batman+file+marker+review,medium,,82,5674,5674,5674,0,0,nu2api/nucore_pc_includes.cpp:5674
@@ -99,7 +100,8 @@ start,end,unit,inner_files,area,evidence,confidence,marker,functions,bytes,imple
 0x553700,0x557088,src/legoapi/gizspinner.cpp,,legoapi,batman+marker,high,ret ret fabs 23 28 162,49,14316,14316,14316,0,0,legoapi/gizspinner.cpp:14316
 0x557090,0x55956e,src/legoapi/gizobstacle.cpp,,legoapi,batman+marker,high,ret 28,49,9078,9078,9078,0,0,legoapi/gizobstacle.cpp:9078
 0x559570,0x55b172,src/legoapi/gizmo.cpp,,legoapi,batman+marker,high,ret ret 28,48,6730,6730,6730,0,0,legoapi/gizmo.cpp:6730
-0x55b180,0x55c0ec,src/legoapi/characters.cpp,,legoapi,batman+marker,high,,29,3726,3698,3698,0,0,legoapi/characters.cpp:3698
+0x55b180,0x55b19c,src/legoapi/contexts.cpp,,legoapi,review,medium,,1,28,28,28,0,0,legoapi/characters.cpp:28
+0x55b1a0,0x55c0ec,src/legoapi/characters.cpp,,legoapi,batman+review,high,,28,3698,3670,3670,0,0,legoapi/characters.cpp:3670
 0x55c0f0,0x55c92b,src/legoapi/gamestructure.cpp,,legoapi,batman+code+marker,high,ret 28,17,2002,2002,2002,0,0,legoapi/gamestructure.cpp:2002
 0x55c930,0x55ddbc,src/legoapi/gameobjects.cpp,,legoapi,batman+marker,high,,20,5132,5132,5132,0,0,legoapi/gameobjects.cpp:5104 legoapi/players.cpp:28
 0x55ddc0,0x55f3a7,src/legoapi/players.cpp,,legoapi,batman,medium,,22,5436,5436,5436,0,0,legoapi/players.cpp:5436
@@ -112,7 +114,8 @@ start,end,unit,inner_files,area,evidence,confidence,marker,functions,bytes,imple
 0x56cd80,0x56cdac,src/legoapi/?0x56cd80,,legoapi,marker+android,none,ret 28,2,29,29,29,0,0,legoapi/guidelines.cpp:29
 0x56cdb0,0x56d2ec,src/legoapi/guidelines.cpp,,legoapi,review,medium,,18,1201,1201,1201,0,0,legoapi/guidelines.cpp:1201
 0x56d2f0,0x56dfbb,src/legoapi/tubes.cpp,,legoapi,batman+marker,high,ret fabs 28,29,3073,3073,3073,0,0,legoapi/tubes.cpp:3073
-0x56dfc0,0x56e5cc,src/legoapi/cheats.cpp,,legoapi,batman+marker,high,,20,1430,1402,1402,0,0,legoapi/cheats.cpp:1374 legoapi/explosions.cpp:28
+0x56dfc0,0x56dfdc,src/legoapi/xboxlive.cpp,,legoapi,marker+review,low,,1,28,28,28,0,0,legoapi/xboxlive.cpp:28
+0x56dfe0,0x56e5cc,src/legoapi/cheats.cpp,,legoapi,batman+review,high,,19,1402,1402,1402,0,0,legoapi/cheats.cpp:1374 legoapi/explosions.cpp:28
 0x56e5d0,0x56eef2,src/legoapi/explosions.cpp,,legoapi,batman,medium,,6,2300,2300,2300,0,0,legoapi/explosions.cpp:2300
 0x56ef00,0x571825,src/legoapi/gizmopickups.cpp,,legoapi,batman+marker,high,ret 23 28,51,10174,10174,10174,0,0,legoapi/gizmopickups.cpp:10174
 0x571830,0x57235c,src/legoapi/parts.cpp,,legoapi,batman+marker,high,,16,2762,2762,2762,0,0,legoapi/parts.cpp:2530 legoapi/parts_load.cpp:204 legoapi/surfaces.cpp:28
@@ -154,8 +157,8 @@ start,end,unit,inner_files,area,evidence,confidence,marker,functions,bytes,imple
 0x5a2a60,0x5a34ee,src/legoapi/pulses.cpp,,legoapi,batman+marker,high,fabs 28,6,2676,2676,2676,0,0,legoapi/pulses.cpp:2676
 0x5a34f0,0x5a3726,src/legoapi/?0x5a34f0,,legoapi,marker+android,none,,6,547,547,547,0,0,legoapi/streaks.cpp:547
 0x5a3730,0x5a438e,src/legoapi/streaks.cpp,,legoapi,batman,medium,,5,3152,3152,3152,0,0,legoapi/streaks.cpp:3152
-0x5a4390,0x5a43ac,src/legoapi/?0x5a4390,,legoapi,marker+android,none,28 ret fabs 28,1,28,28,28,0,0,legoapi/pushblocks.cpp:28
-0x5a43b0,0x5a8062,src/legoapi/pushblocks.cpp,,legoapi,batman+marker,high,,37,15284,15256,10890,119,0,legoapi/pushblocks.cpp:15256
+0x5a4390,0x5a43ac,src/legoapi/hub.cpp,,legoapi,batman+review,medium,28 ret fabs 28,1,28,28,28,0,0,legoapi/hub.cpp:28
+0x5a43b0,0x5a8062,src/legoapi/pushblocks.cpp,,legoapi,batman+marker,high,,37,15284,15284,10918,119,0,legoapi/pushblocks.cpp:15284
 0x5a8070,0x5a838c,src/legoapi/particles.cpp,,legoapi,batman+marker,high,,9,754,754,754,0,0,legoapi/particles.cpp:726 legoapi/charpivot.cpp:28
 0x5a8390,0x5a858c,src/legoapi/charpivot.cpp,,legoapi,batman,medium,,3,492,492,492,0,0,legoapi/charpivot.cpp:464 legoapi/playeritems.cpp:28
 0x5a8590,0x5a86c4,src/legoapi/playeritems.cpp,,legoapi,batman,medium,,5,275,275,275,0,0,legoapi/playeritems.cpp:275
@@ -182,16 +185,12 @@ start,end,unit,inner_files,area,evidence,confidence,marker,functions,bytes,imple
 0x5c0310,0x5c12d3,src/nu2api/numaths.c,,nu2api,review,low,,42,3638,3602,3602,0,0,nu2api/numaths.c:3602
 0x5c12e0,0x5f748e,src/nu2api/nu3d_includes.cpp,nuvisi_gen.cpp ? numotionfilter_gen.cpp nuposteffect_gen.cpp numotionaccumfilter_gen.cpp nupostfilter_gen.cpp ? nuspeedblurfilter_gen.cpp ? nuqfnt_gen.cpp nuinstsurfgeom_gen.cpp ? nudynamiclight_gen.cpp nudynamiclight_renderset_gen.cpp ? nuanim.c ? nuanimation_gen.cpp nuspline_gen.cpp ? numtl_gen.cpp nutexanm.c NuHGobjEval_gen.cpp ? nuvport_gen.cpp nucamera_gen.c ? nupostproc_gen.cpp nutimebar.c ? nutimebar.c ? nuportal_gen.cpp nugscn_gen.cpp ? nuprim_gen.cpp numainfilter_gen.cpp ? nushadermtldesc_gen.cpp ? nustencilshadow_gen.cpp ? nurndrframelights.cpp ? nuoctree_gen.cpp ? nuinstsurfgeom_gen.cpp ? nuanim.c ? nuanim.c ?,nu2api,code+file+marker+review,high,,1182,212555,212126,178326,776,0,nu2api/nu3d_includes.cpp:212042 gamelib/net/TTNetwork.cpp:50 editor/edlevelall.cpp:34
 0x5f7490,0x60ded5,src/nu2api/nu3d_pc_includes.cpp,NuEffectTex_pc.cpp nutex_pc.cpp nuwater_PC.cpp nustencilshadows_PC.cpp nupostfilter_gen.cpp ? NuSpeedBlurFilter.cpp ? nustream.c nurndr_pc.cpp nurndr.cpp ? NuMotionAccumFilter.cpp nurndr_dlist.cpp ? nuptl_dlist.cpp ? nudlistPC.cpp ? nuprim_dlist.cpp ? nuportal_pc.cpp numainfilter_gen.cpp nugscn_dlist.c nugobj.c ? nugamma.cpp nucamera.cpp nuhgo_dlist.cpp ? nuoctree_gen.cpp nugobj.c ? nucamera_dlist.cpp ? numtl_dlist.c ?,nu2api,batman+code+file+marker+review,medium,ret ret ret 28,789,85772,85763,67076,658,0,nu2api/nu3d_pc_includes.cpp:85763
-0x60dee0,0x60e174,src/gamelib/net/?0x60dee0,,gamelib,marker+android,none,ret 28,16,527,527,527,0,0,gamelib/net/TTNetwork.cpp:360 gamelib/net/NetStats.cpp:166 nu2api/nu3d_platform.cpp:1
-0x60e180,0x60e1a9,src/gamelib/net/?0x60e180,,gamelib,android,none,,1,41,41,41,0,0,gamelib/net/TTNetwork.cpp:41
-0x60e1b0,0x60e64c,src/gamelib/net/?0x60e1b0,,gamelib,android,none,,15,1061,1061,1061,0,0,gamelib/net/TTNetwork.cpp:1061
+0x60dee0,0x60e64c,src/gamelib/net/Transporter.cpp,,gamelib,marker+review+android,medium,ret 28,32,1629,1629,1629,0,0,gamelib/net/Transporter.cpp:1628 nu2api/nu3d_platform.cpp:1
 0x60e650,0x60e82f,src/gamelib/net/?0x60e650,,gamelib,marker+android,none,ret 28 ret,19,323,323,323,0,0,gamelib/net/TTNetwork.cpp:323
 0x60e830,0x60ed2c,src/gamelib/net/?0x60e830,,gamelib,android,none,,23,1110,1048,1048,0,0,gamelib/net/TTNetwork.cpp:1048
 0x60ed30,0x60eda3,src/gamelib/net/?0x60ed30,,gamelib,review+android,none,,8,29,29,29,0,0,editor/edlevelall.cpp:29
 0x60edb0,0x60f39b,src/gamelib/net/?0x60edb0,,gamelib,android,none,,18,1379,1294,1294,0,0,gamelib/net/TTNetwork.cpp:1243 gamelib/net/NetMessagePc.cpp:51
-0x60f3a0,0x60f4ac,src/gamelib/net/?0x60f3a0,,gamelib,marker+android,none,,6,231,203,203,0,0,gamelib/net/NetStats.cpp:202 gamelib/net/NetMessagePc.cpp:1
-0x60f4b0,0x60f548,src/gamelib/net/?0x60f4b0,,gamelib,android,none,,4,148,148,148,0,0,gamelib/net/NetStats.cpp:148
-0x60f550,0x60ffcc,src/gamelib/net/?0x60f550,,gamelib,android,none,,4,2652,2652,2652,0,0,gamelib/net/NetStats.cpp:2624 gamelib/net/V2SessionManager.cpp:28
+0x60f3a0,0x60ffcc,src/gamelib/net/NetStats.cpp,,gamelib,marker+review,medium,,14,3031,3031,3031,0,0,gamelib/net/NetStats.cpp:3003 gamelib/net/V2SessionManager.cpp:28
 0x60ffd0,0x610383,src/gamelib/net/?0x60ffd0,,gamelib,android,none,,16,842,842,842,0,0,gamelib/net/V2SessionManager.cpp:842
 0x610390,0x610493,src/gamelib/net/?0x610390,,gamelib,android,none,,17,55,55,55,0,0,gamelib/net/V2SessionManager.cpp:55
 0x6104a0,0x610a26,src/gamelib/net/?0x6104a0,,gamelib,marker+android,none,ret ret 28,8,1352,1352,1352,0,0,gamelib/util/Refpack.cpp:1350 gamelib/net/V2SessionManager.cpp:2

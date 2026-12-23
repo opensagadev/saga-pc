@@ -47,7 +47,14 @@ inline void *operator new(u32 size, VirtualStackAllocator &allocator) {
  * RTTI class names (NetStats, NetSmallStats, TTNetwork, V2SessionManager). */
 struct NetStatCounters { // size 0x10
     u32 values[4];       // 0x0
-    NetStatCounters();
+
+    NetStatCounters() {
+        values[0] = 0;
+        values[1] = 0;
+        values[2] = 0;
+        values[3] = 0;
+    }
+
     void Clear();
     NetStatCounters &KeepMax(const NetStatCounters &other);
     NetStatCounters &operator+=(const NetStatCounters &other);

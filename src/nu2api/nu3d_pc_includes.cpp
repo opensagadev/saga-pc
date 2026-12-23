@@ -775,7 +775,7 @@ extern "C" f32 NuSpeedBlurVertexScale;
 
 struct POST_VERTEX_SHADER_CACHE_ENTRY { // size 0x8
 
-    POST_VERTEX_SHADER_CACHE_ENTRY(const DWORD *new_tokens, PC_TEXTURE_RESOURCE *new_shader) : shader(new_shader), tokens(new_tokens) {
+    POST_VERTEX_SHADER_CACHE_ENTRY(const DWORD *new_tokens, IDirect3DVertexShader9 *new_shader) : shader(new_shader), tokens(new_tokens) {
     }
 
     bool operator==(const POST_VERTEX_SHADER_CACHE_ENTRY &other) const {
@@ -788,13 +788,13 @@ struct POST_VERTEX_SHADER_CACHE_ENTRY { // size 0x8
         return *this;
     }
 
-    PC_TEXTURE_RESOURCE *shader; // 0x0
-    const DWORD *tokens;         // 0x4
+    IDirect3DVertexShader9 *shader; // 0x0
+    const DWORD *tokens;            // 0x4
 };
 
 struct POST_PIXEL_SHADER_CACHE_ENTRY { // size 0x8
 
-    POST_PIXEL_SHADER_CACHE_ENTRY(const DWORD *new_tokens, PC_TEXTURE_RESOURCE *new_shader) : shader(new_shader), tokens(new_tokens) {
+    POST_PIXEL_SHADER_CACHE_ENTRY(const DWORD *new_tokens, IDirect3DPixelShader9 *new_shader) : shader(new_shader), tokens(new_tokens) {
     }
 
     bool operator==(const POST_PIXEL_SHADER_CACHE_ENTRY &other) const {
@@ -807,8 +807,8 @@ struct POST_PIXEL_SHADER_CACHE_ENTRY { // size 0x8
         return *this;
     }
 
-    PC_TEXTURE_RESOURCE *shader; // 0x0
-    const DWORD *tokens;         // 0x4
+    IDirect3DPixelShader9 *shader; // 0x0
+    const DWORD *tokens;           // 0x4
 };
 
 struct POST_SHADER_PROGRAM_POOL {     // size 0x40c

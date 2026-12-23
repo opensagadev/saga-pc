@@ -169,8 +169,8 @@ extern "C" {
     void PCDeviceSetIndices(PC_BUFFER_RESOURCE *);
     void PCDeviceSetStreamSourceFreq(u32, u32);
     void PCDeviceSetVertexDeclaration(PC_TEXTURE_RESOURCE *);
-    void PCDeviceSetVertexShader(PC_TEXTURE_RESOURCE *);
-    void PCDeviceSetPixelShader(PC_TEXTURE_RESOURCE *);
+    void PCDeviceSetVertexShader(struct IDirect3DVertexShader9 *);
+    void PCDeviceSetPixelShader(struct IDirect3DPixelShader9 *);
 #ifdef __cplusplus
     void PCDeviceStretchRect(PC_TEXTURE_RESOURCE *, const RECT *, PC_TEXTURE_RESOURCE *, const RECT *, i32);
     HRESULT PCDeviceUnlockIndexBuffer(PC_BUFFER_RESOURCE *);
