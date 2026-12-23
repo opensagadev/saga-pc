@@ -2028,10 +2028,6 @@ void UpdateSaveSlots(void) {
             if (savesuccessfn != NULL) {
                 savesuccessfn();
             }
-            if (memcard_autosavestarted != 0) {
-                memcard_autosavestarted = 0;
-                memcard_autosavepostdelay = 1.0f;
-            }
         } else {
             memcard_savefailed = 1;
             if (saveload_autosave != -1) {
@@ -2042,6 +2038,10 @@ void UpdateSaveSlots(void) {
             }
             memcard_autosavestarted = 0;
             memcard_autosaveinprogress = 0;
+        }
+        if (memcard_autosavestarted != 0) {
+            memcard_autosavestarted = 0;
+            memcard_autosavepostdelay = 1.0f;
         }
     }
 
