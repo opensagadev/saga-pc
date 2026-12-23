@@ -100,6 +100,7 @@ extern "C" {
         AREA_DATA *areas;
         u8 single_buffer = AREAFLAG_SINGLE_BUFFER;
         u32 end;
+        i32 swap_ends;
 
         if (area1 != -1) {
             areas = ADataList;
@@ -118,12 +119,17 @@ extern "C" {
             }
         }
 
-        if (WorldInfo[0].buffer_end.addr <= buffer_end->addr) {
-            return;
+        if (WorldInfo[0].buffer_end.addr > buffer_end->addr) {
+            WorldInfo[0].buffer_end.addr += EDITBUFFERENDSIZE;
+            swap_ends = 1;
+        } else {
+            swap_ends = 0;
         }
-        end = WorldInfo[0].buffer_end.addr + EDITBUFFERENDSIZE;
-        WorldInfo[0].buffer_end.addr = buffer_end->addr;
-        buffer_end->addr = end;
+        if (swap_ends != 0) {
+            end = WorldInfo[0].buffer_end.addr;
+            WorldInfo[0].buffer_end.addr = buffer_end->addr;
+            buffer_end->addr = end;
+        }
     }
 
     i32 WorldInfo_OtherLevel(WORLDINFO *world) {
