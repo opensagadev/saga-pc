@@ -886,6 +886,24 @@ statements give each path its own literal and the constant no register. Exact th
 all-peers arm clear it, one `return available;`), `KnotHelper::CreateObject` (`SplineKnot *knot =
 NULL;` before the guards, `if (spline != NULL) { knot = new SplineKnot; ... } return knot;`).
 
+### Where a split constant loses its register (read from c2.dll, traced)
+
+When a variable takes the last register that a group of candidates could have had, the candidates are cut
+along **regions**, not at their own uses. A region is a run of neighbouring blocks that still have one free
+register in common. Each block, in layout order, joins the region of the first neighbour for which that
+holds: predecessors first, in the order of the block's predecessor list (the newest edge first), then
+successors. At a block whose predecessors lie partly in its own region and partly in others, the candidate
+is cut at the **end of every predecessor from another region**. That cut also hits the predecessor's other
+successor: a constant that lives on there is loaded again or becomes an immediate.
+
+So a constant that ends one block too early (retail `cmp ebp, esi` and `push esi`, ours `test ebp, ebp` and
+`push 0`) can depend on code far below: on which exit reaches the shared end block first in that list. In
+`ForcePushCode` the block before the two calls also jumps to the end of the function. With a flag
+(`complete = a; if (!complete && b) { complete = c; } if (complete)`) the exits behind the flag made two
+exit blocks, and the newer one put the end block into the wrong region. Written as one condition,
+`if (a || (b && c))`, there is one exit block, the end block joins the region of the entry, and the function
+is exact. The instructions of the condition itself are the same in both forms.
+
 ### Zero in a register: three sources, and what decides (round 81)
 
 A zero in a register comes from one of three places, and retail shows which:
