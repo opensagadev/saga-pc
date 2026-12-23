@@ -8291,7 +8291,6 @@ static void pathEditorDrawRoute(void) {
     AIPATHNODE *node;
     AIPATHNODE *next_node;
     i32 current;
-    i32 end;
     i32 next;
     u32 edge;
     NURND_VERTEX3D vertices[2];
@@ -8303,37 +8302,33 @@ static void pathEditorDrawRoute(void) {
     if (path == NULL) {
         return;
     }
-    if (aieditor->current_path->runtime_start < 0 || aieditor->current_path->runtime_start >= path->node_count ||
-        aieditor->current_path->runtime_end < 0 || aieditor->current_path->runtime_end >= path->node_count) {
-        return;
-    }
-    end = aieditor->current_path->runtime_end;
-    if (aieditor->current_path->runtime_start == end) {
-        return;
-    }
-    current = aieditor->current_path->runtime_start;
-    do {
-        edge = path->route_matrix[current][end];
-        if (edge == 0xff) {
-            break;
+    if (aieditor->current_path->runtime_start >= 0 && aieditor->current_path->runtime_start < path->node_count &&
+        aieditor->current_path->runtime_end >= 0 && aieditor->current_path->runtime_end < path->node_count) {
+        current = aieditor->current_path->runtime_start;
+        if (current != aieditor->current_path->runtime_end) {
+            do {
+                edge = path->route_matrix[current][aieditor->current_path->runtime_end];
+                if (edge == 0xff) {
+                    break;
+                }
+                connection = path->nodes[current].connections[edge];
+                next = connection->node_indices[0];
+                if (next == current) {
+                    next = connection->node_indices[1];
+                }
+                node = &path->nodes[current];
+                next_node = &path->nodes[next];
+                vertices[0].position = node->position;
+                vertices[0].position.y += AiEditorRouteYOffset;
+                vertices[0].colour = 0xff0000ff;
+                vertices[1].position = next_node->position;
+                vertices[1].position.y += AiEditorRouteYOffset;
+                vertices[1].colour = 0xff0000ff;
+                AiRndrLine3d(vertices, NULL, NULL);
+                current = next;
+            } while (current != aieditor->current_path->runtime_end);
         }
-        connection = path->nodes[current].connections[edge];
-        next = connection->node_indices[0];
-        if (next == current) {
-            next = connection->node_indices[1];
-        }
-        node = &path->nodes[current];
-        next_node = &path->nodes[next];
-        vertices[0].position = node->position;
-        vertices[1].position = next_node->position;
-        vertices[0].position.y += AiEditorRouteYOffset;
-        vertices[1].position.y += AiEditorRouteYOffset;
-        vertices[0].colour = 0xff0000ff;
-        vertices[1].colour = 0xff0000ff;
-        AiRndrLine3d(vertices, NULL, NULL);
-        current = next;
-        end = aieditor->current_path->runtime_end;
-    } while (current != end);
+    }
 }
 
 static void pathEditorCalcRouteIterator(AIPATH *path, f32 *distances, u8 *visited, i32 previous, i32 current, f32 distance,
