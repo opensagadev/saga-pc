@@ -4413,12 +4413,14 @@ extern "C" {
             if ((entry->flags & 1) != 0) {
                 continue;
             }
+            i32 shared = 0;
             for (other = entry; other < end; ++other) {
                 if ((other->flags & 1) != 0 && entry->scene == other->scene) {
+                    shared = 1;
                     break;
                 }
             }
-            if (other < end) {
+            if (shared) {
                 for (other = entry; other < end; ++other) {
                     if ((other->flags & 1) != 0 && entry->scene == other->scene) {
                         other->flags |= 1;
@@ -4465,7 +4467,8 @@ extern "C" {
         }
         for (entry = DefragCutSceneListBase; entry < end; ++entry) {
             if (entry->flags != 0) {
-                DefragCreateInstFn(entry->handle, entry->scene, &cursor)->accumulated_duration = entry->accumulated_duration;
+                INSTNUGCUTSCENE *instance = DefragCreateInstFn(entry->handle, entry->scene, &cursor);
+                instance->accumulated_duration = entry->accumulated_duration;
             } else {
                 DefragInstDestroyedFn(entry->handle);
             }

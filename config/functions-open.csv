@@ -181,7 +181,6 @@ address,name,tried,lead
 0x00506880,CutSceneCameraSysUpdate,,
 0x00506e40,CutSceneLocatorLookAtUpdate,,
 0x00507c50,instNuGCutLocatorUpdate,"a CUT_LOAD_LOCATOR_TYPE *types local for system->types, and no type local at all (system->types[locator->type_index] written at each use): same code","Registers: retail keeps locator in esi and the type address in edx (loads system->types before locator), ours the type address in esi and locator in edx, which moves every type and locator access. The type copy is propagated either way, so locator needs more weight than the type expression: more references of locator or fewer of the type in the original"
-0x005080f0,instNuGCutSceneCleanUp,,
 0x00508340,instNuGCutSceneUpdate,,
 0x0050b9a0,UpdateSaveSlots,,
 0x0050c780,Text3DEx,,
