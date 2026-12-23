@@ -608,3 +608,8 @@ A rotated loop has one bottom test. Two backward `jmp top` come from an **unrota
   eax, eax / je skip` follows call B) is a separate guard of its own, `if (x == 0) continue; if (A() ==
   0) continue;`, not `x == 0 || A() == 0`: only the separate statement leaves the call's test as the
   same tail as B's (`Player_ToggleCharacter`, exact).
+- An if/else that stores one of two constants to the same field becomes a `setcc` plus an add. Two
+  stores that stay in their arms, with the next store once behind them, mean the address was still
+  open at that point: an index or pointer variable that is assigned more than once is propagated only
+  after the conversion. `port = 10;` followed by `captures[port].kind[2] = A;` / `= B;` keeps the
+  branch, `captures[10]` gives the `setcc` (`PC_INPUT_RUNTIME::CaptureBinding`, exact).
