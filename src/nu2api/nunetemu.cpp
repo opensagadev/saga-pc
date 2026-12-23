@@ -221,9 +221,9 @@ NuNetEmu::NuNetEmu() : raw_stats("EmuRaw"), packet_stats("EmuPack") {
 
 i32 NuNetEmu::SplitSendPacket(EmuPacket *packet) {
     u32 start_time = UtilGetTime();
-    i32 size = refpack(packet->payload, packet->payload_size, packed_buffer);
-    packed_size = size;
+    packed_size = refpack(packet->payload, packet->payload_size, packed_buffer);
     packet_stats.pack_time[0] += UtilGetTime() - start_time;
+    i32 size = packed_size;
 
     if (size <= 0x4f0) {
         packet_stats.totals.values[0] += size;
@@ -237,11 +237,12 @@ i32 NuNetEmu::SplitSendPacket(EmuPacket *packet) {
     u32 segment_count = 0;
     u32 offset = 0;
     while (offset < packet->payload_size && segment_count < 256) {
-        i32 payload_size = packet->payload[offset] | (packet->payload[offset + 1] << 8);
+        u8 *payload = &packet->payload[offset];
+        i32 payload_size = (payload[0] | (payload[1] << 8)) + 2;
         segments[segment_count].offset = (u16)offset;
-        segments[segment_count].size = (u16)(payload_size + 2);
+        segments[segment_count].size = (u16)payload_size;
         segment_count++;
-        offset += payload_size + 2;
+        offset += payload_size;
     }
     qsort(segments, segment_count, sizeof(NuNetEmuSegment), cbSortSeg);
 
