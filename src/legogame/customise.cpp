@@ -1114,6 +1114,7 @@ void Customiser_Draw3D(CUSTOMISER_CONFIG *input) {
     for (side = 0; side < 2; ++side) {
         i32 character_id = customiser->character_ids[side];
         CHARACTER_MODEL_LAYERS *model = APICharacterLoaded(character_id);
+        GAME_CUSTOMISER_START *save = &Game.customiser_start[side];
         PLAYERCHARACTERCONFIG *character;
         i32 helmet;
         i32 selected;
@@ -1133,7 +1134,7 @@ void Customiser_Draw3D(CUSTOMISER_CONFIG *input) {
         rtlResetEx(&light_data, 1);
         rtlApplySetScale(world->rtl_set, &light_data, &CustomisePos[side], NULL, -1, 1.0f);
         SetLights_RTLDATA(&light_data, 1.0f);
-        mask = CustomiserPreviewLayerMask(customiser, Game.customiser_start[side].pieces, selected, character);
+        mask = CustomiserPreviewLayerMask(customiser, save->pieces, selected, character);
         NuMtxSetRotationY(&matrix, CustomiseYRot[side] + 0x8000);
         NuMtxTranslate(&matrix, &CustomisePos[side]);
         if (GameDrawCharacterModel(model, &customiser->animation_packets[side].packet, &matrix, NULL, NULL,
@@ -1148,11 +1149,11 @@ void Customiser_Draw3D(CUSTOMISER_CONFIG *input) {
                 if (resources == NULL || customiser->piece_counts[category] <= 0 || customiser->categories[category]->uses_special == 0) {
                     continue;
                 }
-                resource = &resources[Game.customiser_start[side].pieces[category]];
+                resource = &resources[save->pieces[category]];
                 if (NuSpecialExistsFn(&resource->special) == 0) {
                     continue;
                 }
-                piece = &customiser->piece_sets[category][Game.customiser_start[side].pieces[category]];
+                piece = &customiser->piece_sets[category][save->pieces[category]];
                 if (GetMenuID() == MENU_CUSTOMISER && customiser_quit == 0 && category == selected &&
                     (active_count == 2 || side == preview_side)) {
                     NuFmod(CustomiseMenuTime[side], 0.3f);
@@ -1173,7 +1174,7 @@ void Customiser_Draw3D(CUSTOMISER_CONFIG *input) {
             if (hand == -1 || model->points_of_interest[hand] == NULL) {
                 continue;
             }
-            weapon = &customiser->piece_sets[2][Game.customiser_start[side].pieces[2]];
+            weapon = &customiser->piece_sets[2][save->pieces[2]];
             if (weapon->weapon_model == -1) {
                 continue;
             }
