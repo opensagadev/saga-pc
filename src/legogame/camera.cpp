@@ -585,7 +585,8 @@ void MoveGameCamera(GAMECAMERA *camera) {
                             landspeeder_lookahead *= 0.5f;
                             landspeeder_yaw += object->movement_angle;
                             landspeeder_yaw *= 0.5f;
-                            landspeeder_speed = (landspeeder_speed + object->horizontal_velocity_magnitude) * 0.5f;
+                            landspeeder_speed += object->horizontal_velocity_magnitude;
+                            landspeeder_speed *= 0.5f;
                         } else {
                             landspeeder_lookahead = object->horizontal_velocity_magnitude * 0.6f;
                             landspeeder_yaw = object->movement_angle;
@@ -1036,9 +1037,8 @@ void MoveGameCamera(GAMECAMERA *camera) {
             angle_seek = 10.0f;
             break;
         case GAMECAM_MODE_MISSION: {
-            NUVEC *points = WORLD->camera_splines[24]->pts;
-            memcpy(&position, &points[0], sizeof(position));
-            memcpy(&target, &points[1], sizeof(target));
+            position = WORLD->camera_splines[24]->pts[0];
+            target = WORLD->camera_splines[24]->pts[1];
             position.x += NU_SIN_LUT(((u16)((i32)(NuFmod(GameTimer.time_elapsed, 9.321f) / 9.321f * 65536.0f)))) * 0.05f;
             position.y += NU_SIN_LUT(((u16)((i32)(NuFmod(GameTimer.time_elapsed, 5.792f) / 5.792f * 65536.0f)))) * 0.025f;
             position.z += NU_SIN_LUT(((u16)((i32)(NuFmod(GameTimer.time_elapsed, 7.183f) / 7.183f * 65536.0f)))) * 0.025f;
