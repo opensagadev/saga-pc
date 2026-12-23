@@ -75,16 +75,17 @@ struct ripple_node_s { // size 0x80
 };
 
 static RIPPLE_NODE *RippleAlloc(RIPPLE_SET *set) {
-    RIPPLE_NODE *node = set->free_head;
+    RIPPLE_NODE *next_free = set->free_head;
     RIPPLE_NODE *newest = set->newest;
-    RIPPLE_NODE *next_free;
+    RIPPLE_NODE *node;
     if (set->active_count < set->capacity) {
-        if (node->next == node) {
+        node = next_free;
+        if (next_free->next == next_free) {
             next_free = NULL;
         } else {
-            node->next->previous = node->previous;
-            node->previous->next = node->next;
-            next_free = node->next;
+            next_free->next->previous = next_free->previous;
+            next_free->previous->next = next_free->next;
+            next_free = next_free->next;
         }
         if (newest != NULL) {
             node->next = newest->next;
