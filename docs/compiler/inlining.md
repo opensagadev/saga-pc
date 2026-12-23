@@ -82,9 +82,10 @@ argument. Do not try `inline`, `static` or moving the definition.
   `if (a && b) A; else B;` gives its arms 1.25 and 3.75 and inlines the call in B. With the condition in a
   `bool` first (`bool copy = a && b; if (copy) A; else B;`) both arms weigh 2.5 and both calls stay, and
   VC8 still tests `a` and `b` with direct jumps.
-- `DebrisDraw` / `CameraEmitterDistance`: cost 70 at weight 1/13; retail calls, so its weight is at
-  most 0.0718. Retail's loop is a `while` with `chunk = chunk->next; continue;` and its `pass`,
-  `chunk` and `drawn` live in memory; the loop is not solved.
+- `DebrisDraw` / `CameraEmitterDistance`: retail calls, so the weight is at most 0.0718; a second test of the
+  same field nested in the first (`if (p == NULL) { make(); if (p == NULL) continue; }`) gave 1/13 and the call was
+  inlined. As a test of its own behind the block (`if (p == NULL) { make(); } if (p != NULL) { ... }`) it halves the
+  weight of all code after it and leaves the call; the jumps are the same because VC8 threads them.
 - `ScanTerrain` / `TerrainDivideNonzeroPC`: one site costs 72 (weight 0.1989); retail calls it.
 - `eduiAddTextPickEntEx` / `eduiMenuAttach`: weight 1, cost 53 + 13 = 66; retail calls. Not explained
   (the callee is exact, so only its loop share or the benefit can differ).
