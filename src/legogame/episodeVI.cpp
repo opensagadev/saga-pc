@@ -595,7 +595,7 @@ extern "C" {
                         continue;
                     }
                     Player[i]->player.character_context = CHARACTER_CONTEXT_ZAPPED_BY_FLOOR;
-                    if (!(Player[i]->flags_1f8 & 0x40000)) {
+                    if (!Player[i]->network_controlled) {
                         ObjHitObj(NULL, Player[i], 1, 0, 0, 1);
                     }
                     if (dx > 0.0f) {
