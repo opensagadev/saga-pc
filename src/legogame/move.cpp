@@ -1809,6 +1809,7 @@ void StartLaunch(GAMEOBJECT *object) {
 static void VehicleLaunch(GAMEOBJECT *object) {
     f32 hover;
     f32 time;
+    f64 speed;
     f32 blend;
     i32 phase;
     if (object->player.character_context != CHARACTER_CONTEXT_LAUNCH) {
@@ -1817,8 +1818,7 @@ static void VehicleLaunch(GAMEOBJECT *object) {
     if (DEATHSTARBATTLE_ADATA != NULL && WORLD->area == DEATHSTARBATTLE_ADATA) {
         hover = -1.5f;
     } else if (ANAKINSFLIGHT_ADATA != NULL && WORLD->area == ANAKINSFLIGHT_ADATA && object->ai_packet.locator != NULL) {
-        hover = object->ai_packet.locator->position.y;
-        hover += VehicleLaunchHoverOffset;
+        hover = object->ai_packet.locator->position.y + VehicleLaunchHoverOffset;
     } else {
         hover = GetHoverPosY(object);
         if (hover == 2000000.0) {
@@ -1857,8 +1857,10 @@ static void VehicleLaunch(GAMEOBJECT *object) {
             }
             object->velocity.y = object->velocity.x = 0.0f;
             object->roll_angle = object->pitch_angle = 0;
-            object->velocity.z = (f32)((1.0 - time) * ((f64)object->character_data->game_character->run_speed * 0.5) +
-                                       (f64)time * object->character_data->game_character->run_speed);
+            speed = object->character_data->game_character->run_speed * 0.5;
+            speed *= 1.0 - time;
+            speed += time * object->character_data->game_character->run_speed;
+            object->velocity.z = (f32)speed;
             phase = ((i32)((f64)time * 32768.0 + 16384.0) >> 1) & 0x7fff;
             blend = (f32)(1.0 - (1.0 + (f64)NuTrigTable[phase]) * 0.5);
             object->position.y = (1.0f - blend) * object->player.launch_origin.y + blend * hover;
