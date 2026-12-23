@@ -483,18 +483,15 @@ extern "C" {
             KillBossPlayCutScene(id_THEEMPEROR, 0, 0.0f, "emperorfight_outro");
         }
         if (!netclient) {
-            GAMEOBJECT *player;
             GIZAIMESSAGE *message;
 
             emperorfighta_netpacket->player_floor_mask = 0;
-            player = Player[0];
-            if (player != NULL && !player->dead && player->invulnerable_timer <= 0.0f && LevArea[0] != NULL &&
-                (U64_PAIR(player->ai_area_mask) & (1 << ((LevArea[0]) - world->ai_sys->areas)))) {
+            if (Player[0] != NULL && !Player[0]->dead && Player[0]->invulnerable_timer <= 0.0f && LevArea[0] != NULL &&
+                (U64_PAIR(Player[0]->ai_area_mask) & (1 << ((LevArea[0]) - world->ai_sys->areas)))) {
                 emperorfighta_netpacket->player_floor_mask |= 1;
             }
-            player = Player[1];
-            if (player != NULL && !player->dead && player->invulnerable_timer <= 0.0f && LevArea[0] != NULL &&
-                (U64_PAIR(player->ai_area_mask) & (1 << ((LevArea[0]) - world->ai_sys->areas)))) {
+            if (Player[1] != NULL && !Player[1]->dead && Player[1]->invulnerable_timer <= 0.0f && LevArea[0] != NULL &&
+                (U64_PAIR(Player[1]->ai_area_mask) & (1 << ((LevArea[0]) - world->ai_sys->areas)))) {
                 emperorfighta_netpacket->player_floor_mask |= 2;
             }
             message = LevAIMessage[1];
@@ -529,10 +526,8 @@ extern "C" {
             }
         }
         for (i = 0; i < 2; ++i) {
-            GAMEOBJECT *player;
-            player = Player[i];
-            if (player != NULL && player->player.character_context == CHARACTER_CONTEXT_ZAPPED_BY_FLOOR) {
-                player->player.character_context = CHARACTER_CONTEXT_NONE;
+            if (Player[i] != NULL && Player[i]->player.character_context == CHARACTER_CONTEXT_ZAPPED_BY_FLOOR) {
+                Player[i]->player.character_context = CHARACTER_CONTEXT_NONE;
             }
         }
         if (netclient && emperorfighta_netpacket->zap && emperorfighta_netpacket->player_floor_mask && LevGameObject[0] != NULL) {
@@ -575,18 +570,17 @@ extern "C" {
                     NUVEC floor_delta;
                     f32 height;
                     i32 random_integer;
-                    player = Player[i];
-                    if (player->dead || !(player->invulnerable_timer <= 0.0f) || !(emperorfighta_netpacket->player_floor_mask & (1 << i))) {
+                    if (Player[i]->dead || !(Player[i]->invulnerable_timer <= 0.0f) ||
+                        !(emperorfighta_netpacket->player_floor_mask & (1 << i))) {
                         continue;
                     }
-                    if (player->player_controlled && Player_HasInvincibility(player)) {
+                    if (Player[i]->player_controlled && Player_HasInvincibility(Player[i])) {
                         continue;
                     }
-                    player = Player[i];
-                    if (!(player->position.y > floor_position->y)) {
+                    if (!(Player[i]->position.y > floor_position->y)) {
                         continue;
                     }
-                    dx = player->position.x;
+                    dx = Player[i]->position.x;
                     dx -= floor_position->x;
                     if (!(dx < EmperorFloorRadius)) {
                         continue;
@@ -595,15 +589,14 @@ extern "C" {
                     if (!(dx > negative_radius)) {
                         continue;
                     }
-                    dz = player->position.z;
+                    dz = Player[i]->position.z;
                     dz -= floor_position->z;
                     if (!(dz < EmperorFloorRadius && dz > negative_radius)) {
                         continue;
                     }
-                    player->player.character_context = CHARACTER_CONTEXT_ZAPPED_BY_FLOOR;
-                    player = Player[i];
-                    if (!(player->flags_1f8 & 0x40000)) {
-                        ObjHitObj(NULL, player, 1, 0, 0, 1);
+                    Player[i]->player.character_context = CHARACTER_CONTEXT_ZAPPED_BY_FLOOR;
+                    if (!(Player[i]->flags_1f8 & 0x40000)) {
+                        ObjHitObj(NULL, Player[i], 1, 0, 0, 1);
                     }
                     if (dx > 0.0f) {
                         Player[i]->velocity.x += EmperorFloorPush;
@@ -632,8 +625,8 @@ extern "C" {
                         floor_end.z = floor_position->z - EmperorFloorRadius;
                     }
                     player = Player[i];
-                    player_end.x = player->collision_position.x;
-                    height = player->upper_position.y - player->lower_position.y;
+                    player_end.x = Player[i]->collision_position.x;
+                    height = Player[i]->upper_position.y - Player[i]->lower_position.y;
                     random_integer = qrand();
                     player_end.y = (f32)(((f64)random_integer * 0.000015259021893143654) * ((f64)height * 0.5) +
                                          ((f64)height * 0.25 + player->lower_position.y));
@@ -646,20 +639,17 @@ extern "C" {
                 }
             }
             if (floor_active) {
-                GAMEOBJECT *player;
-                player = Player[0];
-                if (!player->dead && player->invulnerable_timer <= 0.0f && LevArea[0] != NULL &&
-                    (U64_PAIR(player->ai_area_mask) & (1 << ((LevArea[0]) - world->ai_sys->areas))) &&
-                    player->collision_position.x < EmperorFloorSafeXMinimum) {
-                    player->flags_ef4 |= 4;
+                if (!Player[0]->dead && Player[0]->invulnerable_timer <= 0.0f && LevArea[0] != NULL &&
+                    (U64_PAIR(Player[0]->ai_area_mask) & (1 << ((LevArea[0]) - world->ai_sys->areas))) &&
+                    Player[0]->collision_position.x < EmperorFloorSafeXMinimum) {
+                    Player[0]->flags_ef4 |= 4;
                     Player[0]->last_safe_position.x = EmperorFloorSafeXMinimum;
                     Player[0]->respawn_position.x = EmperorFloorSafeXMinimum;
                 }
-                player = Player[1];
-                if (!player->dead && player->invulnerable_timer <= 0.0f && LevArea[0] != NULL &&
-                    (U64_PAIR(player->ai_area_mask) & (1 << ((LevArea[0]) - world->ai_sys->areas))) &&
-                    player->collision_position.x < EmperorFloorSafeXMinimum) {
-                    player->flags_ef4 |= 4;
+                if (!Player[1]->dead && Player[1]->invulnerable_timer <= 0.0f && LevArea[0] != NULL &&
+                    (U64_PAIR(Player[1]->ai_area_mask) & (1 << ((LevArea[0]) - world->ai_sys->areas))) &&
+                    Player[1]->collision_position.x < EmperorFloorSafeXMinimum) {
+                    Player[1]->flags_ef4 |= 4;
                     Player[1]->last_safe_position.x = EmperorFloorSafeXMinimum;
                     Player[1]->respawn_position.x = EmperorFloorSafeXMinimum;
                 }
@@ -695,18 +685,14 @@ extern "C" {
                 changed = 1;
             }
             if (changed) {
-                GAMEOBJECT *boss;
                 for (i = 0; i < 2; ++i) {
-                    GAMEOBJECT *player;
-                    player = Player[i];
-                    if (player != NULL && (player->flags_1fc_word & APIOBJECT_FLAG_IN_USE) &&
-                        (player->flags_1fc_word & APIOBJECT_FLAG_CHARACTER)) {
-                        AISysGetCharacterPathPos(WORLD->ai_sys, (APIOBJECT *)player, &player->ai_packet, 0xff, 1);
+                    if (Player[i] != NULL && (Player[i]->flags_1fc_word & APIOBJECT_FLAG_IN_USE) &&
+                        (Player[i]->flags_1fc_word & APIOBJECT_FLAG_CHARACTER)) {
+                        AISysGetCharacterPathPos(WORLD->ai_sys, (APIOBJECT *)Player[i], &Player[i]->ai_packet, 0xff, 1);
                     }
                 }
-                boss = LevGameObject[0];
-                if (boss != NULL) {
-                    AISysGetCharacterPathPos(WORLD->ai_sys, (APIOBJECT *)boss, &boss->ai_packet, 0xff, 1);
+                if (LevGameObject[0] != NULL) {
+                    AISysGetCharacterPathPos(WORLD->ai_sys, (APIOBJECT *)LevGameObject[0], &LevGameObject[0]->ai_packet, 0xff, 1);
                 }
             }
         }
