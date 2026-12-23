@@ -2739,11 +2739,11 @@ void HubInitFreePlaySelect(i32 area, i32 first_model, i32 second_model) {
 static f32 COLLECTION_Y_HUB = -0.5f;
 static f32 HubFreePlayBigSize = 0.35f;
 static f32 HubFreePlayBigY = 0.35f;
-static APICHARACTERMODELLIST HubFreePlayDrawList[341] = {0};
 static f32 HubFreePlayFinalSize = 0.35f;
 static f32 HubFreePlayNameY = 0.125f;
 
 static void Hub_DrawFreePlaySelect(void) {
+    static APICHARACTERMODELLIST list[341];
     COLLECTION_BUILD *collection = HubFreePlayCollection(hub_freeplay_area);
     f32 alpha;
     f32 progress;
@@ -2884,7 +2884,6 @@ static void Hub_DrawFreePlaySelect(void) {
             }
         }
     }
-    APICHARACTERMODELLIST *list = HubFreePlayDrawList;
     if (freeplaymode == FREEPLAY_MENU_OPENING) {
         list[0].model_id = MissionMenuPacket.player_model[0];
         list[1].model_id = MissionMenuPacket.player_model[1];

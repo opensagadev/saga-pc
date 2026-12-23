@@ -54,7 +54,10 @@ position of a variable in step 3 decides. An initialised declaration moves it: t
 initialises `icon_stage`, `skip_text_scroll` and `load_type` decides its slots (a header change can turn the
 needed order round, so try the others when only its slots are swapped); `DrawSubItems` needs `ypush` and `items`
 initialised at the top (as its sibling `SubItemMenu` has them), which gives `item_scale` a lower number than
-`normal_push`. `NuRndrParticleGroup` has only parameters in the affected positions: it needs the id of
+`normal_push`. A pointer local that only holds the address of a static array
+(`list = DrawList;`) is substituted away but still shifts the numbers: `Hub_DrawFreePlaySelect` reloaded `0.0f` last
+in its icon loop until the array became a `static` array inside the function, indexed directly.
+`NuRndrParticleGroup` has only parameters in the affected positions: it needs the id of
 `NuDebrisVertexData` in bucket 49 to 62, which nothing inside the function decides.
 
 ## Measuring what a header edit costs
