@@ -91,6 +91,10 @@ source:
 - **Merged assignments still count.** Slot order can need one more reference than the final code
   shows: an assignment the source wrote on two paths, which VC8 merged into one store
   (`GizmoBlowupCheckProximity`).
+- **One body behind an odd negated condition.** `if (!(a > k) || b <= a) { A } else { B }` can be two
+  levels in the original, with `A` written twice: `if (a > k) { if (b > a) { B } else { A } } else { A }`. VC8
+  merges the two copies of `A`, but each of its stores counts twice, which orders the four tied slots and
+  the entry stores of the result (`NewCast`, the last water branch: 69 -> 33 differing lines).
 - **Entry store order.** In small frames the declaration order of initialised locals sets the order of
   their stores at entry, even when the slots already match (`GizmoBlowupCheckProximity`).
 - **A one-byte parameter.** Two locals packed into two parameter home slots the other way round, in a

@@ -67,6 +67,12 @@ globals in the original, had been kept in `src/unreferenced_data.c`. Defined in 
 function exact. Dummy globals behind the includes (scratch only) show in one compile whether a function
 depends on the unit's numbers at all; `Signals_Load` does not.
 
+A function that needs a few hundred more numbers of its own can have lost a calculation: one whose only user
+is compiled out on PC. The optimiser removes it, but its locals and inlined helpers have taken their numbers.
+A vector helper with three arguments takes 18. `DrawSelectedSock` computes the frame's axes and corners for a
+drawing that is not in the PC code: 16 `ChrisVuVec` calls give the 288 numbers that were missing. The marks are
+constants of the unit that no code reads (`DogfightSockHalfWidth`) and a loop that ends without using its results.
+
 ## Measuring what a header edit costs
 
 The counter can be read. Compile a file that includes the header and returns a large structure by value,
