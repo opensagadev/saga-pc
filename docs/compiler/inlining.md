@@ -168,7 +168,9 @@ the local's register. These shapes in retail therefore name something the origin
   For an array of 4-byte items at offset 0 the loop's own index stays an index (`[base + i*4]`); a second index
   that is used only as the subscript is replaced by the walked pointer (`_make_words` in `sharedbook.c`:
   `r[count++]` walks, `l[i]` does not). It must step in another block than the loop's index: stepped together in the
-  `for` header the two merge into one again (measured on the member loop of `GizForces_Update`).
+  `for` header the two merge into one again. Where the index has another use in the body (`1 << i`) and retail
+  steps both at the end (`add ecx, 1; add edx, 4`), the base is the full chain, read again at each use:
+  `force->group->forces[i]` walks, `group->forces[i]` with `group` a local stays indexed (`GizForces_Update`, exact).
   A load retail does ahead of an `if` test in the loop body was written ahead of it
   (`port = auxiliary_ports[other]; if (other != bank) ...`, `BindingAvailable`).
 - **A 16-bit global kept in a register and passed with `push`**, where ours reads it with `movzx` at

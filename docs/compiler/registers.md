@@ -48,6 +48,10 @@ edit does not mention. Compare an `ESI`/`EDI`/`EBX` swap block by block, not by 
 the code. The order of declarations without initialisers has no effect at all; the order of
 initialised declarations matters only as the order of the assignments (I43). A full tie goes to the
 candidate with the higher internal number ([Symbol ids and fragile functions](symbol-ids.md)).
+For variables stepped in one loop body the order of the steps decides. `sub x, 1; ...; test x, x; jne` with
+other steps in between, where ours has `jg` or a merged `sub; jne`: the decrement is a statement of its own behind
+those steps, and a last statement that uses none of them stands before the test (`width >>= 1; height >>= 1;
+levels--; size += level_size; } while (levels != 0);`, `NuTexLoadBmp`, exact).
 
 **Register choice** (`ChoosePhysReg`) is the fixed order with one refinement: every register gets a
 cost, and the first register of the order with the strictly lowest cost among those still allowed

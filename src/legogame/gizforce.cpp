@@ -1374,7 +1374,6 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
         i32 started_shaking;
         GAMEANIMOBJ *object;
         GIZFORCEGROUP *group;
-        GIZFORCE **members;
         if (force->using_object != NULL && force->group != NULL && (force->runtime_flags & GIZFORCE_IN_STACK) == 0 &&
             (force->group->runtime_flags & GIZFORCEGROUP_MOVING) != 0 &&
             force->using_object->player.character_context == CHARACTER_CONTEXT_FORCE) {
@@ -1390,7 +1389,7 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
         force->being_used = user != NULL;
         was_moving = force->anim_set->stopped;
         force->runtime_flags &= ~GIZFORCE_ON_SCREEN;
-        if ((force->runtime_flags & GIZFORCE_SHAKE_OFFSET) != 0 && force->shake_timer == 0.0f) {
+        if (force->shake_offset && force->shake_timer == 0.0f) {
             offset.x = 0.0f;
             if ((force->runtime_flags & GIZFORCE_IN_STACK) == 0) {
                 offset.y = 0.0f;
@@ -1573,12 +1572,10 @@ extern "C" void GizForces_Update(void *world_pointer, void *system_pointer, f32 
                 if (was_moving && group->configured_count == group->member_count) {
                     group->runtime_flags |= GIZFORCEGROUP_COMPLETE;
                     force->group->runtime_flags |= GIZFORCEGROUP_COMPLETE_IN_ORDER;
-                    group = force->group;
-                    members = group->forces;
-                    for (group_index = 0; group_index < force->group->configured_count; ++group_index, ++members) {
-                        const i8 mask = (i8)(*members)->collision_mask;
+                    for (group_index = 0; group_index < force->group->configured_count; ++group_index) {
+                        const i8 mask = (i8)force->group->forces[group_index]->collision_mask;
                         if (mask != 0 && (mask & (1 << group_index)) == 0) {
-                            group->runtime_flags &= ~GIZFORCEGROUP_COMPLETE_IN_ORDER;
+                            force->group->runtime_flags &= ~GIZFORCEGROUP_COMPLETE_IN_ORDER;
                             break;
                         }
                     }

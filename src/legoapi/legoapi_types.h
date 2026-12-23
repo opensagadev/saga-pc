@@ -1553,7 +1553,6 @@ struct gizforce_s {                    // size 0xa4
     i8 group_index;                    // 0x7c
     u8 collision_mask;                 // 0x7d
     u8 activation_mode;                // 0x7e
-    u8 unknown_07f;                    // 0x7f
     i16 room_id;                       // 0x80
     i16 process_sfx;                   // 0x82
     i16 complete_sfx;                  // 0x84
@@ -1575,7 +1574,8 @@ struct gizforce_s {                    // size 0xa4
             u32 reward_released : 1;     // 0xa0:9
             u32 runtime_bit_10 : 1;      // 0xa0:10
             u32 socket_hidden : 1;       // 0xa0:11
-            u32 runtime_bits_12_13 : 2;  // 0xa0:12
+            u32 shake_offset : 1;        // 0xa0:12
+            u32 : 1;                     // 0xa0:13
             u32 completion_released : 1; // 0xa0:14
             u32 completion_pending : 1;  // 0xa0:15
             u32 destroyed : 1;           // 0xa0:16
