@@ -3515,9 +3515,9 @@ i32 PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 vali
                             value = -32767;
                         }
                         if (command->active == 2 || command->active == 3) {
-                            *retained = value > 0 ? (i16)value : 0;
+                            *retained = (i16)(value > 0 ? value : 0);
                         } else {
-                            *retained = value < 0 ? (i16)value : 0;
+                            *retained = (i16)(value < 0 ? value : 0);
                         }
                         digital = 0;
                     }
@@ -3543,9 +3543,9 @@ i32 PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 vali
                             value = 32767;
                         }
                         if (command->active == 2 || command->active == 3) {
-                            *retained = value > 0 ? (i16)value : 0;
+                            *retained = (i16)(value > 0 ? value : 0);
                         } else {
-                            *retained = value < 0 ? (i16)value : 0;
+                            *retained = (i16)(value < 0 ? value : 0);
                         }
                         i32 magnitude = abs(*retained);
                         pressed = magnitude > axis_threshold;
