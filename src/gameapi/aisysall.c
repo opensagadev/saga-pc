@@ -334,23 +334,6 @@ static NUFPCOMJMP AIScriptCommands[9] = {
     {NULL, NULL},
 };
 
-static void *AIScriptBufferAllocOrWarn(VARIPTR *buf, VARIPTR *buf_end, u32 size) {
-    void *ret = NULL;
-
-    if (buf != NULL && buf_end != NULL) {
-        if (buf->addr + size < buf_end->addr) {
-            ret = (void *)((buf->addr + 15) & ~15u);
-            buf->addr = ((buf->addr + 15) & ~15u) + size;
-            memset(ret, 0, size);
-        } else {
-            AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingStateDiagnostic);
-        }
-    } else {
-        AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingStateDiagnostic);
-    }
-    return ret;
-}
-
 AIACTIONDEF *game_aiactiondefs = 0;
 NULISTHDR *aiscript_load_refs = 0;
 NULISTHDR *aiscript_load_conditions = 0;
@@ -528,17 +511,21 @@ void SetScriptErrorLevel(i32 level) {
 }
 
 static void *AIScriptBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, u32 size) {
-    void *ret;
+    void *ret = NULL;
+    u32 address;
 
-    ret = NULL;
     if (buf != NULL && buf_end != NULL) {
-        if (buf->addr + size < buf_end->addr) {
-            ret = (void *)((buf->addr + 15) & ~15u);
-            buf->addr = ((buf->addr + 15) & ~15u) + size;
+        address = buf->addr;
+        if (address + size < buf_end->addr) {
+            ret = (void *)((address + 15) & ~15u);
+            buf->addr = ((address + 15) & ~15u) + size;
             memset(ret, 0, size);
+        } else {
+            AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingStateDiagnostic);
         }
+    } else {
+        AI_SCRIPT_DIAGNOSTIC_BARE(AIScriptMissingStateDiagnostic);
     }
-
     return ret;
 }
 
@@ -669,7 +656,7 @@ static char *AIScriptCopyString(char *text, VARIPTR *buffer, VARIPTR *end) {
     if (text != NULL) {
         length = NuStrLen(text);
         if (length != 0) {
-            copy = AIScriptBufferAllocOrWarn(buffer, end, length + 1);
+            copy = AIScriptBufferAlloc(buffer, end, length + 1);
             /* Copies even after a failed allocation; the NULL destination hazard is kept. */
             NuStrCpy(copy, text);
         }
@@ -953,7 +940,7 @@ static void AIScriptCopyConditions(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf,
     while (src_cond != NULL) {
         AICONDITION *dst_cond;
 
-        dst_cond = AIScriptBufferAllocOrWarn(buf, buf_end, sizeof(AICONDITION));
+        dst_cond = AIScriptBufferAlloc(buf, buf_end, sizeof(AICONDITION));
         if (dst_cond != NULL) {
             memset(dst_cond, 0, sizeof(AICONDITION));
             PCByteCopy(dst_cond, src_cond, sizeof(AICONDITION));
@@ -978,9 +965,9 @@ static void AIScriptCopyActions(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf, VA
         AIACTION *dst_action;
         i32 i;
 
-        dst_action = AIScriptBufferAllocOrWarn(buf, buf_end, sizeof(AIACTION));
+        dst_action = AIScriptBufferAlloc(buf, buf_end, sizeof(AIACTION));
         if (dst_action != NULL) {
-            dst_action->params = AIScriptBufferAllocOrWarn(buf, buf_end, src_action->param_count * sizeof(char *));
+            dst_action->params = AIScriptBufferAlloc(buf, buf_end, src_action->param_count * sizeof(char *));
             dst_action->param_count = src_action->param_count;
 
             for (i = 0; i < dst_action->param_count; i++) {
@@ -996,20 +983,21 @@ static void AIScriptCopyActions(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf, VA
     }
 }
 
-static AISTATE *AIScriptCopyState(AISTATE *source_state, VARIPTR *buffer_in, VARIPTR *end_buffer) {
-    VARIPTR *buffer = buffer_in;
+static AISTATE *AIScriptCopyState(AISTATE *source_state, VARIPTR *buffer, VARIPTR *end_buffer) {
     AISTATE *copy;
     AIREFSCRIPT *source_reference;
+    NULISTHDR *references;
 
-    copy = AIScriptBufferAllocOrWarn(buffer, end_buffer, sizeof(AISTATE));
+    copy = AIScriptBufferAlloc(buffer, end_buffer, sizeof(AISTATE));
     if (copy != NULL) {
         copy->name = AIScriptCopyString(source_state->name, buffer, end_buffer);
         AIScriptCopyConditions(&source_state->conditions, &copy->conditions, buffer, end_buffer);
         AIScriptCopyActions(&source_state->actions, &copy->actions, buffer, end_buffer);
-        source_reference = (AIREFSCRIPT *)NuLinkedListGetHead(&source_state->reference_scripts);
+        references = &source_state->reference_scripts;
+        source_reference = (AIREFSCRIPT *)NuLinkedListGetHead(references);
         while (source_reference != NULL) {
             AIREFSCRIPT *reference_copy;
-            reference_copy = AIScriptBufferAllocOrWarn(buffer, end_buffer, sizeof(AIREFSCRIPT));
+            reference_copy = AIScriptBufferAlloc(buffer, end_buffer, sizeof(AIREFSCRIPT));
             if (reference_copy != NULL) {
                 reference_copy->name = AIScriptCopyString(source_reference->name, buffer, end_buffer);
                 reference_copy->return_state_name = AIScriptCopyString(source_reference->return_state_name, buffer, end_buffer);
@@ -1018,7 +1006,7 @@ static AISTATE *AIScriptCopyState(AISTATE *source_state, VARIPTR *buffer_in, VAR
                 AIScriptCopyConditions(&source_reference->conditions, &reference_copy->conditions, buffer, end_buffer);
                 NuLinkedListAppend(&copy->reference_scripts, &reference_copy->link);
             }
-            source_reference = (AIREFSCRIPT *)NuLinkedListGetNext(&source_state->reference_scripts, &source_reference->link);
+            source_reference = (AIREFSCRIPT *)NuLinkedListGetNext(references, &source_reference->link);
         }
     }
     return copy;
@@ -8292,7 +8280,6 @@ static void pathEditorDrawRoute(void) {
     AIPATHNODE *node;
     AIPATHNODE *next_node;
     i32 current;
-    i32 end;
     i32 next;
     u32 edge;
     NURND_VERTEX3D vertices[2];
@@ -8304,37 +8291,33 @@ static void pathEditorDrawRoute(void) {
     if (path == NULL) {
         return;
     }
-    if (aieditor->current_path->runtime_start < 0 || aieditor->current_path->runtime_start >= path->node_count ||
-        aieditor->current_path->runtime_end < 0 || aieditor->current_path->runtime_end >= path->node_count) {
-        return;
-    }
-    end = aieditor->current_path->runtime_end;
-    if (aieditor->current_path->runtime_start == end) {
-        return;
-    }
-    current = aieditor->current_path->runtime_start;
-    do {
-        edge = path->route_matrix[current][end];
-        if (edge == 0xff) {
-            break;
+    if (aieditor->current_path->runtime_start >= 0 && aieditor->current_path->runtime_start < path->node_count &&
+        aieditor->current_path->runtime_end >= 0 && aieditor->current_path->runtime_end < path->node_count) {
+        current = aieditor->current_path->runtime_start;
+        if (current != aieditor->current_path->runtime_end) {
+            do {
+                edge = path->route_matrix[current][aieditor->current_path->runtime_end];
+                if (edge == 0xff) {
+                    break;
+                }
+                connection = path->nodes[current].connections[edge];
+                next = connection->node_indices[0];
+                if (next == current) {
+                    next = connection->node_indices[1];
+                }
+                node = &path->nodes[current];
+                next_node = &path->nodes[next];
+                vertices[0].position = node->position;
+                vertices[0].position.y += AiEditorRouteYOffset;
+                vertices[0].colour = 0xff0000ff;
+                vertices[1].position = next_node->position;
+                vertices[1].position.y += AiEditorRouteYOffset;
+                vertices[1].colour = 0xff0000ff;
+                AiRndrLine3d(vertices, NULL, NULL);
+                current = next;
+            } while (current != aieditor->current_path->runtime_end);
         }
-        connection = path->nodes[current].connections[edge];
-        next = connection->node_indices[0];
-        if (next == current) {
-            next = connection->node_indices[1];
-        }
-        node = &path->nodes[current];
-        next_node = &path->nodes[next];
-        vertices[0].position = node->position;
-        vertices[1].position = next_node->position;
-        vertices[0].position.y += AiEditorRouteYOffset;
-        vertices[1].position.y += AiEditorRouteYOffset;
-        vertices[0].colour = 0xff0000ff;
-        vertices[1].colour = 0xff0000ff;
-        AiRndrLine3d(vertices, NULL, NULL);
-        current = next;
-        end = aieditor->current_path->runtime_end;
-    } while (current != end);
+    }
 }
 
 static void pathEditorCalcRouteIterator(AIPATH *path, f32 *distances, u8 *visited, i32 previous, i32 current, f32 distance,
@@ -8496,7 +8479,7 @@ void pathEditorSaveData(AIPATHSYS *path_system) {
             EdFileWriteChar(node->flags);
             EdFileWriteChar(0);
             EdFileWriteChar(node->runtime_flags);
-            EdFileWriteShort((u16)node->path_flags);
+            EdFileWriteShort(node->path_flags);
             if (aidata_version >= 19) {
                 EdFileWriteChar(node->special_route_index);
             } else {
@@ -8993,7 +8976,7 @@ static void AiEditorSetRouteUsers(eduimenu_s *menu, eduiitem_s *item, u32 event)
         return;
     }
     route = aieditor->current_path->current_route;
-    if (route == NULL || (u32)item->data >= 64) {
+    if (route == NULL || item->data >= 64) {
         return;
     }
     mask = (u64)1 << item->data;
@@ -9261,7 +9244,7 @@ static void AiEditorModeCancel(eduimenu_s *menu, eduimenu_s *child) {
 }
 
 static void AiEditorModeSelect(eduimenu_s *menu, eduiitem_s *item, u32 event) {
-    if ((u32)item->data < (u32)(i32)aieditorsettings.modes.count) {
+    if (item->data < (u32)(i32)aieditorsettings.modes.count) {
         AiEditorChangeMode(item->data);
         AiEditorClearMainMenu();
     }
@@ -10935,7 +10918,7 @@ void xConditions(NUFPAR *parser) {
 
             definition = AIConditionFind(parser->word_buffer_ptr);
             if (definition != NULL) {
-                cond = AIScriptBufferAllocOrWarn(aiscript_load_buffer, aiscript_load_end_buffer, sizeof(AICONDITION));
+                cond = AIScriptBufferAlloc(aiscript_load_buffer, aiscript_load_end_buffer, sizeof(AICONDITION));
                 if (cond == NULL) {
                     continue;
                 }
@@ -11124,7 +11107,7 @@ void xActions(NUFPAR *parser) {
                 i32 param_count;
                 i32 i;
 
-                action = AIScriptBufferAllocOrWarn(aiscript_load_buffer, aiscript_load_end_buffer, sizeof(AIACTION));
+                action = AIScriptBufferAlloc(aiscript_load_buffer, aiscript_load_end_buffer, sizeof(AIACTION));
                 if (action == NULL) {
                     continue;
                 }
@@ -11175,7 +11158,7 @@ void AIScriptOpenPakFileParse(AISCRIPT **script_ref, void *pak, char *filename, 
     AISCRIPT *script;
     if (parser != NULL) {
         if (*script_ref == NULL) {
-            script = AIScriptBufferAllocOrWarn(buffer, end, sizeof(AISCRIPT));
+            script = AIScriptBufferAlloc(buffer, end, sizeof(AISCRIPT));
             *script_ref = script;
             if (script != NULL) {
                 memset(script, 0, sizeof(AISCRIPT));
@@ -11206,7 +11189,7 @@ void xConditionMacro(NUFPAR *parser) {
     }
     buffer = aiscript_load_buffer;
     buffer_end = aiscript_load_end_buffer;
-    macro = AIScriptBufferAllocOrWarn(buffer, buffer_end, sizeof(AICONDITIONMACRO));
+    macro = AIScriptBufferAlloc(buffer, buffer_end, sizeof(AICONDITIONMACRO));
     if (macro != NULL) {
         memset(macro, 0, sizeof(AICONDITIONMACRO));
         macro->name = AIScriptCopyString(parser->word_buffer_ptr, buffer, buffer_end);
@@ -11229,7 +11212,7 @@ void xActionMacro(NUFPAR *parser) {
     }
     buffer = aiscript_load_buffer;
     buffer_end = aiscript_load_end_buffer;
-    macro = AIScriptBufferAllocOrWarn(buffer, buffer_end, sizeof(AIACTIONMACRO));
+    macro = AIScriptBufferAlloc(buffer, buffer_end, sizeof(AIACTIONMACRO));
     if (macro != NULL) {
         memset(macro, 0, sizeof(AIACTIONMACRO));
         macro->name = AIScriptCopyString(parser->word_buffer_ptr, buffer, buffer_end);
@@ -11264,7 +11247,7 @@ void xRefScript(NUFPAR *parser) {
         return;
     }
     saved_buffer = *aiscript_load_buffer;
-    reference = AIScriptBufferAllocOrWarn(aiscript_load_buffer, aiscript_load_end_buffer, sizeof(AIREFSCRIPT));
+    reference = AIScriptBufferAlloc(aiscript_load_buffer, aiscript_load_end_buffer, sizeof(AIREFSCRIPT));
     if (reference == NULL) {
         return;
     }
@@ -12173,10 +12156,10 @@ static AISYS *AISysLoadPrivate(void *pak, NUGSCN *scene, char *directory, VARIPT
     if (system != NULL) {
         memset(system, 0, sizeof(*system));
         system->storage_size = storage_size;
-        system->storage = AISysBufferAlloc(buffer, buffer_end, storage_size);
+        system->storage.void_ptr = AISysBufferAlloc(buffer, buffer_end, storage_size);
         system->storage_end = *buffer;
-        memset(system->storage, 0, storage_size);
-        system->storage_cursor.void_ptr = system->storage;
+        memset(system->storage.void_ptr, 0, storage_size);
+        system->storage_cursor = system->storage;
         EdFileSetMedia(1);
         is_open = 0;
         if (pak != NULL) {
@@ -12526,9 +12509,9 @@ static u32 CharacterTestPathCnx(AISYS *system, APIOBJECT *object, AIPACKET *pack
     }
     connection->last_search_checksum = path->search_checksum;
     if (object->character_data != NULL) {
-        flags = connection->traversal_flags[0] | connection->traversal_flags[1];
-        if (flags != 0) {
+        if ((connection->traversal_flags[0] | connection->traversal_flags[1]) != 0) {
             if (direction == -1) {
+                flags = connection->traversal_flags[0] | connection->traversal_flags[1];
                 if ((packet->capabilities & flags) == 0 ||
                     (flags & (AIPATHCNX_TOO_LONG | AIPATHCNX_HIDDEN | AIPATHCNX_TEMPORARY_BLOCK)) != 0) {
                     return 0;
@@ -15885,8 +15868,8 @@ void AISYSRebuildFromEditorData(void) {
         return;
     }
     storage_size = aieditor->ai_system->storage_size;
-    memset(aieditor->ai_system->storage, 0, storage_size);
-    aieditor->ai_system->storage_cursor.void_ptr = aieditor->ai_system->storage;
+    memset(aieditor->ai_system->storage.void_ptr, 0, storage_size);
+    aieditor->ai_system->storage_cursor = aieditor->ai_system->storage;
     aieditor->ai_system->storage_size = storage_size;
     aieditor->ai_system->path_sys = pathEditorCreateData(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,
                                                          &aieditorsettings.path_scratch_cursor, &aieditorsettings.path_scratch_end);
@@ -17805,7 +17788,7 @@ i32 fun_0053d170(i32 first, i32 second) {
  * anything from nothing to a format with two values. Defined variadic after their last argument-less caller, so
  * the calls stay out of line while callers still know they preserve every register. The first only walks
  * its argument list, so a buffer passed to it counts as escaped: with the stand-in store below, VC8 would stop
- * inlining AIScriptBufferAllocOrWarn into its callers. */
+ * inlining AIScriptBufferAlloc into its callers. */
 void AIScriptMissingStateDiagnostic(const char *format, ...) {
     va_list args;
     va_start(args, format);

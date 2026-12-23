@@ -268,7 +268,8 @@ extern "C" void GizMoveAttractoBuildItPiece(GIZBUILDIT *buildit, GAMEANIMOBJ *pi
 }
 
 extern "C" void GizDrawBuildItPiece(GAMEOBJECT *object, i32 draw_reflection) {
-    GIZBUILDIT *buildit = object->player.buildit;
+    GIZBUILDIT *buildit;
+    PLAYERPACKET *player = &object->player;
     GAMEANIMOBJ *piece;
     GIZBUILDITANIMDATA_s *data;
     f32 progress;
@@ -281,9 +282,11 @@ extern "C" void GizDrawBuildItPiece(GAMEOBJECT *object, i32 draw_reflection) {
     NUQUAT to_rotation;
     NUQUAT rotation;
     NUVEC to_position;
-    if (buildit == NULL || buildit->builders_active == 0 || buildit->build_state != 0 || buildit->anim_object_count == 0) {
+    if (player->buildit == NULL || player->buildit->builders_active == 0 || player->buildit->build_state != 0 ||
+        player->buildit->anim_object_count == 0) {
         return;
     }
+    buildit = object->player.buildit;
     progress = 1.0f - buildit->step_timer / buildit->step_duration;
     piece = buildit->anim_objects[buildit->built_object_count];
     data = piece->buildit_data;

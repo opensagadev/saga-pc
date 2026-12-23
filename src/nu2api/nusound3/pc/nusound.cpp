@@ -716,13 +716,13 @@ extern "C" {
                     if (PCSoundSampleWorkerStop != 0) {
                         break;
                     }
-                    requested = (((u16 *)PCSoundMixDestination)[i / 16] & (1 << (i & 15))) != 0;
+                    requested = (((volatile u16 *)PCSoundMixDestination)[i / 16] & (u16)(1 << (i & 15))) != 0;
                     loaded = SoundVoiceManager.IsSampleValid(i);
                     if (requested == loaded) {
                         continue;
                     }
                     if (requested != 0) {
-                        if (SoundVoiceManager.samples != NULL && SoundVoiceManager.samples[i].failed_byte != 0) {
+                        if (SoundVoiceManager.IsSampleFailed(i)) {
                             continue;
                         }
                         NuFileGetCurrentDirectory(directory);
@@ -732,7 +732,7 @@ extern "C" {
                         }
                         name = PCStereoSampleMetadata[i].filename;
                         SoundVoiceManager.LoadSample(name, i);
-                        if (SoundVoiceManager.samples != NULL && SoundVoiceManager.samples[i].failed_byte != 0) {
+                        if (SoundVoiceManager.IsSampleFailed(i)) {
                             PCSoundFailure(i);
                         }
                     } else if (PCStereoSampleMetadata[i].index >= 0x1000) {
@@ -829,17 +829,11 @@ static void PCSoundScaleVolumes(i32 *left, i32 *right) {
 
 extern "C" void PCSoundPlayUnpositioned(i32 sample_id, i32 volume_index, i32 arg3, i32 arg4, f32 arg5, i32 arg6, f32 arg7, f32 arg8,
                                         i32 arg9) {
-    SoundSamplePC *sample;
     i32 scaled_volume;
     i32 voice_id;
     i32 table_index;
 
-    if (SoundVoiceManager.samples == NULL) {
-        return;
-    }
-
-    sample = &SoundVoiceManager.samples[sample_id];
-    if (sample->valid_byte == 0) {
+    if (!SoundVoiceManager.IsSampleValid(sample_id)) {
         return;
     }
 
@@ -1286,6 +1280,35 @@ extern "C" void NuSound3DestroyStereoStreams(void) {
     NuSound3StereoStreams[1]->~SoundQueue();
 }
 
+void SoundVoiceManagerPC::Release(void) {
+    i32 i;
+    NuSound3ShutdownStreams();
+    for (i = 0; i < 64; i++) {
+        if (voices[i].voice != NULL) {
+            voices[i].voice->Release();
+            voices[i].voice = NULL;
+        }
+    }
+    for (i = 0; i < PCSoundSampleLimit; i++) {
+        if (samples[i].buffer != NULL) {
+            samples[i].buffer->Release();
+            samples[i].buffer = NULL;
+        }
+    }
+    if (PCSoundCommitTarget != NULL) {
+        PCSoundCommitTarget->Release();
+        PCSoundCommitTarget = NULL;
+    }
+    if (primary_buffer != NULL) {
+        primary_buffer->Release();
+        primary_buffer = NULL;
+    }
+    if (factory != NULL) {
+        factory->Release();
+        factory = NULL;
+    }
+}
+
 void SoundVoiceManagerPC::StopAllVoices(void) {
     SoundVoiceSlotPC *slot = voices;
     i32 count = 64;
@@ -1437,4 +1460,8 @@ extern "C" void NuSound3SetSFXPitch(i32 pitch) {
 }
 
 extern "C" void NuSound3CancelCheckStereo(void) {
+}
+
+SoundVoiceManagerPC::~SoundVoiceManagerPC() {
+    Release();
 }

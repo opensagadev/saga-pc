@@ -235,7 +235,7 @@ void NETMESSAGE::MakeUnique() {
 
 void TTNetwork::Send(NETMESSAGE message, u8 channel, V2Peer *peer) {
     if (message.GetSize() > 0) {
-        PCByteCopy(message.data->bytes + --message.read_offset, &channel, 1);
+        message.UnreadU8Copy(channel);
         RecordSent(message, channel);
         peer->Send(message);
     }
@@ -243,7 +243,7 @@ void TTNetwork::Send(NETMESSAGE message, u8 channel, V2Peer *peer) {
 
 void TTNetwork::SendEx(NETMESSAGE message, u8 channel, V2Peer *peer, i32 arg0, i32 arg1) {
     if (message.GetSize() > 0) {
-        PCByteCopy(message.data->bytes + --message.read_offset, &channel, 1);
+        message.UnreadU8Copy(channel);
         RecordSent(message, channel);
         peer->SendEx(message, arg0, arg1);
     }
@@ -251,7 +251,7 @@ void TTNetwork::SendEx(NETMESSAGE message, u8 channel, V2Peer *peer, i32 arg0, i
 
 void TTNetwork::Broadcast(NETMESSAGE message, u8 channel) {
     if (message.GetSize() > 0) {
-        PCByteCopy(message.data->bytes + --message.read_offset, &channel, 1);
+        message.UnreadU8Copy(channel);
         RecordSent(message, channel);
         for (V2Peer *peer = V2SessionManager::GetInstance()->GetFirstPeer(); peer != NULL; peer = peer->Next()) {
             message.MakeUnique();
@@ -262,7 +262,7 @@ void TTNetwork::Broadcast(NETMESSAGE message, u8 channel) {
 
 void TTNetwork::BroadcastEx(NETMESSAGE message, u8 channel) {
     if (message.GetSize() > 0) {
-        PCByteCopy(message.data->bytes + --message.read_offset, &channel, 1);
+        message.UnreadU8Copy(channel);
         RecordSent(message, channel);
         for (V2Peer *peer = V2SessionManager::GetInstance()->GetFirstPeer(); peer != NULL; peer = peer->Next()) {
             message.MakeUnique();

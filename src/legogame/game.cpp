@@ -3036,8 +3036,8 @@ void InitGameAfterConfig(void) {
     }
 
     SHOPHINTCOUNT = 0;
-    for (i16 *text_id = ShopHintTextIds; *text_id != -1 && SHOPHINTCOUNT < 24; ++text_id) {
-        HINT *hint = Hint_FindHint(*text_id);
+    for (i32 i = 0; ShopHintTextIds[i] != -1 && SHOPHINTCOUNT < 24; ++i) {
+        HINT *hint = Hint_FindHint(ShopHintTextIds[i]);
         if (hint != NULL) {
             ShopHintIds[SHOPHINTCOUNT++] = hint->id;
             if (hint->price > 0) {
@@ -3096,7 +3096,7 @@ void InitGameAfterConfig(void) {
                 }
             }
         }
-        if ((u8)area->cheat != 0xff) {
+        if (area->cheat != -1) {
             Cheat_SetArea(area->cheat, area_id);
         }
     }
@@ -3422,8 +3422,14 @@ void InitGameAfterConfig(void) {
     GizBuildit_AutoBuildPosFn = GizBuildit_AutoBuildPos_Game;
     Fighting_WeaponInActionFn = Fighting_WeaponInAction_Game;
     Fighting_WeaponOutActionFn = Fighting_WeaponOutAction_Game;
-    LEGOOBJ_FLOORTARGET = 0x55;
-    LEGOOBJ_GRAPPLE_HOOK = 0x3d;
+    /* Each game sets its own object ids; both use the same values here. */
+    if (StartupGameFlag1 != 0) {
+        LEGOOBJ_FLOORTARGET = 0x55;
+        LEGOOBJ_GRAPPLE_HOOK = 0x3d;
+    } else {
+        LEGOOBJ_FLOORTARGET = 0x55;
+        LEGOOBJ_GRAPPLE_HOOK = 0x3d;
+    }
     Slam_GetDebrisFn = Slam_GetDebris_Game;
     IsWearingBackPackFn = IsWearingBackPack_Game;
     Grass_Available = 1;
@@ -3460,11 +3466,8 @@ void InitGameAfterConfig(void) {
 
     if (StartupGameFlag0 != 0) {
         LEDGETERRAINLOOKAHEAD = 0.075f;
-        NUVEC zero = v000;
         PUNCHGAP = 0.3f;
         PUNCHCHARGAP = 0.3f;
-        TechnoSys.idle_offsets[0] = zero;
-        TechnoSys.idle_offsets[1] = zero;
         TechnoSys.interaction_time = -0.2f;
         TechnoSys.idle_offsets[2].x = 0.0f;
         TechnoSys.idle_offsets[2].y = 0.0f;
@@ -3482,6 +3485,8 @@ void InitGameAfterConfig(void) {
         TechnoSys.idle_object_ids[1] = 0x2f;
         TechnoSys.idle_object_ids[2] = 0x30;
         TechnoSys.idle_object_ids[3] = 0x31;
+        TechnoSys.idle_offsets[0] = v000;
+        TechnoSys.idle_offsets[1] = v000;
         SUPERCARRY_THROWSPEED_XZ = 2.0f;
         SUPERCARRY_THROWSPEED_Y = 1.5f;
         TechnoSys.idle_object_ids[0] = 0x56;

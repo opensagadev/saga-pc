@@ -523,8 +523,8 @@ extern "C" {
                                     NuMtxSetTranslation(&fallback_base, &turret->position);
                                     NuMtxPreRotateY(&fallback_base, turret->base_y_rotation);
                                     home_yaw = turret->base_y_rotation;
-                                    reference = &fallback_base;
                                     primary_draw = &fallback_draw;
+                                    reference = &fallback_base;
                                     primary_base = NULL;
                                     secondary_base = NULL;
                                     secondary_draw = NULL;
@@ -698,30 +698,28 @@ extern "C" {
                                         turret->yaw = SeekRot(turret->yaw, desired_yaw, turret->yaw_turn_speed);
                                     }
                                 }
-                                if (turret->primary_anim_obj != NULL) {
-                                    if (NuSpecialExistsFn(&turret->primary_anim_obj->special)) {
-                                        if (secondary_base != NULL) {
-                                            *secondary_draw = *secondary_base;
-                                            if (turret->yaw != 0) {
-                                                NuMtxPreRotateY(secondary_draw, turret->yaw);
-                                            }
-                                            NuMtxMul(primary_draw, &turret->relative_matrix, secondary_draw);
-                                            if (turret->pitch != 0 && !(turret->behavior_flags & TURRET_NO_PITCH)) {
-                                                NuMtxPreRotateX(primary_draw, turret->pitch);
-                                            }
-                                        } else {
-                                            *primary_draw = *primary_base;
-                                            if (turret->yaw != 0) {
-                                                NuMtxPreRotateY(primary_draw, turret->yaw);
-                                            }
-                                            if (turret->pitch != 0 && !(turret->behavior_flags & TURRET_NO_PITCH)) {
-                                                NuMtxPreRotateX(primary_draw, turret->pitch);
-                                            }
+                                if (turret->primary_anim_obj != NULL && NuSpecialExistsFn(&turret->primary_anim_obj->special)) {
+                                    if (secondary_base != NULL) {
+                                        *secondary_draw = *secondary_base;
+                                        if (turret->yaw != 0) {
+                                            NuMtxPreRotateY(secondary_draw, turret->yaw);
+                                        }
+                                        NuMtxMul(primary_draw, &turret->relative_matrix, secondary_draw);
+                                        if (turret->pitch != 0 && !(turret->behavior_flags & TURRET_NO_PITCH)) {
+                                            NuMtxPreRotateX(primary_draw, turret->pitch);
+                                        }
+                                    } else {
+                                        *primary_draw = *primary_base;
+                                        if (turret->yaw != 0) {
+                                            NuMtxPreRotateY(primary_draw, turret->yaw);
+                                        }
+                                        if (turret->pitch != 0 && !(turret->behavior_flags & TURRET_NO_PITCH)) {
+                                            NuMtxPreRotateX(primary_draw, turret->pitch);
                                         }
                                     }
-                                    if (turret->primary_anim_obj != NULL) {
-                                        NuSpecialUpdate(&turret->primary_anim_obj->special);
-                                    }
+                                }
+                                if (turret->primary_anim_obj != NULL) {
+                                    NuSpecialUpdate(&turret->primary_anim_obj->special);
                                 }
                                 if (turret->secondary_anim_obj != NULL) {
                                     NuSpecialUpdate(&turret->secondary_anim_obj->special);
@@ -737,10 +735,10 @@ extern "C" {
                                             nearby = delta_x * delta_x + delta_y * delta_y + delta_z * delta_z < 9.0f &&
                                                      player->model_draw_result != 0;
                                             if (!nearby && player2 != NULL) {
-                                                delta_x = position->x - player2->collision_position.x;
-                                                delta_y = position->y - player2->collision_position.y;
-                                                delta_z = position->z - player2->collision_position.z;
-                                                nearby = delta_x * delta_x + delta_y * delta_y + delta_z * delta_z < 9.0f &&
+                                                f32 second_x = position->x - player2->collision_position.x;
+                                                f32 second_y = position->y - player2->collision_position.y;
+                                                f32 second_z = position->z - player2->collision_position.z;
+                                                nearby = second_x * second_x + second_y * second_y + second_z * second_z < 9.0f &&
                                                          player2->model_draw_result != 0;
                                             }
                                         }
@@ -765,9 +763,10 @@ extern "C" {
                                     i32 scatter_pitch;
                                     i32 scatter_yaw;
                                     if (bolt_type->spread != 0) {
-                                        f64 spread = bolt_type->spread;
+                                        i32 *spread_angle = &bolt_type->spread;
+                                        f64 spread = *spread_angle;
                                         scatter_pitch = static_cast<i32>(spread - NuRandFloat() * spread * 2.0) / 2;
-                                        spread = bolt_type->spread;
+                                        spread = *spread_angle;
                                         scatter_yaw = static_cast<i32>(spread - NuRandFloat() * spread * 2.0);
                                     } else {
                                         scatter_pitch = 0;

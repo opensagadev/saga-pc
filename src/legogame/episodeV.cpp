@@ -1275,12 +1275,16 @@ void HothBattleE_Panel(WORLDINFO *world) {
             case 1:
             case 2:
                 for (index = 0; index < melee.waves[0].initial_count; ++index) {
+                    i16 id = melee.waves[0].character_id;
                     if (index == (melee.waves[0].initial_count >> 1) + 1) {
                         targets[count] = -1;
                         defeated[count++] = 0;
+                        defeated[count] = index >= melee.waves[0].remaining_count;
+                        targets[count++] = id;
+                    } else {
+                        defeated[count] = index >= melee.waves[0].remaining_count;
+                        targets[count++] = id;
                     }
-                    defeated[count] = index >= melee.waves[0].remaining_count;
-                    targets[count++] = melee.waves[0].character_id;
                 }
                 break;
             case 3:

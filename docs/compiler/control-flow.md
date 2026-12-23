@@ -50,12 +50,19 @@ So more `ret` in retail than in ours means an enclosing `if` with one return whe
 returns, and fewer means the reverse (sharpens I17 and I58; `Action_SetPath` exact at the first
 compile).
 
+The one return behind a loop also decides the constant at the loop's latch. Retail ends the loop with
+`mov eax, 1 / sub [count], eax / jne top`, returns 1 without loading it again, and sends the failed guards
+and the loop's entry test to a separate `mov eax, 1 / jmp` that enters the same epilogue. That is one
+`return 1;` with **every** guard, the first one included, nested around the loop: the copy behind the latch
+then shares a constant piece with the `sub`. With only the first or only the second guard nested the latch
+stays `sub [count], 1` (`Action_CreateSplineCreatures`, exact).
+
 A `bool` function that returns `xor eax, eax` / `mov eax, 1` (and its callers test `al`) returns the
 value of an `&&`, `||` or comparison, which VC8 types `int`; `return true;` / `return false;` give
 `xor al, al` / `mov al, 1`. A search loop with `if (...) { if (x == K) break; return true; }` was a
 found flag and one `return found && x != K;` (`MenuCanChangeMultisample`, exact; changing the
 return type to `i32` instead matches the function but loses its two callers, which test `al`). An `int` 0/1 stored into a byte (`positive[face] = dot >= 0.0f ? 1 : 0;`) gives the same
-`eax` forms (`PostShadowComputePlanes`, open).
+`eax` forms (`PostShadowComputePlanes`, exact).
 
 The copies of a `return result;` read the variable. Where the result was never assigned on that path
 they return the register its initial constant sits in (`mov eax, ebx`), which is how to tell a result
@@ -176,6 +183,9 @@ profile data, `FgWeightFlowGraph` only by the inliner and the x87 stack mapping,
 | the exit code (cookie check, pops, `ret`) in the middle of the function behind an early `return k`, and the last statements end in `jmp` back to it | the shared `return k` block was laid out last, behind the final `return other;`, and was reached by a taken branch before the walk came to the end of the function (open: `AddGameMsg`) |
 | the shape of the second row with three tests, the return block behind the third, in a function whose registers are pushed after an earlier guard (shrink wrapping) | here separate guards `if (a) return 0; if (b) return 0; if (c) return 0;` give it too (`PcRegisterDynamicGeometry`; the `else if` chain compiles the same, `\|\|` puts the block at the end) |
 | an arm of one `if` laid out between the parts of another arm: test of a mode flag, a toggle with threaded copies, the other mode's body, the rest | a separate `if (!mode && key) { toggle }` in front of the `if (mode) ... else ...` chain, not the toggle nested in the `else` arm (`edanimDoInput`: the sound toggle beside the particle toggle) |
+| the failure block (error call, `return NULL` tail) in the middle of the function, right behind the first unconditional `jmp` of the main body, reached by one forward `je` | the pointer was set in both arms and tested again, failure arm first: `if (arena != NULL) { header = ...; } else { header = NULL; } if (header == NULL) { fail; } else { body; return header; }`. The second test is threaded away; the pull-up then moves the start of the body in front of the failure block (`NuDatOpenEx`) |
+| an early test jumps to the closing clamp instead of to the `ret`, and every ending `case` of a script loop runs into the same clamp | the loop stands in an `if` and runs on a flag: `if (wait <= 0) { done = 0; do { switch (...) { ... done = 1; break; } } while (done == 0); } if (wait < 0) wait = 0;`, no `return` in the cases (`NuTexAnimEnvProc`) |
+| the `else` arm lies far below and its last store is a `jmp` back into the last store of the `if` arm's inner `if` | that inner `if` stood once behind the whole `if`/`else`; the `else` arm had already cleared its flag, so VC8 threads the second test away (`UpdateSaveSlots`) |
 | a search loop whose bottom test ends in `jmp` straight to the "not found" block, while the found path runs the work and then tests the index again (`cmp edi, -1` / ... / `jne`) | the work stood **inside the loop in front of the `break`**: `for (; i != -1; --i) { if (match) { work; break; } } if (i == -1) { clear }`. With the work behind the loop both exits run into it and VC8 threads nothing (`DogfightResetSpace`) |
 | the return block right behind the last of several guard tests, `jne` over it to the rest, in a function that pushes registers after the first guard | separate `if (x) return 0;` statements, not one `\|\|` guard (the `\|\|` puts the block at the end); `MovePlayer_TWIST`, `MovePlayer_GUNSHIPIN`, `MovePlayer_CIRCLE` (same as `PcRegisterDynamicGeometry` above) |
 | a short block (one or two loads) behind a `ret`, ending in `jmp` **back into the middle of the sibling arm**; the registers are pushed at the function entry and the value loaded in both arms is used second (`movzx esi, [other]` before `movzx ecx, [loaded]`) | no join in the source: the statements after the load were **written out in both arms** of the `if`/`else`, inside one enclosing `if` with a single `return` behind it ([Statements written in both arms](#statements-written-in-both-arms)) (`Condition_GotOpponentLOS`) |
@@ -285,10 +295,9 @@ one only at the very end.
   `FgDoLateFlowOpts` in `dop2_FinalFlowOpts`, just before `FgCodeMotion`. A variable assigned in both
   arms and tested once behind them is a real join instead, and the second arm falls into it.
 - `FgDoCommonTailMerge` takes two jumps to the same label and keeps the code of one of them; the other
-  block keeps only its differing head and gets a `jmp` into the kept copy. The pass is handed the two
-  blocks as a pair and keeps the second of the pair; the pair came as (second arm, first arm) when the
-  label was the function's exit and as (first arm, second arm) when it was a pop block (observed in
-  the arguments, the list code itself was not read):
+  block keeps only its differing head and gets a `jmp` into the kept copy. Which arm is kept follows from
+  the order of the label's list of jumps, as listed here for two common cases (how the order comes about:
+  [Which copy of a shared tail is kept](#which-copy-of-a-shared-tail-is-kept)):
 
   | the arms run on to | kept copy | shape |
   |---|---|---|
@@ -321,6 +330,25 @@ With `if (packet == NULL || ...) return 0.0f;` in front and the same two arms, t
 and the code equals the one-test form except for the place of `push esi`; with the one-test form no
 guard shape reaches retail. So read the three signs together (block behind the `ret` with a backward
 `jmp`, entry pushes, operand order) before writing a statement twice.
+
+### Which copy of a shared tail is kept
+
+Symptom: every register agrees and only the place of one shared tail differs (retail keeps the first arm's
+copy and the second arm jumps back, ours the reverse). Read from c2.dll and traced on
+`PC_INPUT_RUNTIME::ExportConfig` (open: the button and key arms).
+
+- The jumps to the label are compared in list order, each with every later one. Both tails of `ExportConfig`
+  stayed with the **earlier** jump of the list, in both orders of the list. (The code also has a path that keeps
+  the later one, for a tail that cannot be cut off cleanly; not seen in a trace.)
+- The jumps of the two arms start in source order. When the register allocator
+  splits a variable or a constant into pieces and a piece must be loaded on the way into the label, a
+  conditional jump to that label gets a small block of its own for the load. If the load goes away again the
+  block is merged into the label, and that merge **reverses the whole list**. One such block turns the kept
+  copies round, two put them back.
+- So the source of the tail itself is the wrong place to look: two spellings of the arms that compile alike
+  leave the order alone. In `ExportConfig` reading `kind` before `button` turns it round (two blocks instead
+  of one), but also exchanges the registers of `this` and `port`. What decides is which constants and
+  variables are split over the tests in front of the label.
 
 The same pass explains a **hoisted return value**. When both arms of the last `if` end in a `return K;`
 of their own, each arm holds a `mov eax, K` when the late flow optimisation runs; the two are merged
@@ -376,8 +404,7 @@ between the arms (`MovePlayer_GUNSHIPIN`, exact; its twin `MovePlayer_CIRCLE` co
 with a `half_speed` local in one arm and is still open).
 
 Still open, with the same kind of difference (which of several equal exits the conditional jumps land
-on): `Stage5_Alt_Update` (retail has the `pop edi` exit behind the first case's loop; case order and
-`return` in place of `break` change nothing, a `void` return makes no block of its own),
+on; in `Stage5_Alt_Update` it was the loop form, I28 in [idioms.md](idioms.md)):
 `PC_DEVICE_BACKEND::SetSurfaceRenderTarget` (retail keeps the viewport statements in the first arm and
 puts `SetRenderTarget(index, NULL)` behind the exit), `ReadPad`, `NuAllocDumpRecords` (retail tests the
 record again behind the bad-pointer report although it is known).
@@ -529,6 +556,7 @@ A rotated loop has one bottom test. Two backward `jmp top` come from an **unrota
 | top test of a counter, the pointer cleared at the loop top (`xor esi, esi` / `test ebx, ebx` / `jle`), the counter decremented as the first thing in the body, a failed attempt jumping to the clear and a `NULL` result jumping behind it | `while (p == NULL && tries > 0) { --tries; p = f(); if (p != NULL && rejected) { p = NULL; } }`: the pointer is the flag. A `for (tries = 50; tries > 0; --tries) { ...; break; }` is rotated (`SpawnMeleeCreatureType`) |
 | bottom test of a pointer that the top test has just shown to be non-`NULL` (`mov ecx, esi` / `test ecx, ecx` / `mov esi, [esi]` / `jne top`), with the load of the next element between the test and the jump and once in front of the loop | both pointers are advanced at the end of the body and the condition tests both: `next = knot->next; while (knot != NULL && next != NULL) { ...; knot = next; next = next->next; }`. With `for (...; knot != NULL; knot = next) { next = knot->next; if (next == NULL) break; ... }` VC8 removes the bottom test and the loop looks unrotated (`SplineObject::Draw`, exact) |
 | `lea edi, [ecx + eax]` / `mov eax, edi` and the following compare uses `eax`, where ours compares the first register and copies afterwards | the pointer that walks was the variable and the kept start value was a repeated expression: `c = text->data + *position; ...; Append(text->data + *position, count);`, not a `start` local copied into `c` (`ReadLine`, exact) |
+| a loop on two tests whose first copies share one loaded index, while the bottom copies read it from memory again, and a copy of the compared float (`fld st(0)`) made between the two top tests | the loop tests only the second condition: `if (i < n) { while (t[i] <= x) { ...; if (i >= n) { break; } } }`, not `while (i < n && t[i] <= x)`. The copy is hoisted in front of the header, which is the second test alone (`StateAnimEvaluate`, exact) |
 | `cmp; jmp` at the bottom into the `je exit` of the top test | not a rotation difference: both copies of the test exist and the function's return block lies elsewhere (block layout, `AIPathNodeDistanceToPathNode`) |
 
 ## Loops and merged tails
@@ -559,6 +587,11 @@ A rotated loop has one bottom test. Two backward `jmp top` come from an **unrota
   compiler can fold; only the first conjunct of `a && b` moves to the bottom. A top test with a
   backward `jmp` means the condition was not a plain leading test (`a || b`, `?:`, an inlined function
   with its own control flow, or a leading conjunct removed later as invariant).
+- **A label padded to 16 bytes (`lea esp, [esp]`, `lea ecx, [ecx]`) that no backward jump reaches** marks a loop
+  the optimiser removed late. A loop under `if (swap && size > 1)` with `size` a local constant 1 leaves such a pad
+  in `ObjectCall`; an empty loop, `do { } while (0)`, `for (;;) { ...; break; }` and a one-trip loop leave none.
+  Only pads of up to 7 bytes were seen, so other copies of the same label can lack one. Open: the end of
+  `PrependByte` in `ObjectCall` and `ObjectOwnerCall`, the second lost-temple test in `MakeFreePlayModelList`.
 - Both back edges jumping to the same loop top with no second loop header is one loop that returns from
   inside, not two nested `do while` loops (`NuQFntFindGlyphStart32` and its three siblings, which also
   made their callers exact).

@@ -31,13 +31,12 @@ i32 LoadEditorSplines(char *path, VARIPTR *buffer, VARIPTR *end) {
     char *names;
     char *name_end;
     NUVEC *point_cursor;
-    NUVEC *data_end;
     NUVEC *point;
-    u32 aligned_start;
+    VARIPTR cursor;
     i32 failed = 0;
-    aligned_start = (buffer->addr + 3) & ~3u;
+    cursor.addr = (buffer->addr + 3) & ~3u;
     splineStore = (NUGSPLINE *)buffer->void_ptr;
-    buffer->addr = aligned_start;
+    buffer->addr = cursor.addr;
     EdFileSetMedia(1);
     if (EdFileOpen(path, 0)) {
         check_length = NuStrLen(EDSPLINE_FILECHECK);
@@ -51,12 +50,15 @@ i32 LoadEditorSplines(char *path, VARIPTR *buffer, VARIPTR *end) {
         EdFileReadInt();
         count = EdFileReadInt();
         points = EdFileReadInt();
-        names = (char *)((aligned_start + count * sizeof(NUGSPLINE) + 3) & ~3u);
+        cursor.addr = (cursor.addr + count * sizeof(NUGSPLINE) + 3) & ~3u;
+        names = cursor.char_ptr;
         string_bytes = EdFileReadInt();
-        name_end = names + string_bytes;
-        point_cursor = (NUVEC *)(((u32)name_end + 3) & ~3u);
-        data_end = point_cursor + points;
-        if ((u32)data_end > end->addr) {
+        cursor.char_ptr += string_bytes;
+        name_end = cursor.char_ptr;
+        cursor.addr = (cursor.addr + 3) & ~3u;
+        point_cursor = (NUVEC *)cursor.void_ptr;
+        cursor.addr += points * sizeof(NUVEC);
+        if (cursor.addr > end->addr) {
             EdFileClose();
             splineStore = NULL;
             return 0;
@@ -85,7 +87,7 @@ i32 LoadEditorSplines(char *path, VARIPTR *buffer, VARIPTR *end) {
                 point->z = EdFileReadFloat();
             }
             point_cursor += splineStore[i].length;
-            if (point_cursor > data_end) {
+            if (point_cursor > cursor.void_ptr) {
                 EdFileClose();
                 splineStore = NULL;
                 failed = 1;
@@ -93,7 +95,7 @@ i32 LoadEditorSplines(char *path, VARIPTR *buffer, VARIPTR *end) {
             }
         }
         EdFileClose();
-        buffer->void_ptr = data_end;
+        buffer->void_ptr = cursor.void_ptr;
         numSplinesLoaded = count;
         return failed ? 0 : count;
     }

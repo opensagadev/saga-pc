@@ -70,6 +70,9 @@ source:
   uses it only conflicts with other values while that block runs; at function scope it conflicts with
   everything. When retail lets a temporary share its slot, declare it in the block
   (`CutSceneLocatorDebrisUpdate`).
+  Behind an early `return` there is no such block. If retail lets such a local share a parameter's home
+  with a temporary from before the guard, the source had an enclosing `if` with the locals inside
+  (`KillParts_SpeederBike`: `pitch` in the home of `params`).
   Two address-taken locals used in each of several sibling arms, whose slots retail swaps from one arm
   to the next, were declared in each arm's block: the copies share the two slots in the order of their
   last references (`edanimDoInput`: `special` and `position` per mode).

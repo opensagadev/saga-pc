@@ -540,6 +540,7 @@ void ZipUp_MoveCode(GAMEOBJECT *object, i32 special_pressed) {
                 f32 normalized_time;
                 f64 phase;
                 i32 swing_pitch;
+                f32 pitch_adjustment;
 
                 axis = NuAtan2D(zipup->rider_start_offset.x, zipup->rider_start_offset.z);
                 NuVecSub(&end_offset, destination, hook);
@@ -556,7 +557,8 @@ void ZipUp_MoveCode(GAMEOBJECT *object, i32 special_pressed) {
                 NuVecRotateY(&offset, &offset, (u16)-axis);
                 normalized_time = object->player.context_timer / ZipUpSwingDuration;
                 phase = normalized_time * 32768.0;
-                swing_pitch = (i32)((1.0f - (NU_SIN_LUT((i32)(phase + 16384.0)) + 1.0f) * 0.5) * zipup->pitch_adjustment);
+                pitch_adjustment = zipup->pitch_adjustment;
+                swing_pitch = (i32)((1.0f - (NU_SIN_LUT((i32)(phase + 16384.0)) + 1.0f) * 0.5) * pitch_adjustment);
                 NuVecRotateX(&zipup->rider_target_position, &offset, swing_pitch);
                 NuVecRotateY(&zipup->rider_target_position, &zipup->rider_target_position, axis);
                 zipup->rider_target_position.y *= 1.0f - (1.0f - NuTrigTable[0x1000]) * NU_SIN_LUT((i32)phase);
@@ -1189,31 +1191,32 @@ void DrawRopeSingle(NUVEC *start, NUVEC *end, float amount, NUMTL *material, flo
     }
     step = ROPELEN * spacing;
     position = v000;
-    size = v000;
     rotation = 0;
+    size = v000;
     segment_count = (i32)(length / step);
     position.y = 0.0f;
     segment_index = 0;
     while (position.y < length) {
         f32 magnitude;
-
-        if (ZipUpRopeModulation == 1 && segment_count > 0) {
-            f32 fraction;
-            i32 angle;
-
-            fraction = (f32)(1.0 - (f64)segment_index / segment_count);
-            angle = (i32)(fraction * 16384.0 + 49152.0 + 16384.0);
-            magnitude = scale * NuTrigTable[(angle >> 1) & 0x7fff];
+        if (ZipUpRopeModulation == 1) {
+            if (segment_count > 0) {
+                f32 fraction = (f32)(1.0 - (f64)segment_index / segment_count);
+                magnitude = scale * NuTrigTable[((i32)(fraction * 16384.0 + 49152.0 + 16384.0) >> 1) & 0x7fff];
+            } else {
+                magnitude = scale;
+            }
         } else {
             magnitude = scale;
         }
         if (time <= grow_time) {
-            i32 angle;
-
-            angle = (i32)((1.0f / grow_time * time) * 16384.0f + 32768.0f + 16384.0f);
-            magnitude = (1.0f + NuTrigTable[(angle >> 1) & 0x7fff]) * magnitude;
+            size.x = (1.0f + NuTrigTable[((i32)((1.0f / grow_time * time) * 16384.0f + 32768.0f + 16384.0f) >> 1) & 0x7fff]) * magnitude;
+            size.y = (1.0f + NuTrigTable[((i32)((1.0f / grow_time * time) * 16384.0f + 32768.0f + 16384.0f) >> 1) & 0x7fff]) * magnitude;
+            size.z = (1.0f + NuTrigTable[((i32)((1.0f / grow_time * time) * 16384.0f + 32768.0f + 16384.0f) >> 1) & 0x7fff]) * magnitude;
+        } else {
+            size.x = magnitude;
+            size.y = magnitude;
+            size.z = magnitude;
         }
-        size.x = size.y = size.z = magnitude;
         rotation = (u16)(rotation + 0x5555);
         NuMtxSetScale(&matrix, &size);
         NuMtxTranslate(&matrix, &position);

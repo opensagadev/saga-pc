@@ -72,10 +72,21 @@ typedef struct bolt_s {         // size 0x138
     f32 floor_height;           // 0x0e4
     f32 reflection_height;      // 0x0e8
     f32 acceleration_y;         // 0x0ec
-    u32 flags;                  // 0x0f0
-    u16 surface_x_rotation;     // 0x0f4
-    u16 surface_z_rotation;     // 0x0f6
-    u16 hit_flags;              // 0x0f8
+
+    union { // size 0x4
+        u32 flags;
+
+        struct {                    // size 0x4
+            u32 : 9;                // 0x0f0:0
+            u32 single_point : 1;   // 0x0f0:9 the collision points are the position alone, not a line along the bolt
+            u32 : 2;                // 0x0f0:10
+            u32 faces_velocity : 1; // 0x0f0:12 turned along the velocity whenever it changes
+        };
+    }; // 0x0f0
+
+    u16 surface_x_rotation; // 0x0f4
+    u16 surface_z_rotation; // 0x0f6
+    u16 hit_flags;          // 0x0f8
 
     union { // size 0x2
         i16 hit_platform;
@@ -90,7 +101,6 @@ typedef struct bolt_s {         // size 0x138
     u8 index;                    // 0x103
     i8 impact_surface;           // 0x104
     i8 owner_surface;            // 0x105
-    u16 unknown_106;             // 0x106
     NUVEC bounds_min;            // 0x108
     NUVEC bounds_max;            // 0x114
     NUVEC hit_normal;            // 0x120

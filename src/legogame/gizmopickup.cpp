@@ -170,39 +170,36 @@ void PowerUp_Update(GAMEOBJECT *object) {
 }
 
 void Pup_CollectCharKit(WORLDINFO *world, GIZMOPICKUP *pickup, i32 type, GAMEOBJECT *object, i32 flags) {
-    NUVEC target;
-    ADD_GAME_MESSAGE message;
-    GAME_MESSAGE *queued;
-    LEVEL_OBJECT_RUNTIME *objects;
     NewBuzz(object->player.pad->bound_pad, 0.2f, 0);
     AddGameDebris(WORLD->game_debris_sys, 0x13, &pickup->position);
-    objects = WORLD->level_objects;
-    if (objects[0xcf].active == 0) {
-        return;
-    }
-    target.x = KITPOSX;
-    target.y = KITPOSY + PANEL_MINIKITY;
-    target.z = 1.0f;
-    message = AddGameMsg_Default;
-    message.position = &pickup->position;
-    message.target_position = &target;
-    message.scale = AreaPickupScale;
-    message.target_scale = PANEL_MINIKITSCALE;
-    message.flags = GAMEMSG_WORLD_POSITION | GAMEMSG_WORLD_SCALE | GAMEMSG_DRAW_MOVE | GAMEMSG_DRAW_SCALE | GAMEMSG_EASE_IN | GAMEMSG_KEEP |
-                    GAMEMSG_OBJECT_NO_ALPHA;
-    message.duration = 1.0f;
-    message.icon = 0xcf;
-    message.special = &objects[0xcf].special;
-    message.tick_fn = MiniKit_GameMsg_Update;
-    message.end_fn = MiniKit_GameMsg_End;
-    message.allow_temporary = 1;
-    queued = AddGameMsg(&message);
-    if (queued != NULL) {
-        queued->target_is_coin_total = 6;
-    }
-    DrawMiniKitTime = 2.0f;
-    if (AreaGlobals.challenge_minikits < 10) {
-        ++AreaGlobals.challenge_minikits;
+    if (WORLD->level_objects[0xcf].active != 0) {
+        NUVEC target;
+        ADD_GAME_MESSAGE message;
+        GAME_MESSAGE *queued;
+        target.x = KITPOSX;
+        target.y = KITPOSY + PANEL_MINIKITY;
+        target.z = 1.0f;
+        message = AddGameMsg_Default;
+        message.position = &pickup->position;
+        message.target_position = &target;
+        message.scale = AreaPickupScale;
+        message.target_scale = PANEL_MINIKITSCALE;
+        message.flags = GAMEMSG_WORLD_POSITION | GAMEMSG_WORLD_SCALE | GAMEMSG_DRAW_MOVE | GAMEMSG_DRAW_SCALE | GAMEMSG_EASE_IN |
+                        GAMEMSG_KEEP | GAMEMSG_OBJECT_NO_ALPHA;
+        message.duration = 1.0f;
+        message.icon = 0xcf;
+        message.special = &WORLD->level_objects[0xcf].special;
+        message.tick_fn = MiniKit_GameMsg_Update;
+        message.end_fn = MiniKit_GameMsg_End;
+        message.allow_temporary = 1;
+        queued = AddGameMsg(&message);
+        if (queued != NULL) {
+            queued->target_is_coin_total = 6;
+        }
+        DrawMiniKitTime = 2.0f;
+        if (AreaGlobals.challenge_minikits < 10) {
+            ++AreaGlobals.challenge_minikits;
+        }
     }
 }
 
