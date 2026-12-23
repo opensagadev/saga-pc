@@ -16,6 +16,9 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 extern "C" void SupportallNuError(void) {
 }
 
+memorymanager_s::memorymanager_s() : start_anchor(NULL), end_anchor(NULL), allocated_bytes(0), size(0) {
+}
+
 /* ThingManager's unit. */
 
 /* A set flag bit switches the action off. */
@@ -59,7 +62,7 @@ extern "C" {
 /* Editor "Timings" menu: per-pass time bars, globally or per thing. */
 static eduimenu_s *edTimingMenu = NULL;
 extern "C" {
-    MEMORYMANAGER theMemoryManager = {0};
+    MEMORYMANAGER theMemoryManager;
 }
 static u32 EdAttr[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
 
