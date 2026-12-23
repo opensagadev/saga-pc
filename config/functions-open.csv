@@ -276,7 +276,7 @@ address,name,tried,lead
 0x005a51f0,MoveBlocksOverBlock,,
 0x005a5bd0,UpdatePushBlocks,,
 0x005a70e0,?PushBlock_GetOutput@@YAHPAUpushblock_s@@H@Z,,
-0x005a7120,?GizPush_GetOutput@@YAHPAUgizmo_s@@HH@Z,,
+0x005a7120,?GizPush_GetOutput@@YAHPAUgizmo_s@@HH@Z,both arms as if (...) return 1 with one return 0 after: 97.39 to 81.52; each arm with its own return 0 / return 1: 52.57,"One instruction: retail ends the bit-test arm with je to the first arm's xor eax, eax / pop / ret and falls into its own mov eax, 1; ours ends it with jmp back to the first arm's jne (the shared test-and-branch). VC8 cross-jumps the conditional jump in ours, not in retail"
 0x005a7a00,GizmoPushBlockInitAndReset,,
 0x005a9d40,UpdateMiniSnowTroopers,,
 0x005aa7f0,DrawMiniSnowTroopers,,
@@ -284,7 +284,7 @@ address,name,tried,lead
 0x005b1ee0,LoadEditorSplines,,"Registers and loop layout: retail turns the names register into name_end (add esi, eax, spilled to [esp+0x28]) and keeps names only in its stack home, reloading it inside the outer loop; ours keeps names in esi (reloaded at the loop head) and name_end in eax. Ours also aligns the outer loop head (jmp over padding) where retail aligns only the inner name loop. Probably one priority difference between names and name_end"
 0x005b2380,Movies_ConfigureList,"MovieList = destination instead of buffer->char_ptr: group C to D, 99.07 to 97.53 (retail mov edi, eax before the buffer store), kept; destination aligned first and stored back: ebp/esi swap, 87.84; MovieCount = 0 before MovieList: 96.05","Only the push of the parser for NuFParGetLine differs: retail pushes esi between mov edi, eax and the buffer->addr store, ours after the store. Scheduling around the first call argument"
 0x005b65a0,NuMtxAlignZ,,
-0x005c0530,NuMtxMulnVU0,,
+0x005c0530,NuMtxMulnVU0,,"Retail calls NuMtxMul and returns (push x3 / call / add esp, 0Ch / ret); ours tail-jumps (jmp _NuMtxMul). Something in retail stops the tail call: a callee prototype that differs from the definition (another argument count or variadic), or a return value"
 0x005c13c0,RenderPostASin,,"x87 order: retail loads the double -1.0 of the unknown_b MAX above the jne of the inner MIN and reuses it from the stack (fld st(3) / fcomp st(1)), ours loads it inside the MAX (fld qword / fcom / fstp). lessons on literal use counts: the hoist wants more uses of that double -1.0 before arms merge, e.g. the clamp written as two statements as unknown_c is, with -1.0 in both"
 0x005c1880,@NuQuatMulAligned@12,,
 0x005c3da0,PostBlur7x7High,,
@@ -401,7 +401,7 @@ address,name,tried,lead
 0x006160b0,?ConstructObject@NetworkObjectManager@@QAEXPAUNetworkObject@@PAUNetPeerPush@1@@Z,,
 0x00616230,?Push@NetworkObjectManager@@QAEHPBUNetworkObject@@PAVNetReplicator@@AAUReplicatorData@@PAUNetPeerPush@1@@Z,,
 0x006165f0,?Receive@NetworkObjectManager@@UAEXUNETMESSAGE@@EABVV2Peer@@@Z,,
-0x00617790,??1FtpFileArray@@QAE@XZ,,
+0x00617790,??1FtpFileArray@@QAE@XZ,,"Retail (called from ~NetFtpManager and its deleting destructor) holds only the close loop, no element destructors; ours adds a 32-element ~NETMESSAGE loop (mov edi, 31 / jns). FtpFile::Update in retail inlines the temporary's ~NETMESSAGE, so NETMESSAGE keeps its destructor: the array holds raw storage (a fixed container of 32 FtpFile slots as bytes, with ItemsBegin/ItemsEnd casting), not FtpFile items[32]"
 0x00619a40,eduicbRenderCheck,"i32 points[12] (retail frame 0x38 has 8 unused bytes above the ten used ints): distance 1 to 0, 86.85 to 86.90, kept","Registers only now: retail keeps middle_y in the points[1] slot early and reloads width from its home (mov edi [esp+0x64]) where ours uses edx, and places add esp 0xc after the lea chain"
 0x0061a8c0,eduiGradPickRead,,
 0x0061b470,eduicbRenderColourPick,,
