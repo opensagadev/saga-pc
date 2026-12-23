@@ -14053,15 +14053,16 @@ extern "C" {
             items = material->display_list->mtl_item;
             found = 1;
             if (scene->sort_pris[sort_index].items == items) {
-                scene->sort_pris[sort_index].items = (NUDISPLAYLISTITEM *)items[PCMaterialLinkItemIndex].next;
+                scene->sort_pris[sort_index].items = (NUDISPLAYLISTITEM *)Nu3dIncludesItemGetNext(&items[PCMaterialLinkItemIndex]);
             } else {
                 count = scene->sort_pris[sort_index].nmtls;
                 found = 0;
                 for (i = 0; i < count; ++i) {
                     NUDISPLAYLISTITEM *previous =
                         (scene->display_materials[scene->sort_pris[sort_index].mtl_first + i])->display_list->mtl_item;
-                    if (previous[PCMaterialLinkItemIndex].next == items) {
-                        previous[PCMaterialLinkItemIndex].next = items[PCMaterialLinkItemIndex].next;
+                    if (Nu3dIncludesItemGetNext(&previous[PCMaterialLinkItemIndex]) == items) {
+                        Nu3dIncludesItemSetNext(&previous[PCMaterialLinkItemIndex],
+                                                Nu3dIncludesItemGetNext(&items[PCMaterialLinkItemIndex]));
                         found = 1;
                         break;
                     }
@@ -14193,15 +14194,12 @@ extern "C" {
                     scene->display_materials[insert - 1]->sort_layer * 131072 + scene->display_materials[insert - 1]->sort_priority ==
                         key) {
                     NUDISPLAYLISTITEM *anchor = (scene->display_materials[insert - 1])->display_list->mtl_item;
-                    items[PCMaterialLinkItemIndex].type = NUDLIST_NEXT;
-                    items[PCMaterialLinkItemIndex].next = anchor[PCMaterialLinkItemIndex].next;
-                    items[PCMaterialLinkItemIndex].id = NUDLISTITEM_JUMP;
-                    anchor[PCMaterialLinkItemIndex].next = items;
+                    Nu3dIncludesItemInit(&items[PCMaterialLinkItemIndex], NUDLIST_NEXT, NUDLISTITEM_JUMP,
+                                         Nu3dIncludesItemGetNext(&anchor[PCMaterialLinkItemIndex]));
+                    Nu3dIncludesItemSetNext(&anchor[PCMaterialLinkItemIndex], items);
                 } else {
-                    NUDISPLAYLISTITEM *head = scene->sort_pris[sort_index].items;
-                    items[PCMaterialLinkItemIndex].type = NUDLIST_NEXT;
-                    items[PCMaterialLinkItemIndex].next = head;
-                    items[PCMaterialLinkItemIndex].id = NUDLISTITEM_JUMP;
+                    Nu3dIncludesItemInit(&items[PCMaterialLinkItemIndex], NUDLIST_NEXT, NUDLISTITEM_JUMP,
+                                         scene->sort_pris[sort_index].items);
                     scene->sort_pris[sort_index].items = items;
                 }
             } else {
