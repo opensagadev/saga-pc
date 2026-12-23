@@ -12532,31 +12532,33 @@ i32 StateAnimEvaluate2(STATE_ANIM *state, u8 *index, u8 *value, f32 frame) {
 extern "C" {
 
     i32 StateAnimEvaluate(STATE_ANIM *state, u8 *index, u8 *value, f32 frame) {
-        u8 next = *index;
         i32 changed = 0;
 
-        if (*index < state->count && frame >= state->times[*index]) {
-            do {
+        if (*index < state->count) {
+            while (state->times[*index] <= frame) {
                 *value = state->values[*index];
-                ++*index;
+                *index += 1;
                 changed = 1;
-            } while (*index < state->count && frame >= state->times[*index]);
-            return changed;
-        }
-        if (next == 0 || !(state->times[next - 1] > frame)) {
-            return 0;
-        }
-        do {
-            *index = --next;
-            if (next != 0) {
-                *value = state->values[next - 1];
-            } else {
-                PCSpecialEmptyHandler();
-                *value = state->values[0];
+                if (*index >= state->count) {
+                    break;
+                }
             }
-            next = *index;
-            changed = 1;
-        } while (next != 0 && state->times[next - 1] > frame);
+        }
+        if (changed == 0 && *index != 0) {
+            while (state->times[*index - 1] > frame) {
+                *index -= 1;
+                if (*index != 0) {
+                    *value = state->values[*index - 1];
+                } else {
+                    PCSpecialEmptyHandler();
+                    *value = state->values[0];
+                }
+                changed = 1;
+                if (*index == 0) {
+                    break;
+                }
+            }
+        }
         return changed;
     }
 }
