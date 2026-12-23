@@ -207,6 +207,11 @@ REVIEW = {
                    "set) sits between gizmo and characters; Batman legoapi/contexts.cpp holds only those ids"),
     0x55b1a0: dict(name="characters", conf="high", why="second vector-set copy; pairs with the characters constant set"),
     0x56cdb0: dict(name="guidelines", conf="medium", why="marker at 0x56cd80; Android guidelines; Batman has none"),
+    0x56dfc0: dict(name="xboxlive", conf="low",
+                   why="a lone vector-set copy whose .data is only a bad_alloc pointer and one constant set, between "
+                   "tubes and cheats: a unit whose code is compiled out on PC; the name is a guess, Batman "
+                   "legoapi/xboxlive.cpp is the one legoapi file of the siblings that a PC build would empty"),
+    0x56dfe0: dict(name="cheats", conf="high", why="second vector-set copy; pairs with the cheats constant set"),
     0x5925c0: dict(name="customiser", conf="medium", why="marker; TCS only; Android customiser.c"),
     0x5950e0: dict(name="lighting", conf="medium",
                    why="a bare RET after Collection_Draw opens it; lighting code inlines PC_SPECIAL_SHADOW_LIGHT::BeginCapture "

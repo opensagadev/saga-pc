@@ -5396,8 +5396,8 @@ address,symbol,size,ctype
 0x0056db40,_ObjInTube,64,i32 __cdecl (GAMEOBJECT *)
 0x56db80,?Tubes_Update@@YAXPAX0M@Z,786,
 0x56dea0,_Tubes_RegisterGizmo,283,
-0x56dfc0,legoapi/cheats.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x56dfe0,_fun_0056dfe0,28,
+0x56dfc0,legoapi/xboxlive.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
+0x56dfe0,legoapi/cheats.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x0056e000,_Cheats_Init,45,void __cdecl (CHEAT *)
 0x0056e030,_Cheat_FindByName,69,i32 __cdecl (char *)
 0x56e080,_Cheats_SetFlags,107,void __cdecl(void)
@@ -39311,13 +39311,13 @@ address,symbol,size,ctype
 0x803230,legoapi/tubes.cpp:_VuVec_Zero,16,const VuVec
 0x803240,_TubeGizmoName,4,const char *
 0x803244,_dat_00803244,12,u8[12]
-0x803250,_dat_00803250,4,const char *
-0x803260,_dat_00803260,16,f32[4]
-0x803270,_dat_00803270,16,f32[4]
-0x803280,_dat_00803280,16,f32[4]
-0x803290,_dat_00803290,16,f32[4]
-0x8032a0,_dat_008032a0,16,f32[4]
-0x8032b0,_dat_008032b0,16,f32[4]
+0x803250,legoapi/xboxlive.cpp:__bad_alloc_Message,4,const char *
+0x803260,legoapi/xboxlive.cpp:_VuVec_X,16,const VuVec
+0x803270,legoapi/xboxlive.cpp:_VuVec_Y,16,const VuVec
+0x803280,legoapi/xboxlive.cpp:_VuVec_Z,16,const VuVec
+0x803290,legoapi/xboxlive.cpp:_VuVec_Up,16,const VuVec
+0x8032a0,legoapi/xboxlive.cpp:_VuVec_Down,16,const VuVec
+0x8032b0,legoapi/xboxlive.cpp:_VuVec_Zero,16,const VuVec
 0x8032c0,legoapi/cheats.cpp:__bad_alloc_Message,4,const char *
 0x008032c4,_CheatSystemPtr,4,CHEATSYSTEM *
 0x8032c8,_CHEAT_POWERUPTIME,4,f32
