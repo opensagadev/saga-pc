@@ -111,6 +111,20 @@ merged afterwards (both forms end in one `call` and one store), so the reload is
 (`NuQFntDuplicate`, exact by this). Separate pushes in each arm are the other mark of two calls in an
 `if`/`else`; a ternary argument becomes one selected value.
 
+## A field loaded twice in one block, with no store to it in between
+
+Late in a function with many different fields the compiler stops sharing loads: `movzx eax, [esi+58h]` /
+`movzx ecx, [esi+58h]` for two reads that a small function does with one load and a `mov`. What counts is the
+number of **different addresses reached through a pointer** (`object + offset`) in the whole function. More
+references to one address, globals, address-only expressions and constants do not count, and a structure copy
+counts far less than its members. Measured on `ResetPlayer` with dead extra reads in a scratch copy: from 47
+extra addresses on, a store near the end of the function (`flags_1f8`) moves to another place in the schedule,
+and from about 58 on the second table index loads `facing_angle` again. The place of the extra reads in the
+function does not matter. `MovePlayer_DIRECTIONAL` loads `movement_facing_angle` twice from the plain source, probably for
+the same reason. So do not look for a spelling of the two reads: a double load on the original's side alone
+suggests that the original named more fields than ours. `ResetPlayer` is still open: which fields is not known, and
+with the extra reads the second load stays behind the first store, where the original has it in front.
+
 ## An argument read before the other arguments of an inlined helper
 
 The arguments of an inlined helper are evaluated in the order of the source expressions. Retail reading
