@@ -1109,8 +1109,8 @@ void MoveGameCamera(GAMECAMERA *camera) {
     }
     if (camera->reset_blend != 0) {
         camera->blend_destination_position = position;
-        camera->blend_destination_target = target;
         camera->reset_blend = 0;
+        camera->blend_destination_target = target;
     }
     if (camera->blend_time < camera->blend_duration) {
         if (camera->blend_curve > 0.0f) {
