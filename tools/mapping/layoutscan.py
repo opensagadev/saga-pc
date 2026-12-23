@@ -71,8 +71,8 @@ COLUMNS = ("start", "end", "compiland", "inner_file", "language", "evidence", "c
 # where a retail or Mac `__FILE__` path proves it.
 AREAS = [
     (0x401000, 0x401870, "legogame", "saga\\ (project dir; Mac 1.0: saga/pcbatman.cpp)"),
-    (0x401870, 0x4eeae0, "legogame", "game library, files in alphabetical order"),
-    (0x4eeae0, 0x4fff00, "nu2api", "nu2api.saga\\nucore"),
+    (0x401870, 0x4eeaf0, "legogame", "game library, files in alphabetical order"),
+    (0x4eeaf0, 0x4fff00, "nu2api", "nu2api.saga\\nucore"),
     (0x4fff00, 0x508f30, "nu2api", "nu2api.saga\\gamelib (PS2 sibling dump: gamelib\\gcutscn.c)"),
     (0x508f30, 0x53d130, "gameapi", "gameapi.saga\\gui\\gamemenu, gameapi.saga\\ai\\aisys"),
     (0x53d130, 0x53db50, "gamelib/net", "network library (C++)"),
@@ -170,7 +170,11 @@ REVIEW = {
     0x4e5eb0: dict(name="episodeV", conf="medium",
                    why="RET marker, then AsteroidMtxSetRotateXYZ and EpisodeVVuVecMake, which only episodeV code calls; Android episodeV.c"),
     0x4e9f30: dict(name="episodeVI", conf="medium", why="no marker; Android episodeVI.c"),
-    0x4eeae0: dict(name=None, why="marker; DrawRopeCurved (Batman legoapi utilities) and Win32 imports thunks"),
+    0x4ee950: dict(name="fairgroundbad", conf="high",
+                   why="a vector-set copy, then FairgroundbadA_Init, _Update and _Draw; its .data is a bad_alloc "
+                   "pointer and one constant set; Batman legogame/fairgroundbad.cpp holds the same three functions"),
+    0x4eeae0: dict(name="fairgroundbad", join=True, why="FairgroundbadA_Draw, an empty function; continues 0x4ee950"),
+    0x4eeaf0: dict(name=None, why="marker; DrawRopeCurved (Batman legoapi utilities) and Win32 imports thunks"),
     0x4ef6e0: dict(name="nucore_includes", conf="high",
                    why="Batman nucore_includes.cpp; retail numem.c, nufile.c, numemblk.c, nupad.cpp inside"),
     0x4fe630: dict(name="nucore_pc_includes", conf="medium",

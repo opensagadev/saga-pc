@@ -2884,7 +2884,7 @@ address,symbol,size,ctype
 0x004ee3a0,_EndorBattleA_Update,140,void __cdecl(WORLDINFO *)
 0x4ee430,_DeathStar2BattleFire_Init,142,
 0x004ee4c0,_DeathStar2BattleFire_Update,1154,void __cdecl (WORLDINFO *)
-0x4ee950,_fun_004ee950,28,
+0x4ee950,legogame/fairgroundbad.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x004ee970,_FairgroundbadA_Init,30,void __cdecl(WORLDINFO *)
 0x004ee990,_FairgroundbadA_Update,327,void __cdecl(WORLDINFO *)
 0x004eeae0,_FairgroundbadA_Draw,1,void __cdecl(WORLDINFO *)
@@ -38669,13 +38669,13 @@ address,symbol,size,ctype
 0x800354,_SarlaccDiscoRadius,4,f32
 0x800358,_EndorBattleAPartTime,4,f32
 0x80035c,_EndorBattleAPartTimer,4,f32
-0x800360,_dat_00800360,4,const char *
-0x800370,_dat_00800370,16,f32[4]
-0x800380,_dat_00800380,16,f32[4]
-0x800390,_dat_00800390,16,f32[4]
-0x8003a0,_dat_008003a0,16,f32[4]
-0x8003b0,_dat_008003b0,16,f32[4]
-0x8003c0,_dat_008003c0,16,f32[4]
+0x800360,legogame/fairgroundbad.cpp:__bad_alloc_Message,4,const char *
+0x800370,legogame/fairgroundbad.cpp:_VuVec_X,16,const VuVec
+0x800380,legogame/fairgroundbad.cpp:_VuVec_Y,16,const VuVec
+0x800390,legogame/fairgroundbad.cpp:_VuVec_Z,16,const VuVec
+0x8003a0,legogame/fairgroundbad.cpp:_VuVec_Up,16,const VuVec
+0x8003b0,legogame/fairgroundbad.cpp:_VuVec_Down,16,const VuVec
+0x8003c0,legogame/fairgroundbad.cpp:_VuVec_Zero,16,const VuVec
 0x8003d0,legoapi/rope.cpp:__bad_alloc_Message,4,const char *
 0x8003e0,legoapi/rope.cpp:_VuVec_X,16,const VuVec
 0x8003f0,legoapi/rope.cpp:_VuVec_Y,16,const VuVec

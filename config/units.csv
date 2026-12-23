@@ -72,8 +72,9 @@ start,end,unit,inner_files,area,evidence,confidence,marker,functions,bytes,imple
 0x4e2cd0,0x4e4a3c,src/legogame/episodeIII.cpp,,legogame,marker+review,medium,,44,7122,7122,7122,0,0,legogame/episodeIII.cpp:7094 legogame/episodeIV.cpp:28
 0x4e4a40,0x4e5eac,src/legogame/episodeIV.cpp,,legogame,review,medium,,35,4970,4970,4505,22,0,legogame/episodeIV.cpp:4970
 0x4e5eb0,0x4e9f2c,src/legogame/episodeV.cpp,,legogame,review,medium,,82,15908,15908,14684,84,0,legogame/episodeV.cpp:15880 legogame/episodeVI.cpp:28
-0x4e9f30,0x4eead7,src/legogame/episodeVI.cpp,,legogame,review,medium,,46,19089,19061,14604,374,0,legogame/episodeVI.cpp:19061
-0x4eeae0,0x4eed91,src/nu2api/?0x4eeae0,,nu2api,marker+review+android,none,ret 28,3,670,670,670,0,0,legoapi/rope.cpp:669 legoapi/episodeVI.c:1
+0x4e9f30,0x4ee942,src/legogame/episodeVI.cpp,,legogame,review,medium,,43,18704,18704,14247,374,0,legogame/episodeVI.cpp:18704
+0x4ee950,0x4eeae1,src/legogame/fairgroundbad.cpp,,legogame,batman+review,high,28,4,386,386,386,0,0,legogame/fairgroundbad.cpp:386
+0x4eeaf0,0x4eed91,src/nu2api/?0x4eeaf0,,nu2api,marker+review+android,none,28,2,669,669,669,0,0,legoapi/rope.cpp:669
 0x4eeda0,0x4ef6d6,src/nu2api/?0x4eeda0,,nu2api,android,none,,19,2163,2163,2163,0,0,nu2api/nualloc.c:2069 nu2api/nucore_includes.c:93 nu2api/nudebug.c:1
 0x4ef6e0,0x4fe623,src/nu2api/nucore_includes.c,numem.c ? nufile.c nufilepak_gen.cpp nufpar_gen.cpp numemblk.c numemhi_gen.cpp ? nuqt_gen.cpp ? VirtualStackAllocator_gen.cpp ? rnc_gen.cpp nutime_gen.cpp ? nuapi_gen.cpp nupad.cpp nuptrblock_gen.cpp nuvideo_gen.cpp nuonline_gen.cpp nurdpi_gen.cpp ? maketree.c ? nufiledecode_gen.cpp ? nufile.c ? huffdecode.c nupad.cpp nufile.c ?,nu2api,review,high,,461,57615,57615,54412,1765,0,nu2api/nucore_includes.c:57613 nu2api/nudebug.c:2
 0x4fe630,0x4ffef4,src/nu2api/nucore_pc_includes.cpp,nuerror_pc.cpp nuonline_pc.cpp nuerror_gen.cpp nuvideo_pc.cpp bgproc_pc.cpp ? nuthread.cpp nufile_pc.c nudir_gen.cpp nufile_pc.c ?,nu2api,batman+file+marker+review,medium,,82,5674,5674,5674,0,0,nu2api/nucore_pc_includes.cpp:5674
