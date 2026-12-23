@@ -754,8 +754,9 @@ extern "C" void UpdatePushBlocks(void *world_ptr, void *, f32) {
                 }
             }
         }
-        if (p->flag_006 == 0 && (((p->packed_state_flags & 2u) != 0 && p->flag_000 == 0) || p->snap_origin.x != p->position->x ||
-                                 p->snap_origin.z != p->position->z)) {
+        NUVEC *position = p->position;
+        if (p->flag_006 == 0 && (((p->packed_state_flags & 2u) != 0 && p->flag_000 == 0) || p->snap_origin.x != position->x ||
+                                 p->snap_origin.z != position->z)) {
             p->velocity.x = p->velocity.z = p->target_velocity.x = p->target_velocity.z = 0.0f;
         }
         if (p->flag_000 == 0 && (p->packed_state_flags & 8u) == 0 && p->flag_006 == 0) {
