@@ -227,6 +227,12 @@ whose loads are hoisted into the same block go from the last parameter to the fi
   through it loses `pressure x weight`. `GameObjectStuffAfterAnimation`: the blade state (84) had to go
   behind the combo branch (80); with the mask split into its three flags it does, and the function is
   exact. Look for a raw mask of several flags, each set or tested alone elsewhere, near the pair.
+- **One shared loop step in the code can be a step in every arm of the source.** `if (reject) { ++index;
+  ++light; continue; }` for each of four tests, with the same two steps at the end of a `while` body, is
+  merged into one step, but each copy is counted first: `index` (224) had to be coloured before the byte
+  pointer (416). `IndexLights` is exact with it; the `for` header, one joined test, and `continue` guards
+  under a `for` header all leave the registers wrong. In a line listing of an older build, tests that stand
+  five lines apart with a step in between show this form.
 - **A parameter is one lifetime per group of uses**, unless the function is `static`
   ([Where a parameter is loaded](#where-a-parameter-is-loaded-round-75)). A parameter used only
   inside a loop is loaded in front of that loop and does not exist before it; used in two loops that

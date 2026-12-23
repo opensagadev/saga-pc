@@ -566,6 +566,11 @@ A rotated loop has one bottom test. Two backward `jmp top` come from an **unrota
   compiler can fold; only the first conjunct of `a && b` moves to the bottom. A top test with a
   backward `jmp` means the condition was not a plain leading test (`a || b`, `?:`, an inlined function
   with its own control flow, or a leading conjunct removed later as invariant).
+- **A label padded to 16 bytes (`lea esp, [esp]`, `lea ecx, [ecx]`) that no backward jump reaches** marks a loop
+  the optimiser removed late. A loop under `if (swap && size > 1)` with `size` a local constant 1 leaves such a pad
+  in `ObjectCall`; an empty loop, `do { } while (0)`, `for (;;) { ...; break; }` and a one-trip loop leave none.
+  Only pads of up to 7 bytes were seen, so other copies of the same label can lack one. Open: the end of
+  `PrependByte` in `ObjectCall` and `ObjectOwnerCall`, the second lost-temple test in `MakeFreePlayModelList`.
 - Both back edges jumping to the same loop top with no second loop header is one loop that returns from
   inside, not two nested `do while` loops (`NuQFntFindGlyphStart32` and its three siblings, which also
   made their callers exact).
