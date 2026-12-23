@@ -55,7 +55,7 @@ typedef struct nulgtvertex_s { // size 0x18
         NUVEC position;
     }; // 0x00
 
-    u32 colour; // 0x0c
+    i32 colour; // 0x0c
     f32 u;      // 0x10
     f32 v;      // 0x14
 } NULGTVERTEX;

@@ -1206,13 +1206,13 @@ extern "C" {
 // nurndr's own copy of the colour packer: retail inlines it into every nurndr primitive while nuqfnt calls the
 // shared one above out of line.
 static void NuRndrPrimSetColourLocal(i32 colour) {
-    i32 converted;
     if (NuPrimNeedsOverbrightening != 0) {
-        converted = ((colour & 0xff) << 16) + ((colour >> 16) & 0xff) + (colour & 0xff00) + (colour & 0xff000000);
+        NuPrimStreamBufferPointer->vertex_ptr->colour =
+            ((colour & 0xff) << 16) + ((colour >> 16) & 0xff) + (colour & 0xff00) + (colour & 0xff000000);
     } else {
-        converted = ((colour & 0xfe) << 15) + ((colour >> 1) & 0x7f00) + ((colour >> 17) & 0x7f) + (colour & 0xff000000);
+        NuPrimStreamBufferPointer->vertex_ptr->colour =
+            ((colour & 0xfe) << 15) + ((colour >> 1) & 0x7f00) + ((colour >> 17) & 0x7f) + (colour & 0xff000000);
     }
-    NuPrimStreamBufferPointer->vertex_ptr->colour = converted;
 }
 
 extern "C" {
@@ -13378,8 +13378,8 @@ void NuRndrSphereMtx(NUMTX *matrix, i32 colour, i32 segments, NUMTL *material) {
     f32 cos_y;
     f32 radius;
     f32 step = (f32)(65536.0 / segments);
-    NuPrim3DBegin(15, 5, material, matrix);
     longitude = 0.0f;
+    NuPrim3DBegin(15, 5, material, matrix);
     for (ring = 0; ring < segments / 2; ++ring, longitude += step) {
         sin_y = NuTrigTable[((i32)longitude >> 1) & 0x7fff];
         cos_y = NuTrigTable[((i32)(longitude + 16384.0) >> 1) & 0x7fff];
@@ -15411,8 +15411,8 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                                                 parameters->direction_near_scale);
                     }
                 }
-                NuRndrPrimSetColourLocal(((u32)128 << 24) | ((u32)NuPrim2DAddCLR(0, 255, brightness) << 16) |
-                                         ((u32)NuPrim2DAddCLR(0, 255, brightness) << 8) | (u32)NuPrim2DAddCLR(0, 255, brightness));
+                NuRndrPrimSetColourLocal((128 << 24) | (NuPrim2DAddCLR(0, 255, brightness) << 16) |
+                                         (NuPrim2DAddCLR(0, 255, brightness) << 8) | NuPrim2DAddCLR(0, 255, brightness));
                 NuPrim2DAddXYZ(x0, y0, 0.0f);
             }
             {
@@ -15445,8 +15445,8 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                                                 parameters->direction_near_scale);
                     }
                 }
-                NuRndrPrimSetColourLocal(((u32)128 << 24) | ((u32)NuPrim2DAddCLR(0, 255, brightness) << 16) |
-                                         ((u32)NuPrim2DAddCLR(0, 255, brightness) << 8) | (u32)NuPrim2DAddCLR(0, 255, brightness));
+                NuRndrPrimSetColourLocal((128 << 24) | (NuPrim2DAddCLR(0, 255, brightness) << 16) |
+                                         (NuPrim2DAddCLR(0, 255, brightness) << 8) | NuPrim2DAddCLR(0, 255, brightness));
                 NuPrim2DAddXYZ(x1, y0, 0.0f);
             }
             if (col != cols - 1) {
@@ -15481,8 +15481,8 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                                           parameters->direction_near_scale);
                         }
                     }
-                    NuRndrPrimSetColourLocal(((u32)128 << 24) | ((u32)NuPrim2DAddCLR(0, 255, brightness) << 16) |
-                                             ((u32)NuPrim2DAddCLR(0, 255, brightness) << 8) | (u32)NuPrim2DAddCLR(0, 255, brightness));
+                    NuRndrPrimSetColourLocal((128 << 24) | (NuPrim2DAddCLR(0, 255, brightness) << 16) |
+                                             (NuPrim2DAddCLR(0, 255, brightness) << 8) | NuPrim2DAddCLR(0, 255, brightness));
                     NuPrim2DAddXYZ(x0, y0, 0.0f);
                 }
                 {
@@ -15516,8 +15516,8 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                                           parameters->direction_near_scale);
                         }
                     }
-                    NuRndrPrimSetColourLocal(((u32)128 << 24) | ((u32)NuPrim2DAddCLR(0, 255, brightness) << 16) |
-                                             ((u32)NuPrim2DAddCLR(0, 255, brightness) << 8) | (u32)NuPrim2DAddCLR(0, 255, brightness));
+                    NuRndrPrimSetColourLocal((128 << 24) | (NuPrim2DAddCLR(0, 255, brightness) << 16) |
+                                             (NuPrim2DAddCLR(0, 255, brightness) << 8) | NuPrim2DAddCLR(0, 255, brightness));
                     NuPrim2DAddXYZ(x0, y1, 0.0f);
                 }
                 {
@@ -15551,8 +15551,8 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                                           parameters->direction_near_scale);
                         }
                     }
-                    NuRndrPrimSetColourLocal(((u32)128 << 24) | ((u32)NuPrim2DAddCLR(0, 255, brightness) << 16) |
-                                             ((u32)NuPrim2DAddCLR(0, 255, brightness) << 8) | (u32)NuPrim2DAddCLR(0, 255, brightness));
+                    NuRndrPrimSetColourLocal((128 << 24) | (NuPrim2DAddCLR(0, 255, brightness) << 16) |
+                                             (NuPrim2DAddCLR(0, 255, brightness) << 8) | NuPrim2DAddCLR(0, 255, brightness));
                     NuPrim2DAddXYZ(x1, y0, 0.0f);
                 }
                 {
@@ -15586,8 +15586,8 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                                           parameters->direction_near_scale);
                         }
                     }
-                    NuRndrPrimSetColourLocal(((u32)128 << 24) | ((u32)NuPrim2DAddCLR(0, 255, brightness) << 16) |
-                                             ((u32)NuPrim2DAddCLR(0, 255, brightness) << 8) | (u32)NuPrim2DAddCLR(0, 255, brightness));
+                    NuRndrPrimSetColourLocal((128 << 24) | (NuPrim2DAddCLR(0, 255, brightness) << 16) |
+                                             (NuPrim2DAddCLR(0, 255, brightness) << 8) | NuPrim2DAddCLR(0, 255, brightness));
                     NuPrim2DAddXYZ(x1, y1, 0.0f);
                 }
                 {
@@ -15621,8 +15621,8 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                                           parameters->direction_near_scale);
                         }
                     }
-                    NuRndrPrimSetColourLocal(((u32)128 << 24) | ((u32)NuPrim2DAddCLR(0, 255, brightness) << 16) |
-                                             ((u32)NuPrim2DAddCLR(0, 255, brightness) << 8) | (u32)NuPrim2DAddCLR(0, 255, brightness));
+                    NuRndrPrimSetColourLocal((128 << 24) | (NuPrim2DAddCLR(0, 255, brightness) << 16) |
+                                             (NuPrim2DAddCLR(0, 255, brightness) << 8) | NuPrim2DAddCLR(0, 255, brightness));
                     NuPrim2DAddXYZ(x1, y0, 0.0f);
                 }
                 {
@@ -15656,8 +15656,8 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                                           parameters->direction_near_scale);
                         }
                     }
-                    NuRndrPrimSetColourLocal(((u32)128 << 24) | ((u32)NuPrim2DAddCLR(0, 255, brightness) << 16) |
-                                             ((u32)NuPrim2DAddCLR(0, 255, brightness) << 8) | (u32)NuPrim2DAddCLR(0, 255, brightness));
+                    NuRndrPrimSetColourLocal((128 << 24) | (NuPrim2DAddCLR(0, 255, brightness) << 16) |
+                                             (NuPrim2DAddCLR(0, 255, brightness) << 8) | NuPrim2DAddCLR(0, 255, brightness));
                     NuPrim2DAddXYZ(x0, y1, 0.0f);
                 }
             }
@@ -22226,8 +22226,6 @@ void DrawAlphaImage(i32 rows, i32 cols, NUMTL *material, i32 use_pixel_offsets, 
         NuPrim2DBegin(13, 7, material);
         for (col = 0; col < cols; ++col) {
             VuVec direction;
-            u32 colour;
-            i32 alpha;
             f32 brightness;
             const f32 direction_y = ((1.0f + y0) - 1.0f) * -camera.aspect;
             direction.x = (1.0f + x0) - 1.0f;
@@ -22240,7 +22238,7 @@ void DrawAlphaImage(i32 rows, i32 cols, NUMTL *material, i32 use_pixel_offsets, 
             direction.w = 1.0f;
             brightness = direction.y * 0.5 + 0.5;
             if (strip_row) {
-                colour = ((u32)cacheValues[col] << 24) | 0x808080;
+                NuRndrPrimSetColourLocal(((u32)cacheValues[col] << 24) | 0x808080);
             } else {
                 if (brightness <= near_angle) {
                     brightness = near_scale * parameters->intensity;
@@ -22269,10 +22267,8 @@ void DrawAlphaImage(i32 rows, i32 cols, NUMTL *material, i32 use_pixel_offsets, 
                         }
                     }
                 }
-                alpha = NuPrim2DAddCLR(0, 255, brightness);
-                colour = ((u32)alpha << 24) | 0x808080;
+                NuRndrPrimSetColourLocal(((u32)NuPrim2DAddCLR(0, 255, brightness) << 24) | 0x808080);
             }
-            NuRndrPrimSetColourLocal(colour);
             NuRndrPrimUV((f32)row * inv_row + pixelOffsetX, ((f32)col * inv_col + pixelOffsetY) * 0.9f);
             NuPrim2DAddXYZ(x0, y0, 0.0f);
 
