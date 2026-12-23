@@ -1514,6 +1514,10 @@ void NetworkObjectManager::Stop() {
 
 i32 NetworkObjectManager::RemoteCall(i32 call_id, NETMESSAGE message, const V2Peer *peer) {
     NETMESSAGE outgoing(message);
+    /* The two header bytes go in front of the message. */
+    if (outgoing.read_offset < 2) {
+        NetworkObjectManagerNuError();
+    }
     u8 header = call_id;
     outgoing.Prepend(header);
     header = 7;
@@ -1538,6 +1542,10 @@ i32 NetworkObjectManager::ObjectCall(void *instance, i32 call_id, NETMESSAGE mes
         i16 class_id = theRegistry.GetClassId(object->object_class);
         i16 object_id = object->id;
         NETMESSAGE outgoing(message);
+        /* The six header bytes go in front of the message. */
+        if (outgoing.read_offset < 6) {
+            NetworkObjectManagerNuError();
+        }
         outgoing.Prepend(class_id);
         outgoing.Prepend(object_id);
         outgoing.Prepend<u8>(call_id);
@@ -1567,6 +1575,10 @@ i32 NetworkObjectManager::ObjectOwnerCall(void *instance, i32 call_id, NETMESSAG
             i16 class_id = theRegistry.GetClassId(object->object_class);
             i16 object_id = object->id;
             NETMESSAGE outgoing(message);
+            /* The six header bytes go in front of the message. */
+            if (outgoing.read_offset < 6) {
+                NetworkObjectManagerNuError();
+            }
             outgoing.Prepend(class_id);
             outgoing.Prepend(object_id);
             outgoing.Prepend<u8>(call_id);
