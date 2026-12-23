@@ -649,12 +649,18 @@ a low number while `delta.y` is numbered at its assignment in the loop, without 
 assigned again before it is read. In `OccluderSet::IsOccludedSphere` this turns the `x` factors of the dot product and
 leaves the `y` factors, but the smaller key of the `x` product then swaps the two terms of the sum (not exact).
 
+The members of a local structure that only inlined members touch are numbered in the order of their first use in
+those members. `NetworkObjectManager::Receive` needs `message.read_offset` before `message.data`: `Read8` copies
+the offset into a local (`u32 offset = read_offset;`) before its test of `data`. The code of every other caller
+stays the same.
+
 Open in this rule: `NetworkObjectManager::RemoteCall`, `ObjectCall` and `ObjectOwnerCall`. The pair is
-`data->bytes + read_offset` of the inlined `PrependByte`/`Prepend16` on the copied message, two members
-of one local structure. They are numbered in the order the inlined copy constructor assigns them
-(`data` first, so `read_offset` gets the higher number and is the base); retail has `data` as the base.
-The constructor's out-of-line copy and the order of the four stores fix `data` first, and reordering
-the constructor in a micro-test is the only change found that turns the pair.
+`data->bytes + read_offset` of the inlined `PrependByte`/`Prepend16` on the copied message. The inlined copy
+constructor stores `data` first, so `read_offset` gets the higher number and is the base; the original has
+`data` as the base. A member is numbered late when its address (`this + 4`) has two uses in one helper: with
+`data` set through a helper that returns the reference, all pairs of the three functions turn and the exact
+`ObjectOtherCall` stays exact, but the copies built on the argument stack then read `data` again. The original
+also aligns behind some inlined `PrependByte` calls: the trace of a loop over one element that was removed late.
 
 **2. A pointer loaded from a field against an offset.** `N` is the number the optimizer gave the
 address `p + offset` of the field, counted as in [x87: where the number comes from](x87.md#the-key)

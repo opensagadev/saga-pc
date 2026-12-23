@@ -356,15 +356,17 @@ struct NETMESSAGE { // size 0x10
     }
 
     void Read8(u8 &value) {
+        u32 offset = read_offset;
         if (data != NULL) {
-            PCByteCopy(&value, data->GetBytes() + read_offset, 1);
+            PCByteCopy(&value, data->GetBytes() + offset, 1);
             read_offset++;
         }
     }
 
     void Read16(i16 &value) {
+        u32 offset = read_offset;
         if (data != NULL) {
-            PCByteCopy(&value, data->GetBytes() + read_offset, 2);
+            PCByteCopy(&value, data->GetBytes() + offset, 2);
             if (swap_endianness) {
                 EdFileSwapEndianess16(&value);
             }
@@ -373,8 +375,9 @@ struct NETMESSAGE { // size 0x10
     }
 
     void Read16(u16 &value) {
+        u32 offset = read_offset;
         if (data != NULL) {
-            PCByteCopy(&value, data->GetBytes() + read_offset, 2);
+            PCByteCopy(&value, data->GetBytes() + offset, 2);
             if (swap_endianness) {
                 EdFileSwapEndianess16(&value);
             }
@@ -383,8 +386,9 @@ struct NETMESSAGE { // size 0x10
     }
 
     void Read32(i32 &value) {
+        u32 offset = read_offset;
         if (data != NULL) {
-            PCByteCopy(&value, data->GetBytes() + read_offset, 4);
+            PCByteCopy(&value, data->GetBytes() + offset, 4);
             if (swap_endianness) {
                 EdFileSwapEndianess32(&value);
             }
