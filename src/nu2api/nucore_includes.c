@@ -236,11 +236,13 @@ NUMEMBUF *NuMemBufAlloc(u32 size) {
     pool = NuAllocPool;
     NuAllocPool = NULL;
     buffer = NuAlloc(sizeof(NUMEMBUF) + size, ".\\numem.c", 0x73);
-    NuAllocPool = pool;
     if (buffer != NULL) {
+        NuAllocPool = pool;
         buffer->size = size;
         buffer->remaining = size;
         buffer->cursor = (u8 *)(buffer + 1);
+    } else {
+        NuAllocPool = pool;
     }
     return buffer;
 }
