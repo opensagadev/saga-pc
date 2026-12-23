@@ -130,6 +130,10 @@ the local's register. These shapes in retail therefore name something the origin
      (`NetChangedReplicator::CheckSumObject`);
   3. a value stored into a field and read back: `info.connection = &path->...;
      connection = info.connection;` (`Action_GoToOriginalPath`).
+  4. a field tested through a pointer to the sub-structure and then read into a local through the enclosing
+     object: `player = &object->player; if (player->buildit == NULL || ...) return; buildit =
+     object->player.buildit;` tests `EAX` and copies it to `EBX` behind the guards. Read through one and the
+     same pointer both times, the copy is gone (`GizDrawBuildItPiece`).
   An ours-only copy is the reverse. About 40 copies next to calls are argument set-up for a static
   callee with register arguments ([Variables: priority, then a fixed register order](registers.md#variables-priority-then-a-fixed-register-order)), not this rule.
 - **A value loaded into a scratch register, tested, and copied to a callee-saved register only inside
