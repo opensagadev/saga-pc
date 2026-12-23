@@ -4606,7 +4606,6 @@ extern "C" {
         i32 switch_changes[32][2];
         i32 i;
         i32 sound;
-        i32 axis;
         i32 remaining;
         i32 variant;
         PART_EMIT *emitter;
@@ -4621,7 +4620,6 @@ extern "C" {
         f32 previous_distance;
         f32 emission_time;
         f32 pause;
-        f32 range;
         i16 angle_x;
         i16 angle_y;
         i16 angle_z;
@@ -4646,27 +4644,31 @@ extern "C" {
                             emitter->state = 1;
                             break;
                         case 2:
-                            last_switch_change = (last_switch_change + 1) & 31;
                             emitter->state = 2;
-                            switch_changes[last_switch_change][1] = 4;
+                            ++last_switch_change;
+                            last_switch_change &= 31;
                             switch_changes[last_switch_change][0] = emitter->trigger_id;
+                            switch_changes[last_switch_change][1] = 4;
                             break;
                         case 3:
                             emitter->state = 2;
-                            last_switch_change = (last_switch_change + 1) & 31;
-                            switch_changes[last_switch_change][1] = 0;
+                            ++last_switch_change;
+                            last_switch_change &= 31;
                             switch_changes[last_switch_change][0] = emitter->trigger_id;
+                            switch_changes[last_switch_change][1] = 0;
                             break;
                         case 4:
-                            last_switch_change = (last_switch_change + 1) & 31;
-                            switch_changes[last_switch_change][1] = 0;
+                            ++last_switch_change;
+                            last_switch_change &= 31;
                             switch_changes[last_switch_change][0] = emitter->trigger_id;
+                            switch_changes[last_switch_change][1] = 0;
                             break;
                     }
                 }
                 if (emitter->state == 2) {
                     PARTStartOffset(i, 0.0f);
-                    shift = emitter->time_24 - partglobaltime;
+                    shift = emitter->time_24;
+                    shift -= partglobaltime;
                     emitter->time_24 -= shift;
                     emitter->time_28 -= shift;
                     emitter->time_20 = partglobaltime - interval;
@@ -4744,9 +4746,8 @@ extern "C" {
                     NuVecRotateX(&position, &position, emitter->rotation_30);
                     NuVecAdd(&position, &position, &emitter->position);
                     params.position = &position;
-                    velocity.x = 0.0f;
+                    velocity.x = velocity.z = 0.0f;
                     velocity.y = type->speed;
-                    velocity.z = 0.0f;
                     velocity.x += NuRandFloatSeeded(&partseed) * 2.0f * type->velocity_random.x - type->velocity_random.x;
                     velocity.y += NuRandFloatSeeded(&partseed) * 2.0f * type->velocity_random.y - type->velocity_random.y;
                     velocity.z += NuRandFloatSeeded(&partseed) * 2.0f * type->velocity_random.z - type->velocity_random.z;
@@ -4756,7 +4757,6 @@ extern "C" {
                     params.velocity = &velocity;
                     params.gravity = type->gravity;
                     params.bounce = type->bounce;
-                    variant = 0;
                     if (type->variant_count != 0) {
                         if (type->variant_mode == 0) {
                             variant = (i32)(NuRandFloatSeeded(&partseed) * 65535.0f) % type->variant_count;
@@ -4766,7 +4766,11 @@ extern "C" {
                                 emitter->variant = 0;
                             }
                             variant = *(i8 *)&emitter->variant;
+                        } else {
+                            variant = 0;
                         }
+                    } else {
+                        variant = 0;
                     }
                     params.part_id = type->effect_ids[variant];
                     if (type->effect_ids[variant] == 9999 || type->effect_ids[variant] == 9998) {
@@ -4777,16 +4781,18 @@ extern "C" {
                     }
                     params.fade_time = type->lifetime + NuRandFloatSeeded(&partseed) * type->lifetime_random;
                     NuMtxSetIdentity(&matrix);
-                    range = (f32)type->rotation_random[0];
-                    angle_x = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f * range + type->rotation[0] - range);
-                    range = (f32)type->rotation_random[1];
-                    angle_y = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f * range + type->rotation[1] - range);
-                    range = (f32)type->rotation_random[2];
-                    angle_z = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f * range + type->rotation[2] - range);
-                    for (axis = 0; axis < 3; ++axis) {
-                        params.rotation_parameters[axis] = type->rotation[axis];
-                        params.rotation_parameters[axis + 3] = type->rotation_random[axis];
-                    }
+                    angle_x = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f * type->rotation_random[0] + type->rotation[0] -
+                                         type->rotation_random[0]);
+                    angle_y = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f * type->rotation_random[1] + type->rotation[1] -
+                                         type->rotation_random[1]);
+                    angle_z = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f * type->rotation_random[2] + type->rotation[2] -
+                                         type->rotation_random[2]);
+                    params.rotation_parameters[0] = type->rotation[0];
+                    params.rotation_parameters[1] = type->rotation[1];
+                    params.rotation_parameters[2] = type->rotation[2];
+                    params.rotation_parameters[3] = type->rotation_random[0];
+                    params.rotation_parameters[4] = type->rotation_random[1];
+                    params.rotation_parameters[5] = type->rotation_random[2];
                     NuMtxRotateX(&matrix, angle_x);
                     NuMtxRotateY(&matrix, angle_y);
                     NuMtxRotateZ(&matrix, angle_z);
