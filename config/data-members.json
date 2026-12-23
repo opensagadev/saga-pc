@@ -321,7 +321,7 @@
       "qualification": "Root-selected actual named4-byte signed coordinate field; native independent DWORD accesses, canonical offset assertion, full loaderzero comparison. Replaces incorrect whole-parent16 ownership claim; parent extent stays unknown."
     },
     {
-      "id": "display_list_manager.list_2d.state",
+      "id": "PCDisplayList2d.state",
       "kind": "data_member",
       "owner_symbol": "_display_list_manager",
       "owner_identifier": "display_list_manager",
@@ -335,7 +335,7 @@
       "qualification": "Canonical native fallback display list; existing Init/CreateDynMtlList/AddRenderScene writers and Begin/LinkMtl readers establish named fields. Preserve three original four-byte field extents; parent owning extent remains unknown, with no new allocation credit."
     },
     {
-      "id": "display_list_manager.list_2d.first",
+      "id": "PCDisplayList2d.first",
       "kind": "data_member",
       "owner_symbol": "_display_list_manager",
       "owner_identifier": "display_list_manager",
@@ -349,7 +349,7 @@
       "qualification": "Canonical native fallback display list; existing Init/CreateDynMtlList/AddRenderScene writers and Begin/LinkMtl readers establish named fields. Preserve three original four-byte field extents; parent owning extent remains unknown, with no new allocation credit."
     },
     {
-      "id": "display_list_manager.list_2d.mtl_last",
+      "id": "PCDisplayList2d.mtl_last",
       "kind": "data_member",
       "owner_symbol": "_display_list_manager",
       "owner_identifier": "display_list_manager",
