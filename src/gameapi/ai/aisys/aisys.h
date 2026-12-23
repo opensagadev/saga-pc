@@ -415,7 +415,7 @@ typedef struct AIGROUP {           // size 0x134
 } AIGROUP;
 
 struct AISYS {              // size 0x1398
-    void *storage;          // 0x0000
+    VARIPTR storage;        // 0x0000
     VARIPTR storage_end;    // 0x0004
     VARIPTR storage_cursor; // 0x0008
     i32 storage_size;       // 0x000c

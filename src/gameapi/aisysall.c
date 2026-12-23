@@ -12152,10 +12152,10 @@ static AISYS *AISysLoadPrivate(void *pak, NUGSCN *scene, char *directory, VARIPT
     if (system != NULL) {
         memset(system, 0, sizeof(*system));
         system->storage_size = storage_size;
-        system->storage = AISysBufferAlloc(buffer, buffer_end, storage_size);
+        system->storage.void_ptr = AISysBufferAlloc(buffer, buffer_end, storage_size);
         system->storage_end = *buffer;
-        memset(system->storage, 0, storage_size);
-        system->storage_cursor.void_ptr = system->storage;
+        memset(system->storage.void_ptr, 0, storage_size);
+        system->storage_cursor = system->storage;
         EdFileSetMedia(1);
         is_open = 0;
         if (pak != NULL) {
@@ -15864,8 +15864,8 @@ void AISYSRebuildFromEditorData(void) {
         return;
     }
     storage_size = aieditor->ai_system->storage_size;
-    memset(aieditor->ai_system->storage, 0, storage_size);
-    aieditor->ai_system->storage_cursor.void_ptr = aieditor->ai_system->storage;
+    memset(aieditor->ai_system->storage.void_ptr, 0, storage_size);
+    aieditor->ai_system->storage_cursor = aieditor->ai_system->storage;
     aieditor->ai_system->storage_size = storage_size;
     aieditor->ai_system->path_sys = pathEditorCreateData(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,
                                                          &aieditorsettings.path_scratch_cursor, &aieditorsettings.path_scratch_end);
