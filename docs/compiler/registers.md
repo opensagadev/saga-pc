@@ -767,8 +767,8 @@ keeps it in a register, says that the field has the other signedness and the cas
 (`ThingManager::cbEdTimingSelect`, exact with `eduiitem_s.data` as `u32`).
 
 A compare of a field and a conversion of the same field to `f64` behind it do share one read. Two `[mem]`
-operands there mean the second use goes through another address expression, a pointer to the field
-(measured on the `spread` test in `GizTurrets_Update`).
+operands there mean the second use goes through another address expression, a pointer local to the field
+(`spread` in `GizTurrets_Update`, exact).
 
 ### How a constant gets a register (read from c2.dll, traced)
 
