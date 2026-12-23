@@ -157,6 +157,10 @@ REVIEW = {
                    "called only by shop code, so shop starts with them; shard ends with Shards_HandleLostObj"),
     0x4c11c0: dict(name="shop", join=True, why="continues 0x4c0d50"),
     0x4c8bd0: dict(name="speederchase", conf="medium", why="TCS only; Android speederchase; signal < sp < startup"),
+    0x4c88a0: dict(name="sonar", conf="medium",
+                   why="a vector-set copy and SuitBlowupCode, the sonar context move code; its .data is a bad_alloc "
+                   "pointer and one constant set; Batman legogame/sonar.cpp holds Sonar_MoveCode; signal < sonar < "
+                   "speederchase in the alphabetical game library"),
     0x4c9a40: dict(name="startup", conf="medium",
                    why="the NuPrim2D copies, the LoadPerm* helpers and the memorymanager_s::Init copy are called only "
                    "by LoadPermData, so startup starts with them"),

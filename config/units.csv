@@ -53,7 +53,7 @@ start,end,unit,inner_files,area,evidence,confidence,marker,functions,bytes,imple
 0x4c0100,0x4c0d24,src/legogame/shard.cpp,,legogame,batman+marker,high,ret 28,27,2862,2862,2862,0,0,legogame/shard.cpp:2826 legogame/shop.cpp:36
 0x4c0d30,0x4c7879,src/legogame/shop.cpp,,legogame,marker+review,medium,,43,27210,27210,19622,230,0,legogame/shop.cpp:27210
 0x4c7880,0x4c8899,src/legogame/signal.cpp,,legogame,batman+marker,high,ret 28,26,3940,3940,3742,2,0,legogame/signal.cpp:3940
-0x4c88a0,0x4c8bad,src/legogame/?0x4c88a0,,legogame,marker+android,none,,2,777,749,749,0,0,legogame/signal.cpp:749
+0x4c88a0,0x4c8bad,src/legogame/sonar.cpp,,legogame,batman+review,medium,,2,777,777,777,0,0,legogame/sonar.cpp:777
 0x4c8bb0,0x4c9a05,src/legogame/speederchase.cpp,,legogame,marker+review,medium,,12,3577,3577,3577,0,0,legogame/speederchase.cpp:3577
 0x4c9a10,0x4cadac,src/legogame/startup.cpp,,legogame,code+review,medium,,20,4852,4852,4852,0,0,legogame/startup.cpp:4824 legogame/starwars_gameai.cpp:28
 0x4cadb0,0x4cc8dc,src/legogame/starwars_gameai.cpp,,legogame,review,medium,,17,6850,6850,6850,0,0,legogame/starwars_gameai.cpp:6822 legogame/suit.cpp:28
