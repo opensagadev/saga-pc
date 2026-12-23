@@ -529,7 +529,10 @@ nothing calls, with register arguments, is the copy of a `static` helper whose e
 (I48). Compare it with mapped functions of other units (relocations masked); a twin names the helper,
 then replace the written-out copies with calls (`SnakeMtxSetRotationXY`, `TorpedoMtxCopy`,
 `VuMtxSetIdentity`, `AiEditorSetCameraPos`, `GuideLine_Init`). If the written-out form compiles
-differently from the copy, the sites did not use that helper.
+differently from the copy, the sites did not use that helper. A body with several `return 0` shows it:
+inlined, every arm jumps to the first `xor eax, eax` return, written out to the last one
+(`eduicbProcessSel` against `fun_00619520`, which has the same body and is exact as a helper, but the
+call to it then moves two jumps of the callback).
 
 **I66: a flag another thread sets is volatile.** VC8 never folds a `volatile` load into a memory compare
 and reads it again at every use: `mov edx, [AreaDataLoaded] / test edx, edx` against our `cmp
@@ -603,6 +606,10 @@ in a local of its own, `Action_FaceLocator`; an expression more in front of the 
 - A dead zero store into an otherwise unused slot is a small struct built in a local: `SYS sys;
   memset(&sys, 0, sizeof(sys)); sys.first = ...; *world->sys = sys;` (`Plugs_ReserveBufferSpace`; `SYS
   sys = {0};` loses the slot).
+- A `memset` call whose destination is formed in `eax`, where `memset` in the source takes another register,
+  is a byte loop VC8 turned into the call: `i32 n = 0; do { bytes[n] = 0; } while (++n < size);`
+  (`PC_INPUT_RUNTIME` constructor exact). The `for` form of the same loop stopped the inlining of the member
+  function called after it.
 - `memset` before a base-class pointer adjustment keeps its null test ([Marks of an inlined helper or a second variable](inlining.md#marks-of-an-inlined-helper-or-a-second-variable)).
 
 **I76: a pointer chain written out at each use (memory operand folding).**

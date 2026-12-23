@@ -4720,7 +4720,10 @@ PC_INPUT_RUNTIME::PC_INPUT_RUNTIME() {
     memset(&mouse, 0, offsetof(PC_INPUT_MOUSE_RUNTIME, clear_end));
     keyboard_state = NULL;
     memset(&raw_sample, 0, sizeof(raw_sample));
-    memset(auxiliary_bindings, 0, sizeof(auxiliary_bindings));
+    i32 cleared = 0;
+    do {
+        reinterpret_cast<u8 *>(auxiliary_bindings)[cleared] = 0;
+    } while (++cleared < (i32)sizeof(auxiliary_bindings));
     for (i32 i = 0; i < 32; ++i) {
         commands[i].active = 0;
         commands[i].button = -1;
