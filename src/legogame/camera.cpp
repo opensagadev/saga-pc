@@ -1316,10 +1316,11 @@ void MoveGameCamera(GAMECAMERA *camera) {
             GIZMO *window = GizmoFindByName(WORLD->gizmo_sys, blowup_gizmotype_id, "window_frame1");
             if (Cheat_PowerUpActive(-1)) {
                 camera_shake = 0.5f;
-            } else if ((WORLD->current_level == SPEEDERCHASEA_LDATA && !disable_narrow_socks && camera->sock_position.sock_index == 1) ||
-                       (WORLD->current_level == CLOUDCITYTRAPB_LDATA && window != NULL && window->object != NULL &&
-                        (window->blowup->status_flags & BLOWUP_STATUS_BLOWN_UP) != 0 &&
-                        (camera->sock_position.sock_index == 0 || camera->sock_position.sock_index == 1))) {
+            } else if (WORLD->current_level == SPEEDERCHASEA_LDATA && !disable_narrow_socks && camera->sock_position.sock_index == 1) {
+                camera_shake = 0.5f;
+            } else if (WORLD->current_level == CLOUDCITYTRAPB_LDATA && window != NULL && window->object != NULL &&
+                       (window->blowup->status_flags & BLOWUP_STATUS_BLOWN_UP) != 0 &&
+                       (camera->sock_position.sock_index == 0 || camera->sock_position.sock_index == 1)) {
                 camera_shake = 0.5f;
             } else if (WORLD->current_level == DEATHSTAR2BATTLED_LDATA && LevFlag.bytes[0] > 0) {
                 camera_shake = 1.5f;
