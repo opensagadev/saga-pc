@@ -10756,50 +10756,41 @@ extern "C" {
 }
 
 i32 NuCameraClipTestExtentsAxisAligned(NUVEC *center, NUVEC *extent, f32 far_clip) {
-    struct __declspec(align(16)) BoundProjection {
-        NUVEC sides;
-        f32 fourth;
-        f32 far_plane;
-        f32 near_plane;
-    } distance;
-    struct BoundProjection radius;
-
+    __declspec(align(16)) NUVEC4 distance[2];
+    __declspec(align(16)) NUVEC4 radius[2];
     f32 saved_far = AxisClipNearFarPlanes.m30;
     if (far_clip != 0.0f) {
         AxisClipNearFarPlanes.m30 -= global_camera.far_clip;
         AxisClipNearFarPlanes.m30 += far_clip;
     }
-    NuVecMtxTransform(&distance.sides, center, &AxisClipFrustumPlanes);
-    distance.fourth = AxisClipFrustumPlanes.m33 + (center->z * AxisClipFrustumPlanes.m23 +
-                                                   (center->y * AxisClipFrustumPlanes.m13 + center->x * AxisClipFrustumPlanes.m03));
-    distance.far_plane = AxisClipNearFarPlanes.m30 + (center->z * AxisClipNearFarPlanes.m20 +
-                                                      (center->y * AxisClipNearFarPlanes.m10 + center->x * AxisClipNearFarPlanes.m00));
-    distance.near_plane = AxisClipNearFarPlanes.m31 + (center->z * AxisClipNearFarPlanes.m21 +
-                                                       (center->y * AxisClipNearFarPlanes.m11 + center->x * AxisClipNearFarPlanes.m01));
-    NuVecMtxTransform(&radius.sides, extent, &AxisClipAbsFrustumPlanes);
-    radius.fourth =
-        extent->z * AxisClipAbsFrustumPlanes.m23 + (extent->y * AxisClipAbsFrustumPlanes.m13 + extent->x * AxisClipAbsFrustumPlanes.m03);
-    radius.far_plane =
-        extent->z * AxisClipNearFarPlanes.m22 + (extent->y * AxisClipNearFarPlanes.m12 + extent->x * AxisClipNearFarPlanes.m02);
-    radius.near_plane =
-        extent->z * AxisClipNearFarPlanes.m23 + (extent->y * AxisClipNearFarPlanes.m13 + extent->x * AxisClipNearFarPlanes.m03);
+    NuVecMtxTransform(&distance[0].xyz, center, &AxisClipFrustumPlanes);
+    distance[0].w = (center->x * AxisClipFrustumPlanes.m03) + (center->y * AxisClipFrustumPlanes.m13) +
+                    (center->z * AxisClipFrustumPlanes.m23) + AxisClipFrustumPlanes.m33;
+    distance[1].x = (center->x * AxisClipNearFarPlanes.m00) + (center->y * AxisClipNearFarPlanes.m10) +
+                    (center->z * AxisClipNearFarPlanes.m20) + AxisClipNearFarPlanes.m30;
+    distance[1].y = (center->x * AxisClipNearFarPlanes.m01) + (center->y * AxisClipNearFarPlanes.m11) +
+                    (center->z * AxisClipNearFarPlanes.m21) + AxisClipNearFarPlanes.m31;
+    NuVecMtxTransform(&radius[0].xyz, extent, &AxisClipAbsFrustumPlanes);
+    radius[0].w = (extent->x * AxisClipAbsFrustumPlanes.m03) + (extent->y * AxisClipAbsFrustumPlanes.m13) +
+                  (extent->z * AxisClipAbsFrustumPlanes.m23);
+    radius[1].x =
+        (extent->x * AxisClipNearFarPlanes.m02) + (extent->y * AxisClipNearFarPlanes.m12) + (extent->z * AxisClipNearFarPlanes.m22);
+    radius[1].y =
+        (extent->x * AxisClipNearFarPlanes.m03) + (extent->y * AxisClipNearFarPlanes.m13) + (extent->z * AxisClipNearFarPlanes.m23);
     AxisClipNearFarPlanes.m30 = saved_far;
 
-    if (distance.sides.x < -radius.sides.x || distance.sides.y < -radius.sides.y || distance.sides.z < -radius.sides.z ||
-        distance.fourth < -radius.fourth || distance.far_plane < -radius.far_plane || distance.near_plane < -radius.near_plane) {
+    if (distance[0].x < -radius[0].x || distance[0].y < -radius[0].y || distance[0].z < -radius[0].z || distance[0].w < -radius[0].w ||
+        distance[1].x < -radius[1].x || distance[1].y < -radius[1].y) {
         return 0;
     }
-    if (distance.sides.x < radius.sides.x || distance.sides.y < radius.sides.y || distance.sides.z < radius.sides.z ||
-        distance.fourth < radius.fourth) {
-        NuVecMtxTransform(&distance.sides, center, &AxisClipScissorPlanes);
-        distance.fourth = AxisClipScissorPlanes.m33 + (center->z * AxisClipScissorPlanes.m23 +
-                                                       (center->y * AxisClipScissorPlanes.m13 + center->x * AxisClipScissorPlanes.m03));
-        NuVecMtxTransform(&radius.sides, extent, &AxisClipAbsScissorPlanes);
-        radius.fourth =
-            AxisClipAbsScissorPlanes.m33 + (extent->z * AxisClipAbsScissorPlanes.m23 +
-                                            (extent->y * AxisClipAbsScissorPlanes.m13 + extent->x * AxisClipAbsScissorPlanes.m03));
-        if (distance.sides.x < radius.sides.x || distance.sides.y < radius.sides.y || distance.sides.z < radius.sides.z ||
-            distance.fourth < radius.fourth) {
+    if (distance[0].x < radius[0].x || distance[0].y < radius[0].y || distance[0].z < radius[0].z || distance[0].w < radius[0].w) {
+        NuVecMtxTransform(&distance[0].xyz, center, &AxisClipScissorPlanes);
+        distance[0].w = (center->x * AxisClipScissorPlanes.m03) + (center->y * AxisClipScissorPlanes.m13) +
+                        (center->z * AxisClipScissorPlanes.m23) + AxisClipScissorPlanes.m33;
+        NuVecMtxTransform(&radius[0].xyz, extent, &AxisClipAbsScissorPlanes);
+        radius[0].w = (extent->x * AxisClipAbsScissorPlanes.m03) + (extent->y * AxisClipAbsScissorPlanes.m13) +
+                      (extent->z * AxisClipAbsScissorPlanes.m23) + AxisClipAbsScissorPlanes.m33;
+        if (distance[0].x < radius[0].x || distance[0].y < radius[0].y || distance[0].z < radius[0].z || distance[0].w < radius[0].w) {
             return 2;
         }
     }
