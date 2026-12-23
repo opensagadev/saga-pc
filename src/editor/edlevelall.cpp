@@ -9842,20 +9842,12 @@ void EdRegistry::SerialiseObjects(EdStream &stream, EdRegistry *source_registry)
 
     if (stream.mode == 2) {
         count = 0;
-        for (i32 class_index = 0; class_index < class_count; class_index++) {
-            object_class = &classes[class_index];
+        for (index = 0; index < class_count; index++) {
+            object_class = &classes[index];
             if (object_class->object_interface == NULL) {
                 continue;
             }
-            i32 skip = 0;
-            if (stream.flags & EDSTREAM_STATE) {
-                if (object_class->flags & EDREF_ATTR_NOT_IN_STATE) {
-                    skip = 1;
-                }
-            } else if (object_class->flags & EDREF_ATTR_NOT_IN_FILE) {
-                skip = 1;
-            }
-            if (skip) {
+            if (!EdStreamIncludesClass(stream, object_class)) {
                 continue;
             }
             count++;
@@ -9866,15 +9858,7 @@ void EdRegistry::SerialiseObjects(EdStream &stream, EdRegistry *source_registry)
             if (object_class->object_interface == NULL) {
                 continue;
             }
-            i32 skip = 0;
-            if (stream.flags & EDSTREAM_STATE) {
-                if (object_class->flags & EDREF_ATTR_NOT_IN_STATE) {
-                    skip = 1;
-                }
-            } else if (object_class->flags & EDREF_ATTR_NOT_IN_FILE) {
-                skip = 1;
-            }
-            if (skip) {
+            if (!EdStreamIncludesClass(stream, object_class)) {
                 continue;
             }
             stream.BeginBlock("ObjectList");
@@ -9909,7 +9893,7 @@ void EdRegistry::SerialiseObjects(EdStream &stream, EdRegistry *source_registry)
     if (stream.mode == 1) {
         if (stream.GetVersion() > 3) {
             stream.SerialiseBuffer(&count, sizeof(count), 1);
-            for (index = 0; index < count; index++) {
+            for (i32 index = 0; index < count; index++) {
                 if (stream.BeginBlock("ObjectList") != NULL) {
                     char class_name[128];
                     stream.SerialiseString(class_name, sizeof(class_name));
