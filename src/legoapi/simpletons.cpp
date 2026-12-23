@@ -142,18 +142,18 @@ extern "C" {
         delta.x = trooper->shot_position.x - (team->origin_x + team->troopers[trooper->formation_index].formation_x);
         delta.z = trooper->shot_position.z - (team->origin_z + team->troopers[trooper->formation_index].formation_z);
         if ((f64)(delta.x * delta.x + delta.z * delta.z) <= (f64)(0.2f * 0.2f)) {
-            trooper->state_flags |= 0x40;
+            trooper->stopped = 1;
             return 1;
         }
         return 0;
     }
 
     static void MiniTrooperMove(minisnowtrooper_s *trooper) {
-        if ((trooper->state_flags & 0x40) == 0) {
+        if (trooper->stopped == 0) {
             NUVEC movement = v001;
             f32 z;
             z = movement.z;
-            movement.z = trooperspeedtab[(trooper->state_flags >> 4) & 3] * (z * FRAMETIME);
+            movement.z = trooperspeedtab[trooper->slot] * (z * FRAMETIME);
             NuVecRotateY(&movement, &movement, trooper->rotation);
             trooper->shot_position.x += movement.x;
             trooper->shot_position.z += movement.z;
@@ -322,7 +322,7 @@ extern "C" {
         GenerateTrooperTeamShape(team, 0);
         minisnowtrooper_s *trooper = team->troopers;
         for (i32 i = 0; i < team->trooper_count; ++i, ++trooper) {
-            trooper->state_flags &= ~0x40;
+            trooper->stopped = 0;
             if (droid_hack == 0) {
                 trooper->slot = qrand() / (0xffff / 3 + 1) + 1;
             } else {
@@ -541,7 +541,7 @@ extern "C" {
                 if (flags & 1) {
                     shoot_due = 1;
                 }
-                if ((team->packed_state & MINITROOPER_TEAM_SIDE) == 0) {
+                if (team->team_side == 0) {
                     team->fire_timer = 1.0f;
                 } else {
                     team->fire_timer = 0.5f;
@@ -591,7 +591,7 @@ extern "C" {
                             shot = TrooperShoot(world, team, trooper, &shot_angle, team_index);
                         }
 
-                        trooper->state_flags = (trooper->state_flags & ~0xc) | 4;
+                        trooper->step_frame = 1;
                         trooper->rotation =
                             SeekRot(trooper->rotation, trooper->target_rotation, ((f32)qrand() * (MiniTrooperTurnRate / 65535.0f)));
                         if (trooper->rotation - trooper->target_rotation <= 0x16c) {
@@ -607,48 +607,6 @@ extern "C" {
                     }
                     team->state_timer -= FRAMETIME;
                     if (team->state_timer <= 0.0f) {
-                        TrooperTeamSetStateCode(team);
-                    }
-                    break;
-                }
-                case 2: {
-                    selected = qrand() / (0xffff / team->trooper_count + 1);
-                    for (i = 0; i < team->trooper_count; ++i, ++trooper) {
-                        if (i == selected && shoot_due != 0) {
-                            shot = TrooperShoot(world, team, trooper, &shot_angle, team_index);
-                        }
-
-                        if ((trooper->state_flags & 0x40) == 0) {
-                            if (MiniTrooperCheckFormation(team, trooper)) {
-                                ++stopped_count;
-                            }
-                        } else {
-                            ++stopped_count;
-                            trooper->rotation =
-                                SeekRot(trooper->rotation, trooper->target_rotation, ((f32)qrand() * (MiniTrooperTurnRate / 65535.0f)));
-                            if (trooper->rotation - trooper->target_rotation <= 0x16c) {
-                                if (shot != 0) {
-                                    trooper->target_rotation = (u16)(qrand() / 73 + shot_angle);
-                                } else {
-                                    trooper->target_rotation = (u16)qrand();
-                                }
-                            }
-                        }
-                        if (((trooper->state_flags & 0x40) == 0)) {
-                            delta.x = (team->origin_x + team->troopers[trooper->formation_index].formation_x) - trooper->shot_position.x;
-                            delta.z = (team->origin_z + team->troopers[trooper->formation_index].formation_z) - trooper->shot_position.z;
-                            trooper->target_rotation = NuAtan2D(delta.x, delta.z);
-                            trooper->rotation =
-                                SeekRot(trooper->rotation, trooper->target_rotation, ((f32)qrand() * (MiniTrooperTurnRate / 65535.0f)));
-                            if (((trooper->state_flags & 0x40) == 0)) {
-                                MiniTrooperMove(trooper);
-                                MiniTrooperStep(trooper);
-                            }
-                        }
-                        total.x += trooper->shot_position.x;
-                        total.z += trooper->shot_position.z;
-                    }
-                    if (stopped_count == team->trooper_count) {
                         TrooperTeamSetStateCode(team);
                     }
                     break;
@@ -681,7 +639,7 @@ extern "C" {
                             shot = TrooperShoot(world, team, trooper, &shot_angle, team_index);
                         }
 
-                        if ((trooper->state_flags & 0x40) == 0) {
+                        if (trooper->stopped == 0) {
                             if (MiniTrooperCheckFormation(team, trooper)) {
                                 ++stopped_count;
                             }
@@ -689,7 +647,7 @@ extern "C" {
                             ++stopped_count;
                             trooper->rotation =
                                 SeekRot(trooper->rotation, trooper->target_rotation, ((f32)qrand() * (MiniTrooperTurnRate / 65535.0f)));
-                            if ((trooper->rotation - trooper->target_rotation <= 0x16c)) {
+                            if (trooper->rotation - trooper->target_rotation <= 0x16c) {
                                 if (shot != 0) {
                                     trooper->target_rotation = (u16)(qrand() / 73 + shot_angle);
                                 } else {
@@ -698,7 +656,7 @@ extern "C" {
                             }
                         }
 
-                        if ((trooper->state_flags & 0x40) == 0) {
+                        if (trooper->stopped == 0) {
                             delta.x = (team->origin_x + team->troopers[trooper->formation_index].formation_x) - trooper->shot_position.x;
                             delta.z = (team->origin_z + team->troopers[trooper->formation_index].formation_z) - trooper->shot_position.z;
                             trooper->target_rotation = NuAtan2D(delta.x, delta.z);
@@ -706,16 +664,16 @@ extern "C" {
                                 SeekRot(trooper->rotation, trooper->target_rotation, ((f32)qrand() * (MiniTrooperTurnRate / 65535.0f)));
                         }
 
-                        if (((trooper->state_flags & 0x80) != 0)) {
+                        if (trooper->aligned != 0) {
                             ++aligned_count;
-                        } else if ((trooper->state_flags & 0x40) != 0) {
+                        } else if (trooper->stopped != 0) {
                             if (abs(static_cast<i16>(trooper->rotation - team->facing_angle)) <= 0x16c) {
-                                trooper->state_flags |= 0x80;
+                                trooper->aligned = 1;
                                 ++aligned_count;
                             }
                         }
 
-                        if (((trooper->state_flags & 0x40) == 0)) {
+                        if (trooper->stopped == 0) {
                             MiniTrooperMove(trooper);
                             MiniTrooperStep(trooper);
                         }
@@ -723,6 +681,48 @@ extern "C" {
                         total.z += trooper->shot_position.z;
                     }
                     if (aligned_count == team->trooper_count && stopped_count == team->trooper_count) {
+                        TrooperTeamSetStateCode(team);
+                    }
+                    break;
+                }
+                case 2: {
+                    selected = qrand() / (0xffff / team->trooper_count + 1);
+                    for (i = 0; i < team->trooper_count; ++i, ++trooper) {
+                        if (i == selected && shoot_due != 0) {
+                            shot = TrooperShoot(world, team, trooper, &shot_angle, team_index);
+                        }
+
+                        if (trooper->stopped == 0) {
+                            if (MiniTrooperCheckFormation(team, trooper)) {
+                                ++stopped_count;
+                            }
+                        } else {
+                            ++stopped_count;
+                            trooper->rotation =
+                                SeekRot(trooper->rotation, trooper->target_rotation, ((f32)qrand() * (MiniTrooperTurnRate / 65535.0f)));
+                            if (trooper->rotation - trooper->target_rotation <= 0x16c) {
+                                if (shot != 0) {
+                                    trooper->target_rotation = (u16)(qrand() / 73 + shot_angle);
+                                } else {
+                                    trooper->target_rotation = (u16)qrand();
+                                }
+                            }
+                        }
+                        if (trooper->stopped == 0) {
+                            delta.x = (team->origin_x + team->troopers[trooper->formation_index].formation_x) - trooper->shot_position.x;
+                            delta.z = (team->origin_z + team->troopers[trooper->formation_index].formation_z) - trooper->shot_position.z;
+                            trooper->target_rotation = NuAtan2D(delta.x, delta.z);
+                            trooper->rotation =
+                                SeekRot(trooper->rotation, trooper->target_rotation, ((f32)qrand() * (MiniTrooperTurnRate / 65535.0f)));
+                            if (trooper->stopped == 0) {
+                                MiniTrooperMove(trooper);
+                                MiniTrooperStep(trooper);
+                            }
+                        }
+                        total.x += trooper->shot_position.x;
+                        total.z += trooper->shot_position.z;
+                    }
+                    if (stopped_count == team->trooper_count) {
                         TrooperTeamSetStateCode(team);
                     }
                     break;
@@ -746,13 +746,13 @@ extern "C" {
                         trooper->target_rotation = NuAtan2D(delta.x, delta.z);
                         trooper->rotation =
                             SeekRot(trooper->rotation, trooper->target_rotation, ((f32)qrand() * (MiniTrooperTurnRate / 65535.0f)));
-                        if ((trooper->state_flags & 0x40) == 0) {
+                        if (trooper->stopped == 0) {
                             MiniTrooperMove(trooper);
                             MiniTrooperStep(trooper);
                         } else {
                             trooper->rotation =
                                 SeekRot(trooper->rotation, trooper->target_rotation, ((f32)qrand() * (MiniTrooperTurnRate / 65535.0f)));
-                            if ((trooper->rotation - trooper->target_rotation <= 0x16c)) {
+                            if (trooper->rotation - trooper->target_rotation <= 0x16c) {
                                 if (shot != 0) {
                                     trooper->target_rotation = (u16)(qrand() / 73 + shot_angle);
                                 } else {

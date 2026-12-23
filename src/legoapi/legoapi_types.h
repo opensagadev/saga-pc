@@ -456,10 +456,11 @@ struct minisnowtrooper_s { // size 0x20
         u8 state_flags;
 
         struct {               // size 0x1
-            u8 state_low : 2;  // 0x01:0
+            u8 : 2;            // 0x01:0
             u8 step_frame : 2; // 0x01:2
             u8 slot : 2;       // 0x01:4
-            u8 state_high : 2; // 0x01:6
+            u8 stopped : 1;    // 0x01:6
+            u8 aligned : 1;    // 0x01:7
         };
     }; // 0x01
 
@@ -1268,9 +1269,6 @@ struct FADER_s {                         // size 0x18
     struct nuhspecial_s special;         // 0x00
     struct nuhspecial_s while_animating; // 0x0c
 };
-
-/* minitrooperteam_s.packed_state: the team_side bit as a mask. */
-#define MINITROOPER_TEAM_SIDE 0x2000000
 
 struct minitrooperteam_s { // size 0x54
     f32 origin_x;          // 0x00
