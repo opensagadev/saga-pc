@@ -12,6 +12,14 @@ an intermediate value usually changes nothing. The exception is a value the comp
 field loaded into a local *before* a store that might alias it stays a variable (`SetDrawGoldBrick`,
 [Temporaries: the rotation EAX, ECX, EDX](#temporaries-the-rotation-eax-ecx-edx)).
 
+A second use can be dead and leave no code. `NuQFntSetColour` copies the font to a local after its NULL
+test, computes the print stream from that local with a `?:` (as `NuQFntMove` does, where the argument is
+visible) and passes both to `NuQFntSetColourRS`, which ignores the stream. The stream is removed, but the
+font has become a variable and takes no turn in the rotation: this made `NuTimeBarSetRender` and
+`NuTimeBarSetRenderHorizontal` exact. The same argument without the `?:`, or computed from the parameter,
+changes nothing. Look for it where a pointer takes one turn too many next to an inlined helper that has an
+unused parameter.
+
 ## Variables: priority, then a fixed register order
 
 Variables are allocated one at a time, highest priority first. Each takes the first register in its

@@ -7952,7 +7952,9 @@ extern "C" {
             font = system_qfont;
         }
         if (font != NULL) {
-            NuQFntSetScaleRS(NULL, font, x_scale, y_scale);
+            VUFNT *vufnt = font;
+            void *stream = (NuQFntMode & NUQFNT_MODE_2D) != 0 ? NULL : &vufnt->material->print_stream;
+            NuQFntSetScaleRS(stream, vufnt, x_scale, y_scale);
         }
     }
 
@@ -7961,7 +7963,9 @@ extern "C" {
             font = system_qfont;
         }
         if (font != NULL) {
-            NuQFntSetMtxRS(NULL, font, matrix);
+            VUFNT *vufnt = font;
+            void *stream = (NuQFntMode & NUQFNT_MODE_2D) != 0 ? NULL : &vufnt->material->print_stream;
+            NuQFntSetMtxRS(stream, vufnt, matrix);
         }
     }
 
@@ -7970,7 +7974,9 @@ extern "C" {
             font = system_qfont;
         }
         if (font != NULL) {
-            font->platform_data->colour = colour;
+            VUFNT *vufnt = font;
+            void *stream = (NuQFntMode & NUQFNT_MODE_2D) != 0 ? NULL : &vufnt->material->print_stream;
+            NuQFntSetColourRS(stream, vufnt, colour);
         }
     }
 
