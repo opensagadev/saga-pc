@@ -625,6 +625,11 @@ and the structure members that only helpers name. So in an inlined scan `line->d
 `AppendTextLine(line)` the function is exact. A swapped pair in an inlined helper is therefore a mark
 of a second helper that the caller's text hides: look for an uncalled out-of-line copy next to it.
 
+A partial initialiser names only the first member: `NUVEC4 delta = {0.0f};` in front of a loop gives `delta.x`
+a low number while `delta.y` is numbered at its assignment in the loop, without code when every field is
+assigned again before it is read. In `OccluderSet::IsOccludedSphere` this turns the `x` factors of the dot product and
+leaves the `y` factors, but the smaller key of the `x` product then swaps the two terms of the sum (not exact).
+
 Open in this rule: `NetworkObjectManager::RemoteCall`, `ObjectCall` and `ObjectOwnerCall`. The pair is
 `data->bytes + read_offset` of the inlined `PrependByte`/`Prepend16` on the copied message, two members
 of one local structure. They are numbered in the order the inlined copy constructor assigns them
