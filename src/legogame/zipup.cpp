@@ -1209,10 +1209,9 @@ void DrawRopeSingle(NUVEC *start, NUVEC *end, float amount, NUMTL *material, flo
             magnitude = scale;
         }
         if (time <= grow_time) {
-            magnitude = (1.0f + NuTrigTable[((i32)((1.0f / grow_time * time) * 16384.0f + 32768.0f + 16384.0f) >> 1) & 0x7fff]) * magnitude;
-            size.x = magnitude;
-            size.y = magnitude;
-            size.z = magnitude;
+            size.x = (1.0f + NuTrigTable[((i32)((1.0f / grow_time * time) * 16384.0f + 32768.0f + 16384.0f) >> 1) & 0x7fff]) * magnitude;
+            size.y = (1.0f + NuTrigTable[((i32)((1.0f / grow_time * time) * 16384.0f + 32768.0f + 16384.0f) >> 1) & 0x7fff]) * magnitude;
+            size.z = (1.0f + NuTrigTable[((i32)((1.0f / grow_time * time) * 16384.0f + 32768.0f + 16384.0f) >> 1) & 0x7fff]) * magnitude;
         } else {
             size.x = magnitude;
             size.y = magnitude;
