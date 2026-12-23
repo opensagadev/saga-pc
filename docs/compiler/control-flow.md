@@ -377,7 +377,7 @@ copy and the second arm jumps back, ours the reverse). Read from c2.dll and trac
   of one), but also exchanges the registers of `this` and `port`. What decides is which constants and
   variables are split over the tests in front of the label.
 
-Whether two equal tails are merged at all, read from the same pass and traced on `CharacterTestPathCnx` (open). Symptom: retail
+Whether two equal tails are merged at all, read from the same pass and traced on `CharacterTestPathCnx`. Symptom: retail
 keeps several `mov eax, 1 / pop / ret` blocks, or two arms with the same bytes, that ours merges.
 
 - With optimisation for speed a common tail must be longer than 20 bytes, counted from the jump upwards through labels. A tail that
@@ -386,9 +386,11 @@ keeps several `mov eax, 1 / pop / ret` blocks, or two arms with the same bytes, 
 - When no code falls into the label (the exit, for example), one pair of jumps is merged without a length test: the first jump of
   the list that shares its last instruction with a later one. The list runs from the end of the function to its start. The merged
   instruction then stands in front of the label, and every other jump with the same last instruction joins it.
-- So an early `return 0;` as the last guard of the function makes that pair a pair of `return 0`, and every `return 1` stays apart;
-  with `if (...) { ... } return 0;` the pair is two `return 1`. An arm that ends in its own `return 1;` shares 5 bytes more with
-  the other arms than one that runs on to a common `return 1;`, which can carry the tail over the limit.
+- So a block that falls into the exit keeps every `return 1` apart. The form of the **first** guard decides that: written as two
+  ifs, each with its own `return 0;`, `CharacterTestPathCnx` is exact with a plain `if (...) { ... } return 0;` at the end; as one
+  `if (a || b) return 0;` the pair is two `return 1`, and an early `return 0;` as the last guard repairs only a part of it. An arm
+  that ends in its own `return 1;` shares 5 bytes more with the other arms than one that runs on to a common `return 1;`, which
+  can carry the tail over the limit.
 
 The same pass explains a **hoisted return value**. When both arms of the last `if` end in a `return K;`
 of their own, each arm holds a `mov eax, K` when the late flow optimisation runs; the two are merged
