@@ -9943,7 +9943,7 @@ void NuMainFilter::RenderBloom() {
         PCDeviceSetVertexShaderConstantsF(platform_uniforms[3], &direction.x, 1);
     }
     if (output == PcBootSecondaryFramebuffer && PCDeviceBackend.textures[0] != NULL) {
-        color_texture->flags = (color_texture->flags & 0xfc25ffff) | 0x240000;
+        PCGraphicsSetTextureFilter(color_texture, 2, 2);
         PCGraphicsBindStageTexture(0, color_texture);
     }
     PCGraphicsSetTextureFilter(PCGraphicsPostEffectBackBufferTexture, 2, 2);
