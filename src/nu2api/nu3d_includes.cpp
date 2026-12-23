@@ -22178,6 +22178,7 @@ void DrawAlphaImage(i32 rows, i32 cols, NUMTL *material, i32 use_pixel_offsets, 
     f32 angle_delta = far_angle - near_angle;
     RENDER_POST_VIEWPORT_PREFIX saved_prefix = RenderPostViewportPrefix;
     NUCAMERA camera;
+    f32 half_fov;
     static f32 pixelOffsetX = 0;
     static f32 pixelOffsetY = 0;
     static i32 first = 1;
@@ -22201,7 +22202,6 @@ void DrawAlphaImage(i32 rows, i32 cols, NUMTL *material, i32 use_pixel_offsets, 
     }
 
     if (first) {
-        f32 half_fov;
         camFov = camera.fov;
         half_fov = camera.fov * 0.5f;
         adjacent = 1.0f / (NuTrigTable[(i32)(half_fov * 10430.378f) >> 1 & 0x7fff] /
@@ -22209,7 +22209,7 @@ void DrawAlphaImage(i32 rows, i32 cols, NUMTL *material, i32 use_pixel_offsets, 
         first = 0;
     }
     if (camFov != camera.fov) {
-        f32 half_fov = camera.fov * 0.5f;
+        half_fov = camera.fov * 0.5f;
         adjacent = 1.0f / (NuTrigTable[(i32)(half_fov * 10430.378f) >> 1 & 0x7fff] /
                            NuTrigTable[(16384 - (i32)(half_fov * -10430.378f)) >> 1 & 0x7fff]);
         camera.fov = camFov;
