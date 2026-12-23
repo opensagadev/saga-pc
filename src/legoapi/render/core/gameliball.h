@@ -622,9 +622,11 @@ typedef struct TERRAIN_PLATFORM { // size 0x6c
     union { // size 0x4
         u32 flags;
 
-        struct {              // size 0x4
-            u32 rotating : 1; // 0x4c:0
-            u32 : 31;         // 0x4c:1
+        struct {                         // size 0x4
+            u32 rotating : 1;            // 0x4c:0
+            u32 collided : 1;            // 0x4c:1
+            u32 display_list_backed : 1; // 0x4c:2
+            u32 : 29;                    // 0x4c:3
         };
     }; // 0x4c
 
