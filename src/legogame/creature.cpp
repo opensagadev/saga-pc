@@ -1423,10 +1423,9 @@ f32 TerrainPlayerPlatConnectTolerance = 0.01f;
 i32 TerrainPlayerShadowFix = 1;
 
 void TerrainPlayer(GAMEOBJECT *object) {
-    NUVEC forward;
     GAMEPAD *entry_pad;
-    i32 entry_underwater;
     i32 entry_intersects_water;
+    i32 entry_underwater;
     i32 entry_menu_id;
     i32 entry_platform;
     TERRAIN_PLAYER_IMPACT impact_records[8];
@@ -1452,6 +1451,7 @@ void TerrainPlayer(GAMEOBJECT *object) {
             i32 terrain_mask;
             f32 entry_vertical_velocity;
             const AIPATHINFO *path_info;
+            const AIPATH *path;
             i32 ai_controlled;
             i32 special_path_endpoints;
             i32 shadow_grounding;
@@ -1459,6 +1459,8 @@ void TerrainPlayer(GAMEOBJECT *object) {
             NUVEC incoming_velocity;
             i32 player_edge_probe;
             f32 movement_threshold;
+            f32 speed_squared;
+            NUVEC position;
 
             api = object;
             terrain_mask = GetSurfaceInfoDefaultMask.word;
@@ -1471,57 +1473,61 @@ void TerrainPlayer(GAMEOBJECT *object) {
                 (WORLD->area != HOTHBATTLE_ADATA || api->character_data->game_character->hover_height != 0.0f)) {
                 terrain_mask |= 0x40;
             }
+            path_info = &object->ai_packet.path_info;
+            path = path_info->path;
             entry_vertical_velocity = api->velocity.y;
             object->player.flags_e20 &= ~8u;
-            path_info = &object->ai_packet.path_info;
             special_path_endpoints = 0;
-            if (path_info->path != NULL && path_info->connection != NULL) {
-                const AIPATHNODE *nodes;
-
-                nodes = path_info->path->nodes;
-                if ((nodes[path_info->connection->node_indices[path_info->direction == 0]].runtime_flags |
-                     nodes[path_info->connection->node_indices[path_info->direction]].runtime_flags) &
+            if (path != NULL && path_info->connection != NULL) {
+                if ((path->nodes[path_info->connection->node_indices[path_info->direction == 0]].runtime_flags |
+                     path->nodes[path_info->connection->node_indices[path_info->direction]].runtime_flags) &
                     0x82) {
                     special_path_endpoints = 1;
                 }
             }
             if (object == CarWashHack) {
-                shadow_grounding = 1;
                 retain_floor = 0;
+                shadow_grounding = 1;
             } else if ((api->character_data->game_character->flags_090 & CHARACTER_RUNTIME_DONT_MOVE) != 0) {
                 api->velocity.x = 0.0f;
                 api->velocity.z = 0.0f;
-                shadow_grounding = 1;
                 retain_floor = 0;
+                shadow_grounding = 1;
             } else if ((api->flags_1fc_word & 0x40) == 0 && (CInfo[object->player.character_context].flags & 0x8000) == 0) {
-                i32 ordinary_ai_path;
-
-                ordinary_ai_path = ai_controlled && object->movement_spline_position.spline == NULL && path_info->on_path &&
-                                   !path_info->narrow_path && object->player.character_context != CHARACTER_CONTEXT_FORCE_PUSHED &&
-                                   object->context_target_position == NULL && !special_path_endpoints &&
-                                   Technos_FindControllingTechno(object) == NULL && (api->flags_1fc_word & 0x40000) == 0 &&
-                                   !(path_info->connection != NULL &&
-                                     (path_info->connection->original_traversal_flags[0] & (u32)(LEGO_AIPATHCNX_BLOCKAGE)) != 0) &&
-                                   !(path_info->connection != NULL &&
-                                     (path_info->connection->traversal_flags[0] & (u32)(LEGO_AIPATHCNX_WALLSHUFFLE)) != 0) &&
-                                   !(path_info->connection != NULL &&
-                                     (path_info->connection->traversal_flags[0] & (u32)(LEGO_AIPATHCNX_FULLTERRAIN)) != 0) &&
-                                   (object->player.character_context != CHARACTER_CONTEXT_STUNNED || object->player.context_phase != 0);
-                if (ordinary_ai_path) {
-                    retain_floor = (api->flags_1fc_word & 0x10) != 0;
-                    shadow_grounding = 1;
-                } else {
-                    retain_floor = ai_controlled ? 0 : (0x10 & api->flags_1fc_word) != 0;
-                    if ((object->flags_ef4 & 0x40) != 0) {
-                        object->flags_ef4 &= ~0x40u;
+                if (ai_controlled) {
+                    if (object->movement_spline_position.spline == NULL && path_info->on_path && !path_info->narrow_path &&
+                        object->player.character_context != CHARACTER_CONTEXT_FORCE_PUSHED && object->context_target_position == NULL &&
+                        !special_path_endpoints && Technos_FindControllingTechno(object) == NULL && (api->flags_1fc_word & 0x40000) == 0 &&
+                        !(path_info->connection != NULL &&
+                          (path_info->connection->original_traversal_flags[0] & (u32)(LEGO_AIPATHCNX_BLOCKAGE)) != 0) &&
+                        !(path_info->connection != NULL &&
+                          (path_info->connection->traversal_flags[0] & (u32)(LEGO_AIPATHCNX_WALLSHUFFLE)) != 0) &&
+                        !(path_info->connection != NULL &&
+                          (path_info->connection->traversal_flags[0] & (u32)(LEGO_AIPATHCNX_FULLTERRAIN)) != 0) &&
+                        (object->player.character_context != CHARACTER_CONTEXT_STUNNED || object->player.context_phase != 0)) {
+                        retain_floor = (api->flags_1fc_word & 0x10) != 0;
                         shadow_grounding = 1;
+                    } else {
+                        retain_floor = 0;
+                        if ((object->flags_ef4 & 0x40) != 0) {
+                            shadow_grounding = 1;
+                            object->flags_ef4 &= ~0x40u;
+                        } else {
+                            shadow_grounding = (api->flags_1fc_word & APIOBJECT_FLAG_SHADOW_TERRAIN) != 0;
+                        }
+                    }
+                } else {
+                    retain_floor = (api->flags_1fc_word & 0x10) != 0;
+                    if ((object->flags_ef4 & 0x40) != 0) {
+                        shadow_grounding = 1;
+                        object->flags_ef4 &= ~0x40u;
                     } else {
                         shadow_grounding = (api->flags_1fc_word & APIOBJECT_FLAG_SHADOW_TERRAIN) != 0;
                     }
                 }
             } else {
-                shadow_grounding = 0;
                 retain_floor = 0;
+                shadow_grounding = 0;
             }
 
             player_edge_probe = ((api->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) && object->spawn_protection_timer > 1.25f;
@@ -1536,17 +1542,22 @@ void TerrainPlayer(GAMEOBJECT *object) {
                                  : 0;
                 if (probe_edge && api->movement_direction_x == 0.0f && api->movement_direction_z == 0.0f &&
                     (api->velocity.x != 0.0f || api->velocity.z != 0.0f)) {
-                    NUVEC next_position;
                     f32 next_floor;
 
-                    next_position.x = api->position.x + api->velocity.x * FRAMETIME;
-                    next_position.y = api->position.y;
-                    next_position.z = api->position.z + api->velocity.z * FRAMETIME;
-                    next_floor = GameShadow(object, &next_position, 5.0f, terrain_mask | 0x1f);
-                    if (next_floor != 2000000.0f && ShadNorm.y > NuTrigTable[0x238e] &&
-                        (player_edge_probe ? api->collision_min.y - next_floor : api->floor_height - next_floor) > 0.2f) {
-                        api->velocity.z = 0.0f;
-                        api->velocity.x = 0.0f;
+                    position.x = api->position.x + api->velocity.x * FRAMETIME;
+                    position.y = api->position.y;
+                    position.z = api->position.z + api->velocity.z * FRAMETIME;
+                    next_floor = GameShadow(object, &position, 5.0f, terrain_mask | 0x1f);
+                    if (next_floor != 2000000.0f && ShadNorm.y > NuTrigTable[0x238e]) {
+                        if (player_edge_probe) {
+                            if (api->collision_min.y - next_floor > 0.2f) {
+                                api->velocity.z = 0.0f;
+                                api->velocity.x = 0.0f;
+                            }
+                        } else if (api->floor_height - next_floor > 0.2f) {
+                            api->velocity.z = 0.0f;
+                            api->velocity.x = 0.0f;
+                        }
                     }
                 }
             }
@@ -1560,6 +1571,7 @@ void TerrainPlayer(GAMEOBJECT *object) {
                 movement_threshold = 0.0f;
             }
 
+            speed_squared = api->velocity.x * api->velocity.x + api->velocity.y * api->velocity.y + api->velocity.z * api->velocity.z;
             if ((object->flags_ef0 & APIOBJECT_DONT_SET_STOPPED_FLAG) == 0 && (object->flags_ef4 & 0x400000) != 0 &&
                 !special_path_endpoints && object->ai_packet.path_target == NULL &&
                 !((api->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) && (object->player.flags_e20 & 0x10000000) == 0 &&
@@ -1567,8 +1579,7 @@ void TerrainPlayer(GAMEOBJECT *object) {
                 object->player.character_context != CHARACTER_CONTEXT_FORCE_PUSHED && api->jump_animation_state != 8 &&
                 (GameTimer.update_count >= 2 || (api->flags_1f8 & (APIOBJECT_SIDE_BADDIE | APIOBJECT_SIDE_NEUTRAL)) != 0) &&
                 (api->ground_flags & (GROUND_CONTACT | GROUND_NEAR)) != 0 && api->supporting_platform_id == -1 &&
-                movement_threshold * movement_threshold >=
-                    ((api->velocity.x * api->velocity.x + api->velocity.y * api->velocity.y) + api->velocity.z * api->velocity.z) &&
+                speed_squared <= movement_threshold * movement_threshold &&
                 object->player.character_context != CHARACTER_CONTEXT_TELEPORT &&
                 object->player.character_context != CHARACTER_CONTEXT_INTERFACE &&
                 object->player.character_context != CHARACTER_CONTEXT_FORCE_FROZEN) {
@@ -1576,8 +1587,8 @@ void TerrainPlayer(GAMEOBJECT *object) {
             } else {
                 api->flags_1fc_word &= ~4u;
             }
-            incoming_velocity = api->velocity;
             object->contact_count = 0;
+            incoming_velocity = api->velocity;
             if ((api->flags_1fc_word & 0x20) != 0 || (object->player.flags_e20 & 0x20) != 0 ||
                 object->movement_spline_position.spline != NULL || object->move_override != NULL ||
                 (object->player.character_context == CHARACTER_CONTEXT_TELEPORT &&
@@ -1586,34 +1597,33 @@ void TerrainPlayer(GAMEOBJECT *object) {
                 (object->player.character_context == CHARACTER_CONTEXT_ZIP_UP && object->player.action_movement_state == 1)) {
                 api->respawn_timer = 0.0f;
                 object->player.flags_e20 |= 2;
-                api->ground_flags = 0;
-                api->supporting_platform_id = -1;
-                object->contact_material[0] = 0;
                 api->position.x += api->velocity.x * FRAMETIME;
                 api->position.y += api->velocity.y * FRAMETIME;
                 api->position.z += api->velocity.z * FRAMETIME;
-            } else if (shadow_grounding || retain_floor || (WORLD->current_level->flags & LEVEL_FLAT_TERRAIN) != 0) {
+                api->ground_flags = 0;
+                api->supporting_platform_id = -1;
+                object->contact_material[0] = 0;
+            } else if (retain_floor || shadow_grounding || (WORLD->current_level->flags & LEVEL_FLAT_TERRAIN) != 0) {
                 api->respawn_timer = 0.0f;
                 if ((api->flags_1fc_word & 4) == 0) {
                     f32 grounded_lower_bound;
 
                     object->player.flags_e20 |= 2;
-                    api->supporting_platform_id = -1;
                     api->position.x += api->velocity.x * FRAMETIME;
                     api->position.y += api->velocity.y * FRAMETIME;
                     api->position.z += api->velocity.z * FRAMETIME;
+                    api->supporting_platform_id = -1;
 
                     if (shadow_grounding) {
                         if (object == CarWashHack) {
                             NewTerrPlatformsOff();
                         }
                         if (TerrainPlayerShadowFix != 0) {
-                            NUVEC shadow_position;
-
-                            shadow_position = api->collision_position;
-                            shadow_position.y =
+                            position.x = api->collision_position.x;
+                            position.z = api->collision_position.z;
+                            position.y =
                                 api->initial_position.y > api->collision_position.y ? api->initial_position.y : api->collision_position.y;
-                            api->floor_height = GameShadow(object, &shadow_position, 5.0f, terrain_mask | 0x1f);
+                            api->floor_height = GameShadow(object, &position, 5.0f, terrain_mask | 0x1f);
                         } else {
                             api->floor_height = GameShadow(object, &api->collision_position, 5.0f, terrain_mask | 0x1f);
                         }
@@ -1632,8 +1642,8 @@ void TerrainPlayer(GAMEOBJECT *object) {
                     }
                     grounded_lower_bound = object->character_bottom * api->origin_scale;
                     if (api->floor_height != 2000000.0f && api->position.y + grounded_lower_bound < api->floor_height) {
-                        api->velocity.y = 0.0f;
                         api->position.y = api->floor_height - grounded_lower_bound;
+                        api->velocity.y = 0.0f;
                     }
 
                     api->ground_flags = 0;
@@ -1666,7 +1676,6 @@ void TerrainPlayer(GAMEOBJECT *object) {
                 if ((api->flags_1fc_word & 4) != 0) {
                     api->velocity.x = api->velocity.y = api->velocity.z = 0.0f;
                 } else {
-                    NUVEC collision_position;
                     NUVEC movement;
                     i32 object_index;
                     i32 excluded_platforms[32];
@@ -1674,9 +1683,9 @@ void TerrainPlayer(GAMEOBJECT *object) {
                     CHARPLATFORMSYS_s *platforms;
                     i32 i;
 
-                    collision_position.x = api->position.x;
-                    collision_position.y = api->origin_scale * object->character_bottom + api->position.y;
-                    collision_position.z = api->position.z;
+                    position.x = api->position.x;
+                    position.y = object->character_bottom * api->origin_scale + api->position.y;
+                    position.z = api->position.z;
                     object_index = (((u32)(object)) - ((u32)(Obj))) / sizeof(GAMEOBJECT);
 
                     NuVecScale(&movement, &api->velocity, FRAMETIME);
@@ -1735,23 +1744,14 @@ void TerrainPlayer(GAMEOBJECT *object) {
                     if (object->level_object_index != -1) {
                         excluded_platforms[excluded_count++] = object->level_object_index;
                     }
-                    if (object->player.character_context == CHARACTER_CONTEXT_JUMP) {
-                        GAMEOBJECT *target;
-
-                        target = object->player.airborne_collision_target;
-                        if (target != NULL && target->level_object_index != -1) {
-                            excluded_platforms[excluded_count++] = target->level_object_index;
-                        }
-                    } else if (object->player.character_context == CHARACTER_CONTEXT_SUPER_CARRY && object->player.context_phase == 1) {
-                        GIZMOBLOWUP *blowup;
-
-                        blowup = (GIZMOBLOWUP *)object->player.grapple;
-                        if (blowup->platform_id != -1) {
-                            excluded_platforms[excluded_count++] = blowup->platform_id;
-                        }
+                    if (object->player.character_context == CHARACTER_CONTEXT_JUMP && object->player.airborne_collision_target != NULL &&
+                        object->player.airborne_collision_target->level_object_index != -1) {
+                        excluded_platforms[excluded_count++] = object->player.airborne_collision_target->level_object_index;
+                    } else if (object->player.character_context == CHARACTER_CONTEXT_SUPER_CARRY && object->player.context_phase == 1 &&
+                               object->player.carried_blowup->platform_id != -1) {
+                        excluded_platforms[excluded_count++] = object->player.carried_blowup->platform_id;
                     }
-                    platforms = WORLD->shadow_platform_list;
-                    if (platforms != NULL && VehicleArea == 0) {
+                    if (WORLD->shadow_platform_list != NULL && VehicleArea == 0) {
                         i32 player;
 
                         player = (api->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0;
@@ -1762,6 +1762,7 @@ void TerrainPlayer(GAMEOBJECT *object) {
                              (CHARACTER_RUNTIME_CAN_TAKE_OVER | CHARACTER_RUNTIME_GHOST)) != 0) {
                             i32 i;
 
+                            platforms = WORLD->shadow_platform_list;
                             for (i = 0; platforms->platform_count > i; ++i) {
                                 GAMEOBJECT *platform_object;
 
@@ -1776,7 +1777,7 @@ void TerrainPlayer(GAMEOBJECT *object) {
                         PlatOnOff(excluded_platforms[i], 0);
                     }
 
-                    NewTerrainScaleYMask(&collision_position, &movement, ((u8 *)(&object->terrain_contact_mask)), object_index,
+                    NewTerrainScaleYMask(&position, &movement, ((u8 *)(&object->terrain_contact_mask)), object_index,
                                          entry_pad->input_magnitude > 0.0f ? 0.0f : movement_threshold * FRAMETIME, api->collision_radius,
                                          object->collision_y_scale, 0, 0, terrain_mask);
                     terrain_moved = 1;
@@ -1799,9 +1800,9 @@ void TerrainPlayer(GAMEOBJECT *object) {
                         object->contact_count = 0;
                     }
                     NuVecScale(&api->velocity, &movement, 1.0f / FRAMETIME);
-                    api->position.x = collision_position.x;
-                    api->position.z = collision_position.z;
-                    api->position.y = collision_position.y - object->character_bottom * api->origin_scale;
+                    api->position.x = position.x;
+                    api->position.y = position.y - object->character_bottom * api->origin_scale;
+                    api->position.z = position.z;
 
                     if (api->dead == 0 && api->supporting_platform_id != -1) {
                         NUMTX *previous;
@@ -1811,6 +1812,7 @@ void TerrainPlayer(GAMEOBJECT *object) {
                         current = NULL;
                         TerrainPlatGetMtx(api->supporting_platform_id, &previous, &current);
                         if (previous != NULL && current != NULL) {
+                            NUVEC forward;
                             NUVEC previous_forward;
                             NUVEC current_forward;
                             NUANG previous_heading;
@@ -1877,16 +1879,16 @@ void TerrainPlayer(GAMEOBJECT *object) {
                     object->player.flags_e20 |= 2;
                     if (terrain_moved) {
                         f32 top;
-                        f32 bottom_offset;
                         f32 bottom;
                         f32 height;
 
                         top = object->character_top * api->origin_scale + api->position.y;
-                        bottom_offset = object->character_bottom * api->origin_scale;
-                        bottom = api->position.y + bottom_offset;
-                        height = top - bottom;
-                        if (floor_height > 0.1f * height + bottom && height + 0.01f >= (floor_height + height) - top) {
-                            api->position.y = floor_height - bottom_offset;
+                        bottom = object->character_bottom * api->origin_scale + api->position.y;
+                        if (bottom + (top - bottom) * 0.1f < floor_height) {
+                            height = top - bottom;
+                            if (floor_height + height - top <= height + 0.01f) {
+                                api->position.y = floor_height - object->character_bottom * api->origin_scale;
+                            }
                         }
                     }
                 }
@@ -1926,7 +1928,7 @@ void TerrainPlayer(GAMEOBJECT *object) {
             }
 
             if (api->ground_flags != 0 && entry_platform == -1 && api->supporting_platform_id != -1 &&
-                api->supporting_platform_id == object->terrain_platform_id && entry_vertical_velocity < 0.0f) {
+                object->terrain_platform_id == api->supporting_platform_id && entry_vertical_velocity < 0.0f) {
                 if (WORLD->grabber != NULL && WORLD->grabber->platform_id == api->supporting_platform_id) {
                     if (WORLD->grabber->platform_contact_timer <= 0.0f) {
                         WORLD->grabber->platform_contact_timer = 0.25f;
@@ -2063,7 +2065,7 @@ void TerrainPlayer(GAMEOBJECT *object) {
                     }
                     if (CannotKill(object) == 0 && (object->portal_flags & APIOBJECT_IMMUNE_TO_KILL_TERRAIN) == 0 && api->dead == 0 &&
                         api->water_height != 2000000.0f) {
-                        i32 layer;
+                        i8 layer;
 
                         layer = api->ground_layer;
                         if ((layer == 3 ||
@@ -2073,8 +2075,10 @@ void TerrainPlayer(GAMEOBJECT *object) {
                               (api->character_data->game_character->flags_090 & CHARACTER_RUNTIME_HAZARD_PROTECTION) == 0)) &&
                             NoLayerKill(object) == 0 && object->player.character_context != CHARACTER_CONTEXT_BALLOONING) {
                             u32 layer_flags;
+                            i32 doomed;
 
                             layer_flags = TerLayer[api->ground_layer].flags;
+                            doomed = 0;
                             if ((((layer_flags & 1) != 0 || (api->ground_layer == 9 && object->id == id_TRACTOR && WORLD->area != NULL &&
                                                              WORLD->area == DAGOBAH_ADATA)) &&
                                  api->position.y < api->water_height &&
@@ -2086,6 +2090,24 @@ void TerrainPlayer(GAMEOBJECT *object) {
                                  (((api->flags_1fc_word >> 7) & 1) != 0 ||
                                   (object->player.character_context != CHARACTER_CONTEXT_ZIP_UP &&
                                    object->player.character_context != CHARACTER_CONTEXT_GRAPPLE)))) {
+                                doomed = 1;
+                            }
+                            if (!doomed) {
+                                if ((api->character_data->model_flags & CHARACTER_MODEL_ASTROMECH) == 0 && object->id != id_SNAKE &&
+                                    api->ground_layer == 9 && api->collision_max.y < api->water_height) {
+                                    if (BonusWinner == -1) {
+                                        i32 coins;
+
+                                        coins = LoseCoins(object, 2);
+                                        if (coins > 0) {
+                                            AddPickups(coins, 0, 0, 0, &api->upper_position, NULL, 2.0f, api->player_index, 1.0f,
+                                                       2000000.0f, NULL, 1, 0);
+                                        }
+                                    }
+                                    InstantKillParts(object, 1, 2.0f);
+                                    KillPlayer(object, KILL_REASON_FELL, 1, NULL);
+                                }
+                            } else {
                                 if (object->doomed_escape_locator != NULL && ((api->flags_1fc_word >> 7) & 1) == 0) {
                                     if ((object->flags_ef0 & APIOBJECT_DOOMED_ESCAPE_TAKE_DAMAGE) != 0) {
                                         ObjHitObj(NULL, object, 1, 0, 0, 1);
@@ -2153,19 +2175,6 @@ void TerrainPlayer(GAMEOBJECT *object) {
                                         }
                                     }
                                 }
-                            } else if ((api->character_data->model_flags & CHARACTER_MODEL_ASTROMECH) == 0 && object->id != id_SNAKE &&
-                                       api->ground_layer == 9 && api->collision_max.y < api->water_height) {
-                                if (BonusWinner == -1) {
-                                    i32 coins;
-
-                                    coins = LoseCoins(object, 2);
-                                    if (coins > 0) {
-                                        AddPickups(coins, 0, 0, 0, &api->upper_position, NULL, 2.0f, api->player_index, 1.0f, 2000000.0f,
-                                                   NULL, 1, 0);
-                                    }
-                                }
-                                InstantKillParts(object, 1, 2.0f);
-                                KillPlayer(object, KILL_REASON_FELL, 1, NULL);
                             }
                         }
                     }
@@ -2174,7 +2183,7 @@ void TerrainPlayer(GAMEOBJECT *object) {
                     api->water_intersects = (u8)(IntersectWater(object));
                 }
 
-                if (api->water_intersects != 0 && entry_underwater == 0 && entry_intersects_water == 0) {
+                if (api->water_intersects != 0 && entry_intersects_water == 0 && entry_underwater == 0) {
                     i32 splash;
 
                     splash = object->player.character_context == CHARACTER_CONTEXT_JUMP ||
@@ -2200,7 +2209,8 @@ void TerrainPlayer(GAMEOBJECT *object) {
 
                 held_buttons = object->player.pad->buttons_held;
                 pressed_buttons = object->player.pad->buttons_pressed;
-                if ((api->flags_1fc_word & 0x180) == APIOBJECT_FLAG_PLAYER_ACTIVE && (entry_menu_id != -1 || MiniCutCam == 2)) {
+                if ((api->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && (api->flags_1fc_word & 0x100) == 0 &&
+                    (entry_menu_id != -1 || MiniCutCam == 2)) {
                     object->player.pad->buttons_held = 0;
                     object->player.pad->buttons_pressed = 0;
                 }
