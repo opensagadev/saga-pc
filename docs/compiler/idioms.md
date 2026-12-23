@@ -364,6 +364,10 @@ Caching one field in a local moves the base and every displacement (`MenuUpdateM
 - `u32` to float adds the 2^32 correction from `__real@4f800000` for an `f32` target and from
   `__real@41f0000000000000` for `f64`: retail's f32 constant means `u * f` with an `f32` operand
   (`Coins_LSW_Update`).
+- VC8 drops that correction when the `u32` was zero-extended from a byte (`v & 0xff`, `(u8)v`) in the
+  same block as the conversion, and keeps it when the conversion sits in a later block (an `if` arm). A
+  retail correction where ours has none means a block boundary between the two in the original
+  (`ANI_SimpleAni3PlayerV4Joint_Quat3`, group 1 byte-blend case; its group 2 arms keep it in both builds).
 - `(u32)(i32)x << 24` converts through `fistp qword`; retail's `_ftol2` and a signed shift is `(i32)x <<
   24` (`LoadPerm`).
 - `tools/matching/refscan.py` lists functions whose two sides use different conversion constants.
