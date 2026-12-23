@@ -1190,7 +1190,8 @@ extern "C" {
     }
 
     void PCGraphicsEffectTextureSetLowNibbles(GRAPHICS_RENDER_TEXTURE *texture, i32 low, i32 high) {
-        texture->flags = (texture->flags & ~0xffu) | (((u32)high & 0xfu) << 4) | ((u32)low & 0xfu);
+        texture->flags = (texture->flags & ~0xfu) | (low & 0xf);
+        texture->flags = (texture->flags & ~0xf0u) | ((high & 0xf) << 4);
     }
 
     void PCGraphicsEffectTextureSetSamplerExtra(GRAPHICS_RENDER_TEXTURE *texture, i32 value) {
@@ -8161,7 +8162,7 @@ extern "C" {
         u32 width = PCDeviceBackend.parameters.width / (u32)divider;
         GRAPHICS_RENDER_TEXTURE *texture = PCGraphicsAllocRenderTexture();
         PCGraphicsInitRenderTexture(texture, width, height, levels, 1, 0, format);
-        texture->flags = (texture->flags & 0xffffdbffu) | 0x1b00;
+        PCGraphicsEffectTextureSetWrapFields(texture, 2, 2);
         return texture;
     }
 
@@ -8170,7 +8171,7 @@ extern "C" {
         u32 width = PCDeviceBackend.parameters.width / (u32)divider;
         GRAPHICS_RENDER_TEXTURE *texture = PCGraphicsAllocRenderTexture();
         PCGraphicsInitRenderTexture(texture, width, height, levels, 1, 0, format);
-        texture->flags = (texture->flags & 0xffffdbffu) | 0x1b00;
+        PCGraphicsEffectTextureSetWrapFields(texture, 2, 2);
         return texture;
     }
 
@@ -8178,7 +8179,7 @@ extern "C" {
         i32 format = PCGraphicsFormatFromD3d(PCDeviceBackend.parameters.format);
         GRAPHICS_RENDER_TEXTURE *texture = PCGraphicsAllocRenderTexture();
         PCGraphicsInitRenderTexture(texture, width, height, levels, 1, 0, format);
-        texture->flags = (texture->flags & 0xffffdbffu) | 0x1b00;
+        PCGraphicsEffectTextureSetWrapFields(texture, 2, 2);
         return texture;
     }
 
@@ -8191,33 +8192,14 @@ extern "C" {
         PCGraphicsResizeEffectTexture(texture, width, height, format);
     }
 
-    // View of the first sampler word in which the magnification and mip filters are one field,
-    // the way the setter stores them.
-    struct GRAPHICS_SAMPLER_FILTER_PAIR { // size 0x4
-        u32 : 20;                         // 0x0:0
-        u32 mag_mip_filter : 6;           // 0x0:20
-    };
-
-    static inline void PCGraphicsSetTextureFilter(GRAPHICS_RENDER_TEXTURE *texture, u32 min_filter, u32 mag_filter) {
-        texture->min_filter = min_filter;
-        ((GRAPHICS_SAMPLER_FILTER_PAIR *)&texture->flags)->mag_mip_filter = mag_filter;
-    }
-
-    static inline void PCGraphicsSetTextureAddress(GRAPHICS_RENDER_TEXTURE *texture, u32 address_u, u32 address_v) {
-        texture->address_u = address_u;
-        texture->address_v = address_v;
-    }
-
     static void PCGraphicsBindStageTexture(u32 stage, GRAPHICS_RENDER_TEXTURE *texture) {
         if (texture != NULL) {
-            const u32 *tuple = &texture->flags;
+            const u32 *tuple = PCGraphicsEffectTextureSampler(texture);
             if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[stage], tuple)) {
-                PCGraphicsSetSamplerTuple(stage, tuple);
+                PCGraphicsSetSamplerTuple(stage, PCGraphicsEffectTextureSampler(texture));
             }
-            PCDeviceSetTexture(stage, texture->resource);
-        } else {
-            PCDeviceSetTexture(stage, NULL);
         }
+        PCGraphicsBindEffectTexture(texture, stage);
     }
 
     PC_FRAMEBUFFER PcFramebufferPool[32];
@@ -8449,12 +8431,9 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             PCDeviceSetVertexShaderConstantsF(0, &horizontal[0].x, 4);
             PCDeviceSetVertexShaderConstantsF(4, bias, 1);
             PCDeviceSetPixelShaderConstantsF(0, weights, 1);
-            PCGraphicsSetTextureAddress(input, 3, 3);
-            input->min_filter = 2;
-            input->mag_filter = 2;
-            input->mip_filter = 1;
-            input->flags = (input->flags & ~0xfu) | (input_lod & 0xf);
-            input->flags = (input->flags & ~0xf0u) | ((input_lod & 0xf) << 4);
+            PCGraphicsEffectTextureSetWrapFields(input, 2, 2);
+            PCGraphicsEffectTextureSetFilterFields(input, 2, 2, 1);
+            PCGraphicsEffectTextureSetLowNibbles(input, input_lod, input_lod);
             PCGraphicsBindStageTexture(0, input);
             PCGraphicsBindStageTexture(1, input);
             PCGraphicsBindStageTexture(2, input);
@@ -8481,14 +8460,11 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             PCDeviceSetVertexShaderConstantsF(0, &vertical[0].x, 4);
             PCDeviceSetVertexShaderConstantsF(4, output_bias, 1);
             PCDeviceSetPixelShaderConstantsF(0, weights, 1);
-            PCGraphicsSetTextureAddress(output, 3, 3);
-            output->min_filter = 2;
-            output->mag_filter = 2;
-            output->mip_filter = 1;
-            output->flags = (output->flags & ~0xfu) | (output_lod & 0xf);
-            output->flags = (output->flags & ~0xf0u) | ((output_lod & 0xf) << 4);
-            PCGraphicsSetTextureAddress(PCGraphicsPostEffectWorkTexture, 3, 3);
-            PCGraphicsSetTextureFilter(PCGraphicsPostEffectWorkTexture, 2, 2);
+            PCGraphicsEffectTextureSetWrapFields(output, 2, 2);
+            PCGraphicsEffectTextureSetFilterFields(output, 2, 2, 1);
+            PCGraphicsEffectTextureSetLowNibbles(output, output_lod, output_lod);
+            PCGraphicsEffectTextureSetWrapFields(PCGraphicsPostEffectWorkTexture, 2, 2);
+            PCGraphicsEffectTextureSetFilterFields(PCGraphicsPostEffectWorkTexture, 2, 2, 0);
             PCGraphicsBindStageTexture(0, PCGraphicsPostEffectWorkTexture);
             PCGraphicsBindStageTexture(1, PCGraphicsPostEffectWorkTexture);
             PCGraphicsBindStageTexture(2, PCGraphicsPostEffectWorkTexture);
@@ -8558,15 +8534,15 @@ void NuSpeedBlurFilter::render() {
     fun_005f8810(0);
     PCGraphicsBindFramebuffer(output);
     if (output == PcBootSecondaryFramebuffer && PCDeviceBackend.textures[0] != NULL) {
-        color_texture->flags = (color_texture->flags & 0xfc13ffff) | 0x120000;
+        PCGraphicsEffectTextureSetFilterFields(color_texture, 1, 1, 0);
         PCDisplayHandlerBindPrograms(PostCopyTexProgram);
         PCGraphicsBindStageTexture(0, color_texture);
         PCDeviceBackend.DrawPostEffectQuad();
     }
     PCDisplayHandlerBindPrograms(programs[0]);
     PCDeviceSetVertexShaderConstantsF(platform_uniform, constants, 2);
-    PCGraphicsSetTextureFilter(PCGraphicsPostEffectBackBufferTexture, 2, 2);
-    PCGraphicsSetTextureAddress(PCGraphicsPostEffectBackBufferTexture, 3, 3);
+    PCGraphicsEffectTextureSetFilterFields(PCGraphicsPostEffectBackBufferTexture, 2, 2, 0);
+    PCGraphicsEffectTextureSetWrapFields(PCGraphicsPostEffectBackBufferTexture, 2, 2);
     PCGraphicsBindStageTexture(0, PCGraphicsPostEffectBackBufferTexture);
     if (PCDeviceHardwareVertexProcessingPC <= 1) {
         PCGraphicsBindStageTexture(1, PCGraphicsPostEffectBackBufferTexture);
@@ -9983,11 +9959,11 @@ void NuMainFilter::RenderBloom() {
         PCDeviceSetVertexShaderConstantsF(platform_uniforms[3], &direction.x, 1);
     }
     if (output == PcBootSecondaryFramebuffer && PCDeviceBackend.textures[0] != NULL) {
-        PCGraphicsSetTextureFilter(color_texture, 2, 2);
+        PCGraphicsEffectTextureSetFilterFields(color_texture, 2, 2, 0);
         PCGraphicsBindStageTexture(0, color_texture);
     }
-    PCGraphicsSetTextureFilter(PCGraphicsPostEffectBackBufferTexture, 2, 2);
-    PCGraphicsSetTextureAddress(PCGraphicsPostEffectBackBufferTexture, 3, 3);
+    PCGraphicsEffectTextureSetFilterFields(PCGraphicsPostEffectBackBufferTexture, 2, 2, 0);
+    PCGraphicsEffectTextureSetWrapFields(PCGraphicsPostEffectBackBufferTexture, 2, 2);
     PCGraphicsBindStageTexture(3, PCGraphicsPostEffectBackBufferTexture);
     PCDeviceSetRenderState(D3DRS_CULLMODE, 1);
     PCDeviceSetRenderState(D3DRS_ALPHATESTENABLE, 0);

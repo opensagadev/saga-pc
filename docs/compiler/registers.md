@@ -990,7 +990,11 @@ a candidate that was removed before, the last one removed first. Two passes remo
 So the order depends on how many inlined pointer arguments and folded addresses the whole function has, not on
 the two values. In `PostBlur7x7Low` (open) five split constants take the numbers of five folded addresses, and the
 width and the height then take those of the `tuple` copies of the first two sampler tests. The original has
-height before width. Naming the width in the loop, or reading the helper's values first, does not move them.
+height before width. Naming the width in the loop, or reading the helper's values first, does not move them. The
+number order of the `tuple` copies follows their symbol numbers, and plain inlined functions release those last in,
+first out, so the first copy always gets the lower one. One more copied address in front of the first test, numbered
+above it (a pointer local behind three parameters of an inlined setter), does turn width and height, but the setter's
+stores then no longer merge.
 
 ### Zero in a register: three sources, and what decides (round 81)
 
