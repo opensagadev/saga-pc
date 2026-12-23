@@ -292,86 +292,84 @@ i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
     } else {
         decoded = decoder->GetSize() - decoded_bytes;
     }
-    void *data;
-    void *second;
-    DWORD data_bytes;
-    DWORD second_bytes;
-    result = volume_sink->Lock(buffer_write_position, bytes, &data, &data_bytes, &second, &second_bytes, 0);
+    void *data[2];
+    DWORD data_bytes[2];
+    result = volume_sink->Lock(buffer_write_position, bytes, &data[0], &data_bytes[0], &data[1], &data_bytes[1], 0);
     if (result == (HRESULT)0x88780096) {
         if (FAILED(volume_sink->Restore())) {
             return 0;
         }
-        result = volume_sink->Lock(buffer_write_position, bytes, &data, &data_bytes, &second, &second_bytes, 0);
+        result = volume_sink->Lock(buffer_write_position, bytes, &data[0], &data_bytes[0], &data[1], &data_bytes[1], 0);
     }
-    if (FAILED(result)) {
-        return 0;
-    }
-    if (data_bytes < (u32)bytes) {
-        volume_sink->Unlock(data, 0, second, 0);
-    } else {
-        if ((flags & 1) != 0) {
-            decoded = 0;
-        } else if (decoded != 0) {
-            if (FAILED(decoder->Read(data, decoded, &read_count)) || read_count != (u32)decoded) {
-                decoded_bytes = decoder->GetSize();
+    if (SUCCEEDED(result)) {
+        if (data_bytes[0] < (u32)bytes) {
+            volume_sink->Unlock(data[0], 0, data[1], 0);
+        } else {
+            if ((flags & 1) != 0) {
                 decoded = 0;
-                if (SUCCEEDED(volume_sink->Stop())) {
-                    stream_state = SOUNDQUEUE_STATE_STOPPED;
+            } else if (decoded != 0) {
+                if (FAILED(decoder->Read(data[0], decoded, &read_count)) || read_count != (u32)decoded) {
+                    decoded_bytes = decoder->GetSize();
+                    decoded = 0;
+                    if (SUCCEEDED(volume_sink->Stop())) {
+                        stream_state = SOUNDQUEUE_STATE_STOPPED;
+                    }
                 }
             }
-        }
-        if ((loop_flags & 1) != 0) {
-            if (decoded < bytes) {
-                do {
-                    decoder->Reset();
-                    decoded_bytes = 0;
-                    i32 remaining = bytes - decoded;
-                    i32 available = decoder->GetSize() - decoded_bytes;
-                    i32 block = remaining;
-                    if (available < remaining) {
-                        block = decoder->GetSize() - decoded_bytes;
-                    }
-                    if (FAILED(decoder->Read((u8 *)data + decoded, block, &read_count)) || read_count != (u32)block) {
-                        decoded_bytes = decoder->GetSize();
-                        memset(data, 0, bytes);
-                        if (SUCCEEDED(volume_sink->Stop())) {
-                            stream_state = SOUNDQUEUE_STATE_STOPPED;
+            if ((loop_flags & 1) != 0) {
+                if (decoded < bytes) {
+                    do {
+                        decoder->Reset();
+                        decoded_bytes = 0;
+                        i32 remaining = bytes - decoded;
+                        i32 available = decoder->GetSize() - decoded_bytes;
+                        i32 block = remaining;
+                        if (available < remaining) {
+                            block = decoder->GetSize() - decoded_bytes;
                         }
-                        decoded = block;
-                        break;
-                    }
-                    decoded += block;
-                    if (decoded >= bytes) {
-                        decoded = block;
-                        break;
-                    }
-                } while (1);
-            }
-        } else if (decoded < bytes) {
-            memset((u8 *)data + decoded, 0, bytes - decoded);
-            i32 total = buffer_seconds * wave_format.nAvgBytesPerSec;
-            if (decoded != 0) {
-                PCSoundDrainRemaining = total;
-                PCSoundDrainStart = play_cursor;
-            } else {
-                i32 elapsed;
-                if ((i32)play_cursor >= PCSoundDrainStart) {
-                    elapsed = (i32)play_cursor - PCSoundDrainStart;
+                        if (FAILED(decoder->Read((u8 *)data[0] + decoded, block, &read_count)) || read_count != (u32)block) {
+                            decoded_bytes = decoder->GetSize();
+                            memset(data[0], 0, bytes);
+                            if (SUCCEEDED(volume_sink->Stop())) {
+                                stream_state = SOUNDQUEUE_STATE_STOPPED;
+                            }
+                            decoded = block;
+                            break;
+                        }
+                        decoded += block;
+                        if (decoded >= bytes) {
+                            decoded = block;
+                            break;
+                        }
+                    } while (1);
+                }
+            } else if (decoded < bytes) {
+                memset((u8 *)data[0] + decoded, 0, bytes - decoded);
+                i32 total = buffer_seconds * wave_format.nAvgBytesPerSec;
+                if (decoded != 0) {
+                    PCSoundDrainRemaining = total;
+                    PCSoundDrainStart = play_cursor;
                 } else {
-                    elapsed = total - PCSoundDrainStart + play_cursor;
-                }
-                PCSoundDrainRemaining -= elapsed;
-                PCSoundDrainStart = play_cursor;
-                if (PCSoundDrainRemaining <= 0) {
-                    ++pending_bytes;
+                    i32 elapsed;
+                    if ((i32)play_cursor >= PCSoundDrainStart) {
+                        elapsed = (i32)play_cursor - PCSoundDrainStart;
+                    } else {
+                        elapsed = total - PCSoundDrainStart + play_cursor;
+                    }
+                    PCSoundDrainRemaining -= elapsed;
+                    PCSoundDrainStart = play_cursor;
+                    if (PCSoundDrainRemaining <= 0) {
+                        ++pending_bytes;
+                    }
                 }
             }
+            volume_sink->Unlock(data[0], bytes, data[1], 0);
         }
-        volume_sink->Unlock(data, bytes, second, 0);
+        decoded_bytes += decoded;
+        buffer_write_position = (u32)(buffer_write_position + bytes) % (u32)(buffer_seconds * wave_format.nAvgBytesPerSec);
+        return 1;
     }
-    decoded_bytes += decoded;
-    buffer_write_position = (u32)(buffer_write_position + bytes) % (u32)(buffer_seconds * wave_format.nAvgBytesPerSec);
-    return 1;
+    return 0;
 }
 
 DWORD SoundQueue::Run(void) {
