@@ -3649,28 +3649,16 @@ extern "C" void PostShadowComputeBoundingSpace(const NUVEC4 *points, NUMTX *matr
 
 extern "C" void PostShadowComputeClippingPlanes(const NUMTX *matrix, bool zero_near, VuVec *left, VuVec *right, VuVec *bottom, VuVec *top,
                                                 VuVec *near_plane, VuVec *far_plane) {
-    NUVEC4 symmetric[8];
-    NUVEC4 positive[8];
-    OccluderVertexSet(&symmetric[0], -1.0f, -1.0f, -1.0f, 1.0f);
-    OccluderVertexSet(&symmetric[1], -1.0f, 1.0f, -1.0f, 1.0f);
-    OccluderVertexSet(&symmetric[2], 1.0f, 1.0f, -1.0f, 1.0f);
-    OccluderVertexSet(&symmetric[3], 1.0f, -1.0f, -1.0f, 1.0f);
-    OccluderVertexSet(&symmetric[4], -1.0f, -1.0f, 1.0f, 1.0f);
-    OccluderVertexSet(&symmetric[5], -1.0f, 1.0f, 1.0f, 1.0f);
-    OccluderVertexSet(&symmetric[6], 1.0f, 1.0f, 1.0f, 1.0f);
-    OccluderVertexSet(&symmetric[7], 1.0f, -1.0f, 1.0f, 1.0f);
-    OccluderVertexSet(&positive[0], -1.0f, -1.0f, 0.0f, 1.0f);
-    OccluderVertexSet(&positive[1], -1.0f, 1.0f, 0.0f, 1.0f);
-    OccluderVertexSet(&positive[2], 1.0f, 1.0f, 0.0f, 1.0f);
-    OccluderVertexSet(&positive[3], 1.0f, -1.0f, 0.0f, 1.0f);
-    OccluderVertexSet(&positive[4], -1.0f, -1.0f, 1.0f, 1.0f);
-    OccluderVertexSet(&positive[5], -1.0f, 1.0f, 1.0f, 1.0f);
-    OccluderVertexSet(&positive[6], 1.0f, 1.0f, 1.0f, 1.0f);
-    OccluderVertexSet(&positive[7], 1.0f, -1.0f, 1.0f, 1.0f);
-    const NUVEC4 *source = zero_near ? positive : symmetric;
+    VuVec symmetric[8] = {VuVec(-1.0f, -1.0f, -1.0f, 1.0f), VuVec(-1.0f, 1.0f, -1.0f, 1.0f), VuVec(1.0f, 1.0f, -1.0f, 1.0f),
+                          VuVec(1.0f, -1.0f, -1.0f, 1.0f),  VuVec(-1.0f, -1.0f, 1.0f, 1.0f), VuVec(-1.0f, 1.0f, 1.0f, 1.0f),
+                          VuVec(1.0f, 1.0f, 1.0f, 1.0f),    VuVec(1.0f, -1.0f, 1.0f, 1.0f)};
+    VuVec positive[8] = {VuVec(-1.0f, -1.0f, 0.0f, 1.0f), VuVec(-1.0f, 1.0f, 0.0f, 1.0f),  VuVec(1.0f, 1.0f, 0.0f, 1.0f),
+                         VuVec(1.0f, -1.0f, 0.0f, 1.0f),  VuVec(-1.0f, -1.0f, 1.0f, 1.0f), VuVec(-1.0f, 1.0f, 1.0f, 1.0f),
+                         VuVec(1.0f, 1.0f, 1.0f, 1.0f),   VuVec(1.0f, -1.0f, 1.0f, 1.0f)};
+    const VuVec *source = zero_near ? positive : symmetric;
     VuVec corners[8];
     for (i32 i = 0; i < 8; ++i) {
-        const NUVEC4 *point = &source[i];
+        const VuVec *point = &source[i];
         corners[i].x = (point->x * matrix->m00) + (point->y * matrix->m10) + (point->z * matrix->m20) + matrix->m30;
         corners[i].y = (point->x * matrix->m01) + (point->y * matrix->m11) + (point->z * matrix->m21) + matrix->m31;
         corners[i].z = (point->x * matrix->m02) + (point->y * matrix->m12) + (point->z * matrix->m22) + matrix->m32;
