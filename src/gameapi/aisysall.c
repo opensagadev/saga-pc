@@ -8987,7 +8987,7 @@ static void AiEditorSetRouteUsers(eduimenu_s *menu, eduiitem_s *item, u32 event)
         return;
     }
     route = aieditor->current_path->current_route;
-    if (route == NULL || (u32)item->data >= 64) {
+    if (route == NULL || item->data >= 64) {
         return;
     }
     mask = (u64)1 << item->data;
@@ -9255,7 +9255,7 @@ static void AiEditorModeCancel(eduimenu_s *menu, eduimenu_s *child) {
 }
 
 static void AiEditorModeSelect(eduimenu_s *menu, eduiitem_s *item, u32 event) {
-    if ((u32)item->data < (u32)(i32)aieditorsettings.modes.count) {
+    if (item->data < (u32)(i32)aieditorsettings.modes.count) {
         AiEditorChangeMode(item->data);
         AiEditorClearMainMenu();
     }

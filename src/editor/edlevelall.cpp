@@ -5022,7 +5022,7 @@ void ClassEditor::cbEdFilterLED(eduimenu_s *, eduiitem_s *item, u32) {
     if (item == NULL) {
         return;
     }
-    LevelEditorScene *scene = theLevelEditor.GetEdScene((u32)item->data >> 6);
+    LevelEditorScene *scene = theLevelEditor.GetEdScene(item->data >> 6);
     if (scene == NULL) {
         return;
     }

@@ -1733,7 +1733,7 @@ extern "C" {
         i32 emitter;
         i32 sound;
         edpart_soundid_menu = NULL;
-        slot = (u32)item->data >> 16;
+        slot = item->data >> 16;
         value = item->data - (slot << 16);
         if (value == 9999) {
             value = -1;
@@ -1764,7 +1764,7 @@ extern "C" {
         i32 emitter;
         i32 sound;
         edpart_soundcontrol_menu = NULL;
-        slot = (u32)item->data >> 16;
+        slot = item->data >> 16;
         value = item->data - (slot << 16);
         if (edpart_nearest_type != NULL) {
             if (value == 9999) {
