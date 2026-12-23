@@ -358,8 +358,8 @@ void NuVecCross(NUVEC *out, const NUVEC *left, const NUVEC *right) {
     f32 z;
 
     y = (left->z * right->x) - (left->x * right->z);
-    z = left->x * right->y - left->y * right->x;
-    out->x = left->y * right->z - left->z * right->y;
+    z = (left->x * right->y) - (left->y * right->x);
+    out->x = (left->y * right->z) - (left->z * right->y);
     out->y = y;
     out->z = z;
 }
@@ -551,14 +551,12 @@ void NuVecLerp(NUVEC *out, NUVEC *left, NUVEC *right, f32 t) {
 }
 
 i32 NuLineLineIntersect(NUVEC *pnt0, NUVEC *v0, NUVEC *pnt1, NUVEC *v1, f32 *s, f32 *t) {
-    f32 *t_local = t;
     NUVEC cross;
-    NUVEC *v0_local = v0;
     f32 len;
     f32 inv_len;
     NUMTX m;
 
-    NuVecCross(&cross, v0_local, v1);
+    NuVecCross(&cross, v0, v1);
     len = NuVecMag(&cross);
 
     if (len == 0.0f) {
@@ -583,11 +581,11 @@ i32 NuLineLineIntersect(NUVEC *pnt0, NUVEC *v0, NUVEC *pnt1, NUVEC *v1, f32 *s, 
 
     *s = NuMtxDet3(&m) * inv_len;
 
-    m.m10 = v0_local->x;
-    m.m11 = v0_local->y;
-    m.m12 = v0_local->z;
+    m.m10 = v0->x;
+    m.m11 = v0->y;
+    m.m12 = v0->z;
 
-    *t_local = NuMtxDet3(&m) * inv_len;
+    *t = NuMtxDet3(&m) * inv_len;
 
     if (inv_len != 0.0f) {
         return 1;
