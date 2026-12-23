@@ -118,7 +118,9 @@ ranges shorter than 16 bytes stay out (they are probably padding). A pointer to 
 `const char *` variable, so the literal is shared with the code that owns it; tables that point to anything
 else stay unmapped. Ranges were selected by decoded references, not by byte patterns, since float and
 integer constants can look like addresses. Move a range to its real unit, with its name and type, once a
-function that uses it is recovered.
+function that uses it is recovered. A range with globals of one unit on both sides belongs to that unit even
+without a reader: those of `nu3d_pc_includes.cpp` are defined there, and the unit's symbol numbers are then
+right for `NuRndrParticleGroup` (exact with them).
 
 `python3 tools/unmapped.py --worklist` lists the unmapped code and data bytes per original compiland, with
 the compilands whose mapped code references each range; `--list "unknown data, referenced"` and

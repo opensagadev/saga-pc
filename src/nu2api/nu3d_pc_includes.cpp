@@ -707,6 +707,7 @@ extern "C" {
     __declspec(align(16)) u32 ClipOutcodeMask8[4] = {8, 8, 8, 8};
     __declspec(align(16)) u32 ClipOutcodeMask4[4] = {4, 4, 4, 4};
     __declspec(align(16)) f32 ClipOutcodeMinusOne[4] = {-1.0f, -1.0f, -1.0f, -1.0f};
+    u8 dat_0080e8e0[16] = {0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x80, 0x3f};
 
     /* A launched particle: start position, launch time, velocity and the time scale of its shape keys. */
     struct PC_PARTICLE_LAUNCH { // size 0x20
@@ -4659,7 +4660,13 @@ extern "C" {
     i32 rndr_blend_shape_deformer_wt_cnt = 61184;
     i32 rndr_blend_shape_deformer_wt_ptrs_cnt = 2048;
     i32 DwaEnabled = 1;
+    u8 dat_0080e1b4[48] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x80, 0x3f,
+                           0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3f,
+                           0x00, 0x00, 0x80, 0x3f, 0x01, 0x00, 0x00, 0x00, 0x80, 0x02, 0x00, 0x00, 0xe0, 0x01, 0x00, 0x00};
     i32 DwaStreamCapacity = 0x2000;
+    u8 dat_0080e1e8[44] = {0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x08, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00,
+                           0x00, 0x00, 0x00, 0x80, 0x42, 0x00, 0x00, 0x00, 0x42, 0x00, 0x02, 0x00, 0x00, 0x00, 0x02,
+                           0x00, 0x00, 0xbc, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x43, 0x00, 0x00, 0x00, 0x42};
     i32 DwaBlockCount = 0;
     u8 DwaBlockTable[0x400] = {0};
 
@@ -4687,6 +4694,7 @@ extern "C" {
 
     u32 PCFogColour = 0;
     i32 PCFogColourSuppressed = 0;
+    u8 dat_02854cb4[0x28] = {0};
 
     void PCFogSetColour(u32 colour) {
         PCFogColour = colour & 0xffffff;
@@ -4874,6 +4882,24 @@ extern "C" {
     u8 dat_0097fc60[0x2000] = {0};
     u8 dat_02849110[0x200] = {0};
 
+    /* Storage among this unit's zero-filled data that no recovered code reads: every range has globals of this
+     * unit on both sides in the original. */
+    u8 dat_0097bb58[0x600] = {0};
+    u8 dat_0097c15c[0x64] = {0};
+    u8 dat_0097c1f0[0x60] = {0};
+    u8 dat_0097e290[0x1700] = {0};
+    u8 dat_00981c78[0x38] = {0};
+    u8 dat_009821c0[0x42c0] = {0};
+    u8 dat_00986a64[0x44] = {0};
+    u8 dat_00987530[0xa890] = {0};
+    u8 dat_027e9eb8[0x20400] = {0};
+    u8 dat_0280a581[0x17] = {0};
+    u8 dat_0280c4e0[0x280] = {0};
+    u8 dat_0280d400[0x400] = {0};
+    u8 dat_0280d8c0[0x28000] = {0};
+    u8 dat_028368d0[0x12800] = {0};
+    u8 dat_0284931c[0xb848] = {0};
+
     i32 fun_005fe8b0(void *owner, i32 value) {
         if (dat_02854cf0 != NULL) {
             PCGraphicsError();
@@ -4963,6 +4989,7 @@ extern "C" {
         NuRndrClear(clear_flags, bottom_colour, alpha);
     }
 
+    u8 dat_02854c6c[0x24] = {0};
     i32 dat_02854c94 = 0;
 
     void fun_005fead0(i32 value) {
@@ -5339,6 +5366,7 @@ extern "C" {
         }
     }
 
+    u8 dat_0080e220[8] = {0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3f};
     RENDER_POST_VIEWPORT_PREFIX RenderPostViewportPrefix = {
         0.0f, 0.0f, 640.0f, 224.0f, 0.0f, 0.0f, 640.0f, 224.0f, 1.0f, 1.0f, 0.0f, 0.0f, {1.0f, 1.0f, 0.0f, 0.0f}};
     i32 PS2_VREZ_W = 640;
@@ -6338,6 +6366,7 @@ extern "C" {
         dat_0080e6a4 = value;
     }
 
+    u8 dat_0080e6c0[8] = {0x00, 0x00, 0xc0, 0x41, 0x00, 0x00, 0xc0, 0x41};
     i32 NuLgtSeed = 12345;
 
     i32 NuLgtRand(void) {
@@ -6403,6 +6432,7 @@ extern "C" {
 
     i32 NuLgtStateEnabled = 0;
     i32 NuLgtStateUnknown = 0;
+    u8 dat_02854d98[0x14] = {0};
 
     void NuLgtStateReset(void) {
         NuLgtStateUnknown = 0;
@@ -6882,6 +6912,7 @@ extern "C" {
 
     PC_GOBJ_REGISTRY_ENTRY *NuGobjRegistryFirst = 0;
     static i32 NuGobjRegistryCount = 0;
+    u8 dat_02854f5c[0x14] = {0};
 
     PC_GOBJ_REGISTRY_ENTRY *NuGobjRegistryAlloc(void) {
         PC_GOBJ_REGISTRY_ENTRY *entry =
@@ -7597,6 +7628,7 @@ extern "C" {
         *portal_nearclip = global_camera.portal_nearclip;
     }
 
+    u8 dat_0080e860[4] = {0xcd, 0xcc, 0xcc, 0x3d};
     NU_CAMERA_STACK_ENTRY *NuCameraStackTop = NuCameraStack;
 
     void NuCameraStackReset(void) {
@@ -7648,6 +7680,18 @@ extern "C" {
     }
 
     __declspec(align(16)) f32 ClipFarLimits[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+    u8 dat_0080e900[8] = {0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x80, 0x3f};
+    u8 dat_0080e908[4] = {0x00, 0x00, 0x80, 0x3f};
+    u8 dat_0080e90c[4] = {0x00, 0x00, 0x80, 0x3f};
+    u8 dat_0080e910[4] = {0x00, 0x00, 0x80, 0x3f};
+    u8 dat_0080e914[4] = {0x00, 0x00, 0x80, 0x3f};
+    u8 dat_0080e918[16] = {0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x00, 0x00};
+    u8 dat_0080e928[8] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3f};
+    u8 dat_0080e930[80] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3f,
+                           0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x80, 0x3f,
+                           0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3f,
+                           0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0xbf, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3f,
+                           0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3f};
 
     void PCVecMtxTransformClipBlocks(NUVEC4BLOCK *destination, NUVEC4BLOCK *source, NUMTX *matrix, i32 count, u32 *outcodes) {
         count = (count + 3) >> 2;
@@ -7777,7 +7821,9 @@ extern "C" {
     }
 
     NUVEC4BLOCK ClipCornerBlocks[2] = {0};
+    u8 dat_02854fd0[0x20] = {0};
     NUVEC4BLOCK ClipTransformedBlocks[2] = {0};
+    u8 dat_02855050[0x20] = {0};
     __declspec(align(16)) u32 clip_outcode_workspace_prefix[8] = {0};
     __declspec(align(16)) NUMTX clip_test_mtx = {0};
     i32 PCClipExtentsEnabled = 1;
@@ -9104,6 +9150,7 @@ extern "C" {
     u32 dat_02854d88 = 0;
     u32 dat_02854dac = 0;
     f32 NuRndrFogDensity = 0.015f;
+    u8 dat_0080e6ac[8] = {0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80};
 
     void NuRndrSetFog(f32 near_distance, f32 far_distance, u32 colour, u32 alpha, i32 mode) {
         NuRndrFogNear = near_distance;
