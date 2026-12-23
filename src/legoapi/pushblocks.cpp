@@ -684,7 +684,7 @@ extern "C" void UpdatePushBlocks(void *world_ptr, void *, f32) {
         if (p->flag_007 != 0) {
             p->flag_006 = 1;
         }
-        if ((p->packed_state_flags & 0x02000100u) != 0) {
+        if (p->progress_state != 0 || (p->packed_state_flags & 0x100u) != 0) {
             continue;
         }
         if (p->snap_positions != NULL) {
@@ -816,17 +816,19 @@ extern "C" void UpdatePushBlocks(void *world_ptr, void *, f32) {
     }
     for (index = 0; index < world->push_block_count; ++index) {
         PUSH_BLOCK *p = &world->push_blocks[index];
-        if ((p->packed_state_flags & PUSHBLOCK_PUSH_VISIBLE) != 0 && (p->packed_state_flags & 0x06000100u) == 0 &&
-            (p->packed_state_flags & 0x69u) != 0) {
+        if (p->push_visible != 0 && (p->packed_state_flags & 0x100u) == 0 && p->progress_state == 0 &&
+            (p->packed_state_flags & 0x4000000u) == 0 &&
+            (p->flag_000 != 0 || (p->packed_state_flags & 0x8u) != 0 || (p->packed_state_flags & 0x20u) != 0 || p->flag_006 != 0)) {
             MoveBlocks(world, p, index, &p->velocity);
         }
     }
     for (index = 0; index < world->push_block_count; ++index) {
         PUSH_BLOCK *p = &world->push_blocks[index];
-        if ((p->packed_state_flags & PUSHBLOCK_PUSH_VISIBLE) == 0 || (p->packed_state_flags & PUSHBLOCK_PROGRESS_STATE) != 0) {
+        if (p->push_visible == 0 || p->progress_state != 0) {
             continue;
         }
-        if (NuSpecialGetVisibilityFn(&p->special) == 0 || (p->packed_state_flags & 0x4du) == 0) {
+        if (NuSpecialGetVisibilityFn(&p->special) == 0 ||
+            (p->flag_000 == 0 && (p->packed_state_flags & 0x4u) == 0 && (p->packed_state_flags & 0x8u) == 0 && p->flag_006 == 0)) {
             continue;
         }
         f32 left = PushblocksFabs(p->bounds_min.x) + PushCornerInset;
@@ -928,7 +930,7 @@ extern "C" void UpdatePushBlocks(void *world_ptr, void *, f32) {
     }
     for (index = 0; index < world->push_block_count; ++index) {
         PUSH_BLOCK *p = &world->push_blocks[index];
-        if ((p->packed_state_flags & PUSHBLOCK_PUSH_VISIBLE) == 0 || (p->packed_state_flags & 0x02000100u) != 0) {
+        if (p->push_visible == 0 || p->progress_state != 0 || (p->packed_state_flags & 0x100u) != 0) {
             continue;
         }
         if ((p->packed_state_flags & 0x400u) == 0 && (p->packed_state_flags & 1u) != 0) {
@@ -978,7 +980,7 @@ extern "C" void UpdatePushBlocks(void *world_ptr, void *, f32) {
     }
     for (index = 0; index < world->push_block_count; ++index) {
         PUSH_BLOCK *p = &world->push_blocks[index];
-        if ((p->packed_state_flags & PUSHBLOCK_PUSH_VISIBLE) == 0) {
+        if (p->push_visible == 0) {
             continue;
         }
         if (p->pushing_object != NULL) {
