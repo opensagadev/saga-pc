@@ -640,7 +640,8 @@ def brief_percent(value):
 def render_badges(stats, content):
     """The README text with its badge blocks for `stats`, and {repository path: SVG text}.
 
-    The matching block is one line of labelled badges; the mapping block is a short list of sentences.
+    The matching block is the two headline badges, fuzzy and exact. The mapping block is a folded
+    section for interested readers: what the two numbers mean, the function count, and what is identified.
     A sentence or a part of one is left out when the report does not carry its numbers.
     """
     svgs = {}
@@ -653,33 +654,28 @@ def render_badges(stats, content):
         width = re.match(r'<svg [^>]*width="([^"]+)"', svg).group(1)
         return f'<img src="{path}" alt="{label}: {message}" width="{width}" height="28">'
 
-    # The exact number is byte weighted and all or nothing per function: one differing instruction in a
-    # 6 KB function costs all 6 KB. The function count, of the functions we wrote only, stands in front.
-    if stats.get("game_functions"):
-        stats = {**stats,
-                 "game_functions_exact_percent": 100 * stats["exact_game_functions"] / stats["game_functions"]}
     exact = next(field for field in ("exact_match_percent", "matching_with_padding_percent", "matching_percent")
                  if field in stats)
-    badges = [image(field, name, label) for field, name, label in (
-        ("game_functions_exact_percent", "functions-exact", "functions exact"),
-        (exact, "exact", "exact code"),
-        ("fuzzy_coverage_percent", "fuzzy-code-match", "fuzzy code match")) if field in stats]
-    badge = "<!-- matching-badge -->\n" + " ".join(badges) + "<!-- /matching-badge -->"
+    badge = ("<!-- matching-badge -->\n" + image("fuzzy_coverage_percent", "fuzzy-code-match", "fuzzy match")
+             + " " + image(exact, "exact", "exact match") + "<!-- /matching-badge -->")
 
-    lines = []
-    if "game_functions_exact_percent" in stats:
+    libraries = " (linked libraries included)" if stats.get("library_functions") else ""
+    lines = ["**Fuzzy match**: how much of all the code lines up with the original, by size. A function that "
+             "differs still counts for the part that matches.",
+             f"**Exact match**: how much of the code, by size, sits in functions that are byte-identical{libraries}. "
+             "One differing instruction makes its whole function count as not exact."]
+    # The exact number is byte weighted and all or nothing per function: one differing instruction in a
+    # 6 KB function costs all 6 KB. The count, of the functions we wrote only, is the finer view.
+    if stats.get("game_functions"):
         rest = [f"{stats[field]:,} {words}" for field, words in (
             ("differing_game_functions", "still differ"), ("unwritten_game_functions", "are not written yet"))
             if stats.get(field)]
-        lines.append(f"**{stats['exact_game_functions']:,} of {stats['game_functions']:,} game functions** compile "
-                     "to the same bytes as the original"
+        share = brief_percent(100 * stats["exact_game_functions"] / stats["game_functions"])
+        lines.append(f"By count, **{stats['exact_game_functions']:,} of {stats['game_functions']:,} game functions** "
+                     f"({share}) are byte-identical"
                      + (f"; {' and '.join(rest)}" if rest else "") + "."
                      + (f" The {stats['library_functions']:,} functions of linked libraries are not counted."
                         if stats.get("library_functions") else ""))
-    lines.append(f"By code size, **{brief_percent(stats[exact])}** sits in byte-identical functions"
-                 + (" (linked libraries included)" if stats.get("library_functions") else "")
-                 + f", and **{brief_percent(stats['fuzzy_coverage_percent'])}** of all code lines up with the "
-                 "original.")
     # The mapped numbers count proven alignment padding between known extents when the report has it;
     # mapping_<kind>_percent stays the symbol-only number.
     def mapped(kind):
@@ -698,7 +694,10 @@ def render_badges(stats, content):
         data += f" ({brief_percent(stats['reproduced_file_backed_data_percent'])} reproduced byte for byte)"
     lines.append(f"Identified: {code}, {data} and "
                  f"**{brief_percent(stats['mapping_zero_fill_data_percent'])}** of the zero-filled storage.")
-    table = "<!-- mapping-badge -->\n\n" + "\n".join(f"- {line}" for line in lines) + "\n\n<!-- /mapping-badge -->"
+    table = ("<!-- mapping-badge -->\n<details>\n<summary>What the numbers mean, and more detail</summary>\n\n"
+             + "\n".join(f"- {line}" for line in lines)
+             + "\n- What each number counts exactly, and every byte not yet covered: "
+             "[docs/mapping/status.md](docs/mapping/status.md).\n\n</details>\n<!-- /mapping-badge -->")
     for metric, replacement in (("matching", badge), ("mapping", table)):
         content, count = re.subn(f"<!-- {metric}-badge -->.*?<!-- /{metric}-badge -->",
                                 lambda _: replacement, content, flags=re.S)

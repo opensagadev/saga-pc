@@ -94,12 +94,11 @@ class ProgressTests(unittest.TestCase):
                                 "exact_game_functions": 13976, "differing_game_functions": 180,
                                 "unwritten_game_functions": 58, "library_functions": 1588})
             text = path.read_text()
-            self.assertIn("<!-- matching-badge -->\n"
-                          + badge_img("functions-exact", "98.326%", "functions exact") + " <img ", text)
-            self.assertIn("- **13,976 of 14,214 game functions** compile to the same bytes as the original; 180 "
-                          "still differ and 58 are not written yet. The 1,588 functions of linked libraries are "
-                          "not counted.\n- By code size, **", text)
-            self.assertIn("sits in byte-identical functions (linked libraries included), and", text)
+            self.assertIn("byte-identical (linked libraries included). One differing", text)
+            self.assertIn("- By count, **13,976 of 14,214 game functions** (98.32%) are byte-identical; 180 still "
+                          "differ and 58 are not written yet. The 1,588 functions of linked libraries are not "
+                          "counted.\n- Identified: ", text)
+            self.assertNotIn("functions-exact", text)
 
     def test_unknown_boundaries_do_not_contribute(self):
         stats = match.progress([self.row(size=None, exact=False)], self.target)
@@ -125,18 +124,22 @@ class ProgressTests(unittest.TestCase):
             updated = path.read_text()
             self.assertTrue(updated.startswith("before\n"))
             self.assertTrue(updated.endswith("\nafter\n"))
-            self.assertIn("<!-- matching-badge -->\n" + badge_img("exact", "0.013%", "exact code") + " "
-                          + badge_img("fuzzy-code-match", "1.294%", "fuzzy code match")
+            self.assertIn("<!-- matching-badge -->\n" + badge_img("fuzzy-code-match", "1.294%", "fuzzy match") + " "
+                          + badge_img("exact", "0.013%", "exact match")
                           + "<!-- /matching-badge --> " + build_badge, updated)
             self.assertNotIn("img.shields.io/badge/", updated)
             badges = sorted(path.name for path in (Path(temp) / "docs/badges").iterdir())
             self.assertEqual(badges, ["exact.svg", "fuzzy-code-match.svg"])
-            # Sentences cut the number off after two decimals: they never say more than the badge.
-            self.assertIn("<!-- mapping-badge -->\n\n"
-                          "- By code size, **0.01%** sits in byte-identical functions, and **1.29%** of all code "
-                          "lines up with the original.\n"
+            # The details are folded; their numbers are cut off after two decimals, never rounded up.
+            self.assertIn("<!-- mapping-badge -->\n<details>\n<summary>What the numbers mean, and more detail"
+                          "</summary>\n\n- **Fuzzy match**: ", updated)
+            self.assertIn("\n- **Exact match**: how much of the code, by size, sits in functions that are "
+                          "byte-identical. One differing instruction makes its whole function count as not exact.\n"
                           "- Identified: **24.99%** of the code, **25.00%** of the data stored in the executable "
-                          "and **75.00%** of the zero-filled storage.\n\n<!-- /mapping-badge -->", updated)
+                          "and **75.00%** of the zero-filled storage.\n"
+                          "- What each number counts exactly, and every byte not yet covered: "
+                          "[docs/mapping/status.md](docs/mapping/status.md).\n\n</details>\n"
+                          "<!-- /mapping-badge -->", updated)
             match.update_badge(stats)
             self.assertEqual(path.read_text(), updated)
             for content in ("missing", marker + marker):
@@ -382,11 +385,10 @@ class PaddingTests(unittest.TestCase):
                      "mapping_code_percent": 90, "mapping_file_backed_data_percent": 40,
                      "mapping_zero_fill_data_percent": 5}
             match.update_badge(stats)
-            self.assertIn(badge_img("exact", "31.500%", "exact code"), path.read_text())
+            self.assertIn(badge_img("exact", "31.500%", "exact match"), path.read_text())
             match.update_badge({**stats, "exact_match_percent": 32.25})
             text = path.read_text()
-            self.assertIn(badge_img("exact", "32.250%", "exact code"), text)
-            self.assertIn("By code size, **32.25%** sits in byte-identical functions, and", text)
+            self.assertIn(badge_img("exact", "32.250%", "exact match"), text)
             self.assertNotIn("30.0", text)
             self.assertNotIn("31.5", text)
 

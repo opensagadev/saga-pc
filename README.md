@@ -1,18 +1,20 @@
 # saga-pc
 
 <!-- matching-badge -->
-<img src="docs/badges/functions-exact.svg" alt="functions exact: 98.326%" width="223" height="28"> <img src="docs/badges/exact.svg" alt="exact code: 90.857%" width="186" height="28"> <img src="docs/badges/fuzzy-code-match.svg" alt="fuzzy code match: 99.480%" width="232" height="28"><!-- /matching-badge --> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga-pc/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/saga-pc/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy-code-match.svg" alt="fuzzy match: 99.480%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 90.857%" width="194" height="28"><!-- /matching-badge --> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/saga-pc/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/saga-pc/actions/workflows/build.yml)
 
 <!-- mapping-badge -->
+<details>
+<summary>What the numbers mean, and more detail</summary>
 
-- **13,976 of 14,214 game functions** compile to the same bytes as the original; 180 still differ and 58 are not written yet. The 1,588 functions of linked libraries are not counted.
-- By code size, **90.85%** sits in byte-identical functions (linked libraries included), and **99.48%** of all code lines up with the original.
+- **Fuzzy match**: how much of all the code lines up with the original, by size. A function that differs still counts for the part that matches.
+- **Exact match**: how much of the code, by size, sits in functions that are byte-identical (linked libraries included). One differing instruction makes its whole function count as not exact.
+- By count, **13,976 of 14,214 game functions** (98.32%) are byte-identical; 180 still differ and 58 are not written yet. The 1,588 functions of linked libraries are not counted.
 - Identified: **99.99%** of the code (99.75% of it by size under real names; 495 small functions are still `fun_XXXXXXXX`), **98.99%** of the data stored in the executable (98.39% reproduced byte for byte) and **99.97%** of the zero-filled storage.
+- What each number counts exactly, and every byte not yet covered: [docs/mapping/status.md](docs/mapping/status.md).
 
+</details>
 <!-- /mapping-badge -->
-
-What the mapping numbers count, and every byte they do not yet cover, is in
-[docs/mapping/status.md](docs/mapping/status.md).
 
 **saga-pc** is a matching decompilation of the GOG PC release of
 *LEGO Star Wars: The Complete Saga*: C/C++ source that compiles with the original
