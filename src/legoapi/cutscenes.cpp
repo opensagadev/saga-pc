@@ -8,6 +8,7 @@
 #include "legoapi/characters/motion.h"
 #include "legoapi/characters/motion/move.h"
 #include "legoapi/core/config/cheat.h"
+#include "legoapi/core/input/gamepads.h"
 #include "legoapi/core/input/timing.h"
 #include "legoapi/cutscenes/cutscenes.h"
 #include "legoapi/cutscenes/gcutscn.h"
@@ -2250,6 +2251,16 @@ extern "C" {
             return;
         }
         CUTINFO *stop_cut = world->cutscene_sys->records[stop_index];
+        // CutScene_IsSkippable always returns 0 on PC, so the skip block leaves no code.
+        u32 skip = GAMEPAD_SKIP & ~GAMEPAD_START;
+        if (((Player[0] != NULL && (Player[0]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
+              (Player[0]->player.pad->buttons_pressed & skip) != 0) ||
+             (Player[1] != NULL && (Player[1]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
+              (Player[1]->player.pad->buttons_pressed & skip) != 0)) &&
+            CutScene_IsSkippable(stop_cut) != 0) {
+            instNuGCutSceneEnd(stop_cut->instance);
+            CUTSKIPLOCK = 1;
+        }
         GameFog_Reset();
         if (instNuGCutSceneIsFinished(stop_cut->instance) == 0) {
             return;
