@@ -116,6 +116,9 @@
 #include "legoapi/actions/movement/carrying.h"
 #include "legoapi/characters/motion/camera.h"
 #include "legoapi/gizmos/transport/grapples.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct TERRAIN_PLAYER_IMPACT { // size 0x1c
     NUVEC position;                    // 0x00
@@ -162,15 +165,6 @@ static void CreatureVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
     destination->w = source->w;
 }
 
-static NUVEC4 CreatureVuVecMake(f32 x, f32 y, f32 z, f32 w) {
-    NUVEC4 v;
-    v.x = x;
-    v.y = y;
-    v.z = z;
-    v.w = w;
-    return v;
-}
-
 static void GameDrawMtxCopy(NUMTX *destination, const NUMTX *source) {
     CreatureVuVecCopy(&destination->rows[0], &source->rows[0]);
     CreatureVuVecCopy(&destination->rows[1], &source->rows[1]);
@@ -181,14 +175,15 @@ static void GameDrawMtxCopy(NUMTX *destination, const NUMTX *source) {
 static void GameDrawMtxSetYRotation(NUMTX *matrix, NUANG angle) {
     f32 cosine = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
     f32 sine = NuTrigTable[(angle >> 1) & 0x7fff];
-    NUVEC4 row;
     matrix->m00 = cosine;
     matrix->m01 = 0.0f;
     matrix->m02 = -sine;
     matrix->m03 = 0.0f;
     CreatureVuVecCopy(&matrix->rows[1], &ANI3_EVAL_IDENTITY_MATRIX.rows[1]);
-    row = CreatureVuVecMake(sine, 0.0f, cosine, 0.0f);
-    CreatureVuVecCopy(&matrix->rows[2], &row);
+    matrix->m20 = sine;
+    matrix->m21 = 0.0f;
+    matrix->m22 = cosine;
+    matrix->m23 = 0.0f;
     CreatureVuVecCopy(&matrix->rows[3], &ANI3_EVAL_IDENTITY_MATRIX.rows[3]);
 }
 

@@ -77,7 +77,7 @@ address,size,symbol,evidence,proposed,compiland,signals,port
 0x00413b50,28,legogame/config.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,copy,,legogame/config.cpp,shared vector constant initializers retain the exact unreferenced setter copy; complete config data contribution restores its keyword table and six aligned vectors,
 0x00413f20,28,?CreatureMtxSetRotationXY@@YAXPAUnumtx_s@@HH@Z,extent,,legogame/creature.cpp,unreferenced,
 0x00413f40,23,?CreatureVuVecCopy@@YAXPAUNUVEC4@@PBU1@@Z,copy,,legogame/creature.cpp,bytes equal ?VuVecCopy@@YAXAAUVuVec@@ABU1@@Z,
-0x00413f60,28,?CreatureVuVecMake@@YA?AUNUVEC4@@MMMM@Z,copy,,legogame/creature.cpp,bytes equal ?VuVecMake@@YA?AUVuVec@@MMMM@Z,
+0x00413f60,28,legogame/creature.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,copy,,legogame/creature.cpp,shared vector constant initializers retain the native setter copy,
 0x00414330,7,_fun_00414330,extent,,legogame/creature.cpp,unreferenced,
 0x00414ea0,117,_Player_CopyEssentials,extent,,legogame/creature.cpp,unreferenced,
 0x0041a500,162,?SwapSpecialLayer@@YAXPAIHHHHHH@Z,extent,,legogame/creature.cpp,unreferenced,

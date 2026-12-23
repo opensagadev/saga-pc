@@ -247,7 +247,7 @@ address,symbol,size,ctype
 0x413f00,?PlayersFabs@@YAMM@Z,18,static f32 __cdecl(f32)
 0x413f20,?CreatureMtxSetRotationXY@@YAXPAUnumtx_s@@HH@Z,28,
 0x413f40,?CreatureVuVecCopy@@YAXPAUNUVEC4@@PBU1@@Z,23,
-0x413f60,?CreatureVuVecMake@@YA?AUNUVEC4@@MMMM@Z,28,
+0x413f60,legogame/creature.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x413f80,?GameDrawMtxCopy@@YAXPAUnumtx_s@@PBU1@@Z,95,
 0x413fe0,?GameDrawMtxSetYRotation@@YAXPAUnumtx_s@@H@Z,162,
 0x414090,?GameDrawMtxRotateX@@YAXPAUnumtx_s@@H@Z,217,
@@ -37393,7 +37393,13 @@ address,symbol,size,ctype
 0x007f23b0,_SpecialLayer,504,SPECIAL_LAYER [42]
 0x007f25a8,_StartupCharCategoriesDefault,72,CHAR_CATEGORY_RECORD[6]
 0x007f25f0,_StartupCharCategoriesLsw,120,CHAR_CATEGORY_RECORD[10]
-0x7f2668,_dat_007f2668,104,u8[104]
+0x7f2668,_dat_007f2668,8,u8[8]
+0x7f2670,legogame/creature.cpp:_VuVec_X,16,const VuVec
+0x7f2680,legogame/creature.cpp:_VuVec_Y,16,const VuVec
+0x7f2690,legogame/creature.cpp:_VuVec_Z,16,const VuVec
+0x7f26a0,legogame/creature.cpp:_VuVec_Up,16,const VuVec
+0x7f26b0,legogame/creature.cpp:_VuVec_Down,16,const VuVec
+0x7f26c0,legogame/creature.cpp:_VuVec_Zero,16,const VuVec
 0x7f26d0,_CreatureMosLegs,3,u8[3]
 0x7f26d4,_CreatureMosWaist,3,u8[3]
 0x7f26d8,_CreatureMosHands,3,u8[3]
