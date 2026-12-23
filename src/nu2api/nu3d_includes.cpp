@@ -1185,11 +1185,11 @@ static void Nu3dIncludesVecMtxTransform(NUVEC *result, const NUVEC *v, const NUM
 
 extern "C" {
 
-    static void VisibilityTransformFour(NUVEC4 *out, NUVEC *point, NUMTX *matrix) {
-        out->x = matrix->m10 * point->y + point->x * matrix->m00 + matrix->m20 * point->z + matrix->m30;
-        out->y = matrix->m01 * point->x + matrix->m11 * point->y + matrix->m21 * point->z + matrix->m31;
-        out->z = matrix->m02 * point->x + matrix->m12 * point->y + matrix->m22 * point->z + matrix->m32;
-        out->w = matrix->m03 * point->x + matrix->m13 * point->y + matrix->m23 * point->z + matrix->m33;
+    static void VisibilityTransformFour(NUVEC4 *out, const NUVEC *point, const NUMTX *matrix) {
+        out->x = (point->x * matrix->m00) + (point->y * matrix->m10) + (point->z * matrix->m20) + matrix->m30;
+        out->y = (point->x * matrix->m01) + (point->y * matrix->m11) + (point->z * matrix->m21) + matrix->m31;
+        out->z = (point->x * matrix->m02) + (point->y * matrix->m12) + (point->z * matrix->m22) + matrix->m32;
+        out->w = (point->x * matrix->m03) + (point->y * matrix->m13) + (point->z * matrix->m23) + matrix->m33;
     }
 }
 
@@ -3658,13 +3658,8 @@ extern "C" void PostShadowComputeClippingPlanes(const NUMTX *matrix, bool zero_n
     const VuVec *source = zero_near ? positive : symmetric;
     VuVec corners[8];
     for (i32 i = 0; i < 8; ++i) {
-        const VuVec *point = &source[i];
-        corners[i].x = (point->x * matrix->m00) + (point->y * matrix->m10) + (point->z * matrix->m20) + matrix->m30;
-        corners[i].y = (point->x * matrix->m01) + (point->y * matrix->m11) + (point->z * matrix->m21) + matrix->m31;
-        corners[i].z = (point->x * matrix->m02) + (point->y * matrix->m12) + (point->z * matrix->m22) + matrix->m32;
-        corners[i].w = (point->x * matrix->m03) + (point->y * matrix->m13) + (point->z * matrix->m23) + matrix->m33;
-        VuVec *corner = &corners[i];
-        *corner /= corner->w;
+        VisibilityTransformFour(&corners[i], &source[i].xyz, matrix);
+        corners[i] /= corners[i].w;
     }
     VuVec depth_left = corners[4] - corners[0];
     VuVec near_up = corners[1] - corners[0];
