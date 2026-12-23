@@ -2148,10 +2148,12 @@ extern "C" {
                                        : &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
         key->particle_cursor++;
         particle->start_time = time;
-        key->emission_epoch = time;
+        key->emission_epoch = particle->start_time;
         particle->inverse_lifetime = 64.0 / effect->particle_lifetime;
         NUVEC displacement;
-        NuVecScale(&displacement, &effect->emitter_velocity, time - key->emission_time);
+        f32 elapsed = time;
+        elapsed -= key->emission_time;
+        NuVecScale(&displacement, &effect->emitter_velocity, elapsed);
         NuVecAdd(&displacement, &displacement, &effect->emitter_random_extent);
         i32 angle_y = static_cast<i32>(displacement.y + static_cast<f32>(key->emitter_rotation_x));
         i32 angle_z = static_cast<i32>(displacement.z + static_cast<f32>(key->emitter_rotation_y));
