@@ -665,11 +665,12 @@ extern "C" void UpdatePushBlocks(void *world_ptr, void *, f32) {
     static f32 snap_time = 0.5f;
     WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
     i32 target_seen = 0;
+    i32 index;
     if (world == NULL || world->push_block_count == 0 || world->push_blocks == NULL) {
         return;
     }
     snap_time = 0.25f;
-    for (i32 index = 0; index < world->push_block_count; ++index) {
+    for (index = 0; index < world->push_block_count; ++index) {
         PUSH_BLOCK *p = &world->push_blocks[index];
         p->push_visible = NuSpecialGetVisibilityFn(&p->special);
         if (p->push_visible == 0) {
@@ -680,13 +681,14 @@ extern "C" void UpdatePushBlocks(void *world_ptr, void *, f32) {
             p->flag_006 = 0;
             p->flag_007 = 0;
         }
-        if ((p->packed_state_flags & PUSHBLOCK_FLAG_007) != 0) {
+        if (p->flag_007 != 0) {
             p->flag_006 = 1;
         }
         if ((p->packed_state_flags & 0x02000100u) != 0) {
             continue;
         }
         if (p->snap_positions != NULL) {
+            f32 z;
             if ((p->packed_state_flags & 0x200u) != 0) {
                 if (p->snap_timer <= snap_time) {
                     f32 fraction = p->snap_timer / snap_time;
@@ -700,10 +702,10 @@ extern "C" void UpdatePushBlocks(void *world_ptr, void *, f32) {
                     for (i32 j = 0; j < p->end_position_count; ++j) {
                         NUVEC *translation = &NuSpecialGetInstanceMtx(&p->end_position_specials[j])->translation;
                         NUVEC *target = &p->snap_positions[p->snap_index];
-                        f32 z_product = (target->z - p->end_position_origins[j].z) * fraction;
+                        z = (target->z - p->end_position_origins[j].z) * fraction;
                         f32 x_product = (target->x - p->end_position_origins[j].x) * fraction;
                         translation->x = x_product + p->end_position_origins[j].x;
-                        translation->z = p->end_position_origins[j].z + z_product;
+                        translation->z = p->end_position_origins[j].z + z;
                         NuSpecialUpdate(&p->end_position_specials[j]);
                     }
                     p->snap_timer += FRAMETIME;
@@ -715,7 +717,7 @@ extern "C" void UpdatePushBlocks(void *world_ptr, void *, f32) {
                     NUVEC *position = p->position;
                     f32 x = p->snap_positions[j].x - position->x;
                     f32 y = p->snap_positions[j].y - position->y;
-                    f32 z = p->snap_positions[j].z - position->z;
+                    z = p->snap_positions[j].z - position->z;
                     f32 y_squared = y * y;
 
                     if (!(static_cast<f64>(x) * x + y_squared + static_cast<f64>(z) * z <
@@ -812,14 +814,14 @@ extern "C" void UpdatePushBlocks(void *world_ptr, void *, f32) {
             p->target_velocity.y = 0.0f;
         }
     }
-    for (i32 index = 0; index < world->push_block_count; ++index) {
+    for (index = 0; index < world->push_block_count; ++index) {
         PUSH_BLOCK *p = &world->push_blocks[index];
         if ((p->packed_state_flags & PUSHBLOCK_PUSH_VISIBLE) != 0 && (p->packed_state_flags & 0x06000100u) == 0 &&
             (p->packed_state_flags & 0x69u) != 0) {
             MoveBlocks(world, p, index, &p->velocity);
         }
     }
-    for (i32 index = 0; index < world->push_block_count; ++index) {
+    for (index = 0; index < world->push_block_count; ++index) {
         PUSH_BLOCK *p = &world->push_blocks[index];
         if ((p->packed_state_flags & PUSHBLOCK_PUSH_VISIBLE) == 0 || (p->packed_state_flags & PUSHBLOCK_PROGRESS_STATE) != 0) {
             continue;
@@ -924,7 +926,7 @@ extern "C" void UpdatePushBlocks(void *world_ptr, void *, f32) {
             p->packed_state_flags |= 0x400u;
         }
     }
-    for (i32 index = 0; index < world->push_block_count; ++index) {
+    for (index = 0; index < world->push_block_count; ++index) {
         PUSH_BLOCK *p = &world->push_blocks[index];
         if ((p->packed_state_flags & PUSHBLOCK_PUSH_VISIBLE) == 0 || (p->packed_state_flags & 0x02000100u) != 0) {
             continue;
@@ -974,7 +976,7 @@ extern "C" void UpdatePushBlocks(void *world_ptr, void *, f32) {
             }
         }
     }
-    for (i32 index = 0; index < world->push_block_count; ++index) {
+    for (index = 0; index < world->push_block_count; ++index) {
         PUSH_BLOCK *p = &world->push_blocks[index];
         if ((p->packed_state_flags & PUSHBLOCK_PUSH_VISIBLE) == 0) {
             continue;
