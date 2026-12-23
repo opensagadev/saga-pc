@@ -1459,6 +1459,7 @@ void TerrainPlayer(GAMEOBJECT *object) {
             NUVEC incoming_velocity;
             i32 player_edge_probe;
             f32 movement_threshold;
+            f32 floor_height;
             f32 speed_squared;
             NUVEC position;
 
@@ -1542,19 +1543,17 @@ void TerrainPlayer(GAMEOBJECT *object) {
                                  : 0;
                 if (probe_edge && api->movement_direction_x == 0.0f && api->movement_direction_z == 0.0f &&
                     (api->velocity.x != 0.0f || api->velocity.z != 0.0f)) {
-                    f32 next_floor;
-
                     position.x = api->position.x + api->velocity.x * FRAMETIME;
                     position.y = api->position.y;
                     position.z = api->position.z + api->velocity.z * FRAMETIME;
-                    next_floor = GameShadow(object, &position, 5.0f, terrain_mask | 0x1f);
-                    if (next_floor != 2000000.0f && ShadNorm.y > NuTrigTable[0x238e]) {
+                    floor_height = GameShadow(object, &position, 5.0f, terrain_mask | 0x1f);
+                    if (floor_height != 2000000.0f && ShadNorm.y > NuTrigTable[0x238e]) {
                         if (player_edge_probe) {
-                            if (api->collision_min.y - next_floor > 0.2f) {
+                            if (api->collision_min.y - floor_height > 0.2f) {
                                 api->velocity.z = 0.0f;
                                 api->velocity.x = 0.0f;
                             }
-                        } else if (api->floor_height - next_floor > 0.2f) {
+                        } else if (api->floor_height - floor_height > 0.2f) {
                             api->velocity.z = 0.0f;
                             api->velocity.x = 0.0f;
                         }
@@ -1670,7 +1669,6 @@ void TerrainPlayer(GAMEOBJECT *object) {
                     }
                 }
             } else {
-                f32 floor_height;
                 i32 stopped_without_terrain;
 
                 if ((api->flags_1fc_word & 4) != 0) {
@@ -2001,8 +1999,8 @@ void TerrainPlayer(GAMEOBJECT *object) {
                     i32 count;
 
                     if (impact_count == -1) {
-                        count = 1;
                         impacts = (TERRAIN_PLAYER_IMPACT *)&object->contact_position;
+                        count = 1;
                     } else {
                         impacts = impact_records;
                         count = impact_count;
