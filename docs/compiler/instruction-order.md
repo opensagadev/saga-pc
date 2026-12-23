@@ -333,6 +333,14 @@ has the same two lines.
   `*list`, the bottom test stays `*ids`, and the body reloads. Retail jumping past the copy from the first test
   means that test was written on the source pointer: `if (*list != -1) { ids = list; while (...) { } }`
   (`newCharactersCollected`).
+- **`fxch` before or after an unrelated store (`mov [ecx+N], edx / fxch / fst` against `fxch / mov / fst`).** The rank
+  of an instruction is the length of the chain behind it plus the number of instructions behind it that depend on it,
+  inside a window of 81 instructions; a tie keeps the earlier one. A store counts every later store that may touch the
+  same memory. Stores through constant offsets from one pointer (`vertex[0]`, `vertex[1]`) are known to be apart and do
+  not count each other. Stores through a running index (`vertices[count++]`) are not, although the addresses in the
+  code are the same constants, so each store ranks higher and goes first. `PC_NATIVE_DEBUG_STATE::UpdateGeometry` is
+  exact with the running index; every form with constant indices left eight such pairs swapped. With constant indices
+  on `this->vertices` the members of `this` are also no longer loaded again after each store.
 - What the scheduler does not explain (looked at, left open): `fmul st(0), st(0)` one instruction early in
   `x * x + y * y` sums (`TakeOverCode`, `NearestFacingPushBlock`), a constant register loaded in another block
   (`ParaphernaliaCommunicate`, `Episode_CountOpenAreas`), the merged bitfield `and` of `bgPostRequest` against two parameter loads (the
