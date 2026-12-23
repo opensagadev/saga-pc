@@ -182,6 +182,9 @@ An inner loop also keeps the outer one rolled: a long constant-count loop (`i < 
 body copies four elements one by one stays rolled, with the array walked by a pointer against a constant end and
 a signed `jl`, when the source copies them with `for (k = 0; k < 4; ++k)`. The inner loop itself is fully unrolled
 and leaves no trace (`edppFindAllSounds`, 84.7 -> exact).
+A loop unrolled by hand can hide a rolled one: four copies of a macro per step (`i += 4`) came close, but one
+copy mapped the x87 stack differently. One macro in `for (i = 0; i < 8; i++)`, unrolled by VC8, is exact
+(`NuCameraClipTestExtents`, 98.68 -> exact).
 An unrolled 4-float copy loop where the offset-0 field goes through the plain stepping pointers and the
 other fields through a second pointer pair set up before the loop (`lea eax, [edx+0x18]; lea ecx,
 [esi+0x18]`) is a copy through element pointer locals: `NUVEC4 *target = out++; const NUVEC4 *source =
