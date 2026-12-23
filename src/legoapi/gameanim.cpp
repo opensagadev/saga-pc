@@ -153,9 +153,9 @@ void GameAnimSet_EvaluateState(GAMEANIMSET *set) {
 
 void GameAnimSet_RemoveFromSystemList(GAMEANIMSET *set) {
     if (set != NULL && set->system != NULL) {
-        if ((set->flags & GAMEANIMSET_IN_ACTIVE_LIST) != 0) {
+        if (set->in_active_list) {
             NuLinkedListRemove(&set->system->active_sets, &set->links);
-            set->flags = (u16)(set->flags & ~GAMEANIMSET_IN_ACTIVE_LIST);
+            set->in_active_list = 0;
         }
         GameAnimSet_EvaluateState(set);
     }
