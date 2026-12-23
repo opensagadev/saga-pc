@@ -8401,28 +8401,13 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             input->mip_filter = 1;
             input->flags = (input->flags & ~0xfu) | (input_lod & 0xf);
             input->flags = (input->flags & ~0xf0u) | ((input_lod & 0xf) << 4);
-            if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[0], &input->flags)) {
-                PCGraphicsSetSamplerTuple(0, &input->flags);
-            }
-            PCDeviceSetTexture(0, input->resource);
-            if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[1], &input->flags)) {
-                PCGraphicsSetSamplerTuple(1, &input->flags);
-            }
-            PCDeviceSetTexture(1, input->resource);
-            if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[2], &input->flags)) {
-                PCGraphicsSetSamplerTuple(2, &input->flags);
-            }
-            PCDeviceSetTexture(2, input->resource);
-            if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[3], &input->flags)) {
-                PCGraphicsSetSamplerTuple(3, &input->flags);
-            }
-            PCDeviceSetTexture(3, input->resource);
+            PCGraphicsBindStageTexture(0, input);
+            PCGraphicsBindStageTexture(1, input);
+            PCGraphicsBindStageTexture(2, input);
+            PCGraphicsBindStageTexture(3, input);
             PCDeviceBackend.DrawPostEffectQuad();
             PCDisplayHandlerBindPrograms(PostBlurAuxProgram);
-            if (!PCGraphicsSamplerTupleEqual(PCDeviceSamplerInvalidation[0], &input->flags)) {
-                PCGraphicsSetSamplerTuple(0, &input->flags);
-            }
-            PCDeviceSetTexture(0, input->resource);
+            PCGraphicsBindStageTexture(0, input);
             if (output_height < work_height) {
                 f32 edge[4] = {1, 0, 0, 1};
                 PCDeviceSetVertexShaderConstantsF(0, edge, 1);
