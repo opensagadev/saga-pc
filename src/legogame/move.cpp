@@ -9141,7 +9141,7 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
                object->player.character_context != CHARACTER_CONTEXT_ZIP_DOWN) {
         if (object->player.character_context == CHARACTER_CONTEXT_GRAPPLE &&
             (object->player.context_phase == 1 || PlayerGrappleSwingMode == 1)) {
-        } else if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
+        } else if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
                    object->player.character_context == CHARACTER_CONTEXT_FORCE_PUSH &&
                    (object->player.flags_e20 & APIOBJECT_FORCE_TAKE_OVER) == 0) {
             if (object->player.context_phase == 1) {
@@ -9180,7 +9180,7 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
                 object->movement_facing_angle = NuAtan2D(position.x - object->position.x, position.z - object->position.z);
             }
         } else if (object->player.character_context == CHARACTER_CONTEXT_SWIPE &&
-                   (object->player.context_flags & APIOBJECT_CONTEXT_EVENT_DONE) == 0) {
+                   (object->player.context_variant_flags & APIOBJECT_CONTEXT_EVENT_DONE) == 0) {
             if (FaceOpponent(object, NULL) != 0) {
                 object->movement_facing_angle += 0x8000;
             }
@@ -9189,11 +9189,12 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
                 object->movement_facing_angle = NuAtan2D(object->velocity.x, object->velocity.z);
             }
         } else if (object->player.character_context == CHARACTER_CONTEXT_COMBO) {
-            if ((object->player.context_flags & 0x0c) == 0) {
+            if ((object->player.context_variant_flags & 0x0c) == 0) {
                 FaceOpponent(object, NULL);
             }
         } else if (object->player.character_context == CHARACTER_CONTEXT_PUNCH) {
-            if (object->player.special_move == -1 && FaceOpponent(object, NULL) != 0 && (object->player.context_flags & 0x80) != 0) {
+            if (object->player.special_move == -1 && FaceOpponent(object, NULL) != 0 &&
+                (object->player.context_variant_flags & 0x80) != 0) {
                 object->movement_facing_angle += 0x8000;
             }
         } else if (object->player.character_context == CHARACTER_CONTEXT_SUPER_CARRY) {
@@ -9273,8 +9274,9 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
                        (object->player.character_context != CHARACTER_CONTEXT_JUMP ||
                         (object->player.context_variant_flags & 0x8000) != 0 || object->player.action_movement_state == 0 ||
                         object->player.action_movement_state == 5 || object->player.action_movement_state == JUMP_KIND_COMBAT_ROLL)) {
-                if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 || object->player.character_context != CHARACTER_CONTEXT_NONE ||
-                    object->ground_flags != 0 || IsAFallAnim(CurrentAnim(&object->anim_packet)) == 0) {
+                if ((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 ||
+                    object->player.character_context != CHARACTER_CONTEXT_NONE || object->ground_flags != 0 ||
+                    IsAFallAnim(CurrentAnim(&object->anim_packet)) == 0) {
                     object->movement_facing_angle = input_angle;
                 }
                 if (object->player.character_context == CHARACTER_CONTEXT_BACK_FLIP &&
@@ -9545,7 +9547,7 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
                             break;
                         }
                     } else if (object->player.character_context == CHARACTER_CONTEXT_COMBO) {
-                        if ((object->player.context_flags & 0x1c) == 0) {
+                        if ((object->player.context_variant_flags & 0x1c) == 0) {
                             if (StepBackFromTarget(object) == 0) {
                                 f32 speed;
                                 speed = AnimSpeed(object->character_model, object->player.context_animation);
@@ -9608,7 +9610,7 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
                         object->target_velocity.x = NuTrigTable[object->movement_facing_angle >> 1] * speed;
                         object->target_velocity.z = NuTrigTable[((object->movement_facing_angle + 0x4000) >> 1) & 0x7fff] * speed;
                     } else if (object->player.character_context == CHARACTER_CONTEXT_ROLL &&
-                               (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
+                               (object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
                         object->target_velocity.x =
                             NuTrigTable[object->movement_facing_angle >> 1] * object->character_data->game_character->run_speed;
                         object->target_velocity.z = NuTrigTable[((object->movement_facing_angle + 0x4000) >> 1) & 0x7fff] *
@@ -9750,7 +9752,7 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
                         } else {
                             walking_angle = input_angle;
                         }
-                        if (WORLD->current_level == VADERA_LDATA && !((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) &&
+                        if (WORLD->current_level == VADERA_LDATA && !((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) &&
                             GameCam->sock_position.sock_index == 0) {
                             walking_speed *= 1.0416666f;
                         }
@@ -9765,7 +9767,7 @@ void MovePlayer_DIRECTIONAL(GAMEOBJECT *object) {
     }
     if ((object->flags_ef0 & APIOBJECT_WALK_BACKWARDS) != 0) {
         NuVecRotateY(&object->target_velocity, &object->target_velocity, 0x8000);
-    } else if (((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) &&
+    } else if (((object->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) &&
                (object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_TURNING_CIRCLE) != 0) {
         CharPivot_Check(object, &object->target_velocity);
     }

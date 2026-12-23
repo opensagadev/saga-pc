@@ -131,9 +131,11 @@ of two constants. A very long function (about 96 different `object + offset` add
 loads, but there the second load stays behind the first store.
 
 The same limit decides whether a load may move up over stores: a field that is first named behind it keeps its
-load behind every store before it. In `MovePlayer_DIRECTIONAL` the original moves the load of `wall_run_state` to
-the top of its block and ours does not; naming any field there that was used earlier gives the original order, and
-so do 11 to 14 fewer different addresses before that block. Too many addresses in our source are the open cause.
+load behind every store before it. Two union members at one offset count as two addresses when their widths
+differ. `MovePlayer_DIRECTIONAL` read the object flags as `flags_1fc` and `flags_1fc_word` and the context flags as
+`context_flags` and `context_variant_flags`; with one member for each word the load of `wall_run_state` stands at
+the top of its block, as in the original, and the function is exact. Either change alone is not enough. So when
+the only difference in a very long function is a load that comes too late, read each word through one member.
 
 ## An argument read before the other arguments of an inlined helper
 
