@@ -127,7 +127,7 @@ address,name,tried,lead
 0x004a28e0,?ForcePushCode@@YAXPAUgameobject_s@@H@Z,,
 0x004a3270,FindForcePushTarget,,
 0x004a3eb0,ForcePushed_SetTargetMom,,
-0x004a4a20,ForcedBackCode,,
+0x004a4a20,ForcedBackCode,if (MosEisleyC_PastBarrier(object) != 0): no change,"First pair: context_hover_target_y += FRAMETIME, retail fld FRAMETIME / fadd [esi+778h], ours the field first. By x87.md rule 3 the field address (used twice) has entry residue 0 in retail, so the code before it (the distance test and call, the context compare, the barrier store) has 1 to 3 expressions more or fewer than ours"
 0x004a6c30,?FireCode@@YAXPAUgameobject_s@@HHMH@Z,,
 0x004a74e0,StartSlide,,
 0x004a7da0,PooCode,,
@@ -232,7 +232,7 @@ address,name,tried,lead
 0x0055eaa0,Player_ToggleCharacter,,"One spot (players.cpp extra-toggle test): retail ends the Cheats_CheckFlags(CHEAT_EXTRA_TOGGLE) arm with jmp into the Collection_Got arm's shared add esp,4 / test eax / je continue tail (cross-jumped); ours keeps its own tail as jne floor-test / jmp continue. Look for a form where both calls end the same statement shape (both as the last term of an || that continues), or a goto-free merge VC8 cross-jumps"
 0x0055f470,WorldInfo_ReArrangeBuffers,(u32)EDITBUFFERENDSIZE in the second end computation: same code,"One spot: retail adds EDITBUFFERENDSIZE from memory (add eax, [size]) in the swap after the single-buffer branch, ours loads it into EDX first (the register single_buffer's dl came from); the first branch already subtracts from memory in both"
 0x00560b60,AddGameMsg,,
-0x00565230,GameDisplaySettings,,
+0x00565230,GameDisplaySettings,the six scalings as top_r *= alpha and so on: same code,"Only stack slots: retail alpha 10h, top_g 14h, bottom_g 18h, top_r 1Ch, bottom_r 20h, top_b 24h, bottom_b 28h; ours bottom_g 10h, bottom_r 14h, alpha 18h, top_r 1Ch, top_g 20h. Retail sorts alpha and the two greens lowest, so their reference counts differ from ours: the green channels and alpha were used another number of times (stack-frames.md, the element list)"
 0x00567800,GizmoBlowupBlowup,,"Registers and frame: retail holds the constant 1 in EDI from the burst test on (mov edi, 1 in both arms of burst != NULL, then or [..], edi / and eax, edi / mov [esp+0x14], edi) and re-reads type from blowup->type (+0xa4) instead of keeping it in EBP; retail also zero-initialises one more stack local at entry. The 1 has more weighted uses in retail: destroyed, effect_flags and pending stores; look for a flag local that retail keeps in memory"
 0x0056b160,GizmoBlowupBurstDraw,,
 0x0056b8f0,LedgeTerrain_MoveCode,,
@@ -477,7 +477,7 @@ address,name,tried,lead
 0x00680e90,TerrainSkinPrepareGroup,,
 0x006816d0,TerrainSkinRebuildIndex,,
 0x00685340,DebrisPopulateInstance,,
-0x00685770,DebrisDraw,,
+0x00685770,DebrisDraw,"native_data retest moved after its refill block (if native_data NULL { refill } if native_data NULL continue): CameraEmitterDistance is called as in retail, 90.12 to 93.91 kept; nesting the sound_range distance test: no change","Retail copies pass into a local ([esp+8], mov esi, [esp+7Ch]) at entry and keeps it in esi; ours reads the argument. Field +5Ch is read twice in retail, once in ours"
 0x00685ef0,DebrisProcessGeneration,,
 0x00686fc0,edanimParamCreate,,
 0x00687850,edanimLoadPage,,

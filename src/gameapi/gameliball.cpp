@@ -20818,9 +20818,9 @@ extern "C" {
                     DebrisFreeOldestDmaDebTypeTable();
                 }
                 GenericDebinfoDmaTypeUpdate(effect);
-                if (effect->native_data == NULL) {
-                    continue;
-                }
+            }
+            if (effect->native_data == NULL) {
+                continue;
             }
             visible = 1;
             if (key != NULL) {
