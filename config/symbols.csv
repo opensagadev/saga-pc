@@ -12777,7 +12777,7 @@ address,symbol,size,ctype
 0x6c1320,?Remove@?$CSList@UEdDefunctListEntry@@@@QAEXPAUEdDefunctListEntry@@@Z,63,
 0x6c1360,??0?$CSList@VBaseEditor@@@@QAE@XZ,13,
 0x6c1370,?InsertAfter@?$CSList@VBaseEditor@@@@QAEXPAVBaseEditor@@0@Z,101,
-0x6c13e0,_fun_006c13e0,20,
+0x6c13e0,??0?$CSListLink@UEdDefunctListEntry@@@@QAE@XZ,20,
 0x6c1400,??0?$CSListLink@UClassObjectListEntry@@@@QAE@XZ,20,
 0x6c1420,?Next@?$CSListLink@UClassObjectListEntry@@@@QAEPAUClassObjectListEntry@@XZ,3,
 0x6c1430,??0ClassObjectList@@QAE@XZ,13,

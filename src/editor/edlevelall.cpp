@@ -803,14 +803,9 @@ class EdClassObjectNameControl : public EdStringControl { // size 0x1c
 #pragma push_macro("RegisterClass")
 #undef RegisterClass
 
-struct EdDefunctListEntry {       // size 0x10
-    EdDefunctListEntry *next;     // 0x0
-    EdDefunctListEntry *previous; // 0x4
-    EdClass *object_class;        // 0x8
-    void *object;                 // 0xc
-
-    EdDefunctListEntry() : next(NULL), previous(NULL) {
-    }
+struct EdDefunctListEntry : public CSListLink<EdDefunctListEntry> { // size 0x10
+    EdClass *object_class;                                          // 0x8
+    void *object;                                                   // 0xc
 };
 
 /* Spline knot editing: position and tangent references of the knot class. */

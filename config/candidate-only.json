@@ -253,7 +253,7 @@
   },
   {
    "unit": "src/editor/edlevelall.cpp",
-   "symbol": "??0MemoryBuffer@@QAE@XZ",
+   "symbol": "??0EdDefunctListEntry@@QAE@XZ",
    "kind": "function"
   },
   {

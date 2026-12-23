@@ -2022,7 +2022,7 @@ address,size,symbol,evidence,proposed,compiland,signals,port
 0x006c1320,63,?Remove@EdDefunctList@@QAEXPAUEdDefunctListEntry@@@Z,extent,,editor/edlevelall.cpp,unreferenced,
 0x006c1360,13,??0BaseEditorList@@QAE@XZ,extent,,editor/edlevelall.cpp,unreferenced,
 0x006c1370,101,?InsertAfter@BaseEditorList@@QAEXPAVBaseEditor@@0@Z,extent,,editor/edlevelall.cpp,unreferenced,
-0x006c13e0,20,_fun_006c13e0,extent,,editor/edlevelall.cpp,unreferenced,
+0x006c13e0,20,??0?$CSListLink@UEdDefunctListEntry@@@@QAE@XZ,extent,,editor/edlevelall.cpp,unreferenced,
 0x006c1400,20,??0?$CSListLink@UClassObjectListEntry@@@@QAE@XZ,extent,,editor/edlevelall.cpp,unreferenced,
 0x006c1420,3,?Next@?$CSListLink@UClassObjectListEntry@@@@QAEPAUClassObjectListEntry@@XZ,extent,,editor/edlevelall.cpp,unreferenced,
 0x006c1430,13,??0ClassObjectList@@QAE@XZ,extent,,editor/edlevelall.cpp,unreferenced,
