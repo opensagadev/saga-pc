@@ -3660,7 +3660,7 @@ extern "C" void PostShadowComputeClippingPlanes(const NUMTX *matrix, bool zero_n
     VuVec corners[8];
     for (i32 i = 0; i < 8; ++i) {
         VisibilityTransformFour(&corners[i], &source[i].xyz, matrix);
-        corners[i] /= corners[i].w;
+        Nu3dIncludesVecScale(corners[i].xyz, corners[i].xyz, 1.0f / corners[i].w);
     }
     VuVec depth_left = corners[4] - corners[0];
     VuVec near_up = corners[1] - corners[0];
@@ -3789,7 +3789,7 @@ extern "C" void PostShadowComputeCapsule(const VuVec *direction, const VuVec *co
     for (i32 i = 1; i < 8; ++i) {
         *center += corners[i];
     }
-    *center *= 0.125;
+    *center /= 8.0f;
     *radius = 0.0f;
     f32 distance;
     for (i32 i = 0; i < 8; ++i) {
