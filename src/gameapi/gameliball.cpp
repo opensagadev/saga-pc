@@ -19299,6 +19299,7 @@ extern "C" {
         f32 world_max_z = -200000000.0f;
         i32 i;
         i32 cell_index;
+        TERRAIN_GROUP *group;
         cursor.u8_ptr = TerrainSkinArenaEnd;
         cursor.addr &= ~1u;
         cursor.addr -= terrain->max_groups * 2u;
@@ -19312,8 +19313,7 @@ extern "C" {
         min_z = cursor.f32_ptr;
         cursor.addr -= terrain->max_groups * 4u;
         max_z = cursor.f32_ptr;
-        TERRAIN_GROUP *group = terrain->groups;
-        for (i = 0; i < terrain->group_count; ++group, ++i) {
+        for (i = 0, group = terrain->groups; i < terrain->group_count; ++group, ++i) {
             if (group->chunk_type == 0) {
                 if (group->bounds_min.x < world_min_x) {
                     world_min_x = group->bounds_min.x;
@@ -19357,24 +19357,23 @@ extern "C" {
             }
         }
         terrain->group_index_count = 0;
-        TERRAIN_GROUP *main_group = terrain->groups;
-        for (i = 0; i < terrain->group_count; ++main_group, ++i) {
-            if (main_group->chunk_type == 0) {
+        for (i = 0, group = terrain->groups; i < terrain->group_count; ++group, ++i) {
+            if (group->chunk_type == 0) {
                 i32 x;
                 i32 z;
                 min_z[i] = min_x[i] = 200000000.0f;
                 max_z[i] = max_x[i] = -200000000.0f;
-                if (main_group->bounds_min.x < min_x[i]) {
-                    min_x[i] = main_group->bounds_min.x;
+                if (group->bounds_min.x < min_x[i]) {
+                    min_x[i] = group->bounds_min.x;
                 }
-                if (main_group->bounds_min.z < min_z[i]) {
-                    min_z[i] = main_group->bounds_min.z;
+                if (group->bounds_min.z < min_z[i]) {
+                    min_z[i] = group->bounds_min.z;
                 }
-                if (main_group->bounds_max.x > max_x[i]) {
-                    max_x[i] = main_group->bounds_max.x;
+                if (group->bounds_max.x > max_x[i]) {
+                    max_x[i] = group->bounds_max.x;
                 }
-                if (main_group->bounds_max.z > max_z[i]) {
-                    max_z[i] = main_group->bounds_max.z;
+                if (group->bounds_max.z > max_z[i]) {
+                    max_z[i] = group->bounds_max.z;
                 }
                 x = (i32)((f64)((i32)(((f64)min_x[i] + max_x[i]) * 0.5 - world_min_x) * 7) / ((f64)world_max_x - world_min_x));
                 if (x < 0) {
@@ -19402,9 +19401,8 @@ extern "C" {
             world_max_x = -200000000.0f;
             world_max_z = -200000000.0f;
             terrain->cells[terrain->used_cell_count].first_group = (i16)terrain->group_index_count;
-            TERRAIN_GROUP *cell_group = terrain->groups;
-            for (i = 0; i < terrain->group_count; ++cell_group, ++i) {
-                if (selectors[i] == cell_index && cell_group->chunk_type == 0) {
+            for (i = 0, group = terrain->groups; i < terrain->group_count; ++group, ++i) {
+                if (selectors[i] == cell_index && group->chunk_type == 0) {
                     if (min_x[i] < world_min_x) {
                         world_min_x = min_x[i];
                     }
