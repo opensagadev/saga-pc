@@ -8949,164 +8949,157 @@ void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *environment) {
     if (environment->wait_remaining != 0) {
         environment->wait_remaining -= nta_iframetime;
     }
-    if (environment->wait_remaining > 0) {
-        return;
-    }
-    for (;;) {
-        switch (program->instructions[environment->instruction_index]) {
-            case TEXANIM_OP_RATE:
-                environment->wait_base = program->instructions[environment->instruction_index + 1];
-                environment->wait_random = program->instructions[environment->instruction_index + 2];
-                environment->instruction_index += 3;
-                continue;
-            case TEXANIM_OP_GOTO:
-                environment->instruction_index = program->instructions[environment->instruction_index + 1];
-                continue;
-            case TEXANIM_OP_BTEX:
-                if (TextureAnimationConditionPrivate(program->instructions[environment->instruction_index + 1], environment->texture_index,
-                                                     program->instructions[environment->instruction_index + 2])) {
-                    environment->instruction_index = program->instructions[environment->instruction_index + 3];
-                } else {
-                    environment->instruction_index += 4;
-                }
-                continue;
-            case TEXANIM_OP_GOSUB:
-                if (environment->call_depth >= 16) {
-                    AnimationDiagnosticNoOp(environment->instruction_index);
-                }
-                environment->return_stack[environment->call_depth++] = environment->instruction_index + 2;
-                environment->instruction_index = program->instructions[environment->instruction_index + 1];
-                continue;
-            case TEXANIM_OP_RET:
-                if (environment->call_depth == 0) {
-                    AnimationDiagnosticNoOp(environment->instruction_index);
-                }
-                environment->instruction_index = environment->return_stack[--environment->call_depth];
-                continue;
-            case TEXANIM_OP_REPEAT:
-                if (environment->loop_depth >= 16) {
-                    AnimationDiagnosticNoOp(environment->instruction_index);
-                }
-                environment->loop_counts[environment->loop_depth] = program->instructions[environment->instruction_index + 1];
-                if (program->instructions[environment->instruction_index + 2] != 0) {
-                    i32 *loop_count = &environment->loop_counts[environment->loop_depth];
-                    i32 random = NuRand(&texanim_rand);
-                    *loop_count += random % program->instructions[environment->instruction_index + 2];
-                }
-                environment->instruction_index += 3;
-                environment->loop_starts[environment->loop_depth++] = environment->instruction_index;
-                continue;
-            case TEXANIM_OP_REPEND:
-                if (environment->loop_depth == 0) {
-                    AnimationDiagnosticNoOp(environment->instruction_index);
-                }
-                if (environment->loop_counts[environment->loop_depth - 1] == 0) {
-                    --environment->loop_depth;
-                    ++environment->instruction_index;
-                } else {
-                    environment->instruction_index = environment->loop_starts[environment->loop_depth - 1];
-                    --environment->loop_counts[environment->loop_depth - 1];
-                }
-                continue;
-            case TEXANIM_OP_UNTILTEX:
-                if (environment->loop_depth == 0) {
-                    AnimationDiagnosticNoOp(environment->instruction_index);
-                }
-                if (TextureAnimationConditionPrivate(program->instructions[environment->instruction_index + 1], environment->texture_index,
-                                                     program->instructions[environment->instruction_index + 2]) ||
-                    environment->loop_counts[environment->loop_depth - 1] == 0) {
+    if (environment->wait_remaining <= 0) {
+        i32 done = 0;
+        do {
+            switch (program->instructions[environment->instruction_index]) {
+                case TEXANIM_OP_RATE:
+                    environment->wait_base = program->instructions[environment->instruction_index + 1];
+                    environment->wait_random = program->instructions[environment->instruction_index + 2];
                     environment->instruction_index += 3;
-                    --environment->loop_depth;
-                } else {
-                    environment->instruction_index = environment->loop_starts[environment->loop_depth - 1];
-                    --environment->loop_counts[environment->loop_depth - 1];
+                    break;
+                case TEXANIM_OP_GOTO:
+                    environment->instruction_index = program->instructions[environment->instruction_index + 1];
+                    break;
+                case TEXANIM_OP_BTEX:
+                    if (TextureAnimationConditionPrivate(program->instructions[environment->instruction_index + 1],
+                                                         environment->texture_index,
+                                                         program->instructions[environment->instruction_index + 2])) {
+                        environment->instruction_index = program->instructions[environment->instruction_index + 3];
+                    } else {
+                        environment->instruction_index += 4;
+                    }
+                    break;
+                case TEXANIM_OP_GOSUB:
+                    if (environment->call_depth >= 16) {
+                        AnimationDiagnosticNoOp(environment->instruction_index);
+                    }
+                    environment->return_stack[environment->call_depth++] = environment->instruction_index + 2;
+                    environment->instruction_index = program->instructions[environment->instruction_index + 1];
+                    break;
+                case TEXANIM_OP_RET:
+                    if (environment->call_depth == 0) {
+                        AnimationDiagnosticNoOp(environment->instruction_index);
+                    }
+                    environment->instruction_index = environment->return_stack[--environment->call_depth];
+                    break;
+                case TEXANIM_OP_REPEAT:
+                    if (environment->loop_depth >= 16) {
+                        AnimationDiagnosticNoOp(environment->instruction_index);
+                    }
+                    environment->loop_counts[environment->loop_depth] = program->instructions[environment->instruction_index + 1];
+                    if (program->instructions[environment->instruction_index + 2] != 0) {
+                        i32 *loop_count = &environment->loop_counts[environment->loop_depth];
+                        i32 random = NuRand(&texanim_rand);
+                        *loop_count += random % program->instructions[environment->instruction_index + 2];
+                    }
+                    environment->instruction_index += 3;
+                    environment->loop_starts[environment->loop_depth++] = environment->instruction_index;
+                    break;
+                case TEXANIM_OP_REPEND:
+                    if (environment->loop_depth == 0) {
+                        AnimationDiagnosticNoOp(environment->instruction_index);
+                    }
+                    if (environment->loop_counts[environment->loop_depth - 1] == 0) {
+                        --environment->loop_depth;
+                        ++environment->instruction_index;
+                    } else {
+                        environment->instruction_index = environment->loop_starts[environment->loop_depth - 1];
+                        --environment->loop_counts[environment->loop_depth - 1];
+                    }
+                    break;
+                case TEXANIM_OP_UNTILTEX:
+                    if (environment->loop_depth == 0) {
+                        AnimationDiagnosticNoOp(environment->instruction_index);
+                    }
+                    if (TextureAnimationConditionPrivate(program->instructions[environment->instruction_index + 1],
+                                                         environment->texture_index,
+                                                         program->instructions[environment->instruction_index + 2]) ||
+                        environment->loop_counts[environment->loop_depth - 1] == 0) {
+                        environment->instruction_index += 3;
+                        --environment->loop_depth;
+                    } else {
+                        environment->instruction_index = environment->loop_starts[environment->loop_depth - 1];
+                        --environment->loop_counts[environment->loop_depth - 1];
+                    }
+                    break;
+                case TEXANIM_OP_XREF:
+                    TextureAnimationCrossReferencePrivate(program->instructions[environment->instruction_index + 1], environment);
+                    environment->instruction_index += 2;
+                    break;
+                case TEXANIM_OP_TEX:
+                    environment->texture_index = program->instructions[environment->instruction_index + 1];
+                    material->texture_id = environment->texture_ids[environment->texture_index];
+                    material->shader.diffuse_map_ids[0] = environment->texture_ids[environment->texture_index] & 0x7fff;
+                    environment->instruction_index += 2;
+                    environment->wait_remaining += environment->wait_base;
+                    if (environment->wait_random != 0) {
+                        environment->wait_remaining += NuRand(&texanim_rand) % environment->wait_random;
+                    }
+                    done = 1;
+                    break;
+                case TEXANIM_OP_TEXR: {
+                    i32 random = NuRand(&texanim_rand);
+                    environment->texture_index = random % program->instructions[environment->instruction_index + 1];
+                    material->texture_id = environment->texture_ids[environment->texture_index];
+                    material->shader.diffuse_map_ids[0] = environment->texture_ids[environment->texture_index] & 0x7fff;
+                    environment->instruction_index += 2;
+                    environment->wait_remaining += environment->wait_base;
+                    if (environment->wait_random != 0) {
+                        environment->wait_remaining += NuRand(&texanim_rand) % environment->wait_random;
+                    }
+                    done = 1;
+                    break;
                 }
-                continue;
-            case TEXANIM_OP_XREF:
-                TextureAnimationCrossReferencePrivate(program->instructions[environment->instruction_index + 1], environment);
-                environment->instruction_index += 2;
-                continue;
-            case TEXANIM_OP_TEX:
-                environment->texture_index = program->instructions[environment->instruction_index + 1];
-                material->texture_id = environment->texture_ids[environment->texture_index];
-                material->shader.diffuse_map_ids[0] = environment->texture_ids[environment->texture_index] & 0x7fff;
-                environment->instruction_index += 2;
-                environment->wait_remaining += environment->wait_base;
-                if (environment->wait_random != 0) {
-                    environment->wait_remaining += NuRand(&texanim_rand) % environment->wait_random;
+                case TEXANIM_OP_TEXADJ:
+                    environment->texture_index =
+                        MIN(program->instructions[environment->instruction_index + 3],
+                            MAX(program->instructions[environment->instruction_index + 2],
+                                program->instructions[environment->instruction_index + 1] + environment->texture_index));
+                    material->texture_id = environment->texture_ids[environment->texture_index];
+                    material->shader.diffuse_map_ids[0] = environment->texture_ids[environment->texture_index] & 0x7fff;
+                    environment->instruction_index += 4;
+                    environment->wait_remaining += environment->wait_base;
+                    if (environment->wait_random != 0) {
+                        environment->wait_remaining += NuRand(&texanim_rand) % environment->wait_random;
+                    }
+                    done = 1;
+                    break;
+                case TEXANIM_OP_TEXADJR: {
+                    i32 range = program->instructions[environment->instruction_index + 2] -
+                                program->instructions[environment->instruction_index + 1] + 1;
+                    i32 texture = program->instructions[environment->instruction_index + 1] + NuRand(&texanim_rand) % range;
+                    environment->texture_index =
+                        MIN(program->instructions[environment->instruction_index + 4],
+                            MAX(program->instructions[environment->instruction_index + 3], environment->texture_index + texture));
+                    material->texture_id = environment->texture_ids[environment->texture_index];
+                    material->shader.diffuse_map_ids[0] = environment->texture_ids[environment->texture_index] & 0x7fff;
+                    environment->instruction_index += 5;
+                    environment->wait_remaining += environment->wait_base;
+                    if (environment->wait_random != 0) {
+                        environment->wait_remaining += NuRand(&texanim_rand) % environment->wait_random;
+                    }
+                    done = 1;
+                    break;
                 }
-                if (environment->wait_remaining < 0) {
-                    environment->wait_remaining = 0;
-                }
-                return;
-            case TEXANIM_OP_TEXR: {
-                i32 random = NuRand(&texanim_rand);
-                environment->texture_index = random % program->instructions[environment->instruction_index + 1];
-                material->texture_id = environment->texture_ids[environment->texture_index];
-                material->shader.diffuse_map_ids[0] = environment->texture_ids[environment->texture_index] & 0x7fff;
-                environment->instruction_index += 2;
-                environment->wait_remaining += environment->wait_base;
-                if (environment->wait_random != 0) {
-                    environment->wait_remaining += NuRand(&texanim_rand) % environment->wait_random;
-                }
-                if (environment->wait_remaining < 0) {
-                    environment->wait_remaining = 0;
-                }
-                return;
+                case TEXANIM_OP_WAIT:
+                    environment->wait_remaining += program->instructions[environment->instruction_index + 1];
+                    if (program->instructions[environment->instruction_index + 2] != 0) {
+                        environment->wait_remaining += NuRand(&texanim_rand) % program->instructions[environment->instruction_index + 2];
+                    }
+                    environment->instruction_index += 3;
+                    done = 1;
+                    break;
+                case TEXANIM_OP_END:
+                    done = 1;
+                    break;
+                default:
+                    break;
             }
-            case TEXANIM_OP_TEXADJ:
-                environment->texture_index =
-                    MIN(program->instructions[environment->instruction_index + 3],
-                        MAX(program->instructions[environment->instruction_index + 2],
-                            program->instructions[environment->instruction_index + 1] + environment->texture_index));
-                material->texture_id = environment->texture_ids[environment->texture_index];
-                material->shader.diffuse_map_ids[0] = environment->texture_ids[environment->texture_index] & 0x7fff;
-                environment->instruction_index += 4;
-                environment->wait_remaining += environment->wait_base;
-                if (environment->wait_random != 0) {
-                    environment->wait_remaining += NuRand(&texanim_rand) % environment->wait_random;
-                }
-                if (environment->wait_remaining < 0) {
-                    environment->wait_remaining = 0;
-                }
-                return;
-            case TEXANIM_OP_TEXADJR: {
-                i32 range = program->instructions[environment->instruction_index + 2] -
-                            program->instructions[environment->instruction_index + 1] + 1;
-                i32 texture = program->instructions[environment->instruction_index + 1] + NuRand(&texanim_rand) % range;
-                environment->texture_index =
-                    MIN(program->instructions[environment->instruction_index + 4],
-                        MAX(program->instructions[environment->instruction_index + 3], environment->texture_index + texture));
-                material->texture_id = environment->texture_ids[environment->texture_index];
-                material->shader.diffuse_map_ids[0] = environment->texture_ids[environment->texture_index] & 0x7fff;
-                environment->instruction_index += 5;
-                environment->wait_remaining += environment->wait_base;
-                if (environment->wait_random != 0) {
-                    environment->wait_remaining += NuRand(&texanim_rand) % environment->wait_random;
-                }
-                if (environment->wait_remaining < 0) {
-                    environment->wait_remaining = 0;
-                }
-                return;
-            }
-            case TEXANIM_OP_WAIT:
-                environment->wait_remaining += program->instructions[environment->instruction_index + 1];
-                if (program->instructions[environment->instruction_index + 2] != 0) {
-                    environment->wait_remaining += NuRand(&texanim_rand) % program->instructions[environment->instruction_index + 2];
-                }
-                environment->instruction_index += 3;
-                if (environment->wait_remaining < 0) {
-                    environment->wait_remaining = 0;
-                }
-                return;
-            case TEXANIM_OP_END:
-                if (environment->wait_remaining < 0) {
-                    environment->wait_remaining = 0;
-                }
-                return;
-            default:
-                continue;
-        }
+        } while (done == 0);
+    }
+    if (environment->wait_remaining < 0) {
+        environment->wait_remaining = 0;
     }
 }
 
