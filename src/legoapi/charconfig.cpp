@@ -614,6 +614,7 @@ static void CC_anim_start(NUFPAR *parser) {
                 }
                 if (index < charconfig.character->animation_count && charconfig.character->animations[index].name != NULL) {
                     CHARACTERANIM_CONFIG *existing = &charconfig.character->animations[index];
+                    f32 *event_frames = existing->event_frames;
                     existing->blend_in_time = animation.blend_in_time;
                     existing->blend_out_time = animation.blend_out_time;
                     existing->playback_rate = animation.playback_rate;
@@ -624,7 +625,7 @@ static void CC_anim_start(NUFPAR *parser) {
                     existing->minimum_repetitions = animation.minimum_repetitions;
                     existing->maximum_repetitions = animation.maximum_repetitions;
                     existing->flags = animation.flags;
-                    memcpy(existing->event_frames, animation.event_frames, sizeof(animation.event_frames));
+                    memcpy(event_frames, animation.event_frames, sizeof(animation.event_frames));
                     existing->stop_frame = animation.stop_frame;
                     existing->misc_flags = animation.misc_flags;
                     existing->locator = animation.locator;

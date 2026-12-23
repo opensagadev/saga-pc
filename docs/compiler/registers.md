@@ -69,6 +69,14 @@ a register: by that candidate's own preference for the register, and by 100 time
 register is the only one the candidate has left ([`EBX` against `EBP`](#ebx-against-ebp-the-byte-constant)).
 With all costs zero this is "the first free register".
 
+The saved copy is only seen for variables placed **before the costs were last calculated**. They are
+calculated at the start of a pass and again each time a placed variable takes the last register of another one,
+which is then split. That decides `value += NuStrLen("time") + 1; f(value);`: `lea edi, [edi+eax+1]` when such a
+split comes between the old value and the advanced one (the trace shows `edi-1`), `lea eax, [edi+eax+1]` when not.
+So a wrong register there is a question of priority: in `Action_Idle` and `GizActions_SetPickupVisibility` a split
+comes first; `Action_SetScaleOverride` needs `processor` (30) placed before the advanced value (32), and a
+trial that raised it gave retail's `lea`.
+
 **A variable that gets no register** (`SpillOrDefer`) stays in memory when a register would not pay (a
 parameter with `n` straight-line uses has the benefit `2n - 2`, so one use never earns a register) or
 when none is left. In that case it is retried with fewer registers, deferred, and finally spilled

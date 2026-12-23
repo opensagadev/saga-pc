@@ -172,6 +172,22 @@ function is written through the full path and reloads both pointers, the second 
 a run of bit-fields overflows the first (`alpha_test : 3`, `alpha_ref : 8`, then `alpha_fail : 2` at bit 0
 of the next word). `NUMTLATTRIB` is now the 8-byte pair of attribute words of a material.
 
+## Stores before and after a block copy stay on their side of it
+
+Retail finishes every store to the object that stands in front of a `memcpy`, then stores the copied words, then
+everything behind it; ours moves a store such as `existing->flags = ...` past the whole copy. The original gave
+the copy its destination through a pointer variable of its own:
+
+```c
+f32 *event_frames = existing->event_frames;
+...
+memcpy(event_frames, animation.event_frames, sizeof(animation.event_frames));
+```
+
+The addresses in the code are the same (`[eax+0x28]`), but the scheduler no longer moves stores through `existing`
+across the copy. With `memcpy(existing->event_frames, ...)` or a struct copy it does, whatever the order of
+the statements (`CC_anim_start`, exact).
+
 ## A load or store moved together with another change
 
 Each one is its own source shape.
