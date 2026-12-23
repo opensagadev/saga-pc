@@ -583,6 +583,10 @@ A rotated loop has one bottom test. Two backward `jmp top` come from an **unrota
 - An `else if (keyword && NuFParGetWord(parser))` whose failed second test goes on to the next keyword
   comparison (retail jumps to the next `else if`, ours to the loop top) had both tests in one
   condition, not a nested `if` (`Pulses_Configure`).
+- A long guard whose failing tests all jump straight to the "not found" code behind a search, with no flag set for
+  it, is one negated condition around the search: `if (!(a || b)) { joined = 0; for (...) { ... } if (!joined) {
+  continue; } }`. A local that holds the result of the guard gives other blocks and another split of the constants
+  (`PlayersDropInOut`, exact).
 - A guard and a bottom test is `for` or `while`; a bottom test only is `do while` or a first test the
   compiler can fold; only the first conjunct of `a && b` moves to the bottom. A top test with a
   backward `jmp` means the condition was not a plain leading test (`a || b`, `?:`, an inlined function

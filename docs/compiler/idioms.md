@@ -497,6 +497,9 @@ writes `dest[i] = '\0'`, not `dest[info->len]` (`NuFileExtGetExt`).
 keeps one pointer to a field and addresses the others from it, picking the field the source reads most.
 Caching one field in a local moves the base and every displacement (`MenuUpdateMissions`,
 `UpdateStatusScreen`, `AITriggerSetSysProcess`).
+A field offset that retail keeps in the address (`[base + reg + 4]`) while ours adds it to the start value of the
+offset: the index variable is one that an earlier loop of the function also uses. In `Episodes_ConfigureList` one
+`i` runs over the area slots and then over the prior episodes (exact).
 
 - Retail recomputing a 2D index each iteration (`shl`/`add` of row and index, then `[reg*8+array]`)
   where ours walks a pointer: the read before the loop uses the literal `[row][0]`, not the index
