@@ -16955,7 +16955,7 @@ extern "C" i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius
     }
     TerI = static_cast<TerrainQuery_s *>(NuScratchAlloc32(sizeof(TerrainQuery_s)));
     TerI->object_scale = scale_y;
-    TerI->object_scale_sq = scale_y * scale_y;
+    TerI->object_scale_sq = TerI->object_scale * TerI->object_scale;
     TerrOverRideScan = NULL;
     f32 inverse_scale;
     if (scale_y != 0.0f) {
@@ -16964,7 +16964,7 @@ extern "C" i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius
         inverse_scale = 0.0f;
     }
     TerI->inverse_object_scale = inverse_scale;
-    TerI->inverse_object_scale_sq = inverse_scale * inverse_scale;
+    TerI->inverse_object_scale_sq = TerI->inverse_object_scale * TerI->inverse_object_scale;
     TerI->collision_radius = radius;
     if (radius == 0.0f) {
         TerI->inverse_collision_radius = 0.0f;
@@ -16976,7 +16976,7 @@ extern "C" i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius
     TerI->start_position.y = TerI->position.y = position->y;
     TerI->start_position.z = TerI->position.z = position->z;
     TerI->movement = *movement;
-    TerI->start_movement = *movement;
+    TerI->start_movement = TerI->movement;
     TerI->object_index = -1;
     TerI->hit_flags = NULL;
     TerI->scan_result = 1;
@@ -16989,7 +16989,7 @@ extern "C" i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius
     }
     ScanTerrain(1, terrain_mask, scan_flags);
     TerI->position.y *= TerI->inverse_object_scale;
-    TerI->movement.y = TerI->movement.y * TerI->inverse_object_scale;
+    TerI->movement.y *= TerI->inverse_object_scale;
     DerotateMovementVector();
     HitTerrain();
     if (TerI->hit_type != 0) {
