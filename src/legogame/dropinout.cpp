@@ -346,13 +346,15 @@ i32 PlayersDropInOut(void) {
         if (!join && CUTSTOPGAME == 0 && MiniCutCam != 2 && !(object->player.tag_flags & APIOBJECT_TAG_DISABLED) &&
             !(object->portal_flags & APIOBJECT_CANNOT_DROP_IN) && object->player.character_context != CHARACTER_CONTEXT_DROP_OUT &&
             object->player.character_context != CHARACTER_CONTEXT_BIG_JUMP) {
-            if (((object->player.camera_screen_position.x > -0.8500000238418579 &&
-                  object->player.camera_screen_position.x < 0.8500000238418579 &&
-                  object->player.camera_screen_position.y > -0.8500000238418579 &&
-                  object->player.camera_screen_position.y < 0.8500000238418579) &&
-                 (force_join || object->ground_flags != 0 || object->id == id_SPEEDERBIKE ||
-                  (object->player.jump_variant_state == 1 && object->character_data->game_character->hover_height > 0.0f))) ||
-                force_join) {
+            if ((object->player.camera_screen_position.x > -0.8500000238418579 &&
+                 object->player.camera_screen_position.x < 0.8500000238418579 &&
+                 object->player.camera_screen_position.y > -0.8500000238418579 &&
+                 object->player.camera_screen_position.y < 0.8500000238418579) &&
+                (force_join || object->ground_flags != 0 || object->id == id_SPEEDERBIKE ||
+                 (object->player.jump_variant_state == 1 && object->character_data->game_character->hover_height > 0.0f))) {
+                join = 1;
+            }
+            if (!join && force_join) {
                 join = 1;
             }
         }
