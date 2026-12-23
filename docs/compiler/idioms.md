@@ -131,7 +131,9 @@ stores the default before the jump table; retail has a `default:` case block
 branchless (`sbb/neg/and`, `setcc`) and widens to `eax`; retail's `cmp / je / mov eax, 2 / ret` is `if
 (...) return 2; return 0;`. In an `i16` function the constants then become `mov ax, 1` / `xor ax, ax`
 (`NuStrToL`, `Collection_Got`). The same holds for `index = K; if (c) index = K2;` (`mov eax, K; je; mov
-eax, K2`) against `c ? K2 : K` (`setne/add`; `PcInput_EnableKeyboards`).
+eax, K2`) against `c ? K2 : K` (`setne/add`; `PcInput_EnableKeyboards`). The cast decides it too:
+`(i16)(v < 0 ? v : 0)` goes branchless (`setge / sub 1 / and`), `v < 0 ? (i16)v : 0` branches
+(`TranslateBindings`).
 
 **I21: if/else assignment instead of init plus conditional update.** `u32 n = K; if (s) n += strlen(s);`
 against the original `if (s) n = strlen(s) + K; else n = K;` (`eduiMenuCreate`).
