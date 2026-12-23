@@ -342,43 +342,34 @@ i32 PlayersDropInOut(void) {
             continue;
         }
         object->model_draw_result = 1;
-        join = VehicleArea != 0 && object->player.character_context != CHARACTER_CONTEXT_DROP_OUT;
-        if (!join && CUTSTOPGAME == 0 && MiniCutCam != 2 && !(object->player.tag_flags & APIOBJECT_TAG_DISABLED) &&
-            !(object->portal_flags & APIOBJECT_CANNOT_DROP_IN) && object->player.character_context != CHARACTER_CONTEXT_DROP_OUT &&
-            object->player.character_context != CHARACTER_CONTEXT_BIG_JUMP) {
-            if ((object->player.camera_screen_position.x > -0.8500000238418579 &&
+        if (!((VehicleArea != 0 && object->player.character_context != CHARACTER_CONTEXT_DROP_OUT) ||
+              (CUTSTOPGAME == 0 && MiniCutCam != 2 && !(object->player.tag_flags & APIOBJECT_TAG_DISABLED) &&
+               !(object->portal_flags & APIOBJECT_CANNOT_DROP_IN) && object->player.character_context != CHARACTER_CONTEXT_DROP_OUT &&
+               object->player.character_context != CHARACTER_CONTEXT_BIG_JUMP &&
+               ((object->player.camera_screen_position.x > -0.8500000238418579 &&
                  object->player.camera_screen_position.x < 0.8500000238418579 &&
                  object->player.camera_screen_position.y > -0.8500000238418579 &&
-                 object->player.camera_screen_position.y < 0.8500000238418579) &&
-                (force_join || object->ground_flags != 0 || object->id == id_SPEEDERBIKE ||
-                 (object->player.jump_variant_state == 1 && object->character_data->game_character->hover_height > 0.0f))) {
-                join = 1;
-            }
-            if (!join && force_join) {
-                join = 1;
-            }
-        }
-        if (!join) {
+                 object->player.camera_screen_position.y < 0.8500000238418579) ||
+                force_join) &&
+               (force_join || object->ground_flags != 0 || object->id == id_SPEEDERBIKE ||
+                (object->player.jump_variant_state == 1 && object->character_data->game_character->hover_height > 0.0f))))) {
             i32 target_index;
+            join = 0;
             for (target_index = 2; target_index < 8; ++target_index) {
                 GAMEOBJECT *target = Player[target_index];
-                u8 tag;
-                if (target == NULL) {
-                    continue;
-                }
-                tag = VehicleArea != 0 && object->player.character_context != CHARACTER_CONTEXT_DROP_OUT;
-                if (!tag && CUTSTOPGAME == 0 && MiniCutCam != 2 && !(target->player.tag_flags & APIOBJECT_TAG_DISABLED) &&
-                    !(target->portal_flags & APIOBJECT_CANNOT_DROP_IN) && target->player.character_context != CHARACTER_CONTEXT_DROP_OUT &&
-                    target->player.character_context != CHARACTER_CONTEXT_BIG_JUMP && target->model_draw_result != 0 &&
-                    (target->ground_flags != 0 ||
-                     (target->player.jump_variant_state == 1 && target->character_data->game_character->hover_height > 0.0f)) &&
-                    (target->player.camera_screen_position.x > -0.8500000238418579 &&
-                     target->player.camera_screen_position.x < 0.8500000238418579 &&
-                     target->player.camera_screen_position.y > -0.8500000238418579 &&
-                     target->player.camera_screen_position.y < 0.8500000238418579)) {
-                    tag = 1;
-                }
-                if (tag && TagCharacter(object, target, 1)) {
+                if (target != NULL &&
+                    ((VehicleArea != 0 && object->player.character_context != CHARACTER_CONTEXT_DROP_OUT) ||
+                     (CUTSTOPGAME == 0 && MiniCutCam != 2 && !(target->player.tag_flags & APIOBJECT_TAG_DISABLED) &&
+                      !(target->portal_flags & APIOBJECT_CANNOT_DROP_IN) &&
+                      target->player.character_context != CHARACTER_CONTEXT_DROP_OUT &&
+                      target->player.character_context != CHARACTER_CONTEXT_BIG_JUMP && target->model_draw_result != 0 &&
+                      (target->ground_flags != 0 ||
+                       (target->player.jump_variant_state == 1 && target->character_data->game_character->hover_height > 0.0f)) &&
+                      (target->player.camera_screen_position.x > -0.8500000238418579 &&
+                       target->player.camera_screen_position.x < 0.8500000238418579 &&
+                       target->player.camera_screen_position.y > -0.8500000238418579 &&
+                       target->player.camera_screen_position.y < 0.8500000238418579))) &&
+                    TagCharacter(object, target, 1)) {
                     object = target;
                     join = 1;
                     break;
