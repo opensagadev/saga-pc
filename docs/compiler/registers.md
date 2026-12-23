@@ -530,6 +530,18 @@ copies. A calling-convention annotation would conceal the wrong source language.
   `__declspec(noinline)` callees that store each parameter to a different global, and one caller each
   that loads the arguments from globals; the caller shows which arguments are pushed.
 
+### SSE values (`__m128`)
+
+`__m128` variables go through the same allocator: `c2trace.py registers` lists them as class 6, with `r84` for
+`xmm0` up to `r91` for `xmm7`. The copies a two-operand instruction needs count as references, a variable
+that is assigned again is a new candidate per lifetime, and a value takes the lowest free register that no
+overlapping value holds. A local with one assignment and one use is still moved to that use, also past other
+statements; a sum built in steps (`a = _mm_add_ps(a, b);`) can keep its operands where the source has them.
+
+`NuQuatMulAligned`: with `lo, hi` of one pair unpacked before the other pair, the second low half was placed in
+`xmm1`, already free, and pushed the first high half into a copy of its own. Both low unpacks in front of both high
+ones make the values overlap, the second low half goes to `xmm3`, and the function is exact.
+
 ## Temporaries: the rotation EAX, ECX, EDX
 
 Read from c2.dll (`RegSimpleAssignBody`, `RegAssign`). Temporaries are assigned after the variables,
