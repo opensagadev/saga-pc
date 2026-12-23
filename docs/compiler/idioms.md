@@ -1146,7 +1146,7 @@ Shapes where no natural source change was found, or only an unnatural one. Entri
   difference ([Constants in registers (U8)](registers.md#constants-in-registers-u8)); open: `GizForces_ClearProgress`, `DrawShopPrompts`,
   `LoadAnimFromPAK`, `Ledges_StoreProgress`, `RecomputeHighGameObject`, `CutScenes_BGLoadManager`.
 - U9 operand order of a commutative `fadd`/`fmul`: explained ([x87 code](x87.md)); open:
-  `EduiExpanderOverButton`, `MiniTrooperMove`, `ForcedBackCode`, `Attracto_MoveCode`.
+  `EduiExpanderOverButton`, `MiniTrooperMove`, `Attracto_MoveCode`.
 - U10 argument evaluation order (`GizObstacle_PlayForwards`).
 - U11 scheduling of a global store (`InitStillRender`).
 - U12 a call to an empty function kept although the caller relies on `EAX` surviving it: solved, the

@@ -137,7 +137,7 @@ and [two adjacent words copied as one structure](instruction-order.md#two-adjace
 - The exact original statement in the empty report functions that keep their stand-in body. `NuFileError`,
   behind which retail keeps memory values, is explained: it returns a small structure that callers drop
   ([A hook that keeps memory: the structure result](calls-and-hooks.md#a-hook-that-keeps-memory-the-structure-result)).
-- The swapped pairs of `ForcedBackCode` (needs +2) and `Attracto_MoveCode`, and the remaining decisions
+- The swapped pairs of `Attracto_MoveCode`, and the remaining decisions
   of the x87 stack mapper on equal input.
 - A store that retail emits later than every source order gives (store sinking in large functions), a
   copy of a loop bound that retail emits behind the zero-trip test (`AITriggerSetSysProcess`), and

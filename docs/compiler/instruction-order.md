@@ -267,6 +267,5 @@ has the same two lines.
   (`newCharactersCollected`).
 - What the scheduler does not explain (looked at, left open): `fmul st(0), st(0)` one instruction early in
   `x * x + y * y` sums (`TakeOverCode`, `NearestFacingPushBlock`), a constant register loaded in another block
-  (`ParaphernaliaCommunicate`, `Episode_CountOpenAreas`), a callee-saved `pop` on the other side of a `jcc`
-  (`NuTexAnimEnvProc`), the merged bitfield `and` of `bgPostRequest` against two parameter loads (the
+  (`ParaphernaliaCommunicate`, `Episode_CountOpenAreas`), the merged bitfield `and` of `bgPostRequest` against two parameter loads (the
   `volatile` marks of `BGPROCINFO` do not move it).
