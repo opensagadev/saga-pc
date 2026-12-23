@@ -581,8 +581,10 @@ void MoveGameCamera(GAMECAMERA *camera) {
                     vehicle_count++;
                     if (object->id == id_LANDSPEEDER) {
                         if (landspeeder_lookahead != 0.0f) {
-                            landspeeder_lookahead = (landspeeder_lookahead + (object->horizontal_velocity_magnitude * 0.6f)) * 0.5f;
-                            landspeeder_yaw = (landspeeder_yaw + object->movement_angle) * 0.5f;
+                            landspeeder_lookahead += object->horizontal_velocity_magnitude * 0.6f;
+                            landspeeder_lookahead *= 0.5f;
+                            landspeeder_yaw += object->movement_angle;
+                            landspeeder_yaw *= 0.5f;
                             landspeeder_speed = (landspeeder_speed + object->horizontal_velocity_magnitude) * 0.5f;
                         } else {
                             landspeeder_lookahead = object->horizontal_velocity_magnitude * 0.6f;
