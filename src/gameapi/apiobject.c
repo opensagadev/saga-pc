@@ -1989,7 +1989,6 @@ void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *packet, f32 fra
                 if (model->animation_configs[packet->blend_source_animation]->blend_out_time < packet->blend_duration) {
                     packet->blend_duration = model->animation_configs[packet->blend_source_animation]->blend_out_time;
                 }
-                packet->flags |= 0x04;
             } else {
                 packet->animation_index = packet->requested_animation;
                 if (backwards != 0 && model->model_data_b[packet->animation_index] != NULL &&
@@ -2002,8 +2001,8 @@ void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET *packet, f32 fra
                 }
                 packet->blending = 0;
                 packet->previous_time = packet->current_time;
-                packet->flags |= 0x04;
             }
+            packet->flags |= 0x04;
         }
     }
 
