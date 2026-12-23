@@ -10771,18 +10771,18 @@ i32 NuCameraClipTestExtentsAxisAligned(NUVEC *center, NUVEC *extent, f32 far_cli
     }
     NuVecMtxTransform(&distance.sides, center, &AxisClipFrustumPlanes);
     distance.fourth = AxisClipFrustumPlanes.m33 + (center->z * AxisClipFrustumPlanes.m23 +
-                                                   (center->x * AxisClipFrustumPlanes.m03 + center->y * AxisClipFrustumPlanes.m13));
+                                                   (center->y * AxisClipFrustumPlanes.m13 + center->x * AxisClipFrustumPlanes.m03));
     distance.far_plane = AxisClipNearFarPlanes.m30 + (center->z * AxisClipNearFarPlanes.m20 +
-                                                      (center->x * AxisClipNearFarPlanes.m00 + center->y * AxisClipNearFarPlanes.m10));
+                                                      (center->y * AxisClipNearFarPlanes.m10 + center->x * AxisClipNearFarPlanes.m00));
     distance.near_plane = AxisClipNearFarPlanes.m31 + (center->z * AxisClipNearFarPlanes.m21 +
-                                                       (center->x * AxisClipNearFarPlanes.m01 + center->y * AxisClipNearFarPlanes.m11));
+                                                       (center->y * AxisClipNearFarPlanes.m11 + center->x * AxisClipNearFarPlanes.m01));
     NuVecMtxTransform(&radius.sides, extent, &AxisClipAbsFrustumPlanes);
     radius.fourth =
-        extent->x * AxisClipAbsFrustumPlanes.m03 + extent->y * AxisClipAbsFrustumPlanes.m13 + extent->z * AxisClipAbsFrustumPlanes.m23;
+        extent->z * AxisClipAbsFrustumPlanes.m23 + (extent->y * AxisClipAbsFrustumPlanes.m13 + extent->x * AxisClipAbsFrustumPlanes.m03);
     radius.far_plane =
-        extent->x * AxisClipNearFarPlanes.m02 + extent->y * AxisClipNearFarPlanes.m12 + extent->z * AxisClipNearFarPlanes.m22;
+        extent->z * AxisClipNearFarPlanes.m22 + (extent->y * AxisClipNearFarPlanes.m12 + extent->x * AxisClipNearFarPlanes.m02);
     radius.near_plane =
-        extent->x * AxisClipNearFarPlanes.m03 + extent->y * AxisClipNearFarPlanes.m13 + extent->z * AxisClipNearFarPlanes.m23;
+        extent->z * AxisClipNearFarPlanes.m23 + (extent->y * AxisClipNearFarPlanes.m13 + extent->x * AxisClipNearFarPlanes.m03);
     AxisClipNearFarPlanes.m30 = saved_far;
 
     if (distance.sides.x < -radius.sides.x || distance.sides.y < -radius.sides.y || distance.sides.z < -radius.sides.z ||
@@ -10793,7 +10793,7 @@ i32 NuCameraClipTestExtentsAxisAligned(NUVEC *center, NUVEC *extent, f32 far_cli
         distance.fourth < radius.fourth) {
         NuVecMtxTransform(&distance.sides, center, &AxisClipScissorPlanes);
         distance.fourth = AxisClipScissorPlanes.m33 + (center->z * AxisClipScissorPlanes.m23 +
-                                                       (center->x * AxisClipScissorPlanes.m03 + center->y * AxisClipScissorPlanes.m13));
+                                                       (center->y * AxisClipScissorPlanes.m13 + center->x * AxisClipScissorPlanes.m03));
         NuVecMtxTransform(&radius.sides, extent, &AxisClipAbsScissorPlanes);
         radius.fourth =
             AxisClipAbsScissorPlanes.m33 + (extent->z * AxisClipAbsScissorPlanes.m23 +
