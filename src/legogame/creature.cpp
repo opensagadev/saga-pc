@@ -2139,9 +2139,13 @@ void TerrainPlayer(GAMEOBJECT *object) {
                                         ClearLastSafeTakeOver(object);
                                         Player_ClearContext(object, 1);
                                         object->player.context_animation = ACTION_FALL;
-                                        if (object->player.character_context != CHARACTER_CONTEXT_NONE &&
-                                            api->character_model->model_data_b[api->anim_packet.requested_animation] != NULL) {
-                                            object->player.context_animation = api->anim_packet.requested_animation;
+                                        if (object->player.character_context != CHARACTER_CONTEXT_NONE) {
+                                            i16 animation;
+
+                                            animation = api->anim_packet.requested_animation;
+                                            if (api->character_model->model_data_b[animation] != NULL) {
+                                                object->player.context_animation = animation;
+                                            }
                                         }
                                         object->player.character_context = CHARACTER_CONTEXT_DOOMED;
                                         object->player.jump_variant_state = 0;
