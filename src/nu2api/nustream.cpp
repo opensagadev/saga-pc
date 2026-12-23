@@ -301,7 +301,13 @@ i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
             if ((flags & 1) != 0) {
                 decoded = 0;
             } else if (decoded != 0) {
-                if (FAILED(decoder->Read(data, decoded, &read_count)) || read_count != (u32)decoded) {
+                if (FAILED(decoder->Read(data, decoded, &read_count))) {
+                    decoded_bytes = decoder->GetSize();
+                    decoded = 0;
+                    if (SUCCEEDED(volume_sink->Stop())) {
+                        stream_state = SOUNDQUEUE_STATE_STOPPED;
+                    }
+                } else if (read_count != (u32)decoded) {
                     decoded_bytes = decoder->GetSize();
                     decoded = 0;
                     if (SUCCEEDED(volume_sink->Stop())) {
