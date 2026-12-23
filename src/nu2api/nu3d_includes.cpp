@@ -980,8 +980,6 @@ inline VuVec &VuVec::operator=(const VuVec &other) {
     return *this;
 }
 
-typedef __declspec(align(16)) NUVEC4 NUVEC4_ALIGNED16;
-
 static inline void OccluderCross(NUVEC *dst, const NUVEC4 &a, const NUVEC4 &b) {
     NuVecCross(dst, &a.xyz, &b.xyz);
 }
@@ -1140,7 +1138,7 @@ inline VuVec::VuVec(const NUVEC4 &v) {
     w = v.w;
 }
 
-inline NUVEC4 &NUVEC4::SetPoint(const NUVEC *v) {
+inline VuVec &VuVec::SetPoint(const NUVEC *v) {
     f32 new_y = v->y;
     f32 new_z = v->z;
     x = v->x;
@@ -1150,7 +1148,24 @@ inline NUVEC4 &NUVEC4::SetPoint(const NUVEC *v) {
     return *this;
 }
 
-inline void NUVEC4::Transform(NUVEC4 *out, const struct numtx_s *matrix) const {
+inline VuVec &VuVec::Set(const VuVec &v) {
+    SetXYZW(v.x, v.y, v.z, v.w);
+    return *this;
+}
+
+inline f32 VuVec::LengthSq() const {
+    return Dot(*this);
+}
+
+inline void VuVec::Cross(const VuVec &a, const VuVec &b) {
+    OccluderCross(&xyz, a, b);
+}
+
+inline f32 VuVec::Dot(const VuVec &other) const {
+    return Nu3dIncludesVuVecDot(*this, other);
+}
+
+inline void VuVec::Transform(VuVec *out, const struct numtx_s *matrix) const {
     NuVecMtxTransform(&out->xyz, &xyz, matrix);
 }
 
@@ -1178,8 +1193,58 @@ extern "C" {
     }
 }
 
-inline NUVEC4 operator*(f32 scale, const NUVEC4 &v) {
-    __declspec(align(16)) NUVEC4 result;
+inline VuVec VuVec::operator*(f32 scale) const {
+    VuVec product;
+    Nu3dIncludesVecScale(product.xyz, xyz, scale);
+    return product;
+}
+
+inline VuVec VuVec::operator*(i32 scale) const {
+    VuVec product;
+    Nu3dIncludesVecScale(product.xyz, xyz, scale);
+    return product;
+}
+
+inline VuVec VuVec::operator+(const VuVec &other) const {
+    VuVec sum;
+    Nu3dIncludesVecAdd(sum.xyz, xyz, other.xyz);
+    return sum;
+}
+
+inline VuVec VuVec::operator-(const VuVec &other) const {
+    VuVec difference;
+    Nu3dIncludesVecSub(difference.xyz, xyz, other.xyz);
+    return difference;
+}
+
+inline VuVec &VuVec::operator+=(const VuVec &other) {
+    Nu3dIncludesVecAdd(xyz, xyz, other.xyz);
+    return *this;
+}
+
+inline VuVec &VuVec::operator*=(f32 scale) {
+    Nu3dIncludesVecScale(xyz, xyz, scale);
+    return *this;
+}
+
+inline VuVec &VuVec::operator/=(f32 scale) {
+    return *this *= 1.0f / scale;
+}
+
+inline VuVec &VuVec::operator-=(const VuVec &other) {
+    Nu3dIncludesVecSub(xyz, xyz, other.xyz);
+    return *this;
+}
+
+inline VuVec VuVec::operator-() const {
+    VuVec result;
+    Nu3dIncludesVecNeg(&result.xyz, &xyz);
+    result.w = 1.0f;
+    return result;
+}
+
+inline VuVec operator*(f32 scale, const VuVec &v) {
+    VuVec result;
     result.x = v.x * scale;
     result.y = v.y * scale;
     result.z = v.z * scale;
@@ -2633,7 +2698,7 @@ bool OccluderSet::IsOccludedSphere(NUVEC const *center, f32 radius) {
     if (!queries_prepared) {
         return false;
     }
-    NUVEC4_ALIGNED16 projected;
+    VuVec projected;
     NuVec4MtxTransform(&projected, center, &projection_matrix);
     if (projected.w < radius) {
         return false;
@@ -2655,12 +2720,9 @@ bool OccluderSet::IsOccludedSphere(NUVEC const *center, f32 radius) {
             projected.x + screen_radius < record.min_x || projected.y + screen_radius < record.min_y) {
             continue;
         }
-        NUVEC4_ALIGNED16 cross;
+        VuVec cross;
         cross.Cross(record.transformed[2] - record.transformed[0], record.transformed[1] - record.transformed[0]);
         bool clockwise = cross.z > 0.0f;
-        NUVEC4_ALIGNED16 normal;
-        normal.z = 0.0f;
-        normal.w = 0.0f;
         bool inside = true;
         for (i32 edge = 0; edge != 4; ++edge) {
             i32 start = edge;
@@ -2670,13 +2732,12 @@ bool OccluderSet::IsOccludedSphere(NUVEC const *center, f32 radius) {
                 end = 3 - (edge + 1) % 4;
             }
 
-            const NUVEC4 &first = record.transformed[start];
-            const NUVEC4 &second = record.transformed[end];
-            normal.x = second.y - first.y;
-            normal.y = -(second.x - first.x);
+            const VuVec &first = record.transformed[start];
+            const VuVec &second = record.transformed[end];
+            VuVec normal(second.y - first.y, -(second.x - first.x), 0.0f, 0.0f);
             NuVecNorm(&normal.xyz, &normal.xyz);
             normal.z = normal.w = 0.0f;
-            NUVEC4_ALIGNED16 delta = projected - first;
+            VuVec delta = projected - first;
             delta.z = 0.0f;
             f32 distance = normal.Dot(delta);
             if (distance - screen_radius < 0.0) {
@@ -2700,10 +2761,10 @@ bool OccluderSet::IsOccludedOBB(NUVEC const *minimum, NUVEC const *maximum, NUMT
     if (!queries_prepared) {
         return false;
     }
-    NUVEC4 corners[8] = {{minimum->x, maximum->y, minimum->z, 1.0f}, {minimum->x, maximum->y, maximum->z, 1.0f},
-                         {maximum->x, maximum->y, maximum->z, 1.0f}, {maximum->x, maximum->y, minimum->z, 1.0f},
-                         {minimum->x, minimum->y, minimum->z, 1.0f}, {minimum->x, minimum->y, maximum->z, 1.0f},
-                         {maximum->x, minimum->y, maximum->z, 1.0f}, {maximum->x, minimum->y, minimum->z, 1.0f}};
+    VuVec corners[8] = {VuVec(minimum->x, maximum->y, minimum->z, 1.0f), VuVec(minimum->x, maximum->y, maximum->z, 1.0f),
+                        VuVec(maximum->x, maximum->y, maximum->z, 1.0f), VuVec(maximum->x, maximum->y, minimum->z, 1.0f),
+                        VuVec(minimum->x, minimum->y, minimum->z, 1.0f), VuVec(minimum->x, minimum->y, maximum->z, 1.0f),
+                        VuVec(maximum->x, minimum->y, maximum->z, 1.0f), VuVec(maximum->x, minimum->y, minimum->z, 1.0f)};
     VuMtx transform;
     if (matrix) {
         NuMtxMulH(&transform.matrix, matrix, &projection_matrix);
@@ -2749,12 +2810,9 @@ bool OccluderSet::IsOccludedOBB(NUVEC const *minimum, NUVEC const *maximum, NUMT
         if (min_x > record.max_x || min_y > record.max_y || max_x < record.min_x || max_y < record.min_y) {
             continue;
         }
-        NUVEC4_ALIGNED16 cross;
+        VuVec cross;
         cross.Cross(record.transformed[2] - record.transformed[0], record.transformed[1] - record.transformed[0]);
         bool clockwise = cross.z > 0.0f;
-        NUVEC4_ALIGNED16 normal;
-        normal.z = 0.0f;
-        normal.w = 0.0f;
         bool separated = false;
         for (i32 edge = 0; edge != 4; ++edge) {
             i32 start = edge;
@@ -2763,14 +2821,13 @@ bool OccluderSet::IsOccludedOBB(NUVEC const *minimum, NUVEC const *maximum, NUMT
                 start = 3 - edge;
                 end = 3 - (edge + 1) % 4;
             }
-            const NUVEC4 &first = record.transformed[start];
-            const NUVEC4 &second = record.transformed[end];
-            normal.x = second.y - first.y;
-            normal.y = -(second.x - first.x);
+            const VuVec &first = record.transformed[start];
+            const VuVec &second = record.transformed[end];
+            VuVec normal(second.y - first.y, -(second.x - first.x), 0.0f, 0.0f);
             NuVecNorm(&normal.xyz, &normal.xyz);
             normal.z = normal.w = 0.0f;
             for (i32 corner = 0; corner != 8; ++corner) {
-                NUVEC4_ALIGNED16 delta = corners[corner] - first;
+                VuVec delta = corners[corner] - first;
                 delta.z = 0.0f;
                 f32 distance = normal.Dot(delta);
                 if (distance < 0.01f) {
@@ -3516,12 +3573,12 @@ extern "C" {
 }
 
 /* NuDynamicLight shadow helpers; unreferenced but kept by the linker. */
-extern "C" i32 rawClip(const NUVEC4 *input, NUVEC4 *output, i32, const NUVEC4 *plane) {
+extern "C" i32 rawClip(const VuVec *input, VuVec *output, i32, const VuVec *plane) {
     i32 count = 0;
-    NUVEC4 *dst;
+    VuVec *dst;
     for (i32 edge = 0; edge < 12; ++edge) {
-        const NUVEC4 *a = &input[cubeEdgeIndices[edge][0]];
-        const NUVEC4 *b = &input[cubeEdgeIndices[edge][1]];
+        const VuVec *a = &input[cubeEdgeIndices[edge][0]];
+        const VuVec *b = &input[cubeEdgeIndices[edge][1]];
         f32 da = NuGeometryPlaneDistance(plane, &a->xyz);
         f32 db = NuGeometryPlaneDistance(plane, &b->xyz);
         if (da > 0.0f) {
@@ -3539,7 +3596,7 @@ extern "C" i32 rawClip(const NUVEC4 *input, NUVEC4 *output, i32, const NUVEC4 *p
             } else {
                 dst = &output[count++];
                 f32 t = da / (da - db);
-                NUVEC4 point = *a + (*b - *a) * t;
+                VuVec point = *a + (*b - *a) * t;
                 dst->x = point.x;
                 dst->y = point.y;
                 dst->z = point.z;
@@ -3553,7 +3610,7 @@ extern "C" i32 rawClip(const NUVEC4 *input, NUVEC4 *output, i32, const NUVEC4 *p
             dst->w = b->w;
             dst = &output[count++];
             f32 t = -da / (db - da);
-            NUVEC4 point = *a + (*b - *a) * t;
+            VuVec point = *a + (*b - *a) * t;
             dst->x = point.x;
             dst->y = point.y;
             dst->z = point.z;
@@ -3590,8 +3647,8 @@ extern "C" void PostShadowComputeBoundingSpace(const NUVEC4 *points, NUMTX *matr
     NuMtxSetOrthoBlend(matrix, min_x, max_x, min_y, max_y, min_z, max_z);
 }
 
-extern "C" void PostShadowComputeClippingPlanes(const NUMTX *matrix, bool zero_near, NUVEC4 *left, NUVEC4 *right, NUVEC4 *bottom,
-                                                NUVEC4 *top, NUVEC4 *near_plane, NUVEC4 *far_plane) {
+extern "C" void PostShadowComputeClippingPlanes(const NUMTX *matrix, bool zero_near, VuVec *left, VuVec *right, VuVec *bottom, VuVec *top,
+                                                VuVec *near_plane, VuVec *far_plane) {
     NUVEC4 symmetric[8];
     NUVEC4 positive[8];
     OccluderVertexSet(&symmetric[0], -1.0f, -1.0f, -1.0f, 1.0f);
@@ -3611,22 +3668,22 @@ extern "C" void PostShadowComputeClippingPlanes(const NUMTX *matrix, bool zero_n
     OccluderVertexSet(&positive[6], 1.0f, 1.0f, 1.0f, 1.0f);
     OccluderVertexSet(&positive[7], 1.0f, -1.0f, 1.0f, 1.0f);
     const NUVEC4 *source = zero_near ? positive : symmetric;
-    NUVEC4 corners[8];
+    VuVec corners[8];
     for (i32 i = 0; i < 8; ++i) {
         const NUVEC4 *point = &source[i];
         corners[i].x = (point->x * matrix->m00) + (point->y * matrix->m10) + (point->z * matrix->m20) + matrix->m30;
         corners[i].y = (point->x * matrix->m01) + (point->y * matrix->m11) + (point->z * matrix->m21) + matrix->m31;
         corners[i].z = (point->x * matrix->m02) + (point->y * matrix->m12) + (point->z * matrix->m22) + matrix->m32;
         corners[i].w = (point->x * matrix->m03) + (point->y * matrix->m13) + (point->z * matrix->m23) + matrix->m33;
-        NUVEC4 *corner = &corners[i];
+        VuVec *corner = &corners[i];
         *corner /= corner->w;
     }
-    NUVEC4 depth_left = corners[4] - corners[0];
-    NUVEC4 near_up = corners[1] - corners[0];
-    NUVEC4 near_right = corners[3] - corners[0];
-    NUVEC4 far_down = corners[7] - corners[6];
-    NUVEC4 depth_right = corners[2] - corners[6];
-    NUVEC4 far_left = corners[5] - corners[6];
+    VuVec depth_left = corners[4] - corners[0];
+    VuVec near_up = corners[1] - corners[0];
+    VuVec near_right = corners[3] - corners[0];
+    VuVec far_down = corners[7] - corners[6];
+    VuVec depth_right = corners[2] - corners[6];
+    VuVec far_left = corners[5] - corners[6];
     left->Cross(near_up, depth_left);
     NuVecNorm(&left->xyz, &left->xyz);
     left->w = -NuGeometryVecDot(&left->xyz, &corners[0].xyz);
@@ -3656,7 +3713,7 @@ static void PostShadowMakePlanePrivate(const NUVEC4 *origin, const NUVEC4 *point
     plane->w = -NuGeometryVecDot(&origin->xyz, &plane->xyz);
 }
 
-extern "C" void PostShadowComputeFrustumCube(const NUCAMERA *camera, NUVEC4 *corners, NUVEC4 *plane) {
+extern "C" void PostShadowComputeFrustumCube(const NUCAMERA *camera, VuVec *corners, VuVec *plane) {
     f32 half_fov = camera->fov * 0.5f;
     i32 angle = (i32)(half_fov * 10430.3779296875);
     f32 height = NU_SIN_LUT(angle) * camera->near_clip / NU_COS_LUT(angle);
@@ -3667,18 +3724,18 @@ extern "C" void PostShadowComputeFrustumCube(const NUCAMERA *camera, NUVEC4 *cor
     OccluderVertexSet(&corners[2], width, height, camera->near_clip, 1.0f);
     OccluderVertexSet(&corners[3], width, -height, camera->near_clip, 1.0f);
     /* operator* leaves w unwritten, and Set copies that word too. */
-    NUVEC4 far_0 = far_scale * corners[0];
+    VuVec far_0 = far_scale * corners[0];
     corners[4].Set(far_0);
-    NUVEC4 far_1 = far_scale * corners[1];
+    VuVec far_1 = far_scale * corners[1];
     corners[5].Set(far_1);
-    NUVEC4 far_2 = far_scale * corners[2];
+    VuVec far_2 = far_scale * corners[2];
     corners[6].Set(far_2);
-    NUVEC4 far_3 = far_scale * corners[3];
+    VuVec far_3 = far_scale * corners[3];
     corners[7].Set(far_3);
     VuMtx matrix;
     matrix.Set(&camera->mtx);
     for (i32 i = 0; i < 8; ++i) {
-        NUVEC4 *corner = &corners[i];
+        VuVec *corner = &corners[i];
         corner->Transform(corner, &matrix.matrix);
     }
     PostShadowMakePlanePrivate(&corners[4], &corners[5], &corners[6], plane);
@@ -3698,14 +3755,11 @@ extern "C" {
     f32 PostShadowPlaneExtrusion = 120.0f;
 }
 
-extern "C" i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *corners, NUVEC4 *planes) {
+extern "C" i32 PostShadowComputePlanes(const VuVec *direction, const VuVec *corners, VuVec *planes) {
     f32 extrusion = -PostShadowPlaneExtrusion;
     u8 positive[6];
-    NUVEC4_ALIGNED16 b;
-    NUVEC4_ALIGNED16 a;
-    NUVEC4_ALIGNED16 normal;
     i32 count = 0;
-    NUVEC4_ALIGNED16 offset;
+    VuVec offset;
     offset.x = direction->x * extrusion;
     offset.y = direction->y * extrusion;
     offset.z = direction->z * extrusion;
@@ -3713,20 +3767,17 @@ extern "C" i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *co
         i32 origin_index = PostShadowCubeFaceIndices[face][0];
         i32 index_a = PostShadowCubeFaceIndices[face][1];
         i32 index_b = PostShadowCubeFaceIndices[face][2];
-        const NUVEC4 *origin = &corners[origin_index];
-        const NUVEC4 *point_a = &corners[index_a];
-        const NUVEC4 *point_b = &corners[index_b];
-        b.x = point_b->x - origin->x;
-        b.y = point_b->y - origin->y;
-        b.z = point_b->z - origin->z;
-        a.x = point_a->x - origin->x;
-        a.y = point_a->y - origin->y;
-        a.z = point_a->z - origin->z;
-        NuVecCross(&normal.xyz, &a.xyz, &b.xyz);
+        const VuVec *origin = &corners[origin_index];
+        const VuVec *point_a = &corners[index_a];
+        const VuVec *point_b = &corners[index_b];
+        VuVec b = *point_b - *origin;
+        VuVec a = *point_a - *origin;
+        VuVec normal;
+        normal.Cross(a, b);
         f32 dot = normal.Dot(offset);
         positive[face] = dot >= 0.0f ? 1 : 0;
         if (positive[face] == 0) {
-            NUVEC4 inward = -normal;
+            VuVec inward = -normal;
             PostShadowMakePlaneFromNormal(origin, &inward.xyz, &planes[count]);
             ++count;
         }
@@ -3735,9 +3786,9 @@ extern "C" i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *co
         i32 first_face = cubeEdgeTopologies[edge][0];
         i32 second_face = cubeEdgeTopologies[edge][1];
         if (positive[first_face] != positive[second_face]) {
-            const NUVEC4 *origin = &corners[cubeEdgeIndices[edge][0]];
-            const NUVEC4 *other = &corners[cubeEdgeIndices[edge][1]];
-            NUVEC4 extruded = *origin + offset;
+            const VuVec *origin = &corners[cubeEdgeIndices[edge][0]];
+            const VuVec *other = &corners[cubeEdgeIndices[edge][1]];
+            VuVec extruded = *origin + offset;
             if (positive[first_face] != 0) {
                 PostShadowMakePlanePrivate(origin, other, &extruded, &planes[count]);
             } else {
@@ -3749,11 +3800,8 @@ extern "C" i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *co
     return count;
 }
 
-extern "C" void PostShadowComputeCapsule(const NUVEC4 *direction, const NUVEC4 *corners, NUVEC4 *center, NUVEC4 *endpoint, f32 *radius) {
-    center->x = corners[0].x;
-    center->y = corners[0].y;
-    center->z = corners[0].z;
-    center->w = corners[0].w;
+extern "C" void PostShadowComputeCapsule(const VuVec *direction, const VuVec *corners, VuVec *center, VuVec *endpoint, f32 *radius) {
+    *center = corners[0];
     for (i32 i = 1; i < 8; ++i) {
         *center += corners[i];
     }
@@ -3768,11 +3816,7 @@ extern "C" void PostShadowComputeCapsule(const NUVEC4 *direction, const NUVEC4 *
     }
     /* Passes the final vertex distance, after all maximum stores. */
     *radius = NuFsqrt(distance);
-    NUVEC4 delta = *center - *direction * 100.0f;
-    endpoint->x = delta.x;
-    endpoint->y = delta.y;
-    endpoint->z = delta.z;
-    endpoint->w = delta.w;
+    *endpoint = *center - *direction * 100.0f;
 }
 
 /* point arrives in ECX and end in EDX; start and the radii are on the stack. Only two of EAX, ECX and EDX carry
@@ -17343,7 +17387,7 @@ void OcclusionManager::AddOccluder(const NUVEC *a, const NUVEC *b, const NUVEC *
         return;
     }
     if (occluder_dot_threshold > 0.0f || occluder_screen_threshold > 0.0f) {
-        __declspec(align(16)) NUVEC4 projected[4];
+        VuVec projected[4];
         NuVec4MtxTransform(&projected[0], a, &vpmtx);
         NuVec4MtxTransform(&projected[1], b, &vpmtx);
         NuVec4MtxTransform(&projected[2], c, &vpmtx);
@@ -17400,9 +17444,9 @@ void OcclusionManager::AddOccluder(const NUVEC *center, f32 radius) {
     }
     __declspec(align(16)) NUMTX view;
     PostShadowMtxCopy(&view, &vmtx);
-    NUVEC4 right;
-    NUVEC4 up;
-    NUVEC4 forward;
+    VuVec right;
+    VuVec up;
+    VuVec forward;
     right.x = view.m00 * radius;
     right.y = view.m10 * radius;
     right.z = view.m20 * radius;
@@ -17412,10 +17456,8 @@ void OcclusionManager::AddOccluder(const NUVEC *center, f32 radius) {
     forward.x = view.m02 * radius;
     forward.y = view.m12 * radius;
     forward.z = view.m22 * radius;
-    NUVEC4 corners[4] = {{center->x, center->y, center->z, 1.0f},
-                         {center->x, center->y, center->z, 1.0f},
-                         {center->x, center->y, center->z, 1.0f},
-                         {center->x, center->y, center->z, 1.0f}};
+    VuVec corners[4] = {VuVec(center->x, center->y, center->z, 1.0f), VuVec(center->x, center->y, center->z, 1.0f),
+                        VuVec(center->x, center->y, center->z, 1.0f), VuVec(center->x, center->y, center->z, 1.0f)};
     corners[0] += up;
     corners[0] -= right;
     corners[0] -= forward;
@@ -22529,7 +22571,7 @@ void PC_SPECIAL_SHADOW_LIGHT::ComputeShadowMatrix(NURNDRLIGHTRECORD *set) {
     __declspec(align(16)) NUMTX basis_copy;
     NUMTX translation;
     NUMTX frustum;
-    NUVEC4 corners[10];
+    VuVec corners[10];
     NUVEC4 projected[10];
     NUVEC light_direction;
     NUVEC camera_direction;
@@ -23498,7 +23540,7 @@ static void DisplayClipFallbackPC(NUDISPLAY_LIST *scene, NUVISIBILITYRESULT *vis
             }
         }
         if (visible == 1 && (flags & 1) != 0) {
-            NUVEC4_ALIGNED16 delta;
+            VuVec delta;
             f32 distance;
             f32 far_clip;
             i32 fades;

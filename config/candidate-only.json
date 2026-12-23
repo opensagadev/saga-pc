@@ -387,26 +387,6 @@
    "kind": "function"
   },
   {
-   "unit": "src/editor/edlevelall.cpp",
-   "symbol": "??DVuVec@@QBE?AU0@M@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/editor/edlevelall.cpp",
-   "symbol": "??GVuVec@@QBE?AU0@ABU0@@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/editor/edlevelall.cpp",
-   "symbol": "??HVuVec@@QBE?AU0@ABU0@@Z",
-   "kind": "function"
-  },
-  {
-   "unit": "src/editor/edlevelall.cpp",
-   "symbol": "??YVuVec@@QAEAAU0@ABU0@@Z",
-   "kind": "function"
-  },
-  {
    "unit": "src/nu2api/nu3d_includes.cpp",
    "symbol": "?VuVecSet@@YAXPAUVuVec@@MMMM@Z",
    "kind": "function"

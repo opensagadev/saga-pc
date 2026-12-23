@@ -82,12 +82,12 @@ extern "C" {
     }
 }
 
-void NUVEC4::NormaliseXYZ() {
+void VuVec::NormaliseXYZ() {
     NuVecNorm(&this->xyz, &this->xyz);
     w = 1.0f;
 }
 
-NUVEC4 &NUVEC4::SetPoint(const NUVEC &v) {
+VuVec &VuVec::SetPoint(const NUVEC &v) {
     f32 new_y = v.y;
     f32 new_z = v.z;
     x = v.x;

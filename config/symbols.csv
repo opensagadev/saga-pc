@@ -6253,9 +6253,9 @@ address,symbol,size,ctype
 0x595200,legoapi/lighting.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x595220,legoapi/lighting.cpp:?Vec4NormaliseXYZ@@YAXAAUNUVEC4@@0@Z,18,
 0x595240,_fun_00595240,3,
-0x595250,?SetXYZW@NUVEC4@@QAEXMMMM@Z,30,
-0x595270,?NormaliseXYZ@NUVEC4@@QAEXXZ,22,
-0x595290,?SetPoint@NUVEC4@@QAEAAU1@ABUnuvec_s@@@Z,46,
+0x595250,?SetXYZW@VuVec@@QAEXMMMM@Z,30,
+0x595270,?NormaliseXYZ@VuVec@@QAEXXZ,22,
+0x595290,?SetPoint@VuVec@@QAEAAU1@ABUnuvec_s@@@Z,46,
 0x5952c0,?LookAt@PC_SPECIAL_SHADOW_LIGHT@@QAEXPAUnuvec_s@@00@Z,148,three stack vector pointers thiscallRET12
 0x595360,?SetOrthoProjection@PC_SPECIAL_SHADOW_LIGHT@@QAEXMMMMMM@Z,78,
 0x5953b0,?SetParameterf@PC_SPECIAL_SHADOW_LIGHT@@QAEXHM@Z,257,"void __thiscall PC_SPECIAL_SHADOW_LIGHT::SetParameterf(i32,f32)"
@@ -7233,29 +7233,29 @@ address,symbol,size,ctype
 0x5c1b10,_fun_005c1b10,91,
 0x5c1b70,??0VuVec@@QAE@PBU0@@Z,31,
 0x5c1b90,??0VuVec@@QAE@ABUNUVEC4@@@Z,31,
-0x5c1bb0,?SetPoint@NUVEC4@@QAEAAU1@PBUnuvec_s@@@Z,46,
-0x5c1be0,?Set@NUVEC4@@QAEAAU1@ABU1@@Z,59,"NUVEC4 &__thiscall NUVEC4::Set(const NUVEC4 &v)"
-0x5c1c20,?LengthSq@NUVEC4@@QBEMXZ,33,"f32 __thiscall NUVEC4::LengthSq() const"
-0x5c1c50,?Cross@NUVEC4@@QAEXABU1@0@Z,22,"void __thiscall NUVEC4::Cross(const NUVEC4 &a,const NUVEC4 &b)"
-0x5c1c70,?Dot@NUVEC4@@QBEMABU1@@Z,35,"f32 __thiscall NUVEC4::Dot(const NUVEC4 &other) const"
+0x5c1bb0,?SetPoint@VuVec@@QAEAAU1@PBUnuvec_s@@@Z,46,
+0x5c1be0,?Set@VuVec@@QAEAAU1@ABU1@@Z,59,"VuVec &__thiscall VuVec::Set(const VuVec &v)"
+0x5c1c20,?LengthSq@VuVec@@QBEMXZ,33,"f32 __thiscall VuVec::LengthSq() const"
+0x5c1c50,?Cross@VuVec@@QAEXABU1@0@Z,22,"void __thiscall VuVec::Cross(const VuVec &a,const VuVec &b)"
+0x5c1c70,?Dot@VuVec@@QBEMABU1@@Z,35,"f32 __thiscall VuVec::Dot(const VuVec &other) const"
 0x5c1ca0,??4VuVec@@QAEAAU0@ABU0@@Z,31,
-0x5c1cc0,??GNUVEC4@@QBE?AU0@XZ,42,"NUVEC4 __thiscall NUVEC4::operator-() const"
-0x5c1cf0,??XNUVEC4@@QAEAAU0@M@Z,33,"NUVEC4 &__thiscall NUVEC4::operator*=(f32 scale)"
-0x5c1d20,??_0NUVEC4@@QAEAAU0@M@Z,45,"NUVEC4 &__thiscall NUVEC4::operator/=(f32 scale)"
-0x5c1d50,??DNUVEC4@@QBE?AU0@M@Z,42,"NUVEC4 __thiscall NUVEC4::operator*(f32 scale) const"
-0x5c1d80,??DNUVEC4@@QBE?AU0@H@Z,53,"NUVEC4 __thiscall NUVEC4::operator*(i32 scale) const"
-0x5c1dc0,??YNUVEC4@@QAEAAU0@ABU0@@Z,33,"NUVEC4 &__thiscall NUVEC4::operator+=(const NUVEC4 &other)"
-0x5c1df0,??ZNUVEC4@@QAEAAU0@ABU0@@Z,33,"NUVEC4 &__thiscall NUVEC4::operator-=(const NUVEC4 &other)"
-0x5c1e20,??HNUVEC4@@QBE?AU0@ABU0@@Z,42,"NUVEC4 __thiscall NUVEC4::operator+(const NUVEC4 &other) const"
-0x5c1e50,??GNUVEC4@@QBE?AU0@ABU0@@Z,42,"NUVEC4 __thiscall NUVEC4::operator-(const NUVEC4 &other) const"
+0x5c1cc0,??GVuVec@@QBE?AU0@XZ,42,"VuVec __thiscall VuVec::operator-() const"
+0x5c1cf0,??XVuVec@@QAEAAU0@M@Z,33,"VuVec &__thiscall VuVec::operator*=(f32 scale)"
+0x5c1d20,??_0VuVec@@QAEAAU0@M@Z,45,"VuVec &__thiscall VuVec::operator/=(f32 scale)"
+0x5c1d50,??DVuVec@@QBE?AU0@M@Z,42,"VuVec __thiscall VuVec::operator*(f32 scale) const"
+0x5c1d80,??DVuVec@@QBE?AU0@H@Z,53,"VuVec __thiscall VuVec::operator*(i32 scale) const"
+0x5c1dc0,??YVuVec@@QAEAAU0@ABU0@@Z,33,"VuVec &__thiscall VuVec::operator+=(const VuVec &other)"
+0x5c1df0,??ZVuVec@@QAEAAU0@ABU0@@Z,33,"VuVec &__thiscall VuVec::operator-=(const VuVec &other)"
+0x5c1e20,??HVuVec@@QBE?AU0@ABU0@@Z,42,"VuVec __thiscall VuVec::operator+(const VuVec &other) const"
+0x5c1e50,??GVuVec@@QBE?AU0@ABU0@@Z,42,"VuVec __thiscall VuVec::operator-(const VuVec &other) const"
 0x5c1e80,??0VuVec@@QAE@XZ,3,
 0x5c1e90,??0VuMtx@@QAE@XZ,3,
 0x5c1ea0,?Set@VuMtx@@QAEAAU1@PBUnumtx_s@@@Z,14,
 0x5c1eb0,?fun_005c1eb0@VuMtx@@QBE?AUVuVec@@H@Z,35,
 0x5c1ee0,??4VuMtx@@QAEAAU0@ABUnumtx_s@@@Z,14,
 0x5c1ef0,??0VuMtx@@QAE@ABUnumtx_s@@@Z,22,
-0x5c1f10,?Transform@NUVEC4@@QBEXPAU1@PBUnumtx_s@@@Z,22,
-0x5c1f30,??D@YA?AUNUVEC4@@MABU0@@Z,43,
+0x5c1f10,?Transform@VuVec@@QBEXPAU1@PBUnumtx_s@@@Z,22,
+0x5c1f30,??D@YA?AUVuVec@@MABU0@@Z,43,
 0x5c1f60,_fun_005c1f60,1,
 0x5c1f70,?NuRndrPrimSetColourLocal@@YAXH@Z,108,ICF-folded with NuRndrPrimSetColourPrivate (nurndr copy of the same static)
 0x5c1f70,_NuRndrPrimSetColourPrivate,108,
@@ -7502,7 +7502,7 @@ address,symbol,size,ctype
 0x005c7050,?TestBoxes@PCFrustumClipSet@@QAEHPBUnuvec_s@@0@Z,69,"i32 __thiscall PCFrustumClipSet::TestBoxes(const NUVEC *,const NUVEC *)"
 0x5c70a0,?RenderConstants@PC_SPECIAL_SHADOW_LIGHT@@QAEXPAX@Z,816,thiscall native light program argument unused
 0x5c73d0,_PostShadowProjectBounds,247,normalized private EAX count ECX vertices; remaining stack args unchanged
-0x5c74d0,_rawClip,607,"i32 __cdecl(const NUVEC4 *,NUVEC4 *,i32,const NUVEC4 *)"
+0x5c74d0,_rawClip,607,"i32 __cdecl(const VuVec *,VuVec *,i32,const VuVec *)"
 0x5c7730,_PostShadowComputeBoundingSpace,689,"void __cdecl(const NUVEC4 *,NUMTX *)"
 0x5c79f0,_PostShadowComputeClippingPlanes,1451,"void __cdecl(const NUMTX *,bool,NUVEC4 *,NUVEC4 *,NUVEC4 *,NUVEC4 *,NUVEC4 *,NUVEC4 *)"
 0x5c7fa0,?PostShadowMakePlanePrivate@@YAXPBUNUVEC4@@00PAU1@@Z,135,
@@ -12348,7 +12348,7 @@ address,symbol,size,ctype
 0x6b83e0,?SetUnitZ@VuVec@@QAEXXZ,16,
 0x6b83f0,?Component@VuVec@@QAEAAMH@Z,10,
 0x6b8400,?DividedBy@VuVec@@QBE?AU1@M@Z,57,
-0x6b8440,?Dot@VuVec@@QBEMABU1@@Z,35,
+0x6b8440,?DotPc@VuVec@@QBEMABU1@@Z,35,
 0x6b8470,?SetScale@VuMtx@@QAEXABUVuVec@@@Z,91,
 0x6b84d0,??AVuMtx@@QAEAAUVuVec@@H@Z,12,
 0x6b84e0,??DVuMtx@@QBE?AU0@ABU0@@Z,29,

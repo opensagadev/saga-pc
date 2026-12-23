@@ -20,6 +20,7 @@
 #include "nu2api/numath/nuplane.h"
 #include "nu2api/numath/nuquat.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/nucore/nuvuvectype.h"
 #include "nu2api/numath/nuvec4.h"
 #include "nu2api/nuwin32/d3dCore.h"
 
@@ -701,8 +702,8 @@ class PCFrustumClipSet { // size 0x714
 #endif
 #ifdef __cplusplus
 struct PC_OCCLUDER_RECORD { // size 0xa0
-    NUVEC4 vertices[4];     // 0x00
-    NUVEC4 transformed[4];  // 0x40
+    VuVec vertices[4];      // 0x00
+    VuVec transformed[4];   // 0x40
     f32 min_x;              // 0x80
     f32 max_x;              // 0x84
     f32 min_y;              // 0x88
@@ -928,13 +929,13 @@ typedef struct nurndrlightrecord_s {  // size 0x380
     f32 parameter_10c;                // 0x10c
     f32 parameter_110;                // 0x110
     u8 opaque_114_120[0xc];           // 0x114
-    NUVEC4 corners[8];                // 0x120
-    NUVEC4 planes[12];                // 0x1a0
+    VuVec corners[8];                 // 0x120
+    VuVec planes[12];                 // 0x1a0
     i32 shadow_plane_count;           // 0x260
     u8 opaque_264_270[0xc];           // 0x264
-    NUVEC4 far_plane;                 // 0x270
-    NUVEC4 endpoint0;                 // 0x280
-    NUVEC4 endpoint1;                 // 0x290
+    VuVec far_plane;                  // 0x270
+    VuVec endpoint0;                  // 0x280
+    VuVec endpoint1;                  // 0x290
     f32 shadow_radius;                // 0x2a0
     NUDISPLAYLIST shadow_lists[2];    // 0x2a4
     NURNDRLIBSTATE *render_states[2]; // 0x32c
@@ -1275,32 +1276,23 @@ struct PC_SPECIAL_SHADOW_LIGHT {      // size 0x828
     i32 render_set_count;        // 0x70c
     i32 active_render_set_count; // 0x710
     u8 unknown_714[0xc];         // 0x714
-    NUVEC4 split_planes[2];      // 0x720
-    NUVEC4 eye_position;         // 0x740
-    NUVEC4 camera_forward;       // 0x750
-    NUVEC4 light_position;       // 0x760
-
-    union { // size 0x10
-        NUVEC4 light_direction4;
-
-        struct {                    // size 0x10
-            NUVEC shadow_direction; // 0x770
-            f32 light_direction_w;  // 0x77c
-        };
-    }; // 0x770
-
-    NUMTX view;           // 0x780
-    NUMTX projection;     // 0x7c0
-    i32 parameter_4;      // 0x800
-    i32 parameter_5;      // 0x804
-    i32 enabled;          // 0x808
-    f32 parameter_0;      // 0x80c
-    f32 parameter_1;      // 0x810
-    f32 parameter_2;      // 0x814
-    f32 parameter_3;      // 0x818
-    f32 parameter_19;     // 0x81c
-    f32 parameter_20;     // 0x820
-    i32 used_on_specials; // 0x824
+    VuVec split_planes[2];       // 0x720
+    VuVec eye_position;          // 0x740
+    VuVec camera_forward;        // 0x750
+    VuVec light_position;        // 0x760
+    VuVec light_direction4;      // 0x770
+    NUMTX view;                  // 0x780
+    NUMTX projection;            // 0x7c0
+    i32 parameter_4;             // 0x800
+    i32 parameter_5;             // 0x804
+    i32 enabled;                 // 0x808
+    f32 parameter_0;             // 0x80c
+    f32 parameter_1;             // 0x810
+    f32 parameter_2;             // 0x814
+    f32 parameter_3;             // 0x818
+    f32 parameter_19;            // 0x81c
+    f32 parameter_20;            // 0x820
+    i32 used_on_specials;        // 0x824
 #ifdef __cplusplus
     PC_SPECIAL_SHADOW_LIGHT();
 
