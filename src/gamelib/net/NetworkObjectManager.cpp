@@ -1292,6 +1292,7 @@ void NetworkObjectManager::ReceiveReplicaMessage(NETMESSAGE &message, const V2Pe
     i16 class_id;
     i16 replicator_id;
     i16 flags;
+    ReplicatorData data;
     i32 offset = 0;
     message.Read16(guid);
     message.Read16(class_id);
@@ -1311,15 +1312,12 @@ void NetworkObjectManager::ReceiveReplicaMessage(NETMESSAGE &message, const V2Pe
         if (object->flags & 2) {
             replicator->replication_group |= 8;
         }
-        ReplicatorData data;
-        data.cursor = object->replicator_data + offset;
-        data.start = object->replicator_data + offset;
-        data.end = data.start + replicator->data_size;
+        data.SetMemory(object->replicator_data + offset, replicator->data_size);
         replicator->AllowPush(object->object_class, object->object, data, 1, 0);
         stream.SetMessage(&message);
         replicator->SerialiseObject(stream, (V2Peer *)&peer, object->object_class, object->object, data, (i16 *)&object->flags);
-    } else if (message.data != NULL) {
-        message.read_offset += replicator->message_size;
+    } else {
+        message.SkipRead(replicator->message_size);
     }
 }
 
