@@ -79,8 +79,8 @@ CABLE_s *CreateCable(GAMEOBJECT *source, GAMEOBJECT *target, i32 sound) {
     if (source != NULL && target != NULL) {
         cable = cables;
         for (i = 0; i < 8; ++i, ++cable) {
-            if ((cable->flags & 1) == 0) {
-                cable->flags |= 1;
+            if (!cable->active) {
+                cable->active = 1;
                 cable->source = source;
                 cable->target = target;
                 if (source == player || source == player2) {
@@ -107,7 +107,7 @@ void DestroyCable(CABLE_s *cable) {
 
 static void ReleaseCable(CABLE_s *cable, i32 snapped) {
     i32 i;
-    cable->flags |= 4;
+    cable->released = 1;
     if (cable->target != NULL) {
         cable->target->flags_ef4 &= ~APIOBJECT_NO_TIME_BASED_UPDATE;
         cable->target->flags_ef4 &= ~0x200u;
@@ -175,7 +175,6 @@ void UpdateCables(void) {
     for (index = 0; index < 8; ++index, ++cable) {
         GAMEOBJECT *source;
         GAMEOBJECT *target;
-        i32 flags = cable->flags;
         i32 release;
         i32 snapped;
         i32 topple;
@@ -183,10 +182,10 @@ void UpdateCables(void) {
         i32 i;
         f32 distance;
 
-        if (!(flags & 1)) {
+        if (!cable->active) {
             continue;
         }
-        if (flags & 4) {
+        if (cable->released) {
             i32 grounded = 1;
             cable->total_length = 0.0f;
             for (i = 0; i < cable->point_count; ++i) {
@@ -233,12 +232,11 @@ void UpdateCables(void) {
         if (source == NULL || !(source->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) || source->dead != 0 ||
             (source->player.flags_e20 & APIOBJECT_UPDATE_SKIPPED) ||
             (target != NULL && target->player.character_context == CHARACTER_CONTEXT_DEACTIVATED) ||
-            ((flags & 2) && source->player.pad->bound_pad != NULL &&
+            (cable->can_detach && source->player.pad->bound_pad != NULL &&
              (source->player.pad->bound_pad->digital_buttons_pressed & GAMEPAD_SPECIAL))) {
             release = 1;
         } else {
-            flags |= 2;
-            cable->flags = (u16)flags;
+            cable->can_detach = 1;
             path[0] = source->collision_position;
             count = 1;
             if (target == NULL || !(target->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) || target->dead != 0) {
@@ -504,16 +502,16 @@ void DrawCables(void) {
     vertices[0].colour = 0xff000000;
     vertices[1].colour = 0xff000000;
     for (index = 0; index < 8; ++index, ++cable) {
-        i32 flags = cable->flags;
         f32 y_span;
         f32 distance_along;
         i32 segment;
-        if (!(flags & 1)) {
+        if (!cable->active) {
             continue;
         }
-        y_span = cable->points[cable->point_count - 1].y - cable->points[0].y;
+        y_span = cable->points[cable->point_count - 1].y;
+        y_span -= cable->points[0].y;
         distance_along = 0.0f;
-        if (flags & 4) {
+        if (cable->released) {
             cable->slack += cable_slack * FRAMETIME * slack_factor;
             if (cable->slack > cable_slack) {
                 cable->slack = cable_slack;

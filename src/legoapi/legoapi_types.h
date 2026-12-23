@@ -729,7 +729,6 @@ struct GIZBUILDITANIMDATA_s { // size 0xc8
     u8 wobble_axis;           // 0xc4
     u8 pad_c5;                // 0xc5
     u8 was_drawn;             // 0xc6
-    u8 pad_c7;                // 0xc7
 };
 
 typedef struct TERRAIN_INDEX_LEVEL {   // size 0x80c
@@ -1680,8 +1679,9 @@ struct CABLE_s {                 // size 0x1ec
     u8 wrap_indices[15];         // 0x1d8
     u8 point_count;              // 0x1e7
     u8 wrap_count;               // 0x1e8
-    u8 unused_1e9;               // 0x1e9
-    u16 flags;                   // 0x1ea
+    u16 active : 1;              // 0x1ea:0
+    u16 can_detach : 1;          // 0x1ea:1 the special button of the source releases the cable
+    u16 released : 1;            // 0x1ea:2 let go: it falls to the ground and is destroyed there
 };
 
 /* STATUS_STAGE_s.step: StatusStage_Reset sets STATUS_STEP_WAITING until the status background starts the stage
