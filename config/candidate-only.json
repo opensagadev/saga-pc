@@ -257,11 +257,6 @@
    "kind": "function"
   },
   {
-   "unit": "src/gameapi/aisysall.c",
-   "symbol": "_AIScriptBufferAllocOrWarn",
-   "kind": "function"
-  },
-  {
    "unit": "src/gameapi/rtl.cpp",
    "symbol": "??0?$EdValueControl@H@@QAE@XZ",
    "kind": "function"
