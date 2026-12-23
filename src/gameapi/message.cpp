@@ -137,14 +137,6 @@ void NETMESSAGE::ReadU32(u32 &value) {
     }
 }
 
-/* Bytes left in the message buffer after the written data. */
-i32 NETMESSAGE::FreeSpace() {
-    if (data == NULL) {
-        return 0;
-    }
-    return 0x4af - write_offset;
-}
-
 void AINet::Receive(NETMESSAGE message, u8 channel, const V2Peer &peer) {
     char param_text[16][256];
     char *params[16];

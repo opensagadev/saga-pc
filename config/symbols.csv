@@ -9481,7 +9481,7 @@ address,symbol,size,ctype
 0x612f50,??0?$CSList@VNetReplicator@@@@QAE@XZ,13,
 0x612f60,?First@?$CSList@VNetReplicator@@@@QAEPAVNetReplicator@@XZ,3,
 0x612f70,?InsertAfter@?$CSList@VNetReplicator@@@@QAEXPAVNetReplicator@@0@Z,101,
-0x612fe0,_fun_00612fe0,6,
+0x612fe0,?GetCapacity@MessageData@NETMESSAGE@@QBEHXZ,6,
 0x612ff0,??$Allocate@I@ReplicatorData@@QAEPAII@Z,27,
 0x613010,??$Allocate@UPredictorTime@NetPredictor@@@ReplicatorData@@QAEPAUPredictorTime@NetPredictor@@I@Z,27,
 0x613030,?SerialiseU8@EdStream@@QAEHAAE@Z,19,

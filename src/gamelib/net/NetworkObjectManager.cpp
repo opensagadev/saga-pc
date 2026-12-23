@@ -46,6 +46,18 @@ void NETMESSAGE::SkipRead(u32 size) {
     }
 }
 
+i32 NETMESSAGE::MessageData::GetCapacity() const {
+    return sizeof(bytes);
+}
+
+/* Bytes left in the message buffer after the written data. */
+i32 NETMESSAGE::FreeSpace() {
+    if (data == NULL) {
+        return 0;
+    }
+    return data->GetCapacity() - write_offset - 1;
+}
+
 u8 V2Peer::IsLocalPeer() const {
     return local;
 }
@@ -969,8 +981,7 @@ void NetworkObjectManager::ConstructObject(NetworkObject *object, NetPeerPush *p
 
 NETMESSAGE *NetworkObjectManager::NetPeerPush::GetMessage(i32 size) {
     if (message != NULL) {
-        i32 available = message->data == NULL ? 0 : 0x4af - (i32)message->write_offset;
-        if (available < size) {
+        if (message->FreeSpace() < size) {
             theNos->SendPushMessage(message, this, 1);
             delete message;
             message = NULL;
@@ -986,8 +997,7 @@ NETMESSAGE *NetworkObjectManager::NetPeerPush::GetMessage(i32 size) {
 
 NETMESSAGE *NetworkObjectManager::NetPeerPush::GetReliableMessage(i32 size) {
     if (reliable_message != NULL) {
-        i32 available = reliable_message->data == NULL ? 0 : 0x4af - (i32)reliable_message->write_offset;
-        if (available < size) {
+        if (reliable_message->FreeSpace() < size) {
             theNos->SendPushMessage(reliable_message, this, 0);
             delete reliable_message;
             reliable_message = NULL;

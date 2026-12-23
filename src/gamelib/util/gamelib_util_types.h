@@ -174,6 +174,7 @@ struct NETMESSAGE { // size 0x10
             }
         }
 
+        i32 GetCapacity() const;
         i32 IsReferenced() const;
         MessageData *AcquireFirstReference();
     };
