@@ -942,6 +942,22 @@ five pieces use them up, and the loop-top loads come as size, dy, 0.0f, 1.0f; th
 longer list would allow that (not reproduced; open). Moving the constant in the source does not change this order,
 and naming a value once more (`selected`, `item`) adds no entry.
 
+### Two reloads at the end of a loop change places (read from c2.dll, traced)
+
+Several values that were split around a loop are loaded again on its back edge. Two of those loads, or the
+stack slots behind them, can stand in the other order. The loads follow the **ascending candidate number** of
+the split pieces, and their slots follow the loads. A piece does not get a new number: it takes the number of
+a candidate that was removed before, the last one removed first. Two passes remove candidates:
+
+- copies that become one with their source, such as the pointer parameters of inlined helpers. The copy that
+  stands first in the code is removed last, so it is reused first;
+- after that, addresses `[reg + k]` that are cheaper inside the instruction. These are reused before the copies.
+
+So the order depends on how many inlined pointer arguments and folded addresses the whole function has, not on
+the two values. In `PostBlur7x7Low` (open) five split constants take the numbers of five folded addresses, and the
+width and the height then take those of the `tuple` copies of the first two sampler tests. The original has
+height before width. Naming the width in the loop, or reading the helper's values first, does not move them.
+
 ### Zero in a register: three sources, and what decides (round 81)
 
 A zero in a register comes from one of three places, and retail shows which:
