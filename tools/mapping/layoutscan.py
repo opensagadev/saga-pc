@@ -299,7 +299,8 @@ REVIEW = {
                    why="marker; retail .\\d3dCore.cpp from PC_DEVICE_BACKEND_PC::CaptureScreenshot"),
     0x6e4ff0: dict(name="d3dCalls", area="nu2api/nuwin32", lang="cpp", conf="medium",
                    why="retail .\\d3dCalls.cpp at 0x6e58d0/0x6e5ab0; start from the Android split (no marker)"),
-    0x6dee30: dict(name=None, why="one Batman nucore vote (numc); separate from nucore_includes, which ends at 0x4fe640"),
+    0x6dede0: dict(name=None, why="one Batman nucore vote (numc); separate from nucore_includes, which ends at 0x4fe640; "
+                   "starts at the NuMc card queries, which Star Wars II has right before NuMcOpen"),
     0x740f00: dict(name="VirtualStackAllocator", area="gamelib/util", lang="cpp", conf="medium",
                    why="C++ class after the CRT; Batman includes VirtualStackAllocator_gen.cpp in nucore_includes"),
     0x740f60: dict(name="VirtualStackAllocator", join=True, why="continues 0x740f00"),

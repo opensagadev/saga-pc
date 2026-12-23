@@ -725,27 +725,3 @@ extern "C" void MenuSettingsStringsInit(void) {
     }
     MenuSettingsStringsInitialized = 1;
 }
-
-extern "C" {
-
-    /* The card queries are equally empty on PC. */
-    i32 NuMcCheckCardPresent(i32 port, i32 slot) {
-        return 0;
-    }
-
-    i32 NuMcCheckCardChanged(i32 port, i32 slot) {
-        return 0;
-    }
-
-    i32 NuMcCheckCardFormatted(i32 port, i32 slot) {
-        return 0;
-    }
-
-    i32 NuMcCheckCardFreeSpace(i32 port, i32 slot) {
-        return 0;
-    }
-
-    i32 NuMcFormat(i32 port, i32 slot) {
-        return 0;
-    }
-}
