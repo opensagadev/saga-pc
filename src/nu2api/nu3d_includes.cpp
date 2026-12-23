@@ -21794,30 +21794,30 @@ extern "C" NUDISPLAY_LIST *NuDisplaySceneClone(NUDISPLAY_LIST *source, VARIPTR *
     NUMTL *materials;
     i32 i;
     i32 j;
-    i32 clip_bytes;
-    i32 material_bytes;
-    NuThreadCriticalSectionBegin(display_list_manager.loading_critical_section);
+    i32 nbytes;
+    NUDISPLAYLISTMANAGER *manager = &display_list_manager;
+    NuThreadCriticalSectionBegin(manager->loading_critical_section);
     scene = reinterpret_cast<NUDISPLAY_LIST *>(ALIGN_UP(buffer->addr, 4));
     buffer->addr = ALIGN_UP(buffer->addr, 4) + sizeof(*scene);
-    *scene = *source;
+    memcpy(scene, source, sizeof(*scene));
     scene->items = reinterpret_cast<NUDISPLAYLISTITEM *>(ALIGN_UP(buffer->addr, 4));
     buffer->addr = ALIGN_UP(buffer->addr, 4);
     buffer->addr += source->item_count * sizeof(NUDISPLAYLISTITEM);
     memcpy(scene->items, source->items, source->item_count * sizeof(NUDISPLAYLISTITEM));
-    clip_bytes = (((source->clip_count + 7) / 8) * 2 / 16 + 1) * 16;
+    nbytes = (((source->clip_count + 7) / 8) * 2 / 16 + 1) * 16;
     scene->clip_used[0] = reinterpret_cast<u8 *>(ALIGN_UP(buffer->addr, 16));
-    buffer->addr = ALIGN_UP(buffer->addr, 16) + clip_bytes;
+    buffer->addr = ALIGN_UP(buffer->addr, 16) + nbytes;
     scene->clip_used[1] = reinterpret_cast<u8 *>(ALIGN_UP(buffer->addr, 16));
-    buffer->addr = ALIGN_UP(buffer->addr, 16) + clip_bytes;
-    memset(scene->clip_used[0], 0, clip_bytes);
-    memset(scene->clip_used[1], 0, clip_bytes);
-    material_bytes = (static_cast<i32>((source->material_count + 7) / 8) / 16 + 1) * 16;
+    buffer->addr = ALIGN_UP(buffer->addr, 16) + nbytes;
+    memset(scene->clip_used[0], 0, nbytes);
+    memset(scene->clip_used[1], 0, nbytes);
+    nbytes = (static_cast<i32>((source->material_count + 7) / 8) / 16 + 1) * 16;
     scene->material_used[0] = reinterpret_cast<u8 *>(ALIGN_UP(buffer->addr, 16));
-    buffer->addr = ALIGN_UP(buffer->addr, 16) + material_bytes;
+    buffer->addr = ALIGN_UP(buffer->addr, 16) + nbytes;
     scene->material_used[1] = reinterpret_cast<u8 *>(ALIGN_UP(buffer->addr, 16));
-    buffer->addr = ALIGN_UP(buffer->addr, 16) + material_bytes;
-    memset(scene->material_used[0], 0, material_bytes);
-    memset(scene->material_used[1], 0, material_bytes);
+    buffer->addr = ALIGN_UP(buffer->addr, 16) + nbytes;
+    memset(scene->material_used[0], 0, nbytes);
+    memset(scene->material_used[1], 0, nbytes);
     first_list = reinterpret_cast<NUDISPLAYLIST *>(ALIGN_UP(buffer->addr, 4));
     buffer->addr = ALIGN_UP(buffer->addr, 4);
     buffer->addr += source->material_count * sizeof(*first_list);
@@ -21834,7 +21834,7 @@ extern "C" NUDISPLAY_LIST *NuDisplaySceneClone(NUDISPLAY_LIST *source, VARIPTR *
     memset(heads, 0, source->material_count * sizeof(*heads));
     for (i = 0; i < static_cast<i32>(source->material_count); ++i) {
         scene->material_lists[i] = &first_list[i];
-        *scene->material_lists[i] = *source->material_lists[i];
+        memcpy(scene->material_lists[i], source->material_lists[i], sizeof(*scene->material_lists[i]));
         scene->material_lists[i]->scene = scene;
         scene->material_lists[i]->state = &states[i];
         scene->material_lists[i]->mtl_item = scene->items + (source->material_lists[i]->mtl_item - source->items);
@@ -21857,7 +21857,7 @@ extern "C" NUDISPLAY_LIST *NuDisplaySceneClone(NUDISPLAY_LIST *source, VARIPTR *
     buffer->addr += source->material_count * sizeof(*scene->display_materials);
     for (i = 0; i < static_cast<i32>(source->material_count); ++i) {
         scene->display_materials[i] = &materials[i];
-        *scene->display_materials[i] = *source->display_materials[i];
+        memcpy(scene->display_materials[i], source->display_materials[i], sizeof(*scene->display_materials[i]));
         scene->display_materials[i]->display_list = &first_list[source->display_materials[i]->display_list - source->material_lists[0]];
         NuMtlUpdate(scene->display_materials[i]);
     }
@@ -21891,10 +21891,10 @@ extern "C" NUDISPLAY_LIST *NuDisplaySceneClone(NUDISPLAY_LIST *source, VARIPTR *
     if (source->material_animations != NULL) {
         scene->material_animations = reinterpret_cast<PC_MATERIAL_ANIM_SET *>(ALIGN_UP(buffer->addr, 4));
         buffer->addr = ALIGN_UP(buffer->addr, 4) + sizeof(PC_MATERIAL_ANIM_SET);
-        *scene->material_animations = *source->material_animations;
+        memcpy(scene->material_animations, source->material_animations, sizeof(*scene->material_animations));
         scene->material_animations->scene = scene;
-        scene->material_animations->next = display_list_manager.material_animations;
-        display_list_manager.material_animations = scene->material_animations;
+        scene->material_animations->next = manager->material_animations;
+        manager->material_animations = scene->material_animations;
     } else {
         scene->material_animations = NULL;
     }
@@ -21902,7 +21902,7 @@ extern "C" NUDISPLAY_LIST *NuDisplaySceneClone(NUDISPLAY_LIST *source, VARIPTR *
     buffer->addr = ALIGN_UP(buffer->addr, 4) + sizeof(*scene->local_state);
     memset(scene->local_state, 0, sizeof(*scene->local_state));
     NuDisplaySceneClonePS(source, scene, buffer);
-    display_list_manager.scenes[display_list_manager.scene_count++] = scene;
+    manager->scenes[manager->scene_count++] = scene;
     ResetSceneBeforeFramePC(scene, 1);
     for (i = 0; i < scene->sort_count; ++i) {
         scene->sort_pris[i].sort_pri &= 0x1ffff;
@@ -21913,7 +21913,7 @@ extern "C" NUDISPLAY_LIST *NuDisplaySceneClone(NUDISPLAY_LIST *source, VARIPTR *
     }
     scene->render_flags = (scene->render_flags & ~16u) | 0x2000;
     NuDisplaySceneAddPS(scene);
-    NuThreadCriticalSectionEnd(display_list_manager.loading_critical_section);
+    NuThreadCriticalSectionEnd(manager->loading_critical_section);
     return scene;
 }
 
