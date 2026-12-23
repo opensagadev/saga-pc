@@ -47,10 +47,11 @@ i32 GetMenuID(void) {
 
 i32 GetParentMenuID(void) {
     i16 menu;
-    if (GameMenuLevel <= 1) {
+    i32 parent = GameMenuLevel - 1;
+    if (parent < 1) {
         return -1;
     }
-    menu = GameMenu[GameMenuLevel - 1].menu;
+    menu = GameMenu[parent].menu;
     if (menu == -1) {
         return -1;
     }
