@@ -114,6 +114,8 @@ typedef struct NUVEC4 { // size 0x10
     void SetXYZW(f32 new_x, f32 new_y, f32 new_z, f32 new_w);
     void NormaliseXYZ();
     NUVEC4 &SetPoint(const NUVEC &v);
+    NUVEC4 &SetPoint(const NUVEC *v);
+    void Transform(NUVEC4 *out, const struct numtx_s *matrix) const;
 #endif
 } NUVEC4;
 

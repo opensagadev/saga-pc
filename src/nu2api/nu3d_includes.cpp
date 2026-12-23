@@ -834,6 +834,16 @@ extern "C" {
 }
 NUVPCURRENT vpDevice = {0};
 
+/* Whether two textures carry the same content checksum. */
+static i32 Nu3dIncludesChecksumEqual(const u8 *a, const u8 *b) {
+    for (i32 i = 0; i < 16; ++i) {
+        if (a[i] != b[i]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 /* Diagnostic hook, compiled empty like PCSpecialEmptyHandler. */
 extern "C" void AnimationDiagnosticNoOp(...) {
 }
@@ -953,6 +963,12 @@ static inline void OccluderVertexSet(NUVEC4 *vertex, f32 x, f32 y, f32 z, f32 w)
     vertex->w = w;
 }
 
+static void Nu3dIncludesVecScale(NUVEC &product, const NUVEC &v, f32 scale) {
+    product.x = v.x * scale;
+    product.y = v.y * scale;
+    product.z = v.z * scale;
+}
+
 static void Nu3dIncludesVecNeg(NUVEC *destination, const NUVEC *source) {
     destination->x = -source->x;
     destination->y = -source->y;
@@ -962,12 +978,6 @@ static void Nu3dIncludesVecNeg(NUVEC *destination, const NUVEC *source) {
 inline VuVec &VuVec::operator=(const VuVec &other) {
     Nu3dIncludesVuVecCopy(*this, other);
     return *this;
-}
-
-/* Unit-length copy of a direction, as a point (w = 1). */
-static void Nu3dIncludesVuVecNormalise(VuVec &destination, VuVec &source) {
-    NuVecNorm(&destination.xyz, &source.xyz);
-    destination.w = 1.0f;
 }
 
 typedef __declspec(align(16)) NUVEC4 NUVEC4_ALIGNED16;
@@ -1116,6 +1126,44 @@ extern "C" {
     }
 }
 
+inline VuVec::VuVec(const VuVec *v) {
+    x = v->x;
+    y = v->y;
+    z = v->z;
+    w = v->w;
+}
+
+inline VuVec::VuVec(const NUVEC4 &v) {
+    x = v.x;
+    y = v.y;
+    z = v.z;
+    w = v.w;
+}
+
+inline NUVEC4 &NUVEC4::SetPoint(const NUVEC *v) {
+    f32 new_y = v->y;
+    f32 new_z = v->z;
+    x = v->x;
+    y = new_y;
+    z = new_z;
+    w = 1.0f;
+    return *this;
+}
+
+inline void NUVEC4::Transform(NUVEC4 *out, const struct numtx_s *matrix) const {
+    NuVecMtxTransform(&out->xyz, &xyz, matrix);
+}
+
+inline VuMtx &VuMtx::Set(const NUMTX *other) {
+    NuAnimMtxCopyPrivate(&matrix, other);
+    return *this;
+}
+
+inline VuMtx &VuMtx::operator=(const NUMTX &other) {
+    NuAnimMtxCopyPrivate(&matrix, &other);
+    return *this;
+}
+
 static void Nu3dIncludesVecMtxTransform(NUVEC *result, const NUVEC *v, const NUMTX *matrix) {
     NuVecMtxTransform(result, v, matrix);
 }
@@ -1128,7 +1176,17 @@ extern "C" {
         out->z = matrix->m02 * point->x + matrix->m12 * point->y + matrix->m22 * point->z + matrix->m32;
         out->w = matrix->m03 * point->x + matrix->m13 * point->y + matrix->m23 * point->z + matrix->m33;
     }
+}
 
+inline NUVEC4 operator*(f32 scale, const NUVEC4 &v) {
+    __declspec(align(16)) NUVEC4 result;
+    result.x = v.x * scale;
+    result.y = v.y * scale;
+    result.z = v.z * scale;
+    return result;
+}
+
+extern "C" {
     void fun_005c1f60(void) {
     }
 
@@ -1336,11 +1394,16 @@ extern "C" i32 PCDeviceGetVertexProcessing(void) {
     return PCDeviceHardwareVertexProcessingPC;
 }
 
+static i32 Nu3dIncludesSamplerTupleEqual(const i32 *state, const u32 *tuple) {
+    u32 flags = state[0];
+    u32 extra = state[1];
+    return flags == tuple[0] && extra == tuple[1];
+}
+
 static void Nu3dIncludesBindEffectTexture(GRAPHICS_RENDER_TEXTURE *texture, u32 stage) {
     if (texture != NULL) {
         u32 *sampler_tuple = PCGraphicsEffectTextureSampler(texture);
-        if ((u32)PCDeviceSamplerInvalidation[stage][0] != sampler_tuple[0] ||
-            (u32)PCDeviceSamplerInvalidation[stage][1] != sampler_tuple[1]) {
+        if (!Nu3dIncludesSamplerTupleEqual(PCDeviceSamplerInvalidation[stage], sampler_tuple)) {
             PCGraphicsSetSamplerTuple(stage, PCGraphicsEffectTextureSampler(texture));
         }
     }
@@ -2536,10 +2599,10 @@ void OccluderSet::Clear() {
 void OccluderSet::AddOccluder(const NUVEC *a, const NUVEC *b, const NUVEC *c, const NUVEC *d) {
     if (count < capacity) {
         queries_prepared = false;
-        OccluderVertexSet(&occluders[count].vertices[0], a->x, a->y, a->z, 1.0f);
-        OccluderVertexSet(&occluders[count].vertices[1], b->x, b->y, b->z, 1.0f);
-        OccluderVertexSet(&occluders[count].vertices[2], c->x, c->y, c->z, 1.0f);
-        OccluderVertexSet(&occluders[count].vertices[3], d->x, d->y, d->z, 1.0f);
+        occluders[count].vertices[0].SetPoint(a);
+        occluders[count].vertices[1].SetPoint(b);
+        occluders[count].vertices[2].SetPoint(c);
+        occluders[count].vertices[3].SetPoint(d);
         ++count;
     }
 }
@@ -2634,14 +2697,14 @@ bool OccluderSet::IsOccludedOBB(NUVEC const *minimum, NUVEC const *maximum, NUMT
                          {maximum->x, maximum->y, maximum->z, 1.0f}, {maximum->x, maximum->y, minimum->z, 1.0f},
                          {minimum->x, minimum->y, minimum->z, 1.0f}, {minimum->x, minimum->y, maximum->z, 1.0f},
                          {maximum->x, minimum->y, maximum->z, 1.0f}, {maximum->x, minimum->y, minimum->z, 1.0f}};
-    NUMTX transform;
+    VuMtx transform;
     if (matrix) {
-        NuMtxMulH(&transform, matrix, &projection_matrix);
+        NuMtxMulH(&transform.matrix, matrix, &projection_matrix);
     } else {
-        NuAnimMtxCopyPrivate(&transform, &projection_matrix);
+        transform = projection_matrix;
     }
     for (u32 i = 0; i != sizeof(corners) / sizeof(corners[0]); ++i) {
-        NuVec4MtxTransform(&corners[i], &corners[i].xyz, &transform);
+        NuVec4MtxTransform(&corners[i], &corners[i].xyz, &transform.matrix);
         if (corners[i].w <= 0.0f) {
             return false;
         }
@@ -3591,14 +3654,14 @@ extern "C" void PostShadowComputeFrustumCube(const NUCAMERA *camera, NUVEC4 *cor
     OccluderVertexSet(&corners[2], width, height, camera->near_clip, 1.0f);
     OccluderVertexSet(&corners[3], width, -height, camera->near_clip, 1.0f);
     /* operator* leaves w unwritten, and Set copies that word too. */
-    corners[4].Set(corners[0] * far_scale);
-    corners[5].Set(corners[1] * far_scale);
-    corners[6].Set(corners[2] * far_scale);
-    corners[7].Set(corners[3] * far_scale);
-    NUMTX matrix;
-    NuAnimMtxCopyPrivate(&matrix, &camera->mtx);
+    corners[4].Set(far_scale * corners[0]);
+    corners[5].Set(far_scale * corners[1]);
+    corners[6].Set(far_scale * corners[2]);
+    corners[7].Set(far_scale * corners[3]);
+    VuMtx matrix;
+    matrix.Set(&camera->mtx);
     for (i32 i = 0; i < 8; ++i) {
-        NuVecMtxTransform(&corners[i].xyz, &corners[i].xyz, &matrix);
+        corners[i].Transform(&corners[i], &matrix.matrix);
     }
     PostShadowMakePlanePrivate(&corners[4], &corners[5], &corners[6], plane);
 }
@@ -14413,15 +14476,11 @@ extern "C" {
             center.x = minimum.x + maximum.x;
             center.y = minimum.y + maximum.y;
             center.z = minimum.z + maximum.z;
-            center.x *= 0.5f;
-            center.y *= 0.5f;
-            center.z *= 0.5f;
+            Nu3dIncludesVecScale(center.xyz, center.xyz, 0.5f);
             extent.x = maximum.x - minimum.x;
             extent.y = maximum.y - minimum.y;
             extent.z = maximum.z - minimum.z;
-            extent.x *= 0.5f;
-            extent.y *= 0.5f;
-            extent.z *= 0.5f;
+            Nu3dIncludesVecScale(extent.xyz, extent.xyz, 0.5f);
             center.w = NuFsqrt(extent.y + extent.x + extent.z);
             scene->clip_bounds[display->instance_ix * 2] = center;
             scene->clip_bounds[display->instance_ix * 2 + 1] = extent;
@@ -14443,15 +14502,11 @@ extern "C" {
         extent.x = display->bounds_max.x - display->bounds_min.x;
         extent.y = display->bounds_max.y - display->bounds_min.y;
         extent.z = display->bounds_max.z - display->bounds_min.z;
-        extent.x *= 0.5;
-        extent.y *= 0.5;
-        extent.z *= 0.5;
+        Nu3dIncludesVecScale(extent.xyz, extent.xyz, 0.5f);
         center.x = display->bounds_max.x + display->bounds_min.x;
         center.y = display->bounds_max.y + display->bounds_min.y;
         center.z = display->bounds_max.z + display->bounds_min.z;
-        center.x *= 0.5;
-        center.y *= 0.5;
-        center.z *= 0.5;
+        Nu3dIncludesVecScale(center.xyz, center.xyz, 0.5f);
 
         absolute.rows[0].x = Nu3dIncludesFabs(draw_matrix.m00);
         absolute.rows[0].y = Nu3dIncludesFabs(draw_matrix.m01);
@@ -16597,8 +16652,6 @@ extern "C" {
 
     i32 NuTexResolveReference(NUGSCN *scene, i32 tid) {
         i32 index;
-        i32 byte;
-        i32 same;
         i32 resolved = 0;
         u32 latest = 0;
         if ((tid & 0x4000) == 0) {
@@ -16609,14 +16662,8 @@ extern "C" {
             if (texture == NULL || texture->ref_count < 0) {
                 continue;
             }
-            same = 1;
-            for (byte = 0; byte < 16; ++byte) {
-                if (texture->checksum[byte] != scene->textures[tid & 0x3fff]->checksum[byte]) {
-                    same = 0;
-                    break;
-                }
-            }
-            if (same && (u32)NuTextureLoadOrderPC[index] > latest) {
+            if (Nu3dIncludesChecksumEqual(texture->checksum, scene->textures[tid & 0x3fff]->checksum) &&
+                (u32)NuTextureLoadOrderPC[index] > latest) {
                 resolved = index + 1;
                 latest = NuTextureLoadOrderPC[index];
             }
@@ -16910,7 +16957,7 @@ void NuMainFilterGen::render() {
             f32 direction_y = source->y;
             f32 direction_z = source->z;
             __declspec(align(16)) NUVEC4 direction = {source->x, direction_y, direction_z, 1.0f};
-            Nu3dIncludesVuVecNormalise(*(VuVec *)&direction, *(VuVec *)&direction);
+            Vec4NormaliseXYZ(direction, direction);
             direction.w = bloom->direction_bias;
             PCDeviceSetVertexShaderConstantsF(0x8a, &direction.x, 1);
         }
@@ -17666,10 +17713,8 @@ NUVEC *PC_POST_SHADOW_VECTOR::Normalize(NUVEC *out) const {
 }
 
 extern "C" i32 NuDynamicLightTestShadowExtrusions(PCFrustumClipSet *light, const VuVec *first, const VuVec *second) {
-    VuVec second_copy;
-    __declspec(align(16)) VuVec first_copy;
-    second_copy = *second;
-    first_copy = *first;
+    VuVec second_copy(second);
+    VuVec first_copy(first);
     return light->TestBoxes(&first_copy.xyz, &second_copy.xyz);
 }
 
@@ -17706,9 +17751,9 @@ void PC_SPECIAL_SHADOW_LIGHT::SetupCustomCameraFrustum(NUCAMERA *camera, const f
     f32 fov = ((f64)camera->fov * 180.0) / 3.1415927410125732;
     NuMtxSetPerspectiveD3D(&PostShadowProjection, fov, aspect, camera->near_clip, camera->far_clip);
     NuMtxInv(&PostShadowView, &camera->mtx);
-    OccluderVertexSet(&eye_position, camera->mtx.m30, camera->mtx.m31, camera->mtx.m32, 1.0f);
+    eye_position.SetPoint(&camera->mtx.translation);
     eye_position.w = 1.0f;
-    OccluderVertexSet(&camera_forward, camera->mtx.m20, camera->mtx.m21, camera->mtx.m22, 1.0f);
+    camera_forward.SetPoint(&camera->mtx.rows[2].xyz);
     i32 set_count = split_count - 1;
     active_render_set_count = set_count;
     camera_forward.w = 0.0f;
@@ -18571,16 +18616,10 @@ extern "C" i32 NuSpecialClipTestShadowLights(NUVEC *minimum, NUVEC *maximum, i32
             VuVec max_copy;
             min_copy.xyz = *minimum;
             max_copy.xyz = *maximum;
-            NUVEC4 min_box;
-            __declspec(align(16)) NUVEC4 max_box;
-            max_box.x = max_copy.x;
-            max_box.y = max_copy.y;
-            max_box.z = max_copy.z;
-            max_box.w = max_copy.w;
-            min_box.x = min_copy.x;
-            min_box.y = min_copy.y;
-            min_box.z = min_copy.z;
-            min_box.w = min_copy.w;
+            VuVec min_box;
+            VuVec max_box;
+            max_box = max_copy;
+            min_box = min_copy;
             i32 result = reinterpret_cast<PCFrustumClipSet *>(PCSpecialShadowLights[light])->TestBoxes(&min_box.xyz, &max_box.xyz);
             PCSpecialShadowClipResults[light] = static_cast<u32>(result);
             if (result > 0) {
@@ -21208,8 +21247,6 @@ extern "C" {
         NUTEXDIM *texture;
         i32 result = -1;
         u32 i;
-        i32 j;
-        i32 matched;
 
         if (tid != 0) {
             if (tid == NuTexGetUnresolvedTextureTIDPS()) {
@@ -21222,14 +21259,7 @@ extern "C" {
             } else {
                 texture = tid <= 0 ? NULL : NuTextureDimensions[tid - 1];
                 for (i = 0; i != (u32)scene->texture_count; ++i) {
-                    matched = 1;
-                    for (j = 0; j < 16; ++j) {
-                        if (texture->checksum[j] != scene->textures[i]->checksum[j]) {
-                            matched = 0;
-                            break;
-                        }
-                    }
-                    if (!matched) {
+                    if (!Nu3dIncludesChecksumEqual(texture->checksum, scene->textures[i]->checksum)) {
                         continue;
                     }
                     if (scene->texture_ids[i] != tid) {
@@ -22548,8 +22578,8 @@ static VuVec PostShadowVecMax(const VuVec &a, const VuVec &b) {
 
 void PC_SPECIAL_SHADOW_LIGHT::ComputeShadowMatrix(NURNDRLIGHTRECORD *set) {
     NUMTX *shadow_matrix = &set->shadow_matrix;
-    NUMTX original = set->view;
-    NUMTX captured = PostShadowView;
+    VuMtx original(set->view);
+    VuMtx captured(PostShadowView);
     NUMTX combined;
     NUMTX combined_inverse;
     NUMTX original_inverse;
@@ -22567,10 +22597,10 @@ void PC_SPECIAL_SHADOW_LIGHT::ComputeShadowMatrix(NURNDRLIGHTRECORD *set) {
     NUVEC camera_direction;
     NUVEC offset;
     NUVEC camera_position;
-    NuMtxMulH(&combined, &original, &set->projection);
+    NuMtxMulH(&combined, &original.matrix, &set->projection);
     NuMtxInvH(&combined_inverse, &combined);
-    NuMtxInv(&original_inverse, &original);
-    NuMtxInv(&captured_inverse, &captured);
+    NuMtxInv(&original_inverse, &original.matrix);
+    NuMtxInv(&captured_inverse, &captured.matrix);
     light_direction = original_inverse.rows[2].xyz;
     camera_direction = captured_inverse.rows[2].xyz;
     PostShadowBuildBasis(&light_direction, &camera_direction, &basis, &basis_inverse);
@@ -23851,11 +23881,7 @@ void PC_SPECIAL_SHADOW_LIGHT::RenderSceneShadow(NUGSCN *scene) {
         PC_DISPLAY_CLIP_OBJECT *object = &display->clip_objects[clip];
         for (set = 0; set < render_set_count; ++set) {
             NURNDRLIGHTRECORD &record = render_sets[set];
-            VuVec sphere;
-            sphere.x = scene->portal_boxes[instance].center.x;
-            sphere.y = scene->portal_boxes[instance].center.y;
-            sphere.z = scene->portal_boxes[instance].center.z;
-            sphere.w = scene->portal_boxes[instance].center.w;
+            VuVec sphere(scene->portal_boxes[instance].center);
             if (ShadowSegmentClip(&record.endpoint0.xyz, &record.endpoint1.xyz, &sphere.xyz, record.shadow_radius,
                                   scene->portal_boxes[instance].center.w) != 0) {
                 VuVec extent;
@@ -24275,8 +24301,7 @@ void NuDeferredFilterGen::render() {
         GRAPHICS_RENDER_TEXTURE *bound_texture = textures[0];
         if (bound_texture != NULL) {
             u32 *sampler_tuple = PCGraphicsEffectTextureSampler(bound_texture);
-            if ((u32)PCDeviceSamplerInvalidation[bound_stage][0] != sampler_tuple[0] ||
-                (u32)PCDeviceSamplerInvalidation[bound_stage][1] != sampler_tuple[1]) {
+            if (!Nu3dIncludesSamplerTupleEqual(PCDeviceSamplerInvalidation[bound_stage], sampler_tuple)) {
                 PCGraphicsSetSamplerTuple(bound_stage, PCGraphicsEffectTextureSampler(bound_texture));
             }
         }

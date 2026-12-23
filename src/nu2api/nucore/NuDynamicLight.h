@@ -21,6 +21,15 @@ struct __declspec(align(16)) VuMtx { // size 0x40
 
     NUMTX matrix; // 0x00
 #ifdef __cplusplus
+    VuMtx() {
+    }
+
+    VuMtx(const NUMTX *other);
+
+    VuMtx(const NUMTX &other) : matrix(other) {
+    }
+
+    VuMtx &Set(const NUMTX *other);
     VuMtx &operator=(const NUMTX &other);
     VuMtx &operator=(const VuMtx &other);
     void SetTranslation(const VuVec &translation);
@@ -40,6 +49,31 @@ struct __declspec(align(16)) VuMtx { // size 0x40
 };
 
 #ifdef __cplusplus
+
+inline void NUVEC4::SetXYZW(f32 new_x, f32 new_y, f32 new_z, f32 new_w) {
+    x = new_x;
+    y = new_y;
+    z = new_z;
+    w = new_w;
+}
+
+static void MtxLookAtD3D(NUMTX *view, NUVEC *eye, NUVEC *target, NUVEC *up) {
+    NuMtxLookAtD3D(view, eye, target, up);
+}
+
+/* Unit-length copy of a direction, as a point (w = 1). */
+static void Vec4NormaliseXYZ(NUVEC4 &destination, NUVEC4 &source) {
+    NuVecNorm(&destination.xyz, &source.xyz);
+    destination.w = 1.0f;
+}
+
+inline void PC_SPECIAL_SHADOW_LIGHT::LookAt(NUVEC *eye, NUVEC *target, NUVEC *up) {
+    light_direction4.SetXYZW(target->x - eye->x, target->y - eye->y, target->z - eye->z, 0.0f);
+    Vec4NormaliseXYZ(light_direction4, light_direction4);
+    light_position.SetXYZW(eye->x, eye->y, eye->z, 1.0f);
+    light_position.w = 1.0f;
+    MtxLookAtD3D(&view, eye, target, up);
+}
 
 struct NuDynamicLight { // size 0x710
     void resetGeometry();

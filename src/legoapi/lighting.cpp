@@ -59,10 +59,6 @@ extern "C" {
     }
 }
 
-static void LightingLookAtD3D(NUMTX *view, NUVEC *eye, NUVEC *target, NUVEC *up) {
-    NuMtxLookAtD3D(view, eye, target, up);
-}
-
 extern "C" {
 
     void fun_005950e0() {
@@ -84,18 +80,6 @@ extern "C" {
         PCGlobalLightingState.ambient = *ambient;
         return NuRndrSetAmbientLightPS(ambient);
     }
-
-    static void fun_00595220(NUVEC4 &destination, NUVEC4 &source) {
-        NuVecNorm(&destination.xyz, &source.xyz);
-        destination.w = 1.0f;
-    }
-}
-
-void NUVEC4::SetXYZW(f32 new_x, f32 new_y, f32 new_z, f32 new_w) {
-    x = new_x;
-    y = new_y;
-    z = new_z;
-    w = new_w;
 }
 
 void NUVEC4::NormaliseXYZ() {
@@ -111,14 +95,6 @@ NUVEC4 &NUVEC4::SetPoint(const NUVEC &v) {
     z = new_z;
     w = 1.0f;
     return *this;
-}
-
-void PC_SPECIAL_SHADOW_LIGHT::LookAt(NUVEC *eye, NUVEC *target, NUVEC *up) {
-    light_direction4.SetXYZW(target->x - eye->x, target->y - eye->y, target->z - eye->z, 0.0f);
-    fun_00595220(light_direction4, light_direction4);
-    light_position.SetXYZW(eye->x, eye->y, eye->z, 1.0f);
-    light_position.w = 1.0f;
-    LightingLookAtD3D(&view, eye, target, up);
 }
 
 void PC_SPECIAL_SHADOW_LIGHT::SetOrthoProjection(f32 left, f32 right, f32 bottom, f32 top, f32 near_plane, f32 far_plane) {

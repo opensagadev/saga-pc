@@ -250,9 +250,8 @@ extern "C" {
     }
 }
 
-inline VuMtx &VuMtx::operator=(const NUMTX &other) {
-    CutMatrixAssignPrivate(&matrix, &other);
-    return *this;
+inline VuMtx::VuMtx(const NUMTX *other) {
+    CutMatrixAssignPrivate(&matrix, other);
 }
 
 extern "C" {
@@ -1338,7 +1337,6 @@ extern "C" {
         NUANIM_TIME2 time;
         f32 scale = 0.0f;
         NUMTX matrix;
-        VuMtx aligned_matrix;
         if (effect < 0 || TriggerLocatorVfxFn == NULL || ReleaseLocatorVfxFn == NULL) {
             return;
         }
@@ -1353,7 +1351,7 @@ extern "C" {
             if (parent != NULL) {
                 NuMtxMul(&matrix, &matrix, parent);
             }
-            aligned_matrix = matrix;
+            VuMtx aligned_matrix(&matrix);
             if (instance->effect.index >= 0 && UpdateLocatorVfxFn != NULL) {
                 UpdateLocatorVfxFn(instance->effect.index, &aligned_matrix.matrix);
             } else {

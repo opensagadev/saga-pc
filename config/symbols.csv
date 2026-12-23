@@ -3462,7 +3462,7 @@ address,symbol,size,ctype
 0x4fff50,_CutSceneFdiv,54,"f32 (f32, f32)"
 0x4fff90,nu2api/cutscene_include.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x4fffb0,_CutMatrixAssignPrivate,95,
-0x500010,??4VuMtx@@QAEAAU0@ABUnumtx_s@@@Z,14,
+0x500010,??0VuMtx@@QAE@PBUnumtx_s@@@Z,14,
 0x500020,_CutSceneSetPrimitiveColour,108,
 0x500090,_CutScenePushCoordinateSystem,15,
 0x5000a0,_CutScenePopCoordinateSystem,28,
@@ -6247,11 +6247,11 @@ address,symbol,size,ctype
 0x594b70,_Collection_GetIDList,185,"i32 __cdecl(COLLECTION_BUILD*,u32,u32,i16*,i32*,i32*,i32)"
 0x00594c30,_Collection_Draw,1198,"void(COLLECTION_BUILD *,f32,f32,f32,APICHARACTERMODELLIST *,f32,i32)"
 0x5950e0,_fun_005950e0,1,
-0x5950f0,?LightingLookAtD3D@@YAXPAUnumtx_s@@PAUnuvec_s@@11@Z,21,
+0x5950f0,legoapi/lighting.cpp:?MtxLookAtD3D@@YAXPAUnumtx_s@@PAUnuvec_s@@11@Z,21,
 0x595110,_ZeroLightSetupPrivate,183,
 0x5951d0,_LightingSetAmbientLight,36,
 0x595200,legoapi/lighting.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
-0x595220,_fun_00595220,18,
+0x595220,legoapi/lighting.cpp:?Vec4NormaliseXYZ@@YAXAAUNUVEC4@@0@Z,18,
 0x595240,_fun_00595240,3,
 0x595250,?SetXYZW@NUVEC4@@QAEXMMMM@Z,30,
 0x595270,?NormaliseXYZ@NUVEC4@@QAEXXZ,22,
@@ -7191,11 +7191,11 @@ address,symbol,size,ctype
 0x5c1260,_NuVec4MtxTransformHVU0,5,
 0x5c1270,_NuExpf,18,
 0x5c1290,_NuExpf2,18,
-0x5c12b0,_fun_005c12b0,36,
+0x5c12b0,?Nu3dIncludesChecksumEqual@@YAHPBE0@Z,36,
 0x005c12e0,_AnimationDiagnosticNoOp,1,
 0x005c12f0,_PCAnimationLoadFailureNoOp,1,void __cdecl (char *)
 0x005c1300,_PCSpecialEmptyHandler,1,"void __cdecl (const char *, ...)"
-0x5c1310,_fun_005c1310,21,
+0x5c1310,nu2api/nu3d_includes.cpp:?MtxLookAtD3D@@YAXPAUnumtx_s@@PAUnuvec_s@@11@Z,21,
 0x5c1330,?Nu3dIncludesMtxGetPerspective@@YAXPAUnumtx_s@@PAM111@Z,26,
 0x5c1350,_NuRndrIsScreenGrabbing,6,
 0x5c1360,?Nu3dIncludesFabs@@YAMM@Z,18,
@@ -7211,9 +7211,9 @@ address,symbol,size,ctype
 0x5c16a0,?Nu3dIncludesVuVecSetOrigin@@YAXAAUVuVec@@@Z,16,
 0x5c16b0,?Nu3dIncludesVecAdd@@YAXAAUnuvec_s@@ABU1@1@Z,29,
 0x5c16d0,?Nu3dIncludesVecSub@@YAXAAUnuvec_s@@ABU1@1@Z,29,
-0x5c16f0,?Nu3dIncludesVuVecScale@@YA?AUVuVec@@ABU1@M@Z,29,
+0x5c16f0,?Nu3dIncludesVecScale@@YAXAAUnuvec_s@@ABU1@M@Z,29,
 0x5c1710,?Nu3dIncludesVecNeg@@YAXPAUnuvec_s@@PBU1@@Z,23,"void __cdecl(NUVEC *,const NUVEC *)"
-0x5c1730,?Nu3dIncludesVuVecNormalise@@YAXAAUVuVec@@0@Z,18,
+0x5c1730,nu2api/nu3d_includes.cpp:?Vec4NormaliseXYZ@@YAXAAUNUVEC4@@0@Z,18,
 0x5c1750,?OccluderCross@@YAXPAUnuvec_s@@ABUNUVEC4@@1@Z,16,"void private (NUVEC *dst stack, const NUVEC4 &a ECX, const NUVEC4 &b EAX); out-of-line copy of the inline cross-product helper, no callers"
 0x5c1760,?AnimQuatNegate@@YAXPAM@Z,25,void __cdecl(f32 *)
 0x5c1780,?AnimQuatDot@@YAMPBM0@Z,53,"f32 __cdecl(const f32 *,const f32 *)"
@@ -7231,9 +7231,9 @@ address,symbol,size,ctype
 0x5c1a90,?Nu3dIncludesVecMtxTransform@@YAXPAUnuvec_s@@PBU1@PBUnumtx_s@@@Z,16,
 0x5c1aa0,_VisibilityTransformFour,111,
 0x5c1b10,_fun_005c1b10,91,
-0x5c1b70,_fun_005c1b70,31,
-0x5c1b90,_fun_005c1b90,31,
-0x5c1bb0,_fun_005c1bb0,46,
+0x5c1b70,??0VuVec@@QAE@PBU0@@Z,31,
+0x5c1b90,??0VuVec@@QAE@ABUNUVEC4@@@Z,31,
+0x5c1bb0,?SetPoint@NUVEC4@@QAEAAU1@PBUnuvec_s@@@Z,46,
 0x5c1be0,?Set@NUVEC4@@QAEAAU1@ABU1@@Z,59,"NUVEC4 &__thiscall NUVEC4::Set(const NUVEC4 &v)"
 0x5c1c20,?LengthSq@NUVEC4@@QBEMXZ,33,"f32 __thiscall NUVEC4::LengthSq() const"
 0x5c1c50,?Cross@NUVEC4@@QAEXABU1@0@Z,22,"void __thiscall NUVEC4::Cross(const NUVEC4 &a,const NUVEC4 &b)"
@@ -7249,13 +7249,13 @@ address,symbol,size,ctype
 0x5c1e20,??HNUVEC4@@QBE?AU0@ABU0@@Z,42,"NUVEC4 __thiscall NUVEC4::operator+(const NUVEC4 &other) const"
 0x5c1e50,??GNUVEC4@@QBE?AU0@ABU0@@Z,42,"NUVEC4 __thiscall NUVEC4::operator-(const NUVEC4 &other) const"
 0x5c1e80,??0VuVec@@QAE@XZ,3,
-0x5c1e90,_fun_005c1e90,3,
-0x5c1ea0,_fun_005c1ea0,14,
+0x5c1e90,??0VuMtx@@QAE@XZ,3,
+0x5c1ea0,?Set@VuMtx@@QAEAAU1@PBUnumtx_s@@@Z,14,
 0x5c1eb0,?fun_005c1eb0@VuMtx@@QBE?AUVuVec@@H@Z,35,
-0x5c1ee0,_fun_005c1ee0,14,
-0x5c1ef0,_fun_005c1ef0,22,
-0x5c1f10,_fun_005c1f10,22,
-0x5c1f30,_fun_005c1f30,43,
+0x5c1ee0,??4VuMtx@@QAEAAU0@ABUnumtx_s@@@Z,14,
+0x5c1ef0,??0VuMtx@@QAE@ABUnumtx_s@@@Z,22,
+0x5c1f10,?Transform@NUVEC4@@QBEXPAU1@PBUnumtx_s@@@Z,22,
+0x5c1f30,??D@YA?AUNUVEC4@@MABU0@@Z,43,
 0x5c1f60,_fun_005c1f60,1,
 0x5c1f70,?NuRndrPrimSetColourLocal@@YAXH@Z,108,ICF-folded with NuRndrPrimSetColourPrivate (nurndr copy of the same static)
 0x5c1f70,_NuRndrPrimSetColourPrivate,108,
@@ -7274,7 +7274,7 @@ address,symbol,size,ctype
 0x5c2120,?ReleaseEntry@PC_POST_DATA_PORT_MANAGER@@QAEPAUPC_POST_DATA_PORT_ENTRY@@H@Z,18,
 0x5c2140,?SetEntryData@PC_POST_DATA_PORT_MANAGER@@QAEXHPAX@Z,17,
 0x5c2160,?GetEntryData@PC_POST_DATA_PORT_MANAGER@@QAEPAXH@Z,13,
-0x5c2170,_fun_005c2170,23,
+0x5c2170,?Nu3dIncludesSamplerTupleEqual@@YAHPBHPBI@Z,23,
 0x5c2190,?GetTargetTexture@PC_DEVICE_BACKEND@@QAEPAUGRAPHICS_RENDER_TEXTURE@@G@Z,15,
 0x5c21a0,??0PC_POST_BUFFER_PROXY@@QAE@XZ,24,
 0x5c21c0,?SetProxy@PC_POST_BUFFER_PROXY@@QAEXPAUGRAPHICS_RENDER_TEXTURE@@HEE@Z,30,

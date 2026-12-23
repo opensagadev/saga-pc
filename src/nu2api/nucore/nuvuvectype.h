@@ -1,6 +1,7 @@
 #pragma once
 
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/numath/nuvec4.h"
 
 typedef struct VuVec VuVec;
 #ifdef __cplusplus
@@ -28,6 +29,10 @@ struct __declspec(align(16)) VuVec { // size 0x10
     VuVec(f32 x, f32 y, f32 z, f32 w) {
         VuVecSet(this, x, y, z, w);
     }
+
+    VuVec(const VuVec *v);
+
+    VuVec(const NUVEC4 &v);
 
     VuVec &operator=(const VuVec &other);
     f32 Length();
