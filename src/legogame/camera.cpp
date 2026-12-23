@@ -977,8 +977,8 @@ void MoveGameCamera(GAMECAMERA *camera) {
             speed = distance * testmovef * FRAMETIME;
             if (ViewCam.gamepad != NULL) {
                 offset.x = (left_x * 127.5f) * speed;
-                offset.y = ((f32)(((u32)(ViewCam.gamepad->bound_pad->analog_l1)))) * speed -
-                           ((f32)(((u32)(ViewCam.gamepad->bound_pad->analog_l2)))) * speed;
+                offset.y = ((f32)(((u32)(ViewCam.gamepad->bound_pad->analog_l1)))) * speed;
+                offset.y -= ((f32)(((u32)(ViewCam.gamepad->bound_pad->analog_l2)))) * speed;
                 offset.z = (-left_y * 127.5f) * speed;
                 NuVecRotateY(&offset, &offset, camera->input_yaw);
                 NuVecAdd(&ViewCam.target, &ViewCam.target, &offset);
@@ -987,7 +987,7 @@ void MoveGameCamera(GAMECAMERA *camera) {
                 ViewCam.pitch = MAX(-0x4000, ViewCam.pitch);
                 ViewCam.yaw -= (i16)(right_x * 16384.0f * FRAMETIME);
                 if ((ViewCam.gamepad->bound_pad->digital_buttons & GAMEPAD_SELECT) == 0) {
-                    f32 zoom_step = 0.1f / ViewCam.zoom_step;
+                    f64 zoom_step = 0.1f / ViewCam.zoom_step;
                     ViewCam.distance -= ((f32)(((u32)(ViewCam.gamepad->bound_pad->analog_r1)))) * zoom_step;
                     ViewCam.distance += ((f32)(((u32)(ViewCam.gamepad->bound_pad->analog_r2)))) * zoom_step;
                     if (ViewCam.distance < 0.1f) {
