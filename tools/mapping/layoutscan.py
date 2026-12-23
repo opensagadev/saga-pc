@@ -106,8 +106,11 @@ UNITY = {"nucore_includes", "nucore_pc_includes", "numath_includes", "nu3d_inclu
 REVIEW = {
     0x401000: dict(name="pcbatman", lang="cpp", conf="high",
                    why="retail .\\pcbatman.cpp referenced from InitOnce; Mac 1.0 saga/pcbatman.cpp"),
-    0x401810: dict(name=None, why="separate unit-start marker; Batman puts GameFog_Set in pcbatman.cpp; "
-                   "second project file before the game library, name unknown"),
+    0x401810: dict(name="win32api", conf="medium",
+                   why="separate unit-start marker; GameRestoreResources and GameReleaseResources, which the D3D "
+                   "restore and release paths call, are the counterparts of Batman's NUAPIRestoreDeviceObjects and "
+                   "NUAPIReleaseDeviceObjects in its second project file win32api.cpp; Batman puts GameFog_Set in "
+                   "pcbatman.cpp"),
     0x405d70: dict(name="batman_gameai", conf="low",
                    why="Batman batman_gameai block after batarang, no marker between; fits the alphabetical "
                    "order (batarang < batman_gameai < bolt)"),

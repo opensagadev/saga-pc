@@ -15,9 +15,9 @@ address,symbol,size,ctype
 0x004015e0,_Text_ExpandButtonString,462,
 0x004017b0,_NuMainRenderLeaf,1,void __cdecl(void)
 0x4017c0,_GamePad_InitButtons,66,void __cdecl(void)
-0x401810,_fun_00401810,1,
+0x401810,_Win32apiNuError,1,
 0x00401820,_GameFog_Set,1,void __cdecl(void)
-0x401830,_fun_00401830,28,
+0x401830,legogame/win32api.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,"void __cdecl (VuVec *, f32, f32, f32, f32)"
 0x401850,_GameRestoreResources,3,i32 __cdecl(void)
 0x401860,_GameReleaseResources,3,i32 __cdecl(void)
 0x00401870,_NuMainTrailerLeaf,1,void __cdecl(void)
@@ -37001,13 +37001,13 @@ address,symbol,size,ctype
 0x7ef080,legogame/pcbatman.cpp:_VuVec_Zero,16,const VuVec
 0x007ef090,_StartupDatNames,28,const char *[7]
 0x7ef0ac,_dat_007ef0ac,4,u8[4]
-0x7ef0b0,_dat_007ef0b0,4,const char *
-0x7ef0c0,_dat_007ef0c0,16,f32[4]
-0x7ef0d0,_dat_007ef0d0,16,f32[4]
-0x7ef0e0,_dat_007ef0e0,16,f32[4]
-0x7ef0f0,_dat_007ef0f0,16,f32[4]
-0x7ef100,_dat_007ef100,16,f32[4]
-0x7ef110,_dat_007ef110,16,f32[4]
+0x7ef0b0,legogame/win32api.cpp:__bad_alloc_Message,4,const char *
+0x7ef0c0,legogame/win32api.cpp:_VuVec_X,16,const VuVec
+0x7ef0d0,legogame/win32api.cpp:_VuVec_Y,16,const VuVec
+0x7ef0e0,legogame/win32api.cpp:_VuVec_Z,16,const VuVec
+0x7ef0f0,legogame/win32api.cpp:_VuVec_Up,16,const VuVec
+0x7ef100,legogame/win32api.cpp:_VuVec_Down,16,const VuVec
+0x7ef110,legogame/win32api.cpp:_VuVec_Zero,16,const VuVec
 0x7ef120,legogame/aitrigger.cpp:__bad_alloc_Message,4,const char *
 0x7ef130,legogame/aitrigger.cpp:_VuVec_X,16,const VuVec
 0x7ef140,legogame/aitrigger.cpp:_VuVec_Y,16,const VuVec

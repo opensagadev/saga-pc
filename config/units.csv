@@ -1,6 +1,6 @@
 start,end,unit,inner_files,area,evidence,confidence,marker,functions,bytes,implemented,exact_bytes,lost,foreign,our_files
 0x401000,0x401802,src/legogame/pcbatman.cpp,,legogame,file+marker+review,high,ret 28,15,1948,1948,1948,0,0,legogame/pcbatman.cpp:1866 editor/edlevelall.cpp:50 batman.cpp:32
-0x401810,0x401863,src/legogame/?0x401810,,legogame,marker+review+android,none,ret ret 28,5,36,8,8,0,0,legoapi/gamepads.cpp:8
+0x401810,0x401863,src/legogame/win32api.cpp,,legogame,batman+marker+review,medium,ret ret 28,5,36,36,36,0,0,legogame/win32api.cpp:36
 0x401870,0x4028b4,src/legogame/aitrigger.cpp,,legogame,batman+marker,high,ret 28,10,4092,4092,1700,0,0,legogame/aitrigger.cpp:4092
 0x4028c0,0x403c83,src/legogame/attracto.cpp,,legogame,batman+marker,high,ret fabs 28,29,4833,4833,4833,0,0,legogame/attracto.cpp:4833
 0x403c90,0x405d4b,src/legogame/batarang.cpp,,legogame,batman+marker,high,fabs 54,24,8222,8222,8222,0,0,legogame/batarang.cpp:8222
