@@ -10965,10 +10965,10 @@ extern "C" {
 
     static i32 TerImpactDataMax = 0;
     static i32 *TerImpactDataCount = 0;
-    static void *TerImpactData = 0;
+    static TERRAIN_IMPACT_RECORD *TerImpactData = 0;
 
     void TerrainSetImpactData(void *records, i32 *count, i32 max_records) {
-        TerImpactData = records;
+        TerImpactData = static_cast<TERRAIN_IMPACT_RECORD *>(records);
         TerImpactDataCount = count;
         *count = 0;
         TerImpactDataMax = max_records;
@@ -16040,24 +16040,23 @@ extern "C" {
         }
 
         if (TerImpactData != NULL && *TerImpactDataCount < TerImpactDataMax && query->hit_type != TERRAIN_HIT_TYPE_NONE) {
-            TERRAIN_IMPACT_RECORD *records = static_cast<TERRAIN_IMPACT_RECORD *>(TerImpactData);
-            i32 *count = TerImpactDataCount;
-            records[*count].position.x = query->position.x - query->movement_normal.x * query->collision_radius;
-            records[*count].position.y = (query->position.y - query->movement_normal.y * query->collision_radius) * query->object_scale;
-            records[*count].position.z = query->position.z - query->movement_normal.z * query->collision_radius;
-            records[*count].normal = query->movement_normal;
-            if (query->surface != NULL) {
-                records[*count].material[0] = query->surface->material[0];
-                records[*count].material[1] = query->surface->material[1];
-                records[*count].flags = query->surface->flags;
-                records[*count].normal_flags = query->surface->normal_flags;
+            TerImpactData[*TerImpactDataCount].position.x = query->position.x - query->movement_normal.x * query->collision_radius;
+            TerImpactData[*TerImpactDataCount].position.y =
+                (query->position.y - query->movement_normal.y * query->collision_radius) * query->object_scale;
+            TerImpactData[*TerImpactDataCount].position.z = query->position.z - query->movement_normal.z * query->collision_radius;
+            TerImpactData[*TerImpactDataCount].normal = query->movement_normal;
+            if (TerI->surface != NULL) {
+                TerImpactData[*TerImpactDataCount].material[0] = TerI->surface->material[0];
+                TerImpactData[*TerImpactDataCount].material[1] = TerI->surface->material[1];
+                TerImpactData[*TerImpactDataCount].flags = TerI->surface->flags;
+                TerImpactData[*TerImpactDataCount].normal_flags = TerI->surface->normal_flags;
             } else if (TerrWallInfo != 0) {
-                records[*count].material[0] = TerrWallTab[0];
-                records[*count].material[1] = TerrWallTab[1];
-                records[*count].flags = 0;
-                records[*count].normal_flags = 0;
+                TerImpactData[*TerImpactDataCount].material[0] = TerrWallTab[0];
+                TerImpactData[*TerImpactDataCount].material[1] = TerrWallTab[1];
+                TerImpactData[*TerImpactDataCount].flags = 0;
+                TerImpactData[*TerImpactDataCount].normal_flags = 0;
             }
-            ++*count;
+            ++*TerImpactDataCount;
         }
     }
 
