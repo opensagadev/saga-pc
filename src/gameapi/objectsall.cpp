@@ -167,38 +167,62 @@ extern "C" {
         f32 radius;
         NUVEC movement;
         NUVEC cast_movement;
-        part->active &= ~PART_STATE_IMPACT_PENDING;
+        part->impact_pending = 0;
         part->time_of_impact = time;
-        movement.x = time * part->velocity.x;
-        movement.y = time * time * (0.5 * part->gravity) + time * part->velocity.y;
-        movement.z = time * part->velocity.z;
+        movement.x = part->velocity.x * time;
+        movement.y = part->velocity.y * time + 0.5f * part->gravity * (time * time);
+        movement.z = part->velocity.z * time;
         if (part->velocity.y > 0.0f && movement.y <= 0.0f) {
             time = -part->velocity.y / part->gravity;
             part->time_of_impact = time;
-            movement.x = time * part->velocity.x;
-            movement.y = time * time * (0.5 * part->gravity) + time * part->velocity.y;
-            movement.z = time * part->velocity.z;
+            movement.x = part->velocity.x * time;
+            movement.y = part->velocity.y * time + 0.5f * part->gravity * (time * time);
+            movement.z = part->velocity.z * time;
         }
         distance = NuVecMagSqr(&movement);
         if (distance < 0.001f || distance > 10000.0f || !_finite(distance) || _isnan(distance)) {
             part->surface_type = -1;
             return;
         }
-        if ((part->active & (PART_STATE_SCALING_UP | PART_STATE_SCALING_DOWN)) == PART_STATE_SCALING_UP) {
+        if (part->scale_state == 1) {
             radius = (part->time_step + time) / PARTSCALEUPTIME * part->radius;
             if (radius > part->radius) {
                 radius = part->radius;
             }
             cast_movement = movement;
             hit = PartRayCast(&part->position, &cast_movement, radius, 0);
-            if (hit == 0) {
+            if (hit != 0) {
+                part->surface_type = NewRayCastGetImpactTerrainType();
+                if ((NewRayCastGetTOFI() > 0.0f || PartImpactNormalPrivate.y > 0.5f) &&
+                    ((part->flags & 0x10000000) == 0 || NewRayCastHitWallSpline() != 4)) {
+                    part->impact_pending = 1;
+                    part->platform_id = PartPlatId();
+                    part->impact_on_platform = part->platform_id != -1;
+                    part->time_of_impact *= NewRayCastGetTOFI();
+                    part->impact_position.x = part->position.x + cast_movement.x;
+                    part->impact_position.y = part->position.y + cast_movement.y;
+                    part->impact_position.z = part->position.z + cast_movement.z;
+                    part->impact_normal = PartImpactNormalPrivate;
+                    return;
+                }
+                if (hit > 0x10) {
+                    part->position.x -= PartImpactNormalPrivate.x * NewRayCastGetEmbedDist() * 1.05f;
+                    part->position.y -= PartImpactNormalPrivate.y * NewRayCastGetEmbedDist() * 1.05f;
+                    part->position.z -= PartImpactNormalPrivate.z * NewRayCastGetEmbedDist() * 1.05f;
+                }
+            } else {
                 part->surface_type = -1;
                 return;
             }
+        }
+        part->scale_state = 0;
+        cast_movement = movement;
+        hit = PartRayCast(&part->position, &cast_movement, part->glow_radius, 0);
+        if (hit != 0) {
             part->surface_type = NewRayCastGetImpactTerrainType();
             if ((NewRayCastGetTOFI() > 0.0f || PartImpactNormalPrivate.y > 0.5f) &&
                 ((part->flags & 0x10000000) == 0 || NewRayCastHitWallSpline() != 4)) {
-                part->active |= PART_STATE_IMPACT_PENDING;
+                part->impact_pending = 1;
                 part->platform_id = PartPlatId();
                 part->impact_on_platform = part->platform_id != -1;
                 part->time_of_impact *= NewRayCastGetTOFI();
@@ -213,54 +237,30 @@ extern "C" {
                 part->position.y -= PartImpactNormalPrivate.y * NewRayCastGetEmbedDist() * 1.05f;
                 part->position.z -= PartImpactNormalPrivate.z * NewRayCastGetEmbedDist() * 1.05f;
             }
-        }
-        part->active &= ~(PART_STATE_SCALING_UP | PART_STATE_SCALING_DOWN);
-        cast_movement = movement;
-        hit = PartRayCast(&part->position, &cast_movement, part->glow_radius, 0);
-        if (hit == 0) {
+        } else {
             part->surface_type = -1;
             return;
-        }
-        part->surface_type = NewRayCastGetImpactTerrainType();
-        if ((NewRayCastGetTOFI() > 0.0f || PartImpactNormalPrivate.y > 0.5f) &&
-            ((part->flags & 0x10000000) == 0 || NewRayCastHitWallSpline() != 4)) {
-            part->active |= PART_STATE_IMPACT_PENDING;
-            part->platform_id = PartPlatId();
-            part->impact_on_platform = part->platform_id != -1;
-            part->time_of_impact *= NewRayCastGetTOFI();
-            part->impact_position.x = part->position.x + cast_movement.x;
-            part->impact_position.y = part->position.y + cast_movement.y;
-            part->impact_position.z = part->position.z + cast_movement.z;
-            part->impact_normal = PartImpactNormalPrivate;
-            return;
-        }
-        if (hit > 0x10) {
-            part->position.x -= PartImpactNormalPrivate.x * NewRayCastGetEmbedDist() * 1.05f;
-            part->position.y -= PartImpactNormalPrivate.y * NewRayCastGetEmbedDist() * 1.05f;
-            part->position.z -= PartImpactNormalPrivate.z * NewRayCastGetEmbedDist() * 1.05f;
         }
         radius = (part->time_step - time) / PARTSCALEUPTIME * part->radius;
-        if (!(radius > 0.0f)) {
-            return;
+        if (radius > 0.0f) {
+            part->scale_state = 2;
+            cast_movement = movement;
+            if (PartRayCast(&part->position, &cast_movement, radius, 0) != 0) {
+                part->surface_type = NewRayCastGetImpactTerrainType();
+                if ((part->flags & 0x10000000) == 0 || NewRayCastHitWallSpline() != 4) {
+                    part->impact_pending = 1;
+                    part->platform_id = PartPlatId();
+                    part->impact_on_platform = part->platform_id != -1;
+                    part->time_of_impact *= NewRayCastGetTOFI();
+                    part->impact_position.x = part->position.x + cast_movement.x;
+                    part->impact_position.y = part->position.y + cast_movement.y;
+                    part->impact_position.z = part->position.z + cast_movement.z;
+                    part->impact_normal = PartImpactNormalPrivate;
+                }
+            } else {
+                part->surface_type = -1;
+            }
         }
-        part->active = (part->active & ~(PART_STATE_SCALING_UP | PART_STATE_SCALING_DOWN)) | PART_STATE_SCALING_DOWN;
-        cast_movement = movement;
-        if (PartRayCast(&part->position, &cast_movement, radius, 0) == 0) {
-            part->surface_type = -1;
-            return;
-        }
-        part->surface_type = NewRayCastGetImpactTerrainType();
-        if ((part->flags & 0x10000000) != 0 && NewRayCastHitWallSpline() == 4) {
-            return;
-        }
-        part->active |= PART_STATE_IMPACT_PENDING;
-        part->platform_id = PartPlatId();
-        part->impact_on_platform = part->platform_id != -1;
-        part->time_of_impact *= NewRayCastGetTOFI();
-        part->impact_position.x = part->position.x + cast_movement.x;
-        part->impact_position.y = part->position.y + cast_movement.y;
-        part->impact_position.z = part->position.z + cast_movement.z;
-        part->impact_normal = PartImpactNormalPrivate;
     }
 
     void edpartRegisterPointerToGameCharLocation(NUVEC *charloc) {
