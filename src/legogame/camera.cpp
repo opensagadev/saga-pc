@@ -1196,9 +1196,10 @@ void MoveGameCamera(GAMECAMERA *camera) {
         yaw = camera->blend_start_yaw + ((i32)(RotDiff(camera->blend_start_yaw, yaw) * angle_blend));
     }
     camera->desired_yaw = yaw;
-    roll = roll_override;
     if (roll_override == -1) {
         roll = roll_hint_valid ? roll_hint : 0;
+    } else {
+        roll = roll_override;
     }
     if (camera->blend_time < camera->blend_duration && camera->blend_mode == 2) {
         roll = camera->blend_start_roll + ((i32)(RotDiff(camera->blend_start_roll, roll) * angle_blend));
@@ -1226,14 +1227,15 @@ void MoveGameCamera(GAMECAMERA *camera) {
             camera->input_yaw = yaw_override;
         }
         if (roll_override == -1) {
-            roll = SeekRot(camera->roll, roll, (roll_seek_override > 0.0f ? roll_seek_override : camera->angle_seek) * CamStopBlend);
+            camera->roll =
+                SeekRot(camera->roll, roll, (roll_seek_override > 0.0f ? roll_seek_override : camera->angle_seek) * CamStopBlend);
         } else {
-            roll = roll_override;
+            camera->roll = roll_override;
         }
-        camera->roll = roll;
-        pitch = camera->pitch;
-        yaw = camera->input_yaw;
     }
+    pitch = camera->pitch;
+    yaw = camera->input_yaw;
+    roll = camera->roll;
     CamStopBlend += 0.1f * FRAMETIME;
     // Preserve NaNs on the quiet unordered path before clamping.
     if (CamStopBlend > 1.0f) {
