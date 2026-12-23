@@ -11841,18 +11841,12 @@ extern "C" {
 
     void TerrainPlatformNewUpdate(void) {
         i32 i;
-        f32 negative_distance;
-        f32 x;
-        f32 z;
-        f64 back_x;
-        f64 back_z;
-        f64 product_x;
-        f64 product_z;
+        f32 corner;
         f32 min_x;
         f32 min_z;
         f32 max_x;
         f32 max_z;
-        i16 *group_index;
+        const i16 *indices;
         if (CurrentTerrain != NULL) {
             for (i = 0; i < 64; ++i) {
                 if (CurrentTerrain->track_slots[i].id != NULL) {
@@ -11878,58 +11872,51 @@ extern "C" {
         if (CurrentTerrain == NULL) {
             return;
         }
-        negative_distance = -TerrPlatScanDist;
-        back_x = global_camera.mtx.m20 * TerrPlatScanDist * 0.25;
-        x = global_camera.mtx.m00 * negative_distance * 0.25 - back_x;
-        min_x = x;
-        max_x = x;
-        back_z = global_camera.mtx.m22 * TerrPlatScanDist * 0.25;
-        z = global_camera.mtx.m02 * negative_distance * 0.25 - back_z;
-        min_z = z;
-        max_z = z;
-        product_x = global_camera.mtx.m00 * TerrPlatScanDist;
-        x = global_camera.mtx.m20 * TerrPlatScanDist - product_x * (f64)0.35f;
-        if (x < min_x) {
-            min_x = x;
+        min_x = -TerrPlatScanDist * global_camera.mtx.m00 * 0.25 - global_camera.mtx.m20 * TerrPlatScanDist * 0.25;
+        max_x = -TerrPlatScanDist * global_camera.mtx.m00 * 0.25 - global_camera.mtx.m20 * TerrPlatScanDist * 0.25;
+        min_z = -TerrPlatScanDist * global_camera.mtx.m02 * 0.25 - global_camera.mtx.m22 * TerrPlatScanDist * 0.25;
+        max_z = -TerrPlatScanDist * global_camera.mtx.m02 * 0.25 - global_camera.mtx.m22 * TerrPlatScanDist * 0.25;
+        corner = global_camera.mtx.m20 * TerrPlatScanDist - global_camera.mtx.m00 * TerrPlatScanDist * (f64)0.35f;
+        if (corner < min_x) {
+            min_x = corner;
         }
-        if (max_x < x) {
-            max_x = x;
+        if (max_x < corner) {
+            max_x = corner;
         }
-        product_z = global_camera.mtx.m02 * TerrPlatScanDist;
-        z = global_camera.mtx.m22 * TerrPlatScanDist - product_z * (f64)0.35f;
-        if (z < min_z) {
-            min_z = z;
+        corner = global_camera.mtx.m22 * TerrPlatScanDist - global_camera.mtx.m02 * TerrPlatScanDist * (f64)0.35f;
+        if (corner < min_z) {
+            min_z = corner;
         }
-        if (max_z < z) {
-            max_z = z;
+        if (max_z < corner) {
+            max_z = corner;
         }
-        x = global_camera.mtx.m20 * TerrPlatScanDist + product_x * (f64)0.35f;
-        if (x < min_x) {
-            min_x = x;
+        corner = global_camera.mtx.m20 * TerrPlatScanDist + global_camera.mtx.m00 * TerrPlatScanDist * (f64)0.35f;
+        if (corner < min_x) {
+            min_x = corner;
         }
-        if (max_x < x) {
-            max_x = x;
+        if (max_x < corner) {
+            max_x = corner;
         }
-        z = global_camera.mtx.m22 * TerrPlatScanDist + product_z * (f64)0.35f;
-        if (z < min_z) {
-            min_z = z;
+        corner = global_camera.mtx.m22 * TerrPlatScanDist + global_camera.mtx.m02 * TerrPlatScanDist * (f64)0.35f;
+        if (corner < min_z) {
+            min_z = corner;
         }
-        if (max_z < z) {
-            max_z = z;
+        if (max_z < corner) {
+            max_z = corner;
         }
-        x = product_x * 0.25 - back_x;
-        if (x < min_x) {
-            min_x = x;
+        corner = global_camera.mtx.m00 * TerrPlatScanDist * 0.25 - global_camera.mtx.m20 * TerrPlatScanDist * 0.25;
+        if (corner < min_x) {
+            min_x = corner;
         }
-        if (max_x < x) {
-            max_x = x;
+        if (max_x < corner) {
+            max_x = corner;
         }
-        z = product_z * 0.25 - back_z;
-        if (z < min_z) {
-            min_z = z;
+        corner = global_camera.mtx.m02 * TerrPlatScanDist * 0.25 - global_camera.mtx.m22 * TerrPlatScanDist * 0.25;
+        if (corner < min_z) {
+            min_z = corner;
         }
-        if (max_z < z) {
-            max_z = z;
+        if (max_z < corner) {
+            max_z = corner;
         }
         min_x += global_camera.mtx.m30 - 1.0f;
         max_x += global_camera.mtx.m30 + 1.0f;
@@ -11940,72 +11927,66 @@ extern "C" {
         CurrentTerrain->platform_query_min_z = min_z;
         CurrentTerrain->platform_query_max_z = max_z;
         CurrentTerrain->active_platform_count = 0;
-        group_index = &CurrentTerrain->group_indices[CurrentTerrain->platform_cell.first_group];
-        for (i = 0; i < CurrentTerrain->platform_cell.group_count; ++i, ++group_index) {
-            TERRAIN_GROUP *group = &CurrentTerrain->groups[*group_index];
+        indices = &CurrentTerrain->group_indices[CurrentTerrain->platform_cell.first_group];
+        for (i = 0; i < CurrentTerrain->platform_cell.group_count; ++i, ++indices) {
+            TERRAIN_GROUP *group = &CurrentTerrain->groups[*indices];
             i32 index = group->scene_index;
-            TERRAIN_PLATFORM *platform = &CurrentTerrain->platforms[index];
             i32 visible = 1;
-            if (platform->instance_flags != NULL) {
-                if ((platform->flags & TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED) != 0) {
-                    visible = *platform->instance_flags & 2;
-                } else if ((*platform->instance_flags & 1) == 0) {
+            if (CurrentTerrain->platforms[index].instance_flags != NULL) {
+                if (CurrentTerrain->platforms[index].display_list_backed) {
+                    visible = *CurrentTerrain->platforms[index].instance_flags & 2;
+                } else if ((*CurrentTerrain->platforms[index].instance_flags & 1) == 0) {
                     visible = 0;
                 }
             }
-            if (!visible) {
-                continue;
-            }
-            if (group->chunk_type == 0) {
-                continue;
-            }
-            if (platform->scene_object != NULL) {
-                if (platform->bounce_frames != 0) {
-                    if (platform->bounce_frames > 124) {
+            if (visible != 0 && group->chunk_type != 0) {
+                if (CurrentTerrain->platforms[index].scene_object != NULL) {
+                    if (CurrentTerrain->platforms[index].bounce_frames != 0) {
+                        if (CurrentTerrain->platforms[index].bounce_frames > 124) {
+                            CurrentTerrain->platforms[index].bounce_velocity =
+                                (CurrentTerrain->platforms[index].bounce_impulse -
+                                 CurrentTerrain->platforms[index].bounce_damping * CurrentTerrain->platforms[index].bounce_velocity) +
+                                CurrentTerrain->platforms[index].bounce_velocity;
+                        } else {
+                            CurrentTerrain->platforms[index].bounce_velocity =
+                                CurrentTerrain->platforms[index].bounce_velocity -
+                                CurrentTerrain->platforms[index].bounce_damping * CurrentTerrain->platforms[index].bounce_velocity;
+                        }
                         CurrentTerrain->platforms[index].bounce_velocity =
-                            (CurrentTerrain->platforms[index].bounce_impulse -
-                             CurrentTerrain->platforms[index].bounce_damping * CurrentTerrain->platforms[index].bounce_velocity) +
+                            (-CurrentTerrain->platforms[index].bounce_offset * DebrisFabs(CurrentTerrain->platforms[index].bounce_offset) *
+                                 CurrentTerrain->platforms[index].bounce_spring * 0.5 -
+                             CurrentTerrain->platforms[index].bounce_spring * CurrentTerrain->platforms[index].bounce_offset) +
                             CurrentTerrain->platforms[index].bounce_velocity;
-                    } else {
-                        CurrentTerrain->platforms[index].bounce_velocity =
-                            CurrentTerrain->platforms[index].bounce_velocity -
-                            CurrentTerrain->platforms[index].bounce_damping * CurrentTerrain->platforms[index].bounce_velocity;
+                        CurrentTerrain->platforms[index].bounce_offset += CurrentTerrain->platforms[index].bounce_velocity;
+                        --CurrentTerrain->platforms[index].bounce_frames;
+                        CurrentTerrain->platforms[index].scene_object->m31 += CurrentTerrain->platforms[index].bounce_offset;
                     }
-                    CurrentTerrain->platforms[index].bounce_velocity =
-                        (-CurrentTerrain->platforms[index].bounce_offset * DebrisFabs(CurrentTerrain->platforms[index].bounce_offset) *
-                             CurrentTerrain->platforms[index].bounce_spring * 0.5 -
-                         CurrentTerrain->platforms[index].bounce_offset * CurrentTerrain->platforms[index].bounce_spring) +
-                        CurrentTerrain->platforms[index].bounce_velocity;
-                    CurrentTerrain->platforms[index].bounce_offset += CurrentTerrain->platforms[index].bounce_velocity;
-                    --CurrentTerrain->platforms[index].bounce_frames;
-                    CurrentTerrain->platforms[index].scene_object->m31 += CurrentTerrain->platforms[index].bounce_offset;
+                    group->origin.x = CurrentTerrain->platforms[index].scene_object->m30;
+                    group->origin.y = CurrentTerrain->platforms[index].scene_object->m31;
+                    group->origin.z = CurrentTerrain->platforms[index].scene_object->m32;
                 }
-                group->origin.x = CurrentTerrain->platforms[index].scene_object->m30;
-                group->origin.y = CurrentTerrain->platforms[index].scene_object->m31;
-                group->origin.z = CurrentTerrain->platforms[index].scene_object->m32;
-            }
-            if ((CurrentTerrain->platforms[index].flags & 2) != 0) {
-                CurrentTerrain->platforms[index].bounce_frames = 128;
-            }
-            CurrentTerrain->platforms[index].flags &= ~2U;
-            CurrentTerrain->platforms[index].motion_status = 0;
-            if ((CurrentTerrain->platforms[index].flags & 1) != 0) {
-                if (group->origin.x - group->radius > max_x || group->radius + group->origin.x < min_x ||
-                    group->origin.z - group->radius > max_z) {
-                    continue;
+                if (CurrentTerrain->platforms[index].collided) {
+                    CurrentTerrain->platforms[index].bounce_frames = 128;
                 }
-                if (group->origin.z + group->radius < min_z) {
-                    continue;
+                CurrentTerrain->platforms[index].collided = 0;
+                CurrentTerrain->platforms[index].motion_status = 0;
+                if (CurrentTerrain->platforms[index].rotating) {
+                    if (!(group->origin.x - group->radius > max_x || group->radius + group->origin.x < min_x ||
+                          group->origin.z - group->radius > max_z || group->origin.z + group->radius < min_z)) {
+                        if (CurrentTerrain->active_platform_count < 96) {
+                            CurrentTerrain->active_platform_groups[CurrentTerrain->active_platform_count] = *indices;
+                            ++CurrentTerrain->active_platform_count;
+                        }
+                    }
+                } else {
+                    if (!(group->bounds_min.x + group->origin.x > max_x || group->bounds_max.x + group->origin.x < min_x ||
+                          group->bounds_min.z + group->origin.z > max_z || group->bounds_max.z + group->origin.z < min_z)) {
+                        if (CurrentTerrain->active_platform_count < 96) {
+                            CurrentTerrain->active_platform_groups[CurrentTerrain->active_platform_count] = *indices;
+                            ++CurrentTerrain->active_platform_count;
+                        }
+                    }
                 }
-            } else {
-                if (group->bounds_min.x + group->origin.x > max_x || group->bounds_max.x + group->origin.x < min_x ||
-                    group->bounds_min.z + group->origin.z > max_z || group->bounds_max.z + group->origin.z < min_z) {
-                    continue;
-                }
-            }
-            if (CurrentTerrain->active_platform_count < 96) {
-                CurrentTerrain->active_platform_groups[CurrentTerrain->active_platform_count] = *group_index;
-                ++CurrentTerrain->active_platform_count;
             }
         }
     }
