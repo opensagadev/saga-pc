@@ -282,6 +282,23 @@ With `if (!(hover <= 0.0f)) return 1;` in the arms and the closing statements on
 instruction is the same and only the early `return 1;` jumps to the last block. Open: `TakeOver_SetAction`
 (a constant arm that retail merges with the fallback assignment of the next arm, ours with the arm after).
 
+## The order of the pop and reload blocks in front of a join
+
+Read from c2.dll and traced on `UpdateAnimPacket`. The symptom is a set of small blocks in front of a join (`mov ebx, [slot]`, `fstp st(0)`) in another
+order, or an arm whose `fstp st(0)` stands at its start instead of its end.
+
+- `Color` and the x87 stack mapper put one extra block on each edge that needs a reload or a pop. They stand in front of the
+  join in the order of the join's list of predecessors.
+- `FgTryTailMerge` then takes every `jmp` to the join in code order and merges what it has in common with the block that falls
+  into the join. It looks at dependences, not at positions, so a pop at the start of an arm moves to its end when it can be shared.
+  When the last block of the row holds the reload, an earlier arm that ends in the same reload takes it first, and the pops can
+  no longer be merged.
+- Jumps that were threaded through a later test stand in the list in code order of the blocks they come from. So the order
+  changes when a value is **assigned in an `else` of its own per test** in place of one initial value: with
+  `if (mode && a != b) { if (p != NULL) { ...; transition = 1; } else { transition = 0; } } else { transition = 0; }` the inner
+  edge comes before the outer ones, with `i32 transition = 0;` or one `&&` chain it comes last. The assignments leave no
+  instruction.
+
 ## Statements written in both arms
 
 Traced in c2.dll on `Condition_GotOpponentLOS` and checked on two micro-tests (2026-12-05). Layout by
