@@ -21927,19 +21927,17 @@ extern "C" {
                     __declspec(align(16)) VuVec delta;
                     f32 distance;
                     Nu3dIncludesVecSub(delta.xyz, global_camera.mtx.translation, scene->clip_bounds[group_index * 2].xyz);
-                    distance = (delta.x * delta.x + delta.y * delta.y) + delta.z * delta.z;
+                    distance = Nu3dIncludesVuVecLengthSq(delta);
                     while (distance < scene->fade_levels[clip_index]) {
                         ++clip_index;
                     }
                     {
                         __declspec(align(16)) VuVec minimum;
                         __declspec(align(16)) VuVec maximum;
-                        minimum.x = scene->clip_bounds[group_index * 2].x - scene->clip_bounds[group_index * 2 + 1].x;
-                        minimum.y = scene->clip_bounds[group_index * 2].y - scene->clip_bounds[group_index * 2 + 1].y;
-                        minimum.z = scene->clip_bounds[group_index * 2].z - scene->clip_bounds[group_index * 2 + 1].z;
-                        maximum.x = scene->clip_bounds[group_index * 2].x + scene->clip_bounds[group_index * 2 + 1].x;
-                        maximum.y = scene->clip_bounds[group_index * 2].y + scene->clip_bounds[group_index * 2 + 1].y;
-                        maximum.z = scene->clip_bounds[group_index * 2].z + scene->clip_bounds[group_index * 2 + 1].z;
+                        Nu3dIncludesVecSub(minimum.xyz, scene->clip_bounds[group_index * 2].xyz,
+                                           scene->clip_bounds[group_index * 2 + 1].xyz);
+                        Nu3dIncludesVecAdd(maximum.xyz, scene->clip_bounds[group_index * 2].xyz,
+                                           scene->clip_bounds[group_index * 2 + 1].xyz);
                         if (((PCFrustumClipSet *)PCDisplayClipSet)->TestBox(&minimum.xyz, &maximum.xyz, PCDisplayClipGroupIndex)) {
                             i32 material;
                             for (material = 0; material < scene->clip_objects[clip_index].material_count; ++material) {
@@ -21956,12 +21954,8 @@ extern "C" {
             } else if ((scene->visibility_flags[group_index] & 0x20) != 0) {
                 __declspec(align(16)) VuVec minimum;
                 __declspec(align(16)) VuVec maximum;
-                minimum.x = scene->clip_bounds[group_index * 2].x - scene->clip_bounds[group_index * 2 + 1].x;
-                minimum.y = scene->clip_bounds[group_index * 2].y - scene->clip_bounds[group_index * 2 + 1].y;
-                minimum.z = scene->clip_bounds[group_index * 2].z - scene->clip_bounds[group_index * 2 + 1].z;
-                maximum.x = scene->clip_bounds[group_index * 2].x + scene->clip_bounds[group_index * 2 + 1].x;
-                maximum.y = scene->clip_bounds[group_index * 2].y + scene->clip_bounds[group_index * 2 + 1].y;
-                maximum.z = scene->clip_bounds[group_index * 2].z + scene->clip_bounds[group_index * 2 + 1].z;
+                Nu3dIncludesVecSub(minimum.xyz, scene->clip_bounds[group_index * 2].xyz, scene->clip_bounds[group_index * 2 + 1].xyz);
+                Nu3dIncludesVecAdd(maximum.xyz, scene->clip_bounds[group_index * 2].xyz, scene->clip_bounds[group_index * 2 + 1].xyz);
                 if (((PCFrustumClipSet *)PCDisplayClipSet)->TestBox(&minimum.xyz, &maximum.xyz, PCDisplayClipGroupIndex)) {
                     i32 material;
                     for (material = 0; material < scene->clip_objects[clip_index].material_count; ++material) {
