@@ -2437,7 +2437,7 @@ address,size,symbol,evidence,proposed,compiland,signals,port
 0x007412c0,4,?GetRefCount@NuShaderObject@@QBEHXZ,extent,,gamelib/util/VirtualStackAllocator.cpp,unreferenced,
 0x007412d0,4,?GetKeyAddress@NuShaderObject@@QAEPAIXZ,extent,,gamelib/util/VirtualStackAllocator.cpp,unreferenced,
 0x00741360,42,_NuShaderManagerBuildPrecompiledShader,extent,,nu2api/nushadermanager_gen.cpp,unreferenced,
-0x00741440,3,_fun_00741440,extent,,nu2api/nushadermanager_gen.cpp,unreferenced,
+0x00741440,3,?LoadCompiledShaders@?$ShaderManagerTemplate@VNuShaderObject@@@@QAEXPADPATvariptr_u@@T2@@Z,extent,,nu2api/nushadermanager_gen.cpp,unreferenced,
 0x007415f0,28,?NushadermanagerGenVuVecMake@@YA?AUVuVec@@MMMM@Z,copy,,nu2api/nushadermanager_gen.cpp,bytes equal ?VuVecMake@@YA?AUVuVec@@MMMM@Z,
 0x00741860,6,_NuShaderManagerGenGetHardwareVertexProcessing,extent,,nu2api/nushadermanager_gen.cpp,unreferenced,
 0x00741870,41,?PCVertexElementFill@@YAXPAUPC_VERTEX_ELEMENT@@GGEEEE@Z,extent,,nu2api/nushadermanager_gen.cpp,unreferenced,

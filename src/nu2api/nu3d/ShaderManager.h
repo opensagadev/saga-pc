@@ -401,6 +401,7 @@ template <class T> class ShaderManagerTemplate {
     static void SetShininessFactor(f32 shininess);
     static f32 GetShininessFactor();
     T *FindShader(const u32 *key);
+    void LoadCompiledShaders(char *, VARIPTR *, VARIPTR);
 };
 
 /* With T = NuShaderObject (0x4d8 bytes): slots at 0x4, last_allocated at 0x79184, bound_slot at 0x79188, size 0x7918c. */

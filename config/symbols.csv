@@ -15535,7 +15535,7 @@ address,symbol,size,ctype
 0x7413f0,_NuShaderManagerSetElementsfv_transpose,32,"void __cdecl(i32,i32,i32,const f32*)"
 0x00741410,_NuShaderManagerGetInstance,6,
 0x741420,_NuShaderManagerSetShaderSaveFolder,29,void __cdecl(const char *)
-0x741440,_fun_00741440,3,
+0x741440,?LoadCompiledShaders@?$ShaderManagerTemplate@VNuShaderObject@@@@QAEXPADPATvariptr_u@@T2@@Z,3,
 0x00741450,?ReleaseShader@?$ShaderManagerTemplate@VNuShaderObject@@@@QAEXPAVNuShaderObject@@@Z,11,
 0x00741460,?DestroyShaders@?$ShaderManagerTemplate@VNuShaderObject@@@@QAEXXZ,44,
 0x00741490,?SetCurrentShader@?$ShaderManagerTemplate@VNuShaderObject@@@@QAEXPAVNuShaderObject@@@Z,13,
