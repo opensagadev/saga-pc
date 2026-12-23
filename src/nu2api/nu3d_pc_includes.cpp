@@ -8328,7 +8328,6 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
     f32 weights[4] = {.25f, .25f, .25f, .25f};
     f32 rounded_radius = (f32)ceil((f64)radius);
     i32 guard = (i32)rounded_radius * 3;
-    PC_VIEWPORT viewport;
     i32 work_width = PCGraphicsPostEffectWorkTexture->width;
     i32 work_height = PCGraphicsPostEffectWorkTexture->height;
     PCDisplayHandlerBindPrograms(program);
@@ -8353,8 +8352,10 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             i32 height = (input->height >> (u16)input_lod) & ~1;
             i32 output_width = (output->width >> (u16)output_lod) & ~1;
             i32 output_height = (output->height >> (u16)output_lod) & ~1;
-            f32 dx = radius / (f32)width;
-            f32 dy = radius / (f32)height;
+            f32 step_x = radius / (f32)width;
+            f32 step_y = radius / (f32)height;
+            f64 dx = step_x;
+            f64 dy = step_y;
             POST_BLUR_LOW_OFFSET horizontal[4];
             POST_BLUR_LOW_OFFSET vertical[4];
             horizontal[0].z = 0;
@@ -8392,19 +8393,9 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             f32 bias[4] = {1, 1, PostBlurInputBias / (f32)width, PostBlurInputBias / (f32)height};
             f32 output_bias[4] = {(f32)output_width / (f32)work_width, (f32)output_height / (f32)work_height,
                                   PostBlurOutputBias / (f32)work_width, PostBlurOutputBias / (f32)work_height};
-            {
-                PC_FRAMEBUFFER *framebuffer = PostBlurFramebuffer;
-                framebuffer->targets[0].Attach((PCGraphicsPostEffectWorkTexture), 0, false);
-                framebuffer->changed = 1;
-            }
+            PCGraphicsAttachFramebuffer(PostBlurFramebuffer, 0, PCGraphicsPostEffectWorkTexture, 0);
             PCGraphicsBindFramebuffer(PostBlurFramebuffer);
-            viewport.x = 0;
-            viewport.y = 0;
-            viewport.width = output_width;
-            viewport.height = output_height;
-            viewport.min_z = 0;
-            viewport.max_z = 1;
-            NuVpSubmit(&viewport);
+            PCGraphicsSubmitViewport(0, 0, output_width, output_height);
             PCDeviceSetVertexShaderConstantsF(0, &horizontal[0].x, 4);
             PCDeviceSetVertexShaderConstantsF(4, bias, 1);
             PCDeviceSetPixelShaderConstantsF(0, weights, 1);
@@ -8435,40 +8426,18 @@ extern "C" void PostBlur7x7Low(GRAPHICS_RENDER_TEXTURE *source, i32 source_lod, 
             if (output_height < work_height) {
                 f32 edge[4] = {1, 0, 0, 1};
                 PCDeviceSetVertexShaderConstantsF(0, edge, 1);
-                viewport.x = 0;
-                viewport.y = output_height;
-                viewport.width = output_width;
-                viewport.height = guard;
-                viewport.min_z = 0;
-                viewport.max_z = 1;
-                NuVpSubmit(&viewport);
+                PCGraphicsSubmitViewport(0, output_height, output_width, guard);
                 PCDeviceBackend.DrawPostEffectQuad();
             }
             if (output_width < work_width) {
                 f32 edge[4] = {0, 1, 1, 0};
-                viewport.x = output_width;
-                viewport.y = 0;
-                viewport.width = guard;
-                viewport.height = output_height;
-                viewport.min_z = 0;
-                viewport.max_z = 1;
-                NuVpSubmit(&viewport);
+                PCGraphicsSubmitViewport(output_width, 0, guard, output_height);
                 PCDeviceSetVertexShaderConstantsF(0, edge, 1);
                 PCDeviceBackend.DrawPostEffectQuad();
             }
-            {
-                PC_FRAMEBUFFER *framebuffer = PostBlurFramebuffer;
-                framebuffer->targets[0].Attach(output, output_lod, false);
-                framebuffer->changed = 1;
-            }
+            PCGraphicsAttachFramebuffer(PostBlurFramebuffer, 0, output, output_lod);
             PCGraphicsBindFramebuffer(PostBlurFramebuffer);
-            viewport.x = 0;
-            viewport.y = 0;
-            viewport.width = output_width;
-            viewport.height = output_height;
-            viewport.min_z = 0;
-            viewport.max_z = 1;
-            NuVpSubmit(&viewport);
+            PCGraphicsSubmitViewport(0, 0, output_width, output_height);
             PCDisplayHandlerBindPrograms(program);
             PCDeviceSetVertexShaderConstantsF(0, &vertical[0].x, 4);
             PCDeviceSetVertexShaderConstantsF(4, output_bias, 1);
