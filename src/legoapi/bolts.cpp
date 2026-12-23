@@ -2599,7 +2599,7 @@ extern "C" void Bolts_Update(WORLDINFO *world) {
                         FindAnglesZX(&ShadNorm, &bolt->surface_x_rotation, &bolt->surface_z_rotation);
                     }
                     u32 surface = ShadowInfo();
-                    if (surface <= 31 && (TerSurface[surface].flags & TERSURFACE_REFLECTIVE) != 0) {
+                    if (surface <= 31 && TerSurface[surface].reflective) {
                         bolt->reflection_height = height;
                     } else if (static_cast<f32>(NewShadowOnPlatform()) != -1.0f) {
                         bolt->reflection_height = FindReflectionNoPlatforms(&bolt->position);
@@ -2615,16 +2615,15 @@ extern "C" void Bolts_Update(WORLDINFO *world) {
             bolt->velocity.y += FRAMETIME * bolt->acceleration_y;
             bolt->speed = NuVecMag(&bolt->velocity);
             NuVecNorm(&bolt->direction, &bolt->velocity);
-            if ((bolt->flags & 0x1000) != 0) {
+            if (bolt->faces_velocity) {
                 Bolt_OrientationPrivate(bolt);
             }
         }
-        NUVEC *velocity = &bolt->velocity;
-        bolt->position.x += velocity->x * FRAMETIME;
-        bolt->position.y += velocity->y * FRAMETIME;
-        bolt->position.z += velocity->z * FRAMETIME;
+        bolt->position.x += bolt->velocity.x * FRAMETIME;
+        bolt->position.y += bolt->velocity.y * FRAMETIME;
+        bolt->position.z += bolt->velocity.z * FRAMETIME;
         points[1] = bolt->position;
-        if ((bolt->flags & 0x200) == 0) {
+        if (!bolt->single_point) {
             offset.x = offset.y = 0.0f;
             offset.z = bolt->collision_radius + bolt->collision_radius;
             NuVecMtxRotate(&offset, &offset, &bolt->orientation);

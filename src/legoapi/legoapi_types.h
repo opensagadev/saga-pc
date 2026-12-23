@@ -113,16 +113,17 @@ enum {
 
 typedef struct terrain_surface_s { // size 0xc
     f32 movement_scale;            // 0x0
-    u32 flags;                     // 0x4
 
     union { // size 0x4
-        u32 unknown_08;
+        u32 flags;
 
-        struct {                          // size 0x4
-            u16 object_id;                // 0x8
-            u16 unknown_object_high_word; // 0xa
+        struct {                // size 0x4
+            u32 deadly : 1;     // 0x4:0 TERSURFACE_DEADLY
+            u32 reflective : 1; // 0x4:1 TERSURFACE_REFLECTIVE
         };
-    }; // 0x8
+    }; // 0x4
+
+    u16 object_id; // 0x8
 } TERRAIN_SURFACE;
 
 struct bolt_s;
