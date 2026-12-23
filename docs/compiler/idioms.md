@@ -368,6 +368,9 @@ Caching one field in a local moves the base and every displacement (`MenuUpdateM
   same block as the conversion, and keeps it when the conversion sits in a later block (an `if` arm). A
   retail correction where ours has none means a block boundary between the two in the original
   (`ANI_SimpleAni3PlayerV4Joint_Quat3`, group 1 byte-blend case; its group 2 arms keep it in both builds).
+- An integer passed as its low byte: `x & 255` keeps an `and`, `(u8)x` gives `movzx` (a byte load
+  when `x` is a wider field in memory). Retail `movzx` where ours has `and` means the cast
+  (`NuQFntWrite`, the `%c` arguments).
 - `(u32)(i32)x << 24` converts through `fistp qword`; retail's `_ftol2` and a signed shift is `(i32)x <<
   24` (`LoadPerm`).
 - `tools/matching/refscan.py` lists functions whose two sides use different conversion constants.

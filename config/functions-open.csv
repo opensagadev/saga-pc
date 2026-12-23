@@ -33,7 +33,7 @@ address,name,tried,lead
 0x00422730,?Draw@PC_CONTROL_SCREEN@@QAEXXZ,case 0 of the prompt switch queues its own select and back prompts then continues the row loop while cases 1 to 4 share the queue after the switch (back is a third prompt variable): distance 11 to 7 then 2. pulse is pulse_level times 0.5 plus 0.5 (was 1.5 times pulse_level): distance 1. brightness declared once at 1.0 beside label_x and only reassigned when not capturing and intensity of the selected player taken from pulse: same distance with retail init placement. No change at 1: two copies of pulse as separate ScaleColour arguments (VC8 merges them),only the frame differs (retail 0x14c ours 0x138). Retail rounds pulse into a temp then stores two separate locals used as the first and second ScaleColour argument and as intensity; find the source form that keeps the two copies apart (a second name assigned in a way VC8 cannot copy propagate) which should also restore the remaining slots
 0x00423c30,Customiser_SetNameAndIcon,,
 0x00424810,CustomiserMenu_Update,,
-0x00425350,?CustomiserDrawNameEditor@@YAXPAUcustomiser_config_s@@@Z,"red/green/blue chosen by one if (side == 0) {...} else {...} (retail jne / mov ebp, 0BFh / xor esi / lea ebx, [ebp+40h] / jmp; else mov esi, 7Fh / mov ebp, 0FFh / xor ebx): group A to B at distance 4, but the function then takes customiser in ecx (custom convention), keeps a zero in ebx, and MenuDrawCustomiser loses a push (98.58 to 98.28); reverted",The if/else is right for the colours; what is left is the register set: retail keeps customiser on the stack and has no zero register. Retry the if/else with whatever keeps ebx free
+0x00425350,?CustomiserDrawNameEditor@@YAXPAUcustomiser_config_s@@@Z,"red/green/blue chosen by one if (side == 0) {...} else {...} (retail jne / mov ebp, 0BFh / xor esi / lea ebx, [ebp+40h] / jmp; else mov esi, 7Fh / mov ebp, 0FFh / xor ebx): group A to B at distance 4, but the function then takes customiser in ecx (custom convention), keeps a zero in ebx, and MenuDrawCustomiser loses a push (98.58 to 98.28); reverted; CustomiseNameX[side] read once per column into a local, also with extern ""C"" linkage: global count right, distance 4 unchanged; read before the loop: 88.00",The if/else is right for the colours; what is left is the register set: retail keeps customiser on the stack and has no zero register. Retry the if/else with whatever keeps ebx free
 0x00425910,Customiser_Update,,
 0x00425fa0,Customiser_Draw3D,"GAME_CUSTOMISER_START *save = &Game.customiser_start[side] at the top of the side loop, pieces read through it (as Customiser sibling code does): distance 6 to 3, 91.66 to 90.21, kept.","Registers and slots: retail keeps side in ebp (xor ebp, ebp before the loop) and the character id in edi, ours side in esi and the id in ebp; retail stores the Game.customiser_start address constant into its slot before the side counter. Field +0x2ac0 read once more in retail (world->rtl_set reloaded)."
 0x004265a0,MenuDrawCustomiser,,
@@ -309,7 +309,6 @@ address,name,tried,lead
 0x005cfe70,NuSpecialGetOnScreenFn,,
 0x005d0c50,NuQFntPrintLenW,"width + font->ic_gap + length, and length += font->ic_gap + width: no change; font->glyphs[' '].width in the space case: 91.90; digit arms swapped on (NuQFntMode & 1) == 0: 86.93","Only one pair: retail fld [font+24h] (ic_gap) then fadd width, ours fld width then fadd ic_gap, in every spelling of the sum. By x87.md rule 3 the entry count before the first use of font->ic_gap differs from retail by 1 to 3. NuQFntPrintLenU has the same pair flipped the other way"
 0x005d0d60,NuQFntPrintLenU,,"Only one pair: retail fld width then fadd [font+24h] (ic_gap), ours the reverse; the same pair as NuQFntPrintLenW flipped the other way. By x87.md rule 3 the entry count before the first use of font->ic_gap differs from retail by 1 to 3"
-0x005d1150,NuQFntWrite,,
 0x005d2c70,?TextureAnimationCrossReferencePrivate@@YAXHPAUPC_TEXTURE_ANIM_ENV@@@Z,,
 0x005d2d10,NuTexAnimEnvProc,,
 0x005d36d0,NuHGobjEval,,
@@ -345,7 +344,7 @@ address,name,tried,lead
 0x005ef490,NuGScnReadForMultiRender,,
 0x005ef880,NuGScnRemove,,"The two copies (mov ecx, eax / mov esi, eax) are the inlined NuTexDestroy's (see its row); fix there first. The aligned loop heads differ too (lea ecx, [ecx] against lea esp, [esp])"
 0x005f0470,NuDisplaySceneClone,,
-0x005f0ac0,DisplayClipMaterialsPC,,
+0x005f0ac0,DisplayClipMaterialsPC,The duplicated bounds test and material marking as one static inline helper called from both arms: VC8 does not inline it (0.00) and NuDisplaySceneRndr falls 95.64 to 95.17.,"Retail reloads scene->clip_bounds after the range loop (ours keeps the address from the delta lines), pushes PCDisplayClipGroupIndex before the box adds, and adds center->y + center[1].y in source order where ours swaps them. The reload suggests the box block did not share the delta block's address; try the delta from its own center pointer."
 0x005f0f00,NuDisplayListRndrSpecial,,"First spot: retail tests special->wind_scale in memory (cmp word [esi+0CAh], 0) and loads it again for WindShear after wind_speed (movsx eax, [+0C8h] / movsx ecx, [+0CAh]); ours loads it once into ax for the test and reuses it. Something between the test and the call stops the reuse in retail (a store or call through a pointer that may alias special, or another field read for the test)"
 0x005f14e0,DrawAlphaImage,,
 0x005f1dd0,NuMtlInitEx,,
@@ -423,7 +422,7 @@ address,name,tried,lead
 0x0062e9b0,UpdateAnimPacket,"model copied into a local at the top (parameter renamed): frame unchanged, 91.41 to 91.39","Frame 0x10 against 0x14: retail stores paused into model's home slot ([esp+0x24], model lives in EDI) where ours gives paused its own; per stack-frames.md that means model died in the first block in the original (copied into a local at the top). Retail also keeps the zero in ECX (not live across calls: mov byte [esi+0x30], cl) where ours needs EBX, and has an early-return pop run before push ebx. Fix the frame first, then the zero"
 0x0062f520,BlendRootFn,,
 0x0062fbf0,APIDrawCharacterModel,,
-0x00631940,FmvOpen,,
+0x00631940,FmvOpen,,"Registers decide the access counts: in the ratio line retail tests bink->width in eax and bink->height in edx, so the switch's aspect_mode load kills width and the x_scale line reloads it; ours tests width in edx and keeps it to the x_scale line. At the end retail moves bink->height into ecx and converts it through a slot. Retail also loads parameters.height into edx, ours ecx."
 0x00631c30,FmvFrame,,"One spot: retail pops FmvDecode's arguments (add esp, 0xc) before FmvDraw, ours merges the cleanup: a block boundary in front of FmvDraw (control-flow.md, stack cleanup not merged between two consecutive calls)"
 0x00632790,?RadFmvCreateTiled@@YAPAURADFMV_IMAGE@@PAURADFMV_CONTEXT@@IIII@Z,,
 0x006335e0,?AddThing@ThingManager@@UAEXPAVBaseThing@@@Z,,

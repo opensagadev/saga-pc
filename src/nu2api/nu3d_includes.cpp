@@ -7990,14 +7990,14 @@ extern "C" {
             sprintf(text, "<P>Internal char list: (%d entries)\n<P>\n", font->glyph_count);
             NuFileWrite(file, text, strlen(text));
             for (i = 0; i < font->glyph_count; i++) {
-                sprintf(text, "%.3d ('%c'): u=%.3d v=%.3d w=%.3d<BR>\n", i, i < 32 ? 1 : i & 255, (i32)(font->glyphs[i].x),
+                sprintf(text, "%.3d ('%c'): u=%.3d v=%.3d w=%.3d<BR>\n", i, (u8)(i < 32 ? 1 : i), (i32)(font->glyphs[i].x),
                         (i32)(font->glyphs[i].y), (i32)(font->glyphs[i].width));
                 NuFileWrite(file, text, strlen(text));
             }
             sprintf(text, "<P>Lookup table:\n<P>\n");
             NuFileWrite(file, text, strlen(text));
             for (i = 0; i < font->unicode_count; i++) {
-                sprintf(text, "%.4d ('%c'): char=%.3d<BR>\n", font->unicode_map[i].unicode, font->unicode_map[i].unicode & 255,
+                sprintf(text, "%.4d ('%c'): char=%.3d<BR>\n", font->unicode_map[i].unicode, (u8)font->unicode_map[i].unicode,
                         font->unicode_map[i].index);
                 NuFileWrite(file, text, strlen(text));
             }
