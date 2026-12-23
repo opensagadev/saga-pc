@@ -13823,9 +13823,10 @@ extern "C" {
 
     static void DisplayInsertSortPC(NUSORTPRI *sort) {
         NUSORTPRI *previous = NULL;
-        NUSORTPRI *current = display_list_manager.sort_list;
-        if (display_list_manager.sort_list == NULL) {
-            display_list_manager.sort_list = sort;
+        NUDISPLAYLISTMANAGER *manager = &display_list_manager;
+        NUSORTPRI *current = manager->sort_list;
+        if (manager->sort_list == NULL) {
+            manager->sort_list = sort;
             sort->sys_next = NULL;
         } else {
             while (current != NULL && current->sort_pri < sort->sort_pri) {
@@ -13833,29 +13834,30 @@ extern "C" {
                 current = current->sys_next;
             }
             if (previous == NULL) {
-                sort->sys_next = display_list_manager.sort_list;
-                display_list_manager.sort_list = sort;
+                sort->sys_next = manager->sort_list;
+                manager->sort_list = sort;
             } else {
                 sort->sys_next = current;
                 previous->sys_next = sort;
             }
         }
-        ++display_list_manager.sort_count;
+        ++manager->sort_count;
     }
 
     static void DisplayRemoveSortPC(NUSORTPRI *sort) {
         NUSORTPRI *previous = NULL;
-        NUSORTPRI *current = display_list_manager.sort_list;
+        NUDISPLAYLISTMANAGER *manager = &display_list_manager;
+        NUSORTPRI *current = manager->sort_list;
         while (current != sort) {
             previous = current;
             current = current->sys_next;
         }
         if (previous == NULL) {
-            display_list_manager.sort_list = current->sys_next;
+            manager->sort_list = current->sys_next;
         } else {
             previous->sys_next = current->sys_next;
         }
-        --display_list_manager.sort_count;
+        --manager->sort_count;
     }
 
     static i32 PCMaterialBlockItemCount = 8;
@@ -14005,8 +14007,9 @@ extern "C" {
         }
         for (queued = 0; queued < manager->deleted_material_count; ++queued) {
             material = manager->deleted_materials[queued];
-            NUDISPLAYLISTITEM *items;
             i32 index;
+            NUDISPLAYLISTITEM *items;
+            NUDISPLAYLIST *removed;
             if (material->display_list == NULL) {
                 continue;
             }
@@ -14059,20 +14062,17 @@ extern "C" {
                 }
                 --scene->sort_count;
             }
-            {
-                NUDISPLAYLIST *removed = scene->material_lists[index];
-                for (i = index; i < (i32)scene->material_count - 1; ++i) {
-                    scene->display_materials[i] = scene->display_materials[i + 1];
-                    scene->material_lists[i] = scene->material_lists[i + 1];
-                    manager->material_used[i] = manager->material_used[i + 1];
-                }
-                scene->material_lists[scene->material_count - 1] = removed;
-                manager->material_used[scene->material_count - 1] = 0;
+            removed = scene->material_lists[index];
+            for (i = index; i < (i32)scene->material_count - 1; ++i) {
+                scene->display_materials[i] = scene->display_materials[i + 1];
+                scene->material_lists[i] = scene->material_lists[i + 1];
+                manager->material_used[i] = manager->material_used[i + 1];
             }
+            scene->material_lists[scene->material_count - 1] = removed;
+            manager->material_used[scene->material_count - 1] = 0;
             for (i = 0; i < (i32)scene->material_count; ++i) {
                 if (manager->material_used[i] != 0) {
-                    NUMTL *used = scene->display_materials[i];
-                    used->display_list->material_id = i;
+                    scene->display_materials[i]->display_list->material_id = i;
                 }
             }
             NuDisplayListRecalculateMaterialStartsPC(scene);
@@ -14126,8 +14126,8 @@ extern "C" {
             insert = -1;
             for (i = 0; i < (i32)scene->material_count; ++i) {
                 if (manager->material_used[i] != 0) {
-                    NUMTL *other = scene->display_materials[i];
-                    if (key <= other->sort_layer * 131072 + other->sort_priority) {
+                    i32 other_key = scene->display_materials[i]->sort_layer * 131072 + scene->display_materials[i]->sort_priority;
+                    if (key <= other_key) {
                         insert = i;
                         break;
                     }
@@ -14146,37 +14146,38 @@ extern "C" {
             manager->material_used[insert] = 0;
             for (i = 0; i < (i32)scene->material_count; ++i) {
                 if (manager->material_used[i] != 0) {
-                    (scene->display_materials[i])->display_list->material_id = i;
+                    scene->display_materials[i]->display_list->material_id = i;
                 }
             }
             manager->material_used[insert] = 1;
             material->display_list = scene->material_lists[insert];
             items = material->display_list->mtl_item;
-            cursor.dlist_ptr = &manager->material_buffer.dlist_ptr[stream_index * 8];
+            cursor = manager->material_buffer;
+            cursor.dlist_ptr += stream_index * 8;
             items = NuDisplayListCreateMtlDlist(items, material, &cursor, manager->material_buffer_end);
             scene->display_materials[insert] = material;
             material->display_list->mtl_item = items;
             material->display_list->dynamic_geometry = items + PCMaterialGeometryItemIndex;
-            material->display_list->scene = scene;
+            material->display_list->scene = &manager->dynamic_scene;
             material->display_list->material_id = insert;
             if (sort_index != -1) {
-                if (insert != 0 &&
-                    scene->display_materials[insert - 1]->sort_layer * 131072 + scene->display_materials[insert - 1]->sort_priority ==
+                if (insert == 0 ||
+                    scene->display_materials[insert - 1]->sort_layer * 131072 + scene->display_materials[insert - 1]->sort_priority !=
                         key) {
-                    NUDISPLAYLISTITEM *anchor = (scene->display_materials[insert - 1])->display_list->mtl_item;
-                    Nu3dIncludesItemInit(&items[PCMaterialLinkItemIndex], NUDLIST_NEXT, NUDLISTITEM_JUMP,
-                                         Nu3dIncludesItemGetNext(&anchor[PCMaterialLinkItemIndex]));
-                    Nu3dIncludesItemSetNext(&anchor[PCMaterialLinkItemIndex], items);
-                } else {
                     Nu3dIncludesItemInit(&items[PCMaterialLinkItemIndex], NUDLIST_NEXT, NUDLISTITEM_JUMP,
                                          scene->sort_pris[sort_index].items);
                     scene->sort_pris[sort_index].items = items;
+                } else {
+                    NUDISPLAYLISTITEM *anchor = scene->display_materials[insert - 1]->display_list->mtl_item;
+                    Nu3dIncludesItemInit(&items[PCMaterialLinkItemIndex], NUDLIST_NEXT, NUDLISTITEM_JUMP,
+                                         Nu3dIncludesItemGetNext(&anchor[PCMaterialLinkItemIndex]));
+                    Nu3dIncludesItemSetNext(&anchor[PCMaterialLinkItemIndex], items);
                 }
             } else {
-                sort_index = scene->sort_count;
-                if (sort_index >= 600) {
+                if (scene->sort_count >= 600) {
                     AnimationDiagnosticNoOp();
                 }
+                sort_index = scene->sort_count;
                 scene->sort_pris[sort_index].sort_pri = key;
                 scene->sort_pris[sort_index].items = items;
                 scene->sort_pris[sort_index].sort_flags = manager->default_sort_flags;
