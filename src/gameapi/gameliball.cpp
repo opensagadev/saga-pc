@@ -955,7 +955,7 @@ extern "C" {
             return;
         }
 
-        if (SfxInfo[sfx_id].disabled != 0 || SfxInfo[sfx_id].comment != 0) {
+        if (SfxInfo[sfx_id].disabled != 0 || (SfxInfo[sfx_id].sample_id_flags & SFX_COMMENT) != 0) {
             return;
         }
 
