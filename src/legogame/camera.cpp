@@ -381,6 +381,7 @@ void MoveGameCamera(GAMECAMERA *camera) {
     NUVEC player_positions[2];
     GAMEOBJECT *camera_players[2];
     i32 player_roll[2];
+    i32 player_lean[2];
     i32 vehicle_player[2];
     u16 player_yaw[2];
     f32 walker_distance_sq = 0.0f;
@@ -462,14 +463,14 @@ void MoveGameCamera(GAMECAMERA *camera) {
                 }
             } else {
                 ObstacleCamSpl = NULL;
-                if (!(ObstacleCamBlendOutTime <= 0.0f)) {
-                    blend_duration = ObstacleCamBlendOutTime;
-                } else {
+                if (ObstacleCamBlendOutTime <= 0.0f) {
                     GameCam_Reset(camera);
                     previous_mode = camera->mode;
-                    camera->previous_mode = previous_mode;
+                    camera->previous_mode = camera->mode;
                     previous_sock_position = camera->sock_position;
                     CutBorderScale = 0.0f;
+                } else {
+                    blend_duration = ObstacleCamBlendOutTime;
                 }
             }
         } else if (ObstacleCamTime >= ObstacleCamStart && ObstacleCamEnd > ObstacleCamTime) {
@@ -492,9 +493,10 @@ void MoveGameCamera(GAMECAMERA *camera) {
         } else if (WORLD->current_level == TITLES_LDATA && WORLD->camera_splines[2] != NULL) {
             camera->mode = GAMECAM_MODE_TITLES;
         } else if (PLAYERCOUNT > 0 && WORLD->sock_sys != NULL) {
-            camera->mode = GAMECAM_MODE_SOCKS;
             if (GUNSHIPAHACK && WORLD->current_level == BONUS_GUNSHIPA_LDATA && WORLD->sock_sys->socks[0].valid) {
                 camera->mode = GAMECAM_MODE_GUNSHIP;
+            } else {
+                camera->mode = GAMECAM_MODE_SOCKS;
             }
         }
     }
@@ -568,7 +570,7 @@ void MoveGameCamera(GAMECAMERA *camera) {
                 i32 counts;
                 GAMEOBJECT *object = Player[i];
                 if (object == NULL || ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 && !LookAtBoth) ||
-                    (netcamera && (object->flags_1f8 & 0x40000) != 0) || (BonusWinner != -1 && BonusWinner != i)) {
+                    (netcamera && (object->flags_1f8 & 0x40000) != 0) || (BonusWinner != -1 && i != BonusWinner)) {
                     continue;
                 }
                 vehicle_player[i] = object->character_data->model_flags & CHARACTER_MODEL_VEHICLE;
@@ -606,14 +608,14 @@ void MoveGameCamera(GAMECAMERA *camera) {
                 } else {
                     PlayerCamPos(object, &player_focus[player_count], &camera->position);
                 }
-                source_position = &object->position;
+                source_position = NULL;
                 if (object->player.character_context == CHARACTER_CONTEXT_DOOMED && !object->dead) {
                     source_position = &object->previous_position;
                 } else if (object->player.character_context == CHARACTER_CONTEXT_TECHNO && object->player.techno != NULL) {
-                    NUVEC *techno_position = Technos_TgtPos(object->player.techno);
-                    if (techno_position != NULL) {
-                        source_position = techno_position;
-                    }
+                    source_position = Technos_TgtPos(object->player.techno);
+                }
+                if (source_position == NULL) {
+                    source_position = &object->position;
                 }
                 memcpy(&player_positions[player_count], source_position, sizeof(NUVEC));
                 if ((object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0) {
@@ -622,9 +624,10 @@ void MoveGameCamera(GAMECAMERA *camera) {
                     } else {
                         player_roll[player_count] = RotDiff(0, object->player.movement_lean_angle);
                     }
-                    RotDiff(0, object->player.tertiary_lean_angle);
+                    player_lean[player_count] = RotDiff(0, object->player.tertiary_lean_angle);
                 } else {
                     player_roll[player_count] = 0;
+                    player_lean[player_count] = 0;
                 }
                 camera_players[player_count] = object;
                 player_yaw[player_count] = object->movement_angle;
