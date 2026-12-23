@@ -1018,34 +1018,29 @@ static void AnimQuatNormalise(__m128 *out, const __m128 *quat) {
 extern "C" {
 
     static void NuQuatMulAligned(NUQUAT *out, const NUQUAT *parent, const NUQUAT *rotation) {
-        __m128 q = _mm_load_ps(&rotation->x);
         __m128 p = _mm_load_ps(&parent->x);
-        __m128 a = q;
-        __m128 b;
-        __m128 c;
-        __m128 d;
-        __m128 lo0;
-        __m128 lo1;
-        __m128 hi1;
-        __m128 sum;
+        __m128 q = _mm_load_ps(&rotation->x);
+        __m128 a = _mm_mul_ps(q, p);
         q = _mm_shuffle_ps(q, q, 0x1b);
-        b = q;
+        __m128 b = _mm_mul_ps(q, p);
         q = _mm_shuffle_ps(q, q, 0xb1);
-        c = q;
-        a = _mm_sub_ps(_mm_setzero_ps(), _mm_mul_ps(a, p));
-        b = _mm_mul_ps(b, p);
-        c = _mm_mul_ps(c, p);
+        __m128 c = _mm_mul_ps(q, p);
+        a = _mm_sub_ps(_mm_setzero_ps(), a);
         q = _mm_shuffle_ps(q, q, 0x1b);
-        d = _mm_mul_ps(q, p);
+        __m128 d = _mm_mul_ps(q, p);
         c = _mm_shuffle_ps(c, c, 0x36);
         d = _mm_shuffle_ps(d, d, 0x6c);
         b = _mm_shuffle_ps(b, b, 0xb4);
-        lo0 = _mm_unpacklo_ps(d, a);
+        __m128 t0 = _mm_unpacklo_ps(b, c);
+        __m128 t1 = _mm_unpacklo_ps(d, a);
+        b = _mm_unpackhi_ps(b, c);
         d = _mm_unpackhi_ps(d, a);
-        lo1 = _mm_unpacklo_ps(b, c);
-        hi1 = _mm_unpackhi_ps(b, c);
-        sum = _mm_add_ps(_mm_add_ps(_mm_movelh_ps(lo1, lo0), _mm_movehl_ps(lo0, lo1)), _mm_movelh_ps(hi1, d));
-        _mm_store_ps(&out->x, _mm_sub_ps(sum, _mm_movehl_ps(d, hi1)));
+        c = _mm_movelh_ps(b, d);
+        a = _mm_movelh_ps(t0, t1);
+        a = _mm_add_ps(a, _mm_movehl_ps(t1, t0));
+        a = _mm_add_ps(a, c);
+        d = _mm_movehl_ps(d, b);
+        _mm_store_ps(&out->x, _mm_sub_ps(a, d));
     }
 }
 
