@@ -10,6 +10,34 @@ struct NUHGOBJ_EVAL;
 struct cut_load_locator_instance_s;
 struct nuhspecial_s;
 
+/* instnugcutscene_s.flags_88 (and the cut scene instance views): what instNuGCutSceneStart, End, the
+ * instNuGCutSceneSet* transforms and instNuGCutSceneClipTest set and test. */
+#define NUGCUTSCENE_INST_PLAYING 0x2           /* set by Start, cleared by End */
+#define NUGCUTSCENE_INST_OWN_MATRIX 0x80       /* set by every SetTranslation/Rotate call: draw and clip with the instance matrix */
+#define NUGCUTSCENE_INST_CLIP_BOUNDS 0x100     /* ClipTest tests the scene bounds */
+#define NUGCUTSCENE_INST_CLIP_RADIUS 0x200     /* ClipTest tests the camera distance */
+#define NUGCUTSCENE_INST_VISIBLE 0x400         /* ClipTest's result */
+#define NUGCUTSCENE_INST_ENDED 0x1000          /* set by End, cleared by Start and Reset */
+#define NUGCUTSCENE_INST_ADVANCING 0x1         /* cleared by Start; the first update after it sets it, the frame advances from the next */
+#define NUGCUTSCENE_INST_PAUSED 0x4            /* the cut script's pause command: the frame does not advance */
+#define NUGCUTSCENE_INST_LOOP 0x8              /* CUTINFO_LOOPING: Start again at the end */
+#define NUGCUTSCENE_INST_PING_PONG 0x10        /* the rate turns round at either end */
+#define NUGCUTSCENE_INST_HOLD_FIRST_FRAME 0x20 /* played backwards, it stops on the first frame */
+#define NUGCUTSCENE_INST_AUTO_START 0x40       /* the update starts it while it is not playing */
+#define NUGCUTSCENE_INST_SUSPENDED 0x800       /* the update leaves it alone */
+#define NUGCUTSCENE_INST_NEXT_STREAM_READY 0x8000000 /* a streamed scene's next part is loaded; without it the last frame is held */
+#define NUGCUTSCENE_INST_STREAM_BUFFER_1 0x10000000  /* active_stream_buffer: the part plays from stream buffer 1 */
+#define NUGCUTSCENE_INST_STREAMED 0x20000000         /* set at creation for a streamed scene: the update queues its loading */
+#define NUGCUTSCENE_INST_SKIPPING 0x40000000         /* a frame of the skip countdown, played as paused */
+/* The cut scene instance flags_8c; its low four bits are skip_frames. */
+#define NUGCUTSCENE_PLAY_SKIPPABLE 0x10        /* skip ends it (or skips the stream); otherwise the quit prompt */
+#define NUGCUTSCENE_PLAY_SFX_FIXUP 0x20        /* NuCutSceneSFXFixUp runs while the camera is inside the bounds */
+#define NUGCUTSCENE_PLAY_HOLD_LAST_FRAME 0x40  /* at the end it holds the last frame (ENDED) instead of ending */
+#define NUGCUTSCENE_PLAY_STREAM_LOADING 0x80   /* its next stream part is loading */
+#define NUGCUTSCENE_PLAY_LOCK_PLAYER 0x200     /* sets CutSceneLockPlayer while it plays */
+#define NUGCUTSCENE_PLAY_STREAM_SKIP 0x400     /* skipping a streamed scene: CutSceneStreamSkip runs */
+#define NUGCUTSCENE_PLAY_CAMERA_CHANGED 0x1000 /* the camera state animation switched camera this update */
+
 typedef struct instnugcutscene_s {      // size 0xf8
     struct instnugcutscene_s *next;     // 0x00
     struct instnugcutscene_s *previous; // 0x04
@@ -22,36 +50,28 @@ typedef struct instnugcutscene_s {      // size 0xf8
     NUVEC bounds_max;                   // 0x78
     f32 radius_squared;                 // 0x84
 
-    i32 advancing : 1;            // 0x88:0 cleared by Start; the first update after it sets it, the frame advances from the next
-    i32 playing : 1;              // 0x88:1 set by Start, cleared by End
-    i32 paused : 1;               // 0x88:2 the cut script's pause command: the frame does not advance
-    i32 loop : 1;                 // 0x88:3 CUTINFO_LOOPING: Start again at the end
-    i32 ping_pong : 1;            // 0x88:4 the rate turns round at either end
-    i32 hold_first_frame : 1;     // 0x88:5 played backwards, it stops on the first frame
-    i32 auto_start : 1;           // 0x88:6 the update starts it while it is not playing
-    i32 own_matrix : 1;           // 0x88:7 set by every SetTranslation/Rotate call: draw and clip with the instance matrix
-    i32 clip_bounds : 1;          // 0x88:8 ClipTest tests the scene bounds
-    i32 clip_radius : 1;          // 0x88:9 ClipTest tests the camera distance
-    i32 visible : 1;              // 0x88:10 ClipTest's result
-    i32 suspended : 1;            // 0x88:11 the update leaves it alone
-    i32 ended : 1;                // 0x88:12 set by End, cleared by Start and Reset
-    i32 repeat_count : 5;         // 0x88:13
-    i32 reversed : 1;             // 0x88:18 the frames are evaluated from the end
-    i32 synchro : 8;              // 0x88:19
-    i32 next_stream_ready : 1;    // 0x88:27 a streamed scene's next part is loaded; without it the last frame is held
-    i32 active_stream_buffer : 1; // 0x88:28
-    i32 streamed : 1;             // 0x88:29 set at creation for a streamed scene: the update queues its loading
-    i32 skipping : 1;             // 0x88:30 a frame of the skip countdown, played as paused
-    i32 skip_frames : 4;          // 0x8c:0
-    i32 skippable : 1;            // 0x8c:4 skip ends it (or skips the stream); otherwise the quit prompt
-    i32 sfx_fixup : 1;            // 0x8c:5 NuCutSceneSFXFixUp runs while the camera is inside the bounds
-    i32 hold_last_frame : 1;      // 0x8c:6 at the end it holds the last frame (ended) instead of ending
-    i32 stream_loading : 1;       // 0x8c:7 its next stream part is loading
-    i32 disable_loading : 1;      // 0x8c:8
-    i32 lock_player : 1;          // 0x8c:9 sets CutSceneLockPlayer while it plays
-    i32 stream_skip : 1;          // 0x8c:10 skipping a streamed scene: CutSceneStreamSkip runs
-    i32 release_sound : 1;        // 0x8c:11
-    i32 camera_changed : 1;       // 0x8c:12 the camera state animation switched camera this update
+    union { // size 0x4
+        u32 flags_88;
+
+        struct {                          // size 0x4
+            u32 flags_88_bits_0_1 : 2;    // 0x88:0
+            u32 paused : 1;               // 0x88:2
+            u32 flags_88_bits_3_12 : 10;  // 0x88:3
+            i32 repeat_count : 5;         // 0x88:13
+            u32 flags_88_bit_18 : 1;      // 0x88:18
+            u32 synchro : 8;              // 0x88:19
+            u32 flags_88_bit_27 : 1;      // 0x88:27
+            i32 active_stream_buffer : 1; // 0x88:28
+        };
+    }; // 0x88
+
+    union { // size 0x4
+        u32 flags_8c;
+
+        struct {                 // size 0x4
+            i32 skip_frames : 4; // 0x8c:0
+        };
+    }; // 0x8c
 
     f32 current_frame;                                           // 0x90
     f32 render_frame;                                            // 0x94
@@ -77,14 +97,9 @@ typedef struct instnugcutscene_s {      // size 0xf8
 
     struct NUGSCN_s *scene_owner;                     // 0xc4
     CUT_LOAD_TRIGGER_OWNER *extra_scene_owner;        // 0xc8
-    char *sound_name;                                 // 0xcc
-    char *sound_name_right;                           // 0xd0
-    i16 sound_pitch;                                  // 0xd4
-    i16 sound_flags;                                  // 0xd6
+    u8 unknown_cc[12];                                // 0xcc
     u16 skip_countdown;                               // 0xd8
-    i16 sound_stream_right;                           // 0xda
-    i16 unknown_dc;                                   // 0xdc
-    char sound_stream;                                // 0xde
+    u8 unknown_da[5];                                 // 0xda
     u8 stream_index;                                  // 0xdf
     f32 accumulated_duration;                         // 0xe0
     f32 elapsed;                                      // 0xe4

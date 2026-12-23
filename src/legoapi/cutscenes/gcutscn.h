@@ -293,6 +293,11 @@ typedef struct cut_load_trigger_system_s {
     CUT_LOAD_TRIGGER_EVENT *events;
 } CUT_LOAD_TRIGGER_SYSTEM;
 
+/* cut_scene_load_s.flags, from the cut scene loader and the stream code; 0x2 (kept over a reload) is not named yet. */
+#define CUTSCENE_STREAMED 0x1       /* the animation streams through two stream buffers */
+#define CUTSCENE_HAS_SFX 0x4        /* a locator type requested a sound */
+#define CUTSCENE_STREAM_PENDING 0x8 /* a stream part not yet swapped in: its pointers are fixed up then */
+
 struct cut_scene_load_s {                                        // size 0x5c
     i32 version;                                                 // 0x00
     i32 string_delta;                                            // 0x04
@@ -308,10 +313,7 @@ struct cut_scene_load_s {                                        // size 0x5c
     char *filename;                                              // 0x2c
     void *stream_buffer_0;                                       // 0x30
     void *stream_buffer_1;                                       // 0x34
-    u32 streamed : 1;                                            // 0x38:0 the animation streams through two stream buffers
-    u32 double_buffered : 1;                                     // 0x38:1 kept over a reload
-    u32 has_sfx : 1;                                             // 0x38:2 a locator type requested a sound
-    u32 stream_pending : 1;                                      // 0x38:3 a stream part not yet swapped in: its pointers are fixed up then
+    u32 flags;                                                   // 0x38
     i32 stream_buffer_size;                                      // 0x3c
     u8 last_stream;                                              // 0x40
     u8 unknown_41;                                               // 0x41

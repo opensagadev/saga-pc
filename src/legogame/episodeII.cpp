@@ -999,8 +999,8 @@ void FactoryB_Reset(WORLDINFO *world) {
     ResetPaintPuzzle(world);
     factoryb_cut = NewCutScene(NULL, world->cutscene_sys, "ep2_droidfactory_conveyor", 0);
     if (factoryb_cut != NULL && factoryb_cut->instance != NULL) {
-        factoryb_cut->instance->playing = 1;
-        factoryb_cut->instance->loop = 1;
+        factoryb_cut->instance->flags_88 |= NUGCUTSCENE_INST_PLAYING;
+        factoryb_cut->instance->flags_88 |= NUGCUTSCENE_INST_LOOP;
     }
     factoryb_conveyor_stopped_msg = CheckGizAIMessage(gizaimessagesys, "conveyor_stop", NULL);
 }
@@ -1016,7 +1016,7 @@ void FactoryB_Update(WORLDINFO *world) {
     message = factoryb_conveyor_stopped_msg;
     if (message != NULL && message->value != 0.0f && factoryb_cut->previous_frame > 50.0 && factoryb_cut->previous_frame < 54.0) {
         factoryb_cut->instance->current_frame = 0.0f;
-        factoryb_cut->instance->playing = 0;
+        factoryb_cut->instance->flags_88 &= ~NUGCUTSCENE_INST_PLAYING;
         world->current_level->conveyor_x_speed = 0.0f;
         world->current_level->conveyor_z_speed = 0.0f;
     } else if (factoryb_cut->instance->current_frame > FactoryBConveyorStopFrame) {
@@ -1122,7 +1122,7 @@ void FactoryG_Update(WORLDINFO *world) {
         CompleteLevel(WORLD);
     } else {
         CUTINFO *cut = NewCutScene(NULL, world->cutscene_sys, "ep2_factory_outro", 1);
-        cut->instance->playing = 1;
+        cut->instance->flags_88 |= NUGCUTSCENE_INST_PLAYING;
     }
 }
 

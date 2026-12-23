@@ -1730,7 +1730,7 @@ extern "C" void *Condition_CutSceneStartedInit(AISYS *system, char *name, AISCRI
 
 extern "C" f32 Condition_CutSceneStarted(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
     CUTINFO *cutscene = (CUTINFO *)argument;
-    if (cutscene != NULL && cutscene->instance != NULL && cutscene->instance->playing != 0) {
+    if (cutscene != NULL && cutscene->instance != NULL && (cutscene->instance->flags_88 & NUGCUTSCENE_INST_PLAYING) != 0) {
         return 1.0f;
     }
     return 0.0f;
