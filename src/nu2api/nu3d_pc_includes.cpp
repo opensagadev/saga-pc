@@ -2430,6 +2430,7 @@ extern "C" {
         f32 *indices;
         f32 *index;
         i32 i;
+        u32 seed;
         effect->SetVectorArray("mtxWaterTable", dat_028358c8, 32);
         if (NuWaterVertexBuffer == NULL) {
             PCDeviceCreateVertexBuffer(0x17700, 0x208, 0, 0, &NuWaterVertexBuffer);
@@ -2445,7 +2446,7 @@ extern "C" {
             f32 z = position->z;
             u32 cell_x = (u32)x;
             u32 cell_z = (u32)z;
-            u32 seed = ((cell_z << 2 ^ cell_x) << 3) ^ (cell_z * cell_x);
+            seed = ((cell_z << 2 ^ cell_x) << 3) ^ (cell_z * cell_x);
             index[i] = (f32)((((i32)(NuRandFloatSeeded(&seed) * 1.5 + z)) + ((i32)(NuRandFloatSeeded(&seed) * 1.5 + x))) & 0x1f);
         }
         PCDeviceUnlockVertexBuffer(child->vertex_buffer);
