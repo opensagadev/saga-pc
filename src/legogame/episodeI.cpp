@@ -715,11 +715,10 @@ static i32 PodRaceUpdatePod(RACEPOD_RESOURCE *pod, WORLDINFO *world) {
     NUMTX matrix;
     ADDPART part;
     GAMEOBJECT *object;
-    f32 length_sq;
+    f32 value;
     f32 dot;
     f32 length;
     f32 ratio;
-    f32 speed;
     f32 distance_sq;
     NUVEC4 *point;
     if (pod->spline == NULL) {
@@ -733,10 +732,11 @@ static i32 PodRaceUpdatePod(RACEPOD_RESOURCE *pod, WORLDINFO *world) {
     if (!(ActivePodRace->lap_countdown > 0.0f)) {
         point = &pod->previous_position;
         EpisodeIVuVecSub(&direction, point, &pod->matrix.rows[3]);
-        length_sq = EpisodeIVuVecLengthSq(&direction);
-        dot = EpisodeIVuVecDot(&direction, &pod->matrix.rows[2]);
+        value = EpisodeIVuVecLengthSq(&direction);
+        f64 facing = EpisodeIVuVecDot(&direction, &pod->matrix.rows[2]);
+        dot = facing;
         if (!(pod->start >= 1.0f)) {
-            while (length_sq < 1.0f || dot < 0.0f) {
+            while (value < 1.0f || dot < 0.0f) {
                 pod->start = pod->start + PodRaceSplineIncrement;
                 if (pod->start > 1.0f) {
                     pod->start = 1.0f;
@@ -744,33 +744,33 @@ static i32 PodRaceUpdatePod(RACEPOD_RESOURCE *pod, WORLDINFO *world) {
                 }
                 CalcSplinePoint(pod->spline, point, pod->start);
                 EpisodeIVuVecSub(&direction, point, &pod->matrix.rows[3]);
-                length_sq = EpisodeIVuVecLengthSq(&direction);
+                value = EpisodeIVuVecLengthSq(&direction);
                 dot = EpisodeIVuVecDot(&direction, &pod->matrix.rows[2]);
             }
         }
-        length = NuFsqrt(length_sq);
+        length = NuFsqrt(value);
         if (pod->start >= 1.0f) {
             EpisodeIVuVecScale(&direction, &pod->previous_axis, FRAMETIME);
             EpisodeIVuVecAdd(&pod->matrix.rows[3], &pod->matrix.rows[3], &direction);
             RacePodAlignPrivate(pod, &direction, (f32)(length / 5.0), 0);
             pod->previous_displacement = direction;
         } else if (length != 0.0f) {
-            speed = pod->speed;
+            value = pod->speed;
             ratio = ActivePodRace->mushroom_timer / ActivePodRace->previous_lap_display;
             if (ratio > 1.0f) {
                 ratio = 1.0f;
             }
             if (WORLD->current_level == PODRACEB_LDATA && Lap == 1) {
-                speed = (f32)(speed / (f64)0.995f);
+                value = (f32)(value / (f64)0.995f);
                 if (ratio < 0.01f) {
-                    speed = (f32)(speed * ratio / (f64)0.01f);
+                    value = (f32)(value * ratio / (f64)0.01f);
                 } else {
-                    speed = (f32)(speed * 1.5 - (ratio - (f64)0.01f) * speed);
+                    value = (f32)(value * 1.5 - (ratio - (f64)0.01f) * value);
                 }
             } else {
-                speed = (f32)(speed * 1.5 - ratio * speed);
+                value = (f32)(value * 1.5 - ratio * value);
             }
-            EpisodeIVuVecScale(&pod->previous_axis, &direction, speed / length);
+            EpisodeIVuVecScale(&pod->previous_axis, &direction, value / length);
             EpisodeIVuVecScale(&direction, &pod->previous_axis, FRAMETIME);
             EpisodeIVuVecAdd(&pod->matrix.rows[3], &pod->matrix.rows[3], &direction);
             RacePodAlignPrivate(pod, &direction, (f32)(length / 5.0), 0);
