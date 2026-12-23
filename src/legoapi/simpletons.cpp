@@ -796,16 +796,19 @@ extern "C" {
 
         minitrooperteam_s *teams = world->mini_trooper_teams;
         NUMTX *matrices[3];
-        matrices[0] = world->mini_trooper_storage;
         const i32 matrix_count = teams[0].trooper_count * trooperteamcount;
-        NUMTX *second_matrices = world->mini_trooper_storage + matrix_count;
-        matrices[2] = second_matrices + matrix_count;
+        NUMTX *matrix_storage = world->mini_trooper_storage;
+        matrices[0] = matrix_storage;
+        matrix_storage += matrix_count;
+        matrices[1] = matrix_storage;
+        matrix_storage += matrix_count;
+        matrices[2] = matrix_storage;
 
         i32 counts[3];
         counts[0] = counts[1] = counts[2] = 0;
         NUMTX *next[3];
         next[0] = matrices[0];
-        next[1] = second_matrices;
+        next[1] = matrices[1];
         next[2] = matrices[2];
         i32 first_side_counts[3] = {0, 0, 0};
 
@@ -865,14 +868,15 @@ extern "C" {
         }
 
         next[0] = matrices[0];
-        next[1] = second_matrices;
+        next[1] = matrices[1];
         next[2] = matrices[2];
+        NUMTX *second_side[3];
         for (i32 frame = 0; frame < 3; ++frame) {
             NuSpecialBurstDrawAt(&hothtroopers[frame], first_side_counts[frame], next[frame], 1);
-            matrices[frame] = next[frame] + first_side_counts[frame];
+            second_side[frame] = next[frame] + first_side_counts[frame];
         }
         for (i32 frame = 0; frame < 3; ++frame) {
-            NuSpecialBurstDrawAt(&hothtroopers[frame + 3], counts[frame] - first_side_counts[frame], matrices[frame], 1);
+            NuSpecialBurstDrawAt(&hothtroopers[frame + 3], counts[frame] - first_side_counts[frame], second_side[frame], 1);
         }
     }
 }
